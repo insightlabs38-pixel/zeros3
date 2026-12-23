@@ -1,0 +1,33 @@
+=== RUN   TestBacklogLayout143
+=== RUN   TestBacklogLayout143/source/zw2
+    zeros3_backlog_layout143_test.go:121: rep=0 envelope=39662 sha=5e59a0e2b72bee9ac26ab1e117d90440db8fa2db21891cddcbe117e35f081e7e layout=7f92d8fc75a962fe78a6a3eaade889233040a3c0bdf7b2fe90aad061c2aef56a copies=1043 units=256 ns/op=1761265 B/op=3330877 allocs/op=3273
+    zeros3_backlog_layout143_test.go:121: rep=1 envelope=39662 sha=5e59a0e2b72bee9ac26ab1e117d90440db8fa2db21891cddcbe117e35f081e7e layout=7f92d8fc75a962fe78a6a3eaade889233040a3c0bdf7b2fe90aad061c2aef56a copies=1043 units=256 ns/op=1576458 B/op=3330866 allocs/op=3273
+    zeros3_backlog_layout143_test.go:121: rep=2 envelope=39662 sha=5e59a0e2b72bee9ac26ab1e117d90440db8fa2db21891cddcbe117e35f081e7e layout=7f92d8fc75a962fe78a6a3eaade889233040a3c0bdf7b2fe90aad061c2aef56a copies=1043 units=256 ns/op=1711391 B/op=3330865 allocs/op=3273
+=== RUN   TestBacklogLayout143/source/zw3
+    zeros3_backlog_layout143_test.go:121: rep=0 envelope=39753 sha=0d0d852deb9ff801042b1ddde729fdcf97b8f94bebe23804ea5a8183b8638ded layout=7f92d8fc75a962fe78a6a3eaade889233040a3c0bdf7b2fe90aad061c2aef56a copies=1043 units=256 ns/op=566298 B/op=568208 allocs/op=1547
+    zeros3_backlog_layout143_test.go:121: rep=1 envelope=39753 sha=0d0d852deb9ff801042b1ddde729fdcf97b8f94bebe23804ea5a8183b8638ded layout=7f92d8fc75a962fe78a6a3eaade889233040a3c0bdf7b2fe90aad061c2aef56a copies=1043 units=256 ns/op=537345 B/op=565478 allocs/op=1547
+    zeros3_backlog_layout143_test.go:121: rep=2 envelope=39753 sha=0d0d852deb9ff801042b1ddde729fdcf97b8f94bebe23804ea5a8183b8638ded layout=7f92d8fc75a962fe78a6a3eaade889233040a3c0bdf7b2fe90aad061c2aef56a copies=1043 units=256 ns/op=471901 B/op=565478 allocs/op=1547
+=== RUN   TestBacklogLayout143/source/zw3r
+    zeros3_backlog_layout143_test.go:121: rep=0 envelope=39566 sha=b5b56127e5410ff1baf6ca36218062c26e1034c00d83cbc037ca7af6aab42dba layout=0d43d52f85175275143c3945102cb91fc09db6d9de972ba9b61a27b23ea19ab1 copies=905 units=256 ns/op=533026 B/op=565190 allocs/op=1555
+    zeros3_backlog_layout143_test.go:121: rep=1 envelope=39566 sha=b5b56127e5410ff1baf6ca36218062c26e1034c00d83cbc037ca7af6aab42dba layout=0d43d52f85175275143c3945102cb91fc09db6d9de972ba9b61a27b23ea19ab1 copies=905 units=256 ns/op=661113 B/op=565190 allocs/op=1555
+    zeros3_backlog_layout143_test.go:121: rep=2 envelope=39566 sha=b5b56127e5410ff1baf6ca36218062c26e1034c00d83cbc037ca7af6aab42dba layout=0d43d52f85175275143c3945102cb91fc09db6d9de972ba9b61a27b23ea19ab1 copies=905 units=256 ns/op=524213 B/op=565190 allocs/op=1555
+=== RUN   TestBacklogLayout143/elf/zw2
+    zeros3_backlog_layout143_test.go:121: rep=0 envelope=655800 sha=4df06d6040551264cc1a1b0828c7cfb0d835ed2777de29e0d1fba311fc124d18 layout=135ab176c24fc23f95cd3ff4ab0063f53d32505c13bfc9af73aa4f2a1417770d copies=31352 units=256 ns/op=17667711 B/op=34013497 allocs/op=15897
+    zeros3_backlog_layout143_test.go:121: rep=1 envelope=655800 sha=4df06d6040551264cc1a1b0828c7cfb0d835ed2777de29e0d1fba311fc124d18 layout=135ab176c24fc23f95cd3ff4ab0063f53d32505c13bfc9af73aa4f2a1417770d copies=31352 units=256 ns/op=18646721 B/op=34013497 allocs/op=15897
+    zeros3_backlog_layout143_test.go:121: rep=2 envelope=655800 sha=4df06d6040551264cc1a1b0828c7cfb0d835ed2777de29e0d1fba311fc124d18 layout=135ab176c24fc23f95cd3ff4ab0063f53d32505c13bfc9af73aa4f2a1417770d copies=31352 units=256 ns/op=18471438 B/op=34013497 allocs/op=15897
+=== RUN   TestBacklogLayout143/elf/zw3
+    zeros3_backlog_layout143_test.go:121: rep=0 envelope=587642 sha=896effb0d5e51f052fbcf163a84a6f5a2fb524e6ebced34c9db05bd11661a398 layout=32644f3f07ba22299dbd2d44f6fbeb8bb7851786dfa84069f4cb0f673b888d34 copies=31352 units=256 ns/op=8902539 B/op=9790381 allocs/op=1960
+    zeros3_backlog_layout143_test.go:121: rep=1 envelope=587642 sha=896effb0d5e51f052fbcf163a84a6f5a2fb524e6ebced34c9db05bd11661a398 layout=32644f3f07ba22299dbd2d44f6fbeb8bb7851786dfa84069f4cb0f673b888d34 copies=31352 units=256 ns/op=7879641 B/op=9790381 allocs/op=1960
+    zeros3_backlog_layout143_test.go:121: rep=2 envelope=587642 sha=896effb0d5e51f052fbcf163a84a6f5a2fb524e6ebced34c9db05bd11661a398 layout=32644f3f07ba22299dbd2d44f6fbeb8bb7851786dfa84069f4cb0f673b888d34 copies=31352 units=256 ns/op=7714158 B/op=9793112 allocs/op=1960
+=== RUN   TestBacklogLayout143/elf/zw3r
+    zeros3_backlog_layout143_test.go:121: rep=0 envelope=285823 sha=201f826e0bb9944753196bac62fd9a23832cede13bf4b2867fbd71ac10331400 layout=3d4fbc35ed6dce6ba721f3547af784b111f6a7e7d8d7947f3eba5d668873ab82 copies=25233 units=256 ns/op=6755109 B/op=8422088 allocs/op=2251
+    zeros3_backlog_layout143_test.go:121: rep=1 envelope=285823 sha=201f826e0bb9944753196bac62fd9a23832cede13bf4b2867fbd71ac10331400 layout=3d4fbc35ed6dce6ba721f3547af784b111f6a7e7d8d7947f3eba5d668873ab82 copies=25233 units=256 ns/op=6892101 B/op=8422088 allocs/op=2251
+    zeros3_backlog_layout143_test.go:121: rep=2 envelope=285823 sha=201f826e0bb9944753196bac62fd9a23832cede13bf4b2867fbd71ac10331400 layout=3d4fbc35ed6dce6ba721f3547af784b111f6a7e7d8d7947f3eba5d668873ab82 copies=25233 units=256 ns/op=6834990 B/op=8422088 allocs/op=2251
+--- PASS: TestBacklogLayout143 (2.43s)
+    --- PASS: TestBacklogLayout143/source/zw2 (0.12s)
+    --- PASS: TestBacklogLayout143/source/zw3 (0.07s)
+    --- PASS: TestBacklogLayout143/source/zw3r (0.08s)
+    --- PASS: TestBacklogLayout143/elf/zw2 (0.80s)
+    --- PASS: TestBacklogLayout143/elf/zw3 (0.45s)
+    --- PASS: TestBacklogLayout143/elf/zw3r (0.83s)
+PASS

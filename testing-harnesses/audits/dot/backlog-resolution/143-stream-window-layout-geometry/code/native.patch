@@ -1,0 +1,116 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -142,18 +142,18 @@
+ //    86835    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //   106918    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+ //   120998    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   129584    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   130681    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   131820    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   133257    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   134494    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   135949    Verified decoded-window cache (B9)
+-//   138722    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   140067    Windowed and estimated similarity deltas (extracted dcore)
+-//   142747    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   150933    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   157205    CLI dispatch, HTTP server/startup, and main
+-//   177881    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   129603    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   130700    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   131839    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   133276    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   134513    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   135968    Verified decoded-window cache (B9)
++//   138741    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   140086    Windowed and estimated similarity deltas (extracted dcore)
++//   142766    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   150952    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   157224    CLI dispatch, HTTP server/startup, and main
++//   177900    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -123212,18 +123212,20 @@
+ 		p1, _ := slices.BinarySearch(ends, b)
+ 		return int32(p0), int32(min(p1+1, len(ends)))
+ 	}
++	addOne := func(op xdOp) {
++		if op.base < 0 {
++			return
++		}
++		// A contiguous copy on the same diagonal is exactly one modeled read span.
++		if k := len(o.copies) - 1; k >= 0 && o.copies[k].base == int32(op.base) && o.copies[k].tpos+o.copies[k].n == op.tpos && o.copies[k].off+o.copies[k].n == op.off {
++			o.copies[k].n += op.n
++			return
++		}
++		o.copies = append(o.copies, rgCopy{op.tpos, op.n, op.off, int32(op.base)})
++	}
+ 	add := func(ops []xdOp) {
+ 		for _, op := range ops {
+-			if op.base < 0 {
+-				continue
+-			}
+-			// a copy that continues the previous one's diagonal (a residual copy usually does) reads the same
+-			// contiguous base range: one span prices it exactly and keeps read pricing linear in real reads
+-			if k := len(o.copies) - 1; k >= 0 && o.copies[k].base == int32(op.base) && o.copies[k].tpos+o.copies[k].n == op.tpos && o.copies[k].off+o.copies[k].n == op.off {
+-				o.copies[k].n += op.n
+-				continue
+-			}
+-			o.copies = append(o.copies, rgCopy{op.tpos, op.n, op.off, int32(op.base)})
++			addOne(op)
+ 		}
+ 	}
+ 	lzrc := func(mode byte, p0, p1 int32) {
+@@ -123339,11 +123341,28 @@
+ 				o.units = append(o.units, rgUnit{sg.tpos, sg.tpos + sg.tlen, p0, p1})
+ 				lzrc(sg.mode, p0, p1)
+ 			}
+-			ops, err := w.program(i)
+-			if err != nil {
++			// The read-price model consumes only copy geometry. Visit the validated
++			// operations directly, without materializing a second []xdOp for the frame.
++			// Preserve the old per-frame op bound and roll back an incomplete frame.
++			n, before := 0, len(o.copies)
++			var last rgCopy
++			if before != 0 {
++				last = o.copies[before-1]
++			}
++			if err := w.frameOps(i, func(op xdOp) error {
++				if n >= xdMaxOps {
++					return dwDcoreErrWindowFormat
++				}
++				n++
++				addOne(op)
++				return nil
++			}); err != nil {
++				o.copies = o.copies[:before]
++				if before != 0 {
++					o.copies[before-1] = last
++				}
+ 				return err
+ 			}
+-			add(ops)
+ 		}
+ 	}
+ 	slices.SortFunc(o.copies, func(a, b rgCopy) int { return cmp.Compare(a.tpos, b.tpos) })
+@@ -127742,8 +127761,8 @@
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "8e10dc694b4aaae23eb54b10f8d8ae2257952c77f402fd791292714c9f023632",
+-	'P': "8e10dc694b4aaae23eb54b10f8d8ae2257952c77f402fd791292714c9f023632",
++	'O': "09bf8713d6c24be9d5739288a64a70ad03501fe8cff3410c9628d21d7c57f088",
++	'P': "09bf8713d6c24be9d5739288a64a70ad03501fe8cff3410c9628d21d7c57f088",
+ 	'R': "548b1393e10f48ebfb3401f3147f45746bb5950fd1126dcd6b81784e8f1238e1",
+ 	'S': "863af8748d8bade337c9e95cc1010cc249f7ec6bf136fe443dd2d9f38a18809f",
+ 	'Z': "",
+@@ -127755,7 +127774,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5d462662c5a0e4b96242ccfe8cd5674a7346d30eef6da3a90aac7bd730b8f622"
++const rgProducerSource = "675b24b834a9bf1bc273a05a95006d2b253110f923b7c56bef6e8aa2ea4d19ac"
+ 
+ // END rgProducerSource
+ 
