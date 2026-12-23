@@ -1,0 +1,27 @@
+=== RUN   TestBacklogVolume181Extents
+=== RUN   TestBacklogVolume181Extents/real-cldr-crd-concat/sequential
+    zeros3_backlog_volume181_test.go:192: family=real-cldr-crd-concat pattern=sequential stage=initial nativeCDC=72 nativeMapNodes=65 nativeMapBytes=135696 nativeBlocks=4090 nativeBlockBytes=16752640 sharedIDs=0 modelRows=72 modelMapBytes=4032 modelLive=16777216 modelUnused=0 modelAdditional=0
+    zeros3_backlog_volume181_test.go:216: family=real-cldr-crd-concat pattern=sequential stage=16 nativeMapNodes=66 nativeMapBytes=136252 nativeBlocks=4106 nativeBlockBytes=16818176 modelRows=88 modelMapBytes=4928 modelLive=16842752 modelUnused=65536 modelAdditional=65536
+    zeros3_backlog_volume181_test.go:216: family=real-cldr-crd-concat pattern=sequential stage=128 nativeMapNodes=66 nativeMapBytes=140605 nativeBlocks=4232 nativeBlockBytes=17334272 modelRows=215 modelMapBytes=12040 modelLive=17104896 modelUnused=327680 modelAdditional=589824
+    zeros3_backlog_volume181_test.go:216: family=real-cldr-crd-concat pattern=sequential stage=512 nativeMapNodes=65 nativeMapBytes=135696 nativeBlocks=4083 nativeBlockBytes=16723968 modelRows=720 modelMapBytes=40320 modelLive=17460790 modelUnused=683574 modelAdditional=2686976
+=== RUN   TestBacklogVolume181Extents/real-cldr-crd-concat/random
+    zeros3_backlog_volume181_test.go:192: family=real-cldr-crd-concat pattern=random stage=initial nativeCDC=72 nativeMapNodes=65 nativeMapBytes=135696 nativeBlocks=4090 nativeBlockBytes=16752640 sharedIDs=0 modelRows=72 modelMapBytes=4032 modelLive=16777216 modelUnused=0 modelAdditional=0
+    zeros3_backlog_volume181_test.go:216: family=real-cldr-crd-concat pattern=random stage=16 nativeMapNodes=66 nativeMapBytes=136260 nativeBlocks=4106 nativeBlockBytes=16818176 modelRows=104 modelMapBytes=5824 modelLive=16842752 modelUnused=65536 modelAdditional=65536
+    zeros3_backlog_volume181_test.go:216: family=real-cldr-crd-concat pattern=random stage=128 nativeMapNodes=66 nativeMapBytes=140536 nativeBlocks=4230 nativeBlockBytes=17326080 modelRows=350 modelMapBytes=19600 modelLive=17358848 modelUnused=581632 modelAdditional=581632
+    zeros3_backlog_volume181_test.go:216: family=real-cldr-crd-concat pattern=random stage=512 nativeMapNodes=66 nativeMapBytes=156448 nativeBlocks=4692 nativeBlockBytes=19218432 modelRows=1195 modelMapBytes=66920 modelLive=19275776 modelUnused=2498560 modelAdditional=2498560
+=== RUN   TestBacklogVolume181Extents/zeros3/sequential
+    zeros3_backlog_volume181_test.go:192: family=zeros3 pattern=sequential stage=initial nativeCDC=192 nativeMapNodes=65 nativeMapBytes=131472 nativeBlocks=3964 nativeBlockBytes=16236544 sharedIDs=0 modelRows=192 modelMapBytes=10752 modelLive=16777216 modelUnused=0 modelAdditional=0
+    zeros3_backlog_volume181_test.go:216: family=zeros3 pattern=sequential stage=16 nativeMapNodes=66 nativeMapBytes=132028 nativeBlocks=3980 nativeBlockBytes=16302080 modelRows=207 modelMapBytes=11592 modelLive=16801919 modelUnused=24703 modelAdditional=65536
+    zeros3_backlog_volume181_test.go:216: family=zeros3 pattern=sequential stage=128 nativeMapNodes=66 nativeMapBytes=136381 nativeBlocks=4108 nativeBlockBytes=16826368 modelRows=331 modelMapBytes=18536 modelLive=16894465 modelUnused=117249 modelAdditional=589824
+    zeros3_backlog_volume181_test.go:216: family=zeros3 pattern=sequential stage=512 nativeMapNodes=65 nativeMapBytes=131472 nativeBlocks=3964 nativeBlockBytes=16236544 modelRows=821 modelMapBytes=45976 modelLive=17015717 modelUnused=238501 modelAdditional=2686976
+=== RUN   TestBacklogVolume181Extents/zeros3/random
+    zeros3_backlog_volume181_test.go:192: family=zeros3 pattern=random stage=initial nativeCDC=192 nativeMapNodes=65 nativeMapBytes=131472 nativeBlocks=3964 nativeBlockBytes=16236544 sharedIDs=0 modelRows=192 modelMapBytes=10752 modelLive=16777216 modelUnused=0 modelAdditional=0
+    zeros3_backlog_volume181_test.go:216: family=zeros3 pattern=random stage=16 nativeMapNodes=66 nativeMapBytes=132036 nativeBlocks=3980 nativeBlockBytes=16302080 modelRows=224 modelMapBytes=12544 modelLive=16842752 modelUnused=65536 modelAdditional=65536
+    zeros3_backlog_volume181_test.go:216: family=zeros3 pattern=random stage=128 nativeMapNodes=66 nativeMapBytes=136312 nativeBlocks=4106 nativeBlockBytes=16818176 modelRows=464 modelMapBytes=25984 modelLive=17358848 modelUnused=581632 modelAdditional=581632
+    zeros3_backlog_volume181_test.go:216: family=zeros3 pattern=random stage=512 nativeMapNodes=66 nativeMapBytes=152224 nativeBlocks=4574 nativeBlockBytes=18735104 modelRows=1295 modelMapBytes=72520 modelLive=19275776 modelUnused=2498560 modelAdditional=2498560
+--- PASS: TestBacklogVolume181Extents (2.13s)
+    --- PASS: TestBacklogVolume181Extents/real-cldr-crd-concat/sequential (0.40s)
+    --- PASS: TestBacklogVolume181Extents/real-cldr-crd-concat/random (0.44s)
+    --- PASS: TestBacklogVolume181Extents/zeros3/sequential (0.83s)
+    --- PASS: TestBacklogVolume181Extents/zeros3/random (0.43s)
+PASS
