@@ -39345,8 +39345,8 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		srv.handleNativeBatch(w, r, rawPath, check)
 		return
 	}
-	if rawPath == zeros3SnapshotExportPath && r.Method == http.MethodGet {
-		srv.handleSnapshotExport(w, r, func() { // it can run for hours: maintenance must not wait for it
+	if rawPath == zeros3ExportPath && r.Method == http.MethodGet {
+		srv.handleExport(w, r, func() { // it can run for hours: maintenance must not wait for it
 			srv.store.ops.exit(op)
 			op = nil
 		})
@@ -73844,8 +73844,8 @@ type syncDiscoveryResponse struct {
 	OperationWindow int `json:"operation_window_seconds,omitempty"`
 	// SnapshotCreateID: snapshots can be created under a caller's ID (zeros3SnapshotCreateIDPath).
 	SnapshotCreateID bool `json:"snapshot_create_id,omitempty"`
-	// SnapshotExport (DF151): zeros3SnapshotExportPath streams snapshots as bundles and tar archives.
-	SnapshotExport bool `json:"snapshot_export,omitempty"`
+	// Export (DF151): the kinds of roots zeros3ExportPath streams as bundles and tar archives.
+	Export []string `json:"export,omitempty"`
 }
 
 // syncChunkDescriptor unambiguously identifies one expected chunk: its
@@ -75167,7 +75167,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
 	d.AuthorityImportBatch, d.AuthorityImportBatchBytes = maxAuthImportBatchItems, maxAuthImportBatchBytes
 	d.CommitSnapshotWitness = true
 	d.DeclaredSource = srcVersionAPI
-	d.SnapshotCreateID, d.SnapshotExport = true, true
+	d.SnapshotCreateID, d.Export = true, exportKinds
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	d.AppendWriteOffset, d.AppendWindow = true, appendWindow
 	d.OperationWindow = int(operationWindow / time.Second)
@@ -89889,7 +89889,7 @@ func (t *exportStage) abort() {
 // staging directory, hashes what it writes and publishes the directory only if every
 // catalog row matches.
 //
-// Online export. GET /_zeros3/v1/snapshot/export streams a pinned snapshot as a
+// Online export. GET /_zeros3/v1/export streams a pinned snapshot as a
 // bundle or a tar from a running server. The request leaves the maintenance epoch
 // once the snapshot is pinned and registers each read separately. Whatever goes
 // wrong after the first byte breaks the connection, so a client never takes a
@@ -90673,9 +90673,12 @@ func extractTar(r io.Reader, dest string) (res SnapshotExportResult, err error) 
 
 // ---- online export ------------------------------------------------------------
 
-// zeros3SnapshotExportPath (DF151): GET with id, format (bundle or tar), for a bundle base, changes_only and
-// compression=off, for a tar prefix, catalog and portable.
-const zeros3SnapshotExportPath = "/_zeros3/v1/snapshot/export"
+// zeros3ExportPath (DF151): GET with snapshot (its ID), format (bundle or tar), for a bundle base, changes_only
+// and compression=off, for a tar prefix, catalog and portable.
+const zeros3ExportPath = "/_zeros3/v1/export"
+
+// exportKinds are the roots zeros3ExportPath serves, as discovery lists them.
+var exportKinds = []string{"snapshot"}
 
 // firstWrite calls start before the first byte.
 type firstWrite struct {
@@ -90692,11 +90695,11 @@ func (f *firstWrite) Write(p []byte) (int, error) {
 	return f.w.Write(p)
 }
 
-// handleSnapshotExport streams a snapshot. release ends the request's part in the maintenance epoch; it is
+// handleExport streams a snapshot. release ends the request's part in the maintenance epoch; it is
 // called once the pins hold the content.
-func (srv *Server) handleSnapshotExport(w http.ResponseWriter, r *http.Request, release func()) {
+func (srv *Server) handleExport(w http.ResponseWriter, r *http.Request, release func()) {
 	q := r.URL.Query()
-	id, format := q.Get("id"), q.Get("format")
+	id, format := q.Get("snapshot"), q.Get("format")
 	s := srv.store
 	out := &firstWrite{w: w, start: func() {
 		h := w.Header()
@@ -90755,16 +90758,16 @@ func (srv *Server) handleSnapshotExport(w http.ResponseWriter, r *http.Request, 
 	}
 }
 
-// openSnapshotExport asks a server for a snapshot export; the caller closes the body.
-func openSnapshotExport(cfg syncClientConfig, q url.Values) (io.ReadCloser, error) {
+// openExport asks a server for an export; the caller closes the body.
+func openExport(cfg syncClientConfig, q url.Values) (io.ReadCloser, error) {
 	disc, err := discoverZeroS3Sync(cfg)
 	if err != nil {
 		return nil, err
 	}
-	if !disc.SnapshotExport {
-		return nil, errors.New("the server does not offer online snapshot exports; stop it and export from its store directory")
+	if kind := slices.IndexFunc(disc.Export, func(k string) bool { return q.Has(k) }); kind < 0 {
+		return nil, errors.New("the server does not offer this export online; stop it and export from its store directory")
 	}
-	resp, err := cfg.signAndDoStream(context.Background(), http.MethodGet, zeros3SnapshotExportPath+"?"+q.Encode(), nil, nil)
+	resp, err := cfg.signAndDoStream(context.Background(), http.MethodGet, zeros3ExportPath+"?"+q.Encode(), nil, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -90779,7 +90782,7 @@ func openSnapshotExport(cfg syncClientConfig, q url.Values) (io.ReadCloser, erro
 // fetchBundle streams a bundle from a server into the new file out; the file appears only if the bundle's own
 // SHA-256 matches.
 func fetchBundle(cfg syncClientConfig, q url.Values, out string) (int64, error) {
-	body, err := openSnapshotExport(cfg, q)
+	body, err := openExport(cfg, q)
 	if err != nil {
 		return 0, err
 	}
@@ -95002,7 +95005,7 @@ func runBundleExport(args []string) {
 	}
 	var st BundleStats
 	if cfg, ok := online(); ok {
-		q := url.Values{"id": {*snapshot}, "format": {"bundle"}}
+		q := url.Values{"snapshot": {*snapshot}, "format": {"bundle"}}
 		if *baseSnapshot != "" {
 			q.Set("base", *baseSnapshot)
 		}
@@ -172294,7 +172297,7 @@ func runSnapshotExport(args []string) {
 	var res SnapshotExportResult
 	var err error
 	if cfg, ok := online(); ok {
-		q := url.Values{"id": {id}, "format": {"tar"}, "prefix": {opt.Prefix}}
+		q := url.Values{"snapshot": {id}, "format": {"tar"}, "prefix": {opt.Prefix}}
 		if opt.Catalog {
 			q.Set("catalog", "1")
 		}
@@ -172302,7 +172305,7 @@ func runSnapshotExport(args []string) {
 			q.Set("portable", "1")
 		}
 		var body io.ReadCloser
-		if body, err = openSnapshotExport(cfg, q); err == nil {
+		if body, err = openExport(cfg, q); err == nil {
 			if *out != "" {
 				res, err = extractTar(body, *out)
 			} else {

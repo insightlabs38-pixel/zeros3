@@ -8,7 +8,7 @@ one fsync per file. Exporting a snapshot at all meant stopping the server. Now (
   the ordinary readers and exports run unchanged, with every digest checked. Memory: 56 bytes per chunk record. Nothing is imported.
 - **One syncfs, then an fsync per file.** The fsyncs then find nothing left to write, and still report errors.
 - **Tar streams** (`-tar FILE|-`) from snapshots and volumes, in one pass without staging; holes use the GNU sparse 1.0 form.
-- **Online export.** `GET /_zeros3/v1/snapshot/export` streams a bundle or a tar while the server works. The snapshot is pinned
+- **Online export.** `GET /_zeros3/v1/export` streams a bundle or a tar while the server works. The snapshot is pinned
   (deletion answers 409), and the request leaves the maintenance epoch, so gc and repack go on under it. A failure after the
   first byte breaks the connection; the client publishes a file or a directory only after its digests match.
 - **Holes** for blocks of zeros, and `-portable` refuses names Windows cannot store. Key catalog, strict mode and formats are as before.

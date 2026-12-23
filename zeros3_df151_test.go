@@ -549,7 +549,7 @@ func TestDF151OnlineExport(t *testing.T) {
 	defer ts.Close()
 	cfg := syncClientConfig{Endpoint: ts.URL, Creds: creds, Region: defaultRegion, HTTPClient: ts.Client()}
 
-	body, err := openSnapshotExport(cfg, url.Values{"id": {id}, "format": {"tar"}})
+	body, err := openExport(cfg, url.Values{"snapshot": {id}, "format": {"tar"}})
 	mustOK(t, err)
 	defer body.Close()            // before the server, which waits for its streams
 	head := make([]byte, 100_000) // the server is now in the middle of the stream, held by the socket
@@ -599,14 +599,14 @@ func TestDF151OnlineExport(t *testing.T) {
 	df151Same(t, "online tar", df151NoCatalog(df151Tree(t, out)), want)
 
 	bun := filepath.Join(t.TempDir(), "x.zs3b")
-	_, err = fetchBundle(cfg, url.Values{"id": {id}, "format": {"bundle"}}, bun)
+	_, err = fetchBundle(cfg, url.Values{"snapshot": {id}, "format": {"bundle"}}, bun)
 	mustOK(t, err)
 	if _, err := verifyBundleFile(bun); err != nil {
 		t.Fatal(err)
 	}
 	id2 := df140Snap(t, s, "b")
 	delta := bun + ".d"
-	_, err = fetchBundle(cfg, url.Values{"id": {id2}, "format": {"bundle"}, "base": {id}, "changes_only": {"1"}}, delta)
+	_, err = fetchBundle(cfg, url.Values{"snapshot": {id2}, "format": {"bundle"}, "base": {id}, "changes_only": {"1"}}, delta)
 	mustOK(t, err)
 	v, err := openBundles([]string{delta, bun}, true)
 	mustOK(t, err)
@@ -620,8 +620,8 @@ func TestDF151OnlineExport(t *testing.T) {
 		to := filepath.Join(filepath.Dir(bun), "broken")
 		var err error
 		if format == "bundle" {
-			_, err = fetchBundle(cfg, url.Values{"id": {id}, "format": {format}}, to)
-		} else if body, berr := openSnapshotExport(cfg, url.Values{"id": {id}, "format": {format}}); berr == nil {
+			_, err = fetchBundle(cfg, url.Values{"snapshot": {id}, "format": {format}}, to)
+		} else if body, berr := openExport(cfg, url.Values{"snapshot": {id}, "format": {format}}); berr == nil {
 			_, err = extractTar(body, to)
 			body.Close()
 		}
@@ -639,7 +639,7 @@ func TestDF151OnlineExport(t *testing.T) {
 	if sum := f.sm.sum(f.sm.chunkCount() - 1); os.Getenv("ZEROS3_G1_RETIRE_ALL") != "1" { // there the body is not in chunks
 		df140Damage(t, s, sum)
 		for _, format := range []string{"bundle", "tar"} {
-			body, err := openSnapshotExport(cfg, url.Values{"id": {id}, "format": {format}})
+			body, err := openExport(cfg, url.Values{"snapshot": {id}, "format": {format}})
 			mustOK(t, err)
 			if n, err := io.Copy(io.Discard, body); err == nil {
 				t.Fatalf("%s: a stream over damaged content ended normally after %d bytes", format, n)
@@ -647,10 +647,10 @@ func TestDF151OnlineExport(t *testing.T) {
 			body.Close()
 		}
 	}
-	for q, code := range map[string]string{"id=" + id + "&format=zip": "InvalidArgument", "format=bundle": "NoSuchSnapshot", "id=" + newUUIDv7() + "&format=tar": "NoSuchSnapshot",
-		"id=" + id + "&format=bundle&base=" + newUUIDv7(): "NoSuchSnapshot"} {
+	for q, code := range map[string]string{"snapshot=" + id + "&format=zip": "InvalidArgument", "snapshot=&format=bundle": "NoSuchSnapshot", "snapshot=" + newUUIDv7() + "&format=tar": "NoSuchSnapshot",
+		"snapshot=" + id + "&format=bundle&base=" + newUUIDv7(): "NoSuchSnapshot"} {
 		v, _ := url.ParseQuery(q)
-		if _, err := openSnapshotExport(cfg, v); err == nil || !strings.Contains(err.Error(), code) {
+		if _, err := openExport(cfg, v); err == nil || !strings.Contains(err.Error(), code) {
 			t.Fatalf("%s: %v", q, err)
 		}
 	}
