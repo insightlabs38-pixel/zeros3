@@ -203,6 +203,29 @@ machine and crash model: `testing-harnesses/z4/p1c/{FORMAT,DURABILITY_MODEL}.md`
 segments already present stay readable. The first segment raises the store format
 to level 11 (see `STATUS.md`).
 
+### Appends
+
+An append (PutObject at `x-amz-write-offset-bytes`, DF143) publishes a new root
+whose chunks up to the last content-defined cut are those of the root it extends.
+The bytes after that cut, the open chunk, are held as a few pieces. An append
+writes its own bytes and joins them with earlier pieces only where that keeps the
+pieces few (at most 48), so a byte is rewritten a bounded number of times, and when
+its cut arrives the chunk is written once, whole. A finished chunk is therefore
+exactly the chunk one PUT of the same bytes stores, and deduplicates with it.
+Pieces are ordinary chunks: manifests, readers, bundles and older builds need
+nothing new.
+
+The commit accepts the new root only while the extended one is current, and does
+not archive that one into history. The SHA-256 and MD5 states and the boundary
+search continue from a bounded in-memory cache keyed by the root's manifest digest.
+Without an entry (a restart, or an object another path wrote) the append reads the
+object once, checks its SHA-256 and finds out which of its chunks are final. When
+an authoritative body replaced the extended object's chunks, the append reads
+through that body and stores the object whole again.
+
+Each append writes the complete manifest, 36 bytes per chunk, and one journal frame.
+Superseded pieces and manifests go with ordinary maintenance; journal frames stay.
+
 ## Failure behavior during writes
 
 Physical content can be published before the request's final namespace commit

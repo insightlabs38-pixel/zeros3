@@ -34,7 +34,7 @@ S3-compatible endpoint.
 | Buckets | `ListBuckets`, `CreateBucket`, `HeadBucket`, `DeleteBucket`, `GetBucketLocation` |
 | Objects | `PutObject`, `GetObject`, `HeadObject`, `DeleteObject`, `DeleteObjects`, `ListObjectsV2`, `CopyObject` |
 | Reads | one byte range; `If-Match` / `If-None-Match` |
-| Writes | `Content-MD5`, `x-amz-checksum-{crc32,crc32c,crc64nvme,sha1,sha256}` (header or trailer), conditional PUT |
+| Writes | `Content-MD5`, `x-amz-checksum-{crc32,crc32c,crc64nvme,sha1,sha256}` (header or trailer), conditional PUT, append at `x-amz-write-offset-bytes` |
 | Multipart | create, upload part, copy part, list parts, list uploads, complete, abort |
 | Auth | SigV4 header auth; SigV4 presigned GET/PUT; aws-chunked bodies: signed, signed with trailer, unsigned with trailer |
 | Addressing | path style always; virtual-hosted style when configured |
@@ -140,6 +140,31 @@ commit the same create-only/replace-only condition.
 
 A failed conditional request can leave unreachable immutable CAS content, but
 does not publish the object root.
+
+### PutObject at a write offset (append)
+
+`x-amz-write-offset-bytes: N` on `PutObject` adds the body after the object's
+current N bytes. It follows the S3 Express One Zone contract as far as this list
+goes, and no further:
+
+- N must equal the object's size, or be 0 for an absent object, which the request
+  creates. Anything else is 400 `InvalidWriteOffset`. The size is checked again at
+  the commit, so of several appends at one offset exactly one succeeds.
+- `If-Match` and `If-None-Match: *` apply to the object before the append.
+  `Content-MD5` and checksums cover the request body.
+- A 200 answer means that the bytes are durable. It carries the new `ETag` and
+  `x-amz-object-size`. The ETag is the MD5 of the whole object, as after one PUT of
+  the same bytes, also when the object began as a multipart upload.
+- Content type and user metadata are those of the object. An append can set them
+  only when it creates the object.
+- An append does **not** retain the object it extends as a history version: the new
+  version begins with all of its bytes. A snapshot keeps the prefix it captured. An
+  ordinary overwrite or delete retains the appended object as usual.
+- S3's limit of 10,000 parts does not apply. One request carries at most 5 GiB.
+
+A server without this support ignores the header and **replaces the object**. Send
+it only to an endpoint known to support it, or use the native path
+(`zeros3 append`, [protocol](./docs/ZEROS3_PROTOCOL.md#append)), which older servers refuse.
 
 ### GetObject / HeadObject
 

@@ -31,6 +31,9 @@ deployment shape, and persistent-format versions. For usage, start with
   `zeros3 remote backup`, DF38): only a managed owner collects remote objects,
   and never one a registered backup root names. A filesystem copy of a store
   with offloaded packs is not a backup.
+- **Appends:** PutObject at `x-amz-write-offset-bytes`, a native path that older
+  servers refuse, and `zeros3 append` (DF143). No stored format changed. An append
+  keeps no history version; see [S3_COMPAT.md](./S3_COMPAT.md) for the exact contract.
 - **Experimental, default off:** optional structured representations
   (`zeros3 serve -representations shadow|prefer`) for tar, SQLite, CAR,
   Merkle snapshots, Git, Gzip/Zstd Safetensors/GGUF models, supported RocksDB/Pebble SST and Parquet pages, DEX and CLR assemblies. The ordinary CDC object stays authoritative; see

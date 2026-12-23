@@ -474,6 +474,21 @@ for up to 30 s and then get `503 SlowDown`, which SDKs retry with backoff.
 Each running upload holds a few MiB of chunking, digest and pack buffers.
 GET memory is not bounded by this setting.
 
+### Append workloads
+
+Logs and telemetry can be appended (`zeros3 append - s3://bucket/key`, or PutObject
+at `x-amz-write-offset-bytes`). For a durable reply per small batch this needs one
+object instead of one per batch. To keep it cheap:
+
+- Start a new object every 8 to 32 MiB. Every append rewrites the object's
+  manifest, and the first append after a restart reads the whole object.
+- Send as many records per append as the acceptable delay allows. Each append has
+  a fixed cost of one manifest, one fsync and one journal frame.
+- Run online maintenance (`serve -maintenance all`). Superseded manifests and
+  pieces are garbage until it collects them.
+- Take a snapshot for a prefix that must stay available. Appends keep no history
+  version. The journal frame of an append (about 70 bytes) is permanent.
+
 ### Retire history
 
 Review retained versions first. If older history is no longer needed, run a

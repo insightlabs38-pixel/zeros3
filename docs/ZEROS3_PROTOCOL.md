@@ -56,7 +56,8 @@ Response JSON currently has this shape:
   "bulk_protocol_version": 2,
   "max_bulk_chunks": 4096,
   "max_bulk_bytes": 67108864,
-  "declared_source": 1
+  "declared_source": 1,
+  "append_write_offset": true
 }
 ```
 
@@ -331,6 +332,36 @@ Servers that honour it advertise `"commit_snapshot_witness": true` in `/info`.
 Clients send the fields only to such servers, since an older server would
 ignore them.
 
+## Append
+
+```text
+PUT /_zeros3/v1/append?bucket=B&key=K
+x-amz-write-offset-bytes: N
+x-zeros3-append-id: ID          (optional, 1 to 128 bytes)
+```
+
+adds the body to the object, with the contract of PutObject at a write offset
+([S3_COMPAT.md](../S3_COMPAT.md#putobject-at-a-write-offset-append)). A server that
+supports it advertises `"append_write_offset": true`. A client must check that
+before it uses the header on an ordinary PutObject, which an older server would
+treat as a replacement. The native path is safe either way: an older server answers
+404 and changes nothing.
+
+An append names the size it extends, so it is applied at most once while the object
+only grows. What a lost reply leaves open is whether it was applied. With an id,
+sending the same request again answers that: if the object is still the result of
+that append (same key, offset, id and bytes), the answer is the 200 of the first
+attempt, whatever `If-Match` says, and nothing is written. The id is kept in the
+object's manifest UUID, so the answer survives a restart and needs no session, table
+or expiry. It is gone once anything else changes the object; the retry then gets
+`InvalidWriteOffset` or `PreconditionFailed`, and the client has to look at the
+object. Send `If-Match` as well: it refuses a retry against another object that
+happens to have the old size. While an attempt with the same id still runs, the
+answer is 503.
+
+`zeros3 append FILE|- s3://bucket/key` uses the path with ids and `If-Match`, and
+sends nothing to a server that does not advertise it.
+
 ## Basic client flow
 
 For a local file:
@@ -363,7 +394,7 @@ would bypass the destination precondition.
 The built-in client retries a request only when repeating it cannot change what
 the destination publishes: discovery and other reads, chunk negotiation, v1
 chunk PUTs, bulk fetch and upload frames (the digest is the operation's
-identity) and the v3 `describe` and `negotiate` batches. Such a request is sent
+identity), native appends (see [Append](#append)) and the v3 `describe` and `negotiate` batches. Such a request is sent
 at most three times, after a transport error, a reply cut short, or status 429,
 500, 502, 503 or 504, with full-jitter backoff of about 100 and 200 ms.
 
