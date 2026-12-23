@@ -32642,6 +32642,7 @@ type commitQueue struct {
 	mu      sync.Mutex
 	q       []*rootCommitReq
 	leading bool
+	gather  commitGather
 }
 
 func (s *Store) submitRootCommit(r *rootCommitReq) {
@@ -32666,6 +32667,7 @@ func (s *Store) submitRootCommits(reqs []*rootCommitReq) {
 	r.lead = make(chan struct{}, 1)
 	q.mu.Lock()
 	q.q = append(q.q, reqs...)
+	q.gather.arrived(len(reqs))
 	if q.leading {
 		q.mu.Unlock()
 		select {
@@ -32678,6 +32680,7 @@ func (s *Store) submitRootCommits(reqs []*rootCommitReq) {
 		q.mu.Unlock()
 	}
 	q.mu.Lock()
+	q.gather.wait(q)
 	batch := q.q
 	if n := s.rootGroupCut(batch); n < len(batch) {
 		batch, q.q = batch[:n:n], batch[n:]
@@ -32702,6 +32705,7 @@ func (s *Store) submitRootCommits(reqs []*rootCommitReq) {
 			}
 		}
 		q.mu.Lock()
+		q.gather.released(len(batch))
 		if len(q.q) > 0 {
 			q.q[0].lead <- struct{}{}
 		} else {
@@ -32725,6 +32729,123 @@ func (s *Store) submitRootCommits(reqs []*rootCommitReq) {
 		s.runRootCommits(batch[start:end])
 		start = end
 	}
+}
+
+// commitGather decides whether a leader waits for the requests that the previous
+// group's clients are about to send. Without it a population of closed-loop
+// clients splits in two: those released by one barrier return just after the next
+// one started, so every request sits through most of two barriers and each barrier
+// carries half of them. The gather keeps, over the last releases, how many requests
+// arrived how long after one, and a leader waits for as long as that promises to
+// save more barrier time for those still to come than it costs those already
+// queued: at most half a barrier, and no longer than until as many are back as were
+// released. Requests that arrive independently of the releases do not meet that
+// test, and neither does a lone client, whose queue is empty when it returns.
+//
+// All fields are guarded by commitQueue.mu.
+type commitGather struct {
+	barrier time.Duration // smoothed duration of a group commit
+	at      time.Time     // the last release
+	group   int           // requests it released
+	open    bool          // seen holds arrivals after at that are not in back yet
+	seen    [gatherSteps]float64
+	back    [gatherSteps]float64 // smoothed arrivals per step after a release
+	n       int                  // arrivals since at
+	want    int                  // a waiting leader goes on at this many arrivals (0: none waits)
+	full    chan struct{}
+	waits   int64
+}
+
+const (
+	gatherSteps   = 16 // of 1/32 barrier each
+	gatherMaxWait = 10 * time.Millisecond
+)
+
+// gatherMinBarrier: shorter barriers are not worth a timer. A variable for tests.
+var gatherMinBarrier = time.Millisecond
+
+func (g *commitGather) step() time.Duration {
+	return min(g.barrier/(2*gatherSteps), gatherMaxWait/gatherSteps)
+}
+
+// took records the duration of a group commit. One slow barrier must not make
+// later leaders wait: the estimate rises slowly and falls fast.
+func (g *commitGather) took(d time.Duration) {
+	if d < g.barrier {
+		g.barrier = (g.barrier + d) / 2
+	} else {
+		g.barrier += (min(d, 2*g.barrier+gatherMinBarrier) - g.barrier) / 8
+	}
+}
+
+// released ends the previous release's count and starts that of a group of n.
+func (g *commitGather) released(n int) {
+	if g.open {
+		for i := range g.back {
+			g.back[i] += (g.seen[i] - g.back[i]) / 4
+		}
+	}
+	g.at, g.group, g.n, g.open = time.Now(), n, 0, g.barrier >= gatherMinBarrier
+	clear(g.seen[:])
+}
+
+func (g *commitGather) arrived(n int) {
+	g.n += n
+	if g.open {
+		if i := time.Since(g.at) / g.step(); i < gatherSteps {
+			g.seen[i] += float64(n)
+		}
+	}
+	if g.want > 0 && g.n >= g.want {
+		g.want = 0
+		close(g.full)
+	}
+}
+
+// delay returns how long after the last release the next group should start,
+// for a leader that finds queued requests at since after it.
+func (g *commitGather) delay(queued int, since time.Duration) time.Duration {
+	var best time.Duration
+	var gain, come float64
+	step := g.step()
+	for i, n := range g.back {
+		end := time.Duration(i+1) * step
+		if end <= since {
+			continue
+		}
+		come += n
+		// A request that makes this group saves nearly one barrier. Twice the
+		// queue's delay is asked for it, so that an even stream never waits.
+		if v := come*float64(g.barrier) - 2*float64(queued)*float64(end-since); v > gain {
+			gain, best = v, end
+		}
+	}
+	return best
+}
+
+// wait holds a new leader back for delay. The caller holds q.mu, which is
+// dropped meanwhile.
+func (g *commitGather) wait(q *commitQueue) {
+	if g.barrier < gatherMinBarrier || g.n >= g.group {
+		return
+	}
+	since := time.Since(g.at)
+	d := g.delay(len(q.q), since)
+	if d <= since {
+		return
+	}
+	g.want, g.full = g.group, make(chan struct{})
+	full := g.full
+	g.waits++
+	q.mu.Unlock()
+	t := time.NewTimer(d - since)
+	select {
+	case <-full:
+	case <-t.C:
+	}
+	t.Stop()
+	q.mu.Lock()
+	g.want = 0
 }
 
 // txnGroupMaxBytes bounds the records one unit group writes (DF75): with
@@ -32892,6 +33013,7 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 	}
 	var first uint64
 	var err error
+	t0 := time.Now()
 	if s.txnOn() {
 		// One barrier: the members' records and the unit, in one segment commit (section 4e).
 		first, err = s.journal.appendFramesWith(recs, func(frames []byte, off int64, seq uint64, n int, tail []byte) (func(bool), error) {
@@ -32917,6 +33039,9 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 		}
 		return
 	}
+	s.commits.mu.Lock()
+	s.commits.gather.took(time.Since(t0))
+	s.commits.mu.Unlock()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	// Past the durability boundary nothing may fail: every lookup was resolved above.
@@ -37348,6 +37473,7 @@ type appendRequest struct {
 	size        int64 // declared body length, < 0 when unknown
 	contentType string
 	metadata    map[string]string
+	staged      func() // called once the body is staged and only its commit is left
 }
 
 func (srv *Server) handleAppendObject(w http.ResponseWriter, r *http.Request, bucket, key string, check payloadCheck, cond putCondition, offText []string) {
@@ -37419,12 +37545,14 @@ func (srv *Server) appendRequestBody(r *http.Request, body io.Reader, req append
 	if err != nil {
 		return nil, err
 	}
+	release = sync.OnceFunc(release)
 	defer release()
 	adm, err := s.space.admit(s.root, req.size)
 	if err != nil {
 		return nil, err
 	}
 	defer adm.release()
+	req.staged = release
 	return s.appendObject(req, bodyReader{adm.wrap(body)})
 }
 
@@ -37596,6 +37724,9 @@ func (s *Store) appendObject(req appendRequest, body io.Reader) (*objectEntry, e
 	if req.id != "" {
 		man.ManifestUUID = appendUUID(tail)
 		man.VersionID = man.ManifestUUID
+	}
+	if req.staged != nil && ing.seg != nil {
+		req.staged()
 	}
 	entry, _, err := s.publish(publicationIntent{bucket: req.bucket, key: req.key, man: man, ingested: &ing, check: func(now *objectEntry, exists bool) error {
 		if exists != (cur != nil) || exists && now.manifestSHA256 != baseSHA {
