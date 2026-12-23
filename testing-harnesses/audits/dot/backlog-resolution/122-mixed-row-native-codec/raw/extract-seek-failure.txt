@@ -1,0 +1,15 @@
+pdal-autzen-real-dev-34 count 10653336 start 0 rows 120000 bytes 4080000 width 34 fields 4,4,4,2,1,1,1,1,2,8,2,2,2 sha256 33476d67e89de18cca1bc7b29f4c125095e68a5af683bccc3a7ac02ff96b6ac4 source 944b947501156e45df1b3b9d25bc1dc04ff5ef377e7e169576ba59231c2896ba
+pdal-autzen-real-hold-34 count 10653336 start 10533336 rows 120000 bytes 4080000 width 34 fields 4,4,4,2,1,1,1,1,2,8,2,2,2 sha256 045f1030e856e97985305bebe82e6a9c06ca6c1c4147e39242b7b04023d4feaa source 944b947501156e45df1b3b9d25bc1dc04ff5ef377e7e169576ba59231c2896ba
+pdal-color-control-34 count 1065 start 0 rows 1065 bytes 36210 width 34 fields 4,4,4,2,1,1,1,1,2,8,2,2,2 sha256 0717948a72e6bf719db8d96ded1e76b760d73fb683347ebe3dd603832e3d5015 source 1d3e00eae856bffa6e55778dbfc05bdedc992504c64dbf366d5fd2eb6489ee45
+duplicate laspy-simple.las control 0717948a72e6bf719db8d96ded1e76b760d73fb683347ebe3dd603832e3d5015
+liblas-autzen-control-28 count 106 start 0 rows 106 bytes 2968 width 28 fields 4,4,4,2,1,1,1,1,2,8 sha256 b3f887e4b6a239a08b314c2ffb7f925b6b193718be344bc7a9b5e51c607b5fb0 source 068a349959a45957184606a0442f8dd69aef24543e11963bc63835301df532f5
+pdal-utm-control-34 count 1 start 0 rows 1 bytes 34 width 34 fields 4,4,4,2,1,1,1,1,2,8,2,2,2 sha256 0ac02f6e1630df3e07f9918b7a4462cf177fdc52b976bc7dfe0579d98a276392 source 7c577e550db0e6af47f1ea222d68aec54134a5ccf3347daa640e42579d842274
+Traceback (most recent call last):
+  File "/workspace/scratch/59970b1bf780/zeros3-recovery/rows122/extract.py", line 12, in <module>
+    r.seek(start);pts=r.read_points(n);assert len(pts)==n
+    ^^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zeros3-recovery/rows122/python/laspy/lasreader.py", line 223, in seek
+    self.point_source.seek(point_index)
+  File "/workspace/scratch/59970b1bf780/zeros3-recovery/rows122/python/laspy/_compression/lazrsbackend.py", line 96, in seek
+    self.decompressor.seek(point_index)
+lazrs.LazrsError: The chunk table could not be found
