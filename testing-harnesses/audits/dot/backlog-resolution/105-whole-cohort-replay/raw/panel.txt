@@ -1,0 +1,19 @@
+=== RUN   TestBacklogFan105
+    zeros3_backlog_fan105_test.go:183: mode=independent clients=1 shape=same physical_producers=1 wall=316.236858ms cpu=553.326ms first_mean=100.161421ms span_hits=0 span_misses=0
+    zeros3_backlog_fan105_test.go:183: mode=independent clients=2 shape=same physical_producers=2 wall=957.807114ms cpu=1.939735s first_mean=173.827624ms span_hits=0 span_misses=0
+    zeros3_backlog_fan105_test.go:183: mode=independent clients=2 shape=mixed physical_producers=2 wall=534.632737ms cpu=1.051633s first_mean=181.011748ms span_hits=0 span_misses=0
+    zeros3_backlog_fan105_test.go:183: mode=independent clients=4 shape=same physical_producers=4 wall=1.10470528s cpu=2.193918s first_mean=412.047255ms span_hits=0 span_misses=0
+    zeros3_backlog_fan105_test.go:183: mode=independent clients=4 shape=mixed physical_producers=4 wall=1.731080019s cpu=3.439355s first_mean=1.018622101s span_hits=0 span_misses=0
+    zeros3_backlog_fan105_test.go:183: mode=span64MiB clients=1 shape=same physical_producers=1 wall=282.932501ms cpu=499.864ms first_mean=95.931025ms span_hits=0 span_misses=0
+    zeros3_backlog_fan105_test.go:183: mode=span64MiB clients=2 shape=same physical_producers=2 wall=563.948057ms cpu=1.126409s first_mean=235.453055ms span_hits=0 span_misses=0
+    zeros3_backlog_fan105_test.go:183: mode=span64MiB clients=2 shape=mixed physical_producers=2 wall=1.04241497s cpu=2.06707s first_mean=712.91738ms span_hits=0 span_misses=0
+    zeros3_backlog_fan105_test.go:183: mode=span64MiB clients=4 shape=same physical_producers=4 wall=1.050843298s cpu=2.102329s first_mean=436.358435ms span_hits=0 span_misses=0
+    zeros3_backlog_fan105_test.go:183: mode=span64MiB clients=4 shape=mixed physical_producers=4 wall=1.557254774s cpu=3.09259s first_mean=500.790687ms span_hits=0 span_misses=0
+    zeros3_backlog_fan105_test.go:183: mode=verified-cohort clients=1 shape=same physical_producers=1 wall=283.681349ms cpu=516.16ms first_mean=283.659246ms span_hits=0 span_misses=0
+    zeros3_backlog_fan105_test.go:183: mode=verified-cohort clients=2 shape=same physical_producers=1 wall=286.443216ms cpu=508.228ms first_mean=286.433782ms span_hits=0 span_misses=0
+    zeros3_backlog_fan105_test.go:183: mode=verified-cohort clients=2 shape=mixed physical_producers=2 wall=538.031463ms cpu=1.072159s first_mean=533.605899ms span_hits=0 span_misses=0
+    zeros3_backlog_fan105_test.go:183: mode=verified-cohort clients=4 shape=same physical_producers=1 wall=629.614303ms cpu=865.141ms first_mean=629.365546ms span_hits=0 span_misses=0
+    zeros3_backlog_fan105_test.go:183: mode=verified-cohort clients=4 shape=mixed physical_producers=3 wall=848.046432ms cpu=1.664332s first_mean=828.797769ms span_hits=0 span_misses=0
+    zeros3_backlog_fan105_test.go:219: canceled follower did not block or own one separately verified producer
+--- PASS: TestBacklogFan105 (26.90s)
+PASS
