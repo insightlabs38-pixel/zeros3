@@ -1,7 +1,8 @@
-# Plants one defect at a time in a copy of the engine and runs the DF149 tests on it. usage: defects.py REPO WORKDIR
+# Plants one defect at a time in a copy of the engine and runs the DF149 tests on it. usage: defects.py REPO WORKDIR [NAME]
 import os, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 repo, work = sys.argv[1:3]
+only = sys.argv[3] if len(sys.argv) > 3 else ""
 D = {
  "flush does not wait for a layer that no log has": ("case d.f != nil && (d.f.lost || d.log == nil):", "case d.f != nil && d.log == nil:"),
  "the next log starts at the wrong edit": ("session: d.owner, seq: f.seq, own: slices.Clone(d.own)}", "session: d.owner, seq: d.logged, own: slices.Clone(d.own)}"),
@@ -12,7 +13,7 @@ D = {
  "a frozen layer hides nothing": ("return d.f.at(b)\n", "return nil, false\n"),
  "ranges are logged after a rewrite as blocks only": ("a.rows, a.newRows = volSplice(a.rows, r), volSplice(a.newRows, r)", "a.rows = volSplice(a.rows, r)"),
  "store close leaves sessions": ("	s.volHandles.closeAll() //", "	//"),
- "a bundle import passes flushed edits": ("lerr != nil || n.Records > 0 {", "lerr != nil {"),
+ "a bundle import passes flushed edits": ("lerr != nil || n.Records > 0 {", "lerr != nil || n.Records < 0 {"),
 }
 src = open(repo + "/zeros3.go").read()
 def run(item):
@@ -33,4 +34,4 @@ def run(item):
     f = sorted(set(re.findall(r"--- FAIL: (Test\w+)", out))) or (["timeout"] if "timed out" in out else [])
     return name, ("caught by " + ", ".join(f)) if p.returncode else "SURVIVED"
 with ThreadPoolExecutor(2) as ex:
-    for name, res in ex.map(run, enumerate(D.items())): print(f"{name}: {res}", flush=True)
+    for name, res in ex.map(run, enumerate(x for x in D.items() if only in x[0])): print(f"{name}: {res}", flush=True)

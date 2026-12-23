@@ -1,0 +1,54 @@
+engine blob 5d77c47f31c44354b9d4144778923e4d5e6e3675, 2026-12-23T11:16:31Z, 4 vCPU, ext4 on /dev/vda (nobarrier), nothing else running
+== flush
+commit per flush, 1 blocks of 65536            p50    1427 us  p95    2717 us  n 300
+session flush, 1 blocks of 65536               p50      80 us  p95     374 us  n 300
+  bytes written per dirty byte                 9.2 against 3.8
+commit per flush, 1 blocks of 512              p50    1546 us  p95    3155 us  n 300
+session flush, 1 blocks of 512                 p50      80 us  p95     450 us  n 300
+  bytes written per dirty byte                 9.2 against 2.9
+commit per flush, 16 blocks of 65536           p50    2035 us  p95    3794 us  n 300
+session flush, 16 blocks of 65536              p50     271 us  p95    1533 us  n 300
+  bytes written per dirty byte                 2.6 against 2.0
+commit per flush, 16 blocks of 512             p50    1929 us  p95    3463 us  n 300
+session flush, 16 blocks of 512                p50     191 us  p95    1703 us  n 300
+  bytes written per dirty byte                 1.6 against 1.8
+commit per flush, 256 blocks of 65536          p50    5291 us  p95   17897 us  n 300
+session flush, 256 blocks of 65536             p50    1510 us  p95    6267 us  n 300
+  bytes written per dirty byte                 1.2 against 2.3
+commit per flush, 256 blocks of 512            p50    4435 us  p95    6375 us  n 300
+session flush, 256 blocks of 512               p50    1349 us  p95    4381 us  n 300
+  bytes written per dirty byte                 0.8 against 1.1
+generations left: 1802 against 3; {Flushes:1800 LogBytes:601279344 Checkpoints:30 BlockBytes:334987264 NodeBytes:29528124 Stalls:3}
+== flush2
+commit per flush, 1 blocks of 65536            p50    1588 us  p95    3019 us  n 300
+session flush, 1 blocks of 65536               p50      56 us  p95     395 us  n 300
+  bytes written per dirty byte                 9.2 against 3.8
+commit per flush, 1 blocks of 512              p50    1494 us  p95    3006 us  n 300
+session flush, 1 blocks of 512                 p50      70 us  p95     357 us  n 300
+  bytes written per dirty byte                 9.2 against 2.9
+commit per flush, 16 blocks of 65536           p50    2038 us  p95    3383 us  n 300
+session flush, 16 blocks of 65536              p50     180 us  p95    1599 us  n 300
+  bytes written per dirty byte                 2.7 against 1.9
+commit per flush, 16 blocks of 512             p50    1864 us  p95    3521 us  n 300
+session flush, 16 blocks of 512                p50     161 us  p95    1033 us  n 300
+  bytes written per dirty byte                 1.5 against 1.8
+commit per flush, 256 blocks of 65536          p50    5615 us  p95   19333 us  n 300
+session flush, 256 blocks of 65536             p50    1603 us  p95    5904 us  n 300
+  bytes written per dirty byte                 1.2 against 2.3
+commit per flush, 256 blocks of 512            p50    4507 us  p95    7456 us  n 300
+session flush, 256 blocks of 512               p50    1200 us  p95    3938 us  n 300
+  bytes written per dirty byte                 0.8 against 1.1
+generations left: 1802 against 3; {Flushes:1800 LogBytes:601242408 Checkpoints:30 BlockBytes:334979072 NodeBytes:29693393 Stalls:6}
+== sync
+append+fsync 4200 bytes, other writes false    p50     436 us  p95    1209 us  n 300
+append+fdatasync 4200 bytes, other writes false p50     436 us  p95    1052 us  n 300
+overwrite+fdatasync 4200 bytes, other writes false p50     186 us  p95     685 us  n 300
+append+fsync 4200 bytes, other writes true     p50     397 us  p95     900 us  n 300
+append+fdatasync 4200 bytes, other writes true p50     353 us  p95     953 us  n 300
+overwrite+fdatasync 4200 bytes, other writes true p50     122 us  p95     466 us  n 300
+append+fsync 65536 bytes, other writes false   p50     442 us  p95     848 us  n 300
+append+fdatasync 65536 bytes, other writes false p50     466 us  p95     939 us  n 300
+overwrite+fdatasync 65536 bytes, other writes false p50     249 us  p95     658 us  n 300
+append+fsync 65536 bytes, other writes true    p50     532 us  p95    1058 us  n 300
+append+fdatasync 65536 bytes, other writes true p50     506 us  p95     948 us  n 300
+overwrite+fdatasync 65536 bytes, other writes true p50     272 us  p95     715 us  n 300

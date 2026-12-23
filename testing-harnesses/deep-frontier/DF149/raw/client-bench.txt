@@ -1,0 +1,34 @@
+engine blob 5d77c47f31c44354b9d4144778923e4d5e6e3675, 2026-12-23T11:16:31Z, 4 vCPU, ext4 on /dev/vda (nobarrier), nothing else running
+{"callers":1,"case":"seq write 1 MiB","cpu_us_op":7508.9,"device_bytes_op":976670.1,"mb_s":244.9,"ops_s":233.6,"p50_us":3862,"p95_us":7032,"p99_us":8712}
+{"callers":4,"case":"seq write 1 MiB","cpu_us_op":6987.6,"device_bytes_op":829770.7,"mb_s":277.1,"ops_s":264.3,"p50_us":4782,"p95_us":95690,"p99_us":110332}
+{"case":"fill 256 MiB and publish","generation":55,"wall_ms":3541}
+{"callers":1,"case":"rand write 4 KiB","cpu_us_op":244,"device_bytes_op":0,"mb_s":12.7,"ops_s":3107.2,"p50_us":305,"p95_us":504,"p99_us":704}
+{"callers":1,"case":"rand write 4 KiB, each flushed","cpu_us_op":540.4,"device_bytes_op":23581.3,"mb_s":5.2,"ops_s":1279.4,"p50_us":661,"p95_us":1318,"p99_us":2521}
+{"callers":1,"case":"rand write 512 B","cpu_us_op":319.3,"device_bytes_op":5919.5,"mb_s":1.4,"ops_s":2713.2,"p50_us":347,"p95_us":554,"p99_us":746}
+{"callers":16,"case":"rand write 4 KiB","cpu_us_op":92.2,"device_bytes_op":3553.5,"mb_s":81.4,"ops_s":19876.7,"p50_us":598,"p95_us":2170,"p99_us":3994}
+{"callers":16,"case":"rand write 4 KiB, each flushed","cpu_us_op":172.5,"device_bytes_op":11750.1,"mb_s":36.1,"ops_s":8822.3,"p50_us":1497,"p95_us":3763,"p99_us":5988}
+{"callers":16,"case":"rand write 512 B","cpu_us_op":94,"device_bytes_op":3536.6,"mb_s":10.8,"ops_s":21028.5,"p50_us":571,"p95_us":1918,"p99_us":4120}
+{"case":"barrier","device_bytes_per_dirty_byte":6.1,"dirty_kib":4,"p50_us":561,"p95_us":1040}
+{"case":"barrier","device_bytes_per_dirty_byte":2.2,"dirty_kib":64,"p50_us":814,"p95_us":1719}
+{"case":"barrier","device_bytes_per_dirty_byte":2,"dirty_kib":1024,"p50_us":2654,"p95_us":5989}
+{"case":"barrier","device_bytes_per_dirty_byte":1,"dirty_kib":8192,"p50_us":35613,"p95_us":81792}
+{"callers":1,"case":"rand read 4 KiB, writer's handle","cpu_us_op":263.8,"device_bytes_op":0,"mb_s":12,"ops_s":2937,"p50_us":316,"p95_us":528,"p99_us":774}
+{"callers":1,"case":"rand read 4 KiB, reader's handle","cpu_us_op":275.3,"device_bytes_op":0,"mb_s":11.7,"ops_s":2844.8,"p50_us":329,"p95_us":541,"p99_us":774}
+{"callers":16,"case":"rand read 4 KiB, writer's handle","cpu_us_op":67.4,"device_bytes_op":3.1,"mb_s":102.6,"ops_s":25059.1,"p50_us":456,"p95_us":1661,"p99_us":3359}
+{"callers":16,"case":"rand read 4 KiB, reader's handle","cpu_us_op":65.2,"device_bytes_op":0,"mb_s":105.2,"ops_s":25695.1,"p50_us":453,"p95_us":1602,"p99_us":3113}
+{"callers":1,"case":"rand read 4 KiB, no handle","cpu_us_op":334.1,"device_bytes_op":0,"mb_s":10.7,"ops_s":2619,"p50_us":371,"p95_us":553,"p99_us":735}
+{"callers":1,"case":"seq read 1 MiB","cpu_us_op":3108.1,"device_bytes_op":0,"mb_s":322.8,"ops_s":307.9,"p50_us":3118,"p95_us":4251,"p99_us":4740}
+{"callers":4,"case":"seq read 1 MiB","cpu_us_op":2300.3,"device_bytes_op":19.7,"mb_s":905.1,"ops_s":863.2,"p50_us":4287,"p95_us":7995,"p99_us":9879}
+{"callers":8,"case":"objects 32 KiB PUT/GET alone","cpu_us_op":275.3,"device_bytes_op":18782.4,"mb_s":190.1,"ops_s":5800.9,"p50_us":1204,"p95_us":3181,"p99_us":4903}
+{"callers":8,"case":"objects 32 KiB PUT/GET beside a volume writer","cpu_us_op":319,"device_bytes_op":20173.8,"mb_s":174.3,"ops_s":5320.4,"p50_us":1307,"p95_us":3523,"p99_us":5090}
+{"case":"that volume writer","ops_s":1706.7,"p50_us":455,"p99_us":2475}
+{"callers":8,"case":"objects 32 KiB PUT/GET alone","cpu_us_op":243.3,"device_bytes_op":4595.4,"mb_s":219.7,"ops_s":6705.7,"p50_us":1029,"p95_us":2645,"p99_us":4035}
+{"callers":8,"case":"objects 32 KiB PUT/GET beside a volume writer","cpu_us_op":265.5,"device_bytes_op":6249,"mb_s":197.3,"ops_s":6022.5,"p50_us":1050,"p95_us":2936,"p99_us":4815}
+{"case":"that volume writer","ops_s":1668.3,"p50_us":439,"p99_us":2622}
+{"case":"server memory","peak_mib":278,"rss_mib":278}
+{"case":"session totals","stats":{"block_bytes":1373777920,"checkpoints":110,"flushes":6283,"log_bytes":265630304,"node_bytes":37429837,"stalls":55}}
+{"case":"restart after SIGKILL","listen_ms":110,"log_mib":64,"open_ms":52}
+{"case":"export 256 MiB through 4 MiB reads","wall_ms":1174}
+{"case":"clean stop","wall_ms":35}
+{"case":"export equals the offline digest","ok":true}
+{"after_mib":477,"before_mib":1679,"case":"reclaim","wall_ms":12005}
