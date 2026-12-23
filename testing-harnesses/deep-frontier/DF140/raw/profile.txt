@@ -1,0 +1,22 @@
+# go tool pprof -top, 64 GiB fully mapped, 200 commits of 256 random blocks
+Type: cpu
+Time: 2026-12-23 02:45:06 UTC
+Duration: 2.63s, Total samples = 2940ms (111.64%)
+Showing nodes accounting for 2270ms, 77.21% of 2940ms total
+Dropped 101 nodes (cum <= 14.70ms)
+Showing top 14 nodes out of 209
+      flat  flat%   sum%        cum   cum%
+     910ms 30.95% 30.95%      910ms 30.95%  crypto/internal/fips140/sha256.blockSHANI
+     540ms 18.37% 49.32%      540ms 18.37%  internal/runtime/syscall/linux.Syscall6
+     190ms  6.46% 55.78%      190ms  6.46%  runtime.memmove
+      80ms  2.72% 58.50%       80ms  2.72%  runtime.madvise
+      80ms  2.72% 61.22%       90ms  3.06%  zeros3.(*locFilter).has
+      80ms  2.72% 63.95%     1460ms 49.66%  zeros3.(*volTreeEdit).apply
+      70ms  2.38% 66.33%       70ms  2.38%  runtime.futex
+      60ms  2.04% 68.37%       60ms  2.04%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+      60ms  2.04% 70.41%       60ms  2.04%  runtime.memclrNoHeapPointers
+      50ms  1.70% 72.11%       50ms  1.70%  internal/sync.(*Mutex).Unlock (inline)
+      40ms  1.36% 73.47%       40ms  1.36%  cmpbody
+      40ms  1.36% 74.83%       40ms  1.36%  math/rand/v2.(*PCG).Uint64
+      40ms  1.36% 76.19%      370ms 12.59%  zeros3.(*volTreeEdit).leaf
+      30ms  1.02% 77.21%       30ms  1.02%  runtime.nextFreeFast (inline)

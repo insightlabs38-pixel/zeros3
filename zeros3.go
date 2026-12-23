@@ -155,8 +155,8 @@ import (
 //   143291    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
 //   151477    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
 //   157749    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   161405    CLI dispatch, HTTP server/startup, and main
-//   182083    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   161415    CLI dispatch, HTTP server/startup, and main
+//   182093    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -128299,7 +128299,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "5d462662c5a0e4b96242ccfe8cd5674a7346d30eef6da3a90aac7bd730b8f622"
+const rgProducerSource = "d4638f0639c90ceeeb289c05827dd2ab63f24030b48ebe9bee88f6885d887067"
 
 // END rgProducerSource
 

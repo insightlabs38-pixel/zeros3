@@ -740,3 +740,64 @@ func (c *volCache) purge() {
 	defer c.mu.Unlock()
 	c.cur, c.old, c.bytes = nil, nil, 0
 }
+
+// TestDF140MarkLab: what a scheduled maintenance mark costs while a large volume exists: the first mark (full scan,
+// builds the graph), then one mark after each commit of 256 random writes, an idle mark, and a full scan again.
+//
+//	F46_SCALE=GIB F46_PER=N F46_OUT=FILE
+func TestDF140MarkLab(t *testing.T) {
+	gib, _ := strconv.ParseInt(os.Getenv("F46_SCALE"), 10, 64)
+	if gib == 0 {
+		t.Skip("F46_SCALE not set")
+	}
+	per, _ := strconv.ParseInt(os.Getenv("F46_PER"), 10, 64)
+	s := b4OpenMaint(t, t.TempDir())
+	rng := rand.New(rand.NewPCG(46, 5))
+	pool := make([]byte, 4096*4096)
+	for i := 0; i < len(pool); i += 8 {
+		binary.LittleEndian.PutUint64(pool[i:], rng.Uint64())
+	}
+	w, err := s.volumeCreateWriter(gib<<30, VolumeGeometry{})
+	mustOK(t, err)
+	for m := int64(0); m < gib<<10; m++ {
+		for i := range max(per, 1) {
+			k := rng.IntN(4096)
+			_, err := w.WriteAt(pool[k*4096:(k+1)*4096], m<<20+i*4096)
+			mustOK(t, err)
+		}
+	}
+	r, err := w.Commit()
+	mustOK(t, err)
+	res := map[string]any{"size_gib": gib, "mapped_blocks": r.Data}
+	mark := func(name string, reuse bool) {
+		c, wl := f46CPU(), time.Now()
+		rr, rep := df49Mark(t, s, reuse)
+		if !rr.OK() {
+			t.Fatal(rr.Issues)
+		}
+		res[name] = map[string]any{"mark": rep.GraphMark, "wall_ms": float64(time.Since(wl).Microseconds()) / 1000,
+			"cpu_ms": float64((f46CPU() - c).Microseconds()) / 1000, "volume_reads": rep.GraphVolumeReads}
+	}
+	mark("first", true)
+	block := make([]byte, 4096)
+	for i := range 20 {
+		for range 256 {
+			binary.LittleEndian.PutUint64(block, rng.Uint64())
+			_, err := w.WriteAt(block, rng.Int64N(gib<<18)*4096)
+			mustOK(t, err)
+		}
+		_, err := w.Commit()
+		mustOK(t, err)
+		mark(fmt.Sprintf("after_commit_%02d", i+1), true)
+	}
+	mark("idle", true)
+	mark("explicit_full_scan", false)
+	res["graph_bytes"] = s.graph.bytes()
+	mustOK(t, w.Close())
+	mustOK(t, s.Close())
+	out, _ := json.Marshal(res)
+	f, err := os.OpenFile(os.Getenv("F46_OUT"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	mustOK(t, err)
+	f.Write(append(out, '\n'))
+	f.Close()
+}
