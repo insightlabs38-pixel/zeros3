@@ -1,0 +1,207 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"io"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+// Lab only. HTTP includes client signing, transport and exact comparison on the same CPUs.
+func TestAstraLab(t *testing.T) {
+	useProductionLayout(t)
+	l := newAuthLab(t)
+	large, err := os.ReadFile(filepath.Join(runtime.GOROOT(), "bin/go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if os.Getenv("HOLD") != "" {
+		large, err = os.ReadFile(filepath.Join(runtime.GOROOT(), "pkg/tool/linux_amd64/compile"))
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	fmt.Printf("origin=%x bytes=%d procs=%d workers=%d\n", sha256.Sum256(large), len(large), runtime.GOMAXPROCS(0), pipeWorkers)
+	if n, _ := strconv.Atoi(os.Getenv("RUN_KIB")); n > 0 {
+		packRunMaxStored = n << 10
+	}
+	l.put("exe", large)
+	l.put("tiny", genRandomBytes(31, 4096))
+	l.put("medium", genRandomBytes(10, 1<<20))
+	l.put("bulk", genRandomBytes(35, 8<<20))
+	if os.Getenv("AUTH") != "" {
+		for i, b := range authHistory(21, 5, 3_000_000) {
+			l.put(fmt.Sprintf("hist%d", i), b)
+		}
+		l.reclaim()
+		rep := l.migrate(AuthPolicy{MaxDepth: 2, MinSaving: 0.05})
+		if rep.Admitted < 4 {
+			t.Fatal(rep.Admitted)
+		}
+		fmt.Printf("admitted=%d pinned=%d plans=%+v\n", rep.Admitted, rep.Pinned, rep.Plans)
+		l.reclaim()
+	}
+	l.close()
+	l.open()
+	tr := new(packTrace)
+	if os.Getenv("NOTRACE") == "" {
+		l.s.packTrace = tr
+	}
+	srv, signer := newTestServerAndSignerFor(t, l.s)
+	ts := httptest.NewServer(srv)
+	defer ts.Close()
+	client := ts.Client()
+	cpu := func() (int64, int64) {
+		var u syscall.Rusage
+		if syscall.Getrusage(syscall.RUSAGE_SELF, &u) != nil {
+			panic("rusage")
+		}
+		return u.Utime.Nano() + u.Stime.Nano(), u.Maxrss
+	}
+	ioStats := func() (v [6]int64) {
+		b, err := os.ReadFile("/proc/self/io")
+		if err != nil {
+			panic(err)
+		}
+		s := strings.Fields(string(b))
+		for i := range v {
+			v[i], _ = strconv.ParseInt(s[2*i+1], 10, 64)
+		}
+		return
+	}
+	if p := os.Getenv("PROFILE"); p != "" {
+		f, err := os.Create(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer f.Close()
+		if err = pprof.StartCPUProfile(f); err != nil {
+			t.Fatal(err)
+		}
+		defer pprof.StopCPUProfile()
+	}
+	for _, spec := range strings.Fields(os.Getenv("CASES")) {
+		// key/response size KiB (0 whole)/clients/count [optional +scrub]
+		f := strings.Split(strings.TrimSuffix(spec, "+scrub"), "/")
+		key := f[0]
+		body := l.want[key]
+		size, _ := strconv.Atoi(f[1])
+		size *= 1024
+		c, _ := strconv.Atoi(f[2])
+		n, _ := strconv.Atoi(f[3])
+		if len(body) == 0 || size > len(body) || n < c || c < 1 {
+			t.Fatal(spec)
+		}
+		lat, first := make([]int64, n), make([]int64, n)
+		buf := make([][]byte, c)
+		for i := range buf {
+			buf[i] = make([]byte, 64<<10)
+		}
+		var wg sync.WaitGroup
+		var a, b runtime.MemStats
+		pre := ioStats()
+		bytes0, reads0 := tr.StoredBytes.Load(), tr.ReadAts.Load()
+		runtime.ReadMemStats(&a)
+		u0, _ := cpu()
+		start := time.Now()
+		stop := make(chan struct{})
+		var bg sync.WaitGroup
+		var scanned int64
+		if strings.HasSuffix(spec, "+scrub") {
+			bg.Add(1)
+			go func() {
+				defer bg.Done()
+				for {
+					select {
+					case <-stop:
+						return
+					default:
+					}
+					r, err := scrubSealedPacks(l.dir, l.s.format.StoreFormatVersion, 0, 1, "")
+					if err != nil || r.IssueCount != 0 || r.AssignedBytes == 0 {
+						t.Errorf("scrub %+v %v", r, err)
+						return
+					}
+					scanned += r.AssignedBytes
+				}
+			}()
+		}
+		for j := 0; j < c; j++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				for i := j; i < n; i += c {
+					want := body
+					status := 200
+					t0 := time.Now()
+					req := mustSignedRequest(t, signer, "GET", ts.URL+"/b/"+key, nil)
+					if size > 0 {
+						lo := (i*791969 + 313) % (len(body) - size + 1)
+						want = body[lo : lo+size]
+						status = 206
+						req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", lo, lo+size-1))
+					}
+					resp, err := client.Do(req)
+					if err != nil {
+						t.Error(err)
+						return
+					}
+					if resp.StatusCode != status || resp.ContentLength != int64(len(want)) {
+						resp.Body.Close()
+						t.Errorf("status %d len %d", resp.StatusCode, resp.ContentLength)
+						return
+					}
+					pos := 0
+					for {
+						nr, re := resp.Body.Read(buf[j])
+						if pos == 0 && nr > 0 {
+							first[i] = time.Since(t0).Microseconds()
+						}
+						if pos+nr > len(want) || !bytes.Equal(buf[j][:nr], want[pos:pos+nr]) {
+							resp.Body.Close()
+							t.Errorf("wrong bytes at %d", pos)
+							return
+						}
+						pos += nr
+						if re != nil {
+							if re != io.EOF || pos != len(want) {
+								t.Errorf("short %d %v", pos, re)
+							}
+							break
+						}
+					}
+					resp.Body.Close()
+					lat[i] = time.Since(t0).Microseconds()
+				}
+			}()
+		}
+		wg.Wait()
+		close(stop)
+		wall := time.Since(start)
+		u1, rss := cpu()
+		runtime.ReadMemStats(&b)
+		post := ioStats()
+		bg.Wait()
+		if t.Failed() {
+			t.FailNow()
+		}
+		slices.Sort(lat)
+		slices.Sort(first)
+		if size == 0 {
+			size = len(body)
+		}
+		fmt.Printf("case=%s MBs=%.1f wallMS=%.2f cpuUSop=%.1f first50=%d first95=%d p50=%d p95=%d p99=%d heapBop=%d allocOp=%d rssKiB=%d packBop=%d preads=%.2f syscr=%d syscw=%d diskR=%d diskW=%d scrub=%d\n", spec, float64(n*size)/wall.Seconds()/1e6, wall.Seconds()*1000, float64(u1-u0)/1e3/float64(n), first[(n-1)/2], first[(95*n-1)/100], lat[(n-1)/2], lat[(95*n-1)/100], lat[(99*n-1)/100], (b.TotalAlloc-a.TotalAlloc)/uint64(n), (b.Mallocs-a.Mallocs)/uint64(n), rss, (tr.StoredBytes.Load()-bytes0)/int64(n), float64(tr.ReadAts.Load()-reads0)/float64(n), post[2]-pre[2], post[3]-pre[3], post[4]-pre[4], post[5]-pre[5], scanned)
+	}
+}
