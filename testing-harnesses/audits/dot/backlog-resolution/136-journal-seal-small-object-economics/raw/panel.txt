@@ -1,0 +1,18 @@
+=== RUN   TestBacklogJournal136
+=== RUN   TestBacklogJournal136/default-compact2
+    zeros3_backlog_journal136_test.go:151: mutation CPU=96.094ms wall=89.341142ms
+    zeros3_backlog_journal136_test.go:181: before={total:3977216 journal:827392 log:499712 segments:0 other:327680 logical:498238} after={total:3825664 journal:675840 log:4096 segments:339968 other:331776 logical:498238} sealed={SealedBefore:0 SealedEnd:498238 Segments:1 NewSegments:1 NewLogical:498238 NewStored:337257 HistoryStored:337257 Punched:true PunchDeferred: LogAllocBefore:499712 LogAllocAfter:4096 Reason:} logicalSHA=3e3cbe1baa7dc75680e7b9b91302d26047377996b2d42cee452afa3a4b5a88bf sealCPU=11.517ms sealWall=11.464533ms
+    zeros3_backlog_journal136_test.go:224: reopen current=2769 history=831 exact=0afbde44075b69e3edff508133088fd81b8e7106d5065107c63c51d00aa13ddd
+=== RUN   TestBacklogJournal136/legacy-compact-put
+    zeros3_backlog_journal136_test.go:151: mutation CPU=75.571ms wall=70.170045ms
+    zeros3_backlog_journal136_test.go:181: before={total:4243456 journal:962560 log:634880 segments:0 other:327680 logical:630843} after={total:3969024 journal:688128 log:4096 segments:352256 other:331776 logical:630843} sealed={SealedBefore:0 SealedEnd:630843 Segments:1 NewSegments:1 NewLogical:630843 NewStored:351554 HistoryStored:351554 Punched:true PunchDeferred: LogAllocBefore:634880 LogAllocAfter:4096 Reason:} logicalSHA=4153b1bf87de894875a98011c69cf7bf13a71ef8afd63651489a6e17393aae1a sealCPU=16.469ms sealWall=16.387096ms
+    zeros3_backlog_journal136_test.go:224: reopen current=2769 history=831 exact=0afbde44075b69e3edff508133088fd81b8e7106d5065107c63c51d00aa13ddd
+=== RUN   TestBacklogJournal136/grouped-j2
+    zeros3_backlog_journal136_test.go:151: mutation CPU=415.242ms wall=258.558529ms
+    zeros3_backlog_journal136_test.go:181: before={total:4304896 journal:2347008 log:2031616 segments:0 other:315392 logical:2028510} after={total:4304896 journal:2347008 log:2031616 segments:0 other:315392 logical:2028510} sealed={SealedBefore:0 SealedEnd:0 Segments:0 NewSegments:0 NewLogical:0 NewStored:0 HistoryStored:0 Punched:false PunchDeferred: LogAllocBefore:0 LogAllocAfter:0 Reason:not sealable} logicalSHA=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 sealCPU=2µs sealWall=5.949µs
+    zeros3_backlog_journal136_test.go:224: reopen current=2769 history=831 exact=0afbde44075b69e3edff508133088fd81b8e7106d5065107c63c51d00aa13ddd
+--- PASS: TestBacklogJournal136 (0.73s)
+    --- PASS: TestBacklogJournal136/default-compact2 (0.16s)
+    --- PASS: TestBacklogJournal136/legacy-compact-put (0.15s)
+    --- PASS: TestBacklogJournal136/grouped-j2 (0.40s)
+PASS
