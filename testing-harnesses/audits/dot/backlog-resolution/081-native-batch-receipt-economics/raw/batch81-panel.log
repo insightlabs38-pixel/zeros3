@@ -1,0 +1,11 @@
+=== RUN   TestBacklogBatch81
+    zeros3_backlog_batch81_test.go:323: op=fork n=16 stages=map[conflict:1 done:13 source:2 unchanged:2] actual_reply=1653 with_request_identity_json=1840 deflate=663 compact=587 bytes_per_item=36.69
+    zeros3_backlog_batch81_test.go:323: op=fork n=64 stages=map[conflict:4 done:54 source:6 unchanged:9] actual_reply=6407 with_request_identity_json=6597 deflate=1515 compact=1566 bytes_per_item=24.47
+    zeros3_backlog_batch81_test.go:323: op=fork n=256 stages=map[conflict:16 done:216 source:24 unchanged:33] actual_reply=25379 with_request_identity_json=25569 deflate=4732 compact=5447 bytes_per_item=21.28
+    zeros3_backlog_batch81_test.go:323: op=fork n=512 stages=map[conflict:31 done:434 source:47 unchanged:67] actual_reply=50656 with_request_identity_json=50849 deflate=8990 compact=10657 bytes_per_item=20.81
+    zeros3_backlog_batch81_test.go:323: op=restore n=16 stages=map[conflict:1 done:13 snapshot:2] actual_reply=1657 with_request_identity_json=1849 deflate=661 compact=604 bytes_per_item=37.75
+    zeros3_backlog_batch81_test.go:323: op=restore n=64 stages=map[conflict:4 done:54 snapshot:6] actual_reply=6368 with_request_identity_json=6560 deflate=1476 compact=1583 bytes_per_item=24.73
+    zeros3_backlog_batch81_test.go:323: op=restore n=256 stages=map[conflict:16 done:216 snapshot:24] actual_reply=25274 with_request_identity_json=25462 deflate=4609 compact=5464 bytes_per_item=21.34
+    zeros3_backlog_batch81_test.go:323: op=restore n=512 stages=map[conflict:31 done:434 snapshot:47] actual_reply=50410 with_request_identity_json=50602 deflate=8616 compact=10674 bytes_per_item=20.85
+--- PASS: TestBacklogBatch81 (0.23s)
+PASS

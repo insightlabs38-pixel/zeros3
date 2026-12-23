@@ -1,0 +1,16 @@
+# DF126-I2: native namespace batch receipt economics (held protocol research)
+
+Exact DF135 owner 6a8f18084021014b79f5b379c56c77554baa746e. The current namespace batch table remembers completions in volatile per-run memory, so restart can yield an unknown outcome. A robust solution requires atomic durable completion metadata for the exact committed operation and explicit partial-progress and retention semantics. This independent prototype prices real native response receipts before changing the journal.
+
+Actual signed native fork and snapshot restore operations over 96 genuine CLDR source files; eight cohorts of 16/64/256/512 entries, with normal missing sources or snapshot entries, pre-existing unchanged or differing destinations, and successful commits. A normalized semantic request SHA binds ordered entry scope, operation, token and sequence; transport attempt/epoch and decoded snapshot session handle are not semantic (the immutable snapshot ID remains in the identity). The compact experimental record stores exact status, stage, body dictionary, immutable result version, length/chunks, unchanged flag, and receipt identity. Prefix variant compresses adjacent canonical UUID bytes without sorting or changing IDs. Full exact decode and canonical re-encode, both compressed variants also decode byte-for-byte. Actual store deep verification passed.
+
+| Native final width 512 | Actual JSON reply | Request-bound JSON + DEFLATE | Compact | Prefix compact | Prefix compact + DEFLATE |
+|---|---:|---:|---:|---:|---:|
+| fork | approximately 50.7 KB | approximately 9 KB | 10,657 B | 8,524 B | 6,545 B |
+| restore | 50,410 B | 8,670 B | 10,674 B | 8,350 B | 6,225 B |
+
+Small widths and ordinary errors are retained in raw final-panel.log. Plain binary is not a universal improvement over compressing the request-bound JSON. Exact prefix and compression ablations show an approximately 12–13 B/item full receipt for the 512-item cohorts, compared to ~100 B/item JSON reply, before journal integration and actual filesystem overhead. If the current 256-run table retained one such full receipt per run, logical receipt payload would be roughly 1.6–1.7 MB at this observed width; durable partial outcomes, index/fences, compaction and per-group records are extra.
+
+**Held:** This is a representation study, not durable idempotency. Putting a receipt after a native multi-group request cannot make the earlier groups atomic with it. Production needs request identity per group, commit-and-receipt atomicity, exact nonmutating outcomes, partial progress recovery, contiguous acknowledgement watermarks, and explicit stale/expired retry fences. Primary RIFL SOSP paper, FoundationDB and DynamoDB docs and design consequences are in code/SOURCES.md. Keep current conservative unknown-result behavior until that protocol is implemented and crash-qualified. No new default, no journal format or native code change.
+
+Reproduce on the pinned owner/Go1.27.0, with real CLDR files from 065 (ZEROS3_BATCH81_ROOT points to the existing immutable corpus tree). Run TestBacklogBatch81 with the test file and exact zeros3.go. The initial and final exact native panels are preserved. No cumulative paths changed.

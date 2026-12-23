@@ -1,0 +1,19 @@
+=== RUN   TestBacklogBatch81
+    zeros3_backlog_batch81_test.go:365: encoding ablation op=fork n=16 compact=587 compact_deflate=519 prefix=528 prefix_deflate=516
+    zeros3_backlog_batch81_test.go:384: op=fork n=16 stages=map[conflict:1 done:13 source:2 unchanged:2] actual_reply=1653 with_request_identity_json=1840 deflate=665 compact=587 bytes_per_item=36.69
+    zeros3_backlog_batch81_test.go:365: encoding ablation op=fork n=64 compact=1566 compact_deflate=1141 prefix=1302 prefix_deflate=1165
+    zeros3_backlog_batch81_test.go:384: op=fork n=64 stages=map[conflict:4 done:54 source:6 unchanged:9] actual_reply=6407 with_request_identity_json=6600 deflate=1524 compact=1566 bytes_per_item=24.47
+    zeros3_backlog_batch81_test.go:365: encoding ablation op=fork n=256 compact=5447 compact_deflate=3497 prefix=4384 prefix_deflate=3505
+    zeros3_backlog_batch81_test.go:384: op=fork n=256 stages=map[conflict:16 done:216 source:24 unchanged:33] actual_reply=25379 with_request_identity_json=25565 deflate=4763 compact=5447 bytes_per_item=21.28
+    zeros3_backlog_batch81_test.go:365: encoding ablation op=fork n=512 compact=10657 compact_deflate=6648 prefix=8524 prefix_deflate=6545
+    zeros3_backlog_batch81_test.go:384: op=fork n=512 stages=map[conflict:31 done:434 source:47 unchanged:67] actual_reply=50656 with_request_identity_json=50845 deflate=8959 compact=10657 bytes_per_item=20.81
+    zeros3_backlog_batch81_test.go:365: encoding ablation op=restore n=16 compact=604 compact_deflate=520 prefix=541 prefix_deflate=513
+    zeros3_backlog_batch81_test.go:384: op=restore n=16 stages=map[conflict:1 done:13 snapshot:2] actual_reply=1657 with_request_identity_json=1848 deflate=677 compact=604 bytes_per_item=37.75
+    zeros3_backlog_batch81_test.go:365: encoding ablation op=restore n=64 compact=1583 compact_deflate=1149 prefix=1302 prefix_deflate=1143
+    zeros3_backlog_batch81_test.go:384: op=restore n=64 stages=map[conflict:4 done:54 snapshot:6] actual_reply=6368 with_request_identity_json=6554 deflate=1482 compact=1583 bytes_per_item=24.73
+    zeros3_backlog_batch81_test.go:365: encoding ablation op=restore n=256 compact=5464 compact_deflate=3452 prefix=4313 prefix_deflate=3366
+    zeros3_backlog_batch81_test.go:384: op=restore n=256 stages=map[conflict:16 done:216 snapshot:24] actual_reply=25274 with_request_identity_json=25463 deflate=4602 compact=5464 bytes_per_item=21.34
+    zeros3_backlog_batch81_test.go:365: encoding ablation op=restore n=512 compact=10674 compact_deflate=6600 prefix=8350 prefix_deflate=6225
+    zeros3_backlog_batch81_test.go:384: op=restore n=512 stages=map[conflict:31 done:434 snapshot:47] actual_reply=50410 with_request_identity_json=50599 deflate=8670 compact=10674 bytes_per_item=20.85
+--- PASS: TestBacklogBatch81 (0.18s)
+PASS
