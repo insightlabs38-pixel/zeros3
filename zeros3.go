@@ -78,6 +78,7 @@ import (
 	"sync/atomic"
 	"syscall"
 	"time"
+	"unicode"
 	"unicode/utf8"
 	"uuid"
 )
@@ -95,65 +96,67 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      630    Content-defined chunking (CDC)
-//      907    Content-addressed chunk storage (CAS)
-//     3054    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11894    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    13219    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    14271    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    15412    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18790    Small-object segments (inline manifests, store level 11)
-//    20514    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    21288    Manifests (immutable, JSON)
-//    23032    Visibility journal (append-only, checksummed)
-//    25606    Store: format, namespace, and object CRUD
-//    26477    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    33103    Version history/restore, history pruning, ListObjectsV2
-//    33925    SigV4 authentication (header and presigned-URL)
-//    35200    Request payload checksums and S3-shaped XML error/response types
-//    35925    HTTP routing and S3 operation handlers
-//    36792    Conditional operations (PUT/GET/HEAD preconditions)
-//    38304    CopyObject
-//    38590    Multipart upload
-//    40580    Stats and reachability scanning
-//    45262    Verify
-//    46141    Store locking and safe offline GC
-//    46473    Offline compaction (`zeros3 compact`)
-//    48248    Pack reclamation and repacking (`zeros3 repack`)
-//    50612    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    51072    Online maintenance: epochs, pins, live GC and repack (B4)
-//    55722    Optimization scheduling: dirty families, bounded slices (DF27)
-//    56381    Physical tiers: status and pack movement (`zeros3 tier`)
-//    56894    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    58155    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    62590    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    65886    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    66868    Delta sync client, credentials, and parallel transfer
-//    71504    Bulk logical-chunk transport (v2)
-//    72445    Recursive directory sync
-//    73404    Remote replication (`zeros3 replicate`)
-//    74785    Peer-assisted corruption repair (`zeros3 repair`)
-//    75760    Namespace (prefix/bucket) replication
-//    78691    Copy-on-write namespace fork (`zeros3 fork`)
-//    78899    Snapshots and restore
-//    81455    Structural diff and inspect (introspection)
-//    84111    Portable snapshot bundles (`zeros3 bundle`)
-//    85955    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    86835    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   106918    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   120998    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   129584    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   130681    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   131820    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   133257    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   134494    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   135949    Verified decoded-window cache (B9)
-//   138722    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   140067    Windowed and estimated similarity deltas (extracted dcore)
-//   142747    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   150933    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   157205    CLI dispatch, HTTP server/startup, and main
-//   177881    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      631    Content-defined chunking (CDC)
+//      908    Content-addressed chunk storage (CAS)
+//     3055    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    11895    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    13220    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    14272    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    15413    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18791    Small-object segments (inline manifests, store level 11)
+//    20515    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    21289    Manifests (immutable, JSON)
+//    23033    Visibility journal (append-only, checksummed)
+//    25607    Store: format, namespace, and object CRUD
+//    26479    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    33105    Version history/restore, history pruning, ListObjectsV2
+//    33927    SigV4 authentication (header and presigned-URL)
+//    35202    Request payload checksums and S3-shaped XML error/response types
+//    35927    HTTP routing and S3 operation handlers
+//    36794    Conditional operations (PUT/GET/HEAD preconditions)
+//    38306    CopyObject
+//    38592    Multipart upload
+//    40582    Stats and reachability scanning
+//    45319    Verify
+//    46201    Store locking and safe offline GC
+//    46535    Offline compaction (`zeros3 compact`)
+//    48310    Pack reclamation and repacking (`zeros3 repack`)
+//    50674    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    51134    Online maintenance: epochs, pins, live GC and repack (B4)
+//    55785    Optimization scheduling: dirty families, bounded slices (DF27)
+//    56444    Physical tiers: status and pack movement (`zeros3 tier`)
+//    56957    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    58221    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    62656    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    65952    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    66934    Delta sync client, credentials, and parallel transfer
+//    71570    Bulk logical-chunk transport (v2)
+//    72511    Recursive directory sync
+//    73470    Remote replication (`zeros3 replicate`)
+//    74851    Peer-assisted corruption repair (`zeros3 repair`)
+//    75829    Namespace (prefix/bucket) replication
+//    78760    Copy-on-write namespace fork (`zeros3 fork`)
+//    78968    Snapshots and restore
+//    81528    Structural diff and inspect (introspection)
+//    82096    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+//    84641    Portable snapshot bundles (`zeros3 bundle`)
+//    86485    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    87365    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   107448    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   121529    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   130115    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   131212    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   132351    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   133788    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   135025    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   136480    Verified decoded-window cache (B9)
+//   139253    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   140598    Windowed and estimated similarity deltas (extracted dcore)
+//   143278    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   151464    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   157736    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   161346    CLI dispatch, HTTP server/startup, and main
+//   182024    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -25910,6 +25913,7 @@ type Store struct {
 	usage       *usageCache  // DF49: the last pass's pack usage counts (under maintMu)
 	place       *placeCache  // DF117: the last placement pass's pack classes (under maintMu)
 	graphPre    *graphPreLog // DF82: an explicit pass's record and root logs, taken before its scan (under maintMu)
+	vols        volState     // sparse volumes (section 16z)
 }
 
 // OpenStore opens the store rooted at root, initializing it (writing
@@ -40907,7 +40911,10 @@ type reachabilityResult struct {
 	HistoricalRootCount int
 	MultipartRootCount  int
 	SnapshotRootCount   int
-	JournalRootCount    int // online maintenance: roots of the reconciled journal frames
+	VolumeRootCount     int        // committed volume generations (section 16z)
+	VolumeNodes         int        // distinct volume map nodes read (a graph mark: became live or dead)
+	volumeNodesUnread   [][32]byte // volume map nodes without a readable copy: what they name is unknown
+	JournalRootCount    int        // online maintenance: roots of the reconciled journal frames
 
 	ManifestsChecked int
 	ManifestsReused  int // DF48: closures taken from the previous mark without reading the manifest
@@ -41635,6 +41642,10 @@ type liveGraph struct {
 	repZero map[string]bool
 	// DF117: the tier projection (nil: not tracked); chunks.hw and mans.hw hold the shares when set.
 	tiers *graphTiers
+	// DF140, volumes: the roots counted, and every live map node with the roots and live nodes that name it. A
+	// live node counts itself and its blocks once in chunks. Only marks use them.
+	vroots map[string]volRootRefs
+	vnodes map[[32]byte]volCount
 }
 
 // graphRep is the representation root of a live manifest UUID: the object it represents and its closure.
@@ -41855,6 +41866,7 @@ func (g *liveGraph) bytes() int64 {
 	if g.tiers != nil {
 		n += int64(len(g.tiers.uuidT))*40 + int64(len(g.tiers.oddT))*96
 	}
+	n += int64(len(g.vroots))*256 + int64(len(g.vnodes))*160
 	return n + int64(len(g.repZero))*64
 }
 
@@ -42668,6 +42680,24 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		return res, why
 	}
 	rep.GraphRecordReads += gr.reads
+	// DF140: volumes, from the scan's capture or, for a delta mark, from the roots new to the graph.
+	vols := mk.vols
+	if scan == nil {
+		vols = s.captureVolumes(g.vroots)
+	} else if vols == nil {
+		return res, "volume capture"
+	}
+	gv, why := s.graphVolumes(g, vols, addChunk)
+	if why != "" {
+		return res, why
+	}
+	rep.GraphVolumeReads += gv.reads
+	res.VolumeNodes = gv.reads
+	for _, r := range vols.roots {
+		if !strings.HasSuffix(r.key, "/uncommitted") {
+			res.VolumeRootCount++
+		}
+	}
 	for sum, e := range cd {
 		cnt, n := g.chunks.count(sum)
 		if cnt > 0 && n != e.n {
@@ -42741,6 +42771,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	}
 	ga.apply()
 	gr.apply(g)
+	gv.apply(g)
 	g.roots += d.roots
 	for _, id := range dropped {
 		g.sroots -= len(g.snaps[id].roots)
@@ -42884,6 +42915,12 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			}
 		}
 	}
+	for _, b := range vols.blocks { // DF140: uncommitted blocks of open volume writers
+		tr.chunks.put(b.sum, b.n)
+		if trT != nil {
+			foldT(b.sum, g.rootTier(scopeCurrent, volTierBucket, ""))
+		}
+	}
 	res.tierTr = trT
 
 	// Chunk checks: newly live, outside the locator, transient; everything after a pack left the locator.
@@ -42976,6 +43013,8 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			return res, why
 		} else if res.RepRoots != scan.RepRoots || !slices.Equal(res.RepOrphanRoots, scan.RepOrphanRoots) {
 			return res, "audit: representation roots"
+		} else if why := s.graphAuditVolumes(g, vols); why != "" {
+			return res, why
 		}
 		res.graphLive = tr
 		res.graphRefs = func(id string) bool { return trIDs[id] || g.refUUID(id) }
@@ -43079,6 +43118,11 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	if err := s.graphPageSlice(c, rot, int(slice)); err != nil {
 		s.nsFailed(err)
 		return res, "namespace page"
+	}
+	n, why := s.graphVolumeSlice(g, rot, int(slice))
+	rep.GraphVolumeReads += n
+	if why != "" {
+		return res, why
 	}
 	if !s.graphAdmitted() {
 		return res, "authority or representations"
@@ -43934,6 +43978,8 @@ type maintMark struct {
 	mans  []journalRoot
 	parts []reachUpload
 	jEnd  int64 // the journal is validated up to here: later frames may be in flight
+	// vols: the volume roots a full scan of this mark read, taken after the writer grace period (DF140).
+	vols *volCapture
 }
 
 func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
@@ -44321,6 +44367,11 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 		si = end
 	}
 	mergeSteps(si, len(steps))
+	vols := s.captureVolumes(nil)
+	if o.mark != nil {
+		o.mark.vols = vols
+	}
+	s.scanVolumes(vols, &o, &res, tbl)
 	rctx.finish()
 	actx.finish()
 	if o.keepManifests {
@@ -44342,6 +44393,14 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	for _, b := range bad {
 		res.addIssue(b.kind, "chunk "+hex.EncodeToString(tbl.keys[b.idx][:]), b.detail)
 		res.invalidChunks = append(res.invalidChunks, b.idx)
+	}
+	// DF140: a volume map node's bytes were read, so damage a presence check misses is a finding here too (peer
+	// repair fetches it). What the node names is unknown, which its own issue records.
+	for _, sum := range res.volumeNodesUnread {
+		if p := tbl.find(sum); p >= 0 && !slices.Contains(res.invalidChunks, uint32(p)) {
+			res.addIssue("corrupt", "chunk "+hex.EncodeToString(sum[:]), "unreadable volume map node")
+			res.invalidChunks = append(res.invalidChunks, uint32(p))
+		}
 	}
 	res.tbl = tbl
 	res.manTbl = newDigestTable(len(res.ManifestSHA))
@@ -45292,6 +45351,8 @@ type VerifyResult struct {
 	HistoricalRootCount int `json:"historical_root_count"`
 	MultipartRootCount  int `json:"multipart_root_count"`
 	SnapshotRootCount   int `json:"snapshot_root_count"`
+	VolumeRootCount     int `json:"volume_root_count,omitempty"`    // committed volume generations (section 16z)
+	VolumeNodesChecked  int `json:"volume_nodes_checked,omitempty"` // their distinct map nodes, each read and hashed
 
 	issueTracker
 
@@ -45364,6 +45425,7 @@ func (s *Store) verifyReach(deep bool) (VerifyResult, *reachabilityResult, error
 	res.HistoricalRootCount = rr.HistoricalRootCount
 	res.MultipartRootCount = rr.MultipartRootCount
 	res.SnapshotRootCount = rr.SnapshotRootCount
+	res.VolumeRootCount, res.VolumeNodesChecked = rr.VolumeRootCount, rr.VolumeNodes
 	res.Missing = rr.Missing
 	res.Corrupt = rr.Corrupt
 	res.Invalid = rr.Invalid
@@ -46221,6 +46283,7 @@ type GCResult struct {
 	HistoricalRootCount int `json:"historical_root_count"`
 	MultipartRootCount  int `json:"multipart_root_count"`
 	SnapshotRootCount   int `json:"snapshot_root_count"`
+	VolumeRootCount     int `json:"volume_root_count,omitempty"` // committed volume generations (section 16z)
 
 	LiveSetOK bool          `json:"live_set_ok"`
 	Issues    []VerifyIssue `json:"issues,omitempty"`
@@ -46303,6 +46366,7 @@ func (store *Store) gcOffline(apply bool) (GCResult, error) {
 		HistoricalRootCount: rr.HistoricalRootCount,
 		MultipartRootCount:  rr.MultipartRootCount,
 		SnapshotRootCount:   rr.SnapshotRootCount,
+		VolumeRootCount:     rr.VolumeRootCount,
 		LiveSetOK:           rr.OK(),
 		Issues:              rr.Issues,
 		Damage:              damageClass(rr),
@@ -52179,7 +52243,8 @@ type MaintReport struct {
 	// manifests that moved between their CDC list and their object's record.
 	GraphRecordReads int    `json:"graph_record_reads,omitempty"`
 	GraphFlips       int    `json:"graph_side_moves,omitempty"`
-	GraphAudit       string `json:"graph_audit,omitempty"` // an explicit pass's audit that could not compare (why)
+	GraphVolumeReads int    `json:"graph_volume_reads,omitempty"` // DF140: volume roots and map nodes read
+	GraphAudit       string `json:"graph_audit,omitempty"`        // an explicit pass's audit that could not compare (why)
 	YieldMicros      int64  `json:"yield_us,omitempty"`
 	PaceMicros       int64  `json:"pace_us,omitempty"`
 
@@ -57554,6 +57619,9 @@ func (s *Store) scanLooseLive(referenced map[string]bool) (map[[32]byte]int64, e
 
 func (s *Store) summarizeTargets(rr *reachabilityResult, tg *tierTargets, res *RebalanceResult) {
 	res.RootCounts = map[string]int{"current": rr.CurrentRootCount, "history": rr.HistoricalRootCount, "snapshot": rr.SnapshotRootCount, "multipart": rr.MultipartRootCount}
+	if rr.VolumeRootCount > 0 {
+		res.RootCounts["volume"] = rr.VolumeRootCount
+	}
 	res.ChunksByTarget, res.LogicalBytesByTarget, res.ChunksRequested = map[string]int64{}, map[string]int64{}, map[string]int64{}
 	for t := range numTiers {
 		res.ChunksByTarget[t.String()], res.LogicalBytesByTarget[t.String()], res.ChunksRequested[t.String()] = 0, 0, 0
@@ -75319,6 +75387,9 @@ func (s *Store) repairFromPeer(cfg repairConfig) (repairStats, error) {
 	if err := s.repairRound(cfg, scopeCtx, deep, findings, authorityFaults, unread, &stats); err != nil {
 		return stats, err
 	}
+	if err := s.repairVolumeLevels(cfg, scopeCtx, &stats); err != nil {
+		return stats, err
+	}
 	post, rr, verr := s.verifyReach(true)
 	if verr != nil {
 		return stats, fmt.Errorf("repair: post-repair verify: %w", verr)
@@ -80696,7 +80767,7 @@ func printSnapshotShow(w io.Writer, r snapshotShowResponse) {
 // namespace with its own flag conventions.
 func runSnapshot(args []string) {
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "zeros3: snapshot requires a subcommand: create, list, show, delete, or restore")
+		fmt.Fprintln(os.Stderr, "zeros3: snapshot requires a subcommand: create, list, show, delete, restore, export, or cat")
 		os.Exit(2)
 	}
 	sub, rest := args[0], args[1:]
@@ -80711,8 +80782,12 @@ func runSnapshot(args []string) {
 		runSnapshotDelete(rest)
 	case "restore":
 		runSnapshotRestore(rest)
+	case "export":
+		runSnapshotExport(rest)
+	case "cat":
+		runSnapshotCat(rest)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: snapshot: unknown subcommand %q (want create, list, show, delete, or restore)\n", sub)
+		fmt.Fprintf(os.Stderr, "zeros3: snapshot: unknown subcommand %q (want create, list, show, delete, restore, export, or cat)\n", sub)
 		os.Exit(2)
 	}
 }
@@ -82020,6 +82095,454 @@ func runInspect(args []string) {
 }
 
 // =============================================================================
+// 15l. Pinned read-only file view of a snapshot (F46, DF140)
+//
+// A snapshot (section 15h) is already a pinned, GC-protected root over exact
+// object versions. This section projects one as files without pretending that S3
+// keys are POSIX paths:
+//
+//   - SnapshotFile opens one entry for ranged reads (io.ReaderAt) straight from the
+//     pinned manifest: nothing is materialized, and the snapshot keeps the bytes.
+//   - SnapshotExport writes a subtree into a new directory. Every key is mapped
+//     to a relative path split at "/"; a key that cannot be a file there (an empty,
+//     "." or ".." component, NUL, a component over 255 bytes, a path over 4095
+//     bytes, a key that is also a directory of other keys, or two keys that differ
+//     only by simple case folding under the portable profile) is a conflict.
+//     Strict mode refuses the whole export and writes nothing. Catalog mode writes
+//     every representable key as a file and every other key as an opaque file under
+//     .zeros3/objects/, and always writes .zeros3/catalog.json: the exact raw key
+//     list with size, SHA-256, ETag, content type, metadata, manifest identity and
+//     where each key's bytes are. Key bytes are never normalized or rewritten.
+//   - A key ending in "/" with no bytes (a folder marker) becomes a directory and a
+//     catalog row; one with bytes is a conflict. Other directories exist only
+//     because keys pass through them.
+//   - Every file is streamed through the verified reader, hashed against the
+//     manifest's object SHA-256, written to a staging directory, fsynced, and the
+//     staging directory is renamed to the destination at the end, so the destination
+//     either does not exist or holds the complete, verified export.
+//   - File modification times are the manifest creation times; modes are 0644/0755.
+//     Owners, xattrs, links and other POSIX attributes are not represented, because
+//     objects do not carry them.
+//
+// =============================================================================
+const (
+	snapViewMeta        = ".zeros3"
+	snapViewCatalogName = "catalog.json"
+	snapViewMaxComp     = 255
+	snapViewMaxPath     = 4095
+)
+
+var errSnapExportConflict = errors.New("snapshot export: keys that cannot be files under this profile")
+
+// SnapshotFile is one pinned snapshot entry opened for ranged reads.
+type SnapshotFile struct {
+	s    *Store
+	sm   *servedManifest
+	Size int64
+	Key  string
+}
+
+// SnapshotOpenFile opens key of snapshot id. The snapshot must still exist; its root keeps the bytes.
+func (s *Store) SnapshotOpenFile(id, key string) (*SnapshotFile, error) {
+	if !validSnapshotID(id) {
+		return nil, errNoSuchSnapshot
+	}
+	d, err := s.readSnapshot(id)
+	if err != nil {
+		return nil, err
+	}
+	i, ok := slices.BinarySearchFunc(d.Entries, key, func(e snapshotEntryV1, k string) int { return strings.Compare(e.Key, k) })
+	if !ok {
+		return nil, errNoSuchKey
+	}
+	e := d.Entries[i]
+	sum, err := decodeHexSHA256(e.ManifestSHA256)
+	if err != nil {
+		return nil, err
+	}
+	man, err := s.readVerifiedManifest(e.ManifestUUID, sum)
+	if err != nil {
+		return nil, err
+	}
+	sm, err := newServedManifest(man, sum)
+	if err != nil {
+		return nil, err
+	}
+	return &SnapshotFile{s: s, sm: sm, Size: man.TotalLength, Key: key}, nil
+}
+
+func (f *SnapshotFile) ReadAt(p []byte, off int64) (int, error) {
+	if off < 0 {
+		return 0, errors.New("snapshot file: negative offset")
+	}
+	if off >= f.Size {
+		if len(p) == 0 {
+			return 0, nil
+		}
+		return 0, io.EOF
+	}
+	n := len(p)
+	var eof error
+	if int64(n) > f.Size-off {
+		n, eof = int(f.Size-off), io.EOF
+	}
+	if n == 0 {
+		return 0, eof
+	}
+	defer f.s.beginRead()()
+	rd := f.s.openServedReader(f.sm, byteRange{start: off, end: off + int64(n) - 1})
+	defer rd.close()
+	for done := 0; done < n; {
+		d, err := rd.next()
+		if err != nil {
+			if err == io.EOF {
+				err = io.ErrUnexpectedEOF
+			}
+			return done, err
+		}
+		done += copy(p[done:n], d)
+	}
+	return n, eof
+}
+
+// SnapshotExportOptions selects the subtree and the mode.
+type SnapshotExportOptions struct {
+	Prefix   string // only keys under this prefix ("" = all); the prefix is removed from the paths
+	Catalog  bool   // lossless: unrepresentable keys go to .zeros3/objects; false = strict refusal
+	Portable bool   // also refuse keys that collide under simple case folding (case-insensitive targets)
+}
+
+// snapViewRow describes one key of an export.
+type snapViewRow struct {
+	Key          string            `json:"key"` // exact UTF-8 key text (S3 keys are UTF-8)
+	Path         string            `json:"path,omitempty"`
+	Object       string            `json:"object,omitempty"` // .zeros3/objects/<n> when the key is not a path here
+	Dir          bool              `json:"dir,omitempty"`
+	Size         int64             `json:"size"`
+	SHA256       string            `json:"sha256"`
+	ETag         string            `json:"etag"`
+	ContentType  string            `json:"content_type,omitempty"`
+	Metadata     map[string]string `json:"metadata,omitempty"`
+	ManifestUUID string            `json:"manifest_uuid"`
+	Created      time.Time         `json:"created"`
+	Reason       string            `json:"reason,omitempty"` // why a key is not a path
+}
+
+type snapViewCatalog struct {
+	Format       string        `json:"format"`
+	SnapshotID   string        `json:"snapshot_id"`
+	Bucket       string        `json:"bucket"`
+	SourcePrefix string        `json:"source_prefix"`
+	Prefix       string        `json:"prefix"` // the export's own prefix, removed from the paths
+	Exported     time.Time     `json:"exported"`
+	Rows         []snapViewRow `json:"rows"`
+}
+
+// SnapshotExportResult reports one export.
+type SnapshotExportResult struct {
+	Files      int      `json:"files"`
+	Dirs       int      `json:"dirs"`
+	Opaque     int      `json:"opaque"`
+	Bytes      int64    `json:"bytes"`
+	Conflicts  []string `json:"conflicts,omitempty"`
+	CatalogRow int      `json:"catalog_rows"`
+}
+
+// snapViewFold maps every rune to the least of its simple case-folding orbit.
+func snapViewFold(p string) string {
+	return strings.Map(func(r rune) rune {
+		least := r
+		for f := unicode.SimpleFold(r); f != r; f = unicode.SimpleFold(f) {
+			least = min(least, f)
+		}
+		return least
+	}, p)
+}
+
+// snapViewPlan maps keys to paths and finds the conflicts.
+// sizes[i] is key i's length: a folder marker with bytes cannot be a directory.
+func snapViewPlan(keys []string, sizes []int64, portable bool) (paths []string, reasons []string) {
+	paths, reasons = make([]string, len(keys)), make([]string, len(keys))
+	isDir := map[string]bool{} // every directory some key passes through
+	fileAt := map[string]int{} // path -> key index
+	for i, k := range keys {
+		rel := k
+		dirMarker := strings.HasSuffix(rel, "/")
+		if dirMarker {
+			rel = strings.TrimSuffix(rel, "/")
+		}
+		comps := strings.Split(rel, "/")
+		why := ""
+		switch {
+		case !utf8.ValidString(k):
+			why = "not UTF-8"
+		case len(rel) > snapViewMaxPath:
+			why = "path too long"
+		case (dirMarker || k == "") && sizes[i] > 0:
+			why = "folder marker with bytes"
+		case k == "":
+			continue // the prefix's own folder marker: the destination itself
+		case rel == "":
+			why = "empty path"
+		}
+		for _, c := range comps {
+			if why != "" {
+				break
+			}
+			switch {
+			case c == "" || c == "." || c == "..":
+				why = "empty, . or .. component"
+			case strings.IndexByte(c, 0) >= 0:
+				why = "NUL byte"
+			case len(c) > snapViewMaxComp:
+				why = "component too long"
+			case strings.EqualFold(c, snapViewMeta) && strings.EqualFold(comps[0], c):
+				why = "reserved top-level name"
+			}
+		}
+		if why != "" {
+			reasons[i] = why
+			continue
+		}
+		paths[i] = rel
+		for j := 1; j < len(comps); j++ {
+			isDir[strings.Join(comps[:j], "/")] = true
+		}
+		if dirMarker {
+			isDir[rel] = true
+			continue
+		}
+		fileAt[rel] = i
+	}
+	for p, i := range fileAt {
+		if isDir[p] {
+			reasons[i] = "a key is also a directory of other keys"
+			paths[i] = ""
+		}
+	}
+	if portable {
+		// Simple case folding over every path that will exist (files and directories).
+		all := make([]string, 0, len(paths)+len(isDir))
+		for i, p := range paths {
+			if p != "" {
+				if _, isFile := fileAt[p]; isFile || strings.HasSuffix(keys[i], "/") {
+					all = append(all, p)
+				}
+			}
+		}
+		for d := range isDir {
+			all = append(all, d)
+		}
+		sort.Strings(all)
+		owner := map[string]string{}
+		for _, p := range all {
+			f := snapViewFold(p)
+			if q, ok := owner[f]; ok && q != p {
+				// mark every file at or under either spelling
+				for i := range paths {
+					if paths[i] != "" && (paths[i] == p || strings.HasPrefix(paths[i], p+"/") || paths[i] == q || strings.HasPrefix(paths[i], q+"/")) {
+						reasons[i], paths[i] = "case-folding collision", ""
+					}
+				}
+				continue
+			}
+			owner[f] = p
+		}
+	}
+	return paths, reasons
+}
+
+// SnapshotExport writes snapshot id (keys under opt.Prefix) into dest, which must not exist.
+func (s *Store) SnapshotExport(id, dest string, opt SnapshotExportOptions) (SnapshotExportResult, error) {
+	var res SnapshotExportResult
+	if !validSnapshotID(id) {
+		return res, errNoSuchSnapshot
+	}
+	if _, err := os.Lstat(dest); err == nil {
+		return res, fmt.Errorf("snapshot export: %s exists", dest)
+	}
+	defer s.beginRead()()
+	d, err := s.readSnapshot(id)
+	if err != nil {
+		return res, err
+	}
+	pfx := opt.Prefix
+	if pfx != "" && !strings.HasSuffix(pfx, "/") {
+		pfx += "/"
+	}
+	var ents []snapshotEntryV1
+	var keys []string
+	var sizes []int64
+	for _, e := range d.Entries {
+		if strings.HasPrefix(e.Key, pfx) {
+			ents = append(ents, e)
+			keys = append(keys, e.Key[len(pfx):])
+			sizes = append(sizes, e.Size)
+		}
+	}
+	paths, reasons := snapViewPlan(keys, sizes, opt.Portable)
+	for i, r := range reasons {
+		if r != "" {
+			res.Conflicts = append(res.Conflicts, fmt.Sprintf("%q: %s", keys[i], r))
+		}
+	}
+	if len(res.Conflicts) > 0 && !opt.Catalog {
+		return res, fmt.Errorf("%w: %d keys (first: %s)", errSnapExportConflict, len(res.Conflicts), res.Conflicts[0])
+	}
+	parent := filepath.Dir(filepath.Clean(dest))
+	stage, err := os.MkdirTemp(parent, "."+filepath.Base(dest)+".export-*")
+	if err != nil {
+		return res, err
+	}
+	ok := false
+	defer func() {
+		if !ok {
+			os.RemoveAll(stage)
+		}
+	}()
+	cat := snapViewCatalog{Format: "zeros3-snapshot-view/1", SnapshotID: id, Bucket: d.SourceBucket, SourcePrefix: d.SourcePrefix, Prefix: pfx, Exported: time.Now().UTC()}
+	madeDirs := map[string]bool{"": true}
+	var dirsToSync []string
+	mkdirs := func(rel string) error {
+		if madeDirs[rel] {
+			return nil
+		}
+		if err := os.MkdirAll(filepath.Join(stage, filepath.FromSlash(rel)), 0o755); err != nil {
+			return err
+		}
+		for p := rel; p != "." && p != "" && !madeDirs[p]; p = filepath.ToSlash(filepath.Dir(p)) {
+			madeDirs[p] = true
+			dirsToSync = append(dirsToSync, p)
+			res.Dirs++
+		}
+		return nil
+	}
+	opaque := 0
+	for i, e := range ents {
+		sum, err := decodeHexSHA256(e.ManifestSHA256)
+		if err != nil {
+			return res, err
+		}
+		man, err := s.readVerifiedManifest(e.ManifestUUID, sum)
+		if err != nil {
+			return res, fmt.Errorf("snapshot export: %q: %w", e.Key, err)
+		}
+		row := snapViewRow{Key: e.Key, Size: man.TotalLength, SHA256: man.ObjectSHA256, ETag: man.ETag, ContentType: man.ContentType,
+			ManifestUUID: man.ManifestUUID, Created: man.CreatedAt, Reason: reasons[i]}
+		if len(man.Metadata) > 0 {
+			row.Metadata = map[string]string{}
+			for _, kv := range man.Metadata {
+				row.Metadata[kv.Key] = kv.Value
+			}
+		}
+		target := ""
+		switch {
+		case reasons[i] == "" && keys[i] == "":
+			row.Path, row.Dir = ".", true
+		case paths[i] != "" && strings.HasSuffix(keys[i], "/"):
+			row.Path, row.Dir = paths[i], true
+			if err := mkdirs(paths[i]); err != nil {
+				return res, err
+			}
+		case paths[i] != "":
+			row.Path = paths[i]
+			if err := mkdirs(filepath.ToSlash(filepath.Dir(paths[i]))); err != nil {
+				return res, err
+			}
+			target = filepath.Join(stage, filepath.FromSlash(paths[i]))
+		default:
+			if err := mkdirs(snapViewMeta + "/objects"); err != nil {
+				return res, err
+			}
+			row.Object = fmt.Sprintf("%s/objects/%d", snapViewMeta, opaque)
+			opaque++
+			res.Opaque++
+			target = filepath.Join(stage, filepath.FromSlash(row.Object))
+		}
+		if target != "" {
+			n, err := s.snapViewWriteFile(man, target)
+			if err != nil {
+				return res, fmt.Errorf("snapshot export: %q: %w", e.Key, err)
+			}
+			os.Chtimes(target, man.CreatedAt, man.CreatedAt)
+			res.Bytes += n
+			res.Files++
+		}
+		cat.Rows = append(cat.Rows, row)
+	}
+	if err := mkdirs(snapViewMeta); err != nil {
+		return res, err
+	}
+	cb, err := json.MarshalIndent(cat, "", " ")
+	if err != nil {
+		return res, err
+	}
+	if err := writeFileDurable(filepath.Join(stage, snapViewMeta), filepath.Join(stage, snapViewMeta, snapViewCatalogName), cb); err != nil {
+		return res, err
+	}
+	res.CatalogRow = len(cat.Rows)
+	// Directories deepest first, then the stage itself; then publish by rename.
+	slices.SortFunc(dirsToSync, func(a, b string) int { return strings.Count(b, "/") - strings.Count(a, "/") })
+	for _, d := range dirsToSync {
+		if err := syncDir(filepath.Join(stage, filepath.FromSlash(d))); err != nil {
+			return res, err
+		}
+	}
+	if err := os.Chmod(stage, 0o755); err != nil { // MkdirTemp made it private
+		return res, err
+	}
+	if err := syncDir(stage); err != nil {
+		return res, err
+	}
+	if err := os.Rename(stage, dest); err != nil {
+		return res, err
+	}
+	ok = true
+	return res, syncDir(parent)
+}
+
+// snapViewWriteFile streams one object through the verified reader into a new file and checks its digest.
+func (s *Store) snapViewWriteFile(man manifestV1, path string) (int64, error) {
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
+	if err != nil {
+		return 0, err
+	}
+	h := sha256.New()
+	var n int64
+	if man.TotalLength > 0 {
+		rd := s.openObjectReader(man, byteRange{start: 0, end: man.TotalLength - 1})
+		for {
+			data, rerr := rd.next()
+			if rerr == io.EOF {
+				break
+			}
+			if rerr != nil {
+				rd.close()
+				f.Close()
+				return n, rerr
+			}
+			h.Write(data)
+			if _, err := f.Write(data); err != nil { // the caller removes the staging directory
+				rd.close()
+				f.Close()
+				return n, err
+			}
+			n += int64(len(data))
+		}
+		rd.close()
+	}
+	if n != man.TotalLength || hex.EncodeToString(h.Sum(nil)) != man.ObjectSHA256 {
+		f.Close()
+		return n, fmt.Errorf("content does not match the manifest digest")
+	}
+	if err := f.Sync(); err != nil {
+		f.Close()
+		return n, err
+	}
+	return n, f.Close()
+}
+
+// =============================================================================
 // 16. CLI: stats / verify / versions / restore / gc
 //
 // Compact verbs; stdout carries the requested result/data, stderr carries
@@ -82089,6 +82612,9 @@ func printVerifyHuman(w io.Writer, r VerifyResult) {
 	fmt.Fprintf(w, "ZeroS3 verify (%s)\n", mode)
 	fmt.Fprintf(w, "journal          %d frames checked | ok=%v\n", r.JournalFramesChecked, r.JournalOK)
 	fmt.Fprintf(w, "roots            %d current | %d historical | %d multipart | %d snapshot\n", r.CurrentRootCount, r.HistoricalRootCount, r.MultipartRootCount, r.SnapshotRootCount)
+	if r.VolumeRootCount > 0 {
+		fmt.Fprintf(w, "volumes          %d generations | %d map nodes\n", r.VolumeRootCount, r.VolumeNodesChecked)
+	}
 	fmt.Fprintf(w, "manifests        %d checked\n", r.ManifestsChecked)
 	fmt.Fprintf(w, "chunks           %d checked\n", r.ChunksChecked)
 	if r.PacksChecked > 0 {
@@ -83034,6 +83560,9 @@ func copyLegacyStore(source, destination string) error {
 	if err != nil {
 		return err
 	}
+	if vols, err := s.Volumes(); err != nil || len(vols) > 0 {
+		return errors.Join(errors.New("legacy copy requires a store without volumes (the legacy format has no root for them; use `volume export`)"), err)
+	}
 	snapshots, issues := s.scanSnapshots()
 	if hasHistory || len(s.uploads) != 0 || len(snapshots) != 0 || len(issues) != 0 {
 		return errors.New("legacy copy requires a current-only store without history, uploads or snapshots")
@@ -83963,6 +84492,9 @@ func printGCHuman(w io.Writer, r GCResult) {
 	}
 	fmt.Fprintf(w, "ZeroS3 gc (%s)\n", mode)
 	fmt.Fprintf(w, "roots            %d current | %d historical | %d multipart | %d snapshot\n", r.CurrentRootCount, r.HistoricalRootCount, r.MultipartRootCount, r.SnapshotRootCount)
+	if r.VolumeRootCount > 0 {
+		fmt.Fprintf(w, "volumes          %d generations\n", r.VolumeRootCount)
+	}
 	fmt.Fprintf(w, "live set         ok=%v\n", r.LiveSetOK)
 	fmt.Fprintf(w, "chunks           %d scanned | %d reachable | %d unreachable\n", r.ChunksScanned, r.ChunksReachable, r.ChunksUnreachable)
 	fmt.Fprintf(w, "manifests        %d scanned | %d unreachable\n", r.ManifestsScanned, r.ManifestsUnreachable)
@@ -116992,7 +117524,8 @@ func (s *Store) authLowerFloor() (int, error) {
 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
 		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packNativeFeature && x != packStaticFeature && x != packNumFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
-			x != journalCompact2Feature && x != manifestBinFeature && x != manifestCompactFeature // manifest records stay too (DF71)
+			x != journalCompact2Feature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
+			x != volumeFeature // so do volume roots, which no body record concerns
 	})
 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
 	data, err := json.MarshalIndent(f, "", "  ")
@@ -150740,7 +151273,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != volumeFeature {
 			return x
 		}
 	}
@@ -157202,6 +157735,3616 @@ func hcLz4z3XXH32(b []byte, seed uint32) uint32 {
 }
 
 // =============================================================================
+// 16z. Sparse volumes: typed generation roots (DF140)
+//
+// A volume is a mutable sparse byte array with immutable generations. It is not
+// an S3 object: it has no bucket, key, ETag or flat SHA-256, and nothing in the
+// namespace names it. Its blocks are ordinary CAS chunks, so they share packs,
+// tiers, scrubbing, repair and reclamation with object chunks.
+//
+// Root. volumes/<uuid>/<generation, 16 hex digits>.zvr is one generation: a small
+// CRC32C-framed file (volRootMagic) with the geometry, the size, the parent
+// generation and its commitment, a reference to the block tree, and references to
+// at most log2(volOverlayRows) overlay runs. It is written once: staged, fsynced,
+// renamed, and the directory fsynced. The rename is the commit point, and the
+// greatest generation number is the head. The commitment is the SHA-256 of the
+// root's bytes. It binds the content through the digests below it, but it is a
+// digest of the representation (two generations with equal bytes may differ), so
+// it is never presented as an object SHA-256.
+//
+// Block tree. An immutable radix tree of typed nodes, each an ordinary CAS chunk
+// named by the SHA-256 of its bytes. A leaf maps Fanout blocks to data digests or
+// to the explicit-zero state; an interior node names its children with their
+// lengths and allocation counts. The tree is only as high as its last allocated
+// block needs. A commit rewrites the nodes on the paths it touches and reads no
+// other node and no unchanged block: a node's digest was proved when the node was
+// first read or written, and a committed node's children were proved when it was
+// committed, so nothing below an untouched reference is validated again.
+//
+// Overlay. A scattered commit would rewrite one leaf path per block, so it adds
+// one run instead: a node with the commit's sorted rows. Runs merge while the
+// older one is at most twice as long, which keeps their number logarithmic, and
+// fold into the tree when the tree nodes to rewrite cost about as much as the
+// rows, or when the rows reach volOverlayRows. Reads consult the newest run first.
+//
+// Block states. A hole has no row and reads as zeros; an explicit zero is
+// allocated and reads as zeros; data names a full block. The bytes of the last
+// block past the size are zero. Shrinking records holes for the removed blocks
+// and clears the boundary block's tail, so a later expansion reads zeros.
+//
+// Durability. A writer stages blocks in memory; past volStageBytes it stores them
+// (still unreferenced) and keeps only digests. Commit stores the blocks and nodes
+// durably before it publishes the root that names them. A crash leaves the old or
+// the new head, and unreferenced chunks that the next collection reclaims.
+//
+// Lifetime. Every generation is a root until VolumeDeleteGeneration removes it.
+// The head, a generation with an open reader, and a volume with an open writer
+// cannot be deleted. Online maintenance sees committed generations and the
+// uncommitted state of open writers (volCapture); the incremental live graph
+// counts tree nodes by reference and reads only nodes that become live or dead.
+// The store feature "volumes" is recorded before the first root exists, so a
+// build that would not see these roots refuses the store.
+// =============================================================================
+
+const (
+	volumesDir     = "volumes"
+	volumeFeature  = "volumes"
+	volRootExt     = ".zvr"
+	volRootMagic   = "ZS3VROOT"
+	volRootVersion = 1
+	volRootMaxSize = 4 << 10
+	volNodeMagic   = "ZVN1"
+	volRunMagic    = "ZVR1"
+	volNodeHeader  = 8
+	volChildSize   = 48
+	volMaxSize     = int64(1) << 50
+	volRunLevel    = 0xff // volRef.level of an overlay run
+	volMaxRuns     = 32
+
+	volDefaultBlock  = 4 << 10
+	volDefaultFanout = 128
+
+	// volTierBucket is the pseudo bucket under which tier policy resolves volume content (scope current). It is
+	// not a valid bucket name, so no object shares it.
+	volTierBucket = "~volumes"
+)
+
+// Bounds; variables so that tests and the lab can move them.
+var (
+	volOverlayRows = 4096            // rows of all runs of one generation; a run must fit one chunk
+	volStageBytes  = int64(32 << 20) // block bytes a writer stages in memory
+	volPendingRows = 1 << 16         // uncommitted rows a writer keeps before folding them into its working tree
+	volPackBytes   = int64(4 << 20)  // staged bytes from which blocks go to packs of their own instead of segments
+	volCacheBytes  = int64(32 << 20) // verified map nodes kept per store
+	volFoldFactor  = 2               // fold when the tree rewrite costs at most this many times the row bytes
+)
+
+var (
+	errVolumeRoot     = errors.New("volume: corrupt root")
+	errVolumeNode     = errors.New("volume: corrupt map node")
+	errNoSuchVolume   = errors.New("volume: no such volume or generation")
+	errVolumeBusy     = errors.New("volume: in use")
+	errVolumeConflict = errors.New("volume: the head generation is not the expected one")
+	errVolumeRange    = errors.New("volume: range outside the volume")
+	errVolumeClosed   = errors.New("volume: closed")
+)
+
+// VolumeGeometry is fixed when a volume is created; zero fields take the defaults.
+type VolumeGeometry struct {
+	Block  int `json:"block"`  // bytes per block: a power of two from 4 KiB to 256 KiB
+	Fanout int `json:"fanout"` // entries per map node: a power of two from 16 to 1024
+}
+
+type volGeo struct{ blockLog, fanLog uint8 }
+
+func (g VolumeGeometry) geo() (volGeo, error) {
+	b, f := cmp.Or(g.Block, volDefaultBlock), cmp.Or(g.Fanout, volDefaultFanout)
+	if b < 4<<10 || b > cdcMaxChunkSize || b&(b-1) != 0 || f < 16 || f > 1024 || f&(f-1) != 0 {
+		return volGeo{}, fmt.Errorf("volume: unsupported geometry: block %d, fanout %d", b, f)
+	}
+	return volGeo{uint8(bits.TrailingZeros(uint(b))), uint8(bits.TrailingZeros(uint(f)))}, nil
+}
+
+func (g volGeo) ok() bool {
+	return g.blockLog >= 12 && g.blockLog <= 18 && g.fanLog >= 4 && g.fanLog <= 10
+}
+
+func (g volGeo) block() int64 { return 1 << g.blockLog }
+func (g volGeo) fan() int     { return 1 << g.fanLog }
+
+// blocks is the number of blocks that hold size bytes.
+func (g volGeo) blocks(size int64) uint64 { return uint64(size+g.block()-1) >> g.blockLog }
+
+// span is the number of blocks below a node of the level.
+func (g volGeo) span(level int) uint64 { return 1 << min(uint(g.fanLog)*uint(level+1), 62) }
+
+// maxLevel is the greatest level a tree over volMaxSize bytes needs.
+func (g volGeo) maxLevel() int { return (50 - int(g.blockLog) + int(g.fanLog) - 1) / int(g.fanLog) }
+
+// volRef names one map node: its digest, byte length and level. A zero length means none.
+type volRef struct {
+	sum   [32]byte
+	n     uint32
+	level uint8
+}
+
+// volChild is a tree node with the allocated blocks below it.
+type volChild struct {
+	ref        volRef
+	data, zero uint64
+}
+
+const (
+	volHole uint8 = iota
+	volZero
+	volData
+)
+
+// volRow maps n blocks from start to one state; a data row maps one block.
+type volRow struct {
+	start, n uint64
+	sum      [32]byte
+	kind     uint8
+}
+
+func (r *volRow) end() uint64 { return r.start + r.n }
+
+// ---- map nodes ----------------------------------------------------------------
+
+// volNode is a verified node's bytes:
+//
+//	"ZVN1" | level | log2 block | log2 fanout | 0
+//	leaf:     data bitmap | zero bitmap | one digest per data block
+//	interior: child bitmap | per child: digest, u32 length, u48 data blocks, u48 zero blocks
+//
+// Bitmaps have Fanout bits, integers are little-endian, and at least one bit is set.
+type volNode struct {
+	b   []byte
+	geo volGeo
+}
+
+func (n volNode) level() int { return int(n.b[4]) }
+func (n volNode) bm(k int) []byte {
+	m := n.geo.fan() / 8
+	return n.b[volNodeHeader+k*m : volNodeHeader+(k+1)*m]
+}
+func volBit(bm []byte, i int) bool { return bm[i>>3]>>(i&7)&1 == 1 }
+func volSetBit(bm []byte, i int)   { bm[i>>3] |= 1 << (i & 7) }
+func volU48(b []byte) uint64 {
+	return uint64(binary.LittleEndian.Uint32(b)) | uint64(binary.LittleEndian.Uint16(b[4:]))<<32
+}
+func volAppendU48(b []byte, v uint64) []byte {
+	return binary.LittleEndian.AppendUint16(binary.LittleEndian.AppendUint32(b, uint32(v)), uint16(v>>32))
+}
+
+func volPop(bm []byte) (n int) {
+	for ; len(bm) >= 8; bm = bm[8:] {
+		n += bits.OnesCount64(binary.LittleEndian.Uint64(bm))
+	}
+	for _, x := range bm {
+		n += bits.OnesCount8(x)
+	}
+	return n
+}
+
+// volRank counts the bits set below i.
+func volRank(bm []byte, i int) int {
+	return volPop(bm[:i>>3]) + bits.OnesCount8(bm[i>>3]&(1<<(i&7)-1))
+}
+
+func (n volNode) digest(rank int) []byte {
+	o := volNodeHeader + n.geo.fan()/4 + rank*32
+	return n.b[o : o+32]
+}
+
+func (n volNode) child(rank int) (c volChild) {
+	o := volNodeHeader + n.geo.fan()/8 + rank*volChildSize
+	e := n.b[o : o+volChildSize]
+	copy(c.ref.sum[:], e)
+	c.ref.n, c.ref.level = binary.LittleEndian.Uint32(e[32:]), n.b[4]-1
+	c.data, c.zero = volU48(e[36:]), volU48(e[42:])
+	return c
+}
+
+// parseVolNode validates every property readers rely on.
+func parseVolNode(b []byte, geo volGeo, level int) (volNode, error) {
+	n := volNode{b, geo}
+	m := geo.fan() / 8
+	bad := func(why string) (volNode, error) { return volNode{}, fmt.Errorf("%w: %s", errVolumeNode, why) }
+	if len(b) < volNodeHeader+m || string(b[:4]) != volNodeMagic {
+		return bad("header")
+	}
+	if int(b[4]) != level || b[5] != geo.blockLog || b[6] != geo.fanLog || b[7] != 0 {
+		return bad("level or geometry")
+	}
+	if level == 0 {
+		if len(b) < volNodeHeader+2*m {
+			return bad("leaf length")
+		}
+		d, z := n.bm(0), n.bm(1)
+		for i := range d {
+			if d[i]&z[i] != 0 {
+				return bad("a block is both data and zero")
+			}
+		}
+		if nd := volPop(d); nd+volPop(z) == 0 || len(b) != volNodeHeader+2*m+32*nd {
+			return bad("leaf length")
+		}
+		return n, nil
+	}
+	nc := volPop(n.bm(0))
+	if nc == 0 || len(b) != volNodeHeader+m+nc*volChildSize {
+		return bad("interior length")
+	}
+	span := geo.span(level - 1)
+	for i := range nc {
+		c := n.child(i)
+		if a := c.data + c.zero; a == 0 || a > span || c.ref.n < uint32(volNodeHeader+m) || c.ref.n > cdcMaxChunkSize {
+			return bad("child entry")
+		}
+	}
+	return n, nil
+}
+
+// appendVolRun encodes an overlay run: "ZVR1" | log2 block | log2 fanout | u16 0 | u32 rows, then per row the
+// uvarint gap from the previous row's end, uvarint (blocks-1)<<2|kind, and the digest of a data block.
+func appendVolRun(b []byte, geo volGeo, rows []volRow) []byte {
+	b = append(b, volRunMagic...)
+	b = append(b, geo.blockLog, geo.fanLog, 0, 0)
+	b = binary.LittleEndian.AppendUint32(b, uint32(len(rows)))
+	prev := uint64(0)
+	for i := range rows {
+		r := &rows[i]
+		b = binary.AppendUvarint(b, r.start-prev)
+		b = binary.AppendUvarint(b, (r.n-1)<<2|uint64(r.kind))
+		if r.kind == volData {
+			b = append(b, r.sum[:]...)
+		}
+		prev = r.end()
+	}
+	return b
+}
+
+func parseVolRun(b []byte, geo volGeo) ([]volRow, error) {
+	bad := func(why string) ([]volRow, error) { return nil, fmt.Errorf("%w: run %s", errVolumeNode, why) }
+	if len(b) < 12 || string(b[:4]) != volRunMagic || b[4] != geo.blockLog || b[5] != geo.fanLog || b[6]|b[7] != 0 {
+		return bad("header")
+	}
+	n := int(binary.LittleEndian.Uint32(b[8:]))
+	if b = b[12:]; n == 0 || n > len(b)/2 {
+		return bad("row count")
+	}
+	rows := make([]volRow, n)
+	limit, prev := uint64(volMaxSize)>>geo.blockLog, uint64(0)
+	uv := func() (uint64, bool) {
+		v, k := binary.Uvarint(b)
+		if k <= 0 || k > 1 && b[k-1] == 0 { // truncated, overlong or not the shortest form
+			return 0, false
+		}
+		b = b[k:]
+		return v, true
+	}
+	for i := range rows {
+		gap, ok1 := uv()
+		v, ok2 := uv()
+		r := &rows[i]
+		r.kind, r.n = uint8(v&3), v>>2+1
+		if !ok1 || !ok2 || r.kind > volData || gap > limit || r.n > limit || prev+gap+r.n > limit || r.kind == volData && r.n != 1 {
+			return bad("row")
+		}
+		r.start = prev + gap
+		if r.kind == volData {
+			if len(b) < 32 {
+				return bad("digest")
+			}
+			copy(r.sum[:], b)
+			b = b[32:]
+		} else if i > 0 && gap == 0 && rows[i-1].kind == r.kind {
+			return bad("adjacent rows not joined")
+		}
+		prev = r.end()
+	}
+	if len(b) != 0 {
+		return bad("trailing bytes")
+	}
+	return rows, nil
+}
+
+// volAppendRow appends r, joining it to an adjacent row of the same zero or hole state.
+func volAppendRow(out []volRow, r volRow) []volRow {
+	if r.n == 0 {
+		return out
+	}
+	if k := len(out) - 1; k >= 0 && r.kind != volData && out[k].kind == r.kind && out[k].end() == r.start {
+		out[k].n += r.n
+		return out
+	}
+	return append(out, r)
+}
+
+// volMerge overlays the sorted rows of top on those of base.
+func volMerge(base, top []volRow) []volRow {
+	if len(top) == 0 {
+		return base
+	}
+	out := make([]volRow, 0, len(base)+len(top))
+	i, off := 0, uint64(0) // base[i] is consumed up to block off
+	for t := range top {
+		tr := &top[t]
+		for i < len(base) && base[i].start < tr.start {
+			b := base[i]
+			lo, hi := max(b.start, off), min(b.end(), tr.start)
+			if lo < hi {
+				b.start, b.n = lo, hi-lo
+				out = volAppendRow(out, b)
+			}
+			if base[i].end() > tr.start {
+				break // it reaches into the top row
+			}
+			i++
+		}
+		out = volAppendRow(out, *tr)
+		off = tr.end()
+		for i < len(base) && base[i].end() <= off {
+			i++
+		}
+	}
+	for ; i < len(base); i++ {
+		b := base[i]
+		if lo := max(b.start, off); lo < b.end() {
+			b.start, b.n = lo, b.end()-lo
+			out = volAppendRow(out, b)
+		}
+	}
+	return out
+}
+
+// volSplice records r over the sorted rows in place.
+func volSplice(rows []volRow, r volRow) []volRow {
+	i, _ := slices.BinarySearchFunc(rows, r.start, func(x volRow, b uint64) int {
+		if x.end() <= b {
+			return -1
+		}
+		return 1
+	})
+	j, _ := slices.BinarySearchFunc(rows, r.end(), func(x volRow, b uint64) int {
+		if x.start < b {
+			return -1
+		}
+		return 1
+	})
+	var mid []volRow
+	if i > 0 {
+		i-- // the row before may join
+		mid = append(mid, rows[i])
+	}
+	if k := i + len(mid); k < j && rows[k].start < r.start {
+		x := rows[k]
+		x.n = r.start - x.start
+		mid = volAppendRow(mid, x)
+	}
+	mid = volAppendRow(mid, r)
+	if j > 0 && rows[j-1].end() > r.end() {
+		x := rows[j-1]
+		x.start, x.n = r.end(), rows[j-1].end()-r.end()
+		mid = volAppendRow(mid, x)
+	}
+	if j < len(rows) { // and the row after
+		mid = volAppendRow(mid, rows[j])
+		j++
+	}
+	return slices.Replace(rows, i, j, mid...)
+}
+
+// volClip returns the parts of the sorted rows inside [b0, b1); the result may share rows' array.
+func volClip(rows []volRow, b0, b1 uint64) []volRow {
+	i, _ := slices.BinarySearchFunc(rows, b0, func(x volRow, b uint64) int {
+		if x.end() <= b {
+			return -1
+		}
+		return 1
+	})
+	j := i
+	for j < len(rows) && rows[j].start < b1 {
+		j++
+	}
+	if rows = rows[i:j]; len(rows) == 0 {
+		return nil
+	}
+	if first, last := rows[0], rows[len(rows)-1]; first.start < b0 || last.end() > b1 {
+		rows = slices.Clone(rows)
+		if r := &rows[0]; r.start < b0 {
+			r.start, r.n = b0, r.end()-b0
+		}
+		if r := &rows[len(rows)-1]; r.end() > b1 {
+			r.n = b1 - r.start
+		}
+	}
+	return rows
+}
+
+// ---- roots --------------------------------------------------------------------
+
+// VolumeRoot is one committed generation. It is immutable.
+type VolumeRoot struct {
+	Volume     string
+	Gen        uint64
+	Size       int64 // bytes
+	Block      int64
+	Fanout     int
+	Created    time.Time
+	ParentGen  uint64 // 0: none
+	Parent     [32]byte
+	OriginVol  string // the generation a fork or an adopted import copied ("": none)
+	OriginGen  uint64
+	Origin     [32]byte
+	Data, Zero uint64 // allocated blocks in the tree; overlay rows are not counted here
+	Rows       int    // overlay rows
+
+	geo    volGeo
+	tree   volRef
+	runs   []volRef
+	rows   []int // rows per run
+	raw    []byte
+	commit [32]byte
+}
+
+// Commitment identifies the generation's representation (section 16z); it is not a digest of the volume's bytes.
+func (r *VolumeRoot) Commitment() [32]byte { return r.commit }
+
+func (r *VolumeRoot) key() string { return volKey(r.Volume, r.Gen) }
+
+func volKey(vol string, gen uint64) string { return fmt.Sprintf("%s/%016x", vol, gen) }
+
+func (r *VolumeRoot) MarshalJSON() ([]byte, error) {
+	m := map[string]any{"volume": r.Volume, "generation": r.Gen, "size": r.Size, "block": r.Block, "fanout": r.Fanout,
+		"created_at": r.Created.UTC(), "commitment": hex.EncodeToString(r.commit[:]), "tree_data_blocks": r.Data,
+		"tree_zero_blocks": r.Zero, "overlay_rows": r.Rows, "overlay_runs": len(r.runs), "root_bytes": len(r.raw)}
+	if r.ParentGen > 0 {
+		m["parent_generation"], m["parent_commitment"] = r.ParentGen, hex.EncodeToString(r.Parent[:])
+	}
+	if r.OriginVol != "" {
+		m["origin_volume"], m["origin_generation"], m["origin_commitment"] = r.OriginVol, r.OriginGen, hex.EncodeToString(r.Origin[:])
+	}
+	return json.Marshal(m)
+}
+
+func volUUIDBytes(id string) (u [16]byte) {
+	hex.Decode(u[:], []byte(strings.ReplaceAll(id, "-", "")))
+	return u
+}
+
+func (r *volRef) append(b []byte) []byte {
+	b = append(b, r.sum[:]...)
+	b = binary.LittleEndian.AppendUint32(b, r.n)
+	return append(b, r.level)
+}
+
+// seal encodes the root and fixes its commitment. Layout, integers little-endian:
+//
+//	"ZS3VROOT" | u16 version | u8 log2 block | u8 log2 fanout | u32 0 | volume UUID | u64 generation | u64 size |
+//	i64 created (Unix ns) | u64 parent generation | parent commitment | origin UUID | u64 origin generation |
+//	origin commitment | tree reference | u64 data blocks | u64 zero blocks | u32 runs | per run, oldest first:
+//	reference, u32 rows | CRC32C of everything before it
+func (r *VolumeRoot) seal() {
+	b := make([]byte, 0, 256+len(r.runs)*48)
+	b = append(b, volRootMagic...)
+	b = binary.LittleEndian.AppendUint16(b, volRootVersion)
+	b = append(b, r.geo.blockLog, r.geo.fanLog, 0, 0, 0, 0)
+	u := volUUIDBytes(r.Volume)
+	b = append(b, u[:]...)
+	b = binary.LittleEndian.AppendUint64(b, r.Gen)
+	b = binary.LittleEndian.AppendUint64(b, uint64(r.Size))
+	b = binary.LittleEndian.AppendUint64(b, uint64(r.Created.UnixNano()))
+	b = binary.LittleEndian.AppendUint64(b, r.ParentGen)
+	b = append(b, r.Parent[:]...)
+	var o [16]byte
+	if r.OriginVol != "" {
+		o = volUUIDBytes(r.OriginVol)
+	}
+	b = append(b, o[:]...)
+	b = binary.LittleEndian.AppendUint64(b, r.OriginGen)
+	b = append(b, r.Origin[:]...)
+	b = r.tree.append(b)
+	b = binary.LittleEndian.AppendUint64(b, r.Data)
+	b = binary.LittleEndian.AppendUint64(b, r.Zero)
+	b = binary.LittleEndian.AppendUint32(b, uint32(len(r.runs)))
+	r.Rows = 0
+	for i := range r.runs {
+		b = r.runs[i].append(b)
+		b = binary.LittleEndian.AppendUint32(b, uint32(r.rows[i]))
+		r.Rows += r.rows[i]
+	}
+	r.raw = binary.LittleEndian.AppendUint32(b, crc32.Checksum(b, castagnoliTable))
+	r.commit = sha256.Sum256(r.raw)
+	r.Block, r.Fanout = r.geo.block(), r.geo.fan()
+}
+
+func parseVolumeRoot(b []byte) (*VolumeRoot, error) {
+	bad := func(why string) (*VolumeRoot, error) { return nil, fmt.Errorf("%w: %s", errVolumeRoot, why) }
+	const fixed = 8 + 2 + 2 + 4 + 16 + 8 + 8 + 8 + 8 + 32 + 16 + 8 + 32 + 37 + 8 + 8 + 4
+	if len(b) < fixed+4 || len(b) > volRootMaxSize || string(b[:8]) != volRootMagic {
+		return bad("header")
+	}
+	body := b[:len(b)-4]
+	if crc32.Checksum(body, castagnoliTable) != binary.LittleEndian.Uint32(b[len(b)-4:]) {
+		return bad("checksum")
+	}
+	if v := binary.LittleEndian.Uint16(b[8:]); v != volRootVersion {
+		return bad(fmt.Sprintf("version %d (this build reads %d)", v, volRootVersion))
+	}
+	r := &VolumeRoot{geo: volGeo{b[10], b[11]}}
+	if !r.geo.ok() || binary.LittleEndian.Uint32(b[12:]) != 0 {
+		return bad("geometry")
+	}
+	p := body[16:]
+	take := func(n int) []byte { x := p[:n]; p = p[n:]; return x }
+	u64 := func() uint64 { return binary.LittleEndian.Uint64(take(8)) }
+	ref := func() (f volRef) {
+		copy(f.sum[:], take(32))
+		f.n, f.level = binary.LittleEndian.Uint32(take(4)), take(1)[0]
+		return f
+	}
+	id := func(u []byte) string { return string(nsAppendUUID(nil, u)) }
+	r.Volume = id(take(16))
+	r.Gen, r.Size = u64(), int64(u64())
+	r.Created = time.Unix(0, int64(u64())).UTC()
+	r.ParentGen = u64()
+	copy(r.Parent[:], take(32))
+	if o := take(16); [16]byte(o) != ([16]byte{}) {
+		r.OriginVol = id(o)
+	}
+	r.OriginGen = u64()
+	copy(r.Origin[:], take(32))
+	r.tree = ref()
+	r.Data, r.Zero = u64(), u64()
+	n := int(binary.LittleEndian.Uint32(take(4)))
+	if n > volMaxRuns || len(p) != n*41 {
+		return bad("run count")
+	}
+	for range n {
+		f := ref()
+		rows := binary.LittleEndian.Uint32(take(4))
+		if f.level != volRunLevel || f.n == 0 || f.n > cdcMaxChunkSize || rows == 0 || rows > cdcMaxChunkSize {
+			return bad("run reference")
+		}
+		r.runs, r.rows = append(r.runs, f), append(r.rows, int(rows))
+	}
+	switch {
+	case !validSnapshotUUID(r.Volume) || r.Gen == 0 || r.Size <= 0 || r.Size > volMaxSize:
+		return bad("identity or size")
+	case r.ParentGen >= r.Gen, (r.ParentGen == 0) != (r.Parent == [32]byte{}), (r.OriginVol == "") != (r.OriginGen == 0):
+		return bad("lineage")
+	case r.tree.n == 0 && (r.tree != volRef{} || r.Data|r.Zero != 0):
+		return bad("empty tree")
+	case r.tree.n > 0 && (int(r.tree.level) > r.geo.maxLevel() || r.tree.n > cdcMaxChunkSize || r.Data+r.Zero == 0):
+		return bad("tree reference")
+	case r.Data > r.geo.blocks(r.Size) || r.Zero > r.geo.blocks(r.Size)-r.Data:
+		return bad("allocation counts")
+	}
+	raw := bytes.Clone(b)
+	if r.seal(); !bytes.Equal(raw, r.raw) {
+		return bad("not canonical")
+	}
+	return r, nil
+}
+
+// refs lists the map nodes the root names, tree first.
+func (r *VolumeRoot) refs() []volRef {
+	var out []volRef
+	if r.tree.n > 0 {
+		out = append(out, r.tree)
+	}
+	return append(out, r.runs...)
+}
+
+// volState is the volume part of an open store. mu orders root publication and removal, writer state and reader
+// pins against each other and against volCapture; no block or node is read or written while it is held.
+type volState struct {
+	mu      sync.Mutex
+	writers map[string]*VolumeWriter
+	readers map[string]int // open readers per generation key
+	cache   volCache
+}
+
+// volCache keeps verified nodes and decoded runs by digest: two generations, the older dropped when the newer
+// holds half the budget.
+type volCache struct {
+	mu       sync.Mutex
+	cur, old map[[32]byte]volCached
+	bytes    int64
+}
+
+type volCached struct {
+	node []byte
+	rows []volRow
+}
+
+func (c *volCache) get(sum [32]byte) (volCached, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if v, ok := c.cur[sum]; ok {
+		return v, true
+	}
+	v, ok := c.old[sum]
+	if ok {
+		c.putLocked(sum, v)
+	}
+	return v, ok
+}
+
+func (c *volCache) put(sum [32]byte, v volCached) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.putLocked(sum, v)
+}
+
+func (c *volCache) putLocked(sum [32]byte, v volCached) {
+	if _, ok := c.cur[sum]; ok {
+		return
+	}
+	n := int64(96 + cap(v.node) + 64*cap(v.rows))
+	if c.cur == nil || c.bytes+n > volCacheBytes/2 {
+		c.old, c.cur, c.bytes = c.cur, map[[32]byte]volCached{}, 0
+	}
+	c.cur[sum] = v
+	c.bytes += n
+}
+
+func (s *Store) volDir(vol string) string { return filepath.Join(s.root, volumesDir, vol) }
+
+func (s *Store) volPath(vol string, gen uint64) string {
+	return filepath.Join(s.volDir(vol), fmt.Sprintf("%016x", gen)+volRootExt)
+}
+
+// volGenerations lists a volume's generation numbers in ascending order. A name that is not a generation is an
+// error: nothing else belongs there.
+func (s *Store) volGenerations(vol string) ([]uint64, error) {
+	ents, err := os.ReadDir(s.volDir(vol))
+	if os.IsNotExist(err) {
+		return nil, errNoSuchVolume
+	}
+	if err != nil {
+		return nil, err
+	}
+	out := make([]uint64, 0, len(ents))
+	for _, e := range ents {
+		h, ok := strings.CutSuffix(e.Name(), volRootExt)
+		g, perr := strconv.ParseUint(h, 16, 64)
+		if !ok || len(h) != 16 || perr != nil || g == 0 || strings.ToLower(h) != h || e.IsDir() {
+			return nil, fmt.Errorf("%w: unexpected entry %s/%s", errVolumeRoot, vol, e.Name())
+		}
+		out = append(out, g)
+	}
+	return out, nil // ReadDir sorts names, and the numbers have a fixed width
+}
+
+// Volumes lists the volume IDs, sorted.
+func (s *Store) Volumes() ([]string, error) {
+	ents, err := os.ReadDir(filepath.Join(s.root, volumesDir))
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, e := range ents {
+		if !e.IsDir() || !validSnapshotUUID(e.Name()) {
+			return nil, fmt.Errorf("%w: unexpected entry %s", errVolumeRoot, e.Name())
+		}
+		out = append(out, e.Name())
+	}
+	return out, nil
+}
+
+// VolumeGenerations lists the generations of a volume, oldest first.
+func (s *Store) VolumeGenerations(vol string) ([]uint64, error) {
+	if !validSnapshotUUID(vol) {
+		return nil, errNoSuchVolume
+	}
+	g, err := s.volGenerations(vol)
+	if err == nil && len(g) == 0 {
+		err = errNoSuchVolume // a directory whose first generation was never published
+	}
+	return g, err
+}
+
+// VolumeRootAt reads and checks one generation's root (gen 0: the head).
+func (s *Store) VolumeRootAt(vol string, gen uint64) (*VolumeRoot, error) {
+	if !validSnapshotUUID(vol) {
+		return nil, errNoSuchVolume
+	}
+	if gen == 0 {
+		gens, err := s.VolumeGenerations(vol)
+		if err != nil {
+			return nil, err
+		}
+		gen = gens[len(gens)-1]
+	}
+	b, err := os.ReadFile(s.volPath(vol, gen))
+	if os.IsNotExist(err) {
+		return nil, errNoSuchVolume
+	}
+	if err != nil {
+		return nil, err
+	}
+	r, err := parseVolumeRoot(b)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", volKey(vol, gen), err)
+	}
+	if r.Volume != vol || r.Gen != gen {
+		return nil, fmt.Errorf("%w: %s holds %s", errVolumeRoot, volKey(vol, gen), r.key())
+	}
+	return r, nil
+}
+
+// volPublish makes r durable and visible. commit, when set, runs after the rename under vols.mu, so a capture
+// sees the uncommitted state or the new root, never neither. An error after the rename leaves the outcome
+// unknown to the caller; the next open finds the old or the new head.
+func (s *Store) volPublish(r *VolumeRoot, commit func()) error {
+	if err := s.ensureFeature(volumeFeature); err != nil {
+		return err
+	}
+	r.seal()
+	dir := s.volDir(r.Volume)
+	if _, err := os.Stat(dir); os.IsNotExist(err) {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return err
+		}
+		if err := errors.Join(syncDir(s.root), syncDir(filepath.Join(s.root, volumesDir))); err != nil {
+			return err
+		}
+	} else if err != nil {
+		return err
+	}
+	tmp, err := s.casStage(r.raw)
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp)
+	if err := fsyncPath(tmp); err != nil {
+		return err
+	}
+	fireTestHook(hookVolumeRootStaged)
+	final := s.volPath(r.Volume, r.Gen)
+	s.vols.mu.Lock()
+	if _, err = os.Lstat(final); err == nil {
+		err = fmt.Errorf("%w: generation %s already exists", errVolumeConflict, r.key())
+	} else if os.IsNotExist(err) {
+		if err = os.Rename(tmp, final); err == nil && commit != nil {
+			commit()
+		}
+	}
+	s.vols.mu.Unlock()
+	if err != nil {
+		return err
+	}
+	s.maintTouch()
+	fireTestHook(hookVolumeRootRenamed)
+	return syncDir(dir)
+}
+
+const (
+	hookVolumeBlocksStored = "volume-blocks-stored"
+	hookVolumeRootStaged   = "volume-root-staged"
+	hookVolumeRootRenamed  = "volume-root-renamed"
+	hookVolumeDelete       = "volume-delete"
+)
+
+// VolumeFork publishes generation gen (0: the head) of vol as generation 1 of a new volume. No block is copied.
+func (s *Store) VolumeFork(vol string, gen uint64) (*VolumeRoot, error) {
+	rd, err := s.VolumeOpenReader(vol, gen) // the source stays live until the fork names the same nodes
+	if err != nil {
+		return nil, err
+	}
+	defer rd.Close()
+	defer s.beginOp()()
+	r := *rd.root
+	r.OriginVol, r.OriginGen, r.Origin = r.Volume, r.Gen, r.commit
+	r.Volume, r.Gen, r.ParentGen, r.Parent, r.Created = newUUIDv7(), 1, 0, [32]byte{}, time.Now().UTC()
+	return &r, s.volPublish(&r, nil)
+}
+
+// VolumeDeleteGeneration removes one generation. The head and a generation with an open reader are refused. Its
+// blocks are reclaimed by the next collection unless another root names them.
+func (s *Store) VolumeDeleteGeneration(vol string, gen uint64) error {
+	gens, err := s.VolumeGenerations(vol)
+	if err != nil {
+		return err
+	}
+	if gen == gens[len(gens)-1] {
+		return fmt.Errorf("%w: generation %d is the head", errVolumeBusy, gen)
+	}
+	return s.volRemove(vol, []uint64{gen}, false)
+}
+
+// VolumeRetain deletes the generations of vol older than its keep newest, except those with an open reader, and
+// returns how many it deleted.
+func (s *Store) VolumeRetain(vol string, keep int) (int, error) {
+	gens, err := s.VolumeGenerations(vol)
+	if err != nil {
+		return 0, err
+	}
+	n := 0
+	for _, g := range gens[:max(0, len(gens)-max(keep, 1))] {
+		if err := s.volRemove(vol, []uint64{g}, false); errors.Is(err, errVolumeBusy) {
+			continue
+		} else if err != nil {
+			return n, err
+		}
+		n++
+	}
+	return n, nil
+}
+
+// VolumeDelete removes a volume. Generations go oldest first, so a crash leaves the head in place.
+func (s *Store) VolumeDelete(vol string) error {
+	gens, err := s.VolumeGenerations(vol)
+	if err != nil {
+		return err
+	}
+	return s.volRemove(vol, gens, true)
+}
+
+func (s *Store) volRemove(vol string, gens []uint64, all bool) error {
+	if s.sharedOpen {
+		return errors.New("volume: the store is open read-only")
+	}
+	dir := s.volDir(vol)
+	err := func() error {
+		s.vols.mu.Lock()
+		defer s.vols.mu.Unlock()
+		if all && s.vols.writers[vol] != nil {
+			return fmt.Errorf("%w: %s has an open writer", errVolumeBusy, vol)
+		}
+		for _, g := range gens {
+			if s.vols.readers[volKey(vol, g)] > 0 {
+				return fmt.Errorf("%w: generation %d has an open reader", errVolumeBusy, g)
+			}
+		}
+		for _, g := range gens {
+			if err := os.Remove(s.volPath(vol, g)); os.IsNotExist(err) {
+				return errNoSuchVolume
+			} else if err != nil {
+				return err
+			}
+			fireTestHook(hookVolumeDelete)
+		}
+		return nil
+	}()
+	s.offloadRootsEpoch.Add(1)
+	s.maintTouch()
+	if err != nil {
+		return err
+	}
+	if err := syncDir(dir); err != nil || !all {
+		return err
+	}
+	if err := os.Remove(dir); err != nil {
+		return err
+	}
+	return syncDir(filepath.Join(s.root, volumesDir))
+}
+
+// ---- reading ------------------------------------------------------------------
+
+// volLoad returns a node's verified bytes from the CAS (never from the cache).
+func (s *Store) volLoad(ref volRef, h *packHandles) ([]byte, error) {
+	b, err := s.casReadH(ref.sum, nil, h)
+	if err != nil {
+		return nil, fmt.Errorf("volume map node %x: %w", ref.sum, err)
+	}
+	if len(b) != int(ref.n) {
+		return nil, fmt.Errorf("%w: %x is %d bytes, its reference says %d", errVolumeNode, ref.sum, len(b), ref.n)
+	}
+	return b, nil
+}
+
+func (s *Store) volNode(ref volRef, geo volGeo) (volNode, error) {
+	if v, ok := s.vols.cache.get(ref.sum); ok && v.node != nil && len(v.node) == int(ref.n) {
+		if v.node[4] != ref.level || v.node[5] != geo.blockLog || v.node[6] != geo.fanLog {
+			return volNode{}, fmt.Errorf("%w: level or geometry", errVolumeNode)
+		}
+		return volNode{v.node, geo}, nil
+	}
+	b, err := s.volLoad(ref, nil)
+	if err != nil {
+		return volNode{}, err
+	}
+	n, err := parseVolNode(b, geo, int(ref.level))
+	if err == nil {
+		s.vols.cache.put(ref.sum, volCached{node: b})
+	}
+	return n, err
+}
+
+func (s *Store) volRunRows(ref volRef, geo volGeo) ([]volRow, error) {
+	if v, ok := s.vols.cache.get(ref.sum); ok && v.rows != nil {
+		return v.rows, nil
+	}
+	b, err := s.volLoad(ref, nil)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := parseVolRun(b, geo)
+	if err == nil {
+		s.vols.cache.put(ref.sum, volCached{rows: rows})
+	}
+	return rows, err
+}
+
+// volView maps blocks to states: a tree under runs (oldest first).
+type volView struct {
+	s    *Store
+	geo  volGeo
+	tree volChild
+	runs [][]volRow
+}
+
+func (s *Store) volOpenView(r *VolumeRoot) (volView, error) {
+	v := volView{s: s, geo: r.geo, tree: volChild{r.tree, r.Data, r.Zero}}
+	for i, ref := range r.runs {
+		rows, err := s.volRunRows(ref, r.geo)
+		if err == nil && (len(rows) != r.rows[i] || rows[len(rows)-1].end() > r.geo.blocks(r.Size)) {
+			err = fmt.Errorf("%w: run rows disagree with the root", errVolumeNode)
+		}
+		if err != nil {
+			return v, err
+		}
+		v.runs = append(v.runs, rows)
+	}
+	return v, nil
+}
+
+// volFind returns the state rows give block b, if they have one.
+func volFind(rows []volRow, b uint64) (volRow, bool) {
+	i, _ := slices.BinarySearchFunc(rows, b, func(x volRow, b uint64) int {
+		if x.end() <= b {
+			return -1
+		}
+		return 1
+	})
+	if i < len(rows) && rows[i].start <= b {
+		return rows[i], true
+	}
+	return volRow{}, false
+}
+
+// lookup returns the state of one block.
+func (v *volView) lookup(b uint64) (kind uint8, sum [32]byte, err error) {
+	for i := len(v.runs) - 1; i >= 0; i-- {
+		if r, ok := volFind(v.runs[i], b); ok {
+			return r.kind, r.sum, nil
+		}
+	}
+	ref := v.tree.ref
+	for ref.n > 0 {
+		level := int(ref.level)
+		if b >= v.geo.span(level) {
+			break // past the tree (only its top can be too small)
+		}
+		n, err := v.s.volNode(ref, v.geo)
+		if err != nil {
+			return 0, sum, err
+		}
+		if level == 0 {
+			if volBit(n.bm(0), int(b)) {
+				return volData, [32]byte(n.digest(volRank(n.bm(0), int(b)))), nil
+			}
+			if volBit(n.bm(1), int(b)) {
+				return volZero, sum, nil
+			}
+			break
+		}
+		cs := v.geo.span(level - 1)
+		i := int(b / cs)
+		if !volBit(n.bm(0), i) {
+			break
+		}
+		ref, b = n.child(volRank(n.bm(0), i)).ref, b%cs
+	}
+	return volHole, sum, nil
+}
+
+// treeRows appends the allocated rows of [b0, b1) below ref, whose first block is base.
+func (v *volView) treeRows(out []volRow, ref volRef, base, b0, b1 uint64) ([]volRow, error) {
+	level := int(ref.level)
+	if ref.n == 0 || base >= b1 || base+v.geo.span(level) <= b0 {
+		return out, nil
+	}
+	n, err := v.s.volNode(ref, v.geo)
+	if err != nil {
+		return nil, err
+	}
+	cs := uint64(1)
+	if level > 0 {
+		cs = v.geo.span(level - 1)
+	}
+	lo, hi := 0, v.geo.fan()
+	if b0 > base {
+		lo = int((b0 - base) / cs)
+	}
+	if x := (b1 - base + cs - 1) / cs; x < uint64(hi) {
+		hi = int(x)
+	}
+	bm := n.bm(0)
+	rank := volRank(bm, lo)
+	for i := lo; i < hi; i++ {
+		b := base + uint64(i)*cs
+		if volBit(bm, i) {
+			if level > 0 {
+				if out, err = v.treeRows(out, n.child(rank).ref, b, b0, b1); err != nil {
+					return nil, err
+				}
+			} else {
+				out = append(out, volRow{start: b, n: 1, kind: volData, sum: [32]byte(n.digest(rank))})
+			}
+			rank++
+		} else if level == 0 && volBit(n.bm(1), i) {
+			out = volAppendRow(out, volRow{start: b, n: 1, kind: volZero})
+		}
+	}
+	return out, nil
+}
+
+// rows returns the state of [b0, b1) as sorted rows; blocks without a row are holes.
+func (v *volView) rows(b0, b1 uint64) ([]volRow, error) {
+	out, err := v.treeRows(nil, v.tree.ref, 0, b0, b1)
+	if err != nil {
+		return nil, err
+	}
+	for _, run := range v.runs {
+		out = volMerge(out, volClip(run, b0, b1))
+	}
+	return out, nil
+}
+
+// next returns the first block at or after b that a tree entry or a run row may allocate.
+func (v *volView) next(b uint64) (uint64, bool, error) {
+	at, ok, err := v.treeNext(v.tree.ref, 0, b)
+	if err != nil {
+		return 0, false, err
+	}
+	for _, run := range v.runs {
+		for _, r := range volClip(run, b, math.MaxUint64) {
+			if r.kind != volHole {
+				if !ok || r.start < at {
+					at, ok = r.start, true
+				}
+				break
+			}
+		}
+	}
+	return at, ok, nil
+}
+
+func (v *volView) treeNext(ref volRef, base, b uint64) (uint64, bool, error) {
+	level := int(ref.level)
+	if ref.n == 0 || b > base && b-base >= v.geo.span(level) {
+		return 0, false, nil
+	}
+	n, err := v.s.volNode(ref, v.geo)
+	if err != nil {
+		return 0, false, err
+	}
+	cs := uint64(1)
+	if level > 0 {
+		cs = v.geo.span(level - 1)
+	}
+	lo := 0
+	if b > base {
+		lo = int((b - base) / cs)
+	}
+	for i := lo; i < v.geo.fan(); i++ {
+		at := base + uint64(i)*cs
+		if level == 0 {
+			if volBit(n.bm(0), i) || volBit(n.bm(1), i) {
+				return at, true, nil
+			}
+		} else if volBit(n.bm(0), i) {
+			if x, ok, err := v.treeNext(n.child(volRank(n.bm(0), i)).ref, at, b); ok || err != nil {
+				return x, ok, err
+			}
+		}
+	}
+	return 0, false, nil
+}
+
+// readBlocks fills p, whose first byte is block b0's, from the rows of its blocks. Data blocks are read through the
+// serving reader, which coalesces neighbouring pack records and verifies every block against its digest.
+func (v *volView) readBlocks(p []byte, b0 uint64, rows []volRow) error {
+	bs := v.geo.block()
+	pos := int64(0) // p[:pos] is final
+	sm := &servedManifest{}
+	var at []int64 // where each data block goes
+	for i := range rows {
+		r := &rows[i]
+		o := int64(r.start-b0) << v.geo.blockLog
+		if r.kind != volData {
+			continue
+		}
+		clear(p[pos:o])
+		pos = o + bs
+		sm.sums = append(sm.sums, r.sum[:]...)
+		sm.ends = append(sm.ends, int64(len(sm.ends)+1)<<v.geo.blockLog)
+		at = append(at, o)
+	}
+	if pos < int64(len(p)) {
+		clear(p[pos:])
+	}
+	if len(at) == 0 {
+		return nil
+	}
+	total := sm.ends[len(sm.ends)-1]
+	sm.man.TotalLength = total
+	rd := v.s.newStreamReader(sm, byteRange{start: 0, end: total - 1})
+	defer rd.close()
+	got := int64(0)
+	for got < total {
+		d, err := rd.next()
+		if err != nil {
+			if err == io.EOF {
+				err = io.ErrUnexpectedEOF
+			}
+			return err
+		}
+		for len(d) > 0 && got < total {
+			i, in := got>>v.geo.blockLog, got&(bs-1)
+			k := copy(p[at[i]+in:min(at[i]+bs, int64(len(p)))], d)
+			if k == 0 {
+				return fmt.Errorf("volume: block buffer")
+			}
+			d, got = d[k:], got+int64(k)
+		}
+	}
+	return nil
+}
+
+// VolumeReader reads one generation, which cannot be deleted while the reader is open.
+type VolumeReader struct {
+	s    *Store
+	root *VolumeRoot
+	view volView
+	once sync.Once
+}
+
+// VolumeOpenReader opens generation gen (0: the head).
+func (s *Store) VolumeOpenReader(vol string, gen uint64) (*VolumeReader, error) {
+	defer s.beginRead()()
+	s.vols.mu.Lock()
+	r, err := s.VolumeRootAt(vol, gen)
+	if err == nil {
+		if s.vols.readers == nil {
+			s.vols.readers = map[string]int{}
+		}
+		s.vols.readers[r.key()]++
+	}
+	s.vols.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	rd := &VolumeReader{s: s, root: r}
+	if rd.view, err = s.volOpenView(r); err != nil {
+		rd.Close()
+		return nil, err
+	}
+	return rd, nil
+}
+
+func (r *VolumeReader) Root() *VolumeRoot { return r.root }
+func (r *VolumeReader) Size() int64       { return r.root.Size }
+
+// Close releases the reader's hold on the generation.
+func (r *VolumeReader) Close() error {
+	r.once.Do(func() {
+		r.s.vols.mu.Lock()
+		defer r.s.vols.mu.Unlock()
+		k := r.root.key()
+		if r.s.vols.readers[k]--; r.s.vols.readers[k] <= 0 {
+			delete(r.s.vols.readers, k)
+		}
+	})
+	return nil
+}
+
+const volReadWindow = 4 << 20
+
+// ReadAt reads the generation's bytes; it may be called concurrently.
+func (r *VolumeReader) ReadAt(p []byte, off int64) (int, error) {
+	if off < 0 {
+		return 0, errVolumeRange
+	}
+	if off >= r.root.Size {
+		return 0, io.EOF
+	}
+	want := len(p)
+	p = p[:min(int64(want), r.root.Size-off)]
+	defer r.s.beginRead()()
+	if err := r.view.readAt(p, off, nil); err != nil {
+		return 0, err
+	}
+	if len(p) < want {
+		return len(p), io.EOF
+	}
+	return len(p), nil
+}
+
+// readAt reads [off, off+len(p)). patch, when set, may replace the rows of a window before they are read.
+func (v *volView) readAt(p []byte, off int64, patch func(rows []volRow, b0, b1 uint64) []volRow) error {
+	bs := v.geo.block()
+	for len(p) > 0 {
+		n := min(int64(len(p)), volReadWindow-off%volReadWindow)
+		b0, b1 := uint64(off>>v.geo.blockLog), v.geo.blocks(off+n)
+		var rows []volRow
+		if b1 == b0+1 && patch == nil {
+			kind, sum, err := v.lookup(b0)
+			if err != nil {
+				return err
+			}
+			rows = []volRow{{start: b0, n: 1, kind: kind, sum: sum}}
+		} else {
+			var err error
+			if rows, err = v.rows(b0, b1); err != nil {
+				return err
+			}
+			if patch != nil {
+				rows = patch(rows, b0, b1)
+			}
+		}
+		if off&(bs-1) == 0 && n&(bs-1) == 0 {
+			if err := v.readBlocks(p[:n], b0, rows); err != nil {
+				return err
+			}
+		} else {
+			buf := make([]byte, int64(b1-b0)<<v.geo.blockLog)
+			if err := v.readBlocks(buf, b0, rows); err != nil {
+				return err
+			}
+			copy(p[:n], buf[off&(bs-1):])
+		}
+		p, off = p[n:], off+n
+	}
+	return nil
+}
+
+// VolumeExtent is a run of blocks in one allocated state; what lies between extents is a hole.
+type VolumeExtent struct {
+	Off  int64 `json:"offset"`
+	Len  int64 `json:"length"`
+	Zero bool  `json:"zero"` // allocated, reads as zeros
+}
+
+// Extents calls fn for every allocated extent, in order. It reads map nodes only.
+func (r *VolumeReader) Extents(fn func(VolumeExtent) error) error {
+	const window = 1 << 14 // blocks
+	var cur VolumeExtent
+	for b := uint64(0); ; {
+		done := r.s.beginRead()
+		at, ok, err := r.view.next(b)
+		var rows []volRow
+		if err == nil && ok {
+			b = at/window*window + window
+			rows, err = r.view.rows(at, b)
+		}
+		done()
+		if err != nil {
+			return err
+		}
+		for i := range rows {
+			if rows[i].kind == volHole {
+				continue
+			}
+			e := VolumeExtent{int64(rows[i].start) << r.root.geo.blockLog, int64(rows[i].n) << r.root.geo.blockLog, rows[i].kind == volZero}
+			if cur.Len > 0 && cur.Off+cur.Len == e.Off && cur.Zero == e.Zero {
+				cur.Len += e.Len
+				continue
+			}
+			if cur.Len > 0 {
+				if err := fn(cur); err != nil {
+					return err
+				}
+			}
+			cur = e
+		}
+		if !ok {
+			break
+		}
+	}
+	if cur.Len > 0 {
+		return fn(cur)
+	}
+	return nil
+}
+
+// ---- writing ------------------------------------------------------------------
+
+// VolumeCommitStats describes what one commit stored.
+type VolumeCommitStats struct {
+	Generation  uint64 `json:"generation"`
+	DataBlocks  int64  `json:"data_blocks"`  // block writes offered, uncommitted flushes included
+	BlocksNew   int64  `json:"blocks_new"`   // blocks the store did not hold
+	BlockBytes  int64  `json:"block_bytes"`  // their bytes
+	NodesNew    int64  `json:"nodes_new"`    // tree nodes and runs stored
+	NodeBytes   int64  `json:"node_bytes"`   // their bytes
+	RootBytes   int64  `json:"root_bytes"`   //
+	OverlayRows int    `json:"overlay_rows"` // rows left in the overlay
+	Folded      bool   `json:"folded"`       // the overlay was folded into the tree
+}
+
+// volSink stores the blocks and nodes of one flush or commit: small ones join a segment batch, large ones go
+// to packs of their own, and a store without segments gets loose chunks. Nothing is durable before flush returns.
+type volSink struct {
+	s     *Store
+	recs  []segRecord
+	bytes int
+	seen  map[[32]byte]struct{}
+	pack  *packSink
+	loose *casBatch
+	st    *VolumeCommitStats
+}
+
+func (s *Store) newVolSink(expect int64, st *VolumeCommitStats) *volSink {
+	k := &volSink{s: s, st: st, seen: map[[32]byte]struct{}{}}
+	switch {
+	case expect >= volPackBytes && s.packFor(ingestOptions{size: expect}):
+		k.pack = s.newPackSink(expect)
+	case !s.segmentsEnabled():
+		k.loose = s.newCASBatch()
+	}
+	return k
+}
+
+// put stores data under sum unless the store holds it. data must not change before flush returns.
+func (k *volSink) put(sum [32]byte, data []byte, node bool) error {
+	if _, ok := k.seen[sum]; ok {
+		return nil
+	}
+	k.seen[sum] = struct{}{}
+	k.s.mpin(sum) // before the presence check (section 13d2)
+	if n, err := k.s.casStat(sum); err == nil {
+		if n != int64(len(data)) {
+			return fmt.Errorf("volume: stored chunk %x is %d bytes, want %d", sum, n, len(data))
+		}
+		return nil
+	} else if !os.IsNotExist(err) {
+		return err
+	}
+	k.s.chunkRevive(sum)
+	if node {
+		k.st.NodesNew++
+		k.st.NodeBytes += int64(len(data))
+	} else {
+		k.st.BlocksNew++
+		k.st.BlockBytes += int64(len(data))
+	}
+	switch {
+	case k.pack != nil:
+		return k.pack.Put(sum, data)
+	case k.loose != nil:
+		_, err := k.loose.add(sum, data)
+		return err
+	}
+	k.recs = append(k.recs, segRecord{sum: sum, data: data})
+	if k.bytes += len(data) + packRecordHeaderSize; k.bytes >= segMaxBatchBytes/2 {
+		return k.commitRecs()
+	}
+	return nil
+}
+
+func (k *volSink) commitRecs() error {
+	err := k.s.segs.commit(k.recs)
+	k.recs, k.bytes = nil, 0
+	return err
+}
+
+func (k *volSink) flush() error {
+	switch {
+	case k.pack != nil:
+		p := k.pack
+		k.pack = nil
+		return p.Flush()
+	case k.loose != nil:
+		b := k.loose
+		k.loose = nil
+		return b.Flush()
+	case len(k.recs) > 0:
+		return k.commitRecs()
+	}
+	return nil
+}
+
+func (k *volSink) abort() {
+	if k.pack != nil {
+		k.pack.Abort()
+	}
+	if k.loose != nil {
+		k.loose.Abort()
+	}
+}
+
+// volTreeEdit rewrites the paths of a tree that a sorted row list touches.
+type volTreeEdit struct {
+	s    *Store
+	geo  volGeo
+	sink *volSink
+	ones []volChild // per level, the node whose every block is an explicit zero
+	rows []volRow
+}
+
+// store emits a node and returns its reference with counts.
+func (t *volTreeEdit) store(b []byte, level int, data, zero uint64) (volChild, error) {
+	c := volChild{ref: volRef{sum: sha256.Sum256(b), n: uint32(len(b)), level: uint8(level)}, data: data, zero: zero}
+	if len(b) > cdcMaxChunkSize {
+		return c, fmt.Errorf("volume: node of %d bytes", len(b))
+	}
+	if err := t.sink.put(c.ref.sum, b, true); err != nil {
+		return c, err
+	}
+	t.s.vols.cache.put(c.ref.sum, volCached{node: b})
+	return c, nil
+}
+
+func (t *volTreeEdit) header(level, body int) []byte {
+	b := make([]byte, volNodeHeader+t.geo.fan()/8, volNodeHeader+t.geo.fan()/8+body)
+	copy(b, volNodeMagic)
+	b[4], b[5], b[6] = byte(level), t.geo.blockLog, t.geo.fanLog
+	return b
+}
+
+func (t *volTreeEdit) leaf(kinds []uint8, sums [][32]byte) (volChild, error) {
+	var nd, nz int
+	for _, k := range kinds {
+		switch k {
+		case volData:
+			nd++
+		case volZero:
+			nz++
+		}
+	}
+	if nd+nz == 0 {
+		return volChild{}, nil
+	}
+	m := t.geo.fan() / 8
+	b := t.header(0, m+32*nd)[:volNodeHeader+2*m]
+	for i, k := range kinds {
+		switch k {
+		case volData:
+			volSetBit(b[volNodeHeader:], i)
+			b = append(b, sums[i][:]...)
+		case volZero:
+			volSetBit(b[volNodeHeader+m:], i)
+		}
+	}
+	return t.store(b, 0, uint64(nd), uint64(nz))
+}
+
+func (t *volTreeEdit) interior(level int, ch []volChild) (volChild, error) {
+	n := 0
+	for i := range ch {
+		if ch[i].ref.n > 0 {
+			n++
+		}
+	}
+	if n == 0 {
+		return volChild{}, nil
+	}
+	b := t.header(level, n*volChildSize)
+	var data, zero uint64
+	for i := range ch {
+		if c := &ch[i]; c.ref.n > 0 {
+			volSetBit(b[volNodeHeader:], i)
+			b = append(b, c.ref.sum[:]...)
+			b = binary.LittleEndian.AppendUint32(b, c.ref.n)
+			b = volAppendU48(volAppendU48(b, c.data), c.zero)
+			data, zero = data+c.data, zero+c.zero
+		}
+	}
+	return t.store(b, level, data, zero)
+}
+
+// zeros returns the node of the level whose blocks are all explicit zeros: one node per level, however large the
+// range is.
+func (t *volTreeEdit) zeros(level int) (volChild, error) {
+	for l := len(t.ones); l <= level; l++ {
+		var c volChild
+		var err error
+		if l == 0 {
+			kinds := make([]uint8, t.geo.fan())
+			for i := range kinds {
+				kinds[i] = volZero
+			}
+			c, err = t.leaf(kinds, nil)
+		} else {
+			ch := make([]volChild, t.geo.fan())
+			for i := range ch {
+				ch[i] = t.ones[l-1]
+			}
+			c, err = t.interior(l, ch)
+		}
+		if err != nil {
+			return c, err
+		}
+		t.ones = append(t.ones, c)
+	}
+	return t.ones[level], nil
+}
+
+// lift returns c as the child of a node one level above level: c itself, or c under single-child nodes.
+func (t *volTreeEdit) lift(c volChild, level int) (volChild, error) {
+	for c.ref.n > 0 && int(c.ref.level) < level {
+		ch := make([]volChild, 1)
+		ch[0] = c
+		var err error
+		if c, err = t.interior(int(c.ref.level)+1, ch); err != nil {
+			return c, err
+		}
+	}
+	return c, nil
+}
+
+// apply returns the node of the level at base after the rows t.rows[lo:], given its present node c, which may be
+// of a lower level (then it is the first descendant). Rows are consumed up to the node's end.
+func (t *volTreeEdit) apply(c volChild, level int, base uint64, lo int) (volChild, error) {
+	end := base + t.geo.span(level)
+	if r := &t.rows[lo]; r.start <= base && r.end() >= end && r.kind != volData {
+		if r.kind == volHole {
+			return volChild{}, nil
+		}
+		return t.zeros(level)
+	}
+	fan := t.geo.fan()
+	var n volNode
+	if c.ref.n > 0 && int(c.ref.level) == level {
+		var err error
+		if n, err = t.s.volNode(c.ref, t.geo); err != nil {
+			return c, err
+		}
+	}
+	if level == 0 {
+		kinds, sums := make([]uint8, fan), make([][32]byte, fan)
+		if n.b != nil {
+			rank := 0
+			for i := range fan {
+				if volBit(n.bm(0), i) {
+					kinds[i], sums[i] = volData, [32]byte(n.digest(rank))
+					rank++
+				} else if volBit(n.bm(1), i) {
+					kinds[i] = volZero
+				}
+			}
+		}
+		for ; lo < len(t.rows) && t.rows[lo].start < end; lo++ {
+			r := &t.rows[lo]
+			for b := max(r.start, base); b < min(r.end(), end); b++ {
+				kinds[b-base], sums[b-base] = r.kind, r.sum
+			}
+		}
+		return t.leaf(kinds, sums)
+	}
+	ch := make([]volChild, fan)
+	if n.b != nil {
+		rank := 0
+		for i := range fan {
+			if volBit(n.bm(0), i) {
+				ch[i] = n.child(rank)
+				rank++
+			}
+		}
+	} else {
+		ch[0] = c // a lower tree is the first child's content
+	}
+	cs := t.geo.span(level - 1)
+	for i := range ch {
+		b0 := base + uint64(i)*cs
+		for lo < len(t.rows) && t.rows[lo].end() <= b0 {
+			lo++
+		}
+		var err error
+		if lo < len(t.rows) && t.rows[lo].start < b0+cs {
+			ch[i], err = t.apply(ch[i], level-1, b0, lo)
+		} else {
+			ch[i], err = t.lift(ch[i], level-1)
+		}
+		if err != nil {
+			return c, err
+		}
+	}
+	return t.interior(level, ch)
+}
+
+// edit applies the sorted rows to the tree c and returns the new tree at its least height.
+func (t *volTreeEdit) edit(c volChild, rows []volRow) (volChild, error) {
+	if len(rows) == 0 {
+		return c, nil
+	}
+	last := uint64(0) // the last block a row allocates
+	for i := range rows {
+		if rows[i].kind != volHole {
+			last = rows[i].end() - 1
+		}
+	}
+	level := 0
+	if c.ref.n > 0 {
+		level = int(c.ref.level)
+	}
+	for last >= t.geo.span(level) {
+		level++
+	}
+	t.rows = rows
+	if rows[0].start < t.geo.span(level) {
+		var err error
+		if c, err = t.apply(c, level, 0, 0); err != nil {
+			return c, err
+		}
+	}
+	for c.ref.n > 0 && c.ref.level > 0 { // drop top nodes that only wrap their first child
+		n, err := t.s.volNode(c.ref, t.geo)
+		if err != nil {
+			return c, err
+		}
+		if volPop(n.bm(0)) != 1 || !volBit(n.bm(0), 0) {
+			break
+		}
+		c = n.child(0)
+	}
+	return c, nil
+}
+
+// VolumeWriter stages changes to a volume and commits them as new generations. A volume has at most one open
+// writer. Its methods may be called concurrently.
+type VolumeWriter struct {
+	s    *Store
+	vol  string
+	mu   sync.Mutex
+	head *VolumeRoot // Gen 0: nothing committed yet
+
+	// The working state: view (the head's map, or an uncommitted tree after a fold), then pend, then dirty.
+	view     volView
+	refs     []volRef // view's runs
+	folded   bool     // view.tree is not the head's
+	viewSize int64    // no block of view lies past this size
+	pend     []volRow // uncommitted rows; their blocks are stored
+	dirty    map[uint64][]byte
+	size     int64
+	free     [][]byte
+	st       VolumeCommitStats
+	last     VolumeCommitStats
+	broken   error
+	closed   bool
+
+	// What a capture must keep live, under s.vols.mu: published after a flush, cleared by the commit.
+	capRefs []volRef
+	capSums [][32]byte
+}
+
+// VolumeCreate publishes generation 1 of a new, empty volume.
+func (s *Store) VolumeCreate(size int64, g VolumeGeometry) (*VolumeRoot, error) {
+	w, err := s.volumeCreateWriter(size, g)
+	if err != nil {
+		return nil, err
+	}
+	defer w.Close()
+	return w.Commit()
+}
+
+// volumeCreateWriter opens a writer on a new volume whose first commit publishes generation 1.
+func (s *Store) volumeCreateWriter(size int64, g VolumeGeometry) (*VolumeWriter, error) {
+	geo, err := g.geo()
+	if err != nil {
+		return nil, err
+	}
+	if size <= 0 || size > volMaxSize {
+		return nil, fmt.Errorf("volume: size %d is outside 1..%d bytes", size, volMaxSize)
+	}
+	return s.volWriter(&VolumeRoot{Volume: newUUIDv7(), Size: size, geo: geo}, 0)
+}
+
+// VolumeOpenWriter opens the volume's only writer on its head. expect, when not zero, is the generation the head
+// must be.
+func (s *Store) VolumeOpenWriter(vol string, expect uint64) (*VolumeWriter, error) {
+	return s.volWriter(&VolumeRoot{Volume: vol}, expect)
+}
+
+func (s *Store) volWriter(r *VolumeRoot, expect uint64) (*VolumeWriter, error) {
+	if s.sharedOpen {
+		return nil, errors.New("volume: the store is open read-only")
+	}
+	w := &VolumeWriter{s: s, vol: r.Volume, dirty: map[uint64][]byte{}}
+	defer s.beginRead()()
+	s.vols.mu.Lock()
+	err := func() error {
+		if s.vols.writers[r.Volume] != nil {
+			return fmt.Errorf("%w: %s has an open writer", errVolumeBusy, r.Volume)
+		}
+		if r.Size == 0 { // an existing volume
+			var err error
+			if r, err = s.VolumeRootAt(r.Volume, 0); err != nil {
+				return err
+			}
+			if expect != 0 && r.Gen != expect {
+				return fmt.Errorf("%w: head is %d, expected %d", errVolumeConflict, r.Gen, expect)
+			}
+		}
+		if s.vols.writers == nil {
+			s.vols.writers = map[string]*VolumeWriter{}
+		}
+		s.vols.writers[r.Volume] = w
+		return nil
+	}()
+	s.vols.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	if err := w.reset(r); err != nil {
+		w.Close()
+		return nil, err
+	}
+	return w, nil
+}
+
+// reset makes r, a committed root, the working state.
+func (w *VolumeWriter) reset(r *VolumeRoot) (err error) {
+	w.head, w.size, w.viewSize, w.folded = r, r.Size, r.Size, false
+	w.pend, w.refs = nil, slices.Clone(r.runs)
+	clear(w.dirty)
+	w.st = VolumeCommitStats{}
+	w.view, err = w.s.volOpenView(r)
+	return err
+}
+
+func (w *VolumeWriter) Head() *VolumeRoot { w.mu.Lock(); defer w.mu.Unlock(); return w.head }
+func (w *VolumeWriter) Size() int64       { w.mu.Lock(); defer w.mu.Unlock(); return w.size }
+
+// LastCommit describes the last successful commit.
+func (w *VolumeWriter) LastCommit() VolumeCommitStats {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.last
+}
+
+// Close releases the volume and discards what was not committed.
+func (w *VolumeWriter) Close() error {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.closed {
+		return nil
+	}
+	w.closed = true
+	w.s.vols.mu.Lock()
+	w.capRefs, w.capSums = nil, nil
+	if w.s.vols.writers[w.vol] == w {
+		delete(w.s.vols.writers, w.vol)
+	}
+	w.s.vols.mu.Unlock()
+	if w.head == nil || w.head.Gen == 0 {
+		os.Remove(w.s.volDir(w.vol)) // empty, if a first commit failed before its rename
+	}
+	if len(w.pend) > 0 || w.folded {
+		w.s.maintTouch() // stored blocks nothing names
+	}
+	w.dirty, w.pend, w.free = nil, nil, nil
+	return nil
+}
+
+func (w *VolumeWriter) usable() error {
+	if w.closed {
+		return errVolumeClosed
+	}
+	if w.broken != nil {
+		return fmt.Errorf("volume: writer failed earlier, reopen it: %w", w.broken)
+	}
+	return nil
+}
+
+func (w *VolumeWriter) check(off, n int64) error {
+	if err := w.usable(); err != nil {
+		return err
+	}
+	if off < 0 || n < 0 || off > w.size || n > w.size-off {
+		return fmt.Errorf("%w: %d bytes at %d of %d", errVolumeRange, n, off, w.size)
+	}
+	return nil
+}
+
+// block returns the staged buffer of block b, loading its present bytes when load is set.
+func (w *VolumeWriter) block(b uint64, load bool) ([]byte, error) {
+	if d := w.dirty[b]; d != nil {
+		return d, nil
+	}
+	var d []byte
+	if k := len(w.free); k > 0 {
+		d, w.free = w.free[k-1], w.free[:k-1]
+	} else {
+		d = make([]byte, w.view.geo.block())
+	}
+	if load {
+		if err := w.readStored(d, int64(b)<<w.view.geo.blockLog); err != nil {
+			return nil, err
+		}
+	}
+	w.dirty[b] = d
+	return d, nil
+}
+
+// readStored reads the working state below the staged blocks.
+func (w *VolumeWriter) readStored(p []byte, off int64) error {
+	defer w.s.beginRead()()
+	var patch func([]volRow, uint64, uint64) []volRow
+	if len(w.pend) > 0 {
+		patch = func(rows []volRow, b0, b1 uint64) []volRow { return volMerge(rows, volClip(w.pend, b0, b1)) }
+	}
+	return w.view.readAt(p, off, patch)
+}
+
+// ReadAt reads the volume with the staged changes.
+func (w *VolumeWriter) ReadAt(p []byte, off int64) (int, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if err := w.usable(); err != nil {
+		return 0, err
+	}
+	if off < 0 {
+		return 0, errVolumeRange
+	}
+	if off >= w.size {
+		return 0, io.EOF
+	}
+	want := len(p)
+	p = p[:min(int64(want), w.size-off)]
+	if err := w.readStored(p, off); err != nil {
+		return 0, err
+	}
+	bl := w.view.geo.blockLog
+	for b := uint64(off >> bl); b < w.view.geo.blocks(off+int64(len(p))); b++ {
+		if d := w.dirty[b]; d != nil {
+			at := int64(b)<<bl - off
+			copy(p[max(at, 0):], d[max(-at, 0):])
+		}
+	}
+	if len(p) < want {
+		return len(p), io.EOF
+	}
+	return len(p), nil
+}
+
+// WriteAt stages p at off. Writes past the size are refused; Resize first.
+func (w *VolumeWriter) WriteAt(p []byte, off int64) (int, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if err := w.check(off, int64(len(p))); err != nil {
+		return 0, err
+	}
+	bs := w.view.geo.block()
+	done := 0
+	for done < len(p) {
+		at := off + int64(done)
+		in := at & (bs - 1)
+		n := min(bs-in, int64(len(p)-done))
+		d, err := w.block(uint64(at)>>w.view.geo.blockLog, n < bs)
+		if err != nil {
+			return done, err
+		}
+		copy(d[in:], p[done:done+int(n)])
+		done += int(n)
+		if int64(len(w.dirty))<<w.view.geo.blockLog >= volStageBytes {
+			if err := w.flush(); err != nil {
+				return done, err
+			}
+		}
+	}
+	return done, nil
+}
+
+// WriteZeroes makes [off, off+n) read as zeros and keeps it allocated.
+func (w *VolumeWriter) WriteZeroes(off, n int64) error { return w.clear(off, n, volZero) }
+
+// Discard makes [off, off+n) read as zeros and frees its whole blocks.
+func (w *VolumeWriter) Discard(off, n int64) error { return w.clear(off, n, volHole) }
+
+func (w *VolumeWriter) clear(off, n int64, kind uint8) error {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if err := w.check(off, n); err != nil || n == 0 {
+		return err
+	}
+	geo, end := w.view.geo, off+n
+	b0, b1 := geo.blocks(off), uint64(end)>>geo.blockLog
+	if end == w.size {
+		b1 = geo.blocks(end) // the last block's tail is zero already
+	}
+	if edge := int64(b0) << geo.blockLog; off < edge {
+		if err := w.zeroPart(off, min(edge, end)); err != nil {
+			return err
+		}
+	}
+	if edge := int64(b1) << geo.blockLog; edge < end && b1 >= b0 {
+		if err := w.zeroPart(edge, end); err != nil {
+			return err
+		}
+	}
+	if b0 < b1 {
+		return w.splice(volRow{start: b0, n: b1 - b0, kind: kind})
+	}
+	return nil
+}
+
+// zeroPart zeroes [off, end), which lies inside one block, unless the block is a hole.
+func (w *VolumeWriter) zeroPart(off, end int64) error {
+	geo := w.view.geo
+	b := uint64(off) >> geo.blockLog
+	if w.dirty[b] == nil {
+		r, ok := volFind(w.pend, b)
+		if !ok {
+			var err error
+			if r.kind, _, err = w.view.lookup(b); err != nil {
+				return err
+			}
+		}
+		if r.kind != volData {
+			return nil
+		}
+	}
+	d, err := w.block(b, true)
+	if err != nil {
+		return err
+	}
+	in := off & (geo.block() - 1)
+	clear(d[in : in+end-off])
+	return nil
+}
+
+// splice records a zero or hole range over everything staged before it.
+func (w *VolumeWriter) splice(r volRow) error {
+	drop := func(b uint64) {
+		if d := w.dirty[b]; d != nil {
+			w.free = append(w.free, d)
+			delete(w.dirty, b)
+		}
+	}
+	if r.n < uint64(len(w.dirty)) {
+		for b := r.start; b < r.end(); b++ {
+			drop(b)
+		}
+	} else {
+		for b := range w.dirty {
+			if b >= r.start && b < r.end() {
+				drop(b)
+			}
+		}
+	}
+	w.pend = volSplice(w.pend, r)
+	if len(w.pend) > volPendingRows {
+		return w.flush()
+	}
+	return nil
+}
+
+// Resize changes the size. Shrinking discards what lies past the new size for good: growing again reads zeros.
+func (w *VolumeWriter) Resize(size int64) error {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if err := w.usable(); err != nil {
+		return err
+	}
+	if size <= 0 || size > volMaxSize {
+		return fmt.Errorf("volume: size %d is outside 1..%d bytes", size, volMaxSize)
+	}
+	if geo := w.view.geo; size < w.size {
+		if in := size & (geo.block() - 1); in != 0 {
+			if err := w.zeroPart(size, min(size-in+geo.block(), w.size)); err != nil {
+				return err
+			}
+		}
+		if b0, b1 := geo.blocks(size), geo.blocks(w.size); b0 < b1 {
+			if err := w.splice(volRow{start: b0, n: b1 - b0, kind: volHole}); err != nil {
+				return err
+			}
+		}
+	}
+	w.size = size
+	return nil
+}
+
+func volIsZero(b []byte) bool {
+	for ; len(b) >= 32; b = b[32:] {
+		if binary.LittleEndian.Uint64(b)|binary.LittleEndian.Uint64(b[8:])|binary.LittleEndian.Uint64(b[16:])|binary.LittleEndian.Uint64(b[24:]) != 0 {
+			return false
+		}
+	}
+	for _, x := range b {
+		if x != 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// stage hands the staged blocks to the sink and moves them to pend; the returned buffers may be reused once the
+// sink is flushed. A staged block of zeros becomes an explicit zero.
+func (w *VolumeWriter) stage(k *volSink) ([][]byte, error) {
+	if len(w.dirty) == 0 {
+		return nil, nil
+	}
+	order := slices.Sorted(maps.Keys(w.dirty))
+	rows := make([]volRow, len(order))
+	parallelFor(len(order), maintWorkers(), 32, func(i int) {
+		d := w.dirty[order[i]]
+		rows[i] = volRow{start: order[i], n: 1, kind: volZero}
+		if !volIsZero(d) {
+			rows[i].kind, rows[i].sum = volData, sha256.Sum256(d)
+		}
+	})
+	out := rows[:0]
+	bufs := make([][]byte, 0, len(order))
+	for i, b := range order {
+		d := w.dirty[b]
+		if rows[i].kind == volData {
+			w.st.DataBlocks++
+			if err := k.put(rows[i].sum, d, false); err != nil {
+				return nil, err
+			}
+		}
+		bufs = append(bufs, d)
+		out = volAppendRow(out, rows[i])
+	}
+	w.pend = volMerge(w.pend, out)
+	clear(w.dirty)
+	return bufs, nil
+}
+
+// fold applies the runs and pend to the working tree.
+func (w *VolumeWriter) fold(k *volSink) error {
+	rows := []volRow(nil)
+	for _, run := range w.view.runs {
+		rows = volMerge(rows, run)
+	}
+	rows = volMerge(rows, w.pend)
+	t := &volTreeEdit{s: w.s, geo: w.view.geo, sink: k}
+	c, err := t.edit(w.view.tree, rows)
+	if err != nil {
+		return err
+	}
+	w.view.tree, w.view.runs, w.refs, w.pend = c, nil, nil, nil
+	w.folded, w.viewSize = true, w.size
+	return nil
+}
+
+// flush stores the staged blocks without committing them and registers them for captures.
+func (w *VolumeWriter) flush() (err error) {
+	defer w.s.beginOp()()
+	defer func() {
+		if err != nil {
+			w.broken = err
+		}
+	}()
+	k := w.s.newVolSink(int64(len(w.dirty))<<w.view.geo.blockLog, &w.st)
+	defer k.abort()
+	bufs, err := w.stage(k)
+	if err != nil {
+		return err
+	}
+	if len(w.pend) > volPendingRows {
+		if err := w.fold(k); err != nil {
+			return err
+		}
+	}
+	if err := k.flush(); err != nil {
+		return err
+	}
+	w.recycle(bufs)
+	fireTestHook(hookVolumeBlocksStored)
+	var sums [][32]byte
+	for i := range w.pend {
+		if w.pend[i].kind == volData {
+			sums = append(sums, w.pend[i].sum)
+		}
+	}
+	var refs []volRef
+	if w.folded && w.view.tree.ref.n > 0 {
+		refs = append(refs, w.view.tree.ref)
+	}
+	w.s.vols.mu.Lock()
+	w.capRefs, w.capSums = refs, sums
+	w.s.vols.mu.Unlock()
+	return nil
+}
+
+func (w *VolumeWriter) recycle(bufs [][]byte) {
+	limit := int(min(volStageBytes, 4<<20) >> w.view.geo.blockLog)
+	w.free = append(w.free, bufs[:min(len(bufs), max(0, limit-len(w.free)))]...)
+}
+
+// foldNow decides whether a commit with these overlay rows (all runs and pend) rewrites the tree.
+func (w *VolumeWriter) foldNow(rows int) bool {
+	if w.size < w.viewSize || rows > volOverlayRows || len(w.pend) > 0 && w.view.tree.ref.n == 0 && len(w.refs) == 0 && rows > 16 {
+		return true
+	}
+	// The tree bytes to rewrite: full leaves and paths for the leaves the rows touch, counted from pend and the
+	// runs separately (an upper bound).
+	geo := w.view.geo
+	leaves, tops := 0, 0
+	for _, rs := range append(slices.Clip(w.view.runs), w.pend) {
+		at, top := uint64(math.MaxUint64), uint64(math.MaxUint64)
+		for i := range rs {
+			for _, b := range [2]uint64{rs[i].start, rs[i].end() - 1} {
+				if l := b >> geo.fanLog; l != at {
+					at = l
+					leaves++
+				}
+				if l := b >> (2 * geo.fanLog); l != top {
+					top = l
+					tops++
+				}
+			}
+		}
+	}
+	above := max(0, int(w.view.tree.ref.level)-1)
+	cost := leaves*32*geo.fan() + tops*(1+above)*volChildSize*geo.fan()
+	return cost <= volFoldFactor*rows*36
+}
+
+// Commit publishes the staged changes as the next generation and returns its root. Without changes it returns the
+// head. After an error the writer is unusable and the volume's durable head is what a new open finds.
+func (w *VolumeWriter) Commit() (r *VolumeRoot, err error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if err := w.usable(); err != nil {
+		return nil, err
+	}
+	if len(w.dirty) == 0 && len(w.pend) == 0 && !w.folded && w.size == w.head.Size && w.head.Gen > 0 {
+		return w.head, nil
+	}
+	defer w.s.beginOp()()
+	defer func() {
+		if err != nil {
+			w.broken = err
+		}
+	}()
+	k := w.s.newVolSink(int64(len(w.dirty))<<w.view.geo.blockLog, &w.st)
+	defer k.abort()
+	bufs, err := w.stage(k)
+	if err != nil {
+		return nil, err
+	}
+	if limit := w.view.geo.blocks(max(w.size, w.viewSize)); len(w.pend) > 0 && w.pend[len(w.pend)-1].end() > limit {
+		w.pend = volClip(w.pend, 0, limit) // holes over blocks that never reached the map
+	}
+	rows, counts := len(w.pend), make([]int, 0, len(w.refs)+1)
+	for _, run := range w.view.runs {
+		rows += len(run)
+		counts = append(counts, len(run))
+	}
+	folded := w.folded
+	if w.foldNow(rows) {
+		if err := w.fold(k); err != nil {
+			return nil, err
+		}
+		folded, counts = true, nil
+	} else if len(w.pend) > 0 {
+		run, i := w.pend, len(w.view.runs)
+		for i > 0 && len(w.view.runs[i-1]) <= 2*len(run) {
+			i--
+			run = volMerge(w.view.runs[i], run)
+		}
+		b := appendVolRun(nil, w.view.geo, run)
+		ref := volRef{sum: sha256.Sum256(b), n: uint32(len(b)), level: volRunLevel}
+		if err := k.put(ref.sum, b, true); err != nil {
+			return nil, err
+		}
+		w.s.vols.cache.put(ref.sum, volCached{rows: run})
+		w.view.runs = append(slices.Clip(w.view.runs[:i]), run)
+		w.refs = append(slices.Clip(w.refs[:i]), ref)
+		counts = append(counts[:i], len(run))
+		w.pend = nil
+	}
+	if err := k.flush(); err != nil {
+		return nil, err
+	}
+	w.recycle(bufs)
+	fireTestHook(hookVolumeBlocksStored)
+	r = &VolumeRoot{Volume: w.vol, Gen: w.head.Gen + 1, Size: w.size, Created: time.Now().UTC(), geo: w.view.geo,
+		tree: w.view.tree.ref, Data: w.view.tree.data, Zero: w.view.tree.zero, runs: w.refs, rows: counts,
+		OriginVol: w.head.OriginVol, OriginGen: w.head.OriginGen, Origin: w.head.Origin}
+	if w.head.Gen > 0 {
+		r.ParentGen, r.Parent = w.head.Gen, w.head.commit
+	}
+	if err := w.s.volPublish(r, func() { w.capRefs, w.capSums = nil, nil }); err != nil {
+		return nil, err
+	}
+	w.last, w.st = w.st, VolumeCommitStats{}
+	w.last.Generation, w.last.RootBytes, w.last.OverlayRows, w.last.Folded = r.Gen, int64(len(r.raw)), r.Rows, folded
+	w.head, w.folded, w.viewSize = r, false, r.Size
+	return r, nil
+}
+
+// ---- reachability -------------------------------------------------------------
+
+// volCapture is the volume part of one root set: every committed generation and, for each open writer, the
+// uncommitted tree (as one more root) and the uncommitted blocks. It is taken under vols.mu, so a commit, fork or
+// deletion is in it entirely or not at all.
+type volCapture struct {
+	roots  []volRootRefs // sorted by key
+	blocks []chunkSum    // uncommitted blocks of open writers
+	issues []VerifyIssue
+}
+
+type volRootRefs struct {
+	key  string // "<volume>/<generation>", or "<volume>/uncommitted"
+	refs []volRef
+	geo  volGeo
+}
+
+type chunkSum struct {
+	sum [32]byte
+	n   int64
+}
+
+// captureVolumes takes the capture. A root known already holds is not read again (its file is immutable; the live
+// graph's rotation re-reads them); every other root is read and validated.
+func (s *Store) captureVolumes(known map[string]volRootRefs) *volCapture {
+	c := &volCapture{}
+	s.vols.mu.Lock()
+	defer s.vols.mu.Unlock()
+	vols, err := s.Volumes()
+	if err != nil {
+		c.issues = append(c.issues, VerifyIssue{Kind: "invalid", Subject: volumesDir + "/", Detail: err.Error()})
+		return c
+	}
+	for _, vol := range vols {
+		gens, err := s.volGenerations(vol)
+		if errors.Is(err, errNoSuchVolume) {
+			continue // another process deleted it since the listing (this one is held off by vols.mu)
+		}
+		if err != nil {
+			c.issues = append(c.issues, VerifyIssue{Kind: "invalid", Subject: "volume:" + vol, Detail: err.Error()})
+			continue
+		}
+		commits := map[uint64][32]byte{}
+		var parents []*VolumeRoot
+		for _, g := range gens {
+			key := volKey(vol, g)
+			if k, ok := known[key]; ok {
+				c.roots = append(c.roots, k)
+				continue
+			}
+			r, err := s.VolumeRootAt(vol, g)
+			if errors.Is(err, errNoSuchVolume) {
+				continue // as above
+			}
+			if err != nil {
+				c.issues = append(c.issues, VerifyIssue{Kind: "corrupt", Subject: "volume:" + key, Detail: err.Error()})
+				continue
+			}
+			c.roots = append(c.roots, volRootRefs{key: key, refs: r.refs(), geo: r.geo})
+			commits[g] = r.commit
+			parents = append(parents, r)
+		}
+		for _, r := range parents { // a retained parent must be the one the root was committed on
+			if p, ok := commits[r.ParentGen]; ok && r.ParentGen > 0 && p != r.Parent {
+				c.issues = append(c.issues, VerifyIssue{Kind: "corrupt", Subject: "volume:" + r.key(), Detail: "the parent generation's commitment is not the recorded one"})
+			}
+		}
+	}
+	for _, vol := range slices.Sorted(maps.Keys(s.vols.writers)) {
+		w := s.vols.writers[vol]
+		if len(w.capRefs) == 0 && len(w.capSums) == 0 {
+			continue
+		}
+		geo := w.view.geo // fixed since the writer opened
+		if len(w.capRefs) > 0 {
+			c.roots = append(c.roots, volRootRefs{key: vol + "/uncommitted", refs: w.capRefs, geo: geo})
+		}
+		for _, sum := range w.capSums {
+			c.blocks = append(c.blocks, chunkSum{sum, geo.block()})
+		}
+	}
+	slices.SortFunc(c.roots, func(a, b volRootRefs) int { return cmp.Compare(a.key, b.key) })
+	return c
+}
+
+// volParsed is one map node's edges: child nodes of an interior node, data blocks of a leaf or run.
+type volParsed struct {
+	nodes  []volRef
+	blocks [][32]byte
+	bs     int64
+}
+
+func (s *Store) volParse(ref volRef, geo volGeo, h *packHandles) (p volParsed, err error) {
+	b, err := s.volLoad(ref, h)
+	if err != nil {
+		return p, err
+	}
+	p.bs = geo.block()
+	if ref.level == volRunLevel {
+		rows, err := parseVolRun(b, geo)
+		for i := range rows {
+			if rows[i].kind == volData {
+				p.blocks = append(p.blocks, rows[i].sum)
+			}
+		}
+		return p, err
+	}
+	n, err := parseVolNode(b, geo, int(ref.level))
+	if err != nil {
+		return p, err
+	}
+	k := volPop(n.bm(0))
+	if ref.level == 0 {
+		p.blocks = make([][32]byte, k)
+		for i := range k {
+			copy(p.blocks[i][:], n.digest(i))
+		}
+		return p, nil
+	}
+	p.nodes = make([]volRef, k)
+	for i := range k {
+		p.nodes[i] = n.child(i).ref
+	}
+	return p, nil
+}
+
+type volWalkNode struct {
+	ref   volRef
+	geo   volGeo
+	refs  uint32 // how many roots and parents name it
+	owner string // a root that reaches it
+}
+
+const volWalkBatch = 2048
+
+// volWalk visits every distinct map node the capture's roots reach once, all references to it counted, in an
+// order that depends only on the capture: runs, then tree levels from the highest down. Nodes are read from the
+// CAS in parallel, a bounded batch at a time, and each batch is visited serially.
+func (s *Store) volWalk(roots []volRootRefs, visit func(n *volWalkNode, p volParsed, err error)) {
+	var levels [256][]volWalkNode
+	at := map[[32]byte]int{}
+	add := func(ref volRef, geo volGeo, owner string) {
+		l := &levels[ref.level]
+		if i, ok := at[ref.sum]; ok && i < len(*l) && (*l)[i].ref == ref {
+			(*l)[i].refs++
+			return
+		}
+		at[ref.sum] = len(*l)
+		*l = append(*l, volWalkNode{ref: ref, geo: geo, refs: 1, owner: owner})
+	}
+	for _, r := range roots {
+		for _, ref := range r.refs {
+			add(ref, r.geo, r.key)
+		}
+	}
+	for level := len(levels) - 1; level >= 0; level-- {
+		nodes := levels[level] // complete: only higher levels name these
+		for lo := 0; lo < len(nodes); lo += volWalkBatch {
+			batch := nodes[lo:min(lo+volWalkBatch, len(nodes))]
+			ps, errs := make([]volParsed, len(batch)), make([]error, len(batch))
+			parallelForState(len(batch), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+				func(h *packHandles, i int) { ps[i], errs[i] = s.volParse(batch[i].ref, batch[i].geo, h) })
+			for i := range batch {
+				for _, c := range ps[i].nodes {
+					add(c, batch[i].geo, batch[i].owner)
+				}
+				visit(&batch[i], ps[i], errs[i])
+			}
+		}
+		levels[level] = nil
+	}
+}
+
+// scanVolumes adds the capture to a full reachability scan: every map node and block is a live chunk, and a root
+// or node that cannot be read is an issue of its own, which makes the damage reference damage (deletionSafe).
+func (s *Store) scanVolumes(c *volCapture, o *reachOpts, res *reachabilityResult, tbl *digestTable) {
+	for _, iss := range c.issues {
+		res.addIssue(iss.Kind, iss.Subject, iss.Detail)
+	}
+	put := func(sum [32]byte, n int64) {
+		tbl.put(sum, n)
+		if res.directChunks != nil {
+			res.directChunks.put(sum, n)
+		}
+	}
+	var g *liveGraph
+	var t tier
+	if o.graph != nil {
+		g = o.graph.g
+		t = g.rootTier(scopeCurrent, volTierBucket, "")
+		g.vroots, g.vnodes = make(map[string]volRootRefs, len(c.roots)), map[[32]byte]volCount{}
+		for _, r := range c.roots {
+			g.vroots[r.key] = r
+		}
+	}
+	count := func(sum [32]byte, n int64) {
+		put(sum, n)
+		if g == nil || o.graph.bad != "" {
+			return
+		}
+		p := g.chunks.slot(sum)
+		if g.chunks.cnt[p] > 0 && g.chunks.lens[p] != n {
+			o.graph.bad = "conflicting chunk lengths"
+			return
+		}
+		g.chunks.lens[p] = n
+		if !g.chunks.add(p, 1) || g.tiers != nil && !g.chunks.shareAdd(p, t, 1) {
+			o.graph.bad = "count overflow"
+		}
+	}
+	for _, r := range c.roots {
+		if !strings.HasSuffix(r.key, "/uncommitted") {
+			res.VolumeRootCount++
+		}
+	}
+	var refs []chunkRef
+	s.volWalk(c.roots, func(n *volWalkNode, p volParsed, err error) {
+		res.VolumeNodes++
+		count(n.ref.sum, int64(n.ref.n))
+		if err != nil {
+			kind := "corrupt"
+			if os.IsNotExist(err) || errors.Is(err, fs.ErrNotExist) {
+				kind = "missing"
+			}
+			if !errors.Is(err, errVolumeNode) {
+				res.volumeNodesUnread = append(res.volumeNodesUnread, n.ref.sum)
+			}
+			res.addIssue(kind, "volume:"+n.owner, fmt.Sprintf("map node %x: %v", n.ref.sum, err))
+		}
+		for _, sum := range p.blocks {
+			count(sum, p.bs)
+		}
+		if g != nil {
+			g.vnodes[n.ref.sum] = volCount{refs: n.refs, ref: n.ref, geo: n.geo}
+		}
+		if o.obs != nil {
+			refs = append(refs[:0], chunkRef{SHA256: hex.EncodeToString(n.ref.sum[:]), Length: int64(n.ref.n)})
+			for _, sum := range p.blocks {
+				refs = append(refs, chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: p.bs})
+			}
+			o.obs(scopeCurrent, volTierBucket, "", refs)
+		}
+	})
+	for _, b := range c.blocks {
+		put(b.sum, b.n)
+	}
+	if o.obs != nil && len(c.blocks) > 0 {
+		refs = refs[:0]
+		for _, b := range c.blocks {
+			refs = append(refs, chunkRef{SHA256: hex.EncodeToString(b.sum[:]), Length: b.n})
+		}
+		o.obs(scopeCurrent, volTierBucket, "", refs)
+	}
+}
+
+// volCount is a live map node in the live graph: the roots and live nodes that name it.
+type volCount struct {
+	refs uint32
+	ref  volRef
+	geo  volGeo
+}
+
+func (r volRootRefs) same(o volRootRefs) bool { return r.geo == o.geo && slices.Equal(r.refs, o.refs) }
+
+// graphVolDelta is one mark's change of the volume part of the graph.
+type graphVolDelta struct {
+	roots map[string]volRootRefs // every root of the capture
+	nodes map[[32]byte]volCount  // the changed nodes' counts after the mark (refs 0: dead)
+	reads int
+}
+
+// graphVolumes computes the change from the graph's roots to the capture's. Nodes are settled from the highest
+// level down (only higher levels name a node, so its count is final when its level is reached), and a node is read
+// only when its count reaches or leaves zero: its bytes are named by its digest, so what it added when it became
+// live is exactly what it takes away. add counts chunks as the namespace part of the mark does.
+func (s *Store) graphVolumes(g *liveGraph, c *volCapture, add func(sum [32]byte, n, sign int64, t tier) bool) (*graphVolDelta, string) {
+	if len(c.issues) > 0 {
+		return nil, "volume root"
+	}
+	d := &graphVolDelta{roots: make(map[string]volRootRefs, len(c.roots)), nodes: map[[32]byte]volCount{}}
+	t := g.rootTier(scopeCurrent, volTierBucket, "")
+	type change struct {
+		ref volRef
+		geo volGeo
+		net int64
+	}
+	var levels [256]map[[32]byte]*change
+	root := func(r volRootRefs, sign int64) {
+		for _, ref := range r.refs {
+			m := levels[ref.level]
+			if m == nil {
+				m = map[[32]byte]*change{}
+				levels[ref.level] = m
+			}
+			e := m[ref.sum]
+			if e == nil {
+				e = &change{ref: ref, geo: r.geo}
+				m[ref.sum] = e
+			}
+			e.net += sign
+		}
+	}
+	for _, r := range c.roots {
+		d.roots[r.key] = r
+		if old, ok := g.vroots[r.key]; !ok || !old.same(r) {
+			root(r, 1)
+			if ok {
+				root(old, -1)
+			}
+		}
+	}
+	for key, old := range g.vroots {
+		if _, ok := d.roots[key]; !ok {
+			root(old, -1)
+		}
+	}
+	for level := len(levels) - 1; level >= 0; level-- {
+		var cross []*change
+		for sum, e := range levels[level] {
+			cur := g.vnodes[sum]
+			n := int64(cur.refs) + e.net
+			if n < 0 || n > math.MaxUint32 || cur.refs > 0 && cur.ref != e.ref {
+				log.Printf("zeros3: live graph: volume node %x count %d%+d out of range; rebuilding", sum[:6], cur.refs, e.net)
+				return nil, "volume node count"
+			}
+			if e.net == 0 {
+				continue
+			}
+			d.nodes[sum] = volCount{refs: uint32(n), ref: e.ref, geo: e.geo}
+			if (cur.refs == 0) != (n == 0) {
+				cross = append(cross, e)
+			}
+		}
+		ps, errs := make([]volParsed, len(cross)), make([]error, len(cross))
+		parallelForState(len(cross), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+			func(h *packHandles, i int) { ps[i], errs[i] = s.volParse(cross[i].ref, cross[i].geo, h) })
+		d.reads += len(cross)
+		for i, e := range cross {
+			if errs[i] != nil {
+				return nil, "volume node read"
+			}
+			sign := int64(1)
+			if d.nodes[e.ref.sum].refs == 0 {
+				sign = -1
+			}
+			if !add(e.ref.sum, int64(e.ref.n), sign, t) {
+				return nil, "chunk length"
+			}
+			root(volRootRefs{refs: ps[i].nodes, geo: e.geo}, sign)
+			for _, sum := range ps[i].blocks {
+				if !add(sum, ps[i].bs, sign, t) {
+					return nil, "chunk length"
+				}
+			}
+		}
+	}
+	return d, ""
+}
+
+func (d *graphVolDelta) apply(g *liveGraph) {
+	g.vroots = d.roots
+	if g.vnodes == nil {
+		g.vnodes = map[[32]byte]volCount{}
+	}
+	for sum, c := range d.nodes {
+		if c.refs == 0 {
+			delete(g.vnodes, sum)
+		} else {
+			g.vnodes[sum] = c
+		}
+	}
+}
+
+// graphVolumeSlice re-reads one rotation slice of the live roots and nodes: each root must still hold the
+// references it is counted by, and each node's children and blocks must be counted.
+func (s *Store) graphVolumeSlice(g *liveGraph, rot, slice int) (reads int, why string) {
+	for key, r := range g.vroots {
+		vol, gen, _ := strings.Cut(key, "/")
+		if int(crc32.ChecksumIEEE([]byte(key)))%rot != slice || gen == "uncommitted" {
+			continue
+		}
+		n, _ := strconv.ParseUint(gen, 16, 64)
+		cur, err := s.VolumeRootAt(vol, n)
+		if errors.Is(err, errNoSuchVolume) {
+			continue // deleted since the capture
+		}
+		if reads++; err != nil || !r.same(volRootRefs{refs: cur.refs(), geo: cur.geo}) {
+			return reads, "rotation volume root"
+		}
+	}
+	var aud []volCount
+	for sum, c := range g.vnodes {
+		if int(sum[0])%rot == slice {
+			aud = append(aud, c)
+		}
+	}
+	ps, errs := make([]volParsed, len(aud)), make([]error, len(aud))
+	parallelForState(len(aud), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+		func(h *packHandles, i int) { ps[i], errs[i] = s.volParse(aud[i].ref, aud[i].geo, h) })
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+	for i := range aud {
+		ok := errs[i] == nil && g.chunks.has(aud[i].ref.sum)
+		for _, c := range ps[i].nodes {
+			ok = ok && g.vnodes[c.sum].refs > 0
+		}
+		for _, sum := range ps[i].blocks {
+			cnt, n := g.chunks.count(sum)
+			ok = ok && cnt > 0 && n == ps[i].bs
+		}
+		if !ok {
+			log.Printf("zeros3: live graph: volume node %x is damaged or not counted exactly; rebuilding", aud[i].ref.sum[:6])
+			return reads + len(aud), "rotation volume node"
+		}
+	}
+	return reads + len(aud), ""
+}
+
+// graphAuditVolumes compares the graph's volume counts with a walk of the same capture.
+func (s *Store) graphAuditVolumes(g *liveGraph, c *volCapture) string {
+	n, why := 0, ""
+	s.volWalk(c.roots, func(w *volWalkNode, _ volParsed, err error) {
+		n++
+		if err != nil || g.vnodes[w.ref.sum].refs != w.refs {
+			why = "audit: volume node count"
+		}
+	})
+	if why == "" && (n != len(g.vnodes) || len(g.vroots) != len(c.roots)) {
+		why = "audit: volume nodes"
+	}
+	return why
+}
+
+// repairVolumeLevels restores, level by level, volume map nodes and what they name: a lost node hides its
+// children until a peer has returned it, so each round scans again. It stops when a round repairs nothing.
+func (s *Store) repairVolumeLevels(cfg repairConfig, ctx context.Context, st *repairStats) error {
+	vols, err := s.Volumes()
+	if err != nil || len(vols) == 0 {
+		return nil // an unreadable listing fails the verify that follows
+	}
+	for range 2 + 64/4 {
+		s.purgeReadCaches()
+		rr, err := s.computeReachability(false)
+		if err != nil {
+			return fmt.Errorf("repair: scanning volumes: %w", err)
+		}
+		tried := map[string]bool{}
+		for _, f := range st.Failures {
+			tried[f.SHA256] = true
+		}
+		bad := slices.DeleteFunc(s.repairFindingsOf(&rr, false), func(f RepairFinding) bool { return tried[f.SHA256] })
+		if len(bad) == 0 {
+			return nil
+		}
+		var one repairStats
+		if err := s.repairRound(cfg, ctx, false, bad, false, nil, &one); err != nil {
+			return err
+		}
+		st.BadChunks += one.BadChunks
+		st.Repaired += one.Repaired
+		st.Unresolved += one.Unresolved
+		st.PayloadFetched += one.PayloadFetched
+		st.Failures = append(st.Failures, one.Failures...)
+		if one.Repaired == 0 {
+			return nil
+		}
+	}
+	return nil
+}
+
+// ---- import and export --------------------------------------------------------
+
+// VolumeImport creates a volume from size bytes of r in one generation. For a regular file, holes (SEEK_HOLE) stay
+// holes; stored zeros become explicit zeros. Blocks are stored as they are read, so memory stays bounded; nothing
+// is visible before the whole image is durable.
+func (s *Store) VolumeImport(r io.Reader, size int64, g VolumeGeometry) (*VolumeRoot, error) {
+	w, err := s.volumeCreateWriter(size, g)
+	if err != nil {
+		return nil, err
+	}
+	defer w.Close()
+	buf := make([]byte, 1<<20)
+	copyRange := func(r io.Reader, off, n int64) error {
+		for n > 0 {
+			k := min(n, int64(len(buf)))
+			if _, err := io.ReadFull(r, buf[:k]); err != nil {
+				if err == io.EOF {
+					err = io.ErrUnexpectedEOF
+				}
+				return fmt.Errorf("volume import: reading at %d of %d: %w", off, size, err)
+			}
+			if _, err := w.WriteAt(buf[:k], off); err != nil {
+				return err
+			}
+			off, n = off+k, n-k
+		}
+		return nil
+	}
+	if f, ok := r.(*os.File); ok {
+		if fi, err := f.Stat(); err == nil && fi.Mode().IsRegular() {
+			err := volDataRegions(f, size, func(off, n int64) error { return copyRange(io.NewSectionReader(f, off, n), off, n) })
+			if err != nil {
+				return nil, err
+			}
+			return w.Commit()
+		}
+	}
+	if err := copyRange(r, 0, size); err != nil {
+		return nil, err
+	}
+	return w.Commit()
+}
+
+// VolumeImportFile is VolumeImport of a whole regular file.
+func (s *Store) VolumeImportFile(path string, g VolumeGeometry) (*VolumeRoot, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		return nil, err
+	}
+	return s.VolumeImport(f, fi.Size(), g)
+}
+
+// volDataRegions calls fn for every data region of f below size; a file system without hole support has one.
+func volDataRegions(f *os.File, size int64, fn func(off, n int64) error) error {
+	const seekData, seekHole = 3, 4
+	for off := int64(0); off < size; {
+		d, err := f.Seek(off, seekData)
+		if errors.Is(err, syscall.ENXIO) {
+			return nil // no data at or after off
+		}
+		if err != nil {
+			return fn(off, size-off)
+		}
+		h, err := f.Seek(d, seekHole)
+		if err != nil || h > size {
+			h = size
+		}
+		if d >= h {
+			return nil
+		}
+		if err := fn(d, h-d); err != nil {
+			return err
+		}
+		off = h
+	}
+	return nil
+}
+
+// VolumeExportRaw writes generation gen (0: the head) to a new file at path: data blocks are written, explicit
+// zeros and holes stay holes of the file. Every block is verified as it is read. A failed export leaves no file.
+func (s *Store) VolumeExportRaw(vol string, gen uint64, path string) (root *VolumeRoot, written int64, err error) {
+	rd, err := s.VolumeOpenReader(vol, gen)
+	if err != nil {
+		return nil, 0, err
+	}
+	defer rd.Close()
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
+	if err != nil {
+		return nil, 0, err
+	}
+	defer func() {
+		f.Close()
+		if err != nil {
+			os.Remove(path)
+		}
+	}()
+	if err := f.Truncate(rd.root.Size); err != nil {
+		return nil, 0, err
+	}
+	buf := make([]byte, volReadWindow)
+	err = rd.Extents(func(e VolumeExtent) error {
+		if e.Zero {
+			return nil
+		}
+		for n := min(e.Len, rd.root.Size-e.Off); n > 0; {
+			k := min(n, volReadWindow-e.Off%volReadWindow)
+			if _, err := rd.ReadAt(buf[:k], e.Off); err != nil {
+				return err
+			}
+			if _, err := f.WriteAt(buf[:k], e.Off); err != nil {
+				return err
+			}
+			e.Off, n, written = e.Off+k, n-k, written+k
+		}
+		return nil
+	})
+	if err == nil {
+		err = f.Sync()
+	}
+	if err == nil {
+		err = syncDir(filepath.Dir(path))
+	}
+	return rd.root, written, err
+}
+
+// VolumeExportObject stores the bytes of generation gen as a new version of bucket/key through the ordinary ingest
+// path: content-defined chunks, a flat SHA-256 and an MD5 ETag computed from the bytes. The object is independent
+// of the volume afterwards; this is the only way volume content enters the S3 namespace.
+func (s *Store) VolumeExportObject(vol string, gen uint64, bucket, key string) (*objectEntry, error) {
+	rd, err := s.VolumeOpenReader(vol, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer rd.Close()
+	defer s.beginOp()()
+	size := rd.root.Size
+	ing, err := s.ingestStream(bufio.NewReaderSize(io.NewSectionReader(rd, 0, size), 1<<20), true, ingestOptions{size: size})
+	if err != nil {
+		return nil, err
+	}
+	return s.commitIngested(bucket, key, ing, "application/octet-stream",
+		map[string]string{"zeros3-volume": rd.root.key(), "zeros3-volume-commitment": hex.EncodeToString(rd.root.commit[:])}, putCondition{})
+}
+
+// VolumeDigest reads generation gen (0: the head) and returns the SHA-256 of its bytes. Nothing records it.
+func (s *Store) VolumeDigest(vol string, gen uint64) (sum [32]byte, root *VolumeRoot, err error) {
+	rd, err := s.VolumeOpenReader(vol, gen)
+	if err != nil {
+		return sum, nil, err
+	}
+	defer rd.Close()
+	h := sha256.New()
+	if _, err := io.CopyBuffer(h, io.NewSectionReader(rd, 0, rd.root.Size), make([]byte, 1<<20)); err != nil {
+		return sum, nil, err
+	}
+	return [32]byte(h.Sum(nil)), rd.root, nil
+}
+
+// ---- volume bundles -----------------------------------------------------------
+//
+// A volume bundle is one generation with everything it needs, or, incrementally, everything a store that holds the
+// base generation lacks. It is a separate format from snapshot bundles, whose readers refuse its magic:
+//
+//	header   "ZS3BVOL1" | u16 version | u16 flags (1: incremental) | u32 root length | u64 chunks | u64 chunk bytes |
+//	         u64 base generation | base commitment
+//	root     the generation's root file, byte for byte
+//	chunks   map nodes and blocks as bundle chunk records, digests strictly ascending
+//	footer   as a snapshot bundle's: record statistics, then the SHA-256 of all bytes before it
+//
+// Integers are big-endian, as in BUNDLE_FORMAT.md. The importer derives the exact chunk set from the root (and its
+// own copy of the base) and refuses a bundle with a missing or an extra record; it publishes the root last. The
+// root keeps its volume ID, generation number and commitment, so a replica's generation is the same generation.
+const (
+	volBundleMagic   = "ZS3BVOL1"
+	volBundleVersion = 1
+	volBundleHeader  = 8 + 2 + 2 + 4 + 8 + 8 + 8 + 32
+	volBundleDelta   = 1
+)
+
+// nodeAt returns the digest of the view's tree node of the level whose first block is base.
+func (v *volView) nodeAt(level int, base uint64) (volRef, error) {
+	ref := v.tree.ref
+	if ref.n == 0 || base >= v.geo.span(int(ref.level)) {
+		return volRef{}, nil
+	}
+	for int(ref.level) > level {
+		n, err := v.s.volNode(ref, v.geo)
+		if err != nil {
+			return volRef{}, err
+		}
+		cs := v.geo.span(int(ref.level) - 1)
+		i := int(base / cs)
+		if !volBit(n.bm(0), i) {
+			return volRef{}, nil
+		}
+		ref, base = n.child(volRank(n.bm(0), i)).ref, base%cs
+	}
+	if int(ref.level) != level {
+		return volRef{}, nil
+	}
+	return ref, nil
+}
+
+// volNeeds lists the chunks of r that base (nil: none) does not hold at the same place: map nodes and blocks,
+// sorted by digest without repeats. It reads only nodes the two generations do not share.
+func (s *Store) volNeeds(r, base *VolumeRoot) ([]bundleChunkDesc, error) {
+	var out []bundleChunkDesc
+	bv := volView{s: s, geo: r.geo}
+	if base != nil {
+		if base.geo != r.geo {
+			return nil, errors.New("volume bundle: the base has another geometry")
+		}
+		var err error
+		if bv, err = s.volOpenView(base); err != nil {
+			return nil, err
+		}
+	}
+	block := func(b uint64, sum [32]byte) error {
+		kind, have, err := bv.lookup(b)
+		if err == nil && (kind != volData || have != sum) {
+			out = append(out, bundleChunkDesc{sum, uint32(r.geo.block())})
+		}
+		return err
+	}
+	var walk func(ref volRef, at uint64) error
+	walk = func(ref volRef, at uint64) error {
+		if have, err := bv.nodeAt(int(ref.level), at); err != nil || have == ref {
+			return err
+		}
+		n, err := s.volNode(ref, r.geo)
+		if err != nil {
+			return err
+		}
+		out = append(out, bundleChunkDesc{ref.sum, ref.n})
+		cs := uint64(1)
+		if ref.level > 0 {
+			cs = r.geo.span(int(ref.level) - 1)
+		}
+		rank := 0
+		for i := range r.geo.fan() {
+			if !volBit(n.bm(0), i) {
+				continue
+			}
+			if b := at + uint64(i)*cs; ref.level > 0 {
+				err = walk(n.child(rank).ref, b)
+			} else {
+				err = block(b, [32]byte(n.digest(rank)))
+			}
+			if err != nil {
+				return err
+			}
+			rank++
+		}
+		return nil
+	}
+	if r.tree.n > 0 {
+		if err := walk(r.tree, 0); err != nil {
+			return nil, err
+		}
+	}
+	for _, ref := range r.runs {
+		if base != nil && slices.Contains(base.runs, ref) {
+			continue
+		}
+		rows, err := s.volRunRows(ref, r.geo)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, bundleChunkDesc{ref.sum, ref.n})
+		for i := range rows {
+			if rows[i].kind == volData {
+				if err := block(rows[i].start, rows[i].sum); err != nil {
+					return nil, err
+				}
+			}
+		}
+	}
+	return planBundleChunks(out)
+}
+
+// VolumeBundleResult reports one volume bundle export or import.
+type VolumeBundleResult struct {
+	Root           *VolumeRoot `json:"root"`
+	Status         string      `json:"status"` // exported, imported or present
+	BaseGeneration uint64      `json:"base_generation,omitempty"`
+	Chunks         int64       `json:"chunks"`
+	ChunkBytes     int64       `json:"chunk_bytes"`
+	ChunksNew      int64       `json:"chunks_new,omitempty"`
+	Repaired       int64       `json:"chunks_repaired,omitempty"`
+	BundleBytes    int64       `json:"bundle_bytes"`
+}
+
+// VolumeBundleExport writes generation gen (0: the head) to w; base, when not zero, is a generation of the same
+// volume the receiver holds as its head.
+func (s *Store) VolumeBundleExport(vol string, gen, base uint64, w io.Writer) (VolumeBundleResult, error) {
+	rd, err := s.VolumeOpenReader(vol, gen)
+	if err != nil {
+		return VolumeBundleResult{}, err
+	}
+	defer rd.Close()
+	r := rd.root
+	res := VolumeBundleResult{Root: r, Status: "exported", BaseGeneration: base}
+	var br *VolumeRoot
+	if base != 0 {
+		if base >= r.Gen {
+			return res, fmt.Errorf("volume bundle: base generation %d is not older than %d", base, r.Gen)
+		}
+		b, err := s.VolumeOpenReader(vol, base)
+		if err != nil {
+			return res, fmt.Errorf("volume bundle: base: %w", err)
+		}
+		defer b.Close()
+		br = b.root
+	}
+	defer s.beginRead()()
+	plan, err := s.volNeeds(r, br)
+	if err != nil {
+		return res, err
+	}
+	for _, c := range plan {
+		res.ChunkBytes += int64(c.length)
+	}
+	res.Chunks = int64(len(plan))
+	hw := &bundleHashWriter{w: w, h: sha256.New()}
+	hdr := make([]byte, volBundleHeader)
+	copy(hdr, volBundleMagic)
+	binary.BigEndian.PutUint16(hdr[8:], volBundleVersion)
+	binary.BigEndian.PutUint32(hdr[12:], uint32(len(r.raw)))
+	binary.BigEndian.PutUint64(hdr[16:], uint64(len(plan)))
+	binary.BigEndian.PutUint64(hdr[24:], uint64(res.ChunkBytes))
+	if br != nil {
+		binary.BigEndian.PutUint16(hdr[10:], volBundleDelta)
+		binary.BigEndian.PutUint64(hdr[32:], br.Gen)
+		copy(hdr[40:], br.commit[:])
+	}
+	if _, err := hw.Write(append(hdr, r.raw...)); err != nil {
+		return res, err
+	}
+	rec := make([]byte, bundleChunkHdr)
+	var stored, raw, packed int64
+	err = s.codeBundleChunks(plan, func(int) bool { return true }, true, func(i int, c *bundleCodedChunk) error {
+		stored += int64(len(c.payload))
+		if c.codec == bundleCodecDeflate {
+			packed++
+		} else {
+			raw++
+		}
+		return writeBundleChunkRecord(hw, rec, plan[i], c.payload, c.codec)
+	})
+	if err != nil {
+		return res, err
+	}
+	if _, err := hw.Write(volBundleFooter(stored, raw, packed)); err != nil {
+		return res, err
+	}
+	res.BundleBytes = hw.n + sha256.Size
+	_, err = w.Write(hw.h.Sum(nil))
+	return res, err
+}
+
+func volBundleFooter(stored, raw, packed int64) []byte {
+	foot := make([]byte, 32)
+	copy(foot, bundleFooterMagic)
+	binary.BigEndian.PutUint64(foot[8:], uint64(stored))
+	binary.BigEndian.PutUint64(foot[16:], uint64(raw))
+	binary.BigEndian.PutUint64(foot[24:], uint64(packed))
+	return foot
+}
+
+// VolumeBundleImport verifies a volume bundle and publishes its generation. A full bundle needs a store without the
+// volume; an incremental one needs its base to be the volume's head. The same generation already present is left as
+// it is. With asNew the content becomes generation 1 of a new volume (full bundles only), like a fork.
+func (s *Store) VolumeBundleImport(src io.Reader, asNew bool) (res VolumeBundleResult, err error) {
+	if s.sharedOpen {
+		return res, errors.New("volume: the store is open read-only")
+	}
+	hr := &bundleHashReader{r: bufio.NewReaderSize(src, 1<<20), h: sha256.New()}
+	hdr := make([]byte, volBundleHeader)
+	if err := bundleReadFull(hr, hdr, "volume header"); err != nil {
+		return res, err
+	}
+	flags, rootLen := binary.BigEndian.Uint16(hdr[10:]), binary.BigEndian.Uint32(hdr[12:])
+	switch {
+	case string(hdr[:8]) != volBundleMagic:
+		return res, bundleErr("bad volume bundle magic")
+	case binary.BigEndian.Uint16(hdr[8:]) != volBundleVersion:
+		return res, bundleErr("unsupported volume bundle version %d", binary.BigEndian.Uint16(hdr[8:]))
+	case flags&^volBundleDelta != 0 || rootLen > volRootMaxSize:
+		return res, bundleErr("bad volume bundle header")
+	}
+	chunks, chunkBytes, baseGen := binary.BigEndian.Uint64(hdr[16:]), binary.BigEndian.Uint64(hdr[24:]), binary.BigEndian.Uint64(hdr[32:])
+	delta := flags&volBundleDelta != 0
+	raw, err := bundleReadN(hr, int(rootLen), "volume root")
+	if err != nil {
+		return res, err
+	}
+	r, err := parseVolumeRoot(raw)
+	if err != nil {
+		return res, bundleErr("%v", err)
+	}
+	res = VolumeBundleResult{Root: r, Status: "imported", BaseGeneration: baseGen, Chunks: int64(chunks), ChunkBytes: int64(chunkBytes)}
+	if delta != (baseGen != 0) || delta && baseGen >= r.Gen || !delta && [32]byte(hdr[40:72]) != ([32]byte{}) {
+		return res, bundleErr("bad volume bundle base")
+	}
+	if delta && asNew {
+		return res, errors.New("volume bundle: an incremental bundle cannot become a new volume")
+	}
+
+	// Hold the volume as a writer would: no commit, deletion or second import until the root is published.
+	w := &VolumeWriter{s: s, vol: r.Volume}
+	var base *VolumeRoot
+	if !asNew {
+		s.vols.mu.Lock()
+		if s.vols.writers[r.Volume] != nil {
+			err = fmt.Errorf("%w: %s has an open writer", errVolumeBusy, r.Volume)
+		} else {
+			if s.vols.writers == nil {
+				s.vols.writers = map[string]*VolumeWriter{}
+			}
+			s.vols.writers[r.Volume] = w
+			defer func() {
+				s.vols.mu.Lock()
+				delete(s.vols.writers, r.Volume)
+				s.vols.mu.Unlock()
+			}()
+			if have, herr := s.VolumeRootAt(r.Volume, r.Gen); herr == nil {
+				if have.commit != r.commit {
+					err = fmt.Errorf("%w: the store holds a different generation %s", errVolumeConflict, r.key())
+				} else {
+					res.Status = "present"
+				}
+			} else if !errors.Is(herr, errNoSuchVolume) {
+				err = herr
+			} else if head, herr := s.VolumeRootAt(r.Volume, 0); errors.Is(herr, errNoSuchVolume) {
+				if delta {
+					err = fmt.Errorf("volume bundle: %w: it needs base generation %d", errNoSuchVolume, baseGen)
+				}
+			} else if herr != nil {
+				err = herr
+			} else if !delta {
+				err = fmt.Errorf("%w: the store holds generation %d; send an incremental bundle, or import as a new volume", errVolumeConflict, head.Gen)
+			} else if head.Gen != baseGen || head.commit != [32]byte(hdr[40:72]) {
+				err = fmt.Errorf("%w: the bundle's base is generation %d (%x), the store's head is %d (%x)", errVolumeConflict, baseGen, hdr[40:44], head.Gen, head.commit[:4])
+			} else {
+				base = head
+			}
+		}
+		s.vols.mu.Unlock()
+		if err != nil || res.Status == "present" {
+			return res, err
+		}
+	}
+
+	defer s.beginOp()() // everything stored below is unreferenced until the root is published
+	defer s.maintTouch()
+	var st VolumeCommitStats
+	k := s.newVolSink(int64(min(chunkBytes, 1<<40)), &st)
+	defer k.abort()
+	var got []bundleChunkDesc
+	h := &packHandles{scratch: true}
+	defer h.close()
+	pipe := newBundleRecordPipe(func(rec *bundleRecordSlot) error {
+		got = append(got, bundleChunkDesc{rec.sum, rec.logical})
+		s.mpin(rec.sum)
+		if _, err := s.casStat(rec.sum); err == nil {
+			if _, err := s.casReadH(rec.sum, nil, h); err == nil {
+				return nil
+			}
+			res.Repaired++ // every copy the store holds is unreadable
+			return s.casRepairPublish(rec.sum, bytes.Clone(rec.data))
+		}
+		data := rec.data
+		if k.pack == nil && k.loose == nil {
+			data = bytes.Clone(data) // segment records are written at the next batch
+		}
+		return k.put(rec.sum, data, false)
+	})
+	defer pipe.close()
+	crec := make([]byte, bundleChunkHdr)
+	var last [32]byte
+	var stored, nraw, npacked, total int64
+	for i := uint64(0); i < chunks; i++ {
+		if err := bundleReadFull(hr, crec, "chunk record"); err != nil {
+			return res, pipe.fail(err)
+		}
+		sum := [32]byte(crec[:32])
+		logical, n, codec := binary.BigEndian.Uint32(crec[32:]), binary.BigEndian.Uint32(crec[36:]), crec[40]
+		if i > 0 && bytes.Compare(sum[:], last[:]) <= 0 {
+			return res, pipe.fail(bundleErr("chunk record %x is out of order", sum))
+		}
+		last = sum
+		if err := checkPackLengths(codec, n, logical); err != nil || logical > cdcMaxChunkSize {
+			return res, pipe.fail(bundleErr("chunk %x: bad lengths", sum))
+		}
+		slot, err := pipe.slot(n, logical)
+		if err != nil {
+			return res, err
+		}
+		if err := bundleReadFull(hr, slot.payload, "chunk payload"); err != nil {
+			return res, pipe.fail(err)
+		}
+		slot.sum, slot.logical, slot.codec, slot.ref = sum, logical, codec, false
+		pipe.submit(slot)
+		stored, total = stored+int64(n), total+int64(logical)
+		if codec == bundleCodecDeflate {
+			npacked++
+		} else {
+			nraw++
+		}
+	}
+	if err := pipe.flush(); err != nil {
+		return res, err
+	}
+	foot := make([]byte, 32)
+	if err := bundleReadFull(hr, foot, "footer"); err != nil {
+		return res, err
+	}
+	want := hr.h.Sum(nil)
+	sum := make([]byte, sha256.Size)
+	if err := bundleReadFull(hr.r, sum, "footer hash"); err != nil {
+		return res, err
+	}
+	if !bytes.Equal(foot, volBundleFooter(stored, nraw, npacked)) || !bytes.Equal(want, sum) || uint64(total) != chunkBytes {
+		return res, bundleErr("footer or whole-bundle SHA-256 mismatch")
+	}
+	if _, err := hr.r.ReadByte(); err != io.EOF {
+		return res, bundleErr("trailing bytes after the footer")
+	}
+	res.BundleBytes = hr.n + sha256.Size
+	if err := k.flush(); err != nil {
+		return res, err
+	}
+	need, err := s.volNeeds(r, base)
+	if err != nil {
+		return res, bundleErr("the bundle does not hold its generation: %v", err)
+	}
+	if !slices.Equal(need, got) {
+		return res, bundleErr("the bundle holds %d chunks but its generation needs %d others", len(got), len(need))
+	}
+	if _, err := s.volOpenView(r); err != nil {
+		return res, bundleErr("%v", err)
+	}
+	fireTestHook(hookVolumeBlocksStored)
+	res.ChunksNew = st.BlocksNew
+	if asNew {
+		n := *r
+		n.OriginVol, n.OriginGen, n.Origin = r.Volume, r.Gen, r.commit
+		n.Volume, n.Gen, n.ParentGen, n.Parent, n.Created = newUUIDv7(), 1, 0, [32]byte{}, time.Now().UTC()
+		r = &n
+		res.Root = r
+	}
+	return res, s.volPublish(r, nil)
+}
+
+// ---- CLI ----------------------------------------------------------------------
+
+func volFail(err error) {
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "zeros3: volume: %v\n", err)
+		os.Exit(1)
+	}
+}
+
+func volPrint(v any) {
+	enc := json.NewEncoder(os.Stdout)
+	enc.SetIndent("", "  ")
+	volFail(enc.Encode(v))
+}
+
+// volSizeFlag parses a byte count with an optional K, M, G or T suffix (powers of 1024).
+type volSizeFlag int64
+
+func (v *volSizeFlag) String() string { return strconv.FormatInt(int64(*v), 10) }
+func (v *volSizeFlag) Set(x string) error {
+	shift := 0
+	if n := len(x); n > 0 {
+		if i := strings.IndexByte("KMGT", x[n-1]&^0x20); i >= 0 {
+			shift, x = 10*(i+1), x[:n-1]
+		}
+	}
+	n, err := strconv.ParseInt(x, 10, 64)
+	if err != nil || n < 0 || n > math.MaxInt64>>shift {
+		return errors.New("want a byte count, optionally with K, M, G or T")
+	}
+	*v = volSizeFlag(n << shift)
+	return nil
+}
+
+const volUsage = `usage: zeros3 volume COMMAND [flags] [VOLUME|FILE]
+Sparse volumes with immutable generations, on an offline store (-store DIR). Volumes are not S3 objects.
+  create -size N[KMGT] [-block 4096] [-fanout 128]     new empty volume
+  import [-size N] [-block N] FILE|-                   new volume from a raw image (holes are kept)
+  list | show [-gen N] VOLUME | generations VOLUME
+  read -offset N -length N [-gen N] VOLUME             bytes to stdout
+  write -offset N [-expect GEN] VOLUME                 stdin to the volume, as one new generation
+  zero|discard -offset N -length N [-expect GEN] VOLUME
+  resize -size N [-expect GEN] VOLUME
+  extents [-gen N] VOLUME                              allocated ranges, one JSON object per line
+  digest [-gen N] VOLUME                               SHA-256 of the bytes (reads the whole volume)
+  fork [-gen N] VOLUME                                 new volume that shares every block
+  delete [-gen N] VOLUME | retain -keep N VOLUME       old generations; without -gen the whole volume
+  export [-gen N] -out FILE VOLUME                     sparse raw image
+  export-object [-gen N] -bucket B -key K VOLUME       ordinary S3 object version with its own SHA-256 and ETag
+  bundle-export [-gen N] [-base GEN] -out FILE VOLUME  portable generation, full or against a base
+  bundle-import [-as-new] FILE`
+
+func runVolume(args []string) {
+	if len(args) == 0 {
+		fmt.Fprintln(os.Stderr, volUsage)
+		os.Exit(2)
+	}
+	cmd := args[0]
+	f := flag.NewFlagSet("volume "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), volUsage) }
+	dir := f.String("store", "./zeros3-data", "path to an offline store")
+	var size, off, length volSizeFlag
+	f.Var(&size, "size", "volume size")
+	f.Var(&off, "offset", "byte offset")
+	f.Var(&length, "length", "byte count")
+	gen := f.Uint64("gen", 0, "generation (0: the head)")
+	base := f.Uint64("base", 0, "base generation of an incremental bundle")
+	expect := f.Uint64("expect", 0, "refuse unless the head is this generation")
+	keep := f.Int("keep", 0, "generations to keep")
+	block := f.Int("block", volDefaultBlock, "block bytes")
+	fanout := f.Int("fanout", volDefaultFanout, "map node entries")
+	out := f.String("out", "", "new output file")
+	bucket, key := f.String("bucket", "", "destination bucket"), f.String("key", "", "destination key")
+	asNew := f.Bool("as-new", false, "import the content as a new volume")
+	f.Parse(args[1:])
+	arg := f.Arg(0)
+	wantArg, writes, creates := true, false, false
+	switch cmd {
+	case "list":
+		wantArg = false
+	case "create":
+		wantArg, writes, creates = false, true, true
+	case "import", "bundle-import":
+		writes, creates = true, true
+	case "write", "zero", "discard", "resize", "fork", "delete", "retain", "export-object":
+		writes = true
+	case "show", "generations", "read", "extents", "digest", "export", "bundle-export":
+	default:
+		fmt.Fprintf(os.Stderr, "zeros3: volume: unknown command %q\n%s\n", cmd, volUsage)
+		os.Exit(2)
+	}
+	if wantArg != (f.NArg() == 1) || f.NArg() > 1 {
+		fmt.Fprintln(os.Stderr, volUsage)
+		os.Exit(2)
+	}
+	if _, err := os.Stat(filepath.Join(*dir, "FORMAT.json")); err != nil && !(creates && os.IsNotExist(err)) {
+		volFail(err)
+	}
+	lock, err := acquireStoreLock(*dir, writes)
+	volFail(err)
+	defer lock.release()
+	open := OpenStoreShared
+	if writes {
+		open = OpenStore
+	}
+	s, err := open(*dir)
+	volFail(err)
+	err = s.volumeCommand(cmd, arg, volArgs{gen: *gen, base: *base, expect: *expect, size: int64(size), off: int64(off), length: int64(length),
+		keep: *keep, geo: VolumeGeometry{*block, *fanout}, out: *out, bucket: *bucket, key: *key, asNew: *asNew})
+	if cerr := s.Close(); err == nil {
+		err = cerr
+	}
+	volFail(err)
+}
+
+type volArgs struct {
+	gen, base, expect uint64
+	size, off, length int64
+	keep              int
+	geo               VolumeGeometry
+	out, bucket, key  string
+	asNew             bool
+}
+
+func (s *Store) volumeCommand(cmd, arg string, a volArgs) error {
+	root := func(r *VolumeRoot, err error) error {
+		if err == nil {
+			volPrint(r)
+		}
+		return err
+	}
+	edit := func(fn func(w *VolumeWriter) error) error {
+		w, err := s.VolumeOpenWriter(arg, a.expect)
+		if err != nil {
+			return err
+		}
+		defer w.Close()
+		if err := fn(w); err != nil {
+			return err
+		}
+		return root(w.Commit())
+	}
+	switch cmd {
+	case "create":
+		return root(s.VolumeCreate(a.size, a.geo))
+	case "import":
+		if arg != "-" {
+			return root(s.VolumeImportFile(arg, a.geo))
+		}
+		if a.size == 0 {
+			return errors.New("import from stdin needs -size")
+		}
+		return root(s.VolumeImport(os.Stdin, a.size, a.geo))
+	case "list":
+		vols, err := s.Volumes()
+		if err != nil {
+			return err
+		}
+		rows := []*VolumeRoot{}
+		for _, v := range vols {
+			r, err := s.VolumeRootAt(v, 0)
+			if errors.Is(err, errNoSuchVolume) {
+				continue // no generation was ever committed
+			}
+			if err != nil {
+				return err
+			}
+			rows = append(rows, r)
+		}
+		volPrint(rows)
+	case "show":
+		return root(s.VolumeRootAt(arg, a.gen))
+	case "generations":
+		gens, err := s.VolumeGenerations(arg)
+		if err == nil {
+			volPrint(gens)
+		}
+		return err
+	case "read", "extents", "digest":
+		if cmd == "digest" {
+			sum, r, err := s.VolumeDigest(arg, a.gen)
+			if err == nil {
+				volPrint(map[string]any{"volume": r.Volume, "generation": r.Gen, "size": r.Size, "sha256": hex.EncodeToString(sum[:])})
+			}
+			return err
+		}
+		rd, err := s.VolumeOpenReader(arg, a.gen)
+		if err != nil {
+			return err
+		}
+		defer rd.Close()
+		if cmd == "extents" {
+			enc := json.NewEncoder(os.Stdout)
+			return rd.Extents(func(e VolumeExtent) error { return enc.Encode(e) })
+		}
+		if a.off > rd.Size() || a.length > rd.Size()-a.off {
+			return errVolumeRange
+		}
+		_, err = io.CopyBuffer(struct{ io.Writer }{os.Stdout}, io.NewSectionReader(rd, a.off, a.length), make([]byte, 1<<20))
+		return err
+	case "write":
+		return edit(func(w *VolumeWriter) error {
+			buf, at := make([]byte, 1<<20), a.off
+			for {
+				n, err := io.ReadFull(os.Stdin, buf)
+				if _, werr := w.WriteAt(buf[:n], at); werr != nil {
+					return werr
+				}
+				at += int64(n)
+				if err == io.EOF || err == io.ErrUnexpectedEOF {
+					return nil
+				}
+				if err != nil {
+					return err
+				}
+			}
+		})
+	case "zero":
+		return edit(func(w *VolumeWriter) error { return w.WriteZeroes(a.off, a.length) })
+	case "discard":
+		return edit(func(w *VolumeWriter) error { return w.Discard(a.off, a.length) })
+	case "resize":
+		return edit(func(w *VolumeWriter) error { return w.Resize(a.size) })
+	case "fork":
+		return root(s.VolumeFork(arg, a.gen))
+	case "delete":
+		if a.gen != 0 {
+			return s.VolumeDeleteGeneration(arg, a.gen)
+		}
+		return s.VolumeDelete(arg)
+	case "retain":
+		if a.keep < 1 {
+			return errors.New("retain needs -keep of at least 1")
+		}
+		n, err := s.VolumeRetain(arg, a.keep)
+		if err == nil {
+			volPrint(map[string]int{"deleted": n})
+		}
+		return err
+	case "export":
+		if a.out == "" {
+			return errors.New("export needs -out")
+		}
+		r, n, err := s.VolumeExportRaw(arg, a.gen, a.out)
+		if err == nil {
+			volPrint(map[string]any{"volume": r.Volume, "generation": r.Gen, "size": r.Size, "written": n, "out": a.out})
+		}
+		return err
+	case "export-object":
+		e, err := s.VolumeExportObject(arg, a.gen, a.bucket, a.key)
+		if err == nil {
+			volPrint(map[string]any{"bucket": a.bucket, "key": a.key, "size": e.size, "etag": e.etag})
+		}
+		return err
+	case "bundle-export":
+		if a.out == "" {
+			return errors.New("bundle-export needs -out")
+		}
+		var res VolumeBundleResult
+		_, err := writeBundleAtomic(a.out, ".zs3v-export-*.tmp", func(w io.Writer) (_ BundleStats, err error) {
+			res, err = s.VolumeBundleExport(arg, a.gen, a.base, w)
+			return BundleStats{}, err
+		})
+		if err == nil {
+			volPrint(res)
+		}
+		return err
+	case "bundle-import":
+		f, err := os.Open(arg)
+		if err != nil {
+			return err
+		}
+		defer f.Close()
+		res, err := s.VolumeBundleImport(f, a.asNew)
+		if err == nil {
+			volPrint(res)
+		}
+		return err
+	}
+	return nil
+}
+
+// runSnapshotExport implements "zeros3 snapshot export -store DIR -out DIR [-prefix P] [-catalog] [-portable] ID".
+func runSnapshotExport(args []string) {
+	f := flag.NewFlagSet("snapshot export", flag.ExitOnError)
+	dir := f.String("store", "./zeros3-data", "path to an offline store")
+	out := f.String("out", "", "new destination directory")
+	var opt SnapshotExportOptions
+	f.StringVar(&opt.Prefix, "prefix", "", "export only keys under this prefix")
+	f.BoolVar(&opt.Catalog, "catalog", false, "store keys that cannot be files under .zeros3/objects instead of refusing")
+	f.BoolVar(&opt.Portable, "portable", false, "also treat names that differ only by case as conflicts")
+	f.Parse(args)
+	if *out == "" || f.NArg() != 1 {
+		fmt.Fprintln(os.Stderr, "zeros3: snapshot export requires -out DIR and one snapshot ID")
+		os.Exit(2)
+	}
+	s, done := openSnapshotView(*dir)
+	res, err := s.SnapshotExport(f.Arg(0), *out, opt)
+	done()
+	if err != nil {
+		for _, c := range res.Conflicts {
+			fmt.Fprintln(os.Stderr, "conflict:", c)
+		}
+		fmt.Fprintf(os.Stderr, "zeros3: %v\n", err)
+		os.Exit(1)
+	}
+	volPrint(res)
+}
+
+// runSnapshotCat implements "zeros3 snapshot cat -store DIR [-offset N] [-length N] ID KEY".
+func runSnapshotCat(args []string) {
+	f := flag.NewFlagSet("snapshot cat", flag.ExitOnError)
+	dir := f.String("store", "./zeros3-data", "path to an offline store")
+	var off, length volSizeFlag
+	f.Var(&off, "offset", "first byte")
+	f.Var(&length, "length", "byte count (0: to the end)")
+	f.Parse(args)
+	if f.NArg() != 2 {
+		fmt.Fprintln(os.Stderr, "zeros3: snapshot cat requires a snapshot ID and a key")
+		os.Exit(2)
+	}
+	s, done := openSnapshotView(*dir)
+	err := func() error {
+		sf, err := s.SnapshotOpenFile(f.Arg(0), f.Arg(1))
+		if err != nil {
+			return err
+		}
+		n := max(0, sf.Size-int64(off))
+		if length > 0 {
+			n = min(n, int64(length))
+		}
+		_, err = io.CopyBuffer(struct{ io.Writer }{os.Stdout}, io.NewSectionReader(sf, int64(off), n), make([]byte, 4<<20))
+		return err
+	}()
+	done()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "zeros3: snapshot cat: %v\n", err)
+		os.Exit(1)
+	}
+}
+
+func openSnapshotView(dir string) (*Store, func()) {
+	fail := func(err error) {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: snapshot: %v\n", err)
+			os.Exit(1)
+		}
+	}
+	_, err := os.Stat(filepath.Join(dir, "FORMAT.json"))
+	fail(err)
+	lock, err := acquireStoreLock(dir, false)
+	fail(err)
+	s, err := OpenStoreShared(dir)
+	fail(err)
+	return s, func() { s.Close(); lock.release() }
+}
+
+// =============================================================================
 // 17. Lifecycle / main
 // =============================================================================
 
@@ -157307,6 +161450,8 @@ func main() {
 		runFork(args)
 	case "snapshot":
 		runSnapshot(args)
+	case "volume":
+		runVolume(args)
 	case "diff":
 		runDiff(args)
 	case "inspect":
