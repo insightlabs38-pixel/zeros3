@@ -1,0 +1,154 @@
+zeros3.go d2a0c66c0c7aee6ffb500814fa671c609ee23e70  zeros3_df145_test.go 5ac81981be87d5c91495645744605d2dfa61d127  go version go1.27.5 linux/amd64
+
+## normal mode, DF145
+== ^TestDF145(TreeIsAFunctionOfItsRows|RecordsAreCanonical|ResumeIsChecked|ObjectOperations|GraphFollowsNodes|Maintenance|Fence)$ rc=0 7s
+--- PASS: TestDF145TreeIsAFunctionOfItsRows (0.07s)
+--- PASS: TestDF145RecordsAreCanonical (0.17s)
+--- PASS: TestDF145ResumeIsChecked (0.87s)
+--- PASS: TestDF145ObjectOperations (1.76s)
+--- PASS: TestDF145GraphFollowsNodes (0.95s)
+--- PASS: TestDF145Maintenance (1.24s)
+--- PASS: TestDF145Fence (2.53s)
+== ^TestDF145(AppendMatchesFlat|LongReadsUseWindows)$ rc=0 10s
+--- PASS: TestDF145AppendMatchesFlat (5.42s)
+--- PASS: TestDF145LongReadsUseWindows (4.68s)
+== ^TestDF145(DamageFailsClosed|Bundles|CrashCuts|AuthorityServed|RemoteAndReplication|Concurrent)$ rc=0 14s
+--- PASS: TestDF145DamageFailsClosed (2.93s)
+--- PASS: TestDF145Bundles (2.51s)
+--- PASS: TestDF145CrashCuts (3.72s)
+--- PASS: TestDF145AuthorityServed (0.74s)
+--- PASS: TestDF145Concurrent (0.60s)
+--- PASS: TestDF145RemoteAndReplication (2.63s)
+
+## retire-all mode, DF145
+== ^TestDF145(TreeIsAFunctionOfItsRows|RecordsAreCanonical|ResumeIsChecked|ObjectOperations|GraphFollowsNodes|Maintenance|Fence)$ rc=0 7s
+--- PASS: TestDF145TreeIsAFunctionOfItsRows (0.06s)
+--- PASS: TestDF145RecordsAreCanonical (0.18s)
+--- PASS: TestDF145ResumeIsChecked (0.81s)
+--- PASS: TestDF145ObjectOperations (1.76s)
+--- PASS: TestDF145GraphFollowsNodes (1.02s)
+--- PASS: TestDF145Maintenance (1.26s)
+--- PASS: TestDF145Fence (2.36s)
+== ^TestDF145(AppendMatchesFlat|LongReadsUseWindows)$ rc=0 11s
+--- PASS: TestDF145AppendMatchesFlat (6.50s)
+--- PASS: TestDF145LongReadsUseWindows (4.43s)
+== ^TestDF145(DamageFailsClosed|Bundles|CrashCuts|AuthorityServed|RemoteAndReplication|Concurrent)$ rc=0 14s
+--- PASS: TestDF145DamageFailsClosed (2.87s)
+--- PASS: TestDF145Bundles (2.85s)
+--- PASS: TestDF145CrashCuts (3.78s)
+--- PASS: TestDF145AuthorityServed (0.78s)
+--- PASS: TestDF145Concurrent (0.60s)
+--- PASS: TestDF145RemoteAndReplication (2.69s)
+wall 42 s
+
+## normal mode, neighbours
+== ^TestDF143(AppendBesideVolumes|StreamSegmentsRetentionSnapshot|AppendUnderProtection)$ rc=0 1s
+--- PASS: TestDF143AppendUnderProtection (0.36s)
+--- PASS: TestDF143AppendBesideVolumes (0.19s)
+--- PASS: TestDF143StreamSegmentsRetentionSnapshot (0.45s)
+== ^TestDF71(CompactDifferential|EncodeGolden|MixedGenerations|NewStoreWritesCompact|AuthorityRevertKeepsManifestFences)$|^TestDF57BinaryManifestDifferential$ rc=0 4s
+--- PASS: TestDF57BinaryManifestDifferential (0.06s)
+--- PASS: TestDF71CompactDifferential (2.03s)
+--- PASS: TestDF71EncodeGolden (0.01s)
+--- PASS: TestDF71NewStoreWritesCompact (0.68s)
+--- PASS: TestDF71MixedGenerations (0.86s)
+--- PASS: TestDF71AuthorityRevertKeepsManifestFences (0.48s)
+== ^TestDF143(AppendExactness|AppendSnapshotMaintenanceReopen|AppendKilled|AppendForeignBases|AppendBodyModes|AppendDuringMaintenance|AppendRetryIdentity)$ rc=0 5s
+--- PASS: TestDF143AppendExactness (2.45s)
+--- PASS: TestDF143AppendSnapshotMaintenanceReopen (0.49s)
+--- PASS: TestDF143AppendKilled (0.08s)
+--- PASS: TestDF143AppendRetryIdentity (0.04s)
+--- PASS: TestDF143AppendForeignBases (1.05s)
+--- PASS: TestDF143AppendBodyModes (0.56s)
+--- PASS: TestDF143AppendDuringMaintenance (0.26s)
+== ^TestDF49(GraphMatchesFullScan|GraphDamageWithinRotation|GraphTransientRoots|GraphSnapshotDelete)$|^TestDF48MemoMarkMatchesFullScan$|^TestDF82GraphAuthorityMatchesFullScan$|^TestDF117GraphTiersMatchOracle$ rc=0 5s
+--- PASS: TestDF117GraphTiersMatchOracle (0.50s)
+--- PASS: TestDF48MemoMarkMatchesFullScan (0.61s)
+--- PASS: TestDF49GraphMatchesFullScan (1.85s)
+--- PASS: TestDF49GraphDamageWithinRotation (0.18s)
+--- PASS: TestDF49GraphSnapshotDelete (0.04s)
+--- PASS: TestDF49GraphTransientRoots (0.02s)
+--- PASS: TestDF82GraphAuthorityMatchesFullScan (1.19s)
+== ^TestDF120(RepairCorruptManifestRecords|RepairLostManifestFiles|RepairManifestInterrupted|RepairManifestAuthorityClosure)$|^TestDF140(RepairVolumeFromPeer|VolumeBundle|GraphFollowsVolumes)$ rc=0 3s
+--- PASS: TestDF120RepairCorruptManifestRecords (0.07s)
+--- PASS: TestDF120RepairLostManifestFiles (0.16s)
+--- PASS: TestDF120RepairManifestInterrupted (0.34s)
+--- PASS: TestDF120RepairManifestAuthorityClosure (0.43s)
+--- PASS: TestDF140VolumeBundle (0.60s)
+--- PASS: TestDF140GraphFollowsVolumes (0.37s)
+--- PASS: TestDF140RepairVolumeFromPeer (0.71s)
+== ^TestDF90(ImportPacksOnlyMissingContent|ImportCrashMatrix|DeltaCorruptInlineBaseManifest|ExportCanonicalAcrossStoreHistories|ImportProofsRepairAndFailClosed)$|^TestP2_(RangeReadsMatchReferenceOnEveryLayout|ManifestCacheIntegrityContract|PipelinedStreamsFailSafeAndLeakNothing)$ rc=0 36s
+--- PASS: TestDF90DeltaCorruptInlineBaseManifest (0.14s)
+--- PASS: TestDF90ImportProofsRepairAndFailClosed (0.23s)
+--- PASS: TestDF90ExportCanonicalAcrossStoreHistories (0.56s)
+--- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout (31.15s)
+--- PASS: TestP2_ManifestCacheIntegrityContract (0.04s)
+--- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing (0.53s)
+wall 41 s
+
+## retire-all mode, neighbours
+== ^TestDF143(AppendBesideVolumes|StreamSegmentsRetentionSnapshot|AppendUnderProtection)$ rc=0 1s
+--- PASS: TestDF143AppendUnderProtection (0.32s)
+--- PASS: TestDF143AppendBesideVolumes (0.31s)
+--- PASS: TestDF143StreamSegmentsRetentionSnapshot (0.41s)
+== ^TestDF71(CompactDifferential|EncodeGolden|MixedGenerations|NewStoreWritesCompact|AuthorityRevertKeepsManifestFences)$|^TestDF57BinaryManifestDifferential$ rc=0 5s
+--- PASS: TestDF57BinaryManifestDifferential (0.07s)
+--- PASS: TestDF71CompactDifferential (1.78s)
+--- PASS: TestDF71EncodeGolden (0.01s)
+--- PASS: TestDF71NewStoreWritesCompact (1.03s)
+--- PASS: TestDF71MixedGenerations (1.25s)
+--- PASS: TestDF71AuthorityRevertKeepsManifestFences (0.73s)
+== ^TestDF143(AppendExactness|AppendSnapshotMaintenanceReopen|AppendKilled|AppendForeignBases|AppendBodyModes|AppendDuringMaintenance|AppendRetryIdentity)$ rc=0 6s
+--- PASS: TestDF143AppendExactness (2.36s)
+--- PASS: TestDF143AppendSnapshotMaintenanceReopen (0.35s)
+--- PASS: TestDF143AppendKilled (0.09s)
+--- PASS: TestDF143AppendRetryIdentity (0.03s)
+--- PASS: TestDF143AppendForeignBases (1.65s)
+--- PASS: TestDF143AppendBodyModes (0.54s)
+--- PASS: TestDF143AppendDuringMaintenance (0.28s)
+== ^TestDF49(GraphMatchesFullScan|GraphDamageWithinRotation|GraphTransientRoots|GraphSnapshotDelete)$|^TestDF48MemoMarkMatchesFullScan$|^TestDF82GraphAuthorityMatchesFullScan$|^TestDF117GraphTiersMatchOracle$ rc=0 7s
+--- PASS: TestDF117GraphTiersMatchOracle (1.18s)
+--- PASS: TestDF48MemoMarkMatchesFullScan (2.08s)
+--- PASS: TestDF49GraphMatchesFullScan (1.42s)
+--- PASS: TestDF49GraphDamageWithinRotation (0.13s)
+--- PASS: TestDF49GraphSnapshotDelete (0.04s)
+--- PASS: TestDF49GraphTransientRoots (0.02s)
+--- PASS: TestDF82GraphAuthorityMatchesFullScan (1.67s)
+== ^TestDF120(RepairCorruptManifestRecords|RepairLostManifestFiles|RepairManifestInterrupted|RepairManifestAuthorityClosure)$|^TestDF140(RepairVolumeFromPeer|VolumeBundle|GraphFollowsVolumes)$ rc=0 4s
+--- PASS: TestDF120RepairCorruptManifestRecords (0.39s)
+--- PASS: TestDF120RepairLostManifestFiles (0.43s)
+--- PASS: TestDF120RepairManifestInterrupted (0.25s)
+--- PASS: TestDF120RepairManifestAuthorityClosure (0.68s)
+--- PASS: TestDF140VolumeBundle (0.59s)
+--- PASS: TestDF140GraphFollowsVolumes (0.35s)
+--- PASS: TestDF140RepairVolumeFromPeer (0.67s)
+== ^TestDF90(ImportPacksOnlyMissingContent|ImportCrashMatrix|DeltaCorruptInlineBaseManifest|ExportCanonicalAcrossStoreHistories|ImportProofsRepairAndFailClosed)$|^TestP2_(RangeReadsMatchReferenceOnEveryLayout|ManifestCacheIntegrityContract|PipelinedStreamsFailSafeAndLeakNothing)$ rc=0 42s
+--- PASS: TestDF90DeltaCorruptInlineBaseManifest (0.23s)
+--- PASS: TestDF90ImportProofsRepairAndFailClosed (0.17s)
+--- PASS: TestDF90ExportCanonicalAcrossStoreHistories (0.49s)
+--- PASS: TestP2_RangeReadsMatchReferenceOnEveryLayout (36.94s)
+--- PASS: TestP2_ManifestCacheIntegrityContract (0.07s)
+--- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing (0.52s)
+wall 48 s
+
+The DF90/P2 lane's receipt kept its last 60 lines only and lost two PASS lines per mode. Both tests, run again alone:
+TestDF90ImportCrashMatrix PASS 2.49 s normal, 2.65 s retire-all. TestDF90ImportPacksOnlyMissingContent PASS in both modes.
+38 neighbour tests were selected (go test -list), 38 ran in each mode.
+
+## race (engine d2a0c66c)
+^TestDF145(Concurrent|GraphFollowsNodes|ObjectOperations)$ PASS 6.00 / 8.75 / 13.49 s; ^TestDF143(AppendRaceOneWinner|AppendDuringMaintenance)$ PASS 0.23 / 1.77 s
+
+## fuzz (engine d2a0c66c)
+go test -fuzz FuzzDF145Decode -fuzztime 25s -parallel 3: 77458 execs, no failure
+
+## mutations (code/mutate.py; each breaks one rule and must fail the named test)
+graph-add: CAUGHT by GraphFollowsNodes: zeros3_df145_test.go:679: first: chunk closure counts differ (140 vs 146 chunks)
+graph-delta: CAUGHT by GraphFollowsNodes: zeros3_df145_test.go:721: mark 1: chunk closure counts differ (146 vs 146 chunks)
+scan: CAUGHT by Maintenance: zeros3_df145_test.go:768: verify: <nil> {Deep:true JournalFramesChecked:76 JournalOK:true ManifestsChecked:2 ChunksChecke
+import: CAUGHT by Bundles: zeros3_df145_test.go:921: manifest unavailable or corrupt: manifest 01a2a192-6480-7c95-85ed-a745c55737aa: open /tmp/TestDF1
+resume: CAUGHT by ResumeIsChecked: zeros3_df145_test.go:528: sha: 0 rereads
+publish: CAUGHT by AppendMatchesFlat: zeros3_df145_test.go:460: manifest unavailable or corrupt: manifest 01a2a193-8c28-772e-ade1-8ac1b5d838e0 is corr
+repair: CAUGHT by DamageFailsClosed: zeros3_df145_test.go:860: repair: <nil> {Source:http://127.0.0.1:39629 BadChunks:1 Repaired:1 Unresolved:0 Payloa
+window: CAUGHT by AppendMatchesFlat|LongReads: zeros3_df145_test.go:466: put: range 6680860+85: chunk 3f6d6406ae6718245d0f3d8c3e2151ff25e983b65bc1331a
+offload: CAUGHT by RemoteAndReplication: zeros3_df145_test.go:1221: a list node was offloaded
+The offload rule was first NOT caught: the fixture's nodes shared a pack with a live manifest. The test now gives the later root a pack of its own.

@@ -1194,6 +1194,15 @@ func TestDF145Concurrent(t *testing.T) {
 func TestDF145RemoteAndReplication(t *testing.T) {
 	r := newDF22Remote(t)
 	dir, want, nodes := df145Fixture(t)
+	// A later root in a pack of its own, so no live manifest keeps the pack that holds the nodes.
+	s := OpenStoreT(t, dir)
+	df145Append(t, s, "k", &want, []byte("a later root"))
+	mustOK(t, s.DeleteObject("b", "plain"))
+	s.sealSegments()
+	mustOK(t, s.Close())
+	if _, err := pruneHistoryStore(dir, historyPruneOptions{Bucket: "b", KeepLast: pruneKeep(0)}, true); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := tierMove(dir, tierMoveOptions{From: tierHot, To: tierCold, All: true, Apply: true}); err != nil {
 		t.Fatal(err)
 	}

@@ -203,6 +203,36 @@ machine and crash model: `testing-harnesses/z4/p1c/{FORMAT,DURABILITY_MODEL}.md`
 segments already present stay readable. The first segment raises the store format
 to level 11 (see `STATUS.md`).
 
+### Paged chunk lists
+
+A flat manifest repeats every chunk row of its object, 36 bytes each, so a new root
+costs time and space in proportion to the object. A long list is therefore a tree
+(section 5a, DF145). The root record (`ZMF5`) holds the object's fields, the digest of
+the tree's root node and the last few rows; the nodes (`ZCN1`) are ordinary CAS records.
+
+- A leaf holds up to 256 rows of digest and length. An interior node holds, per child,
+  its digest, length, rows and bytes, so an offset is found in at most tree-height reads.
+- A node ends where a digest in it says so (one in 48, after at least 16 rows). The tree
+  is a function of its rows alone: an edit replaces the nodes around it and their
+  ancestors, and equal runs of rows are one node in any object or version.
+- An append copies only the right edge. The open chunk's pieces and up to three final
+  rows stay in the root record, so most small appends write no node.
+- The root records the SHA-256 and MD5 chaining values after the last whole 64-byte
+  block. The first append after a restart, or to a copy, reads the open chunk, continues
+  both digests, and uses them only if finishing them gives the recorded object SHA-256
+  and ETag. Otherwise it reads the object. A multipart object has no such state (its
+  ETag is not an MD5 of its bytes) until its first append.
+
+Readers, history, snapshots, copies and maintenance see the ordinary list. Reads fetch
+the nodes under the requested range through a 16 MiB cache of verified nodes, a long
+read 256 MiB of the object at a time. The live graph and the reachability scan count the
+nodes with their manifest, also when an authoritative body serves the object. A node that
+cannot be read is reference damage: deletion stops, and peer repair restores nodes before
+the chunks they name. Packs with live nodes are not offloaded, so planning a read stays
+local. Lists under 512 chunks (32 MiB at the target chunk size, often 50 to 85) stay flat, and
+so do appended objects under 64 final chunks (4 to 11 MiB); their records are byte for
+byte what they were.
+
 ### Appends
 
 An append (PutObject at `x-amz-write-offset-bytes`, DF143) publishes a new root
@@ -218,12 +248,13 @@ nothing new.
 The commit accepts the new root only while the extended one is current, and does
 not archive that one into history. The SHA-256 and MD5 states and the boundary
 search continue from a bounded in-memory cache keyed by the root's manifest digest.
-Without an entry (a restart, or an object another path wrote) the append reads the
-object once, checks its SHA-256 and finds out which of its chunks are final. When
+Without an entry (a restart, or an object another path wrote) the append continues the
+states its paged manifest recorded, or else reads the object once, checks its SHA-256 and finds out which of its chunks are final. When
 an authoritative body replaced the extended object's chunks, the append reads
 through that body and stores the object whole again.
 
-Each append writes the complete manifest, 36 bytes per chunk, and one journal frame.
+Each append writes the manifest (the complete list of a short object, a root of one or
+two KB for a paged one) and one journal frame.
 Superseded pieces and manifests go with ordinary maintenance; journal frames stay.
 
 ## Failure behavior during writes
