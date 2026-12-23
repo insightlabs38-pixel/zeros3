@@ -403,3 +403,5 @@
 - Independent 206 [native exact tensor layout selection](backlog-resolution/206-native-kv-selective-layout/README.md) held: six real numerical-data reshapes, native exact selected ranges, 1/4/16x coalescing tradeoffs, layer/head/tile-shape frontier. Reopen/deep all pass, no format or model claim. 70 accepted count unchanged. No cumulative.
 
 - Independent 205 [streamed compressed pack digest](backlog-resolution/205-stream-compressed-pack-digest/README.md) held: exact native published pack bytes/ID, compressed Finish substantial gain, comp-enabled all-raw +38% CPU. Selective before-first-submission variant next; no accepted count change (70). No cumulative.
+
+- Independent 207 [prefix-tiled layer delivery](backlog-resolution/207-prefix-tiled-native-layer-delivery/README.md) held strong: native exact shared-prefix reuse and measured local first-layer/read-call/storage frontier, 4.21MB incremental instead of6.77MB whole-layer. No new format or server change; 70 accepted remains. No cumulative.
