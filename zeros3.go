@@ -97,74 +97,75 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      653    Content-defined chunking (CDC)
-//      930    Content-addressed chunk storage (CAS)
-//     3080    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11923    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    13248    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    14300    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    15441    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18819    Small-object segments (inline manifests, store level 11)
-//    20547    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    21321    Manifests (immutable, JSON)
-//    22273    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    23846    Visibility journal (append-only, checksummed)
-//    26443    Store: format, namespace, and object CRUD
-//    27364    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    30274    Sealed journal history: compressed segments behind the durable log (DF40)
-//    31811    Folded journal history: runs of what a range still means (DF144)
-//    35891    Version history/restore, history pruning, ListObjectsV2
-//    36718    SigV4 authentication (header and presigned-URL)
-//    37993    Request payload checksums and S3-shaped XML error/response types
-//    38718    HTTP routing and S3 operation handlers
-//    39602    Conditional operations (PUT/GET/HEAD preconditions)
-//    39822    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    40983    Durable operation receipts (DF146)
-//    43186    CopyObject
-//    43499    Multipart upload
-//    45515    Stats and reachability scanning
-//    50334    Verify
-//    51216    Store locking and safe offline GC
-//    51564    Offline compaction (`zeros3 compact`)
-//    53339    Pack reclamation and repacking (`zeros3 repack`)
-//    55703    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    56163    Online maintenance: epochs, pins, live GC and repack (B4)
-//    60819    Optimization scheduling: dirty families, bounded slices (DF27)
-//    61478    Physical tiers: status and pack movement (`zeros3 tier`)
-//    62390    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    63654    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    68124    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    71443    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    72648    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    73648    Delta sync client, credentials, and parallel transfer
-//    78463    Bulk logical-chunk transport (v2)
-//    79404    Recursive directory sync
-//    80369    Remote replication (`zeros3 replicate`)
-//    81751    Peer-assisted corruption repair (`zeros3 repair`)
-//    82737    Namespace (prefix/bucket) replication
-//    85668    Copy-on-write namespace fork (`zeros3 fork`)
-//    85876    Snapshots and restore
-//    88555    Structural diff and inspect (introspection)
-//    89123    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
-//    91760    Portable snapshot bundles (`zeros3 bundle`)
-//    93699    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    94579    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   114667    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   128773    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   137359    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   138456    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   139595    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   141032    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   142269    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   143724    Verified decoded-window cache (B9)
-//   146497    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   147842    Windowed and estimated similarity deltas (extracted dcore)
-//   150522    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   158709    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   164981    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   167202    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   170868    CLI dispatch, HTTP server/startup, and main
-//   191554    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      654    Content-defined chunking (CDC)
+//      931    Content-addressed chunk storage (CAS)
+//     3081    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    11924    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    13249    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    14301    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    15442    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18820    Small-object segments (inline manifests, store level 11)
+//    20548    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    21322    Manifests (immutable, JSON)
+//    22274    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    23847    Visibility journal (append-only, checksummed)
+//    26444    Store: format, namespace, and object CRUD
+//    27365    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    30275    Sealed journal history: compressed segments behind the durable log (DF40)
+//    31812    Folded journal history: runs of what a range still means (DF144)
+//    35892    Version history/restore, history pruning, ListObjectsV2
+//    36719    SigV4 authentication (header and presigned-URL)
+//    37994    Request payload checksums and S3-shaped XML error/response types
+//    38719    HTTP routing and S3 operation handlers
+//    39603    Conditional operations (PUT/GET/HEAD preconditions)
+//    39823    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    40984    Durable operation receipts (DF146)
+//    43187    CopyObject
+//    43500    Multipart upload
+//    45516    Stats and reachability scanning
+//    50332    Verify
+//    51215    Store locking and safe offline GC
+//    51565    Offline compaction (`zeros3 compact`)
+//    53340    Pack reclamation and repacking (`zeros3 repack`)
+//    55704    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    56164    Online maintenance: epochs, pins, live GC and repack (B4)
+//    60820    Optimization scheduling: dirty families, bounded slices (DF27)
+//    61479    Physical tiers: status and pack movement (`zeros3 tier`)
+//    62391    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    63658    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    68128    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    71447    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    72652    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    73652    Delta sync client, credentials, and parallel transfer
+//    78467    Bulk logical-chunk transport (v2)
+//    79408    Recursive directory sync
+//    80373    Remote replication (`zeros3 replicate`)
+//    81755    Peer-assisted corruption repair (`zeros3 repair`)
+//    82741    Namespace (prefix/bucket) replication
+//    85672    Copy-on-write namespace fork (`zeros3 fork`)
+//    85880    Snapshots and restore
+//    88559    Structural diff and inspect (introspection)
+//    89127    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+//    91773    Portable snapshot bundles (`zeros3 bundle`)
+//    93712    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    94592    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   114680    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   128786    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   137372    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   138469    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   139608    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   141045    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   142282    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   143737    Verified decoded-window cache (B9)
+//   146510    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   147855    Windowed and estimated similarity deltas (extracted dcore)
+//   150535    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   158722    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   164994    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   167215    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   171000    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   175670    CLI dispatch, HTTP server/startup, and main
+//   196358    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -135542,7 +135543,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "3ee5712825b8d61e630cb94645ebc09d6cef3566e8b11da6d6c320196553f8dd"
+const rgProducerSource = "892e614953f0b794ea83d4f61f4101326da37d41bcfa70553044eb68e54c2a59"
 
 // END rgProducerSource
 
@@ -171032,11 +171033,13 @@ func openSnapshotView(dir string) (*Store, func()) {
 // commit. A range is cut by the content-defined chunker of objects, so a file
 // written from the start has exactly the chunks a PUT of its bytes has. An
 // overwrite adds an extent and leaves the rest of the old chunks in use (a
-// "bookend" in Btrfs). Pieces next to a written range that are partial, were
-// not ended by a content-defined cut, or are shorter than the least chunk are
-// joined to it when they are no longer than it is: their number stays
-// logarithmic, and a log written in small commits ends in whole chunks. Files of at most
-// ftInlineMax bytes are kept in their extent row. A chunk of zeros becomes a hole.
+// "bookend" in Btrfs). Two rules bound what that leaves behind. Chunks next to
+// a written range that no content-defined cut ended, or shorter than the least
+// chunk, are joined to it when they are no longer than it is: their number stays
+// logarithmic, and a log written in small commits ends in whole chunks. And
+// what is left of a torn chunk is written again once it is at most 1/ftTornPart
+// of the chunk. Files of at most ftInlineMax bytes are kept in their extent
+// row. A chunk of zeros becomes a hole.
 //
 // Generations. filetrees/<uuid>/<generation>.zft is one generation: a small
 // framed file naming the tree node and the runs. It is written once, with
@@ -171103,7 +171106,8 @@ var (
 	ftDeltaBytes   = int64(16 << 20)  // uncommitted row bytes before they are folded into an uncommitted tree
 	ftDeadBytes    = int64(16 << 20)  // file bytes the runs have replaced or deleted before they are folded: older nodes keep them until then
 	ftFoldFactor   = int64(2)         // fold when the nodes to rewrite are at most this many times the rows' bytes
-	ftMergeExtents = true             // join small pieces (off: the lab's bookend arm)
+	ftTornPart     = int64(4)         // see above; 0: never
+	ftMergeExtents = true             // join small chunks (off: the lab's bookend arm)
 	ftNow          = time.Now
 )
 
@@ -171247,10 +171251,10 @@ type ftExt struct {
 
 func (e *ftExt) start() int64 { return e.end - e.n }
 
-// loose reports a piece that a write next to it may take over: part of a chunk, one no content-defined cut ended,
-// or one shorter than the least chunk.
+// loose reports a whole chunk that a write next to it may take over: one no content-defined cut ended, or one
+// shorter than the least chunk.
 func (e *ftExt) loose() bool {
-	return e.flags != ftChunk || e.n != e.clen || e.clen < cdcMinChunkSize
+	return e.flags != ftInline && e.n == e.clen && (e.flags == ftChunkOp || e.clen < cdcMinChunkSize)
 }
 
 func (e *ftExt) encode() []byte {
@@ -172007,12 +172011,11 @@ func ftEditLevel(s *Store, sink *volSink, root volRef, level int, ch []ftEnt) ([
 	return out, nil
 }
 
-// ftTouched estimates the node bytes an edit with these sorted rows rewrites: the leaves they fall in and one path.
-func (v *ftView) ftTouched(rows []ftRow, limit int64) (int64, error) {
+// ftTouched adds the bytes of the leaves that sorted keys fall in to total, and stops past limit.
+func (v *ftView) ftTouched(keys []string, total, limit int64) (int64, error) {
 	cur := ftCursor{s: v.s, root: v.tree, level: 1}
-	total := int64(v.tree.level) * int64(ftNodeTarget)
-	for i := 0; i < len(rows) && total <= limit; {
-		cur.seek(rows[i].key)
+	for i := 0; i < len(keys) && total <= limit; {
+		cur.seek(keys[i])
 		if !cur.valid() {
 			break
 		}
@@ -172020,8 +172023,7 @@ func (v *ftView) ftTouched(rows []ftRow, limit int64) (int64, error) {
 		if cur.next(); cur.err != nil || !cur.valid() {
 			break
 		}
-		next := cur.key()
-		j, _ := slices.BinarySearchFunc(rows[i:], next, func(r ftRow, k string) int { return strings.Compare(r.key, k) })
+		j, _ := slices.BinarySearch(keys[i:], cur.key())
 		i += max(j, 1)
 	}
 	return total, cur.err
@@ -172339,7 +172341,8 @@ func (s *Store) captureFileTrees(c *volCapture, known map[string]volRootRefs, re
 			}
 		}
 	}
-	for id, t := range s.vols.trees {
+	for _, id := range slices.Sorted(maps.Keys(s.vols.trees)) {
+		t := s.vols.trees[id]
 		if len(t.capRefs) > 0 {
 			c.roots = append(c.roots, volRootRefs{key: id + "/uncommitted", refs: t.capRefs})
 		}
@@ -172365,11 +172368,16 @@ type FileTreeInfo struct {
 
 func (i FileTreeInfo) MarshalJSON() ([]byte, error) {
 	type plain FileTreeInfo
-	return json.Marshal(struct {
+	v := struct {
 		plain
 		Type string `json:"type"`
 		Mode string `json:"mode"`
-	}{plain(i), map[fs.FileMode]string{0: "file", fs.ModeDir: "directory", fs.ModeSymlink: "symlink"}[i.Type], fmt.Sprintf("%04o", i.Mode)})
+		Raw  []byte `json:"path_base64,omitempty"` // a path that is not UTF-8, which JSON text cannot hold
+	}{plain: plain(i), Type: map[fs.FileMode]string{0: "file", fs.ModeDir: "directory", fs.ModeSymlink: "symlink"}[i.Type], Mode: fmt.Sprintf("%04o", i.Mode)}
+	if !utf8.ValidString(i.Path) {
+		v.Raw = []byte(i.Path)
+	}
+	return json.Marshal(v)
 }
 
 func (i *FileTreeInfo) IsDir() bool { return i.Type == fs.ModeDir }
@@ -172556,11 +172564,7 @@ func (v *ftView) readAt(ino uint64, p []byte, off int64) error {
 
 // ftReadExtents reads through the serving reader, which joins neighbouring pack records and proves every chunk.
 func (s *Store) ftReadExtents(p []byte, off int64, ext []ftExt) error {
-	type piece struct {
-		at  int64 // in the concatenated chunks
-		dst []byte
-	}
-	var want []piece
+	var want []ftPart
 	sm := &servedManifest{}
 	pos, base, clen := int64(0), int64(0), int64(0) // p[:pos] is planned; the last chunk's place
 	var last [32]byte
@@ -172583,13 +172587,26 @@ func (s *Store) ftReadExtents(p []byte, off int64, ext []ftExt) error {
 			last, clen = e.sum, e.clen
 			sm.sums, sm.ends = append(sm.sums, e.sum[:]...), append(sm.ends, base+clen)
 		}
-		want = append(want, piece{base + in, p[lo:hi]})
+		want = append(want, ftPart{base + in, p[lo:hi]})
 	}
 	clear(p[pos:])
 	if len(want) == 0 {
 		return nil
 	}
-	sm.man.TotalLength = base + clen
+	if err := s.ftReadPieces(want, sm, base+clen); err != nil {
+		return fmt.Errorf("tree: reading file data: %w", err)
+	}
+	return nil
+}
+
+// ftPart is a range of concatenated chunks and where its bytes go.
+type ftPart struct {
+	at  int64
+	dst []byte
+}
+
+func (s *Store) ftReadPieces(want []ftPart, sm *servedManifest, total int64) error {
+	sm.man.TotalLength = total
 	at, end := want[0].at, want[len(want)-1].at+int64(len(want[len(want)-1].dst))
 	rd := s.newStreamReader(sm, byteRange{start: at, end: end - 1})
 	defer rd.close()
@@ -172980,7 +172997,15 @@ func (t *FileTree) write(fn func() error) error {
 	if err := t.usable(); err != nil {
 		return err
 	}
-	return fn()
+	err := fn()
+	switch err.(type) {
+	case nil, *fs.PathError, syscall.Errno: // refused before anything changed
+	default:
+		if t.broken == nil {
+			t.broken = err // it may have stopped halfway: nothing of it may be committed
+		}
+	}
+	return err
 }
 
 func (t *FileTree) Stat(path string) (i FileTreeInfo, err error) {
@@ -173807,15 +173832,17 @@ func (t *FileTree) punch(f *ftOpenFile, off, end int64) error {
 		t.staged += int64(len(segs[i].b))
 	}
 	f.segs = segs
-	return t.cut(f, off, end)
+	_, err := t.cut(f, off, end)
+	return err
 }
 
-// cut removes [off, end) from a file's extents; what is left of an extent becomes a part of its chunk.
-func (t *FileTree) cut(f *ftOpenFile, off, end int64) error {
+// cut removes [off, end) from a file's extents; what is left of an extent becomes a part of its chunk. It returns
+// the extents as they were.
+func (t *FileTree) cut(f *ftOpenFile, off, end int64) ([]ftExt, error) {
 	v := t.rows(f)
 	ext, err := v.extents(f.ino, off, end)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	for i := range ext {
 		e := ext[i] // never inline (loadInline)
@@ -173835,17 +173862,17 @@ func (t *FileTree) cut(f *ftOpenFile, off, end int64) error {
 			v.delta.set(ftExtentKey(f.ino, off), l.encode())
 		}
 	}
-	return nil
+	return ext, nil
 }
 
 // Extents calls fn for every range of the file that has bytes, after storing the staged ones.
 func (h *FileTreeFile) Extents(fn func(FileTreeExtent) error) error {
-	if err := h.with(true, "extents", func() error {
+	if err := h.t.write(func() error {
 		if len(h.f.segs) == 0 {
 			return nil
 		}
 		return h.t.flush(true)
-	}); err != nil && !errors.Is(err, syscall.EBADF) {
+	}); err != nil {
 		return err
 	}
 	return h.with(false, "extents", func() error { return h.t.rows(h.f).ranges(h.f.ino, fn) })
@@ -173870,7 +173897,7 @@ func (t *FileTree) join(f *ftOpenFile, i int) error {
 	g := &f.segs[i]
 	lo, hi := g.off, g.end()
 	from, to := lo, hi
-	fits := func(e *ftExt) bool { return e.flags != ftInline && e.loose() && e.n <= to-from }
+	fits := func(e *ftExt) bool { return e.loose() && e.n <= to-from }
 	var take []ftExt
 	for grown := true; grown; {
 		grown = false
@@ -173919,6 +173946,43 @@ func (t *FileTree) join(f *ftOpenFile, i int) error {
 	return nil
 }
 
+// mend stages what is left of the chunks that the cuts of a file tore, when it is little.
+func (t *FileTree) mend(f *ftOpenFile, torn []ftExt) error {
+	v := t.rows(f)
+	done := map[[32]byte]bool{}
+	for i := range torn {
+		c := &torn[i]
+		if ftTornPart == 0 || done[c.sum] {
+			continue
+		}
+		done[c.sum] = true
+		ext, err := v.extents(f.ino, max(0, c.start()-c.clen), c.end+c.clen) // the pieces of one chunk lie this close
+		if err != nil {
+			return err
+		}
+		left := int64(0)
+		ext = slices.DeleteFunc(ext, func(e ftExt) bool { return e.flags == ftInline || e.sum != c.sum })
+		for j := range ext {
+			left += ext[j].n
+		}
+		if left > c.clen/ftTornPart {
+			continue
+		}
+		for j := range ext {
+			b := make([]byte, ext[j].n)
+			if err := t.st.s.ftReadExtents(b, ext[j].start(), ext[j:j+1]); err != nil {
+				return err
+			}
+			v.delta.set(ftExtentKey(f.ino, ext[j].end), nil)
+			if f.lost == nil {
+				t.dead += ext[j].n
+			}
+			t.stage(f, b, ext[j].start())
+		}
+	}
+	return nil
+}
+
 // store turns the staged ranges into extents, inline rows and chunks handed to the sink. Unless final, the end of a
 // long range that reaches the end of its file stays staged, so a file written in order is cut as one stream.
 func (t *FileTree) store(k *volSink, final bool) error {
@@ -173947,6 +174011,9 @@ func (t *FileTree) store(k *volSink, final bool) error {
 			}
 			for i := range ext {
 				v.delta.set(ftExtentKey(f.ino, ext[i].end), nil)
+				if f.lost == nil {
+					t.dead += ext[i].n
+				}
 			}
 			if !volIsZero(b) {
 				e := ftExt{end: f.in.size, flags: ftInline, data: b}
@@ -173958,10 +174025,16 @@ func (t *FileTree) store(k *volSink, final bool) error {
 			f.segs = nil
 			continue
 		}
+		var torn []ftExt
 		for i := range f.segs {
-			if err := t.cut(f, f.segs[i].off, f.segs[i].end()); err != nil {
+			ext, err := t.cut(f, f.segs[i].off, f.segs[i].end())
+			if err != nil {
 				return err
 			}
+			torn = append(torn, ext...)
+		}
+		if err := t.mend(f, torn); err != nil {
+			return err
 		}
 		if ftMergeExtents {
 			for i := range f.segs {
@@ -174148,8 +174221,20 @@ func (t *FileTree) foldNow() (bool, error) {
 	if v.tree.n == 0 {
 		return false, nil
 	}
-	cost, err := v.ftTouched(v.delta.all(), ftFoldFactor*n)
-	return cost <= ftFoldFactor*n, err
+	// The nodes to rewrite: the leaves under every row, counted for each run by itself (an upper bound), and a path.
+	limit := ftFoldFactor * n
+	cost := int64(v.tree.level) * int64(ftNodeTarget)
+	keys := make([]string, 0, v.delta.n)
+	for _, b := range v.delta.blocks {
+		for i := range b {
+			keys = append(keys, b[i].key)
+		}
+	}
+	cost, err := v.ftTouched(keys, cost, limit)
+	for i := len(v.runs) - 1; i >= 0 && err == nil && cost <= limit; i-- {
+		cost, err = v.ftTouched(v.runs[i].keys, cost, limit)
+	}
+	return cost <= limit, err
 }
 
 // Commit publishes everything done so far as the next generation and returns its root. Without changes it returns
@@ -174426,7 +174511,8 @@ type ftSync struct {
 // SyncDir makes the directory path of the tree equal to the host directory dir: names, types, bytes, holes, links,
 // permission bits, owners and modification times. What the host does not have is removed. A file whose size and
 // modification time are unchanged is not read. A changed file keeps its inode number. Nothing is durable before the
-// caller commits.
+// caller commits; after an error the working state holds a part of the change, and the caller closes the writer.
+
 func (t *FileTree) SyncDir(dir, path string, opt FileTreeSyncOptions) (FileTreeSyncResult, error) {
 	y := &ftSync{t: t, opt: opt, inos: map[[2]uint64]uint64{}, host: map[uint64][2]uint64{}, buf: make([]byte, 1<<20)}
 	fi, err := os.Stat(dir)

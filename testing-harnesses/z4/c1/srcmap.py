@@ -83,6 +83,7 @@ ents = [
  ("Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs", "// 16i. Exact Brotli and LZ4 replay"),
  ("Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)", "// 16j. Pack protection sets"),
  ("Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)", "// 16z. Sparse volumes"),
+ ("Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)", "// 16za. "),
  ("CLI dispatch, HTTP server/startup, and main", "// 17. Lifecycle / main"),
  ("Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)", "// 18. Declared sources"),
 ]

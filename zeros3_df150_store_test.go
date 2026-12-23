@@ -295,7 +295,7 @@ func TestDF150Transports(t *testing.T) {
 		doms := []string{filepath.Join(base, "d0"), filepath.Join(base, "d1"), filepath.Join(base, "d2")}
 		mustOK(t, protectInit(dir, protInitOptions{K: 2, M: 1, Domains: doms, SharedDevice: true}))
 		s, err :=
- openStoreWith(dir, true, true, true)
+			openStoreWith(dir, true, true, true)
 		mustOK(t, err)
 		s.sealSegments()
 		rep, err := s.maintainOnline(context.Background(), MaintOptions{GC: true, Repack: true, MaxLivePercent: 90, TargetBytes: 1 << 20, Compress: true})
@@ -401,4 +401,108 @@ func TestDF150CLI(t *testing.T) {
 		}
 	}
 	run(st, "", true, "digest", id)
+}
+
+// TestDF150BesideOptimizer: converting objects to other representations, which retires their chunks, leaves files with
+// the same bytes exact, whichever was stored first.
+func TestDF150BesideOptimizer(t *testing.T) {
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	rng := rand.New(rand.NewPCG(150, 40))
+	base := make([]byte, 900_000)
+	for i := range base {
+		base[i] = byte(rng.Uint32() % 7)
+	}
+	w := df150New(t, s)
+	want := df150State{"": {typ: fs.ModeDir, mode: 0o755}}
+	round := func(r int) {
+		for i := range 4 {
+			v := slices.Clone(base)
+			for range 20 {
+				v[rng.IntN(len(v))] = byte(rng.Uint32())
+			}
+			k := fmt.Sprintf("r%d-%d", r, i)
+			if i%2 == 0 {
+				_, err := s.PutObject("b", k, v, "", nil)
+				mustOK(t, err)
+			}
+			df150Put(t, w, k, v)
+			if i%2 == 1 {
+				_, err := s.PutObject("b", k, v, "", nil)
+				mustOK(t, err)
+			}
+			want[k] = df150Entry{mode: 0o644, nlink: 1, first: k, data: string(v)}
+		}
+	}
+	for r := range 2 {
+		round(r)
+		root := df150Commit(t, w)
+		_, err = s.AuthorityOptimize(context.Background(), OptimizePolicy{AuthPolicy: AuthPolicy{Order: "oldest", MaxDepth: 2, AllowDelta: true, AllowRep: true, Apply: true}})
+		mustOK(t, err)
+		df150Exact(t, s, root.Tree, root.Gen, want)
+	}
+	mustOK(t, w.Close())
+	mustOK(t, s.Close())
+	_, err = gcCollect(dir, true)
+	mustOK(t, err)
+	s = OpenStoreT(t, dir)
+	df150Exact(t, s, w.id, 2, want)
+	for k, e := range want {
+		if e.typ == 0 {
+			if _, got, err := s.GetObject("b", k); err != nil || string(got) != e.data {
+				t.Fatalf("object %s: %v", k, err)
+			}
+		}
+	}
+	if res, err := s.Verify(true); err != nil || !res.OK() {
+		t.Fatalf("verify: %v %+v", err, res.Issues)
+	}
+}
+
+// TestDF150FailedChangeIsNeverCommitted: a change that stops on unreadable metadata poisons the writer, so nothing of
+// it can become a generation; a refused one does not.
+func TestDF150FailedChangeIsNeverCommitted(t *testing.T) {
+	dir, id, want := df150Fixture(t, 41)
+	s := OpenStoreT(t, dir)
+	head := uint64(len(want))
+	w, err := s.FileTreeOpen(id, head)
+	mustOK(t, err)
+	if err := w.Rename("d", "d/x"); err == nil {
+		t.Fatal("a directory moved below itself")
+	}
+	mustOK(t, w.Mkdir("ok", 0o755))
+	r := df150Commit(t, w)
+	mustOK(t, w.Close())
+	s.sealSegments()
+	n, err := s.ftNode(r.tree)
+	mustOK(t, err)
+	if len(n.kids) < 3 {
+		t.Fatal("the fixture's tree is too small")
+	}
+	kid := n.kids[len(n.kids)-1] // a leaf of the last files of d
+	loc, ok := s.packLookup(kid.sum)
+	if !ok {
+		t.Fatal("the leaf is not in a pack")
+	}
+	p := s.packSnap().packs[loc.pack].path
+	b, err := os.ReadFile(p)
+	mustOK(t, err)
+	b[int(loc.off)+int(loc.stored)/2] ^= 0x40
+	mustOK(t, os.WriteFile(p, b, 0o644))
+	mustOK(t, s.Close())
+	s = OpenStoreT(t, dir)
+	w, err = s.FileTreeOpen(id, 0)
+	mustOK(t, err)
+	if err := w.RemoveAll("d"); err == nil {
+		t.Fatal("a directory with an unreadable part was removed")
+	}
+	if _, err := w.Commit(); err == nil {
+		t.Fatal("a part of a change was committed")
+	}
+	mustOK(t, w.Close())
+	if h, err := s.FileTreeRootAt(id, 0); err != nil || h.Gen != r.Gen {
+		t.Fatalf("head %+v %v", h, err)
+	}
 }
