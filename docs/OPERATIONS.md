@@ -997,6 +997,35 @@ live) together with the representation-only chunks they alone kept alive.
 `stats -json` reports `representation_*` fields (roots, objects, components,
 reachable chunks, root-file bytes, orphan roots).
 
+## Sparse volumes
+
+`zeros3 volume` keeps disk images, database files and other sparse byte arrays
+as cheap immutable generations. It works on an offline store; there is no HTTP
+API, block device or mount.
+
+```sh
+zeros3 volume import -store ./data disk.raw              # prints the volume's UUID
+zeros3 volume write -store ./data -offset 1M -expect 1 UUID < patch.bin
+zeros3 volume generations -store ./data UUID
+zeros3 volume fork -store ./data -gen 1 UUID             # new volume, shares every block
+zeros3 volume export -store ./data -gen 2 -out old.raw UUID
+zeros3 volume retain -store ./data -keep 7 UUID          # then gc and repack as usual
+```
+
+- Every command that changes a volume makes one new generation. `-expect GEN`
+  refuses when the head is another one.
+- Shrinking discards what lies past the new end; growing again reads zeros.
+- Deleting generations frees nothing by itself; `gc` and `repack` do.
+- `verify` checks every root and map node, `verify -deep` also every block.
+- **Backup.** Copies of the closed store directory and managed remote backups
+  include `volumes/`. Snapshot bundles and `replicate` do not carry volumes. To
+  move one volume, use `volume bundle-export` (with `-base GEN` for only what a
+  receiver at that generation lacks) and `volume bundle-import`. Imports keep
+  the volume's identity and refuse a replica that has diverged; `-as-new`
+  imports a copy as a volume of its own.
+- With `tier policy` sending current data to a remote tier, map nodes are
+  offloaded like other chunks, and each read of a cold node is a remote read.
+
 ## Snapshots and multipart roots
 
 Snapshots and active multipart uploads are reachability roots.

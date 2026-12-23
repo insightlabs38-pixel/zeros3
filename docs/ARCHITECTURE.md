@@ -381,7 +381,8 @@ Current root categories include:
 - visible objects;
 - retained history;
 - active multipart uploads;
-- immutable snapshots.
+- immutable snapshots;
+- volume generations (below).
 
 The common reachability scan is reused by verification, GC, packed live/dead
 accounting, tier policy, rebalance, and structural inspection.
@@ -486,6 +487,11 @@ metadata references rather than payload.
 Snapshots remain independent GC roots and can later be restored, inspected,
 diffed, or exported as portable bundles.
 
+`snapshot export` writes a snapshot as a directory and `snapshot cat` reads
+ranges of one entry (section 15l). Keys are not paths: strict mode refuses a
+snapshot with any key that cannot be a file, and `-catalog` keeps those keys as
+opaque files next to a catalog of every key, digest and ETag.
+
 ### Forks
 
 A fork republishes an existing namespace into another namespace in the same
@@ -493,6 +499,40 @@ store. Because the CAS is shared, existing payload does not need to be copied.
 
 After publication, the destination is an ordinary independent namespace rather
 than a permanently linked child.
+
+## Sparse volumes
+
+A volume (section 16z, DF140) is a mutable sparse byte array with immutable
+generations. It is not an S3 object: it has a UUID, no key, no ETag and no flat
+SHA-256, and no API lists it. `volume export-object` makes an ordinary object
+from its bytes when one is wanted.
+
+- **Blocks** (4 KiB by default) are ordinary CAS chunks and share packs,
+  compression, tiers and deduplication with everything else. A block is data,
+  an explicit zero, or a hole; both of the latter read as zeros.
+- **Map.** A tree of immutable nodes, each a CAS chunk (64 entries by
+  default), holds the block digests. Ranges of holes are absent and ranges of
+  zeros share one node per level.
+- **Overlay.** Small commits append their changed rows as sorted runs, merged
+  by size, so a commit writes in proportion to what it changed and not to the
+  volume. The rows are folded into the tree when that is cheap or when 4096
+  have gathered, so a reader holds a bounded number of them in memory.
+- **Root.** `volumes/<uuid>/<generation>.zvr`, about 300 bytes, names the tree
+  and the runs and carries the size, geometry, and the parent's and the fork
+  origin's commitments. Its SHA-256, the generation's commitment, identifies
+  this representation, not the volume's bytes. Publishing it by rename, after
+  everything it names is durable, is the only commit point.
+- **Lifetime.** Every generation is a root until it is deleted. The live graph
+  counts map nodes by reference, so a maintenance pass reads only the nodes
+  that a commit or a deletion changed. An unreadable root or node blocks all
+  deletion. Open readers pin their generation; blocks that a writer has stored
+  but not committed are live until it commits or closes.
+
+The first volume adds the store feature `volumes`, which older binaries refuse.
+Snapshots, snapshot bundles, `replicate`, `sync` and `fork` work on object
+namespaces and do not include volumes. Store-directory copies, managed
+backups, `verify`, `gc`, `repack`, tiers and `repair` do; `volume
+bundle-export` carries single generations.
 
 ## Portable bundles
 

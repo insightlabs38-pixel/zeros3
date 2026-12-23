@@ -59,6 +59,7 @@ ents = [
  ("Copy-on-write namespace fork (`zeros3 fork`)", "// 15g. Copy-on-write namespace fork"),
  ("Snapshots and restore", "// 15h. Durable namespace snapshots"),
  ("Structural diff and inspect (introspection)", "// 15j. Structural object diff"),
+ ("Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)", "// 15l. Pinned read-only file view"),
  ("Portable snapshot bundles (`zeros3 bundle`)", "// 16b. Portable snapshot bundles"),
  ("Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)", "// 16c. Delta (thin) snapshot bundles"),
  ("Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)", "// 16d. Structured representations"),
@@ -74,6 +75,7 @@ ents = [
  ("Windowed and estimated similarity deltas (extracted dcore)", "// 16f. Windowed and estimated"),
  ("ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies", "// 16g. ZN7 windowed model container"),
  ("Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs", "// 16i. Exact Brotli and LZ4 replay"),
+ ("Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)", "// 16z. Sparse volumes"),
  ("CLI dispatch, HTTP server/startup, and main", "// 17. Lifecycle / main"),
  ("Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)", "// 18. Declared sources"),
 ]

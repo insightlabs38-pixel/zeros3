@@ -8,11 +8,14 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -237,5 +240,227 @@ func TestDF143AppendUnderProtection(t *testing.T) {
 	}
 	if got := df143ReadSnapshot(t, s, snap, "log"); !bytes.Equal(got, prefix) {
 		t.Fatal("the snapshot's prefix differs")
+	}
+}
+
+// Typed volume roots move with a handoff: every generation keeps its commitment and bytes, a sealed source takes no
+// volume writer, and the destination commits the next generation.
+func TestDF143HandoffCarriesVolumes(t *testing.T) {
+	src, vol, want := df140Fixture(t, 1433)
+	dst := filepath.Join(t.TempDir(), "D")
+	roots := func(dir string) map[uint64][32]byte {
+		s, err := OpenStoreShared(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer s.Close()
+		m := map[uint64][32]byte{}
+		for g := range want {
+			r, err := s.VolumeRootAt(vol, g)
+			if err != nil {
+				t.Fatal(err)
+			}
+			m[g] = r.Commitment()
+		}
+		df140Exact(t, s, vol, want)
+		if _, err := s.VolumeOpenWriter(vol, 0); err == nil {
+			t.Fatalf("%s: a read-only open gave a volume writer", dir)
+		}
+		return m
+	}
+	before := roots(src)
+	if _, err := HandoffSeal(src); err != nil {
+		t.Fatal(err)
+	}
+	df142Refuses(t, src) // the exclusive lock and the open that every volume command which writes takes
+	roots(src)
+	df142Move(t, src, dst)
+	df142Refuses(t, src)
+	if after := roots(dst); !maps.Equal(before, after) {
+		t.Fatalf("commitments differ after the move: %x, %x", before, after)
+	}
+	s, err := OpenStore(dst)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	w, err := s.VolumeOpenWriter(vol, uint64(len(want)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer w.Close()
+	next := bytes.Clone(want[uint64(len(want))])
+	copy(next[123_456:], "written by the new owner")
+	if _, err := w.WriteAt([]byte("written by the new owner"), 123_456); err != nil {
+		t.Fatal(err)
+	}
+	r, err := w.Commit()
+	if err != nil || r.Gen != uint64(len(want))+1 {
+		t.Fatalf("commit: %+v %v", r, err)
+	}
+	want[r.Gen] = next
+	df140Exact(t, s, vol, want)
+	if vr, err := s.Verify(true); err != nil || !vr.OK() || vr.VolumeRootCount != len(want) {
+		t.Fatalf("verify: %v %+v", err, vr)
+	}
+}
+
+// Volume map nodes are pack records like any other: with every pack gone the domains give them back although each
+// level is only known once the one above it is read. The roots themselves are outside, and status says so.
+func TestDF143ProtectionRebuildsVolumes(t *testing.T) {
+	dir, vol, want := df140Fixture(t, 1434)
+	if _, err := compactStore(dir, authCompactOpts()); err != nil {
+		t.Fatal(err)
+	}
+	base := t.TempDir()
+	doms := []string{filepath.Join(base, "d0"), filepath.Join(base, "d1"), filepath.Join(base, "d2")}
+	if err := protectInit(dir, protInitOptions{K: 2, M: 1, Domains: doms, SharedDevice: true}); err != nil {
+		t.Fatal(err)
+	}
+	keep := []uint64{1, 3, uint64(len(want))}
+	// Two rounds of commits, deletions and maintenance: sets of packs whose nodes and blocks a live generation still
+	// names stay; the mark behind that decision counts volumes.
+	for round := range 2 {
+		s, err := openStoreWith(dir, true, true, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if round == 1 {
+			for g := range want {
+				if !slices.Contains(keep, g) {
+					if err := s.VolumeDeleteGeneration(vol, g); err != nil {
+						t.Fatal(err)
+					}
+					delete(want, g)
+				}
+			}
+		}
+		s.sealSegments()
+		rep, err := s.maintainOnline(context.Background(), MaintOptions{GC: true, Repack: true, MaxLivePercent: 90, TargetBytes: 1 << 20, Compress: true})
+		if err != nil || rep.Protect == nil || rep.Protect.Uncovered != 0 || len(rep.Protect.Bad) != 0 {
+			t.Fatalf("round %d: %v %+v", round, err, rep.Protect)
+		}
+		df140Exact(t, s, vol, want)
+		if err := s.Close(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	st, err := protectStatus(dir)
+	if err != nil || st.Covered != st.Packs || st.Outside[volumesDir] == 0 {
+		t.Fatalf("status: %v %+v", err, st)
+	}
+	for _, p := range df120Packs(t, dir) {
+		if err := os.Remove(filepath.Join(dir, p)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.RemoveAll(filepath.Join(doms[2], protDomainSub)); err != nil {
+		t.Fatal(err)
+	}
+	rep, vr, err := protectRepair(context.Background(), dir, nil)
+	if err != nil || !vr.OK() || len(rep.RebuiltPacks) == 0 {
+		t.Fatalf("repair: %v %+v %+v", err, rep, vr.Issues)
+	}
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	df140Exact(t, s, vol, want)
+}
+
+// Appends, volume commits and maintenance on one store at once: each keeps every byte the others share or replace.
+func TestDF143AppendBesideVolumes(t *testing.T) {
+	dir := t.TempDir()
+	s, err := openStoreWith(dir, true, true, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if err := s.CreateBucket("b"); err != nil {
+		t.Fatal(err)
+	}
+	const size = 2 << 20
+	r, err := s.VolumeCreate(size, VolumeGeometry{4096, 16})
+	if err != nil {
+		t.Fatal(err)
+	}
+	vol := r.Volume
+	gens := map[uint64][]byte{1: make([]byte, size)}
+	var log []byte
+	var wg sync.WaitGroup
+	wg.Go(func() {
+		cur := make([]byte, size)
+		for i := range 25 {
+			w, err := s.VolumeOpenWriter(vol, uint64(i+1))
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			b := df142Body(uint64(i%5), 16<<10) // the append stream writes the same bytes
+			off := i * 7919 % (size - len(b)) &^ 4095
+			copy(cur[off:], b)
+			if _, err = w.WriteAt(b, int64(off)); err == nil {
+				r, err = w.Commit()
+			}
+			w.Close()
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			gens[r.Gen] = bytes.Clone(cur)
+			if g := r.Gen; g > 12 {
+				if err := s.VolumeDeleteGeneration(vol, g-10); err != nil {
+					t.Error(err)
+					return
+				}
+				delete(gens, g-10)
+			}
+		}
+	})
+	wg.Go(func() {
+		for i := range 100 {
+			b := df142Body(uint64(i%5), 16<<10)
+			if _, err := s.appendObject(appendRequest{bucket: "b", key: "log", off: int64(len(log)), size: int64(len(b))}, bytes.NewReader(b)); err != nil {
+				t.Error(err)
+				return
+			}
+			log = append(log, b...)
+		}
+	})
+	done := make(chan struct{})
+	go func() { wg.Wait(); close(done) }()
+	for passes, more := 0, true; more || passes < 3; passes++ {
+		select {
+		case <-done:
+			more = false
+		default:
+		}
+		if _, err := s.maintainOnline(context.Background(), MaintOptions{GC: true, Repack: true, MaxLivePercent: 80, TargetBytes: 1 << 20}); err != nil {
+			t.Error(err)
+			break
+		}
+	}
+	<-done
+	if t.Failed() {
+		return
+	}
+	df140Exact(t, s, vol, gens)
+	if _, got, err := s.GetObject("b", "log"); err != nil || !bytes.Equal(got, log) {
+		t.Fatalf("appended object: %v", err)
+	}
+	// An object made from a generation is appended to like any other.
+	head := uint64(slices.Max(slices.Collect(maps.Keys(gens))))
+	if _, err := s.VolumeExportObject(vol, head, "b", "image"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.appendObject(appendRequest{bucket: "b", key: "image", off: size, size: 4}, strings.NewReader("tail")); err != nil {
+		t.Fatal(err)
+	}
+	if _, got, err := s.GetObject("b", "image"); err != nil || !bytes.Equal(got, append(bytes.Clone(gens[head]), "tail"...)) {
+		t.Fatalf("appended export: %v", err)
+	}
+	if vr, err := s.Verify(true); err != nil || !vr.OK() || vr.VolumeRootCount != len(gens) {
+		t.Fatalf("verify: %v %+v", err, vr)
 	}
 }
