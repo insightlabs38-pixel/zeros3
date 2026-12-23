@@ -1,0 +1,77 @@
+package main
+
+import (
+	"bytes"
+	"sync"
+	"testing"
+)
+
+func TestAstraLongScratch(t *testing.T) {
+	var pool authScratch
+	// Interleaved lengths must find the exact allocation. Write through
+	// both ends, and make sure a subsequent loan has fresh-slice semantics.
+	for _, n := range []int{64 << 10, 128 << 10, 128<<10 + 1, authLongFree, authLongWindow} {
+		b := pool.get(int64(n))
+		b[0], b[n-1] = 1, 2
+		first := &b[0]
+		pool.put(b)
+		if n < authLongWindow {
+			pool.put(make([]byte, n+1))
+		}
+		got := pool.get(int64(n))
+		if &got[0] != first || len(got) != n || cap(got) != n || got[0]|got[n-1] != 0 {
+			t.Fatalf("bad loan for %d bytes", n)
+		}
+	}
+	pool.put(make([]byte, 64<<10, 1<<20))
+	pool.put(make([]byte, (64<<10)-1))
+	pool.put(make([]byte, authLongWindow+1))
+	var wg sync.WaitGroup
+	for g := range 8 {
+		wg.Go(func() {
+			for j := range 64 {
+				n := int64(65536 + (j%5)*32768)
+				b := pool.get(n)
+				if int64(len(b)) != n || b[0] != 0 {
+					t.Errorf("unexpected loan for %d", n)
+					return
+				}
+				for i := range b {
+					b[i] = byte(g + 1)
+				}
+				if bytes.Count(b, []byte{byte(g + 1)}) != len(b) {
+					t.Error("aliased loans")
+					return
+				}
+				pool.put(b)
+			}
+		})
+	}
+	wg.Wait()
+	for i := range pool {
+		c := &pool[i]
+		limit := (128 << 10) << i
+		for range (len(c.free) >> i) + 2 {
+			pool.put(make([]byte, limit))
+		}
+		if c.count != len(c.free)>>i {
+			t.Fatalf("class %d holds %d", i, c.count)
+		}
+		for j, b := range c.free {
+			if (j < c.count) != (b != nil) || cap(b) > limit || len(b) != cap(b) || b != nil && len(b) < 64<<10 {
+				t.Fatalf("class %d slot %d length %d cap %d", i, j, len(b), cap(b))
+			}
+		}
+	}
+	// The caller has joined the reader before close. A second close
+	// must not publish the same buffer twice.
+	x := &authLong{kept: map[authLongKey][]byte{
+		{b: new(authDeltaBody)}: make([]byte, 128<<10),
+		{b: new(authWinBody)}:   make([]byte, 128<<10),
+	}}
+	x.close()
+	x.close()
+	if x.kept != nil {
+		t.Fatal("closed reader retains units")
+	}
+}

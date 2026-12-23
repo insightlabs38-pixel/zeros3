@@ -42,7 +42,12 @@ func TestAstraLab(t *testing.T) {
 	l.put("medium", genRandomBytes(10, 1<<20))
 	l.put("bulk", genRandomBytes(35, 8<<20))
 	if os.Getenv("AUTH") != "" {
-		for i, b := range authHistory(21, 5, 3_000_000) {
+		seed, size := uint64(21), 3_000_000
+		if os.Getenv("HISTORY2") != "" {
+			seed, size = 871, 4_719_017
+		}
+		fmt.Printf("history=%d size=%d\n", seed, size)
+		for i, b := range authHistory(seed, 5, size) {
 			l.put(fmt.Sprintf("hist%d", i), b)
 		}
 		l.reclaim()

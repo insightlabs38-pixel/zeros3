@@ -145,21 +145,21 @@ import (
 //    88676    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    89556    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //   109639    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   123720    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   132306    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   133403    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   134542    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   135979    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   137216    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   138671    Verified decoded-window cache (B9)
-//   141462    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   142807    Windowed and estimated similarity deltas (extracted dcore)
-//   145487    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   153673    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   159945    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   162166    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   165832    CLI dispatch, HTTP server/startup, and main
-//   186516    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   123783    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   132369    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   133466    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   134605    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   136042    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   137279    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   138734    Verified decoded-window cache (B9)
+//   141525    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   142870    Windowed and estimated similarity deltas (extracted dcore)
+//   145550    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   153736    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   160008    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   162229    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   165895    CLI dispatch, HTTP server/startup, and main
+//   186579    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -114973,7 +114973,58 @@ func authLongIdle(s *Store) bool {
 	return authLongBusy.Load()+int64(len(blockDecodeHelpers)) < int64(cores)
 }
 
-var authLongBufs sync.Pool // windows
+// A long read alternates small and large windows. A single stack often
+// returns the just-released smaller window when the caller needs to grow.
+// Keep exact lengths so a loan never enlarges a request's memory budget.
+// Six classes (128 KiB through 4 MiB) retain at most 4 MiB apiece.
+// An empty class never stalls a reader. These are scratch, never content.
+type authScratchClass struct {
+	mu            sync.Mutex
+	free          [32][]byte
+	count, victim int
+}
+
+type authScratch [6]authScratchClass
+
+var authLongBufs authScratch
+
+func (p *authScratch) get(n int64) []byte {
+	if n >= 64<<10 && n <= authLongWindow {
+		c := &p[max(0, bits.Len64(uint64(n-1))-17)]
+		c.mu.Lock()
+		for i := c.count - 1; i >= 0; i-- {
+			if b := c.free[i]; int64(len(b)) == n {
+				c.count--
+				c.free[i] = c.free[c.count]
+				c.free[c.count] = nil
+				c.mu.Unlock()
+				clear(b)
+				return b
+			}
+		}
+		c.mu.Unlock()
+	}
+	return make([]byte, n)
+}
+
+// put takes sole ownership of a complete allocation after its last use.
+func (p *authScratch) put(b []byte) {
+	n := len(b)
+	if n < 64<<10 || n > authLongWindow || cap(b) != n {
+		return
+	}
+	i := max(0, bits.Len(uint(n-1))-17)
+	c := &p[i]
+	c.mu.Lock()
+	if c.count < len(c.free)>>i {
+		c.free[c.count] = b
+		c.count++
+	} else {
+		c.free[c.victim] = b
+		c.victim = (c.victim + 1) % c.count
+	}
+	c.mu.Unlock()
+}
 
 var errAuthLongStopped = errors.New("authority: read canceled")
 
@@ -115077,6 +115128,17 @@ func (x *authLong) close() {
 	defer x.mu.Unlock()
 	for x.dropProg() {
 	}
+	// All workers and read-ahead have joined. A full delta unit
+	// has a private allocation. Other bodies may share an allocation
+	// across adjacent units. Never recycle those, or recycle on
+	// eviction while a concurrent scatter can still reference a unit.
+	for k, b := range x.kept {
+		switch k.b.(type) {
+		case *authDeltaBody, *authWinBody:
+			authLongBufs.put(b)
+		}
+	}
+	x.kept, x.order, x.bytes = nil, nil, 0
 }
 
 // authLongBody reports whether a long read of b runs in windows.
@@ -115854,7 +115916,14 @@ func (x *authLong) produce(b authBody, at []int64, need []int, parts []*authLong
 			j++
 		}
 		off := at[need[k]]
-		p := make([]byte, at[need[j-1]+1]-off)
+		n := at[need[j-1]+1] - off
+		var p []byte
+		switch b.(type) {
+		case *authDeltaBody, *authWinBody:
+			p = authLongBufs.get(n)
+		default:
+			p = make([]byte, n)
+		}
 		exts = append(exts, authLongExt{off, p})
 		for ; k < j; k++ {
 			out[k] = p[at[need[k]]-off : at[need[k]+1]-off]
@@ -116018,19 +116087,13 @@ func (r *authObjReader) piece(buf *[]byte, off int64) int {
 			return int(n)
 		}
 		authLongFreeBuf(buf)
-		if p, _ := authLongBufs.Get().(*[]byte); p != nil && int64(len(*p)) >= n && int64(len(*p)) <= max(4*n, authLongFree) {
-			*buf = *p
-		} else {
-			*buf = make([]byte, n)
-		}
+		*buf = authLongBufs.get(n)
 	}
 	return int(n)
 }
 
 func authLongFreeBuf(buf *[]byte) {
-	if b := *buf; len(b) >= authReadPiece {
-		authLongBufs.Put(&b)
-	}
+	authLongBufs.put(*buf)
 	*buf = nil
 }
 

@@ -5,6 +5,8 @@ bin=$1
 case "$2" in
  normal) sel='^(TestAstraPipeWindow|TestP2_PipeReaderCloseSemantics|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeliningIsAdaptiveToActiveStreams|TestP2_RangeReadsMatchReferenceOnEveryLayout)$'; n=5;;
  race) sel='^(TestAstraPipeWindow|TestP2_PipeReaderCloseSemantics|TestP2_PipelinedStreamsFailSafeAndLeakNothing)$'; n=3;;
+ buffers) sel='^(TestAstraLongScratch|TestDF127ServedLongReads|TestDF125OverlappedReads|TestDF127SparseUnits)$'; n=4;;
+ buffers-race) sel='^(TestAstraLongScratch|TestDF127ServedLongReads)$'; n=2;;
  long) sel='^(TestAstraLongTrial|TestDF134Long)$'; n=2;;
  retired) sel='^TestAstraPipeWindow$'; n=1; export ZEROS3_G1_RETIRE_ALL=1;;
  *) exit 2;;
