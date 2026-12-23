@@ -535,8 +535,12 @@ object instead of one per batch. To keep it cheap:
 
 - Start a new object every 8 to 32 MiB. Every append rewrites the object's
   manifest, and the first append after a restart reads the whole object.
-- Send as many records per append as the acceptable delay allows. Each append has
-  a fixed cost of one manifest, one fsync and one journal frame.
+- Send as many records per append as the acceptable delay allows. Each append that
+  is published alone has a fixed cost of one manifest and one journal frame, and shares its
+  fsync with whatever else is being written. Joining the records in the client is the cheapest form.
+- Where that is not possible, or replies take long to travel, keep several appends of one object
+  under way: each names the one before it, and those that arrive during one commit are published
+  together ([protocol](./ZEROS3_PROTOCOL.md#append)). `zeros3 append` does so by itself.
 - Run online maintenance (`serve -maintenance all`). Superseded manifests and
   pieces are garbage until it collects them.
 - Take a snapshot for a prefix that must stay available. Appends keep no history

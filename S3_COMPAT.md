@@ -160,6 +160,8 @@ goes, and no further:
 - An append does **not** retain the object it extends as a history version: the new
   version begins with all of its bytes. A snapshot keeps the prefix it captured. An
   ordinary overwrite or delete retains the appended object as usual.
+- Appends that wait for each other's commit may be published as one version of the object.
+  Each answer is the one it would have had alone.
 - S3's limit of 10,000 parts does not apply. One request carries at most 5 GiB.
 
 A server without this support ignores the header and **replaces the object**. Send

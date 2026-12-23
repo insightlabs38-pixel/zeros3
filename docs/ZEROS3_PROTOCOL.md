@@ -57,7 +57,8 @@ Response JSON currently has this shape:
   "max_bulk_chunks": 4096,
   "max_bulk_bytes": 67108864,
   "declared_source": 1,
-  "append_write_offset": true
+  "append_write_offset": true,
+  "append_window": 64
 }
 ```
 
@@ -338,6 +339,7 @@ ignore them.
 PUT /_zeros3/v1/append?bucket=B&key=K
 x-amz-write-offset-bytes: N
 x-zeros3-append-id: ID          (optional, 1 to 128 bytes)
+x-zeros3-append-after: M ID0    (optional: offset and id of the append before this one)
 ```
 
 adds the body to the object, with the contract of PutObject at a write offset
@@ -359,8 +361,26 @@ object. Send `If-Match` as well: it refuses a retry against another object that
 happens to have the old size. While an attempt with the same id still runs, the
 answer is 503.
 
-`zeros3 append FILE|- s3://bucket/key` uses the path with ids and `If-Match`, and
-sends nothing to a server that does not advertise it.
+A server that advertises `"append_window": W` lets a client have up to W appends of
+one object under way. Each but the first names the append directly before it in
+`x-zeros3-append-after` and carries an id itself. It is applied only directly after that
+append, whatever order the requests arrive in; the server holds it for up to 10 seconds
+until then. It is answered 400 `InvalidWriteOffset` if that append does not come, or if
+the object at that offset is the result of another one, even one of the same length. So
+after a refusal nothing that was sent behind it is applied. The server may publish several
+such appends as one version of the object; each reply still carries the size and ETag that
+the object has with that append as its last. 503 means that too many appends wait: send it
+again. The header works on PutObject at a write offset as well. An older server ignores it and
+refuses an append that comes early.
+
+With several appends under way, replies can be lost for more than one. The id then
+identifies only the last append that was applied. Wait for the open requests to end and ask for
+the object's size: the append that ends there is sent again, and its 200 also covers those
+before it; those behind it were not applied.
+
+`zeros3 append FILE|- s3://bucket/key` uses the path with ids, sends `If-Match` with its first
+append, keeps up to 8 full batches under way, and sends nothing to a server that does not
+advertise appends.
 
 ## Basic client flow
 

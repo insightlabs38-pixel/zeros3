@@ -187,7 +187,7 @@ A known-size PUT below 1 MiB (and every manifest of at most 64 KiB, whatever the
 object size) no longer creates files. Its new chunks and its manifest are records
 of one append-only **segment** (`segments/<seq>.seg`): the bytes of a pack-v1 file
 without index and footer. Concurrent requests share one `write` and one `fsync`
-(group commit, no timer); a record becomes visible to readers only after the
+(group commit; see "Commit groups"); a record becomes visible to readers only after the
 `fsync` that covers it, and the journal frame, written afterwards, is still the
 commit point. A manifest record is named by the SHA-256 of its exact bytes, the
 digest the journal already records, so no new reference exists.
@@ -202,6 +202,17 @@ machine and crash model: `testing-harnesses/z4/p1c/{FORMAT,DURABILITY_MODEL}.md`
 `ZEROS3_SMALL_OBJECT_STORAGE=off` writes loose chunks and manifest files again;
 segments already present stay readable. The first segment raises the store format
 to level 11 (see `STATUS.md`).
+
+### Commit groups
+
+A leader commits every request that queued while the previous group was written, with
+one barrier. Clients that wait for their reply before the next request then tend to
+split in two halves that take turns, and each request sits through most of two
+barriers. When a barrier takes 1 ms or longer the leader therefore looks at when requests
+arrived after the last few releases, and waits for the returning ones if that saves
+them at least twice the time it costs those already queued: at most half a barrier,
+never more than 10 ms, and only until as many are back as were released. A lone client
+and requests that arrive evenly never wait (DF147).
 
 ### Appends
 
@@ -223,7 +234,17 @@ object once, checks its SHA-256 and finds out which of its chunks are final. Whe
 an authoritative body replaced the extended object's chunks, the append reads
 through that body and stores the object whole again.
 
-Each append writes the complete manifest, 36 bytes per chunk, and one journal frame.
+Small appends of one object (below 1 MiB) pass through its **lane** (DF147). While one
+root is being published, the appends that follow it directly are collected, and the
+next root holds all of them: one manifest, one journal frame, one piece. Each is
+answered with its own size and ETag, as if it had been published alone, and only
+after the barrier that covers it. An append may arrive before the one it follows if
+it names that one; the lane then holds it until that append is applied, and refuses it
+when something else took its place. Lanes exist only in memory. An append gives up its ingest
+slot once its body is in memory, so slots do not bound how many share a barrier; the
+bodies held that way are bounded to 64 MiB.
+
+Each root an append publishes writes the complete manifest, 36 bytes per chunk, and one journal frame.
 Superseded pieces and manifests go with ordinary maintenance; journal frames stay.
 
 ## Failure behavior during writes

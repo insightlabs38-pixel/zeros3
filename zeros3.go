@@ -22693,6 +22693,20 @@ func (c *manifestCache) shard(sha [32]byte) *manifestCacheShard {
 
 // get returns the entry for sha if cached and describing manifest id, else
 // runs load once for all concurrent callers and caches a successful result.
+// forget drops the entry of sha. A root that an append replaced is not read again,
+// but left to the sweep it takes the place of one that is.
+func (c *manifestCache) forget(sha [32]byte) {
+	if c == nil || c.budget <= 0 {
+		return
+	}
+	sh := c.shard(sha)
+	sh.mu.Lock()
+	if e := sh.getLocked(sha); e != nil {
+		sh.removeLocked(e)
+	}
+	sh.mu.Unlock()
+}
+
 func (c *manifestCache) get(sha [32]byte, id string, load func() (*servedManifest, error)) (*servedManifest, error) {
 	if c == nil || c.budget <= 0 {
 		return load()
@@ -37825,6 +37839,9 @@ func (s *Store) extendObject(cur *objectEntry, sm *servedManifest, members []*ap
 	}
 	st.sum = entry.manifestSHA256
 	s.appendStates.put(&st, baseSHA)
+	if cur != nil {
+		s.mcache.forget(baseSHA)
+	}
 	// The next append reads this root: serve it the manifest just written instead of loading and parsing it.
 	s.mcache.get(entry.manifestSHA256, entry.manifestUUID, func() (*servedManifest, error) { return newServedManifest(man, entry.manifestSHA256) })
 	return entry, nil
