@@ -1,0 +1,9 @@
+=== RUN   TestBacklogAppend184Cost
+=== RUN   TestBacklogAppend184Cost/17
+    zeros3_backlog_append184_test.go:80: seed=17 appends=32000 misses=1599 logical_reread_bytes=27774976 wall=2.499776511s alloc_bytes=651786544 allocations=3599930 cache_states=4096
+=== RUN   TestBacklogAppend184Cost/47
+    zeros3_backlog_append184_test.go:80: seed=47 appends=32000 misses=1590 logical_reread_bytes=33238016 wall=2.247275785s alloc_bytes=643663144 allocations=3594832 cache_states=4096
+--- PASS: TestBacklogAppend184Cost (5.47s)
+    --- PASS: TestBacklogAppend184Cost/17 (2.86s)
+    --- PASS: TestBacklogAppend184Cost/47 (2.58s)
+PASS

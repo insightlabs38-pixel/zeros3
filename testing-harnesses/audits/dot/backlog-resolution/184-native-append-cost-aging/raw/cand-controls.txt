@@ -1,0 +1,16 @@
+=== RUN   TestBacklogAppend178Cache
+=== RUN   TestBacklogAppend178Cache/scan
+    zeros3_backlog_append178_test.go:87: pattern=scan capacity=4096 cold=4224 hot=64 rereads=0 wall=3.282333ms allocation_bytes=844072 allocations=8677 cached=4096 retained_before=49848192
+=== RUN   TestBacklogAppend178Cache/uniform
+    zeros3_backlog_append178_test.go:87: pattern=uniform capacity=4096 cold=4224 hot=64 rereads=4224 wall=142.606151ms allocation_bytes=58865128 allocations=451869 cached=4096 retained_before=49580688
+=== RUN   TestBacklogAppend178Cache/warm
+    zeros3_backlog_append178_test.go:87: pattern=warm capacity=4096 cold=128 hot=64 rereads=0 wall=2.866565ms allocation_bytes=877960 allocations=8673 cached=192 retained_before=43517496
+--- PASS: TestBacklogAppend178Cache (1.22s)
+    --- PASS: TestBacklogAppend178Cache/scan (0.53s)
+    --- PASS: TestBacklogAppend178Cache/uniform (0.35s)
+    --- PASS: TestBacklogAppend178Cache/warm (0.30s)
+=== RUN   TestBacklogAppend178Shift
+    zeros3_backlog_append178_shift_test.go:46: shift round1 streams=3072 rereads=1025 wall=112.099912ms
+    zeros3_backlog_append178_shift_test.go:52: shift round2 streams=3072 rereads=0 wall=109.958001ms
+--- PASS: TestBacklogAppend178Shift (1.14s)
+PASS

@@ -1,0 +1,231 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -115,51 +115,51 @@
+ //    35964    HTTP routing and S3 operation handlers
+ //    36835    Conditional operations (PUT/GET/HEAD preconditions)
+ //    37029    Append to an object: write offset, retry identity, native path (DF143)
+-//    39038    CopyObject
+-//    39324    Multipart upload
+-//    41314    Stats and reachability scanning
+-//    46051    Verify
+-//    46933    Store locking and safe offline GC
+-//    47281    Offline compaction (`zeros3 compact`)
+-//    49056    Pack reclamation and repacking (`zeros3 repack`)
+-//    51420    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    51880    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    56536    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    57195    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    57820    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    59084    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    63547    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    66866    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+-//    68071    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    69053    Delta sync client, credentials, and parallel transfer
+-//    73708    Bulk logical-chunk transport (v2)
+-//    74649    Recursive directory sync
+-//    75608    Remote replication (`zeros3 replicate`)
+-//    76989    Peer-assisted corruption repair (`zeros3 repair`)
+-//    77970    Namespace (prefix/bucket) replication
+-//    80901    Copy-on-write namespace fork (`zeros3 fork`)
+-//    81109    Snapshots and restore
+-//    83669    Structural diff and inspect (introspection)
+-//    84237    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+-//    86796    Portable snapshot bundles (`zeros3 bundle`)
+-//    88640    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    89520    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   109603    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   123684    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   132270    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   133367    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   134506    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   135943    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   137180    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   138635    Verified decoded-window cache (B9)
+-//   141408    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   142753    Windowed and estimated similarity deltas (extracted dcore)
+-//   145433    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   153619    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   159891    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   162112    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   165778    CLI dispatch, HTTP server/startup, and main
+-//   186462    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    39089    CopyObject
++//    39375    Multipart upload
++//    41365    Stats and reachability scanning
++//    46102    Verify
++//    46984    Store locking and safe offline GC
++//    47332    Offline compaction (`zeros3 compact`)
++//    49107    Pack reclamation and repacking (`zeros3 repack`)
++//    51471    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    51931    Online maintenance: epochs, pins, live GC and repack (B4)
++//    56587    Optimization scheduling: dirty families, bounded slices (DF27)
++//    57246    Physical tiers: status and pack movement (`zeros3 tier`)
++//    57871    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    59135    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    63598    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    66917    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
++//    68122    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    69104    Delta sync client, credentials, and parallel transfer
++//    73759    Bulk logical-chunk transport (v2)
++//    74700    Recursive directory sync
++//    75659    Remote replication (`zeros3 replicate`)
++//    77040    Peer-assisted corruption repair (`zeros3 repair`)
++//    78021    Namespace (prefix/bucket) replication
++//    80952    Copy-on-write namespace fork (`zeros3 fork`)
++//    81160    Snapshots and restore
++//    83720    Structural diff and inspect (introspection)
++//    84288    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
++//    86847    Portable snapshot bundles (`zeros3 bundle`)
++//    88691    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    89571    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   109654    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   123735    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   132321    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   133418    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   134557    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   135994    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   137231    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   138686    Verified decoded-window cache (B9)
++//   141459    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   142804    Windowed and estimated similarity deltas (extracted dcore)
++//   145484    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   153670    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   159942    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   162163    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
++//   165829    CLI dispatch, HTTP server/startup, and main
++//   186513    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -37080,6 +37080,7 @@
+ // bytes of the object whose manifest has digest sum.
+ type appendState struct {
+ 	sum      [32]byte
++	size int64 // logical reread cost of this exact root
+ 	sha, md5 []byte // marshalled digest states after the object's bytes
+ 	stable   int    // leading chunks that are final
+ 	// The boundary search in the open chunk: its length and rolled hash. pos < 0
+@@ -37091,40 +37092,89 @@
+ 	rechunk bool
+ }
+ 
++// The states are similarly sized, but reconstructing a large root is much
++// more expensive than a small one. GreedyDual ages priorities on eviction;
++// an exact cache miss still reconstructs and verifies the original root.
++type appendCacheItem struct {
++	st            *appendState
++	priority, seq uint64
++	index         int
++}
++type appendCacheHeap []*appendCacheItem
++
++func (h appendCacheHeap) Len() int { return len(h) }
++func (h appendCacheHeap) Less(i, j int) bool {
++	if h[i].priority != h[j].priority {
++		return h[i].priority < h[j].priority
++	}
++	return h[i].seq < h[j].seq
++}
++func (h appendCacheHeap) Swap(i, j int) { h[i], h[j] = h[j], h[i]; h[i].index = i; h[j].index = j }
++func (h *appendCacheHeap) Push(x any) {
++	v := x.(*appendCacheItem)
++	v.index = len(*h)
++	*h = append(*h, v)
++}
++func (h *appendCacheHeap) Pop() any {
++	a := *h
++	n := len(a) - 1
++	v := a[n]
++	a[n] = nil
++	*h = a[:n]
++	v.index = -1
++	return v
++}
++
+ type appendStateCache struct {
+-	mu  sync.Mutex
+-	lru *list.List
+-	idx map[[32]byte]*list.Element
++	mu       sync.Mutex
++	q        appendCacheHeap
++	idx      map[[32]byte]*appendCacheItem
++	age, seq uint64
+ }
+ 
++func (c *appendStateCache) rank(size int64) uint64 {
++	cost := uint64(max(1, size))
++	if math.MaxUint64-c.age < cost {
++		for _, v := range c.q {
++			v.priority -= c.age
++		}
++		c.age = 0
++	}
++	return c.age + cost
++}
+ func (c *appendStateCache) get(sum [32]byte) *appendState {
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
+ 	if e := c.idx[sum]; e != nil {
+-		c.lru.MoveToFront(e)
+-		return e.Value.(*appendState)
++		c.seq++
++		e.priority, e.seq = c.rank(e.st.size), c.seq
++		heap.Fix(&c.q, e.index)
++		return e.st
+ 	}
+ 	return nil
+ }
+-
+-// put stores st, dropping the state of the root it replaced.
+ func (c *appendStateCache) put(st *appendState, replaced [32]byte) {
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
+ 	if c.idx == nil {
+-		c.lru, c.idx = list.New(), make(map[[32]byte]*list.Element)
++		c.idx = make(map[[32]byte]*appendCacheItem)
+ 	}
+-	drop := func(e *list.Element) {
+-		if e != nil {
+-			delete(c.idx, e.Value.(*appendState).sum)
+-			c.lru.Remove(e)
++	drop := func(sum [32]byte) {
++		if e := c.idx[sum]; e != nil {
++			heap.Remove(&c.q, e.index)
++			delete(c.idx, sum)
+ 		}
+ 	}
+-	drop(c.idx[replaced])
+-	drop(c.idx[st.sum])
+-	c.idx[st.sum] = c.lru.PushFront(st)
+-	for c.lru.Len() > appendStateEntries {
+-		drop(c.lru.Back())
++	drop(replaced)
++	drop(st.sum)
++	c.seq++
++	v := &appendCacheItem{st: st, priority: c.rank(st.size), seq: c.seq}
++	c.idx[st.sum] = v
++	heap.Push(&c.q, v)
++	if len(c.q) > appendStateEntries {
++		e := heap.Pop(&c.q).(*appendCacheItem)
++		delete(c.idx, e.st.sum)
++		c.age = e.priority
+ 	}
+ }
+ 
+@@ -37615,6 +37665,7 @@
+ 		return nil, err
+ 	}
+ 	st.sum = entry.manifestSHA256
++	st.size = entry.size
+ 	s.appendStates.put(&st, baseSHA)
+ 	// The next append reads this root: serve it the manifest just written instead of loading and parsing it.
+ 	s.mcache.get(entry.manifestSHA256, entry.manifestUUID, func() (*servedManifest, error) { return newServedManifest(man, entry.manifestSHA256) })
+@@ -130441,7 +130492,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a2fbba33df573a740aa7ed5b325418d358ef08b9135b88a5ee621680028e70a8"
++const rgProducerSource = "198bf285e9cd8440c72f5cc4786623eb10d1d22e2c87a4dc4673131564ab835b"
+ 
+ // END rgProducerSource
+ 

@@ -357,3 +357,5 @@
 - Independent 181 [file/volume range sharing](backlog-resolution/181-file-volume-range-sharing/README.md) held strong: real 16MiB two-family object/volume plus native sequential/random block edits, model reduces initial map12–34x and fully shares existing file content but random partially-live ranges retain2.5MB. Exact native/model bodies and deep reopen, no new format. 64 accepted count unchanged. No cumulative.
 
 - Independent 183 [append-state logical reread cost model](backlog-resolution/183-append-cache-cost-policy-model/README.md) held positive mixed-size lead; cost aging cuts modeled reread bytes95% at same state count, but shifted large stream regret remains. Actual native follow-up separate. 64 accepted count unchanged. No cumulative.
+
+- Independent 184 [native append cost-weighted heap](backlog-resolution/184-native-append-cost-aging/README.md) held raw priority: native 32k workloads show 90–92% logical reread reduction, exact all roots and original cap, phase shift incurs avoidable rereads. Separate banded/hysteresis variant for better controls. 64 accepted count unchanged; no cumulative.
