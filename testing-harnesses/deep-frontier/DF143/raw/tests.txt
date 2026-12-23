@@ -72,3 +72,12 @@ elapsed 6.416822444 s
 --- PASS: TestBulkDiscovery_AdvertisedAdditivelyAndWithdrawable (0.18s)
 PASS
 elapsed 6.920647547 s
+
+== race: go test -race -run 'TestDF143(AppendRaceOneWinner|AppendDuringMaintenance|AppendRetryIdentity|AppendClient)$' -v .
+--- PASS: TestDF143AppendRaceOneWinner (0.06s)
+--- PASS: TestDF143AppendRetryIdentity (0.04s)
+--- PASS: TestDF143AppendClient (0.10s)
+--- PASS: TestDF143AppendDuringMaintenance (0.89s)
+PASS
+ok  	zeros3	(cached)
+(cached: the same test binary ran before on this source; that run took 89 s with the build)

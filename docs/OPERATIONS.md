@@ -487,7 +487,7 @@ object instead of one per batch. To keep it cheap:
 - Run online maintenance (`serve -maintenance all`). Superseded manifests and
   pieces are garbage until it collects them.
 - Take a snapshot for a prefix that must stay available. Appends keep no history
-  version. The journal frame of an append (about 70 bytes) is permanent.
+  version. The journal frame of an append (about 75 bytes) is permanent.
 
 ### Retire history
 
