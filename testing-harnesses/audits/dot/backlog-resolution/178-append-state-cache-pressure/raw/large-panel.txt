@@ -1,0 +1,32 @@
+=== RUN   TestBacklogAppend178Cache
+=== RUN   TestBacklogAppend178Cache/scan
+    zeros3_backlog_append178_test.go:87: pattern=scan capacity=8192 cold=4224 hot=64 rereads=0 wall=2.343395ms allocation_bytes=869840 allocations=8676 cached=4288 retained_before=49827424
+=== RUN   TestBacklogAppend178Cache/uniform
+    zeros3_backlog_append178_test.go:87: pattern=uniform capacity=8192 cold=4224 hot=64 rereads=0 wall=616.285559ms allocation_bytes=52158608 allocations=426474 cached=4224 retained_before=49536464
+=== RUN   TestBacklogAppend178Cache/warm
+    zeros3_backlog_append178_test.go:87: pattern=warm capacity=8192 cold=128 hot=64 rereads=0 wall=3.092053ms allocation_bytes=888760 allocations=8678 cached=192 retained_before=48490976
+--- PASS: TestBacklogAppend178Cache (1.70s)
+    --- PASS: TestBacklogAppend178Cache/scan (0.47s)
+    --- PASS: TestBacklogAppend178Cache/uniform (0.91s)
+    --- PASS: TestBacklogAppend178Cache/warm (0.29s)
+=== RUN   TestBacklogAppend178Shift
+    zeros3_backlog_append178_shift_test.go:46: shift round1 streams=3072 rereads=0 wall=98.655076ms
+    zeros3_backlog_append178_shift_test.go:52: shift round2 streams=3072 rereads=0 wall=111.152771ms
+--- PASS: TestBacklogAppend178Shift (0.64s)
+PASS
+=== RUN   TestBacklogAppend178Cache
+=== RUN   TestBacklogAppend178Cache/scan
+    zeros3_backlog_append178_test.go:87: pattern=scan capacity=8192 cold=4224 hot=64 rereads=0 wall=2.610998ms allocation_bytes=834544 allocations=8676 cached=4288 retained_before=49838984
+=== RUN   TestBacklogAppend178Cache/uniform
+    zeros3_backlog_append178_test.go:87: pattern=uniform capacity=8192 cold=4224 hot=64 rereads=0 wall=101.40438ms allocation_bytes=52101696 allocations=426454 cached=4224 retained_before=49542952
+=== RUN   TestBacklogAppend178Cache/warm
+    zeros3_backlog_append178_test.go:87: pattern=warm capacity=8192 cold=128 hot=64 rereads=0 wall=4.430197ms allocation_bytes=877912 allocations=8672 cached=192 retained_before=47691808
+--- PASS: TestBacklogAppend178Cache (1.43s)
+    --- PASS: TestBacklogAppend178Cache/scan (0.47s)
+    --- PASS: TestBacklogAppend178Cache/uniform (0.27s)
+    --- PASS: TestBacklogAppend178Cache/warm (0.67s)
+=== RUN   TestBacklogAppend178Shift
+    zeros3_backlog_append178_shift_test.go:46: shift round1 streams=3072 rereads=0 wall=95.479576ms
+    zeros3_backlog_append178_shift_test.go:52: shift round2 streams=3072 rereads=0 wall=91.081007ms
+--- PASS: TestBacklogAppend178Shift (0.61s)
+PASS

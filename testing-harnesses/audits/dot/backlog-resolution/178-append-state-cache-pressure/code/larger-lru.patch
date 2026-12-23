@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37065,7 +37065,7 @@
+ 	objectSizeHeader    = "X-Amz-Object-Size"
+ 	appendMaxPieces     = 48      // more pieces than this are joined into one
+ 	appendBufferedBytes = 1 << 20 // a body below this is appended from memory
+-	appendStateEntries  = 4096    // states kept (about 300 bytes each)
++	appendStateEntries  = 8192    // states kept (about 300 bytes each)
+ 	appendIDMax         = 128     // bytes of X-Zeros3-Append-Id
+ )
+ 
