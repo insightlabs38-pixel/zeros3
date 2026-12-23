@@ -1,7 +1,7 @@
 # DF159: what protection of small packs costs, and joined packs
 
 Baseline research/next 16ab8f1f (DF152-DF155, engine 3a9ca639). Integrator of DF156-DF159 (integration and gates: last sections). KB = 10^3 allocated bytes.
-Host: 4 vCPU, ext4, Go 1.27.5. **Outcome: in a store with sets beside it, small packs that rest are joined without being stored anew: 24-35% less space where small packs
+Host: 4 vCPU, ext4, Go 1.27.5. **Outcome: in a store with sets beside it, small packs that rest are joined without being stored anew: 17-35% less space over time where small packs
 dominate, about 2% where they do not. Domains can be declared to fail in groups. One store feature, `packjoin1`, written only by such a join.**
 
 ## Where the parity goes
@@ -51,3 +51,29 @@ Byte-days per day of store and sets, pin to new (raw/dev.txt, raw/holdout1.txt)
 - Groups are the operator's word. All domains here were directories of one disk: mechanism, not availability. Prices are DF155's (CPU and storage list prices), with no term for flash wear.
 - Tried without effect: requiring every member, not the average, to have rested; copying a family that leaves a joined pack whole instead of coding it again (one family in two runs).
 
+## Integration of DF156, DF157 and DF158
+All three were READY on the common pin with released leases; merged heads fa3e0e6c, e0649a74 and 00efcf4a. Each keeps its own report; nothing was dropped. What the combination needed:
+- **Online repair (DF157) and joined packs:** a degraded read of a relative record now asks for the reference of its part.
+- **Metadata generations (DF156) and groups:** metadata sets are placed by group too, moved with the pack sets after a declaration, and counted in `sets_short_of_the_groups`. A column moves as a file (copied,
+  proven, durable, then the old one goes), since no pack to encode it from is at hand. Sets of a repacked pack stay while the newest generation names it.
+- **Archives (DF158)** read content and native metadata only: joined packs, sets and generations are invisible to them.
+
+What brings what back (`zeros3_df159_group_test.go`; one store with objects, versions, an open upload, a snapshot, a volume with flushed edits, a file tree, reference packs):
+| lost | path | tested |
+|---|---|---|
+| part of every pack, under a server | sets, same bytes, reads go on | every pack damaged, all reads exact, all packs restored |
+| the store and one of three groups | `protect restore` from the other two | everything a user can reach equal, flush log replayed, sets taken over, a later repair works |
+| the store and all domains | the archive | snapshots, volume and tree generations equal. **Not in it:** current objects outside a snapshot, versions, uploads, edits in no generation |
+| anything, with sets beside the store only | sets for packs; **no** journal, snapshots, manifests, loose chunks, open segment; not a whole pack above 1.5 MiB | DF141, DF157 |
+| bodies in a remote | managed backup; such a store gets no generation | DF156 |
+
+Combined engine 5c0ddedf (the published one differs in `protect check` only) against the pin on the development mix (raw/integration.txt): sets beside the store, byte-days **-17%**, pack writes +37%; with 2+1 domains 33.5 against 30.7 (32.9 in another run of the pin): sets that a
+generation pins stay a pass longer. The archive and repair figures of DF157 and DF158 were not measured again.
+
+## Gates (raw/gate.txt)
+- `fast`: exit 0 at the first start, 2474 pass, 292 skip.
+- **`authority`, once: exit 1**, 1117 s; 2789 pass, 282 skip, 1 fail, and natively 114 pass, 11 skip. The failure was a defect of the engine (DF156): `protect check` beside a server called a generation's root
+  damaged when the server retired it between listing and reading. The check now lists again; TestDF159CheckBesideRetirement holds the interleaving and fails without the change.
+- After it: every test that reaches sets, both strict lanes (96 and 103 pass); `fast` whole on the final engine, exit 0, 2475 pass. **`authority` was not run again as a whole: this is a failed gate with a focused
+  correction, not a clean authority run.**
+- Measured costs of the 43 new tests were added: 305 of 3198 (9.5%) have none. Not run: race lanes beyond the named tests, root-qualify, qualify.
