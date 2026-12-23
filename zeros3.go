@@ -30788,19 +30788,20 @@ func (f storeFormat) sealEligible() bool {
 // durable journal bytes exist it seals them, preferring to stop at the
 // published namespace checkpoint when that covers min bytes or more (an open
 // then reads no sealed byte beyond the segment digests), else at the durable
-// end. It publishes no checkpoint of its own: an uncovered sealed prefix is
-// replayed through the segments, every block checked. It always retries a
-// deferred retirement. Stores that are not seal-eligible and grouped journals
-// are left alone.
+// end. A store that folds ends a segment at the checkpoint in any case, and
+// does not leave min bytes or more behind it unsealed. It publishes no
+// checkpoint of its own: an uncovered sealed prefix is replayed through the
+// segments, every block checked. It always retries a deferred retirement.
+// Stores that are not seal-eligible and grouped journals are left alone.
 func (s *Store) maintainJournalSeal(min int64) (SealReport, error) {
 	j := s.journal
 	if j == nil || j.log == nil || j.group != nil || !s.formatSnapshot().sealEligible() {
 		return SealReport{Reason: "not sealable"}, nil
 	}
-	sealed := j.log.sealedEnd()
+	sealed, folds := j.log.sealedEnd(), s.formatSnapshot().foldEligible()
 	end, seq := s.journalEnd()
 	s.mu.Lock()
-	if g := s.ns.gen; g != nil && g.meta.Published && g.meta.Offset-sealed >= min {
+	if g := s.ns.gen; g != nil && g.meta.Published && g.meta.Offset-sealed >= min && (!folds || end-g.meta.Offset < min) {
 		end, seq = g.meta.Offset, g.meta.Sequence
 	}
 	s.mu.Unlock()
@@ -32015,23 +32016,46 @@ func (s *Store) foldHistory(rep *FoldReport, any bool) error {
 	if any {
 		save = 1
 		s.foldWait = [2]int64{}
-		if err := s.splitNewest(); err != nil {
-			return err
+		// The newest segment never folds: divide a large one, so that all but
+		// its last foldLag bytes can.
+		if n := len(l.st.Load().segs) - 1; l.st.Load().segs[n].meta.End-l.st.Load().segs[n].meta.Start >= 4*foldLag {
+			if err := s.splitSegment(n, l.st.Load().segs[n].meta.End-foldLag); err != nil {
+				return err
+			}
 		}
 	}
+	s.mu.Lock()
+	building := s.ns.histFrozen != nil // a checkpoint, at an offset yet to be published
+	s.mu.Unlock()
 	barrier := s.foldBarrier()
+	if st := l.st.Load(); barrier > 0 && barrier < st.desc.End {
+		// A checkpoint published after the segment around it was sealed keeps
+		// that segment from folding on either side.
+		i := sort.Search(len(st.segs), func(i int) bool { return st.segs[i].meta.End > barrier })
+		if m := &st.segs[i].meta; !m.Run && m.Start < barrier && m.End-m.Start >= save {
+			if excess, err := s.foldExcess(st); err != nil {
+				return err
+			} else if 3*excess >= st.segs[i].stat.rows {
+				if err := s.splitSegment(i, barrier); err != nil {
+					return err
+				}
+			}
+		}
+	}
 	if barrier != s.foldWaitAt { // the sides hold other segments now
 		s.foldWait, s.foldWaitAt = [2]int64{}, barrier
 	}
 	for side := range 2 {
-		// The segments below the checkpoint and those above it fold apart. One
-		// that holds it inside (sealed by an earlier build) waits for the next
-		// checkpoint, and the newest segment always stays.
+		// The segments below the checkpoint and those above it fold apart, and
+		// the newest segment always stays. Above it nothing folds while the next
+		// checkpoint is being built: that one could bind an offset inside a run.
 		st := l.st.Load()
 		lo, hi := 0, len(st.segs)-1
 		below := sort.Search(hi, func(i int) bool { return st.segs[i].meta.End > barrier })
 		if side == 0 {
-			hi = below
+			hi = min(hi, below)
+		} else if building {
+			break
 		} else {
 			for lo = below; lo < hi && st.segs[lo].meta.Start < barrier; lo++ {
 			}
@@ -32069,43 +32093,42 @@ func (s *Store) foldHistory(rep *FoldReport, any bool) error {
 		if err := s.foldRange(rep, st, i, hi, plan); err != nil {
 			return err
 		}
-		s.foldWait = [2]int64{}
+		s.foldWait[side] = 0
 	}
 	return nil
 }
 
-// splitNewest divides the newest segment, which never folds, so that an
-// explicit fold reaches all of a large one but its last foldLag bytes.
-func (s *Store) splitNewest() error {
+// splitSegment divides dense segment n at the first frame boundary at or after
+// cut.
+func (s *Store) splitSegment(n int, cut int64) error {
 	l := s.journal.log
 	st := l.st.Load()
-	n := len(st.segs) - 1
 	old := st.segs[n].meta
-	if old.End-old.Start < 4*foldLag {
-		return nil
-	}
 	d := *st.desc
-	d.Segs = slices.Clone(d.Segs[:n])
-	segs := slices.Clone(st.segs[:n])
+	metas, segs := []sealSegMeta{}, []*sealSegRef{}
 	dir := filepath.Join(l.dir, journalHistoryDir)
 	for at, seq := old.Start, old.FirstSeq-1; at < old.End; {
-		cut := old.End
+		to := old.End
 		if at == old.Start {
-			cut -= foldLag
+			to = cut
 		}
 		unused := &sealHasher{block: d.HashBlock, h: sha256.New()} // the prefix hashes stand
-		m, stat, err := s.writeSealSegment(dir, d.Store, at, seq, cut, old.End, unused)
+		m, stat, err := s.writeSealSegment(dir, d.Store, at, seq, to, old.End, unused)
 		if err != nil {
 			return err
 		}
-		d.Segs = append(d.Segs, m)
+		metas = append(metas, m)
 		segs = append(segs, &sealSegRef{meta: m, path: filepath.Join(dir, m.name()), stat: stat})
 		at, seq = m.End, m.LastSeq
 	}
-	if len(segs) == n+1 {
-		return nil // one frame: the same segment again
+	if len(segs) == 1 {
+		return nil // the same segment again
 	}
-	return s.replaceSegments(&d, segs)
+	d.Segs = slices.Concat(d.Segs[:n], metas, d.Segs[n+1:])
+	if err := s.replaceSegments(&d, slices.Concat(st.segs[:n], segs, st.segs[n+1:])); !errors.Is(err, errFoldBusy) {
+		return err
+	}
+	return nil // the next pass, and removeSealDebris takes the pieces
 }
 
 // foldRange replaces st.segs[lo:hi] with the run that plan describes.

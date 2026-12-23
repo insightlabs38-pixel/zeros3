@@ -294,9 +294,31 @@ func TestDF144FoldEquivalence(t *testing.T) {
 					if rep := l.seal(); rep.Fold != nil {
 						runs += rep.Fold.Runs
 					}
-				case 3:
+				case 3: // half of them with seals while the checkpoint is built
 					l.keep()
+					if i%2 == 0 {
+						testHook = func(p string) {
+							if p != hookNamespaceFrozen {
+								return
+							}
+							testHook = nil
+							for j := range 90 {
+								l.step(10000 + i*100 + j)
+								if j%40 == 39 {
+									l.seal()
+								}
+							}
+						}
+					}
 					l.must(l.s.nsConsolidate(true))
+					testHook = nil
+					l.seal()
+					m, st := l.s.foldBarrier(), l.s.journal.log.st.Load()
+					for _, g := range st.segs[:len(st.segs)-1] {
+						if g.meta.Start < m && m < g.meta.End && (g.meta.Run || m-g.meta.Start > 20<<10) {
+							t.Fatalf("the checkpoint at %d lies inside %s", m, g.meta.name())
+						}
+					}
 				case 4:
 					l.check(fmt.Sprintf("step %d", i))
 				}
@@ -863,4 +885,174 @@ func FuzzDF144Decode(f *testing.F) {
 			h.readFoldRow(journalRecord{seq: 1, recType: typ, payload: b}, &row)
 		}
 	})
+}
+
+// TestDF144SnapshotBackupHandoff: what copies a store or holds on to its past
+// does not notice folds: a snapshot restores versions whose commits are gone
+// from the journal, a backup and a prepared handoff taken between folds are
+// exact, and the owner's lineage goes on.
+func TestDF144SnapshotBackupHandoff(t *testing.T) {
+	df144Small(t, 1<<20)
+	r := newDF22Remote(t)
+	dir, bodies := df38Setup(t, r, "df144", 3, 0)
+	l := newDF144Load(t, 13)
+	l.must(l.s.Close())
+	l.dir = dir
+	l.open()
+	l.log = nil
+	l.keep()
+	for k := range bodies {
+		l.keys[[2]string{"b", k}] = true
+	}
+	churn := func() {
+		df144Appends(l, 300)
+		if rep := l.seal(); rep.Fold == nil && rep.Segments > 2 {
+			t.Fatalf("no fold: %+v", rep)
+		}
+	}
+	churn()
+	snapped := map[string][]byte{}
+	for i := range 7 {
+		k := fmt.Sprintf("log/%02d", i)
+		_, b, err := l.s.GetObject("b", k)
+		l.must(err)
+		snapped[k] = b
+	}
+	entries, err := l.s.captureSnapshotEntries("b", "")
+	l.must(err)
+	snap := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), CreatedAt: time.Now().UTC(), SourceBucket: "b", Entries: entries}
+	l.must(l.s.publishSnapshot(snap))
+	churn()
+	churn()
+	l.keep()
+	atBackup := df144Dump(t, l.s, l.keys, true)
+	l.must(l.s.Close())
+
+	art := filepath.Join(t.TempDir(), "backup")
+	df38Backup(t, l.dir, art)
+	if _, err := RemoteBackupVerify(art, true); err != nil {
+		t.Fatal(err)
+	}
+	dst := filepath.Join(t.TempDir(), "D")
+	if _, err := HandoffMove(l.dir, dst, true); err != nil {
+		t.Logf("prepare: %v", err) // a remote store does not move (DF142)
+	}
+	l.open()
+	churn()
+	churn()
+	l.check("source")
+	v, err := l.s.Verify(true)
+	l.must(err)
+	if !v.OK() {
+		t.Fatalf("%+v", v.Issues)
+	}
+	for _, e := range entries { // every body the snapshot names is still there
+		if want, ok := snapped[e.Key]; ok {
+			sha, err := decodeHexSHA256(e.ManifestSHA256)
+			l.must(err)
+			m, _, err := l.s.readManifestSHA(e.ManifestUUID, sha)
+			l.must(err)
+			got, err := l.s.readManifestRange(m, byteRange{0, e.Size - 1})
+			l.must(err)
+			if !bytes.Equal(got, want) {
+				t.Fatalf("snapshot %s: %d bytes, want %d", e.Key, len(got), len(want))
+			}
+		}
+	}
+	l.must(l.s.Close())
+	for _, mode := range []string{remoteRoleReader, "local"} {
+		dest := filepath.Join(t.TempDir(), mode)
+		df38Restore(t, art, dest, mode)
+		open := OpenStore
+		if mode == remoteRoleReader {
+			open = OpenStoreShared
+		}
+		s, err := open(dest)
+		l.must(err)
+		df144Same(t, mode+" restore", df144Dump(t, s, l.keys, true), atBackup)
+		if runs, _ := df144Runs(s); runs == 0 {
+			t.Fatal("the restored history is not folded")
+		}
+		l.must(s.Close())
+	}
+}
+
+// TestDF144Handoff: a store prepared between folds moves exactly.
+func TestDF144Handoff(t *testing.T) {
+	df144Small(t, 1<<20)
+	x := df142Store(t)
+	l := &df144Load{t: t, dir: x.dir, keys: map[[2]string]bool{}, size: map[[2]string]int64{}}
+	l.r = rand.New(rand.NewPCG(144, 14))
+	l.open()
+	l.keep()
+	for _, k := range []string{"k0", "k1", "k2", "k3", "text", "big", "tiny"} {
+		l.keys[[2]string{"b", k}] = true
+	}
+	dst := filepath.Join(t.TempDir(), "D")
+	for range 4 {
+		df144Appends(l, 300)
+		l.seal()
+		if _, err := HandoffMove(l.dir, dst, true); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if r, _ := df144Runs(l.s); r == 0 {
+		t.Fatal("no run")
+	}
+	l.check("source")
+	want := df144Dump(t, l.s, l.keys, true)
+	l.must(l.s.Close())
+	df142Move(t, l.dir, dst)
+	src := l.dir
+	if _, err := OpenStore(src); !errors.Is(err, errHandedOff) {
+		t.Fatalf("the source still opens: %v", err)
+	}
+	l.dir = dst
+	l.open()
+	df144Same(t, "moved", df144Dump(t, l.s, l.keys, true), want)
+	df144Appends(l, 300)
+	l.seal()
+	l.check("moved and folded again")
+	ents, _ := os.ReadDir(filepath.Join(dst, "journal", journalHistoryDir))
+	if _, n := df144Runs(l.s); len(ents) != n {
+		t.Fatalf("%d history files, %d segments: stale prepared files", len(ents), n)
+	}
+	l.must(l.s.Close())
+	x.check(t, dst)
+}
+
+// TestDF144ForkFolded: a fork reads its source over HTTP while the source folds.
+func TestDF144ForkFolded(t *testing.T) {
+	df144Small(t, 1<<20)
+	srv, dir, cfgFor, closeFn := newForkTestServer(t, "b", "dst")
+	defer closeFn()
+	l := newDF144Load(t, 15)
+	l.must(l.s.Close())
+	l.s, l.dir = srv.store, dir
+	l.log = nil
+	l.keep()
+	for range 3 {
+		df144Appends(l, 300)
+		l.seal()
+	}
+	res, err := replicateNamespace(namespaceReplicateConfig{Source: cfgFor("b"), Dest: cfgFor("dst"), DestMustBeAbsent: true})
+	l.must(err)
+	if !res.OK() || res.Replicated != 7 {
+		t.Fatalf("%+v", res)
+	}
+	for i := range 7 {
+		k := fmt.Sprintf("log/%02d", i)
+		_, a, err := l.s.GetObject("b", k)
+		l.must(err)
+		_, b, err := l.s.GetObject("dst", k)
+		l.must(err)
+		if !bytes.Equal(a, b) || int64(len(a)) != l.size[[2]string{"b", k}] {
+			t.Fatalf("%s: %d and %d bytes, want %d", k, len(a), len(b), l.size[[2]string{"b", k}])
+		}
+		l.keys[[2]string{"dst", k}] = true
+	}
+	df144Appends(l, 300)
+	l.seal()
+	l.keep()
+	df144Same(t, "forked", df144Dump(t, l.s, l.keys, true), l.oracle(len(l.log)))
 }
