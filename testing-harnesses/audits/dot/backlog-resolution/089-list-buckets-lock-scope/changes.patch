@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -30440,11 +30440,13 @@
+ // for deterministic ordering, along with their creation times.
+ func (s *Store) ListBuckets() []bucketEntry {
+ 	s.mu.Lock()
+-	defer s.mu.Unlock()
+ 	out := make([]bucketEntry, 0, len(s.buckets))
+ 	for _, b := range s.buckets {
+ 		out = append(out, bucketEntry{name: b.name, createdAt: b.createdAt})
+ 	}
++	// The copied names and timestamps form one namespace snapshot. Sorting
++	// these values does not need to block unrelated namespace operations.
++	s.mu.Unlock()
+ 	sort.Slice(out, func(i, j int) bool { return out[i].name < out[j].name })
+ 	return out
+ }

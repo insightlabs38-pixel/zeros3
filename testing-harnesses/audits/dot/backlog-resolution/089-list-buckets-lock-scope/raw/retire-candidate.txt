@@ -1,0 +1,59 @@
+=== RUN   TestBacklogList89
+=== RUN   TestBacklogList89/32
+    zeros3_backlog_list89_test.go:92: buckets=32 lock_capture_p50=561ns lock_capture_p95=2.493µs removed_sort_p50=2.874µs removed_sort_p95=3.566µs
+    zeros3_backlog_list89_test.go:149: buckets=32 rep=0 op=put calls=40 elapsed=871.848597ms p50=370.379µs p95=1.751547ms p99=2.505562ms max=5.972657ms
+    zeros3_backlog_list89_test.go:149: buckets=32 rep=0 op=head calls=200 elapsed=871.960276ms p50=122.816µs p95=542.24µs p99=1.350571ms max=3.172841ms
+    zeros3_backlog_list89_test.go:149: buckets=32 rep=0 op=get calls=200 elapsed=871.980226ms p50=163.487µs p95=670.91µs p99=1.40626ms max=8.79966ms
+    zeros3_backlog_list89_test.go:149: buckets=32 rep=0 op=list calls=30 elapsed=871.991693ms p50=289.357µs p95=761.22µs p99=907.507µs max=1.178831ms
+    zeros3_backlog_list89_test.go:149: buckets=32 rep=0 op=list calls=30 elapsed=871.9963ms p50=211.209µs p95=623.612µs p99=825.954µs max=900.896µs
+    zeros3_backlog_list89_test.go:149: buckets=32 rep=1 op=put calls=40 elapsed=871.49947ms p50=419.213µs p95=8.963358ms p99=15.335358ms max=32.958409ms
+    zeros3_backlog_list89_test.go:149: buckets=32 rep=1 op=get calls=200 elapsed=872.632292ms p50=202.912µs p95=1.560779ms p99=16.499198ms max=21.708ms
+    zeros3_backlog_list89_test.go:149: buckets=32 rep=1 op=head calls=200 elapsed=872.784242ms p50=157.157µs p95=876.565µs p99=16.978236ms max=37.154155ms
+    zeros3_backlog_list89_test.go:149: buckets=32 rep=1 op=list calls=30 elapsed=872.79615ms p50=350.77µs p95=2.904114ms p99=14.391521ms max=25.082631ms
+    zeros3_backlog_list89_test.go:149: buckets=32 rep=1 op=list calls=30 elapsed=872.800997ms p50=413.635µs p95=2.083508ms p99=3.522133ms max=29.130258ms
+    zeros3_backlog_list89_test.go:149: buckets=32 rep=2 op=put calls=40 elapsed=871.458247ms p50=358.376µs p95=870.911µs p99=961.302µs max=1.688047ms
+    zeros3_backlog_list89_test.go:149: buckets=32 rep=2 op=head calls=200 elapsed=871.733773ms p50=107.652µs p95=437.631µs p99=677.409µs max=1.105031ms
+    zeros3_backlog_list89_test.go:149: buckets=32 rep=2 op=get calls=200 elapsed=871.749807ms p50=137.207µs p95=483.535µs p99=799.438µs max=1.52508ms
+    zeros3_backlog_list89_test.go:149: buckets=32 rep=2 op=list calls=30 elapsed=871.761214ms p50=220.042µs p95=849.384µs p99=1.963783ms max=2.76601ms
+    zeros3_backlog_list89_test.go:149: buckets=32 rep=2 op=list calls=30 elapsed=871.765361ms p50=254.334µs p95=818.006µs p99=1.599898ms max=1.714221ms
+=== RUN   TestBacklogList89/1024
+    zeros3_backlog_list89_test.go:92: buckets=1024 lock_capture_p50=29.464µs lock_capture_p95=324.861µs removed_sort_p50=153.382µs removed_sort_p95=237.709µs
+    zeros3_backlog_list89_test.go:149: buckets=1024 rep=0 op=put calls=40 elapsed=876.357151ms p50=436.205µs p95=8.235908ms p99=8.686964ms max=12.500558ms
+    zeros3_backlog_list89_test.go:149: buckets=1024 rep=0 op=get calls=200 elapsed=876.432124ms p50=162.235µs p95=3.562454ms p99=7.304966ms max=9.108898ms
+    zeros3_backlog_list89_test.go:149: buckets=1024 rep=0 op=head calls=200 elapsed=876.633409ms p50=141.924µs p95=3.382733ms p99=5.093419ms max=13.070234ms
+    zeros3_backlog_list89_test.go:149: buckets=1024 rep=0 op=list calls=30 elapsed=876.648682ms p50=2.242916ms p95=3.505884ms p99=4.003751ms max=4.342944ms
+    zeros3_backlog_list89_test.go:149: buckets=1024 rep=0 op=list calls=30 elapsed=876.653789ms p50=1.793707ms p95=3.764429ms p99=4.020607ms max=13.294824ms
+    zeros3_backlog_list89_test.go:149: buckets=1024 rep=1 op=put calls=40 elapsed=876.013678ms p50=567.598µs p95=7.854246ms p99=8.737776ms max=9.226766ms
+    zeros3_backlog_list89_test.go:149: buckets=1024 rep=1 op=head calls=200 elapsed=876.209064ms p50=131.879µs p95=2.765991ms p99=6.248164ms max=12.535967ms
+    zeros3_backlog_list89_test.go:149: buckets=1024 rep=1 op=get calls=200 elapsed=876.221903ms p50=163.252µs p95=3.19569ms p99=8.020352ms max=12.143585ms
+    zeros3_backlog_list89_test.go:149: buckets=1024 rep=1 op=list calls=30 elapsed=876.23337ms p50=2.060905ms p95=3.479589ms p99=3.949675ms max=6.356643ms
+    zeros3_backlog_list89_test.go:149: buckets=1024 rep=1 op=list calls=30 elapsed=876.249565ms p50=1.86547ms p95=3.131929ms p99=4.111173ms max=5.401524ms
+    zeros3_backlog_list89_test.go:149: buckets=1024 rep=2 op=put calls=40 elapsed=876.314723ms p50=489.079µs p95=5.031074ms p99=5.645934ms max=8.228306ms
+    zeros3_backlog_list89_test.go:149: buckets=1024 rep=2 op=get calls=200 elapsed=876.444219ms p50=185.921µs p95=3.124943ms p99=5.644106ms max=7.625275ms
+    zeros3_backlog_list89_test.go:149: buckets=1024 rep=2 op=head calls=200 elapsed=876.540274ms p50=183.307µs p95=2.843107ms p99=5.574931ms max=7.54532ms
+    zeros3_backlog_list89_test.go:149: buckets=1024 rep=2 op=list calls=30 elapsed=876.552723ms p50=1.900157ms p95=4.108199ms p99=5.078056ms max=5.71324ms
+    zeros3_backlog_list89_test.go:149: buckets=1024 rep=2 op=list calls=30 elapsed=876.55755ms p50=1.848995ms p95=3.20254ms p99=4.516706ms max=4.917923ms
+=== RUN   TestBacklogList89/8192
+    zeros3_backlog_list89_test.go:92: buckets=8192 lock_capture_p50=411.662µs lock_capture_p95=733.639µs removed_sort_p50=1.691377ms removed_sort_p95=2.111241ms
+    zeros3_backlog_list89_test.go:149: buckets=8192 rep=0 op=put calls=40 elapsed=1.922058247s p50=6.628925ms p95=24.275981ms p99=44.984611ms max=144.485245ms
+    zeros3_backlog_list89_test.go:149: buckets=8192 rep=0 op=head calls=200 elapsed=1.922501757s p50=88.063µs p95=19.329274ms p99=35.977518ms max=66.983742ms
+    zeros3_backlog_list89_test.go:149: buckets=8192 rep=0 op=get calls=200 elapsed=1.922518242s p50=92.46µs p95=20.643386ms p99=35.476415ms max=68.802495ms
+    zeros3_backlog_list89_test.go:149: buckets=8192 rep=0 op=list calls=30 elapsed=1.922529719s p50=13.810139ms p95=25.693204ms p99=25.717576ms max=27.039653ms
+    zeros3_backlog_list89_test.go:149: buckets=8192 rep=0 op=list calls=30 elapsed=1.922534256s p50=13.039247ms p95=19.366552ms p99=27.893488ms max=173.263446ms
+    zeros3_backlog_list89_test.go:149: buckets=8192 rep=1 op=put calls=40 elapsed=1.656087028s p50=8.075646ms p95=27.810694ms p99=27.901521ms max=33.093228ms
+    zeros3_backlog_list89_test.go:149: buckets=8192 rep=1 op=get calls=200 elapsed=1.656213609s p50=118.91µs p95=14.844215ms p99=31.058904ms max=39.363846ms
+    zeros3_backlog_list89_test.go:149: buckets=8192 rep=1 op=head calls=200 elapsed=1.65622746s p50=95.394µs p95=19.333892ms p99=26.515115ms max=39.871133ms
+    zeros3_backlog_list89_test.go:149: buckets=8192 rep=1 op=list calls=30 elapsed=1.656238216s p50=12.656509ms p95=18.52477ms p99=19.215533ms max=19.402856ms
+    zeros3_backlog_list89_test.go:149: buckets=8192 rep=1 op=list calls=30 elapsed=1.656243144s p50=11.517147ms p95=16.651599ms p99=16.731559ms max=21.951609ms
+    zeros3_backlog_list89_test.go:149: buckets=8192 rep=2 op=put calls=40 elapsed=1.829323919s p50=3.939068ms p95=29.282887ms p99=32.206061ms max=49.532864ms
+    zeros3_backlog_list89_test.go:149: buckets=8192 rep=2 op=head calls=200 elapsed=1.829427605s p50=92.7µs p95=18.210673ms p99=29.414107ms max=36.871051ms
+    zeros3_backlog_list89_test.go:149: buckets=8192 rep=2 op=get calls=200 elapsed=1.829444521s p50=91.628µs p95=16.358294ms p99=34.501265ms max=38.479803ms
+    zeros3_backlog_list89_test.go:149: buckets=8192 rep=2 op=list calls=30 elapsed=1.829458172s p50=13.751292ms p95=20.728624ms p99=26.955405ms max=28.188804ms
+    zeros3_backlog_list89_test.go:149: buckets=8192 rep=2 op=list calls=30 elapsed=1.829465383s p50=14.850164ms p95=19.016882ms p99=20.171446ms max=77.357267ms
+--- PASS: TestBacklogList89 (10.98s)
+    --- PASS: TestBacklogList89/32 (2.63s)
+    --- PASS: TestBacklogList89/1024 (2.67s)
+    --- PASS: TestBacklogList89/8192 (5.68s)
+=== RUN   TestBacklogList89Mutation
+--- PASS: TestBacklogList89Mutation (0.00s)
+PASS
