@@ -1,0 +1,57 @@
+=== RUN   TestBacklogCommit173
+=== RUN   TestBacklogCommit173/1/0/0s
+    zeros3_backlog_commit173_test.go:96: writers=1 rep=0 requested_window=0s PUTs=128 durable_groups=128 wall=948.765689ms CPU=496.411ms p50_ns=1513306 p95_ns=26632088 p99_ns=63584616
+=== RUN   TestBacklogCommit173/1/0/100µs
+    zeros3_backlog_commit173_test.go:96: writers=1 rep=0 requested_window=100µs PUTs=128 durable_groups=128 wall=509.071924ms CPU=88.534ms p50_ns=2484964 p95_ns=3931904 p99_ns=7321771
+=== RUN   TestBacklogCommit173/1/0/300µs
+    zeros3_backlog_commit173_test.go:96: writers=1 rep=0 requested_window=300µs PUTs=128 durable_groups=128 wall=497.544945ms CPU=76.244ms p50_ns=2403821 p95_ns=4781363 p99_ns=6806428
+=== RUN   TestBacklogCommit173/1/1/100µs
+    zeros3_backlog_commit173_test.go:96: writers=1 rep=1 requested_window=100µs PUTs=128 durable_groups=128 wall=492.967479ms CPU=79.915ms p50_ns=2498875 p95_ns=3937683 p99_ns=7447375
+=== RUN   TestBacklogCommit173/1/1/300µs
+    zeros3_backlog_commit173_test.go:96: writers=1 rep=1 requested_window=300µs PUTs=128 durable_groups=128 wall=882.573513ms CPU=452.378ms p50_ns=2692608 p95_ns=34155167 p99_ns=50362781
+=== RUN   TestBacklogCommit173/1/1/0s
+    zeros3_backlog_commit173_test.go:96: writers=1 rep=1 requested_window=0s PUTs=128 durable_groups=128 wall=349.136513ms CPU=70.467ms p50_ns=1380285 p95_ns=2353401 p99_ns=4007674
+=== RUN   TestBacklogCommit173/2/0/0s
+    zeros3_backlog_commit173_test.go:96: writers=2 rep=0 requested_window=0s PUTs=256 durable_groups=256 wall=381.237587ms CPU=139.107ms p50_ns=1498038 p95_ns=4961255 p99_ns=8520753
+=== RUN   TestBacklogCommit173/2/0/100µs
+    zeros3_backlog_commit173_test.go:96: writers=2 rep=0 requested_window=100µs PUTs=256 durable_groups=128 wall=457.418421ms CPU=67.616ms p50_ns=2342514 p95_ns=2972000 p99_ns=6121458
+=== RUN   TestBacklogCommit173/2/0/300µs
+    zeros3_backlog_commit173_test.go:96: writers=2 rep=0 requested_window=300µs PUTs=256 durable_groups=251 wall=1.024907571s CPU=610.149ms p50_ns=3633756 p95_ns=24125441 p99_ns=50516341
+=== RUN   TestBacklogCommit173/2/1/100µs
+    zeros3_backlog_commit173_test.go:96: writers=2 rep=1 requested_window=100µs PUTs=256 durable_groups=129 wall=597.539928ms CPU=137.572ms p50_ns=2736000 p95_ns=5944114 p99_ns=32205774
+=== RUN   TestBacklogCommit173/2/1/300µs
+    zeros3_backlog_commit173_test.go:96: writers=2 rep=1 requested_window=300µs PUTs=256 durable_groups=132 wall=529.841246ms CPU=95.703ms p50_ns=2683561 p95_ns=4578023 p99_ns=6167982
+=== RUN   TestBacklogCommit173/2/1/0s
+    zeros3_backlog_commit173_test.go:96: writers=2 rep=1 requested_window=0s PUTs=256 durable_groups=256 wall=346.95636ms CPU=109.984ms p50_ns=1356350 p95_ns=5093598 p99_ns=7611604
+=== RUN   TestBacklogCommit173/4/0/0s
+    zeros3_backlog_commit173_test.go:96: writers=4 rep=0 requested_window=0s PUTs=512 durable_groups=283 wall=1.084011539s CPU=945.624ms p50_ns=3031456 p95_ns=36273241 p99_ns=64894922
+=== RUN   TestBacklogCommit173/4/0/100µs
+    zeros3_backlog_commit173_test.go:96: writers=4 rep=0 requested_window=100µs PUTs=512 durable_groups=221 wall=626.411863ms CPU=180.65ms p50_ns=2538166 p95_ns=8947352 p99_ns=30807153
+=== RUN   TestBacklogCommit173/4/0/300µs
+    zeros3_backlog_commit173_test.go:96: writers=4 rep=0 requested_window=300µs PUTs=512 durable_groups=168 wall=486.663185ms CPU=85.859ms p50_ns=2511240 p95_ns=3701264 p99_ns=4554027
+=== RUN   TestBacklogCommit173/4/1/100µs
+    zeros3_backlog_commit173_test.go:96: writers=4 rep=1 requested_window=100µs PUTs=512 durable_groups=205 wall=850.961889ms CPU=647.959ms p50_ns=2779892 p95_ns=19243343 p99_ns=33295519
+=== RUN   TestBacklogCommit173/4/1/300µs
+    zeros3_backlog_commit173_test.go:96: writers=4 rep=1 requested_window=300µs PUTs=512 durable_groups=162 wall=525.699326ms CPU=118.878ms p50_ns=2550770 p95_ns=4783880 p99_ns=13135677
+=== RUN   TestBacklogCommit173/4/1/0s
+    zeros3_backlog_commit173_test.go:96: writers=4 rep=1 requested_window=0s PUTs=512 durable_groups=301 wall=364.288929ms CPU=103.072ms p50_ns=1741438 p95_ns=3795326 p99_ns=5207761
+--- PASS: TestBacklogCommit173 (11.95s)
+    --- PASS: TestBacklogCommit173/1/0/0s (1.03s)
+    --- PASS: TestBacklogCommit173/1/0/100µs (0.55s)
+    --- PASS: TestBacklogCommit173/1/0/300µs (0.52s)
+    --- PASS: TestBacklogCommit173/1/1/100µs (0.52s)
+    --- PASS: TestBacklogCommit173/1/1/300µs (0.95s)
+    --- PASS: TestBacklogCommit173/1/1/0s (0.39s)
+    --- PASS: TestBacklogCommit173/2/0/0s (0.42s)
+    --- PASS: TestBacklogCommit173/2/0/100µs (0.48s)
+    --- PASS: TestBacklogCommit173/2/0/300µs (1.15s)
+    --- PASS: TestBacklogCommit173/2/1/100µs (0.65s)
+    --- PASS: TestBacklogCommit173/2/1/300µs (0.56s)
+    --- PASS: TestBacklogCommit173/2/1/0s (0.37s)
+    --- PASS: TestBacklogCommit173/4/0/0s (1.17s)
+    --- PASS: TestBacklogCommit173/4/0/100µs (0.70s)
+    --- PASS: TestBacklogCommit173/4/0/300µs (0.52s)
+    --- PASS: TestBacklogCommit173/4/1/100µs (0.96s)
+    --- PASS: TestBacklogCommit173/4/1/300µs (0.57s)
+    --- PASS: TestBacklogCommit173/4/1/0s (0.40s)
+PASS
