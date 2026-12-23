@@ -189,3 +189,5 @@
 - Independent 100 [exact sub-block volume patches](backlog-resolution/100-subblock-volume-patch-economics/README.md) held F46: three actual clean ext4 changes, exact physical native patch record restore; metadata-only 26–44% smaller but just 609/398 bytes saved; actual large file update 545B. No new volume root/format or implied guest write trace. 45 accepted independent native patches plus producer library; no cumulative work.
 
 - Independent 101 [static/LZRC hybrid frame coding](backlog-resolution/101-static-lzrc-hybrid-program/README.md) held DF135: native actual frame incumbent, exact operations and original target bytes; small 0.07–1.34% best gains with material source decode regression. No format adoption or cumulative work.
+
+- Independent 102 [exact delta-shell price](backlog-resolution/102-fixed-delta-shell-price/README.md) held MA64-03: native exact marshal oracle and identical four-source plan/record identities, 57.2% less allocation at 4,096 pieces, unstable total planner timing; no native or cumulative change. 45 accepted independent patches plus producer library unchanged.

@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -121291,19 +121291,37 @@
+ 			g.cprog[id] = rgProgDeflate // what an option is priced as; publication may recode it (DF29), where that pays
+ 		}
+ 	}
+-	rec := authRecord{SHA: nd.sha, Size: nd.size, Gen: 1, Form: authFormDelta, Depth: 1, Sketch: make([]uint64, 16), Pieces: ps}
+-	for _, b := range o.bases {
+-		rec.Bases = append(rec.Bases, xdBaseRef{g.nodes[b].sha, g.nodes[b].size})
+-	}
+-	b, err := rec.marshal()
++	// This is only the exact byte price of a fixed-shape delta record.
++	// It never publishes a record or relaxes the real marshal/CRC checks.
++	n, err := g.deltaShellMetaSize(nd, o, ps)
+ 	if err != nil {
+ 		return err
+ 	}
+-	o.meta = g.roundMeta(int64(len(b)))
++	o.meta = g.roundMeta(n)
+ 	o.write += o.meta
+ 	return nil
+ }
+ 
++// deltaShellMetaSize counts the same byte sequence as authRecord.marshal for
++// the planner's fixed delta shell (generation 1, depth 1, 16 sketch words).
++// Lengths use their exact unsigned varint width, including the existing
++// marshal gate and CRC field. No persisted record is made here.
++func (g *rgGraph) deltaShellMetaSize(nd *rgNode, o *rgOpt, ps []authPiece) (int64, error) {
++	if nd.size < 1 || len(o.bases) > xdMaxBases || len(ps) > authMaxPieces {
++		return 0, errAuthLimit
++	}
++	width := func(v uint64) int64 { return int64((bits.Len64(v|1) + 6) / 7) }
++	n := int64(len(authMagic) + 3 + sha256.Size + 1 + 1 + 16*8 + 1 + 4)
++	n += width(uint64(nd.size)) + width(uint64(len(ps)))
++	for _, b := range o.bases {
++		n += sha256.Size + width(uint64(g.nodes[b].size))
++	}
++	for _, p := range ps {
++		n += sha256.Size + width(uint64(p.Len))
++	}
++	return n, nil
++}
++
+ // Limit the live payload and the number of index entries. Larger plans
+ // continue to use the deterministic re-encoder without staged scratch.
+ const rgDeltaPlanBudget = 4 << 20

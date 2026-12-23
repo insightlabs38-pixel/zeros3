@@ -1,0 +1,40 @@
+=== RUN   TestBacklogDelta102Shell
+=== RUN   TestBacklogDelta102Shell/1
+    zeros3_backlog_delta102_test.go:113: pieces=1 mode=loose trials=4096 exact_meta=4096 alloc_bytes_per=1488.0 allocs_per=12.0 elapsed=10.109454ms cpu=15.268ms
+    zeros3_backlog_delta102_test.go:113: pieces=1 mode=grouped trials=4096 exact_meta=400 alloc_bytes_per=1488.0 allocs_per=12.0 elapsed=12.126903ms cpu=15.11ms
+    zeros3_backlog_delta102_test.go:113: pieces=1 mode=raw-record-price trials=4096 exact_meta=350 alloc_bytes_per=1488.0 allocs_per=12.0 elapsed=11.124023ms cpu=10.454ms
+=== RUN   TestBacklogDelta102Shell/32
+    zeros3_backlog_delta102_test.go:113: pieces=32 mode=loose trials=128 exact_meta=4096 alloc_bytes_per=20632.0 allocs_per=115.0 elapsed=8.76639ms cpu=9.683ms
+    zeros3_backlog_delta102_test.go:113: pieces=32 mode=grouped trials=128 exact_meta=1456 alloc_bytes_per=20632.0 allocs_per=115.0 elapsed=6.481043ms cpu=7.158ms
+    zeros3_backlog_delta102_test.go:113: pieces=32 mode=raw-record-price trials=128 exact_meta=1404 alloc_bytes_per=20632.0 allocs_per=115.0 elapsed=7.235042ms cpu=7.857ms
+=== RUN   TestBacklogDelta102Shell/128
+    zeros3_backlog_delta102_test.go:113: pieces=128 mode=loose trials=32 exact_meta=8192 alloc_bytes_per=80856.0 allocs_per=410.0 elapsed=6.79751ms cpu=8.046ms
+    zeros3_backlog_delta102_test.go:113: pieces=128 mode=grouped trials=32 exact_meta=4728 alloc_bytes_per=80856.0 allocs_per=410.0 elapsed=6.946221ms cpu=7.755ms
+    zeros3_backlog_delta102_test.go:113: pieces=128 mode=raw-record-price trials=32 exact_meta=4669 alloc_bytes_per=80856.0 allocs_per=410.0 elapsed=6.747651ms cpu=7.535ms
+=== RUN   TestBacklogDelta102Shell/512
+    zeros3_backlog_delta102_test.go:113: pieces=512 mode=loose trials=8 exact_meta=20480 alloc_bytes_per=340248.0 allocs_per=1571.0 elapsed=11.444487ms cpu=12.402ms
+    zeros3_backlog_delta102_test.go:113: pieces=512 mode=grouped trials=8 exact_meta=17811 alloc_bytes_per=340248.0 allocs_per=1571.0 elapsed=7.781402ms cpu=8.915ms
+    zeros3_backlog_delta102_test.go:113: pieces=512 mode=raw-record-price trials=8 exact_meta=17725 alloc_bytes_per=340248.0 allocs_per=1571.0 elapsed=7.950042ms cpu=9.208ms
+=== RUN   TestBacklogDelta102Shell/1024
+    zeros3_backlog_delta102_test.go:113: pieces=1024 mode=loose trials=4 exact_meta=36864 alloc_bytes_per=666472.0 allocs_per=3114.0 elapsed=8.204307ms cpu=8.984ms
+    zeros3_backlog_delta102_test.go:113: pieces=1024 mode=grouped trials=4 exact_meta=35254 alloc_bytes_per=666472.0 allocs_per=3114.0 elapsed=5.973245ms cpu=6.771ms
+    zeros3_backlog_delta102_test.go:113: pieces=1024 mode=raw-record-price trials=4 exact_meta=35133 alloc_bytes_per=666472.0 allocs_per=3114.0 elapsed=7.127909ms cpu=7.861ms
+=== RUN   TestBacklogDelta102Shell/4096
+    zeros3_backlog_delta102_test.go:113: pieces=4096 mode=loose trials=3 exact_meta=143360 alloc_bytes_per=1198952.0 allocs_per=3119.0 elapsed=8.635894ms cpu=9.252ms
+    zeros3_backlog_delta102_test.go:113: pieces=4096 mode=grouped trials=3 exact_meta=139910 alloc_bytes_per=1198952.0 allocs_per=3119.0 elapsed=6.449715ms cpu=6.625ms
+    zeros3_backlog_delta102_test.go:113: pieces=4096 mode=raw-record-price trials=3 exact_meta=139581 alloc_bytes_per=1198952.0 allocs_per=3119.0 elapsed=6.171931ms cpu=6.568ms
+--- PASS: TestBacklogDelta102Shell (0.30s)
+    --- PASS: TestBacklogDelta102Shell/1 (0.04s)
+    --- PASS: TestBacklogDelta102Shell/32 (0.03s)
+    --- PASS: TestBacklogDelta102Shell/128 (0.02s)
+    --- PASS: TestBacklogDelta102Shell/512 (0.03s)
+    --- PASS: TestBacklogDelta102Shell/1024 (0.03s)
+    --- PASS: TestBacklogDelta102Shell/4096 (0.03s)
+=== RUN   TestBacklogDelta102Plan
+    zeros3_backlog_delta102_test.go:180: plan identity=6dde98e68a6aa353cc3c7b4f45fa1f3c2cfd7d32fd35cf7fe2b11ab6698195b2 wall=681.737389ms cpu=1.006254s stable={"Nodes":4,"Options":17,"Components":164,"Encodes":13,"Applied":3,"Failed":0,"Planned":{"name":"global","bytes":1721880,"component_bytes":1718566,"meta_bytes":3314,"logical_component_bytes":5847982,"components":68,"cold_4k_us":1546.26908125,"cold_64k_us":2540.4233,"sparse_us":2043.346190625,"whole_us":27616.7205,"records_4k":2.53125,"decoded_4k":130764.25,"max_depth":2,"mean_depth":1.25,"max_fanout":2,"deltas":3,"local_deltas":3,"reps":0,"pins":1,"cdc":0,"required_nodes":4,"write_bytes":1719570,"objective":1893837,"survivor_bytes":1721880,"survivors":4,"survivor_pinned":0},"Changes":[{"sha256":"4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e","key":"series/00","from":"cdc","to":"delta-local32","bases":["d99faaf941f7"],"depth":1,"status":"done"},{"sha256":"ac075a856bbfe0e90761579a3a24b75cf796012e32b411b8603e64f869d4a741","key":"series/02","from":"cdc","to":"delta-local32","bases":["4d4a1dfb12f6"],"depth":2,"status":"done"},{"sha256":"fbbb96f71046b11e01d81134257bb0abead33dd1b59a99dd5d1a737e61d2316c","key":"series/03","from":"cdc","to":"delta-local32","bases":["4d4a1dfb12f6","d99faaf941f7"],"depth":2,"status":"done"}]}
+    zeros3_backlog_delta102_test.go:201: record series/00 form=3 digest=ad4d677b794472be8cf9bab44f9269808f611c8000bae904a3347794c8e9d2f9
+    zeros3_backlog_delta102_test.go:201: record series/01 form=1 digest=ea3c3bcb391a91520876b095a200427dce03e68d1539e0e275b37a290eed4cec
+    zeros3_backlog_delta102_test.go:201: record series/02 form=3 digest=e4f1ca52d7b43014da39d7e1735730beb0b83ae4850d3ff85312e4ef8d0ee68c
+    zeros3_backlog_delta102_test.go:201: record series/03 form=3 digest=5c61f951cc9c49d516c2d9c3ee30ca6cf77937d76bde4525007fb33ef4c9f57b
+--- PASS: TestBacklogDelta102Plan (0.83s)
+PASS
