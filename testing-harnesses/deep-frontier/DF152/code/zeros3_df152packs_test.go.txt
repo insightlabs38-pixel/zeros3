@@ -71,7 +71,7 @@ func TestDF152Packs(t *testing.T) {
 		for _, x := range top {
 			saved += x[1]
 		}
-		in, gain := repeatGroup(costs, dead, size, fix)
+		in, gain := repeatGroup(costs, dead, size, fix, nil)
 		fmt.Printf("  sketch: repeats %.0f KB, group %v gain %.0f\n", saved/1e3, in, gain)
 		p, r, l, _ := df152Canon(t, s)
 		fmt.Printf("  canonical pack %d + rec %d KB for %d KB kept\n", p/1000, r/1000, l/1000)

@@ -129,47 +129,47 @@ import (
 //    51246    Store locking and safe offline GC
 //    51596    Offline compaction (`zeros3 compact`)
 //    53371    Pack reclamation and repacking (`zeros3 repack`)
-//    55735    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    56195    Online maintenance: epochs, pins, live GC and repack (B4)
-//    60851    Optimization scheduling: dirty families, bounded slices (DF27)
-//    61510    Physical tiers: status and pack movement (`zeros3 tier`)
-//    62422    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    63689    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    68159    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    71478    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    72683    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    73683    Delta sync client, credentials, and parallel transfer
-//    78513    Bulk logical-chunk transport (v2)
-//    79454    Recursive directory sync
-//    80419    Remote replication (`zeros3 replicate`)
-//    81801    Peer-assisted corruption repair (`zeros3 repair`)
-//    82787    Namespace (prefix/bucket) replication
-//    85718    Copy-on-write namespace fork (`zeros3 fork`)
-//    85926    Snapshots and restore
-//    88615    Structural diff and inspect (introspection)
-//    89183    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//    89883    Bundles read in place, tar streams, online export (DF151)
-//    93464    Portable snapshot bundles (`zeros3 bundle`)
-//    95427    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    96307    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   116395    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   130501    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   139087    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   140184    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   141323    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   142760    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   143997    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   145452    Verified decoded-window cache (B9)
-//   148225    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   149570    Windowed and estimated similarity deltas (extracted dcore)
-//   152250    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   160437    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   166709    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   168930    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   173607    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   175927    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   180674    CLI dispatch, HTTP server/startup, and main
-//   201362    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//    55901    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    56361    Online maintenance: epochs, pins, live GC and repack (B4)
+//    61054    Optimization scheduling: dirty families, bounded slices (DF27)
+//    61713    Physical tiers: status and pack movement (`zeros3 tier`)
+//    62625    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    63892    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    68362    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    71681    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    72886    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    73886    Delta sync client, credentials, and parallel transfer
+//    78716    Bulk logical-chunk transport (v2)
+//    79657    Recursive directory sync
+//    80622    Remote replication (`zeros3 replicate`)
+//    82004    Peer-assisted corruption repair (`zeros3 repair`)
+//    82990    Namespace (prefix/bucket) replication
+//    85921    Copy-on-write namespace fork (`zeros3 fork`)
+//    86129    Snapshots and restore
+//    88818    Structural diff and inspect (introspection)
+//    89386    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//    90086    Bundles read in place, tar streams, online export (DF151)
+//    93667    Portable snapshot bundles (`zeros3 bundle`)
+//    95630    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    96510    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   116598    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   130704    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   139483    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   140580    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   141719    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   143156    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   144393    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   145848    Verified decoded-window cache (B9)
+//   148621    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   149966    Windowed and estimated similarity deltas (extracted dcore)
+//   152646    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   160833    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   167105    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   169326    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   174003    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   176323    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   181070    CLI dispatch, HTTP server/startup, and main
+//   201758    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -54959,22 +54959,26 @@ func (c *ctxCover) complete() bool {
 }
 
 // Records that repeat one another get a pack of their own (DF152). A constructed reference (section 4b4) has one scale, one context
-// and a bounded size for its whole pack, so families that share a pack dilute each other: the kept content of thirteen collections
-// took 8.3 MB as one pack and 6.2 as a pack per family. The optimizer prices what a family shares as stored once, which holds only
-// if the family is packed so. Families are found in the bytes: records are taken in order, and one joins those that hold an eighth
-// of its sampled windows. Names and keys play no part.
+// and a bounded size for its whole pack, so families that share a pack dilute each other: three releases of thirteen collections
+// took 11.2 MB as one pack and 7.1 MB as a pack per family. The optimizer prices what a family shares as stored once (rgShare),
+// which holds only if the family is packed so.
+//
+// Families are found in the bytes; names and keys play no part. Every record is read once more, for a sample of its 32-byte
+// windows. It joins the families that hold a quarter of them; then a family below relatedGrow joins the one it shares most with, if
+// that is at least a thirty-second. The result hardly depends on these numbers (7.1 to 7.5 MB over twelve settings).
 const (
-	relatedMin   = 1 << 20 // content that earns a pack
-	relatedLevel = 7       // one window in 2^level is sampled, fewer when that is more than relatedPrints
-	relatedShare = 4
+	relatedMin    = 1 << 20 // content that earns a pack
+	relatedGrow   = 4 << 20
+	relatedShare  = 4
+	relatedWeak   = 32
+	relatedLevel  = 7       // one window in 2^level is sampled ...
+	relatedPrints = 1 << 18 // ... or fewer: at most about this many
 )
 
-var (
-	relatedPacks  = os.Getenv("ZEROS3_PACK_FAMILIES") != "off"
-	relatedPrints = 1 << 18
-)
+// relatedPacks is a control for tests: false packs what a rewrite carries together, as before.
+var relatedPacks = true
 
-// relatedRecords splits what a rewrite carries into families of at least relatedMin bytes and the rest, first, each in order.
+// relatedRecords splits what a rewrite carries into the families of at least relatedMin bytes and, first, the rest, each in order.
 func (s *Store) relatedRecords(batch []compactCandidate, enc packEncoding) ([][]compactCandidate, error) {
 	var total int64
 	for _, c := range batch {
@@ -54985,45 +54989,47 @@ func (s *Store) relatedRecords(batch []compactCandidate, enc packEncoding) ([][]
 		return whole, nil
 	}
 	lvl := uint8(relatedLevel)
-	for total>>lvl > int64(relatedPrints) {
+	for total>>lvl > relatedPrints {
 		lvl++
 	}
 	workers := maintWorkers()
 	if enc.fanout != nil {
 		workers = enc.fanout(workers)
 	}
-	family := make([]int32, len(batch))
-	var find func(i int32) int32
-	find = func(i int32) int32 {
+	family := make([]int32, len(batch)) // union-find; a root is its family's first record
+	find := func(i int32) int32 {
 		for family[i] != i {
 			family[i] = family[family[i]]
 			i = family[i]
 		}
 		return i
 	}
-	first := make(map[uint64]int32)
+	prints := make([]int32, len(batch))
+	first := make(map[uint64]int32) // window -> the first record holding it
+	links := map[[2]int32]int32{}   // (first holder, later record) -> windows
 	votes := map[int32]int{}
 	for lo := 0; lo < len(batch); {
 		hi, n := lo, int64(0)
 		for ; hi < len(batch) && hi-lo < stageWindowRecords && (hi == lo || n+batch[hi].size <= stageWindowBytes); hi++ {
 			n += batch[hi].size
 		}
-		prints := make([][]rsFeat, hi-lo)
+		found := make([][]rsFeat, hi-lo)
 		parallelForState(hi-lo, workers, 1, func() *packHandles { return &packHandles{} }, (*packHandles).close, func(h *packHandles, k int) {
 			b, err := s.casReadH(batch[lo+k].sum, nil, h)
 			if err != nil {
 				return // staging judges it
 			}
 			l := lvl
-			prints[k] = rsNorm(rsScan(nil, b, 0, len(b)-rsWindow+1, 0, &l, math.MaxInt), l)
+			found[k] = rsNorm(rsScan(nil, b, 0, len(b)-rsWindow+1, 0, &l, math.MaxInt), l)
 		})
-		for k, fs := range prints {
+		for k, fs := range found {
 			i := int32(lo + k)
-			family[i] = i
+			family[i], prints[i] = i, int32(len(fs))
 			clear(votes)
 			for _, f := range fs {
 				if j, ok := first[f.h]; ok {
 					votes[find(j)]++
+					links[[2]int32{j, i}]++
 				} else {
 					first[f.h] = i
 				}
@@ -55045,7 +55051,44 @@ func (s *Store) relatedRecords(batch []compactCandidate, enc packEncoding) ([][]
 	for i, c := range batch {
 		size[find(int32(i))] += c.size
 	}
-	at, out := map[int32]int{}, [][]compactCandidate{nil}
+	for range 4 { // a small family joins the one it shares most with
+		held, with := map[int32]int32{}, map[int32]map[int32]int32{}
+		for i, n := range prints {
+			held[find(int32(i))] += n
+		}
+		add := func(a, b, n int32) {
+			if with[a] == nil {
+				with[a] = map[int32]int32{}
+			}
+			with[a][b] += n
+		}
+		for l, n := range links {
+			if a, b := find(l[0]), find(l[1]); a != b {
+				add(a, b, n)
+				add(b, a, n)
+			}
+		}
+		joined := false
+		for _, a := range slices.Sorted(maps.Keys(with)) {
+			if find(a) != a || size[a] >= relatedGrow {
+				continue
+			}
+			to, most := int32(-1), int32(0)
+			for b, n := range with[a] {
+				if n > most || n == most && b < to {
+					to, most = b, n
+				}
+			}
+			if b := find(to); b != a && most >= max(2, held[a]/relatedWeak) {
+				family[max(a, b)] = min(a, b)
+				size[min(a, b)], joined = size[a]+size[b], true
+			}
+		}
+		if !joined {
+			break
+		}
+	}
+	at, out := map[int32]int{}, [][]compactCandidate{nil} // out[0]: the rest
 	var rest, most int64
 	largest := 0
 	for i, c := range batch {
@@ -55063,10 +55106,10 @@ func (s *Store) relatedRecords(batch []compactCandidate, enc packEncoding) ([][]
 		}
 		out[k] = append(out[k], c)
 	}
-	if len(out) == 1 || len(out) == 2 && rest < relatedMin {
+	switch {
+	case len(out) == 1 || len(out) == 2 && rest < relatedMin:
 		return whole, nil
-	}
-	if rest < relatedMin/4 { // too little for a pack: it goes with the largest family
+	case rest < relatedMin/4: // too little for a pack: it goes with the largest family
 		out[largest] = append(out[0], out[largest]...)
 		out = out[1:]
 	}
@@ -55212,6 +55255,7 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 			}
 			groups = fam
 		}
+		// A pack that only joins others because they are small stays with them, or it would be split and joined for ever.
 		if t != tierCold && enc.Compress && enc.BlockLog == 0 && len(enc.Prefix) == 0 &&
 			slices.ContainsFunc(doomed, func(u packUsage) bool { return u.tier == t && !u.mergeOnly }) {
 			var err error
@@ -58856,7 +58900,8 @@ func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]stri
 			reclaim = opt.GC && u.fullyDead() || opt.Repack && !u.fullyDead() && c
 			probe = false
 		}
-		if rawOn && !reclaim && !held[id] && u.tier == tierHot && u.LiveRecords > 0 && u.Size < archiveConsolidateBelow {
+		if rawOn && !reclaim && !held[id] && u.tier == tierHot && u.LiveRecords > 0 && u.Size < archiveConsolidateBelow &&
+			!(u.ref && u.LiveLogicalBytes >= relatedMin) { // a family's pack (DF152) grows with its family
 			small = append(small, u)
 		}
 		if !reclaim && !probe {
@@ -59058,20 +59103,21 @@ func maintMergeSmall(st *packState, small, sel []packUsage, rep *MaintReport) []
 // Packs that repeat one another (DF137). A constructed reference (section 4b4) serves one pack, so what a store writes in
 // ordinary releases ends up in packs that each hold their own copy of the same phrases: after six releases of eight
 // collections a joint rewrite took six packs to 65% of their size, dead bytes being half of the difference. Nothing in one
-// pack shows that. A pass therefore
-// keeps a sketch of each sealed pack: the segments of one scale whose hash falls in a fixed sixty-fourth of all hashes, with
-// what the pack's own codings make them cost. A pack never changes, so it is read once per process. Content two packs hold is stored
-// once by the pack that replaces them: its smaller costs are the saving, a lower bound, since near copies are not seen.
+// pack shows that. A pass therefore keeps a sketch of each sealed pack: a sample of the 32-byte windows of its records, each
+// standing for the bytes around it, with what the pack's own codings make those cost. A pack never changes, so it is read once
+// per process. Content two packs hold is stored once by the pack that replaces them: its smaller costs are the saving.
 //
 // Selection starts from all candidates and lets go of the pack that gives least for its size until those left together free at
-// least archiveMinBenefit of what a rewrite reads, dead bytes counted, and each frees a part of its own. So rewriting is bounded
-// by four times what it frees, and a rewritten group holds nothing twice that would select it again. Packs the pass rewrites
-// anyway join the sum for free: a fresh segment is compressed together with the older packs it repeats. A group is one
-// pack in the end (TargetBytes of content), and a pack of half that size is left alone.
+// least archiveMinBenefit of what a rewrite reads, dead bytes counted, each frees a part of its own, and they fit the limits of the
+// pass. So rewriting is bounded by four times what it frees, and a rewritten group holds nothing twice that would select it again.
+// Packs the pass rewrites anyway join the sum for free: a fresh segment is compressed together with the older packs it repeats.
+// What a group holds becomes a pack per family (relatedRecords). A pack of half TargetBytes is left alone.
 const (
-	sketchLevel   = 10       // one window in 1024 (DF152: windows as the optimizer's fingerprints; segments missed near copies)
-	sketchPackMax = 32       // candidates compared, smallest first
-	sketchBytes   = 32 << 20 // content one pass reads for new sketches
+	sketchLevel   = 10        // one window in 1024 (DF152; whole segments, one in 64, missed near copies)
+	sketchPackMax = 128       // candidates compared, smallest first ...
+	sketchContent = 512 << 20 // ... and their content: a sketch is 16 bytes a KiB
+	sketchMerge   = 32        // candidates one pass takes
+	sketchBytes   = 32 << 20  // content one pass reads for new sketches
 
 	sketchMinGain    = 0.10 // least share of its bytes one pack of a group must free
 	sketchMinRepeats = 0.01 // least share of a group that is repeats: dead bytes alone are the business of MaxLivePercent
@@ -59119,7 +59165,7 @@ func (st *packState) sketch(u packUsage, raw float64) (*packSketch, error) {
 		}
 		lvl := uint8(sketchLevel)
 		for _, f := range rsNorm(rsScan(nil, data, 0, len(data)-rsWindow+1, 0, &lvl, math.MaxInt), lvl) {
-			found[i] = append(found[i], sketchSeg{f.h, int32(i), float32(per * (1 << sketchLevel))})
+			found[i] = append(found[i], sketchSeg{f.h, int32(i), float32(math.Round(per*(1<<sketchLevel)*16) / 16)}) // sums of sixteenths are exact in any order
 		}
 	})
 	if err := errors.Join(errs...); err != nil {
@@ -59132,68 +59178,100 @@ func (st *packState) sketch(u packUsage, raw float64) (*packSketch, error) {
 	return k, nil
 }
 
+// repeatLimits is what one rewrite may take besides the packs it rewrites anyway.
+type repeatLimits struct {
+	packs       int
+	room, bytes int64   // of content, of pack files
+	content     []int64 // by pack
+}
+
 // repeatGroup returns which of the packs a joint rewrite pays for (fixed ones always stay) and what each frees: its dead
 // bytes and what the others hold as well. costs[i] is pack i's cost by segment, dead[i] and size[i] its dead and all its bytes.
-func repeatGroup(costs []map[uint64]float64, dead, size []int64, fixed []bool) (in []bool, gain []float64) {
-	in, gain = make([]bool, len(costs)), make([]float64, len(costs))
+// Starting from all of them, the pack that gives least for its size leaves until the rest pay and fit (DF152: the limits took the
+// smallest packs before they were compared, so a large pack never met the fresh ones that repeat it).
+func repeatGroup(costs []map[uint64]float64, dead, size []int64, fixed []bool, lim *repeatLimits) (in []bool, gain []float64) {
+	type holder struct {
+		who  int
+		cost float64
+	}
 	n := 0
-	for i := range in {
-		in[i], n = true, n+b2i(!fixed[i])
+	in, gain = make([]bool, len(costs)), make([]float64, len(costs))
+	var read, freed, saved float64
+	var room, bytes int64
+	first, shared, of := map[uint64]holder{}, map[uint64][]holder{}, make([][]uint64, len(costs))
+	for i, m := range costs {
+		in[i], gain[i] = true, float64(dead[i])
+		if !fixed[i] {
+			n++
+			read, freed, bytes = read+float64(size[i]), freed+float64(dead[i]), bytes+size[i]
+			if lim != nil {
+				room += lim.content[i]
+			}
+		}
+		for h, c := range m {
+			if f, ok := first[h]; !ok {
+				first[h] = holder{i, c}
+				continue
+			} else if shared[h] == nil {
+				shared[h] = []holder{f}
+				of[f.who] = append(of[f.who], h)
+			}
+			shared[h] = append(shared[h], holder{i, c})
+			of[i] = append(of[i], h)
+		}
+	}
+	// A segment's whole cost but the largest is saved, so a pack adds its own cost, or the second largest if it holds the largest.
+	count := func(h uint64, sign float64) {
+		a, b, sum := holder{who: -1}, 0.0, 0.0
+		for _, x := range shared[h] {
+			if !in[x.who] {
+				continue
+			}
+			if sum += x.cost; x.cost > a.cost || a.who < 0 {
+				a, b = x, max(b, a.cost)
+			} else {
+				b = max(b, x.cost)
+			}
+		}
+		if a.who < 0 {
+			return
+		}
+		saved += sign * (sum - a.cost)
+		for _, x := range shared[h] {
+			if in[x.who] {
+				if x.who == a.who {
+					gain[x.who] += sign * b
+				} else {
+					gain[x.who] += sign * x.cost
+				}
+			}
+		}
+	}
+	for h := range shared {
+		count(h, 1)
 	}
 	for n > 0 {
-		// For each segment the largest and second largest cost, and who holds the largest: a segment's whole cost but
-		// the largest is saved, so a pack adds its own cost, or the second largest if it holds the largest.
-		type top struct {
-			a, b float64
-			who  int
-		}
-		tops := map[uint64]top{}
-		var saved, freed, read float64
-		for i, m := range costs {
-			if !in[i] {
-				continue
-			}
-			for h, c := range m {
-				t, ok := tops[h]
-				switch {
-				case !ok:
-					t = top{c, 0, i}
-				case c > t.a:
-					t = top{c, t.a, i}
-				default:
-					t.b = max(t.b, c)
-				}
-				if ok {
-					saved += min(c, tops[h].a)
-				}
-				tops[h] = t
-			}
-		}
 		worst, least := -1, math.MaxFloat64
-		for i, m := range costs {
-			if !in[i] {
-				continue
-			}
-			gain[i] = float64(dead[i])
-			for h, c := range m {
-				if t := tops[h]; t.who == i {
-					gain[i] += t.b
-				} else {
-					gain[i] += c
-				}
-			}
-			if fixed[i] {
-				continue
-			}
-			freed, read = freed+float64(dead[i]), read+float64(size[i])
-			if r := gain[i] / float64(size[i]); r < least {
+		for i := range in {
+			if r := gain[i] / float64(size[i]); in[i] && !fixed[i] && r < least {
 				worst, least = i, r
 			}
 		}
-		if least >= sketchMinGain && saved+freed >= archiveMinBenefit*read && saved >= sketchMinRepeats*read {
+		fits := lim == nil || n <= lim.packs && room <= lim.room && bytes <= lim.bytes
+		if fits && least >= sketchMinGain && saved+freed >= archiveMinBenefit*read && saved >= sketchMinRepeats*read {
 			break
 		}
+		for _, h := range of[worst] {
+			count(h, -1)
+		}
 		in[worst], n = false, n-1
+		for _, h := range of[worst] {
+			count(h, 1)
+		}
+		read, freed, bytes = read-float64(size[worst]), freed-float64(dead[worst]), bytes-size[worst]
+		if lim != nil {
+			room -= lim.content[worst]
+		}
 	}
 	return in, gain
 }
@@ -59204,7 +59282,7 @@ func (s *Store) maintMergeRepeats(st *packState, live *liveSet, usages []packUsa
 	}
 	chosen := map[int32]bool{}
 	var group []packUsage
-	fixed, room := 0, opt.TargetBytes
+	fixed, room := 0, 2*opt.TargetBytes // a family becomes a pack of its own (relatedRecords)
 	for _, u := range sel {
 		chosen[u.idx] = true
 		if u.tier == tierHot && !u.fullyDead() && !st.packs[u.idx].open && u.LiveLogicalBytes <= room {
@@ -59222,9 +59300,12 @@ func (s *Store) maintMergeRepeats(st *packState, live *liveSet, usages []packUsa
 	slices.SortStableFunc(others, func(a, b packUsage) int {
 		return cmp.Or(cmp.Compare(a.LiveLogicalBytes, b.LiveLogicalBytes), cmp.Compare(a.ID, b.ID))
 	})
-	most, bytes := sketchPackMax, int64(math.MaxInt64)
+	most, bytes := sketchMerge, int64(math.MaxInt64)
 	if opt.MaxSourcePacks > 0 {
 		most = min(most, opt.MaxSourcePacks-len(sel))
+	}
+	if most <= 0 {
+		return sel
 	}
 	if opt.MaxRewriteBytes > 0 {
 		bytes = opt.MaxRewriteBytes
@@ -59232,11 +59313,15 @@ func (s *Store) maintMergeRepeats(st *packState, live *liveSet, usages []packUsa
 			bytes -= u.Size
 		}
 	}
+	var content int64
 	for _, u := range others {
-		if most > 0 && u.LiveLogicalBytes <= room && u.Size <= bytes {
-			group = append(group, u)
-			most, room, bytes = most-1, room-u.LiveLogicalBytes, bytes-u.Size
+		if len(group)-fixed < sketchPackMax && content+u.LiveLogicalBytes <= sketchContent && u.LiveLogicalBytes <= room && u.Size <= bytes {
+			group, content = append(group, u), content+u.LiveLogicalBytes
 		}
+	}
+	lim := repeatLimits{packs: most, room: room, bytes: bytes, content: make([]int64, len(group))}
+	for i, u := range group {
+		lim.content[i] = u.LiveLogicalBytes
 	}
 	if len(group) == fixed || len(group) < 2 {
 		s.maintSketches = nil
@@ -59277,7 +59362,7 @@ func (s *Store) maintMergeRepeats(st *packState, live *liveSet, usages []packUsa
 		}
 	}
 	s.maintSketches = kept
-	in, gain := repeatGroup(costs, dead, size, fix)
+	in, gain := repeatGroup(costs, dead, size, fix, &lim)
 	n = 0
 	for _, v := range in {
 		n += b2i(v)
@@ -130655,9 +130740,6 @@ type OptimizePolicy struct {
 	Discovery            string                              `json:"discovery"`         // candidate discovery: region (B7) | sketch (B6)
 	AnchorBytes          int                                 `json:"anchor_bytes"`      // windowed bases: bytes per COPY anchor (B7 default 8; 1024 = B6)
 	PackSmall            bool                                `json:"pack_small,omitempty"`
-	PackShare            float64                             `json:"pack_share,omitempty"`
-	PackRead             float64                             `json:"pack_read,omitempty"`
-	PackStale            float64                             `json:"pack_stale,omitempty"`
 	CohortExchange       bool                                `json:"cohort_exchange,omitempty"`
 	JointPlacement       bool                                `json:"joint_placement,omitempty"`
 	CompiledTransforms   bool                                `json:"compiled_transforms,omitempty"`
@@ -130693,6 +130775,7 @@ type OptimizePolicy struct {
 	noPlanCache    bool    // DF24 control: recompute every analysis
 	noWarmVerify   bool    // DF28 control: verify shortlists target by target
 	noProgReuse    bool    // DF53 control: match every selected delta again at apply
+	noPackShare    bool    // DF152 control: price every component alone
 	noRootCand     bool    // DF34 control: discovery without the key's forced root (F18-010)
 	// WorkBudget bounds the content bytes a pass analyses afresh (features, estimates, encodings; 0: no
 	// bound). Work past it is deferred: the pass plans with what it has, and since finished work is cached,
@@ -131031,7 +131114,6 @@ type rgGraph struct {
 	work        int64                  // DF24: content bytes analysed afresh this pass
 	deferred    int                    // DF24: analysis units the work budget deferred
 	zinfo       map[int32]*authZN7Info // DF110: tensor layouts of model-shaped nodes (nil entry: not a model)
-	sunk        []int64                // DF152: by component, stored bytes in a compressed pack while a current form uses it
 	share       *rgShare               // DF152: what kept contents share through their packs' references (nil: nothing)
 	joint       [][]rgJointIn          // DF138: the offers of this pass, each a member's option per entry
 	zn7St       ZN7PlanStats           // DF110: ZN7 options this pass
@@ -131420,11 +131502,7 @@ type rgEval struct {
 	queued                   []bool
 	dep                      []int8
 	depOK                    []bool
-	phrases                  []rgHeld    // DF152: by shared phrase
-	rel                      []int32     // DF152: by component, how many of its phrases another kept one holds
-	through                  []rgThrough // DF152: by component, the reads that pass through it
-	stale                    int64       // DF152: stored bytes of sealed packs the selection stops using
-	relSparse, relWhole      int64       // DF152: what pack references add to first reads (relUS)
+	phrases                  []int32 // DF152: by shared phrase, the kept components holding it
 	evals                    int64
 	tmp                      *rgTouch
 	single                   bool // ablation: single-node moves only
@@ -131466,13 +131544,11 @@ func newRGEvalLive(g *rgGraph, sel []int32, live []bool) *rgEval {
 	e := &rgEval{g: g, sel: make([]int32, n), req: make([]int32, n), ref: slices.Clone(g.ext), users: make([][]int32, n), live: live,
 		metaOf: make([]int64, n), wrOf: make([]int64, n), rc: make([]float64, n), rcOK: make([]bool, n), wh: make([]float64, n), queued: make([]bool, n), dep: make([]int8, n), depOK: make([]bool, n), tmp: newRGTouch()}
 	if g.share != nil {
-		e.phrases, e.rel, e.through = make([]rgHeld, len(g.share.cost)), make([]int32, len(g.cphys)), make([]rgThrough, len(g.cphys))
+		e.phrases = make([]int32, len(g.share.cost))
 	}
 	for c, r := range e.ref {
 		if r > 0 {
 			e.hold(int32(c))
-		} else if g.sunk != nil {
-			e.stale += g.sunk[c]
 		}
 	}
 	for i := range e.sel {
@@ -131489,19 +131565,12 @@ func newRGEvalLive(g *rgGraph, sel []int32, live []bool) *rgEval {
 	for i := range g.nodes {
 		e.dirty, e.queued[i] = append(e.dirty, int32(i)), true
 	}
-	if g.share != nil {
-		by := map[int32]rgThrough{}
-		for i := range g.nodes {
-			e.readThrough(int32(i), 1, by)
-		}
-		e.addReaders(by)
-	}
 	return e
 }
 
 func (e *rgEval) opt(v int32) *rgOpt { return e.g.nodes[v].opts[e.sel[v]] }
 
-// hold and drop charge a component that became, or is no longer, kept: its own bytes and the phrases nothing else kept holds.
+// hold and drop charge a component that became, or is no longer, kept: its own bytes and the phrases no other kept one holds.
 func (e *rgEval) hold(c int32) {
 	h := e.g.share
 	if h == nil {
@@ -131510,17 +131579,9 @@ func (e *rgEval) hold(c int32) {
 	}
 	e.bytes += h.own[c]
 	for _, p := range h.phrases[c] {
-		q := &e.phrases[p]
-		switch q.n++; q.n {
-		case 1:
+		if e.phrases[p]++; e.phrases[p] == 1 {
 			e.bytes += int64(h.cost[p])
-		case 2: // its one holder so far is coded relative to the pack's reference from here on
-			e.addRel(q.xor, 1)
-			fallthrough
-		default:
-			e.addRel(c, 1)
 		}
-		q.xor ^= c
 	}
 }
 
@@ -131532,82 +131593,10 @@ func (e *rgEval) drop(c int32) {
 	}
 	e.bytes -= h.own[c]
 	for _, p := range h.phrases[c] {
-		q := &e.phrases[p]
-		q.xor ^= c
-		switch q.n--; q.n {
-		case 0:
+		if e.phrases[p]--; e.phrases[p] == 0 {
 			e.bytes -= int64(h.cost[p])
-		case 1:
-			e.addRel(q.xor, -1)
-			fallthrough
-		default:
-			e.addRel(c, -1)
 		}
 	}
-}
-
-func (e *rgEval) addRel(c, d int32) {
-	e.rel[c] += d
-	e.relSparse += int64(d) * e.through[c].sparse
-	e.relWhole += int64(d) * e.through[c].whole
-}
-
-// readThrough adds v's reads (d 1) to the whole contents its selection rests on, or takes them away (-1).
-func (e *rgEval) readThrough(v int32, d int64, by map[int32]rgThrough) {
-	nd := e.g.nodes[v]
-	if !nd.live {
-		return
-	}
-	alone := min(1, float64(nd.size)/rgRelReach)
-	sparse, whole := rgRelSparse*alone, rgRelWhole*alone+rgRelByte*float64(nd.size)
-	var walk func(u int32, part int64, left int)
-	walk = func(u int32, part int64, left int) {
-		if e.sel[u] < 0 || left < 0 {
-			return
-		}
-		o := e.opt(u)
-		if len(o.bases) == 0 {
-			if o.chunky {
-				t := by[u]
-				t.sparse += d * int64(8*sparse) / part
-				t.whole += d * int64(8*whole) / part
-				by[u] = t
-			}
-			return
-		}
-		for _, b := range o.bases {
-			walk(b, part*int64(len(o.bases)), left-1)
-		}
-	}
-	walk(v, 1, authHardDepth+1)
-}
-
-func (e *rgEval) addReaders(by map[int32]rgThrough) {
-	h := e.g.share
-	for u, t := range by {
-		if t == (rgThrough{}) {
-			continue
-		}
-		for _, x := range h.parts[u] {
-			q := &e.through[x.c]
-			a, b := t.sparse*x.w, t.whole*x.w
-			q.sparse, q.whole = q.sparse+a, q.whole+b
-			e.relSparse += a * int64(e.rel[x.c])
-			e.relWhole += b * int64(e.rel[x.c])
-		}
-	}
-}
-
-// rgThrough is what first reads of contents would pay if all they read of a whole content (or component) were relative, 1/8 µs
-// (components: 1/8 µs / rgRelUnit, per phrase).
-type rgThrough struct{ sparse, whole int64 }
-
-const rgRelUnit = 1 << 20
-
-type rgHeld struct{ n, xor int32 } // kept components holding a phrase, and their numbers xored: the one left is known at once
-
-func (e *rgEval) relUS() (sparse, whole float64) {
-	return float64(e.relSparse) / (8 * rgRelUnit), float64(e.relWhole) / (8 * rgRelUnit)
 }
 
 func (e *rgEval) addComps(o *rgOpt, d int32) {
@@ -131616,9 +131605,6 @@ func (e *rgEval) addComps(o *rgOpt, d int32) {
 		if d > 0 {
 			if e.ref[c] == 0 {
 				e.hold(c)
-				if e.g.sunk != nil {
-					e.stale -= e.g.sunk[c]
-				}
 				e.writes += e.g.pend(c)
 			}
 			e.ref[c]++
@@ -131626,9 +131612,6 @@ func (e *rgEval) addComps(o *rgOpt, d int32) {
 			e.ref[c]--
 			if e.ref[c] == 0 {
 				e.drop(c)
-				if e.g.sunk != nil {
-					e.stale += e.g.sunk[c]
-				}
 				e.writes -= e.g.pend(c)
 			}
 		}
@@ -131728,37 +131711,11 @@ func (e *rgEval) set(v int32, o int32) {
 		return
 	}
 	e.evals++
-	var by map[int32]rgThrough
-	if e.g.share != nil {
-		by = map[int32]rgThrough{}
-		for _, u := range e.above(v) {
-			e.readThrough(u, -1, by)
-		}
-	}
 	e.setRaw(v, o)
 	if e.surv != nil {
 		e.surv.setRaw(v, o)
 	}
 	e.invalidate(v)
-	if by != nil {
-		for _, u := range e.above(v) {
-			e.readThrough(u, 1, by)
-		}
-		e.addReaders(by)
-	}
-}
-
-// above is v and everything whose selection rests on it.
-func (e *rgEval) above(v int32) []int32 {
-	out := []int32{v}
-	for i := 0; i < len(out); i++ {
-		for _, u := range e.users[out[i]] {
-			if !slices.Contains(out, u) {
-				out = append(out, u)
-			}
-		}
-	}
-	return out
 }
 
 func (e *rgEval) invalidate(v int32) {
@@ -132082,15 +132039,14 @@ func (e *rgEval) retainedBytes() int64 {
 
 func (e *rgEval) objective() float64 {
 	p := e.g.pol
-	j := float64(e.bytes) + p.MigrationWeight*float64(e.writes) + p.PackStale*float64(e.stale)
+	j := float64(e.bytes) + p.MigrationWeight*float64(e.writes)
 	if p.JointPlacement {
 		physical, rewrite := e.projectedPackBytes()
 		j = float64(physical) + p.MigrationWeight*float64(e.writes+rewrite)
 	}
 	if p.ReadWeight > 0 || p.WholeWeight > 0 {
-		rs, rw := e.relUS()
-		j += p.ReadWeight * (e.readSum() + rs)
-		j += p.WholeWeight * (e.wsum + rw)
+		j += p.ReadWeight * e.readSum()
+		j += p.WholeWeight * e.wsum
 	}
 	if e.surv != nil {
 		j += p.SurvivorWeight * float64(e.surv.bytes)
@@ -132106,9 +132062,7 @@ func (e *rgEval) objectiveBelow(limit float64) float64 {
 	if p.JointPlacement || p.ReadWeight <= 0 && p.WholeWeight <= 0 {
 		return e.objective()
 	}
-	fixed := float64(e.bytes) + p.MigrationWeight*float64(e.writes) + p.PackStale*float64(e.stale)
-	rs, rw := e.relUS()
-	fixed += p.ReadWeight*rs + p.WholeWeight*rw
+	fixed := float64(e.bytes) + p.MigrationWeight*float64(e.writes)
 	if e.surv != nil {
 		fixed += p.SurvivorWeight * float64(e.surv.bytes)
 	}
@@ -135532,37 +135486,28 @@ func (g *rgGraph) partition() {
 		g.parts = append(g.parts, byRoot[r])
 	}
 	g.sharePhrases(feats)
-	if g.pol.PackStale > 0 {
-		g.sunk = make([]int64, len(g.cphys))
-		for _, nd := range g.nodes {
-			for _, c := range nd.opts[nd.curOpt].comps {
-				if loc, ok := g.s.packLookup(g.csha[c]); ok && loc.codec != packCodecRaw {
-					g.sunk[c] = int64(loc.stored) + packRecordBytes
-				}
-			}
-		}
-	}
 }
 
-// rgShare prices what kept contents share through the references of their packs (section 4b4). A component's price alone is
-// own plus the cost of its phrases; a phrase is paid once however many kept components hold it.
+// rgShare prices what kept contents share through the references of their packs (section 4b4, DF152). A chunk alone costs what its
+// own coding takes; a second chunk with the same phrases costs little beside it, because maintenance packs a family together
+// (relatedRecords) and stores its phrases once. Priced alone, the whole copies of 11 collections came to two to six times what their
+// packs took. Here a phrase is one of the fingerprints discovery took of both contents, standing for its share of the chunk's
+// bytes, and is paid once however many kept components hold it: a component costs what it adds.
+//
+// Only a plan for size uses it (no read price: the archive profile). There it keeps the bytes with less than half of the deltas, so
+// reads are faster. Under a read price it was measured and gains nothing: a chunk coded relative to its pack takes 1.2 ms more on a
+// first read, twice what a delta takes, and with that priced the best plans equal those that price chunks alone within 4%.
 type rgShare struct {
 	own     []int64   // by component: paid whenever it is kept
 	phrases [][]int32 // by component: phrases at least two components hold
 	cost    []int32   // by phrase
-	parts   map[int32][]rgPart
 }
 
-// rgPart is one component of a whole content: its share of the content's bytes per phrase it holds, in 1/rgRelUnit.
-type rgPart struct {
-	c int32
-	w int64
-}
-
-// First reads of a record held relative to its pack's reference, against the same record coded alone (DF152): the pages it
-// copies from, in the read model's µs. A smaller content than such pages hold shares them with its neighbours.
-var rgRelSparse, rgRelWhole, rgRelByte, rgRelReach = 1700.0, 430.0, 0.0015, float64(256 << 10)
-
+const (
+	rgShared     = 0.92    // of a phrase's bytes, what its second copy does not take
+	rgShareLinks = 8       // contents holding this part of one another's fingerprints are planned together
+	rgShareMax   = 1 << 18 // fingerprints weighed in one partition
+)
 
 type rgPhrase struct {
 	h uint64
@@ -135576,14 +135521,14 @@ type rgPhraseSrc struct {
 
 // shareLinks joins contents that hold much of one another's fingerprints and returns the fingerprints by node.
 func (g *rgGraph) shareLinks(union func(a, b int32)) []rgPhraseSrc {
-	if g.pol.PackShare <= 0 || g.rs == nil {
+	if p := g.pol; g.rs == nil || !packRefOn || !relatedPacks || p.noPackShare || p.PriceCurrentStorage || p.ReadWeight > 0 || p.WholeWeight > 0 {
 		return nil
 	}
 	src := make([]rgPhraseSrc, len(g.nodes))
 	for i, nd := range g.nodes {
 		if i < len(g.rs.feats) && g.rs.feats[i] != nil {
 			src[i] = rgPhraseSrc{g.rs.feats[i], g.rs.lvl[i]}
-		} else if g.pc != nil && nd.canon == nil && !nd.deep {
+		} else if g.pc != nil && nd.canon == nil && !nd.deep { // a retired base: analysed while it was live
 			if b := g.pc.get('F', g.pc.key('F', rgSizeKey(nd.sha, nd.size))); b != nil {
 				if fe, ok := decodeRGFeatEntry(b); ok && fe.region {
 					src[i] = rgPhraseSrc{fe.feats, fe.lvl}
@@ -135595,39 +135540,45 @@ func (g *rgGraph) shareLinks(union func(a, b int32)) []rgPhraseSrc {
 	pairs := map[[2]int32]int{}
 	for i := 0; i < len(x.hs); {
 		j := i + 1
-		for j < len(x.hs) && x.hs[j] == x.hs[i] {
+		for ; j < len(x.hs) && x.hs[j] == x.hs[i]; j++ {
 			pairs[[2]int32{x.nodes[i], x.nodes[j]}]++
-			j++
 		}
 		i = j
 	}
 	for p, n := range pairs {
 		a, b := src[p[0]], src[p[1]]
 		l := max(a.lvl, b.lvl)
-		if least := min(len(a.feats)>>(l-a.lvl), len(b.feats)>>(l-b.lvl)); n >= max(2, least/8) {
+		if least := min(len(a.feats)>>(l-a.lvl), len(b.feats)>>(l-b.lvl)); n >= max(2, least/rgShareLinks) {
 			union(p[0], p[1])
 		}
 	}
 	return src
 }
 
+// sharePhrases prices the components of each partition's whole contents by their phrases. Phrases stay within a partition, so the
+// objective remains a sum over partitions.
 func (g *rgGraph) sharePhrases(src []rgPhraseSrc) {
 	if src == nil {
 		return
 	}
 	h := &rgShare{own: slices.Clone(g.cphys), phrases: make([][]int32, len(g.cphys))}
-	seen := make([]bool, len(g.cphys))
+	seen := make([]bool, len(g.cphys)) // a component's bytes are the same in every content: the first one speaks for it
 	num := make([]int32, len(g.cphys))
 	for _, part := range g.parts {
 		var lvl uint8
+		n := 0
 		for _, v := range part {
 			lvl = max(lvl, src[v].lvl)
+			n += len(src[v].feats)
+		}
+		for ; n > rgShareMax; n /= 2 {
+			lvl++
 		}
 		var all []rgPhrase
 		for _, v := range part {
 			nd := g.nodes[v]
 			k := slices.IndexFunc(nd.opts, func(o *rgOpt) bool { return o.chunky })
-			if k < 0 || len(src[v].feats) == 0 {
+			if k < 0 {
 				continue
 			}
 			o := nd.opts[k]
@@ -135652,13 +135603,12 @@ func (g *rgGraph) sharePhrases(src []rgPhraseSrc) {
 		}
 		slices.SortFunc(all, func(a, b rgPhrase) int { return cmp.Or(cmp.Compare(a.h, b.h), cmp.Compare(a.c, b.c)) })
 		for i := 0; i < len(all); {
-			j := i
-			cost := math.Inf(1)
+			j, cost := i, math.Inf(1)
 			for ; j < len(all) && all[j].h == all[i].h; j++ {
 				c := all[j].c
-				cost = min(cost, g.pol.PackShare*float64(g.cphys[c]-packRecordBytes)/float64(num[c]))
+				cost = min(cost, rgShared*float64(g.cphys[c]-packRecordBytes)/float64(num[c]))
 			}
-			if w := int32(cost); j-i > 1 && w > 0 {
+			if w := int32(min(cost, math.MaxInt32)); j-i > 1 && w > 0 {
 				id := int32(len(h.cost))
 				h.cost = append(h.cost, w)
 				for _, p := range all[i:j] {
@@ -135669,34 +135619,9 @@ func (g *rgGraph) sharePhrases(src []rgPhraseSrc) {
 			i = j
 		}
 	}
-	if len(h.cost) == 0 {
-		return
+	if len(h.cost) > 0 {
+		g.share = h
 	}
-	h.parts = map[int32][]rgPart{}
-	for i, nd := range g.nodes {
-		k := slices.IndexFunc(nd.opts, func(o *rgOpt) bool { return o.chunky })
-		if k < 0 {
-			continue
-		}
-		at := map[int32]int{}
-		var ps []rgPart
-		for _, c := range nd.opts[k].pieces {
-			if len(h.phrases[c]) == 0 {
-				continue
-			}
-			w := int64(float64(g.clen[c]) / float64(nd.size) / float64(num[c]) * rgRelUnit * g.pol.PackRead)
-			if x, ok := at[c]; ok {
-				ps[x].w += w
-			} else {
-				at[c] = len(ps)
-				ps = append(ps, rgPart{c, w})
-			}
-		}
-		if ps != nil {
-			h.parts[int32(i)] = ps
-		}
-	}
-	g.share = h
 }
 
 // markSurvivors fixes the contents the survivor horizon keeps after a prune. Every key's newest
@@ -136363,7 +136288,8 @@ type OptimizeState struct {
 	Required         int     `json:"required_nodes"`
 	WriteBytes       int64   `json:"write_bytes"`
 	Objective        float64 `json:"objective"`
-	SurvivorBytes    int64   `json:"survivor_bytes"` // DF17: closure the selection keeps after a prune to the survivors
+	SharedBytes      int64   `json:"shared_bytes,omitempty"` // DF152: priced as stored once in the packs of their families
+	SurvivorBytes    int64   `json:"survivor_bytes"`         // DF17: closure the selection keeps after a prune to the survivors
 	Survivors        int     `json:"survivors"`
 	SurvivorPinned   int     `json:"survivor_pinned"` // superseded contents survivors still depend on
 }
@@ -136378,8 +136304,10 @@ func (e *rgEval) state(name string, whole bool) OptimizeState {
 		if r > 0 {
 			st.LogicalBytes += g.clen[c]
 			st.Components++
+			st.SharedBytes += g.cphys[c]
 		}
 	}
+	st.SharedBytes -= st.ComponentBytes
 	if g.survives != nil {
 		mask, sv := g.survivorMask(), e.surv
 		if sv == nil {
@@ -136839,7 +136767,9 @@ func (g *rgGraph) solve(alg string, readWeight float64) (*rgEval, int) {
 		var stored int64
 		for _, v := range part {
 			for _, c := range e.opt(v).comps {
-				stored += g.cphys[c]
+				if stored += g.cphys[c]; g.share != nil {
+					stored += g.share.own[c] - g.cphys[c]
+				}
 			}
 		}
 		if alg != "local" && alg != "current" && j0-e.objective() < g.pol.MinGain*float64(stored) {
@@ -136873,7 +136803,8 @@ func (g *rgGraph) partSig(part []int32) ([32]byte, bool) {
 		return sig, false
 	}
 	w := rgPW{b: append(g.pc.params['S'][:], pol...)}
-	w.b = fmt.Appendf(w.b, "%v|%d|%v|", g.model, g.block, g.grouped)
+	w.b = fmt.Appendf(w.b, "%v|%d|%v|%v|", g.model, g.block, g.grouped, g.share != nil)
+	phrases := map[int32]uint64{} // in order of first use: their numbers change from pass to pass
 	for _, v := range nodes {
 		nd := g.nodes[v]
 		w.sha(nd.sha)
@@ -136894,6 +136825,20 @@ func (g *rgGraph) partSig(part []int32) ([32]byte, bool) {
 				w.u(uint64(b2i(g.craw[c])))
 				w.i(g.pend(c))
 				w.i(int64(g.ext[c]))
+				if g.share == nil {
+					continue
+				}
+				w.i(g.share.own[c])
+				w.u(uint64(len(g.share.phrases[c])))
+				for _, p := range g.share.phrases[c] {
+					k, ok := phrases[p]
+					if !ok {
+						k = uint64(len(phrases))
+						phrases[p] = k
+						w.i(int64(g.share.cost[p]))
+					}
+					w.u(k)
+				}
 			}
 		}
 	}
@@ -137687,19 +137632,19 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "890df524ccaf18a6328f9a8eac2e35fca0906f7b9b7c1a1c67f678756bb4da57",
-	'D': "8775707594f3334bc6d9d59f9d2f78ec2c3b04f5dd48d8afcee8a655ea71ff45",
-	'E': "8775707594f3334bc6d9d59f9d2f78ec2c3b04f5dd48d8afcee8a655ea71ff45",
+	'C': "ef4e7b1ee502da42a3e81f490cb10b2981841873882cae9c0b8cc346241ff0b1",
+	'D': "4b8a3c4c2d75029b8e3aed3481db0b26e2739152ceaabd400c6aaae77f4b5725",
+	'E': "4b8a3c4c2d75029b8e3aed3481db0b26e2739152ceaabd400c6aaae77f4b5725",
 	'F': "",
-	'H': "9829d82c6f0de33fc4c6163f5c19949f1c167bc8b7552b28825b0a99c07c630b",
-	'J': "663dfb863afb9405e715aa2b799f0f05185405e455077e901450201cfddcd47f",
+	'H': "fccffbbee62f53d14d5af9c2a5dbe172bef9b3eb090d523c232f30480f782b20",
+	'J': "827a9a43bc45fff66513aebc07413103074eaa2b1389dfc53d844afc2b065124",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "a04ee90d596b1e3fc7602fd75a0521154dac83ae2c3578d6a2ddfe0b70f03b79",
-	'P': "a04ee90d596b1e3fc7602fd75a0521154dac83ae2c3578d6a2ddfe0b70f03b79",
-	'R': "548b1393e10f48ebfb3401f3147f45746bb5950fd1126dcd6b81784e8f1238e1",
-	'S': "ab67fc4e9a555f955d8dd8cebc5ae8540ff2e06f6557d956d5da57171125c6c4",
+	'O': "ff13bac35cff846a5da5e40bce431f55c9b5f809ac4655225bdc13963df2e373",
+	'P': "ff13bac35cff846a5da5e40bce431f55c9b5f809ac4655225bdc13963df2e373",
+	'R': "8abc9d12a002df2a9087795ddfe97871203c9c3d786b16eeb4fef1fbe967d657",
+	'S': "026a46d5d3bb10c6fe6de43c11cf6de2c2a5e28ebb1403353f68255eb2f24b61",
 	'Z': "",
 }
 
@@ -137709,7 +137654,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "9abb43b181d30ba99a6df37f88751bb5928866ff5944096f8fafc4484367249a"
+const rgProducerSource = "a5c9e0a589d230e1f18c54d8ce7f53084ffb789c7e7f02febe4f016d5e834f24"
 
 // END rgProducerSource
 

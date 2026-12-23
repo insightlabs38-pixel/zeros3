@@ -1,0 +1,105 @@
+//go:build df152lab
+
+package main
+
+import (
+	"fmt"
+	"io"
+	"io/fs"
+	"log"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"testing"
+	"time"
+)
+
+// TestDF152Groups: the families relatedRecords finds in several collections stored together (DF152_DIRS, releases up to DF152_REL), by true
+// family, and what packs cost apart, together and per collection.
+func TestDF152Groups(t *testing.T) {
+	log.SetOutput(io.Discard)
+	s, err := openStoreWith(filepath.Join(t.TempDir(), "store"), true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	mustOK(t, s.CreateBucket("b"))
+	rel := df152Env("DF152_REL", "01")
+	for _, d := range strings.Split(os.Getenv("DF152_DIRS"), ",") {
+		mustOK(t, filepath.WalkDir(d, func(p string, e fs.DirEntry, err error) error {
+			if err == nil && !e.IsDir() && strings.TrimPrefix(p, d+"/")[:2] <= rel {
+				b, err := os.ReadFile(p)
+				mustOK(t, err)
+				_, err = s.PutObject("b", "rel/"+strings.TrimPrefix(p, filepath.Dir(d)+"/"), b, "", nil)
+				mustOK(t, err)
+			}
+			return err
+		}))
+	}
+	s.sealSegments()
+	fam := map[[32]byte]string{}
+	mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error {
+		for _, c := range lm.man.Chunks {
+			h, _ := decodeHexSHA256(c.SHA256)
+			fam[h] = strings.SplitN(lm.key, "/", 3)[1]
+		}
+		return nil
+	}))
+	batch, _, _, _ := df152Keep(t, s)
+	if v := os.Getenv("DF152_GRID"); v != "" {
+		size := func(b []compactCandidate) int64 {
+			staged, _, err := s.stagePack(tierHot, b, s.casRead, nil, newPackCompressor())
+			mustOK(t, err)
+			fi, err := os.Stat(staged)
+			mustOK(t, err)
+			os.Remove(staged)
+			return fi.Size()
+		}
+		for _, x := range strings.Split(v, ",") {
+			var mn, gr int64
+			fmt.Sscanf(x, "%d/%d/%d/%d", &mn, &relatedShare, &relatedWeak, &gr)
+			relatedMin, relatedGrow = mn<<10, gr<<10
+			gs, err := s.relatedRecords(batch, packEncoding{})
+			mustOK(t, err)
+			var sum int64
+			for _, g := range gs {
+				sum += size(g)
+			}
+			fmt.Printf("min %d KB share 1/%d weak 1/%d grow %d KB: %d KB in %d\n", mn, relatedShare, relatedWeak, gr, sum/1000, len(gs))
+		}
+		return
+	}
+	t0 := time.Now()
+	gs, err := s.relatedRecords(batch, packEncoding{})
+	mustOK(t, err)
+	dt := time.Since(t0)
+	size := func(b []compactCandidate) int64 {
+		staged, _, err := s.stagePack(tierHot, b, s.casRead, nil, newPackCompressor())
+		mustOK(t, err)
+		fi, err := os.Stat(staged)
+		mustOK(t, err)
+		os.Remove(staged)
+		return fi.Size()
+	}
+	var sum int64
+	for i, g := range gs {
+		by, n := map[string]int64{}, int64(0)
+		for _, c := range g {
+			by[fam[c.sum]] += c.size
+			n += c.size
+		}
+		var ks []string
+		for k := range by {
+			ks = append(ks, k)
+		}
+		sort.Slice(ks, func(i, j int) bool { return by[ks[i]] > by[ks[j]] })
+		z := size(g)
+		sum += z
+		fmt.Printf("group %d: %4d records %6d KB -> %5d KB:", i, len(g), n/1000, z/1000)
+		for _, k := range ks {
+			fmt.Printf(" %s %d", k, by[k]/1000)
+		}
+		fmt.Println()
+	}
+	bf, nf := df152CanonBy(t, s)
+	fmt.Printf("groups %d KB in %d, %d KB by collection in %d, %d KB as one; found in %v\n", sum/1000, len(gs), bf/1000, nf, size(batch)/1000, dt)
+}

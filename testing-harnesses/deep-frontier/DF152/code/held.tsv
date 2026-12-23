@@ -1,0 +1,13 @@
+set	family	source	package	members	n
+hold	kyverno-crd	gomod	github.com/kyverno/kyverno	/config/crds/.*\.yaml$	6
+hold	velero-crd	gomod	github.com/vmware-tanzu/velero	/config/crd/v1/bases/[^/]*\.yaml$	6
+hold	argocd-manifests	gomod	github.com/argoproj/argo-cd/v3	/manifests/.*\.yaml$	5
+hold	chartjs-dist	npm	chart.js	^package/dist/[^/]*\.(js|cjs)$	6
+hold	angular-core	npm	@angular/core	^package/fesm2022/[^/]*\.mjs$	6
+hold	echarts-dist	npm	echarts	^package/dist/[^/]*\.js$	5
+hold	cldr-cal	npm	cldr-cal-islamic-full	^package/main/[a-zA-Z-]+/ca-islamic\.json$	2
+hold	caniuse-feat	npm	caniuse-lite	^package/data/(features|regions)/[^/]*\.js$	5
+hold	awssdk-dynamodb	npm	@aws-sdk/client-dynamodb	^package/dist-(types|es)/.*\.(ts|js)$	6
+hold	resvg-plat	npmset	@resvg/resvg-js-{linux-x64-gnu,linux-arm64-gnu,darwin-arm64}	^package/.*\.node$	3
+hold	ctl-opensans	npm	@fontsource/open-sans	^package/files/.*\.woff2$	4
+hold	ctl-rxjs	npm	rxjs	^package/dist/esm/internal/.*\.js$	1

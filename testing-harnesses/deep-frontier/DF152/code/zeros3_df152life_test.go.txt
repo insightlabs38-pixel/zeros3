@@ -242,10 +242,12 @@ func TestDF152Life(t *testing.T) {
 		cpu, wrote = cpu+df152CPU()-c0, wrote+df152Wrote()-w0
 		if os.Getenv("DF152_TRACE") != "" {
 			df152Where(t, s, "epoch "+n)
-			p, rr, _, _ := df152Canon(t, s)
-			bf, nf := df152CanonBy(t, s)
-			fmt.Printf("   by family %d KB in %d packs\n", bf/1000, nf)
-			fmt.Printf("   canonical %d + %d KB; pass %s\n", p/1000, rr/1000, r152(r.last))
+			fmt.Printf("   pass %s\n", r152(r.last))
+			if os.Getenv("DF152_TRACE") == "2" {
+				bf, nf := df152CanonBy(t, s)
+				p, rr, _, _ := df152Canon(t, s)
+				fmt.Printf("   by family %d KB in %d packs, canonical %d + %d KB\n", bf/1000, nf, p/1000, rr/1000)
+			}
 		}
 		a, _, _ := df152Alloc(dir)
 		mean += float64(a) / float64(len(order))

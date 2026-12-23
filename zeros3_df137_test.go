@@ -330,7 +330,7 @@ func TestDF137RepeatGroup(t *testing.T) {
 			dead[i] = int64(r.IntN(400))
 			size[i], fixed[i] = dead[i]+int64(sum), r.IntN(5) == 0
 		}
-		in, gain := repeatGroup(costs, dead, size, fixed)
+		in, gain := repeatGroup(costs, dead, size, fixed, nil)
 		var own, freed, read float64
 		for i := range n {
 			if fixed[i] && !in[i] {
