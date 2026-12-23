@@ -121,37 +121,37 @@ import (
 //    46904    Pack reclamation and repacking (`zeros3 repack`)
 //    49265    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
 //    49725    Online maintenance: epochs, pins, live GC and repack (B4)
-//    54374    Optimization scheduling: dirty families, bounded slices (DF27)
-//    55033    Physical tiers: status and pack movement (`zeros3 tier`)
-//    55546    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    56807    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    61242    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    64538    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    65520    Delta sync client, credentials, and parallel transfer
-//    70156    Bulk logical-chunk transport (v2)
-//    71097    Recursive directory sync
-//    72056    Remote replication (`zeros3 replicate`)
-//    73437    Peer-assisted corruption repair (`zeros3 repair`)
-//    74412    Namespace (prefix/bucket) replication
-//    77343    Copy-on-write namespace fork (`zeros3 fork`)
-//    77551    Snapshots and restore
-//    80107    Structural diff and inspect (introspection)
-//    82763    Portable snapshot bundles (`zeros3 bundle`)
-//    84607    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    85487    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   105570    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   119633    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   128195    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   129334    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   130771    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   132003    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   133458    Verified decoded-window cache (B9)
-//   136231    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   137576    Windowed and estimated similarity deltas (extracted dcore)
-//   140244    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   148426    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   154698    CLI dispatch, HTTP server/startup, and main
-//   175374    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//    54375    Optimization scheduling: dirty families, bounded slices (DF27)
+//    55034    Physical tiers: status and pack movement (`zeros3 tier`)
+//    55547    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    56808    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    61243    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    64539    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    65521    Delta sync client, credentials, and parallel transfer
+//    70157    Bulk logical-chunk transport (v2)
+//    71098    Recursive directory sync
+//    72057    Remote replication (`zeros3 replicate`)
+//    73438    Peer-assisted corruption repair (`zeros3 repair`)
+//    74413    Namespace (prefix/bucket) replication
+//    77344    Copy-on-write namespace fork (`zeros3 fork`)
+//    77552    Snapshots and restore
+//    80108    Structural diff and inspect (introspection)
+//    82764    Portable snapshot bundles (`zeros3 bundle`)
+//    84608    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    85488    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   105571    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   119634    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   128196    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   129335    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   130772    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   132004    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   133459    Verified decoded-window cache (B9)
+//   136232    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   137577    Windowed and estimated similarity deltas (extracted dcore)
+//   140245    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   148427    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   154699    CLI dispatch, HTTP server/startup, and main
+//   175375    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -52459,7 +52459,8 @@ func maintMergeSmall(st *packState, small, sel []packUsage, rep *MaintReport) []
 
 // Packs that repeat one another (DF137). A constructed reference (section 4b4) serves one pack, so what a store writes in
 // ordinary releases ends up in packs that each hold their own copy of the same phrases: after six releases of eight
-// collections a joint rewrite took five packs to 60% of their size. Nothing in one pack shows that. A pass therefore
+// collections a joint rewrite took six packs to 65% of their size, dead bytes being half of the difference. Nothing in one
+// pack shows that. A pass therefore
 // keeps a sketch of each sealed pack: the segments of one scale whose hash falls in a fixed sixty-fourth of all hashes, with
 // what the pack's own codings make them cost. A pack never changes, so it is read once per process. Content two packs hold is stored
 // once by the pack that replaces them: its smaller costs are the saving, a lower bound, since near copies are not seen.

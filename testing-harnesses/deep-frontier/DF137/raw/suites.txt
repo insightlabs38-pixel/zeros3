@@ -1,0 +1,28 @@
+Freeze 2, engine blob 134950ee7, 4 vCPU; n = normal, r = ZEROS3_G1_RETIRE_ALL=1. code/suite.sh, then code/suite2.sh (skips: lab tests that need a variable)
+n-a exit 0 pass 88 fail 0 skip 5 103s
+n-d exit 0 pass 80 fail 0 skip 32 104s
+n-b exit 0 pass 70 fail 0 skip 0 127s
+n-c exit 0 pass 70 fail 0 skip 15 193s
+n-f exit 0 pass 220 fail 0 skip 8 142s
+r-a exit 0 pass 88 fail 0 skip 5 149s
+r-b exit 0 pass 69 fail 0 skip 0 179s
+n-e exit 0 pass 172 fail 0 skip 24 275s
+r-c exit 0 pass 63 fail 0 skip 13 143s
+r-d exit 0 pass 80 fail 0 skip 32 130s
+r-f exit 0 pass 220 fail 0 skip 8 132s
+r-e exit 0 pass 171 fail 0 skip 24 200s
+n-ad exit 0 pass 311 fail 0 skip 12
+n-ab exit 0 pass 307 fail 0 skip 16
+n-aa exit 0 pass 313 fail 0 skip 11
+r-aa exit 0 pass 296 fail 0 skip 10
+n-ac exit 0 pass 305 fail 0 skip 17
+r-ab exit 1 pass 283 fail 1 skip 15
+r-ac exit 0 pass 281 fail 0 skip 12
+r-ad exit 0 pass 289 fail 0 skip 10
+FAIL r-ab: TestAWSChunked_LargeObjectBoundedMemory (heap growth bound beside three other suites; alone 24 of 24 on this and on the baseline engine; DF132 reported it too)
+
+Freeze 1 also had one failure of TestDF31OnlinePlacementLifecycle (line 302). Under load (code/par2.sh, 200 runs an arm): baseline 1, freeze 1 0. Not from this work.
+
+Race build, freeze 2: DF132 and DF137 tests; DF47, DF72, DF83, DF85, consolidation, DF135WithReference: exit 0, 0 races.
+FuzzDF132DecodeRel (both generations of records): 60 s and 45 s, 160,000 runs, no finding.
+Baseline binary on a new store: 'the store requires the "packref2" feature, which this build does not support'. New binary, baseline store: verify -deep OK.

@@ -220,3 +220,19 @@ base-tfjscore-flavours recs 59 raw 4892450 stored 875887 (ref now false) | 8/0 8
 base-tfjscore-flavours recs 349 raw 2446140 stored 615335 (ref now true) | 8/0 611578 (pg 10078 24ms) 8/512 613675 (pg 10358 9ms) 6/256 614881 (pg 16690 13ms) 5/128 630406 (pg 29774 24ms) 5/1024 624176 (pg 73125 37ms) 5/4096 605297 (pg 185260 37ms) | best/stored 0.984
 base-types-node recs 290 raw 2642410 stored 532646 (ref now false) | 8/0 545981 (pg 17553 23ms) 8/512 545393 (pg 17687 11ms) 6/256 545303 (pg 27910 28ms) 5/128 552553 (pg 37003 28ms) 5/1024 549465 (pg 65987 43ms) 5/4096 550933 (pg 124822 52ms) | best/stored 1.024
 base-vue-dist recs 88 raw 1786391 stored 500608 (ref now false) | 8/0 513481 (pg 7465 16ms 3rd 508880) 8/512 513488 (pg 8300 13ms 3rd 512497) 6/256 509619 (pg 21529 22ms 3rd 512775) 5/128 519073 (pg 61992 28ms) 5/1024 395527 (pg 191122 26ms) 5/4096 367016 (pg 249384 33ms) | best/stored 0.733
+
+== whole collections as the chunks of one two-level pack, no deltas (last row: the last three releases of the lifecycle set)
+/c/dev/k8sapi-data/*                                         logical   3414185 chunks   148 alone   317212 two-level    58126 (v3)
+/c/dev/promop-crd/*                                          logical  22772470 chunks   143 alone  1450673 two-level   207373 (v2)
+/c/second/gateway-crd/*                                      logical  11129565 chunks   169 alone  1458260 two-level   127108 (v2)
+/c/second/crossplane-crd/*                                   logical   4191842 chunks    54 alone   260594 two-level    87712 (v2)
+/c/dev/vue-dist/*                                            logical  10348922 chunks   124 alone  2294782 two-level   719504 (v2)
+/c/second/types-node/*                                       logical   5160404 chunks   112 alone   515256 two-level   507464 (v0)
+/c/dev/cldr-dates/*                                          logical  24836527 chunks   941 alone  1650942 two-level   691348 (v2)
+/c/holdout/certmgr-crd/*                                     logical   5831947 chunks    50 alone   443637 two-level   111270 (v0)
+/c/holdout/keda-crd/*                                        logical   4373610 chunks    59 alone   368063 two-level    72490 (v1)
+/c/holdout/tfjscore-flavours/*                               logical  30014081 chunks   206 alone  2541518 two-level  1338227 (v2)
+/c/second/mermaid-chunks/*                                   logical  59328844 chunks   735 alone  7513893 two-level  2919145 (v1)
+/c/holdout/pdfjs-flavours/*                                  logical  47223659 chunks   466 alone 10405113 two-level  2951764 (v2)
+/c/second/cldr-numbers/*                                     logical  75448564 chunks  2697 alone  8247985 two-level  1631864 (v2)
+/c/life1/*/04 /c/life1/*/05 /c/life1/*/06 logical  46689023 chunks   670 alone  6811576 two-level  4532240 (v2)
