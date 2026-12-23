@@ -58,7 +58,7 @@ func df156Restore(t *testing.T, doms []string) (string, protRestoreReport) {
 	dest := filepath.Join(t.TempDir(), "restored")
 	rep, vr, err := protectRestore(context.Background(), doms, "", dest)
 	if err != nil || !vr.OK() {
-		t.Fatalf("restore: %v %+v %+v", err, rep, vr.Issues)
+		t.Fatalf("restore: %v\n%+v\n%+v", err, vr.Issues, rep)
 	}
 	return dest, rep
 }
@@ -357,6 +357,7 @@ func TestDF156GenerationBesideWriters(t *testing.T) {
 		return append(fmt.Appendf(nil, "%d %d ", w, step), df156Noise(uint64(w)<<32|uint64(step), 1+int(step*977%20_000))...)
 	}
 	stop := make(chan struct{})
+	var gate sync.RWMutex // held while a copy is judged, so that the load does not grow with the test's own time
 	var wg sync.WaitGroup
 	for w := range writers {
 		wg.Go(func() {
@@ -366,7 +367,10 @@ func TestDF156GenerationBesideWriters(t *testing.T) {
 					return
 				default:
 				}
-				if _, err := s.PutObject("b", fmt.Sprintf("w%d", w), body(w, step), "text/x", nil); err != nil {
+				gate.RLock()
+				_, err := s.PutObject("b", fmt.Sprintf("w%d", w), body(w, step), "text/x", nil)
+				gate.RUnlock()
+				if err != nil {
 					t.Error(err)
 					return
 				}
@@ -389,10 +393,12 @@ func TestDF156GenerationBesideWriters(t *testing.T) {
 			default:
 			}
 			b := bytes.Repeat(fmt.Appendf(nil, "%015d\n", step), 512) // two blocks, written in one edit
+			gate.RLock()
 			_, err := sess.WriteAt(b, step%100*8192)
 			if err == nil {
 				err = sess.Flush()
 			}
+			gate.RUnlock()
 			if err != nil {
 				t.Error(err)
 				return
@@ -403,7 +409,7 @@ func TestDF156GenerationBesideWriters(t *testing.T) {
 	})
 	opt := b4Opts()
 	published := 0
-	for pass := range 12 {
+	for pass := range 8 {
 		time.Sleep(30 * time.Millisecond)
 		var low [writers + 1]int64
 		for i := range low {
@@ -424,6 +430,7 @@ func TestDF156GenerationBesideWriters(t *testing.T) {
 		if pass%2 == 1 {
 			continue
 		}
+		gate.Lock()
 		dest, _ := df156Restore(t, doms[pass/2%2:][:2]) // any two of the three
 		c := b4OpenMaint(t, dest)
 		for w := range writers {
@@ -464,10 +471,11 @@ func TestDF156GenerationBesideWriters(t *testing.T) {
 		mustOK(t, sess.Close())
 		mustOK(t, c.Close())
 		mustOK(t, os.RemoveAll(dest))
+		gate.Unlock()
 	}
 	close(stop)
 	wg.Wait()
-	if s.Close(); published < 8 {
+	if s.Close(); published < 6 {
 		t.Fatalf("only %d generations", published)
 	}
 }

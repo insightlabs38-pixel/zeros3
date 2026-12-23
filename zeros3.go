@@ -170685,8 +170685,8 @@ type protSyncReport struct {
 	Retired        int             `json:"retired_sets"`
 	RetiredBytes   int64           `json:"retired_bytes"`
 	Kept           int             `json:"sets_of_absent_packs_kept"`
-	Pinned         int             `json:"sets_pinned_by_the_generation,omitempty"`
-	Meta           *protMetaReport `json:"metadata,omitempty"` // section 16j2, with domains
+	Pinned         int             `json:"sets_pinned_by_the_generation,omitempty"` // kept for the newest metadata generation
+	Meta           *protMetaReport `json:"metadata,omitempty"`                      // section 16j2, with domains
 	Missing        []string        `json:"missing_domains,omitempty"`
 	Bad            []string        `json:"bad,omitempty"`
 	More           bool            `json:"more,omitempty"` // the pass budget ran out: the next pass goes on
@@ -170921,6 +170921,7 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 			return false
 		}
 		rep.Pinned++ // the newest generation is rebuilt from it, though this store has repacked it
+		rep.Kept++
 		return true
 	})
 	if len(absent) > 0 {
@@ -171736,9 +171737,9 @@ func runProtect(args []string) {
 // a remote (its bodies live in a bucket under the managed backup's protection).
 //
 // One moment, beside writers. The caller holds the maintenance lock, so nothing is collected, sealed, folded or
-// moved. The journal's end and the open segments' ends are read together under commitMu; the bytes below them no
-// longer change. Everything a root names is durable before the root, so roots are read before what they name:
-// journal, snapshots, volumes and trees, then segments, manifests and bodies, then chunks, and the pack list last. A
+// moved. Everything a root names is durable before the root, so roots are read before what they name: snapshots,
+// volumes and trees; then the cut, which reads the journal's end and the open segments' ends together under commitMu (the
+// bytes below them no longer change); then manifests, bodies and chunks, and the pack list last. A
 // volume's newest root and log are opened together, between two equal listings. Whatever is newer than the cut comes
 // along unnamed.
 //
@@ -172673,9 +172674,10 @@ func (c *protCapture) volumeLog(rel string, f *os.File) error {
 			return err
 		}
 		c.rep.ReadBytes += int64(len(b))
-		// A file that is used again gets its new header first: with the header it had, the records are of this log.
+		// A file that is used again gets its new header first: with this log's header before and after, the records are this log's.
 		again := make([]byte, min(len(b), volLogHeader))
-		if _, err := f.ReadAt(again, 0); err != nil || !bytes.Equal(again, b[:len(again)]) {
+		if _, err := f.ReadAt(again, 0); err != nil || !bytes.Equal(again, b[:len(again)]) || len(again) == volLogHeader &&
+			fmt.Sprintf("%016x", binary.LittleEndian.Uint64(b[32:]))+volLogExt != filepath.Base(rel) {
 			return errProtMetaMoved
 		}
 		n, whole := volLogPrefix(b, vol)
@@ -172843,6 +172845,17 @@ func (s *Store) protectCapture(c *protCapture) (*protCut, error) {
 	}
 	s.sealMu.Lock() // the journal's sealed prefix stays where it is
 	defer s.sealMu.Unlock()
+	// These roots name records of segments, as the journal does: they are read before the cut, which holds all they name.
+	for _, dir := range []string{"snapshots", snapshotPagesDir} {
+		if err := c.snapshots(dir); err != nil {
+			return nil, err
+		}
+	}
+	for _, dir := range []string{volumesDir, fileTreesDir} {
+		if err := c.roots(dir); err != nil {
+			return nil, err
+		}
+	}
 	cut, err := s.protectCut()
 	if err != nil {
 		return nil, err
@@ -172855,16 +172868,6 @@ func (s *Store) protectCapture(c *protCapture) (*protCut, error) {
 	}
 	if err := c.walk("journal", func(r string) bool { return r == raw }); err != nil {
 		return nil, err
-	}
-	for _, dir := range []string{"snapshots", snapshotPagesDir} {
-		if err := c.snapshots(dir); err != nil {
-			return nil, err
-		}
-	}
-	for _, dir := range []string{volumesDir, fileTreesDir} {
-		if err := c.roots(dir); err != nil {
-			return nil, err
-		}
 	}
 	for _, g := range cut.segs {
 		if err := c.prefix(g.rel, g.f, g.size, true); err != nil {
