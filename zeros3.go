@@ -164,8 +164,8 @@ import (
 //   164994    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
 //   167215    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
 //   171000    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   175670    CLI dispatch, HTTP server/startup, and main
-//   196358    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   175704    CLI dispatch, HTTP server/startup, and main
+//   196392    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -135543,7 +135543,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "892e614953f0b794ea83d4f61f4101326da37d41bcfa70553044eb68e54c2a59"
+const rgProducerSource = "4b86b71b6b270f70f2a12b0991f9e6251c4a768542425af4fcfa88bc461060a8"
 
 // END rgProducerSource
 
@@ -171035,10 +171035,10 @@ func openSnapshotView(dir string) (*Store, func()) {
 // overwrite adds an extent and leaves the rest of the old chunks in use (a
 // "bookend" in Btrfs). Two rules bound what that leaves behind. Chunks next to
 // a written range that no content-defined cut ended, or shorter than the least
-// chunk, are joined to it when they are no longer than it is: their number stays
-// logarithmic, and a log written in small commits ends in whole chunks. And
-// what is left of a torn chunk is written again once it is at most 1/ftTornPart
-// of the chunk. Files of at most ftInlineMax bytes are kept in their extent
+// chunk, are joined to it when they are no longer than it is, and one before it
+// also when the range itself has a cut: their number stays logarithmic, and a
+// log written in small commits ends in the chunks of a PUT. And what is left of
+// a torn chunk is written again once it is at most 1/ftTornPart of the chunk. Files of at most ftInlineMax bytes are kept in their extent
 // row. A chunk of zeros becomes a hole.
 //
 // Generations. filetrees/<uuid>/<generation>.zft is one generation: a small
@@ -171103,6 +171103,7 @@ var (
 	ftNodeMax      = 64 << 10         // a node ends here at the latest
 	ftOverlayBytes = int64(128 << 10) // key and value bytes in the runs of one generation
 	ftStageBytes   = int64(32 << 20)  // file bytes a writer stages in memory
+	ftMaxListed    = 1 << 14          // files with staged bytes or changed inodes a writer keeps, beside twice those that stay listed
 	ftDeltaBytes   = int64(16 << 20)  // uncommitted row bytes before they are folded into an uncommitted tree
 	ftDeadBytes    = int64(16 << 20)  // file bytes the runs have replaced or deleted before they are folded: older nodes keep them until then
 	ftFoldFactor   = int64(2)         // fold when the nodes to rewrite are at most this many times the rows' bytes
@@ -171171,7 +171172,7 @@ func (n *ftInode) encode() []byte {
 	return append(b, n.target...)
 }
 
-// ftVarint reads one integer in its shortest form.
+// ftReader reads integers in their shortest form and raw bytes; after a failure bad is set and nothing is left.
 type ftReader struct {
 	b   []byte
 	bad bool
@@ -172854,6 +172855,7 @@ type FileTree struct {
 	nextIno uint64
 	dead    int64 // bytes of extents replaced or deleted since the last fold
 	staged  int64 // bytes in the open files' segs
+	listed  int   // files listed after the last flush
 	stats   VolumeCommitStats
 	last    VolumeCommitStats
 	broken  error
@@ -173701,7 +173703,7 @@ func (t *FileTree) writeFile(f *ftOpenFile, p []byte, off int64) (int, error) {
 				return done, err
 			}
 		}
-		if t.staged >= ftStageBytes {
+		if t.staged >= ftStageBytes || len(t.st.open) > 2*t.listed+ftMaxListed {
 			if err := t.flush(false); err != nil {
 				return done, err
 			}
@@ -173891,13 +173893,32 @@ type ftPiece struct {
 }
 
 // join takes loose extents next to segment i into it while they are no longer than it. The extents under the
-// segment itself are already cut out.
+// segment itself are already cut out. A segment with a content-defined cut will end in a whole chunk, which no later
+// write joins, so it also takes the loose extent before it, whatever its length.
 func (t *FileTree) join(f *ftOpenFile, i int) error {
+	for {
+		was := f.segs[i].off
+		if err := t.joinOnce(f, i, false); err != nil {
+			return err
+		}
+		b := f.segs[i].b
+		if n, _, _ := cdcCut(b[:min(len(b), cdcMaxChunkSize)], 0, 0); n > 0 && f.segs[i].off > 0 {
+			if err := t.joinOnce(f, i, true); err != nil {
+				return err
+			}
+		}
+		if f.segs[i].off == was {
+			return nil
+		}
+	}
+}
+
+func (t *FileTree) joinOnce(f *ftOpenFile, i int, before bool) error {
 	v := t.rows(f)
 	g := &f.segs[i]
 	lo, hi := g.off, g.end()
 	from, to := lo, hi
-	fits := func(e *ftExt) bool { return e.loose() && e.n <= to-from }
+	fits := func(e *ftExt) bool { return e.loose() && (e.n <= to-from || before) }
 	var take []ftExt
 	for grown := true; grown; {
 		grown = false
@@ -173913,7 +173934,7 @@ func (t *FileTree) join(f *ftOpenFile, i int) error {
 				take = append(take, e)
 			}
 		}
-		if to < f.in.size && (i+1 == len(f.segs) || f.segs[i+1].off > to) {
+		if !before && to < f.in.size && (i+1 == len(f.segs) || f.segs[i+1].off > to) {
 			ext, err := v.extents(f.ino, to, to+1)
 			if err != nil {
 				return err
@@ -174115,6 +174136,7 @@ func (t *FileTree) settle() {
 			f.changed = false
 		}
 	}
+	t.listed = len(t.st.open)
 }
 
 // fold applies the runs and the uncommitted rows to the working tree.
@@ -174567,6 +174589,7 @@ func (y *ftSync) dir(host, path string, i FileTreeInfo, fi fs.FileInfo) error {
 	if err != nil {
 		return err
 	}
+	names := y.res.Created + y.res.Updated + y.res.Removed
 	have, err := y.t.ReadDir(path)
 	if err != nil {
 		return err
@@ -174601,10 +174624,13 @@ func (y *ftSync) dir(host, path string, i FileTreeInfo, fi fs.FileInfo) error {
 			return err
 		}
 	}
-	if i, err = y.t.Stat(path); err != nil { // its time moved with its entries
-		return err
+	if names != y.res.Created+y.res.Updated+y.res.Removed {
+		if i, err = y.t.Stat(path); err != nil { // its time moved with its entries
+			return err
+		}
 	}
 	return y.attrs(path, i, fi, false)
+
 }
 
 func (y *ftSync) one(host, path string, old *FileTreeInfo) error {
@@ -174634,11 +174660,12 @@ func (y *ftSync) one(host, path string, old *FileTreeInfo) error {
 	created := old == nil
 	switch typ {
 	case fs.ModeDir:
-		if created {
-			y.res.Created++
-			if err := y.t.Mkdir(path, 0o700); err != nil {
-				return err
-			}
+		if !created {
+			return y.dir(host, path, *old, fi)
+		}
+		y.res.Created++
+		if err := y.t.Mkdir(path, 0o700); err != nil {
+			return err
 		}
 		i, err := y.t.Stat(path)
 		if err != nil {
@@ -174703,6 +174730,15 @@ func (y *ftSync) one(host, path string, old *FileTreeInfo) error {
 		y.res.Created++
 	}
 	read := created || y.opt.Checksum || old.Size != fi.Size() || !old.Mtime.Equal(fi.ModTime())
+	if !read { // the common case touches nothing
+		if st != nil {
+			y.host[old.Ino] = id
+			if st.Nlink > 1 {
+				y.inos[id] = old.Ino
+			}
+		}
+		return y.attrs(path, *old, fi, true)
+	}
 	f, err := y.t.OpenFile(path, os.O_RDWR|os.O_CREATE, 0o600)
 	if err != nil {
 		return err
@@ -174718,18 +174754,16 @@ func (y *ftSync) one(host, path string, old *FileTreeInfo) error {
 			y.inos[id] = i.Ino
 		}
 	}
-	if read {
-		if !created {
-			y.res.Updated++
-		}
-		if fi, err = y.copy(host, path, f, i.Size); err != nil {
-			return err
-		}
-		if i, err = f.Stat(); err != nil {
-			return err
-		}
+	if !created {
+		y.res.Updated++
 	}
-	return y.attrs(path, i, fi, !created && !read)
+	if fi, err = y.copy(host, path, f, i.Size); err != nil {
+		return err
+	}
+	if i, err = f.Stat(); err != nil {
+		return err
+	}
+	return y.attrs(path, i, fi, false)
 }
 
 // copy replaces a file's bytes by those of a host file. The old bytes go range by range as the new ones come.

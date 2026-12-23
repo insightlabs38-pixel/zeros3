@@ -27,3 +27,15 @@ Expected, and what would refute it:
    The log: at most 15 loose pieces, and at most 6 times the log's bytes written as data. (Not expected to beat the volume or the host.)
 6. H4: renaming a directory costs the same whatever is below it; objects pay per key.
 7. H6: slower than the host per sync (three barriers against one); how much is the question.
+
+# Second plan, written after the first run and before its own inputs were fetched
+
+The first run (raw/hold1.md, engine 401e77bd) refuted three expectations: later syncs cost 1.86 times the CPU of objects on Django (3), the
+commit p50 at 400,000 files was 2.5 times that at 2,000 (4), and a log kept 21 loose pieces (5). Causes and changes: sync opened every
+unchanged file; a writer kept every written file listed, 538 MB for 400,000; a piece longer than a write stayed loose once a whole chunk
+followed it. One row was void: the lab's objects arm renamed directories with a prefix that matched no key.
+
+Changed since: these three, the lab's prefix, FRESH=1 (one-file edits by a writer that did not build the tree). Parameters are the same.
+New inputs: Sphinx 8.0.0, 8.0.1, 8.0.2, 8.1.0, 8.1.1, 8.1.2, 8.1.3 (sdists); SciPy 1.14.0, 1.14.1, 1.15.0 (cp312 manylinux wheels); seed 123 for
+everything generated; file 72 MiB, log of 1500-byte records, 3 per sync, 7 MiB; metadata 250 x 90; trees of 3,000, 60,000, 400,000 files.
+The seven expectations stay as they were.

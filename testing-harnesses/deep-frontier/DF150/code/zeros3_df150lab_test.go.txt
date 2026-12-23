@@ -635,12 +635,15 @@ func (l labObjects) rename(a, b string) error { // copy the root, delete the old
 	if _, _, err := l.s.HeadObject("b", a); err == nil {
 		keys = []string{a}
 	} else {
-		es, err := l.s.captureSnapshotEntries("b", a+"/")
+		es, err := l.s.captureSnapshotEntries("b", a)
 		if err != nil {
 			return err
 		}
 		for _, e := range es {
-			keys = append(keys, a+"/"+strings.TrimPrefix(e.Key, a+"/"))
+			keys = append(keys, e.Key)
+		}
+		if len(keys) == 0 {
+			return fmt.Errorf("no key below %s", a)
 		}
 	}
 	labParallel(l.t, 32, keys, func(k string) error {
@@ -757,8 +760,15 @@ func labScale(t *testing.T, r labRec, dir string) {
 	_, err = w.Commit()
 	mustOK(t, err)
 	m.into(r, "build")
+	if os.Getenv("FRESH") != "" { // edits by a writer that did not build the tree
+		id := w.id
+		mustOK(t, w.Close())
+		w, err = s.FileTreeOpen(id, 0)
+		mustOK(t, err)
+	}
 	rng := rand.New(rand.NewPCG(150, uint64(labEnv("SEED", 11))))
 	var nodes, nodeBytes int64
+
 	var lat []time.Duration
 	m = labStart()
 	edits := labEnv("EDITS", 300)

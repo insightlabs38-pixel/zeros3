@@ -786,6 +786,14 @@ func TestDF150ChunksAreObjectChunks(t *testing.T) {
 	if _, err := log.ReadAt(got, 0); err != nil || !bytes.Equal(got, want) {
 		t.Fatal("the log differs")
 	}
+	var logCuts []int // but for the loose end, the log's extents are the chunks of a PUT of it
+	for at := 0; at < len(want); {
+		at += findCDCBoundary(want[at:])
+		logCuts = append(logCuts, at)
+	}
+	if e := ends(log.f.ino); len(logCuts) < 4 || len(e) < len(logCuts)-3 || !slices.Equal(e[:len(logCuts)-3], logCuts[:len(logCuts)-3]) {
+		t.Fatalf("the log's extents end at %v, a PUT's chunks at %v", e, logCuts)
+	}
 
 	_, err = h.WriteAt(body[:4096], 3<<20) // 4 KiB inside a 5 MiB file
 	mustOK(t, err)
