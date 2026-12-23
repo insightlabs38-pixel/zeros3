@@ -1,0 +1,23 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkRefSlab/5/0         	  338551	       518.0 ns/op	     864 B/op	      11 allocs/op
+BenchmarkRefSlab/5/1         	  479774	       440.4 ns/op	     864 B/op	       3 allocs/op
+BenchmarkRefSlab/5/2         	  695863	       454.3 ns/op	     544 B/op	       2 allocs/op
+BenchmarkRefSlab/36/0        	   36334	      4616 ns/op	    5632 B/op	      73 allocs/op
+BenchmarkRefSlab/36/1        	   57135	      2690 ns/op	    5632 B/op	       3 allocs/op
+BenchmarkRefSlab/36/2        	  100562	      2383 ns/op	    3328 B/op	       2 allocs/op
+BenchmarkRefSlab/108/0       	   10000	     16838 ns/op	   16896 B/op	     217 allocs/op
+BenchmarkRefSlab/108/1       	    2245	     69553 ns/op	   16896 B/op	       3 allocs/op
+BenchmarkRefSlab/108/2       	    2984	     58489 ns/op	    9984 B/op	       2 allocs/op
+BenchmarkRefSlab/512/0       	    2162	    131586 ns/op	   79104 B/op	    1025 allocs/op
+BenchmarkRefSlab/512/1       	    4099	     40207 ns/op	   79104 B/op	       3 allocs/op
+BenchmarkRefSlab/512/2       	    4500	     38917 ns/op	   46336 B/op	       2 allocs/op
+BenchmarkRefSlab/4096/0      	     500	    472247 ns/op	  630784 B/op	    8193 allocs/op
+BenchmarkRefSlab/4096/1      	     609	    250171 ns/op	  630784 B/op	       3 allocs/op
+BenchmarkRefSlab/4096/2      	     904	    211686 ns/op	  368640 B/op	       2 allocs/op
+BenchmarkRefSlab/16384/0     	     100	   2037053 ns/op	 2498560 B/op	   32769 allocs/op
+BenchmarkRefSlab/16384/1     	     156	   1202273 ns/op	 2498560 B/op	       3 allocs/op
+BenchmarkRefSlab/16384/2     	     133	   1376526 ns/op	 1449984 B/op	       2 allocs/op
+PASS
+ok  	command-line-arguments	3.659s

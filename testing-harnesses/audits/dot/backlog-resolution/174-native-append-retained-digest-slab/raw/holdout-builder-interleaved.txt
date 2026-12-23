@@ -1,0 +1,42 @@
+=== RUN   TestBacklogAppend174
+=== RUN   TestBacklogAppend174/1048576/0
+    zeros3_backlog_append174_test.go:68: size=1048576 initial_rows=13 final_rows=28 rep=0 appends=128 wall=6.777657ms allocation_bytes=3365456 allocations=13997
+=== RUN   TestBacklogAppend174/1048576/1
+    zeros3_backlog_append174_test.go:68: size=1048576 initial_rows=13 final_rows=28 rep=1 appends=128 wall=4.546526ms allocation_bytes=3094752 allocations=13993
+=== RUN   TestBacklogAppend174/8388608/0
+    zeros3_backlog_append174_test.go:68: size=8388608 initial_rows=95 final_rows=104 rep=0 appends=128 wall=34.492382ms allocation_bytes=5162296 allocations=14005
+=== RUN   TestBacklogAppend174/8388608/1
+    zeros3_backlog_append174_test.go:68: size=8388608 initial_rows=95 final_rows=104 rep=1 appends=128 wall=13.156778ms allocation_bytes=5095064 allocations=14001
+=== RUN   TestBacklogAppend174/25165824/0
+    zeros3_backlog_append174_test.go:68: size=25165824 initial_rows=286 final_rows=302 rep=0 appends=128 wall=11.502501ms allocation_bytes=9424080 allocations=13989
+=== RUN   TestBacklogAppend174/25165824/1
+    zeros3_backlog_append174_test.go:68: size=25165824 initial_rows=286 final_rows=302 rep=1 appends=128 wall=13.026992ms allocation_bytes=9628080 allocations=13983
+--- PASS: TestBacklogAppend174 (1.08s)
+    --- PASS: TestBacklogAppend174/1048576/0 (0.03s)
+    --- PASS: TestBacklogAppend174/1048576/1 (0.02s)
+    --- PASS: TestBacklogAppend174/8388608/0 (0.48s)
+    --- PASS: TestBacklogAppend174/8388608/1 (0.09s)
+    --- PASS: TestBacklogAppend174/25165824/0 (0.22s)
+    --- PASS: TestBacklogAppend174/25165824/1 (0.20s)
+PASS
+=== RUN   TestBacklogAppend174
+=== RUN   TestBacklogAppend174/1048576/0
+    zeros3_backlog_append174_test.go:68: size=1048576 initial_rows=13 final_rows=28 rep=0 appends=128 wall=6.71792ms allocation_bytes=3299760 allocations=13993
+=== RUN   TestBacklogAppend174/1048576/1
+    zeros3_backlog_append174_test.go:68: size=1048576 initial_rows=13 final_rows=28 rep=1 appends=128 wall=7.090612ms allocation_bytes=3095168 allocations=13997
+=== RUN   TestBacklogAppend174/8388608/0
+    zeros3_backlog_append174_test.go:68: size=8388608 initial_rows=95 final_rows=104 rep=0 appends=128 wall=6.788867ms allocation_bytes=5160952 allocations=14005
+=== RUN   TestBacklogAppend174/8388608/1
+    zeros3_backlog_append174_test.go:68: size=8388608 initial_rows=95 final_rows=104 rep=1 appends=128 wall=9.229661ms allocation_bytes=5159416 allocations=14001
+=== RUN   TestBacklogAppend174/25165824/0
+    zeros3_backlog_append174_test.go:68: size=25165824 initial_rows=286 final_rows=302 rep=0 appends=128 wall=11.461542ms allocation_bytes=9693288 allocations=13985
+=== RUN   TestBacklogAppend174/25165824/1
+    zeros3_backlog_append174_test.go:68: size=25165824 initial_rows=286 final_rows=302 rep=1 appends=128 wall=13.513898ms allocation_bytes=9630000 allocations=13986
+--- PASS: TestBacklogAppend174 (0.69s)
+    --- PASS: TestBacklogAppend174/1048576/0 (0.03s)
+    --- PASS: TestBacklogAppend174/1048576/1 (0.03s)
+    --- PASS: TestBacklogAppend174/8388608/0 (0.08s)
+    --- PASS: TestBacklogAppend174/8388608/1 (0.08s)
+    --- PASS: TestBacklogAppend174/25165824/0 (0.23s)
+    --- PASS: TestBacklogAppend174/25165824/1 (0.22s)
+PASS

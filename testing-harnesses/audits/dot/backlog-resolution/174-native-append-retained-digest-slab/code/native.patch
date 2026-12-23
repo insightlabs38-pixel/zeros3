@@ -1,0 +1,131 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -115,51 +115,51 @@
+ //    35964    HTTP routing and S3 operation handlers
+ //    36835    Conditional operations (PUT/GET/HEAD preconditions)
+ //    37029    Append to an object: write offset, retry identity, native path (DF143)
+-//    39038    CopyObject
+-//    39324    Multipart upload
+-//    41314    Stats and reachability scanning
+-//    46051    Verify
+-//    46933    Store locking and safe offline GC
+-//    47281    Offline compaction (`zeros3 compact`)
+-//    49056    Pack reclamation and repacking (`zeros3 repack`)
+-//    51420    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    51880    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    56536    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    57195    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    57820    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    59084    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    63547    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    66866    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+-//    68071    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    69053    Delta sync client, credentials, and parallel transfer
+-//    73708    Bulk logical-chunk transport (v2)
+-//    74649    Recursive directory sync
+-//    75608    Remote replication (`zeros3 replicate`)
+-//    76989    Peer-assisted corruption repair (`zeros3 repair`)
+-//    77970    Namespace (prefix/bucket) replication
+-//    80901    Copy-on-write namespace fork (`zeros3 fork`)
+-//    81109    Snapshots and restore
+-//    83669    Structural diff and inspect (introspection)
+-//    84237    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+-//    86796    Portable snapshot bundles (`zeros3 bundle`)
+-//    88640    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    89520    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   109603    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   123684    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   132270    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   133367    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   134506    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   135943    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   137180    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   138635    Verified decoded-window cache (B9)
+-//   141408    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   142753    Windowed and estimated similarity deltas (extracted dcore)
+-//   145433    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   153619    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   159891    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   162112    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   165778    CLI dispatch, HTTP server/startup, and main
+-//   186462    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    39051    CopyObject
++//    39337    Multipart upload
++//    41327    Stats and reachability scanning
++//    46064    Verify
++//    46946    Store locking and safe offline GC
++//    47294    Offline compaction (`zeros3 compact`)
++//    49069    Pack reclamation and repacking (`zeros3 repack`)
++//    51433    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    51893    Online maintenance: epochs, pins, live GC and repack (B4)
++//    56549    Optimization scheduling: dirty families, bounded slices (DF27)
++//    57208    Physical tiers: status and pack movement (`zeros3 tier`)
++//    57833    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    59097    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    63560    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    66879    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
++//    68084    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    69066    Delta sync client, credentials, and parallel transfer
++//    73721    Bulk logical-chunk transport (v2)
++//    74662    Recursive directory sync
++//    75621    Remote replication (`zeros3 replicate`)
++//    77002    Peer-assisted corruption repair (`zeros3 repair`)
++//    77983    Namespace (prefix/bucket) replication
++//    80914    Copy-on-write namespace fork (`zeros3 fork`)
++//    81122    Snapshots and restore
++//    83682    Structural diff and inspect (introspection)
++//    84250    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
++//    86809    Portable snapshot bundles (`zeros3 bundle`)
++//    88653    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    89533    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   109616    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   123697    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   132283    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   133380    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   134519    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   135956    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   137193    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   138648    Verified decoded-window cache (B9)
++//   141421    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   142766    Windowed and estimated similarity deltas (extracted dcore)
++//   145446    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   153632    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   159904    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   162125    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
++//   165791    CLI dispatch, HTTP server/startup, and main
++//   186475    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -37502,8 +37502,21 @@
+ 	var ing ingestResult
+ 	keep := func(n int) {
+ 		refs = make([]chunkRef, n, n+4)
++		if n == 0 {
++			return
++		}
++		// All retained digest text has the same manifest lifetime. Encode it
++		// into one immutable string rather than allocate a string per chunk.
++		var text strings.Builder
++		text.Grow(n * 64)
++		var buf [64]byte
++		for i := range n {
++			hex.Encode(buf[:], sm.sums[i*32 : (i+1)*32])
++			text.Write(buf[:])
++		}
++		digests := text.String()
+ 		for i := range refs {
+-			refs[i] = chunkRef{SHA256: hex.EncodeToString(sm.sums[i*32 : i*32+32]), Length: sm.length(i)}
++			refs[i] = chunkRef{SHA256: digests[i*64 : (i+1)*64], Length: sm.length(i)}
+ 		}
+ 	}
+ 	pieces := 0
+@@ -130441,7 +130454,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a2fbba33df573a740aa7ed5b325418d358ef08b9135b88a5ee621680028e70a8"
++const rgProducerSource = "ee0ca78f8c819e401a73188a826b780d2d6bbdc6a8ddb39b8abe1c0de8dc018e"
+ 
+ // END rgProducerSource
+ 
