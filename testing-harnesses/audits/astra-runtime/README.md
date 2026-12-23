@@ -34,6 +34,9 @@ on p99. I (alternative after H) throttled speculation on CPU pressure. Mixed GET
 ## Delta tables
 0009 sizes frame tables after validating large inputs. H vs J retired 3111 KiB, 19.77 to 16.45 MB
 allocated per GET. Held-out cover lost throughput on all three cells. See frames.sh H J and table.py.
+0011 caps initial DEFLATE output at one literal, preserving decoder growth and limits. Retired
+3111 KiB fell from 16.44 to 9.01 MB and rose from 182 to 225 MB/s. Bulk lost 17% throughput.
+All five source-history comparisons slowed, including the pin control. See l-compare and l-versions.
 ## Reproduction and integration
 Set D=testing-harnesses/audits/astra-runtime and TMPDIR to private scratch. Use Go 1.27.0.
 From root use bash on scripts in code/. Build via pinned-lab.sh REV BINARY or build.sh BINARY on HEAD.
@@ -42,9 +45,9 @@ See STATE for revisions, groups and receipts. Feed comparisons to `python3 "$D/c
 Signed GETs check every byte. Medians include clients. Key / KiB (0 whole) / clients / requests, µs.
 Pack counters require tracing. Trace-off zeros are unmeasured. Scrub includes the last pass.
 Closed loop on a shared host. Store reopened, OS cache warm. No physical media or WAN inference.
-Run `bash "$D/code/check-series.sh"` here for private index parity. Apply patches 0001–0010 to the pin
+Run `bash "$D/code/check-series.sh"` here for private index parity. Apply patches 0001–0011 (include 0010a) to the pin
 in order via `gzip -dc "$p" | git apply --index`. 0004 adds two measured test costs.
-Independent diffs via `bash "$D/code/long-only.sh" UNIT` for cache, loans, serial, frames or lifetime.
+Independent diffs via `bash "$D/code/long-only.sh" UNIT` for cache, loans, serial, frames, lifetime or inflate.
 Redirect stdout to a diff. The script repoints the source map and checks application to the pin.
 Tests ran on the combined candidate. On newer trees merge cost metadata separately, regenerate
 the map and review DF145 paged lists, DF147 cache invalidation and DF151 export readers.

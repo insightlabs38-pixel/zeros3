@@ -146,21 +146,21 @@ import (
 //    88689    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    89569    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //   109652    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   123875    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   132461    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   133558    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   134697    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   136134    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   137371    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   138826    Verified decoded-window cache (B9)
-//   141617    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   142962    Windowed and estimated similarity deltas (extracted dcore)
-//   145642    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   153828    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   160100    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   162321    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   165987    CLI dispatch, HTTP server/startup, and main
-//   186671    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   123885    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   132471    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   133568    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   134707    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   136144    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   137381    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   138836    Verified decoded-window cache (B9)
+//   141627    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   142972    Windowed and estimated similarity deltas (extracted dcore)
+//   145652    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   153838    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   160110    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   162331    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   165997    CLI dispatch, HTTP server/startup, and main
+//   186681    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -111296,7 +111296,17 @@ func xdLowerFrame(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg) ([]
 		if f.mode&xdModeLZRC != 0 {
 			prog, err = xdLZRCDecode(payload, d, limit)
 		} else {
-			prog, err = xdInflateDict(payload, d, limit)
+			// A single literal has a tag, its varint length and the
+			// target bytes. For a dense frame the generic fourfold
+			// estimate can overallocate and force a second full copy.
+			// Cap only the initial allocation. Programs with many
+			// operations can still grow to the full decoder limit.
+			literal := f.span + 1 + int64((bits.Len64(uint64(f.span))+6)/7)
+			initial := min(limit, literal, max(4*int64(len(payload)), 4096))
+			prog, err = inflateInto(make([]byte, initial), payload, d, int(limit))
+			if err != nil {
+				return nil, errDelta
+			}
 		}
 		if err != nil {
 			return nil, err

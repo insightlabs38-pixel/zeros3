@@ -1,0 +1,26 @@
+TestAstraFrameInflation
+TestDF106FrameOpsSizedExactly
+TestDF42CompileMatchesDecoder
+TestDF42ServedReadsExact
+TestDF42PrimedAndResidualFrames
+=== RUN   TestAstraFrameInflation
+--- PASS: TestAstraFrameInflation (0.15s)
+=== RUN   TestDF106FrameOpsSizedExactly
+--- PASS: TestDF106FrameOpsSizedExactly (1.66s)
+=== RUN   TestDF42CompileMatchesDecoder
+    zeros3_df42_test.go:138: 13 frames checked (0 residual ops, modes 0x1)
+--- PASS: TestDF42CompileMatchesDecoder (0.56s)
+=== RUN   TestDF42ServedReadsExact
+    zeros3_df42_test.go:210: {Entries:13 Bytes:64350 Budget:16777216 Hits:910 First:26 Misses:26 Admits:26 Evictions:0 Waits:0}
+--- PASS: TestDF42ServedReadsExact (0.50s)
+=== RUN   TestDF42PrimedAndResidualFrames
+=== RUN   TestDF42PrimedAndResidualFrames/primed
+    zeros3_df42_test.go:138: 10 frames checked (0 residual ops, modes 0xf)
+    zeros3_df42_test.go:210: {Entries:9 Bytes:346842 Budget:16777216 Hits:311 First:19 Misses:18 Admits:18 Evictions:0 Waits:0}
+=== RUN   TestDF42PrimedAndResidualFrames/residual
+    zeros3_df42_test.go:138: 16 frames checked (7180 residual ops, modes 0x3c)
+    zeros3_df42_test.go:210: {Entries:16 Bytes:1227421 Budget:16777216 Hits:417 First:32 Misses:32 Admits:32 Evictions:0 Waits:0}
+--- PASS: TestDF42PrimedAndResidualFrames (7.58s)
+    --- PASS: TestDF42PrimedAndResidualFrames/primed (6.37s)
+    --- PASS: TestDF42PrimedAndResidualFrames/residual (1.21s)
+PASS
