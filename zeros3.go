@@ -170646,26 +170646,24 @@ func (s *Store) VolumeImportObject(bucket, key string, g VolumeGeometry) (*Volum
 	defer w.Close()
 	geo := w.view.geo
 	buf := []byte(nil)
-	copied := func(lo, hi int64) error {
-		for lo < hi {
-			n := min(hi-lo, 1<<20)
-			buf = buf[:0]
-			rd := s.newStreamReader(sm, byteRange{start: lo, end: lo + n - 1})
-			for int64(len(buf)) < n {
-				d, err := rd.next()
-				if err != nil {
-					rd.close()
-					return fmt.Errorf("volume import: %w", err)
-				}
-				buf = append(buf, d...)
+	copied := func(lo, hi int64) error { // through the object's reader: another representation may serve it
+		var werr error
+		write := func() {
+			if werr == nil {
+				_, werr = w.WriteAt(buf, lo)
 			}
-			rd.close()
-			if _, err := w.WriteAt(buf, lo); err != nil {
-				return err
-			}
-			lo += n
+			lo, buf = lo+int64(len(buf)), buf[:0]
 		}
-		return nil
+		err := s.eachServed(sm, lo, hi, func(b []byte) {
+			if buf = append(buf, b...); len(buf) >= 1<<20 {
+				write()
+			}
+		})
+		if err != nil {
+			return fmt.Errorf("volume import: %w", err)
+		}
+		write()
+		return werr
 	}
 	done := int64(0) // bytes mapped or staged
 	for i := range sm.chunkCount() {
