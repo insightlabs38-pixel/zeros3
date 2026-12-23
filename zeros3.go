@@ -140922,12 +140922,15 @@ func (g *rgGraph) stackEdgeKey(p rgPair) [32]byte {
 	return g.pc.key('J', []byte("stack"), rgSizeKey(c.sha, c.size), rgSizeKey(u.sha, u.size))
 }
 
-// stackSegment states the matches of a tried pair as a segment, or as one byte when that is of no use: when it takes twice the
-// pair's own delta (limit bytes), whose dictionaries and residual copies it lacks. Up to there the versions that share it make up for it.
+// stackSegment states the matches of a tried pair as a segment, or as one byte when that is of no use: when the edits are not few beside the content
+// (versions of a binary differ everywhere, and by then share little), or take twice the pair's own delta (limit bytes), whose dictionaries and
+// residual copies a segment lacks. Up to there the versions that share it make up for it.
 func (g *rgGraph) stackSegment(p rgPair, c *hsOps, limit int) []byte {
-	if nd, un := g.nodes[p.child], g.nodes[p.parent]; c.lit <= hsPlanEdit && len(c.ops) > 0 {
+	nd, un := g.nodes[p.child], g.nodes[p.parent]
+	limit = min(2*limit, int(min(max(nd.size/64, 128<<10), 1<<20)))
+	if c.lit <= 8*int64(limit) && len(c.ops) > 0 && len(c.ops) <= limit {
 		parent, self := xdBaseRef{un.sha, un.size}, xdBaseRef{nd.sha, nd.size}
-		if x := hsEncode(parent, self, c.ops, func(b []byte) (byte, []byte) { return jhPack(b, true) }); x != nil && len(x) <= 2*limit {
+		if x := hsEncode(parent, self, c.ops, func(b []byte) (byte, []byte) { return jhPack(b, true) }); x != nil && len(x) <= limit {
 			return hsEncode(parent, self, c.ops, func(b []byte) (byte, []byte) { return jhPack(b, false) })
 		}
 	}
