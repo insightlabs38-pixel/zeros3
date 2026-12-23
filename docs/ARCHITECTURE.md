@@ -807,6 +807,30 @@ exclusive store ownership. Online maintenance does gc, repack, history
 pruning, optimization and, with `-maintenance-placement`, tier placement,
 remote offload, remote compaction and collection while serving.
 
+### Metadata generations
+
+Protection sets in domains (section 16j) bring back packs. A *metadata generation* (section 16j2, DF156) in the same
+domains holds the rest, so that the domains alone rebuild the store:
+
+| Class | Paths | In a generation |
+|---|---|---|
+| authority | `FORMAT.json`, journal with sealed history, part pages and keys, snapshots, volume and tree roots, flush logs, manifests, authority bodies, representations, tier policy, `PROTECT.json` | yes |
+| payload outside packs | loose chunks, open segments | yes |
+| packs | `packs/`, `tiers/*/packs/` | by id; their sets hold the bytes |
+| derived | namespace checkpoints, locators, similarity index, pack sidecars | no, rebuilt |
+| local or disposable | locks, ack watermark, handoff record, caches, staging, quarantine | no |
+| remote bodies | bucket | such a store gets no generation; the managed backup covers it |
+
+- **Bytes.** Files are cut into 64 KiB pieces named by SHA-256, in ordinary packs that are coded like any
+  other. A piece is written once and named by later generations. Small packs of pieces are merged as in a log-structured tree.
+- **Table.** Path, attributes and pieces of each file, itself in pieces cut by path, so a change rewrites little of it.
+- **Root.** `gen-<sequence>.zpg`, 1 to 2 KB for most stores, in every domain, names the metadata packs and the table. It is
+  the commit point and all that a restore starts from.
+- **One moment.** Roots are read before what they name. The journal's and the open segments' ends are read
+  together under the commit lock, and collection waits because the pass holds the maintenance lock.
+- **Retention.** The newest generation pins the sets of its packs. It is replaced only when the next one is durable in
+  every domain.
+
 ## Durability model
 
 The recurring publication pattern is:

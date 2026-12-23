@@ -357,25 +357,52 @@ func TestDF156GenerationBesideWriters(t *testing.T) {
 		return append(fmt.Appendf(nil, "%d %d ", w, step), df156Noise(uint64(w)<<32|uint64(step), 1+int(step*977%20_000))...)
 	}
 	stop := make(chan struct{})
-	var gate sync.RWMutex // held while a copy is judged, so that the load does not grow with the test's own time
+	checked := make(chan int)
+	go func() { // `protect check` beside the server never calls a replaced generation damaged
+		n := 0
+		defer func() { checked <- n }()
+		for ; ; n++ {
+			select {
+			case <-stop:
+				return
+			case <-time.After(5 * time.Millisecond):
+			}
+			var c protRepairReport
+			if err := protectRepairFiles(context.Background(), root, nil, false, &c); err != nil {
+				t.Error(err)
+				return
+			}
+			if m := c.Meta; m.Seq > 0 && len(m.Damaged)+len(m.Unavailable) != 0 {
+				t.Errorf("check beside the server: %+v", m)
+				return
+			}
+		}
+	}()
+	var limit atomic.Int64 // steps a writer may take so far: the load follows the passes, not the speed of the machine
+	more := func(step int64) bool {
+		for step > limit.Load() {
+			select {
+			case <-stop:
+				return false
+			case <-time.After(time.Millisecond):
+			}
+		}
+		select {
+		case <-stop:
+			return false
+		default:
+			return true
+		}
+	}
 	var wg sync.WaitGroup
 	for w := range writers {
 		wg.Go(func() {
-			for step := int64(1); ; step++ {
-				select {
-				case <-stop:
-					return
-				default:
-				}
-				gate.RLock()
-				_, err := s.PutObject("b", fmt.Sprintf("w%d", w), body(w, step), "text/x", nil)
-				gate.RUnlock()
-				if err != nil {
+			for step := int64(1); more(step); step++ {
+				if _, err := s.PutObject("b", fmt.Sprintf("w%d", w), body(w, step), "text/x", nil); err != nil {
 					t.Error(err)
 					return
 				}
 				acked[w].Store(step)
-				time.Sleep(time.Millisecond)
 			}
 		})
 	}
@@ -386,31 +413,24 @@ func TestDF156GenerationBesideWriters(t *testing.T) {
 			return
 		}
 		defer sess.Close()
-		for step := int64(1); ; step++ {
-			select {
-			case <-stop:
-				return
-			default:
-			}
+		for step := int64(1); more(step); step++ {
 			b := bytes.Repeat(fmt.Appendf(nil, "%015d\n", step), 512) // two blocks, written in one edit
-			gate.RLock()
 			_, err := sess.WriteAt(b, step%100*8192)
 			if err == nil {
 				err = sess.Flush()
 			}
-			gate.RUnlock()
 			if err != nil {
 				t.Error(err)
 				return
 			}
 			acked[writers].Store(step)
-			time.Sleep(200 * time.Microsecond)
 		}
 	})
 	opt := b4Opts()
 	published := 0
-	for pass := range 8 {
-		time.Sleep(30 * time.Millisecond)
+	for pass := range 6 {
+		limit.Add(100)
+		time.Sleep(20 * time.Millisecond)
 		var low [writers + 1]int64
 		for i := range low {
 			low[i] = acked[i].Load()
@@ -430,7 +450,6 @@ func TestDF156GenerationBesideWriters(t *testing.T) {
 		if pass%2 == 1 {
 			continue
 		}
-		gate.Lock()
 		dest, _ := df156Restore(t, doms[pass/2%2:][:2]) // any two of the three
 		c := b4OpenMaint(t, dest)
 		for w := range writers {
@@ -471,11 +490,13 @@ func TestDF156GenerationBesideWriters(t *testing.T) {
 		mustOK(t, sess.Close())
 		mustOK(t, c.Close())
 		mustOK(t, os.RemoveAll(dest))
-		gate.Unlock()
 	}
 	close(stop)
 	wg.Wait()
-	if s.Close(); published < 6 {
+	if n := <-checked; n < 5 {
+		t.Errorf("only %d checks", n)
+	}
+	if s.Close(); published < 5 {
 		t.Fatalf("only %d generations", published)
 	}
 }

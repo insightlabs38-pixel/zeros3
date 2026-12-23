@@ -485,7 +485,7 @@ A tier root that is a link to another mount becomes a plain directory
 - Protection sets beside the store move with it. A store whose sets are in
   `-domain` directories is refused, because those know one directory as their
   writer: put `PROTECT.json` aside, hand off, put it into the destination and run
-  `protect init -adopt` there with the same options. The sets are kept.
+  `protect init -adopt` there with the same options. The sets and the metadata generation are kept.
 - A sealed or handed-off store answers reads and refuses appends like every other write.
 - It needs free space for one more copy of the store, and the write pause
   includes one full read of the destination (about 1 s for 2 GB on the test machine).
@@ -1041,10 +1041,11 @@ it from a verified backup or bundle.
 ### Pack protection sets
 
 `zeros3 protect` adds Reed-Solomon redundancy for sealed packs, which hold
-most payload bytes. It covers **packs only**. Journal, snapshots, volume roots, loose
+most payload bytes. Without domains it covers **packs only**: journal, snapshots, volume roots, loose
 chunks, the active segment, authority logs and offloaded bodies stay uncovered; `protect status`
 lists them with their sizes under `outside_bytes`. Keep a backup or a replica for
-those.
+those. With domains, the domains also hold these files ("Rebuilding a store from its domains",
+below).
 
 ```sh
 ./zeros3 protect init -store /srv/zeros3                      # parity beside the store
@@ -1088,6 +1089,41 @@ A copied or restored store directory may read the sets in domains to repair itse
 but refuses to write them. If it replaces the original, run `protect init -adopt`
 with the same domains. Managed backups carry the configuration (`PROTECT.json`)
 and not the sets.
+
+#### Rebuilding a store from its domains
+
+With domains, every `protect sync` and every maintenance pass that finds a change also publishes a
+*metadata generation* there: the store's other files as they were at one moment, coded or copied
+like the packs. If the whole store directory is lost, the domains rebuild it, also with any `-m` of
+them missing:
+
+```sh
+./zeros3 protect restore -domain /mnt/a/z -domain /mnt/b/z -domain /mnt/d/z /srv/new
+./zeros3 protect init -store /srv/new -adopt -domain ...      # make it the sets' writer
+```
+
+- **What comes back** is the state of the newest generation: objects, versions, open multipart uploads,
+  snapshots, volumes with their flushed edits, file trees, representations, tier placement and
+  settings. What was acknowledged after that generation is lost, so the maintenance interval
+  bounds the loss. `protect status` shows the generation's time and the journal bytes written since.
+- **What does not**: caches, locators and namespace checkpoints (rebuilt), and quarantined
+  bytes. They are listed under `left_out`.
+- The restore needs no file of the lost store. It writes nothing at the destination unless every part is there and
+  the rebuilt store passes `verify -deep`; otherwise it lists what is missing. If the domains serve several stores,
+  it lists their sets, and `-set` picks one.
+- **No new generation** is published while a domain is away, while packs wait for their sets (a store that
+  takes in more than 256 MiB per pass), when the store is damaged, or when it holds an entry this build does not
+  know. The report's `metadata.deferred` says which, `protect sync` exits 1, and the previous generation
+  stays complete: sets of packs it needs are kept, although the store has dropped them.
+- **Stores with a remote** get no generation: their bodies are in a bucket. Use `remote backup create`.
+- The rebuilt store has the identity of the lost one. Do not run both, and adopt the sets only
+  when the old directory is gone for good.
+- The domains then hold everything the store holds, `journal/txn.key` included. Protect them like the
+  store.
+- Domains set up before this feature keep packs only until `protect init` is run again with the same
+  domains. After that, older builds refuse to maintain the sets.
+
+`protect check` reads the generation too; `protect repair` writes it anew if files of it are damaged.
 
 To turn protection off, stop the server and remove `PROTECT.json`, `protect/` and
 this store's directory under each domain's `zeros3-protect/`. Going back from domains
@@ -1145,7 +1181,8 @@ zeros3 volume compact -store ./data -min-live 50 UUID    # drop extents that are
   a spare of the same size. At most 16 writers are open at once.
 - `verify` reports a damaged flush log. The volume's generations stay readable. To give up the flushed
   edits, move the named `.zvl` file out of the store while it is stopped.
-- Protection sets (`protect`) do not cover flush logs: parity is over packs.
+- Protection sets beside the store do not cover flush logs: parity is over packs. Metadata generations in
+  domains hold them, up to the last flush before the generation.
 - Deleting generations frees nothing by itself; `gc` and `repack` do.
 - An extent of up to 64 KiB stays stored while one of its blocks is still mapped.
   After many small overwrites of data that was written in long runs, `volume compact`

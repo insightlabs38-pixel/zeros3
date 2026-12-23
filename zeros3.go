@@ -172270,7 +172270,10 @@ type protPieces struct {
 	packs []protGenPack
 	buf   []byte
 	dirty map[int]bool
+	room  int64 // staging bytes the free-space floor has allowed
 }
+
+const protMetaRoom = 16 << 20
 
 func (w *protPieces) put(b []byte) (protMetaRow, error) {
 	r := protMetaRow{n: int64(len(b)), sum: sha256.Sum256(b)}
@@ -172282,6 +172285,12 @@ func (w *protPieces) put(b []byte) (protMetaRow, error) {
 		if err := w.finish(); err != nil {
 			return r, err
 		}
+	}
+	if w.room -= r.n; w.room < 0 {
+		if err := w.s.space.spare(tierTmpDir(w.s.root, tierHot), protMetaRoom, 1); err != nil {
+			return r, err
+		}
+		w.room = protMetaRoom
 	}
 	if w.b == nil {
 		var err error
@@ -173212,8 +173221,26 @@ type protMetaCheck struct {
 	Unavailable []string `json:"unavailable,omitempty"` // what a restore could not get now
 }
 
-// protectMetaCheck reads every root and metadata set file, and whether each pinned pack still has a decodable set.
-func protectMetaCheck(p *protPlaces) (*protMetaCheck, error) {
+// protectMetaCheck reads every root and metadata set file, and whether each pinned pack still has a decodable set. Beside
+// a server it reads again when a newer generation has replaced the one it was reading.
+func protectMetaCheck(p *protPlaces) (c *protMetaCheck, err error) {
+	for range protMetaAttempts {
+		if c, err = protectMetaCheckOnce(p); err != nil || len(c.Damaged)+len(c.Unavailable) == 0 {
+			return c, err
+		}
+		mp, err := protMetaPlaces(p, false)
+		if err != nil {
+			return c, err
+		}
+		if gens, err := scanProtGens(mp); err != nil || gens.newest == nil || gens.newest.Seq == c.Seq && len(gens.seqs) == 1 {
+			return c, err
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	return c, err
+}
+
+func protectMetaCheckOnce(p *protPlaces) (*protMetaCheck, error) {
 	mp, err := protMetaPlaces(p, false)
 	if err != nil {
 		return nil, err
