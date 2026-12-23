@@ -1,0 +1,40 @@
+arm=control set=held
+source=pkg/tool/linux_amd64/vet sha=0fa14c6d3e6064b2c8b9a1d344e1244cc81a23afb4ba441a7705af4d62853255 size=9227597 procs=3
+functions=7060
+access=symbols initialUS=24592 ranges=[0+16 0+64 64+336 400+1152 9227421+176 5042088+2704486]
+access=symbols passes=36 requests=216 bytes=97424280 MBs=215.3 p50=9580 p95=23747 worst=95626 cpuUSop=15688 heapBop=7148776 rssKiB=81748 preads=0 spanHits=179 kept=1 evicted=0 endCharge=8013
+access=text initialUS=46194 ranges=[0+16 0+64 64+336 400+1152 9227421+176 4096+3757489]
+access=text passes=36 requests=216 bytes=135332388 MBs=132.3 p50=25193 p95=46078 worst=94409 cpuUSop=31153 heapBop=10206430 rssKiB=97748 preads=0 spanHits=180 kept=0 evicted=0 endCharge=8013
+access=scan initialUS=135906 ranges=[0+1819648 1819648+1819648 3639296+1819648 5458944+1819648 7278592+1819648 9098240+129357]
+access=scan passes=36 requests=216 bytes=332193492 MBs=94.5 p50=88949 p95=147865 worst=177032 cpuUSop=109002 heapBop=25075028 rssKiB=105708 preads=0 spanHits=0 kept=0 evicted=0 endCharge=8013
+PASS
+arm=trial set=held
+source=pkg/tool/linux_amd64/vet sha=0fa14c6d3e6064b2c8b9a1d344e1244cc81a23afb4ba441a7705af4d62853255 size=9227597 procs=3
+functions=7060
+access=symbols initialUS=31818 ranges=[0+16 0+64 64+336 400+1152 9227421+176 5042088+2704486]
+access=symbols passes=36 requests=216 bytes=97424280 MBs=297.4 p50=8258 p95=12642 worst=32405 cpuUSop=11671 heapBop=6989136 rssKiB=85612 preads=0 spanHits=179 kept=661 evicted=0 endCharge=2880333
+access=text initialUS=33863 ranges=[0+16 0+64 64+336 400+1152 9227421+176 4096+3757489]
+access=text passes=36 requests=216 bytes=135332388 MBs=126.0 p50=25533 p95=75347 worst=80782 cpuUSop=34877 heapBop=14121981 rssKiB=108368 preads=0 spanHits=180 kept=33012 evicted=0 endCharge=6871117
+access=scan initialUS=50162 ranges=[0+1819648 1819648+1819648 3639296+1819648 5458944+1819648 7278592+1819648 9098240+129357]
+access=scan passes=36 requests=216 bytes=332193492 MBs=400.4 p50=22379 p95=30313 worst=31255 cpuUSop=33477 heapBop=9133591 rssKiB=109024 preads=0 spanHits=144 kept=888 evicted=0 endCharge=9669453
+PASS
+arm=trial set=held
+source=pkg/tool/linux_amd64/vet sha=0fa14c6d3e6064b2c8b9a1d344e1244cc81a23afb4ba441a7705af4d62853255 size=9227597 procs=3
+functions=7060
+access=symbols initialUS=27539 ranges=[0+16 0+64 64+336 400+1152 9227421+176 5042088+2704486]
+access=symbols passes=36 requests=216 bytes=97424280 MBs=308.6 p50=7595 p95=12918 worst=33669 cpuUSop=11416 heapBop=6998215 rssKiB=81832 preads=0 spanHits=179 kept=661 evicted=0 endCharge=2880333
+access=text initialUS=22595 ranges=[0+16 0+64 64+336 400+1152 9227421+176 4096+3757489]
+access=text passes=36 requests=216 bytes=135332388 MBs=138.7 p50=25482 p95=38156 worst=46775 cpuUSop=31273 heapBop=14230308 rssKiB=113948 preads=0 spanHits=180 kept=33012 evicted=0 endCharge=6871117
+access=scan initialUS=63279 ranges=[0+1819648 1819648+1819648 3639296+1819648 5458944+1819648 7278592+1819648 9098240+129357]
+access=scan passes=36 requests=216 bytes=332193492 MBs=422.6 p50=20859 p95=28693 worst=32406 cpuUSop=32416 heapBop=9027834 rssKiB=113948 preads=0 spanHits=144 kept=0 evicted=0 endCharge=8233293
+PASS
+arm=control set=held
+source=pkg/tool/linux_amd64/vet sha=0fa14c6d3e6064b2c8b9a1d344e1244cc81a23afb4ba441a7705af4d62853255 size=9227597 procs=3
+functions=7060
+access=symbols initialUS=26243 ranges=[0+16 0+64 64+336 400+1152 9227421+176 5042088+2704486]
+access=symbols passes=36 requests=216 bytes=97424280 MBs=290.6 p50=8544 p95=16626 worst=28412 cpuUSop=12410 heapBop=7075259 rssKiB=83472 preads=0 spanHits=179 kept=1 evicted=0 endCharge=8013
+access=text initialUS=23707 ranges=[0+16 0+64 64+336 400+1152 9227421+176 4096+3757489]
+access=text passes=36 requests=216 bytes=135332388 MBs=150.0 p50=21973 p95=36106 worst=79435 cpuUSop=28763 heapBop=11461596 rssKiB=100708 preads=0 spanHits=180 kept=0 evicted=0 endCharge=8013
+access=scan initialUS=89313 ranges=[0+1819648 1819648+1819648 3639296+1819648 5458944+1819648 7278592+1819648 9098240+129357]
+access=scan passes=36 requests=216 bytes=332193492 MBs=126.6 p50=67355 p95=125250 worst=142194 cpuUSop=82567 heapBop=25597036 rssKiB=100708 preads=0 spanHits=0 kept=0 evicted=0 endCharge=8013
+PASS
