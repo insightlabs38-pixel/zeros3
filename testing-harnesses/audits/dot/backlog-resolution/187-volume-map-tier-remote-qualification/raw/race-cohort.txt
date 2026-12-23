@@ -1,0 +1,8 @@
+=== RUN   TestBacklogVolume187Cohort
+=== RUN   TestBacklogVolume187Cohort/0
+    zeros3_backlog_volume187_cohort_test.go:110: split=false offload_packs=17 objects=2 bundles=1 pack_bytes=8653973 verify_bytes=8655672
+    zeros3_backlog_volume187_cohort_test.go:126: split=false extent_count=2 extent_sha=6982198a7e612b05d3c13922b863b8dbc83a1d1b6f7533aeefd469c657cb7e89 map_gets=10 map_heads=0 map_network_bytes=163840 map_wall=189.205738ms
+    zeros3_backlog_volume187_cohort_test.go:139: split=false data_gets=16 data_network_bytes=8483748
+--- PASS: TestBacklogVolume187Cohort (2.43s)
+    --- PASS: TestBacklogVolume187Cohort/0 (2.34s)
+PASS

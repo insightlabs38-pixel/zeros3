@@ -1,0 +1,8 @@
+=== RUN   TestBacklogVolume187Remote
+=== RUN   TestBacklogVolume187Remote/0
+    zeros3_backlog_volume187_test.go:134: split=true target=16777216 offload_packs=1 objects=1 bundles=0 pack_bytes=8511296 verify_bytes=8511296
+    zeros3_backlog_volume187_test.go:150: split=true extent_count=2 extent_sha=6982198a7e612b05d3c13922b863b8dbc83a1d1b6f7533aeefd469c657cb7e89 map_gets=0 map_heads=0 map_network_bytes=0 map_wall=10.471517ms
+    zeros3_backlog_volume187_test.go:163: split=true data_gets=4 data_network_bytes=8404992
+--- PASS: TestBacklogVolume187Remote (1.21s)
+    --- PASS: TestBacklogVolume187Remote/0 (1.01s)
+PASS

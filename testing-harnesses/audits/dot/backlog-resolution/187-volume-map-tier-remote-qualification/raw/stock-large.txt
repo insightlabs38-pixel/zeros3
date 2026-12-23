@@ -1,0 +1,13 @@
+=== RUN   TestBacklogVolume187Remote
+=== RUN   TestBacklogVolume187Remote/0
+    zeros3_backlog_volume187_test.go:134: split=false target=16777216 offload_packs=1 objects=1 bundles=0 pack_bytes=8582520 verify_bytes=8582520
+    zeros3_backlog_volume187_test.go:150: split=false extent_count=2 extent_sha=6982198a7e612b05d3c13922b863b8dbc83a1d1b6f7533aeefd469c657cb7e89 map_gets=6 map_heads=0 map_network_bytes=131072 map_wall=56.558447ms
+    zeros3_backlog_volume187_test.go:163: split=false data_gets=10 data_network_bytes=8388608
+=== RUN   TestBacklogVolume187Remote/1
+    zeros3_backlog_volume187_test.go:134: split=false target=16777216 offload_packs=1 objects=1 bundles=0 pack_bytes=8582520 verify_bytes=8582520
+    zeros3_backlog_volume187_test.go:150: split=false extent_count=2 extent_sha=6982198a7e612b05d3c13922b863b8dbc83a1d1b6f7533aeefd469c657cb7e89 map_gets=6 map_heads=0 map_network_bytes=131072 map_wall=46.568348ms
+    zeros3_backlog_volume187_test.go:163: split=false data_gets=7 data_network_bytes=8388608
+--- PASS: TestBacklogVolume187Remote (1.35s)
+    --- PASS: TestBacklogVolume187Remote/0 (1.02s)
+    --- PASS: TestBacklogVolume187Remote/1 (0.31s)
+PASS

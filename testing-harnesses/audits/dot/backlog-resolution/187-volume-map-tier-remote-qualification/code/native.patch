@@ -1,0 +1,167 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -128,38 +128,38 @@
+ //    57195    Physical tiers: status and pack movement (`zeros3 tier`)
+ //    57820    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+ //    59084    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    63547    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    66866    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+-//    68071    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    69053    Delta sync client, credentials, and parallel transfer
+-//    73708    Bulk logical-chunk transport (v2)
+-//    74649    Recursive directory sync
+-//    75608    Remote replication (`zeros3 replicate`)
+-//    76989    Peer-assisted corruption repair (`zeros3 repair`)
+-//    77970    Namespace (prefix/bucket) replication
+-//    80901    Copy-on-write namespace fork (`zeros3 fork`)
+-//    81109    Snapshots and restore
+-//    83669    Structural diff and inspect (introspection)
+-//    84237    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+-//    86796    Portable snapshot bundles (`zeros3 bundle`)
+-//    88640    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    89520    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   109603    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   123684    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   132270    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   133367    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   134506    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   135943    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   137180    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   138635    Verified decoded-window cache (B9)
+-//   141408    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   142753    Windowed and estimated similarity deltas (extracted dcore)
+-//   145433    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   153619    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   159891    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   162112    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   165778    CLI dispatch, HTTP server/startup, and main
+-//   186462    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    63552    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    66871    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
++//    68076    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    69058    Delta sync client, credentials, and parallel transfer
++//    73713    Bulk logical-chunk transport (v2)
++//    74654    Recursive directory sync
++//    75613    Remote replication (`zeros3 replicate`)
++//    76994    Peer-assisted corruption repair (`zeros3 repair`)
++//    77975    Namespace (prefix/bucket) replication
++//    80906    Copy-on-write namespace fork (`zeros3 fork`)
++//    81114    Snapshots and restore
++//    83674    Structural diff and inspect (introspection)
++//    84242    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
++//    86801    Portable snapshot bundles (`zeros3 bundle`)
++//    88645    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    89525    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   109608    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   123689    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   132275    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   133372    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   134511    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   135948    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   137185    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   138640    Verified decoded-window cache (B9)
++//   141413    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   142758    Windowed and estimated similarity deltas (extracted dcore)
++//   145438    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   153624    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   159896    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   162117    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
++//   165790    CLI dispatch, HTTP server/startup, and main
++//   186474    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -62497,6 +62497,11 @@
+ 		if skipCohorts {
+ 			return
+ 		}
++		// Volume metadata and blocks have the same retirement root.
++		// The map-only placement selector does not create another prune cohort.
++		if scope == scopeCurrent && bucket == volTierBucket && key == volMapTierKey {
++			key = ""
++		}
+ 		root := fmt.Sprint(scope) + "\x00" + bucket + "\x00" + key
+ 		for _, c := range chunks {
+ 			sum, err := decodeHexSHA256(c.SHA256)
+@@ -130441,7 +130446,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a2fbba33df573a740aa7ed5b325418d358ef08b9135b88a5ee621680028e70a8"
++const rgProducerSource = "be467f73cc2d4ff79457a71bcc9a086f9cad98a1d5c08dcb787654baf2742708"
+ 
+ // END rgProducerSource
+ 
+@@ -162181,6 +162186,9 @@
+ 	// volTierBucket is the pseudo bucket under which tier policy resolves volume content (scope current). It is
+ 	// not a valid bucket name, so no object shares it.
+ 	volTierBucket = "~volumes"
++	// volMapTierKey distinguishes map nodes and overlay runs for optional
++	// placement policy; existing bucket and scope rules still apply.
++	volMapTierKey = "map/"
+ )
+ 
+ // Bounds; variables so that tests and the lab can move them.
+@@ -164574,16 +164582,17 @@
+ 		}
+ 	}
+ 	var g *liveGraph
+-	var t tier
++	var t, mapTier tier
+ 	if o.graph != nil {
+ 		g = o.graph.g
+ 		t = g.rootTier(scopeCurrent, volTierBucket, "")
++		mapTier = g.rootTier(scopeCurrent, volTierBucket, volMapTierKey)
+ 		g.vroots, g.vnodes = make(map[string]volRootRefs, len(c.roots)), map[[32]byte]volCount{}
+ 		for _, r := range c.roots {
+ 			g.vroots[r.key] = r
+ 		}
+ 	}
+-	count := func(sum [32]byte, n int64) {
++	count := func(sum [32]byte, n int64, t tier) {
+ 		put(sum, n)
+ 		if g == nil || o.graph.bad != "" {
+ 			return
+@@ -164606,7 +164615,7 @@
+ 	var refs []chunkRef
+ 	s.volWalk(c.roots, func(n *volWalkNode, p volParsed, err error) {
+ 		res.VolumeNodes++
+-		count(n.ref.sum, int64(n.ref.n))
++		count(n.ref.sum, int64(n.ref.n), mapTier)
+ 		if err != nil {
+ 			kind := "corrupt"
+ 			if os.IsNotExist(err) || errors.Is(err, fs.ErrNotExist) {
+@@ -164618,13 +164627,15 @@
+ 			res.addIssue(kind, "volume:"+n.owner, fmt.Sprintf("map node %x: %v", n.ref.sum, err))
+ 		}
+ 		for _, sum := range p.blocks {
+-			count(sum, p.bs)
++			count(sum, p.bs, t)
+ 		}
+ 		if g != nil {
+ 			g.vnodes[n.ref.sum] = volCount{refs: n.refs, ref: n.ref, geo: n.geo}
+ 		}
+ 		if o.obs != nil {
+ 			refs = append(refs[:0], chunkRef{SHA256: hex.EncodeToString(n.ref.sum[:]), Length: int64(n.ref.n)})
++			o.obs(scopeCurrent, volTierBucket, volMapTierKey, refs)
++			refs = refs[:0]
+ 			for _, sum := range p.blocks {
+ 				refs = append(refs, chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: p.bs})
+ 			}
+@@ -164669,6 +164680,7 @@
+ 	}
+ 	d := &graphVolDelta{roots: make(map[string]volRootRefs, len(c.roots)), nodes: map[[32]byte]volCount{}}
+ 	t := g.rootTier(scopeCurrent, volTierBucket, "")
++	mapTier := g.rootTier(scopeCurrent, volTierBucket, volMapTierKey)
+ 	type change struct {
+ 		ref volRef
+ 		geo volGeo
+@@ -164733,7 +164745,7 @@
+ 			if d.nodes[e.ref.sum].refs == 0 {
+ 				sign = -1
+ 			}
+-			if !add(e.ref.sum, int64(e.ref.n), sign, t) {
++			if !add(e.ref.sum, int64(e.ref.n), sign, mapTier) {
+ 				return nil, "chunk length"
+ 			}
+ 			root(volRootRefs{refs: ps[i].nodes, geo: e.geo}, sign)
