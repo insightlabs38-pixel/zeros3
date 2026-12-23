@@ -1,0 +1,63 @@
+=== RUN   TestBacklogSeal203Decode
+=== RUN   TestBacklogSeal203Decode/overwrite
+    zeros3_backlog_seal203_test.go:193: mode=overwrite variant=plain rep=0 raw=807093 blocks=4 dec_wall=56.169088ms alloc_bytes=25263072 allocations=1368
+    zeros3_backlog_seal203_test.go:193: mode=overwrite variant=original rep=0 raw=807093 blocks=4 dec_wall=86.268974ms alloc_bytes=84293552 allocations=102312
+    zeros3_backlog_seal203_test.go:193: mode=overwrite variant=contiguous rep=0 raw=807093 blocks=4 dec_wall=71.742419ms alloc_bytes=39977920 allocations=3012
+    zeros3_backlog_seal203_test.go:193: mode=overwrite variant=original rep=1 raw=807093 blocks=4 dec_wall=85.543426ms alloc_bytes=84293552 allocations=102312
+    zeros3_backlog_seal203_test.go:193: mode=overwrite variant=contiguous rep=1 raw=807093 blocks=4 dec_wall=65.808144ms alloc_bytes=39977920 allocations=3012
+    zeros3_backlog_seal203_test.go:193: mode=overwrite variant=plain rep=1 raw=807093 blocks=4 dec_wall=55.562606ms alloc_bytes=25263072 allocations=1368
+    zeros3_backlog_seal203_test.go:193: mode=overwrite variant=contiguous rep=2 raw=807093 blocks=4 dec_wall=61.132721ms alloc_bytes=39977904 allocations=3012
+    zeros3_backlog_seal203_test.go:193: mode=overwrite variant=plain rep=2 raw=807093 blocks=4 dec_wall=56.372245ms alloc_bytes=25263088 allocations=1368
+    zeros3_backlog_seal203_test.go:193: mode=overwrite variant=original rep=2 raw=807093 blocks=4 dec_wall=72.952384ms alloc_bytes=84293552 allocations=102312
+    zeros3_backlog_seal203_test.go:193: mode=overwrite variant=plain rep=3 raw=807093 blocks=4 dec_wall=55.577754ms alloc_bytes=25263072 allocations=1368
+    zeros3_backlog_seal203_test.go:193: mode=overwrite variant=original rep=3 raw=807093 blocks=4 dec_wall=85.406024ms alloc_bytes=84293536 allocations=102312
+    zeros3_backlog_seal203_test.go:193: mode=overwrite variant=contiguous rep=3 raw=807093 blocks=4 dec_wall=63.061527ms alloc_bytes=39977936 allocations=3012
+    zeros3_backlog_seal203_test.go:193: mode=overwrite variant=original rep=4 raw=807093 blocks=4 dec_wall=79.067682ms alloc_bytes=84293600 allocations=102313
+    zeros3_backlog_seal203_test.go:193: mode=overwrite variant=contiguous rep=4 raw=807093 blocks=4 dec_wall=502.715119ms alloc_bytes=39977920 allocations=3012
+    zeros3_backlog_seal203_test.go:193: mode=overwrite variant=plain rep=4 raw=807093 blocks=4 dec_wall=80.358453ms alloc_bytes=25263088 allocations=1368
+    zeros3_backlog_seal203_test.go:193: mode=overwrite variant=contiguous rep=5 raw=807093 blocks=4 dec_wall=86.986483ms alloc_bytes=39977872 allocations=3012
+    zeros3_backlog_seal203_test.go:193: mode=overwrite variant=plain rep=5 raw=807093 blocks=4 dec_wall=55.090768ms alloc_bytes=25263072 allocations=1368
+    zeros3_backlog_seal203_test.go:193: mode=overwrite variant=original rep=5 raw=807093 blocks=4 dec_wall=85.971629ms alloc_bytes=84293568 allocations=102312
+=== RUN   TestBacklogSeal203Decode/mixed
+    zeros3_backlog_seal203_test.go:193: mode=mixed variant=plain rep=0 raw=715305 blocks=3 dec_wall=55.775809ms alloc_bytes=21972576 allocations=1056
+    zeros3_backlog_seal203_test.go:193: mode=mixed variant=original rep=0 raw=715305 blocks=3 dec_wall=80.836436ms alloc_bytes=75334464 allocations=101268
+    zeros3_backlog_seal203_test.go:193: mode=mixed variant=contiguous rep=0 raw=715305 blocks=3 dec_wall=65.123664ms alloc_bytes=35526224 allocations=3024
+    zeros3_backlog_seal203_test.go:193: mode=mixed variant=original rep=1 raw=715305 blocks=3 dec_wall=98.543668ms alloc_bytes=75334464 allocations=101268
+    zeros3_backlog_seal203_test.go:193: mode=mixed variant=contiguous rep=1 raw=715305 blocks=3 dec_wall=70.569371ms alloc_bytes=35526208 allocations=3024
+    zeros3_backlog_seal203_test.go:193: mode=mixed variant=plain rep=1 raw=715305 blocks=3 dec_wall=56.505256ms alloc_bytes=21972576 allocations=1056
+    zeros3_backlog_seal203_test.go:193: mode=mixed variant=contiguous rep=2 raw=715305 blocks=3 dec_wall=65.723706ms alloc_bytes=35526192 allocations=3024
+    zeros3_backlog_seal203_test.go:193: mode=mixed variant=plain rep=2 raw=715305 blocks=3 dec_wall=51.832177ms alloc_bytes=21972576 allocations=1056
+    zeros3_backlog_seal203_test.go:193: mode=mixed variant=original rep=2 raw=715305 blocks=3 dec_wall=90.065237ms alloc_bytes=75334464 allocations=101268
+    zeros3_backlog_seal203_test.go:193: mode=mixed variant=plain rep=3 raw=715305 blocks=3 dec_wall=51.767614ms alloc_bytes=21972576 allocations=1056
+    zeros3_backlog_seal203_test.go:193: mode=mixed variant=original rep=3 raw=715305 blocks=3 dec_wall=82.488383ms alloc_bytes=75334480 allocations=101268
+    zeros3_backlog_seal203_test.go:193: mode=mixed variant=contiguous rep=3 raw=715305 blocks=3 dec_wall=69.893234ms alloc_bytes=35526208 allocations=3024
+    zeros3_backlog_seal203_test.go:193: mode=mixed variant=original rep=4 raw=715305 blocks=3 dec_wall=99.166856ms alloc_bytes=75334480 allocations=101268
+    zeros3_backlog_seal203_test.go:193: mode=mixed variant=contiguous rep=4 raw=715305 blocks=3 dec_wall=78.061252ms alloc_bytes=35526208 allocations=3024
+    zeros3_backlog_seal203_test.go:193: mode=mixed variant=plain rep=4 raw=715305 blocks=3 dec_wall=58.68087ms alloc_bytes=21972576 allocations=1056
+    zeros3_backlog_seal203_test.go:193: mode=mixed variant=contiguous rep=5 raw=715305 blocks=3 dec_wall=65.373537ms alloc_bytes=35526224 allocations=3024
+    zeros3_backlog_seal203_test.go:193: mode=mixed variant=plain rep=5 raw=715305 blocks=3 dec_wall=46.488209ms alloc_bytes=21972576 allocations=1056
+    zeros3_backlog_seal203_test.go:193: mode=mixed variant=original rep=5 raw=715305 blocks=3 dec_wall=88.700168ms alloc_bytes=75334480 allocations=101268
+=== RUN   TestBacklogSeal203Decode/longkeys
+    zeros3_backlog_seal203_test.go:193: mode=longkeys variant=plain rep=0 raw=653140 blocks=3 dec_wall=54.346633ms alloc_bytes=20211952 allocations=1152
+    zeros3_backlog_seal203_test.go:193: mode=longkeys variant=original rep=0 raw=653140 blocks=3 dec_wall=111.409522ms alloc_bytes=68362448 allocations=101328
+    zeros3_backlog_seal203_test.go:193: mode=longkeys variant=contiguous rep=0 raw=653140 blocks=3 dec_wall=103.013951ms alloc_bytes=33203184 allocations=2208
+    zeros3_backlog_seal203_test.go:193: mode=longkeys variant=original rep=1 raw=653140 blocks=3 dec_wall=95.910403ms alloc_bytes=68362464 allocations=101328
+    zeros3_backlog_seal203_test.go:193: mode=longkeys variant=contiguous rep=1 raw=653140 blocks=3 dec_wall=56.37567ms alloc_bytes=33203200 allocations=2208
+    zeros3_backlog_seal203_test.go:193: mode=longkeys variant=plain rep=1 raw=653140 blocks=3 dec_wall=39.213387ms alloc_bytes=20211952 allocations=1152
+    zeros3_backlog_seal203_test.go:193: mode=longkeys variant=contiguous rep=2 raw=653140 blocks=3 dec_wall=50.110033ms alloc_bytes=33203184 allocations=2208
+    zeros3_backlog_seal203_test.go:193: mode=longkeys variant=plain rep=2 raw=653140 blocks=3 dec_wall=34.334827ms alloc_bytes=20211952 allocations=1152
+    zeros3_backlog_seal203_test.go:193: mode=longkeys variant=original rep=2 raw=653140 blocks=3 dec_wall=62.113619ms alloc_bytes=68362576 allocations=101329
+    zeros3_backlog_seal203_test.go:193: mode=longkeys variant=plain rep=3 raw=653140 blocks=3 dec_wall=37.451359ms alloc_bytes=20211968 allocations=1152
+    zeros3_backlog_seal203_test.go:193: mode=longkeys variant=original rep=3 raw=653140 blocks=3 dec_wall=80.757562ms alloc_bytes=68362464 allocations=101328
+    zeros3_backlog_seal203_test.go:193: mode=longkeys variant=contiguous rep=3 raw=653140 blocks=3 dec_wall=51.510175ms alloc_bytes=33203184 allocations=2208
+    zeros3_backlog_seal203_test.go:193: mode=longkeys variant=original rep=4 raw=653140 blocks=3 dec_wall=63.295075ms alloc_bytes=68362576 allocations=101329
+    zeros3_backlog_seal203_test.go:193: mode=longkeys variant=contiguous rep=4 raw=653140 blocks=3 dec_wall=68.29627ms alloc_bytes=33203184 allocations=2208
+    zeros3_backlog_seal203_test.go:193: mode=longkeys variant=plain rep=4 raw=653140 blocks=3 dec_wall=37.615346ms alloc_bytes=20211968 allocations=1152
+    zeros3_backlog_seal203_test.go:193: mode=longkeys variant=contiguous rep=5 raw=653140 blocks=3 dec_wall=58.381122ms alloc_bytes=33203184 allocations=2208
+    zeros3_backlog_seal203_test.go:193: mode=longkeys variant=plain rep=5 raw=653140 blocks=3 dec_wall=43.016436ms alloc_bytes=20211952 allocations=1152
+    zeros3_backlog_seal203_test.go:193: mode=longkeys variant=original rep=5 raw=653140 blocks=3 dec_wall=77.324779ms alloc_bytes=68362576 allocations=101329
+--- PASS: TestBacklogSeal203Decode (5.15s)
+    --- PASS: TestBacklogSeal203Decode/overwrite (1.92s)
+    --- PASS: TestBacklogSeal203Decode/mixed (1.45s)
+    --- PASS: TestBacklogSeal203Decode/longkeys (1.77s)
+PASS
