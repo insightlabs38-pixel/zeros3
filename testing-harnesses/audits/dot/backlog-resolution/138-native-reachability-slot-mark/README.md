@@ -1,0 +1,13 @@
+# F24-I003: native namespace, snapshot and history mark through locator slots
+Independent exact unmodified DF139 owner 8c8941471b643db3f833a6246fb3f0795041c396 / engine blob 93e4d6b121baf1c85a95bea369802a5ec3e09c7c. Unit130 exact direct primary locator bits on 101,298 independently packed records substantially reduce membership memory but did not exercise the real namespace. Here construct an actual native 7,000-key store from authentic CLDR/CRD byte slices, native snapshot of 2,334 keys, 1,750 overwrites and 778 deletions, native prune of separate free-prefix history. Seal native segments and publish namespace checkpoint. The native reachability scan finds 6,222 current, 1,362 retained historical and 2,334 snapshot roots, 7,497 chunk and 7,584 manifest digests, two packs including 11,829 dead primary records.
+
+Build two exact in-memory-locator-slot bitsets from the native mark's logical digest tables (separate chunk and manifest membership), with full digest fallback for unlocated/disk-backed roots. All actual current/historical/snapshot digests, negatives and exact physical primary per-pack live records, stored bytes, logical bytes, manifest record counts and logical manifest bytes agree with native packUsagesLive. Repeat after close/reopen and deep exact native verification. No change to real GC/mark/recovery semantics.
+
+| Phase | Native digest table retained arrays | Alternative slot mark arrays | Native sweep CPU | Slot membership sweep CPU |
+|---|---:|---:|---:|---:|
+| after actual prune | 737,792 B | 7,136 B | 2.81ms | 2.51ms |
+| reopened store | 737,792 B | 6,928 B | 3.22ms | 5.00ms |
+
+Actual zero fallback for both chunk and manifest classes in this sealed native store. Alternative membership capacity is >100x smaller than dense digest tables and native pack sweep CPU is close on this particular sequential native traversal (unlike shuffled standalone queries from unit130). Additional build CPU 1.55–5.48ms, stock native reachability scan 30.6–35.8ms. The prototype creates the normal native scan tables before deriving alternative bits, so this is **not** a measured whole-process peak reduction; native locator already exists. Counts/lengths for existing root digests are still provided by original mark, persistent graph refcounts and loose/unlocated records not replaced. Direct production integration needs mark producer/incremental graph changes, immutable locator generations, exact iteration and active mutations, plus process-cut and race proof. No native liveness shortcut.
+
+First harness passed a trailing slash to native snapshot prefix and produced zero entries; corrected to native canonical prefix, failed receipt retained. No source patch or cumulative work.

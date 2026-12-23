@@ -1,0 +1,5 @@
+=== RUN   TestBacklogOrdinal138
+    zeros3_backlog_ordinal138_test.go:176: phase=after-native-prune current=6222 history=1362 snapshot=2334 chunk_keys=7497 manifest_keys=7584 packs=2 dead_primary=11829 native_mark_bytes=737792 slot_bytes=7136 chunk_fallback=0 manifest_fallback=0 native_mark_CPU=30.56ms mark_wall=22.254794ms alternate_build_CPU=1.55ms alt_wall=1.551251ms stock_sweep_CPU=2.809ms slot_sweep_CPU=2.511ms
+    zeros3_backlog_ordinal138_test.go:185: phase=reopen current=6222 history=1362 snapshot=2334 chunk_keys=7497 manifest_keys=7584 packs=2 dead_primary=11829 native_mark_bytes=737792 slot_bytes=6928 chunk_fallback=0 manifest_fallback=0 native_mark_CPU=35.817ms mark_wall=24.133559ms alternate_build_CPU=5.484ms alt_wall=3.112416ms stock_sweep_CPU=3.216ms slot_sweep_CPU=4.998ms
+--- PASS: TestBacklogOrdinal138 (0.41s)
+PASS
