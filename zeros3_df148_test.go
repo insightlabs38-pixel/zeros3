@@ -299,6 +299,13 @@ func TestDF148ReadsFirstFormat(t *testing.T) {
 		_, err := w.WriteAt(p, int64(off))
 		mustOK(t, err)
 		copy(data[off:], p)
+		if i == 1 { // early, alone in its commit: a patch that takes a child away
+			_, err := w.Commit()
+			mustOK(t, err)
+			want[w.Head().Gen] = bytes.Clone(data)
+			mustOK(t, w.Discard(16*4096, 16*4096))
+			clear(data[16*4096 : 32*4096])
+		}
 		h, err := w.Commit()
 		mustOK(t, err)
 		want[h.Gen] = bytes.Clone(data)
@@ -309,7 +316,7 @@ func TestDF148ReadsFirstFormat(t *testing.T) {
 		t.Fatalf("feature %v, forms %04b: no old node was patched", hasExt(s), forms)
 	}
 	df140Exact(t, s, vol, want)
-	for g := uint64(2); g < 14; g++ { // a replica that holds only the old generation takes the new ones
+	for g := uint64(2); g < 15; g++ { // a replica that holds only the old generation takes the new ones
 		var b bytes.Buffer
 		_, err := s.VolumeBundleExport(vol, g, g-1, &b)
 		mustOK(t, err)
@@ -317,7 +324,7 @@ func TestDF148ReadsFirstFormat(t *testing.T) {
 		mustOK(t, err)
 	}
 	df140Exact(t, d, vol, want)
-	for _, gens := range [][]uint64{{13}, {5, 13}} { // a patched map alone, and over a base many patches older
+	for _, gens := range [][]uint64{{14}, {5, 14}} { // a patched map alone, and over a base many patches older
 		x, base := OpenStoreT(t, t.TempDir()), uint64(0)
 		for _, g := range gens {
 			var b bytes.Buffer
@@ -339,6 +346,7 @@ func TestDF148ReadsFirstFormat(t *testing.T) {
 	}
 	// The engine before this format refuses the store by its feature. DF148_OLD_ENGINE names its binary.
 	if old := os.Getenv("DF148_OLD_ENGINE"); old != "" {
+		t.Run("written by it", func(t *testing.T) { df148OldEngine(t, old) })
 		mustOK(t, s.Close())
 		if out, err := exec.Command(old, "verify", "-store", dir).CombinedOutput(); err == nil || !strings.Contains(string(out), volExtFeature) {
 			t.Fatalf("the old engine did not refuse: %v\n%s", err, out)
@@ -346,16 +354,9 @@ func TestDF148ReadsFirstFormat(t *testing.T) {
 	}
 }
 
-// TestDF148OldEngineVolume: a volume the engine before this format wrote (DF148_OLD_ENGINE, by its own command line)
-// reads, takes commits, and keeps every old generation.
-func TestDF148OldEngineVolume(t *testing.T) {
-	old := os.Getenv("DF148_OLD_ENGINE")
-	if old == "" {
-		old, _ = exec.LookPath("zeros3-df147")
-	}
-	if old == "" {
-		t.Skip("DF148_OLD_ENGINE not set")
-	}
+// df148OldEngine: a volume that the binary old, the engine before this format, wrote by its own command line reads,
+// takes commits, and keeps every old generation.
+func df148OldEngine(t *testing.T, old string) {
 	dir, img := t.TempDir(), filepath.Join(t.TempDir(), "img")
 	rng := rand.New(rand.NewPCG(148, 51))
 	data := make([]byte, 24<<20)

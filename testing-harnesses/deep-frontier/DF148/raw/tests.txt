@@ -1,0 +1,42 @@
+zeros3.go 712fa3e6d30a2120a8aca132d74e14d67150c549, zeros3_df148_test.go ce4558d328cb86a36df769bca58e0042d73b6f91, zeros3_df140_test.go 4cb016c06d5ec0e5a2dd1ccdeee6a1a576d44fc1
+Pin 1fc9e1f7 (zeros3.go de6605d6). go version go1.27.5 linux/amd64. 4 vCPU. T: go test -c; R: go test -race -c.
+
+1. DF148_OLD_ENGINE=<pin binary> code/focused.sh T OUT normal    exit 0, 0m8.899s (an earlier run 25.6 s): 31 of 31 PASS, no skip
+2. DF148_OLD_ENGINE=<pin binary> code/focused.sh T OUT retire    exit 0, 0m10.814s: 31 of 31 PASS, no skip
+3. R -test.run '^(TestDF148(GraphAndDamage|ImportObject|Compact|ExtentsDifferential)|TestDF140(OnlineMaintenance|GraphFollowsVolumes))$'   42 s: 6 PASS
+   (this zeros3.go; TestDF140UnderOptimizer passed too on the engine before the object import fix)
+4. T -test.fuzz '^FuzzDF140Decoders$' -test.fuzztime 40s    6,066,251 executions, PASS (root, run and node decoders; same decoders as this zeros3.go)
+5. go vet ., gofmt -l: clean
+6. In a disposable copy ZEROS3_PRODUCER_UPDATE=1 TestDF45ProducerIdentity changed rgProducerSource only, no producer sum, and passes then.
+   In this tree that test fails until DF151 regenerates the constant.
+
+The runs that found something: lane 1 with DF140_OLD_ENGINE set to this pin (TestDF140FeatureFence wants an engine older than volumes; the pin
+refuses by 'volextents', which TestDF148ReadsFirstFormat checks), and lane 2, where the object import read an object's chunks directly although
+another representation served it (fixed: it reads through the object's reader).
+
+Planted defects, each in a copy, against TestDF148* and four of TestDF140*: 13 of 13 caught. Four survived first; the tests now have a full
+bundle of a patched map, a removed child in a patch, an audit turn longer than 8 marks, and a check that repair is told the base:
+audit repeats one slice: caught by TestDF148GraphAndDamage
+base chunk is no edge: caught by TestDF148ExtentsDifferential, TestDF148GraphAndDamage
+bundle forgets a base: caught by TestDF148ReadsFirstFormat
+chunk tail not zeroed: caught by TestDF140VolumeDifferential, TestDF140VolumeBundle, TestDF140GraphFollowsVolumes, TestDF148ExtentsDifferential, TestDF148ReadsFirstFormat, TestDF148GraphAndDamage, TestDF148ImportObject, TestDF148C
+compaction ignores other roots: caught by TestDF148Compact
+feature not recorded: caught by TestDF148ReadsFirstFormat
+partial fold loses the rest: caught by TestDF140VolumeDifferential, TestDF148ExtentsDifferential, TestDF148GraphAndDamage
+patch laid under its base: caught by TestDF140VolumeDifferential, TestDF148ExtentsDifferential, TestDF148ReadsFirstFormat, TestDF148GraphAndDamage, TestDF148ImportObject
+repair asks for the patch, not the base: caught by TestDF148GraphAndDamage
+rest of an extent from its start: caught by TestDF140VolumeDifferential, TestDF148ExtentsDifferential, TestDF148ImportObject
+split row keeps its offset: caught by TestDF140VolumeDifferential, TestDF140VolumeBundle, TestDF140GraphFollowsVolumes, TestDF148ExtentsDifferential, TestDF148ReadsFirstFormat, TestDF148GraphAndDamage, TestDF148ImportObject, TestD
+unchanged range dropped by its probe: caught by TestDF148ExtentsDifferential
+removed child kept in a patch: caught by TestDF148ReadsFirstFormat
+
+Times of the new tests, normal lane
+--- PASS: TestDF148Compact (0.33s)
+--- PASS: TestDF148ExtentsDifferential (3.91s)
+--- PASS: TestDF148GraphAndDamage (0.68s)
+--- PASS: TestDF148ImportObject (0.26s)
+--- PASS: TestDF148ReadsFirstFormat (1.85s)
+--- PASS: TestDF148WriteOverDamage (0.03s)
+
+Names, normal lane
+FuzzDF140Decoders TestDF140CLI TestDF140DamageFailsClosed TestDF140FeatureFence TestDF140GraphFollowsVolumes TestDF140ImportExport TestDF140ManagedBackupCarriesVolumes TestDF140OnlineMaintenance TestDF140ReclaimIsExact TestDF140RepairVolumeFromPeer TestDF140RunFitsAChunk TestDF140ShrinkExpandReadsZeros TestDF140TreeCanonical TestDF140UnderOptimizer TestDF140VolumeBundle TestDF140VolumeCrashCuts TestDF140VolumeDifferential TestDF140VolumeLifetimeRules TestDF143HandoffCarriesVolumes TestDF143ProtectionRebuildsVolumes TestDF148Compact TestDF148ExtentsDifferential TestDF148GraphAndDamage TestDF148ImportObject TestDF148ReadsFirstFormat TestDF148WriteOverDamage TestDF16FeatureFence TestDF93ReachabilityMatchesOracle TestDF93ReachabilityQueryDirect TestInspect_ObjectUniqueInStore_SolelyReachable TestInspect_SnapshotPinnedSharing_SurvivesLiveDeletion

@@ -581,8 +581,8 @@ from its bytes when one is wanted.
   a chunk that holds it, so overwriting some blocks of an extent copies nothing.
   Extents end where the content of a block says so, and after a block that ends
   in zeros, without these: that is how a file ends inside an image. A small file
-  (up to 16 KiB) in an image is therefore the same chunk as an object with its
-  bytes. Larger files are not shared between the two: object chunks end at any
+  (up to 16 KiB) in an image is therefore usually the same chunk as an object with
+  its bytes. Larger files are not shared between the two: object chunks end at any
   byte, extents at blocks.
 - **Freeing extents.** A chunk is live while a generation maps any part of it. When
   a fold leaves at most a quarter of an extent mapped, that rest is stored

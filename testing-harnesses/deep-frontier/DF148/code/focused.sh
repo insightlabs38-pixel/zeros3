@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../../../.." || exit 1
 [ "$3" = retire ] && export ZEROS3_G1_RETIRE_ALL=1
 mkdir -p "$2"; rc=0; pids=
 i=0; for re in 'TestDF140VolumeDifferential|TestDF148ExtentsDifferential|FuzzDF140Decoders' \
-  'TestDF140(TreeCanonical|RunFitsAChunk|ShrinkExpandReadsZeros|VolumeLifetimeRules|VolumeCrashCuts|DamageFailsClosed|FeatureFence|ImportExport|VolumeBundle|GraphFollowsVolumes|ReclaimIsExact)|TestDF148(ReadsFirstFormat|OldEngineVolume|GraphAndDamage|WriteOverDamage|ImportObject|Compact)' \
+  'TestDF140(TreeCanonical|RunFitsAChunk|ShrinkExpandReadsZeros|VolumeLifetimeRules|VolumeCrashCuts|DamageFailsClosed|FeatureFence|ImportExport|VolumeBundle|GraphFollowsVolumes|ReclaimIsExact)|TestDF148(ReadsFirstFormat|GraphAndDamage|WriteOverDamage|ImportObject|Compact)' \
   'TestDF140(OnlineMaintenance|RepairVolumeFromPeer|UnderOptimizer|ManagedBackupCarriesVolumes|CLI)|TestDF143(HandoffCarriesVolumes|ProtectionRebuildsVolumes)|TestDF93ReachabilityMatchesOracle|TestDF93ReachabilityQueryDirect|TestInspect_ObjectUniqueInStore_SolelyReachable|TestInspect_SnapshotPinnedSharing_SurvivesLiveDeletion|TestDF16FeatureFence'; do
   i=$((i+1)); "$1" -test.v -test.timeout 10m -test.run "^($re)\$" > "$2/lane$i" 2>&1 & pids="$pids $!"
 done

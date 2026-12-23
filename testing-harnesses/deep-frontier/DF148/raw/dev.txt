@@ -1,0 +1,68 @@
+Sizes per bound on the development traces; three runs at a time, so their times are not comparable (ext: bytes per extent; shrink: divisor, 0 never)
+dev-go       pin,           imp   480cpu  137.3MB | commit cpu   220 wall   220 p95 39.7 | end  195.8 settled   47.2 head 36.9 compact 0.0 | node  1.35MB/522 blk 56.2/13718 | cold 0.087/0.293 warm 0.007/0.038 | rss 120 ok 9/9 True
+dev-go       new,ext=32768  imp   435cpu  110.6MB | commit cpu   186 wall   230 p95 37.6 | end  162.3 settled   40.3 head 30.4 compact 30.4 | node  0.47MB/574 blk 50.7/6221 | cold 0.083/0.417 warm 0.008/0.137 | rss 99 ok 9/9 True
+dev-go       new,           imp   432cpu  110.9MB | commit cpu   193 wall   251 p95 35.8 | end  163.1 settled   38.0 head 29.4 compact 29.5 | node  0.42MB/573 blk 51.3/5153 | cold 0.076/0.417 warm 0.007/0.067 | rss 89 ok 9/9 True
+dev-go       new,ext=131072 imp   387cpu  111.1MB | commit cpu   186 wall   317 p95 65.5 | end  163.7 settled   38.0 head 29.6 compact 29.0 | node  0.38MB/562 blk 51.8/4762 | cold 0.036/0.464 warm 0.005/0.071 | rss 99 ok 9/9 True
+dev-sqlite   pin,           imp   131cpu   34.3MB | commit cpu   164 wall   319 p95 27.3 | end   85.9 settled   28.2 head 16.6 compact 0.0 | node  0.98MB/149 blk 49.9/12180 | cold 0.061/0.974 warm 0.006/0.011 | rss 87 ok 22/22 True
+dev-go       new,shrink=2   imp   419cpu  110.9MB | commit cpu   202 wall   271 p95 45.8 | end  163.8 settled   38.0 head 29.7 compact 29.6 | node  0.42MB/573 blk 52.0/5258 | cold 0.070/0.341 warm 0.007/0.088 | rss 120 ok 9/9 True
+dev-go       new,shrink=0   imp   425cpu  110.9MB | commit cpu   177 wall   261 p95 47.0 | end  162.6 settled   37.9 head 30.1 compact 29.0 | node  0.41MB/573 blk 50.9/5069 | cold 0.077/0.426 warm 0.006/0.065 | rss 102 ok 9/9 True
+dev-sqlite   new,           imp   110cpu   33.5MB | commit cpu   173 wall   367 p95 28.8 | end   85.8 settled   24.8 head 11.9 compact 10.7 | node  0.42MB/356 blk 51.4/6423 | cold 0.063/0.230 warm 0.008/0.069 | rss 78 ok 22/22 True
+dev-sqlite   new,ext=131072 imp   103cpu   33.5MB | commit cpu   210 wall   369 p95 29.2 | end   86.0 settled   24.2 head 12.1 compact 10.5 | node  0.42MB/369 blk 51.7/6113 | cold 0.095/0.362 warm 0.008/0.107 | rss 77 ok 22/22 True
+dev-sqlite   new,ext=32768  imp   115cpu   33.6MB | commit cpu   168 wall   314 p95 19.6 | end   85.9 settled   22.7 head 11.3 compact 10.9 | node  0.48MB/680 blk 51.3/7167 | cold 0.055/0.258 warm 0.007/0.035 | rss 81 ok 22/22 True
+dev-rand4k   pin,           imp     0cpu    0.0MB | commit cpu    85 wall   186 p95 13.9 | end   26.2 settled   18.3 head 17.2 compact 0.0 | node  0.80MB/1295 blk 25.1/6136 | cold 0.006/0.064 warm 0.000/0.006 | rss 34 ok 25/25 True
+dev-sqlite   new,shrink=0   imp   109cpu   33.5MB | commit cpu   163 wall   297 p95 22.2 | end   85.1 settled   21.1 head 13.3 compact 10.7 | node  0.42MB/356 blk 50.7/6306 | cold 0.064/0.181 warm 0.007/0.073 | rss 76 ok 22/22 True
+dev-rand4k   new,           imp     1cpu    0.0MB | commit cpu    90 wall   239 p95 15.1 | end   26.1 settled   18.2 head 17.0 compact 16.9 | node  0.78MB/362 blk 25.1/6111 | cold 0.006/0.126 warm 0.000/0.007 | rss 39 ok 25/25 True
+dev-sqlite   new,shrink=2   imp   115cpu   33.5MB | commit cpu   192 wall   453 p95 34.0 | end   86.8 settled   21.1 head 11.3 compact 10.6 | node  0.42MB/356 blk 52.4/6521 | cold 0.065/0.264 warm 0.007/0.065 | rss 78 ok 22/22 True
+dev-rand4k   new,ext=32768  imp     0cpu    0.0MB | commit cpu    85 wall   231 p95 15.8 | end   26.1 settled   18.2 head 17.0 compact 16.9 | node  0.78MB/362 blk 25.1/6111 | cold 0.007/0.098 warm 0.000/0.006 | rss 42 ok 25/25 True
+dev-rand4k   new,ext=131072 imp     1cpu    0.0MB | commit cpu    99 wall   168 p95 10.9 | end   26.1 settled   18.2 head 17.0 compact 16.9 | node  0.78MB/362 blk 25.1/6111 | cold 0.008/0.085 warm 0.001/0.015 | rss 42 ok 25/25 True
+dev-rand4k   new,shrink=0   imp     1cpu    0.0MB | commit cpu   116 wall   255 p95 19.4 | end   26.1 settled   18.2 head 17.0 compact 16.9 | node  0.78MB/362 blk 25.1/6111 | cold 0.009/0.153 warm 0.001/0.014 | rss 39 ok 25/25 True
+dev-rand4k   new,shrink=2   imp     2cpu    0.0MB | commit cpu   132 wall   260 p95 20.0 | end   26.1 settled   18.2 head 17.0 compact 16.9 | node  0.78MB/362 blk 25.1/6112 | cold 0.007/0.111 warm 0.000/0.012 | rss 38 ok 25/25 True
+dev-seq      pin,           imp     1cpu    0.0MB | commit cpu   391 wall   379 p95 36.4 | end  103.3 settled   37.9 head 37.8 compact 0.0 | node  0.83MB/406 blk 100.7/24576 | cold 0.073/0.861 warm 0.006/0.012 | rss 63 ok 13/13 True
+dev-seq      new,ext=131072 imp     1cpu    0.0MB | commit cpu   264 wall   495 p95 51.8 | end  100.9 settled   31.6 head 31.6 compact 31.6 | node  0.11MB/12 blk 100.7/1224 | cold 0.002/1.047 warm 0.001/0.001 | rss 72 ok 13/13 True
+dev-seq      new,           imp     0cpu    0.0MB | commit cpu   280 wall   323 p95 31.9 | end  101.1 settled   32.6 head 32.5 compact 32.5 | node  0.18MB/406 blk 100.7/2553 | cold 0.059/0.922 warm 0.002/0.047 | rss 71 ok 13/13 True
+dev-seq      new,ext=32768  imp     1cpu    0.0MB | commit cpu   305 wall   307 p95 32.0 | end  101.4 settled   34.2 head 34.1 compact 34.1 | node  0.25MB/406 blk 100.7/5480 | cold 0.074/0.286 warm 0.002/0.039 | rss 68 ok 13/13 True
+dev-seq      new,shrink=0   imp     0cpu    0.0MB | commit cpu   260 wall   556 p95 57.8 | end  101.1 settled   32.6 head 32.5 compact 32.5 | node  0.18MB/406 blk 100.7/2553 | cold 0.061/0.703 warm 0.001/0.049 | rss 69 ok 13/13 True
+dev-seq      new,shrink=2   imp     1cpu    0.0MB | commit cpu   259 wall   345 p95 38.9 | end  101.1 settled   32.6 head 32.5 compact 32.5 | node  0.18MB/406 blk 100.7/2553 | cold 0.058/0.195 warm 0.001/0.044 | rss 69 ok 13/13 True
+
+How an image is cut (code/align.py)
+== go
+block     raw MB after each image 133.8 193.9 | chunks 47341 | deflate-1 per chunk 53.9
+fixed64k  raw MB after each image 138.9 285.0 | chunks 4360 | deflate-1 per chunk 66.8
+run16     raw MB after each image 138.9 284.6 | chunks 4350 | deflate-1 per chunk 66.6
+content   raw MB after each image 136.2 236.5 | chunks 5955 | deflate-1 per chunk 54.7
+content   raw MB after each image 136.2 236.5 | chunks 5955 | deflate-1 per chunk 54.7 | of 27.7 MB distinct files of up to 16 KiB, 0.0 MB are chunks
+tail      raw MB after each image 135.4 204.8 | chunks 18475 | deflate-1 per chunk 51.1 | of 27.7 MB distinct files of up to 16 KiB, 0.0 MB are chunks
+trim      raw MB after each image 109.4 169.5 | chunks 18475 | deflate-1 per chunk 50.8 | of 27.7 MB distinct files of up to 16 KiB, 24.6 MB are chunks
+== sympy
+block     raw MB after each image 33.5 56.3 | chunks 13753 | deflate-1 per chunk 16.6
+fixed64k  raw MB after each image 33.5 70.2 | chunks 1084 | deflate-1 per chunk 17.8
+run16     raw MB after each image 33.5 70.2 | chunks 1081 | deflate-1 per chunk 17.8
+content   raw MB after each image 33.5 66.8 | chunks 1704 | deflate-1 per chunk 16.8
+content   raw MB after each image 33.5 66.8 | chunks 1704 | deflate-1 per chunk 16.8 | of 6.6 MB distinct files of up to 16 KiB, 0.0 MB are chunks
+tail      raw MB after each image 33.5 59.2 | chunks 3835 | deflate-1 per chunk 15.1 | of 6.6 MB distinct files of up to 16 KiB, 0.0 MB are chunks
+trim      raw MB after each image 29.0 52.4 | chunks 3835 | deflate-1 per chunk 15.1 | of 6.6 MB distinct files of up to 16 KiB, 6.1 MB are chunks
+== db
+block     raw MB after each image 33.4 | chunks 8160 | deflate-1 per chunk 11.4
+content   raw MB after each image 33.4 | chunks 843 | deflate-1 per chunk 10.1
+tail      raw MB after each image 33.4 | chunks 924 | deflate-1 per chunk 10.1
+
+4 GiB fully mapped, 256 random blocks per commit, while developing (new: the engine of that moment)
+block pin            cpu mean 9.2 p95 56 wall p95 57 map bytes 505707 read p95 0.036
+block new            cpu mean 12.6 p95 106 wall p95 96 map bytes 86476 read p95 0.042
+slab  pin            cpu mean 8.8 p95 50 wall p95 51 map bytes 506703 read p95 0.030
+slab  new            cpu mean 9.8 p95 54 wall p95 37 map bytes 104277 read p95 0.084
+block pin            cpu mean 9.8 p95 60 wall p95 66 map bytes 505707 read p95 0.025
+block new            cpu mean 11.9 p95 95 wall p95 79 map bytes 84684 read p95 0.042
+block pin            cpu mean 9.4 p95 64 wall p95 62 map bytes 505707 read p95 0.030
+block new            cpu mean 11.5 p95 90 wall p95 78 map bytes 84684 read p95 0.061
+block new            cpu mean 12.8 p95 99 wall p95 86 map bytes 84684 read p95 0.068
+block pin            cpu mean 9.7 p95 64 wall p95 62 map bytes 505707 read p95 0.022
+block new            cpu mean 12.7 p95 108 wall p95 93 map bytes 84684 read p95 0.061
+block patch=0        cpu mean 13.0 p95 108 wall p95 98 map bytes 530277 read p95 0.049
+block patch=8        cpu mean 12.9 p95 121 wall p95 92 map bytes 98273 read p95 0.065
+block new,           cpu mean 12.4 p95 39 wall p95 27 map bytes 89842 read p95 0.039
+block new,parts=1    cpu mean 12.4 p95 109 wall p95 86 map bytes 84684 read p95 0.040
+block new,parts=8    cpu mean 11.8 p95 28 wall p95 17 map bytes 113378 read p95 0.039
+slab  rows=64        cpu mean 9.4 p95 29 wall p95 20 map bytes 103694 read p95 0.087
+slab  rows=256       cpu mean 9.9 p95 33 wall p95 21 map bytes 103694 read p95 0.078
+slab  rows=1024      cpu mean 8.0 p95 24 wall p95 17 map bytes 85713 read p95 0.152
