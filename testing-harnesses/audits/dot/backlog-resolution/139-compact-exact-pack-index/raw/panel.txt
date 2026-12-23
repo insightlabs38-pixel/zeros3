@@ -1,0 +1,12 @@
+=== RUN   TestBacklogIndex139
+=== RUN   TestBacklogIndex139/actual-dense-small-records
+    zeros3_backlog_index139_test.go:251: records=40000 source_pack=10590084 compact_prototype=10070105 source_alloc=10592256 compact_alloc=10072064 native_index=2080000 compact_index=1560021 indexSHA=b189d706773da7b9eccf9a0d10e879a1cd0ae7d70a721aee355888f0afed97ec native_id=e8eca779c416e5d53906541227f23460e34cbe0e3fae8b2bf84178eced2b3fdb native_layoutCPU=31.041ms compact_indexCPU=9.269ms
+=== RUN   TestBacklogIndex139/reference-rich-real-small-objects
+    zeros3_backlog_index139_test.go:254: records=164 source_pack=37506 compact_prototype=35395 source_alloc=40960 compact_alloc=36864 native_index=8528 compact_index=6417 indexSHA=9d64fa814a7c1d710621278f7b154b8f457252e4a41e3cab1f7a61caea6532e7 native_id=ff0e706ac641dea8d2feb54313bce43a63adb3240c78a231aa787a6dadfa1c19 native_layoutCPU=95µs compact_indexCPU=50µs
+=== RUN   TestBacklogIndex139/actual-ordinary-cdc
+    zeros3_backlog_index139_test.go:270: records=62 source_pack=398957 compact_prototype=398172 source_alloc=401408 compact_alloc=401408 native_index=3224 compact_index=2439 indexSHA=45b8a736ffaca989fbf7a000bef390d97c99a9d2ace717329a2ebb34f8e15534 native_id=e86059a9e86534b976b00e90f181b5489c9b4aa810e024113b6521bd738584a5 native_layoutCPU=212µs compact_indexCPU=34µs
+--- PASS: TestBacklogIndex139 (0.91s)
+    --- PASS: TestBacklogIndex139/actual-dense-small-records (0.20s)
+    --- PASS: TestBacklogIndex139/reference-rich-real-small-objects (0.11s)
+    --- PASS: TestBacklogIndex139/actual-ordinary-cdc (0.58s)
+PASS

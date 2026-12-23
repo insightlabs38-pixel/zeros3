@@ -1,0 +1,12 @@
+# D61-I / DF101 / D52-I1: exact compact native pack index without redundant offsets
+Independent exact unmodified DF139 owner 8c8941471b643db3f833a6246fb3f0795041c396 / engine blob 93e4d6b121baf1c85a95bea369802a5ec3e09c7c. DF52/61 reduced record headers but retained 52B index rows. For actual physically contiguous v2 layout, the payload offset is the preceding record end plus current header length. Store all 32 digest bytes, actual u24 stored and logical lengths and codec (39 B). Explicit count/body end and CRC32C protect the prototype compact index; rederive offsets and original 52B index bytes exactly, no digest truncation or omitted proof.
+
+Three actual native packs: 40,000 distinct variable-size genuine CLDR/CRD-derived small records, 164 records including reference metadata from 160 actual pinned CLDR small objects with native reference construction, and actual ordinary CDC on 8MiB genuine text. Write exact experimental physical file with unchanged original body and footer plus compact index, measure allocated bytes on actual tmpfs, read compact index from that file, expand original index/footer and native verifyPackFile every decoded record; original complete native pack identity and all exact entry bytes match. Prototype file itself is intentionally **not** readable as current native format, original footer authenticates expanded original index only. No proposal to treat compact layout as native without feature-fenced checked reader.
+
+| Cohort | Native index | Compact index | Original pack | Compact prototype |
+|---|---:|---:|---:|---:|
+| Dense small records | 2,080,000 | 1,560,021 | 10,590,084 | 10,070,105 |
+| Real ref-rich objects | 8,528 | 6,417 | 37,506 | 35,395 |
+| Ordinary CDC | 3,224 | 2,439 | 398,957 | 398,172 |
+
+Dense physical allocated 10,592,256→10,072,064 B (-4.91%); reference-rich 40,960→36,864 B (-10% allocated, -5.63% logical); ordinary CDC same allocated. Compact index exactly 25% smaller before small header overhead. Eight direct parses dense 31ms native readPackLayout vs 9ms isolated compact decoder reading its actual index file, but checks differ: native checks header/footer/layout, prototype checks own index CRC/shape and later expands for exact full native verification. No open-time speed claim. New native format must preserve independent header/index/footer integrity, full SHA and valid packed lengths, remote stubs, locator runs and feature refusal/rollback; random index access would need an exact ordinal/range directory if required. No native production patch or cumulative work.
