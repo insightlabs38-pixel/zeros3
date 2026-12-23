@@ -1,0 +1,284 @@
+package main
+
+// DF145 lab. Copy to zeros3_df145lab_test.go in a worktree of the pin and of the candidate, build a test binary
+// of each and run lab.sh. It uses only functions both have. One JSON line per measurement.
+//
+//	DF145LAB=append|versions|marks|small|large DF145LOG=file DF145TARS=a:b:c DF145SIZES=1,32,512 DF145DIR=tmp
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func labMap(t *testing.T, path string) []byte {
+	f, err := os.Open(path)
+	mustOK(t, err)
+	defer f.Close()
+	st, err := f.Stat()
+	mustOK(t, err)
+	b, err := syscall.Mmap(int(f.Fd()), 0, int(st.Size()), syscall.PROT_READ, syscall.MAP_PRIVATE)
+	mustOK(t, err)
+	return b
+}
+
+func labOut(name string, kv ...any) {
+	m := map[string]any{"m": name}
+	for i := 0; i < len(kv); i += 2 {
+		m[kv[i].(string)] = kv[i+1]
+	}
+	b, _ := json.Marshal(m)
+	fmt.Println(string(b))
+}
+
+// labUse is the process's work so far: CPU, bytes through read and write calls, bytes allocated.
+type labUse struct {
+	at            time.Time
+	cpu           time.Duration
+	rd, wr, alloc int64
+}
+
+func labNow() labUse {
+	var ru syscall.Rusage
+	syscall.Getrusage(0, &ru)
+	u := labUse{at: time.Now(), cpu: time.Duration(ru.Utime.Nano() + ru.Stime.Nano())}
+	b, _ := os.ReadFile("/proc/self/io")
+	for _, l := range strings.Split(string(b), "\n") {
+		k, v, _ := strings.Cut(l, ": ")
+		n, _ := strconv.ParseInt(v, 10, 64)
+		switch k {
+		case "rchar":
+			u.rd = n
+		case "wchar":
+			u.wr = n
+		}
+	}
+	var ms runtime.MemStats
+	runtime.ReadMemStats(&ms)
+	u.alloc = int64(ms.TotalAlloc)
+	return u
+}
+
+// per returns the work since u divided by n operations.
+func (u labUse) per(n int) []any {
+	v := labNow()
+	f := func(d int64) float64 { return float64(d) / float64(n) }
+	return []any{"n", n, "us", f(int64(v.at.Sub(u.at))) / 1e3, "cpu_us", f(int64(v.cpu-u.cpu)) / 1e3, "read", f(v.rd - u.rd), "written", f(v.wr - u.wr), "alloc", f(v.alloc - u.alloc)}
+}
+
+func labDir(t *testing.T, dir string) (n int64) {
+	mustOK(t, filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() {
+			if fi, e := d.Info(); e == nil {
+				n += fi.Size()
+			}
+		}
+		return nil
+	}))
+	return n
+}
+
+func labCold(s *Store) { s.purgeServingCaches(); s.purgeReadCaches() }
+
+func labPct(v []time.Duration, p float64) float64 {
+	v = slices.Clone(v)
+	slices.Sort(v)
+	return float64(v[min(len(v)-1, int(p*float64(len(v))))]) / 1e3
+}
+
+func TestDF145Lab(t *testing.T) {
+	mode := os.Getenv("DF145LAB")
+	if mode == "" {
+		t.Skip("lab")
+	}
+	dir, err := os.MkdirTemp(os.Getenv("DF145DIR"), "lab")
+	mustOK(t, err)
+	defer os.RemoveAll(dir)
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	defer func() { s.Close() }()
+	mustOK(t, s.CreateBucket("b"))
+	var log []byte
+	if p := os.Getenv("DF145LOG"); p != "" {
+		log = labMap(t, p)
+	}
+	app := func(key string, off, n int64) {
+		_, err := s.appendObject(appendRequest{bucket: "b", key: key, off: off, size: n}, bytes.NewReader(log[off:off+n]))
+		mustOK(t, err)
+	}
+	reopen := func() {
+		mustOK(t, s.Close())
+		s, err = OpenStore(dir)
+		mustOK(t, err)
+	}
+	served := func(key string) *servedManifest {
+		_, sm, err := s.headServed("b", key)
+		mustOK(t, err)
+		return sm
+	}
+	var sizes []int64
+	for _, f := range strings.Split(os.Getenv("DF145SIZES"), ",") {
+		if n, _ := strconv.ParseInt(f, 10, 64); n > 0 {
+			sizes = append(sizes, n<<20)
+		}
+	}
+	rng := rand.New(rand.NewPCG(145, 145))
+	switch mode {
+	case "append":
+		const n, rec = 200, 1000
+		for _, size := range sizes {
+			mib, key := size>>20, fmt.Sprint(size)
+			_, err := s.PutObject("b", key, log[:size], "", nil)
+			mustOK(t, err)
+			app(key, size, rec) // a PUT's object becomes an appended one
+			off := size + rec
+			before, u := labDir(t, dir), labNow()
+			var lat []time.Duration
+			for range n {
+				at := time.Now()
+				app(key, off, rec)
+				lat = append(lat, time.Since(at))
+				off += rec
+			}
+			w := u.per(n)
+			labOut("append", append(w, "mib", mib, "stored", float64(labDir(t, dir)-before)/n, "p50_us", labPct(lat, .5), "p99_us", labPct(lat, .99))...)
+			for i := range 3 { // whole chunks arrive: rows, not only the open tail
+				u = labNow()
+				before = labDir(t, dir)
+				for range 10 {
+					app(key, off, 300_000)
+					off += 300_000
+				}
+				if i == 2 {
+					labOut("append300k", append(u.per(10), "mib", mib, "overhead", float64(labDir(t, dir)-before)/10-300_000)...)
+				}
+			}
+			reopen()
+			u = labNow()
+			app(key, off, rec)
+			labOut("restart_append", append(u.per(1), "mib", mib)...)
+			off += rec
+			// Reads.
+			// The first round is not reported: a restart append that reread its object left warm buffers behind.
+			for _, c := range []string{"first", "cold", "warm"} {
+				k := map[string]int{"first": 300, "cold": 500, "warm": 5000}[c]
+				lat = lat[:0]
+				u = labNow()
+				for range k {
+					if c != "warm" {
+						labCold(s)
+					}
+					a := rng.Int64N(off - 4096)
+					at := time.Now()
+					b, err := s.readServedRange(served(key), a, a+4096)
+					lat = append(lat, time.Since(at))
+					if err != nil || !bytes.Equal(b, log[a:a+4096]) {
+						t.Fatal("wrong bytes", err)
+					}
+				}
+				if c == "first" {
+					continue
+				}
+				labOut("read4k_"+c, append(u.per(k), "mib", mib, "p50_us", labPct(lat, .5), "p99_us", labPct(lat, .99))...)
+			}
+			for _, c := range []string{"cold", "warm"} {
+				if c == "cold" {
+					labCold(s)
+				}
+				u, at := labNow(), int64(0)
+				mustOK(t, s.eachServed(served(key), 0, off, func(b []byte) { at += int64(len(b)) }))
+				labOut("scan_"+c, append(u.per(1), "mib", mib)...)
+			}
+			labCold(s)
+			u = labNow()
+			_, _, err = s.HeadObject("b", key)
+			mustOK(t, err)
+			labOut("head_cold", append(u.per(1), "mib", mib)...)
+		}
+	case "versions": // successive versions of a file over one key, and what stays after collection and repack
+		for i, p := range strings.Split(os.Getenv("DF145TARS"), ":") {
+			b, before, u := labMap(t, p), labDir(t, dir), labNow()
+			_, err := s.PutObject("b", "tree", b, "", nil)
+			mustOK(t, err)
+			labOut("version", append(u.per(1), "i", i, "bytes", len(b), "stored", labDir(t, dir)-before)...)
+		}
+		mustOK(t, s.Close())
+		_, err := gcCollect(dir, true)
+		mustOK(t, err)
+		_, err = repackStore(dir, repackOptions{Tier: "all", TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100, Compress: true, Recompress: true})
+		mustOK(t, err)
+		labOut("versions_settled", "stored", labDir(t, dir))
+		s, err = OpenStore(dir)
+		mustOK(t, err)
+	case "marks": // many retained roots of one long object, each a little different
+		size, key := min(sizes[len(sizes)-1], 128<<20), "base"
+		_, err := s.PutObject("b", key, log[:size], "", nil)
+		mustOK(t, err)
+		before, u := labDir(t, dir), labNow()
+		const roots = 50
+		for i := range roots {
+			dst := fmt.Sprint("copy", i)
+			_, _, err := s.CopyObject(CopyObjectRequest{SrcBucket: "b", SrcKey: key, DstBucket: "b", DstKey: dst, Directive: metadataDirectiveCopy})
+			mustOK(t, err)
+			app(dst, size, 1000+int64(i))
+		}
+		labOut("copy_append", append(u.per(roots), "mib", size>>20, "stored", float64(labDir(t, dir)-before)/roots)...)
+		for i := range 2 {
+			labCold(s)
+			u = labNow()
+			rr, err := s.computeReachability(false)
+			if err != nil || !rr.OK() {
+				t.Fatal(err, rr.Issues)
+			}
+			labOut("full_scan", append(u.per(1), "i", i)...)
+		}
+		df49Mark(t, s, true)
+		var w labUse
+		w = labNow()
+		for i := range 10 {
+			app("copy0", size+1000+int64(i)*1000, 1000)
+			df49Mark(t, s, true)
+		}
+		labOut("append_and_delta_mark", w.per(10)...)
+	case "small":
+		for _, n := range []int{1000, 20_000, 300_000} { // tiny and medium objects: nothing should change
+			const k = 400
+			before, u := labDir(t, dir), labNow()
+			for i := range k {
+				_, err := s.PutObject("b", fmt.Sprint("o", n, "-", i), log[i*n:(i+1)*n], "", nil)
+				mustOK(t, err)
+			}
+			labOut("put_small", append(u.per(k), "bytes", n, "stored", float64(labDir(t, dir)-before)/k)...)
+		}
+		before, u := labDir(t, dir), labNow()
+		for i := range 400 {
+			app("log", int64(i)*200, 200)
+		}
+		labOut("append_small", append(u.per(400), "stored", float64(labDir(t, dir)-before)/400)...)
+		u = labNow()
+		for i := range 5000 {
+			if _, _, err := s.GetObject("b", fmt.Sprint("o1000-", i%400)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		labOut("get_small", u.per(5000)...)
+	case "large":
+		for _, size := range sizes {
+			before, u := labDir(t, dir), labNow()
+			_, err := s.PutObject("b", fmt.Sprint(size), log[:size], "", nil)
+			mustOK(t, err)
+			labOut("put_large", append(u.per(1), "mib", size>>20, "stored", labDir(t, dir)-before)...)
+		}
+	}
+}

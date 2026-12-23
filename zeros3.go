@@ -22631,7 +22631,7 @@ func expandManifest(data []byte, refs, text bool, obj *[]byte, get listGetter, v
 		return m, nil, err
 	}
 	l := &m.pages.list
-	var rows []byte
+	rows := make([]byte, 0, min(int(l.rows), 1<<16)*manifestBinChunk+len(tail)) // a longer claim is allocated as its leaves are read
 	err = listWalk(l, 0, 0, l.bytes, get, func(r *listRef, data, nodeRows []byte, _ int64, err error) {
 		if visit != nil {
 			visit(r, data, err)
