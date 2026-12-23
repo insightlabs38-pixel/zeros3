@@ -99,70 +99,70 @@ import (
 //        1    Package overview, imports, constants, and shared utilities
 //      651    Content-defined chunking (CDC)
 //      928    Content-addressed chunk storage (CAS)
-//     3075    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11915    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    13240    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    14292    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    15433    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18811    Small-object segments (inline manifests, store level 11)
-//    20539    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    21313    Manifests (immutable, JSON)
-//    23057    Visibility journal (append-only, checksummed)
-//    25654    Store: format, namespace, and object CRUD
-//    26553    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    29463    Sealed journal history: compressed segments behind the durable log (DF40)
-//    31000    Folded journal history: runs of what a range still means (DF144)
-//    34838    Version history/restore, history pruning, ListObjectsV2
-//    35660    SigV4 authentication (header and presigned-URL)
-//    36935    Request payload checksums and S3-shaped XML error/response types
-//    37660    HTTP routing and S3 operation handlers
-//    38531    Conditional operations (PUT/GET/HEAD preconditions)
-//    38725    Append to an object: write offset, retry identity, native path (DF143)
-//    40734    CopyObject
-//    41020    Multipart upload
-//    43010    Stats and reachability scanning
-//    47747    Verify
-//    48629    Store locking and safe offline GC
-//    48977    Offline compaction (`zeros3 compact`)
-//    50752    Pack reclamation and repacking (`zeros3 repack`)
-//    53116    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    53576    Online maintenance: epochs, pins, live GC and repack (B4)
-//    58232    Optimization scheduling: dirty families, bounded slices (DF27)
-//    58891    Physical tiers: status and pack movement (`zeros3 tier`)
-//    59516    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    60780    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    65243    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    68562    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    69767    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    70749    Delta sync client, credentials, and parallel transfer
-//    75404    Bulk logical-chunk transport (v2)
-//    76345    Recursive directory sync
-//    77304    Remote replication (`zeros3 replicate`)
-//    78685    Peer-assisted corruption repair (`zeros3 repair`)
-//    79666    Namespace (prefix/bucket) replication
-//    82597    Copy-on-write namespace fork (`zeros3 fork`)
-//    82805    Snapshots and restore
-//    85365    Structural diff and inspect (introspection)
-//    85933    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
-//    88567    Portable snapshot bundles (`zeros3 bundle`)
-//    90411    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    91291    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   111374    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   125479    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   134065    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   135162    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   136301    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   137738    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   138975    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   140430    Verified decoded-window cache (B9)
-//   143203    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   144548    Windowed and estimated similarity deltas (extracted dcore)
-//   147228    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   155414    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   161686    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   163907    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   167573    CLI dispatch, HTTP server/startup, and main
-//   188257    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//     3078    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    11921    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    13246    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    14298    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    15439    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18817    Small-object segments (inline manifests, store level 11)
+//    20545    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    21319    Manifests (immutable, JSON)
+//    23844    Visibility journal (append-only, checksummed)
+//    26441    Store: format, namespace, and object CRUD
+//    27362    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    30272    Sealed journal history: compressed segments behind the durable log (DF40)
+//    31809    Folded journal history: runs of what a range still means (DF144)
+//    35889    Version history/restore, history pruning, ListObjectsV2
+//    36716    SigV4 authentication (header and presigned-URL)
+//    37991    Request payload checksums and S3-shaped XML error/response types
+//    38716    HTTP routing and S3 operation handlers
+//    39600    Conditional operations (PUT/GET/HEAD preconditions)
+//    39820    Append to an object: write offset, retry identity, native path (DF143)
+//    43184    CopyObject
+//    43497    Multipart upload
+//    45513    Stats and reachability scanning
+//    50332    Verify
+//    51214    Store locking and safe offline GC
+//    51562    Offline compaction (`zeros3 compact`)
+//    53337    Pack reclamation and repacking (`zeros3 repack`)
+//    55701    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    56161    Online maintenance: epochs, pins, live GC and repack (B4)
+//    60817    Optimization scheduling: dirty families, bounded slices (DF27)
+//    61476    Physical tiers: status and pack movement (`zeros3 tier`)
+//    62388    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    63652    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    68122    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    71441    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    72646    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    73646    Delta sync client, credentials, and parallel transfer
+//    78461    Bulk logical-chunk transport (v2)
+//    79402    Recursive directory sync
+//    80367    Remote replication (`zeros3 replicate`)
+//    81749    Peer-assisted corruption repair (`zeros3 repair`)
+//    82735    Namespace (prefix/bucket) replication
+//    85666    Copy-on-write namespace fork (`zeros3 fork`)
+//    85874    Snapshots and restore
+//    88553    Structural diff and inspect (introspection)
+//    89121    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+//    91758    Portable snapshot bundles (`zeros3 bundle`)
+//    93697    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    94577    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   114665    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   128771    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   137357    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   138454    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   139593    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   141030    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   142267    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   143722    Verified decoded-window cache (B9)
+//   146495    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   147840    Windowed and estimated similarity deltas (extracted dcore)
+//   150520    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   158707    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   164979    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   167200    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   170866    CLI dispatch, HTTP server/startup, and main
+//   191552    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -29399,7 +29399,7 @@ func (s *Store) nsWriteGeneration(snap *nsSnapshot) (*nsGen, string, error) {
 	}
 	dict := newNSDict(baseStrs)
 	meta := snap.bind
-	meta.Published, meta.StoreID = snap.publish, s.format.StoreID
+	meta.Published, meta.StoreID = snap.publish, s.formatSnapshot().StoreID
 	meta.Buckets, meta.Uploads = snap.buckets, snap.uploads
 
 	// Visible objects: untouched rows are copied byte for byte.
@@ -31224,7 +31224,7 @@ func (s *Store) sealJournal(opt sealOptions) (rep SealReport, err error) {
 		return rep, err
 	}
 	removeSealDebris(dir, nil) // what a stopped seal staged; the rest goes with the raw prefix
-	d := &sealDesc{Store: storeTag(s.format.StoreID), HashBlock: nsHashBlock, Generation: 1}
+	d := &sealDesc{Store: storeTag(s.formatSnapshot().StoreID), HashBlock: nsHashBlock, Generation: 1}
 	if cur != nil {
 		prev := *cur.desc
 		d = &prev
@@ -31821,6 +31821,8 @@ func unsealJournalStore(root string) (UnsealReport, error) {
 //     root again. What it archived stays, as the record itself (a DELETE) or as
 //     an archive row (recordTypeArchivedRow), until a prune frame of the same
 //     range retires that version;
+//   - a root that an append replaced stays while it may be asked for as an operation's
+//     receipt (section 10a-ter), and with it a DELETE of that key;
 //   - an upload's create, part and abort frames go when the range also holds the
 //     create and the end of that upload (its completion becomes a plain PUT),
 //     and a part goes when it was uploaded again;
@@ -32251,11 +32253,31 @@ type foldKey [2]uint64
 
 // foldHasher names keys by 128 bits of two randomly seeded hashes.
 type foldHasher struct {
-	a, b maphash.Seed
-	buf  []byte
+	a, b  maphash.Seed
+	buf   []byte
+	since int64 // operation receipts minted at or after this (Unix ms) stay
 }
 
-func newFoldHasher() *foldHasher { return &foldHasher{a: maphash.MakeSeed(), b: maphash.MakeSeed()} }
+func newFoldHasher() *foldHasher {
+	return &foldHasher{a: maphash.MakeSeed(), b: maphash.MakeSeed(), since: time.Now().Add(-operationRetention).UnixMilli()}
+}
+
+func (h *foldHasher) receipt(u [16]byte) uint64 {
+	if k, ms := operationKind(u); (k == operationRoot || k == operationChain) && ms >= h.since {
+		return binary.BigEndian.Uint64(u[8:])
+	}
+	return 0
+}
+
+// roots notes the root a JSON record sets and the one it archives.
+func (h *foldHasher) roots(out *foldRow, set, before string) {
+	if u, ok := nsParseUUID(set); ok {
+		out.receipt = h.receipt(u)
+	}
+	if u, ok := nsParseUUID(before); ok {
+		out.before = binary.BigEndian.Uint64(u[8:])
+	}
+}
 
 func (h *foldHasher) sum() foldKey {
 	return foldKey{maphash.Bytes(h.a, h.buf), maphash.Bytes(h.b, h.buf)}
@@ -32286,18 +32308,21 @@ type foldRow struct {
 	sets    bool // puts or removes the key's root
 	archive bool // archives a version, named by version
 	version foldKey
-	upload  string
-	part    int
-	prune   *journalPruneHistoryPayload
+	// The last eight bytes of UUIDs: of the root this sets, when an operation whose receipt must
+	// still be found made it (DF146), and of the root this archives. 0: none.
+	receipt, before uint64
+	upload          string
+	part            int
+	prune           *journalPruneHistoryPayload
 }
 
-func skipJournalBinRoot(r *binaryManifestReader, v2 bool) (version []byte) {
+func skipJournalBinRoot(r *binaryManifestReader, v2 bool) (version []byte, root [16]byte) {
 	head := r.take(1 + 16 + sha256.Size)
 	if r.err != nil {
-		return nil
+		return nil, root
 	}
 	flags := head[0]
-	version = head[1:17]
+	version, root = head[1:17], [16]byte(head[1:17])
 	r.uvarint(math.MaxInt)
 	if flags&journalBinVersion != 0 {
 		version = r.take(16)
@@ -32311,10 +32336,10 @@ func skipJournalBinRoot(r *binaryManifestReader, v2 bool) (version []byte) {
 		r.textBytes()
 	}
 	if v2 && r.uvarint(uint64(len(manifestContentTypes))) > 0 {
-		return version
+		return version, root
 	}
 	r.textBytes()
-	return version
+	return version, root
 }
 
 // readFoldRow classifies rec. A record it does not know is an error: the range
@@ -32344,6 +32369,11 @@ func (h *foldHasher) readFoldRow(rec journalRecord, out *foldRow) error {
 				return err
 			}
 			archived(p.Bucket, p.Key, p.Previous)
+			before := ""
+			if p.Previous != nil {
+				before = p.Previous.ManifestUUID
+			}
+			h.roots(out, p.ManifestUUID, before)
 			return nil
 		case rec.recType == recordTypeDeleteObjectRootV2:
 			p, err := decodeDeleteV2JSON(rec.payload, nil)
@@ -32351,6 +32381,7 @@ func (h *foldHasher) readFoldRow(rec journalRecord, out *foldRow) error {
 				return err
 			}
 			archived(p.Bucket, p.Key, &p.Archived)
+			h.roots(out, "", p.Archived.ManifestUUID)
 			return nil
 		default:
 			return errors.New("journal fold: empty archive row")
@@ -32359,14 +32390,15 @@ func (h *foldHasher) readFoldRow(rec journalRecord, out *foldRow) error {
 		bucket := r.textBytes()
 		out.key = h.key(bucket, r.textBytes())
 		if put {
-			skipJournalBinRoot(&r, v2)
+			_, root := skipJournalBinRoot(&r, v2)
+			out.receipt = h.receipt(root)
 			out.archive = r.count(1) == 1
 		} else {
 			out.archive = true
 		}
 		if out.archive {
-			if v := skipJournalBinRoot(&r, v2); r.err == nil {
-				out.version = h.version(out.key, v)
+			if v, root := skipJournalBinRoot(&r, v2); r.err == nil {
+				out.version, out.before = h.version(out.key, v), binary.BigEndian.Uint64(root[8:])
 			}
 		}
 		return r.err
@@ -32384,6 +32416,11 @@ func (h *foldHasher) readFoldRow(rec journalRecord, out *foldRow) error {
 		}
 		out.sets, out.upload = true, p.UploadID
 		archived(p.Bucket, p.Key, p.Previous)
+		before := ""
+		if p.Previous != nil {
+			before = p.Previous.ManifestUUID
+		}
+		h.roots(out, p.ManifestUUID, before)
 	case recordTypeCreateMultipartUpload, recordTypeUploadPart, recordTypeAbortMultipartUpload:
 		var p struct {
 			UploadID   string `json:"upload_id"`
@@ -32423,6 +32460,7 @@ type foldPlan struct {
 	pruned  foldBits // a later prune frame of the range retires what it archived
 	drop    foldBits // upload records the range makes irrelevant
 	ended   foldBits // completions whose upload begins in the range
+	hold    foldBits // DELETEs that stay because a receipt before them does
 	in      int64    // row bytes read
 	saved   int64    // of these, what folding saves, estimated
 }
@@ -32433,6 +32471,8 @@ func (s *Store) planFold(st *sealState, lo, hi int) (*foldPlan, error) {
 		ord     int64
 		size    int32
 		archive bool
+		held    bool // a superseded root of the key stays for its receipt
+		receipt uint64
 	}
 	type upload struct {
 		create     int64
@@ -32507,7 +32547,15 @@ func (s *Store) planFold(st *sealState, lo, hi int) (*foldPlan, error) {
 				}
 			}
 			if row.sets && row.key[0]%passes == pass {
-				if old, ok := last[row.key]; ok {
+				old, ok := last[row.key]
+				held := old.held
+				switch {
+				case !ok:
+				case old.receipt != 0 && old.receipt != row.before:
+					// An append replaced this root, or one that is gone here did: the
+					// frame is the only place that still holds the receipt.
+					held = true
+				default:
 					plan.replace.set(old.ord)
 					if old.archive {
 						plan.saved += int64(old.size) / 2
@@ -32515,7 +32563,10 @@ func (s *Store) planFold(st *sealState, lo, hi int) (*foldPlan, error) {
 						plan.saved += int64(old.size)
 					}
 				}
-				last[row.key] = newest{ord: ord, size: size, archive: row.archive}
+				if held && (rec.recType == recordTypeDeleteObjectRoot || rec.recType == recordTypeDeleteObjectRootV2) {
+					plan.hold.set(ord) // without it a replay would leave the held root
+				}
+				last[row.key] = newest{ord: ord, size: size, archive: row.archive, held: held, receipt: row.receipt}
 			}
 			return nil
 		}); err != nil {
@@ -32552,12 +32603,12 @@ func (p *foldPlan) keep(ord int64, rec journalRecord, compact bool) (out journal
 	case recordTypeArchivedRow:
 		return rec, !pruned, nil
 	case recordTypeDeleteObjectRoot:
-		return rec, !replaced && !p.base, nil
+		return rec, !replaced && !p.base || p.hold.has(ord), nil
 	case recordTypeDeleteObjectRootV2:
 		switch {
 		case !pruned:
 			return rec, true, nil // its version; a root set later is set again
-		case replaced || p.base:
+		case (replaced || p.base) && !p.hold.has(ord):
 			return rec, false, nil
 		}
 		var d journalDeleteObjectPayloadV2
@@ -34387,12 +34438,12 @@ func (s *Store) applyRecord(rec journalRecord) error {
 				return fmt.Errorf("seq %d: %w", rec.seq, err)
 			}
 			h.apply(s, rec.seq)
-		} else if k := operationMarked(p.ManifestUUID, 0); k == operationChain || k == operationLink {
-			replaced, err := s.objFindCK(ck)
-			if err != nil {
-				return fmt.Errorf("seq %d: %w", rec.seq, err)
-			}
-			s.superseded.add(replaced)
+			err = s.replayReplaced(ck, prev.ManifestUUID, prev.ManifestUUID)
+		} else {
+			err = s.replayReplaced(ck, p.ManifestUUID, "")
+		}
+		if err != nil {
+			return fmt.Errorf("seq %d: %w", rec.seq, err)
 		}
 		if err := s.objApplyCK(p.Bucket, ck, &objectEntry{
 			manifestUUID:   p.ManifestUUID,
@@ -34421,7 +34472,11 @@ func (s *Store) applyRecord(rec journalRecord) error {
 			return fmt.Errorf("seq %d: %w", rec.seq, err)
 		}
 		if p.Previous != nil {
-			if err := s.archiveVersionLocked(p.Bucket, p.Key, rec.seq, *p.Previous); err != nil {
+			err := s.replayReplaced(nsKey(p.Bucket, p.Key), p.Previous.ManifestUUID, p.Previous.ManifestUUID)
+			if err == nil {
+				err = s.archiveVersionLocked(p.Bucket, p.Key, rec.seq, *p.Previous)
+			}
+			if err != nil {
 				return fmt.Errorf("seq %d: %w", rec.seq, err)
 			}
 		}
@@ -34466,6 +34521,9 @@ func (s *Store) applyRecord(rec journalRecord) error {
 			return fmt.Errorf("seq %d: %w", rec.seq, err)
 		}
 		h.apply(s, rec.seq)
+		if err := s.replayReplaced(ck, p.Archived.ManifestUUID, p.Archived.ManifestUUID); err != nil {
+			return fmt.Errorf("seq %d: %w", rec.seq, err)
+		}
 		if err := s.objApplyCK(p.Bucket, ck, nil); err != nil {
 			return fmt.Errorf("seq %d: %w", rec.seq, err)
 		}
@@ -34484,6 +34542,9 @@ func (s *Store) applyRecord(rec journalRecord) error {
 			return fmt.Errorf("seq %d: %w", rec.seq, err)
 		}
 		h.apply(s, rec.seq)
+		if err := s.replayReplaced(ck, p.Archived.ManifestUUID, p.Archived.ManifestUUID); err != nil {
+			return fmt.Errorf("seq %d: %w", rec.seq, err)
+		}
 	case recordTypePruneHistory:
 		p, err := parsePruneHistoryPayload(rec.payload)
 		if err != nil {
@@ -34496,6 +34557,20 @@ func (s *Store) applyRecord(rec journalRecord) error {
 		return fmt.Errorf("seq %d: unknown record type %d", rec.seq, rec.recType)
 	}
 	return nil
+}
+
+// replayReplaced notes the current root of ck when appends replaced it: id, the root that takes its place or
+// the one a record archives, is marked for that (section 10a-ter). In folded history the records between
+// may be gone, so the root an append replaced can also stand before a record that archives its successor.
+func (s *Store) replayReplaced(ck, id, archived string) error {
+	if k := operationMarked(id, 0); k != operationChain && k != operationLink {
+		return nil
+	}
+	cur, err := s.objFindCK(ck)
+	if err == nil && cur != nil && cur.manifestUUID != archived {
+		s.superseded.add(cur)
+	}
+	return err
 }
 
 // parsePruneHistoryPayload validates a prune frame's structure. Live code
@@ -41038,7 +41113,7 @@ func (s *Store) newOperation(bucket, key, scope, id string) (*operation, error) 
 		return nil, errOperationID
 	}
 	h := sha256.New()
-	fmt.Fprintf(h, "zeros3/operation\x00%s\x00%s\x00%d\x00%s\x00%d\x00%s\x00%s", s.format.StoreID, bucket, len(key), key, len(scope), scope, id)
+	fmt.Fprintf(h, "zeros3/operation\x00%s\x00%s\x00%d\x00%s\x00%d\x00%s\x00%s", s.formatSnapshot().StoreID, bucket, len(key), key, len(scope), scope, id)
 	copy(op.tail[:], h.Sum(nil))
 	op.tail[0] = op.tail[0]&0x3f | 0x80
 	op.suffix = operationUUID(op.tail, operationRoot, 0)[19:]
@@ -41382,17 +41457,27 @@ func (s *Store) scanSuperseded(tail [8]byte, since int64) (*supersededRoot, bool
 		return nil, false
 	}
 	l.scans++
-	end := j.end.Load()
-	start, seq, ok := journalFrameFrom(j.log, max(0, end-supersededScanBytes), end)
+	r, covers, err := s.readSuperseded(l, tail, j.end.Load())
+	for try := 0; try < 3 && errors.Is(err, errJournalFolded); try++ { // a fold replaced the segment the read began in
+		r, covers, err = s.readSuperseded(l, tail, j.end.Load())
+	}
+	return r, err == nil && (r != nil || covers <= since)
+}
+
+// readSuperseded is the scan of scanSuperseded, up to end. covers is the time from which on it saw every
+// superseded root. Held: scanMu.
+func (s *Store) readSuperseded(l *supersededRoots, tail [8]byte, end int64) (hit *supersededRoot, covers int64, err error) {
+	j := s.journal
+	start, seq, ok := j.log.frameFrom(max(0, end-supersededScanBytes), end)
 	if !ok {
-		return nil, false
+		return nil, 0, errors.New("journal: no frame to read superseded roots from")
 	}
 	var got []supersededRoot
-	var hit *supersededRoot
 	// covers is a time after the first frame's commit: every root minted later is in the part read.
 	// Only a UUID minted for the frame that holds it tells the time (a restored root has an old one):
 	// an archived version's ID, or the root an append gives a live key. The slack is for its commit.
-	covers := int64(math.MaxInt64)
+	// A fold (section 7e2) keeps the frames of superseded roots as long as they may be asked for.
+	covers = int64(math.MaxInt64)
 	if start == 0 {
 		covers = 1
 	}
@@ -41404,18 +41489,31 @@ func (s *Store) scanSuperseded(tail [8]byte, since int64) (*supersededRoot, bool
 		}
 	}
 	live := map[string]*supersededRoot{} // each key's current root, nil without a receipt
-	put := func(p *journalPutPayloadV2, archived bool) {
-		ck := nsKey(p.Bucket, p.Key)
-		if prev, ok := live[ck]; archived {
-			witness(p.Previous.VersionID)
-		} else if ok { // an append
-			witness(p.ManifestUUID)
-			if prev != nil {
-				got = append(got, *prev)
-				if [8]byte(prev.uuid[8:]) == tail {
-					hit = prev
-				}
+	lost := func(prev *supersededRoot) { // prev was replaced by an append
+		if prev != nil {
+			got = append(got, *prev)
+			if [8]byte(prev.uuid[8:]) == tail {
+				hit = prev
 			}
+		}
+	}
+	archived := func(bucket, key string, p *journalArchivedVersionPayload) {
+		witness(p.VersionID)
+		ck := nsKey(bucket, key)
+		if prev := live[ck]; prev != nil {
+			if u, _ := nsParseUUID(p.ManifestUUID); u != prev.uuid { // the frames of the appends between are folded
+				lost(prev)
+			}
+		}
+		delete(live, ck)
+	}
+	put := func(p *journalPutPayloadV2) {
+		ck := nsKey(p.Bucket, p.Key)
+		if p.Previous != nil {
+			archived(p.Bucket, p.Key, p.Previous)
+		} else if prev, ok := live[ck]; ok { // an append
+			witness(p.ManifestUUID)
+			lost(prev)
 		}
 		live[ck] = nil
 		if r, ok := newSupersededRoot(p.ManifestUUID, p.ETag, p.ContentType, p.Size); ok {
@@ -41432,14 +41530,16 @@ func (s *Store) scanSuperseded(tail [8]byte, since int64) (*supersededRoot, bool
 				p, err = decodePutV2JSON(rec.payload, nil)
 			}
 			if err == nil {
-				put(&p, p.Previous != nil)
+				put(&p)
 			}
 		case recordTypeCompleteMultipartUploadV2:
 			var p journalCompleteMultipartPayloadV2
 			if err = json.Unmarshal(rec.payload, &p); err == nil {
-				delete(live, nsKey(p.Bucket, p.Key))
+				if p.Previous == nil {
+					delete(live, nsKey(p.Bucket, p.Key))
+				}
 				put(&journalPutPayloadV2{Bucket: p.Bucket, Key: p.Key, ManifestUUID: p.ManifestUUID, ETag: p.ETag,
-					ContentType: p.ContentType, Size: p.Size, Previous: p.Previous}, p.Previous != nil)
+					ContentType: p.ContentType, Size: p.Size, Previous: p.Previous})
 			}
 		case recordTypeDeleteObjectRootV2:
 			var p journalDeleteObjectPayloadV2
@@ -41449,14 +41549,26 @@ func (s *Store) scanSuperseded(tail [8]byte, since int64) (*supersededRoot, bool
 				p, err = decodeDeleteV2JSON(rec.payload, nil)
 			}
 			if err == nil {
-				witness(p.Archived.VersionID)
+				archived(p.Bucket, p.Key, &p.Archived)
+			}
+		case recordTypeArchivedRow:
+			var p journalDeleteObjectPayloadV2
+			if _, err = decodeArchivedRow(rec.payload, &p, nil, nil); err == nil {
+				archived(p.Bucket, p.Key, &p.Archived)
+			}
+		case recordTypeDeleteObjectRoot:
+			var p journalDeleteObjectPayload
+			if err = json.Unmarshal(rec.payload, &p); err == nil {
 				delete(live, nsKey(p.Bucket, p.Key))
 			}
 		}
 		return err
 	})
-	if err != nil || applyErr != nil || sc.Damage != nil {
-		return nil, false
+	if err = cmp.Or(err, applyErr); err == nil && sc.Damage != nil {
+		err = errors.New("journal: damaged")
+	}
+	if err != nil {
+		return nil, 0, err
 	}
 	// Keep what was read, in front of anything committed since.
 	l.mu.Lock()
@@ -41474,7 +41586,25 @@ func (s *Store) scanSuperseded(tail [8]byte, since int64) (*supersededRoot, bool
 		l.push(r)
 	}
 	l.mu.Unlock()
-	return hit, hit != nil || covers <= since
+	return hit, covers, nil
+}
+
+// frameFrom is journalFrameFrom over the logical journal: a from inside a run (section 7e2), which holds
+// rows instead of frames, stands for the start of that run.
+func (l *journalLog) frameFrom(from, end int64) (off int64, seq uint64, ok bool) {
+	for _, seg := range l.st.Load().segsOrNil() {
+		m := &seg.meta
+		if !m.Run || m.End <= from {
+			continue
+		}
+		if m.Start > from {
+			if off, seq, ok = journalFrameFrom(l, from, m.Start); ok {
+				return off, seq, ok
+			}
+		}
+		return m.Start, m.FirstSeq, true
+	}
+	return journalFrameFrom(l, from, end)
 }
 
 // journalFrameFrom returns the first whole frame at or after from, and its sequence.
@@ -135376,19 +135506,19 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "bd3c79fa5996ba5884e84a0bdf2f76116ddaca8f9136fc2606889d5695766fc4",
+	'C': "890df524ccaf18a6328f9a8eac2e35fca0906f7b9b7c1a1c67f678756bb4da57",
 	'D': "8775707594f3334bc6d9d59f9d2f78ec2c3b04f5dd48d8afcee8a655ea71ff45",
 	'E': "8775707594f3334bc6d9d59f9d2f78ec2c3b04f5dd48d8afcee8a655ea71ff45",
 	'F': "",
-	'H': "bd7a5e5204bcda00c41c8070e9c9e19a025c71b0c147eec91bdae2c7d089de74",
-	'J': "9db19c847c8824fc2d4c6dd5b311df21e8c4f36bbcf2f9ddb93ef9fa2132f40e",
+	'H': "9829d82c6f0de33fc4c6163f5c19949f1c167bc8b7552b28825b0a99c07c630b",
+	'J': "663dfb863afb9405e715aa2b799f0f05185405e455077e901450201cfddcd47f",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "8e10dc694b4aaae23eb54b10f8d8ae2257952c77f402fd791292714c9f023632",
-	'P': "8e10dc694b4aaae23eb54b10f8d8ae2257952c77f402fd791292714c9f023632",
+	'O': "a04ee90d596b1e3fc7602fd75a0521154dac83ae2c3578d6a2ddfe0b70f03b79",
+	'P': "a04ee90d596b1e3fc7602fd75a0521154dac83ae2c3578d6a2ddfe0b70f03b79",
 	'R': "548b1393e10f48ebfb3401f3147f45746bb5950fd1126dcd6b81784e8f1238e1",
-	'S': "863af8748d8bade337c9e95cc1010cc249f7ec6bf136fe443dd2d9f38a18809f",
+	'S': "ab67fc4e9a555f955d8dd8cebc5ae8540ff2e06f6557d956d5da57171125c6c4",
 	'Z': "",
 }
 
@@ -135398,7 +135528,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "95992ab6c8d10e085e4b00c0bbf9575f6117ce6e78202b0cf7534166d9f3dd98"
+const rgProducerSource = "3ee5712825b8d61e630cb94645ebc09d6cef3566e8b11da6d6c320196553f8dd"
 
 // END rgProducerSource
 

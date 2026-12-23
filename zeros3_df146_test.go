@@ -221,6 +221,19 @@ func TestDF146ReplayMatrix(t *testing.T) {
 				l.t.Fatalf("nothing was sealed: %v", err)
 			}
 			l.df143Lab = newDF143Lab(l.t, s)
+		},
+		// DF147: the history folded into runs (DF144), read back by a lookup or by the replay.
+		"folded": func(l *df146Lab) { df147Fold(l); l.checkpointed() },
+		"foldedReplayed": func(l *df146Lab) {
+			df147Fold(l)
+			l.ts.Close()
+			l.srv.store.Close()
+			os.Remove(filepath.Join(l.dir, "journal", nsGenName))
+			s, err := OpenStore(l.dir)
+			if err != nil || s.superseded.floor != 0 {
+				l.t.Fatalf("not a full replay: %v", err)
+			}
+			l.df143Lab = newDF143Lab(l.t, s)
 		}}
 	for how, reopen := range reopens {
 		t.Run(how, func(t *testing.T) {
@@ -273,7 +286,7 @@ func TestDF146ReplayMatrix(t *testing.T) {
 					t.Fatalf("%s: unused ID: %+v", x.key, st)
 				}
 			}
-			if n := l.srv.store.superseded.scans; (how == "checkpointed" || how == "sealed") != (n == 1) || n > 1 {
+			if n := l.srv.store.superseded.scans; (how == "checkpointed" || how == "sealed" || how == "folded") != (n == 1) || n > 1 {
 				t.Fatalf("the journal was read back %d times", n)
 			}
 			if vr, err := l.srv.store.Verify(true); err != nil || !vr.OK() {

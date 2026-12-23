@@ -282,7 +282,8 @@ next root holds all of them: one manifest, one journal frame, one piece. Each is
 answered with its own size and ETag, as if it had been published alone, and only
 after the barrier that covers it. An append may arrive before the one it follows if
 it names that one; the lane then holds it until that append is applied, and refuses it
-when something else took its place. Lanes exist only in memory. An append gives up its ingest
+when something else took its place. An operation (X-Zeros3-Operation-Id) is the last
+append of the root it shares, since that root's UUID is its receipt (DF146). Lanes exist only in memory. An append gives up its ingest
 slot once its body is in memory, so slots do not bound how many share a barrier; the
 bodies held that way are bounded to 64 MiB.
 

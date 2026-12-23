@@ -73,7 +73,9 @@ its `-compact-history` flag is deprecated and has no effect.
 Online maintenance and `gc -apply` compact the journal once 1 MiB of it is durable
 and unsealed: it is compressed into `journal/history/`, and ranges of which a third
 or more is superseded are folded into their net effect (see ARCHITECTURE.md). The
-folded history stays below about 1.5 times what the store retains. A fold needs free
+folded history stays below about 1.5 times what the store retains, which includes the
+receipts of [operations](./ZEROS3_PROTOCOL.md#operation-receipts) that appends replaced:
+their frames stay for 24 hours and 15 minutes. A fold needs free
 space for the run it writes, at most the size of what it replaces, until the old
 files go; they stay while a shared opener holds the store.
 
