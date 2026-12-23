@@ -149,6 +149,7 @@ import (
 //    89572    Structural diff and inspect (introspection)
 //    90140    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
 //    90840    Bundles read in place, tar streams, online export (DF151)
+//    92300    Portable archives: many roots over one record set in a standard tar, self-describing (`zeros3 archive`, DF158)
 //    94421    Portable snapshot bundles (`zeros3 bundle`)
 //    96384    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    97264    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
@@ -90925,13 +90926,14 @@ type bundleRoot struct {
 
 // bundleView is the content of an open set of bundles. It is immutable once open.
 type bundleView struct {
-	files   []*bundleFile
-	snaps   map[string]*bundleSnap
-	mans    map[string]bundleSpan                  // by manifest UUID
-	nodes   map[[32]byte][]byte                    // chunk list nodes of paged manifests (section 5a)
-	roots   map[*rootKind]map[string][]*bundleRoot // volume and file tree generations by ID, ascending
-	last    any                                    // the *bundleSnap or *bundleRoot of the last file named
-	scratch string
+	files    []*bundleFile
+	snaps    map[string]*bundleSnap
+	mans     map[string]bundleSpan                  // by manifest UUID
+	nodes    map[[32]byte][]byte                    // chunk list nodes of paged manifests (section 5a)
+	roots    map[*rootKind]map[string][]*bundleRoot // volume and file tree generations by ID, ascending
+	archives []*archiveFile                         // section 15n
+	last     any                                    // the *bundleSnap or *bundleRoot of the last file named
+	scratch  string
 }
 
 // chunk returns the verified bytes of one chunk.
@@ -90952,12 +90954,20 @@ func (v *bundleView) chunk(sum [32]byte) ([]byte, error) {
 			return data, nil
 		}
 	}
+	if b, ok, err := v.record(sum); ok {
+		return b, err
+	}
 	return nil, &fs.PathError{Op: "open", Path: fmt.Sprintf("chunk %x in the bundles", sum), Err: fs.ErrNotExist}
 }
 
 // manifest returns the verified bytes of a manifest: of a paged one its root record, whose nodes chunk serves.
 func (v *bundleView) manifest(id string, sha [32]byte) ([]byte, error) {
 	sp, ok := v.mans[id]
+	if !ok {
+		if b, ok, err := v.record(sha); ok {
+			return b, err
+		}
+	}
 	if !ok || sp.sha != sha {
 		return nil, &fs.PathError{Op: "open", Path: "manifest " + id + " in the bundles", Err: fs.ErrNotExist}
 	}
@@ -91035,7 +91045,12 @@ func openBundles(names []string, verify bool) (_ *Store, err error) {
 		wait = append(wait, &pending{b: b, magic: string(magic)})
 	}
 	if verify {
-		if err := exportWorkers(len(v.files), func(i int, buf []byte) error { return v.files[i].checkSum(buf) }); err != nil {
+		if err := exportWorkers(len(v.files), func(i int, buf []byte) error {
+			if wait[i].magic == archiveMagic {
+				return nil // each member read is checked against the index
+			}
+			return v.files[i].checkSum(buf)
+		}); err != nil {
 			return nil, err
 		}
 	}
@@ -91122,6 +91137,8 @@ func (v *bundleView) add(b *bundleFile, magic string) (root any, err error) {
 		return v.addSnapshot(b, cr, magic == deltaMagic)
 	case volBundleMagic, ftBundleMagic:
 		return v.addRoot(b, magic)
+	case archiveMagic:
+		return v.addArchive(b)
 	}
 	return nil, bundleErr("not a bundle: magic %q", magic)
 }
@@ -91174,8 +91191,8 @@ func (v *bundleView) addSnapshot(b *bundleFile, cr *countReader, delta bool) (an
 	if err != nil {
 		return nil, bundleErr("snapshot descriptor: %v", err)
 	}
-	if old := v.snaps[sn.d.SnapshotID]; old != nil && !bytes.Equal(old.frame, sn.frame) {
-		return nil, bundleErr("snapshot %s is in two bundles with different content", sn.d.SnapshotID)
+	if err := v.addSnap(sn); err != nil {
+		return nil, err
 	}
 	want, err := bundleManifestRefs(sn.d)
 	if err != nil {
@@ -91217,8 +91234,15 @@ func (v *bundleView) addSnapshot(b *bundleFile, cr *countReader, delta bool) (an
 	if err := b.index(at, chunks, refs, foot, n); err != nil {
 		return nil, err
 	}
-	v.snaps[sn.d.SnapshotID] = sn
 	return sn, nil
+}
+
+func (v *bundleView) addSnap(sn *bundleSnap) error {
+	if old := v.snaps[sn.d.SnapshotID]; old != nil && !bytes.Equal(old.frame, sn.frame) {
+		return bundleErr("snapshot %s is in two bundles with different content", sn.d.SnapshotID)
+	}
+	v.snaps[sn.d.SnapshotID] = sn
+	return nil
 }
 
 func (v *bundleView) addRoot(b *bundleFile, magic string) (any, error) {
@@ -91226,16 +91250,9 @@ func (v *bundleView) addRoot(b *bundleFile, magic string) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	r := &bundleRoot{}
-	if magic == volBundleMagic {
-		if r.vol, err = parseVolumeRoot(raw); err == nil {
-			r.kind, r.id, r.gen, r.commit = volumeKind, r.vol.Volume, r.vol.Gen, r.vol.commit
-		}
-	} else if r.tree, err = parseFileTreeRoot(raw); err == nil {
-		r.kind, r.id, r.gen, r.commit = fileTreeKind, r.tree.Tree, r.tree.Gen, r.tree.commit
-	}
+	r, err := parseBundleRoot(map[string]*rootKind{volBundleMagic: volumeKind, ftBundleMagic: fileTreeKind}[magic], raw)
 	if err != nil {
-		return nil, bundleErr("%v", err)
+		return nil, err
 	}
 	if h.baseGen != 0 {
 		if h.baseGen >= r.gen {
@@ -91245,16 +91262,43 @@ func (v *bundleView) addRoot(b *bundleFile, magic string) (any, error) {
 			return nil, fmt.Errorf("%w: %s generation %d", errBundleBase, r.id, h.baseGen)
 		}
 	}
+	if r, err = v.addGeneration(r); err != nil {
+		return nil, err
+	}
+	return r, b.index(h.hr.n, h.chunks, false, bundleFooterMagic, bundleFooterSize)
+}
+
+func parseBundleRoot(k *rootKind, raw []byte) (r *bundleRoot, err error) {
+	r = &bundleRoot{kind: k}
+	switch k {
+	case volumeKind:
+		if r.vol, err = parseVolumeRoot(raw); err == nil {
+			r.id, r.gen, r.commit = r.vol.Volume, r.vol.Gen, r.vol.commit
+		}
+	case fileTreeKind:
+		if r.tree, err = parseFileTreeRoot(raw); err == nil {
+			r.id, r.gen, r.commit = r.tree.Tree, r.tree.Gen, r.tree.commit
+		}
+	default:
+		err = errors.New("unknown kind of root")
+	}
+	if err != nil {
+		return nil, bundleErr("%v", err)
+	}
+	return r, nil
+}
+
+// addGeneration adds r to the view and returns it, or the same generation if the view has it.
+func (v *bundleView) addGeneration(r *bundleRoot) (*bundleRoot, error) {
 	if old := v.root(r.kind, r.id, r.gen); old != nil && old.commit != r.commit {
 		return nil, bundleErr("generation %s is in two bundles with different content", volKey(r.id, r.gen))
 	} else if old != nil {
-		r = old
-	} else {
-		all := append(v.roots[r.kind][r.id], r)
-		slices.SortFunc(all, func(a, b *bundleRoot) int { return cmp.Compare(a.gen, b.gen) })
-		v.roots[r.kind][r.id] = all
+		return old, nil
 	}
-	return r, b.index(h.hr.n, h.chunks, false, bundleFooterMagic, bundleFooterSize)
+	all := append(v.roots[r.kind][r.id], r)
+	slices.SortFunc(all, func(a, b *bundleRoot) int { return cmp.Compare(a.gen, b.gen) })
+	v.roots[r.kind][r.id] = all
+	return r, nil
 }
 
 // index walks the chunk records from off without reading long payloads. refs allows records without a payload
@@ -92218,6 +92262,2604 @@ func printExportConflicts(res SnapshotExportResult, err error) {
 		}
 	}
 }
+
+// =============================================================================
+// 15n. Portable archives: many roots over one record set (`zeros3 archive`, DF158)
+//
+// A bundle (sections 16b, 16c, 16z, 16za) moves one root and codes every chunk alone. An archive is
+// for keeping: one file with any number of snapshots, volume generations and file tree generations,
+// each chunk once, meant to be read long after the store and this program are gone.
+//
+// The file is an ordinary POSIX tar (archiveReadme is its format text, and its first member):
+//
+//	README.txt, zs3archive.py   the format in words, and a reader that needs only Python's standard library
+//	archive.json                version, roots, base archives, record count
+//	records.bin                 length and SHA-256 of every record, by number
+//	catalog/*.jsonl.lzma        what the archive holds, in plain JSON: keys, files, extents, attributes
+//	blocks/*                    the records, up to 1 MiB together per member: .lzma, .gz or .bin
+//	index.bin                   place, size and SHA-256 of every member before it
+//	end.json                    512 bytes at a fixed distance from the end: where the index is
+//
+//   - The records are the content chunks and, byte for byte, the native metadata (manifests, descriptors,
+//     map nodes, roots). An importing store gets its roots back exactly. The catalog says the same thing
+//     without any native format; verification derives it again from the native records and compares.
+//   - Chunks are numbered where the roots first use them, the versions of one key next to each other, and coded a
+//     block at a time. An LZRC stream (section 4b2) is an LZMA stream without its first byte, so a block is
+//     a standard .lzma file: xz, 7-Zip and Python's lzma module read it.
+//   - The archive's ID is the SHA-256 of index.bin, which binds every other byte that matters.
+//   - An archive is self-contained unless it names base archives. Then every record of a base that its
+//     catalog uses is listed (external records), and a snapshot or generation may be written as changes to one the
+//     base archives hold. It opens only together with exactly those archives, given by ID.
+//   - Archives open like bundles (section 15m): list, cat, extract and a new, smaller or merged archive
+//     (`-from`) work on the files alone. Opening reads the index, the record list and the root records;
+//     then a file costs its manifest's block and its own. The last few decoded blocks are kept.
+//   - Writing is one pass to any io.Writer. Memory holds the plan: about 100 bytes per chunk record, the
+//     coded metadata and a few blocks, never the content.
+//
+// Refused: an unknown version or feature, a missing or different base, a member whose digest is wrong, records
+// that do not fill their blocks exactly. Not archived: bucket version history, multipart uploads, journal,
+// tier and protection state. A snapshot is how a bucket's state gets into an archive.
+// =============================================================================
+
+const (
+	archivePrefix     = "zeros3-archive/"
+	archiveMagic      = "zeros3-a" // the first bytes of the first member's name, and so of the file
+	archiveFormat     = "zeros3-archive"
+	archiveVersion    = 1
+	archiveRecSize    = 40 // sha256 32, u32 length, u8 kind, u8 base, u16 zero
+	archiveRowSize    = 72
+	archiveEndSize    = 512
+	archiveTailSize   = 512 + archiveEndSize + 1024 // end.json's header and content, the tar's end
+	archiveBlockBytes = 1 << 20
+	archiveMaxRecords = 1 << 31
+	archiveMapRows    = 512 // rows of one catalog map line
+)
+
+const ( // record kinds
+	archChunk = 1 + iota
+	archNode  // a map node of a manifest, a volume or a file tree
+	archManifest
+	archSnapshot
+	archSnapshotEdits // a changes-only edit record (section 16c) against the root's base
+	archVolumeRoot
+	archTreeRoot
+)
+
+const ( // member types in the index
+	archMemberText = 1 + iota // README.txt, zs3archive.py
+	archMemberHeader
+	archMemberRecords
+	archMemberCatalog
+	archMemberBlock
+)
+
+const ( // codecs in the index
+	archRaw = iota
+	archGzip
+	archLZMA
+	archDiscard = 0xff // a plan that is only compared: nothing is coded or kept
+)
+
+var archiveExt = [...]string{".bin", ".gz", ".lzma"}
+
+func archErr(format string, a ...any) error { return bundleErr("archive: "+format, a...) }
+
+// archiveRoot is one root of an archive, as archive.json lists it. A base is a snapshot ID or a generation number.
+type archiveRoot struct {
+	Kind       string `json:"kind"` // snapshot, volume or tree
+	ID         string `json:"id"`
+	Generation uint64 `json:"generation,omitempty"`
+	Record     uint64 `json:"record"`
+	Base       string `json:"base,omitempty"`
+}
+
+type archiveHeader struct {
+	Format   string        `json:"format"`
+	Version  int           `json:"version"`
+	Features []string      `json:"features"` // a reader refuses one it does not know
+	Hash     string        `json:"hash"`
+	Records  uint64        `json:"records"`
+	External uint64        `json:"external_records"`
+	Bytes    int64         `json:"record_bytes"`
+	Bases    []string      `json:"bases"` // archive IDs
+	Roots    []archiveRoot `json:"roots"`
+}
+
+type archiveEnd struct {
+	Format string `json:"format"`
+	Offset int64  `json:"index_offset"`
+	Size   int64  `json:"index_size"`
+	SHA    string `json:"index_sha256"`
+}
+
+// archiveRow is one member in index.bin.
+type archiveRow struct {
+	typ, codec  uint8
+	count       uint32 // records of a block, lines of a catalog member
+	first       uint64
+	off         int64 // of the content in the file
+	stored, raw int64
+	sha         [32]byte // of the stored bytes
+}
+
+func (r *archiveRow) append(b []byte) []byte {
+	b = append(b, r.typ, r.codec, 0, 0)
+	b = binary.BigEndian.AppendUint32(b, r.count)
+	for _, v := range []uint64{r.first, uint64(r.off), uint64(r.stored), uint64(r.raw)} {
+		b = binary.BigEndian.AppendUint64(b, v)
+	}
+	return append(b, r.sha[:]...)
+}
+
+func parseArchiveRow(b []byte) (r archiveRow) {
+	r.typ, r.codec, r.count = b[0], b[1], binary.BigEndian.Uint32(b[4:])
+	u := func(at int) uint64 { return binary.BigEndian.Uint64(b[at:]) }
+	r.first, r.off, r.stored, r.raw = u(8), int64(u(16)), int64(u(24)), int64(u(32))
+	copy(r.sha[:], b[40:])
+	return r
+}
+
+// ---- blocks -------------------------------------------------------------------
+
+type archiveBlock struct {
+	archiveRow
+	data []byte // stored
+}
+
+var archiveEncoders = sync.Pool{New: func() any { return newLZRCEncoder() }}
+
+// encodeArchiveBlock codes raw; bytes that would not shrink by 1/32 are stored.
+func encodeArchiveBlock(raw []byte, codec uint8) (b archiveBlock) {
+	b.raw = int64(len(raw))
+	limit := len(raw) - len(raw)/32
+	switch codec {
+	case archLZMA:
+		if !lzrcWorthTrying(raw) {
+			break
+		}
+		e := archiveEncoders.Get().(*lzrcEncoder)
+		defer archiveEncoders.Put(e)
+		head := append(make([]byte, 0, 14+len(raw)/3), 0x5d) // lc 3, lp 0, pb 2
+		head = binary.LittleEndian.AppendUint32(head, max(4096, uint32(1)<<bits.Len32(uint32(len(raw)-1))))
+		head = append(binary.LittleEndian.AppendUint64(head, uint64(len(raw))), 0)
+		if out, ok := e.encodeBlock(nil, raw, limit); ok {
+			b.codec, b.data = archLZMA, append(head, out...)
+		}
+	case archGzip:
+		var z bytes.Buffer
+		w, _ := gzip.NewWriterLevel(&z, 6)
+		w.Write(raw)
+		if w.Close() == nil && z.Len() <= limit {
+			b.codec, b.data = archGzip, z.Bytes()
+		}
+	}
+	if b.data == nil {
+		b.data = bytes.Clone(raw)
+	}
+	b.stored, b.sha = int64(len(b.data)), sha256.Sum256(b.data)
+	return b
+}
+
+func decodeArchiveBlock(r *archiveRow, p []byte) ([]byte, error) {
+	switch r.codec {
+	case archRaw:
+		if r.stored == r.raw {
+			return p, nil
+		}
+	case archGzip:
+		z, err := gzip.NewReader(bytes.NewReader(p))
+		if err != nil {
+			return nil, archErr("block: %v", err)
+		}
+		out := make([]byte, r.raw)
+		if _, err := io.ReadFull(z, out); err != nil {
+			return nil, archErr("block: %v", err)
+		}
+		if n, err := z.Read(make([]byte, 1)); n == 0 && err == io.EOF {
+			return out, nil
+		}
+	case archLZMA:
+		if len(p) > 14 && p[0] == 0x5d && binary.LittleEndian.Uint64(p[5:]) == uint64(r.raw) && p[13] == 0 {
+			var m lzrcModel
+			m.reset()
+			out := make([]byte, r.raw)
+			if err := lzrcDecode(out, 0, p[14:], &m); err != nil {
+				return nil, archErr("block: %v", err)
+			}
+			return out, nil
+		}
+	}
+	return nil, archErr("block does not have its declared size and coding")
+}
+
+// archiveSpool codes a stream of items (records, catalog lines) into blocks in the background and keeps them.
+type archiveSpool struct {
+	codec uint8
+	slots chan struct{}
+	size  int
+	cur   []byte
+	count uint32
+	first uint64
+	out   []*archiveBlock
+	wg    sync.WaitGroup
+	raw   hash.Hash
+}
+
+func newArchiveSpool(codec uint8, workers, size int) *archiveSpool {
+	return &archiveSpool{codec: codec, slots: make(chan struct{}, workers), size: size, raw: sha256.New()}
+}
+
+func (p *archiveSpool) add(item []byte) {
+	if len(p.cur) > 0 && len(p.cur)+len(item) > p.size {
+		p.cut()
+	}
+	p.cur = append(p.cur, item...)
+	p.count++
+}
+
+func (p *archiveSpool) cut() {
+	if p.count == 0 {
+		return
+	}
+	b := &archiveBlock{}
+	first, count, raw := p.first, p.count, p.cur
+	p.out = append(p.out, b)
+	p.first, p.count, p.cur = first+uint64(count), 0, nil
+	p.raw.Write(raw)
+	if p.codec == archDiscard {
+		p.out = nil
+		return
+	}
+	p.slots <- struct{}{}
+	p.wg.Go(func() {
+		*b = encodeArchiveBlock(raw, p.codec)
+		b.first, b.count = first, count
+		<-p.slots
+	})
+}
+
+func (p *archiveSpool) finish() []*archiveBlock {
+	p.cut()
+	p.wg.Wait()
+	return p.out
+}
+
+// archiveOrdered runs work for 0..n-1 on a few goroutines and emit on the results in order, with at most ahead
+// results waiting. The first error stops it; every goroutine has ended when it returns.
+func archiveOrdered[T any](n, workers, ahead int, work func(worker, i int) (T, error), emit func(i int, v T) error) error {
+	type result struct {
+		i    int
+		v    T
+		err  error
+		done chan struct{}
+	}
+	queue, jobs, quit := make(chan *result, ahead), make(chan *result, ahead), make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Go(func() {
+		defer close(queue)
+		defer close(jobs)
+		for i := range n {
+			r := &result{i: i, done: make(chan struct{})}
+			select {
+			case queue <- r:
+				jobs <- r // never blocks: jobs holds as many as queue
+			case <-quit:
+				return
+			}
+		}
+	})
+	for w := range workers {
+		wg.Go(func() {
+			for r := range jobs {
+				select {
+				case <-quit:
+				default:
+					r.v, r.err = work(w, r.i)
+				}
+				close(r.done)
+			}
+		})
+	}
+	defer wg.Wait()
+	defer close(quit)
+	for r := range queue {
+		<-r.done
+		if r.err != nil {
+			return r.err
+		}
+		if err := emit(r.i, r.v); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// ---- plan ---------------------------------------------------------------------
+
+type archiveRec struct {
+	sum  [32]byte
+	n    uint32
+	kind uint8
+	base uint8 // external: 1 + the base archive's place in the header
+}
+
+// archivePlanner turns roots into numbered records, catalog lines and coded metadata. Reading the same roots from
+// the store or from an archive of them gives the same plan, which is how an archive is verified.
+type archivePlanner struct {
+	s       *Store
+	bases   *Store  // the base archives, opened together; nil: none
+	baseNum []uint8 // of each open base archive: 1 + its place in the header
+	hdr     archiveHeader
+
+	data    []archiveRec
+	meta    []archiveRec
+	ext     []archiveRec
+	num     map[[32]byte]int64 // data records and external ones as the catalog names them
+	metaNum map[[32]byte]uint32
+	records *archiveSpool // meta records
+	catalog *archiveSpool
+	lines   int64
+	files   map[string]archiveFileRef // by manifest UUID
+	err     error
+}
+
+type archiveFileRef struct {
+	n   int
+	sha [32]byte
+}
+
+// base returns the base archives' place of a record, from 1, or 0.
+func (p *archivePlanner) base(sum *[32]byte) uint8 {
+	if p.bases != nil {
+		for i, a := range p.bases.bundles.archives {
+			if _, ok := a.find(sum); ok {
+				return p.baseNum[i]
+			}
+		}
+	}
+	return 0
+}
+
+// ref numbers a content chunk at its first use: from 0 in this archive, from -1 downwards in a base.
+func (p *archivePlanner) ref(sum [32]byte, n uint32) int64 {
+	if at, ok := p.num[sum]; ok {
+		return at
+	}
+	r := archiveRec{sum: sum, n: n, kind: archChunk, base: p.base(&sum)}
+	var at int64
+	if r.base > 0 {
+		p.ext = append(p.ext, r)
+		at = -int64(len(p.ext))
+	} else {
+		at = int64(len(p.data))
+		p.data = append(p.data, r)
+	}
+	p.num[sum] = at
+	return at
+}
+
+// native adds a metadata record unless this archive or a base has it, and reports whether it did.
+func (p *archivePlanner) native(kind uint8, sum [32]byte, data func() ([]byte, error)) (bool, error) {
+	if _, ok := p.metaNum[sum]; ok || p.base(&sum) > 0 {
+		return false, nil
+	}
+	b, err := data()
+	if err != nil {
+		return false, err
+	}
+	p.metaNum[sum] = uint32(len(p.meta))
+	p.meta = append(p.meta, archiveRec{sum: sum, n: uint32(len(b)), kind: kind})
+	p.records.add(b)
+	return true, nil
+}
+
+func (p *archivePlanner) node(ref volRef) (bool, error) {
+	return p.native(archNode, ref.sum, func() ([]byte, error) { return p.s.volLoad(ref, nil) })
+}
+
+func (p *archivePlanner) line(v any) {
+	b, err := json.Marshal(v)
+	if err != nil && p.err == nil {
+		p.err = err
+	}
+	p.lines++
+	p.catalog.add(append(b, '\n'))
+}
+
+// archiveRuns appends the record number at to runs, pairs of a first number and a count.
+func archiveRuns(runs []int64, at int64) []int64 {
+	if n := len(runs); n > 0 && at >= 0 && runs[n-2] >= 0 && runs[n-2]+runs[n-1] == at {
+		runs[n-1]++
+		return runs
+	}
+	return append(runs, at, 1)
+}
+
+type archiveFileLine struct {
+	T       string      `json:"t"`
+	N       int         `json:"n"`
+	Size    int64       `json:"size"`
+	SHA     string      `json:"sha256,omitempty"` // absent: that of its only record
+	ETag    string      `json:"etag"`
+	Type    string      `json:"type"`
+	Meta    [][2]string `json:"meta,omitempty"`
+	Created time.Time   `json:"created"`
+	Parts   []int64     `json:"parts"`
+}
+
+// file adds the manifest an entry names, what it needs and its catalog line, and returns the line's number.
+func (p *archivePlanner) file(e *snapshotEntryV1) error {
+	sha, err := decodeHexSHA256(e.ManifestSHA256)
+	if err != nil {
+		return err
+	}
+	if have, ok := p.files[e.ManifestUUID]; ok {
+		if have.sha != sha {
+			return archErr("manifest %s has two contents", e.ManifestUUID)
+		}
+		return nil
+	}
+	data, m, err := p.s.readBundleManifest(bundleManifestRef{e.ManifestUUID, sha})
+	if err != nil {
+		return err
+	}
+	data, nodes, err := openListImage(data)
+	if err != nil {
+		return err
+	}
+	if _, err := p.native(archManifest, sha, func() ([]byte, error) { return data, nil }); err != nil {
+		return err
+	}
+	for _, n := range nodes {
+		if _, err := p.native(archNode, n.sum, func() ([]byte, error) { return n.data, nil }); err != nil {
+			return err
+		}
+	}
+	l := archiveFileLine{T: "file", N: len(p.files), Size: m.TotalLength, ETag: m.ETag, Type: m.ContentType, Created: m.CreatedAt, Parts: []int64{}}
+	for _, kv := range m.Metadata {
+		l.Meta = append(l.Meta, [2]string{kv.Key, kv.Value})
+	}
+	for _, c := range m.Chunks {
+		sum, _ := decodeHexSHA256(c.SHA256) // checked by readBundleManifest
+		l.Parts = archiveRuns(l.Parts, p.ref(sum, uint32(c.Length)))
+	}
+	if len(m.Chunks) != 1 || m.Chunks[0].SHA256 != m.ObjectSHA256 {
+		l.SHA = m.ObjectSHA256
+	}
+	p.files[e.ManifestUUID] = archiveFileRef{l.N, sha}
+	p.line(l)
+	return nil
+}
+
+// archiveMap collects the rows of a sparse file: [offset, length] a hole, [offset, length, null] zeros that are
+// allocated, [offset, length, record, skip] bytes from skip on in the record and those numbered after it.
+type archiveMap struct {
+	rows  [][]any
+	full  bool  // the last row ends at the end of a record
+	last  int64 // that record
+	flush func(rows [][]any)
+	limit int
+}
+
+func (m *archiveMap) hole(off, n int64, zero bool) {
+	row := []any{off, n}
+	if zero {
+		row = append(row, nil)
+	}
+	m.push(row, false, 0)
+}
+
+func (m *archiveMap) data(off, n, rec, skip int64, whole bool) {
+	if k := len(m.rows); k > 0 && m.full && skip == 0 && rec == m.last+1 && rec > 0 && len(m.rows[k-1]) == 4 {
+		if r := m.rows[k-1]; r[0].(int64)+r[1].(int64) == off {
+			r[1], m.full, m.last = r[1].(int64)+n, whole, rec
+			return
+		}
+	}
+	m.push([]any{off, n, rec, skip}, whole, rec)
+}
+
+func (m *archiveMap) push(row []any, full bool, last int64) {
+	if m.limit > 0 && len(m.rows) == m.limit {
+		m.flush(m.rows)
+		m.rows = nil
+	}
+	m.rows, m.full, m.last = append(m.rows, row), full, last
+}
+
+// volume adds one generation: the map rows in which it differs from base (nil: from an empty volume), then its nodes.
+func (p *archivePlanner) volume(r, base *VolumeReader) error {
+	type line struct {
+		T       string    `json:"t"`
+		ID      string    `json:"id"`
+		Gen     uint64    `json:"gen"`
+		Created time.Time `json:"created"`
+		Size    int64     `json:"size"`
+		Block   int64     `json:"block"`
+		Base    uint64    `json:"base,omitempty"`
+	}
+	l := line{T: "volume", ID: r.root.Volume, Gen: r.root.Gen, Created: r.root.Created, Size: r.root.Size, Block: r.root.Block}
+	old := volView{s: p.s, geo: r.root.geo}
+	if base != nil {
+		if old = base.view; old.geo != r.root.geo {
+			return archErr("volume %s: generations of different geometry", l.ID)
+		}
+		l.Base = base.root.Gen
+	}
+	p.line(l)
+	m := archiveMap{limit: archiveMapRows, flush: func(rows [][]any) {
+		p.line(struct {
+			T    string  `json:"t"`
+			Rows [][]any `json:"rows"`
+		}{"map", rows})
+	}}
+	const window = 1 << 14 // blocks
+	lg := r.root.geo.blockLog
+	for b := uint64(0); ; {
+		at, ok, err := r.view.next(b)
+		at2, ok2, err2 := old.next(b)
+		if err := cmp.Or(err, err2); err != nil {
+			return err
+		}
+		if !ok && !ok2 {
+			break
+		}
+		if !ok || ok2 && at2 < at {
+			at = at2
+		}
+		b = at/window*window + window
+		now, err := r.view.rows(at, b)
+		was, err2 := old.rows(at, b)
+		if err := cmp.Or(err, err2); err != nil {
+			return err
+		}
+		archiveVolDiff(now, was, at, b, func(x volRow) {
+			off, n := int64(x.start)<<lg, int64(x.n)<<lg
+			if x.kind != volData {
+				m.hole(off, n, x.kind == volZero)
+				return
+			}
+			k := x.bytes()
+			m.data(off, k, p.ref(x.sum, x.clen), int64(x.off), int64(x.off)+k == int64(x.clen))
+			if k < n {
+				m.hole(off+k, n-k, true)
+			}
+		})
+	}
+	if len(m.rows) > 0 {
+		m.flush(m.rows)
+	}
+	return p.volumeNodes(r.root)
+}
+
+// archiveVolDiff calls fn for the parts of [b0, b1) whose state in now is not that in was, holes included.
+func archiveVolDiff(now, was []volRow, b0, b1 uint64, fn func(volRow)) {
+	state := func(rows *[]volRow, b uint64) (volRow, uint64) { // and where it ends
+		for len(*rows) > 0 && (*rows)[0].end() <= b {
+			*rows = (*rows)[1:]
+		}
+		if len(*rows) == 0 {
+			return volRow{start: b, n: b1 - b}, b1
+		}
+		if r := (*rows)[0]; r.start <= b {
+			return r.part(b, r.end()), min(b1, r.end())
+		} else {
+			return volRow{start: b, n: r.start - b}, min(b1, r.start)
+		}
+	}
+	for b := b0; b < b1; {
+		x, e := state(&now, b)
+		y, e2 := state(&was, b)
+		e = min(e, e2)
+		if x.kind != y.kind || x.kind == volData && (x.sum != y.sum || x.off != y.off) {
+			fn(x.part(b, e))
+		}
+		b = e
+	}
+}
+
+// volumeNodes adds the map nodes of a generation and the chunks only they name. Whatever holds a node holds all
+// below it, so a known node ends the walk.
+func (p *archivePlanner) volumeNodes(r *VolumeRoot) error {
+	rows := func(rows []volRow) {
+		for i := range rows {
+			if rows[i].kind == volData {
+				p.ref(rows[i].sum, rows[i].clen)
+			}
+		}
+	}
+	var walk func(ref volRef) error
+	walk = func(ref volRef) error {
+		if ref.n == 0 {
+			return nil
+		}
+		if added, err := p.node(ref); err != nil || !added {
+			return err
+		}
+		n, err := p.s.volNode(ref, r.geo)
+		if err != nil {
+			return err
+		}
+		if err := walk(n.base); err != nil {
+			return err
+		}
+		rows(n.rows)
+		for _, k := range n.kids {
+			if err := walk(k.ref); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	if err := walk(r.tree); err != nil {
+		return err
+	}
+	for _, ref := range r.runs {
+		x, err := p.s.volRunRows(ref, r.geo)
+		if err == nil {
+			_, err = p.node(ref)
+		}
+		if err != nil {
+			return err
+		}
+		rows(x)
+	}
+	return nil
+}
+
+type archiveNodeLine struct {
+	T        string   `json:"t"`
+	Path     string   `json:"p"`
+	Path64   []byte   `json:"p64,omitempty"` // a path that is not UTF-8
+	Type     string   `json:"y,omitempty"`   // d, f or l
+	Mode     string   `json:"mode,omitempty"`
+	UID      uint32   `json:"uid"`
+	GID      uint32   `json:"gid"`
+	Mtime    [2]int64 `json:"mtime"`
+	Ino      uint64   `json:"ino"`
+	Size     int64    `json:"size"`
+	Target   string   `json:"to,omitempty"`
+	Target64 []byte   `json:"to64,omitempty"`
+	Map      [][]any  `json:"x,omitempty"`
+	Data     []byte   `json:"data,omitempty"` // a small file's bytes
+}
+
+// archiveTreeRow is a path of a file tree with its extents; its key tells whether two generations agree on it.
+func archiveTreeRow(r *FileTreeReader, i *FileTreeInfo) (ext []ftExt, key [16]byte, err error) {
+	h := sha256.New()
+	fmt.Fprintf(h, "%d %d %o %d %d %d %d %d %q", i.Ino, i.Type, i.Mode, i.UID, i.GID, i.Mtime.Unix(), i.Mtime.Nanosecond(), i.Size, i.Target)
+	if i.Type == 0 {
+		if ext, err = r.st.view.extents(i.Ino, 0, i.Size); err != nil {
+			return nil, key, err
+		}
+		for k := range ext {
+			fmt.Fprintf(h, " %d ", ext[k].end)
+			h.Write(ext[k].encode())
+		}
+	}
+	return ext, [16]byte(h.Sum(nil)), nil
+}
+
+// tree adds one generation: the paths in which it differs from base (nil: from no tree), then its nodes.
+func (p *archivePlanner) tree(r, base *FileTreeReader) error {
+	type line struct {
+		T       string    `json:"t"`
+		ID      string    `json:"id"`
+		Gen     uint64    `json:"gen"`
+		Created time.Time `json:"created"`
+		Base    uint64    `json:"base,omitempty"`
+	}
+	l := line{T: "tree", ID: r.root.Tree, Gen: r.root.Gen, Created: r.root.Created}
+	old := map[string][16]byte{}
+	if base != nil {
+		l.Base = base.root.Gen
+		if err := base.st.walk("", func(i FileTreeInfo) error {
+			_, key, err := archiveTreeRow(base, &i)
+			old[i.Path] = key
+			return err
+		}); err != nil {
+			return err
+		}
+	}
+	p.line(l)
+	text := func(s string) (string, []byte) {
+		if utf8.ValidString(s) {
+			return s, nil
+		}
+		return "", []byte(s)
+	}
+	err := r.st.walk("", func(i FileTreeInfo) error {
+		ext, key, err := archiveTreeRow(r, &i)
+		if err != nil {
+			return err
+		}
+		if was, ok := old[i.Path]; ok {
+			if delete(old, i.Path); was == key {
+				return nil
+			}
+		}
+		l := archiveNodeLine{T: "node", Mode: fmt.Sprintf("%04o", i.Mode), UID: i.UID, GID: i.GID, Mtime: [2]int64{i.Mtime.Unix(), int64(i.Mtime.Nanosecond())},
+			Ino: i.Ino, Size: i.Size, Type: map[fs.FileMode]string{0: "f", fs.ModeDir: "d", fs.ModeSymlink: "l"}[i.Type]}
+		l.Path, l.Path64 = text(i.Path)
+		l.Target, l.Target64 = text(i.Target)
+		var m archiveMap
+		for k := range ext {
+			if e := &ext[k]; e.flags == ftInline {
+				l.Data = e.data
+			} else {
+				m.data(e.start(), e.n, p.ref(e.sum, uint32(e.clen)), e.off, e.off+e.n == e.clen)
+			}
+		}
+		l.Map = m.rows
+		p.line(l)
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	for _, path := range slices.Sorted(maps.Keys(old)) {
+		l := struct {
+			T      string `json:"t"`
+			Path   string `json:"p"`
+			Path64 []byte `json:"p64,omitempty"`
+		}{T: "gone"}
+		l.Path, l.Path64 = text(path)
+		p.line(l)
+	}
+	var walk func(ref volRef) error
+	walk = func(ref volRef) error {
+		if added, err := p.node(ref); err != nil || !added {
+			return err
+		}
+		n, err := p.s.ftNode(ref)
+		if err != nil {
+			return err
+		}
+		if ref.level != 0 && ref.level != volRunLevel {
+			for _, k := range n.kids {
+				if err := walk(k); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+		for i, v := range n.vals {
+			if k := n.keys[i]; len(v) > 0 && k[8] == ftKindExtent && v[0] != ftInline {
+				e, err := ftDecodeExtent(k, v)
+				if err != nil {
+					return err
+				}
+				p.ref(e.sum, uint32(e.clen))
+			}
+		}
+		return nil
+	}
+	for _, ref := range r.root.refs() {
+		if err := walk(ref); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// archivePinned holds the roots of an archive open while it is planned and written.
+type archivePinned struct {
+	snaps map[string]*SnapshotView
+	vols  map[string]*VolumeReader
+	trees map[string]*FileTreeReader
+}
+
+func (h *archivePinned) close() {
+	for _, v := range h.snaps {
+		v.Close()
+	}
+	for _, v := range h.vols {
+		v.Close()
+	}
+	for _, v := range h.trees {
+		v.Close()
+	}
+}
+
+func (h *archivePinned) open(s *Store, r *archiveRoot) (created time.Time, err error) {
+	switch r.Kind {
+	case "snapshot":
+		if v := h.snaps[r.ID]; v != nil {
+			return v.d.CreatedAt, nil
+		}
+		v, err := s.SnapshotOpenView(r.ID)
+		if err != nil {
+			return created, fmt.Errorf("snapshot %s: %w", r.ID, err)
+		}
+		h.snaps[r.ID] = v
+		return v.d.CreatedAt, nil
+	case "volume":
+		v, err := s.VolumeOpenReader(r.ID, r.Generation)
+		if err != nil {
+			return created, fmt.Errorf("volume %s: %w", r.ID, err)
+		}
+		if r.Generation = v.root.Gen; h.vols[v.root.key()] != nil {
+			v.Close()
+		} else {
+			h.vols[v.root.key()] = v
+		}
+		return v.root.Created, nil
+	case "tree":
+		v, err := s.FileTreeOpenReader(r.ID, r.Generation)
+		if err != nil {
+			return created, fmt.Errorf("tree %s: %w", r.ID, err)
+		}
+		if r.Generation = v.root.Gen; h.trees[volKey(r.ID, r.Generation)] != nil {
+			v.Close()
+		} else {
+			h.trees[volKey(r.ID, r.Generation)] = v
+		}
+		return v.root.Created, nil
+	}
+	return created, fmt.Errorf("archive: unknown kind of root %q", r.Kind)
+}
+
+func newArchivePinned() *archivePinned {
+	return &archivePinned{map[string]*SnapshotView{}, map[string]*VolumeReader{}, map[string]*FileTreeReader{}}
+}
+
+// archiveRoots lists every snapshot, volume generation and tree generation of the store.
+func (s *Store) archiveRoots() (out []archiveRoot, err error) {
+	snaps, err := s.archiveSnapshotIDs()
+	if err != nil {
+		return nil, err
+	}
+	for _, id := range snaps {
+		out = append(out, archiveRoot{Kind: "snapshot", ID: id})
+	}
+	for _, k := range []*rootKind{volumeKind, fileTreeKind} {
+		ids, err := s.rootIDs(k)
+		if err != nil {
+			return nil, err
+		}
+		for _, id := range ids {
+			gens, err := s.rootGenerations(k, id)
+			if err != nil && !errors.Is(err, k.none) {
+				return nil, err
+			}
+			for _, g := range gens {
+				out = append(out, archiveRoot{Kind: map[*rootKind]string{volumeKind: "volume", fileTreeKind: "tree"}[k], ID: id, Generation: g})
+			}
+		}
+	}
+	return out, nil
+}
+
+func (s *Store) archiveSnapshotIDs() ([]string, error) {
+	if s.bundles != nil {
+		return slices.Sorted(maps.Keys(s.bundles.snaps)), nil
+	}
+	l, err := s.listSnapshotSummaries()
+	if err != nil {
+		return nil, err
+	}
+	var ids []string
+	for _, x := range l {
+		ids = append(ids, x.SnapshotID)
+	}
+	return ids, nil
+}
+
+// planArchive plans the roots. With fixed, their order and bases are taken as they are (from an archive.json);
+// otherwise they are put in order and each gets the best base there is.
+func planArchive(s, bases *Store, roots []archiveRoot, fixed bool, codec uint8, workers int, hold, baseHold *archivePinned) (p *archivePlanner, err error) {
+	p = &archivePlanner{s: s, bases: bases, num: map[[32]byte]int64{}, metaNum: map[[32]byte]uint32{}, files: map[string]archiveFileRef{},
+		records: newArchiveSpool(codec, workers, archiveBlockBytes), catalog: newArchiveSpool(codec, workers, 4*archiveBlockBytes),
+		hdr: archiveHeader{Format: archiveFormat, Version: archiveVersion, Features: []string{}, Hash: "sha256", Bases: []string{}}}
+	defer p.records.wg.Wait()
+	defer p.catalog.wg.Wait()
+	if bases != nil {
+		for _, a := range bases.bundles.archives {
+			p.hdr.Bases = append(p.hdr.Bases, hex.EncodeToString(a.id[:]))
+		}
+		if slices.Sort(p.hdr.Bases); len(p.hdr.Bases) == 0 || len(p.hdr.Bases) > 255 {
+			return nil, errors.New("archive: a base must be an archive, and there can be at most 255")
+		}
+		for _, a := range bases.bundles.archives {
+			p.baseNum = append(p.baseNum, uint8(slices.Index(p.hdr.Bases, hex.EncodeToString(a.id[:]))+1))
+		}
+	}
+	created := map[archiveRoot]time.Time{}
+	roots = slices.Clone(roots)
+	for i := range roots {
+		at, err := hold.open(s, &roots[i])
+		if err != nil {
+			return nil, err
+		}
+		created[archiveRoot{Kind: roots[i].Kind, ID: roots[i].ID, Generation: roots[i].Generation}] = at
+	}
+	if !fixed {
+		at := func(r archiveRoot) time.Time { return created[r] }
+		slices.SortFunc(roots, func(a, b archiveRoot) int {
+			c := cmp.Or(strings.Compare(a.Kind, b.Kind))
+			if c == 0 && a.Kind == "snapshot" {
+				c = at(a).Compare(at(b))
+			}
+			return cmp.Or(c, strings.Compare(a.ID, b.ID), cmp.Compare(a.Generation, b.Generation))
+		})
+		roots = slices.Compact(roots)
+	}
+	if len(roots) == 0 {
+		return nil, errors.New("archive: no roots: name a snapshot, volume or tree")
+	}
+
+	// Snapshots: descriptors, then the files of all of them in key order, then their key lists.
+	type use struct {
+		bucket string
+		order  int
+		e      *snapshotEntryV1
+	}
+	var uses []use
+	edits := make([]snapshotDelta, len(roots))
+	frameOf := func(id string) ([]byte, error) { _, f, err := s.readSnapshotFrame(id); return f, err }
+	var rootRecs [][32]byte
+	add := func(kind uint8, data []byte) error {
+		sum := sha256.Sum256(data)
+		rootRecs = append(rootRecs, sum)
+		if p.base(&sum) > 0 { // a root is always here, so that this archive says what it holds
+			p.metaNum[sum] = uint32(len(p.meta))
+			p.meta = append(p.meta, archiveRec{sum: sum, n: uint32(len(data)), kind: kind})
+			p.records.add(data)
+			return nil
+		}
+		_, err := p.native(kind, sum, func() ([]byte, error) { return data, nil })
+		return err
+	}
+	last := map[string]snapshotDescriptorV1{} // the newest before, by scope
+	scope := func(d *snapshotDescriptorV1) string { return d.SourceBucket + "\x00" + d.SourcePrefix }
+	earlier := map[string]snapshotDescriptorV1{}
+	if bases != nil {
+		for id, sn := range bases.bundles.snaps {
+			if old, ok := last[scope(&sn.d)]; !ok || sn.d.CreatedAt.After(old.CreatedAt) || sn.d.CreatedAt.Equal(old.CreatedAt) && id > old.SnapshotID {
+				last[scope(&sn.d)] = sn.d
+			}
+			earlier[id] = sn.d
+		}
+	}
+	for i := range roots {
+		r := &roots[i]
+		if r.Kind != "snapshot" {
+			continue
+		}
+		d := hold.snaps[r.ID].d
+		frame, err := frameOf(r.ID)
+		if err != nil {
+			return nil, err
+		}
+		base, ok := last[scope(&d)]
+		if fixed {
+			if base, ok = earlier[r.Base]; !ok && r.Base != "" {
+				return nil, archErr("the base of snapshot %s is missing", r.ID)
+			}
+		}
+		if ok && base.SnapshotID != d.SnapshotID {
+			e := buildSnapshotDelta(bundleSnapshotPlan{d: base}, bundleSnapshotPlan{d: d, frame: frame})
+			if e.Manifests = archiveManifestCount(&d); fixed || len(e.Edits) <= len(d.Entries)/2 {
+				edits[i], r.Base = e, base.SnapshotID
+			}
+		}
+		if r.Base != "" {
+			b, err := json.Marshal(edits[i])
+			if err == nil {
+				err = add(archSnapshotEdits, b)
+			}
+			if err != nil {
+				return nil, err
+			}
+			for k := range edits[i].Edits {
+				if e := edits[i].Edits[k].Entry; e != nil {
+					uses = append(uses, use{d.SourceBucket, i, e})
+				}
+			}
+		} else {
+			if err := add(archSnapshot, frame); err != nil {
+				return nil, err
+			}
+			for k := range d.Entries {
+				uses = append(uses, use{d.SourceBucket, i, &d.Entries[k]})
+			}
+		}
+		last[scope(&d)], earlier[d.SnapshotID] = d, d
+	}
+	for i := range roots {
+		switch r := &roots[i]; r.Kind {
+		case "volume":
+			err = add(archVolumeRoot, hold.vols[volKey(r.ID, r.Generation)].root.raw)
+		case "tree":
+			err = add(archTreeRoot, hold.trees[volKey(r.ID, r.Generation)].root.raw)
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	slices.SortStableFunc(uses, func(a, b use) int {
+		return cmp.Or(strings.Compare(a.bucket, b.bucket), strings.Compare(a.e.Key, b.e.Key), a.order-b.order)
+	})
+	for i := range uses {
+		done := s.beginRead()
+		err := p.file(uses[i].e)
+		done()
+		if err != nil {
+			return nil, fmt.Errorf("archive: key %q: %w", uses[i].e.Key, err)
+		}
+	}
+	type keyLine struct {
+		T    string `json:"t"`
+		Key  string `json:"k"`
+		File *int   `json:"f,omitempty"`
+	}
+	for i := range roots {
+		if roots[i].Kind != "snapshot" {
+			continue
+		}
+		d := hold.snaps[roots[i].ID].d
+		p.line(struct {
+			T       string    `json:"t"`
+			ID      string    `json:"id"`
+			Created time.Time `json:"created"`
+			Bucket  string    `json:"bucket"`
+			Prefix  string    `json:"prefix"`
+			Base    string    `json:"base,omitempty"`
+			Keys    int       `json:"keys"`
+		}{"snapshot", d.SnapshotID, d.CreatedAt, d.SourceBucket, d.SourcePrefix, roots[i].Base, len(d.Entries)})
+		key := func(e *snapshotEntryV1) { p.line(keyLine{"key", e.Key, new(p.files[e.ManifestUUID].n)}) }
+		if roots[i].Base == "" {
+			for k := range d.Entries {
+				key(&d.Entries[k])
+			}
+			continue
+		}
+		for _, e := range edits[i].Edits {
+			if e.Entry != nil {
+				key(e.Entry)
+			} else {
+				p.line(keyLine{T: "gone", Key: e.Key})
+			}
+		}
+	}
+
+	// Volumes and trees, generation by generation, each against the one before it.
+	for i := range roots {
+		r := &roots[i]
+		if r.Kind == "snapshot" {
+			continue
+		}
+		k := volumeKind
+		if r.Kind == "tree" {
+			k = fileTreeKind
+		}
+		from, src, pins := uint64(0), s, hold
+		if i > 0 && roots[i-1].Kind == r.Kind && roots[i-1].ID == r.ID && roots[i-1].Generation < r.Generation {
+			from = roots[i-1].Generation
+		} else if bases != nil {
+			gens, _ := bases.bundles.generations(k, r.ID)
+			for _, g := range gens {
+				if g < r.Generation {
+					from, src, pins = g, bases, baseHold
+				}
+			}
+		}
+		if fixed {
+			if want := cmp.Or(r.Base, "0"); strconv.FormatUint(from, 10) != want {
+				return nil, archErr("generation %s has base %s, not %d", volKey(r.ID, r.Generation), want, from)
+			}
+		} else if from > 0 {
+			r.Base = strconv.FormatUint(from, 10)
+		}
+		b := archiveRoot{Kind: r.Kind, ID: r.ID, Generation: from}
+		if from > 0 {
+			if _, err := pins.open(src, &b); err != nil {
+				return nil, err
+			}
+		}
+		done := s.beginRead()
+		if k == volumeKind {
+			err = p.volume(hold.vols[volKey(r.ID, r.Generation)], pins.vols[volKey(r.ID, from)])
+		} else {
+			err = p.tree(hold.trees[volKey(r.ID, r.Generation)], pins.trees[volKey(r.ID, from)])
+		}
+		done()
+		if err != nil {
+			return nil, fmt.Errorf("archive: %s %s: %w", r.Kind, volKey(r.ID, r.Generation), err)
+		}
+	}
+	if p.err != nil {
+		return nil, p.err
+	}
+	if uint64(len(p.data)+len(p.meta)) > archiveMaxRecords || len(p.ext) > archiveMaxRecords {
+		return nil, errors.New("archive: too many records")
+	}
+	k := 0
+	for _, kind := range []bool{true, false} { // the order in which the root records were added
+		for i := range roots {
+			if (roots[i].Kind == "snapshot") == kind {
+				roots[i].Record = uint64(len(p.data)) + uint64(p.metaNum[rootRecs[k]])
+				k++
+			}
+		}
+	}
+	p.hdr.Roots, p.hdr.Records, p.hdr.External = roots, uint64(len(p.data)+len(p.meta)), uint64(len(p.ext))
+	for _, l := range [][]archiveRec{p.data, p.meta} {
+		for i := range l {
+			p.hdr.Bytes += int64(l[i].n)
+		}
+	}
+	return p, nil
+}
+
+func archiveManifestCount(d *snapshotDescriptorV1) int {
+	seen := make(map[string]struct{}, len(d.Entries))
+	for i := range d.Entries {
+		seen[d.Entries[i].ManifestUUID] = struct{}{}
+	}
+	return len(seen)
+}
+
+// recordList is records.bin: the data records, the metadata records, the external ones.
+func (p *archivePlanner) recordList() []byte {
+	out := make([]byte, 0, archiveRecSize*(len(p.data)+len(p.meta)+len(p.ext)))
+	for _, l := range [][]archiveRec{p.data, p.meta, p.ext} {
+		for i := range l {
+			out = binary.BigEndian.AppendUint32(append(out, l[i].sum[:]...), l[i].n)
+			out = append(out, l[i].kind, l[i].base, 0, 0)
+		}
+	}
+	return out
+}
+
+// ---- writing ------------------------------------------------------------------
+
+// ArchiveStats describes a written or an opened archive.
+type ArchiveStats struct {
+	ID            string        `json:"archive"`
+	Status        string        `json:"status,omitempty"`
+	File          string        `json:"file,omitempty"`
+	Bases         []string      `json:"bases,omitempty"`
+	Roots         []archiveRoot `json:"roots"`
+	Records       uint64        `json:"records"`
+	External      uint64        `json:"external_records,omitempty"`
+	ContentBytes  int64         `json:"content_bytes"`  // chunks, each once
+	MetadataBytes int64         `json:"metadata_bytes"` // native metadata records
+	StoredContent int64         `json:"stored_content"`
+	StoredOther   int64         `json:"stored_other"` // everything else in the file
+	ArchiveBytes  int64         `json:"archive_bytes"`
+}
+
+type archiveOptions struct {
+	codec   uint8
+	workers int
+	ready   func() // called when the roots are pinned and planned, before the first byte
+}
+
+// writeArchive writes the roots of s to w.
+func writeArchive(s, bases *Store, roots []archiveRoot, w io.Writer, opt archiveOptions) (st ArchiveStats, err error) {
+	hold, baseHold := newArchivePinned(), newArchivePinned()
+	defer hold.close()
+	defer baseHold.close()
+	workers := max(1, cmp.Or(opt.workers, min(runtime.GOMAXPROCS(0), bundleExportMaxWorkers)))
+	p, err := planArchive(s, bases, roots, false, opt.codec, workers, hold, baseHold)
+	if err != nil {
+		return st, err
+	}
+	if opt.ready != nil {
+		opt.ready()
+	}
+	cw := &archiveCounter{w: w}
+	tw := tar.NewWriter(cw)
+	var index []byte
+	member := func(name string, r archiveRow, data []byte) error {
+		h := &tar.Header{Typeflag: tar.TypeReg, Name: archivePrefix + name, Mode: 0o444, Size: int64(len(data)), ModTime: time.Unix(0, 0), Format: tar.FormatUSTAR}
+		if err := tw.WriteHeader(h); err != nil {
+			return err
+		}
+		if r.off = cw.n; r.typ != 0 {
+			index = r.append(index)
+		}
+		_, err := tw.Write(data)
+		return err
+	}
+	plain := func(name string, typ uint8, count int, data []byte) error {
+		n := int64(len(data))
+		return member(name, archiveRow{typ: typ, count: uint32(count), stored: n, raw: n, sha: sha256.Sum256(data)}, data)
+	}
+	head, err := json.MarshalIndent(p.hdr, "", " ")
+	if err != nil {
+		return st, err
+	}
+	err = cmp.Or(plain("README.txt", archMemberText, 0, []byte(archiveReadme)), plain("zs3archive.py", archMemberText, 0, []byte(archiveReader)),
+		plain("archive.json", archMemberHeader, 0, append(head, '\n')), plain("records.bin", archMemberRecords, 0, p.recordList()))
+	if err != nil {
+		return st, err
+	}
+	for i, b := range p.catalog.finish() {
+		b.typ = archMemberCatalog
+		if err := member(fmt.Sprintf("catalog/%06d.jsonl%s", i, strings.TrimPrefix(archiveExt[b.codec], ".bin")), b.archiveRow, b.data); err != nil {
+			return st, err
+		}
+		b.data = nil
+	}
+	blocks := 0
+	block := func(b *archiveBlock) error {
+		b.typ = archMemberBlock
+		blocks++
+		return member(fmt.Sprintf("blocks/%08d%s", blocks-1, archiveExt[b.codec]), b.archiveRow, b.data)
+	}
+	for _, b := range p.records.finish() {
+		b.first += uint64(len(p.data))
+		if err := block(b); err != nil {
+			return st, err
+		}
+		b.data = nil
+	}
+	st = ArchiveStats{Status: "written", Bases: p.hdr.Bases, Roots: p.hdr.Roots, Records: p.hdr.Records, External: p.hdr.External}
+	var cuts []int // the first record of each data block, and the end
+	for i, size := 0, 0; i < len(p.data); i++ {
+		if n := int(p.data[i].n); len(cuts) == 0 || size+n > archiveBlockBytes {
+			cuts, size = append(cuts, i), n
+		} else {
+			size += n
+		}
+		st.ContentBytes += int64(p.data[i].n)
+	}
+	st.MetadataBytes = p.hdr.Bytes - st.ContentBytes
+	cuts = append(cuts, len(p.data))
+	handles := make([]packHandles, workers)
+	bufs := make([][]byte, workers)
+	defer func() {
+		for i := range handles {
+			handles[i].close()
+		}
+	}()
+	err = archiveOrdered(max(0, len(cuts)-1), workers, 2*workers, func(w, i int) (*archiveBlock, error) {
+		handles[w].scratch = true
+		raw := bufs[w][:0]
+		for _, r := range p.data[cuts[i]:cuts[i+1]] {
+			done := s.beginRead()
+			data, _, err := s.casReadOrVirtualH(r.sum, &handles[w])
+			raw = append(raw, data...)
+			done()
+			if err != nil {
+				return nil, fmt.Errorf("archive: chunk %x: %w", r.sum, err)
+			}
+			if len(data) != int(r.n) {
+				return nil, archErr("chunk %x is %d bytes in the store but %d in its root", r.sum, len(data), r.n)
+			}
+		}
+		bufs[w] = raw
+		b := encodeArchiveBlock(raw, opt.codec)
+		b.first, b.count = uint64(cuts[i]), uint32(cuts[i+1]-cuts[i])
+		return &b, nil
+	}, func(_ int, b *archiveBlock) error {
+		st.StoredContent += b.stored
+		return block(b)
+	})
+	if err != nil {
+		return st, err
+	}
+	at := cw.n + 512 + -cw.n&511 // the next member's content
+	if err := member("index.bin", archiveRow{}, index); err != nil {
+		return st, err
+	}
+	id := sha256.Sum256(index)
+	end, err := json.Marshal(archiveEnd{archiveFormat, at, int64(len(index)), hex.EncodeToString(id[:])})
+	if err != nil {
+		return st, err
+	}
+	end = append(append(end, bytes.Repeat([]byte{' '}, archiveEndSize-1-len(end))...), '\n')
+	if err := cmp.Or(member("end.json", archiveRow{}, end), tw.Close()); err != nil {
+		return st, err
+	}
+	st.ID, st.ArchiveBytes, st.StoredOther = hex.EncodeToString(id[:]), cw.n, cw.n-st.StoredContent
+	return st, nil
+}
+
+type archiveCounter struct {
+	w io.Writer
+	n int64
+}
+
+func (c *archiveCounter) Write(p []byte) (int, error) {
+	n, err := c.w.Write(p)
+	c.n += int64(n)
+	return n, err
+}
+
+// ---- reading ------------------------------------------------------------------
+
+// archiveFile is an open archive. Its record list stays as it is in the file, 40 bytes per record, beside an order
+// by digest.
+type archiveFile struct {
+	f       io.ReaderAt
+	name    string
+	size    int64
+	id      [32]byte
+	hdr     archiveHeader
+	rows    []archiveRow
+	blocks  []archiveRow // by first record
+	recs    []byte
+	byDig   []uint32 // the records this file holds, by digest
+	content int      // records before the metadata
+
+	mu    sync.Mutex
+	cache []*archiveDecoded // newest last
+}
+
+type archiveDecoded struct {
+	block int
+	once  sync.Once
+	data  []byte
+	offs  []uint32
+	err   error
+}
+
+const archiveCacheBlocks = 12
+
+func (a *archiveFile) rec(i int) []byte    { return a.recs[i*archiveRecSize:][:archiveRecSize] }
+func (a *archiveFile) recLen(i int) uint32 { return binary.BigEndian.Uint32(a.rec(i)[32:]) }
+
+func (a *archiveFile) find(sum *[32]byte) (int, bool) {
+	k, ok := slices.BinarySearchFunc(a.byDig, sum, func(i uint32, y *[32]byte) int { return bytes.Compare(a.rec(int(i))[:32], y[:]) })
+	if !ok {
+		return 0, false
+	}
+	return int(a.byDig[k]), true
+}
+
+// member reads a member's stored bytes and checks them.
+func (a *archiveFile) member(r *archiveRow) ([]byte, error) {
+	p := make([]byte, r.stored)
+	if _, err := a.f.ReadAt(p, r.off); err != nil {
+		return nil, fmt.Errorf("%s: %w", a.name, cmpErr(err, io.ErrUnexpectedEOF))
+	}
+	if sha256.Sum256(p) != r.sha {
+		return nil, archErr("%s: %d bytes at %d are damaged (SHA-256 mismatch)", a.name, r.stored, r.off)
+	}
+	return p, nil
+}
+
+// decode returns a block's bytes and where each of its records starts. The records' own digests are not checked.
+func (a *archiveFile) decode(block int) ([]byte, []uint32, error) {
+	r := &a.blocks[block]
+	p, err := a.member(r)
+	if err != nil {
+		return nil, nil, err
+	}
+	data, err := decodeArchiveBlock(r, p)
+	if err != nil {
+		return nil, nil, fmt.Errorf("%s: %w", a.name, err)
+	}
+	offs := make([]uint32, r.count+1)
+	for i := range r.count {
+		offs[i+1] = offs[i] + a.recLen(int(r.first)+int(i))
+	}
+	return data, offs, nil // openArchive checked that the lengths add up to r.raw
+}
+
+// blockOf returns the block that holds record i.
+func (a *archiveFile) blockOf(i int) int {
+	b, _ := slices.BinarySearchFunc(a.blocks, uint64(i), func(r archiveRow, i uint64) int {
+		if r.first+uint64(r.count) <= i {
+			return -1
+		}
+		return 1
+	})
+	return b
+}
+
+// record returns a copy of record i, checked against its digest.
+func (a *archiveFile) record(i int) ([]byte, error) {
+	b := a.blockOf(i)
+	a.mu.Lock()
+	k := slices.IndexFunc(a.cache, func(d *archiveDecoded) bool { return d.block == b })
+	var d *archiveDecoded
+	if k >= 0 {
+		d = a.cache[k]
+		a.cache = append(slices.Delete(a.cache, k, k+1), d)
+	} else {
+		if d = (&archiveDecoded{block: b}); len(a.cache) >= archiveCacheBlocks {
+			a.cache = slices.Delete(a.cache, 0, 1)
+		}
+		a.cache = append(a.cache, d)
+	}
+	a.mu.Unlock()
+	d.once.Do(func() { d.data, d.offs, d.err = a.decode(b) })
+	if d.err != nil {
+		a.mu.Lock()
+		a.cache = slices.DeleteFunc(a.cache, func(x *archiveDecoded) bool { return x == d }) // a later read tries again
+		a.mu.Unlock()
+		return nil, d.err
+	}
+	j := i - int(a.blocks[b].first)
+	out := bytes.Clone(d.data[d.offs[j]:d.offs[j+1]])
+	if sha256.Sum256(out) != [32]byte(a.rec(i)) {
+		return nil, archErr("%s: record %d does not match its digest", a.name, i)
+	}
+	return out, nil
+}
+
+// openArchive reads the end, the index, the header and the record list, and checks that they fit together.
+func openArchive(f io.ReaderAt, size int64, name string) (a *archiveFile, err error) {
+	bad := func(format string, args ...any) (*archiveFile, error) {
+		return nil, archErr("%s: %s", name, fmt.Sprintf(format, args...))
+	}
+	if size < archiveTailSize || size&511 != 0 {
+		return bad("the file is cut off or not an archive")
+	}
+	tail := make([]byte, archiveTailSize)
+	if _, err := f.ReadAt(tail, size-archiveTailSize); err != nil && err != io.EOF {
+		return nil, err
+	}
+	var end archiveEnd
+	if err := json.Unmarshal(tail[512:512+archiveEndSize], &end); err != nil || end.Format != archiveFormat {
+		return bad("the file is cut off: its last member is missing")
+	}
+	id, err := decodeHexSHA256(end.SHA)
+	if err != nil || end.Offset < 512 || end.Size <= 0 || end.Size%archiveRowSize != 0 || end.Offset > size-archiveTailSize || end.Size > size-archiveTailSize-end.Offset {
+		return bad("its last member is damaged")
+	}
+	a = &archiveFile{f: f, name: name, size: size, id: id}
+	index, err := a.member(&archiveRow{off: end.Offset, stored: end.Size, sha: id})
+	if err != nil {
+		return nil, err
+	}
+	at := int64(0) // members lie one after the other
+	for ; len(index) > 0; index = index[archiveRowSize:] {
+		r := parseArchiveRow(index)
+		if r.off < at+512 || r.stored < 0 || r.stored > end.Offset-r.off || r.off&511 != 0 || r.codec > archLZMA || r.raw < 0 || r.raw > int64(maxBundleDescriptor) && r.typ != archMemberRecords {
+			return bad("bad index")
+		}
+		at = r.off + r.stored
+		a.rows = append(a.rows, r)
+		if r.typ == archMemberBlock {
+			a.blocks = append(a.blocks, r)
+		}
+		if r.typ != archMemberHeader && r.typ != archMemberRecords {
+			continue
+		}
+		if r.codec != archRaw || r.raw != r.stored {
+			return bad("bad index")
+		}
+		b, err := a.member(&r)
+		if err != nil {
+			return nil, err
+		}
+		if r.typ == archMemberRecords {
+			a.recs = b
+		} else if err := json.Unmarshal(b, &a.hdr); err != nil {
+			return bad("archive.json: %v", err)
+		}
+	}
+	h := &a.hdr
+	switch {
+	case h.Format != archiveFormat || h.Hash != "sha256":
+		return bad("archive.json is missing or not an archive's")
+	case h.Version != archiveVersion:
+		return bad("format version %d is not supported (this build reads %d)", h.Version, archiveVersion)
+	case len(h.Features) > 0:
+		return bad("it needs features this build does not know: %s", strings.Join(h.Features, ", "))
+	case h.Records > archiveMaxRecords || h.External > archiveMaxRecords || uint64(len(a.recs)) != (h.Records+h.External)*archiveRecSize || len(h.Bases) > 255:
+		return bad("the record list does not have its length")
+	}
+	slices.SortFunc(a.blocks, func(x, y archiveRow) int { return cmp.Compare(x.first, y.first) })
+	next, total := uint64(0), int64(0)
+	for i := range a.blocks {
+		r := &a.blocks[i]
+		if r.first != next || r.count == 0 || uint64(r.count) > h.Records-next {
+			return bad("the blocks do not hold the records in order")
+		}
+		var n int64
+		for k := range r.count {
+			n += int64(a.recLen(int(next) + int(k)))
+		}
+		if n != r.raw {
+			return bad("block at %d does not have its records' length", r.off)
+		}
+		next, total = next+uint64(r.count), total+n
+	}
+	if next != h.Records || total != h.Bytes {
+		return bad("records are missing")
+	}
+	a.content = int(h.Records)
+	a.byDig = make([]uint32, h.Records)
+	for i := range a.byDig {
+		if a.byDig[i] = uint32(i); a.content == int(h.Records) && a.rec(i)[36] != archChunk {
+			a.content = i
+		}
+	}
+	slices.SortFunc(a.byDig, func(x, y uint32) int { return bytes.Compare(a.rec(int(x))[:32], a.rec(int(y))[:32]) })
+	for i := int(h.Records); i < int(h.Records+h.External); i++ {
+		if b := a.rec(i)[37]; b == 0 || int(b) > len(h.Bases) {
+			return bad("bad external record")
+		}
+	}
+	return a, nil
+}
+
+func (a *archiveFile) stats() ArchiveStats {
+	st := ArchiveStats{ID: hex.EncodeToString(a.id[:]), File: a.name, Bases: a.hdr.Bases, Roots: a.hdr.Roots, Records: a.hdr.Records, External: a.hdr.External, ArchiveBytes: a.size}
+	for i := range a.blocks {
+		if r := &a.blocks[i]; int(r.first) < a.content {
+			st.ContentBytes += r.raw
+			st.StoredContent += r.stored
+		} else {
+			st.MetadataBytes += r.raw
+		}
+	}
+	st.StoredOther = st.ArchiveBytes - st.StoredContent
+	return st
+}
+
+// addArchive adds an archive's roots to the view. Its base archives must be there already.
+func (v *bundleView) addArchive(b *bundleFile) (root any, err error) {
+	fi, err := b.f.Stat()
+	if err != nil {
+		return nil, err
+	}
+	a, err := openArchive(b.f, fi.Size(), b.name)
+	if err != nil {
+		return nil, err
+	}
+	for _, id := range a.hdr.Bases {
+		if !slices.ContainsFunc(v.archives, func(x *archiveFile) bool { return hex.EncodeToString(x.id[:]) == id }) {
+			return nil, fmt.Errorf("%w: archive %s", errBundleBase, id)
+		}
+	}
+	if slices.ContainsFunc(v.archives, func(x *archiveFile) bool { return x.id == a.id }) {
+		return nil, archErr("%s: the same archive is given twice", b.name)
+	}
+	v.archives = append(v.archives, a)
+	var newest time.Time
+	for _, r := range a.hdr.Roots {
+		if r.Record >= a.hdr.Records {
+			return nil, archErr("%s: bad root record", b.name)
+		}
+		data, err := a.record(int(r.Record))
+		if err != nil {
+			return nil, err
+		}
+		var got any
+		var at time.Time
+		if r.Kind == "snapshot" {
+			sn := &bundleSnap{frame: data}
+			if r.Base != "" {
+				base := v.snaps[r.Base]
+				if base == nil {
+					return nil, archErr("%s: the base of snapshot %s is missing", b.name, r.ID)
+				}
+				var patch snapshotDelta
+				if patch, err = decodeSnapshotDelta(data); err == nil {
+					sn.d, sn.frame, err = applySnapshotDelta(patch, base.d)
+				}
+			} else {
+				sn.d, err = decodeSnapshotDescriptor(data)
+			}
+			if err != nil || sn.d.SnapshotID != r.ID {
+				return nil, archErr("%s: snapshot %s: bad descriptor: %v", b.name, r.ID, err)
+			}
+			if err := v.addSnap(sn); err != nil {
+				return nil, err
+			}
+			got, at = sn, sn.d.CreatedAt
+		} else {
+			x, err := parseBundleRoot(map[string]*rootKind{"volume": volumeKind, "tree": fileTreeKind}[r.Kind], data)
+			if err == nil && (x.id != r.ID || x.gen != r.Generation) {
+				err = archErr("the root record is of %s", volKey(x.id, x.gen))
+			}
+			if err == nil {
+				x, err = v.addGeneration(x)
+			}
+			if err != nil {
+				return nil, fmt.Errorf("%s: %s %s: %w", b.name, r.Kind, volKey(r.ID, r.Generation), err)
+			}
+			if got = x; x.vol != nil {
+				at = x.vol.Created
+			} else {
+				at = x.tree.Created
+			}
+		}
+		if root == nil || !at.Before(newest) {
+			root, newest = got, at
+		}
+	}
+	return root, nil
+}
+
+// record looks a record up in the archives of the view.
+func (v *bundleView) record(sum [32]byte) ([]byte, bool, error) {
+	for _, a := range v.archives {
+		if i, ok := a.find(&sum); ok {
+			b, err := a.record(i)
+			return b, true, err
+		}
+	}
+	return nil, false, nil
+}
+
+// ---- verification ---------------------------------------------------------------
+
+// verifyArchives reads every byte of the archives, which must include their bases: every member against the index,
+// every record against its digest, every external record in its base. Then it plans each archive again from its own
+// roots and compares: the records are exactly those the roots need, and the catalog says what the roots say.
+func verifyArchives(names []string) ([]ArchiveStats, error) {
+	s, err := openBundles(names, false)
+	if err != nil {
+		return nil, err
+	}
+	defer closeBundles(s)
+	all := s.bundles.archives
+	if len(all) != len(names) {
+		return nil, errors.New("archive: not an archive among the files; use `zeros3 bundle inspect -verify` for bundles")
+	}
+	var out []ArchiveStats
+	workers := min(runtime.GOMAXPROCS(0), bundleExportMaxWorkers)
+	for _, a := range all {
+		catalog := sha256.New()
+		err := archiveOrdered(len(a.rows), workers, 2*workers, func(_, i int) ([]byte, error) {
+			r := &a.rows[i]
+			if r.typ == archMemberBlock {
+				b := slices.IndexFunc(a.blocks, func(x archiveRow) bool { return x.off == r.off })
+				data, offs, err := a.decode(b)
+				for k := 0; err == nil && k < int(r.count); k++ {
+					if sha256.Sum256(data[offs[k]:offs[k+1]]) != [32]byte(a.rec(int(r.first)+k)) {
+						err = archErr("%s: record %d does not match its digest", a.name, int(r.first)+k)
+					}
+				}
+				return nil, err
+			}
+			p, err := a.member(r)
+			if err != nil || r.typ != archMemberCatalog {
+				return nil, err
+			}
+			return decodeArchiveBlock(r, p)
+		}, func(_ int, b []byte) error { catalog.Write(b); return nil })
+		if err != nil {
+			return nil, err
+		}
+		for i := int(a.hdr.Records); i < int(a.hdr.Records+a.hdr.External); i++ {
+			r := a.rec(i)
+			b := all[slices.IndexFunc(all, func(x *archiveFile) bool { return hex.EncodeToString(x.id[:]) == a.hdr.Bases[r[37]-1] })]
+			if k, ok := b.find((*[32]byte)(r)); !ok || b.recLen(k) != a.recLen(i) {
+				return nil, archErr("%s: external record %x is not in its base", a.name, r[:32])
+			}
+		}
+		if err := a.verifyPlan(s, catalog.Sum(nil)); err != nil {
+			return nil, err
+		}
+		st := a.stats()
+		st.Status = "verified"
+		out = append(out, st)
+	}
+	return out, nil
+}
+
+func (a *archiveFile) verifyPlan(s *Store, catalog []byte) error {
+	var bases *Store
+	if len(a.hdr.Bases) > 0 {
+		var names []string
+		for _, x := range s.bundles.archives {
+			if slices.Contains(a.hdr.Bases, hex.EncodeToString(x.id[:])) {
+				names = append(names, x.name)
+			}
+		}
+		var err error
+		if bases, err = openBundles(names, false); err != nil {
+			return err
+		}
+		defer closeBundles(bases)
+	}
+	hold, baseHold := newArchivePinned(), newArchivePinned()
+	defer hold.close()
+	defer baseHold.close()
+	p, err := planArchive(s, bases, a.hdr.Roots, true, archDiscard, 1, hold, baseHold)
+	if err != nil {
+		return fmt.Errorf("%s: %w", a.name, err)
+	}
+	p.catalog.finish()
+	want, _ := json.Marshal(p.hdr)
+	have, _ := json.Marshal(a.hdr)
+	switch {
+	case !bytes.Equal(p.recordList(), a.recs) || !bytes.Equal(want, have):
+		return archErr("%s: its records are not exactly those its roots need", a.name)
+	case !bytes.Equal(p.catalog.raw.Sum(nil), catalog):
+		return archErr("%s: the catalog does not describe the roots", a.name)
+	}
+	return nil
+}
+
+// ---- import -------------------------------------------------------------------
+
+// ArchiveImportResult reports what an import added.
+type ArchiveImportResult struct {
+	Imported       []archiveRoot `json:"imported"`
+	Present        []archiveRoot `json:"present,omitempty"` // roots the store had, unchanged
+	Records        int           `json:"records"`
+	ChunksImported int64         `json:"chunks_imported"`
+	ChunksReused   int64         `json:"chunks_reused"`
+	ChunksRepaired int64         `json:"chunks_repaired"`
+	LogicalBytes   int64         `json:"logical_bytes"`
+}
+
+// archiveMissing reports whether the store lacks root r of the view, or an error if it cannot take it.
+func (s *Store) archiveMissing(v *bundleView, r archiveRoot) (bool, error) {
+	if r.Kind == "snapshot" {
+		_, have, err := s.readSnapshotFrame(r.ID)
+		switch {
+		case errors.Is(err, errNoSuchSnapshot):
+			return true, nil
+		case err == nil && !bytes.Equal(have, v.snaps[r.ID].frame):
+			err = fmt.Errorf("archive import: snapshot %s already exists with a different descriptor", r.ID)
+		}
+		return false, err
+	}
+	k, at := volumeKind, func(gen uint64) (g uint64, c [32]byte, err error) {
+		x, err := s.VolumeRootAt(r.ID, gen)
+		if err == nil {
+			g, c = x.Gen, x.commit
+		}
+		return
+	}
+	if r.Kind == "tree" {
+		k, at = fileTreeKind, func(gen uint64) (g uint64, c [32]byte, err error) {
+			x, err := s.FileTreeRootAt(r.ID, gen)
+			if err == nil {
+				g, c = x.Gen, x.commit
+			}
+			return
+		}
+	}
+	if _, c, err := at(r.Generation); err == nil {
+		if c != v.root(k, r.ID, r.Generation).commit {
+			err = fmt.Errorf("%w: the store holds a different generation %s", errVolumeConflict, volKey(r.ID, r.Generation))
+		}
+		return false, err
+	} else if !errors.Is(err, k.none) {
+		return false, err
+	}
+	head, c, err := at(0)
+	if errors.Is(err, k.none) {
+		return true, nil
+	} else if err != nil {
+		return false, err
+	}
+	if x := v.root(k, r.ID, head); head > r.Generation || x == nil || x.commit != c {
+		return false, fmt.Errorf("%w: the store's head of %s is generation %d, which the archive does not continue", errVolumeConflict, r.ID, head)
+	}
+	if k == volumeKind {
+		if n, err := s.VolumeLog(r.ID); err != nil || n.Records > 0 {
+			return false, cmp.Or(err, fmt.Errorf("%w: the store holds flushed edits after generation %d", errVolumeConflict, head))
+		}
+	}
+	return true, nil
+}
+
+// importArchives adds the roots (nil: all) of the open archives in from to s, which the caller owns exclusively.
+// Everything is checked against its digest and stored before the first root is published; roots then appear one by
+// one, older generations first. A rerun after an interruption adds what is missing.
+func (s *Store) importArchives(from *Store, roots []archiveRoot) (res ArchiveImportResult, err error) {
+	v := from.bundles
+	if s.sharedOpen || v == nil || len(v.archives) != len(v.files) {
+		return res, errors.New("archive import: needs a writable store and archive files only")
+	}
+	if roots == nil {
+		if roots, err = from.archiveRoots(); err != nil {
+			return res, err
+		}
+	}
+	res.Imported = []archiveRoot{}
+	var missing []archiveRoot
+	for _, r := range roots {
+		if r.Kind != "snapshot" && r.Generation == 0 {
+			return res, archErr("import needs a generation of %s", r.ID)
+		}
+		need, err := s.archiveMissing(v, r)
+		if err != nil {
+			return res, err
+		}
+		if need {
+			missing = append(missing, r)
+		} else {
+			res.Present = append(res.Present, r)
+		}
+	}
+	if len(missing) == 0 {
+		return res, nil
+	}
+	hold := newArchivePinned()
+	defer hold.close()
+	p, err := planArchive(from, nil, missing, false, archDiscard, 1, hold, hold)
+	if err != nil {
+		return res, err
+	}
+	p.catalog.finish()
+	for _, t := range hold.trees {
+		if err := t.Check(); err != nil {
+			return res, archErr("%v", err)
+		}
+	}
+
+	// What the roots need, by block.
+	type want struct{ rec, kind int }
+	type job struct {
+		a     *archiveFile
+		block int
+		recs  []want
+	}
+	var jobs []job
+	byBlock := map[[2]int]int{}
+	var payload, stored int64
+	for _, l := range [][]archiveRec{p.data, p.meta} {
+		for i := range l {
+			if l[i].kind > archManifest {
+				continue // published last, from the view
+			}
+			payload += int64(l[i].n)
+			k := slices.IndexFunc(v.archives, func(a *archiveFile) bool { _, ok := a.find(&l[i].sum); return ok })
+			a := v.archives[k] // the plan has just read or listed it from there
+			rec, _ := a.find(&l[i].sum)
+			b := a.blockOf(rec)
+			j, ok := byBlock[[2]int{k, b}]
+			if !ok {
+				j = len(jobs)
+				byBlock[[2]int{k, b}] = j
+				jobs = append(jobs, job{a: a, block: b})
+				stored += a.blocks[b].stored
+			}
+			jobs[j].recs = append(jobs[j].recs, want{rec, int(l[i].kind)})
+		}
+	}
+	res.Records = len(p.data) + len(p.meta)
+	var fs syscall.Statfs_t
+	if syscall.Statfs(s.root, &fs) == nil && stored > int64(fs.Bavail)*int64(fs.Bsize) {
+		return res, fmt.Errorf("archive import: %d bytes free, less than the %d the archive's own coding takes", int64(fs.Bavail)*int64(fs.Bsize), stored)
+	}
+	uuid := map[[32]byte][]string{}
+	for _, id := range slices.Sorted(maps.Keys(p.files)) {
+		uuid[p.files[id].sha] = append(uuid[p.files[id].sha], id)
+	}
+
+	defer s.beginOp()() // everything stored below is unreferenced until a root names it
+	defer s.maintTouch()
+	im := s.newBundleImporter()
+	defer im.close()
+	im.setPayload(payload)
+	type coded struct {
+		kind          int
+		sum           [32]byte
+		data, payload []byte
+		codec         byte
+	}
+	workers := min(runtime.GOMAXPROCS(0), bundleExportMaxWorkers)
+	comps := make([]*packCompressor, workers)
+	err = archiveOrdered(len(jobs), workers, 2*workers, func(w, i int) (out []coded, err error) {
+		if comps[w] == nil {
+			comps[w] = newCompressor(true)
+		}
+		j := &jobs[i]
+		data, offs, err := j.a.decode(j.block)
+		if err != nil {
+			return nil, err
+		}
+		first := int(j.a.blocks[j.block].first)
+		for _, x := range j.recs {
+			c := coded{kind: x.kind, sum: [32]byte(j.a.rec(x.rec)), data: data[offs[x.rec-first]:offs[x.rec-first+1]]}
+			if sha256.Sum256(c.data) != c.sum {
+				return nil, archErr("%s: record %d does not match its digest", j.a.name, x.rec)
+			}
+			if x.kind != archManifest {
+				payload, codec := comps[w].encode(c.data)
+				if c.payload, c.codec = c.data, codec; codec != packCodecRaw {
+					c.payload = bytes.Clone(payload)
+				}
+			}
+			out = append(out, c)
+		}
+		return out, nil
+	}, func(_ int, recs []coded) error {
+		for i := range recs {
+			c := &recs[i]
+			if c.kind != archManifest {
+				s.mpin(c.sum)
+				if err := im.record(c.sum, c.data, c.payload, c.codec); err != nil {
+					return err
+				}
+				continue
+			}
+			for _, id := range uuid[c.sum] {
+				if err := im.manifest(id, c.data); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	})
+	if err == nil {
+		err = im.settle()
+	}
+	res.ChunksImported, res.ChunksReused, res.ChunksRepaired, res.LogicalBytes = im.res.ChunksImported, im.res.ChunksReused, im.res.ChunksRepaired, im.res.LogicalBytes
+	if err != nil {
+		return res, err
+	}
+	for _, r := range p.hdr.Roots {
+		switch r.Kind {
+		case "snapshot":
+			err = s.publishImportedSnapshot(r.ID, v.snaps[r.ID].frame)
+		case "volume":
+			x := *hold.vols[volKey(r.ID, r.Generation)].root
+			err = s.volPublish(&x, nil)
+		case "tree":
+			x := *hold.trees[volKey(r.ID, r.Generation)].root
+			err = s.ftPublish(&x, nil)
+		}
+		if err != nil {
+			return res, fmt.Errorf("archive import: %s %s: %w", r.Kind, r.ID, err)
+		}
+		r.Record, r.Base = 0, ""
+		res.Imported = append(res.Imported, r)
+		fireTestHook(hookArchiveRoot)
+	}
+	return res, nil
+}
+
+const hookArchiveRoot = "archive-root-published"
+
+// importArchiveFiles imports into a store directory, which is created if there is none.
+func importArchiveFiles(dir string, names []string, roots []archiveRoot) (res ArchiveImportResult, err error) {
+	from, err := openBundles(names, false)
+	if err != nil {
+		return res, err
+	}
+	defer closeBundles(from)
+	lock, err := acquireStoreLock(dir, true)
+	if err != nil {
+		return res, err
+	}
+	defer lock.release()
+	_, serr := os.Lstat(filepath.Join(dir, "FORMAT.json"))
+	s, err := OpenStore(dir)
+	if err != nil {
+		return res, err
+	}
+	defer func() { err = errors.Join(err, s.Close()) }()
+	if os.IsNotExist(serr) {
+		if err := s.selectImportFormat(); err != nil {
+			return res, err
+		}
+	}
+	return s.importArchives(from, roots)
+}
+
+// ---- CLI ----------------------------------------------------------------------
+
+const archiveUsage = `usage: zeros3 archive COMMAND [flags] [FILE...]
+One tar file with many snapshots, volume generations and file tree generations, each content once. It can be read
+without a store and without this program (README.txt and zs3archive.py inside). A closed store is read; nothing
+in it changes.
+  create {-store DIR | -from FILE...} {-all | ROOT...} -out FILE|-
+         ROOT: -snapshot ID, -volume ID[@GEN|@all], -tree ID[@GEN|@all]; each may be repeated, without a generation the head
+         -from ARCHIVE   take the roots from archives or bundles: a smaller, a merged or a self-contained archive
+         -base ARCHIVE   leave out what these archives hold; the new one needs all of them, and all of theirs, for ever
+         -compression lzma|gzip|off
+  inspect FILE...        what the files hold and need
+  verify FILE...         every byte, and that nothing the roots need is missing
+  list|cat|extract       as zeros3 bundle list|cat|extract, on archives and bundles together
+  import -store DIR FILE...   add all roots to a store, with their IDs, manifests and commitments
+Give an archive together with its bases, in any order.`
+
+// archiveRootFlag collects ROOT flags in order.
+type archiveRootFlag struct {
+	kind string
+	to   *[]archiveRoot
+	all  *[]string // IDs given with @all, as kind and ID
+}
+
+func (f archiveRootFlag) String() string { return "" }
+func (f archiveRootFlag) Set(x string) error {
+	id, gen, ok := strings.Cut(x, "@")
+	if !validSnapshotID(id) || ok && f.kind == "snapshot" {
+		return errors.New("want an ID")
+	}
+	r := archiveRoot{Kind: f.kind, ID: id}
+	if gen == "all" {
+		*f.all = append(*f.all, f.kind+id)
+		return nil
+	} else if ok {
+		n, err := strconv.ParseUint(gen, 10, 64)
+		if err != nil || n == 0 {
+			return errors.New("want ID@GENERATION or ID@all")
+		}
+		r.Generation = n
+	}
+	*f.to = append(*f.to, r)
+	return nil
+}
+
+type stringsFlag []string
+
+func (f *stringsFlag) String() string     { return "" }
+func (f *stringsFlag) Set(x string) error { *f = append(*f, x); return nil }
+
+func runArchive(args []string) {
+	usage := func() { fmt.Fprintln(os.Stderr, archiveUsage); os.Exit(2) }
+	fail := func(err error) {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: %s\n", "archive: "+strings.TrimPrefix(err.Error(), "archive: "))
+			os.Exit(1)
+		}
+	}
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	f := flag.NewFlagSet("archive "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), archiveUsage) }
+	switch cmd {
+	case "list", "cat", "extract":
+		runBundleView(cmd, args[1:])
+	case "inspect", "verify":
+		f.Parse(args[1:])
+		if f.NArg() == 0 {
+			usage()
+		}
+		if cmd == "verify" {
+			st, err := verifyArchives(f.Args())
+			fail(err)
+			volPrint(st)
+			return
+		}
+		s, err := openBundles(f.Args(), false)
+		fail(err)
+		st := []ArchiveStats{}
+		for _, a := range s.bundles.archives {
+			st = append(st, a.stats())
+		}
+		closeBundles(s)
+		volPrint(st)
+	case "import":
+		dir := f.String("store", "./zeros3-data", "path to the store directory")
+		f.Parse(args[1:])
+		if f.NArg() == 0 {
+			usage()
+		}
+		res, err := importArchiveFiles(*dir, f.Args(), nil)
+		fail(err)
+		volPrint(res)
+	case "create":
+		dir := f.String("store", "", "")
+		var from, base stringsFlag
+		var roots []archiveRoot
+		var whole []string
+		f.Var(&from, "from", "")
+		f.Var(&base, "base", "")
+		for _, k := range []string{"snapshot", "volume", "tree"} {
+			f.Var(archiveRootFlag{k, &roots, &whole}, k, "")
+		}
+		all := f.Bool("all", false, "")
+		out := f.String("out", "", "")
+		compression := f.String("compression", "lzma", "")
+		f.Parse(args[1:])
+		codec, ok := map[string]uint8{"lzma": archLZMA, "gzip": archGzip, "off": archRaw}[*compression]
+		if !ok || f.NArg() > 0 || *out == "" || (*dir == "") == (len(from) == 0) || *all == (len(roots)+len(whole) > 0) {
+			usage()
+		}
+		st, err := createArchive(*dir, from, base, *all, roots, whole, *out, codec)
+		fail(err)
+		if *out == "-" {
+			return
+		}
+		volPrint(st)
+	default:
+		usage()
+	}
+}
+
+func createArchive(dir string, from, base []string, all bool, roots []archiveRoot, whole []string, out string, codec uint8) (st ArchiveStats, err error) {
+	var s, bases *Store
+	if len(from) > 0 {
+		if s, err = openBundles(from, false); err != nil {
+			return st, err
+		}
+		defer closeBundles(s)
+	} else {
+		lock, err := acquireStoreLock(dir, false)
+		if err != nil {
+			return st, err
+		}
+		defer lock.release()
+		if s, err = OpenStoreShared(dir); err != nil {
+			return st, err
+		}
+		defer s.Close()
+	}
+	if len(base) > 0 {
+		if bases, err = openBundles(base, false); err != nil {
+			return st, err
+		}
+		defer closeBundles(bases)
+		if len(bases.bundles.archives) != len(base) {
+			return st, errors.New("archive: a base must be an archive, not a bundle")
+		}
+	}
+	have, err := s.archiveRoots()
+	if err != nil {
+		return st, err
+	}
+	for _, r := range have {
+		if all || slices.Contains(whole, r.Kind+r.ID) {
+			roots = append(roots, r)
+		}
+	}
+	for _, w := range whole {
+		if !slices.ContainsFunc(have, func(r archiveRoot) bool { return r.Kind+r.ID == w }) {
+			return st, fmt.Errorf("archive: no generation of %s", w)
+		}
+	}
+	err = writeStream(out, func(w io.Writer) error {
+		st, err = writeArchive(s, bases, roots, w, archiveOptions{codec: codec})
+		return err
+	})
+	if st.File = out; out == "-" {
+		st.File = ""
+	}
+	return st, err
+}
+
+// archiveReadme is README.txt of every archive: the format, normative.
+const archiveReadme = `ZEROS3 ARCHIVE, FORMAT VERSION 1
+
+This file is a tar archive. It holds snapshots of object buckets, generations of block volumes and
+generations of file trees, with every piece of content stored once. This text says how to read it with
+common tools. The program that wrote it is not needed; zs3archive.py, the next member, is a complete
+reader for Python 3.6 or later without other packages:
+
+    python3 zs3archive.py list ARCHIVE
+    python3 zs3archive.py verify ARCHIVE
+    python3 zs3archive.py extract ARCHIVE ROOT DIRECTORY
+
+MEMBERS (all below zeros3-archive/, in this order)
+    README.txt, zs3archive.py
+    archive.json              what is inside: roots, record counts, base archives
+    records.bin               40 bytes per record
+    catalog/000000.jsonl.lzma and so on: one text cut into members at line ends
+    blocks/00000000.lzma      and so on: the records, one after the other. Suffix .lzma: the LZMA format
+                              of xz --format=lzma and 7-Zip; .gz: gzip; .bin: as it is
+    index.bin                 72 bytes per member before it
+    end.json                  512 bytes, padded with spaces
+
+RECORDS
+A record is a string of bytes with a number. records.bin has for each: its SHA-256 (32 bytes), its length
+(4), its kind (1), a base archive (1), two zero bytes. All integers in .bin members are unsigned and
+big-endian. Kinds: 1 content; the others are the writer's own metadata, needed only to put the roots back into
+a ZeroS3 store: 2 map node, 3 object manifest, 4 snapshot descriptor, 5 snapshot edits, 6 volume root,
+7 tree root. First come the records in this file, as many as "records" in archive.json says, content first, numbered
+from 0. Then come "external_records" records that a base archive holds: number -1 is the first
+of them, -2 the second. Their base byte is 1 for the first archive in "bases", 2 for the second. Look one up
+in the base's own records.bin by its SHA-256.
+A block holds whole records in the order of their numbers. To read record N, find the block whose first
+number and count include it, decode the block, and skip the lengths of the records before N in it.
+
+INDEX
+end.json is the last member. Its content begins 1536 bytes before the end of the file and gives offset, size and
+SHA-256 of index.bin's content. That SHA-256 is the archive's ID. Each row of index.bin: type (1 byte:
+1 text, 2 archive.json, 3 records.bin, 4 catalog, 5 block), codec (1: 0 none, 1 gzip, 2 LZMA), two zero bytes, count of
+records or lines (4), number of the first (8), offset of the content in this file (8), its size (8), its size
+when decoded (8), SHA-256 of the content as stored (32). Without the index, the members' names give the same order,
+and records.bin the lengths.
+
+CATALOG
+UTF-8 text, one JSON object per line. "t" is the kind of line:
+  file      content of object versions. "n" its number, "size", "etag", "type" (content type), "meta" (pairs),
+            "created", "parts": [first record, count, first record, count, ...]; the content is these
+            records joined. "sha256" is that of the content; if it is absent, the only record's is.
+  snapshot  "id", "created", "bucket", "prefix", "keys" (how many). The lines after it, up to the next line of another
+            kind, are its keys: "key" ("k" the key, "f" the number of its file) and "gone" ("k"). With "base",
+            the snapshot of that ID comes first and these lines change it.
+  volume    "id", "gen" (generation), "created", "size" and "block" in bytes. "map" lines follow. Each row in
+            "rows" is [offset, length]: a hole; [offset, length, null]: zeros; [offset, length, record, skip]: bytes that begin
+            "skip" bytes into the record and go on through the records numbered after it. What no row
+            names is a hole. With "base", the generation of that number comes first and the rows change it.
+  tree      "id", "gen", "created". "node" and "gone" lines follow, one per path. "p" is the path ("p64" instead: base64
+            of a path that is not UTF-8; "" is the top directory), "y" its type (d directory, f file, l symbolic
+            link), "mode" (octal), "uid", "gid", "mtime" [seconds, nanoseconds], "ino" (paths of equal "ino" are hard links),
+            "size", "to" or "to64" the link's target. A file's bytes are "data" (base64) and the rows "x", as in a volume;
+            the rest is zeros. With "base", the generation of that number comes first.
+A base snapshot or generation is in this archive before it, or in a base archive's catalog. File numbers count in
+their own archive.
+
+BASE ARCHIVES
+If "bases" in archive.json is not empty, this archive is incomplete alone: every archive listed there, by ID, is
+needed too. If it is empty, everything is here.
+
+VERSIONS
+A reader must refuse a "version" it does not know and any entry in "features" it does not know.
+`
+
+// archiveReader is zs3archive.py of every archive, a reader independent of this file.
+const archiveReader = `#!/usr/bin/env python3
+"""Reads ZeroS3 archives (README.txt in the archive has the format). Needs only the standard library.
+
+  zs3archive.py list    ARCHIVE [BASE...]              the roots
+  zs3archive.py ls      ARCHIVE [BASE...] -r ROOT      the keys or paths of one
+  zs3archive.py cat     ARCHIVE [BASE...] -r ROOT -k KEY    one file to stdout
+  zs3archive.py extract ARCHIVE [BASE...] -r ROOT -o NEW    a directory, or a raw image for a volume
+  zs3archive.py verify  ARCHIVE [BASE...]              every byte
+ROOT is an ID, or ID@GENERATION; without -r it is the archive's last. BASE: the archives it names as its bases.
+"""
+import argparse, base64, bisect, collections, gzip, hashlib, json, lzma, os, struct, sys
+
+CHUNK, TEXT, HEADER, RECORDS, CATALOG, BLOCK = 1, 1, 2, 3, 4, 5
+
+
+def sha(b):
+    return hashlib.sha256(b).digest()
+
+
+def decode(codec, b, size):
+    b = b if codec == 0 else gzip.decompress(b) if codec == 1 else lzma.decompress(b, lzma.FORMAT_ALONE)
+    if len(b) != size:
+        raise ValueError("a member has the wrong length")
+    return b
+
+
+class Archive:
+    def __init__(self, name):
+        self.name, self.f = name, open(name, "rb")
+        self.f.seek(-1536, 2)
+        try:
+            end = json.loads(self.f.read(512).decode())
+            index = self.get(end["index_offset"], end["index_size"], bytes.fromhex(end["index_sha256"]))
+        except (ValueError, KeyError):
+            raise ValueError(name + ": cut off, damaged or not an archive")
+        self.id = end["index_sha256"]
+        self.rows = [struct.unpack(">BBxxIQQQQ32s", index[i:i + 72]) for i in range(0, len(index), 72)]
+        for r in self.rows:
+            if r[0] == HEADER:
+                self.head = json.loads(self.stored(r).decode())
+            elif r[0] == RECORDS:
+                self.recs = self.stored(r)
+        if self.head["version"] != 1 or self.head["features"]:
+            raise ValueError(name + ": made for a newer reader")
+        self.blocks = sorted((r[3], r) for r in self.rows if r[0] == BLOCK)
+        self.cache, self.places = collections.OrderedDict(), None
+
+    def get(self, off, size, digest):
+        self.f.seek(off)
+        b = self.f.read(size)
+        if sha(b) != digest:
+            raise ValueError("%s: %d bytes at %d are damaged" % (self.name, size, off))
+        return b
+
+    def stored(self, r):
+        return self.get(r[4], r[5], r[7])
+
+    def rec(self, n):  # digest, length, kind, base
+        return struct.unpack_from(">32sIBB", self.recs, n * 40)
+
+    def block(self, k):
+        if k not in self.cache:
+            r = self.blocks[k][1]
+            self.cache[k] = decode(r[1], self.stored(r), r[6])
+            if len(self.cache) > 8:
+                self.cache.popitem(last=False)
+        first, r = self.blocks[k]
+        return first, r[2], self.cache[k]
+
+    def record(self, n):
+        lo, hi = 0, len(self.blocks)
+        while hi - lo > 1:
+            mid = (lo + hi) // 2
+            lo, hi = (mid, hi) if self.blocks[mid][0] <= n else (lo, mid)
+        first, _, data = self.block(lo)
+        at = self.starts(first, n)
+        digest, size, _, _ = self.rec(n)
+        b = data[at:at + size]
+        if sha(b) != digest:
+            raise ValueError("%s: record %d is damaged" % (self.name, n))
+        return b
+
+    def starts(self, first, n):
+        if getattr(self, "at", None) is None or self.at[0] != first or self.at[1] > n:
+            self.at = [first, first, 0]
+        while self.at[1] < n:
+            self.at[2] += self.rec(self.at[1])[1]
+            self.at[1] += 1
+        return self.at[2]
+
+    def find(self, digest):
+        if self.places is None:
+            self.places = {self.recs[i * 40:i * 40 + 32]: i for i in range(self.head["records"])}
+        return self.places.get(digest)
+
+    def lines(self):
+        for r in self.rows:
+            if r[0] == CATALOG:
+                for l in decode(r[1], self.stored(r), r[6]).split(b"\n")[:-1]:
+                    yield json.loads(l.decode())
+
+
+def raw(l, name):
+    return base64.b64decode(l[name + "64"]) if name + "64" in l else l.get(name, "").encode()
+
+
+class Reader:
+    def __init__(self, names):
+        self.all = [Archive(n) for n in names]
+        self.a = self.all[0]
+        self.by_id = {a.id: a for a in self.all}
+        for a in self.all:
+            for b in a.head["bases"]:
+                if b not in self.by_id:
+                    raise ValueError("%s needs the archive with ID %s" % (a.name, b))
+
+    def number(self, a, n):  # record n of a's catalog: the archive that has it, and its number there
+        if n >= 0:
+            return a, n
+        digest, _, _, base = a.rec(a.head["records"] - 1 - n)
+        b = self.by_id[a.head["bases"][base - 1]]
+        return b, b.find(digest)
+
+    def data(self, a, n):
+        a, n = self.number(a, n)
+        return a.record(n)
+
+    def order(self):  # bases first
+        out = []
+
+        def add(a):
+            for b in a.head["bases"]:
+                add(self.by_id[b])
+            if a not in out:
+                out.append(a)
+        for a in self.all:
+            add(a)
+        return out
+
+    def roots(self):
+        return [(a, r) for a in self.order() for r in a.head["roots"]]
+
+    def load(self, want):
+        """One root: its first line, and {key: (archive, file line)} or {path: (archive, node line)} or map rows."""
+        need, chain = want, []
+        roots = {(r["id"], r.get("generation", 0)): r for _, r in self.roots()}
+        while need is not None:
+            if need not in roots:
+                raise ValueError("no such root: %s@%d" % need)
+            chain.append(need)
+            base = roots[need].get("base")
+            need = None if not base else (base, 0) if roots[need]["kind"] == "snapshot" else (need[0], int(base))
+        head, items, cur = None, {}, None
+        rows = []
+        for a in self.order():
+            files = {}
+            for l in a.lines():
+                t = l["t"]
+                if t in ("snapshot", "volume", "tree"):
+                    cur = (l["id"], l.get("gen", 0))
+                    if cur in chain:
+                        head = l if cur == want else head
+                    else:
+                        cur = None
+                elif t == "file":
+                    files[l["n"]] = l
+                elif cur is None:
+                    pass
+                elif t == "key":
+                    items[l["k"].encode()] = (a, files[l["f"]])
+                elif t == "node":
+                    items[raw(l, "p")] = (a, l)
+                elif t == "gone":
+                    del items[l["k"].encode() if "k" in l else raw(l, "p")]
+                elif t == "map":
+                    rows += [(a, r) for r in l["rows"]]
+        return head, rows if head["t"] == "volume" else items
+
+    def file(self, a, l):  # an object's bytes, checked
+        h, size = hashlib.sha256(), 0
+        for i in range(0, len(l["parts"]), 2):
+            first, count = l["parts"][i:i + 2]
+            for k in range(count):
+                b = self.data(a, first + k)
+                h.update(b)
+                size += len(b)
+                yield b
+        if size != l["size"] or l.get("sha256", h.hexdigest()) != h.hexdigest():
+            raise ValueError("an object does not have its digest")
+
+    def range(self, a, row, lo, hi):
+        """The bytes of a data row that lie in [lo, hi) of the file, as (offset, bytes)."""
+        off, n, rec, skip = row
+        hi = min(hi, off + n)
+        while off < hi:
+            x, k = self.number(a, rec)
+            size = x.rec(k)[1] - skip
+            if off + size > lo:
+                b = x.record(k)[skip + max(0, lo - off):skip + hi - off]
+                yield max(off, lo), b
+            off, rec, skip = off + size, rec + 1, 0
+
+
+def flatten(rows):
+    """The final state of a volume's map: later rows replace what they cover."""
+    starts, state = [], {}
+
+    def cut(at):
+        i = bisect.bisect_right(starts, at) - 1
+        if i >= 0 and starts[i] < at < state[starts[i]][0]:
+            end, a, r = state[starts[i]]
+            state[starts[i]] = (at, a, r)
+            starts.insert(i + 1, at)
+            state[at] = (end, a, r)
+    for a, r in rows:
+        off, end = r[0], r[0] + r[1]
+        cut(off)
+        cut(end)
+        i, j = bisect.bisect_left(starts, off), bisect.bisect_left(starts, end)
+        for s in starts[i:j]:
+            del state[s]
+        starts[i:j] = [off] if len(r) == 4 else []
+        if len(r) == 4:
+            state[off] = (end, a, r)
+    return [(s,) + state[s] for s in starts]
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("command", choices=["list", "ls", "cat", "extract", "verify"])
+    p.add_argument("archive", nargs="+")
+    p.add_argument("-r", metavar="ROOT")
+    p.add_argument("-k", metavar="KEY")
+    p.add_argument("-o", metavar="NEW")
+    o = p.parse_args()
+    rd = Reader(o.archive)
+    if o.command == "list":
+        for a, r in rd.roots():
+            print(r["kind"], r["id"] + ("@%d" % r["generation"] if "generation" in r else ""), a.name)
+        return
+    if o.command == "verify":
+        return verify(rd)
+    if o.r:
+        name, _, gen = o.r.partition("@")
+        have = [r.get("generation", 0) for _, r in rd.roots() if r["id"] == name]
+        want = (name, int(gen) if gen else max(have or [0]))
+    else:
+        r = rd.a.head["roots"][-1]
+        want = (r["id"], r.get("generation", 0))
+    head, items = rd.load(want)
+    if o.command == "ls":
+        for k in sorted(items) if head["t"] != "volume" else []:
+            print(items[k][1]["size"], os.fsdecode(k))
+        return
+    if o.command == "cat":
+        if head["t"] == "volume":
+            sys.exit("extract a volume with -o")
+        a, l = items[os.fsencode(o.k)]
+        for b in rd.file(a, l) if head["t"] == "snapshot" else [node_bytes(rd, a, l)]:
+            sys.stdout.buffer.write(b)
+        return
+    if not o.o:
+        sys.exit("extract needs -o NEW")
+    if head["t"] == "volume":
+        with open(o.o, "xb") as f:
+            f.truncate(head["size"])
+            for off, end, a, r in flatten(items):
+                for at, b in rd.range(a, r, off, min(end, head["size"])):
+                    f.seek(at)
+                    f.write(b)
+        return
+    os.mkdir(o.o)
+    top = os.fsencode(o.o)
+    if head["t"] == "snapshot":
+        return extract_keys(rd, items, top)
+    extract_tree(rd, items, top)
+
+
+def node_bytes(rd, a, l):
+    out = bytearray(l["size"])
+    if "data" in l:
+        d = base64.b64decode(l["data"])
+        out[:len(d)] = d
+    for r in l.get("x", []):
+        for off, b in rd.range(a, r, 0, l["size"]):
+            out[off:off + len(b)] = b
+    return bytes(out)
+
+
+def extract_keys(rd, items, top):
+    dirs = {k[:i] for k in items for i in range(len(k)) if k[i:i + 1] == b"/"}
+    skipped = 0
+    for k in sorted(items):
+        a, l = items[k]
+        name = k[:-1] if k.endswith(b"/") and l["size"] == 0 else k
+        if any(c in (b"", b".", b"..") or len(c) > 255 for c in name.split(b"/")) or b"\0" in name or name == k and k in dirs:
+            # A key that is not a path here: its bytes under a number, its name in a list.
+            os.makedirs(os.path.join(top, b".zeros3-keys"), exist_ok=True)
+            dest = os.path.join(top, b".zeros3-keys", b"%d" % skipped)
+            with open(os.path.join(top, b".zeros3-keys", b"list.jsonl"), "a") as f:
+                f.write(json.dumps({"object": skipped, "key": k.decode()}) + "\n")
+            skipped += 1
+        elif name != k:
+            os.makedirs(os.path.join(top, name), exist_ok=True)
+            continue
+        else:
+            dest = os.path.join(top, name)
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+        with open(dest, "xb") as f:
+            for b in rd.file(a, l):
+                f.write(b)
+
+
+def extract_tree(rd, items, top):
+    done, links = {}, []
+    for k in sorted(items, key=lambda k: k.split(b"/") if k else []):
+        a, l = items[k]
+        if k and any(c in (b"", b".", b"..") for c in k.split(b"/")):
+            raise ValueError("bad path in the tree: %r" % k)
+        dest = os.path.join(top, k) if k else top
+        if l["y"] == "l":
+            links.append((dest, l))
+        elif l["y"] == "d":
+            if k:
+                os.mkdir(dest)
+        elif l["ino"] in done:
+            os.link(done[l["ino"]], dest)
+        else:
+            with open(dest, "xb") as f:
+                if "data" in l:
+                    f.write(base64.b64decode(l["data"]))
+                for r in l.get("x", []):
+                    for off, b in rd.range(a, r, 0, l["size"]):
+                        f.seek(off)
+                        f.write(b)
+                f.truncate(l["size"])
+            done[l["ino"]] = dest
+    made = {}
+    for dest, l in links:  # last, so that nothing is written through one
+        if l["ino"] in made:
+            os.link(made[l["ino"]], dest, follow_symlinks=False)
+        else:
+            os.symlink(raw(l, "to"), dest)
+            made[l["ino"]] = dest
+    for k in sorted(items, reverse=True):
+        l, dest = items[k][1], os.path.join(top, k) if k else top
+        if l["y"] != "l":
+            os.chmod(dest, int(l["mode"], 8))
+        os.utime(dest, ns=(l["mtime"][0] * 10**9 + l["mtime"][1],) * 2, follow_symlinks=False)
+
+
+def verify(rd):
+    for a in rd.all:
+        for r in a.rows:
+            if r[0] in (TEXT, CATALOG):
+                a.stored(r)
+        for k in range(len(a.blocks)):
+            first, count, data = a.block(k)
+            at = 0
+            for n in range(first, first + count):
+                digest, size, _, _ = a.rec(n)
+                if sha(data[at:at + size]) != digest:
+                    raise ValueError("%s: record %d is damaged" % (a.name, n))
+                at += size
+            a.cache.clear()
+        for n in range(a.head["external_records"]):
+            if rd.number(a, -1 - n)[1] is None:
+                raise ValueError("%s: a record its base should have is missing" % a.name)
+        for l in a.lines():
+            if l["t"] == "file" and "sha256" in l:
+                for _ in rd.file(a, l):
+                    pass
+        print("%s: ok, %d records, archive %s" % (a.name, a.head["records"], a.id))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, KeyError, OSError, EOFError, lzma.LZMAError) as e:
+        sys.exit("zs3archive: %s" % (e,))
+`
 
 // =============================================================================
 // 16. CLI: stats / verify / versions / restore / gc
@@ -95996,54 +98638,67 @@ func (im *bundleImporter) ensureFeatures() error {
 	return nil
 }
 
-// publish runs after the whole stream verified: chunks, then manifests, then
-// -- last and atomically -- the snapshot descriptor.
-func (im *bundleImporter) publish() (BundleImportResult, error) {
+// settle makes everything but the descriptor durable: chunks, then manifests.
+func (im *bundleImporter) settle() error {
 	s, res := im.s, &im.res
 	if im.pr != nil {
 		err := im.pr.wait()
 		res.ChunksReused += im.pr.reused.Load()
 		res.ChunksRepaired += im.pr.repaired.Load()
 		if err != nil {
-			return *res, err
+			return err
 		}
 	}
 	if err := im.ensureFeatures(); err != nil {
-		return *res, err
+		return err
 	}
 	if im.sink != nil {
 		if err := im.sink.Flush(); err != nil {
-			return *res, err
+			return err
 		}
 	}
 	im.committed = true
 	if im.nodeBatch != nil {
 		if err := im.nodeBatch.Flush(); err != nil {
-			return *res, err
+			return err
 		}
 		im.nodeBatch = nil
 	}
 	fireTestHook(hookBundleChunksDone)
 
 	if err := im.commitInline(); err != nil {
-		return *res, err
+		return err
 	}
 	if err := s.commitStagedManifests(im.staged); err != nil {
-		return *res, err
+		return err
 	}
 	res.ManifestsImported = len(im.staged) + im.inlined
 	fireTestHook(hookBundleManifestsDone)
+	return nil
+}
 
+// publishImportedSnapshot publishes a descriptor whose content is durable, unless the store has it.
+func (s *Store) publishImportedSnapshot(id string, frame []byte) error {
+	s.snapshotMu.Lock()
+	defer s.snapshotMu.Unlock()
+	if _, err := os.Stat(s.snapshotPath(id)); err == nil {
+		return fmt.Errorf("bundle import: snapshot %s appeared during import", id)
+	}
+	return s.publishSnapshotFrame(id, frame)
+}
+
+// publish runs after the whole stream verified: chunks, then manifests, then
+// -- last and atomically -- the snapshot descriptor.
+func (im *bundleImporter) publish() (BundleImportResult, error) {
+	s, res := im.s, &im.res
+	if err := im.settle(); err != nil {
+		return *res, err
+	}
 	if err := func() error {
 		fireTestHook(hookBundleBeforeSnapshot)
-		s.snapshotMu.Lock()
-		defer s.snapshotMu.Unlock()
 		if im.haveSnap {
 			res.SnapshotReused = true
 		} else {
-			if _, serr := os.Stat(s.snapshotPath(res.SnapshotID)); serr == nil {
-				return fmt.Errorf("bundle import: snapshot %s appeared during import", res.SnapshotID)
-			}
 			frame := im.frame
 			if s.writeSnapshotPages {
 				var err error
@@ -96052,7 +98707,7 @@ func (im *bundleImporter) publish() (BundleImportResult, error) {
 					return err
 				}
 			}
-			if err := s.publishSnapshotFrame(res.SnapshotID, frame); err != nil {
+			if err := s.publishImportedSnapshot(res.SnapshotID, frame); err != nil {
 				return err
 			}
 		}
@@ -183475,6 +186130,8 @@ func main() {
 		runDiff(args)
 	case "inspect":
 		runInspect(args)
+	case "archive":
+		runArchive(os.Args[2:])
 	case "bundle":
 		runBundle(args)
 	case "authority":
@@ -183482,7 +186139,7 @@ func main() {
 	case "source":
 		runSource(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, diff, inspect, authority, or source)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, or source)\n", cmd)
 		os.Exit(2)
 	}
 }
