@@ -58,7 +58,9 @@ Response JSON currently has this shape:
   "max_bulk_bytes": 67108864,
   "declared_source": 1,
   "append_write_offset": true,
-  "append_window": 64
+  "append_window": 64,
+  "operation_window_seconds": 86400,
+  "snapshot_create_id": true
 }
 ```
 
@@ -359,7 +361,8 @@ or expiry. It is gone once anything else changes the object; the retry then gets
 `InvalidWriteOffset` or `PreconditionFailed`, and the client has to look at the
 object. Send `If-Match` as well: it refuses a retry against another object that
 happens to have the old size. While an attempt with the same id still runs, the
-answer is 503.
+answer is 503. An [operation ID](#operation-receipts) has none of these limits and
+replaces the append id; a request carries one or the other.
 
 A server that advertises `"append_window": W` lets a client have up to W appends of
 one object under way. Each but the first names the append directly before it in
@@ -378,9 +381,83 @@ identifies only the last append that was applied. Wait for the open requests to 
 the object's size: the append that ends there is sent again, and its 200 also covers those
 before it; those behind it were not applied.
 
-`zeros3 append FILE|- s3://bucket/key` uses the path with ids, sends `If-Match` with its first
-append, keeps up to 8 full batches under way, and sends nothing to a server that does not
-advertise appends.
+The append named in `x-zeros3-append-after` may also be an [operation](#operation-receipts):
+give its offset and operation ID. An operation itself names no append before it, and is the last
+append in the version it makes, because that version is its receipt.
+
+`zeros3 append FILE|- s3://bucket/key` uses the path. A batch with none beside it is an
+operation of its own (append ids on a server without them); while more input is waiting it
+keeps up to 8 full batches under way, with append ids. It sends `If-Match` with its first append,
+and nothing to a server that does not advertise appends.
+
+## Operation receipts
+
+A client can name one mutation of one key with an ID that it mints and keeps. The
+same request sent again, by a retry or by another process hours later, gets the
+result of the first attempt and changes nothing, although the object may have been
+overwritten, appended to or deleted since, and the server restarted, moved
+(`zeros3 handoff`) or restored from a full copy.
+
+```text
+x-zeros3-operation-id: 019b4a33-5b1c-7f0e-9c55-0f6d3c1b2a77     (a UUIDv7, lower case)
+```
+
+goes with PutObject (also at a write offset, and at `/_zeros3/v1/append`), CopyObject,
+CompleteMultipartUpload and DeleteObject. In a v1 commit, and in each entry of a v3
+commit batch, it is the field `"operation_id"`. A server that supports it advertises
+`"operation_window_seconds"`. **An older server ignores the header and may apply a
+retry twice**: check `/info`, or that the reply carries `x-zeros3-operation`. Any other
+mutation with the header is refused (501), so nothing takes it for a guarantee that
+does not exist.
+
+The reply says what happened in `x-zeros3-operation` (in a commit reply also
+`"operation"`):
+
+| Value | Meaning |
+|---|---|
+| `applied` | this attempt did it |
+| `replayed` | an earlier attempt did it; status, `ETag`, size and version are that attempt's |
+| `no-change` | nothing had to change (DELETE of an absent object, an empty append, a commit with `if_unchanged`), so nothing is remembered |
+| `not-applied` | with an error: neither this nor an earlier attempt was applied |
+| `unknown` | with an error: the server cannot tell |
+
+- **Preconditions** (`If-Match`, `If-None-Match`, `expected_etag`, the write offset) are
+  judged when the operation runs, not when it is replayed.
+- **Other parameters.** A replay is checked against what was committed: length, content
+  (MD5, for an append the bytes at the offset), content type, metadata, chunk list. If
+  they differ the answer is 400 `IdempotencyParameterMismatch`. The body of a retry is
+  read and hashed, not stored. An ID belongs to its key, and for a copy also to its
+  source: elsewhere it names another operation.
+- **Window.** An ID that the store does not hold runs only until 24 hours after its
+  mint time, by the server's clock. After that the answer is 409
+  `OperationReceiptUnavailable` and nothing runs: the receipt may have been pruned. The
+  client then has to look at the object. A receipt that the store still holds is
+  answered at any age. An ID from more than 15 minutes in the future is refused.
+- While an attempt still runs, another one gets 503 `SlowDown`.
+- Only success is remembered. After a refusal the same ID can be used again.
+
+```text
+GET /_zeros3/v1/operation?bucket=B&key=K&id=ID[&copy-source=/B2/K2]
+```
+
+reports `state` (`applied`, `not-applied` so far, `in-progress` or `unknown`) with the
+version, ETag, size and commit time of an applied one, and changes nothing.
+
+**What it costs.** The receipt is not a record. The manifest UUID of the new version
+(for a DELETE, the ID of the archived version) carries a digest of store, key and
+operation ID, so it is written by the mutation's own journal frame, and expires with the
+version. History prune keeps such versions until their operation can no longer be
+retried (24 hours and 15 minutes), also with `-keep-last 0`. The version an append
+replaces is not kept; its receipt is found in the journal, of which a restarted server
+reads the last 64 MiB once if it is asked. If that does not reach back far enough, the
+answer is `unknown`, never a second application. Receipts belong to the store: bundles,
+snapshots and replication carry objects, not receipts. Do not let a build without
+receipts append to the store within the window: it would not mark what it replaced.
+
+`zeros3 sync -operation-id ID` and `zeros3 append -operation-id ID` make a whole command
+repeatable: run again with the same ID and input, they find what was applied and
+continue from there. `zeros3 operation new` prints an ID, `zeros3 operation status
+s3://bucket/key ID` asks.
 
 ## Basic client flow
 
@@ -418,7 +495,10 @@ identity), native appends (see [Append](#append)) and the v3 `describe` and `neg
 at most three times, after a transport error, a reply cut short, or status 429,
 500, 502, 503 or 504, with full-jitter backoff of about 100 and 200 ms.
 
-A v1 commit is never resent. When its reply is lost, or is a 502, 503 or 504 that
+A v1 commit to a server with [operation receipts](#operation-receipts) carries an
+operation ID and is resent like the requests above: the answer is the outcome of the
+first attempt, whatever happened to the object since. To another server a v1 commit
+is never resent. When its reply is lost, or is a 502, 503 or 504 that
 may come from a proxy after the commit ran, the client reads the destination
 descriptor: if it shows exactly the committed chunk list, type and metadata and
 the commit's precondition (absent, or the expected ETag) no longer holds, the
@@ -805,6 +885,7 @@ Current v1 endpoints:
 | Endpoint | Method | Purpose |
 |---|---|---|
 | `/_zeros3/v1/snapshot/create` | POST | capture current bucket/prefix root set |
+| `/_zeros3/v1/snapshot/create-id` | POST | the same under the caller's `snapshot_id` |
 | `/_zeros3/v1/snapshot/list` | GET | list snapshot summaries |
 | `/_zeros3/v1/snapshot/show` | GET | inspect one snapshot |
 | `/_zeros3/v1/snapshot/delete` | DELETE | remove one snapshot root |
@@ -813,6 +894,17 @@ Current v1 endpoints:
 
 Snapshot IDs and keys travel in bounded JSON/query values rather than being
 concatenated into filesystem paths.
+
+### Creating a snapshot once
+
+`create-id` (advertised as `"snapshot_create_id"`) takes
+`{"snapshot_id": "<UUIDv7>", "bucket": B, "prefix": P}`. The snapshot is its own receipt:
+while it exists, the same request returns it, whatever the bucket holds by then, and
+another scope under its ID is refused with 409 `SnapshotScopeConflict`. An ID that names
+no snapshot makes one only until 24 hours after its mint time; an older one, and any
+with `"retry_only": true`, gets 409 `CommitOutcomeUnknown`, so a late retry does not
+bring back a deleted snapshot. `zeros3 snapshot create` mints an ID when the server
+supports it and settles a lost reply with `retry_only`; `-retry-id` takes the caller's.
 
 ### Restore sessions
 

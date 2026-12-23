@@ -23827,7 +23827,17 @@ func manifestCacheBytes() int64 {
 // hand-rolled generator would also need to produce, so this swap does not
 // change the on-disk manifest/FORMAT.json representation at all.
 func newUUIDv7() string {
-	return uuid.NewV7().String()
+	return ordinaryUUIDv7().String()
+}
+
+// ordinaryUUIDv7 never returns a UUID that reads as an operation's (section 10a-ter).
+func ordinaryUUIDv7() uuid.UUID {
+	for {
+		u := uuid.NewV7()
+		if k, _ := operationKind(u); k == operationNone {
+			return u
+		}
+	}
 }
 
 // =============================================================================
@@ -26546,6 +26556,9 @@ type Store struct {
 	appendIDs                     sync.Map
 	lanes                         appendLanes
 	appendRereads, appendRewrites atomic.Int64
+	// DF146: receipts of roots that appends replaced (section 10a-ter).
+	superseded   supersededRoots
+	receiptTails receiptTails // derived; see findReceipt
 	// DF78 background prefix digests (mpPrefix): started under mu while
 	// prefixClosed is false; Close sets it under mu and waits.
 	prefixWG              sync.WaitGroup
@@ -27030,7 +27043,13 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
 	opts := journalOpenOpts{readOnly: !ownSegments, apply: s.applyRecord, witness: s.checkpointWitness,
 		storeID: format.StoreID, grouped: slices.Contains(format.Features, journalGroupFeature)}
 	if useCheckpoint {
-		opts.checkpoint = s.loadNamespaceCheckpoint
+		opts.checkpoint = func(j journalReader) (int64, uint64, error) {
+			off, seq, err := s.loadNamespaceCheckpoint(j)
+			if err == nil && off > 0 {
+				s.superseded.floor = time.Now().UnixMilli() // replay does not see the roots before off
+			}
+			return off, seq, err
+		}
 	}
 	j, applyErr, err := openJournalOpts(journalPath, opts)
 	if txnStore && !ownSegments && err == nil && applyErr == nil {
@@ -34368,6 +34387,12 @@ func (s *Store) applyRecord(rec journalRecord) error {
 				return fmt.Errorf("seq %d: %w", rec.seq, err)
 			}
 			h.apply(s, rec.seq)
+		} else if k := operationMarked(p.ManifestUUID, 0); k == operationChain || k == operationLink {
+			replaced, err := s.objFindCK(ck)
+			if err != nil {
+				return fmt.Errorf("seq %d: %w", rec.seq, err)
+			}
+			s.superseded.add(replaced)
 		}
 		if err := s.objApplyCK(p.Bucket, ck, &objectEntry{
 			manifestUUID:   p.ManifestUUID,
@@ -34876,9 +34901,15 @@ func (s *Store) deleteBucket(name string) error {
 // chunks the deleted root pointed at are left on disk, immutable, for a
 // later GC pass and for any other root that still references them.
 func (s *Store) DeleteObject(bucket, key string) error {
-	req := &rootCommitReq{bucket: bucket, key: key, deleteRoot: true}
+	_, err := s.deleteObject(bucket, key, nil)
+	return err
+}
+
+// deleteObject also reports whether there was an object to delete.
+func (s *Store) deleteObject(bucket, key string, op *operation) (bool, error) {
+	req := &rootCommitReq{bucket: bucket, key: key, deleteRoot: true, op: op}
 	s.submitRootCommit(req)
-	return req.err
+	return req.applied, req.err
 }
 
 // commitIngested publishes the manifest for an already-ingested object
@@ -34890,7 +34921,12 @@ func (s *Store) DeleteObject(bucket, key string) error {
 // concurrent writer. A failed commit leaves the chunks and manifest already
 // on disk orphaned: unreachable, immutable, and ordinary GC garbage.
 func (s *Store) commitIngested(bucket, key string, ing ingestResult, contentType string, metadata map[string]string, cond putCondition) (*objectEntry, error) {
+	return s.commitIngestedOp(bucket, key, ing, contentType, metadata, cond, nil)
+}
+
+func (s *Store) commitIngestedOp(bucket, key string, ing ingestResult, contentType string, metadata map[string]string, cond putCondition, op *operation) (*objectEntry, error) {
 	man := buildManifestV1FromRefs(ing.chunks, ing.size, ing.objSHA256, hex.EncodeToString(ing.etagMD5[:]), contentType, metadata)
+	op.stamp(&man, operationRoot)
 	man.VerifiedIngest = s.writeMultipartAdopt
 	man.resume = ing.resume
 	intent := publicationIntent{bucket: bucket, key: key, man: man, ingested: &ing, prepare: func() { s.maybeBuildRep(man) }}
@@ -35108,6 +35144,8 @@ type rootCommitReq struct {
 	man                  manifestV1
 	check                func(cur *objectEntry, exists bool) error
 	deleteRoot           bool
+	op                   *operation // the delete's operation, whose identity the archived version takes
+	applied              bool
 	serial               func() error
 	seg                  []segRecord // records published with the group's unit (section 4e)
 	entry                *objectEntry
@@ -35401,6 +35439,7 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 		r       *rootCommitReq
 		hist    *histPending
 		existed bool
+		extends *objectEntry // the root an append replaces without archiving it
 	}
 	s.commitMu.Lock()
 	defer s.commitMu.Unlock()
@@ -35446,6 +35485,9 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 					reason = historyReasonDeleted
 				}
 				prev = archivedVersionPayload(cur, reason)
+				if r.op != nil {
+					prev.VersionID = r.op.uuid(operationRoot)
+				}
 			}
 			ck := nsKey(r.bucket, r.key)
 			prior, seen := histView[ck]
@@ -35461,7 +35503,7 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 					continue
 				}
 				view[key], histView[ck] = nil, hist.list
-				items = append(items, item{r, hist, exists})
+				items = append(items, item{r, hist, exists, nil})
 				recs = append(recs, journalFrameIn{recType: recordTypeDeleteObjectRootV2, payload: payload})
 				continue
 			}
@@ -35490,7 +35532,10 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 			if hist != nil {
 				histView[ck] = hist.list
 			}
-			items = append(items, item{r, hist, exists})
+			if !extends {
+				cur = nil
+			}
+			items = append(items, item{r, hist, exists, cur})
 			recs = append(recs, journalFrameIn{recType: recordTypePutObjectRootV2, payload: payload})
 		}
 	}()
@@ -35543,6 +35588,8 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 		}
 		s.objSet(r.bucket, r.key, r.entry, it.existed)
 		it.hist.apply(s, seq)
+		s.superseded.add(it.extends)
+		r.applied = true
 	}
 }
 
@@ -35627,6 +35674,9 @@ func (s *Store) commitObjectRootSerialLocked(bucket, key, manUUID string, manSHA
 	}
 	s.objSet(bucket, key, entry, exists)
 	hist.apply(s, seq)
+	if extends {
+		s.superseded.add(cur)
+	}
 	return entry, nil
 }
 
@@ -36044,6 +36094,7 @@ type HistoryPruneResult struct {
 	HistoricalExamined   int                   `json:"historical_examined"`
 	HistoricalRetained   int                   `json:"historical_retained"`
 	HistoricalSelected   int                   `json:"historical_selected"`
+	ReceiptsRetained     int                   `json:"receipts_retained,omitempty"` // kept beyond the criteria: operation receipts in their window
 	SelectedLogicalBytes int64                 `json:"selected_logical_bytes"`
 	JournalFrames        int                   `json:"journal_frames,omitempty"`
 	VersionsPruned       int                   `json:"versions_pruned,omitempty"`
@@ -36114,13 +36165,15 @@ func (s *Store) PlanHistoryPrune(opt historyPruneOptions) (HistoryPruneResult, e
 	}
 	var kept []selection
 	keys, examined, total := 0, 0, 0
+	now := time.Now()
 	err := s.walkHistoryPruneRows(opt.Bucket, opt.Prefix, opt.KeepLast, func(key []byte, rows []*historyVersionEntry, count int) {
 		keys++
 		examined += count
 		if opt.KeepLast != nil && *opt.KeepLast >= count {
 			return
 		}
-		selected := selectPruneVersions(rows, opt.KeepLast, cutoff)
+		selected, receipts := keepReceipts(selectPruneVersions(rows, opt.KeepLast, cutoff), now)
+		res.ReceiptsRetained += receipts
 		if len(selected) != 0 {
 			kept = append(kept, selection{string(key), selected})
 			total += len(selected)
@@ -36196,9 +36249,11 @@ func (s *Store) planHistoryPruneSnapshotOrder(opt historyPruneOptions, res Histo
 	// DF89: select first, then fill one exactly sized slice; appending a large selection row by row
 	// copied it ~log2(n) times (a third of a 400k-version plan's CPU).
 	selected := make([][]*historyVersionEntry, len(keys))
-	total := 0
+	total, now := 0, time.Now()
 	for i, key := range keys {
-		selected[i] = selectPruneVersions(snap[key], opt.KeepLast, cutoff)
+		var receipts int
+		selected[i], receipts = keepReceipts(selectPruneVersions(snap[key], opt.KeepLast, cutoff), now)
+		res.ReceiptsRetained += receipts
 		total += len(selected[i])
 	}
 	res.Versions = make([]historyPruneVersion, 0, total)
@@ -38200,7 +38255,7 @@ func s3ErrorStatus(code string) int {
 		return http.StatusForbidden
 	case "NoSuchUpload":
 		return http.StatusNotFound
-	case "BucketNotEmpty":
+	case "BucketNotEmpty", "OperationReceiptUnavailable":
 		return http.StatusConflict
 	case "MethodNotAllowed":
 		return http.StatusMethodNotAllowed
@@ -38906,6 +38961,10 @@ func writeInternalError(w http.ResponseWriter, err error, resource string) {
 		writeS3Error(w, "SlowDown", err.Error(), resource)
 		return
 	}
+	if code := operationErrorCode(err); code != "" {
+		writeS3Error(w, code, err.Error(), resource)
+		return
+	}
 	if errors.Is(err, syscall.ENOSPC) || errors.Is(err, syscall.EDQUOT) {
 		writeS3Error(w, "InsufficientStorage", err.Error(), resource)
 		return
@@ -39178,6 +39237,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// URL, so it needs neither path-style nor virtual-hosted-style
 	// resolution. Authentication above already covers it identically to
 	// every ordinary S3 request.
+	if strings.HasPrefix(rawPath, "/_zeros3/") && operationUnsupported(r, rawPath == zeros3AppendPath) {
+		writeS3Error(w, "NotImplemented", operationIDHeader+" is not supported for this operation", rawPath)
+		return
+	}
 	if rawPath == namespaceProjectionPath {
 		srv.handleNamespaceProjection(w, r, check)
 		return
@@ -39284,6 +39347,11 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	_, hasDelete := mpQuery["delete"]
 	uploadID := mpQuery.Get("uploadId")
 	_, hasUploadID := mpQuery["uploadId"]
+	if operationUnsupported(r, key != "" && (r.Method == http.MethodPost) == hasUploadID && !hasUploads) {
+		// Refused rather than ignored: the client would take the header for a guarantee.
+		writeS3Error(w, "NotImplemented", operationIDHeader+" is not supported for this operation", rawPath)
+		return
+	}
 
 	switch {
 	case key != "" && r.Method == http.MethodPost && hasUploads:
@@ -39326,7 +39394,7 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case r.Method == http.MethodDelete && key == "":
 		srv.handleDeleteBucket(w, bucket)
 	case r.Method == http.MethodDelete:
-		srv.handleDeleteObject(w, bucket, key)
+		srv.handleDeleteObject(w, r, bucket, key)
 	default:
 		writeS3Error(w, "MethodNotAllowed", "unsupported operation for this path", rawPath)
 	}
@@ -39624,16 +39692,42 @@ func (srv *Server) handlePutObject(w http.ResponseWriter, r *http.Request, bucke
 	}
 
 	resource := "/" + bucket + "/" + key
+	op, err := srv.requestOperation(r, bucket, key, "")
+	defer op.end()
+	var rec *operationReceipt
+	if err == nil {
+		rec, err = op.begin(-1)
+	}
+	if err == nil && rec != nil {
+		err = srv.replayPut(w, r, rec, check, contentType, metadata)
+	}
+	if err != nil {
+		op.header(w, err)
+		writeRequestError(w, err, resource)
+		return
+	}
+	if rec != nil {
+		op.header(w, nil)
+		w.Header().Set("Etag", `"`+rec.etag+`"`)
+		w.WriteHeader(http.StatusOK)
+		return
+	}
 	if err := srv.store.HeadBucket(bucket); err != nil {
+		op.header(w, err)
 		writeBucketOrInternalError(w, err, resource)
 		return
 	}
 	ing, err := srv.ingestRequestBody(w, r, check, true, false, nil)
 	if err != nil {
+		op.header(w, err)
 		writeRequestError(w, err, resource)
 		return
 	}
-	entry, err := srv.store.commitIngested(bucket, key, ing, contentType, metadata, cond)
+	entry, err := srv.store.commitIngestedOp(bucket, key, ing, contentType, metadata, cond, op)
+	if err == nil {
+		op.done(true)
+	}
+	op.header(w, err)
 	if err != nil {
 		if errors.Is(err, errPreconditionFailed) {
 			writeS3Error(w, "PreconditionFailed", "At least one of the pre-conditions you specified did not hold", resource)
@@ -40008,9 +40102,13 @@ func appendIdentity(bucket, key, id string, off int64) (tail [8]byte) {
 }
 
 func appendUUID(tail [8]byte) string {
-	u := uuid.NewV7()
-	copy(u[8:], tail[:])
-	return u.String()
+	for {
+		u := uuid.NewV7()
+		copy(u[8:], tail[:])
+		if k, _ := operationKind(u); k == operationNone {
+			return u.String()
+		}
+	}
 }
 
 func appendUUIDMatches(id string, tail [8]byte) bool {
@@ -40024,7 +40122,9 @@ type appendRequest struct {
 	id          string // X-Zeros3-Append-Id, or ""
 	afterOff    int64  // X-Zeros3-Append-After, when afterID is set
 	afterID     string
+	afterOp     [8]byte         // the tail afterID has as an operation ID, else zero
 	gone        <-chan struct{} // closed when the client left (nil: never)
+	op          *operation
 	cond        putCondition
 	check       payloadCheck
 	size        int64 // declared body length, < 0 when unknown
@@ -40056,11 +40156,22 @@ func (srv *Server) handleAppendObject(w http.ResponseWriter, r *http.Request, bu
 			return
 		}
 		req.afterOff, req.afterID, req.gone = n, id, r.Context().Done()
+		if op, err := srv.store.newOperation(bucket, key, "", id); err == nil {
+			req.afterOp = op.tail
+		}
 	}
 	for name, vals := range r.Header {
 		if lower := strings.ToLower(name); strings.HasPrefix(lower, "x-amz-meta-") && len(vals) > 0 {
 			req.metadata[strings.TrimPrefix(lower, "x-amz-meta-")] = vals[0]
 		}
+	}
+	if req.op, err = srv.requestOperation(r, bucket, key, ""); err == nil && req.op != nil && req.id != "" {
+		err = fmt.Errorf("%w; it replaces %s", errOperationID, appendIDHeader)
+	}
+	defer req.op.end()
+	if err != nil {
+		writeRequestError(w, err, resource)
+		return
 	}
 	if err := srv.store.HeadBucket(bucket); err != nil {
 		writeBucketOrInternalError(w, err, resource)
@@ -40071,6 +40182,7 @@ func (srv *Server) handleAppendObject(w http.ResponseWriter, r *http.Request, bu
 		return
 	}
 	entry, err := srv.appendRequestBody(r, http.MaxBytesReader(w, r.Body, maxStreamedBodySize), req)
+	req.op.header(w, err)
 	switch {
 	case errors.Is(err, errInvalidWriteOffset):
 		writeS3Error(w, "InvalidWriteOffset", "The write offset value that you specified does not match the current object size.", resource)
@@ -40204,6 +40316,11 @@ func (s *Store) appendObject(req appendRequest, body io.Reader) (*objectEntry, e
 			return s.appendReplay(req, body, cur, sm)
 		}
 	}
+	if rec, err := req.op.begin(req.off); err != nil {
+		return nil, err
+	} else if rec != nil {
+		return s.replayAppend(req, body, rec)
+	}
 	ahead := req.off > size && req.afterID != "" && req.small()
 	if req.off != size && !ahead || req.off > math.MaxInt64-max(req.size, maxStreamedBodySize) {
 		return nil, errInvalidWriteOffset
@@ -40226,7 +40343,11 @@ func (s *Store) appendObject(req appendRequest, body io.Reader) (*objectEntry, e
 
 // follows reports whether the object is what req's X-Zeros3-Append-After names.
 func (req *appendRequest) follows(cur *objectEntry) bool {
-	return req.afterID == "" || cur != nil && appendUUIDMatches(cur.manifestUUID, appendIdentity(req.bucket, req.key, req.afterID, req.afterOff))
+	if req.afterID == "" || cur == nil {
+		return req.afterID == ""
+	}
+	return appendUUIDMatches(cur.manifestUUID, appendIdentity(req.bucket, req.key, req.afterID, req.afterOff)) ||
+		req.afterOp != [8]byte{} && appendUUIDMatches(cur.manifestUUID, req.afterOp)
 }
 
 // extendObject publishes the object cur with the members' bodies after it: the
@@ -40262,6 +40383,7 @@ func (s *Store) extendObject(cur *objectEntry, sm *servedManifest, members []*ap
 		}
 		total = int64(len(data))
 		if total == 0 && cur != nil {
+			last.req.op.done(false)
 			return cur, nil // nothing to add: the object is already the result
 		}
 		objSHA.Write(data)
@@ -40353,6 +40475,17 @@ func (s *Store) extendObject(cur *objectEntry, sm *servedManifest, members []*ap
 		man.ManifestUUID = appendUUID(last.tail)
 		man.VersionID = man.ManifestUUID
 	}
+	chained := cur != nil && operationMarked(cur.manifestUUID, time.Now().Add(-operationRetention).UnixMilli()) != operationNone
+	switch {
+	case !chained:
+		last.req.op.stamp(&man, operationRoot)
+	case last.req.op != nil:
+		last.req.op.stamp(&man, operationChain)
+	default: // cur's receipt, or one before it, leaves the namespace: say so
+		u, _ := nsParseUUID(man.ManifestUUID)
+		man.ManifestUUID = operationUUID([8]byte(u[8:]), operationLink, time.Now().UnixMilli())
+		man.VersionID = man.ManifestUUID
+	}
 	// Page the list here (section 5a), so the state and the served manifest below match the root that is written.
 	if sm != nil && sm.list != nil {
 		man.pages = &manifestPages{list: *sm.list}
@@ -40374,6 +40507,7 @@ func (s *Store) extendObject(cur *objectEntry, sm *servedManifest, members []*ap
 	if err != nil {
 		return nil, err
 	}
+	last.req.op.done(true)
 	st.sum = entry.manifestSHA256
 	s.appendStates.put(&st, baseSHA)
 	if cur != nil {
@@ -40600,7 +40734,8 @@ func (l *appendLane) next(cur *objectEntry) (run []*appendMember) {
 		}
 		m.taken = true
 		run = append(run, m)
-		at, bytes, open = m.end(), bytes+len(m.data), !m.turn
+		// A receipt is the UUID of the root, so an operation is the last append in one.
+		at, bytes, open = m.end(), bytes+len(m.data), !m.turn && m.req.op == nil
 		return true
 	})
 	return run
@@ -40765,6 +40900,816 @@ func (s *Store) appendReplay(req appendRequest, body io.Reader, cur *objectEntry
 		return nil, errInvalidWriteOffset
 	}
 	return cur, nil
+}
+
+// =============================================================================
+// 10a-ter. Durable operation receipts: X-Zeros3-Operation-Id (DF146)
+//
+// A client names one mutation of one key with a UUIDv7 it mints and keeps. The
+// same request sent again, by a retry or by a new process days later, gets the
+// first attempt's result and changes nothing, although the object may have been
+// overwritten or deleted since.
+//
+//   - The receipt is not a record of its own. The UUID the mutation's journal
+//     frame mints anyway (the new root's manifest UUID, or for a DELETE the
+//     archived version's ID) carries a 62-bit digest of store, key and
+//     operation ID, and 12 bits that mark it (operationUUID). So a receipt
+//     costs no byte and no write, commits exactly with its effect, and moves
+//     with the namespace: checkpoint, handoff, backup. No format changes; older
+//     builds see ordinary UUIDs.
+//   - It is found where the root is: the current root, else the key's retained
+//     versions. Retention is therefore history retention. A prune keeps rows
+//     that carry a receipt younger than operationRetention.
+//   - An ID the store does not hold runs only while it is younger than
+//     operationWindow, which the prune rule makes proof that no attempt was
+//     applied. An older one is refused (OperationReceiptUnavailable): the
+//     server cannot tell, and says so. This is the synchronized-clock rule of
+//     Liskov, Shrira and Wroclawski (1991): keep recent receipts, refuse what
+//     is old and unknown. No tombstone is ever needed.
+//   - An append replaces its base root without archiving it, so a receipt there
+//     leaves the namespace. The new root is marked (operationChain), and
+//     supersededRoots finds the old one: in memory for the last
+//     supersededMax, after a restart by reading the end of the journal once.
+//
+// Only success is remembered. A refused or failed attempt leaves nothing, and
+// neither does a DELETE that found no object.
+// =============================================================================
+
+const (
+	operationIDHeader = "X-Zeros3-Operation-Id"
+	operationHeader   = "X-Zeros3-Operation" // reply: one of the outcomes below
+
+	// operationWindow is how old an operation ID may be and still run. The client's clock may be
+	// operationSkew off (as for its signature), so receipts are protected that much longer.
+	operationWindow    = 24 * time.Hour
+	operationSkew      = requestSkewWindow
+	operationRetention = operationWindow + operationSkew
+
+	supersededMax = 1 << 16
+
+	operationApplied    = "applied"     // this attempt ran
+	operationReplayed   = "replayed"    // an earlier attempt ran: its result
+	operationNoChange   = "no-change"   // nothing had to change, so nothing is remembered
+	operationNotApplied = "not-applied" // refused, and no earlier attempt was applied
+	operationUnknown    = "unknown"     // refused, and the store cannot tell about earlier attempts
+)
+
+var (
+	errOperationID          = errors.New(operationIDHeader + " must be one lowercase UUIDv7, not from the future")
+	errOperationMismatch    = errors.New("this operation ID was already used for this key with other parameters")
+	errOperationUnavailable = errors.New("no receipt is held for this operation ID, and the store cannot prove any more that no attempt was applied: look at the object, then use a new ID")
+	errOperationBusy        = fmt.Errorf("%w: an attempt of this operation is still running", errSlowDown)
+)
+
+var supersededScanBytes int64 = 64 << 20
+
+// The marks of UUIDs minted by operations. Ordinary UUIDs never carry one (newUUIDv7).
+const (
+	operationNone  = iota
+	operationRoot  // carries a receipt
+	operationChain // carries one, and replaced a base that did, or a chain
+	operationLink  // no receipt, but replaced such a base
+	operationKinds
+)
+
+// operationMark is the 12 bits that tell a UUID of kind k with these last eight bytes from an
+// ordinary one. The tail is a digest or random already, so mixing it is enough.
+func operationMark(tail [8]byte, k int) uint16 {
+	return uint16((binary.BigEndian.Uint64(tail[:])*0x9e3779b97f4a7c15 + uint64(k)*0xbf58476d1ce4e5b9) >> 52)
+}
+
+// operationKind reports how u is marked and when it was minted (Unix milliseconds).
+func operationKind(u [16]byte) (kind int, ms int64) {
+	if u[6]>>4 != 7 || u[8]>>6 != 2 {
+		return operationNone, 0
+	}
+	mark := binary.BigEndian.Uint16(u[6:]) & 0xfff
+	ms = int64(binary.BigEndian.Uint64(u[:]) >> 16)
+	for k := operationRoot; k < operationKinds; k++ {
+		if mark == operationMark([8]byte(u[8:]), k) {
+			return k, ms
+		}
+	}
+	return operationNone, ms
+}
+
+// operationUUID is a version 7 UUID of the given kind that ends in tail.
+func operationUUID(tail [8]byte, kind int, ms int64) string {
+	var u [16]byte
+	binary.BigEndian.PutUint64(u[:], uint64(ms)<<16|7<<12|uint64(operationMark(tail, kind)))
+	copy(u[8:], tail[:])
+	return string(nsAppendUUID(nil, u[:]))
+}
+
+// operationMarked is operationKind for a UUID in text, limited to those minted since since.
+func operationMarked(id string, since int64) int {
+	u, ok := nsParseUUID(id)
+	if !ok {
+		return operationNone
+	}
+	k, ms := operationKind(u)
+	if ms < since {
+		return operationNone
+	}
+	return k
+}
+
+// operation is one request that carries an operation ID.
+type operation struct {
+	s           *Store
+	bucket, key string
+	tail        [8]byte
+	suffix      string // of a UUID that ends in tail
+	ms          int64  // the client's mint time
+	minted      int64  // the time in the UUID this attempt used
+	held        bool   // the in-progress slot
+	outcome     string // operationHeader's value; "" before the lookup
+}
+
+// newOperation reads an operation ID. scope tells apart what one key and ID may still mean twice
+// (the source of a copy).
+func (s *Store) newOperation(bucket, key, scope, id string) (*operation, error) {
+	u, ok := nsParseUUID(id)
+	if !ok || u[6]>>4 != 7 || u[8]>>6 != 2 {
+		return nil, errOperationID
+	}
+	op := &operation{s: s, bucket: bucket, key: key, ms: int64(binary.BigEndian.Uint64(u[:]) >> 16)}
+	if op.ms > time.Now().Add(operationSkew).UnixMilli() {
+		return nil, errOperationID
+	}
+	h := sha256.New()
+	fmt.Fprintf(h, "zeros3/operation\x00%s\x00%s\x00%d\x00%s\x00%d\x00%s\x00%s", s.format.StoreID, bucket, len(key), key, len(scope), scope, id)
+	copy(op.tail[:], h.Sum(nil))
+	op.tail[0] = op.tail[0]&0x3f | 0x80
+	op.suffix = operationUUID(op.tail, operationRoot, 0)[19:]
+	return op, nil
+}
+
+// requestOperation is newOperation for a request's header; nil without one.
+func (srv *Server) requestOperation(r *http.Request, bucket, key, scope string) (*operation, error) {
+	ids := r.Header.Values(operationIDHeader)
+	if len(ids) == 0 {
+		return nil, nil
+	}
+	if len(ids) != 1 {
+		return nil, errOperationID
+	}
+	return srv.store.newOperation(bucket, key, scope, ids[0])
+}
+
+// begin claims the operation and returns its receipt, or nil when it may run. off is the write
+// offset of an append, else -1. Every begin is followed by end.
+func (op *operation) begin(off int64) (*operationReceipt, error) {
+	if op == nil {
+		return nil, nil
+	}
+	// Two attempts must not both find no receipt.
+	if _, busy := op.s.appendIDs.LoadOrStore(op.tail, struct{}{}); busy {
+		return nil, errOperationBusy
+	}
+	op.held = true
+	rec, known, err := op.s.findReceipt(op, off)
+	switch {
+	case err != nil:
+		return nil, err
+	case rec != nil:
+		op.outcome = operationReplayed
+		return rec, nil
+	case !known || op.expired():
+		op.outcome = operationUnknown
+		return nil, errOperationUnavailable
+	}
+	op.outcome = operationNotApplied
+	return nil, nil
+}
+
+func (op *operation) expired() bool { return op.ms < time.Now().Add(-operationWindow).UnixMilli() }
+
+func (op *operation) end() {
+	if op == nil || !op.held {
+		return
+	}
+	// A failed attempt may have left a manifest under its UUID: the next one needs another millisecond.
+	for op.minted != 0 && op.outcome != operationApplied && time.Now().UnixMilli() <= op.minted {
+		time.Sleep(100 * time.Microsecond)
+	}
+	op.held = false
+	op.s.appendIDs.Delete(op.tail)
+}
+
+// uuid mints the UUID of the root (or deleted version) this attempt commits.
+func (op *operation) uuid(kind int) string {
+	op.minted = max(time.Now().UnixMilli(), op.minted+1)
+	return operationUUID(op.tail, kind, op.minted)
+}
+
+// stamp gives man the operation's identity.
+func (op *operation) stamp(man *manifestV1, kind int) {
+	if op != nil {
+		man.ManifestUUID = op.uuid(kind)
+		man.VersionID = man.ManifestUUID
+	}
+}
+
+// done records what an attempt that succeeded did.
+func (op *operation) done(changed bool) {
+	if op != nil {
+		if op.outcome = operationNoChange; changed {
+			op.outcome = operationApplied
+		}
+	}
+}
+
+// header reports the outcome with a reply; err is the request's failure, or nil.
+func (op *operation) header(w http.ResponseWriter, err error) {
+	if op == nil {
+		return
+	}
+	switch {
+	case err == nil:
+	case errors.Is(err, errOperationMismatch):
+		op.outcome = ""
+	case op.outcome == operationReplayed:
+		op.outcome = ""
+	case op.minted != 0 && !errors.Is(err, errPreconditionFailed) && !errors.Is(err, errInvalidWriteOffset) &&
+		!errors.Is(err, errSyncConflict) && !errors.Is(err, errNoSuchBucket) && !errors.Is(err, errNoSuchUpload):
+		op.outcome = operationUnknown // it failed on its way to disk
+	}
+	if op.outcome != "" {
+		w.Header().Set(operationHeader, op.outcome)
+	}
+}
+
+// operationReceipt is what an applied operation committed.
+type operationReceipt struct {
+	uuid, etag, contentType string
+	size                    int64
+	manSHA                  [32]byte
+	retained                bool // the version is still a root: its manifest can be read
+	deleted                 bool // the operation deleted the version described
+}
+
+func (r *operationReceipt) committed() time.Time {
+	u, _ := nsParseUUID(r.uuid)
+	return time.UnixMilli(int64(binary.BigEndian.Uint64(u[:]) >> 16)).UTC()
+}
+
+// findReceipt looks for op's receipt. Without one, known reports that no attempt was applied
+// since op was minted, provided op is no older than operationWindow. off is as for begin.
+func (s *Store) findReceipt(op *operation, off int64) (rec *operationReceipt, known bool, err error) {
+	since := op.ms - operationSkew.Milliseconds() // no attempt committed before this
+	s.mu.Lock()
+	cur, err := s.objFind(op.bucket, op.key)
+	var rows []*historyVersionEntry
+	if err == nil {
+		rows, err = s.histFind(op.bucket, op.key)
+	}
+	s.mu.Unlock()
+	if err != nil {
+		return nil, false, err
+	}
+	if cur != nil && strings.HasSuffix(cur.manifestUUID, op.suffix) {
+		return &operationReceipt{uuid: cur.manifestUUID, etag: cur.etag, contentType: cur.contentType, size: cur.size,
+			manSHA: cur.manifestSHA256, retained: true}, true, nil
+	}
+	held, chain := s.receiptTails.look(nsKey(op.bucket, op.key), rows, op.tail)
+	for _, e := range slices.Backward(rows) {
+		if !held {
+			break
+		}
+		put := strings.HasSuffix(e.manifestUUID, op.suffix)
+		if !put && !strings.HasSuffix(e.versionID, op.suffix) {
+			continue
+		}
+		r := &operationReceipt{uuid: e.manifestUUID, etag: e.etag, contentType: e.contentType, size: e.size,
+			manSHA: e.manifestSHA256, retained: true, deleted: !put}
+		if r.deleted {
+			r.uuid = e.versionID
+		}
+		return r, true, nil
+	}
+	// The key holds no receipt. One may have been replaced by an append: then what took its place is
+	// marked. (Not at the present end of an object that only grew: the append would have made it longer.)
+	grows := off >= 0 && (cur == nil && off == 0 || cur != nil && off == cur.size)
+	if cur != nil && !grows {
+		if k := operationMarked(cur.manifestUUID, since); k == operationChain || k == operationLink {
+			chain = since
+		}
+	}
+	if chain < since {
+		return nil, true, nil
+	}
+	old, known := s.superseded.find(op.tail, since)
+	if old == nil && !known {
+		old, known = s.scanSuperseded(op.tail, since)
+	}
+	if old == nil {
+		return nil, known, nil
+	}
+	return &operationReceipt{uuid: string(nsAppendUUID(nil, old.uuid[:])), etag: old.etagText(), contentType: old.contentType, size: old.size}, true, nil
+}
+
+// receiptTails remembers which receipts the retained versions of a key hold, so that a new operation
+// on a key with a long history does not read all of it. Versions are only added at the end; anything
+// else (prune) shows in the count and builds the key's part anew.
+type receiptTails struct {
+	mu   sync.Mutex
+	keys map[string]*keyTails
+	rows int
+}
+
+type keyTails struct {
+	n     int
+	last  uint64 // seq of version n-1
+	tails map[[8]byte]struct{}
+	chain int64 // when the newest version that replaced a base with a receipt was minted (Unix ms)
+}
+
+const (
+	receiptTailsMin  = 32      // a shorter history is read every time
+	receiptTailsRows = 1 << 18 // versions of all keys; past it everything is forgotten
+)
+
+// look reports whether rows may hold a receipt with this tail, and their keyTails.chain.
+func (x *receiptTails) look(ck string, rows []*historyVersionEntry, tail [8]byte) (held bool, chain int64) {
+	if len(rows) < receiptTailsMin {
+		for _, e := range rows {
+			u, _ := nsParseUUID(e.manifestUUID)
+			if k, ms := operationKind(u); k > operationRoot {
+				chain = max(chain, ms)
+			}
+		}
+		return len(rows) > 0, chain
+	}
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	k := x.keys[ck]
+	if k == nil || k.n > len(rows) || rows[k.n-1].seq != k.last {
+		if k != nil {
+			x.rows -= k.n
+		}
+		k = &keyTails{tails: map[[8]byte]struct{}{}}
+	}
+	for _, e := range rows[k.n:] {
+		for i, id := range [...]string{e.manifestUUID, e.versionID} {
+			u, _ := nsParseUUID(id)
+			kind, ms := operationKind(u)
+			if kind == operationRoot || kind == operationChain {
+				k.tails[[8]byte(u[8:])] = struct{}{}
+			}
+			if i == 0 && kind > operationRoot {
+				k.chain = max(k.chain, ms)
+			}
+		}
+	}
+	if x.rows += len(rows) - k.n; x.rows > receiptTailsRows {
+		x.keys, x.rows = nil, len(rows)
+	}
+	k.n, k.last = len(rows), rows[len(rows)-1].seq
+	if x.keys == nil {
+		x.keys = map[string]*keyTails{}
+	}
+	x.keys[ck] = k
+	_, held = k.tails[tail]
+	return held, k.chain
+}
+
+// supersededRoot is a root with a receipt that an append replaced.
+type supersededRoot struct {
+	uuid        [16]byte
+	md5         [16]byte
+	etag        string // when it is not an MD5
+	contentType string
+	size        int64
+}
+
+func (r *supersededRoot) etagText() string {
+	if r.etag != "" {
+		return r.etag
+	}
+	return hex.EncodeToString(r.md5[:])
+}
+
+func newSupersededRoot(id, etag, contentType string, size int64) (r supersededRoot, ok bool) {
+	u, ok := nsParseUUID(id)
+	if !ok {
+		return r, false
+	}
+	if k, _ := operationKind(u); k != operationRoot && k != operationChain {
+		return r, false
+	}
+	r = supersededRoot{uuid: u, contentType: contentType, size: size}
+	if r.md5, ok = nsParseETag(etag); !ok {
+		r.etag = etag
+	}
+	return r, true
+}
+
+// supersededRoots holds the newest supersededRoot values in commit order. It is derived from the
+// journal: replay fills it from the checkpoint on, scanSuperseded further back when asked.
+type supersededRoots struct {
+	mu     sync.Mutex
+	floor  int64 // every root superseded and minted at or after this (Unix ms) is held
+	order  []supersededRoot
+	first  int   // the sequence of order[0]
+	reach  int64 // what the last scan covered; until floor passes it another scan finds nothing more
+	index  map[[8]byte]int
+	scanMu sync.Mutex
+	scans  int
+}
+
+// add notes that an append replaced e, or nothing (nil).
+func (l *supersededRoots) add(e *objectEntry) {
+	if e == nil {
+		return
+	}
+	r, ok := newSupersededRoot(e.manifestUUID, e.etag, e.contentType, e.size)
+	if !ok {
+		return
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.push(r)
+}
+
+// push appends r and drops what is past the bound or the retention. Held: mu.
+func (l *supersededRoots) push(r supersededRoot) {
+	if l.index == nil {
+		l.index = map[[8]byte]int{}
+	}
+	l.index[[8]byte(r.uuid[8:])] = l.first + len(l.order)
+	l.order = append(l.order, r)
+	old := time.Now().Add(-operationRetention).UnixMilli()
+	for len(l.order) > 0 {
+		_, ms := operationKind(l.order[0].uuid)
+		if len(l.order) <= supersededMax && ms >= old {
+			break
+		}
+		if ms >= old {
+			l.floor = max(l.floor, ms+1)
+		}
+		tail := [8]byte(l.order[0].uuid[8:])
+		if l.index[tail] == l.first {
+			delete(l.index, tail)
+		}
+		l.order, l.first = l.order[1:], l.first+1
+	}
+}
+
+func (l *supersededRoots) find(tail [8]byte, since int64) (*supersededRoot, bool) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if i, ok := l.index[tail]; ok {
+		r := l.order[i-l.first]
+		return &r, true
+	}
+	return nil, l.floor <= since
+}
+
+// scanSuperseded reads the end of the journal for roots superseded since since: what a restart or the
+// bound dropped from memory. known reports that the part it read reaches back that far.
+func (s *Store) scanSuperseded(tail [8]byte, since int64) (*supersededRoot, bool) {
+	l, j := &s.superseded, s.journal
+	l.scanMu.Lock()
+	defer l.scanMu.Unlock()
+	if r, known := l.find(tail, since); r != nil || known {
+		return r, known // another request read it meanwhile
+	}
+	l.mu.Lock()
+	seen := l.reach != 0 && l.floor <= l.reach
+	l.mu.Unlock()
+	if seen || j == nil || j.group != nil || j.log == nil {
+		return nil, false
+	}
+	l.scans++
+	end := j.end.Load()
+	start, seq, ok := journalFrameFrom(j.log, max(0, end-supersededScanBytes), end)
+	if !ok {
+		return nil, false
+	}
+	var got []supersededRoot
+	var hit *supersededRoot
+	// covers is a time after the first frame's commit: every root minted later is in the part read.
+	// Only a UUID minted for the frame that holds it tells the time (a restored root has an old one):
+	// an archived version's ID, or the root an append gives a live key. The slack is for its commit.
+	covers := int64(math.MaxInt64)
+	if start == 0 {
+		covers = 1
+	}
+	witness := func(id string) {
+		if covers == math.MaxInt64 {
+			if u, ok := nsParseUUID(id); ok && u[6]>>4 == 7 {
+				covers = int64(binary.BigEndian.Uint64(u[:])>>16) + time.Minute.Milliseconds()
+			}
+		}
+	}
+	live := map[string]*supersededRoot{} // each key's current root, nil without a receipt
+	put := func(p *journalPutPayloadV2, archived bool) {
+		ck := nsKey(p.Bucket, p.Key)
+		if prev, ok := live[ck]; archived {
+			witness(p.Previous.VersionID)
+		} else if ok { // an append
+			witness(p.ManifestUUID)
+			if prev != nil {
+				got = append(got, *prev)
+				if [8]byte(prev.uuid[8:]) == tail {
+					hit = prev
+				}
+			}
+		}
+		live[ck] = nil
+		if r, ok := newSupersededRoot(p.ManifestUUID, p.ETag, p.ContentType, p.Size); ok {
+			live[ck] = &r
+		}
+	}
+	sc, applyErr, err := scanJournalRange(j.log, start, end, seq-1, false, func(rec journalRecord) (err error) {
+		switch rec.recType {
+		case recordTypePutObjectRootV2:
+			var p journalPutPayloadV2
+			if journalIsBinPut(rec.payload) {
+				_, err = decodeJournalBinPut(rec.payload, &p)
+			} else {
+				p, err = decodePutV2JSON(rec.payload, nil)
+			}
+			if err == nil {
+				put(&p, p.Previous != nil)
+			}
+		case recordTypeCompleteMultipartUploadV2:
+			var p journalCompleteMultipartPayloadV2
+			if err = json.Unmarshal(rec.payload, &p); err == nil {
+				delete(live, nsKey(p.Bucket, p.Key))
+				put(&journalPutPayloadV2{Bucket: p.Bucket, Key: p.Key, ManifestUUID: p.ManifestUUID, ETag: p.ETag,
+					ContentType: p.ContentType, Size: p.Size, Previous: p.Previous}, p.Previous != nil)
+			}
+		case recordTypeDeleteObjectRootV2:
+			var p journalDeleteObjectPayloadV2
+			if bytes.HasPrefix(rec.payload, []byte(journalBinDelete)) {
+				_, err = decodeJournalBinDeleteTo(rec.payload, &p, nil, nil)
+			} else {
+				p, err = decodeDeleteV2JSON(rec.payload, nil)
+			}
+			if err == nil {
+				witness(p.Archived.VersionID)
+				delete(live, nsKey(p.Bucket, p.Key))
+			}
+		}
+		return err
+	})
+	if err != nil || applyErr != nil || sc.Damage != nil {
+		return nil, false
+	}
+	// Keep what was read, in front of anything committed since.
+	l.mu.Lock()
+	read := map[[16]byte]bool{}
+	for i := range got {
+		read[got[i].uuid] = true
+	}
+	for _, r := range l.order {
+		if !read[r.uuid] {
+			got = append(got, r)
+		}
+	}
+	l.order, l.first, l.index, l.floor, l.reach = nil, 0, nil, covers, covers
+	for _, r := range got {
+		l.push(r)
+	}
+	l.mu.Unlock()
+	return hit, hit != nil || covers <= since
+}
+
+// journalFrameFrom returns the first whole frame at or after from, and its sequence.
+func journalFrameFrom(f io.ReaderAt, from, end int64) (off int64, seq uint64, ok bool) {
+	if from <= 0 {
+		return 0, 1, true
+	}
+	var buf []byte
+	b := make([]byte, 256<<10)
+	for from+journalHeaderSize <= end {
+		n := int(min(int64(len(b)), end-from))
+		if _, err := f.ReadAt(b[:n], from); err != nil && err != io.EOF {
+			return 0, 0, false
+		}
+		for i := 0; i+journalHeaderSize <= n; i++ {
+			k := bytes.Index(b[i:n], []byte(journalMagic))
+			if k < 0 || i+k+journalHeaderSize > n {
+				break
+			}
+			i += k
+			plen := int64(binary.BigEndian.Uint32(b[i+16:]))
+			if seq, ok, _, err := journalFrameAt(f, from+int64(i), end, plen, &buf); err != nil {
+				return 0, 0, false
+			} else if ok {
+				return from + int64(i), seq, true
+			}
+		}
+		from += int64(n - journalHeaderSize + 1)
+	}
+	return 0, 0, false
+}
+
+// keepReceipts drops from a prune selection the rows whose receipt must outlive now, in place.
+func keepReceipts(rows []*historyVersionEntry, now time.Time) (selected []*historyVersionEntry, kept int) {
+	since := now.Add(-operationRetention).UnixMilli()
+	selected = rows[:0]
+	for _, e := range rows {
+		if operationMarked(e.manifestUUID, since) != operationNone || operationMarked(e.versionID, since) != operationNone {
+			kept++
+			continue
+		}
+		selected = append(selected, e)
+	}
+	return selected, kept
+}
+
+// receiptMatches checks a repeated request against the version it committed: length, MD5 when the
+// caller has it, content type and, while the manifest is retained, metadata.
+func (s *Store) receiptMatches(rec *operationReceipt, size int64, etag, contentType string, metadata map[string]string) error {
+	if rec.deleted || rec.size != size || !strings.EqualFold(rec.etag, etag) || rec.contentType != contentType {
+		return errOperationMismatch
+	}
+	if rec.retained {
+		man, err := s.readVerifiedManifest(rec.uuid, rec.manSHA)
+		if err != nil {
+			return err
+		}
+		if !slices.Equal(man.Metadata, sortedMetadataKV(metadata)) {
+			return errOperationMismatch
+		}
+	}
+	return nil
+}
+
+// drainReceiptBody reads a repeated request's body without storing it, checks the claims made about it and
+// returns its length, SHA-256 and MD5.
+func drainReceiptBody(body io.Reader, check payloadCheck) (n int64, sum [32]byte, m [md5.Size]byte, err error) {
+	h, mh := sha256.New(), md5.New() //nolint:gosec // S3-compatible ETag, not a security use of MD5.
+	ws := []io.Writer{h, mh}
+	ck := check.checksumHash(true)
+	if ck != nil {
+		ws = append(ws, ck)
+	}
+	if n, err = io.Copy(io.MultiWriter(ws...), body); err != nil {
+		return n, sum, m, err
+	}
+	h.Sum(sum[:0])
+	mh.Sum(m[:0])
+	return n, sum, m, check.verify(sum, m, check.checksumSum(ck, sum))
+}
+
+// operationErrorCode is the S3 error code of an operation's own refusals, or "".
+func operationErrorCode(err error) string {
+	switch {
+	case errors.Is(err, errOperationID):
+		return "InvalidArgument"
+	case errors.Is(err, errOperationMismatch):
+		return "IdempotencyParameterMismatch" // S3's name for it (RenameObject's client token)
+	case errors.Is(err, errOperationUnavailable):
+		return "OperationReceiptUnavailable"
+	}
+	return ""
+}
+
+// operationUnsupported reports a request that carries an operation ID but is not a mutation that keeps one.
+func operationUnsupported(r *http.Request, supported bool) bool {
+	return !supported && r.Method != http.MethodGet && r.Method != http.MethodHead && len(r.Header.Values(operationIDHeader)) > 0
+}
+
+// replayPut checks a PutObject whose operation was applied before against what it committed.
+func (srv *Server) replayPut(w http.ResponseWriter, r *http.Request, rec *operationReceipt, check payloadCheck, contentType string, metadata map[string]string) error {
+	n, _, m, err := drainReceiptBody(bodyReader{http.MaxBytesReader(w, r.Body, maxStreamedBodySize)}, check)
+	if err != nil {
+		return err
+	}
+	return srv.store.receiptMatches(rec, n, hex.EncodeToString(m[:]), contentType, metadata)
+}
+
+// replayAppend checks an append whose operation was applied before against the bytes that version, or
+// the one that grew from it, holds at the offset.
+func (s *Store) replayAppend(req appendRequest, body io.Reader, rec *operationReceipt) (*objectEntry, error) {
+	n, sum, _, err := drainReceiptBody(body, req.check)
+	if err != nil {
+		return nil, err
+	}
+	if rec.deleted || req.off+n != rec.size {
+		return nil, errOperationMismatch
+	}
+	id, manSHA, size := rec.uuid, rec.manSHA, rec.size
+	if !rec.retained {
+		// Appends replaced it. Their last root is the first version archived since, else the current one.
+		at := rec.committed()
+		s.mu.Lock()
+		cur, err := s.objFind(req.bucket, req.key)
+		rows, herr := s.histFind(req.bucket, req.key)
+		s.mu.Unlock()
+		if err = cmp.Or(err, herr); err != nil {
+			return nil, err
+		}
+		size = 0
+		if i := slices.IndexFunc(rows, func(e *historyVersionEntry) bool { return !e.archivedAt.Before(at) }); i >= 0 {
+			id, manSHA, size = rows[i].manifestUUID, rows[i].manifestSHA256, rows[i].size
+		} else if cur != nil {
+			id, manSHA, size = cur.manifestUUID, cur.manifestSHA256, cur.size
+		}
+	}
+	if size >= rec.size && n > 0 {
+		man, err := s.readVerifiedManifest(id, manSHA)
+		if err != nil {
+			return nil, err
+		}
+		sm, err := newServedManifest(man, manSHA)
+		if err != nil {
+			return nil, err
+		}
+		h := sha256.New()
+		if err := s.eachServed(sm, req.off, rec.size, func(b []byte) { h.Write(b) }); err != nil {
+			return nil, err
+		}
+		if [32]byte(h.Sum(nil)) != sum {
+			return nil, errOperationMismatch
+		}
+	}
+	return &objectEntry{manifestUUID: rec.uuid, manifestSHA256: rec.manSHA, etag: rec.etag, size: rec.size, contentType: rec.contentType}, nil
+}
+
+// operationStatus is the body of GET zeros3OperationPath?bucket=&key=&id=[&copy-source=].
+type operationStatus struct {
+	Bucket      string `json:"bucket"`
+	Key         string `json:"key"`
+	OperationID string `json:"operation_id"`
+	// State is "applied"; "in-progress" (an attempt runs here now); "not-applied" (no attempt was applied so
+	// far, and one may still be sent); or "unknown".
+	State       string     `json:"state"`
+	Deleted     bool       `json:"deleted,omitempty"` // the operation deleted the version described
+	VersionID   string     `json:"version_id,omitempty"`
+	ETag        string     `json:"etag,omitempty"`
+	Size        int64      `json:"size,omitempty"`
+	ContentType string     `json:"content_type,omitempty"`
+	CommittedAt *time.Time `json:"committed_at,omitempty"`
+}
+
+func (srv *Server) handleOperationStatus(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	bucket, key, id, scope := q.Get("bucket"), q.Get("key"), q.Get("id"), ""
+	if bucket == "" || key == "" {
+		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "bucket and key query parameters are required")
+		return
+	}
+	if src := q.Get("copy-source"); src != "" {
+		sb, sk, err := parseCopySource(src)
+		if err != nil {
+			writeSyncError(w, http.StatusBadRequest, "InvalidArgument", err.Error())
+			return
+		}
+		scope = operationCopyScope(sb, sk)
+	}
+	op, err := srv.store.newOperation(bucket, key, scope, id)
+	if err != nil {
+		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", err.Error())
+		return
+	}
+	st := operationStatus{Bucket: bucket, Key: key, OperationID: id}
+	// Looked at before the namespace: an attempt that starts later was not applied when this was asked.
+	_, busy := srv.store.appendIDs.Load(op.tail)
+	rec, known, err := srv.store.findReceipt(op, -1)
+	switch {
+	case err != nil:
+		writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
+		return
+	case rec == nil && busy:
+		st.State = "in-progress"
+	case rec == nil && (!known || op.expired() || srv.store.sharedOpen): // a read-only view may be behind its writer
+		st.State = operationUnknown
+	case rec == nil:
+		st.State = operationNotApplied
+	default:
+		at := rec.committed()
+		st.State, st.Deleted, st.VersionID, st.ETag, st.Size, st.ContentType, st.CommittedAt =
+			operationApplied, rec.deleted, rec.uuid, rec.etag, rec.size, rec.contentType, &at
+	}
+	writeSyncJSON(w, http.StatusOK, st)
+}
+
+func operationCopyScope(bucket, key string) string { return "copy\x00" + bucket + "\x00" + key }
+
+// replayCommit checks a native commit whose operation was applied before.
+func (s *Store) replayCommit(req syncCommitRequest, rec *operationReceipt) error {
+	var size int64
+	for _, c := range req.Chunks {
+		size += c.Length
+	}
+	if err := s.receiptMatches(rec, size, rec.etag, cmp.Or(req.ContentType, "application/octet-stream"), req.Metadata); err != nil || !rec.retained {
+		return err
+	}
+	man, err := s.readVerifiedManifest(rec.uuid, rec.manSHA)
+	if err != nil {
+		return err
+	}
+	if !slices.EqualFunc(man.Chunks, req.Chunks, func(a chunkRef, b syncChunkDescriptor) bool {
+		return a.Length == b.Length && strings.EqualFold(a.SHA256, b.SHA256)
+	}) {
+		return errOperationMismatch
+	}
+	return nil
 }
 
 // writeObjectHeaders sets every header a GET/HEAD response shares: cached
@@ -41501,11 +42446,27 @@ func (srv *Server) handleHeadObject(w http.ResponseWriter, r *http.Request, buck
 	}
 }
 
-func (srv *Server) handleDeleteObject(w http.ResponseWriter, bucket, key string) {
-	err := srv.store.DeleteObject(bucket, key)
-	if errors.Is(err, syscall.ENOSPC) && srv.store.releaseBallast("a delete met a full filesystem") {
-		err = srv.store.DeleteObject(bucket, key)
+func (srv *Server) handleDeleteObject(w http.ResponseWriter, r *http.Request, bucket, key string) {
+	op, err := srv.requestOperation(r, bucket, key, "")
+	defer op.end()
+	var rec *operationReceipt
+	if err == nil {
+		rec, err = op.begin(-1)
 	}
+	if err == nil && rec != nil && !rec.deleted {
+		err = errOperationMismatch
+	}
+	if err == nil && rec == nil {
+		var existed bool
+		existed, err = srv.store.deleteObject(bucket, key, op)
+		if errors.Is(err, syscall.ENOSPC) && srv.store.releaseBallast("a delete met a full filesystem") {
+			existed, err = srv.store.deleteObject(bucket, key, op)
+		}
+		if err == nil {
+			op.done(existed)
+		}
+	}
+	op.header(w, err)
 	if err != nil {
 		writeBucketOrInternalError(w, err, "/"+bucket+"/"+key)
 		return
@@ -42130,6 +43091,8 @@ type CopyObjectRequest struct {
 	// means unconditional, exactly like an ordinary copy today.
 	SrcIfMatchETag     string
 	SrcIfNoneMatchETag string
+
+	op *operation
 }
 
 // CopyObject publishes a new root at (DstBucket,DstKey) that reconstructs
@@ -42199,6 +43162,7 @@ func (s *Store) CopyObject(req CopyObjectRequest) (*objectEntry, manifestV1, err
 	dstMan := srcMan
 	dstMan.ManifestUUID = newUUIDv7()
 	dstMan.VersionID = dstMan.ManifestUUID
+	req.op.stamp(&dstMan, operationRoot)
 	dstMan.CreatedAt = time.Now().UTC()
 	if req.Directive == metadataDirectiveReplace {
 		dstMan.ContentType = req.ContentType
@@ -42358,7 +43322,31 @@ func (srv *Server) handleCopyObject(w http.ResponseWriter, r *http.Request, dstB
 		}
 	}
 
-	entry, man, err := srv.store.CopyObject(req)
+	op, err := srv.requestOperation(r, dstBucket, dstKey, operationCopyScope(srcBucket, srcKey))
+	defer op.end()
+	var rec *operationReceipt
+	if err == nil {
+		rec, err = op.begin(-1)
+	}
+	if err == nil && rec != nil {
+		if directive == metadataDirectiveReplace {
+			err = srv.store.receiptMatches(rec, rec.size, rec.etag, req.ContentType, req.Metadata)
+		}
+		if err == nil {
+			op.header(w, nil)
+			writeXML(w, http.StatusOK, copyObjectResult{ETag: `"` + rec.etag + `"`, LastModified: iso8601(rec.committed())})
+			return
+		}
+	}
+	var entry *objectEntry
+	var man manifestV1
+	if err == nil {
+		req.op = op
+		if entry, man, err = srv.store.CopyObject(req); err == nil {
+			op.done(true)
+		}
+	}
+	op.header(w, err)
 	if err != nil {
 		switch {
 		case errors.Is(err, errNoSuchDestinationBucket):
@@ -43831,12 +44819,12 @@ func buildManifestV1FromRefs(refs []chunkRef, total int64, objSHA [32]byte, etag
 // why this never re-chunks by naively concatenating each part's own,
 // independently-computed chunk list.
 func (s *Store) CompleteMultipartUpload(bucket, key, uploadID string, requested []completedPart) (*objectEntry, manifestV1, error) {
-	return s.completeMultipartUpload(bucket, key, uploadID, requested, payloadCheck{})
+	return s.completeMultipartUpload(bucket, key, uploadID, requested, payloadCheck{}, nil)
 }
 
 // completeMultipartUpload also verifies object, a full-object checksum claim,
 // against the assembled bytes before anything is published.
-func (s *Store) completeMultipartUpload(bucket, key, uploadID string, requested []completedPart, object payloadCheck) (*objectEntry, manifestV1, error) {
+func (s *Store) completeMultipartUpload(bucket, key, uploadID string, requested []completedPart, object payloadCheck, op *operation) (*objectEntry, manifestV1, error) {
 	if len(requested) == 0 {
 		return nil, manifestV1{}, errEmptyCompletionPartList
 	}
@@ -43920,6 +44908,7 @@ func (s *Store) completeMultipartUpload(bucket, key, uploadID string, requested 
 		return nil, manifestV1{}, err
 	}
 	man := buildManifestV1FromRefs(ing.chunks, ing.size, ing.objSHA256, etag, contentType, metadata)
+	op.stamp(&man, operationRoot)
 	entry, _, err := s.publish(publicationIntent{bucket: bucket, key: key, upload: uploadID, man: man,
 		prepare: func() { s.maybeBuildRep(man) }})
 	if err != nil {
@@ -44340,7 +45329,29 @@ func (srv *Server) handleCompleteMultipartUpload(w http.ResponseWriter, r *http.
 	for i, p := range reqXML.Part {
 		parts[i] = completedPart{PartNumber: p.PartNumber, ETag: p.ETag}
 	}
-	entry, _, err := srv.store.completeMultipartUpload(bucket, key, uploadID, parts, object)
+	op, err := srv.requestOperation(r, bucket, key, "")
+	defer op.end()
+	var rec *operationReceipt
+	if err == nil {
+		rec, err = op.begin(-1)
+	}
+	var entry *objectEntry
+	if err == nil && rec != nil {
+		// The upload is gone. Its parts named the object: their ETags give the object's.
+		listed := make([]*multipartPart, len(parts))
+		for i, p := range parts {
+			listed[i] = &multipartPart{partNumber: p.PartNumber, etag: strings.Trim(p.ETag, `"`)}
+		}
+		if etag, eerr := multipartETag(listed); eerr != nil || etag != rec.etag || rec.deleted {
+			err = errOperationMismatch
+		}
+		entry = &objectEntry{etag: rec.etag}
+	} else if err == nil {
+		if entry, _, err = srv.store.completeMultipartUpload(bucket, key, uploadID, parts, object, op); err == nil {
+			op.done(true)
+		}
+	}
+	op.header(w, err)
 	if err != nil {
 		var ae *authError
 		switch {
@@ -60849,17 +61860,22 @@ type appendClient struct {
 	cfg  syncClientConfig
 	size int64  // the object's current size
 	etag string // and ETag; "" while it does not exist
-	run  string // random prefix of this run's append ids
+	run  string // random prefix of this run's append ids; with receipts the first batch's operation ID
 	n    int64
 	// window is how many appends the server takes ahead of their turn (0: none).
 	window int
-	last   *appendPart // the append that made the object what size and etag say, if one of this run did
+	// receipts: the server keeps operation receipts (section 10a-ter), and an append with none beside it is an operation.
+	receipts bool
+	replayed int64
+	last     *appendPart // the append that made the object what size and etag say, if one of this run did
 }
 
 // appendPart is one append of a run.
 type appendPart struct {
 	off  int64
-	id   string
+	id   string // append ID, or operation ID when op
+	op   bool
+	lost bool // the last attempt got no reply
 	b    []byte
 	h    map[string]string
 	etag string
@@ -60876,7 +61892,10 @@ func newAppendClient(ctx context.Context, cfg syncClientConfig) (*appendClient, 
 	if !d.AppendWriteOffset {
 		return nil, errors.New("the server does not announce appends (append_write_offset); it would replace the object, so nothing was sent")
 	}
-	c := &appendClient{cfg: cfg, run: newUUIDv7(), window: d.AppendWindow}
+	c := &appendClient{cfg: cfg, run: cmp.Or(cfg.OperationID, newUUIDv7()), window: d.AppendWindow, receipts: d.OperationWindow > 0}
+	if cfg.OperationID != "" && !c.receipts {
+		return nil, errNoOperations
+	}
 	resp, _, err := cfg.signAndDo(ctx, http.MethodHead, syncObjectPath(cfg.Bucket, cfg.Key), nil, nil)
 	if err != nil {
 		return nil, err
@@ -60894,11 +61913,47 @@ func newAppendClient(ctx context.Context, cfg syncClientConfig) (*appendClient, 
 	return c, nil
 }
 
-// append adds b durably. A lost reply is settled by sending the same request
-// again: the offset admits it once, and its id finds it when it was applied.
-// append adds b and waits for the reply.
+// batchOperationID is the operation ID of batch n (from 1) of the append that id names: id itself, then
+// IDs of the same time derived from it, so that a later run sends every batch under the ID it had.
+func batchOperationID(id string, n int64) string {
+	u, ok := nsParseUUID(id)
+	if n == 1 || !ok {
+		return id
+	}
+	sum := sha256.Sum256(fmt.Appendf(nil, "zeros3/append-batch\x00%s\x00%d", id, n))
+	copy(u[8:], sum[:8])
+	u[8] = u[8]&0x3f | 0x80
+	return string(nsAppendUUID(nil, u[:]))
+}
+
+// resume looks for the first batch, of n bytes, of an append that an earlier run began under the same
+// operation ID, and continues from where that run did: its applied batches are then replayed.
+func (c *appendClient) resume(ctx context.Context, n int) error {
+	st, err := fetchOperationStatus(ctx, c.cfg, c.run)
+	if err != nil {
+		return err
+	}
+	switch st.State {
+	case operationApplied:
+		c.size = st.Size - int64(n)
+		if c.size < 0 || st.Deleted {
+			return errOperationMismatch
+		}
+		return nil
+	case operationNotApplied:
+		return nil
+	}
+	return fmt.Errorf("the server cannot tell whether operation %s was applied (%s): nothing was sent", c.run, st.State)
+}
+
+// append adds b durably and waits for the reply. A lost one is settled by sending the same
+// request again: the offset admits it once, and its id finds it when it was applied.
 func (c *appendClient) append(ctx context.Context, b []byte) error {
-	p := c.part(c.size, b, nil)
+	op := ""
+	if c.receipts {
+		op = batchOperationID(c.run, c.n+1)
+	}
+	p := c.part(c.size, b, nil, op)
 	if c.post(ctx, p); p.err != nil {
 		return p.err
 	}
@@ -60911,11 +61966,18 @@ func (c *appendClient) settled(p *appendPart) {
 }
 
 // part is the append of b at off. Without prev it is conditional on the object the
-// client knows; with prev, on that append being the one before it.
-func (c *appendClient) part(off int64, b []byte, prev *appendPart) *appendPart {
+// client knows; with prev, on that append being the one before it. op, unless "", is its
+// operation ID; such an append takes no prev.
+func (c *appendClient) part(off int64, b []byte, prev *appendPart, op string) *appendPart {
 	c.n++
-	p := &appendPart{off: off, id: fmt.Sprintf("%s-%d", c.run, c.n), b: b}
-	h := map[string]string{appendOffsetHeader: strconv.FormatInt(off, 10), appendIDHeader: p.id}
+	p := &appendPart{off: off, id: op, b: b, op: op != ""}
+	h := map[string]string{appendOffsetHeader: strconv.FormatInt(off, 10)}
+	if p.op {
+		h[operationIDHeader] = op
+	} else {
+		p.id = fmt.Sprintf("%s-%d", c.run, c.n)
+		h[appendIDHeader] = p.id
+	}
 	switch {
 	case prev != nil:
 		h[appendAfterHeader] = fmt.Sprintf("%d %s", prev.off, prev.id)
@@ -60934,9 +61996,14 @@ func (c *appendClient) part(off int64, b []byte, prev *appendPart) *appendPart {
 func (c *appendClient) post(ctx context.Context, p *appendPart) {
 	q := url.Values{"bucket": {c.cfg.Bucket}, "key": {c.cfg.Key}}
 	resp, body, err := c.cfg.signAndDo(ctx, http.MethodPut, zeros3AppendPath+"?"+strings.ReplaceAll(q.Encode(), "+", "%20"), p.b, p.h)
+	if p.lost = err != nil; !p.lost && resp.Header.Get(operationHeader) == operationReplayed {
+		c.replayed++ // one operation is under way at a time
+	}
 	switch {
 	case err != nil:
 		p.err = fmt.Errorf("append at %d: outcome unknown (no reply): %w", p.off, err)
+	case resp.StatusCode != http.StatusOK && resp.Header.Get(operationHeader) == operationNotApplied:
+		p.err = fmt.Errorf("append at %d refused, and this batch was not applied: %d %s", p.off, resp.StatusCode, body)
 	case resp.StatusCode != http.StatusOK:
 		// After a lost reply this also means that somebody else changed the object since.
 		p.err = fmt.Errorf("append at %d refused: %d %s (an attempt whose reply was lost may have been applied: check the object's size)", p.off, resp.StatusCode, body)
@@ -60993,7 +62060,11 @@ func (c *appendClient) stream(ctx context.Context, in io.Reader, batch int) erro
 			if window == 1 {
 				prev = nil // the server may not know X-Zeros3-Append-After
 			}
-			p := c.part(next, buf[:n:n], prev)
+			op := ""
+			if c.receipts && len(out) == 0 && (window == 1 || n == len(buf)) {
+				op, prev = newUUIDv7(), nil // nothing to share a commit with; a new ID each time, as they expire
+			}
+			p := c.part(next, buf[:n:n], prev, op)
 			buf, next = buf[n:], next+int64(n)
 			out, busy = append(out, p), busy+1
 			go func() { c.post(ctx, p); acks <- p }()
@@ -61035,6 +62106,15 @@ func (c *appendClient) stream(ctx context.Context, in io.Reader, batch int) erro
 func (c *appendClient) resolve(ctx context.Context, parts []*appendPart) error {
 	most := 2*len(parts) + 3
 	for tries := 0; len(parts) > 0; tries++ {
+		if p := parts[0]; p.op { // its receipt tells, whatever became of the object
+			if c.post(ctx, p); p.err == nil {
+				c.settled(p)
+				parts = parts[1:]
+			} else if !p.lost || tries > most || !peerBackoff(ctx, 1) {
+				return p.err
+			}
+			continue
+		}
 		resp, _, err := c.cfg.signAndDo(ctx, http.MethodHead, syncObjectPath(c.cfg.Bucket, c.cfg.Key), nil, nil)
 		if err != nil {
 			return parts[0].err
@@ -61068,6 +62148,7 @@ func runAppend(args []string) {
 	endpoint, accessKey, secretKey, region := snapshotClientFlags(fs)
 	batch := fs.Int("batch-bytes", 256<<10, "most bytes one append carries")
 	contentType := fs.String("content-type", "", "content type of an object this creates")
+	operation := fs.String("operation-id", "", operationIDUsage+"; use the same FILE and -batch-bytes")
 	fs.Parse(args)
 	applyCredentialEnvFallback(fs, accessKey, secretKey, region)
 	fail := func(err error) {
@@ -61090,15 +62171,87 @@ func runAppend(args []string) {
 	}
 	ctx := context.Background()
 	c, err := newAppendClient(ctx, syncClientConfig{Endpoint: *endpoint, Bucket: bucket, Key: key, Region: *region, ContentType: *contentType,
-		Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}})
+		Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}, OperationID: *operation})
 	if err != nil {
 		fail(err)
 	}
-	from := c.size
-	if err := c.stream(ctx, in, *batch); err != nil {
-		fail(err)
+	from, buf := c.size, make([]byte, *batch)
+	if *operation == "" {
+		if err := c.stream(ctx, in, *batch); err != nil {
+			fail(err)
+		}
+	}
+	for *operation != "" {
+		n, err := io.ReadFull(in, buf) // every run must cut the input alike
+		if n > 0 && c.n == 0 {
+			if err := c.resume(ctx, n); err != nil {
+				fail(err)
+			}
+			from = c.size
+		}
+		if n > 0 {
+			if err := c.append(ctx, buf[:n]); err != nil {
+				fail(err)
+			}
+		}
+		if err == io.EOF || err == io.ErrUnexpectedEOF {
+			break
+		}
+		if err != nil {
+			fail(err)
+		}
 	}
 	fmt.Printf("appended %d bytes to s3://%s/%s in %d requests: size %d, ETag %s\n", c.size-from, bucket, key, c.n, c.size, c.etag)
+	if *operation != "" && c.replayed > 0 {
+		fmt.Printf("%d of the requests were applied by an earlier run of operation %s\n", c.replayed, *operation)
+	}
+}
+
+const operationIDUsage = "UUIDv7 (zeros3 operation new) naming this command: run again with it within 24 hours, what was applied is found, not repeated"
+
+var errNoOperations = errors.New("the server does not announce operation receipts (operation_window_seconds); it would ignore the operation ID, so nothing was sent")
+
+// fetchOperationStatus asks what became of an operation ID at cfg's object.
+func fetchOperationStatus(ctx context.Context, cfg syncClientConfig, id string) (st operationStatus, err error) {
+	q := url.Values{"bucket": {cfg.Bucket}, "key": {cfg.Key}, "id": {id}}
+	resp, body, err := cfg.signAndDo(ctx, http.MethodGet, zeros3OperationPath+"?"+strings.ReplaceAll(q.Encode(), "+", "%20"), nil, nil)
+	if err != nil {
+		return st, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return st, fmt.Errorf("operation status: %d %s", resp.StatusCode, body)
+	}
+	return st, json.Unmarshal(body, &st)
+}
+
+// runOperation implements "zeros3 operation new" and "zeros3 operation status [flags] s3://bucket/key ID".
+func runOperation(args []string) {
+	if len(args) == 1 && args[0] == "new" {
+		fmt.Println(newUUIDv7())
+		return
+	}
+	fs := flag.NewFlagSet("operation status", flag.ExitOnError)
+	endpoint, accessKey, secretKey, region := snapshotClientFlags(fs)
+	if len(args) == 0 || args[0] != "status" {
+		fmt.Fprintln(os.Stderr, "zeros3: operation requires new, or status [flags] s3://bucket/key ID")
+		os.Exit(2)
+	}
+	fs.Parse(args[1:])
+	applyCredentialEnvFallback(fs, accessKey, secretKey, region)
+	bucket, key, err := parseS3URI(fs.Arg(0))
+	if err != nil || fs.NArg() != 2 {
+		fmt.Fprintln(os.Stderr, "zeros3: operation status requires s3://bucket/key and an operation ID")
+		os.Exit(2)
+	}
+	st, err := fetchOperationStatus(context.Background(), syncClientConfig{Endpoint: *endpoint, Bucket: bucket, Key: key, Region: *region,
+		Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}}, fs.Arg(1))
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "zeros3: %v\n", err)
+		os.Exit(1)
+	}
+	enc := json.NewEncoder(os.Stdout)
+	enc.SetIndent("", "  ")
+	_ = enc.Encode(st)
 }
 
 // =============================================================================
@@ -72448,7 +73601,9 @@ const (
 	// zeros3AppendPath (DF143) is PutObject with x-amz-write-offset-bytes for a native client (bucket and key are
 	// query parameters): a server without appends refuses the path, where it would take the S3 form for a replacement.
 	zeros3AppendPath = "/_zeros3/v1/append"
-	zeros3SourcePath = "/_zeros3/v1/source" // DF133: create or adopt an object from a declared source
+	// zeros3OperationPath (DF146) reports what became of an operation ID.
+	zeros3OperationPath = "/_zeros3/v1/operation"
+	zeros3SourcePath    = "/_zeros3/v1/source" // DF133: create or adopt an object from a declared source
 	// zeros3AuthImportBatchPath (DF99) imports several authority closures from one signed aws-chunked stream.
 	zeros3AuthImportBatchPath = "/_zeros3/v1/authority/import-batch"
 	maxAuthCommitHeader       = 32 << 20
@@ -72460,11 +73615,12 @@ const (
 	// '%'/'#'/'?'/Unicode needs no special-casing the way a path *segment*
 	// does, so the M7 raw-path-concatenation bug class cannot occur here
 	// by construction.
-	zeros3SnapshotCreatePath = "/_zeros3/v1/snapshot/create"
-	zeros3SnapshotListPath   = "/_zeros3/v1/snapshot/list"
-	zeros3SnapshotShowPath   = "/_zeros3/v1/snapshot/show"
-	zeros3SnapshotDeletePath = "/_zeros3/v1/snapshot/delete"
-	zeros3SnapshotObjectPath = "/_zeros3/v1/snapshot/object" // M8E-B (section 15i): per-key descriptor for restore
+	zeros3SnapshotCreatePath   = "/_zeros3/v1/snapshot/create"
+	zeros3SnapshotCreateIDPath = "/_zeros3/v1/snapshot/create-id"
+	zeros3SnapshotListPath     = "/_zeros3/v1/snapshot/list"
+	zeros3SnapshotShowPath     = "/_zeros3/v1/snapshot/show"
+	zeros3SnapshotDeletePath   = "/_zeros3/v1/snapshot/delete"
+	zeros3SnapshotObjectPath   = "/_zeros3/v1/snapshot/object" // M8E-B (section 15i): per-key descriptor for restore
 	// FB-02 M-A6: POST opens and DELETE closes one restore session's
 	// decoded snapshot index (snapshotSessionTable).
 	zeros3SnapshotSessionPath = "/_zeros3/v1/snapshot/session"
@@ -72529,6 +73685,11 @@ type syncDiscoveryResponse struct {
 	// AppendWindow (DF147): how many appends of one object a client may have under way, each naming the
 	// one before it in X-Zeros3-Append-After. 0: the server answers an append that comes early with 400.
 	AppendWindow int `json:"append_window,omitempty"`
+	// OperationWindow (DF146) is how long after its mint an operation ID may run or be retried safely.
+	// Absent: the server ignores X-Zeros3-Operation-Id, and a retry may run twice.
+	OperationWindow int `json:"operation_window_seconds,omitempty"`
+	// SnapshotCreateID: snapshots can be created under a caller's ID (zeros3SnapshotCreateIDPath).
+	SnapshotCreateID bool `json:"snapshot_create_id,omitempty"`
 }
 
 // syncChunkDescriptor unambiguously identifies one expected chunk: its
@@ -72625,6 +73786,10 @@ type syncCommitRequest struct {
 	// WitnessSession is the restore's snapshot session (FB-02 M-A6): while it still matches the snapshot
 	// file the read is the session's O(1) check, as a describe naming it; otherwise a full read decides.
 	WitnessSession string `json:"witness_session,omitempty"`
+	// OperationID (DF146, additive) is what X-Zeros3-Operation-Id is on a PUT. Servers advertise it with
+	// operation_window_seconds; older ones ignore the field.
+	OperationID string `json:"operation_id,omitempty"`
+	op          *operation
 }
 
 type syncCommitResponse struct {
@@ -72636,6 +73801,8 @@ type syncCommitResponse struct {
 	// Unchanged reports that an idempotent commit found an equivalent
 	// version and wrote nothing.
 	Unchanged bool `json:"unchanged,omitempty"`
+	// Operation is the outcome of a commit with an OperationID, as X-Zeros3-Operation.
+	Operation string `json:"operation,omitempty"`
 }
 
 // syncIdentity is the one replication equivalence rule (FB-02 M-A5,
@@ -73204,8 +74371,12 @@ func (srv *Server) handleZeroS3Sync(w http.ResponseWriter, r *http.Request, rawP
 		srv.handleSyncChunkUpload(w, strings.TrimPrefix(rawPath, zeros3SyncChunksPrefix), body)
 	case rawPath == zeros3SyncCommitPath && r.Method == http.MethodPost:
 		srv.handleSyncCommit(w, body)
+	case rawPath == zeros3OperationPath && r.Method == http.MethodGet:
+		srv.handleOperationStatus(w, r)
 	case rawPath == zeros3SourcePath && r.Method == http.MethodPost:
 		srv.handleSource(w, r.Context(), body)
+	case rawPath == zeros3SnapshotCreateIDPath && r.Method == http.MethodPost:
+		srv.handleSnapshotCreateID(w, body)
 	case rawPath == zeros3SnapshotCreatePath && r.Method == http.MethodPost:
 		srv.handleSnapshotCreate(w, body)
 	case rawPath == zeros3SnapshotListPath && r.Method == http.MethodGet:
@@ -73840,8 +75011,10 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
 	d.AuthorityImportBatch, d.AuthorityImportBatchBytes = maxAuthImportBatchItems, maxAuthImportBatchBytes
 	d.CommitSnapshotWitness = true
 	d.DeclaredSource = srcVersionAPI
+	d.SnapshotCreateID = true
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	d.AppendWriteOffset, d.AppendWindow = true, appendWindow
+	d.OperationWindow = int(operationWindow / time.Second)
 	writeSyncJSON(w, http.StatusOK, d)
 }
 
@@ -74061,6 +75234,10 @@ func (srv *Server) importAuthorityItem(w http.ResponseWriter, ctx context.Contex
 		// The restore witness (DF100) is checked by ordinary sync commits only; an import refuses it rather
 		// than publish without the check it asks for.
 		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "an authority import does not take a snapshot witness")
+		return
+	}
+	if req.OperationID != "" { // an import is idempotent by content, not by ID
+		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "an authority import does not take an operation ID")
 		return
 	}
 	sha, err := decodeHexSHA256(req.SHA256)
@@ -74542,6 +75719,36 @@ func (srv *Server) commitSyncRequest(w http.ResponseWriter, req syncCommitReques
 		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "bucket and key are required")
 		return
 	}
+	if req.OperationID != "" {
+		var rec *operationReceipt
+		var err error
+		if req.op, err = srv.store.newOperation(req.Bucket, req.Key, "", req.OperationID); err == nil {
+			defer req.op.end()
+			if rec, err = req.op.begin(-1); err == nil && rec != nil {
+				err = srv.store.replayCommit(req, rec)
+			}
+		}
+		if err != nil {
+			req.op.header(w, err)
+			code, status := operationErrorCode(err), http.StatusConflict
+			switch {
+			case errors.Is(err, errSlowDown):
+				code, status = "SlowDown", http.StatusServiceUnavailable
+			case code == "":
+				code, status = "InternalError", http.StatusInternalServerError
+			case errors.Is(err, errOperationID), errors.Is(err, errOperationMismatch):
+				status = http.StatusBadRequest
+			}
+			writeSyncError(w, status, code, err.Error())
+			return
+		}
+		if rec != nil {
+			req.op.header(w, nil)
+			writeSyncJSON(w, http.StatusOK, syncCommitResponse{Bucket: req.Bucket, Key: req.Key, VersionID: rec.uuid,
+				ETag: rec.etag, Size: rec.size, Operation: req.op.outcome})
+			return
+		}
+	}
 	if req.WitnessSnapshot != "" {
 		// DF100: this request was sent after the restore's previous entry finished, so a successful read
 		// here is the snapshot read the sequential restore would have made before this entry.
@@ -74617,6 +75824,7 @@ func (srv *Server) commitSyncManifest(w http.ResponseWriter, req syncCommitReque
 	idempotent := authority || req.IfUnchanged
 	// The conditional check remains at the actual journal commit point.
 	expectAbsent, expectedETag := req.ExpectAbsent, req.ExpectedETag
+	req.op.stamp(&man, operationRoot)
 	intent := publicationIntent{bucket: s3Bucket, key: s3Key, man: man, idempotent: idempotent}
 	intent.check = func(cur *objectEntry, exists bool) error {
 		if expectAbsent {
@@ -74631,6 +75839,13 @@ func (srv *Server) commitSyncManifest(w http.ResponseWriter, req syncCommitReque
 		return nil
 	}
 	entry, unchanged, err := srv.store.publish(intent)
+	if req.op != nil {
+		if err == nil {
+			req.op.done(!unchanged)
+		}
+		req.op.header(w, err)
+		ack.Operation = req.op.outcome
+	}
 	if err != nil {
 		switch {
 		case errors.Is(err, errNoSuchBucket):
@@ -74651,7 +75866,7 @@ func (srv *Server) commitSyncManifest(w http.ResponseWriter, req syncCommitReque
 	}
 	fireTestHook(hookAfterAck)
 	return syncCommitResponse{
-		Bucket: s3Bucket, Key: s3Key, VersionID: entry.manifestUUID, ETag: entry.etag, Size: entry.size, Unchanged: unchanged,
+		Bucket: s3Bucket, Key: s3Key, VersionID: entry.manifestUUID, ETag: entry.etag, Size: entry.size, Unchanged: unchanged, Operation: ack.Operation,
 	}, true
 }
 
@@ -75328,6 +76543,69 @@ func (srv *Server) handleSnapshotCreate(w http.ResponseWriter, body []byte) {
 	writeSyncJSON(w, http.StatusOK, summarizeSnapshot(desc))
 }
 
+// Snapshot creation retries have a separate endpoint. Old servers cannot
+// silently ignore the requested ID and publish a second snapshot.
+// The descriptor itself is the durable receipt while it exists. Deletion ends
+// its retry lifetime: an absent ID creates a snapshot only while it is younger
+// than operationWindow, so an old command run again does not bring one back.
+type snapshotCreateIDRequest struct {
+	SnapshotID string `json:"snapshot_id"`
+	Bucket     string `json:"bucket"`
+	Prefix     string `json:"prefix"`
+	RetryOnly  bool   `json:"retry_only,omitempty"`
+}
+
+func validSnapshotRetryID(id string) bool {
+	return validSnapshotID(id) && id[14] == '7' && strings.ContainsRune("89ab", rune(id[19]))
+}
+
+var errSnapshotRetryScope = errors.New("snapshot retry ID already names another scope")
+
+func snapshotRetryScope(sum snapshotSummary, bucket, prefix string) (snapshotSummary, error) {
+	if sum.SourceBucket != bucket || sum.SourcePrefix != prefix {
+		return snapshotSummary{}, errSnapshotRetryScope
+	}
+	return sum, nil
+}
+
+func (srv *Server) handleSnapshotCreateID(w http.ResponseWriter, body []byte) {
+	var req snapshotCreateIDRequest
+	if err := json.Unmarshal(body, &req); err != nil {
+		writeSyncError(w, http.StatusBadRequest, "MalformedRequest", "invalid JSON body")
+		return
+	}
+	if req.Bucket == "" || !validSnapshotRetryID(req.SnapshotID) {
+		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "bucket and canonical UUIDv7 snapshot ID are required")
+		return
+	}
+	prefix := strings.Trim(req.Prefix, "/")
+	sum, err := srv.store.readSnapshotRetry(req.SnapshotID, req.Bucket, prefix)
+	minted, _ := nsParseUUID(req.SnapshotID)
+	expired := int64(binary.BigEndian.Uint64(minted[:])>>16) < time.Now().Add(-operationWindow).UnixMilli()
+	if (req.RetryOnly || expired) && errors.Is(err, errNoSuchSnapshot) {
+		writeSyncError(w, http.StatusConflict, "CommitOutcomeUnknown", "the snapshot receipt is absent; not recreating it")
+		return
+	}
+	if errors.Is(err, errNoSuchSnapshot) {
+		// Capture the namespace outside snapshotMu, preserving existing lock ordering.
+		var entries []snapshotEntryV1
+		if entries, err = srv.store.captureSnapshotEntries(req.Bucket, prefix); err == nil {
+			sum, err = srv.store.publishSnapshotRetry(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion,
+				SnapshotID: req.SnapshotID, CreatedAt: time.Now().UTC(), SourceBucket: req.Bucket, SourcePrefix: prefix, Entries: entries})
+		}
+	}
+	switch {
+	case err == nil:
+		writeSyncJSON(w, http.StatusOK, sum)
+	case errors.Is(err, errSnapshotRetryScope):
+		writeSyncError(w, http.StatusConflict, "SnapshotScopeConflict", err.Error())
+	case errors.Is(err, errNoSuchBucket):
+		writeSyncError(w, http.StatusNotFound, "NoSuchBucket", "the specified bucket does not exist")
+	default:
+		writeSnapshotLookupError(w, err)
+	}
+}
+
 // handleSnapshotList answers A7's `zeros3 snapshot list`: every valid
 // snapshot's summary, ID-ordered (chronological, since snapshot IDs are
 // UUIDv7). Per listSnapshots' own doc comment, a corrupt entry anywhere
@@ -75821,6 +77099,11 @@ type syncClientConfig struct {
 	// same. An explicit value is validated by validateWorkers (see
 	// resolveTransferWorkers) wherever it is actually used.
 	Workers int
+
+	// OperationID names a sync's commit (DF146): the same sync run again with it finds what this one did.
+	// operations: the destination keeps receipts, so every commit gets an ID and a lost reply is asked for again.
+	OperationID string
+	operations  bool
 }
 
 func (cfg syncClientConfig) client() *http.Client {
@@ -76730,8 +78013,13 @@ func commitSyncObject(cfg syncClientConfig, plan syncPlan, pre syncPrecondition)
 	if contentType == "" {
 		contentType = "application/octet-stream"
 	}
+	id := cfg.OperationID
+	if id == "" && cfg.operations {
+		id = newUUIDv7()
+	}
 	reqBody, err := json.Marshal(syncCommitRequest{
-		Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
+		OperationID: id,
+		Protocol:    zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
 		Bucket: cfg.Bucket, Key: cfg.Key, ContentType: contentType, Metadata: cfg.Metadata,
 		Chunks: chunks, ExpectAbsent: pre.expectAbsent, ExpectedETag: pre.expectedETag, IfUnchanged: pre.ifUnchanged,
 		WitnessSnapshot: pre.witness, WitnessSession: pre.session,
@@ -76739,10 +78027,21 @@ func commitSyncObject(cfg syncClientConfig, plan syncPlan, pre syncPrecondition)
 	if err != nil {
 		return syncCommitResponse{}, err
 	}
-	resp, body, err := cfg.signAndDo(context.Background(), http.MethodPost, zeros3SyncCommitPath, reqBody, map[string]string{"Content-Type": "application/json"})
+	var resp *http.Response
+	var body []byte
+	for attempt := 1; ; attempt++ {
+		resp, body, err = cfg.signAndDo(context.Background(), http.MethodPost, zeros3SyncCommitPath, reqBody, map[string]string{"Content-Type": "application/json"})
+		// With an ID a request whose reply was lost is safe to send again: the server knows what became of it.
+		if err == nil && !peerGatewayStatus(resp.StatusCode) || id == "" || attempt == peerAttempts || !peerBackoff(context.Background(), attempt) {
+			break
+		}
+	}
 	if err != nil {
 		if cr, ok := reconcileSyncCommit(cfg, chunks, contentType, pre); ok {
 			return cr, nil
+		}
+		if id != "" {
+			err = fmt.Errorf("operation %s: %w", id, err)
 		}
 		return syncCommitResponse{}, fmt.Errorf("%w: %w", errSyncCommitUnknown, err)
 	}
@@ -76923,6 +78222,10 @@ func syncFile(cfg syncClientConfig) (syncStats, error) {
 		// speaks; a whole-object PUT without the conflict precondition is not a fallback for that.
 		return syncStats{}, fmt.Errorf("sync: %w", derr)
 	}
+	cfg.operations = derr == nil && discovery.OperationWindow > 0
+	if cfg.OperationID != "" && !cfg.operations {
+		return syncStats{}, fmt.Errorf("sync: %w", errNoOperations)
+	}
 	if derr != nil {
 		if cfg.Out != nil {
 			fmt.Fprintf(cfg.Out, "zeros3 sync: delta sync unavailable (%v); falling back to a full PutObject\n", derr)
@@ -76975,8 +78278,12 @@ func syncFile(cfg syncClientConfig) (syncStats, error) {
 	}
 
 	pre := syncPrecondition{expectAbsent: !exists, expectedETag: etag}
-	if _, cerr := commitSyncObject(cfg, plan, pre); cerr != nil {
+	committed, cerr := commitSyncObject(cfg, plan, pre)
+	if cerr != nil {
 		return syncStats{}, fmt.Errorf("sync: %w", cerr)
+	}
+	if committed.Operation == operationReplayed && cfg.OperationID != "" && cfg.Out != nil {
+		fmt.Fprintf(cfg.Out, "zeros3 sync: operation %s was applied before, as version %s; nothing was changed\n", cfg.OperationID, committed.VersionID)
 	}
 
 	missingOccur := 0
@@ -78859,6 +80166,7 @@ func runSync(args []string) {
 	region := fs.String("region", defaultRegion, "SigV4 region (default: AWS_REGION)")
 	contentType := fs.String("content-type", "", "Content-Type for the destination object (default: application/octet-stream); ignored for a directory source")
 	workers := fs.Int("workers", defaultTransferWorkers, "maximum concurrent missing-chunk transfers per file (bounded 1..32; bulk transport runs at most 4 batches at once)")
+	operation := fs.String("operation-id", "", operationIDUsage)
 	fs.Parse(args)
 	applyCredentialEnvFallback(fs, accessKey, secretKey, region)
 
@@ -78880,6 +80188,10 @@ func runSync(args []string) {
 	}
 
 	if info.IsDir() {
+		if *operation != "" {
+			fmt.Fprintln(os.Stderr, "zeros3: sync: -operation-id names the sync of one file, not of a directory")
+			os.Exit(2)
+		}
 		bucket, prefix, perr := parseS3DirURI(rest[1])
 		if perr != nil {
 			fmt.Fprintf(os.Stderr, "zeros3: %v\n", perr)
@@ -78912,6 +80224,7 @@ func runSync(args []string) {
 		ContentType: *contentType,
 		Out:         os.Stdout,
 		Workers:     *workers,
+		OperationID: *operation,
 	})
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "zeros3: sync failed: %v\n", err)
@@ -79879,6 +81192,7 @@ func replicateChunks(p replicationPlan, native syncStats) (syncStats, error) {
 	destCommitCfg := cfg.Dest
 	destCommitCfg.ContentType = p.desc.ContentType
 	destCommitCfg.Metadata = p.desc.Metadata
+	destCommitCfg.operations = p.destDiscovery.OperationWindow > 0
 	committed, commitErr := commitSyncObject(destCommitCfg, p.plan, p.pre)
 	// A killed fork client may leave a server-side commit in flight. One
 	// equivalent-content recheck closes that resume race, while the retried
@@ -85315,6 +86629,69 @@ func (s *Store) publishSnapshot(d snapshotDescriptorV1) error {
 	return s.publishSnapshotFrame(d.SnapshotID, data)
 }
 
+// A retry acknowledges a live descriptor only after its directory has
+// synced. This also covers a prior publication whose rename was visible
+// but whose directory sync returned an error.
+func (s *Store) readSnapshotRetry(id, bucket, prefix string) (snapshotSummary, error) {
+	if !validSnapshotRetryID(id) {
+		return snapshotSummary{}, errInvalidSnapshot
+	}
+	s.snapshotMu.Lock()
+	defer s.snapshotMu.Unlock()
+	sum, err := s.readSnapshotSummaryLocked(id)
+	if err != nil {
+		return snapshotSummary{}, err
+	}
+	sum, err = snapshotRetryScope(sum, bucket, prefix)
+	if err != nil {
+		return snapshotSummary{}, err
+	}
+	if err = syncDir(filepath.Join(s.root, "snapshots")); err != nil {
+		return snapshotSummary{}, err
+	}
+	return sum, nil
+}
+
+// A concurrent create or import can win while the namespace was captured.
+// Recheck inside the existing publication lock, and never replace a descriptor
+// bearing a caller's ID. The snapshot pages already staged on a losing path
+// are ordinary unreferenced pages, just as on an interrupted publication.
+func (s *Store) publishSnapshotRetry(d snapshotDescriptorV1) (snapshotSummary, error) {
+	if !validSnapshotRetryID(d.SnapshotID) {
+		return snapshotSummary{}, errInvalidSnapshot
+	}
+	data, err := encodeSnapshotDescriptor(d)
+	if err != nil {
+		return snapshotSummary{}, err
+	}
+	if s.writeSnapshotPages {
+		data, err = s.buildSnapshotPages(d, data)
+		if err != nil {
+			return snapshotSummary{}, err
+		}
+	}
+	s.snapshotMu.Lock()
+	defer s.snapshotMu.Unlock()
+	existing, err := s.readSnapshotSummaryLocked(d.SnapshotID)
+	if err == nil {
+		sum, err := snapshotRetryScope(existing, d.SourceBucket, d.SourcePrefix)
+		if err != nil {
+			return snapshotSummary{}, err
+		}
+		if err = syncDir(filepath.Join(s.root, "snapshots")); err != nil {
+			return snapshotSummary{}, err
+		}
+		return sum, nil
+	}
+	if !errors.Is(err, errNoSuchSnapshot) {
+		return snapshotSummary{}, err
+	}
+	if err = s.publishSnapshotFrame(d.SnapshotID, data); err != nil {
+		return snapshotSummary{}, err
+	}
+	return summarizeSnapshot(d), nil
+}
+
 // publishSnapshotFrame is publishSnapshot for an already-encoded, already-
 // validated descriptor frame (bundle import preserves the exact bytes).
 func (s *Store) publishSnapshotFrame(id string, data []byte) error {
@@ -85841,6 +87218,11 @@ func (s *Store) readSnapshotSummary(id string) (snapshotSummary, error) {
 	}
 	s.snapshotMu.RLock()
 	defer s.snapshotMu.RUnlock()
+	return s.readSnapshotSummaryLocked(id)
+}
+
+// Caller holds snapshotMu and has checked ID syntax.
+func (s *Store) readSnapshotSummaryLocked(id string) (snapshotSummary, error) {
 	e, detail, err, derr := s.readSnapshotCatalogEntry(id, s.snapshotPath(id), false, nil, nil, nil, nil)
 	if err != nil {
 		if os.IsNotExist(err) {
@@ -86073,6 +87455,42 @@ func createSnapshotRemote(cfg syncClientConfig, bucket, prefix string) (snapshot
 	return s, nil
 }
 
+// The dedicated route is safe to try on an older release: it cannot invoke
+// legacy random-ID creation. The caller retains id across lost responses.
+func createSnapshotRemoteID(cfg syncClientConfig, bucket, prefix, id string) (snapshotSummary, error) {
+	if !validSnapshotRetryID(id) {
+		return snapshotSummary{}, errInvalidSnapshot
+	}
+	body, err := json.Marshal(snapshotCreateIDRequest{SnapshotID: id, Bucket: bucket, Prefix: prefix})
+	if err != nil {
+		return snapshotSummary{}, err
+	}
+	resp, raw, err := cfg.signAndDo(context.Background(), http.MethodPost, zeros3SnapshotCreateIDPath, body, map[string]string{"Content-Type": "application/json"})
+	if err != nil {
+		// A transport failure may follow durable publication. Retry only
+		// to settle the existing receipt; absence is unknown, never a second create.
+		retryBody, e := json.Marshal(snapshotCreateIDRequest{SnapshotID: id, Bucket: bucket, Prefix: prefix, RetryOnly: true})
+		if e != nil {
+			return snapshotSummary{}, e
+		}
+		resp, raw, err = cfg.signAndDo(context.Background(), http.MethodPost, zeros3SnapshotCreateIDPath, retryBody, map[string]string{"Content-Type": "application/json"})
+	}
+	if err != nil {
+		return snapshotSummary{}, fmt.Errorf("snapshot create ID %s: %w", id, err)
+	}
+	if resp.StatusCode != http.StatusOK {
+		return snapshotSummary{}, fmt.Errorf("snapshot create ID %s failed: status %d: %s", id, resp.StatusCode, raw)
+	}
+	var sum snapshotSummary
+	if err = json.Unmarshal(raw, &sum); err != nil {
+		return snapshotSummary{}, err
+	}
+	if sum.SnapshotID != id || sum.SourceBucket != bucket || sum.SourcePrefix != strings.Trim(prefix, "/") {
+		return snapshotSummary{}, fmt.Errorf("snapshot create response did not match requested ID and scope")
+	}
+	return sum, nil
+}
+
 func listSnapshotsRemote(cfg syncClientConfig) ([]snapshotSummary, error) {
 	resp, body, err := cfg.signAndDo(context.Background(), http.MethodGet, zeros3SnapshotListPath, nil, nil)
 	if err != nil {
@@ -86266,6 +87684,7 @@ func runSnapshotCreate(args []string) {
 	fs := flag.NewFlagSet("snapshot create", flag.ExitOnError)
 	endpoint, accessKey, secretKey, region := snapshotClientFlags(fs)
 	asJSON := fs.Bool("json", false, "emit JSON instead of human-readable text")
+	retryID := fs.String("retry-id", "", "UUIDv7 (zeros3 operation new) that becomes the snapshot's ID: run again with it, the same snapshot is found, not a second one made")
 	fs.Parse(args)
 	applyCredentialEnvFallback(fs, accessKey, secretKey, region)
 
@@ -86280,9 +87699,22 @@ func runSnapshotCreate(args []string) {
 		os.Exit(2)
 	}
 	cfg := syncClientConfig{Endpoint: *endpoint, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}, Region: *region}
-	summary, err := createSnapshotRemote(cfg, bucket, prefix)
+	var summary snapshotSummary
+	if *retryID == "" {
+		if caps, e := discoverZeroS3Sync(cfg); e == nil && caps.SnapshotCreateID {
+			*retryID = newUUIDv7()
+		}
+	}
+	if *retryID != "" {
+		summary, err = createSnapshotRemoteID(cfg, bucket, prefix, *retryID)
+	} else {
+		summary, err = createSnapshotRemote(cfg, bucket, prefix)
+	}
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "zeros3: snapshot create failed: %v\n", err)
+		if *retryID != "" && !strings.Contains(err.Error(), "UnknownOperation") {
+			fmt.Fprintf(os.Stderr, "zeros3: run again with -retry-id %s to find or make that one snapshot\n", *retryID)
+		}
 		os.Exit(1)
 	}
 	if *asJSON {
@@ -86665,6 +88097,7 @@ func (p *restorePrepared) commit(cfg restoreObjectConfig, delivered map[string]b
 	destCommitCfg := cfg.Dest
 	destCommitCfg.ContentType = desc.ContentType
 	destCommitCfg.Metadata = desc.Metadata
+	destCommitCfg.operations = p.destDiscovery.OperationWindow > 0
 	committed, err := commitSyncObject(destCommitCfg, plan, p.pre)
 	if errors.Is(err, errSnapshotWitnessFailed) && p.rewitness != nil {
 		// The snapshot was unreadable when the commit arrived: settle the entry exactly as the
@@ -89995,6 +91428,9 @@ func printPruneHuman(w io.Writer, r HistoryPruneResult) {
 	}
 	fmt.Fprintf(w, "\nkeys matched        %d\nhistorical examined %d\nretained            %d\nselected            %d (%s logical; physical reclaim depends on remaining roots)\n",
 		r.KeysMatched, r.HistoricalExamined, r.HistoricalRetained, r.HistoricalSelected, humanBytes(r.SelectedLogicalBytes))
+	if r.ReceiptsRetained > 0 {
+		fmt.Fprintf(w, "%d more match but carry operation receipts that a retry may still ask for (kept %v)\n", r.ReceiptsRetained, operationRetention)
+	}
 	if r.Applied {
 		fmt.Fprintf(w, "pruned %d history versions in %d journal frames; run `zeros3 gc` to see newly reclaimable storage\n", r.VersionsPruned, r.JournalFrames)
 		return
@@ -133962,7 +135398,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "a2fbba33df573a740aa7ed5b325418d358ef08b9135b88a5ee621680028e70a8"
+const rgProducerSource = "95992ab6c8d10e085e4b00c0bbf9575f6117ce6e78202b0cf7534166d9f3dd98"
 
 // END rgProducerSource
 
@@ -169396,6 +170832,8 @@ func main() {
 		runProbe(args)
 	case "append":
 		runAppend(args)
+	case "operation":
+		runOperation(args)
 	case "doctor":
 		runDoctor(args)
 	case "sync":

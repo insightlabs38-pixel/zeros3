@@ -168,6 +168,16 @@ A server without this support ignores the header and **replaces the object**. Se
 it only to an endpoint known to support it, or use the native path
 (`zeros3 append`, [protocol](./docs/ZEROS3_PROTOCOL.md#append)), which older servers refuse.
 
+### Retrying a write (`x-zeros3-operation-id`)
+
+As in S3, an ordinary PutObject, CopyObject, CompleteMultipartUpload or DeleteObject
+has no idempotency guarantee: a retry whose first reply was lost is a second write, and
+replaces what others wrote in between. A client that sends the ZeroS3 header
+`x-zeros3-operation-id` gets one, for 24 hours
+([protocol](./docs/ZEROS3_PROTOCOL.md#operation-receipts)). S3 has the idea for
+RenameObject only (`x-amz-client-token`), and other servers ignore the header: rely on
+it only if the reply carries `x-zeros3-operation`.
+
 ### GetObject / HeadObject
 
 Supported read preconditions:

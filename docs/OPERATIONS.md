@@ -575,6 +575,9 @@ object instead of one per batch. To keep it cheap:
   version. The journal frame of a superseded append (about 75 bytes) goes when the
   journal history is folded.
 
+- A producer that must survive its own restart passes `-operation-id` (one ID per run,
+  the same input): run again, the command skips the batches that were applied.
+
 ### Retire history
 
 Review retained versions first. If older history is no longer needed, run a
@@ -589,6 +592,11 @@ Apply only after reviewing the plan:
 ```sh
 ./zeros3 versions prune   -store /srv/zeros3   -bucket my-bucket   -keep-last 3   -apply
 ```
+
+A version that carries the receipt of an operation ID
+([protocol](ZEROS3_PROTOCOL.md#operation-receipts)) stays for 24 hours and 15 minutes
+whatever the criteria say, so that a retry finds it. The plan counts such versions as
+`receipts_retained`. Clients that send no operation IDs are not affected.
 
 Pruning removes history roots, not chunk bytes.
 

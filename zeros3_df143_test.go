@@ -791,6 +791,7 @@ type df143Flaky struct {
 	lose  func(n int) bool
 	after func() // runs after a lost append was applied
 	old   bool   // hide the append announcement, as a server without it
+	noOps bool   // hide operation receipts (DF146), as a server without them
 	puts  int
 }
 
@@ -805,6 +806,9 @@ func (f *df143Flaky) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	body := rec.Body.Bytes()
 	if f.old {
 		body = bytes.Replace(body, []byte(`"append_write_offset":true`), []byte(`"append_other":true`), 1)
+	}
+	if f.noOps {
+		body = bytes.Replace(body, []byte(`"operation_window_seconds"`), []byte(`"operation_other"`), 1)
 	}
 	if strings.HasPrefix(r.URL.Path, zeros3AppendPath) {
 		if f.n++; f.lose != nil && f.lose(f.n) {
@@ -832,7 +836,7 @@ func TestDF143AppendClient(t *testing.T) {
 	if err := srv.store.CreateBucket("b"); err != nil {
 		t.Fatal(err)
 	}
-	f := &df143Flaky{h: srv, lose: func(n int) bool { return n%3 != 0 }}
+	f := &df143Flaky{h: srv, noOps: true, lose: func(n int) bool { return n%3 != 0 }}
 	ts := httptest.NewServer(f)
 	defer ts.Close()
 	cfg := syncClientConfig{Endpoint: ts.URL, Bucket: "b", Key: "dir/a log+1", Creds: creds, Region: region, HTTPClient: ts.Client(), ContentType: "text/plain"}
