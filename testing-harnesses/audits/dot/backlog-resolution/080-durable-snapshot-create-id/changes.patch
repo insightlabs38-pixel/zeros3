@@ -1,0 +1,270 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -64836,11 +64836,12 @@
+ 	// '%'/'#'/'?'/Unicode needs no special-casing the way a path *segment*
+ 	// does, so the M7 raw-path-concatenation bug class cannot occur here
+ 	// by construction.
+-	zeros3SnapshotCreatePath = "/_zeros3/v1/snapshot/create"
+-	zeros3SnapshotListPath   = "/_zeros3/v1/snapshot/list"
+-	zeros3SnapshotShowPath   = "/_zeros3/v1/snapshot/show"
+-	zeros3SnapshotDeletePath = "/_zeros3/v1/snapshot/delete"
+-	zeros3SnapshotObjectPath = "/_zeros3/v1/snapshot/object" // M8E-B (section 15i): per-key descriptor for restore
++	zeros3SnapshotCreatePath   = "/_zeros3/v1/snapshot/create"
++	zeros3SnapshotCreateIDPath = "/_zeros3/v1/snapshot/create-id"
++	zeros3SnapshotListPath     = "/_zeros3/v1/snapshot/list"
++	zeros3SnapshotShowPath     = "/_zeros3/v1/snapshot/show"
++	zeros3SnapshotDeletePath   = "/_zeros3/v1/snapshot/delete"
++	zeros3SnapshotObjectPath   = "/_zeros3/v1/snapshot/object" // M8E-B (section 15i): per-key descriptor for restore
+ 	// FB-02 M-A6: POST opens and DELETE closes one restore session's
+ 	// decoded snapshot index (snapshotSessionTable).
+ 	zeros3SnapshotSessionPath = "/_zeros3/v1/snapshot/session"
+@@ -64898,7 +64899,8 @@
+ 	NamespaceBatch      int    `json:"namespace_batch,omitempty"`
+ 	NamespaceBatchEpoch string `json:"namespace_batch_epoch,omitempty"`
+ 	// DeclaredSource (DF133) is the version of source declarations zeros3SourcePath accepts.
+-	DeclaredSource int `json:"declared_source,omitempty"`
++	DeclaredSource   int  `json:"declared_source,omitempty"`
++	SnapshotCreateID bool `json:"snapshot_create_id,omitempty"`
+ }
+ 
+ // syncChunkDescriptor unambiguously identifies one expected chunk: its
+@@ -65576,6 +65578,8 @@
+ 		srv.handleSyncCommit(w, body)
+ 	case rawPath == zeros3SourcePath && r.Method == http.MethodPost:
+ 		srv.handleSource(w, r.Context(), body)
++	case rawPath == zeros3SnapshotCreateIDPath && r.Method == http.MethodPost:
++		srv.handleSnapshotCreateID(w, body)
+ 	case rawPath == zeros3SnapshotCreatePath && r.Method == http.MethodPost:
+ 		srv.handleSnapshotCreate(w, body)
+ 	case rawPath == zeros3SnapshotListPath && r.Method == http.MethodGet:
+@@ -66196,6 +66200,7 @@
+ 	d.AuthorityImportBatch, d.AuthorityImportBatchBytes = maxAuthImportBatchItems, maxAuthImportBatchBytes
+ 	d.CommitSnapshotWitness = true
+ 	d.DeclaredSource = srcVersionAPI
++	d.SnapshotCreateID = true
+ 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
+ 	writeSyncJSON(w, http.StatusOK, d)
+ }
+@@ -67683,6 +67688,65 @@
+ 	writeSyncJSON(w, http.StatusOK, summarizeSnapshot(desc))
+ }
+ 
++// Snapshot creation retries have a separate endpoint. Old servers cannot
++// silently ignore the requested ID and publish a second snapshot.
++// The descriptor itself is the durable receipt while it exists; explicit
++// snapshot deletion ends this retry lifetime.
++type snapshotCreateIDRequest struct {
++	SnapshotID string `json:"snapshot_id"`
++	Bucket     string `json:"bucket"`
++	Prefix     string `json:"prefix"`
++	RetryOnly  bool   `json:"retry_only,omitempty"`
++}
++
++func validSnapshotRetryID(id string) bool {
++	return validSnapshotID(id) && id[14] == '7' && strings.ContainsRune("89ab", rune(id[19]))
++}
++
++var errSnapshotRetryScope = errors.New("snapshot retry ID already names another scope")
++
++func snapshotRetryScope(sum snapshotSummary, bucket, prefix string) (snapshotSummary, error) {
++	if sum.SourceBucket != bucket || sum.SourcePrefix != prefix {
++		return snapshotSummary{}, errSnapshotRetryScope
++	}
++	return sum, nil
++}
++func (srv *Server) handleSnapshotCreateID(w http.ResponseWriter, body []byte) {
++	var req snapshotCreateIDRequest
++	if err := json.Unmarshal(body, &req); err != nil {
++		writeSyncError(w, http.StatusBadRequest, "MalformedRequest", "invalid JSON body")
++		return
++	}
++	if req.Bucket == "" || !validSnapshotRetryID(req.SnapshotID) {
++		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "bucket and canonical UUIDv7 snapshot ID are required")
++		return
++	}
++	prefix := strings.Trim(req.Prefix, "/")
++	sum, err := srv.store.readSnapshotRetry(req.SnapshotID, req.Bucket, prefix)
++	if req.RetryOnly && errors.Is(err, errNoSuchSnapshot) {
++		writeSyncError(w, http.StatusConflict, "CommitOutcomeUnknown", "the snapshot receipt is absent; not recreating it")
++		return
++	}
++	if errors.Is(err, errNoSuchSnapshot) {
++		// Capture the namespace outside snapshotMu, preserving existing lock ordering.
++		var entries []snapshotEntryV1
++		if entries, err = srv.store.captureSnapshotEntries(req.Bucket, prefix); err == nil {
++			sum, err = srv.store.publishSnapshotRetry(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion,
++				SnapshotID: req.SnapshotID, CreatedAt: time.Now().UTC(), SourceBucket: req.Bucket, SourcePrefix: prefix, Entries: entries})
++		}
++	}
++	switch {
++	case err == nil:
++		writeSyncJSON(w, http.StatusOK, sum)
++	case errors.Is(err, errSnapshotRetryScope):
++		writeSyncError(w, http.StatusConflict, "SnapshotScopeConflict", err.Error())
++	case errors.Is(err, errNoSuchBucket):
++		writeSyncError(w, http.StatusNotFound, "NoSuchBucket", "the specified bucket does not exist")
++	default:
++		writeSnapshotLookupError(w, err)
++	}
++}
++
+ // handleSnapshotList answers A7's `zeros3 snapshot list`: every valid
+ // snapshot's summary, ID-ordered (chronological, since snapshot IDs are
+ // UUIDv7). Per listSnapshots' own doc comment, a corrupt entry anywhere
+@@ -77658,6 +77722,69 @@
+ 	return s.publishSnapshotFrame(d.SnapshotID, data)
+ }
+ 
++// A retry acknowledges a live descriptor only after its directory has
++// synced. This also covers a prior publication whose rename was visible
++// but whose directory sync returned an error.
++func (s *Store) readSnapshotRetry(id, bucket, prefix string) (snapshotSummary, error) {
++	if !validSnapshotRetryID(id) {
++		return snapshotSummary{}, errInvalidSnapshot
++	}
++	s.snapshotMu.Lock()
++	defer s.snapshotMu.Unlock()
++	sum, err := s.readSnapshotSummaryLocked(id)
++	if err != nil {
++		return snapshotSummary{}, err
++	}
++	sum, err = snapshotRetryScope(sum, bucket, prefix)
++	if err != nil {
++		return snapshotSummary{}, err
++	}
++	if err = syncDir(filepath.Join(s.root, "snapshots")); err != nil {
++		return snapshotSummary{}, err
++	}
++	return sum, nil
++}
++
++// A concurrent create or import can win while the namespace was captured.
++// Recheck inside the existing publication lock, and never replace a descriptor
++// bearing a caller's ID. The snapshot pages already staged on a losing path
++// are ordinary unreferenced pages, just as on an interrupted publication.
++func (s *Store) publishSnapshotRetry(d snapshotDescriptorV1) (snapshotSummary, error) {
++	if !validSnapshotRetryID(d.SnapshotID) {
++		return snapshotSummary{}, errInvalidSnapshot
++	}
++	data, err := encodeSnapshotDescriptor(d)
++	if err != nil {
++		return snapshotSummary{}, err
++	}
++	if s.writeSnapshotPages {
++		data, err = s.buildSnapshotPages(d, data)
++		if err != nil {
++			return snapshotSummary{}, err
++		}
++	}
++	s.snapshotMu.Lock()
++	defer s.snapshotMu.Unlock()
++	existing, err := s.readSnapshotSummaryLocked(d.SnapshotID)
++	if err == nil {
++		sum, err := snapshotRetryScope(existing, d.SourceBucket, d.SourcePrefix)
++		if err != nil {
++			return snapshotSummary{}, err
++		}
++		if err = syncDir(filepath.Join(s.root, "snapshots")); err != nil {
++			return snapshotSummary{}, err
++		}
++		return sum, nil
++	}
++	if !errors.Is(err, errNoSuchSnapshot) {
++		return snapshotSummary{}, err
++	}
++	if err = s.publishSnapshotFrame(d.SnapshotID, data); err != nil {
++		return snapshotSummary{}, err
++	}
++	return summarizeSnapshot(d), nil
++}
++
+ // publishSnapshotFrame is publishSnapshot for an already-encoded, already-
+ // validated descriptor frame (bundle import preserves the exact bytes).
+ func (s *Store) publishSnapshotFrame(id string, data []byte) error {
+@@ -78184,6 +78311,11 @@
+ 	}
+ 	s.snapshotMu.RLock()
+ 	defer s.snapshotMu.RUnlock()
++	return s.readSnapshotSummaryLocked(id)
++}
++
++// Caller holds snapshotMu and has checked ID syntax.
++func (s *Store) readSnapshotSummaryLocked(id string) (snapshotSummary, error) {
+ 	e, detail, err, derr := s.readSnapshotCatalogEntry(id, s.snapshotPath(id), false, nil, nil, nil, nil)
+ 	if err != nil {
+ 		if os.IsNotExist(err) {
+@@ -78416,6 +78548,42 @@
+ 	return s, nil
+ }
+ 
++// The dedicated route is safe to try on an older release: it cannot invoke
++// legacy random-ID creation. The caller retains id across lost responses.
++func createSnapshotRemoteID(cfg syncClientConfig, bucket, prefix, id string) (snapshotSummary, error) {
++	if !validSnapshotRetryID(id) {
++		return snapshotSummary{}, errInvalidSnapshot
++	}
++	body, err := json.Marshal(snapshotCreateIDRequest{SnapshotID: id, Bucket: bucket, Prefix: prefix})
++	if err != nil {
++		return snapshotSummary{}, err
++	}
++	resp, raw, err := cfg.signAndDo(context.Background(), http.MethodPost, zeros3SnapshotCreateIDPath, body, map[string]string{"Content-Type": "application/json"})
++	if err != nil {
++		// A transport failure may follow durable publication. Retry only
++		// to settle the existing receipt; absence is unknown, never a second create.
++		retryBody, e := json.Marshal(snapshotCreateIDRequest{SnapshotID: id, Bucket: bucket, Prefix: prefix, RetryOnly: true})
++		if e != nil {
++			return snapshotSummary{}, e
++		}
++		resp, raw, err = cfg.signAndDo(context.Background(), http.MethodPost, zeros3SnapshotCreateIDPath, retryBody, map[string]string{"Content-Type": "application/json"})
++	}
++	if err != nil {
++		return snapshotSummary{}, fmt.Errorf("snapshot create ID %s: %w", id, err)
++	}
++	if resp.StatusCode != http.StatusOK {
++		return snapshotSummary{}, fmt.Errorf("snapshot create ID %s failed: status %d: %s", id, resp.StatusCode, raw)
++	}
++	var sum snapshotSummary
++	if err = json.Unmarshal(raw, &sum); err != nil {
++		return snapshotSummary{}, err
++	}
++	if sum.SnapshotID != id || sum.SourceBucket != bucket || sum.SourcePrefix != strings.Trim(prefix, "/") {
++		return snapshotSummary{}, fmt.Errorf("snapshot create response did not match requested ID and scope")
++	}
++	return sum, nil
++}
++
+ func listSnapshotsRemote(cfg syncClientConfig) ([]snapshotSummary, error) {
+ 	resp, body, err := cfg.signAndDo(context.Background(), http.MethodGet, zeros3SnapshotListPath, nil, nil)
+ 	if err != nil {
+@@ -78605,6 +78773,7 @@
+ 	fs := flag.NewFlagSet("snapshot create", flag.ExitOnError)
+ 	endpoint, accessKey, secretKey, region := snapshotClientFlags(fs)
+ 	asJSON := fs.Bool("json", false, "emit JSON instead of human-readable text")
++	retryID := fs.String("retry-id", "", "reuse a caller-owned UUIDv7 until that snapshot is deleted")
+ 	fs.Parse(args)
+ 	applyCredentialEnvFallback(fs, accessKey, secretKey, region)
+ 
+@@ -78619,9 +78788,22 @@
+ 		os.Exit(2)
+ 	}
+ 	cfg := syncClientConfig{Endpoint: *endpoint, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}, Region: *region}
+-	summary, err := createSnapshotRemote(cfg, bucket, prefix)
++	var summary snapshotSummary
++	if *retryID == "" {
++		if caps, e := discoverZeroS3Sync(cfg); e == nil && caps.SnapshotCreateID {
++			*retryID = newUUIDv7()
++		}
++	}
++	if *retryID != "" {
++		summary, err = createSnapshotRemoteID(cfg, bucket, prefix, *retryID)
++	} else {
++		summary, err = createSnapshotRemote(cfg, bucket, prefix)
++	}
+ 	if err != nil {
+ 		fmt.Fprintf(os.Stderr, "zeros3: snapshot create failed: %v\n", err)
++		if *retryID != "" {
++			fmt.Fprintf(os.Stderr, "zeros3: retry with -retry-id %s (until deleted)\n", *retryID)
++		}
+ 		os.Exit(1)
+ 	}
+ 	if *asJSON {

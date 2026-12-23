@@ -1,0 +1,9 @@
+=== RUN   TestBacklogSnapshot80
+=== RUN   TestBacklogSnapshot80/false
+    zeros3_backlog_snapshot80_test.go:193: lost response reconciled, repeated after mutation and restart exactly, 8 simultaneous requests create 1 descriptor; legacy path distinct, total=3
+=== RUN   TestBacklogSnapshot80/true
+    zeros3_backlog_snapshot80_test.go:193: lost response reconciled, repeated after mutation and restart exactly, 8 simultaneous requests create 1 descriptor; legacy path distinct, total=3
+--- PASS: TestBacklogSnapshot80 (0.02s)
+    --- PASS: TestBacklogSnapshot80/false (0.01s)
+    --- PASS: TestBacklogSnapshot80/true (0.01s)
+PASS
