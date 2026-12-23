@@ -1,0 +1,15 @@
+=== RUN   TestBacklogHistory227CaptureDelta
+=== RUN   TestBacklogHistory227CaptureDelta/64-64
+    zeros3_backlog_history227_test.go:72: keys=64 depth=64 epoch=0 mark=delta wall=12.261908ms alloc=5000080 mallocs=24728 pruned=64 graph=delta
+    zeros3_backlog_history227_test.go:72: keys=64 depth=64 epoch=1 mark=delta wall=10.099398ms alloc=5116800 mallocs=25109 pruned=64 graph=delta
+    zeros3_backlog_history227_test.go:72: keys=64 depth=64 epoch=2 mark=delta wall=9.457204ms alloc=5216768 mallocs=24600 pruned=64 graph=delta
+    zeros3_backlog_history227_test.go:72: keys=64 depth=64 epoch=3 mark=delta wall=9.415321ms alloc=5157800 mallocs=25114 pruned=64 graph=delta
+=== RUN   TestBacklogHistory227CaptureDelta/32-256
+    zeros3_backlog_history227_test.go:72: keys=32 depth=256 epoch=0 mark=delta wall=16.180788ms alloc=8841840 mallocs=45028 pruned=32 graph=delta
+    zeros3_backlog_history227_test.go:72: keys=32 depth=256 epoch=1 mark=delta wall=40.011308ms alloc=9334408 mallocs=45851 pruned=32 graph=delta
+    zeros3_backlog_history227_test.go:72: keys=32 depth=256 epoch=2 mark=delta wall=17.170361ms alloc=8905544 mallocs=45412 pruned=32 graph=delta
+    zeros3_backlog_history227_test.go:72: keys=32 depth=256 epoch=3 mark=delta wall=16.919746ms alloc=9033688 mallocs=45663 pruned=32 graph=delta
+--- PASS: TestBacklogHistory227CaptureDelta (2.03s)
+    --- PASS: TestBacklogHistory227CaptureDelta/64-64 (0.47s)
+    --- PASS: TestBacklogHistory227CaptureDelta/32-256 (1.56s)
+PASS
