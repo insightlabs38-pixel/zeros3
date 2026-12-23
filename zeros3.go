@@ -156,21 +156,21 @@ import (
 //   130518    Global representation-graph optimization: closure cost, search, transitions (B6)
 //   139152    Joint edit histories: one block of edits for a family, composed on read (DF138)
 //   140245    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   141374    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   142513    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   143950    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   145187    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   146642    Verified decoded-window cache (B9)
-//   149415    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   150760    Windowed and estimated similarity deltas (extracted dcore)
-//   153449    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   161640    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   167912    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   170133    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   174810    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   177130    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   181877    CLI dispatch, HTTP server/startup, and main
-//   202565    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   141360    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   142499    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   143936    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   145173    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   146628    Verified decoded-window cache (B9)
+//   149401    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   150746    Windowed and estimated similarity deltas (extracted dcore)
+//   153435    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   161626    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   167898    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   170119    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   174796    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   177116    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   181863    CLI dispatch, HTTP server/startup, and main
+//   202551    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -137305,8 +137305,8 @@ var rgProducerSums = map[byte]string{
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "de53c7dde3fb1e436a75d651195b1113b0f89f7c5134b07e5d29309de5b44134",
-	'P': "de53c7dde3fb1e436a75d651195b1113b0f89f7c5134b07e5d29309de5b44134",
+	'O': "5b8339bfdcaf923be72185fe3432df80e81f94ccc1a5ac21528acd18f7224c3c",
+	'P': "5b8339bfdcaf923be72185fe3432df80e81f94ccc1a5ac21528acd18f7224c3c",
 	'R': "548b1393e10f48ebfb3401f3147f45746bb5950fd1126dcd6b81784e8f1238e1",
 	'S': "87748743bd4380bb63b464abdf36fb44ccd19b8cff4dcd7ef582941c685ea9e0",
 	'Z': "",
@@ -137318,7 +137318,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "b8865cf57628ce72fd3ecec4347679b9f3e58f1d5b80b4ad4f4178a1c3b1e62c"
+const rgProducerSource = "798733c5e6043b96c903165045db8825057554420855ae8366f999a21c6a71be"
 
 // END rgProducerSource
 
@@ -140806,12 +140806,13 @@ func hsBytes(b []byte) func(p []byte, off int64) error {
 //
 // The windowed encoder's matches (windowedOpts) are the edges: each pair it tries is also stated as a segment, kept in the plan cache.
 // stackOpts offers every content without a stack its segment over a base alone, on top of the stack of the version it was
-// matched with, and, where that path has grown long, composed over an earlier version of it. A family that arrives at once is a
+// matched with, and, where the segments are small or the path is at its limit, composed over an earlier version of it. A family that arrives at once is a
 // tree of such paths, offered as a whole (searchJoint). The search prices the shared segments once and every read by the pieces it meets.
 
 const (
 	hsPlanEdit = 8 << 20  // decoded edits a segment is made for; beyond, there is little to share
 	hsPlanPath = 64       // longest path offered; it restarts from its middle
+	hsPlanFold = 8 << 10  // segments of more bytes than this on average are not composed to shorten a path
 	hsPlanRaw  = 16 << 20 // decoded edits of a path: a whole read holds them, at up to 16 bytes per edit
 )
 
@@ -141028,32 +141029,11 @@ func (g *rgGraph) grow(p stackPath, e *hsPart, limit int) (stackPath, bool) {
 	return g.fold(p, e, len(p.parts)/2)
 }
 
-// fold is e composed over the version at height floor of p. The result is a function of the segments' bytes and kept as those are.
+// fold is e composed over the version at height floor of p.
 func (g *rgGraph) fold(p stackPath, e *hsPart, floor int) (stackPath, bool) {
 	q := stackPath{p.base, slices.Clone(p.parts[:floor])}
-	over := append(slices.Clone(p.parts[floor:]), e)
-	var k [32]byte
-	var x []byte
-	if g.pc != nil {
-		h := sha256.New()
-		for _, x := range over {
-			for _, y := range x.ps {
-				h.Write(y.SHA[:])
-			}
-		}
-		k = g.pc.key('P', []byte("fold"), h.Sum(nil))
-		x = g.pc.get('P', k)
-	}
-	if x == nil {
-		if x = g.composed(over); x == nil {
-			return q, false
-		}
-		if g.pc != nil {
-			g.pc.put('P', k, x)
-		}
-	}
-	n := hsPartOf(x)
-	if n == nil || n.seg.self != e.seg.self || n.seg.parent != over[0].seg.parent || q.raw()+n.seg.raw > hsPlanRaw {
+	n := hsPartOf(g.composed(append(slices.Clone(p.parts[floor:]), e)))
+	if n == nil || q.raw()+n.seg.raw > hsPlanRaw {
 		return q, false
 	}
 	q.parts = append(q.parts, n)
@@ -141139,14 +141119,20 @@ func (g *rgGraph) stackOpts(ctx context.Context, m *authMigrator, eligible []int
 			if !ok || len(p.parts) == 0 || p.base == v || inStack(v) || slices.ContainsFunc(p.parts, func(x *hsPart) bool { return x.seg.self == e.seg.self }) {
 				continue
 			}
-			for _, floor := range []int{len(p.parts), len(p.parts) / 2, 0} {
-				q, ok := stackPath{}, false
-				if floor == len(p.parts) {
-					q, ok = g.grow(p, e, hsPlanPath)
-				} else if len(p.parts) >= 8 {
-					q, ok = g.fold(p, e, floor)
+			if q, ok := g.grow(p, e, hsPlanPath); ok {
+				if _, err := offer(v, q); err != nil {
+					return err
 				}
-				if ok {
+			}
+			for _, floor := range []int{len(p.parts) / 2, 0} {
+				var n int64 // what is stated again; it buys a read fewer segments, each worth a few KB
+				for _, x := range p.parts[floor:] {
+					n += x.seg.size
+				}
+				if k := len(p.parts) - floor; k < 4 || n > int64(k)*hsPlanFold {
+					continue
+				}
+				if q, ok := g.fold(p, e, floor); ok {
 					if _, err := offer(v, q); err != nil {
 						return err
 					}
@@ -141271,8 +141257,8 @@ func (g *rgGraph) stackFamilies(ctx context.Context, m *authMigrator, vs []int32
 		}
 		var done map[int32]stackPath
 		for _, limit := range []int{hsPlanPath, 12} {
-			if done != nil && len(done) <= limit {
-				break
+			if done != nil && (len(done) <= limit || slices.ContainsFunc(left, func(v int32) bool { return fam[v] && len(cur[v].parts) > 0 })) {
+				break // short paths are for what arrives at once
 			}
 			in, at, err := grown(root, fam, limit)
 			if err != nil {

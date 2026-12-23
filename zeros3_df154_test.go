@@ -479,6 +479,13 @@ func FuzzDF154Stack(f *testing.F) {
 		_, segs := hsTestStack(f, seed, 5)
 		f.Add(bytes.Join(segs[:1+3*int(seed)], nil))
 	}
+	// small ones, raw and coded, that mutations reach the inside of: a move, an insertion and a second version
+	p, q, r := xdBaseRef{[32]byte{1}, 900}, xdBaseRef{[32]byte{2}, 520}, xdBaseRef{[32]byte{3}, 560}
+	lit := bytes.Repeat([]byte("abcdefghij"), 12)
+	for _, pack := range []func([]byte) (byte, []byte){func(b []byte) (byte, []byte) { return jhRaw, b }, func(b []byte) (byte, []byte) { return jhPack(b, false) }} {
+		f.Add(slices.Concat(hsEncode(p, q, []dwDcoreOp{{N: 300, Off: 500}, {N: 120, Base: -1, Lit: lit}, {N: 100, Off: 40}}, pack),
+			hsEncode(q, r, []dwDcoreOp{{N: 40, Base: -1, Lit: lit[:40]}, {N: 520}}, pack)))
+	}
 	f.Fuzz(func(t *testing.T, b []byte) {
 		t0 := time.Now()
 		h, err := hsOpenStack(hsBytes(b), int64(len(b)))
