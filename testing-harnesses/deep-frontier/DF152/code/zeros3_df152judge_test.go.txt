@@ -1,0 +1,42 @@
+//go:build df152lab
+
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"log"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// TestDF152Judge plans kept stores (DF152_STORES) without publishing: the current selection, the new one and each content's form in both.
+func TestDF152Judge(t *testing.T) {
+	log.SetOutput(io.Discard)
+	for _, d := range strings.Split(os.Getenv("DF152_STORES"), ",") {
+		s, err := openStoreWith(d, true, true, true)
+		mustOK(t, err)
+		pol := defaultServeOptimizePolicy()
+		mustOK(t, json.Unmarshal([]byte(df152Env("DF152_POL", "{}")), &pol))
+		pol.Apply = false
+		rep, err := s.AuthorityOptimize(context.Background(), pol)
+		mustOK(t, err)
+		show := func(n string, o OptimizeState) {
+			fmt.Printf("  %-8s J %9.0f bytes %8d (meta %6d) sparse %6.0f us whole %6.0f us deltas %d pins %d cdc %d reps %d writes %d\n", n, o.Objective, o.Bytes, o.MetaBytes, o.SparseUS, o.WholeUS, o.Deltas, o.Pins, o.CDC, o.Reps, o.WriteBytes)
+		}
+		fmt.Println("==", filepath.Base(d))
+		show("cdc", rep.CDCOnly)
+		show("current", rep.Current)
+		show("planned", rep.Planned)
+		for _, c := range rep.Changes {
+			fmt.Println("    ", c.Key, c.From, "->", c.To, "d", c.Depth, c.Bases)
+		}
+		p, r, l, dl := df152Canon(t, s)
+		fmt.Printf("  canonical pack %d + rec %d, kept %d KB, programs %d KB\n", p/1000, r/1000, l/1000, dl/1000)
+		s.Close()
+	}
+}

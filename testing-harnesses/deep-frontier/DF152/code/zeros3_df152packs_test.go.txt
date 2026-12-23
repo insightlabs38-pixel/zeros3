@@ -1,0 +1,80 @@
+//go:build df152lab
+
+package main
+
+import (
+	"fmt"
+	"io"
+	"log"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// TestDF152Packs lists the packs of kept stores (DF152_STORES) and what one fresh pack of everything live would take.
+func TestDF152Packs(t *testing.T) {
+	log.SetOutput(io.Discard)
+	for _, d := range strings.Split(os.Getenv("DF152_STORES"), ",") {
+		s, err := openStoreWith(d, true, true, true)
+		mustOK(t, err)
+		rr, err := s.reachabilityScan(false, nil)
+		mustOK(t, err)
+		st := s.packSnap()
+		fmt.Println("==", filepath.Base(d))
+		for _, u := range s.packUsages(rr.live()) {
+			_, es, err := loadPackFile(st.packs[u.idx].path)
+			mustOK(t, err)
+			by := map[byte][3]int64{}
+			for _, e := range es {
+				x := by[e.codec]
+				by[e.codec] = [3]int64{x[0] + 1, x[1] + int64(e.logical), x[2] + int64(e.stored)}
+			}
+			fmt.Printf("  %s %-8s size %7d live %4d/%4d recs, %8d of %8d logical, reclaimable %7d |", u.Tier, u.ID[:8], u.Size, u.LiveRecords, u.LiveRecords+u.DeadRecords, u.LiveLogicalBytes, u.LogicalBytes, u.Reclaimable)
+			for c := range byte(16) {
+				if x := by[c]; x[0] > 0 {
+					fmt.Printf(" c%d:%d %d>%d", c, x[0], x[1]/1000, x[2]/1000)
+				}
+			}
+			fmt.Println()
+		}
+		// sketchDump: what the merge rule sees of all sealed packs together, dead records counted as dead
+		us := s.packUsages(rr.live())
+		var costs []map[uint64]float64
+		var dead, size []int64
+		var fix []bool
+		for _, u := range us {
+			if u.LiveRecords == 0 || st.packs[u.idx].open {
+				continue
+			}
+			k, err := st.sketch(u, 0.8)
+			mustOK(t, err)
+			m := map[uint64]float64{}
+			for _, g := range k.segs {
+				m[g.h] += float64(g.cost)
+			}
+			costs, dead, size, fix = append(costs, m), append(dead, u.Reclaimable), append(size, u.Size), append(fix, false)
+		}
+		saved := 0.0
+		top := map[uint64][2]float64{}
+		for _, m := range costs {
+			for h, c := range m {
+				x := top[h]
+				if c > x[0] {
+					x = [2]float64{c, x[0] + x[1]}
+				} else {
+					x[1] += c
+				}
+				top[h] = x
+			}
+		}
+		for _, x := range top {
+			saved += x[1]
+		}
+		in, gain := repeatGroup(costs, dead, size, fix)
+		fmt.Printf("  sketch: repeats %.0f KB, group %v gain %.0f\n", saved/1e3, in, gain)
+		p, r, l, _ := df152Canon(t, s)
+		fmt.Printf("  canonical pack %d + rec %d KB for %d KB kept\n", p/1000, r/1000, l/1000)
+		s.Close()
+	}
+}

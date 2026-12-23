@@ -54958,6 +54958,121 @@ func (c *ctxCover) complete() bool {
 	return true
 }
 
+// Records that repeat one another get a pack of their own (DF152). A constructed reference (section 4b4) has one scale, one context
+// and a bounded size for its whole pack, so families that share a pack dilute each other: the kept content of thirteen collections
+// took 8.3 MB as one pack and 6.2 as a pack per family. The optimizer prices what a family shares as stored once, which holds only
+// if the family is packed so. Families are found in the bytes: records are taken in order, and one joins those that hold an eighth
+// of its sampled windows. Names and keys play no part.
+const (
+	relatedMin   = 1 << 20 // content that earns a pack
+	relatedLevel = 7       // one window in 2^level is sampled, fewer when that is more than relatedPrints
+	relatedShare = 4
+)
+
+var (
+	relatedPacks  = os.Getenv("ZEROS3_PACK_FAMILIES") != "off"
+	relatedPrints = 1 << 18
+)
+
+// relatedRecords splits what a rewrite carries into families of at least relatedMin bytes and the rest, first, each in order.
+func (s *Store) relatedRecords(batch []compactCandidate, enc packEncoding) ([][]compactCandidate, error) {
+	var total int64
+	for _, c := range batch {
+		total += c.size
+	}
+	whole := [][]compactCandidate{batch}
+	if !relatedPacks || !packRefOn || total < 2*relatedMin {
+		return whole, nil
+	}
+	lvl := uint8(relatedLevel)
+	for total>>lvl > int64(relatedPrints) {
+		lvl++
+	}
+	workers := maintWorkers()
+	if enc.fanout != nil {
+		workers = enc.fanout(workers)
+	}
+	family := make([]int32, len(batch))
+	var find func(i int32) int32
+	find = func(i int32) int32 {
+		for family[i] != i {
+			family[i] = family[family[i]]
+			i = family[i]
+		}
+		return i
+	}
+	first := make(map[uint64]int32)
+	votes := map[int32]int{}
+	for lo := 0; lo < len(batch); {
+		hi, n := lo, int64(0)
+		for ; hi < len(batch) && hi-lo < stageWindowRecords && (hi == lo || n+batch[hi].size <= stageWindowBytes); hi++ {
+			n += batch[hi].size
+		}
+		prints := make([][]rsFeat, hi-lo)
+		parallelForState(hi-lo, workers, 1, func() *packHandles { return &packHandles{} }, (*packHandles).close, func(h *packHandles, k int) {
+			b, err := s.casReadH(batch[lo+k].sum, nil, h)
+			if err != nil {
+				return // staging judges it
+			}
+			l := lvl
+			prints[k] = rsNorm(rsScan(nil, b, 0, len(b)-rsWindow+1, 0, &l, math.MaxInt), l)
+		})
+		for k, fs := range prints {
+			i := int32(lo + k)
+			family[i] = i
+			clear(votes)
+			for _, f := range fs {
+				if j, ok := first[f.h]; ok {
+					votes[find(j)]++
+				} else {
+					first[f.h] = i
+				}
+			}
+			for j, v := range votes {
+				if v >= max(2, len(fs)/relatedShare) {
+					a, b := find(i), find(j)
+					family[max(a, b)] = min(a, b)
+				}
+			}
+		}
+		if lo = hi; enc.checkpoint != nil {
+			if err := enc.checkpoint(); err != nil {
+				return nil, err
+			}
+		}
+	}
+	size := map[int32]int64{}
+	for i, c := range batch {
+		size[find(int32(i))] += c.size
+	}
+	at, out := map[int32]int{}, [][]compactCandidate{nil}
+	var rest, most int64
+	largest := 0
+	for i, c := range batch {
+		f := find(int32(i))
+		k, ok := at[f]
+		if !ok && size[f] >= relatedMin {
+			k = len(out)
+			at[f], out = k, append(out, nil)
+			if size[f] > most {
+				largest, most = k, size[f]
+			}
+		}
+		if k == 0 {
+			rest += c.size
+		}
+		out[k] = append(out[k], c)
+	}
+	if len(out) == 1 || len(out) == 2 && rest < relatedMin {
+		return whole, nil
+	}
+	if rest < relatedMin/4 { // too little for a pack: it goes with the largest family
+		out[largest] = append(out[0], out[largest]...)
+		out = out[1:]
+	}
+	return out, nil
+}
+
 // packLead is a pack's order key for maintenance (DF46): the digest of its
 // first record, in physical order, that is a live data record (data reports
 // it) and not a dictionary; the zero digest when it has none. Unlike a pack's
@@ -55096,6 +55211,13 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 				fam = append(fam, cc.families(g, target/packMinFraction, enc.familyStored)...)
 			}
 			groups = fam
+		}
+		if t != tierCold && enc.Compress && enc.BlockLog == 0 && len(enc.Prefix) == 0 &&
+			slices.ContainsFunc(doomed, func(u packUsage) bool { return u.tier == t && !u.mergeOnly }) {
+			var err error
+			if groups, err = s.relatedRecords(tneed, enc); err != nil {
+				return nil, err
+			}
 		}
 		var batches [][]compactCandidate
 		for _, g := range groups {
@@ -58947,8 +59069,7 @@ func maintMergeSmall(st *packState, small, sel []packUsage, rep *MaintReport) []
 // anyway join the sum for free: a fresh segment is compressed together with the older packs it repeats. A group is one
 // pack in the end (TargetBytes of content), and a pack of half that size is left alone.
 const (
-	sketchScale   = 1 // of refScales
-	sketchShare   = 64
+	sketchLevel   = 10       // one window in 1024 (DF152: windows as the optimizer's fingerprints; segments missed near copies)
 	sketchPackMax = 32       // candidates compared, smallest first
 	sketchBytes   = 32 << 20 // content one pass reads for new sketches
 
@@ -58996,12 +59117,9 @@ func (st *packState) sketch(u packUsage, raw float64) (*packSketch, error) {
 		} else if isRelRecord(e.codec) {
 			per += float64(pages) / float64(rel)
 		}
-		last := uint32(0)
-		for _, c := range refScales[sketchScale].cuts(nil, data) {
-			if c.h%sketchShare == 0 {
-				found[i] = append(found[i], sketchSeg{c.h, int32(i), float32(per * float64(c.end-last) * sketchShare)})
-			}
-			last = c.end
+		lvl := uint8(sketchLevel)
+		for _, f := range rsNorm(rsScan(nil, data, 0, len(data)-rsWindow+1, 0, &lvl, math.MaxInt), lvl) {
+			found[i] = append(found[i], sketchSeg{f.h, int32(i), float32(per * (1 << sketchLevel))})
 		}
 	})
 	if err := errors.Join(errs...); err != nil {
@@ -130537,6 +130655,9 @@ type OptimizePolicy struct {
 	Discovery            string                              `json:"discovery"`         // candidate discovery: region (B7) | sketch (B6)
 	AnchorBytes          int                                 `json:"anchor_bytes"`      // windowed bases: bytes per COPY anchor (B7 default 8; 1024 = B6)
 	PackSmall            bool                                `json:"pack_small,omitempty"`
+	PackShare            float64                             `json:"pack_share,omitempty"`
+	PackRead             float64                             `json:"pack_read,omitempty"`
+	PackStale            float64                             `json:"pack_stale,omitempty"`
 	CohortExchange       bool                                `json:"cohort_exchange,omitempty"`
 	JointPlacement       bool                                `json:"joint_placement,omitempty"`
 	CompiledTransforms   bool                                `json:"compiled_transforms,omitempty"`
@@ -130910,6 +131031,8 @@ type rgGraph struct {
 	work        int64                  // DF24: content bytes analysed afresh this pass
 	deferred    int                    // DF24: analysis units the work budget deferred
 	zinfo       map[int32]*authZN7Info // DF110: tensor layouts of model-shaped nodes (nil entry: not a model)
+	sunk        []int64                // DF152: by component, stored bytes in a compressed pack while a current form uses it
+	share       *rgShare               // DF152: what kept contents share through their packs' references (nil: nothing)
 	joint       [][]rgJointIn          // DF138: the offers of this pass, each a member's option per entry
 	zn7St       ZN7PlanStats           // DF110: ZN7 options this pass
 	zn7CDC      *rgEval                // DF116: every node at its CDC option, for the ZN7 read-budget screen
@@ -131297,6 +131420,11 @@ type rgEval struct {
 	queued                   []bool
 	dep                      []int8
 	depOK                    []bool
+	phrases                  []rgHeld    // DF152: by shared phrase
+	rel                      []int32     // DF152: by component, how many of its phrases another kept one holds
+	through                  []rgThrough // DF152: by component, the reads that pass through it
+	stale                    int64       // DF152: stored bytes of sealed packs the selection stops using
+	relSparse, relWhole      int64       // DF152: what pack references add to first reads (relUS)
 	evals                    int64
 	tmp                      *rgTouch
 	single                   bool // ablation: single-node moves only
@@ -131337,9 +131465,14 @@ func newRGEvalLive(g *rgGraph, sel []int32, live []bool) *rgEval {
 	n := len(g.nodes)
 	e := &rgEval{g: g, sel: make([]int32, n), req: make([]int32, n), ref: slices.Clone(g.ext), users: make([][]int32, n), live: live,
 		metaOf: make([]int64, n), wrOf: make([]int64, n), rc: make([]float64, n), rcOK: make([]bool, n), wh: make([]float64, n), queued: make([]bool, n), dep: make([]int8, n), depOK: make([]bool, n), tmp: newRGTouch()}
+	if g.share != nil {
+		e.phrases, e.rel, e.through = make([]rgHeld, len(g.share.cost)), make([]int32, len(g.cphys)), make([]rgThrough, len(g.cphys))
+	}
 	for c, r := range e.ref {
 		if r > 0 {
-			e.bytes += g.cphys[c]
+			e.hold(int32(c))
+		} else if g.sunk != nil {
+			e.stale += g.sunk[c]
 		}
 	}
 	for i := range e.sel {
@@ -131356,24 +131489,146 @@ func newRGEvalLive(g *rgGraph, sel []int32, live []bool) *rgEval {
 	for i := range g.nodes {
 		e.dirty, e.queued[i] = append(e.dirty, int32(i)), true
 	}
+	if g.share != nil {
+		by := map[int32]rgThrough{}
+		for i := range g.nodes {
+			e.readThrough(int32(i), 1, by)
+		}
+		e.addReaders(by)
+	}
 	return e
 }
 
 func (e *rgEval) opt(v int32) *rgOpt { return e.g.nodes[v].opts[e.sel[v]] }
+
+// hold and drop charge a component that became, or is no longer, kept: its own bytes and the phrases nothing else kept holds.
+func (e *rgEval) hold(c int32) {
+	h := e.g.share
+	if h == nil {
+		e.bytes += e.g.cphys[c]
+		return
+	}
+	e.bytes += h.own[c]
+	for _, p := range h.phrases[c] {
+		q := &e.phrases[p]
+		switch q.n++; q.n {
+		case 1:
+			e.bytes += int64(h.cost[p])
+		case 2: // its one holder so far is coded relative to the pack's reference from here on
+			e.addRel(q.xor, 1)
+			fallthrough
+		default:
+			e.addRel(c, 1)
+		}
+		q.xor ^= c
+	}
+}
+
+func (e *rgEval) drop(c int32) {
+	h := e.g.share
+	if h == nil {
+		e.bytes -= e.g.cphys[c]
+		return
+	}
+	e.bytes -= h.own[c]
+	for _, p := range h.phrases[c] {
+		q := &e.phrases[p]
+		q.xor ^= c
+		switch q.n--; q.n {
+		case 0:
+			e.bytes -= int64(h.cost[p])
+		case 1:
+			e.addRel(q.xor, -1)
+			fallthrough
+		default:
+			e.addRel(c, -1)
+		}
+	}
+}
+
+func (e *rgEval) addRel(c, d int32) {
+	e.rel[c] += d
+	e.relSparse += int64(d) * e.through[c].sparse
+	e.relWhole += int64(d) * e.through[c].whole
+}
+
+// readThrough adds v's reads (d 1) to the whole contents its selection rests on, or takes them away (-1).
+func (e *rgEval) readThrough(v int32, d int64, by map[int32]rgThrough) {
+	nd := e.g.nodes[v]
+	if !nd.live {
+		return
+	}
+	alone := min(1, float64(nd.size)/rgRelReach)
+	sparse, whole := rgRelSparse*alone, rgRelWhole*alone+rgRelByte*float64(nd.size)
+	var walk func(u int32, part int64, left int)
+	walk = func(u int32, part int64, left int) {
+		if e.sel[u] < 0 || left < 0 {
+			return
+		}
+		o := e.opt(u)
+		if len(o.bases) == 0 {
+			if o.chunky {
+				t := by[u]
+				t.sparse += d * int64(8*sparse) / part
+				t.whole += d * int64(8*whole) / part
+				by[u] = t
+			}
+			return
+		}
+		for _, b := range o.bases {
+			walk(b, part*int64(len(o.bases)), left-1)
+		}
+	}
+	walk(v, 1, authHardDepth+1)
+}
+
+func (e *rgEval) addReaders(by map[int32]rgThrough) {
+	h := e.g.share
+	for u, t := range by {
+		if t == (rgThrough{}) {
+			continue
+		}
+		for _, x := range h.parts[u] {
+			q := &e.through[x.c]
+			a, b := t.sparse*x.w, t.whole*x.w
+			q.sparse, q.whole = q.sparse+a, q.whole+b
+			e.relSparse += a * int64(e.rel[x.c])
+			e.relWhole += b * int64(e.rel[x.c])
+		}
+	}
+}
+
+// rgThrough is what first reads of contents would pay if all they read of a whole content (or component) were relative, 1/8 µs
+// (components: 1/8 µs / rgRelUnit, per phrase).
+type rgThrough struct{ sparse, whole int64 }
+
+const rgRelUnit = 1 << 20
+
+type rgHeld struct{ n, xor int32 } // kept components holding a phrase, and their numbers xored: the one left is known at once
+
+func (e *rgEval) relUS() (sparse, whole float64) {
+	return float64(e.relSparse) / (8 * rgRelUnit), float64(e.relWhole) / (8 * rgRelUnit)
+}
 
 func (e *rgEval) addComps(o *rgOpt, d int32) {
 	e.layoutValid = false
 	for _, c := range o.comps {
 		if d > 0 {
 			if e.ref[c] == 0 {
-				e.bytes += e.g.cphys[c]
+				e.hold(c)
+				if e.g.sunk != nil {
+					e.stale -= e.g.sunk[c]
+				}
 				e.writes += e.g.pend(c)
 			}
 			e.ref[c]++
 		} else {
 			e.ref[c]--
 			if e.ref[c] == 0 {
-				e.bytes -= e.g.cphys[c]
+				e.drop(c)
+				if e.g.sunk != nil {
+					e.stale += e.g.sunk[c]
+				}
 				e.writes -= e.g.pend(c)
 			}
 		}
@@ -131473,11 +131728,37 @@ func (e *rgEval) set(v int32, o int32) {
 		return
 	}
 	e.evals++
+	var by map[int32]rgThrough
+	if e.g.share != nil {
+		by = map[int32]rgThrough{}
+		for _, u := range e.above(v) {
+			e.readThrough(u, -1, by)
+		}
+	}
 	e.setRaw(v, o)
 	if e.surv != nil {
 		e.surv.setRaw(v, o)
 	}
 	e.invalidate(v)
+	if by != nil {
+		for _, u := range e.above(v) {
+			e.readThrough(u, 1, by)
+		}
+		e.addReaders(by)
+	}
+}
+
+// above is v and everything whose selection rests on it.
+func (e *rgEval) above(v int32) []int32 {
+	out := []int32{v}
+	for i := 0; i < len(out); i++ {
+		for _, u := range e.users[out[i]] {
+			if !slices.Contains(out, u) {
+				out = append(out, u)
+			}
+		}
+	}
+	return out
 }
 
 func (e *rgEval) invalidate(v int32) {
@@ -131801,14 +132082,15 @@ func (e *rgEval) retainedBytes() int64 {
 
 func (e *rgEval) objective() float64 {
 	p := e.g.pol
-	j := float64(e.bytes) + p.MigrationWeight*float64(e.writes)
+	j := float64(e.bytes) + p.MigrationWeight*float64(e.writes) + p.PackStale*float64(e.stale)
 	if p.JointPlacement {
 		physical, rewrite := e.projectedPackBytes()
 		j = float64(physical) + p.MigrationWeight*float64(e.writes+rewrite)
 	}
 	if p.ReadWeight > 0 || p.WholeWeight > 0 {
-		j += p.ReadWeight * e.readSum()
-		j += p.WholeWeight * e.wsum
+		rs, rw := e.relUS()
+		j += p.ReadWeight * (e.readSum() + rs)
+		j += p.WholeWeight * (e.wsum + rw)
 	}
 	if e.surv != nil {
 		j += p.SurvivorWeight * float64(e.surv.bytes)
@@ -131824,7 +132106,9 @@ func (e *rgEval) objectiveBelow(limit float64) float64 {
 	if p.JointPlacement || p.ReadWeight <= 0 && p.WholeWeight <= 0 {
 		return e.objective()
 	}
-	fixed := float64(e.bytes) + p.MigrationWeight*float64(e.writes)
+	fixed := float64(e.bytes) + p.MigrationWeight*float64(e.writes) + p.PackStale*float64(e.stale)
+	rs, rw := e.relUS()
+	fixed += p.ReadWeight*rs + p.WholeWeight*rw
 	if e.surv != nil {
 		fixed += p.SurvivorWeight * float64(e.surv.bytes)
 	}
@@ -135232,6 +135516,7 @@ func (g *rgGraph) partition() {
 			}
 		}
 	}
+	feats := g.shareLinks(union)
 	byRoot := map[int32][]int32{}
 	g.partOf = make([]int32, n)
 	for i := range g.nodes {
@@ -135246,6 +135531,172 @@ func (g *rgGraph) partition() {
 		}
 		g.parts = append(g.parts, byRoot[r])
 	}
+	g.sharePhrases(feats)
+	if g.pol.PackStale > 0 {
+		g.sunk = make([]int64, len(g.cphys))
+		for _, nd := range g.nodes {
+			for _, c := range nd.opts[nd.curOpt].comps {
+				if loc, ok := g.s.packLookup(g.csha[c]); ok && loc.codec != packCodecRaw {
+					g.sunk[c] = int64(loc.stored) + packRecordBytes
+				}
+			}
+		}
+	}
+}
+
+// rgShare prices what kept contents share through the references of their packs (section 4b4). A component's price alone is
+// own plus the cost of its phrases; a phrase is paid once however many kept components hold it.
+type rgShare struct {
+	own     []int64   // by component: paid whenever it is kept
+	phrases [][]int32 // by component: phrases at least two components hold
+	cost    []int32   // by phrase
+	parts   map[int32][]rgPart
+}
+
+// rgPart is one component of a whole content: its share of the content's bytes per phrase it holds, in 1/rgRelUnit.
+type rgPart struct {
+	c int32
+	w int64
+}
+
+// First reads of a record held relative to its pack's reference, against the same record coded alone (DF152): the pages it
+// copies from, in the read model's µs. A smaller content than such pages hold shares them with its neighbours.
+var rgRelSparse, rgRelWhole, rgRelByte, rgRelReach = 1700.0, 430.0, 0.0015, float64(256 << 10)
+
+
+type rgPhrase struct {
+	h uint64
+	c int32
+}
+
+type rgPhraseSrc struct {
+	feats []rsFeat
+	lvl   uint8
+}
+
+// shareLinks joins contents that hold much of one another's fingerprints and returns the fingerprints by node.
+func (g *rgGraph) shareLinks(union func(a, b int32)) []rgPhraseSrc {
+	if g.pol.PackShare <= 0 || g.rs == nil {
+		return nil
+	}
+	src := make([]rgPhraseSrc, len(g.nodes))
+	for i, nd := range g.nodes {
+		if i < len(g.rs.feats) && g.rs.feats[i] != nil {
+			src[i] = rgPhraseSrc{g.rs.feats[i], g.rs.lvl[i]}
+		} else if g.pc != nil && nd.canon == nil && !nd.deep {
+			if b := g.pc.get('F', g.pc.key('F', rgSizeKey(nd.sha, nd.size))); b != nil {
+				if fe, ok := decodeRGFeatEntry(b); ok && fe.region {
+					src[i] = rgPhraseSrc{fe.feats, fe.lvl}
+				}
+			}
+		}
+	}
+	x := g.rs
+	pairs := map[[2]int32]int{}
+	for i := 0; i < len(x.hs); {
+		j := i + 1
+		for j < len(x.hs) && x.hs[j] == x.hs[i] {
+			pairs[[2]int32{x.nodes[i], x.nodes[j]}]++
+			j++
+		}
+		i = j
+	}
+	for p, n := range pairs {
+		a, b := src[p[0]], src[p[1]]
+		l := max(a.lvl, b.lvl)
+		if least := min(len(a.feats)>>(l-a.lvl), len(b.feats)>>(l-b.lvl)); n >= max(2, least/8) {
+			union(p[0], p[1])
+		}
+	}
+	return src
+}
+
+func (g *rgGraph) sharePhrases(src []rgPhraseSrc) {
+	if src == nil {
+		return
+	}
+	h := &rgShare{own: slices.Clone(g.cphys), phrases: make([][]int32, len(g.cphys))}
+	seen := make([]bool, len(g.cphys))
+	num := make([]int32, len(g.cphys))
+	for _, part := range g.parts {
+		var lvl uint8
+		for _, v := range part {
+			lvl = max(lvl, src[v].lvl)
+		}
+		var all []rgPhrase
+		for _, v := range part {
+			nd := g.nodes[v]
+			k := slices.IndexFunc(nd.opts, func(o *rgOpt) bool { return o.chunky })
+			if k < 0 || len(src[v].feats) == 0 {
+				continue
+			}
+			o := nd.opts[k]
+			var mine []int32
+			for _, f := range src[v].feats {
+				if f.lvl < lvl {
+					continue
+				}
+				i := rgFirstUnit(o.units, int64(f.pos)<<rsPosShift)
+				if i >= len(o.pieces) {
+					continue
+				}
+				if c := o.pieces[i]; !seen[c] {
+					all = append(all, rgPhrase{f.h, c})
+					num[c]++
+					mine = append(mine, c)
+				}
+			}
+			for _, c := range mine {
+				seen[c] = true
+			}
+		}
+		slices.SortFunc(all, func(a, b rgPhrase) int { return cmp.Or(cmp.Compare(a.h, b.h), cmp.Compare(a.c, b.c)) })
+		for i := 0; i < len(all); {
+			j := i
+			cost := math.Inf(1)
+			for ; j < len(all) && all[j].h == all[i].h; j++ {
+				c := all[j].c
+				cost = min(cost, g.pol.PackShare*float64(g.cphys[c]-packRecordBytes)/float64(num[c]))
+			}
+			if w := int32(cost); j-i > 1 && w > 0 {
+				id := int32(len(h.cost))
+				h.cost = append(h.cost, w)
+				for _, p := range all[i:j] {
+					h.phrases[p.c] = append(h.phrases[p.c], id)
+					h.own[p.c] -= int64(w)
+				}
+			}
+			i = j
+		}
+	}
+	if len(h.cost) == 0 {
+		return
+	}
+	h.parts = map[int32][]rgPart{}
+	for i, nd := range g.nodes {
+		k := slices.IndexFunc(nd.opts, func(o *rgOpt) bool { return o.chunky })
+		if k < 0 {
+			continue
+		}
+		at := map[int32]int{}
+		var ps []rgPart
+		for _, c := range nd.opts[k].pieces {
+			if len(h.phrases[c]) == 0 {
+				continue
+			}
+			w := int64(float64(g.clen[c]) / float64(nd.size) / float64(num[c]) * rgRelUnit * g.pol.PackRead)
+			if x, ok := at[c]; ok {
+				ps[x].w += w
+			} else {
+				at[c] = len(ps)
+				ps = append(ps, rgPart{c, w})
+			}
+		}
+		if ps != nil {
+			h.parts[int32(i)] = ps
+		}
+	}
+	g.share = h
 }
 
 // markSurvivors fixes the contents the survivor horizon keeps after a prune. Every key's newest
