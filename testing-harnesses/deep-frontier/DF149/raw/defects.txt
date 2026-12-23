@@ -1,0 +1,11 @@
+code/defects.py: one planted defect at a time, eight tests of DF149 on each
+flush does not wait for a layer that no log has: caught by TestDF149CrashCuts
+the next log starts at the wrong edit: caught by TestDF149CrashCuts, TestDF149SessionDifferential
+a partial write trusts its early read: caught by TestDF149ConcurrentSession
+the second log is ignored: caught by TestDF149CrashCuts
+later valid records are not looked for: caught by TestDF149LogDamage
+own generations stay: caught by TestDF149CrashCuts, TestDF149GenerationsAndMaintenance, TestDF149SessionDifferential
+a frozen layer hides nothing: caught by TestDF149ConcurrentSession, TestDF149CrashCuts, TestDF149GenerationsAndMaintenance, TestDF149SessionDifferential
+ranges are logged after a rewrite as blocks only: caught by TestDF149CrashCuts
+store close leaves sessions: caught by TestDF149HandleLifecycle
+a bundle import passes flushed edits: caught by TestDF149TailRules

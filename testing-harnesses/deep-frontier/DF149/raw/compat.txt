@@ -1,0 +1,10 @@
+pin = engine blob de6605d6, new = 5d77c47f31c44354b9d4144778923e4d5e6e3675
+pin wrote generation 2
+new build reads the pin's volume exactly
+an offline write of the new build adds no feature: the pin still reads the store
+  "generation": 4,
+volumelog
+zeros3: volume: store: the store requires the "volumelog" feature, which this build does not support
+2026/12/23 11:01:19 zeros3: failed to open store: store: the store requires the "volumelog" feature, which this build does not support
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK

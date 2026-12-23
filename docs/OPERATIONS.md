@@ -1095,8 +1095,9 @@ reachable chunks, root-file bytes, orphan roots).
 ## Sparse volumes
 
 `zeros3 volume` keeps disk images, database files and other sparse byte arrays
-as cheap immutable generations. It works on an offline store; there is no HTTP
-API, block device or mount.
+as cheap immutable generations. It works on an offline store (`-store`) or through
+a running server (`-endpoint URL`, with the credentials flags of `sync`). There is no block
+device or mount.
 
 ```sh
 zeros3 volume import -store ./data disk.raw              # prints the volume's UUID
@@ -1112,6 +1113,17 @@ zeros3 volume compact -store ./data -min-live 50 UUID    # drop extents that are
 - Every command that changes a volume makes one new generation. `-expect GEN`
   refuses when the head is another one.
 - Shrinking discards what lies past the new end; growing again reads zeros.
+- **Online.** Programs keep a volume open through the native API
+  ([ZEROS3_PROTOCOL.md](./ZEROS3_PROTOCOL.md#volume-endpoints)): one writer per volume and any number
+  of readers of its generations. A clean stop of the server publishes every open writer's
+  state. After a kill, `volume show` reports flushed edits that no generation holds yet;
+  the next writer brings them in, or `volume publish -store DIR UUID` does. Until
+  then `read` and `export` show the head without them.
+- A server's writer uses up to two layers of 16 MiB in memory, and on disk a flush log of up to 68 MiB and
+  a spare of the same size. At most 16 writers are open at once.
+- `verify` reports a damaged flush log. The volume's generations stay readable. To give up the flushed
+  edits, move the named `.zvl` file out of the store while it is stopped.
+- Protection sets (`protect`) do not cover flush logs: parity is over packs.
 - Deleting generations frees nothing by itself; `gc` and `repack` do.
 - An extent of up to 64 KiB stays stored while one of its blocks is still mapped.
   After many small overwrites of data that was written in long runs, `volume compact`

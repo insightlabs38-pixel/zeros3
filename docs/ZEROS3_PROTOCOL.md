@@ -61,7 +61,9 @@ Response JSON currently has this shape:
   "append_window": 64,
   "operation_window_seconds": 86400,
   "snapshot_create_id": true,
-  "export": ["snapshot"]
+  "export": ["snapshot"],
+  "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
+    "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
 }
 ```
 
@@ -950,6 +952,71 @@ no new CAS payload.
 
 Operational snapshot workflows are documented in
 [OPERATIONS.md](./OPERATIONS.md).
+
+## Volume endpoints
+
+A server that advertises `volume_api` serves sparse volumes (see
+[ARCHITECTURE.md](./ARCHITECTURE.md#online-volumes)) while it runs. All paths start with
+`/_zeros3/v1/volume/`; requests are signed as usual. What the capability object does
+not list is not supported: there is no multi-writer mode, no change notification and no
+block protocol. An unknown query parameter or body field is refused with
+`InvalidArgument`, never ignored.
+
+| Request | Meaning |
+|---|---|
+| `GET list`, `GET show?volume=[&generation=]`, `GET generations?volume=` | committed state |
+| `POST create` `{"size", "block", "fanout"}` | a new empty volume; only `size` is required |
+| `POST open` `{"volume", "mode", "generation", "ttl_seconds", "handle", "take_over"}` | a handle, below |
+| `GET status?handle=` | size, block, `sequence`, `durable_sequence`; keeps the handle |
+| `GET read?offset=&length=` with `handle=`, or `volume=[&generation=]` | the raw bytes |
+| `GET extents?offset=&length=` with the same | up to 1024 allocated ranges, and `next_offset` to go on from |
+| `PUT write?handle=&offset=[&flush=1]` | the body, at the offset |
+| `POST zero` or `POST discard` `?handle=&offset=&length=[&flush=1]` | reads as zeros; `discard` frees whole blocks |
+| `POST resize?handle=&size=[&flush=1]` | what a shrink cuts off is gone; growing again reads zeros |
+| `POST flush?handle=`, `POST publish?handle=`, `POST close?handle=` | below |
+| `POST fork` `{"volume", "generation"}` | a new volume that shares every block |
+| `POST retain` `{"volume", "keep"}`, `DELETE delete?volume=[&generation=]` | old generations, or the volume |
+| `POST export-object` `{"volume", "generation", "bucket", "key"}` | an ordinary object with the generation's bytes |
+
+Offsets and lengths are bytes, of any alignment; whole blocks are cheapest. One read or
+write carries at most `max_io_bytes`. A range that is not inside the volume is refused
+whole with `InvalidRange` (416).
+
+**Handles.** `open` with mode `write` gives the volume's only writer; a second one gets
+`VolumeBusy`, or, with `take_over`, first closes the other as its owner would. With mode
+`read` it pins one generation (0: the present head). `generation` for a writer is what
+the head must be, or `VolumeConflict`. A handle ends after `ttl_seconds` (default 60)
+without a request; any request that names it keeps it. A client may choose the handle, 32
+random hex digits, so that an `open` whose reply was lost can be repeated.
+
+**Edits.** Every edit reply has its `sequence` number: edits are numbered from the volume's
+last one, in the order in which they took effect. An edit is applied whole. When its reply
+arrives, every later read of the handle sees it; readers of generations do not.
+
+**Flush.** `flush` returns `durable_sequence`: every edit up to it survives a crash of the
+server. It covers all edits whose replies arrived before the flush was sent, on any
+connection. After a crash the volume is in the state after some edit at or past the last
+flush. `flush=1` on an edit flushes after it. An error `SessionFailed` means that the disk
+refused a write or a sync: nothing more is accepted, the handle has to be closed and the
+volume opened again.
+
+**Publish and close.** `publish` commits the present state as a generation that stays until it
+is deleted, and returns `generation`, `commitment` and `sequence`. `close` publishes too and
+ends the handle; so does the end of its time, and a clean stop of the server. Generations
+that appear in between are the server's own checkpoints: each is a state between two edits
+and may become the head, but it is deleted when the next one exists, unless a reader's
+handle holds it.
+
+**After a lost handle** (`NoSuchHandle`: it expired, was taken over, or the server
+restarted) a client opens again and looks at `last_session` and `last_sequence` in the
+reply. If `last_session` is the `session` of the lost handle, or if `last_session`,
+`last_sequence` and `generation` are all what the lost handle's own `open` had returned
+(none of its edits became durable), nobody else wrote in between: the client sends its edits
+after `last_sequence` again, in order, and has lost nothing. Otherwise somebody else wrote.
+
+Errors: `NoSuchVolume`, `NoSuchHandle` (404), `VolumeBusy`, `VolumeConflict`,
+`ReadOnlyHandle` (409), `InvalidRange` (416), `InvalidArgument` (400), `SessionFailed`,
+`VolumeLogDamaged` (500), `TooManyHandles`, `SlowDown` (503), `InsufficientStorage` (507).
 
 ## Reachability endpoint
 

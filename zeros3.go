@@ -26781,6 +26781,7 @@ type Store struct {
 	place       *placeCache  // DF117: the last placement pass's pack classes (under maintMu)
 	graphPre    *graphPreLog // DF82: an explicit pass's record and root logs, taken before its scan (under maintMu)
 	vols        volState     // sparse volumes (section 16z)
+	volHandles  volHandleTable
 }
 
 // OpenStore opens the store rooted at root, initializing it (writing
@@ -34823,6 +34824,7 @@ func (s *Store) archiveVersionLocked(bucket, key string, seq uint64, p journalAr
 
 // Close releases the store's open file handles.
 func (s *Store) Close() error {
+	s.volHandles.closeAll() // sessions commit, so before anything they need is closed
 	s.foldStop.Store(true)
 	s.stopMaintenance()
 	s.graphClosed.Store(true)
@@ -39350,6 +39352,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			srv.store.ops.exit(op)
 			op = nil
 		})
+		return
+	}
+	if strings.HasPrefix(rawPath, zeros3VolumePrefix) {
+		srv.handleVolume(w, r, rawPath, rawQuery, check)
 		return
 	}
 	if rawPath == zeros3AppendPath && r.Method == http.MethodPut {
@@ -50472,6 +50478,7 @@ func (s *Store) verifyReach(deep bool) (VerifyResult, *reachabilityResult, error
 	res.AuthorityUnavailable = rr.AuthFaults
 	s.verifyPacksProven(deep, &res, rr.remotePacks)
 	s.agVerify(&res)
+	s.verifyVolumeLogs(&res)
 
 	// --- Deep only: whole-object digest ---
 	//
@@ -73846,6 +73853,8 @@ type syncDiscoveryResponse struct {
 	SnapshotCreateID bool `json:"snapshot_create_id,omitempty"`
 	// Export (DF151): the kinds of roots zeros3ExportPath streams as bundles and tar archives.
 	Export []string `json:"export,omitempty"`
+	// Volumes (DF149) announces the online volume API and its limits (section 16z2).
+	Volumes *volAPICaps `json:"volume_api,omitempty"`
 }
 
 // syncChunkDescriptor unambiguously identifies one expected chunk: its
@@ -75176,6 +75185,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
 	d.CommitSnapshotWitness = true
 	d.DeclaredSource = srcVersionAPI
 	d.SnapshotCreateID, d.Export = true, exportKinds
+	d.Volumes = volumeAPICaps()
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	d.AppendWriteOffset, d.AppendWindow = true, appendWindow
 	d.OperationWindow = int(operationWindow / time.Second)
@@ -126231,7 +126241,7 @@ func (s *Store) authLowerFloor() (int, error) {
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
 			x != journalCompact2Feature && x != journalFoldFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
 			x != manifestPagesFeature && // and chunk list nodes (DF145)
-			x != volumeFeature && x != volExtFeature // so do volume roots, which no body record concerns
+			x != volumeFeature && x != volExtFeature && x != volLogFeature // so do volume roots and logs, which no body record concerns
 	})
 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
 	data, err := json.MarshalIndent(f, "", "  ")
@@ -160003,7 +160013,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != volExtFeature && x != journalFoldFeature && x != manifestPagesFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != volExtFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature {
 			return x
 		}
 	}
@@ -169645,6 +169655,9 @@ func (s *Store) volGenerations(vol string) ([]uint64, error) {
 	}
 	out := make([]uint64, 0, len(ents))
 	for _, e := range ents {
+		if strings.HasSuffix(e.Name(), volLogExt) {
+			continue // flushed edits after a generation (section 16z2)
+		}
 		h, ok := strings.CutSuffix(e.Name(), volRootExt)
 		g, perr := strconv.ParseUint(h, 16, 64)
 		if !ok || len(h) != 16 || perr != nil || g == 0 || strings.ToLower(h) != h || e.IsDir() {
@@ -169851,6 +169864,11 @@ func (s *Store) volRemove(vol string, gens []uint64, all bool) error {
 		}
 		if s.vols.removed == nil {
 			s.vols.removed = map[string]bool{}
+		}
+		if all {
+			if err := s.volDropLogs(vol, 0); err != nil {
+				return err
+			}
 		}
 		for _, g := range gens {
 			s.vols.removed[volKey(vol, g)] = true
@@ -170789,6 +170807,13 @@ type VolumeWriter struct {
 	broken   error
 	closed   bool
 
+	// What the open found in the flush log (section 16z2).
+	online     bool // a session's writer: the session removes what a commit supersedes
+	logged     int  // records replayed into the working state
+	logSession [16]byte
+	logSeq     uint64
+	own        []uint64 // checkpoints' generations
+
 	// What a capture must keep live, under s.vols.mu: published after a flush, cleared by the commit.
 	capRefs []volRef
 	capSums []chunkSum
@@ -170852,7 +170877,11 @@ func (s *Store) volWriter(r *VolumeRoot, expect uint64) (*VolumeWriter, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := w.reset(r); err != nil {
+	err = w.reset(r)
+	if err == nil && r.Gen > 0 {
+		err = w.recoverLogs()
+	}
+	if err != nil {
 		w.Close()
 		return nil, err
 	}
@@ -171404,13 +171433,16 @@ func (w *VolumeWriter) foldNow(rows int) bool {
 
 // Commit publishes the staged changes as the next generation and returns its root. Without changes it returns the
 // head. After an error the writer is unusable and the volume's durable head is what a new open finds.
-func (w *VolumeWriter) Commit() (r *VolumeRoot, err error) {
+func (w *VolumeWriter) Commit() (r *VolumeRoot, err error) { return w.commit(false) }
+
+// commit is Commit; always also makes a generation when nothing changed.
+func (w *VolumeWriter) commit(always bool) (r *VolumeRoot, err error) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	if err := w.usable(); err != nil {
 		return nil, err
 	}
-	if len(w.dirty) == 0 && len(w.pend) == 0 && !w.folded && w.size == w.head.Size && w.head.Gen > 0 {
+	if len(w.dirty) == 0 && len(w.pend) == 0 && !w.folded && w.size == w.head.Size && w.head.Gen > 0 && !always {
 		return w.head, nil
 	}
 	defer w.s.beginOp()()
@@ -171484,6 +171516,11 @@ func (w *VolumeWriter) Commit() (r *VolumeRoot, err error) {
 	w.last, w.st = w.st, VolumeCommitStats{}
 	w.last.Generation, w.last.RootBytes, w.last.OverlayRows, w.last.Folded = r.Gen, int64(len(r.raw)), r.Rows, folded
 	w.head, w.folded, w.viewSize = r, false, r.Size
+	if w.logSeq > 0 && !w.online { // what fails here is obsolete, and the next commit removes it
+		w.own = w.s.volDropOwn(w.vol, w.own, r.Gen)
+		w.s.volDropLogs(w.vol, r.Gen)
+		os.Remove(filepath.Join(w.s.volDir(w.vol), volLogSpare))
+	}
 	return r, nil
 }
 
@@ -172659,6 +172696,8 @@ func (s *Store) VolumeBundleImport(src io.Reader, asNew bool) (res VolumeBundleR
 				err = fmt.Errorf("%w: the store holds generation %d; send an incremental bundle, or import as a new volume", errVolumeConflict, head.Gen)
 			} else if head.Gen != baseGen || head.commit != [32]byte(hdr[40:72]) {
 				err = fmt.Errorf("%w: the bundle's base is generation %d (%x), the store's head is %d (%x)", errVolumeConflict, baseGen, hdr[40:44], head.Gen, head.commit[:4])
+			} else if n, lerr := s.VolumeLog(r.Volume); lerr != nil || n.Records > 0 {
+				err = cmp.Or(lerr, fmt.Errorf("%w: the store holds flushed edits after generation %d", errVolumeConflict, head.Gen))
 			} else {
 				base = head
 			}
@@ -172805,7 +172844,8 @@ func (v *volSizeFlag) Set(x string) error {
 }
 
 const volUsage = `usage: zeros3 volume COMMAND [flags] [VOLUME|FILE]
-Sparse volumes with immutable generations, on an offline store (-store DIR). Volumes are not S3 objects.
+Sparse volumes with immutable generations, on an offline store (-store DIR) or through its server
+(-endpoint URL; not import, digest and the bundles). Volumes are not S3 objects.
   create -size N[KMGT] [-block 4096] [-fanout 64]     new empty volume
   import [-size N] [-block N] FILE|-                   new volume from a raw image (holes are kept)
   import-object -bucket B -key K                       new volume that shares the chunks of an object
@@ -172814,6 +172854,7 @@ Sparse volumes with immutable generations, on an offline store (-store DIR). Vol
   write -offset N [-expect GEN] VOLUME                 stdin to the volume, as one new generation
   zero|discard -offset N -length N [-expect GEN] VOLUME
   resize -size N [-expect GEN] VOLUME
+  publish VOLUME                                       commit what a server had flushed when it stopped abnormally
   extents [-gen N] VOLUME                              allocated ranges, one JSON object per line
   digest [-gen N] VOLUME                               SHA-256 of the bytes (reads the whole volume)
   fork [-gen N] VOLUME                                 new volume that shares every block
@@ -172848,6 +172889,10 @@ func runVolume(args []string) {
 	tarOut := f.String("tar", "", "new tar file, or - for stdout")
 	bucket, key := f.String("bucket", "", "destination bucket"), f.String("key", "", "destination key")
 	asNew := f.Bool("as-new", false, "import the content as a new volume")
+	endpoint := f.String("endpoint", "", "URL of a server to use instead of -store")
+	accessKey := f.String("access-key", defaultAccessKeyID, "access key ID, with -endpoint (default: AWS_ACCESS_KEY_ID)")
+	secretKey := f.String("secret-key", defaultSecretAccessKey, "secret access key, with -endpoint (default: AWS_SECRET_ACCESS_KEY)")
+	region := f.String("region", defaultRegion, "SigV4 region, with -endpoint (default: AWS_REGION)")
 	f.Parse(args[1:])
 	arg := f.Arg(0)
 	wantArg, writes, creates := true, false, false
@@ -172860,7 +172905,7 @@ func runVolume(args []string) {
 		writes, creates = true, true
 	case "import-object":
 		wantArg, writes = false, true
-	case "compact", "write", "zero", "discard", "resize", "fork", "delete", "retain", "export-object":
+	case "compact", "write", "zero", "discard", "resize", "publish", "fork", "delete", "retain", "export-object":
 		writes = true
 	case "show", "generations", "read", "extents", "digest", "export", "bundle-export":
 	default:
@@ -172870,6 +172915,13 @@ func runVolume(args []string) {
 	if wantArg != (f.NArg() == 1) || f.NArg() > 1 {
 		fmt.Fprintln(os.Stderr, volUsage)
 		os.Exit(2)
+	}
+	va := volArgs{gen: *gen, base: *base, expect: *expect, size: int64(size), off: int64(off), length: int64(length),
+		keep: *keep, minLive: *minLive, geo: VolumeGeometry{*block, *fanout}, out: *out, bucket: *bucket, key: *key, asNew: *asNew, tar: *tarOut}
+	if *endpoint != "" {
+		applyCredentialEnvFallback(f, accessKey, secretKey, region)
+		volFail(volClient{syncClientConfig{Endpoint: *endpoint, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}, Region: *region}}.command(cmd, arg, va))
+		return
 	}
 	if _, err := os.Stat(filepath.Join(*dir, "FORMAT.json")); err != nil && !(creates && os.IsNotExist(err)) {
 		volFail(err)
@@ -172883,12 +172935,31 @@ func runVolume(args []string) {
 	}
 	s, err := open(*dir)
 	volFail(err)
-	err = s.volumeCommand(cmd, arg, volArgs{gen: *gen, base: *base, expect: *expect, size: int64(size), off: int64(off), length: int64(length),
-		keep: *keep, minLive: *minLive, geo: VolumeGeometry{*block, *fanout}, out: *out, bucket: *bucket, key: *key, asNew: *asNew, tar: *tarOut})
+	err = s.volumeCommand(cmd, arg, va)
 	if cerr := s.Close(); err == nil {
 		err = cerr
 	}
 	volFail(err)
+}
+
+// volumeHeads returns every volume's head.
+func (s *Store) volumeHeads() ([]*VolumeRoot, error) {
+	vols, err := s.Volumes()
+	if err != nil {
+		return nil, err
+	}
+	rows := []*VolumeRoot{}
+	for _, v := range vols {
+		r, err := s.VolumeRootAt(v, 0)
+		if errors.Is(err, errNoSuchVolume) {
+			continue // no generation was ever committed, or it was just deleted
+		}
+		if err != nil {
+			return nil, err
+		}
+		rows = append(rows, r)
+	}
+	return rows, nil
 }
 
 type volArgs struct {
@@ -172942,24 +173013,22 @@ func (s *Store) volumeCommand(cmd, arg string, a volArgs) error {
 		}
 		return err
 	case "list":
-		vols, err := s.Volumes()
+		rows, err := s.volumeHeads()
 		if err != nil {
 			return err
 		}
-		rows := []*VolumeRoot{}
-		for _, v := range vols {
-			r, err := s.VolumeRootAt(v, 0)
-			if errors.Is(err, errNoSuchVolume) {
-				continue // no generation was ever committed
-			}
-			if err != nil {
-				return err
-			}
-			rows = append(rows, r)
-		}
 		volPrint(rows)
 	case "show":
-		return root(s.VolumeRootAt(arg, a.gen))
+		if err := root(s.VolumeRootAt(arg, a.gen)); err != nil || a.gen != 0 {
+			return err
+		}
+		n, err := s.VolumeLog(arg)
+		if n.Records > 0 {
+			fmt.Fprintf(os.Stderr, "zeros3: volume: %d flushed records (%d bytes, to sequence %d) lie after the head; `zeros3 volume publish` commits them\n", n.Records, n.Bytes, n.Sequence)
+		}
+		return err
+	case "publish":
+		return edit(func(*VolumeWriter) error { return nil })
 	case "generations":
 		gens, err := s.VolumeGenerations(arg)
 		if err == nil {
@@ -173187,6 +173256,2318 @@ func openSnapshotView(dir string) (*Store, func()) {
 	s, err := OpenStoreShared(dir)
 	fail(err)
 	return s, func() { s.Close(); lock.release() }
+}
+
+// =============================================================================
+// 16z2. Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//
+// A session is a volume's one writer while the store serves. It answers reads and
+// writes of any alignment against the volume's current state, from many callers at
+// once, and keeps four things apart that a block client must not confuse:
+//
+//   - Visible. When an edit returns, every later read of the session sees it.
+//     Edits have one order, the session's sequence numbers; an edit is applied
+//     whole or not at all, and a read sees one state between two edits.
+//   - Durable. Flush returns the sequence number up to which every edit survives a
+//     crash. What a crash leaves is the state after some edit at or past the last
+//     flush, never a mixture. An edit that was not flushed may be lost.
+//   - Committed. Readers outside the session see generations (section 16z) only.
+//     The head moves at a checkpoint or a publication, to a state between two edits.
+//   - Retained. Publish makes a generation that stays until it is deleted. A
+//     checkpoint's generation is the engine's own and goes with the next one, unless
+//     a reader holds it.
+//
+// Layers. Edits go to a layer in memory over the base, the head generation. When
+// the layer is full, or its log is long, it is frozen and a background checkpoint
+// commits it as the next generation while edits go on in a new layer. A read takes
+// staged blocks under the lock and the rest from the base without it.
+//
+// Flush log. volumes/<uuid>/<generation>.zvl holds what was flushed after that
+// generation: a flush adds one record with the changed blocks themselves and
+// syncs one file, where a commit syncs at least three and leaves map nodes behind.
+// A retired log's file is used again (spare.zvl in between), so that most records
+// overwrite blocks the file already has.
+// A block that is rewritten between checkpoints reaches the chunk store once. The
+// log names no chunk, so collection does not concern it. A flush with volLogDirect
+// bytes or more commits them directly instead.
+//
+//	header   "ZS3VLOG1" | u16 version | u8 log2 block | u8 0 | u32 own generations | volume UUID | u64 base |
+//	         commitment of the base's parent | session | u64 sequence | u64 per own generation | CRC32C
+//	record   "ZVLR" | CRC32C of the rest, seeded with the header's | u64 previous sequence | u64 sequence |
+//	         u64 size | session | u32 ranges | u32 blocks | per range: u64 first block, u64 blocks<<1|zero |
+//	         per block: u64 number | the blocks' bytes
+//
+// Integers are little-endian. A record's ranges (explicit zeros or holes) apply
+// before its blocks. "Own generations" are the checkpoints to delete when superseded.
+//
+// Recovery. The log of a frozen layer's successor is made before the checkpoint
+// commits, so after a crash there may be two: the head's, and one for the generation
+// that was being committed. Every writer, also the offline CLI, first replays the
+// head's log, commits if a second one has records, and replays that. A log below the
+// head is obsolete, as its content is in the head. A record that fails its check
+// ends the log if nothing valid follows it (a write that never finished, so no flush
+// was acknowledged), and is damage that refuses the open if something does.
+//
+// Identity. The log carries the session and sequence number of the last edits, also
+// after a clean close. A client that lost its session opens again, compares, and
+// knows exactly which of its edits to send again.
+//
+// The first log adds the store feature "volumelog": a build that does not know the
+// file would drop flushed writes, so it refuses the store.
+// =============================================================================
+
+const (
+	volLogFeature  = "volumelog"
+	volLogExt      = ".zvl"
+	volLogMagic    = "ZS3VLOG1"
+	volLogRecMagic = "ZVLR"
+	volLogVersion  = 1
+	volLogHeader   = 8 + 2 + 1 + 1 + 4 + 16 + 8 + 32 + 16 + 8
+	volRecHeader   = 4 + 4 + 8 + 8 + 8 + 16 + 4 + 4
+	volMaxOwn      = 1024 // own generations a log header lists
+
+	hookVolumeLogWritten = "volume-log-written" // a record is written but not synced
+	hookVolumeLogSynced  = "volume-log-synced"
+	hookVolumeLogCreated = "volume-log-created"
+)
+
+// Bounds; variables so that tests and the lab can move them.
+var (
+	volLayerBytes = int64(16 << 20) // staged bytes at which a layer is frozen; two layers exist at most
+	volLogBytes   = int64(64 << 20) // log bytes at which a flush starts a checkpoint
+	volLogDirect  = int64(4 << 20)  // flushes of at least this many bytes commit instead of logging
+)
+
+var (
+	errVolumeLog    = errors.New("volume: damaged flush log")
+	errVolumeFailed = errors.New("volume: the session failed and must be opened again")
+)
+
+// VolumeDevice is all that a block protocol adapter needs of a volume. *VolumeSession is a writable one and
+// VolumeReader.Device a read-only one. Methods may be called concurrently; ranges past Size are refused with
+// errVolumeRange, except that ReadAt follows io.ReaderAt. Flush covers every call that returned before it was
+// made, whoever made it.
+type VolumeDevice interface {
+	Info() VolumeDeviceInfo
+	ReadAt(p []byte, off int64) (int, error)
+	WriteAt(p []byte, off int64) (int, error)
+	WriteZeroes(off, n int64) error // stays allocated
+	Discard(off, n int64) error     // reads as zeros; whole blocks are freed
+	Flush() error
+	// Extents lists allocated ranges of [off, off+n), at most max, and where to continue (off+n when done).
+	Extents(off, n int64, max int) ([]VolumeExtent, int64, error)
+	Close() error
+}
+
+// VolumeDeviceInfo describes a device at one moment.
+type VolumeDeviceInfo struct {
+	Volume     string `json:"volume"`
+	Generation uint64 `json:"generation"` // the generation read, or the one a session's edits lie over
+	Size       int64  `json:"size"`
+	Block      int64  `json:"block"` // preferred alignment; any byte range is accepted
+	ReadOnly   bool   `json:"read_only"`
+	Sequence   uint64 `json:"sequence"`         // edits applied
+	Durable    uint64 `json:"durable_sequence"` // edits a crash cannot take back
+}
+
+// ---- the flush log --------------------------------------------------------------
+
+type volLogHead struct {
+	base    uint64
+	prev    [32]byte // commitment of the base's parent
+	session [16]byte // whose edits the sequence number counts last
+	seq     uint64   // edits the base holds
+	own     []uint64
+}
+
+type volLogRec struct {
+	prev, seq uint64
+	session   [16]byte
+	size      int64
+	rows      []volRow
+	blocks    []uint64
+	data      []byte // the blocks' bytes, in order
+}
+
+type volLog struct {
+	f    *os.File
+	seed uint32
+	size int64 // header and records
+	room int64 // the file's length: blocks past size were written before, by zeros or by an older log
+}
+
+const (
+	volLogSpare = "spare" + volLogExt // a retired log, kept for its blocks
+	volLogStep  = 1 << 20
+)
+
+func (s *Store) volLogPath(vol string, base uint64) string {
+	return filepath.Join(s.volDir(vol), fmt.Sprintf("%016x", base)+volLogExt)
+}
+
+func (h *volLogHead) encode(vol string, geo volGeo) []byte {
+	b := append(make([]byte, 0, volLogHeader+8*len(h.own)+4), volLogMagic...)
+	b = append(binary.LittleEndian.AppendUint16(b, volLogVersion), geo.blockLog, 0)
+	b = binary.LittleEndian.AppendUint32(b, uint32(len(h.own)))
+	u := volUUIDBytes(vol)
+	b = binary.LittleEndian.AppendUint64(append(b, u[:]...), h.base)
+	b = append(append(b, h.prev[:]...), h.session[:]...)
+	b = binary.LittleEndian.AppendUint64(b, h.seq)
+	for _, g := range h.own {
+		b = binary.LittleEndian.AppendUint64(b, g)
+	}
+	return binary.LittleEndian.AppendUint32(b, crc32.Checksum(b, castagnoliTable))
+}
+
+// volLogCreate makes the log of generation h.base durable, replacing one that is there. It reuses the blocks of the
+// spare log, if there is one: a record that overwrites them is durable after one data sync, where one that extends
+// the file also waits for the file system's journal. What the old log wrote fails the new header's checksum seed.
+func (s *Store) volLogCreate(vol string, geo volGeo, h volLogHead) (l *volLog, err error) {
+	if err := s.ensureFeature(volLogFeature); err != nil {
+		return nil, err
+	}
+	h.own = h.own[max(0, len(h.own)-volMaxOwn):]
+	b := h.encode(vol, geo)
+	l = &volLog{seed: binary.LittleEndian.Uint32(b[len(b)-4:]), size: int64(len(b)), room: int64(len(b))}
+	dir := s.volDir(vol)
+	from := filepath.Join(dir, volLogSpare)
+	if l.f, err = os.OpenFile(from, os.O_WRONLY, 0); err == nil {
+		var fi os.FileInfo
+		if fi, err = l.f.Stat(); err == nil {
+			l.room = max(l.room, fi.Size())
+			if _, err = l.f.WriteAt(b, 0); err == nil {
+				err = l.f.Sync()
+			}
+		}
+	} else if os.IsNotExist(err) {
+		if from, err = s.casStage(b); err != nil {
+			return nil, err
+		}
+		defer os.Remove(from)
+		if err = fsyncPath(from); err == nil {
+			l.f, err = os.OpenFile(from, os.O_WRONLY, 0)
+		}
+	}
+	if err == nil {
+		err = os.Rename(from, s.volLogPath(vol, h.base))
+	}
+	if err == nil {
+		err = syncDir(dir)
+	}
+	if err != nil {
+		if l.f != nil {
+			l.f.Close()
+		}
+		return nil, err
+	}
+	fireTestHook(hookVolumeLogCreated)
+	return l, nil
+}
+
+// append writes the record at off and syncs it. A file that is too short grows by zeros for later records too.
+func (l *volLog) append(rec []byte, off int64) error {
+	binary.LittleEndian.PutUint32(rec[4:], crc32.Update(l.seed, castagnoliTable, rec[8:]))
+	if _, err := l.f.WriteAt(rec, off); err != nil {
+		return err
+	}
+	if end := off + int64(len(rec)); end > l.room {
+		if _, err := l.f.WriteAt(make([]byte, volLogStep), end); err != nil {
+			return err
+		}
+		l.room = end + volLogStep
+	}
+	fireTestHook(hookVolumeLogWritten)
+	if err := syscall.Fdatasync(int(l.f.Fd())); err != nil {
+		return err
+	}
+	fireTestHook(hookVolumeLogSynced)
+	return nil
+}
+
+func (l *volLog) close() {
+	if l != nil {
+		l.f.Close()
+	}
+}
+
+// parseVolLogHead returns the header, its length and the records' checksum seed.
+func parseVolLogHead(b []byte, vol string, geo volGeo) (h volLogHead, n int, seed uint32, err error) {
+	bad := func(why string) (volLogHead, int, uint32, error) {
+		return h, 0, 0, fmt.Errorf("%w: header %s", errVolumeLog, why)
+	}
+	if len(b) < volLogHeader+4 || string(b[:8]) != volLogMagic {
+		return bad("magic or length")
+	}
+	if v := binary.LittleEndian.Uint16(b[8:]); v != volLogVersion {
+		return bad(fmt.Sprintf("version %d (this build reads %d)", v, volLogVersion))
+	}
+	own := int(binary.LittleEndian.Uint32(b[12:]))
+	if own > volMaxOwn || len(b) < volLogHeader+8*own+4 {
+		return bad("generation count")
+	}
+	n = volLogHeader + 8*own
+	if seed = binary.LittleEndian.Uint32(b[n:]); seed != crc32.Checksum(b[:n], castagnoliTable) {
+		return bad("checksum")
+	}
+	if b[10] != geo.blockLog || b[11] != 0 || [16]byte(b[16:32]) != volUUIDBytes(vol) {
+		return bad("volume or geometry")
+	}
+	h.base = binary.LittleEndian.Uint64(b[32:])
+	copy(h.prev[:], b[40:])
+	copy(h.session[:], b[72:])
+	h.seq = binary.LittleEndian.Uint64(b[88:])
+	for i := range own {
+		h.own = append(h.own, binary.LittleEndian.Uint64(b[volLogHeader+8*i:]))
+	}
+	return h, n + 4, seed, nil
+}
+
+// parseVolLogRec returns the record at the start of b and its length; ok is false when there is no valid one.
+func parseVolLogRec(b []byte, seed uint32, geo volGeo) (r volLogRec, n int, ok bool) {
+	if len(b) < volRecHeader || string(b[:4]) != volLogRecMagic {
+		return r, 0, false
+	}
+	rows, blocks := uint64(binary.LittleEndian.Uint32(b[48:])), uint64(binary.LittleEndian.Uint32(b[52:]))
+	total := volRecHeader + 16*rows + blocks*(8+uint64(geo.block()))
+	if total > uint64(len(b)) {
+		return r, 0, false
+	}
+	b = b[:total]
+	if binary.LittleEndian.Uint32(b[4:]) != crc32.Update(seed, castagnoliTable, b[8:]) {
+		return r, 0, false
+	}
+	r.prev, r.seq, r.size = binary.LittleEndian.Uint64(b[8:]), binary.LittleEndian.Uint64(b[16:]), int64(binary.LittleEndian.Uint64(b[24:]))
+	copy(r.session[:], b[32:])
+	limit := uint64(volMaxSize) >> geo.blockLog
+	if r.seq <= r.prev || r.size <= 0 || r.size > volMaxSize {
+		return r, 0, false
+	}
+	p := b[volRecHeader:]
+	for ; rows > 0; rows, p = rows-1, p[16:] {
+		x := volRow{start: binary.LittleEndian.Uint64(p), n: binary.LittleEndian.Uint64(p[8:]) >> 1, kind: volHole}
+		if p[8]&1 == 1 {
+			x.kind = volZero
+		}
+		if x.n == 0 || x.start >= limit || x.n > limit-x.start {
+			return r, 0, false
+		}
+		r.rows = append(r.rows, x)
+	}
+	for ; blocks > 0; blocks, p = blocks-1, p[8:] {
+		x := binary.LittleEndian.Uint64(p)
+		if x >= geo.blocks(r.size) {
+			return r, 0, false
+		}
+		r.blocks = append(r.blocks, x)
+	}
+	r.data = p
+	return r, int(total), true
+}
+
+// VolumeLogInfo describes the flushed edits that no generation holds yet.
+type VolumeLogInfo struct {
+	Records  int    `json:"records"`
+	Bytes    int64  `json:"bytes"` // of the records
+	Sequence uint64 `json:"sequence"`
+}
+
+// volLogScan reads the log over generation base and calls fn for each record. A missing log is not an error: head
+// is nil. prev is the commitment of base's parent.
+func (s *Store) volLogScan(vol string, base uint64, prev [32]byte, geo volGeo, fn func(r *volLogRec) error) (head *volLogHead, info VolumeLogInfo, err error) {
+	path := s.volLogPath(vol, base)
+	b, err := os.ReadFile(path)
+	if os.IsNotExist(err) {
+		return nil, info, nil
+	}
+	if err != nil {
+		return nil, info, err
+	}
+	wrap := func(err error) error { return fmt.Errorf("%s/%s: %w", vol, filepath.Base(path), err) }
+	h, n, seed, err := parseVolLogHead(b, vol, geo)
+	if err != nil {
+		return nil, info, wrap(err)
+	}
+	if h.base != base || h.prev != prev {
+		return nil, info, wrap(fmt.Errorf("%w: it belongs to another generation", errVolumeLog))
+	}
+	info.Sequence = h.seq
+	for b = b[n:]; len(b) > 0; b = b[n:] {
+		r, k, ok := parseVolLogRec(b, seed, geo)
+		if !ok {
+			// The end: space not used yet, an older log's records or a record that was never finished. If a later
+			// flush follows, though, this one was acknowledged.
+			for at := 1; ; at++ {
+				i := bytes.Index(b[at:], []byte(volLogRecMagic))
+				if i < 0 {
+					break
+				}
+				at += i
+				if x, _, ok := parseVolLogRec(b[at:], seed, geo); ok && x.prev >= info.Sequence {
+					return nil, info, wrap(fmt.Errorf("%w: a record after sequence %d is unreadable and later ones follow", errVolumeLog, info.Sequence))
+				}
+			}
+			break
+		}
+		if r.prev != info.Sequence {
+			return nil, info, wrap(fmt.Errorf("%w: a record follows sequence %d, not %d", errVolumeLog, r.prev, info.Sequence))
+		}
+		if fn != nil {
+			if err := fn(&r); err != nil {
+				return nil, info, err
+			}
+		}
+		n = k
+		info.Records, info.Bytes, info.Sequence, h.session = info.Records+1, info.Bytes+int64(k), r.seq, r.session
+	}
+	return &h, info, nil
+}
+
+// VolumeLog reports the flushed edits that lie after the head generation; a writer's open or `volume publish`
+// brings them into one.
+func (s *Store) VolumeLog(vol string) (info VolumeLogInfo, err error) {
+	for range 3 { // a serving writer may move the head meanwhile
+		var r *VolumeRoot
+		if r, err = s.VolumeRootAt(vol, 0); err != nil {
+			return info, err
+		}
+		if _, info, err = s.volLogScan(vol, r.Gen, r.Parent, r.geo, nil); err == nil {
+			var more VolumeLogInfo
+			if _, more, err = s.volLogScan(vol, r.Gen+1, r.commit, r.geo, nil); more.Records > 0 {
+				more.Records, more.Bytes = more.Records+info.Records, more.Bytes+info.Bytes
+				info = more
+			}
+		}
+		if now, rerr := s.VolumeRootAt(vol, 0); rerr == nil && now.Gen == r.Gen {
+			return info, err
+		}
+	}
+	return info, err
+}
+
+// verifyVolumeLogs reports logs that a writer's open would refuse. They name no chunk, so this is not damage that
+// holds up a collection.
+func (s *Store) verifyVolumeLogs(res *VerifyResult) {
+	vols, err := s.Volumes()
+	if err != nil {
+		return // the scan reported it
+	}
+	for _, vol := range vols {
+		if _, err := s.VolumeLog(vol); errors.Is(err, errVolumeLog) {
+			res.addIssue("corrupt", "volume:"+vol, err.Error())
+		}
+	}
+}
+
+// volSpareLog retires the logs of generations before gen: one of them becomes the spare, the others go.
+func (s *Store) volSpareLog(vol string, gen uint64) {
+	spare := filepath.Join(s.volDir(vol), volLogSpare)
+	if _, err := os.Lstat(spare); os.IsNotExist(err) && gen > 1 {
+		os.Rename(s.volLogPath(vol, gen-1), spare)
+	}
+	s.volDropLogs(vol, gen)
+}
+
+// volDropLogs removes the logs of generations before gen (0: every log, and the spare).
+func (s *Store) volDropLogs(vol string, gen uint64) error {
+	ents, err := os.ReadDir(s.volDir(vol))
+	if err != nil {
+		return err
+	}
+	for _, e := range ents {
+		h, ok := strings.CutSuffix(e.Name(), volLogExt)
+		if g, perr := strconv.ParseUint(h, 16, 64); ok && (gen == 0 || perr == nil && g < gen) {
+			if err := os.Remove(filepath.Join(s.volDir(vol), e.Name())); err != nil && !os.IsNotExist(err) {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// recoverLogs brings the edits flushed after the head into the writer's working state. It publishes nothing unless
+// a crash interrupted a checkpoint: then it finishes that checkpoint first.
+func (w *VolumeWriter) recoverLogs() error {
+	for {
+		head := w.Head()
+		h, info, err := w.s.volLogScan(w.vol, head.Gen, head.Parent, head.geo, func(r *volLogRec) error { return r.apply(w) })
+		if err != nil {
+			return err
+		}
+		if h != nil {
+			w.own, w.logSession, w.logSeq, w.logged = h.own, h.session, info.Sequence, info.Records
+		}
+		next, more, err := w.s.volLogScan(w.vol, head.Gen+1, head.commit, head.geo, nil)
+		if err != nil || next == nil {
+			return err
+		}
+		if more.Records == 0 { // nothing was flushed after the freeze, and the head's log has the rest
+			return os.Remove(w.s.volLogPath(w.vol, head.Gen+1))
+		}
+		if next.seq != w.logSeq {
+			return fmt.Errorf("%w: %s: generation %d's log continues at sequence %d, the one before it ends at %d", errVolumeLog, w.vol, head.Gen+1, next.seq, w.logSeq)
+		}
+		if _, err := w.commit(true); err != nil {
+			return err
+		}
+	}
+}
+
+// apply writes a record's edits to w, whose size may differ at any time before.
+func (r *volLogRec) apply(w *VolumeWriter) error {
+	bs := w.view.geo.block()
+	return volApply(w, r.size, r.rows, func(put func(b uint64, d []byte) error) error {
+		for i, b := range r.blocks {
+			if err := put(b, r.data[int64(i)*bs:int64(i+1)*bs]); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+// volApply makes size, the ranges and then the blocks the working state of w.
+func volApply(w *VolumeWriter, size int64, rows []volRow, blocks func(put func(b uint64, d []byte) error) error) error {
+	bl, wide := w.view.geo.blockLog, max(size, w.Size()) // ranges may lie past a size that shrank
+	if err := w.Resize(wide); err != nil {
+		return err
+	}
+	for i := range rows {
+		off, end := int64(rows[i].start)<<bl, min(int64(rows[i].end())<<bl, wide)
+		if off >= end {
+			continue
+		}
+		clear := w.Discard
+		if rows[i].kind == volZero {
+			clear = w.WriteZeroes
+		}
+		if err := clear(off, end-off); err != nil {
+			return err
+		}
+	}
+	if err := blocks(func(b uint64, d []byte) error {
+		off := int64(b) << bl
+		_, err := w.WriteAt(d[:min(int64(len(d)), wide-off)], off)
+		return err
+	}); err != nil {
+		return err
+	}
+	return w.Resize(size)
+}
+
+// dropOwn deletes the engine's own generations other than the head and returns those a reader still holds.
+func (s *Store) volDropOwn(vol string, own []uint64, head uint64) (left []uint64) {
+	for _, g := range own {
+		if g >= head {
+			left = append(left, g)
+		} else if err := s.volRemove(vol, []uint64{g}, false); err != nil && !errors.Is(err, errNoSuchVolume) {
+			left = append(left, g)
+		}
+	}
+	return left
+}
+
+// ---- layers ---------------------------------------------------------------------
+
+type volStaged struct {
+	d     []byte
+	fresh bool // not in the log yet
+}
+
+// volLayer holds edits over an older state: zero and hole ranges, then whole blocks.
+type volLayer struct {
+	size   int64
+	rows   []volRow
+	blocks map[uint64]*volStaged
+	edited bool
+
+	// What the log lacks.
+	newRows   []volRow
+	newBlocks []uint64 // may name a block twice, or one that is gone
+	newBytes  int64
+
+	// Set when the layer is frozen.
+	seq  uint64 // the edits it completes
+	own  bool   // its generation is a checkpoint, not a publication
+	lost bool   // some of its edits are in no record: only its commit makes them durable
+	done bool
+	root *VolumeRoot
+}
+
+func newVolLayer(size int64) *volLayer { return &volLayer{size: size, blocks: map[uint64]*volStaged{}} }
+
+func (l *volLayer) empty() bool { return len(l.blocks) == 0 && len(l.rows) == 0 }
+func (l *volLayer) bytes(block int64) int64 {
+	return int64(len(l.blocks))*block + 64*int64(len(l.rows)+len(l.newRows))
+}
+
+// at returns what the layer has for block b: its bytes, or nil for zeros.
+func (l *volLayer) at(b uint64) (d []byte, ok bool) {
+	if x := l.blocks[b]; x != nil {
+		return x.d, true
+	}
+	if len(l.rows) > 0 {
+		_, ok = volFind(l.rows, b)
+	}
+	return nil, ok
+}
+
+// extents returns the layer's state of [b0, b1) as rows; data rows carry no digest.
+func (l *volLayer) extents(b0, b1 uint64) []volRow {
+	var top []volRow
+	for b := range l.blocks {
+		if b >= b0 && b < b1 {
+			top = append(top, volRow{start: b, n: 1, kind: volData})
+		}
+	}
+	slices.SortFunc(top, func(a, b volRow) int { return cmp.Compare(a.start, b.start) })
+	return volMerge(volClip(l.rows, b0, b1), top)
+}
+
+// volBase is the committed generation under the layers, open while a read uses it.
+type volBase struct {
+	rd   *VolumeReader
+	refs atomic.Int64
+}
+
+func newVolBase(rd *VolumeReader) *volBase {
+	b := &volBase{rd: rd}
+	b.refs.Store(1)
+	return b
+}
+
+func (b *volBase) release() {
+	if b.refs.Add(-1) == 0 {
+		b.rd.Close()
+	}
+}
+
+// readAt fills p; what lies past the generation's size reads as zeros.
+func (b *volBase) readAt(p []byte, off int64) error {
+	n, err := b.rd.ReadAt(p, off)
+	if err == io.EOF {
+		clear(p[n:])
+		err = nil
+	}
+	return err
+}
+
+// ---- sessions -------------------------------------------------------------------
+
+// VolumeSession is a volume's writer while it is online (section 16z2). Its methods may be called concurrently.
+type VolumeSession struct {
+	s   *Store
+	w   *VolumeWriter // used by the one running checkpoint only
+	vol string
+	geo volGeo
+	id  [16]byte
+
+	flushMu sync.Mutex // one log append at a time; taken before mu
+	rec     []byte     // under flushMu: the last record's buffer
+	cleanMu sync.Mutex
+	bg      sync.WaitGroup
+
+	mu      sync.RWMutex // everything below; no block or node is read while it is held, except by a contended partial write
+	cond    *sync.Cond   // a checkpoint progressed, or the session failed or closed
+	base    *volBase
+	head    *VolumeRoot
+	a, f    *volLayer // edits go to a; f, when set, is being committed
+	log     *volLog   // nil until the first flush, and while a checkpoint makes the next one
+	owner   [16]byte  // whose edits seq counts last
+	seq     uint64    // the last edit
+	logged  uint64    // the last edit that a record or a finished checkpoint covers
+	durable uint64
+	own     []uint64
+	touched [64]struct{ b0, b1 uint64 } // the blocks of the last edits, by sequence number
+	free    [][]byte
+	err     error
+	closed  bool
+	st      VolumeSessionStats
+
+	lastSession [16]byte // found at open
+	lastSeq     uint64
+}
+
+// VolumeSessionStats counts a session's work.
+type VolumeSessionStats struct {
+	Flushes     int64 `json:"flushes"` // log records synced; one may answer many calls
+	LogBytes    int64 `json:"log_bytes"`
+	Checkpoints int64 `json:"checkpoints"`
+	BlockBytes  int64 `json:"block_bytes"` // new blocks that checkpoints stored
+	NodeBytes   int64 `json:"node_bytes"`
+	Stalls      int64 `json:"stalls"` // edits that waited for a checkpoint
+}
+
+// VolumeOpenSession opens vol's only writer. expect, when not zero, is the generation the head must be; id names
+// the session in the flush log. Edits an earlier writer flushed but did not commit are recovered first.
+func (s *Store) VolumeOpenSession(vol string, expect uint64, id [16]byte) (*VolumeSession, error) {
+	w, err := s.VolumeOpenWriter(vol, expect)
+	if err != nil {
+		return nil, err
+	}
+	w.online = true
+	d := &VolumeSession{s: s, w: w, vol: vol, id: id, geo: w.view.geo, head: w.Head(), owner: w.logSession, seq: w.logSeq, logged: w.logSeq, durable: w.logSeq,
+		own: w.own, lastSession: w.logSession, lastSeq: w.logSeq}
+	d.cond = sync.NewCond(&d.mu)
+	d.a = newVolLayer(w.Size())
+	if w.logged > 0 { // the recovered edits lie in w: commit them, so that the base has everything
+		d.a.edited = true
+		d.mu.Lock()
+		f := d.freeze(true)
+		for !f.done {
+			d.cond.Wait()
+		}
+		err = d.err
+		d.mu.Unlock()
+		d.bg.Wait()
+	} else {
+		var rd *VolumeReader
+		if rd, err = s.VolumeOpenReader(vol, d.head.Gen); err == nil {
+			d.base = newVolBase(rd)
+		}
+	}
+	if err != nil {
+		if d.base != nil {
+			d.base.release()
+		}
+		d.log.close()
+		w.Close()
+		return nil, err
+	}
+	return d, nil
+}
+
+func (d *VolumeSession) usable() error {
+	switch {
+	case d.closed:
+		return errVolumeClosed
+	case d.err != nil:
+		return fmt.Errorf("%w: %w", errVolumeFailed, d.err)
+	}
+	return nil
+}
+
+// fail ends the session: after a failed write or sync nothing says what the disk holds, so only a new open, which
+// reads it, may go on. mu is held.
+func (d *VolumeSession) fail(err error) {
+	if d.err == nil {
+		d.err = err
+		log.Printf("zeros3: volume %s: session failed: %v", d.vol, err)
+	}
+	d.cond.Broadcast()
+}
+
+// freeze hands the active layer to a checkpoint. mu is held and no other checkpoint runs.
+func (d *VolumeSession) freeze(own bool) *volLayer {
+	f, old := d.a, d.log
+	f.seq, f.own, f.lost = d.seq, own, d.seq > d.logged
+	d.f, d.a, d.log = f, newVolLayer(f.size), nil
+	d.bg.Add(1)
+	go d.checkpoint(f, old)
+	return f
+}
+
+// checkpoint commits f as the next generation. The next log exists before that, so flushes need not wait for it.
+func (d *VolumeSession) checkpoint(f *volLayer, old *volLog) {
+	defer d.bg.Done()
+	d.mu.RLock()
+	h := volLogHead{base: d.head.Gen + 1, prev: d.head.commit, session: d.owner, seq: f.seq, own: slices.Clone(d.own)}
+	d.mu.RUnlock()
+	if f.own {
+		h.own = append(h.own, h.base)
+	}
+	var root *VolumeRoot
+	var rd *VolumeReader
+	next, err := d.s.volLogCreate(d.vol, d.geo, h)
+	if err == nil {
+		d.mu.Lock()
+		d.log = next
+		d.cond.Broadcast()
+		d.mu.Unlock()
+		if root, err = f.commit(d.w); err == nil {
+			rd, err = d.s.VolumeOpenReader(d.vol, root.Gen)
+		}
+	}
+	d.mu.Lock()
+	if err != nil {
+		d.fail(err)
+	} else {
+		if d.base != nil {
+			d.base.release()
+		}
+		d.base, d.head, f.root = newVolBase(rd), root, root
+		if f.own {
+			d.own = append(d.own, root.Gen)
+		}
+		d.durable, d.logged = max(d.durable, f.seq), max(d.logged, f.seq)
+		st := d.w.LastCommit()
+		d.st.Checkpoints++
+		d.st.BlockBytes += st.BlockBytes
+		d.st.NodeBytes += st.NodeBytes
+		for _, x := range f.blocks {
+			d.recycle(x.d)
+		}
+	}
+	d.f, f.done = nil, true
+	d.cond.Broadcast()
+	d.mu.Unlock()
+
+	d.flushMu.Lock() // the flush that froze the layer may still be writing its record
+	old.close()
+	d.flushMu.Unlock()
+	if err == nil {
+		d.clean()
+	}
+}
+
+// commit applies the layer to w and publishes it, also when nothing changed: the next log names the generation.
+func (l *volLayer) commit(w *VolumeWriter) (*VolumeRoot, error) {
+	if err := volApply(w, l.size, l.rows, func(put func(b uint64, d []byte) error) error {
+		for _, b := range slices.Sorted(maps.Keys(l.blocks)) {
+			if err := put(b, l.blocks[b].d); err != nil {
+				return err
+			}
+		}
+		return nil
+	}); err != nil {
+		return nil, err
+	}
+	return w.commit(true)
+}
+
+// clean removes what the head supersedes: older logs, and own generations nobody reads. What fails is tried again
+// after the next checkpoint.
+func (d *VolumeSession) clean() {
+	d.cleanMu.Lock()
+	defer d.cleanMu.Unlock()
+	d.mu.RLock()
+	own, head := slices.Clone(d.own), d.head.Gen
+	d.mu.RUnlock()
+	left := d.s.volDropOwn(d.vol, own, head)
+	d.s.volSpareLog(d.vol, head)
+	d.mu.Lock()
+	d.own = slices.DeleteFunc(d.own, func(g uint64) bool { return slices.Contains(own, g) && !slices.Contains(left, g) })
+	d.mu.Unlock()
+}
+
+func (d *VolumeSession) recycle(b []byte) {
+	if int64(len(d.free))<<d.geo.blockLog < volLayerBytes/4 {
+		d.free = append(d.free, b)
+	}
+}
+
+// Info describes the session's present state.
+func (d *VolumeSession) Info() VolumeDeviceInfo {
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+	return VolumeDeviceInfo{Volume: d.vol, Generation: d.head.Gen, Size: d.a.size, Block: d.geo.block(), Sequence: d.seq, Durable: d.durable}
+}
+
+// Stats returns the session's counters.
+func (d *VolumeSession) Stats() VolumeSessionStats {
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+	return d.st
+}
+
+// Recovered returns the session that made the last edits the open found, and their sequence number; edits
+// continue from it.
+func (d *VolumeSession) Recovered() (session [16]byte, seq uint64) { return d.lastSession, d.lastSeq }
+
+// staged returns what the layers have for block b; nil bytes are zeros. mu is held.
+func (d *VolumeSession) staged(b uint64) ([]byte, bool) {
+	if x, ok := d.a.at(b); ok || d.f == nil {
+		return x, ok
+	}
+	return d.f.at(b)
+}
+
+// ReadAt reads the volume with every edit that has returned.
+func (d *VolumeSession) ReadAt(p []byte, off int64) (int, error) {
+	n, _, err := d.read(p, off)
+	return n, err
+}
+
+// read also returns the sequence number of the state it read.
+func (d *VolumeSession) read(p []byte, off int64) (int, uint64, error) {
+	if off < 0 {
+		return 0, 0, errVolumeRange
+	}
+	d.mu.RLock()
+	seq, size, err := d.seq, d.a.size, d.usable()
+	if err != nil || off >= size {
+		d.mu.RUnlock()
+		return 0, seq, cmp.Or(err, io.EOF)
+	}
+	want := len(p)
+	p = p[:min(int64(want), size-off)]
+	end := off + int64(len(p))
+	var need [][2]int64 // ranges the base has
+	if d.f == nil && d.a.empty() {
+		need = [][2]int64{{off, end}}
+	} else {
+		for at := off; at < end; {
+			b := uint64(at) >> d.geo.blockLog
+			b0 := int64(b) << d.geo.blockLog
+			to := min(b0+d.geo.block(), end)
+			if x, ok := d.staged(b); !ok {
+				if k := len(need) - 1; k >= 0 && need[k][1] == at {
+					need[k][1] = to
+				} else {
+					need = append(need, [2]int64{at, to})
+				}
+			} else if x == nil {
+				clear(p[at-off : to-off])
+			} else {
+				copy(p[at-off:to-off], x[at-b0:])
+			}
+			at = to
+		}
+	}
+	base := d.base
+	base.refs.Add(1)
+	d.mu.RUnlock()
+	defer base.release()
+	for _, r := range need {
+		if err := base.readAt(p[r[0]-off:r[1]-off], r[0]); err != nil {
+			return 0, seq, err
+		}
+	}
+	if len(p) < want {
+		return len(p), seq, io.EOF
+	}
+	return len(p), seq, nil
+}
+
+// WriteAt applies p at off.
+func (d *VolumeSession) WriteAt(p []byte, off int64) (int, error) {
+	if _, err := d.edit(off, int64(len(p)), p, volData); err != nil {
+		return 0, err
+	}
+	return len(p), nil
+}
+
+func (d *VolumeSession) WriteZeroes(off, n int64) error {
+	_, err := d.edit(off, n, nil, volZero)
+	return err
+}
+
+func (d *VolumeSession) Discard(off, n int64) error {
+	_, err := d.edit(off, n, nil, volHole)
+	return err
+}
+
+// volEdge is the first or last block of an edit that covers it in part, with its bytes before the edit.
+type volEdge struct {
+	b      uint64
+	d      []byte
+	loaded bool
+	seq    uint64 // the state d was read from
+}
+
+// present reads block b into p, which is zero. mu is held.
+func (d *VolumeSession) present(b uint64, p []byte) error {
+	if x, ok := d.staged(b); ok {
+		copy(p, x)
+		return nil
+	}
+	return d.base.readAt(p, int64(b)<<d.geo.blockLog)
+}
+
+// changed reports whether an edit after sequence number seq may have changed block b. mu is held.
+func (d *VolumeSession) changed(b, seq uint64) bool {
+	if d.seq-seq > uint64(len(d.touched)) {
+		return true
+	}
+	for i := seq + 1; i <= d.seq; i++ {
+		if t := d.touched[i%uint64(len(d.touched))]; b >= t.b0 && b < t.b1 {
+			return true
+		}
+	}
+	return false
+}
+
+// edit applies one edit of [off, off+n) and returns its sequence number. Partly covered blocks are read before the
+// lock is taken, and again only if another edit touched them since.
+func (d *VolumeSession) edit(off, n int64, data []byte, kind uint8) (uint64, error) {
+	bl, bs := d.geo.blockLog, d.geo.block()
+	var edges [2]volEdge
+	for try := 0; ; try++ {
+		d.mu.Lock()
+		if err := d.usable(); err != nil {
+			d.mu.Unlock()
+			return 0, err
+		}
+		if off < 0 || n < 0 || off > d.a.size || n > d.a.size-off {
+			size := d.a.size
+			d.mu.Unlock()
+			return 0, fmt.Errorf("%w: %d bytes at %d of %d", errVolumeRange, n, off, size)
+		}
+		if n == 0 {
+			defer d.mu.Unlock()
+			return d.seq, nil
+		}
+		if d.a.bytes(bs) >= volLayerBytes {
+			if d.f == nil {
+				d.freeze(true)
+			} else {
+				d.st.Stalls++
+				for d.f != nil && d.err == nil && !d.closed {
+					d.cond.Wait()
+				}
+			}
+			d.mu.Unlock()
+			continue
+		}
+		end := off + n
+		first, last := uint64(off)>>bl, uint64(end-1)>>bl
+		part := func(b uint64) bool { // covers only a part of the block's bytes below the size
+			return off > int64(b)<<bl || end < min(int64(b+1)<<bl, d.a.size)
+		}
+		var miss []*volEdge
+		for i, b := range [2]uint64{first, last} {
+			e := &edges[i]
+			if i == 1 && last == first || !part(b) || d.a.blocks[b] != nil || e.loaded && e.b == b && !d.changed(b, e.seq) {
+				continue
+			}
+			*e = volEdge{b: b, d: make([]byte, bs), loaded: true}
+			miss = append(miss, e)
+		}
+		if len(miss) > 0 && try < 3 {
+			d.mu.Unlock()
+			for _, e := range miss {
+				var err error
+				if _, e.seq, err = d.read(e.d, int64(e.b)<<bl); err != nil && err != io.EOF {
+					return 0, err
+				}
+			}
+			continue
+		}
+		for _, e := range miss {
+			if err := d.present(e.b, e.d); err != nil {
+				d.mu.Unlock()
+				return 0, err
+			}
+		}
+		defer d.mu.Unlock()
+		d.apply(off, end, data, kind, edges[:])
+		d.seq++
+		d.touched[d.seq%uint64(len(d.touched))] = struct{ b0, b1 uint64 }{first, last + 1}
+		d.owner = d.id
+		return d.seq, nil
+	}
+}
+
+// apply changes the active layer; it cannot fail. mu is held.
+func (d *VolumeSession) apply(off, end int64, data []byte, kind uint8, edges []volEdge) {
+	bl, bs, a := d.geo.blockLog, d.geo.block(), d.a
+	a.edited = true
+	// own returns the layer's buffer of block b; present: with the block's present bytes.
+	own := func(b uint64, present bool) []byte {
+		x := a.blocks[b]
+		if x == nil {
+			x = &volStaged{}
+			if k := len(d.free); k > 0 {
+				x.d, d.free = d.free[k-1], d.free[:k-1]
+			} else {
+				x.d = make([]byte, bs)
+			}
+			if present {
+				for i := range edges {
+					if e := &edges[i]; e.loaded && e.b == b {
+						copy(x.d, e.d)
+					}
+				}
+			}
+			a.blocks[b] = x
+		}
+		if !x.fresh {
+			x.fresh = true
+			a.newBlocks = append(a.newBlocks, b)
+			a.newBytes += bs
+		}
+		return x.d
+	}
+	var row volRow // the whole blocks of a zero or hole range
+	for at := off; at < end; {
+		b := uint64(at) >> bl
+		b0 := int64(b) << bl
+		to := min(b0+bs, end)
+		whole := at == b0 && to == min(b0+bs, a.size)
+		switch {
+		case kind == volData:
+			buf := own(b, !whole)
+			copy(buf[at-b0:], data[at-off:to-off])
+			if whole {
+				clear(buf[to-b0:])
+			}
+		case whole:
+			row = volRow{start: b, n: uint64((end - b0) >> bl), kind: kind}
+			if end == a.size {
+				row.n = d.geo.blocks(end) - b
+			}
+			to = min(int64(row.end())<<bl, end)
+			d.splice(row)
+		default:
+			cur, ok := a.blocks[b]
+			if ok {
+				ok = !volIsZeroAny(cur.d[at-b0 : to-b0])
+			} else {
+				for i := range edges {
+					if e := &edges[i]; e.loaded && e.b == b {
+						ok = !volIsZeroAny(e.d[at-b0 : to-b0])
+					}
+				}
+			}
+			if ok { // otherwise it reads as zeros already, and a hole stays one
+				clear(own(b, true)[at-b0 : to-b0])
+			}
+		}
+		at = to
+	}
+}
+
+func volIsZeroAny(b []byte) bool {
+	for len(b)%32 != 0 {
+		if b[len(b)-1] != 0 {
+			return false
+		}
+		b = b[:len(b)-1]
+	}
+	return volIsZero(b)
+}
+
+// splice records a zero or hole range over everything the active layer has. mu is held.
+func (d *VolumeSession) splice(r volRow) {
+	a := d.a
+	drop := func(b uint64) {
+		if x := a.blocks[b]; x != nil {
+			if x.fresh {
+				a.newBytes -= d.geo.block()
+			}
+			d.recycle(x.d)
+			delete(a.blocks, b)
+		}
+	}
+	if r.n < uint64(len(a.blocks)) {
+		for b := r.start; b < r.end(); b++ {
+			drop(b)
+		}
+	} else {
+		for b := range a.blocks {
+			if b >= r.start && b < r.end() {
+				drop(b)
+			}
+		}
+	}
+	a.rows, a.newRows = volSplice(a.rows, r), volSplice(a.newRows, r)
+}
+
+// Resize changes the size. What a shrink removes is gone: growing again reads zeros.
+func (d *VolumeSession) Resize(size int64) (uint64, error) {
+	if size <= 0 || size > volMaxSize {
+		return 0, fmt.Errorf("volume: size %d is outside 1..%d bytes", size, volMaxSize)
+	}
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if err := d.usable(); err != nil {
+		return 0, err
+	}
+	old, b := d.a.size, uint64(size)>>d.geo.blockLog
+	if in := size & (d.geo.block() - 1); size < old && in != 0 {
+		// The block that the new end cuts: clear its tail.
+		e := volEdge{b: b, d: make([]byte, d.geo.block()), loaded: true}
+		if err := d.present(b, e.d); err != nil {
+			return 0, err
+		}
+		d.apply(size, min(size-in+d.geo.block(), old), nil, volZero, []volEdge{e})
+	}
+	if b0, b1 := d.geo.blocks(size), d.geo.blocks(old); b0 < b1 {
+		d.splice(volRow{start: b0, n: b1 - b0, kind: volHole})
+	}
+	if size != old {
+		d.a.size, d.a.edited = size, true
+		d.seq++
+		d.touched[d.seq%uint64(len(d.touched))] = struct{ b0, b1 uint64 }{b, math.MaxUint64}
+		d.owner = d.id
+	}
+	return d.seq, nil
+}
+
+// record encodes what the log lacks as one record and marks it logged. flushMu and mu are held; the record is good
+// until flushMu is released.
+func (d *VolumeSession) record() []byte {
+	a, bs := d.a, d.geo.block()
+	blocks := a.newBlocks[:0]
+	for _, b := range a.newBlocks {
+		if x := a.blocks[b]; x != nil && x.fresh {
+			x.fresh = false
+			blocks = append(blocks, b)
+		}
+	}
+	r := append(slices.Grow(d.rec[:0], volRecHeader+16*len(a.newRows)+len(blocks)*(8+int(bs))), volLogRecMagic+"\x00\x00\x00\x00"...)
+	r = binary.LittleEndian.AppendUint64(r, d.logged)
+	r = binary.LittleEndian.AppendUint64(r, d.seq)
+	r = append(binary.LittleEndian.AppendUint64(r, uint64(a.size)), d.owner[:]...)
+	r = binary.LittleEndian.AppendUint32(r, uint32(len(a.newRows)))
+	r = binary.LittleEndian.AppendUint32(r, uint32(len(blocks)))
+	for _, x := range a.newRows {
+		v := x.n << 1
+		if x.kind == volZero {
+			v |= 1
+		}
+		r = binary.LittleEndian.AppendUint64(binary.LittleEndian.AppendUint64(r, x.start), v)
+	}
+	for _, b := range blocks {
+		r = binary.LittleEndian.AppendUint64(r, b)
+	}
+	for _, b := range blocks {
+		r = append(r, a.blocks[b].d...)
+	}
+	a.newRows, a.newBlocks, a.newBytes = nil, nil, 0
+	d.logged, d.rec = d.seq, r
+	return r
+}
+
+// Flush makes every edit that returned before the call durable. Calls that wait for one another share a sync.
+func (d *VolumeSession) Flush() error {
+	_, err := d.flush()
+	return err
+}
+
+func (d *VolumeSession) flush() (uint64, error) {
+	d.mu.RLock()
+	want, err := d.seq, d.usable()
+	d.mu.RUnlock()
+	if err != nil {
+		return 0, err
+	}
+	d.flushMu.Lock()
+	defer d.flushMu.Unlock()
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	for d.durable < want {
+		if d.err != nil {
+			return 0, d.usable()
+		}
+		switch {
+		case d.f != nil && (d.f.lost || d.log == nil):
+			d.cond.Wait() // the checkpoint makes them durable, or the next log
+			continue
+		case d.a.newBytes >= volLogDirect:
+			if d.f == nil {
+				d.freeze(true)
+			} else {
+				d.cond.Wait()
+			}
+			continue
+		case d.log == nil:
+			lg, err := d.s.volLogCreate(d.vol, d.geo, volLogHead{base: d.head.Gen, prev: d.head.Parent, session: d.lastSession, seq: d.logged, own: slices.Clone(d.own)})
+			if err != nil {
+				d.fail(err)
+				continue
+			}
+			d.log = lg
+		}
+		rec, seq, lg := d.record(), d.seq, d.log
+		off := lg.size
+		// Freeze now, while the log has all of the layer: the next flush need not wait for the checkpoint then.
+		if lg.size += int64(len(rec)); d.f == nil && (lg.size >= volLogBytes || d.a.bytes(d.geo.block()) >= volLayerBytes/2) {
+			d.freeze(true)
+		}
+		d.mu.Unlock()
+		err := lg.append(rec, off)
+		d.mu.Lock()
+		if err != nil {
+			d.fail(err)
+			continue
+		}
+		d.durable = max(d.durable, seq)
+		d.st.Flushes++
+		d.st.LogBytes += int64(len(rec))
+	}
+	return d.durable, nil
+}
+
+// Publish commits the present state as a generation that is kept until it is deleted, and returns it with the
+// number of the last edit it holds. Without edits since a kept head it returns the head.
+func (d *VolumeSession) Publish() (*VolumeRoot, uint64, error) {
+	d.mu.RLock()
+	err := d.usable()
+	d.mu.RUnlock()
+	if err != nil {
+		return nil, 0, err
+	}
+	return d.publish()
+}
+
+func (d *VolumeSession) publish() (*VolumeRoot, uint64, error) {
+	d.flushMu.Lock()
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	for d.f != nil && d.err == nil {
+		d.cond.Wait()
+	}
+	if d.err != nil {
+		d.flushMu.Unlock()
+		return nil, 0, fmt.Errorf("%w: %w", errVolumeFailed, d.err)
+	}
+	if !d.a.edited {
+		defer d.flushMu.Unlock()
+		if i := slices.Index(d.own, d.head.Gen); i >= 0 { // a checkpoint: keep it
+			own := slices.Delete(slices.Clone(d.own), i, i+1)
+			lg, err := d.s.volLogCreate(d.vol, d.geo, volLogHead{base: d.head.Gen, prev: d.head.Parent, session: d.owner, seq: d.seq, own: own})
+			if err != nil {
+				d.fail(err)
+				return nil, 0, err
+			}
+			d.log.close()
+			d.log, d.own = lg, own
+		}
+		return d.head, d.seq, nil
+	}
+	f := d.freeze(false)
+	d.flushMu.Unlock()
+	for !f.done {
+		d.cond.Wait()
+	}
+	if f.root == nil {
+		return nil, 0, fmt.Errorf("%w: %w", errVolumeFailed, d.err)
+	}
+	return f.root, f.seq, nil
+}
+
+// Close publishes what was edited and releases the volume. After an error the volume is released too, and what was
+// flushed is found by the next open.
+func (d *VolumeSession) Close() error {
+	_, _, err := d.close()
+	return err
+}
+
+func (d *VolumeSession) close() (root *VolumeRoot, seq uint64, err error) {
+	d.mu.Lock()
+	if d.closed {
+		d.mu.Unlock()
+		return nil, 0, errVolumeClosed
+	}
+	d.closed = true
+	d.cond.Broadcast()
+	d.mu.Unlock()
+	root, seq, err = d.publish()
+	d.bg.Wait()
+	d.flushMu.Lock()
+	d.mu.Lock()
+	d.log.close()
+	d.log = nil
+	os.Remove(filepath.Join(d.s.volDir(d.vol), volLogSpare))
+	d.base.release()
+	d.mu.Unlock()
+	d.flushMu.Unlock()
+	return root, seq, cmp.Or(err, d.w.Close())
+}
+
+// Extents implements VolumeDevice over the present state.
+func (d *VolumeSession) Extents(off, n int64, max int) ([]VolumeExtent, int64, error) {
+	d.mu.RLock()
+	if err := d.usable(); err != nil {
+		d.mu.RUnlock()
+		return nil, 0, err
+	}
+	size, base := d.a.size, d.base
+	base.refs.Add(1)
+	var over [][]volRow
+	if off >= 0 && n >= 0 && off <= size && n <= size-off {
+		for _, l := range []*volLayer{d.f, d.a} {
+			if l != nil {
+				over = append(over, l.extents(uint64(off)>>d.geo.blockLog, d.geo.blocks(off+n)))
+			}
+		}
+	}
+	d.mu.RUnlock()
+	defer base.release()
+	return volExtents(base.rd, size, over, off, n, max)
+}
+
+// volExtents lists allocated ranges of rd's generation under the rows of over, the newest last.
+func volExtents(rd *VolumeReader, size int64, over [][]volRow, off, n int64, limit int) ([]VolumeExtent, int64, error) {
+	if off < 0 || n < 0 || off > size || n > size-off || limit < 1 {
+		return nil, 0, fmt.Errorf("%w: %d bytes at %d of %d", errVolumeRange, n, off, size)
+	}
+	const window = 1 << 14 // blocks
+	bl, end := rd.root.geo.blockLog, off+n
+	var out []VolumeExtent
+	for b, b1 := uint64(off)>>bl, rd.root.geo.blocks(end); b < b1 && n > 0; {
+		done := rd.s.beginRead()
+		at, ok, err := rd.view.next(b)
+		for _, rows := range over {
+			for _, r := range volClip(rows, b, b1) {
+				if r.kind != volHole {
+					if !ok || r.start < at {
+						at, ok = r.start, true
+					}
+					break
+				}
+			}
+		}
+		var rows []volRow
+		if ok = ok && at < b1; ok && err == nil {
+			b = min(at/window*window+window, b1)
+			rows, err = rd.view.rows(at, b)
+			for _, top := range over {
+				rows = volMerge(rows, volClip(top, at, b))
+			}
+		}
+		done()
+		if err != nil {
+			return nil, 0, err
+		}
+		for i := range rows {
+			if rows[i].kind == volHole {
+				continue
+			}
+			lo, hi := max(int64(rows[i].start)<<bl, off), min(int64(rows[i].end())<<bl, end)
+			e := VolumeExtent{lo, hi - lo, rows[i].kind == volZero}
+			if k := len(out) - 1; k >= 0 && out[k].Off+out[k].Len == e.Off && out[k].Zero == e.Zero {
+				out[k].Len += e.Len
+			} else if len(out) == limit {
+				return out, e.Off, nil
+			} else {
+				out = append(out, e)
+			}
+		}
+		if !ok {
+			break
+		}
+	}
+	return out, end, nil
+}
+
+// Device returns the reader's generation as a read-only device.
+func (r *VolumeReader) Device() VolumeDevice { return volReadDevice{r} }
+
+type volReadDevice struct{ *VolumeReader }
+
+var errVolumeReadOnly = errors.New("volume: a generation is read-only")
+
+func (r volReadDevice) Info() VolumeDeviceInfo {
+	return VolumeDeviceInfo{Volume: r.root.Volume, Generation: r.root.Gen, Size: r.root.Size, Block: r.root.Block, ReadOnly: true}
+}
+func (r volReadDevice) WriteAt([]byte, int64) (int, error) { return 0, errVolumeReadOnly }
+func (r volReadDevice) WriteZeroes(int64, int64) error     { return errVolumeReadOnly }
+func (r volReadDevice) Discard(int64, int64) error         { return errVolumeReadOnly }
+func (r volReadDevice) Flush() error                       { return nil }
+func (r volReadDevice) Extents(off, n int64, max int) ([]VolumeExtent, int64, error) {
+	return volExtents(r.VolumeReader, r.root.Size, nil, off, n, max)
+}
+
+// ---- the native API -------------------------------------------------------------
+//
+//	GET    /_zeros3/v1/volume/list
+//	GET    /_zeros3/v1/volume/show?volume=[&generation=]
+//	GET    /_zeros3/v1/volume/generations?volume=
+//	POST   /_zeros3/v1/volume/create              {"size", "block", "fanout"}
+//	POST   /_zeros3/v1/volume/open                volOpenRequest: a reader's or the writer's handle
+//	GET    /_zeros3/v1/volume/status?handle=      also keeps the handle
+//	GET    /_zeros3/v1/volume/read?handle= | volume=[&generation=]  &offset=&length=
+//	GET    /_zeros3/v1/volume/extents?  as read
+//	PUT    /_zeros3/v1/volume/write?handle=&offset=[&flush=1]       the body is the data
+//	POST   /_zeros3/v1/volume/zero|discard?handle=&offset=&length=[&flush=1]
+//	POST   /_zeros3/v1/volume/resize?handle=&size=[&flush=1]
+//	POST   /_zeros3/v1/volume/flush|publish|close?handle=
+//	POST   /_zeros3/v1/volume/fork                {"volume", "generation"}
+//	POST   /_zeros3/v1/volume/retain              {"volume", "keep"}
+//	POST   /_zeros3/v1/volume/export-object       {"volume", "generation", "bucket", "key"}
+//	DELETE /_zeros3/v1/volume/delete?volume=[&generation=]
+//
+// Requests are signed like every other and refused on a read-only server. A handle belongs to the server's one
+// credential: it names state, it does not grant access. An unknown query parameter or body field is an error, so
+// a client never takes a flag this build ignores for a guarantee. Discovery announces the API as "volume_api".
+
+const (
+	zeros3VolumePrefix = "/_zeros3/v1/volume/"
+	volAPIVersion      = 1
+	volMaxIO           = 8 << 20 // bytes of one read or write
+	volMaxExtents      = 1024
+	volMaxHandles      = 256
+	volMinTTL          = time.Second
+	volMaxTTL          = time.Hour
+	volDefaultTTL      = time.Minute
+
+	volSequenceHeader   = "X-Zeros3-Volume-Sequence"
+	volGenerationHeader = "X-Zeros3-Volume-Generation"
+)
+
+var volMaxWriters = 16 // sessions; each stages up to two layers in memory
+
+// volAPICaps is the "volume_api" member of discovery. What it does not list is not supported.
+type volAPICaps struct {
+	Version    int      `json:"version"`
+	MaxIO      int64    `json:"max_io_bytes"`
+	MaxHandles int      `json:"max_handles"`
+	MaxWriters int      `json:"max_writers"`
+	MaxTTL     int      `json:"max_ttl_seconds"`
+	Edits      []string `json:"edits"`
+	Writers    int      `json:"writers_per_volume"`
+}
+
+func volumeAPICaps() *volAPICaps {
+	return &volAPICaps{Version: volAPIVersion, MaxIO: volMaxIO, MaxHandles: volMaxHandles, MaxWriters: volMaxWriters, MaxTTL: int(volMaxTTL / time.Second),
+		Edits: []string{"write", "zero", "discard", "resize", "flush", "publish"}, Writers: 1}
+}
+
+var (
+	errVolumeNoHandle = errors.New("volume: no such handle; it was closed, it expired or the server restarted")
+	errVolumeHandles  = errors.New("volume: too many open handles")
+	errVolumeMode     = errors.New("volume: the handle is not a writer's")
+)
+
+type volHandle struct {
+	id   string
+	req  volOpenRequest
+	dev  VolumeDevice
+	sess *VolumeSession // nil: a reader
+	ttl  time.Duration
+
+	// Under the table's mu.
+	last  time.Time
+	busy  int
+	timer *time.Timer
+	ready chan struct{} // closed when the open finished; err is its error
+	err   error
+}
+
+// volHandleTable holds the open handles of a store. Closing the store closes them, so sessions publish their state.
+type volHandleTable struct {
+	mu     sync.Mutex
+	m      map[string]*volHandle
+	closed bool
+	io     slotGate // large transfers buffered at once
+}
+
+type volOpenRequest struct {
+	Volume     string `json:"volume"`
+	Mode       string `json:"mode"`       // "read" or "write"
+	Generation uint64 `json:"generation"` // read: the generation (0: the head). write: what the head must be (0: any)
+	TTL        int    `json:"ttl_seconds"`
+	// Handle, 32 hex digits chosen at random by the client, makes a repeated open return the same handle.
+	Handle string `json:"handle"`
+	// TakeOver closes the writer's handle that is open, as its owner would, instead of answering VolumeBusy.
+	TakeOver bool `json:"take_over"`
+}
+
+type volOpenResponse struct {
+	Handle  string `json:"handle"`
+	Session string `json:"session,omitempty"` // names a writer's edits in the flush log
+	// The session of the last edits found and their sequence number. A client that lost a handle opens again: if it
+	// finds the lost handle's session here, or these two and the generation exactly as the lost handle's own open had
+	// returned them (none of its edits became durable), it sends its edits after LastSequence again, in order. Anything else means that
+	// somebody else wrote since.
+	LastSession  string `json:"last_session,omitempty"`
+	LastSequence uint64 `json:"last_sequence"`
+	TTL          int    `json:"ttl_seconds"`
+	VolumeDeviceInfo
+}
+
+type volStatus struct {
+	VolumeDeviceInfo
+	Stats *VolumeSessionStats `json:"stats,omitempty"`
+}
+
+type volCommitReply struct {
+	Volume     string `json:"volume"`
+	Generation uint64 `json:"generation"`
+	Commitment string `json:"commitment"`
+	Size       int64  `json:"size"`
+	Sequence   uint64 `json:"sequence"`
+}
+
+// volSessionID names a handle's edits in persistent state without revealing the handle.
+func volSessionID(handle string) (id [16]byte) {
+	sum := sha256.Sum256([]byte("zeros3-volume-session:" + handle))
+	copy(id[:], sum[:])
+	return id
+}
+
+func (s *Store) volHandleOpen(req volOpenRequest) (h *volHandle, err error) {
+	t := &s.volHandles
+	if req.Handle == "" {
+		var b [16]byte
+		cryptorand.Read(b[:])
+		req.Handle = hex.EncodeToString(b[:])
+	}
+	for {
+		t.mu.Lock()
+		if t.closed {
+			t.mu.Unlock()
+			return nil, errStoreClosed
+		}
+		if have := t.m[req.Handle]; have != nil { // a repeated open
+			have.last = time.Now()
+			t.mu.Unlock()
+			<-have.ready
+			if a, b := have.req, req; have.err == nil && (a.Volume != b.Volume || a.Mode != b.Mode || a.Generation != b.Generation) {
+				return nil, fmt.Errorf("%w: the handle is open for something else", errVolumeConflict)
+			}
+			return have, have.err
+		}
+		var other *volHandle
+		writers := 0
+		for _, x := range t.m {
+			if x.req.Mode == "write" {
+				writers++
+				if req.Mode == "write" && x.req.Volume == req.Volume {
+					other = x
+				}
+			}
+		}
+		if other != nil && req.TakeOver {
+			t.mu.Unlock()
+			<-other.ready
+			if _, _, err := t.close(other); err != nil && !errors.Is(err, errVolumeNoHandle) {
+				log.Printf("zeros3: volume %s: closing the writer that was taken over: %v", req.Volume, err)
+			}
+			req.TakeOver = false // a third client may win the race; then the volume is busy
+			continue
+		}
+		if len(t.m) >= volMaxHandles || req.Mode == "write" && writers >= volMaxWriters && other == nil {
+			t.mu.Unlock()
+			return nil, errVolumeHandles
+		}
+		h = &volHandle{id: req.Handle, req: req, last: time.Now(), ready: make(chan struct{})}
+		if h.ttl = time.Duration(req.TTL) * time.Second; req.TTL == 0 {
+			h.ttl = volDefaultTTL
+		}
+		if t.m == nil {
+			t.m = map[string]*volHandle{}
+		}
+		t.m[h.id] = h
+		t.mu.Unlock()
+		break
+	}
+	if req.Mode == "write" {
+		if h.sess, err = s.VolumeOpenSession(req.Volume, req.Generation, volSessionID(h.id)); err == nil {
+			h.dev = h.sess
+		}
+	} else {
+		var rd *VolumeReader
+		if rd, err = s.VolumeOpenReader(req.Volume, req.Generation); err == nil {
+			h.dev = rd.Device()
+		}
+	}
+	t.mu.Lock()
+	h.err = err
+	if err != nil {
+		delete(t.m, h.id)
+	} else {
+		h.last = time.Now()
+		h.timer = time.AfterFunc(h.ttl, func() { t.expire(h) })
+	}
+	t.mu.Unlock()
+	close(h.ready)
+	return h, err
+}
+
+// use returns the handle, which stays open until release is called.
+func (t *volHandleTable) use(id string) (h *volHandle, release func(), err error) {
+	t.mu.Lock()
+	h = t.m[id]
+	if h != nil {
+		h.busy++
+	}
+	t.mu.Unlock()
+	if h == nil {
+		return nil, nil, errVolumeNoHandle
+	}
+	<-h.ready
+	if h.err != nil {
+		return nil, nil, errVolumeNoHandle
+	}
+	return h, func() {
+		t.mu.Lock()
+		h.busy--
+		h.last = time.Now()
+		t.mu.Unlock()
+	}, nil
+}
+
+// expire closes a handle that no request has used for its time to live. A session publishes its state: its client
+// may be gone, and the edits it was told of are worth keeping.
+func (t *volHandleTable) expire(h *volHandle) {
+	t.mu.Lock()
+	if t.m[h.id] != h {
+		t.mu.Unlock()
+		return
+	}
+	if left := h.ttl - time.Since(h.last); h.busy > 0 || left > 0 {
+		h.timer.Reset(max(left, 50*time.Millisecond))
+		t.mu.Unlock()
+		return
+	}
+	t.mu.Unlock()
+	if h.sess != nil {
+		log.Printf("zeros3: volume %s: the writer's handle expired after %s without a request; closing it", h.req.Volume, h.ttl)
+	}
+	t.close(h)
+}
+
+// close takes the handle out of use, then closes what it holds; requests that are using it finish or fail.
+func (t *volHandleTable) close(h *volHandle) (*VolumeRoot, uint64, error) {
+	t.mu.Lock()
+	if t.m[h.id] != h {
+		t.mu.Unlock()
+		return nil, 0, errVolumeNoHandle
+	}
+	delete(t.m, h.id)
+	h.timer.Stop()
+	t.mu.Unlock()
+	if h.sess != nil {
+		return h.sess.close()
+	}
+	return nil, 0, h.dev.Close()
+}
+
+func (t *volHandleTable) closeAll() {
+	t.mu.Lock()
+	t.closed = true
+	all := slices.Collect(maps.Values(t.m))
+	t.mu.Unlock()
+	var wg sync.WaitGroup
+	for _, h := range all {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if <-h.ready; h.err != nil {
+				return
+			}
+			if _, _, err := t.close(h); err != nil && !errors.Is(err, errVolumeNoHandle) {
+				log.Printf("zeros3: volume %s: closing at shutdown: %v (flushed edits are kept)", h.req.Volume, err)
+			}
+		}()
+	}
+	wg.Wait()
+}
+
+func writeVolumeError(w http.ResponseWriter, err error) {
+	status, code := http.StatusInternalServerError, "InternalError"
+	for _, c := range []struct {
+		err    error
+		status int
+		code   string
+	}{
+		{errVolumeNoHandle, http.StatusNotFound, "NoSuchHandle"},
+		{errVolumeClosed, http.StatusNotFound, "NoSuchHandle"},
+		{errNoSuchVolume, http.StatusNotFound, "NoSuchVolume"},
+		{errVolumeMode, http.StatusConflict, "ReadOnlyHandle"},
+		{errVolumeReadOnly, http.StatusConflict, "ReadOnlyHandle"},
+		{errVolumeBusy, http.StatusConflict, "VolumeBusy"},
+		{errVolumeConflict, http.StatusConflict, "VolumeConflict"},
+		{errVolumeRange, http.StatusRequestedRangeNotSatisfiable, "InvalidRange"},
+		{errVolumeHandles, http.StatusServiceUnavailable, "TooManyHandles"},
+		{errSlowDown, http.StatusServiceUnavailable, "SlowDown"},
+		{errStoreClosed, http.StatusServiceUnavailable, "ServiceUnavailable"},
+		{errSpaceFloor, http.StatusInsufficientStorage, "InsufficientStorage"},
+		{syscall.ENOSPC, http.StatusInsufficientStorage, "InsufficientStorage"},
+		{errVolumeFailed, http.StatusInternalServerError, "SessionFailed"},
+		{errVolumeLog, http.StatusInternalServerError, "VolumeLogDamaged"},
+		{errVolumeArgument, http.StatusBadRequest, "InvalidArgument"},
+		{errNoSuchBucket, http.StatusNotFound, "NoSuchBucket"},
+	} {
+		if errors.Is(err, c.err) {
+			status, code = c.status, c.code
+			break
+		}
+	}
+	if errors.Is(err, errVolumeFailed) {
+		code = "SessionFailed" // whatever made it fail
+	}
+	writeSyncError(w, status, code, err.Error())
+}
+
+var errVolumeArgument = errors.New("volume: invalid argument")
+
+// volQuery is a request's query: every parameter known, given once and well formed.
+type volQuery struct {
+	q   url.Values
+	err error
+}
+
+func parseVolQuery(raw string, allowed ...string) *volQuery {
+	v := &volQuery{}
+	q, err := url.ParseQuery(raw)
+	if err != nil {
+		v.err = fmt.Errorf("%w: malformed query", errVolumeArgument)
+	}
+	for name, vals := range q {
+		if !slices.Contains(allowed, name) || len(vals) != 1 {
+			v.err = fmt.Errorf("%w: parameter %q is unknown here or repeated", errVolumeArgument, name)
+		}
+	}
+	v.q = q
+	return v
+}
+
+func (v *volQuery) num(name string, need bool) int64 {
+	x := v.q.Get(name)
+	if x == "" && !need && !v.q.Has(name) {
+		return 0
+	}
+	n, err := strconv.ParseInt(x, 10, 64)
+	if (err != nil || n < 0) && v.err == nil {
+		v.err = fmt.Errorf("%w: %s must be a number of at least 0", errVolumeArgument, name)
+	}
+	return n
+}
+
+func (v *volQuery) flag(name string) bool {
+	x := v.q.Get(name)
+	if v.q.Has(name) && x != "0" && x != "1" && v.err == nil {
+		v.err = fmt.Errorf("%w: %s must be 0 or 1", errVolumeArgument, name)
+	}
+	return x == "1"
+}
+
+func volJSON(body []byte, v any) error {
+	dec := json.NewDecoder(bytes.NewReader(body))
+	dec.DisallowUnknownFields()
+	err := dec.Decode(v)
+	if err == nil && dec.More() {
+		err = errors.New("trailing data")
+	}
+	if err != nil {
+		return fmt.Errorf("%w: body: %v", errVolumeArgument, err)
+	}
+	return nil
+}
+
+// handleVolume serves the volume API; the request is authenticated and, on a read-only server, a GET.
+func (srv *Server) handleVolume(w http.ResponseWriter, r *http.Request, rawPath, rawQuery string, check payloadCheck) {
+	t := &srv.store.volHandles
+	op := r.Method + " " + strings.TrimPrefix(rawPath, zeros3VolumePrefix)
+	limit := int64(64 << 10)
+	if op == "PUT write" {
+		limit = volMaxIO
+	}
+	if r.ContentLength > limit+limit/16+1<<10 { // room for aws-chunked framing; the decoded length is checked too
+		writeVolumeError(w, fmt.Errorf("%w: a body of %d bytes; at most %d", errVolumeArgument, r.ContentLength, limit))
+		return
+	}
+	if r.ContentLength > 256<<10 || r.ContentLength < 0 {
+		release, err := t.io.acquire(r.Context())
+		if err != nil {
+			writeVolumeError(w, err)
+			return
+		}
+		defer release()
+	}
+	body, ok := readBufferedBodyLimit(w, r, rawPath, check, limit)
+	if !ok {
+		return
+	}
+	reply, err := srv.volumeOp(w, r, op, rawQuery, body)
+	switch {
+	case err != nil:
+		writeVolumeError(w, err)
+	case reply != nil:
+		writeSyncJSON(w, http.StatusOK, reply)
+	}
+}
+
+// volumeOp runs one operation. A nil reply without an error means that it wrote the response.
+func (srv *Server) volumeOp(w http.ResponseWriter, r *http.Request, op, rawQuery string, body []byte) (any, error) {
+	s, t := srv.store, &srv.store.volHandles
+	query := func(allowed ...string) *volQuery { return parseVolQuery(rawQuery, allowed...) }
+	commit := func(root *VolumeRoot, seq uint64, err error) (any, error) {
+		if err != nil {
+			return nil, err
+		}
+		return volCommitReply{root.Volume, root.Gen, hex.EncodeToString(root.commit[:]), root.Size, seq}, nil
+	}
+	// writer runs fn on the session of the query's handle.
+	writer := func(q *volQuery, fn func(d *VolumeSession) (any, error)) (any, error) {
+		if q.err != nil {
+			return nil, q.err
+		}
+		h, release, err := t.use(q.q.Get("handle"))
+		if err != nil {
+			return nil, err
+		}
+		defer release()
+		if h.sess == nil {
+			return nil, errVolumeMode
+		}
+		return fn(h.sess)
+	}
+	edit := func(q *volQuery, flush bool, fn func(d *VolumeSession) (uint64, error)) (any, error) {
+		return writer(q, func(d *VolumeSession) (any, error) {
+			adm, err := s.space.admit(s.root, int64(len(body)))
+			if err != nil {
+				return nil, err
+			}
+			defer adm.release()
+			seq, err := fn(d)
+			if err == nil && flush {
+				_, err = d.flush()
+			}
+			if err != nil {
+				return nil, err
+			}
+			return map[string]uint64{"sequence": seq, "durable_sequence": d.Info().Durable}, nil
+		})
+	}
+	// device runs fn on the query's handle, or on a generation opened for this request.
+	device := func(q *volQuery, fn func(d VolumeDevice) error) (any, error) {
+		gen := q.num("generation", false)
+		if q.err != nil {
+			return nil, q.err
+		}
+		if q.q.Has("handle") {
+			if q.q.Has("volume") || q.q.Has("generation") {
+				return nil, fmt.Errorf("%w: name a handle or a volume, not both", errVolumeArgument)
+			}
+			h, release, err := t.use(q.q.Get("handle"))
+			if err != nil {
+				return nil, err
+			}
+			defer release()
+			return nil, fn(h.dev)
+		}
+		rd, err := s.VolumeOpenReader(q.q.Get("volume"), uint64(gen))
+		if err != nil {
+			return nil, err
+		}
+		defer rd.Close()
+		return nil, fn(rd.Device())
+	}
+
+	switch op {
+	case "GET list":
+		if q := query(); q.err != nil {
+			return nil, q.err
+		}
+		rows, err := s.volumeHeads()
+		return map[string]any{"volumes": rows}, err
+	case "GET show":
+		q := query("volume", "generation")
+		gen := q.num("generation", false)
+		if q.err != nil {
+			return nil, q.err
+		}
+		return volReply(s.VolumeRootAt(q.q.Get("volume"), uint64(gen)))
+	case "GET generations":
+		q := query("volume")
+		if q.err != nil {
+			return nil, q.err
+		}
+		gens, err := s.VolumeGenerations(q.q.Get("volume"))
+		return map[string]any{"generations": gens}, err
+	case "POST create":
+		var req struct {
+			Size int64 `json:"size"`
+			VolumeGeometry
+		}
+		if err := errors.Join(query().err, volJSON(body, &req)); err != nil {
+			return nil, err
+		}
+		if _, err := req.geo(); err != nil || req.Size <= 0 || req.Size > volMaxSize {
+			return nil, fmt.Errorf("%w: size %d, block %d, fanout %d", errVolumeArgument, req.Size, req.Block, req.Fanout)
+		}
+		return volReply(s.VolumeCreate(req.Size, req.VolumeGeometry))
+	case "POST open":
+		var req volOpenRequest
+		if err := errors.Join(query().err, volJSON(body, &req)); err != nil {
+			return nil, err
+		}
+		if b, err := hex.DecodeString(req.Handle); err != nil || req.Handle != "" && (len(b) != 16 || strings.ToLower(req.Handle) != req.Handle) {
+			return nil, fmt.Errorf("%w: a handle is 32 lowercase hex digits", errVolumeArgument)
+		}
+		if ttl := time.Duration(req.TTL) * time.Second; req.Mode != "read" && req.Mode != "write" || req.TTL != 0 && (req.TTL < 0 || req.TTL > int(volMaxTTL/time.Second) || ttl < volMinTTL) {
+			return nil, fmt.Errorf("%w: mode %q, ttl_seconds %d", errVolumeArgument, req.Mode, req.TTL)
+		}
+		h, err := s.volHandleOpen(req)
+		if err != nil {
+			return nil, err
+		}
+		res := volOpenResponse{Handle: h.id, TTL: int(h.ttl / time.Second), VolumeDeviceInfo: h.dev.Info()}
+		if h.sess != nil {
+			last, seq := h.sess.Recovered()
+			res.Session, res.LastSession, res.LastSequence = hex.EncodeToString(h.sess.id[:]), hex.EncodeToString(last[:]), seq
+			if last == ([16]byte{}) {
+				res.LastSession = ""
+			}
+		}
+		return res, nil
+	case "GET status":
+		q := query("handle")
+		if q.err != nil {
+			return nil, q.err
+		}
+		h, release, err := t.use(q.q.Get("handle"))
+		if err != nil {
+			return nil, err
+		}
+		defer release()
+		res := volStatus{VolumeDeviceInfo: h.dev.Info()}
+		if h.sess != nil {
+			st := h.sess.Stats()
+			res.Stats = &st
+		}
+		return res, nil
+	case "GET read":
+		q := query("handle", "volume", "generation", "offset", "length")
+		off, n := q.num("offset", true), q.num("length", true)
+		if q.err == nil && (n < 1 || n > volMaxIO) {
+			q.err = fmt.Errorf("%w: length must be 1 to %d", errVolumeArgument, volMaxIO)
+		}
+		if n > 256<<10 && q.err == nil {
+			release, err := t.io.acquire(r.Context())
+			if err != nil {
+				return nil, err
+			}
+			defer release()
+		}
+		return device(q, func(d VolumeDevice) error {
+			buf := make([]byte, n)
+			var err error
+			if x, ok := d.(*VolumeSession); ok {
+				var seq uint64
+				_, seq, err = x.read(buf, off)
+				w.Header().Set(volSequenceHeader, strconv.FormatUint(seq, 10))
+			} else {
+				_, err = d.ReadAt(buf, off)
+				w.Header().Set(volGenerationHeader, strconv.FormatUint(d.Info().Generation, 10))
+			}
+			if err != nil {
+				if err == io.EOF {
+					err = fmt.Errorf("%w: %d bytes at %d", errVolumeRange, n, off)
+				}
+				return err
+			}
+			w.Header().Set("Content-Type", "application/octet-stream")
+			w.Header().Set("Content-Length", strconv.FormatInt(n, 10))
+			w.Write(buf)
+			return nil
+		})
+	case "GET extents":
+		q := query("handle", "volume", "generation", "offset", "length")
+		off, n := q.num("offset", true), q.num("length", true)
+		return device(q, func(d VolumeDevice) error {
+			ext, next, err := d.Extents(off, n, volMaxExtents)
+			if err != nil {
+				return err
+			}
+			if ext == nil {
+				ext = []VolumeExtent{}
+			}
+			writeSyncJSON(w, http.StatusOK, map[string]any{"extents": ext, "next_offset": next})
+			return nil
+		})
+	case "PUT write":
+		q := query("handle", "offset", "flush")
+		off, flush := q.num("offset", true), q.flag("flush")
+		return edit(q, flush, func(d *VolumeSession) (uint64, error) { return d.edit(off, int64(len(body)), body, volData) })
+	case "POST zero", "POST discard":
+		q := query("handle", "offset", "length", "flush")
+		off, n, flush, kind := q.num("offset", true), q.num("length", true), q.flag("flush"), volZero
+		if op == "POST discard" {
+			kind = volHole
+		}
+		return edit(q, flush, func(d *VolumeSession) (uint64, error) { return d.edit(off, n, nil, kind) })
+	case "POST resize":
+		q := query("handle", "size", "flush")
+		size, flush := q.num("size", true), q.flag("flush")
+		if q.err == nil && (size < 1 || size > volMaxSize) {
+			q.err = fmt.Errorf("%w: size must be 1 to %d", errVolumeArgument, volMaxSize)
+		}
+		return edit(q, flush, func(d *VolumeSession) (uint64, error) { return d.Resize(size) })
+	case "POST flush":
+		return writer(query("handle"), func(d *VolumeSession) (any, error) {
+			seq, err := d.flush()
+			return map[string]uint64{"durable_sequence": seq}, err
+		})
+	case "POST publish":
+		return writer(query("handle"), func(d *VolumeSession) (any, error) { return commit(d.Publish()) })
+	case "POST close":
+		q := query("handle")
+		if q.err != nil {
+			return nil, q.err
+		}
+		h, release, err := t.use(q.q.Get("handle"))
+		if err != nil {
+			return nil, err
+		}
+		release()
+		root, seq, err := t.close(h)
+		if h.sess != nil {
+			return commit(root, seq, err)
+		}
+		return struct{}{}, err
+	case "POST fork":
+		var req struct {
+			Volume     string `json:"volume"`
+			Generation uint64 `json:"generation"`
+		}
+		if err := errors.Join(query().err, volJSON(body, &req)); err != nil {
+			return nil, err
+		}
+		return volReply(s.VolumeFork(req.Volume, req.Generation))
+	case "POST retain":
+		var req struct {
+			Volume string `json:"volume"`
+			Keep   int    `json:"keep"`
+		}
+		if err := errors.Join(query().err, volJSON(body, &req)); err != nil {
+			return nil, err
+		}
+		if req.Keep < 1 {
+			return nil, fmt.Errorf("%w: keep must be at least 1", errVolumeArgument)
+		}
+		n, err := s.VolumeRetain(req.Volume, req.Keep)
+		return map[string]int{"deleted": n}, err
+	case "POST export-object":
+		var req struct {
+			Volume     string `json:"volume"`
+			Generation uint64 `json:"generation"`
+			Bucket     string `json:"bucket"`
+			Key        string `json:"key"`
+		}
+		if err := errors.Join(query().err, volJSON(body, &req)); err != nil {
+			return nil, err
+		}
+		if req.Generation == 0 || req.Bucket == "" || req.Key == "" {
+			return nil, fmt.Errorf("%w: an export names a generation, a bucket and a key", errVolumeArgument)
+		}
+		e, err := s.VolumeExportObject(req.Volume, req.Generation, req.Bucket, req.Key)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{"bucket": req.Bucket, "key": req.Key, "size": e.size, "etag": e.etag}, nil
+	case "DELETE delete":
+		q := query("volume", "generation")
+		gen := q.num("generation", false)
+		if q.err != nil {
+			return nil, q.err
+		}
+		if q.q.Has("generation") {
+			return struct{}{}, s.VolumeDeleteGeneration(q.q.Get("volume"), uint64(gen))
+		}
+		return struct{}{}, s.VolumeDelete(q.q.Get("volume"))
+	}
+	writeSyncError(w, http.StatusNotFound, "UnknownOperation", "unknown volume operation or method")
+	return nil, nil
+}
+
+func volReply(r *VolumeRoot, err error) (any, error) {
+	if err != nil {
+		return nil, err
+	}
+	return r, nil
+}
+
+// ---- the CLI against a server -----------------------------------------------------
+
+type volClient struct{ cfg syncClientConfig }
+
+// do sends one request; a JSON answer goes to out, any other body is returned.
+func (c volClient) do(method, op string, q url.Values, body []byte, out any) ([]byte, http.Header, error) {
+	path := zeros3VolumePrefix + op
+	if len(q) > 0 {
+		path += "?" + q.Encode()
+	}
+	resp, data, err := c.cfg.signAndDo(context.Background(), method, path, body, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		var e syncErrorBody
+		if json.Unmarshal(data, &e) != nil || e.Code == "" {
+			return nil, nil, fmt.Errorf("%s: %s", op, resp.Status)
+		}
+		return nil, nil, fmt.Errorf("%s: %s", e.Code, strings.TrimPrefix(e.Message, "volume: "))
+	}
+	if out != nil {
+		err = json.Unmarshal(data, out)
+	}
+	return data, resp.Header, err
+}
+
+func (c volClient) post(op string, req, out any) error {
+	b, err := json.Marshal(req)
+	if err == nil {
+		_, _, err = c.do(http.MethodPost, op, nil, b, out)
+	}
+	return err
+}
+
+func volValues(kv ...any) url.Values {
+	q := url.Values{}
+	for i := 0; i < len(kv); i += 2 {
+		q.Set(kv[i].(string), fmt.Sprint(kv[i+1]))
+	}
+	return q
+}
+
+// open returns a handle and what it is open on.
+func (c volClient) open(vol, mode string, gen uint64) (res volOpenResponse, err error) {
+	return res, c.post("open", volOpenRequest{Volume: vol, Mode: mode, Generation: gen, TTL: 600}, &res)
+}
+
+func (c volClient) close(handle string, out any) error {
+	_, _, err := c.do(http.MethodPost, "close", volValues("handle", handle), nil, out)
+	return err
+}
+
+// command runs a volume command against a server.
+func (c volClient) command(cmd, arg string, a volArgs) error {
+	var out json.RawMessage
+	show := func(err error) error {
+		if err == nil {
+			volPrint(out)
+		}
+		return err
+	}
+	get := func(op string, q url.Values) error {
+		_, _, err := c.do(http.MethodGet, op, q, nil, &out)
+		return show(err)
+	}
+	edit := func(fn func(h string) error) error {
+		h, err := c.open(arg, "write", a.expect)
+		if err != nil {
+			return err
+		}
+		err = fn(h.Handle)
+		if cerr := c.close(h.Handle, &out); err == nil {
+			err = cerr
+		}
+		return show(err)
+	}
+	switch cmd {
+	case "list":
+		return get("list", nil)
+	case "show":
+		return get("show", volValues("volume", arg, "generation", a.gen))
+	case "generations":
+		return get("generations", volValues("volume", arg))
+	case "create":
+		return show(c.post("create", map[string]any{"size": a.size, "block": a.geo.Block, "fanout": a.geo.Fanout}, &out))
+	case "fork":
+		return show(c.post("fork", map[string]any{"volume": arg, "generation": a.gen}, &out))
+	case "retain":
+		return show(c.post("retain", map[string]any{"volume": arg, "keep": a.keep}, &out))
+	case "export-object":
+		if a.gen == 0 {
+			return errors.New("export-object from a server needs -gen")
+		}
+		return show(c.post("export-object", map[string]any{"volume": arg, "generation": a.gen, "bucket": a.bucket, "key": a.key}, &out))
+	case "delete":
+		q := volValues("volume", arg)
+		if a.gen != 0 {
+			q.Set("generation", fmt.Sprint(a.gen))
+		}
+		_, _, err := c.do(http.MethodDelete, "delete", q, nil, nil)
+		return err
+	case "publish":
+		return edit(func(string) error { return nil })
+	case "zero", "discard":
+		return edit(func(h string) error {
+			_, _, err := c.do(http.MethodPost, cmd, volValues("handle", h, "offset", a.off, "length", a.length), nil, nil)
+			return err
+		})
+	case "resize":
+		return edit(func(h string) error {
+			_, _, err := c.do(http.MethodPost, "resize", volValues("handle", h, "size", a.size), nil, nil)
+			return err
+		})
+	case "write":
+		return edit(func(h string) error {
+			for buf, at := make([]byte, 4<<20), a.off; ; {
+				n, err := io.ReadFull(os.Stdin, buf)
+				if n > 0 {
+					if _, _, werr := c.do(http.MethodPut, "write", volValues("handle", h, "offset", at), buf[:n], nil); werr != nil {
+						return werr
+					}
+				}
+				at += int64(n)
+				if err == io.EOF || err == io.ErrUnexpectedEOF {
+					return nil
+				}
+				if err != nil {
+					return err
+				}
+			}
+		})
+	case "read", "extents", "export":
+		h, err := c.open(arg, "read", a.gen)
+		if err != nil {
+			return err
+		}
+		defer c.close(h.Handle, nil)
+		pull := func(off, n int64, to func(p []byte, at int64) error) error {
+			for n > 0 {
+				k := min(n, 4<<20)
+				p, _, err := c.do(http.MethodGet, "read", volValues("handle", h.Handle, "offset", off, "length", k), nil, nil)
+				if err == nil && int64(len(p)) != k {
+					err = io.ErrUnexpectedEOF
+				}
+				if err == nil {
+					err = to(p, off)
+				}
+				if err != nil {
+					return err
+				}
+				off, n = off+k, n-k
+			}
+			return nil
+		}
+		if cmd == "read" {
+			if a.off > h.Size || a.length > h.Size-a.off {
+				return errVolumeRange
+			}
+			return pull(a.off, a.length, func(p []byte, _ int64) error { _, err := os.Stdout.Write(p); return err })
+		}
+		each := func(fn func(VolumeExtent) error) error {
+			for off := int64(0); off < h.Size; {
+				var res struct {
+					Extents []VolumeExtent `json:"extents"`
+					Next    int64          `json:"next_offset"`
+				}
+				if _, _, err := c.do(http.MethodGet, "extents", volValues("handle", h.Handle, "offset", off, "length", h.Size-off), nil, &res); err != nil {
+					return err
+				}
+				for _, e := range res.Extents {
+					if err := fn(e); err != nil {
+						return err
+					}
+				}
+				off = res.Next
+			}
+			return nil
+		}
+		if cmd == "extents" {
+			enc := json.NewEncoder(os.Stdout)
+			return each(func(e VolumeExtent) error { return enc.Encode(e) })
+		}
+		if a.out == "" {
+			return errors.New("export needs -out")
+		}
+		f, err := os.OpenFile(a.out, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
+		if err != nil {
+			return err
+		}
+		if err = f.Truncate(h.Size); err == nil {
+			err = each(func(e VolumeExtent) error {
+				if e.Zero {
+					return nil
+				}
+				return pull(e.Off, e.Len, func(p []byte, at int64) error { _, err := f.WriteAt(p, at); return err })
+			})
+		}
+		if err = cmp.Or(err, f.Sync(), f.Close()); err != nil {
+			os.Remove(a.out)
+			return err
+		}
+		volPrint(map[string]any{"volume": h.Volume, "generation": h.Generation, "size": h.Size, "out": a.out})
+		return nil
+	}
+	return fmt.Errorf("%s works on an offline store only (-store)", cmd)
 }
 
 // =============================================================================
