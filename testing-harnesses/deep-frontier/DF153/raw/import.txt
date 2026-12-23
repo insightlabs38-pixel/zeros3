@@ -1,0 +1,12 @@
+TestDF153Import: a peer's keys move from the base to the next version; medians of 3 interleaved rounds; engine 309be2e3 against the pin.
+First table: vue, three, mdi, next. Second (after the lab also reported batch requests; it had refused MDN and OUI, whose objects go one per request).
+three-js       objects 45 27.6 MB imported 18       cpu ms pin 207 new x0.98 A/A x0.95 | wall ms pin 176 new x1.01 A/A x0.93
+mdi-json       objects 30 93.2 MB imported 9        cpu ms pin 366 new x0.93 A/A x0.98 | wall ms pin 329 new x0.97 A/A x0.97
+vue-long       objects 94 53.8 MB imported 45       cpu ms pin 354 new x0.98 A/A x1.05 | wall ms pin 267 new x0.99 A/A x1.04
+next-js        objects 18 29.7 MB imported 7        cpu ms pin 127 new x0.95 A/A x1.03 | wall ms pin 115 new x0.97 A/A x1.03
+mdnbcd-json    objects 11 227.7 MB imported 4       cpu ms pin 2577 new x0.21 A/A x1.06 | wall ms pin 1966 new x0.25 A/A x1.03
+oui-long       objects 79 452.3 MB imported 39      cpu ms pin 1678 new x0.82 A/A x0.97 | wall ms pin 1319 new x0.88 A/A x0.99
+octokit-json   objects 19 236.2 MB imported 7       cpu ms pin 2102 new x0.27 A/A x0.99 | wall ms pin 1586 new x0.27 A/A x0.99
+typescript-js  objects 19 172.3 MB imported 6       cpu ms pin 738 new x0.62 A/A x0.98 | wall ms pin 576 new x0.67 A/A x1.01
+babel-js       objects 21 101.7 MB imported 6       cpu ms pin 307 new x0.95 A/A x0.97 | wall ms pin 274 new x0.94 A/A x0.97
+Without bases at the peer the client sends chunks, no closure is imported, and the engines are level (0.94-1.05, A/A 0.94-1.08).

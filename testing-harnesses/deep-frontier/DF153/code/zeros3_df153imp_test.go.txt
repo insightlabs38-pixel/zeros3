@@ -1,0 +1,93 @@
+//go:build df129lab
+
+package main
+
+// DF153 import lab: a peer holds, under every key of the finished store DF153_STORE that is a delta there, the content that delta rests on;
+// replication then moves each key on to its version through authority imports, batched where the client batches them, over loopback HTTP. Every object is read back.
+// Runs on the pin and on the new engine alike (copy to the root, tag df129lab).
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"sync/atomic"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func TestDF153Import(t *testing.T) {
+	cpu := func() time.Duration {
+		var ru syscall.Rusage
+		syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+		return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+	}
+	src, err := openStoreWith(os.Getenv("DF153_STORE"), true, true, true)
+	mustOK(t, err)
+	defer src.Close()
+	dst, err := openStoreWith(filepath.Join(t.TempDir(), "d"), true, true, true)
+	mustOK(t, err)
+	defer dst.Close()
+	mustOK(t, dst.CreateBucket("b"))
+	want := 0
+	mustOK(t, src.eachLiveManifest(nil, func(lm liveMan) error {
+		sha, _ := decodeHexSHA256(lm.man.ObjectSHA256)
+		r, err := src.authLoad(sha)
+		mustOK(t, err)
+		if r == nil || r.Form != authFormDelta {
+			return nil
+		}
+		var frame bytes.Buffer
+		mustOK(t, src.ExportAuthorityClosure(r.Bases[0].SHA, &frame))
+		mustOK(t, dst.ImportAuthorityClosure(&frame))
+		ctx := src.newAuthScanCtx()
+		defer ctx.close()
+		body, _, err := ctx.body(r.Bases[0].SHA, 0, 1)
+		mustOK(t, err)
+		data := make([]byte, body.Size())
+		mustOK(t, authReadFull(body, data, 0))
+		_, err = dst.PutObject("b", lm.key, data, "application/octet-stream", nil)
+		mustOK(t, err)
+		want++
+		return nil
+	}))
+	before, _ := dst.authFiles()
+	creds := Credentials{AccessKeyID: defaultAccessKeyID, SecretAccessKey: defaultSecretAccessKey}
+	var batches atomic.Int64
+	inner := NewServer(dst, creds, defaultRegion)
+	a, b := httptest.NewServer(NewServer(src, creds, defaultRegion)), httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == zeros3AuthImportBatchPath {
+			batches.Add(1)
+		}
+		inner.ServeHTTP(w, r)
+	}))
+	defer a.Close()
+	defer b.Close()
+	c0, t0 := cpu(), time.Now()
+	res, err := replicateNamespace(namespaceReplicateConfig{
+		Source: syncClientConfig{Endpoint: a.URL, Bucket: "b", Creds: creds, Region: defaultRegion}, SourcePrefix: "rel",
+		Dest: syncClientConfig{Endpoint: b.URL, Bucket: "b", Creds: creds, Region: defaultRegion}, DestPrefix: "rel", PreferAuthority: true, NativeBatch: true,
+	})
+	mustOK(t, err)
+	c, w := cpu()-c0, time.Since(t0)
+	n, size := 0, int64(0)
+	recs, _ := dst.authFiles()
+	mustOK(t, dst.eachLiveManifest(nil, func(lm liveMan) error {
+		data, err := dst.manifestBytes(lm.man)
+		mustOK(t, err)
+		if fmt.Sprintf("%x", sha256.Sum256(data)) != lm.man.ObjectSHA256 {
+			t.Fatal(lm.key, "not exact")
+		}
+		n, size = n+1, size+lm.man.TotalLength
+		return nil
+	}))
+	if n < want || len(recs)-len(before) == 0 {
+		t.Fatalf("%d objects, %d deltas, %d batches, %d new records: nothing was imported", n, want, batches.Load(), len(recs)-len(before))
+	}
+	fmt.Printf("IMPORT %s objects %d %.1f MB imported %d cpu %.0f ms wall %.0f ms batch_requests %d\n", filepath.Base(os.Getenv("DF153_STORE")), n, float64(size)/1e6, len(recs)-len(before), c.Seconds()*1e3, w.Seconds()*1e3, batches.Load())
+	_ = res
+}

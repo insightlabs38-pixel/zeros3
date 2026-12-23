@@ -1,0 +1,18 @@
+//go:build df129lab
+
+package main
+
+import "context"
+
+func init() {
+	df153Batch = func(s *Store, rs []*authRecord) error {
+		ps := s.newAuthProofSet()
+		defer ps.close()
+		for _, r := range rs {
+			if _, _, err := ps.prove(context.Background(), r, nil, 0, nil); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+}

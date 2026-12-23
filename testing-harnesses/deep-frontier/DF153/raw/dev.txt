@@ -1,0 +1,103 @@
+Development, life cycles (scenario, keep, family), new/pin CPU, plans of every epoch compared. Two processes at a time, one run each.
+== proof sets, oracle order, ranking (7240d6e1); aa: the pin again
+append3-mdnbcd-json          33.65 new   25.65 x0.76 plans same size 1.0000 aa   31.71 x0.94 plans same size 1.0000
+append3-next-js               4.83 new    4.09 x0.85 plans same size 1.0000 aa    5.03 x1.04 plans same size 1.0000
+append3-rollup-node           7.68 new    3.96 x0.52 plans same size 1.0000 aa    8.01 x1.04 plans same size 1.0000
+append3-vue-long             14.05 new   11.70 x0.83 plans same size 1.0000 aa   13.93 x0.99 plans same size 1.0000
+import3-oui-long             11.92 new   11.96 x1.00 plans same size 1.0000 aa   12.07 x1.01 plans same size 1.0000
+import3-vue-long              2.43 new    2.34 x0.96 plans same size 1.0000 aa    2.53 x1.04 plans same size 1.0000
+new geomean x0.803
+aa geomean x1.012
+== with indexes and sources on demand (before the probe fix, which changes no plan)
+append3-mdnbcd-json          32.56 new   22.86 x0.70 plans same size 1.0000
+append3-next-js               4.94 new    4.12 x0.83 plans same size 1.0000
+append3-rollup-node           7.92 new    3.86 x0.49 plans same size 1.0000
+append3-vue-long             14.02 new   11.40 x0.81 plans same size 1.0000
+import3-oui-long             13.03 new   11.14 x0.86 plans same size 1.0000
+import3-vue-long              2.52 new    2.15 x0.85 plans same size 1.0000
+new geomean x0.743
+== proof work on the pin: decoded base bytes per proof (append)
+probe-append3-mdnbcd-json proofs 13 output 268 MB, distinct dependencies 268 MB, decoded 4747 MB, proof CPU 6718 ms, probes 19 ms
+probe-append3-next-js proofs 12 output 21 MB, distinct dependencies 20 MB, decoded 20 MB, proof CPU 73 ms, probes 11 ms
+probe-append3-vue-long proofs 165 output 94 MB, distinct dependencies 93 MB, decoded 95 MB, proof CPU 445 ms, probes 186 ms
+probe-import3-oui-long proofs 39 output 223 MB, distinct dependencies 224 MB, decoded 379 MB, proof CPU 611 ms, probes 18 ms
+== whole-read prices on the pin, by depth (index 0 with COPYs: cyclic selections)
+probe-append3-mdnbcd-json WC n [258 37 88 53 2 0] copies [1251307 274490 522382 266212 20622 0] merged [157708 33606 69042 34268 2472 0] time [851.676415ms 13.499774ms 93.702088ms 104.020219ms 4.923362ms 0s]
+probe-append3-next-js WC n [366 85 171 55 0 0] copies [1141136 148517 298969 132632 0 0] merged [516654 67561 146493 61633 0 0] time [426.16839ms 5.180956ms 34.607633ms 34.839743ms 0s 0s]
+probe-append3-rollup-node WC n [645 18 62 74 3 0] copies [17290186 474638 1776109 2089617 71045 0] merged [16374225 440519 1697335 2002765 65660 0] time [2.998057376s 12.628762ms 97.602766ms 195.720669ms 7.828399ms 0s]
+probe-append3-vue-long WC n [1400 6431 14325 642 3 0] copies [71180 2711732 1304012 82620 297 0] merged [35216 1149839 765869 52043 199 0] time [34.003063ms 75.372962ms 290.059567ms 27.216871ms 126.624µs 0s]
+probe-import3-oui-long WC n [80 228 643 176 17 0] copies [0 45790 81134 52755 1528 0] merged [0 22561 34058 27054 492 0] time [99.173µs 6.692264ms 17.084744ms 11.95655ms 1.17403ms 0s]
+== index builds and source reads per optimizer pass, pin (totals over the passes)
+probe-append3-mdnbcd-json idx 54 of 30 distinct (1112 MB); src 98 of 41 distinct (2018 MB); idx.warmPass.func1 34 of 23 distinct (701 MB); 
+probe-append3-next-js idx 74 of 45 distinct (123 MB); src 60 of 48 distinct (98 MB); idx.warmPass.func1 64 of 44 distinct (105 MB); 
+probe-append3-vue-long idx 702 of 424 distinct (401 MB); src 481 of 436 distinct (274 MB); idx.warmPass.func1 618 of 398 distinct (353 MB); 
+probe-import3-oui-long idx 173 of 85 distinct (988 MB); src 287 of 137 distinct (1639 MB); idx.warmPass.func1 131 of 58 distinct (748 MB); 
+== index builds and source reads per optimizer pass, new, before apply took its sources from the pass's cache (totals over the passes)
+probe-append3-mdnbcd-json idx.warmPass.func1.3 29 of 23 distinct (598 MB); idx 49 of 30 distinct (1009 MB); src 94 of 41 distinct (1936 MB); 
+probe-append3-next-js idx.warmPass.func1.3 44 of 44 distinct (71 MB); idx 54 of 45 distinct (89 MB); src 60 of 48 distinct (98 MB); 
+probe-append3-vue-long idx.warmPass.func1.3 419 of 398 distinct (239 MB); idx 503 of 424 distinct (288 MB); src 481 of 436 distinct (274 MB); 
+probe-import3-oui-long idx.warmPass.func1.3 85 of 58 distinct (486 MB); idx 127 of 85 distinct (726 MB); src 254 of 137 distinct (1451 MB); 
+== proof executors (prototype, probes off), best CPU of 3, ms per MB of output, copied from the console
+              pin    set per record  one set   window executor (DF127): without a set, per record, one set
+mdnbcd-json  40.90        3.12        1.52         7.99     3.37     1.98
+oui-long      8.00        5.34        0.99         4.59     5.23     1.45
+vue-long      4.43        4.22        1.84         7.08     7.45     4.59
+next-js       3.82        4.29        1.80         4.36     4.57     2.57
+rollup-node  12.10       12.00        6.75        11.64    11.65     7.67
+== the same under a memory limit, which shrinks the set (nopool: the pin; alone: a set per record; batch: one set)
+== mdnbcd-json GOMEMLIMIT=512MiB pool cap 32 MiB
+nopool       n 5 out 102.9 MB cpu 4026 ms (39.13/MB) alloc 2169 MB pool 0.0 MB held 0
+alone        n 5 out 102.9 MB cpu 311 ms (3.02/MB) alloc 123 MB pool 21.4 MB held 0
+batch        n 5 out 102.9 MB cpu 155 ms (1.51/MB) alloc 32 MB pool 21.9 MB held 0
+nopool,long  n 5 out 102.9 MB cpu 802 ms (7.80/MB) alloc 122 MB pool 0.0 MB held 0
+alone,long   n 5 out 102.9 MB cpu 332 ms (3.23/MB) alloc 210 MB pool 21.0 MB held 0
+batch,long   n 5 out 102.9 MB cpu 168 ms (1.63/MB) alloc 120 MB pool 21.1 MB held 0
+== oui-long GOMEMLIMIT=512MiB pool cap 32 MiB
+nopool       n 39 out 222.7 MB cpu 1658 ms (7.45/MB) alloc 616 MB pool 0.0 MB held 0
+alone        n 39 out 222.7 MB cpu 1127 ms (5.06/MB) alloc 383 MB pool 5.8 MB held 0
+batch        n 39 out 222.7 MB cpu 203 ms (0.91/MB) alloc 34 MB pool 7.1 MB held 0
+nopool,long  n 39 out 222.7 MB cpu 1029 ms (4.62/MB) alloc 430 MB pool 0.0 MB held 0
+alone,long   n 39 out 222.7 MB cpu 1114 ms (5.00/MB) alloc 686 MB pool 5.7 MB held 0
+batch,long   n 39 out 222.7 MB cpu 312 ms (1.40/MB) alloc 347 MB pool 5.8 MB held 0
+== mdnbcd-json GOMEMLIMIT=256MiB pool cap 16 MiB
+nopool       n 5 out 102.9 MB cpu 3963 ms (38.52/MB) alloc 2172 MB pool 0.0 MB held 0
+alone        n 5 out 102.9 MB cpu 495 ms (4.82/MB) alloc 253 MB pool 16.8 MB held 0
+batch        n 5 out 102.9 MB cpu 425 ms (4.13/MB) alloc 226 MB pool 16.8 MB held 0
+nopool,long  n 5 out 102.9 MB cpu 742 ms (7.21/MB) alloc 121 MB pool 0.0 MB held 0
+alone,long   n 5 out 102.9 MB cpu 701 ms (6.82/MB) alloc 457 MB pool 16.8 MB held 0
+batch,long   n 5 out 102.9 MB cpu 652 ms (6.34/MB) alloc 438 MB pool 16.8 MB held 0
+== oui-long GOMEMLIMIT=256MiB pool cap 16 MiB
+nopool       n 39 out 222.7 MB cpu 1693 ms (7.60/MB) alloc 617 MB pool 0.0 MB held 0
+alone        n 39 out 222.7 MB cpu 1163 ms (5.22/MB) alloc 381 MB pool 5.8 MB held 0
+batch        n 39 out 222.7 MB cpu 230 ms (1.03/MB) alloc 34 MB pool 7.1 MB held 0
+nopool,long  n 39 out 222.7 MB cpu 1019 ms (4.58/MB) alloc 431 MB pool 0.0 MB held 0
+alone,long   n 39 out 222.7 MB cpu 1094 ms (4.91/MB) alloc 691 MB pool 5.7 MB held 0
+batch,long   n 39 out 222.7 MB cpu 317 ms (1.42/MB) alloc 348 MB pool 5.8 MB held 0
+== mdnbcd-json GOMEMLIMIT=128MiB pool cap 8 MiB
+nopool       n 5 out 102.9 MB cpu 4026 ms (39.13/MB) alloc 2170 MB pool 0.0 MB held 0
+alone        n 5 out 102.9 MB cpu 1431 ms (13.91/MB) alloc 848 MB pool 8.4 MB held 0
+batch        n 5 out 102.9 MB cpu 1433 ms (13.93/MB) alloc 886 MB pool 8.4 MB held 0
+nopool,long  n 5 out 102.9 MB cpu 760 ms (7.39/MB) alloc 121 MB pool 0.0 MB held 0
+alone,long   n 5 out 102.9 MB cpu 965 ms (9.38/MB) alloc 637 MB pool 8.4 MB held 0
+batch,long   n 5 out 102.9 MB cpu 974 ms (9.47/MB) alloc 635 MB pool 8.4 MB held 0
+== oui-long GOMEMLIMIT=128MiB pool cap 8 MiB
+nopool       n 39 out 222.7 MB cpu 1698 ms (7.63/MB) alloc 617 MB pool 0.0 MB held 0
+alone        n 39 out 222.7 MB cpu 1118 ms (5.02/MB) alloc 379 MB pool 5.8 MB held 0
+batch        n 39 out 222.7 MB cpu 233 ms (1.05/MB) alloc 34 MB pool 7.1 MB held 0
+nopool,long  n 39 out 222.7 MB cpu 968 ms (4.35/MB) alloc 433 MB pool 0.0 MB held 0
+alone,long   n 39 out 222.7 MB cpu 1114 ms (5.00/MB) alloc 688 MB pool 5.7 MB held 0
+batch,long   n 39 out 222.7 MB cpu 318 ms (1.43/MB) alloc 348 MB pool 5.8 MB held 0
+== mdnbcd-json GOMEMLIMIT=64MiB pool cap 4 MiB
+nopool       n 5 out 102.9 MB cpu 4086 ms (39.71/MB) alloc 2170 MB pool 0.0 MB held 0
+alone        n 5 out 102.9 MB cpu 2903 ms (28.22/MB) alloc 1608 MB pool 4.2 MB held 0
+batch        n 5 out 102.9 MB cpu 3090 ms (30.04/MB) alloc 1718 MB pool 4.2 MB held 0
+nopool,long  n 5 out 102.9 MB cpu 812 ms (7.90/MB) alloc 122 MB pool 0.0 MB held 0
+alone,long   n 5 out 102.9 MB cpu 1011 ms (9.83/MB) alloc 642 MB pool 4.2 MB held 0
+batch,long   n 5 out 102.9 MB cpu 1010 ms (9.82/MB) alloc 641 MB pool 4.2 MB held 0
+== oui-long GOMEMLIMIT=64MiB pool cap 4 MiB
+nopool       n 39 out 222.7 MB cpu 1675 ms (7.52/MB) alloc 616 MB pool 0.0 MB held 0
+alone        n 39 out 222.7 MB cpu 1179 ms (5.29/MB) alloc 386 MB pool 4.2 MB held 0
+batch        n 39 out 222.7 MB cpu 1165 ms (5.23/MB) alloc 391 MB pool 4.2 MB held 0
+nopool,long  n 39 out 222.7 MB cpu 1050 ms (4.72/MB) alloc 430 MB pool 0.0 MB held 0
+alone,long   n 39 out 222.7 MB cpu 1179 ms (5.29/MB) alloc 687 MB pool 4.2 MB held 0
+batch,long   n 39 out 222.7 MB cpu 1168 ms (5.24/MB) alloc 680 MB pool 4.2 MB held 0

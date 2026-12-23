@@ -1,0 +1,19 @@
+Held-out life cycles (code/HOLDOUT.md), engine blob 309be2e3 against the pin 41fabe8c, three interleaved rounds, two processes at a time, GOMAXPROCS=2.
+new: median ratio (range over the rounds); A/A: the pin's second series
+| held-out family | CPU s: pin | new | A/A | peak RSS MB: pin | new | A/A |
+|---|---|---|---|---|---|---|
+| append3-babel-js | 16.0 | **0.87** (0.82-0.87) | 0.97 | 372 | 337 | 336 |
+| append3-mdi-json | 8.8 | **0.85** (0.85-0.85) | 1.01 | 288 | 258 | 281 |
+| append3-numpy-whl | 9.8 | **0.94** (0.94-1.00) | 1.02 | 454 | 450 | 448 |
+| append3-octokit-json | 33.7 | **0.75** (0.75-0.76) | 1.00 | 595 | 598 | 594 |
+| append3-swc-node | 6.6 | **0.99** (0.98-1.00) | 0.95 | 409 | 396 | 410 |
+| append3-three-js | 4.3 | **0.89** (0.87-0.89) | 1.02 | 118 | 113 | 116 |
+| append3-typescript-js | 24.1 | **0.80** (0.80-0.82) | 0.97 | 494 | 466 | 479 |
+| slide3-babel-js | 12.3 | **0.83** (0.82-0.85) | 1.02 | 263 | 252 | 260 |
+| slide3-mdi-json | 5.3 | **0.88** (0.84-0.96) | 1.01 | 220 | 222 | 234 |
+| slide3-numpy-whl | 16.8 | **1.02** (0.94-1.05) | 0.96 | 425 | 431 | 463 |
+| slide3-octokit-json | 15.3 | **0.77** (0.76-0.78) | 1.02 | 486 | 492 | 511 |
+| slide3-swc-node | 5.0 | **0.93** (0.93-0.97) | 1.04 | 308 | 304 | 307 |
+| slide3-three-js | 3.0 | **0.92** (0.90-0.92) | 0.98 | 111 | 106 | 107 |
+| slide3-typescript-js | 13.2 | **0.84** (0.81-0.89) | 0.99 | 387 | 367 | 378 |
+{'new': 0.876, 'aa': 0.997} plans equal in 126 of 126 life cycles

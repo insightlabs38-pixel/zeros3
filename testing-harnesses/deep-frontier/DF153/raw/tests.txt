@@ -1,0 +1,66 @@
+Engine blob 309be2e333cb0d49b7c207e30144958bd73585bd (final 6b0ed8a287a488bf45f34b49e0e603caa48795c6 differs in the source map comment only). Names: code/t.sh with the selections below; retire = ZEROS3_G1_RETIRE_ALL=1.
+== normal own: pass 6 fail 0 skip 0 races 0
+PASS: TestDF153ProofSetReadsOnce (0.80s) PASS: TestDF153ProofSetProvesEachRecord (0.68s) PASS: TestDF153ProofSetMissingChunk (0.52s) PASS: TestDF153ProofSetConcurrent (0.60s) PASS: 
+TestDF153RankEqualsReference (0.17s) PASS: TestDF153OracleChecksFirst (0.62s) 
+== normal plan: pass 23 fail 0 skip 0 races 0
+PASS: TestB7IndexReference (0.34s) PASS: TestB7ComplementaryRetrieval (0.04s) PASS: TestB7OptimizeMultiBase (3.75s) PASS: TestB7DiscoveryDeterministic (0.28s) PASS: TestB7UnionProgramsExact (0.30s) 
+PASS: TestDF125ObjectiveBelow (0.85s) PASS: TestDF125AnalysisSlices (2.74s) PASS: TestDF125DefaultLocality (2.67s) PASS: TestDF125SearchHints (0.00s) PASS: TestDF28RSIndexExact (0.04s) PASS: 
+TestDF28WarmVerifyExact (2.60s) PASS: TestDF43BaseMajorTrialsExact (1.57s) PASS: TestDF43OptimizeOutcomeExact (0.84s) PASS: TestDF43TableAdmission (0.19s) PASS: TestDF43BaseMajorCanceled (3.95s) 
+PASS: TestDF53ProgramReuseExact (0.97s) PASS: TestDF53TamperedProgramFallsBack (1.97s) PASS: TestDF53ProgOpsBounds (0.00s) PASS: TestDF53ProgramBudget (0.00s) PASS: TestDF53PredictedTrialsExact 
+(1.79s) PASS: TestDF95ReadModelExact (1.57s) PASS: TestDF95TouchStamps (0.00s) PASS: TestDF95FirstSearch (0.01s) 
+== normal cache: pass 13 fail 0 skip 1 races 0
+SKIP: TestDF24Scale (0.00s) PASS: TestDF24PlanCacheExact (2.25s) PASS: TestDF24PlanCacheApplyEquivalent (1.66s) PASS: TestDF24PlanCacheIncremental (1.29s) PASS: TestDF24PlanCacheParams (1.16s) PASS: 
+TestDF24PlanCacheDamage (1.14s) PASS: TestDF24PlanCacheCannotHideRot (1.00s) PASS: TestDF24PlanCacheRestart (0.98s) PASS: TestDF24PlanCacheEvict (1.19s) PASS: TestDF24WorkBudget (2.13s) PASS: 
+TestDF24IncrementalLifecycle (3.93s) PASS: TestDF45ProducerIdentity (7.39s) PASS: TestDF45ProducerMutations (27.55s) PASS: TestDF45ProducerChangeInvalidates (0.54s) 
+== normal proof: pass 19 fail 0 skip 0 races 0
+PASS: TestDF138JointLifecycle (2.29s) PASS: TestDF138JointStable (1.72s) PASS: TestDF138JointDamage (0.47s) PASS: TestDF139CombinedForms (5.99s) PASS: TestDF42CompileMatchesDecoder (0.58s) PASS: 
+TestDF42ServedReadsExact (0.70s) PASS: TestDF42Admission (0.00s) PASS: TestDF42Flight (0.00s) PASS: TestDF42KeyIdentity (0.00s) PASS: TestDF42VerifyIgnoresProgramCache (0.58s) PASS: 
+TestDF42PrimedAndResidualFrames (8.89s) PASS: TestDF42ScanAdmission (0.00s) PASS: TestDF42WindowedShared (4.24s) PASS: TestDF87BodiesEqualIncumbent (2.71s) PASS: TestDF88ReserveBudgetLinearizable 
+(0.04s) PASS: TestDF88BodyProofsWithinBudget (1.33s) PASS: TestDF97BodiesSharedFramesEqualIncumbent (3.96s) PASS: TestDF97BodyProofOrder (0.00s) PASS: TestDF97FramePool (0.00s) 
+== normal xfer: pass 28 fail 0 skip 0 races 0
+PASS: TestDF133Producers (0.00s) PASS: TestDF133KnownAnswers (0.00s) PASS: TestDF133Tables (0.09s) PASS: TestDF133Refusals (0.00s) PASS: TestDF133Lifecycle (3.15s) PASS: TestDF133DeclarationRefused 
+(0.12s) PASS: TestDF133FailsClosed (0.11s) PASS: TestDF133CrashBeforeCommit (0.38s) PASS: TestDF133Concurrent (0.17s) PASS: TestDF133SourceAsBase (0.29s) PASS: TestDF133Transfer (0.39s) PASS: 
+TestDF136Lifecycle (9.93s) PASS: TestDF136Refused (1.20s) PASS: TestDF136HeldContent (0.48s) PASS: TestDF136Crash (0.64s) PASS: TestDF136Concurrent (0.75s) PASS: TestDF136Transfer (1.41s) PASS: 
+TestDF136AlignedMatcher (0.81s) PASS: TestDF136AppendDuringReload (0.07s) PASS: TestDF88AuthorityPipelineEquivalent (0.78s) PASS: TestDF88AuthorityPipelineConflictAndFailure (0.50s) PASS: 
+TestDF99AuthorityBatchEquivalent (2.18s) PASS: TestDF99AuthorityBatchPartialFailure (1.22s) PASS: TestDF99AuthorityBatchLostReply (1.20s) PASS: TestDF99AuthorityBatchProtocol (1.12s) PASS: 
+TestDF99AuthorityPartitionMixed (1.43s) PASS: TestDF99AuthorityPartitionConflictAndFailure (0.43s) PASS: TestDF99AuthorityImportRefusesWitness (0.02s) 
+== normal paths: pass 21 fail 0 skip 0 races 0
+PASS: TestAuthorityRecoverPeerClosure (1.80s) PASS: TestAuthorityRecoverPeerWithExactCDCFallback (1.72s) PASS: TestB4CrashCutsRecover (4.63s) PASS: TestB5CrashCutsRecover (6.00s) PASS: 
+TestB6RebaseRaisesBase (0.87s) PASS: TestB6InterruptedRecovers (1.63s) PASS: TestDF120RepairManifestAuthorityClosure (0.35s) PASS: TestDF131LowerMatchesDecoder (0.32s) PASS: TestDF131WindowRuns 
+(0.22s) PASS: TestDF131Windows (4.28s) PASS: TestDF131ImportedReconstruction (0.67s) PASS: TestDF131PlanAfterRetirement (1.36s) PASS: TestDF134Spans (0.12s) PASS: TestDF134SpanAdmission (0.03s) PASS: 
+TestDF134Long (0.48s) PASS: TestDF134PurgePoints (0.03s) PASS: TestDF134ReadAhead (0.01s) PASS: TestDF134Replayed (2.29s) PASS: TestFB02_AuthorityImportRetryWritesNoManifest (0.31s) PASS: 
+TestFB13LocalizedRebaseRecovery (1.15s) PASS: TestAuthoritySimilarityPublicationRecovery (0.37s) 
+== normal race: pass 9 fail 0 skip 0 races 0
+PASS: TestDF153ProofSetReadsOnce (7.24s) PASS: TestDF153ProofSetProvesEachRecord (7.32s) PASS: TestDF153ProofSetMissingChunk (7.15s) PASS: TestDF153ProofSetConcurrent (7.03s) PASS: 
+TestDF153RankEqualsReference (1.02s) PASS: TestDF43BaseMajorTrialsExact (17.79s) PASS: TestDF53PredictedTrialsExact (22.14s) PASS: TestDF97FramePool (0.00s) PASS: TestDF99AuthorityBatchEquivalent 
+(8.92s) 
+== retire own: pass 6 fail 0 skip 0 races 0
+PASS: TestDF153ProofSetReadsOnce (1.04s) PASS: TestDF153ProofSetProvesEachRecord (0.90s) PASS: TestDF153ProofSetMissingChunk (0.70s) PASS: TestDF153ProofSetConcurrent (0.94s) PASS: 
+TestDF153RankEqualsReference (0.14s) PASS: TestDF153OracleChecksFirst (0.70s) 
+== retire plan: pass 23 fail 0 skip 0 races 0
+PASS: TestB7IndexReference (0.29s) PASS: TestB7ComplementaryRetrieval (0.05s) PASS: TestB7OptimizeMultiBase (4.04s) PASS: TestB7DiscoveryDeterministic (0.41s) PASS: TestB7UnionProgramsExact (0.34s) 
+PASS: TestDF125ObjectiveBelow (1.05s) PASS: TestDF125AnalysisSlices (4.61s) PASS: TestDF125DefaultLocality (3.57s) PASS: TestDF125SearchHints (0.00s) PASS: TestDF28RSIndexExact (0.03s) PASS: 
+TestDF28WarmVerifyExact (3.72s) PASS: TestDF43BaseMajorTrialsExact (2.40s) PASS: TestDF43OptimizeOutcomeExact (2.99s) PASS: TestDF43TableAdmission (0.19s) PASS: TestDF43BaseMajorCanceled (6.57s) 
+PASS: TestDF53ProgramReuseExact (3.22s) PASS: TestDF53TamperedProgramFallsBack (5.19s) PASS: TestDF53ProgOpsBounds (0.00s) PASS: TestDF53ProgramBudget (0.00s) PASS: TestDF53PredictedTrialsExact 
+(3.52s) PASS: TestDF95ReadModelExact (0.90s) PASS: TestDF95TouchStamps (0.00s) PASS: TestDF95FirstSearch (0.00s) 
+== retire cache: pass 13 fail 0 skip 1 races 0
+SKIP: TestDF24Scale (0.00s) PASS: TestDF24PlanCacheExact (3.46s) PASS: TestDF24PlanCacheApplyEquivalent (2.50s) PASS: TestDF24PlanCacheIncremental (2.25s) PASS: TestDF24PlanCacheParams (1.46s) PASS: 
+TestDF24PlanCacheDamage (1.57s) PASS: TestDF24PlanCacheCannotHideRot (1.03s) PASS: TestDF24PlanCacheRestart (1.04s) PASS: TestDF24PlanCacheEvict (1.43s) PASS: TestDF24WorkBudget (2.35s) PASS: 
+TestDF24IncrementalLifecycle (4.30s) PASS: TestDF45ProducerIdentity (7.35s) PASS: TestDF45ProducerMutations (27.82s) PASS: TestDF45ProducerChangeInvalidates (0.68s) 
+== retire proof: pass 19 fail 0 skip 0 races 0
+PASS: TestDF138JointLifecycle (3.91s) PASS: TestDF138JointStable (4.46s) PASS: TestDF138JointDamage (1.26s) PASS: TestDF139CombinedForms (5.65s) PASS: TestDF42CompileMatchesDecoder (0.38s) PASS: 
+TestDF42ServedReadsExact (0.81s) PASS: TestDF42Admission (0.00s) PASS: TestDF42Flight (0.01s) PASS: TestDF42KeyIdentity (0.00s) PASS: TestDF42VerifyIgnoresProgramCache (0.40s) PASS: 
+TestDF42PrimedAndResidualFrames (14.31s) PASS: TestDF42ScanAdmission (0.00s) PASS: TestDF42WindowedShared (4.56s) PASS: TestDF87BodiesEqualIncumbent (4.14s) PASS: TestDF88ReserveBudgetLinearizable 
+(0.01s) PASS: TestDF88BodyProofsWithinBudget (2.37s) PASS: TestDF97BodiesSharedFramesEqualIncumbent (3.28s) PASS: TestDF97BodyProofOrder (0.00s) PASS: TestDF97FramePool (0.00s) 
+== retire xfer: pass 28 fail 0 skip 0 races 0
+PASS: TestDF133Producers (0.00s) PASS: TestDF133KnownAnswers (0.00s) PASS: TestDF133Tables (0.10s) PASS: TestDF133Refusals (0.00s) PASS: TestDF133Lifecycle (4.88s) PASS: TestDF133DeclarationRefused 
+(0.29s) PASS: TestDF133FailsClosed (0.06s) PASS: TestDF133CrashBeforeCommit (0.43s) PASS: TestDF133Concurrent (0.12s) PASS: TestDF133SourceAsBase (0.46s) PASS: TestDF133Transfer (0.46s) PASS: 
+TestDF136Lifecycle (11.82s) PASS: TestDF136Refused (1.22s) PASS: TestDF136HeldContent (1.03s) PASS: TestDF136Crash (0.44s) PASS: TestDF136Concurrent (0.75s) PASS: TestDF136Transfer (1.31s) PASS: 
+TestDF136AlignedMatcher (0.72s) PASS: TestDF136AppendDuringReload (0.10s) PASS: TestDF88AuthorityPipelineEquivalent (0.69s) PASS: TestDF88AuthorityPipelineConflictAndFailure (0.53s) PASS: 
+TestDF99AuthorityBatchEquivalent (1.91s) PASS: TestDF99AuthorityBatchPartialFailure (1.00s) PASS: TestDF99AuthorityBatchLostReply (0.81s) PASS: TestDF99AuthorityBatchProtocol (0.60s) PASS: 
+TestDF99AuthorityPartitionMixed (1.14s) PASS: TestDF99AuthorityPartitionConflictAndFailure (0.47s) PASS: TestDF99AuthorityImportRefusesWitness (0.01s) 
+== retire paths: pass 18 fail 0 skip 0 races 0
+PASS: TestB4CrashCutsRecover (8.75s) PASS: TestB5CrashCutsRecover (5.87s) PASS: TestB6RebaseRaisesBase (0.77s) PASS: TestB6InterruptedRecovers (1.83s) PASS: TestDF120RepairManifestAuthorityClosure 
+(0.55s) PASS: TestDF131LowerMatchesDecoder (1.13s) PASS: TestDF131WindowRuns (0.14s) PASS: TestDF131Windows (4.79s) PASS: TestDF131ImportedReconstruction (1.07s) PASS: TestDF131PlanAfterRetirement 
+(2.11s) PASS: TestDF134Spans (0.10s) PASS: TestDF134SpanAdmission (0.02s) PASS: TestDF134Long (0.46s) PASS: TestDF134PurgePoints (0.07s) PASS: TestDF134ReadAhead (0.01s) PASS: TestDF134Replayed 
+(2.77s) PASS: TestFB02_AuthorityImportRetryWritesNoManifest (0.48s) PASS: TestFB13LocalizedRebaseRecovery (1.03s) 
