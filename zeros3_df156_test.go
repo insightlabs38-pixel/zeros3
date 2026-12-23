@@ -836,6 +836,61 @@ func TestDF156DamageAndRefusals(t *testing.T) {
 	}
 }
 
+// TestDF156LooseAndBodies: chunks and manifests that are files of their own, and authority bodies, come back; a loose chunk that no
+// longer holds what its name says stops the next generation and leaves the last one.
+func TestDF156LooseAndBodies(t *testing.T) {
+	old := smallObjectSegments
+	smallObjectSegments = false
+	defer func() { smallObjectSegments = old }()
+	root := filepath.Join(t.TempDir(), "S")
+	s, err := OpenStore(root)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	for i := range 20 {
+		_, err := s.PutObject("b", fmt.Sprint(i), df156Noise(uint64(i), 100+i*20_000), "text/x", nil)
+		mustOK(t, err)
+	}
+	df156Init(t, root, 3, 2, 1)
+	want := df156State(t, s)
+	mustOK(t, s.Close())
+	if rep := df156Sync(t, root); !rep.Meta.Published {
+		t.Fatalf("%+v", rep.Meta)
+	}
+	st, err := protectStatus(root)
+	mustOK(t, err)
+	kinds := st.Metadata.Covered
+	if os.Getenv("ZEROS3_G1_RETIRE_ALL") == "1" && kinds["bodies"].Files == 0 || os.Getenv("ZEROS3_G1_RETIRE_ALL") != "1" && kinds["chunks"].Files < 20 {
+		t.Fatalf("fixture: %+v", kinds)
+	}
+	cfg, err := readProtectConfig(root)
+	mustOK(t, err)
+	doms := []string{cfg.Domains[0].Path, cfg.Domains[2].Path}
+	exact := func() {
+		t.Helper()
+		dest, _ := df156Restore(t, doms)
+		r, err := OpenStore(dest)
+		mustOK(t, err)
+		df156Same(t, "loose files and bodies", want, df156State(t, r))
+		r.Close()
+	}
+	exact()
+	loose, _ := filepath.Glob(filepath.Join(root, "chunks", "*", "*", "*"))
+	if len(loose) == 0 { // retired onto bodies
+		return
+	}
+	b := df141Read(t, loose[0])
+	df141Overwrite(t, loose[0], 0, []byte{^b[0]})
+	s, err = OpenStore(root)
+	mustOK(t, err)
+	rep, err := s.protectSync(context.Background(), 0, nil, nil)
+	mustOK(t, err)
+	mustOK(t, s.Close())
+	if rep.Meta.Published || rep.Meta.Seq != 1 || len(rep.Bad) != 1 || !strings.Contains(rep.Bad[0], "bytes its name says") {
+		t.Fatalf("a damaged loose chunk: %+v %+v", rep, rep.Meta)
+	}
+	exact()
+}
+
 // TestDF156OwnershipAndOldConfiguration: a rebuilt store may use the sets but not write them until it takes them over; then it goes
 // on with the next generation and encodes no pack again. A version 1 configuration keeps packs only, as before, and
 // init raises it without encoding a pack.

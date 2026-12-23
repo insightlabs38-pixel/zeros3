@@ -172257,6 +172257,16 @@ type protMetaState struct {
 
 const protMetaKeepRows = 1 << 18 // a larger table is read again each pass instead of being kept in memory
 
+// protMetaCompressor codes pieces at DEFLATE's fastest level: most are bytes of open segments and of the raw journal, which
+// their packs and sealed history replace within a few generations. Level 6 took twice the time for an eighth less space.
+func protMetaCompressor() *packCompressor {
+	fw, err := flate.NewWriter(io.Discard, flate.BestSpeed)
+	if err != nil {
+		panic(err)
+	}
+	return &packCompressor{fw: fw}
+}
+
 // protPieces writes pieces into metadata packs.
 type protPieces struct {
 	s     *Store
@@ -172905,7 +172915,7 @@ func (s *Store) protectCapture(c *protCapture) (*protCut, error) {
 
 // protectKeepPacks picks the metadata packs whose pieces the next generation may name again: those with a whole set in
 // the configured shape and at least half in use. Of these the smallest are merged as long as the largest among them is
-// at most twice the others together, so the sizes left grow by a factor and a piece is written again a logarithmic
+// no larger than the others together, so the sizes left at least double and a piece is written again a logarithmic
 // number of times.
 func protectKeepPacks(g *protGeneration, cfg *protectConfig, sets map[string][]*protSet, mp *protPlaces) map[uint64]bool {
 	keep := map[uint64]bool{}
@@ -172922,7 +172932,7 @@ func protectKeepPacks(g *protGeneration, cfg *protectConfig, sets map[string][]*
 	slices.SortFunc(packs, func(a, b protGenPack) int { return cmp.Or(cmp.Compare(a.Size, b.Size), cmp.Compare(a.N, b.N)) })
 	merge, below := 0, int64(0)
 	for i, p := range packs {
-		if i > 0 && p.Size <= 2*below && p.Size < protMetaPackBytes/2 {
+		if i > 0 && p.Size <= below && p.Size < protMetaPackBytes/2 {
 			merge = i + 1
 		}
 		below += p.Size
@@ -172999,7 +173009,7 @@ func (s *Store) protectMeta(ctx context.Context, cfg *protectConfig, p *protPlac
 		base = old.gen
 	}
 	keep := protectKeepPacks(base, cfg, sets, mp)
-	w := &protPieces{s: s, mp: mp, cfg: cfg, rep: rep, comp: newBlockCompressor(true, 0), have: map[[32]byte]uint64{}, next: 1,
+	w := &protPieces{s: s, mp: mp, cfg: cfg, rep: rep, comp: protMetaCompressor(), have: map[[32]byte]uint64{}, next: 1,
 		buf: make([]byte, protMetaPiece), dirty: map[int]bool{}}
 	defer func() {
 		if w.b != nil {
