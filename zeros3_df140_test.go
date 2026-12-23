@@ -1879,6 +1879,69 @@ func TestDF140SnapshotViewExport(t *testing.T) {
 	}
 }
 
+func TestDF140CLI(t *testing.T) {
+	bin, dir := buildZeros3Binary(t), t.TempDir()
+	st, d2 := filepath.Join(dir, "store"), filepath.Join(dir, "replica")
+	run := func(stdin string, ok bool, args ...string) string {
+		t.Helper()
+		cmd := exec.Command(bin, args...)
+		cmd.Stdin = strings.NewReader(stdin)
+		out, err := cmd.CombinedOutput()
+		if (err == nil) != ok {
+			t.Fatalf("%v: %v\n%s", args, err, out)
+		}
+		return string(out)
+	}
+	vol := func(stdin string, ok bool, cmd string, args ...string) string {
+		t.Helper()
+		return run(stdin, ok, append([]string{"volume", cmd, "-store", st}, args...)...)
+	}
+	img := make([]byte, 300_000)
+	copy(img[100_000:], strings.Repeat("volume ", 9000))
+	raw := filepath.Join(dir, "in.raw")
+	mustOK(t, os.WriteFile(raw, img, 0o644))
+	vol("", false, "list") // no store is created by a command that reads
+	if _, err := os.Stat(st); !os.IsNotExist(err) {
+		t.Fatal("a reading command created a store")
+	}
+	var r struct{ Volume string }
+	mustOK(t, json.Unmarshal([]byte(vol("", true, "import", raw)), &r))
+	vol("hello", true, "write", "-offset", "4K", "-expect", "1", r.Volume)
+	copy(img[4096:], "hello")
+	vol("late", false, "write", "-offset", "0", "-expect", "1", r.Volume)
+	if got := vol("", true, "read", "-offset", "4096", "-length", "5", r.Volume); got != "hello" {
+		t.Fatalf("read %q", got)
+	}
+	sum := sha256.Sum256(img)
+	full, inc := filepath.Join(dir, "full.zv"), filepath.Join(dir, "inc.zv")
+	vol("", true, "bundle-export", "-gen", "1", "-out", full, r.Volume)
+	vol("", true, "bundle-export", "-base", "1", "-out", inc, r.Volume)
+	run("", true, "volume", "bundle-import", "-store", d2, full)
+	run("", true, "volume", "bundle-import", "-store", d2, inc)
+	if got := run("", true, "volume", "digest", "-store", d2, r.Volume); !strings.Contains(got, hex.EncodeToString(sum[:])) {
+		t.Fatalf("replica digest: %s", got)
+	}
+	vol("", false, "nonsense", r.Volume)
+	run("", true, "gc", "-store", st, "-apply")
+	run("", true, "verify", "-store", st, "-deep")
+
+	s, err := OpenStore(st)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	_, err = s.VolumeExportObject(r.Volume, 0, "b", "dir/image")
+	mustOK(t, err)
+	id := df140Snap(t, s, "b")
+	mustOK(t, s.Close())
+	if got := run("", true, "snapshot", "cat", "-store", st, "-offset", "4K", "-length", "5", id, "dir/image"); got != "hello" {
+		t.Fatalf("snapshot cat %q", got)
+	}
+	out := filepath.Join(dir, "view")
+	run("", true, "snapshot", "export", "-store", st, "-out", out, id)
+	if b, err := os.ReadFile(filepath.Join(out, "dir", "image")); err != nil || !bytes.Equal(b, img) {
+		t.Fatalf("snapshot export differs: %v", err)
+	}
+}
+
 func FuzzDF140Decoders(f *testing.F) {
 	geo := volGeo{12, 4}
 	r := &VolumeRoot{Volume: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b", Gen: 2, Size: 9 << 12, geo: geo, Created: time.Unix(1, 2),

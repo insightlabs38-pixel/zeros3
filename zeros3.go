@@ -161058,7 +161058,7 @@ func (s *Store) VolumeBundleImport(src io.Reader, asNew bool) (res VolumeBundleR
 
 func volFail(err error) {
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "zeros3: volume: %v\n", err)
+		fmt.Fprintf(os.Stderr, "zeros3: volume: %s\n", strings.TrimPrefix(err.Error(), "volume: "))
 		os.Exit(1)
 	}
 }
