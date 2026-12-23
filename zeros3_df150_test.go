@@ -803,6 +803,49 @@ func TestDF150ChunksAreObjectChunks(t *testing.T) {
 	}
 }
 
+// TestDF150MendExact: what is left of a chunk on both sides of an overwrite stays a part of it while it is much, and is
+// written again, exactly, once it is at most a quarter; then the file no longer names the chunk.
+func TestDF150MendExact(t *testing.T) {
+	s := OpenStoreT(t, t.TempDir())
+	rng := rand.New(rand.NewPCG(150, 3))
+	w := df150New(t, s)
+	body := df150Bytes(rng, 1<<20)
+	for _, c := range []struct {
+		left  int64 // of ten parts of the chunk, on each side
+		named bool
+	}{{4, true}, {1, false}} {
+		h := df150Open(t, w, fmt.Sprintf("f%d", c.left))
+		want := slices.Clone(body)
+		_, err := h.WriteAt(want, 0)
+		mustOK(t, err)
+		df150Commit(t, w)
+		ext, err := w.st.view.extents(h.f.ino, 0, ftMaxFile)
+		mustOK(t, err)
+		e := ext[len(ext)/2]
+		b := df150Bytes(rng, int(e.n-2*(e.n*c.left/10)))
+		off := e.start() + e.n*c.left/10
+		copy(want[off:], b)
+		_, err = h.WriteAt(b, off)
+		mustOK(t, err)
+		r := df150Commit(t, w)
+		ext, err = w.st.view.extents(h.f.ino, 0, ftMaxFile)
+		mustOK(t, err)
+		if named := slices.ContainsFunc(ext, func(x ftExt) bool { return x.sum == e.sum }); named != c.named {
+			t.Fatalf("%d parts left: the chunk is named: %v", 2*c.left, named)
+		}
+		df150Exact(t, s, r.Tree, r.Gen, func() df150State {
+			st := df150State{"": {typ: fs.ModeDir, mode: 0o755}, h.name: {mode: 0o644, nlink: 1, first: h.name, data: string(want)}}
+			if c.left == 1 {
+				rd, err := s.FileTreeOpenReader(r.Tree, r.Gen-1) // the other file, which this change did not touch
+				mustOK(t, err)
+				defer rd.Close()
+				st["f4"] = df150Through(t, rd)["f4"]
+			}
+			return st
+		}())
+	}
+}
+
 // TestDF150UnlinkedOpenFile: a file without a name lives as long as a handle, against commits, retention and online
 // gc, is in no generation, and is then reclaimed.
 func TestDF150UnlinkedOpenFile(t *testing.T) {

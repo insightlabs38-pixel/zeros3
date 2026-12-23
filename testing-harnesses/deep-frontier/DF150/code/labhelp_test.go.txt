@@ -59,4 +59,3 @@ func (s *Store) GetObject(bucket, key string) (*objectEntry, []byte, error) {
 	}
 	return entry, data, nil
 }
-

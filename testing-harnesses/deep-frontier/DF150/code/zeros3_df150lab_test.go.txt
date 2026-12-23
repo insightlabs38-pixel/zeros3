@@ -400,7 +400,11 @@ func (v labVol) Sync() error                            { _, err := v.w.Commit()
 func labFile(t *testing.T, r labRec, arm, dir string) {
 	size, commits, batch, iob := labEnv("SIZE", 64<<20), int(labEnv("COMMITS", 200)), int(labEnv("BATCH", 16)), labEnv("IO", 4096)
 	pat := os.Getenv("PATTERN")
-	r["pattern"], r["size"], r["commits"], r["batch"], r["io"] = pat, size, commits, batch, iob
+	if pat == "log" {
+		size -= size % (iob * int64(batch)) // whole syncs only
+	}
+	r["pattern"], r["size"],
+ r["commits"], r["batch"], r["io"] = pat, size, commits, batch, iob
 	st := filepath.Join(dir, "s")
 	mustOK(t, os.MkdirAll(st, 0o755))
 	var f labIO
