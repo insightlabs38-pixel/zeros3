@@ -1054,7 +1054,8 @@ those.
 ./zeros3 protect status -store /srv/zeros3
 ```
 
-`init`, `sync` and `repair` need the server stopped. `status` and `check` do not.
+`init`, `sync` and `repair` need the server stopped. `status` and `check` do not. A running
+server repairs its packs by itself (Online repair, below).
 
 - **Local** (no `-domain`) repairs damaged regions of a pack: unreadable sectors,
   overwritten ranges, up to about 1 MiB in one piece for packs of 1 MiB and more. It
@@ -1098,6 +1099,29 @@ A copied or restored store directory may read the sets in domains to repair itse
 but refuses to write them. If it replaces the original, run `protect init -adopt`
 with the same domains. Managed backups carry the configuration (`PROTECT.json`)
 and not the sets.
+
+#### Online repair
+
+`serve` replaces damaged packs with the same bytes while it goes on serving. It needs no flag.
+
+- **Reads** of a damaged or lost pack that has a set are decoded from the set and verified
+  until the pack is back. Without a set they fail, as before.
+- **Repair** starts when a read or maintenance meets damage. It uses the set, or other copies
+  of the damaged records in the store. Without a set, run `zeros3 repair -from PEER` beside
+  the server: reads work as soon as its copies arrive, and the pack is restored from them.
+  Writing the same content again does the same. A lost file, or a pack with a damaged index,
+  comes back only from a set.
+- **Check.** With protection sets, every pack and its set are read once in 21 days, and within
+  a day after damage was found.
+
+`GET /_zeros3/v1/repair` (signed) reports it; `POST` checks every pack now, or repairs the ones
+named in `{"packs":["hot/<id>"]}`. `clean` means that all damage *found* is repaired.
+Only `all_checked_since` says that every pack was read. `unavailable` packs have no source
+here; `deferred` ones wait for disk space. Both are tried again within the hour.
+
+It covers sealed local packs only: not the journal, snapshots, manifest files, loose chunks,
+authority logs, the active segment or offloaded bodies. It does not make a store highly
+available: sets beside the store are lost with its device, and the server is one process.
 
 To turn protection off, stop the server and remove `PROTECT.json`, `protect/` and
 this store's directory under each domain's `zeros3-protect/`. Going back from domains
@@ -1291,6 +1315,7 @@ Backups should account for those limits.
 | files out of a backup | `bundle extract`, `bundle cat` | no store needed |
 | incremental snapshot transfer | `.zs3d` | exact base required |
 | repair live content | `repair` | explicit peer |
+| repair damaged packs | `serve`, `/_zeros3/v1/repair` | online; exact, from sets or other copies |
 | inspect physical tiers | `tier status` | physical placement |
 | converge tier policy | `tier rebalance` | dry-run first |
 

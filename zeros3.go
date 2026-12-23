@@ -99,78 +99,79 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      659    Content-defined chunking (CDC)
-//      936    Content-addressed chunk storage (CAS)
-//     3089    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11943    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    13268    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    14320    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    15461    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18840    Small-object segments (inline manifests, store level 11)
-//    20568    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    21342    Manifests (immutable, JSON)
-//    22298    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    23871    Visibility journal (append-only, checksummed)
-//    26468    Store: format, namespace, and object CRUD
-//    27391    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    30301    Sealed journal history: compressed segments behind the durable log (DF40)
-//    31838    Folded journal history: runs of what a range still means (DF144)
-//    35919    Version history/restore, history pruning, ListObjectsV2
-//    36746    SigV4 authentication (header and presigned-URL)
-//    38021    Request payload checksums and S3-shaped XML error/response types
-//    38746    HTTP routing and S3 operation handlers
-//    39645    Conditional operations (PUT/GET/HEAD preconditions)
-//    39865    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    41026    Durable operation receipts (DF146)
-//    43229    CopyObject
-//    43542    Multipart upload
-//    45558    Stats and reachability scanning
-//    50374    Verify
-//    51258    Store locking and safe offline GC
-//    51608    Offline compaction (`zeros3 compact`)
-//    53383    Pack reclamation and repacking (`zeros3 repack`)
-//    55921    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    56381    Online maintenance: epochs, pins, live GC and repack (B4)
-//    61804    Optimization scheduling: dirty families, bounded slices (DF27)
-//    62463    Physical tiers: status and pack movement (`zeros3 tier`)
-//    63375    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    64642    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    69112    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    72431    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    73636    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    74636    Delta sync client, credentials, and parallel transfer
-//    79470    Bulk logical-chunk transport (v2)
-//    80411    Recursive directory sync
-//    81376    Remote replication (`zeros3 replicate`)
-//    82758    Peer-assisted corruption repair (`zeros3 repair`)
-//    83744    Namespace (prefix/bucket) replication
-//    86675    Copy-on-write namespace fork (`zeros3 fork`)
-//    86883    Snapshots and restore
-//    89572    Structural diff and inspect (introspection)
-//    90140    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//    90840    Bundles read in place, tar streams, online export (DF151)
-//    94421    Portable snapshot bundles (`zeros3 bundle`)
-//    96384    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    97264    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   117352    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   131700    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   140562    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   141655    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   142770    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   143993    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   145430    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   146667    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   148122    Verified decoded-window cache (B9)
-//   150895    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   152240    Windowed and estimated similarity deltas (extracted dcore)
-//   154929    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   163120    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   169392    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   171613    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   176290    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   178610    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   183357    CLI dispatch, HTTP server/startup, and main
-//   204045    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      660    Content-defined chunking (CDC)
+//      937    Content-addressed chunk storage (CAS)
+//     3109    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    11965    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    13290    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    14342    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    15483    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18862    Small-object segments (inline manifests, store level 11)
+//    20590    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    21364    Manifests (immutable, JSON)
+//    22320    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    23893    Visibility journal (append-only, checksummed)
+//    26490    Store: format, namespace, and object CRUD
+//    27414    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    30324    Sealed journal history: compressed segments behind the durable log (DF40)
+//    31861    Folded journal history: runs of what a range still means (DF144)
+//    35943    Version history/restore, history pruning, ListObjectsV2
+//    36770    SigV4 authentication (header and presigned-URL)
+//    38045    Request payload checksums and S3-shaped XML error/response types
+//    38770    HTTP routing and S3 operation handlers
+//    39669    Conditional operations (PUT/GET/HEAD preconditions)
+//    39889    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    41050    Durable operation receipts (DF146)
+//    43253    CopyObject
+//    43566    Multipart upload
+//    45582    Stats and reachability scanning
+//    50398    Verify
+//    51282    Store locking and safe offline GC
+//    51632    Offline compaction (`zeros3 compact`)
+//    53407    Pack reclamation and repacking (`zeros3 repack`)
+//    55945    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    56405    Online maintenance: epochs, pins, live GC and repack (B4)
+//    61842    Optimization scheduling: dirty families, bounded slices (DF27)
+//    62501    Physical tiers: status and pack movement (`zeros3 tier`)
+//    63413    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    64680    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    69150    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    72469    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    73674    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    74674    Delta sync client, credentials, and parallel transfer
+//    79512    Bulk logical-chunk transport (v2)
+//    80453    Recursive directory sync
+//    81418    Remote replication (`zeros3 replicate`)
+//    82800    Peer-assisted corruption repair (`zeros3 repair`)
+//    83786    Namespace (prefix/bucket) replication
+//    86717    Copy-on-write namespace fork (`zeros3 fork`)
+//    86925    Snapshots and restore
+//    89614    Structural diff and inspect (introspection)
+//    90182    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//    90882    Bundles read in place, tar streams, online export (DF151)
+//    94466    Portable snapshot bundles (`zeros3 bundle`)
+//    96429    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    97309    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   117397    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   131745    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   140607    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   141700    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   142815    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   144038    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   145475    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   146712    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   148167    Verified decoded-window cache (B9)
+//   150940    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   152285    Windowed and estimated similarity deltas (extracted dcore)
+//   154974    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   163165    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   169437    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   171710    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   172833    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   177510    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   179830    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   184577    CLI dispatch, HTTP server/startup, and main
+//   205265    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -1644,7 +1645,7 @@ func (b *casBatch) add(sum [32]byte, data []byte) ([32]byte, error) {
 	}
 	b.seen[sum] = struct{}{}
 	b.s.mpin(sum) // before the presence check (section 13d2)
-	if _, err := b.s.casStat(sum); err == nil {
+	if _, err := b.s.casStatPut(sum); err == nil {
 		return sum, nil
 	} else if !os.IsNotExist(err) {
 		return sum, err
@@ -1885,7 +1886,7 @@ func (s *Store) casStatLocked(sum [32]byte) (int64, error) {
 	if s.chunkRetired(sum) {
 		return 0, &fs.PathError{Op: "stat", Path: s.chunkPath(sum), Err: fs.ErrNotExist}
 	}
-	if loc, ok := s.packLookup(sum); ok {
+	if loc, ok := s.packLookup(sum); ok && !s.healSuspect(sum) {
 		return int64(loc.logical), nil
 	}
 	info, err := os.Stat(s.chunkPath(sum))
@@ -1893,11 +1894,24 @@ func (s *Store) casStatLocked(sum [32]byte) (int64, error) {
 		return info.Size(), nil
 	}
 	if os.IsNotExist(err) {
-		if loc, ok := s.packLookup(sum); ok {
+		if loc, ok := s.packLookup(sum); ok && !s.healSuspect(sum) {
 			return int64(loc.logical), nil
 		}
 	}
 	return 0, err
+}
+
+// casStatPut is casStat for a writer that has the bytes: a chunk whose only copies are pack records known to be damaged
+// beyond this store's means (section 16k) counts as absent, so the write stores it again.
+func (s *Store) casStatPut(sum [32]byte) (int64, error) {
+	if s.healSuspect(sum) {
+		if fi, err := os.Stat(s.chunkPath(sum)); err != nil || s.pub.inFlight(sum) != nil {
+			return 0, &fs.PathError{Op: "stat", Path: s.chunkPath(sum), Err: fs.ErrNotExist}
+		} else {
+			return fi.Size(), nil
+		}
+	}
+	return s.casStat(sum)
 }
 
 // casRead reads back a chunk and re-verifies its content against the
@@ -1988,6 +2002,7 @@ func (s *Store) casReadH(sum [32]byte, skip map[int32]bool, h *packHandles) ([]b
 			if packErr == nil {
 				packErr = err
 			}
+			s.healNote(st, loc.pack, err)
 		}
 		if !stale {
 			break
@@ -1996,6 +2011,11 @@ func (s *Store) casReadH(sum [32]byte, skip map[int32]bool, h *packHandles) ([]b
 	}
 	if loose() {
 		return looseData, nil
+	}
+	if packErr != nil && skip == nil && (h == nil || h.fds != nil) { // a request, not a verification or a rewrite
+		if data := s.healRead(sum); data != nil {
+			return data, nil
+		}
 	}
 	if packErr != nil && os.IsNotExist(looseErr) {
 		return nil, packErr
@@ -2339,7 +2359,7 @@ func (p *packSink) put(sum [32]byte, chunk, payload []byte, codec byte) error {
 		return err
 	}
 	p.s.mpin(sum)
-	if _, err := p.s.casStat(sum); err == nil {
+	if _, err := p.s.casStatPut(sum); err == nil {
 		return nil
 	} else if !os.IsNotExist(err) {
 		return err
@@ -8145,7 +8165,9 @@ func (s *Store) repairScrubReport(ctx context.Context, report packScrubReport, p
 			result.Unresolved = append(result.Unresolved, id+": no active pack with indexed damaged records")
 			continue
 		}
-		n, err := s.repairScrubPack(ctx, p, requested[id], peer, cache, &result)
+		n, err := s.repairScrubPack(ctx, p, requested[id], peer, cache, &result, func(staged string) error {
+			return s.fds.unlinked(func() error { return os.Rename(staged, p.path) }, p.path)
+		})
 		if err != nil {
 			result.Unresolved = append(result.Unresolved, id+": "+err.Error())
 		}
@@ -8158,7 +8180,7 @@ func (s *Store) repairScrubReport(ctx context.Context, report packScrubReport, p
 }
 
 func (s *Store) repairScrubPack(ctx context.Context, file packInventoryFile, requested map[int]packScrubIssue,
-	peer func(context.Context, string) ([]byte, error), cache map[[32]byte][]byte, result *packScrubRepairReport) (int, error) {
+	peer func(context.Context, string) ([]byte, error), cache map[[32]byte][]byte, result *packScrubRepairReport, publish func(staged string) error) (int, error) {
 	info, entries, err := loadPackFile(file.path)
 	if err != nil {
 		return 0, err
@@ -8279,7 +8301,7 @@ func (s *Store) repairScrubPack(ctx context.Context, file packInventoryFile, req
 		return 0, errors.New("staged repair differs from the original pack identity")
 	}
 	fireTestHook(hookScrubRepairBeforePublish)
-	if err := s.fds.unlinked(func() error { return os.Rename(stage.Name(), file.path) }, file.path); err != nil {
+	if err := publish(stage.Name()); err != nil {
 		return 0, err
 	}
 	return changed, syncDir(filepath.Dir(file.path))
@@ -19508,7 +19530,7 @@ func (m *segMgr) runBatch(batch []*segReq) error {
 					continue
 				}
 			}
-			if held[i] != nil {
+			if held[i] != nil && !m.s.healSuspect(rec.sum) {
 				// already durable in a published pack or segment. A loose copy
 				// published since the sink checked is not looked for here: that
 				// race only costs a second copy, and a stat per new record
@@ -20579,7 +20601,7 @@ func (k *segSink) Put(sum [32]byte, chunk []byte) error {
 	k.s.mpin(sum)
 	// the same published-state check as the loose and direct-pack sinks
 	// (F2-CAS-01): a chunk durable as a loose file is not written again
-	if _, err := k.s.casStat(sum); err == nil {
+	if _, err := k.s.casStatPut(sum); err == nil {
 		return nil
 	} else if !os.IsNotExist(err) {
 		return err
@@ -26856,6 +26878,7 @@ type Store struct {
 	sharedOpen bool           // a read-only open beside a possibly live owner (set before replay)
 	readerLock *storeLock
 	maintRun   *maintRunner
+	heal       atomic.Pointer[healer]   // online repair (section 16k; nil: not serving)
 	optQ       atomic.Pointer[optSched] // DF27: commits mark optimizer families dirty (section 13d4)
 	prices     chunkPriceMemo           // optimizer: DEFLATE price of verified chunk contents, kept across passes
 	sniffs     chunkPriceMemo           // optimizer: format verdicts of contents by SHA-256 (sniffRep, sniffNotModel)
@@ -34926,6 +34949,7 @@ func (s *Store) Close() error {
 	s.volHandles.closeAll() // sessions commit, so before anything they need is closed
 	s.foldStop.Store(true)
 	s.stopMaintenance()
+	s.stopHealing()
 	s.graphClosed.Store(true)
 	if s.maintMu.TryLock() {
 		s.graphDrop()
@@ -57209,6 +57233,13 @@ func (q *packQuarantine) list() []QuarantinedRecord {
 	return out
 }
 
+// release forgets what a pack was held for: a repair just proved the whole pack.
+func (q *packQuarantine) release(t tier, id string) {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	maps.DeleteFunc(q.m, func(k quarKey, _ *QuarantinedRecord) bool { return k.tier == t && k.id == id })
+}
+
 // recheck releases every entry whose pack left the locator or whose copy now
 // reads back and verifies.
 func (q *packQuarantine) recheck(s *Store, live *liveSet) {
@@ -57246,6 +57277,7 @@ func (s *Store) quarantineDigest(sum [32]byte, why string) {
 	for _, loc := range st.appendLocs(locs[:0], sum) {
 		if p := st.packs[loc.pack]; !st.isGone(uint32(loc.pack)) {
 			s.quar.add(p.tier, p.id, sum, why)
+			s.healNote(st, loc.pack, errors.New(why))
 		}
 	}
 }
@@ -57701,7 +57733,10 @@ func (s *Store) maintainOnline(ctx context.Context, opt MaintOptions) (rep Maint
 		return rep, errMaintNotOwner
 	}
 	if !s.maintMu.TryLock() {
-		return rep, errMaintBusy
+		if h := s.heal.Load(); h == nil || !h.excluding.Load() {
+			return rep, errMaintBusy
+		}
+		s.maintMu.Lock() // a repair step holds it, for one pack at most
 	}
 	defer s.maintMu.Unlock()
 	defer func() {
@@ -58234,6 +58269,9 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 		}
 		damaged = rr.damagedDigests()
 		rep.Damage, rep.DamagedChunks = "leaf", len(damaged)
+		for _, sum := range damaged {
+			s.healNoteDigest(sum, errors.New("live record found damaged by a maintenance mark"))
+		}
 	}
 	live := rr.liveSet()
 	ep.live.Store(live.publish())
@@ -61261,7 +61299,7 @@ func (s *Store) maintRetireGrouped(part []doomedFile, keys [][32]byte, rep *Main
 // are older than its epoch by a margin (every operation that could own one has
 // finished, G1), or older than the maintainer's open (a crashed process left
 // them). Namespace checkpoint staging belongs to the consolidator.
-var maintStagingPrefixes = []string{"cas-", "zs3-", "pack-", "rep-", "auth-", "scrub-repair-", "recall-", "stub-"} // F8-003: remote recall and offload staging
+var maintStagingPrefixes = []string{"cas-", "zs3-", "pack-", "rep-", "auth-", "scrub-repair-", "recall-", "stub-", "protect-"} // F8-003: remote recall and offload staging
 
 // It also returns when the youngest staging file it left becomes old enough to sweep (zero: none left), so
 // the dirty gate runs a pass then (DF48).
@@ -75056,6 +75094,8 @@ const (
 	// zeros3MaintenancePath reports (GET) or requests (POST) an online
 	// maintenance pass (section 13d2); authenticated like every request.
 	zeros3MaintenancePath = "/_zeros3/v1/maintenance"
+	// zeros3RepairPath reports (GET) or requests (POST) online repair of sealed packs (section 16k).
+	zeros3RepairPath = "/_zeros3/v1/repair"
 )
 
 // syncDiscoveryResponse is GET /_zeros3/v1/info's body: the complete
@@ -75825,6 +75865,8 @@ func (srv *Server) handleZeroS3Sync(w http.ResponseWriter, r *http.Request, rawP
 			return
 		}
 		writeSyncJSON(w, http.StatusAccepted, srv.store.maintenanceStatus())
+	case rawPath == zeros3RepairPath && (r.Method == http.MethodGet || r.Method == http.MethodPost):
+		srv.handleRepair(w, r.Method, body)
 	case rawPath == zeros3ReachabilityPath && r.Method == http.MethodGet:
 		srv.handleReachabilityQuery(w, r)
 	default:
@@ -94038,6 +94080,9 @@ func runServe(args []string) {
 			log.Fatalf("zeros3: maintenance: %v", err)
 		}
 		log.Printf("zeros3: online maintenance %s every %s", *maintMode, *maintEvery)
+	}
+	if sealed == "" && remoteReadOnlyReason(store.root) == "" {
+		store.startHealing()
 	}
 	// A long journal suffix (or no checkpoint at all) is folded and published
 	// now rather than at the next write, so the next start is a checkpoint load.
@@ -169699,8 +169744,8 @@ func hcLz4z3XXH32(b []byte, seed uint32) uint32 {
 //
 // Every column is cut into slices of 16 KiB, each with its SHA-256. A slice is used only after it hashes to that
 // digest, so a damaged helper is an erasure and never an input. A pack is encoded only while the same read proves it
-// to be the bytes its id names (packBodyProof), and a repaired pack is published only after the full pack
-// verification with its id; the repair command ends with the store's deep verify.
+// to be the bytes its id names (packBodyProof), and a repaired pack is published only after the same proof of the
+// staged file; the repair command ends with the store's deep verify.
 //
 // Placement (PROTECT.json, written by `protect init`; a store without it pays one stat per maintenance pass):
 //   - local: the data columns are the pack itself, the parity columns one file under <store>/protect. It repairs
@@ -169759,6 +169804,8 @@ var (
 	protWindow       int64 = 16 << 20
 	protectPassBytes int64 = 256 << 20
 )
+
+const protReadCache = 128 // slices a set reader keeps
 
 var (
 	errProtNotOwner = errors.New("protect: these sets belong to another store directory (a copy, or a store that was replaced); `zeros3 protect init -adopt` takes them over")
@@ -170852,9 +170899,12 @@ type protReader struct {
 	src   [][]protSource // per column
 	sums  [][][32]byte   // per column, nil unknown
 	files []*os.File
-	cache map[[2]int][]byte // ReadAt
+	cache map[[2]int][]byte // ReadAt; at most protReadCache slices
+	pace  func() error      // nil, or run between the rows of a rebuild
 	read  int64             // slice bytes read
-	bad   int               // slices refused
+	// rebuilt counts the bytes protWritePack took from the set.
+	rebuilt int64
+	bad     int // slices refused
 }
 
 func (r *protReader) close() {
@@ -171010,6 +171060,9 @@ func (r *protReader) ReadAt(p []byte, off int64) (int, error) {
 			got, err := r.row(at[1], []int{j})
 			if err != nil {
 				return n, err
+			}
+			if len(r.cache) >= protReadCache {
+				clear(r.cache)
 			}
 			b = got[j]
 			r.cache[at] = b
@@ -171344,27 +171397,36 @@ func (s *Store) protExposed(d [32]byte, live *liveSet, covered, remote map[strin
 	return held || live.has(d)
 }
 
-// maintProtect is the protection step after an online pass.
-func (s *Store) maintProtect(ctx context.Context, opt MaintOptions, live *liveSet, rep *MaintReport) {
-	if !protExists(filepath.Join(s.root, protConfigName)) {
-		return
-	}
+// pacer returns a checkpoint for background work: it yields to requests as configured and keeps the work between
+// checkpoints to duty percent of the time (0: unrestricted).
+func (s *Store) pacer(ctx context.Context, duty int) func() error {
 	last := time.Now()
-	pace := func() error {
+	return func() error {
 		if s.backgroundYield != "" {
 			if err := s.yieldBackground(ctx); err != nil {
 				return err
 			}
 		}
-		if d := opt.DutyPercent; d > 0 {
+		if active := time.Since(last); duty > 0 && duty < 100 {
+			if active < time.Millisecond { // timers are not finer
+				return ctx.Err()
+			}
 			select {
-			case <-time.After(time.Since(last) / time.Duration(d) * time.Duration(100-d)):
+			case <-time.After(active / time.Duration(duty) * time.Duration(100-duty)):
 			case <-ctx.Done():
 			}
 		}
 		last = time.Now()
 		return ctx.Err()
 	}
+}
+
+// maintProtect is the protection step after an online pass.
+func (s *Store) maintProtect(ctx context.Context, opt MaintOptions, live *liveSet, rep *MaintReport) {
+	if !protExists(filepath.Join(s.root, protConfigName)) {
+		return
+	}
+	pace := s.pacer(ctx, opt.DutyPercent)
 	r, err := s.protectSync(ctx, protectPassBytes, func() (*liveSet, error) { return live, nil }, pace)
 	if err != nil {
 		r.Bad = append(r.Bad, err.Error())
@@ -171383,6 +171445,7 @@ type protRepairReport struct {
 	DamagedPacks  []string `json:"damaged_packs,omitempty"`
 	RepairedPacks int      `json:"repaired_packs"`
 	SlicesRebuilt int      `json:"slices_rebuilt"`
+	RebuiltBytes  int64    `json:"rebuilt_bytes"` // in those slices and in rebuilt lost packs
 	DamagedFiles  []string `json:"damaged_set_files,omitempty"`
 	RepairedFiles int      `json:"repaired_set_files"`
 	RebuiltPacks  []string `json:"rebuilt_lost_packs,omitempty"` // in the order they came back
@@ -171396,11 +171459,13 @@ type protRepairReport struct {
 func (r *protRepairReport) used(rd *protReader) {
 	r.HelperBytes += rd.read
 	r.Refused += rd.bad
-	rd.read, rd.bad = 0, 0
+	r.RebuiltBytes += rd.rebuilt
+	rd.read, rd.bad, rd.rebuilt = 0, 0, 0
 }
 
 // protPackSound proves a pack file to be the pack its name says, without decoding records.
-func protPackSound(path, id string, size int64) error {
+// pace (nil: none) runs about every MiB.
+func protPackSound(path, id string, size int64, pace func() error) error {
 	f, err := openPackScan(path)
 	if err != nil {
 		return err
@@ -171414,8 +171479,16 @@ func protPackSound(path, id string, size int64) error {
 		return errors.New("protect: the pack names another id")
 	}
 	proof := newPackBodyProof(id, entries)
-	if _, err := io.CopyBuffer(struct{ io.Writer }{proof}, io.NewSectionReader(f, 0, size-packFooterSize), make([]byte, 256<<10)); err != nil {
-		return err
+	body, buf := io.NewSectionReader(f, 0, size-packFooterSize), make([]byte, 256<<10)
+	for left := body.Size(); left > 0; left -= 1 << 20 {
+		if _, err := io.CopyBuffer(struct{ io.Writer }{proof}, struct{ io.Reader }{io.LimitReader(body, 1<<20)}, buf); err != nil {
+			return err
+		}
+		if pace != nil {
+			if err := pace(); err != nil {
+				return err
+			}
+		}
 	}
 	if !proof.ok() {
 		return errProtDamaged
@@ -171472,7 +171545,7 @@ func protectRepairFiles(ctx context.Context, root string, only map[string]bool, 
 			continue
 		}
 		rep.Packs++
-		damage := protPackSound(f.path, id, allocatedSize(f.path))
+		damage := protPackSound(f.path, id, allocatedSize(f.path), nil)
 		if damage != nil && !protExists(f.path) {
 			continue
 		}
@@ -171482,7 +171555,7 @@ func protectRepairFiles(ctx context.Context, root string, only map[string]bool, 
 		if damage != nil && apply {
 			for _, ps := range sets[id] {
 				var n int
-				if n, damage = protRepairPack(root, f, ps, p, rep); damage == nil {
+				if n, damage = protRepairPack(root, f, ps, p, rep, nil, protReplace(f.path)); damage == nil {
 					rep.RepairedPacks++
 					rep.SlicesRebuilt += n
 					break
@@ -171493,22 +171566,12 @@ func protectRepairFiles(ctx context.Context, root string, only map[string]bool, 
 			}
 		}
 		for _, ps := range sets[id] {
-			ok := slices.Clone(ps.files)
-			ok = slices.DeleteFunc(ok, func(pf protFile) bool {
-				if err := protFileSound(filepath.Join(p.all[pf.place].dir, pf.name), pf); err != nil && protExists(filepath.Join(p.all[pf.place].dir, pf.name)) {
-					rep.DamagedFiles = append(rep.DamagedFiles, filepath.Join(p.all[pf.place].dir, pf.name)+": "+err.Error())
-					return true
-				}
-				return false
-			})
+			ok, bad := ps.sound(p)
+			rep.DamagedFiles = append(rep.DamagedFiles, bad...)
 			if len(ok) == len(ps.files) || !apply || !owner || damage != nil || len(p.missing) > 0 {
 				continue
 			}
-			g := protGeom{k: ps.k, m: ps.m, slice: ps.slice, size: allocatedSize(f.path)}
-			good := *ps
-			good.files = ok
-			local := p.all[ps.files[0].place].local
-			if err := protEncodePack(f.path, id, g, local, p, &good, good.columns(g, p), &protEncodeStats{}, touched); err != nil {
+			if err := ps.rewrite(f.path, ok, p, touched); err != nil {
 				rep.Unrecoverable = append(rep.Unrecoverable, id+": its set: "+err.Error())
 				continue
 			}
@@ -171521,6 +171584,27 @@ func protectRepairFiles(ctx context.Context, root string, only map[string]bool, 
 		}
 	}
 	return nil
+}
+
+// sound returns the files of the set that prove themselves and lists the others that are there.
+func (ps *protSet) sound(p *protPlaces) (ok []protFile, bad []string) {
+	for _, pf := range ps.files {
+		path := filepath.Join(p.all[pf.place].dir, pf.name)
+		if err := protFileSound(path, pf); err != nil && protExists(path) {
+			bad = append(bad, path+": "+err.Error())
+		} else {
+			ok = append(ok, pf)
+		}
+	}
+	return ok, bad
+}
+
+// rewrite encodes the files of the set that are not among ok again, from the pack at path.
+func (ps *protSet) rewrite(path string, ok []protFile, p *protPlaces, touched map[int]bool) error {
+	g := protGeom{k: ps.k, m: ps.m, slice: ps.slice, size: allocatedSize(path)}
+	good := *ps
+	good.files = ok
+	return protEncodePack(path, ps.id, g, p.all[ps.files[0].place].local, p, &good, good.columns(g, p), &protEncodeStats{}, touched)
 }
 
 // protFileSound checks every slice a set file holds against the file's own meta.
@@ -171567,11 +171651,12 @@ func protFileSound(path string, pf protFile) error {
 
 // protRepairPack rebuilds the damaged slices of a present pack in a staged copy and publishes the copy once it
 // verifies as the pack. It returns the slices rebuilt.
-func protRepairPack(root string, file packInventoryFile, ps *protSet, p *protPlaces, rep *protRepairReport) (int, error) {
+func protRepairPack(root string, file packInventoryFile, ps *protSet, p *protPlaces, rep *protRepairReport, pace func() error, publish func(string, packInfo, []packEntry) error) (int, error) {
 	r, err := openProtSet(ps, p, file.path)
 	if err != nil {
 		return 0, err
 	}
+	r.pace = pace
 	defer r.close()
 	defer rep.used(r)
 	pack := r.files[len(r.files)-1]
@@ -171579,16 +171664,21 @@ func protRepairPack(root string, file packInventoryFile, ps *protSet, p *protPla
 		lo, _ := r.g.span(j, s)
 		_, err := pack.ReadAt(b, int64(j)*r.g.colLen()+lo)
 		return err == nil && r.sums[j] != nil && sha256.Sum256(b) == r.sums[j][s]
-	}, func(staged string, info packInfo, _ []packEntry) error {
-		if err := os.Rename(staged, file.path); err != nil {
+	}, publish)
+}
+
+// protReplace publishes a repaired pack of a store nobody has open.
+func protReplace(path string) func(string, packInfo, []packEntry) error {
+	return func(staged string, _ packInfo, _ []packEntry) error {
+		if err := os.Rename(staged, path); err != nil {
 			return err
 		}
-		return syncDir(filepath.Dir(file.path))
-	})
+		return syncDir(filepath.Dir(path))
+	}
 }
 
 // protWritePack stages the pack a set protects: slices keep accepts (it fills b with them) as they are, the others
-// from the set. publish gets the staged file only after the full pack verification has proven it to be that pack.
+// from the set. publish gets the staged file only after a read of it has proven it to be that pack, byte for byte.
 func protWritePack(r *protReader, tmp string, keep func(j, s int, b []byte) bool, publish func(staged string, info packInfo, entries []packEntry) error) (int, error) {
 	if err := os.MkdirAll(tmp, 0o755); err != nil {
 		return 0, err
@@ -171602,6 +171692,11 @@ func protWritePack(r *protReader, tmp string, keep func(j, s int, b []byte) bool
 	rebuilt := 0
 	buf := make([]byte, r.g.slice)
 	for s := range r.g.slices(0) {
+		if r.pace != nil {
+			if err := r.pace(); err != nil {
+				return 0, err
+			}
+		}
 		var need []int
 		put := func(j int, b []byte) error {
 			lo, _ := r.g.span(j, s)
@@ -171631,17 +171726,19 @@ func protWritePack(r *protReader, tmp string, keep func(j, s int, b []byte) bool
 				return 0, err
 			}
 			rebuilt++
+			r.rebuilt += int64(len(b))
 		}
 	}
 	if err := errors.Join(stage.Sync(), stage.Close()); err != nil {
 		return 0, err
 	}
-	info, entries, err := verifyPackFile(stage.Name())
-	if err != nil {
+	// The id is a digest of the whole body, so a file that matches it is the pack its publisher verified record by record.
+	if err := protPackSound(stage.Name(), r.id, r.g.size, r.pace); err != nil {
 		return 0, fmt.Errorf("protect: the staged pack does not verify: %w", err)
 	}
-	if info.id != r.id {
-		return 0, errors.New("protect: the staged pack has another id")
+	info, entries, err := statPackFile(stage.Name())
+	if err != nil {
+		return 0, err
 	}
 	fireTestHook("protect-repair-before-publish")
 	return rebuilt, publish(stage.Name(), info, entries)
@@ -172023,6 +172120,1129 @@ func runProtect(args []string) {
 			os.Exit(1)
 		}
 	}
+}
+
+// =============================================================================
+// 16k. Online repair: exact replacement of damaged packs in a serving store (DF157)
+//
+// The repair unit is one sealed local pack, named by tier and id. The id fixes every byte, so a repaired pack is the
+// same file again: locator entries, offsets, manifests, generations and pins that name it stay true, and a rename over
+// the damaged file is all a server needs. Retirement must drain readers and hold the reader lease because it takes
+// bytes away; this takes none. A reader that opened the damaged file keeps that inode, fails its own hash check as
+// before, and finds the repaired file when it opens the path again.
+//
+// Reads while damaged. A request whose every stored copy of a record fails asks the pack's protection set (section 16j):
+// the record's bytes are decoded from slices that hash to the set's sealed digests, then decoded and hashed as any
+// record is. Verification, scrubbing, carries and proofs never do this: to them the copy stays damaged.
+//
+// Repair. A damaged pack is reported by a failed read, a maintenance mark, the quarantine, the check below or an
+// operator, and is judged again before anything is written. Sources, in order: the pack's set; other copies of the
+// damaged records in this store (raw and independently coded records, as `repair -scrub-report` does). `zeros3 repair
+// -from PEER` beside the server adds loose copies, and a client that writes the content again does so too
+// (casStatPut), so both end in the exact pack. The staged file is proven to be the bytes the id names before the rename; a
+// pack retired meanwhile is not brought back (healPublish). A valid pack is never replaced.
+//
+// Packs the locator lacks -- lost files, or an index that was damaged when the store opened -- are looked for once, when
+// the server starts, and rebuilt from their sets if they hold live records nobody else has.
+//
+// Check. In a store with protection sets every local pack and its set are read once per healCheckPeriod, so damage
+// is found while the set still outweighs it; damage found anywhere brings the other packs forward to within
+// healAlertPeriod. Nothing is persisted: after a restart the packs are spread over a new period.
+//
+// Bounds: one worker, one pack at a time, at most half of one processor's time while it rebuilds and a fifth while it
+// checks (restoring from other copies, which decodes the pack's records, runs unpaced); staging of one pack, not below
+// the free-space floor; at most healSourcesMax packs open for degraded reads. Close stops it between rows and leaves the damaged pack.
+//
+// Not covered: journal, snapshots, manifest files, loose chunks, authority logs, the active segment, remote bodies. The
+// status says so by naming packs only. Nothing here reads another host or changes what a store may lose.
+// =============================================================================
+
+const (
+	healDutyRepair  = 50
+	healDutyCheck   = 20
+	healRetryMin    = time.Minute
+	healRetryMax    = time.Hour
+	healRecentMax   = 32
+	healSuspectMax  = 1 << 16
+	healSourcesMax  = 16
+	healSourceRetry = 10 * time.Second // a set that could not be opened is not tried again for each read
+
+	hookHealBeforePublish = "heal-before-publish"
+	hookHealPublished     = "heal-published"
+)
+
+// healCheckPeriod is the time in which every pack of a protected store is read once (HDFS's block scanner default).
+// Damage comes in clusters, so once some is found every pack not read since is due within healAlertPeriod.
+var (
+	healCheckPeriod = 21 * 24 * time.Hour
+	healAlertPeriod = 24 * time.Hour
+)
+
+var errHealGone = errors.New("the pack is no longer a local pack of this store")
+
+type healKey struct {
+	t  tier
+	id string
+}
+
+func (k healKey) String() string { return k.t.String() + "/" + k.id }
+
+// healItem is a pack reported damaged and not yet repaired.
+type healItem struct {
+	Pack      string     `json:"pack"`
+	State     string     `json:"state"` // queued | repairing | unavailable | deferred
+	Reason    string     `json:"reason"`
+	Detail    string     `json:"detail,omitempty"` // why the last attempt did not repair it
+	FirstSeen time.Time  `json:"first_seen"`
+	Attempts  int        `json:"attempts,omitempty"`
+	Next      *time.Time `json:"next_attempt,omitempty"`
+	// Damaged and Unavailable count records of a pack without a usable set: what fails, and what no other copy has.
+	Damaged     int `json:"damaged_records,omitempty"`
+	Unavailable int `json:"unavailable_records,omitempty"`
+
+	key healKey
+	at  time.Time
+}
+
+// healOutcome is one finished repair.
+type healOutcome struct {
+	Pack      string    `json:"pack"`
+	Source    string    `json:"source"` // set | copies | sound: the pack verified, nothing was written
+	Finished  time.Time `json:"finished"`
+	Micros    int64     `json:"us"`
+	Recovered int64     `json:"recovered_bytes"`
+	Helper    int64     `json:"helper_bytes_read"`
+	Written   int64     `json:"written_bytes"`
+}
+
+// HealStatus is what GET /_zeros3/v1/repair returns. It speaks of sealed local packs only.
+type HealStatus struct {
+	Enabled   bool `json:"enabled"`
+	Protected bool `json:"protected"` // the store has protection sets
+	// Clean: every damaged pack found so far is repaired and verified. It says nothing about packs not read yet:
+	// AllCheckedSince is set once this process has read them all, to the oldest of those reads.
+	Clean           bool       `json:"clean"`
+	AllCheckedSince *time.Time `json:"all_checked_since,omitempty"`
+
+	Queued      int        `json:"queued"`
+	Unavailable int        `json:"unavailable"`
+	Deferred    int        `json:"deferred"`
+	Damaged     []healItem `json:"damaged,omitempty"`
+	Lost        []string   `json:"lost,omitempty"` // packs missing from the locator that could not be rebuilt
+	SetFaults   []string   `json:"set_faults,omitempty"`
+
+	PacksRepaired  int64         `json:"packs_repaired"`
+	PacksRebuilt   int64         `json:"lost_packs_rebuilt"`
+	SetsRepaired   int64         `json:"sets_repaired"`
+	RecoveredBytes int64         `json:"recovered_bytes"`
+	HelperBytes    int64         `json:"helper_bytes_read"`
+	WrittenBytes   int64         `json:"written_bytes"`
+	DegradedReads  int64         `json:"degraded_reads"` // records served from sets
+	DegradedBytes  int64         `json:"degraded_bytes"`
+	ChecksPending  int           `json:"checks_pending"`
+	PacksChecked   int64         `json:"packs_checked"`
+	BytesChecked   int64         `json:"bytes_checked"`
+	Recent         []healOutcome `json:"recent,omitempty"`
+}
+
+type healCheck struct {
+	at   time.Time
+	read bool // by this process
+}
+
+// healLoss is what a pack that could not be repaired lost: records, or all of it when they cannot be told apart.
+type healLoss struct {
+	path string
+	all  bool
+	sums [][32]byte
+}
+
+// healSuspects are the losses of all packs, for writers: the packs by path (true: lost whole) and the digests.
+type healSuspects struct {
+	sums  map[[32]byte]struct{}
+	packs map[string]bool
+}
+
+type healer struct {
+	s      *Store
+	cfg    *protectConfig // nil: no protection sets
+	ctx    context.Context
+	cancel context.CancelFunc
+	done   chan struct{}
+	wake   chan struct{}
+	// excluding is set while the worker waits for or holds maintMu: a pass waits for it instead of giving up.
+	excluding atomic.Bool
+	suspects  atomic.Pointer[healSuspects] // nil: none
+
+	mu      sync.Mutex
+	items   map[healKey]*healItem
+	unavail map[healKey]healLoss
+	checked map[healKey]healCheck
+	force   time.Time // packs read before it are due
+	alert   time.Time // when damage was last found
+	st      HealStatus
+
+	srcMu sync.Mutex
+	srcs  []*healSource // least recently used first
+
+	// Owned by the worker.
+	sets   map[string][]*protSet
+	setsAt time.Time
+}
+
+// startHealing starts online repair on a store this process owns for writing.
+func (s *Store) startHealing() {
+	if h := s.newHealer(); h != nil {
+		go h.loop()
+	}
+}
+
+func (s *Store) newHealer() *healer {
+	if s.writerRole == nil || s.sharedOpen || s.heal.Load() != nil {
+		return nil
+	}
+	cfg, err := readProtectConfig(s.root)
+	if err != nil {
+		log.Printf("zeros3: online repair runs without protection sets: %v", err)
+	}
+	h := &healer{s: s, cfg: cfg, done: make(chan struct{}), wake: make(chan struct{}, 1),
+		items: map[healKey]*healItem{}, unavail: map[healKey]healLoss{}, checked: map[healKey]healCheck{}}
+	h.ctx, h.cancel = context.WithCancel(context.Background())
+	now := time.Now()
+	for _, p := range h.packs() {
+		h.checked[healKey{p.tier, p.id}] = healCheck{at: now.Add(-time.Duration(rand.Int64N(int64(healCheckPeriod))))}
+	}
+	s.heal.Store(h)
+	return h
+}
+
+func (s *Store) stopHealing() {
+	h := s.heal.Load()
+	if h == nil {
+		return
+	}
+	h.cancel()
+	<-h.done
+	s.heal.Store(nil)
+	h.srcMu.Lock()
+	defer h.srcMu.Unlock()
+	for len(h.srcs) > 0 {
+		h.drop(0)
+	}
+}
+
+func (h *healer) loop() {
+	defer close(h.done)
+	if h.cfg != nil {
+		h.absent()
+	}
+	timer := time.NewTimer(time.Hour)
+	defer timer.Stop()
+	for h.ctx.Err() == nil {
+		wait := h.step()
+		if wait <= 0 {
+			continue
+		}
+		timer.Reset(wait)
+		select {
+		case <-h.ctx.Done():
+		case <-h.wake:
+		case <-timer.C:
+		}
+	}
+}
+
+// step repairs or checks one pack and returns zero, or returns the time until something is due.
+func (h *healer) step() time.Duration {
+	now, next := time.Now(), time.Now().Add(time.Hour)
+	h.mu.Lock()
+	var it *healItem
+	for _, x := range h.items {
+		if it == nil || x.at.Before(it.at) {
+			it = x
+		}
+	}
+	if it != nil && it.at.After(now) {
+		next = it.at
+		it = nil
+	}
+	if it != nil {
+		it.State, it.Next = "repairing", nil
+	}
+	h.mu.Unlock()
+	if it != nil {
+		h.repair(it)
+		return 0
+	}
+	info, due, ok := h.nextCheck()
+	if ok && !due.After(now) {
+		h.check(info)
+		return 0
+	}
+	if ok && due.Before(next) {
+		next = due
+	}
+	return max(time.Until(next), time.Millisecond)
+}
+
+func (h *healer) poke() {
+	select {
+	case h.wake <- struct{}{}:
+	default:
+	}
+}
+
+// packs lists the store's current sealed local packs.
+func (h *healer) packs() []packInfo {
+	st := h.s.packSnap()
+	var out []packInfo
+	for i, p := range st.packs {
+		if !p.open && !st.isGone(uint32(i)) && remoteBodyAt(p.path) == nil {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+func (s *Store) healPack(k healKey) (packInfo, bool) {
+	st := s.packSnap()
+	for i, p := range st.packs {
+		if p.id == k.id && p.tier == k.t && !p.open && !st.isGone(uint32(i)) {
+			return p, remoteBodyAt(p.path) == nil
+		}
+	}
+	return packInfo{}, false
+}
+
+// ---- reports --------------------------------------------------------------------------------------------------------
+
+// healNote reports that a copy in pack i of st could not be read. It costs nothing unless a read fails.
+func (s *Store) healNote(st *packState, i int32, err error) {
+	h := s.heal.Load()
+	if h == nil || int(i) >= len(st.packs) {
+		return
+	}
+	if p := st.packs[i]; !p.open && remoteBodyAt(p.path) == nil {
+		h.add(healKey{p.tier, p.id}, err.Error(), false)
+	}
+}
+
+func (s *Store) healNoteDigest(sum [32]byte, err error) {
+	if s.heal.Load() == nil {
+		return
+	}
+	st := s.packSnap()
+	var locs [4]packLoc
+	for _, loc := range st.appendLocs(locs[:0], sum) {
+		s.healNote(st, loc.pack, err)
+	}
+}
+
+// add queues a pack; now also makes one that waits for its next attempt due.
+func (h *healer) add(k healKey, why string, now bool) {
+	h.mu.Lock()
+	it := h.items[k]
+	if it == nil {
+		it = &healItem{Pack: k.String(), State: "queued", Reason: why, FirstSeen: time.Now().UTC(), key: k, at: time.Now()}
+		h.items[k] = it
+	} else if now && it.State != "repairing" {
+		it.State, it.Next, it.at = "queued", nil, time.Now()
+	} else {
+		h.mu.Unlock()
+		return
+	}
+	h.mu.Unlock()
+	h.poke()
+}
+
+// healSuspect reports that every copy of sum is a pack record known to be damaged. A writer that offers the bytes
+// brings a new copy, so the packs waiting for one are looked at again shortly.
+func (s *Store) healSuspect(sum [32]byte) bool {
+	h := s.heal.Load()
+	if h == nil {
+		return false
+	}
+	m := h.suspects.Load()
+	if m == nil {
+		return false
+	}
+	// By the current locator: a copy stored since the packs were judged counts at once.
+	st := s.packSnap()
+	_, lost := m.sums[sum]
+	var buf [4]packLoc
+	locs := st.appendLocs(buf[:0], sum)
+	for _, loc := range locs {
+		if whole, lossy := m.packs[st.packs[loc.pack].path]; !lossy || !whole && !lost {
+			return false
+		}
+	}
+	if len(locs) == 0 {
+		return false
+	}
+	at := time.Now().Add(time.Second)
+	h.mu.Lock()
+	for k, loss := range h.unavail {
+		if it := h.items[k]; it != nil && it.State == "unavailable" && it.at.After(at) && slices.Contains(loss.sums, sum) {
+			it.at, it.Next = at, &at
+		}
+	}
+	h.mu.Unlock()
+	h.poke()
+	return true
+}
+
+// setLoss replaces what is known to be lost with one pack.
+func (h *healer) setLoss(k healKey, loss healLoss) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if _, had := h.unavail[k]; !had && !loss.all && len(loss.sums) == 0 {
+		return
+	}
+	delete(h.unavail, k)
+	if loss.all || len(loss.sums) > 0 {
+		h.unavail[k] = loss
+	}
+	if len(h.unavail) == 0 {
+		h.suspects.Store(nil)
+		return
+	}
+	m := &healSuspects{sums: map[[32]byte]struct{}{}, packs: map[string]bool{}}
+	for _, l := range h.unavail {
+		m.packs[l.path] = l.all
+		for _, d := range l.sums {
+			if len(m.sums) < healSuspectMax {
+				m.sums[d] = struct{}{}
+			}
+		}
+	}
+	h.suspects.Store(m)
+}
+
+// ---- repair ---------------------------------------------------------------------------------------------------------
+
+func (h *healer) repair(it *healItem) {
+	start := time.Now()
+	out, loss, err := h.repairPack(it)
+	if h.ctx.Err() != nil && err != nil {
+		h.mu.Lock()
+		it.State = "queued"
+		h.mu.Unlock()
+		return
+	}
+	k := it.key
+	if err == nil || errors.Is(err, errHealGone) {
+		h.dropSource(k)
+		h.setLoss(k, healLoss{})
+		h.s.quar.release(k.t, k.id)
+	} else {
+		h.setLoss(k, loss)
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	st := &h.st
+	st.HelperBytes += out.Helper
+	if err == nil {
+		delete(h.items, k)
+		h.checked[k] = healCheck{at: time.Now(), read: true}
+		out.Pack, out.Finished, out.Micros = k.String(), time.Now().UTC(), time.Since(start).Microseconds()
+		if out.Source != "sound" {
+			st.PacksRepaired++
+			st.RecoveredBytes += out.Recovered
+			st.WrittenBytes += out.Written
+			log.Printf("zeros3: online repair: pack %s restored from %s: %d bytes recovered, %d read, %.1f ms", k, out.Source, out.Recovered, out.Helper, float64(out.Micros)/1000)
+		}
+		st.Recent = append(st.Recent, out)
+		st.Recent = st.Recent[max(0, len(st.Recent)-healRecentMax):]
+		return
+	}
+	if errors.Is(err, errHealGone) {
+		delete(h.items, k)
+		return
+	}
+	if it.Attempts++; it.Attempts == 1 {
+		log.Printf("zeros3: online repair: pack %s is damaged and was not repaired: %v", k, err)
+	}
+	it.State, it.Detail = "unavailable", err.Error()
+	if errors.Is(err, syscall.ENOSPC) || errors.Is(err, syscall.EDQUOT) {
+		it.State = "deferred"
+	}
+	it.at = time.Now().Add(min(healRetryMin<<min(it.Attempts-1, 10), healRetryMax))
+	at := it.at
+	it.Next = &at
+}
+
+// repairPack judges one pack and, if it is damaged, restores it. On failure loss says what the store has no other copy of.
+func (h *healer) repairPack(it *healItem) (out healOutcome, loss healLoss, err error) {
+	s, k := h.s, it.key
+	info, ok := s.healPack(k)
+	if !ok {
+		return out, loss, errHealGone
+	}
+	pace := s.pacer(h.ctx, healDutyRepair)
+	damage := protPackSound(info.path, k.id, allocatedSize(info.path), pace)
+	if damage == nil {
+		out.Source = "sound"
+		return out, loss, nil
+	}
+	if err := h.ctx.Err(); err != nil {
+		return out, loss, err
+	}
+	h.mu.Lock()
+	h.alert = time.Now()
+	h.mu.Unlock()
+	if err := s.prepareTier(k.t); err != nil {
+		return out, loss, err
+	}
+	if err := s.space.spare(filepath.Dir(info.path), info.size, 1); err != nil {
+		return out, loss, err
+	}
+	out.Written = info.size
+	publish := func(staged string) error { return s.healPublish(k, staged) }
+	why := errors.New("the store has no protection sets")
+	if h.cfg != nil {
+		if out.Recovered, out.Helper, err = h.fromSet(info, pace, publish); err == nil {
+			out.Source = "set"
+			return out, loss, nil
+		}
+		if errors.Is(err, errHealGone) || h.ctx.Err() != nil {
+			return out, loss, err
+		}
+		why = err
+	}
+	n, bad, sums, err := h.fromCopies(info, publish)
+	h.mu.Lock()
+	it.Damaged, it.Unavailable = bad, len(sums)
+	h.mu.Unlock()
+	if err == nil {
+		out.Source, out.Recovered = "copies", n
+		return out, loss, nil
+	}
+	if errors.Is(err, errHealGone) {
+		return out, loss, err
+	}
+	loss = healLoss{path: info.path, all: bad == 0, sums: sums}
+	return out, loss, fmt.Errorf("%w (%v); from other copies: %w", damage, why, err)
+}
+
+// fromSet restores a pack from its protection set.
+func (h *healer) fromSet(info packInfo, pace func() error, publish func(string) error) (recovered, helper int64, err error) {
+	s := h.s
+	p, err := openProtPlaces(s.root, h.cfg, false)
+	if err != nil {
+		return 0, 0, err
+	}
+	defer p.close()
+	sets, err := scanProtSets(p)
+	if err != nil {
+		return 0, 0, err
+	}
+	err = errors.New("protect: the pack has no set")
+	pub := func(staged string, _ packInfo, _ []packEntry) error { return publish(staged) }
+	for _, ps := range sets[info.id] {
+		var rep protRepairReport
+		if protExists(info.path) {
+			_, err = protRepairPack(s.root, packInventoryFile{t: info.tier, path: info.path, name: info.id + packFileSuffix}, ps, p, &rep, pace, pub)
+		} else {
+			var r *protReader
+			if r, err = openProtSet(ps, p, ""); err == nil {
+				r.pace = pace
+				_, err = protWritePack(r, tierTmpDir(s.root, info.tier), nil, pub)
+				rep.used(r)
+				r.close()
+			}
+		}
+		recovered, helper = rep.RebuiltBytes, helper+rep.HelperBytes
+		if err == nil || errors.Is(err, errHealGone) || h.ctx.Err() != nil {
+			return recovered, helper, err
+		}
+	}
+	return 0, helper, err
+}
+
+// fromCopies restores the damaged records of a pack whose index is sound from other copies in the store.
+func (h *healer) fromCopies(info packInfo, publish func(string) error) (n int64, damaged int, unavailable [][32]byte, err error) {
+	s := h.s
+	bad := map[int]packScrubIssue{}
+	_, entries, verr := verifyPackFileReport(info.path, nil, func(kind string, i int, e packEntry, err error) {
+		if i >= 0 {
+			bad[i] = packScrubIssue{Pack: info.id, Kind: kind, Record: &i, SHA256: hex.EncodeToString(e.sha[:]), Length: e.logical, Offset: e.off, Detail: err.Error()}
+		}
+	})
+	if len(bad) == 0 {
+		return 0, 0, nil, fmt.Errorf("no record can be told apart: %w", cmp.Or(verr, errProtDamaged))
+	}
+	skip := map[int32]bool{}
+	for i, p := range s.packSnap().packs {
+		if p.path == info.path {
+			skip[int32(i)] = true
+		}
+	}
+	// A truncated file ends the scan at its first missing record: nothing after it was looked at.
+	if entries == nil {
+		if _, entries, err = loadPackFile(info.path); err != nil {
+			return 0, len(bad), nil, err
+		}
+	}
+	unsupported := 0
+	for _, i := range slices.Sorted(maps.Keys(bad)) {
+		if err := h.ctx.Err(); err != nil {
+			return 0, len(bad), nil, err
+		}
+		e := entries[i]
+		n += int64(e.stored)
+		if e.codec != packCodecRaw && !packSelfCoded(e.codec) {
+			unsupported++
+		}
+		if _, err := s.casReadExcluding(e.sha, skip); err != nil {
+			unavailable = append(unavailable, e.sha)
+		}
+	}
+	if len(unavailable) > 0 {
+		return 0, len(bad), unavailable, fmt.Errorf("%d of %d damaged records have no other copy", len(unavailable), len(bad))
+	}
+	if unsupported > 0 {
+		return 0, len(bad), nil, fmt.Errorf("%d of %d damaged records are coded against others of their pack: the contents are readable from other copies, the pack cannot be restored from them", unsupported, len(bad))
+	}
+	var rep packScrubRepairReport
+	_, err = s.repairScrubPack(h.ctx, packInventoryFile{t: info.tier, path: info.path, name: info.id + packFileSuffix}, bad, nil, map[[32]byte][]byte{}, &rep, publish)
+	return n, len(bad), nil, err
+}
+
+// healPublish renames a staged file, verified to be pack k, over the pack. Holding retire.mu it cannot meet the
+// retirement of k halfway: a pack still current then is unlinked after the rename or not at all, and one already out of
+// the locator stays gone. An offloaded pack's stub replaces the file under maintMu, so a cold pack takes that too.
+func (s *Store) healPublish(k healKey, staged string) error {
+	fireTestHook(hookHealBeforePublish)
+	if h := s.heal.Load(); h != nil && k.t == tierCold {
+		defer h.exclude()()
+	}
+	s.retire.mu.Lock()
+	info, ok := s.healPack(k)
+	if !ok {
+		s.retire.mu.Unlock()
+		return errHealGone
+	}
+	err := s.fds.unlinked(func() error { return os.Rename(staged, info.path) }, info.path)
+	s.retire.mu.Unlock()
+	if err != nil {
+		return err
+	}
+	fireTestHook(hookHealPublished)
+	return syncDir(filepath.Dir(info.path))
+}
+
+// exclude keeps maintenance passes out until the returned function is called.
+func (h *healer) exclude() func() {
+	h.excluding.Store(true)
+	h.s.maintMu.Lock()
+	return func() {
+		h.s.maintMu.Unlock()
+		h.excluding.Store(false)
+	}
+}
+
+// absent rebuilds packs the locator lacks: files whose index was damaged when the store opened, then lost files.
+func (h *healer) absent() {
+	s := h.s
+	var lost []string
+	defer func() {
+		if len(lost) > 0 {
+			log.Printf("zeros3: online repair: packs that could not be rebuilt: %s", strings.Join(lost, "; "))
+		}
+		h.mu.Lock()
+		h.st.Lost = lost
+		h.mu.Unlock()
+	}()
+	p, err := openProtPlaces(s.root, h.cfg, false)
+	if err != nil {
+		lost = append(lost, err.Error())
+		return
+	}
+	defer p.close()
+	sets, err := scanProtSets(p)
+	if err != nil {
+		lost = append(lost, err.Error())
+		return
+	}
+	defer h.exclude()()
+	rebuilt := func(rep *protRepairReport, size int64) {
+		h.mu.Lock()
+		defer h.mu.Unlock()
+		h.st.PacksRebuilt++
+		h.st.RecoveredBytes += rep.RebuiltBytes
+		h.st.HelperBytes += rep.HelperBytes
+		h.st.WrittenBytes += size
+		rep.RebuiltBytes, rep.HelperBytes = 0, 0
+	}
+	pace := s.pacer(h.ctx, healDutyRepair)
+	for _, b := range s.packSnap().bad {
+		t, name := tierHot, b.name
+		if tn, rest, ok := strings.Cut(b.name, "/"); ok {
+			for t = tierWarm; t < numTiers-1 && t.String() != tn; t++ {
+			}
+			name = rest
+		}
+		id := strings.TrimSuffix(name, packFileSuffix)
+		file := packInventoryFile{t: t, path: filepath.Join(tierPackDir(s.root, t), name), name: name}
+		err := fmt.Errorf("no set: %w", b.err)
+		for _, ps := range sets[id] {
+			var rep protRepairReport
+			var size int64
+			_, err = protRepairPack(s.root, file, ps, p, &rep, pace, func(staged string, info packInfo, entries []packEntry) error {
+				size = info.size
+				_, err := s.publishCheckedPack(t, staged, entries, info, nil)
+				return err
+			})
+			if err == nil {
+				rebuilt(&rep, size)
+				s.packMu.Lock()
+				st := s.packSnap()
+				s.packSt.Store(&packState{packs: slices.Clip(st.packs), levels: st.levels, clash: st.clash, gone: st.gone,
+					bad: slices.DeleteFunc(slices.Clone(st.bad), func(x packProblem) bool { return x.name == b.name })})
+				s.packMu.Unlock()
+				s.purgeReadCaches()
+				break
+			}
+		}
+		if err != nil {
+			lost = append(lost, b.name+": "+err.Error())
+		}
+		if h.ctx.Err() != nil {
+			return
+		}
+	}
+	have := map[string]bool{}
+	for _, info := range s.packSnap().packs {
+		have[info.id] = true
+	}
+	missing := false
+	for id := range sets {
+		missing = missing || !have[id]
+	}
+	if !missing {
+		return
+	}
+	var rep protRepairReport
+	if err := s.protectRebuildLost(h.ctx, &rep); err != nil {
+		lost = append(lost, err.Error())
+	}
+	for i, id := range rep.RebuiltPacks {
+		size := int64(0)
+		for _, info := range s.packSnap().packs {
+			if info.id == id {
+				size = info.size
+			}
+		}
+		rebuilt(&rep, size)
+		if i == 0 {
+			log.Printf("zeros3: online repair: rebuilt %d lost packs from their sets", len(rep.RebuiltPacks))
+		}
+	}
+	lost = append(lost, rep.Unrecoverable...)
+}
+
+// ---- reads of a damaged pack ----------------------------------------------------------------------------------------
+
+// healSource decodes records of one damaged pack from its set and what is left of its file.
+type healSource struct {
+	key healKey
+	err error
+	at  time.Time // of a failed open
+	// refs counts the reads using it and dead says it left h.srcs (both under srcMu): the last to let go closes it.
+	refs int
+	dead bool
+
+	mu      sync.Mutex
+	r       *protReader
+	entries map[[32]byte]packEntry
+	dict    packDictFunc
+}
+
+// drop takes source i out of the list. The caller holds srcMu.
+func (h *healer) drop(i int) {
+	src := h.srcs[i]
+	h.srcs = slices.Delete(h.srcs, i, i+1)
+	if src.dead = true; src.refs == 0 && src.r != nil {
+		src.r.close()
+	}
+}
+
+func (h *healer) dropSource(k healKey) {
+	h.srcMu.Lock()
+	defer h.srcMu.Unlock()
+	if i := slices.IndexFunc(h.srcs, func(x *healSource) bool { return x.key == k }); i >= 0 {
+		h.drop(i)
+	}
+}
+
+func (h *healer) putSource(src *healSource) {
+	h.srcMu.Lock()
+	defer h.srcMu.Unlock()
+	if src.refs--; src.refs == 0 && src.dead {
+		src.r.close()
+	}
+}
+
+// source returns the open set of pack info, for putSource, or nil.
+func (h *healer) source(info packInfo) *healSource {
+	k := healKey{info.tier, info.id}
+	h.srcMu.Lock()
+	defer h.srcMu.Unlock() // held while a set is opened: a burst of failed reads opens it once
+	if i := slices.IndexFunc(h.srcs, func(x *healSource) bool { return x.key == k }); i >= 0 {
+		src := h.srcs[i]
+		h.srcs = append(slices.Delete(h.srcs, i, i+1), src)
+		if src.err == nil {
+			src.refs++
+			return src
+		}
+		if time.Since(src.at) < healSourceRetry {
+			return nil
+		}
+		h.srcs = h.srcs[:len(h.srcs)-1]
+	}
+	if len(h.srcs) >= healSourcesMax {
+		h.drop(0)
+	}
+	src := &healSource{key: k, at: time.Now()}
+	h.srcs = append(h.srcs, src)
+	src.err = src.open(h, info)
+	if src.err != nil {
+		return nil
+	}
+	src.refs++
+	return src
+}
+
+func (src *healSource) open(h *healer, info packInfo) error {
+	p, err := openProtPlaces(h.s.root, h.cfg, false)
+	if err != nil {
+		return err
+	}
+	defer p.close()
+	sets, err := scanProtSets(p)
+	if err != nil {
+		return err
+	}
+	pack := info.path
+	if !protExists(pack) {
+		pack = ""
+	}
+	err = errors.New("protect: the pack has no set")
+	for _, ps := range sets[info.id] {
+		var r *protReader
+		if r, err = openProtSet(ps, p, pack); err != nil {
+			continue
+		}
+		var entries []packEntry
+		var sum [32]byte
+		if entries, sum, err = readPackLayout(r, r.g.size); err == nil && hex.EncodeToString(sum[:]) != info.id {
+			err = errProtDamaged
+		}
+		if err != nil {
+			r.close()
+			continue
+		}
+		src.r, src.dict = r, fileDictFunc(r, entries)
+		src.entries = make(map[[32]byte]packEntry, len(entries))
+		for _, e := range entries {
+			src.entries[e.sha] = e
+		}
+		return nil
+	}
+	return err
+}
+
+// record returns the verified content of one record.
+func (src *healSource) record(sum [32]byte) ([]byte, error) {
+	src.mu.Lock()
+	defer src.mu.Unlock()
+	e, ok := src.entries[sum]
+	if !ok {
+		return nil, fs.ErrNotExist
+	}
+	rh := e.recHdr()
+	buf := make([]byte, rh+int64(e.stored))
+	if _, err := src.r.ReadAt(buf, int64(e.off)-rh); err != nil {
+		return nil, err
+	}
+	if !packRecordHeaderOK(buf, e) {
+		return nil, errChunkCorrupt
+	}
+	return decodePackPayloadD(e.codec, buf[rh:], e.logical, sum, nil, src.dict, false)
+}
+
+// healRead returns the content of a record whose every stored copy failed, decoded from a protection set, or nil.
+func (s *Store) healRead(sum [32]byte) []byte {
+	h := s.heal.Load()
+	if h == nil || h.cfg == nil {
+		return nil
+	}
+	st := s.packSnap()
+	var locs [4]packLoc
+	for _, loc := range st.appendLocs(locs[:0], sum) {
+		info := st.packs[loc.pack]
+		if info.open || remoteBodyAt(info.path) != nil {
+			continue
+		}
+		if src := h.source(info); src != nil {
+			data, err := src.record(sum)
+			h.putSource(src)
+			if err == nil {
+				h.mu.Lock()
+				h.st.DegradedReads++
+				h.st.DegradedBytes += int64(len(data))
+				h.mu.Unlock()
+				return data
+			}
+		}
+		// The repair may have finished since the copy failed.
+		if data, err := st.readPacked(sum, loc); err == nil {
+			return data
+		}
+	}
+	return nil
+}
+
+// ---- check ----------------------------------------------------------------------------------------------------------
+
+// nextCheck is the pack to be read next and when. A pack published since the last look was verified then.
+func (h *healer) nextCheck() (next packInfo, due time.Time, ok bool) {
+	packs := h.packs()
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	present := make(map[healKey]bool, len(packs))
+	now := time.Now()
+	h.st.ChecksPending, h.st.AllCheckedSince = 0, nil
+	all := len(packs) > 0
+	oldest := now
+	for _, p := range packs {
+		k := healKey{p.tier, p.id}
+		present[k] = true
+		c, seen := h.checked[k]
+		if !seen {
+			c = healCheck{at: now}
+			h.checked[k] = c
+		}
+		if all = all && c.read; c.read && c.at.Before(oldest) {
+			oldest = c.at
+		}
+		forced := c.at.Before(h.force)
+		if h.items[k] != nil || h.cfg == nil && !forced {
+			continue
+		}
+		at := c.at.Add(healCheckPeriod)
+		if c.at.Before(h.alert) {
+			n, _ := strconv.ParseUint(p.id[:4], 16, 16)
+			if by := h.alert.Add(healAlertPeriod * time.Duration(n) >> 16); by.Before(at) {
+				at = by
+			}
+		}
+		if forced {
+			at = c.at
+		}
+		if !at.After(now) {
+			h.st.ChecksPending++
+		}
+		if !ok || at.Before(due) {
+			next, due, ok = p, at, true
+		}
+	}
+	if all {
+		h.st.AllCheckedSince = &oldest
+	}
+	maps.DeleteFunc(h.checked, func(k healKey, _ healCheck) bool { return !present[k] })
+	return next, due, ok
+}
+
+// check reads one pack and its set.
+func (h *healer) check(info packInfo) {
+	k := healKey{info.tier, info.id}
+	pace := h.s.pacer(h.ctx, healDutyCheck)
+	size := allocatedSize(info.path)
+	at := time.Now()
+	err := protPackSound(info.path, info.id, size, pace)
+	if h.ctx.Err() != nil {
+		return
+	}
+	h.mu.Lock()
+	h.checked[k] = healCheck{at: at, read: true}
+	h.st.PacksChecked++
+	h.st.BytesChecked += size
+	h.mu.Unlock()
+	if err != nil {
+		h.add(k, "check: "+err.Error(), false) // judged again there, so one retired meanwhile is dropped
+		return
+	}
+	if h.cfg != nil {
+		if err := h.checkSet(info); err != nil {
+			h.mu.Lock()
+			h.st.SetFaults = append(h.st.SetFaults, k.String()+": "+err.Error())
+			h.st.SetFaults = h.st.SetFaults[max(0, len(h.st.SetFaults)-healRecentMax):]
+			h.mu.Unlock()
+		}
+	}
+}
+
+// checkSet reads the set files of a sound pack and encodes the damaged ones again. A missing file is
+// maintenance's work, as an uncovered pack is.
+func (h *healer) checkSet(info packInfo) error {
+	p, err := openProtPlaces(h.s.root, h.cfg, false)
+	if err != nil {
+		return err
+	}
+	defer p.close()
+	if h.sets == nil || time.Since(h.setsAt) > time.Minute {
+		if h.sets, err = scanProtSets(p); err != nil {
+			return err
+		}
+		h.setsAt = time.Now()
+	}
+	for _, ps := range h.sets[info.id] {
+		if slices.ContainsFunc(ps.files, func(f protFile) bool { return f.place >= len(p.all) }) {
+			h.sets = nil // a domain went away
+			return nil
+		}
+		_, bad := ps.sound(p)
+		if len(bad) == 0 {
+			continue
+		}
+		if err := h.rewriteSet(info, ps); err != nil {
+			return fmt.Errorf("%s: %w", strings.Join(bad, "; "), err)
+		}
+		h.sets = nil
+		h.mu.Lock()
+		h.st.SetsRepaired++
+		h.mu.Unlock()
+	}
+	return nil
+}
+
+func (h *healer) rewriteSet(info packInfo, old *protSet) error {
+	defer h.exclude()() // set files are otherwise written and removed by passes
+	p, err := openProtPlaces(h.s.root, h.cfg, true)
+	if err != nil {
+		return err
+	}
+	defer p.close()
+	if len(p.missing) > 0 {
+		return fmt.Errorf("missing domains: %s", strings.Join(p.missing, ", "))
+	}
+	sets, err := scanProtSets(p)
+	if err != nil {
+		return err
+	}
+	for _, ps := range sets[info.id] {
+		if ps.k != old.k || ps.m != old.m || ps.slice != old.slice {
+			continue
+		}
+		ok, bad := ps.sound(p)
+		if len(bad) == 0 {
+			return nil
+		}
+		touched := map[int]bool{}
+		if err := ps.rewrite(info.path, ok, p, touched); err != nil {
+			return err
+		}
+		for i := range touched {
+			if err := syncDir(p.all[i].dir); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// ---- status and requests --------------------------------------------------------------------------------------------
+
+func (h *healer) status() HealStatus {
+	h.nextCheck() // packs published or retired since
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	st := h.st
+	st.Enabled, st.Protected = true, h.cfg != nil
+	st.Clean = len(h.items) == 0 && len(st.Lost) == 0
+	st.Recent, st.SetFaults = slices.Clone(st.Recent), slices.Clone(st.SetFaults)
+	for _, it := range h.items {
+		switch it.State {
+		case "unavailable":
+			st.Unavailable++
+		case "deferred":
+			st.Deferred++
+		default:
+			st.Queued++
+		}
+		st.Damaged = append(st.Damaged, *it)
+	}
+	slices.SortFunc(st.Damaged, func(a, b healItem) int { return cmp.Compare(a.Pack, b.Pack) })
+	return st
+}
+
+// request makes packs due now: the named ones, or a check of every pack.
+func (h *healer) request(packs []string) error {
+	if len(packs) == 0 {
+		h.mu.Lock()
+		h.force = time.Now()
+		for _, it := range h.items {
+			if it.State != "repairing" {
+				it.State, it.Next, it.at = "queued", nil, time.Now()
+			}
+		}
+		h.mu.Unlock()
+		h.poke()
+		return nil
+	}
+	var keys []healKey
+	for _, name := range packs {
+		tn, id, tiered := strings.Cut(name, "/")
+		if !tiered {
+			id = name
+		}
+		i := len(keys)
+		for t := tierHot; t < numTiers; t++ {
+			if _, ok := h.s.healPack(healKey{t, id}); ok && (!tiered || tn == t.String()) {
+				keys = append(keys, healKey{t, id})
+			}
+		}
+		if len(keys) == i {
+			return fmt.Errorf("%q is not a local sealed pack of this store", name)
+		}
+	}
+	for _, k := range keys {
+		h.add(k, "requested", true)
+	}
+	return nil
+}
+
+func (srv *Server) handleRepair(w http.ResponseWriter, method string, body []byte) {
+	h := srv.store.heal.Load()
+	if h == nil {
+		if method == http.MethodGet {
+			writeSyncJSON(w, http.StatusOK, HealStatus{})
+		} else {
+			writeSyncError(w, http.StatusConflict, "RepairDisabled", "online repair does not run on this server")
+		}
+		return
+	}
+	if method == http.MethodGet {
+		writeSyncJSON(w, http.StatusOK, h.status())
+		return
+	}
+	var req struct {
+		Packs []string `json:"packs"`
+	}
+	if len(body) > 0 {
+		dec := json.NewDecoder(bytes.NewReader(body))
+		dec.DisallowUnknownFields()
+		if err := dec.Decode(&req); err != nil {
+			writeSyncError(w, http.StatusBadRequest, "InvalidRequest", err.Error())
+			return
+		}
+	}
+	if err := h.request(req.Packs); err != nil {
+		writeSyncError(w, http.StatusNotFound, "NoSuchPack", err.Error())
+		return
+	}
+	writeSyncJSON(w, http.StatusAccepted, h.status())
 }
 
 // =============================================================================
@@ -173744,7 +174964,7 @@ func (k *volSink) put(sum [32]byte, data []byte, node bool) error {
 	}
 	k.seen[sum] = struct{}{}
 	k.s.mpin(sum) // before the presence check (section 13d2)
-	if n, err := k.s.casStat(sum); err == nil {
+	if n, err := k.s.casStatPut(sum); err == nil {
 		if n != int64(len(data)) {
 			return fmt.Errorf("volume: stored chunk %x is %d bytes, want %d", sum, n, len(data))
 		}

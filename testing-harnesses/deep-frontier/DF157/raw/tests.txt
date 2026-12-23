@@ -1,0 +1,32 @@
+Engine zeros3.go 7d2262818f07518b2eec649c3279ba6334ceb663, tests zeros3_df157_test.go 5ccb7c00ff154accf1fc32a623cfef28cd7f61ac. code/t.sh; retire = ZEROS3_G1_RETIRE_ALL=1. Lanes ran three at a time.
+Existing tests chosen: protection sets and offline scrub/peer repair (their code changed), maintenance passes, quarantine, descriptor cache, writer presence checks.
+== normal-own: races 0
+PASS: TestDF157DamagedPackServesAndHeals (0.22s) PASS: TestDF157BesideTraffic (0.42s) PASS: TestDF157RetiredPackStaysGone (0.17s) PASS: TestDF157NoSourceThenCopies 
+(2.40s) PASS: TestDF157LostFileWrite (0.06s) PASS: TestDF157AbsentAtOpen (0.20s) PASS: TestDF157Check (0.14s) PASS: TestDF157ShutdownAndCrash (0.14s) PASS: 
+TestDF157RecordForms (0.75s) PASS: TestDF157Endpoint (0.13s) 
+== normal-protect: races 0
+PASS: TestDF120RepairCorruptManifestRecords (0.09s) PASS: TestDF120RepairPresenceThenDeep (0.20s) PASS: TestDF120RepairBatchCrashCuts (1.63s) PASS: TestDF141Code (1.32s) 
+PASS: TestDF141Geometry (0.00s) PASS: TestDF141LocalRepair (0.38s) PASS: TestDF141DomainsRebuild (0.36s) PASS: TestDF141DomainRepairAndReplacement (0.35s) PASS: 
+TestDF141LocalToDomains (0.17s) PASS: TestDF141Refusals (0.22s) PASS: TestDF141Lifecycle (0.67s) PASS: TestDF141KeepsWhatIsNotCovered (0.91s) PASS: TestDF141LongColumns 
+(0.12s) PASS: TestDF141CurrentPacks (1.18s) PASS: TestDF141RemoteAndBackup (0.65s) PASS: TestDF141BesideAServer (1.22s) PASS: TestDF141FullDisk (0.15s) PASS: 
+TestFB07ScrubPhysicalDamageAndResume (0.03s) PASS: TestFB07TargetedPhysicalRepair (0.05s) PASS: TestFB07PhysicalRepairPublicationCut (0.03s) PASS: 
+TestFB07PhysicalRepairRecode (0.02s) 
+== normal-maint: races 0
+PASS: TestB4InFlightPutAcrossPass (0.39s) PASS: TestB4OldReadersSurviveRetirement (0.35s) PASS: TestB4WriterExclusion (0.03s) PASS: TestB4BadReplacementRemovesNothing 
+(0.19s) PASS: TestB4CancelledPass (0.49s) PASS: TestB4ConcurrentWorkloadDuringPasses (4.67s) PASS: TestB4ServeMaintenanceWorkflow (7.56s) PASS: 
+TestDF101CorruptLooseStaysLoose (0.14s) PASS: TestDF101RedundantLooseAfterDeferral (0.43s) PASS: TestDF56OneBarrier (0.09s) PASS: TestDF56SegmentFaults (0.04s) PASS: 
+TestFB03_SegmentDedupAgainstLooseChunks (1.14s) PASS: TestFB03_PresenceWaitsForPublication (0.29s) PASS: TestFB03_RetiredPackIsAbsent (0.13s) PASS: 
+TestFB03_ConcurrentSinksLinearizable (0.69s) PASS: TestFB03_PackFDCacheUnit (0.01s) PASS: TestFB03_PackFDCacheConcurrent (0.06s) PASS: TestFB03_PackFDCacheRetirement 
+(0.13s) PASS: TestFB03_PackFDCacheSealAndMove (0.08s) PASS: TestFB03_MaintIsolatesCorruptRecord (0.31s) PASS: TestFB03_MaintProceedsAroundMissingLeaf (0.33s) PASS: 
+TestFB03_MaintAuthorityDamageIsReference (1.04s) 
+== retire-own: races 0
+PASS: TestDF141LocalRepair (0.39s) PASS: TestDF141DomainsRebuild (0.31s) PASS: TestDF141Lifecycle (0.53s) PASS: TestDF141BesideAServer (1.07s) PASS: 
+TestDF157DamagedPackServesAndHeals (0.18s) PASS: TestDF157BesideTraffic (0.27s) PASS: TestDF157RetiredPackStaysGone (0.17s) PASS: TestDF157NoSourceThenCopies (2.43s) 
+PASS: TestDF157LostFileWrite (0.05s) PASS: TestDF157AbsentAtOpen (0.25s) PASS: TestDF157Check (0.15s) PASS: TestDF157ShutdownAndCrash (0.26s) PASS: TestDF157RecordForms 
+(0.83s) PASS: TestDF157Endpoint (0.18s) 
+== race-own: races 0
+PASS: TestDF157DamagedPackServesAndHeals (0.66s) PASS: TestDF157BesideTraffic (0.73s) PASS: TestDF157RetiredPackStaysGone (0.38s) PASS: TestDF157NoSourceThenCopies 
+(2.92s) PASS: TestDF157LostFileWrite (0.07s) PASS: TestDF157AbsentAtOpen (0.50s) PASS: TestDF157Check (0.36s) PASS: TestDF157ShutdownAndCrash (0.42s) PASS: 
+TestDF157RecordForms (10.01s) PASS: TestDF157Endpoint (0.51s) 
+== race-near: races 0
+PASS: TestB4ConcurrentWorkloadDuringPasses (42.10s) PASS: TestDF141BesideAServer (5.66s) PASS: TestFB03_PackFDCacheConcurrent (0.31s) 

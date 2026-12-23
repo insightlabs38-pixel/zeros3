@@ -1049,6 +1049,19 @@ status of a server started with `-maintenance` (`enabled`, `running`, `passes`,
 `409 MaintenanceDisabled` when the server does not maintain its store. The pass
 runs in the background; it is never executed inside the request.
 
+## Online repair endpoint
+
+```text
+GET  /_zeros3/v1/repair
+POST /_zeros3/v1/repair
+```
+
+SigV4-authenticated. `GET` returns the state of online pack repair: `enabled`, `protected`,
+`clean`, `all_checked_since`, `queued`, `unavailable`, `deferred`, `damaged`, `recent` and
+counters. `POST` with an empty body makes every pack due for a check; `{"packs":["<tier>/<id>"]}`
+queues the named ones. It answers `202` with the status, `400` for another body, `404 NoSuchPack`
+if a name is not a local sealed pack, or `409 RepairDisabled`. The work runs in the background.
+
 ## Versioning rules
 
 Clients must use the advertised protocol identifiers rather than infer
