@@ -1,0 +1,115 @@
+=== RUN   TestBacklogCoded218FullCapture
+=== RUN   TestBacklogCoded218FullCapture/segment
+    zeros3_backlog_coded218_test.go:255: family=segment source_files=13 logical=17807615 native_packs=3 pack_alloc=17354752 metadata_raw=460387 metadata_alloc=376832 envelope=462069 compressed=163042 coded_total_alloc=26513408 coded_meta_alloc=258048 three_original_alloc=53207040 encode_wall=188.453371ms
+=== RUN   TestBacklogCoded218FullCapture/segment/0-1
+    zeros3_backlog_coded218_test.go:447: family=segment omitted=0,1 native_packs=3 full_inventory_and_deep=true restore_wall=405.012508ms
+=== RUN   TestBacklogCoded218FullCapture/segment/0-2
+    zeros3_backlog_coded218_test.go:447: family=segment omitted=0,2 native_packs=3 full_inventory_and_deep=true restore_wall=222.871137ms
+=== RUN   TestBacklogCoded218FullCapture/segment/0-3
+    zeros3_backlog_coded218_test.go:447: family=segment omitted=0,3 native_packs=3 full_inventory_and_deep=true restore_wall=177.701235ms
+=== RUN   TestBacklogCoded218FullCapture/segment/0-4
+    zeros3_backlog_coded218_test.go:447: family=segment omitted=0,4 native_packs=3 full_inventory_and_deep=true restore_wall=231.907801ms
+=== RUN   TestBacklogCoded218FullCapture/segment/0-5
+    zeros3_backlog_coded218_test.go:447: family=segment omitted=0,5 native_packs=3 full_inventory_and_deep=true restore_wall=342.884989ms
+=== RUN   TestBacklogCoded218FullCapture/segment/1-2
+    zeros3_backlog_coded218_test.go:447: family=segment omitted=1,2 native_packs=3 full_inventory_and_deep=true restore_wall=370.584495ms
+=== RUN   TestBacklogCoded218FullCapture/segment/1-3
+    zeros3_backlog_coded218_test.go:447: family=segment omitted=1,3 native_packs=3 full_inventory_and_deep=true restore_wall=216.267722ms
+=== RUN   TestBacklogCoded218FullCapture/segment/1-4
+    zeros3_backlog_coded218_test.go:447: family=segment omitted=1,4 native_packs=3 full_inventory_and_deep=true restore_wall=270.720891ms
+=== RUN   TestBacklogCoded218FullCapture/segment/1-5
+    zeros3_backlog_coded218_test.go:447: family=segment omitted=1,5 native_packs=3 full_inventory_and_deep=true restore_wall=205.126644ms
+=== RUN   TestBacklogCoded218FullCapture/segment/2-3
+    zeros3_backlog_coded218_test.go:447: family=segment omitted=2,3 native_packs=3 full_inventory_and_deep=true restore_wall=160.123644ms
+=== RUN   TestBacklogCoded218FullCapture/segment/2-4
+    zeros3_backlog_coded218_test.go:447: family=segment omitted=2,4 native_packs=3 full_inventory_and_deep=true restore_wall=237.70516ms
+=== RUN   TestBacklogCoded218FullCapture/segment/2-5
+    zeros3_backlog_coded218_test.go:447: family=segment omitted=2,5 native_packs=3 full_inventory_and_deep=true restore_wall=186.591335ms
+=== RUN   TestBacklogCoded218FullCapture/segment/3-4
+    zeros3_backlog_coded218_test.go:447: family=segment omitted=3,4 native_packs=3 full_inventory_and_deep=true restore_wall=203.11799ms
+=== RUN   TestBacklogCoded218FullCapture/segment/3-5
+    zeros3_backlog_coded218_test.go:447: family=segment omitted=3,5 native_packs=3 full_inventory_and_deep=true restore_wall=657.650908ms
+=== RUN   TestBacklogCoded218FullCapture/segment/4-5
+    zeros3_backlog_coded218_test.go:447: family=segment omitted=4,5 native_packs=3 full_inventory_and_deep=true restore_wall=263.330723ms
+=== RUN   TestBacklogCoded218FullCapture/loose
+2026/12/23 00:40:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_coded218_test.go:255: family=loose source_files=4107 logical=17936598 native_packs=2 pack_alloc=16793600 metadata_raw=1148138 metadata_alloc=17494016 envelope=1736654 compressed=675003 coded_total_alloc=26431488 coded_meta_alloc=1044480 three_original_alloc=104632320 encode_wall=55.839238ms
+=== RUN   TestBacklogCoded218FullCapture/loose/0-1
+2026/12/23 00:40:49 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_coded218_test.go:447: family=loose omitted=0,1 native_packs=2 full_inventory_and_deep=true restore_wall=350.781732ms
+=== RUN   TestBacklogCoded218FullCapture/loose/0-2
+2026/12/23 00:40:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_coded218_test.go:447: family=loose omitted=0,2 native_packs=2 full_inventory_and_deep=true restore_wall=699.94881ms
+=== RUN   TestBacklogCoded218FullCapture/loose/0-3
+2026/12/23 00:40:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_coded218_test.go:447: family=loose omitted=0,3 native_packs=2 full_inventory_and_deep=true restore_wall=329.334355ms
+=== RUN   TestBacklogCoded218FullCapture/loose/0-4
+2026/12/23 00:40:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_coded218_test.go:447: family=loose omitted=0,4 native_packs=2 full_inventory_and_deep=true restore_wall=342.68136ms
+=== RUN   TestBacklogCoded218FullCapture/loose/0-5
+2026/12/23 00:40:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_coded218_test.go:447: family=loose omitted=0,5 native_packs=2 full_inventory_and_deep=true restore_wall=485.51294ms
+=== RUN   TestBacklogCoded218FullCapture/loose/1-2
+2026/12/23 00:40:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_coded218_test.go:447: family=loose omitted=1,2 native_packs=2 full_inventory_and_deep=true restore_wall=711.745674ms
+=== RUN   TestBacklogCoded218FullCapture/loose/1-3
+2026/12/23 00:40:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_coded218_test.go:447: family=loose omitted=1,3 native_packs=2 full_inventory_and_deep=true restore_wall=375.522409ms
+=== RUN   TestBacklogCoded218FullCapture/loose/1-4
+2026/12/23 00:40:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_coded218_test.go:447: family=loose omitted=1,4 native_packs=2 full_inventory_and_deep=true restore_wall=408.9878ms
+=== RUN   TestBacklogCoded218FullCapture/loose/1-5
+2026/12/23 00:40:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_coded218_test.go:447: family=loose omitted=1,5 native_packs=2 full_inventory_and_deep=true restore_wall=474.885637ms
+=== RUN   TestBacklogCoded218FullCapture/loose/2-3
+2026/12/23 00:40:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_coded218_test.go:447: family=loose omitted=2,3 native_packs=2 full_inventory_and_deep=true restore_wall=1.716427576s
+=== RUN   TestBacklogCoded218FullCapture/loose/2-4
+2026/12/23 00:40:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_coded218_test.go:447: family=loose omitted=2,4 native_packs=2 full_inventory_and_deep=true restore_wall=302.931865ms
+=== RUN   TestBacklogCoded218FullCapture/loose/2-5
+2026/12/23 00:40:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_coded218_test.go:447: family=loose omitted=2,5 native_packs=2 full_inventory_and_deep=true restore_wall=306.727319ms
+=== RUN   TestBacklogCoded218FullCapture/loose/3-4
+2026/12/23 00:40:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_coded218_test.go:447: family=loose omitted=3,4 native_packs=2 full_inventory_and_deep=true restore_wall=308.356702ms
+=== RUN   TestBacklogCoded218FullCapture/loose/3-5
+2026/12/23 00:40:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_coded218_test.go:447: family=loose omitted=3,5 native_packs=2 full_inventory_and_deep=true restore_wall=261.240099ms
+=== RUN   TestBacklogCoded218FullCapture/loose/4-5
+2026/12/23 00:40:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_coded218_test.go:447: family=loose omitted=4,5 native_packs=2 full_inventory_and_deep=true restore_wall=358.574158ms
+--- PASS: TestBacklogCoded218FullCapture (15.01s)
+    --- PASS: TestBacklogCoded218FullCapture/segment (4.72s)
+        --- PASS: TestBacklogCoded218FullCapture/segment/0-1 (0.42s)
+        --- PASS: TestBacklogCoded218FullCapture/segment/0-2 (0.23s)
+        --- PASS: TestBacklogCoded218FullCapture/segment/0-3 (0.18s)
+        --- PASS: TestBacklogCoded218FullCapture/segment/0-4 (0.24s)
+        --- PASS: TestBacklogCoded218FullCapture/segment/0-5 (0.35s)
+        --- PASS: TestBacklogCoded218FullCapture/segment/1-2 (0.43s)
+        --- PASS: TestBacklogCoded218FullCapture/segment/1-3 (0.22s)
+        --- PASS: TestBacklogCoded218FullCapture/segment/1-4 (0.27s)
+        --- PASS: TestBacklogCoded218FullCapture/segment/1-5 (0.21s)
+        --- PASS: TestBacklogCoded218FullCapture/segment/2-3 (0.16s)
+        --- PASS: TestBacklogCoded218FullCapture/segment/2-4 (0.24s)
+        --- PASS: TestBacklogCoded218FullCapture/segment/2-5 (0.19s)
+        --- PASS: TestBacklogCoded218FullCapture/segment/3-4 (0.21s)
+        --- PASS: TestBacklogCoded218FullCapture/segment/3-5 (0.66s)
+        --- PASS: TestBacklogCoded218FullCapture/segment/4-5 (0.27s)
+    --- PASS: TestBacklogCoded218FullCapture/loose (9.37s)
+        --- PASS: TestBacklogCoded218FullCapture/loose/0-1 (0.41s)
+        --- PASS: TestBacklogCoded218FullCapture/loose/0-2 (0.76s)
+        --- PASS: TestBacklogCoded218FullCapture/loose/0-3 (0.37s)
+        --- PASS: TestBacklogCoded218FullCapture/loose/0-4 (0.40s)
+        --- PASS: TestBacklogCoded218FullCapture/loose/0-5 (0.56s)
+        --- PASS: TestBacklogCoded218FullCapture/loose/1-2 (0.77s)
+        --- PASS: TestBacklogCoded218FullCapture/loose/1-3 (0.42s)
+        --- PASS: TestBacklogCoded218FullCapture/loose/1-4 (0.46s)
+        --- PASS: TestBacklogCoded218FullCapture/loose/1-5 (0.52s)
+        --- PASS: TestBacklogCoded218FullCapture/loose/2-3 (1.76s)
+        --- PASS: TestBacklogCoded218FullCapture/loose/2-4 (0.35s)
+        --- PASS: TestBacklogCoded218FullCapture/loose/2-5 (0.35s)
+        --- PASS: TestBacklogCoded218FullCapture/loose/3-4 (0.36s)
+        --- PASS: TestBacklogCoded218FullCapture/loose/3-5 (0.30s)
+        --- PASS: TestBacklogCoded218FullCapture/loose/4-5 (0.40s)
+PASS

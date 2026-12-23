@@ -425,3 +425,5 @@
 - Independent 215 [native dirty-key sorted-prefix coalescing](backlog-resolution/215-native-bounded-dirty-key-prefix/README.md) accepted: exact per-table key sets/unchanged distinct cap, actual pruned-history marks1.45–4.19x and52–83% less allocation, capture/reset and four-writer race exact independent full count oracle. 74 accepted independent native patches plus producer library/test hygiene. No cumulative.
 
 - Independent 217 [snapshot cache tag recheck](backlog-resolution/217-native-snapshot-cache-tags/README.md) partly resolved by existing owner read tags; unrelated purge stays warm, old namespace retired while pinned remains deliberately uncached. Exact bytes and deep verification pass, no weakened retirement. 74 accepted count unchanged. No cumulative.
+
+- Unit 218 [complete frozen coded capture](backlog-resolution/218-full-frozen-coded-capture/README.md) retained architectural reference: real full native segment and loose backup images, native pack columns plus exact coded metadata, all 30 pairs reconstruct complete images and native deep/live/snapshot verification. No native patch; 74 accepted independent patches unchanged. No cumulative work.
