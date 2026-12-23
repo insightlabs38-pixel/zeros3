@@ -17,6 +17,7 @@ import (
 	"maps"
 	"math/rand/v2"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -667,11 +668,10 @@ func TestDF145GraphFollowsNodes(t *testing.T) {
 	defer s.Close()
 	mustOK(t, s.CreateBucket("b"))
 	rng := rand.New(rand.NewPCG(145, 7))
-	want := map[string][]byte{"a": {}, "z": {}}
-	df145Append(t, s, "a", ptrTo(want, "a"), b4Body(1454, 9<<20))
-	zero := make([]byte, 0)
-	df145Append(t, s, "z", &zero, make([]byte, 20<<20)) // equal rows, so equal nodes in one tree
-	want["z"] = zero
+	var a, z []byte
+	df145Append(t, s, "a", &a, b4Body(1454, 9<<20))
+	df145Append(t, s, "z", &z, make([]byte, 20<<20)) // equal rows, so equal nodes in one tree
+	want := map[string][]byte{"a": a, "z": z}
 	rr, rep := df49Mark(t, s, true)
 	if !rr.OK() || !strings.HasPrefix(rep.GraphMark, "rebuild") {
 		t.Fatalf("first mark %q: %+v", rep.GraphMark, rr.Issues)
@@ -722,13 +722,9 @@ func TestDF145GraphFollowsNodes(t *testing.T) {
 		}
 	}
 	for k, w := range want {
-		if len(w) > 0 {
-			df145Exact(t, s, k, w, rng)
-		}
+		df145Exact(t, s, k, w, rng)
 	}
 }
-
-func ptrTo(m map[string][]byte, k string) *[]byte { v := m[k]; return &v }
 
 // TestDF145Maintenance: collection, compaction and repack keep every node a root needs and nothing else.
 func TestDF145Maintenance(t *testing.T) {
@@ -1191,4 +1187,68 @@ func TestDF145Concurrent(t *testing.T) {
 		df145Exact(t, store, fmt.Sprintf("s%d", i), want[i], rand.New(rand.NewPCG(145, 30)))
 	}
 	df145Verify(t, store)
+}
+
+// TestDF145RemoteAndReplication: packs with list nodes stay local when chunks go to a remote repository, a backup restores both, and a
+// replica gets the object's bytes and pages its own list.
+func TestDF145RemoteAndReplication(t *testing.T) {
+	r := newDF22Remote(t)
+	dir, want, nodes := df145Fixture(t)
+	if _, err := tierMove(dir, tierMoveOptions{From: tierHot, To: tierCold, All: true, Apply: true}); err != nil {
+		t.Fatal(err)
+	}
+	df22Init(t, dir, r, "df145")
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	opt := DefaultRemoteOffloadOptions()
+	opt.Apply = true
+	rep, err := s.remoteOffload(opt)
+	mustOK(t, err)
+	if rep.Packs == 0 {
+		t.Fatalf("offload: %+v", rep)
+	}
+	for _, n := range nodes { // planning a GET waits for no remote read
+		if loc, ok := s.packLookup(n.sum); !ok || remoteBodyAt(s.packSnap().packs[loc.pack].path) != nil {
+			t.Fatal("a list node was offloaded")
+		}
+	}
+	w := bytes.Clone(want)
+	df145Append(t, s, "k", &w, []byte("beside the remote"))
+	mustOK(t, s.Close())
+	art, dst := filepath.Join(t.TempDir(), "a"), filepath.Join(t.TempDir(), "r")
+	df38Backup(t, dir, art)
+	if _, err := RemoteBackupVerify(art, true); err != nil {
+		t.Fatal(err)
+	}
+	df38Restore(t, art, dst, remoteRoleReader)
+	df38Read(t, dst, map[string][]byte{"k": w})
+	df38Read(t, dir, map[string][]byte{"k": w})
+	s = OpenStoreT(t, dst)
+	for _, n := range nodes[1:3] {
+		if size, err := s.casStat(n.sum); err != nil || size != n.n {
+			t.Fatalf("a node is missing from the restored store: %v", err)
+		}
+	}
+	mustOK(t, s.Close())
+
+	src, to := OpenStoreT(t, dir), newTestStore(t)
+	mustOK(t, to.CreateBucket("b"))
+	cfg := replicateConfig{Source: df145Serve(t, src), Dest: df145Serve(t, to)}
+	for range 2 { // the second pass finds only the appended tail to send
+		stats, err := replicateObject(cfg)
+		mustOK(t, err)
+		df145Exact(t, to, "k", w, rand.New(rand.NewPCG(145, 40)))
+		if !df145Paged(t, to, "b", "k") {
+			t.Fatalf("the replica's list is flat: %+v", stats)
+		}
+		df145Append(t, src, "k", &w, []byte("more"))
+	}
+	df145Verify(t, to)
+}
+
+func df145Serve(t *testing.T, s *Store) syncClientConfig {
+	srv, signer := newTestServerAndSignerFor(t, s)
+	ts := httptest.NewServer(srv)
+	t.Cleanup(ts.Close)
+	return syncClientConfig{Endpoint: ts.URL, Bucket: "b", Key: "k", Creds: Credentials{AccessKeyID: signer.accessKey, SecretAccessKey: signer.secretKey}, Region: signer.region}
 }

@@ -42510,6 +42510,7 @@ type reachabilityResult struct {
 	manifests     map[string]*reachManifest // live manifest UUID -> decoded manifest (reachOpts.keepManifests)
 	tbl           *digestTable              // every live chunk digest with its claimed length (set by reachabilityScan)
 	manTbl        *digestTable              // the digest of every live manifest, which names an inline manifest record
+	listNodes     *digestTable              // the list nodes of live paged manifests (nil: none); also in tbl
 	authPresent   bool                      // the store keeps authority bodies: a missing CDC chunk may stand for a body that vanished
 	authListed    [][32]byte                // the scan's own successful listing of body records (DF93: stats reuses it); nil when it failed
 
@@ -45987,6 +45988,12 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 				}
 				if len(v.nodes) > 0 {
 					want(st.scope, st.bucket, st.key, nil, nodeRefs(v), true)
+					if res.listNodes == nil {
+						res.listNodes = newDigestTable(1024)
+					}
+					for _, n := range v.nodes {
+						res.listNodes.put(n.sum, n.n)
+					}
 				}
 				if o.graph != nil && !st.jr {
 					o.graph.root(st.sha, st.uuid, v, handled, o.graph.g.rootTier(st.scope, st.bucket, st.key))
@@ -63401,7 +63408,7 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 	if !opt.online {
 		s.sealSegments()
 	}
-	// Packs holding live inline manifests stay local, so listing, HEAD and
+	// Packs holding live inline manifests or list nodes stay local, so listing, HEAD and
 	// planning a GET never wait on the remote store. The same scan names the
 	// roots (scope, bucket, key) that reach each cold pack: a pack's set of
 	// owning keys is its prune cohort, and only packs of one cohort share a
@@ -63446,6 +63453,13 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 	for _, u := range s.packUsagesLive(rr.liveSet()) {
 		if u.LiveManifestRecords > 0 {
 			metadata[u.ID] = true
+		}
+	}
+	if rr.listNodes != nil { // a paged manifest's nodes are read to plan a GET, as its root record is
+		for _, sum := range rr.listNodes.keys {
+			if loc, ok := st.lookup(sum); ok {
+				metadata[st.packs[loc.pack].id] = true
+			}
 		}
 	}
 	if opt.online {
