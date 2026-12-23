@@ -1,0 +1,294 @@
+// Command design prices candidate chunk-list structures on real chunk lists,
+// before one is built. It writes no store: every number is a count of bytes a
+// structure would write or read, records at 36 B per row and 64 B of record
+// overhead (header and index entry).
+//
+//	go run main.go LOG TAR_A TAR_B [TAR_C...]
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"path/filepath"
+)
+
+const (
+	minC, targetC, maxC = 16 << 10, 64 << 10, 256 << 10
+	rowB, childB        = 36, 44
+	rec                 = 64  // record header and index entry
+	head                = 170 // root fields without any list
+)
+
+type row struct {
+	d [32]byte
+	n uint32
+}
+
+var gear [256]uint64
+
+func cuts(p []byte) (out []row) {
+	// The engine's CDC v1 rule (masks from its source).
+	for len(p) > 0 {
+		n := len(p)
+		var h uint64
+		for i := min(minC-16, n); i < n; i++ {
+			h = h<<1 + gear[p[i]]
+			m := uint64(maskS)
+			if i >= targetC-1 {
+				m = maskL
+			}
+			if i >= minC-1 && h&m == 0 || i == maxC-1 {
+				n = i + 1
+				break
+			}
+		}
+		out = append(out, row{sha256.Sum256(p[:n]), uint32(n)})
+		p = p[n:]
+	}
+	return
+}
+
+var maskS, maskL uint64 = 1<<16 - 1, 1<<14 - 1
+
+// tree is a persistent list: leaves of rows, interior nodes of children. cut decides where a node ends.
+type tree struct {
+	name string
+	leaf int
+	cd   bool // content-defined node ends (min leaf/4, max 4*leaf), else a fixed count
+	tail int  // rows kept in the root before they are folded into the tree
+}
+
+func (t tree) end(k int, d [32]byte) bool {
+	if !t.cd {
+		return k == t.leaf
+	}
+	return k >= 4*t.leaf || k >= t.leaf/4 && int(binary.LittleEndian.Uint32(d[:]))%(t.leaf*3/4) == 0
+}
+
+type node struct {
+	id   [32]byte
+	size int
+	kids int
+}
+
+// build returns the levels of the tree over rows, leaves first.
+func (t tree) build(rows []row) (levels [][]node) {
+	ids := make([][32]byte, len(rows))
+	for i := range rows {
+		ids[i] = rows[i].d
+	}
+	unit := rowB
+	for {
+		var lv []node
+		for i := 0; i < len(ids); {
+			h, k := sha256.New(), 0
+			for i < len(ids) {
+				h.Write(ids[i][:])
+				k++
+				i++
+				if t.end(k, ids[i-1]) {
+					break
+				}
+			}
+			var n node
+			h.Sum(n.id[:0])
+			n.size, n.kids = 16+k*unit, k
+			lv = append(lv, n)
+		}
+		levels = append(levels, lv)
+		if len(lv) <= 1 {
+			return
+		}
+		ids = ids[:0]
+		for _, n := range lv {
+			ids = append(ids, n.id)
+		}
+		unit = childB
+	}
+}
+
+func bytesNew(have map[[32]byte]bool, levels [][]node) (b, recs int) {
+	for _, lv := range levels {
+		for _, n := range lv {
+			if !have[n.id] {
+				have[n.id] = true
+				b += n.size + rec
+				recs++
+			}
+		}
+	}
+	return
+}
+
+// open is the open chunk's pieces, as the append path keeps them (DF143 appendMergeFrom).
+func mergeFrom(sizes []int64, n int64) int {
+	sum, largest, from, f := n, n, len(sizes), 4+n/40
+	for i := len(sizes) - 1; i >= 0; i-- {
+		sum, largest = sum+sizes[i], max(largest, sizes[i])
+		if sum >= f*largest {
+			from = i
+		}
+	}
+	if from >= 48 {
+		return 0
+	}
+	return from
+}
+
+func main() {
+	for i := range gear {
+		h := sha256.Sum256([]byte(fmt.Sprintf("%s/%d", os.Getenv("GEAR"), i)))
+		gear[i] = binary.BigEndian.Uint64(h[:8])
+	}
+	fmt.Sscan(os.Getenv("MASKS"), &maskS, &maskL)
+	var lists [][]row
+	for _, f := range os.Args[1:] {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			panic(err)
+		}
+		r := cuts(b)
+		lists = append(lists, r)
+		fmt.Printf("%s: %d bytes, %d chunks, mean %d\n", filepath.Base(f), len(b), len(r), len(b)/len(r))
+	}
+	log := lists[0]
+	trees := []tree{}
+	for _, l := range []int{32, 64, 128, 256} {
+		for _, k := range []int{4, 16, 32} {
+			trees = append(trees, tree{"fixed", l, false, k}, tree{"content", l, true, k})
+		}
+	}
+	const body = 1000
+	fmt.Printf("\nmetadata bytes per %d-byte append (root, nodes and their records), over 8 MiB of appends\n%-26s %8s %8s %8s\n", body, "structure", "1 MiB", "32 MiB", "512 MiB")
+	sizes := []int{1 << 20, 32 << 20, 512 << 20}
+	run := func(name string, cost func(final []row, open, grew int) int) {
+		fmt.Printf("%-26s", name)
+		for _, mib := range sizes {
+			n, tot := 0, 0
+			for tot < mib {
+				tot += int(log[n%len(log)].n)
+				n++
+			}
+			full := make([]row, n+200)
+			for i := range full {
+				full[i] = log[i%len(log)]
+				if i >= len(log) { // the list is repeated, its digests are not
+					binary.LittleEndian.PutUint32(full[i].d[8:], uint32(i))
+					full[i].d = sha256.Sum256(full[i].d[:])
+				}
+			}
+			cost(full[:n], 0, -1)
+			var pieces []int64
+			pos, total, apps := int64(0), 0, 0
+			for done := 0; done < 8<<20; done += body {
+				grew := 0
+				if pos += body; pos >= int64(full[n].n) {
+					n, pos, pieces, grew = n+1, 0, nil, 1
+				} else {
+					at, sum := mergeFrom(pieces, body), int64(body)
+					for _, p := range pieces[at:] {
+						sum += p
+					}
+					pieces = append(pieces[:at], sum)
+				}
+				total += cost(full[:n], len(pieces), grew)
+				apps++
+			}
+			fmt.Printf(" %8d", total/apps)
+		}
+		fmt.Println()
+	}
+	run("flat", func(f []row, open, _ int) int { return head + rec + rowB*(len(f)+open) })
+	segs := func(s int) func(f []row, open, grew int) int {
+		return func(f []row, open, grew int) int {
+			c := head + rec + childB*(len(f)/s) + rowB*(len(f)%s+open)
+			if grew == 1 && len(f)%s == 0 {
+				c += 16 + s*rowB + rec
+			}
+			return c
+		}
+	}
+	run("segments of 128", segs(128))
+	run("segments of 512", segs(512))
+	for _, d := range []int{8, 32} {
+		n := 0
+		run(fmt.Sprintf("delta roots, chain %d", d), func(f []row, open, grew int) int {
+			if grew < 0 {
+				n = 0
+				return 0
+			}
+			n++
+			if n%d == 0 {
+				return head + rec + rowB*(len(f)+open)
+			}
+			return head + rec + childB + rowB*(open+n/60%d)
+		})
+	}
+	for _, t := range trees {
+		var have map[[32]byte]bool
+		var folded int
+		run(fmt.Sprintf("%s %d, tail %d", t.name, t.leaf, t.tail), func(f []row, open, grew int) int {
+			at := len(f) / t.tail * t.tail
+			c := 0
+			if grew < 0 {
+				have, folded = map[[32]byte]bool{}, at
+				bytesNew(have, t.build(f[:at]))
+				return 0
+			}
+			if at != folded {
+				folded = at
+				c, _ = bytesNew(have, t.build(f[:at]))
+			}
+			return c + head + rec + childB + rowB*(len(f)-at+open)
+		})
+	}
+
+	fmt.Printf("\nmetadata bytes a new version of a large object writes, and one immutable list\n%-26s", "structure")
+	for i := 1; i+1 < len(lists); i++ {
+		fmt.Printf(" %10s", fmt.Sprint("v", i, "-v", i+1))
+	}
+	fmt.Printf(" %10s %10s | %s\n", "log+mid", "first", "cold point read: records, bytes (32 MiB; 512 MiB)")
+	mid := append(append(append([]row{}, log[:len(log)/2]...), lists[1][100:103]...), log[len(log)/2:]...)
+	show := func(name string, write func(have map[[32]byte]bool, r []row) int, point func(n int) (int, int)) {
+		fmt.Printf("%-26s", name)
+		for i := 1; i+1 < len(lists); i++ {
+			have := map[[32]byte]bool{}
+			write(have, lists[i])
+			fmt.Printf(" %10d", write(have, lists[i+1]))
+		}
+		have := map[[32]byte]bool{}
+		first := write(have, log)
+		r1, b1 := point(420)
+		r2, b2 := point(6700)
+		fmt.Printf(" %10d %10d | %d %d; %d %d\n", write(have, mid), first, r1, b1, r2, b2)
+	}
+	show("flat", func(_ map[[32]byte]bool, r []row) int { return head + rec + rowB*len(r) }, func(n int) (int, int) { return 1, head + rowB*n })
+	for _, t := range trees {
+		if t.tail != 16 {
+			continue
+		}
+		show(fmt.Sprintf("%s %d", t.name, t.leaf), func(have map[[32]byte]bool, r []row) int {
+			b, _ := bytesNew(have, t.build(r[:len(r)/t.tail*t.tail]))
+			return b + head + rec + childB + rowB*(len(r)%t.tail)
+		}, func(n int) (int, int) {
+			lv := t.build(func() []row {
+				o := make([]row, n)
+				for i := range o {
+					o[i] = row{sha256.Sum256(binary.LittleEndian.AppendUint32(nil, uint32(i))), 80000}
+				}
+				return o
+			}())
+			b := head
+			for _, l := range lv {
+				s := 0
+				for _, x := range l {
+					s += x.size
+				}
+				b += s / len(l)
+			}
+			return 1 + len(lv), b
+		})
+	}
+}

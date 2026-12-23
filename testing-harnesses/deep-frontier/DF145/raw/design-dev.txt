@@ -1,0 +1,48 @@
+gh.json: 492929350 bytes, 2909 chunks, mean 169449
+go1.26.4.tar: 223959040 bytes, 2258 chunks, mean 99184
+go1.26.5.tar: 224020480 bytes, 2247 chunks, mean 99697
+go1.27.4.tar: 236247040 bytes, 2398 chunks, mean 98518
+
+metadata bytes per 1000-byte append (root, nodes and their records), over 8 MiB of appends
+structure                     1 MiB   32 MiB  512 MiB
+flat                           2137     8967   115890
+segments of 128                2137     4403     4415
+segments of 512                2137     8967     5562
+delta roots, chain 8           1135     2001    15360
+delta roots, chain 32          1419     1646     4988
+fixed 32, tail 4                922      938      942
+content 32, tail 4              923      938      944
+fixed 32, tail 16              1152     1164     1163
+content 32, tail 16            1152     1164     1163
+fixed 32, tail 32              1461     1492     1397
+content 32, tail 32            1461     1492     1397
+fixed 64, tail 4                923      939      945
+content 64, tail 4              923      938      944
+fixed 64, tail 16              1152     1164     1164
+content 64, tail 16            1152     1164     1163
+fixed 64, tail 32              1462     1492     1397
+content 64, tail 32            1461     1492     1397
+fixed 128, tail 4               923      942      946
+content 128, tail 4             923      938      949
+fixed 128, tail 16             1152     1165     1164
+content 128, tail 16           1152     1164     1164
+fixed 128, tail 32             1462     1492     1397
+content 128, tail 32           1462     1492     1397
+fixed 256, tail 4               923      948      947
+content 256, tail 4             923      939      950
+fixed 256, tail 16             1152     1166     1164
+content 256, tail 16           1152     1164     1165
+fixed 256, tail 32             1462     1492     1397
+content 256, tail 32           1462     1492     1397
+
+metadata bytes a new version of a large object writes, and one immutable list
+structure                       v1-v2      v2-v3    log+mid      first | cold point read: records, bytes (32 MiB; 512 MiB)
+flat                            81126      86562     105066     104958 | 1 15290; 1 241370
+fixed 32                        90302      96358      59918     116738 | 3 1898; 4 2994
+content 32                      62142      93878       3946     118598 | 3 1870; 4 2791
+fixed 64                        85590      91398      58446     110786 | 3 2670; 4 4913
+content 64                      61938      90846       5862     111778 | 3 2154; 4 3825
+fixed 128                       83482      89042      56474     107934 | 3 4158; 3 7084
+content 128                     75010      89290      20798     108058 | 3 3446; 3 7280
+fixed 256                       82366      87926      60198     106570 | 3 7850; 3 10323
+content 256                     75166      87926      24778     106694 | 3 7850; 3 10048
