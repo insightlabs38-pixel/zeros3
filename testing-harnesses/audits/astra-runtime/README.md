@@ -37,3 +37,12 @@ Go 1.27 runtime/chan.go supplies FIFO dequeue. Completions still need explicit o
 [Performance Analysis and Tuning on Modern CPUs](https://github.com/dendibakh/perf-book/tree/c880e397229b990c2683947a4fb1306c8afcb3a2/chapters)
 §§2.7, 8.3–4 and 13.4 motivated active profiling, footprint checks and testing scheduler assumptions.
 Only the chapters directory was available upstream. No Atlas attachment was available.
+
+## Candidate decisions
+
+Apply 0001 then 0002 to the pin for C. From the root run `bash "$D/code/check-series.sh"`
+on the research branch to compare the series with HEAD in a private index.
+`bash "$D/code/prefix.sh" A B C` measures ordered workers and the synchronous local prefix.
+On held-out vet, median first byte fell from 7.55 to 1.28 ms. Completion p99 rose from
+77 to 93 ms and throughput fell from 428 to 400 MB/s. Trace-off pairs went the other way.
+C adds one pack read. Keep experimental pending investigation of tails and saturation.

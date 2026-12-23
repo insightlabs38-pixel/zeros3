@@ -4,6 +4,8 @@
 set -eu
 lab=$(mktemp -d "${TMPDIR:?}/hold.XXXXXX")
 mkdir -p "$lab/pkg/tool/linux_amd64"
+mkdir "$lab/bin"
+ln -s "$(go env GOROOT)/bin/go" "$lab/bin/go"
 ln -s "$(go env GOROOT)/pkg/tool/linux_amd64/vet" "$lab/pkg/tool/linux_amd64/compile"
 run() {
  echo "arm=$1 HOLD=${HOLD:-0} NOTRACE=${NOTRACE:-0} AUTH=0"

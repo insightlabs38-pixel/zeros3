@@ -1,0 +1,35 @@
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+case=exe/0/1/96 MBs=412.0 wallMS=3994.10 cpuUSop=81092.4 first50=1592 first95=8018 p50=34169 p95=90050 p99=114476 heapBop=131784 allocOp=428 rssKiB=70760 packBop=17145260 preads=19.00 syscr=30225 syscw=18644 diskR=8192 diskW=0 scrub=0
+case=bulk/0/4/80 MBs=221.3 wallMS=3032.35 cpuUSop=72915.9 first50=42446 first95=185074 p50=118317 p95=344610 p99=531034 heapBop=1006634 allocOp=468 rssKiB=131880 packBop=1048820 preads=0.46 syscr=11303 syscw=5904 diskR=0 diskW=0 scrub=0
+PASS
+File: c
+Build ID: ff40fb9102e33b11a5f64d8a94606aad55745105
+Type: cpu
+Time: 2026-12-23 06:36:01 EST
+Duration: 7.03s, Total samples = 12.46s (177.27%)
+Showing nodes accounting for 11.62s, 93.26% of 12.46s total
+Dropped 207 nodes (cum <= 0.06s)
+Showing top 22 nodes out of 84
+      flat  flat%   sum%        cum   cum%
+        6s 48.15% 48.15%         6s 48.15%  crypto/internal/fips140/sha256.blockSHANI
+     3.72s 29.86% 78.01%      3.72s 29.86%  internal/runtime/syscall/linux.Syscall6
+     0.62s  4.98% 82.99%      0.62s  4.98%  memeqbody
+     0.56s  4.49% 87.48%      0.56s  4.49%  runtime.memmove
+     0.29s  2.33% 89.81%      0.29s  2.33%  hash/crc32.castagnoliSSE42Triple
+     0.07s  0.56% 90.37%      0.07s  0.56%  runtime.futex
+     0.07s  0.56% 90.93%      0.07s  0.56%  runtime.memclrNoHeapPointers
+     0.07s  0.56% 91.49%      0.46s  3.69%  zeros3.(*winCache).span
+     0.05s   0.4% 91.89%      5.05s 40.53%  zeros3.(*packRunReader).read
+     0.03s  0.24% 92.13%      0.55s  4.41%  zeros3.(*Store).openLong
+     0.02s  0.16% 92.30%      0.95s  7.62%  io.(*LimitedReader).Read
+     0.02s  0.16% 92.46%      2.08s 16.69%  zeros3.(*longHit).next
+     0.01s  0.08% 92.54%      6.02s 48.31%  crypto/internal/fips140/sha256.(*Digest).Write
+     0.01s  0.08% 92.62%      6.01s 48.23%  crypto/internal/fips140/sha256.block
+     0.01s  0.08% 92.70%      2.08s 16.69%  net.(*conn).Write
+     0.01s  0.08% 92.78%      2.07s 16.61%  net.(*netFD).Write
+     0.01s  0.08% 92.86%      0.96s  7.70%  net/http.(*body).readLocked
+     0.01s  0.08% 92.94%         1s  8.03%  net/http.(*bodyEOFSignal).Read
+     0.01s  0.08% 93.02%      2.10s 16.85%  net/http.(*chunkWriter).Write
+     0.01s  0.08% 93.10%      2.13s 17.09%  net/http.(*response).write
+     0.01s  0.08% 93.18%      2.08s 16.69%  net/http.checkConnErrorWriter.Write
+     0.01s  0.08% 93.26%      0.16s  1.28%  runtime.mallocgcSmallNoscan

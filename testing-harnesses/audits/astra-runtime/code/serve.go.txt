@@ -104,6 +104,21 @@ func TestAstraLab(t *testing.T) {
 		if len(body) == 0 || size > len(body) || n < c || c < 1 {
 			t.Fatal(spec)
 		}
+		// Model a single costly prior completion, outside the measured
+		// interval. No cached blocks or changes to the measured reads.
+		if os.Getenv("PRIME_LONG") != "" {
+			_, sm, err := l.s.headServed("b", key)
+			if err != nil {
+				t.Fatal(err)
+			}
+			w := l.s.win.Load()
+			if w == nil || size != 0 || int64(len(body)) > w.budget/2 || len(body) <= spanMaxRequest {
+				t.Fatal("not a long read")
+			}
+			door, tag := w.doorOf(longKey(sm.sha, 0))
+			door.Store(tag)
+			fmt.Printf("prime=%s bytes=%d budget=%d\n", key, len(body), w.budget)
+		}
 		lat, first := make([]int64, n), make([]int64, n)
 		buf := make([][]byte, c)
 		for i := range buf {
@@ -196,6 +211,14 @@ func TestAstraLab(t *testing.T) {
 		bg.Wait()
 		if t.Failed() {
 			t.FailNow()
+		}
+		if os.Getenv("OBSERVE_LONG") != "" {
+			w := l.s.win.Load()
+			_, sm, err := l.s.headServed("b", key)
+			if err != nil {
+				t.Fatal(err)
+			}
+			fmt.Printf("cumulative hits=%d kept=%d collecting=%d touched=%t\n", w.st.spanHits.Load(), w.st.spanKept.Load(), w.collecting.Load(), w.touched(longKey(sm.sha, 0)))
 		}
 		slices.Sort(lat)
 		slices.Sort(first)
