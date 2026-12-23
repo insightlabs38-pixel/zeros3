@@ -1,0 +1,49 @@
+=== RUN   TestBacklogCoded107
+    zeros3_backlog_coded107_test.go:175: generation files=11 total=2112417 pack=2081022 nonpack=31395 native_packs=3 inventory=1452 coded_logical=3235107 coded_allocated=3416064 copies3_logical=6341607 encode_cpu=22.977ms encode_wall=22.897506ms
+=== RUN   TestBacklogCoded107/0-1
+    zeros3_backlog_coded107_test.go:290: lost=0,1 surviving=4 metadata=2 packs=3 exact_inventory=45e04054a2aa7cde8a4fa60f24051fab53110705263f607d8f30a419b2eacb9a wall=2.236688355s cpu=4.348607s
+=== RUN   TestBacklogCoded107/0-2
+    zeros3_backlog_coded107_test.go:290: lost=0,2 surviving=4 metadata=1 packs=3 exact_inventory=45e04054a2aa7cde8a4fa60f24051fab53110705263f607d8f30a419b2eacb9a wall=2.612886794s cpu=5.030029s
+=== RUN   TestBacklogCoded107/0-3
+    zeros3_backlog_coded107_test.go:290: lost=0,3 surviving=4 metadata=1 packs=3 exact_inventory=45e04054a2aa7cde8a4fa60f24051fab53110705263f607d8f30a419b2eacb9a wall=2.470965679s cpu=4.710593s
+=== RUN   TestBacklogCoded107/0-4
+    zeros3_backlog_coded107_test.go:290: lost=0,4 surviving=4 metadata=1 packs=3 exact_inventory=45e04054a2aa7cde8a4fa60f24051fab53110705263f607d8f30a419b2eacb9a wall=2.63191865s cpu=5.138382s
+=== RUN   TestBacklogCoded107/0-5
+    zeros3_backlog_coded107_test.go:290: lost=0,5 surviving=4 metadata=1 packs=3 exact_inventory=45e04054a2aa7cde8a4fa60f24051fab53110705263f607d8f30a419b2eacb9a wall=2.510196115s cpu=4.834556s
+=== RUN   TestBacklogCoded107/1-2
+    zeros3_backlog_coded107_test.go:290: lost=1,2 surviving=4 metadata=0 packs=3 exact_inventory=45e04054a2aa7cde8a4fa60f24051fab53110705263f607d8f30a419b2eacb9a wall=2.651167963s cpu=5.151554s
+=== RUN   TestBacklogCoded107/1-3
+    zeros3_backlog_coded107_test.go:290: lost=1,3 surviving=4 metadata=0 packs=3 exact_inventory=45e04054a2aa7cde8a4fa60f24051fab53110705263f607d8f30a419b2eacb9a wall=2.292243458s cpu=4.335545s
+=== RUN   TestBacklogCoded107/1-4
+    zeros3_backlog_coded107_test.go:290: lost=1,4 surviving=4 metadata=0 packs=3 exact_inventory=45e04054a2aa7cde8a4fa60f24051fab53110705263f607d8f30a419b2eacb9a wall=2.285529452s cpu=4.141953s
+=== RUN   TestBacklogCoded107/1-5
+    zeros3_backlog_coded107_test.go:290: lost=1,5 surviving=4 metadata=0 packs=3 exact_inventory=45e04054a2aa7cde8a4fa60f24051fab53110705263f607d8f30a419b2eacb9a wall=2.111011475s cpu=4.082784s
+=== RUN   TestBacklogCoded107/2-3
+    zeros3_backlog_coded107_test.go:290: lost=2,3 surviving=4 metadata=0 packs=3 exact_inventory=45e04054a2aa7cde8a4fa60f24051fab53110705263f607d8f30a419b2eacb9a wall=2.04739181s cpu=3.908835s
+=== RUN   TestBacklogCoded107/2-4
+    zeros3_backlog_coded107_test.go:290: lost=2,4 surviving=4 metadata=0 packs=3 exact_inventory=45e04054a2aa7cde8a4fa60f24051fab53110705263f607d8f30a419b2eacb9a wall=1.903782678s cpu=3.671745s
+=== RUN   TestBacklogCoded107/2-5
+    zeros3_backlog_coded107_test.go:290: lost=2,5 surviving=4 metadata=0 packs=3 exact_inventory=45e04054a2aa7cde8a4fa60f24051fab53110705263f607d8f30a419b2eacb9a wall=2.209595176s cpu=4.183815s
+=== RUN   TestBacklogCoded107/3-4
+    zeros3_backlog_coded107_test.go:290: lost=3,4 surviving=4 metadata=0 packs=3 exact_inventory=45e04054a2aa7cde8a4fa60f24051fab53110705263f607d8f30a419b2eacb9a wall=2.06788985s cpu=3.93644s
+=== RUN   TestBacklogCoded107/3-5
+    zeros3_backlog_coded107_test.go:290: lost=3,5 surviving=4 metadata=0 packs=3 exact_inventory=45e04054a2aa7cde8a4fa60f24051fab53110705263f607d8f30a419b2eacb9a wall=1.946025013s cpu=3.740583s
+=== RUN   TestBacklogCoded107/4-5
+    zeros3_backlog_coded107_test.go:290: lost=4,5 surviving=4 metadata=0 packs=3 exact_inventory=45e04054a2aa7cde8a4fa60f24051fab53110705263f607d8f30a419b2eacb9a wall=2.024940487s cpu=3.715129s
+--- PASS: TestBacklogCoded107 (48.46s)
+    --- PASS: TestBacklogCoded107/0-1 (2.24s)
+    --- PASS: TestBacklogCoded107/0-2 (2.61s)
+    --- PASS: TestBacklogCoded107/0-3 (2.47s)
+    --- PASS: TestBacklogCoded107/0-4 (2.63s)
+    --- PASS: TestBacklogCoded107/0-5 (2.51s)
+    --- PASS: TestBacklogCoded107/1-2 (2.65s)
+    --- PASS: TestBacklogCoded107/1-3 (2.30s)
+    --- PASS: TestBacklogCoded107/1-4 (2.29s)
+    --- PASS: TestBacklogCoded107/1-5 (2.11s)
+    --- PASS: TestBacklogCoded107/2-3 (2.05s)
+    --- PASS: TestBacklogCoded107/2-4 (1.91s)
+    --- PASS: TestBacklogCoded107/2-5 (2.22s)
+    --- PASS: TestBacklogCoded107/3-4 (2.08s)
+    --- PASS: TestBacklogCoded107/3-5 (1.95s)
+    --- PASS: TestBacklogCoded107/4-5 (2.03s)
+PASS
