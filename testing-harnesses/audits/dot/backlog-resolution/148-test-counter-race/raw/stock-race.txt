@@ -1,0 +1,284 @@
+=== RUN   TestDF35SmallContextFallsBackWithoutMembers
+==================
+WARNING: DATA RACE
+Read at 0x00c000202178 by goroutine 16:
+  command-line-arguments.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3_backlog_test148_focus_test.go:109 +0x44
+  command-line-arguments.choosePackReference.func2.1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15143 +0x1ef
+  command-line-arguments.rgParallel.func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:124365 +0xa4
+
+Previous write at 0x00c000202178 by goroutine 15:
+  command-line-arguments.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3_backlog_test148_focus_test.go:109 +0x56
+  command-line-arguments.choosePackReference.func2.1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15143 +0x1ef
+  command-line-arguments.rgParallel.func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:124365 +0xa4
+
+Goroutine 16 (running) created at:
+  command-line-arguments.rgParallel()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:124358 +0x158
+  command-line-arguments.choosePackReference.func2()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15140 +0x584
+  command-line-arguments.choosePackReference.func3()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15174 +0xb17
+  command-line-arguments.choosePackReference()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15195 +0x9a7
+  command-line-arguments.(*Store).stagePackWithin()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47485 +0xe2a
+  command-line-arguments.(*Store).stagePack()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47427 +0xb6
+  command-line-arguments.TestDF35SmallContextFallsBackWithoutMembers()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3_backlog_test148_focus_test.go:122 +0x7b4
+  testing.tRunner()
+      /workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      /workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2258 +0x38
+
+Goroutine 15 (finished) created at:
+  command-line-arguments.rgParallel()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:124358 +0x158
+  command-line-arguments.choosePackReference.func2()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15140 +0x584
+  command-line-arguments.choosePackReference.func3()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15174 +0xb17
+  command-line-arguments.choosePackReference()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15195 +0x9a7
+  command-line-arguments.(*Store).stagePackWithin()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47485 +0xe2a
+  command-line-arguments.(*Store).stagePack()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47427 +0xb6
+  command-line-arguments.TestDF35SmallContextFallsBackWithoutMembers()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3_backlog_test148_focus_test.go:122 +0x7b4
+  testing.tRunner()
+      /workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      /workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2258 +0x38
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c000202178 by goroutine 18:
+  command-line-arguments.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3_backlog_test148_focus_test.go:109 +0x56
+  command-line-arguments.choosePackReference.func2.1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15143 +0x1ef
+  command-line-arguments.rgParallel.func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:124365 +0xa4
+
+Previous read at 0x00c000202178 by goroutine 17:
+  command-line-arguments.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3_backlog_test148_focus_test.go:111 +0xb0
+  command-line-arguments.choosePackReference.func2.1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15143 +0x1ef
+  command-line-arguments.rgParallel.func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:124365 +0xa4
+
+Goroutine 18 (running) created at:
+  command-line-arguments.rgParallel()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:124358 +0x158
+  command-line-arguments.choosePackReference.func2()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15140 +0x584
+  command-line-arguments.choosePackReference.func3()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15174 +0xb17
+  command-line-arguments.choosePackReference()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15195 +0x9a7
+  command-line-arguments.(*Store).stagePackWithin()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47485 +0xe2a
+  command-line-arguments.(*Store).stagePack()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47427 +0xb6
+  command-line-arguments.TestDF35SmallContextFallsBackWithoutMembers()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3_backlog_test148_focus_test.go:122 +0x7b4
+  testing.tRunner()
+      /workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      /workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2258 +0x38
+
+Goroutine 17 (running) created at:
+  command-line-arguments.rgParallel()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:124358 +0x158
+  command-line-arguments.choosePackReference.func2()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15140 +0x584
+  command-line-arguments.choosePackReference.func3()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15174 +0xb17
+  command-line-arguments.choosePackReference()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15195 +0x9a7
+  command-line-arguments.(*Store).stagePackWithin()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47485 +0xe2a
+  command-line-arguments.(*Store).stagePack()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47427 +0xb6
+  command-line-arguments.TestDF35SmallContextFallsBackWithoutMembers()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3_backlog_test148_focus_test.go:122 +0x7b4
+  testing.tRunner()
+      /workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      /workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2258 +0x38
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c000202178 by goroutine 17:
+  command-line-arguments.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3_backlog_test148_focus_test.go:109 +0x56
+  command-line-arguments.choosePackReference.func2.1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15143 +0x1ef
+  command-line-arguments.rgParallel.func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:124365 +0xa4
+
+Previous write at 0x00c000202178 by goroutine 18:
+  command-line-arguments.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3_backlog_test148_focus_test.go:109 +0x56
+  command-line-arguments.choosePackReference.func2.1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15143 +0x1ef
+  command-line-arguments.rgParallel.func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:124365 +0xa4
+
+Goroutine 17 (running) created at:
+  command-line-arguments.rgParallel()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:124358 +0x158
+  command-line-arguments.choosePackReference.func2()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15140 +0x584
+  command-line-arguments.choosePackReference.func3()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15174 +0xb17
+  command-line-arguments.choosePackReference()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15195 +0x9a7
+  command-line-arguments.(*Store).stagePackWithin()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47485 +0xe2a
+  command-line-arguments.(*Store).stagePack()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47427 +0xb6
+  command-line-arguments.TestDF35SmallContextFallsBackWithoutMembers()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3_backlog_test148_focus_test.go:122 +0x7b4
+  testing.tRunner()
+      /workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      /workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2258 +0x38
+
+Goroutine 18 (running) created at:
+  command-line-arguments.rgParallel()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:124358 +0x158
+  command-line-arguments.choosePackReference.func2()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15140 +0x584
+  command-line-arguments.choosePackReference.func3()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15174 +0xb17
+  command-line-arguments.choosePackReference()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:15195 +0x9a7
+  command-line-arguments.(*Store).stagePackWithin()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47485 +0xe2a
+  command-line-arguments.(*Store).stagePack()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47427 +0xb6
+  command-line-arguments.TestDF35SmallContextFallsBackWithoutMembers()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3_backlog_test148_focus_test.go:122 +0x7b4
+  testing.tRunner()
+      /workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      /workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2258 +0x38
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c000202178 by goroutine 25:
+  command-line-arguments.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3_backlog_test148_focus_test.go:109 +0x44
+  command-line-arguments.(*Store).stageRecordsParallel.func2.3()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47883 +0x2c2
+  command-line-arguments.parallelForState[go.shape.*uint8].func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:44796 +0x1cb
+
+Previous write at 0x00c000202178 by goroutine 26:
+  command-line-arguments.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3_backlog_test148_focus_test.go:109 +0x56
+  command-line-arguments.(*Store).stageRecordsParallel.func2.3()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47883 +0x2c2
+  command-line-arguments.parallelForState[go.shape.*uint8].func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:44796 +0x1cb
+
+Goroutine 25 (running) created at:
+  command-line-arguments.parallelForState[go.shape.*uint8]()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:44786 +0x125
+  command-line-arguments.(*Store).stageRecordsParallel.func2()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47862 +0x215
+  command-line-arguments.(*Store).stageRecordsParallel.func3.1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47914 +0x64
+
+Goroutine 26 (running) created at:
+  command-line-arguments.parallelForState[go.shape.*uint8]()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:44786 +0x125
+  command-line-arguments.(*Store).stageRecordsParallel.func2()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47862 +0x215
+  command-line-arguments.(*Store).stageRecordsParallel.func3.1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47914 +0x64
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c000202178 by goroutine 25:
+  command-line-arguments.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3_backlog_test148_focus_test.go:109 +0x56
+  command-line-arguments.(*Store).stageRecordsParallel.func2.3()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47883 +0x2c2
+  command-line-arguments.parallelForState[go.shape.*uint8].func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:44796 +0x1cb
+
+Previous write at 0x00c000202178 by goroutine 26:
+  command-line-arguments.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3_backlog_test148_focus_test.go:109 +0x56
+  command-line-arguments.(*Store).stageRecordsParallel.func2.3()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47883 +0x2c2
+  command-line-arguments.parallelForState[go.shape.*uint8].func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:44796 +0x1cb
+
+Goroutine 25 (running) created at:
+  command-line-arguments.parallelForState[go.shape.*uint8]()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:44786 +0x125
+  command-line-arguments.(*Store).stageRecordsParallel.func2()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47862 +0x215
+  command-line-arguments.(*Store).stageRecordsParallel.func3.1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47914 +0x64
+
+Goroutine 26 (running) created at:
+  command-line-arguments.parallelForState[go.shape.*uint8]()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:44786 +0x125
+  command-line-arguments.(*Store).stageRecordsParallel.func2()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47862 +0x215
+  command-line-arguments.(*Store).stageRecordsParallel.func3.1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47914 +0x64
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c000202178 by goroutine 26:
+  command-line-arguments.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3_backlog_test148_focus_test.go:111 +0xb0
+  command-line-arguments.(*Store).stageRecordsParallel.func2.3()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47883 +0x2c2
+  command-line-arguments.parallelForState[go.shape.*uint8].func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:44796 +0x1cb
+
+Previous write at 0x00c000202178 by goroutine 25:
+  command-line-arguments.TestDF35SmallContextFallsBackWithoutMembers.func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3_backlog_test148_focus_test.go:109 +0x56
+  command-line-arguments.(*Store).stageRecordsParallel.func2.3()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47883 +0x2c2
+  command-line-arguments.parallelForState[go.shape.*uint8].func1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:44796 +0x1cb
+
+Goroutine 26 (running) created at:
+  command-line-arguments.parallelForState[go.shape.*uint8]()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:44786 +0x125
+  command-line-arguments.(*Store).stageRecordsParallel.func2()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47862 +0x215
+  command-line-arguments.(*Store).stageRecordsParallel.func3.1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47914 +0x64
+
+Goroutine 25 (running) created at:
+  command-line-arguments.parallelForState[go.shape.*uint8]()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:44786 +0x125
+  command-line-arguments.(*Store).stageRecordsParallel.func2()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47862 +0x215
+  command-line-arguments.(*Store).stageRecordsParallel.func3.1()
+      /workspace/scratch/59970b1bf780/zeros3-recovery/test148/stock/zeros3.go:47914 +0x64
+==================
+    testing.go:1865: race detected during execution of test
+--- FAIL: TestDF35SmallContextFallsBackWithoutMembers (0.31s)
+=== RUN   TestDF35SmallContextFallsBackWithoutMembers
+--- PASS: TestDF35SmallContextFallsBackWithoutMembers (0.90s)
+=== RUN   TestDF35SmallContextFallsBackWithoutMembers
+--- PASS: TestDF35SmallContextFallsBackWithoutMembers (0.34s)
+FAIL

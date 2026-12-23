@@ -1,0 +1,132 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"errors"
+	"math/rand"
+	"os"
+	"testing"
+)
+
+type authLab struct {
+	t    testing.TB
+	dir  string
+	s    *Store
+	want map[string][]byte
+}
+
+func newAuthLab(t testing.TB) *authLab {
+	t.Helper()
+	l := &authLab{t: t, dir: t.TempDir(), want: map[string][]byte{}}
+	l.open()
+	if err := l.s.CreateBucket("b"); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { l.close() })
+	return l
+}
+
+func (l *authLab) open() {
+	l.t.Helper()
+	s, err := OpenStore(l.dir)
+	if err != nil {
+		l.t.Fatal(err)
+	}
+	l.s = s
+}
+
+func (l *authLab) close() {
+	if l.s != nil {
+		l.s.Close()
+		l.s = nil
+	}
+}
+
+func genRandomBytes(seed int64, n int) []byte {
+	r := rand.New(rand.NewSource(seed))
+	b := make([]byte, n)
+	_, _ = r.Read(b)
+	return b
+}
+
+func mustOK(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+func df35Batch(recs [][]byte) ([]compactCandidate, func([32]byte) ([]byte, error)) {
+	m := map[[32]byte][]byte{}
+	var batch []compactCandidate
+	for _, d := range recs {
+		sum := sha256.Sum256(d)
+		if _, dup := m[sum]; dup {
+			continue
+		}
+		m[sum] = d
+		batch = append(batch, compactCandidate{sum: sum, size: int64(len(d))})
+	}
+	return batch, func(sum [32]byte) ([]byte, error) {
+		if d, ok := m[sum]; ok {
+			return d, nil
+		}
+		return nil, os.ErrNotExist
+	}
+}
+
+func df35Codecs(entries []packEntry) (presets, contexts int) {
+	for _, e := range entries {
+		switch e.codec {
+		case packCodecPreset:
+			presets++
+		case packCodecPresetDict:
+			contexts++
+		}
+	}
+	return
+}
+
+func TestDF35SmallContextFallsBackWithoutMembers(t *testing.T) {
+	l := newAuthLab(t)
+	prefix := genRandomBytes(3510, 8192)
+	var recs [][]byte
+	for i := range 160 {
+		pos := (i * 97) % (len(prefix) - 2100)
+		recs = append(recs, append(bytes.Clone(prefix[pos:pos+2048]), byte(i), byte(i>>8), 35))
+	}
+	bigText := bytes.Repeat([]byte("large record outside the context "), 600)
+	recs = append(recs, bigText)
+	batch, read := df35Batch(recs)
+	small := 0
+	for _, c := range batch {
+		if c.size <= packPresetMaxRecord {
+			small++
+		}
+	}
+	calls := 0
+	failing := func(sum [32]byte) ([]byte, error) {
+		calls++
+		d, err := read(sum)
+		if calls > small && len(d) <= packPresetMaxRecord { // every sampling read succeeds
+			return nil, errors.New("injected unreadable member")
+		}
+		return d, err
+	}
+	var skipped int
+	skip := func(compactCandidate, error) error { skipped++; return nil }
+	comp := newPackCompressor()
+	if d := chooseSmallRecordContext(batch, read, comp); d == nil {
+		t.Fatal("fixture context did not pay")
+	}
+	staged, entries, err := l.s.stagePack(tierHot, batch, failing, skip, comp)
+	mustOK(t, err)
+	if p, c := df35Codecs(entries); p+c != 0 || len(entries) != 1 || entries[0].sha != sha256.Sum256(bigText) || skipped == 0 {
+		t.Fatalf("member-less context was not dropped: %d members, %d contexts, %d entries, %d skipped", p, c, len(entries), skipped)
+	}
+	if comp.noAutoPreset || comp.prefix != nil {
+		t.Fatal("fallback leaked its setting into the compressor")
+	}
+	_, err = l.s.publishPack(tierHot, staged, entries)
+	mustOK(t, err)
+}
