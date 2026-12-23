@@ -1,0 +1,52 @@
+=== RUN   TestBacklogAlign129
+=== RUN   TestBacklogAlign129/ersst-temporal
+    zeros3_backlog_align129_test.go:94: base=4194000 target=4194000 byte_equal=480/4096 quad_equal=321/4096 baseSHA=28bc92b5773821f408b90a279d628c075ca711cabb3affcea777623cd1945cd2 targetSHA=bb876489f2ee74e876842c30dafc9cd1a2e33b99242842f6159b01ba22bd3932 indexCPU=30.88ms wall=20.264673ms
+    zeros3_backlog_align129_test.go:94: aligned=false envelope=2297389 encodeCPU=341.898ms encodeWall=172.918068ms proofCPU=24.534ms rangeCPU=33.795ms envelopeSHA=c54f0dfd0c28c35b79fcdb54452d9fca078bd6b843e39724d70b0921cd8b795d
+    zeros3_backlog_align129_test.go:94: aligned=true envelope=2297786 encodeCPU=281.041ms encodeWall=144.884088ms proofCPU=19.598ms rangeCPU=33.435ms envelopeSHA=e68f42008902baeeef26b159e14b7ae1a34c341367c71d8852e05727f1ad0d4d
+    zeros3_backlog_align129_test.go:94: aligned=true envelope=2297786 encodeCPU=347.864ms encodeWall=177.718157ms proofCPU=21.022ms rangeCPU=29.763ms envelopeSHA=e68f42008902baeeef26b159e14b7ae1a34c341367c71d8852e05727f1ad0d4d
+    zeros3_backlog_align129_test.go:94: aligned=false envelope=2297389 encodeCPU=341.453ms encodeWall=174.717789ms proofCPU=22.035ms rangeCPU=31.636ms envelopeSHA=c54f0dfd0c28c35b79fcdb54452d9fca078bd6b843e39724d70b0921cd8b795d
+=== RUN   TestBacklogAlign129/ncep-temporal
+    zeros3_backlog_align129_test.go:94: base=3869000 target=3869000 byte_equal=702/4096 quad_equal=3/4096 baseSHA=f910099258673e4395397d41c0bbd9e46ac1c752de0863793e284e7d8e896012 targetSHA=4606706b7e421e652ffe845951fa75f7e83f16e20bf9456fc4ca6dc8480370ed indexCPU=23.538ms wall=14.972096ms
+    zeros3_backlog_align129_test.go:94: aligned=false envelope=2677746 encodeCPU=319.291ms encodeWall=168.801108ms proofCPU=24.363ms rangeCPU=54.332ms envelopeSHA=77fc4974557a8f0d0fe2b939ef90886beeaa648f938904bf6f0d7f157e0000f4
+    zeros3_backlog_align129_test.go:94: aligned=true envelope=2677746 encodeCPU=520.313ms encodeWall=278.509857ms proofCPU=23.581ms rangeCPU=43.04ms envelopeSHA=77fc4974557a8f0d0fe2b939ef90886beeaa648f938904bf6f0d7f157e0000f4
+    zeros3_backlog_align129_test.go:94: aligned=true envelope=2677746 encodeCPU=1.440975s encodeWall=753.25778ms proofCPU=24.237ms rangeCPU=43.272ms envelopeSHA=77fc4974557a8f0d0fe2b939ef90886beeaa648f938904bf6f0d7f157e0000f4
+    zeros3_backlog_align129_test.go:94: aligned=false envelope=2677746 encodeCPU=344.979ms encodeWall=185.203131ms proofCPU=24.062ms rangeCPU=42.476ms envelopeSHA=77fc4974557a8f0d0fe2b939ef90886beeaa648f938904bf6f0d7f157e0000f4
+=== RUN   TestBacklogAlign129/rasm-temporal
+    zeros3_backlog_align129_test.go:94: base=4193200 target=4193200 byte_equal=1371/4096 quad_equal=1269/4096 baseSHA=e1d415e6fb54dd320dbaa34378176a1eaa52431f7f94e9a11baef2153784ee93 targetSHA=7a9988b48d8a3b860c56a89eac82c48e6b4bafa4150d40b2fe4b0b1e21bc7431 indexCPU=32.226ms wall=20.476717ms
+    zeros3_backlog_align129_test.go:94: aligned=false envelope=1915418 encodeCPU=165.717ms encodeWall=85.450963ms proofCPU=18.168ms rangeCPU=25.924ms envelopeSHA=da797ca9d42ed12b9f720e1c75f998bc4e285bd325042e22c2664b8044072531
+    zeros3_backlog_align129_test.go:94: aligned=true envelope=1948585 encodeCPU=321.527ms encodeWall=162.338626ms proofCPU=17.742ms rangeCPU=31.222ms envelopeSHA=bff7c6e0b377813d760e7625a64ee03a2e34d7031b52b87b9a48fea0f9d66c58
+    zeros3_backlog_align129_test.go:94: aligned=true envelope=1948585 encodeCPU=238.233ms encodeWall=123.696568ms proofCPU=18.034ms rangeCPU=25.493ms envelopeSHA=bff7c6e0b377813d760e7625a64ee03a2e34d7031b52b87b9a48fea0f9d66c58
+    zeros3_backlog_align129_test.go:94: aligned=false envelope=1915418 encodeCPU=158.14ms encodeWall=83.368486ms proofCPU=22.143ms rangeCPU=25.754ms envelopeSHA=da797ca9d42ed12b9f720e1c75f998bc4e285bd325042e22c2664b8044072531
+=== RUN   TestBacklogAlign129/actual-go-source
+    zeros3_backlog_align129_test.go:94: base=5574809 target=5825365 byte_equal=181/4096 quad_equal=2/4096 baseSHA=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e targetSHA=d99faaf941f7eba01e49c92c492ff841d600969bf257c5dcc057abae0d9af92a indexCPU=20.859ms wall=13.222843ms
+    zeros3_backlog_align129_test.go:94: aligned=false envelope=119485 encodeCPU=53.219ms encodeWall=27.155956ms proofCPU=13.802ms rangeCPU=10.515ms envelopeSHA=e4936f867ffe0ffc8f3690a4727e59fa301a1be2bb8a522fdbd3fdf4c4532f4e
+    zeros3_backlog_align129_test.go:94: aligned=true envelope=119485 encodeCPU=52.28ms encodeWall=26.592726ms proofCPU=14.677ms rangeCPU=7.232ms envelopeSHA=e4936f867ffe0ffc8f3690a4727e59fa301a1be2bb8a522fdbd3fdf4c4532f4e
+    zeros3_backlog_align129_test.go:94: aligned=true envelope=119485 encodeCPU=52.048ms encodeWall=26.462239ms proofCPU=13.42ms rangeCPU=15.645ms envelopeSHA=e4936f867ffe0ffc8f3690a4727e59fa301a1be2bb8a522fdbd3fdf4c4532f4e
+    zeros3_backlog_align129_test.go:94: aligned=false envelope=119485 encodeCPU=57.371ms encodeWall=29.624186ms proofCPU=18.048ms rangeCPU=9.603ms envelopeSHA=e4936f867ffe0ffc8f3690a4727e59fa301a1be2bb8a522fdbd3fdf4c4532f4e
+=== RUN   TestBacklogAlign129/actual-large-elf
+    zeros3_backlog_align129_test.go:94: base=34354520 target=35370624 byte_equal=289/4096 quad_equal=63/4096 baseSHA=255ac7c88cc89b7be3200d7c644f7b88bae630a821bcc6fe73eef066af9f0044 targetSHA=d855426db61c0c268372fb3cce14c5ea10ce1acae1dd8720fab18eef3938ec4b indexCPU=121.964ms wall=74.89401ms
+    zeros3_backlog_align129_test.go:94: aligned=false envelope=11296480 encodeCPU=2.275587s encodeWall=1.115710731s proofCPU=115.489ms rangeCPU=20.433ms envelopeSHA=e434d405c5a0425548f1c685723b72dd5d53c6a913b437f4572868a5af0f982d
+    zeros3_backlog_align129_test.go:94: aligned=true envelope=11293960 encodeCPU=1.741654s encodeWall=875.773539ms proofCPU=108.369ms rangeCPU=16.782ms envelopeSHA=edb1fd10124409631f86886ddc9862e9cd0dae881a04a2641934d2e9724c6643
+    zeros3_backlog_align129_test.go:94: aligned=true envelope=11293960 encodeCPU=2.645867s encodeWall=1.311982381s proofCPU=107.192ms rangeCPU=13.709ms envelopeSHA=edb1fd10124409631f86886ddc9862e9cd0dae881a04a2641934d2e9724c6643
+    zeros3_backlog_align129_test.go:94: aligned=false envelope=11296480 encodeCPU=1.22589s encodeWall=625.261219ms proofCPU=121.834ms rangeCPU=16.416ms envelopeSHA=e434d405c5a0425548f1c685723b72dd5d53c6a913b437f4572868a5af0f982d
+=== RUN   TestBacklogAlign129/controlled-dense-scientific
+    zeros3_backlog_align129_test.go:107: base=4194000 target=4194000 byte_equal=3742/4096 quad_equal=3487/4096 baseSHA=28bc92b5773821f408b90a279d628c075ca711cabb3affcea777623cd1945cd2 targetSHA=4d8e6c591e9031b6d70ff1f91febffc6e0e9e0519886a4d72b54fe463301e431 indexCPU=30.894ms wall=19.822857ms
+    zeros3_backlog_align129_test.go:107: aligned=false envelope=457450 encodeCPU=168.73ms encodeWall=85.516976ms proofCPU=22.82ms rangeCPU=27.16ms envelopeSHA=2e91d0924325b4ffafd783f2d5d4781ac01cd97a7c06fba7120a18ef70da7b59
+    zeros3_backlog_align129_test.go:107: aligned=true envelope=457306 encodeCPU=172.453ms encodeWall=88.456602ms proofCPU=17.683ms rangeCPU=28.164ms envelopeSHA=7fe1e53d6beb99cadb381bd6783eb6124423f0010684fc3b0e98ba8a9c7181f8
+    zeros3_backlog_align129_test.go:107: aligned=true envelope=457306 encodeCPU=162.349ms encodeWall=83.863167ms proofCPU=21.27ms rangeCPU=27.08ms envelopeSHA=7fe1e53d6beb99cadb381bd6783eb6124423f0010684fc3b0e98ba8a9c7181f8
+    zeros3_backlog_align129_test.go:107: aligned=false envelope=457450 encodeCPU=168.42ms encodeWall=86.086962ms proofCPU=17.751ms rangeCPU=30.291ms envelopeSHA=2e91d0924325b4ffafd783f2d5d4781ac01cd97a7c06fba7120a18ef70da7b59
+=== RUN   TestBacklogAlign129/controlled-shifted-scientific
+    zeros3_backlog_align129_test.go:113: base=4193200 target=4193200 byte_equal=1468/4096 quad_equal=1334/4096 baseSHA=e1d415e6fb54dd320dbaa34378176a1eaa52431f7f94e9a11baef2153784ee93 targetSHA=1b56c574fde0c99dbab5fcd80b6d588f6b8838d890991e554947063c54b33147 indexCPU=30.391ms wall=17.824336ms
+    zeros3_backlog_align129_test.go:113: aligned=false envelope=709 encodeCPU=6.834ms encodeWall=3.910886ms proofCPU=9.64ms rangeCPU=8.532ms envelopeSHA=93decf7a92a963d947a96dcd7ff18379caa9a4a91a641e2d34f70168c95c078b
+    zeros3_backlog_align129_test.go:113: aligned=true envelope=700 encodeCPU=6.627ms encodeWall=3.892587ms proofCPU=9.052ms rangeCPU=6.258ms envelopeSHA=06a506eec0facc91d6af6922cf1dac516af9eadefb4204c06f939fb98c7d1c2e
+    zeros3_backlog_align129_test.go:113: aligned=true envelope=700 encodeCPU=6.709ms encodeWall=3.90767ms proofCPU=7.542ms rangeCPU=10.065ms envelopeSHA=06a506eec0facc91d6af6922cf1dac516af9eadefb4204c06f939fb98c7d1c2e
+    zeros3_backlog_align129_test.go:113: aligned=false envelope=709 encodeCPU=6.638ms encodeWall=3.883504ms proofCPU=7.754ms rangeCPU=5.909ms envelopeSHA=93decf7a92a963d947a96dcd7ff18379caa9a4a91a641e2d34f70168c95c078b
+--- PASS: TestBacklogAlign129 (8.91s)
+    --- PASS: TestBacklogAlign129/ersst-temporal (0.91s)
+    --- PASS: TestBacklogAlign129/ncep-temporal (1.69s)
+    --- PASS: TestBacklogAlign129/rasm-temporal (0.66s)
+    --- PASS: TestBacklogAlign129/actual-go-source (0.24s)
+    --- PASS: TestBacklogAlign129/actual-large-elf (4.76s)
+    --- PASS: TestBacklogAlign129/controlled-dense-scientific (0.56s)
+    --- PASS: TestBacklogAlign129/controlled-shifted-scientific (0.10s)
+PASS
