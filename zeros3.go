@@ -25723,6 +25723,7 @@ type Store struct {
 	// DF143: append continuation states, append ids in progress, and how often an append reread its base or rewrote it.
 	appendStates                  appendStateCache
 	appendIDs                     sync.Map
+	lanes                         appendLanes
 	appendRereads, appendRewrites atomic.Int64
 	// DF78 background prefix digests (mpPrefix): started under mu while
 	// prefixClosed is false; Close sets it under mu and waits.
@@ -37182,6 +37183,9 @@ func (srv *Server) handlePutObject(w http.ResponseWriter, r *http.Request, bucke
 //     Then the append reads that body and writes the object's chunks again.
 //   - A retry whose first reply was lost finds its own append when both carried
 //     the same X-Zeros3-Append-Id (appendIdentity).
+//   - Small appends of one object pass through its lane (DF147): while one root is
+//     being published, those that follow it directly are collected, and the next
+//     root holds all of them. Each is answered as if it had been published alone.
 // =============================================================================
 
 const (
@@ -37192,7 +37196,17 @@ const (
 	appendBufferedBytes = 1 << 20 // a body below this is appended from memory
 	appendStateEntries  = 4096    // states kept (about 300 bytes each)
 	appendIDMax         = 128     // bytes of X-Zeros3-Append-Id
+
+	// X-Zeros3-Append-After: OFFSET ID names the append that this one directly
+	// follows. It may arrive before that append is applied and then waits for it.
+	appendAfterHeader = "X-Zeros3-Append-After"
+	appendWindow      = 64       // appends of one object that may be under way (announced)
+	appendLaneQueue   = 256      // appends waiting in one lane
+	appendHeldBytes   = 64 << 20 // bodies held in all lanes without an ingest slot
 )
+
+// appendAfterWait bounds how long an append waits for the one it follows. A variable for tests.
+var appendAfterWait = 10 * time.Second
 
 var (
 	// errRootExtends is returned by a commit check to accept a commit whose root
@@ -37468,12 +37482,15 @@ type appendRequest struct {
 	bucket, key string
 	off         int64
 	id          string // X-Zeros3-Append-Id, or ""
+	afterOff    int64  // X-Zeros3-Append-After, when afterID is set
+	afterID     string
+	gone        <-chan struct{} // closed when the client left (nil: never)
 	cond        putCondition
 	check       payloadCheck
 	size        int64 // declared body length, < 0 when unknown
 	contentType string
 	metadata    map[string]string
-	staged      func() // called once the body is staged and only its commit is left
+	staged      func() // gives up the ingest slot once the body is in memory (may be nil)
 }
 
 func (srv *Server) handleAppendObject(w http.ResponseWriter, r *http.Request, bucket, key string, check payloadCheck, cond putCondition, offText []string) {
@@ -37490,6 +37507,15 @@ func (srv *Server) handleAppendObject(w http.ResponseWriter, r *http.Request, bu
 			writeS3Error(w, "InvalidArgument", fmt.Sprintf("%s must be one value of 1 to %d bytes", appendIDHeader, appendIDMax), resource)
 			return
 		}
+	}
+	if v := r.Header.Values(appendAfterHeader); len(v) > 0 {
+		at, id, ok := strings.Cut(v[0], " ")
+		n, err := strconv.ParseInt(at, 10, 64)
+		if len(v) != 1 || !ok || err != nil || at != strconv.FormatInt(n, 10) || n < 0 || n >= off || id == "" || len(id) > appendIDMax || req.id == "" {
+			writeS3Error(w, "InvalidArgument", appendAfterHeader+" must be the lower offset and the id of one append, on an append that has an id", resource)
+			return
+		}
+		req.afterOff, req.afterID, req.gone = n, id, r.Context().Done()
 	}
 	for name, vals := range r.Header {
 		if lower := strings.ToLower(name); strings.HasPrefix(lower, "x-amz-meta-") && len(vals) > 0 {
@@ -37538,9 +37564,17 @@ func (srv *Server) handleNativeAppend(w http.ResponseWriter, r *http.Request, ra
 	srv.handleAppendObject(w, r, bucket, key, check, cond, off)
 }
 
-// appendRequestBody admits the body as ingestRequestBody does and appends it.
+// appendRequestBody admits the body as ingestRequestBody does and appends it. An
+// append from memory gives its slot up before it waits for the commit, as a PUT
+// does: slots bound buffers, and must not bound how many appends share a barrier.
 func (srv *Server) appendRequestBody(r *http.Request, body io.Reader, req appendRequest) (*objectEntry, error) {
 	s := srv.store
+	if req.afterID != "" && !req.small() {
+		// A streamed append is not collected with others: it waits for its turn first, without a slot.
+		if err := s.appendTurn(req); err != nil {
+			return nil, err
+		}
+	}
 	release, err := s.ingestSlots.acquire(r.Context())
 	if err != nil {
 		return nil, err
@@ -37556,19 +37590,67 @@ func (srv *Server) appendRequestBody(r *http.Request, body io.Reader, req append
 	return s.appendObject(req, bodyReader{adm.wrap(body)})
 }
 
+// small reports whether the body is appended from memory.
+func (req *appendRequest) small() bool { return req.size >= 0 && req.size < appendBufferedBytes }
+
+// appendDigests hashes a body for the claims made about it.
+type appendDigests struct {
+	check    payloadCheck
+	sha, md5 hash.Hash // nil: not claimed
+	ck       hash.Hash
+}
+
+func newAppendDigests(check payloadCheck) (d appendDigests, ws []io.Writer) {
+	d.check = check
+	if check.sha256 != "" || check.algo == checksumSHA256 {
+		d.sha = sha256.New()
+		ws = append(ws, d.sha)
+	}
+	if check.md5 != nil {
+		d.md5 = md5.New() //nolint:gosec // Content-MD5 check
+		ws = append(ws, d.md5)
+	}
+	if ck := check.checksumHash(true); ck != nil {
+		d.ck = ck
+		ws = append(ws, ck)
+	}
+	return d, ws
+}
+
+func (d *appendDigests) verify() (sum [32]byte, err error) {
+	var m [md5.Size]byte
+	if d.sha != nil {
+		d.sha.Sum(sum[:0])
+	}
+	if d.md5 != nil {
+		d.md5.Sum(m[:0])
+	}
+	return sum, d.check.verify(sum, m, d.check.checksumSum(d.ck, sum))
+}
+
+// appendBase is the object an append extends; cur and sm are nil when it is absent.
+func (s *Store) appendBase(bucket, key string) (cur *objectEntry, sm *servedManifest, err error) {
+	cur, sm, err = s.headServed(bucket, key)
+	if errors.Is(err, errNoSuchKey) {
+		return nil, nil, nil
+	}
+	if err == nil && sm.sha != cur.manifestSHA256 {
+		c := *sm // a manifest served without its digest
+		c.sha = cur.manifestSHA256
+		sm = &c
+	}
+	return cur, sm, err
+}
+
 // appendObject adds body after the object's first req.off bytes, which must be all of them.
 func (s *Store) appendObject(req appendRequest, body io.Reader) (*objectEntry, error) {
-	cur, sm, err := s.headServed(req.bucket, req.key)
-	if errors.Is(err, errNoSuchKey) {
-		cur, sm, err = nil, nil, nil
-	}
+	cur, sm, err := s.appendBase(req.bucket, req.key)
 	if err != nil {
 		return nil, err
 	}
 	var size int64
-	var baseSHA [32]byte
 	if cur != nil {
-		size, baseSHA = cur.size, cur.manifestSHA256
+		size = cur.size
 	}
 	var tail [8]byte
 	if req.id != "" {
@@ -37582,7 +37664,16 @@ func (s *Store) appendObject(req appendRequest, body io.Reader) (*objectEntry, e
 			return s.appendReplay(req, body, cur, sm)
 		}
 	}
-	if req.off != size || size > math.MaxInt64-max(req.size, maxStreamedBodySize) {
+	ahead := req.off > size && req.afterID != "" && req.small()
+	if req.off != size && !ahead || req.off > math.MaxInt64-max(req.size, maxStreamedBodySize) {
+		return nil, errInvalidWriteOffset
+	}
+	dig, ws := newAppendDigests(req.check)
+	if req.small() {
+		return s.appendSmall(req, tail, ahead, dig, io.TeeReader(body, io.MultiWriter(ws...)))
+	}
+	defer s.lanes.kick(nsKey(req.bucket, req.key))
+	if !req.follows(cur) {
 		return nil, errInvalidWriteOffset
 	}
 	if !req.cond.isZero() {
@@ -37590,40 +37681,50 @@ func (s *Store) appendObject(req appendRequest, body io.Reader) (*objectEntry, e
 			return nil, err
 		}
 	}
-	if sm != nil && sm.sha != baseSHA {
-		c := *sm // a manifest served without its digest
-		c.sha = baseSHA
-		sm = &c
+	return s.extendObject(cur, sm, []*appendMember{{req: req, tail: tail}}, body, ws, &dig)
+}
+
+// follows reports whether the object is what req's X-Zeros3-Append-After names.
+func (req *appendRequest) follows(cur *objectEntry) bool {
+	return req.afterID == "" || cur != nil && appendUUIDMatches(cur.manifestUUID, appendIdentity(req.bucket, req.key, req.afterID, req.afterOff))
+}
+
+// extendObject publishes the object cur with the members' bodies after it: the
+// checked bodies of small members, or the one streamed body, whose digests are then
+// checked before the commit. The members' answers are their own prefixes of the new root.
+func (s *Store) extendObject(cur *objectEntry, sm *servedManifest, members []*appendMember, body io.Reader, ws []io.Writer, dig *appendDigests) (*objectEntry, error) {
+	first, last := &members[0].req, members[len(members)-1]
+	var size int64
+	var baseSHA [32]byte
+	if cur != nil {
+		size, baseSHA = cur.size, cur.manifestSHA256
 	}
 	st, objSHA, objMD5, err := s.appendStateOf(sm)
 	if err != nil {
 		return nil, err
 	}
-	// Digests of the body alone, for the request's claims.
-	var bodySHA, bodyMD5 hash.Hash
-	ws := []io.Writer{objSHA, objMD5}
-	if req.check.sha256 != "" || req.check.algo == checksumSHA256 {
-		bodySHA = sha256.New()
-		ws = append(ws, bodySHA)
-	}
-	if req.check.md5 != nil {
-		bodyMD5 = md5.New() //nolint:gosec // Content-MD5 check
-		ws = append(ws, bodyMD5)
-	}
-	ck := req.check.checksumHash(true)
-	if ck != nil {
-		ws = append(ws, ck)
-	}
-	body = io.TeeReader(body, io.MultiWriter(ws...))
-	verify := func() (sum [32]byte, err error) {
-		var m [md5.Size]byte
-		if bodySHA != nil {
-			bodySHA.Sum(sum[:0])
+	total := first.size // of the bytes added; < 0 when unknown
+	var data []byte
+	if body == nil {
+		data, total = members[0].data, 0
+		if len(members) > 1 {
+			for _, m := range members {
+				total += int64(len(m.data))
+			}
+			data = make([]byte, 0, total)
 		}
-		if bodyMD5 != nil {
-			bodyMD5.Sum(m[:0])
+		for _, m := range members {
+			if len(members) > 1 {
+				data = append(data, m.data...)
+			}
+			objMD5.Write(m.data)
+			m.etag = hex.EncodeToString(objMD5.Sum(nil))
 		}
-		return sum, req.check.verify(sum, m, req.check.checksumSum(ck, sum))
+		total = int64(len(data))
+		if total == 0 && cur != nil {
+			return cur, nil // nothing to add: the object is already the result
+		}
+		objSHA.Write(data)
 	}
 
 	refs := []chunkRef{}
@@ -37638,37 +37739,16 @@ func (s *Store) appendObject(req appendRequest, body io.Reader) (*objectEntry, e
 	if sm != nil {
 		pieces = sm.chunkCount() - st.stable
 	}
-	var added int64
+	added := total
 	present := sm == nil || s.appendKept(sm, sm.chunkCount())
-	if buffered := req.size >= 0 && req.size < appendBufferedBytes; buffered && !st.rechunk && present {
-		data := make([]byte, req.size)
-		if _, err := io.ReadFull(body, data); err != nil {
-			if err == io.ErrUnexpectedEOF || err == io.EOF {
-				err = &bodyReadError{io.ErrUnexpectedEOF}
-			}
-			return nil, err
-		}
-		if _, err := body.Read(make([]byte, 1)); err != io.EOF { // checks the chunk signatures and trailer of an aws-chunked body
-			if err == nil {
-				err = &bodyReadError{errors.New("body longer than its declared length")}
-			}
-			return nil, err
-		}
-		sum, err := verify()
-		if err != nil {
-			return nil, err
-		}
-		if req.size == 0 && cur != nil {
-			return cur, nil // nothing to add: the object is already the result
-		}
-		added = req.size
-		sink := s.newArrivalSink(max(1, size-sm.startOrZero(st.stable)+req.size))
+	if body == nil && !st.rechunk && present {
+		sink := s.newArrivalSink(max(1, size-sm.startOrZero(st.stable)+total))
 		defer func() {
 			if sink != nil {
 				sink.Abort()
 			}
 		}()
-		if err := s.appendChunks(sink, sm, &st, data, sum, bodySHA != nil, pieces, keep, &refs); err != nil {
+		if err := s.appendChunks(sink, sm, &st, data, last.sum, len(members) == 1 && last.haveSum, pieces, keep, &refs); err != nil {
 			return nil, err
 		}
 		if k, ok := sink.(*segSink); ok {
@@ -37682,22 +37762,27 @@ func (s *Store) appendObject(req appendRequest, body io.Reader) (*objectEntry, e
 			st.stable = 0
 			s.appendRewrites.Add(1)
 		}
+		src := io.Reader(bytes.NewReader(data))
+		if body != nil {
+			src = io.TeeReader(body, io.MultiWriter(append(ws, objSHA, objMD5)...))
+		}
 		from := sm.startOrZero(st.stable)
-		src, total := body, int64(-1)
-		if req.size >= 0 {
-			total = size - from + req.size
+		if total >= 0 {
+			total += size - from
 		}
 		if from < size {
 			rd := s.openServedReader(sm, byteRange{from, size - 1})
 			defer rd.close()
-			src = io.MultiReader(&objectReaderIO{rd: rd}, body)
+			src = io.MultiReader(&objectReaderIO{rd: rd}, src)
 		}
 		if ing, err = s.ingestStream(src, false, ingestOptions{size: total, overlapFlush: true}); err != nil {
 			return nil, err
 		}
-		if _, err := verify(); err != nil {
-			ing.finishIngest() // join the running publication; its chunks stay unreachable
-			return nil, err
+		if body != nil {
+			if _, err := dig.verify(); err != nil {
+				ing.finishIngest() // join the running publication; its chunks stay unreachable
+				return nil, err
+			}
 		}
 		if added = from + ing.size - size; added < 0 {
 			ing.finishIngest()
@@ -37717,26 +37802,19 @@ func (s *Store) appendObject(req appendRequest, body io.Reader) (*objectEntry, e
 	}
 	var osum [32]byte
 	objSHA.Sum(osum[:0])
-	man := buildManifestV1FromRefs(refs, size+added, osum, hex.EncodeToString(objMD5.Sum(nil)), req.contentType, req.metadata)
+	man := buildManifestV1FromRefs(refs, size+added, osum, hex.EncodeToString(objMD5.Sum(nil)), first.contentType, first.metadata)
 	if sm != nil {
 		man.ContentType, man.Metadata = sm.man.ContentType, sm.man.Metadata
 	}
-	if req.id != "" {
-		man.ManifestUUID = appendUUID(tail)
+	if last.req.id != "" {
+		man.ManifestUUID = appendUUID(last.tail)
 		man.VersionID = man.ManifestUUID
 	}
-	if req.staged != nil && ing.seg != nil {
-		req.staged()
-	}
-	entry, _, err := s.publish(publicationIntent{bucket: req.bucket, key: req.key, man: man, ingested: &ing, check: func(now *objectEntry, exists bool) error {
+	entry, _, err := s.publish(publicationIntent{bucket: first.bucket, key: first.key, man: man, ingested: &ing, check: func(now *objectEntry, exists bool) error {
 		if exists != (cur != nil) || exists && now.manifestSHA256 != baseSHA {
 			return errInvalidWriteOffset
 		}
-		if !req.cond.isZero() {
-			if err := req.cond.check(now, exists); err != nil {
-				return err
-			}
-		}
+		// The same root: the members' own preconditions still hold.
 		if exists {
 			return errRootExtends
 		}
@@ -37750,6 +37828,298 @@ func (s *Store) appendObject(req appendRequest, body io.Reader) (*objectEntry, e
 	// The next append reads this root: serve it the manifest just written instead of loading and parsing it.
 	s.mcache.get(entry.manifestSHA256, entry.manifestUUID, func() (*servedManifest, error) { return newServedManifest(man, entry.manifestSHA256) })
 	return entry, nil
+}
+
+// appendMember is one small append on its way through its object's lane.
+type appendMember struct {
+	req     appendRequest
+	tail    [8]byte // its identity, when it has an id
+	data    []byte  // the checked body
+	sum     [32]byte
+	haveSum bool
+	etag    string // of the object that ends with this append
+	turn    bool   // takes no part in a root: returns once it may start (appendTurn)
+
+	// Guarded by appendLanes.mu.
+	lead, taken, done bool
+	wake              chan struct{}
+	entry             *objectEntry
+	err               error
+}
+
+func (m *appendMember) end() int64 { return m.req.off + int64(len(m.data)) }
+
+func (m *appendMember) signal() {
+	select {
+	case m.wake <- struct{}{}:
+	default:
+	}
+}
+
+// appendLane collects the appends of one object. One member leads: it publishes one
+// root for the longest run of appends that continue the object, answers them, and
+// passes the lead on. There is no timer: a run is what arrived during the last commit.
+type appendLane struct {
+	q       []*appendMember
+	leading bool
+	again   bool // the object changed outside the lane since the leader read it
+}
+
+type appendLanes struct {
+	mu     sync.Mutex
+	m      map[string]*appendLane
+	held   atomic.Int64 // bytes of bodies held without an ingest slot
+	joined atomic.Int64 // appends that shared the root of an earlier one
+}
+
+// kick makes a lane look at its object again, which something else changed.
+func (ls *appendLanes) kick(ck string) {
+	ls.mu.Lock()
+	defer ls.mu.Unlock()
+	if l := ls.m[ck]; l != nil {
+		if l.leading {
+			l.again = true
+		} else if len(l.q) > 0 {
+			l.pass()
+		}
+	}
+}
+
+// pass hands the lead to the first member. ls.mu is held.
+func (l *appendLane) pass() {
+	l.leading = true
+	l.q[0].lead = true
+	l.q[0].signal()
+}
+
+// appendSmall reads and checks the body of an append and takes it through the lane.
+func (s *Store) appendSmall(req appendRequest, tail [8]byte, ahead bool, dig appendDigests, body io.Reader) (*objectEntry, error) {
+	m := &appendMember{req: req, tail: tail, data: make([]byte, req.size)}
+	if _, err := io.ReadFull(body, m.data); err != nil {
+		if err == io.ErrUnexpectedEOF || err == io.EOF {
+			err = &bodyReadError{io.ErrUnexpectedEOF}
+		}
+		return nil, err
+	}
+	if _, err := body.Read(make([]byte, 1)); err != io.EOF { // checks the chunk signatures and trailer of an aws-chunked body
+		if err == nil {
+			err = &bodyReadError{errors.New("body longer than its declared length")}
+		}
+		return nil, err
+	}
+	var err error
+	if m.sum, err = dig.verify(); err != nil {
+		return nil, err
+	}
+	m.haveSum = dig.sha != nil
+	// The slot goes back unless the lanes hold too much. An append that may start now can keep
+	// it, because no leader needs one; one that waits for another append must not, and may use
+	// only half of the bytes, so that the append it waits for is never held up by it.
+	limit := int64(appendHeldBytes)
+	if ahead {
+		limit /= 2
+	}
+	if s.lanes.held.Add(req.size) <= limit {
+		if req.staged != nil {
+			req.staged()
+		}
+	} else if ahead {
+		s.lanes.held.Add(-req.size)
+		return nil, errSlowDown
+	}
+	defer s.lanes.held.Add(-req.size)
+	return s.laneAppend(m)
+}
+
+// appendTurn returns once the append that req follows is applied and nothing in the
+// lane comes before req.
+func (s *Store) appendTurn(req appendRequest) error {
+	if cur, err := s.lookupObject(req.bucket, req.key); err == nil && req.off <= cur.size {
+		return nil // appendObject decides
+	} else if err != nil && !errors.Is(err, errNoSuchKey) {
+		return err
+	}
+	_, err := s.laneAppend(&appendMember{req: req, turn: true})
+	return err
+}
+
+func (s *Store) laneAppend(m *appendMember) (*objectEntry, error) {
+	ls, ck := &s.lanes, nsKey(m.req.bucket, m.req.key)
+	m.wake = make(chan struct{}, 1)
+	ls.mu.Lock()
+	l := ls.m[ck]
+	if l == nil {
+		if ls.m == nil {
+			ls.m = map[string]*appendLane{}
+		}
+		l = &appendLane{}
+		ls.m[ck] = l
+	}
+	if len(l.q) >= appendLaneQueue {
+		ls.mu.Unlock()
+		return nil, errSlowDown
+	}
+	l.q = append(l.q, m)
+	if !l.leading {
+		l.leading, m.lead = true, true
+	}
+	var late <-chan time.Time
+	if m.req.afterID != "" {
+		t := time.NewTimer(appendAfterWait)
+		defer t.Stop()
+		late = t.C
+	}
+	gone, quit := m.req.gone, false
+	for {
+		// ls.mu is held.
+		switch {
+		case m.done:
+			ls.mu.Unlock()
+			return m.entry, m.err
+		case m.lead:
+			m.lead = false
+			ls.mu.Unlock()
+			s.leadAppends(ck, l, m)
+			ls.mu.Lock()
+			continue
+		case quit && !m.taken:
+			l.q = slices.DeleteFunc(l.q, func(o *appendMember) bool { return o == m })
+			if len(l.q) == 0 && !l.leading {
+				delete(ls.m, ck)
+			}
+			ls.mu.Unlock()
+			return nil, errInvalidWriteOffset
+		}
+		ls.mu.Unlock()
+		select {
+		case <-m.wake:
+		case <-late:
+			late, quit = nil, true
+		case <-gone:
+			gone, quit = nil, true
+		}
+		ls.mu.Lock()
+	}
+}
+
+// next takes from the queue the run that continues the object cur, and answers the
+// appends that no longer can. ls.mu is held.
+func (l *appendLane) next(cur *objectEntry) (run []*appendMember) {
+	var size int64
+	if cur != nil {
+		size = cur.size
+	}
+	// By offset; of several at one offset the first to arrive goes first.
+	slices.SortStableFunc(l.q, func(a, b *appendMember) int { return cmp.Compare(a.req.off, b.req.off) })
+	at, bytes, open := size, 0, true
+	l.q = slices.DeleteFunc(l.q, func(m *appendMember) bool {
+		refuse := func(err error) bool {
+			m.done, m.err = true, err
+			m.signal()
+			return true
+		}
+		switch {
+		case m.req.off < size || m.req.off > size && m.req.afterID == "":
+			return refuse(errInvalidWriteOffset)
+		case m.req.off != at || !open:
+			return false // waits, or lost its offset to a member of this run
+		}
+		if len(run) == 0 {
+			if !m.req.follows(cur) {
+				return refuse(errInvalidWriteOffset)
+			}
+			if !m.req.cond.isZero() {
+				if err := m.req.cond.check(cur, cur != nil); err != nil {
+					return refuse(err)
+				}
+			}
+		} else {
+			// A precondition is about the object as it is: it is decided at the head of a run.
+			if m.turn || !m.req.cond.isZero() || bytes+len(m.data) > appendBufferedBytes {
+				open = false
+				return false
+			}
+			prev := run[len(run)-1]
+			if m.req.afterID == "" || prev.req.id == "" || appendIdentity(m.req.bucket, m.req.key, m.req.afterID, m.req.afterOff) != prev.tail {
+				return refuse(errInvalidWriteOffset)
+			}
+		}
+		m.taken = true
+		run = append(run, m)
+		at, bytes, open = m.end(), bytes+len(m.data), !m.turn
+		return true
+	})
+	return run
+}
+
+// leadAppends publishes one run of m's lane, if one can start, and passes the lead on.
+func (s *Store) leadAppends(ck string, l *appendLane, m *appendMember) {
+	ls := &s.lanes
+	var run []*appendMember
+	for {
+		ls.mu.Lock()
+		l.again = false
+		ls.mu.Unlock()
+		cur, sm, err := s.appendBase(m.req.bucket, m.req.key)
+		ls.mu.Lock()
+		if err != nil {
+			run, l.q = l.q, nil
+			s.settleRun(ck, l, run, nil, err)
+			return
+		}
+		if run = l.next(cur); len(run) > 0 {
+			ls.mu.Unlock()
+			if run[0].turn {
+				ls.mu.Lock()
+				s.settleRun(ck, l, run, nil, nil)
+				return
+			}
+			s.publishRun(ck, l, run, cur, sm)
+			return
+		}
+		if !l.again {
+			// Whoever is left waits for an append that is not here: the next to come leads.
+			l.leading = false
+			if len(l.q) == 0 {
+				delete(ls.m, ck)
+			}
+			ls.mu.Unlock()
+			return
+		}
+		ls.mu.Unlock()
+	}
+}
+
+func (s *Store) publishRun(ck string, l *appendLane, run []*appendMember, cur *objectEntry, sm *servedManifest) {
+	var entry *objectEntry
+	err := errors.New("append interrupted by a panic")
+	defer func() {
+		s.lanes.mu.Lock()
+		s.settleRun(ck, l, run, entry, err)
+	}()
+	if entry, err = s.extendObject(cur, sm, run, nil, nil, nil); err == nil {
+		s.lanes.joined.Add(int64(len(run) - 1))
+	}
+}
+
+// settleRun answers run and passes the lead on. lanes.mu is held, and released here.
+func (s *Store) settleRun(ck string, l *appendLane, run []*appendMember, entry *objectEntry, err error) {
+	defer s.lanes.mu.Unlock()
+	for i, m := range run {
+		m.done, m.taken, m.err = true, true, err
+		if m.entry = entry; entry != nil && i < len(run)-1 {
+			e := *entry // this append's own prefix of the root it shares
+			e.size, e.etag = m.end(), m.etag
+			m.entry = &e
+		}
+		m.signal()
+	}
+	if l.again = false; len(l.q) > 0 {
+		l.pass()
+		return
+	}
+	l.leading = false
+	delete(s.lanes.m, ck)
 }
 
 // startOrZero is start for a manifest that may not exist.
@@ -57842,6 +58212,20 @@ type appendClient struct {
 	etag string // and ETag; "" while it does not exist
 	run  string // random prefix of this run's append ids
 	n    int64
+	// window is how many appends the server takes ahead of their turn (0: none).
+	window int
+	last   *appendPart // the append that made the object what size and etag say, if one of this run did
+}
+
+// appendPart is one append of a run.
+type appendPart struct {
+	off  int64
+	id   string
+	b    []byte
+	h    map[string]string
+	etag string
+	err  error
+	done bool // its goroutine has ended
 }
 
 // newAppendClient requires a server that announces appends and finds where the object ends.
@@ -57853,7 +58237,7 @@ func newAppendClient(ctx context.Context, cfg syncClientConfig) (*appendClient, 
 	if !d.AppendWriteOffset {
 		return nil, errors.New("the server does not announce appends (append_write_offset); it would replace the object, so nothing was sent")
 	}
-	c := &appendClient{cfg: cfg, run: newUUIDv7()}
+	c := &appendClient{cfg: cfg, run: newUUIDv7(), window: d.AppendWindow}
 	resp, _, err := cfg.signAndDo(ctx, http.MethodHead, syncObjectPath(cfg.Bucket, cfg.Key), nil, nil)
 	if err != nil {
 		return nil, err
@@ -57873,31 +58257,173 @@ func newAppendClient(ctx context.Context, cfg syncClientConfig) (*appendClient, 
 
 // append adds b durably. A lost reply is settled by sending the same request
 // again: the offset admits it once, and its id finds it when it was applied.
+// append adds b and waits for the reply.
 func (c *appendClient) append(ctx context.Context, b []byte) error {
+	p := c.part(c.size, b, nil)
+	if c.post(ctx, p); p.err != nil {
+		return p.err
+	}
+	c.settled(p)
+	return nil
+}
+
+func (c *appendClient) settled(p *appendPart) {
+	c.size, c.etag, c.last = p.off+int64(len(p.b)), p.etag, p
+}
+
+// part is the append of b at off. Without prev it is conditional on the object the
+// client knows; with prev, on that append being the one before it.
+func (c *appendClient) part(off int64, b []byte, prev *appendPart) *appendPart {
 	c.n++
-	h := map[string]string{appendOffsetHeader: strconv.FormatInt(c.size, 10), appendIDHeader: fmt.Sprintf("%s-%d", c.run, c.n)}
-	if h["If-Match"] = c.etag; c.etag == "" {
-		delete(h, "If-Match")
+	p := &appendPart{off: off, id: fmt.Sprintf("%s-%d", c.run, c.n), b: b}
+	h := map[string]string{appendOffsetHeader: strconv.FormatInt(off, 10), appendIDHeader: p.id}
+	switch {
+	case prev != nil:
+		h[appendAfterHeader] = fmt.Sprintf("%d %s", prev.off, prev.id)
+	case c.etag != "":
+		h["If-Match"] = c.etag
+	default:
 		h["If-None-Match"] = "*"
 		if c.cfg.ContentType != "" {
 			h["Content-Type"] = c.cfg.ContentType
 		}
 	}
+	p.h = h
+	return p
+}
+
+func (c *appendClient) post(ctx context.Context, p *appendPart) {
 	q := url.Values{"bucket": {c.cfg.Bucket}, "key": {c.cfg.Key}}
-	resp, body, err := c.cfg.signAndDo(ctx, http.MethodPut, zeros3AppendPath+"?"+strings.ReplaceAll(q.Encode(), "+", "%20"), b, h)
-	if err != nil {
-		return fmt.Errorf("append at %d: outcome unknown (no reply): %w", c.size, err)
-	}
-	if resp.StatusCode != http.StatusOK {
+	resp, body, err := c.cfg.signAndDo(ctx, http.MethodPut, zeros3AppendPath+"?"+strings.ReplaceAll(q.Encode(), "+", "%20"), p.b, p.h)
+	switch {
+	case err != nil:
+		p.err = fmt.Errorf("append at %d: outcome unknown (no reply): %w", p.off, err)
+	case resp.StatusCode != http.StatusOK:
 		// After a lost reply this also means that somebody else changed the object since.
-		return fmt.Errorf("append at %d refused: %d %s (an attempt whose reply was lost may have been applied: check the object's size)", c.size, resp.StatusCode, body)
+		p.err = fmt.Errorf("append at %d refused: %d %s (an attempt whose reply was lost may have been applied: check the object's size)", p.off, resp.StatusCode, body)
+	default:
+		p.etag, p.err = resp.Header.Get("Etag"), nil
 	}
-	c.size, c.etag = c.size+int64(len(b)), resp.Header.Get("Etag")
+}
+
+// stream appends what in delivers, each append at most batch bytes. Full batches go
+// out while up to window appends are under way. A smaller one goes out only when none
+// is, so a slow source gets a reply per read and a fast one fills its batches.
+func (c *appendClient) stream(ctx context.Context, in io.Reader, batch int) error {
+	type read struct {
+		b   []byte
+		err error
+	}
+	reads := make(chan read, 1)
+	stop := make(chan struct{})
+	defer close(stop)
+	go func() {
+		b := make([]byte, batch)
+		for {
+			n, err := in.Read(b)
+			select {
+			case reads <- read{slices.Clone(b[:n]), err}:
+			case <-stop:
+				return
+			}
+			if err != nil {
+				return
+			}
+		}
+	}()
+	window := max(1, min(c.window, 8))
+	acks := make(chan *appendPart, window)
+	var out []*appendPart // sent and not settled, in order
+	var buf []byte
+	busy, end, failed := 0, false, false
+	var srcErr error
+	next := c.size
+	for {
+		if failed && busy == 0 {
+			if err := c.resolve(ctx, out); err != nil {
+				return err
+			}
+			out, failed = nil, false
+		}
+		for !failed && busy < window && len(buf) > 0 && (len(buf) >= batch || busy == 0) {
+			n := min(batch, len(buf))
+			prev := c.last
+			if len(out) > 0 {
+				prev = out[len(out)-1]
+			}
+			if window == 1 {
+				prev = nil // the server may not know X-Zeros3-Append-After
+			}
+			p := c.part(next, buf[:n:n], prev)
+			buf, next = buf[n:], next+int64(n)
+			out, busy = append(out, p), busy+1
+			go func() { c.post(ctx, p); acks <- p }()
+		}
+		if end && busy == 0 && len(buf) == 0 && !failed {
+			return srcErr
+		}
+		in := reads
+		if end || len(buf) >= batch {
+			in = nil
+		}
+		select {
+		case r := <-in:
+			if len(buf) == 0 {
+				buf = r.b
+			} else {
+				buf = append(buf, r.b...)
+			}
+			if r.err != nil {
+				if end = true; r.err != io.EOF {
+					srcErr = r.err
+				}
+			}
+		case p := <-acks:
+			busy--
+			p.done = true
+			failed = failed || p.err != nil
+			for len(out) > 0 && out[0].done && out[0].err == nil {
+				c.settled(out[0])
+				out = out[1:]
+			}
+		}
+	}
+}
+
+// resolve settles parts, of which the first has no usable reply and none is under way.
+// If the object ends where one of them does, sending that one again proves by its id that
+// it and those before it were applied; the rest are then sent one by one.
+func (c *appendClient) resolve(ctx context.Context, parts []*appendPart) error {
+	most := 2*len(parts) + 3
+	for tries := 0; len(parts) > 0; tries++ {
+		resp, _, err := c.cfg.signAndDo(ctx, http.MethodHead, syncObjectPath(c.cfg.Bucket, c.cfg.Key), nil, nil)
+		if err != nil {
+			return parts[0].err
+		}
+		var size int64
+		if resp.StatusCode == http.StatusOK {
+			size, err = strconv.ParseInt(resp.Header.Get("Content-Length"), 10, 64)
+		}
+		if err != nil || resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusNotFound || tries > most {
+			return parts[0].err
+		}
+		k := slices.IndexFunc(parts, func(p *appendPart) bool { return p.off+int64(len(p.b)) == size })
+		if k < 0 {
+			if size != parts[0].off {
+				return parts[0].err
+			}
+			k = 0
+		}
+		if c.post(ctx, parts[k]); parts[k].err == nil {
+			c.settled(parts[k])
+			parts = parts[k+1:]
+		} else if size != parts[0].off || !peerBackoff(ctx, 1) {
+			return parts[k].err
+		}
+	}
 	return nil
 }
 
-// runAppend implements "zeros3 append [flags] FILE|- s3://bucket/key". Input
-// that arrives in pieces (a pipe) is appended as it arrives.
 func runAppend(args []string) {
 	fs := flag.NewFlagSet("append", flag.ExitOnError)
 	endpoint, accessKey, secretKey, region := snapshotClientFlags(fs)
@@ -57929,20 +58455,9 @@ func runAppend(args []string) {
 	if err != nil {
 		fail(err)
 	}
-	from, buf := c.size, make([]byte, *batch)
-	for {
-		n, err := in.Read(buf)
-		if n > 0 {
-			if err := c.append(ctx, buf[:n]); err != nil {
-				fail(err)
-			}
-		}
-		if err == io.EOF {
-			break
-		}
-		if err != nil {
-			fail(err)
-		}
+	from := c.size
+	if err := c.stream(ctx, in, *batch); err != nil {
+		fail(err)
 	}
 	fmt.Printf("appended %d bytes to s3://%s/%s in %d requests: size %d, ETag %s\n", c.size-from, bucket, key, c.n, c.size, c.etag)
 }
@@ -69347,6 +69862,9 @@ type syncDiscoveryResponse struct {
 	// AppendWriteOffset (DF143): PutObject honours x-amz-write-offset-bytes (append). A server without it
 	// ignores the header and replaces the object, so a client must see this before it appends.
 	AppendWriteOffset bool `json:"append_write_offset,omitempty"`
+	// AppendWindow (DF147): how many appends of one object a client may have under way, each naming the
+	// one before it in X-Zeros3-Append-After. 0: the server answers an append that comes early with 400.
+	AppendWindow int `json:"append_window,omitempty"`
 }
 
 // syncChunkDescriptor unambiguously identifies one expected chunk: its
@@ -70656,7 +71174,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
 	d.CommitSnapshotWitness = true
 	d.DeclaredSource = srcVersionAPI
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
-	d.AppendWriteOffset = true
+	d.AppendWriteOffset, d.AppendWindow = true, appendWindow
 	writeSyncJSON(w, http.StatusOK, d)
 }
 
