@@ -1,0 +1,65 @@
+=== RUN   TestBacklogHist224ReadOnly
+=== RUN   TestBacklogHist224ReadOnly/1
+    zeros3_backlog_hist224_test.go:113: depth=1 rep=0 capture=true ops=2048 wall=1.412462ms alloc=770520 mallocs=14341
+    zeros3_backlog_hist224_test.go:113: depth=1 rep=0 capture=false ops=2048 wall=2.432381ms alloc=1212888 mallocs=22533
+    zeros3_backlog_hist224_test.go:113: depth=1 rep=1 capture=false ops=2048 wall=2.057245ms alloc=1212680 mallocs=22530
+    zeros3_backlog_hist224_test.go:113: depth=1 rep=1 capture=true ops=2048 wall=1.598252ms alloc=770520 mallocs=14341
+    zeros3_backlog_hist224_test.go:113: depth=1 rep=2 capture=true ops=2048 wall=1.233572ms alloc=770312 mallocs=14338
+    zeros3_backlog_hist224_test.go:113: depth=1 rep=2 capture=false ops=2048 wall=2.490729ms alloc=1212888 mallocs=22533
+    zeros3_backlog_hist224_test.go:113: depth=1 rep=3 capture=false ops=2048 wall=2.414613ms alloc=1212680 mallocs=22530
+    zeros3_backlog_hist224_test.go:113: depth=1 rep=3 capture=true ops=2048 wall=2.00153ms alloc=770312 mallocs=14338
+=== RUN   TestBacklogHist224ReadOnly/8
+    zeros3_backlog_hist224_test.go:113: depth=8 rep=0 capture=true ops=2048 wall=7.168878ms alloc=5703016 mallocs=71694
+    zeros3_backlog_hist224_test.go:113: depth=8 rep=0 capture=false ops=2048 wall=7.167757ms alloc=6210328 mallocs=81926
+    zeros3_backlog_hist224_test.go:113: depth=8 rep=1 capture=false ops=2048 wall=7.577777ms alloc=6210744 mallocs=81932
+    zeros3_backlog_hist224_test.go:113: depth=8 rep=1 capture=true ops=2048 wall=6.456884ms alloc=5702840 mallocs=71692
+    zeros3_backlog_hist224_test.go:113: depth=8 rep=2 capture=true ops=2048 wall=7.78912ms alloc=5702632 mallocs=71689
+    zeros3_backlog_hist224_test.go:113: depth=8 rep=2 capture=false ops=2048 wall=8.055277ms alloc=6210536 mallocs=81929
+    zeros3_backlog_hist224_test.go:113: depth=8 rep=3 capture=false ops=2048 wall=6.395006ms alloc=6210920 mallocs=81934
+    zeros3_backlog_hist224_test.go:113: depth=8 rep=3 capture=true ops=2048 wall=5.250603ms alloc=5702632 mallocs=71689
+=== RUN   TestBacklogHist224ReadOnly/32
+    zeros3_backlog_hist224_test.go:113: depth=32 rep=0 capture=true ops=2048 wall=23.714874ms alloc=22613712 mallocs=268321
+    zeros3_backlog_hist224_test.go:113: depth=32 rep=0 capture=false ops=2048 wall=21.483628ms alloc=23121800 mallocs=278563
+    zeros3_backlog_hist224_test.go:113: depth=32 rep=1 capture=false ops=2048 wall=22.17793ms alloc=23122136 mallocs=278566
+    zeros3_backlog_hist224_test.go:113: depth=32 rep=1 capture=true ops=2048 wall=17.959149ms alloc=22614136 mallocs=268324
+    zeros3_backlog_hist224_test.go:113: depth=32 rep=2 capture=true ops=2048 wall=20.059778ms alloc=22614312 mallocs=268329
+    zeros3_backlog_hist224_test.go:113: depth=32 rep=2 capture=false ops=2048 wall=24.517255ms alloc=23120936 mallocs=278553
+    zeros3_backlog_hist224_test.go:113: depth=32 rep=3 capture=false ops=2048 wall=34.005222ms alloc=23120936 mallocs=278553
+    zeros3_backlog_hist224_test.go:113: depth=32 rep=3 capture=true ops=2048 wall=19.870781ms alloc=22613672 mallocs=268321
+=== RUN   TestBacklogHist224ReadOnly/128
+    zeros3_backlog_hist224_test.go:113: depth=128 rep=0 capture=true ops=2048 wall=87.291241ms alloc=90526312 mallocs=1054904
+    zeros3_backlog_hist224_test.go:113: depth=128 rep=0 capture=false ops=2048 wall=115.641239ms alloc=91030648 mallocs=1065105
+    zeros3_backlog_hist224_test.go:113: depth=128 rep=1 capture=false ops=2048 wall=115.133673ms alloc=91030248 mallocs=1065104
+    zeros3_backlog_hist224_test.go:113: depth=128 rep=1 capture=true ops=2048 wall=99.329719ms alloc=90521512 mallocs=1054852
+    zeros3_backlog_hist224_test.go:113: depth=128 rep=2 capture=true ops=2048 wall=103.461594ms alloc=90522344 mallocs=1054864
+    zeros3_backlog_hist224_test.go:113: depth=128 rep=2 capture=false ops=2048 wall=118.409292ms alloc=91031032 mallocs=1065110
+    zeros3_backlog_hist224_test.go:113: depth=128 rep=3 capture=false ops=2048 wall=115.678375ms alloc=91032392 mallocs=1065127
+    zeros3_backlog_hist224_test.go:113: depth=128 rep=3 capture=true ops=2048 wall=104.248912ms alloc=90522944 mallocs=1054869
+=== RUN   TestBacklogHist224ReadOnly/256
+    zeros3_backlog_hist224_test.go:113: depth=256 rep=0 capture=true ops=2048 wall=175.086293ms alloc=180976240 mallocs=2103589
+    zeros3_backlog_hist224_test.go:113: depth=256 rep=0 capture=false ops=2048 wall=548.795394ms alloc=181484464 mallocs=2113830
+    zeros3_backlog_hist224_test.go:113: depth=256 rep=1 capture=false ops=2048 wall=185.657892ms alloc=181486752 mallocs=2113863
+    zeros3_backlog_hist224_test.go:113: depth=256 rep=1 capture=true ops=2048 wall=175.40243ms alloc=180977280 mallocs=2103604
+    zeros3_backlog_hist224_test.go:113: depth=256 rep=2 capture=true ops=2048 wall=202.516273ms alloc=180976808 mallocs=2103599
+    zeros3_backlog_hist224_test.go:113: depth=256 rep=2 capture=false ops=2048 wall=187.312454ms alloc=181487320 mallocs=2113873
+    zeros3_backlog_hist224_test.go:113: depth=256 rep=3 capture=false ops=2048 wall=228.091534ms alloc=181487288 mallocs=2113872
+    zeros3_backlog_hist224_test.go:113: depth=256 rep=3 capture=true ops=2048 wall=198.522305ms alloc=180978472 mallocs=2103623
+=== RUN   TestBacklogHist224ReadOnly/512
+    zeros3_backlog_hist224_test.go:113: depth=512 rep=0 capture=true ops=2048 wall=352.074701ms alloc=362389592 mallocs=4200843
+    zeros3_backlog_hist224_test.go:113: depth=512 rep=0 capture=false ops=2048 wall=484.22913ms alloc=362898160 mallocs=4211091
+    zeros3_backlog_hist224_test.go:113: depth=512 rep=1 capture=false ops=2048 wall=327.65651ms alloc=362900464 mallocs=4211124
+    zeros3_backlog_hist224_test.go:113: depth=512 rep=1 capture=true ops=2048 wall=313.038271ms alloc=362391520 mallocs=4200869
+    zeros3_backlog_hist224_test.go:113: depth=512 rep=2 capture=true ops=2048 wall=363.09419ms alloc=362391048 mallocs=4200864
+    zeros3_backlog_hist224_test.go:113: depth=512 rep=2 capture=false ops=2048 wall=365.232217ms alloc=362900880 mallocs=4211130
+    zeros3_backlog_hist224_test.go:113: depth=512 rep=3 capture=false ops=2048 wall=364.478439ms alloc=362897552 mallocs=4211082
+    zeros3_backlog_hist224_test.go:113: depth=512 rep=3 capture=true ops=2048 wall=633.120814ms alloc=362392144 mallocs=4200878
+--- PASS: TestBacklogHist224ReadOnly (6.94s)
+    --- PASS: TestBacklogHist224ReadOnly/1 (0.03s)
+    --- PASS: TestBacklogHist224ReadOnly/8 (0.07s)
+    --- PASS: TestBacklogHist224ReadOnly/32 (0.21s)
+    --- PASS: TestBacklogHist224ReadOnly/128 (0.92s)
+    --- PASS: TestBacklogHist224ReadOnly/256 (2.07s)
+    --- PASS: TestBacklogHist224ReadOnly/512 (3.63s)
+=== RUN   TestBacklogHist224ConcurrentCapture
+--- PASS: TestBacklogHist224ConcurrentCapture (0.08s)
+PASS

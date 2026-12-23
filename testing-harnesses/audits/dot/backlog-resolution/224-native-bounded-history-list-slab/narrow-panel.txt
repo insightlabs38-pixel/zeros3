@@ -1,0 +1,81 @@
+=== RUN   TestDF45ProducerIdentity
+    zeros3_backlog_identity_test.go:148: R: 86 declarations, digest 548b1393e10f48eb, escapes []
+    zeros3_backlog_identity_test.go:148: C: 335 declarations, digest bd3c79fa5996ba58, escapes []
+    zeros3_backlog_identity_test.go:148: P: 784 declarations, digest 8e10dc694b4aaae2, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_backlog_identity_test.go:148: J: 373 declarations, digest 9db19c847c8824fc, escapes []
+    zeros3_backlog_identity_test.go:148: H: 79 declarations, digest bd7a5e5204bcda00, escapes []
+    zeros3_backlog_identity_test.go:148: Z: 530 declarations, digest , escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: S: 192 declarations, digest 863af8748d8bade3, escapes []
+    zeros3_backlog_identity_test.go:148: E: 192 declarations, digest 8775707594f3334b, escapes []
+    zeros3_backlog_identity_test.go:148: K: 4269 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: O: 813 declarations, digest 8e10dc694b4aaae2, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_backlog_identity_test.go:148: D: 192 declarations, digest 8775707594f3334b, escapes []
+    zeros3_backlog_identity_test.go:148: L: 4269 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: F: 5370 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: N: 4395 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (8.62s)
+=== RUN   TestBacklogHist224ReadOnly
+=== RUN   TestBacklogHist224ReadOnly/1
+    zeros3_backlog_hist224_test.go:113: depth=1 rep=0 capture=true ops=2048 wall=4.86216ms alloc=770520 mallocs=14341
+    zeros3_backlog_hist224_test.go:113: depth=1 rep=0 capture=false ops=2048 wall=2.26511ms alloc=1212888 mallocs=22533
+    zeros3_backlog_hist224_test.go:113: depth=1 rep=1 capture=false ops=2048 wall=2.697984ms alloc=1212888 mallocs=22533
+    zeros3_backlog_hist224_test.go:113: depth=1 rep=1 capture=true ops=2048 wall=1.279913ms alloc=770520 mallocs=14341
+    zeros3_backlog_hist224_test.go:113: depth=1 rep=2 capture=true ops=2048 wall=2.804474ms alloc=770312 mallocs=14338
+    zeros3_backlog_hist224_test.go:113: depth=1 rep=2 capture=false ops=2048 wall=2.196746ms alloc=1212680 mallocs=22530
+    zeros3_backlog_hist224_test.go:113: depth=1 rep=3 capture=false ops=2048 wall=1.996434ms alloc=1212680 mallocs=22530
+    zeros3_backlog_hist224_test.go:113: depth=1 rep=3 capture=true ops=2048 wall=1.670171ms alloc=770312 mallocs=14338
+=== RUN   TestBacklogHist224ReadOnly/8
+    zeros3_backlog_hist224_test.go:113: depth=8 rep=0 capture=true ops=2048 wall=7.769266ms alloc=5702840 mallocs=71692
+    zeros3_backlog_hist224_test.go:113: depth=8 rep=0 capture=false ops=2048 wall=9.280611ms alloc=6210800 mallocs=81931
+    zeros3_backlog_hist224_test.go:113: depth=8 rep=1 capture=false ops=2048 wall=13.77593ms alloc=6211008 mallocs=81934
+    zeros3_backlog_hist224_test.go:113: depth=8 rep=1 capture=true ops=2048 wall=8.806726ms alloc=5702424 mallocs=71686
+    zeros3_backlog_hist224_test.go:113: depth=8 rep=2 capture=true ops=2048 wall=8.48487ms alloc=5702632 mallocs=71689
+    zeros3_backlog_hist224_test.go:113: depth=8 rep=2 capture=false ops=2048 wall=14.208482ms alloc=6210800 mallocs=81931
+    zeros3_backlog_hist224_test.go:113: depth=8 rep=3 capture=false ops=2048 wall=9.182513ms alloc=6210328 mallocs=81926
+    zeros3_backlog_hist224_test.go:113: depth=8 rep=3 capture=true ops=2048 wall=7.226701ms alloc=5702632 mallocs=71689
+=== RUN   TestBacklogHist224ReadOnly/32
+    zeros3_backlog_hist224_test.go:113: depth=32 rep=0 capture=true ops=2048 wall=54.522097ms alloc=22613712 mallocs=268321
+    zeros3_backlog_hist224_test.go:113: depth=32 rep=0 capture=false ops=2048 wall=33.470073ms alloc=23122296 mallocs=278569
+    zeros3_backlog_hist224_test.go:113: depth=32 rep=1 capture=false ops=2048 wall=38.360325ms alloc=23121408 mallocs=278558
+    zeros3_backlog_hist224_test.go:113: depth=32 rep=1 capture=true ops=2048 wall=34.575813ms alloc=22613768 mallocs=268320
+    zeros3_backlog_hist224_test.go:113: depth=32 rep=2 capture=true ops=2048 wall=38.854461ms alloc=22613920 mallocs=268324
+    zeros3_backlog_hist224_test.go:113: depth=32 rep=2 capture=false ops=2048 wall=35.437824ms alloc=23121880 mallocs=278563
+    zeros3_backlog_hist224_test.go:113: depth=32 rep=3 capture=false ops=2048 wall=26.975322ms alloc=23121672 mallocs=278560
+    zeros3_backlog_hist224_test.go:113: depth=32 rep=3 capture=true ops=2048 wall=51.337753ms alloc=22613768 mallocs=268320
+=== RUN   TestBacklogHist224ReadOnly/128
+    zeros3_backlog_hist224_test.go:113: depth=128 rep=0 capture=true ops=2048 wall=105.63846ms alloc=90520984 mallocs=1054848
+    zeros3_backlog_hist224_test.go:113: depth=128 rep=0 capture=false ops=2048 wall=126.634014ms alloc=91027680 mallocs=804980
+    zeros3_backlog_hist224_test.go:113: depth=128 rep=1 capture=false ops=2048 wall=114.770282ms alloc=91028360 mallocs=804988
+    zeros3_backlog_hist224_test.go:113: depth=128 rep=1 capture=true ops=2048 wall=97.566148ms alloc=90520360 mallocs=1054839
+    zeros3_backlog_hist224_test.go:113: depth=128 rep=2 capture=true ops=2048 wall=89.111903ms alloc=90521448 mallocs=1054853
+    zeros3_backlog_hist224_test.go:113: depth=128 rep=2 capture=false ops=2048 wall=82.989771ms alloc=91028056 mallocs=804980
+    zeros3_backlog_hist224_test.go:113: depth=128 rep=3 capture=false ops=2048 wall=92.141217ms alloc=91028680 mallocs=804989
+    zeros3_backlog_hist224_test.go:113: depth=128 rep=3 capture=true ops=2048 wall=96.894134ms alloc=90521888 mallocs=1054858
+=== RUN   TestBacklogHist224ReadOnly/256
+    zeros3_backlog_hist224_test.go:113: depth=256 rep=0 capture=true ops=2048 wall=190.815168ms alloc=180968304 mallocs=2103489
+    zeros3_backlog_hist224_test.go:113: depth=256 rep=0 capture=false ops=2048 wall=187.679262ms alloc=181475056 mallocs=1591476
+    zeros3_backlog_hist224_test.go:113: depth=256 rep=1 capture=false ops=2048 wall=729.054285ms alloc=181476456 mallocs=1591498
+    zeros3_backlog_hist224_test.go:113: depth=256 rep=1 capture=true ops=2048 wall=253.685702ms alloc=180968848 mallocs=2103495
+    zeros3_backlog_hist224_test.go:113: depth=256 rep=2 capture=true ops=2048 wall=214.991959ms alloc=180967832 mallocs=2103484
+    zeros3_backlog_hist224_test.go:113: depth=256 rep=2 capture=false ops=2048 wall=215.823029ms alloc=181476248 mallocs=1591495
+    zeros3_backlog_hist224_test.go:113: depth=256 rep=3 capture=false ops=2048 wall=174.434731ms alloc=181476512 mallocs=1591497
+    zeros3_backlog_hist224_test.go:113: depth=256 rep=3 capture=true ops=2048 wall=211.728861ms alloc=180967264 mallocs=2103474
+=== RUN   TestBacklogHist224ReadOnly/512
+    zeros3_backlog_hist224_test.go:113: depth=512 rep=0 capture=true ops=2048 wall=344.007993ms alloc=362383696 mallocs=4200767
+    zeros3_backlog_hist224_test.go:113: depth=512 rep=0 capture=false ops=2048 wall=859.683746ms alloc=362893680 mallocs=4211037
+    zeros3_backlog_hist224_test.go:113: depth=512 rep=1 capture=false ops=2048 wall=359.291507ms alloc=362894360 mallocs=4211045
+    zeros3_backlog_hist224_test.go:113: depth=512 rep=1 capture=true ops=2048 wall=387.423191ms alloc=362384680 mallocs=4200783
+    zeros3_backlog_hist224_test.go:113: depth=512 rep=2 capture=true ops=2048 wall=307.777878ms alloc=362386136 mallocs=4200804
+    zeros3_backlog_hist224_test.go:113: depth=512 rep=2 capture=false ops=2048 wall=351.297108ms alloc=362894152 mallocs=4211042
+    zeros3_backlog_hist224_test.go:113: depth=512 rep=3 capture=false ops=2048 wall=326.885188ms alloc=362892872 mallocs=4211023
+    zeros3_backlog_hist224_test.go:113: depth=512 rep=3 capture=true ops=2048 wall=579.080399ms alloc=362386568 mallocs=4200809
+--- PASS: TestBacklogHist224ReadOnly (7.92s)
+    --- PASS: TestBacklogHist224ReadOnly/1 (0.34s)
+    --- PASS: TestBacklogHist224ReadOnly/8 (0.12s)
+    --- PASS: TestBacklogHist224ReadOnly/32 (0.37s)
+    --- PASS: TestBacklogHist224ReadOnly/128 (0.89s)
+    --- PASS: TestBacklogHist224ReadOnly/256 (2.37s)
+    --- PASS: TestBacklogHist224ReadOnly/512 (3.82s)
+=== RUN   TestBacklogHist224ConcurrentCapture
+--- PASS: TestBacklogHist224ConcurrentCapture (0.16s)
+PASS
