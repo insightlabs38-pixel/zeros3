@@ -407,3 +407,5 @@
 - Independent 207 [prefix-tiled layer delivery](backlog-resolution/207-prefix-tiled-native-layer-delivery/README.md) held strong: native exact shared-prefix reuse and measured local first-layer/read-call/storage frontier, 4.21MB incremental instead of6.77MB whole-layer. No new format or server change; 70 accepted remains. No cumulative.
 
 - Independent 208 [native early-coded pack stream digest](backlog-resolution/208-early-coded-pack-stream-digest/README.md) accepted: preserve exact bytes/identity and full proof, early coded Finish savings, comp-enabled all-raw retains no hash and late fallback remains. Actual ordinary/serial/race and replay identity pass. 71 accepted independent native patches plus producer library/test hygiene. No cumulative.
+
+- Independent 209 [native new-store packed bundle import](backlog-resolution/209-native-new-bundle-store-format/README.md) resolves DF125-I4 using current owner behavior, 12 exact native imported snapshots and full bodies/deep proof; existing format unchanged and new storage -92%/-50%. 71 accepted count unchanged. No cumulative.

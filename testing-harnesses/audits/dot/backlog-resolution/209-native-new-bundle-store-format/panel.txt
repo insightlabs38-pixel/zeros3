@@ -1,0 +1,21 @@
+=== RUN   TestBacklogBundle209NewStore
+=== RUN   TestBacklogBundle209NewStore/large
+    zeros3_backlog_bundle209_test.go:75: family=large bundle_bytes=2004192 unique_chunks=108
+    zeros3_backlog_bundle209_test.go:144: family=large rep=0 created=true before=0 level=11 wall=40.408837ms pack_count=1 pack_bytes=2002598 file_allocated=2035712 files=10 chunks=108
+    zeros3_backlog_bundle209_test.go:144: family=large rep=0 created=false before=1 level=1 wall=38.4063ms pack_count=0 pack_bytes=0 file_allocated=25243648 files=115 chunks=108
+    zeros3_backlog_bundle209_test.go:144: family=large rep=1 created=false before=1 level=1 wall=42.513268ms pack_count=0 pack_bytes=0 file_allocated=25243648 files=115 chunks=108
+    zeros3_backlog_bundle209_test.go:144: family=large rep=1 created=true before=0 level=11 wall=43.283284ms pack_count=1 pack_bytes=2002598 file_allocated=2035712 files=10 chunks=108
+    zeros3_backlog_bundle209_test.go:144: family=large rep=2 created=true before=0 level=11 wall=55.218259ms pack_count=1 pack_bytes=2002598 file_allocated=2035712 files=10 chunks=108
+    zeros3_backlog_bundle209_test.go:144: family=large rep=2 created=false before=1 level=1 wall=54.825116ms pack_count=0 pack_bytes=0 file_allocated=25243648 files=115 chunks=108
+=== RUN   TestBacklogBundle209NewStore/small-mixed
+    zeros3_backlog_bundle209_test.go:75: family=small-mixed bundle_bytes=9147538 unique_chunks=343
+    zeros3_backlog_bundle209_test.go:144: family=small-mixed rep=0 created=true before=0 level=11 wall=24.955974ms pack_count=1 pack_bytes=9045166 file_allocated=9175040 files=10 chunks=343
+    zeros3_backlog_bundle209_test.go:144: family=small-mixed rep=0 created=false before=1 level=1 wall=32.699603ms pack_count=0 pack_bytes=0 file_allocated=18239488 files=605 chunks=343
+    zeros3_backlog_bundle209_test.go:144: family=small-mixed rep=1 created=false before=1 level=1 wall=57.574078ms pack_count=0 pack_bytes=0 file_allocated=18239488 files=605 chunks=343
+    zeros3_backlog_bundle209_test.go:144: family=small-mixed rep=1 created=true before=0 level=11 wall=34.442925ms pack_count=1 pack_bytes=9045166 file_allocated=9175040 files=10 chunks=343
+    zeros3_backlog_bundle209_test.go:144: family=small-mixed rep=2 created=true before=0 level=11 wall=34.508819ms pack_count=1 pack_bytes=9045166 file_allocated=9175040 files=10 chunks=343
+    zeros3_backlog_bundle209_test.go:144: family=small-mixed rep=2 created=false before=1 level=1 wall=38.551965ms pack_count=0 pack_bytes=0 file_allocated=18239488 files=605 chunks=343
+--- PASS: TestBacklogBundle209NewStore (2.84s)
+    --- PASS: TestBacklogBundle209NewStore/large (1.01s)
+    --- PASS: TestBacklogBundle209NewStore/small-mixed (1.79s)
+PASS
