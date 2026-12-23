@@ -25,17 +25,21 @@ case ${1:-cache} in
    map=-152,14
    region='/^func longKey(/,/^func (r \*longHit) close()/p'
    ;;
- reuse|fit|loans)
+ reuse|fit|loans|lifetime)
    patches=(0005-reuse-reconstruction)
    testfile=zeros3_astra_buffers_test.go
    rev=097ed91064ca2b9af724e43486af856294fbcdd3
-   if [[ $1 == fit || $1 == loans ]]; then
+   if [[ $1 == fit || $1 == loans || $1 == lifetime ]]; then
      patches+=(0006-fit-output)
      rev=a55d799778eba29b7ad9eeb25ac5adffa420f05c
    fi
-   if [[ $1 == loans ]]; then
+   if [[ $1 == loans || $1 == lifetime ]]; then
      patches+=(0007-charge-loans)
      rev=2438b2b8b40ffafbb48aacfe532617f24236b640
+   fi
+   if [[ $1 == lifetime ]]; then
+     patches+=(0010-scratch-lifetime)
+     rev=82bb400034d68a648392ad3c4314ecf6c7f2c9c3
    fi
    map=-145,21
    region='/^func authLongIdle(/,/^func (s \*Store) authOpenReader(/p'
@@ -51,7 +55,9 @@ git read-tree "$pin"
 for patch in "${patches[@]}"; do
   gzip -dc "$base/testing-harnesses/audits/astra-runtime/patches/$patch.patch.gz" > full.patch
   grep -Fx 'From: insightlabs38-pixel <insightlabs38@gmail.com>' full.patch >&2
-  awk -v map="$map" '/^@@ / {omit=($2==map)} !omit {print}' full.patch > body.patch
+  omit=$map
+  if [[ "$patch" == 0010-scratch-lifetime ]]; then omit=-95,70; fi
+  awk -v map="$omit" '/^@@ / {omit=($2==map)} !omit {print}' full.patch > body.patch
   git apply --cached body.patch
 done
 git checkout-index -- zeros3.go $testfile
@@ -61,6 +67,10 @@ git add -- zeros3.go
 git show "$rev:zeros3.go" > combined
 for file in combined zeros3.go; do
  sed -n "$region" "$file" > "$file.body"
+ if [[ ${1:-cache} == lifetime ]]; then
+    sed -n '/^func (s \*Store) authOpenServedFor(/,/^}/p' "$file" >> "$file.body"
+    grep -Fx '	"weak"' "$file" >> "$file.body"
+ fi
 done
 test -s combined.body
 cmp combined.body zeros3.go.body

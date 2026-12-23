@@ -24,7 +24,8 @@ G clears each loan before reuse. Idle slices can retain 24 MiB. Do not adopt E o
 On seed 871, G vs D cut allocation across all seven cells (loans.txt). The 1537 KiB case fell from
 839 to 416 KB per response and 2093 KiB from 3.01 to 0.32 MB. At 3473 KiB, throughput fell from
 937 to 772 MB/s and p99 rose from 38 to 63 ms. Median lifetime peak rose from 298 to 319 MiB.
-These include setup and both endpoints. G is a memory allocation candidate with mixed latency.
+0010 (K) lets Go reclaim the idle bank. Post-scavenge RSS fell 96 to 84 MiB vs J on 3473 KiB.
+Separate timings lost 7% throughput there. Peak varied and includes setup and both endpoints.
 ## Serial pack windows
 0008 decodes one checked record on demand after a coalesced read. See serial.sh G H GROUP.
 Four clients on 8 MiB bulk reached first byte in 12.8 vs 23.9 ms. Default three-client executable
@@ -38,13 +39,12 @@ Set D=testing-harnesses/audits/astra-runtime and TMPDIR to private scratch. Use 
 From root use bash on scripts in code/. Build via pinned-lab.sh REV BINARY or build.sh BINARY on HEAD.
 Use prefix.sh A B C, long.sh C D, buffers.sh D E GROUP, fit.sh D E F GROUP, loan.sh D F G GROUP.
 See STATE for revisions, groups and receipts. Feed comparisons to `python3 "$D/code/summary.py" FILE`.
-Signed GETs check status, length and bytes. Cells show medians of per-run metrics including clients.
-Cases give key / KiB (0 whole) / clients / requests. Latencies in µs.
+Signed GETs check every byte. Medians include clients. Key / KiB (0 whole) / clients / requests, µs.
 Pack counters require tracing. Trace-off zeros are unmeasured. Scrub includes the last pass.
 Closed loop on a shared host. Store reopened, OS cache warm. No physical media or WAN inference.
-Run `bash "$D/code/check-series.sh"` here for private index parity. Apply patches 0001–0009 to the pin
+Run `bash "$D/code/check-series.sh"` here for private index parity. Apply patches 0001–0010 to the pin
 in order via `gzip -dc "$p" | git apply --index`. 0004 adds two measured test costs.
-For just 0003 or just 0005–0007 run `bash "$D/code/long-only.sh" cache` or use `loans`. Use `serial` or `frames` for H or J.
+Independent diffs via `bash "$D/code/long-only.sh" UNIT` for cache, loans, serial, frames or lifetime.
 Redirect stdout to a diff. The script repoints the source map and checks application to the pin.
 Tests ran on the combined candidate. On newer trees merge cost metadata separately, regenerate
 the map and review DF145 paged lists, DF147 cache invalidation and DF151 export readers.

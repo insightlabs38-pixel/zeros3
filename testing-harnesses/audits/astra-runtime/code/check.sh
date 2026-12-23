@@ -14,6 +14,8 @@ case "$2" in
  retain) sel='^(TestAstraScratchLifetime|TestAstraLongScratch|TestDF127ServedLongReads|TestDF125OverlappedReads|TestDF127SparseUnits)$'; n=5;;
  retain-race) sel='^(TestAstraScratchLifetime|TestAstraLongScratch|TestDF127ServedLongReads)$'; n=3;;
  retain-retired) sel='^TestAstraSerialWindow$'; n=1; export ZEROS3_G1_RETIRE_ALL=1;;
+ inflate) sel='^(TestAstraFrameInflation|TestDF42CompileMatchesDecoder|TestDF42PrimedAndResidualFrames|TestDF106FrameOpsSizedExactly|TestDF42ServedReadsExact)$'; n=5;;
+ inflate-retired) sel='^(TestAstraSerialWindow|TestAstraPipeWindow)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  normal) sel='^(TestAstraPipeWindow|TestP2_PipeReaderCloseSemantics|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeliningIsAdaptiveToActiveStreams|TestP2_RangeReadsMatchReferenceOnEveryLayout)$'; n=5;;
  race) sel='^(TestAstraPipeWindow|TestP2_PipeReaderCloseSemantics|TestP2_PipelinedStreamsFailSafeAndLeakNothing)$'; n=3;;
  buffers) sel='^(TestAstraLongScratch|TestDF127ServedLongReads|TestDF125OverlappedReads|TestDF127SparseUnits)$'; n=4;;

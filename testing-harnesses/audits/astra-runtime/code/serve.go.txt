@@ -42,7 +42,20 @@ func TestAstraLab(t *testing.T) {
 	l.put("tiny", genRandomBytes(31, 4096))
 	l.put("medium", genRandomBytes(10, 1<<20))
 	l.put("bulk", genRandomBytes(35, 8<<20))
-	if os.Getenv("AUTH") != "" {
+	if root := os.Getenv("VERSIONS"); root != "" {
+		for i := range 5 {
+			body, err := os.ReadFile(filepath.Join(root, strconv.Itoa(i)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			fmt.Printf("version=%d bytes=%d sha=%x\n", i, len(body), sha256.Sum256(body))
+			l.put(fmt.Sprintf("rev%d", i), body)
+		}
+		l.reclaim()
+		rep := l.migrate(AuthPolicy{MaxDepth: 2, MinSaving: 0.05})
+		fmt.Printf("admitted=%d pinned=%d plans=%+v\n", rep.Admitted, rep.Pinned, rep.Plans)
+		l.reclaim()
+	} else if os.Getenv("AUTH") != "" {
 		seed, size := uint64(21), 3_000_000
 		if os.Getenv("HISTORY2") != "" {
 			seed, size = 871, 4_719_017
@@ -61,6 +74,20 @@ func TestAstraLab(t *testing.T) {
 	}
 	l.close()
 	l.open()
+	if os.Getenv("VERSIONS") != "" {
+		for i := range 5 {
+			sha := sha256.Sum256(l.want[fmt.Sprintf("rev%d", i)])
+			rec, err := l.s.authLoad(sha)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if rec == nil {
+				fmt.Printf("rev=%d CDC\n", i)
+				continue
+			}
+			fmt.Printf("rev=%d form=%d depth=%d pieces=%d bases=%d\n", i, rec.Form, rec.Depth, len(rec.Pieces), len(rec.Bases))
+		}
+	}
 	tr := new(packTrace)
 	if os.Getenv("NOTRACE") == "" {
 		l.s.packTrace = tr
@@ -305,6 +332,9 @@ func TestAstraLab(t *testing.T) {
 				t.Fatal("side did not run")
 			}
 			fmt.Printf("side=%s n=%d rps=%.1f p50=%d p95=%d p99=%d max=%d\n", mixed[j], n, float64(n)/wall.Seconds(), v[(n-1)/2], v[(95*n-1)/100], v[(99*n-1)/100], v[n-1])
+		}
+		if os.Getenv("OBSERVE_WIN") != "" {
+			fmt.Printf("cache=%+v\n", l.s.WindowCacheStats())
 		}
 		if os.Getenv("OBSERVE_XD") != "" {
 			fmt.Printf("programs=%+v\n", l.s.xdprogs.stats())
