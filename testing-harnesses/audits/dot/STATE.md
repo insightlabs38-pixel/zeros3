@@ -399,3 +399,5 @@
 - Independent 203 [contiguous journal inverse](backlog-resolution/203-contiguous-journal-column-decode/README.md) held: reference decoder exact same bytes, 51–53% lower allocations and20–27% lower wall than201, native plain comparison still needed. 70 accepted count unchanged. No cumulative.
 
 - Independent 204 [native inflater column-codec confirmation](backlog-resolution/204-native-inflater-journal-column-economics/README.md) held negative: exact native bounded DEFLATE and reconstructed CRC, reused scratch still2.0–2.47x native decode wall; preserve 201/203 code for archival research. 70 accepted count unchanged. No cumulative.
+
+- Independent 206 [native exact tensor layout selection](backlog-resolution/206-native-kv-selective-layout/README.md) held: six real numerical-data reshapes, native exact selected ranges, 1/4/16x coalescing tradeoffs, layer/head/tile-shape frontier. Reopen/deep all pass, no format or model claim. 70 accepted count unchanged. No cumulative.

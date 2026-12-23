@@ -1,0 +1,129 @@
+=== RUN   TestBacklogKV206Selective
+=== RUN   TestBacklogKV206Selective/token
+    zeros3_backlog_kv206_test.go:130: layout=token pack_bytes=16799860 file_allocated=16830464 objects=1
+    zeros3_backlog_kv206_test.go:196: layout=token work=full factor=1 rep=0 logical_bytes=16777216 requested_bytes=16777216 native_ranges=1 wall=27.238297ms
+    zeros3_backlog_kv206_test.go:196: layout=token work=full factor=1 rep=1 logical_bytes=16777216 requested_bytes=16777216 native_ranges=1 wall=22.318882ms
+    zeros3_backlog_kv206_test.go:196: layout=token work=full factor=1 rep=2 logical_bytes=16777216 requested_bytes=16777216 native_ranges=1 wall=20.303448ms
+    zeros3_backlog_kv206_test.go:196: layout=token work=layers factor=1 rep=0 logical_bytes=2097152 requested_bytes=2097152 native_ranges=1024 wall=33.685354ms
+    zeros3_backlog_kv206_test.go:196: layout=token work=layers factor=1 rep=1 logical_bytes=2097152 requested_bytes=2097152 native_ranges=1024 wall=4.108753ms
+    zeros3_backlog_kv206_test.go:196: layout=token work=layers factor=1 rep=2 logical_bytes=2097152 requested_bytes=2097152 native_ranges=1024 wall=4.881599ms
+    zeros3_backlog_kv206_test.go:196: layout=token work=layers factor=16 rep=0 logical_bytes=2097152 requested_bytes=16580608 native_ranges=16 wall=6.370262ms
+    zeros3_backlog_kv206_test.go:196: layout=token work=layers factor=16 rep=1 logical_bytes=2097152 requested_bytes=16580608 native_ranges=16 wall=4.812434ms
+    zeros3_backlog_kv206_test.go:196: layout=token work=layers factor=16 rep=2 logical_bytes=2097152 requested_bytes=16580608 native_ranges=16 wall=3.084436ms
+    zeros3_backlog_kv206_test.go:196: layout=token work=heads factor=1 rep=0 logical_bytes=524288 requested_bytes=524288 native_ranges=2048 wall=8.728596ms
+    zeros3_backlog_kv206_test.go:196: layout=token work=heads factor=1 rep=1 logical_bytes=524288 requested_bytes=524288 native_ranges=2048 wall=9.532745ms
+    zeros3_backlog_kv206_test.go:196: layout=token work=heads factor=1 rep=2 logical_bytes=524288 requested_bytes=524288 native_ranges=2048 wall=5.185478ms
+    zeros3_backlog_kv206_test.go:196: layout=token work=heads factor=4 rep=0 logical_bytes=524288 requested_bytes=1572864 native_ranges=1024 wall=3.239941ms
+    zeros3_backlog_kv206_test.go:196: layout=token work=heads factor=4 rep=1 logical_bytes=524288 requested_bytes=1572864 native_ranges=1024 wall=3.095873ms
+    zeros3_backlog_kv206_test.go:196: layout=token work=heads factor=4 rep=2 logical_bytes=524288 requested_bytes=1572864 native_ranges=1024 wall=3.12654ms
+    zeros3_backlog_kv206_test.go:196: layout=token work=recent factor=1 rep=0 logical_bytes=1048576 requested_bytes=1048576 native_ranges=1 wall=249.636µs
+    zeros3_backlog_kv206_test.go:196: layout=token work=recent factor=1 rep=1 logical_bytes=1048576 requested_bytes=1048576 native_ranges=1 wall=418.311µs
+    zeros3_backlog_kv206_test.go:196: layout=token work=recent factor=1 rep=2 logical_bytes=1048576 requested_bytes=1048576 native_ranges=1 wall=277.118µs
+=== RUN   TestBacklogKV206Selective/layer
+    zeros3_backlog_kv206_test.go:130: layout=layer pack_bytes=16799340 file_allocated=16830464 objects=1
+    zeros3_backlog_kv206_test.go:196: layout=layer work=full factor=1 rep=0 logical_bytes=16777216 requested_bytes=16777216 native_ranges=1 wall=23.855802ms
+    zeros3_backlog_kv206_test.go:196: layout=layer work=full factor=1 rep=1 logical_bytes=16777216 requested_bytes=16777216 native_ranges=1 wall=23.831014ms
+    zeros3_backlog_kv206_test.go:196: layout=layer work=full factor=1 rep=2 logical_bytes=16777216 requested_bytes=16777216 native_ranges=1 wall=19.543092ms
+    zeros3_backlog_kv206_test.go:196: layout=layer work=layers factor=1 rep=0 logical_bytes=2097152 requested_bytes=2097152 native_ranges=2 wall=2.927188ms
+    zeros3_backlog_kv206_test.go:196: layout=layer work=layers factor=1 rep=1 logical_bytes=2097152 requested_bytes=2097152 native_ranges=2 wall=4.111937ms
+    zeros3_backlog_kv206_test.go:196: layout=layer work=layers factor=1 rep=2 logical_bytes=2097152 requested_bytes=2097152 native_ranges=2 wall=1.177077ms
+    zeros3_backlog_kv206_test.go:196: layout=layer work=heads factor=1 rep=0 logical_bytes=524288 requested_bytes=524288 native_ranges=2048 wall=4.950673ms
+    zeros3_backlog_kv206_test.go:196: layout=layer work=heads factor=1 rep=1 logical_bytes=524288 requested_bytes=524288 native_ranges=2048 wall=3.645763ms
+    zeros3_backlog_kv206_test.go:196: layout=layer work=heads factor=1 rep=2 logical_bytes=524288 requested_bytes=524288 native_ranges=2048 wall=4.744913ms
+    zeros3_backlog_kv206_test.go:196: layout=layer work=heads factor=4 rep=0 logical_bytes=524288 requested_bytes=2096128 native_ranges=2 wall=782.531µs
+    zeros3_backlog_kv206_test.go:196: layout=layer work=heads factor=4 rep=1 logical_bytes=524288 requested_bytes=2096128 native_ranges=2 wall=1.705525ms
+    zeros3_backlog_kv206_test.go:196: layout=layer work=heads factor=4 rep=2 logical_bytes=524288 requested_bytes=2096128 native_ranges=2 wall=567.186µs
+    zeros3_backlog_kv206_test.go:196: layout=layer work=recent factor=1 rep=0 logical_bytes=1048576 requested_bytes=1048576 native_ranges=16 wall=3.918154ms
+    zeros3_backlog_kv206_test.go:196: layout=layer work=recent factor=1 rep=1 logical_bytes=1048576 requested_bytes=1048576 native_ranges=16 wall=4.634716ms
+    zeros3_backlog_kv206_test.go:196: layout=layer work=recent factor=1 rep=2 logical_bytes=1048576 requested_bytes=1048576 native_ranges=16 wall=836.763µs
+=== RUN   TestBacklogKV206Selective/head
+    zeros3_backlog_kv206_test.go:130: layout=head pack_bytes=16799860 file_allocated=16830464 objects=1
+    zeros3_backlog_kv206_test.go:196: layout=head work=full factor=1 rep=0 logical_bytes=16777216 requested_bytes=16777216 native_ranges=1 wall=23.359463ms
+    zeros3_backlog_kv206_test.go:196: layout=head work=full factor=1 rep=1 logical_bytes=16777216 requested_bytes=16777216 native_ranges=1 wall=20.066281ms
+    zeros3_backlog_kv206_test.go:196: layout=head work=full factor=1 rep=2 logical_bytes=16777216 requested_bytes=16777216 native_ranges=1 wall=24.061732ms
+    zeros3_backlog_kv206_test.go:196: layout=head work=layers factor=1 rep=0 logical_bytes=2097152 requested_bytes=2097152 native_ranges=2 wall=3.495647ms
+    zeros3_backlog_kv206_test.go:196: layout=head work=layers factor=1 rep=1 logical_bytes=2097152 requested_bytes=2097152 native_ranges=2 wall=4.12093ms
+    zeros3_backlog_kv206_test.go:196: layout=head work=layers factor=1 rep=2 logical_bytes=2097152 requested_bytes=2097152 native_ranges=2 wall=1.248835ms
+    zeros3_backlog_kv206_test.go:196: layout=head work=heads factor=1 rep=0 logical_bytes=524288 requested_bytes=524288 native_ranges=4 wall=589.73µs
+    zeros3_backlog_kv206_test.go:196: layout=head work=heads factor=1 rep=1 logical_bytes=524288 requested_bytes=524288 native_ranges=4 wall=407.465µs
+    zeros3_backlog_kv206_test.go:196: layout=head work=heads factor=1 rep=2 logical_bytes=524288 requested_bytes=524288 native_ranges=4 wall=458.282µs
+    zeros3_backlog_kv206_test.go:196: layout=head work=heads factor=16 rep=0 logical_bytes=524288 requested_bytes=1572864 native_ranges=2 wall=450.039µs
+    zeros3_backlog_kv206_test.go:196: layout=head work=heads factor=16 rep=1 logical_bytes=524288 requested_bytes=1572864 native_ranges=2 wall=504.732µs
+    zeros3_backlog_kv206_test.go:196: layout=head work=heads factor=16 rep=2 logical_bytes=524288 requested_bytes=1572864 native_ranges=2 wall=1.189916ms
+    zeros3_backlog_kv206_test.go:196: layout=head work=recent factor=1 rep=0 logical_bytes=1048576 requested_bytes=1048576 native_ranges=128 wall=14.065392ms
+    zeros3_backlog_kv206_test.go:196: layout=head work=recent factor=1 rep=1 logical_bytes=1048576 requested_bytes=1048576 native_ranges=128 wall=4.594355ms
+    zeros3_backlog_kv206_test.go:196: layout=head work=recent factor=1 rep=2 logical_bytes=1048576 requested_bytes=1048576 native_ranges=128 wall=693.386µs
+    zeros3_backlog_kv206_test.go:196: layout=head work=recent factor=16 rep=0 logical_bytes=1048576 requested_bytes=14811136 native_ranges=16 wall=17.908733ms
+    zeros3_backlog_kv206_test.go:196: layout=head work=recent factor=16 rep=1 logical_bytes=1048576 requested_bytes=14811136 native_ranges=16 wall=14.246676ms
+    zeros3_backlog_kv206_test.go:196: layout=head work=recent factor=16 rep=2 logical_bytes=1048576 requested_bytes=14811136 native_ranges=16 wall=8.180789ms
+=== RUN   TestBacklogKV206Selective/layer-sharded
+    zeros3_backlog_kv206_test.go:130: layout=layer-sharded pack_bytes=16808400 file_allocated=16887808 objects=16
+    zeros3_backlog_kv206_test.go:196: layout=layer-sharded work=full factor=1 rep=0 logical_bytes=16777216 requested_bytes=16777216 native_ranges=16 wall=20.286124ms
+    zeros3_backlog_kv206_test.go:196: layout=layer-sharded work=full factor=1 rep=1 logical_bytes=16777216 requested_bytes=16777216 native_ranges=16 wall=23.169896ms
+    zeros3_backlog_kv206_test.go:196: layout=layer-sharded work=full factor=1 rep=2 logical_bytes=16777216 requested_bytes=16777216 native_ranges=16 wall=15.19315ms
+    zeros3_backlog_kv206_test.go:196: layout=layer-sharded work=layers factor=1 rep=0 logical_bytes=2097152 requested_bytes=2097152 native_ranges=2 wall=2.051627ms
+    zeros3_backlog_kv206_test.go:196: layout=layer-sharded work=layers factor=1 rep=1 logical_bytes=2097152 requested_bytes=2097152 native_ranges=2 wall=1.84853ms
+    zeros3_backlog_kv206_test.go:196: layout=layer-sharded work=layers factor=1 rep=2 logical_bytes=2097152 requested_bytes=2097152 native_ranges=2 wall=859.467µs
+    zeros3_backlog_kv206_test.go:196: layout=layer-sharded work=heads factor=1 rep=0 logical_bytes=524288 requested_bytes=524288 native_ranges=2048 wall=4.100711ms
+    zeros3_backlog_kv206_test.go:196: layout=layer-sharded work=heads factor=1 rep=1 logical_bytes=524288 requested_bytes=524288 native_ranges=2048 wall=4.547815ms
+    zeros3_backlog_kv206_test.go:196: layout=layer-sharded work=heads factor=1 rep=2 logical_bytes=524288 requested_bytes=524288 native_ranges=2048 wall=3.607295ms
+    zeros3_backlog_kv206_test.go:196: layout=layer-sharded work=heads factor=4 rep=0 logical_bytes=524288 requested_bytes=2096128 native_ranges=2 wall=533.796µs
+    zeros3_backlog_kv206_test.go:196: layout=layer-sharded work=heads factor=4 rep=1 logical_bytes=524288 requested_bytes=2096128 native_ranges=2 wall=315.456µs
+    zeros3_backlog_kv206_test.go:196: layout=layer-sharded work=heads factor=4 rep=2 logical_bytes=524288 requested_bytes=2096128 native_ranges=2 wall=241.254µs
+    zeros3_backlog_kv206_test.go:196: layout=layer-sharded work=recent factor=1 rep=0 logical_bytes=1048576 requested_bytes=1048576 native_ranges=16 wall=933.729µs
+    zeros3_backlog_kv206_test.go:196: layout=layer-sharded work=recent factor=1 rep=1 logical_bytes=1048576 requested_bytes=1048576 native_ranges=16 wall=478.733µs
+    zeros3_backlog_kv206_test.go:196: layout=layer-sharded work=recent factor=1 rep=2 logical_bytes=1048576 requested_bytes=1048576 native_ranges=16 wall=320.453µs
+=== RUN   TestBacklogKV206Selective/tile-layer
+    zeros3_backlog_kv206_test.go:130: layout=tile-layer pack_bytes=16799548 file_allocated=16830464 objects=1
+    zeros3_backlog_kv206_test.go:196: layout=tile-layer work=full factor=1 rep=0 logical_bytes=16777216 requested_bytes=16777216 native_ranges=1 wall=22.015563ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-layer work=full factor=1 rep=1 logical_bytes=16777216 requested_bytes=16777216 native_ranges=1 wall=26.011395ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-layer work=full factor=1 rep=2 logical_bytes=16777216 requested_bytes=16777216 native_ranges=1 wall=664.14894ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-layer work=layers factor=1 rep=0 logical_bytes=2097152 requested_bytes=2097152 native_ranges=16 wall=8.667014ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-layer work=layers factor=1 rep=1 logical_bytes=2097152 requested_bytes=2097152 native_ranges=16 wall=7.906475ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-layer work=layers factor=1 rep=2 logical_bytes=2097152 requested_bytes=2097152 native_ranges=16 wall=1.452613ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-layer work=layers factor=16 rep=0 logical_bytes=2097152 requested_bytes=7602176 native_ranges=9 wall=10.822577ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-layer work=layers factor=16 rep=1 logical_bytes=2097152 requested_bytes=7602176 native_ranges=9 wall=8.809068ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-layer work=layers factor=16 rep=2 logical_bytes=2097152 requested_bytes=7602176 native_ranges=9 wall=5.005956ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-layer work=heads factor=1 rep=0 logical_bytes=524288 requested_bytes=524288 native_ranges=2048 wall=5.251978ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-layer work=heads factor=1 rep=1 logical_bytes=524288 requested_bytes=524288 native_ranges=2048 wall=4.160856ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-layer work=heads factor=1 rep=2 logical_bytes=524288 requested_bytes=524288 native_ranges=2048 wall=4.156865ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-layer work=heads factor=4 rep=0 logical_bytes=524288 requested_bytes=2088960 native_ranges=16 wall=591.853µs
+    zeros3_backlog_kv206_test.go:196: layout=tile-layer work=heads factor=4 rep=1 logical_bytes=524288 requested_bytes=2088960 native_ranges=16 wall=366.013µs
+    zeros3_backlog_kv206_test.go:196: layout=tile-layer work=heads factor=4 rep=2 logical_bytes=524288 requested_bytes=2088960 native_ranges=16 wall=541.638µs
+    zeros3_backlog_kv206_test.go:196: layout=tile-layer work=recent factor=1 rep=0 logical_bytes=1048576 requested_bytes=1048576 native_ranges=16 wall=3.732945ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-layer work=recent factor=1 rep=1 logical_bytes=1048576 requested_bytes=1048576 native_ranges=16 wall=2.09333ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-layer work=recent factor=1 rep=2 logical_bytes=1048576 requested_bytes=1048576 native_ranges=16 wall=1.705129ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-layer work=recent factor=4 rep=0 logical_bytes=1048576 requested_bytes=1966080 native_ranges=2 wall=628.398µs
+    zeros3_backlog_kv206_test.go:196: layout=tile-layer work=recent factor=4 rep=1 logical_bytes=1048576 requested_bytes=1966080 native_ranges=2 wall=322.867µs
+    zeros3_backlog_kv206_test.go:196: layout=tile-layer work=recent factor=4 rep=2 logical_bytes=1048576 requested_bytes=1966080 native_ranges=2 wall=480.406µs
+=== RUN   TestBacklogKV206Selective/tile-head
+    zeros3_backlog_kv206_test.go:130: layout=tile-head pack_bytes=16800172 file_allocated=16834560 objects=1
+    zeros3_backlog_kv206_test.go:196: layout=tile-head work=full factor=1 rep=0 logical_bytes=16777216 requested_bytes=16777216 native_ranges=1 wall=24.88434ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-head work=full factor=1 rep=1 logical_bytes=16777216 requested_bytes=16777216 native_ranges=1 wall=21.522178ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-head work=full factor=1 rep=2 logical_bytes=16777216 requested_bytes=16777216 native_ranges=1 wall=25.371611ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-head work=layers factor=1 rep=0 logical_bytes=2097152 requested_bytes=2097152 native_ranges=16 wall=4.1804ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-head work=layers factor=1 rep=1 logical_bytes=2097152 requested_bytes=2097152 native_ranges=16 wall=7.525986ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-head work=layers factor=1 rep=2 logical_bytes=2097152 requested_bytes=2097152 native_ranges=16 wall=1.052248ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-head work=layers factor=16 rep=0 logical_bytes=2097152 requested_bytes=7602176 native_ranges=9 wall=12.859763ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-head work=layers factor=16 rep=1 logical_bytes=2097152 requested_bytes=7602176 native_ranges=9 wall=14.318494ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-head work=layers factor=16 rep=2 logical_bytes=2097152 requested_bytes=7602176 native_ranges=9 wall=6.503948ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-head work=heads factor=1 rep=0 logical_bytes=524288 requested_bytes=524288 native_ranges=32 wall=511.863µs
+    zeros3_backlog_kv206_test.go:196: layout=tile-head work=heads factor=1 rep=1 logical_bytes=524288 requested_bytes=524288 native_ranges=32 wall=446.033µs
+    zeros3_backlog_kv206_test.go:196: layout=tile-head work=heads factor=1 rep=2 logical_bytes=524288 requested_bytes=524288 native_ranges=32 wall=316.267µs
+    zeros3_backlog_kv206_test.go:196: layout=tile-head work=heads factor=16 rep=0 logical_bytes=524288 requested_bytes=1572864 native_ranges=16 wall=360.394µs
+    zeros3_backlog_kv206_test.go:196: layout=tile-head work=heads factor=16 rep=1 logical_bytes=524288 requested_bytes=1572864 native_ranges=16 wall=594.587µs
+    zeros3_backlog_kv206_test.go:196: layout=tile-head work=heads factor=16 rep=2 logical_bytes=524288 requested_bytes=1572864 native_ranges=16 wall=1.379682ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-head work=recent factor=1 rep=0 logical_bytes=1048576 requested_bytes=1048576 native_ranges=128 wall=4.230676ms
+    zeros3_backlog_kv206_test.go:196: layout=tile-head work=recent factor=1 rep=1 logical_bytes=1048576 requested_bytes=1048576 native_ranges=128 wall=851.075µs
+    zeros3_backlog_kv206_test.go:196: layout=tile-head work=recent factor=1 rep=2 logical_bytes=1048576 requested_bytes=1048576 native_ranges=128 wall=702.34µs
+    zeros3_backlog_kv206_test.go:196: layout=tile-head work=recent factor=4 rep=0 logical_bytes=1048576 requested_bytes=2080768 native_ranges=2 wall=424.381µs
+    zeros3_backlog_kv206_test.go:196: layout=tile-head work=recent factor=4 rep=1 logical_bytes=1048576 requested_bytes=2080768 native_ranges=2 wall=372.362µs
+    zeros3_backlog_kv206_test.go:196: layout=tile-head work=recent factor=4 rep=2 logical_bytes=1048576 requested_bytes=2080768 native_ranges=2 wall=375.086µs
+--- PASS: TestBacklogKV206Selective (2.12s)
+    --- PASS: TestBacklogKV206Selective/token (0.26s)
+    --- PASS: TestBacklogKV206Selective/layer (0.20s)
+    --- PASS: TestBacklogKV206Selective/head (0.24s)
+    --- PASS: TestBacklogKV206Selective/layer-sharded (0.18s)
+    --- PASS: TestBacklogKV206Selective/tile-layer (0.90s)
+    --- PASS: TestBacklogKV206Selective/tile-head (0.23s)
+PASS
