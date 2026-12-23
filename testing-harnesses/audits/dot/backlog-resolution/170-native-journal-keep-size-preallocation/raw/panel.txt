@@ -1,0 +1,87 @@
+=== RUN   TestBacklogJournal170
+=== RUN   TestBacklogJournal170/workspace
+=== RUN   TestBacklogJournal170/workspace/default
+=== RUN   TestBacklogJournal170/workspace/default/0/false
+    zeros3_backlog_journal170_test.go:151: prealloc=false rep=0 grouped=false reservation_wall=4.067µs reservation_cpu=3µs put_wall=848.800531ms put_cpu=140.682ms p50_ns=659921 p95_ns=1727633 p99_ns=3669628 write_bytes=5926912 reserve_write_bytes=0 journal_size=201519 journal_alloc=204800
+    zeros3_backlog_journal170_test.go:163: reopen logical=201519 allocated=204800
+=== RUN   TestBacklogJournal170/workspace/default/0/true
+    zeros3_backlog_journal170_test.go:117: reservation logical=84 allocated_before=4096 after=8396800
+    zeros3_backlog_journal170_test.go:151: prealloc=true rep=0 grouped=false reservation_wall=133.812µs reservation_cpu=159µs put_wall=1.272404776s put_cpu=652.543ms p50_ns=677702 p95_ns=2462937 p99_ns=14871820 write_bytes=5926912 reserve_write_bytes=0 journal_size=201723 journal_alloc=8396800
+    zeros3_backlog_journal170_test.go:163: reopen logical=201723 allocated=8396800
+=== RUN   TestBacklogJournal170/workspace/default/1/true
+    zeros3_backlog_journal170_test.go:117: reservation logical=84 allocated_before=4096 after=8396800
+    zeros3_backlog_journal170_test.go:151: prealloc=true rep=1 grouped=false reservation_wall=348.016µs reservation_cpu=409µs put_wall=913.888948ms put_cpu=153.254ms p50_ns=734949 p95_ns=1891559 p99_ns=3931724 write_bytes=5926912 reserve_write_bytes=0 journal_size=201592 journal_alloc=8396800
+    zeros3_backlog_journal170_test.go:163: reopen logical=201592 allocated=8396800
+=== RUN   TestBacklogJournal170/workspace/default/1/false
+    zeros3_backlog_journal170_test.go:151: prealloc=false rep=1 grouped=false reservation_wall=3.705µs reservation_cpu=2µs put_wall=1.279902292s put_cpu=425.595ms p50_ns=832014 p95_ns=2971124 p99_ns=8552092 write_bytes=5926912 reserve_write_bytes=0 journal_size=201433 journal_alloc=204800
+    zeros3_backlog_journal170_test.go:163: reopen logical=201433 allocated=204800
+=== RUN   TestBacklogJournal170/workspace/j2
+=== RUN   TestBacklogJournal170/workspace/j2/0/false
+    zeros3_backlog_journal170_test.go:151: prealloc=false rep=0 grouped=true reservation_wall=2.945µs reservation_cpu=1µs put_wall=2.328372943s put_cpu=674.708ms p50_ns=1620232 p95_ns=4476298 p99_ns=9786681 write_bytes=10420224 reserve_write_bytes=0 journal_size=848453 journal_alloc=856064
+    zeros3_backlog_journal170_test.go:163: reopen logical=848453 allocated=856064
+=== RUN   TestBacklogJournal170/workspace/j2/0/true
+    zeros3_backlog_journal170_test.go:117: reservation logical=260 allocated_before=4096 after=8396800
+    zeros3_backlog_journal170_test.go:151: prealloc=true rep=0 grouped=true reservation_wall=513.845µs reservation_cpu=321µs put_wall=2.170023598s put_cpu=549.435ms p50_ns=1586214 p95_ns=4548109 p99_ns=11065931 write_bytes=10420224 reserve_write_bytes=0 journal_size=848452 journal_alloc=8396800
+    zeros3_backlog_journal170_test.go:163: reopen logical=848452 allocated=8396800
+=== RUN   TestBacklogJournal170/workspace/j2/1/true
+    zeros3_backlog_journal170_test.go:117: reservation logical=260 allocated_before=4096 after=8396800
+    zeros3_backlog_journal170_test.go:151: prealloc=true rep=1 grouped=true reservation_wall=632.324µs reservation_cpu=193µs put_wall=1.965495173s put_cpu=578.143ms p50_ns=1225440 p95_ns=4167415 p99_ns=12951116 write_bytes=10416128 reserve_write_bytes=0 journal_size=848432 journal_alloc=8396800
+    zeros3_backlog_journal170_test.go:163: reopen logical=848432 allocated=8396800
+=== RUN   TestBacklogJournal170/workspace/j2/1/false
+    zeros3_backlog_journal170_test.go:151: prealloc=false rep=1 grouped=true reservation_wall=2.624µs reservation_cpu=1µs put_wall=2.577150518s put_cpu=741.603ms p50_ns=1707442 p95_ns=5221190 p99_ns=14853945 write_bytes=10420224 reserve_write_bytes=0 journal_size=848438 journal_alloc=856064
+    zeros3_backlog_journal170_test.go:163: reopen logical=848438 allocated=856064
+=== RUN   TestBacklogJournal170/tmpfs
+=== RUN   TestBacklogJournal170/tmpfs/default
+=== RUN   TestBacklogJournal170/tmpfs/default/0/false
+    zeros3_backlog_journal170_test.go:151: prealloc=false rep=0 grouped=false reservation_wall=3.175µs reservation_cpu=1µs put_wall=25.826863ms put_cpu=25.787ms p50_ns=16445 p95_ns=82975 p99_ns=173632 write_bytes=0 reserve_write_bytes=0 journal_size=200884 journal_alloc=204800
+    zeros3_backlog_journal170_test.go:163: reopen logical=200884 allocated=204800
+=== RUN   TestBacklogJournal170/tmpfs/default/0/true
+    zeros3_backlog_journal170_test.go:117: reservation logical=84 allocated_before=4096 after=8392704
+    zeros3_backlog_journal170_test.go:151: prealloc=true rep=0 grouped=false reservation_wall=937.124µs reservation_cpu=938µs put_wall=24.812373ms put_cpu=25.091ms p50_ns=16145 p95_ns=51798 p99_ns=144307 write_bytes=0 reserve_write_bytes=0 journal_size=200884 journal_alloc=8392704
+    zeros3_backlog_journal170_test.go:163: reopen logical=200884 allocated=8392704
+=== RUN   TestBacklogJournal170/tmpfs/default/1/true
+    zeros3_backlog_journal170_test.go:117: reservation logical=84 allocated_before=4096 after=8392704
+    zeros3_backlog_journal170_test.go:151: prealloc=true rep=1 grouped=false reservation_wall=706.045µs reservation_cpu=706µs put_wall=26.75902ms put_cpu=26.48ms p50_ns=16666 p95_ns=48563 p99_ns=192330 write_bytes=0 reserve_write_bytes=0 journal_size=200884 journal_alloc=8392704
+    zeros3_backlog_journal170_test.go:163: reopen logical=200884 allocated=8392704
+=== RUN   TestBacklogJournal170/tmpfs/default/1/false
+    zeros3_backlog_journal170_test.go:151: prealloc=false rep=1 grouped=false reservation_wall=2.855µs reservation_cpu=1µs put_wall=22.665873ms put_cpu=23.504ms p50_ns=16475 p95_ns=41192 p99_ns=138899 write_bytes=0 reserve_write_bytes=0 journal_size=200884 journal_alloc=204800
+    zeros3_backlog_journal170_test.go:163: reopen logical=200884 allocated=204800
+=== RUN   TestBacklogJournal170/tmpfs/j2
+=== RUN   TestBacklogJournal170/tmpfs/j2/0/false
+    zeros3_backlog_journal170_test.go:151: prealloc=false rep=0 grouped=true reservation_wall=3.155µs reservation_cpu=0s put_wall=23.738782ms put_cpu=23.855ms p50_ns=14833 p95_ns=46079 p99_ns=156607 write_bytes=0 reserve_write_bytes=0 journal_size=848443 journal_alloc=851968
+    zeros3_backlog_journal170_test.go:163: reopen logical=848443 allocated=851968
+=== RUN   TestBacklogJournal170/tmpfs/j2/0/true
+    zeros3_backlog_journal170_test.go:117: reservation logical=260 allocated_before=4096 after=8392704
+    zeros3_backlog_journal170_test.go:151: prealloc=true rep=0 grouped=true reservation_wall=782.47µs reservation_cpu=800µs put_wall=19.58272ms put_cpu=19.637ms p50_ns=14561 p95_ns=32680 p99_ns=102275 write_bytes=0 reserve_write_bytes=0 journal_size=848439 journal_alloc=8392704
+    zeros3_backlog_journal170_test.go:163: reopen logical=848439 allocated=8392704
+=== RUN   TestBacklogJournal170/tmpfs/j2/1/true
+    zeros3_backlog_journal170_test.go:117: reservation logical=260 allocated_before=4096 after=8392704
+    zeros3_backlog_journal170_test.go:151: prealloc=true rep=1 grouped=true reservation_wall=682.349µs reservation_cpu=681µs put_wall=22.5448ms put_cpu=22.641ms p50_ns=14893 p95_ns=42214 p99_ns=113912 write_bytes=0 reserve_write_bytes=0 journal_size=848450 journal_alloc=8392704
+    zeros3_backlog_journal170_test.go:163: reopen logical=848450 allocated=8392704
+=== RUN   TestBacklogJournal170/tmpfs/j2/1/false
+    zeros3_backlog_journal170_test.go:151: prealloc=false rep=1 grouped=true reservation_wall=3.716µs reservation_cpu=1µs put_wall=26.457885ms put_cpu=26.347ms p50_ns=15393 p95_ns=79300 p99_ns=213222 write_bytes=0 reserve_write_bytes=0 journal_size=848426 journal_alloc=851968
+    zeros3_backlog_journal170_test.go:163: reopen logical=848426 allocated=851968
+--- PASS: TestBacklogJournal170 (14.87s)
+    --- PASS: TestBacklogJournal170/workspace (14.44s)
+        --- PASS: TestBacklogJournal170/workspace/default (4.73s)
+            --- PASS: TestBacklogJournal170/workspace/default/0/false (0.91s)
+            --- PASS: TestBacklogJournal170/workspace/default/0/true (1.39s)
+            --- PASS: TestBacklogJournal170/workspace/default/1/true (1.00s)
+            --- PASS: TestBacklogJournal170/workspace/default/1/false (1.43s)
+        --- PASS: TestBacklogJournal170/workspace/j2 (9.71s)
+            --- PASS: TestBacklogJournal170/workspace/j2/0/false (2.50s)
+            --- PASS: TestBacklogJournal170/workspace/j2/0/true (2.31s)
+            --- PASS: TestBacklogJournal170/workspace/j2/1/true (2.19s)
+            --- PASS: TestBacklogJournal170/workspace/j2/1/false (2.71s)
+    --- PASS: TestBacklogJournal170/tmpfs (0.40s)
+        --- PASS: TestBacklogJournal170/tmpfs/default (0.21s)
+            --- PASS: TestBacklogJournal170/tmpfs/default/0/false (0.05s)
+            --- PASS: TestBacklogJournal170/tmpfs/default/0/true (0.05s)
+            --- PASS: TestBacklogJournal170/tmpfs/default/1/true (0.06s)
+            --- PASS: TestBacklogJournal170/tmpfs/default/1/false (0.04s)
+        --- PASS: TestBacklogJournal170/tmpfs/j2 (0.19s)
+            --- PASS: TestBacklogJournal170/tmpfs/j2/0/false (0.05s)
+            --- PASS: TestBacklogJournal170/tmpfs/j2/0/true (0.05s)
+            --- PASS: TestBacklogJournal170/tmpfs/j2/1/true (0.04s)
+            --- PASS: TestBacklogJournal170/tmpfs/j2/1/false (0.05s)
+PASS
