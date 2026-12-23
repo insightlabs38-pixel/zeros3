@@ -1,0 +1,4 @@
+mkdir /workspace-cache
+write sector100/config-a.txt /workspace-cache/config
+set_inode_field /src/new.go mode 0100640
+set_inode_field /src/new.go mtime 1767225700

@@ -1,0 +1,39 @@
+=== RUN   TestBacklogSector100
+=== RUN   TestBacklogSector100/1
+    zeros3_backlog_sector100_test.go:323: transition=1 bytes=100663296 changed_blocks=9 changed_sectors=14 changed_bytes=194 sector_hist=[0 5 3 1 0 0 0 0 0] exact_base=4a776fc04c94d49afdbd211d4812a02dc6ad2f3c993e5e3f0adc22bf57791896 exact_target=31ac35296a15f84ca95bebf89092ea869c9823accf3c749c07410c91387ea2ba
+=== RUN   TestBacklogSector100/1/0
+    zeros3_backlog_sector100_test.go:330: transition=1 policy=0 patch=0 full=9 base_reuse=0 zero=0 unique_new=9 logical_new=36864 physical_pack=1989 recipe=313 total=2302
+=== RUN   TestBacklogSector100/1/1
+    zeros3_backlog_sector100_test.go:330: transition=1 policy=1 patch=2 full=7 base_reuse=0 zero=0 unique_new=9 logical_new=30858 physical_pack=1672 recipe=313 total=1985
+=== RUN   TestBacklogSector100/1/2
+    zeros3_backlog_sector100_test.go:330: transition=1 policy=2 patch=4 full=5 base_reuse=0 zero=0 unique_new=9 logical_new=20970 physical_pack=1380 recipe=313 total=1693
+=== RUN   TestBacklogSector100/2
+    zeros3_backlog_sector100_test.go:323: transition=2 bytes=100663296 changed_blocks=1430 changed_sectors=11387 changed_bytes=5589657 sector_hist=[0 4 4 0 0 0 0 1 1421] exact_base=31ac35296a15f84ca95bebf89092ea869c9823accf3c749c07410c91387ea2ba exact_target=b319f7832b83ad474a295453c0334067ef316e8beaccc67a73b491a1095a1bc0
+=== RUN   TestBacklogSector100/2/0
+    zeros3_backlog_sector100_test.go:330: transition=2 policy=0 patch=0 full=1430 base_reuse=0 zero=0 unique_new=1430 logical_new=5857280 physical_pack=2424172 recipe=48628 total=2472800
+=== RUN   TestBacklogSector100/2/1
+    zeros3_backlog_sector100_test.go:330: transition=2 policy=1 patch=3 full=1427 base_reuse=0 zero=0 unique_new=1430 logical_new=5853903 physical_pack=2423765 recipe=48628 total=2472393
+=== RUN   TestBacklogSector100/2/2
+    zeros3_backlog_sector100_test.go:330: transition=2 policy=2 patch=4 full=1426 base_reuse=0 zero=0 unique_new=1430 logical_new=5848993 physical_pack=2423627 recipe=48628 total=2472255
+=== RUN   TestBacklogSector100/3
+    zeros3_backlog_sector100_test.go:323: transition=3 bytes=100663296 changed_blocks=3 changed_sectors=5 changed_bytes=21 sector_hist=[0 1 2 0 0 0 0 0 0] exact_base=b319f7832b83ad474a295453c0334067ef316e8beaccc67a73b491a1095a1bc0 exact_target=3b1a2721d7a6c8522f181f5ed1e31475c88fcfc8623ae36e1cd34539b85fde04
+=== RUN   TestBacklogSector100/3/0
+    zeros3_backlog_sector100_test.go:330: transition=3 policy=0 patch=0 full=2 base_reuse=1 zero=0 unique_new=2 logical_new=8192 physical_pack=797 recipe=109 total=906
+=== RUN   TestBacklogSector100/3/1
+    zeros3_backlog_sector100_test.go:330: transition=3 policy=1 patch=1 full=1 base_reuse=1 zero=0 unique_new=2 logical_new=5189 physical_pack=671 recipe=109 total=780
+=== RUN   TestBacklogSector100/3/2
+    zeros3_backlog_sector100_test.go:330: transition=3 policy=2 patch=2 full=0 base_reuse=1 zero=0 unique_new=2 logical_new=183 physical_pack=399 recipe=109 total=508
+--- PASS: TestBacklogSector100 (7.31s)
+    --- PASS: TestBacklogSector100/1 (1.00s)
+        --- PASS: TestBacklogSector100/1/0 (0.19s)
+        --- PASS: TestBacklogSector100/1/1 (0.29s)
+        --- PASS: TestBacklogSector100/1/2 (0.16s)
+    --- PASS: TestBacklogSector100/2 (5.55s)
+        --- PASS: TestBacklogSector100/2/0 (0.66s)
+        --- PASS: TestBacklogSector100/2/1 (1.34s)
+        --- PASS: TestBacklogSector100/2/2 (3.14s)
+    --- PASS: TestBacklogSector100/3 (0.76s)
+        --- PASS: TestBacklogSector100/3/0 (0.15s)
+        --- PASS: TestBacklogSector100/3/1 (0.15s)
+        --- PASS: TestBacklogSector100/3/2 (0.16s)
+PASS

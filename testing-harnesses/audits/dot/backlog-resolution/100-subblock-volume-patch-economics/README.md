@@ -1,0 +1,17 @@
+# F46-I2: exact sub-block patch pricing on real ext4 generation changes
+
+**Held volume-format research.** Same DF135 owner `6a8f18084021014b79f5b379c56c77554baa746e`. The F46 audit saw no sub-4KiB guest write requests. This experiment first evaluates what genuinely changed at sector/byte granularity in three ordinary offline filesystem operations on the owned unit094 ext4 image. It measures final snapshot differences, **not an issued guest I/O trace**, so does not assert that a guest made 512-byte writes. No original fixture was changed, no guest run, no device mount.
+
+Copy the actual 96MiB ext4 image and use the official preverified e2fsprogs userspace tools to create a directory/small config and update file metadata, then replace an actual 5.8MB Go source file with a later version and create a second small config, then replace the first config and change metadata. All three resulting images pass read-only e2fsck with exit 0; exact image hashes, commands and native files retained.
+
+For every changed 4KiB block, baseline reuses exact prior-generation block identities or writes a new native compressed full block; all-zero targets use an explicit zero run. Two alternatives try (1) a 512B changed-sector mask with changed-sector literals, (2) the mask, exact changed-byte runs, and XOR residual. Every patch carries the actual base and target SHA-256, type and complete data. Native static/independent record price chooses a patch only if smaller than the full block. Serialize an explicit ordered update recipe with delta-coded block coordinate, kind and digest. Physically pack all new distinct records in existing ZeroS3 packs, read them via verified native CAS and reconstruct the entire exact 96MiB target from verified base and patch bytes. Root metadata is charged as raw recipe bytes plus actual native pack bytes; no credit for a new compression format. All nine arms pass whole image bytes and SHA-256.
+
+| Transition | Actual changed blocks | Changed 512B sectors | Changed bytes | Full-block total | Sector-mask total | Best exact residual total |
+|---|---:|---:|---:|---:|---:|---:|
+| Metadata + small config | 9 | 14 | 194 | 2,302 B | 1,985 B | 1,693 B |
+| 5.8MB source-file replacement | 1,430 | 11,387 | 5,589,657 | 2,472,800 B | 2,472,393 B | 2,472,255 B |
+| Small config/metadata change | 3 | 5 | 21 | 906 B | 780 B | 508 B |
+
+Sector masks save ~14% in the two metadata-dominated transitions, and finer exact residuals ~26%/44%; the absolute savings are 609 B and 398 B. The data-heavy operation gains only 545 B (<0.03%). Ordinary ZeroS3 pack compression already handles sparsely nonzero metadata well, so changed-byte count is not itself a storage saving. The proposed patch adds a verified base dependency, reading older blocks for restore, with GC and remote-repair implications. These small results do not justify introducing a native volume patch grammar. A real guest workload with continuously issued sub-block writes, long retained generations, and actual per-read verification amplification remains needed, especially if metadata-only streams dominate throughput.
+
+Reproduce with the original unit094 ext94 fixture, pinned e2fsprogs tools and source trees. Run edit_fixture.sh from ext94, build exact DF135 Go source plus both test files in code and set ZEROS3_EXT94_ROOT. TestBacklogSector100 measures all three transitions. Actual fixture hashes name original snapshots; future debugfs metadata timing may differ. No production engine, native volume format or cumulative work.
