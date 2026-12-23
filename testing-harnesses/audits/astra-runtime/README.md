@@ -1,8 +1,7 @@
 # Astra | Native serving and resource execution
 
 Research branch `audit/astra-runtime`, [pin and checkpoint](STATE.md). Only zeros3.go changes production.
-Storage, signing and publication are unchanged. Final qualification belongs to the designated integrator.
-
+Final qualification belongs to the designated integrator.
 ## Ordered streaming
 DF19 and DF125 §7 motivated retesting GET after DF127/130/131/134. The pin can launch 16 goroutines
 to compete for 2 worker slots here. Later runs can delay the one the client needs. Profile A attributed
@@ -12,14 +11,12 @@ Held-out vet first byte fell from 7.55 to 1.28 ms, p99 completion rose from 77 t
 fell from 428 to 400 MB/s. Trace-off pairs favored C. One more pack read. C remains experimental.
 [Pai et al., Flash](https://www.usenix.org/legacy/publications/library/proceedings/usenix99/full_papers/pai/pai_html/index.html)
 informed dispatch, Dot MA2883 motivated counting reads and Duet F31 showed governor overhead.
-
 ## Cache admission
 0003 lets one slow read trigger one collection. Restore after abandonment, renew on measured cost.
 Even tags permit shorter hits. [Ristretto](https://github.com/dgraph-io/ristretto/blob/main/policy.go) ages many observations.
 Here a stale hint can trigger a 16 MiB copy each time. With one injected slow marker, 8 MiB GETs fell
 from 8.88 to 0.30 MB allocated, the held-out linker from 7.92 to 0.23. Unprimed bulk used ~36 KB both.
 Three-client primed delta reads lost hits and fell from 467 to 345 MB/s. D remains experimental.
-
 ## Reconstruction
 D allocated 710 MiB producing bases and 428 MiB preparing output over 240 cache-off GETs (delta-profile-d).
 Go 1.27 sync.Pool.Get can return the small window just released during growth. [Perf book §8.3](https://github.com/dendibakh/perf-book/tree/c880e397229b990c2683947a4fb1306c8afcb3a2/chapters)
@@ -30,7 +27,11 @@ On seed 871, G vs D cut allocation across all seven cells (loans.txt). The 1537 
 839 to 416 KB per response and 2093 KiB from 3.01 to 0.32 MB. At 3473 KiB, throughput fell from
 937 to 772 MB/s and p99 rose from 38 to 63 ms. Median lifetime peak rose from 298 to 319 MiB.
 These include setup and both endpoints. G is a memory allocation candidate with mixed latency.
-
+## Serial pack windows
+0008 decodes one checked record on demand after a coalesced read. See serial.sh G H GROUP.
+Four clients on 8 MiB bulk reached first byte in 12.8 vs 23.9 ms. Default three-client executable
+ranges regressed at 2 MiB throughput and 8 MiB p99. Both held-out 3077 KiB cells favored H
+on p99. These timings vary substantially. The one-record pause and release are deterministic.
 ## Reproduction and integration
 Set D=testing-harnesses/audits/astra-runtime and TMPDIR to private scratch. Use Go 1.27.0.
 From root use bash on scripts in code/. Build via pinned-lab.sh REV BINARY or build.sh BINARY on HEAD.
@@ -41,9 +42,9 @@ Signed loopback GETs check status, length and every byte. CPU, heap and syscall 
 Pack counters require tracing. Trace-off zeros are unmeasured. Scrub includes the last pass.
 Closed loop on a shared host. Store reopened, OS cache warm. No physical media or WAN inference.
 
-Run `bash "$D/code/check-series.sh"` here for private index parity. Apply patches 0001–0007 to the pin
+Run `bash "$D/code/check-series.sh"` here for private index parity. Apply patches 0001–0008 to the pin
 in order via `gzip -dc "$p" | git apply --index`. 0004 adds two measured test costs.
-For just 0003 or just 0005–0007 run `bash "$D/code/long-only.sh" cache` or use argument `loans`.
+For just 0003 or just 0005–0007 run `bash "$D/code/long-only.sh" cache` or use `loans`. Use `serial` for 0008.
 Redirect stdout to a diff. The script repoints the source map and checks application to the pin.
 Tests ran on the combined candidate. On newer trees merge cost metadata separately, regenerate
 the map and review DF145 paged lists, DF147 cache invalidation and DF151 export readers.

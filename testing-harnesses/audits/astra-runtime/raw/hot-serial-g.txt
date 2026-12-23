@@ -1,0 +1,78 @@
+binary=../astra/g phase=serial
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=1
+case=exe/0/1/128 MBs=299.4 wallMS=7328.13 cpuUSop=68366.9 first50=10143 first95=22934 p50=50604 p95=97175 p99=135186 heapBop=137200 allocOp=210 rssKiB=78516 packBop=17145260 preads=5.00 syscr=39875 syscw=24838 diskR=0 diskW=0 scrub=0
+PASS
+File: g
+Build ID: 2c885c5dc42188acda25ab2d8fd408148a0963ac
+Type: cpu
+Time: 2026-12-23 14:29:44 EST
+Duration: 7.33s, Total samples = 8.46s (115.44%)
+Showing nodes accounting for 8.19s, 96.81% of 8.46s total
+Dropped 92 nodes (cum <= 0.04s)
+Showing top 16 nodes out of 52
+      flat  flat%   sum%        cum   cum%
+     4.08s 48.23% 48.23%      4.08s 48.23%  crypto/internal/fips140/sha256.blockSHANI
+     3.25s 38.42% 86.64%      3.25s 38.42%  internal/runtime/syscall/linux.Syscall6
+     0.74s  8.75% 95.39%      0.74s  8.75%  memeqbody
+     0.02s  0.24% 95.63%      1.79s 21.16%  net/http.checkConnErrorWriter.Write
+     0.01s  0.12% 95.74%      4.09s 48.35%  crypto/internal/fips140/sha256.(*Digest).Write
+     0.01s  0.12% 95.86%      1.77s 20.92%  net.(*conn).Write
+     0.01s  0.12% 95.98%      1.82s 21.51%  net/http.(*chunkWriter).Write
+     0.01s  0.12% 96.10%      0.05s  0.59%  runtime.mcall
+     0.01s  0.12% 96.22%      2.29s 27.07%  syscall.Syscall
+     0.01s  0.12% 96.34%      1.74s 20.57%  syscall.write
+     0.01s  0.12% 96.45%      6.97s 82.39%  zeros3.(*Server).streamObject
+     0.01s  0.12% 96.57%      5.11s 60.40%  zeros3.(*manifestReader).chunk
+     0.01s  0.12% 96.69%      5.08s 60.05%  zeros3.(*packRunReader).read
+     0.01s  0.12% 96.81%      4.10s 48.46%  zeros3.decodePackPayloadD
+         0     0% 96.81%      0.59s  6.97%  bufio.(*Reader).Read
+         0     0% 96.81%      1.82s 21.51%  bufio.(*Writer).Write
+File: g
+Build ID: 2c885c5dc42188acda25ab2d8fd408148a0963ac
+Type: cpu
+Time: 2026-12-23 14:29:44 EST
+Duration: 7.33s, Total samples = 8.46s (115.44%)
+Active filters:
+   ignore=net/http|internal/poll
+Showing nodes accounting for 0.81s, 9.57% of 8.46s total
+Showing top 20 nodes out of 42
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      0.78s  9.22%  zeros3.TestAstraLab.func4
+         0     0%     0%      0.74s  8.75%  bytes.Equal (inline)
+     0.74s  8.75%  8.75%      0.74s  8.75%  memeqbody
+     0.01s  0.12%  8.87%      0.05s  0.59%  runtime.mcall
+     0.01s  0.12%  8.98%      0.04s  0.47%  runtime.findRunnable
+         0     0%  8.98%      0.04s  0.47%  runtime.park_m
+         0     0%  8.98%      0.04s  0.47%  runtime.schedule
+         0     0%  8.98%      0.04s  0.47%  zeros3.mustSignedRequest
+         0     0%  8.98%      0.04s  0.47%  zeros3.mustSignedRequestWithOpts
+         0     0%  8.98%      0.04s  0.47%  zeros3.signTestRequest
+         0     0%  8.98%      0.03s  0.35%  internal/runtime/syscall/linux.EpollWait
+     0.03s  0.35%  9.34%      0.03s  0.35%  internal/runtime/syscall/linux.Syscall6
+         0     0%  9.34%      0.03s  0.35%  runtime.netpoll
+     0.02s  0.24%  9.57%      0.02s  0.24%  runtime.nanotime1
+         0     0%  9.57%      0.02s  0.24%  zeros3.testHMAC
+         0     0%  9.57%      0.01s  0.12%  crypto/hmac.New
+         0     0%  9.57%      0.01s  0.12%  crypto/internal/fips140/hmac.(*HMAC).Sum
+         0     0%  9.57%      0.01s  0.12%  crypto/internal/fips140/hmac.New[go.shape.interface { BlockSize int; Reset; Size int; Sum []uint8; Write  }]
+         0     0%  9.57%      0.01s  0.12%  crypto/internal/fips140/sha256.(*Digest).Sum
+         0     0%  9.57%      0.01s  0.12%  crypto/internal/fips140/sha256.(*Digest).Write
+File: g
+Build ID: 2c885c5dc42188acda25ab2d8fd408148a0963ac
+Type: alloc_space
+Time: 2026-12-23 14:29:51 EST
+Active filters:
+   focus=authObjReader|authLong|manifestReader|packRunReader|longReader|authOpenSer…
+Showing nodes accounting for 15200.54kB, 27.10% of 56087.55kB total
+      flat  flat%   sum%        cum   cum%
+   12288kB 21.91% 21.91%    12288kB 21.91%  zeros3.getRunBuf
+ 1290.59kB  2.30% 24.21% 13578.59kB 24.21%  zeros3.(*packRunReader).read
+  847.15kB  1.51% 25.72% 14425.74kB 25.72%  zeros3.(*manifestReader).fetchRun
+  774.80kB  1.38% 27.10%   774.80kB  1.38%  zeros3.(*manifestReader).planRun
+         0     0% 27.10% 15200.54kB 27.10%  net/http.(*conn).serve
+         0     0% 27.10% 15200.54kB 27.10%  net/http.serverHandler.ServeHTTP
+         0     0% 27.10% 15200.54kB 27.10%  zeros3.(*Server).ServeHTTP
+         0     0% 27.10% 15200.54kB 27.10%  zeros3.(*Server).handleGetObject
+         0     0% 27.10% 15200.54kB 27.10%  zeros3.(*Server).streamObject
+         0     0% 27.10% 15200.54kB 27.10%  zeros3.(*manifestReader).chunk
+         0     0% 27.10% 15200.54kB 27.10%  zeros3.(*manifestReader).next

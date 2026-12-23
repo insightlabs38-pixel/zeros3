@@ -1,0 +1,71 @@
+binary=../astra/h phase=serial
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=1
+case=exe/0/1/128 MBs=402.7 wallMS=5449.29 cpuUSop=51731.7 first50=1982 first95=5461 p50=39807 p95=66294 p99=82106 heapBop=121499 allocOp=193 rssKiB=75184 packBop=17145260 preads=5.00 syscr=61442 syscw=24834 diskR=0 diskW=0 scrub=0
+PASS
+File: h
+Build ID: 434fb507bdaa59e8ae3047e0b8ea935244fab27b
+Type: cpu
+Time: 2026-12-23 14:29:53 EST
+Duration: 5.45s, Total samples = 6.41s (117.58%)
+Showing nodes accounting for 6.11s, 95.32% of 6.41s total
+Dropped 88 nodes (cum <= 0.03s)
+Showing top 16 nodes out of 58
+      flat  flat%   sum%        cum   cum%
+     3.37s 52.57% 52.57%      3.37s 52.57%  crypto/internal/fips140/sha256.blockSHANI
+     2.13s 33.23% 85.80%      2.13s 33.23%  internal/runtime/syscall/linux.Syscall6
+     0.42s  6.55% 92.36%      0.42s  6.55%  memeqbody
+     0.02s  0.31% 92.67%      3.39s 52.89%  crypto/internal/fips140/sha256.block
+     0.02s  0.31% 92.98%      0.22s  3.43%  runtime.netpoll
+     0.02s  0.31% 93.29%      1.95s 30.42%  syscall.RawSyscall6
+     0.02s  0.31% 93.60%      5.30s 82.68%  zeros3.(*Server).streamObject
+     0.02s  0.31% 93.92%      4.28s 66.77%  zeros3.(*manifestReader).chunk
+     0.02s  0.31% 94.23%      0.80s 12.48%  zeros3.TestAstraLab.func4
+     0.01s  0.16% 94.38%      0.30s  4.68%  bufio.(*Reader).Read
+     0.01s  0.16% 94.54%      3.40s 53.04%  crypto/internal/fips140/sha256.(*Digest).Write
+     0.01s  0.16% 94.70%      0.32s  4.99%  net/http.(*body).Read
+     0.01s  0.16% 94.85%      0.29s  4.52%  net/http.(*persistConn).Read
+     0.01s  0.16% 95.01%      0.78s 12.17%  os.(*File).ReadAt
+     0.01s  0.16% 95.16%      0.25s  3.90%  runtime.findRunnable
+     0.01s  0.16% 95.32%      0.26s  4.06%  syscall.read
+File: h
+Build ID: 434fb507bdaa59e8ae3047e0b8ea935244fab27b
+Type: cpu
+Time: 2026-12-23 14:29:53 EST
+Duration: 5.45s, Total samples = 6.41s (117.58%)
+Active filters:
+   ignore=net/http|internal/poll
+Showing nodes accounting for 0.70s, 10.92% of 6.41s total
+      flat  flat%   sum%        cum   cum%
+     0.02s  0.31%  0.31%      0.44s  6.86%  zeros3.TestAstraLab.func4
+         0     0%  0.31%      0.42s  6.55%  bytes.Equal (inline)
+     0.42s  6.55%  6.86%      0.42s  6.55%  memeqbody
+     0.01s  0.16%  7.02%      0.25s  3.90%  runtime.findRunnable
+         0     0%  7.02%      0.25s  3.90%  runtime.mcall
+         0     0%  7.02%      0.25s  3.90%  runtime.park_m
+         0     0%  7.02%      0.25s  3.90%  runtime.schedule
+     0.02s  0.31%  7.33%      0.22s  3.43%  runtime.netpoll
+         0     0%  7.33%      0.20s  3.12%  internal/runtime/syscall/linux.EpollWait
+     0.20s  3.12% 10.45%      0.20s  3.12%  internal/runtime/syscall/linux.Syscall6
+     0.01s  0.16% 10.61%      0.02s  0.31%  runtime.stealWork
+     0.01s  0.16% 10.76%      0.01s  0.16%  runtime.nanotime1
+     0.01s  0.16% 10.92%      0.01s  0.16%  runtime.runqgrab
+         0     0% 10.92%      0.01s  0.16%  runtime.runqsteal
+File: h
+Build ID: 434fb507bdaa59e8ae3047e0b8ea935244fab27b
+Type: alloc_space
+Time: 2026-12-23 14:29:58 EST
+Active filters:
+   focus=authObjReader|authLong|manifestReader|packRunReader|longReader|authOpenSer…
+Showing nodes accounting for 13.20MB, 25.04% of 52.71MB total
+      flat  flat%   sum%        cum   cum%
+      12MB 22.76% 22.76%       12MB 22.76%  zeros3.getRunBuf
+    1.20MB  2.28% 25.04%     1.20MB  2.28%  zeros3.(*manifestReader).planRun
+         0     0% 25.04%    13.20MB 25.04%  net/http.(*conn).serve
+         0     0% 25.04%    13.20MB 25.04%  net/http.serverHandler.ServeHTTP
+         0     0% 25.04%    13.20MB 25.04%  zeros3.(*Server).ServeHTTP
+         0     0% 25.04%    13.20MB 25.04%  zeros3.(*Server).handleGetObject
+         0     0% 25.04%    13.20MB 25.04%  zeros3.(*Server).streamObject
+         0     0% 25.04%    13.20MB 25.04%  zeros3.(*manifestReader).chunk
+         0     0% 25.04%       12MB 22.76%  zeros3.(*manifestReader).fetchRun
+         0     0% 25.04%    13.20MB 25.04%  zeros3.(*manifestReader).next
+         0     0% 25.04%       12MB 22.76%  zeros3.(*packRunReader).fetch

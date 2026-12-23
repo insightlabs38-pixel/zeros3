@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"runtime/pprof"
 	"slices"
 	"strconv"
@@ -97,6 +98,48 @@ func TestAstraLab(t *testing.T) {
 		}
 		defer pprof.StopCPUProfile()
 	}
+	// Optional, untimed measurements at quiescence. The GC probes change
+	// pool behavior, so use separate processes for timing comparisons.
+	report := func(phase string) {
+		if os.Getenv("FOOTPRINT") == "" {
+			return
+		}
+		var m runtime.MemStats
+		stat := func(stage string) {
+			runtime.ReadMemStats(&m)
+			v, err := os.ReadFile("/proc/self/smaps_rollup")
+			if err != nil {
+				t.Fatal(err)
+			}
+			f := strings.Fields(string(v))
+			val := func(label string) string {
+				i := slices.Index(f, label+":")
+				if i < 0 || i+1 >= len(f) {
+					t.Fatal(label)
+				}
+				return f[i+1]
+			}
+			fmt.Printf("phase=%s stage=%s rssKiB=%s anonKiB=%s heapAllocB=%d heapB=%d idleB=%d releasedB=%d numGC=%d\n", phase, stage, val("Rss"), val("Anonymous"), m.HeapAlloc, m.HeapInuse, m.HeapIdle, m.HeapReleased, m.NumGC)
+		}
+		stat("beforeGC")
+		runtime.GC()
+		debug.FreeOSMemory()
+		stat("scavenged")
+	}
+	throttle := func() [3]int64 {
+		var r [3]int64
+		v, err := os.ReadFile("/sys/fs/cgroup/cpu.stat")
+		if err == nil {
+			f := strings.Fields(string(v))
+			for j, k := range []string{"nr_periods", "nr_throttled", "throttled_usec"} {
+				if i := slices.Index(f, k); i >= 0 && i+1 < len(f) {
+					r[j], _ = strconv.ParseInt(f[i+1], 10, 64)
+				}
+			}
+		}
+		return r
+	}
+	report("setup")
 	for _, spec := range strings.Fields(os.Getenv("CASES")) {
 		// key/response size KiB (0 whole)/clients/count [optional +scrub]
 		f := strings.Split(strings.TrimSuffix(spec, "+scrub"), "/")
@@ -124,6 +167,10 @@ func TestAstraLab(t *testing.T) {
 			door.Store(tag)
 			fmt.Printf("prime=%s bytes=%d budget=%d\n", key, len(body), w.budget)
 		}
+		// Side clients issue signed short reads until the measured large
+		// transfers finish. Include their CPU and bytes in process totals.
+		mixed := strings.Fields(os.Getenv("SIDE"))
+		sideLat := make([][]int64, len(mixed))
 		lat, first := make([]int64, n), make([]int64, n)
 		buf := make([][]byte, c)
 		for i := range buf {
@@ -131,6 +178,7 @@ func TestAstraLab(t *testing.T) {
 		}
 		var wg sync.WaitGroup
 		var a, b runtime.MemStats
+		cg := throttle()
 		pre := ioStats()
 		bytes0, reads0 := tr.StoredBytes.Load(), tr.ReadAts.Load()
 		runtime.ReadMemStats(&a)
@@ -155,6 +203,40 @@ func TestAstraLab(t *testing.T) {
 						return
 					}
 					scanned += r.AssignedBytes
+				}
+			}()
+		}
+		for id, short := range mixed {
+			expected := l.want[short]
+			if len(expected) < 4096 {
+				t.Fatal("short key", short)
+			}
+			bg.Add(1)
+			go func() {
+				defer bg.Done()
+				buf := make([]byte, 4097)
+				for k := 0; ; k++ {
+					select {
+					case <-stop:
+						return
+					default:
+					}
+					lo := (k*87539 + 127) % (len(expected) - 4095)
+					start := time.Now()
+					req := mustSignedRequest(t, signer, "GET", ts.URL+"/b/"+short, nil)
+					req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", lo, lo+4095))
+					resp, err := client.Do(req)
+					if err != nil {
+						t.Error(err)
+						return
+					}
+					n, err := io.ReadFull(resp.Body, buf)
+					resp.Body.Close()
+					if n != 4096 || err != io.ErrUnexpectedEOF || resp.StatusCode != 206 || resp.ContentLength != 4096 || !bytes.Equal(buf[:4096], expected[lo:lo+4096]) {
+						t.Errorf("side %s %d %d %v", short, resp.StatusCode, n, err)
+						return
+					}
+					sideLat[id] = append(sideLat[id], time.Since(start).Microseconds())
 				}
 			}()
 		}
@@ -213,7 +295,22 @@ func TestAstraLab(t *testing.T) {
 		u1, rss := cpu()
 		runtime.ReadMemStats(&b)
 		post := ioStats()
+		cg1 := throttle()
 		bg.Wait()
+		fmt.Printf("periods=%d throttled=%d throttledUS=%d\n", cg1[0]-cg[0], cg1[1]-cg[1], cg1[2]-cg[2])
+		for j, v := range sideLat {
+			slices.Sort(v)
+			n := len(v)
+			if n == 0 {
+				t.Fatal("side did not run")
+			}
+			fmt.Printf("side=%s n=%d rps=%.1f p50=%d p95=%d p99=%d max=%d\n", mixed[j], n, float64(n)/wall.Seconds(), v[(n-1)/2], v[(95*n-1)/100], v[(99*n-1)/100], v[n-1])
+		}
+		if os.Getenv("OBSERVE_XD") != "" {
+			fmt.Printf("programs=%+v\n", l.s.xdprogs.stats())
+		}
+		report(spec)
+		runtime.KeepAlive(l)
 		if t.Failed() {
 			t.FailNow()
 		}

@@ -1,9 +1,16 @@
 #!/bin/bash
 # Produce a standalone diff against the original pin on stdout.
-# Only the source map depends on 0001 and 0002. Rebuild it in scratch.
+# For independent units skip prior source map edits. Rebuild it in scratch.
 set -euo pipefail
 pin=f668c49236441474132e17cf0bc7d65d3a42db9d
 case ${1:-cache} in
+ serial)
+   patches=(0008-serial-window)
+   testfile=zeros3_astra_serial_test.go
+   rev=bf76180256517d8539d666672e6a37e0b36e8dad
+   map=-103,63
+   region='/^type packRunWindow struct {/,/^\/\/ nativeColdRecords makes/p; /^type manifestReader struct {/,/^func (m \*manifestReader) fetchRun(/p; /^func (m \*manifestReader) fetchRun(/,/^}/p'
+   ;;
  cache)
    patches=(0003-long-trial)
    testfile=zeros3_astra_long_test.go
