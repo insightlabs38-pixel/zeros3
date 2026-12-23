@@ -1,0 +1,33 @@
+=== RUN   TestBacklogWriter234Staging
+=== RUN   TestBacklogWriter234Staging/gzip
+    zeros3_backlog_writer234_stage_test.go:144: family=gzip rep=0 direct=false warm=false bytes=22038091 pieces=747 wall=436.064557ms alloc=3781192
+    zeros3_backlog_writer234_stage_test.go:144: family=gzip rep=0 direct=false warm=true bytes=22038091 pieces=747 wall=21.51427ms alloc=577848
+    zeros3_backlog_writer234_stage_test.go:144: family=gzip rep=0 direct=true warm=false bytes=22038091 pieces=747 wall=430.216444ms alloc=3724512
+    zeros3_backlog_writer234_stage_test.go:144: family=gzip rep=0 direct=true warm=true bytes=22038091 pieces=747 wall=21.224552ms alloc=577848
+    zeros3_backlog_writer234_stage_test.go:144: family=gzip rep=1 direct=true warm=false bytes=22038091 pieces=747 wall=641.471209ms alloc=3727536
+    zeros3_backlog_writer234_stage_test.go:144: family=gzip rep=1 direct=true warm=true bytes=22038091 pieces=747 wall=19.848393ms alloc=577848
+    zeros3_backlog_writer234_stage_test.go:144: family=gzip rep=1 direct=false warm=false bytes=22038091 pieces=747 wall=683.144623ms alloc=3680288
+    zeros3_backlog_writer234_stage_test.go:144: family=gzip rep=1 direct=false warm=true bytes=22038091 pieces=747 wall=49.994179ms alloc=565896
+    zeros3_backlog_writer234_stage_test.go:144: family=gzip rep=2 direct=false warm=false bytes=22038091 pieces=747 wall=486.888031ms alloc=3729056
+    zeros3_backlog_writer234_stage_test.go:144: family=gzip rep=2 direct=false warm=true bytes=22038091 pieces=747 wall=20.544418ms alloc=577848
+    zeros3_backlog_writer234_stage_test.go:144: family=gzip rep=2 direct=true warm=false bytes=22038091 pieces=747 wall=415.005572ms alloc=3723840
+    zeros3_backlog_writer234_stage_test.go:144: family=gzip rep=2 direct=true warm=true bytes=22038091 pieces=747 wall=17.110056ms alloc=577848
+=== RUN   TestBacklogWriter234Staging/elf
+    zeros3_backlog_writer234_stage_test.go:144: family=elf rep=0 direct=false warm=false bytes=1955386 pieces=79 wall=71.283098ms alloc=486744
+    zeros3_backlog_writer234_stage_test.go:144: family=elf rep=0 direct=false warm=true bytes=1955386 pieces=79 wall=2.363994ms alloc=93272
+    zeros3_backlog_writer234_stage_test.go:144: family=elf rep=0 direct=true warm=false bytes=1955386 pieces=79 wall=326.720999ms alloc=486728
+    zeros3_backlog_writer234_stage_test.go:144: family=elf rep=0 direct=true warm=true bytes=1955386 pieces=79 wall=2.023089ms alloc=93272
+    zeros3_backlog_writer234_stage_test.go:144: family=elf rep=1 direct=true warm=false bytes=1955386 pieces=79 wall=51.58265ms alloc=481656
+    zeros3_backlog_writer234_stage_test.go:144: family=elf rep=1 direct=true warm=true bytes=1955386 pieces=79 wall=2.34166ms alloc=92008
+    zeros3_backlog_writer234_stage_test.go:144: family=elf rep=1 direct=false warm=false bytes=1955386 pieces=79 wall=56.84808ms alloc=481672
+    zeros3_backlog_writer234_stage_test.go:144: family=elf rep=1 direct=false warm=true bytes=1955386 pieces=79 wall=2.238794ms alloc=92008
+    zeros3_backlog_writer234_stage_test.go:144: family=elf rep=2 direct=false warm=false bytes=1955386 pieces=79 wall=61.906677ms alloc=486744
+    zeros3_backlog_writer234_stage_test.go:144: family=elf rep=2 direct=false warm=true bytes=1955386 pieces=79 wall=1.945281ms alloc=93272
+    zeros3_backlog_writer234_stage_test.go:144: family=elf rep=2 direct=true warm=false bytes=1955386 pieces=79 wall=65.558899ms alloc=486712
+    zeros3_backlog_writer234_stage_test.go:144: family=elf rep=2 direct=true warm=true bytes=1955386 pieces=79 wall=2.151883ms alloc=93272
+--- PASS: TestBacklogWriter234Staging (6.70s)
+    --- PASS: TestBacklogWriter234Staging/gzip (5.17s)
+    --- PASS: TestBacklogWriter234Staging/elf (1.52s)
+=== RUN   TestBacklogWriter234PartialFailure
+--- PASS: TestBacklogWriter234PartialFailure (0.00s)
+PASS
