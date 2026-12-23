@@ -169959,6 +169959,43 @@ type protectConfig struct {
 type protDomainConf struct {
 	Path string `json:"path"`
 	ID   string `json:"id"`
+	// Group names what takes this domain and others of the same group down together: a host, an enclosure, an account.
+	// The operator declares it; a directory shows nothing of the kind. A domain without one is a group of its own.
+	Group string `json:"group,omitempty"`
+}
+
+func (d protDomainConf) group() string { return cmp.Or(d.Group, "\x00"+d.ID) }
+
+// protTolerates is how many groups may be lost with any m columns, given the columns in each.
+func protTolerates(loads map[string]int, m int) (n int) {
+	for _, l := range slices.Backward(slices.Sorted(maps.Values(loads))) {
+		if m -= l; m < 0 {
+			return n
+		}
+		n++
+	}
+	return math.MaxInt
+}
+
+// tolerates is how many groups a set of g survives the loss of where every column is placed as protEncodePack places it.
+func (c *protectConfig) tolerates(g protGeom) int {
+	room, loads := map[string]int{}, map[string]int{}
+	for _, d := range c.Domains {
+		room[d.group()]++
+	}
+	for range g.k + g.m {
+		best := ""
+		for _, n := range slices.Sorted(maps.Keys(room)) {
+			if loads[n] < room[n] && (best == "" || loads[n] < loads[best]) {
+				best = n
+			}
+		}
+		if best == "" {
+			return 0
+		}
+		loads[best]++
+	}
+	return protTolerates(loads, g.m)
 }
 
 func (c *protectConfig) local() bool { return len(c.Domains) == 0 }
@@ -169988,6 +170025,9 @@ func (c *protectConfig) validate() error {
 			return fmt.Errorf("protect: domain %q must be one absolute path and one identity, named once", d.Path)
 		}
 		seen[d.Path], seen[d.ID] = true, true
+	}
+	if c.M > 0 && c.tolerates(protGeom{k: c.K, m: c.M}) == 0 {
+		return fmt.Errorf("protect: the loss of one declared group would take more than %d of the %d columns of a set; name more groups, or use a smaller k or a larger m", c.M, c.K+c.M)
 	}
 	if len(c.Set) != 32 || len(c.Owner) != 32 {
 		return errors.New("protect: the configuration lacks its owner")
@@ -170108,6 +170148,10 @@ func protectInit(root string, o protInitOptions) error {
 		}
 		paths := []string{root}
 		for _, p := range o.Domains {
+			group := ""
+			if g, path, ok := strings.Cut(p, "="); ok && g != "" && !strings.ContainsRune(g, filepath.Separator) {
+				group, p = g, path
+			}
 			p, err := filepath.Abs(p)
 			if err != nil {
 				return err
@@ -170120,7 +170164,7 @@ func protectInit(root string, o protInitOptions) error {
 			if err != nil {
 				return err
 			}
-			c.Domains = append(c.Domains, protDomainConf{Path: p, ID: id})
+			c.Domains = append(c.Domains, protDomainConf{Path: p, ID: id, Group: group})
 			paths = append(paths, base)
 		}
 		if err := c.validate(); err != nil {
@@ -170229,6 +170273,7 @@ func protLockOwner(dir string, create bool) (*storeLock, string, error) {
 // protPlace is a directory that holds set files. Place 0 is the store's own protect directory.
 type protPlace struct {
 	dir   string
+	group string
 	local bool
 	lock  *storeLock
 }
@@ -170266,7 +170311,7 @@ func openProtPlaces(root string, c *protectConfig, write bool) (*protPlaces, err
 		if err == nil && id != d.ID {
 			err = errors.New("another domain is mounted there")
 		}
-		pl := protPlace{dir: filepath.Join(base, c.Set)}
+		pl := protPlace{dir: filepath.Join(base, c.Set), group: d.group()}
 		if err == nil {
 			_, err = os.Stat(pl.dir)
 		}
@@ -170496,6 +170541,34 @@ func (ps *protSet) complete(g protGeom, p *protPlaces, local bool) bool {
 	return true
 }
 
+// spread is how many groups the set may lose, given where its columns (from columns) are.
+func (ps *protSet) spread(have map[int]int, p *protPlaces) int {
+	loads := map[string]int{}
+	for _, i := range have {
+		loads[p.all[ps.files[i].place].group]++
+	}
+	return protTolerates(loads, ps.m)
+}
+
+// crowded takes columns out of have until the rest lets the set survive the loss of want groups, and returns the files that held them.
+func (ps *protSet) crowded(have map[int]int, p *protPlaces, want int) (out []protFile) {
+	for ps.spread(have, p) < want {
+		loads := map[string]int{}
+		for _, i := range have {
+			loads[p.all[ps.files[i].place].group]++
+		}
+		worst := -1
+		for _, j := range slices.Sorted(maps.Keys(have)) {
+			if worst < 0 || loads[p.all[ps.files[have[j]].place].group] > loads[p.all[ps.files[have[worst]].place].group] {
+				worst = j
+			}
+		}
+		out = append(out, ps.files[have[worst]])
+		delete(have, worst)
+	}
+	return out
+}
+
 // scanProtSets lists the sets by pack id from the directories alone.
 func scanProtSets(p *protPlaces) (map[string][]*protSet, error) {
 	sets := map[string][]*protSet{}
@@ -170675,10 +170748,12 @@ func protEncodePack(path, id string, g protGeom, local bool, p *protPlaces, ps *
 			return err
 		}
 	} else {
-		// Column j goes to the j-th domain counted from one the pack id picks, or to the next that holds none.
-		busy := map[int]bool{}
+		// Column j goes to the j-th domain counted from one the pack id picks, or to the next that holds none, among those whose
+		// group holds the fewest columns of the set.
+		busy, loads := map[int]bool{}, map[string]int{}
 		for _, i := range have {
 			busy[ps.files[i].place] = true
+			loads[p.all[ps.files[i].place].group]++
 		}
 		n := len(p.all) - 1
 		raw, err := decodeHexSHA256(id)
@@ -170692,15 +170767,15 @@ func protEncodePack(path, id string, g protGeom, local bool, p *protPlaces, ps *
 			}
 			at := -1
 			for t := range n {
-				if c := 1 + (start+j+t)%n; !busy[c] {
+				if c := 1 + (start+j+t)%n; !busy[c] && (at < 0 || loads[p.all[c].group] < loads[p.all[at].group]) {
 					at = c
-					break
 				}
 			}
 			if at < 0 {
 				return fmt.Errorf("protect: %d domains are not enough for %d columns", n, g.k+g.m)
 			}
 			busy[at] = true
+			loads[p.all[at].group]++
 			if err := stage(at, j, 1); err != nil {
 				return err
 			}
@@ -171041,7 +171116,9 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 		}
 		if q.set != nil && q.set.complete(q.g, p, cfg.local()) {
 			covered[id] = true
-			continue
+			if cfg.local() || len(p.missing) > 0 || q.set.spread(q.set.columns(q.g, p), p) >= cfg.tolerates(q.g) {
+				continue
+			}
 		}
 		if len(p.missing) > 0 && (len(sets[id]) > 0 || len(p.all)-1 < q.g.k+q.g.m) {
 			// A domain may come back: what it held is not written elsewhere until init replaces it.
@@ -171069,10 +171146,15 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 		return cmp.Compare(b.density, a.density)
 	})
 	touched := map[int]bool{}
+	var moved, obsolete []protFile
 	var full error // no space: nothing more is written, but the sets of retired packs still go
 	for i, q := range queue {
 		if err := ctx.Err(); err != nil {
 			return rep, err
+		}
+		if covered[q.id] && (full != nil || maxBytes > 0 && rep.Encoded.PackBytes > 0 && rep.Encoded.PackBytes+q.g.size > maxBytes) {
+			rep.More = rep.More || full == nil // only its placement waits
+			continue
 		}
 		if full != nil || cfg.local() && s.space.spare(p.all[0].dir, q.g.fileLen(q.g.k, q.g.m, true), 1) != nil {
 			rep.Uncovered++
@@ -171083,25 +171165,37 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 		if maxBytes > 0 && rep.Encoded.PackBytes > 0 && rep.Encoded.PackBytes+q.g.size > maxBytes {
 			rep.More = true
 			for _, q := range queue[i:] {
-				rep.Uncovered++
-				rep.UncoveredBytes += q.g.size
+				if !covered[q.id] {
+					rep.Uncovered++
+					rep.UncoveredBytes += q.g.size
+				}
 			}
 			break
 		}
 		var have map[int]int
+		moved = nil
 		if q.set != nil && !cfg.local() {
 			have = q.set.columns(q.g, p)
 			maps.DeleteFunc(have, func(_, i int) bool { return p.all[q.set.files[i].place].local })
+			if covered[q.id] { // the groups were declared after it was written: some columns move
+				moved = append(moved, q.set.crowded(have, p, cfg.tolerates(q.g))...)
+			}
 		}
 		err := protEncodePack(q.path, q.id, q.g, cfg.local(), p, q.set, have, &rep.Encoded, touched)
 		switch {
 		case err == nil:
 			covered[q.id] = true
+			for _, f := range moved {
+				touched[f.place] = true
+			}
+			obsolete = append(obsolete, moved...)
 		case os.IsNotExist(err) && !protExists(q.path):
 			delete(present, q.id) // retired meanwhile
 		default:
-			rep.Uncovered++
-			rep.UncoveredBytes += q.g.size
+			if !covered[q.id] {
+				rep.Uncovered++
+				rep.UncoveredBytes += q.g.size
+			}
 			rep.Bad = append(rep.Bad, q.id+": "+err.Error())
 			if errors.Is(err, syscall.ENOSPC) || errors.Is(err, syscall.EDQUOT) {
 				full = err
@@ -171116,6 +171210,11 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 	rep.Covered = len(covered)
 	for i := range touched {
 		if err := syncDir(p.all[i].dir); err != nil {
+			return rep, err
+		}
+	}
+	for _, f := range obsolete { // after the columns that replace them are durable
+		if err := os.Remove(filepath.Join(p.all[f.place].dir, f.name)); err != nil && !os.IsNotExist(err) {
 			return rep, err
 		}
 	}
@@ -171703,6 +171802,7 @@ type protStatus struct {
 	SetAllocated   int64            `json:"set_allocated_bytes"`
 	Overhead       float64          `json:"overhead"` // allocated set bytes per covered pack byte
 	Geometries     map[string]int   `json:"sets_by_geometry"`
+	Crowded        int              `json:"sets_short_of_the_groups,omitempty"` // placed before the groups were declared: the next sync moves columns
 	AbsentPackSets int              `json:"sets_of_absent_packs"`
 	Outside        map[string]int64 `json:"outside_bytes"` // store bytes no set covers, by kind
 
@@ -171728,10 +171828,20 @@ func protectStatus(root string) (st protStatus, err error) {
 	st.K, st.M, st.Domains, st.MissingDomains = cfg.K, cfg.M, len(cfg.Domains), p.missing
 	st.Limits = "everything under outside_bytes: use a managed backup or a peer for it"
 	st.Mode, st.Owner = "local", true
+	declared := false
 	st.Class = fmt.Sprintf("damaged regions of a covered pack: any %d columns per %d KiB row, any contiguous %d KiB; not the loss of the device", cfg.M, cfg.Slice>>10, (int64(cfg.M)*cfg.Column-cfg.Slice)>>10)
 	if !cfg.local() {
 		st.Mode = "domains"
-		st.Class = fmt.Sprintf("the loss of every covered pack file and of any %d of the %d domains", cfg.M, len(cfg.Domains))
+		groups := map[string]bool{}
+		for _, d := range cfg.Domains {
+			groups[d.group()] = true
+			declared = declared || d.Group != ""
+		}
+		if st.Class = fmt.Sprintf("the loss of every covered pack file and of any %d of the %d domains", cfg.M, len(cfg.Domains)); declared {
+			st.Class = fmt.Sprintf("the loss of every covered pack file and of any %d of the %d declared groups of domains", cfg.tolerates(protGeom{k: cfg.K, m: cfg.M}), len(groups))
+		} else if cfg.M > 0 {
+			st.Class += "; that they fail one by one is not known: no groups are declared"
+		}
 		_, ino, err := protStat(filepath.Join(root, protConfigName))
 		st.Owner = err == nil && ino == cfg.Inode
 		paths := []string{root}
@@ -171780,6 +171890,9 @@ func protectStatus(root string) (st protStatus, err error) {
 			g := protGeom{k: ps.k, m: ps.m, slice: ps.slice, size: size}
 			if g.valid() && ps.m >= cfg.M && ps.complete(g, p, cfg.local()) {
 				covered = true
+				if declared && ps.spread(ps.columns(g, p), p) < cfg.tolerates(g) {
+					st.Crowded++
+				}
 				st.Geometries[fmt.Sprintf("%d+%d", g.k, g.m)]++
 			}
 		}
@@ -171838,7 +171951,7 @@ func runProtect(args []string) {
 	adopt := flags.Bool("adopt", false, "init: take the sets over from the store directory that owned them")
 	shared := flags.Bool("allow-shared-device", false, "init: accept domains on one device (tests, or devices the kernel does not tell apart)")
 	var domains, packs packIDList
-	flags.Var(&domains, "domain", "init: a directory in an independent failure domain (repeatable; none: parity beside the store)")
+	flags.Var(&domains, "domain", "init: a directory in a failure domain, or GROUP=directory, where domains of one group fail together (repeatable; none: parity beside the store)")
 	flags.Var(&packs, "pack", "check, repair: only this pack id (repeatable; a scrub's tier/id is accepted)")
 	flags.Parse(args[1:])
 	if *root == "" || flags.NArg() != 0 {
