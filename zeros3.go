@@ -131,45 +131,45 @@ import (
 //    53382    Pack reclamation and repacking (`zeros3 repack`)
 //    55750    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
 //    56210    Online maintenance: epochs, pins, live GC and repack (B4)
-//    61539    Optimization scheduling: dirty families, bounded slices (DF27)
-//    62198    Physical tiers: status and pack movement (`zeros3 tier`)
-//    63110    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    64377    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    68847    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    72166    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    73371    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    74371    Delta sync client, credentials, and parallel transfer
-//    79201    Bulk logical-chunk transport (v2)
-//    80142    Recursive directory sync
-//    81107    Remote replication (`zeros3 replicate`)
-//    82489    Peer-assisted corruption repair (`zeros3 repair`)
-//    83475    Namespace (prefix/bucket) replication
-//    86406    Copy-on-write namespace fork (`zeros3 fork`)
-//    86614    Snapshots and restore
-//    89303    Structural diff and inspect (introspection)
-//    89871    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//    90571    Bundles read in place, tar streams, online export (DF151)
-//    94152    Portable snapshot bundles (`zeros3 bundle`)
-//    96115    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    96995    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   117083    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   131189    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   139778    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   140875    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   142014    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   143451    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   144688    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   146143    Verified decoded-window cache (B9)
-//   148916    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   150261    Windowed and estimated similarity deltas (extracted dcore)
-//   152941    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   161128    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   167400    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   169621    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   174298    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   176618    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   181365    CLI dispatch, HTTP server/startup, and main
-//   202053    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//    61559    Optimization scheduling: dirty families, bounded slices (DF27)
+//    62218    Physical tiers: status and pack movement (`zeros3 tier`)
+//    63130    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    64397    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    68867    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    72186    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    73391    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    74391    Delta sync client, credentials, and parallel transfer
+//    79221    Bulk logical-chunk transport (v2)
+//    80162    Recursive directory sync
+//    81127    Remote replication (`zeros3 replicate`)
+//    82509    Peer-assisted corruption repair (`zeros3 repair`)
+//    83495    Namespace (prefix/bucket) replication
+//    86426    Copy-on-write namespace fork (`zeros3 fork`)
+//    86634    Snapshots and restore
+//    89323    Structural diff and inspect (introspection)
+//    89891    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//    90591    Bundles read in place, tar streams, online export (DF151)
+//    94172    Portable snapshot bundles (`zeros3 bundle`)
+//    96135    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    97015    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   117103    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   131209    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   139798    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   140895    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   142034    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   143471    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   144708    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   146163    Verified decoded-window cache (B9)
+//   148936    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   150281    Windowed and estimated similarity deltas (extracted dcore)
+//   152961    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   161148    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   167420    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   169641    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   174318    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   176638    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   181385    CLI dispatch, HTTP server/startup, and main
+//   202073    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -59496,11 +59496,12 @@ func repeatGroupAt(costs []map[uint64]float64, dead, size []int64, fixed []bool,
 type realizeCand struct {
 	u     packUsage
 	f     *packFact
-	fixed bool // rewritten anyway
-	joint bool // may join a group
-	cost  map[uint64]float64
-	own   float64 // bytes a rewrite of the pack alone frees
-	share float64 // its part of what the group frees beyond that
+	fixed bool               // rewritten anyway
+	joint bool               // may join a group
+	segs  []sketchSeg        // of live records
+	cost  map[uint64]float64 // segs by hash, once the pack is in a group
+	own   float64            // bytes a rewrite of the pack alone frees
+	share float64            // its part of what the group frees beyond that
 }
 
 // maintRealize adds to sel the packs worth rewriting that neither their dead bytes nor their raw records alone admitted at
@@ -59628,6 +59629,10 @@ func (s *Store) maintRealize(st *packState, live *liveSet, usages []packUsage, h
 	if n := len(group); n > 1 {
 		costs, dead, size, fix := make([]map[uint64]float64, n), make([]int64, n), make([]int64, n), make([]bool, n)
 		for i, c := range group {
+			c.cost = make(map[uint64]float64, len(c.segs))
+			for _, g := range c.segs {
+				c.cost[g.h] += float64(g.cost)
+			}
 			costs[i], dead[i], size[i], fix[i] = c.cost, c.u.Reclaimable, c.u.Size, c.fixed
 		}
 		count := func() (n int) {
@@ -59721,7 +59726,7 @@ func (s *Store) maintRealize(st *packState, live *liveSet, usages []packUsage, h
 	return sel
 }
 
-// price fills what c's live records cost by segment and what a rewrite of the pack alone frees: its dead bytes and, for a raw
+// price fills the segments of c's live records and what a rewrite of the pack alone frees: its dead bytes and, for a raw
 // pack no rewrite has tried, the larger of the sampled saving and the segments it holds more than once.
 func (c *realizeCand) price(st *packState, live *liveSet) {
 	c.own = float64(c.u.Reclaimable)
@@ -59734,16 +59739,17 @@ func (c *realizeCand) price(st *packState, live *liveSet) {
 				es = packRecords(all)
 			}
 		}
-		c.cost = make(map[uint64]float64, len(c.f.segs))
-		for _, g := range c.f.segs {
-			if es != nil && (int(g.rec) >= len(es) || !live.has(es[g.rec].sha)) {
-				continue
+		if c.segs = c.f.segs; es != nil {
+			c.segs = slices.DeleteFunc(slices.Clone(c.segs), func(g sketchSeg) bool { return int(g.rec) >= len(es) || !live.has(es[g.rec].sha) })
+		}
+		if c.u.CompressedRecs == 0 && !c.f.tried {
+			seen := make(map[uint64]bool, len(c.segs))
+			for _, g := range c.segs {
+				if seen[g.h] {
+					inner, again = inner+float64(g.cost), again+1
+				}
+				seen[g.h] = true
 			}
-			v := c.cost[g.h]
-			if v > 0 && c.u.CompressedRecs == 0 {
-				inner, again = inner+float64(g.cost), again+1
-			}
-			c.cost[g.h] = v + float64(g.cost)
 		}
 	}
 	if c.u.CompressedRecs == 0 && !c.f.tried {
@@ -59759,7 +59765,11 @@ func similarPacks(cs []*realizeCand, room int64, most int, bytes int64) (group [
 		i    int32
 		cost float32
 	}
-	var refs []ref
+	n := 0
+	for _, c := range cs {
+		n += len(c.segs)
+	}
+	refs := make([]ref, 0, n)
 	in := make([]bool, len(cs))
 	add := func(i int) {
 		in[i] = true
@@ -59771,20 +59781,30 @@ func similarPacks(cs []*realizeCand, room int64, most int, bytes int64) (group [
 	}
 	fits := func(i int) bool {
 		c := cs[i]
-		return !in[i] && !c.fixed && c.cost != nil && c.u.LiveLogicalBytes <= room && c.u.Size <= bytes && most > 0
+		return !in[i] && !c.fixed && len(c.segs) > 0 && c.u.LiveLogicalBytes <= room && c.u.Size <= bytes && most > 0
 	}
 	for i, c := range cs {
 		if c.fixed && c.joint && c.u.LiveLogicalBytes <= room {
 			add(i)
 		}
-		for h, v := range c.cost {
-			refs = append(refs, ref{h, int32(i), float32(v)})
+		for _, g := range c.segs {
+			refs = append(refs, ref{g.h, int32(i), g.cost})
 		}
 	}
 	if most <= 0 || len(refs) == 0 {
 		return group
 	}
 	slices.SortFunc(refs, func(a, b ref) int { return cmp.Or(cmp.Compare(a.h, b.h), cmp.Compare(a.i, b.i)) })
+	n = 0
+	for _, r := range refs[1:] { // one entry for a hash and a pack
+		if refs[n].h == r.h && refs[n].i == r.i {
+			refs[n].cost += r.cost
+		} else {
+			n++
+			refs[n] = r
+		}
+	}
+	refs = refs[:n+1]
 	pair := map[[2]int32]float64{}
 	for lo, hi := 0, 0; lo < len(refs); lo = hi {
 		for hi = lo + 1; hi < len(refs) && refs[hi].h == refs[lo].h; hi++ {
@@ -137946,7 +137966,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "105ed796c781a0c209336057fd1d59d098014230cdda1bed7def7b71f42b510d"
+const rgProducerSource = "adea4f1012efbf55c175bd2f4b08cca044ba182422105695b16107b0701fec37"
 
 // END rgProducerSource
 

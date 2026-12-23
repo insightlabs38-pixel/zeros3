@@ -511,8 +511,13 @@ func TestDF155SketchBound(t *testing.T) {
 	}
 	a, b := &realizeCand{f: l.m["3"], joint: true}, &realizeCand{f: l.m["19"], joint: true}
 	a.u.CompressedRecs, b.u.CompressedRecs = 1, 1
-	a.price(nil, nil)
-	b.price(nil, nil)
+	for _, c := range []*realizeCand{a, b} {
+		c.price(nil, nil)
+		c.cost = map[uint64]float64{}
+		for _, g := range c.segs {
+			c.cost[g.h] += float64(g.cost)
+		}
+	}
 	shareRepeats([]*realizeCand{a, b}, []bool{true, true})
 	if got, want := a.share+b.share, float64(n/2*100); l.shift == 0 || got < 0.9*want || got > 1.1*want {
 		t.Fatalf("shift %d: %.0f shared, %.0f in truth", l.shift, got, want)
@@ -524,12 +529,12 @@ func TestDF155SketchBound(t *testing.T) {
 func TestDF155SimilarPacks(t *testing.T) {
 	r := rand.New(rand.NewPCG(5, 155))
 	mk := func(size int64, hs ...uint64) *realizeCand {
-		c := &realizeCand{u: packUsage{Size: size, LiveLogicalBytes: size}, joint: true, f: &packFact{}, cost: map[uint64]float64{}}
+		c := &realizeCand{u: packUsage{Size: size, LiveLogicalBytes: size}, joint: true, f: &packFact{}}
 		for _, h := range hs {
-			c.cost[h] = 1000
+			c.segs = append(c.segs, sketchSeg{h: h, cost: 1000})
 		}
 		for range int(size)/1000 - len(hs) {
-			c.cost[r.Uint64()] = 1000
+			c.segs = append(c.segs, sketchSeg{h: r.Uint64(), cost: 1000})
 		}
 		return c
 	}
@@ -557,5 +562,28 @@ func TestDF155SimilarPacks(t *testing.T) {
 	c.fixed = true
 	if g := similarPacks(cs, 1<<20, 8, math.MaxInt64); len(g) != 3 || g[0] != c {
 		t.Fatal("a pack that is rewritten anyway does not lead")
+	}
+}
+
+// BenchmarkDF155SimilarPacks is the choice of a group at the bound of sketchTotal: 3000 packs, a tenth of whose segments a neighbour holds.
+func BenchmarkDF155SimilarPacks(b *testing.B) {
+	r := rand.New(rand.NewPCG(6, 155))
+	var cs []*realizeCand
+	for i := range 3000 {
+		c := &realizeCand{u: packUsage{Size: 20 << 20, LiveLogicalBytes: 30 << 20}, f: &packFact{}, joint: true}
+		for k := range sketchTotal / 3000 {
+			h := r.Uint64()
+			if k%10 == 0 {
+				h = uint64(i/2*1000 + k)
+			}
+			c.segs = append(c.segs, sketchSeg{h: h, cost: 60000})
+		}
+		cs = append(cs, c)
+	}
+	b.ReportAllocs()
+	for b.Loop() {
+		if g := similarPacks(cs, 64<<20, 8, math.MaxInt64); len(g) != 2 {
+			b.Fatal(len(g))
+		}
 	}
 }
