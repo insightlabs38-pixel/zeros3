@@ -1,0 +1,31 @@
+=== RUN   TestBacklogInventory147
+=== RUN   TestBacklogInventory147/tiny
+    zeros3_backlog_inventory147_test.go:92: rep=0 mode=legacy packs=8000 records=8000 opens=16000 wall=35.547956ms total_alloc=10515648 allocs=112034
+    zeros3_backlog_inventory147_test.go:92: rep=0 mode=auto packs=8000 records=8000 opens=8000 wall=19.571126ms total_alloc=9119704 allocs=80094
+    zeros3_backlog_inventory147_test.go:92: rep=1 mode=auto packs=8000 records=8000 opens=8000 wall=18.600067ms total_alloc=9125280 allocs=80101
+    zeros3_backlog_inventory147_test.go:92: rep=1 mode=legacy packs=8000 records=8000 opens=16000 wall=39.589436ms total_alloc=10515648 allocs=112034
+    zeros3_backlog_inventory147_test.go:92: rep=2 mode=legacy packs=8000 records=8000 opens=16000 wall=30.876043ms total_alloc=10515648 allocs=112034
+    zeros3_backlog_inventory147_test.go:92: rep=2 mode=auto packs=8000 records=8000 opens=8000 wall=32.700245ms total_alloc=9119704 allocs=80094
+    zeros3_backlog_inventory147_test.go:92: rep=3 mode=auto packs=8000 records=8000 opens=8000 wall=18.66863ms total_alloc=9119704 allocs=80094
+    zeros3_backlog_inventory147_test.go:92: rep=3 mode=legacy packs=8000 records=8000 opens=16000 wall=32.597715ms total_alloc=10515632 allocs=112034
+    zeros3_backlog_inventory147_test.go:92: rep=4 mode=legacy packs=8000 records=8000 opens=16000 wall=36.180706ms total_alloc=10515632 allocs=112034
+    zeros3_backlog_inventory147_test.go:92: rep=4 mode=auto packs=8000 records=8000 opens=8000 wall=26.333071ms total_alloc=9119704 allocs=80094
+    zeros3_backlog_inventory147_test.go:92: rep=5 mode=auto packs=8000 records=8000 opens=8000 wall=20.775268ms total_alloc=9119704 allocs=80094
+    zeros3_backlog_inventory147_test.go:92: rep=5 mode=legacy packs=8000 records=8000 opens=16000 wall=39.496416ms total_alloc=10515632 allocs=112034
+=== RUN   TestBacklogInventory147/dense
+    zeros3_backlog_inventory147_test.go:92: rep=0 mode=legacy packs=1000 records=128000 opens=2000 wall=17.305716ms total_alloc=8707600 allocs=14059
+    zeros3_backlog_inventory147_test.go:92: rep=0 mode=auto packs=1000 records=128000 opens=2000 wall=18.847795ms total_alloc=8707984 allocs=14061
+    zeros3_backlog_inventory147_test.go:92: rep=1 mode=auto packs=1000 records=128000 opens=2000 wall=16.337824ms total_alloc=8707984 allocs=14061
+    zeros3_backlog_inventory147_test.go:92: rep=1 mode=legacy packs=1000 records=128000 opens=2000 wall=12.710039ms total_alloc=8707600 allocs=14059
+    zeros3_backlog_inventory147_test.go:92: rep=2 mode=legacy packs=1000 records=128000 opens=2000 wall=16.268875ms total_alloc=8708080 allocs=14060
+    zeros3_backlog_inventory147_test.go:92: rep=2 mode=auto packs=1000 records=128000 opens=2000 wall=13.69855ms total_alloc=8707984 allocs=14061
+    zeros3_backlog_inventory147_test.go:92: rep=3 mode=auto packs=1000 records=128000 opens=2000 wall=13.960903ms total_alloc=8707984 allocs=14061
+    zeros3_backlog_inventory147_test.go:92: rep=3 mode=legacy packs=1000 records=128000 opens=2000 wall=16.749952ms total_alloc=8707600 allocs=14059
+    zeros3_backlog_inventory147_test.go:92: rep=4 mode=legacy packs=1000 records=128000 opens=2000 wall=15.626519ms total_alloc=8708560 allocs=14061
+    zeros3_backlog_inventory147_test.go:92: rep=4 mode=auto packs=1000 records=128000 opens=2000 wall=15.572437ms total_alloc=8708464 allocs=14062
+    zeros3_backlog_inventory147_test.go:92: rep=5 mode=auto packs=1000 records=128000 opens=2000 wall=15.501766ms total_alloc=8707984 allocs=14061
+    zeros3_backlog_inventory147_test.go:92: rep=5 mode=legacy packs=1000 records=128000 opens=2000 wall=17.412522ms total_alloc=8707600 allocs=14059
+--- PASS: TestBacklogInventory147 (14.08s)
+    --- PASS: TestBacklogInventory147/tiny (11.47s)
+    --- PASS: TestBacklogInventory147/dense (2.40s)
+PASS

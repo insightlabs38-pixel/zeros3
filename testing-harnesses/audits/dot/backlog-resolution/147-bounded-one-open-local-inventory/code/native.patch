@@ -1,0 +1,298 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -98,62 +98,62 @@
+ //      630    Content-defined chunking (CDC)
+ //      907    Content-addressed chunk storage (CAS)
+ //     3054    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+-//    11894    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+-//    13219    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+-//    14271    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+-//    15412    Numeric records: arrays of integers and floats coded by value (DF139)
+-//    18790    Small-object segments (inline manifests, store level 11)
+-//    20514    Unified publication units: one-barrier commit groups, journal redo (DF56)
+-//    21288    Manifests (immutable, JSON)
+-//    23032    Visibility journal (append-only, checksummed)
+-//    25606    Store: format, namespace, and object CRUD
+-//    26477    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    33103    Version history/restore, history pruning, ListObjectsV2
+-//    33925    SigV4 authentication (header and presigned-URL)
+-//    35200    Request payload checksums and S3-shaped XML error/response types
+-//    35925    HTTP routing and S3 operation handlers
+-//    36792    Conditional operations (PUT/GET/HEAD preconditions)
+-//    38304    CopyObject
+-//    38590    Multipart upload
+-//    40580    Stats and reachability scanning
+-//    45262    Verify
+-//    46141    Store locking and safe offline GC
+-//    46473    Offline compaction (`zeros3 compact`)
+-//    48248    Pack reclamation and repacking (`zeros3 repack`)
+-//    50612    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    51072    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    55722    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    56381    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    56894    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    58155    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    62590    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    65886    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    66868    Delta sync client, credentials, and parallel transfer
+-//    71504    Bulk logical-chunk transport (v2)
+-//    72445    Recursive directory sync
+-//    73404    Remote replication (`zeros3 replicate`)
+-//    74785    Peer-assisted corruption repair (`zeros3 repair`)
+-//    75760    Namespace (prefix/bucket) replication
+-//    78691    Copy-on-write namespace fork (`zeros3 fork`)
+-//    78899    Snapshots and restore
+-//    81455    Structural diff and inspect (introspection)
+-//    84111    Portable snapshot bundles (`zeros3 bundle`)
+-//    85955    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    86835    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   106918    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   120998    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   129584    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   130681    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   131820    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   133257    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   134494    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   135949    Verified decoded-window cache (B9)
+-//   138722    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   140067    Windowed and estimated similarity deltas (extracted dcore)
+-//   142747    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   150933    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   157205    CLI dispatch, HTTP server/startup, and main
+-//   177881    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    12143    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
++//    13468    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
++//    14520    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
++//    15661    Numeric records: arrays of integers and floats coded by value (DF139)
++//    19039    Small-object segments (inline manifests, store level 11)
++//    20763    Unified publication units: one-barrier commit groups, journal redo (DF56)
++//    21537    Manifests (immutable, JSON)
++//    23281    Visibility journal (append-only, checksummed)
++//    25855    Store: format, namespace, and object CRUD
++//    26726    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
++//    33352    Version history/restore, history pruning, ListObjectsV2
++//    34174    SigV4 authentication (header and presigned-URL)
++//    35449    Request payload checksums and S3-shaped XML error/response types
++//    36174    HTTP routing and S3 operation handlers
++//    37041    Conditional operations (PUT/GET/HEAD preconditions)
++//    38553    CopyObject
++//    38839    Multipart upload
++//    40829    Stats and reachability scanning
++//    45511    Verify
++//    46390    Store locking and safe offline GC
++//    46722    Offline compaction (`zeros3 compact`)
++//    48497    Pack reclamation and repacking (`zeros3 repack`)
++//    50861    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    51321    Online maintenance: epochs, pins, live GC and repack (B4)
++//    55971    Optimization scheduling: dirty families, bounded slices (DF27)
++//    56630    Physical tiers: status and pack movement (`zeros3 tier`)
++//    57143    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    58404    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    62839    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    66135    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    67117    Delta sync client, credentials, and parallel transfer
++//    71753    Bulk logical-chunk transport (v2)
++//    72694    Recursive directory sync
++//    73653    Remote replication (`zeros3 replicate`)
++//    75034    Peer-assisted corruption repair (`zeros3 repair`)
++//    76009    Namespace (prefix/bucket) replication
++//    78940    Copy-on-write namespace fork (`zeros3 fork`)
++//    79148    Snapshots and restore
++//    81704    Structural diff and inspect (introspection)
++//    84360    Portable snapshot bundles (`zeros3 bundle`)
++//    86204    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    87084    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   107167    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   121247    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   129833    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   130930    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   132069    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   133506    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   134743    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   136198    Verified decoded-window cache (B9)
++//   138971    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   140316    Windowed and estimated similarity deltas (extracted dcore)
++//   142996    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   151182    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   157454    CLI dispatch, HTTP server/startup, and main
++//   178130    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -9542,10 +9542,120 @@
+ }
+ 
+ func loadPackInventory(files []packInventoryFile) (*packState, error) {
++	// At most 128K extra locator rows (~6.7 MB) in the speculative pass.
++	return loadPackInventoryAdaptive(files, 128<<10)
++}
++
++func loadPackInventoryAdaptive(files []packInventoryFile, budget int64) (*packState, error) {
++	if smallPackInventory(files) {
++		st, err := loadPackInventoryOnce(files, budget)
++		if !errors.Is(err, errPackInventoryBudget) {
++			return st, err
++		}
++		// A skewed inventory exceeded the speculative duplicate-row budget.
++		// The original sizing pass remains the unbounded-memory-efficient path.
++	}
+ 	hintPackRecords(files)
+ 	return loadPackInventoryAfter(files, nil)
+ }
+ 
++// Small local packs are dominated by per-file open cost. Sample size rather
++// than doing a full stat pass; admission is only a performance choice. The
++// actual index counts independently bound the one-pass temporary arena.
++func smallPackInventory(files []packInventoryFile) bool {
++	if len(files) < 512 {
++		return false
++	}
++	for _, f := range files {
++		if f.t != tierHot {
++			return false
++		}
++	}
++	for i := range 32 {
++		f := files[i*len(files)/32]
++		st, err := os.Stat(f.path)
++		if err != nil || st.Size() > 16<<10 {
++			return false
++		}
++	}
++	return true
++}
++
++var errPackInventoryBudget = errors.New("pack locator: one-pass allocation budget")
++
++// loadPackInventoryOnce avoids the footer-hint open for small packs. Exact
++// counts are obtained from the same checked scanner, then its validated
++// per-pack rows are consolidated in inventory order. No pack is accepted by
++// the sample or the budget; every normal layout/name/repeat check still runs.
++func loadPackInventoryOnce(files []packInventoryFile, budget int64) (*packState, error) {
++	type part struct {
++		info packInfo
++		recs []locRec
++		err  error
++	}
++	parts := make([]part, len(files))
++	var reserved atomic.Int64
++	reserve := func(n uint64) []locRec {
++		if n > uint64(budget) {
++			return nil
++		}
++		for {
++			old := reserved.Load()
++			if int64(n) > budget-old {
++				return nil
++			}
++			if reserved.CompareAndSwap(old, old+int64(n)) {
++				return make([]locRec, int(n))
++			}
++		}
++	}
++	parallelForState(len(files), maintWorkers(), 4, func() *packIndexWorker { return &packIndexWorker{} }, func(*packIndexWorker) {}, func(w *packIndexWorker, i int) {
++		f, p := &files[i], &parts[i]
++		var recs []locRec
++		info, lo, hi, err := w.loadAllocated(f.path, nil, uint32(i), f.t, func(n uint64) []locRec {
++			recs = reserve(n)
++			return recs
++		})
++		p.info, p.err = info, err
++		if err == nil {
++			p.recs = recs[lo:hi]
++		}
++	})
++	total := 0
++	for _, p := range parts {
++		if errors.Is(p.err, errPackInventoryBudget) {
++			return nil, errPackInventoryBudget
++		}
++		total += len(p.recs)
++	}
++	recs := make([]locRec, 0, total)
++	st := &packState{packs: make([]packInfo, 0, len(files))}
++	for i, p := range parts {
++		if p.err != nil {
++			name := files[i].name
++			if files[i].t != tierHot {
++				name = files[i].t.String() + "/" + name
++			}
++			st.bad = append(st.bad, packProblem{name: name, err: p.err})
++			continue
++		}
++		if len(st.packs) >= packIdxMask {
++			return nil, errors.New("pack locator is full: too many packs")
++		}
++		idx := uint32(len(st.packs))
++		st.packs = append(st.packs, p.info)
++		if idx != uint32(i) {
++			for j := range p.recs {
++				p.recs[j].pack = uint32(files[i].t)<<packIdxBits | idx
++			}
++		}
++		recs = append(recs, p.recs...)
++		parts[i].recs = nil
++	}
++	st.index(recs)
++	return st, nil
++}
++
+ // hintPackRecords sets each file's record hint from its footer.
+ func hintPackRecords(files []packInventoryFile) {
+ 	parallelFor(len(files), maintWorkers(), 16, func(i int) { files[i].hint = packRecordHint(files[i].path) })
+@@ -9627,6 +9737,10 @@
+ // record for every index entry into dst (entry i at dst[i]); dst[lo:hi] are
+ // the records the locator indexes (pack-local dictionary records excluded).
+ func (w *packIndexWorker) load(path string, dst []locRec, idx uint32, t tier) (packInfo, int, int, error) {
++	return w.loadAllocated(path, dst, idx, t, nil)
++}
++
++func (w *packIndexWorker) loadAllocated(path string, dst []locRec, idx uint32, t tier, allocate func(uint64) []locRec) (packInfo, int, int, error) {
+ 	f, err := openPack(path)
+ 	if err != nil {
+ 		return packInfo{}, 0, 0, err
+@@ -9641,14 +9755,24 @@
+ 	}
+ 	info := packInfo{path: path, size: size, tier: t}
+ 	out := dst
++	refused := false
+ 	bodySHA, err := scanPackLayout(f, size, w.br, func(n uint64) {
+ 		info.records = int(n)
+-		if n > uint64(len(dst)) {
++		if allocate != nil {
++			out = allocate(n)
++			if out == nil {
++				refused = true
++				return
++			}
++		} else if n > uint64(len(dst)) {
+ 			w.tmp = slices.Grow(w.tmp[:0], int(min(n, 1<<24)))[:0]
+ 			out = nil
+ 		}
+ 		w.seen.reset(n)
+ 	}, func(i uint64, e *packEntry) error {
++		if refused {
++			return errPackInventoryBudget
++		}
+ 		info.v2 = e.v2
+ 		recs := out
+ 		if recs == nil {
+@@ -9662,6 +9786,9 @@
+ 		info.count(e)
+ 		return nil
+ 	})
++	if refused {
++		return packInfo{}, 0, 0, errPackInventoryBudget
++	}
+ 	if err == nil {
+ 		recs := out
+ 		if recs == nil {
+@@ -127755,7 +127882,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5d462662c5a0e4b96242ccfe8cd5674a7346d30eef6da3a90aac7bd730b8f622"
++const rgProducerSource = "3b22627a16d21557808c19ee74f309ecc84b8e3a09437b4c3a143270aa39ab9a"
+ 
+ // END rgProducerSource
+ 
