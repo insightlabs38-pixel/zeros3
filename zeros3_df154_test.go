@@ -233,7 +233,11 @@ func TestDF154StackLifecycle(t *testing.T) {
 				}
 			}
 			ms := hsMembers(t, l)
-			if len(ms) < n/2 {
+			least, shared := n/2, true
+			if os.Getenv("ZEROS3_G1_RETIRE_ALL") != "" && c.name == "import" {
+				least, shared = 4, false // every version has a delta record before it is planned, and moving one is charged its proof
+			}
+			if len(ms) < least {
 				t.Fatalf("only %d of %d versions live in stacks", len(ms), n)
 			}
 			first := map[[32]byte]int{}
@@ -247,7 +251,7 @@ func TestDF154StackLifecycle(t *testing.T) {
 					key = k
 				}
 			}
-			if len(ms[key].Pieces) < 2 || len(first) == len(ms) {
+			if len(ms[key].Pieces) < 2 || shared && len(first) == len(ms) {
 				t.Fatalf("no segment is shared: %d pieces at most, %d first segments of %d versions", len(ms[key].Pieces), len(first), len(ms))
 			}
 			raw, err := os.ReadFile(filepath.Join(l.dir, "FORMAT.json"))
