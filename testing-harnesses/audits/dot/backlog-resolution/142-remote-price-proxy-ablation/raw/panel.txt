@@ -1,0 +1,151 @@
+=== RUN   TestBacklogRemote142
+2026/12/22 21:33:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogRemote142/record-proxy
+    zeros3_backlog_remote142_test.go:226: ablation model={Fixed:164 Node:209 Rec:6794.666666666667 Byte:0.0064 Copy:0.0004 RecB:6794.666666666667 ByteB:0.0064 RawByte:0.0018 WRec:7006.666666666667 WByte:0.0018 WCopy:0.0064 Whole:{Rec:6726.666666666667 Out:0.001 Raw:0.0015 Infl:0.003 Prog:0.03 LZRC:0.1} Block:0}
+2026/12/22 21:33:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy planned=1537236 applied=0 modeled={Name:global ReadWeight:400 Bytes:1537236 ComponentBytes:1537236 LayoutBytes:0 LayoutWriteBytes:0 MetaBytes:0 LogicalBytes:5229304 Components:67 Cold4KUS:7648.940533333333 Cold64KUS:12760.65031111111 SparseUS:10204.79542222222 WholeUS:208110.3857777778 Records4K:1 Decoded4K:107599.29166666667 MaxDepth:0 MeanDepth:0 MaxFanout:0 Deltas:0 LocalDeltas:0 Reps:0 Pins:0 CDC:3 Required:3 WriteBytes:1537236 Objective:2.0180025679999996e+07 SurvivorBytes:1537236 Survivors:3 SurvivorPinned:0}
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy key=family/v0 native_form=0
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy key=family/v1 native_form=0
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy key=family/v2 native_form=0
+2026/12/22 21:33:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 21:33:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 21:33:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy offload_packs=5 objects=4 bytes=1519887 verified=1519887
+2026/12/22 21:33:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=0s key=family/v0 read=4096 wall=1.825047ms CPU=1.972ms gets=1 head=0 GETbytes=32768 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:33:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=0s key=family/v0 read=2097152 wall=30.420038ms CPU=40.643ms gets=3 head=0 GETbytes=606208 originGET=3 originHEAD=0 peak_inflight=2
+2026/12/22 21:33:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=0s key=family/v1 read=4096 wall=3.040874ms CPU=3.951ms gets=2 head=0 GETbytes=65536 originGET=2 originHEAD=0 peak_inflight=2
+2026/12/22 21:33:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=0s key=family/v1 read=2097152 wall=66.542971ms CPU=77.285ms gets=3 head=0 GETbytes=868352 originGET=3 originHEAD=0 peak_inflight=2
+2026/12/22 21:33:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=0s key=family/v2 read=4096 wall=1.449534ms CPU=1.632ms gets=1 head=0 GETbytes=32768 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:33:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=0s key=family/v2 read=2097152 wall=23.250058ms CPU=31.563ms gets=5 head=0 GETbytes=851968 originGET=5 originHEAD=0 peak_inflight=2
+2026/12/22 21:33:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=20ms key=family/v0 read=4096 wall=22.577461ms CPU=2.656ms gets=1 head=0 GETbytes=32768 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:33:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=20ms key=family/v0 read=2097152 wall=45.97387ms CPU=34.546ms gets=3 head=0 GETbytes=606208 originGET=3 originHEAD=0 peak_inflight=3
+2026/12/22 21:33:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=20ms key=family/v1 read=4096 wall=30.668574ms CPU=11.167ms gets=2 head=0 GETbytes=65536 originGET=2 originHEAD=0 peak_inflight=2
+2026/12/22 21:33:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=20ms key=family/v1 read=2097152 wall=48.93976ms CPU=37.758ms gets=3 head=0 GETbytes=868352 originGET=3 originHEAD=0 peak_inflight=3
+2026/12/22 21:33:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=20ms key=family/v2 read=4096 wall=24.066736ms CPU=4.156ms gets=1 head=0 GETbytes=32768 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:33:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=20ms key=family/v2 read=2097152 wall=46.025217ms CPU=38.178ms gets=5 head=0 GETbytes=851968 originGET=5 originHEAD=0 peak_inflight=5
+=== RUN   TestBacklogRemote142/depth-record-proxy
+    zeros3_backlog_remote142_test.go:226: ablation model={Fixed:164 Node:20209 Rec:6794.666666666667 Byte:0.0064 Copy:0.0004 RecB:6794.666666666667 ByteB:0.0064 RawByte:0.0018 WRec:7006.666666666667 WByte:0.0018 WCopy:0.0064 Whole:{Rec:6726.666666666667 Out:0.001 Raw:0.0015 Infl:0.003 Prog:0.03 LZRC:0.1} Block:0}
+2026/12/22 21:33:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy planned=1537236 applied=0 modeled={Name:global ReadWeight:400 Bytes:1537236 ComponentBytes:1537236 LayoutBytes:0 LayoutWriteBytes:0 MetaBytes:0 LogicalBytes:5229304 Components:67 Cold4KUS:7648.940533333333 Cold64KUS:12760.65031111111 SparseUS:10204.79542222222 WholeUS:208110.3857777778 Records4K:1 Decoded4K:107599.29166666667 MaxDepth:0 MeanDepth:0 MaxFanout:0 Deltas:0 LocalDeltas:0 Reps:0 Pins:0 CDC:3 Required:3 WriteBytes:1537236 Objective:2.0180025679999992e+07 SurvivorBytes:1537236 Survivors:3 SurvivorPinned:0}
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy key=family/v0 native_form=0
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy key=family/v1 native_form=0
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy key=family/v2 native_form=0
+2026/12/22 21:33:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 21:33:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 21:33:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy offload_packs=5 objects=4 bytes=1519887 verified=1519887
+2026/12/22 21:33:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=0s key=family/v0 read=4096 wall=1.316053ms CPU=1.43ms gets=1 head=0 GETbytes=32768 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:33:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=0s key=family/v0 read=2097152 wall=28.35627ms CPU=36.9ms gets=3 head=0 GETbytes=606208 originGET=3 originHEAD=0 peak_inflight=2
+2026/12/22 21:33:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=0s key=family/v1 read=4096 wall=3.133618ms CPU=4.6ms gets=2 head=0 GETbytes=65536 originGET=2 originHEAD=0 peak_inflight=1
+2026/12/22 21:33:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=0s key=family/v1 read=2097152 wall=31.394385ms CPU=45.461ms gets=3 head=0 GETbytes=868352 originGET=3 originHEAD=0 peak_inflight=1
+2026/12/22 21:33:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=0s key=family/v2 read=4096 wall=1.954207ms CPU=2.838ms gets=1 head=0 GETbytes=32768 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:33:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=0s key=family/v2 read=2097152 wall=26.574262ms CPU=36.861ms gets=5 head=0 GETbytes=851968 originGET=5 originHEAD=0 peak_inflight=2
+2026/12/22 21:33:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=20ms key=family/v0 read=4096 wall=22.511611ms CPU=2.527ms gets=1 head=0 GETbytes=32768 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:33:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=20ms key=family/v0 read=2097152 wall=49.09715ms CPU=38.399ms gets=3 head=0 GETbytes=606208 originGET=3 originHEAD=0 peak_inflight=3
+2026/12/22 21:33:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=20ms key=family/v1 read=4096 wall=22.614967ms CPU=3.356ms gets=2 head=0 GETbytes=65536 originGET=2 originHEAD=0 peak_inflight=2
+2026/12/22 21:33:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=20ms key=family/v1 read=2097152 wall=47.725774ms CPU=37.168ms gets=3 head=0 GETbytes=868352 originGET=3 originHEAD=0 peak_inflight=3
+2026/12/22 21:33:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=20ms key=family/v2 read=4096 wall=148.1214ms CPU=235.941ms gets=1 head=0 GETbytes=32768 originGET=2 originHEAD=0 peak_inflight=2
+2026/12/22 21:33:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=20ms key=family/v2 read=2097152 wall=132.294703ms CPU=160.476ms gets=5 head=0 GETbytes=851968 originGET=5 originHEAD=0 peak_inflight=5
+--- PASS: TestBacklogRemote142 (10.70s)
+    --- PASS: TestBacklogRemote142/record-proxy (5.33s)
+    --- PASS: TestBacklogRemote142/depth-record-proxy (5.35s)
+=== RUN   TestBacklogRemote142ELF
+2026/12/22 21:33:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogRemote142ELF/record-proxy
+    zeros3_backlog_remote142_test.go:226: ablation model={Fixed:164 Node:209 Rec:6794.666666666667 Byte:0.0064 Copy:0.0004 RecB:6794.666666666667 ByteB:0.0064 RawByte:0.0018 WRec:7006.666666666667 WByte:0.0018 WCopy:0.0064 Whole:{Rec:6726.666666666667 Out:0.001 Raw:0.0015 Infl:0.003 Prog:0.03 LZRC:0.1} Block:0}
+2026/12/22 21:33:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy planned=2597841 applied=0 modeled={Name:global ReadWeight:400 Bytes:2597841 ComponentBytes:2597841 LayoutBytes:0 LayoutWriteBytes:0 MetaBytes:0 LogicalBytes:6291456 Components:76 Cold4KUS:8055.359644444445 Cold64KUS:12639.28391111111 SparseUS:10347.321777777777 WholeUS:178961.4968888889 Records4K:1.0416666666666667 Decoded4K:126866.16666666667 MaxDepth:0 MeanDepth:0 MaxFanout:0 Deltas:0 LocalDeltas:0 Reps:0 Pins:0 CDC:3 Required:3 WriteBytes:2597841 Objective:2.0643256139999986e+07 SurvivorBytes:2597841 Survivors:3 SurvivorPinned:0}
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy key=binary/v0 native_form=0
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy key=binary/v1 native_form=0
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy key=binary/v2 native_form=0
+2026/12/22 21:33:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 21:33:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 21:33:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy offload_packs=6 objects=5 bytes=2373595 verified=2373595
+2026/12/22 21:33:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=0s key=binary/v0 read=4096 wall=2.480217ms CPU=2.607ms gets=1 head=0 GETbytes=32768 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:33:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=0s key=binary/v0 read=2097152 wall=32.766917ms CPU=44.652ms gets=2 head=0 GETbytes=786432 originGET=2 originHEAD=0 peak_inflight=2
+2026/12/22 21:33:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=0s key=binary/v1 read=4096 wall=2.385424ms CPU=2.596ms gets=1 head=0 GETbytes=49152 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:33:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=0s key=binary/v1 read=2097152 wall=34.156605ms CPU=48.459ms gets=3 head=0 GETbytes=778868 originGET=3 originHEAD=0 peak_inflight=3
+2026/12/22 21:33:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=0s key=binary/v2 read=4096 wall=3.820341ms CPU=4.3ms gets=1 head=0 GETbytes=49152 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:33:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=0s key=binary/v2 read=2097152 wall=67.770056ms CPU=83.561ms gets=3 head=0 GETbytes=802816 originGET=3 originHEAD=0 peak_inflight=2
+2026/12/22 21:33:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=20ms key=binary/v0 read=4096 wall=22.13696ms CPU=2.248ms gets=1 head=0 GETbytes=32768 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:33:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=20ms key=binary/v0 read=2097152 wall=248.820567ms CPU=371.922ms gets=2 head=0 GETbytes=786432 originGET=2 originHEAD=0 peak_inflight=2
+2026/12/22 21:33:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=20ms key=binary/v1 read=4096 wall=41.331705ms CPU=22.678ms gets=1 head=0 GETbytes=49152 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:33:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=20ms key=binary/v1 read=2097152 wall=76.773843ms CPU=81.778ms gets=3 head=0 GETbytes=778868 originGET=3 originHEAD=0 peak_inflight=3
+2026/12/22 21:33:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=20ms key=binary/v2 read=4096 wall=25.3288ms CPU=5.588ms gets=1 head=0 GETbytes=49152 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:33:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=record-proxy delay=20ms key=binary/v2 read=2097152 wall=70.367606ms CPU=67.39ms gets=3 head=0 GETbytes=802816 originGET=3 originHEAD=0 peak_inflight=3
+=== RUN   TestBacklogRemote142ELF/depth-record-proxy
+    zeros3_backlog_remote142_test.go:226: ablation model={Fixed:164 Node:20209 Rec:6794.666666666667 Byte:0.0064 Copy:0.0004 RecB:6794.666666666667 ByteB:0.0064 RawByte:0.0018 WRec:7006.666666666667 WByte:0.0018 WCopy:0.0064 Whole:{Rec:6726.666666666667 Out:0.001 Raw:0.0015 Infl:0.003 Prog:0.03 LZRC:0.1} Block:0}
+2026/12/22 21:33:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy planned=2597841 applied=0 modeled={Name:global ReadWeight:400 Bytes:2597841 ComponentBytes:2597841 LayoutBytes:0 LayoutWriteBytes:0 MetaBytes:0 LogicalBytes:6291456 Components:76 Cold4KUS:8055.359644444445 Cold64KUS:12639.28391111111 SparseUS:10347.321777777777 WholeUS:178961.4968888889 Records4K:1.0416666666666667 Decoded4K:126866.16666666667 MaxDepth:0 MeanDepth:0 MaxFanout:0 Deltas:0 LocalDeltas:0 Reps:0 Pins:0 CDC:3 Required:3 WriteBytes:2597841 Objective:2.0643256140000004e+07 SurvivorBytes:2597841 Survivors:3 SurvivorPinned:0}
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy key=binary/v0 native_form=0
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy key=binary/v1 native_form=0
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy key=binary/v2 native_form=0
+2026/12/22 21:34:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 21:34:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 21:34:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy offload_packs=6 objects=5 bytes=2373595 verified=2373595
+2026/12/22 21:34:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=0s key=binary/v0 read=4096 wall=1.651445ms CPU=1.981ms gets=1 head=0 GETbytes=32768 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:34:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=0s key=binary/v0 read=2097152 wall=31.8314ms CPU=44.886ms gets=2 head=0 GETbytes=786432 originGET=2 originHEAD=0 peak_inflight=2
+2026/12/22 21:34:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=0s key=binary/v1 read=4096 wall=2.066747ms CPU=2.235ms gets=1 head=0 GETbytes=49152 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:34:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=0s key=binary/v1 read=2097152 wall=35.221669ms CPU=53.203ms gets=3 head=0 GETbytes=778868 originGET=3 originHEAD=0 peak_inflight=2
+2026/12/22 21:34:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=0s key=binary/v2 read=4096 wall=1.829099ms CPU=1.946ms gets=1 head=0 GETbytes=49152 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:34:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=0s key=binary/v2 read=2097152 wall=28.58487ms CPU=38.018ms gets=3 head=0 GETbytes=802816 originGET=3 originHEAD=0 peak_inflight=2
+2026/12/22 21:34:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=20ms key=binary/v0 read=4096 wall=22.001115ms CPU=2.053ms gets=1 head=0 GETbytes=32768 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:34:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=20ms key=binary/v0 read=2097152 wall=53.113125ms CPU=45.242ms gets=2 head=0 GETbytes=786432 originGET=2 originHEAD=0 peak_inflight=2
+2026/12/22 21:34:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=20ms key=binary/v1 read=4096 wall=22.220391ms CPU=2.223ms gets=1 head=0 GETbytes=49152 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:34:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=20ms key=binary/v1 read=2097152 wall=47.499002ms CPU=39.095ms gets=3 head=0 GETbytes=778868 originGET=3 originHEAD=0 peak_inflight=3
+2026/12/22 21:34:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=20ms key=binary/v2 read=4096 wall=22.14742ms CPU=2.652ms gets=1 head=0 GETbytes=49152 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:34:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote142_test.go:227: mode=depth-record-proxy delay=20ms key=binary/v2 read=2097152 wall=80.510953ms CPU=76.65ms gets=3 head=0 GETbytes=802816 originGET=3 originHEAD=0 peak_inflight=3
+--- PASS: TestBacklogRemote142ELF (12.73s)
+    --- PASS: TestBacklogRemote142ELF/record-proxy (6.50s)
+    --- PASS: TestBacklogRemote142ELF/depth-record-proxy (6.02s)
+PASS

@@ -269,3 +269,5 @@
 - Independent 137 [remote placement pricing](backlog-resolution/137-remote-layout-network-pricing/README.md) held F23-I010/DF138: two actual real native remote cohorts exact, optimized remote bytes -55–57% but 20ms delay exposes large request-count tradeoff. Independent test code and results retained; 52 accepted patches plus producer library. No cumulative work.
 
 - Independent 141 [native server-copy geometry](backlog-resolution/141-server-copy-cleaning-geometry/README.md) held F36/DF118/DF125: exact 12.596MB replacement pack through actual owned S3 multipart copy while client uploads 10KB, full verification unchanged, fragment controls delimit opportunity. 52 accepted patches plus producer library; no cumulative work.
+
+- Independent 142 [remote-price proxy ablation](backlog-resolution/142-remote-price-proxy-ablation/README.md) held F23-I010/DF138: test-only stronger record/depth costs recover exactly plain native representation on both real families, forfeiting all optimized storage saving. Preserve negative result; no native default. 52 accepted patches plus producer library; no cumulative work.
