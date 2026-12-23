@@ -1,0 +1,41 @@
+source: zeros3.go 15f9f6a75e9d4f64373c399f1ecc4c8328ec9e03, zeros3_df144_test.go dace3c861b73a10ca41713a90ebdcab2f32dc95e
+each group is one process of the test binary (-test.v -test.run REGEX), eight side by side; [group] exit, wall time, passes, skips
+== normal
+[1] exit 0 23.555783356s pass 10 skip 0 :: ^TestDF144(FoldEquivalence|Bounds|Kill|Damage|CursorsCheckpointsSalvage|Upgrade|Concurrent|SnapshotBackupHandoff|Handoff|ForkFolded)$
+[2] exit 0 25.561402744s pass 7 skip 0 :: ^TestDF40(SealRoundTrip|CompactFrames|Compat|ReopenReadsLittle|SealConcurrent|ManagedBackupSealed|PrefeatureBinaryManifests)$
+[3] exit 0 8.906382374s pass 2 skip 0 :: ^TestDF40(SealDamageRefuses|SealKill)$
+[4] exit 0 2.921602830s pass 1 skip 0 :: ^TestDF40SealWriteFault$
+[5] exit 0 9.114419175s pass 26 skip 0 :: ^TestDF73(BinDelete.*|StoreCompactDelete|CompactDeleteRequiresFence|SharedOpen.*|JournalCursor.*|DeferredSealVerifyRefusesBeforeChange|BinPut2.*|J2SealedUnknownFrameVersionFailsClosed)$|^TestDF7374SealBlockDecodeMatchesReference$|^TestDF(75SealSyncFailureBlocksRetirement|75SharedOpen(ConfirmsInflightUnit|UnconfirmedUnitDegraded)|75RootGroupCut|56UnitCodec|56OneBarrier|56RedoLostJournal|56SealBinding|56SealWaitsForFrames|56SplitReopenSealSyncs|56FenceAndMixedStore)$
+[6] exit 0 15.890152837s pass 13 skip 0 :: ^TestFB01(ReproF4JNL01|FlipSweep|ConflictingCheckpoint|SalvageNeedsOfflineStore|FaultSeams|InspectReportsEvidence|SharedOpenDuringWrites|RWatermarkLifecycle|RInspect|CleanJournalReopensUnchanged)$|^TestFBJ2(GroupedDamageRefuses|IncompleteWatermarkEvidence)$|^TestCrash_DuringPartialJournalFrame$
+[7] exit 0 11.724501027s pass 13 skip 0 :: ^TestNamespace(GenerationAgainstModel|GenerationDamage|GenerationHashChain|GenerationBlockHashes|ConcurrentConsolidation|OnlinePublicationCuts|CheckpointMatchesHistoryMultipartAndTail|CheckpointJournalFaultModel|CheckpointPublicationCuts|CheckpointCompactHistoryAndLegacyFallback)$|^TestDF104(DebtCheckpoint|DebtCheckpointCuts|SharedUnits)$
+[8] exit 0 9.702344398s pass 10 skip 0 :: ^TestDF142(OneWriterProcess|MoveExact|MoveCrash|PreparedCopyIsProven|PrepareAndSealUnderWrites)$|^TestDF143(AppendExactness|AppendSnapshotMaintenanceReopen|AppendKilled|AppendRetiredBase|AppendDuringMaintenance)$
+== ZEROS3_G1_RETIRE_ALL=1 (the DF40 damage and fault tests take as long on the pin: 51 and 36 s)
+[1] exit 0 35.869013867s pass 10 skip 0 :: ^TestDF144(FoldEquivalence|Bounds|Kill|Damage|CursorsCheckpointsSalvage|Upgrade|Concurrent|SnapshotBackupHandoff|Handoff|ForkFolded)$
+[2] exit 0 71.816743947s pass 7 skip 0 :: ^TestDF40(SealRoundTrip|CompactFrames|Compat|ReopenReadsLittle|SealConcurrent|ManagedBackupSealed|PrefeatureBinaryManifests)$
+[3] exit 0 122.951840494s pass 2 skip 0 :: ^TestDF40(SealDamageRefuses|SealKill)$
+[4] exit 0 79.996287788s pass 1 skip 0 :: ^TestDF40SealWriteFault$
+[5] exit 0 24.673799078s pass 26 skip 0 :: ^TestDF73(BinDelete.*|StoreCompactDelete|CompactDeleteRequiresFence|SharedOpen.*|JournalCursor.*|DeferredSealVerifyRefusesBeforeChange|BinPut2.*|J2SealedUnknownFrameVersionFailsClosed)$|^TestDF7374SealBlockDecodeMatchesReference$|^TestDF(75SealSyncFailureBlocksRetirement|75SharedOpen(ConfirmsInflightUnit|UnconfirmedUnitDegraded)|75RootGroupCut|56UnitCodec|56OneBarrier|56RedoLostJournal|56SealBinding|56SealWaitsForFrames|56SplitReopenSealSyncs|56FenceAndMixedStore)$
+[6] exit 0 20.390469635s pass 13 skip 0 :: ^TestFB01(ReproF4JNL01|FlipSweep|ConflictingCheckpoint|SalvageNeedsOfflineStore|FaultSeams|InspectReportsEvidence|SharedOpenDuringWrites|RWatermarkLifecycle|RInspect|CleanJournalReopensUnchanged)$|^TestFBJ2(GroupedDamageRefuses|IncompleteWatermarkEvidence)$|^TestCrash_DuringPartialJournalFrame$
+[7] exit 0 15.425971500s pass 13 skip 0 :: ^TestNamespace(GenerationAgainstModel|GenerationDamage|GenerationHashChain|GenerationBlockHashes|ConcurrentConsolidation|OnlinePublicationCuts|CheckpointMatchesHistoryMultipartAndTail|CheckpointJournalFaultModel|CheckpointPublicationCuts|CheckpointCompactHistoryAndLegacyFallback)$|^TestDF104(DebtCheckpoint|DebtCheckpointCuts|SharedUnits)$
+[8] exit 0 20.278044689s pass 10 skip 0 :: ^TestDF142(OneWriterProcess|MoveExact|MoveCrash|PreparedCopyIsProven|PrepareAndSealUnderWrites)$|^TestDF143(AppendExactness|AppendSnapshotMaintenanceReopen|AppendKilled|AppendRetiredBase|AppendDuringMaintenance)$
+== time per new test, normal / retire-all
+TestDF144Bounds (2.35s) (3.66s)
+TestDF144Concurrent (0.65s) (0.73s)
+TestDF144CursorsCheckpointsSalvage (0.70s) (1.94s)
+TestDF144Damage (0.27s) (0.46s)
+TestDF144FoldEquivalence (14.54s) (18.49s)
+TestDF144ForkFolded (0.31s) (0.81s)
+TestDF144Handoff (0.64s) (1.48s)
+TestDF144Kill (2.59s) (5.16s)
+TestDF144SnapshotBackupHandoff (1.05s) (2.46s)
+TestDF144Upgrade (0.43s) (0.62s)
+== race: go test -race, same source
+--- PASS: TestNamespaceConcurrentConsolidation (0.27s)
+--- PASS: TestDF144Bounds (3.79s)
+--- PASS: TestDF144Concurrent (0.88s)
+--- PASS: TestDF144Handoff (1.89s)
+--- PASS: TestDF40SealConcurrent (1.09s)
+PASS
+== fuzz: go test -run '^$' -fuzz '^FuzzDF144Decode$' -fuzztime 40s -parallel 2 . (240405 execs, 40 new interesting)
+PASS
+ok  	zeros3	41.027s

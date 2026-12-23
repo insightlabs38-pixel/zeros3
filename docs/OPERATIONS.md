@@ -68,6 +68,30 @@ progress. `serve -namespace-checkpoint=false` or
 never publishes. `zeros3 namespace-checkpoint -store DIR` publishes one offline;
 its `-compact-history` flag is deprecated and has no effect.
 
+## Journal history
+
+Online maintenance and `gc -apply` compact the journal once 1 MiB of it is durable
+and unsealed: it is compressed into `journal/history/`, and ranges of which a third
+or more is superseded are folded into their net effect (see ARCHITECTURE.md). The
+folded history stays below about 1.5 times what the store retains. A fold needs free
+space for the run it writes, at most the size of what it replaces, until the old
+files go; they stay while a shared opener holds the store.
+
+- A folded store carries the feature `journalfold`, set just before its first fold,
+  and builds before DF144 refuse it. Stores created by this build fold by default;
+  create one with `ZEROS3_JOURNAL_FOLD=off` to keep older builds able to open it.
+- An existing store keeps every frame until you ask: `zeros3 journal seal -fold`
+  (offline; add `-upgrade` if it was never sealed) folds it now and from then on.
+- `zeros3 journal unseal` (offline) goes back. Before any fold it restores the exact
+  original log. After one it writes a new plain log with the same objects, versions
+  and open uploads, numbered from 1, and keeps the folded original in
+  `journal/quarantine/`. If it is interrupted the store refuses to open until the
+  command is run again.
+- The folded frames are gone from the live store. An incremental reader whose saved
+  journal position lies inside a run gets an explicit error and must start over from
+  the current namespace. To audit every commit, keep backups or leave folding off.
+- `journal salvage` cannot cut inside sealed history of a folded store; unseal first.
+
 ## Journal damage
 
 The journal's v1 frames carry no commit boundary, so the frames alone cannot
@@ -544,7 +568,8 @@ object instead of one per batch. To keep it cheap:
 - Run online maintenance (`serve -maintenance all`). Superseded manifests and
   pieces are garbage until it collects them.
 - Take a snapshot for a prefix that must stay available. Appends keep no history
-  version. The journal frame of an append (about 75 bytes) is permanent.
+  version. The journal frame of a superseded append (about 75 bytes) goes when the
+  journal history is folded.
 
 ### Retire history
 

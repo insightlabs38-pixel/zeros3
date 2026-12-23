@@ -1,0 +1,4 @@
+# as raw/lab.txt, the three run side by side: bytes only, times are not comparable
+LAB df144  append    n 480000 | journal B/op: logical 114.3 settled 0.5 = history 0.4 + checkpoint 0.0 + rest 0.1 | headroom 1.96 MB | seal: 2.55 s, CPU 2.96 s, wrote 86.8 B/op 
+LAB df144  insert    n 360000 | journal B/op: logical 112.0 settled 138.2 = history 75.4 + checkpoint 62.7 + rest 0.1 | headroom 19.34 MB | seal: 1.27 s, CPU 1.29 s, wrote 93.8 B/op 
+LAB full   insert    n 360000 | journal B/op: logical 112.0 settled 129.2 = history 66.4 + checkpoint 62.7 + rest 0.1 | headroom 29.02 MB | seal: 11.21 s, CPU 13.21 s, wrote 666.3 B/op 

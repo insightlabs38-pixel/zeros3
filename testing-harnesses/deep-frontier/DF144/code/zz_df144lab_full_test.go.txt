@@ -1,0 +1,40 @@
+//go:build df144lab
+
+package main
+
+// The simplest compaction, as an arm: after every seal the whole sealed history
+// but its newest segment is rewritten as one run, whatever that saves. It needs
+// the DF144 engine; LAB_ARM=full turns it on.
+
+import "os"
+
+func init() {
+	if os.Getenv("LAB_ARM") != "full" {
+		return
+	}
+	labStart = func(s *Store) { s.foldStop.Store(true) }
+	labFull = func(s *Store) {
+		s.foldStop.Store(false)
+		defer s.foldStop.Store(true) // no automatic folds beside this one
+		s.sealMu.Lock()
+		defer s.sealMu.Unlock()
+		l := s.journal.log
+		st := l.st.Load()
+		var rep FoldReport
+		hi := len(st.segsOrNil()) - 1
+		if hi < 1 {
+			return
+		}
+		if _, err := s.foldExcess(st); err != nil {
+			panic(err)
+		}
+		plan, err := s.planFold(st, 0, hi)
+		if err == nil {
+			err = s.foldRange(&rep, st, 0, hi, plan)
+		}
+		if err != nil {
+			panic(err)
+		}
+		s.retireSealedPrefix(&SealReport{})
+	}
+}
