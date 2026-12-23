@@ -1,0 +1,21 @@
+=== RUN   TestBacklogProtect176Trace
+=== RUN   TestBacklogProtect176Trace/real-cldr-crd-concat/birth
+    zeros3_backlog_protect176_test.go:246: maintenance maintenance: the store was not opened for online maintenance  []
+=== RUN   TestBacklogProtect176Trace/real-cldr-crd-concat/mixed
+    zeros3_backlog_protect176_test.go:246: maintenance maintenance: the store was not opened for online maintenance  []
+=== RUN   TestBacklogProtect176Trace/real-cldr-crd-concat/long
+    zeros3_backlog_protect176_test.go:246: maintenance maintenance: the store was not opened for online maintenance  []
+=== RUN   TestBacklogProtect176Trace/zeros3/birth
+    zeros3_backlog_protect176_test.go:246: maintenance maintenance: the store was not opened for online maintenance  []
+=== RUN   TestBacklogProtect176Trace/zeros3/mixed
+    zeros3_backlog_protect176_test.go:246: maintenance maintenance: the store was not opened for online maintenance  []
+=== RUN   TestBacklogProtect176Trace/zeros3/long
+    zeros3_backlog_protect176_test.go:246: maintenance maintenance: the store was not opened for online maintenance  []
+--- FAIL: TestBacklogProtect176Trace (0.83s)
+    --- FAIL: TestBacklogProtect176Trace/real-cldr-crd-concat/birth (0.07s)
+    --- FAIL: TestBacklogProtect176Trace/real-cldr-crd-concat/mixed (0.06s)
+    --- FAIL: TestBacklogProtect176Trace/real-cldr-crd-concat/long (0.41s)
+    --- FAIL: TestBacklogProtect176Trace/zeros3/birth (0.17s)
+    --- FAIL: TestBacklogProtect176Trace/zeros3/mixed (0.06s)
+    --- FAIL: TestBacklogProtect176Trace/zeros3/long (0.06s)
+FAIL
