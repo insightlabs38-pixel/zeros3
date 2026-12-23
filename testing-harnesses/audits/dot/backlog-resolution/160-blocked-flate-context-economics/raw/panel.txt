@@ -1,0 +1,75 @@
+=== RUN   TestBacklogBlocked160
+=== RUN   TestBacklogBlocked160/source
+=== RUN   TestBacklogBlocked160/source/13
+    zeros3_backlog_blocked160_test.go:149: mode=none rep=0 blocklog=13 rows=128 blocked=128 dict=0 pack=3182775 wall=119.427471ms cpu=124.093ms train_cpu=285µs alloc=1706848
+    zeros3_backlog_blocked160_test.go:149: mode=legacy rep=0 blocklog=13 rows=128 blocked=128 dict=32768 pack=2850727 wall=414.738866ms cpu=420.392ms train_cpu=17.341ms alloc=2438352
+    zeros3_backlog_blocked160_test.go:149: mode=cover rep=0 blocklog=13 rows=128 blocked=128 dict=32768 pack=2799228 wall=455.929199ms cpu=463.07ms train_cpu=75.02ms alloc=10826208
+    zeros3_backlog_blocked160_test.go:149: mode=legacy rep=1 blocklog=13 rows=128 blocked=128 dict=32768 pack=2850727 wall=750.203423ms cpu=799.573ms train_cpu=19.772ms alloc=2964544
+    zeros3_backlog_blocked160_test.go:149: mode=cover rep=1 blocklog=13 rows=128 blocked=128 dict=32768 pack=2799228 wall=616.364144ms cpu=628.534ms train_cpu=128.355ms alloc=10826592
+    zeros3_backlog_blocked160_test.go:149: mode=none rep=1 blocklog=13 rows=128 blocked=128 dict=0 pack=3182775 wall=130.874858ms cpu=140.944ms train_cpu=765µs alloc=1702560
+    zeros3_backlog_blocked160_test.go:149: mode=cover rep=2 blocklog=13 rows=128 blocked=128 dict=32768 pack=2799228 wall=690.219043ms cpu=709.49ms train_cpu=176.187ms alloc=11089504
+    zeros3_backlog_blocked160_test.go:149: mode=none rep=2 blocklog=13 rows=128 blocked=128 dict=0 pack=3182775 wall=125.611609ms cpu=133.502ms train_cpu=323µs alloc=1703664
+    zeros3_backlog_blocked160_test.go:149: mode=legacy rep=2 blocklog=13 rows=128 blocked=128 dict=32768 pack=2850727 wall=1.036694069s cpu=1.135572s train_cpu=172.181ms alloc=2437376
+=== RUN   TestBacklogBlocked160/source/15
+    zeros3_backlog_blocked160_test.go:149: mode=none rep=0 blocklog=15 rows=128 blocked=128 dict=0 pack=2786523 wall=131.584834ms cpu=147.006ms train_cpu=1.057ms alloc=1441440
+    zeros3_backlog_blocked160_test.go:149: mode=legacy rep=0 blocklog=15 rows=128 blocked=128 dict=32768 pack=2667515 wall=220.950091ms cpu=232.272ms train_cpu=17.897ms alloc=2961664
+    zeros3_backlog_blocked160_test.go:149: mode=cover rep=0 blocklog=15 rows=128 blocked=128 dict=32768 pack=2638803 wall=301.153411ms cpu=308.883ms train_cpu=92.688ms alloc=10826208
+    zeros3_backlog_blocked160_test.go:149: mode=legacy rep=1 blocklog=15 rows=128 blocked=128 dict=32768 pack=2667515 wall=215.793984ms cpu=222.56ms train_cpu=17.204ms alloc=3223840
+    zeros3_backlog_blocked160_test.go:149: mode=cover rep=1 blocklog=15 rows=128 blocked=128 dict=32768 pack=2638803 wall=264.442816ms cpu=270.119ms train_cpu=84.677ms alloc=11089504
+    zeros3_backlog_blocked160_test.go:149: mode=none rep=1 blocklog=15 rows=128 blocked=128 dict=0 pack=2786523 wall=405.617184ms cpu=498.836ms train_cpu=209µs alloc=1703984
+    zeros3_backlog_blocked160_test.go:149: mode=cover rep=2 blocklog=15 rows=128 blocked=128 dict=32768 pack=2638803 wall=365.290385ms cpu=374.905ms train_cpu=165.322ms alloc=11088080
+    zeros3_backlog_blocked160_test.go:149: mode=none rep=2 blocklog=15 rows=128 blocked=128 dict=0 pack=2786523 wall=111.805659ms cpu=122.639ms train_cpu=357µs alloc=1702224
+    zeros3_backlog_blocked160_test.go:149: mode=legacy rep=2 blocklog=15 rows=128 blocked=128 dict=32768 pack=2667515 wall=213.464201ms cpu=221.22ms train_cpu=15.169ms alloc=2963088
+=== RUN   TestBacklogBlocked160/json
+=== RUN   TestBacklogBlocked160/json/13
+    zeros3_backlog_blocked160_test.go:149: mode=none rep=0 blocklog=13 rows=64 blocked=64 dict=0 pack=438724 wall=34.994505ms cpu=36.718ms train_cpu=160µs alloc=1694592
+    zeros3_backlog_blocked160_test.go:149: mode=legacy rep=0 blocklog=13 rows=64 blocked=64 dict=32768 pack=410181 wall=118.936532ms cpu=119.042ms train_cpu=4.282ms alloc=2685936
+    zeros3_backlog_blocked160_test.go:149: mode=cover rep=0 blocklog=13 rows=64 blocked=64 dict=32768 pack=342496 wall=196.268947ms cpu=198.678ms train_cpu=94.026ms alloc=10807632
+    zeros3_backlog_blocked160_test.go:149: mode=legacy rep=1 blocklog=13 rows=64 blocked=64 dict=32768 pack=410181 wall=102.51442ms cpu=103.4ms train_cpu=3.803ms alloc=2418992
+    zeros3_backlog_blocked160_test.go:149: mode=cover rep=1 blocklog=13 rows=64 blocked=64 dict=32768 pack=342496 wall=116.111705ms cpu=118.049ms train_cpu=39.758ms alloc=10807648
+    zeros3_backlog_blocked160_test.go:149: mode=none rep=1 blocklog=13 rows=64 blocked=64 dict=0 pack=438724 wall=29.863922ms cpu=30.296ms train_cpu=136µs alloc=1170240
+    zeros3_backlog_blocked160_test.go:149: mode=cover rep=2 blocklog=13 rows=64 blocked=64 dict=32768 pack=342496 wall=120.282639ms cpu=121.924ms train_cpu=37.34ms alloc=11072112
+    zeros3_backlog_blocked160_test.go:149: mode=none rep=2 blocklog=13 rows=64 blocked=64 dict=0 pack=438724 wall=30.728293ms cpu=31.321ms train_cpu=150µs alloc=1171536
+    zeros3_backlog_blocked160_test.go:149: mode=legacy rep=2 blocklog=13 rows=64 blocked=64 dict=32768 pack=410181 wall=96.689103ms cpu=98.75ms train_cpu=3.806ms alloc=2419024
+=== RUN   TestBacklogBlocked160/json/15
+    zeros3_backlog_blocked160_test.go:149: mode=none rep=0 blocklog=15 rows=64 blocked=64 dict=0 pack=362213 wall=40.997178ms cpu=41.569ms train_cpu=148µs alloc=1433376
+    zeros3_backlog_blocked160_test.go:149: mode=legacy rep=0 blocklog=15 rows=64 blocked=64 dict=32768 pack=384506 wall=52.401939ms cpu=53.17ms train_cpu=3.824ms alloc=2419040
+    zeros3_backlog_blocked160_test.go:149: mode=cover rep=0 blocklog=15 rows=64 blocked=64 dict=32768 pack=324142 wall=462.073915ms cpu=491.536ms train_cpu=341.118ms alloc=10809584
+    zeros3_backlog_blocked160_test.go:149: mode=legacy rep=1 blocklog=15 rows=64 blocked=64 dict=32768 pack=384506 wall=77.817314ms cpu=81.368ms train_cpu=24.771ms alloc=2682192
+    zeros3_backlog_blocked160_test.go:149: mode=cover rep=1 blocklog=15 rows=64 blocked=64 dict=32768 pack=324142 wall=126.516336ms cpu=129.838ms train_cpu=79.646ms alloc=10807616
+    zeros3_backlog_blocked160_test.go:149: mode=none rep=1 blocklog=15 rows=64 blocked=64 dict=0 pack=362213 wall=28.870498ms cpu=30.445ms train_cpu=305µs alloc=1435168
+    zeros3_backlog_blocked160_test.go:149: mode=cover rep=2 blocklog=15 rows=64 blocked=64 dict=32768 pack=324142 wall=90.492723ms cpu=88.692ms train_cpu=44.418ms alloc=10807600
+    zeros3_backlog_blocked160_test.go:149: mode=none rep=2 blocklog=15 rows=64 blocked=64 dict=0 pack=362213 wall=38.693489ms cpu=40.7ms train_cpu=148µs alloc=1170240
+    zeros3_backlog_blocked160_test.go:149: mode=legacy rep=2 blocklog=15 rows=64 blocked=64 dict=32768 pack=384506 wall=53.078816ms cpu=54.565ms train_cpu=5.09ms alloc=2682640
+=== RUN   TestBacklogBlocked160/elf
+=== RUN   TestBacklogBlocked160/elf/13
+    zeros3_backlog_blocked160_test.go:149: mode=none rep=0 blocklog=13 rows=128 blocked=128 dict=0 pack=4380678 wall=158.763308ms cpu=164.983ms train_cpu=426µs alloc=1702368
+    zeros3_backlog_blocked160_test.go:149: mode=legacy rep=0 blocklog=13 rows=128 blocked=128 dict=32768 pack=4116719 wall=574.521548ms cpu=584.039ms train_cpu=22.561ms alloc=2442320
+    zeros3_backlog_blocked160_test.go:149: mode=cover rep=0 blocklog=13 rows=128 blocked=128 dict=32768 pack=4080818 wall=789.851246ms cpu=827.228ms train_cpu=86.239ms alloc=11094432
+    zeros3_backlog_blocked160_test.go:149: mode=legacy rep=1 blocklog=13 rows=128 blocked=128 dict=32768 pack=4116719 wall=667.913399ms cpu=687.512ms train_cpu=33.372ms alloc=2705824
+    zeros3_backlog_blocked160_test.go:149: mode=cover rep=1 blocklog=13 rows=128 blocked=128 dict=32768 pack=4080818 wall=650.723768ms cpu=664.064ms train_cpu=89.303ms alloc=10832240
+    zeros3_backlog_blocked160_test.go:149: mode=none rep=1 blocklog=13 rows=128 blocked=128 dict=0 pack=4380678 wall=155.932436ms cpu=165.809ms train_cpu=311µs alloc=1439696
+    zeros3_backlog_blocked160_test.go:149: mode=cover rep=2 blocklog=13 rows=128 blocked=128 dict=32768 pack=4080818 wall=985.709626ms cpu=1.061363s train_cpu=103.088ms alloc=11094448
+    zeros3_backlog_blocked160_test.go:149: mode=none rep=2 blocklog=13 rows=128 blocked=128 dict=0 pack=4380678 wall=158.445315ms cpu=174.274ms train_cpu=762µs alloc=1439696
+    zeros3_backlog_blocked160_test.go:149: mode=legacy rep=2 blocklog=13 rows=128 blocked=128 dict=32768 pack=4116719 wall=623.120659ms cpu=634.137ms train_cpu=19.984ms alloc=2704496
+=== RUN   TestBacklogBlocked160/elf/15
+    zeros3_backlog_blocked160_test.go:149: mode=none rep=0 blocklog=15 rows=128 blocked=128 dict=0 pack=4047231 wall=131.28494ms cpu=143.04ms train_cpu=429µs alloc=1439888
+    zeros3_backlog_blocked160_test.go:149: mode=legacy rep=0 blocklog=15 rows=128 blocked=128 dict=32768 pack=3958806 wall=347.088376ms cpu=360.376ms train_cpu=77.47ms alloc=2966784
+    zeros3_backlog_blocked160_test.go:149: mode=cover rep=0 blocklog=15 rows=128 blocked=128 dict=32768 pack=3934405 wall=780.835425ms cpu=808.119ms train_cpu=467.231ms alloc=10831008
+    zeros3_backlog_blocked160_test.go:149: mode=legacy rep=1 blocklog=15 rows=128 blocked=128 dict=32768 pack=3958806 wall=328.153939ms cpu=342.575ms train_cpu=23.967ms alloc=2442400
+    zeros3_backlog_blocked160_test.go:149: mode=cover rep=1 blocklog=15 rows=128 blocked=128 dict=32768 pack=3934405 wall=323.98152ms cpu=334.965ms train_cpu=84.634ms alloc=10831008
+    zeros3_backlog_blocked160_test.go:149: mode=none rep=1 blocklog=15 rows=128 blocked=128 dict=0 pack=4047231 wall=126.617838ms cpu=136.545ms train_cpu=405µs alloc=1178912
+    zeros3_backlog_blocked160_test.go:149: mode=cover rep=2 blocklog=15 rows=128 blocked=128 dict=32768 pack=3934405 wall=337.778074ms cpu=347.697ms train_cpu=79.795ms alloc=11355392
+    zeros3_backlog_blocked160_test.go:149: mode=none rep=2 blocklog=15 rows=128 blocked=128 dict=0 pack=4047231 wall=128.892427ms cpu=135.658ms train_cpu=313µs alloc=1177584
+    zeros3_backlog_blocked160_test.go:149: mode=legacy rep=2 blocklog=15 rows=128 blocked=128 dict=32768 pack=3958806 wall=425.142016ms cpu=443.168ms train_cpu=19.735ms alloc=2705920
+--- PASS: TestBacklogBlocked160 (18.36s)
+    --- PASS: TestBacklogBlocked160/source (7.49s)
+        --- PASS: TestBacklogBlocked160/source/13 (4.80s)
+        --- PASS: TestBacklogBlocked160/source/15 (2.66s)
+    --- PASS: TestBacklogBlocked160/json (2.12s)
+        --- PASS: TestBacklogBlocked160/json/13 (0.95s)
+        --- PASS: TestBacklogBlocked160/json/15 (1.12s)
+    --- PASS: TestBacklogBlocked160/elf (8.76s)
+        --- PASS: TestBacklogBlocked160/elf/13 (5.28s)
+        --- PASS: TestBacklogBlocked160/elf/15 (3.35s)
+PASS
