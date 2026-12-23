@@ -16,8 +16,7 @@ dev	ctl-inter	npm	@fontsource/inter	^package/files/.*\.woff2$	2
 hold	rpds-whl	pypiraw	rpds-py	*manylinux*x86_64.whl	3
 hold	msgpack-whl	pypiraw	msgpack	*manylinux*x86_64.whl	3
 hold	pillow-whl	pypiraw	pillow	*manylinux*x86_64.whl	2
-hold	postgresql-jar	jar	org.postgresql:postgresql	-	5
-hold	logback-jar	jar	ch.qos.logback:logback-core	-	5
+hold	closure-jar	npm	google-closure-compiler-java	^package/compiler\.jar$	4
 hold	de432s	rng	https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de432s.bsp	all	1
 hold	pythia-f16	rng	https://huggingface.co/EleutherAI/pythia-160m/resolve/main/model.safetensors	0-23999999	1
 hold	bge-f32	rng	https://huggingface.co/BAAI/bge-small-en-v1.5/resolve/main/model.safetensors	0-23999999	1

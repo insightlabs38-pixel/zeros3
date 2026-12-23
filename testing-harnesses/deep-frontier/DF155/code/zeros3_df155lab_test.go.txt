@@ -16,6 +16,8 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"math/rand/v2"
+	"runtime"
 	"runtime/debug"
 	"slices"
 	"strconv"
@@ -293,4 +295,47 @@ func TestDF155Life(t *testing.T) {
 		"maint_cpu": maintCPU, "read_cpu": min(c1, c2), "read_wall": min(w1, w2), "cpu": labCPU() - cpu0})
 	fmt.Fprintln(out, string(b))
 	mustOK(t, s.Close())
+}
+
+// TestDF155Ranges times reads of the kept store LAB_STORE (LAB_STORE set in the run that wrote it): 4 KiB, 64 KiB and 1 MiB ranges at random places, read caches
+// purged before each, one core.
+func TestDF155Ranges(t *testing.T) {
+	root := os.Getenv("LAB_STORE")
+	if root == "" {
+		t.Skip("LAB_STORE")
+	}
+	log.SetOutput(io.Discard)
+	runtime.GOMAXPROCS(1)
+	debug.SetGCPercent(400)
+	s, err := openStoreWith(root, true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	var lms []liveMan
+	mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error { lms = append(lms, lm); return nil }))
+	slices.SortFunc(lms, func(a, b liveMan) int { return strings.Compare(a.key, b.key) })
+	r := rand.New(rand.NewPCG(1, 155))
+	for _, n := range []int64{4 << 10, 64 << 10, 1 << 20} {
+		var us []float64
+		c0 := labCPU()
+		for range 1500 {
+			m := lms[r.IntN(len(lms))].man
+			k := min(n, m.TotalLength)
+			off := r.Int64N(m.TotalLength - k + 1)
+			s.purgeReadCaches()
+			t0 := time.Now()
+			rd := s.openObjectReader(m, byteRange{off, off + k - 1})
+			for {
+				if _, err := rd.next(); err == io.EOF {
+					break
+				} else {
+					mustOK(t, err)
+				}
+			}
+			rd.close()
+			us = append(us, float64(time.Since(t0).Nanoseconds())/1e3)
+		}
+		c := labCPU() - c0
+		slices.Sort(us)
+		fmt.Printf("READ %s %4d KiB p50 %7.0f p99 %7.0f us, cpu %.2f s\n", labEnv("LAB_ARM", "?"), n>>10, us[len(us)/2], us[len(us)*99/100], c)
+	}
 }

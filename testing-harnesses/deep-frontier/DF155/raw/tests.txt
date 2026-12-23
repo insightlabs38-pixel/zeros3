@@ -1,0 +1,4 @@
+# Own tree, engine blob cea829f9a0685606804b1591d3710e3fcf0f8664. One selection, 121 tests of what the change touches: raw screen, quiet segments, pack
+# references, loose packing, tiers, remote cleaning, plan cache, producer sums, and DF155's own.
+normal:                     110 pass, 11 skip (benchmarks and labs without their variables), 0 fail; 143 s beside the other mode
+ZEROS3_G1_RETIRE_ALL=1:     110 pass, 11 skip, 0 fail; 157 s

@@ -1,0 +1,51 @@
+# Held-out set (code/HOLDOUT.md), freeze 1, engine 769f06fb against the pin, two interleaved runs
+family          arm        logKB  packKB   store    mean  cpu s  wroteKB packs w  readMB read cpu ms idle w
+rpds-whl        base        9721    9761    9855    7904   0.03        0     0.0       1          10      0
+rpds-whl        new         9721    9763    9857    7905   0.08        0     0.0      10          10      0
+msgpack-whl     base       10841   10879   10973    8714   0.03        0     0.0       1          11      0
+msgpack-whl     new        10841   10879   10973    8714   0.09        0     0.0      11          11      0
+closure-jar     base       58684   21651   21742   19650   0.23      508     1.0       4          70      0
+closure-jar     new        58684   21049   21139   19448   0.54     1825     4.0      32          73      0
+de432s          base       10895   10916   11006   11006   0.03        0     0.0       0          13      0
+de432s          new        10895    8864    8954    9638   1.27     8853     1.0      51          32      0
+pythia-f16      base       24000   24044   24134   24134   0.03        0     0.0       0          28      0
+pythia-f16      new        24000   18514   18604   20447   3.18    18497     1.0      92          72      0
+bge-f32         base       24000   11547   11637   11637   3.40    11531     1.0      52          90      0
+bge-f32         new        24000   11547   11637   11637   3.42    11531     1.0      52          86      0
+gateway-crd     base       11130     184     295     243   2.35      609     5.0      22          13      0
+gateway-crd     new        11130     184     295     244   2.16      613     5.0      23          14      0
+datefns-locale  base        4064     494     809     746   0.70      489     2.0      10          36      0
+datefns-locale  new         4064     492     807     744   0.68      486     2.0      11          33      0
+three-build     base       37523    1626    1720    1615   6.52     4731     5.0      54          44      0
+three-build     new        37523    1620    1714    1611   6.80     4726     5.0      52          47      0
+ctl-roboto      base        4450    2343    2478    2465   0.06       25     1.0       1           8      0
+ctl-roboto      new         4450    2343    2478    2465   0.07       25     1.0       4           7      0
+pillow-whl      base      123734   58290   58380   51398   0.05        0     0.0       3         179      0
+pillow-whl      new       123734   33796   33886   36274  12.04    56404     4.0     259         165      0
+RENT closure-jar: 1 packs, expected 358 KB, freed 600 KB, wrote 1278 KB, merged 0, candidates 1
+RENT de432s: 1 packs, expected 1719 KB, freed 2054 KB, wrote 8852 KB, merged 0, candidates 1
+RENT pythia-f16: 1 packs, expected 5198 KB, freed 5528 KB, wrote 18497 KB, merged 0, candidates 1
+RENT pillow-whl: 2 packs, expected 1263 KB, freed 1431 KB, wrote 16540 KB, merged 0, candidates 2
+RENT pillow-whl: 2 packs, expected 1108 KB, freed 1642 KB, wrote 17164 KB, merged 0, candidates 2
+## the last two releases kept
+family          arm        logKB  packKB   store    mean  cpu s  wroteKB packs w  readMB read cpu ms idle w
+closure-jar     base       29344   15204   15294   16425   0.61    10639     1.0      45          42      0
+closure-jar     new        29344   15196   15286   16422   0.75    10655     2.0      66          41      0
+gateway-crd     base        5314     123     254     222   2.06      503     5.0      22           8      0
+gateway-crd     new         5314     123     254     222   2.03      504     5.0      23           7      0
+three-build     base       13660    1114    1212    1309   8.48     4959     5.0      54          27      0
+three-build     new        13660    1176    1274    1335   8.83     5019     5.0      52          17      0
+## all families in one store, optimizer on, two interleaved runs
+family          arm        logKB  packKB   store    mean  cpu s  wroteKB packs w  readMB read cpu ms idle w
+all             base      319041  125209  126185  119240  64.27    34298     7.5    2629         963      0
+all             new       319041  115028  116003  116435  72.90    78981     9.5    2768        1000      0
+RENT all: 2 packs, expected 6729 KB, freed 7582 KB, wrote 27349 KB, merged 0, candidates 2
+RENT all: 1 packs, expected 304 KB, freed 600 KB, wrote 1278 KB, merged 0, candidates 1
+RENT all: 1 packs, expected 1589 KB, freed 1915 KB, wrote 12768 KB, merged 0, candidates 1
+## after freeze 1 one change of data structure (f2), five families again
+family          arm        logKB  packKB   store    mean  cpu s  wroteKB packs w  readMB read cpu ms idle w
+closure-jar     f2         58684   21049   21139   19448   0.54     1825     4.0      32          71      0
+de432s          f2         10895    8864    8954    9638   1.29     8853     1.0      51          33      0
+datefns-locale  f2          4064     496     811     749   0.74      489     2.0      11          32      0
+three-build     f2         37523    1622    1716    1612   6.49     4725     5.0      52          70      0
+pillow-whl      f2        123734   33796   33886   36274  11.51    56404     4.0     260         162      0
