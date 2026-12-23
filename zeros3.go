@@ -52254,6 +52254,7 @@ type MaintReport struct {
 	Pins                int64            `json:"pins"`
 	Recon               *reconPlan       `json:"recon,omitempty"` // MaintOptions.Layout recon: the plan of this pass
 	Placement           *PlacementReport `json:"placement,omitempty"`
+	Protect             *protSyncReport  `json:"protect,omitempty"` // section 16j, when the store has protection sets
 	Deferred            string           `json:"deferred,omitempty"`
 	Canceled            bool             `json:"canceled,omitempty"`
 	Error               string           `json:"error,omitempty"`
@@ -52317,6 +52318,9 @@ func (s *Store) maintainOnline(ctx context.Context, opt MaintOptions) (rep Maint
 			s.maintIdleAt.Store(nil)
 		}
 		rep.Finished = time.Now().UTC()
+	}
+	if err == nil && rep.Deferred == "" && ctx.Err() == nil {
+		s.maintProtect(ctx, opt, live, &rep)
 	}
 	return rep, err
 }
@@ -63762,7 +63766,7 @@ func backupSkip(rel string, dir bool) bool {
 	if rel == "LOCK" {
 		return true
 	}
-	return dir && (rel == remoteDiskCacheDir || rel == rgPlanCacheDir)
+	return dir && (rel == remoteDiskCacheDir || rel == rgPlanCacheDir || rel == protLocalDir)
 }
 
 func backupStagingDir(rel string) bool { return rel[strings.LastIndexByte(rel, '/')+1:] == "tmp" }
@@ -127352,7 +127356,7 @@ func (s *Store) authorityMemoKey(ctx context.Context, pol OptimizePolicy) ([32]b
 		if d.IsDir() {
 			// The store's startup and offline GC treat tmp files as
 			// uncommitted staging, never as optimizer input.
-			if d.Name() == "tmp" && rel != "." || rel == rgPlanCacheDir || rel == remoteDiskCacheDir {
+			if d.Name() == "tmp" && rel != "." || rel == rgPlanCacheDir || rel == remoteDiskCacheDir || rel == protLocalDir {
 				return filepath.SkipDir
 			}
 			return nil
@@ -157202,6 +157206,2221 @@ func hcLz4z3XXH32(b []byte, seed uint32) uint32 {
 }
 
 // =============================================================================
+// 16j. Pack protection sets: Reed-Solomon columns per sealed pack (`zeros3 protect`, F47, DF141)
+//
+// A set protects one published pack, named by the pack's id. The pack is cut into k contiguous data columns of L
+// bytes (the last short) and m parity columns are added over GF(2^8): parity i is the sum of 2^(i(k-1-j))*column_j.
+// Any k of the k+m columns give the pack back for every k <= 16, m <= 4 (TestDF141Code checks every erasure
+// pattern). Parity 0 is a plain XOR and the others are doublings, so encoding costs little beside SHA-256.
+//
+// Every column is cut into slices of 16 KiB, each with its SHA-256. A slice is used only after it hashes to that
+// digest, so a damaged helper is an erasure and never an input. A pack is encoded only while the same read proves it
+// to be the bytes its id names (packBodyProof), and a repaired pack is published only after the full pack
+// verification with its id; the repair command ends with the store's deep verify.
+//
+// Placement (PROTECT.json, written by `protect init`; a store without it pays one stat per maintenance pass):
+//   - local: the data columns are the pack itself, the parity columns one file under <store>/protect. It repairs
+//     damaged regions: any m columns in every row of slices, so any contiguous damage up to m columns less a slice.
+//     It shares the store's device and does not survive its loss.
+//   - domains: every column, data included, is a file in a directory the operator declares to be an independent
+//     failure domain, at most one column of a pack per domain. All pack files and any m domains may be lost.
+// k follows the pack's size (protectConfig.geom): columns of at least 512 KiB in local mode, and never more columns
+// than save space. Packs are the only thing covered: journal, snapshots, manifests, authority logs, loose chunks,
+// the active segment and remote bodies are not, and `protect status` lists them. Those need the managed backup or a peer.
+//
+// Lifecycle. Online maintenance encodes after its pass, at most protectPassBytes per pass, so a new pack is covered
+// one pass after its publication. The set of a retired pack is dropped only from a store whose live closure is
+// complete, and only once each record the set holds is dead or held by a covered (or remote) pack.
+//
+// Files. <pack id>.k<k>m<m>s<slice/4096>.<first column>.zps = meta, columns, meta, trailer. The meta names the pack
+// and the geometry, has a digest per column (over its slice digests) and the slice digests of the columns the file
+// holds (local: of all columns). Encoding is a function of the pack and the geometry, so files written at different
+// times belong together, and a file is complete on its own: it is staged, fsynced and renamed.
+//
+// Ownership. A copy of a store directory names the same domains. The domains therefore record the owner written by
+// `protect init`, and PROTECT.json records its own inode: a copy, or a store another one took over from, can read
+// the sets to repair itself but never writes or deletes them until `protect init -adopt`.
+//
+// Older builds ignore PROTECT.json, protect/ and the domains; their maintenance leaves sets stale, which the pack ids
+// show. ZSPAR1 sidecars (`zeros3 pack-parity`) are separate and still read.
+// =============================================================================
+
+const (
+	protConfigName = "PROTECT.json"
+	protLocalDir   = "protect"
+	protDomainSub  = "zeros3-protect"
+	protDomainFile = "DOMAIN"
+	protOwnerFile  = "OWNER"
+	protFileExt    = ".zps"
+	protMagic      = "ZSPSET1\n"
+	protTailMagic  = "ZSPSEND\n"
+	protVersion    = 1
+	protPage       = 4096
+	protMaxData    = 16
+	protMaxParity  = 4
+	protMaxSlice   = 1 << 20
+	protFixedMeta  = 64
+	protTailBytes  = 4 + int64(len(protTailMagic))
+
+	protDefaultSlice  = 16 << 10
+	protDefaultColumn = 512 << 10
+)
+
+// protWindow bounds the parity bytes one encode holds in memory; a pack with longer columns is read once more per
+// further window, each slice against the digest of the first read. protectPassBytes bounds the pack bytes one online
+// pass encodes. Variables so tests shrink them.
+var (
+	protWindow       int64 = 16 << 20
+	protectPassBytes int64 = 256 << 20
+)
+
+var (
+	errProtNotOwner = errors.New("protect: these sets belong to another store directory (a copy, or a store that was replaced); `zeros3 protect init -adopt` takes them over")
+	errProtDamaged  = errors.New("protect: the pack's bytes do not match its id")
+)
+
+// ---- code -----------------------------------------------------------------------------------------------------------
+
+var protGF = sync.OnceValue(func() (t struct {
+	exp [510]byte
+	log [256]int
+}) {
+	x := 1
+	for i := range 255 {
+		t.exp[i], t.exp[i+255] = byte(x), byte(x)
+		t.log[x] = i
+		if x <<= 1; x&0x100 != 0 {
+			x ^= 0x11d
+		}
+	}
+	return t
+})
+
+func protMul(a, b byte) byte {
+	if a == 0 || b == 0 {
+		return 0
+	}
+	t := protGF()
+	return t.exp[t.log[a]+t.log[b]]
+}
+
+func protInv(a byte) byte {
+	t := protGF()
+	return t.exp[255-t.log[a]]
+}
+
+// protCoef is the generator's row r (0..k-1 identity, k+i parity i) at data column j.
+func protCoef(k, r, j int) byte {
+	if r < k {
+		if r == j {
+			return 1
+		}
+		return 0
+	}
+	return protGF().exp[(r-k)*(k-1-j)%255]
+}
+
+// protMulAdd sets dst ^= c*src over the length of src.
+func protMulAdd(dst, src []byte, c byte) {
+	switch c {
+	case 0:
+	case 1:
+		subtle.XORBytes(dst[:len(src)], dst[:len(src)], src)
+	default:
+		g := protGF()
+		var t [256]byte
+		for x := 1; x < 256; x++ {
+			t[x] = g.exp[g.log[c]+g.log[x]]
+		}
+		dst = dst[:len(src)]
+		for i, v := range src {
+			dst[i] ^= t[v]
+		}
+	}
+}
+
+// protDouble multiplies acc by 2 in place, eight bytes at a time.
+func protDouble(acc []byte) {
+	n := len(acc) &^ 7
+	for i := 0; i < n; i += 8 {
+		v := binary.LittleEndian.Uint64(acc[i:])
+		binary.LittleEndian.PutUint64(acc[i:], v<<1&0xfefefefefefefefe^v>>7&0x0101010101010101*0x1d)
+	}
+	for i := n; i < len(acc); i++ {
+		acc[i] = acc[i]<<1 ^ acc[i]>>7*0x1d
+	}
+}
+
+// protStep folds the next data column into the running parities: parity i = 2^i * parity i + src, zeros past src.
+func protStep(acc [][]byte, src []byte) {
+	for i, a := range acc {
+		for range i {
+			protDouble(a)
+		}
+		subtle.XORBytes(a[:len(src)], a[:len(src)], src)
+	}
+}
+
+// protDecoder inverts the generator rows of the k columns in use: data j is the sum of inv[j][t]*column use[t].
+func protDecoder(k int, use []int) ([][]byte, error) {
+	a, inv := make([][]byte, k), make([][]byte, k)
+	for r := range k {
+		a[r], inv[r] = make([]byte, k), make([]byte, k)
+		for j := range k {
+			a[r][j] = protCoef(k, use[r], j)
+		}
+		inv[r][r] = 1
+	}
+	for col := range k {
+		p := slices.IndexFunc(a[col:], func(row []byte) bool { return row[col] != 0 })
+		if p < 0 {
+			return nil, errors.New("protect: these columns do not determine the pack")
+		}
+		p += col
+		a[col], a[p], inv[col], inv[p] = a[p], a[col], inv[p], inv[col]
+		f := protInv(a[col][col])
+		for j := range k {
+			a[col][j], inv[col][j] = protMul(a[col][j], f), protMul(inv[col][j], f)
+		}
+		for r := range k {
+			if g := a[r][col]; r != col && g != 0 {
+				protMulAdd(a[r], a[col], g)
+				protMulAdd(inv[r], inv[col], g)
+			}
+		}
+	}
+	return inv, nil
+}
+
+// ---- geometry ------------------------------------------------------------------------------------------------------
+
+// protGeom is the shape of one set: a pack of size bytes in k data and m parity columns.
+type protGeom struct {
+	k, m        int
+	slice, size int64
+}
+
+func (g protGeom) valid() bool {
+	return g.k >= 1 && g.k <= protMaxData && g.m >= 0 && g.m <= protMaxParity && g.k+g.m >= 1 &&
+		g.slice >= protPage && g.slice <= protMaxSlice && g.slice%protPage == 0 &&
+		g.size >= packFixedBytes && g.size <= 1<<40
+}
+
+// colLen is L: whole filesystem pages, so one damaged page is in one column.
+func (g protGeom) colLen() int64 {
+	return ((g.size+int64(g.k)-1)/int64(g.k) + protPage - 1) / protPage * protPage
+}
+
+// colBytes is the length of column j as stored: data ends at the pack's end, parity at the longest data column's.
+func (g protGeom) colBytes(j int) int64 {
+	if j >= g.k {
+		j = 0
+	}
+	return max(0, min(g.colLen(), g.size-int64(j)*g.colLen()))
+}
+
+func (g protGeom) slices(j int) int { return int((g.colBytes(j) + g.slice - 1) / g.slice) }
+
+// span is the part of column j that slice s holds.
+func (g protGeom) span(j, s int) (lo, hi int64) {
+	n := g.colBytes(j)
+	return min(n, int64(s)*g.slice), min(n, int64(s+1)*g.slice)
+}
+
+func (g protGeom) payload(first, count int) (n int64) {
+	for j := first; j < first+count; j++ {
+		n += g.colBytes(j)
+	}
+	return n
+}
+
+// metaLen is the encoded length of a file's meta; all: it lists the slice digests of every column.
+func (g protGeom) metaLen(first, count int, all bool) int64 {
+	if all {
+		first, count = 0, g.k+g.m
+	}
+	n := 0
+	for j := first; j < first+count; j++ {
+		n += g.slices(j)
+	}
+	return protFixedMeta + int64(g.k+g.m+n+1)*sha256.Size
+}
+
+func (g protGeom) fileLen(first, count int, all bool) int64 {
+	return 2*g.metaLen(first, count, all) + g.payload(first, count) + protTailBytes
+}
+
+// allocated is the disk space of a whole set in 4 KiB blocks.
+func (g protGeom) allocated(local bool) (n int64) {
+	up := func(v int64) int64 { return (v + protPage - 1) / protPage * protPage }
+	if local {
+		return up(g.fileLen(g.k, g.m, true))
+	}
+	for j := range g.k + g.m {
+		if g.colBytes(j) > 0 {
+			n += up(g.fileLen(j, 1, false))
+		}
+	}
+	return n
+}
+
+// ---- configuration, domains, ownership -------------------------------------------------------------------------------
+
+type protectConfig struct {
+	FormatVersion int `json:"format_version"`
+	K             int `json:"k"` // most data columns of a set
+	M             int `json:"m"` // parity columns
+	// Slice is the unit of verification and partial repair. Column is the least length of a local column when k > m:
+	// it sets the contiguous damage a set tolerates.
+	Slice   int64            `json:"slice_bytes"`
+	Column  int64            `json:"column_bytes"`
+	Domains []protDomainConf `json:"domains,omitempty"`
+	// SharedDevice: the operator accepted domains on one device, so losing that device is outside the promise.
+	SharedDevice bool   `json:"shared_device,omitempty"`
+	Set          string `json:"set,omitempty"`   // directory of this store's files in every domain
+	Owner        string `json:"owner,omitempty"` // what OWNER must say in every domain
+	Inode        uint64 `json:"inode,omitempty"` // of this file: a copied store directory has another one
+}
+
+type protDomainConf struct {
+	Path string `json:"path"`
+	ID   string `json:"id"`
+}
+
+func (c *protectConfig) local() bool { return len(c.Domains) == 0 }
+
+func (c *protectConfig) validate() error {
+	if c.FormatVersion != 1 {
+		return fmt.Errorf("protect: unsupported configuration version %d", c.FormatVersion)
+	}
+	if !(protGeom{k: c.K, m: c.M, slice: c.Slice, size: 1 << 20}).valid() || c.Column < protPage {
+		return fmt.Errorf("protect: geometry k=%d m=%d slice=%d column=%d is out of range (k 1..%d, m 0..%d)", c.K, c.M, c.Slice, c.Column, protMaxData, protMaxParity)
+	}
+	if c.local() {
+		if c.M < 1 {
+			return errors.New("protect: local sets need at least one parity column")
+		}
+		return nil
+	}
+	if len(c.Domains) < c.K+c.M {
+		return fmt.Errorf("protect: %d columns need %d domains to survive the loss of any %d; %d configured", c.K+c.M, c.K+c.M, c.M, len(c.Domains))
+	}
+	if c.M == 0 && c.K > 1 {
+		return errors.New("protect: k > 1 needs parity: without it every added domain is another way to lose the set")
+	}
+	seen := map[string]bool{}
+	for _, d := range c.Domains {
+		if !filepath.IsAbs(d.Path) || seen[d.Path] || seen[d.ID] || len(d.ID) != 32 {
+			return fmt.Errorf("protect: domain %q must be one absolute path and one identity, named once", d.Path)
+		}
+		seen[d.Path], seen[d.ID] = true, true
+	}
+	if len(c.Set) != 32 || len(c.Owner) != 32 {
+		return errors.New("protect: the configuration lacks its owner")
+	}
+	return nil
+}
+
+// geom is the shape of a new set for a pack of size bytes: the k with the least allocated bytes, the smaller of
+// equals. In local mode either every column is at least Column long, or k <= m and the parity alone gives the pack.
+func (c *protectConfig) geom(size int64) protGeom {
+	limit := c.K
+	if c.local() {
+		limit = min(c.K, max(c.M, int(min(size/c.Column, protMaxData))))
+	}
+	best := protGeom{k: 1, m: c.M, slice: c.Slice, size: size}
+	for k := 2; k <= limit; k++ {
+		g := best
+		if g.k = k; g.allocated(c.local()) < best.allocated(c.local()) {
+			best = g
+		}
+	}
+	return best
+}
+
+func readProtectConfig(root string) (*protectConfig, error) {
+	path := filepath.Join(root, protConfigName)
+	data, err := os.ReadFile(path)
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var c protectConfig
+	if err := json.Unmarshal(data, &c); err != nil {
+		return nil, fmt.Errorf("protect: %s: %w", protConfigName, err)
+	}
+	return &c, c.validate()
+}
+
+func protStat(path string) (dev, ino uint64, err error) {
+	fi, err := os.Stat(path)
+	if err != nil {
+		return 0, 0, err
+	}
+	st, ok := fi.Sys().(*syscall.Stat_t)
+	if !ok {
+		return 0, 0, errors.New("protect: file identity unavailable")
+	}
+	return uint64(st.Dev), uint64(st.Ino), nil
+}
+
+// protSharedDevices lists the paths of paths (the store first) on a device an earlier one is on.
+func protSharedDevices(paths []string) (shared []string, err error) {
+	seen := map[uint64]bool{}
+	for _, p := range paths {
+		dev, _, err := protStat(p)
+		if err != nil {
+			return nil, err
+		}
+		if seen[dev] {
+			shared = append(shared, p)
+		}
+		seen[dev] = true
+	}
+	return shared, nil
+}
+
+type protInitOptions struct {
+	K, M         int // M < 0: chosen
+	Domains      []string
+	Adopt        bool // take existing sets over from the directory that owns them
+	SharedDevice bool
+}
+
+// protectInit writes PROTECT.json, and in domain mode each domain's identity and this store's ownership. It needs the
+// exclusive store lock: no maintenance runs meanwhile.
+func protectInit(root string, o protInitOptions) error {
+	if _, err := os.Stat(filepath.Join(root, "FORMAT.json")); err != nil {
+		return err
+	}
+	old, err := readProtectConfig(root)
+	if err != nil {
+		return err
+	}
+	c := protectConfig{FormatVersion: 1, K: o.K, M: o.M, Slice: protDefaultSlice, Column: protDefaultColumn, SharedDevice: o.SharedDevice}
+	n := len(o.Domains)
+	if c.M < 0 {
+		c.M = 2
+		if n > 0 && n < 4 {
+			c.M = min(1, n-1)
+		}
+	}
+	if c.K == 0 {
+		c.K = protMaxData
+		if n > 0 {
+			c.K = max(1, min(protMaxData, n-c.M))
+		}
+	}
+	token := func() string {
+		var b [16]byte
+		cryptorand.Read(b[:])
+		return hex.EncodeToString(b[:])
+	}
+	fresh := false // the owner is new: every domain must accept it
+	if n > 0 {
+		c.Set, c.Owner = token(), token()
+		fresh = true
+		if old != nil && old.Set != "" {
+			c.Set = old.Set
+			if _, ino, err := protStat(filepath.Join(root, protConfigName)); err != nil {
+				return err
+			} else if ino == old.Inode && !o.Adopt {
+				c.Owner, fresh = old.Owner, false
+			} else if !o.Adopt {
+				return errProtNotOwner
+			}
+		}
+		paths := []string{root}
+		for _, p := range o.Domains {
+			p, err := filepath.Abs(p)
+			if err != nil {
+				return err
+			}
+			base := filepath.Join(p, protDomainSub)
+			if err := os.MkdirAll(base, 0o755); err != nil {
+				return err
+			}
+			id, err := protDomainID(base, token())
+			if err != nil {
+				return err
+			}
+			c.Domains = append(c.Domains, protDomainConf{Path: p, ID: id})
+			paths = append(paths, base)
+		}
+		if err := c.validate(); err != nil {
+			return err
+		}
+		shared, err := protSharedDevices(paths)
+		if err != nil {
+			return err
+		}
+		if len(shared) > 0 && !o.SharedDevice {
+			return fmt.Errorf("protect: %s on a device already used by the store or another domain: its failure would take both (-allow-shared-device accepts that)", strings.Join(shared, ", "))
+		}
+	}
+	if err := c.validate(); err != nil {
+		return err
+	}
+	for _, d := range c.Domains {
+		dir := filepath.Join(d.Path, protDomainSub, c.Set)
+		if err := os.MkdirAll(filepath.Join(dir, "tmp"), 0o755); err != nil {
+			return err
+		}
+		lock, have, err := protLockOwner(dir, true)
+		if err != nil {
+			return err
+		}
+		if have != c.Owner {
+			if have != "" && !(fresh && o.Adopt) {
+				err = errProtNotOwner
+			} else if _, err = lock.f.WriteAt([]byte(c.Owner+"\n"), 0); err == nil {
+				err = lock.f.Sync()
+			}
+		}
+		lock.release()
+		if err := errors.Join(err, syncDir(dir), syncDir(filepath.Dir(dir))); err != nil {
+			return err
+		}
+	}
+	tmp, err := os.CreateTemp(filepath.Join(root, "tmp"), "zs3-*.tmp")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	defer tmp.Close()
+	if _, c.Inode, err = protStat(tmp.Name()); err != nil {
+		return err
+	}
+	data, err := json.MarshalIndent(c, "", "  ")
+	if err != nil {
+		return err
+	}
+	if _, err := tmp.Write(append(data, '\n')); err != nil {
+		return err
+	}
+	if err := tmp.Sync(); err != nil {
+		return err
+	}
+	if err := os.Rename(tmp.Name(), filepath.Join(root, protConfigName)); err != nil {
+		return err
+	}
+	return syncDir(root)
+}
+
+// protDomainID reads the identity of a domain, creating it (create != "") where there is none.
+func protDomainID(base, create string) (string, error) {
+	path := filepath.Join(base, protDomainFile)
+	data, err := os.ReadFile(path)
+	if os.IsNotExist(err) && create != "" {
+		if err := writeFileDurable(base, path, []byte(create+"\n")); err != nil {
+			return "", err
+		}
+		return create, syncDir(base)
+	}
+	if err != nil {
+		return "", err
+	}
+	id := strings.TrimSpace(string(data))
+	if raw, err := hex.DecodeString(id); err != nil || len(raw) != 16 {
+		return "", fmt.Errorf("protect: %s is not a domain identity", path)
+	}
+	return id, nil
+}
+
+// protLockOwner locks a store's directory in a domain for writing and returns the owner it records ("" none).
+func protLockOwner(dir string, create bool) (*storeLock, string, error) {
+	flags := os.O_RDWR
+	if create {
+		flags |= os.O_CREATE
+	}
+	f, err := os.OpenFile(filepath.Join(dir, protOwnerFile), flags, 0o644)
+	if err != nil {
+		return nil, "", err
+	}
+	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+		f.Close()
+		return nil, "", fmt.Errorf("protect: %s is in use: %w", dir, err)
+	}
+	b := make([]byte, 64)
+	n, err := f.ReadAt(b, 0)
+	if err != nil && err != io.EOF {
+		f.Close()
+		return nil, "", err
+	}
+	return &storeLock{f: f}, strings.TrimSpace(string(b[:n])), nil
+}
+
+// protPlace is a directory that holds set files. Place 0 is the store's own protect directory.
+type protPlace struct {
+	dir   string
+	local bool
+	lock  *storeLock
+}
+
+type protPlaces struct {
+	all     []protPlace
+	missing []string // configured domains that are not there, with the reason
+}
+
+func (p *protPlaces) close() {
+	for _, d := range p.all {
+		if d.lock != nil {
+			d.lock.release()
+		}
+	}
+}
+
+// openProtPlaces finds the configured places. An absent domain, or another one mounted in its place, is listed as
+// missing. With write, every domain found must record this configuration's owner and stays locked until close.
+func openProtPlaces(root string, c *protectConfig, write bool) (*protPlaces, error) {
+	p := &protPlaces{all: []protPlace{{dir: filepath.Join(root, protLocalDir), local: true}}}
+	if write {
+		if _, ino, err := protStat(filepath.Join(root, protConfigName)); err != nil {
+			return nil, err
+		} else if !c.local() && ino != c.Inode {
+			return nil, errProtNotOwner
+		}
+		if err := os.MkdirAll(filepath.Join(p.all[0].dir, "tmp"), 0o755); err != nil {
+			return nil, err
+		}
+	}
+	for _, d := range c.Domains {
+		base := filepath.Join(d.Path, protDomainSub)
+		id, err := protDomainID(base, "")
+		if err == nil && id != d.ID {
+			err = errors.New("another domain is mounted there")
+		}
+		pl := protPlace{dir: filepath.Join(base, c.Set)}
+		if err == nil {
+			_, err = os.Stat(pl.dir)
+		}
+		if err == nil && write {
+			var owner string
+			if pl.lock, owner, err = protLockOwner(pl.dir, false); err != nil && !os.IsNotExist(err) {
+				p.close()
+				return nil, err
+			} else if err == nil && owner != c.Owner {
+				pl.lock.release()
+				p.close()
+				return nil, errProtNotOwner
+			}
+		}
+		if err != nil {
+			p.missing = append(p.missing, d.Path+": "+err.Error())
+			continue
+		}
+		p.all = append(p.all, pl)
+	}
+	return p, nil
+}
+
+// ---- set files -----------------------------------------------------------------------------------------------------
+
+// protMeta is the self-description a set file carries twice.
+type protMeta struct {
+	g            protGeom
+	first, count int
+	all          bool // sums lists every column, not only the file's
+	id           [32]byte
+	cols         [][32]byte   // digest of each column: SHA-256 of its slice digests
+	sums         [][][32]byte // slice digests per column, nil where the file has none
+}
+
+func protColumnDigest(sums [][32]byte) (d [32]byte) {
+	h := sha256.New()
+	for i := range sums {
+		h.Write(sums[i][:])
+	}
+	h.Sum(d[:0])
+	return d
+}
+
+func (m *protMeta) marshal() []byte {
+	b := make([]byte, 0, m.g.metaLen(m.first, m.count, m.all))
+	b = append(b, protMagic...)
+	b = binary.LittleEndian.AppendUint16(b, protVersion)
+	flags := byte(0)
+	if m.all {
+		flags = 1
+	}
+	b = append(b, byte(m.g.k), byte(m.g.m), byte(m.first), byte(m.count), flags, 0)
+	b = binary.LittleEndian.AppendUint32(b, uint32(m.g.slice))
+	b = binary.LittleEndian.AppendUint32(b, 0)
+	b = binary.LittleEndian.AppendUint64(b, uint64(m.g.size))
+	b = append(b, m.id[:]...)
+	for i := range m.cols {
+		b = append(b, m.cols[i][:]...)
+	}
+	for j, col := range m.sums {
+		if m.all || j >= m.first && j < m.first+m.count {
+			for i := range col {
+				b = append(b, col[i][:]...)
+			}
+		}
+	}
+	seal := sha256.Sum256(b)
+	return append(b, seal[:]...)
+}
+
+// parseProtFixed reads the fixed part of a meta and the length of the whole.
+func parseProtFixed(b []byte) (m *protMeta, metaLen int64, err error) {
+	if len(b) < protFixedMeta || string(b[:8]) != protMagic {
+		return nil, 0, errors.New("protect: not a set file")
+	}
+	if v := binary.LittleEndian.Uint16(b[8:]); v != protVersion {
+		return nil, 0, fmt.Errorf("protect: set file version %d is not supported", v)
+	}
+	m = &protMeta{g: protGeom{k: int(b[10]), m: int(b[11]), slice: int64(binary.LittleEndian.Uint32(b[16:]))},
+		first: int(b[12]), count: int(b[13]), all: b[14] == 1, id: [32]byte(b[32:64])}
+	size := binary.LittleEndian.Uint64(b[24:])
+	if m.g.size = int64(size); size > 1<<62 || !m.g.valid() || b[14] > 1 || !allZero(b[15:16]) || !allZero(b[20:24]) ||
+		m.count < 1 || m.first+m.count > m.g.k+m.g.m {
+		return nil, 0, errors.New("protect: invalid set file header")
+	}
+	return m, m.g.metaLen(m.first, m.count, m.all), nil
+}
+
+func parseProtMeta(b []byte) (*protMeta, error) {
+	m, n, err := parseProtFixed(b)
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(b)) != n || sha256.Sum256(b[:n-sha256.Size]) != [32]byte(b[n-sha256.Size:]) {
+		return nil, errors.New("protect: set file seal mismatch")
+	}
+	b = b[protFixedMeta:]
+	next := func() (d [32]byte) { d, b = [32]byte(b[:32]), b[32:]; return d }
+	for range m.g.k + m.g.m {
+		m.cols = append(m.cols, next())
+	}
+	m.sums = make([][][32]byte, m.g.k+m.g.m)
+	for j := range m.sums {
+		if !m.all && (j < m.first || j >= m.first+m.count) {
+			continue
+		}
+		m.sums[j] = make([][32]byte, m.g.slices(j))
+		for s := range m.sums[j] {
+			m.sums[j][s] = next()
+		}
+		if protColumnDigest(m.sums[j]) != m.cols[j] {
+			return nil, errors.New("protect: slice digests disagree with their column's")
+		}
+	}
+	return m, nil
+}
+
+// readProtMeta reads a set file's meta from its first copy, or from its last when that one is damaged.
+func readProtMeta(f io.ReaderAt, size int64) (*protMeta, error) {
+	at := func(off, limit int64) (*protMeta, error) {
+		var fixed [protFixedMeta]byte
+		if _, err := f.ReadAt(fixed[:], off); err != nil {
+			return nil, err
+		}
+		m, n, err := parseProtFixed(fixed[:])
+		if err != nil {
+			return nil, err
+		}
+		if n > limit || m.g.fileLen(m.first, m.count, m.all) != size {
+			return nil, errors.New("protect: set file length disagrees with its header")
+		}
+		b := make([]byte, n)
+		if _, err := f.ReadAt(b, off); err != nil {
+			return nil, err
+		}
+		return parseProtMeta(b)
+	}
+	m, err := at(0, size)
+	if err == nil {
+		return m, nil
+	}
+	var tail [protTailBytes]byte
+	if size < 2*protFixedMeta+protTailBytes {
+		return nil, err
+	}
+	if _, terr := f.ReadAt(tail[:], size-protTailBytes); terr != nil || string(tail[4:]) != protTailMagic {
+		return nil, err
+	}
+	n := int64(binary.LittleEndian.Uint32(tail[:]))
+	if off := size - protTailBytes - n; off > 0 && n >= protFixedMeta {
+		if m, terr := at(off, n); terr == nil {
+			return m, nil
+		}
+	}
+	return nil, err
+}
+
+// protFile is a set file as its name describes it.
+type protFile struct {
+	place int
+	name  string
+	id    string // the pack
+	k, m  int
+	slice int64
+	first int
+	size  int64 // of the file
+}
+
+func protFileName(id string, g protGeom, first int) string {
+	return fmt.Sprintf("%s.k%dm%ds%d.%02d%s", id, g.k, g.m, g.slice/protPage, first, protFileExt)
+}
+
+func parseProtFileName(name string) (f protFile, ok bool) {
+	parts := strings.Split(name, ".")
+	if len(parts) != 4 || "."+parts[3] != protFileExt || !isPackFileName(parts[0]+packFileSuffix) {
+		return f, false
+	}
+	var pages int64
+	if n, err := fmt.Sscanf(parts[1], "k%dm%ds%d", &f.k, &f.m, &pages); n != 3 || err != nil || pages < 1 || pages > protMaxSlice/protPage {
+		return f, false
+	}
+	first, err := strconv.Atoi(parts[2])
+	f.name, f.id, f.slice, f.first = name, parts[0], pages*protPage, first
+	return f, err == nil && protFileName(f.id, protGeom{k: f.k, m: f.m, slice: f.slice}, first) == name
+}
+
+// protSet is the files of one pack in one geometry.
+type protSet struct {
+	id    string
+	k, m  int
+	slice int64
+	files []protFile
+}
+
+func (ps *protSet) is(g protGeom) bool { return ps.k == g.k && ps.m == g.m && ps.slice == g.slice }
+
+// columns maps each column to the index of a file of the right length holding it, using one column per domain:
+// what a set has in store for a pack of size bytes. A local file stands for all parity columns under its first.
+func (ps *protSet) columns(g protGeom, p *protPlaces) map[int]int {
+	have, used := map[int]int{}, map[int]bool{}
+	for i, f := range ps.files {
+		count, all := 1, false
+		if p.all[f.place].local {
+			count, all = g.m, true
+		}
+		if _, dup := have[f.first]; dup || used[f.place] || f.first+count > g.k+g.m || f.size != g.fileLen(f.first, count, all) {
+			continue
+		}
+		have[f.first], used[f.place] = i, true
+	}
+	return have
+}
+
+// complete reports that every column has a file (a check of names and lengths; contents are proven when used).
+func (ps *protSet) complete(g protGeom, p *protPlaces, local bool) bool {
+	have := ps.columns(g, p)
+	if local {
+		i, ok := have[g.k]
+		return ok && p.all[ps.files[i].place].local
+	}
+	for j := range g.k + g.m {
+		if i, ok := have[j]; g.colBytes(j) > 0 && (!ok || p.all[ps.files[i].place].local) {
+			return false
+		}
+	}
+	return true
+}
+
+// scanProtSets lists the sets by pack id from the directories alone.
+func scanProtSets(p *protPlaces) (map[string][]*protSet, error) {
+	sets := map[string][]*protSet{}
+	for i, d := range p.all {
+		ents, err := os.ReadDir(d.dir)
+		if err != nil {
+			if d.local && os.IsNotExist(err) {
+				continue
+			}
+			return nil, err
+		}
+		for _, e := range ents {
+			f, ok := parseProtFileName(e.Name())
+			if !ok {
+				continue
+			}
+			fi, err := e.Info()
+			if err != nil {
+				continue
+			}
+			f.place, f.size = i, fi.Size()
+			g := protGeom{k: f.k, m: f.m, slice: f.slice}
+			j := slices.IndexFunc(sets[f.id], func(ps *protSet) bool { return ps.is(g) })
+			if j < 0 {
+				j = len(sets[f.id])
+				sets[f.id] = append(sets[f.id], &protSet{id: f.id, k: f.k, m: f.m, slice: f.slice})
+			}
+			sets[f.id][j].files = append(sets[f.id][j].files, f)
+		}
+	}
+	return sets, nil
+}
+
+// ---- encoding ------------------------------------------------------------------------------------------------------
+
+type protEncodeStats struct {
+	Packs     int   `json:"packs"`
+	PackBytes int64 `json:"pack_bytes"`
+	ReadBytes int64 `json:"read_bytes"`
+	Files     int   `json:"files"`
+	Written   int64 `json:"written_bytes"`
+}
+
+// protEncode reads the pack f of g.size bytes once, in order, and returns every column's slice digests, but only if
+// that read proves f to be the pack id names. data receives the data columns as they pass, parity the finished parity
+// columns (each may ignore what it does not need); nothing they got may be used unless protEncode succeeds.
+func protEncode(f io.ReaderAt, id string, g protGeom, st *protEncodeStats, data func(j int, off int64, b []byte) error, parity func(i int, off int64, b []byte) error) ([][][32]byte, error) {
+	entries, sum, err := readPackLayout(f, g.size)
+	if err != nil {
+		return nil, err
+	}
+	if hex.EncodeToString(sum[:]) != id {
+		return nil, errors.New("protect: the pack names another id")
+	}
+	proof := newPackBodyProof(id, entries)
+	sums := make([][][32]byte, g.k+g.m)
+	longest := g.colBytes(0)
+	window := longest
+	if g.m > 0 {
+		window = min(longest, max(g.slice, protWindow/int64(g.m)/g.slice*g.slice))
+	}
+	acc := make([][]byte, g.m)
+	for i := range acc {
+		acc[i] = make([]byte, window)
+	}
+	run := max(g.slice, 256<<10/g.slice*g.slice) // read several slices at once
+	buf := make([]byte, min(run, longest))
+	for lo := int64(0); lo < longest; lo += window {
+		hi := min(lo+window, longest)
+		for i := range acc {
+			acc[i] = acc[i][:hi-lo]
+			clear(acc[i])
+		}
+		for j := range g.k {
+			// The first window is the proving pass and reads whole columns; later ones read their part again.
+			from, to := lo, min(hi, g.colBytes(j))
+			if lo == 0 {
+				to = g.colBytes(j)
+			}
+			for off := from; off < to; off += run {
+				b := buf[:min(run, to-off)]
+				pos := int64(j)*g.colLen() + off
+				if _, err := f.ReadAt(b, pos); err != nil {
+					return nil, fmt.Errorf("protect: reading the pack: %w", err)
+				}
+				st.ReadBytes += int64(len(b))
+				for s := int64(0); s < int64(len(b)); s += g.slice {
+					d := sha256.Sum256(b[s:min(s+g.slice, int64(len(b)))])
+					if lo == 0 {
+						sums[j] = append(sums[j], d)
+					} else if sums[j][(off+s)/g.slice] != d {
+						return nil, errProtDamaged
+					}
+				}
+				if lo == 0 {
+					proof.Write(b[:max(0, min(int64(len(b)), g.size-packFooterSize-pos))])
+					if err := data(j, off, b); err != nil {
+						return nil, err
+					}
+				}
+				if off < hi {
+					for i := range acc {
+						protFold(acc[i], i, off-lo, b)
+					}
+				}
+			}
+			for i := range acc { // a short column is zeros from its end on
+				if end := max(0, to-lo); end < hi-lo {
+					for range i {
+						protDouble(acc[i][end:])
+					}
+				}
+			}
+		}
+		if lo == 0 && !proof.ok() {
+			return nil, errProtDamaged
+		}
+		for i := range acc {
+			for s := int64(0); s < hi-lo; s += g.slice {
+				sums[g.k+i] = append(sums[g.k+i], sha256.Sum256(acc[i][s:min(s+g.slice, hi-lo)]))
+			}
+			if err := parity(i, lo, acc[i]); err != nil {
+				return nil, err
+			}
+		}
+	}
+	return sums, nil
+}
+
+// protFold multiplies parity i's bytes at off by 2^i and adds src, as far as the window goes.
+func protFold(acc []byte, i int, off int64, src []byte) {
+	acc = acc[off:min(int64(len(acc)), off+int64(len(src)))]
+	for range i {
+		protDouble(acc)
+	}
+	subtle.XORBytes(acc, acc, src[:len(acc)])
+}
+
+type protStaged struct {
+	f            *os.File
+	place        int
+	first, count int
+	name         string
+}
+
+// protEncodePack writes the files of the pack's set that have does not hold (column -> anything; nil: all of them),
+// each staged beside its place, fsynced and renamed. The caller fsyncs the directories it adds to touched.
+func protEncodePack(path, id string, g protGeom, local bool, p *protPlaces, ps *protSet, have map[int]int, st *protEncodeStats, touched map[int]bool) error {
+	f, err := openPackScan(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		return err
+	}
+	if fi.Size() != g.size || f.body != nil {
+		return errors.New("protect: the pack changed since it was listed")
+	}
+	var out []*protStaged
+	defer func() {
+		for _, o := range out {
+			o.f.Close()
+			os.Remove(o.f.Name())
+		}
+	}()
+	stage := func(place, first, count int) error {
+		tmp, err := os.CreateTemp(filepath.Join(p.all[place].dir, "tmp"), "set-*.tmp")
+		if err == nil {
+			out = append(out, &protStaged{f: tmp, place: place, first: first, count: count, name: protFileName(id, g, first)})
+		}
+		return err
+	}
+	if local {
+		if err := stage(0, g.k, g.m); err != nil {
+			return err
+		}
+	} else {
+		// Column j goes to the j-th domain counted from one the pack id picks, or to the next that holds none.
+		busy := map[int]bool{}
+		for _, i := range have {
+			busy[ps.files[i].place] = true
+		}
+		n := len(p.all) - 1
+		raw, err := decodeHexSHA256(id)
+		if err != nil {
+			return err
+		}
+		start := int(binary.BigEndian.Uint64(raw[:8]) % uint64(max(1, n)))
+		for j := range g.k + g.m {
+			if _, ok := have[j]; ok || g.colBytes(j) == 0 {
+				continue
+			}
+			at := -1
+			for t := range n {
+				if c := 1 + (start+j+t)%n; !busy[c] {
+					at = c
+					break
+				}
+			}
+			if at < 0 {
+				return fmt.Errorf("protect: %d domains are not enough for %d columns", n, g.k+g.m)
+			}
+			busy[at] = true
+			if err := stage(at, j, 1); err != nil {
+				return err
+			}
+		}
+	}
+	col := make([]*protStaged, g.k+g.m)
+	for _, o := range out {
+		for j := o.first; j < o.first+o.count; j++ {
+			col[j] = o
+		}
+	}
+	put := func(j int, off int64, b []byte) error {
+		o := col[j]
+		if o == nil {
+			return nil
+		}
+		_, err := o.f.WriteAt(b, g.metaLen(o.first, o.count, local)+g.payload(o.first, j-o.first)+off)
+		return err
+	}
+	sums, err := protEncode(f, id, g, st, put, func(i int, off int64, b []byte) error { return put(g.k+i, off, b) })
+	if err != nil {
+		return err
+	}
+	m := protMeta{g: g, all: local, sums: sums}
+	if m.id, err = decodeHexSHA256(id); err != nil {
+		return err
+	}
+	for j := range sums {
+		m.cols = append(m.cols, protColumnDigest(sums[j]))
+	}
+	for _, o := range out {
+		m.first, m.count = o.first, o.count
+		b := m.marshal()
+		tail := binary.LittleEndian.AppendUint32(slices.Clone(b), uint32(len(b)))
+		tail = append(tail, protTailMagic...)
+		if _, err := o.f.WriteAt(b, 0); err != nil {
+			return err
+		}
+		if _, err := o.f.WriteAt(tail, int64(len(b))+g.payload(o.first, o.count)); err != nil {
+			return err
+		}
+		if err := o.f.Sync(); err != nil {
+			return err
+		}
+	}
+	fireTestHook("protect-before-publish")
+	for _, o := range out {
+		if err := os.Rename(o.f.Name(), filepath.Join(p.all[o.place].dir, o.name)); err != nil {
+			return err
+		}
+		touched[o.place] = true
+		st.Files++
+		st.Written += g.fileLen(o.first, o.count, local)
+	}
+	st.Packs++
+	st.PackBytes += g.size
+	return nil
+}
+
+// ---- reading sets ----------------------------------------------------------------------------------------------------
+
+type protSource struct {
+	f   *os.File
+	off int64 // of the column in f
+}
+
+// protReader reads a set's columns from its files, and from the pack where one is given. Every slice it returns
+// hashed to the digest a sealed meta commits to.
+type protReader struct {
+	g     protGeom
+	id    string
+	src   [][]protSource // per column
+	sums  [][][32]byte   // per column, nil unknown
+	files []*os.File
+	cache map[[2]int][]byte // ReadAt
+	read  int64             // slice bytes read
+	bad   int               // slices refused
+}
+
+func (r *protReader) close() {
+	for _, f := range r.files {
+		f.Close()
+	}
+}
+
+// openProtSet opens what is left of a set. pack, when set, is the present pack file: its bytes are one more source of
+// the data columns.
+func openProtSet(ps *protSet, p *protPlaces, pack string) (*protReader, error) {
+	r := &protReader{id: ps.id, cache: map[[2]int][]byte{}}
+	var cols [][32]byte
+	var first error
+	for _, pf := range ps.files {
+		f, err := os.Open(filepath.Join(p.all[pf.place].dir, pf.name))
+		if err != nil {
+			first = cmp.Or(first, err)
+			continue
+		}
+		m, err := readProtMeta(f, pf.size)
+		if err == nil && (hex.EncodeToString(m.id[:]) != ps.id || !ps.is(m.g) || m.first != pf.first || m.all != p.all[pf.place].local) {
+			err = fmt.Errorf("protect: %s describes another set", pf.name)
+		}
+		if err == nil && cols != nil && (r.g != m.g || !slices.Equal(cols, m.cols)) {
+			err = fmt.Errorf("protect: %s disagrees with the rest of its set", pf.name)
+		}
+		if err != nil {
+			f.Close()
+			first = cmp.Or(first, err)
+			continue
+		}
+		if cols == nil {
+			cols, r.g = m.cols, m.g
+			r.src, r.sums = make([][]protSource, m.g.k+m.g.m), make([][][32]byte, m.g.k+m.g.m)
+		}
+		r.files = append(r.files, f)
+		for j, s := range m.sums {
+			if s != nil {
+				r.sums[j] = s
+			}
+		}
+		off := m.g.metaLen(m.first, m.count, m.all)
+		for j := m.first; j < m.first+m.count; j++ {
+			r.src[j] = append(r.src[j], protSource{f, off})
+			off += m.g.colBytes(j)
+		}
+	}
+	if cols == nil {
+		return nil, cmp.Or(first, errors.New("protect: the set has no files"))
+	}
+	if pack != "" {
+		f, err := os.Open(pack)
+		if err != nil {
+			r.close()
+			return nil, err
+		}
+		r.files = append(r.files, f)
+		for j := range r.g.k {
+			r.src[j] = append(r.src[j], protSource{f, int64(j) * r.g.colLen()})
+		}
+	}
+	return r, nil
+}
+
+// slice returns slice s of column j from any source that proves itself, or nil.
+func (r *protReader) slice(j, s int) []byte {
+	lo, hi := r.g.span(j, s)
+	if r.sums[j] == nil || lo == hi {
+		return nil
+	}
+	b := make([]byte, hi-lo)
+	for _, src := range r.src[j] {
+		if _, err := src.f.ReadAt(b, src.off+lo); err == nil {
+			r.read += int64(len(b))
+			if sha256.Sum256(b) == r.sums[j][s] {
+				return b
+			}
+		}
+		r.bad++
+	}
+	return nil
+}
+
+// row returns the data slices need of row s: read where a source proves itself, decoded from k proven columns
+// otherwise. Columns that end before the row are zeros and count as proven.
+func (r *protReader) row(s int, need []int) (map[int][]byte, error) {
+	out := map[int][]byte{}
+	var lost []int
+	for _, j := range need {
+		if lo, hi := r.g.span(j, s); lo == hi {
+			continue
+		}
+		if b := r.slice(j, s); b != nil {
+			out[j] = b
+		} else {
+			lost = append(lost, j)
+		}
+	}
+	if len(lost) == 0 {
+		return out, nil
+	}
+	var use []int
+	got := make([][]byte, 0, r.g.k)
+	for j := 0; j < r.g.k+r.g.m && len(use) < r.g.k; j++ {
+		b, ok := out[j]
+		if lo, hi := r.g.span(j, s); lo == hi {
+			ok = true
+		}
+		if !ok && !slices.Contains(lost, j) {
+			b = r.slice(j, s)
+			ok = b != nil
+		}
+		if ok {
+			use, got = append(use, j), append(got, b)
+		}
+	}
+	if len(use) < r.g.k {
+		return nil, fmt.Errorf("protect: %d of %d needed columns are intact in slice row %d", len(use), r.g.k, s)
+	}
+	inv, err := protDecoder(r.g.k, use)
+	if err != nil {
+		return nil, err
+	}
+	lo, hi := r.g.span(0, s)
+	for _, j := range lost {
+		v := make([]byte, hi-lo)
+		for t := range use {
+			protMulAdd(v, got[t], inv[j][t])
+		}
+		a, b := r.g.span(j, s)
+		v = v[:b-a]
+		if r.sums[j] != nil && sha256.Sum256(v) != r.sums[j][s] {
+			return nil, fmt.Errorf("protect: column %d decodes to other bytes in slice row %d", j, s)
+		}
+		out[j] = v
+	}
+	return out, nil
+}
+
+// ReadAt reads the protected pack from the set, for its header, index and footer.
+func (r *protReader) ReadAt(p []byte, off int64) (int, error) {
+	n := 0
+	for n < len(p) {
+		pos := off + int64(n)
+		if pos >= r.g.size {
+			return n, io.EOF
+		}
+		j, in := int(pos/r.g.colLen()), pos%r.g.colLen()
+		at := [2]int{j, int(in / r.g.slice)}
+		b, ok := r.cache[at]
+		if !ok {
+			got, err := r.row(at[1], []int{j})
+			if err != nil {
+				return n, err
+			}
+			b = got[j]
+			r.cache[at] = b
+		}
+		n += copy(p[n:], b[in%r.g.slice:])
+	}
+	return n, nil
+}
+
+// protRecords lists the records of the pack a set protects, from the set alone.
+func protRecords(ps *protSet, p *protPlaces) ([][32]byte, int64, error) {
+	r, err := openProtSet(ps, p, "")
+	if err != nil {
+		return nil, 0, err
+	}
+	defer r.close()
+	entries, sum, err := readPackLayout(r, r.g.size)
+	if err != nil {
+		return nil, 0, err
+	}
+	if hex.EncodeToString(sum[:]) != ps.id {
+		return nil, 0, errors.New("protect: the set decodes to another pack")
+	}
+	out := make([][32]byte, len(entries))
+	for i, e := range entries {
+		out[i] = e.sha
+	}
+	return out, r.g.size, nil
+}
+
+// ---- sync ------------------------------------------------------------------------------------------------------------
+
+type protSyncReport struct {
+	Encoded        protEncodeStats `json:"encoded"`
+	Covered        int             `json:"covered_packs"`
+	Degraded       int             `json:"degraded_packs"` // a set exists but lacks columns
+	Uncovered      int             `json:"uncovered_packs"`
+	UncoveredBytes int64           `json:"uncovered_bytes"`
+	RemotePacks    int             `json:"remote_packs"`
+	Retired        int             `json:"retired_sets"`
+	RetiredBytes   int64           `json:"retired_bytes"`
+	Kept           int             `json:"sets_of_absent_packs_kept"`
+	Missing        []string        `json:"missing_domains,omitempty"`
+	Bad            []string        `json:"bad,omitempty"`
+	More           bool            `json:"more,omitempty"` // the pass budget ran out: the next pass goes on
+	Micros         int64           `json:"us"`
+}
+
+// protectSync gives every local pack its set, at most maxBytes of packs (0: no limit), and drops the sets of packs
+// that are gone. mark returns the live set if the live closure is complete and nil if it is not; a nil mark scans when
+// it matters. pace, when set, runs between packs. The caller holds the maintenance lock or the exclusive store lock.
+func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*liveSet, error), pace func() error) (rep protSyncReport, err error) {
+	start := time.Now()
+	defer func() { rep.Micros = time.Since(start).Microseconds() }()
+	cfg, err := readProtectConfig(s.root)
+	if err != nil || cfg == nil {
+		return rep, err
+	}
+	p, err := openProtPlaces(s.root, cfg, true)
+	if err != nil {
+		return rep, err
+	}
+	defer p.close()
+	rep.Missing = p.missing
+	for _, d := range p.all { // staging left by a crash: nobody else stages here
+		ents, _ := os.ReadDir(filepath.Join(d.dir, "tmp"))
+		for _, e := range ents {
+			os.Remove(filepath.Join(d.dir, "tmp", e.Name()))
+		}
+	}
+	sets, err := scanProtSets(p)
+	if err != nil {
+		return rep, err
+	}
+	files, err := listPackInventory(s.root, s.formatSnapshot().StoreFormatVersion)
+	if err != nil {
+		return rep, err
+	}
+	type todo struct {
+		path, id string
+		g        protGeom
+		set      *protSet
+		density  float64
+	}
+	present, covered := map[string]bool{}, map[string]bool{}
+	remote, shape := map[string]bool{}, map[string]protGeom{}
+	var queue []todo
+	for _, f := range files {
+		id := strings.TrimSuffix(f.name, packFileSuffix)
+		if remoteBodyAt(f.path) != nil {
+			remote[id] = true
+			continue
+		}
+		fi, err := os.Stat(f.path)
+		if err != nil || present[id] {
+			continue
+		}
+		present[id] = true
+		q := todo{path: f.path, id: id, g: cfg.geom(fi.Size())}
+		shape[id] = q.g
+		for _, ps := range sets[id] {
+			if ps.is(q.g) {
+				q.set = ps
+			}
+		}
+		if q.set != nil && q.set.complete(q.g, p, cfg.local()) {
+			covered[id] = true
+			continue
+		}
+		if len(p.missing) > 0 && (len(sets[id]) > 0 || len(p.all)-1 < q.g.k+q.g.m) {
+			// A domain may come back: what it held is not written elsewhere until init replaces it.
+			if len(sets[id]) > 0 {
+				rep.Degraded++
+			} else {
+				rep.Uncovered++
+				rep.UncoveredBytes += q.g.size
+			}
+			continue
+		}
+		// Records per byte stand for the roots a pack serves per byte (F47): protect the densest first.
+		q.density = float64(packRecordHint(f.path)) / float64(max(1, q.g.size))
+		queue = append(queue, q)
+	}
+	for id := range remote {
+		if !present[id] {
+			rep.RemotePacks++
+		}
+	}
+	slices.SortStableFunc(queue, func(a, b todo) int {
+		if (a.set != nil) != (b.set != nil) { // restore lost redundancy first
+			return cmp.Compare(b2i(b.set != nil), b2i(a.set != nil))
+		}
+		return cmp.Compare(b.density, a.density)
+	})
+	touched := map[int]bool{}
+	for i, q := range queue {
+		if err := ctx.Err(); err != nil {
+			return rep, err
+		}
+		if maxBytes > 0 && rep.Encoded.PackBytes > 0 && rep.Encoded.PackBytes+q.g.size > maxBytes {
+			rep.More = true
+			for _, q := range queue[i:] {
+				rep.Uncovered++
+				rep.UncoveredBytes += q.g.size
+			}
+			break
+		}
+		var have map[int]int
+		if q.set != nil && !cfg.local() {
+			have = q.set.columns(q.g, p)
+			maps.DeleteFunc(have, func(_, i int) bool { return p.all[q.set.files[i].place].local })
+		}
+		err := protEncodePack(q.path, q.id, q.g, cfg.local(), p, q.set, have, &rep.Encoded, touched)
+		switch {
+		case err == nil:
+			covered[q.id] = true
+		case os.IsNotExist(err) && !protExists(q.path):
+			delete(present, q.id) // retired meanwhile
+		default:
+			rep.Uncovered++
+			rep.UncoveredBytes += q.g.size
+			rep.Bad = append(rep.Bad, q.id+": "+err.Error())
+			if errors.Is(err, syscall.ENOSPC) || errors.Is(err, syscall.EDQUOT) {
+				return rep, err
+			}
+		}
+		if pace != nil {
+			if err := pace(); err != nil {
+				return rep, err
+			}
+		}
+	}
+	rep.Covered = len(covered)
+	for i := range touched {
+		if err := syncDir(p.all[i].dir); err != nil {
+			return rep, err
+		}
+	}
+	fireTestHook("protect-synced")
+	if len(p.missing) > 0 {
+		return rep, nil // nothing is dropped while a domain is away
+	}
+	// Drop what is replaced, then the sets of absent packs.
+	var drop, absent []*protSet
+	for _, id := range slices.Sorted(maps.Keys(sets)) {
+		for _, ps := range sets[id] {
+			switch {
+			case present[id]:
+				if covered[id] && !ps.is(shape[id]) {
+					drop = append(drop, ps)
+				} else if covered[id] && !cfg.local() { // files in the store of a set now in domains
+					old := *ps
+					old.files = slices.DeleteFunc(slices.Clone(ps.files), func(f protFile) bool { return !p.all[f.place].local })
+					if len(old.files) > 0 {
+						drop = append(drop, &old)
+					}
+				}
+			case remote[id]:
+				// The remote holds the pack. Columns in domains stay a second source; parity alone serves nothing.
+				if !ps.decodable(p) {
+					drop = append(drop, ps)
+				}
+			default:
+				absent = append(absent, ps)
+			}
+		}
+	}
+	if len(absent) > 0 {
+		if mark == nil {
+			mark = func() (*liveSet, error) {
+				rr, err := s.reachabilityScan(false, nil)
+				if err != nil || !rr.OK() {
+					return nil, err
+				}
+				return rr.liveSet(), nil
+			}
+		}
+		live, err := mark()
+		if err != nil {
+			return rep, err
+		}
+		// The locator still naming an absent pack means that its file was lost, not retired: a mark goes by the
+		// locator and does not see that.
+		st := s.packSnap()
+		named := map[string]bool{}
+		for i, pk := range st.packs {
+			if !st.isGone(uint32(i)) {
+				named[pk.id] = true
+			}
+		}
+		for _, ps := range absent {
+			// In a damaged store an absent pack may be the damage, and its set the way back.
+			keep := live == nil || named[ps.id]
+			if !keep && ps.decodable(p) {
+				recs, _, err := protRecords(ps, p)
+				if err != nil {
+					keep = true
+					rep.Bad = append(rep.Bad, ps.id+": reading its index from the set: "+err.Error())
+				}
+				keep = keep || slices.ContainsFunc(recs, func(d [32]byte) bool { return s.protExposed(d, live, covered, remote) })
+			}
+			if keep {
+				rep.Kept++
+			} else {
+				drop = append(drop, ps)
+			}
+		}
+	}
+	touched = map[int]bool{}
+	for _, ps := range drop {
+		for _, f := range ps.files {
+			if err := os.Remove(filepath.Join(p.all[f.place].dir, f.name)); err != nil && !os.IsNotExist(err) {
+				return rep, err
+			}
+			rep.RetiredBytes += f.size
+			touched[f.place] = true
+		}
+		rep.Retired++
+	}
+	for i := range touched {
+		if err := syncDir(p.all[i].dir); err != nil {
+			return rep, err
+		}
+	}
+	return rep, nil
+}
+
+func protExists(path string) bool { _, err := os.Lstat(path); return err == nil }
+
+// decodable reports that the set's files alone hold enough columns to rebuild its pack.
+func (ps *protSet) decodable(p *protPlaces) bool {
+	n := 0
+	for _, f := range ps.files {
+		if p.all[f.place].local {
+			n += ps.m
+		} else {
+			n++
+		}
+	}
+	return n >= ps.k
+}
+
+// protExposed reports that dropping a set with record d could lose protection: the store holds d, but in no covered or
+// remote pack, or d is live and held nowhere.
+func (s *Store) protExposed(d [32]byte, live *liveSet, covered, remote map[string]bool) bool {
+	st := s.packSnap()
+	var locs [4]packLoc
+	held := false
+	for _, l := range st.appendLocs(locs[:0], d) {
+		id := st.packs[l.pack].id
+		if covered[id] || remote[id] {
+			return false
+		}
+		held = true
+	}
+	if !held {
+		_, err := s.casStat(d)
+		held = err == nil
+	}
+	return held || live.has(d)
+}
+
+// maintProtect is the protection step after an online pass.
+func (s *Store) maintProtect(ctx context.Context, opt MaintOptions, live *liveSet, rep *MaintReport) {
+	if !protExists(filepath.Join(s.root, protConfigName)) {
+		return
+	}
+	last := time.Now()
+	pace := func() error {
+		if s.backgroundYield != "" {
+			if err := s.yieldBackground(ctx); err != nil {
+				return err
+			}
+		}
+		if d := opt.DutyPercent; d > 0 {
+			select {
+			case <-time.After(time.Since(last) / time.Duration(d) * time.Duration(100-d)):
+			case <-ctx.Done():
+			}
+		}
+		last = time.Now()
+		return ctx.Err()
+	}
+	r, err := s.protectSync(ctx, protectPassBytes, func() (*liveSet, error) { return live, nil }, pace)
+	if err != nil {
+		r.Bad = append(r.Bad, err.Error())
+	}
+	rep.Protect = &r
+	if r.More {
+		s.maintIdleAt.Store(nil) // the next scheduled pass goes on
+	}
+}
+
+// ---- check and repair ------------------------------------------------------------------------------------------------
+
+type protRepairReport struct {
+	Packs         int      `json:"packs_checked"`
+	Uncovered     int      `json:"packs_without_a_set"`
+	DamagedPacks  []string `json:"damaged_packs,omitempty"`
+	RepairedPacks int      `json:"repaired_packs"`
+	SlicesRebuilt int      `json:"slices_rebuilt"`
+	DamagedFiles  []string `json:"damaged_set_files,omitempty"`
+	RepairedFiles int      `json:"repaired_set_files"`
+	RebuiltPacks  []string `json:"rebuilt_lost_packs,omitempty"` // in the order they came back
+	FirstMs       float64  `json:"first_rebuilt_ms,omitempty"`
+	HelperBytes   int64    `json:"helper_bytes_read"`
+	Refused       int      `json:"slices_refused"` // read, but not what the set commits to
+	Unrecoverable []string `json:"unrecoverable,omitempty"`
+	Missing       []string `json:"missing_domains,omitempty"`
+}
+
+func (r *protRepairReport) used(rd *protReader) {
+	r.HelperBytes += rd.read
+	r.Refused += rd.bad
+	rd.read, rd.bad = 0, 0
+}
+
+// protPackSound proves a pack file to be the pack its name says, without decoding records.
+func protPackSound(path, id string, size int64) error {
+	f, err := openPackScan(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	entries, sum, err := readPackLayout(f, size)
+	if err != nil {
+		return err
+	}
+	if hex.EncodeToString(sum[:]) != id {
+		return errors.New("protect: the pack names another id")
+	}
+	proof := newPackBodyProof(id, entries)
+	if _, err := io.CopyBuffer(struct{ io.Writer }{proof}, io.NewSectionReader(f, 0, size-packFooterSize), make([]byte, 256<<10)); err != nil {
+		return err
+	}
+	if !proof.ok() {
+		return errProtDamaged
+	}
+	return nil
+}
+
+// protectRepairFiles checks the present packs that have a set (only: these ids) and the sets' own files, and with
+// apply repairs both. It needs the exclusive store lock and runs before the store is opened: a store opened over a
+// pack with a damaged index does not see that pack's records.
+func protectRepairFiles(ctx context.Context, root string, only map[string]bool, apply bool, rep *protRepairReport) error {
+	cfg, err := readProtectConfig(root)
+	if err != nil {
+		return err
+	}
+	if cfg == nil {
+		return errors.New("protect: the store has no " + protConfigName)
+	}
+	owner := true
+	p, err := openProtPlaces(root, cfg, true)
+	if errors.Is(err, errProtNotOwner) { // a copy may repair itself, not the sets
+		owner = false
+		p, err = openProtPlaces(root, cfg, false)
+	}
+	if err != nil {
+		return err
+	}
+	defer p.close()
+	rep.Missing = p.missing
+	sets, err := scanProtSets(p)
+	if err != nil {
+		return err
+	}
+	format, err := loadOrInitFormat(root, filepath.Join(root, "FORMAT.json"))
+	if err != nil {
+		return err
+	}
+	files, err := listPackInventory(root, format.StoreFormatVersion)
+	if err != nil {
+		return err
+	}
+	touched := map[int]bool{}
+	for _, f := range files {
+		id := strings.TrimSuffix(f.name, packFileSuffix)
+		if remoteBodyAt(f.path) != nil || only != nil && !only[id] {
+			continue
+		}
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if len(sets[id]) == 0 {
+			rep.Uncovered++
+			continue
+		}
+		rep.Packs++
+		damage := protPackSound(f.path, id, allocatedSize(f.path))
+		if damage != nil {
+			rep.DamagedPacks = append(rep.DamagedPacks, id)
+		}
+		if damage != nil && apply {
+			for _, ps := range sets[id] {
+				var n int
+				if n, damage = protRepairPack(root, f, ps, p, rep); damage == nil {
+					rep.RepairedPacks++
+					rep.SlicesRebuilt += n
+					break
+				}
+			}
+			if damage != nil {
+				rep.Unrecoverable = append(rep.Unrecoverable, id+": "+damage.Error())
+			}
+		}
+		for _, ps := range sets[id] {
+			ok := slices.Clone(ps.files)
+			ok = slices.DeleteFunc(ok, func(pf protFile) bool {
+				if err := protFileSound(filepath.Join(p.all[pf.place].dir, pf.name), pf); err != nil {
+					rep.DamagedFiles = append(rep.DamagedFiles, filepath.Join(p.all[pf.place].dir, pf.name)+": "+err.Error())
+					return true
+				}
+				return false
+			})
+			if len(ok) == len(ps.files) || !apply || !owner || damage != nil || len(p.missing) > 0 {
+				continue
+			}
+			g := protGeom{k: ps.k, m: ps.m, slice: ps.slice, size: allocatedSize(f.path)}
+			good := *ps
+			good.files = ok
+			local := p.all[ps.files[0].place].local
+			if err := protEncodePack(f.path, id, g, local, p, &good, good.columns(g, p), &protEncodeStats{}, touched); err != nil {
+				rep.Unrecoverable = append(rep.Unrecoverable, id+": its set: "+err.Error())
+				continue
+			}
+			rep.RepairedFiles += len(ps.files) - len(ok)
+		}
+	}
+	for i := range touched {
+		if err := syncDir(p.all[i].dir); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// protFileSound checks every slice a set file holds against the file's own meta.
+func protFileSound(path string, pf protFile) error {
+	f, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	m, err := readProtMeta(f, pf.size)
+	if err != nil {
+		return err
+	}
+	if hex.EncodeToString(m.id[:]) != pf.id || m.g.k != pf.k || m.g.m != pf.m || m.g.slice != pf.slice || m.first != pf.first {
+		return errors.New("describes another set")
+	}
+	want := m.marshal() // both copies of the meta and the trailer, byte for byte
+	n := int64(len(want))
+	have := make([]byte, n+protTailBytes)
+	if _, err := f.ReadAt(have[:n], 0); err != nil || !bytes.Equal(have[:n], want) {
+		return errors.New("first meta copy is damaged")
+	}
+	want = append(binary.LittleEndian.AppendUint32(want, uint32(n)), protTailMagic...)
+	if _, err := f.ReadAt(have, pf.size-int64(len(have))); err != nil || !bytes.Equal(have, want) {
+		return errors.New("last meta copy is damaged")
+	}
+	off := n
+	buf := make([]byte, m.g.slice)
+	for j := m.first; j < m.first+m.count; j++ {
+		for s := range m.g.slices(j) {
+			lo, hi := m.g.span(j, s)
+			b := buf[:hi-lo]
+			if _, err := f.ReadAt(b, off+lo); err != nil {
+				return err
+			}
+			if sha256.Sum256(b) != m.sums[j][s] {
+				return fmt.Errorf("column %d is damaged at %d", j, lo)
+			}
+		}
+		off += m.g.colBytes(j)
+	}
+	return nil
+}
+
+// protRepairPack rebuilds the damaged slices of a present pack in a staged copy and publishes the copy once it
+// verifies as the pack. It returns the slices rebuilt.
+func protRepairPack(root string, file packInventoryFile, ps *protSet, p *protPlaces, rep *protRepairReport) (int, error) {
+	r, err := openProtSet(ps, p, file.path)
+	if err != nil {
+		return 0, err
+	}
+	defer r.close()
+	defer rep.used(r)
+	pack := r.files[len(r.files)-1]
+	return protWritePack(r, tierTmpDir(root, file.t), func(j, s int, b []byte) bool {
+		lo, _ := r.g.span(j, s)
+		_, err := pack.ReadAt(b, int64(j)*r.g.colLen()+lo)
+		return err == nil && r.sums[j] != nil && sha256.Sum256(b) == r.sums[j][s]
+	}, func(staged string, info packInfo, _ []packEntry) error {
+		if err := os.Rename(staged, file.path); err != nil {
+			return err
+		}
+		return syncDir(filepath.Dir(file.path))
+	})
+}
+
+// protWritePack stages the pack a set protects: slices keep accepts (it fills b with them) as they are, the others
+// from the set. publish gets the staged file only after the full pack verification has proven it to be that pack.
+func protWritePack(r *protReader, tmp string, keep func(j, s int, b []byte) bool, publish func(staged string, info packInfo, entries []packEntry) error) (int, error) {
+	if err := os.MkdirAll(tmp, 0o755); err != nil {
+		return 0, err
+	}
+	stage, err := os.CreateTemp(tmp, "protect-*.tmp")
+	if err != nil {
+		return 0, err
+	}
+	defer os.Remove(stage.Name())
+	defer stage.Close()
+	rebuilt := 0
+	buf := make([]byte, r.g.slice)
+	for s := range r.g.slices(0) {
+		var need []int
+		put := func(j int, b []byte) error {
+			lo, _ := r.g.span(j, s)
+			_, err := stage.WriteAt(b, int64(j)*r.g.colLen()+lo)
+			return err
+		}
+		for j := range r.g.k {
+			lo, hi := r.g.span(j, s)
+			if lo == hi {
+				continue
+			}
+			if keep == nil || !keep(j, s, buf[:hi-lo]) {
+				need = append(need, j)
+			} else if err := put(j, buf[:hi-lo]); err != nil {
+				return 0, err
+			}
+		}
+		if len(need) == 0 {
+			continue
+		}
+		got, err := r.row(s, need)
+		if err != nil {
+			return 0, err
+		}
+		for j, b := range got {
+			if err := put(j, b); err != nil {
+				return 0, err
+			}
+			rebuilt++
+		}
+	}
+	if err := errors.Join(stage.Sync(), stage.Close()); err != nil {
+		return 0, err
+	}
+	info, entries, err := verifyPackFile(stage.Name())
+	if err != nil {
+		return 0, fmt.Errorf("protect: the staged pack does not verify: %w", err)
+	}
+	if info.id != r.id {
+		return 0, errors.New("protect: the staged pack has another id")
+	}
+	fireTestHook("protect-repair-before-publish")
+	return rebuilt, publish(stage.Name(), info, entries)
+}
+
+// protectRebuildLost brings back packs that are gone but whose sets hold live records the store has nowhere else,
+// those with the most missing records per byte first. A pack may hold manifests that name records of further packs, so it
+// looks again until nothing changes.
+func (s *Store) protectRebuildLost(ctx context.Context, rep *protRepairReport) error {
+	start := time.Now()
+	cfg, err := readProtectConfig(s.root)
+	if err != nil {
+		return err
+	}
+	p, err := openProtPlaces(s.root, cfg, false)
+	if err != nil {
+		return err
+	}
+	defer p.close()
+	sets, err := scanProtSets(p)
+	if err != nil {
+		return err
+	}
+	records := map[*protSet][][32]byte{}
+	failed := map[*protSet]string{}
+	for {
+		rr, err := s.reachabilityScan(false, nil)
+		if err != nil {
+			return err
+		}
+		if rr.OK() {
+			break
+		}
+		live := rr.liveSet()
+		unread := map[[32]byte]bool{}
+		for _, d := range rr.unreadManifests {
+			unread[d] = true
+		}
+		have := map[string]bool{}
+		for _, pk := range s.packSnap().packs {
+			have[pk.id] = true
+		}
+		type lost struct {
+			ps      *protSet
+			density float64
+		}
+		var queue []lost
+		for id, all := range sets {
+			for _, ps := range all {
+				if have[id] || failed[ps] != "" || !ps.decodable(p) {
+					continue
+				}
+				recs, ok := records[ps]
+				var size int64
+				if !ok {
+					if recs, size, err = protRecords(ps, p); err != nil {
+						failed[ps] = err.Error()
+						continue
+					}
+					records[ps] = recs
+				}
+				n := 0
+				for _, d := range recs {
+					if live.has(d) || unread[d] {
+						if _, held := s.packLookup(d); !held {
+							if _, err := s.casStat(d); err != nil {
+								n++
+							}
+						}
+					}
+				}
+				if n > 0 {
+					queue = append(queue, lost{ps, float64(n) / float64(max(1, size, int64(len(recs))))})
+				}
+			}
+		}
+		slices.SortFunc(queue, func(a, b lost) int {
+			return cmp.Or(cmp.Compare(b.density, a.density), cmp.Compare(a.ps.id, b.ps.id))
+		})
+		progress := false
+		for _, q := range queue {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			if have[q.ps.id] {
+				continue
+			}
+			if err := s.protRebuildPack(q.ps, p, rep); err != nil {
+				failed[q.ps] = err.Error()
+				continue
+			}
+			if len(rep.RebuiltPacks) == 0 {
+				rep.FirstMs = float64(time.Since(start).Microseconds()) / 1000
+			}
+			rep.RebuiltPacks = append(rep.RebuiltPacks, q.ps.id)
+			have[q.ps.id], progress = true, true
+		}
+		if !progress {
+			break
+		}
+		s.purgeReadCaches()
+	}
+	for ps, why := range failed {
+		rep.Unrecoverable = append(rep.Unrecoverable, ps.id+": "+why)
+	}
+	slices.Sort(rep.Unrecoverable)
+	return nil
+}
+
+func (s *Store) protRebuildPack(ps *protSet, p *protPlaces, rep *protRepairReport) error {
+	r, err := openProtSet(ps, p, "")
+	if err != nil {
+		return err
+	}
+	defer r.close()
+	defer rep.used(r)
+	if err := s.prepareTier(tierHot); err != nil {
+		return err
+	}
+	_, err = protWritePack(r, tierTmpDir(s.root, tierHot), nil, func(staged string, info packInfo, entries []packEntry) error {
+		_, err := s.publishCheckedPack(tierHot, staged, entries, info, nil)
+		return err
+	})
+	return err
+}
+
+// protectRepair is the whole operator-run repair: present packs and set files, then lost packs, then the deep verify.
+func protectRepair(ctx context.Context, root string, only map[string]bool) (rep protRepairReport, vr VerifyResult, err error) {
+	if err := protectRepairFiles(ctx, root, only, true, &rep); err != nil {
+		return rep, vr, err
+	}
+	s, err := OpenStore(root)
+	if err != nil {
+		return rep, vr, err
+	}
+	err = s.protectRebuildLost(ctx, &rep)
+	if err = errors.Join(err, s.Close()); err != nil {
+		return rep, vr, err
+	}
+	if s, err = OpenStore(root); err != nil {
+		return rep, vr, err
+	}
+	vr, err = s.Verify(true)
+	return rep, vr, errors.Join(err, s.Close())
+}
+
+// ---- status ----------------------------------------------------------------------------------------------------------
+
+type protStatus struct {
+	Mode   string `json:"mode"` // local | domains
+	K      int    `json:"max_data_columns"`
+	M      int    `json:"parity_columns"`
+	Class  string `json:"survives"`
+	Limits string `json:"does_not_cover"`
+
+	Packs          int              `json:"packs"`
+	PackBytes      int64            `json:"pack_bytes"`
+	Covered        int              `json:"covered_packs"`
+	CoveredBytes   int64            `json:"covered_pack_bytes"`
+	SetAllocated   int64            `json:"set_allocated_bytes"`
+	Overhead       float64          `json:"overhead"` // allocated set bytes per covered pack byte
+	Geometries     map[string]int   `json:"sets_by_geometry"`
+	AbsentPackSets int              `json:"sets_of_absent_packs"`
+	Outside        map[string]int64 `json:"outside_bytes"` // store bytes no set covers, by kind
+
+	Domains        int      `json:"domains,omitempty"`
+	MissingDomains []string `json:"missing_domains,omitempty"`
+	SharedDevice   []string `json:"domains_on_a_shared_device,omitempty"`
+	Owner          bool     `json:"owner"`
+}
+
+func protectStatus(root string) (st protStatus, err error) {
+	cfg, err := readProtectConfig(root)
+	if err != nil {
+		return st, err
+	}
+	if cfg == nil {
+		return st, errors.New("protect: the store has no " + protConfigName)
+	}
+	p, err := openProtPlaces(root, cfg, false)
+	if err != nil {
+		return st, err
+	}
+	defer p.close()
+	st.K, st.M, st.Domains, st.MissingDomains = cfg.K, cfg.M, len(cfg.Domains), p.missing
+	st.Limits = "everything under outside_bytes: use a managed backup or a peer for it"
+	st.Mode, st.Owner = "local", true
+	st.Class = fmt.Sprintf("damaged regions of a covered pack: any %d columns per %d KiB row, any contiguous %d KiB; not the loss of the device", cfg.M, cfg.Slice>>10, (int64(cfg.M)*cfg.Column-cfg.Slice)>>10)
+	if !cfg.local() {
+		st.Mode = "domains"
+		st.Class = fmt.Sprintf("the loss of every covered pack file and of any %d of the %d domains", cfg.M, len(cfg.Domains))
+		_, ino, err := protStat(filepath.Join(root, protConfigName))
+		st.Owner = err == nil && ino == cfg.Inode
+		paths := []string{root}
+		for _, d := range p.all[1:] {
+			paths = append(paths, d.dir)
+			b, err := os.ReadFile(filepath.Join(d.dir, protOwnerFile))
+			st.Owner = st.Owner && err == nil && strings.TrimSpace(string(b)) == cfg.Owner
+		}
+		if st.SharedDevice, err = protSharedDevices(paths); err != nil {
+			return st, err
+		}
+		if len(st.SharedDevice) > 0 {
+			st.Class += ", as long as they fail one by one: some share a device"
+		}
+	}
+	sets, err := scanProtSets(p)
+	if err != nil {
+		return st, err
+	}
+	format, err := loadOrInitFormat(root, filepath.Join(root, "FORMAT.json"))
+	if err != nil {
+		return st, err
+	}
+	files, err := listPackInventory(root, format.StoreFormatVersion)
+	if err != nil {
+		return st, err
+	}
+	st.Geometries, st.Outside = map[string]int{}, map[string]int64{}
+	present := map[string]bool{}
+	for _, f := range files {
+		id := strings.TrimSuffix(f.name, packFileSuffix)
+		if b := remoteBodyAt(f.path); b != nil {
+			st.Outside["remote pack bodies"] += b.side.Size
+			present[id] = true
+			continue
+		}
+		size := allocatedSize(f.path)
+		if size == 0 || present[id] {
+			continue
+		}
+		present[id] = true
+		st.Packs++
+		st.PackBytes += size
+		covered := false
+		for _, ps := range sets[id] {
+			g := protGeom{k: ps.k, m: ps.m, slice: ps.slice, size: size}
+			if g.valid() && ps.m >= cfg.M && ps.complete(g, p, cfg.local()) {
+				covered = true
+				st.Geometries[fmt.Sprintf("%d+%d", g.k, g.m)]++
+			}
+		}
+		if covered {
+			st.Covered++
+			st.CoveredBytes += size
+		} else {
+			st.Outside["packs without a complete set"] += size
+		}
+	}
+	for id, all := range sets {
+		if !present[id] {
+			st.AbsentPackSets += len(all)
+		}
+		for _, ps := range all {
+			for _, f := range ps.files {
+				st.SetAllocated += allocatedBytes(filepath.Join(p.all[f.place].dir, f.name))
+			}
+		}
+	}
+	if st.CoveredBytes > 0 {
+		st.Overhead = float64(st.SetAllocated) / float64(st.CoveredBytes)
+	}
+	return st, filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(root, path)
+		if d.IsDir() {
+			if rel == protLocalDir || rel == "tmp" || rel == remoteDiskCacheDir || rel == rgPlanCacheDir {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if fi, err := d.Info(); err == nil && !strings.HasSuffix(path, packFileSuffix) && rel != "LOCK" {
+			top, _, _ := strings.Cut(rel, string(filepath.Separator))
+			st.Outside[top] += fi.Size()
+		}
+		return nil
+	})
+}
+
+// ---- CLI -------------------------------------------------------------------------------------------------------------
+
+func runProtect(args []string) {
+	if len(args) == 0 || !slices.Contains([]string{"init", "sync", "status", "check", "repair"}, args[0]) {
+		log.Fatal("zeros3: protect requires init, sync, status, check or repair")
+	}
+	flags := flag.NewFlagSet("protect "+args[0], flag.ExitOnError)
+	root := flags.String("store", "", "store directory")
+	k := flags.Int("k", 0, "init: most data columns per pack (0: 16 locally, all domains but -m with domains)")
+	m := flags.Int("m", -1, "init: parity columns per pack, the losses survived (-1: 2; 1 with two or three domains, 0 with one)")
+	adopt := flags.Bool("adopt", false, "init: take the sets over from the store directory that owned them")
+	shared := flags.Bool("allow-shared-device", false, "init: accept domains on one device (tests, or devices the kernel does not tell apart)")
+	var domains, packs packIDList
+	flags.Var(&domains, "domain", "init: a directory in an independent failure domain (repeatable; none: parity beside the store)")
+	flags.Var(&packs, "pack", "check, repair: only this pack id (repeatable; a scrub's tier/id is accepted)")
+	flags.Parse(args[1:])
+	if *root == "" || flags.NArg() != 0 {
+		log.Fatal("zeros3: protect requires -store")
+	}
+	fail := func(err error) {
+		if err != nil {
+			log.Fatalf("zeros3: protect %s: %v", args[0], err)
+		}
+	}
+	print := func(v any) {
+		enc := json.NewEncoder(os.Stdout)
+		enc.SetIndent("", "  ")
+		fail(enc.Encode(v))
+	}
+	if args[0] == "status" {
+		st, err := protectStatus(*root)
+		fail(err)
+		print(st)
+		return
+	}
+	_, err := os.Stat(filepath.Join(*root, "FORMAT.json"))
+	fail(err)
+	lock, err := acquireStoreLock(*root, true)
+	fail(err)
+	defer lock.release()
+	var only map[string]bool
+	for _, id := range packs {
+		if only == nil {
+			only = map[string]bool{}
+		}
+		only[id[strings.LastIndexByte(id, '/')+1:]] = true
+	}
+	ctx := context.Background()
+	switch args[0] {
+	case "init":
+		fail(protectInit(*root, protInitOptions{K: *k, M: *m, Domains: domains, Adopt: *adopt, SharedDevice: *shared}))
+		st, err := protectStatus(*root)
+		fail(err)
+		print(st)
+	case "sync":
+		s, err := OpenStore(*root)
+		fail(err)
+		rep, err := s.protectSync(ctx, 0, nil, nil)
+		fail(errors.Join(err, s.Close()))
+		print(rep)
+		if rep.Uncovered+rep.Degraded+len(rep.Bad) > 0 {
+			lock.release()
+			os.Exit(1)
+		}
+	case "check":
+		var rep protRepairReport
+		fail(protectRepairFiles(ctx, *root, only, false, &rep))
+		print(rep)
+		if len(rep.DamagedPacks)+len(rep.DamagedFiles)+len(rep.Missing) > 0 {
+			lock.release()
+			os.Exit(1)
+		}
+	case "repair":
+		start := time.Now()
+		rep, vr, err := protectRepair(ctx, *root, only)
+		fail(err)
+		print(map[string]any{"repair": rep, "deep_verify_ok": vr.OK(), "seconds": time.Since(start).Seconds()})
+		if !vr.OK() || len(rep.Unrecoverable) > 0 {
+			lock.release()
+			os.Exit(1)
+		}
+	}
+}
+
+// =============================================================================
 // 17. Lifecycle / main
 // =============================================================================
 
@@ -157285,6 +159504,8 @@ func main() {
 		runRepack(args)
 	case "pack-parity":
 		runPackParity(args)
+	case "protect":
+		runProtect(args)
 	case "locator-build":
 		runLocatorBuild(args)
 	case "scrub":
@@ -157318,7 +159539,7 @@ func main() {
 	case "source":
 		runSource(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, locator-build, scrub, tier, probe, doctor, sync, replicate, repair, fork, snapshot, bundle, diff, inspect, authority, or source)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, probe, doctor, sync, replicate, repair, fork, snapshot, bundle, diff, inspect, authority, or source)\n", cmd)
 		os.Exit(2)
 	}
 }
