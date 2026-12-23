@@ -101,6 +101,18 @@ exist without being visible through S3.
 This separation is central to crash safety. A failed request may leave
 unreachable immutable data, but it must not publish a partial object.
 
+Older journal history leaves the raw log. Maintenance compresses the durable part
+into immutable segments under `journal/history/`, publishes the descriptor
+`journal/history.zjm` that names them by SHA-256, and only then frees the raw
+bytes. Where at least a third of a range of segments is superseded, it replaces
+them with one *run*: the frames of that range that still matter, in order, with
+their original sequence numbers. What a newer root supersedes goes; retained
+versions, open uploads and deletions whose target is older than the range stay.
+Replaying runs, segments and the raw tail gives the same namespace, history and
+sequences as replaying every frame. The acknowledgement never waits for this: a
+commit is durable in the raw log first, and space is reclaimed later. Journal size
+therefore follows what the store retains, not the number of commits.
+
 In memory the namespace is an immutable paged table (a generation file read
 through a sparse page directory and a bounded page cache) plus sorted overlays
 for what changed since, merged in key order by reads and listings. A generation
@@ -224,7 +236,8 @@ an authoritative body replaced the extended object's chunks, the append reads
 through that body and stores the object whole again.
 
 Each append writes the complete manifest, 36 bytes per chunk, and one journal frame.
-Superseded pieces and manifests go with ordinary maintenance; journal frames stay.
+Superseded pieces and manifests go with ordinary maintenance, and so does the journal
+frame of a superseded append once the history around it is folded (above).
 
 ## Failure behavior during writes
 

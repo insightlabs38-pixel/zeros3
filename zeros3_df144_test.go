@@ -285,7 +285,7 @@ func TestDF144FoldEquivalence(t *testing.T) {
 		t.Run(fmt.Sprint(seed), func(t *testing.T) {
 			t.Setenv("ZEROS3_NAMESPACE_CHECKPOINT", "")
 			t.Setenv("ZEROS3_JOURNAL_COMPACT", []string{"", "off", "put", ""}[seed%4]) // the payload forms of older stores
-			df144Small(t, []int64{2 << 20, 37, 200}[seed%3])
+			df144Small(t, []int64{2 << 20, 190, 400}[seed%3])
 			l := newDF144Load(t, seed)
 			runs := 0
 			for i := range 900 {
@@ -457,7 +457,7 @@ func TestDF144Bounds(t *testing.T) {
 			}
 		}
 		// Retiring them is what lets their rows go.
-		before := l.s.journal.log.st.Load().storedBytes()
+		before := l.s.journal.log.st.Load().stored()
 		l.s.maintPruneHistory(0)
 		for i := range 60 {
 			l.put("b", fmt.Sprintf("later%03d", i), nil)
@@ -467,19 +467,12 @@ func TestDF144Bounds(t *testing.T) {
 			l.put("b", fmt.Sprintf("last%03d", i), nil)
 		}
 		l.seal()
-		if after := l.s.journal.log.st.Load().storedBytes(); after > before/2 {
+		if after := l.s.journal.log.st.Load().stored(); after > before/2 {
 			t.Fatalf("history holds %d bytes after the prune, %d before", after, before)
 		}
 		l.check("pruned")
 		l.must(l.s.Close())
 	})
-}
-
-func (st *sealState) storedBytes() (n int64) {
-	for _, s := range st.segsOrNil() {
-		n += s.meta.Size
-	}
-	return n
 }
 
 // TestDF144Kill: a process killed at every boundary of a fold and of the way

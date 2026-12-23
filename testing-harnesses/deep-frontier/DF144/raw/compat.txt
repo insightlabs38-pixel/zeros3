@@ -1,0 +1,15 @@
+OLD pin engine 3d05fc612d4e227357a8d0bd4158ee6c2b34d80a, NEW engine 783e63af2e103fb2a59321ec3e55f4c69bd2148e
+new store, not folded yet: feature 0; old build reads it: same
+folded: feature 1, journal 221184 bytes; new build reads it: same
+2026/12/23 06:20:18 zeros3: failed to open store: store: the store requires the "journalfold" feature, which this build does not support
+old build on it: rc 1
+new verify -deep: rc 0
+unseal: rc 0, feature 0
+old build reads the unsealed store: same
+old verify -deep: rc 0
+old store under the new build's gc: feature 0, journal 1421312 bytes; old build reads it: same
+{"upgraded":false,"seal":{"sealed_before":1961526,"sealed_end":1961526,"segments":2,"new_segments":0,"new_logical_bytes":0,"new_segment_bytes":0,"fold":{"runs":1,"segments":1,"rows":16343,"rows_kept":2,"stored_before":1205897,"stored_after":281,"seconds":0.08524721},"history_segment_bytes":0,"punched":true,"log_alloc_before":4096,"log_alloc_after":4096,"reason":"nothingcheckpoint-coveredworthsealing"}}
+
+after journal seal -fold: feature 1, journal 221184 bytes; new build reads it: same
+ZEROS3_JOURNAL_FOLD=off: feature 0, journal 1421312 bytes; old build reads it: same
+
