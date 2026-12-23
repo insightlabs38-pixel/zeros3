@@ -1,0 +1,18 @@
+=== RUN   TestBacklogVolume194Apply
+    zeros3_backlog_volume194_test.go:127: one durable new generation; 7 refused batches plus stale generation left head exact
+--- PASS: TestBacklogVolume194Apply (0.06s)
+=== RUN   TestBacklogVolume194Economics
+=== RUN   TestBacklogVolume194Economics/0/false
+    zeros3_backlog_volume194_test.go:241: rep=0 batch=false edits=64 generations=65 wall=199.694947ms settled_allocated_bytes=573440
+=== RUN   TestBacklogVolume194Economics/0/true
+    zeros3_backlog_volume194_test.go:241: rep=0 batch=true edits=64 generations=2 wall=11.607496ms settled_allocated_bytes=303104
+=== RUN   TestBacklogVolume194Economics/1/true
+    zeros3_backlog_volume194_test.go:241: rep=1 batch=true edits=64 generations=2 wall=9.914542ms settled_allocated_bytes=303104
+=== RUN   TestBacklogVolume194Economics/1/false
+    zeros3_backlog_volume194_test.go:241: rep=1 batch=false edits=64 generations=65 wall=195.163505ms settled_allocated_bytes=573440
+--- PASS: TestBacklogVolume194Economics (0.52s)
+    --- PASS: TestBacklogVolume194Economics/0/false (0.22s)
+    --- PASS: TestBacklogVolume194Economics/0/true (0.03s)
+    --- PASS: TestBacklogVolume194Economics/1/true (0.03s)
+    --- PASS: TestBacklogVolume194Economics/1/false (0.22s)
+PASS

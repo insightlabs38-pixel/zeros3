@@ -377,3 +377,5 @@
 - Independent 192 [incremental append prefix forest reference codec](backlog-resolution/192-incremental-append-forest-codec/README.md) strong held: actual native manifests and exact reference seek/GC proof, 97–98% fewer rows encoded at128MiB and96–97% logical write reduction. Reusable code but no new native format or durability claim. 65 unchanged. No cumulative.
 
 - Independent 193 [direct shared-volume reference read](backlog-resolution/193-direct-shared-volume-range-read/README.md) held strong: actual native verified source+overlay adaptive sequential reads much faster/less alloc, exact all results; cold random geometry still requires qualification. Code retained, not a native range format. 65 unchanged. No cumulative.
+
+- Independent 194 [native local volume apply batch](backlog-resolution/194-native-volume-atomic-batch/README.md) accepted: actual CLI and native ext4 real64-edit transaction18.35x, one new generation, invalid/incomplete/stale preserve root and32MiB staged concurrent-GC valid/abort race pass. Producer identity/exact replay preserved. 66 accepted individual native patches plus producer library/test hygiene. No cumulative.

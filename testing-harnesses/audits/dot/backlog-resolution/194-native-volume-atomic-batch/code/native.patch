@@ -1,0 +1,185 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -158,8 +158,8 @@
+ //   153619    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+ //   159891    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+ //   162112    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   165778    CLI dispatch, HTTP server/startup, and main
+-//   186462    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   165902    CLI dispatch, HTTP server/startup, and main
++//   186586    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -130441,7 +130441,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a2fbba33df573a740aa7ed5b325418d358ef08b9135b88a5ee621680028e70a8"
++const rgProducerSource = "1aa330340dd1984506f2a57c939168edac3cdaf1a76aa439b9e0af9827c473cc"
+ 
+ // END rgProducerSource
+ 
+@@ -165458,6 +165458,7 @@
+   list | show [-gen N] VOLUME | generations VOLUME
+   read -offset N -length N [-gen N] VOLUME             bytes to stdout
+   write -offset N [-expect GEN] VOLUME                 stdin to the volume, as one new generation
++  apply [-expect GEN] VOLUME                           stdin batch of edits, one atomic new generation
+   zero|discard -offset N -length N [-expect GEN] VOLUME
+   resize -size N [-expect GEN] VOLUME
+   extents [-gen N] VOLUME                              allocated ranges, one JSON object per line
+@@ -165467,7 +165468,17 @@
+   export [-gen N] -out FILE VOLUME                     sparse raw image
+   export-object [-gen N] -bucket B -key K VOLUME       ordinary S3 object version with its own SHA-256 and ETag
+   bundle-export [-gen N] [-base GEN] -out FILE VOLUME  portable generation, full or against a base
+-  bundle-import [-as-new] FILE`
++  bundle-import [-as-new] FILE
++
++apply reads a stream starting with ZS3VOLBATCH1 and newline, then commands:
++  write OFFSET LENGTH (newline, followed by exactly LENGTH raw bytes)
++  zero OFFSET LENGTH
++  discard OFFSET LENGTH
++  resize SIZE
++  commit (newline, then EOF)
++All offsets and lengths are decimal bytes. A write payload is followed directly
++by the next command, with no separator. An incomplete or invalid batch does not
++publish a generation. The optional -expect fences the entire batch.`
+ 
+ func runVolume(args []string) {
+ 	if len(args) == 0 {
+@@ -165501,7 +165512,7 @@
+ 		wantArg, writes, creates = false, true, true
+ 	case "import", "bundle-import":
+ 		writes, creates = true, true
+-	case "write", "zero", "discard", "resize", "fork", "delete", "retain", "export-object":
++	case "write", "apply", "zero", "discard", "resize", "fork", "delete", "retain", "export-object":
+ 		writes = true
+ 	case "show", "generations", "read", "extents", "digest", "export", "bundle-export":
+ 	default:
+@@ -165541,6 +165552,117 @@
+ 	asNew             bool
+ }
+ 
++// volumeApplyStream stages one local batch in an already exclusively owned
++// volume writer. The caller commits only after an explicit end marker and EOF.
++// Headers contain decimal byte offsets/lengths; write payloads are exact raw
++// bytes, so a large write is streamed without materializing the request.
++func volumeApplyStream(w *VolumeWriter, in io.Reader) error {
++	r := bufio.NewReaderSize(in, 4096)
++	header := func() ([]string, error) {
++		line, err := r.ReadSlice('\n')
++		if err != nil {
++			if errors.Is(err, io.EOF) {
++				return nil, errors.New("volume apply: missing complete commit marker")
++			}
++			return nil, fmt.Errorf("volume apply: reading command: %w", err)
++		}
++		return strings.Fields(string(line)), nil
++	}
++	cmd, err := header()
++	if err != nil {
++		return err
++	}
++	if len(cmd) != 1 || cmd[0] != "ZS3VOLBATCH1" {
++		return errors.New("volume apply: expected ZS3VOLBATCH1 header")
++	}
++	parse := func(text string) (int64, error) {
++		n, err := strconv.ParseInt(text, 10, 64)
++		if err != nil || n < 0 {
++			return 0, fmt.Errorf("volume apply: invalid byte count %q", text)
++		}
++		return n, nil
++	}
++	var buf []byte
++	for {
++		cmd, err := header()
++		if err != nil {
++			return err
++		}
++		if len(cmd) == 0 {
++			return errors.New("volume apply: empty command")
++		}
++		switch cmd[0] {
++		case "commit":
++			if len(cmd) != 1 {
++				return errors.New("volume apply: commit takes no arguments")
++			}
++			if _, err := r.ReadByte(); err != io.EOF {
++				if err != nil {
++					return err
++				}
++				return errors.New("volume apply: bytes after commit marker")
++			}
++			return nil
++		case "resize":
++			if len(cmd) != 2 {
++				return errors.New("volume apply: resize SIZE")
++			}
++			n, err := parse(cmd[1])
++			if err != nil {
++				return err
++			}
++			if err := w.Resize(n); err != nil {
++				return err
++			}
++		case "write", "zero", "discard":
++			if len(cmd) != 3 {
++				return fmt.Errorf("volume apply: %s OFFSET LENGTH", cmd[0])
++			}
++			off, err := parse(cmd[1])
++			if err != nil {
++				return err
++			}
++			n, err := parse(cmd[2])
++			if err != nil {
++				return err
++			}
++			size := w.Size()
++			if off > size || n > size-off {
++				return errVolumeRange
++			}
++			switch cmd[0] {
++			case "zero":
++				err = w.WriteZeroes(off, n)
++			case "discard":
++				err = w.Discard(off, n)
++			case "write":
++				if buf == nil && n > 0 {
++					buf = make([]byte, 1<<20)
++				}
++				for n > 0 {
++					part := buf[:min(n, int64(len(buf)))]
++					if _, err = io.ReadFull(r, part); err != nil {
++						return fmt.Errorf("volume apply: incomplete write payload: %w", err)
++					}
++					if got, err := w.WriteAt(part, off); err != nil || got != len(part) {
++						if err == nil {
++							err = io.ErrShortWrite
++						}
++						return err
++					}
++					off += int64(len(part))
++					n -= int64(len(part))
++				}
++			}
++			if err != nil {
++				return err
++			}
++		default:
++			return fmt.Errorf("volume apply: unknown command %q", cmd[0])
++		}
++	}
++}
++
+ func (s *Store) volumeCommand(cmd, arg string, a volArgs) error {
+ 	root := func(r *VolumeRoot, err error) error {
+ 		if err == nil {
+@@ -165634,6 +165756,8 @@
+ 				}
+ 			}
+ 		})
++	case "apply":
++		return edit(func(w *VolumeWriter) error { return volumeApplyStream(w, os.Stdin) })
+ 	case "zero":
+ 		return edit(func(w *VolumeWriter) error { return w.WriteZeroes(a.off, a.length) })
+ 	case "discard":
