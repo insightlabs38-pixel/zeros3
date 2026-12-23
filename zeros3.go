@@ -133502,7 +133502,7 @@ func (g *rgGraph) generate(ctx context.Context) error {
 		if err := g.jointOpts(ctx, m, eligible); err != nil {
 			return err
 		}
-		if err := g.stackOpts(ctx, eligible); err != nil {
+		if err := g.stackOpts(ctx, m, eligible); err != nil {
 			return err
 		}
 	}
@@ -140270,9 +140270,10 @@ const (
 	hsMaxFrames  = 1 << 16 // a longer content composes longer frames
 
 	hsFar      = 64 << 10 // a copy this far off the last ones reads another chunk
-	hsFarCopy  = 128      // the shortest worth that
 	hsMainCopy = 4 << 10
 )
+
+var hsFarCopy int64 = 128 // the shortest copy worth that
 
 var errStack = fmt.Errorf("%w: edit stack", errDelta)
 
@@ -140921,11 +140922,12 @@ func (g *rgGraph) stackEdgeKey(p rgPair) [32]byte {
 	return g.pc.key('J', []byte("stack"), rgSizeKey(c.sha, c.size), rgSizeKey(u.sha, u.size))
 }
 
-// stackSegment states the matches of a tried pair as a segment, or as one byte when that is of no use: limit is what the pair's own delta takes.
+// stackSegment states the matches of a tried pair as a segment, or as one byte when that is of no use: when it takes twice the
+// pair's own delta (limit bytes), whose dictionaries and residual copies it lacks. Up to there the versions that share it make up for it.
 func (g *rgGraph) stackSegment(p rgPair, c *hsOps, limit int) []byte {
 	if nd, un := g.nodes[p.child], g.nodes[p.parent]; c.lit <= hsPlanEdit && len(c.ops) > 0 {
 		parent, self := xdBaseRef{un.sha, un.size}, xdBaseRef{nd.sha, nd.size}
-		if x := hsEncode(parent, self, c.ops, func(b []byte) (byte, []byte) { return jhPack(b, true) }); x != nil && len(x) <= limit {
+		if x := hsEncode(parent, self, c.ops, func(b []byte) (byte, []byte) { return jhPack(b, true) }); x != nil && len(x) <= 2*limit {
 			return hsEncode(parent, self, c.ops, func(b []byte) (byte, []byte) { return jhPack(b, false) })
 		}
 	}
@@ -141027,7 +141029,7 @@ func (g *rgGraph) fold(p stackPath, e *hsPart, floor int) (stackPath, bool) {
 	return q, true
 }
 
-func (g *rgGraph) stackOpts(ctx context.Context, eligible []int32) error {
+func (g *rgGraph) stackOpts(ctx context.Context, m *authMigrator, eligible []int32) error {
 	if g.pol.noStack || g.pol.MaxDepth < 1 || g.deferred > 0 {
 		return nil
 	}
@@ -141095,12 +141097,13 @@ func (g *rgGraph) stackOpts(ctx context.Context, eligible []int32) error {
 			}
 		}
 	}
-	return g.stackFamilies(ctx, vs, edges, cur, offer)
+	return g.stackFamilies(ctx, m, vs, edges, cur, offer)
 }
 
-// stackFamilies offers whole trees: a family's versions outside any stack, over the stacks and the most used base it has, or over its newest or
-// middle version when it has none.
-func (g *rgGraph) stackFamilies(ctx context.Context, vs []int32, edges map[int32][]int32, cur map[int32]stackPath, offer func(int32, stackPath) (rgJointIn, error)) error {
+// stackFamilies offers whole trees: from the most used base a family has, or its newest version when it has none, and from every version that lives in
+// a stack, the versions outside any are added by the cheapest segments. Discovery pairs a version with its few nearest, so a history can fall
+// into parts; where the tree stops, versions of one directory that follow each other are matched too, a few in a pass.
+func (g *rgGraph) stackFamilies(ctx context.Context, m *authMigrator, vs []int32, edges map[int32][]int32, cur map[int32]stackPath, offer func(int32, stackPath) (rgJointIn, error)) error {
 	uses := map[int32]int{}
 	for _, nd := range g.nodes {
 		if nd.cur != nil {
@@ -141115,83 +141118,152 @@ func (g *rgGraph) stackFamilies(ctx context.Context, vs []int32, edges map[int32
 			near[u], near[v] = append(near[u], v), append(near[v], u)
 		}
 	}
-	seen := map[int32]bool{}
-	for _, r := range vs {
-		if seen[r] || len(near[r]) == 0 {
-			continue
-		}
-		seen[r] = true
-		fam := []int32{r}
-		for i := 0; i < len(fam); i++ {
-			for _, v := range near[fam[i]] {
-				if !seen[v] {
-					seen[v] = true
-					fam = append(fam, v)
-				}
-			}
-		}
-		slices.SortFunc(fam, g.jointLater)
-		roots := []int32{fam[0], fam[len(fam)/2]}
-		used := slices.DeleteFunc(slices.Clone(fam), func(v int32) bool { p, ok := cur[v]; return !ok || len(p.parts) > 0 || uses[v] == 0 })
-		slices.SortStableFunc(used, func(a, b int32) int { return cmp.Compare(uses[b], uses[a]) })
-		if len(used) > 0 {
-			roots = used[:1]
-		}
-		for i, root := range roots {
-			if i > 0 && root == roots[0] {
-				break
-			}
-			for _, limit := range []int{hsPlanPath, 12} {
-				if err := ctx.Err(); err != nil {
-					return err
-				}
-				if limit < hsPlanPath && len(fam) <= limit {
-					break
-				}
-				at := map[int32]stackPath{root: {base: root}}
-				var q []int32
-				for _, v := range fam {
-					if p := cur[v]; len(p.parts) > 0 {
-						at[v] = p
-						q = append(q, v)
-					}
-				}
-				q = append(q, root)
-				var in []rgJointIn
-				for {
-					// the cheapest segment that adds a version (Prim)
-					var best *hsPart
-					var bu, bv int32
-					for _, u := range q {
-						for _, v := range edges[u] {
-							if _, ok := at[v]; ok || g.jointFixed(v) {
-								continue
-							}
-							if e := g.stackEdge(rgPair{v, u}); best == nil || e.seg.size < best.seg.size {
-								best, bu, bv = e, u, v
-							}
-						}
-					}
-					if best == nil {
-						break
-					}
-					p, ok := g.grow(at[bu], best, limit)
-					if !ok {
-						p = stackPath{bu, []*hsPart{best}}
-					}
-					x, err := offer(bv, p)
-					if err != nil {
-						return err
-					}
-					at[bv], q, in = p, append(q, bv), append(in, x)
-				}
-				if len(in) > 1 {
-					g.joint = append(g.joint, in)
-				}
-			}
+	dir := func(v int32) string {
+		o := g.nodes[v].obj
+		return o.bucket + "\x00" + o.key[:strings.LastIndexByte(o.key, '/')+1]
+	}
+	left := slices.DeleteFunc(slices.Clone(vs), func(v int32) bool { return len(near[v]) == 0 })
+	slices.SortFunc(left, func(a, b int32) int { return cmp.Or(cmp.Compare(dir(a), dir(b)), g.jointLater(a, b)) })
+	next := map[int32][]int32{} // the versions before and after, in time
+	for i := 1; i < len(left); i++ {
+		if a, b := left[i-1], left[i]; dir(a) == dir(b) && g.nodes[a].size <= 2*g.nodes[b].size && g.nodes[b].size <= 2*g.nodes[a].size {
+			next[a], next[b] = append(next[a], b), append(next[b], a)
 		}
 	}
+	tries := map[string]int{}
+	// grown is the tree from root; its new versions in the order they join
+	grown := func(root int32, fam map[int32]bool, limit int) ([]rgJointIn, map[int32]stackPath, error) {
+		at := map[int32]stackPath{}
+		var q []int32
+		for _, v := range left {
+			if p := cur[v]; fam[v] && len(p.parts) > 0 {
+				at[v], q = p, append(q, v)
+			}
+		}
+		if _, ok := at[root]; !ok {
+			at[root], q = stackPath{base: root}, append(q, root)
+		}
+		var in []rgJointIn
+		for {
+			if err := ctx.Err(); err != nil {
+				return nil, nil, err
+			}
+			var best *hsPart
+			var bu, bv int32
+			for _, u := range q { // Prim
+				for _, v := range edges[u] {
+					if _, ok := at[v]; ok || g.jointFixed(v) {
+						continue
+					}
+					if e := g.stackEdge(rgPair{v, u}); best == nil || e.seg.size < best.seg.size {
+						best, bu, bv = e, u, v
+					}
+				}
+			}
+			for i := 0; best == nil && i < len(q); i++ {
+				for _, v := range next[q[i]] {
+					p := rgPair{v, q[i]}
+					if _, ok := at[v]; ok || g.jointFixed(v) || g.stackTried[p] || tries[dir(v)] == jhPlanLinks {
+						continue
+					}
+					made, err := g.linkStack(ctx, m, p)
+					if err != nil {
+						return nil, nil, err
+					}
+					if made {
+						tries[dir(v)]++
+					}
+					if best = g.stackEdge(p); best != nil {
+						bu, bv = p.parent, v
+						edges[bu] = append(edges[bu], v)
+						break
+					}
+				}
+			}
+			if best == nil {
+				return in, at, nil
+			}
+			p, ok := g.grow(at[bu], best, limit)
+			if !ok {
+				p = stackPath{bu, []*hsPart{best}}
+			}
+			x, err := offer(bv, p)
+			if err != nil {
+				return nil, nil, err
+			}
+			at[bv], q, in = p, append(q, bv), append(in, x)
+		}
+	}
+	for len(left) > 0 {
+		fam := map[int32]bool{left[0]: true}
+		for q := []int32{left[0]}; len(q) > 0; q = q[1:] {
+			for _, v := range slices.Concat(near[q[0]], next[q[0]]) {
+				if !fam[v] {
+					fam[v], q = true, append(q, v)
+				}
+			}
+		}
+		root := int32(-1)
+		for _, v := range left { // latest first
+			if p, ok := cur[v]; fam[v] && ok && len(p.parts) == 0 && uses[v] > 0 && (root < 0 || uses[v] > uses[root]) {
+				root = v
+			}
+		}
+		if root < 0 {
+			root = left[0]
+		}
+		var done map[int32]stackPath
+		for _, limit := range []int{hsPlanPath, 12} {
+			if done != nil && len(done) <= limit {
+				break
+			}
+			in, at, err := grown(root, fam, limit)
+			if err != nil {
+				return err
+			}
+			if len(in) > 1 {
+				g.joint = append(g.joint, in)
+			}
+			done = at
+		}
+		left = slices.DeleteFunc(left, func(v int32) bool { _, ok := done[v]; return ok })
+	}
 	return nil
+}
+
+// linkStack matches a pair discovery did not try; made reports that it was matched now and not found in the plan cache.
+func (g *rgGraph) linkStack(ctx context.Context, m *authMigrator, p rgPair) (made bool, err error) {
+	nd, un := g.nodes[p.child], g.nodes[p.parent]
+	if !g.tryStack(p) || g.pc != nil && g.pc.get('J', g.stackEdgeKey(p)) != nil || !g.spend(m, nd.size+un.size) {
+		return false, nil
+	}
+	tgt, tclose, err := g.source(ctx, nd)
+	if err != nil {
+		m.gaps++
+		return false, ctx.Err()
+	}
+	defer tclose()
+	base, bclose, err := g.source(ctx, un)
+	if err != nil {
+		m.gaps++
+		return false, ctx.Err()
+	}
+	defer bclose()
+	wp := g.wparams(un.size)
+	idx, iclose, err := g.windex(base, un, wp.Anchor, wp.Workers)
+	if err != nil {
+		m.gaps++
+		return false, ctx.Err()
+	}
+	defer iclose()
+	c, w := &hsOps{}, &rgBlob{}
+	wp.Locality, wp.Ops = g.pol.Locality[0], c.match
+	if _, err := dwDcoreWEncode(w, tgt, nd.size, base, un.size, idx, wp); err != nil {
+		m.gaps++
+		return false, ctx.Err()
+	}
+	g.noteStackEdge(p, g.stackSegment(p, c, len(w.b)))
+	return true, nil
 }
 
 // stackOpt gives v the option to live at p; the same path is one option.
