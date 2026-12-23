@@ -1,0 +1,475 @@
+=== RUN   TestBacklogContext144
+=== RUN   TestBacklogContext144/Apache_2k.log
+    zeros3_backlog_context144_test.go:167: records=168 initial_exact_independent=47186 native_default=38689 native_codecs=map[1:5 12:1 14:163]
+    zeros3_backlog_context144_test.go:179: current_train=false initial_exact=56511 context=16384 preset=168
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=0 cover=true max_uncovered_run=0 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=0 live=168 original_cover=true raw_uncovered=0 scrub=zero full_cover=true exact_preset=168 failed_preset=0 verified_native_size=56511
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=0 live=168 original_cover=true raw_uncovered=0 scrub=live-fill full_cover=true exact_preset=168 failed_preset=0 verified_native_size=56511
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=1 cover=false max_uncovered_run=13 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=1 live=134 original_cover=false raw_uncovered=73 scrub=zero full_cover=false exact_preset=116 failed_preset=18 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=1 live=134 original_cover=false raw_uncovered=73 scrub=live-fill full_cover=true exact_preset=116 failed_preset=18 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=2 cover=false max_uncovered_run=13 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=2 live=126 original_cover=false raw_uncovered=76 scrub=zero full_cover=false exact_preset=110 failed_preset=16 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=2 live=126 original_cover=false raw_uncovered=76 scrub=live-fill full_cover=true exact_preset=110 failed_preset=16 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=3 cover=false max_uncovered_run=13 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=3 live=117 original_cover=false raw_uncovered=76 scrub=zero full_cover=false exact_preset=102 failed_preset=15 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=3 live=117 original_cover=false raw_uncovered=76 scrub=live-fill full_cover=true exact_preset=102 failed_preset=15 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=4 cover=false max_uncovered_run=18 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=4 live=108 original_cover=false raw_uncovered=120 scrub=zero full_cover=false exact_preset=92 failed_preset=16 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=4 live=108 original_cover=false raw_uncovered=120 scrub=live-fill full_cover=false exact_preset=92 failed_preset=16 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=5 cover=false max_uncovered_run=18 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=5 live=99 original_cover=false raw_uncovered=148 scrub=zero full_cover=false exact_preset=79 failed_preset=20 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=5 live=99 original_cover=false raw_uncovered=148 scrub=live-fill full_cover=false exact_preset=79 failed_preset=20 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=6 cover=false max_uncovered_run=18 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=6 live=90 original_cover=false raw_uncovered=159 scrub=zero full_cover=false exact_preset=66 failed_preset=24 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=6 live=90 original_cover=false raw_uncovered=159 scrub=live-fill full_cover=false exact_preset=69 failed_preset=21 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=7 cover=false max_uncovered_run=18 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=7 live=82 original_cover=false raw_uncovered=253 scrub=zero full_cover=false exact_preset=57 failed_preset=25 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=7 live=82 original_cover=false raw_uncovered=253 scrub=live-fill full_cover=false exact_preset=58 failed_preset=24 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=8 cover=false max_uncovered_run=18 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=8 live=73 original_cover=false raw_uncovered=283 scrub=zero full_cover=false exact_preset=46 failed_preset=27 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=8 live=73 original_cover=false raw_uncovered=283 scrub=live-fill full_cover=false exact_preset=46 failed_preset=27 verified_native_size=0
+    zeros3_backlog_context144_test.go:179: current_train=true initial_exact=56576 context=16384 preset=168
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=0 cover=true max_uncovered_run=0 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=0 live=168 original_cover=true raw_uncovered=0 scrub=zero full_cover=true exact_preset=168 failed_preset=0 verified_native_size=56576
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=0 live=168 original_cover=true raw_uncovered=0 scrub=live-fill full_cover=true exact_preset=168 failed_preset=0 verified_native_size=56576
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=1 cover=true max_uncovered_run=0 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=1 live=134 original_cover=true raw_uncovered=0 scrub=zero full_cover=true exact_preset=134 failed_preset=0 verified_native_size=51529
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=1 live=134 original_cover=true raw_uncovered=0 scrub=live-fill full_cover=true exact_preset=134 failed_preset=0 verified_native_size=51529
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=2 cover=false max_uncovered_run=11 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=2 live=126 original_cover=false raw_uncovered=24 scrub=zero full_cover=false exact_preset=123 failed_preset=3 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=2 live=126 original_cover=false raw_uncovered=24 scrub=live-fill full_cover=true exact_preset=123 failed_preset=3 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=3 cover=false max_uncovered_run=11 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=3 live=117 original_cover=false raw_uncovered=53 scrub=zero full_cover=false exact_preset=107 failed_preset=10 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=3 live=117 original_cover=false raw_uncovered=53 scrub=live-fill full_cover=false exact_preset=107 failed_preset=10 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=4 cover=false max_uncovered_run=12 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=4 live=108 original_cover=false raw_uncovered=119 scrub=zero full_cover=false exact_preset=98 failed_preset=10 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=4 live=108 original_cover=false raw_uncovered=119 scrub=live-fill full_cover=false exact_preset=98 failed_preset=10 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=5 cover=false max_uncovered_run=12 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=5 live=99 original_cover=false raw_uncovered=187 scrub=zero full_cover=false exact_preset=88 failed_preset=11 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=5 live=99 original_cover=false raw_uncovered=187 scrub=live-fill full_cover=false exact_preset=88 failed_preset=11 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=6 cover=false max_uncovered_run=12 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=6 live=90 original_cover=false raw_uncovered=206 scrub=zero full_cover=false exact_preset=80 failed_preset=10 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=6 live=90 original_cover=false raw_uncovered=206 scrub=live-fill full_cover=false exact_preset=80 failed_preset=10 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=7 cover=false max_uncovered_run=12 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=7 live=82 original_cover=false raw_uncovered=255 scrub=zero full_cover=false exact_preset=67 failed_preset=15 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=7 live=82 original_cover=false raw_uncovered=255 scrub=live-fill full_cover=false exact_preset=67 failed_preset=15 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=8 cover=false max_uncovered_run=13 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=8 live=73 original_cover=false raw_uncovered=316 scrub=zero full_cover=false exact_preset=52 failed_preset=21 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=8 live=73 original_cover=false raw_uncovered=316 scrub=live-fill full_cover=false exact_preset=52 failed_preset=21 verified_native_size=0
+=== RUN   TestBacklogContext144/HDFS_2k.log
+    zeros3_backlog_context144_test.go:167: records=282 initial_exact_independent=126711 native_default=93929 native_codecs=map[1:4 12:1 13:1 14:278]
+    zeros3_backlog_context144_test.go:179: current_train=false initial_exact=109282 context=16384 preset=280
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=0 cover=true max_uncovered_run=0 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=0 live=282 original_cover=true raw_uncovered=0 scrub=zero full_cover=true exact_preset=280 failed_preset=0 verified_native_size=109282
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=0 live=282 original_cover=true raw_uncovered=0 scrub=live-fill full_cover=true exact_preset=280 failed_preset=0 verified_native_size=109282
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=1 cover=false max_uncovered_run=60 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=1 live=225 original_cover=false raw_uncovered=978 scrub=zero full_cover=false exact_preset=7 failed_preset=216 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=1 live=225 original_cover=false raw_uncovered=978 scrub=live-fill full_cover=false exact_preset=7 failed_preset=216 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=2 cover=false max_uncovered_run=60 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=2 live=211 original_cover=false raw_uncovered=1341 scrub=zero full_cover=false exact_preset=4 failed_preset=205 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=2 live=211 original_cover=false raw_uncovered=1341 scrub=live-fill full_cover=false exact_preset=4 failed_preset=205 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=3 cover=false max_uncovered_run=60 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=3 live=196 original_cover=false raw_uncovered=1710 scrub=zero full_cover=false exact_preset=4 failed_preset=190 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=3 live=196 original_cover=false raw_uncovered=1710 scrub=live-fill full_cover=false exact_preset=4 failed_preset=190 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=4 cover=false max_uncovered_run=60 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=4 live=181 original_cover=false raw_uncovered=1727 scrub=zero full_cover=false exact_preset=4 failed_preset=175 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=4 live=181 original_cover=false raw_uncovered=1727 scrub=live-fill full_cover=false exact_preset=4 failed_preset=175 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=5 cover=false max_uncovered_run=60 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=5 live=167 original_cover=false raw_uncovered=1734 scrub=zero full_cover=false exact_preset=3 failed_preset=162 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=5 live=167 original_cover=false raw_uncovered=1734 scrub=live-fill full_cover=false exact_preset=3 failed_preset=162 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=6 cover=false max_uncovered_run=60 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=6 live=153 original_cover=false raw_uncovered=1932 scrub=zero full_cover=false exact_preset=3 failed_preset=148 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=6 live=153 original_cover=false raw_uncovered=1932 scrub=live-fill full_cover=false exact_preset=3 failed_preset=148 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=7 cover=false max_uncovered_run=61 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=7 live=139 original_cover=false raw_uncovered=2114 scrub=zero full_cover=false exact_preset=3 failed_preset=134 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=7 live=139 original_cover=false raw_uncovered=2114 scrub=live-fill full_cover=false exact_preset=3 failed_preset=134 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=8 cover=false max_uncovered_run=61 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=8 live=124 original_cover=false raw_uncovered=2348 scrub=zero full_cover=false exact_preset=3 failed_preset=119 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=8 live=124 original_cover=false raw_uncovered=2348 scrub=live-fill full_cover=false exact_preset=3 failed_preset=119 verified_native_size=0
+    zeros3_backlog_context144_test.go:179: current_train=true initial_exact=109854 context=16384 preset=280
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=0 cover=true max_uncovered_run=0 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=0 live=282 original_cover=true raw_uncovered=0 scrub=zero full_cover=true exact_preset=280 failed_preset=0 verified_native_size=109854
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=0 live=282 original_cover=true raw_uncovered=0 scrub=live-fill full_cover=true exact_preset=280 failed_preset=0 verified_native_size=109854
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=1 cover=true max_uncovered_run=0 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=1 live=225 original_cover=true raw_uncovered=0 scrub=zero full_cover=true exact_preset=223 failed_preset=0 verified_native_size=93623
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=1 live=225 original_cover=true raw_uncovered=0 scrub=live-fill full_cover=true exact_preset=223 failed_preset=0 verified_native_size=93623
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=2 cover=false max_uncovered_run=58 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=2 live=211 original_cover=false raw_uncovered=378 scrub=zero full_cover=false exact_preset=46 failed_preset=163 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=2 live=211 original_cover=false raw_uncovered=378 scrub=live-fill full_cover=false exact_preset=46 failed_preset=163 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=3 cover=false max_uncovered_run=60 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=3 live=196 original_cover=false raw_uncovered=705 scrub=zero full_cover=false exact_preset=10 failed_preset=184 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=3 live=196 original_cover=false raw_uncovered=705 scrub=live-fill full_cover=false exact_preset=10 failed_preset=184 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=4 cover=false max_uncovered_run=60 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=4 live=181 original_cover=false raw_uncovered=708 scrub=zero full_cover=false exact_preset=10 failed_preset=169 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=4 live=181 original_cover=false raw_uncovered=708 scrub=live-fill full_cover=false exact_preset=10 failed_preset=169 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=5 cover=false max_uncovered_run=67 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=5 live=167 original_cover=false raw_uncovered=849 scrub=zero full_cover=false exact_preset=7 failed_preset=158 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=5 live=167 original_cover=false raw_uncovered=849 scrub=live-fill full_cover=false exact_preset=7 failed_preset=158 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=6 cover=false max_uncovered_run=70 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=6 live=153 original_cover=false raw_uncovered=1038 scrub=zero full_cover=false exact_preset=5 failed_preset=146 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=6 live=153 original_cover=false raw_uncovered=1038 scrub=live-fill full_cover=false exact_preset=5 failed_preset=146 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=7 cover=false max_uncovered_run=70 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=7 live=139 original_cover=false raw_uncovered=1373 scrub=zero full_cover=false exact_preset=5 failed_preset=132 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=7 live=139 original_cover=false raw_uncovered=1373 scrub=live-fill full_cover=false exact_preset=5 failed_preset=132 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=8 cover=false max_uncovered_run=70 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=8 live=124 original_cover=false raw_uncovered=1437 scrub=zero full_cover=false exact_preset=4 failed_preset=118 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=8 live=124 original_cover=false raw_uncovered=1437 scrub=live-fill full_cover=false exact_preset=4 failed_preset=118 verified_native_size=0
+=== RUN   TestBacklogContext144/BGL_2k.log
+    zeros3_backlog_context144_test.go:167: records=310 initial_exact_independent=124201 native_default=124201 native_codecs=map[1:310]
+    zeros3_backlog_context144_test.go:179: current_train=false initial_exact=118475 context=16384 preset=310
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=0 cover=true max_uncovered_run=11 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=0 live=310 original_cover=true raw_uncovered=11 scrub=zero full_cover=false exact_preset=299 failed_preset=11 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=0 live=310 original_cover=true raw_uncovered=11 scrub=live-fill full_cover=true exact_preset=299 failed_preset=11 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=1 cover=false max_uncovered_run=367 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=1 live=248 original_cover=false raw_uncovered=696 scrub=zero full_cover=false exact_preset=34 failed_preset=214 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=1 live=248 original_cover=false raw_uncovered=696 scrub=live-fill full_cover=false exact_preset=35 failed_preset=213 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=2 cover=false max_uncovered_run=367 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=2 live=232 original_cover=false raw_uncovered=1118 scrub=zero full_cover=false exact_preset=6 failed_preset=226 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=2 live=232 original_cover=false raw_uncovered=1118 scrub=live-fill full_cover=false exact_preset=6 failed_preset=226 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=3 cover=false max_uncovered_run=367 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=3 live=216 original_cover=false raw_uncovered=1691 scrub=zero full_cover=false exact_preset=3 failed_preset=213 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=3 live=216 original_cover=false raw_uncovered=1691 scrub=live-fill full_cover=false exact_preset=3 failed_preset=213 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=4 cover=false max_uncovered_run=367 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=4 live=200 original_cover=false raw_uncovered=1808 scrub=zero full_cover=false exact_preset=3 failed_preset=197 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=4 live=200 original_cover=false raw_uncovered=1808 scrub=live-fill full_cover=false exact_preset=3 failed_preset=197 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=5 cover=false max_uncovered_run=367 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=5 live=184 original_cover=false raw_uncovered=2046 scrub=zero full_cover=false exact_preset=1 failed_preset=183 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=5 live=184 original_cover=false raw_uncovered=2046 scrub=live-fill full_cover=false exact_preset=1 failed_preset=183 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=6 cover=false max_uncovered_run=367 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=6 live=168 original_cover=false raw_uncovered=2150 scrub=zero full_cover=false exact_preset=1 failed_preset=167 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=6 live=168 original_cover=false raw_uncovered=2150 scrub=live-fill full_cover=false exact_preset=1 failed_preset=167 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=7 cover=false max_uncovered_run=367 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=7 live=152 original_cover=false raw_uncovered=2458 scrub=zero full_cover=false exact_preset=1 failed_preset=151 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=7 live=152 original_cover=false raw_uncovered=2458 scrub=live-fill full_cover=false exact_preset=1 failed_preset=151 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=8 cover=false max_uncovered_run=367 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=8 live=136 original_cover=false raw_uncovered=2521 scrub=zero full_cover=false exact_preset=1 failed_preset=135 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=8 live=136 original_cover=false raw_uncovered=2521 scrub=live-fill full_cover=false exact_preset=1 failed_preset=135 verified_native_size=0
+    zeros3_backlog_context144_test.go:179: current_train=true initial_exact=119553 context=16384 preset=310
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=0 cover=true max_uncovered_run=0 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=0 live=310 original_cover=true raw_uncovered=0 scrub=zero full_cover=true exact_preset=310 failed_preset=0 verified_native_size=119553
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=0 live=310 original_cover=true raw_uncovered=0 scrub=live-fill full_cover=true exact_preset=310 failed_preset=0 verified_native_size=119553
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=1 cover=true max_uncovered_run=0 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=1 live=248 original_cover=true raw_uncovered=0 scrub=zero full_cover=true exact_preset=248 failed_preset=0 verified_native_size=101484
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=1 live=248 original_cover=true raw_uncovered=0 scrub=live-fill full_cover=true exact_preset=248 failed_preset=0 verified_native_size=101484
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=2 cover=false max_uncovered_run=22 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=2 live=232 original_cover=false raw_uncovered=25 scrub=zero full_cover=false exact_preset=217 failed_preset=15 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=2 live=232 original_cover=false raw_uncovered=25 scrub=live-fill full_cover=true exact_preset=217 failed_preset=15 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=3 cover=false max_uncovered_run=49 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=3 live=216 original_cover=false raw_uncovered=387 scrub=zero full_cover=false exact_preset=63 failed_preset=153 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=3 live=216 original_cover=false raw_uncovered=387 scrub=live-fill full_cover=false exact_preset=65 failed_preset=151 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=4 cover=false max_uncovered_run=163 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=4 live=200 original_cover=false raw_uncovered=718 scrub=zero full_cover=false exact_preset=30 failed_preset=170 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=4 live=200 original_cover=false raw_uncovered=718 scrub=live-fill full_cover=false exact_preset=30 failed_preset=170 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=5 cover=false max_uncovered_run=163 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=5 live=184 original_cover=false raw_uncovered=971 scrub=zero full_cover=false exact_preset=18 failed_preset=166 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=5 live=184 original_cover=false raw_uncovered=971 scrub=live-fill full_cover=false exact_preset=18 failed_preset=166 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=6 cover=false max_uncovered_run=163 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=6 live=168 original_cover=false raw_uncovered=1197 scrub=zero full_cover=false exact_preset=5 failed_preset=163 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=6 live=168 original_cover=false raw_uncovered=1197 scrub=live-fill full_cover=false exact_preset=5 failed_preset=163 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=7 cover=false max_uncovered_run=163 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=7 live=152 original_cover=false raw_uncovered=1376 scrub=zero full_cover=false exact_preset=3 failed_preset=149 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=7 live=152 original_cover=false raw_uncovered=1376 scrub=live-fill full_cover=false exact_preset=3 failed_preset=149 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=8 cover=false max_uncovered_run=163 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=8 live=136 original_cover=false raw_uncovered=1717 scrub=zero full_cover=false exact_preset=2 failed_preset=134 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=8 live=136 original_cover=false raw_uncovered=1717 scrub=live-fill full_cover=false exact_preset=2 failed_preset=134 verified_native_size=0
+=== RUN   TestBacklogContext144/Hadoop_2k.log
+    zeros3_backlog_context144_test.go:167: records=376 initial_exact_independent=165358 native_default=57048 native_codecs=map[1:1 12:1 13:1 14:375]
+    zeros3_backlog_context144_test.go:179: current_train=false initial_exact=84635 context=16384 preset=376
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=0 cover=true max_uncovered_run=14 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=0 live=376 original_cover=true raw_uncovered=14 scrub=zero full_cover=false exact_preset=370 failed_preset=6 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=0 live=376 original_cover=true raw_uncovered=14 scrub=live-fill full_cover=true exact_preset=370 failed_preset=6 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=1 cover=false max_uncovered_run=14 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=1 live=300 original_cover=false raw_uncovered=52 scrub=zero full_cover=false exact_preset=259 failed_preset=41 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=1 live=300 original_cover=false raw_uncovered=52 scrub=live-fill full_cover=true exact_preset=259 failed_preset=41 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=2 cover=false max_uncovered_run=14 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=2 live=281 original_cover=false raw_uncovered=60 scrub=zero full_cover=false exact_preset=241 failed_preset=40 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=2 live=281 original_cover=false raw_uncovered=60 scrub=live-fill full_cover=true exact_preset=241 failed_preset=40 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=3 cover=false max_uncovered_run=22 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=3 live=261 original_cover=false raw_uncovered=94 scrub=zero full_cover=false exact_preset=210 failed_preset=51 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=3 live=261 original_cover=false raw_uncovered=94 scrub=live-fill full_cover=false exact_preset=210 failed_preset=51 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=4 cover=false max_uncovered_run=22 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=4 live=242 original_cover=false raw_uncovered=100 scrub=zero full_cover=false exact_preset=188 failed_preset=54 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=4 live=242 original_cover=false raw_uncovered=100 scrub=live-fill full_cover=false exact_preset=188 failed_preset=54 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=5 cover=false max_uncovered_run=30 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=5 live=223 original_cover=false raw_uncovered=171 scrub=zero full_cover=false exact_preset=153 failed_preset=70 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=5 live=223 original_cover=false raw_uncovered=171 scrub=live-fill full_cover=false exact_preset=153 failed_preset=70 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=6 cover=false max_uncovered_run=30 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=6 live=204 original_cover=false raw_uncovered=178 scrub=zero full_cover=false exact_preset=142 failed_preset=62 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=6 live=204 original_cover=false raw_uncovered=178 scrub=live-fill full_cover=false exact_preset=142 failed_preset=62 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=7 cover=false max_uncovered_run=30 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=7 live=185 original_cover=false raw_uncovered=193 scrub=zero full_cover=false exact_preset=127 failed_preset=58 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=7 live=185 original_cover=false raw_uncovered=193 scrub=live-fill full_cover=false exact_preset=127 failed_preset=58 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=8 cover=false max_uncovered_run=30 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=8 live=165 original_cover=false raw_uncovered=240 scrub=zero full_cover=false exact_preset=108 failed_preset=57 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=8 live=165 original_cover=false raw_uncovered=240 scrub=live-fill full_cover=false exact_preset=108 failed_preset=57 verified_native_size=0
+    zeros3_backlog_context144_test.go:179: current_train=true initial_exact=86066 context=16384 preset=376
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=0 cover=true max_uncovered_run=0 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=0 live=376 original_cover=true raw_uncovered=0 scrub=zero full_cover=true exact_preset=376 failed_preset=0 verified_native_size=86066
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=0 live=376 original_cover=true raw_uncovered=0 scrub=live-fill full_cover=true exact_preset=376 failed_preset=0 verified_native_size=86066
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=1 cover=true max_uncovered_run=0 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=1 live=300 original_cover=true raw_uncovered=0 scrub=zero full_cover=true exact_preset=300 failed_preset=0 verified_native_size=75074
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=1 live=300 original_cover=true raw_uncovered=0 scrub=live-fill full_cover=true exact_preset=300 failed_preset=0 verified_native_size=75074
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=2 cover=false max_uncovered_run=10 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=2 live=281 original_cover=false raw_uncovered=10 scrub=zero full_cover=false exact_preset=266 failed_preset=15 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=2 live=281 original_cover=false raw_uncovered=10 scrub=live-fill full_cover=true exact_preset=266 failed_preset=15 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=3 cover=false max_uncovered_run=10 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=3 live=261 original_cover=false raw_uncovered=10 scrub=zero full_cover=false exact_preset=249 failed_preset=12 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=3 live=261 original_cover=false raw_uncovered=10 scrub=live-fill full_cover=true exact_preset=249 failed_preset=12 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=4 cover=false max_uncovered_run=10 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=4 live=242 original_cover=false raw_uncovered=11 scrub=zero full_cover=false exact_preset=230 failed_preset=12 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=4 live=242 original_cover=false raw_uncovered=11 scrub=live-fill full_cover=true exact_preset=230 failed_preset=12 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=5 cover=false max_uncovered_run=10 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=5 live=223 original_cover=false raw_uncovered=34 scrub=zero full_cover=false exact_preset=199 failed_preset=24 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=5 live=223 original_cover=false raw_uncovered=34 scrub=live-fill full_cover=false exact_preset=199 failed_preset=24 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=6 cover=false max_uncovered_run=12 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=6 live=204 original_cover=false raw_uncovered=36 scrub=zero full_cover=false exact_preset=182 failed_preset=22 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=6 live=204 original_cover=false raw_uncovered=36 scrub=live-fill full_cover=false exact_preset=182 failed_preset=22 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=7 cover=false max_uncovered_run=12 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=7 live=185 original_cover=false raw_uncovered=54 scrub=zero full_cover=false exact_preset=162 failed_preset=23 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=7 live=185 original_cover=false raw_uncovered=54 scrub=live-fill full_cover=false exact_preset=162 failed_preset=23 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=8 cover=false max_uncovered_run=12 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=8 live=165 original_cover=false raw_uncovered=83 scrub=zero full_cover=false exact_preset=136 failed_preset=29 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=8 live=165 original_cover=false raw_uncovered=83 scrub=live-fill full_cover=false exact_preset=136 failed_preset=29 verified_native_size=0
+=== RUN   TestBacklogContext144/Linux_2k.log
+    zeros3_backlog_context144_test.go:167: records=212 initial_exact_independent=57717 native_default=49487 native_codecs=map[1:40 12:1 14:172]
+    zeros3_backlog_context144_test.go:179: current_train=false initial_exact=66871 context=16384 preset=212
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=0 cover=true max_uncovered_run=15 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=0 live=212 original_cover=true raw_uncovered=15 scrub=zero full_cover=false exact_preset=210 failed_preset=2 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=0 live=212 original_cover=true raw_uncovered=15 scrub=live-fill full_cover=true exact_preset=210 failed_preset=2 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=1 cover=false max_uncovered_run=22 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=1 live=169 original_cover=false raw_uncovered=123 scrub=zero full_cover=false exact_preset=155 failed_preset=14 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=1 live=169 original_cover=false raw_uncovered=123 scrub=live-fill full_cover=false exact_preset=155 failed_preset=14 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=2 cover=false max_uncovered_run=22 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=2 live=158 original_cover=false raw_uncovered=123 scrub=zero full_cover=false exact_preset=147 failed_preset=11 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=2 live=158 original_cover=false raw_uncovered=123 scrub=live-fill full_cover=false exact_preset=147 failed_preset=11 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=3 cover=false max_uncovered_run=73 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=3 live=146 original_cover=false raw_uncovered=518 scrub=zero full_cover=false exact_preset=102 failed_preset=44 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=3 live=146 original_cover=false raw_uncovered=518 scrub=live-fill full_cover=false exact_preset=102 failed_preset=44 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=4 cover=false max_uncovered_run=73 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=4 live=135 original_cover=false raw_uncovered=821 scrub=zero full_cover=false exact_preset=81 failed_preset=54 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=4 live=135 original_cover=false raw_uncovered=821 scrub=live-fill full_cover=false exact_preset=81 failed_preset=54 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=5 cover=false max_uncovered_run=88 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=5 live=124 original_cover=false raw_uncovered=1324 scrub=zero full_cover=false exact_preset=66 failed_preset=58 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=5 live=124 original_cover=false raw_uncovered=1324 scrub=live-fill full_cover=false exact_preset=66 failed_preset=58 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=6 cover=false max_uncovered_run=215 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=6 live=114 original_cover=false raw_uncovered=2171 scrub=zero full_cover=false exact_preset=54 failed_preset=60 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=6 live=114 original_cover=false raw_uncovered=2171 scrub=live-fill full_cover=false exact_preset=54 failed_preset=60 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=7 cover=false max_uncovered_run=215 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=7 live=104 original_cover=false raw_uncovered=2319 scrub=zero full_cover=false exact_preset=44 failed_preset=60 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=7 live=104 original_cover=false raw_uncovered=2319 scrub=live-fill full_cover=false exact_preset=44 failed_preset=60 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=8 cover=false max_uncovered_run=794 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=8 live=93 original_cover=false raw_uncovered=2589 scrub=zero full_cover=false exact_preset=33 failed_preset=60 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=8 live=93 original_cover=false raw_uncovered=2589 scrub=live-fill full_cover=false exact_preset=33 failed_preset=60 verified_native_size=0
+    zeros3_backlog_context144_test.go:179: current_train=true initial_exact=66853 context=16384 preset=212
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=0 cover=true max_uncovered_run=0 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=0 live=212 original_cover=true raw_uncovered=0 scrub=zero full_cover=true exact_preset=212 failed_preset=0 verified_native_size=66853
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=0 live=212 original_cover=true raw_uncovered=0 scrub=live-fill full_cover=true exact_preset=212 failed_preset=0 verified_native_size=66853
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=1 cover=true max_uncovered_run=0 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=1 live=169 original_cover=true raw_uncovered=0 scrub=zero full_cover=true exact_preset=169 failed_preset=0 verified_native_size=59223
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=1 live=169 original_cover=true raw_uncovered=0 scrub=live-fill full_cover=true exact_preset=169 failed_preset=0 verified_native_size=59223
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=2 cover=false max_uncovered_run=52 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=2 live=158 original_cover=false raw_uncovered=293 scrub=zero full_cover=false exact_preset=148 failed_preset=10 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=2 live=158 original_cover=false raw_uncovered=293 scrub=live-fill full_cover=true exact_preset=148 failed_preset=10 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=3 cover=false max_uncovered_run=73 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=3 live=146 original_cover=false raw_uncovered=938 scrub=zero full_cover=false exact_preset=106 failed_preset=40 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=3 live=146 original_cover=false raw_uncovered=938 scrub=live-fill full_cover=false exact_preset=106 failed_preset=40 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=4 cover=false max_uncovered_run=73 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=4 live=135 original_cover=false raw_uncovered=1184 scrub=zero full_cover=false exact_preset=87 failed_preset=48 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=4 live=135 original_cover=false raw_uncovered=1184 scrub=live-fill full_cover=false exact_preset=87 failed_preset=48 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=5 cover=false max_uncovered_run=88 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=5 live=124 original_cover=false raw_uncovered=1872 scrub=zero full_cover=false exact_preset=62 failed_preset=62 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=5 live=124 original_cover=false raw_uncovered=1872 scrub=live-fill full_cover=false exact_preset=62 failed_preset=62 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=6 cover=false max_uncovered_run=215 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=6 live=114 original_cover=false raw_uncovered=2726 scrub=zero full_cover=false exact_preset=47 failed_preset=67 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=6 live=114 original_cover=false raw_uncovered=2726 scrub=live-fill full_cover=false exact_preset=47 failed_preset=67 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=7 cover=false max_uncovered_run=215 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=7 live=104 original_cover=false raw_uncovered=2975 scrub=zero full_cover=false exact_preset=34 failed_preset=70 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=7 live=104 original_cover=false raw_uncovered=2975 scrub=live-fill full_cover=false exact_preset=34 failed_preset=70 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=8 cover=false max_uncovered_run=794 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=8 live=93 original_cover=false raw_uncovered=3247 scrub=zero full_cover=false exact_preset=27 failed_preset=66 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=8 live=93 original_cover=false raw_uncovered=3247 scrub=live-fill full_cover=false exact_preset=27 failed_preset=66 verified_native_size=0
+=== RUN   TestBacklogContext144/OpenSSH_2k.log
+    zeros3_backlog_context144_test.go:167: records=220 initial_exact_independent=82587 native_default=42041 native_codecs=map[12:1 13:1 14:220]
+    zeros3_backlog_context144_test.go:179: current_train=false initial_exact=69212 context=16384 preset=220
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=0 cover=true max_uncovered_run=0 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=0 live=220 original_cover=true raw_uncovered=0 scrub=zero full_cover=true exact_preset=220 failed_preset=0 verified_native_size=69212
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=0 live=220 original_cover=true raw_uncovered=0 scrub=live-fill full_cover=true exact_preset=220 failed_preset=0 verified_native_size=69212
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=1 cover=false max_uncovered_run=27 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=1 live=176 original_cover=false raw_uncovered=197 scrub=zero full_cover=false exact_preset=165 failed_preset=11 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=1 live=176 original_cover=false raw_uncovered=197 scrub=live-fill full_cover=false exact_preset=165 failed_preset=11 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=2 cover=false max_uncovered_run=27 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=2 live=165 original_cover=false raw_uncovered=211 scrub=zero full_cover=false exact_preset=152 failed_preset=13 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=2 live=165 original_cover=false raw_uncovered=211 scrub=live-fill full_cover=false exact_preset=152 failed_preset=13 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=3 cover=false max_uncovered_run=38 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=3 live=153 original_cover=false raw_uncovered=399 scrub=zero full_cover=false exact_preset=133 failed_preset=20 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=3 live=153 original_cover=false raw_uncovered=399 scrub=live-fill full_cover=false exact_preset=134 failed_preset=19 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=4 cover=false max_uncovered_run=41 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=4 live=142 original_cover=false raw_uncovered=541 scrub=zero full_cover=false exact_preset=109 failed_preset=33 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=4 live=142 original_cover=false raw_uncovered=541 scrub=live-fill full_cover=false exact_preset=109 failed_preset=33 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=5 cover=false max_uncovered_run=42 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=5 live=131 original_cover=false raw_uncovered=590 scrub=zero full_cover=false exact_preset=102 failed_preset=29 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=5 live=131 original_cover=false raw_uncovered=590 scrub=live-fill full_cover=false exact_preset=102 failed_preset=29 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=6 cover=false max_uncovered_run=42 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=6 live=120 original_cover=false raw_uncovered=600 scrub=zero full_cover=false exact_preset=92 failed_preset=28 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=6 live=120 original_cover=false raw_uncovered=600 scrub=live-fill full_cover=false exact_preset=94 failed_preset=26 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=7 cover=false max_uncovered_run=42 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=7 live=109 original_cover=false raw_uncovered=614 scrub=zero full_cover=false exact_preset=83 failed_preset=26 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=7 live=109 original_cover=false raw_uncovered=614 scrub=live-fill full_cover=false exact_preset=85 failed_preset=24 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=8 cover=false max_uncovered_run=42 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=8 live=97 original_cover=false raw_uncovered=644 scrub=zero full_cover=false exact_preset=70 failed_preset=27 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=8 live=97 original_cover=false raw_uncovered=644 scrub=live-fill full_cover=false exact_preset=70 failed_preset=27 verified_native_size=0
+    zeros3_backlog_context144_test.go:179: current_train=true initial_exact=68793 context=16384 preset=220
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=0 cover=true max_uncovered_run=0 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=0 live=220 original_cover=true raw_uncovered=0 scrub=zero full_cover=true exact_preset=220 failed_preset=0 verified_native_size=68793
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=0 live=220 original_cover=true raw_uncovered=0 scrub=live-fill full_cover=true exact_preset=220 failed_preset=0 verified_native_size=68793
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=1 cover=true max_uncovered_run=0 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=1 live=176 original_cover=true raw_uncovered=0 scrub=zero full_cover=true exact_preset=176 failed_preset=0 verified_native_size=61257
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=1 live=176 original_cover=true raw_uncovered=0 scrub=live-fill full_cover=true exact_preset=176 failed_preset=0 verified_native_size=61257
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=2 cover=false max_uncovered_run=23 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=2 live=165 original_cover=false raw_uncovered=50 scrub=zero full_cover=false exact_preset=162 failed_preset=3 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=2 live=165 original_cover=false raw_uncovered=50 scrub=live-fill full_cover=false exact_preset=162 failed_preset=3 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=3 cover=false max_uncovered_run=57 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=3 live=153 original_cover=false raw_uncovered=307 scrub=zero full_cover=false exact_preset=138 failed_preset=15 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=3 live=153 original_cover=false raw_uncovered=307 scrub=live-fill full_cover=false exact_preset=139 failed_preset=14 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=4 cover=false max_uncovered_run=57 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=4 live=142 original_cover=false raw_uncovered=454 scrub=zero full_cover=false exact_preset=112 failed_preset=30 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=4 live=142 original_cover=false raw_uncovered=454 scrub=live-fill full_cover=false exact_preset=112 failed_preset=30 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=5 cover=false max_uncovered_run=57 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=5 live=131 original_cover=false raw_uncovered=459 scrub=zero full_cover=false exact_preset=103 failed_preset=28 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=5 live=131 original_cover=false raw_uncovered=459 scrub=live-fill full_cover=false exact_preset=103 failed_preset=28 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=6 cover=false max_uncovered_run=57 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=6 live=120 original_cover=false raw_uncovered=491 scrub=zero full_cover=false exact_preset=94 failed_preset=26 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=6 live=120 original_cover=false raw_uncovered=491 scrub=live-fill full_cover=false exact_preset=94 failed_preset=26 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=7 cover=false max_uncovered_run=57 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=7 live=109 original_cover=false raw_uncovered=495 scrub=zero full_cover=false exact_preset=84 failed_preset=25 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=7 live=109 original_cover=false raw_uncovered=495 scrub=live-fill full_cover=false exact_preset=84 failed_preset=25 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=8 cover=false max_uncovered_run=57 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=8 live=97 original_cover=false raw_uncovered=534 scrub=zero full_cover=false exact_preset=74 failed_preset=23 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=8 live=97 original_cover=false raw_uncovered=534 scrub=live-fill full_cover=false exact_preset=74 failed_preset=23 verified_native_size=0
+=== RUN   TestBacklogContext144/Spark_2k.log
+    zeros3_backlog_context144_test.go:167: records=192 initial_exact_independent=68044 native_default=47964 native_codecs=map[1:5 12:1 14:187]
+    zeros3_backlog_context144_test.go:179: current_train=false initial_exact=64109 context=16384 preset=192
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=0 cover=true max_uncovered_run=0 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=0 live=192 original_cover=true raw_uncovered=0 scrub=zero full_cover=true exact_preset=192 failed_preset=0 verified_native_size=64109
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=0 live=192 original_cover=true raw_uncovered=0 scrub=live-fill full_cover=true exact_preset=192 failed_preset=0 verified_native_size=64109
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=1 cover=false max_uncovered_run=15 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=1 live=153 original_cover=false raw_uncovered=39 scrub=zero full_cover=false exact_preset=150 failed_preset=3 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=1 live=153 original_cover=false raw_uncovered=39 scrub=live-fill full_cover=false exact_preset=150 failed_preset=3 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=2 cover=false max_uncovered_run=15 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=2 live=144 original_cover=false raw_uncovered=54 scrub=zero full_cover=false exact_preset=131 failed_preset=13 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=2 live=144 original_cover=false raw_uncovered=54 scrub=live-fill full_cover=false exact_preset=131 failed_preset=13 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=3 cover=false max_uncovered_run=15 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=3 live=134 original_cover=false raw_uncovered=60 scrub=zero full_cover=false exact_preset=122 failed_preset=12 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=3 live=134 original_cover=false raw_uncovered=60 scrub=live-fill full_cover=false exact_preset=122 failed_preset=12 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=4 cover=false max_uncovered_run=15 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=4 live=124 original_cover=false raw_uncovered=104 scrub=zero full_cover=false exact_preset=105 failed_preset=19 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=4 live=124 original_cover=false raw_uncovered=104 scrub=live-fill full_cover=false exact_preset=105 failed_preset=19 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=5 cover=false max_uncovered_run=15 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=5 live=114 original_cover=false raw_uncovered=117 scrub=zero full_cover=false exact_preset=92 failed_preset=22 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=5 live=114 original_cover=false raw_uncovered=117 scrub=live-fill full_cover=false exact_preset=92 failed_preset=22 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=6 cover=false max_uncovered_run=26 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=6 live=105 original_cover=false raw_uncovered=171 scrub=zero full_cover=false exact_preset=72 failed_preset=33 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=6 live=105 original_cover=false raw_uncovered=171 scrub=live-fill full_cover=false exact_preset=72 failed_preset=33 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=7 cover=false max_uncovered_run=26 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=7 live=96 original_cover=false raw_uncovered=175 scrub=zero full_cover=false exact_preset=67 failed_preset=29 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=7 live=96 original_cover=false raw_uncovered=175 scrub=live-fill full_cover=false exact_preset=67 failed_preset=29 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=8 cover=false max_uncovered_run=26 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=8 live=86 original_cover=false raw_uncovered=184 scrub=zero full_cover=false exact_preset=59 failed_preset=27 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=8 live=86 original_cover=false raw_uncovered=184 scrub=live-fill full_cover=false exact_preset=59 failed_preset=27 verified_native_size=0
+    zeros3_backlog_context144_test.go:179: current_train=true initial_exact=64027 context=16384 preset=192
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=0 cover=true max_uncovered_run=0 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=0 live=192 original_cover=true raw_uncovered=0 scrub=zero full_cover=true exact_preset=192 failed_preset=0 verified_native_size=64027
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=0 live=192 original_cover=true raw_uncovered=0 scrub=live-fill full_cover=true exact_preset=192 failed_preset=0 verified_native_size=64027
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=1 cover=true max_uncovered_run=0 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=1 live=153 original_cover=true raw_uncovered=0 scrub=zero full_cover=true exact_preset=153 failed_preset=0 verified_native_size=57376
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=1 live=153 original_cover=true raw_uncovered=0 scrub=live-fill full_cover=true exact_preset=153 failed_preset=0 verified_native_size=57376
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=2 cover=false max_uncovered_run=5 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=2 live=144 original_cover=false raw_uncovered=14 scrub=zero full_cover=false exact_preset=134 failed_preset=10 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=2 live=144 original_cover=false raw_uncovered=14 scrub=live-fill full_cover=false exact_preset=134 failed_preset=10 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=3 cover=false max_uncovered_run=5 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=3 live=134 original_cover=false raw_uncovered=14 scrub=zero full_cover=false exact_preset=125 failed_preset=9 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=3 live=134 original_cover=false raw_uncovered=14 scrub=live-fill full_cover=false exact_preset=125 failed_preset=9 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=4 cover=false max_uncovered_run=15 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=4 live=124 original_cover=false raw_uncovered=37 scrub=zero full_cover=false exact_preset=112 failed_preset=12 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=4 live=124 original_cover=false raw_uncovered=37 scrub=live-fill full_cover=false exact_preset=112 failed_preset=12 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=5 cover=false max_uncovered_run=15 short_only=true
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=5 live=114 original_cover=false raw_uncovered=70 scrub=zero full_cover=false exact_preset=96 failed_preset=18 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=5 live=114 original_cover=false raw_uncovered=70 scrub=live-fill full_cover=false exact_preset=96 failed_preset=18 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=6 cover=false max_uncovered_run=18 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=6 live=105 original_cover=false raw_uncovered=226 scrub=zero full_cover=false exact_preset=63 failed_preset=42 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=6 live=105 original_cover=false raw_uncovered=226 scrub=live-fill full_cover=false exact_preset=63 failed_preset=42 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=7 cover=false max_uncovered_run=18 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=7 live=96 original_cover=false raw_uncovered=256 scrub=zero full_cover=false exact_preset=53 failed_preset=43 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=7 live=96 original_cover=false raw_uncovered=256 scrub=live-fill full_cover=false exact_preset=53 failed_preset=43 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=8 cover=false max_uncovered_run=18 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=8 live=86 original_cover=false raw_uncovered=294 scrub=zero full_cover=false exact_preset=44 failed_preset=42 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=8 live=86 original_cover=false raw_uncovered=294 scrub=live-fill full_cover=false exact_preset=44 failed_preset=42 verified_native_size=0
+=== RUN   TestBacklogContext144/Zookeeper_2k.log
+    zeros3_backlog_context144_test.go:167: records=274 initial_exact_independent=105389 native_default=50647 native_codecs=map[12:1 13:1 14:274]
+    zeros3_backlog_context144_test.go:179: current_train=false initial_exact=76918 context=16384 preset=274
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=0 cover=true max_uncovered_run=0 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=0 live=274 original_cover=true raw_uncovered=0 scrub=zero full_cover=true exact_preset=274 failed_preset=0 verified_native_size=76918
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=0 live=274 original_cover=true raw_uncovered=0 scrub=live-fill full_cover=true exact_preset=274 failed_preset=0 verified_native_size=76918
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=1 cover=false max_uncovered_run=17 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=1 live=219 original_cover=false raw_uncovered=114 scrub=zero full_cover=false exact_preset=188 failed_preset=31 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=1 live=219 original_cover=false raw_uncovered=114 scrub=live-fill full_cover=true exact_preset=188 failed_preset=31 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=2 cover=false max_uncovered_run=28 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=2 live=205 original_cover=false raw_uncovered=232 scrub=zero full_cover=false exact_preset=124 failed_preset=81 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=2 live=205 original_cover=false raw_uncovered=232 scrub=live-fill full_cover=false exact_preset=124 failed_preset=81 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=3 cover=false max_uncovered_run=28 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=3 live=190 original_cover=false raw_uncovered=264 scrub=zero full_cover=false exact_preset=102 failed_preset=88 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=3 live=190 original_cover=false raw_uncovered=264 scrub=live-fill full_cover=true exact_preset=105 failed_preset=85 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=4 cover=false max_uncovered_run=95 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=4 live=176 original_cover=false raw_uncovered=438 scrub=zero full_cover=false exact_preset=73 failed_preset=103 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=4 live=176 original_cover=false raw_uncovered=438 scrub=live-fill full_cover=false exact_preset=75 failed_preset=101 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=5 cover=false max_uncovered_run=95 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=5 live=162 original_cover=false raw_uncovered=474 scrub=zero full_cover=false exact_preset=63 failed_preset=99 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=5 live=162 original_cover=false raw_uncovered=474 scrub=live-fill full_cover=false exact_preset=65 failed_preset=97 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=6 cover=false max_uncovered_run=95 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=6 live=149 original_cover=false raw_uncovered=543 scrub=zero full_cover=false exact_preset=54 failed_preset=95 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=6 live=149 original_cover=false raw_uncovered=543 scrub=live-fill full_cover=false exact_preset=54 failed_preset=95 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=7 cover=false max_uncovered_run=95 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=7 live=136 original_cover=false raw_uncovered=553 scrub=zero full_cover=false exact_preset=46 failed_preset=90 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=7 live=136 original_cover=false raw_uncovered=553 scrub=live-fill full_cover=false exact_preset=46 failed_preset=90 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=false epoch=8 cover=false max_uncovered_run=95 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=8 live=122 original_cover=false raw_uncovered=661 scrub=zero full_cover=false exact_preset=31 failed_preset=91 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=false epoch=8 live=122 original_cover=false raw_uncovered=661 scrub=live-fill full_cover=false exact_preset=31 failed_preset=91 verified_native_size=0
+    zeros3_backlog_context144_test.go:179: current_train=true initial_exact=76996 context=16384 preset=274
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=0 cover=true max_uncovered_run=0 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=0 live=274 original_cover=true raw_uncovered=0 scrub=zero full_cover=true exact_preset=274 failed_preset=0 verified_native_size=76996
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=0 live=274 original_cover=true raw_uncovered=0 scrub=live-fill full_cover=true exact_preset=274 failed_preset=0 verified_native_size=76996
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=1 cover=true max_uncovered_run=0 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=1 live=219 original_cover=true raw_uncovered=0 scrub=zero full_cover=true exact_preset=219 failed_preset=0 verified_native_size=67762
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=1 live=219 original_cover=true raw_uncovered=0 scrub=live-fill full_cover=true exact_preset=219 failed_preset=0 verified_native_size=67762
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=2 cover=false max_uncovered_run=28 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=2 live=205 original_cover=false raw_uncovered=72 scrub=zero full_cover=false exact_preset=177 failed_preset=28 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=2 live=205 original_cover=false raw_uncovered=72 scrub=live-fill full_cover=true exact_preset=177 failed_preset=28 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=3 cover=false max_uncovered_run=28 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=3 live=190 original_cover=false raw_uncovered=96 scrub=zero full_cover=false exact_preset=139 failed_preset=51 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=3 live=190 original_cover=false raw_uncovered=96 scrub=live-fill full_cover=false exact_preset=139 failed_preset=51 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=4 cover=false max_uncovered_run=95 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=4 live=176 original_cover=false raw_uncovered=311 scrub=zero full_cover=false exact_preset=101 failed_preset=75 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=4 live=176 original_cover=false raw_uncovered=311 scrub=live-fill full_cover=false exact_preset=101 failed_preset=75 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=5 cover=false max_uncovered_run=95 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=5 live=162 original_cover=false raw_uncovered=410 scrub=zero full_cover=false exact_preset=86 failed_preset=76 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=5 live=162 original_cover=false raw_uncovered=410 scrub=live-fill full_cover=false exact_preset=86 failed_preset=76 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=6 cover=false max_uncovered_run=95 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=6 live=149 original_cover=false raw_uncovered=451 scrub=zero full_cover=false exact_preset=79 failed_preset=70 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=6 live=149 original_cover=false raw_uncovered=451 scrub=live-fill full_cover=false exact_preset=80 failed_preset=69 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=7 cover=false max_uncovered_run=95 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=7 live=136 original_cover=false raw_uncovered=453 scrub=zero full_cover=false exact_preset=72 failed_preset=64 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=7 live=136 original_cover=false raw_uncovered=453 scrub=live-fill full_cover=false exact_preset=73 failed_preset=63 verified_native_size=0
+    zeros3_backlog_context144_test.go:202: current_train=true epoch=8 cover=false max_uncovered_run=95 short_only=false
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=8 live=122 original_cover=false raw_uncovered=633 scrub=zero full_cover=false exact_preset=39 failed_preset=83 verified_native_size=0
+    zeros3_backlog_context144_test.go:237: current_train=true epoch=8 live=122 original_cover=false raw_uncovered=633 scrub=live-fill full_cover=false exact_preset=40 failed_preset=82 verified_native_size=0
+--- PASS: TestBacklogContext144 (19.20s)
+    --- PASS: TestBacklogContext144/Apache_2k.log (3.98s)
+    --- PASS: TestBacklogContext144/HDFS_2k.log (1.87s)
+    --- PASS: TestBacklogContext144/BGL_2k.log (1.35s)
+    --- PASS: TestBacklogContext144/Hadoop_2k.log (4.02s)
+    --- PASS: TestBacklogContext144/Linux_2k.log (1.65s)
+    --- PASS: TestBacklogContext144/OpenSSH_2k.log (2.01s)
+    --- PASS: TestBacklogContext144/Spark_2k.log (1.93s)
+    --- PASS: TestBacklogContext144/Zookeeper_2k.log (2.38s)
+PASS
