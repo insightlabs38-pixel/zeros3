@@ -71,7 +71,13 @@ func TestDF148ExtentsDifferential(t *testing.T) {
 					m.write(p, off)
 				}
 				if n := bs * 40; int64(len(m.data)) >= n {
-					switch rng.IntN(4) {
+					switch rng.IntN(5) {
+					case 3: // all blocks of a map node
+						span := bs * int64(c.geo.Fanout)
+						if at := rng.Int64N(int64(len(m.data))/span+1) * span; at+span <= int64(len(m.data)) {
+							mustOK(t, w.Discard(at, span))
+							m.clear(at, span, 0)
+						}
 					case 0: // a long write
 						at = rng.Int64N(int64(len(m.data))-n+1) / bs * bs
 						write(df148Rand(rng, int(n)), at)
@@ -126,7 +132,11 @@ func TestDF148ExtentsDifferential(t *testing.T) {
 					delete(want, g)
 				}
 			}
-			mustOK(t, s.VolumeDeleteGeneration(r.Volume, 1))
+			if _, kept := want[1]; !kept { // the empty volume, unless the loop has deleted it
+				if err := s.VolumeDeleteGeneration(r.Volume, 1); err != nil && !errors.Is(err, errNoSuchVolume) {
+					t.Fatal(err)
+				}
+			}
 			mustOK(t, s.Close())
 			_, err = gcCollect(dir, true)
 			mustOK(t, err)
@@ -307,6 +317,21 @@ func TestDF148ReadsFirstFormat(t *testing.T) {
 		mustOK(t, err)
 	}
 	df140Exact(t, d, vol, want)
+	for _, gens := range [][]uint64{{13}, {5, 13}} { // a patched map alone, and over a base many patches older
+		x, base := OpenStoreT(t, t.TempDir()), uint64(0)
+		for _, g := range gens {
+			var b bytes.Buffer
+			_, err := s.VolumeBundleExport(vol, g, base, &b)
+			mustOK(t, err)
+			_, err = x.VolumeBundleImport(&b, false)
+			mustOK(t, err)
+			df140Exact(t, x, vol, map[uint64][]byte{g: want[g]})
+			base = g
+		}
+		if res, err := x.Verify(true); err != nil || !res.OK() {
+			t.Fatalf("verify: %v %+v", err, res)
+		}
+	}
 	for _, x := range []*Store{s, d} {
 		if res, err := x.Verify(true); err != nil || !res.OK() {
 			t.Fatalf("verify: %v %+v", err, res)
@@ -515,6 +540,11 @@ func TestDF148GraphAndDamage(t *testing.T) {
 	}) {
 		t.Fatalf("verify with a damaged base: %v %+v", err, res.Issues)
 	}
+	for _, i := range res.Issues {
+		if i.Subject == "chunk "+hex.EncodeToString(patch.sum[:]) {
+			t.Fatalf("the patch, which is whole, is called damaged: %+v", i)
+		}
+	}
 	rd, err := s.VolumeOpenReader(r.Volume, 0)
 	if err == nil {
 		_, err = rd.ReadAt(make([]byte, size), 0)
@@ -533,6 +563,31 @@ func TestDF148GraphAndDamage(t *testing.T) {
 		t.Fatalf("repair: %v %+v", err, st)
 	}
 	df140Exact(t, s, r.Volume, want)
+	mustOK(t, s.Close())
+
+	// A node damaged while the graph counts it is found within one turn, also in the slices only a longer turn has.
+	s = b4OpenMaint(t, dir)
+	if _, rep := df49Mark(t, s, true); !strings.HasPrefix(rep.GraphMark, "rebuild") {
+		t.Fatalf("first mark: %q", rep.GraphMark)
+	}
+	for turn = 8; turn*volAuditNodes < len(s.graph.vnodes); turn *= 2 {
+	}
+	var victim [32]byte
+	for sum := range s.graph.vnodes {
+		if binary.BigEndian.Uint32(sum[:])%uint32(turn) >= 8 {
+			victim = sum
+		}
+	}
+	s.sealSegments()
+	df140Damage(t, s, victim)
+	for i := 0; ; i++ {
+		if _, rep := df49Mark(t, s, true); rep.GraphMark != "delta" {
+			break
+		}
+		if i > turn {
+			t.Fatalf("%d marks did not read a damaged node", i)
+		}
+	}
 }
 
 // TestDF148ImportObject: a volume made from an object has its bytes, shares its chunks where the store holds them,
