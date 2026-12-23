@@ -1,0 +1,12 @@
+=== RUN   TestBacklogPQ103
+=== RUN   TestBacklogPQ103/small-lz4
+    zeros3_backlog_pq103_test.go:107: name=small-lz4 input=d0a84177389ea4b4db457ccb490043212f4bfed3188e04e85dc0192f03a72f8c recipe=57f73549a64a75c1a254431f2ec58e2acca87ebb33e481ef0f85b7e02aac532b components=9422e26fb6c904150580cc480c1abda4f732a7a98da52e7b66ac8d70b460aafb logical=10 hard=10 codecs=map[lz4-default:10] dict=false->false after_replay=false allocated=727944 allocs=1040 cpu=5.033ms wall=4.992375ms
+=== RUN   TestBacklogPQ103/small-brotli
+    zeros3_backlog_pq103_test.go:107: name=small-brotli input=a7d8a25985f615d44b6847253e311f4872ac1b51cb9658af7f12391fb61d9afb recipe=03754a4300ed3fc6772a44f4328e5abc3535c1312b69f2dd4737851ad9e6d178 components=9422e26fb6c904150580cc480c1abda4f732a7a98da52e7b66ac8d70b460aafb logical=10 hard=10 codecs=map[brotli-q6:6 brotli-q8:4] dict=false->true after_replay=true allocated=72455408 allocs=2242 cpu=147.067ms wall=137.207982ms
+=== RUN   TestBacklogPQ103/mixed
+    zeros3_backlog_pq103_test.go:107: name=mixed input=86713b97772a947b3b188ada747d8929c7565c03a2a933979b790ad753a8d598 recipe=ab8ad1871849136524127bd3eb8ad7bfd77f21149d957423f8f6a3a74e90c47e components=193cca9c7d2ffe43a291e7431bd85d9c66c92f5985ccf044d76dabfdeb5352e0 logical=120 hard=120 codecs=map[brotli-q8:48 lz4-default:72] dict=true->true after_replay=true allocated=440368920 allocs=26639 cpu=1.469971s wall=1.394185339s
+--- PASS: TestBacklogPQ103 (5.20s)
+    --- PASS: TestBacklogPQ103/small-lz4 (0.01s)
+    --- PASS: TestBacklogPQ103/small-brotli (0.24s)
+    --- PASS: TestBacklogPQ103/mixed (4.95s)
+PASS

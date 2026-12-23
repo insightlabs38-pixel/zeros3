@@ -191,3 +191,5 @@
 - Independent 101 [static/LZRC hybrid frame coding](backlog-resolution/101-static-lzrc-hybrid-program/README.md) held DF135: native actual frame incumbent, exact operations and original target bytes; small 0.07–1.34% best gains with material source decode regression. No format adoption or cumulative work.
 
 - Independent 102 [exact delta-shell price](backlog-resolution/102-fixed-delta-shell-price/README.md) held MA64-03: native exact marshal oracle and identical four-source plan/record identities, 57.2% less allocation at 4,096 pieces, unstable total planner timing; no native or cumulative change. 45 accepted independent patches plus producer library unchanged.
+
+- Independent 103 [lazy Brotli dictionary](backlog-resolution/103-lz4-dictionary-lazy/README.md) accepted MA80-02: actual Arrow-produced seven Parquet files over LogHub data; exact native recipe and reconstruction, LZ4-only cold allocation 1.070→0.431MB and no Brotli retained state. Mixed and actual Brotli initialize normally; ordinary/retire/race and compiled source identity pass. 46 accepted independent native patches plus producer library. No cumulative work.

@@ -1,0 +1,6 @@
+=== RUN   TestBacklogPQ103
+=== RUN   TestBacklogPQ103/mixed
+    zeros3_backlog_pq103_test.go:63: name=mixed input=86713b97772a947b3b188ada747d8929c7565c03a2a933979b790ad753a8d598 recipe=ab8ad1871849136524127bd3eb8ad7bfd77f21149d957423f8f6a3a74e90c47e components=193cca9c7d2ffe43a291e7431bd85d9c66c92f5985ccf044d76dabfdeb5352e0 logical=120 hard=120 codecs=map[brotli-q8:48 lz4-default:72] dict=false->true after_replay=true allocated=84944296 allocs=26485 cpu=169.633ms wall=162.996025ms
+--- PASS: TestBacklogPQ103 (0.83s)
+    --- PASS: TestBacklogPQ103/mixed (0.83s)
+PASS

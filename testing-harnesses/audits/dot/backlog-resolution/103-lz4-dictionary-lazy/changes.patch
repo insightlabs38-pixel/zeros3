@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159097,9 +159097,7 @@
+ 		}
+ 		return plain.Bytes(), rec, nil
+ 	case repPQCodecLZ4Raw:
+-		if err := hcBrotliEnsureDict(); err != nil {
+-			return nil, rec, err
+-		}
++		// LZ4 prediction and exact replay do not use the Brotli dictionary.
+ 		body, seqs, err := hcLz4z3Decode(payload, int(want), hcLz4z3Limits{MaxDecoded: int(c.lim.MaxPage)})
+ 		if err != nil {
+ 			return nil, rec, repPQcorrupt("lz4_raw page: %v", err)

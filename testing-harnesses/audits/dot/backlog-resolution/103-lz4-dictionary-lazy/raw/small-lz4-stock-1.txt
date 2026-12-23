@@ -1,0 +1,6 @@
+=== RUN   TestBacklogPQ103
+=== RUN   TestBacklogPQ103/small-lz4
+    zeros3_backlog_pq103_test.go:63: name=small-lz4 input=d0a84177389ea4b4db457ccb490043212f4bfed3188e04e85dc0192f03a72f8c recipe=57f73549a64a75c1a254431f2ec58e2acca87ebb33e481ef0f85b7e02aac532b components=9422e26fb6c904150580cc480c1abda4f732a7a98da52e7b66ac8d70b460aafb logical=10 hard=10 codecs=map[lz4-default:10] dict=false->true after_replay=true allocated=1070032 allocs=1151 cpu=2.341ms wall=1.98013ms
+--- PASS: TestBacklogPQ103 (0.00s)
+    --- PASS: TestBacklogPQ103/small-lz4 (0.00s)
+PASS

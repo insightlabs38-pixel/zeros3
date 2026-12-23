@@ -1,0 +1,6 @@
+=== RUN   TestBacklogPQ103
+=== RUN   TestBacklogPQ103/small-brotli
+    zeros3_backlog_pq103_test.go:63: name=small-brotli input=a7d8a25985f615d44b6847253e311f4872ac1b51cb9658af7f12391fb61d9afb recipe=03754a4300ed3fc6772a44f4328e5abc3535c1312b69f2dd4737851ad9e6d178 components=9422e26fb6c904150580cc480c1abda4f732a7a98da52e7b66ac8d70b460aafb logical=10 hard=10 codecs=map[brotli-q6:6 brotli-q8:4] dict=false->true after_replay=true allocated=72158368 allocs=2227 cpu=59.394ms wall=56.413546ms
+--- PASS: TestBacklogPQ103 (0.08s)
+    --- PASS: TestBacklogPQ103/small-brotli (0.08s)
+PASS

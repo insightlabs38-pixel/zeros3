@@ -1,0 +1,11 @@
+small-lz4 3495 d0a84177389ea4b4db457ccb490043212f4bfed3188e04e85dc0192f03a72f8c ['LZ4']
+large-lz4 205380 17ddf9aa6aa20748abff28cba4411ff896535c141622171696ad3e7e09361c07 ['LZ4']
+plain-lz4 199581 65f4b86ec45c9839a97236ff0fe56842beb63c754c434c7660eea684f7d9fef3 ['LZ4']
+small-brotli 2695 a7d8a25985f615d44b6847253e311f4872ac1b51cb9658af7f12391fb61d9afb ['BROTLI']
+large-brotli 119509 e6eaaa816e76a16af0e06854b262e1ff158ece5531ca0228543ab899d2e3e444 ['BROTLI']
+snappy 205398 35d3cfc6f1feb0c3dacb524fa501f2632970b013badd50bfb69906509f653576 ['SNAPPY']
+mixed 137358 86713b97772a947b3b188ada747d8929c7565c03a2a933979b790ad753a8d598 ['BROTLI', 'LZ4']
+producer 22.0.0 rows 6000
+source /workspace/scratch/59970b1bf780/zeros3-recovery/f49-measure/data/Apache_2k.log c7efa3eb686e3a96bd2f8f4457b2a7887e9cf2f3649327f1b4e87af841363ce8
+source /workspace/scratch/59970b1bf780/zeros3-recovery/f49-measure/data/HDFS_2k.log 7c967000980c086ed55fa6544ba4f05fe66d44622795e890c68caf8bbb635035
+source /workspace/scratch/59970b1bf780/zeros3-recovery/f49-measure/hold-data/Linux_2k.log b3e20bc1afe732ab1bf3ed1de4bf9c809e4194e02f7dea911d918e5342e8e173

@@ -1,0 +1,18 @@
+=== RUN   TestBacklogPQ103
+=== RUN   TestBacklogPQ103/small-lz4
+    zeros3_backlog_pq103_test.go:63: name=small-lz4 input=d0a84177389ea4b4db457ccb490043212f4bfed3188e04e85dc0192f03a72f8c recipe=57f73549a64a75c1a254431f2ec58e2acca87ebb33e481ef0f85b7e02aac532b components=9422e26fb6c904150580cc480c1abda4f732a7a98da52e7b66ac8d70b460aafb logical=10 hard=10 codecs=map[lz4-default:10] dict=false->false after_replay=false allocated=431176 allocs=1036 cpu=751µs wall=639.526µs
+=== RUN   TestBacklogPQ103/small-brotli
+    zeros3_backlog_pq103_test.go:63: name=small-brotli input=a7d8a25985f615d44b6847253e311f4872ac1b51cb9658af7f12391fb61d9afb recipe=03754a4300ed3fc6772a44f4328e5abc3535c1312b69f2dd4737851ad9e6d178 components=9422e26fb6c904150580cc480c1abda4f732a7a98da52e7b66ac8d70b460aafb logical=10 hard=10 codecs=map[brotli-q6:6 brotli-q8:4] dict=false->true after_replay=true allocated=55315304 allocs=2222 cpu=58.071ms wall=56.596662ms
+=== RUN   TestBacklogPQ103/plain-lz4
+    zeros3_backlog_pq103_test.go:63: name=plain-lz4 input=65f4b86ec45c9839a97236ff0fe56842beb63c754c434c7660eea684f7d9fef3 recipe=669a5016caef2bf3c88405cf5dc58ce527087cd514167dbaf735e0a97459e417 components=193cca9c7d2ffe43a291e7431bd85d9c66c92f5985ccf044d76dabfdeb5352e0 logical=60 hard=60 codecs=map[lz4-default:60] dict=true->true after_replay=true allocated=16237256 allocs=4742 cpu=28.611ms wall=19.310424ms
+=== RUN   TestBacklogPQ103/mixed
+    zeros3_backlog_pq103_test.go:63: name=mixed input=86713b97772a947b3b188ada747d8929c7565c03a2a933979b790ad753a8d598 recipe=ab8ad1871849136524127bd3eb8ad7bfd77f21149d957423f8f6a3a74e90c47e components=193cca9c7d2ffe43a291e7431bd85d9c66c92f5985ccf044d76dabfdeb5352e0 logical=120 hard=120 codecs=map[brotli-q8:48 lz4-default:72] dict=true->true after_replay=true allocated=84230904 allocs=26361 cpu=99.939ms wall=94.072068ms
+=== RUN   TestBacklogPQ103/snappy
+    zeros3_backlog_pq103_test.go:63: name=snappy input=35d3cfc6f1feb0c3dacb524fa501f2632970b013badd50bfb69906509f653576 recipe=129bfade07961c188b3a3ae3aec5429c42bbaabc04089afdbc04bc9c4073ed5d components=193cca9c7d2ffe43a291e7431bd85d9c66c92f5985ccf044d76dabfdeb5352e0 logical=120 hard=0 codecs=map[snappy-cpp14:2 snappy-cpp15:118] dict=true->true after_replay=true allocated=22261528 allocs=20459 cpu=16.978ms wall=15.394811ms
+--- PASS: TestBacklogPQ103 (0.40s)
+    --- PASS: TestBacklogPQ103/small-lz4 (0.00s)
+    --- PASS: TestBacklogPQ103/small-brotli (0.09s)
+    --- PASS: TestBacklogPQ103/plain-lz4 (0.05s)
+    --- PASS: TestBacklogPQ103/mixed (0.21s)
+    --- PASS: TestBacklogPQ103/snappy (0.05s)
+PASS
