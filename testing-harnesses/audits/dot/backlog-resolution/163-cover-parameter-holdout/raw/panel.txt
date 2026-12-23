@@ -1,0 +1,75 @@
+=== RUN   TestBacklogCover163
+=== RUN   TestBacklogCover163/source
+    zeros3_backlog_cover163_test.go:151: native selection wall=497.404221ms CPU=719.186ms
+=== RUN   TestBacklogCover163/source/reset
+    zeros3_backlog_cover163_test.go:220: family=source mode=reset records=32 context=0 pack=618503 train_cpu=1µs train_wall=1.032µs encode_cpu=594.731ms encode_wall=584.937451ms
+=== RUN   TestBacklogCover163/source/native-selected
+    zeros3_backlog_cover163_test.go:220: family=source mode=native-selected records=32 context=32768 pack=588379 train_cpu=2µs train_wall=5.969µs encode_cpu=1.096112s encode_wall=1.075516911s
+=== RUN   TestBacklogCover163/source/k512-d8
+    zeros3_backlog_cover163_test.go:220: family=source mode=k512-d8 records=32 context=32768 pack=594552 train_cpu=83.851ms train_wall=76.073667ms encode_cpu=732.869ms encode_wall=721.50076ms
+=== RUN   TestBacklogCover163/source/k1024-d8
+    zeros3_backlog_cover163_test.go:220: family=source mode=k1024-d8 records=32 context=32768 pack=596048 train_cpu=34.441ms train_wall=33.12932ms encode_cpu=715.725ms encode_wall=708.634406ms
+=== RUN   TestBacklogCover163/source/k2048-d8
+    zeros3_backlog_cover163_test.go:220: family=source mode=k2048-d8 records=32 context=32768 pack=595510 train_cpu=148.868ms train_wall=150.146404ms encode_cpu=1.16545s encode_wall=1.13012942s
+=== RUN   TestBacklogCover163/source/k1024-d4
+    zeros3_backlog_cover163_test.go:220: family=source mode=k1024-d4 records=32 context=32768 pack=595976 train_cpu=83.506ms train_wall=75.12002ms encode_cpu=679.139ms encode_wall=669.307197ms
+=== RUN   TestBacklogCover163/source/k2048-d12
+    zeros3_backlog_cover163_test.go:220: family=source mode=k2048-d12 records=32 context=32768 pack=598279 train_cpu=42.863ms train_wall=40.369868ms encode_cpu=1.122971s encode_wall=1.087758358s
+=== RUN   TestBacklogCover163/json
+    zeros3_backlog_cover163_test.go:151: native selection wall=215.934528ms CPU=304.239ms
+=== RUN   TestBacklogCover163/json/reset
+    zeros3_backlog_cover163_test.go:220: family=json mode=reset records=32 context=0 pack=130468 train_cpu=1µs train_wall=2.684µs encode_cpu=302.188ms encode_wall=300.29347ms
+=== RUN   TestBacklogCover163/json/native-selected
+    zeros3_backlog_cover163_test.go:220: family=json mode=native-selected records=32 context=32768 pack=87677 train_cpu=1µs train_wall=5.097µs encode_cpu=161.19ms encode_wall=159.838302ms
+=== RUN   TestBacklogCover163/json/k512-d8
+    zeros3_backlog_cover163_test.go:220: family=json mode=k512-d8 records=32 context=32768 pack=94719 train_cpu=25.804ms train_wall=25.669411ms encode_cpu=193.024ms encode_wall=191.696657ms
+=== RUN   TestBacklogCover163/json/k1024-d8
+    zeros3_backlog_cover163_test.go:220: family=json mode=k1024-d8 records=32 context=32768 pack=88773 train_cpu=28.038ms train_wall=27.662223ms encode_cpu=213.645ms encode_wall=210.809559ms
+=== RUN   TestBacklogCover163/json/k2048-d8
+    zeros3_backlog_cover163_test.go:220: family=json mode=k2048-d8 records=32 context=32768 pack=86455 train_cpu=20.338ms train_wall=20.226987ms encode_cpu=200.103ms encode_wall=198.964237ms
+=== RUN   TestBacklogCover163/json/k1024-d4
+    zeros3_backlog_cover163_test.go:220: family=json mode=k1024-d4 records=32 context=32768 pack=91728 train_cpu=21.978ms train_wall=21.86566ms encode_cpu=511.75ms encode_wall=493.864614ms
+=== RUN   TestBacklogCover163/json/k2048-d12
+    zeros3_backlog_cover163_test.go:220: family=json mode=k2048-d12 records=32 context=32768 pack=84136 train_cpu=75.981ms train_wall=75.639647ms encode_cpu=227.071ms encode_wall=216.013172ms
+=== RUN   TestBacklogCover163/elf
+    zeros3_backlog_cover163_test.go:151: native selection wall=465.813274ms CPU=721.225ms
+=== RUN   TestBacklogCover163/elf/reset
+    zeros3_backlog_cover163_test.go:220: family=elf mode=reset records=32 context=0 pack=800944 train_cpu=0s train_wall=821ns encode_cpu=738.89ms encode_wall=732.623912ms
+=== RUN   TestBacklogCover163/elf/native-selected
+    zeros3_backlog_cover163_test.go:220: family=elf mode=native-selected records=32 context=32768 pack=775503 train_cpu=1µs train_wall=4.336µs encode_cpu=1.092013s encode_wall=1.037467831s
+=== RUN   TestBacklogCover163/elf/k512-d8
+    zeros3_backlog_cover163_test.go:220: family=elf mode=k512-d8 records=32 context=32768 pack=787988 train_cpu=89.035ms train_wall=88.361045ms encode_cpu=795.365ms encode_wall=785.268996ms
+=== RUN   TestBacklogCover163/elf/k1024-d8
+    zeros3_backlog_cover163_test.go:220: family=elf mode=k1024-d8 records=32 context=32768 pack=786413 train_cpu=55.602ms train_wall=55.251832ms encode_cpu=1.307832s encode_wall=1.232502147s
+=== RUN   TestBacklogCover163/elf/k2048-d8
+    zeros3_backlog_cover163_test.go:220: family=elf mode=k2048-d8 records=32 context=32768 pack=787325 train_cpu=128.583ms train_wall=127.766563ms encode_cpu=937.293ms encode_wall=927.902555ms
+=== RUN   TestBacklogCover163/elf/k1024-d4
+    zeros3_backlog_cover163_test.go:220: family=elf mode=k1024-d4 records=32 context=32768 pack=790033 train_cpu=51.537ms train_wall=45.740151ms encode_cpu=1.114788s encode_wall=1.080713866s
+=== RUN   TestBacklogCover163/elf/k2048-d12
+    zeros3_backlog_cover163_test.go:220: family=elf mode=k2048-d12 records=32 context=32768 pack=787302 train_cpu=76.77ms train_wall=76.460716ms encode_cpu=754.691ms encode_wall=749.513448ms
+--- PASS: TestBacklogCover163 (17.63s)
+    --- PASS: TestBacklogCover163/source (7.23s)
+        --- PASS: TestBacklogCover163/source/reset (0.61s)
+        --- PASS: TestBacklogCover163/source/native-selected (1.13s)
+        --- PASS: TestBacklogCover163/source/k512-d8 (0.84s)
+        --- PASS: TestBacklogCover163/source/k1024-d8 (0.77s)
+        --- PASS: TestBacklogCover163/source/k2048-d8 (1.35s)
+        --- PASS: TestBacklogCover163/source/k1024-d4 (0.79s)
+        --- PASS: TestBacklogCover163/source/k2048-d12 (1.19s)
+    --- PASS: TestBacklogCover163/json (2.45s)
+        --- PASS: TestBacklogCover163/json/reset (0.31s)
+        --- PASS: TestBacklogCover163/json/native-selected (0.17s)
+        --- PASS: TestBacklogCover163/json/k512-d8 (0.23s)
+        --- PASS: TestBacklogCover163/json/k1024-d8 (0.25s)
+        --- PASS: TestBacklogCover163/json/k2048-d8 (0.23s)
+        --- PASS: TestBacklogCover163/json/k1024-d4 (0.54s)
+        --- PASS: TestBacklogCover163/json/k2048-d12 (0.31s)
+    --- PASS: TestBacklogCover163/elf (7.96s)
+        --- PASS: TestBacklogCover163/elf/reset (0.78s)
+        --- PASS: TestBacklogCover163/elf/native-selected (1.10s)
+        --- PASS: TestBacklogCover163/elf/k512-d8 (0.92s)
+        --- PASS: TestBacklogCover163/elf/k1024-d8 (1.37s)
+        --- PASS: TestBacklogCover163/elf/k2048-d8 (1.11s)
+        --- PASS: TestBacklogCover163/elf/k1024-d4 (1.20s)
+        --- PASS: TestBacklogCover163/elf/k2048-d12 (0.88s)
+PASS
