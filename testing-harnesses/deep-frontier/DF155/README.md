@@ -19,6 +19,7 @@ allocated bytes without the disposable plan cache. Host: 4 vCPU, ext4, Go 1.27.5
 3. **Groups by similarity.** A group starts from the pair that shares most for its size, or the packs rewritten anyway, and grows by what adds most.
 4. **A ledger** (`plan-cache/packs`): sample, sketch and rent of each pack, disposable, checksummed. Each pack is examined once, also across restarts; a
    rewritten pack takes its sketch from its sources or the staged bytes. At most 2^20 segments (15 MB) for a store.
+5. The planner charges the coming rewrite of a raw chunk by the same bar (`pendingWrite`); level on the development set.
 
 ## Held-out results (code/HOLDOUT.md, fixed before its fetch, one freeze, two interleaved runs; raw/holdout.txt)
 | | logical KB | pin | new | maintenance CPU s |

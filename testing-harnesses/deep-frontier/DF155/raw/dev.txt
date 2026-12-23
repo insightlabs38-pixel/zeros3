@@ -90,3 +90,10 @@ new small 06 packs=15159K npacks=9 cache=233K cpu=2.298 wrote=2612K merged=3 pw=
 new small quiet packs=15159K npacks=5 cache=246K cpu=0.019 wrote=0 merged=0 pw=0 passes=2 rchar=615K probe=0
 new small idle packs=15159K npacks=5 cache=246K cpu=0.001812 wrote=0 merged=0 pw=0 passes=1 rchar=149K probe=0
 ## expected and freed bytes of paid rewrites (n3)
+
+## the planner charges the later rewrite of raw chunks from a sixteenth instead of a quarter (pw): level, kept so that both use one bar
+family          arm        logKB  packKB   store    mean  cpu s  wroteKB packs w  readMB read cpu ms idle w
+small           base       68053   11600   15233   13644  31.77     9036     5.0     531         237      0
+small           n1         68053   11166   14799   13473  32.93    18353     9.0     508         241      0
+small           new        68053   11284   14914   13576  35.86    18473     9.0     520         222      0
+small           pw         68053   11182   14995   13683  33.91    18452     8.0     522         211      0

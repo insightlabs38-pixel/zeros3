@@ -154,22 +154,22 @@ import (
 //    97015    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //   117103    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
 //   131209    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   139798    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   140895    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   142034    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   143471    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   144708    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   146163    Verified decoded-window cache (B9)
-//   148936    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   150281    Windowed and estimated similarity deltas (extracted dcore)
-//   152961    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   161148    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   167420    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   169641    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   174318    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   176638    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   181385    CLI dispatch, HTTP server/startup, and main
-//   202073    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   139799    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   140896    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   142035    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   143472    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   144709    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   146164    Verified decoded-window cache (B9)
+//   148937    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   150282    Windowed and estimated similarity deltas (extracted dcore)
+//   152962    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   161149    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   167421    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   169642    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   174319    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   176639    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   181386    CLI dispatch, HTTP server/startup, and main
+//   202074    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -131863,9 +131863,10 @@ func (g *rgGraph) comp(sha [32]byte, logical, phys int64) int32 {
 
 // pendingWrite is what keeping a component still costs maintenance (DF129). Ingest stores chunks raw and a pass rewrites them
 // compressed; the planner prices a raw chunk at its compressed size, so without this a new version held as CDC looked
-// free to keep, while keeping it as a delta lets its raw pack go unread. The threshold is the pass's own.
+// free to keep, while keeping it as a delta lets its raw pack go unread. The threshold is the pass's own:
+// what saves less than archiveMinBenefit is written later, but it is written (maintRealize).
 func (g *rgGraph) pendingWrite(sha [32]byte, logical, phys int64) int64 {
-	if !rgPendingWrites || g.s == nil || g.pol.PriceCurrentStorage || float64(phys) > float64(logical)*(1-archiveMinBenefit) {
+	if !rgPendingWrites || g.s == nil || g.pol.PriceCurrentStorage || float64(phys) > float64(logical)*(1-realizeMin) {
 		return 0
 	}
 	if loc, ok := g.s.packLookup(sha); !ok || loc.codec != packCodecRaw {
@@ -137944,7 +137945,7 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "c67156612f132ac9f8c034db4aa4b6392a5e28ecb42d0b9440009b311213969a",
+	'C': "4887d97b0360177ef149f59035fe1c41e082e3d525570663ae94cf3a97e64775",
 	'D': "529a373c8787ba951f90198911d2877f9053d43ad355dd21bb616d9ceb7ebd36",
 	'E': "529a373c8787ba951f90198911d2877f9053d43ad355dd21bb616d9ceb7ebd36",
 	'F': "",
@@ -137953,8 +137954,8 @@ var rgProducerSums = map[byte]string{
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "fc01aa8ec8fa81b0809355f286f9b5221aba4200733c06fe371f20e906ebda44",
-	'P': "fc01aa8ec8fa81b0809355f286f9b5221aba4200733c06fe371f20e906ebda44",
+	'O': "26b3dab830a9d288e1f8c01db616736a96a916fe2ab74bc007bd28f572d8b706",
+	'P': "26b3dab830a9d288e1f8c01db616736a96a916fe2ab74bc007bd28f572d8b706",
 	'R': "6508ef7e0906fe946c6442b29562dd6a130e1b1aa95d9cf25cf43b482c3004ab",
 	'S': "2018e1ee46c21673fd15acdea90b79b76111a0f705b10f2738d8791d61c7efa2",
 	'Z': "",
@@ -137966,7 +137967,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "adea4f1012efbf55c175bd2f4b08cca044ba182422105695b16107b0701fec37"
+const rgProducerSource = "a8e84adb8f51bfaef56bdc0b9359e30b37af22f649450508851ddfca2738d01b"
 
 // END rgProducerSource
 
