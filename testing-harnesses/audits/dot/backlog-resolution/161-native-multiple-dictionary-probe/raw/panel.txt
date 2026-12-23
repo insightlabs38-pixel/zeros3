@@ -1,0 +1,27 @@
+=== RUN   TestBacklogMulti161
+=== RUN   TestBacklogMulti161/dev
+    zeros3_backlog_multi161_test.go:172: native_single_select wall=1.181661603s CPU=1.730929s
+    zeros3_backlog_multi161_test.go:203: histogram training=204.459897ms CPU=207.908ms group_lengths=[32 32 21 11] contexts=5
+    zeros3_backlog_multi161_test.go:233: matrix=full wall=14.342083437s CPU=14.704s encodes=576
+    zeros3_backlog_multi161_test.go:233: matrix=probe wall=3.620627683s CPU=3.737609s encodes=576
+    zeros3_backlog_multi161_test.go:312: mode=native-single mask=10 pack=1525721 native_dictionary_uses=[0 96 0 0 0 0] assignment_agreement=96/96
+    zeros3_backlog_multi161_test.go:312: mode=reset mask=1 pack=1597236 native_dictionary_uses=[96 0 0 0 0 0] assignment_agreement=96/96
+    zeros3_backlog_multi161_test.go:312: mode=oracle-open-full mask=11101 pack=1502804 native_dictionary_uses=[0 0 32 32 32 0] assignment_agreement=96/96
+    zeros3_backlog_multi161_test.go:312: mode=sample-open-full mask=1011 pack=1506860 native_dictionary_uses=[0 64 0 32 0 0] assignment_agreement=96/96
+    zeros3_backlog_multi161_test.go:312: mode=sample-probe-open-full mask=11101 pack=1502804 native_dictionary_uses=[0 0 32 32 32 0] assignment_agreement=96/96
+    zeros3_backlog_multi161_test.go:312: mode=sample-probe-open-probe mask=11101 pack=1502804 native_dictionary_uses=[0 0 32 32 32 0] assignment_agreement=96/96
+=== RUN   TestBacklogMulti161/holdout
+    zeros3_backlog_multi161_test.go:172: native_single_select wall=1.453890031s CPU=2.270796s
+    zeros3_backlog_multi161_test.go:203: histogram training=189.372766ms CPU=190.721ms group_lengths=[32 32 8 24] contexts=5
+    zeros3_backlog_multi161_test.go:233: matrix=full wall=13.529340561s CPU=13.722458s encodes=576
+    zeros3_backlog_multi161_test.go:233: matrix=probe wall=2.623237991s CPU=2.63849s encodes=576
+    zeros3_backlog_multi161_test.go:312: mode=native-single mask=10 pack=1541684 native_dictionary_uses=[0 96 0 0 0 0] assignment_agreement=96/96
+    zeros3_backlog_multi161_test.go:312: mode=reset mask=1 pack=1605639 native_dictionary_uses=[96 0 0 0 0 0] assignment_agreement=96/96
+    zeros3_backlog_multi161_test.go:312: mode=oracle-open-full mask=101101 pack=1516150 native_dictionary_uses=[0 0 32 32 0 32] assignment_agreement=96/96
+    zeros3_backlog_multi161_test.go:312: mode=sample-open-full mask=101101 pack=1516150 native_dictionary_uses=[0 0 32 32 0 32] assignment_agreement=96/96
+    zeros3_backlog_multi161_test.go:312: mode=sample-probe-open-full mask=1011 pack=1522098 native_dictionary_uses=[0 64 0 32 0 0] assignment_agreement=96/96
+    zeros3_backlog_multi161_test.go:312: mode=sample-probe-open-probe mask=1011 pack=1522098 native_dictionary_uses=[0 64 0 32 0 0] assignment_agreement=96/96
+--- PASS: TestBacklogMulti161 (38.57s)
+    --- PASS: TestBacklogMulti161/dev (20.08s)
+    --- PASS: TestBacklogMulti161/holdout (18.49s)
+PASS
