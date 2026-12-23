@@ -1,8 +1,8 @@
 # F50 state
 
-Status: active
+Status: complete (F50_COMPLETE)
 Owner token: 01cec80bf165a55f3f46184ef3dd9543
-Lease: held until 2026-12-23T07:21:30Z (renewed 2026-12-23T06:06:30Z by owner token); renewed every 45-60 min while active.
+Lease: released 2026-12-23T06:46:50Z by the owner token; renewer stopped at 2026-12-23T06:46:49Z.
 Branch: audit/f50-distributed-authority, directory testing-harnesses/audits/F50 only. Branch base 71678f1da (audit base used by F31-F49).
 Engine pin: research/next f668c4923 (DF140-DF143 COMPLETE and INTEGRATED; report-only commit over the tested tree 69051abff,
 engine blob 3d05fc612d4e227357a8d0bd4158ee6c2b34d80a; fast and authority gates pass on 69051abf per DF143 raw/gate.txt).
@@ -23,4 +23,4 @@ author/committer insightlabs38-pixel, no trailers; verified 2026-12-23T05:21:11Z
 - Input histories are not in the repo: zlib, libuv, redis, nginx, curl at raw/src-heads.txt and raw/ho/inputs-revs.txt.
 
 ## Remaining obligations
-None for F50. Follow-up is the staged path in README; IDEAS.md is not held work.
+None. Results commit 5fc466c98; this is the F50_COMPLETE commit. Follow-up is the staged path in README; IDEAS.md is not held work.
