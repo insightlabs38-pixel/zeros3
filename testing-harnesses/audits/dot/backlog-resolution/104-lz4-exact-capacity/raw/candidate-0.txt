@@ -1,0 +1,47 @@
+=== RUN   TestBacklogLZ104
+=== RUN   TestBacklogLZ104/logs-fast.lz4
+    zeros3_backlog_lz104_test.go:60: wire=e3bde56fa38b927f152c29f271b81f61b876045bab13e0122b7735009bb6708a plain=ba342e4d60eba00be25d58791469c694fd64c63e2dae4cf2723c5171e232fabb seqs=17008 decoded=504333 serialized=120102 capacity=252182 trials=66 alloc/call=253953.7 allocs/call=1.02 cpu=29.724ms wall=26.083731ms
+=== RUN   TestBacklogLZ104/logs-hc.lz4
+    zeros3_backlog_lz104_test.go:60: wire=c795cbd8b6e63ec309c1908decf6d8f0ad93af0ab77dbb07ba2b02d45db8aafd plain=ba342e4d60eba00be25d58791469c694fd64c63e2dae4cf2723c5171e232fabb seqs=21449 decoded=504333 serialized=88818 capacity=252182 trials=66 alloc/call=253952.0 allocs/call=1.00 cpu=41.083ms wall=35.699745ms
+=== RUN   TestBacklogLZ104/longliteral-fast.lz4
+    zeros3_backlog_lz104_test.go:60: wire=13d155ce55090556c7c5169ed57c463ee4b46cd647520b4343209059b08ec3de plain=014bb5beea92ee3dd237fbb9b3d4d1b731eef2bfb29b259d5ed23a8a854dfaf2 seqs=2 decoded=250000 serialized=131182 capacity=131182 trials=134 alloc/call=139265.0 allocs/call=1.01 cpu=20.576ms wall=18.582595ms
+=== RUN   TestBacklogLZ104/longliteral-hc.lz4
+    zeros3_backlog_lz104_test.go:60: wire=344b6b291184ffb9f0a72c5dd84da0bfc37bc45a63d9df2b42d1d23aa953642d plain=014bb5beea92ee3dd237fbb9b3d4d1b731eef2bfb29b259d5ed23a8a854dfaf2 seqs=3 decoded=250000 serialized=130995 capacity=130995 trials=134 alloc/call=131072.0 allocs/call=1.00 cpu=21.14ms wall=19.78485ms
+=== RUN   TestBacklogLZ104/periodic1m-fast.lz4
+    zeros3_backlog_lz104_test.go:60: wire=aa2806e3a5a62020bcec82cef6120e57ee20d5eb10a7f0d473865748e31fcf83 plain=8dc44cd6fd77c04dedb4c8f7a22dec8d30660694f3f349a5636edd9e476fa4bd seqs=2 decoded=1048576 serialized=4138 capacity=4138 trials=32 alloc/call=4864.0 allocs/call=1.00 cpu=37.076ms wall=36.456988ms
+=== RUN   TestBacklogLZ104/periodic1m-hc.lz4
+    zeros3_backlog_lz104_test.go:60: wire=aa2806e3a5a62020bcec82cef6120e57ee20d5eb10a7f0d473865748e31fcf83 plain=8dc44cd6fd77c04dedb4c8f7a22dec8d30660694f3f349a5636edd9e476fa4bd seqs=2 decoded=1048576 serialized=4138 capacity=4138 trials=32 alloc/call=4864.0 allocs/call=1.00 cpu=34.463ms wall=33.815459ms
+=== RUN   TestBacklogLZ104/random64k-fast.lz4
+    zeros3_backlog_lz104_test.go:60: wire=e1bbe6cce99e77c27a479452b1d4562dd2a1ceda074b4b28d690d92c93f97281 plain=e2d985a56a470fec832b19d380be48b9277cbab261e49c153f2ac0e9ea733343 seqs=1 decoded=65536 serialized=65794 capacity=65794 trials=300 alloc/call=73728.0 allocs/call=1.00 cpu=8.459ms wall=8.009143ms
+=== RUN   TestBacklogLZ104/random64k-hc.lz4
+    zeros3_backlog_lz104_test.go:60: wire=e1bbe6cce99e77c27a479452b1d4562dd2a1ceda074b4b28d690d92c93f97281 plain=e2d985a56a470fec832b19d380be48b9277cbab261e49c153f2ac0e9ea733343 seqs=1 decoded=65536 serialized=65794 capacity=65794 trials=300 alloc/call=73728.0 allocs/call=1.00 cpu=7.13ms wall=4.800328ms
+=== RUN   TestBacklogLZ104/repeating1m-fast.lz4
+    zeros3_backlog_lz104_test.go:60: wire=1be339c957212fd278b2f76b6dde359d3f68e2d7dd582d4ca99cfda084490fce plain=8f990ba0b577b51cf009ea049368c16bbda1b21e1b93be07a824758bb253c39b seqs=2 decoded=1048576 serialized=4122 capacity=4122 trials=32 alloc/call=4864.0 allocs/call=1.00 cpu=32.089ms wall=31.649138ms
+=== RUN   TestBacklogLZ104/repeating1m-hc.lz4
+    zeros3_backlog_lz104_test.go:60: wire=1be339c957212fd278b2f76b6dde359d3f68e2d7dd582d4ca99cfda084490fce plain=8f990ba0b577b51cf009ea049368c16bbda1b21e1b93be07a824758bb253c39b seqs=2 decoded=1048576 serialized=4122 capacity=4122 trials=32 alloc/call=4864.0 allocs/call=1.00 cpu=30.001ms wall=29.363047ms
+=== RUN   TestBacklogLZ104/source1m-fast.lz4
+    zeros3_backlog_lz104_test.go:60: wire=1919db52f1044bed9f6ca2a233203f1dd2b2ce34da5dbac81d75cd7e2c4c43c4 plain=a32e5391d7670a2e5cd8b5dff074deb4944d2acd26ecff5609529a0fca5cc9e3 seqs=96697 decoded=1048576 serialized=502571 capacity=524304 trials=32 alloc/call=532480.0 allocs/call=1.00 cpu=78.693ms wall=70.292938ms
+=== RUN   TestBacklogLZ104/source1m-hc.lz4
+    zeros3_backlog_lz104_test.go:60: wire=3c6bfd771e15c477bf82388a8fea71b268fa116821561a7c7bad1c95b5fc577a plain=a32e5391d7670a2e5cd8b5dff074deb4944d2acd26ecff5609529a0fca5cc9e3 seqs=100038 decoded=1048576 serialized=362961 capacity=524304 trials=32 alloc/call=532480.0 allocs/call=1.00 cpu=69.162ms wall=65.103453ms
+=== RUN   TestBacklogLZ104/source64k-fast.lz4
+    zeros3_backlog_lz104_test.go:60: wire=798e054900ba33b1c441708bc45c5848d1ac2e0ff4d74ed1128fca078fcd6006 plain=faac8ee03bd12d6d127047e0f100192a0e0f8d8c10ba8f12220f2d2b75757aee seqs=8424 decoded=65536 serialized=35222 capacity=49152 trials=300 alloc/call=90112.0 allocs/call=2.00 cpu=50.737ms wall=45.143711ms
+=== RUN   TestBacklogLZ104/source64k-hc.lz4
+    zeros3_backlog_lz104_test.go:60: wire=742be4f1f09d012ab86104e0e9a7885d99d532deeb2ec00bcdd47cc27bf3b1ff plain=faac8ee03bd12d6d127047e0f100192a0e0f8d8c10ba8f12220f2d2b75757aee seqs=7051 decoded=65536 serialized=28733 capacity=32784 trials=300 alloc/call=40960.4 allocs/call=1.00 cpu=31.801ms wall=30.135318ms
+=== NAME  TestBacklogLZ104
+    zeros3_backlog_lz104_test.go:75: linked wire=7f1ff3616a3888619d604bbeb528cefb630db84ca4ff536ce8afd73835cb7a70 bytes=266 cap=266
+--- PASS: TestBacklogLZ104 (0.56s)
+    --- PASS: TestBacklogLZ104/logs-fast.lz4 (0.04s)
+    --- PASS: TestBacklogLZ104/logs-hc.lz4 (0.04s)
+    --- PASS: TestBacklogLZ104/longliteral-fast.lz4 (0.02s)
+    --- PASS: TestBacklogLZ104/longliteral-hc.lz4 (0.02s)
+    --- PASS: TestBacklogLZ104/periodic1m-fast.lz4 (0.04s)
+    --- PASS: TestBacklogLZ104/periodic1m-hc.lz4 (0.04s)
+    --- PASS: TestBacklogLZ104/random64k-fast.lz4 (0.01s)
+    --- PASS: TestBacklogLZ104/random64k-hc.lz4 (0.01s)
+    --- PASS: TestBacklogLZ104/repeating1m-fast.lz4 (0.04s)
+    --- PASS: TestBacklogLZ104/repeating1m-hc.lz4 (0.04s)
+    --- PASS: TestBacklogLZ104/source1m-fast.lz4 (0.10s)
+    --- PASS: TestBacklogLZ104/source1m-hc.lz4 (0.09s)
+    --- PASS: TestBacklogLZ104/source64k-fast.lz4 (0.05s)
+    --- PASS: TestBacklogLZ104/source64k-hc.lz4 (0.03s)
+PASS

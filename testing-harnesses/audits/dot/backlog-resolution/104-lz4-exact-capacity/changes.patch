@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -151841,7 +151841,34 @@
+ 		hist = hist[len(hist)-hcLz4z3_maxOff:]
+ 	}
+ 	nh := len(hist)
+-	out := make([]byte, 0, len(plain)/2+16)
++	capacity := len(plain)/2 + 16
++	// A sparse sequence list can encode a large overlapping run in only a
++	// few bytes. Bound the sizing pass and keep the ordinary validation
++	// and byte-for-byte match proof below authoritative.
++	if len(seqs) > 0 && len(seqs) <= 64 {
++		left, n := len(plain), 0
++		for _, q := range seqs {
++			if q.Lit < 0 || q.Lit > left || q.Match < 0 || q.Match > left-q.Lit {
++				n = 0
++				break
++			}
++			left -= q.Lit + q.Match
++			n += 1 + q.Lit
++			if q.Lit >= 15 {
++				n += (q.Lit-15)/255 + 1
++			}
++			if q.Match != 0 {
++				n += 2
++				if q.Match >= hcLz4z3_minMatch+15 {
++					n += (q.Match-hcLz4z3_minMatch-15)/255 + 1
++				}
++			}
++		}
++		if left == 0 && n > 0 {
++			capacity = n
++		}
++	}
++	out := make([]byte, 0, capacity)
+ 	pos := 0
+ 	for i, s := range seqs {
+ 		last := i == len(seqs)-1
