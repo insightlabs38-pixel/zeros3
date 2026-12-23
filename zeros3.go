@@ -140783,8 +140783,9 @@ func hsBytes(b []byte) func(p []byte, off int64) error {
 // tree of such paths, offered as a whole (searchJoint). The search prices the shared segments once and every read by the pieces it meets.
 
 const (
-	hsPlanEdit = 8 << 20 // decoded edits a segment is made for; beyond, there is little to share
-	hsPlanPath = 64      // longest path offered; it restarts from its middle
+	hsPlanEdit = 8 << 20  // decoded edits a segment is made for; beyond, there is little to share
+	hsPlanPath = 64       // longest path offered; it restarts from its middle
+	hsPlanRaw  = 16 << 20 // decoded edits of a path: a whole read holds them, at up to 16 bytes per edit
 )
 
 // hsPlanMin is the smallest content stacks are offered for. Below, a joint block is as cheap to join as an edit is to state, and codes its members
@@ -140993,7 +140994,7 @@ func (p stackPath) raw() (n int64) {
 
 // grow is p with e on top; where the path is long, e is composed over the version in its middle instead.
 func (g *rgGraph) grow(p stackPath, e *hsPart, limit int) (stackPath, bool) {
-	if len(p.parts) < limit && p.raw()+e.seg.raw <= hsMaxDecoded/2 {
+	if len(p.parts) < limit && p.raw()+e.seg.raw <= hsPlanRaw {
 		return stackPath{p.base, append(slices.Clone(p.parts), e)}, true
 	}
 	return g.fold(p, e, len(p.parts)/2)
@@ -141028,7 +141029,7 @@ func (g *rgGraph) fold(p stackPath, e *hsPart, floor int) (stackPath, bool) {
 		return q, false
 	}
 	n := hsPartOf(x)
-	if n == nil || q.raw()+n.seg.raw > hsMaxDecoded/2 {
+	if n == nil || q.raw()+n.seg.raw > hsPlanRaw {
 		return q, false
 	}
 	q.parts = append(q.parts, n)

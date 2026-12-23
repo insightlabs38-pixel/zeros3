@@ -4,7 +4,7 @@ npm: newest n stable versions, tarball checked against the registry's sha512. py
 decompressed tar. debsnap: the first snapshot of each day of a month, first n days, decompressed xz, checked against that
 snapshot's Release file. gosrc: go release source tars, decompressed, sha256 from go.dev/dl.
 Writes OUT/<family>/<NN> (01 oldest) and OUT/<family>.tsv."""
-import base64, bz2, csv, gzip, hashlib, io, json, lzma, re, subprocess, sys, tarfile
+import base64, csv, fnmatch, gzip, hashlib, io, json, lzma, re, subprocess, sys, tarfile
 from pathlib import Path
 CUTOFF = "2026-12-20"
 def curl(url):
@@ -22,10 +22,10 @@ def pypi(pkg, ext, n):
     doc = json.loads(curl(f"https://pypi.org/pypi/{pkg}/json"))
     rel = sorted(((fs[0]["upload_time_iso_8601"], v, fs) for v, fs in doc["releases"].items() if fs and re.fullmatch(r"[0-9.]+", v)), reverse=True)
     for t, v, fs in rel:
-        f = next((f for f in fs if f["filename"].endswith(ext)), None)
+        f = next((f for f in fs if fnmatch.fnmatch(f["filename"], "*" + ext)), None)
         if t < CUTOFF and f:
             data = curl(f["url"]); assert hashlib.sha256(data).hexdigest() == f["digests"]["sha256"]
-            yield v, gzip.decompress(data)
+            yield v, gzip.decompress(data) if ext.endswith("gz") else data
 def debsnap(path, month, n):
     arch, month = ("debian/" + month).rsplit("/", 1)[-2:] if "/" in month else ("debian", month)
     y, m = month.split("-")
