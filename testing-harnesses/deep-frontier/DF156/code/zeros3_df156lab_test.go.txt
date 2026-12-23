@@ -1,0 +1,371 @@
+//go:build df156lab
+
+package main
+
+// DF156 lab. Copy into the repository root as zeros3_df156lab_test.go and build with -tags df156lab; run.sh does both.
+//
+// Domains are directories of one disk: sizes, bytes written and exactness carry over, availability does not.
+
+import (
+	"archive/tar"
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"math/rand/v2"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type df156Out struct{ f *os.File }
+
+func df156OpenOut(t *testing.T) *df156Out {
+	f, err := os.OpenFile(os.Getenv("LAB_OUT"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+	mustOK(t, err)
+	t.Cleanup(func() { f.Close() })
+	return &df156Out{f}
+}
+
+func (o *df156Out) row(m map[string]any) {
+	b, _ := json.Marshal(m)
+	o.f.Write(append(b, '\n'))
+}
+
+func df156CPU() float64 {
+	var u syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &u)
+	return float64(u.Utime.Nano()+u.Stime.Nano()) / 1e6
+}
+
+func df156Du(dir string) (n int64) {
+	filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
+		if err == nil && !d.IsDir() {
+			n += allocatedBytes(p)
+		}
+		return nil
+	})
+	return n
+}
+
+func df156Tar(t *testing.T, path string) map[string][]byte {
+	f, err := os.Open(path)
+	mustOK(t, err)
+	defer f.Close()
+	m := map[string][]byte{}
+	for r := tar.NewReader(f); ; {
+		h, err := r.Next()
+		if err == io.EOF {
+			return m
+		}
+		mustOK(t, err)
+		if h.Typeflag == tar.TypeReg {
+			b, err := io.ReadAll(r)
+			mustOK(t, err)
+			m[h.Name] = b
+		}
+	}
+}
+
+type df156Step struct {
+	put  map[string][]byte
+	keep int // versions kept by a prune before the pass; -1: all
+	then func(s *Store)
+}
+
+// df156History yields the steps of a workload.
+func df156History(t *testing.T) (name string, n int, step func(i int) df156Step) {
+	kind := os.Getenv("LAB_KIND")
+	r := rand.New(rand.NewPCG(156, 7))
+	noise := func(n int) []byte {
+		b := make([]byte, n)
+		for i := range b {
+			b[i] = byte(r.Uint32())
+		}
+		return b
+	}
+	switch kind {
+	case "tags", "tags-keep1":
+		tars, _ := filepath.Glob(filepath.Join(os.Getenv("LAB_TARS"), "*.tar"))
+		slices.Sort(tars)
+		prev := map[string][]byte{}
+		keep := -1
+		if kind == "tags-keep1" {
+			keep = 1
+		}
+		return filepath.Base(os.Getenv("LAB_TARS")) + map[bool]string{true: "/keep1"}[keep == 1], len(tars), func(i int) df156Step {
+			all := df156Tar(t, tars[i])
+			put := map[string][]byte{}
+			for k, b := range all {
+				if !bytes.Equal(prev[k], b) || i == 0 {
+					put[k] = b
+				}
+			}
+			prev = all
+			return df156Step{put: put, keep: keep}
+		}
+	case "log": // synthetic: many small overwrites, history pruned, nothing large
+		return "synthetic small overwrites", 20, func(i int) df156Step {
+			put := map[string][]byte{}
+			for range 3000 {
+				put[fmt.Sprintf("k%05d", r.IntN(20000))] = noise(200 + r.IntN(800))
+			}
+			return df156Step{put: put, keep: 1}
+		}
+	case "large": // synthetic: large incompressible objects
+		return "synthetic large objects", 6, func(i int) df156Step {
+			return df156Step{put: map[string][]byte{fmt.Sprint("o", i): noise(64 << 20)}, keep: -1}
+		}
+	case "volume": // synthetic: scattered page writes to a volume of 256 MiB, a published generation per step
+		var vol string
+		return "synthetic volume", 10, func(i int) df156Step {
+			return df156Step{keep: -1, then: func(s *Store) {
+				if vol == "" {
+					root, err := s.VolumeImport(bytes.NewReader(noise(64<<20)), 64<<20, VolumeGeometry{})
+					mustOK(t, err)
+					vol = root.Volume
+				}
+				sess, err := s.VolumeOpenSession(vol, 0, [16]byte{1})
+				mustOK(t, err)
+				for range 500 {
+					_, err := sess.WriteAt(noise(8192), r.Int64N(8000)*8192)
+					mustOK(t, err)
+				}
+				_, _, err = sess.Publish()
+				mustOK(t, err)
+				for range 20 {
+					_, err := sess.WriteAt(noise(8192), r.Int64N(8000)*8192)
+					mustOK(t, err)
+				}
+				mustOK(t, sess.Flush())
+				mustOK(t, sess.Close())
+			}}
+		}
+	}
+	t.Fatalf("LAB_KIND %q", kind)
+	return
+}
+
+// TestDF156LabLife builds one history once per arm in rotating order, with an online pass after each step, and reports what the
+// generations cost. Arms, all surviving the store and any two of six domains: "coded" (this engine, k up to 4), "copies" (k=1,
+// three whole copies of each metadata pack), each incremental or, with "-full", written whole every time; "packs" keeps no
+// generation (version 1). The last generation of each arm is restored from four domains and compared.
+func TestDF156LabLife(t *testing.T) {
+	out := df156OpenOut(t)
+	round := 0
+	fmt.Sscan(os.Getenv("LAB_ROUND"), &round)
+	arms := []string{"coded", "copies", "coded-full", "copies-full", "packs", "packs-aa"}
+	if v := os.Getenv("LAB_ARMS"); v != "" {
+		mustOK(t, json.Unmarshal([]byte(v), &arms))
+	}
+	for i := range arms {
+		arm := arms[(i+round)%len(arms)]
+		name, steps, step := df156History(t)
+		root := filepath.Join(t.TempDir(), "S")
+		s, err := OpenStore(root)
+		mustOK(t, err)
+		mustOK(t, s.CreateBucket("b"))
+		mustOK(t, s.Close())
+		var doms []string
+		base := t.TempDir()
+		for d := range 6 {
+			doms = append(doms, filepath.Join(base, fmt.Sprint("d", d)))
+		}
+		k := 4
+		if arm == "copies" || arm == "copies-full" {
+			k = 1
+		}
+		mustOK(t, protectInit(root, protInitOptions{K: k, M: 2, Domains: doms, SharedDevice: true}))
+		if arm == "packs" || arm == "packs-aa" {
+			conf := filepath.Join(root, protConfigName)
+			b, _ := os.ReadFile(conf)
+			mustOK(t, os.WriteFile(conf, bytes.Replace(b, []byte(`"format_version": 2`), []byte(`"format_version": 1`), 1), 0o644))
+		}
+		s = b4OpenMaint(t, root)
+		opt := defaultMaintOptions()
+		opt.RecompressRaw, opt.MaxSourcePacks = true, 0
+		var meta protMetaReport
+		var metaWritten, packWritten, metaUs, rootBytes, read int64
+		var passes, published, most int
+		var cpu0, t0 = df156CPU(), time.Now()
+		pass := func() {
+			s.protMetaFresh = arm == "coded-full" || arm == "copies-full"
+			rep, err := s.maintainOnline(context.Background(), opt)
+			mustOK(t, err)
+			if rep.Protect == nil || len(rep.Protect.Bad) != 0 {
+				t.Fatalf("%s: %+v", arm, rep.Protect)
+			}
+			passes++
+			packWritten += rep.Protect.Encoded.Written
+			if m := rep.Protect.Meta; m != nil {
+				if m.Deferred != "" {
+					t.Logf("%s: %s", arm, m.Deferred)
+				}
+				metaWritten += m.Encoded.Written
+				read += m.ReadBytes
+				metaUs += m.Micros
+				if m.Published {
+					published++
+					rootBytes = m.RootBytes
+					metaWritten += 6 * m.RootBytes
+				}
+				most, meta = max(most, m.MetaPacks), *m
+			}
+		}
+		for i := range steps {
+			st := step(i)
+			for _, key := range df132Keys(st.put) {
+				_, err := s.PutObject("b", key, st.put[key], "text/x", nil)
+				mustOK(t, err)
+			}
+			if st.then != nil {
+				st.then(s)
+			}
+			if st.keep >= 0 {
+				plan, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &st.keep})
+				mustOK(t, err)
+				mustOK(t, s.ApplyHistoryPrune(&plan))
+			}
+			pass()
+		}
+		wall, cpu := time.Since(t0), df156CPU()-cpu0
+		var packs int64
+		n := 0
+		files, err := listPackInventory(root, s.formatSnapshot().StoreFormatVersion)
+		mustOK(t, err)
+		for _, f := range files {
+			packs, n = packs+allocatedSize(f.path), n+1
+		}
+		var metaAlloc int64
+		for _, d := range doms {
+			ms, _ := filepath.Glob(filepath.Join(d, protDomainSub, "*", protMetaDir, "*"))
+			for _, p := range ms {
+				if fi, err := os.Stat(p); err == nil && !fi.IsDir() {
+					metaAlloc += allocatedBytes(p)
+				}
+			}
+		}
+		row := map[string]any{"exp": "life", "case": name, "arm": arm, "round": round, "passes": passes, "published": published, "store_packs": n, "pack_bytes": packs,
+			"meta_bytes": meta.Bytes, "meta_files": meta.Files, "meta_packs_max": most, "meta_written": metaWritten, "meta_alloc": metaAlloc, "meta_read": read, "root_bytes": rootBytes,
+			"meta_ms": float64(metaUs) / 1000, "set_written": packWritten, "domains_alloc": df156Du(base), "store_alloc": df156Du(root), "wall_ms": wall.Milliseconds(), "cpu_ms": int64(cpu)}
+		if st, err := protectStatus(root); err == nil && st.Metadata != nil {
+			row["kinds"] = st.Metadata.Covered
+		}
+		if meta.Published || meta.Seq > 0 {
+			var want map[string]string
+			if arm == "coded" {
+				want = df156State(t, s)
+			}
+			mustOK(t, s.Close())
+			dest := filepath.Join(t.TempDir(), "R")
+			c0 := df156CPU()
+			rep, vr, err := protectRestore(context.Background(), doms[1:5], "", dest)
+			if err != nil || !vr.OK() {
+				t.Fatalf("%s: %v %+v", arm, err, rep)
+			}
+			row["restore_ms"], row["restore_meta_ms"], row["restore_pack_ms"], row["restore_verify_ms"], row["restore_cpu_ms"] = rep.Ms, rep.MetaMs, rep.PackMs, rep.VerifyMs, int64(df156CPU()-c0)
+			if want != nil {
+				r, err := OpenStore(dest)
+				mustOK(t, err)
+				df156Same(t, name, want, df156State(t, r))
+				row["exact_roots"] = len(want)
+				r.Close()
+			}
+			// The existing way back: a whole copy of the stopped store, copied and verified.
+			cp := filepath.Join(t.TempDir(), "C")
+			start := time.Now()
+			mustOK(t, exec.Command("cp", "-a", root, cp).Run())
+			mustOK(t, exec.Command("sync", "-f", cp).Run())
+			row["cp_ms"] = float64(time.Since(start).Microseconds()) / 1000
+			c, err := OpenStore(cp)
+			mustOK(t, err)
+			cr, err := c.Verify(true)
+			if err != nil || !cr.OK() {
+				t.Fatal("copy does not verify")
+			}
+			c.Close()
+			row["cp_verify_ms"] = float64(time.Since(start).Microseconds()) / 1000
+			os.RemoveAll(cp)
+			os.RemoveAll(dest)
+		} else {
+			mustOK(t, s.Close())
+		}
+		out.row(row)
+		os.RemoveAll(root)
+		os.RemoveAll(base)
+	}
+}
+
+// TestDF156LabForeground: PUT latency of 8 clients (4 KiB objects, paced) while a pass runs every 500 ms: packs only (twice, A/A)
+// against generations.
+func TestDF156LabForeground(t *testing.T) {
+	out := df156OpenOut(t)
+	round := 0
+	fmt.Sscan(os.Getenv("LAB_ROUND"), &round)
+	arms := []string{"packs", "coded", "packs-aa"}
+	for i := range arms {
+		arm := arms[(i+round)%len(arms)]
+		root := filepath.Join(t.TempDir(), "S")
+		s, err := OpenStore(root)
+		mustOK(t, err)
+		mustOK(t, s.CreateBucket("b"))
+		mustOK(t, s.Close())
+		doms := df156Init(t, root, 4, 2, 2)
+		if arm != "coded" {
+			conf := filepath.Join(root, protConfigName)
+			b, _ := os.ReadFile(conf)
+			mustOK(t, os.WriteFile(conf, bytes.Replace(b, []byte(`"format_version": 2`), []byte(`"format_version": 1`), 1), 0o644))
+		}
+		s = b4OpenMaint(t, root)
+		var wg sync.WaitGroup
+		stop := time.Now().Add(8 * time.Second)
+		lat := make([][]float64, 8)
+		c0 := df156CPU()
+		for w := range 8 {
+			wg.Go(func() {
+				r := rand.New(rand.NewPCG(uint64(w), 3))
+				b := make([]byte, 4096)
+				for i := 0; time.Now().Before(stop); i++ {
+					for j := range b {
+						b[j] = byte(r.Uint32())
+					}
+					a := time.Now()
+					if _, err := s.PutObject("b", fmt.Sprintf("%d/%05d", w, i%5000), b, "x/y", nil); err != nil {
+						t.Error(err)
+						return
+					}
+					d := time.Since(a)
+					lat[w] = append(lat[w], float64(d.Microseconds())/1000)
+					time.Sleep(4*time.Millisecond - d)
+				}
+			})
+		}
+		var hold, us, metaW int64
+		n := 0
+		for time.Now().Before(stop) {
+			time.Sleep(500 * time.Millisecond)
+			rep, err := s.maintainOnline(context.Background(), b4Opts())
+			mustOK(t, err)
+			if rep.Protect != nil && rep.Protect.Meta != nil {
+				hold, us, metaW, n = max(hold, rep.Protect.Meta.HoldMicros), us+rep.Protect.Meta.Micros, metaW+rep.Protect.Meta.Encoded.Written, n+b2i(rep.Protect.Meta.Published)
+			}
+		}
+		wg.Wait()
+		all := slices.Concat(lat...)
+		slices.Sort(all)
+		q := func(p float64) float64 { return all[int(p*float64(len(all)-1))] }
+		out.row(map[string]any{"exp": "foreground", "arm": arm, "round": round, "puts": len(all), "p50_ms": q(.5), "p99_ms": q(.99), "p999_ms": q(.999), "max_ms": q(1),
+			"cpu_ms": int64(df156CPU() - c0), "generations": n, "max_hold_us": hold, "meta_ms": us / 1000, "meta_written": metaW})
+		mustOK(t, s.Close())
+		for _, d := range doms {
+			os.RemoveAll(d)
+		}
+		os.RemoveAll(root)
+	}
+}

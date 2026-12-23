@@ -1,0 +1,75 @@
+Engine blob e03b66d55548c505720e64107e51fc496607aaf1, zeros3_df156_test.go 31beac11b01e31a337e115251c204f0e33bcbbae. One process per test (code/focused.sh), three at a time; ms are wall times.
+Normal and retire-all (ZEROS3_G1_RETIRE_ALL=1):
+  normal TestDF156RestoreFromDomainsAlone rc=0 2739 ms 0 skips
+  normal TestDF156GenerationBesideWriters rc=0 6873 ms 0 skips
+  retire-all TestDF156GenerationBesideWriters rc=0 4376 ms 0 skips
+  normal TestDF156CutOrder rc=0 299 ms 0 skips
+  normal TestDF156RetentionPinsSets rc=0 289 ms 0 skips
+  retire-all TestDF156RestoreFromDomainsAlone rc=0 7503 ms 0 skips
+  retire-all TestDF156CutOrder rc=0 385 ms 0 skips
+  retire-all TestDF156RetentionPinsSets rc=0 315 ms 0 skips
+  normal TestDF156CrashCuts rc=0 1368 ms 0 skips
+  normal TestDF156IncrementalAndBounded rc=0 2107 ms 0 skips
+  normal TestDF156DamageAndRefusals rc=0 1452 ms 0 skips
+  retire-all TestDF156IncrementalAndBounded rc=0 5028 ms 0 skips
+  normal TestDF156LooseAndBodies rc=0 573 ms 0 skips
+  retire-all TestDF156CrashCuts rc=0 5104 ms 0 skips
+  retire-all TestDF156DamageAndRefusals rc=0 3276 ms 0 skips
+  retire-all TestDF156LooseAndBodies rc=0 1371 ms 0 skips
+  normal TestDF156Table rc=0 88 ms 0 skips
+  retire-all TestDF156Table rc=0 56 ms 0 skips
+  normal TestDF156OwnershipAndOldConfiguration rc=0 436 ms 0 skips
+  retire-all TestDF156OwnershipAndOldConfiguration rc=0 451 ms 0 skips
+  normal FuzzDF156Table rc=0 56 ms 0 skips
+  normal TestDF156Root rc=0 244 ms 0 skips
+  retire-all TestDF156Root rc=0 214 ms 0 skips
+  normal TestDF141Geometry rc=0 16 ms 0 skips
+  retire-all TestDF141Geometry rc=0 11 ms 0 skips
+  normal TestDF141LocalRepair rc=0 553 ms 0 skips
+  retire-all TestDF141LocalRepair rc=0 458 ms 0 skips
+  normal TestDF141Code rc=0 1294 ms 0 skips
+  normal TestDF141DomainsRebuild rc=0 319 ms 0 skips
+  retire-all TestDF141Code rc=0 1496 ms 0 skips
+  retire-all TestDF141DomainsRebuild rc=0 355 ms 0 skips
+  normal TestDF141DomainRepairAndReplacement rc=0 438 ms 0 skips
+  normal TestDF141LocalToDomains rc=0 320 ms 0 skips
+  retire-all TestDF141DomainRepairAndReplacement rc=0 485 ms 0 skips
+  normal TestDF141Refusals rc=0 372 ms 0 skips
+  retire-all TestDF141LocalToDomains rc=0 382 ms 0 skips
+  retire-all TestDF141Refusals rc=0 384 ms 0 skips
+  retire-all TestDF141Lifecycle rc=0 607 ms 0 skips
+  normal TestDF141Lifecycle rc=0 644 ms 0 skips
+  normal TestDF141LongColumns rc=0 169 ms 0 skips
+  normal TestDF141KeepsWhatIsNotCovered rc=0 900 ms 0 skips
+  retire-all TestDF141LongColumns rc=0 169 ms 0 skips
+  retire-all TestDF141KeepsWhatIsNotCovered rc=0 885 ms 0 skips
+  retire-all TestDF141CurrentPacks rc=0 1240 ms 0 skips
+  normal TestDF141RemoteAndBackup rc=0 809 ms 0 skips
+  normal TestDF141CurrentPacks rc=0 1386 ms 0 skips
+  normal TestDF141BesideAServer rc=0 2206 ms 0 skips
+  retire-all TestDF141BesideAServer rc=0 2333 ms 0 skips
+  normal TestDF141FullDisk rc=0 252 ms 0 skips
+  normal FuzzDF141SetFile rc=0 18 ms 0 skips
+  retire-all TestDF141FullDisk rc=0 296 ms 0 skips
+  normal TestDF142MoveExact rc=0 407 ms 0 skips
+  normal TestDF143HandoffCarriesLocalProtection rc=0 288 ms 0 skips
+  retire-all TestDF141RemoteAndBackup rc=0 3426 ms 0 skips
+  retire-all TestDF142MoveExact rc=0 674 ms 0 skips
+  normal TestDF143HandoffRefusesDomainProtection rc=0 352 ms 0 skips
+  normal TestDF143AppendUnderProtection rc=0 408 ms 0 skips
+  retire-all TestDF143HandoffCarriesLocalProtection rc=0 1073 ms 0 skips
+  retire-all TestDF143AppendUnderProtection rc=0 379 ms 0 skips
+  retire-all TestDF143HandoffRefusesDomainProtection rc=0 1169 ms 0 skips
+  normal TestDF143ProtectionRebuildsVolumes rc=0 244 ms 0 skips
+  retire-all TestDF143ProtectionRebuildsVolumes rc=0 275 ms 0 skips
+  normal TestDF156DomainReplaced rc=0 1045 ms 0 skips
+  retire-all TestDF156DomainReplaced rc=0 2179 ms 0 skips
+Race detector:
+  race TestDF156GenerationBesideWriters rc=0 38119 ms 0 skips
+  race TestDF156CutOrder rc=0 2371 ms 0 skips
+  race TestDF156RetentionPinsSets rc=0 2408 ms 0 skips
+  race TestDF141BesideAServer rc=0 17138 ms 0 skips
+Fuzz: FuzzDF156Table, 20 s, 2.4 million executions, no failure (decoder unchanged since).
+Repeats: GenerationBesideWriters with CutOrder, 12 of 12 passed. Total test time of the lanes above: about 75 s in both modes, 60 s race.
+
+Not run, by assignment: scripts/validate.sh fast or authority, or any blanket suite. TestDF45ProducerIdentity needs rgProducerSource from the combined tree.
