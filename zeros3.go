@@ -45843,7 +45843,8 @@ type reachabilityResult struct {
 	MultipartRootCount  int
 	SnapshotRootCount   int
 	VolumeRootCount     int        // committed volume generations (section 16z)
-	VolumeNodes         int        // distinct volume map nodes read (a graph mark: became live or dead)
+	FileTreeRootCount   int        // committed file tree generations (section 16za)
+	VolumeNodes         int        // distinct volume and file tree nodes read (a graph mark: became live or dead)
 	volumeNodesUnread   [][32]byte // volume map and chunk list nodes without a readable copy: what they name is unknown
 	JournalRootCount    int        // online maintenance: roots of the reconciled journal frames
 
@@ -47657,11 +47658,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	}
 	rep.GraphVolumeReads += gv.reads
 	res.VolumeNodes = gv.reads
-	for _, r := range vols.roots {
-		if !strings.HasSuffix(r.key, "/uncommitted") {
-			res.VolumeRootCount++
-		}
-	}
+	res.VolumeRootCount, res.FileTreeRootCount = vols.rootCounts()
 	for sum, e := range cd {
 		cnt, n := g.chunks.count(sum)
 		if cnt > 0 && n != e.n {
@@ -50365,7 +50362,8 @@ type VerifyResult struct {
 	MultipartRootCount  int `json:"multipart_root_count"`
 	SnapshotRootCount   int `json:"snapshot_root_count"`
 	VolumeRootCount     int `json:"volume_root_count,omitempty"`    // committed volume generations (section 16z)
-	VolumeNodesChecked  int `json:"volume_nodes_checked,omitempty"` // their distinct map nodes, each read and hashed
+	FileTreeRootCount   int `json:"filetree_root_count,omitempty"`  // committed file tree generations (section 16za)
+	VolumeNodesChecked  int `json:"volume_nodes_checked,omitempty"` // the distinct map nodes of both, each read and hashed
 
 	issueTracker
 
@@ -50438,7 +50436,7 @@ func (s *Store) verifyReach(deep bool) (VerifyResult, *reachabilityResult, error
 	res.HistoricalRootCount = rr.HistoricalRootCount
 	res.MultipartRootCount = rr.MultipartRootCount
 	res.SnapshotRootCount = rr.SnapshotRootCount
-	res.VolumeRootCount, res.VolumeNodesChecked = rr.VolumeRootCount, rr.VolumeNodes
+	res.VolumeRootCount, res.FileTreeRootCount, res.VolumeNodesChecked = rr.VolumeRootCount, rr.FileTreeRootCount, rr.VolumeNodes
 	res.Missing = rr.Missing
 	res.Corrupt = rr.Corrupt
 	res.Invalid = rr.Invalid
@@ -51310,7 +51308,8 @@ type GCResult struct {
 	HistoricalRootCount int `json:"historical_root_count"`
 	MultipartRootCount  int `json:"multipart_root_count"`
 	SnapshotRootCount   int `json:"snapshot_root_count"`
-	VolumeRootCount     int `json:"volume_root_count,omitempty"` // committed volume generations (section 16z)
+	VolumeRootCount     int `json:"volume_root_count,omitempty"`   // committed volume generations (section 16z)
+	FileTreeRootCount   int `json:"filetree_root_count,omitempty"` // committed file tree generations (section 16za)
 
 	LiveSetOK bool          `json:"live_set_ok"`
 	Issues    []VerifyIssue `json:"issues,omitempty"`
@@ -51394,6 +51393,7 @@ func (store *Store) gcOffline(apply bool) (GCResult, error) {
 		MultipartRootCount:  rr.MultipartRootCount,
 		SnapshotRootCount:   rr.SnapshotRootCount,
 		VolumeRootCount:     rr.VolumeRootCount,
+		FileTreeRootCount:   rr.FileTreeRootCount,
 		LiveSetOK:           rr.OK(),
 		Issues:              rr.Issues,
 		Damage:              damageClass(rr),
@@ -63053,6 +63053,9 @@ func (s *Store) summarizeTargets(rr *reachabilityResult, tg *tierTargets, res *R
 	if rr.VolumeRootCount > 0 {
 		res.RootCounts["volume"] = rr.VolumeRootCount
 	}
+	if rr.FileTreeRootCount > 0 {
+		res.RootCounts["filetree"] = rr.FileTreeRootCount
+	}
 	res.ChunksByTarget, res.LogicalBytesByTarget, res.ChunksRequested = map[string]int64{}, map[string]int64{}, map[string]int64{}
 	for t := range numTiers {
 		res.ChunksByTarget[t.String()], res.LogicalBytesByTarget[t.String()], res.ChunksRequested[t.String()] = 0, 0, 0
@@ -71655,7 +71658,7 @@ var handoffKnown = []string{
 	"FORMAT.json", "journal", "chunks", "manifests", "tmp", "snapshots", snapshotPagesDir,
 	"packs", "tiers", tierPolicyFileName, segDirName, "segments.lock", "bodies", "representations", "similarity-index",
 	rgPlanCacheDir, locRunDirName, locatorGenerationName, locatorOrdinalName, spaceBallastName,
-	volumesDir,                   // roots; their nodes and blocks are chunks (section 16z)
+	volumesDir, fileTreesDir, // roots; their nodes and blocks are chunks (sections 16z, 16za)
 	protConfigName, protLocalDir, // parity beside the packs; sets in domains are refused below (section 16j)
 }
 
@@ -74925,8 +74928,8 @@ func (s *Store) queryChunkRootMembership(own rootRef, q []string) (counts []int,
 			pairs = append(pairs, pair{j, id})
 		}
 	}
-	s.volMembership(bin, func(key string, got []int32) {
-		ref := rootRef{"volume", key}
+	s.volMembership(bin, func(kind, key string, got []int32) {
+		ref := rootRef{kind, key}
 		id, ok := ids[ref]
 		if !ok {
 			id = int32(len(ids))
@@ -89640,6 +89643,9 @@ func printVerifyHuman(w io.Writer, r VerifyResult) {
 	if r.VolumeRootCount > 0 {
 		fmt.Fprintf(w, "volumes          %d generations | %d map nodes\n", r.VolumeRootCount, r.VolumeNodesChecked)
 	}
+	if r.FileTreeRootCount > 0 {
+		fmt.Fprintf(w, "file trees       %d generations | %d map nodes (volumes' included)\n", r.FileTreeRootCount, r.VolumeNodesChecked)
+	}
 	fmt.Fprintf(w, "manifests        %d checked\n", r.ManifestsChecked)
 	fmt.Fprintf(w, "chunks           %d checked\n", r.ChunksChecked)
 	if r.PacksChecked > 0 {
@@ -90663,6 +90669,9 @@ func copyLegacyStore(source, destination string) error {
 	if vols, err := s.Volumes(); err != nil || len(vols) > 0 {
 		return errors.Join(errors.New("legacy copy requires a store without volumes (the legacy format has no root for them; use `volume export`)"), err)
 	}
+	if trees, err := s.FileTrees(); err != nil || len(trees) > 0 {
+		return errors.Join(errors.New("legacy copy requires a store without file trees (the legacy format has no root for them; use `tree export`)"), err)
+	}
 	snapshots, issues := s.scanSnapshots()
 	if hasHistory || len(s.uploads) != 0 || len(snapshots) != 0 || len(issues) != 0 {
 		return errors.New("legacy copy requires a current-only store without history, uploads or snapshots")
@@ -91611,6 +91620,9 @@ func printGCHuman(w io.Writer, r GCResult) {
 	fmt.Fprintf(w, "roots            %d current | %d historical | %d multipart | %d snapshot\n", r.CurrentRootCount, r.HistoricalRootCount, r.MultipartRootCount, r.SnapshotRootCount)
 	if r.VolumeRootCount > 0 {
 		fmt.Fprintf(w, "volumes          %d generations\n", r.VolumeRootCount)
+	}
+	if r.FileTreeRootCount > 0 {
+		fmt.Fprintf(w, "file trees       %d generations\n", r.FileTreeRootCount)
 	}
 	fmt.Fprintf(w, "live set         ok=%v\n", r.LiveSetOK)
 	fmt.Fprintf(w, "chunks           %d scanned | %d reachable | %d unreachable\n", r.ChunksScanned, r.ChunksReachable, r.ChunksUnreachable)
@@ -124743,7 +124755,7 @@ func (s *Store) authLowerFloor() (int, error) {
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
 			x != journalCompact2Feature && x != journalFoldFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
 			x != manifestPagesFeature && // and chunk list nodes (DF145)
-			x != volumeFeature // so do volume roots, which no body record concerns
+			x != volumeFeature && x != fileTreeFeature // so do volume and file tree roots, which no body record concerns
 	})
 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
 	data, err := json.MarshalIndent(f, "", "  ")
@@ -158515,7 +158527,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != journalFoldFeature && x != manifestPagesFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != journalFoldFeature && x != manifestPagesFeature {
 			return x
 		}
 	}
@@ -167807,8 +167819,9 @@ func (r *VolumeRoot) refs() []volRef {
 type volState struct {
 	mu      sync.Mutex
 	writers map[string]*VolumeWriter
-	readers map[string]int  // open readers per generation key
-	removed map[string]bool // keys removed since the live graph's last capture: a bundle import can bring back
+	trees   map[string]*FileTree // open file tree writers (section 16za)
+	readers map[string]int       // open readers per generation key
+	removed map[string]bool      // keys removed since the live graph's last capture: a bundle import can bring back
 	// a volume's generation number with other content, so the graph must not take its old references for it
 	cache volCache
 }
@@ -167824,6 +167837,7 @@ type volCache struct {
 type volCached struct {
 	node []byte
 	rows []volRow
+	ft   *ftNode // a file tree's node or run (section 16za)
 }
 
 func (c *volCache) get(sum [32]byte) (volCached, bool) {
@@ -167850,6 +167864,9 @@ func (c *volCache) putLocked(sum [32]byte, v volCached) {
 		return
 	}
 	n := int64(96 + cap(v.node) + 64*cap(v.rows))
+	if v.ft != nil {
+		n += v.ft.cost
+	}
 	if c.cur == nil || c.bytes+n > volCacheBytes/2 {
 		c.old, c.cur, c.bytes = c.cur, map[[32]byte]volCached{}, 0
 	}
@@ -167857,28 +167874,45 @@ func (c *volCache) putLocked(sum [32]byte, v volCached) {
 	c.bytes += n
 }
 
-func (s *Store) volDir(vol string) string { return filepath.Join(s.root, volumesDir, vol) }
-
-func (s *Store) volPath(vol string, gen uint64) string {
-	return filepath.Join(s.volDir(vol), fmt.Sprintf("%016x", gen)+volRootExt)
+// rootKind is one kind of typed generation roots: <dir>/<uuid>/<generation, 16 hex digits><ext>. Volumes and file
+// trees (section 16za) share the files' publication, listing, removal and capture.
+type rootKind struct {
+	dir, ext, feature string
+	none, corrupt     error
 }
 
-// volGenerations lists a volume's generation numbers in ascending order. A name that is not a generation is an
-// error: nothing else belongs there.
+var volumeKind = &rootKind{volumesDir, volRootExt, volumeFeature, errNoSuchVolume, errVolumeRoot}
+
+func (s *Store) volDir(vol string) string { return s.rootDir(volumeKind, vol) }
+
+func (s *Store) rootDir(k *rootKind, id string) string { return filepath.Join(s.root, k.dir, id) }
+
+func (s *Store) rootPath(k *rootKind, id string, gen uint64) string {
+	return filepath.Join(s.root, k.dir, id, fmt.Sprintf("%016x", gen)+k.ext)
+}
+
+func (s *Store) volPath(vol string, gen uint64) string { return s.rootPath(volumeKind, vol, gen) }
+
 func (s *Store) volGenerations(vol string) ([]uint64, error) {
-	ents, err := os.ReadDir(s.volDir(vol))
+	return s.rootGenerations(volumeKind, vol)
+}
+
+// rootGenerations lists the generation numbers of id in ascending order. A name that is not a generation is an
+// error: nothing else belongs there.
+func (s *Store) rootGenerations(k *rootKind, id string) ([]uint64, error) {
+	ents, err := os.ReadDir(s.rootDir(k, id))
 	if os.IsNotExist(err) {
-		return nil, errNoSuchVolume
+		return nil, k.none
 	}
 	if err != nil {
 		return nil, err
 	}
 	out := make([]uint64, 0, len(ents))
 	for _, e := range ents {
-		h, ok := strings.CutSuffix(e.Name(), volRootExt)
+		h, ok := strings.CutSuffix(e.Name(), k.ext)
 		g, perr := strconv.ParseUint(h, 16, 64)
 		if !ok || len(h) != 16 || perr != nil || g == 0 || strings.ToLower(h) != h || e.IsDir() {
-			return nil, fmt.Errorf("%w: unexpected entry %s/%s", errVolumeRoot, vol, e.Name())
+			return nil, fmt.Errorf("%w: unexpected entry %s/%s", k.corrupt, id, e.Name())
 		}
 		out = append(out, g)
 	}
@@ -167886,8 +167920,10 @@ func (s *Store) volGenerations(vol string) ([]uint64, error) {
 }
 
 // Volumes lists the volume IDs, sorted.
-func (s *Store) Volumes() ([]string, error) {
-	ents, err := os.ReadDir(filepath.Join(s.root, volumesDir))
+func (s *Store) Volumes() ([]string, error) { return s.rootIDs(volumeKind) }
+
+func (s *Store) rootIDs(k *rootKind) ([]string, error) {
+	ents, err := os.ReadDir(filepath.Join(s.root, k.dir))
 	if os.IsNotExist(err) {
 		return nil, nil
 	}
@@ -167897,7 +167933,7 @@ func (s *Store) Volumes() ([]string, error) {
 	var out []string
 	for _, e := range ents {
 		if !e.IsDir() || !validSnapshotUUID(e.Name()) {
-			return nil, fmt.Errorf("%w: unexpected entry %s", errVolumeRoot, e.Name())
+			return nil, fmt.Errorf("%w: unexpected entry %s", k.corrupt, e.Name())
 		}
 		out = append(out, e.Name())
 	}
@@ -167949,22 +167985,26 @@ func (s *Store) VolumeRootAt(vol string, gen uint64) (*VolumeRoot, error) {
 // sees the uncommitted state or the new root, never neither. An error after the rename leaves the outcome
 // unknown to the caller; the next open finds the old or the new head.
 func (s *Store) volPublish(r *VolumeRoot, commit func()) error {
-	if err := s.ensureFeature(volumeFeature); err != nil {
+	r.seal()
+	return s.publishRoot(volumeKind, r.Volume, r.Gen, r.raw, commit)
+}
+
+func (s *Store) publishRoot(k *rootKind, id string, gen uint64, raw []byte, commit func()) error {
+	if err := s.ensureFeature(k.feature); err != nil {
 		return err
 	}
-	r.seal()
-	dir := s.volDir(r.Volume)
+	dir := s.rootDir(k, id)
 	if _, err := os.Stat(dir); os.IsNotExist(err) {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			return err
 		}
-		if err := errors.Join(syncDir(s.root), syncDir(filepath.Join(s.root, volumesDir))); err != nil {
+		if err := errors.Join(syncDir(s.root), syncDir(filepath.Join(s.root, k.dir))); err != nil {
 			return err
 		}
 	} else if err != nil {
 		return err
 	}
-	tmp, err := s.casStage(r.raw)
+	tmp, err := s.casStage(raw)
 	if err != nil {
 		return err
 	}
@@ -167973,10 +168013,10 @@ func (s *Store) volPublish(r *VolumeRoot, commit func()) error {
 		return err
 	}
 	fireTestHook(hookVolumeRootStaged)
-	final := s.volPath(r.Volume, r.Gen)
+	final := s.rootPath(k, id, gen)
 	s.vols.mu.Lock()
 	if _, err = os.Lstat(final); err == nil {
-		err = fmt.Errorf("%w: generation %s already exists", errVolumeConflict, r.key())
+		err = fmt.Errorf("%w: generation %s already exists", errVolumeConflict, volKey(id, gen))
 	} else if os.IsNotExist(err) {
 		if err = os.Rename(tmp, final); err == nil && commit != nil {
 			commit()
@@ -168054,14 +168094,18 @@ func (s *Store) VolumeDelete(vol string) error {
 }
 
 func (s *Store) volRemove(vol string, gens []uint64, all bool) error {
+	return s.removeRoots(volumeKind, vol, gens, all)
+}
+
+func (s *Store) removeRoots(k *rootKind, vol string, gens []uint64, all bool) error {
 	if s.sharedOpen {
 		return errors.New("volume: the store is open read-only")
 	}
-	dir := s.volDir(vol)
+	dir := s.rootDir(k, vol)
 	err := func() error {
 		s.vols.mu.Lock()
 		defer s.vols.mu.Unlock()
-		if all && s.vols.writers[vol] != nil {
+		if all && (s.vols.writers[vol] != nil || s.vols.trees[vol] != nil) {
 			return fmt.Errorf("%w: %s has an open writer", errVolumeBusy, vol)
 		}
 		for _, g := range gens {
@@ -168074,8 +168118,8 @@ func (s *Store) volRemove(vol string, gens []uint64, all bool) error {
 		}
 		for _, g := range gens {
 			s.vols.removed[volKey(vol, g)] = true
-			if err := os.Remove(s.volPath(vol, g)); os.IsNotExist(err) {
-				return errNoSuchVolume
+			if err := os.Remove(s.rootPath(k, vol, g)); os.IsNotExist(err) {
+				return k.none
 			} else if err != nil {
 				return err
 			}
@@ -168094,7 +168138,7 @@ func (s *Store) volRemove(vol string, gens []uint64, all bool) error {
 	if err := os.Remove(dir); err != nil && !errors.Is(err, syscall.ENOTEMPTY) { // a bundle import may have refilled it
 		return err
 	}
-	return syncDir(filepath.Join(s.root, volumesDir))
+	return syncDir(filepath.Join(s.root, k.dir))
 }
 
 // ---- reading ------------------------------------------------------------------
@@ -169447,7 +169491,31 @@ type volCapture struct {
 type volRootRefs struct {
 	key  string // "<volume>/<generation>", or "<volume>/uncommitted"
 	refs []volRef
-	geo  volGeo
+	geo  volGeo // zero: the roots and nodes of a file tree (section 16za)
+}
+
+// kind is the root's category in reports: "volume" or "filetree".
+func (r *volRootRefs) kind() string { return r.geo.kind() }
+
+func (g volGeo) kind() string {
+	if g == (volGeo{}) {
+		return "filetree"
+	}
+	return "volume"
+}
+
+// rootCounts counts the committed roots of each kind.
+func (c *volCapture) rootCounts() (volumes, trees int) {
+	for i := range c.roots {
+		if r := &c.roots[i]; strings.HasSuffix(r.key, "/uncommitted") {
+			continue
+		} else if r.kind() == "volume" {
+			volumes++
+		} else {
+			trees++
+		}
+	}
+	return volumes, trees
 }
 
 type chunkSum struct {
@@ -169468,7 +169536,6 @@ func (s *Store) captureVolumes(known map[string]volRootRefs) *volCapture {
 	vols, err := s.Volumes()
 	if err != nil {
 		c.issues = append(c.issues, VerifyIssue{Kind: "invalid", Subject: volumesDir + "/", Detail: err.Error()})
-		return c
 	}
 	for _, vol := range vols {
 		gens, err := s.volGenerations(vol)
@@ -169518,6 +169585,7 @@ func (s *Store) captureVolumes(known map[string]volRootRefs) *volCapture {
 			c.blocks = append(c.blocks, chunkSum{sum, geo.block()})
 		}
 	}
+	s.captureFileTrees(c, known, removed)
 	slices.SortFunc(c.roots, func(a, b volRootRefs) int { return cmp.Compare(a.key, b.key) })
 	return c
 }
@@ -169527,12 +169595,23 @@ type volParsed struct {
 	nodes  []volRef
 	blocks [][32]byte
 	bs     int64
+	lens   []uint32 // a file tree's chunks: each one's length (nil: every block has bs bytes)
+}
+
+func (p *volParsed) blen(i int) int64 {
+	if p.lens != nil {
+		return int64(p.lens[i])
+	}
+	return p.bs
 }
 
 func (s *Store) volParse(ref volRef, geo volGeo, h *packHandles) (p volParsed, err error) {
 	b, err := s.volLoad(ref, h)
 	if err != nil {
 		return p, err
+	}
+	if geo == (volGeo{}) {
+		return ftParseEdges(b, ref.level)
 	}
 	p.bs = geo.block()
 	if ref.level == volRunLevel {
@@ -169612,7 +169691,7 @@ func (s *Store) volWalk(roots []volRootRefs, visit func(n *volWalkNode, p volPar
 
 // volMembership calls found for every volume root that names a digest of bin, with the values bin holds for the
 // digests it names, sorted without repeats. A node that cannot be read contributes nothing; verify reports it.
-func (s *Store) volMembership(bin *digestTable, found func(key string, got []int32)) {
+func (s *Store) volMembership(bin *digestTable, found func(kind, key string, got []int32)) {
 	c := s.captureVolumes(nil)
 	type node struct {
 		kids []volRef
@@ -169646,7 +169725,7 @@ func (s *Store) volMembership(bin *digestTable, found func(key string, got []int
 	}
 	for _, r := range c.roots {
 		if got := under(r.refs, nil); len(got) > 0 {
-			found(r.key, got)
+			found(r.kind(), r.key, got)
 		}
 	}
 }
@@ -169688,11 +169767,7 @@ func (s *Store) scanVolumes(c *volCapture, o *reachOpts, res *reachabilityResult
 			o.graph.bad = "count overflow"
 		}
 	}
-	for _, r := range c.roots {
-		if !strings.HasSuffix(r.key, "/uncommitted") {
-			res.VolumeRootCount++
-		}
-	}
+	res.VolumeRootCount, res.FileTreeRootCount = c.rootCounts()
 	var refs []chunkRef
 	s.volWalk(c.roots, func(n *volWalkNode, p volParsed, err error) {
 		res.VolumeNodes++
@@ -169705,18 +169780,18 @@ func (s *Store) scanVolumes(c *volCapture, o *reachOpts, res *reachabilityResult
 			if !errors.Is(err, errVolumeNode) {
 				res.volumeNodesUnread = append(res.volumeNodesUnread, n.ref.sum)
 			}
-			res.addIssue(kind, "volume:"+n.owner, fmt.Sprintf("map node %x: %v", n.ref.sum, err))
+			res.addIssue(kind, n.geo.kind()+":"+n.owner, fmt.Sprintf("map node %x: %v", n.ref.sum, err))
 		}
-		for _, sum := range p.blocks {
-			count(sum, p.bs)
+		for i, sum := range p.blocks {
+			count(sum, p.blen(i))
 		}
 		if g != nil {
 			g.vnodes[n.ref.sum] = volCount{refs: n.refs, ref: n.ref, geo: n.geo}
 		}
 		if o.obs != nil {
 			refs = append(refs[:0], chunkRef{SHA256: hex.EncodeToString(n.ref.sum[:]), Length: int64(n.ref.n)})
-			for _, sum := range p.blocks {
-				refs = append(refs, chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: p.bs})
+			for i, sum := range p.blocks {
+				refs = append(refs, chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: p.blen(i)})
 			}
 			o.obs(scopeCurrent, volTierBucket, "", refs)
 		}
@@ -169827,8 +169902,8 @@ func (s *Store) graphVolumes(g *liveGraph, c *volCapture, add func(sum [32]byte,
 				return nil, "chunk length"
 			}
 			root(volRootRefs{refs: ps[i].nodes, geo: e.geo}, sign)
-			for _, sum := range ps[i].blocks {
-				if !add(sum, ps[i].bs, sign, t) {
+			for j, sum := range ps[i].blocks {
+				if !add(sum, ps[i].blen(j), sign, t) {
 					return nil, "chunk length"
 				}
 			}
@@ -169851,6 +169926,22 @@ func (d *graphVolDelta) apply(g *liveGraph) {
 	}
 }
 
+// volRootRefsAt reads one committed root again, a volume's or (geo zero) a file tree's.
+func (s *Store) volRootRefsAt(id string, gen uint64, geo volGeo) (volRootRefs, error) {
+	if geo == (volGeo{}) {
+		r, err := s.FileTreeRootAt(id, gen)
+		if err != nil {
+			return volRootRefs{}, err
+		}
+		return volRootRefs{refs: r.refs()}, nil
+	}
+	r, err := s.VolumeRootAt(id, gen)
+	if err != nil {
+		return volRootRefs{}, err
+	}
+	return volRootRefs{refs: r.refs(), geo: r.geo}, nil
+}
+
 // graphVolumeSlice re-reads one rotation slice of the live roots and nodes: each root must still hold the
 // references it is counted by, and each node's children and blocks must be counted.
 func (s *Store) graphVolumeSlice(g *liveGraph, rot, slice int) (reads int, why string) {
@@ -169860,11 +169951,11 @@ func (s *Store) graphVolumeSlice(g *liveGraph, rot, slice int) (reads int, why s
 			continue
 		}
 		n, _ := strconv.ParseUint(gen, 16, 64)
-		cur, err := s.VolumeRootAt(vol, n)
-		if errors.Is(err, errNoSuchVolume) {
+		cur, err := s.volRootRefsAt(vol, n, r.geo)
+		if errors.Is(err, errNoSuchVolume) || errors.Is(err, errNoSuchFileTree) {
 			continue // deleted since the capture
 		}
-		if reads++; err != nil || !r.same(volRootRefs{refs: cur.refs(), geo: cur.geo}) {
+		if reads++; err != nil || !r.same(cur) {
 			return reads, "rotation volume root"
 		}
 	}
@@ -169884,9 +169975,9 @@ func (s *Store) graphVolumeSlice(g *liveGraph, rot, slice int) (reads int, why s
 		for _, c := range ps[i].nodes {
 			ok = ok && g.vnodes[c.sum].refs > 0
 		}
-		for _, sum := range ps[i].blocks {
+		for j, sum := range ps[i].blocks {
 			cnt, n := g.chunks.count(sum)
-			ok = ok && cnt > 0 && n == ps[i].bs
+			ok = ok && cnt > 0 && n == ps[i].blen(j)
 		}
 		if !ok {
 			log.Printf("zeros3: live graph: volume node %x is damaged or not counted exactly; rebuilding", aud[i].ref.sum[:6])
@@ -169915,7 +170006,8 @@ func (s *Store) graphAuditVolumes(g *liveGraph, c *volCapture) string {
 // children until a peer has returned it, so each round scans again. It stops when a round repairs nothing.
 func (s *Store) repairLevels(cfg repairConfig, ctx context.Context, st *repairStats) error {
 	vols, err := s.Volumes()
-	if (err != nil || len(vols) == 0) && !slices.Contains(s.formatSnapshot().Features, manifestPagesFeature) {
+	trees, terr := s.FileTrees()
+	if (err != nil || len(vols) == 0) && (terr != nil || len(trees) == 0) && !slices.Contains(s.formatSnapshot().Features, manifestPagesFeature) {
 		return nil // an unreadable listing fails the verify that follows
 	}
 	for range 2 + 64/4 {
@@ -170272,24 +170364,35 @@ func (s *Store) VolumeBundleExport(vol string, gen, base uint64, w io.Writer) (V
 	if err != nil {
 		return res, err
 	}
-	for _, c := range plan {
-		res.ChunkBytes += int64(c.length)
+	var bg uint64
+	var bc [32]byte
+	if br != nil {
+		bg, bc = br.Gen, br.commit
 	}
-	res.Chunks = int64(len(plan))
+	res.Chunks, res.ChunkBytes, res.BundleBytes, err = s.writeRootBundle(w, volBundleMagic, r.raw, bg, bc, plan)
+	return res, err
+}
+
+// writeRootBundle writes one typed root with its planned chunks in the layout above.
+func (s *Store) writeRootBundle(w io.Writer, magic string, root []byte, base uint64, baseCommit [32]byte, plan []bundleChunkDesc) (chunks, chunkBytes, written int64, err error) {
+	for _, c := range plan {
+		chunkBytes += int64(c.length)
+	}
+	chunks = int64(len(plan))
 	hw := &bundleHashWriter{w: w, h: sha256.New()}
 	hdr := make([]byte, volBundleHeader)
-	copy(hdr, volBundleMagic)
+	copy(hdr, magic)
 	binary.BigEndian.PutUint16(hdr[8:], volBundleVersion)
-	binary.BigEndian.PutUint32(hdr[12:], uint32(len(r.raw)))
-	binary.BigEndian.PutUint64(hdr[16:], uint64(len(plan)))
-	binary.BigEndian.PutUint64(hdr[24:], uint64(res.ChunkBytes))
-	if br != nil {
+	binary.BigEndian.PutUint32(hdr[12:], uint32(len(root)))
+	binary.BigEndian.PutUint64(hdr[16:], uint64(chunks))
+	binary.BigEndian.PutUint64(hdr[24:], uint64(chunkBytes))
+	if base != 0 {
 		binary.BigEndian.PutUint16(hdr[10:], volBundleDelta)
-		binary.BigEndian.PutUint64(hdr[32:], br.Gen)
-		copy(hdr[40:], br.commit[:])
+		binary.BigEndian.PutUint64(hdr[32:], base)
+		copy(hdr[40:], baseCommit[:])
 	}
-	if _, err := hw.Write(append(hdr, r.raw...)); err != nil {
-		return res, err
+	if _, err := hw.Write(append(hdr, root...)); err != nil {
+		return chunks, chunkBytes, 0, err
 	}
 	rec := make([]byte, bundleChunkHdr)
 	var stored, raw, packed int64
@@ -170303,14 +170406,13 @@ func (s *Store) VolumeBundleExport(vol string, gen, base uint64, w io.Writer) (V
 		return writeBundleChunkRecord(hw, rec, plan[i], c.payload, c.codec)
 	})
 	if err != nil {
-		return res, err
+		return chunks, chunkBytes, 0, err
 	}
 	if _, err := hw.Write(volBundleFooter(stored, raw, packed)); err != nil {
-		return res, err
+		return chunks, chunkBytes, 0, err
 	}
-	res.BundleBytes = hw.n + sha256.Size
 	_, err = w.Write(hw.h.Sum(nil))
-	return res, err
+	return chunks, chunkBytes, hw.n + sha256.Size, err
 }
 
 func volBundleFooter(stored, raw, packed int64) []byte {
@@ -170322,6 +170424,122 @@ func volBundleFooter(stored, raw, packed int64) []byte {
 	return foot
 }
 
+// rootBundle is an opened bundle of one typed root; what follows its root is still to be read.
+type rootBundle struct {
+	hr                 *bundleHashReader
+	chunks, chunkBytes uint64
+	baseGen            uint64 // 0: a full bundle
+	baseCommit         [32]byte
+}
+
+// openRootBundle reads and checks the header and returns the root's bytes, which the caller parses.
+func openRootBundle(src io.Reader, magic string) (*rootBundle, []byte, error) {
+	b := &rootBundle{hr: &bundleHashReader{r: bufio.NewReaderSize(src, 1<<20), h: sha256.New()}}
+	hdr := make([]byte, volBundleHeader)
+	if err := bundleReadFull(b.hr, hdr, "volume header"); err != nil {
+		return nil, nil, err
+	}
+	flags, rootLen := binary.BigEndian.Uint16(hdr[10:]), binary.BigEndian.Uint32(hdr[12:])
+	switch {
+	case string(hdr[:8]) != magic:
+		return nil, nil, bundleErr("bad volume bundle magic")
+	case binary.BigEndian.Uint16(hdr[8:]) != volBundleVersion:
+		return nil, nil, bundleErr("unsupported volume bundle version %d", binary.BigEndian.Uint16(hdr[8:]))
+	case flags&^volBundleDelta != 0 || rootLen > volRootMaxSize:
+		return nil, nil, bundleErr("bad volume bundle header")
+	}
+	b.chunks, b.chunkBytes, b.baseGen = binary.BigEndian.Uint64(hdr[16:]), binary.BigEndian.Uint64(hdr[24:]), binary.BigEndian.Uint64(hdr[32:])
+	b.baseCommit = [32]byte(hdr[40:72])
+	if delta := flags&volBundleDelta != 0; delta != (b.baseGen != 0) || !delta && b.baseCommit != ([32]byte{}) {
+		return nil, nil, bundleErr("bad volume bundle base")
+	}
+	raw, err := bundleReadN(b.hr, int(rootLen), "volume root")
+	return b, raw, err
+}
+
+// store reads the chunk records and the footer, verifies every byte, and makes the chunks durable, still
+// unreferenced. It returns the records in bundle order, which is ascending without repeats. The caller holds an
+// operation (beginOp) until it has published the root.
+func (b *rootBundle) store(s *Store, repaired *int64) (got []bundleChunkDesc, st *VolumeCommitStats, err error) {
+	hr := b.hr
+	st = &VolumeCommitStats{}
+	k := s.newVolSink(int64(min(b.chunkBytes, 1<<40)), st)
+	defer k.abort()
+	h := &packHandles{scratch: true}
+	defer h.close()
+	pipe := newBundleRecordPipe(func(rec *bundleRecordSlot) error {
+		got = append(got, bundleChunkDesc{rec.sum, rec.logical})
+		s.mpin(rec.sum)
+		if _, err := s.casStat(rec.sum); err == nil {
+			if _, err := s.casReadH(rec.sum, nil, h); err == nil {
+				return nil
+			}
+			*repaired++ // every copy the store holds is unreadable
+			return s.casRepairPublish(rec.sum, bytes.Clone(rec.data))
+		}
+		data := rec.data
+		if k.pack == nil && k.loose == nil {
+			data = bytes.Clone(data) // segment records are written at the next batch
+		}
+		return k.put(rec.sum, data, false)
+	})
+	defer pipe.close()
+	crec := make([]byte, bundleChunkHdr)
+	var last [32]byte
+	var stored, nraw, npacked, total int64
+	for i := uint64(0); i < b.chunks; i++ {
+		if err := bundleReadFull(hr, crec, "chunk record"); err != nil {
+			return nil, nil, pipe.fail(err)
+		}
+		sum := [32]byte(crec[:32])
+		logical, n, codec := binary.BigEndian.Uint32(crec[32:]), binary.BigEndian.Uint32(crec[36:]), crec[40]
+		if i > 0 && bytes.Compare(sum[:], last[:]) <= 0 {
+			return nil, nil, pipe.fail(bundleErr("chunk record %x is out of order", sum))
+		}
+		last = sum
+		if err := checkPackLengths(codec, n, logical); err != nil || logical > cdcMaxChunkSize {
+			return nil, nil, pipe.fail(bundleErr("chunk %x: bad lengths", sum))
+		}
+		slot, err := pipe.slot(n, logical)
+		if err != nil {
+			return nil, nil, err
+		}
+		if err := bundleReadFull(hr, slot.payload, "chunk payload"); err != nil {
+			return nil, nil, pipe.fail(err)
+		}
+		slot.sum, slot.logical, slot.codec, slot.ref = sum, logical, codec, false
+		pipe.submit(slot)
+		stored, total = stored+int64(n), total+int64(logical)
+		if codec == bundleCodecDeflate {
+			npacked++
+		} else {
+			nraw++
+		}
+	}
+	if err := pipe.flush(); err != nil {
+		return nil, nil, err
+	}
+	foot := make([]byte, 32)
+	if err := bundleReadFull(hr, foot, "footer"); err != nil {
+		return nil, nil, err
+	}
+	want := hr.h.Sum(nil)
+	sum := make([]byte, sha256.Size)
+	if err := bundleReadFull(hr.r, sum, "footer hash"); err != nil {
+		return nil, nil, err
+	}
+	if !bytes.Equal(foot, volBundleFooter(stored, nraw, npacked)) || !bytes.Equal(want, sum) || uint64(total) != b.chunkBytes {
+		return nil, nil, bundleErr("footer or whole-bundle SHA-256 mismatch")
+	}
+	if _, err := hr.r.ReadByte(); err != io.EOF {
+		return nil, nil, bundleErr("trailing bytes after the footer")
+	}
+	if err := k.flush(); err != nil {
+		return nil, nil, err
+	}
+	return got, st, nil
+}
+
 // VolumeBundleImport verifies a volume bundle and publishes its generation. A full bundle needs a store without the
 // volume; an incremental one needs its base to be the volume's head. The same generation already present is left as
 // it is. With asNew the content becomes generation 1 of a new volume (full bundles only), like a fork.
@@ -170329,32 +170547,17 @@ func (s *Store) VolumeBundleImport(src io.Reader, asNew bool) (res VolumeBundleR
 	if s.sharedOpen {
 		return res, errors.New("volume: the store is open read-only")
 	}
-	hr := &bundleHashReader{r: bufio.NewReaderSize(src, 1<<20), h: sha256.New()}
-	hdr := make([]byte, volBundleHeader)
-	if err := bundleReadFull(hr, hdr, "volume header"); err != nil {
-		return res, err
-	}
-	flags, rootLen := binary.BigEndian.Uint16(hdr[10:]), binary.BigEndian.Uint32(hdr[12:])
-	switch {
-	case string(hdr[:8]) != volBundleMagic:
-		return res, bundleErr("bad volume bundle magic")
-	case binary.BigEndian.Uint16(hdr[8:]) != volBundleVersion:
-		return res, bundleErr("unsupported volume bundle version %d", binary.BigEndian.Uint16(hdr[8:]))
-	case flags&^volBundleDelta != 0 || rootLen > volRootMaxSize:
-		return res, bundleErr("bad volume bundle header")
-	}
-	chunks, chunkBytes, baseGen := binary.BigEndian.Uint64(hdr[16:]), binary.BigEndian.Uint64(hdr[24:]), binary.BigEndian.Uint64(hdr[32:])
-	delta := flags&volBundleDelta != 0
-	raw, err := bundleReadN(hr, int(rootLen), "volume root")
+	rb, raw, err := openRootBundle(src, volBundleMagic)
 	if err != nil {
 		return res, err
 	}
+	baseGen, delta := rb.baseGen, rb.baseGen != 0
 	r, err := parseVolumeRoot(raw)
 	if err != nil {
 		return res, bundleErr("%v", err)
 	}
-	res = VolumeBundleResult{Root: r, Status: "imported", BaseGeneration: baseGen, Chunks: int64(chunks), ChunkBytes: int64(chunkBytes)}
-	if delta != (baseGen != 0) || delta && baseGen >= r.Gen || !delta && [32]byte(hdr[40:72]) != ([32]byte{}) {
+	res = VolumeBundleResult{Root: r, Status: "imported", BaseGeneration: baseGen, Chunks: int64(rb.chunks), ChunkBytes: int64(rb.chunkBytes)}
+	if delta && baseGen >= r.Gen {
 		return res, bundleErr("bad volume bundle base")
 	}
 	if delta && asNew {
@@ -170394,8 +170597,8 @@ func (s *Store) VolumeBundleImport(src io.Reader, asNew bool) (res VolumeBundleR
 				err = herr
 			} else if !delta {
 				err = fmt.Errorf("%w: the store holds generation %d; send an incremental bundle, or import as a new volume", errVolumeConflict, head.Gen)
-			} else if head.Gen != baseGen || head.commit != [32]byte(hdr[40:72]) {
-				err = fmt.Errorf("%w: the bundle's base is generation %d (%x), the store's head is %d (%x)", errVolumeConflict, baseGen, hdr[40:44], head.Gen, head.commit[:4])
+			} else if head.Gen != baseGen || head.commit != rb.baseCommit {
+				err = fmt.Errorf("%w: the bundle's base is generation %d (%x), the store's head is %d (%x)", errVolumeConflict, baseGen, rb.baseCommit[:4], head.Gen, head.commit[:4])
 			} else {
 				base = head
 			}
@@ -170408,83 +170611,11 @@ func (s *Store) VolumeBundleImport(src io.Reader, asNew bool) (res VolumeBundleR
 
 	defer s.beginOp()() // everything stored below is unreferenced until the root is published
 	defer s.maintTouch()
-	var st VolumeCommitStats
-	k := s.newVolSink(int64(min(chunkBytes, 1<<40)), &st)
-	defer k.abort()
-	var got []bundleChunkDesc
-	h := &packHandles{scratch: true}
-	defer h.close()
-	pipe := newBundleRecordPipe(func(rec *bundleRecordSlot) error {
-		got = append(got, bundleChunkDesc{rec.sum, rec.logical})
-		s.mpin(rec.sum)
-		if _, err := s.casStat(rec.sum); err == nil {
-			if _, err := s.casReadH(rec.sum, nil, h); err == nil {
-				return nil
-			}
-			res.Repaired++ // every copy the store holds is unreadable
-			return s.casRepairPublish(rec.sum, bytes.Clone(rec.data))
-		}
-		data := rec.data
-		if k.pack == nil && k.loose == nil {
-			data = bytes.Clone(data) // segment records are written at the next batch
-		}
-		return k.put(rec.sum, data, false)
-	})
-	defer pipe.close()
-	crec := make([]byte, bundleChunkHdr)
-	var last [32]byte
-	var stored, nraw, npacked, total int64
-	for i := uint64(0); i < chunks; i++ {
-		if err := bundleReadFull(hr, crec, "chunk record"); err != nil {
-			return res, pipe.fail(err)
-		}
-		sum := [32]byte(crec[:32])
-		logical, n, codec := binary.BigEndian.Uint32(crec[32:]), binary.BigEndian.Uint32(crec[36:]), crec[40]
-		if i > 0 && bytes.Compare(sum[:], last[:]) <= 0 {
-			return res, pipe.fail(bundleErr("chunk record %x is out of order", sum))
-		}
-		last = sum
-		if err := checkPackLengths(codec, n, logical); err != nil || logical > cdcMaxChunkSize {
-			return res, pipe.fail(bundleErr("chunk %x: bad lengths", sum))
-		}
-		slot, err := pipe.slot(n, logical)
-		if err != nil {
-			return res, err
-		}
-		if err := bundleReadFull(hr, slot.payload, "chunk payload"); err != nil {
-			return res, pipe.fail(err)
-		}
-		slot.sum, slot.logical, slot.codec, slot.ref = sum, logical, codec, false
-		pipe.submit(slot)
-		stored, total = stored+int64(n), total+int64(logical)
-		if codec == bundleCodecDeflate {
-			npacked++
-		} else {
-			nraw++
-		}
-	}
-	if err := pipe.flush(); err != nil {
+	got, st, err := rb.store(s, &res.Repaired)
+	if err != nil {
 		return res, err
 	}
-	foot := make([]byte, 32)
-	if err := bundleReadFull(hr, foot, "footer"); err != nil {
-		return res, err
-	}
-	want := hr.h.Sum(nil)
-	sum := make([]byte, sha256.Size)
-	if err := bundleReadFull(hr.r, sum, "footer hash"); err != nil {
-		return res, err
-	}
-	if !bytes.Equal(foot, volBundleFooter(stored, nraw, npacked)) || !bytes.Equal(want, sum) || uint64(total) != chunkBytes {
-		return res, bundleErr("footer or whole-bundle SHA-256 mismatch")
-	}
-	if _, err := hr.r.ReadByte(); err != io.EOF {
-		return res, bundleErr("trailing bytes after the footer")
-	}
-	res.BundleBytes = hr.n + sha256.Size
-	if err := k.flush(); err != nil {
-		return res, err
-	}
+	res.BundleBytes = rb.hr.n + sha256.Size
 	need, err := s.volNeeds(r, base)
 	if err != nil {
 		return res, bundleErr("the bundle does not hold its generation: %v", err)
@@ -170865,6 +170996,4582 @@ func openSnapshotView(dir string) (*Store, func()) {
 }
 
 // =============================================================================
+// 16za. Native file trees: a writable file system map over CAS chunks (DF150)
+//
+// A file tree is a directory tree of regular files, directories, symbolic and
+// hard links with immutable generations. It is not a bucket: a path is not an
+// object key, nothing in the S3 namespace or in a volume names a file, and a
+// write to one never shows in another. File data are ordinary CAS chunks, so
+// the bytes, and only the bytes, are shared with objects, volumes and other
+// trees.
+//
+// Map. One ordered map holds the whole tree, as Btrfs keeps a subvolume. A key
+// is an inode number, a kind and the rest, so all of one inode lies together:
+//
+//	inode   number | 1               type, mode, link count, owner, size, mtime, parent, link target
+//	entry   number | 2 | name        a directory's entry: the child's type and inode number
+//	extent  number | 3 | end offset  where the bytes that end there are: inline, or a range of a chunk
+//
+// Names are entries, not identities: a rename changes two rows, whatever is
+// below, and a file keeps its inode number through renames, links and content
+// changes. Numbers are never used twice in a tree and its forks. An extent is
+// keyed by its end, so the first row at or after offset+1 is the one that holds
+// the offset. What no extent covers is a hole and reads as zeros.
+//
+// Nodes. The map is a tree of immutable nodes, each a CAS chunk named by its
+// SHA-256. Node boundaries follow from the keys (a hash decides after which row
+// a node ends), so equal maps have equal trees whatever their history was, and
+// a change rewrites the nodes it touches and the path above them. As with
+// volumes, a small commit stores its rows as one sorted overlay run; runs merge
+// by size and are folded into the tree when that is cheap or past
+// ftOverlayBytes. A row without a value in a run deletes the key.
+//
+// File data. Written ranges are staged in memory and stored by a flush or a
+// commit. A range is cut by the content-defined chunker of objects, so a file
+// written from the start has exactly the chunks a PUT of its bytes has. An
+// overwrite adds an extent and leaves the rest of the old chunks in use (a
+// "bookend" in Btrfs). Pieces next to a written range that are partial, were
+// not ended by a content-defined cut, or are shorter than the least chunk are
+// joined to it when they are no longer than it is: their number stays
+// logarithmic, and a log written in small commits ends in whole chunks. Files of at most
+// ftInlineMax bytes are kept in their extent row. A chunk of zeros becomes a hole.
+//
+// Generations. filetrees/<uuid>/<generation>.zft is one generation: a small
+// framed file naming the tree node and the runs. It is written once, with
+// everything it names already durable; its rename is the commit point, and the
+// greatest number is the head. Generations, forks, readers, retention,
+// reachability and maintenance work as those of volumes (section 16z), which
+// this section shares code with.
+//
+// Writer. One FileTree is open per tree. Its operations act on the working state
+// at once and in order, for every handle and reader of that FileTree; Commit
+// (or a handle's Sync) makes all of them durable as one generation. A crash
+// leaves the last committed one, never a part of a change. There is no
+// durability per file or per call.
+//
+// Unlinked but open. A handle holds its inode, not its path. A file whose last
+// name is gone stays readable and writable through open handles; its rows move
+// from the map to memory, so no generation contains it, and its chunks stay live
+// until the last handle closes. After a crash it is gone.
+//
+// Not supported, and refused or absent rather than approximated: devices, sockets
+// and FIFOs, extended attributes and ACLs, access and change times, preallocation
+// (written zeros may become holes), byte-range locks, and any permission check:
+// modes and owners are recorded, not enforced. A path is taken literally: a
+// symbolic link in the middle of one is not followed.
+// =============================================================================
+
+const (
+	fileTreesDir    = "filetrees"
+	fileTreeFeature = "filetrees"
+	ftRootExt       = ".zft"
+	ftRootMagic     = "ZS3FTREE"
+	ftRootVersion   = 1
+	ftNodeMagic     = "ZFN1"
+	ftNodeHeader    = 12
+	ftRootIno       = 1
+	ftMaxFile       = int64(1) << 50
+	ftMaxBytes      = int64(1) << 62 // sizes of all files of a tree
+	ftMaxName       = 255
+	ftMaxTarget     = 4095
+	ftMaxInline     = 4 << 10 // the format's bound; ftInlineMax is the writer's
+	ftMaxLevel      = 40
+
+	ftKindInode  = 1
+	ftKindEntry  = 2
+	ftKindExtent = 3
+
+	ftFile = 1
+	ftDir  = 2
+	ftLink = 3
+
+	ftInline  = 0 // extent flags
+	ftChunk   = 1
+	ftChunkOp = 3 // the chunk ends where the written range ended, not at a content-defined cut
+)
+
+// Bounds; variables so that tests and the lab can move them. Nodes and runs must fit a chunk.
+var (
+	ftInlineMax    = int64(2 << 10)   // largest file kept in its extent row
+	ftNodeMin      = 4 << 10          // key and value bytes from which a node may end
+	ftNodeTarget   = 16 << 10         // expected size
+	ftNodeMax      = 64 << 10         // a node ends here at the latest
+	ftOverlayBytes = int64(128 << 10) // key and value bytes in the runs of one generation
+	ftStageBytes   = int64(32 << 20)  // file bytes a writer stages in memory
+	ftDeltaBytes   = int64(16 << 20)  // uncommitted row bytes before they are folded into an uncommitted tree
+	ftFoldFactor   = int64(2)         // fold when the nodes to rewrite are at most this many times the rows' bytes
+	ftMergeExtents = true             // join small pieces (off: the lab's bookend arm)
+	ftNow          = time.Now
+)
+
+var (
+	errFileTreeRoot   = errors.New("tree: corrupt root")
+	errFileTreeNode   = errors.New("tree: corrupt map node")
+	errNoSuchFileTree = errors.New("tree: no such tree or generation")
+	errFileTreeClosed = errors.New("tree: closed")
+)
+
+var fileTreeKind = &rootKind{fileTreesDir, ftRootExt, fileTreeFeature, errNoSuchFileTree, errFileTreeRoot}
+
+// ---- rows ---------------------------------------------------------------------
+
+func ftKey(ino uint64, kind byte) string {
+	var b [9]byte
+	binary.BigEndian.PutUint64(b[:], ino)
+	b[8] = kind
+	return string(b[:])
+}
+
+func ftEntryKey(dir uint64, name string) string { return ftKey(dir, ftKindEntry) + name }
+
+func ftExtentKey(ino uint64, end int64) string {
+	var b [17]byte
+	binary.BigEndian.PutUint64(b[:], ino)
+	b[8] = ftKindExtent
+	binary.BigEndian.PutUint64(b[9:], uint64(end))
+	return string(b[:])
+}
+
+func ftKeyIno(k string) uint64 {
+	_ = k[7]
+	return uint64(k[0])<<56 | uint64(k[1])<<48 | uint64(k[2])<<40 | uint64(k[3])<<32 | uint64(k[4])<<24 | uint64(k[5])<<16 | uint64(k[6])<<8 | uint64(k[7])
+}
+
+// ftInode is an inode row. A directory's link count is 1 and its parent is the directory that names it.
+type ftInode struct {
+	typ      uint8
+	mode     uint32 // the twelve permission bits
+	nlink    uint32
+	uid, gid uint32
+	size     int64
+	sec      int64
+	nsec     uint32
+	parent   uint64
+	target   string
+}
+
+func (n *ftInode) encode() []byte {
+	b := make([]byte, 0, 32+len(n.target))
+	b = append(b, n.typ)
+	b = binary.AppendUvarint(b, uint64(n.mode))
+	b = binary.AppendUvarint(b, uint64(n.nlink))
+	b = binary.AppendUvarint(b, uint64(n.uid))
+	b = binary.AppendUvarint(b, uint64(n.gid))
+	b = binary.AppendUvarint(b, uint64(n.size))
+	b = binary.AppendVarint(b, n.sec)
+	b = binary.AppendUvarint(b, uint64(n.nsec))
+	b = binary.AppendUvarint(b, n.parent)
+	return append(b, n.target...)
+}
+
+// ftVarint reads one integer in its shortest form.
+type ftReader struct {
+	b   []byte
+	bad bool
+}
+
+func (r *ftReader) uint(limit uint64) uint64 {
+	v, k := binary.Uvarint(r.b)
+	if k <= 0 || k > 1 && r.b[k-1] == 0 || v > limit {
+		r.bad, r.b = true, nil
+		return 0
+	}
+	r.b = r.b[k:]
+	return v
+}
+
+func (r *ftReader) take(n int) []byte {
+	if n > len(r.b) {
+		r.bad, r.b = true, nil
+		return nil
+	}
+	x := r.b[:n]
+	r.b = r.b[n:]
+	return x
+}
+
+func ftDecodeInode(v []byte) (n ftInode, err error) {
+	if len(v) == 0 {
+		return n, fmt.Errorf("%w: empty inode", errFileTreeNode)
+	}
+	r := ftReader{b: v[1:]}
+	n.typ = v[0]
+	n.mode, n.nlink = uint32(r.uint(0o7777)), uint32(r.uint(math.MaxUint32))
+	n.uid, n.gid = uint32(r.uint(math.MaxUint32)), uint32(r.uint(math.MaxUint32))
+	n.size = int64(r.uint(uint64(ftMaxFile)))
+	z := r.uint(math.MaxUint64)
+	n.sec = int64(z>>1) ^ -int64(z&1)
+	n.nsec, n.parent = uint32(r.uint(999999999)), r.uint(math.MaxUint64)
+	n.target = string(r.b)
+	ok := !r.bad && n.nlink > 0
+	switch n.typ {
+	case ftFile:
+		ok = ok && n.parent == 0 && n.target == ""
+	case ftDir:
+		ok = ok && n.parent != 0 && n.target == "" && n.nlink == 1 && n.size == 0
+	case ftLink:
+		ok = ok && n.parent == 0 && len(n.target) == int(n.size) && n.size > 0 && n.size <= ftMaxTarget && strings.IndexByte(n.target, 0) < 0
+	default:
+		ok = false
+	}
+	if !ok {
+		return n, fmt.Errorf("%w: inode row", errFileTreeNode)
+	}
+	return n, nil
+}
+
+func ftEncodeEntry(typ uint8, ino uint64) []byte { return binary.AppendUvarint([]byte{typ}, ino) }
+
+func ftDecodeEntry(v []byte) (typ uint8, ino uint64, err error) {
+	if len(v) > 1 {
+		r := ftReader{b: v[1:]}
+		if typ, ino = v[0], r.uint(math.MaxUint64); !r.bad && len(r.b) == 0 && ino > ftRootIno && typ >= ftFile && typ <= ftLink {
+			return typ, ino, nil
+		}
+	}
+	return 0, 0, fmt.Errorf("%w: entry row", errFileTreeNode)
+}
+
+// ftExt is one extent: n bytes ending at end, inline or the bytes from off of a chunk of clen bytes.
+type ftExt struct {
+	end, n int64
+	flags  uint8
+	sum    [32]byte
+	clen   int64
+	off    int64
+	data   []byte // inline
+}
+
+func (e *ftExt) start() int64 { return e.end - e.n }
+
+// loose reports a piece that a write next to it may take over: part of a chunk, one no content-defined cut ended,
+// or one shorter than the least chunk.
+func (e *ftExt) loose() bool {
+	return e.flags != ftChunk || e.n != e.clen || e.clen < cdcMinChunkSize
+}
+
+func (e *ftExt) encode() []byte {
+	if e.flags == ftInline {
+		return append([]byte{ftInline}, e.data...)
+	}
+	b := make([]byte, 0, 44)
+	b = append(b, e.flags)
+	b = append(b, e.sum[:]...)
+	b = binary.AppendUvarint(b, uint64(e.n))
+	b = binary.AppendUvarint(b, uint64(e.clen))
+	return binary.AppendUvarint(b, uint64(e.off))
+}
+
+func ftDecodeExtent(k string, v []byte) (e ftExt, err error) {
+	bad := func() (ftExt, error) { return e, fmt.Errorf("%w: extent row", errFileTreeNode) }
+	if len(k) != 17 || len(v) < 2 {
+		return bad()
+	}
+	end := uint64(ftKeyIno(k[9:]))
+	if end == 0 || end > uint64(ftMaxFile) {
+		return bad()
+	}
+	e.end, e.flags = int64(end), v[0]
+	switch e.flags {
+	case ftInline:
+		if e.data, e.n = v[1:], int64(len(v)-1); e.n != e.end || e.n > ftMaxInline {
+			return bad()
+		}
+	case ftChunk, ftChunkOp:
+		r := ftReader{b: v[1:]}
+		copy(e.sum[:], r.take(32))
+		e.n, e.clen, e.off = int64(r.uint(cdcMaxChunkSize)), int64(r.uint(cdcMaxChunkSize)), int64(r.uint(cdcMaxChunkSize))
+		if r.bad || len(r.b) != 0 || e.n == 0 || e.n > e.end || e.off+e.n > e.clen || e.flags == ftChunkOp && e.off+e.n != e.clen {
+			return bad()
+		}
+	default:
+		return bad()
+	}
+	return e, nil
+}
+
+// ftCheckRow validates one row by itself.
+func ftCheckRow(k string, v []byte) (err error) {
+	if len(k) >= 9 && ftKeyIno(k) >= ftRootIno {
+		switch k[8] {
+		case ftKindInode:
+			if len(k) == 9 {
+				_, err = ftDecodeInode(v)
+				return err
+			}
+		case ftKindEntry:
+			if ftNameOK(k[9:]) {
+				_, _, err = ftDecodeEntry(v)
+				return err
+			}
+		case ftKindExtent:
+			_, err = ftDecodeExtent(k, v)
+			return err
+		}
+	}
+	return fmt.Errorf("%w: row key", errFileTreeNode)
+}
+
+func ftNameOK(n string) bool {
+	return n != "" && n != "." && n != ".." && len(n) <= ftMaxName && !strings.ContainsAny(n, "/\x00")
+}
+
+type ftRow struct {
+	key string
+	val []byte // nil: the key is deleted
+}
+
+// ftRows is an ordered map of rows: sorted blocks of at most ftRowBlock rows.
+type ftRows struct {
+	blocks [][]ftRow
+	n      int
+	bytes  int64
+}
+
+const ftRowBlock = 256
+
+// find returns the place of the first row at or after key and whether it is key's.
+func (m *ftRows) find(key string) (b, i int, ok bool) {
+	b, ok = slices.BinarySearchFunc(m.blocks, key, func(x []ftRow, k string) int { return strings.Compare(x[0].key, k) })
+	if ok {
+		return b, 0, true
+	}
+	if b == 0 {
+		return 0, 0, false
+	}
+	b--
+	if i, ok = slices.BinarySearchFunc(m.blocks[b], key, func(x ftRow, k string) int { return strings.Compare(x.key, k) }); i == len(m.blocks[b]) {
+		return b + 1, 0, false
+	}
+	return b, i, ok
+}
+
+func (m *ftRows) get(key string) ([]byte, bool) {
+	if b, i, ok := m.find(key); ok {
+		return m.blocks[b][i].val, true
+	}
+	return nil, false
+}
+
+func (m *ftRows) set(key string, val []byte) {
+	b, i, ok := m.find(key)
+	if ok {
+		r := &m.blocks[b][i]
+		m.bytes += int64(len(val) - len(r.val))
+		r.val = val
+		return
+	}
+	m.n++
+	m.bytes += int64(len(key)+len(val)) + 4
+	r := ftRow{key, val}
+	if i == 0 && b > 0 { // after the last row of the block before
+		b--
+		i = len(m.blocks[b])
+	}
+	switch {
+	case len(m.blocks) == 0:
+		m.blocks = [][]ftRow{{r}}
+		return
+	case i == ftRowBlock: // appending in order fills blocks
+		m.blocks = slices.Insert(m.blocks, b+1, append(make([]ftRow, 0, 16), r))
+		return
+	case len(m.blocks[b]) == ftRowBlock:
+		half := append(make([]ftRow, 0, ftRowBlock), m.blocks[b][ftRowBlock/2:]...)
+		clear(m.blocks[b][ftRowBlock/2:])
+		m.blocks[b] = m.blocks[b][:ftRowBlock/2]
+		m.blocks = slices.Insert(m.blocks, b+1, half)
+		if i > ftRowBlock/2 {
+			b, i = b+1, i-ftRowBlock/2
+		}
+	}
+	m.blocks[b] = slices.Insert(m.blocks[b], i, r)
+}
+
+func (m *ftRows) all() []ftRow { return slices.Concat(m.blocks...) }
+
+// ftMergeRows overlays the sorted rows of top on those of base; deletions stay rows.
+func ftMergeRows(base, top []ftRow) []ftRow {
+	out := make([]ftRow, 0, len(base)+len(top))
+	for len(base) > 0 && len(top) > 0 {
+		switch c := strings.Compare(base[0].key, top[0].key); {
+		case c < 0:
+			out, base = append(out, base[0]), base[1:]
+		case c == 0:
+			base = base[1:]
+		default:
+			out, top = append(out, top[0]), top[1:]
+		}
+	}
+	return append(append(out, base...), top...)
+}
+
+func ftRowsBytes(rows []ftRow) (n int64) {
+	for i := range rows {
+		n += int64(len(rows[i].key)+len(rows[i].val)) + 4
+	}
+	return n
+}
+
+// ---- nodes --------------------------------------------------------------------
+
+// ftNode is a decoded node or overlay run. Its bytes:
+//
+//	"ZFN1" | u8 level (volRunLevel: a run) | 3 zero bytes | u32 entries, little-endian
+//	per entry: uvarint key bytes shared with the entry before | uvarint further key bytes | those bytes
+//	level 0 and run:  uvarint value bytes+1 (0, in a run: the key is deleted) | value
+//	other levels:     child digest | uvarint child bytes; the key is the first key below the child
+//
+// Keys ascend strictly, the shared part is as long as it can be, and integers have their shortest form.
+type ftNode struct {
+	level int
+	keys  []string
+	vals  [][]byte // level 0 and runs
+	kids  []volRef // other levels
+	size  int64    // key and value bytes
+	cost  int64    // memory, for the cache
+}
+
+func (n *ftNode) charge() *ftNode {
+	n.size = int64(4 * len(n.keys))
+	for i := range n.keys {
+		n.size += int64(len(n.keys[i]))
+	}
+	for i := range n.vals {
+		n.size += int64(len(n.vals[i]))
+	}
+	n.cost = n.size + int64(80+40*len(n.keys)+40*len(n.kids))
+	return n
+}
+
+func (n *ftNode) rows() []ftRow {
+	out := make([]ftRow, len(n.keys))
+	for i := range out {
+		out[i] = ftRow{n.keys[i], n.vals[i]}
+	}
+	return out
+}
+
+func (n *ftNode) encode() []byte {
+	b := make([]byte, ftNodeHeader, 16<<10)
+	copy(b, ftNodeMagic)
+	b[4] = byte(n.level)
+	binary.LittleEndian.PutUint32(b[8:], uint32(len(n.keys)))
+	prev := ""
+	for i, k := range n.keys {
+		s := 0
+		for s < min(len(k), len(prev)) && k[s] == prev[s] {
+			s++
+		}
+		b = binary.AppendUvarint(b, uint64(s))
+		b = binary.AppendUvarint(b, uint64(len(k)-s))
+		b = append(b, k[s:]...)
+		if n.kids != nil {
+			b = append(b, n.kids[i].sum[:]...)
+			b = binary.AppendUvarint(b, uint64(n.kids[i].n))
+		} else if v := n.vals[i]; v == nil {
+			b = append(b, 0)
+		} else {
+			b = binary.AppendUvarint(b, uint64(len(v))+1)
+			b = append(b, v...)
+		}
+		prev = k
+	}
+	return b
+}
+
+// parseFTNode validates every property readers rely on. The node keeps b.
+func parseFTNode(b []byte, level uint8) (*ftNode, error) {
+	bad := func(why string) (*ftNode, error) { return nil, fmt.Errorf("%w: %s", errFileTreeNode, why) }
+	if len(b) < ftNodeHeader || len(b) > cdcMaxChunkSize || string(b[:4]) != ftNodeMagic || b[4] != level || b[5]|b[6]|b[7] != 0 {
+		return bad("header")
+	}
+	count := int(binary.LittleEndian.Uint32(b[8:]))
+	inner := level != 0 && level != volRunLevel
+	r := ftReader{b: b[ftNodeHeader:]}
+	if count == 0 || count > len(r.b)/3 {
+		return bad("entry count")
+	}
+	n := &ftNode{level: int(level), keys: make([]string, count)}
+	if inner {
+		n.kids = make([]volRef, count)
+	} else {
+		n.vals = make([][]byte, count)
+	}
+	var key []byte
+	prev := ""
+	for i := range count {
+		s := int(r.uint(uint64(len(prev))))
+		f := r.take(int(r.uint(9 + ftMaxName)))
+		if r.bad || len(f) == 0 || s < len(prev) && f[0] <= prev[s] {
+			return bad("key order") // the first differing byte must be greater; equal would share more
+		}
+		key = append(append(key[:0], prev[:s]...), f...)
+		n.keys[i] = string(key)
+		prev = n.keys[i]
+		if inner {
+			c := &n.kids[i]
+			copy(c.sum[:], r.take(32))
+			c.n, c.level = uint32(r.uint(cdcMaxChunkSize)), level-1
+			if r.bad || c.n <= ftNodeHeader || len(prev) < 9 {
+				return bad("child")
+			}
+			continue
+		}
+		v := r.uint(cdcMaxChunkSize)
+		if v == 0 && level == volRunLevel && !r.bad {
+			if len(prev) < 9 {
+				return bad("deleted key")
+			}
+			continue
+		}
+		if v == 0 {
+			return bad("value")
+		}
+		n.vals[i] = r.take(int(v - 1))
+		if r.bad {
+			return bad("value")
+		}
+		if err := ftCheckRow(prev, n.vals[i]); err != nil {
+			return nil, err
+		}
+	}
+	if len(r.b) != 0 || r.bad {
+		return bad("trailing bytes")
+	}
+	return n.charge(), nil
+}
+
+// ftParseEdges lists what a node names, for reachability.
+func ftParseEdges(b []byte, level uint8) (p volParsed, err error) {
+	n, err := parseFTNode(b, level)
+	if err != nil {
+		return p, err
+	}
+	p.nodes = n.kids
+	for i, v := range n.vals {
+		if k := n.keys[i]; len(v) > 0 && k[8] == ftKindExtent && v[0] != ftInline {
+			e, err := ftDecodeExtent(k, v)
+			if err != nil {
+				return p, err
+			}
+			p.blocks, p.lens = append(p.blocks, e.sum), append(p.lens, uint32(e.clen))
+		}
+	}
+	return p, nil
+}
+
+func (s *Store) ftNode(ref volRef) (*ftNode, error) {
+	if v, ok := s.vols.cache.get(ref.sum); ok && v.ft != nil {
+		if v.ft.level != int(ref.level) {
+			return nil, fmt.Errorf("%w: level", errFileTreeNode)
+		}
+		return v.ft, nil
+	}
+	b, err := s.volLoad(ref, nil)
+	if err != nil {
+		return nil, err
+	}
+	n, err := parseFTNode(b, ref.level)
+	if err == nil {
+		s.vols.cache.put(ref.sum, volCached{ft: n})
+	}
+	return n, err
+}
+
+// ---- cursors ------------------------------------------------------------------
+
+// ftCursor walks the entries of the tree's nodes of one level (0: the rows) in key order.
+type ftCursor struct {
+	s     *Store
+	root  volRef
+	level int
+	stack []ftFrame // from the top; the last frame is at level
+	err   error
+}
+
+type ftFrame struct {
+	n *ftNode
+	i int
+}
+
+func (c *ftCursor) valid() bool   { return c.err == nil && len(c.stack) > 0 }
+func (c *ftCursor) top() *ftFrame { return &c.stack[len(c.stack)-1] }
+func (c *ftCursor) key() string   { f := c.top(); return f.n.keys[f.i] }
+func (c *ftCursor) val() []byte   { f := c.top(); return f.n.vals[f.i] }
+func (c *ftCursor) kid() volRef   { f := c.top(); return f.n.kids[f.i] }
+
+// at returns the index of the last entry of an inner node whose key is at or before key, or 0.
+func (n *ftNode) at(key string) int {
+	i, ok := slices.BinarySearch(n.keys, key)
+	if !ok && i > 0 {
+		i--
+	}
+	return i
+}
+
+// seek moves to the first row at or after key (level 0), or to the entry whose child holds key (other levels: the
+// last entry at or before key, else the first).
+func (c *ftCursor) seek(key string) {
+	c.stack = c.stack[:0]
+	if c.root.n == 0 || c.err != nil {
+		return
+	}
+	ref := c.root
+	if int(ref.level) < c.level { // the root is the level's only node below it
+		c.stack = append(c.stack, ftFrame{n: &ftNode{level: c.level, keys: []string{""}, kids: []volRef{ref}}})
+		return
+	}
+	for {
+		n, err := c.s.ftNode(ref)
+		if err != nil {
+			c.err = err
+			return
+		}
+		if int(ref.level) == c.level {
+			if c.level > 0 {
+				c.stack = append(c.stack, ftFrame{n, n.at(key)})
+				return
+			}
+			i, _ := slices.BinarySearch(n.keys, key)
+			c.stack = append(c.stack, ftFrame{n, i})
+			if i == len(n.keys) {
+				c.settle()
+			}
+			return
+		}
+		i := n.at(key)
+		c.stack = append(c.stack, ftFrame{n, i})
+		ref = n.kids[i]
+	}
+}
+
+func (c *ftCursor) next() {
+	c.top().i++
+	c.settle()
+}
+
+// settle moves past nodes whose entries are used up.
+func (c *ftCursor) settle() {
+	for len(c.stack) > 0 && c.top().i >= len(c.top().n.keys) {
+		if c.stack = c.stack[:len(c.stack)-1]; len(c.stack) > 0 {
+			c.top().i++
+		}
+	}
+	for len(c.stack) > 0 && c.top().n.level > c.level {
+		n, err := c.s.ftNode(c.kid())
+		if err != nil {
+			c.err = err
+			return
+		}
+		c.stack = append(c.stack, ftFrame{n: n})
+	}
+}
+
+// ftView is a map: uncommitted rows over runs (oldest first) over a tree.
+type ftView struct {
+	s     *Store
+	tree  volRef
+	runs  []*ftNode
+	delta *ftRows // nil: none
+}
+
+func (v *ftView) get(key string) ([]byte, bool, error) {
+	if v.delta != nil {
+		if val, ok := v.delta.get(key); ok {
+			return val, val != nil, nil
+		}
+	}
+	for i := len(v.runs) - 1; i >= 0; i-- {
+		if j, ok := slices.BinarySearch(v.runs[i].keys, key); ok {
+			return v.runs[i].vals[j], v.runs[i].vals[j] != nil, nil
+		}
+	}
+	for ref := v.tree; ref.n > 0; {
+		n, err := v.s.ftNode(ref)
+		if err != nil {
+			return nil, false, err
+		}
+		if ref.level == 0 {
+			if j, ok := slices.BinarySearch(n.keys, key); ok {
+				return n.vals[j], true, nil
+			}
+			break
+		}
+		if key < n.keys[0] {
+			break
+		}
+		ref = n.kids[n.at(key)]
+	}
+	return nil, false, nil
+}
+
+// ftIter yields the rows of a view in key order. The view must not change while one is used.
+type ftIter struct {
+	v    *ftView
+	b, i int   // the next row of the delta
+	at   []int // the next row of each run
+	cur  ftCursor
+	key  string
+	val  []byte
+}
+
+func (v *ftView) iter(from string) *ftIter {
+	it := &ftIter{v: v, at: make([]int, len(v.runs)), cur: ftCursor{s: v.s, root: v.tree}}
+	if v.delta != nil {
+		it.b, it.i, _ = v.delta.find(from)
+	}
+	for k, r := range v.runs {
+		it.at[k], _ = slices.BinarySearch(r.keys, from)
+	}
+	it.cur.seek(from)
+	return it
+}
+
+func (it *ftIter) err() error { return it.cur.err }
+
+// next moves to the next row; false at the end or on an error.
+func (it *ftIter) next() bool {
+	for it.cur.err == nil {
+		found, best := false, ""
+		var val []byte
+		take := func(k string, v []byte) { // sources are offered newest first
+			if !found || k < best {
+				found, best, val = true, k, v
+			}
+		}
+		var delta *ftRow
+		if d := it.v.delta; d != nil && it.b < len(d.blocks) {
+			delta = &d.blocks[it.b][it.i]
+			take(delta.key, delta.val)
+		}
+		for k := len(it.at) - 1; k >= 0; k-- {
+			if r := it.v.runs[k]; it.at[k] < len(r.keys) {
+				take(r.keys[it.at[k]], r.vals[it.at[k]])
+			}
+		}
+		if it.cur.valid() {
+			take(it.cur.key(), it.cur.val())
+		}
+		if !found {
+			return false
+		}
+		if delta != nil && delta.key == best {
+			if it.i++; it.i == len(it.v.delta.blocks[it.b]) {
+				it.b, it.i = it.b+1, 0
+			}
+		}
+		for k, r := range it.v.runs {
+			if it.at[k] < len(r.keys) && r.keys[it.at[k]] == best {
+				it.at[k]++
+			}
+		}
+		if it.cur.valid() && it.cur.key() == best {
+			it.cur.next()
+		}
+		if val != nil {
+			it.key, it.val = best, val
+			return true
+		}
+	}
+	return false
+}
+
+// ---- tree edits ---------------------------------------------------------------
+
+// ftEnt is one entry of a level on its way into a node: a row (level 0) or a child; neither: a deletion.
+type ftEnt struct {
+	key string
+	val []byte
+	kid volRef
+}
+
+func (e *ftEnt) dead() bool { return e.val == nil && e.kid.n == 0 }
+
+// ftBuilder cuts a sequence of entries into the nodes of one level.
+type ftBuilder struct {
+	s     *Store
+	sink  *volSink
+	level int
+	cur   *ftNode
+	size  int
+	out   []ftEnt // finished nodes, as entries of the level above
+}
+
+// ends decides from the entry alone, its place in the node aside, whether a node may end after it: with a
+// probability that follows the entry's size, so nodes have the target size whatever the rows are.
+func (b *ftBuilder) ends(key string, weight int) bool {
+	h := uint64(14695981039346656037) + uint64(b.level)
+	for i := 0; i < len(key); i++ {
+		h = (h ^ uint64(key[i])) * 1099511628211
+	}
+	h ^= h >> 32
+	h *= 0xd6e8feb86659fd93
+	h ^= h >> 32
+	return h>>32 < uint64(weight)<<32/uint64(ftNodeTarget-ftNodeMin)
+}
+
+func (b *ftBuilder) add(e ftEnt) error {
+	if b.cur == nil {
+		b.cur, b.size = &ftNode{level: b.level}, 0
+	}
+	n := b.cur
+	n.keys = append(n.keys, e.key)
+	w := len(e.key) + len(e.val) + 2
+	if b.level > 0 {
+		n.kids = append(n.kids, e.kid)
+		w += 34
+	} else {
+		n.vals = append(n.vals, e.val)
+	}
+	b.size += w
+	if b.size >= ftNodeMax || b.size >= ftNodeMin && (b.level == 0 || len(n.keys) > 1) && b.ends(e.key, w) {
+		return b.flush()
+	}
+	return nil
+}
+
+func (b *ftBuilder) flush() error {
+	n := b.cur
+	if n == nil {
+		return nil
+	}
+	b.cur = nil
+	enc := n.encode()
+	if len(enc) > cdcMaxChunkSize {
+		return fmt.Errorf("tree: node of %d bytes", len(enc))
+	}
+	ref := volRef{sum: sha256.Sum256(enc), n: uint32(len(enc)), level: uint8(b.level)}
+	if err := b.sink.put(ref.sum, enc, true); err != nil {
+		return err
+	}
+	b.s.vols.cache.put(ref.sum, volCached{ft: n.charge()})
+	b.out = append(b.out, ftEnt{key: n.keys[0], kid: ref})
+	return nil
+}
+
+// ftEditTree applies sorted rows (a nil value deletes) to a tree and returns the new one. Boundaries depend on the
+// entries alone, so each level is cut again from the start of a touched node until a cut meets an old one; the
+// nodes from there on are the old ones.
+func ftEditTree(s *Store, sink *volSink, root volRef, rows []ftRow) (volRef, error) {
+	ch := make([]ftEnt, len(rows))
+	for i, r := range rows {
+		ch[i] = ftEnt{key: r.key, val: r.val}
+	}
+	live := func(e []ftEnt) []ftEnt { return slices.DeleteFunc(e, func(x ftEnt) bool { return x.dead() }) }
+	build := func(level int, ents []ftEnt) ([]ftEnt, error) {
+		b := ftBuilder{s: s, sink: sink, level: level}
+		for _, e := range ents {
+			if err := b.add(e); err != nil {
+				return nil, err
+			}
+		}
+		err := b.flush()
+		return b.out, err
+	}
+	var err error
+	level := 0
+	if root.n == 0 {
+		b := ftBuilder{s: s, sink: sink}
+		for _, e := range live(ch) {
+			if err := b.add(e); err != nil {
+				return root, err
+			}
+		}
+		if err := b.flush(); err != nil {
+			return root, err
+		}
+		ch = b.out
+	} else {
+		for ; ; level++ {
+			if ch, err = ftEditLevel(s, sink, root, level, ch); err != nil {
+				return root, err
+			}
+			if level == int(root.level) {
+				ch = live(ch)
+				break
+			}
+			if len(ch) == 0 {
+				return root, nil
+			}
+		}
+	}
+	for len(ch) > 1 {
+		level++
+		if ch, err = build(level, ch); err != nil {
+			return root, err
+		}
+	}
+	if len(ch) == 0 {
+		return volRef{}, nil
+	}
+	top := ch[0].kid
+	for top.level > 0 { // nodes with one child are not part of a tree's top
+		n, err := s.ftNode(top)
+		if err != nil {
+			return root, err
+		}
+		if len(n.kids) > 1 {
+			break
+		}
+		top = n.kids[0]
+	}
+	if top.level > ftMaxLevel {
+		return root, errors.New("tree: too many levels")
+	}
+	return top, nil
+}
+
+// ftEditLevel applies the sorted changes to one level and returns the changes of the level above. At the root's own
+// level the result holds every node of the level.
+func ftEditLevel(s *Store, sink *volSink, root volRef, level int, ch []ftEnt) ([]ftEnt, error) {
+	cur := ftCursor{s: s, root: root, level: level + 1}
+	b := ftBuilder{s: s, sink: sink, level: level}
+	var gone []ftEnt // the nodes read, as they were
+	for len(ch) > 0 {
+		cur.seek(ch[0].key)
+		for {
+			if cur.err != nil {
+				return nil, cur.err
+			}
+			old := ftEnt{key: cur.key(), kid: cur.kid()}
+			gone = append(gone, old)
+			n, err := s.ftNode(old.kid)
+			if err != nil {
+				return nil, err
+			}
+			cur.next()
+			if cur.err != nil {
+				return nil, cur.err
+			}
+			last := !cur.valid()
+			for i := 0; ; {
+				mine := len(ch) > 0 && (last || ch[0].key < cur.key())
+				var e ftEnt
+				if i < len(n.keys) && (!mine || n.keys[i] <= ch[0].key) {
+					e.key = n.keys[i]
+					if level > 0 {
+						e.kid = n.kids[i]
+					} else {
+						e.val = n.vals[i]
+					}
+					i++
+					if mine && e.key == ch[0].key {
+						e, ch = ch[0], ch[1:]
+					}
+				} else if mine {
+					e, ch = ch[0], ch[1:]
+				} else {
+					break
+				}
+				if !e.dead() {
+					if err := b.add(e); err != nil {
+						return nil, err
+					}
+				}
+			}
+			if last {
+				if err := b.flush(); err != nil {
+					return nil, err
+				}
+			}
+			if b.cur == nil {
+				break
+			}
+		}
+	}
+	// The change above: old nodes go, new ones come, and one that came out the same is no change, except at the top,
+	// where the caller wants every node (the only old one was read).
+	out := make([]ftEnt, 0, len(gone)+len(b.out))
+	top := level == int(root.level)
+	for i, j := 0, 0; i < len(gone) || j < len(b.out); {
+		switch {
+		case j == len(b.out) || i < len(gone) && gone[i].key < b.out[j].key:
+			out = append(out, ftEnt{key: gone[i].key})
+			i++
+		case i == len(gone) || gone[i].key > b.out[j].key:
+			out = append(out, b.out[j])
+			j++
+		default:
+			if top || gone[i].kid != b.out[j].kid {
+				out = append(out, b.out[j])
+			}
+			i, j = i+1, j+1
+		}
+	}
+	return out, nil
+}
+
+// ftTouched estimates the node bytes an edit with these sorted rows rewrites: the leaves they fall in and one path.
+func (v *ftView) ftTouched(rows []ftRow, limit int64) (int64, error) {
+	cur := ftCursor{s: v.s, root: v.tree, level: 1}
+	total := int64(v.tree.level) * int64(ftNodeTarget)
+	for i := 0; i < len(rows) && total <= limit; {
+		cur.seek(rows[i].key)
+		if !cur.valid() {
+			break
+		}
+		total += int64(cur.kid().n)
+		if cur.next(); cur.err != nil || !cur.valid() {
+			break
+		}
+		next := cur.key()
+		j, _ := slices.BinarySearchFunc(rows[i:], next, func(r ftRow, k string) int { return strings.Compare(r.key, k) })
+		i += max(j, 1)
+	}
+	return total, cur.err
+}
+
+// ---- roots --------------------------------------------------------------------
+
+// FileTreeCounts describes one generation's content.
+type FileTreeCounts struct {
+	Files int64 `json:"files"` // regular files, a file with several names once
+	Dirs  int64 `json:"directories"`
+	Links int64 `json:"symlinks"`
+	Bytes int64 `json:"bytes"` // the files' sizes
+}
+
+// FileTreeRoot is one committed generation. It is immutable.
+type FileTreeRoot struct {
+	Tree      string
+	Gen       uint64
+	Created   time.Time
+	ParentGen uint64 // 0: none
+	Parent    [32]byte
+	OriginID  string // the generation a fork or an adopted import copied ("": none)
+	OriginGen uint64
+	Origin    [32]byte
+	Counts    FileTreeCounts
+
+	nextIno uint64
+	tree    volRef
+	runs    []volRef
+	raw     []byte
+	commit  [32]byte
+}
+
+// Commitment identifies the generation's representation; it is not a digest of the files' bytes.
+func (r *FileTreeRoot) Commitment() [32]byte { return r.commit }
+
+func (r *FileTreeRoot) MarshalJSON() ([]byte, error) {
+	m := map[string]any{"tree": r.Tree, "generation": r.Gen, "created_at": r.Created.UTC(), "commitment": hex.EncodeToString(r.commit[:]),
+		"files": r.Counts.Files, "directories": r.Counts.Dirs, "symlinks": r.Counts.Links, "bytes": r.Counts.Bytes, "overlay_runs": len(r.runs)}
+	if r.ParentGen > 0 {
+		m["parent_generation"], m["parent_commitment"] = r.ParentGen, hex.EncodeToString(r.Parent[:])
+	}
+	if r.OriginID != "" {
+		m["origin_tree"], m["origin_generation"], m["origin_commitment"] = r.OriginID, r.OriginGen, hex.EncodeToString(r.Origin[:])
+	}
+	return json.Marshal(m)
+}
+
+// refs lists the nodes the root names, tree first.
+func (r *FileTreeRoot) refs() []volRef {
+	var out []volRef
+	if r.tree.n > 0 {
+		out = append(out, r.tree)
+	}
+	return append(out, r.runs...)
+}
+
+// seal encodes the root and fixes its commitment. Layout, integers little-endian:
+//
+//	"ZS3FTREE" | u16 version | 6 zero bytes | tree UUID | u64 generation | i64 created (Unix ns) |
+//	u64 parent generation | parent commitment | origin UUID | u64 origin generation | origin commitment |
+//	u64 next inode number | u64 files | u64 directories | u64 symbolic links | u64 file bytes |
+//	tree reference | u32 runs | per run, oldest first, its reference | CRC32C of everything before it
+//
+// A reference is a digest, u32 bytes, u8 level.
+func (r *FileTreeRoot) seal() {
+	le := binary.LittleEndian
+	b := make([]byte, 0, 256+len(r.runs)*37)
+	b = append(b, ftRootMagic...)
+	b = append(le.AppendUint16(b, ftRootVersion), 0, 0, 0, 0, 0, 0)
+	u := volUUIDBytes(r.Tree)
+	b = append(b, u[:]...)
+	b = le.AppendUint64(b, r.Gen)
+	b = le.AppendUint64(b, uint64(r.Created.UnixNano()))
+	b = le.AppendUint64(b, r.ParentGen)
+	b = append(b, r.Parent[:]...)
+	var o [16]byte
+	if r.OriginID != "" {
+		o = volUUIDBytes(r.OriginID)
+	}
+	b = append(b, o[:]...)
+	b = le.AppendUint64(b, r.OriginGen)
+	b = append(b, r.Origin[:]...)
+	for _, v := range []uint64{r.nextIno, uint64(r.Counts.Files), uint64(r.Counts.Dirs), uint64(r.Counts.Links), uint64(r.Counts.Bytes)} {
+		b = le.AppendUint64(b, v)
+	}
+	b = r.tree.append(b)
+	b = le.AppendUint32(b, uint32(len(r.runs)))
+	for i := range r.runs {
+		b = r.runs[i].append(b)
+	}
+	r.raw = le.AppendUint32(b, crc32.Checksum(b, castagnoliTable))
+	r.commit = sha256.Sum256(r.raw)
+}
+
+func parseFileTreeRoot(b []byte) (*FileTreeRoot, error) {
+	bad := func(why string) (*FileTreeRoot, error) { return nil, fmt.Errorf("%w: %s", errFileTreeRoot, why) }
+	const fixed = 16 + 16 + 8 + 8 + 8 + 32 + 16 + 8 + 32 + 5*8 + 37 + 4
+	le := binary.LittleEndian
+	if len(b) < fixed+4 || len(b) > volRootMaxSize || string(b[:8]) != ftRootMagic {
+		return bad("header")
+	}
+	if crc32.Checksum(b[:len(b)-4], castagnoliTable) != le.Uint32(b[len(b)-4:]) {
+		return bad("checksum")
+	}
+	if v := le.Uint16(b[8:]); v != ftRootVersion {
+		return bad(fmt.Sprintf("version %d (this build reads %d)", v, ftRootVersion))
+	}
+	p := b[16 : len(b)-4]
+	take := func(n int) []byte { x := p[:n]; p = p[n:]; return x }
+	u64 := func() uint64 { return le.Uint64(take(8)) }
+	ref := func() (f volRef) {
+		copy(f.sum[:], take(32))
+		f.n, f.level = le.Uint32(take(4)), take(1)[0]
+		return f
+	}
+	id := func(u []byte) string { return string(nsAppendUUID(nil, u)) }
+	r := &FileTreeRoot{}
+	r.Tree, r.Gen = id(take(16)), u64()
+	r.Created = time.Unix(0, int64(u64())).UTC()
+	r.ParentGen = u64()
+	copy(r.Parent[:], take(32))
+	if o := take(16); [16]byte(o) != ([16]byte{}) {
+		r.OriginID = id(o)
+	}
+	r.OriginGen = u64()
+	copy(r.Origin[:], take(32))
+	r.nextIno = u64()
+	r.Counts = FileTreeCounts{int64(u64()), int64(u64()), int64(u64()), int64(u64())}
+	r.tree = ref()
+	n := int(le.Uint32(take(4)))
+	if n > volMaxRuns || len(p) != n*37 {
+		return bad("run count")
+	}
+	for range n {
+		f := ref()
+		if f.level != volRunLevel || f.n <= ftNodeHeader || f.n > cdcMaxChunkSize {
+			return bad("run reference")
+		}
+		r.runs = append(r.runs, f)
+	}
+	c := r.Counts
+	switch {
+	case !validSnapshotUUID(r.Tree) || r.Gen == 0 || r.nextIno <= ftRootIno:
+		return bad("identity")
+	case r.ParentGen >= r.Gen, (r.ParentGen == 0) != (r.Parent == [32]byte{}), (r.OriginID == "") != (r.OriginGen == 0):
+		return bad("lineage")
+	case r.tree.n == 0 && (r.tree != volRef{} || n == 0), r.tree.n > cdcMaxChunkSize || r.tree.level > ftMaxLevel || r.tree.n > 0 && r.tree.n <= ftNodeHeader:
+		return bad("tree reference")
+	case c.Files < 0 || c.Dirs < 1 || c.Links < 0 || c.Bytes < 0:
+		return bad("counts")
+	}
+	raw := bytes.Clone(b)
+	if r.seal(); !bytes.Equal(raw, r.raw) {
+		return bad("not canonical")
+	}
+	return r, nil
+}
+
+// FileTrees lists the tree IDs, sorted.
+func (s *Store) FileTrees() ([]string, error) { return s.rootIDs(fileTreeKind) }
+
+// FileTreeGenerations lists the generations of a tree, oldest first.
+func (s *Store) FileTreeGenerations(id string) ([]uint64, error) {
+	if !validSnapshotUUID(id) {
+		return nil, errNoSuchFileTree
+	}
+	g, err := s.rootGenerations(fileTreeKind, id)
+	if err == nil && len(g) == 0 {
+		err = errNoSuchFileTree // a directory whose first generation was never published
+	}
+	return g, err
+}
+
+// FileTreeRootAt reads and checks one generation's root (gen 0: the head).
+func (s *Store) FileTreeRootAt(id string, gen uint64) (*FileTreeRoot, error) {
+	if !validSnapshotUUID(id) {
+		return nil, errNoSuchFileTree
+	}
+	if gen == 0 {
+		gens, err := s.FileTreeGenerations(id)
+		if err != nil {
+			return nil, err
+		}
+		gen = gens[len(gens)-1]
+	}
+	b, err := os.ReadFile(s.rootPath(fileTreeKind, id, gen))
+	if os.IsNotExist(err) {
+		return nil, errNoSuchFileTree
+	}
+	if err != nil {
+		return nil, err
+	}
+	r, err := parseFileTreeRoot(b)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", volKey(id, gen), err)
+	}
+	if r.Tree != id || r.Gen != gen {
+		return nil, fmt.Errorf("%w: %s holds %s", errFileTreeRoot, volKey(id, gen), volKey(r.Tree, r.Gen))
+	}
+	return r, nil
+}
+
+// FileTreeFork publishes generation gen (0: the head) of a tree as generation 1 of a new tree. Nothing is copied.
+func (s *Store) FileTreeFork(id string, gen uint64) (*FileTreeRoot, error) {
+	if s.sharedOpen {
+		return nil, errors.New("tree: the store is open read-only")
+	}
+	rd, err := s.FileTreeOpenReader(id, gen) // the source stays live until the fork names the same nodes
+	if err != nil {
+		return nil, err
+	}
+	defer rd.Close()
+	defer s.beginOp()()
+	r := rd.root.adopt()
+	return r, s.ftPublish(r, nil)
+}
+
+// adopt returns the root as generation 1 of a new tree.
+func (r *FileTreeRoot) adopt() *FileTreeRoot {
+	n := *r
+	n.OriginID, n.OriginGen, n.Origin = r.Tree, r.Gen, r.commit
+	n.Tree, n.Gen, n.ParentGen, n.Parent, n.Created = newUUIDv7(), 1, 0, [32]byte{}, time.Now().UTC()
+	return &n
+}
+
+func (s *Store) ftPublish(r *FileTreeRoot, commit func()) error {
+	r.seal()
+	return s.publishRoot(fileTreeKind, r.Tree, r.Gen, r.raw, commit)
+}
+
+// FileTreeDeleteGeneration removes one generation. The head and a generation with an open reader are refused.
+func (s *Store) FileTreeDeleteGeneration(id string, gen uint64) error {
+	gens, err := s.FileTreeGenerations(id)
+	if err != nil {
+		return err
+	}
+	if gen == gens[len(gens)-1] {
+		return fmt.Errorf("%w: generation %d is the head", errVolumeBusy, gen)
+	}
+	return s.removeRoots(fileTreeKind, id, []uint64{gen}, false)
+}
+
+// FileTreeRetain deletes the generations older than the keep newest, except those with an open reader, and returns
+// how many it deleted.
+func (s *Store) FileTreeRetain(id string, keep int) (int, error) {
+	gens, err := s.FileTreeGenerations(id)
+	if err != nil {
+		return 0, err
+	}
+	n := 0
+	for _, g := range gens[:max(0, len(gens)-max(keep, 1))] {
+		if err := s.removeRoots(fileTreeKind, id, []uint64{g}, false); errors.Is(err, errVolumeBusy) {
+			continue
+		} else if err != nil {
+			return n, err
+		}
+		n++
+	}
+	return n, nil
+}
+
+// FileTreeDelete removes a tree, oldest generation first, so a crash leaves the head in place.
+func (s *Store) FileTreeDelete(id string) error {
+	gens, err := s.FileTreeGenerations(id)
+	if err != nil {
+		return err
+	}
+	return s.removeRoots(fileTreeKind, id, gens, true)
+}
+
+// captureFileTrees adds every committed generation and the uncommitted state of open writers to a capture, under
+// vols.mu like the rest of it.
+func (s *Store) captureFileTrees(c *volCapture, known map[string]volRootRefs, removed map[string]bool) {
+	ids, err := s.FileTrees()
+	if err != nil {
+		c.issues = append(c.issues, VerifyIssue{Kind: "invalid", Subject: fileTreesDir + "/", Detail: err.Error()})
+	}
+	for _, id := range ids {
+		gens, err := s.rootGenerations(fileTreeKind, id)
+		if errors.Is(err, errNoSuchFileTree) {
+			continue // another process deleted it since the listing
+		}
+		if err != nil {
+			c.issues = append(c.issues, VerifyIssue{Kind: "invalid", Subject: "filetree:" + id, Detail: err.Error()})
+			continue
+		}
+		commits := map[uint64][32]byte{}
+		var read []*FileTreeRoot
+		for _, g := range gens {
+			key := volKey(id, g)
+			if k, ok := known[key]; ok && !removed[key] {
+				c.roots = append(c.roots, k)
+				continue
+			}
+			r, err := s.FileTreeRootAt(id, g)
+			if errors.Is(err, errNoSuchFileTree) {
+				continue
+			}
+			if err != nil {
+				c.issues = append(c.issues, VerifyIssue{Kind: "corrupt", Subject: "filetree:" + key, Detail: err.Error()})
+				continue
+			}
+			c.roots = append(c.roots, volRootRefs{key: key, refs: r.refs()})
+			commits[g] = r.commit
+			read = append(read, r)
+		}
+		for _, r := range read { // a retained parent must be the one the root was committed on
+			if p, ok := commits[r.ParentGen]; ok && r.ParentGen > 0 && p != r.Parent {
+				c.issues = append(c.issues, VerifyIssue{Kind: "corrupt", Subject: "filetree:" + volKey(id, r.Gen), Detail: "the parent generation's commitment is not the recorded one"})
+			}
+		}
+	}
+	for id, t := range s.vols.trees {
+		if len(t.capRefs) > 0 {
+			c.roots = append(c.roots, volRootRefs{key: id + "/uncommitted", refs: t.capRefs})
+		}
+		c.blocks = append(c.blocks, t.capSums...)
+	}
+}
+
+// ---- reading ------------------------------------------------------------------
+
+// FileTreeInfo describes one file, directory or link.
+type FileTreeInfo struct {
+	Path   string      `json:"path"` // as asked for, or below the walked directory
+	Ino    uint64      `json:"inode"`
+	Type   fs.FileMode `json:"-"` // 0, fs.ModeDir or fs.ModeSymlink
+	Mode   uint32      `json:"-"` // the twelve permission bits as in stat(2)
+	Nlink  uint32      `json:"links"`
+	UID    uint32      `json:"uid"`
+	GID    uint32      `json:"gid"`
+	Size   int64       `json:"size"`
+	Mtime  time.Time   `json:"mtime"`
+	Target string      `json:"target,omitempty"`
+}
+
+func (i FileTreeInfo) MarshalJSON() ([]byte, error) {
+	type plain FileTreeInfo
+	return json.Marshal(struct {
+		plain
+		Type string `json:"type"`
+		Mode string `json:"mode"`
+	}{plain(i), map[fs.FileMode]string{0: "file", fs.ModeDir: "directory", fs.ModeSymlink: "symlink"}[i.Type], fmt.Sprintf("%04o", i.Mode)})
+}
+
+func (i *FileTreeInfo) IsDir() bool { return i.Type == fs.ModeDir }
+
+func ftInfo(path string, ino uint64, n *ftInode) FileTreeInfo {
+	t := map[uint8]fs.FileMode{ftDir: fs.ModeDir, ftLink: fs.ModeSymlink}[n.typ]
+	return FileTreeInfo{Path: path, Ino: ino, Type: t, Mode: n.mode, Nlink: n.nlink, UID: n.uid, GID: n.gid, Size: n.size,
+		Mtime: time.Unix(n.sec, int64(n.nsec)).UTC(), Target: n.target}
+}
+
+func ftErr(op, path string, err error) error { return &fs.PathError{Op: op, Path: path, Err: err} }
+
+// ftSplit returns the names of a path. The empty path, "/" and "." are the root directory.
+func ftSplit(op, path string) ([]string, error) {
+	var out []string
+	for n := range strings.SplitSeq(path, "/") {
+		switch {
+		case n == "" || n == ".":
+			continue
+		case len(n) > ftMaxName:
+			return nil, ftErr(op, path, syscall.ENAMETOOLONG)
+		case !ftNameOK(n):
+			return nil, ftErr(op, path, syscall.EINVAL) // "..", NUL
+		}
+		out = append(out, n)
+	}
+	return out, nil
+}
+
+// inode returns an inode as the working state has it.
+func (t *ftState) inode(ino uint64) (ftInode, error) {
+	if f := t.open[ino]; f != nil {
+		return f.in, nil
+	}
+	v, ok, err := t.view.get(ftKey(ino, ftKindInode))
+	if err != nil {
+		return ftInode{}, err
+	}
+	if !ok {
+		return ftInode{}, fmt.Errorf("%w: inode %d has no row", errFileTreeNode, ino)
+	}
+	return ftDecodeInode(v)
+}
+
+func (t *ftState) entry(dir uint64, name string) (typ uint8, ino uint64, ok bool, err error) {
+	v, ok, err := t.view.get(ftEntryKey(dir, name))
+	if !ok || err != nil {
+		return 0, 0, false, err
+	}
+	typ, ino, err = ftDecodeEntry(v)
+	return typ, ino, err == nil, err
+}
+
+// lookup resolves a path to an inode number.
+func (t *ftState) lookup(op, path string) (uint64, uint8, error) {
+	names, err := ftSplit(op, path)
+	if err != nil {
+		return 0, 0, err
+	}
+	ino, typ := uint64(ftRootIno), uint8(ftDir)
+	for _, n := range names {
+		if typ != ftDir {
+			return 0, 0, ftErr(op, path, syscall.ENOTDIR)
+		}
+		var ok bool
+		if typ, ino, ok, err = t.entry(ino, n); err != nil {
+			return 0, 0, err
+		} else if !ok {
+			return 0, 0, ftErr(op, path, fs.ErrNotExist)
+		}
+	}
+	return ino, typ, nil
+}
+
+// ftState is what a reader of one generation and the writer share: a view, and the writer's open files.
+type ftState struct {
+	s    *Store
+	view ftView
+	open map[uint64]*ftOpenFile
+}
+
+func (t *ftState) stat(path string) (FileTreeInfo, error) {
+	ino, _, err := t.lookup("stat", path)
+	if err != nil {
+		return FileTreeInfo{}, err
+	}
+	in, err := t.inode(ino)
+	return ftInfo(path, ino, &in), err
+}
+
+// readDir calls fn for the entries of a directory in name order, from the first after `after`.
+func (t *ftState) readDir(path, after string, fn func(name string, typ uint8, ino uint64) error) error {
+	dir, typ, err := t.lookup("readdir", path)
+	if err != nil {
+		return err
+	}
+	if typ != ftDir {
+		return ftErr("readdir", path, syscall.ENOTDIR)
+	}
+	return t.entries(dir, after, fn)
+}
+
+func (t *ftState) entries(dir uint64, after string, fn func(name string, typ uint8, ino uint64) error) error {
+	from := ftEntryKey(dir, after)
+	if after != "" {
+		from += "\x00"
+	}
+	prefix := ftKey(dir, ftKindEntry)
+	it := t.view.iter(from)
+	for it.next() && strings.HasPrefix(it.key, prefix) {
+		typ, ino, err := ftDecodeEntry(it.val)
+		if err != nil {
+			return err
+		}
+		if err := fn(it.key[9:], typ, ino); err != nil {
+			return err
+		}
+	}
+	return it.err()
+}
+
+// walk calls fn for path and everything below it, a directory before its entries, entries in name order.
+func (t *ftState) walk(path string, fn func(FileTreeInfo) error) error {
+	ino, _, err := t.lookup("walk", path)
+	if err != nil {
+		return err
+	}
+	var down func(at string, ino uint64) error
+	down = func(at string, ino uint64) error {
+		in, err := t.inode(ino)
+		if err != nil {
+			return err
+		}
+		if err := fn(ftInfo(at, ino, &in)); err != nil || in.typ != ftDir {
+			return err
+		}
+		return t.entries(ino, "", func(name string, typ uint8, ino uint64) error {
+			if at != "" {
+				name = at + "/" + name
+			}
+			return down(name, ino)
+		})
+	}
+	return down("", ino)
+}
+
+// extents returns the extents of an inode that end after off, up to the first that starts at or after end.
+func (v *ftView) extents(ino uint64, off, end int64) (out []ftExt, err error) {
+	if off >= end {
+		return nil, nil
+	}
+	prefix := ftKey(ino, ftKindExtent)
+	it := v.iter(ftExtentKey(ino, off+1))
+	for it.next() && strings.HasPrefix(it.key, prefix) {
+		e, err := ftDecodeExtent(it.key, it.val)
+		if err != nil {
+			return nil, err
+		}
+		if e.start() >= end {
+			break
+		}
+		out = append(out, e)
+	}
+	return out, it.err()
+}
+
+const ftReadWindow = 4 << 20
+
+// readAt fills p with the stored bytes of an inode from off; what no extent covers is zero.
+func (v *ftView) readAt(ino uint64, p []byte, off int64) error {
+	for len(p) > 0 {
+		w := p[:min(int64(len(p)), ftReadWindow-off%ftReadWindow)]
+		ext, err := v.extents(ino, off, off+int64(len(w)))
+		if err != nil {
+			return err
+		}
+		if err := v.s.ftReadExtents(w, off, ext); err != nil {
+			return err
+		}
+		p, off = p[len(w):], off+int64(len(w))
+	}
+	return nil
+}
+
+// ftReadExtents reads through the serving reader, which joins neighbouring pack records and proves every chunk.
+func (s *Store) ftReadExtents(p []byte, off int64, ext []ftExt) error {
+	type piece struct {
+		at  int64 // in the concatenated chunks
+		dst []byte
+	}
+	var want []piece
+	sm := &servedManifest{}
+	pos, base, clen := int64(0), int64(0), int64(0) // p[:pos] is planned; the last chunk's place
+	var last [32]byte
+	for i := range ext {
+		e := &ext[i]
+		lo, hi := max(e.start(), off)-off, min(e.end, off+int64(len(p)))-off
+		if lo < pos || lo >= hi {
+			return fmt.Errorf("%w: overlapping extents", errFileTreeNode)
+		}
+		clear(p[pos:lo])
+		pos = hi
+		in := off + lo - e.start()
+		if e.flags == ftInline {
+			copy(p[lo:hi], e.data[in:])
+			continue
+		}
+		in += e.off
+		if n := len(want); len(sm.ends) == 0 || e.sum != last || base+in < want[n-1].at+int64(len(want[n-1].dst)) {
+			base += clen
+			last, clen = e.sum, e.clen
+			sm.sums, sm.ends = append(sm.sums, e.sum[:]...), append(sm.ends, base+clen)
+		}
+		want = append(want, piece{base + in, p[lo:hi]})
+	}
+	clear(p[pos:])
+	if len(want) == 0 {
+		return nil
+	}
+	sm.man.TotalLength = base + clen
+	at, end := want[0].at, want[len(want)-1].at+int64(len(want[len(want)-1].dst))
+	rd := s.newStreamReader(sm, byteRange{start: at, end: end - 1})
+	defer rd.close()
+	for at < end {
+		d, err := rd.next()
+		if err != nil {
+			if err == io.EOF {
+				err = io.ErrUnexpectedEOF
+			}
+			return err
+		}
+		for q := d; len(want) > 0; {
+			w := &want[0]
+			if skip := w.at - at; skip > 0 {
+				if skip >= int64(len(q)) {
+					at += int64(len(q))
+					break
+				}
+				q, at = q[skip:], at+skip
+			}
+			n := copy(w.dst, q)
+			q, at = q[n:], at+int64(n)
+			w.at, w.dst = w.at+int64(n), w.dst[n:]
+			if len(w.dst) > 0 {
+				break // the chunk is used up
+			}
+			want = want[1:]
+		}
+		if len(want) == 0 {
+			return nil
+		}
+	}
+	return io.ErrUnexpectedEOF
+}
+
+func ftClampRead(p []byte, off, size int64) ([]byte, error) {
+	if off < 0 {
+		return nil, syscall.EINVAL
+	}
+	if off >= size {
+		return nil, io.EOF
+	}
+	if n := size - off; int64(len(p)) > n {
+		return p[:n], io.EOF
+	}
+	return p, nil
+}
+
+// FileTreeReader reads one generation, which cannot be deleted while the reader is open. Its methods may be called
+// concurrently.
+type FileTreeReader struct {
+	st     ftState
+	root   *FileTreeRoot
+	closed bool // under vols.mu
+}
+
+// FileTreeOpenReader opens generation gen (0: the head).
+func (s *Store) FileTreeOpenReader(id string, gen uint64) (*FileTreeReader, error) {
+	defer s.beginRead()()
+	s.vols.mu.Lock()
+	r, err := s.FileTreeRootAt(id, gen)
+	if err == nil {
+		if s.vols.readers == nil {
+			s.vols.readers = map[string]int{}
+		}
+		s.vols.readers[volKey(r.Tree, r.Gen)]++
+	}
+	s.vols.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	rd := &FileTreeReader{root: r}
+	rd.st = ftState{s: s}
+	if rd.st.view, err = s.ftOpenView(r); err != nil {
+		rd.Close()
+		return nil, err
+	}
+	return rd, nil
+}
+
+func (s *Store) ftOpenView(r *FileTreeRoot) (ftView, error) {
+	v := ftView{s: s, tree: r.tree}
+	for _, ref := range r.runs {
+		n, err := s.ftNode(ref)
+		if err != nil {
+			return v, err
+		}
+		v.runs = append(v.runs, n)
+	}
+	return v, nil
+}
+
+func (r *FileTreeReader) Root() *FileTreeRoot { return r.root }
+
+// Close releases the reader's hold on the generation.
+func (r *FileTreeReader) Close() error {
+	s := r.st.s
+	s.vols.mu.Lock()
+	defer s.vols.mu.Unlock()
+	if r.closed {
+		return nil
+	}
+	r.closed = true
+	k := volKey(r.root.Tree, r.root.Gen)
+	if s.vols.readers[k]--; s.vols.readers[k] <= 0 {
+		delete(s.vols.readers, k)
+	}
+	return nil
+}
+
+func (r *FileTreeReader) Stat(path string) (FileTreeInfo, error) {
+	defer r.st.s.beginRead()()
+	return r.st.stat(path)
+}
+
+// ReadDir returns a directory's entries, in the byte order of their names, with their attributes.
+func (r *FileTreeReader) ReadDir(path string) ([]FileTreeInfo, error) {
+	defer r.st.s.beginRead()()
+	return r.st.list(path)
+}
+
+// Walk calls fn for path and everything below it; paths are relative to path, which itself is "".
+func (r *FileTreeReader) Walk(path string, fn func(FileTreeInfo) error) error {
+	defer r.st.s.beginRead()()
+	return r.st.walk(path, fn)
+}
+
+func (t *ftState) list(path string) (out []FileTreeInfo, err error) {
+	err = t.readDir(path, "", func(name string, typ uint8, ino uint64) error {
+		in, err := t.inode(ino)
+		out = append(out, ftInfo(name, ino, &in))
+		return err
+	})
+	return out, err
+}
+
+// FileTreeFileReader reads one regular file of a generation.
+type FileTreeFileReader struct {
+	r    *FileTreeReader
+	Info FileTreeInfo
+}
+
+// Open opens a regular file for reading.
+func (r *FileTreeReader) Open(path string) (*FileTreeFileReader, error) {
+	i, err := r.Stat(path)
+	if err != nil {
+		return nil, err
+	}
+	return r.openInfo(i)
+}
+
+func (r *FileTreeReader) openInfo(i FileTreeInfo) (*FileTreeFileReader, error) {
+	switch i.Type {
+	case fs.ModeDir:
+		return nil, ftErr("open", i.Path, syscall.EISDIR)
+	case fs.ModeSymlink:
+		return nil, ftErr("open", i.Path, syscall.ELOOP)
+	}
+	return &FileTreeFileReader{r, i}, nil
+}
+
+func (f *FileTreeFileReader) ReadAt(p []byte, off int64) (int, error) {
+	p, eof := ftClampRead(p, off, f.Info.Size)
+	if len(p) == 0 {
+		return 0, eof
+	}
+	defer f.r.st.s.beginRead()()
+	if err := f.r.st.view.readAt(f.Info.Ino, p, off); err != nil {
+		return 0, err
+	}
+	return len(p), eof
+}
+
+// FileTreeExtent is a range of a file that has stored bytes; what lies between extents is a hole.
+type FileTreeExtent struct {
+	Off int64 `json:"offset"`
+	Len int64 `json:"length"`
+}
+
+// Extents calls fn for every stored range in order, adjacent ones joined.
+func (f *FileTreeFileReader) Extents(fn func(FileTreeExtent) error) error {
+	defer f.r.st.s.beginRead()()
+	return f.r.st.view.ranges(f.Info.Ino, fn)
+}
+
+func (v *ftView) ranges(ino uint64, fn func(FileTreeExtent) error) error {
+	prefix := ftKey(ino, ftKindExtent)
+	var cur FileTreeExtent
+	it := v.iter(prefix)
+	for it.next() && strings.HasPrefix(it.key, prefix) {
+		e, err := ftDecodeExtent(it.key, it.val)
+		if err != nil {
+			return err
+		}
+		if cur.Len > 0 && cur.Off+cur.Len == e.start() {
+			cur.Len += e.n
+			continue
+		}
+		if cur.Len > 0 {
+			if err := fn(cur); err != nil {
+				return err
+			}
+		}
+		cur = FileTreeExtent{e.start(), e.n}
+	}
+	if err := it.err(); err != nil || cur.Len == 0 {
+		return err
+	}
+	return fn(cur)
+}
+
+// ---- writing ------------------------------------------------------------------
+
+// ftSeg is a staged range of a file.
+type ftSeg struct {
+	off int64
+	b   []byte
+}
+
+func (g *ftSeg) end() int64 { return g.off + int64(len(g.b)) }
+
+// ftOpenFile is a file with open handles or staged bytes. in is its inode row while it is listed.
+type ftOpenFile struct {
+	ino     uint64
+	in      ftInode
+	changed bool // in differs from the view's row
+	handles int
+	segs    []ftSeg // staged ranges: sorted, not touching each other
+	lost    *ftView // unlinked: the file's extents, in memory
+}
+
+// FileTree is a tree's writer. Operations act on one working state, in order; Commit makes it a generation. Its
+// methods and those of its handles may be called concurrently: reads share a lock, changes and Commit hold it.
+type FileTree struct {
+	mu      sync.RWMutex
+	st      ftState
+	id      string
+	head    *FileTreeRoot // Gen 0: nothing committed yet
+	refs    []volRef      // the view's runs
+	folded  bool          // view.tree is not the head's
+	counts  FileTreeCounts
+	nextIno uint64
+	staged  int64 // bytes in the open files' segs
+	stats   VolumeCommitStats
+	last    VolumeCommitStats
+	broken  error
+	closed  bool
+
+	// What a capture must keep live, under s.vols.mu: published after a flush and by a commit.
+	capRefs []volRef
+	capSums []chunkSum
+}
+
+// FileTreeCreate publishes generation 1 of a new tree: an empty root directory.
+func (s *Store) FileTreeCreate() (*FileTreeRoot, error) {
+	t, err := s.fileTreeNew()
+	if err != nil {
+		return nil, err
+	}
+	defer t.Close()
+	return t.Commit()
+}
+
+// fileTreeNew opens a writer on a new tree whose first commit publishes generation 1.
+func (s *Store) fileTreeNew() (*FileTree, error) {
+	now := ftNow()
+	t, err := s.ftWriter(&FileTreeRoot{Tree: newUUIDv7(), nextIno: ftRootIno + 1, Counts: FileTreeCounts{Dirs: 1}}, 0)
+	if err != nil {
+		return nil, err
+	}
+	in := ftInode{typ: ftDir, mode: 0o755, nlink: 1, parent: ftRootIno, sec: now.Unix(), nsec: uint32(now.Nanosecond())}
+	t.st.view.delta.set(ftKey(ftRootIno, ftKindInode), in.encode())
+	return t, nil
+}
+
+// FileTreeOpen opens the tree's only writer on its head. expect, when not zero, is the generation the head must be.
+func (s *Store) FileTreeOpen(id string, expect uint64) (*FileTree, error) {
+	return s.ftWriter(&FileTreeRoot{Tree: id}, expect)
+}
+
+func (s *Store) ftWriter(r *FileTreeRoot, expect uint64) (*FileTree, error) {
+	if s.sharedOpen {
+		return nil, errors.New("tree: the store is open read-only")
+	}
+	t := &FileTree{id: r.Tree}
+	defer s.beginRead()()
+	s.vols.mu.Lock()
+	err := func() error {
+		if s.vols.trees[r.Tree] != nil {
+			return fmt.Errorf("%w: %s has an open writer", errVolumeBusy, r.Tree)
+		}
+		if r.nextIno == 0 { // an existing tree
+			var err error
+			if r, err = s.FileTreeRootAt(r.Tree, 0); err != nil {
+				return err
+			}
+			if expect != 0 && r.Gen != expect {
+				return fmt.Errorf("%w: head is %d, expected %d", errVolumeConflict, r.Gen, expect)
+			}
+		}
+		if s.vols.trees == nil {
+			s.vols.trees = map[string]*FileTree{}
+		}
+		s.vols.trees[r.Tree] = t
+		return nil
+	}()
+	s.vols.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	t.head, t.refs, t.counts, t.nextIno = r, slices.Clone(r.runs), r.Counts, r.nextIno
+	t.st = ftState{s: s, open: map[uint64]*ftOpenFile{}}
+	if t.st.view, err = s.ftOpenView(r); err != nil {
+		t.Close()
+		return nil, err
+	}
+	t.st.view.delta = &ftRows{}
+	return t, nil
+}
+
+func (t *FileTree) Head() *FileTreeRoot { t.mu.RLock(); defer t.mu.RUnlock(); return t.head }
+
+// LastCommit describes the last successful commit.
+func (t *FileTree) LastCommit() VolumeCommitStats {
+	t.mu.RLock()
+	defer t.mu.RUnlock()
+	return t.last
+}
+
+// Close releases the tree and discards what was not committed. Handles of the writer fail afterwards.
+func (t *FileTree) Close() error {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.closed {
+		return nil
+	}
+	t.closed = true
+	s := t.st.s
+	if s == nil {
+		return nil
+	}
+	s.vols.mu.Lock()
+	kept := len(t.capRefs)+len(t.capSums) > 0
+	t.capRefs, t.capSums = nil, nil
+	if s.vols.trees[t.id] == t {
+		delete(s.vols.trees, t.id)
+	}
+	s.vols.mu.Unlock()
+	if t.head.Gen == 0 {
+		os.Remove(s.rootDir(fileTreeKind, t.id)) // empty, if a first commit failed before its rename
+	}
+	if kept {
+		s.maintTouch() // stored chunks nothing names
+	}
+	t.st.open, t.st.view = nil, ftView{}
+	return nil
+}
+
+func (t *FileTree) usable() error {
+	if t.closed {
+		return errFileTreeClosed
+	}
+	if t.broken != nil {
+		return fmt.Errorf("tree: writer failed earlier, reopen it: %w", t.broken)
+	}
+	return nil
+}
+
+// read and write run fn on the working state.
+func (t *FileTree) read(fn func() error) error {
+	defer t.st.s.beginRead()()
+	t.mu.RLock()
+	defer t.mu.RUnlock()
+	if err := t.usable(); err != nil {
+		return err
+	}
+	return fn()
+}
+
+func (t *FileTree) write(fn func() error) error {
+	defer t.st.s.beginOp()()
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if err := t.usable(); err != nil {
+		return err
+	}
+	return fn()
+}
+
+func (t *FileTree) Stat(path string) (i FileTreeInfo, err error) {
+	err = t.read(func() error { i, err = t.st.stat(path); return err })
+	return i, err
+}
+
+func (t *FileTree) ReadDir(path string) (out []FileTreeInfo, err error) {
+	err = t.read(func() error { out, err = t.st.list(path); return err })
+	return out, err
+}
+
+// Walk is FileTreeReader.Walk over the working state. fn must not call the tree's methods.
+func (t *FileTree) Walk(path string, fn func(FileTreeInfo) error) error {
+	return t.read(func() error { return t.st.walk(path, fn) })
+}
+
+// put records an inode row. A listed file's row is written by the next flush.
+func (t *FileTree) put(ino uint64, in *ftInode) {
+	if f := t.st.open[ino]; f != nil {
+		f.in, f.changed = *in, true
+		return
+	}
+	t.st.view.delta.set(ftKey(ino, ftKindInode), in.encode())
+}
+
+func (in *ftInode) touch() {
+	now := ftNow()
+	in.sec, in.nsec = now.Unix(), uint32(now.Nanosecond())
+}
+
+func (t *FileTree) touch(ino uint64) error {
+	in, err := t.st.inode(ino)
+	if err == nil {
+		in.touch()
+		t.put(ino, &in)
+	}
+	return err
+}
+
+// parent resolves the directory of path and returns it with the last name.
+func (t *FileTree) parent(op, path string) (dir uint64, name string, err error) {
+	names, err := ftSplit(op, path)
+	if err != nil {
+		return 0, "", err
+	}
+	if len(names) == 0 {
+		return 0, "", ftErr(op, path, syscall.EBUSY) // the root directory
+	}
+	name = names[len(names)-1]
+	dir, typ, err := t.st.lookup(op, strings.Join(names[:len(names)-1], "/"))
+	if err == nil && typ != ftDir {
+		err = syscall.ENOTDIR
+	}
+	var pe *fs.PathError
+	if errors.As(err, &pe) {
+		err = pe.Err
+	}
+	if err != nil {
+		return 0, "", ftErr(op, path, err)
+	}
+	return dir, name, nil
+}
+
+// add creates an inode under a name that is free.
+func (t *FileTree) add(dir uint64, name string, in ftInode) (uint64, error) {
+	ino := t.nextIno
+	in.nlink = 1
+	if in.typ == ftDir {
+		in.parent = dir
+	}
+	if err := t.touch(dir); err != nil {
+		return 0, err
+	}
+	t.nextIno++
+	switch in.typ {
+	case ftFile:
+		t.counts.Files++
+	case ftDir:
+		t.counts.Dirs++
+	case ftLink:
+		t.counts.Links++
+	}
+	t.st.view.delta.set(ftEntryKey(dir, name), ftEncodeEntry(in.typ, ino))
+	t.st.view.delta.set(ftKey(ino, ftKindInode), in.encode())
+	return ino, nil
+}
+
+// free resolves path to a name nothing has.
+func (t *FileTree) free(op, path string) (dir uint64, name string, err error) {
+	if dir, name, err = t.parent(op, path); err != nil {
+		return 0, "", err
+	}
+	_, _, ok, err := t.st.entry(dir, name)
+	if ok {
+		err = ftErr(op, path, fs.ErrExist)
+	}
+	return dir, name, err
+}
+
+func (t *FileTree) Mkdir(path string, mode uint32) error {
+	return t.write(func() error {
+		dir, name, err := t.free("mkdir", path)
+		if err != nil {
+			return err
+		}
+		in := ftInode{typ: ftDir, mode: mode & 0o7777}
+		in.touch()
+		_, err = t.add(dir, name, in)
+		return err
+	})
+}
+
+// MkdirAll makes path a directory with its missing parents.
+func (t *FileTree) MkdirAll(path string, mode uint32) error {
+	return t.write(func() error {
+		names, err := ftSplit("mkdir", path)
+		if err != nil {
+			return err
+		}
+		at := uint64(ftRootIno)
+		for _, n := range names {
+			typ, ino, ok, err := t.st.entry(at, n)
+			if err != nil {
+				return err
+			}
+			if ok && typ != ftDir {
+				return ftErr("mkdir", path, syscall.ENOTDIR)
+			}
+			if !ok {
+				in := ftInode{typ: ftDir, mode: mode & 0o7777}
+				in.touch()
+				if ino, err = t.add(at, n, in); err != nil {
+					return err
+				}
+			}
+			at = ino
+		}
+		return nil
+	})
+}
+
+func (t *FileTree) Symlink(target, path string) error {
+	return t.write(func() error {
+		if target == "" || len(target) > ftMaxTarget || strings.IndexByte(target, 0) >= 0 {
+			return ftErr("symlink", path, syscall.EINVAL)
+		}
+		dir, name, err := t.free("symlink", path)
+		if err != nil {
+			return err
+		}
+		in := ftInode{typ: ftLink, mode: 0o777, size: int64(len(target)), target: target}
+		in.touch()
+		_, err = t.add(dir, name, in)
+		return err
+	})
+}
+
+// Link gives the file at old the further name path.
+func (t *FileTree) Link(old, path string) error {
+	return t.write(func() error {
+		ino, typ, err := t.st.lookup("link", old)
+		if err != nil {
+			return err
+		}
+		if typ == ftDir {
+			return ftErr("link", old, syscall.EPERM)
+		}
+		dir, name, err := t.free("link", path)
+		if err != nil {
+			return err
+		}
+		in, err := t.st.inode(ino)
+		if err != nil {
+			return err
+		}
+		if in.nlink++; in.nlink == 0 {
+			return ftErr("link", path, syscall.EMLINK)
+		}
+		if err := t.touch(dir); err != nil {
+			return err
+		}
+		t.put(ino, &in)
+		t.st.view.delta.set(ftEntryKey(dir, name), ftEncodeEntry(typ, ino))
+		return nil
+	})
+}
+
+func (t *FileTree) emptyDir(ino uint64) (bool, error) {
+	empty := true
+	err := t.st.entries(ino, "", func(string, uint8, uint64) error { empty = false; return io.EOF })
+	if err == io.EOF {
+		err = nil
+	}
+	return empty, err
+}
+
+// drop takes one name from an inode; without names it goes, but a file with open handles lives on in memory.
+func (t *FileTree) drop(ino uint64) error {
+	in, err := t.st.inode(ino)
+	if err != nil {
+		return err
+	}
+	if in.nlink > 1 {
+		in.nlink--
+		t.put(ino, &in)
+		return nil
+	}
+	switch in.typ {
+	case ftFile:
+		t.counts.Files--
+		t.counts.Bytes -= in.size
+	case ftDir:
+		t.counts.Dirs--
+	case ftLink:
+		t.counts.Links--
+	}
+	f := t.st.open[ino]
+	delta := t.st.view.delta
+	if in.typ == ftFile {
+		ext, err := t.st.view.extents(ino, 0, ftMaxFile)
+		if err != nil {
+			return err
+		}
+		if f != nil && f.handles > 0 {
+			f.lost = &ftView{s: t.st.s, delta: &ftRows{}}
+			for i := range ext {
+				f.lost.delta.set(ftExtentKey(ino, ext[i].end), ext[i].encode())
+			}
+		}
+		for i := range ext {
+			delta.set(ftExtentKey(ino, ext[i].end), nil)
+		}
+	}
+	if f != nil && f.handles == 0 {
+		t.forget(f)
+	}
+	delta.set(ftKey(ino, ftKindInode), nil)
+	return nil
+}
+
+// forget drops a listed file and its staged bytes.
+func (t *FileTree) forget(f *ftOpenFile) {
+	for i := range f.segs {
+		t.staged -= int64(len(f.segs[i].b))
+	}
+	f.segs = nil
+	delete(t.st.open, f.ino)
+}
+
+func (t *FileTree) unlink(dir uint64, name string, ino uint64) error {
+	if err := t.touch(dir); err != nil {
+		return err
+	}
+	t.st.view.delta.set(ftEntryKey(dir, name), nil)
+	return t.drop(ino)
+}
+
+// Remove removes a name: a file's, a link's or an empty directory's.
+func (t *FileTree) Remove(path string) error {
+	return t.write(func() error { return t.remove(path, false) })
+}
+
+// RemoveAll removes path and everything below it. A missing path is no error.
+func (t *FileTree) RemoveAll(path string) error {
+	return t.write(func() error {
+		err := t.remove(path, true)
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
+		return err
+	})
+}
+
+func (t *FileTree) remove(path string, all bool) error {
+	dir, name, err := t.parent("remove", path)
+	if err != nil {
+		return err
+	}
+	typ, ino, ok, err := t.st.entry(dir, name)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return ftErr("remove", path, fs.ErrNotExist)
+	}
+	if typ == ftDir {
+		if !all {
+			if empty, err := t.emptyDir(ino); err != nil {
+				return err
+			} else if !empty {
+				return ftErr("remove", path, syscall.ENOTEMPTY)
+			}
+		} else if err := t.removeBelow(ino); err != nil {
+			return err
+		}
+	}
+	return t.unlink(dir, name, ino)
+}
+
+func (t *FileTree) removeBelow(dir uint64) error {
+	type ent struct {
+		name string
+		typ  uint8
+		ino  uint64
+	}
+	var ents []ent
+	if err := t.st.entries(dir, "", func(n string, typ uint8, ino uint64) error { ents = append(ents, ent{n, typ, ino}); return nil }); err != nil {
+		return err
+	}
+	for _, e := range ents {
+		if e.typ == ftDir {
+			if err := t.removeBelow(e.ino); err != nil {
+				return err
+			}
+		}
+		t.st.view.delta.set(ftEntryKey(dir, e.name), nil)
+		if err := t.drop(e.ino); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Rename moves old to path, replacing what is there as rename(2) does: a file replaces a file or link, a directory
+// an empty directory. Two names of one inode are left as they are.
+func (t *FileTree) Rename(old, path string) error {
+	return t.write(func() error {
+		dir0, name0, err := t.parent("rename", old)
+		if err != nil {
+			return err
+		}
+		typ, ino, ok, err := t.st.entry(dir0, name0)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			return ftErr("rename", old, fs.ErrNotExist)
+		}
+		dir1, name1, err := t.parent("rename", path)
+		if err != nil {
+			return err
+		}
+		if typ == ftDir { // not into itself
+			for at := dir1; at != ftRootIno; {
+				if at == ino {
+					return ftErr("rename", path, syscall.EINVAL)
+				}
+				in, err := t.st.inode(at)
+				if err != nil {
+					return err
+				}
+				at = in.parent
+			}
+		}
+		typ1, ino1, ok, err := t.st.entry(dir1, name1)
+		if err != nil {
+			return err
+		}
+		if ok && ino1 == ino {
+			return nil
+		}
+		if ok {
+			switch {
+			case typ == ftDir && typ1 != ftDir:
+				return ftErr("rename", path, syscall.ENOTDIR)
+			case typ != ftDir && typ1 == ftDir:
+				return ftErr("rename", path, syscall.EISDIR)
+			case typ1 == ftDir:
+				if empty, err := t.emptyDir(ino1); err != nil {
+					return err
+				} else if !empty {
+					return ftErr("rename", path, syscall.ENOTEMPTY)
+				}
+			}
+			if err := t.drop(ino1); err != nil {
+				return err
+			}
+		}
+		if typ == ftDir && dir0 != dir1 {
+			in, err := t.st.inode(ino)
+			if err != nil {
+				return err
+			}
+			in.parent = dir1
+			t.put(ino, &in)
+		}
+		t.st.view.delta.set(ftEntryKey(dir0, name0), nil)
+		t.st.view.delta.set(ftEntryKey(dir1, name1), ftEncodeEntry(typ, ino))
+		return errors.Join(t.touch(dir0), t.touch(dir1))
+	})
+}
+
+// FileTreeAttr names the attributes SetAttr changes; nil leaves one as it is.
+type FileTreeAttr struct {
+	Mode     *uint32
+	UID, GID *uint32
+	Mtime    *time.Time
+}
+
+func (t *FileTree) SetAttr(path string, a FileTreeAttr) error {
+	return t.write(func() error {
+		ino, _, err := t.st.lookup("setattr", path)
+		if err != nil {
+			return err
+		}
+		return t.setAttr(ino, a)
+	})
+}
+
+func (t *FileTree) setAttr(ino uint64, a FileTreeAttr) error {
+	in, err := t.st.inode(ino)
+	if err != nil {
+		return err
+	}
+	if a.Mode != nil {
+		in.mode = *a.Mode & 0o7777
+	}
+	if a.UID != nil {
+		in.uid = *a.UID
+	}
+	if a.GID != nil {
+		in.gid = *a.GID
+	}
+	if a.Mtime != nil {
+		in.sec, in.nsec = a.Mtime.Unix(), uint32(a.Mtime.Nanosecond())
+	}
+	t.put(ino, &in)
+	return nil
+}
+
+// Clone makes path a new file with the bytes and attributes of old. The two share their chunks, and nothing else.
+func (t *FileTree) Clone(old, path string) error {
+	return t.write(func() error {
+		ino, typ, err := t.st.lookup("clone", old)
+		if err != nil {
+			return err
+		}
+		if typ != ftFile {
+			return ftErr("clone", old, syscall.EINVAL)
+		}
+		dir, name, err := t.free("clone", path)
+		if err != nil {
+			return err
+		}
+		if f := t.st.open[ino]; f != nil && len(f.segs) > 0 {
+			if err := t.flush(); err != nil {
+				return err
+			}
+		}
+		in, err := t.st.inode(ino)
+		if err != nil {
+			return err
+		}
+		if in.size > ftMaxBytes-t.counts.Bytes {
+			return ftErr("clone", path, syscall.ENOSPC)
+		}
+		ext, err := t.st.view.extents(ino, 0, ftMaxFile)
+		if err != nil {
+			return err
+		}
+		to, err := t.add(dir, name, in)
+		if err != nil {
+			return err
+		}
+		t.counts.Bytes += in.size
+		for i := range ext {
+			t.st.view.delta.set(ftExtentKey(to, ext[i].end), ext[i].encode())
+		}
+		return nil
+	})
+}
+
+// ---- file handles -------------------------------------------------------------
+
+// FileTreeFile is an open regular file. It stays with its inode: renaming or removing the path does not change what
+// it reads and writes.
+type FileTreeFile struct {
+	t      *FileTree
+	f      *ftOpenFile
+	name   string
+	flag   int
+	closed bool // under t.mu
+}
+
+// OpenFile opens a regular file. flag combines os.O_RDONLY, O_WRONLY or O_RDWR with O_CREATE, O_EXCL, O_TRUNC and
+// O_APPEND; mode is a created file's.
+func (t *FileTree) OpenFile(path string, flag int, mode uint32) (h *FileTreeFile, err error) {
+	err = t.write(func() error {
+		if flag&^(os.O_RDONLY|os.O_WRONLY|os.O_RDWR|os.O_CREATE|os.O_EXCL|os.O_TRUNC|os.O_APPEND) != 0 {
+			return ftErr("open", path, syscall.EINVAL)
+		}
+		ino, typ, err := t.st.lookup("open", path)
+		if errors.Is(err, fs.ErrNotExist) && flag&os.O_CREATE != 0 {
+			dir, name, err := t.free("open", path)
+			if err != nil {
+				return err
+			}
+			in := ftInode{typ: ftFile, mode: mode & 0o7777}
+			in.touch()
+			if ino, err = t.add(dir, name, in); err != nil {
+				return err
+			}
+			typ = ftFile
+		} else if err != nil {
+			return err
+		} else if flag&(os.O_CREATE|os.O_EXCL) == os.O_CREATE|os.O_EXCL {
+			return ftErr("open", path, fs.ErrExist)
+		}
+		switch typ {
+		case ftDir:
+			return ftErr("open", path, syscall.EISDIR)
+		case ftLink:
+			return ftErr("open", path, syscall.ELOOP)
+		}
+		f, err := t.list(ino)
+		if err != nil {
+			return err
+		}
+		f.handles++
+		h = &FileTreeFile{t: t, f: f, name: path, flag: flag}
+		if flag&os.O_TRUNC != 0 && f.in.size > 0 {
+			return t.resize(f, 0)
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return h, nil
+}
+
+// list returns the listed state of a file.
+func (t *FileTree) list(ino uint64) (*ftOpenFile, error) {
+	if f := t.st.open[ino]; f != nil {
+		return f, nil
+	}
+	in, err := t.st.inode(ino)
+	if err != nil {
+		return nil, err
+	}
+	f := &ftOpenFile{ino: ino, in: in}
+	t.st.open[ino] = f
+	return f, nil
+}
+
+func (h *FileTreeFile) with(write bool, op string, fn func() error) error {
+	check := func() error {
+		if h.closed {
+			return ftErr(op, h.name, fs.ErrClosed)
+		}
+		if acc := h.flag & (os.O_WRONLY | os.O_RDWR); write && acc == os.O_RDONLY || op == "read" && acc == os.O_WRONLY {
+			return ftErr(op, h.name, syscall.EBADF)
+		}
+		return fn()
+	}
+	if write || op == "close" {
+		return h.t.write(check)
+	}
+	return h.t.read(check)
+}
+
+// Close releases the handle. It makes nothing durable; the last handle of an unlinked file ends the file.
+func (h *FileTreeFile) Close() error {
+	h.t.mu.RLock()
+	gone := h.t.closed || h.t.broken != nil
+	h.t.mu.RUnlock()
+	if gone {
+		return nil // the writer is closed or failed: nothing of this file is left to release
+	}
+	return h.with(false, "close", func() error {
+		h.closed = true
+		if h.f.handles--; h.f.handles == 0 {
+			if h.f.lost != nil {
+				h.t.forget(h.f)
+			} else if len(h.f.segs) == 0 {
+				h.t.unlist(h.f)
+			}
+		}
+		return nil
+	})
+}
+
+// unlist writes a file's row to the view and drops its listing.
+func (t *FileTree) unlist(f *ftOpenFile) {
+	delete(t.st.open, f.ino)
+	if f.changed {
+		t.put(f.ino, &f.in)
+	}
+}
+
+func (h *FileTreeFile) Stat() (i FileTreeInfo, err error) {
+	err = h.with(false, "stat", func() error {
+		in := h.f.in
+		if h.f.lost != nil {
+			in.nlink = 0
+		}
+		i = ftInfo(h.name, h.f.ino, &in)
+		return nil
+	})
+	return i, err
+}
+
+// Sync makes everything done to the tree so far durable, as one generation.
+func (h *FileTreeFile) Sync() error { _, err := h.t.Commit(); return err }
+
+func (t *FileTree) rows(f *ftOpenFile) *ftView {
+	if f.lost != nil {
+		return f.lost
+	}
+	return &t.st.view
+}
+
+func (h *FileTreeFile) ReadAt(p []byte, off int64) (n int, err error) {
+	err = h.with(false, "read", func() error {
+		p, eof := ftClampRead(p, off, h.f.in.size)
+		if len(p) == 0 {
+			return eof
+		}
+		if err := h.t.readFile(h.f, p, off); err != nil {
+			return err
+		}
+		n = len(p)
+		return eof
+	})
+	return n, err
+}
+
+// readFile fills p with a file's bytes, the staged ones included.
+func (t *FileTree) readFile(f *ftOpenFile, p []byte, off int64) error {
+	i, _ := slices.BinarySearchFunc(f.segs, off, func(g ftSeg, o int64) int { return cmp.Compare(g.end(), o+1) })
+	if i < len(f.segs) && f.segs[i].off <= off && f.segs[i].end() >= off+int64(len(p)) { // staged alone
+		copy(p, f.segs[i].b[off-f.segs[i].off:])
+		return nil
+	}
+	if err := t.rows(f).readAt(f.ino, p, off); err != nil {
+		return err
+	}
+	for ; i < len(f.segs) && f.segs[i].off < off+int64(len(p)); i++ {
+		g := &f.segs[i]
+		copy(p[max(g.off-off, 0):], g.b[max(off-g.off, 0):])
+	}
+	return nil
+}
+
+func (h *FileTreeFile) WriteAt(p []byte, off int64) (n int, err error) {
+	err = h.with(true, "write", func() error {
+		if h.flag&os.O_APPEND != 0 {
+			return ftErr("write", h.name, syscall.EINVAL) // as os.File: use Append
+		}
+		n, err = h.t.writeFile(h.f, p, off)
+		return err
+	})
+	return n, err
+}
+
+// Append writes p at the end of the file, whoever moved it, and returns where that was.
+func (h *FileTreeFile) Append(p []byte) (off int64, err error) {
+	err = h.with(true, "write", func() error {
+		off = h.f.in.size
+		_, err := h.t.writeFile(h.f, p, off)
+		return err
+	})
+	return off, err
+}
+
+func (t *FileTree) writeFile(f *ftOpenFile, p []byte, off int64) (int, error) {
+	if off < 0 {
+		return 0, syscall.EINVAL
+	}
+	if off > ftMaxFile-int64(len(p)) {
+		return 0, syscall.EFBIG
+	}
+	if len(p) == 0 {
+		return 0, nil
+	}
+	if err := t.loadInline(f); err != nil {
+		return 0, err
+	}
+	if end := off + int64(len(p)); end > f.in.size {
+		if err := t.sized(f, end); err != nil {
+			return 0, err
+		}
+	}
+	done := 0
+	for done < len(p) { // a large write is staged in parts, so memory stays bounded
+		w := p[done:min(len(p), done+4<<20)]
+		t.stage(f, w, off+int64(done))
+		done += len(w)
+		f.in.touch()
+		f.changed = true
+		if t.staged >= ftStageBytes {
+			if err := t.flush(); err != nil {
+				return done, err
+			}
+		}
+	}
+	return done, nil
+}
+
+func (t *FileTree) sized(f *ftOpenFile, size int64) error {
+	if f.lost == nil {
+		if size-f.in.size > ftMaxBytes-t.counts.Bytes {
+			return syscall.ENOSPC
+		}
+		t.counts.Bytes += size - f.in.size
+	}
+	f.in.size = size
+	return nil
+}
+
+// loadInline moves a file's inline extent to the staged ranges, so only whole-file rows are ever inline.
+func (t *FileTree) loadInline(f *ftOpenFile) error {
+	v := t.rows(f)
+	ext, err := v.extents(f.ino, 0, 1)
+	if err != nil || len(ext) == 0 || ext[0].flags != ftInline {
+		return err
+	}
+	v.delta.set(ftExtentKey(f.ino, ext[0].end), nil)
+	old := f.segs
+	f.segs = nil
+	t.stage(f, ext[0].data, 0)
+	for i := range old {
+		t.staged -= int64(len(old[i].b))
+		t.stage(f, old[i].b, old[i].off)
+	}
+	f.changed = true
+	return nil
+}
+
+// stage puts p over the staged ranges, joining those it touches.
+func (t *FileTree) stage(f *ftOpenFile, p []byte, off int64) {
+	end := off + int64(len(p))
+	i, _ := slices.BinarySearchFunc(f.segs, off, func(g ftSeg, o int64) int { return cmp.Compare(g.end(), o) }) // the first that ends at or after off
+	if i == len(f.segs) || f.segs[i].off > end {
+		f.segs = slices.Insert(f.segs, i, ftSeg{off, slices.Clone(p)})
+		t.staged += int64(len(p))
+		return
+	}
+	g := &f.segs[i]
+	was := int64(len(g.b))
+	if g.off > off {
+		b := make([]byte, 0, max(g.end(), end)-off)
+		b = append(b, p...)
+		if g.end() > end {
+			b = append(b, g.b[end-g.off:]...)
+		}
+		g.off, g.b = off, b
+	} else {
+		k := copy(g.b[off-g.off:], p)
+		g.b = append(g.b, p[k:]...)
+	}
+	j := i + 1
+	for ; j < len(f.segs) && f.segs[j].off <= g.end(); j++ {
+		was += int64(len(f.segs[j].b))
+		if x := &f.segs[j]; x.end() > g.end() {
+			g.b = append(g.b, x.b[g.end()-x.off:]...)
+		}
+	}
+	f.segs = slices.Delete(f.segs, i+1, j)
+	t.staged += int64(len(f.segs[i].b)) - was
+}
+
+// Truncate sets a file's size: bytes past it are gone for good, and growing adds a hole.
+func (h *FileTreeFile) Truncate(size int64) error {
+	return h.with(true, "truncate", func() error {
+		if size < 0 || size > ftMaxFile {
+			return ftErr("truncate", h.name, syscall.EINVAL)
+		}
+		return h.t.resize(h.f, size)
+	})
+}
+
+func (t *FileTree) resize(f *ftOpenFile, size int64) error {
+	if size < f.in.size {
+		if err := t.punch(f, size, f.in.size); err != nil {
+			return err
+		}
+	}
+	f.in.touch()
+	f.changed = true
+	return t.sized(f, size)
+}
+
+// Punch makes [off, off+n) of the file a hole, up to its size.
+func (h *FileTreeFile) Punch(off, n int64) error {
+	return h.with(true, "punch", func() error {
+		if off < 0 || n < 0 {
+			return ftErr("punch", h.name, syscall.EINVAL)
+		}
+		end := h.f.in.size
+		if n < end-off {
+			end = off + n
+		}
+		if off >= end {
+			return nil
+		}
+		h.f.in.touch()
+		h.f.changed = true
+		return h.t.punch(h.f, off, end)
+	})
+}
+
+func (t *FileTree) punch(f *ftOpenFile, off, end int64) error {
+	if err := t.loadInline(f); err != nil {
+		return err
+	}
+	var segs []ftSeg
+	for _, g := range f.segs {
+		t.staged -= int64(len(g.b))
+		if g.off < off {
+			segs = append(segs, ftSeg{g.off, g.b[:min(int64(len(g.b)), off-g.off)]})
+			segs[len(segs)-1].b = slices.Clip(segs[len(segs)-1].b)
+		}
+		if g.end() > end {
+			segs = append(segs, ftSeg{max(g.off, end), slices.Clone(g.b[max(end-g.off, 0):])})
+		}
+	}
+	for i := range segs {
+		t.staged += int64(len(segs[i].b))
+	}
+	f.segs = segs
+	return t.cut(f, off, end)
+}
+
+// cut removes [off, end) from a file's extents; what is left of an extent becomes a part of its chunk.
+func (t *FileTree) cut(f *ftOpenFile, off, end int64) error {
+	v := t.rows(f)
+	ext, err := v.extents(f.ino, off, end)
+	if err != nil {
+		return err
+	}
+	for i := range ext {
+		e := ext[i] // never inline (loadInline)
+		if e.end <= end {
+			v.delta.set(ftExtentKey(f.ino, e.end), nil)
+		} else {
+			r := e
+			r.off, r.n = e.off+end-e.start(), e.end-end
+			v.delta.set(ftExtentKey(f.ino, r.end), r.encode())
+		}
+		if e.start() < off {
+			l := e
+			l.end, l.n, l.flags = off, off-e.start(), ftChunk
+			v.delta.set(ftExtentKey(f.ino, off), l.encode())
+		}
+	}
+	return nil
+}
+
+// Extents calls fn for every range of the file that has bytes, after storing the staged ones.
+func (h *FileTreeFile) Extents(fn func(FileTreeExtent) error) error {
+	if err := h.with(true, "extents", func() error {
+		if len(h.f.segs) == 0 {
+			return nil
+		}
+		return h.t.flush()
+	}); err != nil && !errors.Is(err, syscall.EBADF) {
+		return err
+	}
+	return h.with(false, "extents", func() error { return h.t.rows(h.f).ranges(h.f.ino, fn) })
+}
+
+// ---- storing ------------------------------------------------------------------
+
+// ftPiece is a chunk of a staged range on its way to the store.
+type ftPiece struct {
+	f    *ftOpenFile
+	off  int64
+	b    []byte
+	open bool // no content-defined cut ended it
+	zero bool
+	sum  [32]byte
+}
+
+// join takes loose extents next to segment i into it while they are no longer than it. The extents under the
+// segment itself are already cut out.
+func (t *FileTree) join(f *ftOpenFile, i int) error {
+	v := t.rows(f)
+	g := &f.segs[i]
+	lo, hi := g.off, g.end()
+	from, to := lo, hi
+	fits := func(e *ftExt) bool { return e.flags != ftInline && e.loose() && e.n <= to-from }
+	var take []ftExt
+	for grown := true; grown; {
+		grown = false
+		if val, ok, err := v.get(ftExtentKey(f.ino, from)); err != nil {
+			return err
+		} else if ok && from > 0 {
+			e, err := ftDecodeExtent(ftExtentKey(f.ino, from), val)
+			if err != nil {
+				return err
+			}
+			if fits(&e) {
+				from, grown = e.start(), true
+				take = append(take, e)
+			}
+		}
+		if to < f.in.size && (i+1 == len(f.segs) || f.segs[i+1].off > to) {
+			ext, err := v.extents(f.ino, to, to+1)
+			if err != nil {
+				return err
+			}
+			if len(ext) == 1 && ext[0].start() == to && fits(&ext[0]) {
+				to, grown = ext[0].end, true
+				take = append(take, ext[0])
+			}
+		}
+	}
+	if len(take) == 0 {
+		return nil
+	}
+	b := make([]byte, to-from)
+	if err := v.readAt(f.ino, b[:lo-from], from); err != nil {
+		return err
+	}
+	if err := v.readAt(f.ino, b[hi-from:], hi); err != nil {
+		return err
+	}
+	copy(b[lo-from:], g.b)
+	for i := range take {
+		v.delta.set(ftExtentKey(f.ino, take[i].end), nil)
+	}
+	t.staged += int64(len(b) - len(g.b))
+	g.off, g.b = from, b
+	return nil
+}
+
+// store turns the staged ranges into extents, inline rows and chunks handed to the sink. Unless final, the end of a
+// long range that reaches the end of its file stays staged, so a file written in order is cut as one stream.
+func (t *FileTree) store(k *volSink, final bool) error {
+	var files []*ftOpenFile
+	for _, ino := range slices.Sorted(maps.Keys(t.st.open)) {
+		if f := t.st.open[ino]; len(f.segs) > 0 {
+			files = append(files, f)
+		}
+	}
+	type span struct {
+		f    *ftOpenFile
+		g    ftSeg
+		hold bool
+	}
+	var spans []span
+	for _, f := range files {
+		v := t.rows(f)
+		if f.in.size <= ftInlineMax { // the whole file is one row
+			b := make([]byte, f.in.size)
+			if err := t.readFile(f, b, 0); err != nil {
+				return err
+			}
+			ext, err := v.extents(f.ino, 0, f.in.size)
+			if err != nil {
+				return err
+			}
+			for i := range ext {
+				v.delta.set(ftExtentKey(f.ino, ext[i].end), nil)
+			}
+			if !volIsZero(b) {
+				e := ftExt{end: f.in.size, flags: ftInline, data: b}
+				v.delta.set(ftExtentKey(f.ino, f.in.size), e.encode())
+			}
+			for i := range f.segs {
+				t.staged -= int64(len(f.segs[i].b))
+			}
+			f.segs = nil
+			continue
+		}
+		for i := range f.segs {
+			if err := t.cut(f, f.segs[i].off, f.segs[i].end()); err != nil {
+				return err
+			}
+		}
+		if ftMergeExtents {
+			for i := range f.segs {
+				if err := t.join(f, i); err != nil {
+					return err
+				}
+			}
+			for i := len(f.segs) - 1; i > 0; i-- { // what was between two ranges may have joined one of them
+				if a, b := &f.segs[i-1], &f.segs[i]; a.end() == b.off {
+					a.b = append(a.b, b.b...)
+					f.segs = slices.Delete(f.segs, i, i+1)
+				}
+			}
+		}
+		for i := range f.segs {
+			g := f.segs[i]
+			spans = append(spans, span{f, g, !final && g.end() == f.in.size && len(g.b) > cdcMaxChunkSize})
+			t.staged -= int64(len(g.b))
+		}
+		f.segs = nil
+	}
+	cuts := make([][]ftPiece, len(spans))
+	parallelFor(len(spans), maintWorkers(), 1, func(i int) {
+		for b, off := spans[i].g.b, spans[i].g.off; len(b) > 0; {
+			n, _, _ := cdcCut(b[:min(len(b), cdcMaxChunkSize)], 0, 0)
+			open := n == 0
+			if open {
+				n = len(b)
+			}
+			cuts[i] = append(cuts[i], ftPiece{f: spans[i].f, off: off, b: b[:n:n], open: open})
+			b, off = b[n:], off+int64(n)
+		}
+	})
+	for i := range spans {
+		if c := cuts[i]; spans[i].hold && c[len(c)-1].open {
+			tail := c[len(c)-1]
+			cuts[i] = c[:len(c)-1]
+			t.stage(tail.f, tail.b, tail.off)
+		}
+	}
+	all := slices.Concat(cuts...)
+	parallelFor(len(all), maintWorkers(), 8, func(i int) {
+		if p := &all[i]; volIsZero(p.b) {
+			p.zero = true
+		} else {
+			p.sum = sha256.Sum256(p.b)
+		}
+	})
+	for i := range all {
+		p := &all[i]
+		if p.zero {
+			continue
+		}
+		t.stats.DataBlocks++
+		if err := k.put(p.sum, p.b, false); err != nil {
+			return err
+		}
+		n := int64(len(p.b))
+		e := ftExt{end: p.off + n, n: n, flags: ftChunk, sum: p.sum, clen: n}
+		if p.open {
+			e.flags = ftChunkOp
+		}
+		t.rows(p.f).delta.set(ftExtentKey(p.f.ino, e.end), e.encode())
+	}
+	return nil
+}
+
+// settle writes the rows of listed files and drops the listings nobody holds.
+func (t *FileTree) settle() {
+	for ino, f := range t.st.open {
+		if f.lost != nil {
+			continue
+		}
+		if f.handles == 0 && len(f.segs) == 0 {
+			t.unlist(f)
+		} else if f.changed {
+			t.st.view.delta.set(ftKey(ino, ftKindInode), f.in.encode())
+			f.changed = false
+		}
+	}
+}
+
+// fold applies the runs and the uncommitted rows to the working tree.
+func (t *FileTree) fold(k *volSink) error {
+	v := &t.st.view
+	var rows []ftRow
+	for _, r := range v.runs {
+		rows = ftMergeRows(rows, r.rows())
+	}
+	rows = ftMergeRows(rows, v.delta.all())
+	tree, err := ftEditTree(t.st.s, k, v.tree, rows)
+	if err != nil {
+		return err
+	}
+	v.tree, v.runs, v.delta = tree, nil, &ftRows{}
+	t.refs, t.folded = nil, true
+	return nil
+}
+
+// uncommitted lists the chunks only the working state names: those of rows no commit has, and unlinked files'.
+func (t *FileTree) uncommitted(delta *ftRows) (out []chunkSum, err error) {
+	add := func(m *ftRows) {
+		for _, b := range m.blocks {
+			for i := range b {
+				if r := &b[i]; len(r.val) > 0 && r.key[8] == ftKindExtent && r.val[0] != ftInline {
+					e, derr := ftDecodeExtent(r.key, r.val)
+					err = errors.Join(err, derr)
+					out = append(out, chunkSum{e.sum, e.clen})
+				}
+			}
+		}
+	}
+	if delta != nil {
+		add(delta)
+	}
+	for _, f := range t.st.open {
+		if f.lost != nil {
+			add(f.lost.delta)
+		}
+	}
+	return out, err
+}
+
+// flush stores the staged bytes without committing them and registers them for captures.
+func (t *FileTree) flush() (err error) {
+	defer func() {
+		if err != nil {
+			t.broken = err
+		}
+	}()
+	s := t.st.s
+	k := s.newVolSink(t.staged, &t.stats)
+	defer k.abort()
+	if err := t.store(k, false); err != nil {
+		return err
+	}
+	t.settle()
+	if t.st.view.delta.bytes > ftDeltaBytes {
+		if err := t.fold(k); err != nil {
+			return err
+		}
+	}
+	if err := k.flush(); err != nil {
+		return err
+	}
+	fireTestHook(hookVolumeBlocksStored)
+	sums, err := t.uncommitted(t.st.view.delta)
+	if err != nil {
+		return err
+	}
+	var refs []volRef
+	if t.folded && t.st.view.tree.n > 0 {
+		refs = []volRef{t.st.view.tree}
+	}
+	s.vols.mu.Lock()
+	t.capRefs, t.capSums = refs, sums
+	s.vols.mu.Unlock()
+	return nil
+}
+
+func (t *FileTree) dirty() bool {
+	if t.head.Gen == 0 || t.folded || t.st.view.delta.n > 0 {
+		return true
+	}
+	for _, f := range t.st.open {
+		if f.lost == nil && (f.changed || len(f.segs) > 0) {
+			return true
+		}
+	}
+	return false
+}
+
+// foldNow decides whether a commit with these overlay rows (all runs and the delta) rewrites the tree.
+func (t *FileTree) foldNow() (bool, error) {
+	v := &t.st.view
+	n := v.delta.bytes
+	for _, r := range v.runs {
+		n += r.size
+	}
+	if n > ftOverlayBytes || v.tree.n == 0 && n > int64(ftNodeMin) || len(v.runs)+1 >= volMaxRuns {
+		return true, nil
+	}
+	if v.tree.n == 0 {
+		return false, nil
+	}
+	cost, err := v.ftTouched(v.delta.all(), ftFoldFactor*n)
+	return cost <= ftFoldFactor*n, err
+}
+
+// Commit publishes everything done so far as the next generation and returns its root. Without changes it returns
+// the head. After an error the writer is unusable, and the head a new open finds is the last generation published.
+func (t *FileTree) Commit() (r *FileTreeRoot, err error) {
+	err = t.write(func() error { r, err = t.commit(); return err })
+	return r, err
+}
+
+func (t *FileTree) commit() (r *FileTreeRoot, err error) {
+	if !t.dirty() {
+		return t.head, nil
+	}
+	defer func() {
+		if err != nil {
+			t.broken = err
+		}
+	}()
+	s, v := t.st.s, &t.st.view
+	k := s.newVolSink(t.staged, &t.stats)
+	defer k.abort()
+	if err := t.store(k, true); err != nil {
+		return nil, err
+	}
+	t.settle()
+	fold, err := t.foldNow()
+	if err != nil {
+		return nil, err
+	}
+	if !fold && v.delta.n > 0 {
+		rows, i := v.delta.all(), len(v.runs)
+		for size := v.delta.bytes; i > 0; i-- {
+			old := v.runs[i-1].rows()
+			if ftRowsBytes(old) > 2*size {
+				break
+			}
+			rows = ftMergeRows(old, rows)
+			size = ftRowsBytes(rows)
+		}
+		n := &ftNode{level: volRunLevel, keys: make([]string, len(rows)), vals: make([][]byte, len(rows))}
+		for i, r := range rows {
+			n.keys[i], n.vals[i] = r.key, r.val
+		}
+		if enc := n.encode(); len(enc) > cdcMaxChunkSize {
+			fold = true
+		} else {
+			ref := volRef{sum: sha256.Sum256(enc), n: uint32(len(enc)), level: volRunLevel}
+			if err := k.put(ref.sum, enc, true); err != nil {
+				return nil, err
+			}
+			s.vols.cache.put(ref.sum, volCached{ft: n.charge()})
+			v.runs = append(slices.Clip(v.runs[:i]), n)
+			t.refs = append(slices.Clip(t.refs[:i]), ref)
+			v.delta = &ftRows{}
+		}
+	}
+	if fold {
+		if err := t.fold(k); err != nil {
+			return nil, err
+		}
+	}
+	folded := t.folded
+	if err := k.flush(); err != nil {
+		return nil, err
+	}
+	fireTestHook(hookVolumeBlocksStored)
+	r = &FileTreeRoot{Tree: t.id, Gen: t.head.Gen + 1, Created: ftNow().UTC(), Counts: t.counts, nextIno: t.nextIno, tree: v.tree, runs: t.refs,
+		OriginID: t.head.OriginID, OriginGen: t.head.OriginGen, Origin: t.head.Origin}
+	if t.head.Gen > 0 {
+		r.ParentGen, r.Parent = t.head.Gen, t.head.commit
+	}
+	lost, err := t.uncommitted(nil)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.ftPublish(r, func() { t.capRefs, t.capSums = nil, lost }); err != nil {
+		return nil, err
+	}
+	t.last, t.stats = t.stats, VolumeCommitStats{}
+	t.last.Generation, t.last.RootBytes, t.last.Folded = r.Gen, int64(len(r.raw)), folded
+	for _, n := range v.runs {
+		t.last.OverlayRows += len(n.keys)
+	}
+	t.head, t.folded = r, false
+	return r, nil
+}
+
+// ---- checking -----------------------------------------------------------------
+
+// Check reads every row of the generation and proves the rules that single rows cannot show: every inode has a row
+// and a name, link counts, parents and the root's counts are right, directories are reachable, extents lie inside
+// their file and do not overlap, and the tree is the one its rows determine.
+func (r *FileTreeReader) Check() error {
+	defer r.st.s.beginRead()()
+	bad := func(ino uint64, why string) error { return fmt.Errorf("%w: inode %d: %s", errFileTreeNode, ino, why) }
+	type node struct {
+		typ         uint8
+		nlink, refs uint32
+		parent, in  uint64 // the recorded parent, and the directory whose entry names it
+	}
+	nodes := map[uint64]*node{}
+	at := func(ino uint64) *node {
+		n := nodes[ino]
+		if n == nil {
+			n = &node{}
+			nodes[ino] = n
+		}
+		return n
+	}
+	var c FileTreeCounts
+	var cur ftInode
+	var ino uint64
+	var end int64
+	it := r.st.view.iter("")
+	for it.next() {
+		if err := ftCheckRow(it.key, it.val); err != nil {
+			return err
+		}
+		k := ftKeyIno(it.key)
+		if it.key[8] == ftKindInode {
+			in, err := ftDecodeInode(it.val)
+			if err != nil {
+				return err
+			}
+			if k >= r.root.nextIno {
+				return bad(k, "number never given out")
+			}
+			n := at(k)
+			if n.typ != 0 && n.typ != in.typ {
+				return bad(k, "entry of another type")
+			}
+			n.typ, n.nlink, n.parent = in.typ, in.nlink, in.parent
+			ino, cur, end = k, in, 0
+			switch in.typ {
+			case ftFile:
+				c.Files++
+				c.Bytes += in.size
+			case ftDir:
+				c.Dirs++
+			case ftLink:
+				c.Links++
+			}
+			continue
+		}
+		if k != ino {
+			return bad(k, "rows without an inode row")
+		}
+		if it.key[8] == ftKindEntry {
+			typ, child, err := ftDecodeEntry(it.val)
+			if err != nil {
+				return err
+			}
+			if cur.typ != ftDir {
+				return bad(ino, "entries in a file")
+			}
+			n := at(child)
+			if n.refs++; typ == ftDir && n.refs > 1 {
+				return bad(child, "a directory with two names")
+			}
+			if n.in = ino; n.typ != 0 && n.typ != typ {
+				return bad(child, "entry of another type")
+			}
+			if n.typ == 0 {
+				n.typ = typ
+				n.nlink = 0 // its row must follow
+			}
+			continue
+		}
+		e, err := ftDecodeExtent(it.key, it.val)
+		if err != nil {
+			return err
+		}
+		if cur.typ != ftFile || e.start() < end || e.end > cur.size {
+			return bad(ino, "extent outside its file or over another")
+		}
+		end = e.end
+	}
+	if err := it.err(); err != nil {
+		return err
+	}
+	if n := nodes[ftRootIno]; n == nil || n.typ != ftDir || n.refs != 0 || n.parent != ftRootIno {
+		return bad(ftRootIno, "not a root directory")
+	}
+	for ino, n := range nodes {
+		if ino == ftRootIno {
+			continue
+		}
+		if n.nlink == 0 || n.refs != n.nlink || n.typ == ftDir && n.parent != n.in {
+			return bad(ino, fmt.Sprintf("%d names, link count %d, parent %d, named by %d", n.refs, n.nlink, n.parent, n.in))
+		}
+	}
+	ok := map[uint64]bool{ftRootIno: true} // every directory's parents end at the root
+	for ino, n := range nodes {
+		var path []uint64
+		for at := ino; n.typ == ftDir && !ok[at]; at = nodes[at].parent {
+			if path = append(path, at); len(path) > len(nodes) {
+				return bad(ino, "a directory below itself")
+			}
+		}
+		for _, p := range path {
+			ok[p] = true
+		}
+	}
+	if c != r.root.Counts {
+		return fmt.Errorf("%w: the root counts %+v, the rows %+v", errFileTreeRoot, r.root.Counts, c)
+	}
+	return nil
+}
+
+// Digest returns a SHA-256 over what a user of the generation sees, whatever its representation: every path with its
+// type, mode, owner, time and link target, the SHA-256 of every file's bytes, and which names are one file. It
+// reads every file.
+func (r *FileTreeReader) Digest() (sum [32]byte, err error) {
+	h := sha256.New()
+	first := map[uint64]int{}
+	buf := make([]byte, 1<<20)
+	n := 0
+	err = r.Walk("", func(i FileTreeInfo) error {
+		var data [32]byte
+		if i.Type == 0 {
+			f, err := r.openInfo(i)
+			if err != nil {
+				return err
+			}
+			d := sha256.New()
+			if _, err := io.CopyBuffer(d, io.NewSectionReader(f, 0, i.Size), buf); err != nil {
+				return fmt.Errorf("%s: %w", i.Path, err)
+			}
+			d.Sum(data[:0])
+		}
+		same, ok := first[i.Ino]
+		if !ok {
+			first[i.Ino], same = n, n
+		}
+		n++
+		fmt.Fprintf(h, "%q %d %o %d %d %d %d.%09d %q %x %d\n", i.Path, uint32(i.Type), i.Mode, i.UID, i.GID, i.Size, i.Mtime.Unix(), i.Mtime.Nanosecond(), i.Target, data, same)
+		return nil
+	})
+	h.Sum(sum[:0])
+	return sum, err
+}
+
+// ---- host directories ---------------------------------------------------------
+
+// FileTreeSyncOptions controls SyncDir.
+type FileTreeSyncOptions struct {
+	Checksum    bool // read files whose size and time are unchanged too
+	SkipSpecial bool // leave devices, sockets and FIFOs out instead of refusing them
+}
+
+// FileTreeSyncResult counts what SyncDir did.
+type FileTreeSyncResult struct {
+	Seen      int64    `json:"seen"` // names in the host directory
+	Created   int64    `json:"created"`
+	Updated   int64    `json:"updated"` // files whose bytes were read and stored again
+	Attrs     int64    `json:"attributes"`
+	Removed   int64    `json:"removed"`
+	BytesRead int64    `json:"bytes_read"`
+	Skipped   []string `json:"skipped,omitempty"`  // special files
+	Changing  []string `json:"changing,omitempty"` // files that changed while they were read: stored as read
+}
+
+// ftSync is one SyncDir.
+type ftSync struct {
+	t   *FileTree
+	opt FileTreeSyncOptions
+	res FileTreeSyncResult
+	// Files with several names, in both directions, so that links are links and nothing else is one.
+	inos map[[2]uint64]uint64
+	host map[uint64][2]uint64
+	buf  []byte
+}
+
+// SyncDir makes the directory path of the tree equal to the host directory dir: names, types, bytes, holes, links,
+// permission bits, owners and modification times. What the host does not have is removed. A file whose size and
+// modification time are unchanged is not read. A changed file keeps its inode number. Nothing is durable before the
+// caller commits.
+func (t *FileTree) SyncDir(dir, path string, opt FileTreeSyncOptions) (FileTreeSyncResult, error) {
+	y := &ftSync{t: t, opt: opt, inos: map[[2]uint64]uint64{}, host: map[uint64][2]uint64{}, buf: make([]byte, 1<<20)}
+	fi, err := os.Stat(dir)
+	if err == nil && !fi.IsDir() {
+		err = ftErr("sync", dir, syscall.ENOTDIR)
+	}
+	if err != nil {
+		return y.res, err
+	}
+	if err := t.MkdirAll(path, 0o755); err != nil {
+		return y.res, err
+	}
+	i, err := t.Stat(path)
+	if err != nil {
+		return y.res, err
+	}
+	names, err := ftSplit("sync", path)
+	if err != nil {
+		return y.res, err
+	}
+	return y.res, y.dir(dir, strings.Join(names, "/"), i, fi)
+}
+
+func ftHostAttr(fi fs.FileInfo) (a FileTreeAttr) {
+	mode, m := uint32(fi.Mode().Perm()), fi.ModTime()
+	for bit, on := range map[uint32]fs.FileMode{0o4000: fs.ModeSetuid, 0o2000: fs.ModeSetgid, 0o1000: fs.ModeSticky} {
+		if fi.Mode()&on != 0 {
+			mode |= bit
+		}
+	}
+	a = FileTreeAttr{Mode: &mode, Mtime: &m}
+	if st, ok := fi.Sys().(*syscall.Stat_t); ok {
+		uid, gid := st.Uid, st.Gid
+		a.UID, a.GID = &uid, &gid
+	}
+	return a
+}
+
+func (y *ftSync) attrs(path string, i FileTreeInfo, fi fs.FileInfo, count bool) error {
+	a := ftHostAttr(fi)
+	if i.Mode == *a.Mode && i.Mtime.Equal(*a.Mtime) && (a.UID == nil || i.UID == *a.UID && i.GID == *a.GID) {
+		return nil
+	}
+	if count {
+		y.res.Attrs++
+	}
+	return y.t.SetAttr(path, a)
+}
+
+func (y *ftSync) dir(host, path string, i FileTreeInfo, fi fs.FileInfo) error {
+	want, err := os.ReadDir(host) // sorted by name
+	if err != nil {
+		return err
+	}
+	have, err := y.t.ReadDir(path)
+	if err != nil {
+		return err
+	}
+	join := func(n string) string {
+		if path == "" {
+			return n
+		}
+		return path + "/" + n
+	}
+	remove := func(i *FileTreeInfo) error {
+		y.res.Removed++
+		return y.t.RemoveAll(join(i.Path))
+	}
+	for _, d := range want {
+		for len(have) > 0 && have[0].Path < d.Name() {
+			if err := remove(&have[0]); err != nil {
+				return err
+			}
+			have = have[1:]
+		}
+		var old *FileTreeInfo
+		if len(have) > 0 && have[0].Path == d.Name() {
+			old, have = &have[0], have[1:]
+		}
+		if err := y.one(filepath.Join(host, d.Name()), join(d.Name()), old); err != nil {
+			return err
+		}
+	}
+	for i := range have {
+		if err := remove(&have[i]); err != nil {
+			return err
+		}
+	}
+	if i, err = y.t.Stat(path); err != nil { // its time moved with its entries
+		return err
+	}
+	return y.attrs(path, i, fi, false)
+}
+
+func (y *ftSync) one(host, path string, old *FileTreeInfo) error {
+	fi, err := os.Lstat(host)
+	if err != nil {
+		return err
+	}
+	y.res.Seen++
+	typ := fi.Mode().Type()
+	if typ != 0 && typ != fs.ModeDir && typ != fs.ModeSymlink {
+		if !y.opt.SkipSpecial {
+			return fmt.Errorf("tree: %s is a device, socket or FIFO, which a tree does not hold (-skip-special leaves it out)", host)
+		}
+		y.res.Skipped = append(y.res.Skipped, path)
+		if old != nil {
+			y.res.Removed++
+			return y.t.RemoveAll(path)
+		}
+		return nil
+	}
+	if old != nil && old.Type != typ {
+		if err := y.t.RemoveAll(path); err != nil {
+			return err
+		}
+		old = nil
+	}
+	created := old == nil
+	switch typ {
+	case fs.ModeDir:
+		if created {
+			y.res.Created++
+			if err := y.t.Mkdir(path, 0o700); err != nil {
+				return err
+			}
+		}
+		i, err := y.t.Stat(path)
+		if err != nil {
+			return err
+		}
+		return y.dir(host, path, i, fi)
+	case fs.ModeSymlink:
+		target, err := os.Readlink(host)
+		if err != nil {
+			return err
+		}
+		if old != nil && old.Target != target {
+			if err := y.t.Remove(path); err != nil {
+				return err
+			}
+			created = true
+			y.res.Updated++
+		}
+		if created {
+			if old == nil {
+				y.res.Created++
+			}
+			if err := y.t.Symlink(target, path); err != nil {
+				return err
+			}
+		}
+		i, err := y.t.Stat(path)
+		if err != nil {
+			return err
+		}
+		return y.attrs(path, i, fi, !created)
+	}
+
+	var id [2]uint64
+	st, _ := fi.Sys().(*syscall.Stat_t)
+	if st != nil {
+		id = [2]uint64{uint64(st.Dev), st.Ino}
+	}
+	if old != nil {
+		if h, ok := y.host[old.Ino]; ok && h != id { // two host files now, one before
+			if err := y.t.Remove(path); err != nil {
+				return err
+			}
+			old, created = nil, true
+		}
+	}
+	if st != nil && st.Nlink > 1 {
+		if ino, ok := y.inos[id]; ok { // a further name of a file already done
+			if old != nil && old.Ino == ino {
+				return nil
+			}
+			if old != nil {
+				if err := y.t.Remove(path); err != nil {
+					return err
+				}
+			}
+			y.res.Created++
+			return y.t.linkIno(ino, path)
+		}
+	}
+	if created {
+		y.res.Created++
+	}
+	read := created || y.opt.Checksum || old.Size != fi.Size() || !old.Mtime.Equal(fi.ModTime())
+	f, err := y.t.OpenFile(path, os.O_RDWR|os.O_CREATE, 0o600)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	i, err := f.Stat()
+	if err != nil {
+		return err
+	}
+	if st != nil {
+		y.host[i.Ino] = id
+		if st.Nlink > 1 {
+			y.inos[id] = i.Ino
+		}
+	}
+	if read {
+		if !created {
+			y.res.Updated++
+		}
+		if fi, err = y.copy(host, path, f, i.Size); err != nil {
+			return err
+		}
+		if i, err = f.Stat(); err != nil {
+			return err
+		}
+	}
+	return y.attrs(path, i, fi, !created && !read)
+}
+
+// copy replaces a file's bytes by those of a host file. The old bytes go range by range as the new ones come.
+func (y *ftSync) copy(host, path string, f *FileTreeFile, had int64) (fs.FileInfo, error) {
+	src, err := os.OpenFile(host, os.O_RDONLY|syscall.O_NOFOLLOW, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer src.Close()
+	before, err := src.Stat()
+	if err != nil {
+		return nil, err
+	}
+	at := int64(0)
+	hole := func(to int64) error {
+		if at < min(to, had) {
+			return f.Punch(at, min(to, had)-at)
+		}
+		return nil
+	}
+	data := func(off, n int64) error {
+		if err := hole(off); err != nil {
+			return err
+		}
+		for n > 0 {
+			k, err := src.ReadAt(y.buf[:min(n, int64(len(y.buf)))], off)
+			if k > 0 {
+				if _, err := f.WriteAt(y.buf[:k], off); err != nil {
+					return err
+				}
+				y.res.BytesRead += int64(k)
+			}
+			off, n = off+int64(k), n-int64(k)
+			if err == io.EOF {
+				break // it shrank: seen below
+			}
+			if err != nil {
+				return err
+			}
+		}
+		at = off
+		return nil
+	}
+	size := before.Size()
+	if st, ok := before.Sys().(*syscall.Stat_t); ok && st.Blocks*512 >= size {
+		err = data(0, size)
+	} else if size > 0 {
+		err = volDataRegions(src, size, data)
+	}
+	if err == nil {
+		err = hole(size)
+	}
+	if err == nil {
+		err = f.Truncate(size)
+	}
+	if err != nil {
+		return nil, err
+	}
+	after, err := src.Stat()
+	if err != nil {
+		return nil, err
+	}
+	if after.Size() != size || !after.ModTime().Equal(before.ModTime()) {
+		y.res.Changing = append(y.res.Changing, path)
+	}
+	return before, nil // the time before the read, so that the next sync reads a changing file again
+}
+
+// linkIno is Link by inode number.
+func (t *FileTree) linkIno(ino uint64, path string) error {
+	return t.write(func() error {
+		dir, name, err := t.free("link", path)
+		if err != nil {
+			return err
+		}
+		in, err := t.st.inode(ino)
+		if err != nil {
+			return err
+		}
+		in.nlink++
+		if err := t.touch(dir); err != nil {
+			return err
+		}
+		t.put(ino, &in)
+		t.st.view.delta.set(ftEntryKey(dir, name), ftEncodeEntry(in.typ, ino))
+		return nil
+	})
+}
+
+// FileTreeExportResult counts what Export wrote.
+type FileTreeExportResult struct {
+	Files   int64 `json:"files"` // names of regular files, further ones as links
+	Dirs    int64 `json:"directories"`
+	Links   int64 `json:"symlinks"`
+	Written int64 `json:"bytes_written"` // holes are left out
+}
+
+// Export writes the directory path of the generation as the new host directory out, with holes, links, modes and
+// times, and with owners when asked to. Every chunk is verified as it is read. The files are written and synced in a
+// directory beside out that is renamed at the end, so out is complete or absent.
+func (r *FileTreeReader) Export(path, out string, owners bool) (res FileTreeExportResult, err error) {
+	if _, err := os.Lstat(out); err == nil {
+		return res, ftErr("export", out, fs.ErrExist)
+	}
+	top, err := r.Stat(path)
+	if err != nil {
+		return res, err
+	}
+	if !top.IsDir() {
+		return res, ftErr("export", path, syscall.ENOTDIR)
+	}
+	stage, err := os.MkdirTemp(filepath.Dir(filepath.Clean(out)), ".zeros3-tree-*")
+	if err != nil {
+		return res, err
+	}
+	defer func() {
+		if err != nil {
+			filepath.WalkDir(stage, func(p string, d fs.DirEntry, _ error) error { // directories may be unwritable by their modes
+				if d != nil && d.IsDir() {
+					os.Chmod(p, 0o700)
+				}
+				return nil
+			})
+			os.RemoveAll(stage)
+		}
+	}()
+	var files, dirs, again []FileTreeInfo
+	first := map[uint64]string{}
+	attrs := func(i *FileTreeInfo) error {
+		p := filepath.Join(stage, i.Path)
+		if owners {
+			if err := os.Lchown(p, int(i.UID), int(i.GID)); err != nil {
+				return err
+			}
+		}
+		if i.Type != fs.ModeSymlink { // after the owner, which clears the set-id bits
+			if err := syscall.Chmod(p, i.Mode); err != nil {
+				return ftErr("chmod", p, err)
+			}
+		}
+		return ftSetTime(p, i.Mtime)
+	}
+	err = r.Walk(path, func(i FileTreeInfo) error {
+		p := filepath.Join(stage, i.Path)
+		switch i.Type {
+		case fs.ModeDir:
+			dirs = append(dirs, i)
+			res.Dirs++
+			if i.Path == "" {
+				return nil
+			}
+			return os.Mkdir(p, 0o700)
+		case fs.ModeSymlink:
+			res.Links++
+			if err := os.Symlink(i.Target, p); err != nil {
+				return err
+			}
+			return attrs(&i)
+		}
+		res.Files++
+		if i.Nlink > 1 {
+			if _, ok := first[i.Ino]; ok {
+				again = append(again, i)
+				return nil
+			}
+			first[i.Ino] = i.Path
+		}
+		files = append(files, i)
+		return nil
+	})
+	if err != nil {
+		return res, err
+	}
+	written, errs := make([]int64, len(files)), make([]error, len(files))
+	parallelForState(len(files), maintWorkers(), 1, func() *[]byte { b := make([]byte, 0); return &b }, func(*[]byte) {}, func(buf *[]byte, k int) {
+		if written[k], errs[k] = r.exportFile(&files[k], filepath.Join(stage, files[k].Path), buf); errs[k] == nil {
+			errs[k] = attrs(&files[k])
+		}
+	})
+	for k := range files {
+		if errs[k] != nil {
+			return res, fmt.Errorf("%s: %w", files[k].Path, errs[k])
+		}
+		res.Written += written[k]
+	}
+	for _, i := range again {
+		if err := os.Link(filepath.Join(stage, first[i.Ino]), filepath.Join(stage, i.Path)); err != nil {
+			return res, err
+		}
+	}
+	for _, i := range slices.Backward(dirs) { // a directory's attributes after its entries
+		if err := errors.Join(syncDir(filepath.Join(stage, i.Path)), attrs(&i)); err != nil {
+			return res, err
+		}
+	}
+	if err := os.Rename(stage, out); err != nil {
+		return res, err
+	}
+	return res, syncDir(filepath.Dir(filepath.Clean(out)))
+}
+
+func (r *FileTreeReader) exportFile(i *FileTreeInfo, path string, buf *[]byte) (written int64, err error) {
+	src, err := r.openInfo(*i)
+	if err != nil {
+		return 0, err
+	}
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	if err != nil {
+		return 0, err
+	}
+	defer f.Close()
+	if err := src.Extents(func(e FileTreeExtent) error {
+		for e.Len > 0 {
+			k := min(e.Len, ftReadWindow-e.Off%ftReadWindow)
+			if int64(len(*buf)) < k {
+				*buf = make([]byte, max(k, 256<<10))
+			}
+			if n, err := src.ReadAt((*buf)[:k], e.Off); int64(n) < k {
+				return cmpErr(err, io.ErrUnexpectedEOF)
+			}
+			if _, err := f.WriteAt((*buf)[:k], e.Off); err != nil {
+				return err
+			}
+			e.Off, e.Len, written = e.Off+k, e.Len-k, written+k
+		}
+		return nil
+	}); err != nil {
+		return written, err
+	}
+	if err := f.Truncate(i.Size); err != nil {
+		return written, err
+	}
+	return written, f.Sync()
+}
+
+func cmpErr(err, other error) error {
+	if err == nil || err == io.EOF {
+		return other
+	}
+	return err
+}
+
+// ftSetTime sets a path's modification time without following a link.
+func ftSetTime(path string, m time.Time) error {
+	const atFDCWD, symlinkNoFollow = -100, 0x100
+	ts := [2]syscall.Timespec{{Nsec: 1<<30 - 2}, syscall.NsecToTimespec(int64(m.Nanosecond()))} // the first: UTIME_OMIT, the access time
+	ts[1].Sec = m.Unix()
+	p, err := syscall.BytePtrFromString(path)
+	if err != nil {
+		return ftErr("utimensat", path, err)
+	}
+	at := atFDCWD
+	if _, _, e := syscall.Syscall6(syscall.SYS_UTIMENSAT, uintptr(at), uintptr(unsafe.Pointer(p)), uintptr(unsafe.Pointer(&ts)), symlinkNoFollow, 0, 0); e != 0 {
+		return ftErr("utimensat", path, e)
+	}
+	return nil
+}
+
+// ---- bundles ------------------------------------------------------------------
+
+const ftBundleMagic = "ZS3BFTR1" // the layout of a volume bundle, with a file tree's root
+
+// ftNeeds lists the chunks of r that a store holding base (nil: nothing) may lack: the nodes base does not have and
+// the chunks they name, without those named by the nodes of base that r replaced. Sorted by digest without repeats.
+func (s *Store) ftNeeds(r, base *FileTreeRoot) ([]bundleChunkDesc, error) {
+	nodes := func(r *FileTreeRoot) (map[[32]byte]volRef, error) {
+		all := map[[32]byte]volRef{}
+		var walk func(ref volRef) error
+		walk = func(ref volRef) error {
+			if _, ok := all[ref.sum]; ok {
+				return nil
+			}
+			all[ref.sum] = ref
+			if ref.level == 0 || ref.level == volRunLevel {
+				return nil
+			}
+			n, err := s.ftNode(ref)
+			if err != nil {
+				return err
+			}
+			for _, k := range n.kids {
+				if err := walk(k); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+		for _, ref := range r.refs() {
+			if err := walk(ref); err != nil {
+				return nil, err
+			}
+		}
+		return all, nil
+	}
+	mine, err := nodes(r)
+	if err != nil {
+		return nil, err
+	}
+	theirs := map[[32]byte]volRef{}
+	if base != nil {
+		if theirs, err = nodes(base); err != nil {
+			return nil, err
+		}
+	}
+	chunks := func(ref volRef, fn func(sum [32]byte, n uint32)) error {
+		if ref.level != 0 && ref.level != volRunLevel {
+			return nil
+		}
+		n, err := s.ftNode(ref)
+		if err != nil {
+			return err
+		}
+		for i, v := range n.vals {
+			if k := n.keys[i]; len(v) > 0 && k[8] == ftKindExtent && v[0] != ftInline {
+				e, err := ftDecodeExtent(k, v)
+				if err != nil {
+					return err
+				}
+				fn(e.sum, uint32(e.clen))
+			}
+		}
+		return nil
+	}
+	have := map[[32]byte]bool{}
+	for sum, ref := range theirs {
+		if _, ok := mine[sum]; !ok {
+			if err := chunks(ref, func(sum [32]byte, _ uint32) { have[sum] = true }); err != nil {
+				return nil, err
+			}
+		}
+	}
+	var out []bundleChunkDesc
+	for sum, ref := range mine {
+		if _, ok := theirs[sum]; ok {
+			continue
+		}
+		out = append(out, bundleChunkDesc{sum, ref.n})
+		if err := chunks(ref, func(sum [32]byte, n uint32) {
+			if !have[sum] {
+				out = append(out, bundleChunkDesc{sum, n})
+			}
+		}); err != nil {
+			return nil, err
+		}
+	}
+	return planBundleChunks(out)
+}
+
+// FileTreeBundleResult reports one bundle export or import.
+type FileTreeBundleResult struct {
+	Root           *FileTreeRoot `json:"root"`
+	Status         string        `json:"status"` // exported, imported or present
+	BaseGeneration uint64        `json:"base_generation,omitempty"`
+	Chunks         int64         `json:"chunks"`
+	ChunkBytes     int64         `json:"chunk_bytes"`
+	ChunksNew      int64         `json:"chunks_new,omitempty"`
+	Repaired       int64         `json:"chunks_repaired,omitempty"`
+	BundleBytes    int64         `json:"bundle_bytes"`
+}
+
+// FileTreeBundleExport writes generation gen (0: the head) to w; base, when not zero, is a generation of the same
+// tree that the receiver holds as its head.
+func (s *Store) FileTreeBundleExport(id string, gen, base uint64, w io.Writer) (res FileTreeBundleResult, err error) {
+	rd, err := s.FileTreeOpenReader(id, gen)
+	if err != nil {
+		return res, err
+	}
+	defer rd.Close()
+	res = FileTreeBundleResult{Root: rd.root, Status: "exported", BaseGeneration: base}
+	var br *FileTreeRoot
+	var bc [32]byte
+	if base != 0 {
+		if base >= rd.root.Gen {
+			return res, fmt.Errorf("tree bundle: base generation %d is not older than %d", base, rd.root.Gen)
+		}
+		b, err := s.FileTreeOpenReader(id, base)
+		if err != nil {
+			return res, fmt.Errorf("tree bundle: base: %w", err)
+		}
+		defer b.Close()
+		br, bc = b.root, b.root.commit
+	}
+	defer s.beginRead()()
+	plan, err := s.ftNeeds(rd.root, br)
+	if err != nil {
+		return res, err
+	}
+	res.Chunks, res.ChunkBytes, res.BundleBytes, err = s.writeRootBundle(w, ftBundleMagic, rd.root.raw, base, bc, plan)
+	return res, err
+}
+
+// FileTreeBundleImport verifies a bundle and publishes its generation, by the rules of VolumeBundleImport. The
+// generation is checked as a whole (Check) before it is published.
+func (s *Store) FileTreeBundleImport(src io.Reader, asNew bool) (res FileTreeBundleResult, err error) {
+	if s.sharedOpen {
+		return res, errors.New("tree: the store is open read-only")
+	}
+	rb, raw, err := openRootBundle(src, ftBundleMagic)
+	if err != nil {
+		return res, err
+	}
+	r, err := parseFileTreeRoot(raw)
+	if err != nil {
+		return res, bundleErr("%v", err)
+	}
+	res = FileTreeBundleResult{Root: r, Status: "imported", BaseGeneration: rb.baseGen, Chunks: int64(rb.chunks), ChunkBytes: int64(rb.chunkBytes)}
+	delta := rb.baseGen != 0
+	if delta && rb.baseGen >= r.Gen {
+		return res, bundleErr("bad tree bundle base")
+	}
+	if delta && asNew {
+		return res, errors.New("tree bundle: an incremental bundle cannot become a new tree")
+	}
+	var base *FileTreeRoot
+	if !asNew { // hold the tree as a writer would until the root is published
+		s.vols.mu.Lock()
+		if s.vols.trees[r.Tree] != nil {
+			err = fmt.Errorf("%w: %s has an open writer", errVolumeBusy, r.Tree)
+		} else if have, herr := s.FileTreeRootAt(r.Tree, r.Gen); herr == nil {
+			res.Status = "present"
+			if have.commit != r.commit {
+				err = fmt.Errorf("%w: the store holds a different generation %s", errVolumeConflict, volKey(r.Tree, r.Gen))
+			}
+		} else if !errors.Is(herr, errNoSuchFileTree) {
+			err = herr
+		} else if head, herr := s.FileTreeRootAt(r.Tree, 0); herr != nil && !errors.Is(herr, errNoSuchFileTree) {
+			err = herr
+		} else if herr != nil {
+			if delta {
+				err = fmt.Errorf("tree bundle: %w: it needs base generation %d", errNoSuchFileTree, rb.baseGen)
+			}
+		} else if !delta {
+			err = fmt.Errorf("%w: the store holds generation %d; send an incremental bundle, or import as a new tree", errVolumeConflict, head.Gen)
+		} else if head.Gen != rb.baseGen || head.commit != rb.baseCommit {
+			err = fmt.Errorf("%w: the bundle's base is generation %d (%x), the store's head is %d (%x)", errVolumeConflict, rb.baseGen, rb.baseCommit[:4], head.Gen, head.commit[:4])
+		} else {
+			base = head
+		}
+		if err == nil && res.Status != "present" {
+			if s.vols.trees == nil {
+				s.vols.trees = map[string]*FileTree{}
+			}
+			s.vols.trees[r.Tree] = &FileTree{id: r.Tree}
+			defer func() {
+				s.vols.mu.Lock()
+				delete(s.vols.trees, r.Tree)
+				s.vols.mu.Unlock()
+			}()
+		}
+		s.vols.mu.Unlock()
+		if err != nil || res.Status == "present" {
+			return res, err
+		}
+	}
+	defer s.beginOp()() // everything stored below is unreferenced until the root is published
+	defer s.maintTouch()
+	got, st, err := rb.store(s, &res.Repaired)
+	if err != nil {
+		return res, err
+	}
+	res.BundleBytes, res.ChunksNew = rb.hr.n+sha256.Size, st.BlocksNew
+	need, err := s.ftNeeds(r, base)
+	if err != nil {
+		return res, bundleErr("the bundle does not hold its generation: %v", err)
+	}
+	if !slices.Equal(need, got) {
+		return res, bundleErr("the bundle holds %d chunks but its generation needs %d others", len(got), len(need))
+	}
+	rd := &FileTreeReader{root: r, st: ftState{s: s}}
+	if rd.st.view, err = s.ftOpenView(r); err == nil {
+		err = rd.Check()
+	}
+	if err != nil {
+		return res, bundleErr("%v", err)
+	}
+	fireTestHook(hookVolumeBlocksStored)
+	if asNew {
+		r = r.adopt()
+		res.Root = r
+	}
+	return res, s.ftPublish(r, nil)
+}
+
+// ---- batches ------------------------------------------------------------------
+
+// FileTreeOp is one change of a batch; `zeros3 tree batch` reads them as JSON lines.
+type FileTreeOp struct {
+	Op     string  `json:"op"` // mkdir, write, append, truncate, punch, rename, remove, link, symlink, clone, setattr
+	Path   string  `json:"path"`
+	To     string  `json:"to,omitempty"`     // rename, link, clone: the new path
+	Target string  `json:"target,omitempty"` // symlink
+	Offset int64   `json:"offset,omitempty"`
+	Length int64   `json:"length,omitempty"` // punch
+	Size   *int64  `json:"size,omitempty"`   // truncate
+	Text   *string `json:"text,omitempty"`   // write, append: the bytes, or Data, or the host file File
+	Data   []byte  `json:"data,omitempty"`   // base64
+	File   string  `json:"file,omitempty"`
+	All    bool    `json:"all,omitempty"` // mkdir: with parents; remove: with everything below
+	Mode   string  `json:"mode,omitempty"`
+	Mtime  string  `json:"mtime,omitempty"` // RFC 3339
+	UID    *uint32 `json:"uid,omitempty"`
+	GID    *uint32 `json:"gid,omitempty"`
+
+	src io.Reader
+}
+
+// Apply performs one change.
+func (t *FileTree) Apply(op *FileTreeOp) error {
+	mode, a := uint32(0), FileTreeAttr{UID: op.UID, GID: op.GID}
+	if op.Mode != "" {
+		m, err := strconv.ParseUint(op.Mode, 8, 12)
+		if err != nil {
+			return ftErr(op.Op, op.Path, fmt.Errorf("mode %q is not octal", op.Mode))
+		}
+		mode = uint32(m)
+		a.Mode = &mode
+	}
+	if op.Mtime != "" {
+		m, err := time.Parse(time.RFC3339Nano, op.Mtime)
+		if err != nil {
+			return ftErr(op.Op, op.Path, err)
+		}
+		a.Mtime = &m
+	}
+	or := func(d uint32) uint32 {
+		if a.Mode != nil {
+			return mode
+		}
+		return d
+	}
+	edit := func(flag int, fn func(f *FileTreeFile) error) error {
+		f, err := t.OpenFile(op.Path, flag, or(0o644))
+		if err != nil {
+			return err
+		}
+		return errors.Join(fn(f), f.Close())
+	}
+	switch op.Op {
+	case "mkdir":
+		if op.All {
+			return t.MkdirAll(op.Path, or(0o755))
+		}
+		return t.Mkdir(op.Path, or(0o755))
+	case "write", "append":
+		src := op.src
+		switch {
+		case src != nil:
+		case op.File != "":
+			f, err := os.Open(op.File)
+			if err != nil {
+				return err
+			}
+			defer f.Close()
+			src = f
+		case op.Text != nil:
+			src = strings.NewReader(*op.Text)
+		default:
+			src = bytes.NewReader(op.Data)
+		}
+		return edit(os.O_RDWR|os.O_CREATE, func(f *FileTreeFile) error {
+			buf, at := make([]byte, 1<<20), op.Offset
+			if op.Op == "append" {
+				i, err := f.Stat()
+				if err != nil {
+					return err
+				}
+				at = i.Size
+			}
+			for {
+				n, err := io.ReadFull(src, buf)
+				if _, werr := f.WriteAt(buf[:n], at); werr != nil {
+					return werr
+				}
+				at += int64(n)
+				if err == io.EOF || err == io.ErrUnexpectedEOF {
+					return nil
+				}
+				if err != nil {
+					return err
+				}
+			}
+		})
+	case "truncate":
+		if op.Size == nil {
+			return ftErr("truncate", op.Path, errors.New("needs a size"))
+		}
+		return edit(os.O_RDWR|os.O_CREATE, func(f *FileTreeFile) error { return f.Truncate(*op.Size) })
+	case "punch":
+		return edit(os.O_RDWR, func(f *FileTreeFile) error { return f.Punch(op.Offset, op.Length) })
+	case "rename":
+		return t.Rename(op.Path, op.To)
+	case "remove":
+		if op.All {
+			return t.RemoveAll(op.Path)
+		}
+		return t.Remove(op.Path)
+	case "link":
+		return t.Link(op.Path, op.To)
+	case "symlink":
+		return t.Symlink(op.Target, op.Path)
+	case "clone":
+		return t.Clone(op.Path, op.To)
+	case "setattr":
+		return t.SetAttr(op.Path, a)
+	}
+	return fmt.Errorf("tree: unknown operation %q", op.Op)
+}
+
+// ---- CLI ----------------------------------------------------------------------
+
+const treeUsage = `usage: zeros3 tree COMMAND [flags] [ARGUMENTS]
+Native file trees with immutable generations, on an offline store (-store DIR). Trees are not buckets: no S3 request
+sees them. Every command that changes a tree commits one new generation, or changes nothing. TREE is the tree's ID.
+  create                                  new empty tree
+  import DIR                              new tree from a host directory
+  sync DIR TREE [PATH]                    make PATH equal to DIR as one generation (-checksum, -skip-special)
+  export -out NEWDIR TREE [PATH]          PATH as a host directory (-owners)
+  list | show TREE | generations TREE
+  ls TREE [PATH] | find TREE [PATH]       entries, or everything below, one JSON object per line
+  stat TREE PATH | extents TREE PATH
+  cat [-offset N] [-length N] TREE PATH   bytes to stdout
+  write [-offset N] TREE PATH             stdin into the file, which is created if missing
+  put FILE TREE PATH                      a host file as the file's whole content
+  append TREE PATH | truncate -size N TREE PATH | punch -offset N -length N TREE PATH
+  mkdir [-p] TREE PATH | rm [-r] TREE PATH | mv TREE OLD NEW
+  ln TREE OLD NEW | symlink TREE TARGET PATH | clone TREE OLD NEW
+  setattr [-mode 0644] [-mtime TIME] [-uid N] [-gid N] TREE PATH
+  batch TREE                              operations from stdin, JSON lines, all or none
+  fork TREE | delete TREE | retain -keep N TREE
+  check TREE | digest TREE
+  bundle-export [-base GEN] -out FILE TREE | bundle-import [-as-new] FILE
+-gen N reads an older generation (show, ls, find, stat, extents, cat, export, fork, check, digest, bundle-export, delete);
+-expect N refuses a change unless the head is generation N. Flags come before the arguments.`
+
+func treeFail(err error) {
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "zeros3: tree: %s\n", strings.TrimPrefix(err.Error(), "tree: "))
+		os.Exit(1)
+	}
+}
+
+// treeCommands gives each command its least and greatest number of arguments and whether it writes or may create
+// the store.
+var treeCommands = map[string]struct {
+	min, max        int
+	writes, creates bool
+}{
+	"create": {0, 0, true, true}, "import": {1, 1, true, true}, "sync": {2, 3, true, false}, "export": {1, 2, false, false},
+	"list": {0, 0, false, false}, "show": {1, 1, false, false}, "generations": {1, 1, false, false},
+	"ls": {1, 2, false, false}, "find": {1, 2, false, false}, "stat": {2, 2, false, false}, "extents": {2, 2, false, false},
+	"cat": {2, 2, false, false}, "write": {2, 2, true, false}, "put": {3, 3, true, false}, "append": {2, 2, true, false},
+	"truncate": {2, 2, true, false}, "punch": {2, 2, true, false}, "mkdir": {2, 2, true, false}, "rm": {2, 2, true, false},
+	"mv": {3, 3, true, false}, "ln": {3, 3, true, false}, "symlink": {3, 3, true, false}, "clone": {3, 3, true, false},
+	"setattr": {2, 2, true, false}, "batch": {1, 1, true, false}, "fork": {1, 1, true, false}, "delete": {1, 1, true, false},
+	"retain": {1, 1, true, false}, "check": {1, 1, false, false}, "digest": {1, 1, false, false},
+	"bundle-export": {1, 1, false, false}, "bundle-import": {1, 1, true, true},
+}
+
+type treeArgs struct {
+	gen, base, expect uint64
+	off, length, size volSizeFlag
+	sized             bool
+	keep              int
+	out               string
+	all, asNew, owner bool
+	op                FileTreeOp
+	sync              FileTreeSyncOptions
+}
+
+func runTree(args []string) {
+	usage := func() {
+		fmt.Fprintln(os.Stderr, treeUsage)
+		os.Exit(2)
+	}
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	c, ok := treeCommands[cmd]
+	if !ok {
+		fmt.Fprintf(os.Stderr, "zeros3: tree: unknown command %q\n", cmd)
+		usage()
+	}
+	f := flag.NewFlagSet("tree "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), treeUsage) }
+	var a treeArgs
+	dir := f.String("store", "./zeros3-data", "path to an offline store")
+	f.Uint64Var(&a.gen, "gen", 0, "generation (0: the head)")
+	f.Uint64Var(&a.base, "base", 0, "base generation of an incremental bundle")
+	f.Uint64Var(&a.expect, "expect", 0, "refuse unless the head is this generation")
+	f.Var(&a.off, "offset", "byte offset")
+	f.Var(&a.length, "length", "byte count (cat: 0 is to the end)")
+	f.Var(&a.size, "size", "file size")
+	f.IntVar(&a.keep, "keep", 0, "generations to keep")
+	f.StringVar(&a.out, "out", "", "new output file or directory")
+	f.BoolVar(&a.all, "p", false, "mkdir: make missing parents")
+	f.BoolVar(&a.op.All, "r", false, "rm: remove everything below")
+	f.BoolVar(&a.asNew, "as-new", false, "import the content as a new tree")
+	f.BoolVar(&a.owner, "owners", false, "export: set owners (needs the privilege)")
+	f.BoolVar(&a.sync.Checksum, "checksum", false, "sync: read files whose size and time are unchanged too")
+	f.BoolVar(&a.sync.SkipSpecial, "skip-special", false, "sync, import: leave out devices, sockets and FIFOs")
+	f.StringVar(&a.op.Mode, "mode", "", "octal permission bits")
+	f.StringVar(&a.op.Mtime, "mtime", "", "modification time, RFC 3339")
+	uid, gid := f.Int64("uid", -1, "owner"), f.Int64("gid", -1, "group")
+	f.Parse(args[1:])
+	if f.NArg() < c.min || f.NArg() > c.max {
+		usage()
+	}
+	f.Visit(func(x *flag.Flag) { a.sized = a.sized || x.Name == "size" })
+	for v, to := range map[*int64]**uint32{uid: &a.op.UID, gid: &a.op.GID} {
+		if *v >= 0 {
+			n := uint32(*v)
+			*to = &n
+		}
+	}
+	if _, err := os.Stat(filepath.Join(*dir, "FORMAT.json")); err != nil && !(c.creates && os.IsNotExist(err)) {
+		treeFail(err)
+	}
+	lock, err := acquireStoreLock(*dir, c.writes)
+	treeFail(err)
+	defer lock.release()
+	open := OpenStoreShared
+	if c.writes {
+		open = OpenStore
+	}
+	s, err := open(*dir)
+	treeFail(err)
+	err = s.treeCommand(cmd, f.Args(), a, os.Stdin, os.Stdout)
+	if cerr := s.Close(); err == nil {
+		err = cerr
+	}
+	treeFail(err)
+}
+
+func (s *Store) treeCommand(cmd string, args []string, a treeArgs, in io.Reader, out io.Writer) error {
+	arg := func(i int) string {
+		if i < len(args) {
+			return args[i]
+		}
+		return ""
+	}
+	show := func(v any, err error) error {
+		if err != nil {
+			return err
+		}
+		enc := json.NewEncoder(out)
+		enc.SetIndent("", "  ")
+		return enc.Encode(v)
+	}
+	lines := json.NewEncoder(out)
+	id := arg(0)
+	reader := func(fn func(r *FileTreeReader) error) error {
+		r, err := s.FileTreeOpenReader(id, a.gen)
+		if err != nil {
+			return err
+		}
+		return errors.Join(fn(r), r.Close())
+	}
+	commit := func(t *FileTree, extra any) error {
+		r, err := t.Commit()
+		if err != nil || extra == nil {
+			return show(r, err)
+		}
+		return show(map[string]any{"root": r, "sync": extra}, nil)
+	}
+	edit := func(ops ...FileTreeOp) error {
+		t, err := s.FileTreeOpen(id, a.expect)
+		if err != nil {
+			return err
+		}
+		defer t.Close()
+		for i := range ops {
+			if err := t.Apply(&ops[i]); err != nil {
+				return err
+			}
+		}
+		return commit(t, nil)
+	}
+	op := a.op
+	op.Op, op.Path, op.To, op.Offset, op.Length = cmd, arg(1), arg(2), int64(a.off), int64(a.length)
+	size := int64(a.size)
+	switch cmd {
+	case "create":
+		return show(s.FileTreeCreate())
+	case "import", "sync":
+		var t *FileTree
+		var err error
+		if cmd == "import" {
+			t, err = s.fileTreeNew()
+		} else {
+			t, err = s.FileTreeOpen(arg(1), a.expect)
+		}
+		if err != nil {
+			return err
+		}
+		defer t.Close()
+		res, err := t.SyncDir(arg(0), arg(2), a.sync)
+		if err != nil {
+			return err
+		}
+		return commit(t, res)
+	case "export":
+		if a.out == "" {
+			return errors.New("export needs -out")
+		}
+		return reader(func(r *FileTreeReader) error { return show(r.Export(arg(1), a.out, a.owner)) })
+	case "list":
+		ids, err := s.FileTrees()
+		if err != nil {
+			return err
+		}
+		rows := []*FileTreeRoot{}
+		for _, id := range ids {
+			r, err := s.FileTreeRootAt(id, 0)
+			if errors.Is(err, errNoSuchFileTree) {
+				continue // no generation was ever committed
+			}
+			if err != nil {
+				return err
+			}
+			rows = append(rows, r)
+		}
+		return show(rows, nil)
+	case "show":
+		return show(s.FileTreeRootAt(id, a.gen))
+	case "generations":
+		return show(s.FileTreeGenerations(id))
+	case "ls":
+		return reader(func(r *FileTreeReader) error {
+			ents, err := r.ReadDir(arg(1))
+			for i := range ents {
+				if err := lines.Encode(ents[i]); err != nil {
+					return err
+				}
+			}
+			return err
+		})
+	case "find":
+		return reader(func(r *FileTreeReader) error {
+			return r.Walk(arg(1), func(i FileTreeInfo) error { return lines.Encode(i) })
+		})
+	case "stat":
+		return reader(func(r *FileTreeReader) error { return show(r.Stat(arg(1))) })
+	case "extents", "cat":
+		return reader(func(r *FileTreeReader) error {
+			f, err := r.Open(arg(1))
+			if err != nil {
+				return err
+			}
+			if cmd == "extents" {
+				return f.Extents(func(e FileTreeExtent) error { return lines.Encode(e) })
+			}
+			n := max(0, f.Info.Size-int64(a.off))
+			if a.length > 0 {
+				n = min(n, int64(a.length))
+			}
+			_, err = io.CopyBuffer(struct{ io.Writer }{out}, io.NewSectionReader(f, int64(a.off), n), make([]byte, 4<<20))
+			return err
+		})
+	case "write", "append":
+		op.src = in
+		return edit(op)
+	case "put":
+		id = arg(1)
+		op.Op, op.Path, op.To, op.File = "write", arg(2), "", arg(0)
+		zero := int64(0)
+		return edit(FileTreeOp{Op: "truncate", Path: op.Path, Size: &zero, Mode: op.Mode}, op)
+	case "truncate":
+		if !a.sized {
+			return errors.New("truncate needs -size")
+		}
+		op.Size = &size
+		return edit(op)
+	case "mkdir":
+		op.All = a.all
+		return edit(op)
+	case "rm":
+		op.Op = "remove"
+		return edit(op)
+	case "mv":
+		op.Op = "rename"
+		return edit(op)
+	case "ln":
+		op.Op = "link"
+		return edit(op)
+	case "symlink":
+		op.Target, op.Path, op.To = arg(1), arg(2), ""
+		return edit(op)
+	case "punch", "clone", "setattr":
+		return edit(op)
+	case "batch":
+		t, err := s.FileTreeOpen(id, a.expect)
+		if err != nil {
+			return err
+		}
+		defer t.Close()
+		dec := json.NewDecoder(in)
+		dec.DisallowUnknownFields()
+		for n := 1; ; n++ {
+			var op FileTreeOp
+			if err := dec.Decode(&op); err == io.EOF {
+				break
+			} else if err != nil {
+				return fmt.Errorf("operation %d: %w", n, err)
+			}
+			if err := t.Apply(&op); err != nil {
+				return fmt.Errorf("operation %d: %w", n, err)
+			}
+		}
+		return commit(t, nil)
+	case "fork":
+		return show(s.FileTreeFork(id, a.gen))
+	case "delete":
+		if a.gen != 0 {
+			return s.FileTreeDeleteGeneration(id, a.gen)
+		}
+		return s.FileTreeDelete(id)
+	case "retain":
+		if a.keep < 1 {
+			return errors.New("retain needs -keep of at least 1")
+		}
+		n, err := s.FileTreeRetain(id, a.keep)
+		return show(map[string]int{"deleted": n}, err)
+	case "check":
+		return reader(func(r *FileTreeReader) error { return show(r.root, r.Check()) })
+	case "digest":
+		return reader(func(r *FileTreeReader) error {
+			sum, err := r.Digest()
+			return show(map[string]any{"tree": r.root.Tree, "generation": r.root.Gen, "content_sha256": hex.EncodeToString(sum[:])}, err)
+		})
+	case "bundle-export":
+		if a.out == "" {
+			return errors.New("bundle-export needs -out")
+		}
+		var res FileTreeBundleResult
+		_, err := writeBundleAtomic(a.out, ".zs3t-export-*.tmp", func(w io.Writer) (_ BundleStats, err error) {
+			res, err = s.FileTreeBundleExport(id, a.gen, a.base, w)
+			return BundleStats{}, err
+		})
+		return show(res, err)
+	case "bundle-import":
+		f, err := os.Open(arg(0))
+		if err != nil {
+			return err
+		}
+		defer f.Close()
+		return show(s.FileTreeBundleImport(f, a.asNew))
+	}
+	return fmt.Errorf("unknown command %q", cmd)
+}
+
+// =============================================================================
 // 17. Lifecycle / main
 // =============================================================================
 
@@ -170978,6 +175685,8 @@ func main() {
 		runFork(args)
 	case "snapshot":
 		runSnapshot(args)
+	case "tree":
+		runTree(args)
 	case "volume":
 		runVolume(args)
 	case "diff":
@@ -170991,7 +175700,7 @@ func main() {
 	case "source":
 		runSource(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, bundle, diff, inspect, authority, or source)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, diff, inspect, authority, or source)\n", cmd)
 		os.Exit(2)
 	}
 }
