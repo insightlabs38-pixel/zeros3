@@ -1,0 +1,161 @@
+//go:build df154lab
+
+package main
+
+// TestDF154Read times reads of kept stores in turn (DF154_STORES, name=path comma separated) on one core: first reads (all caches purged) and
+// repeated ones of 4 KiB, 64 KiB and 1 MiB, and whole objects; every byte is compared between the stores. With DF154_MODEL the planner's prices too.
+import (
+	"bytes"
+	"container/list"
+	"context"
+	"fmt"
+	"io"
+	"log"
+	"math/rand/v2"
+	"os"
+	"runtime"
+	"runtime/debug"
+	"sort"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestDF154Read(t *testing.T) {
+	if os.Getenv("DF154_STORES") == "" {
+		t.Skip()
+	}
+	log.SetOutput(io.Discard)
+	runtime.GOMAXPROCS(1)
+	debug.SetGCPercent(400)
+	type arm struct {
+		name   string
+		s      *Store
+		lm     map[string]liveMan
+		sp, wh map[string]float64
+		form   map[string]string
+	}
+	var arms []*arm
+	for _, x := range strings.Split(os.Getenv("DF154_STORES"), ",") {
+		n, p, _ := strings.Cut(x, "=")
+		s, err := openStoreWith(p, true, true, true)
+		mustOK(t, err)
+		defer s.Close()
+		a := &arm{n, s, map[string]liveMan{}, map[string]float64{}, map[string]float64{}, map[string]string{}}
+		mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error { a.lm[lm.key] = lm; return nil }))
+		pol := defaultServeOptimizePolicy().norm()
+		pol.noPlanCache = true
+		g, err := s.rgBuild(context.Background(), pol)
+		mustOK(t, err)
+		e := newRGEval(g, g.currentSel())
+		for i, nd := range g.nodes {
+			if nd.live {
+				a.sp[nd.obj.key], a.wh[nd.obj.key] = g.sparseCost(e, int32(i)), g.wholeCost(e, int32(i))
+				a.form[nd.obj.key] = "whole"
+				if nd.cur != nil && nd.cur.Form == authFormDelta {
+					b, _ := s.casRead(nd.cur.Pieces[0].SHA)
+					a.form[nd.obj.key] = fmt.Sprintf("%s.d%d/%dp", b[:3], nd.cur.Depth, len(nd.cur.Pieces))
+				}
+			}
+		}
+		g.close()
+		arms = append(arms, a)
+	}
+	get := func(s *Store, lm liveMan, off, n int64, purge bool) ([]byte, float64) {
+		if purge {
+			s.purgeReadCaches()
+			c := &refPageCache
+			c.mu.Lock()
+			c.m, c.n = map[refPageKey]*list.Element{}, 0
+			c.lru.Init()
+			c.mu.Unlock()
+		}
+		t0 := time.Now()
+		rd := s.openObjectReader(lm.man, byteRange{off, off + n - 1})
+		var out []byte
+		if n <= 1<<20 {
+			out = make([]byte, 0, n)
+		}
+		var k int64
+		for {
+			b, err := rd.next()
+			if err == io.EOF {
+				break
+			}
+			mustOK(t, err)
+			if k += int64(len(b)); n <= 1<<20 {
+				out = append(out, b...)
+			}
+		}
+		rd.close()
+		if k != n {
+			t.Fatal("short read")
+		}
+		return out, float64(time.Since(t0).Nanoseconds()) / 1e3
+	}
+	var keys []string
+	for k := range arms[0].lm {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	kinds := []string{"first4K", "warm4K", "first64K", "first1M", "whole"}
+	all := map[string][]float64{}
+	r := rand.New(rand.NewPCG(1, 154))
+	med := func(v []float64) float64 { v = append([]float64{}, v...); sort.Float64s(v); return v[len(v)/2] }
+	for _, k := range keys {
+		size := arms[0].lm[k].man.TotalLength
+		offs := make([]int64, 9)
+		for i := range offs {
+			offs[i] = r.Int64N(size - 2<<20)
+		}
+		one := map[string][]float64{}
+		for i, off := range offs {
+			for ai := range arms {
+				a := arms[(ai+i)%len(arms)]
+				lm := a.lm[k]
+				for ki, n := range []int64{4096, 4096, 65536, 1 << 20} {
+					var want []byte
+					if a != arms[0] {
+						want, _ = get(arms[0].s, arms[0].lm[k], off, n, false)
+					}
+					b, us := get(a.s, lm, off, n, true)
+					if ki == 1 {
+						for range 3 {
+							_, us = get(a.s, lm, off+17, n-17, false)
+						}
+					}
+					if want != nil && !bytes.Equal(b, want) {
+						t.Fatal(a.name, k, "differs")
+					}
+					one[a.name+kinds[ki]] = append(one[a.name+kinds[ki]], us)
+				}
+				if i < 2 {
+					_, us := get(a.s, lm, 0, size, true)
+					one[a.name+"whole"] = append(one[a.name+"whole"], us)
+				}
+			}
+		}
+		for _, a := range arms {
+			line := fmt.Sprintf("%s %-5s %-12s", k, a.name, a.form[k])
+			for _, kd := range kinds {
+				m := med(one[a.name+kd])
+				all[a.name+kd] = append(all[a.name+kd], one[a.name+kd]...)
+				line += fmt.Sprintf(" %s %.0f", kd, m)
+			}
+			fmt.Println(line, fmt.Sprintf("model sparse %.0f whole %.0f", a.sp[k], a.wh[k]))
+		}
+	}
+	for _, a := range arms {
+		line := "ALL " + a.name
+		for _, kd := range kinds {
+			v := all[a.name+kd]
+			sort.Float64s(v)
+			var sum float64
+			for _, x := range v {
+				sum += x
+			}
+			line += fmt.Sprintf(" | %s mean %.0f p50 %.0f p95 %.0f", kd, sum/float64(len(v)), v[len(v)/2], v[len(v)*95/100])
+		}
+		fmt.Println(line)
+	}
+}

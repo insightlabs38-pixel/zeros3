@@ -133803,6 +133803,7 @@ type rgPairJob struct {
 	key   [32]byte
 	hit   []*rgOpt // options the plan cache holds
 	run   bool     // trial-encode (a miss within the work budget)
+	stack bool     // DF154: state the first trial as a segment too
 	gaps  int      // failed reads of this job
 	srcs  []xdSrc
 	x     *dwDcoreIndex
@@ -133817,6 +133818,7 @@ type rgTrial struct {
 	ns     int64
 	ops    []dwDcoreOp // DF53: the program encoded (retained compactly on the option)
 	copies [][]xdOp    // DF81: each frame's decoded copies, for deltaOpt's layout
+	seg    []byte      // DF154: the program as a segment of an edit stack
 }
 
 // pairBegin is pairOpts up to its encoder: a plan cache hit, or the work spent for a miss.
@@ -133914,7 +133916,9 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 	var jobs []*rgPairJob
 	for _, u := range cs.singles {
 		if g.nodes[u].size <= xdMaxObject {
-			jobs = append(jobs, g.pairBegin(m, v, 'm', []int32{u}, true))
+			j := g.pairBegin(m, v, 'm', []int32{u}, true)
+			j.stack = g.tryStack(rgPair{v, u})
+			jobs = append(jobs, j)
 		}
 	}
 	for _, set := range cs.multi {
@@ -134059,6 +134063,9 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 		tr.blob, tr.refs, tr.err = xdEncodeOpsPol(j.srcs, xdFromDw(ops), target, nd.sha, eo)
 		tr.ns = time.Since(t0).Nanoseconds()
 		tr.ops = ops
+		if k == 0 && j.stack && tr.err == nil {
+			tr.seg = g.stackSegment(rgPair{v, j.bases[0]}, ops, len(tr.blob))
+		}
 	})
 	if err := ctx.Err(); err != nil {
 		return err
@@ -134086,6 +134093,9 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 			g.encNS += tr.ns
 			if tr.err != nil || len(tr.refs) == 0 {
 				continue
+			}
+			if tr.seg != nil {
+				g.noteStackEdge(rgPair{v, j.bases[0]}, tr.seg)
 			}
 			// Only bases a COPY uses appear in the envelope.
 			var used []int32
@@ -134658,10 +134668,7 @@ func (g *rgGraph) windowedOpts(ctx context.Context, m *authMigrator, v int32, ca
 	}
 	for _, u := range cands[:min(len(cands), 2)] {
 		un := g.nodes[u]
-		if g.stackTried == nil {
-			g.stackTried = map[rgPair]bool{}
-		}
-		g.stackTried[rgPair{v, u}] = true
+		stack := g.tryStack(rgPair{v, u})
 		var plans []plan // the pair's envelopes, kept for apply once its base and index are released
 		err := g.pairOpts(m, v, 'w', []int32{u}, false, true, func(emit func(*rgOpt)) error {
 			if tgt == nil {
@@ -134693,7 +134700,7 @@ func (g *rgGraph) windowedOpts(ctx context.Context, m *authMigrator, v int32, ca
 				wp.Locality = loc
 				w := &rgBlob{}
 				var es *hsOps
-				if wp.Ops = nil; loc == g.pol.Locality[0] && !g.pol.noStack {
+				if wp.Ops = nil; loc == g.pol.Locality[0] && stack {
 					es = &hsOps{}
 					wp.Ops = es.note
 				}
@@ -134706,7 +134713,7 @@ func (g *rgGraph) windowedOpts(ctx context.Context, m *authMigrator, v int32, ca
 					continue
 				}
 				if es != nil {
-					g.noteStackEdge(rgPair{v, u}, es, int64(len(w.b)))
+					g.noteStackEdge(rgPair{v, u}, g.stackSegment(rgPair{v, u}, es.ops, len(w.b)))
 				}
 				ends := w.finish()
 				o, err := g.deltaOpt(nd, w.b, ends, []int32{u}, loc, true, comp, nil)
@@ -140250,7 +140257,7 @@ func (g *rgGraph) jointPieces(ctx context.Context, j *rgJoint) ([]authPiece, err
 
 const (
 	hsMagic      = "ZH2\x00"
-	hsWindow     = 32 << 10 // decoded column bytes a window is closed at
+	hsWindow     = 8 << 10  // decoded column bytes a window is closed at
 	hsMaxWindow  = 1 << 20  // decoded column bytes a window may declare
 	hsMaxPath    = 255      // segments of an envelope
 	hsMaxDecoded = 64 << 20 // decoded column bytes of an envelope, so what a reader keeps is bounded
@@ -140733,6 +140740,7 @@ func hsBytes(b []byte) func(p []byte, off int64) error {
 // tree of such paths, offered as a whole (searchJoint). The search prices the shared segments once and every read by the pieces it meets.
 
 const (
+	hsPlanMin  = 1 << 20 // smallest content; joint blocks serve smaller ones as well, and their pieces cost no more than a header does
 	hsPlanEdit = 8 << 20 // decoded edits a segment is made for; beyond, there is little to share
 	hsPlanPath = 64      // longest path offered; it restarts from its middle
 )
@@ -140871,22 +140879,43 @@ func (g *rgGraph) stackEdgeKey(p rgPair) [32]byte {
 	return g.pc.key('J', []byte("stack"), rgSizeKey(c.sha, c.size), rgSizeKey(u.sha, u.size))
 }
 
-// noteStackEdge states the matches of a windowed pair as a segment. limit: what the pair's own delta takes; a segment over it is of no use.
-func (g *rgGraph) noteStackEdge(p rgPair, c *hsOps, limit int64) {
-	b := []byte{0}
-	if nd, un := g.nodes[p.child], g.nodes[p.parent]; c != nil && c.lit <= hsPlanEdit {
-		parent, self := xdBaseRef{un.sha, un.size}, xdBaseRef{nd.sha, nd.size}
-		if x := hsEncode(parent, self, c.ops, func(b []byte) (byte, []byte) { return jhPack(b, true) }); x != nil && int64(len(x)) <= limit {
-			b = hsEncode(parent, self, c.ops, func(b []byte) (byte, []byte) { return jhPack(b, false) })
+// stackSegment states the matches of a tried pair as a segment, or as one byte when that is of no use: limit is what the pair's own delta takes.
+func (g *rgGraph) stackSegment(p rgPair, ops []dwDcoreOp, limit int) []byte {
+	var lit int64
+	for _, o := range ops {
+		if o.Base < 0 {
+			lit += o.N
 		}
 	}
+	if nd, un := g.nodes[p.child], g.nodes[p.parent]; lit <= hsPlanEdit && len(ops) > 0 {
+		parent, self := xdBaseRef{un.sha, un.size}, xdBaseRef{nd.sha, nd.size}
+		if x := hsEncode(parent, self, ops, func(b []byte) (byte, []byte) { return jhPack(b, true) }); x != nil && len(x) <= limit {
+			return hsEncode(parent, self, ops, func(b []byte) (byte, []byte) { return jhPack(b, false) })
+		}
+	}
+	return []byte{0}
+}
+
+func (g *rgGraph) noteStackEdge(p rgPair, seg []byte) {
 	if g.stackEdges == nil {
 		g.stackEdges = map[rgPair]*hsPart{}
 	}
-	g.stackEdges[p] = hsPartOf(b)
+	g.stackEdges[p] = hsPartOf(seg)
 	if g.pc != nil {
-		g.pc.put('J', g.stackEdgeKey(p), b)
+		g.pc.put('J', g.stackEdgeKey(p), seg)
 	}
+}
+
+// tryStack marks a pair as one stackOpts may ask for, and reports whether its contents are large enough for stacks.
+func (g *rgGraph) tryStack(p rgPair) bool {
+	if g.pol.noStack || g.nodes[p.child].size < hsPlanMin {
+		return false
+	}
+	if g.stackTried == nil {
+		g.stackTried = map[rgPair]bool{}
+	}
+	g.stackTried[p] = true
+	return true
 }
 
 // stackEdge is the segment of a pair tried in this pass or kept from an earlier one, or nil.
@@ -140970,12 +140999,17 @@ func (g *rgGraph) stackOpts(ctx context.Context, eligible []int32) error {
 	var vs []int32
 	for _, v := range eligible {
 		nd := g.nodes[v]
-		if !nd.live || nd.obj == nil || nd.canon != nil || nd.deep || nd.size <= authWindowMin {
+		if !nd.live || nd.obj == nil || nd.canon != nil || nd.deep || nd.size < hsPlanMin {
 			continue
 		}
 		vs = append(vs, v)
 		if o := nd.opts[nd.curOpt]; o.stack != nil {
 			cur[v] = stackPath{o.bases[0], o.stack}
+			for _, x := range nd.opts { // leaving a stack is a move as well: it frees nothing others share and is proved
+				if x.kind == rgDelta {
+					x.write += nd.size / jhPlanProof
+				}
+			}
 		} else if o.kind == rgCDC || o.pin() {
 			cur[v] = stackPath{base: v}
 		}
