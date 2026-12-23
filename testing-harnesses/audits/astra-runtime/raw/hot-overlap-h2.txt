@@ -1,0 +1,90 @@
+binary=../astra/h2 phase=overlap
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+periods=30 throttled=30 throttledUS=2339627
+side=tiny n=8268 rps=2774.0 p50=153 p95=723 p99=2617 max=37765
+side=medium n=8099 rps=2717.3 p50=157 p95=730 p99=2887 max=37030
+case=exe/0/1/96 MBs=552.1 wallMS=2980.52 cpuUSop=61200.8 first50=471 first95=3225 p50=23756 p95=56877 p99=62786 heapBop=2592101 allocOp=30760 rssKiB=110696 packBop=17167153 preads=19.33 syscr=111208 syscw=67737 diskR=45056 diskW=0 scrub=0
+PASS
+File: h2
+Build ID: dfa3ef9450a6c8fa0bb1acb7e52564e6dc0eeed6
+Type: cpu
+Time: 2026-12-23 16:36:26 EST
+Duration: 2.98s, Total samples = 5.80s (194.45%)
+Showing nodes accounting for 4.30s, 74.14% of 5.80s total
+Dropped 238 nodes (cum <= 0.03s)
+Showing top 16 nodes out of 194
+      flat  flat%   sum%        cum   cum%
+     1.78s 30.69% 30.69%      1.78s 30.69%  crypto/internal/fips140/sha256.blockSHANI
+     1.72s 29.66% 60.34%      1.72s 29.66%  internal/runtime/syscall/linux.Syscall6
+     0.29s  5.00% 65.34%      0.29s  5.00%  memeqbody
+     0.10s  1.72% 67.07%      0.10s  1.72%  runtime.memclrNoHeapPointers
+     0.05s  0.86% 67.93%      0.18s  3.10%  crypto/internal/fips140/hmac.New[go.shape.interface { BlockSize int; Reset; Size int; Sum []uint8; Write  }]
+     0.04s  0.69% 68.62%      0.04s  0.69%  net/textproto.validHeaderFieldByte
+     0.04s  0.69% 69.31%      0.43s  7.41%  runtime.mallocgc
+     0.04s  0.69% 70.00%      0.11s  1.90%  runtime.mapassign_faststr
+     0.03s  0.52% 70.52%      0.03s  0.52%  internal/runtime/atomic.(*UnsafePointer).StoreNoWB (inline)
+     0.03s  0.52% 71.03%      0.03s  0.52%  internal/runtime/maps.(*Iter).Next
+     0.03s  0.52% 71.55%      0.03s  0.52%  internal/runtime/maps.memHashAES
+     0.03s  0.52% 72.07%      0.03s  0.52%  runtime.(*spanSet).push
+     0.03s  0.52% 72.59%      0.05s  0.86%  runtime.mallocgcSmallScanNoHeaderSC2
+     0.03s  0.52% 73.10%      0.03s  0.52%  runtime.memmove
+     0.03s  0.52% 73.62%      0.03s  0.52%  runtime.nextFreeFast (inline)
+     0.03s  0.52% 74.14%      0.07s  1.21%  runtime.pcvalue
+File: h2
+Build ID: dfa3ef9450a6c8fa0bb1acb7e52564e6dc0eeed6
+Type: cpu
+Time: 2026-12-23 16:36:26 EST
+Duration: 2.98s, Total samples = 5.80s (194.45%)
+Active filters:
+   ignore=net/http|internal/poll
+Showing nodes accounting for 2.15s, 37.07% of 5.80s total
+Dropped 83 nodes (cum <= 0.03s)
+Showing top 20 nodes out of 78
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      1.80s 31.03%  crypto/internal/fips140/sha256.(*Digest).Write
+     0.02s  0.34%  0.34%      1.80s 31.03%  crypto/internal/fips140/sha256.block
+         0     0%  0.34%      1.79s 30.86%  zeros3.(*pipeReader).work
+     1.78s 30.69% 31.03%      1.78s 30.69%  crypto/internal/fips140/sha256.blockSHANI
+     0.01s  0.17% 31.21%      1.78s 30.69%  zeros3.(*pipeReader).run
+         0     0% 31.21%      1.77s 30.52%  zeros3.(*packRunReader).read
+     0.01s  0.17% 31.38%      1.76s 30.34%  zeros3.(*packRunReader).record
+         0     0% 31.38%      1.75s 30.17%  crypto/sha256.Sum256
+         0     0% 31.38%      1.75s 30.17%  zeros3.decodePackPayloadD
+     0.01s  0.17% 31.55%      0.54s  9.31%  zeros3.TestAstraLab.func6
+         0     0% 31.55%      0.49s  8.45%  zeros3.mustSignedRequest
+         0     0% 31.55%      0.46s  7.93%  zeros3.mustSignedRequestWithOpts
+         0     0% 31.55%      0.44s  7.59%  zeros3.signTestRequest
+         0     0% 31.55%      0.26s  4.48%  bytes.Equal (inline)
+     0.26s  4.48% 36.03%      0.26s  4.48%  memeqbody
+         0     0% 36.03%      0.25s  4.31%  zeros3.testHMAC
+         0     0% 36.03%      0.24s  4.14%  zeros3.TestAstraLab.func7
+         0     0% 36.03%      0.18s  3.10%  crypto/hmac.New
+     0.05s  0.86% 36.90%      0.18s  3.10%  crypto/internal/fips140/hmac.New[go.shape.interface { BlockSize int; Reset; Size int; Sum []uint8; Write  }]
+     0.01s  0.17% 37.07%      0.17s  2.93%  runtime.mallocgc
+File: h2
+Build ID: dfa3ef9450a6c8fa0bb1acb7e52564e6dc0eeed6
+Type: alloc_space
+Time: 2026-12-23 16:36:29 EST
+Active filters:
+   focus=authObjReader|authLong|manifestReader|packRunReader|longReader|authOpenSer…
+Showing nodes accounting for 16.23MB, 5.83% of 278.53MB total
+Showing top 18 nodes out of 27
+      flat  flat%   sum%        cum   cum%
+   12.30MB  4.42%  4.42%    12.30MB  4.42%  zeros3.getRunBuf
+    1.42MB  0.51%  4.93%     1.42MB  0.51%  bytes.Clone (inline)
+    1.19MB  0.43%  5.35%     1.44MB  0.52%  zeros3.(*manifestReader).planOnly (inline)
+    0.81MB  0.29%  5.65%    12.39MB  4.45%  zeros3.(*packRunReader).read
+    0.25MB  0.09%  5.74%     0.25MB  0.09%  zeros3.(*manifestReader).planRun
+    0.13MB 0.045%  5.78%     0.13MB 0.045%  zeros3.(*packRunReader).close
+    0.06MB 0.022%  5.80%     0.06MB 0.022%  zeros3.newPackRunReader (inline)
+    0.06MB 0.022%  5.83%    12.36MB  4.44%  zeros3.(*packRunReader).fetch
+         0     0%  5.83%     4.10MB  1.47%  net/http.(*conn).serve
+         0     0%  5.83%     4.10MB  1.47%  net/http.serverHandler.ServeHTTP
+         0     0%  5.83%     4.10MB  1.47%  zeros3.(*Server).ServeHTTP
+         0     0%  5.83%     4.10MB  1.47%  zeros3.(*Server).handleGetObject
+         0     0%  5.83%     4.10MB  1.47%  zeros3.(*Server).streamObject
+         0     0%  5.83%     1.89MB  0.68%  zeros3.(*Store).openServedReader (inline)
+         0     0%  5.83%     1.89MB  0.68%  zeros3.(*Store).openServedReaderFor
+         0     0%  5.83%     1.89MB  0.68%  zeros3.(*Store).openSpans
+         0     0%  5.83%     1.42MB  0.51%  zeros3.(*chunkCache).offerAs
+         0     0%  5.83%     2.21MB  0.79%  zeros3.(*manifestReader).chunk
