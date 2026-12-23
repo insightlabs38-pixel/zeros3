@@ -1,0 +1,46 @@
+=== RUN   TestBacklogAppend221RestartDemand
+    zeros3_backlog_append221_test.go:75: CLDR source=fc7efaec23fc7d6d3c9edfb76da30f76590d42af2a6314ad40b57ed461ed8cec gz source=c26e86cd359da96b394480b2818f54d0a110fb9383cae190460b106d38fba33a
+=== RUN   TestBacklogAppend221RestartDemand/stationary
+=== RUN   TestBacklogAppend221RestartDemand/stationary/stock
+    zeros3_backlog_append221_test.go:186: trace=stationary mode=stock warm_bytes=0 used_warm_bytes=0 unused_warm_bytes=0 first3_hits=0 warm_wall=561ns append_wall=161.046804ms total=161.047365ms rereads=6 operation_times=[14.465475ms 20.945886ms 32.874792ms 17.267724ms 11.680981ms 25.557156ms]
+=== RUN   TestBacklogAppend221RestartDemand/stationary/prior-3
+    zeros3_backlog_append221_test.go:186: trace=stationary mode=prior-3 warm_bytes=13631559 used_warm_bytes=13631559 unused_warm_bytes=0 first3_hits=3 warm_wall=67.532213ms append_wall=80.829445ms total=148.361658ms rereads=3 operation_times=[239.722µs 311.39µs 164.038µs 17.151028ms 8.856638ms 26.362281ms]
+=== RUN   TestBacklogAppend221RestartDemand/stationary/largest-3
+    zeros3_backlog_append221_test.go:186: trace=stationary mode=largest-3 warm_bytes=23068696 used_warm_bytes=7340056 unused_warm_bytes=15728640 first3_hits=1 warm_wall=111.528216ms append_wall=100.209867ms total=211.738083ms rereads=5 operation_times=[7.216642ms 18.276807ms 174.263µs 18.126751ms 9.213927ms 25.394011ms]
+=== RUN   TestBacklogAppend221RestartDemand/stationary/oracle-3
+    zeros3_backlog_append221_test.go:186: trace=stationary mode=oracle-3 warm_bytes=13631559 used_warm_bytes=13631559 unused_warm_bytes=0 first3_hits=3 warm_wall=54.148002ms append_wall=653.792134ms total=707.940136ms rereads=3 operation_times=[599.695µs 504.09µs 121.814µs 17.931656ms 238.427357ms 109.903528ms]
+=== RUN   TestBacklogAppend221RestartDemand/shifted
+=== RUN   TestBacklogAppend221RestartDemand/shifted/stock
+    zeros3_backlog_append221_test.go:186: trace=shifted mode=stock warm_bytes=0 used_warm_bytes=0 unused_warm_bytes=0 first3_hits=0 warm_wall=441ns append_wall=107.459949ms total=107.46039ms rereads=6 operation_times=[3.426562ms 24.051384ms 18.110035ms 10.299366ms 4.025566ms 13.779338ms]
+=== RUN   TestBacklogAppend221RestartDemand/shifted/prior-3
+    zeros3_backlog_append221_test.go:186: trace=shifted mode=prior-3 warm_bytes=13631559 used_warm_bytes=0 unused_warm_bytes=13631559 first3_hits=0 warm_wall=59.330498ms append_wall=107.720909ms total=167.051407ms rereads=6 operation_times=[4.720184ms 27.489704ms 20.846511ms 11.068988ms 4.358749ms 16.72145ms]
+=== RUN   TestBacklogAppend221RestartDemand/shifted/largest-3
+    zeros3_backlog_append221_test.go:186: trace=shifted mode=largest-3 warm_bytes=23068696 used_warm_bytes=7340032 unused_warm_bytes=15728664 first3_hits=1 warm_wall=99.023776ms append_wall=85.619038ms total=184.642814ms rereads=5 operation_times=[4.767156ms 97.046µs 21.054771ms 14.470662ms 4.180581ms 14.798467ms]
+=== RUN   TestBacklogAppend221RestartDemand/shifted/oracle-3
+    zeros3_backlog_append221_test.go:186: trace=shifted mode=oracle-3 warm_bytes=13631488 used_warm_bytes=13631488 unused_warm_bytes=0 first3_hits=3 warm_wall=60.641853ms append_wall=63.150614ms total=123.792467ms rereads=3 operation_times=[183.807µs 113.691µs 294.735µs 11.442121ms 7.619821ms 21.792653ms]
+=== RUN   TestBacklogAppend221RestartDemand/mixed
+=== RUN   TestBacklogAppend221RestartDemand/mixed/stock
+    zeros3_backlog_append221_test.go:186: trace=mixed mode=stock warm_bytes=0 used_warm_bytes=0 unused_warm_bytes=0 first3_hits=0 warm_wall=601ns append_wall=131.046106ms total=131.046707ms rereads=6 operation_times=[12.426697ms 27.943163ms 7.903074ms 16.993891ms 4.138026ms 30.712477ms]
+=== RUN   TestBacklogAppend221RestartDemand/mixed/prior-3
+    zeros3_backlog_append221_test.go:186: trace=mixed mode=prior-3 warm_bytes=13631559 used_warm_bytes=11534383 unused_warm_bytes=2097176 first3_hits=1 warm_wall=55.311742ms append_wall=73.772582ms total=129.084324ms rereads=4 operation_times=[11.211753ms 149.776µs 7.659942ms 305.401µs 3.751513ms 29.353896ms]
+=== RUN   TestBacklogAppend221RestartDemand/mixed/largest-3
+    zeros3_backlog_append221_test.go:186: trace=mixed mode=largest-3 warm_bytes=23068696 used_warm_bytes=15728664 unused_warm_bytes=7340032 first3_hits=1 warm_wall=95.205728ms append_wall=64.774241ms total=159.979969ms rereads=4 operation_times=[13.640228ms 174.844µs 8.713943ms 16.751104ms 4.053068ms 165.57µs]
+=== RUN   TestBacklogAppend221RestartDemand/mixed/oracle-3
+    zeros3_backlog_append221_test.go:186: trace=mixed mode=oracle-3 warm_bytes=12582936 used_warm_bytes=12582936 unused_warm_bytes=0 first3_hits=3 warm_wall=47.686107ms append_wall=81.261713ms total=128.94782ms rereads=3 operation_times=[246.342µs 136.756µs 216.296µs 16.20933ms 3.707645ms 35.547841ms]
+--- PASS: TestBacklogAppend221RestartDemand (4.68s)
+    --- PASS: TestBacklogAppend221RestartDemand/stationary (1.76s)
+        --- PASS: TestBacklogAppend221RestartDemand/stationary/stock (0.30s)
+        --- PASS: TestBacklogAppend221RestartDemand/stationary/prior-3 (0.27s)
+        --- PASS: TestBacklogAppend221RestartDemand/stationary/largest-3 (0.33s)
+        --- PASS: TestBacklogAppend221RestartDemand/stationary/oracle-3 (0.87s)
+    --- PASS: TestBacklogAppend221RestartDemand/shifted (1.00s)
+        --- PASS: TestBacklogAppend221RestartDemand/shifted/stock (0.21s)
+        --- PASS: TestBacklogAppend221RestartDemand/shifted/prior-3 (0.28s)
+        --- PASS: TestBacklogAppend221RestartDemand/shifted/largest-3 (0.29s)
+        --- PASS: TestBacklogAppend221RestartDemand/shifted/oracle-3 (0.22s)
+    --- PASS: TestBacklogAppend221RestartDemand/mixed (1.56s)
+        --- PASS: TestBacklogAppend221RestartDemand/mixed/stock (0.24s)
+        --- PASS: TestBacklogAppend221RestartDemand/mixed/prior-3 (0.23s)
+        --- PASS: TestBacklogAppend221RestartDemand/mixed/largest-3 (0.83s)
+        --- PASS: TestBacklogAppend221RestartDemand/mixed/oracle-3 (0.26s)
+PASS
