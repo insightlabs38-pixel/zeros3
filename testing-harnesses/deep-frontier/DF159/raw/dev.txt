@@ -1,0 +1,78 @@
+# Development data: DF155 rows `dev` without the jars but jackson (Maven answered some requests with an error). pin against new, sets beside the store, sizes only (3 runs at a time).
+# mixs: charset, orjson, markupsafe wheels, vue, k8s, inter fonts, prometheus CRDs in one store. mean: byte-days per day, KB.
+## ab2
+family         arm      packs   sets   ovh  total   mean  wrote  setwr  cpu s  rd s  pack sizes KiB
+charset-whl    base      5825   4813  0.83  10744  10450   6888   9824    4.3  0.01  737r 796r 857r 1177r 2106r
+k8sapi-data    base       123    131  1.07    401    392    272    292    1.1  0.01  29r 86r
+mixs           base     12075   7827  0.65  20144  21190  24785  18066   18.1  0.08  26r 34r 60r 119r 134r 299r 590r 688r 980r 1177r 1234r 2106r 4313c
+orjson-whl     base      1794   1819  1.01   3715   3783   1790   4098    1.2  0.00  550r 559r 637r
+vue-dist       base       963    995  1.03   2068   1933   3990   4148    6.9  0.02  57r 136r 137r 597r
+charset-whl    new       5808   1085  0.19   7000   8007  12685  10901    4.1  0.01  5668r
+k8sapi-data    new        123    131  1.07    406    396    273    292    1.1  0.01  29r 86r
+mixs           new      12915   2515  0.19  15671  16057  29687  14244   14.4  0.12  2930r 9676r
+orjson-whl     new       1925   1303  0.68   3330   3627   3843   5530    0.9  0.00  1876r
+vue-dist       new        954    971  1.02   2036   1918   4330   4495    7.1  0.02  330r 597r
+## ab3-LAB_DAYS=10
+family         arm      packs   sets   ovh  total   mean  wrote  setwr  cpu s  rd s  pack sizes KiB
+charset-whl    base      5816   4805  0.83  10727   9947   8058  11005    4.8  0.01  737r 796r 850r 1177r 2106r
+mixs           base     12050   7803  0.65  20091  19208  24742  18320   18.0  0.08  29r 34r 57r 119r 138r 276r 569r 688r 980r 1177r 1234r 2106r 4325c
+charset-whl    new       5812   1085  0.19   7004   7928  15565  13241    4.9  0.01  5673r
+mixs           new      12059   2269  0.19  14565  14686  42938  19756   17.9  0.07  201r 270r 283r 11013r
+## ab3-LAB_KEEP=2
+family         arm      packs   sets   ovh  total   mean  wrote  setwr  cpu s  rd s  pack sizes KiB
+charset-whl    base      3965   4014  1.01   8090   7882   3954   7937    2.5  0.01  737r 796r 1149r 1177r
+mixs           base       737    774  1.05   2011   3437  17987  12110   14.0  0.01  65r 104r 120r 201r 214r
+charset-whl    new       3957   1155  0.29   5222   6014   7908   9088    2.4  0.01  3861r
+mixs           new        729    750  1.03   1978   3361  23285  13975   14.9  0.02  201r 214r 290r
+## ab3-LAB_KEEP=1-LAB_DAYS=10
+family         arm      packs   sets   ovh  total   mean  wrote  setwr  cpu s  rd s  pack sizes KiB
+charset-whl    base      1966   1995  1.01   4076   4023   5898   9656    3.9  0.00  737r 1177r
+mixs           base       578    590  1.02   1671   3717  16148  11699   11.5  0.01  163r 399r
+charset-whl    new       1962   1327  0.68   3404   3688   7859  10980    3.6  0.00  1914r
+mixs           new        578    590  1.02   1675   3587  25036  14096   11.3  0.01  163r 399r
+## ab3-LAB_RESTART=1
+family         arm      packs   sets   ovh  total   mean  wrote  setwr  cpu s  rd s  pack sizes KiB
+charset-whl    base      5796   3609  0.62   9511   9640   6868   8623    3.9  0.01  842r 1534r 3278r
+mixs           base     12075   7827  0.65  20144  21021  24633  17959   18.0  0.08  26r 34r 60r 119r 134r 297r 590r 688r 980r 1177r 1234r 2106r 4313c
+charset-whl    new       5800   1085  0.19   6992   8002  12676   9716    3.9  0.01  5663r
+mixs           new      12079   2318  0.19  14639  17025  37343  20182   16.2  0.07  26r 4504r 7258r
+## ab3-dom
+family         arm      packs   sets   ovh  total   mean  wrote  setwr  cpu s  rd s  pack sizes KiB
+charset-whl    base      5820   8798  1.51  14725  14865   6884  22081    4.0  0.01  737r 800r 850r 1177r 2106r
+mixs           base     12071  18268  1.51  30581  32924  24590  57615   17.8  0.08  26r 34r 60r 119r 134r 293r 590r 688r 980r 1177r 1234r 2106r 4313c
+charset-whl    new       5812   8786  1.51  14705  14847   6876  22069    4.0  0.01  737r 800r 842r 1177r 2106r
+mixs           new      12067  18231  1.51  30540  33257  25016  58258   17.7  0.07  298r 375r 590r 688r 980r 1177r 1234r 2106r 4313c
+## ab3-none
+family         arm      packs   sets   ovh  total   mean  wrote  setwr  cpu s  rd s  pack sizes KiB
+charset-whl    base      5812      0  0.00   5906   5963   6878      0    3.9  0.01  737r 801r 842r 1177r 2106r
+mixs           base     12067      0  0.00  12296  13367  24711      0   16.4  0.07  26r 34r 60r 119r 134r 290r 590r 688r 980r 1177r 1234r 2106r 4313c
+charset-whl    new       5820      0  0.00   5915   5971   6886      0    3.8  0.01  737r 801r 850r 1177r 2106r
+mixs           new      12083      0  0.00  12313  12213  26330      0   17.7  0.07  29r 34r 61r 119r 133r 299r 581r 688r 980r 1177r 1234r 2106r 4325c
+
+## reads of the two mixs stores, 1500 random ranges each, caches purged before each, one core, 3 interleaved runs
+READ base    4 KiB p50      19 p99     305 us, cpu 0.13 s
+READ base    4 KiB p50      20 p99     307 us, cpu 0.14 s
+READ base    4 KiB p50      21 p99     326 us, cpu 0.14 s
+READ base   64 KiB p50      19 p99     282 us, cpu 0.13 s
+READ base   64 KiB p50      19 p99     284 us, cpu 0.14 s
+READ base   64 KiB p50      19 p99     305 us, cpu 0.15 s
+READ base 1024 KiB p50      15 p99     728 us, cpu 0.18 s
+READ base 1024 KiB p50      17 p99     745 us, cpu 0.18 s
+READ base 1024 KiB p50      17 p99     765 us, cpu 0.18 s
+READ new    4 KiB p50      20 p99     359 us, cpu 0.14 s
+READ new    4 KiB p50      21 p99     399 us, cpu 0.15 s
+READ new    4 KiB p50      21 p99     456 us, cpu 0.14 s
+READ new   64 KiB p50      18 p99     287 us, cpu 0.13 s
+READ new   64 KiB p50      20 p99     309 us, cpu 0.14 s
+READ new   64 KiB p50      20 p99     316 us, cpu 0.14 s
+READ new 1024 KiB p50      16 p99     781 us, cpu 0.18 s
+READ new 1024 KiB p50      17 p99     801 us, cpu 0.19 s
+READ new 1024 KiB p50      18 p99     857 us, cpu 0.19 s
+## tried, no difference: every member as old as the join needs (new2) instead of an average age
+family         arm      packs   sets   ovh  total   mean  wrote  setwr  cpu s  rd s  pack sizes KiB
+charset-whl    base      5808   4796  0.83  10711   9933   8050  10997    4.5  0.01  737r 796r 842r 1177r 2106r
+mixs           base     12050   7795  0.65  20083  19261  24707  18025   17.4  0.07  29r 34r 60r 119r 134r 270r 590r 688r 980r 1177r 1234r 2106r 4313c
+charset-whl    new       5812   1085  0.19   7004   7929  15565  13241    4.7  0.01  5673r
+mixs           new      13070   2527  0.19  15839  15919  42300  19682   15.2  0.09  2881r 9877r
+charset-whl    new2      5800   1085  0.19   6992   7946  15525  13216    4.6  0.01  5660r
+mixs           new2     13070   2527  0.19  15835  15980  42293  19681   15.2  0.10  2884r 9873r

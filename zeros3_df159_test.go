@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"hash/crc32"
 	"maps"
 	"os"
 	"os/exec"
@@ -413,4 +414,99 @@ func TestDF159Tolerates(t *testing.T) {
 			}
 		}
 	}
+}
+
+// FuzzDF159Parts: whatever sequence of records a pack's index lists, the layout check decides whether it is one, and where it is, a published pack,
+// a file being verified and a plain scan give every relative record the same reference: the last pages before it, all of them.
+func FuzzDF159Parts(f *testing.F) {
+	f.Add([]byte{0, 1, 2, 3, 0, 2}, byte(0))
+	f.Add([]byte{4, 3, 0, 0, 0, 1, 2, 4, 0, 1, 2, 2}, byte(1))
+	f.Add([]byte{0, 1, 0, 2}, byte(0))
+	f.Add([]byte{5, 6, 5, 6}, byte(2))
+	dir := f.TempDir()
+	codecs := []byte{packCodecRefPage2, packCodecRefCtx, packCodecRel2, packCodecStatic, packCodecRaw, packCodecRefPage, packCodecRel, packCodecPreset}
+	f.Fuzz(func(t *testing.T, seq []byte, short byte) {
+		if len(seq) == 0 || len(seq) > 600 {
+			return
+		}
+		out := make([]byte, packHeaderSize)
+		putPackHeaderV(out, true)
+		var es []packEntry
+		for i, x := range seq {
+			e := packEntry{codec: codecs[int(x)%len(codecs)], v2: true, stored: 2, logical: refPage2Size, off: uint64(len(out)) + packRecordHeaderSizeV2}
+			switch e.codec {
+			case packCodecRaw:
+				e.logical = 2
+			case packCodecRefPage:
+				e.logical = refPageSize
+			case packCodecRefCtx:
+				e.logical = 100
+			case packCodecPreset:
+				e.logical = 100
+			}
+			if int(short) == i {
+				e.logical = 77
+			}
+			if e.codec == packCodecRaw {
+				e.logical = e.stored
+			}
+			e.sha[0], e.sha[8], e.sha[9] = byte(i), byte(i>>8), 1
+			var h [packRecordHeaderSize]byte
+			putPackRecordHeader(h[:], e)
+			out = append(append(out, h[:e.recHdr()]...), 0, 0)
+			es = append(es, e)
+		}
+		index := len(out)
+		for _, e := range es {
+			var row [packIndexEntrySize]byte
+			putPackIndexEntry(row[:], e)
+			out = append(out, row[:]...)
+		}
+		foot := make([]byte, packFooterSize)
+		putPackFooterV(foot, uint64(len(es)), uint64(index), [32]byte{1}, crc32.Checksum(out[index:], packCRC), true)
+		out = append(out, foot...)
+		var want refLayout
+		var refused error
+		for i := range es {
+			if refused = want.add(&es[i]); refused != nil {
+				break
+			}
+		}
+		if refused == nil {
+			refused = want.finish()
+		}
+		got, _, err := readPackLayout(bytes.NewReader(out), int64(len(out)))
+		if refused != nil && err == nil {
+			t.Fatalf("%v accepted: %v", seq, refused)
+		}
+		if err != nil {
+			return
+		}
+		path := filepath.Join(dir, "p.pack")
+		mustOK(t, os.WriteFile(path, out, 0o644))
+		n := 0
+		for _, e := range got {
+			n += b2i(isPackDict(e.codec))
+		}
+		pub, err := openPackRefs(path, n)
+		mustOK(t, err)
+		ver := fileRefs(bytes.NewReader(out), got)
+		var last []uint64
+		for i, e := range got {
+			if e.codec == packCodecRefPage || e.codec == packCodecRefPage2 {
+				if i > 0 && !isRefRecord(got[i-1].codec) {
+					last = nil
+				}
+				last = append(last, e.off)
+			}
+			if !isRelRecord(e.codec) {
+				continue
+			}
+			for _, r := range []*packRefs{pub.at(e.off), ver.at(e.off)} {
+				if !slices.EqualFunc(r.pages, last, func(p packEntry, off uint64) bool { return p.off == off }) {
+					t.Fatalf("%v: record %d has %d pages, want %d", seq, i, len(r.pages), len(last))
+				}
+			}
+		}
+	})
 }
