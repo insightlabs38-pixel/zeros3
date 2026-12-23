@@ -1,0 +1,100 @@
+package main
+
+// F50 lab tool (not a regression test): exact chunk sets of every object version in a stopped store,
+// one JSON line per (bucket, key): {"b","k","c":[[sha256,len],...]} over the current version and every
+// retained history version. Run: F50_STORE=dir F50_OUT=file go test -run TestF50LabChunkSets
+
+import (
+	"bufio"
+	"encoding/json"
+	"os"
+	"sort"
+	"testing"
+)
+
+func TestF50LabChunkSets(t *testing.T) {
+	dir, out := os.Getenv("F50_STORE"), os.Getenv("F50_OUT")
+	if dir == "" || out == "" {
+		t.Skip("F50_STORE and F50_OUT not set")
+	}
+	s, err := OpenStoreShared(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	f, err := os.Create(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	w := bufio.NewWriter(f)
+	defer w.Flush()
+	s.mu.Lock()
+	var buckets []string
+	for b := range s.buckets {
+		buckets = append(buckets, b)
+	}
+	s.mu.Unlock()
+	sort.Strings(buckets)
+	type row struct {
+		B string          `json:"b"`
+		K string          `json:"k"`
+		C [][2]any        `json:"c"`
+		V int             `json:"v"`
+	}
+	nk := 0
+	for _, b := range buckets {
+		lo := nsKey(b, "")
+		s.mu.Lock()
+		v, release, err := s.nsObjectView(lo)
+		s.mu.Unlock()
+		if err != nil {
+			t.Fatal(err)
+		}
+		var keys []string
+		for v.next() {
+			if len(v.key) < len(lo) || string(v.key[:len(lo)]) != lo {
+				break
+			}
+			keys = append(keys, string(v.key[len(b)+1:]))
+		}
+		release()
+		for _, k := range keys {
+			hist, cur, err := s.ListVersions(b, k)
+			if err != nil {
+				t.Fatal(err)
+			}
+			type ref struct {
+				uuid string
+				sha  [32]byte
+			}
+			var refs []ref
+			if cur != nil {
+				refs = append(refs, ref{cur.manifestUUID, cur.manifestSHA256})
+			}
+			for _, h := range hist {
+				if h.manifestUUID != "" {
+					refs = append(refs, ref{h.manifestUUID, h.manifestSHA256})
+				}
+			}
+			seen := map[string]bool{}
+			r := row{B: b, K: k, V: len(refs)}
+			for _, rf := range refs {
+				man, err := s.readVerifiedManifest(rf.uuid, rf.sha)
+				if err != nil {
+					t.Fatalf("%s/%s: %v", b, k, err)
+				}
+				for _, c := range man.Chunks {
+					if !seen[c.SHA256] {
+						seen[c.SHA256] = true
+						r.C = append(r.C, [2]any{c.SHA256, c.Length})
+					}
+				}
+			}
+			j, _ := json.Marshal(r)
+			w.Write(append(j, '\n'))
+			nk++
+		}
+	}
+	t.Logf("%d keys in %d buckets", nk, len(buckets))
+}

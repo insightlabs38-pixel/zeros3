@@ -60,6 +60,8 @@ var (
 	cutGroupF  = flag.Bool("cut-group", false, "cut: one group snapshot request per partition (candidate endpoint)")
 	cutOutF    = flag.String("cut-out", "", "cut: write the cut record here")
 	seedF      = flag.Int64("seed", 1, "synthetic workload seed")
+	timelineF  = flag.String("timeline", "", "write one line per operation: ms since start, partition, 1 acknowledged / 0 failed")
+	retryF     = flag.Duration("retry-for", 0, "retry a failed PUT for up to this long (fault runs: the owner may be restarting)")
 	mapF       = flag.String("map", "", "explicit partition map bucket=index,... (bucket routing; unlisted buckets hash)")
 	pmap       = map[string]int{}
 	cli        = &http.Client{Transport: &http.Transport{MaxIdleConnsPerHost: 512, MaxConnsPerHost: 512, DisableCompression: true}, Timeout: 300 * time.Second}
@@ -400,6 +402,7 @@ type result struct {
 	MBPerS       float64            `json:"mb_per_s"`
 	LatMs        map[string]float64 `json:"lat_ms"`
 	PerPartOps   []int64            `json:"per_partition_ops"`
+	PerPartErr   []int64            `json:"per_partition_errors"`
 	Errors       int64              `json:"errors"`
 	RepLogBytes  int64              `json:"replog_bytes,omitempty"`
 	RepLogSyncs  int64              `json:"replog_leader_syncs,omitempty"`
@@ -509,6 +512,29 @@ func runLoad() {
 	var lats []float64
 	var lmu sync.Mutex
 	perPart := make([]int64, len(endpoints))
+	perPartErr := make([]int64, len(endpoints))
+	var tmu sync.Mutex
+	var tw *bufio.Writer
+	tstart := time.Now()
+	if *timelineF != "" {
+		tf, err := os.Create(*timelineF)
+		must(err)
+		defer tf.Close()
+		tw = bufio.NewWriter(tf)
+		defer tw.Flush()
+	}
+	tlog := func(p int, ok bool, at time.Time) {
+		if tw == nil {
+			return
+		}
+		v := 0
+		if ok {
+			v = 1
+		}
+		tmu.Lock()
+		fmt.Fprintf(tw, "%d,%d,%d\n", at.Sub(tstart).Milliseconds(), p, v)
+		tmu.Unlock()
+	}
 	var nOps, nBytes, nErr atomic.Int64
 	var barrier sync.RWMutex // ops hold R from issue to ack; the cut holds W
 	var cutOnce sync.Once
@@ -566,10 +592,19 @@ func runLoad() {
 					barrier.RLock()
 					ts := time.Now()
 					st, rb, _, err := do(endpoints[p], "PUT", objPath(o.bucket, o.key), body, nil)
+					for deadline := ts.Add(*retryF); (err != nil || st != 200) && time.Now().Before(deadline); {
+						tlog(p, false, ts)
+						time.Sleep(20 * time.Millisecond)
+						st, rb, _, err = do(endpoints[p], "PUT", objPath(o.bucket, o.key), body, nil)
+					}
 					if err != nil || st != 200 {
 						barrier.RUnlock()
 						nErr.Add(1)
-						fmt.Fprintf(os.Stderr, "PUT %s/%s: %d %v %.200s\n", o.bucket, o.key, st, err, rb)
+						atomic.AddInt64(&perPartErr[p], 1)
+						tlog(p, false, ts)
+						if nErr.Load() <= 20 {
+							fmt.Fprintf(os.Stderr, "PUT %s/%s: %d %v %.200s\n", o.bucket, o.key, st, err, rb)
+						}
 						continue
 					}
 					if rl != nil {
@@ -587,6 +622,7 @@ func runLoad() {
 						}
 					}
 					d := time.Since(ts)
+					tlog(p, true, time.Now())
 					omu.Lock()
 					oracle[o.bucket+"/"+o.key] = hex.EncodeToString(sum[:])
 					omu.Unlock()
@@ -620,7 +656,7 @@ func runLoad() {
 	res := result{Label: *labelF, Partitions: len(endpoints), Route: *routeF, Conc: *concF, Ops: nOps.Load(), Bytes: nBytes.Load(),
 		WallS: wall, OpsPerS: float64(nOps.Load()) / wall, MBPerS: float64(nBytes.Load()) / 1e6 / wall,
 		LatMs: map[string]float64{"p50": quant(lats, 0.5), "p95": quant(lats, 0.95), "p99": quant(lats, 0.99), "max": quant(lats, 1)},
-		PerPartOps: perPart, Errors: nErr.Load()}
+		PerPartOps: perPart, PerPartErr: perPartErr, Errors: nErr.Load()}
 	if rl != nil {
 		res.RepLogBytes, res.RepLogSyncs = rl.bytes.Load(), rl.syncs.Load()
 	}
