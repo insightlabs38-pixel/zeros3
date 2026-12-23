@@ -1,0 +1,5 @@
+# 190: Selective wide-sparse treeNext bitmap scan
+
+Independent DF143 alternative to broad unit186. Preserve original treeRows and narrow/dense treeNext, only use exact word iterator for fanout at least256, at least64 slots remaining and total bitmap occupancy <=fan/8. Actual native fully folded volume cases, identical 2048 allocated extents pattern and independent exact body/hole checks, dense/clustered/sparse geometry, 48 interleaved lanes and randomized bitmap intervals pass. Producer identity and exact experimental replay pass.
+
+Unlike broad iterator, isolating treeNext does not give wide sparse gains: medians fan256 128MiB stride61.84→77.76ms and fan1024 112.11→119.76ms. Narrow/default64 sparse40.03→40.28ms, effectively flat. Dense short timings noisy. This indicates broad positive signal was not captured by treeNext-only density gate; investigate one complementary treeRows-only selective variant before abandoning the idea rather than repeatedly modifying both paths. No default accepted; no cumulative.

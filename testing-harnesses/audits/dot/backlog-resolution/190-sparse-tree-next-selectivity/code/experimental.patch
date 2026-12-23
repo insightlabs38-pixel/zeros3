@@ -1,0 +1,107 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -158,8 +158,8 @@
+ //   153619    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+ //   159891    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+ //   162112    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   165778    CLI dispatch, HTTP server/startup, and main
+-//   186462    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   165849    CLI dispatch, HTTP server/startup, and main
++//   186533    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -130441,7 +130441,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a2fbba33df573a740aa7ed5b325418d358ef08b9135b88a5ee621680028e70a8"
++const rgProducerSource = "086e1d4e0ba357666755f264142849f838d3b467b3477841efc67c5e4d98e4be"
+ 
+ // END rgProducerSource
+ 
+@@ -162306,6 +162306,53 @@
+ 	return volPop(bm[:i>>3]) + bits.OnesCount8(bm[i>>3]&(1<<(i&7)-1))
+ }
+ 
++// volBitIter visits set bits of one or two bitmaps in row order, skipping
++// empty words. Its bounds are in the existing validated node geometry.
++type volBitIter struct {
++	a, b               []byte
++	word               uint64
++	base, nextWord, hi int
++}
++
++func newVolBitIter(a, b []byte, lo, hi int) volBitIter {
++	it := volBitIter{a: a, b: b, nextWord: lo &^ 63, hi: hi}
++	it.load()
++	it.word &= ^uint64(0) << (lo & 63)
++	return it
++}
++func volBitmapWord(b []byte, i int) uint64 {
++	if i >= len(b) {
++		return 0
++	}
++	if len(b)-i >= 8 {
++		return binary.LittleEndian.Uint64(b[i : i+8])
++	}
++	var x uint64
++	for j, v := range b[i:] {
++		x |= uint64(v) << (8 * j)
++	}
++	return x
++}
++func (it *volBitIter) load() {
++	it.base = it.nextWord
++	it.nextWord += 64
++	it.word = volBitmapWord(it.a, it.base>>3) | volBitmapWord(it.b, it.base>>3)
++}
++func (it *volBitIter) next() (int, bool) {
++	for it.word == 0 && it.nextWord < it.hi {
++		it.load()
++	}
++	if it.word == 0 {
++		return 0, false
++	}
++	i := it.base + bits.TrailingZeros64(it.word)
++	if i >= it.hi {
++		return 0, false
++	}
++	it.word &= it.word - 1
++	return i, true
++}
++
+ func (n volNode) digest(rank int) []byte {
+ 	o := volNodeHeader + n.geo.fan()/4 + rank*32
+ 	return n.b[o : o+32]
+@@ -163216,6 +163263,30 @@
+ 	if b > base {
+ 		lo = int((b - base) / cs)
+ 	}
++	// Only wide, sparsely populated nodes pay for word skipping. The ordinary
++	// small-fan and dense tree paths retain the cheap short bit loop.
++	if fan := v.geo.fan(); fan >= 256 && fan-lo >= 64 {
++		bm := n.bm(0)
++		var zeros []byte
++		if level == 0 {
++			zeros = n.bm(1)
++		}
++		if volPop(bm)+volPop(zeros) <= fan/8 {
++			it := newVolBitIter(bm, zeros, lo, fan)
++			rank := volRank(bm, lo)
++			for i, ok := it.next(); ok; i, ok = it.next() {
++				at := base + uint64(i)*cs
++				if level == 0 {
++					return at, true, nil
++				}
++				if x, ok, err := v.treeNext(n.child(rank).ref, at, b); ok || err != nil {
++					return x, ok, err
++				}
++				rank++
++			}
++			return 0, false, nil
++		}
++	}
+ 	for i := lo; i < v.geo.fan(); i++ {
+ 		at := base + uint64(i)*cs
+ 		if level == 0 {

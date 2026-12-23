@@ -371,3 +371,5 @@
 - Independent 187 [volume-map tier remote qualification and compatibility successor](backlog-resolution/187-volume-map-tier-remote-qualification/README.md) accepted replaces177: normal native verified offload preserves same default multi-pack prune cohort; actual shaped cold extent map six GETs→zero, 51.6→1.2ms at16MiB target. Tiny target data fragmentation tradeoff; exact payload/deep and focused remote race, local graph/identity/replay pass. 65 accepted native count unchanged. No cumulative.
 
 - Independent 189 [volume map cache shared lock](backlog-resolution/189-volume-map-cache-shared-read/README.md) held; actual native concurrent read results mixed and single/hole negative, exact all and independent replay. 65 accepted count unchanged. No cumulative.
+
+- Independent 190 [selective sparse treeNext](backlog-resolution/190-sparse-tree-next-selectivity/README.md) held negative despite exact native and bitmap tests. Run complementary treeRows-only candidate once; no accepted patch. 65 unchanged. No cumulative.
