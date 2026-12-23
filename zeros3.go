@@ -168,12 +168,12 @@ import (
 //   166717    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
 //   172989    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
 //   175605    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   177621    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   178744    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   183421    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   185741    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   190488    CLI dispatch, HTTP server/startup, and main
-//   211178    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   177635    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   178758    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   183435    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   185755    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   190502    CLI dispatch, HTTP server/startup, and main
+//   211192    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -142316,7 +142316,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "0064c2b14fd7b135a0220024ebc1b7a91681092b290bc4d50553fe02dda5e910"
+const rgProducerSource = "15d2701e585378ae58e47287e836bee00cac6da12fd07fac6a459b3cd8149b37"
 
 // END rgProducerSource
 
@@ -176005,8 +176005,20 @@ type protGens struct {
 	bad    []string
 }
 
-func scanProtGens(mp *protPlaces) (protGens, error) {
-	gs := protGens{seqs: map[uint64][]int{}}
+// scanProtGens lists and reads the generations. Beside a server a root may be retired between the two: then it was not damaged,
+// the list was old, and everything is listed again.
+func scanProtGens(mp *protPlaces) (gs protGens, err error) {
+	for range protMetaAttempts {
+		var stale bool
+		if gs, stale, err = scanProtGensOnce(mp); err != nil || !stale {
+			break
+		}
+	}
+	return gs, err
+}
+
+func scanProtGensOnce(mp *protPlaces) (gs protGens, stale bool, err error) {
+	gs = protGens{seqs: map[uint64][]int{}}
 	for i, d := range mp.all {
 		if d.local {
 			continue
@@ -176016,7 +176028,7 @@ func scanProtGens(mp *protPlaces) (protGens, error) {
 			continue
 		}
 		if err != nil {
-			return gs, err
+			return gs, false, err
 		}
 		for _, e := range ents {
 			if seq, ok := parseProtGenName(e.Name()); ok {
@@ -176024,6 +176036,7 @@ func scanProtGens(mp *protPlaces) (protGens, error) {
 			}
 		}
 	}
+	fireTestHook("protect-generations-listed")
 	for _, seq := range slices.Backward(slices.Sorted(maps.Keys(gs.seqs))) {
 		var g *protGeneration
 		n := 0
@@ -176034,6 +176047,7 @@ func scanProtGens(mp *protPlaces) (protGens, error) {
 				err = errors.New("protect: roots of one generation differ")
 			}
 			if err != nil {
+				stale = stale || errors.Is(err, fs.ErrNotExist)
 				gs.bad = append(gs.bad, path+": "+err.Error())
 				continue
 			}
@@ -176043,7 +176057,7 @@ func scanProtGens(mp *protPlaces) (protGens, error) {
 			gs.newest, gs.copies = g, n
 		}
 	}
-	return gs, nil
+	return gs, stale, nil
 }
 
 // protSetReadAny opens the first set of a pack that gives its index and proves to be that pack.
@@ -177167,7 +177181,7 @@ func protectMetaCheckOnce(p *protPlaces) (*protMetaCheck, error) {
 		for _, ps := range sets[m.ID] {
 			for _, f := range ps.files {
 				path := filepath.Join(mp.all[f.place].dir, f.name)
-				if err := protFileSound(path, f); err != nil {
+				if err := protFileSound(path, f); err != nil && protExists(path) { // else a sync moved the column
 					c.Damaged = append(c.Damaged, path+": "+err.Error())
 				}
 			}

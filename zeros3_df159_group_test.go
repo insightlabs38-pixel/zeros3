@@ -107,6 +107,45 @@ func TestDF159GroupsCoverMetadata(t *testing.T) {
 	}
 }
 
+// TestDF159CheckBesideRetirement: a check that listed a generation's root just before the server retired it lists again and does not call the
+// store damaged; a root that is there and does not read is still reported.
+func TestDF159CheckBesideRetirement(t *testing.T) {
+	l := newDF141Lab(t, 4, 2, 2)
+	root := func(dom string) string {
+		fs, _ := filepath.Glob(filepath.Join(dom, protDomainSub, "*", protMetaDir, "gen-*"+protGenExt))
+		if len(fs) != 1 {
+			t.Fatalf("roots in %s: %v", dom, fs)
+		}
+		return fs[0]
+	}
+	path := root(l.doms[2])
+	old := df141Read(t, path)
+	s, err := OpenStore(l.dir)
+	mustOK(t, err)
+	df130Put(t, s, "later", genRandomBytes(159, 50_000))
+	mustOK(t, s.Close())
+	if rep := l.sync(t); rep.Meta == nil || !rep.Meta.Published || protExists(path) {
+		t.Fatalf("second generation: %+v", rep.Meta)
+	}
+	for _, retired := range []bool{true, false} {
+		mustOK(t, os.WriteFile(path, old, 0o644)) // the server is between two removals
+		listed := 0
+		withTestHook(t, func(p string) {
+			if p == "protect-generations-listed" {
+				if listed++; listed == 1 && retired {
+					mustOK(t, os.Remove(path))
+				} else if listed == 1 {
+					mustOK(t, os.WriteFile(path, old[:len(old)/2], 0o644))
+				}
+			}
+		})
+		c := l.check(t)
+		if m := c.Meta; m == nil || m.Seq != 2 || m.RootCopies != 4 || retired != (len(m.Damaged) == 0) || retired != (listed == 2) || len(m.Unavailable) != 0 {
+			t.Fatalf("retired %v, listed %d times: %+v", retired, listed, m)
+		}
+	}
+}
+
 func df159MetaSets(dom string) []string {
 	fs, _ := filepath.Glob(filepath.Join(dom, protDomainSub, "*", protMetaDir, "*"+protFileExt))
 	return fs
