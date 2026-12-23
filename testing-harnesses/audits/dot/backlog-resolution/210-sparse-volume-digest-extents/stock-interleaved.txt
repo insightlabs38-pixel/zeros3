@@ -1,0 +1,66 @@
+=== RUN   TestBacklogVolume210Digest
+=== RUN   TestBacklogVolume210Digest/hole
+    zeros3_backlog_volume210_test.go:112: mode=hole size=1073741961 rep=0 root_data=0 overlay_rows=0 wall=936.565595ms alloc_bytes=1375896 allocations=2083
+    zeros3_backlog_volume210_test.go:112: mode=hole size=1073741961 rep=1 root_data=0 overlay_rows=0 wall=747.548177ms alloc_bytes=1375832 allocations=2083
+    zeros3_backlog_volume210_test.go:112: mode=hole size=1073741961 rep=2 root_data=0 overlay_rows=0 wall=944.630666ms alloc_bytes=1375496 allocations=2079
+=== RUN   TestBacklogVolume210Digest/zero
+    zeros3_backlog_volume210_test.go:112: mode=zero size=268435593 rep=0 root_data=0 overlay_rows=1 wall=190.000536ms alloc_bytes=1170376 allocations=1071
+    zeros3_backlog_volume210_test.go:112: mode=zero size=268435593 rep=1 root_data=0 overlay_rows=1 wall=159.082121ms alloc_bytes=1168832 allocations=1058
+    zeros3_backlog_volume210_test.go:112: mode=zero size=268435593 rep=2 root_data=0 overlay_rows=1 wall=185.559595ms alloc_bytes=1169152 allocations=1061
+=== RUN   TestBacklogVolume210Digest/sparse
+    zeros3_backlog_volume210_test.go:112: mode=sparse size=268435593 rep=0 root_data=439 overlay_rows=0 wall=189.948412ms alloc_bytes=2341296 allocations=8344
+    zeros3_backlog_volume210_test.go:112: mode=sparse size=268435593 rep=1 root_data=439 overlay_rows=0 wall=178.787695ms alloc_bytes=3018272 allocations=6497
+    zeros3_backlog_volume210_test.go:112: mode=sparse size=268435593 rep=2 root_data=439 overlay_rows=0 wall=192.216584ms alloc_bytes=1575264 allocations=3026
+=== RUN   TestBacklogVolume210Digest/mixed
+    zeros3_backlog_volume210_test.go:112: mode=mixed size=268435593 rep=0 root_data=7022 overlay_rows=0 wall=615.594475ms alloc_bytes=6607504 allocations=19253
+    zeros3_backlog_volume210_test.go:112: mode=mixed size=268435593 rep=1 root_data=7022 overlay_rows=0 wall=232.872699ms alloc_bytes=5990328 allocations=13507
+    zeros3_backlog_volume210_test.go:112: mode=mixed size=268435593 rep=2 root_data=7022 overlay_rows=0 wall=241.950532ms alloc_bytes=5215296 allocations=12882
+=== RUN   TestBacklogVolume210Digest/dense
+    zeros3_backlog_volume210_test.go:112: mode=dense size=33554432 rep=0 root_data=8192 overlay_rows=0 wall=59.699422ms alloc_bytes=6045448 allocations=3340
+    zeros3_backlog_volume210_test.go:112: mode=dense size=33554432 rep=1 root_data=8192 overlay_rows=0 wall=67.404369ms alloc_bytes=6293856 allocations=2908
+    zeros3_backlog_volume210_test.go:112: mode=dense size=33554432 rep=2 root_data=8192 overlay_rows=0 wall=60.871267ms alloc_bytes=5616096 allocations=2483
+=== RUN   TestBacklogVolume210Digest/overlay
+    zeros3_backlog_volume210_test.go:112: mode=overlay size=268435593 rep=0 root_data=14 overlay_rows=0 wall=189.731648ms alloc_bytes=1170688 allocations=964
+    zeros3_backlog_volume210_test.go:112: mode=overlay size=268435593 rep=1 root_data=14 overlay_rows=0 wall=210.113473ms alloc_bytes=1209864 allocations=811
+    zeros3_backlog_volume210_test.go:112: mode=overlay size=268435593 rep=2 root_data=14 overlay_rows=0 wall=184.893632ms alloc_bytes=1140840 allocations=601
+--- PASS: TestBacklogVolume210Digest (7.84s)
+    --- PASS: TestBacklogVolume210Digest/hole (3.51s)
+    --- PASS: TestBacklogVolume210Digest/zero (0.75s)
+    --- PASS: TestBacklogVolume210Digest/sparse (0.86s)
+    --- PASS: TestBacklogVolume210Digest/mixed (1.53s)
+    --- PASS: TestBacklogVolume210Digest/dense (0.37s)
+    --- PASS: TestBacklogVolume210Digest/overlay (0.77s)
+PASS
+=== RUN   TestBacklogVolume210Digest
+=== RUN   TestBacklogVolume210Digest/hole
+    zeros3_backlog_volume210_test.go:112: mode=hole size=1073741961 rep=0 root_data=0 overlay_rows=0 wall=1.113848308s alloc_bytes=1375992 allocations=2084
+    zeros3_backlog_volume210_test.go:112: mode=hole size=1073741961 rep=1 root_data=0 overlay_rows=0 wall=768.792666ms alloc_bytes=1375816 allocations=2082
+    zeros3_backlog_volume210_test.go:112: mode=hole size=1073741961 rep=2 root_data=0 overlay_rows=0 wall=768.30491ms alloc_bytes=1375496 allocations=2079
+=== RUN   TestBacklogVolume210Digest/zero
+    zeros3_backlog_volume210_test.go:112: mode=zero size=268435593 rep=0 root_data=0 overlay_rows=1 wall=253.062004ms alloc_bytes=1170696 allocations=1074
+    zeros3_backlog_volume210_test.go:112: mode=zero size=268435593 rep=1 root_data=0 overlay_rows=1 wall=316.755334ms alloc_bytes=1168832 allocations=1058
+    zeros3_backlog_volume210_test.go:112: mode=zero size=268435593 rep=2 root_data=0 overlay_rows=1 wall=186.228645ms alloc_bytes=1169152 allocations=1061
+=== RUN   TestBacklogVolume210Digest/sparse
+    zeros3_backlog_volume210_test.go:112: mode=sparse size=268435593 rep=0 root_data=439 overlay_rows=0 wall=267.261385ms alloc_bytes=2341296 allocations=8344
+    zeros3_backlog_volume210_test.go:112: mode=sparse size=268435593 rep=1 root_data=439 overlay_rows=0 wall=212.757392ms alloc_bytes=3018272 allocations=6497
+    zeros3_backlog_volume210_test.go:112: mode=sparse size=268435593 rep=2 root_data=439 overlay_rows=0 wall=186.790867ms alloc_bytes=1575264 allocations=3026
+=== RUN   TestBacklogVolume210Digest/mixed
+    zeros3_backlog_volume210_test.go:112: mode=mixed size=268435593 rep=0 root_data=7022 overlay_rows=0 wall=219.290221ms alloc_bytes=6337008 allocations=19251
+    zeros3_backlog_volume210_test.go:112: mode=mixed size=268435593 rep=1 root_data=7022 overlay_rows=0 wall=720.73147ms alloc_bytes=6261144 allocations=13512
+    zeros3_backlog_volume210_test.go:112: mode=mixed size=268435593 rep=2 root_data=7022 overlay_rows=0 wall=211.369481ms alloc_bytes=4944640 allocations=12878
+=== RUN   TestBacklogVolume210Digest/dense
+    zeros3_backlog_volume210_test.go:112: mode=dense size=33554432 rep=0 root_data=8192 overlay_rows=0 wall=55.024021ms alloc_bytes=6045448 allocations=3340
+    zeros3_backlog_volume210_test.go:112: mode=dense size=33554432 rep=1 root_data=8192 overlay_rows=0 wall=61.13791ms alloc_bytes=6293856 allocations=2908
+    zeros3_backlog_volume210_test.go:112: mode=dense size=33554432 rep=2 root_data=8192 overlay_rows=0 wall=62.665319ms alloc_bytes=4305376 allocations=2482
+=== RUN   TestBacklogVolume210Digest/overlay
+    zeros3_backlog_volume210_test.go:112: mode=overlay size=268435593 rep=0 root_data=14 overlay_rows=0 wall=204.153957ms alloc_bytes=1441008 allocations=965
+    zeros3_backlog_volume210_test.go:112: mode=overlay size=268435593 rep=1 root_data=14 overlay_rows=0 wall=177.759863ms alloc_bytes=1480520 allocations=816
+    zeros3_backlog_volume210_test.go:112: mode=overlay size=268435593 rep=2 root_data=14 overlay_rows=0 wall=186.534728ms alloc_bytes=1141160 allocations=605
+--- PASS: TestBacklogVolume210Digest (8.50s)
+    --- PASS: TestBacklogVolume210Digest/hole (3.55s)
+    --- PASS: TestBacklogVolume210Digest/zero (1.05s)
+    --- PASS: TestBacklogVolume210Digest/sparse (0.99s)
+    --- PASS: TestBacklogVolume210Digest/mixed (1.59s)
+    --- PASS: TestBacklogVolume210Digest/dense (0.40s)
+    --- PASS: TestBacklogVolume210Digest/overlay (0.75s)
+PASS
