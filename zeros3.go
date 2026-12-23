@@ -131,35 +131,35 @@ import (
 //    63547    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
 //    66866    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
 //    68071    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    69053    Delta sync client, credentials, and parallel transfer
-//    73708    Bulk logical-chunk transport (v2)
-//    74649    Recursive directory sync
-//    75608    Remote replication (`zeros3 replicate`)
-//    76989    Peer-assisted corruption repair (`zeros3 repair`)
-//    77970    Namespace (prefix/bucket) replication
-//    80901    Copy-on-write namespace fork (`zeros3 fork`)
-//    81109    Snapshots and restore
-//    83669    Structural diff and inspect (introspection)
-//    84237    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
-//    86796    Portable snapshot bundles (`zeros3 bundle`)
-//    88640    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    89520    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   109603    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   123684    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   132270    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   133367    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   134506    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   135943    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   137180    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   138635    Verified decoded-window cache (B9)
-//   141408    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   142753    Windowed and estimated similarity deltas (extracted dcore)
-//   145433    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   153619    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   159891    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   162112    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   165778    CLI dispatch, HTTP server/startup, and main
-//   186462    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//    69076    Delta sync client, credentials, and parallel transfer
+//    73731    Bulk logical-chunk transport (v2)
+//    74672    Recursive directory sync
+//    75631    Remote replication (`zeros3 replicate`)
+//    77012    Peer-assisted corruption repair (`zeros3 repair`)
+//    77993    Namespace (prefix/bucket) replication
+//    80924    Copy-on-write namespace fork (`zeros3 fork`)
+//    81132    Snapshots and restore
+//    83692    Structural diff and inspect (introspection)
+//    84260    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+//    86819    Portable snapshot bundles (`zeros3 bundle`)
+//    88663    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    89543    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   109626    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   123707    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   132293    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   133390    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   134529    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   135966    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   137203    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   138658    Verified decoded-window cache (B9)
+//   141431    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   142776    Windowed and estimated similarity deltas (extracted dcore)
+//   145456    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   153642    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   159914    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   162135    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   165801    CLI dispatch, HTTP server/startup, and main
+//   186485    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -68521,7 +68521,8 @@ type pipeReader struct {
 	cur      *pipeTask
 	curK     int
 	inflight int64
-	sem      chan struct{}
+	jobs     chan *pipeTask
+	workers  int
 	cancel   chan struct{}
 	wg       sync.WaitGroup
 	err      error
@@ -68574,7 +68575,10 @@ func (s *Store) newPipeReader(sm *servedManifest, rng byteRange) *pipeReader {
 	pl.cc = nil // large streams neither read nor fill the chunk cache
 	pl.maxStored = pipeRunMaxStored
 	pl.pr = newPackRunReader(s.packSnap(), s.packTrace, &s.fds)
-	return &pipeReader{s: s, m: sm, rng: rng, plan: pl, sem: make(chan struct{}, pipeWorkers), cancel: make(chan struct{}), counted: true}
+	// One wave executing and one ready. A slow consumer then pins at most
+	// two runs per worker, still subject to the task and byte ceilings.
+	width := min(pipeWorkers, pipeMaxTasks)
+	return &pipeReader{s: s, m: sm, rng: rng, plan: pl, jobs: make(chan *pipeTask, min(2*width, pipeMaxTasks)), cancel: make(chan struct{}), counted: true}
 }
 
 // planOnly is planRun without the I/O: it returns copies of the digests and
@@ -68590,10 +68594,18 @@ func (m *manifestReader) planOnly(i int, sum [32]byte, chunkStart int64) (sums [
 // fill plans and launches runs until a bound is reached or the range is covered.
 func (p *pipeReader) fill() {
 	pl := p.plan
-	for len(p.queue) < pipeMaxTasks && p.inflight < pipeInflightBytes && pl.idx < p.m.chunkCount() && pl.offset <= p.rng.end {
+	for len(p.queue) < cap(p.jobs) && p.inflight < pipeInflightBytes && pl.idx < p.m.chunkCount() && pl.offset <= p.rng.end {
 		i, start := pl.idx, pl.offset
 		t := &pipeTask{first: i, n: 1, done: make(chan struct{})}
-		if sums, locs, ok := pl.planOnly(i, p.m.sum(i), start); ok {
+		// The status line waits for a verified chunk. Limit the first run
+		// to a short prefix (always at least one record), then coalesce
+		// normally. Keep the original geometry for remote prefetch.
+		if p.workers == 0 && remoteBodyCount.Load() == 0 {
+			pl.maxStored = min(cmp.Or(pipeRunMaxStored, packRunMaxStored), 128<<10)
+		}
+		sums, locs, ok := pl.planOnly(i, p.m.sum(i), start)
+		pl.maxStored = pipeRunMaxStored
+		if ok {
 			pl.prefetchRemote(i)
 			t.sums, t.locs, t.n = sums, locs, len(sums)
 		} else {
@@ -68606,25 +68618,34 @@ func (p *pipeReader) fill() {
 		pl.offset = p.m.start(pl.idx)
 		p.inflight += t.bytes
 		p.queue = append(p.queue, t)
-		p.wg.Add(1)
-		go p.run(t)
+		// The FIFO holds a subset of queue. Every send fits, even if
+		// all workers are blocked. Launch only as many as we have work.
+		p.jobs <- t
+		if p.workers < pipeWorkers && p.workers < len(p.queue) {
+			p.workers++
+			p.wg.Add(1)
+			go p.work()
+		}
+	}
+}
+
+// A goroutine per run racing for a semaphore lets speculative runs start
+// ahead of the one blocking the consumer. Workers dequeue in plan order.
+// The consumer still observes completions in order via each task's done.
+func (p *pipeReader) work() {
+	defer p.wg.Done()
+	for t := range p.jobs {
+		select {
+		case <-p.cancel:
+			return
+		default:
+		}
+		p.run(t)
+		close(t.done)
 	}
 }
 
 func (p *pipeReader) run(t *pipeTask) {
-	defer p.wg.Done()
-	defer close(t.done)
-	select {
-	case p.sem <- struct{}{}:
-		defer func() { <-p.sem }()
-	case <-p.cancel:
-		return
-	}
-	select {
-	case <-p.cancel:
-		return
-	default:
-	}
 	if t.locs == nil {
 		data, err := p.s.casRead(t.sums[0])
 		t.data, t.errs = [][]byte{data}, []error{err}
@@ -68724,7 +68745,9 @@ func (p *pipeReader) finish() {
 	}
 	p.closed = true
 	close(p.cancel)
+	close(p.jobs)
 	p.wg.Wait()
+	p.jobs = nil
 	if p.cur != nil {
 		p.release(p.cur)
 		p.cur = nil

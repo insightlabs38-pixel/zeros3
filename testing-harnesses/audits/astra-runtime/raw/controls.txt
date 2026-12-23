@@ -1,0 +1,30 @@
+workers/KiB/inflightMiB 2 1024 8
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+case=bulk/0/1/60 MBs=762.6 wallMS=659.96 cpuUSop=20409.2 first50=3704 first95=6982 p50=9832 p95=15329 p99=44310 heapBop=256971 allocOp=315 rssKiB=72696 packBop=8390560 preads=9.00 syscr=9950 syscw=7452 diskR=0 diskW=0 scrub=0
+case=exe/0/1/40 MBs=646.4 wallMS=1060.71 cpuUSop=51657.8 first50=5253 first95=13907 p50=23390 p95=57585 p99=76401 heapBop=78405 allocOp=427 rssKiB=76152 packBop=17145260 preads=18.00 syscr=12063 syscw=7834 diskR=0 diskW=0 scrub=0
+case=exe/8192/4/64 MBs=554.5 wallMS=968.17 cpuUSop=30250.7 first50=19551 first95=86039 p50=48184 p95=180848 p99=199634 heapBop=361862 allocOp=218 rssKiB=98296 packBop=8536594 preads=3.09 syscr=9024 syscw=6281 diskR=0 diskW=0 scrub=0
+PASS
+workers/KiB/inflightMiB 1 1024 8
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=1
+case=bulk/0/1/60 MBs=545.2 wallMS=923.12 cpuUSop=18610.1 first50=5374 first95=8767 p50=13759 p95=23092 p99=55824 heapBop=246662 allocOp=208 rssKiB=75192 packBop=8390560 preads=3.00 syscr=9450 syscw=7440 diskR=0 diskW=0 scrub=0
+case=exe/0/1/40 MBs=629.9 wallMS=1088.52 cpuUSop=33361.9 first50=5144 first95=8732 p50=24955 p95=37514 p99=51924 heapBop=37881 allocOp=208 rssKiB=76856 packBop=17145260 preads=5.00 syscr=11736 syscw=7760 diskR=0 diskW=0 scrub=0
+case=exe/8192/4/64 MBs=661.9 wallMS=811.07 cpuUSop=26036.5 first50=15238 first95=63400 p50=35845 p95=95134 p99=194897 heapBop=165356 allocOp=216 rssKiB=88120 packBop=8536594 preads=3.00 syscr=9045 syscw=6306 diskR=0 diskW=0 scrub=0
+PASS
+workers/KiB/inflightMiB 2 256 8
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+case=bulk/0/1/60 MBs=856.6 wallMS=587.57 cpuUSop=19327.5 first50=2366 first95=5108 p50=9155 p95=13640 p99=18010 heapBop=134432 allocOp=733 rssKiB=66040 packBop=8390560 preads=41.00 syscr=11136 syscw=7468 diskR=0 diskW=0 scrub=0
+case=exe/0/1/40 MBs=885.4 wallMS=774.40 cpuUSop=39111.2 first50=2436 first95=4965 p50=18110 p95=24821 p99=31647 heapBop=79882 allocOp=1298 rssKiB=69368 packBop=17145260 preads=85.00 syscr=14850 syscw=7786 diskR=0 diskW=0 scrub=0
+case=exe/8192/4/64 MBs=703.0 wallMS=763.69 cpuUSop=23662.0 first50=18619 first95=48139 p50=39170 p95=81212 p99=96906 heapBop=956660 allocOp=242 rssKiB=128376 packBop=8536594 preads=4.83 syscr=9071 syscw=6290 diskR=0 diskW=0 scrub=0
+PASS
+workers/KiB/inflightMiB 2 1024 2
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+case=bulk/0/1/60 MBs=852.6 wallMS=590.34 cpuUSop=18033.0 first50=2721 first95=5386 p50=9128 p95=14547 p99=17152 heapBop=147218 allocOp=315 rssKiB=65592 packBop=8390560 preads=9.00 syscr=9547 syscw=7442 diskR=0 diskW=0 scrub=0
+case=exe/0/1/40 MBs=915.3 wallMS=749.13 cpuUSop=37183.5 first50=2714 first95=5336 p50=17773 p95=26691 p99=34401 heapBop=45281 allocOp=430 rssKiB=67640 packBop=17145260 preads=18.00 syscr=12595 syscw=7772 diskR=0 diskW=0 scrub=0
+case=exe/8192/4/64 MBs=647.8 wallMS=828.81 cpuUSop=25610.7 first50=16620 first95=65499 p50=43639 p95=85346 p99=144487 heapBop=361720 allocOp=222 rssKiB=90680 packBop=8536594 preads=3.28 syscr=8985 syscw=6298 diskR=0 diskW=0 scrub=0
+PASS
+workers/KiB/inflightMiB 2 1024 8
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+case=bulk/0/1/60 MBs=498.7 wallMS=1009.16 cpuUSop=30061.7 first50=5486 first95=13376 p50=16827 p95=27211 p99=30357 heapBop=257085 allocOp=316 rssKiB=72888 packBop=8390560 preads=9.00 syscr=9587 syscw=7460 diskR=0 diskW=0 scrub=0
+case=exe/0/1/40 MBs=499.9 wallMS=1371.74 cpuUSop=67164.9 first50=8556 first95=14947 p50=32712 p95=45050 p99=129057 heapBop=78178 allocOp=426 rssKiB=76088 packBop=17145260 preads=18.00 syscr=12046 syscw=7842 diskR=0 diskW=0 scrub=0
+case=exe/8192/4/64 MBs=500.8 wallMS=1072.13 cpuUSop=33179.7 first50=27774 first95=75564 p50=67196 p95=112291 p99=132733 heapBop=558380 allocOp=220 rssKiB=110904 packBop=8536594 preads=3.19 syscr=8935 syscw=6281 diskR=0 diskW=0 scrub=0
+PASS

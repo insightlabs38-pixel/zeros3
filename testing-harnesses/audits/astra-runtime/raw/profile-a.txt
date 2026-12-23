@@ -1,0 +1,35 @@
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+case=exe/0/1/96 MBs=793.0 wallMS=2075.15 cpuUSop=42298.2 first50=5441 first95=11562 p50=19298 p95=33612 p99=106937 heapBop=200325 allocOp=430 rssKiB=75640 packBop=17145260 preads=18.00 syscr=28771 syscw=18801 diskR=0 diskW=0 scrub=0
+case=bulk/0/4/80 MBs=724.6 wallMS=926.16 cpuUSop=22741.1 first50=17332 first95=52037 p50=40649 p95=75015 p99=98666 heapBop=559890 allocOp=212 rssKiB=119028 packBop=8390560 preads=3.23 syscr=11276 syscw=10002 diskR=0 diskW=0 scrub=0
+PASS
+File: a
+Build ID: afcc876d06fb0d2a88e9894e50c8640a6e699b48
+Type: cpu
+Time: 2026-12-23 01:43:50 EST
+Duration: 3s, Total samples = 5.67s (188.83%)
+Showing nodes accounting for 5.42s, 95.59% of 5.67s total
+Dropped 102 nodes (cum <= 0.03s)
+Showing top 22 nodes out of 63
+      flat  flat%   sum%        cum   cum%
+     2.99s 52.73% 52.73%      2.99s 52.73%  crypto/internal/fips140/sha256.blockSHANI
+     1.81s 31.92% 84.66%      1.81s 31.92%  internal/runtime/syscall/linux.Syscall6
+     0.53s  9.35% 94.00%      0.53s  9.35%  memeqbody
+     0.01s  0.18% 94.18%      0.85s 14.99%  bufio.(*Writer).Write
+     0.01s  0.18% 94.36%      3.01s 53.09%  crypto/internal/fips140/sha256.(*Digest).Write
+     0.01s  0.18% 94.53%      0.48s  8.47%  net.(*conn).Read
+     0.01s  0.18% 94.71%      0.84s 14.81%  net.(*conn).Write
+     0.01s  0.18% 94.89%      0.49s  8.64%  net/http.(*persistConn).Read
+     0.01s  0.18% 95.06%         2s 35.27%  net/http.serverHandler.ServeHTTP
+     0.01s  0.18% 95.24%      0.07s  1.23%  runtime.mallocgc
+     0.01s  0.18% 95.41%      0.83s 14.64%  syscall.write
+     0.01s  0.18% 95.59%      1.05s 18.52%  zeros3.TestAstraLab.func4
+         0     0% 95.59%      0.49s  8.64%  bufio.(*Reader).Read
+         0     0% 95.59%      0.53s  9.35%  bytes.Equal (inline)
+         0     0% 95.59%      2.99s 52.73%  crypto/internal/fips140/sha256.block
+         0     0% 95.59%      3.02s 53.26%  crypto/sha256.Sum256
+         0     0% 95.59%      0.54s  9.52%  internal/poll.(*FD).Pread
+         0     0% 95.59%      0.54s  9.52%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0% 95.59%      0.46s  8.11%  internal/poll.(*FD).Read
+         0     0% 95.59%      0.83s 14.64%  internal/poll.(*FD).Write
+         0     0% 95.59%      0.54s  9.52%  internal/poll.ignoringEINTR2[go.shape.int] (inline)
+         0     0% 95.59%      1.28s 22.57%  internal/poll.ignoringEINTRIO (inline)
