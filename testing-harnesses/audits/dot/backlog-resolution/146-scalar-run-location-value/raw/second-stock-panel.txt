@@ -1,0 +1,45 @@
+=== RUN   TestBacklogLookup146
+=== RUN   TestBacklogLookup146/all-positive
+    zeros3_backlog_lookup146_test.go:174: rep=0 queries=160000 found_sum=849462996365 ns/op=424 B/op=162.92 allocs/op=2.546
+    zeros3_backlog_lookup146_test.go:174: rep=1 queries=160000 found_sum=849462996365 ns/op=409 B/op=162.92 allocs/op=2.546
+    zeros3_backlog_lookup146_test.go:174: rep=2 queries=160000 found_sum=849462996365 ns/op=446 B/op=162.92 allocs/op=2.546
+    zeros3_backlog_lookup146_test.go:174: rep=3 queries=160000 found_sum=849462996365 ns/op=437 B/op=162.92 allocs/op=2.546
+=== RUN   TestBacklogLookup146/mixed
+    zeros3_backlog_lookup146_test.go:174: rep=0 queries=160000 found_sum=424730698182 ns/op=279 B/op=81.47 allocs/op=1.273
+    zeros3_backlog_lookup146_test.go:174: rep=1 queries=160000 found_sum=424730698182 ns/op=250 B/op=81.47 allocs/op=1.273
+    zeros3_backlog_lookup146_test.go:174: rep=2 queries=160000 found_sum=424730698182 ns/op=307 B/op=81.47 allocs/op=1.273
+    zeros3_backlog_lookup146_test.go:174: rep=3 queries=160000 found_sum=424730698182 ns/op=251 B/op=81.47 allocs/op=1.273
+=== RUN   TestBacklogLookup146/negative
+    zeros3_backlog_lookup146_test.go:174: rep=0 queries=160000 found_sum=0 ns/op=69 B/op=0.01 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:174: rep=1 queries=160000 found_sum=0 ns/op=70 B/op=0.01 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:174: rep=2 queries=160000 found_sum=0 ns/op=107 B/op=0.01 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:174: rep=3 queries=160000 found_sum=0 ns/op=74 B/op=0.01 allocs/op=0.000
+=== RUN   TestBacklogLookup146/retired-hot
+    zeros3_backlog_lookup146_test.go:174: rep=0 queries=160000 found_sum=418929770635 ns/op=421 B/op=116.37 allocs/op=1.818
+    zeros3_backlog_lookup146_test.go:174: rep=1 queries=160000 found_sum=418929770635 ns/op=433 B/op=116.37 allocs/op=1.818
+    zeros3_backlog_lookup146_test.go:174: rep=2 queries=160000 found_sum=418929770635 ns/op=448 B/op=116.37 allocs/op=1.818
+    zeros3_backlog_lookup146_test.go:174: rep=3 queries=160000 found_sum=418929770635 ns/op=414 B/op=116.37 allocs/op=1.818
+=== RUN   TestBacklogLookup146/derived-fallback
+    zeros3_backlog_lookup146_test.go:174: rep=0 queries=160000 found_sum=849462996365 ns/op=331 B/op=69.83 allocs/op=1.091
+    zeros3_backlog_lookup146_test.go:174: rep=1 queries=160000 found_sum=849462996365 ns/op=348 B/op=69.83 allocs/op=1.091
+    zeros3_backlog_lookup146_test.go:174: rep=2 queries=160000 found_sum=849462996365 ns/op=401 B/op=69.83 allocs/op=1.091
+    zeros3_backlog_lookup146_test.go:174: rep=3 queries=160000 found_sum=849462996365 ns/op=371 B/op=69.83 allocs/op=1.091
+=== RUN   TestBacklogLookup146/resident-positive
+    zeros3_backlog_lookup146_test.go:174: rep=0 queries=160000 found_sum=849462996365 ns/op=269 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:174: rep=1 queries=160000 found_sum=849462996365 ns/op=268 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:174: rep=2 queries=160000 found_sum=849462996365 ns/op=263 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:174: rep=3 queries=160000 found_sum=849462996365 ns/op=278 B/op=0.00 allocs/op=0.000
+=== RUN   TestBacklogLookup146/resident-mixed
+    zeros3_backlog_lookup146_test.go:174: rep=0 queries=160000 found_sum=424730698182 ns/op=168 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:174: rep=1 queries=160000 found_sum=424730698182 ns/op=175 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:174: rep=2 queries=160000 found_sum=424730698182 ns/op=167 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:174: rep=3 queries=160000 found_sum=424730698182 ns/op=165 B/op=0.00 allocs/op=0.000
+--- PASS: TestBacklogLookup146 (3.39s)
+    --- PASS: TestBacklogLookup146/all-positive (0.45s)
+    --- PASS: TestBacklogLookup146/mixed (0.99s)
+    --- PASS: TestBacklogLookup146/negative (0.15s)
+    --- PASS: TestBacklogLookup146/retired-hot (0.45s)
+    --- PASS: TestBacklogLookup146/derived-fallback (0.39s)
+    --- PASS: TestBacklogLookup146/resident-positive (0.29s)
+    --- PASS: TestBacklogLookup146/resident-mixed (0.21s)
+PASS

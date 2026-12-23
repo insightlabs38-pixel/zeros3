@@ -1,0 +1,33 @@
+=== RUN   TestBacklogLookup146
+=== RUN   TestBacklogLookup146/all-positive
+    zeros3_backlog_lookup146_test.go:172: rep=0 queries=160000 found_sum=849462996365 ns/op=535 B/op=81.46 allocs/op=1.273
+    zeros3_backlog_lookup146_test.go:172: rep=1 queries=160000 found_sum=849462996365 ns/op=590 B/op=81.46 allocs/op=1.273
+    zeros3_backlog_lookup146_test.go:172: rep=2 queries=160000 found_sum=849462996365 ns/op=599 B/op=81.46 allocs/op=1.273
+    zeros3_backlog_lookup146_test.go:172: rep=3 queries=160000 found_sum=849462996365 ns/op=544 B/op=81.46 allocs/op=1.273
+=== RUN   TestBacklogLookup146/mixed
+    zeros3_backlog_lookup146_test.go:172: rep=0 queries=160000 found_sum=424730698182 ns/op=356 B/op=40.74 allocs/op=0.637
+    zeros3_backlog_lookup146_test.go:172: rep=1 queries=160000 found_sum=424730698182 ns/op=294 B/op=40.74 allocs/op=0.637
+    zeros3_backlog_lookup146_test.go:172: rep=2 queries=160000 found_sum=424730698182 ns/op=283 B/op=40.74 allocs/op=0.637
+    zeros3_backlog_lookup146_test.go:172: rep=3 queries=160000 found_sum=424730698182 ns/op=404 B/op=40.74 allocs/op=0.637
+=== RUN   TestBacklogLookup146/negative
+    zeros3_backlog_lookup146_test.go:172: rep=0 queries=160000 found_sum=0 ns/op=70 B/op=0.01 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:172: rep=1 queries=160000 found_sum=0 ns/op=70 B/op=0.01 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:172: rep=2 queries=160000 found_sum=0 ns/op=78 B/op=0.01 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:172: rep=3 queries=160000 found_sum=0 ns/op=71 B/op=0.01 allocs/op=0.000
+=== RUN   TestBacklogLookup146/retired-hot
+    zeros3_backlog_lookup146_test.go:172: rep=0 queries=160000 found_sum=418929770635 ns/op=496 B/op=81.46 allocs/op=1.273
+    zeros3_backlog_lookup146_test.go:172: rep=1 queries=160000 found_sum=418929770635 ns/op=573 B/op=81.46 allocs/op=1.273
+    zeros3_backlog_lookup146_test.go:172: rep=2 queries=160000 found_sum=418929770635 ns/op=4445 B/op=81.46 allocs/op=1.273
+    zeros3_backlog_lookup146_test.go:172: rep=3 queries=160000 found_sum=418929770635 ns/op=467 B/op=81.46 allocs/op=1.273
+=== RUN   TestBacklogLookup146/derived-fallback
+    zeros3_backlog_lookup146_test.go:172: rep=0 queries=160000 found_sum=849462996365 ns/op=432 B/op=34.92 allocs/op=0.546
+    zeros3_backlog_lookup146_test.go:172: rep=1 queries=160000 found_sum=849462996365 ns/op=489 B/op=34.92 allocs/op=0.546
+    zeros3_backlog_lookup146_test.go:172: rep=2 queries=160000 found_sum=849462996365 ns/op=649 B/op=34.92 allocs/op=0.546
+    zeros3_backlog_lookup146_test.go:172: rep=3 queries=160000 found_sum=849462996365 ns/op=966 B/op=34.92 allocs/op=0.546
+--- PASS: TestBacklogLookup146 (4.07s)
+    --- PASS: TestBacklogLookup146/all-positive (0.58s)
+    --- PASS: TestBacklogLookup146/mixed (0.46s)
+    --- PASS: TestBacklogLookup146/negative (0.15s)
+    --- PASS: TestBacklogLookup146/retired-hot (1.16s)
+    --- PASS: TestBacklogLookup146/derived-fallback (0.60s)
+PASS
