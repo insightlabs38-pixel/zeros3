@@ -1,0 +1,33 @@
+=== RUN   TestBacklogAuth233ComponentEconomics
+=== RUN   TestBacklogAuth233ComponentEconomics/source-delta
+    zeros3_backlog_auth233_test.go:151: family=source-delta rep=0 components=false bytes=42444 pieces=5 wall=5.569522ms alloc=52272 files=10 physical=73728
+    zeros3_backlog_auth233_test.go:151: family=source-delta rep=0 components=true bytes=42444 pieces=5 wall=12.271471ms alloc=155440 files=8 physical=65536
+    zeros3_backlog_auth233_test.go:151: family=source-delta rep=1 components=true bytes=42444 pieces=5 wall=8.736602ms alloc=152528 files=8 physical=65536
+    zeros3_backlog_auth233_test.go:151: family=source-delta rep=1 components=false bytes=42444 pieces=5 wall=10.668588ms alloc=65000 files=10 physical=73728
+    zeros3_backlog_auth233_test.go:151: family=source-delta rep=2 components=false bytes=42444 pieces=5 wall=5.088455ms alloc=48464 files=10 physical=73728
+    zeros3_backlog_auth233_test.go:151: family=source-delta rep=2 components=true bytes=42444 pieces=5 wall=7.065765ms alloc=154704 files=8 physical=65536
+    zeros3_backlog_auth233_test.go:151: family=source-delta rep=3 components=true bytes=42444 pieces=5 wall=6.869268ms alloc=153552 files=8 physical=65536
+    zeros3_backlog_auth233_test.go:151: family=source-delta rep=3 components=false bytes=42444 pieces=5 wall=4.441945ms alloc=47184 files=10 physical=73728
+=== RUN   TestBacklogAuth233ComponentEconomics/gzip-literal-envelope
+    zeros3_backlog_auth233_test.go:151: family=gzip-literal-envelope rep=0 components=false bytes=8343760 pieces=257 wall=152.799103ms alloc=1377720 files=262 physical=8368128
+    zeros3_backlog_auth233_test.go:151: family=gzip-literal-envelope rep=0 components=true bytes=8343760 pieces=257 wall=36.18687ms alloc=17038408 files=8 physical=8376320
+    zeros3_backlog_auth233_test.go:151: family=gzip-literal-envelope rep=1 components=true bytes=8343760 pieces=257 wall=20.420603ms alloc=12870536 files=8 physical=8376320
+    zeros3_backlog_auth233_test.go:151: family=gzip-literal-envelope rep=1 components=false bytes=8343760 pieces=257 wall=369.284564ms alloc=1352488 files=262 physical=8368128
+    zeros3_backlog_auth233_test.go:151: family=gzip-literal-envelope rep=2 components=false bytes=8343760 pieces=257 wall=162.553577ms alloc=1372592 files=262 physical=8368128
+    zeros3_backlog_auth233_test.go:151: family=gzip-literal-envelope rep=2 components=true bytes=8343760 pieces=257 wall=44.026733ms alloc=12866856 files=8 physical=8376320
+    zeros3_backlog_auth233_test.go:151: family=gzip-literal-envelope rep=3 components=true bytes=8343760 pieces=257 wall=26.057851ms alloc=12872856 files=8 physical=8376320
+    zeros3_backlog_auth233_test.go:151: family=gzip-literal-envelope rep=3 components=false bytes=8343760 pieces=257 wall=162.877641ms alloc=1351016 files=262 physical=8368128
+=== RUN   TestBacklogAuth233ComponentEconomics/raw-gzip
+    zeros3_backlog_auth233_test.go:151: family=raw-gzip rep=0 components=false bytes=16777216 pieces=512 wall=315.838538ms alloc=2585824 files=517 physical=16789504
+    zeros3_backlog_auth233_test.go:151: family=raw-gzip rep=0 components=true bytes=16777216 pieces=512 wall=132.003049ms alloc=21627056 files=8 physical=16814080
+    zeros3_backlog_auth233_test.go:151: family=raw-gzip rep=1 components=true bytes=16777216 pieces=512 wall=67.996293ms alloc=21624528 files=8 physical=16814080
+    zeros3_backlog_auth233_test.go:151: family=raw-gzip rep=1 components=false bytes=16777216 pieces=512 wall=326.794059ms alloc=2585920 files=517 physical=16789504
+    zeros3_backlog_auth233_test.go:151: family=raw-gzip rep=2 components=false bytes=16777216 pieces=512 wall=355.06183ms alloc=2554288 files=517 physical=16789504
+    zeros3_backlog_auth233_test.go:151: family=raw-gzip rep=2 components=true bytes=16777216 pieces=512 wall=81.122444ms alloc=21624528 files=8 physical=16814080
+    zeros3_backlog_auth233_test.go:151: family=raw-gzip rep=3 components=true bytes=16777216 pieces=512 wall=43.293932ms alloc=25828512 files=8 physical=16814080
+    zeros3_backlog_auth233_test.go:151: family=raw-gzip rep=3 components=false bytes=16777216 pieces=512 wall=374.574109ms alloc=2583408 files=517 physical=16789504
+--- PASS: TestBacklogAuth233ComponentEconomics (4.88s)
+    --- PASS: TestBacklogAuth233ComponentEconomics/source-delta (0.15s)
+    --- PASS: TestBacklogAuth233ComponentEconomics/gzip-literal-envelope (1.62s)
+    --- PASS: TestBacklogAuth233ComponentEconomics/raw-gzip (2.98s)
+PASS
