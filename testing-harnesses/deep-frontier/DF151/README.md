@@ -48,3 +48,35 @@ Negatives and costs:
 - A directory or tar does not go back into a bucket with its ETags; a bundle does.
 
 Checks of this part alone: `raw/tests.txt`.
+
+## Integration of DF148, DF149 and DF150
+
+All three were READY on the common pin 1fc9e1f7 with released leases; merged heads d426e105, ae17ef13 and 6d504c20. Each keeps its own
+report, and no contribution was dropped. This part then grew over them:
+
+- **File trees and volumes everywhere.** `bundle list|cat|extract` read tree bundles in place; `tree export -tar` keeps raw names, hard and
+  symbolic links, modes, owners, times and holes; `/_zeros3/v1/export` serves snapshots, volumes and trees, also as deltas, and
+  `volume` and `tree` take `-endpoint` for it. A tree's directory export also syncs its files together now.
+- **A defect of the combination.** DF149 drops a volume's flush logs where a root is removed; DF150 had made that code common to all kinds,
+  so removing a file tree failed. Logs are now dropped for volumes only.
+- **Shared code.** DF148's chunk lists carry lengths, which replaced DF150's separate length list in the live graph. The importer keeps both
+  DF150's split and DF149's refusal to import over flushed edits. Both features of a volume root are recorded before it is published.
+- **Not exported:** edits a volume session has flushed but not published. Only committed generations are.
+
+`TestDF151GroupLifecycle` holds the whole: objects, a tree and a volume with an online writer share one served store; pinned views stay exact
+through overwrites, commits, pruning, gc and repacking and cannot be deleted; the server exports every root; with the store gone, the
+bundles alone give every pinned and later state, in place and imported into another store. `raw/integration.txt` has the checks: 75 tests
+in each storage mode, race, planted defects. No format was added here, no producer sum changed. The gains above hold on the combined engine.
+
+## Gates
+
+Engine blob 41fabe8c60e7769a411d3dde0321347790e42840 throughout. Receipts: `raw/gate.txt`.
+
+- `fast`: exit 0, 209 s; 2720 selected, 2427 pass, 293 skip. (A first start stopped after 8 s at the static map check, before any test.)
+- **`authority`, once: exit 1**, 855 s; 2999 selected, 2716 pass, 283 skip, and natively 125 selected, 114 pass, 11 skip. No assertion failed. The one
+  failure is an unexpected skip: DF149's crash helper `TestDF149HelperProcess` called `t.Skip` when run directly, which the strict lane refuses.
+- It now returns, as the other helpers do; the skip policy was not touched and the engine did not change. The helper and the test that drives
+  it (24 kills) then passed in both strict lanes. **The gate was not run again as a whole, so this is a failed gate with a focused correction,
+  not a clean authority run.**
+- Measured costs of the group's 43 new tests were added: 304 of 3124 tests (9.7%) have none; the limit is 10%.
+- Not run: race lanes beyond the named tests, root-qualify, qualify.

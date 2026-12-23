@@ -1,0 +1,11 @@
+# DF151 integration checks before the gates
+Named tests on the merged tree (normal / ZEROS3_G1_RETIRE_ALL=1), 87 s for all six lanes beside each other:
+- ^(TestDF140|TestDF148): 24 / 24 pass, 0 fail
+- ^(TestDF149|TestDF151): 18 / 18 pass, 0 fail
+- ^(TestDF150|TestDF143(HandoffCarriesVolumes|ProtectionRebuildsVolumes|AppendBesideVolumes)|TestDF145Bundles|TestDF146SnapshotCreateID|TestDF147Group$|TestBundle_(CLI|ParserMutationMatrix|RoundTrip...)|TestSnapshotDelete_|TestAuthoritySimilaritySnapshot): 33 / 33 pass, 0 fail
+Race: TestDF151(GroupLifecycle|Trees|OnlineExport|BundlesInPlace), TestDF149(ConcurrentSession|GenerationsAndMaintenance), TestDF150SharedHandles: pass, no race.
+Planted at the merge seams, each caught: import over flushed volume edits (TestDF149TailRules); base of a tree delta unchecked (TestDF151Trees, BundleRefusals);
+hard links written as files (TestDF151Trees); volextents not recorded (TestDF148ExtentsDifferential). Found by the tests, not planted: flush log cleanup for file trees
+(TestDF150GraphFollowsTrees, TestDF150SharedBytesSeparateNames). Every line the three branches added is in the merge or in a named replacement (counted by script).
+
+bundle extract, wall s, three rounds, own part / combined engine: py 0.25 / 0.23, node 0.70 / 0.66, big 1.06 / 1.12, vol 0.22 / 0.23 (medians)
