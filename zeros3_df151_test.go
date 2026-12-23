@@ -624,14 +624,16 @@ func TestDF151OnlineExport(t *testing.T) {
 	// Content that turns out to be unreadable breaks the stream too.
 	f, err := s.SnapshotOpenFile(id, "d/119")
 	mustOK(t, err)
-	df140Damage(t, s, f.sm.sum(f.sm.chunkCount()-1))
-	for _, format := range []string{"bundle", "tar"} {
-		body, err := openSnapshotExport(cfg, url.Values{"id": {id}, "format": {format}})
-		mustOK(t, err)
-		if n, err := io.Copy(io.Discard, body); err == nil {
-			t.Fatalf("%s: a stream over damaged content ended normally after %d bytes", format, n)
+	if sum := f.sm.sum(f.sm.chunkCount() - 1); os.Getenv("ZEROS3_G1_RETIRE_ALL") != "1" { // there the body is not in chunks
+		df140Damage(t, s, sum)
+		for _, format := range []string{"bundle", "tar"} {
+			body, err := openSnapshotExport(cfg, url.Values{"id": {id}, "format": {format}})
+			mustOK(t, err)
+			if n, err := io.Copy(io.Discard, body); err == nil {
+				t.Fatalf("%s: a stream over damaged content ended normally after %d bytes", format, n)
+			}
+			body.Close()
 		}
-		body.Close()
 	}
 	for q, code := range map[string]string{"id=" + id + "&format=zip": "InvalidArgument", "format=bundle": "NoSuchSnapshot", "id=" + newUUIDv7() + "&format=tar": "NoSuchSnapshot",
 		"id=" + id + "&format=bundle&base=" + newUUIDv7(): "NoSuchSnapshot"} {
