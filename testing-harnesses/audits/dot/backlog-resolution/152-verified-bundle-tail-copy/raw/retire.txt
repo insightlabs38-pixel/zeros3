@@ -1,0 +1,107 @@
+=== RUN   TestBacklogBundle152Reset
+--- PASS: TestBacklogBundle152Reset (0.03s)
+=== RUN   TestBacklogBundle152
+=== RUN   TestBacklogBundle152/records-8
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=8192 rep=0 legacy=true ns/op=539607 B/op=532640
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=8192 rep=0 legacy=false ns/op=396027 B/op=532640
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=8192 rep=1 legacy=false ns/op=388088 B/op=532640
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=8192 rep=1 legacy=true ns/op=376926 B/op=532640
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=8192 rep=2 legacy=true ns/op=440385 B/op=532640
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=8192 rep=2 legacy=false ns/op=356832 B/op=532640
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=8192 rep=3 legacy=false ns/op=368284 B/op=532640
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=8192 rep=3 legacy=true ns/op=399849 B/op=532640
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=32768 rep=0 legacy=true ns/op=363478 B/op=532640
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=32768 rep=0 legacy=false ns/op=347848 B/op=532640
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=32768 rep=1 legacy=false ns/op=403355 B/op=532640
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=32768 rep=1 legacy=true ns/op=353402 B/op=532640
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=32768 rep=2 legacy=true ns/op=378207 B/op=532640
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=32768 rep=2 legacy=false ns/op=382678 B/op=532640
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=32768 rep=3 legacy=false ns/op=426577 B/op=532640
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=32768 rep=3 legacy=true ns/op=420683 B/op=532640
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=262144 rep=0 legacy=true ns/op=411195 B/op=532640
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=262144 rep=0 legacy=false ns/op=348909 B/op=532640
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=262144 rep=1 legacy=false ns/op=390864 B/op=532640
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=262144 rep=1 legacy=true ns/op=376863 B/op=532640
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=262144 rep=2 legacy=true ns/op=387389 B/op=532640
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=262144 rep=2 legacy=false ns/op=429388 B/op=532640
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=262144 rep=3 legacy=false ns/op=404649 B/op=532640
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=525224 chunk=262144 rep=3 legacy=true ns/op=390218 B/op=532640
+    zeros3_backlog_bundle152_test.go:201: native bytes=525224 rep=0 legacy=true wall=993.399µs CPU=1.274ms GETs=1 GETbytes=525224
+    zeros3_backlog_bundle152_test.go:201: native bytes=525224 rep=0 legacy=false wall=814.705µs CPU=883µs GETs=1 GETbytes=525224
+    zeros3_backlog_bundle152_test.go:201: native bytes=525224 rep=1 legacy=false wall=802.146µs CPU=923µs GETs=1 GETbytes=525224
+    zeros3_backlog_bundle152_test.go:201: native bytes=525224 rep=1 legacy=true wall=791.41µs CPU=898µs GETs=1 GETbytes=525224
+    zeros3_backlog_bundle152_test.go:201: native bytes=525224 rep=2 legacy=true wall=903.969µs CPU=1.043ms GETs=1 GETbytes=525224
+    zeros3_backlog_bundle152_test.go:201: native bytes=525224 rep=2 legacy=false wall=767.919µs CPU=925µs GETs=1 GETbytes=525224
+    zeros3_backlog_bundle152_test.go:201: native bytes=525224 rep=3 legacy=false wall=891.956µs CPU=1.02ms GETs=1 GETbytes=525224
+    zeros3_backlog_bundle152_test.go:201: native bytes=525224 rep=3 legacy=true wall=798.755µs CPU=974µs GETs=1 GETbytes=525224
+=== RUN   TestBacklogBundle152/records-128
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=8192 rep=0 legacy=true ns/op=6782394 B/op=2097312
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=8192 rep=0 legacy=false ns/op=6893208 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=8192 rep=1 legacy=false ns/op=5702919 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=8192 rep=1 legacy=true ns/op=6715827 B/op=2097312
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=8192 rep=2 legacy=true ns/op=6348385 B/op=2097312
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=8192 rep=2 legacy=false ns/op=5769697 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=8192 rep=3 legacy=false ns/op=5663172 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=8192 rep=3 legacy=true ns/op=6782083 B/op=2097312
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=32768 rep=0 legacy=true ns/op=5869325 B/op=2097312
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=32768 rep=0 legacy=false ns/op=5255753 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=32768 rep=1 legacy=false ns/op=5288570 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=32768 rep=1 legacy=true ns/op=6934016 B/op=2097312
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=32768 rep=2 legacy=true ns/op=6015003 B/op=2097312
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=32768 rep=2 legacy=false ns/op=6339198 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=32768 rep=3 legacy=false ns/op=5854043 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=32768 rep=3 legacy=true ns/op=9664257 B/op=2097312
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=262144 rep=0 legacy=true ns/op=6232327 B/op=2097312
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=262144 rep=0 legacy=false ns/op=5923855 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=262144 rep=1 legacy=false ns/op=22676546 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=262144 rep=1 legacy=true ns/op=29095595 B/op=2097312
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=262144 rep=2 legacy=true ns/op=5955609 B/op=2097312
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=262144 rep=2 legacy=false ns/op=5835219 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=262144 rep=3 legacy=false ns/op=9335802 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=8397707 chunk=262144 rep=3 legacy=true ns/op=6881575 B/op=2097312
+    zeros3_backlog_bundle152_test.go:201: native bytes=8397707 rep=0 legacy=true wall=50.108566ms CPU=67.799ms GETs=1 GETbytes=8397707
+    zeros3_backlog_bundle152_test.go:201: native bytes=8397707 rep=0 legacy=false wall=22.221992ms CPU=29.471ms GETs=1 GETbytes=8397707
+    zeros3_backlog_bundle152_test.go:201: native bytes=8397707 rep=1 legacy=false wall=33.122782ms CPU=42.932ms GETs=1 GETbytes=8397707
+    zeros3_backlog_bundle152_test.go:201: native bytes=8397707 rep=1 legacy=true wall=20.686864ms CPU=32.487ms GETs=1 GETbytes=8397707
+    zeros3_backlog_bundle152_test.go:201: native bytes=8397707 rep=2 legacy=true wall=20.954713ms CPU=34.755ms GETs=1 GETbytes=8397707
+    zeros3_backlog_bundle152_test.go:201: native bytes=8397707 rep=2 legacy=false wall=15.675667ms CPU=21.97ms GETs=1 GETbytes=8397707
+    zeros3_backlog_bundle152_test.go:201: native bytes=8397707 rep=3 legacy=false wall=15.777636ms CPU=23.619ms GETs=1 GETbytes=8397707
+    zeros3_backlog_bundle152_test.go:201: native bytes=8397707 rep=3 legacy=true wall=14.346536ms CPU=21.971ms GETs=1 GETbytes=8397707
+=== RUN   TestBacklogBundle152/records-512
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=8192 rep=0 legacy=true ns/op=22985609 B/op=2097312
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=8192 rep=0 legacy=false ns/op=23963279 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=8192 rep=1 legacy=false ns/op=22107993 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=8192 rep=1 legacy=true ns/op=61446651 B/op=2097312
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=8192 rep=2 legacy=true ns/op=24917455 B/op=2097312
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=8192 rep=2 legacy=false ns/op=20862096 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=8192 rep=3 legacy=false ns/op=20920914 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=8192 rep=3 legacy=true ns/op=22760603 B/op=2097312
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=32768 rep=0 legacy=true ns/op=23278724 B/op=2097312
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=32768 rep=0 legacy=false ns/op=22161131 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=32768 rep=1 legacy=false ns/op=23162241 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=32768 rep=1 legacy=true ns/op=24836034 B/op=2097312
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=32768 rep=2 legacy=true ns/op=23738449 B/op=2097312
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=32768 rep=2 legacy=false ns/op=76288958 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=32768 rep=3 legacy=false ns/op=22619272 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=32768 rep=3 legacy=true ns/op=28422086 B/op=2097312
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=262144 rep=0 legacy=true ns/op=28658299 B/op=2097312
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=262144 rep=0 legacy=false ns/op=27354952 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=262144 rep=1 legacy=false ns/op=22519436 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=262144 rep=1 legacy=true ns/op=24448285 B/op=2097312
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=262144 rep=2 legacy=true ns/op=23489462 B/op=2097312
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=262144 rep=2 legacy=false ns/op=20218124 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=262144 rep=3 legacy=false ns/op=74563775 B/op=1048736
+    zeros3_backlog_bundle152_test.go:183: leaf bytes=33589646 chunk=262144 rep=3 legacy=true ns/op=28752648 B/op=2097312
+    zeros3_backlog_bundle152_test.go:201: native bytes=33589646 rep=0 legacy=true wall=66.252164ms CPU=98.737ms GETs=1 GETbytes=33589646
+    zeros3_backlog_bundle152_test.go:201: native bytes=33589646 rep=0 legacy=false wall=42.468707ms CPU=65.818ms GETs=1 GETbytes=33589646
+    zeros3_backlog_bundle152_test.go:201: native bytes=33589646 rep=1 legacy=false wall=43.403436ms CPU=68.881ms GETs=1 GETbytes=33589646
+    zeros3_backlog_bundle152_test.go:201: native bytes=33589646 rep=1 legacy=true wall=43.001445ms CPU=73.709ms GETs=1 GETbytes=33589646
+    zeros3_backlog_bundle152_test.go:201: native bytes=33589646 rep=2 legacy=true wall=41.294349ms CPU=68.365ms GETs=1 GETbytes=33589646
+    zeros3_backlog_bundle152_test.go:201: native bytes=33589646 rep=2 legacy=false wall=44.943074ms CPU=75.457ms GETs=1 GETbytes=33589646
+    zeros3_backlog_bundle152_test.go:201: native bytes=33589646 rep=3 legacy=false wall=41.79865ms CPU=66.904ms GETs=1 GETbytes=33589646
+    zeros3_backlog_bundle152_test.go:201: native bytes=33589646 rep=3 legacy=true wall=44.167375ms CPU=75.097ms GETs=1 GETbytes=33589646
+--- PASS: TestBacklogBundle152 (9.10s)
+    --- PASS: TestBacklogBundle152/records-8 (0.11s)
+    --- PASS: TestBacklogBundle152/records-128 (1.99s)
+    --- PASS: TestBacklogBundle152/records-512 (6.88s)
+PASS
