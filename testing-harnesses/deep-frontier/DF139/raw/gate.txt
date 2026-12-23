@@ -1,0 +1,10 @@
+# scripts/validate.sh fast, then authority, once each on e89bcfb48c1a97ef43c3c23373cd5dd4ad7fbb90 (engine blob 93e4d6b121baf1c85a95bea369802a5ec3e09c7c)
+  PASS  243s  fast
+fast exit 0 244 s
+[exited with code 0]
+  PASS  1159s  authority
+authority exit 0 1160 s
+[exited with code 0]
+t1run normal (subset, non-strict): 2577 selected of 2950, 2577 fresh, 0 reused: 2285 pass, 292 skip; 0 unexpected skips, 0 failing; build 3.5s wall 239.5s (test wall 928s, cpu 800s = 85% of 4 jobs, idle slots 0s, peak rss 1745 MiB, scratch 451 MiB) bin=a818c9985b3f id=2a980739 run=20261223T005017Z-0d77981561a2
+t1run authority (subset, strict): 2825 selected of 2950, 2825 fresh, 0 reused: 2543 pass, 282 skip; 0 unexpected skips, 0 failing; build 3.7s wall 1065.9s (test wall 8270s, cpu 3932s = 93% of 4 jobs, idle slots 0s, peak rss 3243 MiB, scratch 1227 MiB) bin=a818c9985b3f id=fd05559d run=20261223T005424Z-94bfb42690d8
+t1run normal (subset, strict): 125 selected of 2950, 125 fresh, 0 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 2.7s wall 93.0s (test wall 652s, cpu 326s = 90% of 4 jobs, idle slots 0s, peak rss 1614 MiB, scratch 211 MiB) bin=a818c9985b3f id=2a980739 run=20261223T011210Z-1aef0cdfb8b5

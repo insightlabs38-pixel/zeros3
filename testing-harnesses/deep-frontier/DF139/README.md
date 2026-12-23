@@ -1,5 +1,5 @@
 # DF139: numeric records, arrays of numbers stored by value and bit for bit
-Baseline research/next 6a8f1808 (engine 09f279f0). Integrator of DF136-DF139 (integration and gates: last sections). Own engine: ENGINE.
+Baseline research/next 6a8f1808 (engine 09f279f0). Integrator of DF136-DF139 (integration and gates: last sections). Own engine: blob 4f76d619; published, combined: 93e4d6b1.
 KB = 10^3 allocated bytes without the disposable plan cache. Host: 4 vCPU, 15 GiB, ext4, Go 1.27.5.
 **Outcome: pack codec 11 (feature `packnum`), on by default, chosen per record by price. No schema, container parser, option or approximation.**
 
@@ -46,13 +46,20 @@ widths; a decoder in one pass (the time is spread evenly over symbols, raw bits 
 - The search is the encoder's: a better one needs no format change.
 
 ## Integration of DF136, DF137 and DF138
-INTEGRATION
+- DF136 (edited sources), DF138 (joint edit histories, `ZH1`, `jhist1`) and DF137 (two-level pack references, codecs 12-14, `packref2`) are merged whole; nothing was dropped.
+  Real overlaps were codec predicates (`packSelfCoded`, `isRelRecord`), the fence of a published pack, and the feature lists. Source map, producer sums and docs are regenerated.
+- Two repairs on the combined tree: a record a joint rewrite would code alone reuses its numeric payload too (`priorAlone`), and TestDF125OverlappedReads, which began to skip because its
+  largest version joined a block, keeps a plain delta. DF133's life cycle and `dfPackDeflate` fixtures switch numeric records off. No assertion changed.
+- TestDF139CombinedForms: all four forms in one store, over transfer, refusal by a peer without them, retirement of bases, replanning, repack and the cold tier.
+- Sizes of eleven numeric families on the combined engine equal DF139's alone within 0.5% (raw/stores.txt). DF136-DF138's own corpora were not measured again on it.
+- Maintenance CPU adds up: DF137 +9%, DF138 +5%, numbers as above. A store upgraded once writes `packnum`, `packref2` and `jhist1`, and older builds refuse it.
 
 ## Final gates
-GATES
+On e89bcfb4, engine 93e4d6b1, once each, in this order (raw/gate.txt): `scripts/validate.sh fast` exit 0, 244 s, 2285 pass; `scripts/validate.sh authority` exit 0, 1160 s, 2543 and 114 pass.
+0 failures, 0 unexpected skips. The commit after it holds only this report.
 
 ## Tests and commands
 zeros3_df139_test.go: every shape on every kind of bits, the search, damage, life cycle (repair, repack, tiers, dense cold tier), a decoder fuzz target (40 s clean). Records written on
-amd64 decode the same under 386 and 386 soft-float. SUITES
+amd64 decode the same under 386 and 386 soft-float. Focused suites on the combined tree in both modes: 0 failures (raw/suites.txt).
 code/devset.sh, mkcorp.py, heldout.md, mkheld.py; coll.sh BIN SET FAMILY and sumcoll.py; df139read_test.go.txt and sumrd.py; reclab.go.txt (needs 4b3 and 4b5 extracted).
 Read: Pcodec (arXiv 2502.06112), fpzip's pcencoder, perf-book 2, 9.1, 10.2.

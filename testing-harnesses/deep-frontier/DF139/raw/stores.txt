@@ -113,3 +113,22 @@ n4        1 obj    40000 KB | ingest   40157 conv   40157 quiet   40157 (plan  1
 base      1 obj    40000 KB | ingest   40157 conv   40157 quiet   40157 (plan  152) KB | maint   1.5 s cpu   0.8 quiet cpu   0.2 | rss   53 ok
 n4        3 obj    15599 KB | ingest   15716 conv    9761 quiet    9761 (plan  426) KB | maint   3.3 s cpu   2.6 quiet cpu   0.3 | rss   84 ok
 base      3 obj    15599 KB | ingest   15716 conv    9761 quiet    9761 (plan  426) KB | maint   2.9 s cpu   2.2 quiet cpu   0.2 | rss   69 ok
+== combined engine, rehearsal with DF137's first freeze (c2)
+c2       41 obj     1950 KB | ingest    2064 conv     762 quiet     762 (plan  217) KB | maint   1.6 s cpu   0.8 quiet cpu   0.2 | rss   55 ok
+c2       60 obj     5885 KB | ingest    6005 conv    6005 quiet    3428 (plan  766) KB | maint   1.5 s cpu   0.8 quiet cpu   2.5 | rss   54 ok
+c2        2 obj    51869 KB | ingest   52031 conv   11244 quiet   11244 (plan  307) KB | maint  10.5 s cpu  12.6 quiet cpu   0.2 | rss  172 ok
+c2        2 obj    28000 KB | ingest   28135 conv   15585 quiet   15585 (plan  381) KB | maint   4.5 s cpu   4.5 quiet cpu   0.2 | rss  106 ok
+c2        2 obj    44144 KB | ingest   44306 conv   39043 quiet   39043 (plan  414) KB | maint   3.0 s cpu   3.4 quiet cpu   0.2 | rss  143 ok
+c2        3 obj    97447 KB | ingest   97690 conv   45629 quiet   45629 (plan  524) KB | maint  13.3 s cpu  16.2 quiet cpu   0.3 | rss  133 ok
+c2       44 obj    16755 KB | ingest   16896 conv   14991 quiet   14295 (plan  582) KB | maint   2.2 s cpu   1.8 quiet cpu   0.7 | rss   79 ok
+c2        4 obj   113051 KB | ingest  109789 conv    8606 quiet    8606 (plan  758) KB | maint   5.7 s cpu   9.9 quiet cpu   0.3 | rss  467 ok
+c2        3 obj    84432 KB | ingest   84656 conv   73011 quiet   73011 (plan  590) KB | maint   6.5 s cpu   9.8 quiet cpu   3.2 | rss  320 ok
+c2        1 obj    40000 KB | ingest   40145 conv   27095 quiet   27095 (plan  147) KB | maint   4.1 s cpu   4.0 quiet cpu   0.2 | rss  105 ok
+c2        2 obj     3686 KB | ingest    3785 conv    2130 quiet    1589 (plan  254) KB | maint   1.8 s cpu   1.0 quiet cpu   0.5 | rss   49 ok
+== combined engine as published (final)
+final     2 obj     3686 KB | ingest    3785 conv    2130 quiet    1589 (plan  254) KB | maint   1.9 s cpu   1.1 quiet cpu   0.6 | rss   51 ok
+final     1 obj    25934 KB | ingest   26051 conv    2953 quiet    2953 (plan  106) KB | maint   7.3 s cpu   7.4 quiet cpu   0.2 | rss  104 ok
+final     1 obj    40000 KB | ingest   40145 conv   27095 quiet   27095 (plan  147) KB | maint   5.0 s cpu   5.1 quiet cpu   0.3 | rss  116 ok
+final     2 obj    28000 KB | ingest   28135 conv   15585 quiet   15585 (plan  381) KB | maint   4.8 s cpu   4.8 quiet cpu   0.3 | rss  109 ok
+final     4 obj   113051 KB | ingest  100930 conv    8606 quiet    8606 (plan  758) KB | maint   5.6 s cpu  10.5 quiet cpu   0.3 | rss  444 ok
+final    60 obj     5885 KB | ingest    6005 conv    6005 quiet    3428 (plan  766) KB | maint   1.5 s cpu   0.8 quiet cpu   1.4 | rss   55 ok

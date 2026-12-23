@@ -1,0 +1,35 @@
+# focused suites; n: normal, r: retire-all (code: DF135's suite.sh; suite2 adds DF132-DF139, AuthPrice, remote and transfer groups)
+== DF139 alone, first engine (n1)
+n-a.txt pass 88 fail 0 skip 5
+n-b.txt pass 70 fail 0 skip 0
+n-c.txt pass 70 fail 0 skip 15
+n-d.txt pass 80 fail 0 skip 32
+n-e.txt pass 129 fail 0 skip 24
+n-f.txt pass 220 fail 0 skip 8
+r-a.txt pass 88 fail 0 skip 5
+r-b.txt pass 69 fail 0 skip 0
+r-c.txt pass 63 fail 0 skip 13
+r-d.txt pass 80 fail 0 skip 32
+r-e.txt pass 128 fail 0 skip 24
+r-f.txt pass 220 fail 0 skip 8
+== combined tree, rehearsal
+n-a.txt pass 87 fail 0 skip 6
+n-b.txt pass 70 fail 0 skip 0
+n-c.txt pass 70 fail 0 skip 15
+n-d.txt pass 80 fail 0 skip 32
+n-e.txt pass 197 fail 0 skip 26
+n-f.txt pass 220 fail 0 skip 8
+n-g.txt pass 29 fail 0 skip 6
+r-a.txt pass 88 fail 0 skip 5
+r-b.txt pass 69 fail 0 skip 0
+r-c.txt pass 63 fail 0 skip 13
+r-d.txt pass 80 fail 0 skip 32
+r-e.txt pass 196 fail 0 skip 26
+r-f.txt pass 220 fail 0 skip 8
+r-g.txt pass 25 fail 0 skip 6
+== combined tree, DF137 freeze 2 / as published
+re-n.txt pass 96 fail 0
+re-r.txt pass 96 fail 0
+fin-n.txt pass 29 fail 0
+fin-r.txt pass 29 fail 0
+TestAuthorityHardCodecsFeatureLifecycle and TestAuthorityStreamAndIQ3FeaturesRefuseOlderBuilds fail in retire-all on the baseline too; the gate runs them natively.
