@@ -34,8 +34,8 @@ func df140Small(t *testing.T, rows int, stage int64, pending int) {
 // df140Ref is an independent exact reader of the documented formats. It shares no decoding code with the engine:
 // it reads the root file and fetches every chunk by digest, checking each digest itself.
 type df140Ref struct {
-	v2     int // version 2 nodes read, by form (patches, extents and row nodes are the ones a fixture must reach)
-	parts  int // blocks mapped to a part of a larger chunk
+	v2    int // version 2 nodes read, by form (patches, extents and row nodes are the ones a fixture must reach)
+	parts int // blocks mapped to a part of a larger chunk
 
 	t      testing.TB
 	s      *Store
