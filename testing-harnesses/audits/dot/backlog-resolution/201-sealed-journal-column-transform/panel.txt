@@ -1,0 +1,36 @@
+=== RUN   TestBacklogSeal201Transform
+=== RUN   TestBacklogSeal201Transform/overwrite
+    zeros3_backlog_seal201_test.go:258: mode=overwrite variant=plain level=1 raw=806168 blocks=4 encoded=491135 enc=8.351758ms dec=5.225909ms
+    zeros3_backlog_seal201_test.go:258: mode=overwrite variant=plain level=6 raw=806168 blocks=4 encoded=478082 enc=15.547024ms dec=4.760927ms
+    zeros3_backlog_seal201_test.go:258: mode=overwrite variant=plain level=9 raw=806168 blocks=4 encoded=473193 enc=34.545201ms dec=3.706104ms
+    zeros3_backlog_seal201_test.go:258: mode=overwrite variant=headers level=1 raw=806168 blocks=4 encoded=476458 enc=7.222101ms dec=5.092828ms
+    zeros3_backlog_seal201_test.go:258: mode=overwrite variant=headers level=6 raw=806168 blocks=4 encoded=459801 enc=13.76565ms dec=6.273569ms
+    zeros3_backlog_seal201_test.go:258: mode=overwrite variant=headers level=9 raw=806168 blocks=4 encoded=452430 enc=37.561299ms dec=5.351469ms
+    zeros3_backlog_seal201_test.go:258: mode=overwrite variant=typed-columns level=1 raw=806168 blocks=4 encoded=446187 enc=6.715718ms dec=8.926144ms
+    zeros3_backlog_seal201_test.go:258: mode=overwrite variant=typed-columns level=6 raw=806168 blocks=4 encoded=408609 enc=11.442398ms dec=7.337437ms
+    zeros3_backlog_seal201_test.go:258: mode=overwrite variant=typed-columns level=9 raw=806168 blocks=4 encoded=398378 enc=23.690611ms dec=12.071928ms
+=== RUN   TestBacklogSeal201Transform/mixed
+    zeros3_backlog_seal201_test.go:258: mode=mixed variant=plain level=1 raw=715305 blocks=3 encoded=436419 enc=18.722162ms dec=11.245605ms
+    zeros3_backlog_seal201_test.go:258: mode=mixed variant=plain level=6 raw=715305 blocks=3 encoded=422104 enc=25.965893ms dec=4.672473ms
+    zeros3_backlog_seal201_test.go:258: mode=mixed variant=plain level=9 raw=715305 blocks=3 encoded=416834 enc=47.362565ms dec=3.246281ms
+    zeros3_backlog_seal201_test.go:258: mode=mixed variant=headers level=1 raw=715305 blocks=3 encoded=419608 enc=12.406179ms dec=7.054999ms
+    zeros3_backlog_seal201_test.go:258: mode=mixed variant=headers level=6 raw=715305 blocks=3 encoded=402798 enc=19.78179ms dec=5.549597ms
+    zeros3_backlog_seal201_test.go:258: mode=mixed variant=headers level=9 raw=715305 blocks=3 encoded=395092 enc=38.142481ms dec=6.272368ms
+    zeros3_backlog_seal201_test.go:258: mode=mixed variant=typed-columns level=1 raw=715305 blocks=3 encoded=443428 enc=6.037414ms dec=7.051565ms
+    zeros3_backlog_seal201_test.go:258: mode=mixed variant=typed-columns level=6 raw=715305 blocks=3 encoded=381614 enc=64.245736ms dec=6.684691ms
+    zeros3_backlog_seal201_test.go:258: mode=mixed variant=typed-columns level=9 raw=715305 blocks=3 encoded=369579 enc=18.118441ms dec=6.171712ms
+=== RUN   TestBacklogSeal201Transform/longkeys
+    zeros3_backlog_seal201_test.go:258: mode=longkeys variant=plain level=1 raw=653140 blocks=3 encoded=316116 enc=5.194205ms dec=3.571972ms
+    zeros3_backlog_seal201_test.go:258: mode=longkeys variant=plain level=6 raw=653140 blocks=3 encoded=297952 enc=8.870531ms dec=3.463107ms
+    zeros3_backlog_seal201_test.go:258: mode=longkeys variant=plain level=9 raw=653140 blocks=3 encoded=297250 enc=27.558153ms dec=3.385762ms
+    zeros3_backlog_seal201_test.go:258: mode=longkeys variant=headers level=1 raw=653140 blocks=3 encoded=301048 enc=6.260035ms dec=4.706064ms
+    zeros3_backlog_seal201_test.go:258: mode=longkeys variant=headers level=6 raw=653140 blocks=3 encoded=282750 enc=10.943239ms dec=3.866792ms
+    zeros3_backlog_seal201_test.go:258: mode=longkeys variant=headers level=9 raw=653140 blocks=3 encoded=276780 enc=27.412455ms dec=3.805113ms
+    zeros3_backlog_seal201_test.go:258: mode=longkeys variant=typed-columns level=1 raw=653140 blocks=3 encoded=240811 enc=5.51591ms dec=4.760532ms
+    zeros3_backlog_seal201_test.go:258: mode=longkeys variant=typed-columns level=6 raw=653140 blocks=3 encoded=238664 enc=9.635926ms dec=5.935129ms
+    zeros3_backlog_seal201_test.go:258: mode=longkeys variant=typed-columns level=9 raw=653140 blocks=3 encoded=235976 enc=26.344344ms dec=9.313278ms
+--- PASS: TestBacklogSeal201Transform (1.42s)
+    --- PASS: TestBacklogSeal201Transform/overwrite (0.34s)
+    --- PASS: TestBacklogSeal201Transform/mixed (0.77s)
+    --- PASS: TestBacklogSeal201Transform/longkeys (0.30s)
+PASS

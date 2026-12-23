@@ -389,3 +389,5 @@
 - Independent 196 [per-reader root cache](backlog-resolution/196-volume-reader-root-cache/README.md) held after repeated confirmation: modest eight-reader gains, single-reader negatives, despite exact/reopened/deep and focused generation/race pass. No change in 69 accepted native count. No cumulative.
 
 - Independent 199 [sealed journal prefix precopy](backlog-resolution/199-sealed-journal-prefix-precopy-economics/README.md) held conditional: direct native segment transfer and full proof in closed owned scratch fs, ext4 absolute2–3ms gains, mixed tmpfs, exact reopen/deep. Preserve native proof and ownership semantics. 69 accepted count unchanged. No cumulative.
+
+- Independent 201 [exact journal frame columns](backlog-resolution/201-sealed-journal-column-transform/README.md) held strong: all 27 actual native block panels decode exactly, 9.6–19.9% smaller at same level6, extra decode CPU. No loss of frames or native format change. 69 accepted count unchanged. No cumulative.
