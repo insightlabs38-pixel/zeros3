@@ -1,0 +1,22 @@
+# Cold first reads of six development families (4 and 64 KiB, files out of the page cache, µs), by delta depth and whether a touched record is relative to its pack's reference; model: the planner's price
+1347 reads; current model rms log err, median ratio: train 0.64 0.83 held 0.91 0.69
+fixed=0.0 node=239.2 rec=43.7 KBinfl=3.7 KBraw=8.4 relany=475.9 | train 0.57 0.76 held 0.67 0.65
+   all: fixed=40.4 node=202.3 rec=43.9 KBinfl=3.6 KBraw=10.8 relany=498.4
+fixed=73.9 node=266.4 rec=0.0 KBinfl=3.3 KBraw=11.8 relrec=415.4 | train 0.59 0.77 held 0.68 0.65
+   all: fixed=117.2 node=234.1 rec=0.0 KBinfl=3.2 KBraw=12.8 relrec=411.8
+fixed=0.0 node=237.9 rec=41.2 KBinfl=3.6 KBraw=9.2 relany=365.2 relrec=111.4 | train 0.57 0.78 held 0.68 0.64
+   all: fixed=47.4 node=207.6 rec=37.0 KBinfl=3.6 KBraw=11.1 relany=481.4 relrec=16.5
+no relative records: model/measured by depth and size
+ d0 4K plain n  51 model   841 measured   462 (median   416)
+ d0 4K rel   n 298 model   677 measured  1514 (median  1292)
+ d0 64K plain n  18 model  1692 measured   990 (median   877)
+ d0 64K rel   n  82 model  1815 measured  2843 (median  2538)
+ d1 4K plain n  84 model  1461 measured   955 (median   982)
+ d1 4K rel   n 151 model  1655 measured  2183 (median  1900)
+ d1 64K plain n  55 model  2937 measured  1858 (median  1725)
+ d1 64K rel   n 111 model  2253 measured  2939 (median  2586)
+ d2 4K plain n  79 model  1968 measured  1394 (median  1338)
+ d2 4K rel   n 108 model  2802 measured  2523 (median  2379)
+ d2 64K plain n  54 model  5026 measured  3351 (median  2828)
+ d2 64K rel   n  58 model  3286 measured  3345 (median  2721)
+whole us = -95 + 1.02 model + 404 if relative + 1.10/KB relative

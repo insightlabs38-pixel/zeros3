@@ -766,6 +766,10 @@ No store format or feature changes. Results: `testing-harnesses/next/b6/README.m
 ./zeros3 authority optimize -store /srv/zeros3 -profile mixed -apply -pareto 0,20,400
 ```
 
+Under `archive` the plan prices what contents share through the reference of
+their pack as stored once (`shared_bytes` in the report); rewrite packs after it
+(`repack -apply`, or online maintenance) to realize that price.
+
 Profiles: `archive` (bytes only), `mixed` (sparse and whole reads priced),
 `hot` (reads at most 2.5x / 2x the CDC read, depth 1). `-read-weight`,
 `-read-budget` and `-locality` override them; the newest version of each
@@ -910,7 +914,10 @@ Online maintenance also rewrites sealed hot packs together when they repeat one
 another, as the packs of successive releases do: once the rewrite is expected to
 free a quarter of the bytes it reads (`repeat_merged` in the pass report). It
 reads each compressed pack once per process to find out, and obeys the pass
-limits on source packs, rewritten bytes and pack size.
+limits on source packs, rewritten bytes and pack size. A rewrite (online or
+`repack`) writes a pack for each family of related content of 1 MiB and more, so
+a store that holds many collections has more and smaller packs than its size
+alone would give, and a release of one family leaves the packs of others alone.
 
 Direct-ingest packs are raw by default; adaptive compression is available when
 creating or rewriting packs, but current `repack` only rewrites selected

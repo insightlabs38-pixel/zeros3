@@ -122,6 +122,7 @@ func TestB6ClosureIncremental(t *testing.T) {
 // TestB6JointMoveOnly: with a and b unable to serve each other (their mutual options removed), no single
 // move from all-CDC pays (each frees only its tail), and the joint move that frees the shared section does.
 func TestB6JointMoveOnly(t *testing.T) {
+	noPackRefs(t)                   // DF152: the premise is that the shared section is paid by each content holding it whole
 	g1CDCSpecific(t, "cdcbaseline") // DF39: premise is a CDC-authoritative store the optimizer admits from; the hook already published a record per object
 	l, _ := b6Shared(t)
 	g := b6Graph(t, l, OptimizePolicy{})
@@ -224,6 +225,7 @@ func TestB6EdmondsBruteForce(t *testing.T) {
 // search moves a and b together, the measured store after reclamation matches the closure estimate, and
 // the result is smaller than what the existing planner reaches on an identical store.
 func TestB6JointSelection(t *testing.T) {
+	noPackRefs(t) // DF152: the premise is that the shared section is paid by each content holding it whole
 	l, objs := b6Shared(t)
 	plan := l.optimize(OptimizePolicy{AuthPolicy: AuthPolicy{MinSaving: 0.10}, Oracle: true})
 	if plan.Local.Bytes <= plan.Planned.Bytes*12/10 {

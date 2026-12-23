@@ -193,6 +193,7 @@ func TestB7ComplementaryRetrieval(t *testing.T) {
 // TestB7OptimizeMultiBase: through the optimizer the mosaic target becomes a 2-base delta only with
 // region discovery; the plan applies exactly, deep-verifies after reclamation and reopen, and converges.
 func TestB7OptimizeMultiBase(t *testing.T) {
+	noPackRefs(t) // DF152: priced with its pack, the target stays whole and src/b becomes a delta of it, which is smaller
 	a, b, tgt, others := b7Mosaic()
 	l := newAuthLab(t)
 	for i, o := range others {

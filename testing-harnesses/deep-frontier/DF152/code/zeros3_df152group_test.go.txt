@@ -45,29 +45,6 @@ func TestDF152Groups(t *testing.T) {
 		return nil
 	}))
 	batch, _, _, _ := df152Keep(t, s)
-	if v := os.Getenv("DF152_GRID"); v != "" {
-		size := func(b []compactCandidate) int64 {
-			staged, _, err := s.stagePack(tierHot, b, s.casRead, nil, newPackCompressor())
-			mustOK(t, err)
-			fi, err := os.Stat(staged)
-			mustOK(t, err)
-			os.Remove(staged)
-			return fi.Size()
-		}
-		for _, x := range strings.Split(v, ",") {
-			var mn, gr int64
-			fmt.Sscanf(x, "%d/%d/%d/%d", &mn, &relatedShare, &relatedWeak, &gr)
-			relatedMin, relatedGrow = mn<<10, gr<<10
-			gs, err := s.relatedRecords(batch, packEncoding{})
-			mustOK(t, err)
-			var sum int64
-			for _, g := range gs {
-				sum += size(g)
-			}
-			fmt.Printf("min %d KB share 1/%d weak 1/%d grow %d KB: %d KB in %d\n", mn, relatedShare, relatedWeak, gr, sum/1000, len(gs))
-		}
-		return
-	}
 	t0 := time.Now()
 	gs, err := s.relatedRecords(batch, packEncoding{})
 	mustOK(t, err)

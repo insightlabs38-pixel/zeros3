@@ -1,0 +1,12 @@
+# Held-out set over S3 (DF132 colpanel, online maintenance, server default policy), one run after another: pin new new pin. new = engine dc88ce46
+arm        e    obj  live KB |  auth KB  mean KB   plan |   cpu s  rssMB |  cold ms    p50    p99 |  warm ms    p99 |   range    p99
+pin        5   3160    91721 |     7172    15230  10682 |   191.8    825 |     1271   0.29   3.60 |      977   2.22 |     237   0.86
+new        5   3160    91721 |     6746    14408  10691 |   183.3    885 |     1277   0.30   3.05 |     1058   2.60 |     274   0.52
+new        5   3160    91721 |     7295    14419  10514 |   174.9    883 |     1176   0.28   2.39 |      981   2.52 |     197   0.45
+pin        5   3160    91721 |     7143    15067  10572 |   188.4    836 |     1123   0.26   2.48 |      908   2.38 |     194   0.58
+
+auth KB after each step
+new 1: 10949 18797 21352 14471 14135 6746
+new 2: 10945 18575 20959 14430 14307 7295
+pin 0: 11125 21156 21565 15143 15221 7172
+pin 3: 11092 20931 21369 14938 14930 7143

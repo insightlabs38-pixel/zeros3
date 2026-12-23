@@ -118,6 +118,27 @@ func df152Where(t *testing.T, s *Store, title string) {
 		by[loc.pack] = x
 	}
 	fmt.Printf("%s: records %d KB, loose %d KB\n", title, recs/1000, loose/1000)
+	keep := map[[32]byte]bool{}
+	for _, c := range batch {
+		keep[c.sum] = true
+	}
+	class := map[string][2]int64{}
+	filepath.WalkDir(filepath.Join(s.root, "chunks"), func(p string, e fs.DirEntry, err error) error {
+		if err != nil || e.IsDir() {
+			return nil
+		}
+		sum, err := decodeHexSHA256(filepath.Base(p))
+		if err != nil {
+			return nil
+		}
+		_, packed := st.lookup(sum)
+		k := fmt.Sprintf("kept=%v packed=%v", keep[sum], packed)
+		fi, _ := e.Info()
+		x := class[k]
+		class[k] = [2]int64{x[0] + 1, x[1] + fi.Size()}
+		return nil
+	})
+	fmt.Printf("   loose files (count, bytes): %v\n", class)
 	for i, p := range st.packs {
 		_, es, err := loadPackFile(p.path)
 		if err != nil {

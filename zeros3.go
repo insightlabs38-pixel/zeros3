@@ -154,22 +154,22 @@ import (
 //    96510    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //   116598    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
 //   130704    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   139483    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   140580    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   141719    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   143156    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   144393    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   145848    Verified decoded-window cache (B9)
-//   148621    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   149966    Windowed and estimated similarity deltas (extracted dcore)
-//   152646    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   160833    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   167105    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   169326    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   174003    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   176323    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   181070    CLI dispatch, HTTP server/startup, and main
-//   201758    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   139484    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   140581    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   141720    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   143157    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   144394    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   145849    Verified decoded-window cache (B9)
+//   148622    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   149967    Windowed and estimated similarity deltas (extracted dcore)
+//   152647    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   160834    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   167106    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   169327    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   174004    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   176324    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   181071    CLI dispatch, HTTP server/startup, and main
+//   201759    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -59113,9 +59113,9 @@ func maintMergeSmall(st *packState, small, sel []packUsage, rep *MaintReport) []
 // Packs the pass rewrites anyway join the sum for free: a fresh segment is compressed together with the older packs it repeats.
 // What a group holds becomes a pack per family (relatedRecords). A pack of half TargetBytes is left alone.
 const (
-	sketchLevel   = 10        // one window in 1024 (DF152; whole segments, one in 64, missed near copies)
+	sketchLevel   = 9         // one window in 512 (DF152; whole segments, one in 64, missed near copies)
 	sketchPackMax = 128       // candidates compared, smallest first ...
-	sketchContent = 512 << 20 // ... and their content: a sketch is 16 bytes a KiB
+	sketchContent = 512 << 20 // ... and their content: a sketch is 32 bytes a KiB
 	sketchMerge   = 32        // candidates one pass takes
 	sketchBytes   = 32 << 20  // content one pass reads for new sketches
 
@@ -59164,7 +59164,7 @@ func (st *packState) sketch(u packUsage, raw float64) (*packSketch, error) {
 			per += float64(pages) / float64(rel)
 		}
 		lvl := uint8(sketchLevel)
-		for _, f := range rsNorm(rsScan(nil, data, 0, len(data)-rsWindow+1, 0, &lvl, math.MaxInt), lvl) {
+		for _, f := range rsScan(nil, data, 0, len(data)-rsWindow+1, 0, &lvl, math.MaxInt) { // repeats in a record count too: it paid for them
 			found[i] = append(found[i], sketchSeg{f.h, int32(i), float32(math.Round(per*(1<<sketchLevel)*16) / 16)}) // sums of sixteenths are exact in any order
 		}
 	})
@@ -135492,7 +135492,8 @@ func (g *rgGraph) partition() {
 // own coding takes; a second chunk with the same phrases costs little beside it, because maintenance packs a family together
 // (relatedRecords) and stores its phrases once. Priced alone, the whole copies of 11 collections came to two to six times what their
 // packs took. Here a phrase is one of the fingerprints discovery took of both contents, standing for its share of the chunk's
-// bytes, and is paid once however many kept components hold it: a component costs what it adds.
+// bytes, and is paid once however many kept components hold it: a component costs what it adds. Chunks that do not compress share
+// nothing: maintenance leaves the packs that hold them as they are.
 //
 // Only a plan for size uses it (no read price: the archive profile). There it keeps the bytes with less than half of the deltas, so
 // reads are faster. Under a read price it was measured and gains nothing: a chunk coded relative to its pack takes 1.2 ms more on a
@@ -135591,7 +135592,7 @@ func (g *rgGraph) sharePhrases(src []rgPhraseSrc) {
 				if i >= len(o.pieces) {
 					continue
 				}
-				if c := o.pieces[i]; !seen[c] {
+				if c := o.pieces[i]; !seen[c] && !g.craw[c] {
 					all = append(all, rgPhrase{f.h, c})
 					num[c]++
 					mine = append(mine, c)
@@ -137654,7 +137655,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "a5c9e0a589d230e1f18c54d8ce7f53084ffb789c7e7f02febe4f016d5e834f24"
+const rgProducerSource = "0bd7010d4761ac63a02cb20e8109a314b7505eb772da6135f803106256af0d4e"
 
 // END rgProducerSource
 

@@ -1,0 +1,14 @@
+# Reads of the kept held-out stores, the same 150 objects, arms in turn object by object, nothing beside it (TestDF152Read)
+## serving, archive and import stores of engine dc88ce46 (built before the simulated clock)
+== k3
+pin        first 4K cpu 0.314 ms | whole cpu 0.334 | cold 4K wall 0.545 (p95 1.30) | cold whole wall 0.544 (p95 1.25) | in turn 0.095
+new        first 4K cpu 0.227 ms | whole cpu 0.278 | cold 4K wall 0.450 (p95 1.36) | cold whole wall 0.504 (p95 1.21) | in turn 0.089
+== arch
+pin        first 4K cpu 0.241 ms | whole cpu 0.274 | cold 4K wall 0.412 (p95 1.06) | cold whole wall 0.433 (p95 0.94) | in turn 0.146
+new        first 4K cpu 0.109 ms | whole cpu 0.200 | cold 4K wall 0.199 (p95 0.92) | cold whole wall 0.271 (p95 1.44) | in turn 0.093
+== imp
+pin        first 4K cpu 0.601 ms | whole cpu 0.908 | cold 4K wall 0.824 (p95 1.50) | cold whole wall 0.984 (p95 1.59) | in turn 0.241
+new        first 4K cpu 0.214 ms | whole cpu 0.611 | cold 4K wall 0.337 (p95 1.21) | cold whole wall 0.582 (p95 2.62) | in turn 0.238
+## archive, final engine
+pin        first 4K cpu 0.251 ms | whole cpu 0.289 | cold 4K wall 0.471 (p95 1.11) | cold whole wall 0.486 (p95 1.09) | in turn 0.122
+new        first 4K cpu 0.174 ms | whole cpu 0.231 | cold 4K wall 0.394 (p95 1.29) | cold whole wall 0.433 (p95 1.24) | in turn 0.090

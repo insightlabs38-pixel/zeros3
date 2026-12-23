@@ -190,6 +190,9 @@ func TestDF152Life(t *testing.T) {
 	r := &maintRunner{s: s, opt: defaultMaintOptions(), every: 0, keepLast: -1, kick: make(chan struct{}, 1), done: make(chan struct{}), sched: q}
 	q.attach(s)
 	ctx := context.Background()
+	var clock time.Duration
+	defer func(f func() time.Time) { maintNow = f }(maintNow)
+	maintNow = func() time.Time { return time.Now().Add(clock) }
 	var cpu, mean float64
 	var wrote int64
 	var trace []string
@@ -231,18 +234,28 @@ func TestDF152Life(t *testing.T) {
 			}
 		}
 		opt(40)
-		for range 8 { // a server passes every hour: until a pass finds nothing to write
+		for range 24 { // a release a day, a pass every hour
+			clock += time.Hour
 			r.passWith(ctx, true)
-			opt(10)
-			if !r.last.continuation() && r.last.PacksWritten == 0 {
-				break
-			}
-			passes++
+			opt(1)
+			passes += b2i(r.last.PacksWritten > 0)
 		}
 		cpu, wrote = cpu+df152CPU()-c0, wrote+df152Wrote()-w0
 		if os.Getenv("DF152_TRACE") != "" {
 			df152Where(t, s, "epoch "+n)
 			fmt.Printf("   pass %s\n", r152(r.last))
+			for _, d := range []string{"packs", "chunks", "bodies", "segments", "manifests", "tmp", "tiers"} {
+				var n, a int64
+				filepath.WalkDir(filepath.Join(dir, d), func(p string, e fs.DirEntry, err error) error {
+					if err == nil && !e.IsDir() {
+						if fi, err := e.Info(); err == nil {
+							n, a = n+1, a+fi.Sys().(*syscall.Stat_t).Blocks*512
+						}
+					}
+					return nil
+				})
+				fmt.Printf("   %s: %d files, %d KB\n", d, n, a/1000)
+			}
 			if os.Getenv("DF152_TRACE") == "2" {
 				bf, nf := df152CanonBy(t, s)
 				p, rr, _, _ := df152Canon(t, s)

@@ -1,0 +1,105 @@
+//go:build df152lab
+
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"io"
+	"log"
+	"math/rand/v2"
+	"os"
+	"runtime"
+	"runtime/debug"
+	"slices"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+// TestDF152Read times reads of kept stores holding the same objects (DF152_STORES, name=path, comma separated), in turn object by object:
+// first reads with every cache of the process empty (CPU) and also with the files out of the page cache (wall), and all objects in turn.
+func TestDF152Read(t *testing.T) {
+	log.SetOutput(io.Discard)
+	runtime.GOMAXPROCS(2)
+	debug.SetGCPercent(400)
+	type arm struct {
+		name, dir string
+		s         *Store
+		m         map[string]manifestV1
+		v         [5][]float64
+	}
+	var arms []*arm
+	for _, x := range strings.Split(os.Getenv("DF152_STORES"), ",") {
+		n, p, _ := strings.Cut(x, "=")
+		s, err := openStoreWith(p, true, true, true)
+		mustOK(t, err)
+		defer s.Close()
+		a := &arm{name: n, dir: p, s: s, m: map[string]manifestV1{}}
+		mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error { a.m[lm.key] = lm.man; return nil }))
+		arms = append(arms, a)
+	}
+	var keys []string
+	for k := range arms[0].m {
+		keys = append(keys, k)
+	}
+	slices.Sort(keys)
+	r := rand.New(rand.NewPCG(152, 2))
+	r.Shuffle(len(keys), func(i, j int) { keys[i], keys[j] = keys[j], keys[i] })
+	keys = keys[:min(len(keys), 150)]
+	syscall.Sync()
+	for _, k := range keys {
+		size := arms[0].m[k].TotalLength
+		n := min(4096, size)
+		off := r.Int64N(size - n + 1)
+		var ref []byte
+		for i := range arms {
+			a := arms[(i+len(ref))%len(arms)]
+			best := [4]float64{1e9, 1e9, 1e9, 1e9}
+			for range 3 {
+				df152Purge(a.s)
+				_, x := df152Read(t, a.s, a.m[k], off, n)
+				df152Purge(a.s)
+				b, y := df152Read(t, a.s, a.m[k], 0, size)
+				if ref == nil {
+					ref = b
+				} else if !bytes.Equal(ref, b) {
+					t.Fatal(k, "differs between stores")
+				}
+				df152Cold(a.s, a.dir)
+				t0 := time.Now()
+				df152Read(t, a.s, a.m[k], off, n)
+				z := time.Since(t0).Seconds() * 1e3
+				df152Cold(a.s, a.dir)
+				t0 = time.Now()
+				df152Read(t, a.s, a.m[k], 0, size)
+				w := time.Since(t0).Seconds() * 1e3
+				best = [4]float64{min(best[0], x), min(best[1], y), min(best[2], z), min(best[3], w)}
+			}
+			for q, x := range best {
+				a.v[q] = append(a.v[q], x)
+			}
+		}
+	}
+	for range 5 {
+		for _, a := range arms {
+			df152Purge(a.s)
+			t0 := time.Now()
+			for _, k := range keys {
+				df152Read(t, a.s, a.m[k], 0, a.m[k].TotalLength)
+			}
+			a.v[4] = append(a.v[4], time.Since(t0).Seconds()*1e3/float64(len(keys)))
+		}
+	}
+	for _, a := range arms {
+		mean := func(q int) (s float64) {
+			for _, x := range a.v[q] {
+				s += x / float64(len(a.v[q]))
+			}
+			return
+		}
+		tail := func(q int) float64 { v := slices.Sorted(slices.Values(a.v[q])); return v[len(v)*95/100] }
+		fmt.Printf("%-10s first 4K cpu %.3f ms | whole cpu %.3f | cold 4K wall %.3f (p95 %.2f) | cold whole wall %.3f (p95 %.2f) | in turn %.3f\n", a.name, mean(0), mean(1), mean(2), tail(2), mean(3), tail(3), slices.Min(a.v[4]))
+	}
+}

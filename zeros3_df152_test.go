@@ -116,9 +116,10 @@ func TestDF152RelatedRecords(t *testing.T) {
 	of := map[[32]byte]int{}
 	var recs [][]byte
 	add := func(f int, b []byte) { of[sha256.Sum256(b)] = f; recs = append(recs, b) }
+	notice := b5Text(49, 300)            // under a hundredth of a record: what everything has in common makes no family
 	for f, n := range []int{45, 40, 8} { // about 1.8, 1.6 and 0.3 MB
 		for _, b := range df132Values(df137Schemas(uint64(50+f), n)) {
-			add(f, b)
+			add(f, append(slices.Clone(notice), b...))
 		}
 	}
 	for range 40 {
@@ -205,6 +206,39 @@ func TestDF152RepeatLimits(t *testing.T) {
 		if in, _ := repeatGroup(costs, dead, size, fixed, &l); in[4] {
 			t.Fatalf("limits %+v were not kept", l)
 		}
+	}
+}
+
+// TestDF152SketchCounts: a sketch accounts for what its pack holds, also where records repeat themselves; counting a window once a record
+// left four fifths of such packs out, and they were never found worth joining.
+func TestDF152SketchCounts(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	objs := map[string][]byte{}
+	for i := range 60 {
+		var b []byte
+		block := b5Text(uint64(900+i), 6<<10)
+		for k := range 6 {
+			b = append(fmt.Appendf(b, "%d %d\n", i, k), block...)
+		}
+		objs[fmt.Sprintf("schemas/%03d.yaml", i)] = b
+	}
+	s, err := OpenStore(df132Store(t, objs))
+	mustOK(t, err)
+	defer s.Close()
+	rr, err := s.reachabilityScan(false, nil)
+	mustOK(t, err)
+	st := s.packSnap()
+	var size, counted float64
+	for _, u := range packUsagesForState(st, rr.liveSet()) {
+		k, err := st.sketch(u, 1)
+		mustOK(t, err)
+		size += float64(u.Size)
+		for _, g := range k.segs {
+			counted += float64(g.cost)
+		}
+	}
+	if counted < size*0.7 || counted > size*1.3 {
+		t.Fatalf("sketches count %.0f of %.0f bytes", counted, size)
 	}
 }
 
@@ -405,6 +439,14 @@ func TestDF152ArchivePlan(t *testing.T) {
 	}
 	if vr, err := shared.s.Verify(true); err != nil || !vr.OK() {
 		t.Fatalf("verify: %v %+v", err, vr.Issues)
+	}
+	// Versions that do not compress: no pack will ever share them, so nothing is priced as shared and the delta is taken.
+	raw := newAuthLab(t)
+	v := genRandomBytes(152, 256<<10)
+	raw.put("raw/0", v)
+	raw.put("raw/1", append(slices.Clone(v), genRandomBytes(153, 3<<10)...))
+	if rep := raw.optimize(pol); rep.Planned.SharedBytes != 0 || rep.CDCOnly.SharedBytes != 0 || rep.Planned.Deltas != 1 {
+		t.Fatalf("raw versions: %d bytes priced as shared, %d deltas", rep.CDCOnly.SharedBytes, rep.Planned.Deltas)
 	}
 	_, _, x := plan(false, "mixed")
 	_, _, y := plan(true, "mixed")
