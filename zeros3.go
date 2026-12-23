@@ -19013,8 +19013,12 @@ func (s *Store) segmentsEnabled() bool {
 // `stats`, `verify` and `doctor` open a store without the store lock while a
 // server may be running, so ownership is a separate non-blocking exclusive flock
 // on segments.lock, held for the lifetime of the opener that won it. A second
-// opener in the same process (tests, tools) shares the winner's ownership; an
-// opener in another process becomes a reader.
+// opener in the same process (tests, tools) shares the winner's ownership.
+//
+// The journal has one writer for the same reason: each keeps its own end
+// offset and sequence, so two of them overwrite each other's acknowledged
+// frames. Every open for writing takes the ownership before it reads the
+// journal, and a second process is refused (DF142).
 
 type segLockEntry struct {
 	f    *os.File
@@ -25884,7 +25888,8 @@ type Store struct {
 	openedAt   time.Time // a maintainer is the only writer: older staging files are orphans
 	retire     retireSet
 	writerLock *storeLock
-	sharedOpen bool // a read-only open beside a possibly live owner (set before replay)
+	writerRole func() // releases this opener's share of the process's writer role
+	sharedOpen bool   // a read-only open beside a possibly live owner (set before replay)
 	readerLock *storeLock
 	maintRun   *maintRunner
 	optQ       atomic.Pointer[optSched] // DF27: commits mark optimizer families dirty (section 13d4)
@@ -26046,15 +26051,29 @@ func openStoreWithFeatures(root string, ownSegments, useCheckpoint, maintain, lo
 	if err != nil {
 		return nil, fmt.Errorf("store: taking the writer lock: %w", err)
 	}
-	s, err := openStoreLocked(root, ownSegments, useCheckpoint, locatorCache, locatorTags, research.locatorOrdinals)
+	var s *Store
+	role := func() {}
+	if err = handoffGate(root, ownSegments); err == nil && ownSegments { // under the lock a seal needs exclusively
+		if release, owner, rerr := acquireSegWriter(root); rerr != nil {
+			err = fmt.Errorf("store: taking the writer role: %w", rerr)
+		} else if !owner {
+			err = fmt.Errorf("store: %w", errWriterOwned)
+		} else {
+			role = release
+		}
+	}
+	if err == nil {
+		s, err = openStoreLocked(root, ownSegments, useCheckpoint, locatorCache, locatorTags, research.locatorOrdinals)
+	}
 	if err != nil {
+		role()
 		if lock != nil {
 			lock.release()
 		}
 		return nil, err
 	}
 	if ownSegments {
-		s.writerLock, s.maintOwner, s.openedAt = lock, maintain, time.Now()
+		s.writerLock, s.writerRole, s.maintOwner, s.openedAt = lock, role, maintain, time.Now()
 	} else {
 		s.readerLock = lock
 	}
@@ -32238,7 +32257,10 @@ func (s *Store) Close() error {
 			l.release()
 		}
 	}
-	s.writerLock, s.readerLock = nil, nil
+	if s.writerRole != nil {
+		s.writerRole()
+	}
+	s.writerLock, s.readerLock, s.writerRole = nil, nil, nil
 	return err
 }
 
@@ -35972,7 +35994,7 @@ type Server struct {
 func NewServer(store *Store, creds Credentials, region string) *Server {
 	srv := &Server{store: store, creds: creds, region: region, snapSessions: newSnapshotSessionTable()}
 	if store != nil {
-		srv.readOnly = remoteReadOnlyReason(store.root)
+		srv.readOnly = cmp.Or(handoffReadOnlyReason(store.root), remoteReadOnlyReason(store.root))
 	}
 	return srv
 }
@@ -46182,8 +46204,22 @@ type storeLock struct {
 // LOCK_EX for exclusive=true) on root's "LOCK" file. It never blocks: a
 // conflicting lock held elsewhere fails immediately with errGCStoreInUse,
 // so GC fails fast rather than hanging, and a server refusing to start
-// because GC apply currently owns the store fails just as fast.
+// because GC apply currently owns the store fails just as fast. Every
+// exclusive holder means to change the store, so a store whose writer role was
+// handed off (section 13g3) refuses it.
 func acquireStoreLock(root string, exclusive bool) (*storeLock, error) {
+	lock, err := acquireStoreLockAny(root, exclusive)
+	if err != nil || !exclusive {
+		return lock, err
+	}
+	if err := handoffGate(root, true); err != nil {
+		lock.release()
+		return nil, err
+	}
+	return lock, nil
+}
+
+func acquireStoreLockAny(root string, exclusive bool) (*storeLock, error) {
 	if err := os.MkdirAll(root, 0o755); err != nil {
 		return nil, err
 	}
@@ -51210,6 +51246,7 @@ var (
 	errMaintBusy        = errors.New("maintenance: another pass is running")
 	errMaintNotOwner    = errors.New("maintenance: the store was not opened for online maintenance")
 	errMaintOwned       = errors.New("store is served by a process running online maintenance")
+	errWriterOwned      = errors.New("another process has the store open for writing (one writer process per store)")
 )
 
 // ---- pins ----------------------------------------------------------------
@@ -61523,14 +61560,33 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 	if err != nil {
 		return rep, err
 	}
+	ctx := cmp.Or(opt.ctx, context.Background())
+	var fence func() error
 	if opt.Apply {
 		// A protected restore, an artifact or a copied owner directory must
 		// not publish bodies the real owner would collect as orphans (DF38).
-		if _, err := remoteRoleCheck(s.root, "offload", false); err != nil {
+		m, err := remoteRoleCheck(s.root, "offload", false)
+		if err != nil {
 			return rep, err
 		}
+		// A superseded owner keeps its directory binding: only the registry
+		// tells it that another directory took the repository over. Its objects
+		// would be orphans to the new owner, and replacing a local pack with a
+		// stub of one loses the pack (F48). An unmanaged copy of a store that
+		// was managed after the copy was made is in the same place (DF142). The
+		// registry is read before any upload and again before each group's stubs.
+		fence = func() (err error) {
+			if m != nil {
+				_, _, err = ownerRegistry(ctx, s.root, rs, m)
+			} else {
+				err = rs.refuseManaged(ctx)
+			}
+			if err != nil {
+				err = fmt.Errorf("remote offload refused: %w", err)
+			}
+			return err
+		}
 	}
-	ctx := cmp.Or(opt.ctx, context.Background())
 	if !opt.online {
 		s.sealSegments()
 	}
@@ -61639,10 +61695,13 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 	if !opt.Apply || len(groups) == 0 {
 		return rep, nil
 	}
+	before := rs.snapshot()
+	if err := fence(); err != nil {
+		return RemoteOffloadReport{Remote: remoteStatsDelta(rs.snapshot(), before)}, err
+	}
 	if err := s.prepareTier(tierCold); err != nil {
 		return rep, err
 	}
-	before := rs.snapshot()
 	for _, g := range groups {
 		if err := ctx.Err(); err != nil {
 			return rep, err
@@ -61655,7 +61714,7 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 			}
 			l.release()
 		}
-		size, verified, stubs, err := s.offloadObject(ctx, rs, g, opt.online)
+		size, verified, stubs, err := s.offloadObject(ctx, rs, g, opt.online, fence)
 		rep.ObjectBytes += size
 		rep.VerifyBytes += verified
 		rep.StubBytes += stubs
@@ -61684,7 +61743,10 @@ func remoteStatsDelta(a, b RemoteStatsSnapshot) RemoteStatsSnapshot {
 
 // offloadObject uploads one group as one object, verifies it, and publishes
 // each member's sidecar and stub.
-func (s *Store) offloadObject(ctx context.Context, rs *remoteStore, g []offloadMember, online bool) (size, verified, stubs int64, err error) {
+// fence runs after the verified read-back and before the first local change:
+// an error leaves every member pack local (the object is an orphan, collected
+// after its grace).
+func (s *Store) offloadObject(ctx context.Context, rs *remoteStore, g []offloadMember, online bool, fence func() error) (size, verified, stubs int64, err error) {
 	var readers []io.Reader
 	var files []*os.File
 	defer func() {
@@ -61744,6 +61806,9 @@ func (s *Store) offloadObject(ctx context.Context, rs *remoteStore, g []offloadM
 		return size, size, 0, fmt.Errorf("remote: %s read back with a different SHA-256; nothing was published", key)
 	}
 	fireTestHook(hookRemoteVerified)
+	if err := fence(); err != nil {
+		return size, size, 0, err
+	}
 	if online {
 		lease := s.tryReaderLease()
 		if lease == nil {
@@ -63298,6 +63363,29 @@ func ownerRegistry(ctx context.Context, root string, rs *remoteStore, m *remoteM
 	return g, etag, nil
 }
 
+// refuseManaged is the registry gate of a store without managed state: when
+// the repository has a registry, another directory owns it and collects what
+// its own stubs do not name. An endpoint that answers 403 (no permission to
+// list, so a missing key is not reported) proves nothing, as before.
+func (r *remoteStore) refuseManaged(ctx context.Context) error {
+	managed := false
+	err := r.do(ctx, "head "+remoteRegistryKey, http.MethodHead, r.objectURL(remoteRegistryKey, ""), nil, nil, func(resp *http.Response) error {
+		switch resp.StatusCode {
+		case http.StatusOK:
+			managed = true
+			return nil
+		case http.StatusNotFound, http.StatusForbidden:
+			return nil
+		}
+		return remoteStatusError(resp)
+	})
+	r.stats.Heads.Add(1)
+	if err == nil && managed {
+		err = errors.New("another store directory manages this repository (it was managed after this copy was made); restore a managed backup instead, or recall this store's packs and use its own prefix")
+	}
+	return err
+}
+
 // commitRegistry writes next (generation+1 of cur, read with etag) and records
 // it in the owner's fence: intent first, then the conditional write, then the
 // read-back, then the fence. An ambiguous write is resolved by reading.
@@ -63756,10 +63844,10 @@ func copySparseScratch(dst, src *os.File, size int64, h hash.Hash, scratch *[]by
 	return dst.Truncate(size)
 }
 
-// backupSkip reports store entries a capture leaves out: the lock file and
+// backupSkip reports store entries a capture leaves out: the lock file, a handoff record and
 // disposable caches. Staging directories (tmp) are kept, empty.
 func backupSkip(rel string, dir bool) bool {
-	if rel == "LOCK" {
+	if rel == "LOCK" || rel == handoffName { // the record names this directory, not its copies (section 13g3)
 		return true
 	}
 	return dir && (rel == remoteDiskCacheDir || rel == rgPlanCacheDir)
@@ -65880,6 +65968,1154 @@ func runRemoteManaged(cmd string, args []string) {
 	case "restore":
 		emit(RemoteBackupRestore(RemoteRestoreOptions{Artifact: *artifact, Dest: *dest, Mode: *mode, PreviousOwnerStopped: *stopped}))
 	}
+}
+
+// =============================================================================
+// 13g3. Store handoff: a planned, verified move of a store's single writer to
+// another local directory (DF142, after F48; `zeros3 handoff ...`)
+//
+// One process writes a store. Moving that role used to be stop, copy, start:
+// nothing proved the copy exact, nothing kept the old directory from being
+// written again, and nothing recorded which copy took over. A handoff has one
+// authority, the source directory's HANDOFF.json, and one commit point, its
+// change from "sealed" to "handed-off". Both directories must be reachable, so
+// there is no form that takes over from an unreachable source: restoring a
+// backup or a bundle makes an independent store and is not a handoff.
+//
+//   - prepare (optional; the source may be serving): copies the packs into the
+//     staging directory DEST.handoff and proves each one against its id.
+//   - seal: under the exclusive lock the store is opened and closed once as its
+//     owner (journal and publication units settle, damage refuses), then
+//     HANDOFF.json (state sealed) is written, then the store feature
+//     "handoff1", which older builds refuse. Every writer entry point of this
+//     build refuses a sealed store; `serve` serves it from a read-only open.
+//     The source still owns the store: `cancel` lifts the seal exactly.
+//   - move: seals if needed, copies everything the staging directory lacks,
+//     reads the whole staged copy back, opens it read-only, and then
+//     commits: the source's record names the destination directory and turns
+//     "handed-off", for good. Then the staged record turns "owner" and the
+//     staging directory is renamed to DEST. A staged directory never opens.
+//
+// A failure or crash before the commit leaves the source the owner; one after
+// it leaves a complete, proven destination that rerunning the same move
+// publishes. No state has two owners or none.
+//
+// What proves the copy. Packs are immutable and named by a digest that fixes
+// every byte before the footer (the body SHA-256, or a rooted pack's index root,
+// which names each payload's SHA-256), and the footer follows from the rest. So a
+// staged pack is exact when it hashes to its name and its footer equals the
+// source's, whatever copied it and when: a prepared pack costs the sealed store
+// 64 bytes of reading. Everything else is read from the sealed source,
+// hashed, and compared with the staged file. Neither size nor time stands in
+// for content. A pack the source holds damaged refuses the move.
+//
+// The copy is the directory tree: journal, history, uploads, snapshots, every
+// root category, features and derived caches, with file times, which age-based
+// policies read. Left out are LOCK, HANDOFF.json, the contents of staging
+// directories (tmp) and the remote page cache; FORMAT.json loses the fence.
+// Tier roots that are links to other mounts become directories. A store with
+// a remote is refused: its bodies and their protection live in a bucket and
+// move with a managed backup's owner restore (section 13g2).
+// =============================================================================
+
+const (
+	handoffName        = "HANDOFF.json"
+	handoffFeature     = "handoff1"
+	handoffVersion     = 1
+	handoffStageSuffix = ".handoff"
+
+	handoffSealed = "sealed"     // source: read-only, still the owner; cancel lifts it
+	handoffMoved  = "handed-off" // source: read-only for good; Dest is the owner
+	handoffStaged = "staged"     // staging directory: never opened as a store
+	handoffOwner  = "owner"      // the writer; came here by a handoff
+
+	hookHandoffRecorded  = "handoff-recorded"  // sealed record written, fence not yet
+	hookHandoffSealed    = "handoff-sealed"    // fence written
+	hookHandoffCopied    = "handoff-copied"    // staged files written, not yet read back
+	hookHandoffVerified  = "handoff-verified"  // staged copy proven, nothing committed
+	hookHandoffCommitted = "handoff-committed" // source record names the destination
+	hookHandoffActivated = "handoff-activated" // staged record says owner, not yet renamed
+	hookHandoffUnfenced  = "handoff-unfenced"  // cancel: fence removed, record still sealed
+)
+
+var errHandedOff = errors.New("store: this directory is not the store's writer")
+
+// handoffRecord is HANDOFF.json, sealed like the DF38 files (sealJSON).
+type handoffRecord struct {
+	Version int    `json:"version"`
+	State   string `json:"state"`
+	StoreID string `json:"store_id"`
+	// ID names one seal; a staging directory gets it when it is proven.
+	ID string `json:"handoff_id,omitempty"`
+	// Epoch counts the completed handoffs in the store's past: a sealed source
+	// has N, the destination it commits N+1.
+	Epoch   uint64 `json:"epoch"`
+	Source  string `json:"source"`
+	Dest    string `json:"dest,omitempty"`
+	Created string `json:"created"`
+	// Dev and Ino identify the sealed directory: a copy of it is not it.
+	Dev uint64 `json:"dev,omitempty"`
+	Ino uint64 `json:"ino,omitempty"`
+	// Instance names the staging directory that became (or will become) Dest.
+	Instance   string `json:"instance,omitempty"`
+	Files      int64  `json:"files,omitempty"`
+	Bytes      int64  `json:"bytes,omitempty"`
+	TreeSHA256 string `json:"tree_sha256,omitempty"`
+	Committed  string `json:"committed,omitempty"`
+	// Previous is the record the seal replaced (an earlier handoff's).
+	Previous []byte `json:"previous,omitempty"`
+	Sum      string `json:"sha256"`
+}
+
+func (h *handoffRecord) validate() error {
+	sealed := h.State == handoffSealed || h.State == handoffMoved
+	done := h.State == handoffMoved || h.State == handoffOwner
+	switch {
+	case h.Version != handoffVersion:
+		return fmt.Errorf("unsupported version %d", h.Version)
+	case !sealed && h.State != handoffStaged && h.State != handoffOwner:
+		return fmt.Errorf("unknown state %q", h.State)
+	case h.StoreID == "" || h.Source == "":
+		return errors.New("names no store")
+	case (sealed || done) && !isLowerHex(h.ID, 32):
+		return errors.New("invalid handoff id")
+	case sealed && h.Ino == 0:
+		return errors.New("names no source directory")
+	case !sealed && !isLowerHex(h.Instance, 32), done && (!isLowerHex(h.Instance, 32) || !isLowerHex(h.TreeSHA256, 64) || h.Dest == ""):
+		return errors.New("names no destination")
+	}
+	return nil
+}
+
+// readHandoff returns (nil, nil) for a directory without a record.
+func readHandoff(dir string) (*handoffRecord, error) {
+	data, err := readBoundedFile(filepath.Join(dir, handoffName), 1<<20)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("%s cannot be read: %w", handoffName, err)
+	}
+	var h handoffRecord
+	if err := openJSON(data, &h, &h.Sum); err != nil {
+		return nil, fmt.Errorf("%s is damaged: %w", handoffName, err)
+	}
+	if err := h.validate(); err != nil {
+		return nil, fmt.Errorf("%s: %w", handoffName, err)
+	}
+	return &h, nil
+}
+
+func writeHandoff(dir string, h *handoffRecord) error {
+	if err := h.validate(); err != nil {
+		return err
+	}
+	data, err := sealJSON(h, &h.Sum)
+	if err != nil {
+		return err
+	}
+	return writeHandoffBytes(dir, data)
+}
+
+func writeHandoffBytes(dir string, data []byte) error {
+	if err := writeFileDurable(dir, filepath.Join(dir, handoffName), data); err != nil {
+		return err
+	}
+	return syncDir(dir)
+}
+
+func (h *handoffRecord) reason() string {
+	if h.State == handoffMoved {
+		return fmt.Sprintf("this store was handed off to %s (handoff %s)", h.Dest, h.ID[:12])
+	}
+	return fmt.Sprintf("this store is sealed for a handoff (%s; `zeros3 handoff move` completes it, `handoff cancel` lifts it)", h.ID[:12])
+}
+
+// handoffGate refuses an open that the directory's record forbids: any open of
+// a staging directory, a writer's of a sealed or handed-off source, and both
+// when the record cannot be read. A store that carries the fence without its
+// record may be a handed-off source, so it takes no writer either.
+func handoffGate(root string, write bool) error {
+	h, err := readHandoff(root)
+	switch {
+	case err != nil:
+		return fmt.Errorf("%w: %w", errHandedOff, err)
+	case h == nil:
+		if !write {
+			return nil
+		}
+		if f, err := readStoreFormat(root); err == nil && slices.Contains(f.Features, handoffFeature) {
+			return fmt.Errorf("%w: it is sealed for a handoff but its %s is missing", errHandedOff, handoffName)
+		}
+	case h.State == handoffStaged:
+		return fmt.Errorf("%w: it is the staged copy of an unfinished handoff from %s", errHandedOff, h.Source)
+	case write && h.State != handoffOwner:
+		return fmt.Errorf("%w: %s", errHandedOff, h.reason())
+	}
+	return nil
+}
+
+// handoffReadOnlyReason is non-empty for a directory that must not be written.
+func handoffReadOnlyReason(root string) string {
+	if err := handoffGate(root, true); err != nil {
+		return err.Error()
+	}
+	return ""
+}
+
+// handoffPath is dir as an absolute path without symbolic links.
+func handoffPath(dir string) (string, error) {
+	p, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Abs(p)
+}
+
+// handoffUnsupported names what a directory copy of the store would not carry.
+// State that lives outside the store directory, or that is bound to the
+// directory's identity, belongs here (any new kind of it too).
+func handoffUnsupported(root string) error {
+	for _, name := range []string{remoteManagedName, remoteConfigName} {
+		if _, err := os.Lstat(filepath.Join(root, name)); err == nil {
+			return fmt.Errorf("the store has a remote (%s): its offloaded bodies and their protection live in a bucket; move it with `remote backup create` and `remote backup restore -mode owner`, or recall every pack and restore it with -mode local first", name)
+		} else if !errors.Is(err, fs.ErrNotExist) {
+			return err
+		}
+	}
+	for t := range numTiers {
+		ents, err := os.ReadDir(tierPackDir(root, t))
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return err
+		}
+		for _, e := range ents {
+			if strings.HasSuffix(e.Name(), remoteSidecarSuffix) || strings.HasSuffix(e.Name(), remoteRetiredSuffix) {
+				return fmt.Errorf("%s names a pack body in a remote store", filepath.Join(tierPackDir(root, t), e.Name()))
+			}
+		}
+	}
+	return nil
+}
+
+// handoffFormat is the store's FORMAT.json with or without the fence. A field
+// this build does not know would be lost, so it refuses.
+func handoffFormat(root string, fenced bool) (data []byte, changed bool, err error) {
+	old, err := os.ReadFile(filepath.Join(root, "FORMAT.json"))
+	if err != nil {
+		return nil, false, err
+	}
+	var f storeFormat
+	dec := json.NewDecoder(bytes.NewReader(old))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&f); err != nil {
+		return nil, false, fmt.Errorf("FORMAT.json: %w", err)
+	}
+	i := slices.Index(f.Features, handoffFeature)
+	if i >= 0 == fenced {
+		return old, false, nil
+	}
+	if fenced {
+		f.Features = append(f.Features, handoffFeature)
+	} else {
+		f.Features = slices.Delete(f.Features, i, i+1)
+	}
+	data, err = json.MarshalIndent(f, "", "  ")
+	return data, true, err
+}
+
+func setHandoffFence(root string, fenced bool) error {
+	data, changed, err := handoffFormat(root, fenced)
+	if err != nil || !changed {
+		return err
+	}
+	if err := writeFileDurable(filepath.Join(root, "tmp"), filepath.Join(root, "FORMAT.json"), data); err != nil {
+		return err
+	}
+	return syncDir(root)
+}
+
+// bound refuses a directory that is not the one the seal was made in.
+func (h *handoffRecord) bound(root string) error {
+	dev, ino, err := rootBinding(root)
+	if err == nil && (dev != h.Dev || ino != h.Ino) {
+		err = fmt.Errorf("%s is a copy of the sealed store (or its file system changed identity): only the directory that was sealed can hand the store off", root)
+	}
+	return err
+}
+
+// handoffLock serializes seal, prepare, move and cancel on one source.
+func handoffLock(root string) (*storeLock, error) {
+	l, err := flockStore(root, "tmp", syscall.LOCK_EX, false)
+	if errors.Is(err, syscall.EWOULDBLOCK) {
+		return nil, errors.New("another handoff command is running on this store")
+	}
+	return l, err
+}
+
+// HandoffReport describes one handoff command.
+type HandoffReport struct {
+	Handoff string `json:"handoff_id,omitempty"`
+	State   string `json:"state"`
+	Epoch   uint64 `json:"epoch"`
+	Source  string `json:"source,omitempty"`
+	Dest    string `json:"dest,omitempty"`
+	Files   int64  `json:"files,omitempty"`
+	Bytes   int64  `json:"bytes,omitempty"`
+	// ReusedBytes were staged by an earlier run; CopiedBytes were written now;
+	// SourceReadBytes were read from the source, VerifiedBytes from the copy.
+	ReusedBytes     int64  `json:"reused_bytes,omitempty"`
+	CopiedBytes     int64  `json:"copied_bytes,omitempty"`
+	SourceReadBytes int64  `json:"source_read_bytes,omitempty"`
+	VerifiedBytes   int64  `json:"verified_bytes,omitempty"`
+	TreeSHA256      string `json:"tree_sha256,omitempty"`
+	AlreadyDone     bool   `json:"already_done,omitempty"`
+	// TierLinks are tier roots that were links to other mounts in the source.
+	TierLinks []string `json:"tier_links_flattened,omitempty"`
+	SealMs    float64  `json:"seal_ms,omitempty"`
+	CopyMs    float64  `json:"copy_ms,omitempty"`
+	VerifyMs  float64  `json:"verify_ms,omitempty"`
+}
+
+func (r *HandoffReport) from(h *handoffRecord) {
+	r.Handoff, r.State, r.Epoch, r.Source, r.Dest = h.ID, h.State, h.Epoch, h.Source, h.Dest
+	r.Files, r.Bytes, r.TreeSHA256 = h.Files, h.Bytes, h.TreeSHA256
+}
+
+// HandoffSeal makes the stopped store at root read-only for a handoff.
+func HandoffSeal(root string) (rep HandoffReport, err error) {
+	src, err := handoffPath(root)
+	if err != nil {
+		return rep, err
+	}
+	l, err := handoffLock(src)
+	if err != nil {
+		return rep, err
+	}
+	defer l.release()
+	start := time.Now()
+	h, err := handoffSeal(src)
+	if err != nil {
+		return rep, err
+	}
+	rep.from(h)
+	rep.SealMs = msSince(start)
+	return rep, nil
+}
+
+func msSince(t time.Time) float64 { return float64(time.Since(t).Microseconds()) / 1000 }
+
+// handoffSeal seals src, or completes and returns the seal it has. The caller
+// holds handoffLock.
+func handoffSeal(src string) (*handoffRecord, error) {
+	h, err := readHandoff(src)
+	switch {
+	case err != nil:
+		return nil, err
+	case h != nil && h.State == handoffSealed:
+		if err := h.bound(src); err != nil {
+			return nil, err
+		}
+		return h, setHandoffFence(src, true) // a seal cut short before its fence
+	}
+	if err := handoffUnsupported(src); err != nil {
+		return nil, err
+	}
+	lock, err := acquireStoreLock(src, true) // refuses a staged, handed-off or recordless source
+	if errors.Is(err, errGCStoreInUse) {
+		return nil, fmt.Errorf("%w; stop `zeros3 serve` first", err)
+	} else if err != nil {
+		return nil, err
+	}
+	defer lock.release()
+	// One owner open settles the journal's tail and any publication units, and
+	// refuses a damaged journal while the source can still be repaired. It is an
+	// exclusive open: `restore` writes without the store lock.
+	s, err := openStoreWith(src, true, true, true)
+	if err != nil {
+		return nil, err
+	}
+	storeID := s.formatSnapshot().StoreID
+	if err := s.Close(); err != nil {
+		return nil, err
+	}
+	writer, err := flockStore(src, writerLockDir, syscall.LOCK_EX, false)
+	if err != nil {
+		return nil, fmt.Errorf("the store is open in another process: %w", err)
+	}
+	defer writer.release()
+	n := &handoffRecord{Version: handoffVersion, State: handoffSealed, StoreID: storeID, ID: randomHex(16), Source: src,
+		Created: time.Now().UTC().Format(time.RFC3339Nano)}
+	if n.Dev, n.Ino, err = rootBinding(src); err != nil {
+		return nil, err
+	}
+	if h != nil {
+		n.Epoch = h.Epoch
+		if n.Previous, err = sealJSON(h, &h.Sum); err != nil {
+			return nil, err
+		}
+	}
+	if _, _, err := handoffFormat(src, true); err != nil {
+		return nil, err
+	}
+	if err := writeHandoff(src, n); err != nil {
+		return nil, err
+	}
+	fireTestHook(hookHandoffRecorded)
+	if err := setHandoffFence(src, true); err != nil {
+		return nil, err
+	}
+	fireTestHook(hookHandoffSealed)
+	return n, nil
+}
+
+// HandoffCancel lifts a seal that no move committed: the source record is
+// the only authority, so this is exact, and staged copies stay unopenable.
+//
+// A file system that comes back under another device number changes the
+// directory's identity, which looks the same as a copied directory.
+// confirmOnly then states that this is the only copy of the sealed store. It
+// is the operator's word and not a check; a committed handoff ignores it.
+func HandoffCancel(root string, confirmOnly bool) (rep HandoffReport, err error) {
+	src, err := handoffPath(root)
+	if err != nil {
+		return rep, err
+	}
+	l, err := handoffLock(src)
+	if err != nil {
+		return rep, err
+	}
+	defer l.release()
+	lock, err := acquireStoreLockAny(src, true)
+	if err != nil {
+		return rep, fmt.Errorf("%w; stop `zeros3 serve` first", err)
+	}
+	defer lock.release()
+	h, err := readHandoff(src)
+	switch {
+	case err != nil:
+		return rep, err
+	case h == nil || h.State == handoffStaged || h.State == handoffOwner:
+		return rep, errors.New("the store is not sealed")
+	case h.State == handoffMoved:
+		return rep, fmt.Errorf("%s: it is never lifted", h.reason())
+	}
+	if err := h.bound(src); err != nil && !confirmOnly {
+		return rep, fmt.Errorf("%w; if it is the only copy, cancel with -confirm-only-copy", err)
+	}
+	if err := setHandoffFence(src, false); err != nil {
+		return rep, err
+	}
+	fireTestHook(hookHandoffUnfenced)
+	rep.from(h)
+	rep.State = "cancelled"
+	if h.Previous != nil {
+		return rep, writeHandoffBytes(src, h.Previous)
+	}
+	if err := os.Remove(filepath.Join(src, handoffName)); err != nil {
+		return rep, err
+	}
+	return rep, syncDir(src)
+}
+
+// HandoffStatus reads a directory's record, without any lock.
+func HandoffStatus(dir string) (rep HandoffReport, err error) {
+	h, err := readHandoff(dir)
+	if err != nil {
+		return rep, err
+	}
+	if h == nil {
+		rep.State = "none"
+		return rep, handoffGate(dir, true)
+	}
+	rep.from(h)
+	return rep, nil
+}
+
+// ---- copy and proof --------------------------------------------------------------
+
+type handoffFile struct {
+	rel   string
+	pack  string // the id of a pack file, else ""
+	size  int64
+	mode  fs.FileMode
+	mtime time.Time
+	sum   [32]byte // other files: SHA-256 of the source's bytes
+	data  []byte   // FORMAT.json: the bytes to stage in place of the source's
+}
+
+// handoffPackID is the id in a pack file's store path, or "".
+func handoffPackID(rel string) string {
+	id, ok := strings.CutSuffix(rel[strings.LastIndexByte(rel, '/')+1:], packFileSuffix)
+	if !ok || !isLowerHex(id, 64) {
+		return ""
+	}
+	dir := strings.TrimSuffix(rel, "/"+id+packFileSuffix)
+	if dir != "packs" && dir != "tiers/warm/packs" && dir != "tiers/cold/packs" {
+		return ""
+	}
+	return id
+}
+
+// handoffList lists the store's tree under the DF119 capture's rules: regular
+// files and directories, a tier root may be a link, anything else refuses. With
+// packsOnly (a serving source) it lists the pack directories, where a file
+// may be gone again.
+func handoffList(src string, packsOnly bool) (files []handoffFile, dirs, links []string, err error) {
+	var walk func(rel string) error
+	walk = func(rel string) error {
+		ents, err := os.ReadDir(filepath.Join(src, rel))
+		if err != nil {
+			return err
+		}
+		for _, e := range ents {
+			r := e.Name()
+			if rel != "" {
+				r = rel + "/" + r
+			}
+			if r == "LOCK" || r == handoffName || r == remoteDiskCacheDir {
+				continue
+			}
+			if packsOnly && r != "packs" && r != "tiers" && !strings.HasPrefix(r, "tiers/") && handoffPackID(r) == "" {
+				continue
+			}
+			fi, err := e.Info()
+			if packsOnly && errors.Is(err, fs.ErrNotExist) {
+				continue
+			} else if err != nil {
+				return err
+			}
+			if fi.Mode()&fs.ModeSymlink != 0 && strings.HasPrefix(r, "tiers/") && strings.Count(r, "/") == 1 {
+				links = append(links, r)
+				if fi, err = os.Stat(filepath.Join(src, r)); err != nil || !fi.IsDir() {
+					return fmt.Errorf("tier root %s is a link to no directory", r)
+				}
+			}
+			switch {
+			case !backupPathOK(r):
+				return fmt.Errorf("store path %q cannot be listed", r)
+			case fi.IsDir():
+				dirs = append(dirs, r)
+				if !backupStagingDir(r) {
+					if err := walk(r); err != nil {
+						return err
+					}
+				}
+			case fi.Mode().IsRegular():
+				if id := handoffPackID(r); id != "" || !packsOnly {
+					files = append(files, handoffFile{rel: r, pack: id, size: fi.Size(), mode: fi.Mode().Perm() | 0o600, mtime: fi.ModTime()})
+				}
+			default:
+				return fmt.Errorf("%s is not a regular file or directory", r)
+			}
+		}
+		return nil
+	}
+	err = walk("")
+	return files, dirs, links, err
+}
+
+// handoffEach runs fn over files on several goroutines, each with a buffer,
+// and returns the first error.
+func handoffEach(files []handoffFile, fn func(f *handoffFile, buf []byte) error) error {
+	var next atomic.Int64
+	var once sync.Once
+	var first error
+	var failed atomic.Bool
+	var wg sync.WaitGroup
+	for range min(len(files), min(max(2*runtime.GOMAXPROCS(0), 4), 16)) {
+		wg.Go(func() {
+			buf := make([]byte, 1<<20)
+			for !failed.Load() {
+				i := int(next.Add(1)) - 1
+				if i >= len(files) {
+					return
+				}
+				if err := fn(&files[i], buf); err != nil {
+					once.Do(func() { first = fmt.Errorf("%s: %w", files[i].rel, err) })
+					failed.Store(true)
+				}
+			}
+		})
+	}
+	wg.Wait()
+	return first
+}
+
+// packFooterBytes reads the footer of a pack file of the given size.
+func packFooterBytes(path string, size int64) (b [packFooterSize]byte, err error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return b, err
+	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		return b, err
+	}
+	if !fi.Mode().IsRegular() || fi.Size() != size || size < packFooterSize {
+		return b, errors.New("not a pack of the listed size")
+	}
+	_, err = f.ReadAt(b[:], size-packFooterSize)
+	return b, err
+}
+
+// proveHandoffPack hashes a whole pack file against the id that names it.
+func proveHandoffPack(path, id string, size int64, buf []byte) error {
+	f, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		return err
+	}
+	if !fi.Mode().IsRegular() || fi.Size() != size {
+		return errors.New("size differs")
+	}
+	ident, err := readPackIndexIdentity(f, size)
+	if err != nil {
+		return err
+	}
+	if hex.EncodeToString(ident.bodySHA[:]) != id {
+		return errors.New("the pack holds another pack's footer")
+	}
+	if ident.rooted {
+		entries, root, err := readPackLayout(f, size)
+		if err == nil {
+			_, err = verifyPackStaged(path, entries, root, packVerifyRaw, nil)
+		}
+		return err
+	}
+	h := sha256.New()
+	if _, err := io.CopyBuffer(h, onlyReader{io.NewSectionReader(f, 0, size-packFooterSize)}, buf); err != nil {
+		return err
+	}
+	if !bytes.Equal(h.Sum(nil), ident.bodySHA[:]) {
+		return errors.New("pack: body checksum mismatch")
+	}
+	return nil
+}
+
+type onlyReader struct{ io.Reader }
+
+// handoffHash hashes a regular file of the given size.
+func handoffHash(path string, size int64, buf *[]byte) (sum [32]byte, err error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return sum, err
+	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		return sum, err
+	}
+	if !fi.Mode().IsRegular() || fi.Size() != size {
+		return sum, errors.New("size differs")
+	}
+	h := sha256.New()
+	if err := copySparseScratch(nil, f, size, h, buf); err != nil {
+		return sum, err
+	}
+	h.Sum(sum[:0])
+	return sum, nil
+}
+
+// handoffTransfer brings the staged file for f to the source's bytes: a staged
+// file that already matches is kept, anything else is written again and fsynced.
+func handoffTransfer(src, stage string, f *handoffFile, buf []byte, rep *HandoffReport) error {
+	from, to := filepath.Join(src, f.rel), filepath.Join(stage, f.rel)
+	fi, err := os.Lstat(to)
+	staged := err == nil && fi.Mode().IsRegular() && fi.Size() == f.size
+	switch {
+	case f.data != nil:
+		f.sum, staged = sha256.Sum256(f.data), false
+	case f.pack != "":
+		if staged {
+			atomic.AddInt64(&rep.SourceReadBytes, packFooterSize)
+			a, err := packFooterBytes(from, f.size)
+			if err != nil {
+				return err
+			}
+			b, err := packFooterBytes(to, f.size)
+			staged = err == nil && a == b
+		}
+	case staged:
+		atomic.AddInt64(&rep.SourceReadBytes, f.size)
+		if f.sum, err = handoffHash(from, f.size, &buf); err != nil {
+			return err
+		}
+		sum, err := handoffHash(to, f.size, &buf)
+		staged = err == nil && sum == f.sum
+	}
+	if staged {
+		atomic.AddInt64(&rep.ReusedBytes, f.size)
+		return handoffAttrs(to, f)
+	}
+	if err := os.RemoveAll(to); err != nil {
+		return err
+	}
+	out, err := os.OpenFile(to, os.O_WRONLY|os.O_CREATE|os.O_EXCL, f.mode)
+	if err != nil {
+		return err
+	}
+	defer out.Close()
+	if f.data != nil {
+		_, err = out.Write(f.data)
+	} else {
+		var in *os.File
+		if in, err = os.Open(from); err != nil {
+			return err
+		}
+		defer in.Close()
+		if fi, err := in.Stat(); err != nil || !fi.Mode().IsRegular() || fi.Size() != f.size {
+			return fmt.Errorf("the source file changed (%v)", err)
+		}
+		atomic.AddInt64(&rep.SourceReadBytes, f.size)
+		if f.pack != "" {
+			_, err = io.Copy(out, in) // in the kernel (a shared extent where the file system has them); the id proves it
+		} else {
+			h := sha256.New()
+			err = copySparseScratch(out, in, f.size, h, &buf)
+			h.Sum(f.sum[:0])
+		}
+	}
+	if err == nil {
+		err = out.Sync()
+	}
+	if err != nil {
+		return err
+	}
+	atomic.AddInt64(&rep.CopiedBytes, f.size)
+	return handoffAttrs(to, f)
+}
+
+func handoffAttrs(path string, f *handoffFile) error {
+	if err := os.Chmod(path, f.mode); err != nil {
+		return err
+	}
+	return os.Chtimes(path, f.mtime, f.mtime)
+}
+
+// handoffProve reads a staged file back in full, from the device where the
+// kernel takes the advice to drop its (clean, fsynced) cached pages.
+func handoffProve(stage string, f *handoffFile, buf []byte, rep *HandoffReport) error {
+	p := filepath.Join(stage, f.rel)
+	atomic.AddInt64(&rep.VerifiedBytes, f.size)
+	if d, err := os.Open(p); err == nil {
+		const dontNeed = 4 // POSIX_FADV_DONTNEED
+		syscall.Syscall6(syscall.SYS_FADVISE64, d.Fd(), 0, 0, dontNeed, 0, 0)
+		d.Close()
+	}
+	if f.pack != "" {
+		return proveHandoffPack(p, f.pack, f.size, buf)
+	}
+	sum, err := handoffHash(p, f.size, &buf)
+	if err == nil && sum != f.sum {
+		err = errors.New("the staged copy differs from the source")
+	}
+	return err
+}
+
+// handoffStage opens the staging directory for dest, creating it with its
+// record first, so that no part of it ever opens as a store.
+func handoffStage(stage, src, dest, storeID string) (*handoffRecord, error) {
+	h, err := readHandoff(stage)
+	if err != nil {
+		return nil, fmt.Errorf("staging directory %s: %w", stage, err)
+	}
+	if h != nil {
+		if h.State != handoffStaged || h.StoreID != storeID || h.Source != src || h.Dest != dest {
+			return nil, fmt.Errorf("%s belongs to another handoff (of %s); remove it or choose another destination", stage, h.Source)
+		}
+		return h, nil
+	}
+	if err := os.MkdirAll(stage, 0o755); err != nil {
+		return nil, err
+	}
+	ents, err := os.ReadDir(stage)
+	if err != nil {
+		return nil, err
+	}
+	for _, e := range ents {
+		if !strings.HasPrefix(e.Name(), "zs3-") { // the record's own staging file
+			return nil, fmt.Errorf("%s exists and is not a staged handoff", stage)
+		}
+	}
+	h = &handoffRecord{Version: handoffVersion, State: handoffStaged, StoreID: storeID, Source: src, Dest: dest, Instance: randomHex(16),
+		Created: time.Now().UTC().Format(time.RFC3339Nano)}
+	if err := writeHandoff(stage, h); err != nil {
+		return nil, err
+	}
+	return h, syncDir(filepath.Dir(stage))
+}
+
+// HandoffMove hands the store at source to dest, a new directory beside a
+// staging directory dest+".handoff". With prepareOnly it only copies packs
+// ahead of time, from a source that may be serving.
+func HandoffMove(source, dest string, prepareOnly bool) (rep HandoffReport, err error) {
+	src, err := handoffPath(source)
+	if err != nil {
+		return rep, err
+	}
+	if _, err := os.Stat(filepath.Join(src, "FORMAT.json")); err != nil {
+		return rep, fmt.Errorf("%s is not a store: %w", src, err)
+	}
+	if dest, err = filepath.Abs(dest); err != nil {
+		return rep, err
+	}
+	if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
+		return rep, err
+	}
+	parent, err := handoffPath(filepath.Dir(dest))
+	if err != nil {
+		return rep, err
+	}
+	dest = filepath.Join(parent, filepath.Base(dest))
+	stage := dest + handoffStageSuffix
+	if rel, err := filepath.Rel(src, dest); err != nil || rel == "." || rel != ".." && !strings.HasPrefix(rel, "../") {
+		return rep, errors.New("the destination must be outside the source store")
+	}
+	l, err := handoffLock(src)
+	if err != nil {
+		return rep, err
+	}
+	defer l.release()
+	h, err := readHandoff(src)
+	if err != nil {
+		return rep, err
+	}
+	if h != nil && h.State == handoffMoved {
+		if prepareOnly {
+			return rep, errors.New(h.reason())
+		}
+		return handoffFinish(h, dest, stage, true)
+	}
+	if _, err := os.Lstat(dest); err == nil {
+		return rep, fmt.Errorf("%s already exists", dest)
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return rep, err
+	}
+	if h != nil && h.State == handoffStaged {
+		return rep, handoffGate(src, true)
+	}
+	if h != nil && h.State == handoffSealed {
+		if err := h.bound(src); err != nil {
+			return rep, err
+		}
+	}
+	if err := handoffUnsupported(src); err != nil {
+		return rep, err
+	}
+	format, err := readStoreFormat(src)
+	if err != nil {
+		return rep, err
+	}
+	st, err := handoffStage(stage, src, dest, format.StoreID)
+	if err != nil {
+		return rep, err
+	}
+	files, dirs, _, err := handoffList(src, prepareOnly)
+	if err != nil {
+		return rep, err
+	}
+	if err := handoffRoom(src, stage, files); err != nil { // before the store stops taking writes
+		return rep, err
+	}
+	if prepareOnly {
+		return handoffPrepare(src, stage, st, files, dirs)
+	}
+	start := time.Now()
+	if h, err = handoffSeal(src); err != nil {
+		return rep, err
+	}
+	rep.from(h)
+	rep.Dest, rep.SealMs = dest, msSince(start)
+	fail := func(err error) (HandoffReport, error) {
+		return rep, fmt.Errorf("%w; nothing was handed off: %s is sealed and still owns the store (rerun, or `zeros3 handoff cancel`)", err, src)
+	}
+	// Writers of every build are refused by the record or the fence; the lock
+	// also catches one that was already past them.
+	writer, err := flockStore(src, writerLockDir, syscall.LOCK_EX, false)
+	if err != nil {
+		return fail(fmt.Errorf("the source is open for writing: %w", err))
+	}
+	defer writer.release()
+
+	start = time.Now()
+	files, dirs, rep.TierLinks, err = handoffList(src, false)
+	if err != nil {
+		return fail(err)
+	}
+	for i := range files {
+		if files[i].rel == "FORMAT.json" {
+			if files[i].data, _, err = handoffFormat(src, false); err != nil {
+				return fail(err)
+			}
+			files[i].size = int64(len(files[i].data))
+		}
+	}
+	if err := handoffTree(stage, files, dirs); err != nil {
+		return fail(err)
+	}
+	if err := handoffEach(files, func(f *handoffFile, buf []byte) error { return handoffTransfer(src, stage, f, buf, &rep) }); err != nil {
+		return fail(err)
+	}
+	fireTestHook(hookHandoffCopied)
+	rep.CopyMs, start = msSince(start), time.Now()
+	if err := handoffEach(files, func(f *handoffFile, buf []byte) error {
+		err := handoffProve(stage, f, buf, &rep)
+		if err != nil && f.pack != "" {
+			if serr := proveHandoffPack(filepath.Join(src, f.rel), f.pack, f.size, buf); serr != nil {
+				return fmt.Errorf("the source's pack is damaged (%w); cancel the handoff and repair the store first", serr)
+			}
+			// The staged copy went bad since it was prepared: copy it again.
+			if err = os.Remove(filepath.Join(stage, f.rel)); err == nil {
+				if err = handoffTransfer(src, stage, f, buf, &rep); err == nil {
+					err = handoffProve(stage, f, buf, &rep)
+				}
+			}
+		}
+		return err
+	}); err != nil {
+		return fail(err)
+	}
+	if err := syncTree(stage); err != nil {
+		return fail(err)
+	}
+	if err := handoffOpens(stage, h.StoreID); err != nil {
+		return fail(err)
+	}
+	st.ID, st.Epoch = h.ID, h.Epoch+1
+	st.Files, st.Bytes, st.TreeSHA256 = handoffTreeDigest(files, dirs)
+	st.Committed = time.Now().UTC().Format(time.RFC3339Nano)
+	if err := writeHandoff(stage, st); err != nil {
+		return fail(err)
+	}
+	rep.VerifyMs = msSince(start)
+	if _, err := os.Lstat(dest); !errors.Is(err, fs.ErrNotExist) {
+		return fail(fmt.Errorf("%s appeared meanwhile (%v)", dest, err))
+	}
+	fireTestHook(hookHandoffVerified)
+	c := *h
+	c.State, c.Dest, c.Instance, c.Committed, c.Files, c.Bytes, c.TreeSHA256 = handoffMoved, dest, st.Instance, st.Committed, st.Files, st.Bytes, st.TreeSHA256
+	if err := setHandoffFence(src, true); err != nil {
+		return fail(err)
+	}
+	if err := writeHandoff(src, &c); err != nil { // the commit point
+		return rep, fmt.Errorf("recording the handoff in %s: %w; rerun the same move to resolve it", src, err)
+	}
+	fireTestHook(hookHandoffCommitted)
+	done, err := handoffFinish(&c, dest, stage, false)
+	rep.State, rep.Epoch, rep.Files, rep.Bytes, rep.TreeSHA256 = done.State, done.Epoch, done.Files, done.Bytes, done.TreeSHA256
+	return rep, err
+}
+
+// handoffFinish publishes the destination a committed source record names.
+func handoffFinish(h *handoffRecord, dest, stage string, rerun bool) (rep HandoffReport, err error) {
+	rep.from(h)
+	if h.Dest != dest {
+		return rep, errors.New(h.reason())
+	}
+	mine := func(d *handoffRecord) bool {
+		return d != nil && d.ID == h.ID && d.Instance == h.Instance && d.TreeSHA256 == h.TreeSHA256
+	}
+	if d, err := readHandoff(dest); err == nil && mine(d) && d.State == handoffOwner {
+		rep.from(d)
+		rep.AlreadyDone = rerun
+		return rep, syncDir(filepath.Dir(dest))
+	}
+	d, err := readHandoff(stage)
+	if err != nil {
+		return rep, err
+	}
+	if !mine(d) {
+		return rep, fmt.Errorf("the store was handed off to %s, but neither it nor its staging directory is there", dest)
+	}
+	if d.State == handoffStaged {
+		d.State = handoffOwner
+		if err := writeHandoff(stage, d); err != nil {
+			return rep, err
+		}
+	}
+	fireTestHook(hookHandoffActivated)
+	if err := os.Rename(stage, dest); err != nil {
+		return rep, fmt.Errorf("the handoff is committed but %s could not be published: %w; clear the way and rerun the same move", dest, err)
+	}
+	rep.from(d)
+	return rep, syncDir(filepath.Dir(dest))
+}
+
+// handoffPrepare stages and proves the packs of a source that may be serving.
+// A pack that maintenance retires meanwhile is skipped.
+func handoffPrepare(src, stage string, st *handoffRecord, files []handoffFile, dirs []string) (rep HandoffReport, err error) {
+	start := time.Now()
+	for _, d := range dirs {
+		if err := os.MkdirAll(filepath.Join(stage, d), 0o755); err != nil {
+			return rep, err
+		}
+	}
+	err = handoffEach(files, func(f *handoffFile, buf []byte) error {
+		err := handoffTransfer(src, stage, f, buf, &rep)
+		if err == nil {
+			err = handoffProve(stage, f, buf, &rep)
+		}
+		if err != nil {
+			os.Remove(filepath.Join(stage, f.rel))
+			if _, serr := os.Lstat(filepath.Join(src, f.rel)); errors.Is(serr, fs.ErrNotExist) {
+				return nil
+			}
+		}
+		return err
+	})
+	if err == nil {
+		err = syncTree(stage)
+	}
+	rep.State, rep.Source, rep.Dest, rep.CopyMs = st.State, st.Source, st.Dest, msSince(start)
+	for i := range files {
+		rep.Files++
+		rep.Bytes += files[i].size
+	}
+	return rep, err
+}
+
+// handoffRoom refuses a copy that cannot fit beside what is already staged.
+func handoffRoom(src, stage string, files []handoffFile) error {
+	var need int64
+	for i := range files {
+		f := &files[i]
+		if fi, err := os.Lstat(filepath.Join(stage, f.rel)); err != nil || fi.Size() != f.size {
+			need += min(f.size, allocatedBytes(filepath.Join(src, f.rel))) + 4096
+		}
+	}
+	avail, _, err := statfsSpace(stage)
+	if err == nil && avail < need {
+		return fmt.Errorf("the destination has %d bytes free, the copy needs %d", avail, need)
+	}
+	return nil
+}
+
+// handoffTree makes the staged directories and removes everything the
+// source's listing does not name.
+func handoffTree(stage string, files []handoffFile, dirs []string) error {
+	isDir := map[string]bool{handoffName: false}
+	for i := range files {
+		isDir[files[i].rel] = false
+	}
+	for _, d := range dirs {
+		isDir[d] = true
+	}
+	err := filepath.WalkDir(stage, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || p == stage {
+			return err
+		}
+		rel, _ := filepath.Rel(stage, p)
+		if dir, ok := isDir[rel]; ok && dir == d.IsDir() {
+			return nil
+		}
+		if err := os.RemoveAll(p); err != nil {
+			return err
+		}
+		if d.IsDir() {
+			return filepath.SkipDir
+		}
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	for _, d := range dirs {
+		if err := os.MkdirAll(filepath.Join(stage, d), 0o755); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// handoffTreeDigest binds the records to the exact tree: every directory, and
+// every file by its path, size and content (a pack's id is its content).
+func handoffTreeDigest(files []handoffFile, dirs []string) (n, size int64, digest string) {
+	h := sha256.New()
+	bw := bufio.NewWriter(h)
+	for _, d := range dirs {
+		fmt.Fprintf(bw, "dir %s\n", d)
+	}
+	for i := range files {
+		f := &files[i]
+		if f.pack != "" {
+			fmt.Fprintf(bw, "pack %d %s\n", f.size, f.rel)
+		} else {
+			fmt.Fprintf(bw, "%x %d %s\n", f.sum, f.size, f.rel)
+		}
+		n++
+		size += f.size
+	}
+	bw.Flush()
+	return n, size, hex.EncodeToString(h.Sum(nil))
+}
+
+// handoffOpens opens the staged copy read-only: this build understands it, its
+// journal replays completely, and it is the source's store.
+func handoffOpens(stage, storeID string) error {
+	s, err := openStoreLocked(stage, false, nsCheckpointDefault(), false, false, false)
+	if err != nil {
+		return fmt.Errorf("the staged copy does not open: %w", err)
+	}
+	defer s.Close()
+	if err := s.Degraded(); err != nil {
+		return fmt.Errorf("the staged copy: %w", err)
+	}
+	if got := s.formatSnapshot().StoreID; got != storeID {
+		return fmt.Errorf("the staged copy is store %s, not %s", got, storeID)
+	}
+	return nil
+}
+
+func runHandoff(args []string) {
+	usage := "usage: zeros3 handoff prepare -store DIR -dest NEWDIR   (optional; the store may be serving)\n" +
+		"       zeros3 handoff move -store DIR -dest NEWDIR      (seals the stopped store, copies, proves, commits; rerun after an interruption)\n" +
+		"       zeros3 handoff seal -store DIR                   (read-only from now on; `serve` still serves reads)\n" +
+		"       zeros3 handoff cancel -store DIR                 (lift a seal that no move committed)\n" +
+		"       zeros3 handoff status -store DIR"
+	if len(args) == 0 || !slices.Contains([]string{"prepare", "move", "seal", "cancel", "status"}, args[0]) {
+		fmt.Fprintln(os.Stderr, usage)
+		os.Exit(2)
+	}
+	sub := args[0]
+	fs := flag.NewFlagSet("handoff "+sub, flag.ExitOnError)
+	storeDir := fs.String("store", "./zeros3-data", "store directory")
+	dest := ""
+	if sub == "prepare" || sub == "move" {
+		fs.StringVar(&dest, "dest", "", "new store directory (required)")
+	}
+	only := false
+	if sub == "cancel" {
+		fs.BoolVar(&only, "confirm-only-copy", false, "state that no other copy of the sealed store exists, when its file system changed identity")
+	}
+	fs.Parse(args[1:])
+	if fs.NArg() != 0 || (sub == "prepare" || sub == "move") && dest == "" {
+		fmt.Fprintln(os.Stderr, usage)
+		os.Exit(2)
+	}
+	var rep HandoffReport
+	var err error
+	switch sub {
+	case "prepare", "move":
+		rep, err = HandoffMove(*storeDir, dest, sub == "prepare")
+	case "seal":
+		rep, err = HandoffSeal(*storeDir)
+	case "cancel":
+		rep, err = HandoffCancel(*storeDir, only)
+	case "status":
+		rep, err = HandoffStatus(*storeDir)
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "zeros3: handoff %s: %v\n", sub, err)
+		os.Exit(1)
+	}
+	enc := json.NewEncoder(os.Stdout)
+	enc.SetIndent("", "  ")
+	enc.Encode(rep)
 }
 
 // =============================================================================
@@ -75673,6 +76909,9 @@ func runRepair(args []string) {
 		os.Exit(1)
 	}
 	defer lock.release()
+	if err := handoffGate(*storeDir, true); err != nil { // repair writes under the shared lock
+		log.Fatalf("zeros3: repair: %v", err)
+	}
 
 	open := OpenStoreShared
 	if exactAuthority {
@@ -83399,12 +84638,24 @@ func runServe(args []string) {
 	}
 	defer lock.release()
 
-	store, err := openStoreWithFeatures(*storeDir, true, *checkpoint, *maintMode != "off", *locatorCache, *locatorTags,
+	// A sealed or handed-off store (section 13g3) is served from a read-only
+	// open, so not a byte of it changes.
+	sealed := handoffReadOnlyReason(*storeDir)
+	if sealed != "" && (*maintMode != "off" || repSel != repModeOff || *reserveFree == 0) {
+		log.Fatalf("zeros3: serve: %s: online maintenance, -representations and -reserve-free-mib 0 need the store's writer", sealed)
+	}
+	store, err := openStoreWithFeatures(*storeDir, sealed == "", *checkpoint, *maintMode != "off", *locatorCache, *locatorTags,
 		storeResearch{binary: *binaryJournal, multipartPages: *multipartPages, multipartAdopt: *multipartAdopt, snapshotPages: *snapshotPages, locatorOrdinals: *locatorOrdinals})
 	if err != nil {
 		log.Fatalf("zeros3: failed to open store: %v", err)
 	}
 	defer store.Close()
+	if sealed != "" {
+		if err := store.Degraded(); err != nil {
+			log.Fatalf("zeros3: serve: %v", err)
+		}
+		log.Printf("zeros3: %s: serving read-only (writes are refused)", sealed)
+	}
 	if ro := remoteReadOnlyReason(store.root); ro != "" {
 		if *maintMode != "off" {
 			log.Fatalf("zeros3: serve: %s: online maintenance is not allowed", ro)
@@ -83441,7 +84692,9 @@ func runServe(args []string) {
 	}
 	// A long journal suffix (or no checkpoint at all) is folded and published
 	// now rather than at the next write, so the next start is a checkpoint load.
-	store.nsKick()
+	if sealed == "" {
+		store.nsKick()
+	}
 	store.setRepMode(repSel)
 	if repSel != repModeOff {
 		store.repEnsure()
@@ -150740,7 +151993,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature {
 			return x
 		}
 	}
@@ -157293,6 +158546,8 @@ func main() {
 		runTier(args)
 	case "remote":
 		runRemote(args)
+	case "handoff":
+		runHandoff(args)
 	case "probe":
 		runProbe(args)
 	case "doctor":
@@ -157318,7 +158573,7 @@ func main() {
 	case "source":
 		runSource(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, locator-build, scrub, tier, probe, doctor, sync, replicate, repair, fork, snapshot, bundle, diff, inspect, authority, or source)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, locator-build, scrub, tier, remote, handoff, probe, doctor, sync, replicate, repair, fork, snapshot, bundle, diff, inspect, authority, or source)\n", cmd)
 		os.Exit(2)
 	}
 }
