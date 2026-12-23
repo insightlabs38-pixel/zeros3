@@ -1,0 +1,15 @@
+=== RUN   TestBacklogManifest240Durable
+=== RUN   TestBacklogManifest240Durable/real-cldr-crd-concat/8388608
+    zeros3_backlog_manifest240_test.go:240: family=real-cldr-crd-concat bytes=8388608 commits=129 native_logical=238869 forest_logical=119281 full_stage=89.691123ms forest_stage=77.494058ms native_files=3 forest_files=3 native_alloc=253952 forest_alloc=139264 durable_node_reads=582
+=== RUN   TestBacklogManifest240Durable/real-cldr-crd-concat/134217728
+    zeros3_backlog_manifest240_test.go:240: family=real-cldr-crd-concat bytes=134217728 commits=129 native_logical=4713798 forest_logical=187962 full_stage=228.222756ms forest_stage=144.670815ms native_files=3 forest_files=3 native_alloc=4730880 forest_alloc=208896 durable_node_reads=15572
+=== RUN   TestBacklogManifest240Durable/zeros3/8388608
+    zeros3_backlog_manifest240_test.go:240: family=zeros3 bytes=8388608 commits=129 native_logical=507897 forest_logical=124121 full_stage=135.022628ms forest_stage=99.674072ms native_files=3 forest_files=3 native_alloc=524288 forest_alloc=143360 durable_node_reads=1321
+=== RUN   TestBacklogManifest240Durable/zeros3/134217728
+    zeros3_backlog_manifest240_test.go:240: family=zeros3 bytes=134217728 commits=129 native_logical=7640706 forest_logical=199278 full_stage=153.357686ms forest_stage=118.808806ms native_files=3 forest_files=3 native_alloc=7655424 forest_alloc=217088 durable_node_reads=25898
+--- PASS: TestBacklogManifest240Durable (4.65s)
+    --- PASS: TestBacklogManifest240Durable/real-cldr-crd-concat/8388608 (0.28s)
+    --- PASS: TestBacklogManifest240Durable/real-cldr-crd-concat/134217728 (1.99s)
+    --- PASS: TestBacklogManifest240Durable/zeros3/8388608 (0.42s)
+    --- PASS: TestBacklogManifest240Durable/zeros3/134217728 (1.90s)
+PASS
