@@ -152,14 +152,14 @@ import (
 //   135979    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
 //   137216    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
 //   138671    Verified decoded-window cache (B9)
-//   141444    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   142789    Windowed and estimated similarity deltas (extracted dcore)
-//   145469    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   153655    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   159927    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   162148    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   165814    CLI dispatch, HTTP server/startup, and main
-//   186498    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   141462    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   142807    Windowed and estimated similarity deltas (extracted dcore)
+//   145487    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   153673    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   159945    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   162166    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   165832    CLI dispatch, HTTP server/startup, and main
+//   186516    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -139232,29 +139232,39 @@ func longKey(sha [32]byte, start int64) winKey { return winKey{sha, math.MinInt6
 // openLong is openSpans for whole blocks: a range above winMaxRequest or a whole object above spanMaxRequest.
 func (s *Store) openLong(c *winCache, sm *servedManifest, rng byteRange, open func() objectReader) objectReader {
 	r := &longReader{s: s, c: c, sm: sm, rng: rng, off: rng.start}
-	if r.again = c.touched(longKey(sm.sha, rng.start)); r.again {
+	// An expensive completion leaves an odd tag. On a miss only one
+	// reader may spend it on speculative copies. The even tag still
+	// permits hits, e.g. on a shorter range with the same start. Zero
+	// always means empty. As with any door collision a lost hint is safe.
+	door, h := c.doorOf(longKey(sm.sha, rng.start))
+	if tag := door.Load(); tag == h || tag != 0 && tag == h^1 {
 		b0, b1 := rng.start/spanSize, rng.end/spanSize
-		blocks := make([][]byte, 0, b1-b0+1)
+		var blocks [][]byte
 		for b := b0; b <= b1; b++ {
 			data, _ := c.span(spanKey(sm.sha, b))
 			if data == nil {
 				break
 			}
+			if blocks == nil {
+				blocks = make([][]byte, 0, b1-b0+1)
+			}
 			blocks = append(blocks, data)
 		}
 		if int64(len(blocks)) == b1-b0+1 {
 			c.st.spanHits.Add(1)
-			h := &longHit{blocks: blocks, left: rng.end - rng.start + 1}
-			if h.left == sm.man.TotalLength {
-				h.sum, h.want = sha256.New(), sm.man.ObjectSHA256
+			hit := &longHit{blocks: blocks, left: rng.end - rng.start + 1}
+			if hit.left == sm.man.TotalLength {
+				hit.sum, hit.want = sha256.New(), sm.man.ObjectSHA256
 			}
-			return h
+			return hit
 		}
-	}
-	if n := rng.end - rng.start + 1; r.again && reserveBudget(&c.collecting, n, c.budget) { // all repeats under way together
-		r.held = n
-	} else {
-		r.again = false
+		if n := rng.end - rng.start + 1; tag == h && reserveBudget(&c.collecting, n, c.budget) {
+			if door.CompareAndSwap(h, h^1) {
+				r.again, r.held = true, n
+			} else {
+				c.collecting.Add(-n)
+			}
+		}
 	}
 	t0 := time.Now()
 	r.rd = open()
@@ -139308,17 +139318,25 @@ func (r *longReader) finish() {
 		return
 	}
 	door, h := r.c.doorOf(longKey(r.sm.sha, r.rng.start))
-	door.Store(h)
 	for k, b := range r.blocks {
 		r.c.keepSpan(spanKey(r.sm.sha, r.rng.start/spanSize+int64(k)), b, false)
 	}
 	r.blocks = nil
+	door.Store(h)
 }
 
 func (r *longReader) close() {
 	r.rd.close()
-	r.c.collecting.Add(-r.held)
-	r.held = 0
+	if r.held != 0 {
+		r.c.collecting.Add(-r.held)
+		r.held = 0
+		if !r.done {
+			// A failed or abandoned read tells us nothing about cost.
+			// Restore only our own hint, never a different tag.
+			door, h := r.c.doorOf(longKey(r.sm.sha, r.rng.start))
+			door.CompareAndSwap(h^1, h)
+		}
+	}
 }
 
 // longHit serves a long read from blocks, longHitPiece at a time.

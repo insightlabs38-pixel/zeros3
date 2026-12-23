@@ -12,6 +12,7 @@ for line in open(sys.argv[1]):
         arm=fields(line)
         group="hold" if arm["HOLD"]=="1" else "auth" if arm["AUTH"]=="1" else "noTrace" if arm["NOTRACE"]=="1" else "dev"
         if group=="hold" and arm["NOTRACE"]=="1": group="holdNoTrace"
+        if arm.get("PRIME_LONG")=="1": group+="Prime"
     if line.startswith("case="):
         v=fields(line)
         rows[group,v["case"],arm["arm"]].append(v)
