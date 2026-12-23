@@ -1,0 +1,280 @@
+=== RUN   TestBacklogRun86Synthetic
+=== RUN   TestBacklogRun86Synthetic/2000000
+    zeros3_backlog_run86_test.go:245: mode=1 rows=2000000 buckets=262144 derived_bytes=2097160 build_wall=4.791222ms projected_net_table_extra=1048580
+    zeros3_backlog_run86_test.go:245: mode=2 rows=2000000 buckets=262144 derived_bytes=2097160 build_wall=6.172986ms projected_net_table_extra=1048580
+    zeros3_backlog_run86_test.go:245: mode=3 rows=2000000 buckets=262144 derived_bytes=2097160 build_wall=7.243683ms projected_net_table_extra=1048580
+=== RUN   TestBacklogRun86Synthetic/2000000/hitEvery0
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=0 queries=600000 matched_fp_rows=73 elapsed=68.294378ms cpu=68.293ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=1 queries=600000 matched_fp_rows=73 elapsed=75.276105ms cpu=75.277ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=2 queries=600000 matched_fp_rows=73 elapsed=40.981529ms cpu=40.987ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=3 queries=600000 matched_fp_rows=73 elapsed=25.543093ms cpu=25.535ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=1 queries=600000 matched_fp_rows=73 elapsed=28.133322ms cpu=28.134ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=2 queries=600000 matched_fp_rows=73 elapsed=21.650357ms cpu=21.653ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=3 queries=600000 matched_fp_rows=73 elapsed=20.490457ms cpu=20.493ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=0 queries=600000 matched_fp_rows=73 elapsed=36.134298ms cpu=36.138ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=2 queries=600000 matched_fp_rows=73 elapsed=18.184095ms cpu=18.188ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=3 queries=600000 matched_fp_rows=73 elapsed=18.734055ms cpu=18.739ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=0 queries=600000 matched_fp_rows=73 elapsed=53.649213ms cpu=53.653ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=1 queries=600000 matched_fp_rows=73 elapsed=28.871787ms cpu=28.863ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=0 queries=600000 matched_fp_rows=73 elapsed=28.357601ms cpu=28.359ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=1 queries=600000 matched_fp_rows=73 elapsed=25.413807ms cpu=25.417ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=2 queries=600000 matched_fp_rows=73 elapsed=28.971557ms cpu=28.974ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=3 queries=600000 matched_fp_rows=73 elapsed=19.391899ms cpu=19.395ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=1 queries=600000 matched_fp_rows=73 elapsed=29.21168ms cpu=29.214ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=2 queries=600000 matched_fp_rows=73 elapsed=21.506641ms cpu=21.509ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=3 queries=600000 matched_fp_rows=73 elapsed=19.435385ms cpu=19.436ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=0 queries=600000 matched_fp_rows=73 elapsed=36.249772ms cpu=36.254ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=2 queries=600000 matched_fp_rows=73 elapsed=21.951051ms cpu=21.952ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=3 queries=600000 matched_fp_rows=73 elapsed=21.36748ms cpu=21.369ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=0 queries=600000 matched_fp_rows=73 elapsed=28.087393ms cpu=28.089ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=1 queries=600000 matched_fp_rows=73 elapsed=27.159543ms cpu=27.162ms
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=1 fraction=0.62053
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=2 fraction=0.78735
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=3 fraction=0.84540
+=== RUN   TestBacklogRun86Synthetic/2000000/hitEvery2
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=0 queries=600000 matched_fp_rows=300085 elapsed=475.843584ms cpu=417.525ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=1 queries=600000 matched_fp_rows=300085 elapsed=130.946881ms cpu=130.946ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=2 queries=600000 matched_fp_rows=300085 elapsed=75.85186ms cpu=75.851ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=3 queries=600000 matched_fp_rows=300085 elapsed=57.869324ms cpu=57.871ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=1 queries=600000 matched_fp_rows=300085 elapsed=57.03222ms cpu=57.035ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=2 queries=600000 matched_fp_rows=300085 elapsed=66.176586ms cpu=66.171ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=3 queries=600000 matched_fp_rows=300085 elapsed=58.082221ms cpu=58.084ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=0 queries=600000 matched_fp_rows=300085 elapsed=49.025786ms cpu=49.032ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=2 queries=600000 matched_fp_rows=300085 elapsed=47.783581ms cpu=47.788ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=3 queries=600000 matched_fp_rows=300085 elapsed=56.157069ms cpu=56.148ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=0 queries=600000 matched_fp_rows=300085 elapsed=43.587832ms cpu=43.592ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=1 queries=600000 matched_fp_rows=300085 elapsed=63.831403ms cpu=63.832ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=0 queries=600000 matched_fp_rows=300085 elapsed=34.191386ms cpu=34.2ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=1 queries=600000 matched_fp_rows=300085 elapsed=51.012994ms cpu=51.019ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=2 queries=600000 matched_fp_rows=300085 elapsed=33.257847ms cpu=33.261ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=3 queries=600000 matched_fp_rows=300085 elapsed=25.38267ms cpu=25.384ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=1 queries=600000 matched_fp_rows=300085 elapsed=30.750142ms cpu=30.751ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=2 queries=600000 matched_fp_rows=300085 elapsed=32.030394ms cpu=32.033ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=3 queries=600000 matched_fp_rows=300085 elapsed=41.599226ms cpu=41.602ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=0 queries=600000 matched_fp_rows=300085 elapsed=30.463389ms cpu=30.467ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=2 queries=600000 matched_fp_rows=300085 elapsed=54.389812ms cpu=54.391ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=3 queries=600000 matched_fp_rows=300085 elapsed=42.480897ms cpu=42.482ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=0 queries=600000 matched_fp_rows=300085 elapsed=26.787021ms cpu=26.791ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=1 queries=600000 matched_fp_rows=300085 elapsed=39.871419ms cpu=39.861ms
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=1 fraction=0.30986
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=2 fraction=0.39378
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=3 fraction=0.42294
+=== RUN   TestBacklogRun86Synthetic/2000000/hitEvery1
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=0 queries=600000 matched_fp_rows=600070 elapsed=707.020014ms cpu=566.891ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=1 queries=600000 matched_fp_rows=600070 elapsed=63.833315ms cpu=63.823ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=2 queries=600000 matched_fp_rows=600070 elapsed=63.231042ms cpu=63.231ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=3 queries=600000 matched_fp_rows=600070 elapsed=102.714729ms cpu=102.46ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=1 queries=600000 matched_fp_rows=600070 elapsed=87.888772ms cpu=87.879ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=2 queries=600000 matched_fp_rows=600070 elapsed=66.009079ms cpu=66.013ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=3 queries=600000 matched_fp_rows=600070 elapsed=82.639539ms cpu=82.641ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=0 queries=600000 matched_fp_rows=600070 elapsed=55.053834ms cpu=55.001ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=2 queries=600000 matched_fp_rows=600070 elapsed=93.968289ms cpu=93.969ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=3 queries=600000 matched_fp_rows=600070 elapsed=70.864477ms cpu=70.866ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=0 queries=600000 matched_fp_rows=600070 elapsed=43.727819ms cpu=43.73ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=1 queries=600000 matched_fp_rows=600070 elapsed=82.575412ms cpu=82.562ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=0 queries=600000 matched_fp_rows=600070 elapsed=39.626789ms cpu=39.617ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=1 queries=600000 matched_fp_rows=600070 elapsed=49.14145ms cpu=49.145ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=2 queries=600000 matched_fp_rows=600070 elapsed=34.988088ms cpu=34.99ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=3 queries=600000 matched_fp_rows=600070 elapsed=61.628897ms cpu=61.63ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=1 queries=600000 matched_fp_rows=600070 elapsed=50.003631ms cpu=50.007ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=2 queries=600000 matched_fp_rows=600070 elapsed=72.189687ms cpu=72.181ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=3 queries=600000 matched_fp_rows=600070 elapsed=95.425781ms cpu=95.426ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=0 queries=600000 matched_fp_rows=600070 elapsed=54.72729ms cpu=54.729ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=2 queries=600000 matched_fp_rows=600070 elapsed=54.354078ms cpu=54.147ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=3 queries=600000 matched_fp_rows=600070 elapsed=59.805416ms cpu=59.809ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=0 queries=600000 matched_fp_rows=600070 elapsed=50.923549ms cpu=50.928ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=1 queries=600000 matched_fp_rows=600070 elapsed=71.710617ms cpu=71.684ms
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=1 fraction=0.00000
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=2 fraction=0.00000
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=3 fraction=0.00000
+=== RUN   TestBacklogRun86Synthetic/12000000
+    zeros3_backlog_run86_test.go:245: mode=1 rows=12000000 buckets=2097152 derived_bytes=16777224 build_wall=32.846021ms projected_net_table_extra=8388612
+    zeros3_backlog_run86_test.go:245: mode=2 rows=12000000 buckets=2097152 derived_bytes=16777224 build_wall=45.426296ms projected_net_table_extra=8388612
+    zeros3_backlog_run86_test.go:245: mode=3 rows=12000000 buckets=2097152 derived_bytes=16777224 build_wall=46.145577ms projected_net_table_extra=8388612
+=== RUN   TestBacklogRun86Synthetic/12000000/hitEvery0
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=0 queries=600000 matched_fp_rows=54 elapsed=120.955857ms cpu=120.958ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=1 queries=600000 matched_fp_rows=54 elapsed=60.301135ms cpu=60.291ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=2 queries=600000 matched_fp_rows=54 elapsed=53.864804ms cpu=53.868ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=3 queries=600000 matched_fp_rows=54 elapsed=51.887123ms cpu=51.89ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=1 queries=600000 matched_fp_rows=54 elapsed=66.646162ms cpu=66.65ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=2 queries=600000 matched_fp_rows=54 elapsed=48.394501ms cpu=48.399ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=3 queries=600000 matched_fp_rows=54 elapsed=52.214688ms cpu=52.219ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=0 queries=600000 matched_fp_rows=54 elapsed=113.733811ms cpu=113.725ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=2 queries=600000 matched_fp_rows=54 elapsed=49.905301ms cpu=49.909ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=3 queries=600000 matched_fp_rows=54 elapsed=54.942676ms cpu=54.945ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=0 queries=600000 matched_fp_rows=54 elapsed=138.158759ms cpu=138.026ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=1 queries=600000 matched_fp_rows=54 elapsed=89.617362ms cpu=89.622ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=0 queries=600000 matched_fp_rows=54 elapsed=64.432671ms cpu=64.423ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=1 queries=600000 matched_fp_rows=54 elapsed=56.391733ms cpu=56.396ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=2 queries=600000 matched_fp_rows=54 elapsed=50.65279ms cpu=50.657ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=3 queries=600000 matched_fp_rows=54 elapsed=46.73749ms cpu=46.738ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=1 queries=600000 matched_fp_rows=54 elapsed=49.747374ms cpu=49.748ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=2 queries=600000 matched_fp_rows=54 elapsed=44.480733ms cpu=44.488ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=3 queries=600000 matched_fp_rows=54 elapsed=47.131976ms cpu=47.133ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=0 queries=600000 matched_fp_rows=54 elapsed=64.199658ms cpu=64.203ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=2 queries=600000 matched_fp_rows=54 elapsed=41.09939ms cpu=41.093ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=3 queries=600000 matched_fp_rows=54 elapsed=49.125825ms cpu=49.129ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=0 queries=600000 matched_fp_rows=54 elapsed=669.397552ms cpu=583.02ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=1 queries=600000 matched_fp_rows=54 elapsed=68.530135ms cpu=68.529ms
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=1 fraction=0.70002
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=2 fraction=0.83630
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=3 fraction=0.90049
+=== RUN   TestBacklogRun86Synthetic/12000000/hitEvery2
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=0 queries=600000 matched_fp_rows=300049 elapsed=94.814602ms cpu=94.898ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=1 queries=600000 matched_fp_rows=300049 elapsed=104.376311ms cpu=104.379ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=2 queries=600000 matched_fp_rows=300049 elapsed=89.091474ms cpu=89.095ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=3 queries=600000 matched_fp_rows=300049 elapsed=101.415847ms cpu=101.393ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=1 queries=600000 matched_fp_rows=300049 elapsed=98.986519ms cpu=98.987ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=2 queries=600000 matched_fp_rows=300049 elapsed=90.662925ms cpu=90.666ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=3 queries=600000 matched_fp_rows=300049 elapsed=153.022692ms cpu=153.025ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=0 queries=600000 matched_fp_rows=300049 elapsed=118.45713ms cpu=118.446ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=2 queries=600000 matched_fp_rows=300049 elapsed=92.126625ms cpu=92.129ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=3 queries=600000 matched_fp_rows=300049 elapsed=114.971078ms cpu=114.96ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=0 queries=600000 matched_fp_rows=300049 elapsed=124.099868ms cpu=124.102ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=1 queries=600000 matched_fp_rows=300049 elapsed=104.722068ms cpu=99.303ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=0 queries=600000 matched_fp_rows=300049 elapsed=80.130927ms cpu=80.125ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=1 queries=600000 matched_fp_rows=300049 elapsed=66.383591ms cpu=66.386ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=2 queries=600000 matched_fp_rows=300049 elapsed=61.777112ms cpu=61.782ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=3 queries=600000 matched_fp_rows=300049 elapsed=56.829073ms cpu=56.821ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=1 queries=600000 matched_fp_rows=300049 elapsed=59.982112ms cpu=59.987ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=2 queries=600000 matched_fp_rows=300049 elapsed=60.687939ms cpu=60.691ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=3 queries=600000 matched_fp_rows=300049 elapsed=66.492731ms cpu=66.497ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=0 queries=600000 matched_fp_rows=300049 elapsed=85.199449ms cpu=85.19ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=2 queries=600000 matched_fp_rows=300049 elapsed=73.525912ms cpu=73.526ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=3 queries=600000 matched_fp_rows=300049 elapsed=76.576136ms cpu=76.581ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=0 queries=600000 matched_fp_rows=300049 elapsed=82.450819ms cpu=82.456ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=1 queries=600000 matched_fp_rows=300049 elapsed=74.988866ms cpu=74.993ms
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=1 fraction=0.34926
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=2 fraction=0.41804
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=3 fraction=0.45052
+=== RUN   TestBacklogRun86Synthetic/12000000/hitEvery1
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=0 queries=600000 matched_fp_rows=600053 elapsed=129.955728ms cpu=129.956ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=1 queries=600000 matched_fp_rows=600053 elapsed=697.145976ms cpu=636.898ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=2 queries=600000 matched_fp_rows=600053 elapsed=201.317703ms cpu=201.319ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=3 queries=600000 matched_fp_rows=600053 elapsed=161.458992ms cpu=161.458ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=1 queries=600000 matched_fp_rows=600053 elapsed=145.89632ms cpu=145.896ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=2 queries=600000 matched_fp_rows=600053 elapsed=141.388801ms cpu=141.389ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=3 queries=600000 matched_fp_rows=600053 elapsed=165.823381ms cpu=165.817ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=0 queries=600000 matched_fp_rows=600053 elapsed=150.994386ms cpu=150.979ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=2 queries=600000 matched_fp_rows=600053 elapsed=161.386933ms cpu=161.385ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=3 queries=600000 matched_fp_rows=600053 elapsed=165.180249ms cpu=165.171ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=0 queries=600000 matched_fp_rows=600053 elapsed=182.64055ms cpu=182.639ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=1 queries=600000 matched_fp_rows=600053 elapsed=183.337653ms cpu=183.339ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=0 queries=600000 matched_fp_rows=600053 elapsed=78.062766ms cpu=78.051ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=1 queries=600000 matched_fp_rows=600053 elapsed=78.872778ms cpu=78.874ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=2 queries=600000 matched_fp_rows=600053 elapsed=81.259301ms cpu=81.261ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=3 queries=600000 matched_fp_rows=600053 elapsed=89.942288ms cpu=89.933ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=1 queries=600000 matched_fp_rows=600053 elapsed=84.656348ms cpu=84.658ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=2 queries=600000 matched_fp_rows=600053 elapsed=84.566728ms cpu=84.556ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=3 queries=600000 matched_fp_rows=600053 elapsed=90.614132ms cpu=90.616ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=0 queries=600000 matched_fp_rows=600053 elapsed=68.196333ms cpu=68.199ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=2 queries=600000 matched_fp_rows=600053 elapsed=92.142949ms cpu=92.146ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=3 queries=600000 matched_fp_rows=600053 elapsed=92.377924ms cpu=92.377ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=0 queries=600000 matched_fp_rows=600053 elapsed=74.426177ms cpu=74.429ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=1 queries=600000 matched_fp_rows=600053 elapsed=89.263152ms cpu=89.264ms
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=1 fraction=0.00000
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=2 fraction=0.00000
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=3 fraction=0.00000
+--- PASS: TestBacklogRun86Synthetic (20.21s)
+    --- PASS: TestBacklogRun86Synthetic/2000000 (6.58s)
+        --- PASS: TestBacklogRun86Synthetic/2000000/hitEvery0 (1.19s)
+        --- PASS: TestBacklogRun86Synthetic/2000000/hitEvery2 (2.13s)
+        --- PASS: TestBacklogRun86Synthetic/2000000/hitEvery1 (2.98s)
+    --- PASS: TestBacklogRun86Synthetic/12000000 (13.63s)
+        --- PASS: TestBacklogRun86Synthetic/12000000/hitEvery0 (3.19s)
+        --- PASS: TestBacklogRun86Synthetic/12000000/hitEvery2 (3.09s)
+        --- PASS: TestBacklogRun86Synthetic/12000000/hitEvery1 (5.23s)
+=== RUN   TestBacklogRun86RealNative
+    zeros3_backlog_run86_test.go:335: actual published native pack bytes=29040080 persisted run rows=220000
+    zeros3_backlog_run86_test.go:336: mode=1 rows=220000 buckets=32768 derived_bytes=262152 build_wall=1.394485ms projected_net_table_extra=131076
+    zeros3_backlog_run86_test.go:336: mode=2 rows=220000 buckets=32768 derived_bytes=262152 build_wall=1.429748ms projected_net_table_extra=131076
+    zeros3_backlog_run86_test.go:336: mode=3 rows=220000 buckets=32768 derived_bytes=262152 build_wall=1.482598ms projected_net_table_extra=131076
+=== RUN   TestBacklogRun86RealNative/hitEvery0
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=0 queries=600000 matched_fp_rows=63 elapsed=21.141523ms cpu=21.148ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=1 queries=600000 matched_fp_rows=63 elapsed=12.01045ms cpu=12.009ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=2 queries=600000 matched_fp_rows=63 elapsed=10.048748ms cpu=10.053ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=3 queries=600000 matched_fp_rows=63 elapsed=8.258166ms cpu=8.263ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=1 queries=600000 matched_fp_rows=63 elapsed=11.790167ms cpu=11.793ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=2 queries=600000 matched_fp_rows=63 elapsed=7.791501ms cpu=7.796ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=3 queries=600000 matched_fp_rows=63 elapsed=6.61154ms cpu=6.599ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=0 queries=600000 matched_fp_rows=63 elapsed=16.993161ms cpu=16.995ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=2 queries=600000 matched_fp_rows=63 elapsed=7.158796ms cpu=7.16ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=3 queries=600000 matched_fp_rows=63 elapsed=8.614333ms cpu=8.62ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=0 queries=600000 matched_fp_rows=63 elapsed=17.365223ms cpu=17.368ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=1 queries=600000 matched_fp_rows=63 elapsed=14.244582ms cpu=14.25ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=0 queries=600000 matched_fp_rows=63 elapsed=14.076128ms cpu=14.078ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=1 queries=600000 matched_fp_rows=63 elapsed=13.140846ms cpu=13.143ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=2 queries=600000 matched_fp_rows=63 elapsed=10.425353ms cpu=10.429ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=3 queries=600000 matched_fp_rows=63 elapsed=6.549256ms cpu=6.552ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=1 queries=600000 matched_fp_rows=63 elapsed=11.26145ms cpu=11.265ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=2 queries=600000 matched_fp_rows=63 elapsed=8.332949ms cpu=8.335ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=3 queries=600000 matched_fp_rows=63 elapsed=6.818012ms cpu=6.818ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=0 queries=600000 matched_fp_rows=63 elapsed=12.945892ms cpu=12.95ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=2 queries=600000 matched_fp_rows=63 elapsed=10.063701ms cpu=10.066ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=3 queries=600000 matched_fp_rows=63 elapsed=7.338949ms cpu=7.341ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=0 queries=600000 matched_fp_rows=63 elapsed=12.344934ms cpu=12.345ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=1 queries=600000 matched_fp_rows=63 elapsed=12.974625ms cpu=12.978ms
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=1 fraction=0.65826
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=2 fraction=0.81076
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=3 fraction=0.87283
+=== RUN   TestBacklogRun86RealNative/hitEvery2
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=0 queries=600000 matched_fp_rows=300045 elapsed=13.820332ms cpu=13.821ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=1 queries=600000 matched_fp_rows=300045 elapsed=15.388679ms cpu=15.39ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=2 queries=600000 matched_fp_rows=300045 elapsed=15.904973ms cpu=15.91ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=3 queries=600000 matched_fp_rows=300045 elapsed=13.469092ms cpu=13.47ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=1 queries=600000 matched_fp_rows=300045 elapsed=14.717005ms cpu=14.72ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=2 queries=600000 matched_fp_rows=300045 elapsed=13.616594ms cpu=13.621ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=3 queries=600000 matched_fp_rows=300045 elapsed=11.90446ms cpu=11.907ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=0 queries=600000 matched_fp_rows=300045 elapsed=19.881952ms cpu=19.884ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=2 queries=600000 matched_fp_rows=300045 elapsed=16.663844ms cpu=16.668ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=3 queries=600000 matched_fp_rows=300045 elapsed=12.928125ms cpu=12.93ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=0 queries=600000 matched_fp_rows=300045 elapsed=15.381238ms cpu=15.385ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=1 queries=600000 matched_fp_rows=300045 elapsed=16.096538ms cpu=16.089ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=0 queries=600000 matched_fp_rows=300045 elapsed=13.725337ms cpu=13.725ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=1 queries=600000 matched_fp_rows=300045 elapsed=21.399892ms cpu=21.404ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=2 queries=600000 matched_fp_rows=300045 elapsed=11.856947ms cpu=11.86ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=3 queries=600000 matched_fp_rows=300045 elapsed=12.605067ms cpu=12.608ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=1 queries=600000 matched_fp_rows=300045 elapsed=17.424851ms cpu=17.425ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=2 queries=600000 matched_fp_rows=300045 elapsed=11.826302ms cpu=11.829ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=3 queries=600000 matched_fp_rows=300045 elapsed=14.277751ms cpu=14.282ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=0 queries=600000 matched_fp_rows=300045 elapsed=13.855905ms cpu=13.859ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=2 queries=600000 matched_fp_rows=300045 elapsed=12.25002ms cpu=12.253ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=3 queries=600000 matched_fp_rows=300045 elapsed=11.893061ms cpu=11.898ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=0 queries=600000 matched_fp_rows=300045 elapsed=16.734169ms cpu=16.739ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=1 queries=600000 matched_fp_rows=300045 elapsed=17.181844ms cpu=17.185ms
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=1 fraction=0.32932
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=2 fraction=0.40582
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=3 fraction=0.43683
+=== RUN   TestBacklogRun86RealNative/hitEvery1
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=0 queries=600000 matched_fp_rows=600024 elapsed=16.710043ms cpu=16.71ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=1 queries=600000 matched_fp_rows=600024 elapsed=21.148772ms cpu=21.152ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=2 queries=600000 matched_fp_rows=600024 elapsed=20.29207ms cpu=20.292ms
+    zeros3_backlog_run86_test.go:177: scalar trial=0 mode=3 queries=600000 matched_fp_rows=600024 elapsed=19.077336ms cpu=19.08ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=1 queries=600000 matched_fp_rows=600024 elapsed=19.761598ms cpu=19.766ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=2 queries=600000 matched_fp_rows=600024 elapsed=19.879527ms cpu=19.883ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=3 queries=600000 matched_fp_rows=600024 elapsed=20.954129ms cpu=20.958ms
+    zeros3_backlog_run86_test.go:177: scalar trial=1 mode=0 queries=600000 matched_fp_rows=600024 elapsed=16.422098ms cpu=16.426ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=2 queries=600000 matched_fp_rows=600024 elapsed=24.718071ms cpu=24.722ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=3 queries=600000 matched_fp_rows=600024 elapsed=27.979053ms cpu=27.982ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=0 queries=600000 matched_fp_rows=600024 elapsed=16.66166ms cpu=16.665ms
+    zeros3_backlog_run86_test.go:177: scalar trial=2 mode=1 queries=600000 matched_fp_rows=600024 elapsed=21.15309ms cpu=21.158ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=0 queries=600000 matched_fp_rows=600024 elapsed=26.028424ms cpu=26.031ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=1 queries=600000 matched_fp_rows=600024 elapsed=18.920049ms cpu=18.924ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=2 queries=600000 matched_fp_rows=600024 elapsed=16.830494ms cpu=16.834ms
+    zeros3_backlog_run86_test.go:221: batch trial=0 mode=3 queries=600000 matched_fp_rows=600024 elapsed=21.532021ms cpu=21.538ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=1 queries=600000 matched_fp_rows=600024 elapsed=18.733016ms cpu=18.739ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=2 queries=600000 matched_fp_rows=600024 elapsed=22.741176ms cpu=22.75ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=3 queries=600000 matched_fp_rows=600024 elapsed=27.992824ms cpu=27.998ms
+    zeros3_backlog_run86_test.go:221: batch trial=1 mode=0 queries=600000 matched_fp_rows=600024 elapsed=14.432434ms cpu=14.424ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=2 queries=600000 matched_fp_rows=600024 elapsed=17.558704ms cpu=17.563ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=3 queries=600000 matched_fp_rows=600024 elapsed=19.185148ms cpu=19.192ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=0 queries=600000 matched_fp_rows=600024 elapsed=19.580556ms cpu=19.585ms
+    zeros3_backlog_run86_test.go:221: batch trial=2 mode=1 queries=600000 matched_fp_rows=600024 elapsed=24.533832ms cpu=24.533ms
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=1 fraction=0.00000
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=2 fraction=0.00000
+    zeros3_backlog_run86_test.go:238: observed mask skips mode=3 fraction=0.00000
+--- PASS: TestBacklogRun86RealNative (3.01s)
+    --- PASS: TestBacklogRun86RealNative/hitEvery0 (1.22s)
+    --- PASS: TestBacklogRun86RealNative/hitEvery2 (0.57s)
+    --- PASS: TestBacklogRun86RealNative/hitEvery1 (0.69s)
+PASS

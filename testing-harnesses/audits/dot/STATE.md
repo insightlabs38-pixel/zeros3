@@ -157,3 +157,5 @@
 - Independent 084 [ingest advisory features](backlog-resolution/084-ingest-advisory-feature-economics/README.md) held DF128-I1: exact bridge scanner, native owned loose/pack commit/reread/deep verify and actual paired large objects. Eager work raises PUT CPU, break-even depends on subsequent optimizer use and feature entry budget. No new format or default; preserve code and full receipts. Accepted count unchanged.
 
 - Independent 085 [native locator merge table](backlog-resolution/085-native-locator-merge-table/README.md) held D63-P: actual 8 native packs, 2M verified physical rows, exact model/lookup output but inline 198→339ms versus 121ms synthetic gain and linear 206ms real. Both candidate mechanisms preserved; no native acceptance or cumulative work.
+
+- Independent 086 [derived locator negative headers](backlog-resolution/086-persisted-locator-negative-header/README.md) held D63-B: four exact native-mask representations, real persisted run plus 2M/12M controlled spans; substantial negative-heavy advantages but positive regression and resident budget. No default, no cumulative, retained experiment.
