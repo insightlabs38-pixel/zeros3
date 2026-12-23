@@ -1,0 +1,36 @@
+=== RUN   TestBacklogCLR112
+=== RUN   TestBacklogCLR112/newtonsoft.json-13.0.2-newtonsoft.json-13.0.3
+    zeros3_backlog_clr112_test.go:282: canonical raw=705296 stream=912653 meta=1315 groups=268 CPU=159.423ms wall=145.437391ms stream_sha=2327a7258609f551dc27d13baa67232662481ad87ee65de7dbee56c5e6c35a3e
+    zeros3_backlog_clr112_test.go:282: canonical raw=705296 stream=912659 meta=1315 groups=268 CPU=162.673ms wall=146.584361ms stream_sha=f5c804f6f17ce22d473c82d46514c29c8523a83e6f67a9567d2608e26815b7ee
+    zeros3_backlog_clr112_test.go:283: native delta base=705296 target=705296 envelope=21099 published=16719 CPU=126.059ms wall=120.438812ms
+    zeros3_backlog_clr112_test.go:284: native delta base=912653 target=912659 envelope=2195 published=2135 CPU=31.481ms wall=29.636521ms
+    zeros3_backlog_clr112_test.go:287: arm=raw pack=266572 allocated=270336 recipe=463 total=267035 unique=12 CPU=129.308ms wall=125.773994ms
+    zeros3_backlog_clr112_test.go:291: arm=stored-stream pack=276101 allocated=278528 recipe=534 total=276635 unique=12 CPU=120.021ms wall=114.725891ms
+    zeros3_backlog_clr112_test.go:295: arm=derived-stream pack=253142 allocated=253952 recipe=597 total=253739 unique=14 CPU=113.5ms wall=108.817465ms
+    zeros3_backlog_clr112_test.go:296: canonical raw=705296 stream=912653 meta=1315 groups=268 CPU=253.972ms wall=214.457526ms stream_sha=2327a7258609f551dc27d13baa67232662481ad87ee65de7dbee56c5e6c35a3e
+    zeros3_backlog_clr112_test.go:307: pair=newtonsoft.json-13.0.2,newtonsoft.json-13.0.3 raw_total=267035 stored_stream_total=276635 derived_total=253739 extra_derivation_cpu=253.972ms raw_sha=9e7ee62a4aecdb5cacbc648894c36d9d073748a7cd11f6a2d1bce83d368d652f target_sha=8c1dd5c184b4e2e7ead06971ff3ebcb46783be972292d1deb1061744369b4d80
+=== RUN   TestBacklogCLR112/newtonsoft.json-13.0.3-newtonsoft.json-13.0.4
+    zeros3_backlog_clr112_test.go:282: canonical raw=705296 stream=912659 meta=1315 groups=268 CPU=176.599ms wall=155.004843ms stream_sha=f5c804f6f17ce22d473c82d46514c29c8523a83e6f67a9567d2608e26815b7ee
+    zeros3_backlog_clr112_test.go:282: canonical raw=717736 stream=930258 meta=1322 groups=271 CPU=166.285ms wall=153.27098ms stream_sha=113f470bafedffd76670683cdfd763f9fc43cb8504a804ecc0f339b2ce6f342e
+    zeros3_backlog_clr112_test.go:283: native delta base=705296 target=717736 envelope=147163 published=126382 CPU=205.47ms wall=197.038406ms
+    zeros3_backlog_clr112_test.go:284: native delta base=912659 target=930258 envelope=39513 published=36192 CPU=696.764ms wall=646.758522ms
+    zeros3_backlog_clr112_test.go:287: arm=raw pack=376406 allocated=376832 recipe=559 total=376965 unique=15 CPU=134.686ms wall=128.45062ms
+    zeros3_backlog_clr112_test.go:291: arm=stored-stream pack=310253 allocated=311296 recipe=567 total=310820 unique=13 CPU=141.383ms wall=134.742896ms
+    zeros3_backlog_clr112_test.go:295: arm=derived-stream pack=287242 allocated=290816 recipe=630 total=287872 unique=15 CPU=113.932ms wall=107.393286ms
+    zeros3_backlog_clr112_test.go:296: canonical raw=705296 stream=912659 meta=1315 groups=268 CPU=171.672ms wall=158.535249ms stream_sha=f5c804f6f17ce22d473c82d46514c29c8523a83e6f67a9567d2608e26815b7ee
+    zeros3_backlog_clr112_test.go:307: pair=newtonsoft.json-13.0.3,newtonsoft.json-13.0.4 raw_total=376965 stored_stream_total=310820 derived_total=287872 extra_derivation_cpu=171.672ms raw_sha=8c1dd5c184b4e2e7ead06971ff3ebcb46783be972292d1deb1061744369b4d80 target_sha=12246aa5e14245cbd1a0b8794851defd46e6d782c60eb650ba5aa90ef8447eee
+=== RUN   TestBacklogCLR112/system.text.json-8.0.5-system.text.json-8.0.6
+    zeros3_backlog_clr112_test.go:282: canonical raw=580360 stream=736966 meta=1152 groups=152 CPU=128.078ms wall=115.674124ms stream_sha=f03032b70f814f3b30a934ed48c46adcdb396d69739ee00c83db181b37d3e7c3
+    zeros3_backlog_clr112_test.go:282: canonical raw=580408 stream=737006 meta=1151 groups=152 CPU=133.038ms wall=124.083926ms stream_sha=2660d028c9cf5081cecaef217a78072dc9788b1c0a232b8b4edd040ee74ddfbd
+    zeros3_backlog_clr112_test.go:283: native delta base=580360 target=580408 envelope=10012 published=8659 CPU=34.495ms wall=32.981157ms
+    zeros3_backlog_clr112_test.go:284: native delta base=736966 target=737006 envelope=5124 published=4856 CPU=38.285ms wall=34.869562ms
+    zeros3_backlog_clr112_test.go:287: arm=raw pack=206864 allocated=208896 recipe=302 total=207166 unique=7 CPU=85.592ms wall=83.270064ms
+    zeros3_backlog_clr112_test.go:291: arm=stored-stream pack=219988 allocated=221184 recipe=470 total=220458 unique=10 CPU=112.149ms wall=110.411048ms
+    zeros3_backlog_clr112_test.go:295: arm=derived-stream pack=204045 allocated=204800 recipe=437 total=204482 unique=9 CPU=400.086ms wall=328.069877ms
+    zeros3_backlog_clr112_test.go:296: canonical raw=580360 stream=736966 meta=1152 groups=152 CPU=610.197ms wall=542.673254ms stream_sha=f03032b70f814f3b30a934ed48c46adcdb396d69739ee00c83db181b37d3e7c3
+    zeros3_backlog_clr112_test.go:307: pair=system.text.json-8.0.5,system.text.json-8.0.6 raw_total=207166 stored_stream_total=220458 derived_total=204482 extra_derivation_cpu=610.197ms raw_sha=eb5439bd29d68d04730a85b22cf8ec4fe62256457e9da7680ccb9979fc273fce target_sha=34d351d2370926d0867812457d4b548b90b55d8513ce4ee1e0e3d42f6113eab8
+--- PASS: TestBacklogCLR112 (6.26s)
+    --- PASS: TestBacklogCLR112/newtonsoft.json-13.0.2-newtonsoft.json-13.0.3 (2.03s)
+    --- PASS: TestBacklogCLR112/newtonsoft.json-13.0.3-newtonsoft.json-13.0.4 (2.33s)
+    --- PASS: TestBacklogCLR112/system.text.json-8.0.5-system.text.json-8.0.6 (1.90s)
+PASS
