@@ -1,0 +1,46 @@
+=== RUN   TestBacklogProt231Prospective
+    zeros3_backlog_prot231_test.go:215: epoch=T0 policy=baseline packs=21 roots=640 upgraded=0 unused=0 spent=0 scope=2 trials=28 mean_lost=0.000 worst=0 mean_bytes=0 worst_bytes=0
+    zeros3_backlog_prot231_test.go:215: epoch=T0 policy=baseline packs=21 roots=640 upgraded=0 unused=0 spent=0 scope=3 trials=56 mean_lost=338.214 worst=609 mean_bytes=12040485 worst_bytes=21544960
+    zeros3_backlog_prot231_test.go:215: epoch=T0 policy=baseline packs=21 roots=640 upgraded=0 unused=0 spent=0 scope=4 trials=70 mean_lost=581.000 worst=640 mean_bytes=23717829 worst_bytes=28508160
+    zeros3_backlog_prot231_test.go:215: epoch=T0 policy=count packs=21 roots=640 upgraded=6 unused=0 spent=1720320 scope=2 trials=28 mean_lost=0.000 worst=0 mean_bytes=0 worst_bytes=0
+    zeros3_backlog_prot231_test.go:215: epoch=T0 policy=count packs=21 roots=640 upgraded=6 unused=0 spent=1720320 scope=3 trials=56 mean_lost=175.357 worst=325 mean_bytes=8923429 worst_bytes=15892480
+    zeros3_backlog_prot231_test.go:215: epoch=T0 policy=count packs=21 roots=640 upgraded=6 unused=0 spent=1720320 scope=4 trials=70 mean_lost=522.429 worst=634 mean_bytes=21832265 worst_bytes=27176960
+    zeros3_backlog_prot231_test.go:215: epoch=T0 policy=bytes packs=21 roots=640 upgraded=6 unused=0 spent=1720320 scope=2 trials=28 mean_lost=0.000 worst=0 mean_bytes=0 worst_bytes=0
+    zeros3_backlog_prot231_test.go:215: epoch=T0 policy=bytes packs=21 roots=640 upgraded=6 unused=0 spent=1720320 scope=3 trials=56 mean_lost=192.643 worst=302 mean_bytes=8994231 worst_bytes=14467072
+    zeros3_backlog_prot231_test.go:215: epoch=T0 policy=bytes packs=21 roots=640 upgraded=6 unused=0 spent=1720320 scope=4 trials=70 mean_lost=529.029 worst=634 mean_bytes=21859299 worst_bytes=27176960
+    zeros3_backlog_prot231_test.go:215: epoch=prune policy=baseline packs=21 roots=480 upgraded=0 unused=0 spent=0 scope=2 trials=28 mean_lost=0.000 worst=0 mean_bytes=0 worst_bytes=0
+    zeros3_backlog_prot231_test.go:215: epoch=prune policy=baseline packs=21 roots=480 upgraded=0 unused=0 spent=0 scope=3 trials=56 mean_lost=259.143 worst=456 mean_bytes=9162606 worst_bytes=15413248
+    zeros3_backlog_prot231_test.go:215: epoch=prune policy=baseline packs=21 roots=480 upgraded=0 unused=0 spent=0 scope=4 trials=70 mean_lost=439.400 worst=480 mean_bytes=17877285 worst_bytes=21381120
+    zeros3_backlog_prot231_test.go:215: epoch=prune policy=frozen-count packs=21 roots=480 upgraded=6 unused=1 spent=1720320 scope=2 trials=28 mean_lost=0.000 worst=0 mean_bytes=0 worst_bytes=0
+    zeros3_backlog_prot231_test.go:215: epoch=prune policy=frozen-count packs=21 roots=480 upgraded=6 unused=1 spent=1720320 scope=3 trials=56 mean_lost=146.500 worst=246 mean_bytes=7557120 worst_bytes=12656640
+    zeros3_backlog_prot231_test.go:215: epoch=prune policy=frozen-count packs=21 roots=480 upgraded=6 unused=1 spent=1720320 scope=4 trials=70 mean_lost=402.657 worst=477 mean_bytes=16977920 worst_bytes=21045248
+    zeros3_backlog_prot231_test.go:215: epoch=prune policy=frozen-bytes packs=21 roots=480 upgraded=6 unused=2 spent=1720320 scope=2 trials=28 mean_lost=0.000 worst=0 mean_bytes=0 worst_bytes=0
+    zeros3_backlog_prot231_test.go:215: epoch=prune policy=frozen-bytes packs=21 roots=480 upgraded=6 unused=2 spent=1720320 scope=3 trials=56 mean_lost=160.071 worst=246 mean_bytes=7612709 worst_bytes=12656640
+    zeros3_backlog_prot231_test.go:215: epoch=prune policy=frozen-bytes packs=21 roots=480 upgraded=6 unused=2 spent=1720320 scope=4 trials=70 mean_lost=407.514 worst=477 mean_bytes=16997815 worst_bytes=21045248
+    zeros3_backlog_prot231_test.go:215: epoch=prune policy=refit-count packs=21 roots=480 upgraded=6 unused=0 spent=1720320 scope=2 trials=28 mean_lost=0.000 worst=0 mean_bytes=0 worst_bytes=0
+    zeros3_backlog_prot231_test.go:215: epoch=prune policy=refit-count packs=21 roots=480 upgraded=6 unused=0 spent=1720320 scope=3 trials=56 mean_lost=134.714 worst=228 mean_bytes=6931017 worst_bytes=11288576
+    zeros3_backlog_prot231_test.go:215: epoch=prune policy=refit-count packs=21 roots=480 upgraded=6 unused=0 spent=1720320 scope=4 trials=70 mean_lost=394.514 worst=477 mean_bytes=16528530 worst_bytes=21045248
+    zeros3_backlog_prot231_test.go:215: epoch=prune policy=refit-bytes packs=21 roots=480 upgraded=6 unused=0 spent=1720320 scope=2 trials=28 mean_lost=0.000 worst=0 mean_bytes=0 worst_bytes=0
+    zeros3_backlog_prot231_test.go:215: epoch=prune policy=refit-bytes packs=21 roots=480 upgraded=6 unused=0 spent=1720320 scope=3 trials=56 mean_lost=137.714 worst=228 mean_bytes=6411703 worst_bytes=11288576
+    zeros3_backlog_prot231_test.go:215: epoch=prune policy=refit-bytes packs=21 roots=480 upgraded=6 unused=0 spent=1720320 scope=4 trials=70 mean_lost=394.400 worst=477 mean_bytes=16213723 worst_bytes=20398080
+    zeros3_backlog_prot231_test.go:274: epoch=prune objective=count reclassifications=2 source_pack_bytes_touched=2657672 modeled_added_parity_bytes=339968
+    zeros3_backlog_prot231_test.go:274: epoch=prune objective=bytes reclassifications=4 source_pack_bytes_touched=5315936 modeled_added_parity_bytes=679936
+    zeros3_backlog_prot231_test.go:215: epoch=snapshot-delete policy=baseline packs=21 roots=320 upgraded=0 unused=0 spent=0 scope=2 trials=28 mean_lost=0.000 worst=0 mean_bytes=0 worst_bytes=0
+    zeros3_backlog_prot231_test.go:215: epoch=snapshot-delete policy=baseline packs=21 roots=320 upgraded=0 unused=0 spent=0 scope=3 trials=56 mean_lost=174.393 worst=304 mean_bytes=6041893 worst_bytes=10276864
+    zeros3_backlog_prot231_test.go:215: epoch=snapshot-delete policy=baseline packs=21 roots=320 upgraded=0 unused=0 spent=0 scope=4 trials=70 mean_lost=293.771 worst=320 mean_bytes=11872315 worst_bytes=14254080
+    zeros3_backlog_prot231_test.go:215: epoch=snapshot-delete policy=frozen-count packs=21 roots=320 upgraded=6 unused=1 spent=1720320 scope=2 trials=28 mean_lost=0.000 worst=0 mean_bytes=0 worst_bytes=0
+    zeros3_backlog_prot231_test.go:215: epoch=snapshot-delete policy=frozen-count packs=21 roots=320 upgraded=6 unused=1 spent=1720320 scope=3 trials=56 mean_lost=93.571 worst=164 mean_bytes=4774766 worst_bytes=8437760
+    zeros3_backlog_prot231_test.go:215: epoch=snapshot-delete policy=frozen-count packs=21 roots=320 upgraded=6 unused=1 spent=1720320 scope=4 trials=70 mean_lost=268.143 worst=317 mean_bytes=11129417 worst_bytes=13918208
+    zeros3_backlog_prot231_test.go:215: epoch=snapshot-delete policy=frozen-bytes packs=21 roots=320 upgraded=6 unused=2 spent=1720320 scope=2 trials=28 mean_lost=0.000 worst=0 mean_bytes=0 worst_bytes=0
+    zeros3_backlog_prot231_test.go:215: epoch=snapshot-delete policy=frozen-bytes packs=21 roots=320 upgraded=6 unused=2 spent=1720320 scope=3 trials=56 mean_lost=102.786 worst=164 mean_bytes=4812507 worst_bytes=8437760
+    zeros3_backlog_prot231_test.go:215: epoch=snapshot-delete policy=frozen-bytes packs=21 roots=320 upgraded=6 unused=2 spent=1720320 scope=4 trials=70 mean_lost=271.343 worst=318 mean_bytes=11142524 worst_bytes=13918208
+    zeros3_backlog_prot231_test.go:215: epoch=snapshot-delete policy=refit-count packs=21 roots=320 upgraded=6 unused=0 spent=1720320 scope=2 trials=28 mean_lost=0.000 worst=0 mean_bytes=0 worst_bytes=0
+    zeros3_backlog_prot231_test.go:215: epoch=snapshot-delete policy=refit-count packs=21 roots=320 upgraded=6 unused=0 spent=1720320 scope=3 trials=56 mean_lost=76.214 worst=179 mean_bytes=3940937 worst_bytes=8822784
+    zeros3_backlog_prot231_test.go:215: epoch=snapshot-delete policy=refit-count packs=21 roots=320 upgraded=6 unused=0 spent=1720320 scope=4 trials=70 mean_lost=257.743 worst=320 mean_bytes=10587575 worst_bytes=14254080
+    zeros3_backlog_prot231_test.go:215: epoch=snapshot-delete policy=refit-bytes packs=21 roots=320 upgraded=6 unused=0 spent=1789952 scope=2 trials=28 mean_lost=0.000 worst=0 mean_bytes=0 worst_bytes=0
+    zeros3_backlog_prot231_test.go:215: epoch=snapshot-delete policy=refit-bytes packs=21 roots=320 upgraded=6 unused=0 spent=1789952 scope=3 trials=56 mean_lost=143.786 worst=289 mean_bytes=3108279 worst_bytes=7397376
+    zeros3_backlog_prot231_test.go:215: epoch=snapshot-delete policy=refit-bytes packs=21 roots=320 upgraded=6 unused=0 spent=1789952 scope=4 trials=70 mean_lost=283.971 worst=320 mean_bytes=10010858 worst_bytes=14254080
+    zeros3_backlog_prot231_test.go:274: epoch=snapshot-delete objective=count reclassifications=4 source_pack_bytes_touched=5318844 modeled_added_parity_bytes=679936
+    zeros3_backlog_prot231_test.go:274: epoch=snapshot-delete objective=bytes reclassifications=8 source_pack_bytes_touched=10362149 modeled_added_parity_bytes=1359872
+--- PASS: TestBacklogProt231Prospective (0.46s)
+PASS
