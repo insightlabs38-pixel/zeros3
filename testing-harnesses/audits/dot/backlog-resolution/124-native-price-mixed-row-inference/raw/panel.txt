@@ -1,0 +1,49 @@
+=== RUN   TestBacklogRows124
+=== RUN   TestBacklogRows124/liblas-autzen-control-28.bin
+    zeros3_backlog_rows124_test.go:150: small control: raw fallback by geometry
+=== RUN   TestBacklogRows124/pdal-autzen-real-dev-34.bin
+    zeros3_backlog_rows124_test.go:150: stride=34 fields=[6 4 4 2 4 8 6] validation_raw=25313 plane=18230 fields=12559 auto=native-price-fields analysis_cpu=1.607942s analysis_wall=1.56567612s
+    zeros3_backlog_rows124_test.go:150: mode=raw stride=0 fields=[] decoded=4080000 pack=1607951 recipe=4329 total=1612280 numeric=0 static=63 records=63 encodeCPU=521.092ms encodeWall=512.4701ms rangeCPU=11.426ms rangeWall=11.090112ms fetched=826105 SHA=33476d67e89de18cca1bc7b29f4c125095e68a5af683bccc3a7ac02ff96b6ac4
+    zeros3_backlog_rows124_test.go:150: mode=native-price-fields stride=34 fields=[6 4 4 2 4 8 6] decoded=4080000 pack=804452 recipe=16432 total=820884 numeric=315 static=58 records=441 encodeCPU=1.056197s encodeWall=989.342504ms rangeCPU=17.273ms rangeWall=16.071531ms fetched=397425 SHA=33476d67e89de18cca1bc7b29f4c125095e68a5af683bccc3a7ac02ff96b6ac4
+=== RUN   TestBacklogRows124/pdal-autzen-real-hold-34.bin
+    zeros3_backlog_rows124_test.go:150: stride=34 fields=[8 4 3 1 4 8 6] validation_raw=24322 plane=18907 fields=13369 auto=native-price-fields analysis_cpu=934.541ms analysis_wall=926.724197ms
+    zeros3_backlog_rows124_test.go:150: mode=raw stride=0 fields=[] decoded=4080000 pack=1522625 recipe=4329 total=1526954 numeric=0 static=63 records=63 encodeCPU=500.641ms encodeWall=495.921817ms rangeCPU=17.8ms rangeWall=15.742317ms fetched=782869 SHA=045f1030e856e97985305bebe82e6a9c06ca6c1c4147e39242b7b04023d4feaa
+    zeros3_backlog_rows124_test.go:150: mode=native-price-fields stride=34 fields=[8 4 3 1 4 8 6] decoded=4080000 pack=784749 recipe=16432 total=801181 numeric=250 static=124 records=441 encodeCPU=1.181126s encodeWall=1.115659646s rangeCPU=13.564ms rangeWall=11.263695ms fetched=391868 SHA=045f1030e856e97985305bebe82e6a9c06ca6c1c4147e39242b7b04023d4feaa
+=== RUN   TestBacklogRows124/pdal-color-control-34.bin
+    zeros3_backlog_rows124_test.go:150: small control: raw fallback by geometry
+=== RUN   TestBacklogRows124/pdal-liblas-test-real-dev-28.bin
+    zeros3_backlog_rows124_test.go:150: stride=28 fields=[12 2 6 8] validation_raw=27977 plane=17864 fields=13307 auto=native-price-fields analysis_cpu=915.303ms analysis_wall=901.183948ms
+    zeros3_backlog_rows124_test.go:150: mode=raw stride=0 fields=[] decoded=3360000 pack=1442022 recipe=3581 total=1445603 numeric=0 static=52 records=52 encodeCPU=370.928ms encodeWall=364.932064ms rangeCPU=9.356ms rangeWall=8.667615ms fetched=899077 SHA=f91bd96f557e0a579c4292338fed4212e7c70b6ec23b85edb8a425576acd5781
+    zeros3_backlog_rows124_test.go:150: mode=native-price-fields stride=28 fields=[12 2 6 8] decoded=3360000 pack=673064 recipe=8577 total=681641 numeric=155 static=51 records=208 encodeCPU=981.83ms encodeWall=884.701158ms rangeCPU=12.513ms rangeWall=9.713508ms fetched=414568 SHA=f91bd96f557e0a579c4292338fed4212e7c70b6ec23b85edb8a425576acd5781
+=== RUN   TestBacklogRows124/pdal-liblas-test-real-hold-28.bin
+    zeros3_backlog_rows124_test.go:150: stride=28 fields=[4 12 4 8] validation_raw=27511 plane=19300 fields=15245 auto=native-price-fields analysis_cpu=1.017469s analysis_wall=1.002344816s
+    zeros3_backlog_rows124_test.go:150: mode=raw stride=0 fields=[] decoded=3360000 pack=1387845 recipe=3581 total=1391426 numeric=1 static=51 records=52 encodeCPU=390.622ms encodeWall=383.820906ms rangeCPU=9.691ms rangeWall=9.631452ms fetched=863125 SHA=ee0d853f4a8194758a1de6a868c263f0546f2f53d8f94159887c7640bad9c232
+    zeros3_backlog_rows124_test.go:150: mode=native-price-fields stride=28 fields=[4 12 4 8] decoded=3360000 pack=736991 recipe=8577 total=745568 numeric=194 static=12 records=208 encodeCPU=961.154ms encodeWall=936.308222ms rangeCPU=16.268ms rangeWall=14.257815ms fetched=452702 SHA=ee0d853f4a8194758a1de6a868c263f0546f2f53d8f94159887c7640bad9c232
+=== RUN   TestBacklogRows124/pdal-utm-control-34.bin
+    zeros3_backlog_rows124_test.go:150: small control: raw fallback by geometry
+=== RUN   TestBacklogRows124/ersst-sst-hold-4-180.bin
+    zeros3_backlog_rows124_test.go:165: stride=4 fields=[2 1 1] validation_raw=29767 plane=31264 fields=29138 auto=raw analysis_cpu=122.476ms analysis_wall=118.974912ms
+    zeros3_backlog_rows124_test.go:165: mode=raw stride=0 fields=[] decoded=1048576 pack=472917 recipe=1132 total=474049 numeric=16 static=0 records=16 encodeCPU=60.775ms encodeWall=58.857287ms rangeCPU=8.422ms rangeWall=7.395562ms fetched=947420 SHA=4e14022baf6dab5432d9419fbd473c39845e69b2b68be50b6d810e62d00e3321
+    zeros3_backlog_rows124_test.go:165: mode=native-price-fields stride=4 fields=[2 1 1] decoded=1048576 pack=459741 recipe=2159 total=461900 numeric=16 static=32 records=48 encodeCPU=241.407ms encodeWall=238.86135ms rangeCPU=24.603ms rangeWall=22.533575ms fetched=915768 SHA=4e14022baf6dab5432d9419fbd473c39845e69b2b68be50b6d810e62d00e3321
+=== RUN   TestBacklogRows124/charset_normalizer-3.5.2-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+    zeros3_backlog_rows124_test.go:165: unstable strides=13/4: raw
+    zeros3_backlog_rows124_test.go:165: mode=raw stride=0 fields=[] decoded=271105 pack=269825 recipe=383 total=270208 numeric=0 static=1 records=5 encodeCPU=8.094ms encodeWall=5.398352ms rangeCPU=2.959ms rangeWall=2.943707ms fetched=1864564 SHA=8a893cc101149f80a653f82062ebc95b34525a2614382e1da5458fe7c6997249
+=== RUN   TestBacklogRows124/6a8f18084021014b79f5b379c56c77554baa746e.go.txt
+    zeros3_backlog_rows124_test.go:165: unstable strides=4/7: raw
+    zeros3_backlog_rows124_test.go:165: mode=raw stride=0 fields=[] decoded=1048576 pack=317236 recipe=1132 total=318368 numeric=0 static=16 records=16 encodeCPU=174.798ms encodeWall=169.996055ms rangeCPU=13.445ms rangeWall=13.344153ms fetched=629779 SHA=a32e5391d7670a2e5cd8b5dff074deb4944d2acd26ecff5609529a0fca5cc9e3
+=== RUN   TestBacklogRows124/uniform-control
+    zeros3_backlog_rows124_test.go:174: unstable strides=5/4: raw
+    zeros3_backlog_rows124_test.go:174: mode=raw stride=0 fields=[] decoded=1048576 pack=1049744 recipe=1132 total=1050876 numeric=0 static=0 records=16 encodeCPU=7.092ms encodeWall=4.959158ms rangeCPU=6.63ms rangeWall=5.350285ms fetched=2097664 SHA=48bbf50dc60aed713c767e56597053ef9fe6947cd8d4017b7089ac74fdf02112
+--- PASS: TestBacklogRows124 (11.37s)
+    --- PASS: TestBacklogRows124/liblas-autzen-control-28.bin (0.00s)
+    --- PASS: TestBacklogRows124/pdal-autzen-real-dev-34.bin (3.22s)
+    --- PASS: TestBacklogRows124/pdal-autzen-real-hold-34.bin (2.68s)
+    --- PASS: TestBacklogRows124/pdal-color-control-34.bin (0.00s)
+    --- PASS: TestBacklogRows124/pdal-liblas-test-real-dev-28.bin (2.27s)
+    --- PASS: TestBacklogRows124/pdal-liblas-test-real-hold-28.bin (2.44s)
+    --- PASS: TestBacklogRows124/pdal-utm-control-34.bin (0.00s)
+    --- PASS: TestBacklogRows124/ersst-sst-hold-4-180.bin (0.49s)
+    --- PASS: TestBacklogRows124/charset_normalizer-3.5.2-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (0.02s)
+    --- PASS: TestBacklogRows124/6a8f18084021014b79f5b379c56c77554baa746e.go.txt (0.23s)
+    --- PASS: TestBacklogRows124/uniform-control (0.03s)
+PASS
