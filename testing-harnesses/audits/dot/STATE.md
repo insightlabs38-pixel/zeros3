@@ -401,3 +401,5 @@
 - Independent 204 [native inflater column-codec confirmation](backlog-resolution/204-native-inflater-journal-column-economics/README.md) held negative: exact native bounded DEFLATE and reconstructed CRC, reused scratch still2.0–2.47x native decode wall; preserve 201/203 code for archival research. 70 accepted count unchanged. No cumulative.
 
 - Independent 206 [native exact tensor layout selection](backlog-resolution/206-native-kv-selective-layout/README.md) held: six real numerical-data reshapes, native exact selected ranges, 1/4/16x coalescing tradeoffs, layer/head/tile-shape frontier. Reopen/deep all pass, no format or model claim. 70 accepted count unchanged. No cumulative.
+
+- Independent 205 [streamed compressed pack digest](backlog-resolution/205-stream-compressed-pack-digest/README.md) held: exact native published pack bytes/ID, compressed Finish substantial gain, comp-enabled all-raw +38% CPU. Selective before-first-submission variant next; no accepted count change (70). No cumulative.
