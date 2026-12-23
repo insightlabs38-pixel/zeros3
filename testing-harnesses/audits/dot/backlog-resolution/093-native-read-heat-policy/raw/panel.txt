@@ -1,0 +1,147 @@
+=== RUN   TestBacklogHeat93
+    zeros3_backlog_heat93_test.go:301: object=versions/00.gz form=2 bytes=1612805
+    zeros3_backlog_heat93_test.go:302: direct key=versions/00.gz bytes=1612805 wall=301.961819ms cpu=554.357ms
+    zeros3_backlog_heat93_test.go:302: direct key=versions/00.gz bytes=1612805 wall=289.606018ms cpu=518.144ms
+    zeros3_backlog_heat93_test.go:302: direct key=versions/00.gz bytes=1612805 wall=302.777039ms cpu=548.13ms
+    zeros3_backlog_heat93_test.go:301: object=versions/01.gz form=2 bytes=1630994
+    zeros3_backlog_heat93_test.go:302: direct key=versions/01.gz bytes=1630994 wall=536.628058ms cpu=1.055501s
+    zeros3_backlog_heat93_test.go:302: direct key=versions/01.gz bytes=1630994 wall=297.989255ms cpu=544.861ms
+    zeros3_backlog_heat93_test.go:302: direct key=versions/01.gz bytes=1630994 wall=287.991862ms cpu=573.083ms
+    zeros3_backlog_heat93_test.go:301: object=versions/02.gz form=2 bytes=1712135
+    zeros3_backlog_heat93_test.go:302: direct key=versions/02.gz bytes=1712135 wall=280.049889ms cpu=555.912ms
+    zeros3_backlog_heat93_test.go:302: direct key=versions/02.gz bytes=1712135 wall=332.149816ms cpu=638.505ms
+    zeros3_backlog_heat93_test.go:302: direct key=versions/02.gz bytes=1712135 wall=284.771454ms cpu=569.22ms
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=0 object=0 wall=612.345708ms cpu=883.465ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=0 object=0 wall=406.781344ms cpu=696.127ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=0 object=0 wall=334.869563ms cpu=613.095ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=0 object=1 wall=303.148737ms cpu=577.277ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=1 object=0 wall=445.810429ms cpu=816.681ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=1 object=0 wall=303.815224ms cpu=591.783ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=1 object=0 wall=430.822497ms cpu=764.952ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=2 object=0 wall=300.334768ms cpu=566.67ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=2 object=0 wall=295.25751ms cpu=566.592ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=2 object=0 wall=272.676631ms cpu=499.834ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=2 object=1 wall=261.382491ms cpu=503.859ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=3 object=0 wall=300.399991ms cpu=527.196ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=3 object=0 wall=281.339672ms cpu=477.949ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=3 object=0 wall=372.485681ms cpu=702.947ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=4 object=2 wall=266.8713ms cpu=517.234ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=4 object=2 wall=281.840646ms cpu=548.002ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=4 object=2 wall=261.598229ms cpu=510.88ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=4 object=0 wall=286.470747ms cpu=519.38ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=5 object=2 wall=271.220523ms cpu=526.435ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=5 object=2 wall=241.750628ms cpu=471.159ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=5 object=2 wall=261.569317ms cpu=521.048ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=6 object=2 wall=359.84468ms cpu=748.289ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=6 object=2 wall=237.297566ms cpu=456.959ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=6 object=2 wall=282.904054ms cpu=554.426ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=6 object=0 wall=294.381433ms cpu=542.749ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=7 object=2 wall=288.290553ms cpu=564.21ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=7 object=2 wall=288.186289ms cpu=566.245ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:305: trace=archive budget=0 epoch=7 object=2 wall=288.182184ms cpu=569.175ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=0 object=0 wall=432.189346ms cpu=805.552ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=0 object=0 wall=281.488232ms cpu=503.911ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=0 object=0 wall=3.792632ms cpu=3.556ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=0 object=1 wall=266.817772ms cpu=522.863ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=1 object=0 wall=3.62018ms cpu=3.145ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=1 object=0 wall=3.462854ms cpu=689µs hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=1 object=0 wall=3.27422ms cpu=2.718ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=2 object=0 wall=3.085089ms cpu=2.867ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=2 object=0 wall=3.437181ms cpu=4.223ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=2 object=0 wall=3.124002ms cpu=1.003ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=2 object=1 wall=290.375708ms cpu=563.877ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=3 object=0 wall=3.868351ms cpu=3.268ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=3 object=0 wall=3.79773ms cpu=4.175ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=3 object=0 wall=3.225084ms cpu=2.679ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=4 object=2 wall=284.27092ms cpu=561.675ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=4 object=2 wall=253.153154ms cpu=489.553ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=4 object=2 wall=3.674203ms cpu=3.151ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=4 object=0 wall=6.632705ms cpu=3.738ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=5 object=2 wall=4.437549ms cpu=4.212ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=5 object=2 wall=4.236566ms cpu=4.274ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=5 object=2 wall=4.055507ms cpu=2.402ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=6 object=2 wall=3.297349ms cpu=2.702ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=6 object=2 wall=3.455193ms cpu=2.837ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=6 object=2 wall=3.810939ms cpu=3.09ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=6 object=0 wall=3.444621ms cpu=2.644ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=7 object=2 wall=3.464172ms cpu=3.269ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=7 object=2 wall=3.262912ms cpu=607µs hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:306: trace=archive budget=67108864 epoch=7 object=2 wall=3.684153ms cpu=3.134ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:336: direct key=versions/00.gz bytes=1612805 wall=3.01002ms cpu=3.004ms
+    zeros3_backlog_heat93_test.go:336: direct key=versions/00.gz bytes=1612805 wall=3.693927ms cpu=4.646ms
+    zeros3_backlog_heat93_test.go:336: direct key=versions/00.gz bytes=1612805 wall=931.415µs cpu=930µs
+    zeros3_backlog_heat93_test.go:337: marginal object=0 old_form=2 bytes=1612805 allocation=2650112->4173824 delta=1523712 logical=2607698->4133126 materialize_cpu=587.629ms settled_cpu=634.255ms settled_wall=1.056928386s repack_written=1960229 direct_archive_cpu=548.13ms direct_plain_cpu=3.004ms
+    zeros3_backlog_heat93_test.go:336: direct key=versions/01.gz bytes=1630994 wall=2.920115ms cpu=2.914ms
+    zeros3_backlog_heat93_test.go:336: direct key=versions/01.gz bytes=1630994 wall=2.970761ms cpu=3.035ms
+    zeros3_backlog_heat93_test.go:336: direct key=versions/01.gz bytes=1630994 wall=980.76µs cpu=979µs
+    zeros3_backlog_heat93_test.go:337: marginal object=1 old_form=2 bytes=1630994 allocation=4173824->5718016 delta=1544192 logical=4133126->5673547 materialize_cpu=613.18ms settled_cpu=689.947ms settled_wall=730.971239ms repack_written=3500604 direct_archive_cpu=573.083ms direct_plain_cpu=2.914ms
+    zeros3_backlog_heat93_test.go:336: direct key=versions/02.gz bytes=1712135 wall=4.154717ms cpu=6.893ms
+    zeros3_backlog_heat93_test.go:336: direct key=versions/02.gz bytes=1712135 wall=2.864421ms cpu=2.861ms
+    zeros3_backlog_heat93_test.go:336: direct key=versions/02.gz bytes=1712135 wall=1.134492ms cpu=1.132ms
+    zeros3_backlog_heat93_test.go:337: marginal object=2 old_form=2 bytes=1712135 allocation=5718016->5578752 delta=-139264 logical=5673547->5535279 materialize_cpu=689.24ms settled_cpu=736.389ms settled_wall=419.134896ms repack_written=4963637 direct_archive_cpu=569.22ms direct_plain_cpu=2.861ms
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=0 object=0 wall=7.221754ms cpu=8.076ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=0 object=0 wall=3.712145ms cpu=1.25ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=0 object=0 wall=2.178681ms cpu=455µs hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=0 object=1 wall=4.563359ms cpu=3.466ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=1 object=0 wall=5.832428ms cpu=5.357ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=1 object=0 wall=2.436125ms cpu=1.773ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=1 object=0 wall=2.832233ms cpu=2.413ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=2 object=0 wall=3.282362ms cpu=3.117ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=2 object=0 wall=2.31034ms cpu=1.305ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=2 object=0 wall=2.301617ms cpu=1.148ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=2 object=1 wall=3.72591ms cpu=692µs hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=3 object=0 wall=4.857733ms cpu=6.658ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=3 object=0 wall=1.891329ms cpu=1.054ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=3 object=0 wall=1.910472ms cpu=977µs hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=4 object=2 wall=5.554193ms cpu=4.488ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=4 object=2 wall=3.267489ms cpu=2.758ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=4 object=2 wall=2.130093ms cpu=1.473ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=4 object=0 wall=2.05516ms cpu=935µs hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=5 object=2 wall=2.536542ms cpu=1.374ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=5 object=2 wall=2.07194ms cpu=2.161ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=5 object=2 wall=8.671617ms cpu=1.334ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=6 object=2 wall=2.872248ms cpu=1.87ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=6 object=2 wall=2.021299ms cpu=1.339ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=6 object=2 wall=5.36269ms cpu=6.958ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=6 object=0 wall=2.196213ms cpu=1.515ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=7 object=2 wall=2.838717ms cpu=1.6ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=7 object=2 wall=4.462391ms cpu=1.783ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:339: trace=materialized budget=0 epoch=7 object=2 wall=2.358012ms cpu=2.223ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=0 object=0 wall=2.128015ms cpu=1.622ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=0 object=0 wall=3.166066ms cpu=1.951ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=0 object=0 wall=2.059527ms cpu=1.23ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=0 object=1 wall=2.604854ms cpu=2.467ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=1 object=0 wall=2.208737ms cpu=1.244ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=1 object=0 wall=2.285833ms cpu=1.209ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=1 object=0 wall=1.940612ms cpu=1.159ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=2 object=0 wall=3.232757ms cpu=3.083ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=2 object=0 wall=2.498674ms cpu=1.297ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=2 object=0 wall=2.057298ms cpu=1.173ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=2 object=1 wall=18.109918ms cpu=29.617ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=3 object=0 wall=2.000177ms cpu=1.14ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=3 object=0 wall=2.432224ms cpu=1.126ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=3 object=0 wall=2.665911ms cpu=1.522ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=4 object=2 wall=2.079757ms cpu=1.115ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=4 object=2 wall=4.665904ms cpu=1.243ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=4 object=2 wall=2.427662ms cpu=1.788ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=4 object=0 wall=4.757857ms cpu=5.869ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=5 object=2 wall=3.852271ms cpu=2.823ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=5 object=2 wall=3.268025ms cpu=2.999ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=5 object=2 wall=1.969567ms cpu=1.13ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=6 object=2 wall=1.941744ms cpu=1.023ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=6 object=2 wall=2.313209ms cpu=1.097ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=6 object=2 wall=2.088336ms cpu=622µs hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=6 object=0 wall=2.562686ms cpu=1.536ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=7 object=2 wall=3.017952ms cpu=2.593ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=7 object=2 wall=2.297641ms cpu=503µs hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:340: trace=materialized budget=67108864 epoch=7 object=2 wall=2.898617ms cpu=2.164ms hits=0 misses=0 decoded_ns=0
+    zeros3_backlog_heat93_test.go:342: cache-off policy
+    zeros3_backlog_heat93_test.go:343: policy bytes_per_ms=1024 archive_score=16798317 all_materialized_score=8317058 adaptive_score=12469360 admitted=[0 2]
+    zeros3_backlog_heat93_test.go:343: policy bytes_per_ms=4096 archive_score=67193302 all_materialized_score=14860859 adaptive_score=43020779 admitted=[0 2]
+    zeros3_backlog_heat93_test.go:343: policy bytes_per_ms=16384 archive_score=268773247 all_materialized_score=41036055 adaptive_score=165226447 admitted=[0 2]
+    zeros3_backlog_heat93_test.go:344: cache-budget policy
+    zeros3_backlog_heat93_test.go:345: policy bytes_per_ms=1024 archive_score=3596086 all_materialized_score=8324013 adaptive_score=7269332 admitted=[0 2]
+    zeros3_backlog_heat93_test.go:345: policy bytes_per_ms=4096 archive_score=14384375 all_materialized_score=14888684 adaptive_score=22220662 admitted=[0 2]
+    zeros3_backlog_heat93_test.go:345: policy bytes_per_ms=16384 archive_score=57537546 all_materialized_score=41147351 adaptive_score=82025987 admitted=[0 2]
+--- PASS: TestBacklogHeat93 (29.00s)
+PASS
