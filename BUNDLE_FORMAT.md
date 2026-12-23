@@ -269,3 +269,22 @@ check that each reused chunk is readable with the expected length and digest
 before publishing a destination snapshot. Header-only inspection reports
 declared values. Use `bundle inspect -verify -base-store PATH` to verify
 the artifact and the exact base together.
+
+## Volume bundles (`ZS3BVOL1`)
+
+`volume bundle-export` writes one generation of a sparse volume. It is a format
+of its own; snapshot bundle readers refuse its magic. Integers are big-endian.
+
+| Part | Bytes |
+|---|---|
+| Header | magic `ZS3BVOL1`; u16 version (1); u16 flags (1: incremental); u32 root length; u64 chunk count; u64 logical chunk bytes; u64 base generation; 32-byte base commitment (both zero in a full bundle) |
+| Root | the generation's root file, byte for byte |
+| Chunks | map nodes, overlay runs and data blocks as chunk records of the snapshot bundle format, digests strictly ascending |
+| Footer | the snapshot bundle footer (stored bytes, raw and deflated record counts), then the SHA-256 of every byte before it |
+
+An incremental bundle omits what the base generation holds at the same place of
+the map. The importer checks each record's digest, then derives the needed
+chunk set from the root and its own base, and refuses a bundle whose records
+are not exactly that set. The root is published last with its volume ID,
+generation number and commitment unchanged. A full bundle needs a store
+without the volume; an incremental one needs its base to be the head there.

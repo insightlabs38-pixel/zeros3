@@ -510,6 +510,53 @@ func TestDF140TreeCanonical(t *testing.T) {
 	}
 }
 
+// TestDF140RunFitsAChunk: an overlay run that would not fit in one chunk is folded, whatever the row bound says.
+func TestDF140RunFitsAChunk(t *testing.T) {
+	df140Small(t, 1<<20, 32<<20, 1<<16)
+	s := newTestStore(t)
+	const blocks = 1 << 20
+	w, err := s.volumeCreateWriter(blocks*4096, VolumeGeometry{})
+	mustOK(t, err)
+	defer w.Close()
+	mustOK(t, w.WriteZeroes(0, blocks*4096)) // every written block splits a row
+	_, err = w.Commit()
+	mustOK(t, err)
+	want := map[int64][]byte{}
+	folds := 0
+	for c := range 6 {
+		for i := range int64(2000) {
+			b := make([]byte, 4096)
+			binary.LittleEndian.PutUint64(b, uint64(c)<<32|uint64(i)|1<<63)
+			off := (i*511 + int64(c)*37) * 4096
+			_, err := w.WriteAt(b, off)
+			mustOK(t, err)
+			want[off] = b
+		}
+		r, err := w.Commit()
+		mustOK(t, err)
+		if w.LastCommit().Folded {
+			folds++
+		}
+		for _, ref := range r.runs {
+			if ref.n > cdcMaxChunkSize {
+				t.Fatalf("a run of %d bytes", ref.n)
+			}
+		}
+	}
+	if folds == 0 || folds == 6 {
+		t.Fatalf("%d of 6 commits folded", folds)
+	}
+	rd, err := s.VolumeOpenReader(w.vol, 0)
+	mustOK(t, err)
+	defer rd.Close()
+	b := make([]byte, 4096)
+	for off, x := range want {
+		if _, err := rd.ReadAt(b, off); err != nil || !bytes.Equal(b, x) {
+			t.Fatalf("offset %d: %v", off, err)
+		}
+	}
+}
+
 func TestDF140ShrinkExpandReadsZeros(t *testing.T) {
 	for _, rows := range []int{0, 4096} {
 		df140Small(t, rows, 32<<20, 1<<16)
@@ -1343,6 +1390,13 @@ func TestDF140ReclaimIsExact(t *testing.T) {
 	mustOK(t, w.Close())
 	f, err := s.VolumeFork(a.Volume, 0)
 	mustOK(t, err)
+	hx := func(sum [32]byte) string { return hex.EncodeToString(sum[:]) }
+	none := [32]byte{1}
+	counts, elsewhere, err := s.queryChunkRootMembership(rootRef{"current", "b/o"},
+		[]string{hx(sha256.Sum256(block)), hx(sha256.Sum256(bytes.Repeat([]byte{7}, 4096))), hx(none)})
+	if err != nil || !slices.Equal(counts, []int{3, 2, 0}) || !slices.Equal(elsewhere, []bool{true, true, false}) {
+		t.Fatalf("root membership: %v %v %v", counts, elsewhere, err)
+	}
 	mustOK(t, s.DeleteObject("b", "o"))
 	zero := 0
 	plan, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &zero})
