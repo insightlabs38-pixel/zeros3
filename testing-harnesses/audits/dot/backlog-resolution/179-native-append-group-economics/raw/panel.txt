@@ -1,0 +1,39 @@
+=== RUN   TestBacklogAppend179Groups
+=== RUN   TestBacklogAppend179Groups/4/0/false
+    zeros3_backlog_append179_test.go:97: streams=4 rep=0 parallel=false appends=192 groups=192 wall=162.76498ms p50=755.375µs p95=1.29897ms p99=2.481996ms alloc_bytes=3573304
+=== RUN   TestBacklogAppend179Groups/4/0/true
+    zeros3_backlog_append179_test.go:97: streams=4 rep=0 parallel=true appends=192 groups=96 wall=106.484883ms p50=1.746832ms p95=2.942645ms p99=12.700328ms alloc_bytes=3332184
+=== RUN   TestBacklogAppend179Groups/4/1/true
+    zeros3_backlog_append179_test.go:97: streams=4 rep=1 parallel=true appends=192 groups=96 wall=91.688036ms p50=1.498342ms p95=2.329496ms p99=10.33579ms alloc_bytes=3325584
+=== RUN   TestBacklogAppend179Groups/4/1/false
+    zeros3_backlog_append179_test.go:97: streams=4 rep=1 parallel=false appends=192 groups=192 wall=185.827367ms p50=797.464µs p95=1.969202ms p99=5.990116ms alloc_bytes=3298312
+=== RUN   TestBacklogAppend179Groups/16/0/false
+    zeros3_backlog_append179_test.go:97: streams=16 rep=0 parallel=false appends=768 groups=768 wall=1.135894015s p50=868.14µs p95=2.335425ms p99=16.957238ms alloc_bytes=13422288
+=== RUN   TestBacklogAppend179Groups/16/0/true
+    zeros3_backlog_append179_test.go:97: streams=16 rep=0 parallel=true appends=768 groups=108 wall=308.024796ms p50=2.935741ms p95=16.257267ms p99=32.843507ms alloc_bytes=12147712
+=== RUN   TestBacklogAppend179Groups/16/1/true
+    zeros3_backlog_append179_test.go:97: streams=16 rep=1 parallel=true appends=768 groups=100 wall=157.808704ms p50=2.169805ms p95=5.809078ms p99=14.64965ms alloc_bytes=12211288
+=== RUN   TestBacklogAppend179Groups/16/1/false
+    zeros3_backlog_append179_test.go:97: streams=16 rep=1 parallel=false appends=768 groups=768 wall=730.752259ms p50=854.109µs p95=1.500604ms p99=2.883682ms alloc_bytes=13419376
+=== RUN   TestBacklogAppend179Groups/32/0/false
+    zeros3_backlog_append179_test.go:97: streams=32 rep=0 parallel=false appends=1536 groups=1536 wall=2.051040437s p50=935.527µs p95=2.761597ms p99=5.574583ms alloc_bytes=28328192
+=== RUN   TestBacklogAppend179Groups/32/0/true
+    zeros3_backlog_append179_test.go:97: streams=32 rep=0 parallel=true appends=1536 groups=112 wall=148.305828ms p50=1.918115ms p95=3.504449ms p99=14.67895ms alloc_bytes=24943096
+=== RUN   TestBacklogAppend179Groups/32/1/true
+    zeros3_backlog_append179_test.go:97: streams=32 rep=1 parallel=true appends=1536 groups=103 wall=221.17177ms p50=2.823672ms p95=8.317763ms p99=23.364392ms alloc_bytes=24462992
+=== RUN   TestBacklogAppend179Groups/32/1/false
+    zeros3_backlog_append179_test.go:97: streams=32 rep=1 parallel=false appends=1536 groups=1536 wall=3.263524391s p50=1.328084ms p95=4.330866ms p99=20.182231ms alloc_bytes=28330944
+--- PASS: TestBacklogAppend179Groups (9.25s)
+    --- PASS: TestBacklogAppend179Groups/4/0/false (0.18s)
+    --- PASS: TestBacklogAppend179Groups/4/0/true (0.12s)
+    --- PASS: TestBacklogAppend179Groups/4/1/true (0.10s)
+    --- PASS: TestBacklogAppend179Groups/4/1/false (0.20s)
+    --- PASS: TestBacklogAppend179Groups/16/0/false (1.27s)
+    --- PASS: TestBacklogAppend179Groups/16/0/true (0.37s)
+    --- PASS: TestBacklogAppend179Groups/16/1/true (0.19s)
+    --- PASS: TestBacklogAppend179Groups/16/1/false (0.76s)
+    --- PASS: TestBacklogAppend179Groups/32/0/false (2.11s)
+    --- PASS: TestBacklogAppend179Groups/32/0/true (0.18s)
+    --- PASS: TestBacklogAppend179Groups/32/1/true (0.26s)
+    --- PASS: TestBacklogAppend179Groups/32/1/false (3.45s)
+PASS
