@@ -1,0 +1,111 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -5390,7 +5390,7 @@
+ 		uniq bool // a level's primaries: digests strictly increasing
+ 	}
+ 	runs := make([]run, 0, 2*len(levels))
+-	total := 0
++	total, loaded := 0, 0
+ 	for _, ix := range levels {
+ 		if len(ix.recs) > 0 {
+ 			runs = append(runs, run{ix.recs, true})
+@@ -5399,9 +5399,21 @@
+ 			runs = append(runs, run{ix.dups, false})
+ 		}
+ 		total += ix.size()
++		loaded += len(ix.recs) + len(ix.dups)
+ 	}
+ 	out := &locIndex{recs: make([]locRec, 0, total)}
+ 	dropped := 0
++	// Publish merges of large live runs already visit primary digest bytes.
++	// Count at the maximum possible final bucket precision as records are
++	// appended, rather than making a second pass over the output.
++	var counts []uint32
++	nbMax := min(bits.Len(uint(total/4)), 24)
++	if gone == nil && total == loaded && total >= 1<<16 {
++		counts = make([]uint32, 1<<nbMax+1)
++	}
++	shift := uint(32 - nbMax)
++	count := func(r *locRec) { counts[int(binary.BigEndian.Uint32(r.sum[:4])>>shift)+1]++ }
++
+ 	emit := func(r *locRec) {
+ 		if gone != nil && gone(r) {
+ 			dropped++
+@@ -5410,18 +5422,39 @@
+ 		if n := len(out.recs); n > 0 && out.recs[n-1].sum == r.sum {
+ 			if out.recs[n-1].logical() != r.logical() {
+ 				onClash(&out.recs[n-1], r)
++				counts = nil // preserve the exact post-callback fallback; do not trust a stale count
+ 			} else {
+ 				out.dups = append(out.dups, *r)
+ 			}
+ 			return
+ 		}
+ 		out.recs = append(out.recs, *r)
++		if counts != nil {
++			count(r)
++		}
+ 	}
+ 	// emitUniq appends records of a primaries run that follow one already
+ 	// emitted: their digests are above every digest in out, so they are
+ 	// copied in bulk, less the retired ones.
+ 	emitUniq := func(r []locRec) {
+ 		if gone == nil {
++			if counts != nil {
++				if len(r) >= 8 {
++					first := int(binary.BigEndian.Uint32(r[0].sum[:4])>>shift) + 1
++					last := int(binary.BigEndian.Uint32(r[len(r)-1].sum[:4])>>shift) + 1
++					if first == last {
++						counts[first] += uint32(len(r))
++					} else {
++						for j := range r {
++							count(&r[j])
++						}
++					}
++				} else {
++					for j := range r {
++						count(&r[j])
++					}
++				}
++			}
+ 			out.recs = append(out.recs, r...)
+ 			return
+ 		}
+@@ -5473,6 +5506,37 @@
+ 	if dropped > 0 {
+ 		return finishLocIndex(out, filter)
+ 	}
++	if counts != nil {
++		n := len(out.recs)
++		nb := min(bits.Len(uint(n/4)), 24)
++		stride := 1 << (nbMax - nb)
++		if stride == 1 {
++			for b := 1; b < len(counts); b++ {
++				counts[b] += counts[b-1]
++			}
++		} else {
++			var prefix uint32
++			// Fold finer buckets if duplicates reduced the final distinct count.
++			for b := range 1 << nb {
++				var v uint32
++				for k := b*stride + 1; k <= (b+1)*stride; k++ {
++					v += counts[k]
++				}
++				counts[b] = prefix
++				prefix += v
++			}
++			counts[1<<nb] = prefix
++		}
++		out.shift = uint(32 - nb)
++		out.tbl = counts[:1<<nb+1]
++		if cap(out.tbl) > len(out.tbl)+len(out.tbl)/16+64 {
++			out.tbl = append([]uint32(nil), out.tbl...)
++		}
++		if filter && n > 0 {
++			out.filter = locFilterFrom(out.recs, levels)
++		}
++		return out
++	}
+ 	return finishLocIndexFrom(out, filter, levels)
+ }
+ 

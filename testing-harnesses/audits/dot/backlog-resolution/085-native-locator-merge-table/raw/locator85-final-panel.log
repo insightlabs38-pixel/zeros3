@@ -1,0 +1,85 @@
+=== RUN   TestBacklogLocator85
+=== RUN   TestBacklogLocator85/65536-overlap0-clashfalse-retirefalse
+    zeros3_backlog_locator85_test.go:106: trial=0 arm=0 primary=65536 duplicates=0 tbl=32769 elapsed=4.141828ms cpu=4.141ms alloc=3629448 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=0 arm=1 primary=65536 duplicates=0 tbl=32769 elapsed=3.144982ms cpu=3.146ms alloc=3629448 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=0 arm=2 primary=65536 duplicates=0 tbl=32769 elapsed=3.232124ms cpu=3.232ms alloc=3629448 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=1 arm=1 primary=65536 duplicates=0 tbl=32769 elapsed=5.162641ms cpu=5.165ms alloc=3629448 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=1 arm=2 primary=65536 duplicates=0 tbl=32769 elapsed=3.923137ms cpu=3.924ms alloc=3629448 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=1 arm=0 primary=65536 duplicates=0 tbl=32769 elapsed=4.168679ms cpu=4.17ms alloc=3629448 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=2 arm=2 primary=65536 duplicates=0 tbl=32769 elapsed=3.533249ms cpu=3.535ms alloc=3629448 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=2 arm=0 primary=65536 duplicates=0 tbl=32769 elapsed=3.453008ms cpu=3.454ms alloc=3629448 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=2 arm=1 primary=65536 duplicates=0 tbl=32769 elapsed=3.469283ms cpu=3.47ms alloc=3629448 retired=false
+=== RUN   TestBacklogLocator85/400000-overlap0-clashfalse-retirefalse
+    zeros3_backlog_locator85_test.go:106: trial=0 arm=0 primary=400000 duplicates=0 tbl=131073 elapsed=28.818996ms cpu=28.82ms alloc=21864840 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=0 arm=1 primary=400000 duplicates=0 tbl=131073 elapsed=22.869137ms cpu=22.87ms alloc=21864840 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=0 arm=2 primary=400000 duplicates=0 tbl=131073 elapsed=21.457906ms cpu=21.46ms alloc=21864840 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=1 arm=1 primary=400000 duplicates=0 tbl=131073 elapsed=21.99075ms cpu=21.99ms alloc=21864840 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=1 arm=2 primary=400000 duplicates=0 tbl=131073 elapsed=21.431055ms cpu=21.433ms alloc=21864840 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=1 arm=0 primary=400000 duplicates=0 tbl=131073 elapsed=21.983799ms cpu=21.984ms alloc=21864840 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=2 arm=2 primary=400000 duplicates=0 tbl=131073 elapsed=19.648813ms cpu=19.65ms alloc=21864840 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=2 arm=0 primary=400000 duplicates=0 tbl=131073 elapsed=20.965461ms cpu=20.967ms alloc=21864840 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=2 arm=1 primary=400000 duplicates=0 tbl=131073 elapsed=21.685339ms cpu=21.688ms alloc=21864840 retired=false
+=== RUN   TestBacklogLocator85/400000-overlap75000-clashfalse-retirefalse
+    zeros3_backlog_locator85_test.go:106: trial=0 arm=0 primary=175000 duplicates=225000 tbl=65537 elapsed=44.617892ms cpu=44.618ms alloc=100015912 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=0 arm=1 primary=175000 duplicates=225000 tbl=65537 elapsed=43.088837ms cpu=43.087ms alloc=100548392 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=0 arm=2 primary=175000 duplicates=225000 tbl=65537 elapsed=32.576882ms cpu=32.568ms alloc=100015912 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=1 arm=1 primary=175000 duplicates=225000 tbl=65537 elapsed=29.447735ms cpu=29.448ms alloc=100548392 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=1 arm=2 primary=175000 duplicates=225000 tbl=65537 elapsed=33.332342ms cpu=33.332ms alloc=100015912 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=1 arm=0 primary=175000 duplicates=225000 tbl=65537 elapsed=29.339702ms cpu=29.341ms alloc=100015912 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=2 arm=2 primary=175000 duplicates=225000 tbl=65537 elapsed=28.726236ms cpu=28.728ms alloc=100015912 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=2 arm=0 primary=175000 duplicates=225000 tbl=65537 elapsed=30.788746ms cpu=30.792ms alloc=100015912 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=2 arm=1 primary=175000 duplicates=225000 tbl=65537 elapsed=30.524055ms cpu=30.507ms alloc=100548392 retired=false
+=== RUN   TestBacklogLocator85/400000-overlap75000-clashtrue-retirefalse
+    zeros3_backlog_locator85_test.go:106: trial=0 arm=0 primary=175000 duplicates=224999 tbl=65537 elapsed=33.04888ms cpu=33.048ms alloc=100016024 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=0 arm=1 primary=175000 duplicates=224999 tbl=65537 elapsed=31.638969ms cpu=31.641ms alloc=100548504 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=0 arm=2 primary=175000 duplicates=224999 tbl=65537 elapsed=38.497396ms cpu=38.501ms alloc=100016024 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=1 arm=1 primary=175000 duplicates=224999 tbl=65537 elapsed=35.084414ms cpu=35.088ms alloc=100548504 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=1 arm=2 primary=175000 duplicates=224999 tbl=65537 elapsed=36.075241ms cpu=36.078ms alloc=100016024 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=1 arm=0 primary=175000 duplicates=224999 tbl=65537 elapsed=32.847676ms cpu=32.849ms alloc=100016024 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=2 arm=2 primary=175000 duplicates=224999 tbl=65537 elapsed=33.122571ms cpu=33.123ms alloc=100016024 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=2 arm=0 primary=175000 duplicates=224999 tbl=65537 elapsed=34.041029ms cpu=34.039ms alloc=100016024 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=2 arm=1 primary=175000 duplicates=224999 tbl=65537 elapsed=876.773284ms cpu=703.619ms alloc=100548504 retired=false
+=== RUN   TestBacklogLocator85/400000-overlap20000-clashfalse-retiretrue
+    zeros3_backlog_locator85_test.go:106: trial=0 arm=0 primary=260000 duplicates=40000 tbl=65537 elapsed=28.999693ms cpu=29ms alloc=45752104 retired=true
+    zeros3_backlog_locator85_test.go:106: trial=0 arm=1 primary=260000 duplicates=40000 tbl=65537 elapsed=24.858596ms cpu=24.859ms alloc=45752104 retired=true
+    zeros3_backlog_locator85_test.go:106: trial=0 arm=2 primary=260000 duplicates=40000 tbl=65537 elapsed=25.167172ms cpu=25.169ms alloc=45752104 retired=true
+    zeros3_backlog_locator85_test.go:106: trial=1 arm=1 primary=260000 duplicates=40000 tbl=65537 elapsed=26.205771ms cpu=26.206ms alloc=45752104 retired=true
+    zeros3_backlog_locator85_test.go:106: trial=1 arm=2 primary=260000 duplicates=40000 tbl=65537 elapsed=24.416507ms cpu=24.417ms alloc=45752104 retired=true
+    zeros3_backlog_locator85_test.go:106: trial=1 arm=0 primary=260000 duplicates=40000 tbl=65537 elapsed=22.044234ms cpu=22.046ms alloc=45752104 retired=true
+    zeros3_backlog_locator85_test.go:106: trial=2 arm=2 primary=260000 duplicates=40000 tbl=65537 elapsed=23.395275ms cpu=23.395ms alloc=45752104 retired=true
+    zeros3_backlog_locator85_test.go:106: trial=2 arm=0 primary=260000 duplicates=40000 tbl=65537 elapsed=22.181812ms cpu=22.183ms alloc=45752104 retired=true
+    zeros3_backlog_locator85_test.go:106: trial=2 arm=1 primary=260000 duplicates=40000 tbl=65537 elapsed=23.98759ms cpu=23.988ms alloc=45752104 retired=true
+=== RUN   TestBacklogLocator85/2000000-overlap0-clashfalse-retirefalse
+    zeros3_backlog_locator85_test.go:106: trial=0 arm=0 primary=2000000 duplicates=0 tbl=524289 elapsed=151.135873ms cpu=151.132ms alloc=108732808 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=0 arm=1 primary=2000000 duplicates=0 tbl=524289 elapsed=116.4239ms cpu=116.421ms alloc=108732808 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=0 arm=2 primary=2000000 duplicates=0 tbl=524289 elapsed=124.45907ms cpu=124.457ms alloc=108732808 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=1 arm=1 primary=2000000 duplicates=0 tbl=524289 elapsed=121.428251ms cpu=121.426ms alloc=108732808 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=1 arm=2 primary=2000000 duplicates=0 tbl=524289 elapsed=122.01669ms cpu=122.016ms alloc=108732808 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=1 arm=0 primary=2000000 duplicates=0 tbl=524289 elapsed=122.495794ms cpu=122.486ms alloc=108732808 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=2 arm=2 primary=2000000 duplicates=0 tbl=524289 elapsed=110.606342ms cpu=110.605ms alloc=108732808 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=2 arm=0 primary=2000000 duplicates=0 tbl=524289 elapsed=694.679861ms cpu=605.316ms alloc=108732808 retired=false
+    zeros3_backlog_locator85_test.go:106: trial=2 arm=1 primary=2000000 duplicates=0 tbl=524289 elapsed=129.029149ms cpu=129.016ms alloc=108732808 retired=false
+--- PASS: TestBacklogLocator85 (4.65s)
+    --- PASS: TestBacklogLocator85/65536-overlap0-clashfalse-retirefalse (0.06s)
+    --- PASS: TestBacklogLocator85/400000-overlap0-clashfalse-retirefalse (0.30s)
+    --- PASS: TestBacklogLocator85/400000-overlap75000-clashfalse-retirefalse (0.42s)
+    --- PASS: TestBacklogLocator85/400000-overlap75000-clashtrue-retirefalse (1.28s)
+    --- PASS: TestBacklogLocator85/400000-overlap20000-clashfalse-retiretrue (0.35s)
+    --- PASS: TestBacklogLocator85/2000000-overlap0-clashfalse-retirefalse (2.25s)
+=== RUN   TestBacklogLocator85RealPacks
+    zeros3_backlog_locator85_test.go:170: real pack 410606201f1b97f87b007ecedd0cd6629031b185.go.txt records=75000 file_bytes=9900080
+    zeros3_backlog_locator85_test.go:170: real pack 6a8f18084021014b79f5b379c56c77554baa746e.go.txt records=75000 file_bytes=9900080
+    zeros3_backlog_locator85_test.go:170: real pack 8ac0aa78d7a14b41367e2120a29530ae62e2fdc3.go.txt records=75000 file_bytes=9900080
+    zeros3_backlog_locator85_test.go:170: real pack acf2bf82de896654b4f975ba9620f85de9106e7e.go.txt records=75000 file_bytes=9900080
+    zeros3_backlog_locator85_test.go:170: real pack f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt records=75000 file_bytes=9900080
+    zeros3_backlog_locator85_test.go:179: trial=0 arm=0 primary=357710 duplicates=17290 tbl=131073 elapsed=25.226451ms cpu=25.226ms alloc=24477544 retired=false
+    zeros3_backlog_locator85_test.go:179: trial=0 arm=1 primary=357710 duplicates=17290 tbl=131073 elapsed=26.156617ms cpu=26.158ms alloc=24477544 retired=false
+    zeros3_backlog_locator85_test.go:179: trial=0 arm=2 primary=357710 duplicates=17290 tbl=131073 elapsed=26.253253ms cpu=26.255ms alloc=24477544 retired=false
+    zeros3_backlog_locator85_test.go:179: trial=1 arm=1 primary=357710 duplicates=17290 tbl=131073 elapsed=27.006721ms cpu=27.009ms alloc=24477544 retired=false
+    zeros3_backlog_locator85_test.go:179: trial=1 arm=2 primary=357710 duplicates=17290 tbl=131073 elapsed=27.290901ms cpu=27.292ms alloc=24477544 retired=false
+    zeros3_backlog_locator85_test.go:179: trial=1 arm=0 primary=357710 duplicates=17290 tbl=131073 elapsed=27.797646ms cpu=27.799ms alloc=24477544 retired=false
+    zeros3_backlog_locator85_test.go:179: trial=2 arm=2 primary=357710 duplicates=17290 tbl=131073 elapsed=26.002544ms cpu=26.003ms alloc=24477544 retired=false
+    zeros3_backlog_locator85_test.go:179: trial=2 arm=0 primary=357710 duplicates=17290 tbl=131073 elapsed=26.303879ms cpu=25.96ms alloc=24477544 retired=false
+    zeros3_backlog_locator85_test.go:179: trial=2 arm=1 primary=357710 duplicates=17290 tbl=131073 elapsed=25.555438ms cpu=25.555ms alloc=24477544 retired=false
+--- PASS: TestBacklogLocator85RealPacks (0.93s)
+PASS

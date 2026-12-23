@@ -1,0 +1,20 @@
+=== RUN   TestBacklogLocator85RealScale
+    zeros3_backlog_locator85_scale_test.go:61: physical pack 1 rows=250000 bytes=33000080 cumulative=250000
+    zeros3_backlog_locator85_scale_test.go:61: physical pack 2 rows=250000 bytes=33000080 cumulative=500000
+    zeros3_backlog_locator85_scale_test.go:61: physical pack 3 rows=250000 bytes=33000080 cumulative=750000
+    zeros3_backlog_locator85_scale_test.go:61: physical pack 4 rows=250000 bytes=33000080 cumulative=1000000
+    zeros3_backlog_locator85_scale_test.go:61: physical pack 5 rows=250000 bytes=33000080 cumulative=1250000
+    zeros3_backlog_locator85_scale_test.go:61: physical pack 6 rows=250000 bytes=33000080 cumulative=1500000
+    zeros3_backlog_locator85_scale_test.go:61: physical pack 7 rows=250000 bytes=33000080 cumulative=1750000
+    zeros3_backlog_locator85_scale_test.go:61: physical pack 8 rows=250000 bytes=33000080 cumulative=2000000
+    zeros3_backlog_locator85_scale_test.go:111: trial=0 arm=0 primary=1866365 duplicates=133635 tbl=524289 elapsed=336.87636ms cpu=321.437ms alloc=240582696 retired=false
+    zeros3_backlog_locator85_scale_test.go:111: trial=0 arm=1 primary=1866365 duplicates=133635 tbl=524289 elapsed=458.510957ms cpu=458.49ms alloc=240582696 retired=false
+    zeros3_backlog_locator85_scale_test.go:111: trial=0 arm=2 primary=1866365 duplicates=133635 tbl=524289 elapsed=205.802561ms cpu=205.773ms alloc=240582696 retired=false
+    zeros3_backlog_locator85_scale_test.go:111: trial=1 arm=1 primary=1866365 duplicates=133635 tbl=524289 elapsed=195.443582ms cpu=195.44ms alloc=240582696 retired=false
+    zeros3_backlog_locator85_scale_test.go:111: trial=1 arm=2 primary=1866365 duplicates=133635 tbl=524289 elapsed=218.820214ms cpu=218.814ms alloc=240582696 retired=false
+    zeros3_backlog_locator85_scale_test.go:111: trial=1 arm=0 primary=1866365 duplicates=133635 tbl=524289 elapsed=198.220704ms cpu=198.205ms alloc=240582696 retired=false
+    zeros3_backlog_locator85_scale_test.go:111: trial=2 arm=2 primary=1866365 duplicates=133635 tbl=524289 elapsed=201.209196ms cpu=201.194ms alloc=240582696 retired=false
+    zeros3_backlog_locator85_scale_test.go:111: trial=2 arm=0 primary=1866365 duplicates=133635 tbl=524289 elapsed=194.514158ms cpu=194.494ms alloc=240582696 retired=false
+    zeros3_backlog_locator85_scale_test.go:111: trial=2 arm=1 primary=1866365 duplicates=133635 tbl=524289 elapsed=350.683996ms cpu=339.363ms alloc=240582696 retired=false
+--- PASS: TestBacklogLocator85RealScale (9.46s)
+PASS

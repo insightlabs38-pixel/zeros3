@@ -155,3 +155,5 @@
 - Independent 083 [seekable fixed-point producer quantile](backlog-resolution/083-seekable-fixed-quantile/README.md) held DF133-I4 research: 12.5KB frozen dyadic table, exact Go/Python 318k targeted and 1M counter outputs, full-width random access and numerical approximation evidence. No native format change, no cumulative work; 43 accepted patches plus producer library unchanged.
 
 - Independent 084 [ingest advisory features](backlog-resolution/084-ingest-advisory-feature-economics/README.md) held DF128-I1: exact bridge scanner, native owned loose/pack commit/reread/deep verify and actual paired large objects. Eager work raises PUT CPU, break-even depends on subsequent optimizer use and feature entry budget. No new format or default; preserve code and full receipts. Accepted count unchanged.
+
+- Independent 085 [native locator merge table](backlog-resolution/085-native-locator-merge-table/README.md) held D63-P: actual 8 native packs, 2M verified physical rows, exact model/lookup output but inline 198→339ms versus 121ms synthetic gain and linear 206ms real. Both candidate mechanisms preserved; no native acceptance or cumulative work.
