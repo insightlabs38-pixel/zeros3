@@ -308,6 +308,9 @@ A snapshot can become a portable artifact:
   absent from one exact base snapshot.
 - **Without a store:** `bundle list`, `cat` and `extract` read files straight
   out of bundles, as a directory or a tar stream.
+- **Archive:** `archive create` keeps any number of snapshots, volume
+  generations and file trees in one tar with each content once, in standard
+  `.lzma` or `.gz` blocks, with a description of the format and a Python reader inside.
 
 The binary formats and verification rules are documented in
 [BUNDLE_FORMAT.md](./BUNDLE_FORMAT.md).

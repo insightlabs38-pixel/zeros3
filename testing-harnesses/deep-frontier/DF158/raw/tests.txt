@@ -1,0 +1,13 @@
+Host: 4 vCPU, 15 GiB, ext4, Go 1.27.5, Python 3.13, 2026-12-23. Engine zeros3.go blob 14f90cfd51e1f77c9a57c22ade150928c94e938c, zeros3_df158_test.go 6bbd30a08c4a961be1c4ec461e6a2e7f4ca7dbdb.
+1. code/tests.sh TESTBIN. The neighbours are what the changes outside section 15n touch: bundle import, the in-place view, the export route.
+   own-normal  exit 0  7 pass 0 fail 0 skip 55 s
+   near-normal exit 0 14 pass 0 fail 0 skip 12 s
+   own-retire  exit 0  7 pass 0 fail 0 skip 39 s
+   near-retire exit 0 14 pass 0 fail 0 skip 18 s
+   Own, normal, one at a time: Archive 9.54 s, Bases 3.66, FromBundles 2.88, Damage 4.10, ImportConflicts 4.87, Online 30.02 (builds the binary), Rows 0.02
+2. go test -race, Damage, FromBundles, ImportConflicts, Online: pass, no race
+3. FuzzDF158Archive, 30 s: pass (and 40 s on an earlier engine)
+4. TestDF45ProducerIdentity: rgProducerSource regenerated; no producer sum changed. Source map: 74 entries at their lines. go vet, gofmt clean.
+5. The pin's binary on an archive: zeros3: bundle list: hm.tar: bundle is invalid: not a bundle: magic "zeros3-a"
+Python runs inside TestDF158Archive and TestDF158Bases when python3 is on the PATH, as here; without it the tests log that and check the rest.
+Not run, by assignment: scripts/validate.sh fast and authority, or any blanket suite.

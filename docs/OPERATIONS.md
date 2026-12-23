@@ -321,6 +321,42 @@ delta S1->S2
 A delta cannot repair a damaged base-referenced chunk because it intentionally
 contains no payload for that chunk. Repair or restore the base before retrying.
 
+### Archives: many roots in one file
+
+For keeping rather than moving, `zeros3 archive` writes any number of snapshots,
+volume generations and file tree generations into one tar file, each piece of
+content once. It opens with ordinary tools for as long as those exist: the first
+member explains the format, the second is a reader that needs only Python.
+
+```bash
+./zeros3 archive create -store /srv/zeros3 -all -out 2027-01.tar          # every snapshot and generation
+./zeros3 archive create -endpoint http://127.0.0.1:9000 -snapshot ID -volume ID@all -out part.tar
+./zeros3 archive verify 2027-01.tar                                       # every byte, and that nothing is missing
+./zeros3 archive list 2027-01.tar
+./zeros3 archive cat -snapshot ID -key etc/app.conf 2027-01.tar
+./zeros3 archive extract -tree ID -gen 3 -out ./tree 2027-01.tar
+./zeros3 archive import -store /srv/zeros3-restored 2027-01.tar           # IDs, manifests and commitments unchanged
+```
+
+- **Not in it:** the version history of buckets, multipart uploads, the journal,
+  settings. Take a snapshot of what should be kept; `-all` takes existing ones.
+- **Smaller next time:** `-base 2027-01.tar` leaves out what that archive holds.
+  The new file then needs it, and everything it was itself based on, for ever;
+  `archive inspect` lists the IDs. Nothing opens while one is missing. Losing a
+  base loses every archive on it, so write a full one now and then.
+- **A part, or a merge:** `archive create -from FILE [-from FILE] ROOT...` works
+  on archives and bundles without a store. With all bases given and no `-base`,
+  the result stands alone.
+- **Compression:** LZMA (`.lzma` members) by default, 1 to 5 MB of
+  content per second and core. `-compression gzip` takes a tenth of the CPU or less
+  and gives files 1.7 to 3.2 times as large where versions resemble each other.
+- **Damage:** a damaged block costs what lies in it, up to 4 MiB of content; reads
+  of it fail and all others still work. There is no redundancy inside. Keep two
+  copies: `archive repair -out NEW FILE COPY` writes the archive again, byte for
+  byte, as long as no part is damaged in both. An import publishes nothing from an archive it cannot read in full.
+- **Memory and space:** writing takes 200 to 650 MB of memory with four cores and
+  no space but the output; an import checks for free space first.
+
 ### Files straight from bundles
 
 To get files back, no store is needed. `list`, `cat` and `extract` read bundle
@@ -1313,6 +1349,7 @@ Backups should account for those limits.
 | capture namespace state | `snapshot create` | online |
 | portable full backup | snapshot + `.zs3b` | self-contained; online with `-endpoint` |
 | files out of a backup | `bundle extract`, `bundle cat` | no store needed |
+| long-term copy of many roots | `archive create` | one self-describing tar; also `-endpoint`, `-base` |
 | incremental snapshot transfer | `.zs3d` | exact base required |
 | repair live content | `repair` | explicit peer |
 | repair damaged packs | `serve`, `/_zeros3/v1/repair` | online; exact, from sets or other copies |

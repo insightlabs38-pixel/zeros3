@@ -311,3 +311,22 @@ file chunks they name, without those named by the base's nodes that the
 generation replaced. The importer derives the same set from the root and its
 own copy of the base and refuses any other, checks the whole tree (names, link
 counts, extents, counters), and publishes the root last.
+
+## Archives
+
+`archive create` writes many roots into one tar file (first member
+`zeros3-archive/README.txt`). That README is the normative description of the
+format, version 1; `archiveReadme` in `zeros3.go` holds its text. Only what
+concerns this program is said here:
+
+* An archive opens wherever bundle files do (`bundle list`, `cat`, `extract`),
+  also together with bundles. `bundle import` and `bundle inspect` do not take one.
+* Volume and tree roots, map nodes and manifests are records, byte for byte. A
+  snapshot descriptor is rebuilt from the catalog and the manifests and must have
+  the digest the archive records. Verification plans the archive again from its own
+  roots and compares records and catalog, so an archive holds exactly what its
+  roots need.
+* The same roots give the same bytes from the store, from an archive of them and from a
+  store that imported them, with the same LZMA or gzip encoder.
+* A change to the members, their order, a record kind or a catalog line needs a new
+  version or an entry in `features`. Readers refuse both when unknown.
