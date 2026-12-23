@@ -1,0 +1,84 @@
+=== RUN   TestBacklogProt222RootedStripe
+=== RUN   TestBacklogProt222RootedStripe/rooted-mixed
+    zeros3_backlog_prot222_test.go:335: family=rooted-mixed logical=83981312 count=1207 pack=84063468 id=4fa0929d27758774108945cad62e0bb5a511472d9a5ca1e66e00d83cb4fc7a6b
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=4 m=2 slice=65536 rep=0 stripe=false wall=342.558141ms all_read=134635348 payload_read=134572504 allocations=17427640 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=4 m=2 slice=65536 rep=0 stripe=true wall=776.34676ms all_read=84126376 payload_read=84063468 allocations=18110872 crossing_bytes=155648
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=4 m=2 slice=65536 rep=1 stripe=true wall=285.414851ms all_read=84126376 payload_read=84063468 allocations=18110840 crossing_bytes=155648
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=4 m=2 slice=65536 rep=1 stripe=false wall=329.640678ms all_read=134635348 payload_read=134572504 allocations=17427640 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=4 m=2 slice=65536 rep=2 stripe=false wall=351.347235ms all_read=134635348 payload_read=134572504 allocations=17427640 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=4 m=2 slice=65536 rep=2 stripe=true wall=303.280258ms all_read=84126376 payload_read=84063468 allocations=18110840 crossing_bytes=155648
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=4 m=2 slice=65536 rep=3 stripe=true wall=408.036864ms all_read=84126376 payload_read=84063468 allocations=18110840 crossing_bytes=155648
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=4 m=2 slice=65536 rep=3 stripe=false wall=735.53246ms all_read=134635348 payload_read=134572504 allocations=17427640 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=8 m=2 slice=65536 rep=0 stripe=false wall=244.018503ms all_read=101080916 payload_read=101018072 allocations=17394840 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=8 m=2 slice=65536 rep=0 stripe=true wall=237.386784ms all_read=84126376 payload_read=84063468 allocations=18414552 crossing_bytes=487424
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=8 m=2 slice=65536 rep=1 stripe=true wall=287.019691ms all_read=84126376 payload_read=84063468 allocations=18414552 crossing_bytes=487424
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=8 m=2 slice=65536 rep=1 stripe=false wall=280.390425ms all_read=101080916 payload_read=101018072 allocations=17394840 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=8 m=2 slice=65536 rep=2 stripe=false wall=261.894079ms all_read=101080916 payload_read=101018072 allocations=17394840 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=8 m=2 slice=65536 rep=2 stripe=true wall=549.956043ms all_read=84126376 payload_read=84063468 allocations=18414552 crossing_bytes=487424
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=8 m=2 slice=65536 rep=3 stripe=true wall=410.258403ms all_read=84126376 payload_read=84063468 allocations=18414552 crossing_bytes=487424
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=8 m=2 slice=65536 rep=3 stripe=false wall=257.879131ms all_read=101080916 payload_read=101018072 allocations=17394840 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=4 m=3 slice=262144 rep=0 stripe=false wall=384.506139ms all_read=146169684 payload_read=146106840 allocations=17026264 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=4 m=3 slice=262144 rep=0 stripe=true wall=342.746786ms all_read=84126376 payload_read=84063468 allocations=17709464 crossing_bytes=155648
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=4 m=3 slice=262144 rep=1 stripe=true wall=378.579536ms all_read=84126376 payload_read=84063468 allocations=17709464 crossing_bytes=155648
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=4 m=3 slice=262144 rep=1 stripe=false wall=960.800452ms all_read=146169684 payload_read=146106840 allocations=17026264 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=4 m=3 slice=262144 rep=2 stripe=false wall=425.120585ms all_read=146169684 payload_read=146106840 allocations=17026264 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=4 m=3 slice=262144 rep=2 stripe=true wall=347.551045ms all_read=84126376 payload_read=84063468 allocations=17709464 crossing_bytes=155648
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=4 m=3 slice=262144 rep=3 stripe=true wall=356.463098ms all_read=84126376 payload_read=84063468 allocations=17709464 crossing_bytes=155648
+    zeros3_backlog_prot222_test.go:388: mode=rooted-mixed k=4 m=3 slice=262144 rep=3 stripe=false wall=404.627372ms all_read=146169684 payload_read=146106840 allocations=17026264 crossing_bytes=0
+=== RUN   TestBacklogProt222RootedStripe/rooted-random
+    zeros3_backlog_prot222_test.go:335: family=rooted-random logical=83903488 count=1226 pack=83986936 id=6f3a5e2c5d34787658bd4addae89d0258e5fa20ec013193291009c3f1f3c59ee
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=4 m=2 slice=65536 rep=0 stripe=false wall=377.519512ms all_read=134483272 payload_read=134419440 allocations=17429400 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=4 m=2 slice=65536 rep=0 stripe=true wall=288.925317ms all_read=84050832 payload_read=83986936 allocations=18198616 crossing_bytes=250880
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=4 m=2 slice=65536 rep=1 stripe=true wall=278.459101ms all_read=84050832 payload_read=83986936 allocations=18198616 crossing_bytes=250880
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=4 m=2 slice=65536 rep=1 stripe=false wall=302.697003ms all_read=134483272 payload_read=134419440 allocations=17429400 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=4 m=2 slice=65536 rep=2 stripe=false wall=318.997095ms all_read=134483272 payload_read=134419440 allocations=17429400 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=4 m=2 slice=65536 rep=2 stripe=true wall=846.813782ms all_read=84050832 payload_read=83986936 allocations=18198616 crossing_bytes=250880
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=4 m=2 slice=65536 rep=3 stripe=true wall=271.504221ms all_read=84050832 payload_read=83986936 allocations=18198616 crossing_bytes=250880
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=4 m=2 slice=65536 rep=3 stripe=false wall=309.562478ms all_read=134483272 payload_read=134419440 allocations=17429400 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=8 m=2 slice=65536 rep=0 stripe=false wall=252.992823ms all_read=100928840 payload_read=100865008 allocations=17396600 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=8 m=2 slice=65536 rep=0 stripe=true wall=244.801207ms all_read=84050832 payload_read=83986936 allocations=18596536 crossing_bytes=657408
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=8 m=2 slice=65536 rep=1 stripe=true wall=264.789003ms all_read=84050832 payload_read=83986936 allocations=18596536 crossing_bytes=657408
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=8 m=2 slice=65536 rep=1 stripe=false wall=483.954533ms all_read=100928840 payload_read=100865008 allocations=17396600 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=8 m=2 slice=65536 rep=2 stripe=false wall=501.170327ms all_read=100928840 payload_read=100865008 allocations=17396600 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=8 m=2 slice=65536 rep=2 stripe=true wall=256.080054ms all_read=84050832 payload_read=83986936 allocations=18596536 crossing_bytes=657408
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=8 m=2 slice=65536 rep=3 stripe=true wall=243.479072ms all_read=84050832 payload_read=83986936 allocations=18596536 crossing_bytes=657408
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=8 m=2 slice=65536 rep=3 stripe=false wall=270.063831ms all_read=100928840 payload_read=100865008 allocations=17396600 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=4 m=3 slice=262144 rep=0 stripe=false wall=382.835883ms all_read=146017608 payload_read=145953776 allocations=17028024 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=4 m=3 slice=262144 rep=0 stripe=true wall=345.721227ms all_read=84050832 payload_read=83986936 allocations=17797240 crossing_bytes=250880
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=4 m=3 slice=262144 rep=1 stripe=true wall=843.266093ms all_read=84050832 payload_read=83986936 allocations=17797240 crossing_bytes=250880
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=4 m=3 slice=262144 rep=1 stripe=false wall=385.447459ms all_read=146017608 payload_read=145953776 allocations=17028024 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=4 m=3 slice=262144 rep=2 stripe=false wall=409.666012ms all_read=146017608 payload_read=145953776 allocations=17028024 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=4 m=3 slice=262144 rep=2 stripe=true wall=337.181869ms all_read=84050832 payload_read=83986936 allocations=17797240 crossing_bytes=250880
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=4 m=3 slice=262144 rep=3 stripe=true wall=361.869154ms all_read=84050832 payload_read=83986936 allocations=17797240 crossing_bytes=250880
+    zeros3_backlog_prot222_test.go:388: mode=rooted-random k=4 m=3 slice=262144 rep=3 stripe=false wall=897.778227ms all_read=146017608 payload_read=145953776 allocations=17028024 crossing_bytes=0
+=== RUN   TestBacklogProt222RootedStripe/nonrooted-mixed
+    zeros3_backlog_prot222_test.go:335: family=nonrooted-mixed logical=83981312 count=1207 pack=46032865 id=8c686197a84d29b2fde51a23e5a33e70334a8cfa7f8a81a284a164aba13709a8
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=4 m=2 slice=65536 rep=0 stripe=false wall=145.240427ms all_read=58574142 payload_read=58511298 allocations=17287128 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=4 m=2 slice=65536 rep=0 stripe=true wall=148.907069ms all_read=58636986 payload_read=58511298 allocations=17436016 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=4 m=2 slice=65536 rep=1 stripe=true wall=144.336925ms all_read=58636986 payload_read=58511298 allocations=17436016 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=4 m=2 slice=65536 rep=1 stripe=false wall=162.982646ms all_read=58574142 payload_read=58511298 allocations=17287128 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=4 m=2 slice=65536 rep=2 stripe=false wall=151.421783ms all_read=58574142 payload_read=58511298 allocations=17287128 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=4 m=2 slice=65536 rep=2 stripe=true wall=510.949136ms all_read=58636986 payload_read=58511298 allocations=17436016 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=4 m=2 slice=65536 rep=3 stripe=true wall=203.449556ms all_read=58636986 payload_read=58511298 allocations=17436016 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=4 m=2 slice=65536 rep=3 stripe=false wall=151.115414ms all_read=58574142 payload_read=58511298 allocations=17287128 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=8 m=2 slice=65536 rep=0 stripe=false wall=118.563264ms all_read=46095709 payload_read=46032865 allocations=12011448 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=8 m=2 slice=65536 rep=0 stripe=true wall=126.261677ms all_read=46158553 payload_read=46032865 allocations=12160336 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=8 m=2 slice=65536 rep=1 stripe=true wall=120.12413ms all_read=46158553 payload_read=46032865 allocations=12160336 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=8 m=2 slice=65536 rep=1 stripe=false wall=119.865499ms all_read=46095709 payload_read=46032865 allocations=12011448 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=8 m=2 slice=65536 rep=2 stripe=false wall=127.064067ms all_read=46095709 payload_read=46032865 allocations=12011448 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=8 m=2 slice=65536 rep=2 stripe=true wall=121.287425ms all_read=46158553 payload_read=46032865 allocations=12160336 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=8 m=2 slice=65536 rep=3 stripe=true wall=118.232696ms all_read=46158553 payload_read=46032865 allocations=12160336 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=8 m=2 slice=65536 rep=3 stripe=false wall=122.576841ms all_read=46095709 payload_read=46032865 allocations=12011448 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=4 m=3 slice=262144 rep=0 stripe=false wall=194.066066ms all_read=70108478 payload_read=70045634 allocations=16955384 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=4 m=3 slice=262144 rep=0 stripe=true wall=188.853014ms all_read=70171322 payload_read=70045634 allocations=17104272 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=4 m=3 slice=262144 rep=1 stripe=true wall=582.970783ms all_read=70171322 payload_read=70045634 allocations=17104272 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=4 m=3 slice=262144 rep=1 stripe=false wall=219.154807ms all_read=70108478 payload_read=70045634 allocations=16955384 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=4 m=3 slice=262144 rep=2 stripe=false wall=198.811287ms all_read=70108478 payload_read=70045634 allocations=16955384 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=4 m=3 slice=262144 rep=2 stripe=true wall=199.198416ms all_read=70171322 payload_read=70045634 allocations=17104272 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=4 m=3 slice=262144 rep=3 stripe=true wall=203.343601ms all_read=70171322 payload_read=70045634 allocations=17104272 crossing_bytes=0
+    zeros3_backlog_prot222_test.go:388: mode=nonrooted-mixed k=4 m=3 slice=262144 rep=3 stripe=false wall=215.048219ms all_read=70108478 payload_read=70045634 allocations=16955384 crossing_bytes=0
+--- PASS: TestBacklogProt222RootedStripe (25.83s)
+    --- PASS: TestBacklogProt222RootedStripe/rooted-mixed (10.05s)
+    --- PASS: TestBacklogProt222RootedStripe/rooted-random (10.49s)
+    --- PASS: TestBacklogProt222RootedStripe/nonrooted-mixed (5.25s)
+PASS
