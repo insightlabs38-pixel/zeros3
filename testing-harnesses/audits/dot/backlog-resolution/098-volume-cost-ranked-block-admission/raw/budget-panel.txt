@@ -1,0 +1,47 @@
+=== RUN   TestBacklogExt98Budget
+=== RUN   TestBacklogExt98Budget/A
+=== RUN   TestBacklogExt98Budget/A/0
+    zeros3_backlog_ext98_test.go:246: range_count=192 mean_logical_amp=18.69 p95_logical_amp=64.00 logical_returned=14701773 native_whole=135 native_partial=0 traced_payload=4618179 traced_logical=14701773 traced_calls=135 elapsed=41.791533ms
+    zeros3_backlog_ext98_test.go:247: image=A global_budget_bp=0 file_pack=19343532 gap_pack=20832 recipe=57327 combined=19421691 file_blocked=0 gap_blocked=0
+=== RUN   TestBacklogExt98Budget/A/50
+    zeros3_backlog_ext98_test.go:246: range_count=192 mean_logical_amp=14.52 p95_logical_amp=64.00 logical_returned=11417144 native_whole=118 native_partial=17 traced_payload=4430166 traced_logical=11417144 traced_calls=135 elapsed=46.824027ms
+    zeros3_backlog_ext98_test.go:247: image=A global_budget_bp=50 file_pack=19406903 gap_pack=54162 recipe=57327 combined=19518392 file_blocked=13 gap_blocked=12
+=== RUN   TestBacklogExt98Budget/A/100
+    zeros3_backlog_ext98_test.go:246: range_count=192 mean_logical_amp=13.27 p95_logical_amp=53.64 logical_returned=10438996 native_whole=114 native_partial=21 traced_payload=4189471 traced_logical=10438996 traced_calls=135 elapsed=25.505738ms
+    zeros3_backlog_ext98_test.go:247: image=A global_budget_bp=100 file_pack=19503674 gap_pack=54162 recipe=57327 combined=19615163 file_blocked=17 gap_blocked=12
+=== RUN   TestBacklogExt98Budget/A/200
+    zeros3_backlog_ext98_test.go:246: range_count=192 mean_logical_amp=11.46 p95_logical_amp=42.81 logical_returned=9009842 native_whole=104 native_partial=31 traced_payload=3858630 traced_logical=9009842 traced_calls=135 elapsed=23.260119ms
+    zeros3_backlog_ext98_test.go:247: image=A global_budget_bp=200 file_pack=19698060 gap_pack=54162 recipe=57327 combined=19809549 file_blocked=41 gap_blocked=12
+=== RUN   TestBacklogExt98Budget/A/500
+    zeros3_backlog_ext98_test.go:246: range_count=192 mean_logical_amp=8.35 p95_logical_amp=33.23 logical_returned=6569614 native_whole=88 native_partial=47 traced_payload=3117024 traced_logical=6569614 traced_calls=135 elapsed=18.961223ms
+    zeros3_backlog_ext98_test.go:247: image=A global_budget_bp=500 file_pack=20279840 gap_pack=54162 recipe=57327 combined=20391329 file_blocked=95 gap_blocked=12
+=== RUN   TestBacklogExt98Budget/B
+=== RUN   TestBacklogExt98Budget/B/0
+    zeros3_backlog_ext98_test.go:246: range_count=192 mean_logical_amp=17.80 p95_logical_amp=64.00 logical_returned=13999826 native_whole=131 native_partial=0 traced_payload=5380511 traced_logical=13999826 traced_calls=131 elapsed=35.440058ms
+    zeros3_backlog_ext98_test.go:247: image=B global_budget_bp=0 file_pack=19852391 gap_pack=17483 recipe=49941 combined=19919815 file_blocked=0 gap_blocked=0
+=== RUN   TestBacklogExt98Budget/B/50
+    zeros3_backlog_ext98_test.go:246: range_count=192 mean_logical_amp=13.95 p95_logical_amp=49.09 logical_returned=10970903 native_whole=116 native_partial=15 traced_payload=4768319 traced_logical=10970903 traced_calls=131 elapsed=44.905803ms
+    zeros3_backlog_ext98_test.go:247: image=B global_budget_bp=50 file_pack=19923966 gap_pack=45209 recipe=49941 combined=20019116 file_blocked=9 gap_blocked=11
+=== RUN   TestBacklogExt98Budget/B/100
+    zeros3_backlog_ext98_test.go:246: range_count=192 mean_logical_amp=13.13 p95_logical_amp=46.48 logical_returned=10323697 native_whole=112 native_partial=19 traced_payload=4610952 traced_logical=10323697 traced_calls=131 elapsed=32.605567ms
+    zeros3_backlog_ext98_test.go:247: image=B global_budget_bp=100 file_pack=20023092 gap_pack=45209 recipe=49941 combined=20118242 file_blocked=18 gap_blocked=11
+=== RUN   TestBacklogExt98Budget/B/200
+    zeros3_backlog_ext98_test.go:246: range_count=192 mean_logical_amp=12.00 p95_logical_amp=45.38 logical_returned=9437720 native_whole=104 native_partial=27 traced_payload=4354239 traced_logical=9437720 traced_calls=131 elapsed=24.752872ms
+    zeros3_backlog_ext98_test.go:247: image=B global_budget_bp=200 file_pack=20222597 gap_pack=45209 recipe=49941 combined=20317747 file_blocked=41 gap_blocked=11
+=== RUN   TestBacklogExt98Budget/B/500
+    zeros3_backlog_ext98_test.go:246: range_count=192 mean_logical_amp=9.66 p95_logical_amp=36.87 logical_returned=7593276 native_whole=91 native_partial=40 traced_payload=3811154 traced_logical=7593276 traced_calls=131 elapsed=21.304129ms
+    zeros3_backlog_ext98_test.go:247: image=B global_budget_bp=500 file_pack=20819485 gap_pack=45209 recipe=49941 combined=20914635 file_blocked=94 gap_blocked=11
+--- PASS: TestBacklogExt98Budget (27.73s)
+    --- PASS: TestBacklogExt98Budget/A (14.68s)
+        --- PASS: TestBacklogExt98Budget/A/0 (0.87s)
+        --- PASS: TestBacklogExt98Budget/A/50 (0.93s)
+        --- PASS: TestBacklogExt98Budget/A/100 (1.21s)
+        --- PASS: TestBacklogExt98Budget/A/200 (0.84s)
+        --- PASS: TestBacklogExt98Budget/A/500 (1.03s)
+    --- PASS: TestBacklogExt98Budget/B (13.05s)
+        --- PASS: TestBacklogExt98Budget/B/0 (0.85s)
+        --- PASS: TestBacklogExt98Budget/B/50 (1.10s)
+        --- PASS: TestBacklogExt98Budget/B/100 (0.87s)
+        --- PASS: TestBacklogExt98Budget/B/200 (0.95s)
+        --- PASS: TestBacklogExt98Budget/B/500 (0.99s)
+PASS

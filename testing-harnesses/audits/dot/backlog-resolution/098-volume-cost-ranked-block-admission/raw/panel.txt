@@ -1,0 +1,39 @@
+=== RUN   TestBacklogExt98
+=== RUN   TestBacklogExt98/A
+=== RUN   TestBacklogExt98/A/0
+    zeros3_backlog_ext98_test.go:97: range_count=192 mean_logical_amp=18.69 p95_logical_amp=64.00 logical_returned=14701773 native_whole=135 native_partial=0 traced_payload=4618179 traced_logical=14701773 traced_calls=135 elapsed=44.840467ms
+    zeros3_backlog_ext98_test.go:98: image=A allowed_extra_pct=0 file_pack=19343532 image_pack=20832 recipe=57327 total=19421691 shared=60141461 refs=1892 file_price_base=19374444 file_price_chosen=19374444 file_blocked=0 gap_price_base=21088 gap_price_chosen=21088 gap_blocked=0 file_codecs=map[0:115 1:6 10:1003] gap_codecs=map[10:12]
+=== RUN   TestBacklogExt98/A/2
+    zeros3_backlog_ext98_test.go:97: range_count=192 mean_logical_amp=18.69 p95_logical_amp=64.00 logical_returned=14701773 native_whole=135 native_partial=0 traced_payload=4618179 traced_logical=14701773 traced_calls=135 elapsed=39.45947ms
+    zeros3_backlog_ext98_test.go:98: image=A allowed_extra_pct=2 file_pack=19343532 image_pack=20832 recipe=57327 total=19421691 shared=60141461 refs=1892 file_price_base=19374444 file_price_chosen=19374444 file_blocked=0 gap_price_base=21088 gap_price_chosen=21088 gap_blocked=0 file_codecs=map[0:115 1:6 10:1003] gap_codecs=map[10:12]
+=== RUN   TestBacklogExt98/A/5
+    zeros3_backlog_ext98_test.go:97: range_count=192 mean_logical_amp=18.69 p95_logical_amp=64.00 logical_returned=14701773 native_whole=135 native_partial=0 traced_payload=4618179 traced_logical=14701773 traced_calls=135 elapsed=38.524872ms
+    zeros3_backlog_ext98_test.go:98: image=A allowed_extra_pct=5 file_pack=19348364 image_pack=20832 recipe=57327 total=19426523 shared=60141461 refs=1892 file_price_base=19374444 file_price_chosen=19379276 file_blocked=2 gap_price_base=21088 gap_price_chosen=21088 gap_blocked=0 file_codecs=map[0:115 1:6 2:2 10:1001] gap_codecs=map[10:12]
+=== RUN   TestBacklogExt98/A/10
+    zeros3_backlog_ext98_test.go:97: range_count=192 mean_logical_amp=18.35 p95_logical_amp=64.00 logical_returned=14429390 native_whole=129 native_partial=6 traced_payload=4455167 traced_logical=14429390 traced_calls=135 elapsed=36.666018ms
+    zeros3_backlog_ext98_test.go:98: image=A allowed_extra_pct=10 file_pack=19457108 image_pack=20832 recipe=57327 total=19535267 shared=60141461 refs=1892 file_price_base=19374444 file_price_chosen=19488020 file_blocked=33 gap_price_base=21088 gap_price_chosen=21088 gap_blocked=0 file_codecs=map[0:115 1:6 2:33 10:970] gap_codecs=map[10:12]
+=== RUN   TestBacklogExt98/B
+=== RUN   TestBacklogExt98/B/0
+    zeros3_backlog_ext98_test.go:97: range_count=192 mean_logical_amp=17.80 p95_logical_amp=64.00 logical_returned=13999826 native_whole=131 native_partial=0 traced_payload=5380511 traced_logical=13999826 traced_calls=131 elapsed=32.067437ms
+    zeros3_backlog_ext98_test.go:98: image=B allowed_extra_pct=0 file_pack=19852391 image_pack=17483 recipe=49941 total=19919815 shared=60172997 refs=1633 file_price_base=19879607 file_price_chosen=19879607 file_blocked=0 gap_price_base=17711 gap_price_chosen=17711 gap_blocked=0 file_codecs=map[0:106 1:7 10:879] gap_codecs=map[10:11]
+=== RUN   TestBacklogExt98/B/2
+    zeros3_backlog_ext98_test.go:97: range_count=192 mean_logical_amp=17.80 p95_logical_amp=64.00 logical_returned=13999826 native_whole=131 native_partial=0 traced_payload=5380511 traced_logical=13999826 traced_calls=131 elapsed=66.204712ms
+    zeros3_backlog_ext98_test.go:98: image=B allowed_extra_pct=2 file_pack=19852391 image_pack=17483 recipe=49941 total=19919815 shared=60172997 refs=1633 file_price_base=19879607 file_price_chosen=19879607 file_blocked=0 gap_price_base=17711 gap_price_chosen=17711 gap_blocked=0 file_codecs=map[0:106 1:7 10:879] gap_codecs=map[10:11]
+=== RUN   TestBacklogExt98/B/5
+    zeros3_backlog_ext98_test.go:97: range_count=192 mean_logical_amp=17.18 p95_logical_amp=64.00 logical_returned=13508306 native_whole=129 native_partial=2 traced_payload=5064573 traced_logical=13508306 traced_calls=131 elapsed=35.158144ms
+    zeros3_backlog_ext98_test.go:98: image=B allowed_extra_pct=5 file_pack=19857031 image_pack=17483 recipe=49941 total=19924455 shared=60172997 refs=1633 file_price_base=19879607 file_price_chosen=19884247 file_blocked=2 gap_price_base=17711 gap_price_chosen=17711 gap_blocked=0 file_codecs=map[0:106 1:7 2:2 10:877] gap_codecs=map[10:11]
+=== RUN   TestBacklogExt98/B/10
+    zeros3_backlog_ext98_test.go:97: range_count=192 mean_logical_amp=16.49 p95_logical_amp=64.00 logical_returned=12971817 native_whole=120 native_partial=11 traced_payload=4717402 traced_logical=12971817 traced_calls=131 elapsed=30.232775ms
+    zeros3_backlog_ext98_test.go:98: image=B allowed_extra_pct=10 file_pack=19974151 image_pack=17483 recipe=49941 total=20041575 shared=60172997 refs=1633 file_price_base=19879607 file_price_chosen=20001367 file_blocked=33 gap_price_base=17711 gap_price_chosen=17711 gap_blocked=0 file_codecs=map[0:106 1:7 2:33 10:846] gap_codecs=map[10:11]
+--- PASS: TestBacklogExt98 (68.20s)
+    --- PASS: TestBacklogExt98/A (35.25s)
+        --- PASS: TestBacklogExt98/A/0 (8.75s)
+        --- PASS: TestBacklogExt98/A/2 (8.95s)
+        --- PASS: TestBacklogExt98/A/5 (8.07s)
+        --- PASS: TestBacklogExt98/A/10 (8.23s)
+    --- PASS: TestBacklogExt98/B (32.95s)
+        --- PASS: TestBacklogExt98/B/0 (8.52s)
+        --- PASS: TestBacklogExt98/B/2 (7.45s)
+        --- PASS: TestBacklogExt98/B/5 (7.66s)
+        --- PASS: TestBacklogExt98/B/10 (8.59s)
+PASS

@@ -1,0 +1,103 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+)
+
+type ext98Price struct {
+	baseline, chosen int64
+	blocked          int
+}
+
+func ext98Pack(t *testing.T, records, known map[[32]byte][]byte, pct int64) (*Store, int64, ext98Price, map[byte]int) {
+	t.Helper()
+	s, e := OpenStore(t.TempDir())
+	if e != nil {
+		t.Fatal(e)
+	}
+	var ids [][32]byte
+	for id := range records {
+		if _, ok := known[id]; !ok {
+			ids = append(ids, id)
+		}
+	}
+	slices.SortFunc(ids, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) })
+	plain := newBlockCompressor(true, 0)
+	plain.static = true
+	blocked := newBlockCompressor(true, 14)
+	var stored int64
+	var price ext98Price
+	codecs := map[byte]int{}
+	for i := 0; i < len(ids); {
+		j := i
+		var size int
+		for j < len(ids) && (j == i || size+len(records[ids[j]]) <= 8<<20) {
+			size += len(records[ids[j]])
+			j++
+		}
+		b, e := s.newPackBuilder(tierWarm, nil, j-i)
+		if e != nil {
+			t.Fatal(e)
+		}
+		for _, id := range ids[i:j] {
+			raw := records[id]
+			p, codec := plain.encode(raw)
+			base := len(p)
+			price.baseline += int64(base) + packRecordBytes
+			if len(raw) >= 32<<10 {
+				q, k := blocked.encode(raw)
+				// Fixed prospective policy: prefer authenticated 16KiB blocked
+				// records only if their actual native price is within a per-record
+				// percentage of the incumbent. Never force a raw block or weaker proof.
+				if k == packCodecBlocked && int64(len(q))*100 <= int64(base)*(100+pct) {
+					p, codec = q, k
+					price.blocked++
+				}
+			}
+			price.chosen += int64(len(p)) + packRecordBytes
+			b.addEncoded(id, len(raw), p, codec)
+		}
+		path, entries, e := b.Finish()
+		if e != nil {
+			t.Fatal(e)
+		}
+		info, e := s.publishPack(tierWarm, path, entries)
+		if e != nil {
+			t.Fatal(e)
+		}
+		stored += info.size
+		for _, r := range entries {
+			codecs[r.codec]++
+		}
+		i = j
+	}
+	return s, stored, price, codecs
+}
+func TestBacklogExt98(t *testing.T) {
+	root := os.Getenv("ZEROS3_EXT94_ROOT")
+	for _, label := range []string{"A", "B"} {
+		t.Run(label, func(t *testing.T) {
+			img := ext94Read(t, filepath.Join(root, "image"+label+".ext4"))
+			filePieces, fileRecords := ext94Files(t, filepath.Join(root, "tree"+label))
+			refs := ext94Extents(t, filepath.Join(root, "extents"+label+".tsv"))
+			m := ext94ModelFile(t, img, filePieces, refs, true)
+			recipe, shared, n := ext94Recipe(t, m, img, fileRecords)
+			for _, pct := range []int64{0, 2, 5, 10} {
+				t.Run(fmt.Sprint(pct), func(t *testing.T) {
+					fs, fp, fprice, fc := ext98Pack(t, fileRecords, nil, pct)
+					defer fs.Close()
+					is, ip, iprice, ic := ext98Pack(t, m.records, fileRecords, pct)
+					defer is.Close()
+					ext94VerifyRecipe(t, recipe, img, fileRecords, fs, is)
+					ext96Range(t, m, img, fileRecords, fs, is)
+					t.Logf("image=%s allowed_extra_pct=%d file_pack=%d image_pack=%d recipe=%d total=%d shared=%d refs=%d file_price_base=%d file_price_chosen=%d file_blocked=%d gap_price_base=%d gap_price_chosen=%d gap_blocked=%d file_codecs=%v gap_codecs=%v", label, pct, fp, ip, len(recipe), fp+ip+int64(len(recipe)), shared, n, fprice.baseline, fprice.chosen, fprice.blocked, iprice.baseline, iprice.chosen, iprice.blocked, fc, ic)
+				})
+			}
+		})
+	}
+}
