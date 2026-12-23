@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -112653,7 +112653,9 @@
+ // authSketchBufs holds the read buffers of authSketchAt: an index build
+ // sketches every content, most of them small, and a fresh 1 MiB buffer each
+ // time made allocation (and zeroing) the build's dominant cost.
+-var authSketchBufs = sync.Pool{New: func() any { b := make([]byte, 1<<20); return &b }}
++const authSketchReadBytes = 1 << 20
++
++var authSketchBufs = sync.Pool{New: func() any { b := make([]byte, authSketchReadBytes+rsWindow-1); return &b }}
+ 
+ func authSketchAt(r io.ReaderAt, size int64, k int) ([]uint64, error) {
+ 	sk := authSketch{k: k}
+@@ -112664,7 +112666,7 @@
+ 	defer authSketchBufs.Put(pb)
+ 	buf := *pb
+ 	for off := int64(0); off < size; {
+-		m, err := r.ReadAt(buf[:min(int64(len(buf)), size-off)], off)
++		m, err := r.ReadAt(buf[:min(authSketchReadBytes, size-off)], off)
+ 		if m == 0 && err != nil {
+ 			return nil, err
+ 		}
+@@ -127532,7 +127534,9 @@
+ 	n := 0
+ 	lvl := p.level(size)
+ 	var fs []rsFeat
+-	buf := make([]byte, rsWindow-1+1<<20)
++	pb := authSketchBufs.Get().(*[]byte)
++	defer authSketchBufs.Put(pb)
++	buf := *pb
+ 	tail := 0
+ 	for off := int64(0); off < size; {
+ 		m, err := r.ReadAt(buf[tail:tail+int(min(1<<20, size-off))], off)

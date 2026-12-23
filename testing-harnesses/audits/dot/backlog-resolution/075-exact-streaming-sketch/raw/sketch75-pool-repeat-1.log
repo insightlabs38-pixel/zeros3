@@ -1,0 +1,55 @@
+=== RUN   TestBacklogSketch75Exact
+--- PASS: TestBacklogSketch75Exact (0.31s)
+=== RUN   TestBacklogSketch75Panel
+=== RUN   TestBacklogSketch75Panel/410606201f1b97f87b007ecedd0cd6629031b185.go.txt
+    zeros3_backlog_sketch75_test.go:60: trial=0 mode=0 bytes=5574809 elapsed=29.118684ms alloc=560
+    zeros3_backlog_sketch75_test.go:60: trial=0 mode=1 bytes=5574809 elapsed=40.6316ms alloc=685856
+    zeros3_backlog_sketch75_test.go:60: trial=1 mode=0 bytes=5574809 elapsed=40.927748ms alloc=560
+    zeros3_backlog_sketch75_test.go:60: trial=1 mode=1 bytes=5574809 elapsed=56.932337ms alloc=685856
+    zeros3_backlog_sketch75_test.go:60: trial=2 mode=0 bytes=5574809 elapsed=36.928839ms alloc=560
+    zeros3_backlog_sketch75_test.go:60: trial=2 mode=1 bytes=5574809 elapsed=41.288863ms alloc=685856
+    zeros3_backlog_sketch75_test.go:60: trial=3 mode=0 bytes=5574809 elapsed=24.77232ms alloc=560
+    zeros3_backlog_sketch75_test.go:60: trial=3 mode=1 bytes=5574809 elapsed=35.384837ms alloc=685856
+=== RUN   TestBacklogSketch75Panel/6a8f18084021014b79f5b379c56c77554baa746e.go.txt
+    zeros3_backlog_sketch75_test.go:60: trial=0 mode=0 bytes=5825365 elapsed=28.484457ms alloc=560
+    zeros3_backlog_sketch75_test.go:60: trial=0 mode=1 bytes=5825365 elapsed=42.178006ms alloc=915232
+    zeros3_backlog_sketch75_test.go:60: trial=1 mode=0 bytes=5825365 elapsed=36.948495ms alloc=560
+    zeros3_backlog_sketch75_test.go:60: trial=1 mode=1 bytes=5825365 elapsed=56.474375ms alloc=915232
+    zeros3_backlog_sketch75_test.go:60: trial=2 mode=0 bytes=5825365 elapsed=29.720693ms alloc=560
+    zeros3_backlog_sketch75_test.go:60: trial=2 mode=1 bytes=5825365 elapsed=55.979138ms alloc=915232
+    zeros3_backlog_sketch75_test.go:60: trial=3 mode=0 bytes=5825365 elapsed=35.990471ms alloc=560
+    zeros3_backlog_sketch75_test.go:60: trial=3 mode=1 bytes=5825365 elapsed=51.034261ms alloc=915232
+=== RUN   TestBacklogSketch75Panel/8ac0aa78d7a14b41367e2120a29530ae62e2fdc3.go.txt
+    zeros3_backlog_sketch75_test.go:60: trial=0 mode=0 bytes=5574439 elapsed=28.42039ms alloc=560
+    zeros3_backlog_sketch75_test.go:60: trial=0 mode=1 bytes=5574439 elapsed=37.807646ms alloc=685856
+    zeros3_backlog_sketch75_test.go:60: trial=1 mode=0 bytes=5574439 elapsed=35.747955ms alloc=560
+    zeros3_backlog_sketch75_test.go:60: trial=1 mode=1 bytes=5574439 elapsed=54.374464ms alloc=685856
+    zeros3_backlog_sketch75_test.go:60: trial=2 mode=0 bytes=5574439 elapsed=27.354009ms alloc=560
+    zeros3_backlog_sketch75_test.go:60: trial=2 mode=1 bytes=5574439 elapsed=56.26206ms alloc=685856
+    zeros3_backlog_sketch75_test.go:60: trial=3 mode=0 bytes=5574439 elapsed=32.622355ms alloc=560
+    zeros3_backlog_sketch75_test.go:60: trial=3 mode=1 bytes=5574439 elapsed=47.622378ms alloc=685856
+=== RUN   TestBacklogSketch75Panel/Go-real-binary
+    zeros3_backlog_sketch75_test.go:60: trial=0 mode=0 bytes=35370624 elapsed=253.450356ms alloc=560
+    zeros3_backlog_sketch75_test.go:60: trial=0 mode=1 bytes=35370624 elapsed=341.319347ms alloc=505632
+    zeros3_backlog_sketch75_test.go:60: trial=1 mode=0 bytes=35370624 elapsed=201.648377ms alloc=560
+    zeros3_backlog_sketch75_test.go:60: trial=1 mode=1 bytes=35370624 elapsed=331.636922ms alloc=505632
+    zeros3_backlog_sketch75_test.go:60: trial=2 mode=0 bytes=35370624 elapsed=202.298834ms alloc=560
+    zeros3_backlog_sketch75_test.go:60: trial=2 mode=1 bytes=35370624 elapsed=231.452472ms alloc=505632
+    zeros3_backlog_sketch75_test.go:60: trial=3 mode=0 bytes=35370624 elapsed=240.634972ms alloc=560
+    zeros3_backlog_sketch75_test.go:60: trial=3 mode=1 bytes=35370624 elapsed=243.80646ms alloc=505632
+=== RUN   TestBacklogSketch75Panel/real-CLDR
+    zeros3_backlog_sketch75_test.go:60: trial=0 mode=0 bytes=8402364 elapsed=61.17753ms alloc=560
+    zeros3_backlog_sketch75_test.go:60: trial=0 mode=1 bytes=8402364 elapsed=81.407014ms alloc=366368
+    zeros3_backlog_sketch75_test.go:60: trial=1 mode=0 bytes=8402364 elapsed=53.284051ms alloc=560
+    zeros3_backlog_sketch75_test.go:60: trial=1 mode=1 bytes=8402364 elapsed=79.957135ms alloc=366368
+    zeros3_backlog_sketch75_test.go:60: trial=2 mode=0 bytes=8402364 elapsed=60.8001ms alloc=560
+    zeros3_backlog_sketch75_test.go:60: trial=2 mode=1 bytes=8402364 elapsed=81.739536ms alloc=366368
+    zeros3_backlog_sketch75_test.go:60: trial=3 mode=0 bytes=8402364 elapsed=60.719108ms alloc=560
+    zeros3_backlog_sketch75_test.go:60: trial=3 mode=1 bytes=8402364 elapsed=81.048538ms alloc=366368
+--- PASS: TestBacklogSketch75Panel (4.13s)
+    --- PASS: TestBacklogSketch75Panel/410606201f1b97f87b007ecedd0cd6629031b185.go.txt (0.36s)
+    --- PASS: TestBacklogSketch75Panel/6a8f18084021014b79f5b379c56c77554baa746e.go.txt (0.37s)
+    --- PASS: TestBacklogSketch75Panel/8ac0aa78d7a14b41367e2120a29530ae62e2fdc3.go.txt (0.36s)
+    --- PASS: TestBacklogSketch75Panel/Go-real-binary (2.34s)
+    --- PASS: TestBacklogSketch75Panel/real-CLDR (0.62s)
+PASS

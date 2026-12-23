@@ -1,0 +1,23 @@
+=== RUN   TestBacklogSketch75Small
+=== RUN   TestBacklogSketch75Small/cldr-dates
+    zeros3_backlog_sketch75_small_test.go:21: trial=0 objects=1158 bytes=24836527 total_alloc=1231333712 mallocs=19032 elapsed=492.935409ms
+    zeros3_backlog_sketch75_small_test.go:21: trial=1 objects=1158 bytes=24836527 total_alloc=1231333680 mallocs=19031 elapsed=461.652878ms
+    zeros3_backlog_sketch75_small_test.go:21: trial=2 objects=1158 bytes=24836527 total_alloc=1231333696 mallocs=19031 elapsed=391.029221ms
+=== RUN   TestBacklogSketch75Small/certmgr-crd
+    zeros3_backlog_sketch75_small_test.go:21: trial=0 objects=36 bytes=5831947 total_alloc=40371584 mallocs=696 elapsed=70.317386ms
+    zeros3_backlog_sketch75_small_test.go:21: trial=1 objects=36 bytes=5831947 total_alloc=40371584 mallocs=696 elapsed=70.827577ms
+    zeros3_backlog_sketch75_small_test.go:21: trial=2 objects=36 bytes=5831947 total_alloc=40371584 mallocs=696 elapsed=71.389756ms
+=== RUN   TestBacklogSketch75Small/promop-crd
+    zeros3_backlog_sketch75_small_test.go:21: trial=0 objects=50 bytes=22772470 total_alloc=61976256 mallocs=1080 elapsed=245.556437ms
+    zeros3_backlog_sketch75_small_test.go:21: trial=1 objects=50 bytes=22772470 total_alloc=61976256 mallocs=1080 elapsed=249.635861ms
+    zeros3_backlog_sketch75_small_test.go:21: trial=2 objects=50 bytes=22772470 total_alloc=61976256 mallocs=1080 elapsed=257.190478ms
+=== RUN   TestBacklogSketch75Small/gateway-crd
+    zeros3_backlog_sketch75_small_test.go:21: trial=0 objects=112 bytes=11129565 total_alloc=123486752 mallocs=2056 elapsed=90.168686ms
+    zeros3_backlog_sketch75_small_test.go:21: trial=1 objects=112 bytes=11129565 total_alloc=123486736 mallocs=2056 elapsed=92.056576ms
+    zeros3_backlog_sketch75_small_test.go:21: trial=2 objects=112 bytes=11129565 total_alloc=123486752 mallocs=2056 elapsed=94.464359ms
+--- PASS: TestBacklogSketch75Small (3.38s)
+    --- PASS: TestBacklogSketch75Small/cldr-dates (1.69s)
+    --- PASS: TestBacklogSketch75Small/certmgr-crd (0.28s)
+    --- PASS: TestBacklogSketch75Small/promop-crd (0.99s)
+    --- PASS: TestBacklogSketch75Small/gateway-crd (0.42s)
+PASS

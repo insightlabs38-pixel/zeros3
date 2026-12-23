@@ -1,0 +1,21 @@
+=== RUN   TestBacklogSketch75Small
+=== RUN   TestBacklogSketch75Small/cldr-dates
+    zeros3_backlog_sketch75_small_test.go:21: trial=0 objects=1158 bytes=24836527 total_alloc=1231333744 mallocs=19032 elapsed=1.255597199s
+    zeros3_backlog_sketch75_small_test.go:21: trial=1 objects=1158 bytes=24836527 total_alloc=1231333680 mallocs=19031 elapsed=319.154993ms
+    zeros3_backlog_sketch75_small_test.go:21: trial=2 objects=1158 bytes=24836527 total_alloc=1231333680 mallocs=19031 elapsed=308.422273ms
+=== RUN   TestBacklogSketch75Small/certmgr-crd
+    zeros3_backlog_sketch75_small_test.go:21: trial=0 objects=36 bytes=5831947 total_alloc=40371584 mallocs=696 elapsed=52.261851ms
+    zeros3_backlog_sketch75_small_test.go:21: trial=1 objects=36 bytes=5831947 total_alloc=40371568 mallocs=696 elapsed=64.653791ms
+    zeros3_backlog_sketch75_small_test.go:21: trial=2 objects=36 bytes=5831947 total_alloc=40371584 mallocs=696 elapsed=50.224447ms
+=== RUN   TestBacklogSketch75Small/promop-crd
+    zeros3_backlog_sketch75_small_test.go:21: trial=0 objects=50 bytes=22772470 total_alloc=61976256 mallocs=1080 elapsed=194.321564ms
+    zeros3_backlog_sketch75_small_test.go:21: trial=1 objects=50 bytes=22772470 total_alloc=61976256 mallocs=1080 elapsed=188.14251ms
+    zeros3_backlog_sketch75_small_test.go:21: trial=2 objects=50 bytes=22772470 total_alloc=61976256 mallocs=1080 elapsed=196.079917ms
+=== RUN   TestBacklogSketch75Small/gateway-crd
+    zeros3_backlog_sketch75_small_test.go:7: lstat /workspace/scratch/59970b1bf780/zeros3-recovery/ref64-structured/gateway-crd: no such file or directory
+--- FAIL: TestBacklogSketch75Small (3.05s)
+    --- PASS: TestBacklogSketch75Small/cldr-dates (2.10s)
+    --- PASS: TestBacklogSketch75Small/certmgr-crd (0.21s)
+    --- PASS: TestBacklogSketch75Small/promop-crd (0.74s)
+    --- FAIL: TestBacklogSketch75Small/gateway-crd (0.00s)
+FAIL
