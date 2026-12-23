@@ -1,0 +1,23 @@
+=== RUN   TestBacklogPrice106
+=== RUN   TestBacklogPrice106/source-1
+    zeros3_backlog_price106_test.go:121: family=source frames=5 plan=31804 published=27477 actual_saving=0.13605207 stock=0.06306988 sample2=0.12504153 sample8=0.13651996 heuristic=1.221653ms trial2=13.840993ms trial8=36.652144ms planned=84df8d6d7b2c77ee52439dd513aca37dec0714b105ccc6f1a657717b1e8630e4 published_sha=f0a1ae3fd2bce353ec0862b9db4d95bdfaed1d0c267d174a2140edb8db91c9c9
+=== RUN   TestBacklogPrice106/type-1
+    zeros3_backlog_price106_test.go:124: family=elf-type frames=32 plan=273175 published=255452 actual_saving=0.06487783 stock=0.06834075 sample2=0.03903029 sample8=0.06178553 heuristic=4.569816ms trial2=62.129145ms trial8=264.855503ms planned=92a1c2409f1f0a9ba7a006330aaaab2754381cb31be9b3a3a4023cb80f46f4bd published_sha=1a5b3369fd1f036f15cdd7f736e7432cd134a7d751e25efaf821b77ab2219989
+=== RUN   TestBacklogPrice106/source-2
+    zeros3_backlog_price106_test.go:121: family=source frames=9 plan=112087 published=99540 actual_saving=0.11193983 stock=0.07227484 sample2=0.10938607 sample8=0.10902359 heuristic=2.808081ms trial2=46.791887ms trial8=85.157209ms planned=fd9e0fd107a36d293a74667bc3b281f137ea90159965c7f03d8aa83e0b54a6f1 published_sha=7d31b03c3f0713d31304e914cdf0c7e7e5aa11d4345ff31a488c0ea1d28f047c
+=== RUN   TestBacklogPrice106/type-2
+    zeros3_backlog_price106_test.go:124: family=elf-type frames=34 plan=345990 published=321607 actual_saving=0.07047314 stock=0.07034602 sample2=0.07271717 sample8=0.07073611 heuristic=3.294532ms trial2=52.396566ms trial8=180.585101ms planned=3add29fcd97a330e84f3ded37ffdd3c9c69674d22493f359ae1d9f82d4e546b5 published_sha=1440cebb679f599faec16f3325d2610aa96b34de370255027543520da0d8e912
+=== RUN   TestBacklogPrice106/gateway
+    zeros3_backlog_price106_test.go:129: paired paths=16 source=0af48f76fdc03a480b4918dc3742d9366851b476d62c461229f03487d1148b60 target=3981dbbd95732c9993490ba7dec94051b5bd19810b8a8f5024fb1d1f8c1f73fd
+    zeros3_backlog_price106_test.go:130: family=gateway frames=5 plan=55536 published=54388 actual_saving=0.02067128 stock=0.07175074 sample2=0.02414731 sample8=0.02071155 heuristic=2.335535ms trial2=27.547222ms trial8=67.501857ms planned=da523c2b5970a9ced2131b645a0d449ce6ebc170e212f2b7851e175285dbca00 published_sha=3fe81f49f7ebf21c86fd4755a750dbae74e50408befde4de9a6504c4ef561001
+=== RUN   TestBacklogPrice106/cldr
+    zeros3_backlog_price106_test.go:129: paired paths=504 source=49221b19e83a4a8c9e541a9643b591e7f37b0ffd7a2ad3db7c9c0abc3d57a2ed target=98a15abbb8029161047d05adeac826078ab2062e02fc78b6548f2366ae332f04
+    zeros3_backlog_price106_test.go:130: family=cldr frames=4 plan=24654 published=24654 actual_saving=0.00000000 stock=0.06235999 sample2=0.00000000 sample8=0.00000000 heuristic=1.454649ms trial2=17.099831ms trial8=37.196922ms planned=8290a7f744e148eae7c862677f90a14cec6785d682038b4b2a45ab9ccf514e03 published_sha=8290a7f744e148eae7c862677f90a14cec6785d682038b4b2a45ab9ccf514e03
+--- PASS: TestBacklogPrice106 (2.61s)
+    --- PASS: TestBacklogPrice106/source-1 (0.16s)
+    --- PASS: TestBacklogPrice106/type-1 (1.05s)
+    --- PASS: TestBacklogPrice106/source-2 (0.34s)
+    --- PASS: TestBacklogPrice106/type-2 (0.59s)
+    --- PASS: TestBacklogPrice106/gateway (0.21s)
+    --- PASS: TestBacklogPrice106/cldr (0.26s)
+PASS

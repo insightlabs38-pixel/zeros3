@@ -197,3 +197,5 @@
 - Independent 104 [bounded LZ4 block capacity](backlog-resolution/104-lz4-exact-capacity/README.md) accepted MA82-02: exact C producer bytes in 14 fast/HC panels, linked and 216 valid geometry controls. Low-sequence 1MiB allocation 532480→4864 B, dense native inputs unchanged. Ordinary/retire/race and compiled source identity pass. 47 accepted independent native patches plus producer library. No cumulative work.
 
 - Independent 105 [verified whole-read cohort](backlog-resolution/105-whole-cohort-replay/README.md) held DF134-I2: actual canonical bodies, 2/4-client same-root CPU substantially reduced with one exact verified result, first-byte delay and lifecycle remain unresolved. Native span control and cancellation model retained. 47 accepted native patches plus producer library unchanged; no cumulative work.
+
+- Independent 106 [native static price trials](backlog-resolution/106-static-planning-price/README.md) held DF135-I5: exact six native frames panels and static-only publication, materially better price accuracy but ~20–60× heuristic cost. Preserve experiment; no planner, native format or cumulative change.
