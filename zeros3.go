@@ -150,28 +150,28 @@ import (
 //    90144    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
 //    90844    Bundles read in place, tar streams, online export (DF151)
 //    92334    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//    97637    Portable snapshot bundles (`zeros3 bundle`)
-//    99618    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   100503    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   120591    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   134939    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   143801    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   144894    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   146009    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   147232    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   148669    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   149906    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   151361    Verified decoded-window cache (B9)
-//   154134    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   155479    Windowed and estimated similarity deltas (extracted dcore)
-//   158168    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   166359    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   172631    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   174852    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   179529    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   181849    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   186596    CLI dispatch, HTTP server/startup, and main
-//   207286    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//    97643    Portable snapshot bundles (`zeros3 bundle`)
+//    99625    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   100510    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   120598    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   134946    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   143808    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   144901    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   146016    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   147239    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   148676    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   149913    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   151368    Verified decoded-window cache (B9)
+//   154141    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   155486    Windowed and estimated similarity deltas (extracted dcore)
+//   158175    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   166366    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   172638    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   174859    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   179536    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   181856    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   186603    CLI dispatch, HTTP server/startup, and main
+//   207293    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -92486,7 +92486,12 @@ type archiveBlock struct {
 	data []byte // stored
 }
 
-var archiveEncoders = sync.Pool{New: func() any { return newLZRCEncoder() }}
+// The window tables have their full size from the start: grown on demand they would take twice of it.
+var archiveEncoders = sync.Pool{New: func() any {
+	e := newLZRCEncoder()
+	e.win, e.chain = make([]byte, 0, archiveBlockBytes+16), make([]int32, 0, archiveBlockBytes+16)
+	return e
+}}
 
 // encodeArchiveBlock codes raw; bytes that would not shrink by 1/32 are stored.
 func encodeArchiveBlock(raw []byte, codec uint8) (b archiveBlock) {
@@ -94618,6 +94623,7 @@ func (s *Store) importArchives(from *Store, roots []archiveRoot) (res ArchiveImp
 				}
 				continue
 			}
+			im.verified = true // content comes first, and the plan has read all metadata
 			for _, id := range uuid[c.sum] {
 				if err := im.manifestRecord(id, c.data); err != nil {
 					return err
@@ -98805,6 +98811,7 @@ type bundleImporter struct {
 	nodeBatch   *casBatch // nodes that do not go through inline, published with the chunks
 	inlineBytes int
 	inlined     int
+	verified    bool          // the caller has checked all of the input: a batch may record features
 	pr          *importProofs // started at the first existing or base-referenced chunk
 }
 
@@ -98984,7 +98991,7 @@ func (im *bundleImporter) manifestRecord(uuid string, data []byte) error {
 			im.inlineUUIDs = append(im.inlineUUIDs, uuid)
 			im.inlineBytes += len(data)
 			if im.inlineBytes >= bundleManifestBatchBytes {
-				if !im.featuresRecorded() {
+				if !im.verified && !im.featuresRecorded() {
 					// Committing now would record the manifest features before
 					// the stream is verified; stage the batch as files instead.
 					return im.spillInline()
@@ -141958,7 +141965,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "3a387cbeb3f96826c5e8c664f76c09581c1b25ce5a0b8a14e151aa81e8f916f4"
+const rgProducerSource = "7506252455be478f42d4c8e9485bf3e07425316397969db4db2bf52a893dbc75"
 
 // END rgProducerSource
 

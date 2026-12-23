@@ -1,0 +1,16 @@
+store built in 13 s
+| step | wall s | CPU s | RSS MB | read MB |
+|---|---|---|---|---|
+| archive create | 26.52 | 86.19 | 609 | 244.6 |
+{'status': 'written', 'records': 150512, 'content_bytes': 91392393, 'metadata_bytes': 8500000, 'stored_content': 31991916, 'stored_other': 12186004, 'archive_bytes': 44177920}
+| archive verify | 3.27 | 4.95 | 291 | 58.4 |
+| archive list | 0.06 | 0.06 | 22 | 6.0 |
+| one small file | 0.80 | 0.86 | 112 | 13.8 |
+| import | 15.84 | 17.35 | 415 | 107.4 |
+| bundle export, last snapshot | 1.30 | 2.91 | 166 | 141.2 |
+bundle of one snapshot 76118368
+| bundle cat | 0.21 | 0.27 | 89 | 75.7 |
+
+The above: engine a78e9932. After the encoder tables were allocated at full size and imports commit manifests in segment batches (candidate engine), same store,
+same archive bytes: create 26.5 s, 88 CPU s, 634 MB; import 4.2 s, 7.4 CPU s, 409 MB; verify -deep of the imported store OK.
+Live heap at the end of planning (pprof): 313 MB, of which encoders 236 MB, plan and catalog about 35 MB.

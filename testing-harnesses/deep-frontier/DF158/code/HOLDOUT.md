@@ -20,7 +20,7 @@ one small file costs reading under 5% of the archive.
 
 # Second plan, written after the first was read and before its inputs were fetched
 
-The first run (raw/holdout1.jsonl, engine 95892a53) missed one expectation: binary was 69% above tar.xz -9, trees and volumes about 110%.
+The first run (raw/holdout1.jsonl, engine 95892a53) missed one expectation: binary was 69% above tar.xz -9, trees 99% and volumes 111%.
 Reason: versions of a path or of a large file lay further apart than a block. Changed since, on Django, numpy and the inputs above, which are
 development data from now on: content is numbered by path, place in the file and version instead of by version, for trees and volumes too; content blocks are
 4 MiB instead of 1.

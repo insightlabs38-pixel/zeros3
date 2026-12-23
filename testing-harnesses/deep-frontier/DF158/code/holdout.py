@@ -7,7 +7,7 @@ os.chdir(W)
 ROUNDS = 2
 FAM = json.loads(os.environ['FAMILIES']) if 'FAMILIES' in os.environ else {'text': 'ho/sympy', 'binary': 'ho/crypto', 'adverse': 'ho/zips', 'tree': 'ho/sphinx', 'volume': 'img'}
 OLD = os.environ.get('OLD')  # an earlier engine, for the archive arm only
-SMALL = {'text': 'setup.py', 'binary': None, 'adverse': None, 'tree': 'pyproject.toml', 'volume': None}
+SMALL = {'text': 'setup.py', 'binary': None, 'adverse': None, 'tree': 'LICENSE', 'volume': None}
 out = open(os.environ.get('OUT', 'holdout.jsonl'), 'a')
 
 

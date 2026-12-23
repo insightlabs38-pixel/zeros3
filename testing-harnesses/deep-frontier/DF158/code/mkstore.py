@@ -43,7 +43,7 @@ for k,d in sets:
     if k=='tree':
         vs=rel(d); o=json.loads(run('tree','import','-store',ST,f'{d}/{vs[0]}')); print(json.dumps(o)[:150])
         t=o.get('tree') or o['root']['tree']
-        for v in vs[1:]: run('tree','sync','-store',ST,f'{d}/{v}',t)
+        for v in vs[1:]: run('tree','sync','-checksum','-store',ST,f'{d}/{v}',t)
     if k=='volume':
         rnd=random.Random(1); o=json.loads(run('volume','create','-store',ST,'-size','1G')); v=o.get('volume') or o['root']['volume']
         run('volume','write','-store',ST,'-offset','0',v,input=bytes(rnd.randbytes(3<<20)))

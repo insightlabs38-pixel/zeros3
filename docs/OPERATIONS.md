@@ -347,13 +347,15 @@ member explains the format, the second is a reader that needs only Python.
 - **A part, or a merge:** `archive create -from FILE [-from FILE] ROOT...` works
   on archives and bundles without a store. With all bases given and no `-base`,
   the result stands alone.
-- **Compression:** LZMA (`.lzma` members) by default, about 4 MB per second and
-  core. `-compression gzip` is some 20 times faster and a quarter to a third larger.
+- **Compression:** LZMA (`.lzma` members) by default, 1 to 5 MB of
+  content per second and core. `-compression gzip` takes a tenth of the CPU or less
+  and gives files 1.7 to 3.2 times as large where versions resemble each other.
 - **Damage:** a damaged block costs what lies in it, up to 4 MiB of content; reads
   of it fail and all others still work. There is no redundancy inside. Keep two
   copies: `archive repair -out NEW FILE COPY` writes the archive again, byte for
   byte, as long as no part is damaged in both. An import publishes nothing from an archive it cannot read in full.
-- **Space:** writing needs only the output; an import checks for free space first.
+- **Memory and space:** writing takes 200 to 650 MB of memory with four cores and
+  no space but the output; an import checks for free space first.
 
 ### Files straight from bundles
 
