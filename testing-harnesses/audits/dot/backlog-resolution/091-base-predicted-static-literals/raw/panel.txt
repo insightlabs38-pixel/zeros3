@@ -1,0 +1,23 @@
+=== RUN   TestBacklogPred91
+=== RUN   TestBacklogPred91/source-1
+    zeros3_backlog_pred91_test.go:357: family=Go-source base=5513744 target=5574809 frames=5 native=27477 static_tagged=27373 xor=46547 sub=50762 selective=27979 best_envelope=27477 changed=0 xor_frames=0 sub_frames=0 selective_frames=0 literal_total=48204 predicted_bytes=0 predicted_ops=0 full_base_pages=245->245 sample_4k_lazy_base_pages=146->146
+=== RUN   TestBacklogPred91/type-1
+    zeros3_backlog_pred91_test.go:360: family=ELF-type base=1687160 target=1693576 frames=32 native=231480 static_tagged=256915 xor=284784 sub=277949 selective=274439 best_envelope=231221 changed=1 xor_frames=0 sub_frames=1 selective_frames=0 literal_total=362535 predicted_bytes=1751 predicted_ops=197 full_base_pages=206->206 sample_4k_lazy_base_pages=104->104
+=== RUN   TestBacklogPred91/source-2
+    zeros3_backlog_pred91_test.go:357: family=Go-source base=5574809 target=5825365 frames=9 native=98980 static_tagged=99417 xor=199964 sub=220394 selective=100721 best_envelope=98980 changed=0 xor_frames=0 sub_frames=0 selective_frames=0 literal_total=228455 predicted_bytes=0 predicted_ops=0 full_base_pages=419->419 sample_4k_lazy_base_pages=207->207
+=== RUN   TestBacklogPred91/type-2
+    zeros3_backlog_pred91_test.go:360: family=ELF-type base=1693576 target=1739000 frames=34 native=293180 static_tagged=325194 xor=422871 sub=413665 selective=409485 best_envelope=293180 changed=0 xor_frames=0 sub_frames=0 selective_frames=0 literal_total=798401 predicted_bytes=0 predicted_ops=0 full_base_pages=333->333 sample_4k_lazy_base_pages=150->150
+=== RUN   TestBacklogPred91/gateway
+    zeros3_backlog_pred91_test.go:368: paired paths=16 source=0af48f76fdc03a480b4918dc3742d9366851b476d62c461229f03487d1148b60 target=3981dbbd95732c9993490ba7dec94051b5bd19810b8a8f5024fb1d1f8c1f73fd
+    zeros3_backlog_pred91_test.go:369: family=gateway base=1567868 target=2180450 frames=5 native=49478 static_tagged=60072 xor=82431 sub=86259 selective=61452 best_envelope=49478 changed=0 xor_frames=0 sub_frames=0 selective_frames=0 literal_total=95065 predicted_bytes=0 predicted_ops=0 full_base_pages=63->63 sample_4k_lazy_base_pages=120->120
+=== RUN   TestBacklogPred91/cldr
+    zeros3_backlog_pred91_test.go:368: paired paths=504 source=49221b19e83a4a8c9e541a9643b591e7f37b0ffd7a2ad3db7c9c0abc3d57a2ed target=98a15abbb8029161047d05adeac826078ab2062e02fc78b6548f2366ae332f04
+    zeros3_backlog_pred91_test.go:369: family=cldr base=4101702 target=4182705 frames=4 native=22754 static_tagged=32073 xor=38257 sub=38653 selective=33381 best_envelope=22754 changed=0 xor_frames=0 sub_frames=0 selective_frames=0 literal_total=43834 predicted_bytes=0 predicted_ops=0 full_base_pages=163->163 sample_4k_lazy_base_pages=134->134
+--- PASS: TestBacklogPred91 (5.36s)
+    --- PASS: TestBacklogPred91/source-1 (0.18s)
+    --- PASS: TestBacklogPred91/type-1 (1.93s)
+    --- PASS: TestBacklogPred91/source-2 (0.46s)
+    --- PASS: TestBacklogPred91/type-2 (2.20s)
+    --- PASS: TestBacklogPred91/gateway (0.32s)
+    --- PASS: TestBacklogPred91/cldr (0.28s)
+PASS
