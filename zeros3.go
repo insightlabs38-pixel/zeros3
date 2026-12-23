@@ -140671,32 +140671,52 @@ func (c *hsOps) match(o dwDcoreOp, data []byte) {
 	c.add(o)
 }
 
-// newStack opens a record whose envelope is an edit stack: like a member of a joint block, a delta body with composed frames.
-func (c *authCtx) newStack(rec *authRecord, blob *pieceSeq, depth int) (authBody, error) {
-	open := blob.fork() // the headers, in order
-	whole := false
+// hsBody is the version a delta record reads from its envelope. The headers are read by the first frame that is composed: a served read whose
+// frames are kept as programs (xdProgCache, named by the record's pieces) needs none of them.
+type hsBody struct {
+	rec  *authRecord
+	blob *pieceSeq
+	once sync.Once
+	h    *hsStack
+	err  error
+}
+
+func (b *hsBody) frame(f xdFrame) (*xdProg, error) {
+	b.once.Do(b.open)
+	if b.err != nil {
+		return nil, b.err
+	}
+	return b.h.frame(f)
+}
+
+func (b *hsBody) open() {
+	open, seq := b.blob.fork(), true // the headers lie in order
 	h, err := hsOpenStack(func(p []byte, off int64) error {
 		q := open
-		if whole {
-			q = blob.fork()
+		if !seq {
+			q = b.blob.fork()
 		}
 		n, err := q.ReadAt(p, off)
 		if n == len(p) {
 			return nil
 		}
 		return cmp.Or(err, errDelta)
-	}, blob.size)
-	whole = true
-	if err != nil {
-		if errors.Is(err, errDelta) {
-			err = fmt.Errorf("%w: %v", errAuthCorrupt, err)
-		}
-		return nil, err
+	}, b.blob.size)
+	seq = false
+	if errors.Is(err, errDelta) {
+		err = fmt.Errorf("%w: %v", errAuthCorrupt, err)
+	} else if err == nil && (h.seg[0].parent != b.rec.Bases[0] || h.seg[len(h.seg)-1].self != xdBaseRef{b.rec.SHA, b.rec.Size}) {
+		err = fmt.Errorf("%w: edit stack does not match its record", errAuthCorrupt)
 	}
-	if len(rec.Bases) != 1 || h.seg[0].parent != rec.Bases[0] || h.seg[len(h.seg)-1].self != (xdBaseRef{rec.SHA, rec.Size}) {
-		return nil, fmt.Errorf("%w: edit stack does not match its record", errAuthCorrupt)
+	b.h, b.err = h, err
+}
+
+// newStack opens a record whose envelope is an edit stack: like a member of a joint block, a delta body with composed frames.
+func (c *authCtx) newStack(rec *authRecord, blob *pieceSeq, depth int) (authBody, error) {
+	if len(rec.Bases) != 1 {
+		return nil, fmt.Errorf("%w: base list", errAuthCorrupt)
 	}
-	return c.composedBody(rec, blob, h, depth)
+	return c.composedBody(rec, blob, &hsBody{rec: rec, blob: blob}, depth)
 }
 
 // composedBody is the body of a record whose program is composed (16e1b, 16e1c) over its one base.
