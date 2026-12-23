@@ -1,0 +1,8 @@
+=== RUN   TestBacklogAlias119
+    zeros3_backlog_alias119_test.go:131: snapshot entries=2001 actual_added_logical=484421 actual_added_allocated=487424 frame=484421 SHA=d589b89e3b58dde9614693cbda31e6e7e1c985c343023d3358cfccc1b719913e
+    zeros3_backlog_alias119_test.go:157: fork=fork1 keys=2001 native_added_logical=661847 native_added_allocated=663552 CPU=89.87ms wall=74.573649ms
+    zeros3_backlog_alias119_test.go:157: fork=fork2 keys=2001 native_added_logical=661847 native_added_allocated=659456 CPU=88.739ms wall=70.927241ms
+    zeros3_backlog_alias119_test.go:243: alias=fork1 actual_keys=2001 overlay_updates=40 tombstones=20 simulated_bytes=10115 simulated_allocated=12288 different_manifest_identities=1961
+    zeros3_backlog_alias119_test.go:243: alias=fork2 actual_keys=2001 overlay_updates=400 tombstones=200 simulated_bytes=99035 simulated_allocated=102400 different_manifest_identities=1601
+--- PASS: TestBacklogAlias119 (0.46s)
+PASS
