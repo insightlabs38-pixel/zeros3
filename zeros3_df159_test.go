@@ -338,19 +338,29 @@ func TestDF159Groups(t *testing.T) {
 	if st.Crowded == 0 || !strings.Contains(st.Class, "any 1 of the 2 declared groups") {
 		t.Fatalf("declared: %+v", st)
 	}
+	// What a crash between a copy and the removal of the original leaves: a column in two domains.
+	for _, q := range l.packs(t) {
+		f := l.setFiles(t, q)[0]
+		for i := range l.doms {
+			to := strings.Replace(f, fmt.Sprintf("/d%s/", filepath.Base(filepath.Dir(filepath.Dir(filepath.Dir(f))))[1:]), fmt.Sprintf("/d%d/", i), 1)
+			if len(l.setFiles(t, filepath.Join("x", filepath.Base(q)))) == 4 && !df159InDomain(l.setFiles(t, q), fmt.Sprintf("/d%d/", i)) {
+				mustOK(t, os.WriteFile(to, df141Read(t, f), 0o644))
+			}
+		}
+	}
 	rep := l.sync(t)
-	if rep.Encoded.Packs != st.Crowded || rep.Uncovered+rep.Degraded+len(rep.Bad) != 0 || rep.Encoded.Files > 2*st.Crowded {
+	if rep.Encoded.Packs != 0 || rep.MovedBytes == 0 || rep.Uncovered+rep.Degraded+len(rep.Bad) != 0 {
 		t.Fatalf("moving columns of %d sets: %+v", st.Crowded, rep)
 	}
 	if st = l.status(t); st.Crowded != 0 || st.Covered != st.Packs {
 		t.Fatalf("after the move: %+v", st)
 	}
 	for _, p := range l.packs(t) {
-		if n := len(l.setFiles(t, p)); n > 4 {
+		if n := len(l.setFiles(t, p)); n != 4 {
 			t.Fatalf("%d files of a set of four columns", n)
 		}
 	}
-	if rep = l.sync(t); rep.Encoded.Packs != 0 {
+	if rep = l.sync(t); rep.Encoded.Packs != 0 || rep.MovedBytes != 0 {
 		t.Fatalf("does not settle: %+v", rep)
 	}
 	for _, gone := range []int{0, 3} {
@@ -368,6 +378,10 @@ func TestDF159Groups(t *testing.T) {
 			mustOK(t, os.Rename(d+".away", d))
 		}
 	}
+}
+
+func df159InDomain(files []string, dir string) bool {
+	return slices.ContainsFunc(files, func(f string) bool { return strings.Contains(f, dir) })
 }
 
 // TestDF159Tolerates checks the promise against every choice of lost groups.

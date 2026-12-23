@@ -170599,23 +170599,93 @@ func (ps *protSet) spread(have map[int]int, p *protPlaces) int {
 	return protTolerates(loads, ps.m)
 }
 
-// crowded takes columns out of have until the rest lets the set survive the loss of want groups, and returns the files that held them.
-func (ps *protSet) crowded(have map[int]int, p *protPlaces, want int) (out []protFile) {
-	for ps.spread(have, p) < want {
+// respread moves column files of a complete set to other domains until it survives the loss of as many groups as a new set of its shape
+// would (the groups were declared after it was written), and returns the bytes copied. A file is a file of the set wherever it is, so it is copied,
+// proven and durable before the old one goes.
+func (ps *protSet) respread(g protGeom, p *protPlaces, want int) (moved int64, err error) {
+	have := ps.columns(g, p)
+	busy := map[int]bool{}
+	for i, f := range ps.files {
+		busy[f.place] = true
+		// Two files of a column: a crash came between the copy and the removal. The one further from the others stays.
+		if k, ok := have[f.first]; ok && k != i && f.size == ps.files[k].size && !p.all[f.place].local {
+			at := ps.spread(have, p)
+			have[f.first] = i
+			gone := ps.files[k]
+			if ps.spread(have, p) <= at {
+				have[f.first], gone = k, f
+			}
+			if err := protFileSound(filepath.Join(p.all[ps.files[have[f.first]].place].dir, f.name), f); err != nil {
+				return 0, err
+			}
+			if err := os.Remove(filepath.Join(p.all[gone.place].dir, gone.name)); err != nil {
+				return 0, err
+			}
+		}
+	}
+	for len(have) > 0 && ps.spread(have, p) < want {
 		loads := map[string]int{}
 		for _, i := range have {
 			loads[p.all[ps.files[i].place].group]++
 		}
-		worst := -1
+		from, at := -1, -1 // a column of the fullest group, the domain without one whose group has fewest
 		for _, j := range slices.Sorted(maps.Keys(have)) {
-			if worst < 0 || loads[p.all[ps.files[have[j]].place].group] > loads[p.all[ps.files[have[worst]].place].group] {
-				worst = j
+			if from < 0 || loads[p.all[ps.files[have[j]].place].group] > loads[p.all[ps.files[have[from]].place].group] {
+				from = j
 			}
 		}
-		out = append(out, ps.files[have[worst]])
-		delete(have, worst)
+		for i, d := range p.all {
+			if !d.local && !busy[i] && (at < 0 || loads[d.group] < loads[p.all[at].group]) {
+				at = i
+			}
+		}
+		if at < 0 {
+			return moved, nil
+		}
+		f := ps.files[have[from]]
+		old, dir := filepath.Join(p.all[f.place].dir, f.name), p.all[at].dir
+		n, err := protCopyFile(old, filepath.Join(dir, "tmp"), filepath.Join(dir, f.name), func(staged string) error { return protFileSound(staged, f) })
+		if err != nil {
+			return moved, err
+		}
+		fireTestHook("protect-column-copied")
+		if err := os.Remove(old); err != nil {
+			return moved, err
+		}
+		if err := syncDir(p.all[f.place].dir); err != nil {
+			return moved, err
+		}
+		busy[f.place], busy[at] = false, true
+		f.place = at
+		ps.files[have[from]], moved = f, moved+n
 	}
-	return out
+	return moved, nil
+}
+
+// protCopyFile copies a file through a staging file in tmp, which check must accept, and fsyncs the copy and its directory.
+func protCopyFile(from, tmp, to string, check func(staged string) error) (int64, error) {
+	src, err := os.Open(from)
+	if err != nil {
+		return 0, err
+	}
+	defer src.Close()
+	dst, err := os.CreateTemp(tmp, "set-*.tmp")
+	if err != nil {
+		return 0, err
+	}
+	defer os.Remove(dst.Name())
+	defer dst.Close()
+	n, err := io.Copy(dst, src)
+	if err := errors.Join(err, dst.Sync()); err != nil {
+		return 0, err
+	}
+	if err := check(dst.Name()); err != nil {
+		return 0, err
+	}
+	if err := os.Rename(dst.Name(), to); err != nil {
+		return 0, err
+	}
+	return n, syncDir(filepath.Dir(to))
 }
 
 // scanProtSets lists the sets by pack id from the directories alone.
@@ -171106,6 +171176,7 @@ type protSyncReport struct {
 	Retired        int             `json:"retired_sets"`
 	RetiredBytes   int64           `json:"retired_bytes"`
 	Kept           int             `json:"sets_of_absent_packs_kept"`
+	MovedBytes     int64           `json:"moved_bytes,omitempty"` // columns copied to another group of domains
 	Missing        []string        `json:"missing_domains,omitempty"`
 	Bad            []string        `json:"bad,omitempty"`
 	More           bool            `json:"more,omitempty"` // the pass budget ran out: the next pass goes on
@@ -171171,9 +171242,7 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 		}
 		if q.set != nil && q.set.complete(q.g, p, cfg.local()) {
 			covered[id] = true
-			if cfg.local() || len(p.missing) > 0 || q.set.spread(q.set.columns(q.g, p), p) >= cfg.tolerates(q.g) {
-				continue
-			}
+			continue
 		}
 		if len(p.missing) > 0 && (len(sets[id]) > 0 || len(p.all)-1 < q.g.k+q.g.m) {
 			// A domain may come back: what it held is not written elsewhere until init replaces it.
@@ -171201,15 +171270,10 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 		return cmp.Compare(b.density, a.density)
 	})
 	touched := map[int]bool{}
-	var moved, obsolete []protFile
 	var full error // no space: nothing more is written, but the sets of retired packs still go
 	for i, q := range queue {
 		if err := ctx.Err(); err != nil {
 			return rep, err
-		}
-		if covered[q.id] && (full != nil || maxBytes > 0 && rep.Encoded.PackBytes > 0 && rep.Encoded.PackBytes+q.g.size > maxBytes) {
-			rep.More = rep.More || full == nil // only its placement waits
-			continue
 		}
 		if full != nil || cfg.local() && s.space.spare(p.all[0].dir, q.g.fileLen(q.g.k, q.g.m, true), 1) != nil {
 			rep.Uncovered++
@@ -171220,37 +171284,25 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 		if maxBytes > 0 && rep.Encoded.PackBytes > 0 && rep.Encoded.PackBytes+q.g.size > maxBytes {
 			rep.More = true
 			for _, q := range queue[i:] {
-				if !covered[q.id] {
-					rep.Uncovered++
-					rep.UncoveredBytes += q.g.size
-				}
+				rep.Uncovered++
+				rep.UncoveredBytes += q.g.size
 			}
 			break
 		}
 		var have map[int]int
-		moved = nil
 		if q.set != nil && !cfg.local() {
 			have = q.set.columns(q.g, p)
 			maps.DeleteFunc(have, func(_, i int) bool { return p.all[q.set.files[i].place].local })
-			if covered[q.id] { // the groups were declared after it was written: some columns move
-				moved = append(moved, q.set.crowded(have, p, cfg.tolerates(q.g))...)
-			}
 		}
 		err := protEncodePack(q.path, q.id, q.g, cfg.local(), p, q.set, have, &rep.Encoded, touched)
 		switch {
 		case err == nil:
 			covered[q.id] = true
-			for _, f := range moved {
-				touched[f.place] = true
-			}
-			obsolete = append(obsolete, moved...)
 		case os.IsNotExist(err) && !protExists(q.path):
 			delete(present, q.id) // retired meanwhile
 		default:
-			if !covered[q.id] {
-				rep.Uncovered++
-				rep.UncoveredBytes += q.g.size
-			}
+			rep.Uncovered++
+			rep.UncoveredBytes += q.g.size
 			rep.Bad = append(rep.Bad, q.id+": "+err.Error())
 			if errors.Is(err, syscall.ENOSPC) || errors.Is(err, syscall.EDQUOT) {
 				full = err
@@ -171268,14 +171320,14 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 			return rep, err
 		}
 	}
-	for _, f := range obsolete { // after the columns that replace them are durable
-		if err := os.Remove(filepath.Join(p.all[f.place].dir, f.name)); err != nil && !os.IsNotExist(err) {
-			return rep, err
-		}
-	}
 	fireTestHook("protect-synced")
 	if len(p.missing) > 0 {
 		return rep, nil // nothing is dropped while a domain is away
+	}
+	if !cfg.local() {
+		if err := protRespread(ctx, cfg, sets, p, func(id string) (int64, bool) { return shape[id].size, present[id] && covered[id] }, maxBytes, pace, &rep); err != nil {
+			return rep, err
+		}
 	}
 	// Drop what is replaced, then the sets of absent packs.
 	var drop, absent []*protSet
@@ -171360,6 +171412,44 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 		}
 	}
 	return rep, nil
+}
+
+// protRespread moves the columns of the sets that stand too close for the declared groups, at most about maxBytes (0: no limit).
+func protRespread(ctx context.Context, cfg *protectConfig, sets map[string][]*protSet, p *protPlaces, size func(id string) (int64, bool), maxBytes int64, pace func() error, rep *protSyncReport) error {
+	for _, id := range slices.Sorted(maps.Keys(sets)) {
+		n, ok := size(id)
+		if !ok {
+			continue
+		}
+		for _, ps := range sets[id] {
+			g := protGeom{k: ps.k, m: ps.m, slice: ps.slice, size: n}
+			if !g.valid() || !ps.complete(g, p, false) {
+				continue
+			}
+			have := ps.columns(g, p)
+			twice := slices.ContainsFunc(ps.files, func(f protFile) bool { return !p.all[f.place].local && f != ps.files[have[f.first]] })
+			if !twice && ps.spread(have, p) >= cfg.tolerates(g) {
+				continue
+			}
+			if maxBytes > 0 && rep.MovedBytes >= maxBytes {
+				rep.More = true
+				return nil
+			}
+			moved, err := ps.respread(g, p, cfg.tolerates(g))
+			if rep.MovedBytes += moved; err != nil {
+				rep.Bad = append(rep.Bad, id+": moving a column: "+err.Error())
+			}
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			if pace != nil {
+				if err := pace(); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	return nil
 }
 
 func protExists(path string) bool { _, err := os.Lstat(path); return err == nil }
