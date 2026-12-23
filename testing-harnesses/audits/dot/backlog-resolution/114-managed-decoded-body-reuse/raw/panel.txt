@@ -1,0 +1,130 @@
+=== RUN   TestBacklogManaged114
+    zeros3_backlog_managed114_test.go:84: actual native planner applied=14 options=84
+    zeros3_backlog_managed114_test.go:115: object=loop-20300.dex form=2 kind=11 bytes=7853232
+    zeros3_backlog_managed114_test.go:115: object=loop-20301.dex form=2 kind=11 bytes=7856388
+    zeros3_backlog_managed114_test.go:115: object=loop-20302.dex form=2 kind=11 bytes=7857284
+    zeros3_backlog_managed114_test.go:115: object=calendar-23.dex form=2 kind=11 bytes=5117616
+    zeros3_backlog_managed114_test.go:115: object=calendar-24.dex form=2 kind=11 bytes=5116432
+    zeros3_backlog_managed114_test.go:115: object=calendar-25.dex form=2 kind=11 bytes=5116428
+    zeros3_backlog_managed114_test.go:115: object=kiss-228.dex form=2 kind=11 bytes=1408232
+    zeros3_backlog_managed114_test.go:115: object=kiss-229.dex form=2 kind=11 bytes=1410932
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=same-window request=0 key=loop-20300.dex wall=362.865594ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=same-window request=1 key=loop-20300.dex wall=362.389896ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=same-window request=2 key=loop-20300.dex wall=332.460074ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=same-window request=3 key=loop-20300.dex wall=359.251455ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=same-window request=4 key=loop-20300.dex wall=1.2333838s
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=same-window request=5 key=loop-20300.dex wall=354.783389ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=same-window request=6 key=loop-20300.dex wall=359.53308ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=same-window request=7 key=loop-20300.dex wall=348.996722ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=same-window request=8 key=loop-20300.dex wall=333.45234ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=same-window request=9 key=loop-20300.dex wall=1.34594682s
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=same-window request=10 key=loop-20300.dex wall=409.734126ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=same-window request=11 key=loop-20300.dex wall=341.999433ms
+    zeros3_backlog_managed114_test.go:163: budget=0 shape=same-window CPU=6.601476s wall=6.148355295s hits=0 misses=0 spanHits=0 spanMisses=0 kept=0 bytes=0
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=adjacent request=0 key=loop-20300.dex wall=341.821354ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=adjacent request=1 key=loop-20300.dex wall=339.904008ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=adjacent request=2 key=loop-20300.dex wall=1.235422081s
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=adjacent request=3 key=loop-20300.dex wall=435.255214ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=adjacent request=4 key=loop-20300.dex wall=409.382921ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=adjacent request=5 key=loop-20300.dex wall=355.947768ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=adjacent request=6 key=loop-20300.dex wall=330.763709ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=adjacent request=7 key=loop-20300.dex wall=1.169949203s
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=adjacent request=8 key=loop-20300.dex wall=358.503438ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=adjacent request=9 key=loop-20300.dex wall=344.639865ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=adjacent request=10 key=loop-20300.dex wall=400.282103ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=adjacent request=11 key=loop-20300.dex wall=376.645856ms
+    zeros3_backlog_managed114_test.go:163: budget=0 shape=adjacent CPU=6.386683s wall=6.101738819s hits=0 misses=0 spanHits=0 spanMisses=0 kept=0 bytes=0
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=alternating request=0 key=loop-20300.dex wall=1.201034145s
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=alternating request=1 key=loop-20301.dex wall=392.01133ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=alternating request=2 key=loop-20300.dex wall=368.082955ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=alternating request=3 key=loop-20301.dex wall=398.825454ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=alternating request=4 key=loop-20300.dex wall=417.355948ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=alternating request=5 key=loop-20301.dex wall=1.448608742s
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=alternating request=6 key=loop-20300.dex wall=470.911047ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=alternating request=7 key=loop-20301.dex wall=452.404073ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=alternating request=8 key=loop-20300.dex wall=401.394247ms
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=alternating request=9 key=loop-20301.dex wall=1.483151632s
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=alternating request=10 key=loop-20300.dex wall=1.053500216s
+    zeros3_backlog_managed114_test.go:160: native budget=0 shape=alternating request=11 key=loop-20301.dex wall=483.770911ms
+    zeros3_backlog_managed114_test.go:163: budget=0 shape=alternating CPU=9.623256s wall=8.595348983s hits=0 misses=0 spanHits=0 spanMisses=0 kept=0 bytes=0
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=same-window request=0 key=loop-20300.dex wall=493.744855ms
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=same-window request=1 key=loop-20300.dex wall=8.793µs
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=same-window request=2 key=loop-20300.dex wall=2.354µs
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=same-window request=3 key=loop-20300.dex wall=1.282µs
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=same-window request=4 key=loop-20300.dex wall=1.583µs
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=same-window request=5 key=loop-20300.dex wall=1.533µs
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=same-window request=6 key=loop-20300.dex wall=1.723µs
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=same-window request=7 key=loop-20300.dex wall=1.182µs
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=same-window request=8 key=loop-20300.dex wall=1.733µs
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=same-window request=9 key=loop-20300.dex wall=1.242µs
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=same-window request=10 key=loop-20300.dex wall=2.173µs
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=same-window request=11 key=loop-20300.dex wall=972ns
+    zeros3_backlog_managed114_test.go:163: budget=2097152 shape=same-window CPU=510.397ms wall=494.197138ms hits=0 misses=0 spanHits=11 spanMisses=1 kept=1 bytes=4352
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=adjacent request=0 key=loop-20300.dex wall=418.560751ms
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=adjacent request=1 key=loop-20300.dex wall=1.922628332s
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=adjacent request=2 key=loop-20300.dex wall=348.481565ms
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=adjacent request=3 key=loop-20300.dex wall=380.739607ms
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=adjacent request=4 key=loop-20300.dex wall=435.348353ms
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=adjacent request=5 key=loop-20300.dex wall=345.706623ms
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=adjacent request=6 key=loop-20300.dex wall=936.970264ms
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=adjacent request=7 key=loop-20300.dex wall=361.678013ms
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=adjacent request=8 key=loop-20300.dex wall=358.516554ms
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=adjacent request=9 key=loop-20300.dex wall=344.227077ms
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=adjacent request=10 key=loop-20300.dex wall=355.795868ms
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=adjacent request=11 key=loop-20300.dex wall=1.013118178s
+    zeros3_backlog_managed114_test.go:163: budget=2097152 shape=adjacent CPU=7.619737s wall=7.225235581s hits=0 misses=0 spanHits=0 spanMisses=12 kept=1 bytes=4352
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=alternating request=0 key=loop-20300.dex wall=400.788373ms
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=alternating request=1 key=loop-20301.dex wall=423.613956ms
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=alternating request=2 key=loop-20300.dex wall=341.001318ms
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=alternating request=3 key=loop-20301.dex wall=350.002552ms
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=alternating request=4 key=loop-20300.dex wall=741.158101ms
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=alternating request=5 key=loop-20301.dex wall=538.644665ms
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=alternating request=6 key=loop-20300.dex wall=363.766958ms
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=alternating request=7 key=loop-20301.dex wall=389.135488ms
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=alternating request=8 key=loop-20300.dex wall=377.906163ms
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=alternating request=9 key=loop-20301.dex wall=373.017238ms
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=alternating request=10 key=loop-20300.dex wall=933.59187ms
+    zeros3_backlog_managed114_test.go:160: native budget=2097152 shape=alternating request=11 key=loop-20301.dex wall=376.616758ms
+    zeros3_backlog_managed114_test.go:163: budget=2097152 shape=alternating CPU=5.903741s wall=5.615904289s hits=0 misses=0 spanHits=0 spanMisses=12 kept=2 bytes=8704
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=same-window request=0 key=loop-20300.dex wall=347.34356ms
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=same-window request=1 key=loop-20300.dex wall=5.237µs
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=same-window request=2 key=loop-20300.dex wall=2.444µs
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=same-window request=3 key=loop-20300.dex wall=1.392µs
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=same-window request=4 key=loop-20300.dex wall=25.398µs
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=same-window request=5 key=loop-20300.dex wall=1.512µs
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=same-window request=6 key=loop-20300.dex wall=2.293µs
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=same-window request=7 key=loop-20300.dex wall=1.062µs
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=same-window request=8 key=loop-20300.dex wall=1.492µs
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=same-window request=9 key=loop-20300.dex wall=1.142µs
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=same-window request=10 key=loop-20300.dex wall=1.553µs
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=same-window request=11 key=loop-20300.dex wall=1.141µs
+    zeros3_backlog_managed114_test.go:163: budget=33554432 shape=same-window CPU=363.734ms wall=347.564483ms hits=0 misses=0 spanHits=11 spanMisses=1 kept=1 bytes=4352
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=adjacent request=0 key=loop-20300.dex wall=365.596008ms
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=adjacent request=1 key=loop-20300.dex wall=326.445146ms
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=adjacent request=2 key=loop-20300.dex wall=925.51188ms
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=adjacent request=3 key=loop-20300.dex wall=361.877021ms
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=adjacent request=4 key=loop-20300.dex wall=428.386968ms
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=adjacent request=5 key=loop-20300.dex wall=401.664322ms
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=adjacent request=6 key=loop-20300.dex wall=419.579441ms
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=adjacent request=7 key=loop-20300.dex wall=1.03936927s
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=adjacent request=8 key=loop-20300.dex wall=404.409564ms
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=adjacent request=9 key=loop-20300.dex wall=421.366597ms
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=adjacent request=10 key=loop-20300.dex wall=405.703386ms
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=adjacent request=11 key=loop-20300.dex wall=879.53043ms
+    zeros3_backlog_managed114_test.go:163: budget=33554432 shape=adjacent CPU=6.656889s wall=6.385179382s hits=0 misses=0 spanHits=0 spanMisses=12 kept=1 bytes=4352
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=alternating request=0 key=loop-20300.dex wall=476.701555ms
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=alternating request=1 key=loop-20301.dex wall=424.297613ms
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=alternating request=2 key=loop-20300.dex wall=382.5351ms
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=alternating request=3 key=loop-20301.dex wall=377.243982ms
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=alternating request=4 key=loop-20300.dex wall=661.841853ms
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=alternating request=5 key=loop-20301.dex wall=561.263425ms
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=alternating request=6 key=loop-20300.dex wall=469.72582ms
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=alternating request=7 key=loop-20301.dex wall=545.072267ms
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=alternating request=8 key=loop-20300.dex wall=741.978807ms
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=alternating request=9 key=loop-20301.dex wall=502.553518ms
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=alternating request=10 key=loop-20300.dex wall=431.67266ms
+    zeros3_backlog_managed114_test.go:160: native budget=33554432 shape=alternating request=11 key=loop-20301.dex wall=435.957184ms
+    zeros3_backlog_managed114_test.go:163: budget=33554432 shape=alternating CPU=6.255292s wall=6.012875148s hits=0 misses=0 spanHits=0 spanMisses=12 kept=2 bytes=8704
+    zeros3_backlog_managed114_test.go:191: verified-cohort shape=alternating roots=2 retained=15709620 CPU=1.225389s wall=1.184016844s
+--- PASS: TestBacklogManaged114 (104.23s)
+PASS
