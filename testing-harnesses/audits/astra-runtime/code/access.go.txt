@@ -1,0 +1,212 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"debug/elf"
+	"debug/gosym"
+	"fmt"
+	"io"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"syscall"
+	"testing"
+	"time"
+)
+
+// Run native debug readers against signed GETs on the owned loopback server.
+// The executable is treated only as data. Record the actual request sequence.
+type astraReadAt func([]byte, int64) (int, error)
+
+func (f astraReadAt) ReadAt(b []byte, off int64) (int, error) { return f(b, off) }
+func TestAstraAccess(t *testing.T) {
+	useProductionLayout(t)
+	l := newAuthLab(t)
+	file := os.Getenv("ACCESS_FILE")
+	if file == "" {
+		file = "bin/go"
+	}
+	body, err := os.ReadFile(filepath.Join(runtime.GOROOT(), file))
+	if err != nil {
+		t.Fatal(err)
+	}
+	fmt.Printf("source=%s sha=%x size=%d procs=%d\n", file, sha256.Sum256(body), len(body), runtime.GOMAXPROCS(0))
+	l.put("access", body)
+	l.close()
+	l.open()
+	srv, signer := newTestServerAndSignerFor(t, l.s)
+	ts := httptest.NewServer(srv)
+	defer ts.Close()
+	client := ts.Client()
+	tr := new(packTrace)
+	l.s.packTrace = tr
+	cpu := func() (int64, int64) {
+		var u syscall.Rusage
+		if syscall.Getrusage(syscall.RUSAGE_SELF, &u) != nil {
+			t.Fatal("rusage")
+		}
+		return u.Utime.Nano() + u.Stime.Nano(), u.Maxrss
+	}
+	var reads, total int64
+	var trace []string
+	var first bool
+	rd := astraReadAt(func(b []byte, off int64) (int, error) {
+		if len(b) == 0 {
+			return 0, nil
+		}
+		if off < 0 || off >= int64(len(body)) {
+			return 0, io.EOF
+		}
+		n := min(len(b), len(body)-int(off))
+		req := mustSignedRequest(t, signer, "GET", ts.URL+"/b/access", nil)
+		req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", off, off+int64(n)-1))
+		resp, err := client.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		nr, err := io.ReadFull(resp.Body, b[:n])
+		var extra [1]byte
+		more, e := resp.Body.Read(extra[:])
+		resp.Body.Close()
+		if resp.StatusCode != 206 || resp.ContentLength != int64(n) || nr != n || err != nil || more != 0 || e != io.EOF || !bytes.Equal(b[:n], body[off:off+int64(n)]) {
+			t.Fatalf("read %d+%d: %v %v %d", off, n, err, e, resp.StatusCode)
+		}
+		if first {
+			trace = append(trace, fmt.Sprintf("%d+%d", off, n))
+		}
+		reads++
+		total += int64(n)
+		if n < len(b) {
+			return n, io.EOF
+		}
+		return n, nil
+	})
+	for _, op := range []string{"symbols", "text", "scan"} {
+		run := func() {
+			if op == "scan" {
+				// Independent control. No overlap within a pass, no widening.
+				buf := make([]byte, 1777<<10)
+				for off := 0; off < len(body); off += len(buf) {
+					if _, err := rd.ReadAt(buf[:min(len(body)-off, len(buf))], int64(off)); err != nil {
+						t.Fatal(err)
+					}
+				}
+				return
+			}
+			el, err := elf.NewFile(rd)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer el.Close()
+			code := el.Section(".text")
+			if code == nil {
+				t.Fatal("text")
+			}
+			if op == "text" {
+				d, err := code.Data()
+				if err != nil || len(d) != int(code.Size) {
+					t.Fatal("code", err)
+				}
+				return
+			}
+			lines := el.Section(".gopclntab")
+			if lines == nil {
+				t.Fatal("pcln")
+			}
+			b, err := lines.Data()
+			if err != nil {
+				t.Fatal(err)
+			}
+			g, err := gosym.NewTable(nil, gosym.NewLineTable(b, code.Addr))
+			if err != nil || len(g.Funcs) == 0 {
+				t.Fatal("symbols", err)
+			}
+			if first {
+				fmt.Printf("functions=%d\n", len(g.Funcs))
+			}
+		}
+		reads, total, first, trace = 0, 0, true, nil
+		t0 := time.Now()
+		run()
+		fmt.Printf("access=%s initialUS=%d ranges=%v\n", op, time.Since(t0).Microseconds(), trace)
+		reads, total, first = 0, 0, false
+		before := l.s.WindowCacheStats()
+		r0 := tr.ReadAts.Load()
+		var a, b runtime.MemStats
+		lat := make([]int64, 36)
+		runtime.ReadMemStats(&a)
+		c0, _ := cpu()
+		start := time.Now()
+		for i := range lat {
+			begin := time.Now()
+			run()
+			lat[i] = time.Since(begin).Microseconds()
+		}
+		dur := time.Since(start)
+		c1, rss := cpu()
+		runtime.ReadMemStats(&b)
+		after := l.s.WindowCacheStats()
+		slices.Sort(lat)
+		fmt.Printf("access=%s passes=%d requests=%d bytes=%d MBs=%.1f p50=%d p95=%d worst=%d cpuUSop=%d heapBop=%d rssKiB=%d preads=%d spanHits=%d kept=%d evicted=%d endCharge=%d\n", op, len(lat), reads, total, float64(total)/dur.Seconds()/1e6, lat[17], lat[34], lat[35], (c1-c0)/36000, (b.TotalAlloc-a.TotalAlloc)/36, rss, tr.ReadAts.Load()-r0, after.SpanHits-before.SpanHits, after.SpanKept-before.SpanKept, after.Evictions-before.Evictions, after.Bytes)
+	}
+}
+
+// Offline shape probe. Load the exact envelope and lower each frame, without
+// inserting a program into the serving cache. Timing uses separate processes.
+func TestAstraShape(t *testing.T) {
+	useProductionLayout(t)
+	l := newAuthLab(t)
+	src, e := os.ReadFile(filepath.Join(runtime.GOROOT(), "bin/go"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	l.put("exe", src)
+	l.put("bulk", genRandomBytes(35, 8<<20))
+	l.close()
+	l.open()
+	for _, key := range []string{"exe", "bulk"} {
+		body := l.want[key]
+		c := l.s.newAuthBgCtx()
+		defer c.close()
+		obj, rec, err := c.body(sha256.Sum256(body), int64(len(body)), 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		d, ok := obj.(*authDeltaBody)
+		if !ok {
+			t.Fatalf("form=%d", rec.Form)
+		}
+		budget := l.s.xdprogs.stats().Budget
+		fmt.Printf("key=%s bytes=%d pieces=%d frames=%d budget=%d hdr=%d\n", key, len(body), len(rec.Pieces), len(d.hdr.frames), budget, d.hdr.hdrLen)
+		var total, rejected, retained, peak int64
+		for i, f := range d.hdr.frames {
+			p, err := d.decodeFrame(i)
+			if err != nil {
+				t.Fatal(i, err)
+			}
+			total += p.size()
+			peak = max(peak, p.size())
+			if p.size() > budget/8 {
+				rejected++
+				var lit, res, copyBytes int64
+				for j := range p.rel {
+					_, n, base, _, v := p.op(j)
+					if base < 0 {
+						lit += n
+					} else if v != nil {
+						res += n
+					} else {
+						copyBytes += n
+					}
+				}
+				fmt.Printf("over=%d start=%d span=%d stored=%d mode=%x charge=%d count=%d literal=%d residual=%d copy=%d\n", i, f.tpos, f.span, f.plen, f.mode, p.size(), len(p.rel), lit, res, copyBytes)
+			} else {
+				retained += p.size()
+			}
+		}
+		fmt.Printf("key=%s charge=%d peak=%d eligible=%d over=%d\n", key, total, peak, retained, rejected)
+	}
+}

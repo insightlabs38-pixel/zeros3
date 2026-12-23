@@ -4,6 +4,13 @@
 set -euo pipefail
 pin=f668c49236441474132e17cf0bc7d65d3a42db9d
 case ${1:-cache} in
+ interior)
+   patches=(0003-long-trial 0012-interior)
+   testfile=zeros3_astra_interior_test.go
+   rev=334fe00c06c343b6cec6a056e3719b3a31d249af
+   map=-145,22
+   region='/^func (s \*Store) openServedReaderFor(/,/^}/p; /^func longKey(/,/^func (r \*longHit) close()/p'
+   ;;
  inflate)
    patches=(0011-inflate)
    testfile=zeros3_astra_inflate_test.go
@@ -63,11 +70,14 @@ for patch in "${patches[@]}"; do
   gzip -dc "$base/testing-harnesses/audits/astra-runtime/patches/$patch.patch.gz" > full.patch
   grep -Fx 'From: insightlabs38-pixel <insightlabs38@gmail.com>' full.patch >&2
   omit=$map
+  if [[ "$patch" == 0003-long-trial ]]; then omit=-152,14; fi
   if [[ "$patch" == 0010-scratch-lifetime ]]; then omit=-95,70; fi
   awk -v map="$omit" '/^@@ / {omit=($2==map)} !omit {print}' full.patch > body.patch
   git apply --cached body.patch
 done
-git checkout-index -- zeros3.go $testfile
+tests=("$testfile")
+if [[ ${1:-cache} == interior ]]; then tests+=(zeros3_astra_long_test.go); fi
+git checkout-index -- zeros3.go "${tests[@]}"
 python3 "$base/testing-harnesses/z4/c1/srcmap.py" zeros3.go
 git add -- zeros3.go
 [[ $(git rev-parse :$testfile) == $(git rev-parse "$rev:$testfile") ]]
@@ -82,9 +92,9 @@ done
 test -s combined.body
 cmp combined.body zeros3.go.body
 git diff --cached --check "$pin"
-git diff --cached --full-index "$pin" -- zeros3.go $testfile > change
+git diff --cached --full-index "$pin" -- zeros3.go "${tests[@]}" > change
 git read-tree "$pin"
 git apply --cached --check change
 git apply --cached change
-git ls-files --stage zeros3.go $testfile >&2
+git ls-files --stage zeros3.go "${tests[@]}" >&2
 cat change

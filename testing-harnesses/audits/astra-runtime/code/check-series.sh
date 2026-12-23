@@ -12,5 +12,5 @@ for p in "$D"/patches/*.patch.gz; do
  git apply --cached "$dir/patch"
  echo "$p"
 done
-git diff --cached --exit-code HEAD -- zeros3.go zeros3_astra_test.go zeros3_astra_long_test.go zeros3_astra_buffers_test.go zeros3_astra_serial_test.go zeros3_astra_frames_test.go zeros3_astra_inflate_test.go testing-harnesses/z4/t1/costs-normal{,.meta}.json
-git ls-files --stage zeros3.go zeros3_astra_test.go zeros3_astra_long_test.go zeros3_astra_buffers_test.go zeros3_astra_serial_test.go zeros3_astra_frames_test.go zeros3_astra_inflate_test.go testing-harnesses/z4/t1/costs-normal{,.meta}.json
+git diff --cached --exit-code HEAD -- zeros3.go zeros3_astra_test.go zeros3_astra_long_test.go zeros3_astra_buffers_test.go zeros3_astra_serial_test.go zeros3_astra_frames_test.go zeros3_astra_inflate_test.go zeros3_astra_interior_test.go testing-harnesses/z4/t1/costs-normal{,.meta}.json
+git ls-files --stage zeros3.go zeros3_astra_test.go zeros3_astra_long_test.go zeros3_astra_buffers_test.go zeros3_astra_serial_test.go zeros3_astra_frames_test.go zeros3_astra_inflate_test.go zeros3_astra_interior_test.go testing-harnesses/z4/t1/costs-normal{,.meta}.json

@@ -14,7 +14,7 @@ Here a stale hint can trigger a 16 MiB copy each time. With one injected slow ma
 from 8.88 to 0.30 MB allocated, the held-out linker from 7.92 to 0.23. Unprimed bulk used ~36 KB both.
 Three-client primed delta reads lost hits and fell from 467 to 345 MB/s. D remains experimental.
 0012 extends 0003 to complete blocks inside expensive unaligned delta ranges. 5107 KiB rose from 144 to 368 MB/s.
-With 8 MiB, the 3111 KiB trial evicted 17.5k blocks for 11.5 hits. See m-hits, m-side and m-versions.
+With 8 MiB, the 3111 KiB trial evicted 17.5k blocks for 11.5 hits. Final forced-GC RSS rose 91 to 117 MiB. See m-hits, m-side, m-memory.
 ## Reconstruction
 D allocated 710 MiB producing bases and 428 MiB preparing output over 240 cache-off GETs (delta-profile-d). Go 1.27 sync.Pool.Get can return the small window just released during growth. [Perf book §8.3](https://github.com/dendibakh/perf-book/tree/c880e397229b990c2683947a4fb1306c8afcb3a2/chapters)
 motivated segregating sizes. 0005 reuses complete private units only after workers join. Exact output
