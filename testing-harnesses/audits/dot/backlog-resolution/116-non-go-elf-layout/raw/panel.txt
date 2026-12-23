@@ -1,0 +1,59 @@
+=== RUN   TestBacklogELF116
+=== RUN   TestBacklogELF116/rg-14.1.1-rg-15.0.0
+    zeros3_backlog_elf116_test.go:204: native delta base=6597984 target=5441416 envelope=1961107 published=1728334 CPU=2.003003s wall=1.899854481s
+    zeros3_backlog_elf116_test.go:205: arm=raw pack=3997106 allocated=3997696 recipe=4624 total=4001730 unique=142 CPU=2.076572s wall=1.930304409s
+    zeros3_backlog_elf116_test.go:210: layout mode=sections file=rg-14.1.1.elf units=24 covered=6594540 input=6597984 sidecar=174 stream_sha=2bbf7f6948419fa016b2316801f5cfec9e89aa54edebb3987b4336784cb3127b
+    zeros3_backlog_elf116_test.go:210: layout mode=sections file=rg-15.0.0.elf units=23 covered=5438383 input=5441416 sidecar=168 stream_sha=b82d820b0b4280854b97451723d4d983bb591462da0fc8c2f91355135dd38cd3
+    zeros3_backlog_elf116_test.go:211: native delta base=6597984 target=5441416 envelope=1964531 published=1730589 CPU=1.27954s wall=1.229658174s
+    zeros3_backlog_elf116_test.go:212: arm=sections pack=4000383 allocated=4001792 recipe=4728 total=4005111 unique=143 CPU=1.489052s wall=1.39613554s
+    zeros3_backlog_elf116_test.go:216: pair=rg-14.1.1,rg-15.0.0 mode=sections raw=4001730 layout=4005111 saving=-0.000845
+    zeros3_backlog_elf116_test.go:210: layout mode=units file=rg-14.1.1.elf units=8343 covered=4072107 input=6597984 sidecar=78101 stream_sha=95ac3685983b1b7f7429988c313003b946de18ae25ee7fc6003b8354156bcc0a
+    zeros3_backlog_elf116_test.go:210: layout mode=units file=rg-15.0.0.elf units=4941 covered=3626413 input=5441416 sidecar=45592 stream_sha=729e3beecd5e8860698f32a60e231b1a7a61e6e4f4149da08774b8ec87f3fb2d
+    zeros3_backlog_elf116_test.go:211: native delta base=6597984 target=5441416 envelope=2173815 published=1945271 CPU=1.667556s wall=1.604788804s
+    zeros3_backlog_elf116_test.go:212: arm=units pack=4756647 allocated=4759552 recipe=5530 total=4762177 unique=168 CPU=994.459ms wall=984.38621ms
+    zeros3_backlog_elf116_test.go:216: pair=rg-14.1.1,rg-15.0.0 mode=units raw=4001730 layout=4762177 saving=-0.190030
+=== RUN   TestBacklogELF116/rg-15.0.0-rg-15.1.0
+    zeros3_backlog_elf116_test.go:204: native delta base=5441416 target=5445512 envelope=359012 published=299232 CPU=925.919ms wall=849.342354ms
+    zeros3_backlog_elf116_test.go:205: arm=raw pack=2294080 allocated=2297856 recipe=2448 total=2296528 unique=74 CPU=780.06ms wall=766.527222ms
+    zeros3_backlog_elf116_test.go:210: layout mode=sections file=rg-15.0.0.elf units=23 covered=5438383 input=5441416 sidecar=168 stream_sha=b82d820b0b4280854b97451723d4d983bb591462da0fc8c2f91355135dd38cd3
+    zeros3_backlog_elf116_test.go:210: layout mode=sections file=rg-15.1.0.elf units=23 covered=5439571 input=5445512 sidecar=168 stream_sha=90778cfc46b9997efcb4de38b0480f057e554054f63d409e8a5e5440a02cf348
+    zeros3_backlog_elf116_test.go:211: native delta base=5441416 target=5445512 envelope=376906 published=309321 CPU=524.463ms wall=482.783487ms
+    zeros3_backlog_elf116_test.go:212: arm=sections pack=2304118 allocated=2306048 recipe=2616 total=2306734 unique=77 CPU=1.27546s wall=1.198857157s
+    zeros3_backlog_elf116_test.go:216: pair=rg-15.0.0,rg-15.1.0 mode=sections raw=2296528 layout=2306734 saving=-0.004444
+    zeros3_backlog_elf116_test.go:210: layout mode=units file=rg-15.0.0.elf units=4941 covered=3626413 input=5441416 sidecar=45592 stream_sha=729e3beecd5e8860698f32a60e231b1a7a61e6e4f4149da08774b8ec87f3fb2d
+    zeros3_backlog_elf116_test.go:210: layout mode=units file=rg-15.1.0.elf units=4942 covered=3626919 input=5445512 sidecar=45594 stream_sha=11acb3bca3f38f611e7ef3e694fd4a11536d39a9039afdf84e2028f10dba33ae
+    zeros3_backlog_elf116_test.go:211: native delta base=5441416 target=5445512 envelope=449186 published=362281 CPU=592.281ms wall=553.359764ms
+    zeros3_backlog_elf116_test.go:212: arm=units pack=2687899 allocated=2691072 recipe=2554 total=2690453 unique=75 CPU=1.284248s wall=1.194888008s
+    zeros3_backlog_elf116_test.go:216: pair=rg-15.0.0,rg-15.1.0 mode=units raw=2296528 layout=2690453 saving=-0.171531
+=== RUN   TestBacklogELF116/zstd-1.5.5-zstd-1.5.6
+    zeros3_backlog_elf116_test.go:204: native delta base=996792 target=1037544 envelope=164444 published=141795 CPU=202.928ms wall=179.073588ms
+    zeros3_backlog_elf116_test.go:205: arm=raw pack=542146 allocated=544768 recipe=623 total=542769 unique=17 CPU=138.502ms wall=126.598352ms
+    zeros3_backlog_elf116_test.go:210: layout mode=sections file=zstd-1.5.5.elf units=30 covered=989039 input=996792 sidecar=193 stream_sha=e656e030b737e75517f703b64a876da30c0bc46ef6f189144c7b5cfc733b1a9d
+    zeros3_backlog_elf116_test.go:210: layout mode=sections file=zstd-1.5.6.elf units=30 covered=1026951 input=1037544 sidecar=206 stream_sha=578a69c1732da2916bf46da2fc470363cb35e0d08d8dec74e2b8c4cc8267e9d1
+    zeros3_backlog_elf116_test.go:211: native delta base=996792 target=1037544 envelope=168306 published=145403 CPU=174.54ms wall=164.068319ms
+    zeros3_backlog_elf116_test.go:212: arm=sections pack=546420 allocated=548864 recipe=823 total=547243 unique=21 CPU=140.744ms wall=131.800276ms
+    zeros3_backlog_elf116_test.go:216: pair=zstd-1.5.5,zstd-1.5.6 mode=sections raw=542769 layout=547243 saving=-0.008243
+    zeros3_backlog_elf116_test.go:210: layout mode=units file=zstd-1.5.5.elf units=1093 covered=773279 input=996792 sidecar=8773 stream_sha=5039501d979561daa1f8cc745ee0b5903c9e01962b4c659448c1fe4f3732cd14
+    zeros3_backlog_elf116_test.go:210: layout mode=units file=zstd-1.5.6.elf units=1103 covered=794237 input=1037544 sidecar=8855 stream_sha=71b94d76f4a0ed32f19a5e8d4064f9d69e756dc79d722ee3bd3d63cdcaf287ff
+    zeros3_backlog_elf116_test.go:211: native delta base=996792 target=1037544 envelope=162457 published=141907 CPU=169.366ms wall=158.396658ms
+    zeros3_backlog_elf116_test.go:212: arm=units pack=560554 allocated=561152 recipe=759 total=561313 unique=19 CPU=182.084ms wall=170.448841ms
+    zeros3_backlog_elf116_test.go:216: pair=zstd-1.5.5,zstd-1.5.6 mode=units raw=542769 layout=561313 saving=-0.034166
+=== RUN   TestBacklogELF116/zstd-1.5.6-zstd-1.5.7
+    zeros3_backlog_elf116_test.go:204: native delta base=1037544 target=1042376 envelope=132584 published=113914 CPU=162.004ms wall=146.140076ms
+    zeros3_backlog_elf116_test.go:205: arm=raw pack=530223 allocated=532480 recipe=719 total=530942 unique=20 CPU=169.308ms wall=156.236603ms
+    zeros3_backlog_elf116_test.go:210: layout mode=sections file=zstd-1.5.6.elf units=30 covered=1026951 input=1037544 sidecar=206 stream_sha=578a69c1732da2916bf46da2fc470363cb35e0d08d8dec74e2b8c4cc8267e9d1
+    zeros3_backlog_elf116_test.go:210: layout mode=sections file=zstd-1.5.7.elf units=30 covered=1036800 input=1042376 sidecar=205 stream_sha=8388e305c0bdd604348ae50c5df6c32e3c8be0ccb173f69346633ab7981388e5
+    zeros3_backlog_elf116_test.go:211: native delta base=1037544 target=1042376 envelope=131888 published=113703 CPU=152.067ms wall=142.032994ms
+    zeros3_backlog_elf116_test.go:212: arm=sections pack=531209 allocated=532480 recipe=887 total=532096 unique=23 CPU=171.589ms wall=161.537205ms
+    zeros3_backlog_elf116_test.go:216: pair=zstd-1.5.6,zstd-1.5.7 mode=sections raw=530942 layout=532096 saving=-0.002173
+    zeros3_backlog_elf116_test.go:210: layout mode=units file=zstd-1.5.6.elf units=1103 covered=794237 input=1037544 sidecar=8855 stream_sha=71b94d76f4a0ed32f19a5e8d4064f9d69e756dc79d722ee3bd3d63cdcaf287ff
+    zeros3_backlog_elf116_test.go:210: layout mode=units file=zstd-1.5.7.elf units=1114 covered=801885 input=1042376 sidecar=8948 stream_sha=3bab7f46ea3ee35b05dd078a83f78bd114877a951b0d02a8542f3d353125a0dc
+    zeros3_backlog_elf116_test.go:211: native delta base=1037544 target=1042376 envelope=132736 published=113915 CPU=599.616ms wall=513.859443ms
+    zeros3_backlog_elf116_test.go:212: arm=units pack=550376 allocated=552960 recipe=823 total=551199 unique=21 CPU=177.011ms wall=163.05141ms
+    zeros3_backlog_elf116_test.go:216: pair=zstd-1.5.6,zstd-1.5.7 mode=units raw=530942 layout=551199 saving=-0.038153
+--- PASS: TestBacklogELF116 (17.08s)
+    --- PASS: TestBacklogELF116/rg-14.1.1-rg-15.0.0 (9.39s)
+    --- PASS: TestBacklogELF116/rg-15.0.0-rg-15.1.0 (5.39s)
+    --- PASS: TestBacklogELF116/zstd-1.5.5-zstd-1.5.6 (0.97s)
+    --- PASS: TestBacklogELF116/zstd-1.5.6-zstd-1.5.7 (1.33s)
+PASS
