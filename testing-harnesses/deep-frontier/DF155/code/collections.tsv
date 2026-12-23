@@ -13,3 +13,15 @@ dev	minilm-f32	rng	https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2
 dev	de440s	rng	https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de440s.bsp	0-23999999	1
 dev	opt-f16	rng	https://huggingface.co/facebook/opt-125m/resolve/main/pytorch_model.bin	0-23999999	1
 dev	ctl-inter	npm	@fontsource/inter	^package/files/.*\.woff2$	2
+hold	rpds-whl	pypiraw	rpds-py	*manylinux*x86_64.whl	3
+hold	msgpack-whl	pypiraw	msgpack	*manylinux*x86_64.whl	3
+hold	pillow-whl	pypiraw	pillow	*manylinux*x86_64.whl	2
+hold	postgresql-jar	jar	org.postgresql:postgresql	-	5
+hold	logback-jar	jar	ch.qos.logback:logback-core	-	5
+hold	de432s	rng	https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de432s.bsp	all	1
+hold	pythia-f16	rng	https://huggingface.co/EleutherAI/pythia-160m/resolve/main/model.safetensors	0-23999999	1
+hold	bge-f32	rng	https://huggingface.co/BAAI/bge-small-en-v1.5/resolve/main/model.safetensors	0-23999999	1
+hold	gateway-crd	gomod	sigs.k8s.io/gateway-api	/config/crd/(standard|experimental)/[^/]*\.yaml$	5
+hold	datefns-locale	npm	date-fns	^package/locale/[^/]+/_lib/[^/]*\.(js|cjs)$	2
+hold	three-build	npm	three	^package/build/.*\.js$	5
+hold	ctl-roboto	npm	@fontsource/roboto	^package/files/.*\.woff2$	2

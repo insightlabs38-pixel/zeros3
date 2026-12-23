@@ -99,7 +99,7 @@ func TestDF72IncompressibleSampledOnce(t *testing.T) {
 	for round := range 2 {
 		first, err := s.maintainOnline(context.Background(), df72TestOpts())
 		mustOK(t, err)
-		if first.RawProbeBytes == 0 || first.RawDeclined == 0 || first.PacksWritten != 0 || first.PacksRetired != 0 {
+		if (first.RawProbeBytes == 0) != (round > 0) || first.RawDeclined == 0 || first.PacksWritten != 0 || first.PacksRetired != 0 {
 			t.Fatalf("round %d: incompressible pack not declined: %+v", round, first)
 		}
 		second, err := s.maintainOnline(context.Background(), df72TestOpts())
@@ -108,7 +108,7 @@ func TestDF72IncompressibleSampledOnce(t *testing.T) {
 			t.Fatalf("round %d: declined pack sampled or rewritten again: %+v", round, second)
 		}
 		mustOK(t, s.Close())
-		s = b4OpenMaint(t, dir) // a restart samples once more
+		s = b4OpenMaint(t, dir) // the sample survives a restart (DF155)
 	}
 	mustOK(t, s.Close())
 	b4Verify(t, dir, want)

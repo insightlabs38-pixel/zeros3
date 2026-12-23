@@ -3,4 +3,4 @@
 o=$1 set=$2 arms=$3 fams=$4; shift 4
 for f in $fams; do for a in $arms; do
  env "$@" LAB_ARM=$a LAB_DIR=$S/c/$set/$f LAB_OUT=$o $S/bin/lab-$a -test.run 'TestDF155Life$' > $S/run.txt 2>&1 || { echo "$a $f FAILED"; tail -c 600 $S/run.txt; }
-done; done
+grep ^RENT $S/run.txt; done; done

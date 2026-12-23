@@ -57351,9 +57351,10 @@ type MaintReport struct {
 	// RepeatMerged counts the sealed packs this pass selected because they repeat one another (DF137).
 	RepeatMerged int `json:"repeat_merged,omitempty"`
 	// RentPaid counts the sealed packs this pass selected because the space a rewrite frees has been held for as long as
-	// the rewrite costs, and RentDue is when the next one will have been (DF155). SketchBytes is what the pass read of packs
-	// to learn what they repeat.
+	// the rewrite costs, RentGain what it expects of them, and RentDue when the next one will have been or a pack is due its
+	// first look (DF155). SketchBytes counts the packs read to learn what they repeat.
 	RentPaid    int        `json:"rent_paid,omitempty"`
+	RentGain    int64      `json:"rent_gain_bytes,omitempty"`
 	RentDue     *time.Time `json:"rent_due,omitempty"`
 	SketchBytes int64      `json:"sketch_bytes,omitempty"`
 	// RotateDue is when a quiet active segment below segMinSealBytes will have paid
@@ -59006,12 +59007,25 @@ var (
 	sketchAfter  = 4 * 24 * time.Hour // when a pack the first look passed over is read for a sketch: reading costs a thirtieth of a rewrite
 )
 
-const realizeMin = 1.0 / 16
+const (
+	realizeMin   = 1.0 / 16
+	realizeBytes = 4096 // a file system block: freeing less frees nothing
+)
+
+// sampled is what a sum of n sampled segments is worth: the sum less one standard error.
+func sampled(sum float64, n int) float64 {
+	return sum * (1 - 1/math.Sqrt(float64(max(n, 1))))
+}
 
 type sketchSeg struct {
 	h    uint64
 	rec  int32 // the pack's records without dictionaries, in pack order
 	cost float32
+}
+
+// rentTime is days as a duration, rounded up to a second and at most a year.
+func rentTime(days float64) time.Duration {
+	return time.Duration(min(days, 365)*24*float64(time.Hour)) + time.Second
 }
 
 // packFact is what maintenance knows about one sealed pack.
@@ -59514,21 +59528,22 @@ func (s *Store) maintRealize(st *packState, live *liveSet, usages []packUsage, h
 		mix(uint64(u.Reclaimable))
 		cs = append(cs, &realizeCand{u: u, f: l.of(u.ID), fixed: chosen[u.idx], joint: groups && u.tier == tierHot && u.LiveLogicalBytes <= opt.TargetBytes})
 	}
-	if len(sel) == 0 && key == l.key && now.Before(l.due) {
-		rep.RentDue = &l.due
+	report := func() {
+		if due := l.due; !due.IsZero() {
+			rep.RentDue = &due
+		}
+	}
+	if len(sel) == 0 && key == l.key && (l.due.IsZero() || now.Before(l.due)) {
+		report()
 		return sel
 	}
-	l.key, l.due = key, now.Add(365*24*time.Hour)
+	l.key, l.due = key, time.Time{}
 	wake := func(t time.Time) {
-		if t.Before(l.due) {
+		if l.due.IsZero() || t.Before(l.due) {
 			l.due = t
 		}
 	}
-	defer func() {
-		if rep.RentDue = &l.due; !l.due.After(now) {
-			l.key = 0
-		}
-	}()
+	defer report()
 
 	// First looks: the sketches a group needs, small compressed packs at once and the others when they have stayed.
 	slices.SortStableFunc(cs, func(a, b *realizeCand) int {
@@ -59641,10 +59656,13 @@ func (s *Store) maintRealize(st *packState, live *liveSet, usages []packUsage, h
 		}
 		full := float64(c.u.Size)
 		if h := st.packs[c.u.idx].heat; h != nil && c.u.CompressedRecs == 0 {
-			c.own -= realizeRead * float64(h.Load()) / max(watched.Hours()/24, realizeWatch.Hours()/24)
+			if n := h.Load(); n > 0 {
+				c.own -= realizeRead * float64(n) / max(watched.Hours()/24, realizeWatch.Hours()/24)
+				wake(now.Add(sketchAfter)) // reads change without a change of the packs
+			}
 		}
 		g := c.own + c.share
-		if g < realizeMin*full {
+		if g < max(realizeMin*full, realizeBytes) {
 			g = 0
 		}
 		if f := c.f; f.at.IsZero() { // what the records could save has been held since they were written, dead bytes since now
@@ -59658,33 +59676,44 @@ func (s *Store) maintRealize(st *packState, live *liveSet, usages []packUsage, h
 		if k := slices.Index(group, c); k >= 0 && in[k] {
 			rent, price, rate = rent+c.f.rent, price+realizeDays*full, rate+g
 		}
-		if c.own < realizeMin*full {
+		if c.own < max(realizeMin*full, realizeBytes) {
 			continue
 		}
 		if need := realizeDays*full - c.f.rent; need > 0 {
-			wake(now.Add(min(time.Duration(need/g*24*float64(time.Hour)), 365*24*time.Hour) + time.Second))
+			wake(now.Add(rentTime(need / g)))
 		} else if watched < realizeWatch {
 			wake(l.since.Add(realizeWatch))
 		} else if most > 0 && c.u.Size <= bytes {
 			c.u.optional = true
 			take(c, c.own)
 			rep.RentPaid++
+			rep.RentGain += int64(c.own)
 		} else {
 			rep.PacksDeferred++
 			l.key = 0
 		}
 	}
 	if rate > 0 {
+		n, read := 0, int64(0)
+		for i, c := range group {
+			if in[i] && !chosen[c.u.idx] {
+				n, read = n+1, read+c.u.Size
+			}
+		}
 		if need := price - rent; need > 0 {
-			wake(now.Add(min(time.Duration(need/rate*24*float64(time.Hour)), 365*24*time.Hour) + time.Second))
+			wake(now.Add(rentTime(need / rate)))
 		} else if watched < realizeWatch {
 			wake(l.since.Add(realizeWatch))
+		} else if n > most || read > bytes { // together or not at all
+			rep.PacksDeferred += n
+			l.key = 0
 		} else {
 			for i, c := range group {
 				if in[i] && !chosen[c.u.idx] {
 					c.u.optional = true
 					take(c, gain[i])
 					rep.RentPaid++
+					rep.RentGain += int64(c.own + c.share)
 				}
 			}
 		}
@@ -59697,6 +59726,7 @@ func (s *Store) maintRealize(st *packState, live *liveSet, usages []packUsage, h
 func (c *realizeCand) price(st *packState, live *liveSet) {
 	c.own = float64(c.u.Reclaimable)
 	var inner float64
+	again := 0
 	if c.f.known && c.joint {
 		var es []packEntry
 		if c.u.DeadRecords > 0 {
@@ -59710,16 +59740,14 @@ func (c *realizeCand) price(st *packState, live *liveSet) {
 				continue
 			}
 			v := c.cost[g.h]
-			if c.u.CompressedRecs > 0 {
-				c.cost[g.h] = v + float64(g.cost)
-				continue
+			if v > 0 && c.u.CompressedRecs == 0 {
+				inner, again = inner+float64(g.cost), again+1
 			}
-			inner += min(v, float64(g.cost))
-			c.cost[g.h] = max(v, float64(g.cost))
+			c.cost[g.h] = v + float64(g.cost)
 		}
 	}
 	if c.u.CompressedRecs == 0 && !c.f.tried {
-		c.own += max(inner, float64(c.f.saving)*float64(c.u.LiveLogicalBytes))
+		c.own += max(sampled(inner, again), float64(c.f.saving)*float64(c.u.LiveLogicalBytes))
 	}
 }
 
@@ -59825,11 +59853,13 @@ func shareRepeats(group []*realizeCand, in []bool) {
 		}
 	}
 	for i, c := range group {
+		n := 0
 		for h := range c.cost {
 			if t := all[h]; in[i] && t.n > 1 {
-				c.share += (t.sum - t.top) / float64(t.n)
+				c.share, n = c.share+(t.sum-t.top)/float64(t.n), n+1
 			}
 		}
+		c.share = sampled(c.share, n)
 	}
 }
 
@@ -137894,19 +137924,19 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "890df524ccaf18a6328f9a8eac2e35fca0906f7b9b7c1a1c67f678756bb4da57",
-	'D': "8775707594f3334bc6d9d59f9d2f78ec2c3b04f5dd48d8afcee8a655ea71ff45",
-	'E': "8775707594f3334bc6d9d59f9d2f78ec2c3b04f5dd48d8afcee8a655ea71ff45",
+	'C': "c67156612f132ac9f8c034db4aa4b6392a5e28ecb42d0b9440009b311213969a",
+	'D': "529a373c8787ba951f90198911d2877f9053d43ad355dd21bb616d9ceb7ebd36",
+	'E': "529a373c8787ba951f90198911d2877f9053d43ad355dd21bb616d9ceb7ebd36",
 	'F': "",
-	'H': "9829d82c6f0de33fc4c6163f5c19949f1c167bc8b7552b28825b0a99c07c630b",
-	'J': "663dfb863afb9405e715aa2b799f0f05185405e455077e901450201cfddcd47f",
+	'H': "a3da43472523038cc10c7b8f6f5b478e5c4b925506b902c34c10e9af1a1c7def",
+	'J': "9a39b7fbb6efe27a79bc34c5d00baa5c49094fef4b9109099f26eda8265237d3",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "a04ee90d596b1e3fc7602fd75a0521154dac83ae2c3578d6a2ddfe0b70f03b79",
-	'P': "a04ee90d596b1e3fc7602fd75a0521154dac83ae2c3578d6a2ddfe0b70f03b79",
-	'R': "548b1393e10f48ebfb3401f3147f45746bb5950fd1126dcd6b81784e8f1238e1",
-	'S': "ab67fc4e9a555f955d8dd8cebc5ae8540ff2e06f6557d956d5da57171125c6c4",
+	'O': "fc01aa8ec8fa81b0809355f286f9b5221aba4200733c06fe371f20e906ebda44",
+	'P': "fc01aa8ec8fa81b0809355f286f9b5221aba4200733c06fe371f20e906ebda44",
+	'R': "6508ef7e0906fe946c6442b29562dd6a130e1b1aa95d9cf25cf43b482c3004ab",
+	'S': "2018e1ee46c21673fd15acdea90b79b76111a0f705b10f2738d8791d61c7efa2",
 	'Z': "",
 }
 
@@ -137916,7 +137946,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "9abb43b181d30ba99a6df37f88751bb5928866ff5944096f8fafc4484367249a"
+const rgProducerSource = "105ed796c781a0c209336057fd1d59d098014230cdda1bed7def7b71f42b510d"
 
 // END rgProducerSource
 

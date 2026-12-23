@@ -75,6 +75,16 @@ func labAlloc(dir string) (store, cache, packs int64) {
 	return
 }
 
+func labPacks(s *Store) (n int64) {
+	st := s.packSnap()
+	for i, p := range st.packs {
+		if !p.open && !st.isGone(uint32(i)) {
+			n += p.size
+		}
+	}
+	return
+}
+
 func TestDF155Life(t *testing.T) {
 	dir := os.Getenv("LAB_DIR")
 	if dir == "" {
@@ -126,9 +136,19 @@ func TestDF155Life(t *testing.T) {
 	}
 	pass := func() {
 		stamp()
+		before := labPacks(s)
 		r.passWith(ctx, true)
 		stamp()
 		l := r.last
+		b, _ := json.Marshal(l)
+		var j struct {
+			Paid int   `json:"rent_paid"`
+			Gain int64 `json:"rent_gain_bytes"`
+		}
+		json.Unmarshal(b, &j)
+		if j.Paid > 0 && os.Getenv("LAB_RENT") != "" {
+			fmt.Printf("RENT %s: %d packs, expected %d KB, freed %d KB, wrote %d KB, merged %d, candidates %d\n", filepath.Base(dir), j.Paid, j.Gain/1000, (before-labPacks(s))/1000, l.BytesWritten/1000, l.RepeatMerged, l.CandidatePacks)
+		}
 		if l.Error != "" {
 			t.Logf("pass: %s", l.Error)
 		}

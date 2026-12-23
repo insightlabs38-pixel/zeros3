@@ -907,10 +907,22 @@ from writing them, and packs written before stay readable. Packs with DF132's
 form (`packref1`) stay readable and take the new form when they are rewritten.
 
 Online maintenance also rewrites sealed hot packs together when they repeat one
-another, as the packs of successive releases do: once the rewrite is expected to
-free a quarter of the bytes it reads (`repeat_merged` in the pass report). It
-reads each compressed pack once per process to find out, and obeys the pass
-limits on source packs, rewritten bytes and pack size.
+another, as the packs of successive releases do: at once when the rewrite is
+expected to free a quarter of the bytes it reads (`repeat_merged` in the pass
+report). It obeys the pass limits on source packs, rewritten bytes and pack size.
+
+Smaller savings wait until they have paid (`rent_paid`, `rent_gain_bytes`): a
+sealed hot or warm pack whose rewrite would free at least a sixteenth of it, by
+coding raw records, by storing repeated content once or by dropping dead records, is
+rewritten when the bytes held back times the days they were held reach two days of the pack's size:
+after ten days for a fifth, a month for a sixteenth. What requests read of a raw
+pack counts against it, so a pack read whole several times a day stays raw. The
+idle runner wakes for the next such pack (`rent_due`). `-maintenance-recompress-raw=false`
+turns this off with the rest of raw compression.
+
+What passes learn about packs (sampled savings, sketches of repeated segments, rent) is kept in
+`plan-cache/packs`, so a restart reads nothing again. The file is disposable:
+without it packs are looked at once more and raw savings are counted from the pack's file time.
 
 Direct-ingest packs are raw by default; adaptive compression is available when
 creating or rewriting packs, but current `repack` only rewrites selected
