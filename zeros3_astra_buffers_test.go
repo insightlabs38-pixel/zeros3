@@ -7,6 +7,20 @@ import (
 )
 
 func TestAstraLongScratch(t *testing.T) {
+	var sizes authScratch
+	for _, n := range []int{128 << 10, 256 << 10, 200 << 10, 240 << 10} {
+		sizes.put(bytes.Repeat([]byte{1}, n))
+	}
+	// Cross a class boundary, leave oversized buffers available for
+	// later windows and keep the exact-only base path separate.
+	for _, tc := range [][3]int64{
+		{127, 199, 128}, {129, 199, 129}, {129, 241, 200}, {201, 240, 240}, {256, 256, 256},
+	} {
+		b := sizes.borrow(tc[0]<<10, tc[1]<<10)
+		if int64(len(b)) != tc[2]<<10 || bytes.Count(b, []byte{0}) != len(b) {
+			t.Fatalf("loan %v got %d", tc, len(b))
+		}
+	}
 	var pool authScratch
 	// Interleaved lengths must find the exact allocation. Write through
 	// both ends, and make sure a subsequent loan has fresh-slice semantics.
