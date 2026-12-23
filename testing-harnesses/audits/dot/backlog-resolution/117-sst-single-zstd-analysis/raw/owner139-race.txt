@@ -1,0 +1,15 @@
+=== RUN   TestBacklogSST117
+=== RUN   TestBacklogSST117/snappy-logs.sst
+    zeros3_backlog_sst117_test.go:78: form=1 input=5877cfa3913dadbf7d60df84ad4d368cf36c39eb5dba10401d7c759101ab24ce recipe=38f1e182b19957798eeae9555bd55bad1bfa0315682af3232bd494fb670b1e81 components=ad7c4a714867e800e00e012cd2e28d81a9dd8304f08d333f490086e36bf40824 blocks=185 codecs=[0 185 0 0 0 0 0 0] decoded=743555 records=6000 recipe_bytes=9117 allocated=7689632 allocs=5438 CPU=160.557ms wall=157.316432ms
+    zeros3_backlog_sst117_test.go:78: form=0 input=5877cfa3913dadbf7d60df84ad4d368cf36c39eb5dba10401d7c759101ab24ce recipe=3e8f71df190ecdcb4f8ad56746e02edca4f57579ca78e3dfd6397d07fdf53776 components=5b090842498484674afacf1d8fa39cc8c10e17d9f02e41c6a2df1bb4fba63a04 blocks=185 codecs=[0 185 0 0 0 0 0 0] decoded=743555 records=0 recipe_bytes=7812 allocated=6812128 allocs=3428 CPU=133.573ms wall=128.585859ms
+=== RUN   TestBacklogSST117/zstd-logs4k.sst
+    zeros3_backlog_sst117_test.go:78: form=1 input=adbf1fe941e8eb2ae920e74fa7bbdf36b69cf818ea6e65c96faec58aa4dca7ce recipe=b7d0bf3f1852de92b49603d1b10d84d036161ae4b5792d997afadb5c43a6b7f0 components=d4b4008acd59cae6d193946c7793fe499ef2fb9f0acf59b649894f98cebeeeee blocks=185 codecs=[0 0 0 0 0 0 0 185] decoded=743555 records=6000 recipe_bytes=95421 allocated=731205888 allocs=159008 CPU=1.682033s wall=1.39008855s
+    zeros3_backlog_sst117_test.go:78: form=0 input=adbf1fe941e8eb2ae920e74fa7bbdf36b69cf818ea6e65c96faec58aa4dca7ce recipe=2ea7c4faa5079b970d1671bf9863f11fcad3e955d0e8896aa972837c6c4a2bcf components=d3feb110aaffaa464dc4a0ce5a41cdddf61e67cce8415041c8763b1fd85f874f blocks=185 codecs=[0 0 0 0 0 0 0 185] decoded=743555 records=0 recipe_bytes=94116 allocated=726592680 allocs=156168 CPU=1.727042s wall=1.462622842s
+=== RUN   TestBacklogSST117/zstd-small.sst
+    zeros3_backlog_sst117_test.go:78: form=1 input=04359c85a9eca541e5bf02e91fb8a06bfb55b0f8659baf9f7a620dfa4124a4a0 recipe=0022bb2d06e1b3798681bf3f95a3d0bc9fbef8999eb1df7613a4ee58a249b00e components=91a1c6023cad105709e2d4d8d8a07eb49580cc25b3bc7d21cd32045ef9187930 blocks=10 codecs=[0 0 0 0 0 0 0 10] decoded=38887 records=256 recipe_bytes=5287 allocated=47122880 allocs=10369 CPU=69.102ms wall=60.126079ms
+    zeros3_backlog_sst117_test.go:78: form=0 input=04359c85a9eca541e5bf02e91fb8a06bfb55b0f8659baf9f7a620dfa4124a4a0 recipe=a336c57f214932bad0abac9d834d08eb70aaa0acf1039c7f78a9b8d50ea697b5 components=60ca30f3fef363da8abd2ac84f3f7a801af2dd08dd73af156e4364640d907d86 blocks=10 codecs=[0 0 0 0 0 0 0 10] decoded=38887 records=0 recipe_bytes=5322 allocated=43020480 allocs=9327 CPU=66.351ms wall=54.08229ms
+--- PASS: TestBacklogSST117 (4.61s)
+    --- PASS: TestBacklogSST117/snappy-logs.sst (0.49s)
+    --- PASS: TestBacklogSST117/zstd-logs4k.sst (3.90s)
+    --- PASS: TestBacklogSST117/zstd-small.sst (0.21s)
+PASS

@@ -1,0 +1,10 @@
+zstd-small zstd 4096 rows 256 logical 35385 sst 12832 sha256 04359c85a9eca541e5bf02e91fb8a06bfb55b0f8659baf9f7a620dfa4124a4a0
+zstd-logs4k zstd 4096 rows 6000 logical 663576 sst 156940 sha256 adbf1fe941e8eb2ae920e74fa7bbdf36b69cf818ea6e65c96faec58aa4dca7ce
+zstd-source4k zstd 4096 rows 11378 logical 5825365 sst 2646102 sha256 0cbfb43b4b38e04db12225bffba1e3cdf17e0c09008d92110e8f01b3a7416a9b
+zstd-source16k zstd 16384 rows 11378 logical 5825365 sst 2221010 sha256 b24efbbe6357e3d3b3a34ef3743a3dc356bfac51cbbb47f897e177feab3f0ceb
+snappy-logs snappy 4096 rows 6000 logical 663576 sst 224437 sha256 5877cfa3913dadbf7d60df84ad4d368cf36c39eb5dba10401d7c759101ab24ce
+none-logs none 4096 rows 6000 logical 663576 sst 750673 sha256 dbad59670b1254a17b0ed0bd1441b9afab6fbde543505ef36d539b0cae9d9fcc
+source /workspace/scratch/59970b1bf780/zeros3-recovery/f49-measure/data/HDFS_2k.log 7c967000980c086ed55fa6544ba4f05fe66d44622795e890c68caf8bbb635035
+source /workspace/scratch/59970b1bf780/zeros3-recovery/f49-measure/data/Apache_2k.log c7efa3eb686e3a96bd2f8f4457b2a7887e9cf2f3649327f1b4e87af841363ce8
+source /workspace/scratch/59970b1bf780/zeros3-recovery/f49-measure/hold-data/Linux_2k.log b3e20bc1afe732ab1bf3ed1de4bf9c809e4194e02f7dea911d918e5342e8e173
+source /workspace/scratch/59970b1bf780/zeros3-recovery/wholetrace47/corpus/6a8f18084021014b79f5b379c56c77554baa746e.go.txt d99faaf941f7eba01e49c92c492ff841d600969bf257c5dcc057abae0d9af92a

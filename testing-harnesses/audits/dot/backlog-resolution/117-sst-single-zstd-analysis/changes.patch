@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -160290,6 +160290,10 @@
+ 			if err == nil {
+ 				st.LZ4Kinds[repSSlz4Kind(bl.LZ4)]++
+ 			}
++		} else if rb.Comp() == repSSCompZstd {
++			// The exact analysis already returns both the decoded content
++			// and a recipe verified against the original frame.
++			dec, bl.Zstd, err = repSSanalyzeZstdBlock(rb.Payload, lim)
+ 		} else {
+ 			dec, cmds, err = repSSDecodeBlock(rb, lim)
+ 		}
+@@ -160300,12 +160304,6 @@
+ 		st.CompBlocks[rb.Comp()&7]++
+ 		st.DataBytes += int64(h.Size) + repSStrailerLen
+ 		st.DecodedBytes += int64(len(dec))
+-		if rb.Comp() == repSSCompZstd {
+-			_, bl.Zstd, err = repSSanalyzeZstdBlock(rb.Payload, lim)
+-			if err != nil {
+-				return nil, repSSSizes{}, st, err
+-			}
+-		}
+ 		if rb.Comp() == repSSCompSnappy {
+ 			st.SnappyCmds += int64(len(cmds))
+ 			if !opt.NoPredict && len(dec) <= repSNMaxPredict {
