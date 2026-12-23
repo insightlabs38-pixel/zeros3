@@ -1,0 +1,91 @@
+//go:build f47lab
+
+// DF141 lab, beside F47's zeros3_f47lab_test.go in a disposable worktree of the candidate:
+//   F47_CFG='{..., "protect":{"K":0,"M":-1}}' builds a history with sets kept by online maintenance.
+//   DF141_STORE=<scratch copy with PROTECT.json> DF141_ARM=idle|sync|paced|maint TestDF141Foreground: GET and PUT latency beside a whole sync.
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"slices"
+	"testing"
+	"time"
+)
+
+func init() {
+	f47ProtectInit = func(t *testing.T, dir string, cfg json.RawMessage) {
+		var o protInitOptions
+		f47Must(t, json.Unmarshal(cfg, &o))
+		f47Must(t, protectInit(dir, o))
+	}
+	f47ProtectNote = func(rep MaintReport) any {
+		if rep.Protect == nil || rep.Protect.Encoded.Packs+rep.Protect.Retired == 0 {
+			return nil
+		}
+		return rep.Protect
+	}
+}
+
+func TestDF141Foreground(t *testing.T) {
+	arm := os.Getenv("DF141_ARM")
+	s, err := openStoreWith(os.Getenv("DF141_STORE"), true, true, true)
+	f47Must(t, err)
+	defer s.Close()
+	cur, err := s.snapshotNamespace()
+	f47Must(t, err)
+	var keys []string
+	for _, o := range cur {
+		keys = append(keys, o.key)
+	}
+	slices.Sort(keys)
+	done := make(chan struct{})
+	var rep protSyncReport
+	go func() {
+		defer close(done)
+		switch arm {
+		case "idle":
+			time.Sleep(3 * time.Second)
+		case "sync":
+			rep, err = s.protectSync(context.Background(), 0, nil, nil)
+		case "paced": // as an online pass at duty 25
+			last := time.Now()
+			rep, err = s.protectSync(context.Background(), 0, nil, func() error { time.Sleep(3 * time.Since(last)); last = time.Now(); return nil })
+		}
+	}()
+	var get, put []float64
+	body := genRandomBytes(1, 64<<10)
+	for i := 0; ; i++ {
+		select {
+		case <-done:
+			f47Must(t, err)
+			q := func(v []float64) string {
+				slices.Sort(v)
+				return fmt.Sprintf(`{"n":%d,"p50_ms":%.3f,"p99_ms":%.3f,"max_ms":%.3f}`, len(v), v[len(v)/2], v[len(v)*99/100], v[len(v)-1])
+			}
+			fmt.Printf(`{"arm":%q,"encoded_mb":%d,"sync_ms":%d,"get":%s,"put":%s}`+"\n", arm, rep.Encoded.PackBytes/1e6, rep.Micros/1000, q(get), q(put))
+			return
+		default:
+		}
+		t0 := time.Now()
+		if i%4 == 3 {
+			body[0], body[1] = byte(i), byte(i>>8)
+			_, err := s.PutObject("b", fmt.Sprintf("fg-%d", i%64), body, "", nil)
+			f47Must(t, err)
+			put = append(put, float64(time.Since(t0).Microseconds())/1000)
+		} else {
+			k := keys[i*7919%len(keys)]
+			_, man, err := s.HeadObject("b", k)
+			f47Must(t, err)
+			if man.TotalLength == 0 {
+				continue
+			}
+			_, _, _, err = s.GetObjectRange("b", k, byteRange{0, min(man.TotalLength, 64<<10) - 1})
+			f47Must(t, err)
+			get = append(get, float64(time.Since(t0).Microseconds())/1000)
+		}
+		time.Sleep(2 * time.Millisecond)
+	}
+}

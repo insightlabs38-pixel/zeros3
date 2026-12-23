@@ -855,8 +855,8 @@ it from a verified backup or bundle.
 
 ### Pack protection sets
 
-`zeros3 protect` adds Reed-Solomon redundancy for sealed packs, which hold nearly
-all payload bytes. It covers **packs only**. Journal, snapshots, loose chunks, the
+`zeros3 protect` adds Reed-Solomon redundancy for sealed packs, which hold
+most payload bytes. It covers **packs only**. Journal, snapshots, loose chunks, the
 active segment, authority logs and offloaded bodies stay uncovered; `protect status`
 lists them with their sizes under `outside_bytes`. Keep a backup or a replica for
 those.
@@ -905,7 +905,8 @@ with the same domains. Managed backups carry the configuration (`PROTECT.json`)
 and not the sets.
 
 To turn protection off, stop the server and remove `PROTECT.json`, `protect/` and
-this store's directory under each domain's `zeros3-protect/`.
+this store's directory under each domain's `zeros3-protect/`. Going back from domains
+to local parity, or dropping a domain from the list, leaves its files there too.
 
 ### Optional representation roots
 

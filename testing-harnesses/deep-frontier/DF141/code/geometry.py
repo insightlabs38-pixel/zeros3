@@ -54,7 +54,7 @@ def ok(S, g, pages):
     return True
 def main():
     seeds = int(sys.argv[1])
-    DAMAGE = ['sec8', 'sec32', 'burst64', 'burst256', 'burst1024', 'burst256x2']
+    DAMAGE = ['sec8', 'sec32', 'sec128', 'burst64', 'burst256', 'burst1024', 'burst256x2']
     for store in sys.argv[2:]:
         sizes = sorted(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(store) for f in fs if f.endswith('.pack'))
         tot = sum(sizes)

@@ -5,6 +5,7 @@ import glob, json, os, random, shutil, socket, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(__file__))
 import geometry as G
 PIN, NEW, LAB, TMP = sys.argv[1:5]
+os.makedirs(os.path.dirname(TMP), exist_ok=True)
 CREDS = ['-access-key', 'AKIADF141PEERACCES01', '-secret-key', 'DF141PeerSecretKeyForRepairBench01234567']
 DOMS = dict(d3=(3, 1), d4=(4, 2), d6=(6, 2), c1=(1, 0), c2=(2, 1))
 def run(cmd, env=None):

@@ -466,6 +466,47 @@ func TestDF141DomainRepairAndReplacement(t *testing.T) {
 	l.exact(t)
 }
 
+// TestDF141LocalToDomains: a store that moves from local parity to domains gets whole sets there before the parity
+// beside the store goes, and moving back leaves the domains alone.
+func TestDF141LocalToDomains(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	l := newDF141Lab(t, 0, 2, 1)
+	base := t.TempDir()
+	for i := range 3 {
+		l.doms = append(l.doms, filepath.Join(base, fmt.Sprint(i)))
+	}
+	l.init(t, protInitOptions{K: 2, M: 1, Domains: l.doms, SharedDevice: true})
+	if st := l.status(t); st.Covered != 0 || st.Mode != "domains" {
+		t.Fatalf("local parity passes for domains: %+v", st)
+	}
+	rep, st := l.sync(t), l.status(t)
+	if rep.Covered != st.Packs || rep.Retired != st.Packs || st.Covered != st.Packs {
+		t.Fatalf("after the move: %+v %+v", rep, st)
+	}
+	inStore, inDomains := 0, 0
+	count := func() {
+		inStore, inDomains = 0, 0
+		for _, p := range l.packs(t) {
+			for _, f := range l.setFiles(t, p) {
+				if strings.HasPrefix(f, l.dir) {
+					inStore++
+				} else {
+					inDomains++
+				}
+			}
+		}
+	}
+	if count(); inStore != 0 || inDomains != 3*st.Packs {
+		t.Fatalf("%d files in the store, %d in the domains", inStore, inDomains)
+	}
+	l.init(t, protInitOptions{K: 2, M: 1})
+	l.sync(t)
+	if count(); inStore != st.Packs || inDomains != 3*st.Packs {
+		t.Fatalf("after moving back: %d files in the store, %d in the domains", inStore, inDomains)
+	}
+	l.exact(t)
+}
+
 // TestDF141Refusals: an incomplete promise is refused when it is made, and a copied store cannot touch the sets of
 // the original until it takes them over, after which the original cannot.
 func TestDF141Refusals(t *testing.T) {

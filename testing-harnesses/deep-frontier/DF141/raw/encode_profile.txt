@@ -1,0 +1,32 @@
+File: lab-cand.test
+Build ID: 71fc4b64fa53e91402acba00374119c8a62ba6f7
+Type: cpu
+Time: 2026-12-23 02:37:01 UTC
+Duration: 2.27s, Total samples = 2.57s (113.45%)
+Active filters:
+   focus=protEncode
+Showing nodes accounting for 1.98s, 77.04% of 2.57s total
+Dropped 41 nodes (cum <= 0.01s)
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      2.04s 79.38%  zeros3.(*Store).protectSync
+         0     0%     0%      2.04s 79.38%  zeros3.TestDF141Foreground.func1
+         0     0%     0%      2.04s 79.38%  zeros3.protEncodePack
+         0     0%     0%      2.02s 78.60%  zeros3.protEncode
+     0.01s  0.39%  0.39%      1.48s 57.59%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0%  0.39%      1.47s 57.20%  crypto/internal/fips140/sha256.block
+     1.47s 57.20% 57.59%      1.47s 57.20%  crypto/internal/fips140/sha256.blockSHANI
+         0     0% 57.59%      0.89s 34.63%  crypto/sha256.Sum256
+         0     0% 57.59%      0.58s 22.57%  zeros3.(*packBodyProof).Write
+         0     0% 57.59%      0.26s 10.12%  zeros3.protFold
+     0.17s  6.61% 64.20%      0.17s  6.61%  internal/runtime/syscall/linux.Syscall6
+         0     0% 64.20%      0.17s  6.61%  syscall.RawSyscall6
+         0     0% 64.20%      0.17s  6.61%  syscall.Syscall6
+         0     0% 64.20%      0.13s  5.06%  crypto/internal/fips140/subtle.XORBytes
+     0.13s  5.06% 69.26%      0.13s  5.06%  crypto/internal/fips140/subtle.xorBytes
+         0     0% 69.26%      0.13s  5.06%  crypto/subtle.XORBytes (inline)
+         0     0% 69.26%      0.13s  5.06%  internal/poll.(*FD).Pread
+         0     0% 69.26%      0.13s  5.06%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0% 69.26%      0.13s  5.06%  internal/poll.ignoringEINTR2[go.shape.int] (inline)
+         0     0% 69.26%      0.13s  5.06%  os.(*File).ReadAt
+         0     0% 69.26%      0.13s  5.06%  os.(*File).pread (inline)
+         0     0% 69.26%      0.13s  5.06%  syscall.Pread (inline)
