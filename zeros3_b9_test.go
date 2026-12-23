@@ -559,7 +559,10 @@ func TestB9CrossProcess(t *testing.T) {
 	b9SmallHistory(l, 13, 10, 2)
 	l.reclaim()
 	l.close()
-	l.open()
+	// The observer is a reader: a store has one writing process (DF142).
+	ro, err := OpenStoreShared(l.dir)
+	mustOK(t, err)
+	l.s = ro
 	before, _ := l.s.authFiles()
 	if len(before) != 0 {
 		t.Fatal("records before migration")

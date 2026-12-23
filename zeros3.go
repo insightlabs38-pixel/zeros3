@@ -66440,7 +66440,7 @@ type handoffFile struct {
 	mode  fs.FileMode
 	mtime time.Time
 	sum   [32]byte // other files: SHA-256 of the source's bytes
-	data  []byte   // FORMAT.json: the bytes to stage in place of the source's
+	data  []byte   // FORMAT.json: the bytes to stage
 }
 
 // handoffPackID is the id in a pack file's store path, or "".
@@ -66847,14 +66847,20 @@ func HandoffMove(source, dest string, prepareOnly bool) (rep HandoffReport, err 
 	if err != nil {
 		return fail(err)
 	}
-	for i := range files {
-		if files[i].rel == "FORMAT.json" {
-			if files[i].data, _, err = handoffFormat(src, false); err != nil {
-				return fail(err)
-			}
-			files[i].size = int64(len(files[i].data))
-		}
+	// The staged copy keeps the fence until the commit: builds that do not know
+	// the record must not open it either.
+	fi := slices.IndexFunc(files, func(f handoffFile) bool { return f.rel == "FORMAT.json" })
+	if fi < 0 {
+		return fail(errors.New("FORMAT.json is missing"))
 	}
+	published, _, err := handoffFormat(src, false)
+	if err != nil {
+		return fail(err)
+	}
+	if files[fi].data, _, err = handoffFormat(src, true); err != nil {
+		return fail(err)
+	}
+	files[fi].size = int64(len(files[fi].data))
 	if err := handoffTree(stage, files, dirs); err != nil {
 		return fail(err)
 	}
@@ -66886,6 +66892,7 @@ func HandoffMove(source, dest string, prepareOnly bool) (rep HandoffReport, err 
 	if err := handoffOpens(stage, h.StoreID); err != nil {
 		return fail(err)
 	}
+	files[fi].sum, files[fi].size = sha256.Sum256(published), int64(len(published)) // as published
 	st.ID, st.Epoch = h.ID, h.Epoch+1
 	st.Files, st.Bytes, st.TreeSHA256 = handoffTreeDigest(files, dirs)
 	st.Committed = time.Now().UTC().Format(time.RFC3339Nano)
@@ -66933,6 +66940,10 @@ func handoffFinish(h *handoffRecord, dest, stage string, rerun bool) (rep Handof
 		return rep, fmt.Errorf("the store was handed off to %s, but neither it nor its staging directory is there", dest)
 	}
 	if d.State == handoffStaged {
+		if err := setHandoffFence(stage, false); err != nil {
+			return rep, err
+		}
+		fireTestHook(hookHandoffUnfenced)
 		d.State = handoffOwner
 		if err := writeHandoff(stage, d); err != nil {
 			return rep, err
@@ -129008,7 +129019,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "5d462662c5a0e4b96242ccfe8cd5674a7346d30eef6da3a90aac7bd730b8f622"
+const rgProducerSource = "3ee68ce50c46f8446dc48b8fb0fee45b26e9c02581820c63ff46a7a401d40ff8"
 
 // END rgProducerSource
 

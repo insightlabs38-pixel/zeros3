@@ -486,7 +486,7 @@ func TestDF142MoveExact(t *testing.T) {
 	before := df142Tree(t, x.dir)
 	dst := filepath.Join(t.TempDir(), "new", "D")
 	rep := df142Move(t, x.dir, dst)
-	if rep.Epoch != 1 || !slices.Equal(rep.TierLinks, []string{"tiers/cold"}) || rep.CopiedBytes != rep.Bytes || rep.VerifiedBytes != rep.Bytes {
+	if rep.Epoch != 1 || !slices.Equal(rep.TierLinks, []string{"tiers/cold"}) || rep.CopiedBytes < rep.Bytes || rep.VerifiedBytes < rep.Bytes {
 		t.Fatalf("report %+v", rep)
 	}
 	after := df142Tree(t, dst)
@@ -569,7 +569,7 @@ const maintenancePathForTest = "/_zeros3/v1/maintenance"
 // A crash at any step leaves exactly one directory that can become the
 // writer: the source before the commit, the destination after it.
 func TestDF142MoveCrash(t *testing.T) {
-	for _, point := range []string{hookHandoffRecorded, hookHandoffSealed, hookHandoffCopied, hookHandoffVerified, hookHandoffCommitted, hookHandoffActivated} {
+	for _, point := range []string{hookHandoffRecorded, hookHandoffSealed, hookHandoffCopied, hookHandoffVerified, hookHandoffCommitted, hookHandoffUnfenced, hookHandoffActivated} {
 		t.Run(point, func(t *testing.T) {
 			x := df142Store(t)
 			orig := df142Tree(t, x.dir)
@@ -586,7 +586,7 @@ func TestDF142MoveCrash(t *testing.T) {
 				withTestHook(t, nil)
 			}
 			crash()
-			committed := point == hookHandoffCommitted || point == hookHandoffActivated
+			committed := point == hookHandoffCommitted || point == hookHandoffUnfenced || point == hookHandoffActivated
 			df142Refuses(t, x.dir)
 			if _, err := os.Lstat(dst); !errors.Is(err, fs.ErrNotExist) {
 				t.Fatalf("the crash published a destination: %v", err)
@@ -600,6 +600,15 @@ func TestDF142MoveCrash(t *testing.T) {
 					}
 					t.Fatalf("a staged copy opened: %v", err)
 				}
+			}
+			// Builds that do not know the record see at most one writer too: the
+			// source is fenced, and so is the staged copy until the commit.
+			fenced := func(dir string) bool {
+				f, err := readStoreFormat(dir)
+				return errors.Is(err, fs.ErrNotExist) || err == nil && slices.Contains(f.Features, handoffFeature)
+			}
+			if point != hookHandoffRecorded && !fenced(x.dir) || !committed && !fenced(stage) {
+				t.Fatal("an older build could open the store for writing")
 			}
 			x.check(t, x.dir)
 			_, err := HandoffCancel(x.dir, false)
