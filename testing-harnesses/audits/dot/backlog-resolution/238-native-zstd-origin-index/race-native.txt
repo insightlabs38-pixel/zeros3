@@ -1,0 +1,283 @@
+=== RUN   TestBacklogEntropy238Native
+=== RUN   TestBacklogEntropy238Native/source-1024.zst
+    zeros3_backlog_entropy238_test.go:99: family=source-1024.zst blocks=6198 indexed_frames=1 index_bytes=3104 cache_cost=1014785 id=cda5ad709ce107a36a14313dd44fd967f98c377ef41cc8ef07f2f80a9982fd0f
+==================
+WARNING: DATA RACE
+Read at 0x00c0000e2560 by goroutine 16:
+  command-line-arguments.(*repPlainWin).at()
+      zeros3.go:107239 +0xf8b
+  command-line-arguments.(*zsSeek).enter()
+      zeros3.go:108033 +0x67c
+  command-line-arguments.(*zsSeek).readRange()
+      zeros3.go:107967 +0xacf
+  command-line-arguments.TestBacklogEntropy238Native.func1.1()
+      zeros3_backlog_entropy238_test.go:156 +0x534
+
+Previous write at 0x00c0000e2560 by goroutine 17:
+  command-line-arguments.(*repPlainWin).at()
+      zeros3.go:107239 +0xfac
+  command-line-arguments.(*zsSeek).enter()
+      zeros3.go:108033 +0x67c
+  command-line-arguments.(*zsSeek).readRange()
+      zeros3.go:107967 +0xacf
+  command-line-arguments.TestBacklogEntropy238Native.func1.1()
+      zeros3_backlog_entropy238_test.go:156 +0x534
+
+Goroutine 16 (running) created at:
+  command-line-arguments.TestBacklogEntropy238Native.func1()
+      zeros3_backlog_entropy238_test.go:148 +0x298f
+  testing.tRunner()
+      GOROOT/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      GOROOT/src/testing/testing.go:2258 +0x38
+
+Goroutine 17 (running) created at:
+  command-line-arguments.TestBacklogEntropy238Native.func1()
+      zeros3_backlog_entropy238_test.go:148 +0x298f
+  testing.tRunner()
+      GOROOT/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      GOROOT/src/testing/testing.go:2258 +0x38
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c0000e2560 by goroutine 17:
+  command-line-arguments.(*repPlainWin).at()
+      zeros3.go:107239 +0xf8b
+  command-line-arguments.(*zsSeek).block()
+      zeros3.go:107985 +0x15a
+  command-line-arguments.(*zsSeek).readRange()
+      zeros3.go:107973 +0xe79
+  command-line-arguments.TestBacklogEntropy238Native.func1.1()
+      zeros3_backlog_entropy238_test.go:156 +0x534
+
+Previous write at 0x00c0000e2560 by goroutine 16:
+  command-line-arguments.(*repPlainWin).at()
+      zeros3.go:107239 +0xfac
+  command-line-arguments.(*zsSeek).enter()
+      zeros3.go:108033 +0x67c
+  command-line-arguments.(*zsSeek).readRange()
+      zeros3.go:107967 +0xacf
+  command-line-arguments.TestBacklogEntropy238Native.func1.1()
+      zeros3_backlog_entropy238_test.go:156 +0x534
+
+Goroutine 17 (running) created at:
+  command-line-arguments.TestBacklogEntropy238Native.func1()
+      zeros3_backlog_entropy238_test.go:148 +0x298f
+  testing.tRunner()
+      GOROOT/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      GOROOT/src/testing/testing.go:2258 +0x38
+
+Goroutine 16 (running) created at:
+  command-line-arguments.TestBacklogEntropy238Native.func1()
+      zeros3_backlog_entropy238_test.go:148 +0x298f
+  testing.tRunner()
+      GOROOT/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      GOROOT/src/testing/testing.go:2258 +0x38
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c0000e2548 by goroutine 16:
+  command-line-arguments.(*zsSeek).readRange()
+      zeros3.go:107971 +0xddd
+  command-line-arguments.TestBacklogEntropy238Native.func1.1()
+      zeros3_backlog_entropy238_test.go:156 +0x534
+
+Previous write at 0x00c0000e2548 by goroutine 17:
+  command-line-arguments.(*zsSeek).readRange()
+      zeros3.go:107971 +0xdf5
+  command-line-arguments.TestBacklogEntropy238Native.func1.1()
+      zeros3_backlog_entropy238_test.go:156 +0x534
+
+Goroutine 16 (running) created at:
+  command-line-arguments.TestBacklogEntropy238Native.func1()
+      zeros3_backlog_entropy238_test.go:148 +0x298f
+  testing.tRunner()
+      GOROOT/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      GOROOT/src/testing/testing.go:2258 +0x38
+
+Goroutine 17 (running) created at:
+  command-line-arguments.TestBacklogEntropy238Native.func1()
+      zeros3_backlog_entropy238_test.go:148 +0x298f
+  testing.tRunner()
+      GOROOT/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      GOROOT/src/testing/testing.go:2258 +0x38
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c0000e2560 by goroutine 16:
+  command-line-arguments.(*repPlainWin).at()
+      zeros3.go:107239 +0xf8b
+  command-line-arguments.(*zsSeek).block()
+      zeros3.go:107985 +0x15a
+  command-line-arguments.(*zsSeek).readRange()
+      zeros3.go:107973 +0xe79
+  command-line-arguments.TestBacklogEntropy238Native.func1.1()
+      zeros3_backlog_entropy238_test.go:156 +0x534
+
+Previous write at 0x00c0000e2560 by goroutine 17:
+  command-line-arguments.(*repPlainWin).at()
+      zeros3.go:107239 +0xfac
+  command-line-arguments.(*zsSeek).block()
+      zeros3.go:107985 +0x15a
+  command-line-arguments.(*zsSeek).readRange()
+      zeros3.go:107973 +0xe79
+  command-line-arguments.TestBacklogEntropy238Native.func1.1()
+      zeros3_backlog_entropy238_test.go:156 +0x534
+
+Goroutine 16 (running) created at:
+  command-line-arguments.TestBacklogEntropy238Native.func1()
+      zeros3_backlog_entropy238_test.go:148 +0x298f
+  testing.tRunner()
+      GOROOT/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      GOROOT/src/testing/testing.go:2258 +0x38
+
+Goroutine 17 (running) created at:
+  command-line-arguments.TestBacklogEntropy238Native.func1()
+      zeros3_backlog_entropy238_test.go:148 +0x298f
+  testing.tRunner()
+      GOROOT/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      GOROOT/src/testing/testing.go:2258 +0x38
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c0000e2550 by goroutine 17:
+  command-line-arguments.(*unitReader).Read()
+      zeros3.go:106739 +0x24d
+  bufio.(*Reader).fill()
+      GOROOT/src/bufio/bufio.go:113 +0x2a3
+  bufio.(*Reader).ReadByte()
+      GOROOT/src/bufio/bufio.go:273 +0x48
+  command-line-arguments.repZSreadMinimalUvarint()
+      zeros3.go:105450 +0x77
+  command-line-arguments.(*repZSmatchModel).decodeOne()
+      zeros3.go:104637 +0x66
+  command-line-arguments.(*repZSmatchModel).decode()
+      zeros3.go:104625 +0x128
+  command-line-arguments.(*repZSreplayFrame).rebuildBlock()
+      zeros3.go:105720 +0x596
+  command-line-arguments.(*zsSeek).block()
+      zeros3.go:107989 +0x198
+  command-line-arguments.(*zsSeek).readRange()
+      zeros3.go:107973 +0xe79
+  command-line-arguments.TestBacklogEntropy238Native.func1.1()
+      zeros3_backlog_entropy238_test.go:156 +0x534
+
+Previous write at 0x00c0000e2550 by goroutine 16:
+  command-line-arguments.(*unitReader).Read()
+      zeros3.go:106739 +0x26b
+  bufio.(*Reader).fill()
+      GOROOT/src/bufio/bufio.go:113 +0x2a3
+  bufio.(*Reader).ReadByte()
+      GOROOT/src/bufio/bufio.go:273 +0x48
+  command-line-arguments.repZSreadMinimalUvarint()
+      zeros3.go:105450 +0x77
+  command-line-arguments.(*repZSmatchModel).decodeOne()
+      zeros3.go:104637 +0x66
+  command-line-arguments.(*repZSmatchModel).decode()
+      zeros3.go:104625 +0x128
+  command-line-arguments.(*repZSreplayFrame).rebuildBlock()
+      zeros3.go:105720 +0x596
+  command-line-arguments.(*zsSeek).block()
+      zeros3.go:107989 +0x198
+  command-line-arguments.(*zsSeek).readRange()
+      zeros3.go:107973 +0xe79
+  command-line-arguments.TestBacklogEntropy238Native.func1.1()
+      zeros3_backlog_entropy238_test.go:156 +0x534
+
+Goroutine 17 (running) created at:
+  command-line-arguments.TestBacklogEntropy238Native.func1()
+      zeros3_backlog_entropy238_test.go:148 +0x298f
+  testing.tRunner()
+      GOROOT/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      GOROOT/src/testing/testing.go:2258 +0x38
+
+Goroutine 16 (running) created at:
+  command-line-arguments.TestBacklogEntropy238Native.func1()
+      zeros3_backlog_entropy238_test.go:148 +0x298f
+  testing.tRunner()
+      GOROOT/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      GOROOT/src/testing/testing.go:2258 +0x38
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c0000e2558 by goroutine 17:
+  command-line-arguments.(*unitReader).Read()
+      zeros3.go:106740 +0x2b3
+  bufio.(*Reader).fill()
+      GOROOT/src/bufio/bufio.go:113 +0x2a3
+  bufio.(*Reader).ReadByte()
+      GOROOT/src/bufio/bufio.go:273 +0x48
+  command-line-arguments.repZSreadMinimalUvarint()
+      zeros3.go:105450 +0x77
+  command-line-arguments.(*repZSmatchModel).decodeOne()
+      zeros3.go:104637 +0x66
+  command-line-arguments.(*repZSmatchModel).decode()
+      zeros3.go:104625 +0x128
+  command-line-arguments.(*repZSreplayFrame).rebuildBlock()
+      zeros3.go:105720 +0x596
+  command-line-arguments.(*zsSeek).block()
+      zeros3.go:107989 +0x198
+  command-line-arguments.(*zsSeek).readRange()
+      zeros3.go:107973 +0xe79
+  command-line-arguments.TestBacklogEntropy238Native.func1.1()
+      zeros3_backlog_entropy238_test.go:156 +0x534
+
+Previous write at 0x00c0000e2558 by goroutine 16:
+  command-line-arguments.(*unitReader).Read()
+      zeros3.go:106740 +0x2d1
+  bufio.(*Reader).fill()
+      GOROOT/src/bufio/bufio.go:113 +0x2a3
+  bufio.(*Reader).ReadByte()
+      GOROOT/src/bufio/bufio.go:273 +0x48
+  command-line-arguments.repZSreadMinimalUvarint()
+      zeros3.go:105450 +0x77
+  command-line-arguments.(*repZSmatchModel).decodeOne()
+      zeros3.go:104637 +0x66
+  command-line-arguments.(*repZSmatchModel).decode()
+      zeros3.go:104625 +0x128
+  command-line-arguments.(*repZSreplayFrame).rebuildBlock()
+      zeros3.go:105720 +0x596
+  command-line-arguments.(*zsSeek).block()
+      zeros3.go:107989 +0x198
+  command-line-arguments.(*zsSeek).readRange()
+      zeros3.go:107973 +0xe79
+  command-line-arguments.TestBacklogEntropy238Native.func1.1()
+      zeros3_backlog_entropy238_test.go:156 +0x534
+
+Goroutine 17 (running) created at:
+  command-line-arguments.TestBacklogEntropy238Native.func1()
+      zeros3_backlog_entropy238_test.go:148 +0x298f
+  testing.tRunner()
+      GOROOT/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      GOROOT/src/testing/testing.go:2258 +0x38
+
+Goroutine 16 (running) created at:
+  command-line-arguments.TestBacklogEntropy238Native.func1()
+      zeros3_backlog_entropy238_test.go:148 +0x298f
+  testing.tRunner()
+      GOROOT/src/testing/testing.go:2193 +0x21c
+  testing.(*T).Run.gowrap1()
+      GOROOT/src/testing/testing.go:2258 +0x38
+==================
+    zeros3_backlog_entropy238_test.go:183: family=source-1024.zst indexed=false rep=0 states=128 wall=103.193547ms alloc=3252288
+    zeros3_backlog_entropy238_test.go:183: family=source-1024.zst indexed=true rep=0 states=128 wall=72.936665ms alloc=3252288
+    zeros3_backlog_entropy238_test.go:183: family=source-1024.zst indexed=true rep=1 states=128 wall=50.482111ms alloc=3252288
+    zeros3_backlog_entropy238_test.go:183: family=source-1024.zst indexed=false rep=1 states=128 wall=100.315504ms alloc=3252288
+    zeros3_backlog_entropy238_test.go:183: family=source-1024.zst indexed=false rep=2 states=128 wall=95.236382ms alloc=3252288
+    zeros3_backlog_entropy238_test.go:183: family=source-1024.zst indexed=true rep=2 states=128 wall=76.436579ms alloc=3252288
+    zeros3_backlog_entropy238_test.go:183: family=source-1024.zst indexed=true rep=3 states=128 wall=72.24681ms alloc=3252288
+    zeros3_backlog_entropy238_test.go:183: family=source-1024.zst indexed=false rep=3 states=128 wall=82.535295ms alloc=3252288
+    testing.go:1865: race detected during execution of test
+--- FAIL: TestBacklogEntropy238Native (132.27s)
+    --- FAIL: TestBacklogEntropy238Native/source-1024.zst (132.26s)
+FAIL

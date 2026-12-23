@@ -1,0 +1,158 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -144,22 +144,22 @@
+ //    86796    Portable snapshot bundles (`zeros3 bundle`)
+ //    88640    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    89520    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   109603    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   123684    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   132270    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   133367    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   134506    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   135943    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   137180    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   138635    Verified decoded-window cache (B9)
+-//   141408    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   142753    Windowed and estimated similarity deltas (extracted dcore)
+-//   145433    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   153619    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   159891    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   162112    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   165778    CLI dispatch, HTTP server/startup, and main
+-//   186462    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   109670    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   123751    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   132337    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   133434    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   134573    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   136010    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   137247    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   138702    Verified decoded-window cache (B9)
++//   141475    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   142820    Windowed and estimated similarity deltas (extracted dcore)
++//   145500    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   153686    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   159958    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   162179    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
++//   165845    CLI dispatch, HTTP server/startup, and main
++//   186529    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -107784,16 +107784,69 @@
+ 
+ // zsSeek is the parsed restart structure of a zstd representation with a seek index.
+ type zsSeek struct {
+-	nTable int
+-	s      *repZSSkeleton
+-	hdrs   []*repZSframeHdr
+-	units  []zsUnit
+-	segs   []zsSeg
+-	first  []int // per frame: index of its first segment
+-	plain  int64
+-	cost   int64
+-	rs     []int64 // block offsets
+-	reach  []int64 // per segment: bytes a model-coded block reads before it; nil without a reach table
++	nTable  int
++	s       *repZSSkeleton
++	hdrs    []*repZSframeHdr
++	units   []zsUnit
++	segs    []zsSeg
++	first   []int // per frame: index of its first segment
++	plain   int64
++	cost    int64
++	rs      []int64             // block offsets
++	reach   []int64             // per segment: bytes a model-coded block reads before it; nil without a reach table
++	origins map[int][][4]uint64 // long fallback-free frames: tree, LL, OF, ML definition bits
++}
++
++// zsOriginIndex builds a compact immutable predecessor index only for long
++// frames with no fallback block. Fallback frames must preserve the original
++// scan, including the order of parsing earlier tables and reading units.
++func zsOriginIndex(f *repZSFrameRec) [][4]uint64 {
++	if len(f.Blocks) < 1024 {
++		return nil
++	}
++	for j := range f.Blocks {
++		if f.Blocks[j].Type == repZSBlockFallback {
++			return nil
++		}
++	}
++	z := make([][4]uint64, (len(f.Blocks)+63)/64)
++	for j := range f.Blocks {
++		k := &f.Blocks[j]
++		if k.Type != repZSBlockCompressed {
++			continue
++		}
++		word, bit := j/64, uint64(1)<<uint(j%64)
++		if k.LitMode == repZSlitComp {
++			z[word][0] |= bit
++		}
++		if k.NSeq > 0 {
++			for x := 0; x < 3; x++ {
++				if k.Modes>>uint(6-2*x)&3 != 3 {
++					z[word][x+1] |= bit
++				}
++			}
++		}
++	}
++	return z
++}
++func zsOriginBefore(z [][4]uint64, block int) (o [4]int) {
++	o = [4]int{-1, -1, -1, -1}
++	if block == 0 {
++		return
++	}
++	q := block - 1
++	for x := range o {
++		j := q / 64
++		w := z[j][x] & (^uint64(0) >> uint(63-q%64))
++		for w == 0 && j > 0 {
++			j--
++			w = z[j][x]
++		}
++		if w != 0 {
++			o[x] = 64*j + bits.Len64(w) - 1
++		}
++	}
++	return
+ }
+ 
+ func (z *zsSeek) restarts() ([]int64, int64) { return z.rs, 512 << 10 }
+@@ -107840,6 +107893,15 @@
+ 		}
+ 	}
+ 	z.cost = int64(len(skel))*3 + 56*int64(len(segs)) + 48*int64(len(units)) + 8*int64(len(reach)) + 4096
++	for i := range s.Frames {
++		if idx := zsOriginIndex(&s.Frames[i]); idx != nil {
++			if z.origins == nil {
++				z.origins = make(map[int][][4]uint64)
++			}
++			z.origins[i] = idx
++			z.cost += int64(len(idx))*32 + 256 // include the small per-frame map/directory overhead
++		}
++	}
+ 	return z, nil
+ }
+ 
+@@ -108030,6 +108092,11 @@
+ 		}
+ 		return nil
+ 	}
++	if idx := z.origins[sg.frame]; idx != nil && sg.block >= 0 && sg.block <= len(f.Blocks) {
++		o := zsOriginBefore(idx, sg.block)
++		tree, def = o[0], [3]int{o[1], o[2], o[3]}
++		return st, apply()
++	}
+ 	for j := 0; j < sg.block; j++ {
+ 		k := &f.Blocks[j]
+ 		switch k.Type {
+@@ -130441,7 +130508,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a2fbba33df573a740aa7ed5b325418d358ef08b9135b88a5ee621680028e70a8"
++const rgProducerSource = "fafc96abe792159684c7d53f14c01bee82e36079e155a293d3040c05ebd9cf6a"
+ 
+ // END rgProducerSource
+ 

@@ -1,0 +1,22 @@
+=== RUN   TestBacklogEntropy238Native
+=== RUN   TestBacklogEntropy238Native/source-race-1024.zst
+    zeros3_backlog_entropy238_test.go:99: family=source-race-1024.zst blocks=1850 indexed_frames=1 index_bytes=928 cache_cost=305902 id=c249d9bde26fe95a97705bfe4260e89b1e0e9f233686c1f6d637844efc6b6a7a
+    zeros3_backlog_entropy238_test.go:162: family=source-race-1024.zst indexed=false rep=0 range_count=12 wall=6.071436013s
+    zeros3_backlog_entropy238_test.go:162: family=source-race-1024.zst indexed=true rep=0 range_count=12 wall=5.397143056s
+    zeros3_backlog_entropy238_test.go:162: family=source-race-1024.zst indexed=true rep=1 range_count=12 wall=6.203136504s
+    zeros3_backlog_entropy238_test.go:162: family=source-race-1024.zst indexed=false rep=1 range_count=12 wall=5.184596944s
+    zeros3_backlog_entropy238_test.go:162: family=source-race-1024.zst indexed=false rep=2 range_count=12 wall=5.519778908s
+    zeros3_backlog_entropy238_test.go:162: family=source-race-1024.zst indexed=true rep=2 range_count=12 wall=5.424286131s
+    zeros3_backlog_entropy238_test.go:162: family=source-race-1024.zst indexed=true rep=3 range_count=12 wall=4.803986498s
+    zeros3_backlog_entropy238_test.go:162: family=source-race-1024.zst indexed=false rep=3 range_count=12 wall=5.484166865s
+    zeros3_backlog_entropy238_test.go:214: family=source-race-1024.zst indexed=false rep=0 states=128 wall=54.593509ms alloc=3186992
+    zeros3_backlog_entropy238_test.go:214: family=source-race-1024.zst indexed=true rep=0 states=128 wall=49.516338ms alloc=3186992
+    zeros3_backlog_entropy238_test.go:214: family=source-race-1024.zst indexed=true rep=1 states=128 wall=59.802722ms alloc=3186992
+    zeros3_backlog_entropy238_test.go:214: family=source-race-1024.zst indexed=false rep=1 states=128 wall=67.406116ms alloc=3186992
+    zeros3_backlog_entropy238_test.go:214: family=source-race-1024.zst indexed=false rep=2 states=128 wall=66.114757ms alloc=3186992
+    zeros3_backlog_entropy238_test.go:214: family=source-race-1024.zst indexed=true rep=2 states=128 wall=58.710453ms alloc=3186992
+    zeros3_backlog_entropy238_test.go:214: family=source-race-1024.zst indexed=true rep=3 states=128 wall=44.952189ms alloc=3186992
+    zeros3_backlog_entropy238_test.go:214: family=source-race-1024.zst indexed=false rep=3 states=128 wall=61.219109ms alloc=3186992
+--- PASS: TestBacklogEntropy238Native (98.87s)
+    --- PASS: TestBacklogEntropy238Native/source-race-1024.zst (98.87s)
+PASS
