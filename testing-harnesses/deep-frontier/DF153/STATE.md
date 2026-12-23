@@ -1,7 +1,7 @@
 # DF153 state
 
 - Status: DF153_READY. Contributor slot 2 of group DF152/DF153/DF154/DF155. DF155 integrates, qualifies and publishes.
-- Owner token : lease RELEASED 2026-12-23T16:39:44Z; renewal stopped.
+- Owner token df153-a28e5854ccb9: lease RELEASED 2026-12-23T16:39:44Z; renewal stopped.
 - Baseline pin: research/next 3286e72a1c89402384bf8287989873c138621f45 (DF148_COMPLETE DF149_COMPLETE DF150_COMPLETE DF151_COMPLETE
   DF148_DF149_DF150_DF151_INTEGRATED, leases released), engine blob 41fabe8c60e7769a411d3dde0321347790e42840.
 - Predecessor DF149: READY ae17ef13, lease released, merged in the pin. No recovery was needed.
