@@ -303,3 +303,5 @@
 - Independent 156 [native shaped scan windows](backlog-resolution/156-shaped-native-scan-window/README.md) held after 36 actual local offloaded full-pack scans with exact SHA, identical transferred bytes and measured rate/RTT: 16MiB window no GET reduction, doubled held bytes and slower. Retain current default. 59 accepted independent native patches plus producer library/test hygiene; no cumulative.
 
 - Independent 157 [LZRC entropy-only snapshots](backlog-resolution/157-native-entropy-only-model/README.md) held after exact native encode/decode source/CLDR/ELF with two-copy model costs; existing selected context wins all three byte panels, model-only weak even versus reset. 59 accepted independent native patches plus producer library/test hygiene; no cumulative work.
+
+- Independent dependent 158 [scalar value lookup after 151](backlog-resolution/158-dependent-value-lookup/README.md) held: eliminates remaining allocation on actual native positive runs, but fallback/resident wall regressions; nine exact oracle lanes pass. Experimental patch solely against accepted151, no cumulative. 59 accepted independent native patches plus producer library/test hygiene.
