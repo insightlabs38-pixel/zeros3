@@ -140,6 +140,11 @@ func df49Oracle(t *testing.T, s *Store) (df49Counts, reachabilityResult) {
 			c.chunks[d]++
 			c.lens[d] = ch.Length
 		}
+		nodes, _ := df145Nodes(t, s, id, sha) // a paged list's nodes are live with their manifest
+		for _, n := range nodes {
+			c.chunks[n.sum]++
+			c.lens[n.sum] = n.n
+		}
 	}
 	return c, rr
 }

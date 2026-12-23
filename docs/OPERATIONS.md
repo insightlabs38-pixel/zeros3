@@ -557,8 +557,12 @@ Logs and telemetry can be appended (`zeros3 append - s3://bucket/key`, or PutObj
 at `x-amz-write-offset-bytes`). For a durable reply per small batch this needs one
 object instead of one per batch. To keep it cheap:
 
-- Start a new object every 8 to 32 MiB. Every append rewrites the object's
-  manifest, and the first append after a restart reads the whole object.
+- The object's length matters little in a store with paged manifests (created by this
+  version, or served with `ZEROS3_MANIFEST_PAGES=on`, after which older builds refuse the
+  store). In an older store start a new object every 8 to 32 MiB: every append rewrites the
+  whole manifest, and the first append after a restart reads the whole object.
+- An append reads the object once when its root holds no digest state: after a multipart
+  upload, or a restart or copy while the object is short (under 64 to 512 chunks).
 - Send as many records per append as the acceptable delay allows. Each append that
   is published alone has a fixed cost of one manifest and one journal frame, and shares its
   fsync with whatever else is being written. Joining the records in the client is the cheapest form.

@@ -62,6 +62,14 @@ hash-conflicting records are rejected. Manifest bytes are carried verbatim in an
 encoding (JSON, `ZMF2`, `ZMF4`); an import raises the store feature of each binary
 encoding it adds (`manifestbin`, `manifestbin4`), so builds that cannot read them refuse.
 
+A paged manifest (`ZMF5`, DF145) is carried as an image that needs no store: `ZMI5`, the
+uvarint length and bytes of the `ZMF5` record, then the uvarint length and bytes of each
+distinct list node where a parents-first walk of its tree first meets it. The record's
+SHA-256 is that of the `ZMF5` record, each node must match the digest that names it, and
+nothing may follow the last node. Its nodes are not chunk records. An import adds
+`manifestpages`. Importers before DF145 refuse such a bundle (the bytes do not hash to the
+recorded SHA-256); the other bundles are unchanged.
+
 ### Chunk records (count from the header)
 
 One record per distinct chunk digest referenced by any manifest, in ascending
