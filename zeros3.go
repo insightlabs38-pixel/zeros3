@@ -67008,6 +67008,7 @@ var handoffKnown = []string{
 	"FORMAT.json", "journal", "chunks", "manifests", "tmp", "snapshots", snapshotPagesDir,
 	"packs", "tiers", tierPolicyFileName, segDirName, "segments.lock", "bodies", "representations", "similarity-index",
 	rgPlanCacheDir, locRunDirName, locatorGenerationName, locatorOrdinalName, spaceBallastName,
+	protConfigName, protLocalDir, // parity beside the packs; sets in domains are refused below (section 16j)
 }
 
 // handoffLeaves reports root entries a move leaves behind: each directory has
@@ -67025,6 +67026,12 @@ func handoffUnsupported(root string) error {
 		} else if !errors.Is(err, fs.ErrNotExist) {
 			return err
 		}
+	}
+	if c, err := readProtectConfig(root); err != nil {
+		return fmt.Errorf("%s: %w", protConfigName, err)
+	} else if c != nil && !c.local() {
+		return fmt.Errorf("%s names protection sets in other directories, which know this directory as their only writer; put the file aside, hand the store off, "+
+			"put it into the destination and run `zeros3 protect init -adopt` there with the same domains", protConfigName)
 	}
 	ents, err := os.ReadDir(root)
 	if err != nil {

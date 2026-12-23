@@ -682,21 +682,23 @@ func TestDF142RefusedSources(t *testing.T) {
 	if _, err := HandoffMove(x.dir, filepath.Join(x.dir, "inside"), false); err == nil {
 		t.Error("a destination inside the source was accepted")
 	}
-	// State this build's handoff does not know (a later feature's file, bound to
-	// this directory or kept elsewhere) refuses before anything changes.
-	alien := filepath.Join(x.dir, "PROTECT.json")
-	if err := os.WriteFile(alien, []byte("{}"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	for _, prepare := range []bool{true, false} {
-		if _, err := HandoffMove(x.dir, dst, prepare); err == nil || !strings.Contains(err.Error(), "PROTECT.json") {
-			t.Errorf("unknown state (prepare %v): %v", prepare, err)
+	// State this build's handoff does not know (a later feature's file), and a
+	// protection configuration it cannot read, refuse before anything changes.
+	for _, name := range []string{"LATER.json", protConfigName} {
+		alien := filepath.Join(x.dir, name)
+		if err := os.WriteFile(alien, []byte("{}"), 0o644); err != nil {
+			t.Fatal(err)
 		}
+		for _, prepare := range []bool{true, false} {
+			if _, err := HandoffMove(x.dir, dst, prepare); err == nil || !strings.Contains(err.Error(), name) {
+				t.Errorf("unknown state %s (prepare %v): %v", name, prepare, err)
+			}
+		}
+		if _, err := HandoffSeal(x.dir); err == nil {
+			t.Errorf("a store with unknown state %s was sealed", name)
+		}
+		os.Remove(alien)
 	}
-	if _, err := HandoffSeal(x.dir); err == nil {
-		t.Error("a store with unknown state was sealed")
-	}
-	os.Remove(alien)
 	s, err := OpenStore(x.dir)
 	if err != nil {
 		t.Fatal(err)

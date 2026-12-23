@@ -402,6 +402,11 @@ A tier root that is a link to another mount becomes a plain directory
   this), `cancel -confirm-only-copy` lifts the seal on your word.
 - Stores with a remote tier are refused: use a managed remote backup and
   `-mode owner`. Source and destination must both be reachable local paths.
+- Protection sets beside the store move with it. A store whose sets are in
+  `-domain` directories is refused, because those know one directory as their
+  writer: put `PROTECT.json` aside, hand off, put it into the destination and run
+  `protect init -adopt` there with the same options. The sets are kept.
+- A sealed or handed-off store answers reads and refuses appends like every other write.
 - It needs free space for one more copy of the store, and the write pause
   includes one full read of the destination (about 1 s for 2 GB on the test machine).
 
