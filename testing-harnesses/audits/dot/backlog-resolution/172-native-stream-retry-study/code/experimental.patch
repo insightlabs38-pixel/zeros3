@@ -1,0 +1,106 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -134,26 +134,26 @@
+ //    73404    Remote replication (`zeros3 replicate`)
+ //    74785    Peer-assisted corruption repair (`zeros3 repair`)
+ //    75760    Namespace (prefix/bucket) replication
+-//    78691    Copy-on-write namespace fork (`zeros3 fork`)
+-//    78899    Snapshots and restore
+-//    81455    Structural diff and inspect (introspection)
+-//    84111    Portable snapshot bundles (`zeros3 bundle`)
+-//    85955    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    86835    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   106918    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   120998    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   129584    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   130681    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   131820    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   133257    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   134494    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   135949    Verified decoded-window cache (B9)
+-//   138722    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   140067    Windowed and estimated similarity deltas (extracted dcore)
+-//   142747    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   150933    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   157205    CLI dispatch, HTTP server/startup, and main
+-//   177881    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    78751    Copy-on-write namespace fork (`zeros3 fork`)
++//    78959    Snapshots and restore
++//    81515    Structural diff and inspect (introspection)
++//    84171    Portable snapshot bundles (`zeros3 bundle`)
++//    86015    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    86895    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   106978    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   121058    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   129644    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   130741    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   131880    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   133317    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   134554    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   136009    Verified decoded-window cache (B9)
++//   138782    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   140127    Windowed and estimated similarity deltas (extracted dcore)
++//   142807    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   150993    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   157265    CLI dispatch, HTTP server/startup, and main
++//   177941    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -78041,8 +78041,34 @@
+ 	return bytes
+ }
+ 
++// Native streams carry immutable content-addressed records, not namespace
++// commits. Retry just this stream on a bounded transient transport failure
++// or a retryable peer status, recreating the complete signed body each time.
++// The destination independently verifies every record and the final ack.
++var nativeStreamRetry = true // test control for the previous single-attempt lane
++
++type nativeStreamRetryStatus struct{ err error }
++
++func (e nativeStreamRetryStatus) Error() string { return e.err.Error() }
++func (e nativeStreamRetryStatus) Unwrap() error { return e.err }
++
+ func postNativeStream(ctx context.Context, cfg syncClientConfig, records []nativeStreamRecord,
+ 	produce func(context.Context, func(int, []byte) error) error) error {
++	for attempt := 1; ; attempt++ {
++		err := postNativeStreamOnce(ctx, cfg, records, produce)
++		var status nativeStreamRetryStatus
++		var network net.Error
++		retryable := errors.As(err, &status) || peerCutShort(err) || errors.Is(err, io.EOF) ||
++			(errors.As(err, &network) && network.Timeout())
++		if err == nil || !nativeStreamRetry || attempt >= peerAttempts || ctx.Err() != nil ||
++			!retryable || !peerBackoff(ctx, attempt) {
++			return err
++		}
++	}
++}
++
++func postNativeStreamOnce(ctx context.Context, cfg syncClientConfig, records []nativeStreamRecord,
++	produce func(context.Context, func(int, []byte) error) error) error {
+ 	head, end, decoded := encodeNativeStreamPlan(records)
+ 	var logical int64
+ 	for _, rec := range records {
+@@ -78121,7 +78147,11 @@
+ 		in.Close()
+ 		cancel()
+ 		<-produced
+-		return bulkStatusError("native stream", resp)
++		err := bulkStatusError("native stream", resp)
++		if peerStatusRetryable(resp.StatusCode) {
++			return nativeStreamRetryStatus{err}
++		}
++		return err
+ 	}
+ 	body, err := readPeerBody(resp, 4096)
+ 	if err != nil {
+@@ -127755,7 +127785,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5d462662c5a0e4b96242ccfe8cd5674a7346d30eef6da3a90aac7bd730b8f622"
++const rgProducerSource = "2b3d4e431f02ba7f9bc6e44beac6273735f106e6e58113b1cd852357ffaf66a0"
+ 
+ // END rgProducerSource
+ 

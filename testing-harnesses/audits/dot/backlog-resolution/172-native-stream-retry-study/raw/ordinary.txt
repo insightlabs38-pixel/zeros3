@@ -1,0 +1,4 @@
+    zeros3_backlog_stream172_test.go:171: mode=baseline-gateway error=native stream failed: status 503: controlled local lost acknowledgement elapsed=73.89748ms CPU=169.739ms attempts=2 declared_request_bytes=16701273 acked_bytes=0 injected_after_native_accept=1 faults=1
+    zeros3_backlog_stream172_test.go:171: mode=retry-gateway error=<nil> elapsed=151.30143ms CPU=313.758ms attempts=6 declared_request_bytes=41972156 acked_bytes=33591533 injected_after_native_accept=1 faults=1
+    zeros3_backlog_stream172_test.go:171: mode=retry-short-reply error=<nil> elapsed=318.784651ms CPU=499.356ms attempts=6 declared_request_bytes=41972156 acked_bytes=33591533 injected_after_native_accept=1 faults=1
+    zeros3_backlog_stream172_test.go:171: mode=ordinary error=<nil> elapsed=141.639628ms CPU=294.162ms attempts=5 declared_request_bytes=33591533 acked_bytes=33591533 injected_after_native_accept=0 faults=0
