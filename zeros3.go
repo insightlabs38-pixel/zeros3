@@ -90224,6 +90224,46 @@ func (v *bundleView) addSnapshot(b *bundleFile, cr *countReader, delta bool) (an
 	return sn, nil
 }
 
+type volBundleHdr struct {
+	flags              uint16
+	chunks, chunkBytes uint64
+	baseGen            uint64
+	base               [32]byte
+}
+
+func (h *volBundleHdr) delta() bool { return h.flags&volBundleDelta != 0 }
+
+// readVolBundleHeader reads and checks a volume bundle up to its first chunk record.
+func readVolBundleHeader(hr io.Reader) (h volBundleHdr, r *VolumeRoot, err error) {
+	hdr := make([]byte, volBundleHeader)
+	if err := bundleReadFull(hr, hdr, "volume header"); err != nil {
+		return h, nil, err
+	}
+	h.flags = binary.BigEndian.Uint16(hdr[10:])
+	rootLen := binary.BigEndian.Uint32(hdr[12:])
+	switch {
+	case string(hdr[:8]) != volBundleMagic:
+		return h, nil, bundleErr("bad volume bundle magic")
+	case binary.BigEndian.Uint16(hdr[8:]) != volBundleVersion:
+		return h, nil, bundleErr("unsupported volume bundle version %d", binary.BigEndian.Uint16(hdr[8:]))
+	case h.flags&^volBundleDelta != 0 || rootLen > volRootMaxSize:
+		return h, nil, bundleErr("bad volume bundle header")
+	}
+	h.chunks, h.chunkBytes, h.baseGen = binary.BigEndian.Uint64(hdr[16:]), binary.BigEndian.Uint64(hdr[24:]), binary.BigEndian.Uint64(hdr[32:])
+	copy(h.base[:], hdr[40:72])
+	raw, err := bundleReadN(hr, int(rootLen), "volume root")
+	if err != nil {
+		return h, nil, err
+	}
+	if r, err = parseVolumeRoot(raw); err != nil {
+		return h, nil, bundleErr("%v", err)
+	}
+	if h.delta() != (h.baseGen != 0) || h.delta() && h.baseGen >= r.Gen || !h.delta() && h.base != [32]byte{} {
+		return h, r, bundleErr("bad volume bundle base")
+	}
+	return h, r, nil
+}
+
 func (v *bundleView) addVolume(b *bundleFile, cr *countReader) (any, error) {
 	h, r, err := readVolBundleHeader(cr)
 	if err != nil {
@@ -171771,46 +171811,6 @@ func volBundleFooter(stored, raw, packed int64) []byte {
 	return foot
 }
 
-type volBundleHdr struct {
-	flags              uint16
-	chunks, chunkBytes uint64
-	baseGen            uint64
-	base               [32]byte
-}
-
-func (h *volBundleHdr) delta() bool { return h.flags&volBundleDelta != 0 }
-
-// readVolBundleHeader reads and checks a volume bundle up to its first chunk record.
-func readVolBundleHeader(hr io.Reader) (h volBundleHdr, r *VolumeRoot, err error) {
-	hdr := make([]byte, volBundleHeader)
-	if err := bundleReadFull(hr, hdr, "volume header"); err != nil {
-		return h, nil, err
-	}
-	h.flags = binary.BigEndian.Uint16(hdr[10:])
-	rootLen := binary.BigEndian.Uint32(hdr[12:])
-	switch {
-	case string(hdr[:8]) != volBundleMagic:
-		return h, nil, bundleErr("bad volume bundle magic")
-	case binary.BigEndian.Uint16(hdr[8:]) != volBundleVersion:
-		return h, nil, bundleErr("unsupported volume bundle version %d", binary.BigEndian.Uint16(hdr[8:]))
-	case h.flags&^volBundleDelta != 0 || rootLen > volRootMaxSize:
-		return h, nil, bundleErr("bad volume bundle header")
-	}
-	h.chunks, h.chunkBytes, h.baseGen = binary.BigEndian.Uint64(hdr[16:]), binary.BigEndian.Uint64(hdr[24:]), binary.BigEndian.Uint64(hdr[32:])
-	copy(h.base[:], hdr[40:72])
-	raw, err := bundleReadN(hr, int(rootLen), "volume root")
-	if err != nil {
-		return h, nil, err
-	}
-	if r, err = parseVolumeRoot(raw); err != nil {
-		return h, nil, bundleErr("%v", err)
-	}
-	if h.delta() != (h.baseGen != 0) || h.delta() && h.baseGen >= r.Gen || !h.delta() && h.base != [32]byte{} {
-		return h, r, bundleErr("bad volume bundle base")
-	}
-	return h, r, nil
-}
-
 // VolumeBundleImport verifies a volume bundle and publishes its generation. A full bundle needs a store without the
 // volume; an incremental one needs its base to be the volume's head. The same generation already present is left as
 // it is. With asNew the content becomes generation 1 of a new volume (full bundles only), like a fork.
@@ -171819,14 +171819,33 @@ func (s *Store) VolumeBundleImport(src io.Reader, asNew bool) (res VolumeBundleR
 		return res, errors.New("volume: the store is open read-only")
 	}
 	hr := &bundleHashReader{r: bufio.NewReaderSize(src, 1<<20), h: sha256.New()}
-	h0, r, err := readVolBundleHeader(hr)
-	if r != nil {
-		res = VolumeBundleResult{Root: r, Status: "imported", BaseGeneration: h0.baseGen, Chunks: int64(h0.chunks), ChunkBytes: int64(h0.chunkBytes)}
+	hdr := make([]byte, volBundleHeader)
+	if err := bundleReadFull(hr, hdr, "volume header"); err != nil {
+		return res, err
 	}
+	flags, rootLen := binary.BigEndian.Uint16(hdr[10:]), binary.BigEndian.Uint32(hdr[12:])
+	switch {
+	case string(hdr[:8]) != volBundleMagic:
+		return res, bundleErr("bad volume bundle magic")
+	case binary.BigEndian.Uint16(hdr[8:]) != volBundleVersion:
+		return res, bundleErr("unsupported volume bundle version %d", binary.BigEndian.Uint16(hdr[8:]))
+	case flags&^volBundleDelta != 0 || rootLen > volRootMaxSize:
+		return res, bundleErr("bad volume bundle header")
+	}
+	chunks, chunkBytes, baseGen := binary.BigEndian.Uint64(hdr[16:]), binary.BigEndian.Uint64(hdr[24:]), binary.BigEndian.Uint64(hdr[32:])
+	delta := flags&volBundleDelta != 0
+	raw, err := bundleReadN(hr, int(rootLen), "volume root")
 	if err != nil {
 		return res, err
 	}
-	delta, chunks, chunkBytes, baseGen := h0.delta(), h0.chunks, h0.chunkBytes, h0.baseGen
+	r, err := parseVolumeRoot(raw)
+	if err != nil {
+		return res, bundleErr("%v", err)
+	}
+	res = VolumeBundleResult{Root: r, Status: "imported", BaseGeneration: baseGen, Chunks: int64(chunks), ChunkBytes: int64(chunkBytes)}
+	if delta != (baseGen != 0) || delta && baseGen >= r.Gen || !delta && [32]byte(hdr[40:72]) != ([32]byte{}) {
+		return res, bundleErr("bad volume bundle base")
+	}
 	if delta && asNew {
 		return res, errors.New("volume bundle: an incremental bundle cannot become a new volume")
 	}
@@ -171864,8 +171883,8 @@ func (s *Store) VolumeBundleImport(src io.Reader, asNew bool) (res VolumeBundleR
 				err = herr
 			} else if !delta {
 				err = fmt.Errorf("%w: the store holds generation %d; send an incremental bundle, or import as a new volume", errVolumeConflict, head.Gen)
-			} else if head.Gen != baseGen || head.commit != h0.base {
-				err = fmt.Errorf("%w: the bundle's base is generation %d (%x), the store's head is %d (%x)", errVolumeConflict, baseGen, h0.base[:4], head.Gen, head.commit[:4])
+			} else if head.Gen != baseGen || head.commit != [32]byte(hdr[40:72]) {
+				err = fmt.Errorf("%w: the bundle's base is generation %d (%x), the store's head is %d (%x)", errVolumeConflict, baseGen, hdr[40:44], head.Gen, head.commit[:4])
 			} else {
 				base = head
 			}
