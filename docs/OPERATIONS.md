@@ -178,6 +178,12 @@ The practical rule is:
 The live server holds a shared store lock. Destructive physical maintenance
 requires the exclusive lock and should fail rather than race normal writes.
 
+One process has a store open for writing. A second `serve`, or `restore` beside
+a server, is refused at open; before DF142 both could acknowledge writes and
+damage the journal. A replacement server therefore starts only after the old
+one has exited. The lock is a local `flock`: it does not reach builds before
+DF142, nor another host on a shared file system.
+
 Common online operations include S3 reads/writes, snapshots, sync, replication,
 repair, and read-only inspection.
 
@@ -360,6 +366,48 @@ backup must also include `representations/` (the root files; their components ar
 ordinary chunks and packs). Portable bundles do not need it: they carry the
 authoritative CDC state only, so a restored store is complete without
 representations and can rebuild them later.
+
+## Moving a store to a new directory
+
+`zeros3 handoff` moves a local store to another directory (a new disk, a new
+path) and makes that directory the writer. The old directory keeps serving
+reads and never takes a write again.
+
+```bash
+./zeros3 handoff prepare -store /srv/old -dest /mnt/new/zeros3   # optional, while serving
+# stop the server, then:
+./zeros3 handoff seal -store /srv/old                            # optional: `serve` it read-only meanwhile
+./zeros3 handoff move -store /srv/old -dest /mnt/new/zeros3
+./zeros3 serve -store /mnt/new/zeros3
+```
+
+`move` seals the source, copies what `prepare` has not, reads the whole
+destination back and checks it (packs against the SHA-256 their name commits to,
+every other file against the source), opens it, and then commits by one durable
+write to the source's `HANDOFF.json`. The destination holds the same store: all
+history, snapshots, unfinished uploads, tiers and derived state, byte for byte.
+A tier root that is a link to another mount becomes a plain directory
+(`tier_links_flattened` names it).
+
+- **Before the commit** the source owns the store. After any interruption rerun
+  the same `move`, or `handoff cancel` to write to the source again. A staging
+  directory `NEWDIR.handoff` never opens; delete it after a cancel.
+- **After the commit** the destination owns the store and nothing lifts the
+  source's seal. If `move` was interrupted here, rerun it to publish the
+  destination. Delete the old directory when you no longer want it.
+- Sealed stores carry the feature `handoff1`, so older builds refuse them. The
+  destination does not carry it.
+- Only the sealed directory itself can move or cancel; a copy of it is refused.
+  If its file system comes back under another device number (a remount can do
+  this), `cancel -confirm-only-copy` lifts the seal on your word.
+- Stores with a remote tier are refused: use a managed remote backup and
+  `-mode owner`. Source and destination must both be reachable local paths.
+- It needs free space for one more copy of the store, and the write pause
+  includes one full read of the destination (about 1 s for 2 GB on the test machine).
+
+**A source that cannot be read or stopped cannot be handed off.** Restore a
+bundle or a backup instead. That is a new, independent store: nothing stops the
+old one from taking writes if it comes back.
 
 ## Upgrades
 
