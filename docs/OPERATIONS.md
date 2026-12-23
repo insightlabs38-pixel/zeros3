@@ -924,8 +924,8 @@ it from a verified backup or bundle.
 ### Pack protection sets
 
 `zeros3 protect` adds Reed-Solomon redundancy for sealed packs, which hold
-most payload bytes. It covers **packs only**. Journal, snapshots, loose chunks, the
-active segment, authority logs and offloaded bodies stay uncovered; `protect status`
+most payload bytes. It covers **packs only**. Journal, snapshots, volume roots, loose
+chunks, the active segment, authority logs and offloaded bodies stay uncovered; `protect status`
 lists them with their sizes under `outside_bytes`. Keep a backup or a replica for
 those.
 
