@@ -1,0 +1,55 @@
+=== RUN   TestBacklogInventory145Scale
+=== RUN   TestBacklogInventory145Scale/scale-tiny
+    zeros3_backlog_inventory145_test.go:294: rep=0 mode=native packs=8000 records=8000 opens=16000 wall=37.586746ms total_alloc=9747632 allocs=112034
+    zeros3_backlog_inventory145_test.go:294: rep=0 mode=single packs=8000 records=8000 opens=8000 wall=20.892461ms total_alloc=8272944 allocs=80027
+    zeros3_backlog_inventory145_test.go:294: rep=0 mode=arena packs=8000 records=8000 opens=8000 wall=20.644222ms total_alloc=8186928 allocs=72029
+    zeros3_backlog_inventory145_test.go:294: rep=0 mode=prefetch packs=8000 records=8000 opens=8000 wall=18.554578ms total_alloc=8603696 allocs=80031
+    zeros3_backlog_inventory145_test.go:294: rep=1 mode=single packs=8000 records=8000 opens=8000 wall=19.952208ms total_alloc=8272944 allocs=80027
+    zeros3_backlog_inventory145_test.go:294: rep=1 mode=arena packs=8000 records=8000 opens=8000 wall=20.22554ms total_alloc=8399920 allocs=72030
+    zeros3_backlog_inventory145_test.go:294: rep=1 mode=prefetch packs=8000 records=8000 opens=8000 wall=19.511167ms total_alloc=8816688 allocs=80032
+    zeros3_backlog_inventory145_test.go:294: rep=1 mode=native packs=8000 records=8000 opens=16000 wall=38.240394ms total_alloc=9747632 allocs=112034
+    zeros3_backlog_inventory145_test.go:294: rep=2 mode=arena packs=8000 records=8000 opens=8000 wall=19.490706ms total_alloc=8400400 allocs=72031
+    zeros3_backlog_inventory145_test.go:294: rep=2 mode=prefetch packs=8000 records=8000 opens=8000 wall=19.091048ms total_alloc=8817168 allocs=80033
+    zeros3_backlog_inventory145_test.go:294: rep=2 mode=native packs=8000 records=8000 opens=16000 wall=388.762123ms total_alloc=9748128 allocs=112035
+    zeros3_backlog_inventory145_test.go:294: rep=2 mode=single packs=8000 records=8000 opens=8000 wall=45.916464ms total_alloc=8278520 allocs=80034
+    zeros3_backlog_inventory145_test.go:294: rep=3 mode=prefetch packs=8000 records=8000 opens=8000 wall=18.998083ms total_alloc=8816688 allocs=80032
+    zeros3_backlog_inventory145_test.go:294: rep=3 mode=native packs=8000 records=8000 opens=16000 wall=36.924473ms total_alloc=9747632 allocs=112034
+    zeros3_backlog_inventory145_test.go:294: rep=3 mode=single packs=8000 records=8000 opens=8000 wall=21.780917ms total_alloc=8272944 allocs=80027
+    zeros3_backlog_inventory145_test.go:294: rep=3 mode=arena packs=8000 records=8000 opens=8000 wall=18.878582ms total_alloc=8400400 allocs=72031
+    zeros3_backlog_inventory145_test.go:294: rep=4 mode=native packs=8000 records=8000 opens=16000 wall=39.098559ms total_alloc=9747632 allocs=112034
+    zeros3_backlog_inventory145_test.go:294: rep=4 mode=single packs=8000 records=8000 opens=8000 wall=20.801735ms total_alloc=8272944 allocs=80027
+    zeros3_backlog_inventory145_test.go:294: rep=4 mode=arena packs=8000 records=8000 opens=8000 wall=20.383038ms total_alloc=8399920 allocs=72030
+    zeros3_backlog_inventory145_test.go:294: rep=4 mode=prefetch packs=8000 records=8000 opens=8000 wall=17.508405ms total_alloc=8817168 allocs=80033
+    zeros3_backlog_inventory145_test.go:294: rep=5 mode=single packs=8000 records=8000 opens=8000 wall=19.795846ms total_alloc=8272944 allocs=80027
+    zeros3_backlog_inventory145_test.go:294: rep=5 mode=arena packs=8000 records=8000 opens=8000 wall=25.69574ms total_alloc=8399920 allocs=72030
+    zeros3_backlog_inventory145_test.go:294: rep=5 mode=prefetch packs=8000 records=8000 opens=8000 wall=15.750632ms total_alloc=8816688 allocs=80032
+    zeros3_backlog_inventory145_test.go:294: rep=5 mode=native packs=8000 records=8000 opens=16000 wall=32.260659ms total_alloc=9747648 allocs=112034
+=== RUN   TestBacklogInventory145Scale/scale-dense
+    zeros3_backlog_inventory145_test.go:294: rep=0 mode=native packs=1000 records=128000 opens=2000 wall=19.136031ms total_alloc=8643600 allocs=14059
+    zeros3_backlog_inventory145_test.go:294: rep=0 mode=single packs=1000 records=128000 opens=1000 wall=17.866509ms total_alloc=15165184 allocs=10052
+    zeros3_backlog_inventory145_test.go:294: rep=0 mode=arena packs=1000 records=128000 opens=1000 wall=19.239457ms total_alloc=15409920 allocs=9085
+    zeros3_backlog_inventory145_test.go:294: rep=0 mode=prefetch packs=1000 records=128000 opens=1000 wall=21.5274ms total_alloc=15196928 allocs=9084
+    zeros3_backlog_inventory145_test.go:294: rep=1 mode=single packs=1000 records=128000 opens=1000 wall=13.833398ms total_alloc=15165184 allocs=10052
+    zeros3_backlog_inventory145_test.go:294: rep=1 mode=arena packs=1000 records=128000 opens=1000 wall=16.030533ms total_alloc=15196944 allocs=9084
+    zeros3_backlog_inventory145_test.go:294: rep=1 mode=prefetch packs=1000 records=128000 opens=1000 wall=14.763832ms total_alloc=15196944 allocs=9084
+    zeros3_backlog_inventory145_test.go:294: rep=1 mode=native packs=1000 records=128000 opens=2000 wall=15.711647ms total_alloc=8643600 allocs=14059
+    zeros3_backlog_inventory145_test.go:294: rep=2 mode=arena packs=1000 records=128000 opens=1000 wall=15.583969ms total_alloc=15196944 allocs=9084
+    zeros3_backlog_inventory145_test.go:294: rep=2 mode=prefetch packs=1000 records=128000 opens=1000 wall=15.132158ms total_alloc=15196944 allocs=9084
+    zeros3_backlog_inventory145_test.go:294: rep=2 mode=native packs=1000 records=128000 opens=2000 wall=15.15001ms total_alloc=8643600 allocs=14059
+    zeros3_backlog_inventory145_test.go:294: rep=2 mode=single packs=1000 records=128000 opens=1000 wall=15.409516ms total_alloc=15165184 allocs=10052
+    zeros3_backlog_inventory145_test.go:294: rep=3 mode=prefetch packs=1000 records=128000 opens=1000 wall=16.387002ms total_alloc=15196944 allocs=9084
+    zeros3_backlog_inventory145_test.go:294: rep=3 mode=native packs=1000 records=128000 opens=2000 wall=15.660957ms total_alloc=8643600 allocs=14059
+    zeros3_backlog_inventory145_test.go:294: rep=3 mode=single packs=1000 records=128000 opens=1000 wall=14.169906ms total_alloc=15165664 allocs=10053
+    zeros3_backlog_inventory145_test.go:294: rep=3 mode=arena packs=1000 records=128000 opens=1000 wall=21.11016ms total_alloc=15197424 allocs=9085
+    zeros3_backlog_inventory145_test.go:294: rep=4 mode=native packs=1000 records=128000 opens=2000 wall=22.955756ms total_alloc=8643600 allocs=14059
+    zeros3_backlog_inventory145_test.go:294: rep=4 mode=single packs=1000 records=128000 opens=1000 wall=16.294392ms total_alloc=15165200 allocs=10052
+    zeros3_backlog_inventory145_test.go:294: rep=4 mode=arena packs=1000 records=128000 opens=1000 wall=15.329917ms total_alloc=15196944 allocs=9084
+    zeros3_backlog_inventory145_test.go:294: rep=4 mode=prefetch packs=1000 records=128000 opens=1000 wall=46.834083ms total_alloc=15409920 allocs=9085
+    zeros3_backlog_inventory145_test.go:294: rep=5 mode=single packs=1000 records=128000 opens=1000 wall=15.037435ms total_alloc=15165680 allocs=10053
+    zeros3_backlog_inventory145_test.go:294: rep=5 mode=arena packs=1000 records=128000 opens=1000 wall=15.603164ms total_alloc=15196928 allocs=9084
+    zeros3_backlog_inventory145_test.go:294: rep=5 mode=prefetch packs=1000 records=128000 opens=1000 wall=14.695309ms total_alloc=15196944 allocs=9084
+    zeros3_backlog_inventory145_test.go:294: rep=5 mode=native packs=1000 records=128000 opens=2000 wall=15.939397ms total_alloc=8643600 allocs=14059
+--- PASS: TestBacklogInventory145Scale (3.91s)
+    --- PASS: TestBacklogInventory145Scale/scale-tiny (1.61s)
+    --- PASS: TestBacklogInventory145Scale/scale-dense (2.18s)
+PASS
