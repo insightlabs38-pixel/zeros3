@@ -1,0 +1,27 @@
+=== RUN   TestBacklogOffload168
+=== RUN   TestBacklogOffload168/100/0/false
+    zeros3_backlog_offload168_test.go:249: mbit=100 rep=0 pipeline=false wall=5.656398308s CPU=1.564682s uploaded=16796204 verified=16796204 stub_allocated=98304 GETs=12 GETbytes=17320620 PUTs=4 PUTbytes=16796204 HEADs=4 proxy_up=16796204 proxy_down=17320620
+=== RUN   TestBacklogOffload168/100/0/true
+    zeros3_backlog_offload168_test.go:249: mbit=100 rep=0 pipeline=true wall=3.769111792s CPU=1.402859s uploaded=16796204 verified=16796204 stub_allocated=98304 GETs=12 GETbytes=17320620 PUTs=4 PUTbytes=16796204 HEADs=4 proxy_up=16796204 proxy_down=17320620
+=== RUN   TestBacklogOffload168/100/1/true
+    zeros3_backlog_offload168_test.go:249: mbit=100 rep=1 pipeline=true wall=3.976011031s CPU=1.929472s uploaded=16796204 verified=16796204 stub_allocated=98304 GETs=12 GETbytes=17320620 PUTs=4 PUTbytes=16796204 HEADs=4 proxy_up=16796204 proxy_down=17320620
+=== RUN   TestBacklogOffload168/100/1/false
+    zeros3_backlog_offload168_test.go:249: mbit=100 rep=1 pipeline=false wall=5.180600741s CPU=981.065ms uploaded=16796204 verified=16796204 stub_allocated=98304 GETs=12 GETbytes=17320620 PUTs=4 PUTbytes=16796204 HEADs=4 proxy_up=16796204 proxy_down=17320620
+=== RUN   TestBacklogOffload168/1000/0/false
+    zeros3_backlog_offload168_test.go:249: mbit=1000 rep=0 pipeline=false wall=2.492226136s CPU=699.006ms uploaded=16796204 verified=16796204 stub_allocated=98304 GETs=12 GETbytes=17320620 PUTs=4 PUTbytes=16796204 HEADs=4 proxy_up=16796204 proxy_down=17320620
+=== RUN   TestBacklogOffload168/1000/0/true
+    zeros3_backlog_offload168_test.go:249: mbit=1000 rep=0 pipeline=true wall=1.338823151s CPU=327.509ms uploaded=16796204 verified=16796204 stub_allocated=98304 GETs=12 GETbytes=17320620 PUTs=4 PUTbytes=16796204 HEADs=4 proxy_up=16796204 proxy_down=17320620
+=== RUN   TestBacklogOffload168/1000/1/true
+    zeros3_backlog_offload168_test.go:249: mbit=1000 rep=1 pipeline=true wall=1.542684606s CPU=748.753ms uploaded=16796204 verified=16796204 stub_allocated=98304 GETs=12 GETbytes=17320620 PUTs=4 PUTbytes=16796204 HEADs=4 proxy_up=16796204 proxy_down=17320620
+=== RUN   TestBacklogOffload168/1000/1/false
+    zeros3_backlog_offload168_test.go:249: mbit=1000 rep=1 pipeline=false wall=2.570721746s CPU=813.687ms uploaded=16796204 verified=16796204 stub_allocated=98304 GETs=12 GETbytes=17320620 PUTs=4 PUTbytes=16796204 HEADs=4 proxy_up=16796204 proxy_down=17320620
+--- PASS: TestBacklogOffload168 (28.60s)
+    --- PASS: TestBacklogOffload168/100/0/false (6.21s)
+    --- PASS: TestBacklogOffload168/100/0/true (4.01s)
+    --- PASS: TestBacklogOffload168/100/1/true (4.15s)
+    --- PASS: TestBacklogOffload168/100/1/false (5.35s)
+    --- PASS: TestBacklogOffload168/1000/0/false (2.92s)
+    --- PASS: TestBacklogOffload168/1000/0/true (1.48s)
+    --- PASS: TestBacklogOffload168/1000/1/true (1.68s)
+    --- PASS: TestBacklogOffload168/1000/1/false (2.73s)
+PASS
