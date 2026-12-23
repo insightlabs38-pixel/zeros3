@@ -7,4 +7,6 @@
 - Predecessor DF151: COMPLETE and published 3286e72a, lease released. No recovery needed.
 - Own work: done and tested on engine blob cea829f9 (README.md, raw/). No format, feature or kind taken; new disposable file plan-cache/packs.
 - Merged, each READY on this pin with its lease released: DF152 ab93a98f, DF153 41573efb, DF154 90514f95. Combined focused tests pass in both modes.
-- Next: freeze; scripts/validate.sh fast, then authority, once each; report; publish.
+- Gate fast, first run on 43815a72 (engine 35e06606): exit 1, 2448 pass, 2 fail. A defect of DF153 (a proof set accepted a base that rotted between two
+  proofs), fixed in the engine with a new test; and a fixture that expected a second raw sample after a restart, corrected.
+- Next: fast on the new frozen candidate, since the engine changed; then authority, once; report; publish.

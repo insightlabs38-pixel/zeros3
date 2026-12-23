@@ -153,24 +153,24 @@ import (
 //    96384    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    97264    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //   117352    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   131571    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   140433    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   141526    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   142641    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   143864    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   145301    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   146538    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   147993    Verified decoded-window cache (B9)
-//   150766    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   152111    Windowed and estimated similarity deltas (extracted dcore)
-//   154800    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   162991    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   169263    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   171484    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   176161    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   178481    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   183228    CLI dispatch, HTTP server/startup, and main
-//   203916    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   131700    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   140562    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   141655    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   142770    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   143993    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   145430    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   146667    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   148122    Verified decoded-window cache (B9)
+//   150895    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   152240    Windowed and estimated similarity deltas (extracted dcore)
+//   154929    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   163120    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   169392    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   171613    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   176290    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   178610    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   183357    CLI dispatch, HTTP server/startup, and main
+//   204045    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -120183,6 +120183,7 @@ type authCtx struct {
 	vp *authPiecePool
 	// fp (the same pool as vp) holds delta frames decoded from such chunks (DF97).
 	fp      *authPiecePool
+	proof   uint64 // the proof this context works for (authProofSet.prove; 0: none)
 	ccEpoch uint64
 	// tag is the journal digest of the manifest a served read resolved (DF50; zero otherwise): the chunk and
 	// program cache entries it inserts carry it, so a prune of that manifest evicts them.
@@ -120505,15 +120506,22 @@ func (c *authCtx) readPieceOwned(p authPiece, probe bool, mine chan struct{}) ([
 	}
 	if shared = shared && int64(len(data)) == p.Len; shared {
 		c.st.sharedHits.Add(1)
-	} else if data = c.vp.lookup(&p.SHA, p.Len); data == nil {
+	} else if data = c.vp.lookup(&p.SHA, p.Len, c.proof); data == nil {
 		var err error
-		if data, err = c.s.casReadWin(p.SHA, c.win); err != nil {
+		var tag *stagedTag
+		if c.proof != 0 {
+			data, tag = c.s.casProofRead(p.SHA)
+		}
+		if data == nil {
+			data, err = c.s.casReadWin(p.SHA, c.win)
+		}
+		if err != nil {
 			return nil, err
 		}
 		if int64(len(data)) != p.Len {
 			return nil, fmt.Errorf("%w: chunk %x is %d bytes, record says %d", errAuthCorrupt, p.SHA[:6], len(data), p.Len)
 		}
-		c.vp.put(&p.SHA, data)
+		c.vp.putProof(&p.SHA, data, c.proof, tag)
 	}
 	return c.keepPiece(p, data, shared), nil
 }
@@ -121570,7 +121578,7 @@ func (d *authDeltaBody) loadFrame(i int) (*xdProg, error) {
 	var err error
 	if fp := d.c.fp; fp != nil {
 		// deep verify (DF97): one decode of this frame in the pass serves every body that reads it
-		p, err = fp.loadFrame(authFrameKey{d.progKey(), int32(i)}, decode)
+		p, err = fp.loadFrame(authFrameKey{d.progKey(), int32(i), d.c.proof}, decode)
 	} else {
 		if d.c.pc != nil && (d.own == nil || !d.own[i]) {
 			p, err = d.c.pc.loadAs(xdProgKey{d.progKey(), int32(i), 0}, d.c.pcScan, d.c.tag, d.c.pcGen, d.c.agen, decode)
@@ -121642,7 +121650,7 @@ func (d *authDeltaBody) prefetchFrames(lo, hi int) {
 		if d.frames[i] != nil || d.c.pc != nil && d.c.pc.has(xdProgKey{d.progKey(), int32(i), 0}) {
 			continue
 		}
-		if d.c.fp != nil && d.c.fp.hasFrame(authFrameKey{d.progKey(), int32(i)}) {
+		if d.c.fp != nil && d.c.fp.hasFrame(authFrameKey{d.progKey(), int32(i), d.c.proof}) {
 			continue // deep verify (DF97): decoded (or being decoded) for the pass already
 		}
 		buf := make([]byte, f.plen)
@@ -121676,7 +121684,7 @@ func (d *authDeltaBody) prefetchFrames(lo, hi int) {
 		}
 		d.noteFrame(j.i)
 		if fp := d.c.fp; fp != nil {
-			j.p, _ = fp.loadFrame(authFrameKey{d.progKey(), int32(j.i)}, func() (*xdProg, error) { return j.p, nil })
+			j.p, _ = fp.loadFrame(authFrameKey{d.progKey(), int32(j.i), d.c.proof}, func() (*xdProg, error) { return j.p, nil })
 		} else if d.c.pc != nil { // its sighting, or its admission
 			d.c.pc.loadAs(xdProgKey{d.progKey(), int32(j.i), 0}, d.c.pcScan, d.c.tag, d.c.pcGen, d.c.agen, func() (*xdProg, error) { return j.p, nil })
 		}
@@ -124534,6 +124542,10 @@ type authPoolEnt struct {
 	prog    *xdProg
 	n       int64
 	isFrame bool
+	// A proof set's chunk: the proof that last compared it with the store, and the tag of the stored bytes it was decoded from (nil: the
+	// next proof reads it in full).
+	proof uint64
+	tag   *stagedTag
 }
 
 func newAuthPiecePool(cap int64) *authPiecePool {
@@ -124589,19 +124601,113 @@ func (p *authPiecePool) get(sha *[32]byte, n int64) []byte {
 	return nil
 }
 
-// lookup is get for a proof: a chunk that left the store since it was read is read again, and found missing.
-func (p *authPiecePool) lookup(sha *[32]byte, n int64) []byte {
+// lookup is get for a proof. Within the proof that read or checked a chunk it only has to be there still; another proof first takes
+// the tag of its stored bytes from the store again, so a base that rotted since fails that proof as if the set held nothing.
+func (p *authPiecePool) lookup(sha *[32]byte, n int64, proof uint64) []byte {
 	d := p.get(sha, n)
-	if d != nil && p.proofs != nil {
+	if d == nil || p.proofs == nil {
+		return d
+	}
+	p.mu.Lock()
+	var v *authPoolEnt
+	var last uint64
+	if e := p.at[*sha]; e != nil {
+		v = e.Value.(*authPoolEnt)
+		last = v.proof
+	}
+	p.mu.Unlock()
+	if v == nil {
+		return nil
+	}
+	if last == proof {
 		if m, err := p.proofs.casStat(*sha); err != nil || m != n {
 			return nil
 		}
+		return d
 	}
+	if v.tag == nil || !p.proofs.casProofSame(*sha, *v.tag) {
+		p.mu.Lock()
+		if e := p.at[*sha]; e != nil && e.Value.(*authPoolEnt) == v {
+			p.lru.Remove(e)
+			delete(p.at, *sha)
+			p.used -= v.n
+			authProofHeld.Add(-v.n)
+		}
+		p.mu.Unlock()
+		return nil
+	}
+	p.mu.Lock()
+	v.proof = proof
+	p.mu.Unlock()
 	return d
 }
 
+// casProofRead reads a chunk for a proof with the tag of the stored bytes it was decoded from and checked; nil: where it lies has no such
+// tag (a record that needs others of its pack, a colder or remote copy), and the ordinary read serves it.
+func (s *Store) casProofRead(sum [32]byte) ([]byte, *stagedTag) {
+	if s.bundles != nil || s.chunkRetired(sum) {
+		return nil, nil
+	}
+	st := s.packSnap()
+	var locs [4]packLoc
+	var data, stored []byte
+	if l := st.appendLocs(locs[:0], sum); len(l) == 0 {
+		b, err := os.ReadFile(s.chunkPath(sum))
+		if err != nil || s.pub.inFlight(sum) != nil || sha256.Sum256(b) != sum {
+			return nil, nil
+		}
+		data, stored = b, b
+	} else if loc, ok := st.proofLoc(l); !ok {
+		return nil, nil
+	} else {
+		var err error
+		if data, stored, err = st.readPackedRecordP(sum, loc, nil, s.packTrace, false); err != nil {
+			return nil, nil
+		}
+	}
+	t := stagedTagOf(stored)
+	return data, &t
+}
+
+func (st *packState) proofLoc(l []packLoc) (packLoc, bool) {
+	loc := l[0]
+	return loc, loc.tier == tierHot && int(loc.pack) < len(st.packs) && (loc.codec == packCodecRaw || packSelfCoded(loc.codec)) &&
+		!st.packs[loc.pack].open && remoteBodyAt(st.packs[loc.pack].path) == nil
+}
+
+// casProofSame reads the stored bytes of a chunk again and compares their tag.
+func (s *Store) casProofSame(sum [32]byte, t stagedTag) bool {
+	if s.chunkRetired(sum) {
+		return false
+	}
+	st := s.packSnap()
+	var locs [4]packLoc
+	var b []byte
+	if l := st.appendLocs(locs[:0], sum); len(l) == 0 {
+		var err error
+		if b, err = os.ReadFile(s.chunkPath(sum)); err != nil {
+			return false
+		}
+	} else if loc, ok := st.proofLoc(l); !ok {
+		return false
+	} else {
+		f, err := openPack(st.packs[loc.pack].path)
+		if err != nil {
+			return false
+		}
+		defer f.Close()
+		b = make([]byte, loc.stored)
+		if _, err := f.ReadAt(b, int64(loc.off)); err != nil {
+			return false
+		}
+	}
+	return stagedTagOf(b) == t
+}
+
 // put keeps verified bytes, evicting the least recently used beyond cap.
-func (p *authPiecePool) put(sha *[32]byte, data []byte) {
+func (p *authPiecePool) put(sha *[32]byte, data []byte) { p.putProof(sha, data, 0, nil) }
+
+func (p *authPiecePool) putProof(sha *[32]byte, data []byte, proof uint64, tag *stagedTag) {
 	if p == nil || int64(len(data)) > p.cap {
 		return
 	}
@@ -124614,7 +124720,7 @@ func (p *authPiecePool) put(sha *[32]byte, data []byte) {
 	if !p.reserveLocked(int64(len(data))) {
 		return
 	}
-	p.at[*sha] = p.lru.PushBack(&authPoolEnt{sha: *sha, data: data, n: int64(len(data))})
+	p.at[*sha] = p.lru.PushBack(&authPoolEnt{sha: *sha, data: data, n: int64(len(data)), proof: proof, tag: tag})
 	p.used += int64(len(data))
 	p.evictLocked()
 }
@@ -124638,12 +124744,30 @@ func (p *authPiecePool) reserveLocked(n int64) bool {
 type authFrameKey struct {
 	prog  [32]byte
 	frame int32
+	proof uint64 // a proof's own (authCtx.proof): a program would hide the chunks it was decoded from
 }
 
 type authFrameFlight struct {
 	done chan struct{}
 	p    *xdProg
 	err  error
+}
+
+// dropFrames drops the programs a finished proof decoded; no other may use them.
+func (p *authPiecePool) dropFrames(proof uint64) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	for e := p.flru.Front(); e != nil; {
+		v, next := e.Value.(*authPoolEnt), e.Next()
+		if v.frame.proof == proof {
+			p.flru.Remove(e)
+			delete(p.frames, v.frame)
+			p.fused -= v.n
+			p.used -= v.n
+			authProofHeld.Add(-v.n)
+		}
+		e = next
+	}
 }
 
 // hasFrame reports whether frame k is kept or being decoded.
@@ -125523,12 +125647,14 @@ func (s *Store) authProveWithOutput(runCtx context.Context, rec *authRecord, pin
 // migration (DF153). They mostly rest on the same few bases, and a proof alone decoded those over and over: on contents
 // whose blocks move (a 20 MB JSON catalogue) 10 to 33 times within one proof, and once more for every dependent.
 //
-// Shared, in one authPiecePool: chunks this set read from the store and checked against their digests, and frame
-// programs decoded from them, named by authProgIdentity, never by a record. Not shared: everything a proof concludes.
+// Shared, in one authPiecePool: chunks this set read from the store and checked against their digests. A proof that takes one
+// another proof read reads its stored bytes again and compares their tag (stagedTag): it saves the decoding and the SHA-256, not the
+// look at the disk, so a base that rots between two proofs fails the second (DF155). Programs decoded from the chunks, named by
+// authProgIdentity, are shared within one proof only. Not shared: everything a proof concludes.
 // Each record is serialized, parsed and resolved again, every output byte is produced by its own program and hashed,
 // and the result is compared with the record's own digest. A candidate's own chunks are not in the pool before a
-// proof has read them back from the store; nothing an encoder, planner or serving cache holds gets in. A chunk used
-// again must still be in the store. A failed read or decode is not kept.
+// proof has read them back from the store; nothing an encoder, planner or serving cache holds gets in. A failed
+// read or decode is not kept.
 //
 // The set ends with its operation, close gives its memory back. A set keeps at most half verifyReuseBudget (32 MiB,
 // less under a memory limit), all sets of the process together at most that budget: without room it decodes again,
@@ -125537,6 +125663,8 @@ type authProofSet struct {
 	s    *Store
 	pool *authPiecePool
 }
+
+var authProofs atomic.Uint64 // proofs begun, to tell them apart
 
 // authProofHeld counts the bytes the pools of all proof sets hold.
 var authProofHeld atomic.Int64
@@ -125579,7 +125707,8 @@ func (ps *authProofSet) prove(runCtx context.Context, rec *authRecord, pins map[
 		}
 	}
 	ctx.sizeForProof(rec.Size)
-	ctx.vp, ctx.fp = ps.pool, ps.pool
+	ctx.vp, ctx.fp, ctx.proof = ps.pool, ps.pool, authProofs.Add(1)
+	defer ps.pool.dropFrames(ctx.proof)
 	body, _, err := ctx.body(rec.SHA, 0, 1)
 	if err != nil {
 		return 0, 0, err
@@ -125630,7 +125759,7 @@ func (ps *authProofSet) prove(runCtx context.Context, rec *authRecord, pins map[
 				return 0, 0, err
 			}
 			pc := s.newAuthScanCtx()
-			pc.vp = ps.pool
+			pc.vp, pc.proof = ps.pool, ctx.proof
 			pc.overlay, pc.ranged = ctx.overlay, true // priced with the served range reader
 			pb, _, perr := pc.body(rec.SHA, 0, 1)
 			if perr != nil {
@@ -138590,7 +138719,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "5f5e7e88d7d3a3697f72decaa7fed126598dfbd642bafef5a449d3b8a6305bbd"
+const rgProducerSource = "3a387cbeb3f96826c5e8c664f76c09581c1b25ce5a0b8a14e151aa81e8f916f4"
 
 // END rgProducerSource
 

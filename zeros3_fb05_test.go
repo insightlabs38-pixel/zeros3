@@ -238,7 +238,7 @@ func TestFB05RawCompressionAdmission(t *testing.T) {
 			}
 			first, err := s.maintainOnline(context.Background(), opt)
 			mustOK(t, err)
-			if first.RawCandidateBytes == 0 || first.RawProbeBytes == 0 {
+			if first.RawCandidateBytes == 0 || (first.RawProbeBytes == 0) != (mode == "compressible") { // the limited pass sampled there, and the sample survives a restart (DF155)
 				t.Fatalf("no raw sample: %+v", first)
 			}
 			switch mode {

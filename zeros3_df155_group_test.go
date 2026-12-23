@@ -168,6 +168,75 @@ func TestDF155GroupLifecycle(t *testing.T) {
 	}
 }
 
+// TestDF155ProofSetSeesRot: a chunk one proof of a set read and that is damaged before the next is found by the next, wherever it lies,
+// although the set holds good bytes of it; an undamaged one is reused without being decoded again.
+func TestDF155ProofSetSeesRot(t *testing.T) {
+	for _, layout := range []string{"loose", "raw", "coded"} {
+		t.Run(layout, func(t *testing.T) {
+			l, rs := df153Records(t)
+			if layout != "loose" {
+				l.offline(func() {
+					o := defaultCompactOptions()
+					o.MinBytes, o.Compress = 1, layout == "coded"
+					_, err := compactStore(l.dir, o)
+					mustOK(t, err)
+				})
+			}
+			ctx, uses := context.Background(), map[[32]byte][]*authRecord{}
+			for _, r := range rs {
+				seen := map[[32]byte]bool{}
+				cl, err := l.s.authClosureOrder(r.SHA, nil)
+				mustOK(t, err)
+				for _, c := range cl {
+					for _, p := range c.Pieces {
+						if !seen[p.SHA] {
+							seen[p.SHA] = true
+							uses[p.SHA] = append(uses[p.SHA], r)
+						}
+					}
+				}
+			}
+			ps := l.s.newAuthProofSet()
+			defer ps.close()
+			_, _, err := ps.prove(ctx, rs[0], nil, 0, nil)
+			mustOK(t, err)
+			var shared [32]byte
+			var by *authRecord
+			ps.pool.mu.Lock()
+			for sum := range ps.pool.at {
+				if u := uses[sum]; len(u) > 1 && u[0] == rs[0] && (by == nil || bytes.Compare(sum[:], shared[:]) < 0) {
+					shared, by = sum, u[1]
+				}
+			}
+			ps.pool.mu.Unlock()
+			if by == nil {
+				t.Fatal("no shared chunk held")
+			}
+			warm := l.s.newAuthProofSet()
+			defer warm.close()
+			for range 2 {
+				_, _, err = warm.prove(ctx, by, nil, 0, nil)
+				mustOK(t, err)
+			}
+			read := warm.pool.loaded
+			_, _, err = warm.prove(ctx, by, nil, 0, nil)
+			mustOK(t, err)
+			if warm.pool.loaded != read {
+				t.Errorf("an unchanged chunk was decoded again: %d bytes, then %d", read, warm.pool.loaded)
+			}
+			corruptChunkAnyLayout(t, l.s, shared)
+			for name, set := range map[string]*authProofSet{"a set that read it for another record": ps, "a set that read it for this one": warm} {
+				if set.pool.get(&shared, int64(len(set.pool.at[shared].Value.(*authPoolEnt).data))) == nil {
+					t.Fatal("the set no longer holds the chunk")
+				}
+				if _, _, err := set.prove(ctx, by, nil, 0, nil); err == nil {
+					t.Errorf("%s proved over a damaged chunk", name)
+				}
+			}
+		})
+	}
+}
+
 func df155Keys(m map[string]*authRecord) (ks []string) {
 	for k := range m {
 		ks = append(ks, k)
