@@ -1,0 +1,15 @@
+set	family	source	package	members	n
+dev	charset-whl	pypiraw	charset-normalizer	*manylinux*x86_64.whl	3
+dev	orjson-whl	pypiraw	orjson	*manylinux*x86_64.whl	3
+dev	markupsafe-whl	pypiraw	markupsafe	*manylinux*.whl	2
+dev	guava-jar	jar	com.google.guava:failureaccess	-	3
+dev	jackson-jar	jar	com.fasterxml.jackson.core:jackson-databind	-	6
+dev	commons-jar	jar	org.apache.commons:commons-lang3	-	6
+dev	vue-dist	npm	vue	^package/dist/.*\.js$	6
+dev	cldr-dates	npm	cldr-dates-full	^package/main/[a-z-]+/(ca-gregorian|dateFields)\.json$	3
+dev	promop-crd	gomod	github.com/prometheus-operator/prometheus-operator	/example/prometheus-operator-crd/[^/]*\.yaml$	6
+dev	k8sapi-data	gomod	k8s.io/api	/testdata/HEAD/(apps|batch|core)\.[^/]*\.(json|yaml)$	3
+dev	minilm-f32	rng	https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/main/model.safetensors	0-23999999	1
+dev	de440s	rng	https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de440s.bsp	0-23999999	1
+dev	opt-f16	rng	https://huggingface.co/facebook/opt-125m/resolve/main/pytorch_model.bin	0-23999999	1
+dev	ctl-inter	npm	@fontsource/inter	^package/files/.*\.woff2$	2

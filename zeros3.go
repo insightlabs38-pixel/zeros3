@@ -3447,13 +3447,21 @@ type packInfo struct {
 	// maintenance may treat it as one.
 	open bool
 	v2   bool // pack format 2: 16-byte record headers (DF52)
+	// heat counts the bytes requests read from the pack since this process opened it (DF155; shared by copies, nil: not counted).
+	heat *atomic.Int64
+}
+
+func (info *packInfo) noteRead(n int64) {
+	if info.heat != nil {
+		info.heat.Add(n)
+	}
 }
 
 // recHdr is the record header size of the pack's format.
 func (info *packInfo) recHdr() int64 { return packRecHdr(info.v2) }
 
 func newPackInfo(id, path string, size int64, entries []packEntry) packInfo {
-	info := packInfo{id: id, path: path, size: size, records: len(entries)}
+	info := packInfo{id: id, path: path, size: size, records: len(entries), heat: new(atomic.Int64)}
 	info.v2 = len(entries) > 0 && entries[0].v2
 	for i := range entries {
 		info.count(&entries[i])
@@ -8576,7 +8584,7 @@ func locatorInventory(files []packInventoryFile, storeID string) ([]locatorPackB
 			return
 		}
 		bindings[i] = locatorPackBinding{
-			info:        packInfo{id: id, tier: p.t, path: p.path, size: info.Size(), records: int(index.count), v2: index.v2},
+			info:        packInfo{id: id, tier: p.t, path: p.path, size: info.Size(), records: int(index.count), v2: index.v2, heat: new(atomic.Int64)},
 			indexOffset: index.offset, indexCRC: index.indexCRC, stamp: info.ModTime().UnixNano(),
 		}
 	})
@@ -9673,7 +9681,7 @@ func (w *packIndexWorker) load(path string, dst []locRec, idx uint32, t tier) (p
 	if w.br == nil {
 		w.br = bufio.NewReaderSize(nil, 256<<10)
 	}
-	info := packInfo{path: path, size: size, tier: t}
+	info := packInfo{path: path, size: size, tier: t, heat: new(atomic.Int64)}
 	out := dst
 	bodySHA, err := scanPackLayout(f, size, w.br, func(n uint64) {
 		info.records = int(n)
@@ -10357,6 +10365,9 @@ func (st *packState) readPackedRecordP(sum [32]byte, loc packLoc, h *packHandles
 	}
 	if err != nil {
 		return nil, nil, fmt.Errorf("pack: %w", err)
+	}
+	if h != nil && h.fds != nil { // a request's read, not maintenance's
+		st.packs[loc.pack].noteRead(int64(loc.logical))
 	}
 	var t0 time.Time
 	if tr != nil && tr.OnRecord != nil {
@@ -17137,6 +17148,7 @@ func (r *packRunReader) read(sums [][32]byte, locs []packLoc) (out [][]byte, err
 		r.buf = getRunBuf(&packRunBufs, int(size), packRunMaxStored)
 	}
 	buf := r.buf[:size]
+	r.st.packs[first.pack].noteRead(size)
 	got, rerr := f.ReadAt(buf, start)
 	if r.trace != nil {
 		r.trace.ReadAts.Add(1)
@@ -26731,12 +26743,11 @@ type Store struct {
 	// Online maintenance (section 13d2): the operation gate, the active epoch
 	// (nil between passes), the pass coordinator, the packs a pass retired but
 	// could not unlink yet, and the inter-process leases.
-	ops            opGate // every request and job (G2)
-	wops           opGate // those that may create roots (G1)
-	maint          atomic.Pointer[maintEpoch]
-	maintMu        sync.Mutex
-	maintRawSaving map[[2]string]rawSample   // protected by maintMu; samples of immutable fully raw packs (DF72)
-	maintSketches  map[[2]string]*packSketch // protected by maintMu; what immutable packs hold (DF137)
+	ops        opGate // every request and job (G2)
+	wops       opGate // those that may create roots (G1)
+	maint      atomic.Pointer[maintEpoch]
+	maintMu    sync.Mutex
+	maintFacts *packLedger // protected by maintMu; what passes know about sealed packs (DF155)
 	// Section 13d5, protected by maintMu: cold packs the last offload kept
 	// local for their live manifests, and when collection last ran.
 	offloadKept       map[string]bool
@@ -53426,6 +53437,8 @@ type packEncoding struct {
 	recode bool
 	// fanout narrows the encoding workers per staging window (packCompressor.fanout).
 	fanout func(workers int) int
+	// note sees the verified bytes of the records staging reads, from several workers (DF155).
+	note func(sum [32]byte, data []byte)
 	// sealProof (DF122, exclusive offline repack only): each staged
 	// replacement is verified once, as soon as it is staged, and the published
 	// file proven to be that sealed file (sameSealedPack) stands for the final
@@ -53707,12 +53720,6 @@ var errRawSampleBudget = errors.New("raw sample budget exhausted")
 
 // rawCandidate reports a pack whose live records may gain from compression.
 func (u packUsage) rawCandidate() bool { return u.LiveRecords > 0 && u.CompressedRecs == 0 }
-
-// rawSample is a remembered estimate for an immutable pack and record block size.
-type rawSample struct {
-	blocks uint8 // record block log + 1
-	saving float32
-}
 
 type rawSampler struct {
 	st      *packState
@@ -55110,6 +55117,14 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 	read := func(sum [32]byte) ([]byte, error) { return s.casReadExcluding(sum, nil) }
 	if enc.verifiedRaw {
 		read = s.readRawCarryCandidate
+	} else if enc.note != nil {
+		read = func(sum [32]byte) ([]byte, error) {
+			b, err := s.casReadExcluding(sum, nil)
+			if err == nil {
+				enc.note(sum, b)
+			}
+			return b, err
+		}
 	}
 	abort := func(c compactCandidate, err error) error {
 		if bad != nil {
@@ -57335,6 +57350,12 @@ type MaintReport struct {
 	SmallMerged int `json:"small_merged,omitempty"`
 	// RepeatMerged counts the sealed packs this pass selected because they repeat one another (DF137).
 	RepeatMerged int `json:"repeat_merged,omitempty"`
+	// RentPaid counts the sealed packs this pass selected because the space a rewrite frees has been held for as long as
+	// the rewrite costs, and RentDue is when the next one will have been (DF155). SketchBytes is what the pass read of packs
+	// to learn what they repeat.
+	RentPaid    int        `json:"rent_paid,omitempty"`
+	RentDue     *time.Time `json:"rent_due,omitempty"`
+	SketchBytes int64      `json:"sketch_bytes,omitempty"`
 	// RotateDue is when a quiet active segment below segMinSealBytes will have paid
 	// its rent (DF85): the scheduled runner wakes for it then, idle or not.
 	RotateDue *time.Time `json:"rotate_due,omitempty"`
@@ -57837,8 +57858,10 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 		}
 		if idle != nil && rep.foundNothing() {
 			// DF125: maintPackLoose's wake-up came before this key; without it an idle store slept past the due time.
-			if d := rep.LooseDue; d != nil && (idle.due.IsZero() || d.Before(idle.due)) {
-				idle.due = *d
+			for _, d := range []*time.Time{rep.LooseDue, rep.RentDue} {
+				if d != nil && (idle.due.IsZero() || d.Before(idle.due)) {
+					idle.due = *d
+				}
 			}
 			s.maintIdleAt.Store(idle)
 		} else {
@@ -58004,6 +58027,7 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 		defer func() { rep.OptionalNarrowed = narrowed }()
 	}
 	var carry *packCarry
+	var notes *factNotes
 	if len(doomed) > 0 {
 		for _, u := range doomed {
 			s.retire.add(u.tier, u.ID, s.packSnap().packs[u.idx].path, u.Size)
@@ -58012,6 +58036,8 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 		if enc.keepUnchanged {
 			rres.PacksRewritten = len(doomed)
 		}
+		notes = s.newFactNotes(doomed, opt)
+		enc.note = notes.note
 		carry, err = s.carryLivePacks(doomed, live, dest, opt.TargetBytes, enc, &rres)
 		rep.PacksWritten += rres.PacksWritten
 		rep.RecordsCopied += rres.RecordsCopied
@@ -58086,6 +58112,7 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 			}
 			return rep, err
 		}
+		notes.finish(s, opt)
 	}
 
 	// G2: every operation that may hold a locator naming a retired pack, or a
@@ -58752,8 +58779,9 @@ func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]stri
 		sel = append(sel, u)
 	}
 	if rawOn {
+		s.packFacts(usages)
 		sel = append(sel, s.maintScreenRaw(st, live, raw, opt.BlockLog, rep)...)
-		sel = s.maintMergeRepeats(st, live, usages, held, sel, ep, opt, rep)
+		sel = s.maintRealize(st, live, usages, held, sel, ep, opt, rep)
 		sel = maintMergeSmall(st, small, sel, rep)
 	}
 	rep.CandidatePacks = len(sel)
@@ -58818,22 +58846,22 @@ const rawPassSampleBytes = 4 << 20
 // maintScreenRaw keeps the fully raw candidates whose estimated gain reaches
 // archiveMinBenefit of the pack, sampling within the pass budget; a candidate
 // the budget does not reach is deferred. Estimates of immutable packs are
-// remembered for the packs still candidates, so an unchanged store samples
-// nothing again (a restart samples each once more).
+// remembered in the ledger (packFact), so nothing is sampled again, nor a pack
+// a compressing rewrite left raw.
 func (s *Store) maintScreenRaw(st *packState, live *liveSet, raw []packUsage, blockLog uint8, rep *MaintReport) []packUsage {
 	if len(raw) == 0 {
-		s.maintRawSaving = nil
 		return nil
 	}
 	r := newRawSampler(st, live, blockLog)
 	defer r.close()
-	prev := s.maintRawSaving
-	s.maintRawSaving = make(map[[2]string]rawSample, len(raw))
 	var keep []packUsage
 	for _, u := range raw {
-		id := [2]string{u.Tier, u.ID}
-		smp, ok := prev[id]
-		if !ok || smp.blocks != blockLog+1 {
+		smp := s.maintFacts.of(u.ID)
+		if smp.tried {
+			rep.RawDeclined++
+			continue
+		}
+		if smp.blocks != blockLog+1 {
 			f, err := r.saving(u, rawPassSampleBytes-r.read)
 			if errors.Is(err, errRawSampleBudget) {
 				rep.PacksDeferred++
@@ -58844,9 +58872,9 @@ func (s *Store) maintScreenRaw(st *packState, live *liveSet, raw []packUsage, bl
 				rep.HeldPacks++ // unreadable: left to verify and repair
 				continue
 			}
-			smp = rawSample{blocks: blockLog + 1, saving: float32(f)}
+			smp.blocks, smp.saving = blockLog+1, float32(f)
+			s.maintFacts.dirty[u.ID] = true
 		}
-		s.maintRawSaving[id] = smp
 		if u.gain = u.gainOf(float64(smp.saving)); float64(u.gain) >= archiveMinBenefit*float64(u.Size) {
 			u.optional = true
 			keep = append(keep, u)
@@ -58936,43 +58964,282 @@ func maintMergeSmall(st *packState, small, sel []packUsage, rep *MaintReport) []
 // Packs that repeat one another (DF137). A constructed reference (section 4b4) serves one pack, so what a store writes in
 // ordinary releases ends up in packs that each hold their own copy of the same phrases: after six releases of eight
 // collections a joint rewrite took six packs to 65% of their size, dead bytes being half of the difference. Nothing in one
-// pack shows that. A pass therefore
-// keeps a sketch of each sealed pack: the segments of one scale whose hash falls in a fixed sixty-fourth of all hashes, with
-// what the pack's own codings make them cost. A pack never changes, so it is read once per process. Content two packs hold is stored
+// pack shows that. Maintenance therefore keeps a sketch of a sealed pack: the segments of one scale whose hash falls in a fixed
+// sixty-fourth of all hashes, with what the pack's own codings make them cost. Content two packs hold is stored
 // once by the pack that replaces them: its smaller costs are the saving, a lower bound, since near copies are not seen.
 //
-// Selection starts from all candidates and lets go of the pack that gives least for its size until those left together free at
-// least archiveMinBenefit of what a rewrite reads, dead bytes counted, and each frees a part of its own. So rewriting is bounded
-// by four times what it frees, and a rewritten group holds nothing twice that would select it again. Packs the pass rewrites
-// anyway join the sum for free: a fresh segment is compressed together with the older packs it repeats. A group is one
-// pack in the end (TargetBytes of content), and a pack of half that size is left alone.
+// A group starts from the packs the pass rewrites anyway (they join for free: a fresh segment is compressed together with
+// the older packs it repeats), else from the two packs that share most for their size, and grows by the pack that adds most (DF155; DF137 took the
+// smallest packs, so a store of many collections never compared most of its pairs). It then lets go of the pack that gives least for its
+// size until those left meet the bar: at once if they free archiveMinBenefit of what a rewrite reads, dead bytes counted,
+// and later if they have paid their rent (below). A group is one pack in the end (TargetBytes of content).
 const (
 	sketchScale   = 1 // of refScales
 	sketchShare   = 64
-	sketchPackMax = 32       // candidates compared, smallest first
+	sketchPackMax = 32       // compressed packs sketched at once, smallest first, and packs of a group; others wait for sketchAfter
 	sketchBytes   = 32 << 20 // content one pass reads for new sketches
+	sketchTotal   = 1 << 20  // segments kept for a store; past it every other hash is dropped
 
 	sketchMinGain    = 0.10 // least share of its bytes one pack of a group must free
 	sketchMinRepeats = 0.01 // least share of a group that is repeats: dead bytes alone are the business of MaxLivePercent
 )
 
-type packSketch struct {
-	recs [][32]byte
-	segs []sketchSeg
-}
+// Held space pays for its own removal (DF155). The bar of archiveMinBenefit keeps a rewrite from being repeated for little, but
+// packs under it kept what they hold for good: float records that code to 0.80 of their size, compressed files that repeat one
+// another, packs a third dead. The rule for those is DF85's, rent or buy: a pack accrues the bytes a rewrite would free times
+// the time it has held them, and is rewritten once that rent equals the price of reading, coding and writing it. Without
+// knowing how long the pack will live this costs at most twice what knowing it would, and maintenance never spends more on such
+// a rewrite than the store has already paid for not doing it. Data that is soon deleted pays nothing.
+//
+// The price is realizeDays: a rewrite takes 110-180 ms of CPU per MB (DF155, numeric and text records), and at 0.04 $ per CPU hour and
+// 0.023 $ per GB month a MB held for a day costs as much as 70 ms. A record that codes is decoded by every read, about 2 ms
+// per MB, so what requests read of a raw pack is taken off its rent (realizeRead); a pack read whole more than a few times a day
+// stays raw. A rewrite that would free less than realizeMin of a pack never pays: that is also the least a coder must save on a record.
+//
+// What passes know about packs is kept in a ledger (packLedger): the sampled saving, the sketch and the rent. Packs never
+// change, so each is examined once, also across restarts, and a pack a pass writes takes its sketch from the packs it
+// replaces or from the bytes staged for it: nothing is read twice.
+var (
+	realizeDays  = 2.0  // byte-days of held space that pay for rewriting a byte
+	realizeRead  = 0.03 // byte-days a byte that requests read costs once it is coded
+	realizeWatch = time.Hour
+	sketchAfter  = 4 * 24 * time.Hour // when a pack the first look passed over is read for a sketch: reading costs a thirtieth of a rewrite
+)
+
+const realizeMin = 1.0 / 16
 
 type sketchSeg struct {
 	h    uint64
-	rec  int32
+	rec  int32 // the pack's records without dictionaries, in pack order
 	cost float32
 }
 
-// sketch reads the sealed pack u. raw is the share of its content a raw record is expected to keep once compressed.
-func (st *packState) sketch(u packUsage, raw float64) (*packSketch, error) {
-	_, es, err := loadPackFile(st.packs[u.idx].path)
-	if err != nil {
-		return nil, err
+// packFact is what maintenance knows about one sealed pack.
+type packFact struct {
+	blocks uint8 // record block log + 1 of the sampled saving; 0: not sampled
+	saving float32
+	tried  bool // a compressing rewrite left every record raw
+	known  bool // segs is taken
+	shift  uint8
+	segs   []sketchSeg
+
+	rent float64 // byte-days held up to at
+	gain float64 // bytes held since
+	at   time.Time
+}
+
+// accrue closes the period since the last look and starts one that holds gain bytes.
+func (f *packFact) accrue(gain float64, now time.Time) {
+	if !f.at.IsZero() {
+		f.rent += f.gain * max(now.Sub(f.at).Hours(), 0) / 24
 	}
+	f.gain, f.at = gain, now
+}
+
+// packLedger holds the facts of the sealed packs by id. The file (plan-cache/packs) is disposable: frames of length, CRC-32C and
+// payload, the last one of a pack counting; it is appended to and rewritten when half of it is garbage. A torn or lost tail loses facts, never more.
+type packLedger struct {
+	m     map[string]*packFact
+	dirty map[string]bool
+	shift uint8
+	segs  int
+	file  int64 // bytes in the file
+	since time.Time
+	saved time.Time // when all rents were written last
+	key   uint64    // the state of the packs at the last evaluation that found nothing to do
+	due   time.Time
+}
+
+const (
+	packFactsFile  = "packs"
+	packFactsMagic = "ZPF1"
+)
+
+func (s *Store) packFacts(us []packUsage) *packLedger {
+	l := s.maintFacts
+	if l == nil {
+		l = &packLedger{m: map[string]*packFact{}, dirty: map[string]bool{}, since: maintNow(), saved: maintNow()}
+		l.load(filepath.Join(s.root, rgPlanCacheDir, packFactsFile))
+		s.maintFacts = l
+	}
+	have := make(map[string]bool, len(us))
+	for _, u := range us {
+		have[u.ID] = true
+	}
+	for id, f := range l.m {
+		if !have[id] {
+			l.segs -= len(f.segs)
+			delete(l.m, id)
+			delete(l.dirty, id)
+		}
+	}
+	return l
+}
+
+func (l *packLedger) of(id string) *packFact {
+	f := l.m[id]
+	if f == nil {
+		f = &packFact{}
+		l.m[id] = f
+	}
+	return f
+}
+
+func (l *packLedger) setSegs(id string, segs []sketchSeg, shift uint8) {
+	f := l.of(id)
+	l.segs += len(segs) - len(f.segs)
+	f.known, f.segs, f.shift = true, segs, shift
+	l.dirty[id] = true
+	l.shift = max(l.shift, shift)
+	for l.segs > sketchTotal {
+		l.shift++
+		for _, f := range l.m {
+			l.thin(f)
+		}
+	}
+	l.thin(f)
+}
+
+// thin brings f to the share of hashes the ledger keeps.
+func (l *packLedger) thin(f *packFact) {
+	if !f.known || f.shift >= l.shift {
+		return
+	}
+	mask, grow := uint64(sketchShare)<<l.shift-1, float32(int(1)<<(l.shift-f.shift))
+	n := len(f.segs)
+	f.segs = slices.Clip(slices.DeleteFunc(f.segs, func(g sketchSeg) bool { return g.h&mask != 0 }))
+	for i := range f.segs {
+		f.segs[i].cost *= grow
+	}
+	l.segs += len(f.segs) - n
+	f.shift = l.shift
+}
+
+func (l *packLedger) frame(id string, f *packFact, whole bool) []byte {
+	w := rgPW{b: make([]byte, 8, 96+14*len(f.segs))}
+	w.bool(whole)
+	w.str(id)
+	w.u(math.Float64bits(f.rent))
+	w.u(math.Float64bits(f.gain))
+	w.i(f.at.Unix())
+	if whole {
+		w.u(uint64(f.blocks))
+		w.u(uint64(math.Float32bits(f.saving)))
+		w.bool(f.tried)
+		w.bool(f.known)
+		w.u(uint64(f.shift))
+		w.u(uint64(len(f.segs)))
+		for _, g := range f.segs {
+			w.b = binary.LittleEndian.AppendUint64(w.b, g.h)
+			w.b = binary.LittleEndian.AppendUint32(w.b, math.Float32bits(g.cost))
+			w.u(uint64(g.rec))
+		}
+	}
+	binary.LittleEndian.PutUint32(w.b, uint32(len(w.b)-8))
+	binary.LittleEndian.PutUint32(w.b[4:], crc32.Checksum(w.b[8:], castagnoliTable))
+	return w.b
+}
+
+func (l *packLedger) load(path string) {
+	b, err := os.ReadFile(path)
+	if err != nil || len(b) < 4 || string(b[:4]) != packFactsMagic {
+		return // missing or foreign: save replaces it
+	}
+	l.file = int64(len(b))
+	for b = b[4:]; len(b) >= 8; {
+		n := binary.LittleEndian.Uint32(b)
+		if uint64(n) > uint64(len(b)-8) || crc32.Checksum(b[8:8+n], castagnoliTable) != binary.LittleEndian.Uint32(b[4:]) {
+			break
+		}
+		r := rgPR{b: b[8 : 8+n]}
+		b = b[8+n:]
+		whole, id := r.bool(), r.str()
+		rent, gain, at := math.Float64frombits(r.u()), math.Float64frombits(r.u()), r.i()
+		f := l.m[id]
+		if whole {
+			f = &packFact{blocks: uint8(r.u()), saving: math.Float32frombits(uint32(r.u())), tried: r.bool(), known: r.bool(), shift: uint8(min(r.u(), 32))}
+			f.segs = make([]sketchSeg, r.n(13))
+			for i := range f.segs {
+				if len(r.b) < 13 {
+					r.bad = true
+					break
+				}
+				f.segs[i].h, f.segs[i].cost = binary.LittleEndian.Uint64(r.b), math.Float32frombits(binary.LittleEndian.Uint32(r.b[8:]))
+				r.b = r.b[12:]
+				f.segs[i].rec = int32(min(r.u(), math.MaxInt32))
+			}
+		}
+		if ok := func(v float64) bool { return v >= 0 && v < 1e18 }; r.bad || f == nil || !ok(rent) || !ok(gain) {
+			break
+		}
+		f.rent, f.gain, f.at = rent, gain, time.Unix(at, 0)
+		if at <= 0 {
+			f.at = time.Time{}
+		}
+		if old := l.m[id]; whole && old != nil {
+			l.segs -= len(old.segs)
+		}
+		if l.m[id] = f; whole {
+			l.segs += len(f.segs)
+			l.shift = max(l.shift, f.shift)
+		}
+	}
+	if len(b) > 0 {
+		l.file = math.MaxInt64 / 4 // a damaged tail: the next save writes the file anew
+	}
+	for _, f := range l.m {
+		l.thin(f)
+	}
+}
+
+// save writes the facts that changed, and all rents once a day. Failures only cost the facts.
+func (l *packLedger) save(root string) {
+	now := maintNow()
+	rents := now.Sub(l.saved) >= 24*time.Hour
+	if len(l.dirty) == 0 && !rents {
+		return
+	}
+	var add []byte
+	for _, id := range slices.Sorted(maps.Keys(l.m)) {
+		if f := l.m[id]; l.dirty[id] {
+			add = append(add, l.frame(id, f, true)...)
+		} else if rents && f.gain > 0 && !f.at.IsZero() {
+			add = append(add, l.frame(id, f, false)...)
+		}
+	}
+	clear(l.dirty)
+	if l.saved = now; len(add) == 0 {
+		return
+	}
+	dir := filepath.Join(root, rgPlanCacheDir)
+	path := filepath.Join(dir, packFactsFile)
+	whole := int64(4)
+	for _, f := range l.m {
+		whole += int64(110 + 14*len(f.segs))
+	}
+	if !cacheSpare(root, whole) {
+		return
+	}
+	if fi, err := os.Stat(path); l.file > 0 && err == nil && fi.Size() == l.file && l.file+int64(len(add)) <= 2*whole+64<<10 {
+		if f, err := os.OpenFile(path, os.O_WRONLY|os.O_APPEND, 0); err == nil {
+			_, err = f.Write(add)
+			if cerr := f.Close(); err == nil && cerr == nil {
+				l.file += int64(len(add))
+				return
+			}
+		}
+	}
+	b := []byte(packFactsMagic)
+	for _, id := range slices.Sorted(maps.Keys(l.m)) {
+		b = append(b, l.frame(id, l.m[id], true)...)
+	}
+	if (&rgPlanCache{dir: dir}).writeFile(path, b) == nil {
+		l.file = int64(len(b))
+	}
+}
+
+// recordShare is what a byte of a record of the pack with index es costs in it; raw is that of a raw record.
+func recordShare(es []packEntry, raw float64) func(e packEntry) float64 {
 	var pages, rel int64
 	for _, e := range es {
 		if isRefRecord(e.codec) {
@@ -58981,42 +59248,173 @@ func (st *packState) sketch(u packUsage, raw float64) (*packSketch, error) {
 			rel += int64(e.logical)
 		}
 	}
-	es = slices.DeleteFunc(es, func(e packEntry) bool { return isPackDict(e.codec) })
-	found, errs := make([][]sketchSeg, len(es)), make([]error, len(es))
-	parallelForState(len(es), maintWorkers(), 1, func() *packHandles { return &packHandles{} }, func(h *packHandles) { h.close() }, func(h *packHandles, i int) {
-		e := es[i]
-		data, err := st.readPackedH(e.sha, packLoc{pack: u.idx, tier: u.tier, codec: e.codec, logical: e.logical, stored: e.stored, off: e.off}, h)
-		if err != nil {
-			errs[i] = err
-			return
-		}
-		per := float64(e.stored) / float64(e.logical)
+	return func(e packEntry) float64 {
+		per := float64(e.stored) / float64(max(e.logical, 1))
 		if e.codec == packCodecRaw {
 			per = raw
 		} else if isRelRecord(e.codec) {
 			per += float64(pages) / float64(rel)
 		}
-		last := uint32(0)
-		for _, c := range refScales[sketchScale].cuts(nil, data) {
-			if c.h%sketchShare == 0 {
-				found[i] = append(found[i], sketchSeg{c.h, int32(i), float32(per * float64(c.end-last) * sketchShare)})
-			}
-			last = c.end
+		return per
+	}
+}
+
+func packRecords(es []packEntry) []packEntry {
+	return slices.DeleteFunc(slices.Clone(es), func(e packEntry) bool { return isPackDict(e.codec) })
+}
+
+// sketchCuts appends the kept segments of data to out, each priced at per a byte.
+func sketchCuts(out []sketchSeg, cuts []refCut, data []byte, rec int32, per float64, shift uint8) ([]sketchSeg, []refCut) {
+	last, mask := uint32(0), uint64(sketchShare)<<shift-1
+	cuts = refScales[sketchScale].cuts(cuts[:0], data)
+	for _, c := range cuts {
+		if c.h&mask == 0 {
+			out = append(out, sketchSeg{c.h, rec, float32(per * float64(c.end-last) * float64(mask+1))})
 		}
-	})
-	if err := errors.Join(errs...); err != nil {
+		last = c.end
+	}
+	return out, cuts
+}
+
+// sketch reads the sealed pack u. raw is the share of its content a raw record is expected to keep once compressed.
+func (st *packState) sketch(u packUsage, raw float64, shift uint8) ([]sketchSeg, error) {
+	_, all, err := loadPackFile(st.packs[u.idx].path)
+	if err != nil {
 		return nil, err
 	}
-	k := &packSketch{recs: make([][32]byte, len(es)), segs: slices.Concat(found...)}
-	for i, e := range es {
-		k.recs[i] = e.sha
+	per, es := recordShare(all, raw), packRecords(all)
+	found, errs := make([][]sketchSeg, len(es)), make([]error, len(es))
+	type worker struct { // only hashes and costs outlive a record
+		h    packHandles
+		cuts []refCut
 	}
-	return k, nil
+	parallelForState(len(es), maintWorkers(), 1, func() *worker { return &worker{h: packHandles{scratch: true}} }, func(w *worker) { w.h.close() }, func(w *worker, i int) {
+		e := es[i]
+		data, err := st.readPackedH(e.sha, packLoc{pack: u.idx, tier: u.tier, codec: e.codec, logical: e.logical, stored: e.stored, off: e.off}, &w.h)
+		if err != nil {
+			errs[i] = err
+			return
+		}
+		found[i], w.cuts = sketchCuts(nil, w.cuts, data, int32(i), per(e), shift)
+	})
+	return slices.Concat(found...), errors.Join(errs...)
+}
+
+// factNotes gathers during a carry what the ledger should know of the packs it writes.
+type factNotes struct {
+	mu     sync.Mutex
+	shift  uint8
+	from   int // packs of the snapshot before the carry
+	doomed map[[32]byte]noteRec
+	cuts   sync.Pool
+}
+
+type noteRec struct {
+	known bool
+	per   float32 // what the segments' costs were taken at
+	segs  []sketchSeg
+}
+
+func (s *Store) newFactNotes(doomed []packUsage, opt MaintOptions) *factNotes {
+	st := s.packSnap()
+	n := &factNotes{from: len(st.packs), doomed: map[[32]byte]noteRec{}}
+	if s.maintFacts == nil || !packRefOn || opt.BlockLog != 0 {
+		return n
+	}
+	n.shift = s.maintFacts.shift
+	for _, u := range doomed {
+		_, all, err := loadPackFile(st.packs[u.idx].path)
+		if err != nil {
+			continue // the carry reports it
+		}
+		f := s.maintFacts.m[u.ID]
+		if f == nil {
+			f = &packFact{}
+		}
+		per, es := recordShare(all, 1-float64(f.saving)), packRecords(all)
+		for i, g := 0, f.segs; i < len(es); i++ {
+			k := 0
+			for k < len(g) && g[k].rec == int32(i) {
+				k++
+			}
+			if r, ok := n.doomed[es[i].sha]; !ok || !r.known {
+				n.doomed[es[i].sha] = noteRec{f.known, float32(per(es[i])), g[:k]}
+			}
+			g = g[k:]
+		}
+	}
+	return n
+}
+
+// note takes the segments of a record no sketch has.
+func (n *factNotes) note(sum [32]byte, data []byte) {
+	n.mu.Lock()
+	r, ok := n.doomed[sum]
+	n.mu.Unlock()
+	if !ok || r.known {
+		return
+	}
+	cuts, _ := n.cuts.Get().(*[]refCut)
+	if cuts == nil {
+		cuts = new([]refCut)
+	}
+	r = noteRec{known: true, per: 1}
+	r.segs, *cuts = sketchCuts(nil, *cuts, data, 0, 1, n.shift)
+	n.cuts.Put(cuts)
+	n.mu.Lock()
+	n.doomed[sum] = r
+	n.mu.Unlock()
+}
+
+// finish records the packs the carry wrote.
+func (n *factNotes) finish(s *Store, opt MaintOptions) {
+	st, l := s.packSnap(), s.maintFacts
+	if l == nil || len(n.doomed) == 0 || n.from > len(st.packs) {
+		return
+	}
+	for i := n.from; i < len(st.packs); i++ {
+		p := &st.packs[i]
+		if p.open || st.isGone(uint32(i)) || l.m[p.id] != nil {
+			continue
+		}
+		_, all, err := loadPackFile(p.path)
+		if err != nil {
+			continue
+		}
+		per, es := recordShare(all, 1), packRecords(all)
+		ours, known, segs := true, true, []sketchSeg(nil)
+		for k, e := range es {
+			r, ok := n.doomed[e.sha]
+			ours, known = ours && ok, known && r.known
+			if !ours || !known {
+				continue
+			}
+			scale := float32(per(e)) / max(r.per, 1e-6)
+			for _, g := range r.segs {
+				segs = append(segs, sketchSeg{g.h, int32(k), g.cost * scale})
+			}
+		}
+		if !ours {
+			continue // written by someone else meanwhile
+		}
+		f := l.of(p.id)
+		f.tried = opt.Compress && p.deflated == 0
+		l.dirty[p.id] = true
+		if known {
+			l.setSegs(p.id, segs, n.shift)
+		}
+	}
+	l.save(s.root)
 }
 
 // repeatGroup returns which of the packs a joint rewrite pays for (fixed ones always stay) and what each frees: its dead
 // bytes and what the others hold as well. costs[i] is pack i's cost by segment, dead[i] and size[i] its dead and all its bytes.
 func repeatGroup(costs []map[uint64]float64, dead, size []int64, fixed []bool) (in []bool, gain []float64) {
+	return repeatGroupAt(costs, dead, size, fixed, sketchMinGain, archiveMinBenefit)
+}
+
+// repeatGroupAt is repeatGroup with its bars: the least share each pack and all of them together must free.
+func repeatGroupAt(costs []map[uint64]float64, dead, size []int64, fixed []bool, each, all float64) (in []bool, gain []float64) {
 	in, gain = make([]bool, len(costs)), make([]float64, len(costs))
 	n := 0
 	for i := range in {
@@ -59072,7 +59470,7 @@ func repeatGroup(costs []map[uint64]float64, dead, size []int64, fixed []bool) (
 				worst, least = i, r
 			}
 		}
-		if least >= sketchMinGain && saved+freed >= archiveMinBenefit*read && saved >= sketchMinRepeats*read {
+		if least >= each && saved+freed >= all*read && saved >= sketchMinRepeats*read {
 			break
 		}
 		in[worst], n = false, n-1
@@ -59080,33 +59478,107 @@ func repeatGroup(costs []map[uint64]float64, dead, size []int64, fixed []bool) (
 	return in, gain
 }
 
-func (s *Store) maintMergeRepeats(st *packState, live *liveSet, usages []packUsage, held map[[2]string]bool, sel []packUsage, ep *maintEpoch, opt MaintOptions, rep *MaintReport) []packUsage {
-	if !packRefOn || opt.BlockLog != 0 || opt.TargetBytes <= 0 {
-		return sel
-	}
+// realizeCand is a sealed pack a pass may rewrite for what it holds back.
+type realizeCand struct {
+	u     packUsage
+	f     *packFact
+	fixed bool // rewritten anyway
+	joint bool // may join a group
+	cost  map[uint64]float64
+	own   float64 // bytes a rewrite of the pack alone frees
+	share float64 // its part of what the group frees beyond that
+}
+
+// maintRealize adds to sel the packs worth rewriting that neither their dead bytes nor their raw records alone admitted at
+// once: groups that repeat one another, and packs and groups whose held space has paid for the rewrite.
+func (s *Store) maintRealize(st *packState, live *liveSet, usages []packUsage, held map[[2]string]bool, sel []packUsage, ep *maintEpoch, opt MaintOptions, rep *MaintReport) []packUsage {
+	l, now := s.maintFacts, maintNow()
+	defer func() { l.save(s.root) }()
+	groups := packRefOn && opt.BlockLog == 0 && opt.TargetBytes > 0
 	chosen := map[int32]bool{}
-	var group []packUsage
-	fixed, room := 0, opt.TargetBytes
 	for _, u := range sel {
 		chosen[u.idx] = true
-		if u.tier == tierHot && !u.fullyDead() && !st.packs[u.idx].open && u.LiveLogicalBytes <= room {
-			group, room = append(group, u), room-u.LiveLogicalBytes
-		}
 	}
-	fixed = len(group)
-	var others []packUsage
+	key := uint64(1)
+	mix := func(v uint64) { key = dwDcore_mix64(key ^ v) }
+	mix(uint64(opt.MaxSourcePacks))
+	mix(uint64(opt.MaxRewriteBytes))
+	mix(uint64(opt.TargetBytes) + uint64(b2i(groups)))
+	var cs []*realizeCand
 	for _, u := range usages {
-		if id := [2]string{u.Tier, u.ID}; !chosen[u.idx] && ep.packs0[id] && !held[id] && !st.packs[u.idx].open && remoteBodyAt(st.packs[u.idx].path) == nil &&
-			u.tier == tierHot && u.LiveRecords > 0 && u.CompressedRecs > 0 && u.LiveLogicalBytes <= opt.TargetBytes/2 {
-			others = append(others, u)
+		id := [2]string{u.Tier, u.ID}
+		if !ep.packs0[id] || held[id] || st.packs[u.idx].open || u.LiveRecords == 0 || u.tier == tierCold || remoteBodyAt(st.packs[u.idx].path) != nil {
+			continue
+		}
+		mix(sealedPackKey(u.tier, u.ID))
+		mix(uint64(u.Reclaimable))
+		cs = append(cs, &realizeCand{u: u, f: l.of(u.ID), fixed: chosen[u.idx], joint: groups && u.tier == tierHot && u.LiveLogicalBytes <= opt.TargetBytes})
+	}
+	if len(sel) == 0 && key == l.key && now.Before(l.due) {
+		rep.RentDue = &l.due
+		return sel
+	}
+	l.key, l.due = key, now.Add(365*24*time.Hour)
+	wake := func(t time.Time) {
+		if t.Before(l.due) {
+			l.due = t
 		}
 	}
-	slices.SortStableFunc(others, func(a, b packUsage) int {
-		return cmp.Or(cmp.Compare(a.LiveLogicalBytes, b.LiveLogicalBytes), cmp.Compare(a.ID, b.ID))
+	defer func() {
+		if rep.RentDue = &l.due; !l.due.After(now) {
+			l.key = 0
+		}
+	}()
+
+	// First looks: the sketches a group needs, small compressed packs at once and the others when they have stayed.
+	slices.SortStableFunc(cs, func(a, b *realizeCand) int {
+		return cmp.Or(cmp.Compare(btoi(b.fixed), btoi(a.fixed)), cmp.Compare(a.u.LiveLogicalBytes, b.u.LiveLogicalBytes), cmp.Compare(a.u.ID, b.u.ID))
 	})
-	most, bytes := sketchPackMax, int64(math.MaxInt64)
+	born := func(c *realizeCand) time.Time {
+		if fi, err := os.Stat(st.packs[c.u.idx].path); err == nil {
+			return fi.ModTime()
+		}
+		return now
+	}
+	left, early := int64(sketchBytes), sketchPackMax
+	others := slices.ContainsFunc(cs, func(c *realizeCand) bool { return !c.fixed && c.joint && c.u.CompressedRecs > 0 })
+	for _, c := range cs {
+		if !c.joint || c.f.known {
+			continue
+		}
+		if at := born(c).Add(sketchAfter); c.fixed && !others {
+			continue // nothing to join: staging takes its sketch
+		} else if !c.fixed && now.Before(at) {
+			if c.u.CompressedRecs == 0 || c.u.LiveLogicalBytes > opt.TargetBytes/2 || early == 0 {
+				wake(at)
+				continue
+			}
+			early--
+		}
+		if left < c.u.LogicalBytes && left < sketchBytes {
+			rep.PacksDeferred++ // the next pass goes on
+			rep.DeferredSourceBytes += c.u.Size
+			l.key = 0
+			continue
+		}
+		left -= c.u.LogicalBytes
+		rep.SketchBytes += c.u.Size
+		segs, err := st.sketch(c.u, 1-float64(c.f.saving), l.shift)
+		if err != nil {
+			segs = nil // unreadable: left to verify and repair
+		}
+		l.setSegs(c.u.ID, segs, l.shift)
+		if c.f.rent == 0 {
+			c.f.at = time.Time{} // what a raw pack repeats has been held since it was written
+		}
+	}
+	for _, c := range cs {
+		c.price(st, live)
+	}
+
+	most, bytes := math.MaxInt, int64(math.MaxInt64)
 	if opt.MaxSourcePacks > 0 {
-		most = min(most, opt.MaxSourcePacks-len(sel))
+		most = opt.MaxSourcePacks - len(sel)
 	}
 	if opt.MaxRewriteBytes > 0 {
 		bytes = opt.MaxRewriteBytes
@@ -59114,65 +59586,251 @@ func (s *Store) maintMergeRepeats(st *packState, live *liveSet, usages []packUsa
 			bytes -= u.Size
 		}
 	}
-	for _, u := range others {
-		if most > 0 && u.LiveLogicalBytes <= room && u.Size <= bytes {
-			group = append(group, u)
-			most, room, bytes = most-1, room-u.LiveLogicalBytes, bytes-u.Size
+	take := func(c *realizeCand, gain float64) {
+		if chosen[c.u.idx] {
+			return
+		}
+		chosen[c.u.idx] = true
+		c.u.gain = int64(gain)
+		sel = append(sel, c.u)
+		most, bytes = most-1, bytes-c.u.Size
+	}
+	repeats := func(g []*realizeCand, in []bool, gain []float64) {
+		for i, c := range g {
+			if in[i] && !c.fixed {
+				c.u.optional = c.u.DeadRecords == 0
+				take(c, gain[i])
+				rep.RepeatMerged++
+			}
 		}
 	}
-	if len(group) == fixed || len(group) < 2 {
-		s.maintSketches = nil
-		return sel
+	var group []*realizeCand
+	var in []bool
+	var gain []float64
+	if groups {
+		group = similarPacks(cs, opt.TargetBytes, min(most, sketchPackMax), bytes)
 	}
-	kept := make(map[[2]string]*packSketch, len(group))
-	n := len(group)
-	costs, dead, size, fix := make([]map[uint64]float64, n), make([]int64, n), make([]int64, n), make([]bool, n)
-	left := int64(sketchBytes)
-	for i, u := range group {
-		id := [2]string{u.Tier, u.ID}
-		k := s.maintSketches[id]
-		if k == nil {
-			if left < u.LogicalBytes && left < sketchBytes {
-				rep.PacksDeferred++ // the next pass goes on
-				rep.DeferredSourceBytes += u.Size
-				k = &packSketch{}
-			} else {
-				left -= u.LogicalBytes
-				var err error
-				if k, err = st.sketch(u, 1-float64(s.maintRawSaving[id].saving)); err != nil {
-					k = &packSketch{} // unreadable: left to verify and repair
-				}
-				kept[id] = k
+	if n := len(group); n > 1 {
+		costs, dead, size, fix := make([]map[uint64]float64, n), make([]int64, n), make([]int64, n), make([]bool, n)
+		for i, c := range group {
+			costs[i], dead[i], size[i], fix[i] = c.cost, c.u.Reclaimable, c.u.Size, c.fixed
+		}
+		count := func() (n int) {
+			for _, v := range in {
+				n += b2i(v)
 			}
+			return
+		}
+		if in, gain = repeatGroup(costs, dead, size, fix); count() > 1 {
+			repeats(group, in, gain)
+			group = nil
+		} else if in, gain = repeatGroupAt(costs, dead, size, fix, realizeMin, realizeMin); count() < 2 {
+			group = nil
 		} else {
-			kept[id] = k
-		}
-		costs[i], dead[i], size[i], fix[i] = map[uint64]float64{}, u.Reclaimable, u.Size, i < fixed
-		alive := make([]int8, len(k.recs))
-		for _, g := range k.segs {
-			if alive[g.rec] == 0 {
-				alive[g.rec] = int8(1 + b2i(live.has(k.recs[g.rec])))
-			}
-			if alive[g.rec] == 2 {
-				costs[i][g.h] += float64(g.cost)
-			}
+			shareRepeats(group, in)
 		}
 	}
-	s.maintSketches = kept
-	in, gain := repeatGroup(costs, dead, size, fix)
-	n = 0
-	for _, v := range in {
-		n += b2i(v)
+
+	// Rent. A pack is watched for a while before its reads are believed.
+	watched := now.Sub(l.since)
+	var rent, price, rate float64 // of the group
+	for i := range cs {
+		c := cs[i]
+		if chosen[c.u.idx] {
+			continue
+		}
+		full := float64(c.u.Size)
+		if h := st.packs[c.u.idx].heat; h != nil && c.u.CompressedRecs == 0 {
+			c.own -= realizeRead * float64(h.Load()) / max(watched.Hours()/24, realizeWatch.Hours()/24)
+		}
+		g := c.own + c.share
+		if g < realizeMin*full {
+			g = 0
+		}
+		if f := c.f; f.at.IsZero() { // what the records could save has been held since they were written, dead bytes since now
+			f.accrue(max(min(g, c.own-float64(c.u.Reclaimable)), 0), born(c))
+			l.dirty[c.u.ID] = true
+		}
+		c.f.accrue(g, now)
+		if g == 0 {
+			continue
+		}
+		if k := slices.Index(group, c); k >= 0 && in[k] {
+			rent, price, rate = rent+c.f.rent, price+realizeDays*full, rate+g
+		}
+		if c.own < realizeMin*full {
+			continue
+		}
+		if need := realizeDays*full - c.f.rent; need > 0 {
+			wake(now.Add(min(time.Duration(need/g*24*float64(time.Hour)), 365*24*time.Hour) + time.Second))
+		} else if watched < realizeWatch {
+			wake(l.since.Add(realizeWatch))
+		} else if most > 0 && c.u.Size <= bytes {
+			c.u.optional = true
+			take(c, c.own)
+			rep.RentPaid++
+		} else {
+			rep.PacksDeferred++
+			l.key = 0
+		}
 	}
-	for i := fixed; i < len(group) && n > 1; i++ {
-		if in[i] {
-			u := group[i]
-			u.gain, u.optional = int64(gain[i]), u.DeadRecords == 0
-			sel = append(sel, u)
-			rep.RepeatMerged++
+	if rate > 0 {
+		if need := price - rent; need > 0 {
+			wake(now.Add(min(time.Duration(need/rate*24*float64(time.Hour)), 365*24*time.Hour) + time.Second))
+		} else if watched < realizeWatch {
+			wake(l.since.Add(realizeWatch))
+		} else {
+			for i, c := range group {
+				if in[i] && !chosen[c.u.idx] {
+					c.u.optional = true
+					take(c, gain[i])
+					rep.RentPaid++
+				}
+			}
 		}
 	}
 	return sel
+}
+
+// price fills what c's live records cost by segment and what a rewrite of the pack alone frees: its dead bytes and, for a raw
+// pack no rewrite has tried, the larger of the sampled saving and the segments it holds more than once.
+func (c *realizeCand) price(st *packState, live *liveSet) {
+	c.own = float64(c.u.Reclaimable)
+	var inner float64
+	if c.f.known && c.joint {
+		var es []packEntry
+		if c.u.DeadRecords > 0 {
+			if _, all, err := loadPackFile(st.packs[c.u.idx].path); err == nil {
+				es = packRecords(all)
+			}
+		}
+		c.cost = make(map[uint64]float64, len(c.f.segs))
+		for _, g := range c.f.segs {
+			if es != nil && (int(g.rec) >= len(es) || !live.has(es[g.rec].sha)) {
+				continue
+			}
+			v := c.cost[g.h]
+			if c.u.CompressedRecs > 0 {
+				c.cost[g.h] = v + float64(g.cost)
+				continue
+			}
+			inner += min(v, float64(g.cost))
+			c.cost[g.h] = max(v, float64(g.cost))
+		}
+	}
+	if c.u.CompressedRecs == 0 && !c.f.tried {
+		c.own += max(inner, float64(c.f.saving)*float64(c.u.LiveLogicalBytes))
+	}
+}
+
+// similarPacks picks the group a joint rewrite would take: the fixed packs, or the pair that shares most for its size, and then again and again the
+// pack that adds most for its size to them, within the content of one pack, most sources and bytes to read.
+func similarPacks(cs []*realizeCand, room int64, most int, bytes int64) (group []*realizeCand) {
+	type ref struct {
+		h    uint64
+		i    int32
+		cost float32
+	}
+	var refs []ref
+	in := make([]bool, len(cs))
+	add := func(i int) {
+		in[i] = true
+		group = append(group, cs[i])
+		room -= cs[i].u.LiveLogicalBytes
+		if !cs[i].fixed {
+			most, bytes = most-1, bytes-cs[i].u.Size
+		}
+	}
+	fits := func(i int) bool {
+		c := cs[i]
+		return !in[i] && !c.fixed && c.cost != nil && c.u.LiveLogicalBytes <= room && c.u.Size <= bytes && most > 0
+	}
+	for i, c := range cs {
+		if c.fixed && c.joint && c.u.LiveLogicalBytes <= room {
+			add(i)
+		}
+		for h, v := range c.cost {
+			refs = append(refs, ref{h, int32(i), float32(v)})
+		}
+	}
+	if most <= 0 || len(refs) == 0 {
+		return group
+	}
+	slices.SortFunc(refs, func(a, b ref) int { return cmp.Or(cmp.Compare(a.h, b.h), cmp.Compare(a.i, b.i)) })
+	pair := map[[2]int32]float64{}
+	for lo, hi := 0, 0; lo < len(refs); lo = hi {
+		for hi = lo + 1; hi < len(refs) && refs[hi].h == refs[lo].h; hi++ {
+		}
+		run := refs[lo:min(hi, lo+sketchPackMax)]
+		for a := range run {
+			for b := a + 1; b < len(run); b++ {
+				pair[[2]int32{run[a].i, run[b].i}] += float64(min(run[a].cost, run[b].cost))
+			}
+		}
+	}
+	shared := func(i, j int) float64 { return pair[[2]int32{int32(min(i, j)), int32(max(i, j))}] }
+	if len(group) == 0 {
+		var best [2]int32
+		top := 0.0
+		for k, v := range pair {
+			a, b := cs[k[0]], cs[k[1]]
+			r := (v + float64(a.u.Reclaimable+b.u.Reclaimable)) / float64(a.u.Size+b.u.Size)
+			if a.fixed || b.fixed || a.u.LiveLogicalBytes+b.u.LiveLogicalBytes > room || a.u.Size+b.u.Size > bytes || most < 2 ||
+				r < top || r == top && slices.Compare(k[:], best[:]) >= 0 {
+				continue
+			}
+			best, top = k, r
+		}
+		if top == 0 {
+			return nil
+		}
+		add(int(best[0]))
+		add(int(best[1]))
+	}
+	with := make([]float64, len(cs)) // most a pack shares with one of the group: a lower bound of what the group holds of it
+	seen := 0
+	for {
+		best, top := -1, realizeMin
+		for ; seen < len(group); seen++ {
+			j := slices.Index(cs, group[seen])
+			for i := range cs {
+				with[i] = max(with[i], shared(i, j))
+			}
+		}
+		for i, c := range cs {
+			if r := (with[i] + float64(c.u.Reclaimable)) / float64(c.u.Size); r > top && with[i] > 0 && fits(i) {
+				best, top = i, r
+			}
+		}
+		if best < 0 {
+			return group
+		}
+		add(best)
+	}
+}
+
+// shareRepeats splits what the packs of in repeat among their holders.
+func shareRepeats(group []*realizeCand, in []bool) {
+	type held struct {
+		sum, top float64
+		n        int
+	}
+	all := map[uint64]held{}
+	for i, c := range group {
+		for h, v := range c.cost {
+			if in[i] {
+				t := all[h]
+				all[h] = held{t.sum + v, max(t.top, v), t.n + 1}
+			}
+		}
+	}
+	for i, c := range group {
+		for h := range c.cost {
+			if t := all[h]; in[i] && t.n > 1 {
+				c.share += (t.sum - t.top) / float64(t.n)
+			}
+		}
+	}
 }
 
 // The byte mode prices the whole source for each rewrite. A dead source
@@ -137671,6 +138329,9 @@ func (c *rgPlanCache) scan() {
 			if time.Since(info.ModTime()) > time.Hour {
 				os.Remove(filepath.Join(c.dir, e.Name()))
 			}
+			continue
+		}
+		if e.Name() == packFactsFile { // bounded and rewritten by maintenance (DF155)
 			continue
 		}
 		n := info.Size()
