@@ -1,0 +1,17 @@
+=== RUN   TestBacklogSeg220Roll
+=== RUN   TestBacklogSeg220Roll/ext4
+    zeros3_backlog_seg220_test.go:125: family=ext4 rep=0 n=160 wall=410.979729ms rolls=7 roll_p50=2.323673ms roll_p95=3.138517ms normal_p50=1.992668ms normal_p95=4.336937ms all_p99=6.53198ms
+    zeros3_backlog_seg220_test.go:125: family=ext4 rep=1 n=160 wall=481.279305ms rolls=7 roll_p50=2.843287ms roll_p95=5.897197ms normal_p50=2.449302ms normal_p95=5.332515ms all_p99=6.930182ms
+    zeros3_backlog_seg220_test.go:125: family=ext4 rep=2 n=160 wall=842.84925ms rolls=7 roll_p50=3.81225ms roll_p95=4.383472ms normal_p50=2.721869ms normal_p95=15.274022ms all_p99=40.914026ms
+    zeros3_backlog_seg220_test.go:125: family=ext4 rep=3 n=160 wall=401.881267ms rolls=7 roll_p50=2.46092ms roll_p95=3.01389ms normal_p50=2.052609ms normal_p95=4.194982ms all_p99=6.111415ms
+=== RUN   TestBacklogSeg220Roll/tmpfs
+    zeros3_backlog_seg220_test.go:125: family=tmpfs rep=0 n=1450 wall=560.447905ms rolls=2 roll_p50=194.884µs roll_p95=194.884µs normal_p50=198.509µs normal_p95=598.604µs all_p99=1.207312ms
+    zeros3_backlog_seg220_test.go:125: family=tmpfs rep=1 n=1450 wall=621.752484ms rolls=2 roll_p50=181.083µs roll_p95=181.083µs normal_p50=152.009µs normal_p95=493.305µs all_p99=2.199991ms
+--- PASS: TestBacklogSeg220Roll (4.55s)
+    --- PASS: TestBacklogSeg220Roll/ext4 (2.45s)
+    --- PASS: TestBacklogSeg220Roll/tmpfs (2.10s)
+=== RUN   TestBacklogSeg220Concurrent
+--- PASS: TestBacklogSeg220Concurrent (0.09s)
+=== RUN   TestBacklogSeg220Recovery
+--- PASS: TestBacklogSeg220Recovery (0.04s)
+PASS

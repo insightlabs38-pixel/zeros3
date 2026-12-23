@@ -1,0 +1,171 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -18971,20 +18971,22 @@
+ }
+ 
+ type segMgr struct {
+-	s       *Store
+-	mu      sync.Mutex
+-	cond    *sync.Cond
+-	queue   []*segReq
+-	batch   []*segReq             // the leader's batch storage
+-	wbuf    []byte                // the leader's write buffer while writers are queued
+-	pend    map[[32]byte]struct{} // the leader's in-batch digest set
+-	leading bool
+-	paused  bool
+-	closed  bool
+-	active  *segment
+-	retired []*segment // unsealed segments no longer appended to (failed, or seal failed)
+-	sealing int
+-	nextSeq uint64
++	s         *Store
++	mu        sync.Mutex
++	cond      *sync.Cond
++	queue     []*segReq
++	batch     []*segReq             // the leader's batch storage
++	wbuf      []byte                // the leader's write buffer while writers are queued
++	pend      map[[32]byte]struct{} // the leader's in-batch digest set
++	leading   bool
++	paused    bool
++	closed    bool
++	active    *segment
++	prepared  *segment // durable empty next file, not visible to the locator
++	preparing bool
++	retired   []*segment // unsealed segments no longer appended to (failed, or seal failed)
++	sealing   int
++	nextSeq   uint64
+ 	// readOnly: another process owns the segment writer lock (a live server), so
+ 	// this opener only reads: it indexes the durable prefix of every segment and
+ 	// never truncates, adopts, seals or creates one.
+@@ -19295,6 +19297,63 @@
+ 	}
+ }
+ 
++// prepareNext overlaps creation of one empty durable file with ongoing
++// writes. The active segment and its publication are not touched.
++func (m *segMgr) prepareNext(seg *segment) {
++	if seg.size < segTargetBytes/2 || seg.size >= segTargetBytes {
++		return
++	}
++	m.mu.Lock()
++	if m.closed || m.paused || m.preparing || m.prepared != nil {
++		m.mu.Unlock()
++		return
++	}
++	m.preparing = true
++	m.mu.Unlock()
++	go func() {
++		next, err := m.newSegment()
++		m.mu.Lock()
++		if err == nil {
++			m.prepared = next
++		}
++		m.preparing = false
++		m.cond.Broadcast()
++		m.mu.Unlock()
++	}()
++}
++
++// nextSegment consumes only a completed durable header. A speculative
++// failure is a miss; the original synchronous creation path still decides
++// whether the writer can proceed. One preparation at a time owns a sequence.
++func (m *segMgr) nextSegment() (*segment, error) {
++	m.mu.Lock()
++	for m.preparing {
++		m.cond.Wait()
++	}
++	next := m.prepared
++	m.prepared = nil
++	m.mu.Unlock()
++	if next != nil {
++		if next.v2 == slices.Contains(m.s.formatSnapshot().Features, segHeaderV2Feature) {
++			return next, nil
++		}
++		m.discardPrepared(next)
++	}
++	return m.newSegment()
++}
++
++func (m *segMgr) discardPrepared(next *segment) {
++	if next == nil {
++		return
++	}
++	next.f.Close()
++	// Empty candidates are never indexed. If removal fails, native recovery
++	// recognizes and removes the unused header on its next exclusive open.
++	if err := os.Remove(next.path); err == nil {
++		_ = syncDir(filepath.Dir(next.path))
++	}
++}
++
+ func (m *segMgr) ensureActive() (*segment, error) {
+ 	m.mu.Lock()
+ 	seg := m.active
+@@ -19302,7 +19361,7 @@
+ 	if seg != nil {
+ 		return seg, nil
+ 	}
+-	seg, err := m.newSegment()
++	seg, err := m.nextSegment()
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -19452,6 +19511,8 @@
+ 	observeLayout("segment-records", m.s.root, len(placed))
+ 	if seg.size >= segTargetBytes {
+ 		m.roll(seg) // best effort: the data is durable; the next batch retries and the hard cap bounds growth
++	} else {
++		m.prepareNext(seg)
+ 	}
+ 	return nil
+ }
+@@ -19490,7 +19551,7 @@
+ 		m.cond.Wait()
+ 	}
+ 	m.mu.Unlock()
+-	next, err := m.newSegment()
++	next, err := m.nextSegment()
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -19930,9 +19991,11 @@
+ 		return func() {}
+ 	}
+ 	m.paused = true
+-	for m.leading || m.sealing > 0 {
++	for m.leading || m.sealing > 0 || m.preparing {
+ 		m.cond.Wait()
+ 	}
++	prepared := m.prepared
++	m.prepared = nil
+ 	segs := m.retired
+ 	if m.active != nil {
+ 		segs = append(segs, m.active)
+@@ -19941,6 +20004,7 @@
+ 	m.mu.Unlock()
+ 	m.activeBytes.Store(0)
+ 	m.activeRecords.Store(0)
++	m.discardPrepared(prepared)
+ 	for _, seg := range segs {
+ 		if err := m.seal(seg); err != nil {
+ 			log.Printf("zeros3: sealing segment %s failed: %v", seg.id, err)
+@@ -19986,15 +20050,18 @@
+ 		return
+ 	}
+ 	m.paused = true
+-	for m.leading || m.sealing > 0 {
++	for m.leading || m.sealing > 0 || m.preparing {
+ 		m.cond.Wait()
+ 	}
++	prepared := m.prepared
++	m.prepared = nil
+ 	act, ret := m.active, m.retired
+ 	m.active, m.retired = nil, nil
+ 	m.closed = true
+ 	m.paused = false
+ 	m.cond.Broadcast()
+ 	m.mu.Unlock()
++	m.discardPrepared(prepared)
+ 	if act != nil {
+ 		if act.size >= segMinSealBytes {
+ 			if err := m.seal(act); err != nil {
