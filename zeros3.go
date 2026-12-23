@@ -169707,9 +169707,11 @@ func hcLz4z3XXH32(b []byte, seed uint32) uint32 {
 //     damaged regions: any m columns in every row of slices, so any contiguous damage up to m columns less a slice.
 //     It shares the store's device and does not survive its loss.
 //   - domains: every column, data included, is a file in a directory the operator declares to be an independent
-//     failure domain, at most one column of a pack per domain. All pack files and any m domains may be lost.
+//     failure domain, at most one column of a pack per domain. All pack files and any m domains may be lost. Domains that fail
+//     together are declared as a group (DF159): no placement then puts more columns in a group than the promise allows, and the
+//     promise is given in groups. Nothing is ever concluded from the directories but that two share a device.
 // k follows the pack's size (protectConfig.geom): columns of at least 512 KiB in local mode, and never more columns
-// than save space. Packs are the only thing covered: journal, snapshots, manifests, authority logs, loose chunks,
+// than save space. Small packs pay most, so maintenance joins those that rest (maintJoin). Packs are the only thing covered: journal, snapshots, manifests, authority logs, loose chunks,
 // the active segment and remote bodies are not, and `protect status` lists them. Those need the managed backup or a peer.
 //
 // Lifecycle. Online maintenance encodes after its pass, at most protectPassBytes per pass, so a new pack is covered

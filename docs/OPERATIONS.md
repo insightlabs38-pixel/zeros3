@@ -1058,14 +1058,23 @@ those.
 
 - **Local** (no `-domain`) repairs damaged regions of a pack: unreadable sectors,
   overwritten ranges, up to about 1 MiB in one piece for packs of 1 MiB and more. It
-  costs 12.5% of large packs, more of small ones, and does not survive the loss
-  of the device or of a pack file larger than about 1.5 MiB.
+  costs 12.5% of packs of 8 MiB and more, up to 1 MiB for each smaller one, and does
+  not survive the loss of the device or of a pack file larger than about 1.5 MiB.
+  Maintenance therefore joins packs that rest, as they are, once their separate sets
+  have cost as much as the copy (store feature `packjoin1`; older builds refuse the
+  store). The promise is per pack: one run of damage is repaired as before, but two
+  runs in what used to be two small packs may now fall into one set.
 - **Domains** put each column of a pack in a different directory. With `-m` parity
   columns, the packs survive the loss of the whole store's pack files and of any
   `-m` domains. ZeroS3 checks that there are enough domains and that no two share a
   device (`-allow-shared-device` accepts it). It cannot see a shared enclosure,
   host, power supply or account: naming a directory a domain is your statement
-  that it fails independently. One domain holds a plain verified copy.
+  that it fails independently. If some fail together, say so with a name in front,
+  `-domain hostA=/mnt/a/z -domain hostA=/mnt/b/z -domain hostB=/mnt/c/z ...`: columns are
+  then spread over the groups, `init` refuses a layout that one group could break, and
+  `protect status` says how many whole groups may be lost. After groups are declared for an
+  existing store, the next sync moves the columns that stand too close
+  (`sets_short_of_the_groups`). One domain holds a plain verified copy.
 
 `serve -maintenance` keeps the sets current: after each pass it encodes new packs
 (at most 256 MiB a pass) and drops the sets of retired ones. Without it, run

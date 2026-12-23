@@ -426,7 +426,9 @@ grammar of two levels, bounded by construction: a record needs its own bytes, th
 context and the pages it copies from, and a page needs nothing else. What the pages are
 built from is chosen per pack among four variants (three scales of shared
 segments, with the short gaps between them) by price on a sample. Store feature
-`packref2` fences older binaries.
+`packref2` fences older binaries. A joined pack (`packjoin1`) holds the
+stored records of several packs unchanged, each part led by its own reference; it is
+written only where protection sets make separate small packs dear.
 
 One reference serves one pack, so maintenance gives each family of related
 content a pack of its own when it rewrites hot or warm packs (DF152). Families
