@@ -169465,6 +169465,7 @@ func (w *VolumeWriter) commit(always bool) (r *VolumeRoot, err error) {
 	if w.logSeq > 0 && !w.online { // what fails here is obsolete, and the next commit removes it
 		w.own = w.s.volDropOwn(w.vol, w.own, r.Gen)
 		w.s.volDropLogs(w.vol, r.Gen)
+		os.Remove(filepath.Join(w.s.volDir(w.vol), volLogSpare))
 	}
 	return r, nil
 }
@@ -170957,8 +170958,10 @@ func openSnapshotView(dir string) (*Store, func()) {
 // staged blocks under the lock and the rest from the base without it.
 //
 // Flush log. volumes/<uuid>/<generation>.zvl holds what was flushed after that
-// generation: a flush appends one record with the changed blocks themselves and
+// generation: a flush adds one record with the changed blocks themselves and
 // syncs one file, where a commit syncs at least three and leaves map nodes behind.
+// A retired log's file is used again (spare.zvl in between), so that most records
+// overwrite blocks the file already has.
 // A block that is rewritten between checkpoints reaches the chunk store once. The
 // log names no chunk, so collection does not concern it. A flush with volLogDirect
 // bytes or more commits them directly instead.
@@ -171064,8 +171067,14 @@ type volLogRec struct {
 type volLog struct {
 	f    *os.File
 	seed uint32
-	size int64
+	size int64 // header and records
+	room int64 // the file's length: blocks past size were written before, by zeros or by an older log
 }
+
+const (
+	volLogSpare = "spare" + volLogExt // a retired log, kept for its blocks
+	volLogStep  = 1 << 20
+)
 
 func (s *Store) volLogPath(vol string, base uint64) string {
 	return filepath.Join(s.volDir(vol), fmt.Sprintf("%016x", base)+volLogExt)
@@ -171085,37 +171094,65 @@ func (h *volLogHead) encode(vol string, geo volGeo) []byte {
 	return binary.LittleEndian.AppendUint32(b, crc32.Checksum(b, castagnoliTable))
 }
 
-// volLogCreate makes the log of generation h.base durable, replacing one that is there.
-func (s *Store) volLogCreate(vol string, geo volGeo, h volLogHead) (*volLog, error) {
+// volLogCreate makes the log of generation h.base durable, replacing one that is there. It reuses the blocks of the
+// spare log, if there is one: a record that overwrites them is durable after one data sync, where one that extends
+// the file also waits for the file system's journal. What the old log wrote fails the new header's checksum seed.
+func (s *Store) volLogCreate(vol string, geo volGeo, h volLogHead) (l *volLog, err error) {
 	if err := s.ensureFeature(volLogFeature); err != nil {
 		return nil, err
 	}
 	h.own = h.own[max(0, len(h.own)-volMaxOwn):]
 	b := h.encode(vol, geo)
-	tmp, err := s.casStage(b)
-	if err != nil {
-		return nil, err
+	l = &volLog{seed: binary.LittleEndian.Uint32(b[len(b)-4:]), size: int64(len(b)), room: int64(len(b))}
+	dir := s.volDir(vol)
+	from := filepath.Join(dir, volLogSpare)
+	if l.f, err = os.OpenFile(from, os.O_WRONLY, 0); err == nil {
+		var fi os.FileInfo
+		if fi, err = l.f.Stat(); err == nil {
+			l.room = max(l.room, fi.Size())
+			if _, err = l.f.WriteAt(b, 0); err == nil {
+				err = l.f.Sync()
+			}
+		}
+	} else if os.IsNotExist(err) {
+		if from, err = s.casStage(b); err != nil {
+			return nil, err
+		}
+		defer os.Remove(from)
+		if err = fsyncPath(from); err == nil {
+			l.f, err = os.OpenFile(from, os.O_WRONLY, 0)
+		}
 	}
-	defer os.Remove(tmp)
-	path := s.volLogPath(vol, h.base)
-	if err := errors.Join(fsyncPath(tmp), os.Rename(tmp, path), syncDir(s.volDir(vol))); err != nil {
-		return nil, err
+	if err == nil {
+		err = os.Rename(from, s.volLogPath(vol, h.base))
 	}
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_APPEND, 0)
+	if err == nil {
+		err = syncDir(dir)
+	}
 	if err != nil {
+		if l.f != nil {
+			l.f.Close()
+		}
 		return nil, err
 	}
 	fireTestHook(hookVolumeLogCreated)
-	return &volLog{f: f, seed: binary.LittleEndian.Uint32(b[len(b)-4:]), size: int64(len(b))}, nil
+	return l, nil
 }
 
-func (l *volLog) append(rec []byte) error {
+// append writes the record at off and syncs it. A file that is too short grows by zeros for later records too.
+func (l *volLog) append(rec []byte, off int64) error {
 	binary.LittleEndian.PutUint32(rec[4:], crc32.Update(l.seed, castagnoliTable, rec[8:]))
-	if _, err := l.f.Write(rec); err != nil {
+	if _, err := l.f.WriteAt(rec, off); err != nil {
 		return err
 	}
+	if end := off + int64(len(rec)); end > l.room {
+		if _, err := l.f.WriteAt(make([]byte, volLogStep), end); err != nil {
+			return err
+		}
+		l.room = end + volLogStep
+	}
 	fireTestHook(hookVolumeLogWritten)
-	if err := l.f.Sync(); err != nil {
+	if err := syscall.Fdatasync(int(l.f.Fd())); err != nil {
 		return err
 	}
 	fireTestHook(hookVolumeLogSynced)
@@ -171207,7 +171244,6 @@ type VolumeLogInfo struct {
 	Records  int    `json:"records"`
 	Bytes    int64  `json:"bytes"` // of the records
 	Sequence uint64 `json:"sequence"`
-	Torn     int64  `json:"torn_bytes,omitempty"` // of an unfinished, unacknowledged last record
 }
 
 // volLogScan reads the log over generation base and calls fn for each record. A missing log is not an error: head
@@ -171233,18 +171269,18 @@ func (s *Store) volLogScan(vol string, base uint64, prev [32]byte, geo volGeo, f
 	for b = b[n:]; len(b) > 0; b = b[n:] {
 		r, k, ok := parseVolLogRec(b, seed, geo)
 		if !ok {
-			// Unfinished, unless a later flush was written after it.
+			// The end: space not used yet, an older log's records or a record that was never finished. If a later
+			// flush follows, though, this one was acknowledged.
 			for at := 1; ; at++ {
 				i := bytes.Index(b[at:], []byte(volLogRecMagic))
 				if i < 0 {
 					break
 				}
 				at += i
-				if _, _, ok := parseVolLogRec(b[at:], seed, geo); ok {
+				if x, _, ok := parseVolLogRec(b[at:], seed, geo); ok && x.prev >= info.Sequence {
 					return nil, info, wrap(fmt.Errorf("%w: a record after sequence %d is unreadable and later ones follow", errVolumeLog, info.Sequence))
 				}
 			}
-			info.Torn = int64(len(b))
 			break
 		}
 		if r.prev != info.Sequence {
@@ -171297,7 +171333,16 @@ func (s *Store) verifyVolumeLogs(res *VerifyResult) {
 	}
 }
 
-// volDropLogs removes the logs of generations before gen (0: every log).
+// volSpareLog retires the logs of generations before gen: one of them becomes the spare, the others go.
+func (s *Store) volSpareLog(vol string, gen uint64) {
+	spare := filepath.Join(s.volDir(vol), volLogSpare)
+	if _, err := os.Lstat(spare); os.IsNotExist(err) && gen > 1 {
+		os.Rename(s.volLogPath(vol, gen-1), spare)
+	}
+	s.volDropLogs(vol, gen)
+}
+
+// volDropLogs removes the logs of generations before gen (0: every log, and the spare).
 func (s *Store) volDropLogs(vol string, gen uint64) error {
 	ents, err := os.ReadDir(s.volDir(vol))
 	if err != nil {
@@ -171305,7 +171350,7 @@ func (s *Store) volDropLogs(vol string, gen uint64) error {
 	}
 	for _, e := range ents {
 		h, ok := strings.CutSuffix(e.Name(), volLogExt)
-		if g, perr := strconv.ParseUint(h, 16, 64); ok && perr == nil && (gen == 0 || g < gen) {
+		if g, perr := strconv.ParseUint(h, 16, 64); ok && (gen == 0 || perr == nil && g < gen) {
 			if err := os.Remove(filepath.Join(s.volDir(vol), e.Name())); err != nil && !os.IsNotExist(err) {
 				return err
 			}
@@ -171492,6 +171537,7 @@ type VolumeSession struct {
 	id  [16]byte
 
 	flushMu sync.Mutex // one log append at a time; taken before mu
+	rec     []byte     // under flushMu: the last record's buffer
 	cleanMu sync.Mutex
 	bg      sync.WaitGroup
 
@@ -171672,7 +171718,7 @@ func (d *VolumeSession) clean() {
 	own, head := slices.Clone(d.own), d.head.Gen
 	d.mu.RUnlock()
 	left := d.s.volDropOwn(d.vol, own, head)
-	d.s.volDropLogs(d.vol, head)
+	d.s.volSpareLog(d.vol, head)
 	d.mu.Lock()
 	d.own = slices.DeleteFunc(d.own, func(g uint64) bool { return slices.Contains(own, g) && !slices.Contains(left, g) })
 	d.mu.Unlock()
@@ -172022,7 +172068,8 @@ func (d *VolumeSession) Resize(size int64) (uint64, error) {
 	return d.seq, nil
 }
 
-// record encodes what the log lacks as one record and marks it logged. mu is held.
+// record encodes what the log lacks as one record and marks it logged. flushMu and mu are held; the record is good
+// until flushMu is released.
 func (d *VolumeSession) record() []byte {
 	a, bs := d.a, d.geo.block()
 	blocks := a.newBlocks[:0]
@@ -172032,8 +172079,7 @@ func (d *VolumeSession) record() []byte {
 			blocks = append(blocks, b)
 		}
 	}
-	n := volRecHeader + 16*len(a.newRows) + len(blocks)*(8+int(bs))
-	r := append(make([]byte, 0, n), volLogRecMagic+"\x00\x00\x00\x00"...)
+	r := append(slices.Grow(d.rec[:0], volRecHeader+16*len(a.newRows)+len(blocks)*(8+int(bs))), volLogRecMagic+"\x00\x00\x00\x00"...)
 	r = binary.LittleEndian.AppendUint64(r, d.logged)
 	r = binary.LittleEndian.AppendUint64(r, d.seq)
 	r = append(binary.LittleEndian.AppendUint64(r, uint64(a.size)), d.owner[:]...)
@@ -172053,7 +172099,7 @@ func (d *VolumeSession) record() []byte {
 		r = append(r, a.blocks[b].d...)
 	}
 	a.newRows, a.newBlocks, a.newBytes = nil, nil, 0
-	d.logged = d.seq
+	d.logged, d.rec = d.seq, r
 	return r
 }
 
@@ -172098,11 +172144,13 @@ func (d *VolumeSession) flush() (uint64, error) {
 			d.log = lg
 		}
 		rec, seq, lg := d.record(), d.seq, d.log
-		if lg.size += int64(len(rec)); lg.size >= volLogBytes && d.f == nil {
-			d.freeze(true) // the record completes the layer
+		off := lg.size
+		// Freeze now, while the log has all of the layer: the next flush need not wait for the checkpoint then.
+		if lg.size += int64(len(rec)); d.f == nil && (lg.size >= volLogBytes || d.a.bytes(d.geo.block()) >= volLayerBytes/2) {
+			d.freeze(true)
 		}
 		d.mu.Unlock()
-		err := lg.append(rec)
+		err := lg.append(rec, off)
 		d.mu.Lock()
 		if err != nil {
 			d.fail(err)
@@ -172185,6 +172233,7 @@ func (d *VolumeSession) close() (root *VolumeRoot, seq uint64, err error) {
 	d.mu.Lock()
 	d.log.close()
 	d.log = nil
+	os.Remove(filepath.Join(d.s.volDir(d.vol), volLogSpare))
 	d.base.release()
 	d.mu.Unlock()
 	d.flushMu.Unlock()
@@ -172383,9 +172432,10 @@ type volOpenRequest struct {
 type volOpenResponse struct {
 	Handle  string `json:"handle"`
 	Session string `json:"session,omitempty"` // names a writer's edits in the flush log
-	// The session of the last edits found and their sequence number: a client that lost a handle and finds its own
-	// session here sends its edits after LastSequence again, in order. Any other session means that somebody else
-	// wrote since.
+	// The session of the last edits found and their sequence number. A client that lost a handle opens again: if it
+	// finds the lost handle's session here, or exactly what the lost handle's own open had returned (none of its
+	// edits became durable), it sends its edits after LastSequence again, in order. Anything else means that
+	// somebody else wrote since.
 	LastSession  string `json:"last_session,omitempty"`
 	LastSequence uint64 `json:"last_sequence"`
 	TTL          int    `json:"ttl_seconds"`

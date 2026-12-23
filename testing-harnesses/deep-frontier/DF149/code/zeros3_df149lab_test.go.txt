@@ -1,0 +1,157 @@
+package main
+
+// Lab for DF149: copy to the repository root as zeros3_df149lab_test.go. DF149_LAB names the arm, DF149_DIR an empty
+// directory on the disk to measure. Never part of the root suite.
+
+import (
+	"fmt"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func df149Pct(name string, d []time.Duration) {
+	slices.Sort(d)
+	fmt.Printf("%-46s p50 %7d us  p95 %7d us  n %d\n", name, d[len(d)/2].Microseconds(), d[len(d)*95/100].Microseconds(), len(d))
+}
+
+// df149Written is what the root device has written: /proc/self/io counts whole large folios for a small overwrite.
+func df149Written() (n int64) {
+	b, _ := os.ReadFile("/sys/block/vda/stat")
+	f := strings.Fields(string(b))
+	fmt.Sscan(f[6], &n)
+	return n * 512
+}
+
+func TestDF149Lab(t *testing.T) {
+	arm, dir := os.Getenv("DF149_LAB"), os.Getenv("DF149_DIR")
+	if arm == "" {
+		t.Skip("lab")
+	}
+	noise := make([]byte, 32<<20)
+	rng := rand.New(rand.NewPCG(1, 1))
+	for i := range noise {
+		noise[i] = byte(rng.Uint32())
+	}
+	pick := func(n int) []byte { o := rng.IntN(len(noise) - n); return noise[o : o+n] }
+	switch arm {
+	case "sync": // how a log record can be made durable, interleaved
+		open := func(name string, size int64) *os.File {
+			f, err := os.Create(filepath.Join(dir, name))
+			mustOK(t, err)
+			for at := int64(0); at < size; at += 1 << 20 {
+				f.WriteAt(noise[:1<<20], at)
+			}
+			f.Sync()
+			return f
+		}
+		bg := open("bg", 0)
+		for _, n := range []int{4200, 64 << 10} {
+			for _, busy := range []bool{false, true} {
+				a, b, c := open("a", 0), open("b", 0), open("c", 32<<20)
+				var da, db, dc []time.Duration
+				var wa, wb, wc int64
+				for i := range int64(300) {
+					if busy { // other unsynced data on the file system
+						bg.WriteAt(pick(256<<10), i<<18)
+					}
+					run := func(d *[]time.Duration, w *int64, fn func()) {
+						w0, t0 := df149Written(), time.Now()
+						fn()
+						*d = append(*d, time.Since(t0))
+						*w += df149Written() - w0
+					}
+					run(&da, &wa, func() { a.WriteAt(pick(n), i*int64(n)); a.Sync() })
+					run(&db, &wb, func() { b.WriteAt(pick(n), i*int64(n)); syscall.Fdatasync(int(b.Fd())) })
+					run(&dc, &wc, func() { c.WriteAt(pick(n), i*int64(n)); syscall.Fdatasync(int(c.Fd())) })
+				}
+				tag := fmt.Sprintf(" %d bytes, other writes %v", n, busy)
+				df149Pct("append+fsync"+tag, da)
+				df149Pct("append+fdatasync"+tag, db)
+				df149Pct("overwrite+fdatasync"+tag, dc)
+			}
+		}
+	case "flush", "flush2": // the same edits made durable by a commit per flush (the engine before) and by sessions
+		s, err := OpenStore(filepath.Join(dir, "store"))
+		mustOK(t, err)
+		defer s.Close()
+		mk := func() string {
+			r, err := s.VolumeCreate(256<<20, VolumeGeometry{})
+			mustOK(t, err)
+			w, err := s.VolumeOpenWriter(r.Volume, 0)
+			mustOK(t, err)
+			for off := int64(0); off < 256<<20; off += 1 << 20 {
+				w.WriteAt(pick(1<<20), off)
+			}
+			_, err = w.Commit()
+			mustOK(t, err)
+			mustOK(t, w.Close())
+			return r.Volume
+		}
+		va, vb := mk(), mk()
+		syscall.Sync()
+		w, err := s.VolumeOpenWriter(va, 0)
+		mustOK(t, err)
+		d, err := s.VolumeOpenSession(vb, 0, [16]byte{1})
+		mustOK(t, err)
+		for _, k := range []int{1, 16, 256} {
+			for _, span := range []int{1 << 16, 1 << 9} { // blocks written to: all, or a hot 2 MiB
+				var da, db []time.Duration
+				var wa, wb int64
+				for range 6 {
+					w0 := df149Written()
+					for range 50 {
+						for range k {
+							w.WriteAt(pick(4096), int64(rng.IntN(span))<<12)
+						}
+						t0 := time.Now()
+						_, err := w.Commit()
+						mustOK(t, err)
+						da = append(da, time.Since(t0))
+					}
+					syscall.Sync()
+					w1 := df149Written()
+					for range 50 {
+						for range k {
+							d.WriteAt(pick(4096), int64(rng.IntN(span))<<12)
+						}
+						t0 := time.Now()
+						mustOK(t, d.Flush())
+						db = append(db, time.Since(t0))
+					}
+					syscall.Sync() // what is still in memory belongs to the arm before
+					w2 := df149Written()
+					wa, wb = wa+w1-w0, wb+w2-w1
+				}
+				tag := fmt.Sprintf(", %d blocks of %d", k, span)
+				df149Pct("commit per flush"+tag, da)
+				df149Pct("session flush"+tag, db)
+				fmt.Printf("%-46s %.1f against %.1f\n", "  bytes written per dirty byte", float64(wa)/float64(len(da)*k*4096), float64(wb)/float64(len(db)*k*4096))
+			}
+		}
+		ga, _ := s.VolumeGenerations(va)
+		gb, _ := s.VolumeGenerations(vb)
+		fmt.Printf("generations left: %d against %d; %+v\n", len(ga), len(gb), d.Stats())
+		mustOK(t, d.Close())
+	case "seq": // run with -test.cpuprofile
+		s, err := OpenStore(filepath.Join(dir, "store"))
+		mustOK(t, err)
+		defer s.Close()
+		r, err := s.VolumeCreate(1<<30, VolumeGeometry{})
+		mustOK(t, err)
+		d, err := s.VolumeOpenSession(r.Volume, 0, [16]byte{1})
+		mustOK(t, err)
+		t0 := time.Now()
+		for off := int64(0); off < 1<<30; off += 1 << 20 {
+			_, err := d.WriteAt(pick(1<<20), off)
+			mustOK(t, err)
+		}
+		mustOK(t, d.Close())
+		fmt.Printf("1 GiB in 1 MiB writes and a publication: %v, %+v\n", time.Since(t0), d.Stats())
+	}
+}

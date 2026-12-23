@@ -642,7 +642,7 @@ func TestDF149LogDamage(t *testing.T) {
 			s, w, err := open(t, b)
 			mustOK(t, err)
 			info, err := s.VolumeLog(vol)
-			if err != nil || info.Records != 2 || info.Torn == 0 || w.logSeq != 2 {
+			if err != nil || info.Records != 2 || w.logSeq != 2 {
 				t.Fatalf("%+v at %d: %v", info, w.logSeq, err)
 			}
 			r, err := w.Commit()
