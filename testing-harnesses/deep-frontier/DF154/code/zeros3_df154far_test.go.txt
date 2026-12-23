@@ -1,0 +1,81 @@
+//go:build df154lab
+// needs candidate
+
+package main
+
+// TestDF154Far: per version of a kept store that lives in a stack, the 64 KiB blocks of the base a 1 MiB range of it touches (mean over the
+// content), and of its top segment the copies that leave the running diagonal by more than 64 KiB, by length.
+import (
+	"fmt"
+	"os"
+	"sort"
+	"testing"
+)
+
+func TestDF154Far(t *testing.T) {
+	if os.Getenv("DF154_FAR") == "" {
+		t.Skip()
+	}
+	s, err := openStoreWith(os.Getenv("DF154_FAR"), true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	var out []string
+	mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error {
+		sha, _ := decodeHexSHA256(lm.man.ObjectSHA256)
+		r, _ := s.authLoad(sha)
+		if r == nil || r.Form != authFormDelta {
+			return nil
+		}
+		b, err := s.authRecordBlob(r)
+		mustOK(t, err)
+		if string(b[:4]) != hsMagic {
+			return nil
+		}
+		h, err := hsOpenStack(hsBytes(b), int64(len(b)))
+		mustOK(t, err)
+		ops, err := h.compose(0)
+		mustOK(t, err)
+		blocks := map[[2]int64]bool{}
+		for _, o := range ops {
+			if o.Base < 0 {
+				continue
+			}
+			for x := int64(0); x < o.N; x += 4096 {
+				blocks[[2]int64{(o.TPos + x) >> 20, (o.Off + x) >> 16}] = true
+			}
+		}
+		ops, err = (&hsStack{seg: h.seg[len(h.seg)-1:]}).compose(0)
+		mustOK(t, err)
+		var diag int64
+		n := map[string]int{}
+		by := map[string]int64{}
+		for _, o := range ops {
+			if o.Base < 0 {
+				continue
+			}
+			d := o.Off - o.TPos
+			if x := d - diag; x > 64<<10 || x < -64<<10 {
+				k := "far >=4K"
+				for _, l := range []int64{32, 64, 128, 256, 512, 1024, 4096} {
+					if o.N < l {
+						k = fmt.Sprintf("far <%d", l)
+						break
+					}
+				}
+				n[k]++
+				by[k] += o.N
+				if o.N >= 4096 {
+					diag = d
+				}
+			} else {
+				diag = d
+			}
+		}
+		out = append(out, fmt.Sprintf("%s segs %d copies %d blocks per MiB %.1f top %v bytes %v", lm.key, len(h.seg), len(ops), float64(len(blocks))/float64(h.seg[len(h.seg)-1].self.Size>>20), n, by))
+		return nil
+	}))
+	sort.Strings(out)
+	for _, x := range out {
+		fmt.Println(x)
+	}
+}

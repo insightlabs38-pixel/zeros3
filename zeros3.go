@@ -134064,7 +134064,12 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 		tr.ns = time.Since(t0).Nanoseconds()
 		tr.ops = ops
 		if k == 0 && j.stack && tr.err == nil {
-			tr.seg = g.stackSegment(rgPair{v, j.bases[0]}, ops, len(tr.blob))
+			c, at := &hsOps{}, int64(0)
+			for _, o := range ops {
+				c.match(o, target[at:at+o.N])
+				at += o.N
+			}
+			tr.seg = g.stackSegment(rgPair{v, j.bases[0]}, c, len(tr.blob))
 		}
 	})
 	if err := ctx.Err(); err != nil {
@@ -134702,7 +134707,7 @@ func (g *rgGraph) windowedOpts(ctx context.Context, m *authMigrator, v int32, ca
 				var es *hsOps
 				if wp.Ops = nil; loc == g.pol.Locality[0] && stack {
 					es = &hsOps{}
-					wp.Ops = es.note
+					wp.Ops = es.match
 				}
 				t0 := time.Now()
 				_, err := dwDcoreWEncode(w, tgt, nd.size, base, un.size, idx, wp)
@@ -134713,7 +134718,7 @@ func (g *rgGraph) windowedOpts(ctx context.Context, m *authMigrator, v int32, ca
 					continue
 				}
 				if es != nil {
-					g.noteStackEdge(rgPair{v, u}, g.stackSegment(rgPair{v, u}, es.ops, len(w.b)))
+					g.noteStackEdge(rgPair{v, u}, g.stackSegment(rgPair{v, u}, es, len(w.b)))
 				}
 				ends := w.finish()
 				o, err := g.deltaOpt(nd, w.b, ends, []int32{u}, loc, true, comp, nil)
@@ -140263,6 +140268,10 @@ const (
 	hsMaxDecoded = 64 << 20 // decoded column bytes of an envelope, so what a reader keeps is bounded
 	hsMaxHeader  = 4 << 20
 	hsMaxFrames  = 1 << 16 // a longer content composes longer frames
+
+	hsFar      = 64 << 10 // a copy this far off the last ones reads another chunk
+	hsFarCopy  = 128      // the shortest worth that
+	hsMainCopy = 4 << 10
 )
 
 var errStack = fmt.Errorf("%w: edit stack", errDelta)
@@ -140621,6 +140630,8 @@ type hsOps struct {
 	ops []dwDcoreOp
 	at  int64
 	lit int64 // literal bytes held
+	// match: how far the source is ahead of the target in the last copy, and in the last long one
+	diag, main int64
 }
 
 func (c *hsOps) add(o dwDcoreOp) {
@@ -140642,11 +140653,22 @@ func (c *hsOps) add(o dwDcoreOp) {
 	}
 }
 
-// note is add until the edits are too many to be a segment.
-func (c *hsOps) note(o dwDcoreOp) {
-	if c.lit <= hsPlanEdit && len(c.ops) <= hsPlanEdit/8 {
-		c.add(o)
+// match adds a match of the content's bytes data until the edits are too many to be a segment. A short copy from far off is stated as
+// literals: it saves a few bytes once, but every version above would fetch and decode one more chunk of the base for it, and such
+// places add up along a path.
+func (c *hsOps) match(o dwDcoreOp, data []byte) {
+	if c.lit > hsPlanEdit || len(c.ops) > hsPlanEdit/8 {
+		c.lit = hsPlanEdit + 1
+		return
 	}
+	if d := o.Off - c.at; o.Base >= 0 {
+		if o.N < hsFarCopy && max(d-c.diag, c.diag-d) > hsFar && max(d-c.main, c.main-d) > hsFar {
+			o = dwDcoreOp{N: o.N, Base: -1, Lit: data}
+		} else if c.diag = d; o.N >= hsMainCopy {
+			c.main = d
+		}
+	}
+	c.add(o)
 }
 
 // newStack opens a record whose envelope is an edit stack: like a member of a joint block, a delta body with composed frames.
@@ -140880,17 +140902,11 @@ func (g *rgGraph) stackEdgeKey(p rgPair) [32]byte {
 }
 
 // stackSegment states the matches of a tried pair as a segment, or as one byte when that is of no use: limit is what the pair's own delta takes.
-func (g *rgGraph) stackSegment(p rgPair, ops []dwDcoreOp, limit int) []byte {
-	var lit int64
-	for _, o := range ops {
-		if o.Base < 0 {
-			lit += o.N
-		}
-	}
-	if nd, un := g.nodes[p.child], g.nodes[p.parent]; lit <= hsPlanEdit && len(ops) > 0 {
+func (g *rgGraph) stackSegment(p rgPair, c *hsOps, limit int) []byte {
+	if nd, un := g.nodes[p.child], g.nodes[p.parent]; c.lit <= hsPlanEdit && len(c.ops) > 0 {
 		parent, self := xdBaseRef{un.sha, un.size}, xdBaseRef{nd.sha, nd.size}
-		if x := hsEncode(parent, self, ops, func(b []byte) (byte, []byte) { return jhPack(b, true) }); x != nil && len(x) <= limit {
-			return hsEncode(parent, self, ops, func(b []byte) (byte, []byte) { return jhPack(b, false) })
+		if x := hsEncode(parent, self, c.ops, func(b []byte) (byte, []byte) { return jhPack(b, true) }); x != nil && len(x) <= limit {
+			return hsEncode(parent, self, c.ops, func(b []byte) (byte, []byte) { return jhPack(b, false) })
 		}
 	}
 	return []byte{0}
@@ -151791,8 +151807,8 @@ type dwDcoreWParams struct {
 	// encode that completes records them, later ones (other bases, other localities) read them instead of
 	// hashing the target again. Frames depend only on the target's bytes and Window.
 	Sums *dwDcoreWSums
-	// Ops, when set, is handed every matched operation in target order; literals are valid during the call only.
-	Ops func(dwDcoreOp)
+	// Ops, when set, is handed every matched operation in target order with the target bytes it makes, valid during the call only.
+	Ops func(o dwDcoreOp, data []byte)
 }
 
 // dwDcoreWSums are a target's frame digests and whole digest at one frame size (dwDcoreWParams.Sums).
@@ -152467,7 +152483,7 @@ func dwDcoreWEncode(dst io.Writer, target io.ReaderAt, tsize int64, base io.Read
 					st.CopyBytes += j.cp
 					st.BaseReadBytes += j.rd
 					for _, o := range j.ops {
-						wp.Ops(o)
+						wp.Ops(o, j.buf[o.TPos:o.TPos+o.N])
 					}
 				}
 			}
