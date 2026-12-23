@@ -167294,6 +167294,7 @@ var (
 	volFoldFactor  = 2               // fold when the tree rewrite costs at most this many times the row bytes
 	volExtentBytes = 64 << 10        // most bytes of a written extent; at most one block: every block is a chunk of its own
 	volNodeRows    = 256             // rows a node above the leaf level may hold before it is split into children
+	volFoldParts   = 4               // a full overlay folds this part of its rows, the one that touches the fewest leaves
 	volPatchDiv    = 4               // a changed node is stored as a patch up to this part of its full size (0: never)
 	volShrinkDiv   = 4               // an extent's rest is stored again once at most this part of its chunk is mapped (0: never)
 	volAuditNodes  = 2048            // map nodes the live graph's rotation reads per mark (at least one full turn in 8 marks below 8 times this)
@@ -168381,14 +168382,16 @@ func (s *Store) volLoad(ref volRef, h *packHandles) ([]byte, error) {
 }
 
 // volNode returns a node with its content, a patch's laid over its base.
-func (s *Store) volNode(ref volRef, geo volGeo) (*volNode, error) {
+func (s *Store) volNode(ref volRef, geo volGeo) (*volNode, error) { return s.volNodeH(ref, geo, nil) }
+
+func (s *Store) volNodeH(ref volRef, geo volGeo, h *packHandles) (*volNode, error) {
 	if v, ok := s.vols.cache.get(ref.sum); ok && v.node != nil {
 		if v.node.level != int(ref.level) || v.node.geo != geo {
 			return nil, fmt.Errorf("%w: level or geometry", errVolumeNode)
 		}
 		return v.node, nil
 	}
-	b, err := s.volLoad(ref, nil)
+	b, err := s.volLoad(ref, h)
 	if err != nil {
 		return nil, err
 	}
@@ -168397,7 +168400,7 @@ func (s *Store) volNode(ref volRef, geo volGeo) (*volNode, error) {
 		return nil, err
 	}
 	if n.base.n > 0 {
-		base, err := s.volNode(n.base, geo)
+		base, err := s.volNodeH(n.base, geo, h)
 		if err == nil {
 			err = n.onto(base)
 		}
@@ -168915,36 +168918,105 @@ type volTreeEdit struct {
 	s    *Store
 	geo  volGeo
 	sink *volSink
+	hmu  sync.Mutex
+	h    []*packHandles // idle handles of warm's workers, open until the edit ends
+
+	warmed bool // the nodes under the present one are in the cache
+}
+
+// volWarmRows bounds the rows, and so the nodes, that one warm call is for.
+const volWarmRows = 512
+
+func (t *volTreeEdit) close() {
+	for _, h := range t.h {
+		h.close()
+	}
+	t.h = nil
+}
+
+// warm brings the nodes below the children ks, whose rows are given, into the cache: a level at a time, in parallel
+// and through descriptors that stay open. apply finds them there; what it does not find it reads itself.
+func (t *volTreeEdit) warm(ks []volWarm) {
+	for len(ks) > 1 {
+		nodes := make([]*volNode, len(ks))
+		parallelForState(len(ks), maintWorkers(), 8, func() *packHandles {
+			t.hmu.Lock()
+			defer t.hmu.Unlock()
+			if n := len(t.h); n > 0 {
+				h := t.h[n-1]
+				t.h = t.h[:n-1]
+				return h
+			}
+			return &packHandles{}
+		}, func(h *packHandles) {
+			t.hmu.Lock()
+			t.h = append(t.h, h)
+			t.hmu.Unlock()
+		}, func(h *packHandles, i int) { nodes[i], _ = t.s.volNodeH(ks[i].ref, t.geo, h) })
+		var below []volWarm
+		for i, n := range nodes {
+			if n != nil {
+				below = t.touched(below, n.kids, n.level, ks[i].base, ks[i].rows)
+			}
+		}
+		ks = below
+	}
+}
+
+type volWarm struct {
+	ref  volRef
+	base uint64
+	rows []volRow
+}
+
+// touched appends the children (of a node of the level at base) that the rows change only in part.
+func (t *volTreeEdit) touched(out []volWarm, kids []volKid, level int, base uint64, rows []volRow) []volWarm {
+	if level == 0 {
+		return out
+	}
+	cs := t.geo.span(level - 1)
+	for _, k := range kids {
+		b0 := base + uint64(k.slot)*cs
+		for len(rows) > 0 && rows[0].end() <= b0 {
+			rows = rows[1:]
+		}
+		if len(rows) == 0 {
+			break
+		}
+		if r := &rows[0]; r.start < b0+cs && !(r.start <= b0 && r.end() >= b0+cs) {
+			out = append(out, volWarm{k.ref, b0, rows})
+		}
+	}
+	return out
 }
 
 // store emits n, which holds its content, and returns its reference with counts. old, when set, is the node it
-// replaces at ref: if the difference to old's full node is small, only that is stored.
-func (t *volTreeEdit) store(n, old *volNode, ref volRef) (volChild, error) {
+// replaces at ref, and d the rows that make old's rows n's: a small difference to old's full node is stored alone.
+func (t *volTreeEdit) store(n, old *volNode, ref volRef, d []volRow) (volChild, error) {
 	n.geo = t.geo
-	b := n.encode()
 	if old != nil && old.leaf == n.leaf && old.level == n.level && volPatchDiv > 0 {
-		full := old
 		if old.base.n > 0 {
 			ref = old.base
-			var err error
-			if full, err = t.s.volNode(ref, t.geo); err != nil {
-				return volChild{}, err
-			}
 		}
 		p := &volNode{geo: t.geo, level: n.level, leaf: n.leaf, rows: n.rows, kids: n.kids, base: ref}
 		if n.leaf {
-			p.dRows = volRowsDiff(full.rows, n.rows)
+			p.dRows = volMerge(old.dRows, d)
 		} else {
-			p.dKids = volKidsDiff(full.kids, n.kids)
+			full, err := t.s.volNode(ref, t.geo)
+			if err != nil {
+				return volChild{}, err
+			}
+			if p.dKids = volKidsDiff(full.kids, n.kids); len(p.dKids) == 0 { // back to the full node
+				d, z := full.counts()
+				return volChild{ref, d, z}, nil
+			}
 		}
-		if len(p.dRows)+len(p.dKids) == 0 { // back to the full node
-			d, z := full.counts()
-			return volChild{ref, d, z}, nil
-		}
-		if pb := p.encode(); len(pb)*volPatchDiv <= len(b) {
-			n, b = p, pb
+		// Sizes in entries: they are nearly equal and far longer than the headers.
+		if (len(p.dRows)+len(p.dKids)+1)*volPatchDiv <= len(n.rows)+len(n.kids) {
+			n = p
 		}
 	}
+	b := n.encode()
 	c := volChild{ref: volRef{sum: sha256.Sum256(b), n: uint32(len(b)), level: uint8(n.level)}}
 	c.data, c.zero = n.counts()
 	if len(b) > cdcMaxChunkSize {
@@ -168955,40 +169027,6 @@ func (t *volTreeEdit) store(n, old *volNode, ref volRef) (volChild, error) {
 	}
 	t.s.vols.cache.put(c.ref.sum, volCached{node: n})
 	return c, nil
-}
-
-// volRowsDiff returns the rows that turn the allocated rows of base into those of rows when laid over them.
-func volRowsDiff(base, rows []volRow) (d []volRow) {
-	at := uint64(0) // everything before it is settled
-	i, j := 0, 0
-	for i < len(base) || j < len(rows) {
-		for i < len(base) && base[i].end() <= at {
-			i++
-		}
-		for j < len(rows) && rows[j].end() <= at {
-			j++
-		}
-		// The states from at on: of each list the row that holds at, or a hole up to its next row.
-		state := func(rs []volRow, k int) volRow {
-			if k == len(rs) {
-				return volRow{start: at, n: math.MaxUint64 - at}
-			}
-			if rs[k].start > at {
-				return volRow{start: at, n: rs[k].start - at}
-			}
-			return rs[k].part(at, rs[k].end())
-		}
-		a, b := state(base, i), state(rows, j)
-		end := min(a.end(), b.end())
-		if end == math.MaxUint64 {
-			break
-		}
-		if x, y := a.part(at, end), b.part(at, end); x != y {
-			d = volAppendRow(d, y)
-		}
-		at = end
-	}
-	return d
 }
 
 // apply returns the node of the level at base after the sorted rows, which all touch the node, given its present
@@ -169010,7 +169048,8 @@ func (t *volTreeEdit) apply(c volChild, level int, base uint64, rows []volRow) (
 		}
 	}
 	if len(rows) == 1 && rows[0].n == span && rows[0].kind == volZero {
-		return t.store(&volNode{level: level, leaf: true, rows: []volRow{{n: span, kind: volZero}}}, old, c.ref)
+		all := []volRow{{n: span, kind: volZero}}
+		return t.store(&volNode{level: level, leaf: true, rows: all}, old, c.ref, all)
 	}
 	if n.leaf {
 		rel := make([]volRow, len(rows))
@@ -169018,7 +169057,11 @@ func (t *volTreeEdit) apply(c volChild, level int, base uint64, rows []volRow) (
 			r.start -= base
 			rel[i] = r
 		}
-		now, err := t.shrink(volAllocated(volMerge(n.rows, rel)), n.rows, span)
+		now := volAllocated(volMerge(n.rows, rel))
+		again, err := t.shrink(now, n.rows, span)
+		if len(again) > 0 {
+			now, rel = volMerge(now, again), volMerge(rel, again)
+		}
 		if err != nil || len(now) == 0 {
 			return volChild{}, err
 		}
@@ -169026,7 +169069,7 @@ func (t *volTreeEdit) apply(c volChild, level int, base uint64, rows []volRow) (
 			return c, nil
 		}
 		if level == 0 || len(now) <= volNodeRows {
-			return t.store(&volNode{level: level, leaf: true, rows: now}, old, c.ref)
+			return t.store(&volNode{level: level, leaf: true, rows: now}, old, c.ref, rel)
 		}
 		c, n, rows = volChild{}, &volNode{level: level}, now // split it: its children take the rows
 		for i := range rows {
@@ -169045,6 +169088,11 @@ func (t *volTreeEdit) apply(c volChild, level int, base uint64, rows []volRow) (
 		for _, k := range n.kids {
 			kids[k.slot] = k.volChild
 		}
+	}
+	if !t.warmed && len(rows) <= volWarmRows {
+		t.warmed = true
+		defer func() { t.warmed = false }()
+		t.warm(t.touched(nil, n.kids, n.level, base, rows))
 	}
 	from := base // a row may reach into several slots
 	for lo := 0; lo < len(rows); {
@@ -169085,14 +169133,14 @@ func (t *volTreeEdit) apply(c volChild, level int, base uint64, rows []volRow) (
 	case old != nil && !old.leaf && slices.Equal(now.kids, old.kids):
 		return c, nil
 	}
-	return t.store(now, old, c.ref)
+	return t.store(now, old, c.ref, nil)
 }
 
 // lift returns c as a node of the level: c itself, or c under single-child nodes.
 func (t *volTreeEdit) lift(c volChild, level int) (volChild, error) {
 	for int(c.ref.level) < level {
 		var err error
-		if c, err = t.store(&volNode{level: int(c.ref.level) + 1, kids: []volKid{{0, c}}}, nil, volRef{}); err != nil {
+		if c, err = t.store(&volNode{level: int(c.ref.level) + 1, kids: []volKid{{0, c}}}, nil, volRef{}, nil); err != nil {
 			return c, err
 		}
 	}
@@ -169101,10 +169149,11 @@ func (t *volTreeEdit) lift(c volChild, level int) (volChild, error) {
 
 // shrink stores the rest of an extent again, as extents of its own, when an edit of a node leaves at most one part in
 // volShrinkDiv of it mapped: otherwise one block could keep a whole extent. That is paid at most once per extent, for
-// less than was just overwritten. An extent that reaches out of the node is left alone; VolumeCompact sees them all.
+// less than was just overwritten. It returns the rows that map the new extents. An extent that reaches out of the node
+// is left alone; VolumeCompact sees them all.
 func (t *volTreeEdit) shrink(rows, old []volRow, span uint64) ([]volRow, error) {
 	if volShrinkDiv <= 0 {
-		return rows, nil
+		return nil, nil
 	}
 	var left map[[32]byte]uint64
 	for i := range rows {
@@ -169116,7 +169165,7 @@ func (t *volTreeEdit) shrink(rows, old []volRow, span uint64) ([]volRow, error) 
 		}
 	}
 	if left == nil {
-		return rows, nil
+		return nil, nil
 	}
 	had := map[[32]byte]uint64{}
 	for i := range old {
@@ -169154,7 +169203,7 @@ func (t *volTreeEdit) shrink(rows, old []volRow, span uint64) ([]volRow, error) 
 		t.sink.st.Restored += int64(r.n)
 		again = append(again, r)
 	}
-	return volMerge(rows, again), nil
+	return again, nil
 }
 
 // edit applies the sorted rows to the tree c and returns the new tree at its least height.
@@ -169192,7 +169241,7 @@ func (t *volTreeEdit) edit(c volChild, rows []volRow) (volChild, error) {
 				level--
 			}
 			if level < n.level {
-				return t.store(&volNode{level: level, leaf: true, rows: n.rows}, nil, volRef{})
+				return t.store(&volNode{level: level, leaf: true, rows: n.rows}, nil, volRef{}, nil)
 			}
 			break
 		}
@@ -169221,7 +169270,9 @@ type VolumeWriter struct {
 	dirty    map[uint64][]byte
 	size     int64
 	free     [][]byte
-	keep     bool // store every staged block again, also where the volume holds the same bytes, and fold (VolumeCompact)
+	freeExts [][]byte // buffers of volExtentBytes for assembling extents
+	usedExts [][]byte // those the sink holds until it is flushed
+	keep     bool     // store every staged block again, also where the volume holds the same bytes, and fold (VolumeCompact)
 	st       VolumeCommitStats
 	last     VolumeCommitStats
 	broken   error
@@ -169337,7 +169388,7 @@ func (w *VolumeWriter) Close() error {
 	if len(w.pend) > 0 || w.folded {
 		w.s.maintTouch() // stored blocks nothing names
 	}
-	w.dirty, w.pend, w.free = nil, nil, nil
+	w.dirty, w.pend, w.free, w.freeExts, w.usedExts = nil, nil, nil, nil, nil
 	return nil
 }
 
@@ -169611,26 +169662,38 @@ func (w *VolumeWriter) stage(k *volSink) ([][]byte, error) {
 		lo = hi
 	}
 	rows, bufs := make([]volRow, 0, len(exts)), make([][]byte, 0, len(order))
-	const window = 128 // extents assembled at a time
-	data, scratch := make([][]byte, window), make([][]byte, window)
-	sums := make([][32]byte, window)
+	const window, joined = 512, 32 // extents hashed at a time, and how many of these are assembled from several blocks
+	data, sums := make([][]byte, window), make([][32]byte, window)
 	for len(exts) > 0 {
-		part := exts[:min(window, len(exts))]
+		part, m := exts[:min(window, len(exts))], 0
+		for i, x := range part {
+			if m == joined {
+				part = part[:i]
+				break
+			}
+			if data[i] = nil; x.hi > x.lo+1 {
+				m++
+				if n := len(w.freeExts); n > 0 {
+					data[i], w.freeExts = w.freeExts[n-1], w.freeExts[:n-1]
+				} else {
+					data[i] = make([]byte, 0, most<<geo.blockLog)
+				}
+				w.usedExts = append(w.usedExts, data[i])
+			}
+		}
 		exts = exts[len(part):]
-		parallelFor(len(part), maintWorkers(), 4, func(i int) {
+		parallelFor(len(part), maintWorkers(), max(1, 32*len(part)/(len(part)+15*m)/4), func(i int) {
 			x := part[i]
 			if zero[x.lo] {
 				return
 			}
-			if data[i] = w.dirty[order[x.lo]]; x.hi > x.lo+1 {
-				b := scratch[i][:0]
-				if k.pack == nil { // the sink keeps the bytes until it is flushed
-					b = make([]byte, 0, (x.hi-x.lo)<<geo.blockLog)
-				}
+			if b := data[i]; b == nil {
+				data[i] = w.dirty[order[x.lo]]
+			} else {
 				for j := x.lo; j < x.hi; j++ {
 					b = append(b, w.dirty[order[j]]...)
 				}
-				data[i], scratch[i] = b, b
+				data[i] = b
 			}
 			sums[i] = sha256.Sum256(data[i])
 		})
@@ -169643,6 +169706,9 @@ func (w *VolumeWriter) stage(k *volSink) ([][]byte, error) {
 				}
 			}
 			rows = volAppendRow(rows, r)
+		}
+		if k.pack != nil { // a pack has copied them
+			w.freeExts, w.usedExts = append(w.freeExts, w.usedExts...), w.usedExts[:0]
 		}
 	}
 	for _, b := range order {
@@ -169706,19 +169772,40 @@ func (w *VolumeWriter) dropUnchanged(order []uint64) ([]uint64, error) {
 	return order, nil
 }
 
-// fold applies the runs and pend to the working tree.
-func (w *VolumeWriter) fold(k *volSink) error {
+// fold applies the runs and pend to the working tree, all rows or one in parts of them: a full overlay is folded a
+// part at a time, so that no commit pays for thousands of leaves at once, and first where rows lie closest together.
+// The other rows are pend afterwards.
+func (w *VolumeWriter) fold(k *volSink, parts int) error {
 	rows := []volRow(nil)
 	for _, run := range w.view.runs {
 		rows = volMerge(rows, run)
 	}
 	rows = volMerge(rows, w.pend)
+	rest := []volRow(nil)
+	if n := len(rows) / max(parts, 1); parts > 1 && n > 0 {
+		best, least := 0, math.MaxInt
+		for lo := 0; lo+n <= len(rows); lo += n {
+			leaves, at := 0, uint64(math.MaxUint64)
+			for i := lo; i < lo+n; i++ {
+				if l := rows[i].start >> w.view.geo.fanLog; l != at {
+					at = l
+					leaves++
+				}
+			}
+			if leaves < least {
+				best, least = lo, leaves
+			}
+		}
+		rest = slices.Concat(rows[:best], rows[best+n:])
+		rows = rows[best : best+n]
+	}
 	t := &volTreeEdit{s: w.s, geo: w.view.geo, sink: k}
+	defer t.close()
 	c, err := t.edit(w.view.tree, rows)
 	if err != nil {
 		return err
 	}
-	w.view.tree, w.view.runs, w.refs, w.pend = c, nil, nil, nil
+	w.view.tree, w.view.runs, w.refs, w.pend = c, nil, nil, rest
 	w.folded, w.viewSize = true, w.size
 	return nil
 }
@@ -169738,7 +169825,7 @@ func (w *VolumeWriter) flush() (err error) {
 		return err
 	}
 	if len(w.pend) > volPendingRows {
-		if err := w.fold(k); err != nil {
+		if err := w.fold(k, 1); err != nil {
 			return err
 		}
 	}
@@ -169766,6 +169853,10 @@ func (w *VolumeWriter) flush() (err error) {
 func (w *VolumeWriter) recycle(bufs [][]byte) {
 	limit := int(min(volStageBytes, 4<<20) >> w.view.geo.blockLog)
 	w.free = append(w.free, bufs[:min(len(bufs), max(0, limit-len(w.free)))]...)
+	if n := min(len(w.usedExts), max(0, 4<<20/max(volExtentBytes, 1)-len(w.freeExts))); n > 0 {
+		w.freeExts = append(w.freeExts, w.usedExts[:n]...)
+	}
+	w.usedExts = nil
 }
 
 // foldNow decides whether a commit with these overlay rows (all runs and pend) rewrites the tree.
@@ -169830,6 +169921,12 @@ func (w *VolumeWriter) Commit() (r *VolumeRoot, err error) {
 		counts = append(counts, len(run))
 	}
 	fold := w.keep || w.foldNow(rows)
+	if fold && !w.keep && w.size >= w.viewSize && rows > volOverlayRows && rows < 2*volOverlayRows {
+		if err := w.fold(k, volFoldParts); err != nil {
+			return nil, err
+		}
+		fold, counts = false, counts[:0]
+	}
 	if !fold && len(w.pend) > 0 {
 		run, i := w.pend, len(w.view.runs)
 		for i > 0 && len(w.view.runs[i-1]) <= 2*len(run) {
@@ -169851,7 +169948,7 @@ func (w *VolumeWriter) Commit() (r *VolumeRoot, err error) {
 		}
 	}
 	if fold {
-		if err := w.fold(k); err != nil {
+		if err := w.fold(k, 1); err != nil {
 			return nil, err
 		}
 		counts = nil
