@@ -30,6 +30,14 @@
   "rss_mib": 202,
   "disk_mib": 5
  },
+ "FuzzDF140Decoders": {
+  "s": 0,
+  "rss_mib": 17
+ },
+ "FuzzDF141SetFile": {
+  "s": 0,
+  "rss_mib": 17
+ },
  "FuzzDF14OrdinalFile": {
   "s": 0.01,
   "cpu": 0.01,
@@ -3404,6 +3412,297 @@
   "cpu": 0.02,
   "rss_mib": 109,
   "disk_mib": 19
+ },
+ "TestDF140DamageFailsClosed": {
+  "s": 0.79,
+  "cpu": 0.5,
+  "rss_mib": 87
+ },
+ "TestDF140FeatureFence": {
+  "s": 0.02,
+  "cpu": 0.01,
+  "rss_mib": 19
+ },
+ "TestDF140GraphFollowsVolumes": {
+  "s": 0.47,
+  "cpu": 0.29,
+  "rss_mib": 68
+ },
+ "TestDF140ImportExport": {
+  "s": 0.28,
+  "cpu": 0.3,
+  "rss_mib": 103
+ },
+ "TestDF140ManagedBackupCarriesVolumes": {
+  "s": 0.47,
+  "cpu": 0.35,
+  "rss_mib": 90
+ },
+ "TestDF140ReclaimIsExact": {
+  "s": 0.06,
+  "cpu": 0.04,
+  "rss_mib": 25
+ },
+ "TestDF140RunFitsAChunk": {
+  "s": 0.55,
+  "cpu": 0.51,
+  "rss_mib": 139
+ },
+ "TestDF140ShrinkExpandReadsZeros": {
+  "s": 0.12,
+  "cpu": 0.05,
+  "rss_mib": 31
+ },
+ "TestDF140SnapshotViewExport": {
+  "s": 0.24,
+  "cpu": 0.15,
+  "rss_mib": 51
+ },
+ "TestDF140TreeCanonical": {
+  "s": 0.05,
+  "cpu": 0.03,
+  "rss_mib": 24
+ },
+ "TestDF140VolumeBundle": {
+  "s": 0.73,
+  "cpu": 0.79,
+  "rss_mib": 128
+ },
+ "TestDF140VolumeCrashCuts": {
+  "s": 0.26,
+  "cpu": 0.12,
+  "rss_mib": 43
+ },
+ "TestDF140VolumeLifetimeRules": {
+  "s": 0.05,
+  "cpu": 0.02,
+  "rss_mib": 22
+ },
+ "TestDF141DomainRepairAndReplacement": {
+  "s": 0.31,
+  "cpu": 0.18,
+  "rss_mib": 32
+ },
+ "TestDF141DomainsRebuild": {
+  "s": 0.32,
+  "cpu": 0.2,
+  "rss_mib": 35
+ },
+ "TestDF141FullDisk": {
+  "s": 0.12,
+  "cpu": 0.08,
+  "rss_mib": 30
+ },
+ "TestDF141Geometry": {
+  "s": 0,
+  "rss_mib": 17
+ },
+ "TestDF141KeepsWhatIsNotCovered": {
+  "s": 0.8,
+  "cpu": 0.44,
+  "rss_mib": 34
+ },
+ "TestDF141Lifecycle": {
+  "s": 0.53,
+  "cpu": 0.35,
+  "rss_mib": 35
+ },
+ "TestDF141LocalRepair": {
+  "s": 0.48,
+  "cpu": 0.39,
+  "rss_mib": 33
+ },
+ "TestDF141LocalToDomains": {
+  "s": 0.22,
+  "cpu": 0.15,
+  "rss_mib": 31
+ },
+ "TestDF141LongColumns": {
+  "s": 0.12,
+  "cpu": 0.08,
+  "rss_mib": 29
+ },
+ "TestDF141Refusals": {
+  "s": 0.26,
+  "cpu": 0.16,
+  "rss_mib": 32
+ },
+ "TestDF141RemoteAndBackup": {
+  "s": 0.68,
+  "cpu": 0.49,
+  "rss_mib": 76
+ },
+ "TestDF142CancelCrash": {
+  "s": 0.11,
+  "cpu": 0.09,
+  "rss_mib": 38
+ },
+ "TestDF142ConcurrentMoves": {
+  "s": 0.2,
+  "cpu": 0.27,
+  "rss_mib": 42
+ },
+ "TestDF142MoveExact": {
+  "s": 0.31,
+  "cpu": 0.22,
+  "rss_mib": 45
+ },
+ "TestDF142OneWriterProcess": {
+  "s": 0.14,
+  "cpu": 0.09,
+  "rss_mib": 23
+ },
+ "TestDF142PackProofCoversEveryByte": {
+  "s": 0.44,
+  "cpu": 0.39,
+  "rss_mib": 31
+ },
+ "TestDF142PrepareAndSealUnderWrites": {
+  "s": 0.27,
+  "cpu": 0.19,
+  "rss_mib": 44
+ },
+ "TestDF142PreparedCopyIsProven": {
+  "s": 0.21,
+  "cpu": 0.15,
+  "rss_mib": 50
+ },
+ "TestDF142RefusedSources": {
+  "s": 0.17,
+  "cpu": 0.14,
+  "rss_mib": 39
+ },
+ "TestDF142RemoteStoreRefused": {
+  "s": 0.24,
+  "cpu": 0.19,
+  "rss_mib": 57
+ },
+ "TestDF142SupersededOwnerOffload": {
+  "s": 0.63,
+  "cpu": 0.47,
+  "rss_mib": 86
+ },
+ "TestDF142TakeoverDuringOffload": {
+  "s": 0.42,
+  "cpu": 0.28,
+  "rss_mib": 51
+ },
+ "TestDF142UnmanagedCopyOffload": {
+  "s": 0.43,
+  "cpu": 0.3,
+  "rss_mib": 61
+ },
+ "TestDF142WriterChild": {
+  "s": 0,
+  "rss_mib": 17
+ },
+ "TestDF143AppendAcrossHandoff": {
+  "s": 0.08,
+  "cpu": 0.07,
+  "rss_mib": 28
+ },
+ "TestDF143AppendBesideVolumes": {
+  "s": 0.31,
+  "cpu": 0.3,
+  "rss_mib": 89
+ },
+ "TestDF143AppendBodyModes": {
+  "s": 0.57,
+  "cpu": 0.24,
+  "rss_mib": 61
+ },
+ "TestDF143AppendClient": {
+  "s": 0.08,
+  "cpu": 0.07,
+  "rss_mib": 27
+ },
+ "TestDF143AppendDuringMaintenance": {
+  "s": 0.29,
+  "cpu": 0.36,
+  "rss_mib": 50
+ },
+ "TestDF143AppendKeepsNoHistoryRow": {
+  "s": 0.05,
+  "cpu": 0.04,
+  "rss_mib": 25
+ },
+ "TestDF143AppendKilled": {
+  "s": 0.09,
+  "cpu": 0.05,
+  "rss_mib": 27
+ },
+ "TestDF143AppendRaceOneWinner": {
+  "s": 0.06,
+  "cpu": 0.06,
+  "rss_mib": 27
+ },
+ "TestDF143AppendRefusals": {
+  "s": 0.02,
+  "cpu": 0.02,
+  "rss_mib": 23
+ },
+ "TestDF143AppendRetiredBase": {
+  "s": 0.66,
+  "cpu": 0.74,
+  "rss_mib": 99
+ },
+ "TestDF143AppendRetryIdentity": {
+  "s": 0.03,
+  "cpu": 0.03,
+  "rss_mib": 26
+ },
+ "TestDF143AppendSnapshotMaintenanceReopen": {
+  "s": 0.47,
+  "cpu": 0.36,
+  "rss_mib": 42
+ },
+ "TestDF143AppendUnderProtection": {
+  "s": 0.33,
+  "cpu": 0.24,
+  "rss_mib": 40
+ },
+ "TestDF143BoundarySearch": {
+  "s": 0.07,
+  "cpu": 0.07,
+  "rss_mib": 20
+ },
+ "TestDF143HandoffCarriesLocalProtection": {
+  "s": 0.24,
+  "cpu": 0.17,
+  "rss_mib": 37
+ },
+ "TestDF143HandoffCarriesVolumes": {
+  "s": 0.46,
+  "cpu": 0.39,
+  "rss_mib": 124
+ },
+ "TestDF143HandoffRefusesDomainProtection": {
+  "s": 0.35,
+  "cpu": 0.21,
+  "rss_mib": 37
+ },
+ "TestDF143HelperProcess": {
+  "s": 0,
+  "rss_mib": 17
+ },
+ "TestDF143MergeBounds": {
+  "s": 0,
+  "rss_mib": 17
+ },
+ "TestDF143NativePath": {
+  "s": 0.02,
+  "cpu": 0.02,
+  "rss_mib": 22
+ },
+ "TestDF143ProtectionRebuildsVolumes": {
+  "s": 0.28,
+  "cpu": 0.23,
+  "rss_mib": 108
+ },
+ "TestDF143StreamSegmentsRetentionSnapshot": {
+  "s": 0.56,
+  "cpu": 0.4,
+  "rss_mib": 35
  },
  "TestDF14Alternatives": {
   "s": 0,

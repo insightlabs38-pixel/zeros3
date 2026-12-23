@@ -1,0 +1,14 @@
+# scripts/validate.sh fast on 99ccead94df135360cafa5a5930c5359343d6b5c (engine blob 3d05fc612d4e227357a8d0bd4158ee6c2b34d80a)
+== fast: running (log /tmp/claude-0/s/774424558196/scratchpad/gate/fast.log)
+== fast: FAIL rc=2 (33s) -- last lines of /tmp/claude-0/s/774424558196/scratchpad/gate/fast.log:
+PASS: Source map in ../zeros3.go -- all 65 entries point at their claimed lines
+PASS: Test map in ../zeros3_test.go -- all 40 entries point at their claimed lines
+t1run: 362 of 3022 tests have no recorded cost (more than 10%): -fast would run an unbounded selection; refresh the cost file with a full -update-costs run, or pass -max-unknown -1
+== summary
+  FAIL  33s  fast
+== FAILED stages: fast
+fast exit 1 35 s
+
+# t1run -mode normal -fresh -tests <61 of this group's 72 new tests> -add-costs (existing entries, threshold and strictness unchanged; none of the 61 costs over 1 s, so fast selects the same tests)
+t1run normal (subset, non-strict): 61 selected of 3022, 61 fresh, 0 reused: 61 pass; 0 unexpected skips, 0 failing; build 0.1s wall 6.0s (test wall 17s, cpu 13s = 53% of 4 jobs, idle slots 0s, peak rss 248 MiB, scratch 15 MiB) bin=2fa33907f0ac id=ed195ffc run=20261223T031031Z-b8bf23617ff4
+note: 61 cost entries added to /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (existing entries unchanged)

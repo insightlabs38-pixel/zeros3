@@ -6,4 +6,5 @@
   DF136_DF137_DF138_DF139_INTEGRATED, all leases released), engine blob 93e4d6b121baf1c85a95bea369802a5ec3e09c7c. No recovery was needed.
 - Merged, each READY on that pin with its lease released: DF140 53daaaab, DF141 aad13001, DF142 1beb62bf.
 - Combined candidate frozen: engine blob 3d05fc612d4e227357a8d0bd4158ee6c2b34d80a. Focused receipts: raw/integration.txt.
-- Open: scripts/validate.sh fast, then scripts/validate.sh authority, once each; then publication to research/next.
+- Open: scripts/validate.sh fast (its first start refused: 362 of 3022 tests without a recorded cost, over 10%; 61 of the new tests are now registered),
+  then scripts/validate.sh authority; then publication to research/next.
