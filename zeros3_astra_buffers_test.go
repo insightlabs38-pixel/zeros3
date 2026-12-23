@@ -7,6 +7,35 @@ import (
 )
 
 func TestAstraLongScratch(t *testing.T) {
+	// A frame can extend a nominal 1 MiB window. Extra capacity is
+	// optional. Track the reservation across growth and repeated close.
+	df127Idle(t)
+	var windows authScratch
+	windows.put(make([]byte, 1536<<10))
+	for _, busy := range []bool{true, false} {
+		r := &authObjReader{ctx: new(authCtx), x: new(authLong), win: authLongFree}
+		if busy {
+			authLongHeld.Add(authLongBudget)
+		}
+		b := windows.output(r, 1200<<10)
+		if busy {
+			authLongHeld.Add(-authLongBudget)
+			if len(b) != 1200<<10 || r.held != 0 {
+				t.Fatal("loan above budget")
+			}
+		} else {
+			if len(b) != 1536<<10 || r.held != 1<<20 || authLongHeld.Load() != r.held {
+				t.Fatal("loan not charged")
+			}
+			if !r.coverWindows(2<<20) || r.held != 2<<20 || authLongHeld.Load() != r.held {
+				t.Fatal("growth double charged")
+			}
+		}
+		r.buf = b
+		r.close()
+		r.close()
+		df127Idle(t)
+	}
 	var sizes authScratch
 	for _, n := range []int{128 << 10, 256 << 10, 200 << 10, 240 << 10} {
 		sizes.put(bytes.Repeat([]byte{1}, n))

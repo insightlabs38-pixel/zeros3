@@ -145,21 +145,21 @@ import (
 //    88676    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    89556    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //   109639    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   123806    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   132392    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   133489    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   134628    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   136065    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   137302    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   138757    Verified decoded-window cache (B9)
-//   141548    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   142893    Windowed and estimated similarity deltas (extracted dcore)
-//   145573    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   153759    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   160031    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   162252    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   165918    CLI dispatch, HTTP server/startup, and main
-//   186602    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   123825    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   132411    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   133508    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   134647    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   136084    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   137321    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   138776    Verified decoded-window cache (B9)
+//   141567    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   142912    Windowed and estimated similarity deltas (extracted dcore)
+//   145592    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   153778    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   160050    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   162271    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   165937    CLI dispatch, HTTP server/startup, and main
+//   186621    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -116106,13 +116106,36 @@ func (r *authObjReader) piece(buf *[]byte, off int64) int {
 			return int(n)
 		}
 		authLongFreeBuf(buf)
-		// A range can cut a different final piece on every request.
-		// Stay within the window budget and avoid taking a much larger
-		// buffer for a short tail. An oversized frame still gets its n.
-		limit := min(max(n, r.win, authLongFree), 2*n)
-		*buf = authLongBufs.borrow(n, limit)
+		*buf = authLongBufs.output(r, n)
 	}
 	return int(n)
+}
+
+// A partial frame can reach past the nominal window. Reuse the
+// smallest fit up to twice the requested bytes, charging any extra
+// capacity above the free allowance before assigning it to the reader.
+// Exact allocations still work when all additional budget is busy.
+func (p *authScratch) output(r *authObjReader, n int64) []byte {
+	b := p.borrow(n, 2*n)
+	if size := int64(len(b)); size > n && !r.coverWindows(size) {
+		p.put(b)
+		return make([]byte, n)
+	}
+	return b
+}
+
+// coverWindows reserves both sides of the reader's double buffer. A
+// later growth step credits capacity already reserved for an earlier loan.
+func (r *authObjReader) coverWindows(size int64) bool {
+	k := 2*(size-authLongFree) - r.held
+	if k <= 0 {
+		return true
+	}
+	if !reserveBudget(&authLongHeld, k, authLongBudget) {
+		return false
+	}
+	r.held += k
+	return true
 }
 
 func authLongFreeBuf(buf *[]byte) {
@@ -116127,12 +116150,8 @@ func (r *authObjReader) window(off int64) int64 {
 	if r.win == 0 && r.end-off < authLongFree { // a short range: base programs its parts share are decoded once
 		next = r.end - off + 1
 	}
-	if next > r.win && next > authLongFree {
-		if k := 2*(next-authLongFree) - r.held; reserveBudget(&authLongHeld, k, authLongBudget) {
-			r.held += k
-		} else {
-			next = r.win
-		}
+	if next > r.win && !r.coverWindows(next) {
+		next = r.win
 	}
 	r.win = next
 	return r.x.end(r.body, off, next) - off
