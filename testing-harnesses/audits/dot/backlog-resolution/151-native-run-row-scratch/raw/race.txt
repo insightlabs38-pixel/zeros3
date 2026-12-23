@@ -1,0 +1,31 @@
+=== RUN   TestBacklogLocator151
+=== RUN   TestBacklogLocator151/mapped
+    zeros3_backlog_locator151_test.go:143: rep=0 legacy=true reads=160000 ns/op=1495 B/op=64.00 allocs/op=1.000
+    zeros3_backlog_locator151_test.go:143: rep=0 legacy=false reads=160000 ns/op=2164 B/op=15.96 allocs/op=0.249
+    zeros3_backlog_locator151_test.go:143: rep=1 legacy=false reads=160000 ns/op=7129 B/op=15.90 allocs/op=0.248
+    zeros3_backlog_locator151_test.go:143: rep=1 legacy=true reads=160000 ns/op=1802 B/op=64.00 allocs/op=1.000
+    zeros3_backlog_locator151_test.go:143: rep=2 legacy=true reads=160000 ns/op=1612 B/op=64.00 allocs/op=1.000
+    zeros3_backlog_locator151_test.go:143: rep=2 legacy=false reads=160000 ns/op=2028 B/op=15.94 allocs/op=0.249
+    zeros3_backlog_locator151_test.go:143: rep=3 legacy=false reads=160000 ns/op=1910 B/op=16.02 allocs/op=0.250
+    zeros3_backlog_locator151_test.go:143: rep=3 legacy=true reads=160000 ns/op=1589 B/op=64.00 allocs/op=1.000
+    zeros3_backlog_locator151_test.go:143: rep=4 legacy=true reads=160000 ns/op=5541 B/op=64.00 allocs/op=1.000
+    zeros3_backlog_locator151_test.go:143: rep=4 legacy=false reads=160000 ns/op=2132 B/op=16.05 allocs/op=0.251
+    zeros3_backlog_locator151_test.go:143: rep=5 legacy=false reads=160000 ns/op=2023 B/op=16.09 allocs/op=0.251
+    zeros3_backlog_locator151_test.go:143: rep=5 legacy=true reads=160000 ns/op=1676 B/op=64.00 allocs/op=1.000
+=== RUN   TestBacklogLocator151/pread
+    zeros3_backlog_locator151_test.go:143: rep=0 legacy=true reads=160000 ns/op=2966 B/op=64.00 allocs/op=1.000
+    zeros3_backlog_locator151_test.go:143: rep=0 legacy=false reads=160000 ns/op=10365 B/op=15.83 allocs/op=0.247
+    zeros3_backlog_locator151_test.go:143: rep=1 legacy=false reads=160000 ns/op=3798 B/op=16.16 allocs/op=0.252
+    zeros3_backlog_locator151_test.go:143: rep=1 legacy=true reads=160000 ns/op=6302 B/op=64.00 allocs/op=1.000
+    zeros3_backlog_locator151_test.go:143: rep=2 legacy=true reads=160000 ns/op=3042 B/op=64.00 allocs/op=1.000
+    zeros3_backlog_locator151_test.go:143: rep=2 legacy=false reads=160000 ns/op=3157 B/op=15.97 allocs/op=0.250
+    zeros3_backlog_locator151_test.go:143: rep=3 legacy=false reads=160000 ns/op=3429 B/op=16.02 allocs/op=0.250
+    zeros3_backlog_locator151_test.go:143: rep=3 legacy=true reads=160000 ns/op=7377 B/op=64.00 allocs/op=1.000
+    zeros3_backlog_locator151_test.go:143: rep=4 legacy=true reads=160000 ns/op=2510 B/op=64.00 allocs/op=1.000
+    zeros3_backlog_locator151_test.go:143: rep=4 legacy=false reads=160000 ns/op=3125 B/op=16.04 allocs/op=0.251
+    zeros3_backlog_locator151_test.go:143: rep=5 legacy=false reads=160000 ns/op=3099 B/op=15.96 allocs/op=0.249
+    zeros3_backlog_locator151_test.go:143: rep=5 legacy=true reads=160000 ns/op=6392 B/op=64.00 allocs/op=1.000
+--- PASS: TestBacklogLocator151 (22.50s)
+    --- PASS: TestBacklogLocator151/mapped (7.22s)
+    --- PASS: TestBacklogLocator151/pread (11.72s)
+PASS

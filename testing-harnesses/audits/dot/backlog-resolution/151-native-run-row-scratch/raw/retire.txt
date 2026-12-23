@@ -1,0 +1,159 @@
+=== RUN   TestBacklogLocator151
+=== RUN   TestBacklogLocator151/mapped
+    zeros3_backlog_locator151_test.go:143: rep=0 legacy=true reads=160000 ns/op=180 B/op=64.00 allocs/op=1.000
+    zeros3_backlog_locator151_test.go:143: rep=0 legacy=false reads=160000 ns/op=171 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_locator151_test.go:143: rep=1 legacy=false reads=160000 ns/op=173 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_locator151_test.go:143: rep=1 legacy=true reads=160000 ns/op=158 B/op=64.00 allocs/op=1.000
+    zeros3_backlog_locator151_test.go:143: rep=2 legacy=true reads=160000 ns/op=167 B/op=64.00 allocs/op=1.000
+    zeros3_backlog_locator151_test.go:143: rep=2 legacy=false reads=160000 ns/op=156 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_locator151_test.go:143: rep=3 legacy=false reads=160000 ns/op=201 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_locator151_test.go:143: rep=3 legacy=true reads=160000 ns/op=222 B/op=64.00 allocs/op=1.000
+    zeros3_backlog_locator151_test.go:143: rep=4 legacy=true reads=160000 ns/op=188 B/op=64.00 allocs/op=1.000
+    zeros3_backlog_locator151_test.go:143: rep=4 legacy=false reads=160000 ns/op=171 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_locator151_test.go:143: rep=5 legacy=false reads=160000 ns/op=164 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_locator151_test.go:143: rep=5 legacy=true reads=160000 ns/op=162 B/op=64.00 allocs/op=1.000
+=== RUN   TestBacklogLocator151/pread
+    zeros3_backlog_locator151_test.go:143: rep=0 legacy=true reads=160000 ns/op=623 B/op=64.00 allocs/op=1.000
+    zeros3_backlog_locator151_test.go:143: rep=0 legacy=false reads=160000 ns/op=872 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_locator151_test.go:143: rep=1 legacy=false reads=160000 ns/op=622 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_locator151_test.go:143: rep=1 legacy=true reads=160000 ns/op=4743 B/op=64.00 allocs/op=1.000
+    zeros3_backlog_locator151_test.go:143: rep=2 legacy=true reads=160000 ns/op=663 B/op=64.00 allocs/op=1.000
+    zeros3_backlog_locator151_test.go:143: rep=2 legacy=false reads=160000 ns/op=540 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_locator151_test.go:143: rep=3 legacy=false reads=160000 ns/op=519 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_locator151_test.go:143: rep=3 legacy=true reads=160000 ns/op=832 B/op=64.00 allocs/op=1.000
+    zeros3_backlog_locator151_test.go:143: rep=4 legacy=true reads=160000 ns/op=644 B/op=64.00 allocs/op=1.000
+    zeros3_backlog_locator151_test.go:143: rep=4 legacy=false reads=160000 ns/op=723 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_locator151_test.go:143: rep=5 legacy=false reads=160000 ns/op=631 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_locator151_test.go:143: rep=5 legacy=true reads=160000 ns/op=744 B/op=64.00 allocs/op=1.000
+--- PASS: TestBacklogLocator151 (3.35s)
+    --- PASS: TestBacklogLocator151/mapped (0.52s)
+    --- PASS: TestBacklogLocator151/pread (2.34s)
+=== RUN   TestBacklogLookup146
+=== RUN   TestBacklogLookup146/all-positive
+    zeros3_backlog_lookup146_test.go:242: rep=0 legacy=true queries=160000 found_sum=849462996365 ns/op=426 B/op=81.46 allocs/op=1.273
+    zeros3_backlog_lookup146_test.go:242: rep=0 legacy=false queries=160000 found_sum=849462996365 ns/op=443 B/op=81.46 allocs/op=1.273
+    zeros3_backlog_lookup146_test.go:242: rep=1 legacy=false queries=160000 found_sum=849462996365 ns/op=2794 B/op=81.46 allocs/op=1.273
+    zeros3_backlog_lookup146_test.go:242: rep=1 legacy=true queries=160000 found_sum=849462996365 ns/op=679 B/op=81.46 allocs/op=1.273
+    zeros3_backlog_lookup146_test.go:242: rep=2 legacy=true queries=160000 found_sum=849462996365 ns/op=498 B/op=81.46 allocs/op=1.273
+    zeros3_backlog_lookup146_test.go:242: rep=2 legacy=false queries=160000 found_sum=849462996365 ns/op=511 B/op=81.46 allocs/op=1.273
+    zeros3_backlog_lookup146_test.go:242: rep=3 legacy=false queries=160000 found_sum=849462996365 ns/op=460 B/op=81.46 allocs/op=1.273
+    zeros3_backlog_lookup146_test.go:242: rep=3 legacy=true queries=160000 found_sum=849462996365 ns/op=540 B/op=81.46 allocs/op=1.273
+    zeros3_backlog_lookup146_test.go:242: rep=4 legacy=true queries=160000 found_sum=849462996365 ns/op=604 B/op=81.46 allocs/op=1.273
+    zeros3_backlog_lookup146_test.go:242: rep=4 legacy=false queries=160000 found_sum=849462996365 ns/op=472 B/op=81.46 allocs/op=1.273
+    zeros3_backlog_lookup146_test.go:242: rep=5 legacy=false queries=160000 found_sum=849462996365 ns/op=467 B/op=81.46 allocs/op=1.273
+    zeros3_backlog_lookup146_test.go:242: rep=5 legacy=true queries=160000 found_sum=849462996365 ns/op=463 B/op=81.46 allocs/op=1.273
+=== RUN   TestBacklogLookup146/mixed
+    zeros3_backlog_lookup146_test.go:242: rep=0 legacy=true queries=160000 found_sum=424730698182 ns/op=335 B/op=40.73 allocs/op=0.636
+    zeros3_backlog_lookup146_test.go:242: rep=0 legacy=false queries=160000 found_sum=424730698182 ns/op=268 B/op=40.73 allocs/op=0.636
+    zeros3_backlog_lookup146_test.go:242: rep=1 legacy=false queries=160000 found_sum=424730698182 ns/op=289 B/op=40.73 allocs/op=0.636
+    zeros3_backlog_lookup146_test.go:242: rep=1 legacy=true queries=160000 found_sum=424730698182 ns/op=600 B/op=40.73 allocs/op=0.636
+    zeros3_backlog_lookup146_test.go:242: rep=2 legacy=true queries=160000 found_sum=424730698182 ns/op=242 B/op=40.73 allocs/op=0.636
+    zeros3_backlog_lookup146_test.go:242: rep=2 legacy=false queries=160000 found_sum=424730698182 ns/op=282 B/op=40.73 allocs/op=0.636
+    zeros3_backlog_lookup146_test.go:242: rep=3 legacy=false queries=160000 found_sum=424730698182 ns/op=251 B/op=40.73 allocs/op=0.636
+    zeros3_backlog_lookup146_test.go:242: rep=3 legacy=true queries=160000 found_sum=424730698182 ns/op=248 B/op=40.73 allocs/op=0.636
+    zeros3_backlog_lookup146_test.go:242: rep=4 legacy=true queries=160000 found_sum=424730698182 ns/op=262 B/op=40.73 allocs/op=0.636
+    zeros3_backlog_lookup146_test.go:242: rep=4 legacy=false queries=160000 found_sum=424730698182 ns/op=265 B/op=40.73 allocs/op=0.636
+    zeros3_backlog_lookup146_test.go:242: rep=5 legacy=false queries=160000 found_sum=424730698182 ns/op=261 B/op=40.73 allocs/op=0.636
+    zeros3_backlog_lookup146_test.go:242: rep=5 legacy=true queries=160000 found_sum=424730698182 ns/op=249 B/op=40.73 allocs/op=0.636
+=== RUN   TestBacklogLookup146/negative
+    zeros3_backlog_lookup146_test.go:242: rep=0 legacy=true queries=160000 found_sum=0 ns/op=71 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=0 legacy=false queries=160000 found_sum=0 ns/op=76 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=1 legacy=false queries=160000 found_sum=0 ns/op=76 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=1 legacy=true queries=160000 found_sum=0 ns/op=70 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=2 legacy=true queries=160000 found_sum=0 ns/op=69 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=2 legacy=false queries=160000 found_sum=0 ns/op=70 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=3 legacy=false queries=160000 found_sum=0 ns/op=68 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=3 legacy=true queries=160000 found_sum=0 ns/op=67 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=4 legacy=true queries=160000 found_sum=0 ns/op=71 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=4 legacy=false queries=160000 found_sum=0 ns/op=97 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=5 legacy=false queries=160000 found_sum=0 ns/op=72 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=5 legacy=true queries=160000 found_sum=0 ns/op=83 B/op=0.00 allocs/op=0.000
+=== RUN   TestBacklogLookup146/retired-hot
+    zeros3_backlog_lookup146_test.go:242: rep=0 legacy=true queries=160000 found_sum=418929770635 ns/op=672 B/op=34.91 allocs/op=0.545
+    zeros3_backlog_lookup146_test.go:242: rep=0 legacy=false queries=160000 found_sum=418929770635 ns/op=588 B/op=34.91 allocs/op=0.545
+    zeros3_backlog_lookup146_test.go:242: rep=1 legacy=false queries=160000 found_sum=418929770635 ns/op=495 B/op=34.91 allocs/op=0.545
+    zeros3_backlog_lookup146_test.go:242: rep=1 legacy=true queries=160000 found_sum=418929770635 ns/op=677 B/op=34.91 allocs/op=0.545
+    zeros3_backlog_lookup146_test.go:242: rep=2 legacy=true queries=160000 found_sum=418929770635 ns/op=525 B/op=34.91 allocs/op=0.545
+    zeros3_backlog_lookup146_test.go:242: rep=2 legacy=false queries=160000 found_sum=418929770635 ns/op=504 B/op=34.91 allocs/op=0.545
+    zeros3_backlog_lookup146_test.go:242: rep=3 legacy=false queries=160000 found_sum=418929770635 ns/op=608 B/op=34.91 allocs/op=0.545
+    zeros3_backlog_lookup146_test.go:242: rep=3 legacy=true queries=160000 found_sum=418929770635 ns/op=608 B/op=34.91 allocs/op=0.545
+    zeros3_backlog_lookup146_test.go:242: rep=4 legacy=true queries=160000 found_sum=418929770635 ns/op=952 B/op=34.91 allocs/op=0.545
+    zeros3_backlog_lookup146_test.go:242: rep=4 legacy=false queries=160000 found_sum=418929770635 ns/op=449 B/op=34.91 allocs/op=0.545
+    zeros3_backlog_lookup146_test.go:242: rep=5 legacy=false queries=160000 found_sum=418929770635 ns/op=610 B/op=34.91 allocs/op=0.545
+    zeros3_backlog_lookup146_test.go:242: rep=5 legacy=true queries=160000 found_sum=418929770635 ns/op=462 B/op=34.91 allocs/op=0.545
+=== RUN   TestBacklogLookup146/derived-fallback
+    zeros3_backlog_lookup146_test.go:242: rep=0 legacy=true queries=160000 found_sum=849462996365 ns/op=510 B/op=34.91 allocs/op=0.545
+    zeros3_backlog_lookup146_test.go:242: rep=0 legacy=false queries=160000 found_sum=849462996365 ns/op=578 B/op=34.91 allocs/op=0.545
+    zeros3_backlog_lookup146_test.go:242: rep=1 legacy=false queries=160000 found_sum=849462996365 ns/op=545 B/op=34.91 allocs/op=0.545
+    zeros3_backlog_lookup146_test.go:242: rep=1 legacy=true queries=160000 found_sum=849462996365 ns/op=530 B/op=34.91 allocs/op=0.545
+    zeros3_backlog_lookup146_test.go:242: rep=2 legacy=true queries=160000 found_sum=849462996365 ns/op=3774 B/op=34.91 allocs/op=0.545
+    zeros3_backlog_lookup146_test.go:242: rep=2 legacy=false queries=160000 found_sum=849462996365 ns/op=624 B/op=34.91 allocs/op=0.545
+    zeros3_backlog_lookup146_test.go:242: rep=3 legacy=false queries=160000 found_sum=849462996365 ns/op=448 B/op=34.91 allocs/op=0.545
+    zeros3_backlog_lookup146_test.go:242: rep=3 legacy=true queries=160000 found_sum=849462996365 ns/op=433 B/op=34.91 allocs/op=0.545
+    zeros3_backlog_lookup146_test.go:242: rep=4 legacy=true queries=160000 found_sum=849462996365 ns/op=508 B/op=34.91 allocs/op=0.545
+    zeros3_backlog_lookup146_test.go:242: rep=4 legacy=false queries=160000 found_sum=849462996365 ns/op=467 B/op=34.91 allocs/op=0.545
+    zeros3_backlog_lookup146_test.go:242: rep=5 legacy=false queries=160000 found_sum=849462996365 ns/op=454 B/op=34.91 allocs/op=0.545
+    zeros3_backlog_lookup146_test.go:242: rep=5 legacy=true queries=160000 found_sum=849462996365 ns/op=528 B/op=34.91 allocs/op=0.545
+=== RUN   TestBacklogLookup146/resident-positive
+    zeros3_backlog_lookup146_test.go:242: rep=0 legacy=true queries=160000 found_sum=849462996365 ns/op=315 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=0 legacy=false queries=160000 found_sum=849462996365 ns/op=290 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=1 legacy=false queries=160000 found_sum=849462996365 ns/op=279 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=1 legacy=true queries=160000 found_sum=849462996365 ns/op=244 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=2 legacy=true queries=160000 found_sum=849462996365 ns/op=240 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=2 legacy=false queries=160000 found_sum=849462996365 ns/op=234 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=3 legacy=false queries=160000 found_sum=849462996365 ns/op=264 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=3 legacy=true queries=160000 found_sum=849462996365 ns/op=239 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=4 legacy=true queries=160000 found_sum=849462996365 ns/op=213 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=4 legacy=false queries=160000 found_sum=849462996365 ns/op=255 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=5 legacy=false queries=160000 found_sum=849462996365 ns/op=327 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=5 legacy=true queries=160000 found_sum=849462996365 ns/op=319 B/op=0.00 allocs/op=0.000
+=== RUN   TestBacklogLookup146/resident-mixed
+    zeros3_backlog_lookup146_test.go:242: rep=0 legacy=true queries=160000 found_sum=424730698182 ns/op=277 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=0 legacy=false queries=160000 found_sum=424730698182 ns/op=299 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=1 legacy=false queries=160000 found_sum=424730698182 ns/op=246 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=1 legacy=true queries=160000 found_sum=424730698182 ns/op=240 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=2 legacy=true queries=160000 found_sum=424730698182 ns/op=244 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=2 legacy=false queries=160000 found_sum=424730698182 ns/op=400 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=3 legacy=false queries=160000 found_sum=424730698182 ns/op=246 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=3 legacy=true queries=160000 found_sum=424730698182 ns/op=207 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=4 legacy=true queries=160000 found_sum=424730698182 ns/op=2354 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=4 legacy=false queries=160000 found_sum=424730698182 ns/op=325 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=5 legacy=false queries=160000 found_sum=424730698182 ns/op=221 B/op=0.00 allocs/op=0.000
+    zeros3_backlog_lookup146_test.go:242: rep=5 legacy=true queries=160000 found_sum=424730698182 ns/op=222 B/op=0.00 allocs/op=0.000
+=== RUN   TestBacklogLookup146/same-run-rebound
+    zeros3_backlog_lookup146_test.go:242: rep=0 legacy=true queries=160000 found_sum=738923149139 ns/op=323 B/op=46.55 allocs/op=0.727
+    zeros3_backlog_lookup146_test.go:242: rep=0 legacy=false queries=160000 found_sum=738923149139 ns/op=287 B/op=46.55 allocs/op=0.727
+    zeros3_backlog_lookup146_test.go:242: rep=1 legacy=false queries=160000 found_sum=738923149139 ns/op=396 B/op=46.55 allocs/op=0.727
+    zeros3_backlog_lookup146_test.go:242: rep=1 legacy=true queries=160000 found_sum=738923149139 ns/op=367 B/op=46.55 allocs/op=0.727
+    zeros3_backlog_lookup146_test.go:242: rep=2 legacy=true queries=160000 found_sum=738923149139 ns/op=294 B/op=46.55 allocs/op=0.727
+    zeros3_backlog_lookup146_test.go:242: rep=2 legacy=false queries=160000 found_sum=738923149139 ns/op=425 B/op=46.55 allocs/op=0.727
+    zeros3_backlog_lookup146_test.go:242: rep=3 legacy=false queries=160000 found_sum=738923149139 ns/op=308 B/op=46.55 allocs/op=0.727
+    zeros3_backlog_lookup146_test.go:242: rep=3 legacy=true queries=160000 found_sum=738923149139 ns/op=305 B/op=46.55 allocs/op=0.727
+    zeros3_backlog_lookup146_test.go:242: rep=4 legacy=true queries=160000 found_sum=738923149139 ns/op=299 B/op=46.55 allocs/op=0.727
+    zeros3_backlog_lookup146_test.go:242: rep=4 legacy=false queries=160000 found_sum=738923149139 ns/op=271 B/op=46.55 allocs/op=0.727
+    zeros3_backlog_lookup146_test.go:242: rep=5 legacy=false queries=160000 found_sum=738923149139 ns/op=288 B/op=46.55 allocs/op=0.727
+    zeros3_backlog_lookup146_test.go:242: rep=5 legacy=true queries=160000 found_sum=738923149139 ns/op=281 B/op=46.55 allocs/op=0.727
+=== RUN   TestBacklogLookup146/same-run-retired
+    zeros3_backlog_lookup146_test.go:242: rep=0 legacy=true queries=160000 found_sum=744739956410 ns/op=334 B/op=46.55 allocs/op=0.727
+    zeros3_backlog_lookup146_test.go:242: rep=0 legacy=false queries=160000 found_sum=744739956410 ns/op=312 B/op=46.55 allocs/op=0.727
+    zeros3_backlog_lookup146_test.go:242: rep=1 legacy=false queries=160000 found_sum=744739956410 ns/op=304 B/op=46.55 allocs/op=0.727
+    zeros3_backlog_lookup146_test.go:242: rep=1 legacy=true queries=160000 found_sum=744739956410 ns/op=282 B/op=46.55 allocs/op=0.727
+    zeros3_backlog_lookup146_test.go:242: rep=2 legacy=true queries=160000 found_sum=744739956410 ns/op=334 B/op=46.55 allocs/op=0.727
+    zeros3_backlog_lookup146_test.go:242: rep=2 legacy=false queries=160000 found_sum=744739956410 ns/op=348 B/op=46.55 allocs/op=0.727
+    zeros3_backlog_lookup146_test.go:242: rep=3 legacy=false queries=160000 found_sum=744739956410 ns/op=246 B/op=46.55 allocs/op=0.727
+    zeros3_backlog_lookup146_test.go:242: rep=3 legacy=true queries=160000 found_sum=744739956410 ns/op=247 B/op=46.55 allocs/op=0.727
+    zeros3_backlog_lookup146_test.go:242: rep=4 legacy=true queries=160000 found_sum=744739956410 ns/op=299 B/op=46.55 allocs/op=0.727
+    zeros3_backlog_lookup146_test.go:242: rep=4 legacy=false queries=160000 found_sum=744739956410 ns/op=275 B/op=46.55 allocs/op=0.727
+    zeros3_backlog_lookup146_test.go:242: rep=5 legacy=false queries=160000 found_sum=744739956410 ns/op=310 B/op=46.55 allocs/op=0.727
+    zeros3_backlog_lookup146_test.go:242: rep=5 legacy=true queries=160000 found_sum=744739956410 ns/op=252 B/op=46.55 allocs/op=0.727
+--- PASS: TestBacklogLookup146 (10.21s)
+    --- PASS: TestBacklogLookup146/all-positive (1.58s)
+    --- PASS: TestBacklogLookup146/mixed (0.75s)
+    --- PASS: TestBacklogLookup146/negative (0.27s)
+    --- PASS: TestBacklogLookup146/retired-hot (1.89s)
+    --- PASS: TestBacklogLookup146/derived-fallback (1.73s)
+    --- PASS: TestBacklogLookup146/resident-positive (0.70s)
+    --- PASS: TestBacklogLookup146/resident-mixed (1.09s)
+    --- PASS: TestBacklogLookup146/same-run-rebound (0.86s)
+    --- PASS: TestBacklogLookup146/same-run-retired (0.74s)
+PASS
