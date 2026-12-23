@@ -1,0 +1,19 @@
+=== RUN   TestBacklogGrouped140
+=== RUN   TestBacklogGrouped140/1
+    zeros3_backlog_grouped140_test.go:241: workers=1 ingestCPU=56.985ms wall=56.332693ms
+    zeros3_backlog_grouped140_test.go:250: frames=3001 physical_raw=1404260 frameSHA=7b39f6df5119f2ef5e98fc7cb90517fb28426fb6e856a6b0edd27426cf7fd4e4
+    zeros3_backlog_grouped140_test.go:271: whole_deflate_bytes=459206
+    zeros3_backlog_grouped140_test.go:273: target=16384 groups=3001 blocks=86 raw=1404260 pack=464307 directory=3096 total=467403 encodeCPU=142.801ms encodeWall=141.656592ms verifyCPU=14.315ms verifyWall=13.748846ms selected_blocks_CPU=1.685ms selectedWall=1.687176ms selected_encoded=171037 rawSHA=f7525a82f9c81c097245c24f1264327b5cfb135baa38267f08d8750af82a718c
+    zeros3_backlog_grouped140_test.go:273: target=65536 groups=3001 blocks=22 raw=1404260 pack=432637 directory=899 total=433536 encodeCPU=139.763ms encodeWall=138.597541ms verifyCPU=16.197ms verifyWall=13.4467ms selected_blocks_CPU=4.386ms selectedWall=4.340089ms selected_encoded=632160 rawSHA=f7525a82f9c81c097245c24f1264327b5cfb135baa38267f08d8750af82a718c
+    zeros3_backlog_grouped140_test.go:273: target=131072 groups=3001 blocks=11 raw=1404260 pack=426946 directory=493 total=427439 encodeCPU=143.898ms encodeWall=142.631252ms verifyCPU=6.906ms verifyWall=6.886051ms selected_blocks_CPU=8.405ms selectedWall=8.334316ms selected_encoded=1250077 rawSHA=f7525a82f9c81c097245c24f1264327b5cfb135baa38267f08d8750af82a718c
+=== RUN   TestBacklogGrouped140/16
+    zeros3_backlog_grouped140_test.go:241: workers=16 ingestCPU=61.739ms wall=34.626666ms
+    zeros3_backlog_grouped140_test.go:250: frames=3001 physical_raw=1131748 frameSHA=b03f12e6ec6091ee553b67c3b22a8e94564551cca9448d9d6608edffa362c8a3
+    zeros3_backlog_grouped140_test.go:271: whole_deflate_bytes=338449
+    zeros3_backlog_grouped140_test.go:273: target=16384 groups=872 blocks=77 raw=1131748 pack=346446 directory=2781 total=349227 encodeCPU=121.042ms encodeWall=120.204903ms verifyCPU=8.529ms verifyWall=7.486927ms selected_blocks_CPU=2.613ms selectedWall=1.979016ms selected_encoded=140000 rawSHA=74aed50c39c9e1b1a121dfd2a413bd40fdb024389d811fbf2ba8f395b2168e81
+    zeros3_backlog_grouped140_test.go:273: target=65536 groups=872 blocks=18 raw=1131748 pack=318657 directory=734 total=319391 encodeCPU=118.669ms encodeWall=117.666733ms verifyCPU=5.851ms verifyWall=5.855155ms selected_blocks_CPU=4.385ms selectedWall=4.358096ms selected_encoded=566853 rawSHA=74aed50c39c9e1b1a121dfd2a413bd40fdb024389d811fbf2ba8f395b2168e81
+    zeros3_backlog_grouped140_test.go:273: target=131072 groups=872 blocks=9 raw=1131748 pack=312970 directory=412 total=313382 encodeCPU=131.496ms encodeWall=130.582873ms verifyCPU=9.296ms verifyWall=9.282947ms selected_blocks_CPU=7.758ms selectedWall=7.692778ms selected_encoded=1124185 rawSHA=74aed50c39c9e1b1a121dfd2a413bd40fdb024389d811fbf2ba8f395b2168e81
+--- PASS: TestBacklogGrouped140 (1.37s)
+    --- PASS: TestBacklogGrouped140/1 (0.67s)
+    --- PASS: TestBacklogGrouped140/16 (0.53s)
+PASS
