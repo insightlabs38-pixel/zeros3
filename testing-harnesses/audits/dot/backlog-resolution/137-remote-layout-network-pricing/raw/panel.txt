@@ -1,0 +1,108 @@
+=== RUN   TestBacklogRemote137
+2026/12/22 21:27:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogRemote137/plain
+2026/12/22 21:27:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=plain key=family/v0 native_form=0
+    zeros3_backlog_remote137_test.go:220: mode=plain key=family/v1 native_form=0
+    zeros3_backlog_remote137_test.go:220: mode=plain key=family/v2 native_form=0
+2026/12/22 21:27:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 21:27:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 21:27:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=plain offload_packs=5 objects=4 bytes=1519887 verified=1519887
+2026/12/22 21:27:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=plain delay=0s key=family/v0 read=4096 wall=1.728222ms CPU=1.845ms gets=1 head=0 GETbytes=32768 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:27:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=plain delay=0s key=family/v0 read=2097152 wall=26.400764ms CPU=35.261ms gets=3 head=0 GETbytes=606208 originGET=3 originHEAD=0 peak_inflight=2
+2026/12/22 21:27:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=plain delay=0s key=family/v1 read=4096 wall=1.909601ms CPU=2.276ms gets=2 head=0 GETbytes=65536 originGET=2 originHEAD=0 peak_inflight=2
+2026/12/22 21:27:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=plain delay=0s key=family/v1 read=2097152 wall=21.229329ms CPU=27.837ms gets=3 head=0 GETbytes=868352 originGET=3 originHEAD=0 peak_inflight=2
+2026/12/22 21:27:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=plain delay=0s key=family/v2 read=4096 wall=1.367323ms CPU=1.465ms gets=1 head=0 GETbytes=32768 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:27:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=plain delay=0s key=family/v2 read=2097152 wall=25.353679ms CPU=36.02ms gets=5 head=0 GETbytes=851968 originGET=5 originHEAD=0 peak_inflight=2
+2026/12/22 21:27:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=plain delay=20ms key=family/v0 read=4096 wall=21.933004ms CPU=2.85ms gets=1 head=0 GETbytes=32768 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:27:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=plain delay=20ms key=family/v0 read=2097152 wall=41.615299ms CPU=28.273ms gets=3 head=0 GETbytes=606208 originGET=3 originHEAD=0 peak_inflight=3
+2026/12/22 21:27:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=plain delay=20ms key=family/v1 read=4096 wall=21.924411ms CPU=2.275ms gets=2 head=0 GETbytes=65536 originGET=2 originHEAD=0 peak_inflight=2
+2026/12/22 21:27:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=plain delay=20ms key=family/v1 read=2097152 wall=42.431328ms CPU=30.536ms gets=3 head=0 GETbytes=868352 originGET=3 originHEAD=0 peak_inflight=3
+2026/12/22 21:27:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=plain delay=20ms key=family/v2 read=4096 wall=21.722097ms CPU=1.767ms gets=1 head=0 GETbytes=32768 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:27:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=plain delay=20ms key=family/v2 read=2097152 wall=228.757331ms CPU=242.059ms gets=5 head=0 GETbytes=851968 originGET=5 originHEAD=0 peak_inflight=5
+=== RUN   TestBacklogRemote137/archive
+2026/12/22 21:27:49 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=archive planned=665922 applied=2 modeled={Name:global ReadWeight:0 Bytes:665922 ComponentBytes:664135 LayoutBytes:0 LayoutWriteBytes:0 MetaBytes:1787 LogicalBytes:2140970 Components:33 Cold4KUS:1536.2677333333334 Cold64KUS:2671.482933333334 SparseUS:2103.875333333334 WholeUS:11175.728000000001 Records4K:2.1666666666666665 Decoded4K:141586.625 MaxDepth:2 MeanDepth:1 MaxFanout:1 Deltas:2 LocalDeltas:2 Reps:0 Pins:1 CDC:0 Required:3 WriteBytes:664769 Objective:732398.9 SurvivorBytes:665922 Survivors:3 SurvivorPinned:0}
+    zeros3_backlog_remote137_test.go:220: mode=archive key=family/v0 native_form=3
+    zeros3_backlog_remote137_test.go:220: mode=archive key=family/v1 native_form=3
+    zeros3_backlog_remote137_test.go:220: mode=archive key=family/v2 native_form=1
+2026/12/22 21:27:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 21:27:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 21:27:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=archive offload_packs=3 objects=2 bytes=654096 verified=654096
+2026/12/22 21:27:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=archive delay=0s key=family/v0 read=4096 wall=2.355013ms CPU=2.699ms gets=3 head=0 GETbytes=73448 originGET=3 originHEAD=0 peak_inflight=1
+2026/12/22 21:27:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=archive delay=0s key=family/v0 read=2097152 wall=236.510594ms CPU=406.63ms gets=20 head=0 GETbytes=654096 originGET=20 originHEAD=0 peak_inflight=1
+2026/12/22 21:27:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=archive delay=0s key=family/v1 read=4096 wall=64.032343ms CPU=67.116ms gets=3 head=0 GETbytes=73448 originGET=3 originHEAD=0 peak_inflight=1
+2026/12/22 21:27:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=archive delay=0s key=family/v1 read=2097152 wall=110.716383ms CPU=175.313ms gets=20 head=0 GETbytes=654096 originGET=20 originHEAD=0 peak_inflight=2
+2026/12/22 21:27:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=archive delay=0s key=family/v2 read=4096 wall=3.382488ms CPU=3.46ms gets=1 head=0 GETbytes=32768 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:27:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=archive delay=0s key=family/v2 read=2097152 wall=39.370471ms CPU=62.019ms gets=13 head=0 GETbytes=606208 originGET=13 originHEAD=0 peak_inflight=2
+2026/12/22 21:27:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=archive delay=20ms key=family/v0 read=4096 wall=64.497034ms CPU=4.671ms gets=3 head=0 GETbytes=73448 originGET=3 originHEAD=0 peak_inflight=1
+2026/12/22 21:27:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=archive delay=20ms key=family/v0 read=2097152 wall=275.580166ms CPU=86.478ms gets=20 head=0 GETbytes=646888 originGET=20 originHEAD=0 peak_inflight=3
+2026/12/22 21:27:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=archive delay=20ms key=family/v1 read=4096 wall=64.492282ms CPU=4.484ms gets=3 head=0 GETbytes=73448 originGET=3 originHEAD=0 peak_inflight=1
+2026/12/22 21:27:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=archive delay=20ms key=family/v1 read=2097152 wall=261.54689ms CPU=68.341ms gets=19 head=0 GETbytes=646888 originGET=19 originHEAD=0 peak_inflight=3
+2026/12/22 21:27:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=archive delay=20ms key=family/v2 read=4096 wall=23.172691ms CPU=4.568ms gets=1 head=0 GETbytes=32768 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:27:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=archive delay=20ms key=family/v2 read=2097152 wall=186.923724ms CPU=49.329ms gets=14 head=0 GETbytes=606208 originGET=14 originHEAD=0 peak_inflight=2
+=== RUN   TestBacklogRemote137/hot
+2026/12/22 21:27:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=hot planned=688115 applied=2 modeled={Name:global ReadWeight:400 Bytes:688115 ComponentBytes:686292 LayoutBytes:0 LayoutWriteBytes:0 MetaBytes:1823 LogicalBytes:2165686 Components:34 Cold4KUS:1422.8210666666666 Cold64KUS:2359.085333333334 SparseUS:1890.9532000000002 WholeUS:11117.947999999999 Records4K:1.8333333333333333 Decoded4K:137826.625 MaxDepth:1 MeanDepth:0.6666666666666666 MaxFanout:2 Deltas:2 LocalDeltas:2 Reps:0 Pins:1 CDC:0 Required:3 WriteBytes:686962 Objective:3.359493480000001e+06 SurvivorBytes:688115 Survivors:3 SurvivorPinned:0}
+    zeros3_backlog_remote137_test.go:220: mode=hot key=family/v0 native_form=3
+    zeros3_backlog_remote137_test.go:220: mode=hot key=family/v1 native_form=3
+    zeros3_backlog_remote137_test.go:220: mode=hot key=family/v2 native_form=1
+2026/12/22 21:27:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 21:27:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/22 21:27:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=hot offload_packs=3 objects=2 bytes=677718 verified=677718
+2026/12/22 21:27:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=hot delay=0s key=family/v0 read=4096 wall=2.080759ms CPU=2.158ms gets=2 head=0 GETbytes=64302 originGET=2 originHEAD=0 peak_inflight=1
+2026/12/22 21:27:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=hot delay=0s key=family/v0 read=2097152 wall=33.828757ms CPU=59.7ms gets=20 head=0 GETbytes=677718 originGET=20 originHEAD=0 peak_inflight=1
+2026/12/22 21:27:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=hot delay=0s key=family/v1 read=4096 wall=7.387945ms CPU=7.603ms gets=3 head=0 GETbytes=64302 originGET=3 originHEAD=0 peak_inflight=1
+2026/12/22 21:27:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=hot delay=0s key=family/v1 read=2097152 wall=29.240214ms CPU=51.429ms gets=20 head=0 GETbytes=644950 originGET=20 originHEAD=0 peak_inflight=2
+2026/12/22 21:27:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=hot delay=0s key=family/v2 read=4096 wall=2.601464ms CPU=2.781ms gets=1 head=0 GETbytes=32768 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:27:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=hot delay=0s key=family/v2 read=2097152 wall=21.500237ms CPU=39.565ms gets=13 head=0 GETbytes=606208 originGET=13 originHEAD=0 peak_inflight=2
+2026/12/22 21:27:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=hot delay=20ms key=family/v0 read=4096 wall=44.21805ms CPU=4.356ms gets=2 head=0 GETbytes=64302 originGET=2 originHEAD=0 peak_inflight=1
+2026/12/22 21:27:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=hot delay=20ms key=family/v0 read=2097152 wall=256.302274ms CPU=69.053ms gets=19 head=0 GETbytes=670510 originGET=19 originHEAD=0 peak_inflight=3
+2026/12/22 21:27:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=hot delay=20ms key=family/v1 read=4096 wall=64.249891ms CPU=4.354ms gets=3 head=0 GETbytes=64302 originGET=3 originHEAD=0 peak_inflight=1
+2026/12/22 21:27:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=hot delay=20ms key=family/v1 read=2097152 wall=258.045888ms CPU=66.108ms gets=19 head=0 GETbytes=637742 originGET=19 originHEAD=0 peak_inflight=3
+2026/12/22 21:27:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=hot delay=20ms key=family/v2 read=4096 wall=22.217083ms CPU=2.291ms gets=1 head=0 GETbytes=32768 originGET=1 originHEAD=0 peak_inflight=1
+2026/12/22 21:27:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_remote137_test.go:220: mode=hot delay=20ms key=family/v2 read=2097152 wall=166.412285ms CPU=50.927ms gets=14 head=0 GETbytes=606208 originGET=14 originHEAD=0 peak_inflight=3
+--- PASS: TestBacklogRemote137 (11.20s)
+    --- PASS: TestBacklogRemote137/plain (4.38s)
+    --- PASS: TestBacklogRemote137/archive (3.59s)
+    --- PASS: TestBacklogRemote137/hot (3.20s)
+PASS
