@@ -1,5 +1,4 @@
 # Astra | Native serving and resource execution
-
 [Pin and checkpoint](STATE.md). Only zeros3.go changes production. The integrator owns qualification.
 ## Ordered streaming
 DF19 and DF125 §7 motivated retesting GET after DF127/130/131/134. The pin can launch 16 goroutines

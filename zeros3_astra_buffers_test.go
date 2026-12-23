@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"runtime"
 	"sync"
 	"testing"
 )
@@ -108,7 +109,7 @@ func TestAstraLongScratch(t *testing.T) {
 	}
 	// The caller has joined the reader before close. A second close
 	// must not publish the same buffer twice.
-	x := &authLong{kept: map[authLongKey][]byte{
+	x := &authLong{pool: new(authScratch), kept: map[authLongKey][]byte{
 		{b: new(authDeltaBody)}: make([]byte, 128<<10),
 		{b: new(authWinBody)}:   make([]byte, 128<<10),
 	}}
@@ -116,5 +117,43 @@ func TestAstraLongScratch(t *testing.T) {
 	x.close()
 	if x.kept != nil {
 		t.Fatal("closed reader retains units")
+	}
+}
+
+// Live readers share the same bank even across GC. Idle reclamation
+// is optional, so test a cold start directly instead of relying on when
+// the runtime clears weak references.
+func TestAstraScratchLifetime(t *testing.T) {
+	var source authScratchSource
+	p := source.acquire()
+	r := &authObjReader{x: &authLong{pool: p}, ctx: new(authCtx)}
+	r.buf = p.get(128 << 10)
+	r.buf[11] = 37
+	ptr := &r.buf[0]
+	runtime.GC()
+	var wg sync.WaitGroup
+	for range 8 {
+		wg.Go(func() {
+			if source.acquire() != p {
+				t.Error("lost active bank")
+			}
+		})
+	}
+	wg.Wait()
+	r.close()
+	r.close()
+	if r.buf != nil || r.spare != nil || r.x.pool != nil {
+		t.Fatal("strong reference after close")
+	}
+	b := p.get(128 << 10)
+	if &b[0] != ptr || b[11] != 0 {
+		t.Fatal("loan not cleared and reused")
+	}
+	if next := p.get(128 << 10); &next[0] == ptr {
+		t.Fatal("double release")
+	}
+	var cold authScratchSource
+	if cold.acquire() == p {
+		t.Fatal("independent sources alias")
 	}
 }

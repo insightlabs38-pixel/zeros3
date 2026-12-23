@@ -81,6 +81,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 	"uuid"
+	"weak"
 )
 
 // =============================================================================
@@ -95,70 +96,70 @@ import (
 //
 //   Lines    Subsystem
 //   -----    ---------
-//        1    Package overview, imports, constants, and shared utilities
-//      636    Content-defined chunking (CDC)
-//      913    Content-addressed chunk storage (CAS)
-//     3060    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11900    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    13225    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    14277    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    15418    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18818    Small-object segments (inline manifests, store level 11)
-//    20546    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    21320    Manifests (immutable, JSON)
-//    23064    Visibility journal (append-only, checksummed)
-//    25638    Store: format, namespace, and object CRUD
-//    26529    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    33164    Version history/restore, history pruning, ListObjectsV2
-//    33986    SigV4 authentication (header and presigned-URL)
-//    35261    Request payload checksums and S3-shaped XML error/response types
-//    35986    HTTP routing and S3 operation handlers
-//    36857    Conditional operations (PUT/GET/HEAD preconditions)
-//    37051    Append to an object: write offset, retry identity, native path (DF143)
-//    39060    CopyObject
-//    39346    Multipart upload
-//    41336    Stats and reachability scanning
-//    46073    Verify
-//    46955    Store locking and safe offline GC
-//    47303    Offline compaction (`zeros3 compact`)
-//    49078    Pack reclamation and repacking (`zeros3 repack`)
-//    51442    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    51902    Online maintenance: epochs, pins, live GC and repack (B4)
-//    56558    Optimization scheduling: dirty families, bounded slices (DF27)
-//    57217    Physical tiers: status and pack movement (`zeros3 tier`)
-//    57842    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    59106    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    63569    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    66888    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    68093    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    69101    Delta sync client, credentials, and parallel transfer
-//    73756    Bulk logical-chunk transport (v2)
-//    74697    Recursive directory sync
-//    75656    Remote replication (`zeros3 replicate`)
-//    77037    Peer-assisted corruption repair (`zeros3 repair`)
-//    78018    Namespace (prefix/bucket) replication
-//    80949    Copy-on-write namespace fork (`zeros3 fork`)
-//    81157    Snapshots and restore
-//    83717    Structural diff and inspect (introspection)
-//    84285    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
-//    86844    Portable snapshot bundles (`zeros3 bundle`)
-//    88688    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    89568    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   109651    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   123855    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   132441    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   133538    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   134677    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   136114    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   137351    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   138806    Verified decoded-window cache (B9)
-//   141597    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   142942    Windowed and estimated similarity deltas (extracted dcore)
-//   145622    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   153808    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   160080    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   162301    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   165967    CLI dispatch, HTTP server/startup, and main
+//      637    Content-defined chunking (CDC)
+//      914    Content-addressed chunk storage (CAS)
+//     3061    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    11901    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    13226    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    14278    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    15419    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18819    Small-object segments (inline manifests, store level 11)
+//    20547    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    21321    Manifests (immutable, JSON)
+//    23065    Visibility journal (append-only, checksummed)
+//    25639    Store: format, namespace, and object CRUD
+//    26530    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    33165    Version history/restore, history pruning, ListObjectsV2
+//    33987    SigV4 authentication (header and presigned-URL)
+//    35262    Request payload checksums and S3-shaped XML error/response types
+//    35987    HTTP routing and S3 operation handlers
+//    36858    Conditional operations (PUT/GET/HEAD preconditions)
+//    37052    Append to an object: write offset, retry identity, native path (DF143)
+//    39061    CopyObject
+//    39347    Multipart upload
+//    41337    Stats and reachability scanning
+//    46074    Verify
+//    46956    Store locking and safe offline GC
+//    47304    Offline compaction (`zeros3 compact`)
+//    49079    Pack reclamation and repacking (`zeros3 repack`)
+//    51443    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    51903    Online maintenance: epochs, pins, live GC and repack (B4)
+//    56559    Optimization scheduling: dirty families, bounded slices (DF27)
+//    57218    Physical tiers: status and pack movement (`zeros3 tier`)
+//    57843    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    59107    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    63570    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    66889    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    68094    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    69102    Delta sync client, credentials, and parallel transfer
+//    73757    Bulk logical-chunk transport (v2)
+//    74698    Recursive directory sync
+//    75657    Remote replication (`zeros3 replicate`)
+//    77038    Peer-assisted corruption repair (`zeros3 repair`)
+//    78019    Namespace (prefix/bucket) replication
+//    80950    Copy-on-write namespace fork (`zeros3 fork`)
+//    81158    Snapshots and restore
+//    83718    Structural diff and inspect (introspection)
+//    84286    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+//    86845    Portable snapshot bundles (`zeros3 bundle`)
+//    88689    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    89569    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   109652    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   123875    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   132461    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   133558    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   134697    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   136134    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   137371    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   138826    Verified decoded-window cache (B9)
+//   141617    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   142962    Windowed and estimated similarity deltas (extracted dcore)
+//   145642    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   153828    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   160100    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   162321    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   165987    CLI dispatch, HTTP server/startup, and main
+//   186671    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 //   186651    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
@@ -115017,7 +115018,26 @@ type authScratchClass struct {
 
 type authScratch [6]authScratchClass
 
-var authLongBufs authScratch
+// Active readers keep a strong reference to one bounded bank. Once the
+// last reader lets it go, the next GC may reclaim the idle slices. A
+// missed reuse only costs a fresh allocation. No timer or cleanup worker.
+type authScratchSource struct {
+	mu   sync.Mutex
+	bank weak.Pointer[authScratch]
+}
+
+var authLongBufs authScratchSource
+
+func (s *authScratchSource) acquire() *authScratch {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if p := s.bank.Value(); p != nil {
+		return p
+	}
+	p := new(authScratch)
+	s.bank = weak.Make(p)
+	return p
+}
 
 func (p *authScratch) get(n int64) []byte {
 	return p.borrow(n, n)
@@ -115026,7 +115046,7 @@ func (p *authScratch) get(n int64) []byte {
 // borrow returns the smallest available buffer in [n, limit], or
 // allocates exactly n. Clear the complete loan outside the class lock.
 func (p *authScratch) borrow(n, limit int64) []byte {
-	if n >= 64<<10 && n <= authLongWindow {
+	if p != nil && n >= 64<<10 && n <= authLongWindow {
 		last := max(0, bits.Len64(uint64(min(limit, authLongWindow)-1))-17)
 		for k := max(0, bits.Len64(uint64(n-1))-17); k <= last; k++ {
 			c := &p[k]
@@ -115059,7 +115079,7 @@ func (p *authScratch) borrow(n, limit int64) []byte {
 // put takes sole ownership of a complete allocation after its last use.
 func (p *authScratch) put(b []byte) {
 	n := len(b)
-	if n < 64<<10 || n > authLongWindow || cap(b) != n {
+	if p == nil || n < 64<<10 || n > authLongWindow || cap(b) != n {
 		return
 	}
 	i := max(0, bits.Len(uint(n-1))-17)
@@ -115107,6 +115127,7 @@ type authLongTail struct {
 }
 
 type authLong struct {
+	pool  *authScratch // held until all work using this reader has joined
 	c     *authCtx
 	stop  atomic.Bool
 	other sync.Mutex // held around ReadAt of bodies this executor does not take apart
@@ -115184,10 +115205,11 @@ func (x *authLong) close() {
 	for k, b := range x.kept {
 		switch k.b.(type) {
 		case *authDeltaBody, *authWinBody:
-			authLongBufs.put(b)
+			x.pool.put(b)
 		}
 	}
 	x.kept, x.order, x.bytes = nil, nil, 0
+	x.pool = nil
 }
 
 // authLongBody reports whether a long read of b runs in windows.
@@ -115969,7 +115991,7 @@ func (x *authLong) produce(b authBody, at []int64, need []int, parts []*authLong
 		var p []byte
 		switch b.(type) {
 		case *authDeltaBody, *authWinBody:
-			p = authLongBufs.get(n)
+			p = x.pool.get(n)
 		default:
 			p = make([]byte, n)
 		}
@@ -116135,8 +116157,9 @@ func (r *authObjReader) piece(buf *[]byte, off int64) int {
 			*buf = make([]byte, n)
 			return int(n)
 		}
-		authLongFreeBuf(buf)
-		*buf = authLongBufs.output(r, n)
+		r.x.pool.put(*buf)
+		*buf = nil
+		*buf = r.x.pool.output(r, n)
 	}
 	return int(n)
 }
@@ -116166,11 +116189,6 @@ func (r *authObjReader) coverWindows(size int64) bool {
 	}
 	r.held += k
 	return true
-}
-
-func authLongFreeBuf(buf *[]byte) {
-	authLongBufs.put(*buf)
-	*buf = nil
 }
 
 // window is the length of the window at off. Windows start small, for the first byte, and grow while the budget
@@ -116243,11 +116261,13 @@ func (r *authObjReader) close() {
 	}
 	r.settle()
 	if r.x != nil {
+		pool := r.x.pool
 		r.x.close()
 		authLongHeld.Add(-r.held)
 		r.held = 0
-		authLongFreeBuf(&r.buf)
-		authLongFreeBuf(&r.spare)
+		pool.put(r.buf)
+		pool.put(r.spare)
+		r.buf, r.spare = nil, nil
 	}
 	r.ctx.close()
 }
@@ -116355,7 +116375,7 @@ func (s *Store) authOpenServedFor(man manifestV1, tag [32]byte, rng byteRange, b
 		rd.overlap = ctx.prefetch && man.TotalLength >= authOverlapMin // idle cores only, like the prefetch
 	}
 	if n := rng.end - rng.start + 1; authLongBody(body) && (whole && n >= authOverlapMin || n > authSpanReadMax || rec.Form == authFormDelta && n >= authLongMin) {
-		rd.x = &authLong{c: ctx, top: body}
+		rd.x = &authLong{c: ctx, top: body, pool: authLongBufs.acquire()}
 		rd.overlap, ctx.fan = whole || n > authLongFree, true
 	}
 	first, err := rd.next()
