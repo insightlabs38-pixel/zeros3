@@ -1,0 +1,127 @@
+=== RUN   TestBacklogIngest155
+=== RUN   TestBacklogIngest155/8388608
+=== RUN   TestBacklogIngest155/8388608/0/alone
+    zeros3_backlog_ingest155_test.go:179: mode=alone rep=0 bytes=8388608 fast_wall=25.730923ms process_CPU=46.636ms allocation=4317016
+=== RUN   TestBacklogIngest155/8388608/0/paused-stock
+    zeros3_backlog_ingest155_test.go:179: mode=paused-stock rep=0 bytes=8388608 fast_wall=43.685131ms process_CPU=49.564ms allocation=769312
+=== RUN   TestBacklogIngest155/8388608/0/paused-direct
+    zeros3_backlog_ingest155_test.go:179: mode=paused-direct rep=0 bytes=8388608 fast_wall=20.606105ms process_CPU=37.916ms allocation=1032912
+=== RUN   TestBacklogIngest155/8388608/0/overlap-stock
+    zeros3_backlog_ingest155_test.go:179: mode=overlap-stock rep=0 bytes=8388608 fast_wall=38.986902ms process_CPU=76.478ms allocation=5007944
+=== RUN   TestBacklogIngest155/8388608/0/overlap-direct
+    zeros3_backlog_ingest155_test.go:179: mode=overlap-direct rep=0 bytes=8388608 fast_wall=39.221236ms process_CPU=78.241ms allocation=4719032
+=== RUN   TestBacklogIngest155/8388608/1/paused-stock
+    zeros3_backlog_ingest155_test.go:179: mode=paused-stock rep=1 bytes=8388608 fast_wall=29.626667ms process_CPU=34.753ms allocation=1686592
+=== RUN   TestBacklogIngest155/8388608/1/paused-direct
+    zeros3_backlog_ingest155_test.go:179: mode=paused-direct rep=1 bytes=8388608 fast_wall=22.195558ms process_CPU=41.567ms allocation=2868992
+=== RUN   TestBacklogIngest155/8388608/1/overlap-stock
+    zeros3_backlog_ingest155_test.go:179: mode=overlap-stock rep=1 bytes=8388608 fast_wall=40.030697ms process_CPU=79.835ms allocation=2962368
+=== RUN   TestBacklogIngest155/8388608/1/overlap-direct
+    zeros3_backlog_ingest155_test.go:179: mode=overlap-direct rep=1 bytes=8388608 fast_wall=74.657368ms process_CPU=139.664ms allocation=3553176
+=== RUN   TestBacklogIngest155/8388608/1/alone
+    zeros3_backlog_ingest155_test.go:179: mode=alone rep=1 bytes=8388608 fast_wall=23.468443ms process_CPU=42.365ms allocation=1161944
+=== RUN   TestBacklogIngest155/8388608/2/paused-direct
+    zeros3_backlog_ingest155_test.go:179: mode=paused-direct rep=2 bytes=8388608 fast_wall=29.513767ms process_CPU=52.65ms allocation=1294048
+=== RUN   TestBacklogIngest155/8388608/2/overlap-stock
+    zeros3_backlog_ingest155_test.go:179: mode=overlap-stock rep=2 bytes=8388608 fast_wall=45.27452ms process_CPU=90.112ms allocation=4076680
+=== RUN   TestBacklogIngest155/8388608/2/overlap-direct
+    zeros3_backlog_ingest155_test.go:179: mode=overlap-direct rep=2 bytes=8388608 fast_wall=47.272699ms process_CPU=93.451ms allocation=4276992
+=== RUN   TestBacklogIngest155/8388608/2/alone
+    zeros3_backlog_ingest155_test.go:179: mode=alone rep=2 bytes=8388608 fast_wall=415.180355ms process_CPU=662.912ms allocation=256256
+=== RUN   TestBacklogIngest155/8388608/2/paused-stock
+    zeros3_backlog_ingest155_test.go:179: mode=paused-stock rep=2 bytes=8388608 fast_wall=36.460244ms process_CPU=54.077ms allocation=770368
+=== RUN   TestBacklogIngest155/8388608/3/overlap-stock
+    zeros3_backlog_ingest155_test.go:179: mode=overlap-stock rep=3 bytes=8388608 fast_wall=41.324072ms process_CPU=81.415ms allocation=4337920
+=== RUN   TestBacklogIngest155/8388608/3/overlap-direct
+    zeros3_backlog_ingest155_test.go:179: mode=overlap-direct rep=3 bytes=8388608 fast_wall=39.719401ms process_CPU=78.888ms allocation=4730712
+=== RUN   TestBacklogIngest155/8388608/3/alone
+    zeros3_backlog_ingest155_test.go:179: mode=alone rep=3 bytes=8388608 fast_wall=22.184268ms process_CPU=41.31ms allocation=705536
+=== RUN   TestBacklogIngest155/8388608/3/paused-stock
+    zeros3_backlog_ingest155_test.go:179: mode=paused-stock rep=3 bytes=8388608 fast_wall=36.595038ms process_CPU=44.986ms allocation=771408
+=== RUN   TestBacklogIngest155/8388608/3/paused-direct
+    zeros3_backlog_ingest155_test.go:179: mode=paused-direct rep=3 bytes=8388608 fast_wall=19.875775ms process_CPU=36.615ms allocation=1031968
+=== RUN   TestBacklogIngest155/16777216
+=== RUN   TestBacklogIngest155/16777216/0/alone
+    zeros3_backlog_ingest155_test.go:179: mode=alone rep=0 bytes=16777216 fast_wall=42.845007ms process_CPU=81.783ms allocation=1867424
+=== RUN   TestBacklogIngest155/16777216/0/paused-stock
+    zeros3_backlog_ingest155_test.go:179: mode=paused-stock rep=0 bytes=16777216 fast_wall=64.379664ms process_CPU=74.228ms allocation=889320
+=== RUN   TestBacklogIngest155/16777216/0/paused-direct
+    zeros3_backlog_ingest155_test.go:179: mode=paused-direct rep=0 bytes=16777216 fast_wall=40.524936ms process_CPU=76.293ms allocation=1147576
+=== RUN   TestBacklogIngest155/16777216/0/overlap-stock
+    zeros3_backlog_ingest155_test.go:179: mode=overlap-stock rep=0 bytes=16777216 fast_wall=76.859711ms process_CPU=158.867ms allocation=6968224
+=== RUN   TestBacklogIngest155/16777216/0/overlap-direct
+    zeros3_backlog_ingest155_test.go:179: mode=overlap-direct rep=0 bytes=16777216 fast_wall=74.020198ms process_CPU=144.955ms allocation=4408072
+=== RUN   TestBacklogIngest155/16777216/1/paused-stock
+    zeros3_backlog_ingest155_test.go:179: mode=paused-stock rep=1 bytes=16777216 fast_wall=64.073602ms process_CPU=76.802ms allocation=1874760
+=== RUN   TestBacklogIngest155/16777216/1/paused-direct
+    zeros3_backlog_ingest155_test.go:179: mode=paused-direct rep=1 bytes=16777216 fast_wall=39.066226ms process_CPU=73.658ms allocation=1147416
+=== RUN   TestBacklogIngest155/16777216/1/overlap-stock
+    zeros3_backlog_ingest155_test.go:179: mode=overlap-stock rep=1 bytes=16777216 fast_wall=78.524313ms process_CPU=154.213ms allocation=4424968
+=== RUN   TestBacklogIngest155/16777216/1/overlap-direct
+    zeros3_backlog_ingest155_test.go:179: mode=overlap-direct rep=1 bytes=16777216 fast_wall=76.362957ms process_CPU=152.439ms allocation=4441832
+=== RUN   TestBacklogIngest155/16777216/1/alone
+    zeros3_backlog_ingest155_test.go:179: mode=alone rep=1 bytes=16777216 fast_wall=41.685692ms process_CPU=79.067ms allocation=853704
+=== RUN   TestBacklogIngest155/16777216/2/paused-direct
+    zeros3_backlog_ingest155_test.go:179: mode=paused-direct rep=2 bytes=16777216 fast_wall=43.553434ms process_CPU=82.164ms allocation=2720936
+=== RUN   TestBacklogIngest155/16777216/2/overlap-stock
+    zeros3_backlog_ingest155_test.go:179: mode=overlap-stock rep=2 bytes=16777216 fast_wall=75.46368ms process_CPU=150.172ms allocation=4147328
+=== RUN   TestBacklogIngest155/16777216/2/overlap-direct
+    zeros3_backlog_ingest155_test.go:179: mode=overlap-direct rep=2 bytes=16777216 fast_wall=75.195211ms process_CPU=150.232ms allocation=4491040
+=== RUN   TestBacklogIngest155/16777216/2/alone
+    zeros3_backlog_ingest155_test.go:179: mode=alone rep=2 bytes=16777216 fast_wall=38.41926ms process_CPU=72.207ms allocation=1343040
+=== RUN   TestBacklogIngest155/16777216/2/paused-stock
+    zeros3_backlog_ingest155_test.go:179: mode=paused-stock rep=2 bytes=16777216 fast_wall=63.331653ms process_CPU=74.798ms allocation=889192
+=== RUN   TestBacklogIngest155/16777216/3/overlap-stock
+    zeros3_backlog_ingest155_test.go:179: mode=overlap-stock rep=3 bytes=16777216 fast_wall=75.817253ms process_CPU=153.496ms allocation=5098912
+=== RUN   TestBacklogIngest155/16777216/3/overlap-direct
+    zeros3_backlog_ingest155_test.go:179: mode=overlap-direct rep=3 bytes=16777216 fast_wall=78.384762ms process_CPU=156.292ms allocation=4424624
+=== RUN   TestBacklogIngest155/16777216/3/alone
+    zeros3_backlog_ingest155_test.go:179: mode=alone rep=3 bytes=16777216 fast_wall=51.232966ms process_CPU=96.622ms allocation=1343664
+=== RUN   TestBacklogIngest155/16777216/3/paused-stock
+    zeros3_backlog_ingest155_test.go:179: mode=paused-stock rep=3 bytes=16777216 fast_wall=67.303925ms process_CPU=85.015ms allocation=889464
+=== RUN   TestBacklogIngest155/16777216/3/paused-direct
+    zeros3_backlog_ingest155_test.go:179: mode=paused-direct rep=3 bytes=16777216 fast_wall=38.395028ms process_CPU=71.997ms allocation=1147640
+--- PASS: TestBacklogIngest155 (7.43s)
+    --- PASS: TestBacklogIngest155/8388608 (2.96s)
+        --- PASS: TestBacklogIngest155/8388608/0/alone (0.07s)
+        --- PASS: TestBacklogIngest155/8388608/0/paused-stock (0.13s)
+        --- PASS: TestBacklogIngest155/8388608/0/paused-direct (0.10s)
+        --- PASS: TestBacklogIngest155/8388608/0/overlap-stock (0.11s)
+        --- PASS: TestBacklogIngest155/8388608/0/overlap-direct (0.10s)
+        --- PASS: TestBacklogIngest155/8388608/1/paused-stock (0.11s)
+        --- PASS: TestBacklogIngest155/8388608/1/paused-direct (0.12s)
+        --- PASS: TestBacklogIngest155/8388608/1/overlap-stock (0.10s)
+        --- PASS: TestBacklogIngest155/8388608/1/overlap-direct (0.15s)
+        --- PASS: TestBacklogIngest155/8388608/1/alone (0.06s)
+        --- PASS: TestBacklogIngest155/8388608/2/paused-direct (0.14s)
+        --- PASS: TestBacklogIngest155/8388608/2/overlap-stock (0.11s)
+        --- PASS: TestBacklogIngest155/8388608/2/overlap-direct (0.13s)
+        --- PASS: TestBacklogIngest155/8388608/2/alone (0.88s)
+        --- PASS: TestBacklogIngest155/8388608/2/paused-stock (0.14s)
+        --- PASS: TestBacklogIngest155/8388608/3/overlap-stock (0.11s)
+        --- PASS: TestBacklogIngest155/8388608/3/overlap-direct (0.11s)
+        --- PASS: TestBacklogIngest155/8388608/3/alone (0.06s)
+        --- PASS: TestBacklogIngest155/8388608/3/paused-stock (0.13s)
+        --- PASS: TestBacklogIngest155/8388608/3/paused-direct (0.10s)
+    --- PASS: TestBacklogIngest155/16777216 (4.43s)
+        --- PASS: TestBacklogIngest155/16777216/0/alone (0.11s)
+        --- PASS: TestBacklogIngest155/16777216/0/paused-stock (0.24s)
+        --- PASS: TestBacklogIngest155/16777216/0/paused-direct (0.20s)
+        --- PASS: TestBacklogIngest155/16777216/0/overlap-stock (0.21s)
+        --- PASS: TestBacklogIngest155/16777216/0/overlap-direct (0.20s)
+        --- PASS: TestBacklogIngest155/16777216/1/paused-stock (0.22s)
+        --- PASS: TestBacklogIngest155/16777216/1/paused-direct (0.51s)
+        --- PASS: TestBacklogIngest155/16777216/1/overlap-stock (0.20s)
+        --- PASS: TestBacklogIngest155/16777216/1/overlap-direct (0.20s)
+        --- PASS: TestBacklogIngest155/16777216/1/alone (0.11s)
+        --- PASS: TestBacklogIngest155/16777216/2/paused-direct (0.21s)
+        --- PASS: TestBacklogIngest155/16777216/2/overlap-stock (0.20s)
+        --- PASS: TestBacklogIngest155/16777216/2/overlap-direct (0.19s)
+        --- PASS: TestBacklogIngest155/16777216/2/alone (0.10s)
+        --- PASS: TestBacklogIngest155/16777216/2/paused-stock (0.23s)
+        --- PASS: TestBacklogIngest155/16777216/3/overlap-stock (0.20s)
+        --- PASS: TestBacklogIngest155/16777216/3/overlap-direct (0.55s)
+        --- PASS: TestBacklogIngest155/16777216/3/alone (0.12s)
+        --- PASS: TestBacklogIngest155/16777216/3/paused-stock (0.23s)
+        --- PASS: TestBacklogIngest155/16777216/3/paused-direct (0.20s)
+PASS
