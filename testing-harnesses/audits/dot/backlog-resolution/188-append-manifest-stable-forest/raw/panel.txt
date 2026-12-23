@@ -1,0 +1,43 @@
+=== RUN   TestBacklogManifest188Forest
+=== RUN   TestBacklogManifest188Forest/real-cldr-crd-concat/1048576
+    zeros3_backlog_manifest188_test.go:270: family=real-cldr-crd-concat size=1048576 native_write=88425 native_two_roots=1782 width=16 forest_write=107046 root_bytes=66252 node_write=40794 retained=2690 max_depth=1
+    zeros3_backlog_manifest188_test.go:270: family=real-cldr-crd-concat size=1048576 native_write=88425 native_two_roots=1782 width=64 forest_write=142209 root_bytes=63975 node_write=78234 retained=2616 max_depth=1
+    zeros3_backlog_manifest188_test.go:270: family=real-cldr-crd-concat size=1048576 native_write=88425 native_two_roots=1782 width=128 forest_write=142209 root_bytes=63975 node_write=78234 retained=2616 max_depth=1
+=== RUN   TestBacklogManifest188Forest/real-cldr-crd-concat/8388608
+    zeros3_backlog_manifest188_test.go:270: family=real-cldr-crd-concat size=8388608 native_write=238869 native_two_roots=3870 width=16 forest_write=114346 root_bytes=71061 node_write=43285 retained=3779 max_depth=2
+    zeros3_backlog_manifest188_test.go:270: family=real-cldr-crd-concat size=8388608 native_write=238869 native_two_roots=3870 width=64 forest_write=292782 root_bytes=64104 node_write=228678 retained=4706 max_depth=1
+    zeros3_backlog_manifest188_test.go:270: family=real-cldr-crd-concat size=8388608 native_write=238869 native_two_roots=3870 width=128 forest_write=292782 root_bytes=64104 node_write=228678 retained=4706 max_depth=1
+=== RUN   TestBacklogManifest188Forest/real-cldr-crd-concat/33554432
+    zeros3_backlog_manifest188_test.go:270: family=real-cldr-crd-concat size=33554432 native_write=1066062 native_two_roots=16292 width=16 forest_write=133189 root_bytes=81220 node_write=51969 retained=10668 max_depth=4
+    zeros3_backlog_manifest188_test.go:270: family=real-cldr-crd-concat size=33554432 native_write=1066062 native_two_roots=16292 width=64 forest_write=244857 root_bytes=73770 node_write=171087 retained=10445 max_depth=2
+    zeros3_backlog_manifest188_test.go:270: family=real-cldr-crd-concat size=33554432 native_write=1066062 native_two_roots=16292 width=128 forest_write=535047 root_bytes=69126 node_write=465921 retained=12599 max_depth=1
+=== RUN   TestBacklogManifest188Forest/real-cldr-crd-concat/134217728
+    zeros3_backlog_manifest188_test.go:270: family=real-cldr-crd-concat size=134217728 native_write=4713798 native_two_roots=73496 width=16 forest_write=175556 root_bytes=91838 node_write=83718 retained=43440 max_depth=6
+    zeros3_backlog_manifest188_test.go:270: family=real-cldr-crd-concat size=134217728 native_write=4713798 native_two_roots=73496 width=64 forest_write=357688 root_bytes=83939 node_write=273749 retained=40939 max_depth=4
+    zeros3_backlog_manifest188_test.go:270: family=real-cldr-crd-concat size=134217728 native_write=4713798 native_two_roots=73496 width=128 forest_write=640392 root_bytes=79173 node_write=561219 retained=42635 max_depth=3
+=== RUN   TestBacklogManifest188Forest/zeros3/1048576
+    zeros3_backlog_manifest188_test.go:270: family=zeros3 size=1048576 native_write=123453 native_two_roots=2250 width=16 forest_write=106936 root_bytes=68554 node_write=38382 retained=3159 max_depth=1
+    zeros3_backlog_manifest188_test.go:270: family=zeros3 size=1048576 native_write=123453 native_two_roots=2250 width=64 forest_write=177232 root_bytes=63970 node_write=113262 retained=3084 max_depth=1
+    zeros3_backlog_manifest188_test.go:270: family=zeros3 size=1048576 native_write=123453 native_two_roots=2250 width=128 forest_write=177232 root_bytes=63970 node_write=113262 retained=3084 max_depth=1
+=== RUN   TestBacklogManifest188Forest/zeros3/8388608
+    zeros3_backlog_manifest188_test.go:270: family=zeros3 size=8388608 native_write=507897 native_two_roots=7470 width=16 forest_write=116189 root_bytes=79052 node_write=37137 retained=5876 max_depth=3
+    zeros3_backlog_manifest188_test.go:270: family=zeros3 size=8388608 native_write=507897 native_two_roots=7470 width=64 forest_write=271664 root_bytes=68868 node_write=202796 retained=6078 max_depth=1
+    zeros3_backlog_manifest188_test.go:270: family=zeros3 size=8388608 native_write=507897 native_two_roots=7470 width=128 forest_write=561801 root_bytes=64095 node_write=497706 retained=8306 max_depth=1
+=== RUN   TestBacklogManifest188Forest/zeros3/33554432
+    zeros3_backlog_manifest188_test.go:270: family=zeros3 size=33554432 native_write=1985142 native_two_roots=30944 width=16 forest_write=136690 root_bytes=83455 node_write=53235 retained=19355 max_depth=5
+    zeros3_backlog_manifest188_test.go:270: family=zeros3 size=33554432 native_write=1985142 native_two_roots=30944 width=64 forest_write=279562 root_bytes=73898 node_write=205664 retained=18420 max_depth=3
+    zeros3_backlog_manifest188_test.go:270: family=zeros3 size=33554432 native_write=1985142 native_two_roots=30944 width=128 forest_write=279334 root_bytes=73898 node_write=205436 retained=18192 max_depth=2
+=== RUN   TestBacklogManifest188Forest/zeros3/134217728
+    zeros3_backlog_manifest188_test.go:270: family=zeros3 size=134217728 native_write=7640706 native_two_roots=118028 width=16 forest_write=187047 root_bytes=86731 node_write=100316 retained=67877 max_depth=7
+    zeros3_backlog_manifest188_test.go:270: family=zeros3 size=134217728 native_write=7640706 native_two_roots=118028 width=64 forest_write=338184 root_bytes=78878 node_write=259306 retained=63212 max_depth=5
+    zeros3_backlog_manifest188_test.go:270: family=zeros3 size=134217728 native_write=7640706 native_two_roots=118028 width=128 forest_write=627462 root_bytes=74158 node_write=553304 retained=64528 max_depth=4
+--- PASS: TestBacklogManifest188Forest (3.54s)
+    --- PASS: TestBacklogManifest188Forest/real-cldr-crd-concat/1048576 (0.03s)
+    --- PASS: TestBacklogManifest188Forest/real-cldr-crd-concat/8388608 (0.10s)
+    --- PASS: TestBacklogManifest188Forest/real-cldr-crd-concat/33554432 (0.37s)
+    --- PASS: TestBacklogManifest188Forest/real-cldr-crd-concat/134217728 (1.01s)
+    --- PASS: TestBacklogManifest188Forest/zeros3/1048576 (0.32s)
+    --- PASS: TestBacklogManifest188Forest/zeros3/8388608 (0.18s)
+    --- PASS: TestBacklogManifest188Forest/zeros3/33554432 (0.33s)
+    --- PASS: TestBacklogManifest188Forest/zeros3/134217728 (1.05s)
+PASS
