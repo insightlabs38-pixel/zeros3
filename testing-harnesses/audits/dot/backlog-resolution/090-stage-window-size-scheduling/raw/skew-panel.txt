@@ -1,0 +1,57 @@
+=== RUN   TestBacklogStage90
+=== RUN   TestBacklogStage90/tail-skew
+=== RUN   TestBacklogStage90/tail-skew/raw
+    zeros3_backlog_stage90_test.go:302: family=tail-skew coder=raw schedule=stock records=192 logical=5308416 physical=5321552 wall=10.488944ms cpu=26.235ms windows=3 max_window=2.726956ms
+    zeros3_backlog_stage90_test.go:302: family=tail-skew coder=raw schedule=lpt records=192 logical=5308416 physical=5321552 wall=6.553694ms cpu=18.337ms windows=3 max_window=1.79495ms
+    zeros3_backlog_stage90_test.go:302: family=tail-skew coder=raw schedule=adaptive records=192 logical=5308416 physical=5321552 wall=9.517618ms cpu=23.172ms windows=3 max_window=3.840377ms
+    zeros3_backlog_stage90_test.go:302: family=tail-skew coder=raw schedule=adaptive records=192 logical=5308416 physical=5321552 wall=5.485496ms cpu=17.67ms windows=3 max_window=1.882586ms
+    zeros3_backlog_stage90_test.go:302: family=tail-skew coder=raw schedule=lpt records=192 logical=5308416 physical=5321552 wall=4.631587ms cpu=13.223ms windows=3 max_window=1.489924ms
+    zeros3_backlog_stage90_test.go:302: family=tail-skew coder=raw schedule=stock records=192 logical=5308416 physical=5321552 wall=6.312083ms cpu=18.045ms windows=3 max_window=2.434275ms
+=== RUN   TestBacklogStage90/tail-skew/static
+    zeros3_backlog_stage90_test.go:302: family=tail-skew coder=static schedule=stock records=192 logical=5308416 physical=2501429 wall=330.041581ms cpu=916.717ms windows=3 max_window=123.240834ms
+    zeros3_backlog_stage90_test.go:302: family=tail-skew coder=static schedule=lpt records=192 logical=5308416 physical=2501429 wall=272.64119ms cpu=1.035208s windows=3 max_window=112.952644ms
+    zeros3_backlog_stage90_test.go:302: family=tail-skew coder=static schedule=adaptive records=192 logical=5308416 physical=2501429 wall=624.211656ms cpu=2.284254s windows=3 max_window=306.98869ms
+    zeros3_backlog_stage90_test.go:302: family=tail-skew coder=static schedule=adaptive records=192 logical=5308416 physical=2501429 wall=220.141971ms cpu=825.127ms windows=3 max_window=81.910571ms
+    zeros3_backlog_stage90_test.go:302: family=tail-skew coder=static schedule=lpt records=192 logical=5308416 physical=2501429 wall=195.285182ms cpu=767.244ms windows=3 max_window=66.442291ms
+    zeros3_backlog_stage90_test.go:302: family=tail-skew coder=static schedule=stock records=192 logical=5308416 physical=2501429 wall=263.033415ms cpu=716.426ms windows=3 max_window=88.215564ms
+=== RUN   TestBacklogStage90/tail-skew/dense
+    zeros3_backlog_stage90_test.go:302: family=tail-skew coder=dense schedule=stock records=192 logical=5308416 physical=2486606 wall=589.555268ms cpu=1.724958s windows=3 max_window=197.096011ms
+    zeros3_backlog_stage90_test.go:302: family=tail-skew coder=dense schedule=lpt records=192 logical=5308416 physical=2486606 wall=395.691068ms cpu=1.554217s windows=3 max_window=132.562399ms
+    zeros3_backlog_stage90_test.go:302: family=tail-skew coder=dense schedule=adaptive records=192 logical=5308416 physical=2486606 wall=864.63145ms cpu=3.282742s windows=3 max_window=391.171995ms
+    zeros3_backlog_stage90_test.go:302: family=tail-skew coder=dense schedule=adaptive records=192 logical=5308416 physical=2486606 wall=412.836685ms cpu=1.623905s windows=3 max_window=145.800969ms
+    zeros3_backlog_stage90_test.go:302: family=tail-skew coder=dense schedule=lpt records=192 logical=5308416 physical=2486606 wall=403.819477ms cpu=1.57906s windows=3 max_window=143.350045ms
+    zeros3_backlog_stage90_test.go:302: family=tail-skew coder=dense schedule=stock records=192 logical=5308416 physical=2486606 wall=527.901662ms cpu=1.504101s windows=3 max_window=191.85057ms
+=== RUN   TestBacklogStage90/interleaved
+=== RUN   TestBacklogStage90/interleaved/raw
+    zeros3_backlog_stage90_test.go:302: family=interleaved coder=raw schedule=stock records=192 logical=8814592 physical=8827728 wall=14.734327ms cpu=31.401ms windows=3 max_window=1.869952ms
+    zeros3_backlog_stage90_test.go:302: family=interleaved coder=raw schedule=lpt records=192 logical=8814592 physical=8827728 wall=7.478206ms cpu=20.137ms windows=3 max_window=1.762154ms
+    zeros3_backlog_stage90_test.go:302: family=interleaved coder=raw schedule=adaptive records=192 logical=8814592 physical=8827728 wall=8.696819ms cpu=22.773ms windows=3 max_window=1.84871ms
+    zeros3_backlog_stage90_test.go:302: family=interleaved coder=raw schedule=adaptive records=192 logical=8814592 physical=8827728 wall=293.507602ms cpu=739.828ms windows=3 max_window=112.929895ms
+    zeros3_backlog_stage90_test.go:302: family=interleaved coder=raw schedule=lpt records=192 logical=8814592 physical=8827728 wall=45.502205ms cpu=129.553ms windows=3 max_window=15.782378ms
+    zeros3_backlog_stage90_test.go:302: family=interleaved coder=raw schedule=stock records=192 logical=8814592 physical=8827728 wall=14.430197ms cpu=35.957ms windows=3 max_window=3.902024ms
+=== RUN   TestBacklogStage90/interleaved/static
+    zeros3_backlog_stage90_test.go:302: family=interleaved coder=static schedule=stock records=192 logical=8814592 physical=3855992 wall=421.592288ms cpu=1.377916s windows=3 max_window=149.821334ms
+    zeros3_backlog_stage90_test.go:302: family=interleaved coder=static schedule=lpt records=192 logical=8814592 physical=3855992 wall=314.537684ms cpu=1.250599s windows=3 max_window=111.999365ms
+    zeros3_backlog_stage90_test.go:302: family=interleaved coder=static schedule=adaptive records=192 logical=8814592 physical=3855992 wall=315.296879ms cpu=1.250452s windows=3 max_window=113.259514ms
+    zeros3_backlog_stage90_test.go:302: family=interleaved coder=static schedule=adaptive records=192 logical=8814592 physical=3855992 wall=318.738591ms cpu=1.264486s windows=3 max_window=121.424414ms
+    zeros3_backlog_stage90_test.go:302: family=interleaved coder=static schedule=lpt records=192 logical=8814592 physical=3855992 wall=427.568552ms cpu=1.554576s windows=3 max_window=169.03999ms
+    zeros3_backlog_stage90_test.go:302: family=interleaved coder=static schedule=stock records=192 logical=8814592 physical=3855992 wall=476.480045ms cpu=1.554994s windows=3 max_window=185.344338ms
+=== RUN   TestBacklogStage90/interleaved/dense
+    zeros3_backlog_stage90_test.go:302: family=interleaved coder=dense schedule=stock records=192 logical=8814592 physical=3793590 wall=812.08844ms cpu=2.761406s windows=3 max_window=290.538726ms
+    zeros3_backlog_stage90_test.go:302: family=interleaved coder=dense schedule=lpt records=192 logical=8814592 physical=3793590 wall=1.071903174s cpu=4.294804s windows=3 max_window=591.977588ms
+    zeros3_backlog_stage90_test.go:302: family=interleaved coder=dense schedule=adaptive records=192 logical=8814592 physical=3793590 wall=720.330727ms cpu=2.862324s windows=3 max_window=260.167613ms
+    zeros3_backlog_stage90_test.go:302: family=interleaved coder=dense schedule=adaptive records=192 logical=8814592 physical=3793590 wall=762.753411ms cpu=3.040275s windows=3 max_window=271.868291ms
+    zeros3_backlog_stage90_test.go:302: family=interleaved coder=dense schedule=lpt records=192 logical=8814592 physical=3793590 wall=1.27213026s cpu=4.990069s windows=3 max_window=504.465088ms
+    zeros3_backlog_stage90_test.go:302: family=interleaved coder=dense schedule=stock records=192 logical=8814592 physical=3793590 wall=808.26558ms cpu=2.790214s windows=3 max_window=291.74836ms
+--- PASS: TestBacklogStage90 (15.42s)
+    --- PASS: TestBacklogStage90/tail-skew (5.86s)
+        --- PASS: TestBacklogStage90/tail-skew/raw (0.12s)
+        --- PASS: TestBacklogStage90/tail-skew/static (2.06s)
+        --- PASS: TestBacklogStage90/tail-skew/dense (3.62s)
+    --- PASS: TestBacklogStage90/interleaved (9.56s)
+        --- PASS: TestBacklogStage90/interleaved/raw (0.73s)
+        --- PASS: TestBacklogStage90/interleaved/static (2.66s)
+        --- PASS: TestBacklogStage90/interleaved/dense (6.10s)
+=== RUN   TestBacklogStage90Cancel
+--- PASS: TestBacklogStage90Cancel (0.04s)
+PASS

@@ -1,0 +1,37 @@
+=== RUN   TestBacklogStage90
+=== RUN   TestBacklogStage90/uniform
+=== RUN   TestBacklogStage90/uniform/raw
+    zeros3_backlog_stage90_test.go:302: family=uniform coder=raw schedule=stock records=192 logical=12582912 physical=12596048 wall=13.548976ms cpu=38.264ms windows=3 max_window=3.473219ms
+    zeros3_backlog_stage90_test.go:302: family=uniform coder=raw schedule=lpt records=192 logical=12582912 physical=12596048 wall=10.905553ms cpu=29.581ms windows=3 max_window=2.647093ms
+    zeros3_backlog_stage90_test.go:302: family=uniform coder=raw schedule=adaptive records=192 logical=12582912 physical=12596048 wall=13.297479ms cpu=34.242ms windows=3 max_window=3.180322ms
+    zeros3_backlog_stage90_test.go:302: family=uniform coder=raw schedule=adaptive records=192 logical=12582912 physical=12596048 wall=16.288512ms cpu=45.928ms windows=3 max_window=4.720578ms
+    zeros3_backlog_stage90_test.go:302: family=uniform coder=raw schedule=lpt records=192 logical=12582912 physical=12596048 wall=11.905514ms cpu=31.735ms windows=3 max_window=3.871211ms
+    zeros3_backlog_stage90_test.go:302: family=uniform coder=raw schedule=stock records=192 logical=12582912 physical=12596048 wall=14.32071ms cpu=35.301ms windows=3 max_window=6.23507ms
+=== RUN   TestBacklogStage90/uniform/static
+    zeros3_backlog_stage90_test.go:302: family=uniform coder=static schedule=stock records=192 logical=12582912 physical=5960128 wall=444.249513ms cpu=1.717034s windows=3 max_window=170.123467ms
+    zeros3_backlog_stage90_test.go:302: family=uniform coder=static schedule=lpt records=192 logical=12582912 physical=5960128 wall=572.315135ms cpu=2.089522s windows=3 max_window=255.654389ms
+    zeros3_backlog_stage90_test.go:302: family=uniform coder=static schedule=adaptive records=192 logical=12582912 physical=5960128 wall=501.384376ms cpu=1.949675s windows=3 max_window=186.274406ms
+    zeros3_backlog_stage90_test.go:302: family=uniform coder=static schedule=adaptive records=192 logical=12582912 physical=5960128 wall=448.489562ms cpu=1.732905s windows=3 max_window=157.935077ms
+    zeros3_backlog_stage90_test.go:302: family=uniform coder=static schedule=lpt records=192 logical=12582912 physical=5960128 wall=418.847231ms cpu=1.615276s windows=3 max_window=144.946043ms
+    zeros3_backlog_stage90_test.go:302: family=uniform coder=static schedule=stock records=192 logical=12582912 physical=5960128 wall=403.949222ms cpu=1.583887s windows=3 max_window=151.526975ms
+=== RUN   TestBacklogStage90/uniform/dense
+    zeros3_backlog_stage90_test.go:302: family=uniform coder=dense schedule=stock records=192 logical=12582912 physical=5778843 wall=1.255230625s cpu=4.889138s windows=3 max_window=526.400968ms
+    zeros3_backlog_stage90_test.go:302: family=uniform coder=dense schedule=lpt records=192 logical=12582912 physical=5778843 wall=942.014885ms cpu=3.705828s windows=3 max_window=335.598419ms
+    zeros3_backlog_stage90_test.go:302: family=uniform coder=dense schedule=adaptive records=192 logical=12582912 physical=5778843 wall=966.824258ms cpu=3.827319s windows=3 max_window=348.88184ms
+    zeros3_backlog_stage90_test.go:302: family=uniform coder=dense schedule=adaptive records=192 logical=12582912 physical=5778843 wall=1.215411979s cpu=4.727362s windows=3 max_window=586.57832ms
+    zeros3_backlog_stage90_test.go:302: family=uniform coder=dense schedule=lpt records=192 logical=12582912 physical=5778843 wall=927.428351ms cpu=3.631135s windows=3 max_window=330.37016ms
+    zeros3_backlog_stage90_test.go:302: family=uniform coder=dense schedule=stock records=192 logical=12582912 physical=5778843 wall=1.22672995s cpu=4.835723s windows=3 max_window=565.732635ms
+=== RUN   TestBacklogStage90/tail-skew
+    zeros3_backlog_stage90_test.go:230: staged pack failed validation: pack: index entry 30: invalid lengths for codec 0 (logical 524288, stored 524288)
+=== RUN   TestBacklogStage90/interleaved
+    zeros3_backlog_stage90_test.go:230: staged pack failed validation: pack: index entry 4: invalid lengths for codec 0 (logical 786432, stored 786432)
+--- FAIL: TestBacklogStage90 (11.80s)
+    --- PASS: TestBacklogStage90/uniform (11.64s)
+        --- PASS: TestBacklogStage90/uniform/raw (0.23s)
+        --- PASS: TestBacklogStage90/uniform/static (3.24s)
+        --- PASS: TestBacklogStage90/uniform/dense (8.05s)
+    --- FAIL: TestBacklogStage90/tail-skew (0.10s)
+    --- FAIL: TestBacklogStage90/interleaved (0.06s)
+=== RUN   TestBacklogStage90Cancel
+--- PASS: TestBacklogStage90Cancel (0.05s)
+FAIL
