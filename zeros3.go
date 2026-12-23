@@ -171853,6 +171853,9 @@ func (b *ftBuilder) flush() error {
 // entries alone, so each level is cut again from the start of a touched node until a cut meets an old one; the
 // nodes from there on are the old ones.
 func ftEditTree(s *Store, sink *volSink, root volRef, rows []ftRow) (volRef, error) {
+	if len(rows) == 0 {
+		return root, nil
+	}
 	ch := make([]ftEnt, len(rows))
 	for i, r := range rows {
 		ch[i] = ftEnt{key: r.key, val: r.val}
@@ -172620,6 +172623,9 @@ func ftClampRead(p []byte, off, size int64) ([]byte, error) {
 	if off < 0 {
 		return nil, syscall.EINVAL
 	}
+	if len(p) == 0 {
+		return nil, nil
+	}
 	if off >= size {
 		return nil, io.EOF
 	}
@@ -173133,12 +173139,12 @@ func (t *FileTree) Link(old, path string) error {
 		if err != nil {
 			return err
 		}
-		if typ == ftDir {
-			return ftErr("link", old, syscall.EPERM)
-		}
 		dir, name, err := t.free("link", path)
 		if err != nil {
 			return err
+		}
+		if typ == ftDir {
+			return ftErr("link", old, syscall.EPERM)
 		}
 		in, err := t.st.inode(ino)
 		if err != nil {
@@ -173300,16 +173306,16 @@ func (t *FileTree) Rename(old, path string) error {
 		if err != nil {
 			return err
 		}
+		dir1, name1, err := t.parent("rename", path)
+		if err != nil {
+			return err
+		}
 		typ, ino, ok, err := t.st.entry(dir0, name0)
 		if err != nil {
 			return err
 		}
 		if !ok {
 			return ftErr("rename", old, fs.ErrNotExist)
-		}
-		dir1, name1, err := t.parent("rename", path)
-		if err != nil {
-			return err
 		}
 		if typ == ftDir { // not into itself
 			for at := dir1; at != ftRootIno; {
@@ -173414,7 +173420,7 @@ func (t *FileTree) Clone(old, path string) error {
 			return err
 		}
 		if f := t.st.open[ino]; f != nil && len(f.segs) > 0 {
-			if err := t.flush(); err != nil {
+			if err := t.flush(true); err != nil {
 				return err
 			}
 		}
@@ -173660,7 +173666,7 @@ func (t *FileTree) writeFile(f *ftOpenFile, p []byte, off int64) (int, error) {
 		f.in.touch()
 		f.changed = true
 		if t.staged >= ftStageBytes {
-			if err := t.flush(); err != nil {
+			if err := t.flush(false); err != nil {
 				return done, err
 			}
 		}
@@ -173824,7 +173830,7 @@ func (h *FileTreeFile) Extents(fn func(FileTreeExtent) error) error {
 		if len(h.f.segs) == 0 {
 			return nil
 		}
-		return h.t.flush()
+		return h.t.flush(true)
 	}); err != nil && !errors.Is(err, syscall.EBADF) {
 		return err
 	}
@@ -174062,8 +174068,9 @@ func (t *FileTree) uncommitted(delta *ftRows) (out []chunkSum, err error) {
 	return out, err
 }
 
-// flush stores the staged bytes without committing them and registers them for captures.
-func (t *FileTree) flush() (err error) {
+// flush stores the staged bytes without committing them and registers them for captures. With all set nothing stays
+// staged (store).
+func (t *FileTree) flush(all bool) (err error) {
 	defer func() {
 		if err != nil {
 			t.broken = err
@@ -174072,7 +174079,7 @@ func (t *FileTree) flush() (err error) {
 	s := t.st.s
 	k := s.newVolSink(t.staged, &t.stats)
 	defer k.abort()
-	if err := t.store(k, false); err != nil {
+	if err := t.store(k, all); err != nil {
 		return err
 	}
 	t.settle()
