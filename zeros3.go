@@ -95,65 +95,66 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      630    Content-defined chunking (CDC)
-//      907    Content-addressed chunk storage (CAS)
-//     3054    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11894    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    13219    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    14271    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    15412    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18790    Small-object segments (inline manifests, store level 11)
-//    20514    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    21288    Manifests (immutable, JSON)
-//    23032    Visibility journal (append-only, checksummed)
-//    25606    Store: format, namespace, and object CRUD
-//    26477    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    33103    Version history/restore, history pruning, ListObjectsV2
-//    33925    SigV4 authentication (header and presigned-URL)
-//    35200    Request payload checksums and S3-shaped XML error/response types
-//    35925    HTTP routing and S3 operation handlers
-//    36792    Conditional operations (PUT/GET/HEAD preconditions)
-//    38304    CopyObject
-//    38590    Multipart upload
-//    40580    Stats and reachability scanning
-//    45262    Verify
-//    46141    Store locking and safe offline GC
-//    46473    Offline compaction (`zeros3 compact`)
-//    48248    Pack reclamation and repacking (`zeros3 repack`)
-//    50612    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    51072    Online maintenance: epochs, pins, live GC and repack (B4)
-//    55722    Optimization scheduling: dirty families, bounded slices (DF27)
-//    56381    Physical tiers: status and pack movement (`zeros3 tier`)
-//    56894    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    58155    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    62590    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    65886    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    66868    Delta sync client, credentials, and parallel transfer
-//    71504    Bulk logical-chunk transport (v2)
-//    72445    Recursive directory sync
-//    73404    Remote replication (`zeros3 replicate`)
-//    74785    Peer-assisted corruption repair (`zeros3 repair`)
-//    75760    Namespace (prefix/bucket) replication
-//    78691    Copy-on-write namespace fork (`zeros3 fork`)
-//    78899    Snapshots and restore
-//    81455    Structural diff and inspect (introspection)
-//    84111    Portable snapshot bundles (`zeros3 bundle`)
-//    85955    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    86835    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   106918    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   120998    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   129584    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   130681    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   131820    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   133257    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   134494    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   135949    Verified decoded-window cache (B9)
-//   138722    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   140067    Windowed and estimated similarity deltas (extracted dcore)
-//   142747    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   150933    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   157205    CLI dispatch, HTTP server/startup, and main
-//   177881    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      631    Content-defined chunking (CDC)
+//      908    Content-addressed chunk storage (CAS)
+//     3055    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    11895    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    13220    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    14272    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    15413    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18791    Small-object segments (inline manifests, store level 11)
+//    20519    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    21293    Manifests (immutable, JSON)
+//    23037    Visibility journal (append-only, checksummed)
+//    25611    Store: format, namespace, and object CRUD
+//    26497    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    33126    Version history/restore, history pruning, ListObjectsV2
+//    33948    SigV4 authentication (header and presigned-URL)
+//    35223    Request payload checksums and S3-shaped XML error/response types
+//    35948    HTTP routing and S3 operation handlers
+//    36815    Conditional operations (PUT/GET/HEAD preconditions)
+//    38327    CopyObject
+//    38613    Multipart upload
+//    40603    Stats and reachability scanning
+//    45285    Verify
+//    46164    Store locking and safe offline GC
+//    46510    Offline compaction (`zeros3 compact`)
+//    48285    Pack reclamation and repacking (`zeros3 repack`)
+//    50649    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    51109    Online maintenance: epochs, pins, live GC and repack (B4)
+//    55760    Optimization scheduling: dirty families, bounded slices (DF27)
+//    56419    Physical tiers: status and pack movement (`zeros3 tier`)
+//    56932    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    58193    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    62656    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    65975    Planned store handoff: source seal, prepared copy, full proof, one commit record (`zeros3 handoff`, DF142)
+//    67166    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    68148    Delta sync client, credentials, and parallel transfer
+//    72784    Bulk logical-chunk transport (v2)
+//    73725    Recursive directory sync
+//    74684    Remote replication (`zeros3 replicate`)
+//    76065    Peer-assisted corruption repair (`zeros3 repair`)
+//    77043    Namespace (prefix/bucket) replication
+//    79974    Copy-on-write namespace fork (`zeros3 fork`)
+//    80182    Snapshots and restore
+//    82738    Structural diff and inspect (introspection)
+//    85408    Portable snapshot bundles (`zeros3 bundle`)
+//    87252    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    88132    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   108215    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   122295    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   130881    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   131978    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   133117    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   134554    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   135791    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   137246    Verified decoded-window cache (B9)
+//   140019    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   141364    Windowed and estimated similarity deltas (extracted dcore)
+//   144044    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   152230    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   158502    CLI dispatch, HTTP server/startup, and main
+//   179180    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -66011,11 +66012,11 @@ func runRemoteManaged(cmd string, args []string) {
 //
 // The copy is the directory tree: journal, history, uploads, snapshots, every
 // root category, features and derived caches, with file times, which age-based
-// policies read. Left out are LOCK, HANDOFF.json, the contents of staging
-// directories (tmp) and the remote page cache; FORMAT.json loses the fence.
-// Tier roots that are links to other mounts become directories. A store with
-// a remote is refused: its bodies and their protection live in a bucket and
-// move with a managed backup's owner restore (section 13g2).
+// policies read. Left out are LOCK, HANDOFF.json and the contents of staging
+// directories (tmp); FORMAT.json loses the fence. Tier roots that are links to
+// other mounts become directories. A root entry this build does not know
+// refuses, and so does a store with a remote: its bodies and their protection
+// live in a bucket and move with a managed backup's owner restore (13g2).
 // =============================================================================
 
 const (
@@ -66035,7 +66036,7 @@ const (
 	hookHandoffVerified  = "handoff-verified"  // staged copy proven, nothing committed
 	hookHandoffCommitted = "handoff-committed" // source record names the destination
 	hookHandoffActivated = "handoff-activated" // staged record says owner, not yet renamed
-	hookHandoffUnfenced  = "handoff-unfenced"  // cancel: fence removed, record still sealed
+	hookHandoffUnfenced  = "handoff-unfenced"  // fence removed by a cancel (record still sealed) or after the commit (staged)
 )
 
 var errHandedOff = errors.New("store: this directory is not the store's writer")
@@ -66172,15 +66173,39 @@ func handoffPath(dir string) (string, error) {
 	return filepath.Abs(p)
 }
 
+// handoffKnown is every entry of a store's root that a copy of the directory
+// carries in full. A new kind of state is listed here only when that holds for
+// it: nothing of it lies outside the root or is bound to the directory's
+// identity (device, inode, path). Until then a store that has it is refused.
+var handoffKnown = []string{
+	"FORMAT.json", "journal", "chunks", "manifests", "tmp", "snapshots", snapshotPagesDir,
+	"packs", "tiers", tierPolicyFileName, segDirName, "segments.lock", "bodies", "representations", "similarity-index",
+	rgPlanCacheDir, locRunDirName, locatorGenerationName, locatorOrdinalName, spaceBallastName,
+}
+
+// handoffLeaves reports root entries a move leaves behind: each directory has
+// its own lock and record, and the rest is disposable.
+func handoffLeaves(rel string) bool {
+	return rel == "LOCK" || rel == handoffName || rel == "lost+found" || rel == remoteDiskCacheDir ||
+		strings.HasPrefix(rel, ".locator-") // staging files of an interrupted locator build
+}
+
 // handoffUnsupported names what a directory copy of the store would not carry.
-// State that lives outside the store directory, or that is bound to the
-// directory's identity, belongs here (any new kind of it too).
 func handoffUnsupported(root string) error {
 	for _, name := range []string{remoteManagedName, remoteConfigName} {
 		if _, err := os.Lstat(filepath.Join(root, name)); err == nil {
 			return fmt.Errorf("the store has a remote (%s): its offloaded bodies and their protection live in a bucket; move it with `remote backup create` and `remote backup restore -mode owner`, or recall every pack and restore it with -mode local first", name)
 		} else if !errors.Is(err, fs.ErrNotExist) {
 			return err
+		}
+	}
+	ents, err := os.ReadDir(root)
+	if err != nil {
+		return err
+	}
+	for _, e := range ents {
+		if name := e.Name(); !handoffLeaves(name) && !slices.Contains(handoffKnown, name) {
+			return fmt.Errorf("the store holds %q, which `zeros3 handoff` does not know how to move; nothing was changed", name)
 		}
 	}
 	for t := range numTiers {
@@ -66472,7 +66497,7 @@ func handoffList(src string, packsOnly bool) (files []handoffFile, dirs, links [
 			if rel != "" {
 				r = rel + "/" + r
 			}
-			if r == "LOCK" || r == handoffName || r == remoteDiskCacheDir {
+			if handoffLeaves(r) {
 				continue
 			}
 			if packsOnly && r != "packs" && r != "tiers" && !strings.HasPrefix(r, "tiers/") && handoffPackID(r) == "" {
@@ -66730,7 +66755,7 @@ func handoffStage(stage, src, dest, storeID string) (*handoffRecord, error) {
 		}
 		return h, nil
 	}
-	if err := os.MkdirAll(stage, 0o755); err != nil {
+	if err := os.MkdirAll(stage, 0o700); err != nil { // the source's mode follows with its tree
 		return nil, err
 	}
 	ents, err := os.ReadDir(stage)
@@ -66861,7 +66886,7 @@ func HandoffMove(source, dest string, prepareOnly bool) (rep HandoffReport, err 
 		return fail(err)
 	}
 	files[fi].size = int64(len(files[fi].data))
-	if err := handoffTree(stage, files, dirs); err != nil {
+	if err := handoffTree(src, stage, files, dirs); err != nil {
 		return fail(err)
 	}
 	if err := handoffEach(files, func(f *handoffFile, buf []byte) error { return handoffTransfer(src, stage, f, buf, &rep) }); err != nil {
@@ -67006,9 +67031,9 @@ func handoffRoom(src, stage string, files []handoffFile) error {
 	return nil
 }
 
-// handoffTree makes the staged directories and removes everything the
-// source's listing does not name.
-func handoffTree(stage string, files []handoffFile, dirs []string) error {
+// handoffTree makes the staged directories, with the source's modes, and
+// removes everything the source's listing does not name.
+func handoffTree(src, stage string, files []handoffFile, dirs []string) error {
 	isDir := map[string]bool{handoffName: false}
 	for i := range files {
 		isDir[files[i].rel] = false
@@ -67035,8 +67060,16 @@ func handoffTree(stage string, files []handoffFile, dirs []string) error {
 	if err != nil {
 		return err
 	}
-	for _, d := range dirs {
-		if err := os.MkdirAll(filepath.Join(stage, d), 0o755); err != nil {
+	for _, d := range append([]string{""}, dirs...) {
+		fi, err := os.Stat(filepath.Join(src, d))
+		if err != nil {
+			return err
+		}
+		p := filepath.Join(stage, d)
+		if err := os.MkdirAll(p, 0o700); err != nil {
+			return err
+		}
+		if err := os.Chmod(p, fi.Mode().Perm()|0o700); err != nil {
 			return err
 		}
 	}
@@ -129019,7 +129052,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "3ee68ce50c46f8446dc48b8fb0fee45b26e9c02581820c63ff46a7a401d40ff8"
+const rgProducerSource = "993476104bb722535ae6cf7c41ba258c61a2f9669733a74003b0ceb51fb8c246"
 
 // END rgProducerSource
 

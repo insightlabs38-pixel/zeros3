@@ -482,12 +482,23 @@ func TestDF142MoveExact(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(x.dir, "tmp", "leftover"), []byte("staging"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.Chmod(x.dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(filepath.Join(x.dir, "manifests"), 0o750); err != nil {
+		t.Fatal(err)
+	}
 	x.check(t, x.dir)
 	before := df142Tree(t, x.dir)
 	dst := filepath.Join(t.TempDir(), "new", "D")
 	rep := df142Move(t, x.dir, dst)
 	if rep.Epoch != 1 || !slices.Equal(rep.TierLinks, []string{"tiers/cold"}) || rep.CopiedBytes < rep.Bytes || rep.VerifiedBytes < rep.Bytes {
 		t.Fatalf("report %+v", rep)
+	}
+	for d, mode := range map[string]fs.FileMode{"": 0o700, "manifests": 0o750} {
+		if fi, err := os.Stat(filepath.Join(dst, d)); err != nil || fi.Mode().Perm() != mode {
+			t.Errorf("mode of destination %q: %v, want %v (%v)", d, fi.Mode().Perm(), mode, err)
+		}
 	}
 	after := df142Tree(t, dst)
 	df142Same(t, "destination", before, after, handoffName, "tmp/leftover", "FORMAT.json")
@@ -671,6 +682,21 @@ func TestDF142RefusedSources(t *testing.T) {
 	if _, err := HandoffMove(x.dir, filepath.Join(x.dir, "inside"), false); err == nil {
 		t.Error("a destination inside the source was accepted")
 	}
+	// State this build's handoff does not know (a later feature's file, bound to
+	// this directory or kept elsewhere) refuses before anything changes.
+	alien := filepath.Join(x.dir, "PROTECT.json")
+	if err := os.WriteFile(alien, []byte("{}"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, prepare := range []bool{true, false} {
+		if _, err := HandoffMove(x.dir, dst, prepare); err == nil || !strings.Contains(err.Error(), "PROTECT.json") {
+			t.Errorf("unknown state (prepare %v): %v", prepare, err)
+		}
+	}
+	if _, err := HandoffSeal(x.dir); err == nil {
+		t.Error("a store with unknown state was sealed")
+	}
+	os.Remove(alien)
 	s, err := OpenStore(x.dir)
 	if err != nil {
 		t.Fatal(err)
@@ -952,5 +978,88 @@ func TestDF142ConcurrentMoves(t *testing.T) {
 	}
 	if won.Load() != 1 || writers != 1 {
 		t.Fatalf("%d moves succeeded, %d destinations", won.Load(), writers)
+	}
+}
+
+// The seam a prepared copy rests on: a pack file that hashes to its name and
+// ends in the source's footer is the source's file. Every single-byte change
+// of both identity forms, and a truncation, must fail.
+func TestDF142PackProofCoversEveryByte(t *testing.T) {
+	g1CDCSpecific(t, "hook") // the packs' raw and compressed records are the fixture
+	for _, form := range []string{"rooted", "body"} {
+		dir := filepath.Join(t.TempDir(), "S")
+		s, err := OpenStore(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		s.CreateBucket("b")
+		for i := range 3 {
+			body := df142Body(uint64(700+i), 1500)
+			if form == "body" {
+				body = nil // compressed records keep the body digest
+				for _, c := range df142Body(uint64(800+i), 3000) {
+					body = append(body, "abcdefgh"[c%8], ' ')
+				}
+			}
+			if _, err := s.PutObject("b", fmt.Sprint(i), body, "x/y", nil); err != nil {
+				t.Fatal(err)
+			}
+		}
+		s.Close()
+		if _, err := compactStore(dir, authCompactOpts()); err != nil {
+			t.Fatal(err)
+		}
+		if form == "body" {
+			if _, err := repackStore(dir, repackOptions{TargetBytes: 1 << 20, MaxLivePercent: 50, Compress: true, Recompress: true}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		packs, _ := filepath.Glob(filepath.Join(dir, "packs", "*.pack"))
+		if len(packs) == 0 {
+			t.Fatal("no pack")
+		}
+		for _, p := range packs {
+			id := handoffPackID("packs/" + filepath.Base(p))
+			data, err := os.ReadFile(p)
+			if err != nil {
+				t.Fatal(err)
+			}
+			size := int64(len(data))
+			foot, err := packFooterBytes(p, size)
+			if err != nil {
+				t.Fatal(err)
+			}
+			f, err := os.OpenFile(p, os.O_RDWR, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			ident, err := readPackIndexIdentity(f, size)
+			if err != nil {
+				t.Fatal(err)
+			}
+			buf := make([]byte, 1<<16)
+			exact := func() bool {
+				got, err := packFooterBytes(p, size)
+				return err == nil && got == foot && proveHandoffPack(p, id, size, buf) == nil
+			}
+			if !exact() {
+				t.Fatalf("%s: a good pack %s does not prove: %v", form, p, proveHandoffPack(p, id, size, buf))
+			}
+			for off := range size {
+				f.WriteAt([]byte{data[off] ^ 0x10}, off)
+				if exact() {
+					t.Fatalf("%s pack (rooted %v): a change at byte %d of %d passes", form, ident.rooted, off, size)
+				}
+				f.WriteAt(data[off:off+1], off)
+			}
+			f.Truncate(size - 1)
+			if exact() {
+				t.Fatal("a truncated pack passes")
+			}
+			f.Close()
+			if ident.rooted != (form == "rooted") {
+				t.Fatalf("%s fixture: rooted %v", form, ident.rooted)
+			}
+		}
 	}
 }
