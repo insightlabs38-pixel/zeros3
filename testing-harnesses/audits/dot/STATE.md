@@ -373,3 +373,5 @@
 - Independent 189 [volume map cache shared lock](backlog-resolution/189-volume-map-cache-shared-read/README.md) held; actual native concurrent read results mixed and single/hole negative, exact all and independent replay. 65 accepted count unchanged. No cumulative.
 
 - Independent 190 [selective sparse treeNext](backlog-resolution/190-sparse-tree-next-selectivity/README.md) held negative despite exact native and bitmap tests. Run complementary treeRows-only candidate once; no accepted patch. 65 unchanged. No cumulative.
+
+- Independent 192 [incremental append prefix forest reference codec](backlog-resolution/192-incremental-append-forest-codec/README.md) strong held: actual native manifests and exact reference seek/GC proof, 97–98% fewer rows encoded at128MiB and96–97% logical write reduction. Reusable code but no new native format or durability claim. 65 unchanged. No cumulative.

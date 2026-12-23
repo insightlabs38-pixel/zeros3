@@ -1,0 +1,15 @@
+=== RUN   TestBacklogManifest192Incremental
+=== RUN   TestBacklogManifest192Incremental/real-cldr-crd-concat/8388608
+    zeros3_backlog_manifest192_test.go:459: family=real-cldr-crd-concat size=8388608 native_rows_reencoded=6345 forest_rows_hashed=2249 native_write=238869 forest_node_write=43440 root_write=75844 branches_created=1 unique_nodes=7
+=== RUN   TestBacklogManifest192Incremental/real-cldr-crd-concat/134217728
+    zeros3_backlog_manifest192_test.go:459: family=real-cldr-crd-concat size=134217728 native_rows_reencoded=130645 forest_rows_hashed=3669 native_write=4713798 forest_node_write=85308 root_write=102652 branches_created=57 unique_nodes=123
+=== RUN   TestBacklogManifest192Incremental/zeros3/8388608
+    zeros3_backlog_manifest192_test.go:459: family=zeros3 size=8388608 native_rows_reencoded=13818 forest_rows_hashed=3578 native_write=507897 forest_node_write=37347 root_write=86770 branches_created=3 unique_nodes=12
+=== RUN   TestBacklogManifest192Incremental/zeros3/134217728
+    zeros3_backlog_manifest192_test.go:459: family=zeros3 size=134217728 native_rows_reencoded=211948 forest_rows_hashed=4028 native_write=7640706 forest_node_write=102987 root_write=96299 branches_created=98 unique_nodes=202
+--- PASS: TestBacklogManifest192Incremental (2.42s)
+    --- PASS: TestBacklogManifest192Incremental/real-cldr-crd-concat/8388608 (0.09s)
+    --- PASS: TestBacklogManifest192Incremental/real-cldr-crd-concat/134217728 (1.39s)
+    --- PASS: TestBacklogManifest192Incremental/zeros3/8388608 (0.08s)
+    --- PASS: TestBacklogManifest192Incremental/zeros3/134217728 (0.81s)
+PASS
