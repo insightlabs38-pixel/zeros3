@@ -259,9 +259,12 @@ func TestDF155ReadsKeepRaw(t *testing.T) {
 			if busy || rep.RentDue == nil {
 				t.Fatalf("busy %v: %+v", busy, rep)
 			}
-			move(rep.RentDue.Sub(maintNow()) + time.Minute)
-			if rep = df155Pass(t, s); rep.RentPaid == 0 {
-				t.Fatalf("no longer read, and kept raw: %+v", rep)
+			for days := 0; rep.RentPaid == 0; days += 4 { // the pack's reads are looked at again now and then
+				if days > 40 {
+					t.Fatalf("no longer read, and kept raw: %+v", rep)
+				}
+				move(sketchAfter + time.Second)
+				rep = df155Pass(t, s)
 			}
 		}
 	}
