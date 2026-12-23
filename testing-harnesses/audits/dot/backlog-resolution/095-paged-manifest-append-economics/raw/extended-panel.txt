@@ -1,0 +1,55 @@
+=== RUN   TestBacklogManifest95
+=== RUN   TestBacklogManifest95/dev
+=== RUN   TestBacklogManifest95/dev/batch1-leaf32
+    zeros3_backlog_manifest95_test.go:513: page_routes=1360 cold_metadata_bytes=3592088 flat_full_metadata_bytes=129262016 warm_distinct_metadata_bytes=458111
+    zeros3_backlog_manifest95_test.go:513: leaf=32 batch=1 commits=4000 rows=4000 object_bytes=459087 flat_write=289015873 cow_committed_write=6264338 committed_page_bytes=5016710 committed_pages=10944 eager_intermediate_page_bytes=5016710 eager_nodes_created=10944 retained_roots=250 retained_flat_raw=18130993 retained_paged_raw=459033 retained_flat_packed=16113533 retained_paged_packed=485969 flat_packs=3 paged_packs=1 final_flat=144236 final_paged_closure=149485 final_pages=131
+=== RUN   TestBacklogManifest95/dev/batch1-leaf128
+    zeros3_backlog_manifest95_test.go:513: page_routes=1360 cold_metadata_bytes=7162129 flat_full_metadata_bytes=72076736 warm_distinct_metadata_bytes=267913
+    zeros3_backlog_manifest95_test.go:513: leaf=128 batch=1 commits=4000 rows=4000 object_bytes=459087 flat_write=289015873 cow_committed_write=12878537 committed_page_bytes=11630909 committed_pages=7872 eager_intermediate_page_bytes=11630909 eager_nodes_created=7872 retained_roots=250 retained_flat_raw=18130993 retained_paged_raw=872472 retained_flat_packed=16113533 retained_paged_packed=820994 flat_packs=3 paged_packs=1 final_flat=144236 final_paged_closure=145674 final_pages=34
+=== RUN   TestBacklogManifest95/dev/batch1-leaf512
+    zeros3_backlog_manifest95_test.go:513: page_routes=1360 cold_metadata_bytes=23322816 flat_full_metadata_bytes=79440320 warm_distinct_metadata_bytes=293112
+    zeros3_backlog_manifest95_test.go:513: leaf=512 batch=1 commits=4000 rows=4000 object_bytes=459087 flat_write=289015873 cow_committed_write=38137864 committed_page_bytes=36890236 committed_pages=7488 eager_intermediate_page_bytes=36890236 eager_nodes_created=7488 retained_roots=250 retained_flat_raw=18130993 retained_paged_raw=2451137 retained_flat_packed=16113533 retained_paged_packed=2129975 flat_packs=3 paged_packs=1 final_flat=144236 final_paged_closure=144661 final_pages=10
+=== RUN   TestBacklogManifest95/dev/batch16-leaf32
+    zeros3_backlog_manifest95_test.go:513: page_routes=1360 cold_metadata_bytes=3322896 flat_full_metadata_bytes=85550528 warm_distinct_metadata_bytes=313460
+    zeros3_backlog_manifest95_test.go:513: leaf=32 batch=16 commits=250 rows=4000 object_bytes=459087 flat_write=18130993 cow_committed_write=459033 committed_page_bytes=381054 committed_pages=684 eager_intermediate_page_bytes=5016710 eager_nodes_created=10944 retained_roots=16 retained_flat_raw=1253696 retained_paged_raw=162184 retained_flat_packed=1104773 retained_paged_packed=155362 flat_packs=1 paged_packs=1 final_flat=144236 final_paged_closure=149485 final_pages=131
+=== RUN   TestBacklogManifest95/dev/batch16-leaf128
+    zeros3_backlog_manifest95_test.go:513: page_routes=1360 cold_metadata_bytes=7692669 flat_full_metadata_bytes=124718528 warm_distinct_metadata_bytes=463193
+    zeros3_backlog_manifest95_test.go:513: leaf=128 batch=16 commits=250 rows=4000 object_bytes=459087 flat_write=18130993 cow_committed_write=872472 committed_page_bytes=794493 committed_pages=492 eager_intermediate_page_bytes=11630909 eager_nodes_created=7872 retained_roots=16 retained_flat_raw=1253696 retained_paged_raw=159245 retained_flat_packed=1104773 retained_paged_packed=140843 flat_packs=1 paged_packs=1 final_flat=144236 final_paged_closure=145674 final_pages=34
+=== RUN   TestBacklogManifest95/dev/batch16-leaf512
+    zeros3_backlog_manifest95_test.go:513: page_routes=1360 cold_metadata_bytes=24204896 flat_full_metadata_bytes=124718528 warm_distinct_metadata_bytes=460090
+    zeros3_backlog_manifest95_test.go:513: leaf=512 batch=16 commits=250 rows=4000 object_bytes=459087 flat_write=18130993 cow_committed_write=2451137 committed_page_bytes=2373158 committed_pages=468 eager_intermediate_page_bytes=36890236 eager_nodes_created=7488 retained_roots=16 retained_flat_raw=1253696 retained_paged_raw=225476 retained_flat_packed=1104773 retained_paged_packed=193928 flat_packs=1 paged_packs=1 final_flat=144236 final_paged_closure=144661 final_pages=10
+=== RUN   TestBacklogManifest95/held
+=== RUN   TestBacklogManifest95/held/batch1-leaf32
+    zeros3_backlog_manifest95_test.go:513: page_routes=1360 cold_metadata_bytes=3551502 flat_full_metadata_bytes=140542400 warm_distinct_metadata_bytes=499830
+    zeros3_backlog_manifest95_test.go:513: leaf=32 batch=1 commits=4096 rows=4096 object_bytes=714699 flat_write=303030145 cow_committed_write=6471405 committed_page_bytes=5193826 committed_pages=11232 eager_intermediate_page_bytes=5193826 eager_nodes_created=11232 retained_roots=256 retained_flat_raw=19008505 retained_paged_raw=473589 retained_flat_packed=19026153 retained_paged_packed=526963 flat_packs=3 paged_packs=1 final_flat=147692 final_paged_closure=153061 final_pages=134
+=== RUN   TestBacklogManifest95/held/batch1-leaf128
+    zeros3_backlog_manifest95_test.go:513: page_routes=1360 cold_metadata_bytes=7061647 flat_full_metadata_bytes=60953024 warm_distinct_metadata_bytes=226636
+    zeros3_backlog_manifest95_test.go:513: leaf=128 batch=1 commits=4096 rows=4096 object_bytes=714699 flat_write=303030145 cow_committed_write=13317811 committed_page_bytes=12040232 committed_pages=8064 eager_intermediate_page_bytes=12040232 eager_nodes_created=8064 retained_roots=256 retained_flat_raw=19008505 retained_paged_raw=901557 retained_flat_packed=19026153 retained_paged_packed=938305 flat_packs=3 paged_packs=1 final_flat=147692 final_paged_closure=149149 final_pages=34
+=== RUN   TestBacklogManifest95/held/batch1-leaf512
+    zeros3_backlog_manifest95_test.go:513: page_routes=1360 cold_metadata_bytes=24423487 flat_full_metadata_bytes=120645056 warm_distinct_metadata_bytes=445068
+    zeros3_backlog_manifest95_test.go:513: leaf=512 batch=1 commits=4096 rows=4096 object_bytes=714699 flat_write=303030145 cow_committed_write=39802986 committed_page_bytes=38525407 committed_pages=7680 eager_intermediate_page_bytes=38525407 eager_nodes_created=7680 retained_roots=256 retained_flat_raw=19008505 retained_paged_raw=2556825 retained_flat_packed=19026153 retained_paged_packed=2560078 flat_packs=3 paged_packs=1 final_flat=147692 final_paged_closure=148117 final_pages=10
+=== RUN   TestBacklogManifest95/held/batch16-leaf32
+    zeros3_backlog_manifest95_test.go:513: page_routes=1360 cold_metadata_bytes=3332920 flat_full_metadata_bytes=83043776 warm_distinct_metadata_bytes=310908
+    zeros3_backlog_manifest95_test.go:513: leaf=32 batch=16 commits=256 rows=4096 object_bytes=714699 flat_write=19008505 cow_committed_write=473589 committed_page_bytes=393738 committed_pages=702 eager_intermediate_page_bytes=5193826 eager_nodes_created=11232 retained_roots=16 retained_flat_raw=1257152 retained_paged_raw=165760 retained_flat_packed=1258320 retained_paged_packed=176334 flat_packs=1 paged_packs=1 final_flat=147692 final_paged_closure=153061 final_pages=134
+=== RUN   TestBacklogManifest95/held/batch16-leaf128
+    zeros3_backlog_manifest95_test.go:513: page_routes=1360 cold_metadata_bytes=7652176 flat_full_metadata_bytes=118138304 warm_distinct_metadata_bytes=438779
+    zeros3_backlog_manifest95_test.go:513: leaf=128 batch=16 commits=256 rows=4096 object_bytes=714699 flat_write=19008505 cow_committed_write=901557 committed_page_bytes=821706 committed_pages=504 eager_intermediate_page_bytes=12040232 eager_nodes_created=8064 retained_roots=16 retained_flat_raw=1257152 retained_paged_raw=162784 retained_flat_packed=1258320 retained_paged_packed=165752 flat_packs=1 paged_packs=1 final_flat=147692 final_paged_closure=149149 final_pages=34
+=== RUN   TestBacklogManifest95/held/batch16-leaf512
+    zeros3_backlog_manifest95_test.go:513: page_routes=1360 cold_metadata_bytes=25136688 flat_full_metadata_bytes=98084288 warm_distinct_metadata_bytes=361869
+    zeros3_backlog_manifest95_test.go:513: leaf=512 batch=16 commits=256 rows=4096 object_bytes=714699 flat_write=19008505 cow_committed_write=2556825 committed_page_bytes=2476974 committed_pages=480 eager_intermediate_page_bytes=38525407 eager_nodes_created=7680 retained_roots=16 retained_flat_raw=1257152 retained_paged_raw=228932 retained_flat_packed=1258320 retained_paged_packed=228446 flat_packs=1 paged_packs=1 final_flat=147692 final_paged_closure=148117 final_pages=10
+--- PASS: TestBacklogManifest95 (25.41s)
+    --- PASS: TestBacklogManifest95/dev (14.20s)
+        --- PASS: TestBacklogManifest95/dev/batch1-leaf32 (4.48s)
+        --- PASS: TestBacklogManifest95/dev/batch1-leaf128 (4.10s)
+        --- PASS: TestBacklogManifest95/dev/batch1-leaf512 (4.68s)
+        --- PASS: TestBacklogManifest95/dev/batch16-leaf32 (0.33s)
+        --- PASS: TestBacklogManifest95/dev/batch16-leaf128 (0.29s)
+        --- PASS: TestBacklogManifest95/dev/batch16-leaf512 (0.33s)
+    --- PASS: TestBacklogManifest95/held (11.21s)
+        --- PASS: TestBacklogManifest95/held/batch1-leaf32 (3.58s)
+        --- PASS: TestBacklogManifest95/held/batch1-leaf128 (3.24s)
+        --- PASS: TestBacklogManifest95/held/batch1-leaf512 (2.98s)
+        --- PASS: TestBacklogManifest95/held/batch16-leaf32 (0.25s)
+        --- PASS: TestBacklogManifest95/held/batch16-leaf128 (0.71s)
+        --- PASS: TestBacklogManifest95/held/batch16-leaf512 (0.44s)
+PASS
