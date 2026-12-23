@@ -1,0 +1,63 @@
+=== RUN   TestBacklogCAR92
+=== RUN   TestBacklogCAR92/128
+=== RUN   TestBacklogCAR92/128/v1
+    zeros3_backlog_car92_test.go:306: geometry=v1 refs=128 cached=false ranges=18 archive=20960 native_calls=304 logical_fetched=122477 cache_cost=0 elapsed=1.834759ms cpu=2.11ms
+    zeros3_backlog_car92_test.go:306: geometry=v1 refs=128 cached=true ranges=401 archive=20960 native_calls=4776 logical_fetched=612077 cache_cost=17866 elapsed=10.13188ms cpu=10.408ms
+    zeros3_backlog_car92_test.go:306: geometry=v1 refs=128 cached=true ranges=401 archive=20960 native_calls=4776 logical_fetched=612077 cache_cost=17866 elapsed=9.660249ms cpu=9.68ms
+    zeros3_backlog_car92_test.go:306: geometry=v1 refs=128 cached=false ranges=18 archive=20960 native_calls=304 logical_fetched=122477 cache_cost=0 elapsed=1.256826ms cpu=1.257ms
+=== RUN   TestBacklogCAR92/128/v2-derived
+    zeros3_backlog_car92_test.go:306: geometry=v2-derived refs=128 cached=false ranges=18 archive=26361 native_calls=267 logical_fetched=118538 cache_cost=0 elapsed=1.185279ms cpu=1.202ms
+    zeros3_backlog_car92_test.go:306: geometry=v2-derived refs=128 cached=true ranges=401 archive=26361 native_calls=3842 logical_fetched=488155 cache_cost=18146 elapsed=10.351753ms cpu=10.832ms
+    zeros3_backlog_car92_test.go:306: geometry=v2-derived refs=128 cached=true ranges=401 archive=26361 native_calls=3842 logical_fetched=488155 cache_cost=18146 elapsed=17.037292ms cpu=20.293ms
+    zeros3_backlog_car92_test.go:306: geometry=v2-derived refs=128 cached=false ranges=18 archive=26361 native_calls=267 logical_fetched=118538 cache_cost=0 elapsed=1.013159ms cpu=1.014ms
+=== RUN   TestBacklogCAR92/128/v2-exact-index
+    zeros3_backlog_car92_test.go:306: geometry=v2-exact-index refs=128 cached=false ranges=18 archive=26361 native_calls=267 logical_fetched=214010 cache_cost=0 elapsed=1.40522ms cpu=1.405ms
+    zeros3_backlog_car92_test.go:306: geometry=v2-exact-index refs=128 cached=true ranges=401 archive=26361 native_calls=3842 logical_fetched=488155 cache_cost=44664 elapsed=6.274019ms cpu=8.094ms
+    zeros3_backlog_car92_test.go:306: geometry=v2-exact-index refs=128 cached=true ranges=401 archive=26361 native_calls=3842 logical_fetched=488155 cache_cost=44664 elapsed=6.584596ms cpu=10.347ms
+    zeros3_backlog_car92_test.go:306: geometry=v2-exact-index refs=128 cached=false ranges=18 archive=26361 native_calls=267 logical_fetched=214010 cache_cost=0 elapsed=1.713466ms cpu=3.241ms
+=== RUN   TestBacklogCAR92/8192
+=== RUN   TestBacklogCAR92/8192/v1
+    zeros3_backlog_car92_test.go:306: geometry=v1 refs=8192 cached=false ranges=18 archive=2593350 native_calls=319 logical_fetched=6293598 cache_cost=0 elapsed=46.133106ms cpu=56.735ms
+    zeros3_backlog_car92_test.go:306: geometry=v1 refs=8192 cached=true ranges=416 archive=2593350 native_calls=3204 logical_fetched=817696 cache_cost=1072250 elapsed=9.764456ms cpu=9.793ms
+    zeros3_backlog_car92_test.go:306: geometry=v1 refs=8192 cached=true ranges=416 archive=2593350 native_calls=3204 logical_fetched=817696 cache_cost=1072250 elapsed=21.159703ms cpu=26.305ms
+    zeros3_backlog_car92_test.go:306: geometry=v1 refs=8192 cached=false ranges=18 archive=2593350 native_calls=319 logical_fetched=6293598 cache_cost=0 elapsed=48.838905ms cpu=53.764ms
+=== RUN   TestBacklogCAR92/8192/v2-derived
+    zeros3_backlog_car92_test.go:306: geometry=v2-derived refs=8192 cached=false ranges=18 archive=2930143 native_calls=306 logical_fetched=6290262 cache_cost=0 elapsed=63.806644ms cpu=74.214ms
+    zeros3_backlog_car92_test.go:306: geometry=v2-derived refs=8192 cached=true ranges=416 archive=2930143 native_calls=2832 logical_fetched=741667 cache_cost=1072530 elapsed=12.72232ms cpu=15.01ms
+    zeros3_backlog_car92_test.go:306: geometry=v2-derived refs=8192 cached=true ranges=416 archive=2930143 native_calls=2832 logical_fetched=741667 cache_cost=1072530 elapsed=23.093612ms cpu=23.222ms
+    zeros3_backlog_car92_test.go:306: geometry=v2-derived refs=8192 cached=false ranges=18 archive=2930143 native_calls=306 logical_fetched=6290262 cache_cost=0 elapsed=374.707215ms cpu=470.866ms
+=== RUN   TestBacklogCAR92/8192/v2-exact-index
+    zeros3_backlog_car92_test.go:306: geometry=v2-exact-index refs=8192 cached=false ranges=18 archive=2930143 native_calls=306 logical_fetched=12350826 cache_cost=0 elapsed=90.54532ms cpu=118.664ms
+    zeros3_backlog_car92_test.go:306: geometry=v2-exact-index refs=8192 cached=true ranges=416 archive=2930143 native_calls=2832 logical_fetched=741667 cache_cost=2756016 elapsed=12.104212ms cpu=14.371ms
+    zeros3_backlog_car92_test.go:306: geometry=v2-exact-index refs=8192 cached=true ranges=416 archive=2930143 native_calls=2832 logical_fetched=741667 cache_cost=2756016 elapsed=11.176588ms cpu=11.239ms
+    zeros3_backlog_car92_test.go:306: geometry=v2-exact-index refs=8192 cached=false ranges=18 archive=2930143 native_calls=306 logical_fetched=12350826 cache_cost=0 elapsed=61.752225ms cpu=76.925ms
+=== RUN   TestBacklogCAR92/32768
+=== RUN   TestBacklogCAR92/32768/v1
+    zeros3_backlog_car92_test.go:306: geometry=v1 refs=32768 cached=false ranges=18 archive=10370668 native_calls=320 logical_fetched=10740724 cache_cost=0 elapsed=113.341872ms cpu=140.767ms
+    zeros3_backlog_car92_test.go:306: geometry=v1 refs=32768 cached=true ranges=416 archive=10370668 native_calls=3136 logical_fetched=820034 cache_cost=4282290 elapsed=18.138009ms cpu=18.215ms
+    zeros3_backlog_car92_test.go:306: geometry=v1 refs=32768 cached=true ranges=416 archive=10370668 native_calls=3136 logical_fetched=820034 cache_cost=4282290 elapsed=17.858146ms cpu=17.967ms
+    zeros3_backlog_car92_test.go:306: geometry=v1 refs=32768 cached=false ranges=18 archive=10370668 native_calls=320 logical_fetched=10740724 cache_cost=0 elapsed=112.566624ms cpu=145.698ms
+=== RUN   TestBacklogCAR92/32768/v2-derived
+    zeros3_backlog_car92_test.go:306: geometry=v2-derived refs=32768 cached=false ranges=18 archive=11717309 native_calls=333 logical_fetched=10740706 cache_cost=0 elapsed=180.387725ms cpu=216.027ms
+    zeros3_backlog_car92_test.go:306: geometry=v2-derived refs=32768 cached=true ranges=416 archive=11717309 native_calls=2728 logical_fetched=735991 cache_cost=4282570 elapsed=13.028889ms cpu=16.532ms
+    zeros3_backlog_car92_test.go:306: geometry=v2-derived refs=32768 cached=true ranges=416 archive=11717309 native_calls=2728 logical_fetched=735991 cache_cost=4282570 elapsed=14.029358ms cpu=14.052ms
+    zeros3_backlog_car92_test.go:306: geometry=v2-derived refs=32768 cached=false ranges=18 archive=11717309 native_calls=333 logical_fetched=10740706 cache_cost=0 elapsed=173.064304ms cpu=201.896ms
+=== RUN   TestBacklogCAR92/32768/v2-exact-index
+    zeros3_backlog_car92_test.go:306: geometry=v2-exact-index refs=32768 cached=false ranges=18 archive=11717309 native_calls=333 logical_fetched=34978534 cache_cost=0 elapsed=164.858969ms cpu=208.964ms
+    zeros3_backlog_car92_test.go:306: geometry=v2-exact-index refs=32768 cached=true ranges=416 archive=11717309 native_calls=2728 logical_fetched=735991 cache_cost=11015296 elapsed=16.159544ms cpu=16.243ms
+    zeros3_backlog_car92_test.go:306: geometry=v2-exact-index refs=32768 cached=true ranges=416 archive=11717309 native_calls=2728 logical_fetched=735991 cache_cost=11015296 elapsed=17.747264ms cpu=21.624ms
+    zeros3_backlog_car92_test.go:306: geometry=v2-exact-index refs=32768 cached=false ranges=18 archive=11717309 native_calls=333 logical_fetched=34978534 cache_cost=0 elapsed=162.826271ms cpu=202.572ms
+--- PASS: TestBacklogCAR92 (4.55s)
+    --- PASS: TestBacklogCAR92/128 (0.10s)
+        --- PASS: TestBacklogCAR92/128/v1 (0.03s)
+        --- PASS: TestBacklogCAR92/128/v2-derived (0.03s)
+        --- PASS: TestBacklogCAR92/128/v2-exact-index (0.02s)
+    --- PASS: TestBacklogCAR92/8192 (1.26s)
+        --- PASS: TestBacklogCAR92/8192/v1 (0.23s)
+        --- PASS: TestBacklogCAR92/8192/v2-derived (0.60s)
+        --- PASS: TestBacklogCAR92/8192/v2-exact-index (0.37s)
+    --- PASS: TestBacklogCAR92/32768 (3.19s)
+        --- PASS: TestBacklogCAR92/32768/v1 (0.72s)
+        --- PASS: TestBacklogCAR92/32768/v2-derived (1.27s)
+        --- PASS: TestBacklogCAR92/32768/v2-exact-index (0.94s)
+PASS

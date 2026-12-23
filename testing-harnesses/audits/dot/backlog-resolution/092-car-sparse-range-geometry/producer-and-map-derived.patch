@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139,19 +139,19 @@
+ //    81985    Portable snapshot bundles (`zeros3 bundle`)
+ //    83829    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    84709    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   104792    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   118855    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   127417    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   128556    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   129993    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   131225    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   132680    Verified decoded-window cache (B9)
+-//   135453    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   136798    Windowed and estimated similarity deltas (extracted dcore)
+-//   139466    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   147648    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   153920    CLI dispatch, HTTP server/startup, and main
+-//   174596    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   104835    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   118898    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   127460    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   128599    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   130036    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   131268    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   132723    Verified decoded-window cache (B9)
++//   135496    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   136841    Windowed and estimated similarity deltas (extracted dcore)
++//   139509    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   147691    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   153963    CLI dispatch, HTTP server/startup, and main
++//   174639    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -125637,7 +125637,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "d3ea7c59a75a2de8d029d2e47f55bdc61abd48af4565f735215d4b477c5d6f70"
++const rgProducerSource = "87b6158c7d6a89e8dec5d513f00b22c3ade2d93e28468ecb576651320211ec60"
+ 
+ // END rgProducerSource
+ 

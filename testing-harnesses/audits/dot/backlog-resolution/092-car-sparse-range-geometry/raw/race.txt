@@ -1,0 +1,11 @@
+=== RUN   TestBacklogCAR92
+=== RUN   TestBacklogCAR92/8192
+=== RUN   TestBacklogCAR92/8192/v2-derived
+    zeros3_backlog_car92_test.go:307: geometry=v2-derived refs=8192 cached=false ranges=18 archive=2930143 native_calls=306 logical_fetched=6290262 cache_cost=0 elapsed=1.180952382s cpu=1.283149s
+    zeros3_backlog_car92_test.go:307: geometry=v2-derived refs=8192 cached=true ranges=416 archive=2930143 native_calls=2832 logical_fetched=741667 cache_cost=1072530 elapsed=49.997575ms cpu=50.251ms
+    zeros3_backlog_car92_test.go:307: geometry=v2-derived refs=8192 cached=true ranges=416 archive=2930143 native_calls=2832 logical_fetched=741667 cache_cost=1072530 elapsed=85.033155ms cpu=85.494ms
+    zeros3_backlog_car92_test.go:307: geometry=v2-derived refs=8192 cached=false ranges=18 archive=2930143 native_calls=306 logical_fetched=6290262 cache_cost=0 elapsed=419.998641ms cpu=453.143ms
+--- PASS: TestBacklogCAR92 (4.46s)
+    --- PASS: TestBacklogCAR92/8192 (4.46s)
+        --- PASS: TestBacklogCAR92/8192/v2-derived (4.08s)
+PASS
