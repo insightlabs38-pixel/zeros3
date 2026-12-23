@@ -1,0 +1,18 @@
+=== RUN   TestBacklogPack205Digest
+=== RUN   TestBacklogPack205Digest/text/0
+    zeros3_backlog_pack205_test.go:120: mode=text rep=0 wall=3.890979133s finish=1.822806ms alloc_bytes=629400 file_bytes=1372508 coded=256 rooted=false packid=8d9fc935f85fb3ce53bfe2d2227b0e794ad39d879e29293aaa29cb5f9866208e file_sha=6c96306cc297f7f066032109a8a91215ae55b10f3b77bb84533c2a5bbcba532c cpu=3.996604s first_coded=0 streamed=true
+=== RUN   TestBacklogPack205Digest/gzip/0
+    zeros3_backlog_pack205_test.go:120: mode=gzip rep=0 wall=1.463767216s finish=919.416µs alloc_bytes=1238680 file_bytes=16749455 coded=1 rooted=false packid=62967bdc42a80a65038db0f54417bb01066bbdc64d24358ddd9cdbed05c6a839 file_sha=2f93d09379537572b40883bc7c7fce9affb5e19e26a7e72573efdd77ab2eff5d cpu=1.631523s first_coded=0 streamed=true
+=== RUN   TestBacklogPack205Digest/mixed/0
+    zeros3_backlog_pack205_test.go:120: mode=mixed rep=0 wall=2.399579592s finish=1.828579ms alloc_bytes=1175192 file_bytes=9038695 coded=129 rooted=false packid=8520a84d69c272b4628245d5535ea4e4461cdc4bd44c823062643454ecbd75d6 file_sha=a0fa0e5473fdb2c96ecd38e493913e343e44b69140fb43084ffc0495d6a75355 cpu=2.537187s first_coded=0 streamed=true
+=== RUN   TestBacklogPack205Digest/random/0
+    zeros3_backlog_pack205_test.go:120: mode=random rep=0 wall=806.6925ms finish=697.102µs alloc_bytes=1224808 file_bytes=16794704 coded=0 rooted=true packid=d541081202d0390fdff8f1df47bbe0f34d8ca97c4a9b78039a414c8f86d70903 file_sha=a9af910bdf688129c22e164d406f919d3a98027413f2e4c9486f825f715ff14b cpu=839.456ms first_coded=-1 streamed=false
+=== RUN   TestBacklogPack205Digest/late/0
+    zeros3_backlog_pack205_test.go:120: mode=late rep=0 wall=4.185866422s finish=41.542653ms alloc_bytes=754184 file_bytes=5230882 coded=192 rooted=false packid=9c70568de9f5ecfb2a89195d335d2ad48474038d77bac2366e9d0156fe480ab1 file_sha=1eeadf0d42541851f9d15a1cfa1e19786262ba3f5258d8f485b2a73549e1f2c8 cpu=4.278779s first_coded=64 streamed=false
+--- PASS: TestBacklogPack205Digest (20.59s)
+    --- PASS: TestBacklogPack205Digest/text/0 (6.75s)
+    --- PASS: TestBacklogPack205Digest/gzip/0 (1.73s)
+    --- PASS: TestBacklogPack205Digest/mixed/0 (4.11s)
+    --- PASS: TestBacklogPack205Digest/random/0 (1.01s)
+    --- PASS: TestBacklogPack205Digest/late/0 (6.21s)
+PASS

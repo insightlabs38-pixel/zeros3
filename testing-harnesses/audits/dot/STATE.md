@@ -405,3 +405,5 @@
 - Independent 205 [streamed compressed pack digest](backlog-resolution/205-stream-compressed-pack-digest/README.md) held: exact native published pack bytes/ID, compressed Finish substantial gain, comp-enabled all-raw +38% CPU. Selective before-first-submission variant next; no accepted count change (70). No cumulative.
 
 - Independent 207 [prefix-tiled layer delivery](backlog-resolution/207-prefix-tiled-native-layer-delivery/README.md) held strong: native exact shared-prefix reuse and measured local first-layer/read-call/storage frontier, 4.21MB incremental instead of6.77MB whole-layer. No new format or server change; 70 accepted remains. No cumulative.
+
+- Independent 208 [native early-coded pack stream digest](backlog-resolution/208-early-coded-pack-stream-digest/README.md) accepted: preserve exact bytes/identity and full proof, early coded Finish savings, comp-enabled all-raw retains no hash and late fallback remains. Actual ordinary/serial/race and replay identity pass. 71 accepted independent native patches plus producer library/test hygiene. No cumulative.

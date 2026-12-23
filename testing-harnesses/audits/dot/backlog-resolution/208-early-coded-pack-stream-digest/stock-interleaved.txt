@@ -1,0 +1,78 @@
+=== RUN   TestBacklogPack205Digest
+=== RUN   TestBacklogPack205Digest/text/0
+    zeros3_backlog_pack208_fixture_test.go:120: mode=text rep=0 wall=99.68245ms finish=1.438632ms alloc_bytes=661576 file_bytes=1372508 coded=256 rooted=false packid=8d9fc935f85fb3ce53bfe2d2227b0e794ad39d879e29293aaa29cb5f9866208e file_sha=6c96306cc297f7f066032109a8a91215ae55b10f3b77bb84533c2a5bbcba532c cpu=101.296ms first_coded=0 streamed=false
+=== RUN   TestBacklogPack205Digest/text/1
+    zeros3_backlog_pack208_fixture_test.go:120: mode=text rep=1 wall=100.569037ms finish=1.637716ms alloc_bytes=399384 file_bytes=1372508 coded=256 rooted=false packid=8d9fc935f85fb3ce53bfe2d2227b0e794ad39d879e29293aaa29cb5f9866208e file_sha=6c96306cc297f7f066032109a8a91215ae55b10f3b77bb84533c2a5bbcba532c cpu=101.849ms first_coded=0 streamed=false
+=== RUN   TestBacklogPack205Digest/gzip/0
+    zeros3_backlog_pack208_fixture_test.go:120: mode=gzip rep=0 wall=70.86338ms finish=22.889576ms alloc_bytes=1795832 file_bytes=16749455 coded=1 rooted=false packid=62967bdc42a80a65038db0f54417bb01066bbdc64d24358ddd9cdbed05c6a839 file_sha=2f93d09379537572b40883bc7c7fce9affb5e19e26a7e72573efdd77ab2eff5d cpu=79.043ms first_coded=0 streamed=false
+=== RUN   TestBacklogPack205Digest/gzip/1
+    zeros3_backlog_pack208_fixture_test.go:120: mode=gzip rep=1 wall=52.238066ms finish=14.361515ms alloc_bytes=1259048 file_bytes=16749455 coded=1 rooted=false packid=62967bdc42a80a65038db0f54417bb01066bbdc64d24358ddd9cdbed05c6a839 file_sha=2f93d09379537572b40883bc7c7fce9affb5e19e26a7e72573efdd77ab2eff5d cpu=59.345ms first_coded=0 streamed=false
+=== RUN   TestBacklogPack205Digest/mixed/0
+    zeros3_backlog_pack208_fixture_test.go:120: mode=mixed rep=0 wall=96.899255ms finish=8.604736ms alloc_bytes=945320 file_bytes=9038695 coded=129 rooted=false packid=8520a84d69c272b4628245d5535ea4e4461cdc4bd44c823062643454ecbd75d6 file_sha=a0fa0e5473fdb2c96ecd38e493913e343e44b69140fb43084ffc0495d6a75355 cpu=103.745ms first_coded=0 streamed=false
+=== RUN   TestBacklogPack205Digest/mixed/1
+    zeros3_backlog_pack208_fixture_test.go:120: mode=mixed rep=1 wall=77.674614ms finish=7.799081ms alloc_bytes=945208 file_bytes=9038695 coded=129 rooted=false packid=8520a84d69c272b4628245d5535ea4e4461cdc4bd44c823062643454ecbd75d6 file_sha=a0fa0e5473fdb2c96ecd38e493913e343e44b69140fb43084ffc0495d6a75355 cpu=82.457ms first_coded=0 streamed=false
+=== RUN   TestBacklogPack205Digest/raw-text/0
+    zeros3_backlog_pack208_fixture_test.go:120: mode=raw-text rep=0 wall=355.386182ms finish=10.879776ms alloc_bytes=547616 file_bytes=16794704 coded=0 rooted=true packid=d0ac228b97563416ea4cb146fc24d41b073c61a17e9f857d650d71fb49985037 file_sha=763ff836a76b343a9dae5053f95ae69fdf2b30256572cd09b16372ae5c54276a cpu=558.949ms first_coded=-1 streamed=false
+=== RUN   TestBacklogPack205Digest/raw-text/1
+    zeros3_backlog_pack208_fixture_test.go:120: mode=raw-text rep=1 wall=13.706512ms finish=682.886µs alloc_bytes=1328616 file_bytes=16794704 coded=0 rooted=true packid=d0ac228b97563416ea4cb146fc24d41b073c61a17e9f857d650d71fb49985037 file_sha=763ff836a76b343a9dae5053f95ae69fdf2b30256572cd09b16372ae5c54276a cpu=24.43ms first_coded=-1 streamed=false
+=== RUN   TestBacklogPack205Digest/random/0
+    zeros3_backlog_pack208_fixture_test.go:120: mode=random rep=0 wall=29.351569ms finish=150.377µs alloc_bytes=962488 file_bytes=16794704 coded=0 rooted=true packid=d541081202d0390fdff8f1df47bbe0f34d8ca97c4a9b78039a414c8f86d70903 file_sha=a9af910bdf688129c22e164d406f919d3a98027413f2e4c9486f825f715ff14b cpu=42.082ms first_coded=-1 streamed=false
+=== RUN   TestBacklogPack205Digest/random/1
+    zeros3_backlog_pack208_fixture_test.go:120: mode=random rep=1 wall=22.054391ms finish=149.706µs alloc_bytes=700296 file_bytes=16794704 coded=0 rooted=true packid=d541081202d0390fdff8f1df47bbe0f34d8ca97c4a9b78039a414c8f86d70903 file_sha=a9af910bdf688129c22e164d406f919d3a98027413f2e4c9486f825f715ff14b cpu=29.415ms first_coded=-1 streamed=false
+=== RUN   TestBacklogPack205Digest/late/0
+    zeros3_backlog_pack208_fixture_test.go:120: mode=late rep=0 wall=86.960034ms finish=4.791512ms alloc_bytes=754232 file_bytes=5230882 coded=192 rooted=false packid=9c70568de9f5ecfb2a89195d335d2ad48474038d77bac2366e9d0156fe480ab1 file_sha=1eeadf0d42541851f9d15a1cfa1e19786262ba3f5258d8f485b2a73549e1f2c8 cpu=90.217ms first_coded=64 streamed=false
+=== RUN   TestBacklogPack205Digest/late/1
+    zeros3_backlog_pack208_fixture_test.go:120: mode=late rep=1 wall=94.967304ms finish=6.114578ms alloc_bytes=754232 file_bytes=5230882 coded=192 rooted=false packid=9c70568de9f5ecfb2a89195d335d2ad48474038d77bac2366e9d0156fe480ab1 file_sha=1eeadf0d42541851f9d15a1cfa1e19786262ba3f5258d8f485b2a73549e1f2c8 cpu=97.24ms first_coded=64 streamed=false
+--- PASS: TestBacklogPack205Digest (2.61s)
+    --- PASS: TestBacklogPack205Digest/text/0 (0.21s)
+    --- PASS: TestBacklogPack205Digest/text/1 (0.19s)
+    --- PASS: TestBacklogPack205Digest/gzip/0 (0.19s)
+    --- PASS: TestBacklogPack205Digest/gzip/1 (0.16s)
+    --- PASS: TestBacklogPack205Digest/mixed/0 (0.20s)
+    --- PASS: TestBacklogPack205Digest/mixed/1 (0.21s)
+    --- PASS: TestBacklogPack205Digest/raw-text/0 (0.72s)
+    --- PASS: TestBacklogPack205Digest/raw-text/1 (0.10s)
+    --- PASS: TestBacklogPack205Digest/random/0 (0.11s)
+    --- PASS: TestBacklogPack205Digest/random/1 (0.09s)
+    --- PASS: TestBacklogPack205Digest/late/0 (0.19s)
+    --- PASS: TestBacklogPack205Digest/late/1 (0.19s)
+PASS
+=== RUN   TestBacklogPack205Digest
+=== RUN   TestBacklogPack205Digest/text/0
+    zeros3_backlog_pack208_fixture_test.go:120: mode=text rep=0 wall=107.92504ms finish=1.309566ms alloc_bytes=661464 file_bytes=1372508 coded=256 rooted=false packid=8d9fc935f85fb3ce53bfe2d2227b0e794ad39d879e29293aaa29cb5f9866208e file_sha=6c96306cc297f7f066032109a8a91215ae55b10f3b77bb84533c2a5bbcba532c cpu=109.346ms first_coded=0 streamed=false
+=== RUN   TestBacklogPack205Digest/text/1
+    zeros3_backlog_pack208_fixture_test.go:120: mode=text rep=1 wall=84.059455ms finish=1.312711ms alloc_bytes=399272 file_bytes=1372508 coded=256 rooted=false packid=8d9fc935f85fb3ce53bfe2d2227b0e794ad39d879e29293aaa29cb5f9866208e file_sha=6c96306cc297f7f066032109a8a91215ae55b10f3b77bb84533c2a5bbcba532c cpu=85.544ms first_coded=0 streamed=false
+=== RUN   TestBacklogPack205Digest/gzip/0
+    zeros3_backlog_pack208_fixture_test.go:120: mode=gzip rep=0 wall=51.605346ms finish=14.750241ms alloc_bytes=1271448 file_bytes=16749455 coded=1 rooted=false packid=62967bdc42a80a65038db0f54417bb01066bbdc64d24358ddd9cdbed05c6a839 file_sha=2f93d09379537572b40883bc7c7fce9affb5e19e26a7e72573efdd77ab2eff5d cpu=58.39ms first_coded=0 streamed=false
+=== RUN   TestBacklogPack205Digest/gzip/1
+    zeros3_backlog_pack208_fixture_test.go:120: mode=gzip rep=1 wall=50.0639ms finish=14.211364ms alloc_bytes=1521240 file_bytes=16749455 coded=1 rooted=false packid=62967bdc42a80a65038db0f54417bb01066bbdc64d24358ddd9cdbed05c6a839 file_sha=2f93d09379537572b40883bc7c7fce9affb5e19e26a7e72573efdd77ab2eff5d cpu=56.016ms first_coded=0 streamed=false
+=== RUN   TestBacklogPack205Digest/mixed/0
+    zeros3_backlog_pack208_fixture_test.go:120: mode=mixed rep=0 wall=96.897085ms finish=16.982559ms alloc_bytes=945320 file_bytes=9038695 coded=129 rooted=false packid=8520a84d69c272b4628245d5535ea4e4461cdc4bd44c823062643454ecbd75d6 file_sha=a0fa0e5473fdb2c96ecd38e493913e343e44b69140fb43084ffc0495d6a75355 cpu=104.461ms first_coded=0 streamed=false
+=== RUN   TestBacklogPack205Digest/mixed/1
+    zeros3_backlog_pack208_fixture_test.go:120: mode=mixed rep=1 wall=543.477217ms finish=78.774361ms alloc_bytes=945208 file_bytes=9038695 coded=129 rooted=false packid=8520a84d69c272b4628245d5535ea4e4461cdc4bd44c823062643454ecbd75d6 file_sha=a0fa0e5473fdb2c96ecd38e493913e343e44b69140fb43084ffc0495d6a75355 cpu=639.518ms first_coded=0 streamed=false
+=== RUN   TestBacklogPack205Digest/raw-text/0
+    zeros3_backlog_pack208_fixture_test.go:120: mode=raw-text rep=0 wall=18.019254ms finish=177.047µs alloc_bytes=542040 file_bytes=16794704 coded=0 rooted=true packid=d0ac228b97563416ea4cb146fc24d41b073c61a17e9f857d650d71fb49985037 file_sha=763ff836a76b343a9dae5053f95ae69fdf2b30256572cd09b16372ae5c54276a cpu=26.838ms first_coded=-1 streamed=false
+=== RUN   TestBacklogPack205Digest/raw-text/1
+    zeros3_backlog_pack208_fixture_test.go:120: mode=raw-text rep=1 wall=13.517471ms finish=396.549µs alloc_bytes=17656 file_bytes=16794704 coded=0 rooted=true packid=d0ac228b97563416ea4cb146fc24d41b073c61a17e9f857d650d71fb49985037 file_sha=763ff836a76b343a9dae5053f95ae69fdf2b30256572cd09b16372ae5c54276a cpu=18.77ms first_coded=-1 streamed=false
+=== RUN   TestBacklogPack205Digest/random/0
+    zeros3_backlog_pack208_fixture_test.go:120: mode=random rep=0 wall=25.770234ms finish=185.34µs alloc_bytes=700296 file_bytes=16794704 coded=0 rooted=true packid=d541081202d0390fdff8f1df47bbe0f34d8ca97c4a9b78039a414c8f86d70903 file_sha=a9af910bdf688129c22e164d406f919d3a98027413f2e4c9486f825f715ff14b cpu=32.684ms first_coded=-1 streamed=false
+=== RUN   TestBacklogPack205Digest/random/1
+    zeros3_backlog_pack208_fixture_test.go:120: mode=random rep=1 wall=23.91837ms finish=186.937µs alloc_bytes=700296 file_bytes=16794704 coded=0 rooted=true packid=d541081202d0390fdff8f1df47bbe0f34d8ca97c4a9b78039a414c8f86d70903 file_sha=a9af910bdf688129c22e164d406f919d3a98027413f2e4c9486f825f715ff14b cpu=29.305ms first_coded=-1 streamed=false
+=== RUN   TestBacklogPack205Digest/late/0
+    zeros3_backlog_pack208_fixture_test.go:120: mode=late rep=0 wall=110.235476ms finish=5.433388ms alloc_bytes=754344 file_bytes=5230882 coded=192 rooted=false packid=9c70568de9f5ecfb2a89195d335d2ad48474038d77bac2366e9d0156fe480ab1 file_sha=1eeadf0d42541851f9d15a1cfa1e19786262ba3f5258d8f485b2a73549e1f2c8 cpu=113.585ms first_coded=64 streamed=false
+=== RUN   TestBacklogPack205Digest/late/1
+    zeros3_backlog_pack208_fixture_test.go:120: mode=late rep=1 wall=76.595662ms finish=4.739642ms alloc_bytes=754232 file_bytes=5230882 coded=192 rooted=false packid=9c70568de9f5ecfb2a89195d335d2ad48474038d77bac2366e9d0156fe480ab1 file_sha=1eeadf0d42541851f9d15a1cfa1e19786262ba3f5258d8f485b2a73549e1f2c8 cpu=78.962ms first_coded=64 streamed=false
+--- PASS: TestBacklogPack205Digest (2.43s)
+    --- PASS: TestBacklogPack205Digest/text/0 (0.20s)
+    --- PASS: TestBacklogPack205Digest/text/1 (0.18s)
+    --- PASS: TestBacklogPack205Digest/gzip/0 (0.15s)
+    --- PASS: TestBacklogPack205Digest/gzip/1 (0.15s)
+    --- PASS: TestBacklogPack205Digest/mixed/0 (0.19s)
+    --- PASS: TestBacklogPack205Digest/mixed/1 (0.74s)
+    --- PASS: TestBacklogPack205Digest/raw-text/0 (0.11s)
+    --- PASS: TestBacklogPack205Digest/raw-text/1 (0.09s)
+    --- PASS: TestBacklogPack205Digest/random/0 (0.10s)
+    --- PASS: TestBacklogPack205Digest/random/1 (0.10s)
+    --- PASS: TestBacklogPack205Digest/late/0 (0.21s)
+    --- PASS: TestBacklogPack205Digest/late/1 (0.16s)
+PASS
