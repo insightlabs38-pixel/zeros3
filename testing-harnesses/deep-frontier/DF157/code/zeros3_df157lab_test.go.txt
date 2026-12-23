@@ -1,0 +1,542 @@
+//go:build df157lab
+
+// Lab of DF157: a real server process under paced load while packs are damaged. Copy to the repository root as
+// zeros3_df157lab_test.go. See run.sh.
+package main
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"io"
+	"io/fs"
+	"math/rand/v2"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type labObj struct {
+	key  string
+	size int
+	sum  [32]byte
+}
+
+func labCorpus(t *testing.T, family string) (gens []map[string][]byte) {
+	read := func(root string, keep func(string) bool, limit int) map[string][]byte {
+		out, n := map[string][]byte{}, 0
+		filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+			if err != nil || !d.Type().IsRegular() || !keep(p) || n > limit {
+				return nil
+			}
+			if b, err := os.ReadFile(p); err == nil && len(b) > 0 {
+				rel, _ := filepath.Rel(root, p)
+				out[rel], n = b, n+len(b)
+			}
+			return nil
+		})
+		return out
+	}
+	whole := func(m map[string][]byte) { // one large object per first directory: it shares chunks with its files
+		big := map[string][]byte{}
+		for _, k := range slices.Sorted(func(y func(string) bool) {
+			for k := range m {
+				if !y(k) {
+					return
+				}
+			}
+		}) {
+			top, _, _ := strings.Cut(k, "/")
+			big["large/"+top] = append(big["large/"+top], m[k]...)
+		}
+		for k, b := range big {
+			if len(b) > 1<<20 {
+				m[k] = b
+			}
+		}
+	}
+	switch family {
+	case "go":
+		a := read("/usr/local/go/src", func(p string) bool { return strings.HasSuffix(p, ".go") }, 70<<20)
+		b := map[string][]byte{}
+		i := 0
+		for _, k := range slices.Sorted(func(y func(string) bool) {
+			for k := range a {
+				if !y(k) {
+					return
+				}
+			}
+		}) {
+			if i++; i%7 == 0 {
+				b[k] = append(bytes.Clone(a[k]), []byte("\n// edited\n")...)
+			}
+		}
+		whole(a)
+		return []map[string][]byte{a, b}
+	case "py":
+		for _, v := range []string{"3.11", "3.12", "3.13"} {
+			m := read("/usr/lib/python"+v, func(p string) bool { return !strings.Contains(p, "__pycache__") }, 60<<20)
+			whole(m)
+			gens = append(gens, m)
+		}
+		return gens
+	}
+	t.Fatal("family")
+	return nil
+}
+
+func labBuild(t *testing.T, dir, family, mode string) (objs []labObj) {
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	cur := map[string]labObj{}
+	for _, g := range labCorpus(t, family) {
+		for k, b := range g {
+			key := strings.Map(func(r rune) rune {
+				if r > 32 && r < 127 && !strings.ContainsRune("+%&?#=,;:@$'()*!~[]{}|\\^`\"<>", r) {
+					return r
+				}
+				return '_'
+			}, k)
+			_, err := s.PutObject("b", key, b, "", nil)
+			mustOK(t, err)
+			cur[key] = labObj{key, len(b), sha256.Sum256(b)}
+		}
+		s.sealSegments()
+		opt := defaultMaintOptions()
+		opt.MaxSourcePacks = 1000
+		for range 2 {
+			_, err := s.maintainOnline(context.Background(), opt)
+			mustOK(t, err)
+		}
+	}
+	mustOK(t, s.Close())
+	o := protInitOptions{M: -1}
+	if mode == "domains" {
+		o = protInitOptions{K: 4, M: 2, SharedDevice: true}
+		for i := range 6 {
+			o.Domains = append(o.Domains, filepath.Join(filepath.Dir(dir), "dom-"+family, strconv.Itoa(i)))
+		}
+	}
+	mustOK(t, protectInit(dir, o))
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	rep, err := s.protectSync(context.Background(), 0, nil, nil)
+	if err != nil || rep.Uncovered != 0 {
+		t.Fatalf("sync: %v %+v", err, rep)
+	}
+	mustOK(t, s.Close())
+	for _, k := range cur {
+		objs = append(objs, k)
+	}
+	slices.SortFunc(objs, func(a, b labObj) int { return strings.Compare(a.key, b.key) })
+	return objs
+}
+
+type labServer struct {
+	cmd  *exec.Cmd
+	addr string
+	log  *os.File
+}
+
+func labStart(t *testing.T, bin, dir, addr string) *labServer {
+	cmd := exec.Command(bin, "serve", "-store", dir, "-addr", addr)
+	f, _ := os.OpenFile(dir+".log", os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+	cmd.Stderr = f
+	mustOK(t, cmd.Start())
+	for range 5000 {
+		if r, err := http.Get("http://" + addr + "/"); err == nil {
+			r.Body.Close()
+			return &labServer{cmd, addr, f}
+		}
+		time.Sleep(2 * time.Millisecond)
+	}
+	t.Fatal("server did not start")
+	return nil
+}
+
+func (s *labServer) stop() { s.cmd.Process.Signal(syscall.SIGTERM); s.cmd.Wait(); s.log.Close() }
+
+func (s *labServer) stat() (hwm, cpuMS, readKB int64) {
+	b, _ := os.ReadFile(fmt.Sprintf("/proc/%d/status", s.cmd.Process.Pid))
+	for _, l := range strings.Split(string(b), "\n") {
+		if strings.HasPrefix(l, "VmHWM:") {
+			fmt.Sscan(strings.Fields(l)[1], &hwm)
+		}
+	}
+	b, _ = os.ReadFile(fmt.Sprintf("/proc/%d/stat", s.cmd.Process.Pid))
+	f := strings.Fields(string(b[bytes.LastIndexByte(b, ')')+1:]))
+	u, _ := strconv.ParseInt(f[11], 10, 64)
+	k, _ := strconv.ParseInt(f[12], 10, 64)
+	b, _ = os.ReadFile(fmt.Sprintf("/proc/%d/io", s.cmd.Process.Pid))
+	fmt.Sscanf(string(b), "rchar: %d", &readKB)
+	return hwm, (u + k) * 10, readKB >> 10
+}
+
+type labSample struct {
+	at   time.Duration
+	lat  time.Duration
+	kind byte
+	ok   bool
+}
+
+func pct(v []float64, q float64) float64 {
+	if len(v) == 0 {
+		return 0
+	}
+	slices.Sort(v)
+	return v[min(len(v)-1, int(q*float64(len(v))))]
+}
+
+func TestDF157Lab(t *testing.T) {
+	root, family, mode := os.Getenv("DF157_DIR"), os.Getenv("DF157_FAMILY"), os.Getenv("DF157_MODE")
+	newBin, pinBin := os.Getenv("DF157_NEW"), os.Getenv("DF157_PIN")
+	num := func(k string, d int) int {
+		if v, err := strconv.Atoi(os.Getenv(k)); err == nil {
+			return v
+		}
+		return d
+	}
+	secs, rounds, nBad, rate, seed := num("DF157_SECS", 8), num("DF157_ROUNDS", 2), num("DF157_BAD", 4), num("DF157_RATE", 600), num("DF157_SEED", 1)
+	base := filepath.Join(root, "base-"+family+"-"+mode)
+	os.RemoveAll(base)
+	os.RemoveAll(filepath.Join(root, "dom-"+family))
+	t0 := time.Now()
+	objs := labBuild(t, base, family, mode)
+	var large, logical int
+	for _, o := range objs {
+		logical += o.size
+		if o.size > 1<<20 {
+			large++
+		}
+	}
+	st, err := protectStatus(base)
+	mustOK(t, err)
+	out, _ := os.OpenFile(os.Getenv("DF157_OUT"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+	defer out.Close()
+	emit := func(v map[string]any) {
+		v["family"], v["mode"] = family, mode
+		b, _ := json.Marshal(v)
+		fmt.Fprintf(out, "%s\n", b)
+		t.Logf("%s", b)
+	}
+	emit(map[string]any{"arm": "store", "objects": len(objs), "large": large, "logical": logical, "packs": st.Packs, "pack_bytes": st.PackBytes, "set_alloc": st.SetAllocated, "build_s": time.Since(t0).Seconds()})
+	backup := base + ".copy"
+	os.RemoveAll(backup)
+	mustOK(t, exec.Command("cp", "-a", base, backup).Run())
+	for round := range rounds {
+		arms := strings.Fields(os.Getenv("DF157_ARMS"))
+		if round%2 == 1 {
+			slices.Reverse(arms)
+		}
+		for ai, arm := range arms {
+			dir := filepath.Join(root, "run")
+			os.RemoveAll(dir)
+			mustOK(t, exec.Command("cp", "-a", base, dir).Run())
+			exec.Command("sync", "-f", dir).Run()
+			bin := newBin
+			if strings.HasPrefix(arm, "pin") {
+				bin = pinBin
+			}
+			addr := freeTCPAddr(t)
+			srv := labStart(t, bin, dir, addr)
+			rng := rand.New(rand.NewPCG(uint64(seed+round), 157))
+			var packs []string
+			ents, _ := os.ReadDir(filepath.Join(dir, "packs"))
+			for _, e := range ents {
+				if fi, _ := e.Info(); isPackFileName(e.Name()) && fi.Size() > 200<<10 {
+					packs = append(packs, filepath.Join(dir, "packs", e.Name()))
+				}
+			}
+			rng.Shuffle(len(packs), func(i, j int) { packs[i], packs[j] = packs[j], packs[i] })
+			packs = packs[:min(nBad, len(packs))]
+			orig := map[string][]byte{}
+			var badBytes int64
+			for _, p := range packs {
+				orig[p], _ = os.ReadFile(p)
+				badBytes += int64(len(orig[p]))
+			}
+			offs := map[string]int64{}
+			for _, p := range packs {
+				offs[p] = rng.Int64N(int64(len(orig[p])-(64<<10))) &^ 4095
+			}
+			damage := func() {
+				for _, p := range packs {
+					if mode == "domains" {
+						os.Remove(p)
+						continue
+					}
+					f, _ := os.OpenFile(p, os.O_RDWR, 0)
+					f.WriteAt(make([]byte, 64<<10), offs[p])
+					f.Close()
+				}
+			}
+			signer := testSigner{accessKey: defaultAccessKeyID, secretKey: defaultSecretAccessKey, region: defaultRegion}
+			client := &http.Client{Timeout: 20 * time.Second, Transport: &http.Transport{MaxIdleConnsPerHost: 64}}
+			total := secs * rate
+			samples := make([]labSample, total)
+			put := make([][]byte, total)
+			start := time.Now().Add(50 * time.Millisecond)
+			var wg sync.WaitGroup
+			var next = make(chan int, 64)
+			for range 32 {
+				wg.Go(func() {
+					for i := range next {
+						r := rand.New(rand.NewPCG(uint64(i), uint64(seed)))
+						at := time.Duration(i) * time.Second / time.Duration(rate)
+						time.Sleep(time.Until(start.Add(at)))
+						s := labSample{at: at, kind: 'g'}
+						var req *http.Request
+						var want labObj
+						switch d := r.IntN(100); {
+						case d < 15:
+							s.kind = 'p'
+							b := make([]byte, 20000)
+							for j := range b {
+								b[j] = "abcdefghijklmnopqrstuvwxyz012345"[r.IntN(32)]
+							}
+							put[i] = b
+							req = mustSignedRequest(t, signer, http.MethodPut, "http://"+addr+"/b/new/"+strconv.Itoa(i), b)
+						default:
+							for want = objs[r.IntN(len(objs))]; d < 90 && want.size > 1<<20; want = objs[r.IntN(len(objs))] {
+							}
+							if d >= 90 {
+								for want.size <= 1<<20 {
+									want = objs[r.IntN(len(objs))]
+								}
+								s.kind = 'l'
+							}
+							req = mustSignedRequest(t, signer, http.MethodGet, "http://"+addr+"/b/"+want.key, nil)
+						}
+						resp, err := client.Do(req)
+						if err == nil {
+							h := sha256.New()
+							_, err = io.Copy(h, resp.Body)
+							resp.Body.Close()
+							s.ok = err == nil && resp.StatusCode == 200 && (s.kind == 'p' || [32]byte(h.Sum(nil)) == want.sum)
+							if err == nil && resp.StatusCode == 200 && s.kind != 'p' && !s.ok {
+								t.Errorf("%s: wrong bytes served for %s", arm, want.key)
+							}
+						}
+						s.lat = time.Since(start.Add(at))
+						samples[i] = s
+					}
+				})
+			}
+			go func() {
+				for i := range total {
+					next <- i
+				}
+				close(next)
+			}()
+			hurt := 2 * time.Second
+			res := map[string]any{"arm": arm, "round": round, "pos": ai, "bad_packs": len(packs), "bad_pack_bytes": badBytes}
+			status := func(method string) (h HealStatus) {
+				resp, err := client.Do(mustSignedRequest(t, signer, method, "http://"+addr+"/_zeros3/v1/repair", nil))
+				if err == nil {
+					json.NewDecoder(resp.Body).Decode(&h)
+					resp.Body.Close()
+				}
+				return h
+			}
+			time.Sleep(time.Until(start.Add(hurt)))
+			at := time.Now()
+			switch arm {
+			case "new-idle", "pin-idle":
+			case "new-check": // a check of everything beside the load, nothing damaged
+				status(http.MethodPost)
+				for h := status(http.MethodGet); h.ChecksPending > 0 || h.AllCheckedSince == nil; h = status(http.MethodGet) {
+					time.Sleep(20 * time.Millisecond)
+				}
+				res["restored_ms"] = time.Since(at).Seconds() * 1000
+				res["checked_bytes"] = status(http.MethodGet).BytesChecked
+			case "new-online":
+				damage()
+				asked := false
+				for {
+					h := status(http.MethodGet)
+					if h.PacksRepaired >= 1 && res["first_ms"] == nil {
+						res["first_ms"] = time.Since(at).Seconds() * 1000
+					}
+					if int(h.PacksRepaired) >= len(packs) || time.Since(at) > time.Duration(secs)*time.Second {
+						res["restored_ms"] = time.Since(at).Seconds() * 1000
+						res["recovered"], res["helper"], res["written"], res["degraded"] = h.RecoveredBytes, h.HelperBytes, h.WrittenBytes, h.DegradedReads
+						var us int64
+						for _, o := range h.Recent {
+							us += o.Micros
+						}
+						res["repair_ms"] = float64(us) / 1000
+						break
+					}
+					if !asked && time.Since(at) > 1500*time.Millisecond { // packs no read touched
+						asked = true
+						res["read_found"] = h.PacksRepaired
+						status(http.MethodPost)
+					}
+					time.Sleep(5 * time.Millisecond)
+				}
+			case "pin-leave":
+				damage()
+			case "pin-offline", "pin-copy":
+				damage()
+				srv.stop()
+				t1 := time.Now()
+				if arm == "pin-offline" {
+					b, err := exec.Command(pinBin, "protect", "repair", "-store", dir).CombinedOutput()
+					if err != nil {
+						t.Fatalf("repair: %v %s", err, b)
+					}
+				} else {
+					for _, p := range packs {
+						mustOK(t, exec.Command("cp", filepath.Join(backup, "packs", filepath.Base(p)), p+".x").Run())
+						mustOK(t, exec.Command("sync", p+".x").Run())
+						mustOK(t, os.Rename(p+".x", p))
+					}
+				}
+				res["repair_ms"] = time.Since(t1).Seconds() * 1000
+				srv = labStart(t, bin, dir, addr)
+				res["restored_ms"] = time.Since(at).Seconds() * 1000
+			}
+			healed := time.Since(start)
+			wg.Wait()
+			hwm, cpu, rd := srv.stat()
+			res["hwm_kb"], res["cpu_ms"], res["rchar_kb"] = hwm, cpu, rd
+			lat := map[byte][]float64{}
+			var during []float64
+			failed := map[byte]int{}
+			var firstFail, lastFail time.Duration
+			for _, s := range samples {
+				if s.at < hurt {
+					continue
+				}
+				if !s.ok {
+					failed[s.kind]++
+					if firstFail == 0 {
+						firstFail = s.at
+					}
+					lastFail = s.at
+				}
+				lat[s.kind] = append(lat[s.kind], s.lat.Seconds()*1000)
+				if s.kind == 'g' && s.at < healed {
+					during = append(during, s.lat.Seconds()*1000)
+				}
+			}
+			for k, name := range map[byte]string{'g': "get", 'l': "large", 'p': "put"} {
+				res[name] = []float64{pct(lat[k], .5), pct(lat[k], .95), pct(lat[k], .99), pct(lat[k], 1)}
+				res[name+"_failed"] = []int{failed[k], len(lat[k])}
+			}
+			res["get_during"] = []float64{pct(during, .5), pct(during, .95), pct(during, .99), float64(len(during))}
+			res["fail_window_ms"] = (lastFail - firstFail).Seconds() * 1000
+			srv.stop()
+			if arm != "pin-leave" {
+				same := true
+				for p, want := range orig {
+					b, _ := os.ReadFile(p)
+					same = same && bytes.Equal(b, want)
+				}
+				s, err := OpenStore(dir) // the acknowledged writes too
+				mustOK(t, err)
+				vr, err := s.Verify(true)
+				mustOK(t, err)
+				lost := 0
+				for i, b := range put {
+					if b != nil && samples[i].ok {
+						if _, got, err := s.GetObject("b", "new/"+strconv.Itoa(i)); err != nil || !bytes.Equal(got, b) {
+							lost++
+						}
+					}
+				}
+				for _, o := range objs {
+					if _, got, err := s.GetObject("b", o.key); err != nil || sha256.Sum256(got) != o.sum {
+						lost++
+					}
+				}
+				mustOK(t, s.Close())
+				res["exact"] = same && vr.OK() && lost == 0
+				if !same || !vr.OK() || lost > 0 {
+					t.Errorf("%s: packs same %v, verify %v, %d objects lost", arm, same, vr.OK(), lost)
+				}
+			}
+			emit(res)
+		}
+	}
+}
+
+// TestDF157LabReads: what one record costs from a healthy pack, from the set of a damaged or lost one with nothing
+// cached, and again from the open set. One goroutine, warm page cache.
+func TestDF157LabReads(t *testing.T) {
+	dir := filepath.Join(os.Getenv("DF157_DIR"), "base-"+os.Getenv("DF157_FAMILY")+"-"+os.Getenv("DF157_MODE"))
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	defer s.Close()
+	h := s.newHealer()
+	close(h.done)
+	lat := map[string][]float64{}
+	var opened []float64
+	for _, info := range h.packs() {
+		_, es, err := loadPackFile(info.path)
+		mustOK(t, err)
+		if info.size < 200<<10 {
+			continue
+		}
+		read := info
+		if len(h.cfg.Domains) > 0 {
+			read.path += ".lost" // as if the file were gone: every slice comes from the domains
+		}
+		t0 := time.Now()
+		src := h.source(read)
+		opened = append(opened, time.Since(t0).Seconds()*1e6)
+		if src == nil {
+			t.Fatal("no source")
+		}
+		if len(h.cfg.Domains) == 0 { // the slices of the pack itself fail: two columns, the most a set can lose
+			for j := range min(2, src.r.g.k) {
+				src.r.src[j] = nil
+			}
+		}
+		st := s.packSnap()
+		for range 60 {
+			e := es[rand.IntN(len(es))]
+			var loc packLoc
+			ok := false
+			for _, l := range st.appendLocs(nil, e.sha) {
+				if st.packs[l.pack].path == info.path {
+					loc, ok = l, true
+				}
+			}
+			if !ok || isPackDict(e.codec) || isRefRecord(e.codec) {
+				continue
+			}
+			for _, how := range []string{"healthy", "set_first", "set_again"} {
+				if how == "set_first" {
+					clear(src.r.cache)
+				}
+				t0 := time.Now()
+				var b []byte
+				if how == "healthy" {
+					b, err = st.readPacked(e.sha, loc)
+				} else {
+					b, err = src.record(e.sha)
+				}
+				lat[how] = append(lat[how], time.Since(t0).Seconds()*1e6)
+				if err != nil || sha256.Sum256(b) != e.sha {
+					t.Fatalf("%s: %v", how, err)
+				}
+			}
+		}
+	}
+	for how, v := range lat {
+		t.Logf(`{"reads":"%s","family":"%s","mode":"%s","n":%d,"us_p50":%.0f,"us_p95":%.0f,"us_p99":%.0f}`, how, os.Getenv("DF157_FAMILY"), os.Getenv("DF157_MODE"), len(v), pct(v, .5), pct(v, .95), pct(v, .99))
+	}
+	t.Logf(`{"reads":"open_set","n":%d,"us_p50":%.0f,"us_max":%.0f}`, len(opened), pct(opened, .5), pct(opened, 1))
+}

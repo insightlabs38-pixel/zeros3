@@ -166,12 +166,12 @@ import (
 //   154974    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
 //   163165    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
 //   169437    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   171709    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   172809    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   177486    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   179806    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   184553    CLI dispatch, HTTP server/startup, and main
-//   205241    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   171710    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   172833    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   177510    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   179830    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   184577    CLI dispatch, HTTP server/startup, and main
+//   205265    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -169443,8 +169443,8 @@ func hcLz4z3XXH32(b []byte, seed uint32) uint32 {
 //
 // Every column is cut into slices of 16 KiB, each with its SHA-256. A slice is used only after it hashes to that
 // digest, so a damaged helper is an erasure and never an input. A pack is encoded only while the same read proves it
-// to be the bytes its id names (packBodyProof), and a repaired pack is published only after the full pack
-// verification with its id; the repair command ends with the store's deep verify.
+// to be the bytes its id names (packBodyProof), and a repaired pack is published only after the same proof of the
+// staged file; the repair command ends with the store's deep verify.
 //
 // Placement (PROTECT.json, written by `protect init`; a store without it pays one stat per maintenance pass):
 //   - local: the data columns are the pack itself, the parity columns one file under <store>/protect. It repairs
@@ -169502,7 +169502,7 @@ var (
 	protectPassBytes int64 = 256 << 20
 )
 
-const protReadCache = 512 // slices a set reader keeps
+const protReadCache = 128 // slices a set reader keeps
 
 var (
 	errProtNotOwner = errors.New("protect: these sets belong to another store directory (a copy, or a store that was replaced); `zeros3 protect init -adopt` takes them over")
@@ -171276,7 +171276,7 @@ func protReplace(path string) func(string, packInfo, []packEntry) error {
 }
 
 // protWritePack stages the pack a set protects: slices keep accepts (it fills b with them) as they are, the others
-// from the set. publish gets the staged file only after the full pack verification has proven it to be that pack.
+// from the set. publish gets the staged file only after a read of it has proven it to be that pack, byte for byte.
 func protWritePack(r *protReader, tmp string, keep func(j, s int, b []byte) bool, publish func(staged string, info packInfo, entries []packEntry) error) (int, error) {
 	if err := os.MkdirAll(tmp, 0o755); err != nil {
 		return 0, err
@@ -171330,12 +171330,13 @@ func protWritePack(r *protReader, tmp string, keep func(j, s int, b []byte) bool
 	if err := errors.Join(stage.Sync(), stage.Close()); err != nil {
 		return 0, err
 	}
-	info, entries, err := verifyPackFile(stage.Name())
-	if err != nil {
+	// The id is a digest of the whole body, so a file that matches it is the pack its publisher verified record by record.
+	if err := protPackSound(stage.Name(), r.id, r.g.size, r.pace); err != nil {
 		return 0, fmt.Errorf("protect: the staged pack does not verify: %w", err)
 	}
-	if info.id != r.id {
-		return 0, errors.New("protect: the staged pack has another id")
+	info, entries, err := statPackFile(stage.Name())
+	if err != nil {
+		return 0, err
 	}
 	fireTestHook("protect-repair-before-publish")
 	return rebuilt, publish(stage.Name(), info, entries)
@@ -171722,18 +171723,19 @@ func runProtect(args []string) {
 // operator, and is judged again before anything is written. Sources, in order: the pack's set; other copies of the
 // damaged records in this store (raw and independently coded records, as `repair -scrub-report` does). `zeros3 repair
 // -from PEER` beside the server adds loose copies, and a client that writes the content again does so too
-// (casStatPut), so both end in the exact pack. The staged file passes the full pack verification before the rename; a
+// (casStatPut), so both end in the exact pack. The staged file is proven to be the bytes the id names before the rename; a
 // pack retired meanwhile is not brought back (healPublish). A valid pack is never replaced.
 //
 // Packs the locator lacks -- lost files, or an index that was damaged when the store opened -- are looked for once, when
 // the server starts, and rebuilt from their sets if they hold live records nobody else has.
 //
 // Check. In a store with protection sets every local pack and its set are read once per healCheckPeriod, so damage
-// is found while the set still outweighs it. Nothing is persisted: after a restart the packs are spread over a new period.
+// is found while the set still outweighs it; damage found anywhere brings the other packs forward to within
+// healAlertPeriod. Nothing is persisted: after a restart the packs are spread over a new period.
 //
 // Bounds: one worker, one pack at a time, at most half of one processor's time while it rebuilds and a fifth while it
-// checks (the final verification of a staged pack runs unpaced); staging of one pack, not below the free-space
-// floor; at most healSourcesMax packs open for degraded reads. Close stops it between rows and leaves the damaged pack.
+// checks (restoring from other copies, which decodes the pack's records, runs unpaced); staging of one pack, not below
+// the free-space floor; at most healSourcesMax packs open for degraded reads. Close stops it between rows and leaves the damaged pack.
 //
 // Not covered: journal, snapshots, manifest files, loose chunks, authority logs, the active segment, remote bodies. The
 // status says so by naming packs only. Nothing here reads another host or changes what a store may lose.
@@ -171746,7 +171748,7 @@ const (
 	healRetryMax    = time.Hour
 	healRecentMax   = 32
 	healSuspectMax  = 1 << 16
-	healSourcesMax  = 4
+	healSourcesMax  = 16
 	healSourceRetry = 10 * time.Second // a set that could not be opened is not tried again for each read
 
 	hookHealBeforePublish = "heal-before-publish"
@@ -171754,7 +171756,11 @@ const (
 )
 
 // healCheckPeriod is the time in which every pack of a protected store is read once (HDFS's block scanner default).
-var healCheckPeriod = 21 * 24 * time.Hour
+// Damage comes in clusters, so once some is found every pack not read since is due within healAlertPeriod.
+var (
+	healCheckPeriod = 21 * 24 * time.Hour
+	healAlertPeriod = 24 * time.Hour
+)
 
 var errHealGone = errors.New("the pack is no longer a local pack of this store")
 
@@ -171857,6 +171863,7 @@ type healer struct {
 	unavail map[healKey]healLoss
 	checked map[healKey]healCheck
 	force   time.Time // packs read before it are due
+	alert   time.Time // when damage was last found
 	st      HealStatus
 
 	srcMu sync.Mutex
@@ -171903,10 +171910,9 @@ func (s *Store) stopHealing() {
 	s.heal.Store(nil)
 	h.srcMu.Lock()
 	defer h.srcMu.Unlock()
-	for _, src := range h.srcs {
-		src.close()
+	for len(h.srcs) > 0 {
+		h.drop(0)
 	}
-	h.srcs = nil
 }
 
 func (h *healer) loop() {
@@ -172165,6 +172171,9 @@ func (h *healer) repairPack(it *healItem) (out healOutcome, loss healLoss, err e
 	if err := h.ctx.Err(); err != nil {
 		return out, loss, err
 	}
+	h.mu.Lock()
+	h.alert = time.Now()
+	h.mu.Unlock()
 	if err := s.prepareTier(k.t); err != nil {
 		return out, loss, err
 	}
@@ -172423,6 +172432,9 @@ type healSource struct {
 	key healKey
 	err error
 	at  time.Time // of a failed open
+	// refs counts the reads using it and dead says it left h.srcs (both under srcMu): the last to let go closes it.
+	refs int
+	dead bool
 
 	mu      sync.Mutex
 	r       *protReader
@@ -172430,31 +172442,32 @@ type healSource struct {
 	dict    packDictFunc
 }
 
-// close waits for a read in progress.
-func (src *healSource) close() {
-	src.mu.Lock()
-	defer src.mu.Unlock()
-	if src.r != nil {
+// drop takes source i out of the list. The caller holds srcMu.
+func (h *healer) drop(i int) {
+	src := h.srcs[i]
+	h.srcs = slices.Delete(h.srcs, i, i+1)
+	if src.dead = true; src.refs == 0 && src.r != nil {
 		src.r.close()
-		src.r = nil
 	}
 }
 
 func (h *healer) dropSource(k healKey) {
 	h.srcMu.Lock()
-	i := slices.IndexFunc(h.srcs, func(x *healSource) bool { return x.key == k })
-	var src *healSource
-	if i >= 0 {
-		src = h.srcs[i]
-		h.srcs = slices.Delete(h.srcs, i, i+1)
-	}
-	h.srcMu.Unlock()
-	if src != nil {
-		src.close()
+	defer h.srcMu.Unlock()
+	if i := slices.IndexFunc(h.srcs, func(x *healSource) bool { return x.key == k }); i >= 0 {
+		h.drop(i)
 	}
 }
 
-// source returns the open set of pack info, or nil.
+func (h *healer) putSource(src *healSource) {
+	h.srcMu.Lock()
+	defer h.srcMu.Unlock()
+	if src.refs--; src.refs == 0 && src.dead {
+		src.r.close()
+	}
+}
+
+// source returns the open set of pack info, for putSource, or nil.
 func (h *healer) source(info packInfo) *healSource {
 	k := healKey{info.tier, info.id}
 	h.srcMu.Lock()
@@ -172463,6 +172476,7 @@ func (h *healer) source(info packInfo) *healSource {
 		src := h.srcs[i]
 		h.srcs = append(slices.Delete(h.srcs, i, i+1), src)
 		if src.err == nil {
+			src.refs++
 			return src
 		}
 		if time.Since(src.at) < healSourceRetry {
@@ -172471,8 +172485,7 @@ func (h *healer) source(info packInfo) *healSource {
 		h.srcs = h.srcs[:len(h.srcs)-1]
 	}
 	if len(h.srcs) >= healSourcesMax {
-		h.srcs[0].close()
-		h.srcs = slices.Delete(h.srcs, 0, 1)
+		h.drop(0)
 	}
 	src := &healSource{key: k, at: time.Now()}
 	h.srcs = append(h.srcs, src)
@@ -172480,6 +172493,7 @@ func (h *healer) source(info packInfo) *healSource {
 	if src.err != nil {
 		return nil
 	}
+	src.refs++
 	return src
 }
 
@@ -172527,7 +172541,7 @@ func (src *healSource) record(sum [32]byte) ([]byte, error) {
 	src.mu.Lock()
 	defer src.mu.Unlock()
 	e, ok := src.entries[sum]
-	if !ok || src.r == nil {
+	if !ok {
 		return nil, fs.ErrNotExist
 	}
 	rh := e.recHdr()
@@ -172554,15 +172568,19 @@ func (s *Store) healRead(sum [32]byte) []byte {
 		if info.open || remoteBodyAt(info.path) != nil {
 			continue
 		}
-		src := h.source(info)
-		if src == nil {
-			continue
+		if src := h.source(info); src != nil {
+			data, err := src.record(sum)
+			h.putSource(src)
+			if err == nil {
+				h.mu.Lock()
+				h.st.DegradedReads++
+				h.st.DegradedBytes += int64(len(data))
+				h.mu.Unlock()
+				return data
+			}
 		}
-		if data, err := src.record(sum); err == nil {
-			h.mu.Lock()
-			h.st.DegradedReads++
-			h.st.DegradedBytes += int64(len(data))
-			h.mu.Unlock()
+		// The repair may have finished since the copy failed.
+		if data, err := st.readPacked(sum, loc); err == nil {
 			return data
 		}
 	}
@@ -172597,6 +172615,12 @@ func (h *healer) nextCheck() (next packInfo, due time.Time, ok bool) {
 			continue
 		}
 		at := c.at.Add(healCheckPeriod)
+		if c.at.Before(h.alert) {
+			n, _ := strconv.ParseUint(p.id[:4], 16, 16)
+			if by := h.alert.Add(healAlertPeriod * time.Duration(n) >> 16); by.Before(at) {
+				at = by
+			}
+		}
 		if forced {
 			at = c.at
 		}

@@ -93,6 +93,27 @@ func TestDF157DamagedPackServesAndHeals(t *testing.T) {
 	if vr, err := s.Verify(true); err != nil || vr.OK() {
 		t.Fatalf("verify hides the damage: %v", err)
 	}
+	// Sources are closed under the reads that use them, as eviction and a finished repair do.
+	k := healKey{tierHot, strings.TrimSuffix(filepath.Base(pack), packFileSuffix)}
+	stop := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Go(func() {
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+				h.dropSource(k)
+			}
+		}
+	})
+	for range 5 {
+		if n := df157Exact(t, s, l.roots); n != 0 {
+			t.Errorf("%d roots failed while sources were closed", n)
+		}
+	}
+	close(stop)
+	wg.Wait()
 	staged := false
 	withTestHook(t, func(p string) {
 		if p == hookHealBeforePublish && !staged {
@@ -396,6 +417,25 @@ func TestDF157Check(t *testing.T) {
 	}
 	if !bytes.Equal(df141Read(t, packs[0]), orig) || !bytes.Equal(df141Read(t, set), parity) {
 		t.Fatal("restored files differ")
+	}
+	// Found damage brings the packs not read since forward: they are all due within the alert period.
+	h.mu.Lock()
+	for k := range h.checked {
+		h.checked[k] = healCheck{at: time.Now(), read: true}
+	}
+	h.force, h.alert = time.Time{}, time.Time{}
+	h.mu.Unlock()
+	if _, due, ok := h.nextCheck(); !ok || time.Until(due) < healCheckPeriod-time.Hour {
+		t.Fatalf("the next check is due in %v", time.Until(due))
+	}
+	h.mu.Lock()
+	h.alert = time.Now().Add(-healAlertPeriod)
+	for k := range h.checked {
+		h.checked[k] = healCheck{at: h.alert.Add(-time.Hour), read: true}
+	}
+	h.mu.Unlock()
+	if st := h.status(); st.ChecksPending != len(packs) {
+		t.Fatalf("%d of %d checks are due a day after damage was found", st.ChecksPending, len(packs))
 	}
 	if h.request([]string{"hot/" + strings.Repeat("0", 64)}) == nil {
 		t.Fatal("an unknown pack was accepted")
