@@ -591,6 +591,13 @@ view. A set of bundle files can stand in for a store (section 15m): chunks,
 manifests, descriptors and volume roots are then looked up in the bundles, and
 the same readers and exports run on them without an import.
 
+An archive (section 15n) is such a file for many roots at once. Its records
+(chunks, map nodes, manifests, volume and tree roots) are shared by all of them
+and coded a megabyte at a time. Beside them a JSON catalog says which records make up
+which file, so that a reader needs none of the store's formats. Planning the roots is one
+function: writing runs it on a store, verification on the archive itself to
+compare, and an import to learn what the chosen roots need.
+
 ### Forks
 
 A fork republishes an existing namespace into another namespace in the same

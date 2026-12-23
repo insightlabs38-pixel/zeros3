@@ -137,6 +137,7 @@ understand a required format must refuse the store instead of guessing.
 | Volume bundle | 1 | one volume generation, full or against a base, magic `ZS3BVOL1` (DF140) |
 | File tree root | 1 | `filetrees/<uuid>/<generation>.zft`, magic `ZS3FTREE`; map nodes and overlay runs `ZFN1` are CAS chunks; feature `filetrees` (DF150) |
 | File tree bundle | 1 | one tree generation, full or against a base, magic `ZS3BFTR1` (DF150) |
+| Archive | 1 | a tar whose first member is `zeros3-archive/README.txt`, the format's own text: many roots over one record set, alone or against base archives named by ID (DF158) |
 
 ### Store format levels
 

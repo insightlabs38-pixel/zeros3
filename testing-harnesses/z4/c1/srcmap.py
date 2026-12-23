@@ -67,6 +67,7 @@ ents = [
  ("Structural diff and inspect (introspection)", "// 15j. Structural object diff"),
  ("Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)", "// 15l. Pinned read-only file view"),
  ("Bundles read in place, tar streams, online export (DF151)", "// 15m. Bundles read in place"),
+ ("Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)", "// 15n. Portable archives"),
  ("Portable snapshot bundles (`zeros3 bundle`)", "// 16b. Portable snapshot bundles"),
  ("Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)", "// 16c. Delta (thin) snapshot bundles"),
  ("Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)", "// 16d. Structured representations"),

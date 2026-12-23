@@ -99,79 +99,79 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      659    Content-defined chunking (CDC)
-//      936    Content-addressed chunk storage (CAS)
-//     3089    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11943    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    13268    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    14320    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    15461    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18840    Small-object segments (inline manifests, store level 11)
-//    20568    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    21342    Manifests (immutable, JSON)
-//    22298    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    23871    Visibility journal (append-only, checksummed)
-//    26468    Store: format, namespace, and object CRUD
-//    27391    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    30301    Sealed journal history: compressed segments behind the durable log (DF40)
-//    31838    Folded journal history: runs of what a range still means (DF144)
-//    35919    Version history/restore, history pruning, ListObjectsV2
-//    36746    SigV4 authentication (header and presigned-URL)
-//    38021    Request payload checksums and S3-shaped XML error/response types
-//    38746    HTTP routing and S3 operation handlers
-//    39645    Conditional operations (PUT/GET/HEAD preconditions)
-//    39865    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    41026    Durable operation receipts (DF146)
-//    43229    CopyObject
-//    43542    Multipart upload
-//    45558    Stats and reachability scanning
-//    50374    Verify
-//    51258    Store locking and safe offline GC
-//    51608    Offline compaction (`zeros3 compact`)
-//    53383    Pack reclamation and repacking (`zeros3 repack`)
-//    55921    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    56381    Online maintenance: epochs, pins, live GC and repack (B4)
-//    61804    Optimization scheduling: dirty families, bounded slices (DF27)
-//    62463    Physical tiers: status and pack movement (`zeros3 tier`)
-//    63375    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    64642    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    69112    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    72431    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    73636    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    74636    Delta sync client, credentials, and parallel transfer
-//    79470    Bulk logical-chunk transport (v2)
-//    80411    Recursive directory sync
-//    81376    Remote replication (`zeros3 replicate`)
-//    82758    Peer-assisted corruption repair (`zeros3 repair`)
-//    83744    Namespace (prefix/bucket) replication
-//    86675    Copy-on-write namespace fork (`zeros3 fork`)
-//    86883    Snapshots and restore
-//    89572    Structural diff and inspect (introspection)
-//    90140    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//    90840    Bundles read in place, tar streams, online export (DF151)
-//    92300    Portable archives: many roots over one record set in a standard tar, self-describing (`zeros3 archive`, DF158)
-//    94421    Portable snapshot bundles (`zeros3 bundle`)
-//    96384    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    97264    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   117352    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   131700    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   140562    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   141655    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   142770    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   143993    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   145430    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   146667    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   148122    Verified decoded-window cache (B9)
-//   150895    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   152240    Windowed and estimated similarity deltas (extracted dcore)
-//   154929    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   163120    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   169392    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   171613    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   176290    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   178610    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   183357    CLI dispatch, HTTP server/startup, and main
-//   204045    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      660    Content-defined chunking (CDC)
+//      937    Content-addressed chunk storage (CAS)
+//     3090    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    11944    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    13269    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    14321    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    15462    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18841    Small-object segments (inline manifests, store level 11)
+//    20569    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    21343    Manifests (immutable, JSON)
+//    22299    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    23872    Visibility journal (append-only, checksummed)
+//    26469    Store: format, namespace, and object CRUD
+//    27392    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    30302    Sealed journal history: compressed segments behind the durable log (DF40)
+//    31839    Folded journal history: runs of what a range still means (DF144)
+//    35920    Version history/restore, history pruning, ListObjectsV2
+//    36747    SigV4 authentication (header and presigned-URL)
+//    38022    Request payload checksums and S3-shaped XML error/response types
+//    38747    HTTP routing and S3 operation handlers
+//    39646    Conditional operations (PUT/GET/HEAD preconditions)
+//    39866    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    41027    Durable operation receipts (DF146)
+//    43230    CopyObject
+//    43543    Multipart upload
+//    45559    Stats and reachability scanning
+//    50375    Verify
+//    51259    Store locking and safe offline GC
+//    51609    Offline compaction (`zeros3 compact`)
+//    53384    Pack reclamation and repacking (`zeros3 repack`)
+//    55922    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    56382    Online maintenance: epochs, pins, live GC and repack (B4)
+//    61805    Optimization scheduling: dirty families, bounded slices (DF27)
+//    62464    Physical tiers: status and pack movement (`zeros3 tier`)
+//    63376    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    64643    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    69113    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    72432    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    73637    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    74637    Delta sync client, credentials, and parallel transfer
+//    79471    Bulk logical-chunk transport (v2)
+//    80412    Recursive directory sync
+//    81377    Remote replication (`zeros3 replicate`)
+//    82759    Peer-assisted corruption repair (`zeros3 repair`)
+//    83745    Namespace (prefix/bucket) replication
+//    86676    Copy-on-write namespace fork (`zeros3 fork`)
+//    86884    Snapshots and restore
+//    89576    Structural diff and inspect (introspection)
+//    90144    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//    90844    Bundles read in place, tar streams, online export (DF151)
+//    92334    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//    97637    Portable snapshot bundles (`zeros3 bundle`)
+//    99618    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   100503    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   120591    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   134939    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   143801    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   144894    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   146009    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   147232    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   148669    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   149906    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   151361    Verified decoded-window cache (B9)
+//   154134    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   155479    Windowed and estimated similarity deltas (extracted dcore)
+//   158168    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   166359    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   172631    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   174852    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   179529    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   181849    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   186596    CLI dispatch, HTTP server/startup, and main
+//   207286    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -92343,7 +92343,7 @@ func printExportConflicts(res SnapshotExportResult, err error) {
 //	archive.json                version, roots, base archives, record count
 //	records.bin                 length and SHA-256 of every record, by number
 //	catalog/*.jsonl.lzma        what the archive holds, in plain JSON: keys, files, extents, attributes
-//	blocks/*                    the records, up to 1 MiB together per member: .lzma, .gz or .bin
+//	blocks/*                    the records, up to 4 MiB together per member: .lzma, .gz or .bin
 //	index.bin                   place, size and SHA-256 of every member before it
 //	end.json                    512 bytes at a fixed distance from the end: where the index is
 //
@@ -92351,8 +92351,9 @@ func printExportConflicts(res SnapshotExportResult, err error) {
 //     and tree roots). A snapshot's descriptor is what its catalog lines and manifests say, encoded again and
 //     checked against the digest in archive.json. An importing store gets its roots back exactly. The catalog
 //     says what everything is without any native format; verification derives it from the native records.
-//   - Chunks are numbered where the roots first use them, the versions of one key next to each other, and coded a
-//     block at a time. An LZRC stream (section 4b2) is an LZMA stream without its first byte, so a block is
+//   - Chunks are numbered by key or path, then by place in the file, then by version: what one version has where
+//     another has something else lies side by side, and a block, coded as one, finds it. A restore of one version
+//     reads the others' changed chunks too: the price of a smaller file. An LZRC stream (section 4b2) is an LZMA stream without its first byte, so a block is
 //     a standard .lzma file: xz, 7-Zip and Python's lzma module read it.
 //   - The archive's ID is the SHA-256 of index.bin, which binds every other byte that matters.
 //   - An archive is self-contained unless it names base archives. Then every record of a base that its
@@ -92362,8 +92363,8 @@ func printExportConflicts(res SnapshotExportResult, err error) {
 //     (`-from`) work on the files alone. Opening reads the index, the record list and the volume and tree
 //     roots; a snapshot's descriptor is built when it is first used, from its catalog lines and manifests.
 //     Then a file costs its own blocks. The last few decoded blocks are kept.
-//   - Writing is one pass to any io.Writer. Memory holds the plan: about 100 bytes per chunk record, the
-//     coded metadata and a few blocks, never the content.
+//   - Writing is one pass to any io.Writer. Memory holds the plan, the coded metadata and
+//     a few blocks per worker, never the content.
 //
 // Refused: an unknown version or feature, a missing or different base, a member whose digest is wrong, records
 // that do not fill their blocks exactly. Not archived: bucket version history, multipart uploads, journal,
@@ -92379,7 +92380,7 @@ const (
 	archiveRowSize    = 72
 	archiveEndSize    = 512
 	archiveTailSize   = 512 + archiveEndSize + 1024 // end.json's header and content, the tar's end
-	archiveBlockBytes = 1 << 20
+	archiveBlockBytes = 4 << 20                     // content; metadata is read more often and cut at a quarter
 	archiveMaxRecords = 1 << 31
 	archiveMapRows    = 512 // rows of one catalog map line
 )
@@ -92655,6 +92656,12 @@ func archiveOrdered[T any](n, workers, ahead int, work func(worker, i int) (T, e
 
 // ---- plan ---------------------------------------------------------------------
 
+// archivePlace orders content: the group (a key, a path, a volume), the place in it, the version.
+type archivePlace struct {
+	group, at, version uint32
+	rec                uint32
+}
+
 type archiveRec struct {
 	sum  [32]byte
 	n    uint32
@@ -92671,6 +92678,9 @@ type archivePlanner struct {
 	hdr     archiveHeader
 
 	data    []archiveRec
+	places  []archivePlace // of data, in the first of two passes; then nil
+	now     archivePlace   // where refs come from
+	groups  map[string]uint32
 	meta    []archiveRec
 	ext     []archiveRec
 	num     map[[32]byte]int64 // data records and external ones as the catalog names them
@@ -92678,6 +92688,7 @@ type archivePlanner struct {
 	records *archiveSpool // meta records
 	catalog *archiveSpool
 	lines   int64
+	quiet   bool                      // the first pass: no lines, no metadata kept
 	files   map[string]archiveFileRef // by manifest UUID
 	names   map[string]string
 	err     error
@@ -92710,9 +92721,44 @@ func (p *archivePlanner) ref(sum [32]byte, n uint32) int64 {
 	if p.base(&sum) > 0 {
 		return p.external(sum, n, archChunk)
 	}
-	at := int64(len(p.data))
+	at := int64(len(p.data)) // in the first pass; the second finds every number
 	p.data, p.num[sum] = append(p.data, archiveRec{sum: sum, n: n, kind: archChunk}), at
+	x := p.now
+	x.rec = uint32(at)
+	p.places = append(p.places, x)
 	return at
+}
+
+// group makes the refs that follow part of version of the group name; groups lie in the order of their first use.
+func (p *archivePlanner) group(name string, version int) {
+	g, ok := p.groups[name]
+	if !ok {
+		g = uint32(len(p.groups))
+		p.groups[name] = g
+	}
+	p.now = archivePlace{group: g, version: uint32(version)}
+}
+
+// at sets the place of the refs that follow, off of size bytes.
+func (p *archivePlanner) at(off, size int64) {
+	p.now.at = uint32(float64(off) / float64(max(size, 1)) * (1 << 31))
+}
+
+// number ends the first pass: the content gets its order, everything else is forgotten.
+func (p *archivePlanner) number() {
+	slices.SortFunc(p.places, func(a, b archivePlace) int {
+		return cmp.Or(cmp.Compare(a.group, b.group), cmp.Compare(a.at, b.at), cmp.Compare(a.version, b.version), cmp.Compare(a.rec, b.rec))
+	})
+	data := make([]archiveRec, len(p.data))
+	clear(p.num)
+	for i, x := range p.places {
+		data[i] = p.data[x.rec]
+		p.num[data[i].sum] = int64(i)
+	}
+	p.data, p.places, p.groups, p.ext, p.meta = data, nil, map[string]uint32{}, nil, nil
+	clear(p.metaNum)
+	clear(p.files)
+	p.lines, p.quiet = 0, false
 }
 
 func (p *archivePlanner) external(sum [32]byte, n uint32, kind uint8) int64 {
@@ -92745,7 +92791,9 @@ func (p *archivePlanner) native(kind uint8, sum [32]byte, data func() ([]byte, e
 	}
 	p.metaNum[sum] = uint32(len(p.meta))
 	p.meta = append(p.meta, archiveRec{sum: sum, n: uint32(len(b)), kind: kind})
-	p.records.add(b)
+	if !p.quiet {
+		p.records.add(b)
+	}
 	return true, nil
 }
 
@@ -92754,11 +92802,13 @@ func (p *archivePlanner) node(ref volRef) (bool, error) {
 }
 
 func (p *archivePlanner) line(v any) {
+	if p.lines++; p.quiet {
+		return
+	}
 	b, err := json.Marshal(v)
 	if err != nil && p.err == nil {
 		p.err = err
 	}
-	p.lines++
 	p.catalog.add(append(b, '\n'))
 }
 
@@ -92828,7 +92878,10 @@ func (p *archivePlanner) file(e *snapshotEntryV1) error {
 	for _, kv := range m.Metadata {
 		l.Meta = append(l.Meta, [2]string{kv.Key, kv.Value})
 	}
+	off := int64(0)
 	for _, c := range m.Chunks {
+		p.at(off, m.TotalLength)
+		off += c.Length
 		sum, _ := decodeHexSHA256(c.SHA256) // checked by readBundleManifest
 		l.Parts = archiveRuns(l.Parts, p.ref(sum, uint32(c.Length)))
 	}
@@ -92896,6 +92949,7 @@ func (p *archivePlanner) volume(r, base *VolumeReader) error {
 		l.Base = base.root.Gen
 	}
 	p.line(l)
+	p.group("volume "+l.ID, int(l.Gen))
 	m := archiveMap{limit: archiveMapRows, flush: func(rows [][]any) {
 		p.line(struct {
 			T    string  `json:"t"`
@@ -92929,6 +92983,7 @@ func (p *archivePlanner) volume(r, base *VolumeReader) error {
 				return
 			}
 			k := x.bytes()
+			p.at(off, r.root.Size)
 			m.data(off, k, p.ref(x.sum, x.clen), int64(x.off), int64(x.off)+k == int64(x.clen))
 			if k < n {
 				m.hole(off+k, n-k, true)
@@ -93089,6 +93144,7 @@ func (p *archivePlanner) tree(r, base *FileTreeReader) error {
 		}
 		l := archiveNodeLine{T: "node", Mode: fmt.Sprintf("%04o", i.Mode), UID: i.UID, GID: i.GID, Mtime: [2]int64{i.Mtime.Unix(), int64(i.Mtime.Nanosecond())},
 			Ino: i.Ino, Size: i.Size, Type: map[fs.FileMode]string{0: "f", fs.ModeDir: "d", fs.ModeSymlink: "l"}[i.Type]}
+		p.group("tree "+r.root.Tree+"/"+i.Path, int(r.root.Gen))
 		l.Path, l.Path64 = text(i.Path)
 		l.Target, l.Target64 = text(i.Target)
 		var m archiveMap
@@ -93096,6 +93152,7 @@ func (p *archivePlanner) tree(r, base *FileTreeReader) error {
 			if e := &ext[k]; e.flags == ftInline {
 				l.Data = e.data
 			} else {
+				p.at(e.start(), i.Size)
 				m.data(e.start(), e.n, p.ref(e.sum, uint32(e.clen)), e.off, e.off+e.n == e.clen)
 			}
 		}
@@ -93258,8 +93315,8 @@ func (s *Store) archiveSnapshotIDs() ([]string, error) {
 // planArchive plans the roots. With fixed, their order and bases are taken as they are (from an archive.json);
 // otherwise they are put in order and each gets the best base there is.
 func planArchive(s, bases *Store, roots []archiveRoot, fixed bool, codec uint8, workers int, hold, baseHold *archivePinned, pinned func()) (p *archivePlanner, err error) {
-	p = &archivePlanner{s: s, bases: bases, num: map[[32]byte]int64{}, metaNum: map[[32]byte]uint32{}, files: map[string]archiveFileRef{}, names: map[string]string{},
-		records: newArchiveSpool(codec, workers, archiveBlockBytes), catalog: newArchiveSpool(codec, workers, 4*archiveBlockBytes),
+	p = &archivePlanner{s: s, bases: bases, num: map[[32]byte]int64{}, metaNum: map[[32]byte]uint32{}, files: map[string]archiveFileRef{}, names: map[string]string{}, groups: map[string]uint32{},
+		records: newArchiveSpool(codec, workers, archiveBlockBytes/4), catalog: newArchiveSpool(codec, workers, archiveBlockBytes),
 		hdr: archiveHeader{Format: archiveFormat, Version: archiveVersion, Features: []string{}, Hash: "sha256", Bases: []string{}}}
 	defer p.records.wg.Wait()
 	defer p.catalog.wg.Wait()
@@ -93301,67 +93358,13 @@ func planArchive(s, bases *Store, roots []archiveRoot, fixed bool, codec uint8, 
 	if pinned != nil {
 		pinned()
 	}
-	if err := p.snapshots(roots, fixed); err != nil {
+	p.quiet = true
+	if err := p.roots(roots, fixed, hold, baseHold); err != nil {
 		return nil, err
 	}
-
-	// Volumes and trees, generation by generation, each against the one before it.
-	for i := range roots {
-		r := &roots[i]
-		if r.Kind == "snapshot" {
-			continue
-		}
-		k := volumeKind
-		if r.Kind == "tree" {
-			k = fileTreeKind
-		}
-		from, src, pins := uint64(0), s, hold
-		if i > 0 && roots[i-1].Kind == r.Kind && roots[i-1].ID == r.ID && roots[i-1].Generation < r.Generation {
-			from = roots[i-1].Generation
-		} else if bases != nil {
-			gens, _ := bases.bundles.generations(k, r.ID)
-			for _, g := range gens {
-				if g < r.Generation {
-					from, src, pins = g, bases, baseHold
-				}
-			}
-		}
-		if fixed {
-			if want := cmp.Or(r.Base, "0"); strconv.FormatUint(from, 10) != want {
-				return nil, archErr("generation %s has base %s, not %d", volKey(r.ID, r.Generation), want, from)
-			}
-		} else if from > 0 {
-			r.Base = strconv.FormatUint(from, 10)
-		}
-		b := archiveRoot{Kind: r.Kind, ID: r.ID, Generation: from}
-		if from > 0 {
-			if _, err := pins.open(src, &b); err != nil {
-				return nil, err
-			}
-		}
-		r.Line = uint64(p.lines)
-		done := s.beginRead()
-		if k == volumeKind {
-			err = p.volume(hold.vols[volKey(r.ID, r.Generation)], pins.vols[volKey(r.ID, from)])
-		} else {
-			err = p.tree(hold.trees[volKey(r.ID, r.Generation)], pins.trees[volKey(r.ID, from)])
-		}
-		done()
-		if err != nil {
-			return nil, fmt.Errorf("archive: %s %s: %w", r.Kind, volKey(r.ID, r.Generation), err)
-		}
-		r.Lines = uint64(p.lines) - r.Line
-		kind, raw := uint8(archVolumeRoot), []byte(nil)
-		if k == volumeKind {
-			raw = hold.vols[volKey(r.ID, r.Generation)].root.raw
-		} else {
-			kind, raw = archTreeRoot, hold.trees[volKey(r.ID, r.Generation)].root.raw
-		}
-		sum := sha256.Sum256(raw)
-		if _, err := p.native(kind, sum, func() ([]byte, error) { return raw, nil }); err != nil {
-			return nil, err
-		}
-		r.Record = new(uint64(p.metaNum[sum]))
+	p.number()
+	if err := p.roots(roots, true, hold, baseHold); err != nil {
+		return nil, err
 	}
 	if p.err != nil {
 		return nil, p.err
@@ -93452,6 +93455,7 @@ func (p *archivePlanner) snapshots(roots []archiveRoot, fixed bool) error {
 	})
 	for i := range uses {
 		done := p.s.beginRead()
+		p.group(uses[i].bucket+"\x00"+uses[i].e.Key, uses[i].order)
 		err := p.file(uses[i].e)
 		done()
 		if err != nil {
@@ -93486,6 +93490,74 @@ func (p *archivePlanner) snapshots(roots []archiveRoot, fixed bool) error {
 			p.line(l)
 		}
 		r.Lines = uint64(p.lines) - r.Line
+	}
+	return nil
+}
+
+// roots plans every root. It runs twice: once to find the content and its order, once to write it down.
+func (p *archivePlanner) roots(roots []archiveRoot, fixed bool, hold, baseHold *archivePinned) error {
+	if err := p.snapshots(roots, fixed); err != nil {
+		return err
+	}
+
+	// Volumes and trees, generation by generation, each against the one before it.
+	for i := range roots {
+		r := &roots[i]
+		if r.Kind == "snapshot" {
+			continue
+		}
+		k := volumeKind
+		if r.Kind == "tree" {
+			k = fileTreeKind
+		}
+		var err error
+		from, src, pins := uint64(0), p.s, hold
+		if i > 0 && roots[i-1].Kind == r.Kind && roots[i-1].ID == r.ID && roots[i-1].Generation < r.Generation {
+			from = roots[i-1].Generation
+		} else if p.bases != nil {
+			gens, _ := p.bases.bundles.generations(k, r.ID)
+			for _, g := range gens {
+				if g < r.Generation {
+					from, src, pins = g, p.bases, baseHold
+				}
+			}
+		}
+		if fixed {
+			if want := cmp.Or(r.Base, "0"); strconv.FormatUint(from, 10) != want {
+				return archErr("generation %s has base %s, not %d", volKey(r.ID, r.Generation), want, from)
+			}
+		} else if from > 0 {
+			r.Base = strconv.FormatUint(from, 10)
+		}
+		b := archiveRoot{Kind: r.Kind, ID: r.ID, Generation: from}
+		if from > 0 {
+			if _, err := pins.open(src, &b); err != nil {
+				return err
+			}
+		}
+		r.Line = uint64(p.lines)
+		done := p.s.beginRead()
+		if k == volumeKind {
+			err = p.volume(hold.vols[volKey(r.ID, r.Generation)], pins.vols[volKey(r.ID, from)])
+		} else {
+			err = p.tree(hold.trees[volKey(r.ID, r.Generation)], pins.trees[volKey(r.ID, from)])
+		}
+		done()
+		if err != nil {
+			return fmt.Errorf("archive: %s %s: %w", r.Kind, volKey(r.ID, r.Generation), err)
+		}
+		r.Lines = uint64(p.lines) - r.Line
+		kind, raw := uint8(archVolumeRoot), []byte(nil)
+		if k == volumeKind {
+			raw = hold.vols[volKey(r.ID, r.Generation)].root.raw
+		} else {
+			kind, raw = archTreeRoot, hold.trees[volKey(r.ID, r.Generation)].root.raw
+		}
+		sum := sha256.Sum256(raw)
+		if _, err := p.native(kind, sum, func() ([]byte, error) { return raw, nil }); err != nil {
+			return err
+		}
+		r.Record = new(uint64(p.metaNum[sum]))
 	}
 	return nil
 }
@@ -93536,45 +93608,33 @@ func writeArchive(s, bases *Store, roots []archiveRoot, w io.Writer, opt archive
 	if err != nil {
 		return st, err
 	}
-	cw := &archiveCounter{w: w}
-	tw := tar.NewWriter(cw)
-	var index []byte
-	member := func(name string, r archiveRow, data []byte) error {
-		h := &tar.Header{Typeflag: tar.TypeReg, Name: archivePrefix + name, Mode: 0o444, Size: int64(len(data)), ModTime: time.Unix(0, 0), Format: tar.FormatUSTAR}
-		if err := tw.WriteHeader(h); err != nil {
-			return err
-		}
-		if r.off = cw.n; r.typ != 0 {
-			index = r.append(index)
-		}
-		_, err := tw.Write(data)
-		return err
-	}
-	plain := func(name string, typ uint8, count int, data []byte) error {
+	aw := newArchiveWriter(w)
+	plain := func(typ uint8, data []byte) error {
 		n := int64(len(data))
-		return member(name, archiveRow{typ: typ, count: uint32(count), stored: n, raw: n, sha: sha256.Sum256(data)}, data)
+		return aw.member(archiveRow{typ: typ, stored: n, raw: n, sha: sha256.Sum256(data)}, data)
 	}
 	head, err := json.MarshalIndent(p.hdr, "", " ")
 	if err != nil {
 		return st, err
 	}
-	err = cmp.Or(plain("README.txt", archMemberText, 0, []byte(archiveReadme)), plain("zs3archive.py", archMemberText, 0, []byte(archiveReader)),
-		plain("archive.json", archMemberHeader, 0, append(head, '\n')), plain("records.bin", archMemberRecords, 0, p.recordList()))
-	if err != nil {
-		return st, err
+	for _, m := range []struct {
+		typ  uint8
+		data []byte
+	}{{archMemberText, []byte(archiveReadme)}, {archMemberText, []byte(archiveReader)}, {archMemberHeader, append(head, '\n')}, {archMemberRecords, p.recordList()}} {
+		if err := plain(m.typ, m.data); err != nil {
+			return st, err
+		}
 	}
-	for i, b := range p.catalog.finish() {
+	for _, b := range p.catalog.finish() {
 		b.typ = archMemberCatalog
-		if err := member(fmt.Sprintf("catalog/%06d.jsonl%s", i, strings.TrimPrefix(archiveExt[b.codec], ".bin")), b.archiveRow, b.data); err != nil {
+		if err := aw.member(b.archiveRow, b.data); err != nil {
 			return st, err
 		}
 		b.data = nil
 	}
-	blocks := 0
 	block := func(b *archiveBlock) error {
 		b.typ = archMemberBlock
-		blocks++
-		return member(fmt.Sprintf("blocks/%08d%s", blocks-1, archiveExt[b.codec]), b.archiveRow, b.data)
+		return aw.member(b.archiveRow, b.data)
 	}
 	for _, b := range p.records.finish() {
 		b.first += uint64(len(p.data))
@@ -93628,21 +93688,75 @@ func writeArchive(s, bases *Store, roots []archiveRoot, w io.Writer, opt archive
 	if err != nil {
 		return st, err
 	}
-	at := cw.n + 512 + -cw.n&511 // the next member's content
-	if err := member("index.bin", archiveRow{}, index); err != nil {
-		return st, err
-	}
-	id := sha256.Sum256(index)
-	end, err := json.Marshal(archiveEnd{archiveFormat, at, int64(len(index)), hex.EncodeToString(id[:])})
+	id, err := aw.finish()
 	if err != nil {
 		return st, err
 	}
-	end = append(append(end, bytes.Repeat([]byte{' '}, archiveEndSize-1-len(end))...), '\n')
-	if err := cmp.Or(member("end.json", archiveRow{}, end), tw.Close()); err != nil {
-		return st, err
-	}
-	st.ID, st.ArchiveBytes, st.StoredOther = hex.EncodeToString(id[:]), cw.n, cw.n-st.StoredContent
+	st.ID, st.ArchiveBytes, st.StoredOther = hex.EncodeToString(id[:]), aw.cw.n, aw.cw.n-st.StoredContent
 	return st, nil
+}
+
+// archiveWriter writes the members of an archive. A member's name follows from its type, its place and its codec.
+type archiveWriter struct {
+	cw    archiveCounter
+	tw    *tar.Writer
+	index []byte
+	count [archMemberBlock + 1]int
+}
+
+func newArchiveWriter(w io.Writer) *archiveWriter {
+	aw := &archiveWriter{cw: archiveCounter{w: w}}
+	aw.tw = tar.NewWriter(&aw.cw)
+	return aw
+}
+
+func (aw *archiveWriter) put(name string, data []byte) (off int64, err error) {
+	h := &tar.Header{Typeflag: tar.TypeReg, Name: archivePrefix + name, Mode: 0o444, Size: int64(len(data)), ModTime: time.Unix(0, 0), Format: tar.FormatUSTAR}
+	if err := aw.tw.WriteHeader(h); err != nil {
+		return 0, err
+	}
+	off = aw.cw.n
+	_, err = aw.tw.Write(data)
+	return off, err
+}
+
+func (aw *archiveWriter) member(r archiveRow, data []byte) (err error) {
+	k := aw.count[r.typ]
+	aw.count[r.typ]++
+	name := ""
+	switch r.typ {
+	case archMemberText:
+		name = [...]string{"README.txt", "zs3archive.py"}[k&1]
+	case archMemberHeader:
+		name = "archive.json"
+	case archMemberRecords:
+		name = "records.bin"
+	case archMemberCatalog:
+		name = fmt.Sprintf("catalog/%06d.jsonl%s", k, strings.TrimPrefix(archiveExt[r.codec], ".bin"))
+	case archMemberBlock:
+		name = fmt.Sprintf("blocks/%08d%s", k, archiveExt[r.codec])
+	}
+	if r.off, err = aw.put(name, data); err == nil {
+		aw.index = r.append(aw.index)
+	}
+	return err
+}
+
+// finish writes the index and the end and returns the archive's ID.
+func (aw *archiveWriter) finish() (id [32]byte, err error) {
+	off, err := aw.put("index.bin", aw.index)
+	if err != nil {
+		return id, err
+	}
+	id = sha256.Sum256(aw.index)
+	end, err := json.Marshal(archiveEnd{archiveFormat, off, int64(len(aw.index)), hex.EncodeToString(id[:])})
+	if err != nil {
+		return id, err
+	}
+	if _, err := aw.put("end.json", append(append(end, bytes.Repeat([]byte{' '}, archiveEndSize-1-len(end))...), '\n')); err != nil {
+		return id, err
+	}
+	return id, aw.tw.Close()
 }
 
 type archiveCounter struct {
@@ -93928,8 +94042,8 @@ func (v *bundleView) archiveEntry(a *archiveFile, key string, n uint64) (e snaps
 	return snapshotEntryV1{Key: key, ManifestUUID: m.ManifestUUID, ManifestSHA256: hex.EncodeToString(sha[:]), Size: m.TotalLength, ETag: m.ETag, ContentType: m.ContentType}, nil
 }
 
-// openArchive reads the end, the index, the header and the record list, and checks that they fit together.
-func openArchive(f io.ReaderAt, size int64, name string) (a *archiveFile, err error) {
+// archiveIndex reads the end and the index.
+func archiveIndex(f io.ReaderAt, size int64, name string) (a *archiveFile, err error) {
 	bad := func(format string, args ...any) (*archiveFile, error) {
 		return nil, archErr("%s: %s", name, fmt.Sprintf(format, args...))
 	}
@@ -93959,16 +94073,29 @@ func openArchive(f io.ReaderAt, size int64, name string) (a *archiveFile, err er
 		if r.off < at+512 || r.stored < 0 || r.stored > end.Offset-r.off || r.off&511 != 0 || r.codec > archLZMA || r.raw < 0 || r.raw > int64(maxBundleDescriptor) && r.typ != archMemberRecords {
 			return bad("bad index")
 		}
+		if r.typ == 0 || r.typ > archMemberBlock || (r.typ == archMemberHeader || r.typ == archMemberRecords) && (r.codec != archRaw || r.raw != r.stored) {
+			return bad("bad index")
+		}
 		at = r.off + r.stored
 		a.rows = append(a.rows, r)
+	}
+	return a, nil
+}
+
+// openArchive reads the end, the index, the header and the record list, and checks that they fit together.
+func openArchive(f io.ReaderAt, size int64, name string) (a *archiveFile, err error) {
+	bad := func(format string, args ...any) (*archiveFile, error) {
+		return nil, archErr("%s: %s", name, fmt.Sprintf(format, args...))
+	}
+	if a, err = archiveIndex(f, size, name); err != nil {
+		return nil, err
+	}
+	for _, r := range a.rows {
 		if r.typ == archMemberBlock {
 			a.blocks = append(a.blocks, r)
 		}
 		if r.typ != archMemberHeader && r.typ != archMemberRecords {
 			continue
-		}
-		if r.codec != archRaw || r.raw != r.stored {
-			return bad("bad index")
 		}
 		b, err := a.member(&r)
 		if err != nil {
@@ -94197,6 +94324,96 @@ func (a *archiveFile) verifyPlan(s *Store, catalog []byte) error {
 		return archErr("%s: the catalog does not describe the roots", a.name)
 	}
 	return nil
+}
+
+// repairArchive writes the archive that the files are copies of, taking every member from a copy in which it is
+// whole: the result is byte for byte the archive as it was written. Of one copy at least the end and the index must
+// be readable. It fails, naming what is lost, when a member is damaged in all of them.
+func repairArchive(names []string, out string) (st ArchiveStats, repaired int, err error) {
+	var copies []*archiveFile
+	var from *archiveFile // the index that counts
+	var why error
+	for _, name := range names {
+		f, err := os.Open(name)
+		if err != nil {
+			return st, 0, err
+		}
+		defer f.Close()
+		fi, err := f.Stat()
+		if err != nil {
+			return st, 0, err
+		}
+		a, err := archiveIndex(f, fi.Size(), name)
+		if err != nil {
+			why = cmp.Or(why, err)
+			copies = append(copies, &archiveFile{f: f, name: name})
+			continue
+		}
+		if from != nil && from.id != a.id {
+			return st, 0, archErr("%s and %s are different archives", from.name, name)
+		}
+		from = a
+		copies = append(copies, a)
+	}
+	if from == nil {
+		return st, 0, fmt.Errorf("archive: no copy has a readable end and index: %w", why)
+	}
+	if _, err := os.Lstat(out); err == nil {
+		return st, 0, fmt.Errorf("archive: %s exists", out)
+	}
+	err = writeStream(out, func(w io.Writer) error {
+		aw := newArchiveWriter(w)
+		var lost []string
+		for i := range from.rows {
+			r := from.rows[i]
+			var data []byte
+			for k, a := range copies {
+				if b, err := a.member(&r); err == nil {
+					if data = b; k > 0 {
+						repaired++
+					}
+					break
+				}
+			}
+			if data == nil && r.stored > 0 {
+				lost = append(lost, fmt.Sprintf("%d bytes at %d", r.stored, r.off))
+				continue
+			}
+			if len(lost) > 0 {
+				continue
+			}
+			if err := aw.member(r, data); err != nil {
+				return err
+			}
+		}
+		if len(lost) > 0 {
+			return archErr("damaged in every copy: %s", strings.Join(lost, ", "))
+		}
+		id, err := aw.finish()
+		if err == nil && id != from.id {
+			err = errors.New("archive: written by another version; copy the whole members with a tar program")
+		}
+		return err
+	})
+	if err != nil {
+		return st, 0, err
+	}
+	f, err := os.Open(out)
+	if err != nil {
+		return st, repaired, err
+	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		return st, repaired, err
+	}
+	a, err := openArchive(f, fi.Size(), out)
+	if err != nil {
+		return st, repaired, err
+	}
+	st = a.stats()
+	st.Status = "repaired"
+	return st, repaired, nil
 }
 
 // ---- import -------------------------------------------------------------------
@@ -94480,6 +94697,7 @@ without a store and without this program (README.txt and zs3archive.py inside).
          -compression lzma|gzip|off
   inspect FILE...        what the files hold and need
   verify FILE...         every byte, and that nothing the roots need is missing
+  repair -out NEW FILE COPY...   the archive again from damaged copies of it, each member from one where it is whole
   list|cat|extract       as zeros3 bundle list|cat|extract, on archives and bundles together
   import -store DIR FILE...   add all roots to a store, with their IDs, manifests and commitments
 Give an archive together with its bases, in any order.`
@@ -94552,6 +94770,16 @@ func runArchive(args []string) {
 			st = append(st, a.stats())
 		}
 		closeBundles(s)
+		volPrint(st)
+	case "repair":
+		out := f.String("out", "", "")
+		f.Parse(args[1:])
+		if f.NArg() == 0 || *out == "" {
+			usage()
+		}
+		st, n, err := repairArchive(f.Args(), *out)
+		fail(err)
+		fmt.Fprintf(os.Stderr, "zeros3: archive: %d members were not taken from the first copy\n", n)
 		volPrint(st)
 	case "import":
 		dir := f.String("store", "./zeros3-data", "path to the store directory")

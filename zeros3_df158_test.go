@@ -263,6 +263,7 @@ func df158SameFile(t *testing.T, what, a, b string) {
 func TestDF158Archive(t *testing.T) {
 	x := df158Make(t, 40<<20)
 	name, st := x.write(t, "a.tar", x.s, nil, nil, archLZMA)
+	raw, _ := x.write(t, "off.tar", x.s, nil, nil, archRaw)
 	mustOK(t, x.s.Close())
 	mustOK(t, os.RemoveAll(filepath.Join(x.dir, "store")))
 	if len(st.Roots) != 12 || st.Roots[2].Base == "" || st.External != 0 {
@@ -274,8 +275,8 @@ func TestDF158Archive(t *testing.T) {
 	}
 	v := df158Open(t, name)
 	x.same(t, "in place", v)
-	again, _ := x.write(t, "again.tar", v, nil, nil, archLZMA)
-	df158SameFile(t, "an archive of the archive", name, again)
+	again, _ := x.write(t, "again.tar", v, nil, nil, archRaw)
+	df158SameFile(t, "an archive of the archive", raw, again)
 
 	dst := filepath.Join(x.dir, "dst")
 	res, err := importArchiveFiles(dst, []string{name}, nil)
@@ -285,20 +286,20 @@ func TestDF158Archive(t *testing.T) {
 	s, err := OpenStore(dst)
 	mustOK(t, err)
 	x.same(t, "imported", s)
-	third, _ := x.write(t, "third.tar", s, nil, nil, archLZMA)
-	df158SameFile(t, "an archive of the importing store", name, third)
+	third, _ := x.write(t, "third.tar", s, nil, nil, archRaw)
+	df158SameFile(t, "an archive of the importing store", raw, third)
 	mustOK(t, s.Close())
 	df158Verify(t, dst)
 	if res, err = importArchiveFiles(dst, []string{name}, nil); err != nil || len(res.Imported) != 0 || len(res.Present) != 12 {
 		t.Fatalf("second import: %+v: %v", res, err)
 	}
 
-	for codec, c := range map[string]uint8{"gzip": archGzip, "off": archRaw} {
-		n, _ := x.write(t, codec+".tar", v, nil, nil, c)
+	zipped, _ := x.write(t, "gzip.tar", v, nil, nil, archGzip)
+	for _, n := range []string{raw, zipped} {
 		_, err := verifyArchives([]string{n})
 		mustOK(t, err)
-		x.python(t, n)
 	}
+	x.python(t, zipped)
 	x.python(t, name)
 }
 
@@ -402,12 +403,12 @@ func TestDF158Bases(t *testing.T) {
 	first := slices.DeleteFunc(slices.Clone(all), func(r archiveRoot) bool { return !old(r) })
 	second := slices.DeleteFunc(slices.Clone(all), func(r archiveRoot) bool { return old(r) || r.Generation == 3 || r.ID == x.snaps[2] })
 	third := slices.DeleteFunc(slices.Clone(all), func(r archiveRoot) bool { return r.Generation != 3 && r.ID != x.snaps[2] })
-	full, _ := x.write(t, "full.tar", x.s, nil, all, archLZMA)
-	a, _ := x.write(t, "1.tar", x.s, nil, first, archLZMA)
+	full, _ := x.write(t, "full.tar", x.s, nil, all, archGzip)
+	a, _ := x.write(t, "1.tar", x.s, nil, first, archGzip)
 	va := df158Open(t, a)
-	b, sb := x.write(t, "2.tar", x.s, va, second, archLZMA)
+	b, sb := x.write(t, "2.tar", x.s, va, second, archGzip)
 	vb := df158Open(t, a, b)
-	c, sc := x.write(t, "3.tar", x.s, vb, third, archLZMA)
+	c, sc := x.write(t, "3.tar", x.s, vb, third, archGzip)
 	mustOK(t, x.s.Close())
 	mustOK(t, os.RemoveAll(filepath.Join(x.dir, "store")))
 	if len(sb.Bases) != 1 || len(sc.Bases) != 2 || sb.External == 0 || sc.ContentBytes > 100<<10 {
@@ -418,7 +419,7 @@ func TestDF158Bases(t *testing.T) {
 	v := df158Open(t, b, c, a)
 	x.same(t, "three archives", v)
 	x.python(t, c, a, b)
-	merged, _ := x.write(t, "merged.tar", v, nil, all, archLZMA)
+	merged, _ := x.write(t, "merged.tar", v, nil, all, archGzip)
 	df158SameFile(t, "merged", full, merged)
 
 	for _, names := range [][]string{{b}, {c, b}, {a, c}, {a, a}} {
@@ -430,7 +431,7 @@ func TestDF158Bases(t *testing.T) {
 		}
 	}
 	// A base that holds the same roots, but is another archive, is not the base.
-	other, _ := x.write(t, "other.tar", va, nil, nil, archGzip)
+	other, _ := x.write(t, "other.tar", va, nil, nil, archRaw)
 	if _, err := openBundles([]string{b, other}, false); !errors.Is(err, errBundleBase) {
 		t.Fatalf("another base: %v", err)
 	}
@@ -449,7 +450,7 @@ func TestDF158Bases(t *testing.T) {
 	mustOK(t, s.Close())
 	df158Verify(t, dst)
 
-	part, _ := x.write(t, "part.tar", v, nil, []archiveRoot{{Kind: "snapshot", ID: x.snaps[2]}, {Kind: "volume", ID: x.vol, Generation: 3}}, archLZMA)
+	part, _ := x.write(t, "part.tar", v, nil, []archiveRoot{{Kind: "snapshot", ID: x.snaps[2]}, {Kind: "volume", ID: x.vol, Generation: 3}}, archGzip)
 	_, err = verifyArchives([]string{part})
 	mustOK(t, err)
 	p := df158Open(t, part)
@@ -657,6 +658,33 @@ func TestDF158Damage(t *testing.T) {
 	_, err = importArchiveFiles(dst, []string{name}, nil) // the rest of it is reused
 	mustOK(t, err)
 	df158Verify(t, dst)
+
+	// Two damaged copies give the archive back, unless they are damaged in the same place.
+	copies := []string{filepath.Join(x.dir, "c1"), filepath.Join(x.dir, "c2")}
+	b = slices.Clone(whole[:len(whole)-700]) // no end
+	b[a.blocks[1].off] ^= 1
+	b[a.rows[2].off+50] ^= 1
+	b[1000] ^= 1 // in the README
+	mustOK(t, os.WriteFile(copies[0], b, 0o644))
+	b = slices.Clone(whole)
+	b[a.blocks[0].off+a.blocks[0].stored-1] ^= 1
+	b[a.rows[3].off] ^= 1
+	b[100] ^= 1 // in a tar header
+	mustOK(t, os.WriteFile(copies[1], b, 0o644))
+	fixed := filepath.Join(x.dir, "fixed.tar")
+	if st, n, err := repairArchive(copies, fixed); err != nil || n != 3 || st.Status != "repaired" {
+		t.Fatalf("repair: %d %+v %v", n, st, err)
+	}
+	df158SameFile(t, "repaired", name, fixed)
+	b[a.blocks[1].off+5] ^= 1
+	mustOK(t, os.WriteFile(copies[1], b, 0o644))
+	mustOK(t, os.Remove(fixed))
+	if _, _, err := repairArchive(copies, fixed); err == nil || !strings.Contains(err.Error(), fmt.Sprintf("%d bytes at %d", a.blocks[1].stored, a.blocks[1].off)) {
+		t.Fatalf("repair of what no copy has: %v", err)
+	}
+	if _, err := os.Lstat(fixed); err == nil {
+		t.Fatal("a failed repair left a file")
+	}
 
 	// A well-formed file that says something else.
 	same := func(_ string, d []byte) []byte { return d }

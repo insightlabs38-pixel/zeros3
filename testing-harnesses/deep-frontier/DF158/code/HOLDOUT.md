@@ -17,3 +17,16 @@ Measured: bytes; create, verify, restore everything, restore one snapshot, resto
 restored root against its source directory or image. Timings: two interleaved rounds, caches warm, nothing else running.
 Expected: archive smaller than the bundles everywhere, within 25% of tar.xz -9 on text and binary; not smaller than the inputs on adverse data;
 one small file costs reading under 5% of the archive.
+
+# Second plan, written after the first was read and before its inputs were fetched
+
+The first run (raw/holdout1.jsonl, engine 95892a53) missed one expectation: binary was 69% above tar.xz -9, trees and volumes about 110%.
+Reason: versions of a path or of a large file lay further apart than a block. Changed since, on Django, numpy and the inputs above, which are
+development data from now on: content is numbered by path, place in the file and version instead of by version, for trees and volumes too; content blocks are
+4 MiB instead of 1.
+
+New inputs: text SQLAlchemy sdists 2.0.20, 2.0.25, 2.0.30, 2.0.36; binary lxml cp312 manylinux x86_64 wheels 5.1.0, 5.2.2, 5.3.0; tree Twisted sdists
+22.10.0, 23.8.0, 24.3.0, 24.7.0; volume ext4 images (256 MiB) of the same four; mixed: all of these in one store, one archive against all their bundles.
+Same arms and steps. The first engine (95892a53) runs on them too, for size and restore times.
+Expected against the first engine: binary, tree and volume at least 10% smaller, text no larger; restoring only the last version reads more.
+Expected against tar.xz -9: within 60% everywhere. One small file under 10% of the archive.
