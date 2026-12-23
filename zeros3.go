@@ -131916,6 +131916,24 @@ func (e *rgEval) objective() float64 {
 	return j
 }
 
+// rgBelowSlack: rsum is kept by adding and subtracting, and its rounding must not cut a tie.
+const rgBelowSlack = 1e-3
+
+// storageCost is what objective charges besides reads (without JointPlacement).
+func (e *rgEval) storageCost() float64 {
+	p := e.g.pol
+	c := float64(e.bytes) + p.MigrationWeight*float64(e.writes)
+	if e.surv != nil {
+		c += p.SurvivorWeight * float64(e.surv.bytes)
+	}
+	return c
+}
+
+// storageBelow is false when storage alone reaches limit, whatever the reads cost: objectiveBelow would be +Inf.
+func (e *rgEval) storageBelow(limit float64) bool {
+	return e.g.pol.JointPlacement || e.storageCost() < limit+rgBelowSlack
+}
+
 // objectiveBelow is objective() when that is below limit, else +Inf. Read prices are not negative, so storage plus
 // the reads priced so far bounds the objective from below: a selection is given up as soon as that bound reaches
 // the limit, and the reads it left unpriced stay dirty (DF125: most combinations lose on storage alone).
@@ -131924,13 +131942,9 @@ func (e *rgEval) objectiveBelow(limit float64) float64 {
 	if p.JointPlacement || p.ReadWeight <= 0 && p.WholeWeight <= 0 {
 		return e.objective()
 	}
-	fixed := float64(e.bytes) + p.MigrationWeight*float64(e.writes)
-	if e.surv != nil {
-		fixed += p.SurvivorWeight * float64(e.surv.bytes)
-	}
-	const slack = 1e-3 // rsum is kept by adding and subtracting: its rounding must not cut a tie
+	fixed := e.storageCost()
 	for {
-		if fixed+p.ReadWeight*e.rsum+p.WholeWeight*e.wsum >= limit+slack {
+		if fixed+p.ReadWeight*e.rsum+p.WholeWeight*e.wsum >= limit+rgBelowSlack {
 			return math.Inf(1)
 		}
 		n := len(e.dirty)
@@ -135948,9 +135962,13 @@ func (e *rgEval) oracle(part []int32, limit int64) bool {
 	var rec func(k int)
 	rec = func(k int) {
 		if k == len(part) {
-			if j := e.objectiveBelow(bestJ); j < bestJ-1e-6 && e.feasibleAll(part) {
-				bestJ = j
-				copy(best, e.sel)
+			// DF153: storage alone first, then whether the combination is one at all, then its reads. Most combinations
+			// of a family are cycles, and pricing the reads of one walks its COPYs round and round to the depth limit.
+			if e.storageBelow(bestJ) && e.feasibleAll(part) {
+				if j := e.objectiveBelow(bestJ); j < bestJ-1e-6 {
+					bestJ = j
+					copy(best, e.sel)
+				}
 			}
 			return
 		}
@@ -137337,8 +137355,8 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
 	'C': "890df524ccaf18a6328f9a8eac2e35fca0906f7b9b7c1a1c67f678756bb4da57",
-	'D': "8775707594f3334bc6d9d59f9d2f78ec2c3b04f5dd48d8afcee8a655ea71ff45",
-	'E': "8775707594f3334bc6d9d59f9d2f78ec2c3b04f5dd48d8afcee8a655ea71ff45",
+	'D': "b57671cb45e8f9585a2fab0c87810f71e1ca7db786de44371e1c789f382ea6de",
+	'E': "b57671cb45e8f9585a2fab0c87810f71e1ca7db786de44371e1c789f382ea6de",
 	'F': "",
 	'H': "9829d82c6f0de33fc4c6163f5c19949f1c167bc8b7552b28825b0a99c07c630b",
 	'J': "663dfb863afb9405e715aa2b799f0f05185405e455077e901450201cfddcd47f",
@@ -137348,7 +137366,7 @@ var rgProducerSums = map[byte]string{
 	'O': "a04ee90d596b1e3fc7602fd75a0521154dac83ae2c3578d6a2ddfe0b70f03b79",
 	'P': "a04ee90d596b1e3fc7602fd75a0521154dac83ae2c3578d6a2ddfe0b70f03b79",
 	'R': "548b1393e10f48ebfb3401f3147f45746bb5950fd1126dcd6b81784e8f1238e1",
-	'S': "ab67fc4e9a555f955d8dd8cebc5ae8540ff2e06f6557d956d5da57171125c6c4",
+	'S': "13c4f1138d77a848901a86fed493614848956badebaa469cef07ac9730becd61",
 	'Z': "",
 }
 
@@ -137358,7 +137376,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "9abb43b181d30ba99a6df37f88751bb5928866ff5944096f8fafc4484367249a"
+const rgProducerSource = "4063599363802ef1c0ec60ea8ee20b90263b50446ed6e5986ee1166d18466585"
 
 // END rgProducerSource
 
@@ -140447,6 +140465,33 @@ type rsIndex struct {
 	shift uint8
 	feats [][]rsFeat
 	lvl   []uint8
+	sc    sync.Pool // of *rsScratch
+}
+
+// rsScratch is one ranking's working memory, by content; all zero between rankings.
+type rsScratch struct {
+	rare, common rsScores
+	slot         []int32
+}
+
+type rsScores struct {
+	s  []int64
+	at []int32 // the contents with a score
+}
+
+func (r *rsScores) add(u int32, w int64) {
+	if r.s[u] == 0 {
+		r.at = append(r.at, u)
+	}
+	r.s[u] += w
+}
+
+func (x *rsIndex) scratch() *rsScratch {
+	if sc, ok := x.sc.Get().(*rsScratch); ok {
+		return sc
+	}
+	n := len(x.feats)
+	return &rsScratch{rare: rsScores{s: make([]int64, n)}, common: rsScores{s: make([]int64, n)}, slot: make([]int32, n)}
 }
 
 func newRSIndex(p rsParams, feats [][]rsFeat, lvl []uint8) *rsIndex {
@@ -140541,7 +140586,9 @@ func (x *rsIndex) rank(v int32, size int64, ok func(int32) bool, extra []int32, 
 	}
 	lt := x.lvl[v]
 	pl := make([][]int32, len(tf))
-	rare, common := map[int32]int64{}, map[int32]int64{}
+	sc := x.scratch()
+	defer x.sc.Put(sc)
+	rare, common := &sc.rare, &sc.common
 	for i, f := range tf {
 		ps := x.postings(f.h)
 		pl[i] = ps
@@ -140552,26 +140599,28 @@ func (x *rsIndex) rank(v int32, size int64, ok func(int32) bool, extra []int32, 
 			}
 			w := int64(1) << max(lt, x.lvl[u])
 			if len(ps) <= x.p.Rare+1 {
-				rare[u] += w
+				rare.add(u, w)
 			} else if n++; n <= x.p.Rare {
-				common[u] += w
+				common.add(u, w)
 			} else {
 				break
 			}
 		}
 	}
-	type sc struct {
+	type scored struct {
 		u int32
 		s int64
 	}
-	top := func(m map[int32]int64, k int) []int32 {
-		var all []sc
-		for u, s := range m {
+	top := func(m *rsScores, k int) []int32 {
+		var all []scored
+		for _, u := range m.at {
 			if ok(u) {
-				all = append(all, sc{u, s})
+				all = append(all, scored{u, m.s[u]})
 			}
+			m.s[u] = 0
 		}
-		slices.SortFunc(all, func(a, b sc) int { return cmp.Or(cmp.Compare(b.s, a.s), cmp.Compare(a.u, b.u)) })
+		m.at = m.at[:0]
+		slices.SortFunc(all, func(a, b scored) int { return cmp.Or(cmp.Compare(b.s, a.s), cmp.Compare(a.u, b.u)) })
 		var out []int32
 		for _, c := range all[:min(len(all), k)] {
 			out = append(out, c.u)
@@ -140587,18 +140636,41 @@ func (x *rsIndex) rank(v int32, size int64, ok func(int32) bool, extra []int32, 
 	}
 	slices.Sort(short)
 	short = slices.Compact(short)
-	var out []rsCand
-	for _, u := range short {
+	cs := make([]rsCand, len(short))
+	for k, u := range short {
 		l := max(lt, x.lvl[u])
-		c := rsCand{u: u, bits: make([]uint64, (len(tf)+63)/64), w: int64(1) << l, lvl: l, share: share}
-		for i, f := range tf {
-			if f.lvl >= l && rsHolds(pl[i], u) {
-				c.bits[i/64] |= 1 << (i % 64)
-				c.cov += c.weight(i)
+		cs[k] = rsCand{u: u, bits: make([]uint64, (len(tf)+63)/64), w: int64(1) << l, lvl: l, share: share}
+		sc.slot[u] = int32(k + 1)
+	}
+	hold := func(k, i int) {
+		if c, bit := &cs[k], uint64(1)<<(i%64); tf[i].lvl >= c.lvl && c.bits[i/64]&bit == 0 {
+			c.bits[i/64] |= bit
+			c.cov += c.weight(i)
+		}
+	}
+	// DF153: one walk of a fingerprint's holders finds every shortlisted one among them; only a fingerprint that far
+	// more contents hold is searched for each. The versions of a history hold most fingerprints in common.
+	for i, ps := range pl {
+		if len(ps) > 8*len(short) {
+			for k, u := range short {
+				if rsHolds(ps, u) {
+					hold(k, i)
+				}
+			}
+			continue
+		}
+		for _, u := range ps {
+			if k := sc.slot[u]; k > 0 {
+				hold(int(k-1), i)
 			}
 		}
-		c.cov = min(c.cov, size)
-		if c.cov > 0 {
+	}
+	for _, u := range short {
+		sc.slot[u] = 0
+	}
+	out := cs[:0]
+	for _, c := range cs {
+		if c.cov = min(c.cov, size); c.cov > 0 {
 			out = append(out, c)
 		}
 	}
