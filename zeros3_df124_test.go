@@ -11,6 +11,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -29,6 +30,7 @@ type df124Fault struct {
 	h         http.Handler
 	kind, sub string
 	n         int
+	noOps     bool // hide operation receipts (DF146), as a server without them
 	mu        sync.Mutex
 	hits      int
 	seen      []string
@@ -54,6 +56,13 @@ func (f *df124Fault) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		f.hits++
 	}
 	f.mu.Unlock()
+	if !hit && f.noOps && r.URL.Path == zeros3SyncInfoPath {
+		rec := httptest.NewRecorder()
+		f.h.ServeHTTP(rec, r)
+		w.WriteHeader(rec.Code)
+		w.Write(df124HideOperations(rec.Body.Bytes()))
+		return
+	}
 	if !hit {
 		f.h.ServeHTTP(w, r)
 		return
@@ -80,6 +89,11 @@ func (f *df124Fault) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Write(b[:len(b)/2])
 	http.NewResponseController(w).Flush()
 	panic(http.ErrAbortHandler)
+}
+
+// df124HideOperations makes a discovery reply that of a server without operation receipts.
+func df124HideOperations(info []byte) []byte {
+	return bytes.Replace(info, []byte(`"operation_window_seconds"`), []byte(`"operation_other"`), 1)
 }
 
 func df124FastRetry(t *testing.T) {
@@ -206,15 +220,25 @@ func TestDF124DiscoveryNoAnswerDoesNotFallBack(t *testing.T) {
 }
 
 // A commit whose reply is lost is reconciled from the destination, never sent
-// again: one commit request, one current version, nothing retained.
+// again: one commit request, one current version, nothing retained. A destination
+// with operation receipts (DF146) is asked again under the same ID instead: two
+// requests, and still one version.
 func TestDF124LostCommitReplyReconciles(t *testing.T) {
+	for _, receipts := range []bool{false, true} {
+		t.Run(fmt.Sprintf("receipts=%v", receipts), func(t *testing.T) { df124LostCommitReply(t, receipts) })
+	}
+}
+
+func df124LostCommitReply(t *testing.T, receipts bool) {
 	srv, f, cfg, body := df124Setup(t, "lost", zeros3SyncCommitPath, 1, 2<<20)
+	f.noOps = !receipts
+	want := 1 + btoi(receipts)
 	stats, err := syncFile(cfg)
 	if err != nil {
 		t.Fatalf("syncFile: %v", err)
 	}
-	if n := f.count("POST " + zeros3SyncCommitPath); n != 1 {
-		t.Fatalf("commit sent %d times, want 1", n)
+	if n := f.count("POST " + zeros3SyncCommitPath); n != want {
+		t.Fatalf("commit sent %d times, want %d", n, want)
 	}
 	if stats.UploadedBytes != int64(len(body)) {
 		t.Fatalf("stats = %+v", stats)
@@ -237,11 +261,13 @@ func TestDF124LostCommitReplyReconciles(t *testing.T) {
 }
 
 // A commit that never reached the server, or that the server refused, is not
-// applied and not resent: the outcome is reported, never guessed as success.
+// applied and not resent: the outcome is reported, never guessed as success. Only
+// to a destination with operation receipts (DF146) is it sent again, and applied once.
 func TestDF124UnappliedCommitIsNotResent(t *testing.T) {
 	for _, kind := range []string{"reset", "busy"} {
 		t.Run(kind, func(t *testing.T) {
 			srv, f, cfg, _ := df124Setup(t, kind, zeros3SyncCommitPath, 1, 1<<20)
+			f.noOps = true
 			_, err := syncFile(cfg)
 			if err == nil {
 				t.Fatal("syncFile succeeded though its commit was not applied")
@@ -255,6 +281,16 @@ func TestDF124UnappliedCommitIsNotResent(t *testing.T) {
 			if _, _, err := srv.store.GetObject("b", "f.bin"); err == nil {
 				t.Fatal("object exists though the commit was never applied")
 			}
+		})
+		t.Run(kind+"/receipts", func(t *testing.T) {
+			srv, f, cfg, body := df124Setup(t, kind, zeros3SyncCommitPath, 1, 1<<20)
+			if _, err := syncFile(cfg); err != nil {
+				t.Fatal(err)
+			}
+			if n := f.count("POST " + zeros3SyncCommitPath); n != 2 {
+				t.Fatalf("commit sent %d times, want 2", n)
+			}
+			df124Exact(t, srv, "f.bin", body, 0)
 		})
 	}
 }

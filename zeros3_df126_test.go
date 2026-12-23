@@ -167,13 +167,15 @@ func TestDF126WindowCommitReplyLost(t *testing.T) {
 }
 
 // TestDF126RestoreCommitReplyLost: a per-entry restore loses the reply of one commit that was applied, with and
-// without the snapshot witness in the commit: the entry is settled from the destination, once.
+// without the snapshot witness in the commit: the entry is settled from the destination, once. A destination
+// with operation receipts (DF146) gets that commit again under its ID and answers it from the receipt.
 func TestDF126RestoreCommitReplyLost(t *testing.T) {
 	defer func(w int, c bool) { nsBatchWidth, restoreCommitWitness = w, c }(nsBatchWidth, restoreCommitWitness)
 	nsBatchWidth = 0
 	for _, witness := range []bool{true, false} {
-		for _, how := range []string{"reset", "502"} {
+		for _, how := range []string{"reset", "502", "reset+receipts", "502+receipts"} {
 			t.Run(fmt.Sprintf("witness=%v/%s", witness, how), func(t *testing.T) {
+				how, receipts := strings.CutSuffix(how, "+receipts")
 				restoreCommitWitness = witness
 				srv, _, cfg, closeFn := newSnapshotTestServer(t, "b", "d")
 				defer closeFn()
@@ -186,6 +188,16 @@ func TestDF126RestoreCommitReplyLost(t *testing.T) {
 				base := cfg.HTTPClient.Transport
 				commits := 0
 				cfg.HTTPClient = &http.Client{Transport: roundTripperFunc(func(r *http.Request) (*http.Response, error) {
+					if r.URL.Path == zeros3SyncInfoPath && !receipts {
+						resp, err := base.RoundTrip(r)
+						if err == nil {
+							b, _ := io.ReadAll(resp.Body)
+							resp.Body.Close()
+							b = df124HideOperations(b)
+							resp.Body, resp.ContentLength = io.NopCloser(bytes.NewReader(b)), int64(len(b))
+						}
+						return resp, err
+					}
 					if r.URL.Path != zeros3SyncCommitPath {
 						return base.RoundTrip(r)
 					}
@@ -205,7 +217,7 @@ func TestDF126RestoreCommitReplyLost(t *testing.T) {
 				dst.Bucket = "d"
 				res, err := restoreNamespace(restoreNamespaceConfig{Snapshot: cfg, SnapshotID: snap.SnapshotID, Dest: dst})
 				mustOK(t, err)
-				if !res.OK() || res.Replicated != 20 || commits != 20 {
+				if !res.OK() || res.Replicated != 20 || commits != 20+btoi(receipts) {
 					t.Fatalf("%d commits; %s", commits, df121Result(res))
 				}
 				for i := range 20 {
