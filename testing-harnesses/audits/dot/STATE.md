@@ -361,3 +361,5 @@
 - Independent 184 [native append cost-weighted heap](backlog-resolution/184-native-append-cost-aging/README.md) held raw priority: native 32k workloads show 90–92% logical reread reduction, exact all roots and original cap, phase shift incurs avoidable rereads. Separate banded/hysteresis variant for better controls. 64 accepted count unchanged; no cumulative.
 
 - Independent 185 [native banded append-state cost aging](backlog-resolution/185-native-append-banded-cost-cache/README.md) accepted: actual two32k mixed-size workloads 79–82% less logical reread, same4096 bound and no observed small or near-band-boundary shift misses; exact native body/deep, heap/append race, producer identity and replay. Supersedes 184 raw-cost experiment only, not cumulative. 65 accepted independent native patches plus producer library/test hygiene.
+
+- Independent 186 [volume radix bitmap scan](backlog-resolution/186-volume-bitmap-scan/README.md) held broad: actual fully folded tree 48 interleaved endpoints exact; wide sparse strong, narrow and dense negative. Randomized bitmap proof and replay preserved, selective successor separate. 65 accepted count unchanged. No cumulative.

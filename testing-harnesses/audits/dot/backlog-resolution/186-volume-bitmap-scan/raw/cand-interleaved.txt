@@ -1,0 +1,78 @@
+=== RUN   TestBacklogVolume186Tree
+=== RUN   TestBacklogVolume186Tree/16/4096
+    zeros3_backlog_volume186_test.go:94: fan=16 stride=4096 extents=242 scans=16 wall=1.605716ms alloc_bytes=711568 allocations=991
+=== RUN   TestBacklogVolume186Tree/16/16384
+    zeros3_backlog_volume186_test.go:94: fan=16 stride=16384 extents=2048 scans=16 wall=4.953214ms alloc_bytes=6411136 allocations=1211
+=== RUN   TestBacklogVolume186Tree/16/134217728
+    zeros3_backlog_volume186_test.go:94: fan=16 stride=134217728 extents=2048 scans=16 wall=75.698061ms alloc_bytes=4129008 allocations=68903
+=== RUN   TestBacklogVolume186Tree/64/4096
+    zeros3_backlog_volume186_test.go:94: fan=64 stride=4096 extents=242 scans=16 wall=904.387µs alloc_bytes=641696 allocations=399
+=== RUN   TestBacklogVolume186Tree/64/16384
+    zeros3_backlog_volume186_test.go:94: fan=64 stride=16384 extents=2048 scans=16 wall=2.083558ms alloc_bytes=6381552 allocations=1019
+=== RUN   TestBacklogVolume186Tree/64/134217728
+    zeros3_backlog_volume186_test.go:94: fan=64 stride=134217728 extents=2048 scans=16 wall=87.580348ms alloc_bytes=3960848 allocations=67797
+=== RUN   TestBacklogVolume186Tree/256/4096
+    zeros3_backlog_volume186_test.go:94: fan=256 stride=4096 extents=242 scans=16 wall=14.747744ms alloc_bytes=624528 allocations=251
+=== RUN   TestBacklogVolume186Tree/256/16384
+    zeros3_backlog_volume186_test.go:94: fan=256 stride=16384 extents=2048 scans=16 wall=111.51241ms alloc_bytes=6312624 allocations=463
+=== RUN   TestBacklogVolume186Tree/256/134217728
+    zeros3_backlog_volume186_test.go:94: fan=256 stride=134217728 extents=2048 scans=16 wall=30.957527ms alloc_bytes=3929024 allocations=67065
+=== RUN   TestBacklogVolume186Tree/1024/4096
+    zeros3_backlog_volume186_test.go:94: fan=1024 stride=4096 extents=242 scans=16 wall=401.948µs alloc_bytes=620952 allocations=212
+=== RUN   TestBacklogVolume186Tree/1024/16384
+    zeros3_backlog_volume186_test.go:94: fan=1024 stride=16384 extents=2048 scans=16 wall=1.649042ms alloc_bytes=6295120 allocations=315
+=== RUN   TestBacklogVolume186Tree/1024/134217728
+    zeros3_backlog_volume186_test.go:94: fan=1024 stride=134217728 extents=2048 scans=16 wall=27.151996ms alloc_bytes=3928296 allocations=66697
+--- PASS: TestBacklogVolume186Tree (1.25s)
+    --- PASS: TestBacklogVolume186Tree/16/4096 (0.02s)
+    --- PASS: TestBacklogVolume186Tree/16/16384 (0.02s)
+    --- PASS: TestBacklogVolume186Tree/16/134217728 (0.10s)
+    --- PASS: TestBacklogVolume186Tree/64/4096 (0.01s)
+    --- PASS: TestBacklogVolume186Tree/64/16384 (0.01s)
+    --- PASS: TestBacklogVolume186Tree/64/134217728 (0.17s)
+    --- PASS: TestBacklogVolume186Tree/256/4096 (0.18s)
+    --- PASS: TestBacklogVolume186Tree/256/16384 (0.44s)
+    --- PASS: TestBacklogVolume186Tree/256/134217728 (0.15s)
+    --- PASS: TestBacklogVolume186Tree/1024/4096 (0.01s)
+    --- PASS: TestBacklogVolume186Tree/1024/16384 (0.01s)
+    --- PASS: TestBacklogVolume186Tree/1024/134217728 (0.07s)
+PASS
+=== RUN   TestBacklogVolume186Tree
+=== RUN   TestBacklogVolume186Tree/16/4096
+    zeros3_backlog_volume186_test.go:94: fan=16 stride=4096 extents=242 scans=16 wall=1.089426ms alloc_bytes=711568 allocations=991
+=== RUN   TestBacklogVolume186Tree/16/16384
+    zeros3_backlog_volume186_test.go:94: fan=16 stride=16384 extents=2048 scans=16 wall=3.109516ms alloc_bytes=6411136 allocations=1211
+=== RUN   TestBacklogVolume186Tree/16/134217728
+    zeros3_backlog_volume186_test.go:94: fan=16 stride=134217728 extents=2048 scans=16 wall=52.660014ms alloc_bytes=4129008 allocations=68903
+=== RUN   TestBacklogVolume186Tree/64/4096
+    zeros3_backlog_volume186_test.go:94: fan=64 stride=4096 extents=242 scans=16 wall=555.829µs alloc_bytes=641696 allocations=399
+=== RUN   TestBacklogVolume186Tree/64/16384
+    zeros3_backlog_volume186_test.go:94: fan=64 stride=16384 extents=2048 scans=16 wall=2.186692ms alloc_bytes=6381552 allocations=1019
+=== RUN   TestBacklogVolume186Tree/64/134217728
+    zeros3_backlog_volume186_test.go:94: fan=64 stride=134217728 extents=2048 scans=16 wall=43.128769ms alloc_bytes=3960848 allocations=67797
+=== RUN   TestBacklogVolume186Tree/256/4096
+    zeros3_backlog_volume186_test.go:94: fan=256 stride=4096 extents=242 scans=16 wall=505.123µs alloc_bytes=624528 allocations=251
+=== RUN   TestBacklogVolume186Tree/256/16384
+    zeros3_backlog_volume186_test.go:94: fan=256 stride=16384 extents=2048 scans=16 wall=1.623712ms alloc_bytes=6312624 allocations=463
+=== RUN   TestBacklogVolume186Tree/256/134217728
+    zeros3_backlog_volume186_test.go:94: fan=256 stride=134217728 extents=2048 scans=16 wall=30.138786ms alloc_bytes=3929024 allocations=67065
+=== RUN   TestBacklogVolume186Tree/1024/4096
+    zeros3_backlog_volume186_test.go:94: fan=1024 stride=4096 extents=242 scans=16 wall=756.342µs alloc_bytes=620952 allocations=212
+=== RUN   TestBacklogVolume186Tree/1024/16384
+    zeros3_backlog_volume186_test.go:94: fan=1024 stride=16384 extents=2048 scans=16 wall=1.97954ms alloc_bytes=6295120 allocations=315
+=== RUN   TestBacklogVolume186Tree/1024/134217728
+    zeros3_backlog_volume186_test.go:94: fan=1024 stride=134217728 extents=2048 scans=16 wall=23.107167ms alloc_bytes=3928296 allocations=66697
+--- PASS: TestBacklogVolume186Tree (0.37s)
+    --- PASS: TestBacklogVolume186Tree/16/4096 (0.01s)
+    --- PASS: TestBacklogVolume186Tree/16/16384 (0.01s)
+    --- PASS: TestBacklogVolume186Tree/16/134217728 (0.07s)
+    --- PASS: TestBacklogVolume186Tree/64/4096 (0.01s)
+    --- PASS: TestBacklogVolume186Tree/64/16384 (0.01s)
+    --- PASS: TestBacklogVolume186Tree/64/134217728 (0.08s)
+    --- PASS: TestBacklogVolume186Tree/256/4096 (0.01s)
+    --- PASS: TestBacklogVolume186Tree/256/16384 (0.01s)
+    --- PASS: TestBacklogVolume186Tree/256/134217728 (0.06s)
+    --- PASS: TestBacklogVolume186Tree/1024/4096 (0.01s)
+    --- PASS: TestBacklogVolume186Tree/1024/16384 (0.01s)
+    --- PASS: TestBacklogVolume186Tree/1024/134217728 (0.05s)
+PASS
