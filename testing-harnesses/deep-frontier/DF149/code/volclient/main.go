@@ -224,7 +224,7 @@ func oracle(bin, dir string, rounds int, seed uint64) {
 		n := must(srv.vol("POST", "open", map[string]any{"volume": vol, "mode": "write"}))
 		// The last durable edits are this client's when its session made them, or when they are what its own open
 		// had found, so that none of its edits got there.
-		if n.LastSession != h.Session && (n.LastSession != h.LastSession || n.LastSequence != h.LastSequence) {
+		if n.LastSession != h.Session && (n.LastSession != h.LastSession || n.LastSequence != h.LastSequence || n.Generation != h.Generation) {
 			log.Fatalf("kill %d: the last edits are %d of session %s, not of %s", kills, n.LastSequence, n.LastSession, h.Session)
 		}
 		settle(n.LastSequence)
@@ -575,6 +575,29 @@ func main() {
 	f.Parse(os.Args[2:])
 	check(os.MkdirAll(*dir, 0o755))
 	switch os.Args[1] {
+	case "seq": // sequential writes and memory alone, to compare two builds in turns
+		srv := start(*bin, *dir)
+		vol := must(srv.vol("POST", "create", map[string]any{"size": 1 << 30})).Volume
+		h := must(srv.vol("POST", "open", map[string]any{"volume": vol, "mode": "write"})).Handle
+		b, r0 := make([]byte, 1<<20), rand.New(rand.NewPCG(*seed, 1))
+		for i := range b {
+			b[i] = byte(r0.Uint32())
+		}
+		var at atomic.Int64
+		put := func(r *rand.Rand, w int, off int64, n int) error {
+			x := bytes.Clone(b[:n])
+			for i := 0; i < n; i += 4096 {
+				copy(x[i:], fmt.Sprintf("%x", r.Uint64()))
+			}
+			_, err := srv.vol("PUT", "write", x, "handle", h, "offset", off)
+			return err
+		}
+		d := time.Duration(*secs * float64(time.Second))
+		load(srv, "seq write 1 MiB", 4, d, 1<<20, func(r *rand.Rand, w int) error { return put(r, w, at.Add(1<<20)%(1<<30), 1<<20) })
+		load(srv, "rand write 4 KiB", 16, d, 4096, func(r *rand.Rand, w int) error { return put(r, w, r.Int64N(1<<18)<<12, 4096) })
+		now, peak := srv.rss()
+		emit(map[string]any{"case": "server memory", "rss_mib": now, "peak_mib": peak})
+		srv.stop()
 	case "oracle":
 		oracle(*bin, *dir, *rounds, *seed)
 	case "bench":

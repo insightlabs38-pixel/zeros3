@@ -595,6 +595,37 @@ from its bytes when one is wanted.
   but not committed are live until it commits or closes.
 
 The first volume adds the store feature `volumes`, which older binaries refuse.
+
+### Online volumes
+
+While a server runs, a volume's writer is a session (section 16z2, DF149). It keeps apart what
+is **visible** (every edit that returned, to the session's reads), **durable** (every edit
+up to the last flush), **committed** (generations, which is all that others can read) and
+**retained** (generations that were published).
+
+- **Layers.** Edits of any alignment go to a layer in memory, 16 MiB at most, over the head
+  generation. A full layer is frozen and committed by a background checkpoint while edits go on in a
+  new one, so a session holds two at most. Reads take staged blocks under a lock and the rest from the
+  immutable generation without it.
+- **Flush log.** `volumes/<uuid>/<generation>.zvl` holds what was flushed after that generation:
+  one record per flush with the changed blocks, and one data sync. The file is reused, so
+  that most records overwrite blocks that the file system has already allocated. A block that is
+  rewritten between checkpoints reaches the chunk store once. Flushes of 4 MiB or more commit directly.
+- **Checkpoints** are generations of the engine's own. The next log lists them, and each is deleted when
+  the next one exists, unless a reader holds it. The log of the next generation is
+  made before the checkpoint commits, so flushes do not wait for it.
+- **Recovery.** Any writer's open, the offline CLI's too, replays the head's log, finishes a checkpoint
+  that a crash interrupted, and replays the log after it. An unreadable record with later valid
+  ones is damage and refuses the open; at the end of the log it is an unfinished flush.
+- **Lifetime.** The log names no chunk, so collection ignores it. Closing the store closes the sessions,
+  which publishes what they hold. Handles, their time to live and limits belong to the server.
+
+`VolumeDevice` is the interface for a block protocol adapter: `Info`, `ReadAt`, `WriteAt`,
+`WriteZeroes`, `Discard`, `Flush`, `Extents`, `Close`. `VolumeSession` and
+`VolumeReader.Device()` implement it. The first log adds the store feature `volumelog`.
+
+### Volumes and other features
+
 Snapshots, snapshot bundles, `replicate`, `sync` and `fork` work on object
 namespaces and do not include volumes. Store-directory copies, managed
 backups, `verify`, `gc`, `repack`, tiers and `repair` do; `volume

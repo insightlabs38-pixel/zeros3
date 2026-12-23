@@ -172433,8 +172433,8 @@ type volOpenResponse struct {
 	Handle  string `json:"handle"`
 	Session string `json:"session,omitempty"` // names a writer's edits in the flush log
 	// The session of the last edits found and their sequence number. A client that lost a handle opens again: if it
-	// finds the lost handle's session here, or exactly what the lost handle's own open had returned (none of its
-	// edits became durable), it sends its edits after LastSequence again, in order. Anything else means that
+	// finds the lost handle's session here, or these two and the generation exactly as the lost handle's own open had
+	// returned them (none of its edits became durable), it sends its edits after LastSequence again, in order. Anything else means that
 	// somebody else wrote since.
 	LastSession  string `json:"last_session,omitempty"`
 	LastSequence uint64 `json:"last_sequence"`
