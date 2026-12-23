@@ -131,6 +131,8 @@ type specItem struct {
 	N        int     `json:"n"`        // small/large: objects
 	Size     int     `json:"size"`     // small/large: bytes per object
 	Zipf     float64 `json:"zipf"`     // small/large: bucket skew exponent (0: uniform)
+	Seed     int64   `json:"seed"`     // small/large: workload seed (0: -seed)
+	Phase    int     `json:"phase"`    // hist: first phase (a later offset ingests this bucket after the others)
 }
 
 type op struct {
@@ -185,12 +187,16 @@ func buildOps(items []specItem) ([][]*op, []string) {
 				must(err)
 				for _, f := range fs {
 					if f.Type().IsRegular() {
-						add(vi, &op{bucket: it.Bucket, key: f.Name(), file: filepath.Join(it.Dir, v, f.Name())})
+						add(it.Phase+vi, &op{bucket: it.Bucket, key: f.Name(), file: filepath.Join(it.Dir, v, f.Name())})
 					}
 				}
 			}
 		case "small", "large":
-			r := rand.New(rand.NewSource(*seedF))
+			seed := *seedF
+			if it.Seed != 0 {
+				seed = it.Seed
+			}
+			r := rand.New(rand.NewSource(seed))
 			var z *rand.Zipf
 			if it.Zipf > 1 {
 				z = rand.NewZipf(r, it.Zipf, 1, uint64(it.Buckets-1))
@@ -203,7 +209,7 @@ func buildOps(items []specItem) ([][]*op, []string) {
 				if z != nil {
 					b = int(z.Uint64())
 				}
-				add(0, &op{bucket: fmt.Sprintf("%s%02d", it.Prefix, b), key: fmt.Sprintf("o%07d", i), size: it.Size, seed: *seedF*1000003 + int64(i)})
+				add(0, &op{bucket: fmt.Sprintf("%s%02d", it.Prefix, b), key: fmt.Sprintf("o%07d", i), size: it.Size, seed: seed*1000003 + int64(i)})
 			}
 		default:
 			must(fmt.Errorf("unknown kind %q", it.Kind))

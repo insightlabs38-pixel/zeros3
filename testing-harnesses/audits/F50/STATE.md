@@ -9,16 +9,18 @@ engine blob 3d05fc612d4e227357a8d0bd4158ee6c2b34d80a; fast and authority gates p
 Predecessor: F49_COMPLETE fc1dde8f1 on audit/f49-ordered-stream-storage, lease released 2026-12-22T16:40:50Z,
 author/committer insightlabs38-pixel, no trailers; verified 2026-12-23T05:21:11Z.
 
-## What exists (checkpoint)
-- patches/0001-0003: `git am` on f668c4923 (candidate branch f50-cand 39a322d74, engine blob 0993191b, not pushed):
-  snapshot groups (POST /_zeros3/v1/snapshot/create-group, CLI with several URIs, discovery snapshot_group).
-  6 focused tests pass; the position test fails with commitMu removed (mutation check).
-- code/lab (Go client: partition router, reference log arm, cut barrier, verify), code/drv/run_topo.py, code/spec (dev),
-  code/gen_hist.py (F48's, LAST= option), code/engine/zz_f50lab_test.go.txt (group vs separate snapshots).
-- raw/dev: dedup by partition layout (dev branch histories), group vs separate (28.3% inconsistent pairs vs 0/3422).
+## What exists
+- patches/0001-0003: `git am` on f668c4923 gives engine blob 0993191b (checked in a fresh worktree: applies, builds,
+  author and committer insightlabs38-pixel). Local branch f50-cand 39a322d74 in a disposable worktree, not pushed.
+  The held-out sweep, recovery runs and group lab used the candidate built from that blob (raw/binaries.sha256);
+  the first dev dedup runs and the pin side of the A/A and test lanes used the pin binary.
+- FROZEN.md (pushed in 20671a9d7 before held-out data was cloned), README.md (verdict, results, path), IDEAS.md.
+- code/: lab (Go client: router, reference/payload log, cut barrier, timeline, verify; placement.py chunk oracle and
+  planner), drv (run_topo.py, run_fault.py, sweep.py, summ.py), spec (dev and held-out), engine (lab tests as .txt:
+  group vs separate, chunk sets), gen_hist.py (F48's, LAST=), neighbours.txt and run_tests.sh, renew.sh.
+- raw/: dev, ho (sweep, placement, affine map, recovery, group lab, post-hoc layout, chunk sets, input revisions), tests
+  (pin and candidate lanes), src-heads.txt, binaries.sha256, source-reads.sha256 (etcd raft, etcd server, Ceph CRUSH).
+- Input histories are not in the repo: zlib, libuv, redis, nginx, curl at raw/src-heads.txt and raw/ho/inputs-revs.txt.
 
-## Next steps
-1. Chunk-level duplicate oracle and placement planner (hash, affinity) on dev; fixed-overhead control.
-2. Dev sweeps: P1/P2/P4, reference and payload log, small/zipf/large/hist; recovery (kill, unavailable partition, move, cut).
-3. FROZEN.md before building held-out (redis 8.0/8.2/8.4/8.6/unstable, nginx stable-1.24..1.30, tenants control).
-4. Held-out runs, README, IDEAS, F50_COMPLETE.
+## Remaining obligations
+None for F50. Follow-up is the staged path in README; IDEAS.md is not held work.

@@ -1,0 +1,10 @@
+engine blob 0993191b6d813f08d8198444a2029987cf9fd0a9, go1.27.5, mode race
+--- PASS: TestF50SnapshotGroupOnePosition (0.80s)
+--- PASS: TestF50SnapshotGroupScopesAreOrdinarySnapshots (0.02s)
+--- PASS: TestF50SnapshotGroupRefusals (0.03s)
+--- PASS: TestF50SnapshotGroupCrashLeavesWholeMembers (0.02s)
+--- PASS: TestF50SnapshotGroupFailureRemovesMembers (0.02s)
+--- PASS: TestF50SnapshotGroupClientAndDiscovery (0.02s)
+--- PASS: TestSnapshotCreate_ManyObjects (0.11s)
+PASS
+exit 0, 2 s
