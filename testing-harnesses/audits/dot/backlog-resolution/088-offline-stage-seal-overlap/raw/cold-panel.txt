@@ -1,0 +1,15 @@
+=== RUN   TestBacklogStage88
+=== RUN   TestBacklogStage88/source-dense-cold
+    zeros3_backlog_stage88_test.go:206: overlap=false tier=2 batches=5 records=288 staged_bytes=1489190 wall=4.860087119s cpu=6.186095s stage=4.739047318s wait=117.81948ms
+    zeros3_backlog_stage88_test.go:206: overlap=true tier=2 batches=5 records=288 staged_bytes=1489190 wall=3.224661449s cpu=4.046628s stage=3.210056425s wait=12.278865ms
+    zeros3_backlog_stage88_test.go:206: overlap=true tier=2 batches=5 records=288 staged_bytes=1489190 wall=3.257699992s cpu=4.189102s stage=3.238673529s wait=17.57955ms
+    zeros3_backlog_stage88_test.go:206: overlap=false tier=2 batches=5 records=288 staged_bytes=1489190 wall=4.040006664s cpu=5.702224s stage=3.92652569s wait=111.605143ms
+=== RUN   TestBacklogStage88/archive-dense-cold
+    zeros3_backlog_stage88_test.go:206: overlap=false tier=2 batches=5 records=288 staged_bytes=2384999 wall=3.406344284s cpu=4.406863s stage=3.29975006s wait=105.844343ms
+    zeros3_backlog_stage88_test.go:206: overlap=true tier=2 batches=5 records=288 staged_bytes=2384999 wall=2.535771569s cpu=3.416201s stage=2.525127122s wait=9.934165ms
+    zeros3_backlog_stage88_test.go:206: overlap=true tier=2 batches=5 records=288 staged_bytes=2384999 wall=2.959741323s cpu=3.819022s stage=2.939595956s wait=17.741179ms
+    zeros3_backlog_stage88_test.go:206: overlap=false tier=2 batches=5 records=288 staged_bytes=2384999 wall=2.726645987s cpu=3.395984s stage=2.625877164s wait=98.305264ms
+--- PASS: TestBacklogStage88 (29.31s)
+    --- PASS: TestBacklogStage88/source-dense-cold (16.94s)
+    --- PASS: TestBacklogStage88/archive-dense-cold (12.36s)
+PASS

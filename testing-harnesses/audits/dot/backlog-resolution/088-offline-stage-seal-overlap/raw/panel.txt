@@ -1,0 +1,21 @@
+=== RUN   TestBacklogStage88
+=== RUN   TestBacklogStage88/source-warm
+    zeros3_backlog_stage88_test.go:201: overlap=false tier=1 batches=5 records=288 staged_bytes=1635324 wall=1.345115279s cpu=1.464108s stage=1.30687451s wait=37.346258ms
+    zeros3_backlog_stage88_test.go:201: overlap=true tier=1 batches=5 records=288 staged_bytes=1635324 wall=998.866323ms cpu=1.061858s stage=991.789186ms wait=6.878278ms
+    zeros3_backlog_stage88_test.go:201: overlap=true tier=1 batches=5 records=288 staged_bytes=1635324 wall=904.961037ms cpu=972.297ms stage=897.897621ms wait=6.600609ms
+    zeros3_backlog_stage88_test.go:201: overlap=false tier=1 batches=5 records=288 staged_bytes=1635324 wall=1.580880029s cpu=1.734237s stage=1.54446548s wait=34.771682ms
+=== RUN   TestBacklogStage88/archive-warm
+    zeros3_backlog_stage88_test.go:201: overlap=false tier=1 batches=5 records=288 staged_bytes=2441138 wall=817.405157ms cpu=840.659ms stage=785.960456ms wait=31.265091ms
+    zeros3_backlog_stage88_test.go:201: overlap=true tier=1 batches=5 records=288 staged_bytes=2441138 wall=661.969475ms cpu=703.112ms stage=657.54472ms wait=4.098724ms
+    zeros3_backlog_stage88_test.go:201: overlap=true tier=1 batches=5 records=288 staged_bytes=2441138 wall=1.257134764s cpu=1.420892s stage=1.249808923s wait=5.605616ms
+    zeros3_backlog_stage88_test.go:201: overlap=false tier=1 batches=5 records=288 staged_bytes=2441138 wall=818.85527ms cpu=849.599ms stage=788.317314ms wait=30.425806ms
+=== RUN   TestBacklogStage88/source-raw
+    zeros3_backlog_stage88_test.go:201: overlap=false tier=1 batches=5 records=288 staged_bytes=4738576 wall=12.673755ms cpu=16.82ms stage=8.521281ms wait=4.115029ms
+    zeros3_backlog_stage88_test.go:201: overlap=true tier=1 batches=5 records=288 staged_bytes=4738576 wall=123.069311ms cpu=178.694ms stage=122.259247ms wait=319.562µs
+    zeros3_backlog_stage88_test.go:201: overlap=true tier=1 batches=5 records=288 staged_bytes=4738576 wall=14.375989ms cpu=24.527ms stage=13.948802ms wait=333.684µs
+    zeros3_backlog_stage88_test.go:201: overlap=false tier=1 batches=5 records=288 staged_bytes=4738576 wall=13.752217ms cpu=18.738ms stage=10.040407ms wait=3.662675ms
+--- PASS: TestBacklogStage88 (11.27s)
+    --- PASS: TestBacklogStage88/source-warm (6.10s)
+    --- PASS: TestBacklogStage88/archive-warm (4.09s)
+    --- PASS: TestBacklogStage88/source-raw (1.08s)
+PASS
