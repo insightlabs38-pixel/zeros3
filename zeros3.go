@@ -156,21 +156,21 @@ import (
 //   130518    Global representation-graph optimization: closure cost, search, transitions (B6)
 //   139152    Joint edit histories: one block of edits for a family, composed on read (DF138)
 //   140245    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   141351    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   142490    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   143927    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   145164    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   146619    Verified decoded-window cache (B9)
-//   149392    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   150737    Windowed and estimated similarity deltas (extracted dcore)
-//   153426    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   161617    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   167889    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   170110    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   174787    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   177107    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   181854    CLI dispatch, HTTP server/startup, and main
-//   202542    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   141352    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   142491    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   143928    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   145165    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   146620    Verified decoded-window cache (B9)
+//   149393    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   150738    Windowed and estimated similarity deltas (extracted dcore)
+//   153427    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   161618    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   167890    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   170111    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   174788    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   177108    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   181855    CLI dispatch, HTTP server/startup, and main
+//   202543    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -137301,12 +137301,12 @@ var rgProducerSums = map[byte]string{
 	'E': "8775707594f3334bc6d9d59f9d2f78ec2c3b04f5dd48d8afcee8a655ea71ff45",
 	'F': "",
 	'H': "9829d82c6f0de33fc4c6163f5c19949f1c167bc8b7552b28825b0a99c07c630b",
-	'J': "fc924c94dfc79593c4a155fee6de5ad17fa7bd890af3acc62058c76c26ce8fe5",
+	'J': "d576814c5f2254dfef832ced3d9a63f9a5da840d95ad00978fd449f59f293289",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "fc924c94dfc79593c4a155fee6de5ad17fa7bd890af3acc62058c76c26ce8fe5",
-	'P': "fc924c94dfc79593c4a155fee6de5ad17fa7bd890af3acc62058c76c26ce8fe5",
+	'O': "7190058b2b302c21685e6876d1a75b1d58cde77e2efabf22946b2de77a47fbd2",
+	'P': "7190058b2b302c21685e6876d1a75b1d58cde77e2efabf22946b2de77a47fbd2",
 	'R': "548b1393e10f48ebfb3401f3147f45746bb5950fd1126dcd6b81784e8f1238e1",
 	'S': "87748743bd4380bb63b464abdf36fb44ccd19b8cff4dcd7ef582941c685ea9e0",
 	'Z': "",
@@ -137318,7 +137318,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "22f81f316d3b81e6f32e8a99932ef51099409d444785d08c65c94b96a8114781"
+const rgProducerSource = "1460d5ecf3cff90800e780f4e2288977dfc76c196724d8ad377ea3b32bc88e24"
 
 // END rgProducerSource
 
@@ -140948,9 +140948,10 @@ func (g *rgGraph) layoutStack(o *rgOpt, parts []*hsPart) {
 	}
 }
 
+// stackEdgeKey names a pair's segment among the results of its trials: they have the same producer and are of use together.
 func (g *rgGraph) stackEdgeKey(p rgPair) [32]byte {
 	c, u := g.nodes[p.child], g.nodes[p.parent]
-	return g.pc.key('J', []byte("stack"), rgSizeKey(c.sha, c.size), rgSizeKey(u.sha, u.size))
+	return g.pc.key('P', []byte("stack"), rgSizeKey(c.sha, c.size), rgSizeKey(u.sha, u.size))
 }
 
 // stackSegment states the matches of a tried pair as a segment, or as one byte when that is of no use: when the edits are not few beside the content
@@ -140974,7 +140975,7 @@ func (g *rgGraph) noteStackEdge(p rgPair, seg []byte) {
 	}
 	g.stackEdges[p] = hsPartOf(seg)
 	if g.pc != nil {
-		g.pc.put('J', g.stackEdgeKey(p), seg)
+		g.pc.put('P', g.stackEdgeKey(p), seg)
 	}
 }
 
@@ -140995,7 +140996,7 @@ func (g *rgGraph) stackEdge(p rgPair) *hsPart {
 	x, ok := g.stackEdges[p]
 	if !ok && g.pc != nil {
 		c, u := g.nodes[p.child], g.nodes[p.parent]
-		if x = hsPartOf(g.pc.get('J', g.stackEdgeKey(p))); x != nil && (x.seg.self != xdBaseRef{c.sha, c.size} || x.seg.parent != xdBaseRef{u.sha, u.size}) {
+		if x = hsPartOf(g.pc.get('P', g.stackEdgeKey(p))); x != nil && (x.seg.self != xdBaseRef{c.sha, c.size} || x.seg.parent != xdBaseRef{u.sha, u.size}) {
 			x = nil
 		}
 		if g.stackEdges == nil {
@@ -141268,7 +141269,7 @@ func (g *rgGraph) stackFamilies(ctx context.Context, m *authMigrator, vs []int32
 // linkStack matches a pair discovery did not try; made reports that it was matched now and not found in the plan cache.
 func (g *rgGraph) linkStack(ctx context.Context, m *authMigrator, p rgPair) (made bool, err error) {
 	nd, un := g.nodes[p.child], g.nodes[p.parent]
-	if !g.tryStack(p) || g.pc != nil && g.pc.get('J', g.stackEdgeKey(p)) != nil || !g.spend(m, nd.size+un.size) {
+	if !g.tryStack(p) || g.pc != nil && g.pc.get('P', g.stackEdgeKey(p)) != nil || !g.spend(m, nd.size+un.size) {
 		return false, nil
 	}
 	tgt, tclose, err := g.source(ctx, nd)
