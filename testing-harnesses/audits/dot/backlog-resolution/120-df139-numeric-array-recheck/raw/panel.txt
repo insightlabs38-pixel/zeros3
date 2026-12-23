@@ -1,0 +1,63 @@
+=== RUN   TestBacklogArray120
+=== RUN   TestBacklogArray120/ersst-sst-dev-4-180
+    zeros3_backlog_array120_test.go:284: codec_raw=0 codec_deflate=0 codec_static=64 codec_num=0
+    zeros3_backlog_array120_test.go:284: mode=0 num=false decoded=4194000 unique=64 logical=64 pack=2144562 recipe=4334 total=2148896 allocated=2146304 encode_wall=283.456511ms encode_cpu=294.63ms verify_wall=33.599675ms verify_cpu=35.248ms range_cpu=22.951ms range_wall=17.830557ms range_encoded_bytes=2142454 whole=28bc92b5773821f408b90a279d628c075ca711cabb3affcea777623cd1945cd2
+    zeros3_backlog_array120_test.go:285: codec_raw=0 codec_deflate=0 codec_static=64 codec_num=0
+    zeros3_backlog_array120_test.go:285: mode=2 num=false decoded=4194000 unique=64 logical=64 pack=1873763 recipe=4334 total=1878097 allocated=1875968 encode_wall=975.856237ms encode_cpu=1.032419s verify_wall=48.662885ms verify_cpu=50.383ms range_cpu=33.906ms range_wall=30.046191ms range_encoded_bytes=1870009 whole=28bc92b5773821f408b90a279d628c075ca711cabb3affcea777623cd1945cd2
+    zeros3_backlog_array120_test.go:284: codec_raw=0 codec_deflate=0 codec_static=0 codec_num=64
+    zeros3_backlog_array120_test.go:284: mode=0 num=true decoded=4194000 unique=64 logical=64 pack=1791504 recipe=4334 total=1795838 allocated=1794048 encode_wall=265.641153ms encode_cpu=275.33ms verify_wall=33.53067ms verify_cpu=36.945ms range_cpu=21.218ms range_wall=17.858349ms range_encoded_bytes=1787593 whole=28bc92b5773821f408b90a279d628c075ca711cabb3affcea777623cd1945cd2
+    zeros3_backlog_array120_test.go:285: codec_raw=0 codec_deflate=0 codec_static=64 codec_num=0
+    zeros3_backlog_array120_test.go:285: mode=2 num=true decoded=4194000 unique=64 logical=64 pack=1873763 recipe=4334 total=1878097 allocated=1875968 encode_wall=667.698449ms encode_cpu=679.986ms verify_wall=38.915346ms verify_cpu=41.512ms range_cpu=29.586ms range_wall=25.617388ms range_encoded_bytes=1870009 whole=28bc92b5773821f408b90a279d628c075ca711cabb3affcea777623cd1945cd2
+=== RUN   TestBacklogArray120/ersst-sst-hold-4-180
+    zeros3_backlog_array120_test.go:284: codec_raw=0 codec_deflate=0 codec_static=64 codec_num=0
+    zeros3_backlog_array120_test.go:284: mode=0 num=false decoded=4194000 unique=64 logical=64 pack=2214021 recipe=4334 total=2218355 allocated=2215936 encode_wall=276.369902ms encode_cpu=280.535ms verify_wall=390.411414ms verify_cpu=444.16ms range_cpu=123.059ms range_wall=104.225285ms range_encoded_bytes=2209586 whole=bb876489f2ee74e876842c30dafc9cd1a2e33b99242842f6159b01ba22bd3932
+    zeros3_backlog_array120_test.go:285: codec_raw=0 codec_deflate=0 codec_static=64 codec_num=0
+    zeros3_backlog_array120_test.go:285: mode=2 num=false decoded=4194000 unique=64 logical=64 pack=1922780 recipe=4334 total=1927114 allocated=1925120 encode_wall=586.188263ms encode_cpu=608.886ms verify_wall=128.947966ms verify_cpu=133.994ms range_cpu=27.506ms range_wall=25.017367ms range_encoded_bytes=1919734 whole=bb876489f2ee74e876842c30dafc9cd1a2e33b99242842f6159b01ba22bd3932
+    zeros3_backlog_array120_test.go:284: codec_raw=0 codec_deflate=0 codec_static=0 codec_num=64
+    zeros3_backlog_array120_test.go:284: mode=0 num=true decoded=4194000 unique=64 logical=64 pack=1849816 recipe=4334 total=1854150 allocated=1851392 encode_wall=275.050445ms encode_cpu=284.231ms verify_wall=34.091175ms verify_cpu=35.559ms range_cpu=18.169ms range_wall=15.453519ms range_encoded_bytes=1848187 whole=bb876489f2ee74e876842c30dafc9cd1a2e33b99242842f6159b01ba22bd3932
+    zeros3_backlog_array120_test.go:285: codec_raw=0 codec_deflate=0 codec_static=64 codec_num=0
+    zeros3_backlog_array120_test.go:285: mode=2 num=true decoded=4194000 unique=64 logical=64 pack=1922780 recipe=4334 total=1927114 allocated=1925120 encode_wall=680.74494ms encode_cpu=691.299ms verify_wall=38.76484ms verify_cpu=41.374ms range_cpu=28.345ms range_wall=24.583332ms range_encoded_bytes=1919734 whole=bb876489f2ee74e876842c30dafc9cd1a2e33b99242842f6159b01ba22bd3932
+=== RUN   TestBacklogArray120/ncep-air-dev-2-53
+    zeros3_backlog_array120_test.go:284: codec_raw=0 codec_deflate=1 codec_static=59 codec_num=0
+    zeros3_backlog_array120_test.go:284: mode=0 num=false decoded=3869000 unique=60 logical=60 pack=2372970 recipe=4064 total=2377034 allocated=2375680 encode_wall=736.057615ms encode_cpu=782.699ms verify_wall=63.537293ms verify_cpu=65.923ms range_cpu=30.558ms range_wall=26.244638ms range_encoded_bytes=2572581 whole=f910099258673e4395397d41c0bbd9e46ac1c752de0863793e284e7d8e896012
+    zeros3_backlog_array120_test.go:285: codec_raw=0 codec_deflate=1 codec_static=59 codec_num=0
+    zeros3_backlog_array120_test.go:285: mode=4 num=false decoded=3869000 unique=60 logical=60 pack=2157525 recipe=4064 total=2161589 allocated=2158592 encode_wall=536.36961ms encode_cpu=549.42ms verify_wall=52.918942ms verify_cpu=56.177ms range_cpu=44.92ms range_wall=41.735744ms range_encoded_bytes=2337224 whole=f910099258673e4395397d41c0bbd9e46ac1c752de0863793e284e7d8e896012
+    zeros3_backlog_array120_test.go:284: codec_raw=0 codec_deflate=1 codec_static=0 codec_num=59
+    zeros3_backlog_array120_test.go:284: mode=0 num=true decoded=3869000 unique=60 logical=60 pack=1902244 recipe=4064 total=1906308 allocated=1904640 encode_wall=515.236511ms encode_cpu=530.724ms verify_wall=33.368961ms verify_cpu=35.301ms range_cpu=22.833ms range_wall=20.992657ms range_encoded_bytes=2064308 whole=f910099258673e4395397d41c0bbd9e46ac1c752de0863793e284e7d8e896012
+    zeros3_backlog_array120_test.go:285: codec_raw=0 codec_deflate=1 codec_static=59 codec_num=0
+    zeros3_backlog_array120_test.go:285: mode=4 num=true decoded=3869000 unique=60 logical=60 pack=2157525 recipe=4064 total=2161589 allocated=2158592 encode_wall=960.585499ms encode_cpu=1.032942s verify_wall=65.448677ms verify_cpu=70.952ms range_cpu=38.48ms range_wall=34.779872ms range_encoded_bytes=2337224 whole=f910099258673e4395397d41c0bbd9e46ac1c752de0863793e284e7d8e896012
+=== RUN   TestBacklogArray120/ncep-air-hold-2-53
+    zeros3_backlog_array120_test.go:284: codec_raw=0 codec_deflate=1 codec_static=59 codec_num=0
+    zeros3_backlog_array120_test.go:284: mode=0 num=false decoded=3869000 unique=60 logical=60 pack=2398761 recipe=4064 total=2402825 allocated=2400256 encode_wall=430.375155ms encode_cpu=442.33ms verify_wall=47.773316ms verify_cpu=48.9ms range_cpu=36.188ms range_wall=34.602429ms range_encoded_bytes=2611038 whole=4606706b7e421e652ffe845951fa75f7e83f16e20bf9456fc4ca6dc8480370ed
+    zeros3_backlog_array120_test.go:285: codec_raw=0 codec_deflate=1 codec_static=59 codec_num=0
+    zeros3_backlog_array120_test.go:285: mode=4 num=false decoded=3869000 unique=60 logical=60 pack=2142387 recipe=4064 total=2146451 allocated=2146304 encode_wall=685.618498ms encode_cpu=696.163ms verify_wall=45.146508ms verify_cpu=46.511ms range_cpu=46.451ms range_wall=43.968315ms range_encoded_bytes=2318164 whole=4606706b7e421e652ffe845951fa75f7e83f16e20bf9456fc4ca6dc8480370ed
+    zeros3_backlog_array120_test.go:284: codec_raw=0 codec_deflate=1 codec_static=0 codec_num=59
+    zeros3_backlog_array120_test.go:284: mode=0 num=true decoded=3869000 unique=60 logical=60 pack=1888352 recipe=4064 total=1892416 allocated=1892352 encode_wall=802.957518ms encode_cpu=838.829ms verify_wall=45.91672ms verify_cpu=46.935ms range_cpu=22.93ms range_wall=19.516977ms range_encoded_bytes=2041424 whole=4606706b7e421e652ffe845951fa75f7e83f16e20bf9456fc4ca6dc8480370ed
+    zeros3_backlog_array120_test.go:285: codec_raw=0 codec_deflate=1 codec_static=59 codec_num=0
+    zeros3_backlog_array120_test.go:285: mode=4 num=true decoded=3869000 unique=60 logical=60 pack=2142387 recipe=4064 total=2146451 allocated=2146304 encode_wall=600.756949ms encode_cpu=607.348ms verify_wall=44.590424ms verify_cpu=45.775ms range_cpu=49.667ms range_wall=44.568867ms range_encoded_bytes=2318164 whole=4606706b7e421e652ffe845951fa75f7e83f16e20bf9456fc4ca6dc8480370ed
+=== RUN   TestBacklogArray120/rasm-tair-dev-8-275
+    zeros3_backlog_array120_test.go:284: codec_raw=0 codec_deflate=0 codec_static=64 codec_num=0
+    zeros3_backlog_array120_test.go:284: mode=0 num=false decoded=4193200 unique=64 logical=64 pack=1807969 recipe=4334 total=1812303 allocated=1810432 encode_wall=191.388427ms encode_cpu=199.082ms verify_wall=24.984756ms verify_cpu=26.265ms range_cpu=23.058ms range_wall=18.847094ms range_encoded_bytes=1799643 whole=e1d415e6fb54dd320dbaa34378176a1eaa52431f7f94e9a11baef2153784ee93
+    zeros3_backlog_array120_test.go:285: codec_raw=0 codec_deflate=0 codec_static=64 codec_num=0
+    zeros3_backlog_array120_test.go:285: mode=1 num=false decoded=4193200 unique=64 logical=64 pack=1782477 recipe=4334 total=1786811 allocated=1785856 encode_wall=403.150742ms encode_cpu=410.615ms verify_wall=41.083673ms verify_cpu=43.764ms range_cpu=23.183ms range_wall=20.290782ms range_encoded_bytes=1768606 whole=e1d415e6fb54dd320dbaa34378176a1eaa52431f7f94e9a11baef2153784ee93
+    zeros3_backlog_array120_test.go:284: codec_raw=0 codec_deflate=0 codec_static=2 codec_num=62
+    zeros3_backlog_array120_test.go:284: mode=0 num=true decoded=4193200 unique=64 logical=64 pack=1663093 recipe=4334 total=1667427 allocated=1667072 encode_wall=263.861546ms encode_cpu=271.394ms verify_wall=24.664648ms verify_cpu=27.484ms range_cpu=13.918ms range_wall=11.864834ms range_encoded_bytes=1652809 whole=e1d415e6fb54dd320dbaa34378176a1eaa52431f7f94e9a11baef2153784ee93
+    zeros3_backlog_array120_test.go:285: codec_raw=0 codec_deflate=0 codec_static=64 codec_num=0
+    zeros3_backlog_array120_test.go:285: mode=1 num=true decoded=4193200 unique=64 logical=64 pack=1782477 recipe=4334 total=1786811 allocated=1785856 encode_wall=1.011253374s encode_cpu=1.089625s verify_wall=34.583607ms verify_cpu=36.009ms range_cpu=27.75ms range_wall=21.746158ms range_encoded_bytes=1768606 whole=e1d415e6fb54dd320dbaa34378176a1eaa52431f7f94e9a11baef2153784ee93
+=== RUN   TestBacklogArray120/rasm-tair-hold-8-275
+    zeros3_backlog_array120_test.go:284: codec_raw=0 codec_deflate=0 codec_static=64 codec_num=0
+    zeros3_backlog_array120_test.go:284: mode=0 num=false decoded=4193200 unique=64 logical=64 pack=1843373 recipe=4334 total=1847707 allocated=1847296 encode_wall=192.441069ms encode_cpu=199.439ms verify_wall=24.869703ms verify_cpu=25.611ms range_cpu=21.098ms range_wall=18.438767ms range_encoded_bytes=1926836 whole=7a9988b48d8a3b860c56a89eac82c48e6b4bafa4150d40b2fe4b0b1e21bc7431
+    zeros3_backlog_array120_test.go:285: codec_raw=0 codec_deflate=0 codec_static=64 codec_num=0
+    zeros3_backlog_array120_test.go:285: mode=1 num=false decoded=4193200 unique=64 logical=64 pack=1814321 recipe=4334 total=1818655 allocated=1814528 encode_wall=405.382164ms encode_cpu=408.825ms verify_wall=43.789205ms verify_cpu=44.465ms range_cpu=22.737ms range_wall=19.565387ms range_encoded_bytes=1887315 whole=7a9988b48d8a3b860c56a89eac82c48e6b4bafa4150d40b2fe4b0b1e21bc7431
+    zeros3_backlog_array120_test.go:284: codec_raw=0 codec_deflate=0 codec_static=4 codec_num=60
+    zeros3_backlog_array120_test.go:284: mode=0 num=true decoded=4193200 unique=64 logical=64 pack=1704313 recipe=4334 total=1708647 allocated=1708032 encode_wall=257.788641ms encode_cpu=262.084ms verify_wall=26.381264ms verify_cpu=27.712ms range_cpu=14.966ms range_wall=13.088958ms range_encoded_bytes=1779359 whole=7a9988b48d8a3b860c56a89eac82c48e6b4bafa4150d40b2fe4b0b1e21bc7431
+    zeros3_backlog_array120_test.go:285: codec_raw=0 codec_deflate=0 codec_static=64 codec_num=0
+    zeros3_backlog_array120_test.go:285: mode=1 num=true decoded=4193200 unique=64 logical=64 pack=1814321 recipe=4334 total=1818655 allocated=1814528 encode_wall=988.901105ms encode_cpu=1.017261s verify_wall=42.09273ms verify_cpu=43.011ms range_cpu=48.031ms range_wall=36.049576ms range_encoded_bytes=1887315 whole=7a9988b48d8a3b860c56a89eac82c48e6b4bafa4150d40b2fe4b0b1e21bc7431
+--- PASS: TestBacklogArray120 (15.27s)
+    --- PASS: TestBacklogArray120/ersst-sst-dev-4-180 (2.46s)
+    --- PASS: TestBacklogArray120/ersst-sst-hold-4-180 (2.61s)
+    --- PASS: TestBacklogArray120/ncep-air-dev-2-53 (3.12s)
+    --- PASS: TestBacklogArray120/ncep-air-hold-2-53 (2.87s)
+    --- PASS: TestBacklogArray120/rasm-tair-dev-8-275 (2.08s)
+    --- PASS: TestBacklogArray120/rasm-tair-hold-8-275 (2.10s)
+PASS
