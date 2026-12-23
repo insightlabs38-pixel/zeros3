@@ -7,7 +7,7 @@ export CASES='hist4/0/1/96 hist3/0/3/144 hist2/1024/2/96'
 case "$3" in
  miss) export AUTH=1 ZEROS3_WINDOW_CACHE_MIB=0 ;;
  natural) export AUTH=1 OBSERVE_LONG=1 ;;
- primed) export AUTH=1 OBSERVE_LONG=1 PRIME_LONG=1 ;;
+ primed) export AUTH=1 OBSERVE_LONG=1 PRIME_LONG=1 CASES="hist4/0/1/96 hist3/0/3/144" ;;
  hold) export AUTH=1 HISTORY2=1 OBSERVE_LONG=1 NOTRACE=1 CASES='hist4/0/1/64 hist3/0/4/96 hist1/1537/3/72' ;;
  holdMiss) export AUTH=1 HISTORY2=1 ZEROS3_WINDOW_CACHE_MIB=0 NOTRACE=1 CASES='hist4/0/1/64 hist3/0/4/96 hist1/1537/3/72' ;;
  retired) export ZEROS3_G1_RETIRE_ALL=1 OBSERVE_LONG=1 CASES='bulk/0/1/32 medium/0/4/64 exe/0/2/24' ;;
