@@ -46,3 +46,37 @@ Limits:
 
 Checks: `raw/tests.txt` (32 named tests in both storage modes, four under the race detector), `raw/compat.txt` (old and
 new engine on one store, in both directions).
+
+## Integration of DF140, DF141 and DF142
+
+All three were READY on the common pin 8c894147 with released leases; the merged heads are 53daaaab, aad13001 and 1beb62bf.
+Each keeps its own report. No contribution was dropped. What the combination needed:
+
+- **Handoff and protection.** DF142 refused every store with a `PROTECT.json`. Sets beside the store now move with it and stay
+  current at the destination. Sets in `-domain` directories know one directory as their writer, so such a store is still
+  refused; the message gives the steps (`protect init -adopt` at the destination), and the tested result re-encodes nothing.
+- **Handoff and volumes.** Volume roots are listed as state a move carries: every generation keeps its commitment and bytes.
+- **Handoff and new writers.** Appends (both paths), volume writers and `protect` are refused on a sealed or handed-off source.
+  An append retried at the destination under its id is still recognised.
+- **Protection and new roots.** Set retirement counts volume nodes as live. With every pack and one of three domains gone,
+  `protect repair` brings back a volume level by level, and an appended object with a snapshot of its prefix. The volume
+  roots are outside the sets; `protect status` counts them there and the documentation says so.
+- **Appends beside volumes.** Both share chunks under online gc and repack without loss, and an exported volume takes appends.
+
+`zeros3_df143_group_test.go` holds these seven cases (`raw/integration.txt`: with all tests of the group, both storage modes,
+three under the race detector). One DF142 test changed: its unknown-state case now uses a file no feature owns, and an
+unreadable `PROTECT.json` is a second case. Maps and the producer stamp come from the combined source; no producer sum changed.
+
+## Gates
+
+Tested source: commit 69051abf, engine blob 3d05fc612d4e227357a8d0bd4158ee6c2b34d80a; the commit after it holds only this
+report. Receipts: `raw/gate.txt`.
+
+- `scripts/validate.sh fast` **refused its first start** and ran no test: 362 of 3022 tests had no recorded cost, over the
+  runner's 10% limit. The pin was at 290 of 2950 and this group adds 72 tests. The measured costs of 61 of those 72 were added
+  with the runner's `-add-costs`; no existing entry, threshold or strictness changed, and since none of the 61 costs over
+  1 s, fast still selects all 72. 301 tests remain without a cost, so the next group will meet the limit again.
+- `fast`, second start: exit 0, 258 s, 2649 selected, 2357 pass, 292 skip, 0 failing.
+- `authority`, once: exit 0, 989 s; 2897 selected, 2615 pass, 282 skip, and natively 125 selected, 114 pass, 11 skip; 0 failing
+  and 0 unexpected skips in both lanes.
+- Not run: race lanes beyond the named tests, root-qualify, qualify.
