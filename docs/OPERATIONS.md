@@ -1063,7 +1063,8 @@ those.
   Maintenance therefore joins packs that rest, as they are, once their separate sets
   have cost as much as the copy (store feature `packjoin1`; older builds refuse the
   store). The promise is per pack: one run of damage is repaired as before, but two
-  runs in what used to be two small packs may now fall into one set.
+  runs in what used to be two small packs may now fall into one set (`-m 4` covers
+  that, and still takes less than separate sets with two columns).
 - **Domains** put each column of a pack in a different directory. With `-m` parity
   columns, the packs survive the loss of the whole store's pack files and of any
   `-m` domains. ZeroS3 checks that there are enough domains and that no two share a

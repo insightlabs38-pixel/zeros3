@@ -33,19 +33,20 @@ Byte-days per day of store and sets, pin to new (raw/dev.txt, raw/holdout1.txt)
 |---|---|---|---|---|
 | development: 7 collections, releases 3 / 10 days apart | all | - | 21190 to 16057 (**-24%**) / 19208 to 14686 (-24%) | +20% / +74% |
 | same, last two releases kept | | | 3437 to 3361 (-2%) | +29% |
-| held out: 7 collections, 3 / 10 days apart | 8% | 92% | 27793 to 27354 (**-1.6%**) / 25674 to 25190 (-1.9%) | +6% / +80% |
+| held out: 7 collections, 3 / 10 days apart | 7% | 93% | 27793 to 27354 (**-1.6%**) / 25674 to 25190 (-1.9%) | +6% / +80% |
 | same, last two releases kept | | | 4982 to 4424 (-11%) | +44% |
 | held out, cffi wheels alone | all | - | 6306 to 4989 (-21%) | +102% |
 | no sets; columns in 2+1 domains | | | level (0.1%) | level |
 
 - **The held-out target (15% on the mixed store) was missed.** One collection there is 17 of 23 MB and already sits in packs of 4-7 MB. The gain follows the share of packs below about 3 MB and is
-  nothing the rule can choose. The other six collections alone: -4% to 0%, but katex-fonts, whose +3.9% came from one rewrite a day earlier or later in both arms (6 repeats each; nothing joined).
+  nothing the rule can choose. The others alone: -4% to 0%, but cffi (below) and katex-fonts, whose +3.9% came from one rewrite a day earlier or later in both arms (6 repeats each; nothing joined).
 - Maintenance CPU on the held-out mix: +1%, 10 days apart +24%, two kept +39%: a joined pack that a new release touches is split into families and coded again.
 - Reads (cold caches, one core): p50 level; 4 KiB p99 0.31 to 0.40 ms, 1 MiB p99 0.75 to 0.81 ms (the reference tables of all parts are read first).
 
 ## Limits
 - The promise is per pack and unchanged, but a joined pack is one pack: **two separate runs that used to fall into two sets may fall into one** (0.75 to 0.08 in the model; the same as for any pack
-  of its length before). Documented in OPERATIONS. `-m 3` buys that back for 6% of the joined size.
+  of its length before). Documented in OPERATIONS. In the model, joined packs
+  with `-m 4` repair both runs in every trial for 26%, less than separate sets with `-m 2` (65%, 0.75); `-m 3` does so in 0.37.
 - Joined packs end at 32 MiB of content, so that they can still take part in a family's rewrite. Later releases repeat less against them: pack bytes +7% on the development mix.
 - Groups are the operator's word. All domains here were directories of one disk: mechanism, not availability. Prices are DF155's (CPU and storage list prices), with no term for flash wear.
 - Tried without effect: requiring every member, not the average, to have rested.
