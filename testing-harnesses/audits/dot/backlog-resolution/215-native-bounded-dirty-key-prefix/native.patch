@@ -1,0 +1,223 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -109,57 +109,57 @@
+ //    23042    Visibility journal (append-only, checksummed)
+ //    25616    Store: format, namespace, and object CRUD
+ //    26507    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    33142    Version history/restore, history pruning, ListObjectsV2
+-//    33964    SigV4 authentication (header and presigned-URL)
+-//    35239    Request payload checksums and S3-shaped XML error/response types
+-//    35964    HTTP routing and S3 operation handlers
+-//    36835    Conditional operations (PUT/GET/HEAD preconditions)
+-//    37029    Append to an object: write offset, retry identity, native path (DF143)
+-//    39038    CopyObject
+-//    39324    Multipart upload
+-//    41314    Stats and reachability scanning
+-//    46051    Verify
+-//    46933    Store locking and safe offline GC
+-//    47281    Offline compaction (`zeros3 compact`)
+-//    49056    Pack reclamation and repacking (`zeros3 repack`)
+-//    51420    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    51880    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    56536    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    57195    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    57820    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    59084    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    63547    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    66866    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+-//    68071    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    69053    Delta sync client, credentials, and parallel transfer
+-//    73708    Bulk logical-chunk transport (v2)
+-//    74649    Recursive directory sync
+-//    75608    Remote replication (`zeros3 replicate`)
+-//    76989    Peer-assisted corruption repair (`zeros3 repair`)
+-//    77970    Namespace (prefix/bucket) replication
+-//    80901    Copy-on-write namespace fork (`zeros3 fork`)
+-//    81109    Snapshots and restore
+-//    83669    Structural diff and inspect (introspection)
+-//    84237    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+-//    86796    Portable snapshot bundles (`zeros3 bundle`)
+-//    88640    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    89520    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   109603    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   123684    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   132270    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   133367    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   134506    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   135943    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   137180    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   138635    Verified decoded-window cache (B9)
+-//   141408    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   142753    Windowed and estimated similarity deltas (extracted dcore)
+-//   145433    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   153619    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   159891    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   162112    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   165778    CLI dispatch, HTTP server/startup, and main
+-//   186462    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    33288    Version history/restore, history pruning, ListObjectsV2
++//    34110    SigV4 authentication (header and presigned-URL)
++//    35385    Request payload checksums and S3-shaped XML error/response types
++//    36110    HTTP routing and S3 operation handlers
++//    36981    Conditional operations (PUT/GET/HEAD preconditions)
++//    37175    Append to an object: write offset, retry identity, native path (DF143)
++//    39184    CopyObject
++//    39470    Multipart upload
++//    41460    Stats and reachability scanning
++//    46199    Verify
++//    47081    Store locking and safe offline GC
++//    47429    Offline compaction (`zeros3 compact`)
++//    49204    Pack reclamation and repacking (`zeros3 repack`)
++//    51568    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    52028    Online maintenance: epochs, pins, live GC and repack (B4)
++//    56684    Optimization scheduling: dirty families, bounded slices (DF27)
++//    57343    Physical tiers: status and pack movement (`zeros3 tier`)
++//    57968    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    59232    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    63695    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    67014    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
++//    68219    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    69201    Delta sync client, credentials, and parallel transfer
++//    73856    Bulk logical-chunk transport (v2)
++//    74797    Recursive directory sync
++//    75756    Remote replication (`zeros3 replicate`)
++//    77137    Peer-assisted corruption repair (`zeros3 repair`)
++//    78118    Namespace (prefix/bucket) replication
++//    81049    Copy-on-write namespace fork (`zeros3 fork`)
++//    81257    Snapshots and restore
++//    83817    Structural diff and inspect (introspection)
++//    84385    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
++//    86944    Portable snapshot bundles (`zeros3 bundle`)
++//    88788    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    89668    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   109751    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   123832    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   132418    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   133515    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   134654    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   136091    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   137328    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   138783    Verified decoded-window cache (B9)
++//   141556    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   142901    Windowed and estimated similarity deltas (extracted dcore)
++//   145581    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   153767    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   160039    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   162260    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
++//   165926    CLI dispatch, HTTP server/startup, and main
++//   186610    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -28795,10 +28795,12 @@
+ 	wg               sync.WaitGroup
+ 	// DF49: the keys set since the last online mark began (the live graph's root delta). track turns it on;
+ 	// beyond graphLogCap keys only dirtyOver is kept, which makes the next mark rebuild the graph.
+-	track               bool
+-	dirtyObj, dirtyHist []string
+-	dirtyOver           bool
+-	dirtySeq            uint64 // mark captures so far
++	track                           bool
++	dirtyObj, dirtyHist             []string
++	dirtySortedObj, dirtySortedHist int // exact sorted prefixes since compaction
++	dirtySampled                    bool // one bounded early probe per capture interval
++	dirtyOver                       bool
++	dirtySeq                        uint64 // mark captures so far
+ }
+ 
+ func (ns *nsState) init() {
+@@ -28836,13 +28838,77 @@
+ 	if !ns.track || ns.dirtyOver {
+ 		return
+ 	}
++	// A capture consumes a set of changed keys for each namespace table,
++	// not a sequence of mutations. The last logged key already covers a
++	// repeated write to that same row during this capture interval.
++	if n := len(*log); n > 0 && (*log)[n-1] == ck {
++		return
++	}
++	sorted := &ns.dirtySortedObj
++	if log == &ns.dirtyHist {
++		sorted = &ns.dirtySortedHist
++	}
++	if *sorted > 0 {
++		if _, found := slices.BinarySearch((*log)[:*sorted], ck); found {
++			return
++		}
++	}
++	// An early, bounded probe avoids sorting a full-sized log under mu
++	// for a repetitive workload. A distinct workload pays only the
++	// small sample once, and retains the normal overflow behavior.
++	probeAt := min(16<<10, max(64, graphLogCap/16))
++	if !ns.dirtySampled && probeAt < graphLogCap && len(ns.dirtyObj)+len(ns.dirtyHist) >= probeAt {
++		ns.dirtySampled = true
++		if graphDirtyRepeats(ns.dirtyObj) || graphDirtyRepeats(ns.dirtyHist) {
++			ns.compactDirtyKeys()
++			if _, found := slices.BinarySearch((*log)[:*sorted], ck); found {
++				return
++			}
++		}
++	}
+ 	if len(ns.dirtyObj)+len(ns.dirtyHist) >= graphLogCap {
++		// Keep the distinct-key ceiling, but avoid a full graph rebuild
++		// when a bounded sample suggests the log is mostly repetitions.
++		// The sample only selects exact compaction: it never drops keys.
++		if graphLogCap >= 4 && (graphDirtyRepeats(ns.dirtyObj) || graphDirtyRepeats(ns.dirtyHist)) {
++			ns.compactDirtyKeys()
++			// Require headroom so repeatedly compacting a nearly full,
++			// mostly distinct log cannot prolong the write-side pause.
++			if len(ns.dirtyObj)+len(ns.dirtyHist) <= graphLogCap-graphLogCap/4 {
++				// The compacted prefix now represents exactly the prior
++				// distinct changes, so later repeats need not regrow it.
++				if _, found := slices.BinarySearch((*log)[:*sorted], ck); !found {
++					*log = append(*log, ck)
++				}
++				return
++			}
++		}
+ 		ns.dirtyObj, ns.dirtyHist, ns.dirtyOver = nil, nil, true
++		ns.dirtySortedObj, ns.dirtySortedHist, ns.dirtySampled = 0, 0, false
+ 		return
+ 	}
+ 	*log = append(*log, ck)
+ }
+ 
++func (ns *nsState) compactDirtyKeys() {
++	slices.Sort(ns.dirtyObj)
++	slices.Sort(ns.dirtyHist)
++	ns.dirtyObj, ns.dirtyHist = slices.Compact(ns.dirtyObj), slices.Compact(ns.dirtyHist)
++	ns.dirtySortedObj, ns.dirtySortedHist = len(ns.dirtyObj), len(ns.dirtyHist)
++}
++
++func graphDirtyRepeats(keys []string) bool {
++	n := min(len(keys), 128)
++	if n < 4 {
++		return false
++	}
++	seen := make(map[string]struct{}, n)
++	for i := 0; i < n; i++ {
++		seen[keys[i*len(keys)/n]] = struct{}{}
++	}
++	return len(seen) <= n-n/4
++}
++
+ // objFind resolves a visible object; nil with a nil error means absent. Held: mu.
+ func (s *Store) objFind(bucket, key string) (*objectEntry, error) {
+ 	return s.objFindCK(nsKey(bucket, key))
+@@ -42295,6 +42361,7 @@
+ 	}
+ 	c.dirtyObj, c.dirtyHist, c.over = ns.dirtyObj, ns.dirtyHist, ns.dirtyOver || !ns.track
+ 	ns.dirtyObj, ns.dirtyHist, ns.dirtyOver = nil, nil, false
++	ns.dirtySortedObj, ns.dirtySortedHist, ns.dirtySampled = 0, 0, false
+ 	ns.dirtySeq++
+ 	c.seq = ns.dirtySeq
+ 	ns.track = liveGraphOn
+@@ -130441,7 +130508,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a2fbba33df573a740aa7ed5b325418d358ef08b9135b88a5ee621680028e70a8"
++const rgProducerSource = "5ec7cb9ea170fb603d58a5931152f8108a0a899623edc2cbd1fbe63900f2c18d"
+ 
+ // END rgProducerSource
+ 

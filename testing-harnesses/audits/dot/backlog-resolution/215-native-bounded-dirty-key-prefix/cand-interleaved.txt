@@ -1,0 +1,44 @@
+=== RUN   TestBacklogGraph212RepeatedKeys
+=== RUN   TestBacklogGraph212RepeatedKeys/1
+    zeros3_backlog_graph212_test.go:269: hot_keys=1 writes=4096 cap=1024 logged=2 overflow=false mark="delta" write_wall=142.109463ms write_alloc=65341216 mark_wall=267.136095ms mark_alloc=13467320 roots=4098 reads=4842
+=== RUN   TestBacklogGraph212RepeatedKeys/16
+    zeros3_backlog_graph212_test.go:269: hot_keys=16 writes=4096 cap=1024 logged=32 overflow=false mark="delta" write_wall=107.533117ms write_alloc=65262384 mark_wall=26.632867ms mark_alloc=13500448 roots=4128 reads=4892
+=== RUN   TestBacklogGraph212RepeatedKeys/128
+    zeros3_backlog_graph212_test.go:269: hot_keys=128 writes=4096 cap=1024 logged=256 overflow=false mark="delta" write_wall=115.146018ms write_alloc=65304528 mark_wall=19.297782ms mark_alloc=13499936 roots=4352 reads=4861
+=== RUN   TestBacklogGraph212RepeatedKeys/2048
+    zeros3_backlog_graph212_test.go:269: hot_keys=2048 writes=4096 cap=1024 logged=0 overflow=true mark="rebuild: namespace log incomplete" write_wall=116.84072ms write_alloc=65546960 mark_wall=29.032844ms mark_alloc=12045984 roots=0 reads=0
+--- PASS: TestBacklogGraph212RepeatedKeys (2.02s)
+    --- PASS: TestBacklogGraph212RepeatedKeys/1 (1.13s)
+    --- PASS: TestBacklogGraph212RepeatedKeys/16 (0.29s)
+    --- PASS: TestBacklogGraph212RepeatedKeys/128 (0.28s)
+    --- PASS: TestBacklogGraph212RepeatedKeys/2048 (0.30s)
+=== RUN   TestBacklogGraph212DefaultCap
+=== RUN   TestBacklogGraph212DefaultCap/1
+    zeros3_backlog_graph212_test.go:330: hot=1 events=600000 overflow=false retained=1 wall=3.198137ms alloc_bytes=16 max_at_cap=0s early_probe=0s
+=== RUN   TestBacklogGraph212DefaultCap/16
+    zeros3_backlog_graph212_test.go:330: hot=16 events=600000 overflow=false retained=16 wall=22.118143ms alloc_bytes=1196824 max_at_cap=0s early_probe=499.544µs
+=== RUN   TestBacklogGraph212DefaultCap/4096
+    zeros3_backlog_graph212_test.go:330: hot=4096 events=600000 overflow=false retained=4096 wall=48.321488ms alloc_bytes=1196824 max_at_cap=0s early_probe=1.700417ms
+=== RUN   TestBacklogGraph212DefaultCap/600000
+    zeros3_backlog_graph212_test.go:330: hot=600000 events=600000 overflow=true retained=0 wall=18.801102ms alloc_bytes=22592704 max_at_cap=19.569µs early_probe=86.711µs
+--- PASS: TestBacklogGraph212DefaultCap (0.17s)
+    --- PASS: TestBacklogGraph212DefaultCap/1 (0.00s)
+    --- PASS: TestBacklogGraph212DefaultCap/16 (0.02s)
+    --- PASS: TestBacklogGraph212DefaultCap/4096 (0.05s)
+    --- PASS: TestBacklogGraph212DefaultCap/600000 (0.10s)
+=== RUN   TestBacklogGraph215CaptureReset
+    zeros3_backlog_graph212_test.go:371: epoch=0 logged=32 overflow=false mark=delta
+    zeros3_backlog_graph212_test.go:371: epoch=1 logged=32 overflow=false mark=delta
+    zeros3_backlog_graph212_test.go:371: epoch=2 logged=32 overflow=false mark=delta
+--- PASS: TestBacklogGraph215CaptureReset (0.11s)
+=== RUN   TestBacklogGraph215Pruned
+=== RUN   TestBacklogGraph215Pruned/16
+    zeros3_backlog_graph212_test.go:427: hot=16 epoch=0 after_prune logged=32 overflow=false mark="delta" mark_wall=8.822012ms alloc_bytes=3254016 roots=64 reads=1051
+    zeros3_backlog_graph212_test.go:427: hot=16 epoch=1 after_prune logged=32 overflow=false mark="delta" mark_wall=23.099103ms alloc_bytes=7967376 roots=96 reads=1118
+=== RUN   TestBacklogGraph215Pruned/128
+    zeros3_backlog_graph212_test.go:427: hot=128 epoch=0 after_prune logged=256 overflow=false mark="delta" mark_wall=12.92029ms alloc_bytes=4099680 roots=512 reads=1511
+    zeros3_backlog_graph212_test.go:427: hot=128 epoch=1 after_prune logged=256 overflow=false mark="delta" mark_wall=20.065515ms alloc_bytes=9498104 roots=768 reads=1814
+--- PASS: TestBacklogGraph215Pruned (2.19s)
+    --- PASS: TestBacklogGraph215Pruned/16 (1.38s)
+    --- PASS: TestBacklogGraph215Pruned/128 (0.81s)
+PASS

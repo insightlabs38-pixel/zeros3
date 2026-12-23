@@ -1,0 +1,44 @@
+=== RUN   TestBacklogGraph212RepeatedKeys
+=== RUN   TestBacklogGraph212RepeatedKeys/1
+    zeros3_backlog_graph215_fixture_test.go:269: hot_keys=1 writes=4096 cap=1024 logged=0 overflow=true mark="rebuild: namespace log incomplete" write_wall=123.149532ms write_alloc=65379072 mark_wall=17.029483ms mark_alloc=12013808 roots=0 reads=0
+=== RUN   TestBacklogGraph212RepeatedKeys/16
+    zeros3_backlog_graph215_fixture_test.go:269: hot_keys=16 writes=4096 cap=1024 logged=0 overflow=true mark="rebuild: namespace log incomplete" write_wall=129.851132ms write_alloc=66146144 mark_wall=26.712074ms mark_alloc=12013456 roots=0 reads=0
+=== RUN   TestBacklogGraph212RepeatedKeys/128
+    zeros3_backlog_graph215_fixture_test.go:269: hot_keys=128 writes=4096 cap=1024 logged=0 overflow=true mark="rebuild: namespace log incomplete" write_wall=433.132019ms write_alloc=65227392 mark_wall=80.59786ms mark_alloc=12007536 roots=0 reads=0
+=== RUN   TestBacklogGraph212RepeatedKeys/2048
+    zeros3_backlog_graph215_fixture_test.go:269: hot_keys=2048 writes=4096 cap=1024 logged=0 overflow=true mark="rebuild: namespace log incomplete" write_wall=132.182137ms write_alloc=65464608 mark_wall=40.574962ms mark_alloc=12045984 roots=0 reads=0
+--- PASS: TestBacklogGraph212RepeatedKeys (1.78s)
+    --- PASS: TestBacklogGraph212RepeatedKeys/1 (0.30s)
+    --- PASS: TestBacklogGraph212RepeatedKeys/16 (0.32s)
+    --- PASS: TestBacklogGraph212RepeatedKeys/128 (0.79s)
+    --- PASS: TestBacklogGraph212RepeatedKeys/2048 (0.34s)
+=== RUN   TestBacklogGraph212DefaultCap
+=== RUN   TestBacklogGraph212DefaultCap/1
+    zeros3_backlog_graph215_fixture_test.go:330: hot=1 events=600000 overflow=true retained=0 wall=26.677887ms alloc_bytes=22579568 max_at_cap=431ns early_probe=140ns
+=== RUN   TestBacklogGraph212DefaultCap/16
+    zeros3_backlog_graph215_fixture_test.go:330: hot=16 events=600000 overflow=true retained=0 wall=29.147671ms alloc_bytes=22579568 max_at_cap=651ns early_probe=290ns
+=== RUN   TestBacklogGraph212DefaultCap/4096
+    zeros3_backlog_graph215_fixture_test.go:330: hot=4096 events=600000 overflow=true retained=0 wall=32.97609ms alloc_bytes=22579568 max_at_cap=391ns early_probe=171ns
+=== RUN   TestBacklogGraph212DefaultCap/600000
+    zeros3_backlog_graph215_fixture_test.go:330: hot=600000 events=600000 overflow=true retained=0 wall=21.732307ms alloc_bytes=22579568 max_at_cap=421ns early_probe=1.162µs
+--- PASS: TestBacklogGraph212DefaultCap (0.20s)
+    --- PASS: TestBacklogGraph212DefaultCap/1 (0.03s)
+    --- PASS: TestBacklogGraph212DefaultCap/16 (0.03s)
+    --- PASS: TestBacklogGraph212DefaultCap/4096 (0.04s)
+    --- PASS: TestBacklogGraph212DefaultCap/600000 (0.10s)
+=== RUN   TestBacklogGraph215CaptureReset
+    zeros3_backlog_graph215_fixture_test.go:371: epoch=0 logged=0 overflow=true mark=rebuild: namespace log incomplete
+    zeros3_backlog_graph215_fixture_test.go:371: epoch=1 logged=0 overflow=true mark=rebuild: namespace log incomplete
+    zeros3_backlog_graph215_fixture_test.go:371: epoch=2 logged=0 overflow=true mark=rebuild: namespace log incomplete
+--- PASS: TestBacklogGraph215CaptureReset (0.11s)
+=== RUN   TestBacklogGraph215Pruned
+=== RUN   TestBacklogGraph215Pruned/16
+    zeros3_backlog_graph215_fixture_test.go:427: hot=16 epoch=0 after_prune logged=0 overflow=true mark="rebuild: namespace log incomplete" mark_wall=57.99232ms alloc_bytes=19397616 roots=0 reads=0
+    zeros3_backlog_graph215_fixture_test.go:427: hot=16 epoch=1 after_prune logged=0 overflow=true mark="rebuild: namespace log incomplete" mark_wall=37.200462ms alloc_bytes=19717088 roots=0 reads=0
+=== RUN   TestBacklogGraph215Pruned/128
+    zeros3_backlog_graph215_fixture_test.go:427: hot=128 epoch=0 after_prune logged=0 overflow=true mark="rebuild: namespace log incomplete" mark_wall=64.329546ms alloc_bytes=19555328 roots=0 reads=0
+    zeros3_backlog_graph215_fixture_test.go:427: hot=128 epoch=1 after_prune logged=0 overflow=true mark="rebuild: namespace log incomplete" mark_wall=69.016287ms alloc_bytes=19874800 roots=0 reads=0
+--- PASS: TestBacklogGraph215Pruned (3.59s)
+    --- PASS: TestBacklogGraph215Pruned/16 (1.10s)
+    --- PASS: TestBacklogGraph215Pruned/128 (2.49s)
+PASS
