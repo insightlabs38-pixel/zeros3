@@ -1,0 +1,141 @@
+Development collections (code/sumstore.py; allocated KB without the plan cache after ingest, convergence and three quiet days)
+== base = DF135 engine 09f279f0; new7 = before the page floor
+astgrep-plat           8 obj    66186 KB |    16904 ->    14647 KB -13.4% | cpu  22.6 ->  27.2 | rss  567  575
+certmgr-crd           36 obj     5832 KB |      238 ->      201 KB -15.5% | cpu   1.4 ->   1.5 | rss  114  110
+cldr-dates          1158 obj    24837 KB |     1544 ->     1274 KB -17.5% | cpu   6.4 ->   6.6 | rss  287  282
+cldr-numbers        2834 obj    75449 KB |     4223 ->     2912 KB -31.0% | cpu  15.2 ->  16.8 | rss  411  394
+crossplane-crd        84 obj     4192 KB |      274 ->      266 KB  -3.0% | cpu   0.9 ->   1.0 | rss   58   61
+ctl-fonts            252 obj     3577 KB |     2003 ->     2007 KB  +0.2% | cpu   0.5 ->   0.5 | rss   45   43
+ctl-wheels            69 obj     1637 KB |     1765 ->     1765 KB  +0.0% | cpu   0.7 ->   0.7 | rss   57   56
+gateway-crd          112 obj    11130 KB |      520 ->      479 KB  -7.9% | cpu   2.0 ->   2.1 | rss  101   96
+k8sapi-data          222 obj     3414 KB |      299 ->      225 KB -24.7% | cpu   1.1 ->   1.1 | rss   69   69
+keda-crd              36 obj     4374 KB |      254 ->      242 KB  -4.8% | cpu   0.9 ->   0.8 | rss   61   67
+mermaid-chunks       694 obj    59329 KB |     3793 ->     3588 KB  -5.4% | cpu  11.9 ->  14.6 | rss  415  421
+numpy-so               6 obj    63739 KB |     4739 ->     4641 KB  -2.1% | cpu  22.5 ->  21.6 | rss  752  721
+pdfjs-flavours        60 obj    47224 KB |     2855 ->     2789 KB  -2.3% | cpu  10.4 ->  11.4 | rss  318  322
+promop-crd            50 obj    22772 KB |      455 ->      377 KB -17.1% | cpu   2.2 ->   2.4 | rss  143  137
+tfjscore-flavours    264 obj    30014 KB |     1798 ->     1491 KB -17.1% | cpu   8.3 ->   7.8 | rss  260  272
+types-node           178 obj     5160 KB |      668 ->      664 KB  -0.6% | cpu   0.9 ->   1.5 | rss   50   51
+vue-dist              48 obj    10349 KB |      831 ->      700 KB -15.8% | cpu   2.7 ->   3.6 | rss  173  172
+SUM 43164 -> 38269 KB (-11.3%), cpu 110.7 -> 121.1
+== new8 = with the page floor of 512 bytes and the bars of a sixteenth (astgrep-plat: the optimizer took other deltas in this run)
+astgrep-plat           8 obj    66186 KB |    16904 ->     9576 KB -43.3% | cpu  22.6 ->  23.9 | rss  567  520
+cldr-dates          1158 obj    24837 KB |     1544 ->     1290 KB -16.4% | cpu   6.4 ->   7.0 | rss  287  276
+cldr-numbers        2834 obj    75449 KB |     4223 ->     3105 KB -26.5% | cpu  15.2 ->  17.7 | rss  411  392
+gateway-crd          112 obj    11130 KB |      520 ->      483 KB  -7.1% | cpu   2.0 ->   1.9 | rss  101  103
+k8sapi-data          222 obj     3414 KB |      299 ->      229 KB -23.3% | cpu   1.1 ->   1.2 | rss   69   69
+mermaid-chunks       694 obj    59329 KB |     3793 ->     3596 KB  -5.2% | cpu  11.9 ->  15.2 | rss  415  405
+promop-crd            50 obj    22772 KB |      455 ->      393 KB -13.5% | cpu   2.2 ->   2.6 | rss  143  141
+tfjscore-flavours    264 obj    30014 KB |     1798 ->     1520 KB -15.5% | cpu   8.3 ->   7.1 | rss  260  282
+types-node           178 obj     5160 KB |      668 ->      668 KB  +0.0% | cpu   0.9 ->   1.5 | rss   50   50
+vue-dist              48 obj    10349 KB |      831 ->      700 KB -15.8% | cpu   2.7 ->   2.8 | rss  173  169
+SUM 31035 -> 21561 KB (-30.5%), cpu 73.4 -> 80.9
+
+== lifecycle, eight development collections (code/life.sh; keep 3): new5 repeats floor 5%, new6 1%, new8 with the page floor
+arm        e    obj  live KB |  auth KB  mean KB   plan |   cpu s  rssMB |  cold ms    p50    p99 |  warm ms    p99 |   range    p99
+base       5    387    46689 |     6468     6584   6287 |    83.4    588 |      272   0.39   4.94 |      191   3.85 |     207   0.40
+new5       5    387    46689 |     6947     5825   6242 |    91.3    625 |      294   0.44   5.71 |      198   2.79 |     269   0.52
+new6       5    387    46689 |     5206     5578   6267 |   105.7    584 |      278   0.41   4.77 |      199   3.15 |     243   0.44
+base       5    387    46689 |     6472     6592   6287 |    83.2    600 |      260   0.40   5.08 |      192   3.74 |     258   0.50
+new5       5    387    46689 |     5427     5646   6279 |    92.9    554 |      292   0.46   4.54 |      177   2.74 |     229   0.48
+new6       5    387    46689 |     5218     5545   6296 |   103.3    623 |      249   0.37   5.02 |      171   3.38 |     229   0.43
+new8       5    387    46689 |     5509     5423   6287 |    96.8    514 |      318   0.52   5.35 |      215   3.34 |     285   0.51
+
+== page floor (TestFloor, base stores; total bytes and pages a record over 4 KiB copies from)
+floor    0 total   6699816 pages/rec 15.2
+floor  128 total   6763454 pages/rec 9.2
+floor  256 total   6795776 pages/rec 7.1
+floor  512 total   6791566 pages/rec 4.3
+floor 1024 total   6868645 pages/rec 3.2
+floor 2048 total   7026208 pages/rec 2.4
+
+== early exit (TestWhy, engine of freeze 1): best variant against records coded alone, and the largest share of repeats at any scale
+astgrep-plat 525   0.795 0.240 | awssdk-s3 2238  0.764 0.299 | capi-crd 129     0.564 0.362 | cldr-units 1170 0.766 0.149 | cldr-units 1451 0.889 0.382
+cldr-units 221     1.009 0.227 | ctl-hljs 376    0.933 0.087 | datefns 2554     0.620 0.594 | life1 153       0.942 0.088 | life1 229       0.798 0.244
+life1 25           0.829 0.224 | life1 533       0.861 0.169 | life1 54         0.935 0.115 | numpy-so 114    0.974 0.044 | pdfjs 130       0.918 0.128
+tfjscore 349       0.930 0.082 | tfjscore 59     0.763 0.251 | types-node 290   0.988 0.061 | vue-dist 88     0.736 0.096 | three-build     0.961 0.073; crypto-so 1.005 0.022
+
+== reads, development stores of each arm (code/rd.sh, two rounds): before the page floor
+family               read      | mean us base / new7 | p50 | p90
+cldr-dates           first4K   |    1075    1492 1.39 |    1098    1451 1.32 |    1697    2226 1.31
+cldr-dates           firstall  |    1054    1605 1.52 |    1068    1581 1.48 |    1598    2265 1.42
+cldr-dates           scan      |      56      54 0.95 |      40      37 0.91 |      81      84 1.04
+cldr-dates           warm4K    |      19      19 1.00 |       4       4 1.00 |      44      43 0.97
+cldr-numbers         first4K   |    1458    1802 1.24 |    1508    1761 1.17 |    2330    2586 1.11
+cldr-numbers         firstall  |    1514    1922 1.27 |    1424    1839 1.29 |    2526    2781 1.10
+cldr-numbers         scan      |      86      76 0.89 |      41      39 0.95 |     154     155 1.01
+cldr-numbers         warm4K    |      30      35 1.15 |      24      28 1.15 |      58      67 1.15
+k8sapi-data          first4K   |     659     870 1.32 |     531     860 1.62 |    1282    1438 1.12
+k8sapi-data          firstall  |     680     888 1.30 |     616     849 1.38 |    1224    1431 1.17
+k8sapi-data          scan      |      78      64 0.82 |      30      30 1.00 |     150     114 0.76
+k8sapi-data          warm4K    |       5       4 0.90 |       3       3 1.00 |       5       5 1.00
+promop-crd           first4K   |    1890    1948 1.03 |    2023    2148 1.06 |    2849    2880 1.01
+promop-crd           firstall  |    4131    4614 1.12 |    4392    5399 1.23 |    6683    7358 1.10
+promop-crd           scan      |    1325    1242 0.94 |    1195    1093 0.91 |    2581    2578 1.00
+promop-crd           warm4K    |      16      16 1.06 |      12      14 1.08 |      22      23 1.05
+gateway-crd          first4K   |    1454    1608 1.11 |    1463    1608 1.10 |    1976    2076 1.05
+gateway-crd          firstall  |    1914    2012 1.05 |    1698    1746 1.03 |    3753    3724 0.99
+gateway-crd          scan      |     461     397 0.86 |     231     230 0.99 |    1207     890 0.74
+gateway-crd          warm4K    |      14      14 1.00 |      10      10 0.95 |      22      21 0.95
+vue-dist             first4K   |     816    1817 2.23 |     735    1606 2.19 |    1590    3475 2.18
+vue-dist             firstall  |    1652    3566 2.16 |    1914    3580 1.87 |    3310    7046 2.13
+vue-dist             scan      |    1001     942 0.94 |     806     697 0.86 |    2552    1888 0.74
+vue-dist             warm4K    |      18      18 0.95 |      12      12 0.96 |      30      30 0.98
+tfjscore-flavours    first4K   |     578    2438 4.22 |     444    2422 5.45 |    1164    4000 3.44
+tfjscore-flavours    firstall  |    1450    4515 3.11 |     688    2688 3.91 |    4735   11243 2.37
+tfjscore-flavours    scan      |     726     730 1.00 |     138     252 1.82 |    2412    2336 0.97
+tfjscore-flavours    warm4K    |      15      14 0.90 |       8       8 1.00 |      24      22 0.90
+mermaid-chunks       first4K   |    2146    2251 1.05 |    1769    1898 1.07 |    3914    4374 1.12
+mermaid-chunks       firstall  |    2765    2895 1.05 |    2162    2183 1.01 |    5480    5404 0.99
+mermaid-chunks       scan      |     310     310 1.00 |      86      82 0.95 |     675     640 0.95
+mermaid-chunks       warm4K    |      16      16 0.97 |      11      12 1.09 |      26      26 0.98
+astgrep-plat         first4K   |    1395    1254 0.90 |    1214    1088 0.90 |    3003    2200 0.73
+astgrep-plat         firstall  |   22966   29413 1.28 |   21528   30685 1.43 |   29682   36526 1.23
+astgrep-plat         scan      |   18042   19960 1.11 |   21383   22456 1.05 |   35634   41614 1.17
+astgrep-plat         warm4K    |      86      88 1.04 |      32      32 1.02 |     289     302 1.05
+types-node           first4K   |     155     672 4.34 |      98     514 5.27 |     302    1437 4.76
+types-node           firstall  |     152     710 4.67 |      95     586 6.17 |     334    1442 4.33
+types-node           scan      |      95     151 1.59 |      32      54 1.73 |     257     429 1.67
+types-node           warm4K    |       6       6 1.08 |       3       3 1.00 |       5       6 1.10
+== with it
+family               read      | mean us base / new8 | p50 | p90
+cldr-dates           first4K   |    1100     780 0.71 |    1118     799 0.71 |    1658    1294 0.78
+cldr-dates           firstall  |    1042     860 0.82 |    1044     870 0.83 |    1614    1317 0.82
+cldr-dates           scan      |      56      49 0.87 |      39      31 0.79 |      82      86 1.06
+cldr-dates           warm4K    |      18      16 0.86 |       4       4 1.00 |      42      34 0.80
+cldr-numbers         first4K   |    1640    1310 0.80 |    1588    1262 0.79 |    2594    2058 0.79
+cldr-numbers         firstall  |    1615    1378 0.85 |    1598    1374 0.86 |    2582    2052 0.80
+cldr-numbers         scan      |      74      76 1.02 |      42      36 0.86 |     148     153 1.03
+cldr-numbers         warm4K    |      30      33 1.08 |      24      24 1.00 |      58      62 1.06
+k8sapi-data          first4K   |     578     734 1.27 |     484     682 1.41 |    1088    1234 1.13
+k8sapi-data          firstall  |     530     751 1.42 |     488     719 1.47 |     992    1248 1.26
+k8sapi-data          scan      |      72      67 0.94 |      19      22 1.18 |     131     129 0.98
+k8sapi-data          warm4K    |       4       4 1.00 |       3       3 1.00 |       4       4 1.00
+promop-crd           first4K   |    1578    1536 0.97 |    1710    1550 0.91 |    2316    2534 1.09
+promop-crd           firstall  |    3292    3473 1.05 |    3867    3860 1.00 |    5143    5553 1.08
+promop-crd           scan      |    1009    1148 1.14 |     934    1014 1.09 |    2103    2402 1.14
+promop-crd           warm4K    |      13      14 1.12 |      10      12 1.10 |      18      20 1.11
+gateway-crd          first4K   |    1641    1555 0.95 |    1626    1615 0.99 |    2174    2157 0.99
+gateway-crd          firstall  |    2032    1910 0.94 |    1796    1706 0.95 |    3640    4038 1.11
+gateway-crd          scan      |     406     396 0.98 |     217     226 1.04 |    1094     954 0.87
+gateway-crd          warm4K    |      18      16 0.91 |      12      11 0.92 |      26      24 0.92
+vue-dist             first4K   |     816    1566 1.92 |     761    1498 1.97 |    1488    2698 1.81
+vue-dist             firstall  |    1670    3180 1.91 |    1746    3285 1.88 |    3184    6734 2.11
+vue-dist             scan      |    1040     974 0.94 |     826     828 1.00 |    2284    1905 0.83
+vue-dist             warm4K    |      22      20 0.93 |      14      13 0.90 |      37      32 0.88
+tfjscore-flavours    first4K   |     590    1346 2.28 |     436    1382 3.17 |    1278    2198 1.72
+tfjscore-flavours    firstall  |    1426    3090 2.17 |     610    1506 2.47 |    4784    9113 1.90
+tfjscore-flavours    scan      |     744     732 0.98 |     160     280 1.75 |    2593    2172 0.84
+tfjscore-flavours    warm4K    |      14      14 1.00 |       8       9 1.06 |      24      24 0.96
+mermaid-chunks       first4K   |    1976    1539 0.78 |    1621    1460 0.90 |    3644    2250 0.62
+mermaid-chunks       firstall  |    2534    1830 0.72 |    1916    1546 0.81 |    4820    3046 0.63
+mermaid-chunks       scan      |     268     275 1.02 |      72      86 1.20 |     568     556 0.98
+mermaid-chunks       warm4K    |      17      14 0.85 |      12      10 0.88 |      26      23 0.87
+astgrep-plat         first4K   |    1416    1316 0.93 |    1356    1202 0.89 |    2361    2035 0.86
+astgrep-plat         firstall  |   21506   29794 1.39 |   21737   30107 1.39 |   27976   42010 1.50
+astgrep-plat         scan      |   16208   19347 1.19 |   18872   15143 0.80 |   31335   44843 1.43
+astgrep-plat         warm4K    |      79      82 1.04 |      28      39 1.39 |     252     234 0.93
+types-node           first4K   |     147     172 1.17 |     100     125 1.26 |     296     392 1.33
+types-node           firstall  |     178     192 1.08 |      93     102 1.10 |     476     456 0.96
+types-node           scan      |      85      94 1.10 |      36      44 1.22 |     239     246 1.03
+types-node           warm4K    |       6       8 1.15 |       4       4 1.00 |       6       6 1.00

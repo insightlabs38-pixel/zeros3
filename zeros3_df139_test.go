@@ -5,6 +5,8 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/binary"
+	"fmt"
+	"io"
 	"math"
 	"math/rand/v2"
 	"slices"
@@ -263,4 +265,107 @@ func TestDF139Lifecycle(t *testing.T) {
 		t.Fatalf("dense cold packs hold codecs %v", c)
 	}
 	s.Close()
+}
+
+// TestDF139CombinedForms: one store holds joint histories (DF138), an edited source (DF136), packs with a constructed
+// reference (DF137) and numeric records, some of them in one pack and some the bases of the others. It stays exact over
+// reopen, transfer, bundle, retirement of what others rest on, replanning, repack and the cold tier.
+func TestDF139CombinedForms(t *testing.T) {
+	g1CDCSpecific(t, "layout") // counts the codecs of CDC chunks
+	l := newAuthLab(t)
+	for i, v := range jhHistory(139, 14, 200<<10) {
+		l.put(fmt.Sprintf("rel/%02d", i), v)
+	}
+	r := rand.New(rand.NewPCG(139, 1))
+	grid := df139Array(300000, 2, 0, true, df139Terrain(300000, 1201))
+	for i := range 6 { // a grid with later corrections in place, and rows added
+		grid = append(bytes.Clone(grid), df139Array(1201*4, 2, 0, true, df139Terrain(1201*4, 1201))...)
+		for range 3 {
+			grid[r.IntN(len(grid))]++
+		}
+		l.put(fmt.Sprintf("grid/%d", i), grid)
+	}
+	src := df133Producers(t)["numpy-pcg64-f8"]
+	_, _, all := df133Memory(t, new(src.Source))
+	edited := df136Edits["gaps"](all, rand.New(rand.NewPCG(1, 2)))
+	resp, err := df133Post(t, l, df136Request(t, "made/gaps", src.Source, edited))
+	mustOK(t, err)
+	if resp.Stored != "edited" {
+		t.Fatalf("the edited source is stored as %s", resp.Stored)
+	}
+	l.want["made/gaps"] = edited
+	pol := defaultServeOptimizePolicy()
+	plan := func(stage string) {
+		t.Helper()
+		if rep := l.optimize(pol); rep.Failed != 0 {
+			t.Fatalf("%s: %+v", stage, rep)
+		}
+		l.reclaim()
+		l.offline(func() { b5Repack(t, l.dir, repackOptions{}) })
+		l.exact(stage)
+		l.verifyOK(stage)
+		for k, want := range l.want {
+			for _, n := range []int{1, 4 << 10, 100 << 10} {
+				a := r.IntN(len(want))
+				b := min(len(want)-1, a+n)
+				if got := repReadAll(t, l.s, l.man(k), byteRange{int64(a), int64(b)}); !bytes.Equal(got, want[a:b+1]) {
+					t.Fatalf("%s: %s [%d,%d] differs", stage, k, a, b)
+				}
+			}
+		}
+	}
+	plan("planned")
+	for k, v := range df137Schemas(139, 40) { // a collection that arrives after the plan is packed as it is
+		l.put(k, v)
+	}
+	l.offline(func() { b5Repack(t, l.dir, repackOptions{}) })
+	l.exact("collection packed")
+	l.verifyOK("collection packed")
+	fs, c := l.s.formatSnapshot().Features, df23Codecs(l.s)
+	for _, f := range []string{authJointFeature, sourceFeature, packRef2Feature, packNumFeature} {
+		if !slices.Contains(fs, f) {
+			t.Errorf("no %s in the store: %v, codecs %v", f, fs, c)
+		}
+	}
+	if len(jhMembers(t, l)) == 0 || c[packCodecNum] == 0 || c[packCodecRel2] == 0 {
+		t.Fatalf("%d joint members, codecs %v", len(jhMembers(t, l)), c)
+	}
+	// a peer that has everything takes the joint and the edited forms as they are; one without gets a refusal
+	for k := range l.want {
+		rec, err := l.s.authLoad(sha256.Sum256(l.want[k]))
+		mustOK(t, err)
+		if rec == nil || rec.Form != authFormDelta || k != "made/gaps" && jhMembers(t, l)[k] == nil {
+			continue
+		}
+		caps := l.s.AuthorityCaps()
+		caps.Features = slices.DeleteFunc(caps.Features, func(f string) bool { return f == authJointFeature || f == sourceFeature })
+		if err := l.s.ExportAuthorityClosureFor(rec.SHA, caps, nil, io.Discard); err == nil {
+			t.Fatalf("%s: exported to a peer that cannot read it", k)
+		}
+		var wire bytes.Buffer
+		mustOK(t, l.s.ExportAuthorityClosure(rec.SHA, &wire))
+		dst := newAuthLab(t)
+		mustOK(t, dst.s.ImportAuthorityClosure(&wire))
+		dst.put(k, l.want[k])
+		dst.exact("imported " + k)
+		dst.verifyOK("imported " + k)
+	}
+	// the oldest versions go, and with them bases the rest was stated against
+	for _, k := range []string{"rel/00", "rel/01", "rel/02", "rel/05", "rel/06", "grid/0", "grid/1", "grid/2"} {
+		mustOK(t, l.s.DeleteObject("b", k))
+		delete(l.want, k)
+	}
+	l.s.maintPruneHistory(0)
+	plan("retired")
+	l.offline(func() {
+		if _, err := tierMove(l.dir, tierMoveOptions{From: tierHot, To: tierCold, All: true, Apply: true}); err != nil {
+			t.Fatal(err)
+		}
+		b5Repack(t, l.dir, repackOptions{Tier: "cold"})
+	})
+	l.exact("cold")
+	l.verifyOK("cold")
+	if c := df23Codecs(l.s); c[packCodecNum] == 0 {
+		t.Fatalf("cold codecs %v", c)
+	}
 }

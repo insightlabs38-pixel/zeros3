@@ -1,0 +1,11 @@
+set	family	source	package	members	n
+held	extsecrets-crd	gomod	github.com/external-secrets/external-secrets	/config/crds/bases/[^/]*\.yaml$	5
+held	capi-crd	gomod	sigs.k8s.io/cluster-api	/config/crd/bases/[^/]*\.yaml$	4
+held	cldr-units	npm	cldr-units-full	^package/main/[a-zA-Z-]+/units\.json$	2
+held	datefns-locale	npm	date-fns	^package/locale/[^/]+/_lib/[^/]*\.(js|cjs)$	2
+held	three-build	npm	three	^package/build/.*\.js$	4
+held	awssdk-s3	npm	@aws-sdk/client-s3	^package/dist-(types|es)/.*\.(ts|js)$	4
+held	biome-plat	npmset	@biomejs/{cli-linux-x64,cli-linux-arm64,cli-darwin-x64,cli-darwin-arm64}	^package/biome$	2
+held	crypto-so	pypi	cryptography	_rust[^/]*\.so$|cp311-abi3-manylinux*x86_64.whl	2
+held	ctl-noto	npm	@fontsource/noto-sans	^package/files/.*\.woff2$	2
+held	ctl-hljs	npm	highlight.js	^package/lib/languages/[a-z0-9]*\.js$	1

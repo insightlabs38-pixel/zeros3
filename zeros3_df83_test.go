@@ -24,6 +24,7 @@ func df83Record(r *rand.Rand) []byte {
 // The stored record is never longer than the independent coding on these
 // families, decodes exactly, and incompressible records stay raw.
 func TestDF83PresetFirstCoding(t *testing.T) {
+	noPackRefs(t) // DF137: these records would share a reference
 	r := rand.New(rand.NewPCG(83, 1))
 	recs := map[[32]byte][]byte{}
 	var batch []compactCandidate

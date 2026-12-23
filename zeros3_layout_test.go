@@ -205,7 +205,7 @@ func removeChunkAnyLayout(t *testing.T, s *Store, sum [32]byte) (wasLoose bool, 
 			t.Fatal(err)
 		}
 		for _, e := range entries {
-			if e.sha == sum || e.codec == packCodecRefPage {
+			if e.sha == sum || isRefRecord(e.codec) {
 				continue // DF132: a rewritten record is stored alone, so the reference goes
 			}
 			raw := f[e.off : e.off+uint64(e.stored)]

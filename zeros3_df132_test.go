@@ -68,7 +68,7 @@ func df132Pack(t *testing.T, dir string) (string, []packEntry) {
 		for _, p := range ps {
 			_, es, err := loadPackFile(p)
 			mustOK(t, err)
-			if len(es) > 0 && es[0].codec == packCodecRefPage {
+			if len(es) > 0 && isRefRecord(es[0].codec) {
 				return p, es
 			}
 		}
@@ -131,7 +131,7 @@ func TestDF132StagesPaidReference(t *testing.T) {
 	os.Remove(plain)
 	pages, rel := 0, 0
 	for _, e := range es {
-		pages, rel = pages+b2i(e.codec == packCodecRefPage), rel+b2i(e.codec == packCodecRel)
+		pages, rel = pages+b2i(isRefRecord(e.codec)), rel+b2i(e.codec == packCodecRel2)
 	}
 	if pages == 0 || rel < len(batch)*3/4 || len(es) != pages+len(batch) || n*3 > n0*2 {
 		t.Fatalf("%d pages, %d relative of %d records, %d bytes against %d", pages, rel, len(batch), n, n0)
@@ -148,11 +148,11 @@ func TestDF132StagesPaidReference(t *testing.T) {
 	}
 	info, err := l.s.publishPack(tierHot, with, es)
 	mustOK(t, err)
-	if !slices.Contains(l.s.formatSnapshot().Features, packRefFeature) {
+	if !slices.Contains(l.s.formatSnapshot().Features, packRef2Feature) {
 		t.Fatal("published without its fence")
 	}
 	for _, e := range es {
-		if e.codec == packCodecRefPage {
+		if isRefRecord(e.codec) {
 			continue
 		}
 		want, _ := read(e.sha)
@@ -167,7 +167,7 @@ func TestDF132StagesPaidReference(t *testing.T) {
 	buf := make([]byte, es[0].stored)
 	_, err = f.ReadAt(buf, int64(es[0].off))
 	mustOK(t, err)
-	page, err := decodeRefPage(buf, es[0].logical, es[0].sha)
+	page, err := decodeRefRecord(es[0].codec, buf, es[0].logical, es[0].sha)
 	mustOK(t, err)
 	if _, err := l.s.casStat(sha256.Sum256(page)); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("a reference page became a chunk: %v", err)
@@ -287,13 +287,16 @@ func df132Keys(objs map[string][]byte) (ks []string) {
 // by their own digests (what repair does with a peer's bytes) restores every object.
 func TestDF132Damage(t *testing.T) {
 	g1CDCSpecific(t, "corruption")
-	objs := df132Collection(5, 70)
+	objs := df132Collection(5, 45)
+	for k, d := range df132Collection(50, 45) { // a second family, whose blocks are on other pages
+		objs["other/"+k] = d
+	}
 	for _, where := range []string{"page", "record", "index"} {
 		t.Run(where, func(t *testing.T) {
 			dir := df132Store(t, objs)
 			path, es := df132Pack(t, dir)
 			ref := es[1]
-			if ref.codec != packCodecRefPage {
+			if ref.codec != packCodecRefPage2 {
 				t.Fatal("one page only")
 			}
 			fi, _ := os.Stat(path)
@@ -301,7 +304,7 @@ func TestDF132Damage(t *testing.T) {
 			s, err := OpenStore(dir)
 			mustOK(t, err)
 			for _, e := range es {
-				if e.codec != packCodecRefPage {
+				if !isRefRecord(e.codec) {
 					d, err := s.casRead(e.sha)
 					mustOK(t, err)
 					kept[e.sha] = bytes.Clone(d)
@@ -393,7 +396,7 @@ func TestDF132PublicationKill(t *testing.T) {
 			df132Check(t, dir, objs)
 			s, err = OpenStore(dir)
 			mustOK(t, err)
-			if p != "" && !slices.Contains(s.formatSnapshot().Features, packRefFeature) {
+			if p != "" && !slices.Contains(s.formatSnapshot().Features, packRef2Feature) {
 				t.Fatal("the pack preceded its fence")
 			}
 			mustOK(t, s.Close())
@@ -409,6 +412,8 @@ func TestDF132PublicationKill(t *testing.T) {
 // TestDF132Layout: the pack parser refuses misplaced, unused, missing and short-in-the-middle reference pages.
 func TestDF132Layout(t *testing.T) {
 	pg := func(n uint32) packEntry { return packEntry{codec: packCodecRefPage, logical: n, stored: 1} }
+	p2 := func(n uint32) packEntry { return packEntry{codec: packCodecRefPage2, logical: n, stored: 1} }
+	ctx, rel2 := packEntry{codec: packCodecRefCtx, logical: 9, stored: 1}, packEntry{codec: packCodecRel2}
 	rel, raw := packEntry{codec: packCodecRel}, packEntry{codec: packCodecRaw}
 	for name, c := range map[string]struct {
 		es []packEntry
@@ -418,6 +423,12 @@ func TestDF132Layout(t *testing.T) {
 		"late page": {[]packEntry{raw, pg(9), rel}, false}, "short page inside": {[]packEntry{pg(9), pg(9), rel}, false},
 		"no page": {[]packEntry{raw, rel}, false}, "unused": {[]packEntry{pg(9), raw}, false},
 		"too many": {append(slices.Repeat([]packEntry{pg(refPageSize)}, refMaxPages+1), rel), false},
+		"new":      {[]packEntry{p2(refPage2Size), p2(9), raw, rel2}, true}, "with context": {[]packEntry{p2(9), ctx, rel2}, true},
+		"context first": {[]packEntry{ctx, p2(9), rel2}, false}, "context alone": {[]packEntry{ctx, rel2}, false}, "two contexts": {[]packEntry{p2(9), ctx, ctx, rel2}, false},
+		"context of old pages": {[]packEntry{pg(9), ctx, rel}, false}, "late context": {[]packEntry{p2(9), rel2, ctx}, false},
+		"mixed pages": {[]packEntry{p2(refPage2Size), pg(9), rel2}, false}, "old record on new pages": {[]packEntry{p2(9), rel}, false},
+		"new record on old pages": {[]packEntry{pg(9), rel2}, false}, "short new page inside": {[]packEntry{p2(refPageSize), p2(9), rel2}, false},
+		"too many new": {append(slices.Repeat([]packEntry{p2(refPage2Size)}, refMaxPages2+1), rel2), false}, "new unused": {[]packEntry{p2(9), ctx, raw}, false},
 	} {
 		var l refLayout
 		var err error
@@ -433,33 +444,64 @@ func TestDF132Layout(t *testing.T) {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
-	for _, e := range []packEntry{pg(refPageSize + 1), {codec: packCodecRefPage, logical: 4, stored: 5}, {codec: packCodecRel, logical: 4, stored: 4}} {
+	for _, e := range []packEntry{pg(refPageSize + 1), {codec: packCodecRefPage, logical: 4, stored: 5}, {codec: packCodecRel, logical: 4, stored: 4},
+		p2(refPage2Size + 1), {codec: packCodecRefCtx, logical: refCtxBytes + 1, stored: 5}, {codec: packCodecRel2, logical: 4, stored: 4}} {
 		if checkPackLengths(e.codec, e.stored, e.logical) == nil {
 			t.Errorf("accepted %+v", e)
 		}
 	}
 }
 
-func df132Refs(data []byte) *packRefs {
-	r := &packRefs{size: int64(len(data))}
-	r.load = func(got *[refMaxPages][]byte, need []int) error {
+// df132Refs is the reference data as pages of the given codec.
+func df132Refs(data []byte, codec byte, ctx []byte) *packRefs {
+	r := &packRefs{}
+	size := refPageSize
+	if codec == packCodecRefPage2 {
+		size = refPage2Size
+	}
+	for lo := 0; lo < len(data); lo += size {
+		r.add(packEntry{codec: codec, logical: uint32(min(size, len(data)-lo))})
+	}
+	if ctx != nil {
+		r.add(packEntry{codec: packCodecRefCtx, logical: uint32(len(ctx))})
+	}
+	r.load = func(got *refGot, need []int) error {
 		for _, i := range need {
-			got[i] = data[i*refPageSize : min((i+1)*refPageSize, len(data))]
+			if i == refMaxPages {
+				got[i] = ctx
+				continue
+			}
+			got[i] = data[i*size : min((i+1)*size, len(data))]
 		}
 		return nil
 	}
 	return r
 }
 
-// TestDF132Programs: relative records rebuild their data over edits, shifts, runs and unrelated bytes, within the
-// program bound the decoder enforces.
+// df132Program is DF132's program (codec 9) of the copies and literals w found.
+func df132Program(w *relCoder) []byte {
+	var cs []byte
+	next := 0
+	for _, c := range w.c {
+		cs = binary.AppendUvarint(binary.AppendUvarint(cs, uint64(c.lit)), uint64(c.n))
+		cs = binary.AppendVarint(cs, int64(c.off-next-c.lit))
+		next = c.off + c.n
+	}
+	return slices.Concat(binary.AppendUvarint(nil, uint64(len(cs))), cs, w.lits)
+}
+
+func df132Record(prog []byte) []byte {
+	return append(binary.AppendUvarint(nil, uint64(len(prog))), xdDeflate(prog, 6)...)
+}
+
+// TestDF132Programs: relative records of both generations rebuild their data over edits, shifts, runs and unrelated bytes,
+// within the program bound the decoder enforces.
 func TestDF132Programs(t *testing.T) {
 	r := rand.New(rand.NewPCG(132, 2))
 	ref := append(b5Text(11, 7*refPageSize), bytes.Repeat([]byte{0}, 5000)...)
-	enc, refs := newPackRefEnc(ref), df132Refs(ref)
-	c := newPackCompressor()
-	c.ref = enc
-	cases := [][]byte{ref[:200000], b5Mutate(ref[100:150000], 3, 90), bytes.Repeat([]byte{0}, 100000), b5Text(12, 5000), genRandomBytes(1, 5000), ref[len(ref)-40:], ref[7:23]}
+	enc, ctx := newPackRefEnc(ref), b5Text(13, 9000)
+	old, refs := df132Refs(ref, packCodecRefPage, nil), df132Refs(ref, packCodecRefPage2, ctx)
+	cases := [][]byte{ref[:200000], b5Mutate(ref[100:150000], 3, 90), bytes.Repeat([]byte{0}, 100000), b5Text(12, 5000), genRandomBytes(1, 5000), ref[len(ref)-40:], ref[7:23], ctx[100:900]}
 	for range 200 {
 		var b []byte
 		for len(b) < 1+r.IntN(60000) {
@@ -471,56 +513,78 @@ func TestDF132Programs(t *testing.T) {
 		}
 		cases = append(cases, b)
 	}
-	used := 0
+	for i := range 20 { // mostly literals
+		cases = append(cases, slices.Concat(b5Text(uint64(900+i), 30000), ref[i*1000:i*1000+4000], b5Text(uint64(950+i), 9000)))
+	}
+	for n := 1; n < 60; n++ { // records of a few bytes, whose own header matters
+		cases = append(cases, ctx[n*50:n*50+n], ref[n*70:n*70+n])
+	}
+	used := map[uint64]int{}
+	var w relCoder
 	for i, d := range cases {
-		cs, lits, _ := enc.program(nil, nil, d)
-		if len(cs)+len(lits)+binary.MaxVarintLen32 > len(d)+refMinMatch && len(cs) > 0 {
-			t.Fatalf("case %d: program of %d bytes for %d", i, len(cs)+len(lits), len(d))
-		}
-		z, _ := c.encodeRel(d, len(d)+100)
-		if z == nil {
-			continue
-		}
-		used++
-		got := genRandomBytes(9, len(d)) // a reused buffer
-		if err := decodeRel(got, z, refs); err != nil || !bytes.Equal(got, d) {
-			t.Fatalf("case %d (%d bytes): %v", i, len(d), err)
+		for k := range 3 {
+			if enc.ctx = nil; k == 1 {
+				enc.ctx = newPDContext(ctx)
+			}
+			for _, limit := range []int{len(d) - len(d)/16, len(d) / 2, len(d) / 8, len(d) / 40} {
+				if z := w.encode(enc, d, k == 2, limit); z != nil && len(z) >= limit {
+					t.Fatalf("case %d: %d bytes for a limit of %d", i, len(z), limit)
+				}
+			}
+			z := w.encode(enc, d, k == 2, len(d)+100)
+			if z == nil {
+				continue
+			}
+			v, _ := binary.Uvarint(z)
+			used[v&3]++
+			got := genRandomBytes(9, len(d)) // a reused buffer
+			if err := refs.decode(packCodecRel2, got, z); err != nil || !bytes.Equal(got, d) {
+				t.Fatalf("case %d (%d bytes), coding %d: %v", i, len(d), v&3, err)
+			}
+			if old.decode(packCodecRel2, got, z) == nil {
+				t.Fatal("a new record was read against old pages")
+			}
+			if k == 0 {
+				p := df132Program(&w)
+				if err := old.decode(packCodecRel, got, df132Record(p)); err != nil || !bytes.Equal(got, d) {
+					t.Fatalf("case %d as codec 9: %v", i, err)
+				}
+			}
 		}
 	}
-	if used < 150 {
-		t.Fatalf("%d relative records", used)
+	if used[relDeflate] < 150 || used[relContext] < 150 || used[relStatic] < 10 {
+		t.Fatalf("codings used: %v", used)
 	}
 }
 
-// FuzzDF132DecodeRel: no program reads outside the reference or the record, whatever it claims.
+// FuzzDF132DecodeRel: no program of either generation reads outside the reference or writes outside the record, whatever it claims.
 func FuzzDF132DecodeRel(f *testing.F) {
-	ref := b5Text(21, refPageSize+777)
-	c := newPackCompressor()
-	c.ref = newPackRefEnc(ref)
+	ref := b5Text(21, refPage2Size+777)
+	enc := newPackRefEnc(ref)
+	var w relCoder
 	for _, d := range [][]byte{ref[5:9000], b5Mutate(ref[:40000], 1, 20)} {
-		cs, lits, _ := c.ref.program(nil, nil, d)
-		f.Add(append(append(binary.AppendUvarint(nil, uint64(len(cs))), cs...), lits...), uint32(len(d)))
+		p, _ := w.program(enc, d)
+		f.Add(bytes.Clone(p), uint32(len(d)))
+		f.Add(df132Program(&w), uint32(len(d)))
 	}
-	refs := df132Refs(ref)
+	old, refs := df132Refs(ref, packCodecRefPage, nil), df132Refs(ref, packCodecRefPage2, ref[:3000])
 	f.Fuzz(func(t *testing.T, prog []byte, n uint32) {
 		if n == 0 || n > maxPackedChunkBytes {
 			return
 		}
-		z := append(binary.AppendUvarint(nil, uint64(len(prog))), xdDeflate(prog, 1)...)
 		guard := make([]byte, n+64)
 		for i := range guard[n:] {
 			guard[int(n)+i] = 0xa5
 		}
-		_ = decodeRel(guard[:n:n], z, refs)
-		_ = decodeRel(guard[:n:n], prog, refs)
-		if !allZero(slices.Collect(func(y func(byte) bool) {
-			for _, b := range guard[n:] {
-				if !y(b ^ 0xa5) {
-					return
-				}
+		dst := guard[:n:n]
+		_ = old.decode(packCodecRel, dst, df132Record(prog))
+		_ = old.decode(packCodecRel, dst, prog)
+		_ = refs.decode(packCodecRel2, dst, append(binary.AppendUvarint(nil, uint64(len(prog))<<2), xdDeflate(prog, 1)...))
+		_ = refs.decode(packCodecRel2, dst, prog)
+		for _, b := range guard[n:] {
+			if b != 0xa5 {
+				t.Fatal("wrote past the record")
 			}
-		})) {
-			t.Fatal("wrote past the record")
 		}
 	})
 }
@@ -572,7 +636,7 @@ func TestDF132TransferAndOffload(t *testing.T) {
 	defer s.Close()
 	remote := 0
 	for _, p := range s.packSnap().packs {
-		if _, es, err := loadPackFile(p.path); err == nil && remoteBodyAt(p.path) != nil && es[0].codec == packCodecRefPage {
+		if _, es, err := loadPackFile(p.path); err == nil && remoteBodyAt(p.path) != nil && isRefRecord(es[0].codec) {
 			remote++
 		}
 	}

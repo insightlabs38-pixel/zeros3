@@ -1,0 +1,2 @@
+cd /home/user/zeros3; mkdir -p $4; ($1 -test.run 'TestDF(24|27|28|126|127)' >/dev/null 2>&1; $1 -test.run 'TestDF(24|27|28|126|127)' >/dev/null 2>&1 ) & ($1 -test.run 'TestDF(128|129|130|131|132)' >/dev/null 2>&1) &
+seq $3 | xargs -P 6 -I{} sh -c "$1 -test.run "$2" -test.v > $4/{}.txt 2>&1"; grep -l '^--- FAIL' $4/*.txt | wc -l; grep -h 'cold local 1' $4/*.txt | wc -l; grep -L 'cold local [0-9]' $4/*.txt | wc -l; wait

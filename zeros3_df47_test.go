@@ -340,6 +340,7 @@ func df47Contexts(t *testing.T, dir string) map[[32]byte][]byte {
 // TestDF47KeepRefusedForDeletedBytes: a deleted object's manifest is unique, so
 // a context that sampled it is refused. Reads, verify -deep, reopen exact.
 func TestDF47PresetKeep(t *testing.T) {
+	noPackRefs(t)              // DF137: these records would share a reference; the test is about what small records do without one
 	g1CDCSpecific(t, "layout") // asserts physical preset records and contexts
 	objs := df47SmallObjects(400)
 	dir := t.TempDir()
@@ -402,6 +403,7 @@ func TestDF47PresetKeep(t *testing.T) {
 // afresh, and no context left in the store has a 16-byte window that occurs only
 // in deleted objects. Reads, verify -deep and a reopen are exact.
 func TestDF47KeepRefusedForDeletedBytes(t *testing.T) {
+	noPackRefs(t) // DF137: these records would share a reference; the test is about what small records do without one
 	dfDenseCold(t)
 	g1CDCSpecific(t, "layout") // inspects physical contexts
 	for _, cold := range []bool{true, false} {
@@ -503,6 +505,7 @@ func TestDF47CtxCover(t *testing.T) {
 // before the first source pack is removed) leaves every surviving object exact
 // and verify -deep clean; the next repack completes and copies again.
 func TestDF47PlainCarryKill(t *testing.T) {
+	noPackRefs(t)              // DF137: these records would share a reference; the test is about what small records do without one
 	g1CDCSpecific(t, "layout") // asserts copied physical records
 	opt := repackOptions{TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100, Compress: true}
 	if cut := os.Getenv("ZEROS3_DF47_KILL"); cut != "" {

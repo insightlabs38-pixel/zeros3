@@ -280,7 +280,7 @@ func TestDF125OverlappedReads(t *testing.T) {
 		l.put(fmt.Sprintf("v%d", i), b5Mutate(base[:n], uint64(i), 40))
 	}
 	l.reclaim()
-	df24Optimize(t, l, OptimizePolicy{AuthPolicy: AuthPolicy{Apply: true}})
+	df24Optimize(t, l, OptimizePolicy{AuthPolicy: AuthPolicy{Apply: true, noJoint: true}}) // v6 has to stay a plain delta: its base is damaged below
 	l.reclaim()
 	deltas := 0
 	read := func(key string, stop int) ([]byte, error) {
