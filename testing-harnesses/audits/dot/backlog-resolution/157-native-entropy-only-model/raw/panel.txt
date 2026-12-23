@@ -1,0 +1,36 @@
+=== RUN   TestBacklogEntropy157
+=== RUN   TestBacklogEntropy157/source
+    zeros3_backlog_entropy157_test.go:136: train=32768 actual=32768 stream=13065 snapshot=1831 train_wall=151.263499ms train_cpu=170.925ms
+    zeros3_backlog_entropy157_test.go:136: train=131072 actual=131072 stream=46400 snapshot=2157 train_wall=190.620887ms train_cpu=195.462ms
+    zeros3_backlog_entropy157_test.go:126: train=524288 no compressed train stream
+    zeros3_backlog_entropy157_test.go:177: mode=reset logical=2097152 payload=607221 extra_two_copies=0 total=607221 compressed=32/32 encode_wall=602.751598ms encode_cpu=606.685ms decode_wall=25.793082ms decode_cpu=25.895ms
+    zeros3_backlog_entropy157_test.go:177: mode=native-selected logical=2097152 payload=551101 extra_two_copies=25486 total=576587 compressed=32/32 encode_wall=645.003476ms encode_cpu=649.845ms decode_wall=45.890388ms decode_cpu=55.723ms
+    zeros3_backlog_entropy157_test.go:177: mode=window-only-32k logical=2097152 payload=563721 extra_two_copies=26326 total=590047 compressed=32/32 encode_wall=1.09351805s encode_cpu=1.129647s decode_wall=65.248893ms decode_cpu=71.164ms
+    zeros3_backlog_entropy157_test.go:177: mode=window+model-32k logical=2097152 payload=557367 extra_two_copies=26326 total=583693 compressed=32/32 encode_wall=739.445282ms encode_cpu=750.825ms decode_wall=43.042364ms decode_cpu=43.421ms
+    zeros3_backlog_entropy157_test.go:177: mode=model-only-32k logical=2097152 payload=600152 extra_two_copies=3854 total=604006 compressed=32/32 encode_wall=870.005143ms encode_cpu=837.477ms decode_wall=77.871006ms decode_cpu=78.265ms
+    zeros3_backlog_entropy157_test.go:177: mode=model-only-128k logical=2097152 payload=598976 extra_two_copies=4506 total=603482 compressed=32/32 encode_wall=616.937345ms encode_cpu=625.981ms decode_wall=38.649689ms decode_cpu=40.099ms
+=== RUN   TestBacklogEntropy157/cldr-crd
+    zeros3_backlog_entropy157_test.go:136: train=32768 actual=32768 stream=3910 snapshot=2127 train_wall=22.811583ms train_cpu=22.999ms
+    zeros3_backlog_entropy157_test.go:136: train=131072 actual=131072 stream=12370 snapshot=2967 train_wall=64.683908ms train_cpu=65.519ms
+    zeros3_backlog_entropy157_test.go:126: train=524288 no compressed train stream
+    zeros3_backlog_entropy157_test.go:177: mode=reset logical=2097152 payload=128448 extra_two_copies=0 total=128448 compressed=32/32 encode_wall=374.581801ms encode_cpu=380.943ms decode_wall=10.109876ms decode_cpu=10.152ms
+    zeros3_backlog_entropy157_test.go:177: mode=native-selected logical=2097152 payload=81429 extra_two_copies=7690 total=89119 compressed=32/32 encode_wall=539.662388ms encode_cpu=580.72ms decode_wall=130.223921ms decode_cpu=142.109ms
+    zeros3_backlog_entropy157_test.go:177: mode=window-only-32k logical=2097152 payload=84932 extra_two_copies=8016 total=92948 compressed=32/32 encode_wall=281.373131ms encode_cpu=299.669ms decode_wall=24.750806ms decode_cpu=25.826ms
+    zeros3_backlog_entropy157_test.go:177: mode=window+model-32k logical=2097152 payload=82483 extra_two_copies=8016 total=90499 compressed=32/32 encode_wall=202.869948ms encode_cpu=207.357ms decode_wall=31.990052ms decode_cpu=32.21ms
+    zeros3_backlog_entropy157_test.go:177: mode=model-only-32k logical=2097152 payload=124293 extra_two_copies=4446 total=128739 compressed=32/32 encode_wall=295.646594ms encode_cpu=300.564ms decode_wall=13.294182ms decode_cpu=13.339ms
+    zeros3_backlog_entropy157_test.go:177: mode=model-only-128k logical=2097152 payload=122633 extra_two_copies=6126 total=128759 compressed=32/32 encode_wall=333.891985ms encode_cpu=338.115ms decode_wall=17.400831ms decode_cpu=17.521ms
+=== RUN   TestBacklogEntropy157/elf
+    zeros3_backlog_entropy157_test.go:136: train=32768 actual=32768 stream=15626 snapshot=4268 train_wall=38.475187ms train_cpu=35.334ms
+    zeros3_backlog_entropy157_test.go:136: train=131072 actual=131072 stream=60582 snapshot=5720 train_wall=792.652357ms train_cpu=880.233ms
+    zeros3_backlog_entropy157_test.go:126: train=524288 no compressed train stream
+    zeros3_backlog_entropy157_test.go:177: mode=reset logical=2097152 payload=832374 extra_two_copies=0 total=832374 compressed=32/32 encode_wall=800.71005ms encode_cpu=820.071ms decode_wall=39.180895ms decode_cpu=39.632ms
+    zeros3_backlog_entropy157_test.go:177: mode=native-selected logical=2097152 payload=787487 extra_two_copies=32224 total=819711 compressed=32/32 encode_wall=1.245280295s encode_cpu=1.31264s decode_wall=72.334556ms decode_cpu=72.765ms
+    zeros3_backlog_entropy157_test.go:177: mode=window-only-32k logical=2097152 payload=807052 extra_two_copies=31448 total=838500 compressed=32/32 encode_wall=905.321933ms encode_cpu=914.395ms decode_wall=50.093836ms decode_cpu=50.501ms
+    zeros3_backlog_entropy157_test.go:177: mode=window+model-32k logical=2097152 payload=796847 extra_two_copies=31448 total=828295 compressed=32/32 encode_wall=1.539333233s encode_cpu=1.651566s decode_wall=97.226972ms decode_cpu=97.813ms
+    zeros3_backlog_entropy157_test.go:177: mode=model-only-32k logical=2097152 payload=820332 extra_two_copies=8728 total=829060 compressed=32/32 encode_wall=753.620792ms encode_cpu=759.025ms decode_wall=50.393047ms decode_cpu=50.782ms
+    zeros3_backlog_entropy157_test.go:177: mode=model-only-128k logical=2097152 payload=817604 extra_two_copies=11632 total=829236 compressed=32/32 encode_wall=1.145953519s encode_cpu=1.191775s decode_wall=87.912538ms decode_cpu=88.413ms
+--- PASS: TestBacklogEntropy157 (18.48s)
+    --- PASS: TestBacklogEntropy157/source (6.88s)
+    --- PASS: TestBacklogEntropy157/cldr-crd (2.86s)
+    --- PASS: TestBacklogEntropy157/elf (8.73s)
+PASS

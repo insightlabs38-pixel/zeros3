@@ -301,3 +301,5 @@
 - Independent 155 [early-pause ingress admission](backlog-resolution/155-pipelined-ingress-first-batch/README.md) held: two actual native fixture panels, prefill helps early paused competitor but active overlap memory cost and solitary 16MiB regression; exact bodies and deep verify pass. 59 accepted independent native patches plus producer library/test hygiene; no cumulative work.
 
 - Independent 156 [native shaped scan windows](backlog-resolution/156-shaped-native-scan-window/README.md) held after 36 actual local offloaded full-pack scans with exact SHA, identical transferred bytes and measured rate/RTT: 16MiB window no GET reduction, doubled held bytes and slower. Retain current default. 59 accepted independent native patches plus producer library/test hygiene; no cumulative.
+
+- Independent 157 [LZRC entropy-only snapshots](backlog-resolution/157-native-entropy-only-model/README.md) held after exact native encode/decode source/CLDR/ELF with two-copy model costs; existing selected context wins all three byte panels, model-only weak even versus reset. 59 accepted independent native patches plus producer library/test hygiene; no cumulative work.
