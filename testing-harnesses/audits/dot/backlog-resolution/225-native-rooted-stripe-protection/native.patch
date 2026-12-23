@@ -1,0 +1,305 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -157,9 +157,9 @@
+ //   145433    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+ //   153619    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+ //   159891    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   162112    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   165778    CLI dispatch, HTTP server/startup, and main
+-//   186462    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   162298    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
++//   165964    CLI dispatch, HTTP server/startup, and main
++//   186648    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -130441,7 +130441,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a2fbba33df573a740aa7ed5b325418d358ef08b9135b88a5ee621680028e70a8"
++const rgProducerSource = "d101ff210ec084d9b8c4414fc3e43881952755577f262b57089a968bd711cea7"
+ 
+ // END rgProducerSource
+ 
+@@ -159948,9 +159948,9 @@
+ 	protDefaultColumn = 512 << 10
+ )
+ 
+-// protWindow bounds the parity bytes one encode holds in memory; a pack with longer columns is read once more per
+-// further window, each slice against the digest of the first read. protectPassBytes bounds the pack bytes one online
+-// pass encodes. Variables so tests shrink them.
++// protWindow bounds the parity bytes one encode holds in memory; nonrooted packs with longer columns reread later
++// windows against the digest of the first read, rooted raw packs can prove each stripe once. protectPassBytes bounds
++// pack bytes per online pass. Variables so tests shrink them.
+ var (
+ 	protWindow       int64 = 16 << 20
+ 	protectPassBytes int64 = 256 << 20
+@@ -160740,6 +160740,169 @@
+ // protEncode reads the pack f of g.size bytes once, in order, and returns every column's slice digests, but only if
+ // that read proves f to be the pack id names. data receives the data columns as they pass, parity the finished parity
+ // columns (each may ignore what it does not need); nothing they got may be used unless protEncode succeeds.
++// protStripeProof verifies all bytes of a rooted raw pack in column order.
++// Only crossing payloads require materialization; the original validated
++// index determines every fixed byte and each payload SHA-256. No record is
++// skipped, and the entire footer is regenerated from the same exact index.
++type protStripePart struct {
++	lo, hi int64
++	kind   byte
++	row    int
++}
++type protStripeCross struct {
++	data []byte
++	n    int
++}
++type protStripeCursor struct {
++	i   int
++	pos int64
++	h   hash.Hash
++}
++type protStripeProof struct {
++	entries      []packEntry
++	cursors      []protStripeCursor
++	cross        map[int]*protStripeCross
++	crossedBytes int64
++	footer       []byte
++	end, index   int64
++}
++
++func (v *protStripeProof) count() int { return 3*len(v.entries) + 1 }
++func (v *protStripeProof) part(i int) protStripePart {
++	n := len(v.entries)
++	if i == 0 {
++		return protStripePart{0, packHeaderSize, 'h', 0}
++	}
++	if i <= 2*n {
++		row := (i - 1) / 2
++		p := v.entries[row]
++		off := int64(p.off)
++		if i&1 == 1 {
++			return protStripePart{off - packRecordHeaderSizeV2, off, 'r', row}
++		}
++		return protStripePart{off, off + int64(p.stored), 'p', row}
++	}
++	row := i - 2*n - 1
++	lo := v.index + int64(row)*packIndexEntrySize
++	return protStripePart{lo, lo + packIndexEntrySize, 'i', row}
++}
++func newProtStripeProof(g protGeom, entries []packEntry, root [32]byte) (*protStripeProof, error) {
++	v := &protStripeProof{entries: entries, cursors: make([]protStripeCursor, g.k), cross: map[int]*protStripeCross{}, end: g.size - packFooterSize, footer: make([]byte, packFooterSize)}
++	v.index = v.end - int64(len(entries))*packIndexEntrySize
++
++	// Check the derived geometry against exact validated native entries. No
++	// separate materialized part table, and only k-1 possible crossing bodies.
++	pos := int64(packHeaderSize)
++	var row [packIndexEntrySize]byte
++	var crc uint32
++	for _, p := range entries {
++		putPackIndexEntry(row[:], p)
++		crc = crc32.Update(crc, packCRC, row[:])
++		if int64(p.off) != pos+packRecordHeaderSizeV2 {
++			return nil, fmt.Errorf("%w: rooted stripe layout offset", errProtDamaged)
++		}
++		pos = int64(p.off) + int64(p.stored)
++	}
++	if pos != v.index {
++		return nil, fmt.Errorf("%w: rooted stripe layout length", errProtDamaged)
++	}
++	putPackFooterRooted(v.footer, uint64(len(entries)), uint64(v.index), root, crc)
++	seek := func(pos int64) int { return sort.Search(v.count(), func(i int) bool { return v.part(i).hi > pos }) }
++	for j := range g.k {
++		pos := int64(j) * g.colLen()
++		i := seek(pos)
++		v.cursors[j] = protStripeCursor{i: i, pos: pos, h: sha256.New()}
++		if i >= v.count() {
++			continue
++		}
++		p := v.part(i)
++		if p.kind == 'p' && p.lo < pos && pos < p.hi {
++			if v.cross[i] == nil {
++				v.cross[i] = &protStripeCross{data: make([]byte, p.hi-p.lo)}
++				v.crossedBytes += p.hi - p.lo
++			}
++		}
++	}
++	if len(v.cross) > g.k-1 || v.crossedBytes > int64(g.k-1)*maxPackedChunkBytes {
++		return nil, fmt.Errorf("%w: rooted stripe crossing workspace bound", errProtDamaged)
++	}
++	return v, nil
++}
++func (v *protStripeProof) add(j int, pos int64, b []byte) error {
++	c := &v.cursors[j]
++	if c.pos != pos {
++		return fmt.Errorf("%w: rooted stripe noncontiguous column", errProtDamaged)
++	}
++	var fixed [packIndexEntrySize]byte
++	for len(b) > 0 {
++		if c.pos >= v.end {
++			off := c.pos - v.end
++			if off < 0 || off+int64(len(b)) > int64(len(v.footer)) || !bytes.Equal(b, v.footer[off:off+int64(len(b))]) {
++				return fmt.Errorf("%w: rooted stripe footer identity", errProtDamaged)
++			}
++			c.pos += int64(len(b))
++			return nil
++		}
++		if c.i >= v.count() {
++			return fmt.Errorf("%w: rooted stripe part missing", errProtDamaged)
++		}
++		p := v.part(c.i)
++		if c.pos < p.lo || c.pos >= p.hi {
++			return fmt.Errorf("%w: rooted stripe part offset", errProtDamaged)
++		}
++		n := min(int64(len(b)), p.hi-c.pos)
++		data := b[:n]
++		off := c.pos - p.lo
++		if p.kind == 'p' {
++			if x := v.cross[c.i]; x != nil {
++				copy(x.data[off:off+n], data)
++				x.n += int(n)
++			} else {
++				if off == 0 {
++					c.h.Reset()
++				}
++				c.h.Write(data)
++				if c.pos+n == p.hi && [32]byte(c.h.Sum(nil)) != v.entries[p.row].sha {
++					return fmt.Errorf("%w: rooted stripe payload digest", errProtDamaged)
++				}
++			}
++		} else {
++			switch p.kind {
++			case 'h':
++				putPackHeaderV(fixed[:], true)
++			case 'r':
++				putPackRecordHeader(fixed[:], v.entries[p.row])
++			case 'i':
++				putPackIndexEntry(fixed[:], v.entries[p.row])
++			default:
++				return fmt.Errorf("%w: rooted stripe unknown fixed part", errProtDamaged)
++			}
++			if !bytes.Equal(data, fixed[off:off+n]) {
++				return fmt.Errorf("%w: rooted stripe fixed bytes", errProtDamaged)
++			}
++		}
++		c.pos += n
++		b = b[n:]
++		if c.pos == p.hi {
++			c.i++
++		}
++	}
++	return nil
++}
++func (v *protStripeProof) finish(g protGeom) error {
++	for j, c := range v.cursors {
++		if c.pos != int64(j)*g.colLen()+g.colBytes(j) {
++			return fmt.Errorf("%w: rooted stripe column coverage", errProtDamaged)
++		}
++	}
++	for i, x := range v.cross {
++		if x.n != len(x.data) || sha256.Sum256(x.data) != v.entries[v.part(i).row].sha {
++			return fmt.Errorf("%w: rooted stripe crossing payload digest", errProtDamaged)
++		}
++	}
++	return nil
++}
++
+ func protEncode(f io.ReaderAt, id string, g protGeom, st *protEncodeStats, data func(j int, off int64, b []byte) error, parity func(i int, off int64, b []byte) error) ([][][32]byte, error) {
+ 	entries, sum, err := readPackLayout(f, g.size)
+ 	if err != nil {
+@@ -160755,6 +160918,17 @@
+ 	if g.m > 0 {
+ 		window = min(longest, max(g.slice, protWindow/int64(g.m)/g.slice*g.slice))
+ 	}
++	// A rooted raw pack has independently authenticated raw record identities.
++	// For multiple parity windows, each data column can be proved in its own
++	// sequential order, with bounded crossing-record buffers. The callback
++	// writes only staged files; the caller publishes none until this returns.
++	var stripe *protStripeProof
++	if proof.rooted && window < longest {
++		stripe, err = newProtStripeProof(g, entries, sum)
++		if err != nil {
++			return nil, err
++		}
++	}
+ 	acc := make([][]byte, g.m)
+ 	for i := range acc {
+ 		acc[i] = make([]byte, window)
+@@ -160768,9 +160942,9 @@
+ 			clear(acc[i])
+ 		}
+ 		for j := range g.k {
+-			// The first window is the proving pass and reads whole columns; later ones read their part again.
++			// The sequential body proof reads full columns in the first window; rooted stripe proof reads each window once.
+ 			from, to := lo, min(hi, g.colBytes(j))
+-			if lo == 0 {
++			if lo == 0 && stripe == nil {
+ 				to = g.colBytes(j)
+ 			}
+ 			for off := from; off < to; off += run {
+@@ -160782,13 +160956,20 @@
+ 				st.ReadBytes += int64(len(b))
+ 				for s := int64(0); s < int64(len(b)); s += g.slice {
+ 					d := sha256.Sum256(b[s:min(s+g.slice, int64(len(b)))])
+-					if lo == 0 {
++					if lo == 0 || stripe != nil {
+ 						sums[j] = append(sums[j], d)
+ 					} else if sums[j][(off+s)/g.slice] != d {
+ 						return nil, errProtDamaged
+ 					}
+ 				}
+-				if lo == 0 {
++				if stripe != nil {
++					if err := stripe.add(j, pos, b); err != nil {
++						return nil, err
++					}
++					if err := data(j, off, b); err != nil {
++						return nil, err
++					}
++				} else if lo == 0 {
+ 					proof.Write(b[:max(0, min(int64(len(b)), g.size-packFooterSize-pos))])
+ 					if err := data(j, off, b); err != nil {
+ 						return nil, err
+@@ -160808,7 +160989,7 @@
+ 				}
+ 			}
+ 		}
+-		if lo == 0 && !proof.ok() {
++		if lo == 0 && stripe == nil && !proof.ok() {
+ 			return nil, errProtDamaged
+ 		}
+ 		for i := range acc {
+@@ -160820,6 +161001,11 @@
+ 			}
+ 		}
+ 	}
++	if stripe != nil {
++		if err := stripe.finish(g); err != nil {
++			return nil, err
++		}
++	}
+ 	return sums, nil
+ }
+ 
+--- a/zeros3_df141_test.go
++++ b/zeros3_df141_test.go
+@@ -735,9 +735,20 @@
+ 	protWindow = 3 * 4096
+ 	os.Remove(set)
+ 	rep := l.sync(t)
+-	if rep.Encoded.Packs != 1 || rep.Encoded.ReadBytes < 2*rep.Encoded.PackBytes-rep.Encoded.PackBytes/8 {
++	if rep.Encoded.Packs != 1 {
+ 		t.Fatalf("sync: %+v", rep)
+ 	}
++	// Rooted raw packs now prove and encode each data column in a single
++	// stripe traversal. Nonrooted pack SHA remains sequential, so retain
++	// the former long-column reread assertion for that lane.
++	id := df130Rooted(t, pack)
++	if id {
++		if rep.Encoded.ReadBytes != rep.Encoded.PackBytes {
++			t.Fatalf("rooted encode did not use one payload pass: %+v", rep)
++		}
++	} else if rep.Encoded.ReadBytes < 2*rep.Encoded.PackBytes-rep.Encoded.PackBytes/8 {
++		t.Fatalf("nonrooted sync: %+v", rep)
++	}
+ 	if !bytes.Equal(df141Read(t, set), want) {
+ 		t.Fatal("a windowed encode wrote other bytes")
+ 	}

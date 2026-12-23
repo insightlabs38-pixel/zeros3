@@ -1,0 +1,81 @@
+=== RUN   TestBacklogProt225PersistedSets
+=== RUN   TestBacklogProt225PersistedSets/mixed
+    zeros3_backlog_prot225_test.go:419: native family=mixed pack=37810288 k=4 m=2 stock_read=42066144 native_read=37810288
+=== RUN   TestBacklogProt225PersistedSets/mixed/missing-0-1
+=== RUN   TestBacklogProt225PersistedSets/mixed/missing-0-2
+=== RUN   TestBacklogProt225PersistedSets/mixed/missing-0-3
+=== RUN   TestBacklogProt225PersistedSets/mixed/missing-0-4
+=== RUN   TestBacklogProt225PersistedSets/mixed/missing-0-5
+=== RUN   TestBacklogProt225PersistedSets/mixed/missing-1-2
+=== RUN   TestBacklogProt225PersistedSets/mixed/missing-1-3
+=== RUN   TestBacklogProt225PersistedSets/mixed/missing-1-4
+=== RUN   TestBacklogProt225PersistedSets/mixed/missing-1-5
+=== RUN   TestBacklogProt225PersistedSets/mixed/missing-2-3
+=== RUN   TestBacklogProt225PersistedSets/mixed/missing-2-4
+=== RUN   TestBacklogProt225PersistedSets/mixed/missing-2-5
+=== RUN   TestBacklogProt225PersistedSets/mixed/missing-3-4
+=== RUN   TestBacklogProt225PersistedSets/mixed/missing-3-5
+=== RUN   TestBacklogProt225PersistedSets/mixed/missing-4-5
+=== RUN   TestBacklogProt225PersistedSets/dense
+    zeros3_backlog_prot225_test.go:419: native family=dense pack=42738244 k=4 m=3 stock_read=63128712 native_read=42738244
+=== RUN   TestBacklogProt225PersistedSets/dense/missing-0-1
+=== RUN   TestBacklogProt225PersistedSets/dense/missing-0-2
+=== RUN   TestBacklogProt225PersistedSets/dense/missing-0-3
+=== RUN   TestBacklogProt225PersistedSets/dense/missing-0-4
+=== RUN   TestBacklogProt225PersistedSets/dense/missing-0-5
+=== RUN   TestBacklogProt225PersistedSets/dense/missing-0-6
+=== RUN   TestBacklogProt225PersistedSets/dense/missing-1-2
+=== RUN   TestBacklogProt225PersistedSets/dense/missing-1-3
+=== RUN   TestBacklogProt225PersistedSets/dense/missing-1-4
+=== RUN   TestBacklogProt225PersistedSets/dense/missing-1-5
+=== RUN   TestBacklogProt225PersistedSets/dense/missing-1-6
+=== RUN   TestBacklogProt225PersistedSets/dense/missing-2-3
+=== RUN   TestBacklogProt225PersistedSets/dense/missing-2-4
+=== RUN   TestBacklogProt225PersistedSets/dense/missing-2-5
+=== RUN   TestBacklogProt225PersistedSets/dense/missing-2-6
+=== RUN   TestBacklogProt225PersistedSets/dense/missing-3-4
+=== RUN   TestBacklogProt225PersistedSets/dense/missing-3-5
+=== RUN   TestBacklogProt225PersistedSets/dense/missing-3-6
+=== RUN   TestBacklogProt225PersistedSets/dense/missing-4-5
+=== RUN   TestBacklogProt225PersistedSets/dense/missing-4-6
+=== RUN   TestBacklogProt225PersistedSets/dense/missing-5-6
+--- PASS: TestBacklogProt225PersistedSets (58.23s)
+    --- PASS: TestBacklogProt225PersistedSets/mixed (26.17s)
+        --- PASS: TestBacklogProt225PersistedSets/mixed/missing-0-1 (3.17s)
+        --- PASS: TestBacklogProt225PersistedSets/mixed/missing-0-2 (2.55s)
+        --- PASS: TestBacklogProt225PersistedSets/mixed/missing-0-3 (2.41s)
+        --- PASS: TestBacklogProt225PersistedSets/mixed/missing-0-4 (1.54s)
+        --- PASS: TestBacklogProt225PersistedSets/mixed/missing-0-5 (0.16s)
+        --- PASS: TestBacklogProt225PersistedSets/mixed/missing-1-2 (2.69s)
+        --- PASS: TestBacklogProt225PersistedSets/mixed/missing-1-3 (2.62s)
+        --- PASS: TestBacklogProt225PersistedSets/mixed/missing-1-4 (1.63s)
+        --- PASS: TestBacklogProt225PersistedSets/mixed/missing-1-5 (0.20s)
+        --- PASS: TestBacklogProt225PersistedSets/mixed/missing-2-3 (3.20s)
+        --- PASS: TestBacklogProt225PersistedSets/mixed/missing-2-4 (1.36s)
+        --- PASS: TestBacklogProt225PersistedSets/mixed/missing-2-5 (0.18s)
+        --- PASS: TestBacklogProt225PersistedSets/mixed/missing-3-4 (1.31s)
+        --- PASS: TestBacklogProt225PersistedSets/mixed/missing-3-5 (0.19s)
+        --- PASS: TestBacklogProt225PersistedSets/mixed/missing-4-5 (0.11s)
+    --- PASS: TestBacklogProt225PersistedSets/dense (31.97s)
+        --- PASS: TestBacklogProt225PersistedSets/dense/missing-0-1 (0.22s)
+        --- PASS: TestBacklogProt225PersistedSets/dense/missing-0-2 (0.20s)
+        --- PASS: TestBacklogProt225PersistedSets/dense/missing-0-3 (0.18s)
+        --- PASS: TestBacklogProt225PersistedSets/dense/missing-0-4 (0.45s)
+        --- PASS: TestBacklogProt225PersistedSets/dense/missing-0-5 (0.13s)
+        --- PASS: TestBacklogProt225PersistedSets/dense/missing-0-6 (0.11s)
+        --- PASS: TestBacklogProt225PersistedSets/dense/missing-1-2 (2.70s)
+        --- PASS: TestBacklogProt225PersistedSets/dense/missing-1-3 (2.78s)
+        --- PASS: TestBacklogProt225PersistedSets/dense/missing-1-4 (2.48s)
+        --- PASS: TestBacklogProt225PersistedSets/dense/missing-1-5 (1.26s)
+        --- PASS: TestBacklogProt225PersistedSets/dense/missing-1-6 (0.19s)
+        --- PASS: TestBacklogProt225PersistedSets/dense/missing-2-3 (2.41s)
+        --- PASS: TestBacklogProt225PersistedSets/dense/missing-2-4 (2.40s)
+        --- PASS: TestBacklogProt225PersistedSets/dense/missing-2-5 (1.38s)
+        --- PASS: TestBacklogProt225PersistedSets/dense/missing-2-6 (0.17s)
+        --- PASS: TestBacklogProt225PersistedSets/dense/missing-3-4 (2.77s)
+        --- PASS: TestBacklogProt225PersistedSets/dense/missing-3-5 (1.24s)
+        --- PASS: TestBacklogProt225PersistedSets/dense/missing-3-6 (0.16s)
+        --- PASS: TestBacklogProt225PersistedSets/dense/missing-4-5 (0.94s)
+        --- PASS: TestBacklogProt225PersistedSets/dense/missing-4-6 (0.18s)
+        --- PASS: TestBacklogProt225PersistedSets/dense/missing-5-6 (0.15s)
+PASS
