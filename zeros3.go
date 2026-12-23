@@ -171024,7 +171024,9 @@ func openSnapshotView(dir string) (*Store, func()) {
 // a change rewrites the nodes it touches and the path above them. As with
 // volumes, a small commit stores its rows as one sorted overlay run; runs merge
 // by size and are folded into the tree when that is cheap or past
-// ftOverlayBytes. A row without a value in a run deletes the key.
+// ftOverlayBytes. A row without a value in a run deletes the key. What a run
+// replaces is still named by the older nodes, so its chunks stay until a fold;
+// one comes when the runs have replaced ftDeadBytes of file data.
 //
 // File data. Written ranges are staged in memory and stored by a flush or a
 // commit. A range is cut by the content-defined chunker of objects, so a file
@@ -171099,6 +171101,7 @@ var (
 	ftOverlayBytes = int64(128 << 10) // key and value bytes in the runs of one generation
 	ftStageBytes   = int64(32 << 20)  // file bytes a writer stages in memory
 	ftDeltaBytes   = int64(16 << 20)  // uncommitted row bytes before they are folded into an uncommitted tree
+	ftDeadBytes    = int64(16 << 20)  // file bytes the runs have replaced or deleted before they are folded: older nodes keep them until then
 	ftFoldFactor   = int64(2)         // fold when the nodes to rewrite are at most this many times the rows' bytes
 	ftMergeExtents = true             // join small pieces (off: the lab's bookend arm)
 	ftNow          = time.Now
@@ -172047,6 +172050,7 @@ type FileTreeRoot struct {
 	Counts    FileTreeCounts
 
 	nextIno uint64
+	dead    int64 // bytes of extents the runs replaced or deleted
 	tree    volRef
 	runs    []volRef
 	raw     []byte
@@ -172082,6 +172086,7 @@ func (r *FileTreeRoot) refs() []volRef {
 //	"ZS3FTREE" | u16 version | 6 zero bytes | tree UUID | u64 generation | i64 created (Unix ns) |
 //	u64 parent generation | parent commitment | origin UUID | u64 origin generation | origin commitment |
 //	u64 next inode number | u64 files | u64 directories | u64 symbolic links | u64 file bytes |
+//	u64 bytes of the extents that the runs replaced or deleted |
 //	tree reference | u32 runs | per run, oldest first, its reference | CRC32C of everything before it
 //
 // A reference is a digest, u32 bytes, u8 level.
@@ -172103,7 +172108,7 @@ func (r *FileTreeRoot) seal() {
 	b = append(b, o[:]...)
 	b = le.AppendUint64(b, r.OriginGen)
 	b = append(b, r.Origin[:]...)
-	for _, v := range []uint64{r.nextIno, uint64(r.Counts.Files), uint64(r.Counts.Dirs), uint64(r.Counts.Links), uint64(r.Counts.Bytes)} {
+	for _, v := range []uint64{r.nextIno, uint64(r.Counts.Files), uint64(r.Counts.Dirs), uint64(r.Counts.Links), uint64(r.Counts.Bytes), uint64(r.dead)} {
 		b = le.AppendUint64(b, v)
 	}
 	b = r.tree.append(b)
@@ -172117,7 +172122,7 @@ func (r *FileTreeRoot) seal() {
 
 func parseFileTreeRoot(b []byte) (*FileTreeRoot, error) {
 	bad := func(why string) (*FileTreeRoot, error) { return nil, fmt.Errorf("%w: %s", errFileTreeRoot, why) }
-	const fixed = 16 + 16 + 8 + 8 + 8 + 32 + 16 + 8 + 32 + 5*8 + 37 + 4
+	const fixed = 16 + 16 + 8 + 8 + 8 + 32 + 16 + 8 + 32 + 6*8 + 37 + 4
 	le := binary.LittleEndian
 	if len(b) < fixed+4 || len(b) > volRootMaxSize || string(b[:8]) != ftRootMagic {
 		return bad("header")
@@ -172149,6 +172154,7 @@ func parseFileTreeRoot(b []byte) (*FileTreeRoot, error) {
 	copy(r.Origin[:], take(32))
 	r.nextIno = u64()
 	r.Counts = FileTreeCounts{int64(u64()), int64(u64()), int64(u64()), int64(u64())}
+	r.dead = int64(u64())
 	r.tree = ref()
 	n := int(le.Uint32(take(4)))
 	if n > volMaxRuns || len(p) != n*37 {
@@ -172169,7 +172175,7 @@ func parseFileTreeRoot(b []byte) (*FileTreeRoot, error) {
 		return bad("lineage")
 	case r.tree.n == 0 && (r.tree != volRef{} || n == 0), r.tree.n > cdcMaxChunkSize || r.tree.level > ftMaxLevel || r.tree.n > 0 && r.tree.n <= ftNodeHeader:
 		return bad("tree reference")
-	case c.Files < 0 || c.Dirs < 1 || c.Links < 0 || c.Bytes < 0:
+	case c.Files < 0 || c.Dirs < 1 || c.Links < 0 || c.Bytes < 0 || r.dead < 0 || n == 0 && r.dead > 0:
 		return bad("counts")
 	}
 	raw := bytes.Clone(b)
@@ -172829,6 +172835,7 @@ type FileTree struct {
 	folded  bool          // view.tree is not the head's
 	counts  FileTreeCounts
 	nextIno uint64
+	dead    int64 // bytes of extents replaced or deleted since the last fold
 	staged  int64 // bytes in the open files' segs
 	stats   VolumeCommitStats
 	last    VolumeCommitStats
@@ -172897,7 +172904,7 @@ func (s *Store) ftWriter(r *FileTreeRoot, expect uint64) (*FileTree, error) {
 	if err != nil {
 		return nil, err
 	}
-	t.head, t.refs, t.counts, t.nextIno = r, slices.Clone(r.runs), r.Counts, r.nextIno
+	t.head, t.refs, t.counts, t.nextIno, t.dead = r, slices.Clone(r.runs), r.Counts, r.nextIno, r.dead
 	t.st = ftState{s: s, open: map[uint64]*ftOpenFile{}}
 	if t.st.view, err = s.ftOpenView(r); err != nil {
 		t.Close()
@@ -173206,6 +173213,7 @@ func (t *FileTree) drop(ino uint64) error {
 		}
 		for i := range ext {
 			delta.set(ftExtentKey(ino, ext[i].end), nil)
+			t.dead += ext[i].n
 		}
 	}
 	if f != nil && f.handles == 0 {
@@ -173653,10 +173661,8 @@ func (t *FileTree) writeFile(f *ftOpenFile, p []byte, off int64) (int, error) {
 	if err := t.loadInline(f); err != nil {
 		return 0, err
 	}
-	if end := off + int64(len(p)); end > f.in.size {
-		if err := t.sized(f, end); err != nil {
-			return 0, err
-		}
+	if f.lost == nil && off+int64(len(p))-f.in.size > ftMaxBytes-t.counts.Bytes {
+		return 0, syscall.ENOSPC
 	}
 	done := 0
 	for done < len(p) { // a large write is staged in parts, so memory stays bounded
@@ -173665,6 +173671,11 @@ func (t *FileTree) writeFile(f *ftOpenFile, p []byte, off int64) (int, error) {
 		done += len(w)
 		f.in.touch()
 		f.changed = true
+		if end := off + int64(done); end > f.in.size { // not before: what ends the file so far is kept staged (store)
+			if err := t.sized(f, end); err != nil {
+				return done, err
+			}
+		}
 		if t.staged >= ftStageBytes {
 			if err := t.flush(false); err != nil {
 				return done, err
@@ -173808,6 +173819,9 @@ func (t *FileTree) cut(f *ftOpenFile, off, end int64) error {
 	}
 	for i := range ext {
 		e := ext[i] // never inline (loadInline)
+		if f.lost == nil {
+			t.dead += min(e.end, end) - max(e.start(), off)
+		}
 		if e.end <= end {
 			v.delta.set(ftExtentKey(f.ino, e.end), nil)
 		} else {
@@ -173896,6 +173910,9 @@ func (t *FileTree) join(f *ftOpenFile, i int) error {
 	copy(b[lo-from:], g.b)
 	for i := range take {
 		v.delta.set(ftExtentKey(f.ino, take[i].end), nil)
+		if f.lost == nil {
+			t.dead += take[i].n
+		}
 	}
 	t.staged += int64(len(b) - len(g.b))
 	g.off, g.b = from, b
@@ -174040,7 +174057,7 @@ func (t *FileTree) fold(k *volSink) error {
 		return err
 	}
 	v.tree, v.runs, v.delta = tree, nil, &ftRows{}
-	t.refs, t.folded = nil, true
+	t.refs, t.folded, t.dead = nil, true, 0
 	return nil
 }
 
@@ -174125,7 +174142,7 @@ func (t *FileTree) foldNow() (bool, error) {
 	for _, r := range v.runs {
 		n += r.size
 	}
-	if n > ftOverlayBytes || v.tree.n == 0 && n > int64(ftNodeMin) || len(v.runs)+1 >= volMaxRuns {
+	if n > ftOverlayBytes || t.dead > ftDeadBytes || v.tree.n == 0 && n > int64(ftNodeMin) || len(v.runs)+1 >= volMaxRuns {
 		return true, nil
 	}
 	if v.tree.n == 0 {
@@ -174199,7 +174216,7 @@ func (t *FileTree) commit() (r *FileTreeRoot, err error) {
 		return nil, err
 	}
 	fireTestHook(hookVolumeBlocksStored)
-	r = &FileTreeRoot{Tree: t.id, Gen: t.head.Gen + 1, Created: ftNow().UTC(), Counts: t.counts, nextIno: t.nextIno, tree: v.tree, runs: t.refs,
+	r = &FileTreeRoot{Tree: t.id, Gen: t.head.Gen + 1, Created: ftNow().UTC(), Counts: t.counts, nextIno: t.nextIno, dead: t.dead, tree: v.tree, runs: t.refs,
 		OriginID: t.head.OriginID, OriginGen: t.head.OriginGen, Origin: t.head.Origin}
 	if t.head.Gen > 0 {
 		r.ParentGen, r.Parent = t.head.Gen, t.head.commit

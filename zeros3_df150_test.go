@@ -2,9 +2,11 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"hash/crc32"
@@ -13,12 +15,15 @@ import (
 	"maps"
 	"math/rand/v2"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"sort"
 	"strings"
+	"sync"
 	"syscall"
 	"testing"
+	"time"
 )
 
 // df150Small shrinks the writer's bounds so that small trees reach every path: levels, runs, folds, flushes.
@@ -110,7 +115,7 @@ func df150Decode(t testing.TB, s *Store, id string, gen uint64, chunks map[[32]b
 		t.Fatal("reference reader: root frame")
 	}
 	r := &df150Ref{t: t, s: s, rows: map[string]string{}, chunks: chunks, seen: seen}
-	at := 144 + 40 // after the lineage and the counters
+	at := 144 + 48 // after the lineage and the counters
 	if n := int(le.Uint32(b[at+32:])); n > 0 {
 		r.node([32]byte(b[at:at+32]), n, int(b[at+36]), "")
 	}
@@ -614,4 +619,946 @@ func TestDF150Differential(t *testing.T) {
 			mustOK(t, s.Close())
 		})
 	}
+}
+
+// TestDF150TreeCanonical: an edited tree is the tree built from its rows, whatever the edits were.
+func TestDF150TreeCanonical(t *testing.T) {
+	df150Small(t, 300, 64<<10, 500)
+	s := OpenStoreT(t, t.TempDir())
+	apply := func(root volRef, rows []ftRow) volRef {
+		k := s.newVolSink(0, &VolumeCommitStats{})
+		r, err := ftEditTree(s, k, root, rows)
+		mustOK(t, err)
+		mustOK(t, k.flush())
+		return r
+	}
+	for seed := range uint64(60) {
+		rng := rand.New(rand.NewPCG(1, seed))
+		m := &ftRows{}
+		var root volRef
+		for step := range 30 {
+			d := &ftRows{}
+			for range 1 + rng.IntN(40) {
+				key, val := ftEntryKey(uint64(1+rng.IntN(60)), fmt.Sprintf("n%d", rng.IntN(4))), []byte(nil)
+				if rng.IntN(1+int(seed%4)) == 0 {
+					val = ftEncodeEntry(ftFile, 5)
+				}
+				d.set(key, val)
+				m.set(key, val)
+			}
+			root = apply(root, d.all())
+			if apply(root, nil) != root {
+				t.Fatal("an edit without rows changed the tree")
+			}
+			live := slices.DeleteFunc(m.all(), func(r ftRow) bool { return r.val == nil })
+			if want := apply(volRef{}, live); want != root {
+				t.Fatalf("seed %d step %d: level %d %x, built at once %d %x", seed, step, root.level, root.sum[:4], want.level, want.sum[:4])
+			}
+		}
+	}
+}
+
+func df150Bytes(rng *rand.Rand, n int) []byte {
+	b := make([]byte, n)
+	for i := range b {
+		b[i] = byte(rng.Uint32())
+	}
+	return b
+}
+
+// df150New opens a writer on a new tree.
+func df150New(t testing.TB, s *Store) *FileTree {
+	t.Helper()
+	w, err := s.fileTreeNew()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { w.Close() })
+	return w
+}
+
+func df150Open(t testing.TB, w *FileTree, path string) *FileTreeFile {
+	t.Helper()
+	h, err := w.OpenFile(path, os.O_RDWR|os.O_CREATE, 0o644)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return h
+}
+
+func df150Put(t testing.TB, w *FileTree, path string, b []byte) {
+	t.Helper()
+	h := df150Open(t, w, path)
+	if err := h.Truncate(0); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := h.WriteAt(b, 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := h.Close(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func df150Commit(t testing.TB, w *FileTree) *FileTreeRoot {
+	t.Helper()
+	r, err := w.Commit()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return r
+}
+
+// TestDF150ChunksAreObjectChunks: a file written in order, in any pieces and through any number of flushes, has the
+// chunks of a PUT; small durable appends keep few extents and end in whole chunks; overwrites touch only their place.
+func TestDF150ChunksAreObjectChunks(t *testing.T) {
+	stage := ftStageBytes
+	ftStageBytes = 1 << 20
+	defer func() { ftStageBytes = stage }()
+	s := OpenStoreT(t, t.TempDir())
+	rng := rand.New(rand.NewPCG(150, 1))
+	body := df150Bytes(rng, 5<<20)
+	var cuts []int
+	for at := 0; at < len(body); {
+		n := findCDCBoundary(body[at:])
+		at += n
+		cuts = append(cuts, at)
+	}
+	w := df150New(t, s)
+	h := df150Open(t, w, "f")
+	for at := 0; at < len(body); {
+		n := min(len(body)-at, 1+rng.IntN(300_000))
+		_, err := h.WriteAt(body[at:at+n], int64(at))
+		mustOK(t, err)
+		at += n
+	}
+	mustOK(t, w.Clone("f", "copy")) // the end of the file is still staged: a clone needs it too
+	df150Commit(t, w)
+	ends := func(ino uint64) (out []int) {
+		ext, err := w.st.view.extents(ino, 0, ftMaxFile)
+		mustOK(t, err)
+		for _, e := range ext {
+			out = append(out, int(e.end))
+		}
+		return out
+	}
+	if got := ends(h.f.ino); !slices.Equal(got, cuts) {
+		t.Fatalf("extents end at %v, an object's chunks at %v", got, cuts)
+	}
+	i, err := w.Stat("copy")
+	mustOK(t, err)
+	if got := ends(i.Ino); !slices.Equal(got, cuts) || i.Size != int64(len(body)) {
+		t.Fatalf("the clone's extents end at %v", got)
+	}
+	mustOK(t, s.CreateBucket("b"))
+	_, err = s.PutObject("b", "o", body, "", nil)
+	mustOK(t, err)
+	df150Put(t, w, "again", body)
+	df150Commit(t, w)
+	if st := w.LastCommit(); st.BlocksNew != 0 && os.Getenv("ZEROS3_G1_RETIRE_ALL") == "" {
+		t.Fatalf("known bytes were stored again: %+v", st)
+	}
+
+	log := df150Open(t, w, "log")
+	var want []byte
+	most, stored := 0, int64(0)
+	for range 400 {
+		b := df150Bytes(rng, 500+rng.IntN(1000))
+		_, err := log.Append(b)
+		mustOK(t, err)
+		want = append(want, b...)
+		df150Commit(t, w)
+		stored += w.LastCommit().BlockBytes
+		loose, ext := 0, []ftExt(nil)
+		ext, err = w.st.view.extents(log.f.ino, 0, ftMaxFile)
+		mustOK(t, err)
+		for _, e := range ext {
+			if e.loose() {
+				loose++
+			}
+		}
+		most = max(most, loose)
+	}
+	if most > 14 || stored > 10*int64(len(want)) {
+		t.Fatalf("%d loose extents at most, %d bytes stored for %d", most, stored, len(want))
+	}
+	got := make([]byte, len(want))
+	if _, err := log.ReadAt(got, 0); err != nil || !bytes.Equal(got, want) {
+		t.Fatal("the log differs")
+	}
+
+	_, err = h.WriteAt(body[:4096], 3<<20) // 4 KiB inside a 5 MiB file
+	mustOK(t, err)
+	df150Commit(t, w)
+	if st := w.LastCommit(); st.BlockBytes != 4096 {
+		t.Fatalf("a 4 KiB overwrite stored %d bytes", st.BlockBytes)
+	}
+}
+
+// TestDF150UnlinkedOpenFile: a file without a name lives as long as a handle, against commits, retention and online
+// gc, is in no generation, and is then reclaimed.
+func TestDF150UnlinkedOpenFile(t *testing.T) {
+	dead := ftDeadBytes
+	ftDeadBytes = 0 // what a run deletes goes at once
+	defer func() { ftDeadBytes = dead }()
+	s := b4OpenMaint(t, t.TempDir())
+	defer s.Close()
+	rng := rand.New(rand.NewPCG(150, 2))
+	w := df150New(t, s)
+	body := df150Bytes(rng, 700_000)
+	df150Put(t, w, "d/../f"[5:], body)
+	mustOK(t, w.Link("f", "g"))
+	df150Commit(t, w)
+	h := df150Open(t, w, "f")
+	ino := h.f.ino
+	mustOK(t, w.Remove("f"))
+	mustOK(t, w.Rename("g", "h")) // the inode keeps its number and its last name
+	if i, err := w.Stat("h"); err != nil || i.Ino != ino || i.Nlink != 1 {
+		t.Fatalf("after the rename: %+v %v", i, err)
+	}
+	mustOK(t, w.Remove("h"))
+	extra := df150Bytes(rng, 300_000)
+	_, err := h.WriteAt(extra, 600_000)
+	mustOK(t, err)
+	body = append(body[:600_000], extra...)
+	r := df150Commit(t, w)
+	if r.Counts != (FileTreeCounts{Dirs: 1}) {
+		t.Fatalf("the generation counts %+v", r.Counts)
+	}
+	df150Put(t, w, "f", []byte("another file")) // the name again, not the inode
+	_, err = h.WriteAt([]byte("x"), 0)
+	mustOK(t, err)
+	body[0] = 'x'
+	r = df150Commit(t, w)
+	_, err = s.FileTreeRetain(r.Tree, 1)
+	mustOK(t, err)
+	for range 3 {
+		rep, err := s.maintainOnline(context.Background(), b4Opts())
+		if err != nil {
+			t.Fatalf("%v %+v", err, rep.Issues)
+		}
+		s.purgeReadCaches()
+	}
+	got := make([]byte, len(body))
+	if n, err := h.ReadAt(got, 0); n != len(body) || err != nil && err != io.EOF || !bytes.Equal(got, body) {
+		t.Fatalf("the unlinked file differs: %d %v", n, err)
+	}
+	if i, err := h.Stat(); err != nil || i.Nlink != 0 || i.Ino != ino {
+		t.Fatalf("stat: %+v %v", i, err)
+	}
+	df150Exact(t, s, r.Tree, r.Gen, df150State{"": {typ: fs.ModeDir, mode: 0o755}, "f": {mode: 0o644, nlink: 1, first: "f", data: "another file"}})
+	sums := slices.Clone(w.capSums)
+	if len(sums) == 0 {
+		t.Fatal("the unlinked file's chunks are not registered")
+	}
+	mustOK(t, h.Close())
+	df150Put(t, w, "g", nil)
+	df150Commit(t, w)
+	s.sealSegments()
+	for range 3 {
+		_, err := s.maintainOnline(context.Background(), b4Opts())
+		mustOK(t, err)
+	}
+	for _, c := range sums {
+		if _, err := s.casRead(c.sum); err == nil {
+			t.Fatal("a chunk outlived the file's last handle")
+		}
+	}
+}
+
+// df150Fixture is a closed store with one tree of several generations, a volume and an object.
+func df150Fixture(t *testing.T, seed uint64) (dir, id string, want map[uint64]df150State) {
+	t.Helper()
+	dir = t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	defer s.Close()
+	mustOK(t, s.CreateBucket("b"))
+	rng := rand.New(rand.NewPCG(150, seed))
+	w := df150New(t, s)
+	want = map[uint64]df150State{}
+	cur := df150State{"": {typ: fs.ModeDir, mode: 0o755}, "d": {typ: fs.ModeDir, mode: 0o755, first: "d"}, "d/link": {typ: fs.ModeSymlink, first: "d/link", target: "../f0"}}
+	mustOK(t, w.Mkdir("d", 0o755))
+	mustOK(t, w.Symlink("../f0", "d/link"))
+	for g := range 6 {
+		for range 8 {
+			p := fmt.Sprintf("d/f%d", rng.IntN(20))
+			b := df150Bytes(rng, []int{rng.IntN(300), rng.IntN(200_000)}[rng.IntN(2)])
+			df150Put(t, w, p, b)
+			cur[p] = df150Entry{mode: 0o644, nlink: 1, first: p, data: string(b)}
+		}
+		if g == 3 { // a tree, not only runs
+			for i := range 1500 {
+				p := fmt.Sprintf("d/small%d", i)
+				df150Put(t, w, p, []byte(p))
+				cur[p] = df150Entry{mode: 0o644, nlink: 1, first: p, data: p}
+			}
+		}
+		want[df150Commit(t, w).Gen] = maps.Clone(cur)
+	}
+	mustOK(t, w.Close())
+	_, err = s.PutObject("b", "o", []byte(cur["d/small7"].data), "", nil)
+	mustOK(t, err)
+	_, err = s.VolumeCreate(1<<20, VolumeGeometry{})
+	mustOK(t, err)
+	return dir, w.id, want
+}
+
+func df150All(t testing.TB, s *Store, id string, want map[uint64]df150State) {
+	t.Helper()
+	for g, st := range want {
+		df150Exact(t, s, id, g, st)
+	}
+}
+
+func TestDF150CrashCuts(t *testing.T) {
+	df150Small(t, 2000, 128<<10, 4000)
+	for _, point := range []string{hookVolumeBlocksStored, hookVolumeRootStaged, hookVolumeRootRenamed} {
+		for _, skip := range []int{0, 1} { // the first or a later occurrence (an uncommitted flush, the commit)
+			t.Run(fmt.Sprintf("%s-%d", point, skip), func(t *testing.T) {
+				dir, host := t.TempDir(), t.TempDir()
+				s, err := OpenStore(dir)
+				mustOK(t, err)
+				w := df150New(t, s)
+				p := &df150Pair{t: t, rng: rand.New(rand.NewPCG(7, uint64(skip))), tree: w, dir: host, names: []string{"a", "b", "c", "d", "e"}, max: 60_000}
+				mustOK(t, os.Chmod(host, 0o755))
+				for range 200 {
+					p.step()
+				}
+				g1 := df150Commit(t, w)
+				old := df150Host(t, host)
+				var h *FileTreeFile
+				crashed, n := false, 0
+				func() {
+					defer func() { testHook = nil; crashed = recover() != nil }()
+					testHook = func(p string) {
+						if p == point {
+							if n++; n > skip {
+								panic("crash")
+							}
+						}
+					}
+					w.Mkdir("new", 0o700)
+					h, _ = w.OpenFile("new/file", os.O_RDWR|os.O_CREATE, 0o600)
+					h.WriteAt(bytes.Repeat([]byte("new "), 60_000), 0)
+					w.Commit()
+				}()
+				if !crashed && (skip == 0 || point == hookVolumeBlocksStored) {
+					t.Fatal("the cut was not reached")
+				}
+				for _, o := range p.open {
+					o.f.Close()
+				}
+				s.Close()
+				s.vols.trees = nil // the crashed writer's lock is abandoned with its process
+				_, err = gcCollect(dir, true)
+				mustOK(t, err)
+				s = OpenStoreT(t, dir)
+				neu := maps.Clone(old)
+				neu["new"] = df150Entry{typ: fs.ModeDir, mode: 0o700, first: "new"}
+				neu["new/file"] = df150Entry{mode: 0o600, nlink: 1, first: "new/file", data: strings.Repeat("new ", 60_000)}
+				head, err := s.FileTreeRootAt(g1.Tree, 0)
+				mustOK(t, err)
+				isNew := !crashed || point == hookVolumeRootRenamed
+				if (head.Gen == g1.Gen) == isNew {
+					t.Fatalf("after the cut the head is generation %d (new=%v)", head.Gen, isNew)
+				}
+				df150Exact(t, s, g1.Tree, g1.Gen, old)
+				if isNew {
+					df150Exact(t, s, g1.Tree, head.Gen, neu)
+				}
+				if res, err := s.Verify(true); err != nil || !res.OK() || res.UnreachableChunks != 0 {
+					t.Fatalf("verify: %v %+v", err, res)
+				}
+				again, err := s.FileTreeOpen(g1.Tree, head.Gen)
+				mustOK(t, err)
+				df150Put(t, again, "after", []byte("again"))
+				df150Commit(t, again)
+				mustOK(t, again.Close())
+			})
+		}
+	}
+}
+
+func TestDF150DamageFailsClosed(t *testing.T) {
+	dir0, id, _ := df150Fixture(t, 3)
+	for _, what := range []string{"root bit", "root renamed", "stray file", "node", "run", "chunk"} {
+		t.Run(what, func(t *testing.T) {
+			dir := filepath.Join(t.TempDir(), "s")
+			mustOK(t, exec.Command("cp", "-a", dir0, dir).Run())
+			s, err := OpenStore(dir)
+			mustOK(t, err)
+			s.sealSegments()
+			r, err := s.FileTreeRootAt(id, 0)
+			mustOK(t, err)
+			path := s.rootPath(fileTreeKind, id, 3)
+			b, err := os.ReadFile(path)
+			mustOK(t, err)
+			damage := func(sum [32]byte) {
+				loc, ok := s.packLookup(sum)
+				if !ok {
+					mustOK(t, os.Remove(s.chunkPath(sum)))
+					return
+				}
+				p := s.packSnap().packs[loc.pack].path
+				b, err := os.ReadFile(p)
+				mustOK(t, err)
+				b[int(loc.off)+int(loc.stored)/2] ^= 0x40
+				mustOK(t, os.WriteFile(p, b, 0o644))
+			}
+			switch what {
+			case "root bit":
+				b[70] ^= 1
+				mustOK(t, os.WriteFile(path, b, 0o644))
+			case "root renamed":
+				mustOK(t, os.WriteFile(s.rootPath(fileTreeKind, id, 2), b, 0o644))
+			case "stray file":
+				mustOK(t, os.WriteFile(filepath.Join(s.rootDir(fileTreeKind, id), "note.txt"), nil, 0o644))
+			case "node":
+				damage(r.tree.sum)
+			case "run":
+				damage(r.runs[0].sum)
+			case "chunk":
+				ref := df150Decode(t, s, id, r.Gen, map[[32]byte]int{}, map[[32]byte]bool{})
+				for _, k := range slices.Sorted(maps.Keys(ref.rows)) {
+					if v := ref.rows[k]; k[8] == ftKindExtent && v[0] != ftInline {
+						damage([32]byte([]byte(v[1:33])))
+						break
+					}
+				}
+			}
+			mustOK(t, s.Close())
+			s, err = OpenStore(dir)
+			mustOK(t, err)
+			if res, err := s.Verify(true); err != nil || res.OK() {
+				t.Fatalf("deep verify passed: %v", err)
+			}
+			if what == "node" || what == "run" || what == "chunk" {
+				rd, err := s.FileTreeOpenReader(id, 0)
+				if err == nil {
+					_, err = rd.Digest()
+					rd.Close()
+				}
+				if err == nil {
+					t.Fatal("damaged content was read")
+				}
+			}
+			mustOK(t, s.Close())
+			if what != "chunk" { // a chunk names nothing, so only it is damage
+				before := df150Files(t, dir)
+				if _, err := gcCollect(dir, true); err == nil {
+					t.Fatal("gc ran over an unreadable root")
+				}
+				if !maps.Equal(before, df150Files(t, dir)) {
+					t.Fatal("a refused gc changed the store")
+				}
+			}
+		})
+	}
+}
+
+func df150Files(t *testing.T, dir string) map[string]int64 {
+	t.Helper()
+	out := map[string]int64{}
+	for _, d := range []string{"packs", "chunks", "filetrees"} {
+		mustOK(t, filepath.WalkDir(filepath.Join(dir, d), func(p string, e fs.DirEntry, err error) error {
+			if err == nil && !e.IsDir() {
+				fi, ierr := e.Info()
+				if ierr != nil {
+					return ierr
+				}
+				out[p] = fi.Size()
+			}
+			return err
+		}))
+	}
+	return out
+}
+
+// TestDF150Fences: the store feature, one writer, expected heads, busy roots, and transports that cannot carry trees.
+func TestDF150Fences(t *testing.T) {
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	if slices.Contains(s.formatSnapshot().Features, fileTreeFeature) {
+		t.Fatal("a store without trees carries the feature")
+	}
+	r, err := s.FileTreeCreate()
+	mustOK(t, err)
+	w, err := s.FileTreeOpen(r.Tree, 1)
+	mustOK(t, err)
+	if _, err := s.FileTreeOpen(r.Tree, 0); !errors.Is(err, errVolumeBusy) {
+		t.Fatalf("a second writer: %v", err)
+	}
+	if err := s.FileTreeDelete(r.Tree); !errors.Is(err, errVolumeBusy) {
+		t.Fatalf("delete under a writer: %v", err)
+	}
+	mustOK(t, w.Mkdir("d", 0o755))
+	df150Commit(t, w)
+	if again := df150Commit(t, w); again.Gen != 2 {
+		t.Fatalf("a commit without changes made generation %d", again.Gen)
+	}
+	rd, err := s.FileTreeOpenReader(r.Tree, 1)
+	mustOK(t, err)
+	if err := s.FileTreeDeleteGeneration(r.Tree, 1); !errors.Is(err, errVolumeBusy) {
+		t.Fatalf("delete under a reader: %v", err)
+	}
+	if err := s.FileTreeDeleteGeneration(r.Tree, 2); !errors.Is(err, errVolumeBusy) {
+		t.Fatalf("delete of the head: %v", err)
+	}
+	mustOK(t, rd.Close())
+	mustOK(t, rd.Close())
+	mustOK(t, w.Mkdir("lost", 0o755))
+	h := df150Open(t, w, "lost/f")
+	mustOK(t, w.Close())
+	if _, err := h.WriteAt([]byte("x"), 0); !errors.Is(err, errFileTreeClosed) {
+		t.Fatalf("write through a closed writer: %v", err)
+	}
+	mustOK(t, h.Close())
+	if _, err := s.FileTreeOpen(r.Tree, 1); !errors.Is(err, errVolumeConflict) {
+		t.Fatalf("a stale expected head: %v", err)
+	}
+	f, err := s.FileTreeFork(r.Tree, 1)
+	mustOK(t, err)
+	if f.Gen != 1 || f.OriginID != r.Tree || f.OriginGen != 1 || f.Origin != r.Commitment() {
+		t.Fatalf("fork: %+v", f)
+	}
+	mustOK(t, s.FileTreeDelete(f.Tree))
+	if ids, err := s.FileTrees(); err != nil || !slices.Equal(ids, []string{r.Tree}) {
+		t.Fatalf("trees %v %v", ids, err)
+	}
+	mustOK(t, s.Close())
+	var sf storeFormat
+	b, err := os.ReadFile(filepath.Join(dir, "FORMAT.json"))
+	mustOK(t, err)
+	mustOK(t, json.Unmarshal(b, &sf))
+	if !slices.Contains(sf.Features, fileTreeFeature) {
+		t.Fatalf("features %v", sf.Features)
+	}
+	// The engine before this feature must refuse the store. DF150_OLD_ENGINE names such a binary.
+	if old := os.Getenv("DF150_OLD_ENGINE"); old != "" {
+		if out, err := exec.Command(old, "verify", "-store", dir).CombinedOutput(); err == nil || !strings.Contains(string(out), fileTreeFeature) {
+			t.Fatalf("the old engine did not refuse: %v\n%s", err, out)
+		}
+	}
+	if err := copyLegacyStore(dir, filepath.Join(t.TempDir(), "legacy")); err == nil {
+		t.Fatal("a legacy copy dropped the tree")
+	}
+	s, err = OpenStoreShared(dir)
+	mustOK(t, err)
+	defer s.Close()
+	if _, err := s.FileTreeCreate(); err == nil {
+		t.Fatal("a read-only store created a tree")
+	}
+	if _, err := s.FileTreeFork(r.Tree, 0); err == nil {
+		t.Fatal("a read-only store forked a tree")
+	}
+}
+
+func TestDF150Bundle(t *testing.T) {
+	dir, id, want := df150Fixture(t, 5)
+	s := OpenStoreT(t, dir)
+	export := func(gen, base uint64) []byte {
+		var b bytes.Buffer
+		res, err := s.FileTreeBundleExport(id, gen, base, &b)
+		mustOK(t, err)
+		if res.BundleBytes != int64(b.Len()) {
+			t.Fatalf("reported %d bytes, wrote %d", res.BundleBytes, b.Len())
+		}
+		return b.Bytes()
+	}
+	d := OpenStoreT(t, t.TempDir())
+	take := func(b []byte, ok bool, status string) {
+		t.Helper()
+		res, err := d.FileTreeBundleImport(bytes.NewReader(b), false)
+		if (err == nil) != ok || ok && res.Status != status {
+			t.Fatalf("import: %v %+v", err, res)
+		}
+	}
+	full, inc := export(2, 0), export(5, 2)
+	take(inc, false, "")
+	take(full[:len(full)-40], false, "")
+	for _, at := range []int{3, 90, 400, len(full) / 2, len(full) - 3} {
+		bad := slices.Clone(full)
+		bad[at] ^= 4
+		take(bad, false, "")
+	}
+	if ids, err := d.FileTrees(); err != nil || len(ids) != 0 {
+		t.Fatalf("a refused bundle left %v %v", ids, err)
+	}
+	take(full, true, "imported")
+	take(full, true, "present")
+	take(export(3, 0), false, "")
+	take(export(4, 3), false, "")
+	take(inc, true, "imported")
+	df150Exact(t, d, id, 2, want[2])
+	df150Exact(t, d, id, 5, want[5])
+	if len(inc) > len(export(5, 0))*9/10 {
+		t.Fatalf("incremental %d of %d bytes", len(inc), len(export(5, 0)))
+	}
+	res, err := d.FileTreeBundleImport(bytes.NewReader(full), true)
+	mustOK(t, err)
+	df150Exact(t, d, res.Root.Tree, 1, want[2])
+	if _, err := d.VolumeBundleImport(bytes.NewReader(full), false); err == nil {
+		t.Fatal("a tree was imported as a volume")
+	}
+	if r, err := d.Verify(true); err != nil || !r.OK() || r.FileTreeRootCount != 3 {
+		t.Fatalf("verify: %v %+v", err, r)
+	}
+}
+
+// TestDF150CheckFindsBrokenMaps: rows that are each valid but do not make a file system are refused as a whole, by
+// Check and so by a bundle import.
+func TestDF150CheckFindsBrokenMaps(t *testing.T) {
+	s, d := OpenStoreT(t, t.TempDir()), OpenStoreT(t, t.TempDir())
+	inode := func(n ftInode) []byte { return n.encode() }
+	dir := func(parent uint64) []byte { return inode(ftInode{typ: ftDir, mode: 0o755, nlink: 1, parent: parent}) }
+	file := func(links uint32, size int64) []byte { return inode(ftInode{typ: ftFile, nlink: links, size: size}) }
+	ext := func(end int64, n int) []byte {
+		e := ftExt{end: end, n: int64(n), flags: ftChunk, sum: sha256.Sum256(make([]byte, 100)), clen: 100}
+		return e.encode()
+	}
+	base := map[string][]byte{
+		ftKey(1, ftKindInode): dir(1), ftEntryKey(1, "d"): ftEncodeEntry(ftDir, 2), ftEntryKey(1, "f"): ftEncodeEntry(ftFile, 3),
+		ftKey(2, ftKindInode): dir(1), ftKey(3, ftKindInode): file(1, 200),
+	}
+	for _, c := range []struct {
+		name string
+		set  map[string][]byte
+		del  string
+		ok   bool
+	}{
+		{"valid", nil, "", true},
+		{"no root directory", nil, ftKey(1, ftKindInode), false},
+		{"no inode row", nil, ftKey(3, ftKindInode), false},
+		{"no name", nil, ftEntryKey(1, "f"), false},
+		{"link count", map[string][]byte{ftKey(3, ftKindInode): file(2, 200)}, "", false},
+		{"entry type", map[string][]byte{ftEntryKey(1, "f"): ftEncodeEntry(ftLink, 3)}, "", false},
+		{"entries in a file", map[string][]byte{ftEntryKey(3, "f"): ftEncodeEntry(ftFile, 3), ftKey(3, ftKindInode): file(2, 200)}, "", false},
+		{"wrong parent", map[string][]byte{ftKey(2, ftKindInode): dir(5)}, "", false},
+		{"cycle", map[string][]byte{ftKey(5, ftKindInode): dir(6), ftKey(6, ftKindInode): dir(5), ftEntryKey(5, "x"): ftEncodeEntry(ftDir, 6), ftEntryKey(6, "x"): ftEncodeEntry(ftDir, 5)}, "", false},
+		{"two names of a directory", map[string][]byte{ftEntryKey(1, "e"): ftEncodeEntry(ftDir, 2)}, "", false},
+		{"overlapping extents", map[string][]byte{ftExtentKey(3, 100): ext(100, 100), ftExtentKey(3, 150): ext(150, 100)}, "", false},
+		{"extent past the end", map[string][]byte{ftExtentKey(3, 201): ext(201, 100)}, "", false},
+		{"number not given out", map[string][]byte{ftKey(99, ftKindInode): file(1, 0), ftEntryKey(1, "z"): ftEncodeEntry(ftFile, 99)}, "", false},
+	} {
+		rows := maps.Clone(base)
+		maps.Copy(rows, c.set)
+		delete(rows, c.del)
+		var sorted []ftRow
+		counts := FileTreeCounts{}
+		for _, k := range slices.Sorted(maps.Keys(rows)) {
+			sorted = append(sorted, ftRow{k, rows[k]})
+			if k[8] == ftKindInode {
+				in, err := ftDecodeInode(rows[k])
+				mustOK(t, err)
+				switch in.typ {
+				case ftFile:
+					counts.Files, counts.Bytes = counts.Files+1, counts.Bytes+in.size
+				case ftDir:
+					counts.Dirs++
+				}
+			}
+		}
+		k := s.newVolSink(0, &VolumeCommitStats{})
+		z := make([]byte, 100)
+		mustOK(t, k.put(sha256.Sum256(z), z, false))
+		tree, err := ftEditTree(s, k, volRef{}, sorted)
+		mustOK(t, err)
+		mustOK(t, k.flush())
+		r := &FileTreeRoot{Tree: newUUIDv7(), Gen: 1, Created: time.Now(), nextIno: 50, tree: tree, Counts: counts}
+		mustOK(t, s.ftPublish(r, nil))
+		rd, err := s.FileTreeOpenReader(r.Tree, 1)
+		mustOK(t, err)
+		if err := rd.Check(); (err == nil) != c.ok {
+			t.Fatalf("%s: check says %v", c.name, err)
+		}
+		mustOK(t, rd.Close())
+		var b bytes.Buffer
+		_, err = s.FileTreeBundleExport(r.Tree, 1, 0, &b)
+		mustOK(t, err)
+		if _, err := d.FileTreeBundleImport(&b, false); (err == nil) != c.ok {
+			t.Fatalf("%s: import says %v", c.name, err)
+		}
+	}
+}
+
+// TestDF150SyncAndExport: a host directory survives the way in and out, and a second sync reads only what changed.
+func TestDF150SyncAndExport(t *testing.T) {
+	src := t.TempDir()
+	rng := rand.New(rand.NewPCG(150, 9))
+	put := func(p string, b []byte) {
+		t.Helper()
+		mustOK(t, os.MkdirAll(filepath.Dir(filepath.Join(src, p)), 0o755))
+		mustOK(t, os.WriteFile(filepath.Join(src, p), b, 0o644))
+	}
+	for i := range 60 {
+		put(fmt.Sprintf("d%d/f%d", i%7, i), df150Bytes(rng, []int{0, 100, 3000, 200_000}[i%4]))
+	}
+	put("tool", df150Bytes(rng, 10))
+	mustOK(t, os.Chmod(filepath.Join(src, "tool"), 0o755))
+	mustOK(t, syscall.Chmod(filepath.Join(src, "d1"), 0o2750))
+	mustOK(t, os.Symlink("../tool", filepath.Join(src, "d1", "ln")))
+	mustOK(t, os.Link(filepath.Join(src, "d1/f1"), filepath.Join(src, "d2/hard")))
+	mustOK(t, os.Mkdir(filepath.Join(src, "empty"), 0o700))
+	sparse, err := os.Create(filepath.Join(src, "sparse"))
+	mustOK(t, err)
+	_, err = sparse.WriteAt([]byte("middle"), 5<<20)
+	mustOK(t, err)
+	mustOK(t, sparse.Truncate(1<<30))
+	mustOK(t, sparse.Close())
+	old := time.Unix(-86400, 123456789)
+	mustOK(t, os.Chtimes(filepath.Join(src, "tool"), old, old))
+	small := func() df150State { // the big sparse file is compared by its size and holes
+		st := df150Host(t, src)
+		return st
+	}
+	s := OpenStoreT(t, t.TempDir())
+	w := df150New(t, s)
+	res, err := w.SyncDir(src, "in/here", FileTreeSyncOptions{})
+	mustOK(t, err)
+	if res.BytesRead > 8<<20 || res.Seen != 60+7+5 {
+		t.Fatalf("first sync: %+v", res)
+	}
+	r := df150Commit(t, w)
+	back := func(r *FileTreeRoot) string {
+		rd, err := s.FileTreeOpenReader(r.Tree, r.Gen)
+		mustOK(t, err)
+		defer rd.Close()
+		mustOK(t, rd.Check())
+		out := filepath.Join(t.TempDir(), "out")
+		_, err = rd.Export("in/here", out, false)
+		mustOK(t, err)
+		if d := small().diff(df150Host(t, out)); d != "" {
+			t.Fatalf("export:\n%s", d)
+		}
+		mustOK(t, filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
+			a, _ := os.Lstat(p)
+			rel, _ := filepath.Rel(src, p)
+			b, err := os.Lstat(filepath.Join(out, rel))
+			if err == nil && d.Type() != fs.ModeSymlink && !a.ModTime().Equal(b.ModTime()) {
+				t.Fatalf("%s: time %v, want %v", rel, b.ModTime(), a.ModTime())
+			}
+			return err
+		}))
+		fi, err := os.Stat(filepath.Join(out, "sparse"))
+		mustOK(t, err)
+		if fi.Sys().(*syscall.Stat_t).Blocks > 2048 {
+			t.Fatal("the hole was filled")
+		}
+		if _, err := rd.Export("in/here", out, false); !errors.Is(err, fs.ErrExist) {
+			t.Fatalf("export over an existing directory: %v", err)
+		}
+		return out
+	}
+	back(r)
+	res, err = w.SyncDir(src, "in/here", FileTreeSyncOptions{})
+	if err != nil || res.BytesRead+res.Created+res.Updated+res.Removed+res.Attrs != 0 {
+		t.Fatalf("a second sync: %+v %v", res, err)
+	}
+	before, err := w.Stat("in/here/d3/f3")
+	mustOK(t, err)
+	put("d3/f3", df150Bytes(rng, 5000))
+	put("d9/new", []byte("n"))
+	mustOK(t, os.RemoveAll(filepath.Join(src, "d4")))
+	mustOK(t, os.Remove(filepath.Join(src, "d5/f5"))) // a file becomes a directory
+	put("d5/f5/below", []byte("b"))
+	put("d2/hard.tmp", []byte("no longer the same file"))
+	mustOK(t, os.Rename(filepath.Join(src, "d2/hard.tmp"), filepath.Join(src, "d2/hard")))
+	mustOK(t, os.Link(filepath.Join(src, "tool"), filepath.Join(src, "tool2")))
+	mustOK(t, os.Truncate(filepath.Join(src, "sparse"), 6<<20))
+	mustOK(t, os.Chmod(filepath.Join(src, "empty"), 0o711))
+	res, err = w.SyncDir(src, "in/here", FileTreeSyncOptions{})
+	mustOK(t, err)
+	if after, err := w.Stat("in/here/d3/f3"); err != nil || after.Ino != before.Ino || after.Size != 5000 {
+		t.Fatalf("a changed file: %+v, was %+v", after, before)
+	}
+	t.Logf("%+v", res)
+	r2 := df150Commit(t, w)
+	back(r2)
+	mustOK(t, syscall.Mkfifo(filepath.Join(src, "fifo"), 0o600))
+	if _, err := w.SyncDir(src, "in/here", FileTreeSyncOptions{}); err == nil {
+		t.Fatal("a FIFO was taken")
+	}
+	res, err = w.SyncDir(src, "in/here", FileTreeSyncOptions{SkipSpecial: true})
+	if err != nil || !slices.Equal(res.Skipped, []string{"in/here/fifo"}) {
+		t.Fatalf("skip special: %+v %v", res, err)
+	}
+}
+
+// TestDF150SharedHandles: goroutines use handles of the same files, change the namespace, commit, read old
+// generations and collect garbage at once. Every range has one writer, so its bytes are known.
+func TestDF150SharedHandles(t *testing.T) {
+	df150Small(t, 6<<10, 256<<10, 8<<10)
+	s := b4OpenMaint(t, t.TempDir())
+	defer s.Close()
+	w := df150New(t, s)
+	const workers, span, files = 4, 40_000, 3
+	for i := range files {
+		df150Put(t, w, fmt.Sprintf("f%d", i), make([]byte, workers*span))
+	}
+	df150Commit(t, w)
+	fail := make(chan error, 2*workers+2)
+	stop := make(chan struct{})
+	var wg, bg sync.WaitGroup
+	for id := range workers {
+		wg.Go(func() {
+			rng := rand.New(rand.NewPCG(151, uint64(id)))
+			var hs [files]*FileTreeFile
+			var mine [files][]byte
+			for i := range hs {
+				h, err := w.OpenFile(fmt.Sprintf("f%d", i), os.O_RDWR, 0)
+				if err != nil {
+					fail <- err
+					return
+				}
+				defer h.Close()
+				hs[i], mine[i] = h, make([]byte, span)
+			}
+			for n := range 120 {
+				i := rng.IntN(files)
+				off, b := rng.IntN(span-1), df150Payload(rng, 1+rng.IntN(9000))
+				b = b[:min(len(b), span-off)]
+				if _, err := hs[i].WriteAt(b, int64(id*span+off)); err != nil {
+					fail <- err
+					return
+				}
+				copy(mine[i][off:], b)
+				got := make([]byte, span)
+				if _, err := hs[i].ReadAt(got, int64(id*span)); err != nil && err != io.EOF || !bytes.Equal(got, mine[i]) {
+					fail <- fmt.Errorf("worker %d read other bytes than it wrote: %v", id, err)
+					return
+				}
+				p := fmt.Sprintf("w%d", id)
+				if err := errors.Join(w.Mkdir(p, 0o755), w.Rename(p, p+"x"), w.Remove(p+"x")); err != nil {
+					fail <- err
+					return
+				}
+				if n == 60 && id == 0 { // the others go on with a file that has no name
+					if err := w.Remove("f2"); err != nil {
+						fail <- err
+						return
+					}
+				}
+				if n%9 == 0 {
+					if err := hs[i].Sync(); err != nil {
+						fail <- err
+						return
+					}
+				}
+			}
+		})
+	}
+	bg.Go(func() {
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+			}
+			if rep, err := s.maintainOnline(context.Background(), b4Opts()); err != nil && !errors.Is(err, errMaintWait) {
+				fail <- fmt.Errorf("%w %+v", err, rep.Issues)
+				return
+			}
+			if _, err := s.FileTreeRetain(w.id, 2); err != nil {
+				fail <- err
+				return
+			}
+		}
+	})
+	bg.Go(func() {
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+			}
+			r, err := s.FileTreeOpenReader(w.id, 0)
+			if errors.Is(err, errNoSuchFileTree) {
+				continue // deleted by retention between the listing and the open
+			}
+			if err == nil {
+				err = r.Check()
+				if err == nil {
+					_, err = r.Digest()
+				}
+				r.Close()
+			}
+			if err != nil {
+				fail <- err
+				return
+			}
+		}
+	})
+	wg.Wait()
+	close(stop)
+	bg.Wait()
+	select {
+	case err := <-fail:
+		t.Fatal(err)
+	default:
+	}
+	r := df150Commit(t, w)
+	if r.Counts != (FileTreeCounts{Files: 2, Dirs: 1, Bytes: 2 * workers * span}) {
+		t.Fatalf("counts %+v", r.Counts)
+	}
+	if res, err := s.Verify(true); err != nil || !res.OK() {
+		t.Fatalf("verify: %v %+v", err, res)
+	}
+}
+
+func FuzzDF150Decoders(f *testing.F) {
+	r := &FileTreeRoot{Tree: "0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b", Gen: 2, Created: time.Unix(1, 2), ParentGen: 1, Parent: [32]byte{1}, nextIno: 9,
+		Counts: FileTreeCounts{1, 2, 3, 4}, tree: volRef{[32]byte{2}, 90, 1}, runs: []volRef{{[32]byte{3}, 60, volRunLevel}}}
+	r.seal()
+	f.Add(r.raw)
+	in := ftInode{typ: ftFile, mode: 0o644, nlink: 1, size: 300, sec: -5, nsec: 7}
+	e := ftExt{end: 300, n: 200, flags: ftChunk, sum: [32]byte{4}, clen: 500, off: 100}
+	i := ftExt{end: 3, n: 3, data: []byte("abc")}
+	leaf := &ftNode{keys: []string{ftKey(1, ftKindInode), ftEntryKey(1, "name"), ftEntryKey(1, "name2"), ftExtentKey(2, 3), ftExtentKey(2, 300)},
+		vals: [][]byte{in.encode(), ftEncodeEntry(ftFile, 2), ftEncodeEntry(ftDir, 3), i.encode(), e.encode()}}
+	f.Add(leaf.encode())
+	leaf.level, leaf.vals[1] = volRunLevel, nil
+	f.Add(leaf.encode())
+	f.Add((&ftNode{level: 1, keys: leaf.keys[:2], kids: []volRef{{n: 50}, {n: 60}}}).encode())
+	f.Fuzz(func(t *testing.T, b []byte) {
+		if r, err := parseFileTreeRoot(b); err == nil && !bytes.Equal(r.raw, b) {
+			t.Fatal("root accepted but not canonical")
+		}
+		for _, level := range []uint8{0, 1, 2, volRunLevel} {
+			n, err := parseFTNode(b, level)
+			if err != nil {
+				continue
+			}
+			if !bytes.Equal(n.encode(), b) {
+				t.Fatal("node accepted but not canonical")
+			}
+			if !slices.IsSorted(n.keys) {
+				t.Fatal("keys out of order")
+			}
+			if _, err := ftParseEdges(b, level); err != nil {
+				t.Fatalf("edges of an accepted node: %v", err)
+			}
+			for i, v := range n.vals {
+				if v == nil {
+					continue
+				}
+				var again []byte
+				switch n.keys[i][8] {
+				case ftKindInode:
+					x, _ := ftDecodeInode(v)
+					again = x.encode()
+				case ftKindEntry:
+					typ, ino, _ := ftDecodeEntry(v)
+					again = ftEncodeEntry(typ, ino)
+				case ftKindExtent:
+					x, _ := ftDecodeExtent(n.keys[i], v)
+					again = x.encode()
+				}
+				if !bytes.Equal(again, v) {
+					t.Fatal("row accepted but not canonical")
+				}
+			}
+		}
+	})
 }
