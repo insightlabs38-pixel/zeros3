@@ -1,0 +1,39 @@
+=== RUN   TestBacklogEntropy235Predecessor
+=== RUN   TestBacklogEntropy235Predecessor/source-default.zst
+    zeros3_backlog_entropy235_test.go:125: compressed=8238589 plain=28087632 sha=e3c0d7df4c834237379cb4f52d3f35f56678d2663d4f7c1e7ee7eb5775db70e1 frames=1
+    zeros3_backlog_entropy235_test.go:138: frame=0 blocks=229 fallback=0
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=229 indexed=false rep=0 queries=128 index_bytes=128 build=6.089µs wall=7.722708ms alloc=3198632
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=229 indexed=true rep=0 queries=128 index_bytes=128 build=6.089µs wall=4.55671ms alloc=3198616
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=229 indexed=true rep=1 queries=128 index_bytes=128 build=6.089µs wall=4.362527ms alloc=3198616
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=229 indexed=false rep=1 queries=128 index_bytes=128 build=6.089µs wall=4.260052ms alloc=3198616
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=229 indexed=false rep=2 queries=128 index_bytes=128 build=6.089µs wall=5.803716ms alloc=3198616
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=229 indexed=true rep=2 queries=128 index_bytes=128 build=6.089µs wall=6.033193ms alloc=3198616
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=229 indexed=true rep=3 queries=128 index_bytes=128 build=6.089µs wall=5.828194ms alloc=3198616
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=229 indexed=false rep=3 queries=128 index_bytes=128 build=6.089µs wall=10.678669ms alloc=3198616
+=== RUN   TestBacklogEntropy235Predecessor/source-4096.zst
+    zeros3_backlog_entropy235_test.go:125: compressed=8259819 plain=28087632 sha=970e759416fbdf22034d6aca0250e614a1cddd27253c17090eb1afe749b5edbb frames=1
+    zeros3_backlog_entropy235_test.go:138: frame=0 blocks=2018 fallback=0
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=2018 indexed=false rep=0 queries=128 index_bytes=1024 build=18.177µs wall=4.646781ms alloc=3169408
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=2018 indexed=true rep=0 queries=128 index_bytes=1024 build=18.177µs wall=3.989809ms alloc=3169408
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=2018 indexed=true rep=1 queries=128 index_bytes=1024 build=18.177µs wall=4.020856ms alloc=3169408
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=2018 indexed=false rep=1 queries=128 index_bytes=1024 build=18.177µs wall=5.43502ms alloc=3169408
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=2018 indexed=false rep=2 queries=128 index_bytes=1024 build=18.177µs wall=4.662814ms alloc=3169408
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=2018 indexed=true rep=2 queries=128 index_bytes=1024 build=18.177µs wall=3.644528ms alloc=3169408
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=2018 indexed=true rep=3 queries=128 index_bytes=1024 build=18.177µs wall=3.917941ms alloc=3169408
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=2018 indexed=false rep=3 queries=128 index_bytes=1024 build=18.177µs wall=5.629853ms alloc=3169408
+=== RUN   TestBacklogEntropy235Predecessor/source-1024.zst
+    zeros3_backlog_entropy235_test.go:125: compressed=8309926 plain=28087632 sha=a42f0e700bda725c5091598f7d408c2d3c7eb1c875e1cc04ca490b79f432c3d1 frames=1
+    zeros3_backlog_entropy235_test.go:138: frame=0 blocks=6198 fallback=0
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=6198 indexed=false rep=0 queries=128 index_bytes=3104 build=157.338µs wall=10.826491ms alloc=3178896
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=6198 indexed=true rep=0 queries=128 index_bytes=3104 build=157.338µs wall=6.890204ms alloc=3178896
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=6198 indexed=true rep=1 queries=128 index_bytes=3104 build=157.338µs wall=5.512906ms alloc=3178896
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=6198 indexed=false rep=1 queries=128 index_bytes=3104 build=157.338µs wall=10.542342ms alloc=3178896
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=6198 indexed=false rep=2 queries=128 index_bytes=3104 build=157.338µs wall=6.965292ms alloc=3178896
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=6198 indexed=true rep=2 queries=128 index_bytes=3104 build=157.338µs wall=4.195654ms alloc=3178896
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=6198 indexed=true rep=3 queries=128 index_bytes=3104 build=157.338µs wall=3.619603ms alloc=3178896
+    zeros3_backlog_entropy235_test.go:189: frame=0 blocks=6198 indexed=false rep=3 queries=128 index_bytes=3104 build=157.338µs wall=6.814114ms alloc=3178896
+--- PASS: TestBacklogEntropy235Predecessor (18.78s)
+    --- PASS: TestBacklogEntropy235Predecessor/source-default.zst (5.73s)
+    --- PASS: TestBacklogEntropy235Predecessor/source-4096.zst (6.54s)
+    --- PASS: TestBacklogEntropy235Predecessor/source-1024.zst (6.51s)
+PASS
