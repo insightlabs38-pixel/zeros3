@@ -1105,12 +1105,20 @@ zeros3 volume generations -store ./data UUID
 zeros3 volume fork -store ./data -gen 1 UUID             # new volume, shares every block
 zeros3 volume export -store ./data -gen 2 -out old.raw UUID   # or -tar FILE|-: one sparse member
 zeros3 volume retain -store ./data -keep 7 UUID          # then gc and repack as usual
+zeros3 volume import-object -store ./data -bucket b -key disk.raw   # shares the object's chunks
+zeros3 volume compact -store ./data -min-live 50 UUID    # drop extents that are mostly overwritten
 ```
 
 - Every command that changes a volume makes one new generation. `-expect GEN`
   refuses when the head is another one.
 - Shrinking discards what lies past the new end; growing again reads zeros.
 - Deleting generations frees nothing by itself; `gc` and `repack` do.
+- An extent of up to 64 KiB stays stored while one of its blocks is still mapped.
+  After many small overwrites of data that was written in long runs, `volume compact`
+  stores the rests again as a new generation with the same bytes (`unmapped` in
+  its output is what the head keeps without reading it). It pays once the older
+  generations are deleted, and skips extents that a fork or an object needs
+  anyway. Data that was always written in single blocks never needs it.
 - `verify` checks every root and map node, `verify -deep` also every block.
 - **Backup.** Copies of the closed store directory and managed remote backups
   include `volumes/`. Snapshot bundles and `replicate` do not carry volumes. To

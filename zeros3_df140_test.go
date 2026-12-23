@@ -34,17 +34,26 @@ func df140Small(t *testing.T, rows int, stage int64, pending int) {
 // df140Ref is an independent exact reader of the documented formats. It shares no decoding code with the engine:
 // it reads the root file and fetches every chunk by digest, checking each digest itself.
 type df140Ref struct {
+	v2    int // version 2 nodes read, by form (patches, extents and row nodes are the ones a fixture must reach)
+	parts int // blocks mapped to a part of a larger chunk
+
 	t      testing.TB
 	s      *Store
 	size   int64
 	block  int64
 	fan    int
 	state  map[uint64]byte // 1 zero, 2 data
-	sums   map[uint64][32]byte
+	sums   map[uint64]df140At
 	chunks map[[32]byte]int // the live graph's count: once per distinct node, once per data entry of a distinct node
 	seen   map[[32]byte]bool
 	commit [32]byte
 	parent [32]byte
+}
+
+// df140At is where a data block's bytes are.
+type df140At struct {
+	sum    [32]byte
+	n, off int
 }
 
 func (r *df140Ref) chunk(sum [32]byte, n int) []byte {
@@ -63,10 +72,10 @@ func df140Read(t testing.TB, s *Store, vol string, gen uint64, chunks map[[32]by
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(b[:8]) != "ZS3VROOT" || le.Uint16(b[8:]) != 1 || crc32.Checksum(b[:len(b)-4], crc32.MakeTable(crc32.Castagnoli)) != le.Uint32(b[len(b)-4:]) {
+	if string(b[:8]) != "ZS3VROOT" || le.Uint16(b[8:]) != 2 && le.Uint16(b[8:]) != 1 || crc32.Checksum(b[:len(b)-4], crc32.MakeTable(crc32.Castagnoli)) != le.Uint32(b[len(b)-4:]) {
 		t.Fatal("reference reader: root frame")
 	}
-	r := &df140Ref{t: t, s: s, block: 1 << b[10], fan: 1 << b[11], state: map[uint64]byte{}, sums: map[uint64][32]byte{},
+	r := &df140Ref{t: t, s: s, block: 1 << b[10], fan: 1 << b[11], state: map[uint64]byte{}, sums: map[uint64]df140At{},
 		chunks: chunks, seen: seen, commit: sha256.Sum256(b)}
 	if hex.EncodeToString(b[16:32]) != strings.ReplaceAll(vol, "-", "") || le.Uint64(b[32:]) != gen {
 		t.Fatal("reference reader: identity")
@@ -106,98 +115,207 @@ func (r *df140Ref) note(sum [32]byte) bool {
 	return true
 }
 
-func (r *df140Ref) node(sum [32]byte, n, level int, base uint64) (data, zero uint64) {
-	b := r.chunk(sum, n)
-	fresh := r.note(sum)
-	if string(b[:4]) != "ZVN1" || int(b[4]) != level || int64(1)<<b[5] != r.block || 1<<b[6] != r.fan {
-		r.t.Fatalf("reference reader: node header at level %d", level)
-	}
-	bit := func(at, i int) bool { return b[at+i/8]&(1<<(i%8)) != 0 }
-	step := uint64(1)
-	for range level {
-		step *= uint64(r.fan)
-	}
-	p := 8 + r.fan/8
-	if level == 0 {
-		p += r.fan / 8
-	}
-	for i := 0; i < r.fan; i++ {
-		at := base + uint64(i)*step
-		switch {
-		case !bit(8, i):
-			if level == 0 && bit(8+r.fan/8, i) {
-				r.state[at] = 1
-				zero++
+// set maps blocks [at, at+n) to a state; a hole removes them.
+func (r *df140Ref) set(at, n uint64, kind byte, d df140At) {
+	for i := range n {
+		delete(r.sums, at+i)
+		if kind == 0 {
+			delete(r.state, at+i)
+			continue
+		}
+		r.state[at+i] = kind
+		if kind == 2 {
+			x := d
+			x.off += int(i) * int(r.block)
+			r.sums[at+i] = x
+			if int64(d.n) != r.block {
+				r.parts++
 			}
-		case level == 0:
-			r.state[at], r.sums[at] = 2, [32]byte(b[p:p+32])
-			if fresh {
-				r.chunks[r.sums[at]]++
-			}
-			p += 32
-			data++
-		default:
-			d, z := r.node([32]byte(b[p:p+32]), int(binary.LittleEndian.Uint32(b[p+32:])), level-1, at)
-			u48 := func(q int) uint64 { var x [8]byte; copy(x[:6], b[q:]); return binary.LittleEndian.Uint64(x[:]) }
-			if d != u48(p+36) || z != u48(p+42) {
-				r.t.Fatal("reference reader: child counts")
-			}
-			data, zero = data+d, zero+z
-			p += 48
 		}
 	}
-	if p != len(b) {
-		r.t.Fatal("reference reader: node length")
-	}
-	return data, zero
 }
 
-func (r *df140Ref) run(sum [32]byte, n, rows int) {
-	b := r.chunk(sum, n)
-	fresh := r.note(sum)
-	if string(b[:4]) != "ZVR1" || int(binary.LittleEndian.Uint32(b[8:])) != rows {
-		r.t.Fatal("reference reader: run header")
-	}
-	rd := bytes.NewReader(b[12:])
-	at := uint64(0)
-	for range rows {
+// list applies a row list that ends b. count: its data rows are edges of the node or run it is in.
+func (r *df140Ref) list(b []byte, base uint64, count, v1 bool) {
+	rd := bytes.NewReader(b[4:])
+	at := base
+	for range binary.LittleEndian.Uint32(b) {
 		gap, _ := binary.ReadUvarint(rd)
 		v, err := binary.ReadUvarint(rd)
 		if err != nil {
 			r.t.Fatal(err)
 		}
 		at += gap
-		var d [32]byte
-		if v&3 == 2 {
-			io.ReadFull(rd, d[:])
-			if fresh {
-				r.chunks[d]++
+		d := df140At{n: int(r.block)}
+		if v&3 == 3 {
+			if v1 {
+				r.t.Fatal("reference reader: a chunk part in a version 1 run")
+			}
+			n, _ := binary.ReadUvarint(rd)
+			off, _ := binary.ReadUvarint(rd)
+			d.n, d.off = int(n), int(off)
+		}
+		if v&3 >= 2 {
+			io.ReadFull(rd, d.sum[:])
+			if count {
+				r.chunks[d.sum]++
 			}
 		}
-		for range v>>2 + 1 {
-			switch delete(r.sums, at); v & 3 {
-			case 0:
-				delete(r.state, at)
-			case 1:
-				r.state[at] = 1
-			case 2:
-				r.state[at], r.sums[at] = 2, d
-			}
-			at++
-		}
+		r.set(at, v>>2+1, min(byte(v&3), 2), d)
+		at += v>>2 + 1
 	}
 	if rd.Len() != 0 {
-		r.t.Fatal("reference reader: run length")
+		r.t.Fatal("reference reader: row list length")
 	}
+}
+
+func (r *df140Ref) node(sum [32]byte, n, level int, base uint64) (data, zero uint64) {
+	b := r.chunk(sum, n)
+	fresh := r.note(sum)
+	if int(b[4]) != level || int64(1)<<b[5] != r.block || 1<<b[6] != r.fan {
+		r.t.Fatalf("reference reader: node header at level %d", level)
+	}
+	step := uint64(1)
+	for range level {
+		step *= uint64(r.fan)
+	}
+	m := r.fan / 8
+	bit := func(b []byte, i int) bool { return b[i/8]&(1<<(i%8)) != 0 }
+	u48 := func(b []byte) uint64 {
+		var x [8]byte
+		copy(x[:6], b)
+		return binary.LittleEndian.Uint64(x[:])
+	}
+	kids := map[int][]byte{} // slot -> entry
+	tally := func() (data, zero uint64) {
+		for at := base; at < base+step*uint64(r.fan) && len(kids) == 0; at++ {
+			switch r.state[at] {
+			case 1:
+				zero++
+			case 2:
+				data++
+			}
+		}
+		for slot, e := range kids {
+			d, z := r.node([32]byte(e), int(binary.LittleEndian.Uint32(e[32:])), level-1, base+uint64(slot)*step)
+			if d != u48(e[36:]) || z != u48(e[42:]) {
+				r.t.Fatal("reference reader: child counts")
+			}
+			data, zero = data+d, zero+z
+		}
+		return data, zero
+	}
+	entries := func(have, e []byte) {
+		for i := range r.fan {
+			if bit(have, i) {
+				kids[i], e = e[:48], e[48:]
+			}
+		}
+		if len(e) != 0 {
+			r.t.Fatal("reference reader: node length")
+		}
+	}
+	if string(b[:4]) == "ZVN1" {
+		if level > 0 {
+			entries(b[8:8+m], b[8+m:])
+			return tally()
+		}
+		p := b[8+2*m:]
+		for i := range r.fan {
+			switch at := base + uint64(i); {
+			case bit(b[8:], i):
+				r.set(at, 1, 2, df140At{[32]byte(p), int(r.block), 0})
+				if fresh {
+					r.chunks[[32]byte(p)]++
+				}
+				p = p[32:]
+			case bit(b[8+m:], i):
+				r.set(at, 1, 1, df140At{})
+			}
+		}
+		if len(p) != 0 {
+			r.t.Fatal("reference reader: node length")
+		}
+		return tally()
+	}
+	if string(b[:4]) != "ZVN2" {
+		r.t.Fatal("reference reader: node magic")
+	}
+	r.v2 |= 1 << b[7]
+	form, body := b[7], b[8:]
+	var full []byte // the base's body
+	if form >= 2 {
+		x := r.chunk([32]byte(body), int(binary.LittleEndian.Uint32(body[32:])))
+		if int(x[4]) != level || !bytes.Equal(x[5:7], b[5:7]) || string(x[:4]) != "ZVN1" && x[7] != form-2 {
+			r.t.Fatal("reference reader: base node")
+		}
+		if fresh {
+			r.chunks[[32]byte(body)]++
+		}
+		full, body = x[8:], body[36:]
+		if string(x[:4]) == "ZVN1" && level == 0 {
+			p := full[2*m:]
+			for i := range r.fan {
+				if bit(full, i) {
+					r.set(base+uint64(i), 1, 2, df140At{[32]byte(p), int(r.block), 0})
+					p = p[32:]
+				} else if bit(full[m:], i) {
+					r.set(base+uint64(i), 1, 1, df140At{})
+				}
+			}
+			full = nil
+		}
+	}
+	switch form {
+	case 0:
+		r.list(body, base, fresh, false)
+	case 1:
+		entries(body[:m], body[m:])
+	case 2:
+		if full != nil {
+			r.list(full, base, false, false)
+		}
+		r.list(body, base, false, false)
+		if fresh { // the edges are the rows of the result: one per run of blocks that go on in one chunk
+			for at := base; at < base+step*uint64(r.fan); at++ {
+				d, ok := r.sums[at]
+				if p, pok := r.sums[at-1]; ok && !(at > base && pok && p.sum == d.sum && p.off+int(r.block) == d.off) {
+					r.chunks[d.sum]++
+				}
+			}
+		}
+	case 3:
+		entries(full[:m], full[m:])
+		changed := body[:m]
+		for i := range r.fan {
+			if bit(changed, i) {
+				delete(kids, i)
+			}
+		}
+		entries(body[m:2*m], body[2*m:])
+	}
+	return tally()
+}
+
+func (r *df140Ref) run(sum [32]byte, n, rows int) {
+	b := r.chunk(sum, n)
+	if string(b[:4]) != "ZVR2" && string(b[:4]) != "ZVR1" || int(binary.LittleEndian.Uint32(b[8:])) != rows {
+		r.t.Fatal("reference reader: run header")
+	}
+	r.list(b[8:], 0, r.note(sum), string(b[:4]) == "ZVR1")
 }
 
 func (r *df140Ref) bytes() []byte {
 	out := make([]byte, (r.size+r.block-1)/r.block*r.block)
-	for b, sum := range r.sums {
+	chunks := map[[32]byte][]byte{}
+	for b, d := range r.sums {
 		if int64(b)*r.block >= int64(len(out)) {
 			r.t.Fatalf("reference reader: block %d past the size", b)
 		}
-		copy(out[int64(b)*r.block:], r.chunk(sum, int(r.block)))
+		if chunks[d.sum] == nil {
+			chunks[d.sum] = r.chunk(d.sum, d.n)
+		}
+		copy(out[int64(b)*r.block:], chunks[d.sum][d.off:min(d.off+int(r.block), d.n)]) // a chunk may end inside its last block
 	}
 	for _, x := range out[r.size:] {
 		if x != 0 {
@@ -459,6 +577,8 @@ func TestDF140VolumeDifferential(t *testing.T) {
 // huge zero and hole ranges cost a few nodes.
 func TestDF140TreeCanonical(t *testing.T) {
 	df140Small(t, 0, 32<<20, 1<<16) // eager: every commit folds
+	defer func(d, x int) { volPatchDiv, volExtentBytes = d, x }(volPatchDiv, volExtentBytes)
+	volPatchDiv, volExtentBytes = 0, 0 // patches and extents depend on the history
 	s := newTestStore(t)
 	rng := rand.New(rand.NewPCG(140, 40))
 	const size = int64(40) << 40
@@ -903,8 +1023,8 @@ func TestDF140DamageFailsClosed(t *testing.T) {
 				df140Damage(t, s, r.runs[0].sum)
 			case "block":
 				ref := df140Read(t, s, vol, head, map[[32]byte]int{}, nil)
-				for _, sum := range ref.sums {
-					df140Damage(t, s, sum)
+				for _, d := range ref.sums {
+					df140Damage(t, s, d.sum)
 					break
 				}
 			}
@@ -1331,7 +1451,7 @@ func TestDF140GraphFollowsVolumes(t *testing.T) {
 		}
 		live := rr.liveSet()
 		for _, sum := range v.w.capSums {
-			if !live.has(sum) {
+			if !live.has(sum.sum) {
 				t.Fatal("an uncommitted block is not live")
 			}
 		}
@@ -1949,14 +2069,19 @@ func FuzzDF140Decoders(f *testing.F) {
 	r.seal()
 	f.Add(r.raw)
 	f.Add(appendVolRun(nil, geo, []volRow{{start: 0, n: 5, kind: volZero}, {start: 7, n: 1, kind: volData, sum: [32]byte{4}}, {start: 8, n: 3}}))
-	t := &volTreeEdit{s: &Store{}, geo: geo}
-	leaf := append(t.header(0, 34), 2, 0) // the second bitmap: one zero block after one data block
-	leaf[8] = 1
+	f.Add(appendVolRun(nil, geo, []volRow{{start: 1, n: 3, kind: volData, sum: [32]byte{5}, clen: 5 << 12, off: 77, log: 12},
+		{start: 9, n: 1, kind: volData, sum: [32]byte{6}, clen: 5, log: 12}}))
+	leaf := append([]byte("ZVN1\x00\x0c\x04\x00"), 1, 0, 2, 0) // one zero block after one data block
 	f.Add(append(leaf, make([]byte, 32)...))
-	in := t.header(1, 48)
-	in[8] = 1
+	in := append([]byte("ZVN1\x01\x0c\x04\x00"), 1, 0)
 	in = binary.LittleEndian.AppendUint32(append(in, make([]byte, 32)...), 44)
 	f.Add(volAppendU48(volAppendU48(in, 1), 1))
+	row, kid := geo.blockRow(3, [32]byte{6}), volKid{2, volChild{volRef{[32]byte{7}, 50, 0}, 3, 1}}
+	for _, n := range []*volNode{{level: 1, leaf: true, rows: []volRow{row}}, {level: 1, kids: []volKid{kid}},
+		{level: 0, leaf: true, base: volRef{n: 90}, dRows: []volRow{{n: 2}, row}}, {level: 1, base: volRef{n: 90}, dKids: []volKid{{slot: 1}, kid}}} {
+		n.geo = geo
+		f.Add(n.encode())
+	}
 	f.Fuzz(func(t *testing.T, b []byte) {
 		if r, err := parseVolumeRoot(b); err == nil && !bytes.Equal(r.raw, b) {
 			t.Fatal("root accepted but not canonical")
@@ -1972,13 +2097,23 @@ func FuzzDF140Decoders(f *testing.F) {
 			}
 		}
 		for level := range 3 {
-			if n, err := parseVolNode(b, geo, level); err == nil {
-				for i := range volPop(n.bm(0)) { // every index the bitmap promises is there
-					if level == 0 {
-						n.digest(i)
-					} else {
-						n.child(i)
-					}
+			n, err := parseVolNode(b, geo, level)
+			if err != nil {
+				continue
+			}
+			if string(b[:4]) == volNodeMagic && !bytes.Equal(n.encode(), b) {
+				t.Fatal("node accepted but not canonical")
+			}
+			if d, z := n.counts(); n.base.n == 0 && (d+z == 0 || d+z > geo.span(level)) {
+				t.Fatalf("a node of %d blocks at level %d", d+z, level)
+			}
+			base := &volNode{geo: geo, level: level, leaf: n.leaf, rows: []volRow{{n: 2, kind: volZero}}}
+			if !n.leaf {
+				base.rows, base.kids = nil, []volKid{kid}
+			}
+			if n.base.n > 0 && n.onto(base) == nil {
+				if d, z := n.counts(); d+z == 0 {
+					t.Fatal("a patch that leaves nothing")
 				}
 			}
 		}

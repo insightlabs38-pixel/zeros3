@@ -1,0 +1,37 @@
+//go:build df148lab
+
+package main
+
+import (
+	"os"
+	"strconv"
+	"strings"
+)
+
+// DF148_KNOBS="ext=65536,rows=256,patch=4,shrink=4,audit=2048" moves the engine's bounds in the lab.
+func init() {
+	df148ImportObject = func(s *Store, bucket, key string) error {
+		_, err := s.VolumeImportObject(bucket, key, VolumeGeometry{})
+		return err
+	}
+	df148Compact = func(s *Store, vol string) any {
+		res, err := s.VolumeCompact(vol, 50)
+		if err != nil {
+			panic(err)
+		}
+		return res
+	}
+	df148FillBlocks = func() func() {
+		x := volExtentBytes
+		volExtentBytes = 0
+		return func() { volExtentBytes = x }
+	}
+	for _, kv := range strings.Split(os.Getenv("DF148_KNOBS"), ",") {
+		k, v, _ := strings.Cut(kv, "=")
+		n, _ := strconv.Atoi(v)
+		if p := map[string]*int{"ext": &volExtentBytes, "rows": &volNodeRows, "patch": &volPatchDiv, "shrink": &volShrinkDiv,
+			"audit": &volAuditNodes, "fold": &volFoldFactor, "parts": &volFoldParts}[k]; p != nil {
+			*p = n
+		}
+	}
+}
