@@ -1,0 +1,31 @@
+=== RUN   TestBacklogIdx115
+=== RUN   TestBacklogIdx115/8-1048576
+    zeros3_backlog_idx115_test.go:80: n=8 bytes=1048576 resident=1 charged=34603008
+    zeros3_backlog_idx115_test.go:113: trace=newest hits=10000 resident=1 CPU=286µs wall=287.223µs alloc=0 allocs=0
+    zeros3_backlog_idx115_test.go:113: trace=cycle hits=10000 resident=1 CPU=778µs wall=487.936µs alloc=16 allocs=1
+    zeros3_backlog_idx115_test.go:113: trace=uniform hits=10000 resident=1 CPU=948µs wall=487.505µs alloc=0 allocs=0
+    zeros3_backlog_idx115_test.go:187: final resident=18 charged=40009728 configured=50331648
+=== RUN   TestBacklogIdx115/64-65536
+    zeros3_backlog_idx115_test.go:80: n=64 bytes=65536 resident=23 charged=49741824
+    zeros3_backlog_idx115_test.go:113: trace=newest hits=10000 resident=23 CPU=322µs wall=321.846µs alloc=0 allocs=0
+    zeros3_backlog_idx115_test.go:113: trace=cycle hits=10000 resident=23 CPU=1.091ms wall=569.069µs alloc=0 allocs=0
+    zeros3_backlog_idx115_test.go:113: trace=uniform hits=10000 resident=23 CPU=1.29ms wall=737.162µs alloc=0 allocs=0
+    zeros3_backlog_idx115_test.go:187: final resident=37 charged=48660480 configured=50331648
+=== RUN   TestBacklogIdx115/512-4096
+    zeros3_backlog_idx115_test.go:80: n=512 bytes=4096 resident=372 charged=50282496
+    zeros3_backlog_idx115_test.go:113: trace=newest hits=10000 resident=372 CPU=447µs wall=448.136µs alloc=0 allocs=0
+    zeros3_backlog_idx115_test.go:113: trace=cycle hits=10000 resident=372 CPU=1.19ms wall=713.476µs alloc=0 allocs=0
+    zeros3_backlog_idx115_test.go:113: trace=uniform hits=10000 resident=372 CPU=784µs wall=541.948µs alloc=0 allocs=0
+    zeros3_backlog_idx115_test.go:187: final resident=349 charged=50282496 configured=50331648
+=== RUN   TestBacklogIdx115/2000-4096
+    zeros3_backlog_idx115_test.go:80: n=2000 bytes=4096 resident=372 charged=50282496
+    zeros3_backlog_idx115_test.go:113: trace=newest hits=10000 resident=372 CPU=351µs wall=357.65µs alloc=0 allocs=0
+    zeros3_backlog_idx115_test.go:113: trace=cycle hits=10000 resident=372 CPU=392µs wall=396.248µs alloc=0 allocs=0
+    zeros3_backlog_idx115_test.go:113: trace=uniform hits=10000 resident=372 CPU=484µs wall=483.219µs alloc=0 allocs=0
+    zeros3_backlog_idx115_test.go:187: final resident=349 charged=50282496 configured=50331648
+--- PASS: TestBacklogIdx115 (0.69s)
+    --- PASS: TestBacklogIdx115/8-1048576 (0.39s)
+    --- PASS: TestBacklogIdx115/64-65536 (0.09s)
+    --- PASS: TestBacklogIdx115/512-4096 (0.05s)
+    --- PASS: TestBacklogIdx115/2000-4096 (0.15s)
+PASS

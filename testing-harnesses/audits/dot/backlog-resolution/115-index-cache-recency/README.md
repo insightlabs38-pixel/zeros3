@@ -1,0 +1,21 @@
+# MA47-02: price native index-cache recency shape, including actual planner traffic
+
+Independent DF135 owner 6a8f18084021014b79f5b379c56c77554baa746e / engine 09f279f0e8ef237400e423185b922abaf96ff9e2. The current authIdxCache uses the immutable content identity map and an oldest-first order slice, deduplicates in-flight index builds, and charges retained source plus native index bytes. Examine actual native index entries with real source bytes rather than just synthetic maps, two alternate data structures, and then instrument actual planner calls. The later DF139 owner contains the identical cache get function; no rebase or cumulative work is undertaken for this held experiment.
+
+- Linked candidate: intrusive admitted-only doubly linked order with key identity on the existing entry, constant-time hit movement and eviction.
+- Simpler MRU candidate: when the requested retained identity is already the final entry, skip the existing linear scan/movement; all other ordering is stock, no data structure or test changes.
+- Profile-only candidate: count actual calls, misses, admitted hits, pending hits, MRU hits, peak retained count, and entries scanned without changing selected index or cache policy. Timing of this instrumented process is not the evidence.
+
+Native index build over real historical Go source byte spans at 1MiB, 64KiB and legitimate 4KiB minimum source sizes. Actual configured 48MiB cache holds 1, 23 and 372 entries respectively. Match actual retained pointers, physical cost accounting and exact predicted eviction residents in 4 separate stock/linked processes, plus alternate MRU runs. Concurrent first-use with a fresh exact identity returns the same native index; comparison against independent fresh match output passes. All three variants preserve exact actual content and index choices within the sampled workload.
+
+At 372 retained entries, 10k newest hits stock about 9.8–12.4 ms process CPU, linked 0.35–0.74 ms and simple MRU ~0.34–0.38 ms. Uniform random stock ~6–8ms in the examined bracket versus linked ~0.5–0.8ms; the simple MRU lane does not improve uniform hits. Oldest-first cycle scans near front and gains less. Small resident controls are already very cheap. No extra allocations on the measured retained-hit path; linked entry metadata is slightly larger.
+
+## Crucial native planner negative
+
+Actual ingest and global authority optimization/apply of 288 objects made from real chronological source slices, 213 unique nodes, 461 options and 248 encodes, produces 102 applied plans and 255 native records, with identical exact plan SHA, record/body SHA and final 313,319 planned bytes in stock, linked and MRU variants. Native plan CPU was noisy, one stock outlier and no robust overall speedup. More importantly, a stock-semantic instrumented run of the 288-object and larger 900-object cases finds zero calls to this particular cache get path, despite hundreds/thousands of actual options. Native precomputed/base-major matching bypasses it under these ordinary tested profiles. The isolated 372-entry hot-cache result therefore should not be called a speedup of the live optimizer.
+
+## Disposition
+
+Held both data-structure candidates. The MRU-only change is a particularly small conditional option should actual future workloads exhibit the measured retained-hit shape, but this realistic current global planner panel did not use the cache at all. The linked alternative would also require adjusting the existing white-box P8 order-length assertion to traverse and check exact linked order/membership rather than the old slice; a proposed stronger equivalent test adaptation is preserved separately but is not applied. Neither test assertions nor production data structures changed.
+
+If revisiting, measure actual calls under other native migration/discovery profiles or genuine trace workloads before changing ordering. Do not disable existing faster planning paths simply to manufacture cache traffic. Exact candidate and profile code, initial native corpus, and separate receipts are preserved. Compile owner engine + common tests for native isolated and plan tests; the profiling variant additionally uses the supplied profile test source in place of normal plan test. Set ZEROS3_IDX115_ROOT and optionally ZEROS3_IDX115_FAMILIES=96/300. No cumulative work.

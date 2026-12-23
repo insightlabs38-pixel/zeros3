@@ -1,0 +1,91 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -113080,19 +113080,45 @@
+ // authIdxCache keeps the single-base anchor indexes of the most recently used bases within a byte budget: a base
+ // is a candidate for several later targets and is indexed once, not once per target.
+ type authIdxCache struct {
+-	gets   atomic.Int64 // DF43: lookups (tests count the planning indexes base-major trials avoid)
+-	mu     sync.Mutex
+-	budget int64
+-	used   int64
+-	m      map[[32]byte]*authIdxEnt
+-	order  [][32]byte // oldest first
++	gets        atomic.Int64 // DF43: lookups (tests count the planning indexes base-major trials avoid)
++	mu          sync.Mutex
++	budget      int64
++	used        int64
++	m           map[[32]byte]*authIdxEnt
++	first, last *authIdxEnt // admitted entries, oldest to newest
+ }
+ 
+ type authIdxEnt struct {
+-	once sync.Once
+-	x    *dwDcoreIndex
+-	err  error
+-	cost int64
++	once       sync.Once
++	x          *dwDcoreIndex
++	err        error
++	cost       int64
++	key        [32]byte
++	prev, next *authIdxEnt
++}
++
++// Only retained entries are linked. The caller holds the cache mutex.
++func (c *authIdxCache) unlink(e *authIdxEnt) {
++	if e.prev != nil {
++		e.prev.next = e.next
++	} else {
++		c.first = e.next
++	}
++	if e.next != nil {
++		e.next.prev = e.prev
++	} else {
++		c.last = e.prev
++	}
++	e.prev, e.next = nil, nil
++}
++func (c *authIdxCache) newest(e *authIdxEnt) {
++	e.prev = c.last
++	if c.last != nil {
++		c.last.next = e
++	} else {
++		c.first = e
++	}
++	c.last = e
+ }
+ 
+ const authIdxCacheBytes = 48 << 20
+@@ -113103,10 +113129,11 @@
+ 	c.mu.Lock()
+ 	e := c.m[sha]
+ 	if e == nil {
+-		e = &authIdxEnt{}
++		e = &authIdxEnt{key: sha}
+ 		c.m[sha] = e
+-	} else if i := slices.Index(c.order, sha); i >= 0 { // a hit is the most recently used
+-		c.order = append(slices.Delete(c.order, i, i+1), sha)
++	} else if e != c.last && (e.prev != nil || c.first == e) { // retained hit, not an in-flight index
++		c.unlink(e)
++		c.newest(e)
+ 	}
+ 	c.mu.Unlock()
+ 	e.once.Do(func() {
+@@ -113124,12 +113151,12 @@
+ 			return
+ 		}
+ 		for c.used+e.cost > c.budget {
+-			old := c.order[0]
+-			c.order = c.order[1:]
+-			c.used -= c.m[old].cost
+-			delete(c.m, old)
++			old := c.first
++			c.unlink(old)
++			c.used -= old.cost
++			delete(c.m, old.key)
+ 		}
+-		c.order = append(c.order, sha)
++		c.newest(e)
+ 		c.used += e.cost
+ 	})
+ 	return e.x, e.err

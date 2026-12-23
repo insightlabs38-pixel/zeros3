@@ -1,0 +1,17 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -113105,9 +113105,11 @@
+ 	if e == nil {
+ 		e = &authIdxEnt{}
+ 		c.m[sha] = e
+-	} else if i := slices.Index(c.order, sha); i >= 0 { // a hit is the most recently used
+-		c.order = append(slices.Delete(c.order, i, i+1), sha)
+-	}
++	} else if len(c.order) == 0 || c.order[len(c.order)-1] != sha {
++		if i := slices.Index(c.order, sha); i >= 0 { // a hit becomes the most recently used
++			c.order = append(slices.Delete(c.order, i, i+1), sha)
++		}
++	} // the newest retained entry already has the desired position
+ 	c.mu.Unlock()
+ 	e.once.Do(func() {
+ 		x, err := dwDcoreBuildIndex([][]byte{b}, p)

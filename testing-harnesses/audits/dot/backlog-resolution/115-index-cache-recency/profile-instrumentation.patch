@@ -1,0 +1,27 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -113102,11 +113102,23 @@
+ 	c.gets.Add(1)
+ 	c.mu.Lock()
+ 	e := c.m[sha]
++	if int64(len(c.order)) > idx115ObservedPeak.Load() {
++		for old := idx115ObservedPeak.Load(); int64(len(c.order)) > old && !idx115ObservedPeak.CompareAndSwap(old, int64(len(c.order))); old = idx115ObservedPeak.Load() {
++		}
++	}
+ 	if e == nil {
++		idx115ObservedMisses.Add(1)
+ 		e = &authIdxEnt{}
+ 		c.m[sha] = e
+-	} else if i := slices.Index(c.order, sha); i >= 0 { // a hit is the most recently used
++	} else if i := slices.Index(c.order, sha); i >= 0 {
++		idx115ObservedHits.Add(1)
++		idx115ObservedScanned.Add(int64(i + 1))
++		if i == len(c.order)-1 {
++			idx115ObservedMRU.Add(1)
++		}
+ 		c.order = append(slices.Delete(c.order, i, i+1), sha)
++	} else {
++		idx115ObservedPending.Add(1)
+ 	}
+ 	c.mu.Unlock()
+ 	e.once.Do(func() {

@@ -1,0 +1,30 @@
+--- a/zeros3_p8_test.go
++++ b/zeros3_p8_test.go
+@@ -596,15 +596,24 @@
+ 			t.Fatal("cache budget omitted the retained source")
+ 		}
+ 	}
+-	if total != cache.used || total > cache.budget || len(cache.order) != len(cache.m) {
++	var prev *authIdxEnt
++	count := 0
++	for entry := cache.first; entry != nil; entry = entry.next {
++		count++
++		if count > len(cache.m) || entry.prev != prev || cache.m[entry.key] != entry {
++			t.Fatal("inconsistent cache recency links")
++		}
++		prev = entry
++	}
++	if total != cache.used || total > cache.budget || count != len(cache.m) || prev != cache.last {
+ 		t.Fatalf("inconsistent cache accounting: computed=%d used=%d budget=%d order=%d map=%d",
+-			total, cache.used, cache.budget, len(cache.order), len(cache.m))
++			total, cache.used, cache.budget, count, len(cache.m))
+ 	}
+ 	oversize := &authIdxCache{budget: 1, m: make(map[[32]byte]*authIdxEnt)}
+ 	if x, err := oversize.get(sha256.Sum256(inputs[0]), inputs[0], dwDcoreDefaultParams()); err != nil || x == nil {
+ 		t.Fatalf("oversize entry did not produce a usable index: %v", err)
+ 	}
+-	if oversize.used != 0 || len(oversize.m) != 0 || len(oversize.order) != 0 {
++	if oversize.used != 0 || len(oversize.m) != 0 || oversize.first != nil || oversize.last != nil {
+ 		t.Fatal("oversize entry was retained")
+ 	}
+ }
