@@ -1,0 +1,65 @@
+# Consecutive versions as the engine's windowed deltas (edit), and the same matches as columns (code/zeros3_df154screen_test.go). First 14 (mdnbcd 24) versions; bytes
+botocore-tar n 14 size 151664640 root 18653028 chain 2417154 columns alone 1106083 by window 1479458 (150 windows, largest 216931) star mean 218051
+names-json n 14 size 123555539 root 29516580 chain 1009348 columns alone 424505 by window 448613 (120 windows, largest 56065) star mean 136690
+sid-packages n 14 size 65001627 root 14614806 chain 1149181 columns alone 774023 by window 804338 (63 windows, largest 98060) star mean 237595
+mdnbcd-json n 24 size 19652105 chain 415963 columns alone 252441 by window 271598 (21 windows, largest 146137) star mean 66299
+
+# Six edits per family cut into windows of W KiB of decoded columns, D KiB dictionary of what recurs between windows (zeros3_df154wins_test.go); W9999: no windows
+botocore-tar 6 edits
+ W8 D0: 690467; W8 D8: 665843; W8 D32: 654607;
+ W16 D0: 643014; W16 D8: 630061; W16 D32: 625273;
+ W32 D0: 603533; W32 D8: 597752; W32 D32: 599909;
+ W64 D0: 569612; W64 D8: 569896; W64 D32: 577918;
+ W9999 D0: 526399; W9999 D8: 533394; W9999 D32: 550899;
+ dictionary bytes 172642
+mdnbcd-json 6 edits
+ W8 D0: 39748; W8 D8: 39497; W8 D32: 39497;
+ W16 D0: 37697; W16 D8: 37691; W16 D32: 37691;
+ W32 D0: 37151; W32 D8: 37275; W32 D32: 37275;
+ W64 D0: 37151; W64 D8: 37275; W64 D32: 37275;
+ W9999 D0: 37151; W9999 D8: 37275; W9999 D32: 37275;
+ dictionary bytes 928
+names-json 6 edits
+ W8 D0: 208608; W8 D8: 207392; W8 D32: 207392;
+ W16 D0: 202561; W16 D8: 202331; W16 D32: 202331;
+ W32 D0: 197987; W32 D8: 198175; W32 D32: 198175;
+ W64 D0: 194895; W64 D8: 195359; W64 D32: 195359;
+ W9999 D0: 193265; W9999 D8: 193888; W9999 D32: 193888;
+ dictionary bytes 4690
+sid-packages 6 edits
+ W8 D0: 324581; W8 D8: 323234; W8 D32: 323234;
+ W16 D0: 315504; W16 D8: 315005; W16 D32: 315005;
+ W32 D0: 308665; W32 D8: 308546; W32 D32: 308546;
+ W64 D0: 304192; W64 D8: 304273; W64 D32: 304273;
+ W9999 D0: 299166; W9999 D8: 299627; W9999 D32: 299627;
+ dictionary bytes 3648
+
+# Eight consecutive edits composed; copies shorter than the cut that leave the diagonal by more than 64 KiB become literals (zeros3_df154cut_test.go)
+botocore-tar cut 0: 1067866 bytes, 128.3 blocks per MiB
+botocore-tar cut 32: 1067866 bytes, 128.3 blocks per MiB
+botocore-tar cut 48: 1140661 bytes, 77.8 blocks per MiB
+botocore-tar cut 64: 1169235 bytes, 51.8 blocks per MiB
+botocore-tar cut 96: 1206961 bytes, 31.6 blocks per MiB
+botocore-tar cut 128: 1225708 bytes, 26.4 blocks per MiB
+botocore-tar cut 256: 1260562 bytes, 22.2 blocks per MiB
+mdnbcd-json cut 0: 62355 bytes, 83.8 blocks per MiB
+mdnbcd-json cut 32: 62355 bytes, 83.8 blocks per MiB
+mdnbcd-json cut 48: 68219 bytes, 68.3 blocks per MiB
+mdnbcd-json cut 64: 71578 bytes, 59.4 blocks per MiB
+mdnbcd-json cut 96: 78100 bytes, 42.7 blocks per MiB
+mdnbcd-json cut 128: 86087 bytes, 31.6 blocks per MiB
+mdnbcd-json cut 256: 96575 bytes, 21.7 blocks per MiB
+names-json cut 0: 280857 bytes, 17.9 blocks per MiB
+names-json cut 32: 280857 bytes, 17.9 blocks per MiB
+names-json cut 48: 280659 bytes, 17.0 blocks per MiB
+names-json cut 64: 280698 bytes, 17.0 blocks per MiB
+names-json cut 96: 281074 bytes, 16.9 blocks per MiB
+names-json cut 128: 281074 bytes, 16.9 blocks per MiB
+names-json cut 256: 281074 bytes, 16.9 blocks per MiB
+sid-packages cut 0: 453380 bytes, 62.5 blocks per MiB
+sid-packages cut 32: 453380 bytes, 62.5 blocks per MiB
+sid-packages cut 48: 474300 bytes, 39.5 blocks per MiB
+sid-packages cut 64: 486801 bytes, 31.3 blocks per MiB
+sid-packages cut 96: 499258 bytes, 24.2 blocks per MiB
+sid-packages cut 128: 509488 bytes, 19.0 blocks per MiB
+sid-packages cut 256: 514040 bytes, 17.3 blocks per MiB

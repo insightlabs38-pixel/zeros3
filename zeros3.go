@@ -99,77 +99,78 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      658    Content-defined chunking (CDC)
-//      935    Content-addressed chunk storage (CAS)
-//     3088    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11931    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    13256    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    14308    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    15449    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18827    Small-object segments (inline manifests, store level 11)
-//    20555    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    21329    Manifests (immutable, JSON)
-//    22285    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    23858    Visibility journal (append-only, checksummed)
-//    26455    Store: format, namespace, and object CRUD
-//    27379    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    30289    Sealed journal history: compressed segments behind the durable log (DF40)
-//    31826    Folded journal history: runs of what a range still means (DF144)
-//    35907    Version history/restore, history pruning, ListObjectsV2
-//    36734    SigV4 authentication (header and presigned-URL)
-//    38009    Request payload checksums and S3-shaped XML error/response types
-//    38734    HTTP routing and S3 operation handlers
-//    39633    Conditional operations (PUT/GET/HEAD preconditions)
-//    39853    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    41014    Durable operation receipts (DF146)
-//    43217    CopyObject
-//    43530    Multipart upload
-//    45546    Stats and reachability scanning
-//    50362    Verify
-//    51246    Store locking and safe offline GC
-//    51596    Offline compaction (`zeros3 compact`)
-//    53371    Pack reclamation and repacking (`zeros3 repack`)
-//    55735    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    56195    Online maintenance: epochs, pins, live GC and repack (B4)
-//    60851    Optimization scheduling: dirty families, bounded slices (DF27)
-//    61510    Physical tiers: status and pack movement (`zeros3 tier`)
-//    62422    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    63689    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    68159    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    71478    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    72683    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    73683    Delta sync client, credentials, and parallel transfer
-//    78513    Bulk logical-chunk transport (v2)
-//    79454    Recursive directory sync
-//    80419    Remote replication (`zeros3 replicate`)
-//    81801    Peer-assisted corruption repair (`zeros3 repair`)
-//    82787    Namespace (prefix/bucket) replication
-//    85718    Copy-on-write namespace fork (`zeros3 fork`)
-//    85926    Snapshots and restore
-//    88615    Structural diff and inspect (introspection)
-//    89183    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//    89883    Bundles read in place, tar streams, online export (DF151)
-//    93464    Portable snapshot bundles (`zeros3 bundle`)
-//    95427    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    96307    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   116395    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   130501    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   139087    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   140184    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   141323    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   142760    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   143997    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   145452    Verified decoded-window cache (B9)
-//   148225    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   149570    Windowed and estimated similarity deltas (extracted dcore)
-//   152250    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   160437    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   166709    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   168930    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   173607    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   175927    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   180674    CLI dispatch, HTTP server/startup, and main
-//   201362    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      659    Content-defined chunking (CDC)
+//      936    Content-addressed chunk storage (CAS)
+//     3089    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    11932    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    13257    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    14309    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    15450    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18828    Small-object segments (inline manifests, store level 11)
+//    20556    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    21330    Manifests (immutable, JSON)
+//    22286    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    23859    Visibility journal (append-only, checksummed)
+//    26456    Store: format, namespace, and object CRUD
+//    27380    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    30290    Sealed journal history: compressed segments behind the durable log (DF40)
+//    31827    Folded journal history: runs of what a range still means (DF144)
+//    35908    Version history/restore, history pruning, ListObjectsV2
+//    36735    SigV4 authentication (header and presigned-URL)
+//    38010    Request payload checksums and S3-shaped XML error/response types
+//    38735    HTTP routing and S3 operation handlers
+//    39634    Conditional operations (PUT/GET/HEAD preconditions)
+//    39854    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    41015    Durable operation receipts (DF146)
+//    43218    CopyObject
+//    43531    Multipart upload
+//    45547    Stats and reachability scanning
+//    50363    Verify
+//    51247    Store locking and safe offline GC
+//    51597    Offline compaction (`zeros3 compact`)
+//    53372    Pack reclamation and repacking (`zeros3 repack`)
+//    55736    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    56196    Online maintenance: epochs, pins, live GC and repack (B4)
+//    60852    Optimization scheduling: dirty families, bounded slices (DF27)
+//    61511    Physical tiers: status and pack movement (`zeros3 tier`)
+//    62423    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    63690    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    68160    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    71479    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    72684    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    73684    Delta sync client, credentials, and parallel transfer
+//    78514    Bulk logical-chunk transport (v2)
+//    79455    Recursive directory sync
+//    80420    Remote replication (`zeros3 replicate`)
+//    81802    Peer-assisted corruption repair (`zeros3 repair`)
+//    82788    Namespace (prefix/bucket) replication
+//    85719    Copy-on-write namespace fork (`zeros3 fork`)
+//    85927    Snapshots and restore
+//    88616    Structural diff and inspect (introspection)
+//    89184    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//    89884    Bundles read in place, tar streams, online export (DF151)
+//    93465    Portable snapshot bundles (`zeros3 bundle`)
+//    95428    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    96308    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   116396    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   130518    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   139152    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   140245    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   141351    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   142490    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   143927    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   145164    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   146619    Verified decoded-window cache (B9)
+//   149392    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   150737    Windowed and estimated similarity deltas (extracted dcore)
+//   153426    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   161617    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   167889    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   170110    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   174787    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   177107    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   181854    CLI dispatch, HTTP server/startup, and main
+//   202542    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -137300,14 +137301,14 @@ var rgProducerSums = map[byte]string{
 	'E': "8775707594f3334bc6d9d59f9d2f78ec2c3b04f5dd48d8afcee8a655ea71ff45",
 	'F': "",
 	'H': "9829d82c6f0de33fc4c6163f5c19949f1c167bc8b7552b28825b0a99c07c630b",
-	'J': "663dfb863afb9405e715aa2b799f0f05185405e455077e901450201cfddcd47f",
+	'J': "fc924c94dfc79593c4a155fee6de5ad17fa7bd890af3acc62058c76c26ce8fe5",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "a04ee90d596b1e3fc7602fd75a0521154dac83ae2c3578d6a2ddfe0b70f03b79",
-	'P': "a04ee90d596b1e3fc7602fd75a0521154dac83ae2c3578d6a2ddfe0b70f03b79",
+	'O': "fc924c94dfc79593c4a155fee6de5ad17fa7bd890af3acc62058c76c26ce8fe5",
+	'P': "fc924c94dfc79593c4a155fee6de5ad17fa7bd890af3acc62058c76c26ce8fe5",
 	'R': "548b1393e10f48ebfb3401f3147f45746bb5950fd1126dcd6b81784e8f1238e1",
-	'S': "ab67fc4e9a555f955d8dd8cebc5ae8540ff2e06f6557d956d5da57171125c6c4",
+	'S': "87748743bd4380bb63b464abdf36fb44ccd19b8cff4dcd7ef582941c685ea9e0",
 	'Z': "",
 }
 
@@ -137317,7 +137318,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "9abb43b181d30ba99a6df37f88751bb5928866ff5944096f8fafc4484367249a"
+const rgProducerSource = "22f81f316d3b81e6f32e8a99932ef51099409d444785d08c65c94b96a8114781"
 
 // END rgProducerSource
 
@@ -140729,15 +140730,41 @@ func (c *authCtx) composedBody(rec *authRecord, blob *pieceSeq, frames deltaFram
 	if int(rec.Depth) < int(brec.Depth)+1 {
 		return nil, fmt.Errorf("%w: recorded depth %d below the base's %d", errAuthCorrupt, rec.Depth, int(brec.Depth)+1)
 	}
+	hdr := xdHeader{size: rec.Size, sha: rec.SHA, bases: rec.Bases, frames: composedFrames(rec.Size)}
+	return &authDeltaBody{c: c, rec: rec, hdr: hdr, blob: blob, frames: map[int]*xdProg{}, bases: []authBody{b}, joint: frames}, nil
+}
+
+// composedFrames cuts a content of size bytes into the frames it is composed in. The last few lists are kept, read-only: at 32 KiB a frame, making
+// one for every warm read of a large content cost more than the read.
+func composedFrames(size int64) []xdFrame {
+	c := &hsFrameLists
+	c.Lock()
+	defer c.Unlock()
+	for _, f := range c.l {
+		if l := f[len(f)-1]; l.tpos+l.span == size {
+			return f
+		}
+	}
 	span := int64(jhFrameSpan)
-	for rec.Size/span >= hsMaxFrames {
+	for size/span >= hsMaxFrames {
 		span *= 2
 	}
-	hdr := xdHeader{size: rec.Size, sha: rec.SHA, bases: rec.Bases}
-	for at := int64(0); at < rec.Size; at += span {
-		hdr.frames = append(hdr.frames, xdFrame{tpos: at, span: min(span, rec.Size-at)})
+	f := make([]xdFrame, 0, (size+span-1)/span)
+	for at := int64(0); at < size; at += span {
+		f = append(f, xdFrame{tpos: at, span: min(span, size-at)})
 	}
-	return &authDeltaBody{c: c, rec: rec, hdr: hdr, blob: blob, frames: map[int]*xdProg{}, bases: []authBody{b}, joint: frames}, nil
+	if size >= hsPlanMin && len(f) <= hsMaxFrames/4 {
+		if len(c.l) == 8 {
+			c.l = slices.Delete(c.l, 0, 1)
+		}
+		c.l = append(c.l, f)
+	}
+	return f
+}
+
+var hsFrameLists struct {
+	sync.Mutex
+	l [][]xdFrame
 }
 
 // deltaFrames composes the frames of a delta record.

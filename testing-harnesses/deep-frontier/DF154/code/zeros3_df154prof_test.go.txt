@@ -31,8 +31,10 @@ func TestDF154Prof(t *testing.T) {
 		t0 := time.Now()
 		k := 0
 		for ; time.Since(t0) < 5*time.Second; k++ {
-			s.purgeReadCaches()
-			off := r.Int64N(lm.man.TotalLength - n)
+			if os.Getenv("DF154_WARM") == "" {
+				s.purgeReadCaches()
+			}
+			off := r.Int64N(lm.man.TotalLength-n) / (1 << 20) * (1 << 14) % (lm.man.TotalLength - n) // warm: a few hot places
 			rd := s.openObjectReader(lm.man, byteRange{off, off + n - 1})
 			for {
 				if _, err := rd.next(); err == io.EOF {
