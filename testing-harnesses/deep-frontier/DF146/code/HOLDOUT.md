@@ -20,7 +20,7 @@ and acknowledgement times are not beyond the A/A spread by more than 5%. Differe
 
 ## Second set, written after the first run and before fetching
 
-The first run failed the CPU rule in one arm: overwriting one object with IDs (`latest-op`) cost 72 to 88% more server CPU,
+The first run failed the CPU rule in one arm: overwriting one object with IDs (`latest-op`) cost 76 to 88% more server CPU (medians per batch size),
 because a new ID read every retained version of the key. The engine then got a derived index of the receipts per key. The
 first set prompted that change, so it is confirmed on new streams, with the same arms, batches, rounds and rules:
 

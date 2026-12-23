@@ -1,0 +1,9 @@
+# code/lookup_test.go.txt, in process, one run
+0 later versions: hit on the oldest min 868ns mean 1.607µs; new ID min 975ns mean 2.291µs
+100 later versions: hit on the oldest min 2.78µs mean 9.576µs; new ID min 1.378µs mean 8.711µs
+1000 later versions: hit on the oldest min 10.183µs mean 14.177µs; new ID min 1.027µs mean 1.183µs
+10000 later versions: hit on the oldest min 100.583µs mean 158.797µs; new ID min 1.544µs mean 2.334µs
+20000 appends in 15.757297529s
+superseded, in memory: min 1.802µs mean 3.318µs
+first question after a restart: journal 4360111 bytes, 53.27104ms, found true known true, scans 1
+second: min 1.529µs mean 1.985µs; scans 1; 19999 roots held

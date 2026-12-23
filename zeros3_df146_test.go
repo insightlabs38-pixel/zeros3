@@ -500,11 +500,17 @@ func TestDF146LongHistory(t *testing.T) {
 		}
 	}
 	replays()
+	hidden := newUUIDv7()
+	l.want("before the prune", l.op(hidden, "PUT", "k", []byte("hidden"), nil), 200, operationApplied)
 	rows, _ := l.srv.store.histFind("b", "k")
 	l.srv.store.maintPruneHistory(0)
 	if left, _ := l.srv.store.histFind("b", "k"); len(left) >= len(rows) || len(left) < receiptTailsMin {
 		t.Fatalf("prune left %d of %d versions", len(left), len(rows))
 	}
+	for i := range 2 * receiptTailsMin { // longer again than when the index last looked
+		l.must("PUT", "k", fmt.Append(nil, "more ", i), nil)
+	}
+	l.want("archived since", l.op(hidden, "PUT", "k", []byte("hidden"), nil), 200, operationReplayed)
 	replays()
 	fresh := newUUIDv7()
 	l.want("a new one", l.op(fresh, "PUT", "k", []byte("fresh"), nil), 200, operationApplied)
