@@ -1,0 +1,9 @@
+=== RUN   TestQuantile83
+    quantile_test.go:39: targeted=318434 SHA256=f1e0ef3921ba9b6ce781ce2be2f3dde259b6cf3b31c087d3a7787ccac92fb9b8 two-symmetry calls wall=9.528695ms
+    quantile_test.go:51: counter=1000000 SHA256=692578a381b136ce31c63a257476f39f7089bc4de33fa837e6152fc71901e51c wall=22.578512ms
+--- PASS: TestQuantile83 (0.03s)
+=== RUN   TestQuantile83Seek
+    quantile_test.go:74: 72 independent full-range counter and wraparound offsets exact
+--- PASS: TestQuantile83Seek (0.00s)
+PASS
+ok  	q24-study	0.037s

@@ -151,3 +151,5 @@
 - Independent 081 [native batch receipt economics](backlog-resolution/081-native-batch-receipt-economics/README.md) held DF126-I2: eight exact native signed fork/restore cohorts and deep verify, 512 outcomes prefix-compressed ~6.2–6.5KB versus ~50KB native JSON; explicit atomicity/retention research plan with primary references. No journal or cumulative work. Accepted count unchanged.
 
 - Independent 082 [source bundle economics](backlog-resolution/082-actual-source-bundle-economics/README.md) held DF133/F43: actual 64MiB generated source exports 67.19MB stock exact bundle; tiny native representation 699B but new declaration differs in immutable manifest ID. Both verified native; exact closure bundle design remains future. No engine or cumulative change.
+
+- Independent 083 [seekable fixed-point producer quantile](backlog-resolution/083-seekable-fixed-quantile/README.md) held DF133-I4 research: 12.5KB frozen dyadic table, exact Go/Python 318k targeted and 1M counter outputs, full-width random access and numerical approximation evidence. No native format change, no cumulative work; 43 accepted patches plus producer library unchanged.
