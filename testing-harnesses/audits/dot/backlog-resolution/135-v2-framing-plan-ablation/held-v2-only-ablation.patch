@@ -1,0 +1,113 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -114580,11 +114580,15 @@
+ }
+ 
+ // authStagedChunkPrice uses the same policy for every candidate constructor.
++// Experimental v2-only end-state pricing ablation; not a production
++// mixed-format policy. Existing staging/reservation upper bounds unchanged.
++const packRecordPriceBytes = packRecordBytesMin
++
+ func authStagedChunkPrice(data []byte, current bool) int64 {
+ 	if current {
+-		return int64(len(data)) + packRecordBytes
++		return int64(len(data)) + packRecordPriceBytes
+ 	}
+-	return packPriceLen(data) + packRecordBytes
++	return packPriceLen(data) + packRecordPriceBytes
+ }
+ 
+ // physChunk prices a chunk under the selected pack policy, including its
+@@ -114606,7 +114610,7 @@
+ 	} else if !current {
+ 		n = s.contentPrice(sum, n)
+ 	}
+-	memo[sum] = n + packRecordBytes
++	memo[sum] = n + packRecordPriceBytes
+ 	return memo[sum]
+ }
+ 
+@@ -116031,7 +116035,7 @@
+ 		}
+ 		if refs <= 0 {
+ 			data, _ := comp.encode(piece)
+-			added += int64(len(data)) + packRecordBytes
++			added += int64(len(data)) + packRecordPriceBytes
+ 		}
+ 	}
+ 	body, err := rec.marshal()
+@@ -116097,7 +116101,7 @@
+ 			continue
+ 		}
+ 		if loc, ok := m.s.packLookup(piece.SHA); ok && int64(loc.logical) == piece.Len {
+-			added += int64(loc.stored) + packRecordBytes
++			added += int64(loc.stored) + packRecordPriceBytes
+ 			continue
+ 		}
+ 		price := round(piece.Len)
+@@ -121622,7 +121626,7 @@
+ 	id := int32(len(g.cphys))
+ 	g.cid[sha] = id
+ 	g.csha = append(g.csha, sha)
+-	raw := phys-packRecordBytes >= logical*15/16
++	raw := phys-packRecordPriceBytes >= logical*15/16
+ 	if g.pol.JointPlacement {
+ 		_, packed := g.s.packLookup(sha)
+ 		g.cpacked = append(g.cpacked, packed)
+@@ -122970,9 +122974,9 @@
+ 				case len(o.pieces) < len(prices) && prices[len(o.pieces)] >= 0:
+ 					phys = prices[len(o.pieces)] // DF24: the same price, from the plan cache or computed for it
+ 				case data != nil && off+p.Len <= int64(len(data)):
+-					phys = packPriceLen(data[off:off+p.Len]) + packRecordBytes
++					phys = packPriceLen(data[off:off+p.Len]) + packRecordPriceBytes
+ 				default:
+-					phys = p.Len + packRecordBytes
++					phys = p.Len + packRecordPriceBytes
+ 				}
+ 				o.write += phys
+ 			}
+@@ -123409,7 +123413,7 @@
+ 	}
+ 	price := func(k int) int64 {
+ 		data, _ := comp.encode(blob[ends[k]-int(ps[k].Len) : ends[k]])
+-		return int64(float64(len(data))*keeps) + packRecordBytes
++		return int64(float64(len(data))*keeps) + packRecordPriceBytes
+ 	}
+ 	if err := g.deltaShell(nd, o, ps, price); err != nil {
+ 		return nil, err
+@@ -124112,7 +124116,7 @@
+ 		n := int64(len(data))
+ 		component, known := g.cid[id]
+ 		if !known {
+-			component = g.comp(id, n, packPriceLen(data)+packRecordBytes)
++			component = g.comp(id, n, packPriceLen(data)+packRecordPriceBytes)
+ 		}
+ 		o.comps = append(o.comps, component)
+ 		if nGot, err := g.s.casStat(id); err != nil || nGot != n {
+@@ -125614,7 +125618,7 @@
+ 		}
+ 		ps[i] = authPiece{[32]byte(h.Sum(nil)), size*(i+1)/k - size*i/k}
+ 	}
+-	if err := g.deltaShell(nd, o, ps, func(i int) int64 { return ps[i].Len + packRecordBytes }); err != nil {
++	if err := g.deltaShell(nd, o, ps, func(i int) int64 { return ps[i].Len + packRecordPriceBytes }); err != nil {
+ 		return err
+ 	}
+ 	g.layoutLinear(o, nd.size)
+@@ -128566,7 +128570,7 @@
+ 		sum, err := decodeHexSHA256(c.SHA256)
+ 		if _, held := g.cid[sum]; err == nil && !held && off+c.Length <= int64(len(data)) {
+ 			if n, err := g.s.casStat(sum); err != nil || n != c.Length {
+-				out[k] = packPriceLen(data[off:off+c.Length]) + packRecordBytes
++				out[k] = packPriceLen(data[off:off+c.Length]) + packRecordPriceBytes
+ 			}
+ 		}
+ 		off += c.Length
+@@ -130583,7 +130587,7 @@
+ 			continue
+ 		}
+ 		o := &rgOpt{kind: rgDelta, label: "joint", joint: j, bases: []int32{bases[h.pathBase(i)]}, sum: sum}
+-		if err := g.deltaShell(nd, o, ps, func(k int) int64 { return ps[k].Len + packRecordBytes }); err != nil {
++		if err := g.deltaShell(nd, o, ps, func(k int) int64 { return ps[k].Len + packRecordPriceBytes }); err != nil {
+ 			return nil, err
+ 		}
+ 		o.write = o.meta + (o.write-o.meta)/int64(len(in)) // the block is written once

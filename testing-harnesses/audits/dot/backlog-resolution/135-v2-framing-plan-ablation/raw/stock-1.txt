@@ -1,0 +1,9 @@
+=== RUN   TestBacklogPrice135
+=== RUN   TestBacklogPrice135/actual-cldr-versions
+    zeros3_backlog_price135_test.go:212: objects=156 nodes=156 options=1088 applied=154 plan_price=79350 plan=a93606b6d64d33bf353834a1a4d4a16ea7a8e85619bbde42a901a2376981fd2a retainedSHA=f0ca242c49783f6a4b607a5e16e7fc40da4e2d4f6b7021700bb011e1993bd184 bodySHA=e2dabb58f767c67d635d186b26df0e0e1087ea8914aa28617920b10a5ebec7a2 pin=2 delta=154 logical=1406618->521911 allocated=1429504->557056 planCPU=754.962ms planWall=588.465614ms settleCPU=28.016ms settleWall=18.986252ms
+=== RUN   TestBacklogPrice135/actual-source-chunks
+    zeros3_backlog_price135_test.go:213: objects=192 nodes=181 options=714 applied=154 plan_price=206455 plan=80bc3d643502d0e7153f4ae248d01cf9b80ac173f2eb268dff45e8840f792edd retainedSHA=f5012684ca1817e616bd26ed4c82b86134311ce970a269e4767c94b8366c305a bodySHA=9d89a5c686d6c39b1979b69a9ad48ace6170a506e9c391830e153035a1f576c1 pin=20 delta=157 logical=837171->639944 allocated=860160->724992 planCPU=450.697ms planWall=372.675226ms settleCPU=34.164ms settleWall=25.765631ms
+--- PASS: TestBacklogPrice135 (1.18s)
+    --- PASS: TestBacklogPrice135/actual-cldr-versions (0.69s)
+    --- PASS: TestBacklogPrice135/actual-source-chunks (0.49s)
+PASS
