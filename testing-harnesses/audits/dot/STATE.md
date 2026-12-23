@@ -369,3 +369,5 @@
 - Independent 191 [range-backed volume read economics](backlog-resolution/191-file-volume-range-read-cost/README.md) held conditional: real native source range+overlay exact, sequential warm faster but higher allocation and random geometry amplification. Future adaptive materialization/direct-read proof required. 65 accepted count unchanged. No cumulative.
 
 - Independent 187 [volume-map tier remote qualification and compatibility successor](backlog-resolution/187-volume-map-tier-remote-qualification/README.md) accepted replaces177: normal native verified offload preserves same default multi-pack prune cohort; actual shaped cold extent map six GETs→zero, 51.6→1.2ms at16MiB target. Tiny target data fragmentation tradeoff; exact payload/deep and focused remote race, local graph/identity/replay pass. 65 accepted native count unchanged. No cumulative.
+
+- Independent 189 [volume map cache shared lock](backlog-resolution/189-volume-map-cache-shared-read/README.md) held; actual native concurrent read results mixed and single/hole negative, exact all and independent replay. 65 accepted count unchanged. No cumulative.
