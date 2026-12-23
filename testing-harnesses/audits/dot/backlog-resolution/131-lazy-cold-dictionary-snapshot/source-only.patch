@@ -1,0 +1,63 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12560,9 +12560,8 @@
+ 
+ func newLZRCEncoder() *lzrcEncoder {
+ 	e := &lzrcEncoder{Depth: 16, Nice: 48}
+-	for i := range e.dictHeads {
+-		e.dictHeads[i] = make([]int32, lzrcHashLen)
+-	}
++	// No dictionary means stale heads resolve to zero; only a real
++	// dictionary needs a separate immutable three-table snapshot.
+ 	e.head2, e.head3, e.head4 = make([]int32, lzrcHashLen), make([]int32, lzrcHashLen), make([]int32, lzrcHashLen)
+ 	e.reset()
+ 	return e
+@@ -12592,9 +12591,16 @@
+ 	for i := 0; i+4 <= len(dict); i++ {
+ 		e.insert(i)
+ 	}
+-	copy(e.dictHeads[0], e.head2)
+-	copy(e.dictHeads[1], e.head3)
+-	copy(e.dictHeads[2], e.head4)
++	if e.dict > 0 {
++		for i := range e.dictHeads {
++			if e.dictHeads[i] == nil {
++				e.dictHeads[i] = make([]int32, lzrcHashLen)
++			}
++		}
++		copy(e.dictHeads[0], e.head2)
++		copy(e.dictHeads[1], e.head3)
++		copy(e.dictHeads[2], e.head4)
++	}
+ }
+ 
+ func (e *lzrcEncoder) reset() {
+@@ -12611,9 +12617,15 @@
+ func (e *lzrcEncoder) restore(n int) {
+ 	gen := int64(e.gen) + int64(len(e.win)-e.dict)
+ 	if gen+2*int64(e.dict+n+16) >= math.MaxInt32 {
+-		copy(e.head2, e.dictHeads[0])
+-		copy(e.head3, e.dictHeads[1])
+-		copy(e.head4, e.dictHeads[2])
++		if e.dict == 0 {
++			clear(e.head2)
++			clear(e.head3)
++			clear(e.head4)
++		} else {
++			copy(e.head2, e.dictHeads[0])
++			copy(e.head3, e.dictHeads[1])
++			copy(e.head4, e.dictHeads[2])
++		}
+ 		gen = 0
+ 	}
+ 	e.gen = int32(gen)
+@@ -12623,6 +12635,9 @@
+ func (e *lzrcEncoder) headPos(v int32, which int, slot uint32) int {
+ 	if v > int32(e.dict) {
+ 		if v <= e.gen+int32(e.dict) {
++			if e.dict == 0 {
++				return 0
++			}
+ 			return int(e.dictHeads[which][slot])
+ 		}
+ 		v -= e.gen

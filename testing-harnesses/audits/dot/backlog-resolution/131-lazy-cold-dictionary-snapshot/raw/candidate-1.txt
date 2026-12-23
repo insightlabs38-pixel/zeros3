@@ -1,0 +1,22 @@
+=== RUN   TestBacklogLZRC131
+=== RUN   TestBacklogLZRC131/real-json
+    zeros3_backlog_lzrc131_test.go:84: fresh_no_dict records=6 bytes=31628 raw=0 output=caf1f6ce402fa2e701f4a8315a459b28cd695318124a7350748e14718c80d4d2 alloc=10584976 allocations=174 CPU=65.707ms wall=64.876161ms
+    zeros3_backlog_lzrc131_test.go:115: transition_and_rollover output=f78132ca651743bd3941e23897ba6211b98dd423f5ba71207d0ebfceb7a1de51 exact=true
+=== RUN   TestBacklogLZRC131/real-source
+    zeros3_backlog_lzrc131_test.go:84: fresh_no_dict records=6 bytes=116687 raw=0 output=045f02efe7026ff9f3509dc691e6fea4728bb68d8697c55dccac239778b012f6 alloc=11050400 allocations=203 CPU=113.904ms wall=111.774976ms
+    zeros3_backlog_lzrc131_test.go:115: transition_and_rollover output=c57f77a5b1d387968f3f3f9b31c6c973f7a30f42cfe8e13d2e6867f5a0d9d0a2 exact=true
+=== RUN   TestBacklogLZRC131/scientific
+    zeros3_backlog_lzrc131_test.go:84: fresh_no_dict records=6 bytes=184242 raw=0 output=4141de392404f93a9b11af8a30ba47b9baaa6daa8876e60fecd053f999b43cd0 alloc=11545504 allocations=214 CPU=73.267ms wall=67.536469ms
+    zeros3_backlog_lzrc131_test.go:115: transition_and_rollover output=4faaa6fcc170a5c9062683d23c65ff3649cd46eef4c72844f709b6f6caeca489 exact=true
+=== RUN   TestBacklogLZRC131/compressed-wheel
+    zeros3_backlog_lzrc131_test.go:84: fresh_no_dict records=6 bytes=194249 raw=3 output=0b7565a6a52f2e0a364c1b906b7cdb088bcb8753ef1b809a1a626d4eff1d0a75 alloc=12133536 allocations=203 CPU=89.198ms wall=84.449328ms
+    zeros3_backlog_lzrc131_test.go:115: transition_and_rollover output=0ff05f2b39a2c82da0e3860ce2c1f3def249b73d4351567ac8786cd15425779c exact=true
+--- PASS: TestBacklogLZRC131 (1.10s)
+    --- PASS: TestBacklogLZRC131/real-json (0.27s)
+    --- PASS: TestBacklogLZRC131/real-source (0.36s)
+    --- PASS: TestBacklogLZRC131/scientific (0.20s)
+    --- PASS: TestBacklogLZRC131/compressed-wheel (0.27s)
+=== RUN   TestBacklogLZRC131ColdPack
+    zeros3_backlog_lzrc131_test.go:179: native cold=96 raw=0 native-dict=2 numeric=0 pack=259568 identity=f74cface2e10b46caa089fda3f131565a0e801aca936057e5ea97552f832147e CPU=1.658798s wall=1.360327941s
+--- PASS: TestBacklogLZRC131ColdPack (1.39s)
+PASS
