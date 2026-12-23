@@ -797,6 +797,36 @@ func TestDF156CrashCuts(t *testing.T) {
 	mustOK(t, s.Close())
 }
 
+// TestDF156DomainReplaced: with a new directory in place of a lost domain, the next generation has its full strength
+// again, also for the metadata that did not change: the new domain and any one other give the store back.
+func TestDF156DomainReplaced(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "S")
+	df156Rich(t, root)
+	racy := protMetaRacy
+	protMetaRacy = 0
+	defer func() { protMetaRacy = racy }()
+	doms := df156Init(t, root, 4, 2, 2)
+	df156Sync(t, root)
+	mustOK(t, os.RemoveAll(doms[1]))
+	doms[1] += "-new"
+	mustOK(t, protectInit(root, protInitOptions{K: 2, M: 2, Domains: doms, SharedDevice: true}))
+	rep := df156Sync(t, root)
+	if !rep.Meta.Published || rep.Uncovered+rep.Degraded+len(rep.Bad) != 0 {
+		t.Fatalf("%+v %+v", rep, rep.Meta)
+	}
+	src, err := OpenStoreShared(root)
+	mustOK(t, err)
+	want := df156State(t, src)
+	src.Close()
+	for _, other := range []int{0, 2, 3} {
+		dest, _ := df156Restore(t, []string{doms[1], doms[other]})
+		r, err := OpenStore(dest)
+		mustOK(t, err)
+		df156Same(t, fmt.Sprintf("the new domain and domain %d", other), want, df156State(t, r))
+		r.Close()
+	}
+}
+
 // TestDF156DamageAndRefusals: damaged roots and metadata columns within the class are read around, found by check and
 // written again by repair; beyond it a restore says what is missing and leaves nothing. Sets of two stores
 // need a name, a destination is never replaced, and a store before DF156 or beside a remote is told what it lacks.

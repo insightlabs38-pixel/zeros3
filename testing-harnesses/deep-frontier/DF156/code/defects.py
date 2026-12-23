@@ -22,13 +22,14 @@ D = [
     ("published from a damaged store", lambda: rep("if ok, err := complete(); err != nil || !ok {", "if ok, err := complete(); err != nil || !ok && false {"), P, 1),
     ("older generation pruned before the root is written", early_prune, C, 1),
     ("a root in some domains counts as published", lambda: rep("if base != nil && gens.copies == domains && ", "if base != nil && domains > 0 && "), C, 1),
-    ("pieces of merged packs named again", lambda: rep("			if n, ok := c.have[rows[i].sum]; !ok || n != rows[i].pack {\n				return false\n", "			if n, ok := c.have[rows[i].sum]; !ok && n > 1<<60 {\n				return false\n"), I, 1),
+    ("pieces of a pack that lacks a column are named again", lambda: rep("			if n, ok := c.have[rows[i].sum]; !ok || n != rows[i].pack {\n				return false\n", "			if n, ok := c.have[rows[i].sum]; !ok && n > 1<<60 {\n				return false\n"), "DomainReplaced", 1),
     ("packs without a set ignored", lambda: rep("				missing++\n				if present[id]", "				if present[id]").replace("				missing--\n", "", 1).replace("present[id], covered[id], shape[id] = true, true, g", "present[id], covered[id], shape[id] = true, true, g\n				_ = missing", 1), B, 3),
     ("a loose chunk is not checked against its name", lambda: rep("if h != nil && hex.EncodeToString(h.Sum(nil)) != name {", "if false {"), L, 1),
     ("a reused flush log is taken for the old one", lambda: rep(" || len(again) == volLogHeader &&\n			fmt.Sprintf(\"%016x\", binary.LittleEndian.Uint64(b[32:]))+volLogExt != filepath.Base(rel) {", " {"), "CutOrder", 1),
 ]
 try:
     for name, make, test, tries in D:
+        if len(sys.argv) > 2 and sys.argv[2] not in name: continue
         open(path, "w").write(make())
         b = subprocess.run(["go", "test", "-c", "-o", "defect.bin", "."], cwd=root, capture_output=True, text=True)
         if b.returncode:

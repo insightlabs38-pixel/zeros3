@@ -1,0 +1,9 @@
+CAUGHT by CutOrder (run 1): roots read after the cut
+CAUGHT by RetentionPinsSets (run 1): pins ignored at retirement
+CAUGHT by RetentionPinsSets (run 1): published from a damaged store
+CAUGHT by CrashCuts (run 1): older generation pruned before the root is written
+CAUGHT by CrashCuts (run 1): a root in some domains counts as published
+CAUGHT by GenerationBesideWriters (run 2): packs without a set ignored
+CAUGHT by LooseAndBodies (run 1): a loose chunk is not checked against its name
+CAUGHT by CutOrder (run 1): a reused flush log is taken for the old one
+CAUGHT by DomainReplaced (run 1): pieces of a pack that lacks a column are named again (first tried against IncrementalAndBounded, where it survived: harmless there; the test was added for it)
