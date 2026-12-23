@@ -90308,14 +90308,15 @@ func (b *bundleFile) index(off int64, chunks uint64, refs bool, foot string, n i
 type viewExtent struct{ off, n int64 }
 
 // tarSparse writes one file whose data are extents: a pax header with the GNU sparse 1.0 records, a member that
-// begins with the map, then the data. archive/tar reads this form but does not write it.
+// begins with the map, then the data. archive/tar reads this form but does not write it. An extent begins and,
+// but for one at the end of the file, ends on a 512-byte boundary: GNU tar unpacks extents by whole blocks.
 func tarSparse(tw *tar.Writer, w io.Writer, name string, size int64, mod time.Time, pax map[string]string, extents func(func(viewExtent) error) error, read func(p []byte, off int64) error) error {
 	line := func(b []byte, v int64) []byte { return append(strconv.AppendInt(b, v, 10), '\n') }
 	var rows, mapLen, data, end int64
 	var tmp [48]byte
 	err := extents(func(e viewExtent) error {
-		if e.n <= 0 || e.off < end || e.off > size-e.n {
-			return errors.New("tar: extents out of order")
+		if stop := e.off + e.n; e.n <= 0 || e.off < end || stop > size || e.off&511 != 0 || stop&511 != 0 && stop != size {
+			return errors.New("tar: extents out of order or not on block boundaries")
 		}
 		rows, data, end = rows+1, data+e.n, e.off+e.n
 		mapLen += int64(len(line(line(tmp[:0], e.off), e.n)))
@@ -90335,9 +90336,12 @@ func tarSparse(tw *tar.Writer, w io.Writer, name string, size int64, mod time.Ti
 	stored := mapLen + pad + data
 
 	recs := map[string]string{"GNU.sparse.major": "1", "GNU.sparse.minor": "0", "GNU.sparse.name": name,
-		"GNU.sparse.realsize": strconv.FormatInt(size, 10), "size": strconv.FormatInt(stored, 10),
-		"mtime": fmt.Sprintf("%d.%09d", mod.Unix(), mod.Nanosecond())}
+		"GNU.sparse.realsize": strconv.FormatInt(size, 10),
+		"mtime":               fmt.Sprintf("%d.%09d", mod.Unix(), mod.Nanosecond())}
 	maps.Copy(recs, pax)
+	if stored >= 1<<33 { // more than the header's field holds; Python's tarfile misreads the member otherwise
+		recs["size"] = strconv.FormatInt(stored, 10)
+	}
 	var body []byte
 	for _, k := range slices.Sorted(maps.Keys(recs)) {
 		n := len(k) + len(recs[k]) + 3 // " " "=" "\n"
@@ -90406,22 +90410,33 @@ func tarSparse(tw *tar.Writer, w io.Writer, name string, size int64, mod time.Ti
 var viewZeroChunk = sync.OnceValue(func() [32]byte { return sha256.Sum256(make([]byte, cdcMaxChunkSize)) })
 
 // dataExtents returns the parts of the object outside its largest chunks of zeros, the form content-defined
-// chunking gives a long run of them; nil when there is no such chunk.
+// chunking gives a long run of them; nil when there is no such chunk. The holes are cut to 4 KiB boundaries.
 func (f *SnapshotFile) dataExtents() (out []viewExtent) {
 	zero := viewZeroChunk()
-	holes := false
-	for i := range f.sm.chunkCount() {
-		off, n := f.sm.start(i), f.sm.length(i)
-		if n == cdcMaxChunkSize && bytes.Equal(f.sm.sums[i*32:i*32+32], zero[:]) {
-			holes = true
-		} else if k := len(out) - 1; k >= 0 && out[k].off+out[k].n == off {
-			out[k].n += n
-		} else if n > 0 {
-			out = append(out, viewExtent{off, n})
+	const page = int64(len(exportZeros))
+	at, holes := int64(0), 0 // everything before at is decided
+	for i, n := 0, f.sm.chunkCount(); i < n; i++ {
+		from := f.sm.start(i)
+		for i < n && f.sm.length(i) == cdcMaxChunkSize && bytes.Equal(f.sm.sums[i*32:i*32+32], zero[:]) {
+			i++
 		}
+		to := f.sm.start(i)
+		if from == to {
+			continue
+		}
+		if from = (from + page - 1) &^ (page - 1); to < f.Size {
+			to &^= page - 1
+		}
+		if holes++; from > at {
+			out = append(out, viewExtent{at, from - at})
+		}
+		at = to
 	}
-	if !holes {
+	if holes == 0 {
 		return nil
+	}
+	if at < f.Size {
+		out = append(out, viewExtent{at, f.Size - at})
 	}
 	return slices.Clip(append(out, viewExtent{})[:len(out)]) // not nil, even if all of it is holes
 }

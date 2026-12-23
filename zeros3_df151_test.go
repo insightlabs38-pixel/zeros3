@@ -97,8 +97,9 @@ func df151Bundles(t *testing.T, logSize int) df151Set {
 		}
 		return b
 	}
-	sparse := make([]byte, 3<<20+100)
-	copy(sparse[1<<20:], noise(70_000))
+	sparse := make([]byte, 5<<20+100) // holes between data that ends anywhere
+	copy(sparse[1<<20:], noise(70_001))
+	copy(sparse[3<<20+77:], noise(33_333))
 	long := []byte{}
 	df145Append(t, s, "long.log", &long, b4Body(1511, logSize))
 	objs := map[string][]byte{"a.txt": []byte("one"), "d/e/f.bin": noise(700_000), "d/empty": {}, "d/dir/": {}, "disk.img": sparse, "zeros": make([]byte, 1<<20), "long.log": long}
@@ -211,6 +212,17 @@ func TestDF151BundlesInPlace(t *testing.T) {
 		mustOK(t, err)
 		if b.Len() > 47<<20 {
 			t.Fatalf("the tar holds the zeros: %d bytes", b.Len())
+		}
+		mustOK(t, os.RemoveAll(out))
+		mustOK(t, os.Mkdir(out, 0o755))
+		cmd := exec.Command("tar", "-xf", "-", "-C", out)
+		cmd.Stdin = bytes.NewReader(b.Bytes())
+		if msg, err := cmd.CombinedOutput(); err != nil || len(msg) > 0 {
+			t.Fatalf("tar: %v: %s", err, msg)
+		}
+		df151Same(t, name+" by the system's tar", df151NoCatalog(df151Tree(t, out)), want)
+		if n := df151Blocks(t, filepath.Join(out, "disk.img")); n > 1200<<10 {
+			t.Fatalf("disk.img takes %d bytes after tar", n)
 		}
 		mustOK(t, os.RemoveAll(out))
 		_, err = extractTar(&b, out)

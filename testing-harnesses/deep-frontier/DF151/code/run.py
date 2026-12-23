@@ -6,6 +6,7 @@ env = dict(os.environ, AWS_ACCESS_KEY_ID="AKIAZEROS3EXAMPLE01", AWS_SECRET_ACCES
 EP = "http://127.0.0.1:9475"
 p = lambda *a: os.path.join(S, *a)
 out = open(OUT, "a")
+urllib.request.install_opener(urllib.request.build_opener(urllib.request.ProxyHandler({})))
 
 def sh(cmd, **k): return subprocess.run(cmd, shell=isinstance(cmd, str), check=True, env=env, stdout=subprocess.PIPE, text=True, **k).stdout
 def rm(*names):
@@ -46,8 +47,8 @@ def serve(binary, store):
         except Exception: time.sleep(.05)
     return q
 
-def presign(method, key): # "" makes the bucket
-    return sh([NEW, "presign", method, "-endpoint", EP, "s3://b/" + key]).strip().split()[-1]
+def presign(method, key):
+    return sh([NEW, "presign", method, "-endpoint", EP, "-bucket", "b", "-key", key]).strip().split()[-1]
 
 def snapshot(): return json.loads(sh([PIN, "snapshot", "create", "-json", "-endpoint", EP, "s3://b"]))["snapshot_id"]
 
@@ -59,7 +60,7 @@ def build():
         q = serve(PIN, "st-" + case)
         sh("curl -s --fail --aws-sigv4 aws:amz:us-east-1:s3 -u $AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY -H 'x-amz-content-sha256: UNSIGNED-PAYLOAD' -X PUT %s/b" % EP)
         ids[case] = []
-        for t in trees: # the second python is a namespace of its own beside the first
+        for t in trees:
             sh([PIN, "sync", "-endpoint", EP, p(t) + "/", "s3://b/"]); ids[case].append(snapshot())
         q.terminate(); q.wait()
         for i, x in enumerate(ids[case]):
