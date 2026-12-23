@@ -413,3 +413,5 @@
 - Independent 210 [sparse extent digest](backlog-resolution/210-sparse-volume-digest-extents/README.md) held broad allocation/wall tradeoff despite exact full digests: zero-only strong, mixed/sparse regress. Narrow zero-data successor separate. 71 accepted unchanged. No cumulative.
 
 - Independent 212 [dirty key overflow compaction](backlog-resolution/212-dirty-key-overflow-compaction/README.md) held broad: exact native graph/root counts and preserved full rebuild on distinct overflow; repeated compaction work/tail unfavorable for hot multi-key history-retaining case. 71 accepted count unchanged. No cumulative.
+
+- Independent 211 [native exact token digest batching](backlog-resolution/211-exact-producer-token-digest-batching/README.md) accepted: actual source guard13–18% wall and28% allocation improvement, exact token digest and original input unchanged, edge/compiled identity/race/replay pass. 72 accepted independent native patches plus producer library/test hygiene. No cumulative.

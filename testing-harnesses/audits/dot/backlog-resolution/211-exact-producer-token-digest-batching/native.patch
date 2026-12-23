@@ -1,0 +1,100 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -146,20 +146,20 @@
+ //    89520    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //   109603    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+ //   123684    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   132270    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   133367    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   134506    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   135943    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   137180    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   138635    Verified decoded-window cache (B9)
+-//   141408    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   142753    Windowed and estimated similarity deltas (extracted dcore)
+-//   145433    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   153619    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   159891    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   162112    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   165778    CLI dispatch, HTTP server/startup, and main
+-//   186462    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   132289    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   133386    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   134525    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   135962    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   137199    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   138654    Verified decoded-window cache (B9)
++//   141427    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   142772    Windowed and estimated similarity deltas (extracted dcore)
++//   145452    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   153638    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   159910    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   162131    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
++//   165797    CLI dispatch, HTTP server/startup, and main
++//   186481    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -130441,7 +130441,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a2fbba33df573a740aa7ed5b325418d358ef08b9135b88a5ee621680028e70a8"
++const rgProducerSource = "87086416f679e578719c793c6625061605ac6158da003209760af7555ab7358c"
+ 
+ // END rgProducerSource
+ 
+@@ -130458,11 +130458,23 @@
+ // a written one) with the contents of the generated BEGIN/END blocks removed, so a doc-only edit or the
+ // table's own regeneration does not change it and any code edit does.
+ func rgSourceDigest(src []byte) [32]byte {
++	private := false
+ 	for _, name := range []string{"rgProducerSums", "rgProducerSource"} {
+ 		begin, end := []byte("// BEGIN "+name+"\n"), []byte("\n// END "+name)
+ 		if i := bytes.Index(src, begin); i >= 0 {
+ 			if j := bytes.Index(src[i:], end); j >= 0 {
+-				src = append(slices.Clip(src[:i+len(begin)]), src[i+j:]...)
++				if j < len(begin) { // adjacent markers: retain the old exact splice
++					src = append(slices.Clip(src[:i+len(begin)]), src[i+j:]...)
++					private = true
++					continue
++				}
++				if !private {
++					src = slices.Clone(src)
++					private = true
++				}
++				dst, from := i+len(begin), i+j
++				copy(src[dst:], src[from:])
++				src = src[:len(src)-(from-dst)]
+ 			}
+ 		}
+ 	}
+@@ -130471,7 +130483,9 @@
+ 	var bad bool
+ 	sc.Init(fset.AddFile("zeros3.go", -1, len(src)), src, func(token.Position, string) { bad = true }, 0)
+ 	h := sha256.New()
+-	var b []byte
++	// Feed the exact same serialized token bytes to SHA-256 in batches.
++	// The hash input is unchanged by the boundaries of Write calls.
++	b := make([]byte, 0, 64<<10)
+ 	for {
+ 		_, tok, lit := sc.Scan()
+ 		if tok == token.EOF {
+@@ -130480,10 +130494,15 @@
+ 		if tok == token.SEMICOLON {
+ 			lit = ""
+ 		}
+-		b = append(b[:0], byte(tok), byte(tok>>8))
++		b = append(b, byte(tok), byte(tok>>8))
+ 		b = binary.AppendUvarint(b, uint64(len(lit)))
+-		h.Write(append(b, lit...))
++		b = append(b, lit...)
++		if len(b) >= 64<<10 {
++			h.Write(b)
++			b = b[:0]
++		}
+ 	}
++	h.Write(b)
+ 	var out [32]byte
+ 	if bad {
+ 		return out // unscannable: never equal to a generated digest
