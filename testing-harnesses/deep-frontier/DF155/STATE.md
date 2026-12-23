@@ -6,5 +6,5 @@
   DF148_DF149_DF150_DF151_INTEGRATED, leases released), engine blob 41fabe8c60e7769a411d3dde0321347790e42840.
 - Predecessor DF151: COMPLETE and published 3286e72a, lease released. No recovery needed.
 - Own work: done and tested on engine blob cea829f9 (README.md, raw/). No format, feature or kind taken; new disposable file plan-cache/packs.
-- Next: poll DF152, DF153, DF154 every five minutes until READY with released leases, on this pin; merge; source map, producer sums, docs; test costs;
-  freeze; validate.sh fast, then authority, once each; publish.
+- Merged so far: DF153 41573efb (READY on this pin, lease released). Waiting for DF152 and DF154.
+  Then: source map, producer sums, docs, test costs, freeze; validate.sh fast, then authority, once each; publish.
