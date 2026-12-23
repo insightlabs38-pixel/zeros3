@@ -1,0 +1,92 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -144,22 +144,22 @@
+ //    86796    Portable snapshot bundles (`zeros3 bundle`)
+ //    88640    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    89520    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   109603    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   123684    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   132270    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   133367    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   134506    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   135943    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   137180    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   138635    Verified decoded-window cache (B9)
+-//   141408    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   142753    Windowed and estimated similarity deltas (extracted dcore)
+-//   145433    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   153619    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   159891    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   162112    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   165778    CLI dispatch, HTTP server/startup, and main
+-//   186462    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   109631    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   123712    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   132298    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   133395    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   134534    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   135971    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   137208    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   138663    Verified decoded-window cache (B9)
++//   141436    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   142781    Windowed and estimated similarity deltas (extracted dcore)
++//   145461    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   153647    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   159919    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   162140    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
++//   165806    CLI dispatch, HTTP server/startup, and main
++//   186490    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -95619,6 +95619,21 @@
+ 	}
+ 	return n, err
+ }
++
++// A private exact SHA-256-matched manifest snapshot still observes the same
++// Store stop condition as the manifest reader on each logical read.
++type repGitManifestSnapshot struct {
++	r *bytes.Reader
++	s *Store
++}
++
++func (r repGitManifestSnapshot) ReadAt(p []byte, off int64) (int, error) {
++	if r.s.rep.stopping.Load() {
++		return 0, errRepBuildStopped
++	}
++	return r.r.ReadAt(p, off)
++}
++
+ func repGitLimits() repGTLimits {
+ 	return repGTLimits{MaxObjects: 1 << 18, MaxObjectSize: 64 << 20, MaxInflated: 512 << 20, MaxDeltaDepth: 64, MaxDeltaOut: 512 << 20, MaxPack: repMaxInspect}
+ }
+@@ -95630,6 +95645,19 @@
+ 	}
+ 	input := repGitBudgetSource{src: src, budget: &b.budget}
+ 	if bytes.Equal(magic[:], []byte{0xff, 't', 'O', 'c'}) {
++		// Small immutable manifest-backed indexes are read several times in
++		// different orders (offsets, ids, checksum, then component staging).
++		// Snapshot the whole exact object once, but keep the original logical
++		// inspection budget and parser. Other sources and failed preloads
++		// retain the ordinary ReaderAt path.
++		if m, ok := src.(*manifestReaderAt); ok && size == m.size && size > 0 && size <= 256<<10 && size <= (repMaxInspect-b.budget.inspected)/8 {
++			if want, e := decodeHexSHA256(m.man.ObjectSHA256); e == nil {
++				raw := make([]byte, int(size))
++				if n, e := m.ReadAt(raw, 0); e == nil && n == len(raw) && sha256.Sum256(raw) == want {
++					input.src = repGitManifestSnapshot{r: bytes.NewReader(raw), s: m.s}
++				}
++			}
++		}
+ 		return b.encodeGitIdx(input, size)
+ 	}
+ 	var pack *repGTPack
+@@ -130441,7 +130469,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a2fbba33df573a740aa7ed5b325418d358ef08b9135b88a5ee621680028e70a8"
++const rgProducerSource = "ed1674d38ede91632d1c1928fcf0e35c6f215574ae954cb9d3ffacbd1f9f64d9"
+ 
+ // END rgProducerSource
+ 
