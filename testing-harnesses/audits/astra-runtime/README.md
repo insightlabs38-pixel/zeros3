@@ -1,14 +1,12 @@
 # Astra | Native serving and resource execution
 [Pin and checkpoint](STATE.md). Only zeros3.go changes production. The integrator owns qualification.
 ## Ordered streaming
-DF19 and DF125 §7 motivated retesting GET after DF127/130/131/134. The pin can launch 16 goroutines
-to compete for 2 worker slots here. Later runs can delay the one the client needs. Profile A attributed
+DF19 and DF125 §7 motivated retesting GET after DF127/130/131/134. The pin can launch 16 goroutines to compete for 2 worker slots here. Later runs can delay the one the client needs. Profile A attributed
 53% of CPU to SHA-256 and 32% to syscalls. Keep verification exact. 0001 orders work and bounds dispatch.
 0002 returns a verified local prefix before speculation. Fixed 256 KiB runs tripled allocations (controls.txt).
 Held-out vet first byte fell from 7.55 to 1.28 ms, p99 completion rose from 77 to 93 ms, throughput
 fell from 428 to 400 MB/s. Trace-off pairs favored C. One more pack read. C remains experimental.
-[Pai et al., Flash](https://www.usenix.org/legacy/publications/library/proceedings/usenix99/full_papers/pai/pai_html/index.html)
-informed dispatch, Dot MA2883 motivated counting reads and Duet F31 showed governor overhead.
+[Pai et al., Flash](https://www.usenix.org/legacy/publications/library/proceedings/usenix99/full_papers/pai/pai_html/index.html) informed dispatch, Dot MA2883 motivated counting reads and Duet F31 showed governor overhead.
 ## Cache admission
 0003 lets one slow read trigger one collection. Restore after abandonment, renew on measured cost.
 Even tags permit shorter hits. [Ristretto](https://github.com/dgraph-io/ristretto/blob/main/policy.go) ages many observations.
@@ -16,8 +14,7 @@ Here a stale hint can trigger a 16 MiB copy each time. With one injected slow ma
 from 8.88 to 0.30 MB allocated, the held-out linker from 7.92 to 0.23. Unprimed bulk used ~36 KB both.
 Three-client primed delta reads lost hits and fell from 467 to 345 MB/s. D remains experimental.
 ## Reconstruction
-D allocated 710 MiB producing bases and 428 MiB preparing output over 240 cache-off GETs (delta-profile-d).
-Go 1.27 sync.Pool.Get can return the small window just released during growth. [Perf book §8.3](https://github.com/dendibakh/perf-book/tree/c880e397229b990c2683947a4fb1306c8afcb3a2/chapters)
+D allocated 710 MiB producing bases and 428 MiB preparing output over 240 cache-off GETs (delta-profile-d). Go 1.27 sync.Pool.Get can return the small window just released during growth. [Perf book §8.3](https://github.com/dendibakh/perf-book/tree/c880e397229b990c2683947a4fb1306c8afcb3a2/chapters)
 motivated segregating sizes. 0005 reuses complete private units only after workers join. Exact output
 lengths hurt variable ranges. 0006 allows best fit. 0007 charges excess capacity against authLongHeld.
 G clears each loan before reuse. Idle slices can retain 24 MiB. Do not adopt E or F alone.
@@ -45,8 +42,7 @@ See STATE for revisions, groups and receipts. Feed comparisons to `python3 "$D/c
 Signed GETs check every byte. Medians include clients. Key / KiB (0 whole) / clients / requests, µs.
 Pack counters require tracing. Trace-off zeros are unmeasured. Scrub includes the last pass.
 Closed loop on a shared host. Store reopened, OS cache warm. No physical media or WAN inference.
-Run `bash "$D/code/check-series.sh"` here for private index parity. Apply patches 0001–0011 (include 0010a) to the pin
-in order via `gzip -dc "$p" | git apply --index`. 0004 adds two measured test costs.
+Run `bash "$D/code/check-series.sh"` here for private index parity. Apply patches 0001–0011 (include 0010a) to the pin in order via `gzip -dc "$p" | git apply --index`. 0004 adds two measured test costs.
 Independent diffs via `bash "$D/code/long-only.sh" UNIT` for cache, loans, serial, frames, lifetime or inflate.
 Redirect stdout to a diff. The script repoints the source map and checks application to the pin.
 Tests ran on the combined candidate. On newer trees merge cost metadata separately, regenerate

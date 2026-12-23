@@ -4,6 +4,13 @@
 set -euo pipefail
 pin=f668c49236441474132e17cf0bc7d65d3a42db9d
 case ${1:-cache} in
+ inflate)
+   patches=(0011-inflate)
+   testfile=zeros3_astra_inflate_test.go
+   rev=38fc2d1ec59dc97d636b013ee1fda53aaf3dee07
+   map=-146,21
+   region='/^func xdLowerFrame(/,/^}/p'
+   ;;
  frames)
    patches=(0009-frame-tables)
    testfile=zeros3_astra_frames_test.go
