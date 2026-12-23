@@ -5,16 +5,20 @@ set -euo pipefail
 pin=f668c49236441474132e17cf0bc7d65d3a42db9d
 case ${1:-cache} in
  cache)
-   patch=0003-long-trial
+   patches=(0003-long-trial)
    testfile=zeros3_astra_long_test.go
    rev=813462c5acc50cb309bf7b189c9ed2a19d4a4713
    map=-152,14
    region='/^func longKey(/,/^func (r \*longHit) close()/p'
    ;;
- reuse)
-   patch=0005-reuse-reconstruction
+ reuse|fit)
+   patches=(0005-reuse-reconstruction)
    testfile=zeros3_astra_buffers_test.go
    rev=097ed91064ca2b9af724e43486af856294fbcdd3
+   if [[ $1 == fit ]]; then
+     patches+=(0006-fit-output)
+     rev=a55d799778eba29b7ad9eeb25ac5adffa420f05c
+   fi
    map=-145,21
    region='/^func authLongIdle(/,/^func (s \*Store) authOpenReader(/p'
    ;;
@@ -26,10 +30,12 @@ export GIT_DIR=$(git rev-parse --absolute-git-dir)
 export GIT_WORK_TREE=$scratch GIT_INDEX_FILE=$scratch/index
 cd "$scratch"
 git read-tree "$pin"
-gzip -dc "$base/testing-harnesses/audits/astra-runtime/patches/$patch.patch.gz" > full.patch
-grep -Fx 'From: insightlabs38-pixel <insightlabs38@gmail.com>' full.patch >&2
-awk -v map="$map" '/^@@ / {omit=($2==map)} !omit {print}' full.patch > body.patch
-git apply --cached body.patch
+for patch in "${patches[@]}"; do
+  gzip -dc "$base/testing-harnesses/audits/astra-runtime/patches/$patch.patch.gz" > full.patch
+  grep -Fx 'From: insightlabs38-pixel <insightlabs38@gmail.com>' full.patch >&2
+  awk -v map="$map" '/^@@ / {omit=($2==map)} !omit {print}' full.patch > body.patch
+  git apply --cached body.patch
+done
 git checkout-index -- zeros3.go $testfile
 python3 "$base/testing-harnesses/deep-frontier/DF98/code/srcmap.py" "$pin"
 git add -- zeros3.go
