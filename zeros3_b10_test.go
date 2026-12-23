@@ -699,8 +699,9 @@ func TestB10SpliceOptimize(t *testing.T) {
 	g, err := l.s.rgBuild(context.Background(), b6Policy(pol).norm())
 	mustOK(t, err)
 	g.partition()
-	if m := newRGEval(g, g.currentSel()).state("m", false); m.Bytes != rep.Planned.Bytes {
-		t.Fatalf("materialized model %d bytes, plan %d", m.Bytes, rep.Planned.Bytes)
+	// The rebuilt model has no fingerprints and prices every component in full; the plan names what it counts once (DF152).
+	if m := newRGEval(g, g.currentSel()).state("m", false); m.SharedBytes != 0 || m.Bytes != rep.Planned.Bytes+rep.Planned.SharedBytes {
+		t.Fatalf("materialized model %d bytes, plan %d and %d shared", m.Bytes, rep.Planned.Bytes, rep.Planned.SharedBytes)
 	}
 	g.close()
 	if !slices.Contains(l.s.format.Features, spliceFeature) {
