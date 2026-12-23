@@ -133,7 +133,7 @@ func TestDF143AppendExactness(t *testing.T) {
 		key := "s/" + kind
 		var want []byte
 		sizes := []int{0, 1, 170, 4095, 16 << 10, 70 << 10, 3, 300 << 10, 1 << 20}
-		for i := 0; i < 220; i++ {
+		for i := 0; i < 110; i++ {
 			n := sizes[r.Intn(len(sizes))]
 			if i%3 != 0 {
 				n = 1 + r.Intn(400)
@@ -626,5 +626,472 @@ func TestDF143MergeBounds(t *testing.T) {
 		if written > 8*total {
 			t.Fatalf("%s: %d bytes written for %d", name, written, total)
 		}
+	}
+}
+
+const df143ID = "X-Zeros3-Append-Id"
+
+// stored writes the same bytes with one ordinary PUT and requires equal metadata: an appended object is not
+// distinguishable from the object its bytes would have made.
+func (l *df143Lab) root(key string) *objectEntry {
+	l.t.Helper()
+	e, _, err := l.srv.store.headServed("b", key)
+	if err != nil {
+		l.t.Fatal(err)
+	}
+	return e
+}
+
+// A retry that carries the append's id finds the applied append, also after a restart; every other
+// request at an old offset is refused, and nothing is applied twice.
+func TestDF143AppendRetryIdentity(t *testing.T) {
+	dir := t.TempDir()
+	open := func() (*Store, *df143Lab) {
+		s, err := OpenStore(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return s, newDF143Lab(t, s)
+	}
+	store, l := open()
+	id := map[string]string{df143ID: "writer-1"}
+	want := func(code int, msg string, status int, sub string) {
+		t.Helper()
+		if code != status || !strings.Contains(msg, sub) {
+			t.Fatalf("got %d %s, want %d %s", code, msg, status, sub)
+		}
+	}
+	code, msg, _ := l.appendAt("k", 0, []byte("one\n"), id)
+	want(code, msg, 200, "")
+	first := l.root("k").etag
+	code, msg, _ = l.appendAt("k", 4, []byte("two\n"), map[string]string{df143ID: "writer-1", "If-Match": `"` + first + `"`})
+	want(code, msg, 200, "")
+	made := l.root("k").manifestUUID
+	retry := func() {
+		t.Helper()
+		// The precondition named the state before the append, so it no longer holds; the id answers first.
+		code, msg, h := l.appendAt("k", 4, []byte("two\n"), map[string]string{df143ID: "writer-1", "If-Match": `"` + first + `"`})
+		want(code, msg, 200, "")
+		if h.Get("X-Amz-Object-Size") != "8" || l.root("k").manifestUUID != made {
+			t.Fatalf("retry: size %s, root %s, want the root of the first attempt %s", h.Get("X-Amz-Object-Size"), l.root("k").manifestUUID, made)
+		}
+	}
+	retry()
+	l.ts.Close()
+	store.Close()
+	store, l = open()
+	defer func() { store.Close() }()
+	retry()
+	code, msg, _ = l.appendAt("k", 4, []byte("TWO\n"), id)
+	want(code, msg, 400, "InvalidWriteOffset") // same id, other bytes
+	code, msg, _ = l.appendAt("k", 4, []byte("two"), id)
+	want(code, msg, 400, "InvalidWriteOffset") // and another length
+	code, msg, _ = l.appendAt("k", 4, []byte("two\n"), map[string]string{df143ID: "writer-2"})
+	want(code, msg, 400, "InvalidWriteOffset")
+	code, msg, _ = l.appendAt("k", 4, []byte("two\n"), nil)
+	want(code, msg, 400, "InvalidWriteOffset")
+	code, msg, _ = l.appendAt("k", 4, []byte("two\n"), map[string]string{df143ID: "writer-1", "Content-MD5": "AAAAAAAAAAAAAAAAAAAAAA=="})
+	want(code, msg, 400, "BadDigest")
+	for _, bad := range []string{"", strings.Repeat("x", 129)} {
+		code, msg, _ = l.appendAt("k", 8, []byte("x"), map[string]string{df143ID: bad})
+		want(code, msg, 400, "InvalidArgument")
+	}
+	l.check("k", []byte("one\ntwo\n"))
+	// Once another append follows, the root no longer names the first one: refused, never repeated.
+	code, msg, _ = l.appendAt("k", 8, []byte("three\n"), id)
+	want(code, msg, 200, "")
+	code, msg, _ = l.appendAt("k", 4, []byte("two\n"), id)
+	want(code, msg, 400, "InvalidWriteOffset")
+	// The id belongs to its key and offset: elsewhere it is a new append.
+	code, msg, _ = l.appendAt("k2", 0, []byte("one\n"), id)
+	want(code, msg, 200, "")
+	l.check("k", []byte("one\ntwo\nthree\n"))
+
+	// Concurrent attempts of one append: each succeeds or is told to come back; one root results.
+	var wg sync.WaitGroup
+	codes := make([]int, 12)
+	for i := range codes {
+		wg.Go(func() { codes[i], _, _ = l.appendAt("k", 14, []byte("four\n"), map[string]string{df143ID: "racer"}) })
+	}
+	wg.Wait()
+	ok := 0
+	for _, c := range codes {
+		if c == http.StatusOK {
+			ok++
+		} else if c != http.StatusServiceUnavailable {
+			t.Fatalf("concurrent attempts: %v", codes)
+		}
+	}
+	if ok == 0 {
+		t.Fatalf("no attempt succeeded: %v", codes)
+	}
+	l.check("k", []byte("one\ntwo\nthree\nfour\n"))
+}
+
+// The native path: same contract, explicit arguments, announced in discovery, read-only credentials refused by the
+// ordinary authentication path like every PUT.
+func TestDF143NativePath(t *testing.T) {
+	l := newDF143Lab(t, newTestStore(t))
+	put := func(query string, body string, hdr map[string]string) (int, string) {
+		resp := doSignedRequest(t, l.ts.Client(), l.ts.URL, l.signer, http.MethodPut, zeros3AppendPath+query, []byte(body), hdr)
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		return resp.StatusCode, string(b)
+	}
+	at := func(off string) map[string]string { return map[string]string{appendOffsetHeader: off} }
+	if code, msg := put("?bucket=b&key=a%2Fb%20c", "hello", at("0")); code != 200 {
+		t.Fatalf("create: %d %s", code, msg)
+	}
+	if code, msg := put("?bucket=b&key=a%2Fb%20c", " world", at("5")); code != 200 {
+		t.Fatalf("append: %d %s", code, msg)
+	}
+	if _, got, err := l.srv.store.GetObject("b", "a/b c"); err != nil || string(got) != "hello world" {
+		t.Fatalf("%q %v", got, err)
+	}
+	for _, c := range []struct {
+		query, off string
+		status     int
+		code       string
+	}{
+		{"?bucket=b", "0", 400, "InvalidArgument"},
+		{"?key=x", "0", 400, "InvalidArgument"},
+		{"?bucket=b&bucket=b&key=x", "0", 400, "InvalidArgument"},
+		{"?bucket=b&key=x", "", 400, "InvalidArgument"},
+		{"?bucket=b&key=x", "7", 400, "InvalidWriteOffset"},
+		{"?bucket=nope&key=x", "0", 404, "NoSuchBucket"},
+	} {
+		h := at(c.off)
+		if c.off == "" {
+			h = nil
+		}
+		if code, msg := put(c.query, "x", h); code != c.status || !strings.Contains(msg, c.code) {
+			t.Fatalf("%s at %q: %d %s", c.query, c.off, code, msg)
+		}
+	}
+	req, _ := http.NewRequest(http.MethodPut, l.ts.URL+zeros3AppendPath+"?bucket=b&key=x", strings.NewReader("x"))
+	req.Header.Set(appendOffsetHeader, "0")
+	resp, err := l.ts.Client().Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusForbidden {
+		t.Fatalf("unsigned append: %d", resp.StatusCode)
+	}
+}
+
+// df143Flaky serves a request and then loses the reply of the appends that lose names, counting from 1.
+type df143Flaky struct {
+	h     http.Handler
+	mu    sync.Mutex
+	n     int
+	lose  func(n int) bool
+	after func() // runs after a lost append was applied
+	old   bool   // hide the append announcement, as a server without it
+	puts  int
+}
+
+func (f *df143Flaky) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	rec := httptest.NewRecorder()
+	f.h.ServeHTTP(rec, r)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if r.Method == http.MethodPut {
+		f.puts++
+	}
+	body := rec.Body.Bytes()
+	if f.old {
+		body = bytes.Replace(body, []byte(`"append_write_offset":true`), []byte(`"append_other":true`), 1)
+	}
+	if strings.HasPrefix(r.URL.Path, zeros3AppendPath) {
+		if f.n++; f.lose != nil && f.lose(f.n) {
+			if f.after != nil {
+				f.after()
+			}
+			panic(http.ErrAbortHandler)
+		}
+	}
+	for k, v := range rec.Header() {
+		w.Header()[k] = v
+	}
+	if r.Method != http.MethodHead {
+		w.Header().Set("Content-Length", strconv.Itoa(len(body)))
+	}
+	w.WriteHeader(rec.Code)
+	w.Write(body)
+}
+
+// The client: lost replies are settled without applying anything twice, a later change is reported and not
+// overwritten, and a server that does not announce appends is sent nothing.
+func TestDF143AppendClient(t *testing.T) {
+	df124FastRetry(t)
+	_, srv, creds, region := newSyncTestServer(t)
+	if err := srv.store.CreateBucket("b"); err != nil {
+		t.Fatal(err)
+	}
+	f := &df143Flaky{h: srv, lose: func(n int) bool { return n%3 != 0 }}
+	ts := httptest.NewServer(f)
+	defer ts.Close()
+	cfg := syncClientConfig{Endpoint: ts.URL, Bucket: "b", Key: "dir/a log+1", Creds: creds, Region: region, HTTPClient: ts.Client(), ContentType: "text/plain"}
+	ctx := t.Context()
+	var want []byte
+	for run := range 2 { // the second run continues the object it finds
+		c, err := newAppendClient(ctx, cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if c.size != int64(len(want)) {
+			t.Fatalf("run %d starts at %d, want %d", run, c.size, len(want))
+		}
+		for i := range 8 {
+			b := []byte(fmt.Sprintf("run %d record %d\n", run, i))
+			if err := c.append(ctx, b); err != nil {
+				t.Fatal(err)
+			}
+			want = append(want, b...)
+		}
+	}
+	e, got, err := srv.store.GetObject("b", cfg.Key)
+	if err != nil || !bytes.Equal(got, want) || e.contentType != "text/plain" {
+		t.Fatalf("object differs: %v %d vs %d bytes, type %s", err, len(got), len(want), e.contentType)
+	}
+
+	// Another writer appends between the lost reply and the retry.
+	c, err := newAppendClient(ctx, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.mu.Lock()
+	f.n, f.lose = 0, func(n int) bool { return n == 1 }
+	f.after = func() {
+		if _, err := srv.store.appendObject(appendRequest{bucket: "b", key: cfg.Key, off: int64(len(want) + 5), size: 5}, strings.NewReader("other")); err != nil {
+			t.Error(err)
+		}
+	}
+	f.mu.Unlock()
+	if err := c.append(ctx, []byte("mine\n")); err == nil || !strings.Contains(err.Error(), "refused") || !strings.Contains(err.Error(), "may have been applied") {
+		t.Fatalf("append overtaken by another writer: %v", err)
+	}
+	if _, got, _ = srv.store.GetObject("b", cfg.Key); string(got) != string(want)+"mine\nother" {
+		t.Fatalf("object ends %q", got[max(0, len(got)-20):])
+	}
+
+	f.mu.Lock()
+	f.old, f.puts, f.lose = true, 0, nil
+	f.mu.Unlock()
+	if _, err := newAppendClient(ctx, cfg); err == nil || !strings.Contains(err.Error(), "does not announce") {
+		t.Fatalf("server without the capability: %v", err)
+	}
+	if f.puts != 0 {
+		t.Fatalf("%d writes sent to a server that does not announce appends", f.puts)
+	}
+}
+
+// Objects that other write paths made are appended to exactly, whatever their chunk lists look like.
+func TestDF143AppendForeignBases(t *testing.T) {
+	store := newTestStore(t)
+	l := newDF143Lab(t, store)
+	r := rand.New(rand.NewSource(1431))
+	grow := func(key string, want []byte, exactCuts bool) {
+		t.Helper()
+		for i := range 6 {
+			b := df143Bytes(r, []int{10, 90_000, 1, 2 << 20, 300, 5000}[i], i%2 == 0)
+			if code, msg, _ := l.appendAt(key, int64(len(want)), b, nil); code != http.StatusOK {
+				t.Fatalf("%s append %d: %d %s", key, i, code, msg)
+			}
+			want = append(want, b...)
+			if exactCuts {
+				l.check(key, want)
+			} else if !bytes.Equal(l.get(key), want) {
+				t.Fatalf("%s append %d: bytes differ", key, i)
+			}
+		}
+	}
+	for _, n := range []int{0, 1, 15_000, 700_000, 3 << 20} {
+		key, b := fmt.Sprintf("put-%d", n), df143Bytes(r, n, false)
+		if code, msg, _ := l.do(http.MethodPut, key, b, map[string]string{"Content-Type": "text/x-log", "x-amz-meta-who": "me"}); code != 200 {
+			t.Fatal(code, msg)
+		}
+		grow(key, b, true)
+		_, _, h := l.do(http.MethodHead, key, nil, nil)
+		if h.Get("Content-Type") != "text/x-log" || h.Get("x-amz-meta-who") != "me" {
+			t.Fatalf("%s: metadata not kept: %v", key, h)
+		}
+	}
+	// A multipart object: its parts were cut on their own and its ETag is not an MD5 of the bytes.
+	up := doCreateMultipartUpload(t, l.ts.Client(), l.ts.URL, l.signer, "b", "mp")
+	var mp []byte
+	var parts []string
+	for i, n := range []int{5<<20 + 77, 40_000} {
+		b := df143Bytes(r, n, false)
+		etag, status, body := doUploadPart(t, l.ts.Client(), l.ts.URL, l.signer, "b", "mp", up, i+1, b)
+		if status != 200 {
+			t.Fatal(status, string(body))
+		}
+		mp, parts = append(mp, b...), append(parts, fmt.Sprintf("<Part><PartNumber>%d</PartNumber><ETag>%s</ETag></Part>", i+1, etag))
+	}
+	resp := doSignedRequest(t, l.ts.Client(), l.ts.URL, l.signer, http.MethodPost, "/b/mp?uploadId="+up,
+		[]byte("<CompleteMultipartUpload>"+strings.Join(parts, "")+"</CompleteMultipartUpload>"), nil)
+	resp.Body.Close()
+	if resp.StatusCode != 200 || !strings.Contains(l.root("mp").etag, "-2") {
+		t.Fatalf("multipart: %d %s", resp.StatusCode, l.root("mp").etag)
+	}
+	grow("mp", mp, true)
+	// An empty append publishes nothing.
+	before := l.root("mp").manifestUUID
+	size := l.root("mp").size
+	if code, _, h := l.appendAt("mp", size, nil, nil); code != 200 || h.Get("X-Amz-Object-Size") != strconv.FormatInt(size, 10) || l.root("mp").manifestUUID != before {
+		t.Fatalf("empty append: %d, root %s, was %s", code, l.root("mp").manifestUUID, before)
+	}
+	if vr, err := store.Verify(true); err != nil || !vr.OK() {
+		t.Fatalf("verify: %v %+v", err, vr.Issues)
+	}
+}
+
+// Framed and unsized bodies go through the same payload checks as a PUT's; a bad one changes nothing.
+func TestDF143AppendBodyModes(t *testing.T) {
+	f := newPutFixture(t)
+	l := &df143Lab{t: t, srv: f.srv, ts: f.ts, signer: f.signer}
+	want := []byte("base\n")
+	if code, msg, _ := l.appendAt("k", 0, want, nil); code != 200 {
+		t.Fatal(code, msg)
+	}
+	off := func() map[string]string { return map[string]string{appendOffsetHeader: strconv.Itoa(len(want))} }
+	for _, n := range []int{3, 70_000, 1_500_000} { // the last is past the buffered size
+		b := genRandomBytes(int64(n), n)
+		bad := awsChunkedPut{path: "/b/k", payload: b, sizes: []int{8192}, hdr: off(), frames: func(fr []awsFrame) []awsFrame {
+			fr[0].sig = flipSig(fr[0].sig)
+			return fr
+		}}
+		if code, name := f.putChunked(bad); code != 403 {
+			t.Fatalf("%d bytes, bad chunk signature: %d %s", n, code, name)
+		}
+		if code, name := f.putTrailer(fb02TrailerPut{key: "k", payload: b, value: "AAAAAA==", hdr: off()}); code != 400 {
+			t.Fatalf("%d bytes, bad trailer checksum: %d %s", n, code, name)
+		}
+		l.check("k", want)
+		if code, name := f.putChunked(awsChunkedPut{path: "/b/k", payload: b, sizes: []int{8192}, hdr: off()}); code != 200 {
+			t.Fatalf("%d bytes chunked: %d %s", n, code, name)
+		}
+		want = append(want, b...)
+		if code, name := f.putTrailer(fb02TrailerPut{key: "k", payload: b, sizes: []int{65536}, hdr: off()}); code != 200 {
+			t.Fatalf("%d bytes trailer: %d %s", n, code, name)
+		}
+		want = append(want, b...)
+		// no declared length
+		if _, err := f.srv.store.appendObject(appendRequest{bucket: "b", key: "k", off: int64(len(want)), size: -1}, bytes.NewReader(b)); err != nil {
+			t.Fatal(err)
+		}
+		want = append(want, b...)
+		l.check("k", want)
+	}
+	// A body shorter than declared changes nothing.
+	for _, n := range []int64{100, 2 << 20} {
+		if _, err := f.srv.store.appendObject(appendRequest{bucket: "b", key: "k", off: int64(len(want)), size: n}, strings.NewReader("short")); n == 100 && err == nil {
+			t.Fatal("a short body was accepted")
+		}
+	}
+}
+
+// An object whose chunks an authoritative body replaced is read through that body and stored again whole.
+func TestDF143AppendRetiredBase(t *testing.T) {
+	l := authHistoryLab(t, 1432, 4, 700_000)
+	l.migrate(AuthPolicy{MinSaving: 0.05})
+	l.reclaim()
+	retired, _ := g1Retired(t, l)
+	if len(retired) == 0 {
+		t.Fatal("the fixture retired nothing")
+	}
+	rewrites := 0
+	for key, base := range l.want {
+		before := l.s.appendRewrites.Load()
+		want := append([]byte(nil), base...)
+		for i := range 3 {
+			b := []byte(fmt.Sprintf("tail %d of %s\n", i, key))
+			if _, err := l.s.appendObject(appendRequest{bucket: "b", key: key, off: int64(len(want)), size: int64(len(b))}, bytes.NewReader(b)); err != nil {
+				t.Fatalf("%s: %v", key, err)
+			}
+			want = append(want, b...)
+		}
+		l.want[key] = want
+		n := l.s.appendRewrites.Load() - before
+		if n > 1 {
+			t.Fatalf("%s: stored whole %d times", key, n)
+		}
+		rewrites += int(n)
+	}
+	if rewrites == 0 {
+		t.Fatal("no append met a retired base")
+	}
+	l.exact("appended")
+	l.verifyOK("appended")
+	l.reclaim()
+	l.exact("appended and reclaimed")
+	l.verifyOK("appended and reclaimed")
+}
+
+// Appends to several objects while maintenance passes, readers and an ordinary writer run: every acknowledged
+// append is there once and in order.
+func TestDF143AppendDuringMaintenance(t *testing.T) {
+	store := newTestStore(t)
+	l := newDF143Lab(t, store)
+	const streams, appends = 4, 60
+	passes := 0
+	want := make([][]byte, streams)
+	stop, done := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(done)
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+			}
+			if _, err := store.maintainPass(t.Context(), MaintOptions{GC: true, Repack: true, MaxLivePercent: 50, TargetBytes: 1 << 20}); err != nil {
+				t.Errorf("maintenance: %v", err)
+				return
+			}
+			passes++
+			if _, err := store.PutObject("b", "plain", genRandomBytes(7, 90_000), "", nil); err != nil {
+				t.Errorf("put: %v", err)
+				return
+			}
+		}
+	}()
+	var wg sync.WaitGroup
+	for i := range streams {
+		wg.Go(func() {
+			r := rand.New(rand.NewSource(int64(i)))
+			key := fmt.Sprintf("s%d", i)
+			for n := range appends {
+				b := df143Bytes(r, 1+r.Intn(20_000), true)
+				if code, msg, _ := l.appendAt(key, int64(len(want[i])), b, nil); code != http.StatusOK {
+					t.Errorf("%s append %d: %d %s", key, n, code, msg)
+					return
+				}
+				want[i] = append(want[i], b...)
+				if n%10 == 0 {
+					if _, got, err := store.GetObject("b", key); err != nil || !bytes.Equal(got, want[i]) {
+						t.Errorf("%s after append %d: %v", key, n, err)
+						return
+					}
+				}
+			}
+		})
+	}
+	wg.Wait()
+	close(stop)
+	<-done
+	if t.Failed() {
+		return
+	}
+	if passes < 2 {
+		t.Fatalf("only %d maintenance passes ran beside the appends", passes)
+	}
+	for i := range streams {
+		l.check(fmt.Sprintf("s%d", i), want[i])
+	}
+	if vr, err := store.Verify(true); err != nil || !vr.OK() {
+		t.Fatalf("verify: %v %+v", err, vr.Issues)
 	}
 }

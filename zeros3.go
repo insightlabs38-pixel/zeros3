@@ -36539,6 +36539,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		srv.handleNativeBatch(w, r, rawPath, check)
 		return
 	}
+	if rawPath == zeros3AppendPath && r.Method == http.MethodPut {
+		srv.handleNativeAppend(w, r, rawQuery, check)
+		return
+	}
 	if rawPath == zeros3AuthExportPath && r.Method == http.MethodPost {
 		if body, ok := readBufferedBodyLimit(w, r, rawPath, check, 16<<10); ok {
 			srv.handleAuthorityExport(w, body)
@@ -37361,6 +37365,22 @@ func (srv *Server) handleAppendObject(w http.ResponseWriter, r *http.Request, bu
 		w.WriteHeader(http.StatusOK)
 		fireTestHook(hookAfterAck)
 	}
+}
+
+// handleNativeAppend is an append under a path that older servers refuse.
+func (srv *Server) handleNativeAppend(w http.ResponseWriter, r *http.Request, rawQuery string, check payloadCheck) {
+	q, err := url.ParseQuery(rawQuery)
+	bucket, key, off := q.Get("bucket"), q.Get("key"), r.Header.Values(appendOffsetHeader)
+	if err != nil || len(q["bucket"]) != 1 || len(q["key"]) != 1 || bucket == "" || key == "" || len(off) == 0 {
+		writeS3Error(w, "InvalidArgument", "an append names one bucket, one key and x-amz-write-offset-bytes", zeros3AppendPath)
+		return
+	}
+	cond, err := parsePutCondition(r)
+	if err != nil {
+		writeS3Error(w, "InvalidArgument", err.Error(), zeros3AppendPath)
+		return
+	}
+	srv.handleAppendObject(w, r, bucket, key, check, cond, off)
 }
 
 // appendRequestBody admits the body as ingestRequestBody does and appends it.
@@ -57575,6 +57595,118 @@ func runProbe(args []string) {
 	}
 }
 
+// appendClient adds to one object through the native append path.
+type appendClient struct {
+	cfg  syncClientConfig
+	size int64  // the object's current size
+	etag string // and ETag; "" while it does not exist
+	run  string // random prefix of this run's append ids
+	n    int64
+}
+
+// newAppendClient requires a server that announces appends and finds where the object ends.
+func newAppendClient(ctx context.Context, cfg syncClientConfig) (*appendClient, error) {
+	d, err := discoverZeroS3Sync(cfg)
+	if err != nil {
+		return nil, err
+	}
+	if !d.AppendWriteOffset {
+		return nil, errors.New("the server does not announce appends (append_write_offset); it would replace the object, so nothing was sent")
+	}
+	c := &appendClient{cfg: cfg, run: newUUIDv7()}
+	resp, _, err := cfg.signAndDo(ctx, http.MethodHead, syncObjectPath(cfg.Bucket, cfg.Key), nil, nil)
+	if err != nil {
+		return nil, err
+	}
+	switch resp.StatusCode {
+	case http.StatusNotFound:
+	case http.StatusOK:
+		c.etag = resp.Header.Get("Etag")
+		if c.size, err = strconv.ParseInt(resp.Header.Get("Content-Length"), 10, 64); err != nil {
+			return nil, fmt.Errorf("object size: %w", err)
+		}
+	default:
+		return nil, fmt.Errorf("HEAD answered %d", resp.StatusCode)
+	}
+	return c, nil
+}
+
+// append adds b durably. A lost reply is settled by sending the same request
+// again: the offset admits it once, and its id finds it when it was applied.
+func (c *appendClient) append(ctx context.Context, b []byte) error {
+	c.n++
+	h := map[string]string{appendOffsetHeader: strconv.FormatInt(c.size, 10), appendIDHeader: fmt.Sprintf("%s-%d", c.run, c.n)}
+	if h["If-Match"] = c.etag; c.etag == "" {
+		delete(h, "If-Match")
+		h["If-None-Match"] = "*"
+		if c.cfg.ContentType != "" {
+			h["Content-Type"] = c.cfg.ContentType
+		}
+	}
+	q := url.Values{"bucket": {c.cfg.Bucket}, "key": {c.cfg.Key}}
+	resp, body, err := c.cfg.signAndDo(ctx, http.MethodPut, zeros3AppendPath+"?"+strings.ReplaceAll(q.Encode(), "+", "%20"), b, h)
+	if err != nil {
+		return fmt.Errorf("append at %d: outcome unknown (no reply): %w", c.size, err)
+	}
+	if resp.StatusCode != http.StatusOK {
+		// After a lost reply this also means that somebody else changed the object since.
+		return fmt.Errorf("append at %d refused: %d %s (an attempt whose reply was lost may have been applied: check the object's size)", c.size, resp.StatusCode, body)
+	}
+	c.size, c.etag = c.size+int64(len(b)), resp.Header.Get("Etag")
+	return nil
+}
+
+// runAppend implements "zeros3 append [flags] FILE|- s3://bucket/key". Input
+// that arrives in pieces (a pipe) is appended as it arrives.
+func runAppend(args []string) {
+	fs := flag.NewFlagSet("append", flag.ExitOnError)
+	endpoint, accessKey, secretKey, region := snapshotClientFlags(fs)
+	batch := fs.Int("batch-bytes", 256<<10, "most bytes one append carries")
+	contentType := fs.String("content-type", "", "content type of an object this creates")
+	fs.Parse(args)
+	applyCredentialEnvFallback(fs, accessKey, secretKey, region)
+	fail := func(err error) {
+		fmt.Fprintf(os.Stderr, "zeros3: append: %v\n", err)
+		os.Exit(1)
+	}
+	if fs.NArg() != 2 || *batch < 1 || *batch > 64<<20 {
+		fmt.Fprintln(os.Stderr, "zeros3: append requires FILE (or - for standard input) and s3://bucket/key, and -batch-bytes from 1 to 64 MiB")
+		os.Exit(2)
+	}
+	bucket, key, err := parseS3URI(fs.Arg(1))
+	if err != nil {
+		fail(err)
+	}
+	in := os.Stdin
+	if name := fs.Arg(0); name != "-" {
+		if in, err = os.Open(name); err != nil {
+			fail(err)
+		}
+	}
+	ctx := context.Background()
+	c, err := newAppendClient(ctx, syncClientConfig{Endpoint: *endpoint, Bucket: bucket, Key: key, Region: *region, ContentType: *contentType,
+		Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}})
+	if err != nil {
+		fail(err)
+	}
+	from, buf := c.size, make([]byte, *batch)
+	for {
+		n, err := in.Read(buf)
+		if n > 0 {
+			if err := c.append(ctx, buf[:n]); err != nil {
+				fail(err)
+			}
+		}
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			fail(err)
+		}
+	}
+	fmt.Printf("appended %d bytes to s3://%s/%s in %d requests: size %d, ETag %s\n", c.size-from, bucket, key, c.n, c.size, c.etag)
+}
+
 // =============================================================================
 // 13f. Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
 //
@@ -67635,7 +67767,10 @@ const (
 	zeros3AuthExportPath    = "/_zeros3/v1/authority/export"
 	zeros3AuthImportPath    = "/_zeros3/v1/authority/import"
 	zeros3AuthBasePath      = "/_zeros3/v1/authority/base"
-	zeros3SourcePath        = "/_zeros3/v1/source" // DF133: create or adopt an object from a declared source
+	// zeros3AppendPath (DF143) is PutObject with x-amz-write-offset-bytes for a native client (bucket and key are
+	// query parameters): a server without appends refuses the path, where it would take the S3 form for a replacement.
+	zeros3AppendPath = "/_zeros3/v1/append"
+	zeros3SourcePath = "/_zeros3/v1/source" // DF133: create or adopt an object from a declared source
 	// zeros3AuthImportBatchPath (DF99) imports several authority closures from one signed aws-chunked stream.
 	zeros3AuthImportBatchPath = "/_zeros3/v1/authority/import-batch"
 	maxAuthCommitHeader       = 32 << 20
@@ -71359,7 +71494,8 @@ func peerReplaySafe(method, path string) bool {
 	case http.MethodGet, http.MethodHead:
 		return true
 	case http.MethodPut:
-		return strings.HasPrefix(path, zeros3SyncChunksPrefix)
+		// An append names the size it extends, so it can be applied at most once (DF143).
+		return strings.HasPrefix(path, zeros3SyncChunksPrefix) || strings.HasPrefix(path, zeros3AppendPath+"?")
 	case http.MethodPost:
 		switch path {
 		case zeros3SyncNegotiatePath, zeros3BulkNegotiatePath, zeros3BulkFetchPath, zeros3BulkUploadPath,
@@ -157984,6 +158120,8 @@ func main() {
 		runRemote(args)
 	case "probe":
 		runProbe(args)
+	case "append":
+		runAppend(args)
 	case "doctor":
 		runDoctor(args)
 	case "sync":
@@ -158007,7 +158145,7 @@ func main() {
 	case "source":
 		runSource(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, locator-build, scrub, tier, probe, doctor, sync, replicate, repair, fork, snapshot, bundle, diff, inspect, authority, or source)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, locator-build, scrub, tier, probe, append, doctor, sync, replicate, repair, fork, snapshot, bundle, diff, inspect, authority, or source)\n", cmd)
 		os.Exit(2)
 	}
 }
