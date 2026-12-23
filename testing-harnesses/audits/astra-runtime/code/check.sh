@@ -6,6 +6,9 @@ case "$2" in
  serial) sel='^(TestAstraSerialWindow|TestPackRun_RangesMatchOrdinaryReads|TestPackRun_BadPackStopsFurtherRuns|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes|TestPackRun_NoncontiguousAndSingleChunk|TestPackRun_ConcurrentReadersAndHTTP|TestDF23RemoteSpanBlocked)$'; n=7;;
  serial-race) sel='^(TestAstraSerialWindow|TestPackRun_ConcurrentReadersAndHTTP)$'; n=2;;
  serial-retired) sel='^TestAstraSerialWindow$'; n=1; export ZEROS3_G1_RETIRE_ALL=1;;
+ dispatch) sel='^(TestAstraHandoff|TestAstraPipeWindow|TestP2_PipeReaderCloseSemantics|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeliningIsAdaptiveToActiveStreams|TestP2_RangeReadsMatchReferenceOnEveryLayout)$'; n=6;;
+ dispatch-race) sel='^(TestAstraHandoff|TestP2_PipelinedStreamsFailSafeAndLeakNothing)$'; n=2;;
+ dispatch-retired) sel='^TestAstraHandoff$'; n=1; export ZEROS3_G1_RETIRE_ALL=1;;
  normal) sel='^(TestAstraPipeWindow|TestP2_PipeReaderCloseSemantics|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeliningIsAdaptiveToActiveStreams|TestP2_RangeReadsMatchReferenceOnEveryLayout)$'; n=5;;
  race) sel='^(TestAstraPipeWindow|TestP2_PipeReaderCloseSemantics|TestP2_PipelinedStreamsFailSafeAndLeakNothing)$'; n=3;;
  buffers) sel='^(TestAstraLongScratch|TestDF127ServedLongReads|TestDF125OverlappedReads|TestDF127SparseUnits)$'; n=4;;

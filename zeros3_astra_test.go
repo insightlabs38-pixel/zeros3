@@ -86,3 +86,102 @@ func TestAstraPipeWindow(t *testing.T) {
 		}
 	}
 }
+
+// In flight work already owns its bytes. Pressure stops replenishment,
+// then consumes a serial run. A quiet reader can start workers again at
+// the next window. Both transitions must leave the byte stream continuous.
+func TestAstraHandoff(t *testing.T) {
+	useProductionLayout(t)
+	l := newAuthLab(t)
+	body := genRandomBytes(1053, 9<<20)
+	l.put("handoff", body)
+	l.close()
+	l.open()
+	rng := byteRange{97, int64(len(body)) - 5}
+	if authCommitHook != nil {
+		got, err := g1ReadAll(l, "handoff", rng)
+		if err != nil || !bytes.Equal(got, body[rng.start:rng.end+1]) {
+			t.Fatal("retired handoff", err)
+		}
+		return
+	}
+	_, sm, err := l.s.headServed("b", "handoff")
+	if err != nil {
+		t.Fatal(err)
+	}
+	oldW, oldLim, oldCap, oldRun := pipeWorkers, pipeStreamLimit, pipeInflightBytes, pipeRunMaxStored
+	defer func() {
+		pipeWorkers, pipeStreamLimit, pipeInflightBytes, pipeRunMaxStored = oldW, oldLim, oldCap, oldRun
+	}()
+	pipeWorkers, pipeStreamLimit, pipeInflightBytes, pipeRunMaxStored = 2, 1, 1<<20, 384<<10
+	for _, abort := range []bool{true, false} {
+		func() {
+			rd := l.s.newStreamReader(sm, rng)
+			defer rd.close()
+			p, ok := rd.(*pipeReader)
+			if !ok {
+				t.Fatal("expected pipeline")
+			}
+			pos := rng.start
+			var other objectReader
+			stage := 0
+			for {
+				b, err := p.next()
+				if err == io.EOF && pos == rng.end+1 {
+					break
+				}
+				if err != nil || len(b) == 0 || pos+int64(len(b)) > rng.end+1 || !bytes.Equal(b, body[pos:pos+int64(len(b))]) {
+					t.Fatalf("at %d: %v", pos, err)
+				}
+				pos += int64(len(b))
+				if p.inflight > pipeInflightBytes {
+					t.Fatal("exceeded planned byte budget")
+				}
+				switch stage {
+				case 0:
+					if p.workers > 0 {
+						if len(p.queue) == 0 {
+							t.Fatal("expected queued work to drain")
+						}
+						other = l.s.newStreamReader(sm, rng)
+						defer other.close()
+						stage = 1
+					}
+				case 1:
+					if p.plan.window.buf != nil {
+						if p.inflight != 0 || p.cur != nil || len(p.queue) != 0 {
+							t.Fatal("overlapped two owners")
+						}
+						if abort {
+							return
+						}
+						other.close()
+						stage = 2
+					}
+				case 2:
+					if p.cur != nil {
+						if p.plan.window.buf != nil || p.plan.pr.buf != nil {
+							t.Fatal("did not release window")
+						}
+						stage = 3
+					}
+				}
+			}
+			if abort || stage != 3 {
+				t.Fatalf("stalled at stage %d", stage)
+			}
+		}()
+		if l.s.pipeStreams.Load() != 0 {
+			t.Fatal("stream count leak")
+		}
+	}
+	// A record larger than all available lookahead space still makes
+	// progress synchronously. No bytes of it are queued on credit.
+	pipeInflightBytes = 1
+	p := l.s.newStreamReader(sm, rng).(*pipeReader)
+	defer p.close()
+	b, err := p.next()
+	if err != nil || p.inflight != 0 || p.workers != 0 || p.plan.window.buf == nil || !bytes.Equal(b, body[rng.start:sm.length(0)]) {
+		t.Fatal("oversized synchronous first record", err)
+	}
+}
