@@ -1,0 +1,28 @@
+=== RUN   TestBacklogCache219PrunedContent
+    zeros3_backlog_cache219_test.go:99: source=f6020da0439d4ae0cfb017bd66b943afba88cefd sha=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68 length=5513744
+    zeros3_backlog_cache219_test.go:99: source=410606201f1b97f87b007ecedd0cd6629031b185 sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e length=5574809
+    zeros3_backlog_cache219_test.go:99: source=6a8f18084021014b79f5b379c56c77554baa746e sha=d99faaf941f7eba01e49c92c492ff841d600969bf257c5dcc057abae0d9af92a length=5825365
+    zeros3_backlog_cache219_test.go:99: source=acf2bf82de896654b4f975ba9620f85de9106e7e sha=fbbb96f71046b11e01d81134257bb0abead33dd1b59a99dd5d1a737e61d2316c length=5599275
+    zeros3_backlog_cache219_test.go:99: source=8ac0aa78d7a14b41367e2120a29530ae62e2fdc3 sha=ac075a856bbfe0e90761579a3a24b75cf796012e32b411b8603e64f869d4a741 length=5574439
+=== RUN   TestBacklogCache219PrunedContent/2
+    zeros3_backlog_cache219_test.go:145: scope= elapsed=513.017856ms reuse={FeatureHits:0 FeatureMisses:9 ShortlistHits:0 ShortlistMisses:7 EstimateHits:0 EstimateMisses:27 OptionHits:0 OptionMisses:27 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:20 PriceHits:0 PriceMisses:9 Corrupt:0 Written:61 WrittenBytes:499937 Evicted:0 Skipped:0 Bytes:532480 Files:12 Entries:61}
+    zeros3_backlog_cache219_test.go:186: families=2 pruned=6 exact_root_before=9 after=5 dead=4 all_entries=61 dead_FEN_entries=6 dead_FEN_wire_bytes=201904
+    zeros3_backlog_cache219_test.go:145: scope=f/00/ elapsed=200.726368ms reuse={FeatureHits:2 FeatureMisses:0 ShortlistHits:0 ShortlistMisses:1 EstimateHits:0 EstimateMisses:0 OptionHits:1 OptionMisses:0 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:3 ReadMisses:0 PriceHits:2 PriceMisses:0 Corrupt:0 Written:1 WrittenBytes:86 Evicted:0 Skipped:0 Bytes:536576 Files:13 Entries:62}
+    zeros3_backlog_cache219_test.go:207: ordinary_scoped_remaining_dead=6 wire=201904
+    zeros3_backlog_cache219_test.go:145: scope=f/00/ elapsed=45.07949ms reuse={FeatureHits:2 FeatureMisses:0 ShortlistHits:0 ShortlistMisses:1 EstimateHits:0 EstimateMisses:0 OptionHits:1 OptionMisses:0 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:3 ReadMisses:0 PriceHits:2 PriceMisses:0 Corrupt:0 Written:1 WrittenBytes:86 Evicted:0 Skipped:0 Bytes:327680 Files:10 Entries:56}
+    zeros3_backlog_cache219_test.go:275: reference_eviction_wall=111.819µs exact_scoped_plan=true remaining_entries=55
+    zeros3_backlog_cache219_test.go:145: scope= elapsed=24.256332ms reuse={FeatureHits:5 FeatureMisses:0 ShortlistHits:0 ShortlistMisses:3 EstimateHits:0 EstimateMisses:0 OptionHits:3 OptionMisses:2 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:7 ReadMisses:1 PriceHits:0 PriceMisses:0 Corrupt:0 Written:6 WrittenBytes:4597 Evicted:40 Skipped:0 Bytes:270336 Files:6 Entries:21}
+    zeros3_backlog_cache219_test.go:280: native_complete_remaining_dead=0 wire=0
+=== RUN   TestBacklogCache219PrunedContent/6
+    zeros3_backlog_cache219_test.go:145: scope= elapsed=1.157482876s reuse={FeatureHits:0 FeatureMisses:28 ShortlistHits:0 ShortlistMisses:22 EstimateHits:0 EstimateMisses:138 OptionHits:0 OptionMisses:104 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:62 PriceHits:0 PriceMisses:28 Corrupt:0 Written:219 WrittenBytes:1998874 Evicted:0 Skipped:0 Bytes:2088960 Files:40 Entries:219}
+    zeros3_backlog_cache219_test.go:186: families=6 pruned=18 exact_root_before=28 after=15 dead=13 all_entries=219 dead_FEN_entries=24 dead_FEN_wire_bytes=654430
+    zeros3_backlog_cache219_test.go:145: scope=f/00/ elapsed=118.57275ms reuse={FeatureHits:2 FeatureMisses:0 ShortlistHits:0 ShortlistMisses:1 EstimateHits:0 EstimateMisses:0 OptionHits:1 OptionMisses:0 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:3 ReadMisses:0 PriceHits:2 PriceMisses:0 Corrupt:0 Written:1 WrittenBytes:86 Evicted:0 Skipped:0 Bytes:2093056 Files:41 Entries:220}
+    zeros3_backlog_cache219_test.go:207: ordinary_scoped_remaining_dead=24 wire=654430
+    zeros3_backlog_cache219_test.go:145: scope=f/00/ elapsed=110.044698ms reuse={FeatureHits:2 FeatureMisses:0 ShortlistHits:0 ShortlistMisses:1 EstimateHits:0 EstimateMisses:0 OptionHits:1 OptionMisses:0 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:3 ReadMisses:0 PriceHits:2 PriceMisses:0 Corrupt:0 Written:1 WrittenBytes:86 Evicted:0 Skipped:0 Bytes:1417216 Files:29 Entries:196}
+    zeros3_backlog_cache219_test.go:275: reference_eviction_wall=216.126µs exact_scoped_plan=true remaining_entries=195
+    zeros3_backlog_cache219_test.go:145: scope= elapsed=138.028711ms reuse={FeatureHits:15 FeatureMisses:0 ShortlistHits:0 ShortlistMisses:9 EstimateHits:3 EstimateMisses:3 OptionHits:13 OptionMisses:11 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:21 ReadMisses:3 PriceHits:0 PriceMisses:0 Corrupt:0 Written:24 WrittenBytes:41621 Evicted:143 Skipped:0 Bytes:1146880 Files:18 Entries:73}
+    zeros3_backlog_cache219_test.go:280: native_complete_remaining_dead=0 wire=0
+--- PASS: TestBacklogCache219PrunedContent (3.23s)
+    --- PASS: TestBacklogCache219PrunedContent/2 (1.46s)
+    --- PASS: TestBacklogCache219PrunedContent/6 (1.66s)
+PASS
