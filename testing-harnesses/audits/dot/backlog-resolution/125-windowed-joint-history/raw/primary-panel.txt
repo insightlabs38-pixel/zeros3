@@ -1,0 +1,29 @@
+=== RUN   TestBacklogHistory125
+    zeros3_backlog_history125_test.go:82: root=fc7efaec23fc7d6d3c9edfb76da30f76590d42af2a6314ad40b57ed461ed8cec source=41980965 edits_per_version=11 donor=d99faaf941f7eba01e49c92c492ff841d600969bf257c5dcc057abae0d9af92a
+    zeros3_backlog_history125_test.go:93: native WDX index CPU=157.853ms wall=82.348538ms
+    zeros3_backlog_history125_test.go:136: native v=1 envelope=113014 encodeCPU=150.589ms verifyCPU=81.968ms sha=5b02041ec941ec779bec55910b0e472e8bbcc3f67b93b25452b17147aad3debc
+    zeros3_backlog_history125_test.go:136: native v=2 envelope=118715 encodeCPU=155.313ms verifyCPU=83.379ms sha=aa6ab7d1516290206a61c034e7dc811683f77d8b410a13807df95344d0e276ae
+    zeros3_backlog_history125_test.go:136: native v=3 envelope=124550 encodeCPU=153.845ms verifyCPU=84.603ms sha=4187ac912b51e3b6659b1a568dd6f283eef7437e2365c4c92bd738ae943bc27a
+    zeros3_backlog_history125_test.go:136: native v=4 envelope=130441 encodeCPU=142.893ms verifyCPU=99.283ms sha=a0fe409023068ee7c7d0ba9955597119575d5674710c896755c1e6e4a64dc6f7
+    zeros3_backlog_history125_test.go:136: native v=5 envelope=136154 encodeCPU=167.549ms verifyCPU=96.538ms sha=a7ccf741c0403ea7abf93d98f0dbaedf563112da8627d432b3b0ee51bff6aa59
+    zeros3_backlog_history125_test.go:136: native v=6 envelope=142158 encodeCPU=162.715ms verifyCPU=104.793ms sha=703b6e6206a6a183ddb5e19481ca62bbb01149d549a907899d0f573ae4ee90ba
+    zeros3_backlog_history125_test.go:136: native v=7 envelope=148119 encodeCPU=159.618ms verifyCPU=497.579ms sha=c1c2aef6eeb85f716b018212cd0a2535a240462e2fb8fbc600bfdf0793a4d42d
+    zeros3_backlog_history125_test.go:136: native v=8 envelope=153366 encodeCPU=168.098ms verifyCPU=94.86ms sha=9f26ac1ade7b6040b28d94e890a6ae085e909c3126c52a1b6addb00d7e75d971
+    zeros3_backlog_history125_test.go:136: native v=9 envelope=159193 encodeCPU=165.039ms verifyCPU=98.039ms sha=062c3148144af06640ef4d780044eb42def499b9ae718b3827b0922581b5e9b1
+    zeros3_backlog_history125_test.go:136: native v=10 envelope=165705 encodeCPU=166.387ms verifyCPU=86.201ms sha=31e028a369bbc75bc4279ca0eb09400b656c5dbf85b287d2b4ab9bca70a4aba8
+    zeros3_backlog_history125_test.go:136: native v=11 envelope=171413 encodeCPU=164.563ms verifyCPU=81.754ms sha=d13660bf7a5b9200338890d052d11c832879964ec1ed2036044a0b427a24bcb5
+    zeros3_backlog_history125_test.go:136: native v=12 envelope=177292 encodeCPU=157.627ms verifyCPU=88.178ms sha=4f233cc7cbb84fbb06887f2b3b98467192827f80ef03ed82534a75703b8b8219
+    zeros3_backlog_history125_test.go:212: joint window=0 size=4194304 block=5566 members=12
+    zeros3_backlog_history125_test.go:212: joint window=1 size=4194304 block=5089 members=12
+    zeros3_backlog_history125_test.go:212: joint window=2 size=4194304 block=5406 members=12
+    zeros3_backlog_history125_test.go:212: joint window=3 size=4194304 block=5115 members=12
+    zeros3_backlog_history125_test.go:212: joint window=4 size=4194304 block=5056 members=12
+    zeros3_backlog_history125_test.go:212: joint window=5 size=4194304 block=5619 members=12
+    zeros3_backlog_history125_test.go:212: joint window=6 size=4194304 block=5380 members=12
+    zeros3_backlog_history125_test.go:212: joint window=7 size=4194304 block=5405 members=12
+    zeros3_backlog_history125_test.go:212: joint window=8 size=4194304 block=5003 members=12
+    zeros3_backlog_history125_test.go:212: joint window=9 size=4194304 block=4675 members=12
+    zeros3_backlog_history125_test.go:212: joint window=10 size=37925 block=4487 members=12
+    zeros3_backlog_history125_test.go:302: native WDX envelopes=1740120 indexCPU=157.853ms encodeCPU=1.914236s wholeProofCPU=1.497175s rangeCPU=405.025ms selected_base_bytes=273285120; joint_blocks=56801 recipe=5007 total=61808 encodeCPU=1.983398s wholeProofCPU=1.564434s rangeCPU=9.969ms
+--- PASS: TestBacklogHistory125 (7.62s)
+PASS
