@@ -2040,7 +2040,7 @@ func (s *Store) casReadWin(sum [32]byte, w *packWindows) ([]byte, error) {
 		if rec, err := w.get(st.packs[loc.pack].path, int64(loc.off)-e.recHdr(), e.recHdr()+int64(loc.stored)); err == nil {
 			if packRecordHeaderOK(rec, e) {
 				t1 := time.Now()
-				if data, err := decodePackPayloadD(loc.codec, rec[e.recHdr():], loc.logical, sum, nil, st.dictFor(loc.pack), false); err == nil {
+				if data, err := decodePackPayloadD(loc.codec, rec[e.recHdr():], loc.logical, sum, nil, st.dictFor(loc.pack).at(loc.codec, loc.off), false); err == nil {
 					if !t0.IsZero() {
 						s.packTrace.OnRecord(&sum, loc.pack, int64(loc.off), loc.stored, loc.logical, loc.codec, int64(t1.Sub(t0)), int64(time.Since(t1)))
 					}
@@ -3929,7 +3929,7 @@ func scanPackLayout(f io.ReaderAt, size int64, br *bufio.Reader, start func(n ui
 		return bodySHA, err
 	}
 	if presetMembers > 0 || presetCopies > 0 {
-		if presetMembers == 0 || presetCopies != 2 || count < 3 ||
+		if refs.parts > 0 || presetMembers == 0 || presetCopies != 2 || count < 3 ||
 			firstCodec != packCodecPresetDict || lastCodec != packCodecPresetDict ||
 			firstLogical > packDictMaxBytes || lastLogical != firstLogical+uint32(len(packDictCopyMagic)) {
 			return bodySHA, errors.New("pack: invalid pack-local preset layout")
@@ -4216,7 +4216,7 @@ func verifyPackFileSeed(path string, accept func(packEntry, []byte, []byte) bool
 		if e.codec != packCodecRaw && decoded == nil && logicalMax > 0 {
 			decoded = make([]byte, logicalMax)
 		}
-		logical, err := decodePackPayloadD(e.codec, buf, e.logical, e.sha, decoded, dicts, true)
+		logical, err := decodePackPayloadD(e.codec, buf, e.logical, e.sha, decoded, dicts.at(e.codec, e.off), true)
 		if err != nil {
 			err = fmt.Errorf("pack: record %d: %w", i, err)
 			if damaged == nil {
@@ -9866,6 +9866,7 @@ type packUsage struct {
 	// reclaim (discretionary work, DF83).
 	optional  bool
 	mergeOnly bool // added by the small merge, not by raw compression or reclamation
+	join      bool // of a group whose records go to one pack as they are (maintJoin)
 }
 
 const (
@@ -10403,9 +10404,9 @@ func (st *packState) readPackedRecordP(sum [32]byte, loc packLoc, h *packHandles
 	}
 	// Maintenance and verification read through handles and also prove a blocked record's table.
 	maint := h != nil && h.fds == nil
-	data, err := decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, dst, st.dictFor(loc.pack), maint)
+	data, err := decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, dst, st.dictFor(loc.pack).at(loc.codec, loc.off), maint)
 	if err != nil && f.refetch(buf, int64(loc.off)-rh, func() bool {
-		data, err = decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, dst, st.dictFor(loc.pack), maint)
+		data, err = decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, dst, st.dictFor(loc.pack).at(loc.codec, loc.off), maint)
 		return err == nil
 	}) {
 		err = nil
@@ -10817,7 +10818,7 @@ func (st *packState) dictFor(i int32) packDictFunc {
 		}
 		var err error
 		if sha == packRefKey {
-			d.ref, err = openPackRefs(st.packs[i].path)
+			d.ref, err = openPackRefs(st.packs[i].path, st.packs[i].dicts)
 			if err == nil && d.ref.size == 0 {
 				err = fmt.Errorf("pack: %s holds no reference (%w)", st.packs[i].label(), errChunkCorrupt)
 			}
@@ -14348,6 +14349,9 @@ func scCopy(out, lits []byte, nl int, tok []byte, dist, lls, mls []uint32) bool 
 // Deeper hierarchies were measured and lost: pages relative to earlier pages, references grown only by what they cannot
 // yet supply, and programs relative to a reference of programs save little or nothing and widen what a read must fetch.
 //
+// A joined pack (DF159, feature "packjoin1") holds the records of several packs as they were, each part led by its reference, if it
+// had one: a page after a record starts a part, and a relative record belongs to the last reference before it.
+//
 // The reference belongs to its pack: it is written, verified, moved, repacked and deleted with the records that use
 // it, and nothing outside the pack names it. Every relative record still proves its SHA-256 when decoded. A read
 // decodes only the pages its copies touch, through a bounded page cache. A damaged page makes the records that copy
@@ -14363,7 +14367,8 @@ const (
 	packCodecRefPage2 = byte(12)
 	packCodecRefCtx   = byte(13)
 	packCodecRel2     = byte(14)
-	packRef2Feature   = "packref2" // ... codecs 12 to 14
+	packRef2Feature   = "packref2"  // ... codecs 12 to 14
+	packJoinFeature   = "packjoin1" // ... several references, each for the records up to the next (DF159)
 	refCtxMagic       = "ZSRC"
 	refPageMagic      = "ZSRP"
 	refPageSize       = 32 << 10
@@ -14455,6 +14460,7 @@ type refLayout struct {
 	kind       byte // codec of the pages
 	last       uint32
 	closed     bool
+	parts      int // that ended (a joined pack)
 }
 
 func (l *refLayout) add(e *packEntry) error {
@@ -14463,6 +14469,12 @@ func (l *refLayout) add(e *packEntry) error {
 		size, most := uint32(refPageSize), refMaxPages
 		if e.codec == packCodecRefPage2 {
 			size, most = refPage2Size, refMaxPages2
+			if l.closed { // the reference of the next part of a joined pack
+				if err := l.finish(); err != nil {
+					return err
+				}
+				*l = refLayout{parts: l.parts + 1}
+			}
 		}
 		if l.closed || l.pages > 0 && (l.last != size || l.kind != e.codec) || l.pages == most {
 			return errors.New("pack: invalid reference page layout")
@@ -14495,7 +14507,8 @@ type packRefs struct {
 	pages []packEntry
 	ctx   *packEntry
 	size  int64
-	page  int // bytes of a full page
+	page  int         // bytes of a full page
+	parts []*packRefs // of a joined pack, in file order, the first being this one
 	load  func(got *refGot, need []int) error
 }
 
@@ -14532,6 +14545,28 @@ func (r *packRefs) decode(codec byte, dst, stored []byte) error {
 		return decodeRel(dst, stored, r)
 	}
 	return decodeRel2(dst, stored, r)
+}
+
+// at returns the reference of the record at off: the last one before it.
+func (r *packRefs) at(off uint64) *packRefs {
+	if n := sort.Search(len(r.parts), func(i int) bool { return r.parts[i].pages[0].off > off }); n > 0 {
+		return r.parts[n-1]
+	}
+	return r
+}
+
+// at is f for the record of codec at off.
+func (f packDictFunc) at(codec byte, off uint64) packDictFunc {
+	if f == nil || !isRelRecord(codec) {
+		return f
+	}
+	return func(sha [32]byte) (packDictValue, error) {
+		v, err := f(sha)
+		if v.ref != nil {
+			v.ref = v.ref.at(off)
+		}
+		return v, err
+	}
 }
 
 // refPageCache holds decoded reference pages of published packs, least recently used out first.
@@ -14588,8 +14623,9 @@ func (c *refPages) put(k refPageKey, b []byte) {
 	}
 }
 
-// openPackRefs reads the page table of a published pack: the first entries of its index.
-func openPackRefs(path string) (*packRefs, error) {
+// openPackRefs reads the page tables of a published pack with n dictionary records: the first entries of its index, and in a
+// joined pack those of its other parts.
+func openPackRefs(path string, n int) (*packRefs, error) {
 	f, err := openPack(path)
 	if err != nil {
 		return nil, err
@@ -14612,19 +14648,56 @@ func openPackRefs(path string) (*packRefs, error) {
 	if _, err := f.ReadAt(rows, int64(id.offset)); err != nil {
 		return nil, fmt.Errorf("pack: reading the reference's index rows: %w", err)
 	}
-	r := &packRefs{}
-	for ; len(rows) > 0 && isRefRecord(rows[48]); rows = rows[packIndexEntrySize:] {
-		e := packEntry{sha: [32]byte(rows[:32]), off: binary.LittleEndian.Uint64(rows[32:]), stored: binary.LittleEndian.Uint32(rows[40:]),
-			logical: binary.LittleEndian.Uint32(rows[44:]), codec: rows[48], v2: id.v2}
-		full := len(r.pages) == 0 || e.codec == packCodecRefCtx || r.size%int64(r.page) == 0
-		if err := checkPackLengths(e.codec, e.stored, e.logical); err != nil || e.off+uint64(e.stored) > id.offset || !full || !r.add(e) {
-			return nil, fmt.Errorf("pack: reference index row is invalid (%w)", errChunkCorrupt)
+	take := func(rows []byte) (*packRefs, []byte, error) {
+		r := &packRefs{}
+		for ; len(rows) > 0 && isRefRecord(rows[48]); rows = rows[packIndexEntrySize:] {
+			e := packEntry{sha: [32]byte(rows[:32]), off: binary.LittleEndian.Uint64(rows[32:]), stored: binary.LittleEndian.Uint32(rows[40:]),
+				logical: binary.LittleEndian.Uint32(rows[44:]), codec: rows[48], v2: id.v2}
+			full := len(r.pages) == 0 || e.codec == packCodecRefCtx || r.size%int64(r.page) == 0
+			if err := checkPackLengths(e.codec, e.stored, e.logical); err != nil || e.off+uint64(e.stored) > id.offset || !full || !r.add(e) {
+				return nil, nil, fmt.Errorf("pack: reference index row is invalid (%w)", errChunkCorrupt)
+			}
 		}
+		return r, rows, nil
 	}
+	r, _, err := take(rows)
+	if err != nil {
+		return nil, err
+	}
+	if len(r.pages)+b2i(r.ctx != nil) == n {
+		r.loadFrom(path, 0)
+		return r, nil
+	}
+	rows = make([]byte, id.count*packIndexEntrySize)
+	if _, err := f.ReadAt(rows, int64(id.offset)); err != nil {
+		return nil, fmt.Errorf("pack: reading the index of a joined pack: %w", err)
+	}
+	var parts []*packRefs
+	for len(rows) > 0 {
+		if !isRefRecord(rows[48]) {
+			rows = rows[packIndexEntrySize:]
+			continue
+		}
+		var q *packRefs
+		if q, rows, err = take(rows); err != nil {
+			return nil, err
+		}
+		q.loadFrom(path, len(parts)*len(refGot{}))
+		parts = append(parts, q)
+	}
+	if len(parts) == 0 {
+		return &packRefs{}, nil
+	}
+	parts[0].parts = parts
+	return parts[0], nil
+}
+
+// loadFrom reads pages from the pack at path through the page cache, where they are numbered from base.
+func (r *packRefs) loadFrom(path string, base int) {
 	r.load = func(got *refGot, need []int) error {
 		var miss []int
 		for _, i := range need {
-			if got[i] = refPageCache.get(refPageKey{path, i}); got[i] == nil {
+			if got[i] = refPageCache.get(refPageKey{path, base + i}); got[i] == nil {
 				miss = append(miss, i)
 			}
 		}
@@ -14649,7 +14722,7 @@ func openPackRefs(path string) (*packRefs, error) {
 				}
 				if b, errs[k] = decodeRefRecord(e.codec, buf, e.logical, e.sha); errs[k] == nil {
 					got[i] = b
-					refPageCache.put(refPageKey{path, i}, b)
+					refPageCache.put(refPageKey{path, base + i}, b)
 					return
 				}
 				if try == 0 {
@@ -14659,17 +14732,29 @@ func openPackRefs(path string) (*packRefs, error) {
 		})
 		return errors.Join(errs...)
 	}
-	return r, nil
 }
 
-// fileRefs reads the reference of a pack file that is being verified, bypassing the page cache.
+// fileRefs reads the references of a pack file that is being verified, bypassing the page cache.
 func fileRefs(f io.ReaderAt, entries []packEntry) *packRefs {
-	r := &packRefs{}
-	for _, e := range entries {
-		if !r.add(e) {
-			break
+	var parts []*packRefs
+	for i := 0; i < len(entries); i++ {
+		r := &packRefs{}
+		for ; i < len(entries) && r.add(entries[i]); i++ {
+		}
+		if len(r.pages) > 0 {
+			r.loadFile(f)
+			parts = append(parts, r)
+			i--
 		}
 	}
+	if len(parts) == 0 {
+		return &packRefs{}
+	}
+	parts[0].parts = parts
+	return parts[0]
+}
+
+func (r *packRefs) loadFile(f io.ReaderAt) {
 	var done refGot
 	r.load = func(got *refGot, need []int) error {
 		for _, i := range need {
@@ -14689,7 +14774,6 @@ func fileRefs(f io.ReaderAt, entries []packEntry) *packRefs {
 		}
 		return nil
 	}
-	return r
 }
 
 // decodeRel decodes a relative record of codec 9 into all of dst. The copy list is checked in full, against dst and the
@@ -17186,7 +17270,7 @@ func (r *packRunReader) read(sums [][32]byte, locs []packLoc) (out [][]byte, err
 		if l.codec != packCodecRaw {
 			dst, arena = arena[:l.logical:l.logical], arena[l.logical:]
 		}
-		data, err := decodePackPayloadD(l.codec, buf[rec+int(rh):end], l.logical, sums[k], dst, r.st.dictFor(l.pack), false)
+		data, err := decodePackPayloadD(l.codec, buf[rec+int(rh):end], l.logical, sums[k], dst, r.st.dictFor(l.pack).at(l.codec, l.off), false)
 		if err != nil {
 			errs[k] = fmt.Errorf("pack: %w", err)
 			continue
@@ -52549,7 +52633,7 @@ func (b *packBuilder) readRecord(i int) ([]byte, error) {
 	if !packRecordHeaderOK(buf, e) {
 		return nil, fmt.Errorf("pack: staged record header for chunk %x is wrong", e.sha)
 	}
-	return decodePackPayloadD(e.codec, buf[e.recHdr():], e.logical, e.sha, nil, fileDictFunc(b.f, b.entries), true)
+	return decodePackPayloadD(e.codec, buf[e.recHdr():], e.logical, e.sha, nil, fileDictFunc(b.f, b.entries).at(e.codec, e.off), true)
 }
 
 // stagePack writes one pack into tier t's staging directory from batch, fetching each record's
@@ -53142,10 +53226,12 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 	// need; the features are then recorded in a fixed order.
 	need := storeFormatVersionPacked
 	var v2, native, bigDict, blocked, preset, static, ref, ref2, num bool
+	var refs refLayout
 	root, rooted := packRootOf(entries)
 	rooted = rooted && info.id == hex.EncodeToString(root[:])
-	for _, e := range entries {
+	for i, e := range entries {
 		v2 = v2 || e.v2
+		refs.add(&entries[i]) // the layout was verified
 		switch e.codec {
 		case packCodecRaw:
 			continue
@@ -53179,7 +53265,7 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 	for _, f := range []struct {
 		on   bool
 		name string
-	}{{v2, packHeaderV2Feature}, {rooted, packRootFeature}, {native, packNativeFeature}, {bigDict, nativeDictFeature}, {blocked, packBlockedFeature}, {preset, packPresetFeature}, {static, packStaticFeature}, {ref, packRefFeature}, {ref2, packRef2Feature}, {num, packNumFeature}} {
+	}{{v2, packHeaderV2Feature}, {rooted, packRootFeature}, {native, packNativeFeature}, {bigDict, nativeDictFeature}, {blocked, packBlockedFeature}, {preset, packPresetFeature}, {static, packStaticFeature}, {ref, packRefFeature}, {ref2, packRef2Feature}, {num, packNumFeature}, {refs.parts > 0, packJoinFeature}} {
 		if !f.on {
 			continue
 		}
@@ -55218,6 +55304,7 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 		t       tier
 		batches [][]compactCandidate
 	}
+	join := dest == nil && !slices.ContainsFunc(doomed, func(u packUsage) bool { return !u.join || u.tier != doomed[0].tier })
 	var plans []tierBatches
 	for t := range numTiers {
 		req := required[t]
@@ -55268,7 +55355,7 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 			groups = fam
 		}
 		// A pack that only joins others because they are small stays with them, or it would be split and joined for ever.
-		if t != tierCold && enc.Compress && enc.BlockLog == 0 && len(enc.Prefix) == 0 &&
+		if t != tierCold && !join && enc.Compress && enc.BlockLog == 0 && len(enc.Prefix) == 0 &&
 			slices.ContainsFunc(doomed, func(u packUsage) bool { return u.tier == t && !u.mergeOnly }) {
 			var err error
 			if groups, err = s.relatedRecords(tneed, enc); err != nil {
@@ -55278,6 +55365,9 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 		var batches [][]compactCandidate
 		for _, g := range groups {
 			b, tail := planPackBatches(g, target, target/packMinFraction)
+			if join && len(g) > 0 {
+				b, tail = [][]compactCandidate{g}, nil
+			}
 			if len(tail) > 0 {
 				b = append(b, tail)
 			}
@@ -55408,7 +55498,14 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 			if bad != nil {
 				nbad = len(*bad)
 			}
-			path, entries, err := s.stagePackWithin(pl.t, batch, read, abort, comp, stageRemaining, enc.checkpoint, &hash)
+			var path string
+			var entries []packEntry
+			var err error
+			if join {
+				path, entries, err = s.stageJoined(pl.t, doomed, byIdx, paths, batch, abort, stageRemaining, enc, &hash)
+			} else {
+				path, entries, err = s.stagePackWithin(pl.t, batch, read, abort, comp, stageRemaining, enc.checkpoint, &hash)
+			}
 			if err != nil {
 				return nil, err
 			}
@@ -57528,6 +57625,8 @@ type MaintReport struct {
 	RentGain    int64      `json:"rent_gain_bytes,omitempty"`
 	RentDue     *time.Time `json:"rent_due,omitempty"`
 	SketchBytes int64      `json:"sketch_bytes,omitempty"`
+	// Joined counts the packs this pass put into one as they were, because their protection sets cost more apart (DF159).
+	Joined int `json:"joined_packs,omitempty"`
 	// RotateDue is when a quiet active segment below segMinSealBytes will have paid
 	// its rent (DF85): the scheduled runner wakes for it then, idle or not.
 	RotateDue *time.Time `json:"rotate_due,omitempty"`
@@ -58956,6 +59055,9 @@ func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]stri
 		sel = append(sel, s.maintScreenRaw(st, live, raw, opt.BlockLog, rep)...)
 		sel = s.maintRealize(st, live, usages, held, sel, ep, opt, rep)
 		sel = maintMergeSmall(st, small, sel, rep)
+		if len(sel) == 0 && !opt.Placement && opt.Layout != layoutRecon && opt.BlockLog == 0 {
+			sel = s.maintJoin(st, usages, held, ep, opt, rep)
+		}
 	}
 	rep.CandidatePacks = len(sel)
 	if opt.MaxRewriteBytes > 0 {
@@ -59448,12 +59550,19 @@ func (l *packLedger) save(root string) {
 
 // recordShare is what a byte of a record of the pack with index es costs in it; raw is that of a raw record.
 func recordShare(es []packEntry, raw float64) func(e packEntry) float64 {
-	var pages, rel int64
-	for _, e := range es {
+	type part struct {
+		off        uint64
+		pages, rel int64
+	}
+	parts := []part{{}}
+	for i, e := range es {
 		if isRefRecord(e.codec) {
-			pages += int64(e.stored)
+			if i > 0 && !isRefRecord(es[i-1].codec) {
+				parts = append(parts, part{off: e.off})
+			}
+			parts[len(parts)-1].pages += int64(e.stored)
 		} else if isRelRecord(e.codec) {
-			rel += int64(e.logical)
+			parts[len(parts)-1].rel += int64(e.logical)
 		}
 	}
 	return func(e packEntry) float64 {
@@ -59461,7 +59570,8 @@ func recordShare(es []packEntry, raw float64) func(e packEntry) float64 {
 		if e.codec == packCodecRaw {
 			per = raw
 		} else if isRelRecord(e.codec) {
-			per += float64(pages) / float64(rel)
+			p := parts[max(0, sort.Search(len(parts), func(i int) bool { return parts[i].off > e.off })-1)]
+			per += float64(p.pages) / float64(p.rel)
 		}
 		return per
 	}
@@ -59514,6 +59624,8 @@ type factNotes struct {
 	shift  uint8
 	from   int // packs of the snapshot before the carry
 	doomed map[[32]byte]noteRec
+	join   bool
+	born   uint32 // of all packs of a join, if they have one rewrite in common: what they share with its other packs is known
 }
 
 type noteRec struct {
@@ -59528,6 +59640,13 @@ func (s *Store) newFactNotes(doomed []packUsage, opt MaintOptions) *factNotes {
 		return n
 	}
 	n.shift = s.maintFacts.shift
+	if f := s.maintFacts.m[doomed[0].ID]; f != nil && !slices.ContainsFunc(doomed, func(u packUsage) bool {
+		g := s.maintFacts.m[u.ID]
+		return !u.join || g == nil || g.born != f.born
+	}) {
+		n.born = f.born
+	}
+	n.join = doomed[0].join
 	for _, u := range doomed {
 		_, all, err := loadPackFile(st.packs[u.idx].path)
 		if err != nil {
@@ -59602,7 +59721,7 @@ func (n *factNotes) finish(s *Store, opt MaintOptions) {
 			continue // written by someone else meanwhile
 		}
 		f := l.of(p.id)
-		f.tried, f.born = opt.Compress && p.deflated == 0, l.born
+		f.tried, f.born = opt.Compress && p.deflated == 0 && !n.join, cmp.Or(n.born, l.born)
 		l.dirty[p.id] = true
 		if known {
 			l.setSegs(p.id, segs, n.shift)
@@ -59983,6 +60102,188 @@ func (c *realizeCand) price(st *packState, live *liveSet) {
 	if c.u.CompressedRecs == 0 && !c.f.tried {
 		c.own += max(sampled(inner, again), float64(c.f.saving)*float64(c.u.LiveLogicalBytes))
 	}
+}
+
+// Joined packs (DF159). What a protection set costs depends on the length of its pack: a set beside the store takes a pack's whole
+// size again below 1 MiB, 1 MiB up to 8 MiB and an eighth from there on, for the same promise per pack. A store of many families
+// holds a pack for each (relatedRecords), so its sets took 65-110% of the packs. Merging them the usual way would give the
+// families one reference and lose what it saved. They are joined instead: the stored records of every pack are copied as they are, each part keeping
+// its reference (section 4b4), and the result has one set.
+//
+// It is the last thing a pass considers and follows the rule of rents above: the packs pay the price of their rewrite with
+// what their sets cost more than a joint one, times their age. Packs still being written to are therefore left apart, as is one that already pays for a rewrite of its own; a store without sets
+// never joins any. The group is the run of packs, in order of size, whose sets free most beyond realizeMin of what is rewritten, up to the content that
+// lets the result still join a family's rewrite. A part that dies leaves dead bytes behind, which the ordinary rules reclaim.
+func (s *Store) maintJoin(st *packState, usages []packUsage, held map[[2]string]bool, ep *maintEpoch, opt MaintOptions, rep *MaintReport) []packUsage {
+	cfg, err := readProtectConfig(s.root)
+	if cfg == nil || err != nil {
+		return nil // maintProtect reports it
+	}
+	set := func(size int64) float64 { return float64(cfg.geom(size).allocated(cfg.local())) }
+	us := slices.DeleteFunc(slices.Clone(usages), func(u packUsage) bool {
+		id := [2]string{u.Tier, u.ID}
+		return u.tier != tierHot || !ep.packs0[id] || held[id] || st.packs[u.idx].open || u.LiveRecords == 0 || u.v2 != s.packFormatV2() || s.maintFacts.of(u.ID).gain > 0 || remoteBodyAt(st.packs[u.idx].path) != nil
+	})
+	slices.SortFunc(us, func(a, b packUsage) int { return cmp.Or(cmp.Compare(a.Size, b.Size), cmp.Compare(a.ID, b.ID)) })
+	most, bytes := sketchMerge, int64(math.MaxInt64)
+	if opt.MaxSourcePacks > 0 {
+		most = min(most, opt.MaxSourcePacks)
+	}
+	if opt.MaxRewriteBytes > 0 {
+		bytes = opt.MaxRewriteBytes
+	}
+	for len(us) > 1 {
+		var sel []packUsage
+		var size int64
+		var gain, best float64
+		for i := range us {
+			var n, joint, content int64
+			var apart float64
+			for j, u := range us[i:min(i+most, len(us))] {
+				n, joint, content = n+u.Size, joint+u.livePhysical(), content+u.LiveLogicalBytes
+				if n > bytes || content > opt.TargetBytes/2 {
+					break
+				}
+				apart += set(u.Size) + float64(u.Reclaimable)
+				if g := apart - set(joint); j > 0 && g-realizeMin*float64(n) > best {
+					sel, size, gain, best = us[i:i+j+1], n, g, g-realizeMin*float64(n)
+				}
+			}
+		}
+		if sel == nil || gain < realizeBytes {
+			return nil
+		}
+		now := maintNow()
+		var sets, held float64 // what the sets take, and for how long
+		pages, bad := map[[32]byte]bool{}, ""
+		for _, u := range sel {
+			fi, err := os.Stat(st.packs[u.idx].path)
+			if err != nil || !joinable(st.packs[u.idx].path, pages) {
+				bad = u.ID
+				break
+			}
+			sets += set(u.Size)
+			held += set(u.Size) * max(now.Sub(fi.ModTime()).Hours(), 0) / 24
+		}
+		if bad != "" {
+			us = slices.DeleteFunc(us, func(u packUsage) bool { return u.ID == bad })
+			continue
+		}
+		if need := realizeDays*float64(size) - gain*held/sets; need > 0 {
+			if at := now.Add(rentTime(need / gain)); rep.RentDue == nil || at.Before(*rep.RentDue) {
+				rep.RentDue = &at
+			}
+			return nil
+		}
+		sel = slices.Clone(sel)
+		for i := range sel {
+			sel[i].join, sel[i].optional, sel[i].gain = true, true, int64(gain)/int64(len(sel))
+		}
+		rep.Joined = len(sel)
+		return sel
+	}
+	return nil
+}
+
+// joinable reports whether the pack's stored records mean the same in another pack: they stand alone or belong to a reference of codecs
+// 12 and 13 whose pages no pack of the group has (pages is what they have, and grows).
+func joinable(path string, pages map[[32]byte]bool) bool {
+	_, es, err := loadPackFile(path)
+	if err != nil || slices.ContainsFunc(es, func(e packEntry) bool {
+		return e.codec != packCodecRaw && !packSelfCoded(e.codec) && e.codec != packCodecRel2 && e.codec != packCodecRefPage2 && e.codec != packCodecRefCtx || pages[e.sha]
+	}) {
+		return false
+	}
+	for _, e := range es {
+		if isRefRecord(e.codec) {
+			pages[e.sha] = true
+		}
+	}
+	return true
+}
+
+// stageJoined stages one pack of the stored records of batch, each proven by decoding it, in the order of the doomed packs that hold them
+// and behind the references they need.
+func (s *Store) stageJoined(t tier, doomed []packUsage, entries map[int32][]packEntry, paths map[int32]string, batch []compactCandidate, bad func(compactCandidate, error) error, stageBytes int64, enc packEncoding, hash *[32]byte) (string, []packEntry, error) {
+	b, err := s.newPackBuilderAs(t, nil, len(batch), false)
+	if err != nil {
+		return "", nil, err
+	}
+	b.limitBytes = max(stageBytes, 0)
+	need := make(map[[32]byte]bool, len(batch))
+	for _, c := range batch {
+		need[c.sum] = true
+	}
+	var buf, out []byte
+	part := func(u packUsage) error {
+		f, err := openPackScan(paths[u.idx])
+		if err != nil {
+			return err
+		}
+		defer f.Close()
+		es := entries[u.idx]
+		dicts := fileDictFunc(f, es)
+		used := map[int]bool{} // references by the index of their first page
+		first := func(i int) int {
+			for i > 0 && isRefRecord(es[i-1].codec) {
+				i--
+			}
+			return i
+		}
+		for i, ref := 0, -1; i < len(es); i++ {
+			if isRefRecord(es[i].codec) {
+				ref = first(i)
+			} else if isRelRecord(es[i].codec) && need[es[i].sha] {
+				used[ref] = true
+			}
+		}
+		for i, e := range es {
+			if enc.checkpoint != nil && i%64 == 0 {
+				if err := enc.checkpoint(); err != nil {
+					return err
+				}
+			}
+			ref := isRefRecord(e.codec)
+			if ref && !used[first(i)] || !ref && !need[e.sha] {
+				continue
+			}
+			buf = slices.Grow(buf[:0], int(e.stored))[:e.stored]
+			_, err := f.ReadAt(buf, int64(e.off))
+			if ref {
+				b.addEncoded(e.sha, int(e.logical), buf, e.codec) // damage shows in the records that use it
+				continue
+			}
+			delete(need, e.sha)
+			var data []byte
+			if err == nil {
+				out = slices.Grow(out[:0], int(e.logical))
+				data, err = decodePackPayloadD(e.codec, buf, e.logical, e.sha, out, dicts.at(e.codec, e.off), true)
+			}
+			if err != nil {
+				if err := bad(compactCandidate{sum: e.sha, size: int64(e.logical)}, err); err != nil {
+					return err
+				}
+				continue
+			}
+			if enc.note != nil {
+				enc.note(e.sha, data, nil)
+			}
+			b.addEncoded(e.sha, int(e.logical), buf, e.codec)
+			if b.limitHit {
+				return errMaintStageBudget
+			}
+		}
+		return nil
+	}
+	for _, u := range doomed {
+		if err := part(u); err != nil {
+			b.Abort()
+			return "", nil, err
+		}
+	}
+	path, es, err := b.Finish()
+	*hash = b.sum
+	return path, es, err
 }
 
 // siblings reports packs one rewrite wrote. What they share it left apart, in packs of different families (relatedRecords) or for want
@@ -127658,7 +127959,7 @@ func (s *Store) authLowerFloor() (int, error) {
 	// Journal-shape features (DF40) describe journal frames and history files, which a
 	// revert never rewrites: they stay too.
 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
-		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packNativeFeature && x != packStaticFeature && x != packNumFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
+		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != packStaticFeature && x != packNumFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
 			x != journalCompact2Feature && x != journalFoldFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
 			x != manifestPagesFeature && // and chunk list nodes (DF145)
@@ -162923,7 +163224,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != volExtFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != volExtFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature {
 			return x
 		}
 	}

@@ -1,0 +1,355 @@
+//go:build df159lab
+
+package main
+
+// DF159 protection lab, DF155's lifecycle lab with sets: LAB_PROTECT=local, or k+m for one column per domain (directories of one disk). DF155: one collection (LAB_DIR/<NN>/...) arrives a release at a time in one served store with the real maintenance runner
+// and, with LAB_OPT=1, the real optimizer schedule. The clock is moved: LAB_DAYS quiet days follow each release and LAB_QUIET days the last.
+// LAB_KEEP=n deletes the release before the last n. LAB_RESTART=1 reopens the store after every release. One JSON row per step in LAB_OUT.
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"io/fs"
+	"log"
+	"os"
+	"path/filepath"
+	"runtime/debug"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func labEnv(k, d string) string {
+	if v := os.Getenv(k); v != "" {
+		return v
+	}
+	return d
+}
+
+func labInt(k, d string) int { n, _ := strconv.Atoi(labEnv(k, d)); return n }
+
+func labCPU() float64 {
+	var u syscall.Rusage
+	syscall.Getrusage(0, &u)
+	return float64(u.Utime.Nano()+u.Stime.Nano()) / 1e9
+}
+
+func labIO() (r, w int64) {
+	b, _ := os.ReadFile("/proc/self/io")
+	for _, l := range strings.Split(string(b), "\n") {
+		k, v, _ := strings.Cut(l, ": ")
+		n, _ := strconv.ParseInt(v, 10, 64)
+		switch k {
+		case "rchar":
+			r = n
+		case "wchar":
+			w = n
+		}
+	}
+	return
+}
+
+func labAlloc(dir string) (store, cache, packs, sets int64) {
+	filepath.WalkDir(dir, func(p string, e fs.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		fi, err := e.Info()
+		if err != nil {
+			return nil
+		}
+		n := fi.Sys().(*syscall.Stat_t).Blocks * 512
+		if strings.Contains(p, "/plan-cache") {
+			cache += n
+		} else if strings.HasSuffix(p, protFileExt) {
+			sets += n
+		} else if store += n; strings.HasSuffix(p, ".pack") {
+			packs += n
+		}
+		return nil
+	})
+	return
+}
+
+func labPacks(s *Store) (n int64) {
+	st := s.packSnap()
+	for i, p := range st.packs {
+		if !p.open && !st.isGone(uint32(i)) {
+			n += p.size
+		}
+	}
+	return
+}
+
+func TestDF159Life(t *testing.T) {
+	dir := os.Getenv("LAB_DIR")
+	if dir == "" {
+		t.Skip("LAB_DIR")
+	}
+	log.SetOutput(io.Discard)
+	keep, days, quiet, opt := labInt("LAB_KEEP", "0"), labInt("LAB_DAYS", "3"), labInt("LAB_QUIET", "60"), labInt("LAB_OPT", "0")
+	root := labEnv("LAB_STORE", filepath.Join(t.TempDir(), "store"))
+	out, err := os.OpenFile(labEnv("LAB_OUT", "/dev/stdout"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+	mustOK(t, err)
+	defer out.Close()
+	now := time.Now()
+	defer func(f func() time.Time) { maintNow = f }(maintNow)
+	maintNow = func() time.Time { return now }
+	ctx := context.Background()
+	var s *Store
+	var r *maintRunner
+	var q *optSched
+	open := func() {
+		s, err = openStoreWith(root, true, true, true)
+		mustOK(t, err)
+		if opt > 0 {
+			pol := defaultServeOptimizePolicy()
+			pol.WorkBudget = 256 << 20
+			q = newOptSched(pol, 10*time.Minute, time.Hour, 0)
+			q.now = func() time.Time { return now }
+		}
+		mo := defaultMaintOptions()
+		r = &maintRunner{s: s, opt: mo, keepLast: 0, kick: make(chan struct{}, 1), done: make(chan struct{}), sched: q}
+		if q != nil {
+			q.attach(s)
+		}
+	}
+	open()
+	mustOK(t, s.CreateBucket("b"))
+	doms := root + "-domains"
+	if p := os.Getenv("LAB_PROTECT"); p != "" {
+		o := protInitOptions{M: -1, SharedDevice: true}
+		if p != "local" {
+			mustOK(t, func() error { _, err := fmt.Sscanf(p, "%d+%d", &o.K, &o.M); return err }())
+			for i := range o.K + o.M {
+				o.Domains = append(o.Domains, filepath.Join(doms, strconv.Itoa(i)))
+				mustOK(t, os.MkdirAll(o.Domains[i], 0o755))
+			}
+		}
+		mustOK(t, protectInit(root, o))
+	}
+	var setWrote int64
+	alloc := func() (a, pc, pk, sb int64) {
+		a, pc, pk, sb = labAlloc(root)
+		_, _, _, d := labAlloc(doms)
+		return a, pc, pk, sb + d
+	}
+	var passes, merged, pw int
+	var wrote, src, probe int64
+	stamped := map[string]int64{} // files carry the lab's clock, not the host's
+	stamp := func() {
+		for _, g := range []string{"packs/*.pack", "segments/*"} {
+			ps, _ := filepath.Glob(filepath.Join(root, g))
+			for _, p := range ps {
+				if fi, err := os.Stat(p); err == nil && !fi.IsDir() && stamped[p] != fi.ModTime().UnixNano() {
+					mustOK(t, os.Chtimes(p, now, now))
+					stamped[p] = now.UnixNano()
+				}
+			}
+		}
+	}
+	pass := func() {
+		stamp()
+		before := labPacks(s)
+		r.passWith(ctx, true)
+		stamp()
+		l := r.last
+		b, _ := json.Marshal(l)
+		var j struct {
+			Paid int   `json:"rent_paid"`
+			Gain int64 `json:"rent_gain_bytes"`
+		}
+		json.Unmarshal(b, &j)
+		if joinedOf(l) > 0 && os.Getenv("LAB_RENT") != "" {
+			fmt.Printf("RENT %s: joined %d packs, wrote %d KB\n", filepath.Base(dir), joinedOf(l), l.BytesWritten/1000)
+		}
+		if j.Paid > 0 && os.Getenv("LAB_RENT") != "" {
+			fmt.Printf("RENT %s: %d packs, expected %d KB, freed %d KB, wrote %d KB, merged %d, candidates %d\n", filepath.Base(dir), j.Paid, j.Gain/1000, (before-labPacks(s))/1000, l.BytesWritten/1000, l.RepeatMerged, l.CandidatePacks)
+		}
+		if l.Error != "" {
+			t.Logf("pass: %s", l.Error)
+		}
+		if l.Protect != nil {
+			setWrote += l.Protect.Encoded.Written
+			if len(l.Protect.Bad) > 0 {
+				t.Logf("protect: %v", l.Protect.Bad)
+			}
+		}
+		passes, merged, pw = passes+1, merged+l.RepeatMerged, pw+l.PacksWritten
+		wrote, src, probe = wrote+l.BytesWritten, src+l.RewriteSourceBytes, probe+l.RawProbeBytes
+	}
+	var byteDays float64
+	advance := func(d time.Duration) {
+		a, _, _, sb := alloc()
+		byteDays += float64(a+sb) * d.Hours() / 24
+		now = now.Add(d)
+	}
+	settle := func() {
+		for range 40 {
+			did := false
+			if q != nil {
+				now = now.Add(2 * time.Hour)
+				did = r.optimizeDue(ctx)
+			}
+			pass()
+			if !did && !r.last.continuation() {
+				return
+			}
+		}
+	}
+	want := map[string][]byte{}
+	vs, _ := filepath.Glob(filepath.Join(dir, "[0-9]*"))
+	if n := labInt("LAB_N", "0"); n > 0 && len(vs) > n {
+		vs = vs[len(vs)-n:]
+	}
+	var sumStore float64
+	cpu0 := labCPU()
+	var maintCPU float64
+	step := func(name string, fn func()) {
+		c0 := labCPU()
+		r0, w0 := labIO()
+		passes, merged, pw, wrote, src, probe = 0, 0, 0, 0, 0, 0
+		t0 := time.Now()
+		fn()
+		c := labCPU() - c0
+		maintCPU += c
+		r1, w1 := labIO()
+		syscall.Sync()
+		a, pc, pk, sb := alloc()
+		sumStore += float64(a + sb)
+		np := 0
+		for _, p := range s.packSnap().packs {
+			np += b2i(!p.open)
+		}
+		row := map[string]any{"arm": labEnv("LAB_ARM", "?"), "fam": filepath.Base(dir), "step": name, "store": a, "cache": pc, "packs": pk, "npacks": np, "sets": sb, "setw": setWrote, "cpu": c, "wall": time.Since(t0).Seconds(),
+			"rchar": r1 - r0, "wchar": w1 - w0, "passes": passes, "merged": merged, "pw": pw, "wrote": wrote, "src": src, "probe": probe}
+		b, _ := json.Marshal(row)
+		fmt.Fprintln(out, string(b))
+	}
+	putAll := func(v string) {
+		mustOK(t, filepath.WalkDir(v, func(p string, e fs.DirEntry, err error) error {
+			if err != nil || e.IsDir() {
+				return err
+			}
+			b, err := os.ReadFile(p)
+			mustOK(t, err)
+			k := strings.TrimPrefix(p, dir+"/")
+			_, err = s.PutObject("b", k, b, "application/octet-stream", nil)
+			want[k] = b
+			return err
+		}))
+	}
+	for i, v := range vs {
+		putAll(v)
+		if keep > 0 && i >= keep {
+			for k := range want {
+				if strings.HasPrefix(k, filepath.Base(vs[i-keep])+"/") {
+					mustOK(t, s.DeleteObject("b", k))
+					delete(want, k)
+				}
+			}
+			s.maintPruneHistory(0)
+		}
+		if labInt("LAB_SEAL", "1") > 0 {
+			s.sealSegments()
+		}
+		step(filepath.Base(v), func() {
+			settle()
+			for range days {
+				advance(24 * time.Hour)
+				settle()
+			}
+		})
+		if labInt("LAB_RESTART", "0") > 0 {
+			mustOK(t, s.Close())
+			open()
+		}
+	}
+	step("quiet", func() {
+		for d := 0; d < quiet; d += 5 {
+			advance(5 * 24 * time.Hour)
+			settle()
+		}
+	})
+	step("idle", func() { settle() }) // converged: nothing may be written
+	keys := make([]string, 0, len(want))
+	for k := range want {
+		keys = append(keys, k)
+	}
+	slices.Sort(keys)
+	debug.SetGCPercent(400)
+	read := func() (float64, float64) {
+		c0, t0 := labCPU(), time.Now()
+		for _, k := range keys {
+			_, m, err := s.HeadObject("b", k)
+			mustOK(t, err)
+			rd := s.openObjectReader(m, byteRange{0, m.TotalLength - 1})
+			w := want[k]
+			for {
+				b, err := rd.next()
+				if err == io.EOF {
+					break
+				}
+				mustOK(t, err)
+				if !bytes.HasPrefix(w, b) {
+					t.Fatal("differs", k)
+				}
+				w = w[len(b):]
+			}
+			rd.close()
+			if len(w) != 0 {
+				t.Fatal("short", k)
+			}
+		}
+		return labCPU() - c0, time.Since(t0).Seconds()
+	}
+	s.purgeReadCaches()
+	c1, w1 := read()
+	s.purgeReadCaches()
+	c2, w2 := read()
+	s.optQ.Store(nil)
+	res, err := s.Verify(true)
+	mustOK(t, err)
+	if len(res.Issues) > 0 {
+		t.Fatalf("verify: %+v", res.Issues[0])
+	}
+	var logical int64
+	for _, b := range want {
+		logical += int64(len(b))
+	}
+	var sizes []string // KiB of each live pack; r: with a constructed reference, c: coded, d: some dead
+	rr, err := s.reachabilityScan(false, nil)
+	mustOK(t, err)
+	for _, u := range packUsagesForState(s.packSnap(), rr.liveSet()) {
+		if s.packSnap().packs[u.idx].open || s.packSnap().isGone(uint32(u.idx)) {
+			continue
+		}
+		sizes = append(sizes, fmt.Sprintf("%5d%s%s", u.Size>>10, strings.Repeat("r", b2i(u.ref)), strings.Repeat("c", b2i(!u.ref && u.CompressedRecs > 0))))
+	}
+	slices.Sort(sizes)
+	for i := range sizes {
+		sizes[i] = strings.TrimSpace(sizes[i])
+	}
+	a, _, pk, sb := alloc()
+	b, _ := json.Marshal(map[string]any{"arm": labEnv("LAB_ARM", "?"), "fam": filepath.Base(dir), "step": "end", "store": a, "packs": pk, "sets": sb, "setw": setWrote, "sizes": sizes, "mean": byteDays / float64(len(vs)*days+quiet), "logical": logical,
+		"maint_cpu": maintCPU, "read_cpu": min(c1, c2), "read_wall": min(w1, w2), "cpu": labCPU() - cpu0})
+	fmt.Fprintln(out, string(b))
+	mustOK(t, s.Close())
+}
+
+
+// joinedOf reads the report by name, so that the lab also builds against the pin.
+func joinedOf(l *MaintReport) int {
+	b, _ := json.Marshal(l)
+	var j struct {
+		N int `json:"joined_packs"`
+	}
+	json.Unmarshal(b, &j)
+	return j.N
+}
