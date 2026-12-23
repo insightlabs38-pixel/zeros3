@@ -1,0 +1,58 @@
+=== RUN   TestBacklogDex111
+=== RUN   TestBacklogDex111/calendar-23-calendar-24
+    zeros3_backlog_dex111_test.go:282: canonical raw=5117616 stream=7056662 meta=3102 groups=1367 CPU=519.82ms wall=479.002361ms stream_sha=1e22c9f39a7eeb3978b0f6c570bd04621af3c5e0344a72ff6456310946dbe9cf
+    zeros3_backlog_dex111_test.go:282: canonical raw=5116432 stream=7055910 meta=3186 groups=1408 CPU=362.452ms wall=350.873706ms stream_sha=f4629f5d0a75312a5461d8cdc99afe2b6c2f0d81cb9b91229d0b8a06008dd4dc
+    zeros3_backlog_dex111_test.go:283: native delta base=5117616 target=5116432 envelope=1043911 published=876283 CPU=1.823458s wall=1.731807614s
+    zeros3_backlog_dex111_test.go:284: native delta base=7056662 target=7055910 envelope=884969 published=757076 CPU=514.689ms wall=491.550473ms
+    zeros3_backlog_dex111_test.go:287: arm=raw pack=3163278 allocated=3166208 recipe=3216 total=3166494 unique=98 CPU=611.307ms wall=601.38388ms
+    zeros3_backlog_dex111_test.go:291: arm=stored-stream pack=3427089 allocated=3428352 recipe=3480 total=3430569 unique=104 CPU=1.30942s wall=1.283303927s
+    zeros3_backlog_dex111_test.go:295: arm=derived-stream pack=3047231 allocated=3047424 recipe=3255 total=3050486 unique=97 CPU=1.246694s wall=1.163944672s
+    zeros3_backlog_dex111_test.go:296: canonical raw=5117616 stream=7056662 meta=3102 groups=1367 CPU=455.212ms wall=427.15645ms stream_sha=1e22c9f39a7eeb3978b0f6c570bd04621af3c5e0344a72ff6456310946dbe9cf
+    zeros3_backlog_dex111_test.go:307: pair=calendar-23,calendar-24 raw_total=3166494 stored_stream_total=3430569 derived_total=3050486 extra_derivation_cpu=455.212ms raw_sha=5c009729c5e6bbb6f0261f01747861dc30199d12d4b87393d55ce2489391c12a target_sha=68a67225009f7cd91c4b9643ba91c020d1e24e59501852cc8d927deec95a42fd
+=== RUN   TestBacklogDex111/calendar-24-calendar-25
+    zeros3_backlog_dex111_test.go:282: canonical raw=5116432 stream=7055910 meta=3186 groups=1408 CPU=336.844ms wall=316.137675ms stream_sha=f4629f5d0a75312a5461d8cdc99afe2b6c2f0d81cb9b91229d0b8a06008dd4dc
+    zeros3_backlog_dex111_test.go:282: canonical raw=5116428 stream=7055914 meta=3190 groups=1410 CPU=350.952ms wall=338.374931ms stream_sha=05e976fea4e9efc9c12b2b6bdce7141f1f5c6e423e6c90de06171962cb02632e
+    zeros3_backlog_dex111_test.go:283: native delta base=5116432 target=5116428 envelope=91363 published=75095 CPU=254.382ms wall=239.946322ms
+    zeros3_backlog_dex111_test.go:284: native delta base=7055910 target=7055914 envelope=9497 published=9497 CPU=98.199ms wall=94.11828ms
+    zeros3_backlog_dex111_test.go:287: arm=raw pack=2344317 allocated=2347008 recipe=2064 total=2346381 unique=62 CPU=830.419ms wall=816.161958ms
+    zeros3_backlog_dex111_test.go:291: arm=stored-stream pack=2678578 allocated=2678784 recipe=2711 total=2681289 unique=80 CPU=1.591268s wall=1.541834048s
+    zeros3_backlog_dex111_test.go:295: arm=derived-stream pack=2281951 allocated=2285568 recipe=2134 total=2284085 unique=62 CPU=715.306ms wall=692.4249ms
+    zeros3_backlog_dex111_test.go:296: canonical raw=5116432 stream=7055910 meta=3186 groups=1408 CPU=449.52ms wall=411.64264ms stream_sha=f4629f5d0a75312a5461d8cdc99afe2b6c2f0d81cb9b91229d0b8a06008dd4dc
+    zeros3_backlog_dex111_test.go:307: pair=calendar-24,calendar-25 raw_total=2346381 stored_stream_total=2681289 derived_total=2284085 extra_derivation_cpu=449.52ms raw_sha=68a67225009f7cd91c4b9643ba91c020d1e24e59501852cc8d927deec95a42fd target_sha=476bec7e7dc25f8dd105d808e0e54681c721ee5fe6e1fc9826e3c083a73d41ce
+=== RUN   TestBacklogDex111/kiss-228-kiss-229
+    zeros3_backlog_dex111_test.go:282: canonical raw=1408232 stream=1850950 meta=1172 groups=420 CPU=121.734ms wall=108.628261ms stream_sha=e01c3c8183af24917072eee9e72b6c1bf3ec831b2dc338aa701796dc1ec76e61
+    zeros3_backlog_dex111_test.go:282: canonical raw=1410932 stream=1854825 meta=1187 groups=428 CPU=119.191ms wall=104.945368ms stream_sha=b1484e51c7990121cbfa4c70d476965e57b1e171a56060d1976d1d07243e9760
+    zeros3_backlog_dex111_test.go:283: native delta base=1408232 target=1410932 envelope=236111 published=186373 CPU=357.285ms wall=333.331999ms
+    zeros3_backlog_dex111_test.go:284: native delta base=1850950 target=1854825 envelope=30297 published=27600 CPU=92.571ms wall=84.918241ms
+    zeros3_backlog_dex111_test.go:287: arm=raw pack=783207 allocated=786432 recipe=687 total=783894 unique=19 CPU=240.989ms wall=233.678369ms
+    zeros3_backlog_dex111_test.go:291: arm=stored-stream pack=722791 allocated=724992 recipe=919 total=723710 unique=24 CPU=251.794ms wall=245.2467ms
+    zeros3_backlog_dex111_test.go:295: arm=derived-stream pack=625379 allocated=626688 recipe=662 total=626041 unique=16 CPU=737.913ms wall=640.528532ms
+    zeros3_backlog_dex111_test.go:296: canonical raw=1408232 stream=1850950 meta=1172 groups=420 CPU=109.357ms wall=100.95471ms stream_sha=e01c3c8183af24917072eee9e72b6c1bf3ec831b2dc338aa701796dc1ec76e61
+    zeros3_backlog_dex111_test.go:307: pair=kiss-228,kiss-229 raw_total=783894 stored_stream_total=723710 derived_total=626041 extra_derivation_cpu=109.357ms raw_sha=706c511f2dd925ac5c0d8dc42d6adbee12e6a64292c4b35794bfe11b9051b429 target_sha=59ff9e6ab0814d23f1de0d59abead538c5c831f464d64e6729b7ac82f0beafb4
+=== RUN   TestBacklogDex111/loop-20300-loop-20301
+    zeros3_backlog_dex111_test.go:282: canonical raw=7853232 stream=10323682 meta=3923 groups=1732 CPU=609.327ms wall=573.88821ms stream_sha=15f4d2ab221c553e9bce3eebe66d1426a122e8d5a8dfafbd03faebb76bc3b23a
+    zeros3_backlog_dex111_test.go:282: canonical raw=7856388 stream=10327783 meta=3936 groups=1738 CPU=607.684ms wall=586.792556ms stream_sha=152db529a8f989599b5b022223742eda193c740d0e41f98e8d9cad0ed388c7f4
+    zeros3_backlog_dex111_test.go:283: native delta base=7853232 target=7856388 envelope=1100169 published=809583 CPU=1.39812s wall=1.333632788s
+    zeros3_backlog_dex111_test.go:284: native delta base=10323682 target=10327783 envelope=20127 published=18536 CPU=110.113ms wall=102.609335ms
+    zeros3_backlog_dex111_test.go:287: arm=raw pack=3392483 allocated=3395584 recipe=3952 total=3396435 unique=121 CPU=1.782905s wall=1.765188394s
+    zeros3_backlog_dex111_test.go:291: arm=stored-stream pack=2956249 allocated=2957312 recipe=3768 total=2960017 unique=113 CPU=1.785419s wall=1.719438259s
+    zeros3_backlog_dex111_test.go:295: arm=derived-stream pack=2603918 allocated=2605056 recipe=3319 total=2607237 unique=99 CPU=1.477448s wall=1.395652582s
+    zeros3_backlog_dex111_test.go:296: canonical raw=7853232 stream=10323682 meta=3923 groups=1732 CPU=604.882ms wall=572.467692ms stream_sha=15f4d2ab221c553e9bce3eebe66d1426a122e8d5a8dfafbd03faebb76bc3b23a
+    zeros3_backlog_dex111_test.go:307: pair=loop-20300,loop-20301 raw_total=3396435 stored_stream_total=2960017 derived_total=2607237 extra_derivation_cpu=604.882ms raw_sha=c8117f99012494ffab8151df3ef866e86e9fd14c774cb87d41c82968125e9e6e target_sha=122a304a0d40380729c621b8093d5f1e49826f6a3ad865420efce3338f11373b
+=== RUN   TestBacklogDex111/loop-20301-loop-20302
+    zeros3_backlog_dex111_test.go:282: canonical raw=7856388 stream=10327783 meta=3936 groups=1738 CPU=1.02519s wall=989.636729ms stream_sha=152db529a8f989599b5b022223742eda193c740d0e41f98e8d9cad0ed388c7f4
+    zeros3_backlog_dex111_test.go:282: canonical raw=7857284 stream=10328955 meta=3943 groups=1742 CPU=550.923ms wall=535.402084ms stream_sha=64b8edb83399598c28425c7b40a9564a87d6dd46daa7c70424b6d3aec8d66c98
+    zeros3_backlog_dex111_test.go:283: native delta base=7856388 target=7857284 envelope=725995 published=537481 CPU=1.239946s wall=1.194935315s
+    zeros3_backlog_dex111_test.go:284: native delta base=10327783 target=10328955 envelope=11026 published=9853 CPU=112.218ms wall=100.163739ms
+    zeros3_backlog_dex111_test.go:287: arm=raw pack=3116847 allocated=3117056 recipe=3696 total=3120543 unique=113 CPU=1.027441s wall=1.012776921s
+    zeros3_backlog_dex111_test.go:291: arm=stored-stream pack=2949076 allocated=2949120 recipe=3767 total=2952843 unique=113 CPU=1.604461s wall=1.598769487s
+    zeros3_backlog_dex111_test.go:295: arm=derived-stream pack=2592252 allocated=2592768 recipe=3318 total=2595570 unique=99 CPU=1.092075s wall=1.069883051s
+    zeros3_backlog_dex111_test.go:296: canonical raw=7856388 stream=10327783 meta=3936 groups=1738 CPU=581.617ms wall=547.497701ms stream_sha=152db529a8f989599b5b022223742eda193c740d0e41f98e8d9cad0ed388c7f4
+    zeros3_backlog_dex111_test.go:307: pair=loop-20301,loop-20302 raw_total=3120543 stored_stream_total=2952843 derived_total=2595570 extra_derivation_cpu=581.617ms raw_sha=122a304a0d40380729c621b8093d5f1e49826f6a3ad865420efce3338f11373b target_sha=300b9bfca43691ddfef33bc0dc21f871b148f11195b3010320df73bf6bb22c03
+--- PASS: TestBacklogDex111 (36.98s)
+    --- PASS: TestBacklogDex111/calendar-23-calendar-24 (7.95s)
+    --- PASS: TestBacklogDex111/calendar-24-calendar-25 (6.77s)
+    --- PASS: TestBacklogDex111/kiss-228-kiss-229 (2.24s)
+    --- PASS: TestBacklogDex111/loop-20300-loop-20301 (10.68s)
+    --- PASS: TestBacklogDex111/loop-20301-loop-20302 (9.34s)
+PASS
