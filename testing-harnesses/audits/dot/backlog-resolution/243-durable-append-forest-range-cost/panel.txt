@@ -1,0 +1,79 @@
+=== RUN   TestBacklogManifest243Range
+=== RUN   TestBacklogManifest243Range/real-cldr-crd-concat/8388608
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=8388608 rep=0 forest=false warm=false queries=128 calls=128 requested_bytes=233640 retained=0 wall=828.322µs alloc=616160
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=8388608 rep=0 forest=true warm=false queries=128 calls=373 requested_bytes=159409 retained=0 wall=2.018932ms alloc=380008
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=8388608 rep=1 forest=true warm=false queries=128 calls=373 requested_bytes=159409 retained=0 wall=1.687792ms alloc=380024
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=8388608 rep=1 forest=false warm=false queries=128 calls=128 requested_bytes=233640 retained=0 wall=1.03198ms alloc=616160
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=8388608 rep=2 forest=false warm=false queries=128 calls=128 requested_bytes=233640 retained=0 wall=768.452µs alloc=616160
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=8388608 rep=2 forest=true warm=false queries=128 calls=373 requested_bytes=159409 retained=0 wall=1.373025ms alloc=380008
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=8388608 rep=3 forest=true warm=false queries=128 calls=373 requested_bytes=159409 retained=0 wall=950.727µs alloc=380008
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=8388608 rep=3 forest=false warm=false queries=128 calls=128 requested_bytes=233640 retained=0 wall=843.445µs alloc=616160
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=8388608 rep=0 forest=false warm=true queries=128 calls=0 requested_bytes=0 retained=2902 wall=5.789µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=8388608 rep=0 forest=true warm=true queries=128 calls=0 requested_bytes=0 retained=2447 wall=92.369µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=8388608 rep=1 forest=true warm=true queries=128 calls=0 requested_bytes=0 retained=2447 wall=90.747µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=8388608 rep=1 forest=false warm=true queries=128 calls=0 requested_bytes=0 retained=2902 wall=6.239µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=8388608 rep=2 forest=false warm=true queries=128 calls=0 requested_bytes=0 retained=2902 wall=5.478µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=8388608 rep=2 forest=true warm=true queries=128 calls=0 requested_bytes=0 retained=2447 wall=90.747µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=8388608 rep=3 forest=true warm=true queries=128 calls=0 requested_bytes=0 retained=2447 wall=90.727µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=8388608 rep=3 forest=false warm=true queries=128 calls=0 requested_bytes=0 retained=2902 wall=5.138µs alloc=0
+    zeros3_backlog_manifest243_test.go:212: family=real-cldr-crd-concat size=8388608 full_stage=119.135544ms forest_stage=127.438641ms full_logical=238869 forest_logical=119279 source_file_delta=3 forest_file_delta=3 native_alloc=253952 forest_alloc=139264
+=== RUN   TestBacklogManifest243Range/real-cldr-crd-concat/134217728
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=134217728 rep=0 forest=false warm=false queries=128 calls=128 requested_bytes=4678616 retained=0 wall=6.638907ms alloc=10617600
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=134217728 rep=0 forest=true warm=false queries=128 calls=777 requested_bytes=227704 retained=0 wall=2.217953ms alloc=703320
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=134217728 rep=1 forest=true warm=false queries=128 calls=777 requested_bytes=227704 retained=0 wall=3.050751ms alloc=703320
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=134217728 rep=1 forest=false warm=false queries=128 calls=128 requested_bytes=4678616 retained=0 wall=8.08287ms alloc=10617600
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=134217728 rep=2 forest=false warm=false queries=128 calls=128 requested_bytes=4678616 retained=0 wall=7.437894ms alloc=10617600
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=134217728 rep=2 forest=true warm=false queries=128 calls=777 requested_bytes=227704 retained=0 wall=2.095117ms alloc=703320
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=134217728 rep=3 forest=true warm=false queries=128 calls=777 requested_bytes=227704 retained=0 wall=2.973635ms alloc=703320
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=134217728 rep=3 forest=false warm=false queries=128 calls=128 requested_bytes=4678616 retained=0 wall=5.960381ms alloc=10617600
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=134217728 rep=0 forest=false warm=true queries=128 calls=0 requested_bytes=0 retained=41662 wall=14.532µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=134217728 rep=0 forest=true warm=true queries=128 calls=0 requested_bytes=0 retained=34626 wall=195.335µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=134217728 rep=1 forest=true warm=true queries=128 calls=0 requested_bytes=0 retained=34626 wall=284.06µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=134217728 rep=1 forest=false warm=true queries=128 calls=0 requested_bytes=0 retained=41662 wall=26.26µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=134217728 rep=2 forest=false warm=true queries=128 calls=0 requested_bytes=0 retained=41662 wall=10.836µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=134217728 rep=2 forest=true warm=true queries=128 calls=0 requested_bytes=0 retained=34626 wall=188.995µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=134217728 rep=3 forest=true warm=true queries=128 calls=0 requested_bytes=0 retained=34626 wall=373.014µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=real-cldr-crd-concat size=134217728 rep=3 forest=false warm=true queries=128 calls=0 requested_bytes=0 retained=41662 wall=11.948µs alloc=0
+    zeros3_backlog_manifest243_test.go:212: family=real-cldr-crd-concat size=134217728 full_stage=174.346072ms forest_stage=125.840093ms full_logical=4713798 forest_logical=187966 source_file_delta=3 forest_file_delta=3 native_alloc=4730880 forest_alloc=208896
+=== RUN   TestBacklogManifest243Range/zeros3/8388608
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=8388608 rep=0 forest=false warm=false queries=128 calls=128 requested_bytes=504612 retained=0 wall=1.399385ms alloc=1253760
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=8388608 rep=0 forest=true warm=false queries=128 calls=414 requested_bytes=176158 retained=0 wall=1.207756ms alloc=441552
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=8388608 rep=1 forest=true warm=false queries=128 calls=414 requested_bytes=176158 retained=0 wall=1.952862ms alloc=441552
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=8388608 rep=1 forest=false warm=false queries=128 calls=128 requested_bytes=504612 retained=0 wall=1.024289ms alloc=1253760
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=8388608 rep=2 forest=false warm=false queries=128 calls=128 requested_bytes=504612 retained=0 wall=1.113633ms alloc=1253760
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=8388608 rep=2 forest=true warm=false queries=128 calls=414 requested_bytes=176158 retained=0 wall=1.384403ms alloc=441552
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=8388608 rep=3 forest=true warm=false queries=128 calls=414 requested_bytes=176158 retained=0 wall=1.287246ms alloc=441552
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=8388608 rep=3 forest=false warm=false queries=128 calls=128 requested_bytes=504612 retained=0 wall=1.068916ms alloc=1253760
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=8388608 rep=0 forest=false warm=true queries=128 calls=0 requested_bytes=0 retained=4862 wall=11.778µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=8388608 rep=0 forest=true warm=true queries=128 calls=0 requested_bytes=0 retained=4431 wall=140.502µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=8388608 rep=1 forest=true warm=true queries=128 calls=0 requested_bytes=0 retained=4431 wall=138.279µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=8388608 rep=1 forest=false warm=true queries=128 calls=0 requested_bytes=0 retained=4862 wall=9.845µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=8388608 rep=2 forest=false warm=true queries=128 calls=0 requested_bytes=0 retained=4862 wall=8.262µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=8388608 rep=2 forest=true warm=true queries=128 calls=0 requested_bytes=0 retained=4431 wall=108.494µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=8388608 rep=3 forest=true warm=true queries=128 calls=0 requested_bytes=0 retained=4431 wall=108.314µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=8388608 rep=3 forest=false warm=true queries=128 calls=0 requested_bytes=0 retained=4862 wall=10.375µs alloc=0
+    zeros3_backlog_manifest243_test.go:212: family=zeros3 size=8388608 full_stage=149.084353ms forest_stage=118.125905ms full_logical=507897 forest_logical=124117 source_file_delta=3 forest_file_delta=3 native_alloc=524288 forest_alloc=143360
+=== RUN   TestBacklogManifest243Range/zeros3/134217728
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=134217728 rep=0 forest=false warm=false queries=128 calls=128 requested_bytes=7583276 retained=0 wall=12.025169ms alloc=17568768
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=134217728 rep=0 forest=true warm=false queries=128 calls=945 requested_bytes=238880 retained=0 wall=3.448133ms alloc=721400
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=134217728 rep=1 forest=true warm=false queries=128 calls=945 requested_bytes=238880 retained=0 wall=3.57248ms alloc=721400
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=134217728 rep=1 forest=false warm=false queries=128 calls=128 requested_bytes=7583276 retained=0 wall=10.274224ms alloc=17568768
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=134217728 rep=2 forest=false warm=false queries=128 calls=128 requested_bytes=7583276 retained=0 wall=9.750801ms alloc=17568768
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=134217728 rep=2 forest=true warm=false queries=128 calls=945 requested_bytes=238880 retained=0 wall=2.868576ms alloc=721400
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=134217728 rep=3 forest=true warm=false queries=128 calls=945 requested_bytes=238880 retained=0 wall=3.366429ms alloc=721400
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=134217728 rep=3 forest=false warm=false queries=128 calls=128 requested_bytes=7583276 retained=0 wall=10.97394ms alloc=17568768
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=134217728 rep=0 forest=false warm=true queries=128 calls=0 requested_bytes=0 retained=66462 wall=16.806µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=134217728 rep=0 forest=true warm=true queries=128 calls=0 requested_bytes=0 retained=52186 wall=239.142µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=134217728 rep=1 forest=true warm=true queries=128 calls=0 requested_bytes=0 retained=52186 wall=215.986µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=134217728 rep=1 forest=false warm=true queries=128 calls=0 requested_bytes=0 retained=66462 wall=14.983µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=134217728 rep=2 forest=false warm=true queries=128 calls=0 requested_bytes=0 retained=66462 wall=13.791µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=134217728 rep=2 forest=true warm=true queries=128 calls=0 requested_bytes=0 retained=52186 wall=309.398µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=134217728 rep=3 forest=true warm=true queries=128 calls=0 requested_bytes=0 retained=52186 wall=216.868µs alloc=0
+    zeros3_backlog_manifest243_test.go:211: family=zeros3 size=134217728 rep=3 forest=false warm=true queries=128 calls=0 requested_bytes=0 retained=66462 wall=14.692µs alloc=0
+    zeros3_backlog_manifest243_test.go:212: family=zeros3 size=134217728 full_stage=172.393055ms forest_stage=128.634784ms full_logical=7640706 forest_logical=199282 source_file_delta=3 forest_file_delta=3 native_alloc=7655424 forest_alloc=217088
+--- PASS: TestBacklogManifest243Range (4.07s)
+    --- PASS: TestBacklogManifest243Range/real-cldr-crd-concat/8388608 (0.40s)
+    --- PASS: TestBacklogManifest243Range/real-cldr-crd-concat/134217728 (1.70s)
+    --- PASS: TestBacklogManifest243Range/zeros3/8388608 (0.44s)
+    --- PASS: TestBacklogManifest243Range/zeros3/134217728 (1.50s)
+PASS
