@@ -375,3 +375,5 @@
 - Independent 190 [selective sparse treeNext](backlog-resolution/190-sparse-tree-next-selectivity/README.md) held negative despite exact native and bitmap tests. Run complementary treeRows-only candidate once; no accepted patch. 65 unchanged. No cumulative.
 
 - Independent 192 [incremental append prefix forest reference codec](backlog-resolution/192-incremental-append-forest-codec/README.md) strong held: actual native manifests and exact reference seek/GC proof, 97–98% fewer rows encoded at128MiB and96–97% logical write reduction. Reusable code but no new native format or durability claim. 65 unchanged. No cumulative.
+
+- Independent 193 [direct shared-volume reference read](backlog-resolution/193-direct-shared-volume-range-read/README.md) held strong: actual native verified source+overlay adaptive sequential reads much faster/less alloc, exact all results; cold random geometry still requires qualification. Code retained, not a native range format. 65 unchanged. No cumulative.

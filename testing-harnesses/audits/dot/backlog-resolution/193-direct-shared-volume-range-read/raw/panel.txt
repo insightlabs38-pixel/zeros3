@@ -1,0 +1,39 @@
+=== RUN   TestBacklogVolume193DirectReads
+=== RUN   TestBacklogVolume193DirectReads/real-cldr-crd-concat
+    zeros3_backlog_volume193_test.go:249: family=real-cldr-crd-concat mode=random4k rep=0 arm=fixed requests=4096 bytes=16777216 wall=33.459596ms allocation_bytes=8363728 nominal_source_chunk_bytes=0 changed=249
+    zeros3_backlog_volume193_test.go:249: family=real-cldr-crd-concat mode=random4k rep=0 arm=copy requests=4096 bytes=16777216 wall=90.508735ms allocation_bytes=51493504 nominal_source_chunk_bytes=967918950 changed=249
+    zeros3_backlog_volume193_test.go:249: family=real-cldr-crd-concat mode=random4k rep=0 arm=direct requests=4096 bytes=16777216 wall=18.809094ms allocation_bytes=16940136 nominal_source_chunk_bytes=967918950 changed=249
+    zeros3_backlog_volume193_test.go:249: family=real-cldr-crd-concat mode=random4k rep=0 arm=whole requests=4096 bytes=16777216 wall=17.843281ms allocation_bytes=15261440 nominal_source_chunk_bytes=967918950 changed=249
+    zeros3_backlog_volume193_test.go:249: family=real-cldr-crd-concat mode=random4k rep=1 arm=whole requests=4096 bytes=16777216 wall=23.476268ms allocation_bytes=18615288 nominal_source_chunk_bytes=973940451 changed=249
+    zeros3_backlog_volume193_test.go:249: family=real-cldr-crd-concat mode=random4k rep=1 arm=direct requests=4096 bytes=16777216 wall=22.506631ms allocation_bytes=18227736 nominal_source_chunk_bytes=973940451 changed=249
+    zeros3_backlog_volume193_test.go:249: family=real-cldr-crd-concat mode=random4k rep=1 arm=copy requests=4096 bytes=16777216 wall=20.224749ms allocation_bytes=31149120 nominal_source_chunk_bytes=973940451 changed=249
+    zeros3_backlog_volume193_test.go:249: family=real-cldr-crd-concat mode=random4k rep=1 arm=fixed requests=4096 bytes=16777216 wall=31.607447ms allocation_bytes=6051976 nominal_source_chunk_bytes=0 changed=249
+    zeros3_backlog_volume193_test.go:249: family=real-cldr-crd-concat mode=sequential512k rep=0 arm=fixed requests=128 bytes=67108864 wall=83.299592ms allocation_bytes=9698264 nominal_source_chunk_bytes=0 changed=249
+    zeros3_backlog_volume193_test.go:249: family=real-cldr-crd-concat mode=sequential512k rep=0 arm=copy requests=128 bytes=67108864 wall=53.580533ms allocation_bytes=88700896 nominal_source_chunk_bytes=317472444 changed=249
+    zeros3_backlog_volume193_test.go:249: family=real-cldr-crd-concat mode=sequential512k rep=0 arm=direct requests=128 bytes=67108864 wall=37.838753ms allocation_bytes=24144408 nominal_source_chunk_bytes=317472444 changed=249
+    zeros3_backlog_volume193_test.go:249: family=real-cldr-crd-concat mode=sequential512k rep=0 arm=whole requests=128 bytes=67108864 wall=20.413488ms allocation_bytes=2314656 nominal_source_chunk_bytes=97729276 changed=249
+    zeros3_backlog_volume193_test.go:249: family=real-cldr-crd-concat mode=sequential512k rep=1 arm=whole requests=128 bytes=67108864 wall=26.023961ms allocation_bytes=1768272 nominal_source_chunk_bytes=97729276 changed=249
+    zeros3_backlog_volume193_test.go:249: family=real-cldr-crd-concat mode=sequential512k rep=1 arm=direct requests=128 bytes=67108864 wall=615.490695ms allocation_bytes=14502744 nominal_source_chunk_bytes=317472444 changed=249
+    zeros3_backlog_volume193_test.go:249: family=real-cldr-crd-concat mode=sequential512k rep=1 arm=copy requests=128 bytes=67108864 wall=71.671021ms allocation_bytes=68862480 nominal_source_chunk_bytes=317472444 changed=249
+    zeros3_backlog_volume193_test.go:249: family=real-cldr-crd-concat mode=sequential512k rep=1 arm=fixed requests=128 bytes=67108864 wall=116.734039ms allocation_bytes=8343424 nominal_source_chunk_bytes=0 changed=249
+=== RUN   TestBacklogVolume193DirectReads/zeros3
+    zeros3_backlog_volume193_test.go:249: family=zeros3 mode=random4k rep=0 arm=fixed requests=4096 bytes=16777216 wall=57.519019ms allocation_bytes=8018232 nominal_source_chunk_bytes=0 changed=249
+    zeros3_backlog_volume193_test.go:249: family=zeros3 mode=random4k rep=0 arm=copy requests=4096 bytes=16777216 wall=142.591911ms allocation_bytes=50124992 nominal_source_chunk_bytes=525037197 changed=249
+    zeros3_backlog_volume193_test.go:249: family=zeros3 mode=random4k rep=0 arm=direct requests=4096 bytes=16777216 wall=23.587314ms allocation_bytes=12918016 nominal_source_chunk_bytes=525037197 changed=249
+    zeros3_backlog_volume193_test.go:249: family=zeros3 mode=random4k rep=0 arm=whole requests=4096 bytes=16777216 wall=20.798451ms allocation_bytes=11962472 nominal_source_chunk_bytes=525037197 changed=249
+    zeros3_backlog_volume193_test.go:249: family=zeros3 mode=random4k rep=1 arm=whole requests=4096 bytes=16777216 wall=21.152671ms allocation_bytes=13708696 nominal_source_chunk_bytes=526411110 changed=249
+    zeros3_backlog_volume193_test.go:249: family=zeros3 mode=random4k rep=1 arm=direct requests=4096 bytes=16777216 wall=14.796136ms allocation_bytes=13869984 nominal_source_chunk_bytes=526411110 changed=249
+    zeros3_backlog_volume193_test.go:249: family=zeros3 mode=random4k rep=1 arm=copy requests=4096 bytes=16777216 wall=28.213479ms allocation_bytes=28940464 nominal_source_chunk_bytes=526411110 changed=249
+    zeros3_backlog_volume193_test.go:249: family=zeros3 mode=random4k rep=1 arm=fixed requests=4096 bytes=16777216 wall=28.166979ms allocation_bytes=5227576 nominal_source_chunk_bytes=0 changed=249
+    zeros3_backlog_volume193_test.go:249: family=zeros3 mode=sequential512k rep=0 arm=fixed requests=128 bytes=67108864 wall=87.293367ms allocation_bytes=9837256 nominal_source_chunk_bytes=0 changed=249
+    zeros3_backlog_volume193_test.go:249: family=zeros3 mode=sequential512k rep=0 arm=copy requests=128 bytes=67108864 wall=46.792311ms allocation_bytes=87307144 nominal_source_chunk_bytes=191485392 changed=249
+    zeros3_backlog_volume193_test.go:249: family=zeros3 mode=sequential512k rep=0 arm=direct requests=128 bytes=67108864 wall=31.993501ms allocation_bytes=20940792 nominal_source_chunk_bytes=191485392 changed=249
+    zeros3_backlog_volume193_test.go:249: family=zeros3 mode=sequential512k rep=0 arm=whole requests=128 bytes=67108864 wall=21.233182ms allocation_bytes=2266536 nominal_source_chunk_bytes=82171468 changed=249
+    zeros3_backlog_volume193_test.go:249: family=zeros3 mode=sequential512k rep=1 arm=whole requests=128 bytes=67108864 wall=27.296835ms allocation_bytes=685096 nominal_source_chunk_bytes=82171468 changed=249
+    zeros3_backlog_volume193_test.go:249: family=zeros3 mode=sequential512k rep=1 arm=direct requests=128 bytes=67108864 wall=31.213141ms allocation_bytes=20067480 nominal_source_chunk_bytes=191485392 changed=249
+    zeros3_backlog_volume193_test.go:249: family=zeros3 mode=sequential512k rep=1 arm=copy requests=128 bytes=67108864 wall=43.252998ms allocation_bytes=83399824 nominal_source_chunk_bytes=191485392 changed=249
+    zeros3_backlog_volume193_test.go:249: family=zeros3 mode=sequential512k rep=1 arm=fixed requests=128 bytes=67108864 wall=88.676863ms allocation_bytes=8149640 nominal_source_chunk_bytes=0 changed=249
+--- PASS: TestBacklogVolume193DirectReads (2.70s)
+    --- PASS: TestBacklogVolume193DirectReads/real-cldr-crd-concat (1.56s)
+    --- PASS: TestBacklogVolume193DirectReads/zeros3 (1.06s)
+PASS
