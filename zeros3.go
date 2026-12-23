@@ -96,6 +96,7 @@ import (
 //
 //   Lines    Subsystem
 //   -----    ---------
+//        1    Package overview, imports, constants, and shared utilities
 //      637    Content-defined chunking (CDC)
 //      914    Content-addressed chunk storage (CAS)
 //     3061    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
@@ -160,7 +161,6 @@ import (
 //   162321    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
 //   165987    CLI dispatch, HTTP server/startup, and main
 //   186671    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
-//   186651    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================

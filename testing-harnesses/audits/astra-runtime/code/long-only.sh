@@ -61,7 +61,7 @@ for patch in "${patches[@]}"; do
   git apply --cached body.patch
 done
 git checkout-index -- zeros3.go $testfile
-python3 "$base/testing-harnesses/deep-frontier/DF98/code/srcmap.py" "$pin"
+python3 "$base/testing-harnesses/z4/c1/srcmap.py" zeros3.go
 git add -- zeros3.go
 [[ $(git rev-parse :$testfile) == $(git rev-parse "$rev:$testfile") ]]
 git show "$rev:zeros3.go" > combined
