@@ -75,3 +75,9 @@ Follow-up on the lone stream (code/run.py, 4 rounds after the holdout; new0 keep
 - new0: CPU us/ack 756 745 750 750, p50 ms 0.81 0.78 0.77 0.81, RSS MB 31
 - new: CPU us/ack 748 793 815 752, p50 ms 0.79 0.80 0.83 0.78, RSS MB 26
 - collections in 2 s: pin 31, new 53 (heap goals 10 and 5 MB); in process, 8000 appends: pin 221 and 248 us, 117 allocations; new 223 and 250 us, 126.
+
+Equal acks, 256 streams (pin for 5.2 s, new for 2.5 s, two rounds):
+- pin-a: 45301 acks, allocated 1199 and written 1689 B/ack
+- new: 45100 acks, allocated 1184 and written 1252 B/ack
+- pin-a: 48892 acks, allocated 1188 and written 1678 B/ack
+- new: 46858 acks, allocated 1177 and written 1250 B/ack

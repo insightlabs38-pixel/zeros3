@@ -45,8 +45,9 @@ Costs and limits:
 - **A producer that can join its records itself should.** 16 records per append reach 14000/s at 60 us each; 16 separate
   appends under way reach 8021/s at 169 us.
 - One stream with a small window on a slow device still splits in two turns: the gather works between objects, not in a lane.
-- Allocated bytes per ack just after ingest are 7 to 22% higher with 64 or more streams. The run ends with more objects' open
-  pieces and a fuller open segment; they settle with ordinary maintenance. This was not measured separately.
+- Allocated bytes per ack look 7 to 22% higher in the tables from 64 streams on, because a run of fixed length gets more
+  appends into each object and so longer manifests. At equal acks (256 streams, two rounds) they are 1% lower, and 25% less
+  is written.
 - Three rounds on one virtual machine. Crash cases are process kills, not power loss.
 
 Checks: `raw/tests.txt` (named tests in both storage modes, the lane under the race detector).
