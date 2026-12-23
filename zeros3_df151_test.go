@@ -754,7 +754,7 @@ func FuzzDF151BundleIndex(f *testing.F) {
 		h, err := os.Open(name)
 		mustOK(t, err)
 		defer h.Close()
-		bv := &bundleView{snaps: map[string]*bundleSnap{}, mans: map[string]bundleSpan{}, nodes: map[[32]byte][]byte{}, vols: map[string][]*VolumeRoot{}}
+		bv := newBundleView()
 		bf := &bundleFile{f: h, name: name}
 		bv.files = append(bv.files, bf)
 		if _, err := bv.add(bf, string(data[:min(8, len(data))])); err != nil {

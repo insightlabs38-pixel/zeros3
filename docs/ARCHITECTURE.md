@@ -448,7 +448,7 @@ Current root categories include:
 - retained history;
 - active multipart uploads;
 - immutable snapshots;
-- volume generations (below).
+- volume and file tree generations (below).
 
 The common reachability scan is reused by verification, GC, packed live/dead
 accounting, tier policy, rebalance, and structural inspection.
@@ -654,6 +654,34 @@ Snapshots, snapshot bundles, `replicate`, `sync` and `fork` work on object
 namespaces and do not include volumes. Store-directory copies, managed
 backups, `verify`, `gc`, `repack`, tiers and `repair` do; `volume
 bundle-export` carries single generations.
+
+## File trees
+
+A file tree (section 16za, DF150) is a writable directory tree with immutable
+generations. It is neither a bucket nor a view of one: names are entries that
+point to inode numbers, and no path is an object key.
+
+- **Map.** One ordered map per tree holds inode rows, directory entries and
+  file extents, keyed by inode number, as a Btrfs subvolume does. A rename
+  changes two rows, whatever is below; a file keeps its number through renames,
+  hard links and rewrites, and numbers are never used twice.
+- **Nodes** are CAS chunks. A hash of the keys decides where a node ends, so
+  equal maps have equal trees. Small commits add sorted overlay runs, merged by
+  size and folded into the tree when that is cheap, past 128 KiB, or once
+  they have replaced 16 MiB of file data.
+- **File data** is cut by the chunker of objects: a file written in order has the
+  chunks of a PUT of its bytes and shares them. An overwrite adds an extent and
+  leaves parts of old chunks in use; small neighbours are joined, and what is
+  left of a chunk is written again when it is at most a quarter. Files up to
+  2 KiB live in the map.
+- **Root.** `filetrees/<uuid>/<generation>.zft`. Publication, commitments,
+  forks, retention, readers and the live graph are those of volumes.
+- **Writer.** One per tree. All its operations act on one working state;
+  a commit publishes everything done so far. There is no durability per file.
+  An unlinked file with open handles leaves the map at once, and its chunks
+  stay live until the last handle closes.
+
+The first tree adds the store feature `filetrees`, which older binaries refuse.
 
 ## Portable bundles
 

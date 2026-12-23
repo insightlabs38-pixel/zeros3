@@ -301,3 +301,13 @@ chunk set from the root and its own base, and refuses a bundle whose records
 are not exactly that set. The root is published last with its volume ID,
 generation number and commitment unchanged. A full bundle needs a store
 without the volume; an incremental one needs its base to be the head there.
+
+## File tree bundles (`ZS3BFTR1`)
+
+`tree bundle-export` writes one generation of a file tree in the layout of a
+volume bundle, with the tree's root file (at most 4096 bytes) in place of the
+volume's. The chunk records are the map nodes the base does not have and the
+file chunks they name, without those named by the base's nodes that the
+generation replaced. The importer derives the same set from the root and its
+own copy of the base and refuses any other, checks the whole tree (names, link
+counts, extents, counters), and publishes the root last.

@@ -84,6 +84,7 @@ ents = [
  ("Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)", "// 16j. Pack protection sets"),
  ("Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)", "// 16z. Sparse volumes"),
  ("Online volumes: writer sessions, flush log, checkpoints, native API (DF149)", "// 16z2. Online volumes"),
+ ("Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)", "// 16za. "),
  ("CLI dispatch, HTTP server/startup, and main", "// 17. Lifecycle / main"),
  ("Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)", "// 18. Declared sources"),
 ]

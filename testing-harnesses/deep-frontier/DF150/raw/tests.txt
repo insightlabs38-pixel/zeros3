@@ -1,0 +1,47 @@
+Host: 4 vCPU, 15 GiB, ext4, Go 1.27.5, 2026-12-23. Engine zeros3.go blob 0a8fb181591c299b00dbd9bf586270eab7b56da3, zeros3_df150_test.go
+e7421e60a1bc22fd690ec6a7dbe9aa5a037e39d2, zeros3_df150_store_test.go 5d66417df07804a9b780af3413b0e313f0b1d36c. No test was skipped.
+1. DF150_OLD_ENGINE=<pin binary> code/focused.sh T OUT normal   40 s: 19 own, 19 of DF140, 20 named neighbours: 57 pass, 1 fail
+2. the same, retire (ZEROS3_G1_RETIRE_ALL=1)                    45 s: the same. Lanes 1 and 2 ran side by side.
+   The failure in both, TestDF140FeatureFence, was the call: DF140_OLD_ENGINE named the pin, which knows volumes. Without it: pass in both modes.
+3. go test -race: TestDF150(SharedHandles|UnlinkedOpenFile|GraphFollowsTrees|Bundle), TestDF140(OnlineMaintenance|VolumeBundle|GraphFollowsVolumes)
+   12 s: pass
+4. DF150_SEEDS=60 TestDF150Differential, 60 x 1600 operations against ext4: pass, 45 s beside lane 5. (80 seeds passed on the engine of the first run.)
+5. FuzzDF150Decoders, 45 s, 6.2 million executions: pass
+6. code/defects.py: 12 planted defects, each caught:
+caught: an empty edit drops the tree: zeros3_df150_test.go:651: an edit without rows changed the tree
+caught: a clone misses the staged end: zeros3_df150_test.go:751: the clone's extents end at [80037 113057 188030 206255 246415 300167 426198 551216 630289 714313 743913 836019 901799 926035 98880
+caught: an unlinked file's chunks are not live: zeros3_df150_test.go:903: the unlinked file's chunks are not registered
+caught: a run does not delete: zeros3_df150_test.go:583: generation 10: tree: corrupt map node: extent row
+caught: mending forgets a piece: zeros3_df150_test.go:834: 2 parts left: the chunk is named: true
+caught: a flush registers nothing: zeros3_df150_store_test.go:117: the fixture stored nothing uncommitted
+caught: the right part of a cut keeps its place in the chunk: zeros3_df150_test.go:577: tree: corrupt map node: extent row
+caught: replaced bytes are not counted: zeros3_df150_test.go:915: a chunk outlived the file's last handle
+caught: a rename keeps the old parent: zeros3_df150_test.go:583: generation 33: tree: corrupt map node: inode 34: 1 names, link count 1, parent 1, named by 14
+caught: a failed change can be committed: failed_test.go:44: a part of a change was committed
+caught: inode numbers are used again: zeros3_df150_test.go:583: generation 6: tree: corrupt map node: inode 5: number never given out
+caught: an edit ends a node where the old one ended: zeros3_df150_test.go:655: seed 0 step 9: level 1 72160d16, built at once 1 216cc9a4
+Found by the tests while developing and fixed: an edit without rows emptied the tree (seed 21); a clone of a file whose end was still staged missed
+it (seed 48); a deletion kept its chunks until the next fold, however large they were (now bounded, ftDeadBytes).
+go vet and gofmt clean. The source map and rgProducerSource are current for this source; no producer sum changed.
+Not run, by assignment: scripts/validate.sh fast and authority, or any blanket suite.
+
+Times of the new tests, normal lane:
+FuzzDF150Decoders (0.00s)
+TestDF150BesideOptimizer (0.67s)
+TestDF150Bundle (0.15s)
+TestDF150CLI (1.49s)
+TestDF150CheckFindsBrokenMaps (0.06s)
+TestDF150ChunksAreObjectChunks (0.41s)
+TestDF150CrashCuts (0.24s)
+TestDF150DamageFailsClosed (0.20s)
+TestDF150Differential (2.98s)
+TestDF150FailedChangeIsNeverCommitted (0.08s)
+TestDF150Fences (0.02s)
+TestDF150GraphFollowsTrees (0.28s)
+TestDF150MendExact (0.05s)
+TestDF150SharedBytesSeparateNames (0.04s)
+TestDF150SharedHandles (0.19s)
+TestDF150SyncAndExport (2.30s)
+TestDF150Transports (0.76s)
+TestDF150TreeCanonical (0.87s)
+TestDF150UnlinkedOpenFile (0.04s)

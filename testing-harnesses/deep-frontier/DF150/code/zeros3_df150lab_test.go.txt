@@ -1,0 +1,923 @@
+package main
+
+// The lab of DF150. Copy it into the root package as zeros3_df150lab_test.go (code/lab.sh does). One run is one arm
+// of one workload; it prints one JSON line. LAB=workload ARM=tree|objects|host|volume, knobs in the environment.
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"io/fs"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type labRec map[string]any
+
+func labEnv(k string, d int64) int64 {
+	if v, err := strconv.ParseInt(os.Getenv(k), 10, 64); err == nil {
+		return v
+	}
+	return d
+}
+
+func labCPU() time.Duration {
+	var u syscall.Rusage
+	syscall.Getrusage(0, &u)
+	return time.Duration(u.Utime.Nano() + u.Stime.Nano())
+}
+
+func labWritten() int64 {
+	b, _ := os.ReadFile("/proc/self/io")
+	for l := range strings.Lines(string(b)) {
+		if v, ok := strings.CutPrefix(l, "write_bytes: "); ok {
+			n, _ := strconv.ParseInt(strings.TrimSpace(v), 10, 64)
+			return n
+		}
+	}
+	return 0
+}
+
+func labRSS() int64 {
+	b, _ := os.ReadFile("/proc/self/status")
+	for l := range strings.Lines(string(b)) {
+		if v, ok := strings.CutPrefix(l, "VmHWM:"); ok {
+			n, _ := strconv.ParseInt(strings.Fields(v)[0], 10, 64)
+			return n >> 10
+		}
+	}
+	return 0
+}
+
+// labAlloc is the allocated size of a directory, each inode once (as du does).
+func labAlloc(dirs ...string) (n int64) {
+	seen := map[uint64]bool{}
+	for _, d := range dirs {
+		filepath.WalkDir(d, func(p string, e fs.DirEntry, err error) error {
+			if err == nil {
+				if fi, err := e.Info(); err == nil {
+					if st := fi.Sys().(*syscall.Stat_t); !seen[st.Ino] {
+						seen[st.Ino] = true
+						n += st.Blocks * 512
+					}
+				}
+			}
+			return nil
+		})
+	}
+	return n
+}
+
+type labMeter struct {
+	t0 time.Time
+	c0 time.Duration
+	w0 int64
+}
+
+func labStart() labMeter { return labMeter{time.Now(), labCPU(), labWritten()} }
+func (m labMeter) into(r labRec, k string) {
+	ms := func(d time.Duration) float64 { return float64(d.Microseconds()) / 1000 }
+	r[k+"_ms"], r[k+"_cpu_ms"], r[k+"_written"] = ms(time.Since(m.t0)), ms(labCPU()-m.c0), labWritten()-m.w0
+}
+
+func labTail(r labRec, k string, d []time.Duration) {
+	slices.Sort(d)
+	q := func(p float64) float64 { return float64(d[min(len(d)-1, int(p*float64(len(d))))].Nanoseconds()) / 1000 }
+	r[k+"_us_p50"], r[k+"_us_p99"], r[k+"_us_max"] = q(.5), q(.99), q(1)
+}
+
+func labSettle(t *testing.T, dir string, r labRec) {
+	m := labStart()
+	_, err := gcCollect(dir, true)
+	mustOK(t, err)
+	_, err = repackStore(dir, repackOptions{MaxLivePercent: 100, TargetBytes: 32 << 20, Compress: true, Recompress: true})
+	mustOK(t, err)
+	m.into(r, "settle")
+	r["settled"] = labAlloc(dir)
+}
+
+func TestDF150Lab(t *testing.T) {
+	work, arm := os.Getenv("LAB"), os.Getenv("ARM")
+	if work == "" {
+		t.Skip("the lab runs with LAB set")
+	}
+	ftInlineMax = labEnv("INLINE", ftInlineMax)
+	ftNodeTarget = int(labEnv("NODE", int64(ftNodeTarget)))
+	ftNodeMin, ftNodeMax = ftNodeTarget/4, ftNodeTarget*4
+	ftOverlayBytes = labEnv("OVERLAY", ftOverlayBytes)
+	ftFoldFactor = labEnv("FOLD", ftFoldFactor)
+	ftMergeExtents = labEnv("MERGE", 1) == 1
+	ftTornPart = labEnv("TORN", ftTornPart)
+	r := labRec{"lab": work, "arm": arm, "tag": os.Getenv("TAG")}
+	base := os.Getenv("LABDIR")
+	dir, err := os.MkdirTemp(base, "lab")
+	mustOK(t, err)
+	defer os.RemoveAll(dir)
+	switch work {
+	case "series":
+		labSeries(t, r, arm, dir, os.Getenv("DATA"))
+	case "file":
+		labFile(t, r, arm, dir)
+	case "meta":
+		labMeta(t, r, arm, dir)
+	case "scale":
+		labScale(t, r, dir)
+	case "trace":
+		labTrace(t, r, arm, dir, os.Getenv("DATA"))
+	default:
+		t.Fatal("unknown workload")
+	}
+	r["rss_mb"] = labRSS()
+	b, _ := json.Marshal(r)
+	fmt.Println("LAB " + string(b))
+}
+
+type labStat struct {
+	size  int64
+	mtime time.Time
+}
+
+// labSeries takes successive states of a directory: one generation, snapshot or linked copy for each.
+func labSeries(t *testing.T, r labRec, arm, dir, data string) {
+	gens, err := filepath.Glob(filepath.Join(data, "g*"))
+	mustOK(t, err)
+	st := filepath.Join(dir, "s")
+	var steps []float64
+	var stepCPU, stepWritten []float64
+	step := func(i int, fn func()) {
+		m, x := labStart(), labRec{}
+		fn()
+		m.into(x, "x")
+		if i == 0 {
+			r["first_ms"], r["first_cpu_ms"], r["first_written"] = x["x_ms"], x["x_cpu_ms"], x["x_written"]
+			return
+		}
+		steps, stepCPU = append(steps, x["x_ms"].(float64)), append(stepCPU, x["x_cpu_ms"].(float64))
+		stepWritten = append(stepWritten, float64(x["x_written"].(int64)))
+	}
+	var s *Store
+	if arm != "host" {
+		s, err = OpenStore(st)
+		mustOK(t, err)
+	}
+	var check func(i int)
+	switch arm {
+	case "tree":
+		var w *FileTree
+		var nodes, nodeBytes, rows int64
+		for i, g := range gens {
+			step(i, func() {
+				if i == 0 {
+					w, err = s.fileTreeNew()
+					mustOK(t, err)
+				}
+				_, err := w.SyncDir(g, "", FileTreeSyncOptions{})
+				mustOK(t, err)
+				_, err = w.Commit()
+				mustOK(t, err)
+			})
+			c := w.LastCommit()
+			nodes, nodeBytes, rows = nodes+c.NodesNew, nodeBytes+c.NodeBytes+c.RootBytes, int64(c.OverlayRows)
+		}
+		r["meta_nodes"], r["meta_bytes"], r["overlay_rows"] = nodes, nodeBytes, rows
+		id := w.id
+		mustOK(t, w.Close())
+		check = func(i int) {
+			rd, err := s.FileTreeOpenReader(id, uint64(i+1))
+			mustOK(t, err)
+			defer rd.Close()
+			mustOK(t, rd.Check())
+			n := 0
+			mustOK(t, rd.Walk("", func(x FileTreeInfo) error {
+				if x.Type != 0 {
+					return nil
+				}
+				n++
+				f, err := rd.openInfo(x)
+				if err != nil {
+					return err
+				}
+				b := make([]byte, x.Size)
+				if _, err := f.ReadAt(b, 0); err != nil {
+					return err
+				}
+				return labSame(filepath.Join(gens[i], x.Path), b)
+			}))
+			labCount(t, gens[i], n)
+		}
+	case "objects": // one object per file, one snapshot per state; the same rule for unchanged files
+		mustOK(t, s.CreateBucket("b"))
+		prev := map[string]labStat{}
+		var ids []string
+		for i, g := range gens {
+			step(i, func() {
+				cur := map[string]labStat{}
+				var put []string
+				mustOK(t, filepath.WalkDir(g, func(p string, d fs.DirEntry, err error) error {
+					if err != nil || d.IsDir() {
+						return err
+					}
+					fi, err := d.Info()
+					rel, _ := filepath.Rel(g, p)
+					cur[rel] = labStat{fi.Size(), fi.ModTime()}
+					if o, ok := prev[rel]; !ok || o != cur[rel] {
+						put = append(put, rel)
+					}
+					return err
+				}))
+				labParallel(t, 32, put, func(k string) error {
+					b, err := os.ReadFile(filepath.Join(g, k))
+					if err == nil {
+						_, err = s.PutObject("b", k, b, "", map[string]string{"mtime": cur[k].mtime.String(), "mode": "0644"})
+					}
+					return err
+				})
+				var gone []string
+				for k := range prev {
+					if _, ok := cur[k]; !ok {
+						gone = append(gone, k)
+					}
+				}
+				labParallel(t, 32, gone, func(k string) error { return s.DeleteObject("b", k) })
+				prev = cur
+				es, err := s.captureSnapshotEntries("b", "")
+				mustOK(t, err)
+				d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), CreatedAt: time.Now().UTC(), SourceBucket: "b", Entries: es}
+				mustOK(t, s.publishSnapshot(d))
+				ids = append(ids, d.SnapshotID)
+			})
+		}
+		zero := 0
+		plan, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &zero}) // the snapshots alone keep old states
+		mustOK(t, err)
+		mustOK(t, s.ApplyHistoryPrune(&plan))
+		check = func(i int) {
+			d, err := s.readSnapshot(ids[i])
+			mustOK(t, err)
+			for _, e := range d.Entries {
+				sum, err := decodeHexSHA256(e.ManifestSHA256) // SnapshotOpenFile without its reading of the whole snapshot
+				mustOK(t, err)
+				man, err := s.readVerifiedManifest(e.ManifestUUID, sum)
+				mustOK(t, err)
+				b, err := s.readManifestRange(man, byteRange{0, man.TotalLength - 1})
+				mustOK(t, err)
+
+				mustOK(t, labSame(filepath.Join(gens[i], e.Key), b))
+			}
+			labCount(t, gens[i], len(d.Entries))
+		}
+	case "host": // rsync --link-dest: a full tree of names per state, unchanged files hard-linked
+		for i, g := range gens {
+			step(i, func() {
+				to := filepath.Join(st, strconv.Itoa(i))
+				mustOK(t, filepath.WalkDir(g, func(p string, d fs.DirEntry, err error) error {
+					if err != nil {
+						return err
+					}
+					rel, _ := filepath.Rel(g, p)
+					if d.IsDir() {
+						return os.MkdirAll(filepath.Join(to, rel), 0o755)
+					}
+					fi, err := d.Info()
+					if err != nil {
+						return err
+					}
+					if i > 0 {
+						old := filepath.Join(st, strconv.Itoa(i-1), rel)
+						if o, err := os.Lstat(old); err == nil && o.Size() == fi.Size() && o.ModTime().Equal(fi.ModTime()) {
+							return os.Link(old, filepath.Join(to, rel))
+						}
+					}
+					b, err := os.ReadFile(p)
+					if err == nil {
+						err = os.WriteFile(filepath.Join(to, rel), b, 0o644)
+					}
+					if err == nil {
+						err = os.Chtimes(filepath.Join(to, rel), fi.ModTime(), fi.ModTime())
+					}
+					return err
+				}))
+				syscall.Sync()
+			})
+		}
+	}
+	r["steps_ms"], r["steps_cpu_ms"], r["steps_written"] = steps, stepCPU, stepWritten
+	if s != nil {
+		mustOK(t, s.Close())
+		r["unsettled"] = labAlloc(st)
+		labSettle(t, st, r)
+		m := labStart()
+		s, err = OpenStore(st)
+		mustOK(t, err)
+		m.into(r, "open")
+		m = labStart()
+		check(len(gens) - 1)
+		m.into(r, "read_last")
+		if os.Getenv("ALL") != "" {
+			for i := range gens {
+				check(i)
+			}
+			r["exact"] = len(gens)
+		}
+		mustOK(t, s.Close())
+	} else {
+		r["settled"] = labAlloc(st)
+	}
+}
+
+func labSame(p string, b []byte) error {
+	w, err := os.ReadFile(p)
+	if err == nil && !bytes.Equal(w, b) {
+		err = fmt.Errorf("%s differs", p)
+	}
+	return err
+}
+
+func labCount(t *testing.T, dir string, n int) {
+	want := 0
+	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() {
+			want++
+		}
+		return err
+	})
+	if n != want {
+		t.Fatalf("%d files, want %d", n, want)
+	}
+}
+
+func labParallel(t *testing.T, n int, keys []string, fn func(string) error) {
+	ch, errs := make(chan string), make(chan error, n)
+	var wg sync.WaitGroup
+	for range n {
+		wg.Go(func() {
+			for k := range ch {
+				if err := fn(k); err != nil {
+					select {
+					case errs <- err:
+					default:
+					}
+				}
+			}
+		})
+	}
+	for _, k := range keys {
+		ch <- k
+	}
+	close(ch)
+	wg.Wait()
+	select {
+	case err := <-errs:
+		t.Fatal(err)
+	default:
+	}
+}
+
+type labIO interface {
+	io.ReaderAt
+	io.WriterAt
+	Sync() error
+}
+
+type labVol struct{ w *VolumeWriter }
+
+func (v labVol) ReadAt(p []byte, o int64) (int, error)  { return v.w.ReadAt(p, o) }
+func (v labVol) WriteAt(p []byte, o int64) (int, error) { return v.w.WriteAt(p, o) }
+func (v labVol) Sync() error                            { _, err := v.w.Commit(); return err }
+
+// labFile: one large file. PATTERN=random: SIZE bytes in order, then COMMITS syncs of BATCH writes of IO bytes at
+// random places; PATTERN=log: SIZE bytes in appends of IO, BATCH per sync; PATTERN=db: the random writes fall in a
+// skewed tenth of the file. Then reads.
+func labFile(t *testing.T, r labRec, arm, dir string) {
+	size, commits, batch, iob := labEnv("SIZE", 64<<20), int(labEnv("COMMITS", 200)), int(labEnv("BATCH", 16)), labEnv("IO", 4096)
+	pat := os.Getenv("PATTERN")
+	if pat == "log" {
+		size -= size % (iob * int64(batch)) // whole syncs only
+	}
+	r["pattern"], r["size"],
+ r["commits"], r["batch"], r["io"] = pat, size, commits, batch, iob
+	st := filepath.Join(dir, "s")
+	mustOK(t, os.MkdirAll(st, 0o755))
+	var f labIO
+	var s *Store
+	var err error
+	var w *FileTree
+	var vw *VolumeWriter
+	if arm != "host" {
+		s, err = OpenStore(st)
+		mustOK(t, err)
+	}
+	switch arm {
+	case "tree":
+		w, err = s.fileTreeNew()
+		mustOK(t, err)
+		f, err = w.OpenFile("f", os.O_RDWR|os.O_CREATE, 0o644)
+		mustOK(t, err)
+	case "host":
+		f, err = os.Create(filepath.Join(st, "f"))
+		mustOK(t, err)
+	case "volume":
+		v, err := s.VolumeCreate(size, VolumeGeometry{})
+		mustOK(t, err)
+		vw, err = s.VolumeOpenWriter(v.Volume, 0)
+		mustOK(t, err)
+		f = labVol{vw}
+	}
+	rng := rand.New(rand.NewPCG(150, uint64(labEnv("SEED", 7))))
+	want := make([]byte, size)
+	fill := func(b []byte) { // compresses to about half
+		for i := 0; i+8 <= len(b); i += 8 {
+			v := rng.Uint64()
+			for j := range 4 {
+				b[i+j] = byte(v >> (8 * j))
+			}
+			copy(b[i+4:i+8], "page")
+		}
+	}
+	var lat []time.Duration
+	m := labStart()
+	if pat == "log" {
+		for at := int64(0); at+iob <= size; {
+			t0 := time.Now()
+			for range batch {
+				n := min(iob, size-at)
+				fill(want[at : at+n])
+				_, err := f.WriteAt(want[at:at+n], at)
+				mustOK(t, err)
+				at += n
+			}
+			mustOK(t, f.Sync())
+			lat = append(lat, time.Since(t0))
+		}
+		m.into(r, "ops")
+	} else {
+		fill(want)
+		m = labStart()
+		for at := int64(0); at < size; at += 1 << 20 {
+			_, err := f.WriteAt(want[at:min(size, at+1<<20)], at)
+			mustOK(t, err)
+		}
+		mustOK(t, f.Sync())
+		m.into(r, "load")
+		p := make([]byte, iob)
+		m = labStart()
+		for range commits {
+			t0 := time.Now()
+			for range batch {
+				o := rng.Int64N(size/iob) * iob
+				if pat == "db" {
+					o = o / iob / 10 * iob
+				}
+				fill(p)
+				_, err := f.WriteAt(p, o)
+				mustOK(t, err)
+				copy(want[o:], p)
+			}
+			mustOK(t, f.Sync())
+			lat = append(lat, time.Since(t0))
+		}
+		m.into(r, "ops")
+	}
+	labTail(r, "sync", lat)
+	reopen := func() {}
+	switch arm {
+	case "tree":
+		x, err := w.st.view.extents(f.(*FileTreeFile).f.ino, 0, ftMaxFile)
+		mustOK(t, err)
+		r["extents"] = len(x)
+		seen, held := map[[32]byte]bool{}, int64(0)
+		for _, e := range x {
+			if !seen[e.sum] {
+				seen[e.sum] = true
+				held += e.clen
+			}
+		}
+		r["held"] = held // bytes of the chunks the last generation names
+		loose := 0
+		for i := range x {
+			if x[i].loose() {
+				loose++
+			}
+		}
+		r["loose"] = loose
+		id := w.id
+		mustOK(t, w.Close())
+		_, err = s.FileTreeRetain(id, 1)
+		mustOK(t, err)
+		reopen = func() {
+			w, err = s.FileTreeOpen(id, 0)
+			mustOK(t, err)
+			f, err = w.OpenFile("f", os.O_RDWR, 0)
+			mustOK(t, err)
+		}
+	case "volume":
+		id := vw.vol
+		mustOK(t, vw.Close())
+		_, err = s.VolumeRetain(id, 1)
+		mustOK(t, err)
+		reopen = func() {
+			vw, err = s.VolumeOpenWriter(id, 0)
+			mustOK(t, err)
+			f = labVol{vw}
+		}
+	}
+	if s != nil {
+		mustOK(t, s.Close())
+		r["unsettled"] = labAlloc(st)
+		labSettle(t, st, r)
+		s, err = OpenStore(st)
+		mustOK(t, err)
+		reopen()
+	} else {
+		r["settled"] = labAlloc(st)
+	}
+	buf := make([]byte, 1<<20)
+	m = labStart()
+	for at := int64(0); at < size; at += 1 << 20 {
+		n := min(size-at, 1<<20)
+		if k, err := f.ReadAt(buf[:n], at); int64(k) != n || err != nil && err != io.EOF {
+			t.Fatal(k, err)
+		}
+		if !bytes.Equal(buf[:n], want[at:at+n]) {
+			t.Fatalf("bytes differ at %d", at)
+		}
+	}
+	m.into(r, "seqread")
+	lat = nil
+	for range 3000 {
+		o := rng.Int64N(size/4096) * 4096
+		t0 := time.Now()
+		_, err := f.ReadAt(buf[:4096], o)
+		lat = append(lat, time.Since(t0))
+		if err != nil && err != io.EOF || !bytes.Equal(buf[:4096], want[o:o+4096]) {
+			t.Fatal("random read", err)
+		}
+	}
+	labTail(r, "read4k", lat)
+}
+
+type labFS interface {
+	mkdir(p string) error
+	create(p string, b []byte) error
+	stat(p string) error
+	list(p string) (int, error)
+	rename(a, b string) error
+	remove(p string) error
+	commit() error
+}
+
+type labTree struct{ w *FileTree }
+
+func (l labTree) mkdir(p string) error { return l.w.Mkdir(p, 0o755) }
+func (l labTree) create(p string, b []byte) error {
+	h, err := l.w.OpenFile(p, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0o644)
+	if err != nil {
+		return err
+	}
+	if _, err := h.WriteAt(b, 0); err != nil {
+		return err
+	}
+	return h.Close()
+}
+func (l labTree) stat(p string) error        { _, err := l.w.Stat(p); return err }
+func (l labTree) list(p string) (int, error) { x, err := l.w.ReadDir(p); return len(x), err }
+func (l labTree) rename(a, b string) error   { return l.w.Rename(a, b) }
+func (l labTree) remove(p string) error      { return l.w.Remove(p) }
+func (l labTree) commit() error              { _, err := l.w.Commit(); return err }
+
+type labHost struct{ dir string }
+
+func (l labHost) mkdir(p string) error            { return os.Mkdir(l.dir+"/"+p, 0o755) }
+func (l labHost) create(p string, b []byte) error { return os.WriteFile(l.dir+"/"+p, b, 0o644) }
+func (l labHost) stat(p string) error             { _, err := os.Lstat(l.dir + "/" + p); return err }
+func (l labHost) list(p string) (int, error) {
+	d, err := os.ReadDir(l.dir + "/" + p)
+	for _, e := range d {
+		e.Info()
+	}
+	return len(d), err
+}
+func (l labHost) rename(a, b string) error { return os.Rename(l.dir+"/"+a, l.dir+"/"+b) }
+func (l labHost) remove(p string) error    { return os.Remove(l.dir + "/" + p) }
+func (l labHost) commit() error            { syscall.Sync(); return nil }
+
+type labObjects struct {
+	t *testing.T
+	s *Store
+}
+
+func (l labObjects) mkdir(string) error { return nil }
+func (l labObjects) create(p string, b []byte) error {
+	_, err := l.s.PutObject("b", p, b, "", nil)
+	return err
+}
+func (l labObjects) stat(p string) error { _, _, err := l.s.HeadObject("b", p); return err }
+func (l labObjects) list(p string) (n int, err error) {
+	for after := ""; ; {
+		pg, err := l.s.ListObjectsV2("b", p+"/", "/", after, 1000)
+		if err != nil {
+			return n, err
+		}
+		n += len(pg.contents)
+		if !pg.truncated {
+			return n, nil
+		}
+		after = pg.lastConsumedKey
+	}
+}
+func (l labObjects) rename(a, b string) error { // copy the root, delete the old name: every key below a directory
+	var keys []string
+	if _, _, err := l.s.HeadObject("b", a); err == nil {
+		keys = []string{a}
+	} else {
+		es, err := l.s.captureSnapshotEntries("b", a)
+		if err != nil {
+			return err
+		}
+		for _, e := range es {
+			keys = append(keys, e.Key)
+		}
+		if len(keys) == 0 {
+			return fmt.Errorf("no key below %s", a)
+		}
+	}
+	labParallel(l.t, 32, keys, func(k string) error {
+		_, body, err := l.s.GetObject("b", k)
+		if err == nil {
+			_, err = l.s.PutObject("b", b+strings.TrimPrefix(k, a), body, "", nil)
+		}
+		if err == nil {
+			err = l.s.DeleteObject("b", k)
+		}
+		return err
+	})
+	return nil
+}
+func (l labObjects) remove(p string) error { return l.s.DeleteObject("b", p) }
+func (l labObjects) commit() error         { return nil }
+
+// labMeta: DIRS directories of FILES small files; then stats, listings, renames, removals, each timed alone.
+func labMeta(t *testing.T, r labRec, arm, dir string) {
+	dirs, files := int(labEnv("DIRS", 100)), int(labEnv("FILES", 200))
+	r["dirs"], r["files"] = dirs, files
+	st := filepath.Join(dir, "s")
+	mustOK(t, os.MkdirAll(st, 0o755))
+	var l labFS
+	var s *Store
+	var err error
+	if arm != "host" {
+		s, err = OpenStore(st)
+		mustOK(t, err)
+		defer s.Close()
+	}
+	switch arm {
+	case "tree":
+		w, err := s.fileTreeNew()
+		mustOK(t, err)
+		defer w.Close()
+		l = labTree{w}
+	case "host":
+		l = labHost{st}
+	case "objects":
+		mustOK(t, s.CreateBucket("b"))
+		l = labObjects{t, s}
+	}
+	rng := rand.New(rand.NewPCG(150, uint64(labEnv("SEED", 9))))
+	name := func(d, f int) string { return fmt.Sprintf("dir%04d/file-%05d.txt", d, f) }
+	phase := func(k string, n int, fn func(i int) error) {
+		lat := make([]time.Duration, 0, n)
+		m := labStart()
+		for i := range n {
+			t0 := time.Now()
+			mustOK(t, fn(i))
+			lat = append(lat, time.Since(t0))
+		}
+		t0 := time.Now()
+		mustOK(t, l.commit())
+		m.into(r, k)
+		r[k+"_commit_ms"] = float64(time.Since(t0).Microseconds()) / 1000
+		labTail(r, k, lat)
+	}
+	for d := range dirs {
+		mustOK(t, l.mkdir(fmt.Sprintf("dir%04d", d)))
+	}
+	if arm == "objects" { // concurrent clients, as its commits are per request
+		m := labStart()
+		var keys []string
+		for i := range dirs * files {
+			keys = append(keys, name(i/files, i%files))
+		}
+		labParallel(t, 32, keys, func(k string) error { return l.create(k, []byte("content of "+k)) })
+		m.into(r, "create")
+	} else {
+		phase("create", dirs*files, func(i int) error { n := name(i/files, i%files); return l.create(n, []byte("content of "+n)) })
+	}
+	r["alloc_created"] = labAlloc(st)
+	phase("stat", 20000, func(int) error { return l.stat(name(rng.IntN(dirs), rng.IntN(files))) })
+	phase("list", 200, func(int) error {
+		n, err := l.list(fmt.Sprintf("dir%04d", rng.IntN(dirs)))
+		if n != files {
+			return fmt.Errorf("%d entries", n)
+		}
+		return err
+	})
+	phase("rename_file", 1000, func(i int) error { return l.rename(name(i%dirs, i/dirs), fmt.Sprintf("dir%04d/renamed-%d", (i+1)%dirs, i)) })
+	phase("rename_dir", 20, func(i int) error { return l.rename(fmt.Sprintf("dir%04d", i), fmt.Sprintf("moved%04d", i)) })
+	phase("remove", 1000, func(i int) error { return l.remove(name(20+i%(dirs-20), files-1-i/(dirs-20))) })
+	var lat []time.Duration
+	m := labStart()
+	for i := range 200 { // one small file per durable commit
+		t0 := time.Now()
+		mustOK(t, l.create(fmt.Sprintf("dir%04d/one-%d", 20+i%(dirs-20), i), []byte("x")))
+		mustOK(t, l.commit())
+		lat = append(lat, time.Since(t0))
+	}
+	m.into(r, "single")
+	labTail(r, "single", lat)
+}
+
+// labScale: a tree of N small files in directories of 100, then single-file edits, each committed.
+func labScale(t *testing.T, r labRec, dir string) {
+	n := int(labEnv("N", 10000))
+	r["n"] = n
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	w, err := s.fileTreeNew()
+	mustOK(t, err)
+	m := labStart()
+	name := func(i int) string { return fmt.Sprintf("d%03d/e%03d/f%02d", i/10000, i/100%100, i%100) }
+	for i := range n {
+		if i%100 == 0 {
+			mustOK(t, w.MkdirAll(filepath.Dir(name(i)), 0o755))
+		}
+		mustOK(t, labTree{w}.create(name(i), []byte(name(i))))
+	}
+	_, err = w.Commit()
+	mustOK(t, err)
+	m.into(r, "build")
+	if os.Getenv("FRESH") != "" { // edits by a writer that did not build the tree
+		id := w.id
+		mustOK(t, w.Close())
+		w, err = s.FileTreeOpen(id, 0)
+		mustOK(t, err)
+	}
+	rng := rand.New(rand.NewPCG(150, uint64(labEnv("SEED", 11))))
+	var nodes, nodeBytes int64
+
+	var lat []time.Duration
+	m = labStart()
+	edits := labEnv("EDITS", 300)
+	for range edits {
+		t0 := time.Now()
+		h, err := w.OpenFile(name(rng.IntN(n)), os.O_RDWR, 0)
+		mustOK(t, err)
+		_, err = h.WriteAt([]byte("edited"), 0)
+		mustOK(t, err)
+		mustOK(t, h.Close())
+		_, err = w.Commit()
+		mustOK(t, err)
+		lat = append(lat, time.Since(t0))
+		c := w.LastCommit()
+		nodes, nodeBytes = nodes+c.NodesNew, nodeBytes+c.NodeBytes+c.RootBytes
+	}
+	m.into(r, "edit")
+	labTail(r, "edit", lat)
+	r["edit_node_bytes"] = nodeBytes / edits
+	id := w.id
+	mustOK(t, w.Close())
+	mustOK(t, s.Close())
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	defer s.Close()
+	m = labStart()
+	w, err = s.FileTreeOpen(id, 0)
+	mustOK(t, err)
+	_, err = w.Stat(name(n / 2))
+	mustOK(t, err)
+	m.into(r, "reopen")
+	m = labStart()
+	mustOK(t, w.Walk("", func(FileTreeInfo) error { return nil }))
+	m.into(r, "walk")
+	mustOK(t, w.Close())
+	for _, reuse := range []bool{false, true} {
+		m = labStart()
+		o := defaultMaintOptions()
+		o.reuse = reuse
+		_ = o
+		_, err := s.Verify(false)
+		mustOK(t, err)
+		m.into(r, "verify")
+	}
+}
+
+// labTrace replays recorded calls on a few files (code/sqltrace.py); every sync is a commit. The files must end as
+// the database did.
+func labTrace(t *testing.T, r labRec, arm, dir, data string) {
+	raw, err := os.ReadFile(data)
+	mustOK(t, err)
+	var ops []FileTreeOp
+	for d := json.NewDecoder(bytes.NewReader(raw)); ; {
+		var op FileTreeOp
+		if err := d.Decode(&op); err == io.EOF {
+			break
+		} else if err != nil {
+			t.Fatal(err)
+		}
+		ops = append(ops, op)
+	}
+	st := filepath.Join(dir, "s")
+	mustOK(t, os.MkdirAll(st, 0o755))
+	type file interface {
+		labIO
+		Truncate(int64) error
+		Close() error
+	}
+	open := func(p string) (file, error) { return os.OpenFile(filepath.Join(st, p), os.O_RDWR|os.O_CREATE, 0o644) }
+	remove := func(p string) error { return os.Remove(filepath.Join(st, p)) }
+	var w *FileTree
+	var s *Store
+	if arm == "tree" {
+		s, err = OpenStore(st)
+		mustOK(t, err)
+		w, err = s.fileTreeNew()
+		mustOK(t, err)
+		open = func(p string) (file, error) { return w.OpenFile(p, os.O_RDWR|os.O_CREATE, 0o644) }
+		remove = w.Remove
+	}
+	files := map[string]file{}
+	var lat []time.Duration
+	bytesIn := 0
+	m := labStart()
+	for i := range ops {
+		op := &ops[i]
+		if op.Op == "remove" {
+			if f := files[op.Path]; f != nil {
+				mustOK(t, f.Close())
+				delete(files, op.Path)
+			}
+			mustOK(t, remove(op.Path))
+			continue
+		}
+		f := files[op.Path]
+		if f == nil {
+			f, err = open(op.Path)
+			mustOK(t, err)
+			files[op.Path] = f
+		}
+		switch op.Op {
+		case "write":
+			_, err = f.WriteAt(op.Data, op.Offset)
+			bytesIn += len(op.Data)
+		case "truncate":
+			err = f.Truncate(*op.Size)
+		case "sync":
+			t0 := time.Now()
+			err = f.Sync()
+			lat = append(lat, time.Since(t0))
+		}
+		mustOK(t, err)
+	}
+	m.into(r, "ops")
+	labTail(r, "sync", lat)
+	r["ops"], r["syncs"], r["bytes_in"] = len(ops), len(lat), bytesIn
+	want, err := os.ReadFile(data + ".db")
+	mustOK(t, err)
+	got := make([]byte, len(want)+1)
+	if n, err := files["db"].ReadAt(got, 0); n != len(want) || err != io.EOF || !bytes.Equal(got[:n], want) {
+		t.Fatalf("the database differs: %d bytes, %v", n, err)
+	}
+	if arm == "tree" {
+		_, err = w.Commit()
+		mustOK(t, err)
+		id := w.id
+		mustOK(t, w.Close())
+		_, err = s.FileTreeRetain(id, 1)
+		mustOK(t, err)
+		mustOK(t, s.Close())
+		r["unsettled"] = labAlloc(st)
+		labSettle(t, st, r)
+		s, err = OpenStore(st)
+		mustOK(t, err)
+		rd, err := s.FileTreeOpenReader(id, 0)
+		mustOK(t, err)
+		mustOK(t, rd.Check())
+		f, err := rd.Open("db")
+		mustOK(t, err)
+		if n, _ := f.ReadAt(got, 0); n != len(want) || !bytes.Equal(got[:n], want) {
+			t.Fatal("the settled database differs")
+		}
+		mustOK(t, rd.Close())
+		mustOK(t, s.Close())
+	} else {
+		r["settled"] = labAlloc(st)
+	}
+}

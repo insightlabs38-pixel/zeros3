@@ -324,7 +324,8 @@ contains no payload for that chunk. Repair or restore the base before retrying.
 ### Files straight from bundles
 
 To get files back, no store is needed. `list`, `cat` and `extract` read bundle
-files in place: a full bundle, its deltas in any order, and volume bundles.
+files in place: bundles of snapshots, volumes and file trees with their deltas,
+in any order.
 
 ```sh
 ./zeros3 bundle list backup.zs3b update.zs3d
@@ -332,6 +333,7 @@ files in place: a full bundle, its deltas in any order, and volume bundles.
 ./zeros3 bundle extract -out ./restored backup.zs3b update.zs3d     # the snapshot of the last file named
 ./zeros3 bundle extract -tar - backup.zs3b | ssh host tar -xf - -C /srv
 ./zeros3 bundle extract -out disk.raw volume.zs3v                   # a sparse image
+./zeros3 bundle extract -owners -out ./tree tree.zs3t tree-2.zs3t   # links, modes, owners, times
 ```
 
 `extract` checks the SHA-256 of every file named, then every chunk and every
@@ -1140,6 +1142,52 @@ zeros3 volume compact -store ./data -min-live 50 UUID    # drop extents that are
   imports a copy as a volume of its own.
 - With `tier policy` sending current data to a remote tier, map nodes are
   offloaded like other chunks, and each read of a cold node is a remote read.
+
+## File trees
+
+`zeros3 tree` keeps directories of files as a native, writable tree with
+immutable generations: source trees, configuration, build outputs, backups of
+a directory. It works on an offline store; there is no HTTP API and no mount.
+
+```sh
+zeros3 tree import -store ./data ./project               # prints the tree's ID
+zeros3 tree sync -store ./data ./project TREE            # a later state as the next generation
+zeros3 tree ls -store ./data TREE src
+zeros3 tree cat -store ./data -gen 1 TREE src/main.go
+zeros3 tree write -store ./data -expect 2 TREE notes.txt < notes.txt
+zeros3 tree mv -store ./data TREE src lib                # one row, whatever is below
+zeros3 tree batch -store ./data TREE < changes.jsonl     # many changes, one generation, all or none
+zeros3 tree export -store ./data -gen 1 -out ./old TREE
+zeros3 tree retain -store ./data -keep 30 TREE           # then gc and repack as usual
+```
+
+- Every command that changes a tree makes one new generation or changes
+  nothing. `-expect GEN` refuses when the head is another one.
+- `sync` reads a file only if its size or modification time changed
+  (`-checksum` reads all). Devices, sockets and FIFOs are refused, or left out
+  with `-skip-special`. If a file changes while it is read, its path is listed
+  under `changing`, and the next sync reads it again.
+- Kept: names as raw bytes, regular files with holes, directories, symbolic
+  and hard links, the twelve permission bits, owner and group numbers,
+  modification times. Not kept: extended attributes, ACLs, access and change
+  times. Modes and owners are recorded, never enforced. `export` sets modes and
+  times, owners only with `-owners`, and no times of symbolic links.
+- `batch` takes one JSON object per line: `op` is `mkdir`, `write`, `append`,
+  `truncate`, `punch`, `rename`, `remove`, `link`, `symlink`, `clone` or
+  `setattr`, with `path`, and `to`, `target`, `offset`, `length`, `size`, `text`,
+  `data` (base64), `file`, `all`, `mode`, `mtime`, `uid`, `gid` as needed.
+- Files are not objects. An S3 request never sees a tree, and a write to an
+  object, a volume or another tree never changes a file. Equal bytes are still
+  stored once.
+- Deleting files or generations frees nothing by itself; `gc` and `repack` do.
+  Deleted data of up to 16 MiB per tree may stay until later commits.
+- `verify` checks every root and map node, `verify -deep` also every chunk;
+  `tree check` also proves names, link counts and extents of one generation.
+- **Backup.** Copies of the closed store directory, managed remote backups and
+  `handoff` include `filetrees/`. Snapshots, snapshot bundles, `replicate`,
+  `sync` and `fork` act on object namespaces and do not carry trees. To move one
+  tree use `tree bundle-export` (with `-base GEN`) and `tree bundle-import`,
+  which follow the rules of volume bundles.
 
 ## Snapshots and multipart roots
 

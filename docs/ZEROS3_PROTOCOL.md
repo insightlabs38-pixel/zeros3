@@ -61,7 +61,7 @@ Response JSON currently has this shape:
   "append_window": 64,
   "operation_window_seconds": 86400,
   "snapshot_create_id": true,
-  "export": ["snapshot"],
+  "export": ["snapshot", "volume", "tree"],
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
 }
@@ -893,7 +893,7 @@ Current v1 endpoints:
 | `/_zeros3/v1/snapshot/show` | GET | inspect one snapshot |
 | `/_zeros3/v1/snapshot/delete` | DELETE | remove one snapshot root |
 | `/_zeros3/v1/snapshot/object` | GET | describe one snapshot-captured object for restore; the descriptor carries `object_sha256`; optional `session=` |
-| `/_zeros3/v1/export` | GET | stream one snapshot as a bundle or a tar |
+| `/_zeros3/v1/export` | GET | stream one snapshot, volume or file tree as a bundle or a tar |
 | `/_zeros3/v1/snapshot/session` | POST, DELETE | open (`?id=`) or close (`?session=`) a restore session |
 
 Snapshot IDs and keys travel in bounded JSON/query values rather than being
@@ -910,19 +910,24 @@ with `"retry_only": true`, gets 409 `CommitOutcomeUnknown`, so a late retry does
 bring back a deleted snapshot. `zeros3 snapshot create` mints an ID when the server
 supports it and settles a lost reply with `retry_only`; `-retry-id` takes the caller's.
 
-### Exporting a snapshot
+### Exporting a snapshot, a volume or a file tree
 
 `GET /_zeros3/v1/export?snapshot=<ID>&format=bundle|tar` (`"export"` in
 discovery lists the kinds of roots). A bundle takes `base=<ID>`, `changes_only=1` and
 `compression=off`, as `bundle export` does; a tar takes `prefix=`, `catalog=1`
-and `portable=1`, as `snapshot export` does. The body has no declared length.
+and `portable=1`, as `snapshot export` does. `volume=<ID>` or `tree=<ID>` in
+place of `snapshot=` takes `gen=<N>` (absent: the head) and, for a bundle,
+`base=<N>`; a tree's tar takes `path=`. Only committed generations are exported:
+edits a volume session has flushed but not published are not in them. The body
+has no declared length.
 An error found before the first byte is an ordinary error reply (409
 `KeysAreNotFiles` when a key cannot be a file); a later one breaks the
 connection, so a body that ends normally is complete. A bundle also ends with
 its SHA-256, and a tar with `.zeros3/catalog.json`.
 
 While a snapshot is exported, `DELETE /snapshot/delete` of it (or of the base)
-answers 409 `SnapshotBusy`. The request does not hold up online maintenance.
+answers 409 `SnapshotBusy`, and deleting an exported volume generation 409
+`VolumeBusy`. The request does not hold up online maintenance.
 
 ### Restore sessions
 
