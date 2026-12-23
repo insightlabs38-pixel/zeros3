@@ -1,0 +1,8 @@
+set	family	source	package	members	n
+hold	pyyaml-whl	pypiraw	pyyaml	*manylinux*x86_64.whl	3
+hold	cffi-whl	pypiraw	cffi	*manylinux*x86_64.whl	3
+hold	reactdom	npm	react-dom	^package/cjs/.*\.js$	5
+hold	moment-locale	npm	moment	^package/locale/.*\.js$	3
+hold	certmanager-crd	gomod	github.com/cert-manager/cert-manager	/deploy/crds/[^/]*\.yaml$	5
+hold	bootstrap-dist	npm	bootstrap	^package/dist/.*\.(js|css)$	4
+hold	katex-fonts	npm	katex	^package/dist/fonts/.*$	2
