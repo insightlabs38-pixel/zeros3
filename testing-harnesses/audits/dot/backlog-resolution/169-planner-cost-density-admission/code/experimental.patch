@@ -1,0 +1,191 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -142,18 +142,18 @@
+ //    86835    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //   106918    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+ //   120998    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   129584    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   130681    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   131820    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   133257    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   134494    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   135949    Verified decoded-window cache (B9)
+-//   138722    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   140067    Windowed and estimated similarity deltas (extracted dcore)
+-//   142747    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   150933    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   157205    CLI dispatch, HTTP server/startup, and main
+-//   177881    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   129685    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   130782    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   131921    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   133358    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   134595    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   136050    Verified decoded-window cache (B9)
++//   138823    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   140168    Windowed and estimated similarity deltas (extracted dcore)
++//   142848    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   151034    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   157306    CLI dispatch, HTTP server/startup, and main
++//   177982    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -124237,6 +124237,7 @@
+ 		return nil
+ 	}
+ 	var raw []*rgOpt
++	trialStarted := time.Now()
+ 	errs := m.gaps
+ 	if err := gen(func(o *rgOpt) {
+ 		if cache {
+@@ -124249,6 +124250,7 @@
+ 	}
+ 	if cache && m.gaps == errs {
+ 		if b, ok := g.encodeOptions(raw); ok {
++			cache169Note(g.pc.dir, rgPlanName('P', k), time.Since(trialStarted).Nanoseconds())
+ 			g.pc.put('P', k, b)
+ 		}
+ 	}
+@@ -124573,6 +124575,11 @@
+ 		}
+ 		if j.cache && j.gaps == 0 {
+ 			if b, ok := g.encodeOptions(raw); ok {
++				var trialNS int64
++				for _, tr := range j.tr {
++					trialNS += tr.ns
++				}
++				cache169Note(g.pc.dir, rgPlanName('P', j.key), trialNS)
+ 				g.pc.put('P', j.key, b)
+ 			}
+ 		}
+@@ -127733,19 +127740,19 @@
+ //
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+-	'C': "bd3c79fa5996ba5884e84a0bdf2f76116ddaca8f9136fc2606889d5695766fc4",
+-	'D': "8775707594f3334bc6d9d59f9d2f78ec2c3b04f5dd48d8afcee8a655ea71ff45",
+-	'E': "8775707594f3334bc6d9d59f9d2f78ec2c3b04f5dd48d8afcee8a655ea71ff45",
++	'C': "2493e5540f7987c4cc36d57a0094a7d5258e0418e4ccc78bfe4f3ff931b2ab77",
++	'D': "e0349ce760124d11a088c3f9079ee4d43faf9e57031f3dffb9c1f5fa8b5ed3ee",
++	'E': "e0349ce760124d11a088c3f9079ee4d43faf9e57031f3dffb9c1f5fa8b5ed3ee",
+ 	'F': "",
+-	'H': "bd7a5e5204bcda00c41c8070e9c9e19a025c71b0c147eec91bdae2c7d089de74",
+-	'J': "9db19c847c8824fc2d4c6dd5b311df21e8c4f36bbcf2f9ddb93ef9fa2132f40e",
++	'H': "3308b7c7247e6131052cf391d0d131b258d5c375a214ab93a0b1b5648db9ab08",
++	'J': "ef728b8810515ecd2c61d9d1d920093ec707ac4bb3828d566a0dc50b97e1a471",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "8e10dc694b4aaae23eb54b10f8d8ae2257952c77f402fd791292714c9f023632",
+-	'P': "8e10dc694b4aaae23eb54b10f8d8ae2257952c77f402fd791292714c9f023632",
+-	'R': "548b1393e10f48ebfb3401f3147f45746bb5950fd1126dcd6b81784e8f1238e1",
+-	'S': "863af8748d8bade337c9e95cc1010cc249f7ec6bf136fe443dd2d9f38a18809f",
++	'O': "7c1149fe9c64d4d468d059a6a5161ed3f4193bca4a4416152e42e09339b2df4a",
++	'P': "7c1149fe9c64d4d468d059a6a5161ed3f4193bca4a4416152e42e09339b2df4a",
++	'R': "b8a24cabedffb4dc935eaf78fd56d2e935017bd2feb2d3d93fbe57569286a194",
++	'S': "905c2825492d4219bb11d68efeacdf015d756c38f42d4553efc46f5b2c754bdf",
+ 	'Z': "",
+ }
+ 
+@@ -127755,7 +127762,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5d462662c5a0e4b96242ccfe8cd5674a7346d30eef6da3a90aac7bd730b8f622"
++const rgProducerSource = "d7f260316aba8e59cf78f20477f9b729e88a4e029d0b7ab4c94037a5935df74f"
+ 
+ // END rgProducerSource
+ 
+@@ -128083,7 +128090,7 @@
+ 	}
+ 	c.mu.Unlock()
+ 	if small {
+-		if !c.room(kind, int64(len(payload)+37)) {
++		if !c.room169(kind, name, int64(len(payload)+37)) {
+ 			return
+ 		}
+ 		c.mu.Lock()
+@@ -128098,7 +128105,7 @@
+ 		}
+ 		return
+ 	}
+-	if len(payload) > rgPlanCacheEntry-64 || !c.room(kind, (int64(len(payload)+45)+4095)&^4095) { // allocation, not length
++	if len(payload) > rgPlanCacheEntry-64 || !c.room169(kind, name, (int64(len(payload)+45)+4095)&^4095) { // allocation, not length
+ 		return
+ 	}
+ 	b := make([]byte, 0, len(payload)+45)
+@@ -128184,7 +128191,27 @@
+ // full, the entry displaces entries of a lower rank (rgPlanCacheRank) that were there before this pass and that
+ // it has not used, least recently used first, if they free enough; otherwise it is refused (DF45). A pass
+ // never displaces an entry of its own rank or higher, nor one it used, so it cannot churn its own working set.
+-func (c *rgPlanCache) room(kind byte, n int64) bool {
++// Test-only cost-density study. Costs affect only optional cache admission.
++var cache169Enabled bool
++var cache169Mu sync.Mutex
++var cache169Costs = map[string]int64{}
++var cache169SameEvicted int
++
++func cache169Note(dir, name string, ns int64) {
++	if ns <= 0 {
++		return
++	}
++	cache169Mu.Lock()
++	cache169Costs[filepath.Join(dir, name)] = ns
++	cache169Mu.Unlock()
++}
++func cache169Get(dir, name string) int64 {
++	cache169Mu.Lock()
++	defer cache169Mu.Unlock()
++	return cache169Costs[filepath.Join(dir, name)]
++}
++func (c *rgPlanCache) room(kind byte, n int64) bool { return c.room169(kind, "", n) }
++func (c *rgPlanCache) room169(kind byte, name string, n int64) bool {
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
+ 	c.scan()
+@@ -128204,9 +128231,44 @@
+ 			}
+ 			victims, free = append(victims, i), free+e.size
+ 		}
++		if cache169Enabled && kind == 'P' && c.total+n-free > c.budget {
++			incoming := cache169Get(c.dir, name)
++			if incoming > 0 {
++				type candidate struct {
++					i       int
++					density float64
++				}
++				var ranked []candidate
++				price := float64(incoming) / float64(max(1, n))
++				for i, e := range c.old {
++					if e.gone || c.used[e.name] || !e.t.Before(c.start) || len(e.name) != 65 || e.name[0] != 'P' || e.name == name || e.size <= 0 {
++						continue
++					}
++					ns := cache169Get(c.dir, e.name)
++					if ns <= 0 {
++						continue
++					}
++					d := float64(ns) / float64(e.size)
++					if d < price {
++						ranked = append(ranked, candidate{i, d})
++					}
++				}
++				slices.SortStableFunc(ranked, func(a, b candidate) int { return cmp.Compare(a.density, b.density) })
++				for _, v := range ranked {
++					if c.total+n-free <= c.budget {
++						break
++					}
++					victims = append(victims, v.i)
++					free += c.old[v.i].size
++				}
++			}
++		}
+ 		if c.total+n-free <= c.budget {
+ 			for _, i := range victims {
+ 				if os.Remove(filepath.Join(c.dir, c.old[i].name)) == nil || !fileExists(filepath.Join(c.dir, c.old[i].name)) {
++					if cache169Enabled && kind == 'P' && len(c.old[i].name) == 65 && c.old[i].name[0] == 'P' {
++						cache169SameEvicted++
++					}
+ 					c.old[i].gone = true
+ 					c.total -= c.old[i].size
+ 					c.st.Evicted++
