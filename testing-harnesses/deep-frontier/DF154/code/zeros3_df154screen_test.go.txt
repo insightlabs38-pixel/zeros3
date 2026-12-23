@@ -1,0 +1,129 @@
+//go:build df154lab
+
+package main
+
+// TestDF154Screen: what the versions of one family (DF154_DIR) cost as deltas with the engine's own windowed matcher and coder: each over the
+// one before (chain), each over the middle one (star, on every 4th), and the chain's edits as ZH1 columns: per version, and per window of 1 MiB
+// of the first version's coordinates over all versions.
+import (
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+type df154Count struct{ n int64 }
+
+func (c *df154Count) Write(p []byte) (int, error) { c.n += int64(len(p)); return len(p), nil }
+
+func TestDF154Screen(t *testing.T) {
+	ps, _ := filepath.Glob(os.Getenv("DF154_DIR") + "/*")
+	if len(ps) == 0 {
+		t.Skip()
+	}
+	pol := defaultServeOptimizePolicy().norm()
+	g := &rgGraph{pol: pol}
+	var idx *dwDcoreWIndex
+	pair := func(b, c []byte) (coded int64, ops []dwDcoreOp, ms int64) {
+		t0 := time.Now()
+		wp := g.wparams(int64(len(b)))
+		sha := sha256.Sum256(b)
+		var err error
+		idx, err = dwDcoreBuildWIndex(dwDcore_mem(b), int64(len(b)), wp.Anchor, 4, &sha)
+		mustOK(t, err)
+		wp.Workers, wp.Locality = 4, rgDefaultLocality
+		var n df154Count
+		_, err = dwDcoreWEncode(&n, dwDcore_mem(c), int64(len(c)), dwDcore_mem(b), int64(len(b)), idx, wp)
+		mustOK(t, err)
+		ms = time.Since(t0).Milliseconds()
+		v := dwDcore_newPageView(dwDcore_mem(b), int64(len(b)), wp.PageSize, wp.CachePages)
+		for at := 0; at < len(c); at += 1 << 20 {
+			e := min(at+1<<20, len(c))
+			o, err := idx.matchWindow(v, c[at:e], rgDefaultLocality)
+			mustOK(t, err)
+			for _, x := range o {
+				x.TPos += int64(at)
+				if k := len(ops) - 1; k >= 0 && x.Base >= 0 && ops[k].Base >= 0 && ops[k].Off+ops[k].N == x.Off {
+					ops[k].N += x.N
+				} else {
+					ops = append(ops, x)
+				}
+			}
+		}
+		return n.n, ops, ms
+	}
+	var vs [][]byte
+	for _, p := range ps {
+		b, err := os.ReadFile(p)
+		mustOK(t, err)
+		vs = append(vs, b)
+	}
+	root := len(xdDeflate(vs[0], 6))
+	var chain, star, alone, ns int64
+	cols := map[int64]*[3][]byte{}
+	for i := 1; i < len(vs); i++ {
+		n, ops, ms := pair(vs[i-1], vs[i])
+		chain += n
+		var one [3][]byte
+		var pos, lit, lits, at int64
+		put := func(c int, w int64, b []byte) {
+			one[c] = append(one[c], b...)
+			x := cols[w]
+			if x == nil {
+				x = &[3][]byte{}
+				cols[w] = x
+			}
+			x[c] = append(x[c], b...)
+		}
+		for _, o := range ops {
+			w := pos >> 20
+			if o.Base < 0 {
+				lit += o.N
+				lits += o.N
+				put(2, w, o.Lit)
+			} else {
+				put(0, w, uvarints(uint64(lit), uint64(o.N)))
+				d := o.Off - pos
+				put(1, w, uvarints(uint64(d<<1^d>>63)))
+				pos, lit = o.Off+o.N, 0
+			}
+			at += o.N
+		}
+		var a int64
+		for _, c := range one {
+			_, p := jhPack(c, false)
+			a += int64(len(p))
+		}
+		alone += a
+		s := int64(0)
+		if i%4 == 0 && i != len(vs)/2 {
+			s, _, _ = pair(vs[len(vs)/2], vs[i])
+			star += s
+			ns++
+		}
+		fmt.Printf("  %02d size %d edit %d columns %d ops %d lits %d ms %d star %d\n", i+1, len(vs[i]), n, a, len(ops), lits, ms, s)
+	}
+	var joint, big int64
+	for _, x := range cols {
+		var d int64
+		for _, c := range x {
+			_, p := jhPack(c, false)
+			joint += int64(len(p))
+			d += int64(len(c))
+		}
+		big = max(big, d)
+	}
+	fmt.Printf("%s n %d size %d root %d chain %d columns alone %d by window %d (%d windows, largest %d) star mean %d\n", filepath.Base(os.Getenv("DF154_DIR")), len(vs), len(vs[0]), root, chain, alone, joint, len(cols), big, star/max(ns, 1))
+}
+
+func uvarints(v ...uint64) (b []byte) {
+	for _, x := range v {
+		for ; x >= 128; x >>= 7 {
+			b = append(b, byte(x)|128)
+		}
+		b = append(b, byte(x))
+	}
+	return
+}
