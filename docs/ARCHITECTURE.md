@@ -807,6 +807,11 @@ exclusive store ownership. Online maintenance does gc, repack, history
 pruning, optimization and, with `-maintenance-placement`, tier placement,
 remote offload, remote compaction and collection while serving.
 
+A damaged sealed pack is repaired online by replacing it with the same bytes. Its id fixes them,
+so locators, generations and pins stay valid and no reader has to be drained; a pack that
+maintenance retired meanwhile is not brought back. Until then requests, but not verification or
+maintenance, decode its records from the pack's protection set.
+
 ## Durability model
 
 The recurring publication pattern is:
