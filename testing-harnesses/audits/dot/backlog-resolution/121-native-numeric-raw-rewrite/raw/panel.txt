@@ -1,0 +1,45 @@
+=== RUN   TestBacklogNumeric121
+=== RUN   TestBacklogNumeric121/ersst-sst-hold-4-180.bin
+=== RUN   TestBacklogNumeric121/ersst-sst-hold-4-180.bin/raw
+    zeros3_backlog_numeric121_test.go:131: policy=raw total=4194000 logical=4205459->4205459 allocated=4231168->4231168 pack=4197752 raw_records=54 deflate=0 static=0 numeric=0 raw_candidates=0 raw_selected=0 estimated_probe=0 repackCPU=2µs repackWall=5.238µs wholeCPU=61.754ms wholeWall=46.039736ms rangeCPU=902µs rangeWall=538.132µs exact=bb876489f2ee74e876842c30dafc9cd1a2e33b99242842f6159b01ba22bd3932
+=== RUN   TestBacklogNumeric121/ersst-sst-hold-4-180.bin/default25
+    zeros3_backlog_numeric121_test.go:131: policy=default25 total=4194000 logical=4205459->1838183 allocated=4231168->1863680 pack=1832750 raw_records=2 deflate=0 static=0 numeric=54 raw_candidates=2 raw_selected=1 estimated_probe=133097 repackCPU=757.401ms repackWall=557.796714ms wholeCPU=80.817ms wholeWall=68.334522ms rangeCPU=194µs rangeWall=194.834µs exact=bb876489f2ee74e876842c30dafc9cd1a2e33b99242842f6159b01ba22bd3932
+=== RUN   TestBacklogNumeric121/ersst-sst-hold-4-180.bin/lower10
+    zeros3_backlog_numeric121_test.go:131: policy=lower10 total=4194000 logical=4205459->1837819 allocated=4231168->1863680 pack=1832386 raw_records=1 deflate=0 static=0 numeric=54 raw_candidates=2 raw_selected=2 estimated_probe=133097 repackCPU=651.277ms repackWall=476.337547ms wholeCPU=68.59ms wholeWall=58.138345ms rangeCPU=160µs rangeWall=160.321µs exact=bb876489f2ee74e876842c30dafc9cd1a2e33b99242842f6159b01ba22bd3932
+=== RUN   TestBacklogNumeric121/ersst-sst-hold-4-180.bin/lower05
+    zeros3_backlog_numeric121_test.go:131: policy=lower05 total=4194000 logical=4205459->1837819 allocated=4231168->1863680 pack=1832386 raw_records=1 deflate=0 static=0 numeric=54 raw_candidates=2 raw_selected=2 estimated_probe=133097 repackCPU=1.138851s repackWall=914.142648ms wholeCPU=68.87ms wholeWall=62.501624ms rangeCPU=2.453ms rangeWall=206.151µs exact=bb876489f2ee74e876842c30dafc9cd1a2e33b99242842f6159b01ba22bd3932
+=== RUN   TestBacklogNumeric121/ncep-air-hold-2-53.bin
+=== RUN   TestBacklogNumeric121/ncep-air-hold-2-53.bin/raw
+    zeros3_backlog_numeric121_test.go:131: policy=raw total=3869000 logical=3880875->3880875 allocated=3907584->3907584 pack=3873024 raw_records=58 deflate=0 static=0 numeric=0 raw_candidates=0 raw_selected=0 estimated_probe=0 repackCPU=2µs repackWall=4.627µs wholeCPU=38.011ms wholeWall=26.858187ms rangeCPU=2.642ms rangeWall=943.759µs exact=4606706b7e421e652ffe845951fa75f7e83f16e20bf9456fc4ca6dc8480370ed
+=== RUN   TestBacklogNumeric121/ncep-air-hold-2-53.bin/default25
+    zeros3_backlog_numeric121_test.go:131: policy=default25 total=3869000 logical=3880875->1903270 allocated=3907584->1929216 pack=1897837 raw_records=2 deflate=0 static=0 numeric=58 raw_candidates=2 raw_selected=1 estimated_probe=133241 repackCPU=586.578ms repackWall=547.905218ms wholeCPU=89.218ms wholeWall=67.205817ms rangeCPU=150µs rangeWall=150.177µs exact=4606706b7e421e652ffe845951fa75f7e83f16e20bf9456fc4ca6dc8480370ed
+=== RUN   TestBacklogNumeric121/ncep-air-hold-2-53.bin/lower10
+    zeros3_backlog_numeric121_test.go:131: policy=lower10 total=3869000 logical=3880874->1902905 allocated=3907584->1929216 pack=1897473 raw_records=1 deflate=0 static=0 numeric=58 raw_candidates=2 raw_selected=2 estimated_probe=133241 repackCPU=607.777ms repackWall=563.136701ms wholeCPU=77.84ms wholeWall=59.225856ms rangeCPU=120µs rangeWall=120.202µs exact=4606706b7e421e652ffe845951fa75f7e83f16e20bf9456fc4ca6dc8480370ed
+=== RUN   TestBacklogNumeric121/ncep-air-hold-2-53.bin/lower05
+    zeros3_backlog_numeric121_test.go:131: policy=lower05 total=3869000 logical=3880875->1902906 allocated=3907584->1929216 pack=1897473 raw_records=1 deflate=0 static=0 numeric=58 raw_candidates=2 raw_selected=2 estimated_probe=133241 repackCPU=1.251471s repackWall=1.127022346s wholeCPU=135.781ms wholeWall=111.569938ms rangeCPU=664µs rangeWall=402.126µs exact=4606706b7e421e652ffe845951fa75f7e83f16e20bf9456fc4ca6dc8480370ed
+=== RUN   TestBacklogNumeric121/rasm-tair-hold-8-275.bin
+=== RUN   TestBacklogNumeric121/rasm-tair-hold-8-275.bin/raw
+    zeros3_backlog_numeric121_test.go:131: policy=raw total=4193200 logical=4203827->4203827 allocated=4231168->4231168 pack=4196408 raw_records=46 deflate=0 static=0 numeric=0 raw_candidates=0 raw_selected=0 estimated_probe=0 repackCPU=1µs repackWall=4.136µs wholeCPU=97.568ms wholeWall=67.84372ms rangeCPU=724µs rangeWall=476.8µs exact=7a9988b48d8a3b860c56a89eac82c48e6b4bafa4150d40b2fe4b0b1e21bc7431
+=== RUN   TestBacklogNumeric121/rasm-tair-hold-8-275.bin/default25
+    zeros3_backlog_numeric121_test.go:131: policy=default25 total=4193200 logical=4203827->1725506 allocated=4231168->1753088 pack=1720055 raw_records=2 deflate=0 static=8 numeric=38 raw_candidates=2 raw_selected=1 estimated_probe=132809 repackCPU=423.506ms repackWall=374.725738ms wholeCPU=59.779ms wholeWall=46.219571ms rangeCPU=137µs rangeWall=137.358µs exact=7a9988b48d8a3b860c56a89eac82c48e6b4bafa4150d40b2fe4b0b1e21bc7431
+=== RUN   TestBacklogNumeric121/rasm-tair-hold-8-275.bin/lower10
+    zeros3_backlog_numeric121_test.go:131: policy=lower10 total=4193200 logical=4203827->1725142 allocated=4231168->1748992 pack=1719691 raw_records=1 deflate=0 static=8 numeric=38 raw_candidates=2 raw_selected=2 estimated_probe=132809 repackCPU=372.949ms repackWall=341.307173ms wholeCPU=55.984ms wholeWall=42.937243ms rangeCPU=128µs rangeWall=129.445µs exact=7a9988b48d8a3b860c56a89eac82c48e6b4bafa4150d40b2fe4b0b1e21bc7431
+=== RUN   TestBacklogNumeric121/rasm-tair-hold-8-275.bin/lower05
+    zeros3_backlog_numeric121_test.go:131: policy=lower05 total=4193200 logical=4203827->1725142 allocated=4231168->1748992 pack=1719691 raw_records=1 deflate=0 static=8 numeric=38 raw_candidates=2 raw_selected=2 estimated_probe=132809 repackCPU=854.834ms repackWall=720.712131ms wholeCPU=174.417ms wholeWall=142.058807ms rangeCPU=2.924ms rangeWall=435.166µs exact=7a9988b48d8a3b860c56a89eac82c48e6b4bafa4150d40b2fe4b0b1e21bc7431
+--- PASS: TestBacklogNumeric121 (7.04s)
+    --- PASS: TestBacklogNumeric121/ersst-sst-hold-4-180.bin (2.38s)
+        --- PASS: TestBacklogNumeric121/ersst-sst-hold-4-180.bin/raw (0.09s)
+        --- PASS: TestBacklogNumeric121/ersst-sst-hold-4-180.bin/default25 (0.68s)
+        --- PASS: TestBacklogNumeric121/ersst-sst-hold-4-180.bin/lower10 (0.58s)
+        --- PASS: TestBacklogNumeric121/ersst-sst-hold-4-180.bin/lower05 (1.02s)
+    --- PASS: TestBacklogNumeric121/ncep-air-hold-2-53.bin (2.73s)
+        --- PASS: TestBacklogNumeric121/ncep-air-hold-2-53.bin/raw (0.05s)
+        --- PASS: TestBacklogNumeric121/ncep-air-hold-2-53.bin/default25 (0.66s)
+        --- PASS: TestBacklogNumeric121/ncep-air-hold-2-53.bin/lower10 (0.67s)
+        --- PASS: TestBacklogNumeric121/ncep-air-hold-2-53.bin/lower05 (1.33s)
+    --- PASS: TestBacklogNumeric121/rasm-tair-hold-8-275.bin (1.93s)
+        --- PASS: TestBacklogNumeric121/rasm-tair-hold-8-275.bin/raw (0.11s)
+        --- PASS: TestBacklogNumeric121/rasm-tair-hold-8-275.bin/default25 (0.47s)
+        --- PASS: TestBacklogNumeric121/rasm-tair-hold-8-275.bin/lower10 (0.42s)
+        --- PASS: TestBacklogNumeric121/rasm-tair-hold-8-275.bin/lower05 (0.92s)
+PASS
