@@ -1,0 +1,119 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -142,18 +142,18 @@
+ //    86835    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //   106918    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+ //   120998    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   129584    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   130681    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   131820    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   133257    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   134494    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   135949    Verified decoded-window cache (B9)
+-//   138722    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   140067    Windowed and estimated similarity deltas (extracted dcore)
+-//   142747    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   150933    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   157205    CLI dispatch, HTTP server/startup, and main
+-//   177881    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   129610    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   130707    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   131846    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   133283    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   134520    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   135975    Verified decoded-window cache (B9)
++//   138748    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   140093    Windowed and estimated similarity deltas (extracted dcore)
++//   142773    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   150959    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   157231    CLI dispatch, HTTP server/startup, and main
++//   177907    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -127733,19 +127733,19 @@
+ //
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+-	'C': "bd3c79fa5996ba5884e84a0bdf2f76116ddaca8f9136fc2606889d5695766fc4",
+-	'D': "8775707594f3334bc6d9d59f9d2f78ec2c3b04f5dd48d8afcee8a655ea71ff45",
+-	'E': "8775707594f3334bc6d9d59f9d2f78ec2c3b04f5dd48d8afcee8a655ea71ff45",
++	'C': "26c4348d9d1233f3efc09e864a8d6e2380022a895b8eab823f3ce8e141869a32",
++	'D': "10e222a665cb973a6015e1b6a7a83cedc85201b5d7b36b77ea748f3c354a848f",
++	'E': "10e222a665cb973a6015e1b6a7a83cedc85201b5d7b36b77ea748f3c354a848f",
+ 	'F': "",
+-	'H': "bd7a5e5204bcda00c41c8070e9c9e19a025c71b0c147eec91bdae2c7d089de74",
+-	'J': "9db19c847c8824fc2d4c6dd5b311df21e8c4f36bbcf2f9ddb93ef9fa2132f40e",
++	'H': "e2885f095973416a528e88a0fa7e544ddb78cf85175cb34ec211e0a225a27c59",
++	'J': "76e6d997f05c3cd897b91f5fb76f683fa091db75b1cddb43651afff6a10f80bb",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "8e10dc694b4aaae23eb54b10f8d8ae2257952c77f402fd791292714c9f023632",
+-	'P': "8e10dc694b4aaae23eb54b10f8d8ae2257952c77f402fd791292714c9f023632",
+-	'R': "548b1393e10f48ebfb3401f3147f45746bb5950fd1126dcd6b81784e8f1238e1",
+-	'S': "863af8748d8bade337c9e95cc1010cc249f7ec6bf136fe443dd2d9f38a18809f",
++	'O': "e9bc6418c4d1fa8fe6d5f2c6236ba406db36ba282a49c4aa5e582cf54cfb7cdc",
++	'P': "e9bc6418c4d1fa8fe6d5f2c6236ba406db36ba282a49c4aa5e582cf54cfb7cdc",
++	'R': "c2bd767c5e32f75433b00c753e75f45087b2fb639f5ad32086918854880a6224",
++	'S': "6809851edd652219b146900f549508e5645934828f80678389e92ad8b3c18f57",
+ 	'Z': "",
+ }
+ 
+@@ -127755,7 +127755,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5d462662c5a0e4b96242ccfe8cd5674a7346d30eef6da3a90aac7bd730b8f622"
++const rgProducerSource = "f42653d31d6fa05dca815d8f75c065faf08ca1b191a03c0144f405a00bb07356"
+ 
+ // END rgProducerSource
+ 
+@@ -128014,11 +128014,37 @@
+ 	return 0
+ }
+ 
++// Plan entries are read independently: reuse only the decoder's private
++// working memory, never an input or decoded payload. Reset starts a fresh
++// DEFLATE stream and the bounded output reader is unchanged.
++type rgPlanInflater struct {
++	input  bytes.Reader
++	reader io.ReadCloser
++}
++
++var rgPlanInflaters = sync.Pool{New: func() any { return new(rgPlanInflater) }}
++
++func rgPlanInflate(z []byte) ([]byte, error) {
++	p := rgPlanInflaters.Get().(*rgPlanInflater)
++	p.input.Reset(z)
++	if p.reader == nil {
++		p.reader = flate.NewReader(&p.input)
++	} else if err := p.reader.(flate.Resetter).Reset(&p.input, nil); err != nil {
++		p.input.Reset(nil)
++		return nil, err
++	}
++	b, err := io.ReadAll(io.LimitReader(p.reader, rgPlanCacheEntry+1))
++	_ = p.reader.Close()
++	p.input.Reset(nil)
++	rgPlanInflaters.Put(p)
++	return b, err
++}
++
+ // get returns an entry's payload, or nil. A file that does not carry its own key and a valid CRC is
+ // removed: the next pass recomputes and rewrites it.
+ func (c *rgPlanCache) get(kind byte, k [32]byte) []byte {
+ 	if z, ok := c.smallGet(kind, k); ok { // its segment's CRC was checked
+-		b, err := io.ReadAll(io.LimitReader(flate.NewReader(bytes.NewReader(z)), rgPlanCacheEntry+1))
++		b, err := rgPlanInflate(z)
+ 		if err != nil || len(b) > rgPlanCacheEntry {
+ 			c.st.Corrupt++
+ 			return nil
+@@ -128034,7 +128060,7 @@
+ 	f.Close()
+ 	payload, ok := rgPlanCacheOpen(b, kind, k)
+ 	if ok && err == nil {
+-		payload, err = io.ReadAll(io.LimitReader(flate.NewReader(bytes.NewReader(payload)), rgPlanCacheEntry+1))
++		payload, err = rgPlanInflate(payload)
+ 		ok = len(payload) <= rgPlanCacheEntry
+ 	}
+ 	if err != nil || !ok {

@@ -1,0 +1,22 @@
+=== RUN   TestBacklogPlan149
+=== RUN   TestBacklogPlan149/small
+    zeros3_backlog_plan149_test.go:80: entries=6
+    zeros3_backlog_plan149_test.go:94: rep=0 ns/op=4959 B/op=881 allocs/op=5
+    zeros3_backlog_plan149_test.go:94: rep=1 ns/op=12278 B/op=846 allocs/op=5
+    zeros3_backlog_plan149_test.go:94: rep=2 ns/op=6501 B/op=744 allocs/op=5
+    zeros3_backlog_plan149_test.go:94: rep=3 ns/op=5584 B/op=744 allocs/op=5
+=== RUN   TestBacklogPlan149/large
+    zeros3_backlog_plan149_test.go:80: entries=6
+    zeros3_backlog_plan149_test.go:94: rep=0 ns/op=785269 B/op=303445 allocs/op=88
+    zeros3_backlog_plan149_test.go:94: rep=1 ns/op=802041 B/op=303648 allocs/op=89
+    zeros3_backlog_plan149_test.go:94: rep=2 ns/op=801442 B/op=303648 allocs/op=89
+    zeros3_backlog_plan149_test.go:94: rep=3 ns/op=791098 B/op=304257 allocs/op=89
+--- PASS: TestBacklogPlan149 (2.67s)
+    --- PASS: TestBacklogPlan149/small (0.02s)
+    --- PASS: TestBacklogPlan149/large (1.42s)
+=== RUN   TestBacklogPlan149Native
+    zeros3_backlog_plan149_test.go:167: exact native planned={Name:global ReadWeight:400 Bytes:688115 ComponentBytes:686292 LayoutBytes:0 LayoutWriteBytes:0 MetaBytes:1823 LogicalBytes:2165686 Components:34 Cold4KUS:1422.8210666666666 Cold64KUS:2359.085333333334 SparseUS:1890.9532000000002 WholeUS:11117.947999999999 Records4K:1.8333333333333333 Decoded4K:137826.625 MaxDepth:1 MeanDepth:0.6666666666666666 MaxFanout:2 Deltas:2 LocalDeltas:2 Reps:0 Pins:1 CDC:0 Required:3 WriteBytes:686962 Objective:3.359493480000001e+06 SurvivorBytes:688115 Survivors:3 SurvivorPinned:0} warm_reuse=&{FeatureHits:3 FeatureMisses:0 ShortlistHits:3 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:6 OptionMisses:0 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:33 ReadMisses:0 PriceHits:0 PriceMisses:0 Corrupt:0 Written:0 WrittenBytes:0 Evicted:0 Skipped:0 Bytes:643072 Files:5 Entries:13}
+--- PASS: TestBacklogPlan149Native (0.88s)
+=== RUN   TestBacklogPlan149Reset
+--- PASS: TestBacklogPlan149Reset (0.02s)
+PASS
