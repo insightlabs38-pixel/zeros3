@@ -1,0 +1,26 @@
+TestAstraFrameTable
+TestXDeltaRoundTripAndRejection
+TestDF42CompileMatchesDecoder
+TestDF42ServedReadsExact
+TestXDHeaderRejectsWrappedSizes
+=== RUN   TestAstraFrameTable
+--- PASS: TestAstraFrameTable (0.01s)
+=== RUN   TestXDeltaRoundTripAndRejection
+--- PASS: TestXDeltaRoundTripAndRejection (0.10s)
+=== RUN   TestDF42CompileMatchesDecoder
+    zeros3_df42_test.go:138: 13 frames checked (0 residual ops, modes 0x1)
+--- PASS: TestDF42CompileMatchesDecoder (0.34s)
+=== RUN   TestDF42ServedReadsExact
+    zeros3_df42_test.go:210: {Entries:13 Bytes:64350 Budget:16777216 Hits:910 First:26 Misses:26 Admits:26 Evictions:0 Waits:0}
+--- PASS: TestDF42ServedReadsExact (0.67s)
+=== RUN   TestXDHeaderRejectsWrappedSizes
+=== RUN   TestXDHeaderRejectsWrappedSizes/frame_span
+=== RUN   TestXDHeaderRejectsWrappedSizes/object_size
+=== RUN   TestXDHeaderRejectsWrappedSizes/payload_length
+=== RUN   TestXDHeaderRejectsWrappedSizes/base_size
+--- PASS: TestXDHeaderRejectsWrappedSizes (0.00s)
+    --- PASS: TestXDHeaderRejectsWrappedSizes/frame_span (0.00s)
+    --- PASS: TestXDHeaderRejectsWrappedSizes/object_size (0.00s)
+    --- PASS: TestXDHeaderRejectsWrappedSizes/payload_length (0.00s)
+    --- PASS: TestXDHeaderRejectsWrappedSizes/base_size (0.00s)
+PASS

@@ -145,21 +145,21 @@ import (
 //    88688    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    89568    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //   109651    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   123837    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   132423    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   133520    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   134659    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   136096    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   137333    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   138788    Verified decoded-window cache (B9)
-//   141579    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   142924    Windowed and estimated similarity deltas (extracted dcore)
-//   145604    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   153790    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   160062    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   162283    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   165949    CLI dispatch, HTTP server/startup, and main
-//   186633    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   123855    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   132441    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   133538    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   134677    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   136114    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   137351    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   138806    Verified decoded-window cache (B9)
+//   141597    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   142942    Windowed and estimated similarity deltas (extracted dcore)
+//   145622    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   153808    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   160080    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   162301    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   165967    CLI dispatch, HTTP server/startup, and main
+//   186651    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -111035,34 +111035,52 @@ func xdParseHeader(b []byte) (h xdHeader, more bool, err error) {
 		}
 		return
 	}
-	var tpos, poff int64
-	for i := uint64(0); i < nf; i++ {
-		sp, ok := uv()
-		if !ok || sp == 0 || sp > uint64(xdMaxObject) {
-			if !more {
-				err = errDelta
-			}
-			return
-		}
-		if !need(1) {
-			return
-		}
-		mode := b[pos]
-		pos++
-		pl, ok := uv()
-		if !ok || !xdModeValid(h.ver, mode) || pl > uint64(xdMaxObject)*9 {
-			if !more {
-				err = errDelta
-			}
-			return
-		}
-		h.frames = append(h.frames, xdFrame{tpos: tpos, span: int64(sp), mode: mode, plen: int64(pl), poff: poff})
-		tpos += int64(sp)
-		poff += int64(pl)
+	// Every complete entry uses at least three bytes. A prefix can
+	// prove invalidity without allocating the table. For large tables
+	// first validate all entries, then allocate exactly once. Never
+	// reserve a large table from a claimed count alone.
+	start := pos
+	var poff int64
+	if nf <= 64 && nf <= uint64((len(b)-pos)/3) {
+		h.frames = make([]xdFrame, 0, nf)
 	}
-	if tpos != h.size {
-		err = errDelta
-		return
+	for {
+		pos, poff = start, 0
+		var tpos int64
+		for i := uint64(0); i < nf; i++ {
+			sp, ok := uv()
+			if !ok || sp == 0 || sp > uint64(xdMaxObject) {
+				if !more {
+					err = errDelta
+				}
+				return
+			}
+			if !need(1) {
+				return
+			}
+			mode := b[pos]
+			pos++
+			pl, ok := uv()
+			if !ok || !xdModeValid(h.ver, mode) || pl > uint64(xdMaxObject)*9 {
+				if !more {
+					err = errDelta
+				}
+				return
+			}
+			if h.frames != nil {
+				h.frames = append(h.frames, xdFrame{tpos: tpos, span: int64(sp), mode: mode, plen: int64(pl), poff: poff})
+			}
+			tpos += int64(sp)
+			poff += int64(pl)
+		}
+		if tpos != h.size {
+			err = errDelta
+			return
+		}
+		if h.frames != nil {
+			break
+		}
+		h.frames = make([]xdFrame, 0, nf)
 	}
 	h.hdrLen = int64(pos)
 	for i := range h.frames {
