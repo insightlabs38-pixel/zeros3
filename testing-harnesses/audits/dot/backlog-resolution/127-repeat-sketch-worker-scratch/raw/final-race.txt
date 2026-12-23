@@ -1,0 +1,15 @@
+=== RUN   TestBacklogSketch127
+=== RUN   TestBacklogSketch127/numeric
+    zeros3_backlog_sketch127_test.go:136: pack input=8387200 stored=3548099 records=100 raw=0 static=8 deflate=0 numeric=92 rel=0 rel2=0 identity=3d7891e4a706fc4f7d1cb1938f01e6b6b671a6f34881eeb53e9a16ecd761a792
+    zeros3_backlog_sketch127_test.go:153: records=100 segments=857 sketch=89fed2b313e58b65ccd58901c595841cfad7f426f468b37f80c741a64c7e3703 alloc_per=16890940.8 allocs_per=1537.0 CPU=7.5068s wall=3.780872164s
+=== RUN   TestBacklogSketch127/wheel-reference
+    zeros3_backlog_sketch127_test.go:136: pack input=3126635 stored=2435491 records=44 raw=8 static=0 deflate=0 numeric=0 rel=0 rel2=36 identity=366ba89fb2089a292656428a8765975524207b416d06c3d92c2693b450421535
+    zeros3_backlog_sketch127_test.go:153: records=44 segments=521 sketch=e5d28068f97c5d13f487f872db9d05403e621df60b4d51e70ac2f6bcd7ff00d4 alloc_per=6695193.6 allocs_per=845.6 CPU=2.180293s wall=1.119329316s
+=== RUN   TestBacklogSketch127/wheel-raw
+    zeros3_backlog_sketch127_test.go:136: pack input=3126635 stored=3129707 records=44 raw=44 static=0 deflate=0 numeric=0 rel=0 rel2=0 identity=4c4951bea36e0a443578ab0e49db5834ff8c42e767ffeeb5c7217a59f8012296
+    zeros3_backlog_sketch127_test.go:153: records=44 segments=521 sketch=29c55bf4c74007438e80d151ea8a2f58de9c4068b538f7c12fe770f9077bcea9 alloc_per=1435649.6 allocs_per=322.0 CPU=1.456041s wall=731.489581ms
+--- PASS: TestBacklogSketch127 (41.54s)
+    --- PASS: TestBacklogSketch127/numeric (16.53s)
+    --- PASS: TestBacklogSketch127/wheel-reference (24.00s)
+    --- PASS: TestBacklogSketch127/wheel-raw (1.00s)
+PASS

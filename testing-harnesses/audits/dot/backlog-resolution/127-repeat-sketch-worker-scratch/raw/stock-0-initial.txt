@@ -1,0 +1,23 @@
+=== RUN   TestBacklogSketch127
+=== RUN   TestBacklogSketch127/text-reference
+    zeros3_backlog_sketch127_test.go:125: pack input=12116821 stored=2004541 records=91 raw=0 static=62 deflate=0 numeric=0 rel=0 rel2=29 identity=998cf9ed56f78ffb65ad4384130ad0911f5f01aec1cf74b32f48b175d1486e8a
+    zeros3_backlog_sketch127_test.go:128: pack: file name does not match footer id 998cf9ed56f78ffb65ad4384130ad0911f5f01aec1cf74b32f48b175d1486e8a
+=== RUN   TestBacklogSketch127/text-raw
+    zeros3_backlog_sketch127_test.go:125: pack input=8388608 stored=8391136 records=36 raw=36 static=0 deflate=0 numeric=0 rel=0 rel2=0 identity=2d4cb34294dc4e61dbf67defa4c770253486b160e818ad4774b5b1ed30db69b5
+    zeros3_backlog_sketch127_test.go:128: pack: file name does not match footer id 2d4cb34294dc4e61dbf67defa4c770253486b160e818ad4774b5b1ed30db69b5
+=== RUN   TestBacklogSketch127/numeric
+    zeros3_backlog_sketch127_test.go:125: pack input=8387200 stored=3548099 records=100 raw=0 static=8 deflate=0 numeric=92 rel=0 rel2=0 identity=3d7891e4a706fc4f7d1cb1938f01e6b6b671a6f34881eeb53e9a16ecd761a792
+    zeros3_backlog_sketch127_test.go:128: pack: file name does not match footer id 3d7891e4a706fc4f7d1cb1938f01e6b6b671a6f34881eeb53e9a16ecd761a792
+=== RUN   TestBacklogSketch127/wheel-reference
+    zeros3_backlog_sketch127_test.go:125: pack input=3126635 stored=2435491 records=44 raw=8 static=0 deflate=0 numeric=0 rel=0 rel2=36 identity=366ba89fb2089a292656428a8765975524207b416d06c3d92c2693b450421535
+    zeros3_backlog_sketch127_test.go:128: pack: file name does not match footer id 366ba89fb2089a292656428a8765975524207b416d06c3d92c2693b450421535
+=== RUN   TestBacklogSketch127/wheel-raw
+    zeros3_backlog_sketch127_test.go:125: pack input=3126635 stored=3129707 records=44 raw=44 static=0 deflate=0 numeric=0 rel=0 rel2=0 identity=4c4951bea36e0a443578ab0e49db5834ff8c42e767ffeeb5c7217a59f8012296
+    zeros3_backlog_sketch127_test.go:128: pack: file name does not match footer id 4c4951bea36e0a443578ab0e49db5834ff8c42e767ffeeb5c7217a59f8012296
+--- FAIL: TestBacklogSketch127 (4.91s)
+    --- FAIL: TestBacklogSketch127/text-reference (2.95s)
+    --- FAIL: TestBacklogSketch127/text-raw (0.14s)
+    --- FAIL: TestBacklogSketch127/numeric (0.67s)
+    --- FAIL: TestBacklogSketch127/wheel-reference (1.10s)
+    --- FAIL: TestBacklogSketch127/wheel-raw (0.03s)
+FAIL

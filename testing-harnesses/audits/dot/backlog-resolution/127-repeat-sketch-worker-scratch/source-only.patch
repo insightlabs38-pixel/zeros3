@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -53854,9 +53854,18 @@
+ 	}
+ 	es = slices.DeleteFunc(es, func(e packEntry) bool { return isPackDict(e.codec) })
+ 	found, errs := make([][]sketchSeg, len(es)), make([]error, len(es))
+-	parallelForState(len(es), maintWorkers(), 1, func() *packHandles { return &packHandles{} }, func(h *packHandles) { h.close() }, func(h *packHandles, i int) {
++	// Only segment hashes and costs survive each record; its verified decoded
++	// bytes and the temporary list of cuts are fully consumed before the next
++	// record in this worker. Keep both scratch allocations worker-local.
++	type sketchWorker struct {
++		h    packHandles
++		cuts []refCut
++	}
++	parallelForState(len(es), maintWorkers(), 1, func() *sketchWorker {
++		return &sketchWorker{h: packHandles{scratch: true}}
++	}, func(w *sketchWorker) { w.h.close() }, func(w *sketchWorker, i int) {
+ 		e := es[i]
+-		data, err := st.readPackedH(e.sha, packLoc{pack: u.idx, tier: u.tier, codec: e.codec, logical: e.logical, stored: e.stored, off: e.off}, h)
++		data, err := st.readPackedH(e.sha, packLoc{pack: u.idx, tier: u.tier, codec: e.codec, logical: e.logical, stored: e.stored, off: e.off}, &w.h)
+ 		if err != nil {
+ 			errs[i] = err
+ 			return
+@@ -53868,7 +53877,8 @@
+ 			per += float64(pages) / float64(rel)
+ 		}
+ 		last := uint32(0)
+-		for _, c := range refScales[sketchScale].cuts(nil, data) {
++		w.cuts = refScales[sketchScale].cuts(w.cuts[:0], data)
++		for _, c := range w.cuts {
+ 			if c.h%sketchShare == 0 {
+ 				found[i] = append(found[i], sketchSeg{c.h, int32(i), float32(per * float64(c.end-last) * sketchShare)})
+ 			}
