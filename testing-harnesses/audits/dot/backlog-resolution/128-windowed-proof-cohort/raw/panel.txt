@@ -1,0 +1,21 @@
+=== RUN   TestBacklogProof128
+=== RUN   TestBacklogProof128/first-real-window
+    zeros3_backlog_proof128_test.go:122: physical source size=4194304 pack=271337 records=64 native_id=853045c470a78e7affdd79d7886281d1e2c03dca5af97fd21d54e392e9888600
+    zeros3_backlog_proof128_test.go:193: shared=false memo_records=1 bounded_memo=65536 source_reads=792 decoded=51904512 encoded=3289524 all_output=50331648 alloc=53400856 cpu=137.336ms wall=136.901326ms blockSHA=b1f3527bce78309f6aac0f12628ab9571ead25a7046c335889889d897bc25180
+    zeros3_backlog_proof128_test.go:193: shared=true memo_records=1 bounded_memo=65536 source_reads=88 decoded=5767168 encoded=353569 all_output=50331648 alloc=6382432 cpu=46.721ms wall=46.450587ms blockSHA=b1f3527bce78309f6aac0f12628ab9571ead25a7046c335889889d897bc25180
+    zeros3_backlog_proof128_test.go:193: shared=false memo_records=4 bounded_memo=262144 source_reads=784 decoded=51380224 encoded=3260700 all_output=50331648 alloc=52846488 cpu=125.365ms wall=123.664674ms blockSHA=b1f3527bce78309f6aac0f12628ab9571ead25a7046c335889889d897bc25180
+    zeros3_backlog_proof128_test.go:193: shared=true memo_records=4 bounded_memo=262144 source_reads=66 decoded=4325376 encoded=274135 all_output=50331648 alloc=4903184 cpu=37.792ms wall=37.628289ms blockSHA=b1f3527bce78309f6aac0f12628ab9571ead25a7046c335889889d897bc25180
+    zeros3_backlog_proof128_test.go:193: shared=false memo_records=16 bounded_memo=1048576 source_reads=784 decoded=51380224 encoded=3260700 all_output=50331648 alloc=52906024 cpu=131.198ms wall=126.963561ms blockSHA=b1f3527bce78309f6aac0f12628ab9571ead25a7046c335889889d897bc25180
+    zeros3_backlog_proof128_test.go:193: shared=true memo_records=16 bounded_memo=1048576 source_reads=66 decoded=4325376 encoded=274135 all_output=50331648 alloc=4946088 cpu=43.323ms wall=43.102063ms blockSHA=b1f3527bce78309f6aac0f12628ab9571ead25a7046c335889889d897bc25180
+=== RUN   TestBacklogProof128/second-real-window
+    zeros3_backlog_proof128_test.go:122: physical source size=4194304 pack=267843 records=64 native_id=8236e7ea03dc5ae2236aad574539874a1c9375096c391f97ad2fbe57ae8bb3ab
+    zeros3_backlog_proof128_test.go:193: shared=false memo_records=1 bounded_memo=65536 source_reads=784 decoded=51380224 encoded=3226804 all_output=50331648 alloc=52894648 cpu=643.483ms wall=609.115828ms blockSHA=da3ca59a4a676577388df1623f5740ad316cd419a3747bc3ea4a126465140ecb
+    zeros3_backlog_proof128_test.go:193: shared=true memo_records=1 bounded_memo=65536 source_reads=80 decoded=5242880 encoded=329283 all_output=50331648 alloc=5794112 cpu=64.087ms wall=61.00993ms blockSHA=da3ca59a4a676577388df1623f5740ad316cd419a3747bc3ea4a126465140ecb
+    zeros3_backlog_proof128_test.go:193: shared=false memo_records=4 bounded_memo=262144 source_reads=776 decoded=50855936 encoded=3197612 all_output=50331648 alloc=52340040 cpu=152.155ms wall=140.916937ms blockSHA=da3ca59a4a676577388df1623f5740ad316cd419a3747bc3ea4a126465140ecb
+    zeros3_backlog_proof128_test.go:193: shared=true memo_records=4 bounded_memo=262144 source_reads=65 decoded=4259840 encoded=267996 all_output=50331648 alloc=4811024 cpu=37ms wall=36.808232ms blockSHA=da3ca59a4a676577388df1623f5740ad316cd419a3747bc3ea4a126465140ecb
+    zeros3_backlog_proof128_test.go:193: shared=false memo_records=16 bounded_memo=1048576 source_reads=776 decoded=50855936 encoded=3197612 all_output=50331648 alloc=52358072 cpu=118.083ms wall=115.811874ms blockSHA=da3ca59a4a676577388df1623f5740ad316cd419a3747bc3ea4a126465140ecb
+    zeros3_backlog_proof128_test.go:193: shared=true memo_records=16 bounded_memo=1048576 source_reads=65 decoded=4259840 encoded=267996 all_output=50331648 alloc=4812968 cpu=40.743ms wall=40.555165ms blockSHA=da3ca59a4a676577388df1623f5740ad316cd419a3747bc3ea4a126465140ecb
+--- PASS: TestBacklogProof128 (2.70s)
+    --- PASS: TestBacklogProof128/first-real-window (1.11s)
+    --- PASS: TestBacklogProof128/second-real-window (1.56s)
+PASS
