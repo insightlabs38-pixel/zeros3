@@ -1,0 +1,32 @@
+# scripts/validate.sh fast on 007694af36f47e4d77809964e26795c95607c937 (engine blob de6605d6d733d87d1abbf3f839be305e9b36b86d), started 2026-12-23T07:12:44Z
+exit 1, 287 s; three tests of older behaviour failed, see README.md
+t1run: 301 of 2686 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+FAIL    0.07s TestDF124LostCommitReplyReconciles
+FAIL    0.10s TestDF124UnappliedCommitIsNotResent
+FAIL    0.60s TestDF126RestoreCommitReplyLost
+    zeros3_df124_test.go:217: commit sent 2 times, want 1
+    zeros3_df124_test.go:247: syncFile succeeded though its commit was not applied
+    zeros3_df124_test.go:247: syncFile succeeded though its commit was not applied
+    zeros3_df126_test.go:209: 21 commits; discovered=20 replicated=20 failed=0 stats={LogicalBytes:100000 TotalChunks:20 ChunksReused:20 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 Byte
+    zeros3_df126_test.go:209: 21 commits; discovered=20 replicated=20 failed=0 stats={LogicalBytes:100000 TotalChunks:20 ChunksReused:20 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 Byte
+    zeros3_df126_test.go:209: 21 commits; discovered=20 replicated=20 failed=0 stats={LogicalBytes:100000 TotalChunks:20 ChunksReused:20 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 Byte
+    zeros3_df126_test.go:209: 21 commits; discovered=20 replicated=20 failed=0 stats={LogicalBytes:100000 TotalChunks:20 ChunksReused:20 MissingChunkOccur:0 UniqueChunksUploaded:0 UploadedBytes:0 Byte
+t1run normal (subset, non-strict): 2686 selected of 3078, 2686 fresh, 0 reused: 2391 pass, 292 skip, 3 fail; 0 unexpected skips, 3 failing; build 3.5s wall 276.6s (test wall 1073s, cpu 926s = 85% of 4
+
+# the changed and neighbouring commit-reply tests, both storage modes, after the test change
+ok 20.8 s (ZEROS3_G1_RETIRE_ALL=0), ok 25.0 s (=1): TestDF124*, TestDF126*, TestDF100PagedPublishCut, TestDF100RestoreCommitWitness, TestDF86DirSyncWindowsShareDeliveredChunks, TestDF99AuthorityBatch{Equivalent,PartialFailure,LostReply}
+
+# scripts/validate.sh fast on e520a42146a66e440420d784cef2f518f1668c4f (engine blob de6605d6d733d87d1abbf3f839be305e9b36b86d), started 2026-12-23T07:20:15Z
+exit 0, 209 s
+t1run: 301 of 2686 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, non-strict): 2686 selected of 3078, 2686 fresh, 0 reused: 2394 pass, 292 skip; 0 unexpected skips, 0 failing; build 3.8s wall 205.9s (test wall 793s, cpu 642s = 79% of 4 jobs, idle slots 0s, peak rss 990 MiB, scratch 138 MiB) bin=8ce9f1cd97c1 id=499e7323 run=20261223T072019Z-cc652268de93
+
+# scripts/validate.sh authority on e520a42146a66e440420d784cef2f518f1668c4f, once, 07:23:51Z to 07:40:40Z
+exit 0, 1009 s; its second lane reused 76 results fast had recorded for the same binary
+t1run: 296 of 2953 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run authority (subset, strict): 2953 selected of 3078, 2953 fresh, 0 reused: 2671 pass, 282 skip; 0 unexpected skips, 0 failing; build 2.1s wall 937.7s (test wall 7264s, cpu 3413s = 91% of 4 jobs, idle slots 0s, peak rss 3232 MiB, scratch 1860 MiB) bin=8ce9f1cd97c1 id=8c5141cc run=20261223T072351Z-7c07a68f035d
+t1run: 5 of 125 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, strict): 125 selected of 3078, 49 fresh, 76 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 70.5s (test wall 495s, cpu 250s = 89% of 4 jobs, idle slots 0s, peak rss 1810 MiB, scratch 244 MiB) bin=8ce9f1cd97c1 id=499e7323 run=20261223T073929Z-0938b3e47b1e
+
+# before freeze: t1run -mode normal -tests <the group's 56 new tests> -add-costs
+56 pass, 56 entries added, existing entries unchanged; without a cost: 301 of 3078 (9.8%), before 301 of 3022

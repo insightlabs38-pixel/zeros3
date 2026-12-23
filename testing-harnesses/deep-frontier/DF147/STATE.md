@@ -1,10 +1,14 @@
 # DF147 state
 
-- Status: ACTIVE. Owner token df147-01d94b76f581. Lease expires 2026-12-23T11:06:52Z (renewed at checkpoints). Integrator slot 4 of DF144-147.
+- Status: DF144_COMPLETE DF145_COMPLETE DF146_COMPLETE DF147_COMPLETE DF144_DF145_DF146_DF147_INTEGRATED. Published to
+  research/next by fast-forward.
+- Owner token: df147-01d94b76f581. Lease released at publication, 2026-12-23T07:41:19Z; renewal stopped.
 - Baseline pin: research/next f668c49236441474132e17cf0bc7d65d3a42db9d (DF140_COMPLETE DF141_COMPLETE DF142_COMPLETE DF143_COMPLETE
-  DF140_DF141_DF142_DF143_INTEGRATED, lease released), tested source 69051abf, engine blob 3d05fc612d4e227357a8d0bd4158ee6c2b34d80a.
-- Recovery: none needed. DF143 is published and released.
-- Done: own part (README.md), candidate engine blob aaae75f236f5ba7a78a77d0fda558af4a71be4a2; checks in raw/tests.txt, no gate run.
-- Contributors verified READY, released and on the pin: DF144 e7cd37f26, DF145 f7850d34b, DF146 f2707307b. Merged here with semantic reconciliation; see README, Integration.
-- Next: costs, freeze; fast, then authority; publish.
-- Merge note: DF146 receipts live in the root's UUID, so an append with an operation ID must be the last of a shared root.
+  DF140_DF141_DF142_DF143_INTEGRATED, lease released), engine blob 3d05fc612d4e227357a8d0bd4158ee6c2b34d80a. No recovery was needed.
+- Merged, each READY on that pin with its lease released: DF144 e7cd37f2, DF145 f7850d34, DF146 f2707307.
+- Tested source: e520a42146a66e440420d784cef2f518f1668c4f, engine blob de6605d6d733d87d1abbf3f839be305e9b36b86d; later commits hold only this report.
+- Gates: validate.sh fast exit 1 once (three older tests, see README.md), then exit 0; validate.sh authority exit 0, once.
+- Taken by this group: store features `journalfold`, `manifestpages`; journal record type 13; magics `ZJR1`, `ZMF5`, `ZCN1`, `ZMI5`; headers
+  `X-Zeros3-Append-After`, `X-Zeros3-Operation-Id`; discovery fields `append_window`, `operation_window_seconds`, `snapshot_create_id`.
+- For the next group: 301 of 3078 tests have no recorded cost, 9.8% against fast's limit of 10%.
+- Nothing pending.

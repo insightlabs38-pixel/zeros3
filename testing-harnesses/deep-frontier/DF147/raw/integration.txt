@@ -1,0 +1,22 @@
+Combined tree, before the gates. PASS unless noted; no skips among the named tests.
+
+TestDF147 | TestDF146(Clients|Killed|Concurrent|Superseded|Prune|Marks|Replay|JournalFrame|AcrossHandoff) |
+TestDF145(Append|Resume|Object|CrashCuts|Fence|Concurrent) | TestDF144(Fold|Kill|Bounds|Handoff|Upgrade) | TestDF143
+  ZEROS3_G1_RETIRE_ALL=0 47.4 s, =1 49.1 s (engine before the race fix and the map regeneration; the gates ran the final one)
+go test -race: TestDF147(Group|AppendStreamClient|FoldKeeps|AppendRun|AppendLaneMix), TestDF146(Clients|ConcurrentAttempts),
+TestDF14[45]Concurrent
+  first run FAIL: store format read without its lock (README.md); after the fix PASS, 18.8 s
+
+Planted defects, one at a time in a disposable copy of the combined engine; tests TestDF147Group, TestDF147FoldKeepsReceipts,
+TestDF147OperationEndsRun, TestDF146ReplayMatrix/folded and /foldedReplayed.
+
+folds drop receipts                                        caught (ReplayMatrix/folded: a retry was not replayed)
+DELETE after a kept receipt dropped                        survived; caught after a pruned DELETE was added (deleted object back: 200)
+receipt kept only when an append replaced it in the range  caught (ReplayMatrix/folded)
+replay ignores archived successors                         caught (ReplayMatrix/foldedReplayed)
+lookup ignores archived successors                         caught (ReplayMatrix/folded)
+receipts never expire in folds                             caught (FoldKeepsReceipts)
+lookup cannot begin in a run                               caught (FoldKeepsReceipts)
+an operation does not end its run                          survived; caught after OperationEndsRun was added
+Append-After does not know operations                      caught (Group)
+list paged without moving the append state                 caught (Group, panic)

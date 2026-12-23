@@ -50,4 +50,43 @@ Costs and limits:
   is written.
 - Three rounds on one virtual machine. Crash cases are process kills, not power loss.
 
-Checks: `raw/tests.txt` (named tests in both storage modes, the lane under the race detector).
+Checks of this part alone: `raw/tests.txt` (named tests in both storage modes, the lane under the race detector).
+
+## Integration of DF144, DF145 and DF146
+
+All three were READY on the common pin f668c492 with released leases; merged heads e7cd37f2, f7850d34 and f2707307. Each keeps
+its own report, and no contribution was dropped. No format was added here. What the combination needed:
+
+- **Folded history kept no receipts (would have run a retry twice).** The receipt of an operation whose object was appended to
+  since lives only in a journal frame. A fold drops just those frames, and the lookup took a journal read from its beginning
+  as complete, so it would have answered "never applied". A fold now keeps such a frame for the receipt's 24 h 15 min, and
+  a DELETE after it, without which a replay could bring the object back. Replay and lookup recognise a replaced root although
+  the frames after it are gone, and a lookup may begin inside a run. Expired receipts leave with the next fold.
+- **Shared roots and receipts.** A receipt is the root's UUID, so an operation is the last append of the root it is in. An
+  append may name an operation as the one it follows.
+- **Shared roots and paged lists.** The list is paged once, after the last append of a run, together with the digest states.
+- **`zeros3 append`.** A batch with none beside it is an operation with an ID of its own (one ID for a whole run would expire under a
+  pipe that is open for a day); with more input waiting, batches go out in the window with append ids.
+  `-operation-id` keeps DF146's repeatable, one by one form.
+- **A data race.** The operation digest, the checkpoint writer and the seal read the store format without its lock, while a first
+  paged list or fold now changes it under traffic.
+
+`zeros3_df147_group_test.go` and two folded modes of DF146's replay matrix cover this: grouped appends, operations, overwrites,
+deletes, prune, folds, GC, restart with and without a checkpoint, then every operation again, also after `journal unseal` and
+after a handoff, and a snapshot restored from its bundle; once with the new formats and once without. Ten planted defects are each
+caught; two first survived, and tests were added (`raw/integration.txt`). The combined engine keeps the gains above (`raw/combined.md`).
+
+Three older tests expected that a commit whose reply is lost is never sent again. DF146 sends it again under its ID when the
+destination keeps receipts. They now hold the old behaviour against a destination without receipts and the new one
+(two requests, one version) against one with them. Maps and the producer stamp come from the combined source; no producer sum changed.
+
+## Gates
+
+Tested source: commit e520a421, engine blob de6605d6d733d87d1abbf3f839be305e9b36b86d; the commits after it hold only this report. Receipts: `raw/gate.txt`.
+
+- `fast`, first run: exit 1; the three older tests above failed, nothing else. Only tests changed after it.
+- `fast`, on the final source: exit 0, 209 s; 2686 selected, 2394 pass, 292 skip.
+- `authority`, once: exit 0, 1009 s; 2953 selected, 2671 pass, 282 skip, and natively 125 selected, 114 pass, 11 skip. No
+  unexpected skip in any lane.
+- Measured costs of the group's 56 new tests were added, so 301 of 3078 tests (9.8%) have none; the limit is 10%.
+- Not run: race lanes beyond the named tests, root-qualify, qualify.
