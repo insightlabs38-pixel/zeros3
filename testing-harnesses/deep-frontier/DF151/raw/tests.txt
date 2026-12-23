@@ -1,0 +1,72 @@
+# DF151 own part: focused checks
+zeros3.go 51e82a8590fae5ead3d72aabbb17da2e73c400cc, zeros3_df151_test.go 4891e814dc9acb06eda1e913dd90f86ecdb0c8b2. go version go1.27.5 linux/amd64. The three lanes ran beside each other in 37 s.
+
+Selection: -test.run '^(TestDF151.*|TestDF140(VolumeBundle|SnapshotViewExport|CLI|ImportExport)|TestDF145Bundles|TestDF146SnapshotCreateID|TestSnapshotDelete_(RemovesDescriptorOnly|UnknownID|SurvivesRestart|ConcurrentDeletesOneWinsOneGetsCleanError)|TestBundle_(CLI|RoundTripPreservesIdentityAndDeduplicates|CorruptBundleNeverPublishesSnapshot|ParserMutationMatrix|ExportIsDeterministicAndAtomic)|TestBundleDelta_ParserMutationMatrix|TestP1C_BundleExportRefusesCorruptChunk|TestFB11SnapshotDeltaGolden|TestFB02_SnapshotSessionDeletedMidRestore|TestDF49GraphSnapshotDelete)$'
+
+== normal: 26 pass, 0 fail, 0 skip
+PASS: TestDF140ImportExport (0.18s)
+PASS: TestDF140VolumeBundle (0.46s)
+PASS: TestDF140SnapshotViewExport (0.13s)
+PASS: TestDF140CLI (21.98s)
+PASS: TestDF145Bundles (3.07s)
+PASS: TestDF146SnapshotCreateID (0.10s)
+PASS: TestDF151BundlesInPlace (2.33s)
+PASS: TestDF151BundleRefusals (1.09s)
+PASS: TestDF151ExportNames (0.33s)
+PASS: TestDF151SparseTar (0.05s)
+PASS: TestDF151OnlineExport (1.70s)
+PASS: TestDF151CLI (1.26s)
+PASS: TestDF49GraphSnapshotDelete (0.04s)
+PASS: TestFB02_SnapshotSessionDeletedMidRestore (0.05s)
+PASS: TestFB11SnapshotDeltaGolden (0.00s)
+PASS: TestP1C_BundleExportRefusesCorruptChunk (0.05s)
+PASS: TestSnapshotDelete_RemovesDescriptorOnly (0.01s)
+PASS: TestSnapshotDelete_UnknownID (0.01s)
+PASS: TestSnapshotDelete_SurvivesRestart (0.02s)
+PASS: TestSnapshotDelete_ConcurrentDeletesOneWinsOneGetsCleanError (0.02s)
+PASS: TestBundle_ParserMutationMatrix (0.05s)
+PASS: TestBundle_RoundTripPreservesIdentityAndDeduplicates (0.09s)
+PASS: TestBundle_ExportIsDeterministicAndAtomic (0.07s)
+PASS: TestBundle_CorruptBundleNeverPublishesSnapshot (0.19s)
+PASS: TestBundle_CLI (1.18s)
+PASS: TestBundleDelta_ParserMutationMatrix (0.06s)
+
+== ZEROS3_G1_RETIRE_ALL=1: 26 pass, 0 fail, 0 skip
+PASS: TestDF140ImportExport (0.26s)
+PASS: TestDF140VolumeBundle (0.46s)
+PASS: TestDF140SnapshotViewExport (0.28s)
+PASS: TestDF140CLI (20.95s)
+PASS: TestDF145Bundles (3.33s)
+PASS: TestDF146SnapshotCreateID (0.06s)
+PASS: TestDF151BundlesInPlace (2.36s)
+PASS: TestDF151BundleRefusals (1.22s)
+PASS: TestDF151ExportNames (0.24s)
+PASS: TestDF151SparseTar (0.03s)
+PASS: TestDF151OnlineExport (4.58s)
+PASS: TestDF151CLI (1.33s)
+PASS: TestDF49GraphSnapshotDelete (0.02s)
+PASS: TestFB02_SnapshotSessionDeletedMidRestore (0.10s)
+PASS: TestFB11SnapshotDeltaGolden (0.00s)
+PASS: TestP1C_BundleExportRefusesCorruptChunk (0.04s)
+PASS: TestSnapshotDelete_RemovesDescriptorOnly (0.01s)
+PASS: TestSnapshotDelete_UnknownID (0.00s)
+PASS: TestSnapshotDelete_SurvivesRestart (0.01s)
+PASS: TestSnapshotDelete_ConcurrentDeletesOneWinsOneGetsCleanError (0.01s)
+PASS: TestBundle_ParserMutationMatrix (0.02s)
+PASS: TestBundle_RoundTripPreservesIdentityAndDeduplicates (0.08s)
+PASS: TestBundle_ExportIsDeterministicAndAtomic (0.04s)
+PASS: TestBundle_CorruptBundleNeverPublishesSnapshot (0.14s)
+PASS: TestBundle_CLI (0.99s)
+PASS: TestBundleDelta_ParserMutationMatrix (0.04s)
+
+== race (three of them): 3 pass, 0 fail, 0 skip
+PASS: TestDF151BundlesInPlace (15.06s)
+PASS: TestDF151ExportNames (1.11s)
+PASS: TestDF151OnlineExport (18.49s)
+
+== fuzz: FuzzDF151BundleIndex, 40 s, 161696 executions, no failure (on the engine before the one-worker limit and the tar alignment; the parser is unchanged since)
+
+== planted defects, each caught by the test named: snapshot pin check removed (OnlineExport); request kept in the maintenance epoch (OnlineExport);
+normal end of a broken stream (OnlineExport); catalog digests not compared (ExportNames); Windows names not refused (ExportNames); base of a delta not checked
+(BundleRefusals); file SHA-256 not checked (BundleRefusals); trailing hole not extended (BundlesInPlace); chunk list nodes not kept (BundlesInPlace); no last
+sparse extent (SparseTar). The second and the third survived the first form of the test, which was then strengthened.
