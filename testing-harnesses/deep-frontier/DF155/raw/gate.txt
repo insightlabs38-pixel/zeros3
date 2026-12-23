@@ -1,0 +1,20 @@
+# Gates of the integrated candidate. Host as in README.md
+
+## fast, first run, 2026-12-23T18:57:31Z, commit 43815a72 (engine 35e06606): exit 1, 305 s
+t1run normal (subset, non-strict): 2742 selected of 3154, 2742 fresh, 0 reused: 2448 pass, 292 skip, 2 fail; 0 unexpected skips, 2 failing; build 58.8s wall 295.5s (test wall 928s, cpu 786s = 83% of 4 jobs, idle slots 1s, peak rss 1665 MiB, scratch 502 MiB) bin=a63e7d2c1fd2 id=d1876749 run=20261223T185743Z-257176fb5012
+failed: TestAuthorityPlanCacheNeverHidesPhysicalCorruption (a defect of the engine), TestFB05RawCompressionAdmission (a fixture)
+
+## fast, on the changed engine, 2026-12-23T19:12:58Z, commit 1df01581 (engine 3a9ca639): exit 0
+t1run normal (subset, non-strict): 2743 selected of 3155, 2743 fresh, 0 reused: 2451 pass, 292 skip; 0 unexpected skips, 0 failing; build 23.7s wall 265.1s (test wall 945s, cpu 778s = 81% of 4 jobs, idle slots 0s, peak rss 3662 MiB, scratch 443 MiB) bin=ddfaf3a8bdcc id=ee81ce41 run=20261223T191308Z-03318151ab61
+
+## authority, once, 8acc7baf4 (same source, state file on top), to 2026-12-23T19:33:28Z: exit 1, 941 s
+t1run: 300 of 3030 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json 
+t1run normal (subset, strict): 125 selected of 3155, 49 fresh, 76 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 61.8s (test wall 437s, cpu 219s = 89% of 4 jobs, idle slots 0s, peak rss 1696 MiB, scratch 259 MiB) bin=ddfaf3a8bdcc id=ee81ce41 run=20261223T193226Z-d3561cc6eb38
+t1run authority (subset, strict): 3030 selected of 3155, 3030 fresh, 0 reused: 2747 pass, 282 skip, 1 fail; 0 unexpected skips, 1 failing; build 2.1s wall 878.5s (test wall 6619s, cpu 3229s = 92% of 4 jobs, idle slots 0s, peak rss 3459 MiB, scratch 1284 MiB) bin=ddfaf3a8bdcc id=ae2690d7 run=20261223T191748Z-fd8f30037be9
+t1run: 5 of 125 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json 
+t1run normal (subset, strict): 125 selected of 3155, 49 fresh, 76 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 61.8s (test wall 437s, cpu 219s = 89% of 4 jobs, idle slots 0s, peak rss 1696 MiB, scratch 259 MiB) bin=ddfaf3a8bdcc id=ee81ce41 run=20261223T193226Z-d3561cc6eb38
+failed: TestB10SpliceOptimize
+
+## correction, tests only, engine 3a9ca639 unchanged: TestB10SpliceOptimize in the strict lanes, authority then normal
+t1run authority (subset, strict): 1 selected of 3155, 1 fresh, 0 reused: 1 pass; 0 unexpected skips, 0 failing; bin=7e5832b2db53 run=20261223T193531Z-13e4f21839c0
+t1run normal (subset, strict): 1 selected of 3155, 1 fresh, 0 reused: 1 pass; 0 unexpected skips, 0 failing; bin=7e5832b2db53 run=20261223T193630Z-0da015354dc6

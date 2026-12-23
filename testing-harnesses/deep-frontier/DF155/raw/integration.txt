@@ -1,0 +1,50 @@
+# Integration of DF152 (ab93a98f), DF153 (41573efb), DF154 (90514f95) with DF155. Lab runs, code/run.sh
+## own engine with DF153 and DF154 (c0) against all four (c1): development collections; then all in one store and small families, 120 quiet days
+family          arm        logKB  packKB   store    mean  cpu s  wroteKB packs w  readMB read cpu ms idle w
+charset-whl     c0          7727    5792    5886    5386   3.80     7725     3.0      34          11      0
+charset-whl     c1          7727    5808    5902    5393   3.83     6873     6.0      40          11      0
+orjson-whl      c0          2241    2032    2122    1784   0.40      563     1.0       5           2      0
+orjson-whl      c1          2241    1794    1884    1689   1.10     1789     3.0       9           3      0
+markupsafe-whl  c0          1637    1069    1171    1197   0.74     1067     2.0       6           6      0
+markupsafe-whl  c1          1637    1069    1171    1145   0.71     1068     2.0       6           4      0
+jackson-jar     c0          5124    1733    1823    2492   1.29     3420     2.0      21           6      0
+jackson-jar     c1          5124    1733    1823    2492   1.30     3420     2.0      26           6      0
+de440s          c0         24000   19149   19239   20870   2.07    19128     1.0      92          50      0
+de440s          c1         24000   19149   19239   20870   2.17    19128     1.0     116          48      0
+vue-dist        c0         15396     991    1090     884   5.27     4321     6.0      38          21      0
+vue-dist        c1         15396     963    1061     841   6.69     3991    21.0      50          19      0
+promop-crd      c0         27249     279     377     330   3.79     1304     6.0      44          30      0
+promop-crd      c1         27249     279     377     330   4.05     1306     6.0      65          31      0
+k8sapi-data     c0          5101     135     270     240   0.98      295     3.0      11          10      0
+k8sapi-data     c1          5101     123     258     231   1.09      272     5.0      15          10      0
+family          arm        logKB  packKB   store    mean  cpu s  wroteKB packs w  readMB read cpu ms idle w
+all             c0        178519   77042   77517   79380  24.17    89081    11.0     539         347      0
+all             c1        178519   74969   75444   77354  28.18    83237    37.0     661         350      0
+small           c0         68053   13910   14135   16410  13.27    30211     7.0     198          95      0
+small           c1         68053   13795   14021   15581  18.17    28057    34.0     258          90      0
+## pin (base) against the integrated engine (c2), optimizer on, two interleaved runs: held-out families in one store; then small development families, three releases kept (one run)
+family          arm        logKB  packKB   store    mean  cpu s  wroteKB packs w  readMB read cpu ms idle w
+all             base      319041  125469  126480  119485  51.52    32045     7.0    2628         817      0
+all             c2        319041  113871  114821  115632  55.18    71952    16.5    2614         852      0
+small           base       21585     618    1372    7035  36.40    14022     5.0     563          71      0
+small           c2         21585     553    1348    7049  35.57    15339    22.0     542          70      0
+## Every code line the branches added is in the tree (counted by script): DF153 257 of 257, DF154 848 of 848, DF152 329 of 355; the other 26 are the body of maintMergeRepeats and its sketch, replaced by maintRealize
+
+## focused selection on the combined tree, 144 tests
+^Test(DF155.*|DF152.*|DF153.*|DF154.*|DF72.*|DF83(Optional|Compress).*|DF85.*|DF137.*|DF132.*|DF139(Lifecycle|CombinedForms)|DF138Joint.*|DF101(Packed|Loose).*|DF117.*|DF118.*|DF125(Loose|Material|Objective).*|DF126(Loose|Dead).*|DF24PlanCache.*|DF24Incremental.*|DF45Producer(Identity|ChangeInvalidates)|DF46.*|DF129.*|B5(ReconRelayout|CrashCutsRecover)|B4CrashCutsRecover|DF27(OnlineOptimizeChurn|Lifecycle)|B6(Joint|History|Closure).*|DF151GroupLifecycle|DF147.*Group.*|DF143.*Group.*)$
+normal: 135 pass, 9 skip, 0 fail. ZEROS3_G1_RETIRE_ALL=1: 135 pass, 9 skip, 0 fail. About 4 minutes, side by side.
+After the merge of DF154 alone: 35 pass, 0 fail in each mode.
+race: TestDF155SketchFollowsRewrite, ArchivesThatRepeat, GroupLifecycle, TestDF152RelatedRecords, FamilyPacks, TestDF153ProofSetConcurrent, TestDF72CompressWhileServing: pass, no race.
+FuzzDF155Ledger on the merged file form, 20 s: pass
+Fixtures: TestDF152SketchCounts calls sketch with its new argument and result; its assertion is unchanged. TestDF72IncompressibleSampledOnce expects no second sample after a restart (own part).
+
+## the published engine (fin, blob 3a9ca639) against the pin, held-out families in one store, optimizer on, base fin fin base
+family          arm        logKB  packKB   store    mean  cpu s  wroteKB packs w  readMB read cpu ms idle w
+all             base      319041  125026  125923  118915  51.81    40014     7.0    2542         776      0
+all             fin       319041  113852  114893  115743  56.28    71796    18.0    2707         903      0
+
+## proofs of all delta records of two stores (DF153's lab; best CPU of five), pin / DF153's branch / published engine. batch: one proof set
+three.js, 19 records, ms per MB: alone 4.05 / 3.48 / 3.58, batch - / 1.64 / 3.24
+vue, 42 records, ms per MB: alone 9.35 / 9.36 / 9.48, batch - / 3.07 / 6.25
+after the correction of the proof set: 91 named tests of proofs, imports, joint and stacked records, plan cache: 87 pass, 4 skip, 0 fail in each mode
+race build, engine 3a9ca639, the proof set's shared state: TestDF153ProofSet* (4), TestDF155ProofSetSeesRot, TestDF97BodiesSharedFramesEqualIncumbent, TestDF97FramePool, TestDF99AuthorityBatchEquivalent: 8 pass, no race
