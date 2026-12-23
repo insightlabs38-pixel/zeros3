@@ -1,0 +1,21 @@
+=== RUN   TestBacklogVolume175
+=== RUN   TestBacklogVolume175/512/16384
+    zeros3_backlog_volume175_test.go:128: count=512 stride=16384 root_runs=1 overlay_rows=[523] extents=533 repeats=12 wall=585.874µs bytes=977376 allocations=252
+=== RUN   TestBacklogVolume175/512/134217728
+    zeros3_backlog_volume175_test.go:128: count=512 stride=134217728 root_runs=1 overlay_rows=[524] extents=534 repeats=12 wall=10.229071ms bytes=1141536 allocations=13536
+=== RUN   TestBacklogVolume175/2048/16384
+    zeros3_backlog_volume175_test.go:128: count=2048 stride=16384 root_runs=1 overlay_rows=[2059] extents=2069 repeats=12 wall=1.08716ms bytes=3926496 allocations=288
+=== RUN   TestBacklogVolume175/2048/134217728
+    zeros3_backlog_volume175_test.go:128: count=2048 stride=134217728 root_runs=1 overlay_rows=[2060] extents=2070 repeats=12 wall=27.958618ms bytes=4631328 allocations=50436
+=== RUN   TestBacklogVolume175/3584/16384
+    zeros3_backlog_volume175_test.go:128: count=3584 stride=16384 root_runs=1 overlay_rows=[3595] extents=3605 repeats=12 wall=1.32538ms bytes=6089184 allocations=300
+=== RUN   TestBacklogVolume175/3584/134217728
+    zeros3_backlog_volume175_test.go:128: count=3584 stride=134217728 root_runs=1 overlay_rows=[3596] extents=3606 repeats=12 wall=63.678401ms bytes=7432992 allocations=87312
+--- PASS: TestBacklogVolume175 (0.19s)
+    --- PASS: TestBacklogVolume175/512/16384 (0.01s)
+    --- PASS: TestBacklogVolume175/512/134217728 (0.02s)
+    --- PASS: TestBacklogVolume175/2048/16384 (0.01s)
+    --- PASS: TestBacklogVolume175/2048/134217728 (0.04s)
+    --- PASS: TestBacklogVolume175/3584/16384 (0.01s)
+    --- PASS: TestBacklogVolume175/3584/134217728 (0.08s)
+PASS

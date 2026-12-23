@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -158,8 +158,8 @@
+ //   153619    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+ //   159891    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+ //   162112    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   165778    CLI dispatch, HTTP server/startup, and main
+-//   186462    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   165787    CLI dispatch, HTTP server/startup, and main
++//   186471    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -130441,7 +130441,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a2fbba33df573a740aa7ed5b325418d358ef08b9135b88a5ee621680028e70a8"
++const rgProducerSource = "c459bc58759ba41cd16527066f53ff3d403d355e695f7f677a9bf158854c678a"
+ 
+ // END rgProducerSource
+ 
+@@ -163187,10 +163187,19 @@
+ 		return 0, false, err
+ 	}
+ 	for _, run := range v.runs {
+-		for _, r := range volClip(run, b, math.MaxUint64) {
++		// Only the next possible allocation is needed. Avoid scanning or
++		// copying the entire tail just to clip its first row.
++		i, _ := slices.BinarySearchFunc(run, b, func(x volRow, b uint64) int {
++			if x.end() <= b {
++				return -1
++			}
++			return 1
++		})
++		for _, r := range run[i:] {
+ 			if r.kind != volHole {
+-				if !ok || r.start < at {
+-					at, ok = r.start, true
++				start := max(r.start, b)
++				if !ok || start < at {
++					at, ok = start, true
+ 				}
+ 				break
+ 			}
