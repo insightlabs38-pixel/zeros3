@@ -418,7 +418,7 @@ func df149Script(seed uint64) (ops []df149Op, states []df140Model) {
 func TestDF149HelperProcess(t *testing.T) {
 	arg := strings.Split(os.Getenv("DF149_CHILD"), "|")
 	if len(arg) != 5 {
-		t.Skip("helper")
+		return // not started by TestDF149CrashCuts
 	}
 	seed, _ := strconv.ParseUint(arg[2], 10, 64)
 	skip, _ := strconv.Atoi(arg[4])
