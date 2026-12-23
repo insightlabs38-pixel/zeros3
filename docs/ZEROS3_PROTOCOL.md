@@ -60,7 +60,8 @@ Response JSON currently has this shape:
   "append_write_offset": true,
   "append_window": 64,
   "operation_window_seconds": 86400,
-  "snapshot_create_id": true
+  "snapshot_create_id": true,
+  "snapshot_export": true
 }
 ```
 
@@ -890,6 +891,7 @@ Current v1 endpoints:
 | `/_zeros3/v1/snapshot/show` | GET | inspect one snapshot |
 | `/_zeros3/v1/snapshot/delete` | DELETE | remove one snapshot root |
 | `/_zeros3/v1/snapshot/object` | GET | describe one snapshot-captured object for restore; the descriptor carries `object_sha256`; optional `session=` |
+| `/_zeros3/v1/snapshot/export` | GET | stream one snapshot as a bundle or a tar |
 | `/_zeros3/v1/snapshot/session` | POST, DELETE | open (`?id=`) or close (`?session=`) a restore session |
 
 Snapshot IDs and keys travel in bounded JSON/query values rather than being
@@ -905,6 +907,20 @@ no snapshot makes one only until 24 hours after its mint time; an older one, and
 with `"retry_only": true`, gets 409 `CommitOutcomeUnknown`, so a late retry does not
 bring back a deleted snapshot. `zeros3 snapshot create` mints an ID when the server
 supports it and settles a lost reply with `retry_only`; `-retry-id` takes the caller's.
+
+### Exporting a snapshot
+
+`GET /_zeros3/v1/snapshot/export?id=<ID>&format=bundle|tar` (advertised as
+`"snapshot_export"`). A bundle takes `base=<ID>`, `changes_only=1` and
+`compression=off`, as `bundle export` does; a tar takes `prefix=`, `catalog=1`
+and `portable=1`, as `snapshot export` does. The body has no declared length.
+An error found before the first byte is an ordinary error reply (409
+`KeysAreNotFiles` when a key cannot be a file); a later one breaks the
+connection, so a body that ends normally is complete. A bundle also ends with
+its SHA-256, and a tar with `.zeros3/catalog.json`.
+
+While a snapshot is exported, `DELETE /snapshot/delete` of it (or of the base)
+answers 409 `SnapshotBusy`. The request does not hold up online maintenance.
 
 ### Restore sessions
 

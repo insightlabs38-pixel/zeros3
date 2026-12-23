@@ -255,6 +255,11 @@ byte-identical, regardless of loose/packed/tier layout of either snapshot.
   of the next delta. Each delta names exactly one base, so chains such as
   `S0 -> S1 -> S2` must be imported in order. There is no automatic chain
   search.
+* **Reading in place.** `bundle list`, `cat` and `extract` open any set of
+  bundles without a store. A delta is usable when the exact base its header
+  names (snapshot ID and descriptor SHA-256; for a volume bundle, generation and
+  commitment) is in the set. Every chunk read is checked against its digest;
+  `extract` also checks each file's trailing SHA-256 first.
 ## Changes-only delta v2 (opt-in)
 
 `bundle export -base-snapshot BASE -snapshot TARGET -changes-only`

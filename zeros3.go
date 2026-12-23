@@ -90732,9 +90732,9 @@ func (srv *Server) handleSnapshotExport(w http.ResponseWriter, r *http.Request, 
 		if err == nil {
 			release()
 			if compress := q.Get("compression") != "off"; base == "" {
-				_, err = s.exportBundle(id, bw, compress)
+				_, err = s.exportBundle(id, bw, compress, 1) // one worker: compression on every core would hold up requests
 			} else {
-				_, err = s.exportDeltaMode(base, id, bw, compress, q.Get("changes_only") == "1")
+				_, err = s.exportDeltaMode(base, id, bw, compress, q.Get("changes_only") == "1", 1)
 			}
 		}
 	default:
@@ -93550,8 +93550,8 @@ func (s *Store) codeBundleChunk(c bundleChunkDesc, comp *packCompressor, h *pack
 // codeBundleChunks codes every chunk of plan for which want(i) holds and calls
 // emit for every chunk in plan order, with the coded record when wanted (nil
 // otherwise). The first error stops dispatch; workers finish what they hold
-// and every goroutine has returned before codeBundleChunks does.
-func (s *Store) codeBundleChunks(plan []bundleChunkDesc, want func(i int) bool, compress bool, emit func(i int, rec *bundleCodedChunk) error) error {
+// and every goroutine has returned before codeBundleChunks does. limit, when given, bounds the workers.
+func (s *Store) codeBundleChunks(plan []bundleChunkDesc, want func(i int) bool, compress bool, emit func(i int, rec *bundleCodedChunk) error, limit ...int) error {
 	type slot struct {
 		rec   bundleCodedChunk
 		err   error
@@ -93586,7 +93586,7 @@ func (s *Store) codeBundleChunks(plan []bundleChunkDesc, want func(i int) bool, 
 			n++
 		}
 	}()
-	for range min(max(runtime.GOMAXPROCS(0), 1), bundleExportMaxWorkers) {
+	for range slices.Min(append(limit, max(runtime.GOMAXPROCS(0), 1), bundleExportMaxWorkers)) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -93663,7 +93663,7 @@ func writeBundleChunkRecord(w io.Writer, rec []byte, c bundleChunkDesc, payload 
 // exportBundle streams snapshot id as a bundle to w. Planning keeps only
 // compact descriptors; payloads are read, optionally compressed and written
 // one chunk at a time.
-func (s *Store) exportBundle(id string, w io.Writer, compress bool) (BundleStats, error) {
+func (s *Store) exportBundle(id string, w io.Writer, compress bool, limit ...int) (BundleStats, error) {
 	sp, err := s.planBundleSnapshot(id)
 	if err != nil {
 		return BundleStats{}, err
@@ -93702,7 +93702,7 @@ func (s *Store) exportBundle(id string, w io.Writer, compress bool) (BundleStats
 			st.RawRecords++
 		}
 		return nil
-	})
+	}, limit...)
 	if err != nil {
 		return BundleStats{}, err
 	}
@@ -95474,7 +95474,7 @@ func (s *Store) exportDelta(baseID, targetID string, w io.Writer, compress bool)
 	return s.exportDeltaMode(baseID, targetID, w, compress, false)
 }
 
-func (s *Store) exportDeltaMode(baseID, targetID string, w io.Writer, compress, changesOnly bool) (BundleStats, error) {
+func (s *Store) exportDeltaMode(baseID, targetID string, w io.Writer, compress, changesOnly bool, limit ...int) (BundleStats, error) {
 	tp, err := s.planBundleSnapshot(targetID)
 	if err != nil {
 		return BundleStats{}, err
@@ -95556,7 +95556,7 @@ func (s *Store) exportDeltaMode(baseID, targetID string, w io.Writer, compress, 
 			st.RawRecords++
 		}
 		return nil
-	})
+	}, limit...)
 	if err != nil {
 		return BundleStats{}, err
 	}

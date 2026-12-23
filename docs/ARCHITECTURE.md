@@ -558,6 +558,12 @@ ranges of one entry (section 15l). Keys are not paths: strict mode refuses a
 snapshot with any key that cannot be a file, and `-catalog` keeps those keys as
 opaque files next to a catalog of every key, digest and ETag.
 
+An open view pins its snapshot: deletion is refused until it closes, and reads
+register with maintenance one window at a time, so packs can be rewritten under a
+view. A set of bundle files can stand in for a store (section 15m): chunks,
+manifests, descriptors and volume roots are then looked up in the bundles, and
+the same readers and exports run on them without an import.
+
 ### Forks
 
 A fork republishes an existing namespace into another namespace in the same

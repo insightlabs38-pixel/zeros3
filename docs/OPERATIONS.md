@@ -254,6 +254,17 @@ Verify it:
 A full bundle contains the snapshot descriptor, all referenced manifests, and
 all unique logical chunk payloads required by the snapshot.
 
+With `-endpoint` instead of `-store`, a running server streams the bundle, so
+the store stays in service:
+
+```sh
+./zeros3 bundle export -endpoint http://127.0.0.1:9000 -snapshot SNAPSHOT_ID -out backup.zs3b
+```
+
+The snapshot cannot be deleted while it is exported (409 `SnapshotBusy`);
+writes and online maintenance go on. The file appears only when it is complete
+and its SHA-256 matches.
+
 ### Incremental bundle chains
 
 A `.zs3d` delta contains complete target metadata but omits payload already
@@ -309,6 +320,47 @@ delta S1->S2
 
 A delta cannot repair a damaged base-referenced chunk because it intentionally
 contains no payload for that chunk. Repair or restore the base before retrying.
+
+### Files straight from bundles
+
+To get files back, no store is needed. `list`, `cat` and `extract` read bundle
+files in place: a full bundle, its deltas in any order, and volume bundles.
+
+```sh
+./zeros3 bundle list backup.zs3b update.zs3d
+./zeros3 bundle cat -key etc/app.conf update.zs3d backup.zs3b
+./zeros3 bundle extract -out ./restored backup.zs3b update.zs3d     # the snapshot of the last file named
+./zeros3 bundle extract -tar - backup.zs3b | ssh host tar -xf - -C /srv
+./zeros3 bundle extract -out disk.raw volume.zs3v                   # a sparse image
+```
+
+`extract` checks the SHA-256 of every file named, then every chunk and every
+object. The destination must not exist and appears only when it is complete and
+durable; the space needed is that of the result. `list` and `cat` do not read
+payloads they do not need, so they find damage only in what they return.
+
+### Snapshots as files
+
+`snapshot export` writes a snapshot of an offline store (`-store`) or of a
+running server (`-endpoint`) as a directory (`-out`) or a tar stream (`-tar`).
+`bundle extract` takes the same options.
+
+- Keys are not paths. A key that cannot be a file (`a//b`, `../x`, `a` next to
+  `a/b`, a component over 255 bytes) refuses the whole export; with `-catalog`
+  its bytes go to `.zeros3/objects/N` instead. `-portable` also treats names
+  that Windows cannot store or that differ only in case that way. Names that
+  differ only in Unicode normalization are not detected; a target that joins
+  them fails the export.
+- `.zeros3/catalog.json` lists every key exactly, with where its bytes are, its
+  SHA-256, ETag, content type and metadata. User metadata such as an `mtime`
+  header stays there and is never applied to the file. Modification times are
+  the objects' creation times.
+- Long runs of zeros become holes. An object does not record holes, so this
+  saves space and says nothing about the original file.
+- A tar has no checksums. When `snapshot export -endpoint -out` unpacks one, it
+  checks every file against the catalog; other tar programs do not.
+- A directory or a tar is for reading elsewhere. To bring a bucket back with
+  its metadata and ETags, keep a bundle.
 
 ## Filesystem-level backups
 
@@ -1051,7 +1103,7 @@ zeros3 volume import -store ./data disk.raw              # prints the volume's U
 zeros3 volume write -store ./data -offset 1M -expect 1 UUID < patch.bin
 zeros3 volume generations -store ./data UUID
 zeros3 volume fork -store ./data -gen 1 UUID             # new volume, shares every block
-zeros3 volume export -store ./data -gen 2 -out old.raw UUID
+zeros3 volume export -store ./data -gen 2 -out old.raw UUID   # or -tar FILE|-: one sparse member
 zeros3 volume retain -store ./data -keep 7 UUID          # then gc and repack as usual
 ```
 
@@ -1137,7 +1189,8 @@ Backups should account for those limits.
 | pack loose content | `compact` | exclusive |
 | retire old history | `versions prune`, then `-apply` | exclusive |
 | capture namespace state | `snapshot create` | online |
-| portable full backup | snapshot + `.zs3b` | self-contained |
+| portable full backup | snapshot + `.zs3b` | self-contained; online with `-endpoint` |
+| files out of a backup | `bundle extract`, `bundle cat` | no store needed |
 | incremental snapshot transfer | `.zs3d` | exact base required |
 | repair live content | `repair` | explicit peer |
 | inspect physical tiers | `tier status` | physical placement |
