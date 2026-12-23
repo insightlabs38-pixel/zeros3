@@ -1,6 +1,6 @@
 """DF146 driver: one arm against a fresh loopback server; with --again the server is restarted and every
 request sent again under its ID. Prints one JSON line."""
-import argparse, json, os, shutil, signal, socket, subprocess, sys, time
+import argparse, atexit, json, os, shutil, signal, socket, subprocess, sys, time
 ap = argparse.ArgumentParser()
 for f in ('bin', 'client', 'spec', 'work', 'name', 'arm'): ap.add_argument('--' + f, required=True)
 ap.add_argument('--id', default='none'); ap.add_argument('--batch', default='16'); ap.add_argument('--most', default='0')
@@ -15,11 +15,15 @@ def cpu(p):
 def wrote(p): return next(int(l.split()[1]) for l in open('/proc/%d/io' % p) if l.startswith('write_bytes'))
 def hwm(p): return next(int(l.split()[1]) * 1024 for l in open('/proc/%d/status' % p) if l.startswith('VmHWM'))
 def serve():
+    with socket.socket() as k:
+        if not k.connect_ex(('127.0.0.1', int(a.port))): raise SystemExit('port in use')
     p = subprocess.Popen([a.bin, 'serve', '-store', store, '-addr', '127.0.0.1:' + a.port, '-access-key', 'AKIAZEROS3EXAMPLE01',
         '-secret-key', 'zeros3exampleSecretKeyForM1TestingOnly01', '-region', 'us-east-1'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    atexit.register(p.kill)
     for _ in range(400):
         try: socket.create_connection(('127.0.0.1', int(a.port)), 0.2).close(); return p
         except OSError: time.sleep(0.02)
+        if p.poll() is not None: break
     raise SystemExit('server did not start')
 def stop(p): p.send_signal(signal.SIGTERM); p.wait(60)
 seed = str(int(time.time() * 1000))

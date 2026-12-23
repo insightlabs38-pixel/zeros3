@@ -1,0 +1,77 @@
+package main
+
+// DF146 lab: what a lookup costs. Copy next to zeros3.go as zeros3_df146lab_test.go; go test -run DF146Lab -v.
+
+import (
+	"fmt"
+	"testing"
+	"time"
+)
+
+func labTime(n int, f func()) string {
+	d := make([]time.Duration, n)
+	for i := range d {
+		t := time.Now()
+		f()
+		d[i] = time.Since(t)
+	}
+	best := d[0]
+	var sum time.Duration
+	for _, x := range d {
+		best, sum = min(best, x), sum+x
+	}
+	return fmt.Sprintf("min %v mean %v", best, sum/time.Duration(n))
+}
+
+func TestDF146LabLookup(t *testing.T) {
+	l := newDF146Lab(t)
+	s := l.srv.store
+	find := func(key, id string) (*operationReceipt, bool) {
+		op, err := s.newOperation("b", key, "", id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r, known, err := s.findReceipt(op, -1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r, known
+	}
+	// A key with many retained versions: the receipt of its first one, and an ID it never saw.
+	for _, rows := range []int{0, 100, 1000, 10000} {
+		key := fmt.Sprint("k", rows)
+		first := df146ID(time.Hour)
+		l.op(first, "PUT", key, []byte("x"), nil)
+		for i := range rows {
+			if _, err := s.PutObject("b", key, fmt.Append(nil, i), "x/y", nil); err != nil {
+				t.Fatal(err)
+			}
+		}
+		fresh := newUUIDv7()
+		if r, _ := find(key, first); r == nil {
+			t.Fatal("lost")
+		}
+		t.Logf("%d later versions: hit on the oldest %s; new ID %s", rows, labTime(200, func() { find(key, first) }), labTime(200, func() { find(key, fresh) }))
+	}
+	// Receipts replaced by appends: in memory, and after a restart from the journal.
+	const n = 20000
+	ids := make([]string, n)
+	off := 0
+	t0 := time.Now()
+	for i := range ids {
+		ids[i] = newUUIDv7()
+		if r := l.op(ids[i], "PUT", "log", []byte("record\n"), map[string]string{"x-amz-write-offset-bytes": fmt.Sprint(off)}); r.code != 200 {
+			t.Fatal(r.body)
+		}
+		off += 7
+	}
+	t.Logf("%d appends in %v", n, time.Since(t0))
+	t.Logf("superseded, in memory: %s", labTime(200, func() { find("log", ids[5]) }))
+	l.checkpointed()
+	s = l.srv.store
+	end := s.journal.end.Load()
+	t0 = time.Now()
+	r, known := find("log", ids[5])
+	t.Logf("first question after a restart: journal %d bytes, %v, found %v known %v, scans %d", end, time.Since(t0), r != nil, known, s.superseded.scans)
+	t.Logf("second: %s; scans %d; %d roots held", labTime(200, func() { find("log", ids[6]) }), s.superseded.scans, len(s.superseded.order))
+}

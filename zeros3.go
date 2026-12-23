@@ -25735,7 +25735,8 @@ type Store struct {
 	appendIDs                     sync.Map
 	appendRereads, appendRewrites atomic.Int64
 	// DF146: receipts of roots that appends replaced (section 10a-ter).
-	superseded supersededRoots
+	superseded   supersededRoots
+	receiptTails receiptTails // derived; see findReceipt
 	// DF78 background prefix digests (mpPrefix): started under mu while
 	// prefixClosed is false; Close sets it under mu and waits.
 	prefixWG              sync.WaitGroup
@@ -38107,7 +38108,11 @@ func (s *Store) findReceipt(op *operation, off int64) (rec *operationReceipt, kn
 		return &operationReceipt{uuid: cur.manifestUUID, etag: cur.etag, contentType: cur.contentType, size: cur.size,
 			manSHA: cur.manifestSHA256, retained: true}, true, nil
 	}
+	held, chain := s.receiptTails.look(nsKey(op.bucket, op.key), rows, op.tail)
 	for _, e := range slices.Backward(rows) {
+		if !held {
+			break
+		}
 		put := strings.HasSuffix(e.manifestUUID, op.suffix)
 		if !put && !strings.HasSuffix(e.versionID, op.suffix) {
 			continue
@@ -38122,12 +38127,12 @@ func (s *Store) findReceipt(op *operation, off int64) (rec *operationReceipt, kn
 	// The key holds no receipt. One may have been replaced by an append: then what took its place is
 	// marked. (Not at the present end of an object that only grew: the append would have made it longer.)
 	grows := off >= 0 && (cur == nil && off == 0 || cur != nil && off == cur.size)
-	chained := func(id string) bool {
-		k := operationMarked(id, since)
-		return k == operationChain || k == operationLink
+	if cur != nil && !grows {
+		if k := operationMarked(cur.manifestUUID, since); k == operationChain || k == operationLink {
+			chain = since
+		}
 	}
-	if (grows || cur == nil || !chained(cur.manifestUUID)) &&
-		!slices.ContainsFunc(rows, func(e *historyVersionEntry) bool { return chained(e.manifestUUID) }) {
+	if chain < since {
 		return nil, true, nil
 	}
 	old, known := s.superseded.find(op.tail, since)
@@ -38138,6 +38143,71 @@ func (s *Store) findReceipt(op *operation, off int64) (rec *operationReceipt, kn
 		return nil, known, nil
 	}
 	return &operationReceipt{uuid: string(nsAppendUUID(nil, old.uuid[:])), etag: old.etagText(), contentType: old.contentType, size: old.size}, true, nil
+}
+
+// receiptTails remembers which receipts the retained versions of a key hold, so that a new operation
+// on a key with a long history does not read all of it. Versions are only added at the end; anything
+// else (prune) shows in the count and builds the key's part anew.
+type receiptTails struct {
+	mu   sync.Mutex
+	keys map[string]*keyTails
+	rows int
+}
+
+type keyTails struct {
+	n     int
+	last  uint64 // seq of version n-1
+	tails map[[8]byte]struct{}
+	chain int64 // when the newest version that replaced a base with a receipt was minted (Unix ms)
+}
+
+const (
+	receiptTailsMin  = 32      // a shorter history is read every time
+	receiptTailsRows = 1 << 18 // versions of all keys; past it everything is forgotten
+)
+
+// look reports whether rows may hold a receipt with this tail, and their keyTails.chain.
+func (x *receiptTails) look(ck string, rows []*historyVersionEntry, tail [8]byte) (held bool, chain int64) {
+	if len(rows) < receiptTailsMin {
+		for _, e := range rows {
+			u, _ := nsParseUUID(e.manifestUUID)
+			if k, ms := operationKind(u); k > operationRoot {
+				chain = max(chain, ms)
+			}
+		}
+		return len(rows) > 0, chain
+	}
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	k := x.keys[ck]
+	if k == nil || k.n > len(rows) || rows[k.n-1].seq != k.last {
+		if k != nil {
+			x.rows -= k.n
+		}
+		k = &keyTails{tails: map[[8]byte]struct{}{}}
+	}
+	for _, e := range rows[k.n:] {
+		for i, id := range [...]string{e.manifestUUID, e.versionID} {
+			u, _ := nsParseUUID(id)
+			kind, ms := operationKind(u)
+			if kind == operationRoot || kind == operationChain {
+				k.tails[[8]byte(u[8:])] = struct{}{}
+			}
+			if i == 0 && kind > operationRoot {
+				k.chain = max(k.chain, ms)
+			}
+		}
+	}
+	if x.rows += len(rows) - k.n; x.rows > receiptTailsRows {
+		x.keys, x.rows = nil, len(rows)
+	}
+	k.n, k.last = len(rows), rows[len(rows)-1].seq
+	if x.keys == nil {
+		x.keys = map[string]*keyTails{}
+	}
+	x.keys[ck] = k
+	_, held = k.tails[tail]
+	return held, k.chain
 }
 
 // supersededRoot is a root with a receipt that an append replaced.

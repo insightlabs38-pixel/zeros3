@@ -469,6 +469,58 @@ func TestDF146BatchCommit(t *testing.T) {
 	}
 }
 
+// A key with a long history: the derived index of its receipts follows new versions, prunes and restarts.
+func TestDF146LongHistory(t *testing.T) {
+	l := newDF146Lab(t)
+	ids := make([]string, 3*receiptTailsMin)
+	put := func(i int, outcome string) {
+		t.Helper()
+		l.want(fmt.Sprint("put ", i), l.op(ids[i], "PUT", "k", fmt.Append(nil, "body ", i), nil), 200, outcome)
+	}
+	for i := range ids {
+		if ids[i] = newUUIDv7(); i%3 == 0 {
+			ids[i] = df146ID(50 * time.Hour) // out of the window: not run
+			l.must("PUT", "k", fmt.Append(nil, "plain ", i), nil)
+			continue
+		}
+		put(i, operationApplied)
+	}
+	replays := func() {
+		t.Helper()
+		was := l.state("k")
+		for i := range ids {
+			if i%3 != 0 {
+				put(i, operationReplayed)
+			} else if r := l.op(ids[i], "PUT", "k", []byte("late"), nil); r.code != 409 {
+				t.Fatalf("an old ID ran: %+v", r)
+			}
+		}
+		if now := l.state("k"); now != was {
+			t.Fatalf("replays changed the key: %s, was %s", now, was)
+		}
+	}
+	replays()
+	rows, _ := l.srv.store.histFind("b", "k")
+	l.srv.store.maintPruneHistory(0)
+	if left, _ := l.srv.store.histFind("b", "k"); len(left) >= len(rows) || len(left) < receiptTailsMin {
+		t.Fatalf("prune left %d of %d versions", len(left), len(rows))
+	}
+	replays()
+	fresh := newUUIDv7()
+	l.want("a new one", l.op(fresh, "PUT", "k", []byte("fresh"), nil), 200, operationApplied)
+	for range 2 {
+		replays()
+		l.want("again", l.op(fresh, "PUT", "k", []byte("fresh"), nil), 200, operationReplayed)
+		l.checkpointed()
+	}
+	// An append hides the base's receipt also behind a long history.
+	last := newUUIDv7()
+	l.want("append", l.op(last, "PUT", "k", []byte("+"), map[string]string{"x-amz-write-offset-bytes": "5"}), 200, operationApplied)
+	l.must("PUT", "k", []byte("over"), nil)
+	l.want("hidden", l.op(fresh, "PUT", "k", []byte("fresh"), nil), 200, operationReplayed)
+	replays()
+}
+
 // Attempts of one operation that run together: one is applied, the others wait their turn with SlowDown or
 // replay it. A new attempt never reuses the UUID of one that failed.
 func TestDF146ConcurrentAttempts(t *testing.T) {
