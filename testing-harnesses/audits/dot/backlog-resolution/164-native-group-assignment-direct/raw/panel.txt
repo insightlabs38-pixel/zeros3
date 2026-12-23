@@ -1,0 +1,27 @@
+=== RUN   TestBacklogMulti164
+=== RUN   TestBacklogMulti164/new-mix
+    zeros3_backlog_multi164_test.go:88: rep=0 mode=native pack=1362760 CPU=4.699992s wall=4.02214847s
+    zeros3_backlog_multi164_test.go:242: rep=0 mode=group-only pack=1349882 CPU=3.122238s wall=3.037633302s trainer=408.954ms samples=215.801ms probes=40 mask=10111 uses=[0 32 32 0 32]
+    zeros3_backlog_multi164_test.go:242: rep=0 mode=group+incumbent pack=1349882 CPU=5.587756s wall=4.899486656s trainer=1.65754s samples=957.316ms probes=48 mask=101101 uses=[0 0 32 32 0 32]
+    zeros3_backlog_multi164_test.go:242: rep=1 mode=group-only pack=1349882 CPU=3.395798s wall=3.285781761s trainer=322.073ms samples=189.589ms probes=40 mask=10111 uses=[0 32 32 0 32]
+    zeros3_backlog_multi164_test.go:242: rep=1 mode=group+incumbent pack=1349882 CPU=6.432814s wall=5.585946928s trainer=3.046444s samples=252.389ms probes=48 mask=101101 uses=[0 0 32 32 0 32]
+    zeros3_backlog_multi164_test.go:88: rep=1 mode=native pack=1362760 CPU=5.535592s wall=4.521565049s
+=== RUN   TestBacklogMulti164/skewed-text-binary
+    zeros3_backlog_multi164_test.go:88: rep=0 mode=native pack=647948 CPU=2.56338s wall=2.209501519s
+    zeros3_backlog_multi164_test.go:242: rep=0 mode=group-only pack=643412 CPU=1.781363s wall=1.721754066s trainer=144.302ms samples=118.223ms probes=40 mask=111 uses=[0 80 16 0 0]
+    zeros3_backlog_multi164_test.go:242: rep=0 mode=group+incumbent pack=642149 CPU=2.654815s wall=2.399016257s trainer=1.059743s samples=210.427ms probes=48 mask=1011 uses=[0 80 0 16 0 0]
+    zeros3_backlog_multi164_test.go:242: rep=1 mode=group-only pack=643412 CPU=1.949035s wall=1.874322207s trainer=226.889ms samples=165.244ms probes=40 mask=111 uses=[0 80 16 0 0]
+    zeros3_backlog_multi164_test.go:242: rep=1 mode=group+incumbent pack=642149 CPU=2.341711s wall=2.079672465s trainer=1.043968s samples=221.367ms probes=48 mask=1011 uses=[0 80 0 16 0 0]
+    zeros3_backlog_multi164_test.go:88: rep=1 mode=native pack=647948 CPU=2.218263s wall=1.923166861s
+=== RUN   TestBacklogMulti164/one-family
+    zeros3_backlog_multi164_test.go:88: rep=0 mode=native pack=398675 CPU=2.055569s wall=1.804427816s
+    zeros3_backlog_multi164_test.go:242: rep=0 mode=group-only pack=463602 CPU=2.034219s wall=1.990831935s trainer=249.389ms samples=178.276ms probes=32 mask=111 uses=[0 52 44 0]
+    zeros3_backlog_multi164_test.go:242: rep=0 mode=group+incumbent pack=400880 CPU=2.375046s wall=2.079695372s trainer=1.03213s samples=238.297ms probes=40 mask=1011 uses=[0 52 0 44 0]
+    zeros3_backlog_multi164_test.go:242: rep=1 mode=group-only pack=463602 CPU=1.454468s wall=1.439989664s trainer=189.789ms samples=150.778ms probes=32 mask=111 uses=[0 52 44 0]
+    zeros3_backlog_multi164_test.go:242: rep=1 mode=group+incumbent pack=400880 CPU=1.846014s wall=1.602390697s trainer=975.933ms samples=144.065ms probes=40 mask=1011 uses=[0 52 0 44 0]
+    zeros3_backlog_multi164_test.go:88: rep=1 mode=native pack=398675 CPU=1.339477s wall=1.144714638s
+--- PASS: TestBacklogMulti164 (49.83s)
+    --- PASS: TestBacklogMulti164/new-mix (26.44s)
+    --- PASS: TestBacklogMulti164/skewed-text-binary (12.80s)
+    --- PASS: TestBacklogMulti164/one-family (10.59s)
+PASS
