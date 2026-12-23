@@ -1,0 +1,131 @@
+//go:build df143lab
+
+package main
+
+// Where an append's written bytes go. Copy to the root as zz_df143lab_test.go:
+//   LAB=FILE:LINES[,FILE:LINES...] [LAB_ROLL=8388608] go test -tags df143lab -run DF143LabBytes -v .
+
+import (
+	"bytes"
+	"fmt"
+	io2 "io"
+	"math/rand"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func TestDF143LabBytes(t *testing.T) {
+	roll := int64(8 << 20)
+	if v, err := strconv.ParseInt(os.Getenv("LAB_ROLL"), 10, 64); err == nil {
+		roll = v
+	}
+	fmt.Printf("%-26s %5s %7s %6s | per append: %7s %7s %7s %7s | rows %6s pieces %5s | written/logical\n", "file", "lines", "appends", "body", "chunks", "manif", "unit", "total", "avg", "avg")
+	for _, c := range strings.Split(os.Getenv("LAB"), ",") {
+		file, k, _ := strings.Cut(c, ":")
+		n, _ := strconv.Atoi(k)
+		data, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		s := newTestStore(t)
+		if err := s.CreateBucket("b"); err != nil {
+			t.Fatal(err)
+		}
+		lines := bytes.SplitAfter(data, []byte("\n"))
+		var off, appends, man, rows, pieces, logical int64
+		b0, u0 := s.segs.nBytes.Load(), s.txnUnitBytes.Load()
+		seg := 0
+		for i := 0; i < len(lines); i += n {
+			body := bytes.Join(lines[i:min(i+n, len(lines))], nil)
+			if len(body) == 0 {
+				continue
+			}
+			key := fmt.Sprint("k", seg)
+			if _, err := s.appendObject(appendRequest{bucket: "b", key: key, off: off, size: int64(len(body))}, bytes.NewReader(body)); err != nil {
+				t.Fatal(err)
+			}
+			_, sm, err := s.headServed("b", key)
+			if err != nil {
+				t.Fatal(err)
+			}
+			mb, _ := s.marshalManifest(sm.manifest())
+			man += int64(len(mb)) + 16
+			rows += int64(sm.chunkCount())
+			if st := s.appendStates.get(sm.sha); st != nil {
+				pieces += int64(sm.chunkCount() - st.stable)
+			}
+			appends, off, logical = appends+1, off+int64(len(body)), logical+int64(len(body))
+			if off >= roll {
+				seg, off = seg+1, 0
+			}
+		}
+		total, unit := s.segs.nBytes.Load()-b0, s.txnUnitBytes.Load()-u0
+		a := float64(appends)
+		fmt.Printf("%-26s %5d %7d %6d | %19.0f %7.0f %7.0f %7.0f | %11.1f %12.1f | %.2f\n", filepath.Base(file), n, appends, logical/appends,
+			float64(total-unit-man)/a, float64(man)/a, float64(unit)/a, float64(total)/a, float64(rows)/a, float64(pieces)/a, float64(total)/float64(logical))
+	}
+}
+
+// What an append costs by the size of the object it extends (random content, one ordinary PUT, then appends):
+// time, CPU, bytes handed to the file system, and the first append after a reopen, which rereads the object.
+func TestDF143LabSize(t *testing.T) {
+	io := func() (n int64) {
+		b, _ := os.ReadFile("/proc/self/io")
+		for _, l := range strings.Split(string(b), "\n") {
+			if v, ok := strings.CutPrefix(l, "write_bytes: "); ok {
+				n, _ = strconv.ParseInt(v, 10, 64)
+			}
+		}
+		return n
+	}
+	cpu := func() time.Duration {
+		var u syscall.Rusage
+		syscall.Getrusage(syscall.RUSAGE_SELF, &u)
+		return time.Duration(u.Utime.Nano() + u.Stime.Nano())
+	}
+	fmt.Printf("%7s %6s | per append: %8s %8s %11s %11s | first append after a reopen\n", "object", "body", "ms", "CPU ms", "logged B", "io write B")
+	for _, mib := range []int64{1, 8, 32, 128, 512} {
+		dir := t.TempDir()
+		s, err := OpenStore(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		s.CreateBucket("b")
+		app := func(off, n int64, r *rand.Rand) {
+			if _, err := s.appendObject(appendRequest{bucket: "b", key: "k", off: off, size: n}, io2.LimitReader(r, n)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		r := rand.New(rand.NewSource(mib))
+		size := mib << 20
+		app(0, size, r)
+		app(size, 1000, r)
+		size += 1000
+		for _, n := range []int64{1000, 64 << 10} {
+			const reps = 100
+			t0, c0, w0, b0 := time.Now(), cpu(), io(), s.segs.nBytes.Load()
+			for range reps {
+				app(size, n, r)
+				size += n
+			}
+			d := float64(reps)
+			fmt.Printf("%4d MiB %6d | %20.2f %8.2f %11.0f %11.0f |", mib, n, time.Since(t0).Seconds()*1e3/d, (cpu()-c0).Seconds()*1e3/d, float64(s.segs.nBytes.Load()-b0)/d, float64(io()-w0)/d)
+			if n == 1000 {
+				fmt.Println()
+			}
+		}
+		s.Close()
+		if s, err = OpenStore(dir); err != nil {
+			t.Fatal(err)
+		}
+		t0 := time.Now()
+		app(size, 1000, r)
+		fmt.Printf(" %.1f ms\n", time.Since(t0).Seconds()*1e3)
+		s.Close()
+	}
+}
