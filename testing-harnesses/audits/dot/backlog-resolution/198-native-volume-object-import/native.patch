@@ -1,0 +1,125 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -158,8 +158,8 @@
+ //   153619    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+ //   159891    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+ //   162112    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   165778    CLI dispatch, HTTP server/startup, and main
+-//   186462    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   165837    CLI dispatch, HTTP server/startup, and main
++//   186521    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -130441,7 +130441,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a2fbba33df573a740aa7ed5b325418d358ef08b9135b88a5ee621680028e70a8"
++const rgProducerSource = "55ff4eae3089d95cc1d401d97150dcb074fcc9abf144c8a3826330491db10ec5"
+ 
+ // END rgProducerSource
+ 
+@@ -164864,6 +164864,12 @@
+ // holes; stored zeros become explicit zeros. Blocks are stored as they are read, so memory stays bounded; nothing
+ // is visible before the whole image is durable.
+ func (s *Store) VolumeImport(r io.Reader, size int64, g VolumeGeometry) (*VolumeRoot, error) {
++	return s.volumeImport(r, size, g, nil)
++}
++
++// volumeImport verifies a source-specific commitment, when supplied, before
++// publishing the generated root. Ordinary file/stream import stays unchanged.
++func (s *Store) volumeImport(r io.Reader, size int64, g VolumeGeometry, verify func() error) (*VolumeRoot, error) {
+ 	w, err := s.volumeCreateWriter(size, g)
+ 	if err != nil {
+ 		return nil, err
+@@ -164892,15 +164898,60 @@
+ 			if err != nil {
+ 				return nil, err
+ 			}
++			if verify != nil {
++				if err := verify(); err != nil {
++					return nil, err
++				}
++			}
+ 			return w.Commit()
+ 		}
+ 	}
+ 	if err := copyRange(r, 0, size); err != nil {
+ 		return nil, err
+ 	}
++	if verify != nil {
++		if err := verify(); err != nil {
++			return nil, err
++		}
++	}
+ 	return w.Commit()
+ }
+ 
++// VolumeImportObject converts a current object into a new fixed-block volume
++// without an external staging file. The source reader is protected by the
++// ordinary read epoch and its complete bytes must match the exact object SHA
++// before any volume root becomes visible.
++func (s *Store) VolumeImportObject(bucket, key string, g VolumeGeometry) (*VolumeRoot, error) {
++	defer s.beginRead()()
++	entry, sm, err := s.headServed(bucket, key)
++	if err != nil {
++		return nil, err
++	}
++	if entry.size <= 0 {
++		return nil, errVolumeRange
++	}
++	if entry.size != sm.man.TotalLength {
++		return nil, fmt.Errorf("%w: volume import source length", errAuthMismatch)
++	}
++	reader := s.openServedReader(sm, byteRange{0, entry.size - 1})
++	defer reader.close()
++	src := &objectReaderIO{rd: reader}
++	h := sha256.New()
++	return s.volumeImport(io.TeeReader(src, h), entry.size, g, func() error {
++		var extra [1]byte
++		if n, err := src.Read(extra[:]); n != 0 || err != io.EOF {
++			if err == nil {
++				err = errors.New("volume import: trailing source bytes")
++			}
++			return err
++		}
++		if hex.EncodeToString(h.Sum(nil)) != sm.man.ObjectSHA256 {
++			return fmt.Errorf("%w: volume import object digest", errAuthMismatch)
++		}
++		return nil
++	})
++}
++
+ // VolumeImportFile is VolumeImport of a whole regular file.
+ func (s *Store) VolumeImportFile(path string, g VolumeGeometry) (*VolumeRoot, error) {
+ 	f, err := os.Open(path)
+@@ -165455,6 +165506,7 @@
+ Sparse volumes with immutable generations, on an offline store (-store DIR). Volumes are not S3 objects.
+   create -size N[KMGT] [-block 4096] [-fanout 64]     new empty volume
+   import [-size N] [-block N] FILE|-                   new volume from a raw image (holes are kept)
++  import-object -bucket B -key K [-block N]            new volume from a verified current object
+   list | show [-gen N] VOLUME | generations VOLUME
+   read -offset N -length N [-gen N] VOLUME             bytes to stdout
+   write -offset N [-expect GEN] VOLUME                 stdin to the volume, as one new generation
+@@ -165501,6 +165553,8 @@
+ 		wantArg, writes, creates = false, true, true
+ 	case "import", "bundle-import":
+ 		writes, creates = true, true
++	case "import-object":
++		wantArg, writes = false, true
+ 	case "write", "zero", "discard", "resize", "fork", "delete", "retain", "export-object":
+ 		writes = true
+ 	case "show", "generations", "read", "extents", "digest", "export", "bundle-export":
+@@ -165570,6 +165624,11 @@
+ 			return errors.New("import from stdin needs -size")
+ 		}
+ 		return root(s.VolumeImport(os.Stdin, a.size, a.geo))
++	case "import-object":
++		if a.bucket == "" || a.key == "" {
++			return errors.New("import-object needs -bucket and -key")
++		}
++		return root(s.VolumeImportObject(a.bucket,a.key,a.geo))
+ 	case "list":
+ 		vols, err := s.Volumes()
+ 		if err != nil {
