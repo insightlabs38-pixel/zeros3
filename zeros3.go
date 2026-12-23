@@ -75381,7 +75381,9 @@ func (srv *Server) handleAuthorityImport(w http.ResponseWriter, r *http.Request,
 		payloadMD5.Sum(stamp[:0])
 		return check.verify(sum, stamp, check.checksumSum(payloadCK, sum))
 	}
-	srv.importAuthorityItem(w, r.Context(), reader, verifyFrame)
+	proofs := srv.store.newAuthProofSet()
+	defer proofs.close()
+	srv.importAuthorityItem(w, r.Context(), reader, verifyFrame, proofs)
 }
 
 // importAuthorityItem is one authority import: a length-prefixed commit header, then the closure, which
@@ -75389,7 +75391,7 @@ func (srv *Server) handleAuthorityImport(w http.ResponseWriter, r *http.Request,
 // the header's precondition. verifyFrame authenticates the bytes read (non-nil: the item must end with
 // its closure). handleAuthorityImport serves one per request; handleAuthorityImportBatch (DF99) serves
 // several from one signed stream.
-func (srv *Server) importAuthorityItem(w http.ResponseWriter, ctx context.Context, reader io.Reader, verifyFrame func() error) {
+func (srv *Server) importAuthorityItem(w http.ResponseWriter, ctx context.Context, reader io.Reader, verifyFrame func() error, proofs *authProofSet) {
 	var prefix [4]byte
 	if _, err := io.ReadFull(reader, prefix[:]); err != nil {
 		writeSyncError(w, http.StatusBadRequest, "MalformedRequest", "missing authority commit header length")
@@ -75462,7 +75464,7 @@ func (srv *Server) importAuthorityItem(w http.ResponseWriter, ctx context.Contex
 		if rec.Size != total {
 			return errAuthSyncManifest
 		}
-		if _, _, err := srv.store.authProveWithOutput(ctx, rec, nil, 0, &proof); err != nil {
+		if _, _, err := proofs.prove(ctx, rec, nil, 0, &proof); err != nil {
 			return err
 		}
 		if proof.index != len(refs) || proof.total != total {
@@ -75470,7 +75472,7 @@ func (srv *Server) importAuthorityItem(w http.ResponseWriter, ctx context.Contex
 		}
 		return nil
 	}
-	if err := srv.store.importAuthorityClosure(reader, &xdBaseRef{SHA: sha, Size: total}, verifyFrame, nil, verifyRoot, derived); err != nil {
+	if err := srv.store.importAuthorityClosure(reader, &xdBaseRef{SHA: sha, Size: total}, verifyFrame, nil, verifyRoot, derived, proofs); err != nil {
 		var authErr *authError
 		if errors.As(err, &authErr) {
 			writeRequestError(w, err, zeros3AuthImportPath)
@@ -75609,6 +75611,8 @@ func (srv *Server) handleAuthorityImportBatch(w http.ResponseWriter, r *http.Req
 		return
 	}
 	resp := authImportBatchResponse{Items: make([]authImportBatchOutcome, count)}
+	proofs := srv.store.newAuthProofSet() // the items of a batch are mostly versions over one base
+	defer proofs.close()
 	i := 0
 	for ; i < int(count); i++ {
 		var length [8]byte
@@ -75622,7 +75626,7 @@ func (srv *Server) handleAuthorityImportBatch(w http.ResponseWriter, r *http.Req
 		}
 		item := &io.LimitedReader{R: body, N: int64(n)}
 		rec := &itemRecorder{header: http.Header{}}
-		srv.importAuthorityItem(rec, r.Context(), item, func() error { return nil })
+		srv.importAuthorityItem(rec, r.Context(), item, func() error { return nil }, proofs)
 		resp.Items[i] = rec.outcome()
 		if _, err = io.Copy(io.Discard, item); err == nil && item.N != 0 {
 			err = io.ErrUnexpectedEOF
@@ -119222,9 +119226,9 @@ type authCtx struct {
 	// but neither admits nor sights any: its reads would otherwise evict the serving hot set for copies of bytes
 	// it already keeps (planning sources, its own pieces).
 	probeOnly bool
-	// vp (deep verify only) holds chunks this verify pass already read and checked, for its other bodies (DF87).
+	// vp (deep verify and proofs) holds chunks this pass or authProofSet already read and checked, for its other bodies (DF87).
 	vp *authPiecePool
-	// fp (deep verify only, the same pool as vp) holds delta frames this pass decoded from such chunks (DF97).
+	// fp (the same pool as vp) holds delta frames decoded from such chunks (DF97).
 	fp      *authPiecePool
 	ccEpoch uint64
 	// tag is the journal digest of the manifest a served read resolved (DF50; zero otherwise): the chunk and
@@ -119548,7 +119552,7 @@ func (c *authCtx) readPieceOwned(p authPiece, probe bool, mine chan struct{}) ([
 	}
 	if shared = shared && int64(len(data)) == p.Len; shared {
 		c.st.sharedHits.Add(1)
-	} else if data = c.vp.get(&p.SHA, p.Len); data == nil {
+	} else if data = c.vp.lookup(&p.SHA, p.Len); data == nil {
 		var err error
 		if data, err = c.s.casReadWin(p.SHA, c.win); err != nil {
 			return nil, err
@@ -120610,7 +120614,7 @@ func (d *authDeltaBody) loadFrame(i int) (*xdProg, error) {
 	var err error
 	if fp := d.c.fp; fp != nil {
 		// deep verify (DF97): one decode of this frame in the pass serves every body that reads it
-		p, err = fp.loadFrame(authFrameKey{d.rec.SHA, d.rec.Gen, int32(i)}, decode)
+		p, err = fp.loadFrame(authFrameKey{d.progKey(), int32(i)}, decode)
 	} else {
 		if d.c.pc != nil && (d.own == nil || !d.own[i]) {
 			p, err = d.c.pc.loadAs(xdProgKey{d.progKey(), int32(i), 0}, d.c.pcScan, d.c.tag, d.c.pcGen, d.c.agen, decode)
@@ -120682,7 +120686,7 @@ func (d *authDeltaBody) prefetchFrames(lo, hi int) {
 		if d.frames[i] != nil || d.c.pc != nil && d.c.pc.has(xdProgKey{d.progKey(), int32(i), 0}) {
 			continue
 		}
-		if d.c.fp != nil && d.c.fp.hasFrame(authFrameKey{d.rec.SHA, d.rec.Gen, int32(i)}) {
+		if d.c.fp != nil && d.c.fp.hasFrame(authFrameKey{d.progKey(), int32(i)}) {
 			continue // deep verify (DF97): decoded (or being decoded) for the pass already
 		}
 		buf := make([]byte, f.plen)
@@ -120716,7 +120720,7 @@ func (d *authDeltaBody) prefetchFrames(lo, hi int) {
 		}
 		d.noteFrame(j.i)
 		if fp := d.c.fp; fp != nil {
-			j.p, _ = fp.loadFrame(authFrameKey{d.rec.SHA, d.rec.Gen, int32(j.i)}, func() (*xdProg, error) { return j.p, nil })
+			j.p, _ = fp.loadFrame(authFrameKey{d.progKey(), int32(j.i)}, func() (*xdProg, error) { return j.p, nil })
 		} else if d.c.pc != nil { // its sighting, or its admission
 			d.c.pc.loadAs(xdProgKey{d.progKey(), int32(j.i), 0}, d.c.pcScan, d.c.tag, d.c.pcGen, d.c.agen, func() (*xdProg, error) { return j.p, nil })
 		}
@@ -123563,6 +123567,8 @@ type authPiecePool struct {
 	used, cap int64
 	fused     int64 // bytes of frames (part of used)
 	peak      int64
+	proofs    *Store // DF153: the store an authProofSet proves in, its bytes taken from authProofHeld; nil: a deep verify's pool
+	loaded    int64  // bytes of the pieces offered to put, each read from the store
 }
 
 type authPoolEnt struct {
@@ -123584,20 +123590,28 @@ func newAuthPiecePool(cap int64) *authPiecePool {
 func (p *authPiecePool) evictLocked() {
 	defer func() { p.peak = max(p.peak, p.used) }()
 	for p.used > p.cap {
-		l := &p.lru
-		if p.fused > p.cap/2 || l.Len() == 0 {
-			l = &p.flru
-		}
-		e := l.Front()
-		v := e.Value.(*authPoolEnt)
-		l.Remove(e)
-		if v.isFrame {
-			delete(p.frames, v.frame)
-			p.fused -= v.n
-		} else {
-			delete(p.at, v.sha)
-		}
-		p.used -= v.n
+		p.dropLocked()
+	}
+}
+
+// dropLocked drops the entry evictLocked's rule picks; there is one.
+func (p *authPiecePool) dropLocked() {
+	l := &p.lru
+	if p.fused > p.cap/2 || l.Len() == 0 {
+		l = &p.flru
+	}
+	e := l.Front()
+	v := e.Value.(*authPoolEnt)
+	l.Remove(e)
+	if v.isFrame {
+		delete(p.frames, v.frame)
+		p.fused -= v.n
+	} else {
+		delete(p.at, v.sha)
+	}
+	p.used -= v.n
+	if p.proofs != nil {
+		authProofHeld.Add(-v.n)
 	}
 }
 
@@ -123619,6 +123633,17 @@ func (p *authPiecePool) get(sha *[32]byte, n int64) []byte {
 	return nil
 }
 
+// lookup is get for a proof: a chunk that left the store since it was read is read again, and found missing.
+func (p *authPiecePool) lookup(sha *[32]byte, n int64) []byte {
+	d := p.get(sha, n)
+	if d != nil && p.proofs != nil {
+		if m, err := p.proofs.casStat(*sha); err != nil || m != n {
+			return nil
+		}
+	}
+	return d
+}
+
 // put keeps verified bytes, evicting the least recently used beyond cap.
 func (p *authPiecePool) put(sha *[32]byte, data []byte) {
 	if p == nil || int64(len(data)) > p.cap {
@@ -123629,15 +123654,33 @@ func (p *authPiecePool) put(sha *[32]byte, data []byte) {
 	if p.at[*sha] != nil {
 		return
 	}
+	p.loaded += int64(len(data))
+	if !p.reserveLocked(int64(len(data))) {
+		return
+	}
 	p.at[*sha] = p.lru.PushBack(&authPoolEnt{sha: *sha, data: data, n: int64(len(data))})
 	p.used += int64(len(data))
 	p.evictLocked()
 }
 
-// authFrameKey names one frame of one generation of a delta record.
+// reserveLocked takes n bytes for a new entry from what all proof sets may hold together, giving up entries of its own
+// for them; false: there is no room, the entry is not kept.
+func (p *authPiecePool) reserveLocked(n int64) bool {
+	if p.proofs == nil {
+		return true
+	}
+	for limit := verifyReuseBudget(); !reserveBudget(&authProofHeld, n, limit); p.dropLocked() {
+		if p.used == 0 || p.used+limit-authProofHeld.Load() < n {
+			return false // other sets hold too much of it: what is here stays
+		}
+	}
+	return true
+}
+
+// authFrameKey names one frame of a delta's program by what it is decoded from (authProgIdentity). A record's digest and
+// generation would not do for proofs: two unpublished candidates of one content carry the same ones (DF153).
 type authFrameKey struct {
-	sha   [32]byte
-	gen   uint64
+	prog  [32]byte
 	frame int32
 }
 
@@ -123686,7 +123729,7 @@ func (p *authPiecePool) loadFrame(k authFrameKey, decode func() (*xdProg, error)
 	p.mu.Lock()
 	delete(p.fly, k)
 	if f.err == nil && p.frames[k] == nil {
-		if n := f.p.size(); n <= p.cap {
+		if n := f.p.size(); n <= p.cap && p.reserveLocked(n) {
 			p.frames[k] = p.flru.PushBack(&authPoolEnt{frame: k, prog: f.p, n: n, isFrame: true})
 			p.used += n
 			p.fused += n
@@ -124504,6 +124547,52 @@ func (s *Store) authProveContext(runCtx context.Context, rec *authRecord, pins m
 }
 
 func (s *Store) authProveWithOutput(runCtx context.Context, rec *authRecord, pins map[[32]byte]*authRecord, probes int, output io.Writer) (fetched int64, probeFetched float64, err error) {
+	ps := s.newAuthProofSet()
+	defer ps.close()
+	return ps.prove(runCtx, rec, pins, probes, output)
+}
+
+// authProofSet proves the records one operation publishes: the changes of an optimizer pass, an imported closure or batch, a
+// migration (DF153). They mostly rest on the same few bases, and a proof alone decoded those over and over: on contents
+// whose blocks move (a 20 MB JSON catalogue) 10 to 33 times within one proof, and once more for every dependent.
+//
+// Shared, in one authPiecePool: chunks this set read from the store and checked against their digests, and frame
+// programs decoded from them, named by authProgIdentity, never by a record. Not shared: everything a proof concludes.
+// Each record is serialized, parsed and resolved again, every output byte is produced by its own program and hashed,
+// and the result is compared with the record's own digest. A candidate's own chunks are not in the pool before a
+// proof has read them back from the store; nothing an encoder, planner or serving cache holds gets in. A chunk used
+// again must still be in the store. A failed read or decode is not kept.
+//
+// The set ends with its operation, close gives its memory back. A set keeps at most half verifyReuseBudget (32 MiB,
+// less under a memory limit), all sets of the process together at most that budget: without room it decodes again,
+// as a proof always did, and waits for nobody. Safe for concurrent proofs.
+type authProofSet struct {
+	s    *Store
+	pool *authPiecePool
+}
+
+// authProofHeld counts the bytes the pools of all proof sets hold.
+var authProofHeld atomic.Int64
+
+func (s *Store) newAuthProofSet() *authProofSet {
+	ps := &authProofSet{s: s, pool: newAuthPiecePool(verifyReuseBudget() / 2)}
+	ps.pool.proofs = s
+	return ps
+}
+
+// close drops what the set keeps. The set can be used on, and closed again.
+func (ps *authProofSet) close() {
+	p := ps.pool
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	for p.used > 0 {
+		p.dropLocked()
+	}
+}
+
+// prove is authProveWithOutput within the set.
+func (ps *authProofSet) prove(runCtx context.Context, rec *authRecord, pins map[[32]byte]*authRecord, probes int, output io.Writer) (fetched int64, probeFetched float64, err error) {
+	s := ps.s
 	if err := runCtx.Err(); err != nil {
 		return 0, 0, err
 	}
@@ -124523,6 +124612,7 @@ func (s *Store) authProveWithOutput(runCtx context.Context, rec *authRecord, pin
 		}
 	}
 	ctx.sizeForProof(rec.Size)
+	ctx.vp, ctx.fp = ps.pool, ps.pool
 	body, _, err := ctx.body(rec.SHA, 0, 1)
 	if err != nil {
 		return 0, 0, err
@@ -124564,7 +124654,7 @@ func (s *Store) authProveWithOutput(runCtx context.Context, rec *authRecord, pin
 	}
 	fetched = ctx.fetched
 	if probes > 0 {
-		// Cold probes: fresh context so decoded state is not shared.
+		// Cold probes: a fresh context, so that each counts all it fetches, whether or not the set still has it.
 		var tot int64
 		rng := rand.New(rand.NewPCG(binary.LittleEndian.Uint64(rec.SHA[:8]), 7))
 		for i := 0; i < probes; i++ {
@@ -124572,6 +124662,7 @@ func (s *Store) authProveWithOutput(runCtx context.Context, rec *authRecord, pin
 				return 0, 0, err
 			}
 			pc := s.newAuthScanCtx()
+			pc.vp, pc.fp = ps.pool, ps.pool
 			pc.overlay, pc.ranged = ctx.overlay, true // priced with the served range reader
 			pb, _, perr := pc.body(rec.SHA, 0, 1)
 			if perr != nil {
@@ -124691,8 +124782,9 @@ type authMigrator struct {
 	wc           *authWinCache        // decoded sources and windows shared by this pass's planning readers
 	idx          *authIdxCache        // anchor indexes of bases, built once however many targets use them
 	rep          AuthReport
-	dryRep       bool // planning: representation candidates are built in memory, not staged (B7)
-	noManaged    bool // DF111: the global planner builds no stored-group DEX/CLR candidates
+	dryRep       bool          // planning: representation candidates are built in memory, not staged (B7)
+	noManaged    bool          // DF111: the global planner builds no stored-group DEX/CLR candidates
+	proofs       *authProofSet // of the records this migration publishes
 }
 
 // authIdxCache keeps the single-base anchor indexes of the most recently used bases within a byte budget: a base
@@ -124827,6 +124919,8 @@ func (s *Store) AuthorityMigrateContext(ctx context.Context, pol AuthPolicy) (Au
 	t0 := time.Now()
 	m := &authMigrator{ctx: ctx, s: s, pol: pol, objs: map[[32]byte]*authObj{}, refs: map[[32]byte]int{}, phys: map[[32]byte]int64{},
 		index: map[uint64][]int{}, sketch: map[int][]uint64{}, depth: map[int]int{}, repC: map[int]*authRepCand{}, groups: map[int]*AuthGroup{}, byKey: map[string][]int{}}
+	m.proofs = s.newAuthProofSet()
+	defer m.proofs.close()
 	m.rep.StorageCostModel = "recompressed"
 	if pol.PriceCurrentStorage {
 		m.rep.StorageCostModel = "current-packs"
@@ -126007,7 +126101,7 @@ func (m *authMigrator) commit(i int, o *authObj, rec *authRecord, pins []int, pl
 	if _, tiered := authTierLimits[pol.Tier]; pol.MaxReadAmp <= 0 && !(tiered && !pol.NoReadCost) {
 		probes = 2
 	}
-	_, probe, err := m.s.authProveContext(m.ctx, rec, pendingPins, probes)
+	_, probe, err := m.proofs.prove(m.ctx, rec, pendingPins, probes, nil)
 	if err != nil {
 		if ctxErr := m.ctx.Err(); ctxErr != nil {
 			return ctxErr
@@ -126930,6 +127024,8 @@ func (s *Store) applyAuthorityRebase(ctx context.Context, report *AuthRebaseRepo
 	if pin != nil {
 		pending[pin.SHA] = pin
 	}
+	proofs := s.newAuthProofSet()
+	defer proofs.close()
 	for _, target := range targets {
 		ps, err := s.authWritePieces(ctx, target.blob)
 		if err != nil {
@@ -126941,7 +127037,7 @@ func (s *Store) applyAuthorityRebase(ctx context.Context, report *AuthRebaseRepo
 		if err := authFaultAt("rebase-proof"); err != nil {
 			return err
 		}
-		_, amp, err := s.authProveContext(ctx, target.rec, pending, 8)
+		_, amp, err := proofs.prove(ctx, target.rec, pending, 8, nil)
 		if err != nil {
 			return err
 		}
@@ -127376,7 +127472,7 @@ const hookAuthImportRecord = "auth-import-record"
 // durable, then each record is proven by full reconstruction and published
 // bases-first. Records the destination already holds are kept.
 func (s *Store) ImportAuthorityClosure(r io.Reader) error {
-	return s.importAuthorityClosure(r, nil, nil, nil, nil, nil)
+	return s.importAuthorityClosure(r, nil, nil, nil, nil, nil, nil)
 }
 
 type authRecoveryLimit struct {
@@ -127389,7 +127485,11 @@ type authDerivedImport struct {
 	install func() error
 }
 
-func (s *Store) importAuthorityClosure(r io.Reader, expected *xdBaseRef, verifyFrame func() error, repair map[[32]byte]authRecoveryLimit, verifyRoot func(*authRecord) error, derived *authDerivedImport) error {
+func (s *Store) importAuthorityClosure(r io.Reader, expected *xdBaseRef, verifyFrame func() error, repair map[[32]byte]authRecoveryLimit, verifyRoot func(*authRecord) error, derived *authDerivedImport, proofs *authProofSet) error {
+	if proofs == nil {
+		proofs = s.newAuthProofSet()
+		defer proofs.close()
+	}
 	br := bufio.NewReaderSize(r, 1<<20)
 	h := sha256.New()
 	tr := io.TeeReader(br, h)
@@ -127548,7 +127648,7 @@ func (s *Store) importAuthorityClosure(r io.Reader, expected *xdBaseRef, verifyF
 		if verifyRoot != nil && expected != nil && expected.SHA == rec.SHA {
 			err = verifyRoot(rec)
 		} else {
-			_, _, err = s.authProve(rec, 0)
+			_, _, err = proofs.prove(context.Background(), rec, nil, 0, nil)
 		}
 		if err != nil {
 			return fmt.Errorf("import closure: proof of %x failed: %w", rec.SHA[:6], err)
@@ -127666,7 +127766,7 @@ func (s *Store) recoverAuthorityFromPeer(bucket, key, peerVersion string, cfg sy
 		}
 		return nil
 	}
-	if err := s.importAuthorityClosure(reader, &xdBaseRef{SHA: sum, Size: local.man.TotalLength}, checkSize, limits, nil, nil); err != nil {
+	if err := s.importAuthorityClosure(reader, &xdBaseRef{SHA: sum, Size: local.man.TotalLength}, checkSize, limits, nil, nil, nil); err != nil {
 		return err
 	}
 	root, err := s.authLoad(sum)
@@ -138450,6 +138550,8 @@ func (g *rgGraph) apply(ctx context.Context, e *rgEval, rep *OptimizeReport) err
 		return cmp.Or(cmp.Compare(e.depth(a), e.depth(b)), bytes.Compare(g.nodes[a].sha[:], g.nodes[b].sha[:]))
 	})
 	g.zn7Ahead(ctx, e, changed, isChanged)
+	proofs := s.newAuthProofSet()
+	defer proofs.close()
 	state := map[int32]string{}
 	setStatus := func(v int32, st string) {
 		state[v] = st
@@ -138659,7 +138761,7 @@ func (g *rgGraph) apply(ctx context.Context, e *rgEval, rep *OptimizeReport) err
 			return nil
 		}
 		if rec.Form != authFormPin {
-			if _, _, err := s.authProveContext(ctx, rec, nil, 2); err != nil {
+			if _, _, err := proofs.prove(ctx, rec, nil, 2, nil); err != nil {
 				if cerr := ctx.Err(); cerr != nil {
 					return cerr
 				}
