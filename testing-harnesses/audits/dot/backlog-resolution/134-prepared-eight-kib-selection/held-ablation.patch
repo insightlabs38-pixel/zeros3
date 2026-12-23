@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -17192,9 +17192,13 @@
+ // deflated when that saves at least max(1, len/16) bytes, raw otherwise. It
+ // bounds a static and a cold record (LZRC) from above: encode keeps DEFLATE whenever it is
+ // shorter.
++// Independent prepared DEFLATE may cover slightly larger records without
++// changing preset context limits or the static/numeric selection.
++const pdIndependentMaxRecord = 8 << 10
++
+ func packDeflateLen(data []byte) int64 {
+ 	n := len(data)
+-	if pdSmallRecords && n <= packPresetMaxRecord {
++	if pdSmallRecords && n <= pdIndependentMaxRecord {
+ 		e, _ := pdEncoders.Get().(*pdEncoder)
+ 		if e == nil {
+ 			e = &pdEncoder{}
+@@ -17439,7 +17443,7 @@
+ // shorter than below bytes (and saves 1/16).
+ func (c *packCompressor) encodeIndependentBelow(data []byte, below int) ([]byte, byte) {
+ 	c.out.b, c.out.limit = c.out.b[:0], min(below-1, len(data)-max(1, len(data)/16))
+-	if pdSmallRecords && len(data) <= packPresetMaxRecord {
++	if pdSmallRecords && len(data) <= pdIndependentMaxRecord {
+ 		if c.pd == nil {
+ 			c.pd = &pdEncoder{}
+ 		}

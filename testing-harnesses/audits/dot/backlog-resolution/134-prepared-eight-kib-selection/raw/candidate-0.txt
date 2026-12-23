@@ -1,0 +1,21 @@
+=== RUN   TestBacklogDeflate134
+=== RUN   TestBacklogDeflate134/actual-cldr-01
+    zeros3_backlog_deflate134_test.go:173: records=160 source=1032687 standalone=164880 price=164989 absolute_price_error=109 raw=0 deflate=131 static=29 numeric=0 exact_record_set=a1c72d0074a4630f1645d0e3ba2b5d7e7ed684f00af6a214c44c550c0b5ef10b encodeCPU=787.762ms encodeWall=758.748998ms priceCPU=92.096ms native_pack=37506 native_pack_id=ff0e706ac641dea8d2feb54313bce43a63adb3240c78a231aa787a6dadfa1c19 native_rel2=160 native_numeric=0 native_stage_and_verifyCPU=200.612ms
+=== RUN   TestBacklogDeflate134/actual-cldr-02
+    zeros3_backlog_deflate134_test.go:173: records=160 source=1000353 standalone=172672 price=172767 absolute_price_error=95 raw=0 deflate=120 static=40 numeric=0 exact_record_set=996c509588cbb2c67d27300fd40eeebc16d353486292918c748f3e3b5277a617 encodeCPU=553.617ms encodeWall=549.687185ms priceCPU=108.119ms native_pack=38130 native_pack_id=d27286e58487a4bfd4228aa41efbb99a9b08e6ec5d85b6ce9b1c21f37ea76564 native_rel2=160 native_numeric=0 native_stage_and_verifyCPU=119.908ms
+=== RUN   TestBacklogDeflate134/hist-source
+    zeros3_backlog_deflate134_test.go:186: records=120 source=737328 standalone=285528 price=277771 absolute_price_error=7757 raw=0 deflate=101 static=19 numeric=0 exact_record_set=4f2709504fd217a1ed3f139a1c0b755e60f060d641630b68c04c606cf1232cfb encodeCPU=267.949ms encodeWall=264.34664ms priceCPU=91.964ms native_pack=86895 native_pack_id=03f29b23ff35dc7e9f16059f2ce977c4abd6d40acac9734d38e78a89fafb85ec native_rel2=120 native_numeric=0 native_stage_and_verifyCPU=137.982ms
+=== RUN   TestBacklogDeflate134/scientific
+    zeros3_backlog_deflate134_test.go:186: records=120 source=737328 standalone=408007 price=396354 absolute_price_error=42119 raw=0 deflate=24 static=0 numeric=96 exact_record_set=1ba4915dbe585b8b3f4594f33d4835afcbceeda1e60e006413cb68321c39554a encodeCPU=960.414ms encodeWall=899.547305ms priceCPU=487.651ms native_pack=148223 native_pack_id=d3533a5c5bc0d0f1b21b99cdbf8292a77cf13cda8b1bc4e2a04a6c73b6ec9ced native_rel2=119 native_numeric=1 native_stage_and_verifyCPU=182.477ms
+=== RUN   TestBacklogDeflate134/elf
+    zeros3_backlog_deflate134_test.go:186: records=120 source=737328 standalone=391566 price=396294 absolute_price_error=7352 raw=25 deflate=40 static=54 numeric=1 exact_record_set=816a20bf222fdb37cf02650c0f62e1d95ffa87f1dca941ca89082724b7208d5d encodeCPU=251.328ms encodeWall=249.721918ms priceCPU=111.77ms native_pack=125546 native_pack_id=080940846e0b0512e64e4c2f81b94d62b86691bcc80213a290d9fcb2ff2d686a native_rel2=119 native_numeric=0 native_stage_and_verifyCPU=130.836ms
+=== RUN   TestBacklogDeflate134/wheel
+    zeros3_backlog_deflate134_test.go:186: records=120 source=737328 standalone=729122 price=729207 absolute_price_error=1325 raw=115 deflate=1 static=4 numeric=0 exact_record_set=374ec10b61ac59a40b4b024f95ef48cb349b7354e6482f786f956e1b828e6415 encodeCPU=84.583ms encodeWall=84.250278ms priceCPU=99.104ms native_pack=216030 native_pack_id=3b7f8e240900af14825445b043c4547698001d5080bddb83b69fda3108c618fa native_rel2=120 native_numeric=0 native_stage_and_verifyCPU=148.977ms
+--- PASS: TestBacklogDeflate134 (4.54s)
+    --- PASS: TestBacklogDeflate134/actual-cldr-01 (1.04s)
+    --- PASS: TestBacklogDeflate134/actual-cldr-02 (0.75s)
+    --- PASS: TestBacklogDeflate134/hist-source (0.46s)
+    --- PASS: TestBacklogDeflate134/scientific (1.51s)
+    --- PASS: TestBacklogDeflate134/elf (0.50s)
+    --- PASS: TestBacklogDeflate134/wheel (0.27s)
+PASS
