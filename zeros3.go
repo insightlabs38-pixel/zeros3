@@ -26796,7 +26796,11 @@ type Store struct {
 	place       *placeCache  // DF117: the last placement pass's pack classes (under maintMu)
 	graphPre    *graphPreLog // DF82: an explicit pass's record and root logs, taken before its scan (under maintMu)
 	vols        volState     // sparse volumes (section 16z)
-	volHandles  volHandleTable
+	// protMeta is what the last metadata generation holds, protMetaFresh that the next one names nothing older
+	// (section 16j2; under maintMu or the exclusive store lock).
+	protMeta      *protMetaState
+	protMetaFresh bool
+	volHandles    volHandleTable
 }
 
 // OpenStore opens the store rooted at root, initializing it (writing
@@ -169640,6 +169644,8 @@ func (g protGeom) allocated(local bool) (n int64) {
 // ---- configuration, domains, ownership -------------------------------------------------------------------------------
 
 type protectConfig struct {
+	// FormatVersion 2: the domains also hold metadata generations (section 16j2). Builds that would retire the sets a
+	// generation pins refuse it.
 	FormatVersion int `json:"format_version"`
 	K             int `json:"k"` // most data columns of a set
 	M             int `json:"m"` // parity columns
@@ -169663,13 +169669,16 @@ type protDomainConf struct {
 func (c *protectConfig) local() bool { return len(c.Domains) == 0 }
 
 func (c *protectConfig) validate() error {
-	if c.FormatVersion != 1 {
+	if c.FormatVersion != 1 && c.FormatVersion != 2 {
 		return fmt.Errorf("protect: unsupported configuration version %d", c.FormatVersion)
 	}
 	if !(protGeom{k: c.K, m: c.M, slice: c.Slice, size: 1 << 20}).valid() || c.Column < protPage {
 		return fmt.Errorf("protect: geometry k=%d m=%d slice=%d column=%d is out of range (k 1..%d, m 0..%d)", c.K, c.M, c.Slice, c.Column, protMaxData, protMaxParity)
 	}
 	if c.local() {
+		if c.FormatVersion != 1 {
+			return errors.New("protect: metadata generations need domains")
+		}
 		if c.M < 1 {
 			return errors.New("protect: local sets need at least one parity column")
 		}
@@ -169793,6 +169802,7 @@ func protectInit(root string, o protInitOptions) error {
 	}
 	fresh := false // the owner is new: every domain must accept it
 	if n > 0 {
+		c.FormatVersion = 2
 		c.Set, c.Owner = token(), token()
 		fresh = true
 		if old != nil && old.Set != "" {
@@ -170675,6 +170685,8 @@ type protSyncReport struct {
 	Retired        int             `json:"retired_sets"`
 	RetiredBytes   int64           `json:"retired_bytes"`
 	Kept           int             `json:"sets_of_absent_packs_kept"`
+	Pinned         int             `json:"sets_pinned_by_the_generation,omitempty"`
+	Meta           *protMetaReport `json:"metadata,omitempty"` // section 16j2, with domains
 	Missing        []string        `json:"missing_domains,omitempty"`
 	Bad            []string        `json:"bad,omitempty"`
 	More           bool            `json:"more,omitempty"` // the pass budget ran out: the next pass goes on
@@ -170812,11 +170824,66 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 			}
 		}
 	}
-	rep.Covered = len(covered)
-	for i := range touched {
-		if err := syncDir(p.all[i].dir); err != nil {
-			return rep, err
+	if mark == nil {
+		mark = sync.OnceValues(func() (*liveSet, error) {
+			rr, err := s.reachabilityScan(false, nil)
+			if err != nil || !rr.OK() {
+				return nil, err
+			}
+			return rr.liveSet(), nil
+		})
+	}
+	var pins map[string]bool // packs the newest metadata generation names
+	pinsKnown := true
+	syncTouched := func() error {
+		for i := range touched {
+			if err := syncDir(p.all[i].dir); err != nil {
+				return err
+			}
 		}
+		return nil
+	}
+	if cfg.FormatVersion >= 2 {
+		var merr error
+		rep.Meta, pins, pinsKnown, merr = s.protectMeta(ctx, cfg, p, s.protMetaFresh, func() (bool, error) {
+			live, err := mark()
+			return live != nil, err
+		}, func() (files []packInventoryFile, missing int, err error) {
+			// Packs published since the list above may be named by what was captured: they get their sets now.
+			files, err = listPackInventory(s.root, s.formatSnapshot().StoreFormatVersion)
+			if err != nil {
+				return nil, 0, err
+			}
+			for _, f := range files {
+				id := strings.TrimSuffix(f.name, packFileSuffix)
+				if covered[id] || remoteBodyAt(f.path) != nil {
+					continue
+				}
+				missing++
+				if present[id] || full != nil || rep.More {
+					continue
+				}
+				g := cfg.geom(allocatedSize(f.path))
+				if maxBytes > 0 && rep.Encoded.PackBytes+g.size > maxBytes && rep.Encoded.PackBytes > 0 {
+					rep.More = true
+					continue
+				}
+				if err := protEncodePack(f.path, id, g, false, p, nil, nil, &rep.Encoded, touched); err != nil {
+					rep.Bad = append(rep.Bad, id+": "+err.Error())
+					continue
+				}
+				present[id], covered[id], shape[id] = true, true, g
+				missing--
+			}
+			return files, missing, syncTouched()
+		})
+		if merr != nil {
+			rep.Bad = append(rep.Bad, "metadata: "+merr.Error())
+		}
+	}
+	rep.Covered = len(covered)
+	if err := syncTouched(); err != nil {
+		return rep, err
 	}
 	fireTestHook("protect-synced")
 	if len(p.missing) > 0 {
@@ -170837,6 +170904,8 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 						drop = append(drop, &old)
 					}
 				}
+			case remote[id] && (!pinsKnown || pins[id]):
+				rep.Pinned++
 			case remote[id]:
 				// The remote holds the pack. Columns in domains stay a second source; parity alone serves nothing.
 				if !ps.decodable(p) {
@@ -170847,16 +170916,14 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
 			}
 		}
 	}
-	if len(absent) > 0 {
-		if mark == nil {
-			mark = func() (*liveSet, error) {
-				rr, err := s.reachabilityScan(false, nil)
-				if err != nil || !rr.OK() {
-					return nil, err
-				}
-				return rr.liveSet(), nil
-			}
+	absent = slices.DeleteFunc(absent, func(ps *protSet) bool {
+		if pinsKnown && !pins[ps.id] {
+			return false
 		}
+		rep.Pinned++ // the newest generation is rebuilt from it, though this store has repacked it
+		return true
+	})
+	if len(absent) > 0 {
 		live, err := mark()
 		if err != nil {
 			return rep, err
@@ -170989,6 +171056,9 @@ type protRepairReport struct {
 	Refused       int      `json:"slices_refused"` // read, but not what the set commits to
 	Unrecoverable []string `json:"unrecoverable,omitempty"`
 	Missing       []string `json:"missing_domains,omitempty"`
+	// Meta is the state of the newest metadata generation (section 16j2) as found. MetaRewritten: a repair published it anew.
+	Meta          *protMetaCheck `json:"metadata_generation,omitempty"`
+	MetaRewritten uint64         `json:"metadata_rewritten_as,omitempty"`
 }
 
 func (r *protRepairReport) used(rd *protReader) {
@@ -171055,6 +171125,11 @@ func protectRepairFiles(ctx context.Context, root string, only map[string]bool, 
 	files, err := listPackInventory(root, format.StoreFormatVersion)
 	if err != nil {
 		return err
+	}
+	if cfg.FormatVersion >= 2 && only == nil {
+		if rep.Meta, err = protectMetaCheck(p); err != nil {
+			return err
+		}
 	}
 	touched := map[int]bool{}
 	for _, f := range files {
@@ -171383,6 +171458,16 @@ func protectRepair(ctx context.Context, root string, only map[string]bool) (rep 
 		return rep, vr, err
 	}
 	vr, err = s.Verify(true)
+	if err == nil && vr.OK() && rep.Meta != nil && len(rep.Meta.Damaged)+len(rep.Meta.Unavailable) > 0 && len(rep.Missing) == 0 {
+		// Damaged metadata files are not patched: the store has the originals, so everything is written again.
+		s.protMetaFresh = true
+		sr, serr := s.protectSync(ctx, 0, nil, nil)
+		if serr == nil && sr.Meta != nil && sr.Meta.Published {
+			rep.MetaRewritten = sr.Meta.Seq
+		} else if !errors.Is(serr, errProtNotOwner) { // a copy may repair itself, not the sets
+			err = serr
+		}
+	}
 	return rep, vr, errors.Join(err, s.Close())
 }
 
@@ -171404,6 +171489,10 @@ type protStatus struct {
 	Geometries     map[string]int   `json:"sets_by_geometry"`
 	AbsentPackSets int              `json:"sets_of_absent_packs"`
 	Outside        map[string]int64 `json:"outside_bytes"` // store bytes no set covers, by kind
+
+	// Metadata is the newest generation in the domains (section 16j2); its bytes are also under outside_bytes,
+	// which counts what no pack set covers.
+	Metadata *protMetaStatus `json:"metadata_generation,omitempty"`
 
 	Domains        int      `json:"domains,omitempty"`
 	MissingDomains []string `json:"missing_domains,omitempty"`
@@ -171441,6 +171530,15 @@ func protectStatus(root string) (st protStatus, err error) {
 		}
 		if st.SharedDevice, err = protSharedDevices(paths); err != nil {
 			return st, err
+		}
+		if cfg.FormatVersion >= 2 {
+			if st.Metadata, err = protectMetaStatus(root, p); err != nil {
+				return st, err
+			}
+			st.Limits = "what changed after metadata_generation (outside_bytes counts what no pack set covers)"
+			if st.Metadata.Seq == 0 {
+				st.Limits = "everything under outside_bytes until `protect sync` or a maintenance pass publishes a metadata generation"
+			}
 		}
 		if len(st.SharedDevice) > 0 {
 			st.Class += ", as long as they fail one by one: some share a device"
@@ -171527,8 +171625,12 @@ func protectStatus(root string) (st protStatus, err error) {
 // ---- CLI -------------------------------------------------------------------------------------------------------------
 
 func runProtect(args []string) {
-	if len(args) == 0 || !slices.Contains([]string{"init", "sync", "status", "check", "repair"}, args[0]) {
-		log.Fatal("zeros3: protect requires init, sync, status, check or repair")
+	if len(args) == 0 || !slices.Contains([]string{"init", "sync", "status", "check", "repair", "restore"}, args[0]) {
+		log.Fatal("zeros3: protect requires init, sync, status, check, repair or restore")
+	}
+	if args[0] == "restore" {
+		runProtectRestore(args[1:])
+		return
 	}
 	flags := flag.NewFlagSet("protect "+args[0], flag.ExitOnError)
 	root := flags.String("store", "", "store directory")
@@ -171573,7 +171675,7 @@ func runProtect(args []string) {
 		var rep protRepairReport
 		fail(protectRepairFiles(ctx, *root, only, false, &rep))
 		print(rep)
-		if len(rep.DamagedPacks)+len(rep.DamagedFiles)+len(rep.Missing) > 0 {
+		if len(rep.DamagedPacks)+len(rep.DamagedFiles)+len(rep.Missing) > 0 || rep.Meta != nil && len(rep.Meta.Damaged)+len(rep.Meta.Unavailable) > 0 {
 			os.Exit(1)
 		}
 		return
@@ -171593,7 +171695,7 @@ func runProtect(args []string) {
 		rep, err := s.protectSync(ctx, 0, nil, nil)
 		fail(errors.Join(err, s.Close()))
 		print(rep)
-		if rep.Uncovered+rep.Degraded+len(rep.Bad) > 0 {
+		if rep.Uncovered+rep.Degraded+len(rep.Bad) > 0 || rep.Meta != nil && rep.Meta.Deferred != "" {
 			lock.release()
 			os.Exit(1)
 		}
@@ -171606,6 +171708,1960 @@ func runProtect(args []string) {
 			lock.release()
 			os.Exit(1)
 		}
+	}
+}
+
+// =============================================================================
+// 16j2. Protected metadata generations: a store rebuilt from its domains alone (`zeros3 protect restore`, DF156)
+//
+// Sets (16j) bring packs back into a store that still has its journal, snapshots and other roots. In domain mode the
+// domains also hold those: a *generation* is everything a new directory needs to become the store of one moment. It
+// has three parts, each durable before the next names it:
+//
+//   - The sets of every pack the store had. A generation pins them: a set is not retired while the newest generation
+//     names its pack, although the store itself may have repacked it since.
+//   - Metadata packs: ordinary packs of 64 KiB pieces of all other authoritative files, coded over the domains exactly
+//     as pack sets are, but under <set>/meta. A piece is named by its SHA-256 and written once: the next
+//     generation names the same pack for what did not change. The shape follows the size (protectConfig.geom), so
+//     a small pack is m+1 whole copies and a large one k+m columns.
+//   - The root, <set>/meta/gen-<seq>.zpg, a few KB in every domain: identity, geometry, metadata packs and the
+//     pieces of the file table. It is the commit point, and nothing else is needed to begin: no file of the lost store,
+//     no PROTECT.json, no catalogue.
+//
+// What is covered (protMetaClass). Authority: FORMAT.json, the journal with its sealed history, part pages and keys,
+// snapshots, volume and tree roots with their flush logs, manifests, authority bodies and groups, representation
+// roots, tier policy, PROTECT.json. Payload outside packs: loose chunks and open segments. Left out because it is
+// rebuilt or holds nothing: namespace checkpoints, locators, similarity index, caches, the ack watermark (it speaks of
+// this file system), locks, staging, quarantined bytes. An entry of an unknown kind refuses the generation, and so does
+// a remote (its bodies live in a bucket under the managed backup's protection).
+//
+// One moment, beside writers. The caller holds the maintenance lock, so nothing is collected, sealed, folded or
+// moved. The journal's end and the open segments' ends are read together under commitMu; the bytes below them no
+// longer change. Everything a root names is durable before the root, so roots are read before what they name:
+// journal, snapshots, volumes and trees, then segments, manifests and bodies, then chunks, and the pack list last. A
+// volume's newest root and log are opened together, between two equal listings. Whatever is newer than the cut comes
+// along unnamed.
+//
+// A generation is published only from a store whose live closure is complete, with every pack covered and every
+// domain present; otherwise the previous one stays and the report says why. After publication the older roots go,
+// then the metadata packs and pack sets only they named. A metadata pack less than half in use is written again, and
+// small ones are merged, so their number grows with the logarithm of the changes.
+//
+// PROTECT.json is version 2 where generations are kept: builds before DF156 refuse to maintain such sets (they would
+// retire what a generation pins). `protect init` writes it; a version 1 configuration keeps packs only.
+// =============================================================================
+
+const (
+	protMetaDir      = "meta"
+	protGenPrefix    = "gen-"
+	protGenExt       = ".zpg"
+	protGenVersion   = 1
+	protTableMagic   = "ZPT1"
+	protMetaPiece    = 64 << 10
+	protTableRows    = 2048 // most rows of one table entry; a longer file goes on in the next
+	protTableMax     = 192 << 10
+	protGenRootMax   = 64 << 20
+	protMetaAttempts = 5
+
+	hookProtMetaCaptured  = "protect-meta-captured"
+	hookProtMetaEncoded   = "protect-meta-encoded"
+	hookProtMetaRoot      = "protect-meta-root" // after each domain's root
+	hookProtMetaPublished = "protect-meta-published"
+)
+
+// protMetaPackBytes bounds one metadata pack. protMetaRacy: a file whose status changed less than this before it was read may
+// change again within its timestamp's granularity, so it is read again next time. Variables so tests move them.
+var (
+	protMetaPackBytes int64 = 256 << 20
+	protMetaRacy            = 2 * time.Second
+)
+
+// protMetaClass says what a generation does with a store path: "" cover it, "derived", "disposable" or "local" leave it out.
+// ok is false for an entry of the store's root this build does not know.
+func protMetaClass(rel string) (why string, ok bool) {
+	top, rest, _ := strings.Cut(rel, "/")
+	base := rel[strings.LastIndexByte(rel, '/')+1:]
+	switch top {
+	case "FORMAT.json", tierPolicyFileName, protConfigName, "chunks", "manifests", "snapshots", snapshotPagesDir,
+		segDirName, "bodies", "representations", fileTreesDir, "tiers", "packs":
+		if (top == "packs" || top == "tiers" && strings.Contains(rel, "/packs/")) && base != "packs" {
+			return "derived", true // parity sidecars and the like; packs themselves are listed apart
+		}
+		return "", true
+	case volumesDir:
+		if base == volLogSpare {
+			return "disposable", true
+		}
+		return "", true
+	case "journal":
+		switch rest {
+		case namespaceCheckpointName, namespaceCompactCheckpointName, nsGenName, metadataArchiveName:
+			return "derived", true
+		case journalWatermarkName:
+			return "local", true
+		case "quarantine":
+			return "disposable", true
+		}
+		return "", true
+	case locRunDirName, locatorGenerationName, locatorOrdinalName, "similarity-index":
+		return "derived", true
+	case "LOCK", "segments.lock", handoffName:
+		return "local", true
+	case "tmp", rgPlanCacheDir, remoteDiskCacheDir, spaceBallastName, protLocalDir, "lost+found":
+		return "disposable", true
+	}
+	return "disposable", strings.HasPrefix(top, ".locator-")
+}
+
+// ---- the table ------------------------------------------------------------------------------------------------------
+
+const (
+	protEntFile = iota
+	protEntDir
+	protEntPack // a store pack: its bytes are in the set its name says
+)
+
+type protMetaRow struct {
+	n    int64
+	pack uint64 // number of the metadata pack that holds the piece; 0: a hole, which reads as zeros
+	sum  [32]byte
+}
+
+type protMetaEnt struct {
+	path  string
+	kind  uint8
+	mode  uint32
+	size  int64
+	mtime int64
+	// ctime and ino recognize an unchanged file next time; ctime 0 never matches.
+	ctime int64
+	ino   uint64
+	rows  []protMetaRow
+}
+
+// same compares what a restore would produce.
+func (e *protMetaEnt) same(o *protMetaEnt) bool {
+	return e.path == o.path && e.kind == o.kind && e.mode == o.mode && e.size == o.size && e.mtime == o.mtime &&
+		slices.EqualFunc(e.rows, o.rows, func(a, b protMetaRow) bool { return a.n == b.n && a.sum == b.sum && (a.pack == 0) == (b.pack == 0) })
+}
+
+// encodeProtTable writes entries (sorted by path) as pieces. A piece ends after an entry its path's hash picks, so
+// that a change rewrites the pieces around it and not the whole table.
+func encodeProtTable(ents []protMetaEnt, put func([]byte) error) error {
+	var b []byte
+	prev := ""
+	flush := func() error {
+		if len(b) == 0 {
+			return nil
+		}
+		err := put(b)
+		b, prev = nil, ""
+		return err
+	}
+	for i := range ents {
+		e := &ents[i]
+		rows, at := e.rows, int64(0)
+		for first := true; first || len(rows) > 0; first = false {
+			if len(b) > protTableMax-protTableRows*50-2*len(e.path)-100 {
+				if err := flush(); err != nil {
+					return err
+				}
+			}
+			if len(b) == 0 {
+				b = append(b, protTableMagic...)
+			}
+			part := rows[:min(len(rows), protTableRows)]
+			rows = rows[len(part):]
+			n := 0
+			for n < len(prev) && n < len(e.path) && prev[n] == e.path[n] {
+				n++
+			}
+			b = binary.AppendUvarint(append(b, e.kind), uint64(n))
+			b = append(binary.AppendUvarint(b, uint64(len(e.path)-n)), e.path[n:]...)
+			b = binary.AppendUvarint(b, uint64(at))
+			b = binary.AppendUvarint(b, uint64(e.mode))
+			b = binary.AppendUvarint(b, uint64(e.size))
+			b = binary.AppendVarint(b, e.mtime)
+			b = binary.AppendVarint(b, e.ctime)
+			b = binary.AppendUvarint(b, e.ino)
+			b = binary.AppendUvarint(b, uint64(len(part)))
+			for _, r := range part {
+				b = binary.AppendUvarint(binary.AppendUvarint(b, uint64(r.n)), r.pack)
+				if r.pack != 0 {
+					b = append(b, r.sum[:]...)
+				}
+				at += r.n
+			}
+			prev = e.path
+		}
+		if crc32.Checksum([]byte(e.path), castagnoliTable)%256 == 0 {
+			if err := flush(); err != nil {
+				return err
+			}
+		}
+	}
+	return flush()
+}
+
+var errProtTable = errors.New("protect: damaged metadata table")
+
+// decodeProtTable appends the entries of one piece to ents.
+func decodeProtTable(b []byte, ents []protMetaEnt) ([]protMetaEnt, error) {
+	if len(b) < len(protTableMagic) || string(b[:4]) != protTableMagic {
+		return nil, errProtTable
+	}
+	b = b[4:]
+	bad := false
+	num := func(limit uint64) uint64 {
+		v, n := binary.Uvarint(b)
+		if n <= 0 || v > limit {
+			bad = true
+			return 0
+		}
+		b = b[n:]
+		return v
+	}
+	signed := func() int64 {
+		v, n := binary.Varint(b)
+		if n <= 0 {
+			bad = true
+			return 0
+		}
+		b = b[n:]
+		return v
+	}
+	prev := ""
+	for len(b) > 0 {
+		e := protMetaEnt{kind: b[0]}
+		b = b[1:]
+		shared := num(uint64(len(prev)))
+		tail := num(uint64(len(b)))
+		if bad || tail > uint64(len(b)) || e.kind > protEntPack {
+			return nil, errProtTable
+		}
+		e.path = prev[:shared] + string(b[:tail])
+		b = b[tail:]
+		at := int64(num(math.MaxInt64))
+		e.mode, e.size, e.mtime, e.ctime, e.ino = uint32(num(0o777)), int64(num(math.MaxInt64)), signed(), signed(), num(math.MaxUint64)
+		rows := num(protTableRows)
+		if bad || !backupPathOK(e.path) || !filepath.IsLocal(e.path) || rows > 0 && e.kind != protEntFile ||
+			e.kind == protEntPack && handoffPackID(e.path) == "" {
+			return nil, errProtTable
+		}
+		end := at
+		for range rows {
+			r := protMetaRow{n: int64(num(math.MaxInt64)), pack: num(math.MaxUint64)}
+			if bad || r.n < 1 || r.n > e.size-end || r.pack != 0 && (r.n > protMetaPiece || len(b) < sha256.Size) {
+				return nil, errProtTable
+			}
+			if r.pack != 0 {
+				r.sum, b = [32]byte(b[:32]), b[32:]
+			}
+			end += r.n
+			e.rows = append(e.rows, r)
+		}
+		prev = e.path
+		if at > 0 { // goes on from the entry before
+			if len(ents) == 0 {
+				return nil, errProtTable
+			}
+			p := &ents[len(ents)-1]
+			if p.path != e.path || p.kind != protEntFile || p.size != e.size || p.covered() != at || rows == 0 {
+				return nil, errProtTable
+			}
+			p.rows = append(p.rows, e.rows...)
+			continue
+		}
+		if len(ents) > 0 && ents[len(ents)-1].path >= e.path {
+			return nil, errProtTable
+		}
+		ents = append(ents, e)
+	}
+	return ents, nil
+}
+
+func (e *protMetaEnt) covered() (n int64) {
+	for i := range e.rows {
+		n += e.rows[i].n
+	}
+	return n
+}
+
+// ---- the root -------------------------------------------------------------------------------------------------------
+
+type protGenPack struct {
+	N    uint64 `json:"n"`
+	ID   string `json:"id"`
+	Size int64  `json:"size"`
+	// Bytes is what its pieces hold before compression, Live the part of it that this generation uses.
+	Bytes int64 `json:"bytes"`
+	Live  int64 `json:"live"`
+}
+
+type protGenPiece struct {
+	Sum   string `json:"sum"`
+	Bytes int64  `json:"bytes"`
+	Pack  uint64 `json:"pack"`
+}
+
+type protKindCount struct {
+	Files int   `json:"files"`
+	Bytes int64 `json:"bytes"` // of data; holes do not count
+}
+
+// protGeneration is a root file, sealed like the DF38 files (sealJSON).
+type protGeneration struct {
+	Version int      `json:"version"`
+	StoreID string   `json:"store_id"`
+	Set     string   `json:"set"`
+	Seq     uint64   `json:"seq"`
+	Created string   `json:"created"`
+	K       int      `json:"k"`
+	M       int      `json:"m"`
+	Domains []string `json:"domains"` // identities, for an operator who looks for the missing ones
+	// JournalEnd and JournalSeq are the cut: every commit below them is in the generation.
+	JournalEnd int64                    `json:"journal_end"`
+	JournalSeq uint64                   `json:"journal_seq"`
+	Packs      []protGenPack            `json:"metadata_packs"`
+	NextPack   uint64                   `json:"next_pack"`
+	Table      []protGenPiece           `json:"table"`
+	Kinds      map[string]protKindCount `json:"covered"`
+	StorePacks protKindCount            `json:"store_packs"`
+	LeftOut    map[string]string        `json:"left_out,omitempty"` // present in the store and not carried, with the reason
+	Sum        string                   `json:"sha256"`
+}
+
+func (g *protGeneration) validate() error {
+	if g.Version != protGenVersion {
+		return fmt.Errorf("protect: generation version %d is not supported", g.Version)
+	}
+	if g.StoreID == "" || !isLowerHex(g.Set, 32) || g.Seq == 0 || len(g.Table) == 0 || g.JournalEnd < 0 {
+		return errors.New("protect: incomplete generation root")
+	}
+	seen := map[uint64]bool{}
+	for _, p := range g.Packs {
+		if p.N == 0 || p.N >= g.NextPack || seen[p.N] || !isLowerHex(p.ID, 64) || p.Size < packFixedBytes {
+			return errors.New("protect: invalid metadata pack in a generation root")
+		}
+		seen[p.N] = true
+	}
+	for _, t := range g.Table {
+		if !seen[t.Pack] || !isLowerHex(t.Sum, 64) {
+			return errors.New("protect: invalid table piece in a generation root")
+		}
+	}
+	return nil
+}
+
+func protGenName(seq uint64) string { return fmt.Sprintf("%s%016x%s", protGenPrefix, seq, protGenExt) }
+
+func parseProtGenName(name string) (uint64, bool) {
+	h, ok := strings.CutSuffix(name, protGenExt)
+	if h, ok = strings.CutPrefix(h, protGenPrefix); !ok || len(h) != 16 {
+		return 0, false
+	}
+	seq, err := strconv.ParseUint(h, 16, 64)
+	return seq, err == nil && protGenName(seq) == name
+}
+
+func readProtGen(path string, seq uint64) (*protGeneration, error) {
+	data, err := readBoundedFile(path, protGenRootMax)
+	if err != nil {
+		return nil, err
+	}
+	var g protGeneration
+	if err := openJSON(data, &g, &g.Sum); err != nil {
+		return nil, fmt.Errorf("protect: %s: %w", filepath.Base(path), err)
+	}
+	if err := g.validate(); err != nil {
+		return nil, err
+	}
+	if g.Seq != seq {
+		return nil, errors.New("protect: the root names another generation")
+	}
+	return &g, nil
+}
+
+// protMetaPlaces are the metadata directories of the domains in p, under the same locks. The place of the store itself
+// keeps its index and is empty.
+func protMetaPlaces(p *protPlaces, create bool) (*protPlaces, error) {
+	mp := &protPlaces{missing: p.missing}
+	for _, d := range p.all {
+		m := protPlace{dir: filepath.Join(d.dir, protMetaDir), local: d.local}
+		if !d.local && create {
+			if err := os.MkdirAll(filepath.Join(m.dir, "tmp"), 0o755); err != nil {
+				return nil, err
+			}
+			if err := syncDir(d.dir); err != nil {
+				return nil, err
+			}
+			ents, _ := os.ReadDir(filepath.Join(m.dir, "tmp"))
+			for _, e := range ents { // left by a crash; the caller holds the owner lock
+				os.Remove(filepath.Join(m.dir, "tmp", e.Name()))
+			}
+		}
+		mp.all = append(mp.all, m)
+	}
+	return mp, nil
+}
+
+// protGens finds the generation roots in the domains.
+type protGens struct {
+	newest *protGeneration
+	copies int              // places with an intact root of newest
+	seqs   map[uint64][]int // places per sequence, readable or not
+	bad    []string
+}
+
+func scanProtGens(mp *protPlaces) (protGens, error) {
+	gs := protGens{seqs: map[uint64][]int{}}
+	for i, d := range mp.all {
+		if d.local {
+			continue
+		}
+		ents, err := os.ReadDir(d.dir)
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil {
+			return gs, err
+		}
+		for _, e := range ents {
+			if seq, ok := parseProtGenName(e.Name()); ok {
+				gs.seqs[seq] = append(gs.seqs[seq], i)
+			}
+		}
+	}
+	for _, seq := range slices.Backward(slices.Sorted(maps.Keys(gs.seqs))) {
+		var g *protGeneration
+		n := 0
+		for _, i := range gs.seqs[seq] {
+			path := filepath.Join(mp.all[i].dir, protGenName(seq))
+			c, err := readProtGen(path, seq)
+			if err == nil && g != nil && c.Sum != g.Sum {
+				err = errors.New("protect: roots of one generation differ")
+			}
+			if err != nil {
+				gs.bad = append(gs.bad, path+": "+err.Error())
+				continue
+			}
+			g, n = c, n+1
+		}
+		if g != nil && gs.newest == nil {
+			gs.newest, gs.copies = g, n
+		}
+	}
+	return gs, nil
+}
+
+// protSetReadAny opens the first set of a pack that gives its index and proves to be that pack.
+func protSetReadAny(id string, sets map[string][]*protSet, p *protPlaces) (*protReader, *protSet, []packEntry, error) {
+	first := error(nil)
+	for _, ps := range sets[id] {
+		if !ps.decodable(p) {
+			continue
+		}
+		r, err := openProtSet(ps, p, "")
+		if err == nil {
+			var es []packEntry
+			var sum [32]byte
+			if es, sum, err = readPackLayout(r, r.g.size); err == nil && hex.EncodeToString(sum[:]) != id {
+				err = errors.New("protect: the set decodes to another pack")
+			}
+			if err == nil {
+				return r, ps, es, nil
+			}
+			r.close()
+		}
+		first = cmp.Or(first, err)
+	}
+	return nil, nil, nil, cmp.Or(first, errors.New("protect: too few of its columns are there"))
+}
+
+// protGenTable reads a generation's table from the metadata sets.
+func protGenTable(g *protGeneration, sets map[string][]*protSet, mp *protPlaces) ([]protMetaEnt, error) {
+	open := map[uint64]*protReader{}
+	index := map[uint64]map[[32]byte]packEntry{}
+	list := map[uint64][]packEntry{}
+	defer func() {
+		for _, r := range open {
+			r.close()
+		}
+	}()
+	var ents []protMetaEnt
+	for _, t := range g.Table {
+		if open[t.Pack] == nil {
+			i := slices.IndexFunc(g.Packs, func(p protGenPack) bool { return p.N == t.Pack })
+			r, _, es, err := protSetReadAny(g.Packs[i].ID, sets, mp)
+			if err != nil {
+				return nil, fmt.Errorf("metadata pack %s: %w", g.Packs[i].ID, err)
+			}
+			open[t.Pack], list[t.Pack], index[t.Pack] = r, es, map[[32]byte]packEntry{}
+			for _, e := range es {
+				index[t.Pack][e.sha] = e
+			}
+		}
+		sum, err := decodeHexSHA256(t.Sum)
+		if err != nil {
+			return nil, err
+		}
+		e, ok := index[t.Pack][sum]
+		if !ok {
+			return nil, fmt.Errorf("%w: a piece is not in its pack", errProtTable)
+		}
+		buf := make([]byte, e.stored)
+		if _, err := open[t.Pack].ReadAt(buf, int64(e.off)); err != nil {
+			return nil, err
+		}
+		b, err := decodePackPayloadD(e.codec, buf, e.logical, e.sha, nil, fileDictFunc(open[t.Pack], list[t.Pack]), true)
+		if err != nil {
+			return nil, err
+		}
+		if ents, err = decodeProtTable(b, ents); err != nil {
+			return nil, err
+		}
+	}
+	return ents, nil
+}
+
+// ---- capture --------------------------------------------------------------------------------------------------------
+
+type protMetaReport struct {
+	Seq       uint64 `json:"generation"` // the newest one after this pass
+	Published bool   `json:"published"`
+	Created   string `json:"created,omitempty"`
+	// Deferred says why the newest generation is older than this pass; Unsupported why there is none for this store.
+	Deferred    string            `json:"deferred,omitempty"`
+	Unsupported string            `json:"unsupported,omitempty"`
+	Files       int               `json:"files"`
+	Bytes       int64             `json:"bytes"`     // of data in them
+	ReadBytes   int64             `json:"read"`      // from files that were not known to be unchanged
+	NewBytes    int64             `json:"new"`       // piece bytes written, before compression
+	TableBytes  int64             `json:"table_new"` // of these, the table's
+	Encoded     protEncodeStats   `json:"encoded"`
+	RootBytes   int64             `json:"root_bytes"` // of one copy
+	MetaPacks   int               `json:"metadata_packs"`
+	Dropped     int               `json:"dropped_metadata_packs"`
+	LeftOut     map[string]string `json:"left_out,omitempty"`
+	HoldMicros  int64             `json:"commit_hold_us"` // commits waited at most this long
+	Micros      int64             `json:"us"`
+}
+
+// protMetaState is what the last pass knew, so that the next one need not read the domains. Guarded by maintMu or the
+// exclusive store lock.
+type protMetaState struct {
+	gen  *protGeneration
+	ents []protMetaEnt
+}
+
+const protMetaKeepRows = 1 << 18 // a larger table is read again each pass instead of being kept in memory
+
+// protPieces writes pieces into metadata packs.
+type protPieces struct {
+	s     *Store
+	mp    *protPlaces
+	cfg   *protectConfig
+	rep   *protMetaReport
+	comp  *packCompressor
+	b     *packBuilder
+	have  map[[32]byte]uint64 // pieces of kept and new packs
+	next  uint64
+	packs []protGenPack
+	buf   []byte
+	dirty map[int]bool
+}
+
+func (w *protPieces) put(b []byte) (protMetaRow, error) {
+	r := protMetaRow{n: int64(len(b)), sum: sha256.Sum256(b)}
+	if n, ok := w.have[r.sum]; ok {
+		r.pack = n
+		return r, nil
+	}
+	if w.b != nil && w.b.LogicalBytes() >= protMetaPackBytes {
+		if err := w.finish(); err != nil {
+			return r, err
+		}
+	}
+	if w.b == nil {
+		var err error
+		if w.b, err = w.s.newPackBuilder(tierHot, w.comp, 64); err != nil {
+			return r, err
+		}
+		w.next++
+	}
+	w.b.Add(r.sum, b)
+	r.pack = w.next - 1
+	w.have[r.sum] = r.pack
+	w.rep.NewBytes += r.n
+	return r, nil
+}
+
+// finish seals the open pack and gives it its set. Encoding proves the pack's bytes against its id on the way.
+func (w *protPieces) finish() error {
+	if w.b == nil {
+		return nil
+	}
+	b := w.b
+	w.b = nil
+	path, _, err := b.Finish()
+	if err != nil {
+		return err
+	}
+	defer os.Remove(path)
+	id := hex.EncodeToString(b.sum[:])
+	size := allocatedSize(path)
+	if err := protEncodePack(path, id, w.cfg.geom(size), false, w.mp, nil, nil, &w.rep.Encoded, w.dirty); err != nil {
+		return err
+	}
+	w.packs = append(w.packs, protGenPack{N: w.next - 1, ID: id, Size: size, Bytes: b.logical})
+	return nil
+}
+
+// read adds [from, size) of src to e as pieces, holes and zero pieces as holes, and hashes the bytes into h if it is not nil.
+func (w *protPieces) read(e *protMetaEnt, src *os.File, from, size int64, h hash.Hash) error {
+	hole := func(n int64) {
+		if n <= 0 {
+			return
+		}
+		if k := len(e.rows); k > 0 && e.rows[k-1].pack == 0 {
+			e.rows[k-1].n += n
+		} else {
+			e.rows = append(e.rows, protMetaRow{n: n})
+		}
+		if h != nil {
+			io.CopyN(h, zeroReader{}, n)
+		}
+	}
+	for off := from; off < size; {
+		// Pieces start at multiples of their size, so that a file which grew has the pieces it had. A piece that is a
+		// hole on disk is not read.
+		data, err := src.Seek(off, seekData)
+		if errors.Is(err, syscall.ENXIO) {
+			data = size
+		} else if err != nil {
+			data = off
+		}
+		if data = min(size, max(off, data/protMetaPiece*protMetaPiece)); data > off {
+			hole(data - off)
+			off = data
+			continue
+		}
+		b := w.buf[:min(protMetaPiece-off%protMetaPiece, size-off)]
+		if _, err := src.ReadAt(b, off); err != nil {
+			if err == io.EOF {
+				err = io.ErrUnexpectedEOF
+			}
+			return err
+		}
+		w.rep.ReadBytes += int64(len(b))
+		off += int64(len(b))
+		if allZero(b) {
+			hole(int64(len(b)))
+			continue
+		}
+		if h != nil {
+			h.Write(b)
+		}
+		r, err := w.put(b)
+		if err != nil {
+			return err
+		}
+		e.rows = append(e.rows, r)
+	}
+	return nil
+}
+
+type zeroReader struct{}
+
+func (zeroReader) Read(b []byte) (int, error) { clear(b); return len(b), nil }
+
+var errProtMetaMoved = errors.New("protect: the store's files changed while they were read")
+
+type protCapture struct {
+	*protPieces
+	ctx     context.Context
+	root    string
+	old     map[string]*protMetaEnt
+	ents    []protMetaEnt
+	leftOut map[string]string
+	started time.Time
+}
+
+func protStatEnt(path string, fi os.FileInfo) protMetaEnt {
+	e := protMetaEnt{path: path, mode: uint32(fi.Mode().Perm()), size: fi.Size(), mtime: fi.ModTime().UnixNano()}
+	if st, ok := fi.Sys().(*syscall.Stat_t); ok {
+		e.ctime, e.ino = st.Ctim.Nano(), st.Ino
+	}
+	if fi.IsDir() {
+		e.kind, e.size, e.mtime, e.ctime, e.ino = protEntDir, 0, 0, 0, 0
+	}
+	return e
+}
+
+// reusable reports that the old entry's pieces are all in packs that are kept.
+func (c *protCapture) reusable(rows []protMetaRow) bool {
+	for i := range rows {
+		if rows[i].pack != 0 {
+			if n, ok := c.have[rows[i].sum]; !ok || n != rows[i].pack {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// file adds one immutable or replaced-by-rename file. A missing one is errProtMetaMoved.
+func (c *protCapture) file(rel string) error {
+	if err := c.ctx.Err(); err != nil {
+		return err
+	}
+	f, err := os.Open(filepath.Join(c.root, rel))
+	if os.IsNotExist(err) {
+		return errProtMetaMoved
+	}
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	return c.open(rel, f)
+}
+
+func (c *protCapture) open(rel string, f *os.File) error {
+	fi, err := f.Stat()
+	if err != nil {
+		return err
+	}
+	if !fi.Mode().IsRegular() {
+		return fmt.Errorf("protect: %s is not a regular file", rel)
+	}
+	e := protStatEnt(rel, fi)
+	if o := c.old[rel]; o != nil && o.kind == protEntFile && o.ctime != 0 && o.ctime == e.ctime && o.ino == e.ino &&
+		o.size == e.size && o.mtime == e.mtime && c.reusable(o.rows) {
+		e.rows = o.rows
+		c.ents = append(c.ents, e)
+		return nil
+	}
+	if c.started.UnixNano()-e.ctime < protMetaRacy.Nanoseconds() {
+		e.ctime = 0
+	}
+	var h hash.Hash
+	name := rel[strings.LastIndexByte(rel, '/')+1:]
+	if strings.HasPrefix(rel, "chunks/") && isLowerHex(name, 64) {
+		h = sha256.New()
+	}
+	if err := c.read(&e, f, 0, e.size, h); err != nil {
+		return fmt.Errorf("protect: reading %s: %w", rel, err)
+	}
+	if h != nil && hex.EncodeToString(h.Sum(nil)) != name {
+		return fmt.Errorf("protect: %s does not hold the bytes its name says", rel)
+	}
+	c.ents = append(c.ents, e)
+	return nil
+}
+
+// prefix adds the first size bytes of an append-only file. grows says that bytes below an earlier capture's size are
+// the same as then, so that only what follows is read.
+func (c *protCapture) prefix(rel string, f *os.File, size int64, grows bool) error {
+	fi, err := f.Stat()
+	if err != nil {
+		return err
+	}
+	if fi.Size() < size {
+		return fmt.Errorf("protect: %s is shorter than its owner says", rel)
+	}
+	e := protStatEnt(rel, fi)
+	e.size, e.ctime = size, 0
+	from := int64(0)
+	if o := c.old[rel]; grows && o != nil && o.ino == e.ino && o.size <= size {
+		n := 0
+		for n < len(o.rows) && (from+o.rows[n].n)%protMetaPiece == 0 {
+			from += o.rows[n].n
+			n++
+		}
+		if c.reusable(o.rows[:n]) {
+			e.rows = slices.Clone(o.rows[:n])
+		} else {
+			from = 0
+		}
+	}
+	if err := c.read(&e, f, from, size, nil); err != nil {
+		return fmt.Errorf("protect: reading %s: %w", rel, err)
+	}
+	c.ents = append(c.ents, e)
+	return nil
+}
+
+// walk adds the directory rel and every covered file below it, except what skip accepts.
+func (c *protCapture) walk(rel string, skip func(rel string) bool) error {
+	dir := filepath.Join(c.root, rel)
+	fi, err := os.Stat(dir) // a tier root may be a link to another mount
+	if os.IsNotExist(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	ents, err := os.ReadDir(dir)
+	if err != nil {
+		return err
+	}
+	if !strings.HasPrefix(rel, "chunks/") { // shard directories are made on demand
+		c.ents = append(c.ents, protStatEnt(rel, fi))
+	}
+	for _, e := range ents {
+		r := rel + "/" + e.Name()
+		if skip != nil && skip(r) {
+			continue
+		}
+		if strings.HasSuffix(r, remoteSidecarSuffix) || strings.HasSuffix(r, remoteRetiredSuffix) {
+			return errProtMetaRemote
+		}
+		if why, _ := protMetaClass(r); why != "" {
+			if top, _, _ := strings.Cut(r, "/"); top == "journal" {
+				c.leftOut[r] = why
+			} else if !isPackFileName(e.Name()) { // one line per kind, not per pack or volume
+				c.leftOut[top+"/*"+filepath.Ext(r)] = why
+			}
+			continue
+		}
+		typ := e.Type()
+		if typ&fs.ModeSymlink != 0 && strings.HasPrefix(r, "tiers/") && strings.Count(r, "/") == 1 {
+			typ = fs.ModeDir
+		}
+		switch {
+		case !backupPathOK(r):
+			return fmt.Errorf("protect: store path %q cannot be recorded", r)
+		case typ.IsDir() && backupStagingDir(r):
+			if fi, err := os.Stat(filepath.Join(c.root, r)); err == nil {
+				c.ents = append(c.ents, protStatEnt(r, fi))
+			}
+		case typ.IsDir():
+			if err := c.walk(r, skip); err != nil {
+				return err
+			}
+		default:
+			if err := c.file(r); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+var errProtMetaRemote = errors.New("protect: the store has a remote: its bodies live in a bucket, and `zeros3 remote backup create` protects them together with the metadata")
+
+// snapshots adds a directory of immutable files that clients add and delete at will.
+func (c *protCapture) snapshots(rel string) error {
+	at := len(c.ents)
+	for range protMetaAttempts {
+		c.ents = c.ents[:at]
+		if err := c.walk(rel, nil); !errors.Is(err, errProtMetaMoved) {
+			return err
+		}
+	}
+	return errProtMetaMoved
+}
+
+// roots adds the volumes or trees below rel, each as it was at one moment.
+func (c *protCapture) roots(rel string) error {
+	ids, err := os.ReadDir(filepath.Join(c.root, rel))
+	if os.IsNotExist(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if fi, err := os.Stat(filepath.Join(c.root, rel)); err == nil {
+		c.ents = append(c.ents, protStatEnt(rel, fi))
+	}
+	for _, e := range ids {
+		at := len(c.ents)
+		for try := 0; ; try++ {
+			c.ents = c.ents[:at]
+			if err = c.rootDir(rel + "/" + e.Name()); err == nil {
+				break
+			}
+			if !errors.Is(err, errProtMetaMoved) || try == 4*protMetaAttempts {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// rootDir adds one volume or tree. A checkpoint replaces its newest root and flush log, so these are opened, and the
+// directory must list the same files before and after that; then they are read, wherever they go meanwhile.
+func (c *protCapture) rootDir(rel string) error {
+	dir := filepath.Join(c.root, rel)
+	list := func() (names []string, inos map[string]uint64, err error) {
+		ents, err := os.ReadDir(dir)
+		if os.IsNotExist(err) {
+			return nil, nil, nil
+		}
+		inos = map[string]uint64{}
+		for _, e := range ents {
+			if why, _ := protMetaClass(rel + "/" + e.Name()); why != "" {
+				c.leftOut[strings.Split(rel, "/")[0]+"/*/"+e.Name()] = why
+				continue
+			}
+			fi, err := e.Info()
+			if err != nil {
+				return nil, nil, errProtMetaMoved
+			}
+			names, inos[e.Name()] = append(names, e.Name()), protStatEnt("", fi).ino
+		}
+		return names, inos, err
+	}
+	names, before, err := list()
+	if err != nil || names == nil {
+		return err
+	}
+	open := map[string]*os.File{}
+	defer func() {
+		for _, f := range open {
+			f.Close()
+		}
+	}()
+	for _, n := range names[max(0, len(names)-64):] { // sorted by generation: the older ones do not come and go
+		f, err := os.Open(filepath.Join(dir, n))
+		if err != nil {
+			return errProtMetaMoved
+		}
+		open[n] = f
+	}
+	if _, after, err := list(); err != nil || !maps.Equal(before, after) {
+		return cmp.Or(err, errProtMetaMoved)
+	}
+	if fi, err := os.Stat(dir); err == nil {
+		c.ents = append(c.ents, protStatEnt(rel, fi))
+	}
+	// Logs first, as a retired one's file is used again, and the newest of them first: while a checkpoint runs there are two,
+	// and once the newer one has a record the older one is complete.
+	for _, n := range slices.Backward(names) {
+		if f := open[n]; strings.HasSuffix(n, volLogExt) && f != nil {
+			if err := c.volumeLog(rel+"/"+n, f); err != nil {
+				return err
+			}
+		}
+	}
+	for _, n := range names {
+		switch f := open[n]; {
+		case strings.HasSuffix(n, volLogExt) && f != nil:
+		case f != nil:
+			err = c.open(rel+"/"+n, f)
+		default:
+			err = c.file(rel + "/" + n)
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// volumeLog adds a flush log up to its last whole record. What follows is the space of older logs and, beside a
+// writer, a flush that has not been acknowledged.
+func (c *protCapture) volumeLog(rel string, f *os.File) error {
+	vol := strings.Split(rel, "/")[1]
+	for try := 0; ; try++ {
+		fi, err := f.Stat()
+		if err != nil {
+			return err
+		}
+		b := make([]byte, fi.Size())
+		if _, err := f.ReadAt(b, 0); err != nil && err != io.EOF {
+			return err
+		}
+		c.rep.ReadBytes += int64(len(b))
+		// A file that is used again gets its new header first: with the header it had, the records are of this log.
+		again := make([]byte, min(len(b), volLogHeader))
+		if _, err := f.ReadAt(again, 0); err != nil || !bytes.Equal(again, b[:len(again)]) {
+			return errProtMetaMoved
+		}
+		n, whole := volLogPrefix(b, vol)
+		if whole {
+			e := protStatEnt(rel, fi)
+			e.size, e.ctime = int64(n), 0
+			for p := b[:n]; len(p) > 0; {
+				k := min(len(p), protMetaPiece)
+				r, err := c.put(p[:k])
+				if err != nil {
+					return err
+				}
+				e.rows, p = append(e.rows, r), p[k:]
+			}
+			c.ents = append(c.ents, e)
+			return nil
+		}
+		if try == protMetaAttempts { // not a flush in progress
+			return fmt.Errorf("%s: %w", rel, errVolumeLog)
+		}
+		time.Sleep(time.Millisecond << try)
+	}
+}
+
+// volLogPrefix is the length of a flush log's header and whole records; whole is false if later records follow an
+// unreadable one (as volLogScan refuses).
+func volLogPrefix(b []byte, vol string) (n int, whole bool) {
+	if len(b) < volLogHeader || 1<<(b[10]&63) < 4<<10 || 1<<(b[10]&63) > cdcMaxChunkSize {
+		return 0, false
+	}
+	geo := volGeo{blockLog: b[10]}
+	h, n, seed, err := parseVolLogHead(b, vol, geo)
+	if err != nil {
+		return 0, false
+	}
+	seq := h.seq
+	for n < len(b) {
+		r, k, ok := parseVolLogRec(b[n:], seed, geo)
+		if !ok || r.prev != seq {
+			for at := n + 1; ; at++ {
+				i := bytes.Index(b[at:], []byte(volLogRecMagic))
+				if i < 0 {
+					return n, true
+				}
+				at += i
+				if x, _, ok := parseVolLogRec(b[at:], seed, geo); ok && x.prev >= seq {
+					return n, false
+				}
+			}
+		}
+		n, seq = n+k, r.seq
+	}
+	return n, true
+}
+
+// protCut is the moment of a generation: the journal's end and the open segments' ends, with the files held open.
+type protCut struct {
+	journal  *os.File
+	end      int64
+	seq      uint64
+	segs     []protCutSeg
+	holdTime time.Duration
+}
+
+type protCutSeg struct {
+	rel  string
+	f    *os.File
+	size int64
+}
+
+func (k *protCut) close() {
+	if k.journal != nil {
+		k.journal.Close()
+	}
+	for _, g := range k.segs {
+		g.f.Close()
+	}
+}
+
+// protectCut takes the cut. Under commitMu no publication unit is between its segment and the journal, so the
+// segments hold no unit past the journal's end.
+func (s *Store) protectCut() (k *protCut, err error) {
+	k = &protCut{}
+	defer func() {
+		if err != nil {
+			k.close()
+			k = nil
+		}
+	}()
+	start := time.Now()
+	s.commitMu.Lock()
+	defer func() {
+		s.commitMu.Unlock()
+		k.holdTime = time.Since(start)
+	}()
+	s.journal.mu.Lock()
+	k.end, k.seq = s.journal.writeOffset, s.journal.nextSeq-1
+	perr := s.journal.poisoned
+	s.journal.mu.Unlock()
+	if perr != nil {
+		return k, perr
+	}
+	if k.journal, err = os.Open(filepath.Join(s.root, "journal", "visibility.log")); err != nil {
+		return k, err
+	}
+	var active string
+	var size int64
+	if s.segs != nil && !s.segs.readOnly {
+		if _, err = s.segs.rotate(func(seq uint64, es []packEntry, n int64) bool {
+			active, size = filepath.Base(segPath(s.root, seq, es[0].v2)), n
+			return false
+		}); err != nil {
+			return k, err
+		}
+	}
+	ents, err := os.ReadDir(filepath.Join(s.root, segDirName))
+	if err != nil && !os.IsNotExist(err) {
+		return k, err
+	}
+	for _, e := range ents {
+		if _, _, ok := parseSegName(e.Name()); !ok {
+			continue
+		}
+		f, err := os.Open(filepath.Join(s.root, segDirName, e.Name()))
+		if os.IsNotExist(err) {
+			continue // sealed just now: its pack is listed later
+		}
+		if err != nil {
+			return k, err
+		}
+		g := protCutSeg{rel: segDirName + "/" + e.Name(), f: f, size: size}
+		k.segs = append(k.segs, g)
+		if e.Name() != active {
+			fi, err := f.Stat()
+			if err != nil {
+				return k, err
+			}
+			k.segs[len(k.segs)-1].size = fi.Size()
+		}
+	}
+	return k, nil
+}
+
+// protectCapture reads everything a generation covers but the packs, in the order the section comment gives.
+func (s *Store) protectCapture(c *protCapture) (*protCut, error) {
+	names, err := os.ReadDir(s.root)
+	if err != nil {
+		return nil, err
+	}
+	known := map[string]bool{}
+	for _, e := range names {
+		name := e.Name()
+		if name == remoteManagedName || name == remoteConfigName {
+			return nil, errProtMetaRemote
+		}
+		why, ok := protMetaClass(name)
+		if !ok {
+			return nil, fmt.Errorf("protect: the store holds %q, which this build does not know how to protect", name)
+		}
+		if why != "" {
+			c.leftOut[name] = why
+		} else {
+			known[name] = true
+		}
+	}
+	s.sealMu.Lock() // the journal's sealed prefix stays where it is
+	defer s.sealMu.Unlock()
+	cut, err := s.protectCut()
+	if err != nil {
+		return nil, err
+	}
+	defer cut.close()
+	c.rep.HoldMicros = cut.holdTime.Microseconds()
+	const raw = "journal/visibility.log"
+	if err := c.prefix(raw, cut.journal, cut.end, false); err != nil {
+		return nil, err
+	}
+	if err := c.walk("journal", func(r string) bool { return r == raw }); err != nil {
+		return nil, err
+	}
+	for _, dir := range []string{"snapshots", snapshotPagesDir} {
+		if err := c.snapshots(dir); err != nil {
+			return nil, err
+		}
+	}
+	for _, dir := range []string{volumesDir, fileTreesDir} {
+		if err := c.roots(dir); err != nil {
+			return nil, err
+		}
+	}
+	for _, g := range cut.segs {
+		if err := c.prefix(g.rel, g.f, g.size, true); err != nil {
+			return nil, err
+		}
+	}
+	if err := c.walk(segDirName, func(r string) bool { _, _, ok := parseSegName(filepath.Base(r)); return ok }); err != nil {
+		return nil, err
+	}
+	// chunks last: every other kind may name them
+	for _, name := range []string{"manifests", "representations", "bodies", "tiers", "packs", "chunks"} {
+		if err := c.walk(name, nil); err != nil {
+			return nil, err
+		}
+	}
+	// A feature is recorded before its first use, so the format read now fits what was read before.
+	for _, name := range []string{tierPolicyFileName, protConfigName, "FORMAT.json"} {
+		if known[name] {
+			if err := c.file(name); err != nil {
+				return nil, err
+			}
+		}
+	}
+	return cut, nil
+}
+
+// protectKeepPacks picks the metadata packs whose pieces the next generation may name again: those with a whole set in
+// the configured shape and at least half in use. Of these the smallest are merged as long as the largest among them is
+// at most twice the others together, so the sizes left grow by a factor and a piece is written again a logarithmic
+// number of times.
+func protectKeepPacks(g *protGeneration, cfg *protectConfig, sets map[string][]*protSet, mp *protPlaces) map[uint64]bool {
+	keep := map[uint64]bool{}
+	if g == nil {
+		return keep
+	}
+	var packs []protGenPack
+	for _, p := range g.Packs {
+		shape := cfg.geom(p.Size)
+		if 2*p.Live >= p.Bytes && slices.ContainsFunc(sets[p.ID], func(ps *protSet) bool { return ps.is(shape) && ps.complete(shape, mp, false) }) {
+			packs = append(packs, p)
+		}
+	}
+	slices.SortFunc(packs, func(a, b protGenPack) int { return cmp.Or(cmp.Compare(a.Size, b.Size), cmp.Compare(a.N, b.N)) })
+	merge, below := 0, int64(0)
+	for i, p := range packs {
+		if i > 0 && p.Size <= 2*below && p.Size < protMetaPackBytes/2 {
+			merge = i + 1
+		}
+		below += p.Size
+	}
+	for _, p := range packs[merge:] {
+		keep[p.N] = true
+	}
+	return keep
+}
+
+// protectMeta brings the domains' generation up to the store. cover lists the packs present now, gives each
+// its set, and counts those that have none. complete tells whether the live closure is whole. fresh writes everything again, for metadata sets that
+// were found damaged. It returns the packs the newest generation pins; known is false when that cannot be told.
+func (s *Store) protectMeta(ctx context.Context, cfg *protectConfig, p *protPlaces, fresh bool, complete func() (bool, error), cover func() (files []packInventoryFile, missing int, err error)) (rep *protMetaReport, pins map[string]bool, known bool, err error) {
+	rep = &protMetaReport{}
+	start := time.Now()
+	defer func() { rep.Micros = time.Since(start).Microseconds() }()
+	mp, err := protMetaPlaces(p, true)
+	if err != nil {
+		return rep, nil, false, err
+	}
+	gens, err := scanProtGens(mp)
+	if err != nil {
+		return rep, nil, false, err
+	}
+	sets, err := scanProtSets(mp)
+	if err != nil {
+		return rep, nil, false, err
+	}
+	old := s.protMeta
+	s.protMeta = nil
+	if g := gens.newest; g != nil && (old == nil || old.gen.Sum != g.Sum) {
+		old = nil
+		if ents, err := protGenTable(g, sets, mp); err == nil {
+			old = &protMetaState{g, ents}
+		}
+	} else if g == nil {
+		old = nil
+	}
+	pinsOf := func(st *protMetaState) map[string]bool {
+		m := map[string]bool{}
+		for i := range st.ents {
+			if st.ents[i].kind == protEntPack {
+				m[handoffPackID(st.ents[i].path)] = true
+			}
+		}
+		return m
+	}
+	describe := func(st *protMetaState) {
+		rep.Seq, rep.Created, rep.MetaPacks = st.gen.Seq, st.gen.Created, len(st.gen.Packs)
+		rep.Files, rep.Bytes = 0, 0
+		for _, k := range st.gen.Kinds {
+			rep.Files, rep.Bytes = rep.Files+k.Files, rep.Bytes+k.Bytes
+		}
+		if len(st.ents) < protMetaKeepRows && len(st.gen.Packs)+int(rep.Bytes/protMetaPiece) < protMetaKeepRows {
+			s.protMeta = st
+		}
+	}
+	// What the previous generation says stays true until the next one is published.
+	stay := func(why string, err error) (*protMetaReport, map[string]bool, bool, error) {
+		rep.Deferred = why
+		if old != nil {
+			describe(old)
+			// A crash can leave the newest root in some domains only. Until it is in all, an older one may be needed.
+			return rep, pinsOf(old), gens.copies == len(mp.all)-1 || len(gens.seqs) <= 1, err
+		}
+		return rep, nil, len(gens.seqs) == 0, err
+	}
+	if len(p.missing) > 0 {
+		return stay("a domain is missing", nil)
+	}
+	var base *protGeneration
+	if old != nil && !fresh {
+		base = old.gen
+	}
+	keep := protectKeepPacks(base, cfg, sets, mp)
+	w := &protPieces{s: s, mp: mp, cfg: cfg, rep: rep, comp: newBlockCompressor(true, 0), have: map[[32]byte]uint64{}, next: 1,
+		buf: make([]byte, protMetaPiece), dirty: map[int]bool{}}
+	defer func() {
+		if w.b != nil {
+			w.b.Abort()
+		}
+	}()
+	c := &protCapture{protPieces: w, ctx: ctx, root: s.root, old: map[string]*protMetaEnt{}, leftOut: map[string]string{}, started: start}
+	if gens.newest != nil {
+		w.next = gens.newest.NextPack
+	}
+	if base != nil {
+		for i := range old.ents {
+			c.old[old.ents[i].path] = &old.ents[i]
+			for _, r := range old.ents[i].rows {
+				if keep[r.pack] {
+					w.have[r.sum] = r.pack
+				}
+			}
+		}
+		for _, t := range base.Table {
+			if sum, err := decodeHexSHA256(t.Sum); err == nil && keep[t.Pack] {
+				w.have[sum] = t.Pack
+			}
+		}
+	}
+	cut, err := s.protectCapture(c)
+	rep.LeftOut = c.leftOut
+	switch {
+	case errors.Is(err, errProtMetaRemote):
+		rep.Unsupported = err.Error()
+		return stay("", nil)
+	case errors.Is(err, errProtMetaMoved):
+		return stay(err.Error(), nil)
+	case err != nil:
+		return stay(err.Error(), err)
+	}
+	fireTestHook(hookProtMetaCaptured)
+	files, missing, err := cover()
+	if err != nil || missing > 0 {
+		return stay(fmt.Sprintf("%d packs have no complete set yet", missing), err)
+	}
+	gen := &protGeneration{Version: protGenVersion, StoreID: s.formatSnapshot().StoreID, Set: cfg.Set, Seq: 1, Created: start.UTC().Format(time.RFC3339Nano),
+		K: cfg.K, M: cfg.M, JournalEnd: cut.end, JournalSeq: cut.seq, Kinds: map[string]protKindCount{}, LeftOut: c.leftOut}
+	for seq := range gens.seqs {
+		gen.Seq = max(gen.Seq, seq+1)
+	}
+	for _, d := range cfg.Domains {
+		gen.Domains = append(gen.Domains, d.ID)
+	}
+	seen := map[string]bool{}
+	for _, f := range files {
+		if remoteBodyAt(f.path) != nil {
+			rep.Unsupported = errProtMetaRemote.Error()
+			return stay("", nil)
+		}
+		rel, err := filepath.Rel(s.root, f.path)
+		if err != nil {
+			return stay(err.Error(), err)
+		}
+		fi, err := os.Stat(f.path)
+		if err != nil {
+			return stay(err.Error(), err)
+		}
+		if seen[f.name] {
+			continue // a second copy in another tier
+		}
+		seen[f.name] = true
+		e := protStatEnt(filepath.ToSlash(rel), fi)
+		e.kind, e.ctime, e.ino = protEntPack, 0, 0
+		c.ents = append(c.ents, e)
+		gen.StorePacks.Files++
+		gen.StorePacks.Bytes += e.size
+	}
+	slices.SortFunc(c.ents, func(a, b protMetaEnt) int { return strings.Compare(a.path, b.path) })
+	for i := range c.ents {
+		e := &c.ents[i]
+		if e.kind != protEntFile {
+			continue
+		}
+		top, _, _ := strings.Cut(e.path, "/")
+		k := gen.Kinds[top]
+		k.Files++
+		for _, r := range e.rows {
+			if r.pack != 0 {
+				k.Bytes += r.n
+			}
+		}
+		gen.Kinds[top] = k
+	}
+	domains := len(mp.all) - 1
+	if base != nil && gens.copies == domains && slices.EqualFunc(c.ents, old.ents, func(a, b protMetaEnt) bool { return a.same(&b) }) &&
+		slices.Equal(gen.Domains, base.Domains) && protMetaWhole(base, cfg, sets, mp) {
+		delete(gens.seqs, base.Seq)
+		rep.Dropped, err = protMetaPrune(base, gens, mp) // what an interrupted pass left
+		rep.NewBytes = 0
+		return stay("", err) // nothing new to say
+	}
+	if ok, err := complete(); err != nil || !ok {
+		return stay("the store's live closure is not complete", err)
+	}
+	was := rep.NewBytes
+	if err := encodeProtTable(c.ents, func(b []byte) error {
+		r, err := w.put(b)
+		gen.Table = append(gen.Table, protGenPiece{hex.EncodeToString(r.sum[:]), r.n, r.pack})
+		return err
+	}); err != nil {
+		return stay(err.Error(), err)
+	}
+	rep.TableBytes = rep.NewBytes - was
+	if err := w.finish(); err != nil {
+		return stay(err.Error(), err)
+	}
+	for i := range w.dirty {
+		if err := syncDir(mp.all[i].dir); err != nil {
+			return stay(err.Error(), err)
+		}
+	}
+	fireTestHook(hookProtMetaEncoded)
+	live, counted := map[uint64]int64{}, map[[32]byte]bool{}
+	for i := range c.ents {
+		for _, r := range c.ents[i].rows {
+			if r.pack != 0 && !counted[r.sum] {
+				counted[r.sum] = true
+				live[r.pack] += r.n
+			}
+		}
+	}
+	for _, t := range gen.Table {
+		live[t.Pack] += t.Bytes
+	}
+	gen.Packs, gen.NextPack = w.packs, w.next
+	if base != nil {
+		gen.Packs = slices.Concat(base.Packs, w.packs)
+	}
+	gen.Packs = slices.DeleteFunc(gen.Packs, func(p protGenPack) bool { return live[p.N] == 0 })
+	for i := range gen.Packs {
+		gen.Packs[i].Live = live[gen.Packs[i].N]
+	}
+	data, err := sealJSON(gen, &gen.Sum)
+	if err == nil {
+		err = gen.validate()
+	}
+	if err != nil {
+		return stay(err.Error(), err)
+	}
+	rep.RootBytes = int64(len(data))
+	for _, d := range mp.all[1:] {
+		if err := writeFileDurable(filepath.Join(d.dir, "tmp"), filepath.Join(d.dir, protGenName(gen.Seq)), data); err != nil {
+			return stay(err.Error(), err)
+		}
+		if err := syncDir(d.dir); err != nil {
+			return stay(err.Error(), err)
+		}
+		fireTestHook(hookProtMetaRoot)
+	}
+	now := &protMetaState{gen, c.ents}
+	rep.Published = true
+	s.protMetaFresh = false
+	describe(now)
+	fireTestHook(hookProtMetaPublished)
+	rep.Dropped, err = protMetaPrune(gen, gens, mp)
+	return rep, pinsOf(now), true, err
+}
+
+// protMetaWhole reports that every metadata pack of g has all columns in the configured shape.
+func protMetaWhole(g *protGeneration, cfg *protectConfig, sets map[string][]*protSet, mp *protPlaces) bool {
+	return !slices.ContainsFunc(g.Packs, func(p protGenPack) bool {
+		shape := cfg.geom(p.Size)
+		return !slices.ContainsFunc(sets[p.ID], func(ps *protSet) bool { return ps.is(shape) && ps.complete(shape, mp, false) })
+	})
+}
+
+// protMetaPrune removes the generations before g, and then the metadata sets g does not name.
+func protMetaPrune(g *protGeneration, gens protGens, mp *protPlaces) (dropped int, err error) {
+	for seq, places := range gens.seqs {
+		for _, i := range places {
+			if err := os.Remove(filepath.Join(mp.all[i].dir, protGenName(seq))); err != nil && !os.IsNotExist(err) {
+				return 0, err
+			}
+		}
+	}
+	for _, d := range mp.all[1:] {
+		if err := syncDir(d.dir); err != nil {
+			return 0, err
+		}
+	}
+	named := map[string]bool{}
+	for _, p := range g.Packs {
+		named[p.ID] = true
+	}
+	sets, err := scanProtSets(mp)
+	if err != nil {
+		return 0, err
+	}
+	for id, all := range sets {
+		if named[id] {
+			continue
+		}
+		dropped++
+		for _, ps := range all {
+			for _, f := range ps.files {
+				if err := os.Remove(filepath.Join(mp.all[f.place].dir, f.name)); err != nil && !os.IsNotExist(err) {
+					return dropped, err
+				}
+			}
+		}
+	}
+	return dropped, nil
+}
+
+// ---- check ----------------------------------------------------------------------------------------------------------
+
+// protMetaCheck is what `protect check` says about the newest generation.
+type protMetaCheck struct {
+	Seq         uint64   `json:"generation"`
+	Created     string   `json:"created,omitempty"`
+	RootCopies  int      `json:"intact_roots"`
+	Damaged     []string `json:"damaged,omitempty"`     // files to be written again
+	Unavailable []string `json:"unavailable,omitempty"` // what a restore could not get now
+}
+
+// protectMetaCheck reads every root and metadata set file, and whether each pinned pack still has a decodable set.
+func protectMetaCheck(p *protPlaces) (*protMetaCheck, error) {
+	mp, err := protMetaPlaces(p, false)
+	if err != nil {
+		return nil, err
+	}
+	gens, err := scanProtGens(mp)
+	if err != nil {
+		return nil, err
+	}
+	c := &protMetaCheck{Damaged: gens.bad}
+	if gens.newest == nil {
+		c.Unavailable = append(c.Unavailable, "no generation has been published")
+		return c, nil
+	}
+	g := gens.newest
+	c.Seq, c.Created, c.RootCopies = g.Seq, g.Created, gens.copies
+	sets, err := scanProtSets(mp)
+	if err != nil {
+		return nil, err
+	}
+	for _, m := range g.Packs {
+		for _, ps := range sets[m.ID] {
+			for _, f := range ps.files {
+				path := filepath.Join(mp.all[f.place].dir, f.name)
+				if err := protFileSound(path, f); err != nil {
+					c.Damaged = append(c.Damaged, path+": "+err.Error())
+				}
+			}
+		}
+	}
+	ents, err := protGenTable(g, sets, mp)
+	if err != nil {
+		c.Unavailable = append(c.Unavailable, err.Error())
+		return c, nil
+	}
+	for _, m := range g.Packs {
+		if r, _, _, err := protSetReadAny(m.ID, sets, mp); err != nil {
+			c.Unavailable = append(c.Unavailable, "metadata pack "+m.ID+": "+err.Error())
+		} else {
+			r.close()
+		}
+	}
+	packs, err := scanProtSets(p)
+	if err != nil {
+		return nil, err
+	}
+	for i := range ents {
+		if id := handoffPackID(ents[i].path); ents[i].kind == protEntPack && !slices.ContainsFunc(packs[id], func(ps *protSet) bool { return ps.decodable(p) }) {
+			c.Unavailable = append(c.Unavailable, "pack "+id+": too few of its columns are there")
+		}
+	}
+	return c, nil
+}
+
+// ---- restore --------------------------------------------------------------------------------------------------------
+
+type protRestoreReport struct {
+	StoreID     string                   `json:"store_id"`
+	Set         string                   `json:"set"`
+	Seq         uint64                   `json:"generation"`
+	Created     string                   `json:"created"`
+	JournalSeq  uint64                   `json:"journal_seq"`
+	Domains     int                      `json:"domains_read"`
+	OfDomains   int                      `json:"of_domains"`
+	Covered     map[string]protKindCount `json:"covered"`
+	Files       int                      `json:"files"`
+	Packs       int                      `json:"packs"`
+	Bytes       int64                    `json:"bytes_written"`
+	HelperBytes int64                    `json:"helper_bytes_read"`
+	Refused     int                      `json:"slices_refused"`
+	LeftOut     map[string]string        `json:"left_out,omitempty"`
+	// Unrecoverable names each part that too few domains hold; nothing is installed then.
+	Unrecoverable []string `json:"unrecoverable,omitempty"`
+	MetaMs        float64  `json:"metadata_ms"`
+	PackMs        float64  `json:"packs_ms"`
+	VerifyMs      float64  `json:"verify_ms"`
+	Ms            float64  `json:"ms"`
+}
+
+var errProtRestore = errors.New("protect restore: the domains do not hold enough to rebuild the store; nothing was written to the destination")
+
+// protRestorePlaces opens the directories of one store's set in the given domains, without any file of the store.
+func protRestorePlaces(domains []string, set string) (*protPlaces, string, error) {
+	found := map[string][]string{} // set -> directories
+	var absent []string
+	for _, d := range domains {
+		base := filepath.Join(d, protDomainSub)
+		ents, err := os.ReadDir(base)
+		if err != nil {
+			absent = append(absent, d+": "+err.Error())
+			continue
+		}
+		for _, e := range ents {
+			if e.IsDir() && isLowerHex(e.Name(), 32) && (set == "" || set == e.Name()) {
+				found[e.Name()] = append(found[e.Name()], filepath.Join(base, e.Name()))
+			}
+		}
+	}
+	if len(found) != 1 {
+		if len(found) == 0 {
+			return nil, "", fmt.Errorf("protect restore: no protection set in these domains (%s)", strings.Join(append(absent, "looked for "+cmp.Or(set, "any")), "; "))
+		}
+		return nil, "", fmt.Errorf("protect restore: the domains hold sets of several stores; choose one with -set: %s", strings.Join(slices.Sorted(maps.Keys(found)), ", "))
+	}
+	for name, dirs := range found {
+		set = name
+		slices.Sort(dirs)
+		p := &protPlaces{all: []protPlace{{local: true}}, missing: absent}
+		for _, dir := range slices.Compact(dirs) {
+			pl := protPlace{dir: dir}
+			// A shared lock keeps the owner's maintenance from retiring what is read. A domain without the file is read as it is.
+			if f, err := os.Open(filepath.Join(dir, protOwnerFile)); err == nil {
+				if err := syscall.Flock(int(f.Fd()), syscall.LOCK_SH|syscall.LOCK_NB); err != nil {
+					f.Close()
+					p.close()
+					return nil, "", fmt.Errorf("protect restore: %s is being written: %w", dir, err)
+				}
+				pl.lock = &storeLock{f: f}
+			}
+			p.all = append(p.all, pl)
+		}
+		return p, set, nil
+	}
+	panic("unreachable")
+}
+
+// protectRestore builds the store of the newest generation in the domains at dest, which must not exist. It works in
+// a directory beside dest and renames it only after the rebuilt store passed the deep verification.
+func protectRestore(ctx context.Context, domains []string, set, dest string) (rep protRestoreReport, vr VerifyResult, err error) {
+	start := time.Now()
+	defer func() { rep.Ms = msSince(start) }()
+	if dest, err = filepath.Abs(dest); err != nil {
+		return rep, vr, err
+	}
+	if _, err := os.Lstat(dest); !os.IsNotExist(err) {
+		return rep, vr, fmt.Errorf("protect restore: %s exists", dest)
+	}
+	p, set, err := protRestorePlaces(domains, set)
+	if err != nil {
+		return rep, vr, err
+	}
+	defer p.close()
+	mp, err := protMetaPlaces(p, false)
+	if err != nil {
+		return rep, vr, err
+	}
+	gens, err := scanProtGens(mp)
+	if err != nil {
+		return rep, vr, err
+	}
+	g := gens.newest
+	if g == nil {
+		return rep, vr, fmt.Errorf("protect restore: set %s has no intact metadata generation: its pack sets can repair a store that still has its own metadata, not replace one (%d damaged roots)", set, len(gens.bad))
+	}
+	rep = protRestoreReport{StoreID: g.StoreID, Set: set, Seq: g.Seq, Created: g.Created, JournalSeq: g.JournalSeq, Domains: len(p.all) - 1,
+		OfDomains: len(g.Domains), Covered: g.Kinds, LeftOut: g.LeftOut}
+	if g.Set != set {
+		return rep, vr, errors.New("protect restore: the generation belongs to another set")
+	}
+	metaSets, err := scanProtSets(mp)
+	if err != nil {
+		return rep, vr, err
+	}
+	packSets, err := scanProtSets(p)
+	if err != nil {
+		return rep, vr, err
+	}
+	ents, err := protGenTable(g, metaSets, mp)
+	if err != nil {
+		rep.Unrecoverable = append(rep.Unrecoverable, "generation table: "+err.Error())
+		return rep, vr, errProtRestore
+	}
+	// Say all that is missing before anything is written.
+	for _, m := range g.Packs {
+		if !slices.ContainsFunc(metaSets[m.ID], func(ps *protSet) bool { return ps.decodable(mp) }) {
+			rep.Unrecoverable = append(rep.Unrecoverable, "metadata pack "+m.ID+": too few of its columns are there")
+		}
+	}
+	for i := range ents {
+		if id := handoffPackID(ents[i].path); ents[i].kind == protEntPack && !slices.ContainsFunc(packSets[id], func(ps *protSet) bool { return ps.decodable(p) }) {
+			rep.Unrecoverable = append(rep.Unrecoverable, "pack "+id+": too few of its columns are there")
+		}
+	}
+	if len(rep.Unrecoverable) > 0 {
+		return rep, vr, errProtRestore
+	}
+	if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
+		return rep, vr, err
+	}
+	stage, err := os.MkdirTemp(filepath.Dir(dest), filepath.Base(dest)+".restoring-")
+	if err != nil {
+		return rep, vr, err
+	}
+	work, err := os.MkdirTemp(filepath.Dir(dest), filepath.Base(dest)+".restoring-tmp-")
+	if err != nil {
+		os.Remove(stage)
+		return rep, vr, err
+	}
+	done := false
+	defer func() {
+		os.RemoveAll(work)
+		if !done {
+			os.RemoveAll(stage)
+		}
+	}()
+	var mu sync.Mutex
+	// rebuild writes the pack id at to, from the first of its sets that gives it back whole.
+	rebuild := func(id string, sets map[string][]*protSet, from *protPlaces, to string) error {
+		var first error
+		for _, ps := range sets[id] {
+			if !ps.decodable(from) {
+				continue
+			}
+			r, err := openProtSet(ps, from, "")
+			if err != nil {
+				first = cmp.Or(first, err)
+				continue
+			}
+			_, err = protWritePack(r, work, nil, func(staged string, _ packInfo, _ []packEntry) error { return os.Rename(staged, to) })
+			mu.Lock()
+			rep.HelperBytes, rep.Refused = rep.HelperBytes+r.read, rep.Refused+r.bad
+			mu.Unlock()
+			r.close()
+			if err == nil {
+				return nil
+			}
+			first = cmp.Or(first, err)
+		}
+		return cmp.Or(first, errors.New("no set gives it back"))
+	}
+	refuse := func(what string, err error) {
+		mu.Lock()
+		rep.Unrecoverable = append(rep.Unrecoverable, what+": "+err.Error())
+		mu.Unlock()
+	}
+	// Metadata: files in their final size, then every piece to each place that names it.
+	type place struct {
+		ent int
+		off int64
+	}
+	want := map[[32]byte][]place{}
+	for i := range ents {
+		e := &ents[i]
+		path := filepath.Join(stage, e.path)
+		if e.kind == protEntDir {
+			if err := os.MkdirAll(path, 0o755); err != nil {
+				return rep, vr, err
+			}
+			continue
+		}
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			return rep, vr, err
+		}
+		if e.kind == protEntPack {
+			continue
+		}
+		if e.covered() != e.size {
+			return rep, vr, fmt.Errorf("%w: %s", errProtTable, e.path)
+		}
+		f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+		if err != nil {
+			return rep, vr, err
+		}
+		if err := errors.Join(f.Truncate(e.size), f.Close()); err != nil {
+			return rep, vr, err
+		}
+		off := int64(0)
+		for _, r := range e.rows {
+			if r.pack != 0 {
+				want[r.sum] = append(want[r.sum], place{i, off})
+			}
+			off += r.n
+		}
+		rep.Files++
+	}
+	phase := time.Now()
+	for _, m := range g.Packs {
+		if err := ctx.Err(); err != nil {
+			return rep, vr, err
+		}
+		path := filepath.Join(work, m.ID)
+		if err := rebuild(m.ID, metaSets, mp, path); err != nil {
+			refuse("metadata pack "+m.ID, err)
+			continue
+		}
+		var werr error
+		_, _, err := verifyPackFileWhile(path, func(e packEntry, b, _ []byte) bool {
+			for _, at := range want[e.sha] {
+				if werr = writeFileAt(filepath.Join(stage, ents[at.ent].path), b, at.off); werr != nil {
+					return false
+				}
+				rep.Bytes += int64(len(b))
+			}
+			delete(want, e.sha)
+			return true
+		})
+		if err = cmp.Or(werr, err); err != nil {
+			return rep, vr, err
+		}
+		os.Remove(path)
+	}
+	if len(want) > 0 && len(rep.Unrecoverable) == 0 {
+		return rep, vr, fmt.Errorf("%w: %d pieces are in no metadata pack", errProtTable, len(want))
+	}
+	rep.MetaMs = msSince(phase)
+	phase = time.Now()
+	var packs []*protMetaEnt
+	for i := range ents {
+		if ents[i].kind == protEntPack {
+			packs = append(packs, &ents[i])
+		}
+	}
+	parallelFor(len(packs), min(4, runtime.GOMAXPROCS(0)), 1, func(i int) {
+		if ctx.Err() != nil {
+			return
+		}
+		e := packs[i]
+		id := handoffPackID(e.path)
+		path := filepath.Join(stage, e.path)
+		if err := rebuild(id, packSets, p, path); err != nil {
+			refuse("pack "+id, err)
+		} else if allocatedSize(path) != e.size {
+			refuse("pack "+id, errors.New("it has another size"))
+		}
+	})
+	if err := ctx.Err(); err != nil {
+		return rep, vr, err
+	}
+	if len(rep.Unrecoverable) > 0 {
+		slices.Sort(rep.Unrecoverable)
+		return rep, vr, errProtRestore
+	}
+	rep.Packs = len(packs)
+	rep.PackMs = msSince(phase)
+	// Attributes, then durability: files, then directories from the leaves up.
+	errs := make([]error, len(ents))
+	parallelFor(len(ents), 16, 16, func(i int) {
+		e := &ents[i]
+		path := filepath.Join(stage, e.path)
+		if e.kind != protEntDir {
+			errs[i] = errors.Join(os.Chmod(path, fs.FileMode(e.mode)|0o600), os.Chtimes(path, time.Unix(0, e.mtime), time.Unix(0, e.mtime)), fsyncPath(path))
+		} else {
+			errs[i] = os.Chmod(path, fs.FileMode(e.mode)|0o700)
+		}
+	})
+	for i := range ents {
+		if ents[i].kind == protEntPack {
+			rep.Bytes += ents[i].size
+		}
+	}
+	if err := errors.Join(errs...); err != nil {
+		return rep, vr, err
+	}
+	if err := filepath.WalkDir(stage, func(path string, d fs.DirEntry, err error) error {
+		if err == nil && d.IsDir() {
+			err = syncDir(path)
+		}
+		return err
+	}); err != nil {
+		return rep, vr, err
+	}
+	fireTestHook("protect-restore-staged")
+	phase = time.Now()
+	s, err := OpenStore(stage)
+	if err != nil {
+		return rep, vr, fmt.Errorf("protect restore: the rebuilt store does not open: %w", err)
+	}
+	vr, err = s.Verify(true)
+	if err = errors.Join(err, s.Close()); err != nil {
+		return rep, vr, err
+	}
+	rep.VerifyMs = msSince(phase)
+	if !vr.OK() {
+		return rep, vr, fmt.Errorf("protect restore: the rebuilt store does not verify (%d issues); nothing was written to the destination", len(vr.Issues))
+	}
+	if err := os.Chmod(stage, 0o755); err != nil {
+		return rep, vr, err
+	}
+	if _, err := os.Lstat(dest); !os.IsNotExist(err) {
+		return rep, vr, fmt.Errorf("protect restore: %s was created meanwhile", dest)
+	}
+	if err := os.Rename(stage, dest); err != nil {
+		return rep, vr, err
+	}
+	done = true
+	return rep, vr, syncDir(filepath.Dir(dest))
+}
+
+func writeFileAt(path string, b []byte, off int64) error {
+	f, err := os.OpenFile(path, os.O_WRONLY, 0)
+	if err != nil {
+		return err
+	}
+	_, err = f.WriteAt(b, off)
+	return errors.Join(err, f.Close())
+}
+
+// ---- status and CLI --------------------------------------------------------------------------------------------------
+
+type protMetaStatus struct {
+	Seq          uint64                   `json:"generation"` // 0: none
+	Created      string                   `json:"created,omitempty"`
+	RootCopies   int                      `json:"intact_roots"`
+	Covered      map[string]protKindCount `json:"covered,omitempty"`
+	StorePacks   protKindCount            `json:"store_packs"`
+	Allocated    int64                    `json:"allocated_bytes"` // in all domains
+	JournalSince int64                    `json:"journal_bytes_since"`
+	LeftOut      map[string]string        `json:"left_out,omitempty"`
+}
+
+func protectMetaStatus(root string, p *protPlaces) (*protMetaStatus, error) {
+	mp, err := protMetaPlaces(p, false)
+	if err != nil {
+		return nil, err
+	}
+	gens, err := scanProtGens(mp)
+	if err != nil {
+		return nil, err
+	}
+	st := &protMetaStatus{}
+	for _, d := range mp.all[1:] {
+		ents, _ := os.ReadDir(d.dir)
+		for _, e := range ents {
+			if !e.IsDir() {
+				st.Allocated += allocatedBytes(filepath.Join(d.dir, e.Name()))
+			}
+		}
+	}
+	if g := gens.newest; g != nil {
+		st.Seq, st.Created, st.RootCopies, st.Covered, st.StorePacks, st.LeftOut = g.Seq, g.Created, gens.copies, g.Kinds, g.StorePacks, g.LeftOut
+		st.JournalSince = max(0, allocatedSize(filepath.Join(root, "journal", "visibility.log"))-g.JournalEnd)
+	}
+	return st, nil
+}
+
+func runProtectRestore(args []string) {
+	flags := flag.NewFlagSet("protect restore", flag.ExitOnError)
+	set := flags.String("set", "", "the store's set, when the domains serve several stores (the names are listed)")
+	var domains packIDList
+	flags.Var(&domains, "domain", "a domain of the lost store (repeatable; all but as many as it had parity columns)")
+	flags.Parse(args)
+	if len(domains) == 0 || flags.NArg() != 1 {
+		log.Fatal("zeros3: protect restore requires -domain DIR (repeated) and a destination directory")
+	}
+	rep, vr, err := protectRestore(context.Background(), domains, *set, flags.Arg(0))
+	enc := json.NewEncoder(os.Stdout)
+	enc.SetIndent("", "  ")
+	if rep.Seq != 0 {
+		enc.Encode(map[string]any{"restore": rep, "deep_verify_ok": err == nil && vr.OK()})
+	}
+	if err != nil {
+		log.Fatalf("zeros3: %v", err)
 	}
 }
 
