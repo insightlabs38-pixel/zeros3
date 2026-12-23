@@ -417,3 +417,5 @@
 - Independent 211 [native exact token digest batching](backlog-resolution/211-exact-producer-token-digest-batching/README.md) accepted: actual source guard13–18% wall and28% allocation improvement, exact token digest and original input unchanged, edge/compiled identity/race/replay pass. 72 accepted independent native patches plus producer library/test hygiene. No cumulative.
 
 - Independent 213 [native zero-only volume digest](backlog-resolution/213-native-zero-only-volume-digest/README.md) accepted: conservative zero-data gate, native verified Extents and exact whole SHA, hole/zero allocation99.6–99.8% down, fragmented69%, repeat timing positive. Ordinary/race/identity/replay pass. 73 accepted independent native patches plus producer library/test hygiene. No cumulative.
+
+- Independent 214 [derived live-graph core table codec](backlog-resolution/214-derived-graph-table-codec/README.md) held: actual native counts/UUID/tier/core reference codec exact, fast restore of table only, full oracle remains required. No persisted liveness or destructive use. 73 accepted unchanged. No cumulative.

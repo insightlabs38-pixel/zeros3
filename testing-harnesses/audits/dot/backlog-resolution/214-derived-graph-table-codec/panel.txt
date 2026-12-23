@@ -1,0 +1,39 @@
+=== RUN   TestBacklogGraph214TableCodec
+=== RUN   TestBacklogGraph214TableCodec/2048/unique
+    zeros3_backlog_graph214_test.go:347: family=unique count=2048 graph_bytes=397376 journal_bytes=223316 seq=2049 journal_sha=77566d5b97bd3d976f5b3a60c7ec847350fc7fe2ea7cfe177d57857e84631c24 fingerprint_wall=188.775µs full_oracle_wall=18.103298ms
+    zeros3_backlog_graph214_test.go:379: family=unique count=2048 table=chunks mode=fixed records=2048 native_table_bytes=126976 wire_bytes=90147 deflate_bytes=69320 encode=386.534µs rebuild=109.305µs
+    zeros3_backlog_graph214_test.go:379: family=unique count=2048 table=chunks mode=compact records=2048 native_table_bytes=126976 wire_bytes=69887 deflate_bytes=69840 encode=358.942µs rebuild=110.898µs
+    zeros3_backlog_graph214_test.go:379: family=unique count=2048 table=chunks mode=columns records=2048 native_table_bytes=126976 wire_bytes=69667 deflate_bytes=66200 encode=330.799µs rebuild=107.342µs
+    zeros3_backlog_graph214_test.go:379: family=unique count=2048 table=manifests mode=fixed records=2048 native_table_bytes=188416 wire_bytes=139299 deflate_bytes=108504 encode=448.677µs rebuild=143.106µs
+    zeros3_backlog_graph214_test.go:379: family=unique count=2048 table=manifests mode=compact records=2048 native_table_bytes=188416 wire_bytes=119047 deflate_bytes=108294 encode=404.35µs rebuild=151.168µs
+    zeros3_backlog_graph214_test.go:379: family=unique count=2048 table=manifests mode=columns records=2048 native_table_bytes=188416 wire_bytes=118819 deflate_bytes=106472 encode=386.954µs rebuild=154.573µs
+=== RUN   TestBacklogGraph214TableCodec/2048/shared
+    zeros3_backlog_graph214_test.go:347: family=shared count=2048 graph_bytes=343360 journal_bytes=225364 seq=2049 journal_sha=3345a665f9451513fcec5d533ca39084977482f6cb89aa86ba18390e1097edd5 fingerprint_wall=204.919µs full_oracle_wall=14.567418ms
+    zeros3_backlog_graph214_test.go:379: family=shared count=2048 table=chunks mode=fixed records=1024 native_table_bytes=72960 wire_bytes=45091 deflate_bytes=34513 encode=183.887µs rebuild=56.165µs
+    zeros3_backlog_graph214_test.go:379: family=shared count=2048 table=chunks mode=compact records=1024 native_table_bytes=72960 wire_bytes=36115 deflate_bytes=34185 encode=168.004µs rebuild=56.565µs
+    zeros3_backlog_graph214_test.go:379: family=shared count=2048 table=chunks mode=columns records=1024 native_table_bytes=72960 wire_bytes=35875 deflate_bytes=33357 encode=265.631µs rebuild=53.551µs
+    zeros3_backlog_graph214_test.go:379: family=shared count=2048 table=manifests mode=fixed records=2048 native_table_bytes=188416 wire_bytes=139299 deflate_bytes=106937 encode=503.69µs rebuild=144.858µs
+    zeros3_backlog_graph214_test.go:379: family=shared count=2048 table=manifests mode=compact records=2048 native_table_bytes=188416 wire_bytes=119049 deflate_bytes=106036 encode=424.401µs rebuild=163.236µs
+    zeros3_backlog_graph214_test.go:379: family=shared count=2048 table=manifests mode=columns records=2048 native_table_bytes=188416 wire_bytes=118819 deflate_bytes=101318 encode=595.199µs rebuild=169.456µs
+=== RUN   TestBacklogGraph214TableCodec/8192/unique
+    zeros3_backlog_graph214_test.go:347: family=unique count=8192 graph_bytes=1425472 journal_bytes=893012 seq=8193 journal_sha=3361b3737dd27a652c760835a551649478bd805c9ef47548a1e37e09f8a39bce fingerprint_wall=1.009784ms full_oracle_wall=86.769491ms
+    zeros3_backlog_graph214_test.go:379: family=unique count=8192 table=chunks mode=fixed records=8192 native_table_bytes=442368 wire_bytes=360483 deflate_bytes=276338 encode=2.178648ms rebuild=475.187µs
+    zeros3_backlog_graph214_test.go:379: family=unique count=8192 table=chunks mode=compact records=8192 native_table_bytes=442368 wire_bytes=278340 deflate_bytes=271341 encode=2.794407ms rebuild=739.817µs
+    zeros3_backlog_graph214_test.go:379: family=unique count=8192 table=chunks mode=columns records=8192 native_table_bytes=442368 wire_bytes=278563 deflate_bytes=263905 encode=2.120711ms rebuild=657.633µs
+    zeros3_backlog_graph214_test.go:379: family=unique count=8192 table=manifests mode=fixed records=8192 native_table_bytes=655360 wire_bytes=557091 deflate_bytes=434535 encode=2.344369ms rebuild=602.98µs
+    zeros3_backlog_graph214_test.go:379: family=unique count=8192 table=manifests mode=compact records=8192 native_table_bytes=655360 wire_bytes=474944 deflate_bytes=432468 encode=3.010034ms rebuild=767.168µs
+    zeros3_backlog_graph214_test.go:379: family=unique count=8192 table=manifests mode=columns records=8192 native_table_bytes=655360 wire_bytes=475171 deflate_bytes=427908 encode=2.721208ms rebuild=738.935µs
+=== RUN   TestBacklogGraph214TableCodec/8192/shared
+    zeros3_backlog_graph214_test.go:347: family=shared count=8192 graph_bytes=1056064 journal_bytes=901204 seq=8193 journal_sha=a6b192ddd41ac866cb8f5a50fe27a135329f685c668fe3633d8bab8d6bfba8b4 fingerprint_wall=1.003374ms full_oracle_wall=75.739288ms
+    zeros3_backlog_graph214_test.go:379: family=shared count=8192 table=chunks mode=fixed records=1024 native_table_bytes=72960 wire_bytes=45091 deflate_bytes=34512 encode=192.601µs rebuild=59.229µs
+    zeros3_backlog_graph214_test.go:379: family=shared count=8192 table=chunks mode=compact records=1024 native_table_bytes=72960 wire_bytes=36115 deflate_bytes=34189 encode=167.202µs rebuild=57.517µs
+    zeros3_backlog_graph214_test.go:379: family=shared count=8192 table=chunks mode=columns records=1024 native_table_bytes=72960 wire_bytes=35875 deflate_bytes=33356 encode=164.819µs rebuild=53.961µs
+    zeros3_backlog_graph214_test.go:379: family=shared count=8192 table=manifests mode=fixed records=8192 native_table_bytes=655360 wire_bytes=557091 deflate_bytes=423237 encode=2.342666ms rebuild=656.22µs
+    zeros3_backlog_graph214_test.go:379: family=shared count=8192 table=manifests mode=compact records=8192 native_table_bytes=655360 wire_bytes=474930 deflate_bytes=417006 encode=2.43088ms rebuild=763.413µs
+    zeros3_backlog_graph214_test.go:379: family=shared count=8192 table=manifests mode=columns records=8192 native_table_bytes=655360 wire_bytes=475171 deflate_bytes=388506 encode=2.674767ms rebuild=689.811µs
+--- PASS: TestBacklogGraph214TableCodec (1.00s)
+    --- PASS: TestBacklogGraph214TableCodec/2048/unique (0.08s)
+    --- PASS: TestBacklogGraph214TableCodec/2048/shared (0.10s)
+    --- PASS: TestBacklogGraph214TableCodec/8192/unique (0.37s)
+    --- PASS: TestBacklogGraph214TableCodec/8192/shared (0.41s)
+PASS
