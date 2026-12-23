@@ -1,0 +1,266 @@
+package main
+
+// DF147 load client: S independent ordered streams, each with up to W appends in flight at explicit
+// consecutive offsets, against a loopback server. Every acknowledged byte is read back and compared.
+// Output: one JSON line. Research harness only.
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"io"
+	"math/rand"
+	"net/http"
+	"os"
+	"sort"
+	"strconv"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
+var (
+	endpoint = flag.String("endpoint", "http://127.0.0.1:9147", "")
+	streams  = flag.Int("streams", 16, "")
+	window   = flag.Int("window", 1, "appends in flight per stream")
+	size     = flag.Int("size", 200, "record bytes")
+	dur      = flag.Duration("dur", 4*time.Second, "")
+	roll     = flag.Int64("roll", 8<<20, "")
+	arm      = flag.String("arm", "append", "append | obj")
+	hot      = flag.Float64("hot", 0, "share of the workers' time that goes to stream 0 (skew): extra window on it")
+	rate     = flag.Float64("rate", 0, "open loop: appends (or PUTs) per second over all streams, Poisson arrivals, latency from the due time")
+	puts     = flag.Int("puts", 0, "extra closed-loop clients PUTting separate objects")
+	putSize  = flag.Int("putsize", 4096, "")
+	linger   = flag.Bool("batch", false, "client batching: records made while one request is out go in the next")
+	corpus   = flag.String("corpus", "", "file whose lines are the records (else synthetic JSON lines)")
+	check    = flag.Bool("check", true, "")
+	cli      = &http.Client{Transport: &http.Transport{MaxIdleConnsPerHost: 4096, MaxConnsPerHost: 4096, DisableCompression: true}, Timeout: 60 * time.Second}
+	sg       = signer{"AKIAZEROS3EXAMPLE01", "zeros3exampleSecretKeyForM1TestingOnly01", "us-east-1"}
+	lines    [][]byte
+	n503     atomic.Int64
+	nFail    atomic.Int64
+)
+
+func do(method, path string, body []byte, hdr ...string) (int, http.Header, []byte) {
+	for try := 0; ; try++ {
+		req, _ := http.NewRequest(method, *endpoint+path, bytes.NewReader(body))
+		for i := 0; i+1 < len(hdr); i += 2 {
+			req.Header.Set(hdr[i], hdr[i+1])
+		}
+		sg.sign(req, body)
+		resp, err := cli.Do(req)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		b, _ := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if resp.StatusCode == 503 && try < 100 {
+			n503.Add(1)
+			time.Sleep(20 * time.Millisecond)
+			continue
+		}
+		return resp.StatusCode, resp.Header, b
+	}
+}
+
+func record(r *rand.Rand) []byte {
+	if lines != nil {
+		return lines[r.Intn(len(lines))]
+	}
+	b := make([]byte, 0, *size+1)
+	b = fmt.Appendf(b, `{"ts":%d,"level":"info","svc":"api-%d","trace":"%016x","msg":"`, time.Now().UnixNano(), r.Intn(20), r.Uint64())
+	for len(b) < *size-3 {
+		b = fmt.Appendf(b, "%x ", r.Uint32())
+	}
+	return append(b[:max(*size-3, 0)], "\"}\n"...)
+}
+
+type lats struct {
+	mu sync.Mutex
+	d  []time.Duration
+}
+
+func (l *lats) add(d []time.Duration) { l.mu.Lock(); l.d = append(l.d, d...); l.mu.Unlock() }
+func (l *lats) pct(p float64) float64 {
+	if len(l.d) == 0 {
+		return 0
+	}
+	sort.Slice(l.d, func(i, j int) bool { return l.d[i] < l.d[j] })
+	return float64(l.d[min(len(l.d)-1, int(p*float64(len(l.d))))].Microseconds()) / 1000
+}
+
+func main() {
+	flag.Parse()
+	if *corpus != "" {
+		b, err := os.ReadFile(*corpus)
+		if err != nil {
+			panic(err)
+		}
+		for _, l := range bytes.SplitAfter(b, []byte("\n")) {
+			if len(l) > 0 {
+				lines = append(lines, l)
+			}
+		}
+	}
+	do("PUT", "/b", nil)
+	var ack, put lats
+	var acks, recs, logical, reqs atomic.Int64
+	stop := time.Now().Add(*dur)
+	var wg sync.WaitGroup
+	type done struct {
+		key string
+		sum [32]byte
+		n   int64
+	}
+	var mu sync.Mutex
+	var objs []done
+	t0 := time.Now()
+	for s := range *streams {
+		wg.Add(1)
+		w := *window
+		if s == 0 && *hot > 0 {
+			w = int(*hot)
+		}
+		go func() {
+			defer wg.Done()
+			r := rand.New(rand.NewSource(int64(s) + 1))
+			var ld []time.Duration
+			var lm sync.Mutex
+			sem := make(chan struct{}, w)
+			due := time.Now()
+			for seg := 0; time.Now().Before(stop); seg++ {
+				key := fmt.Sprintf("s%04d/%06d", s, seg)
+				h := sha256.New()
+				var off int64
+				var in sync.WaitGroup
+				var prev string
+				last := time.Now()
+				for i := 0; off < *roll && time.Now().Before(stop); i++ {
+					sem <- struct{}{}
+					rec := record(r)
+					nrec := 1
+					born := time.Now()
+					if *rate > 0 {
+						due = due.Add(time.Duration(r.ExpFloat64() * float64(*streams) / *rate * 1e9))
+						time.Sleep(time.Until(due))
+						born = due
+					}
+					if *linger { // as many records as the window stands for
+						for ; nrec < w; nrec++ {
+							rec = append(rec[:len(rec):len(rec)], record(r)...)
+						}
+					}
+					_ = last
+					h.Write(rec)
+					at := off
+					off += int64(len(rec))
+					id := fmt.Sprintf("%s-%d", key, i)
+					var after []string
+					if prev != "" {
+						after = []string{"x-zeros3-append-after", prev}
+					}
+					prev = fmt.Sprintf("%d %s", at, id)
+					in.Add(1)
+					send := func() {
+						defer in.Done()
+						var code int
+						var b []byte
+						if *arm == "obj" {
+							code, _, b = do("PUT", fmt.Sprintf("/b/%s-%06d", key, i), rec)
+						} else if w > 1 && !*linger {
+							code, _, b = do("PUT", "/_zeros3/v1/append?bucket=b&key="+key, rec, append([]string{"x-amz-write-offset-bytes", strconv.FormatInt(at, 10), "x-zeros3-append-id", id}, after...)...)
+						} else {
+							code, _, b = do("PUT", "/_zeros3/v1/append?bucket=b&key="+key, rec, "x-amz-write-offset-bytes", strconv.FormatInt(at, 10))
+						}
+						reqs.Add(1)
+						if code != 200 {
+							if nFail.Add(1) < 5 {
+								fmt.Fprintln(os.Stderr, code, string(b))
+							}
+						}
+						d := time.Since(born)
+						lm.Lock()
+						for range nrec {
+							ld = append(ld, d)
+						}
+						lm.Unlock()
+						acks.Add(int64(nrec))
+						logical.Add(int64(len(rec)))
+						<-sem
+					}
+					if w == 1 || *linger {
+						send()
+					} else {
+						go send()
+					}
+				}
+				in.Wait()
+				if *arm != "obj" && off > 0 {
+					var d done
+					d.key, d.n = key, off
+					h.Sum(d.sum[:0])
+					mu.Lock()
+					objs = append(objs, d)
+					mu.Unlock()
+				}
+			}
+			ack.add(ld)
+		}()
+	}
+	for p := range *puts {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			r := rand.New(rand.NewSource(int64(p) + 1e6))
+			b := make([]byte, *putSize)
+			var ld []time.Duration
+			for i := 0; time.Now().Before(stop); i++ {
+				r.Read(b)
+				t := time.Now()
+				if code, _, m := do("PUT", fmt.Sprintf("/b/put%d/%d", p, i), b); code != 200 {
+					nFail.Add(1)
+					fmt.Fprintln(os.Stderr, code, string(m))
+				}
+				ld = append(ld, time.Since(t))
+			}
+			put.add(ld)
+		}()
+	}
+	wg.Wait()
+	wall := time.Since(t0).Seconds()
+	fmt.Println("measured") // the driver samples the server, then lets the check read everything back
+	var nl [1]byte
+	os.Stdin.Read(nl[:])
+	recs.Store(acks.Load())
+	bad, total := 0, int64(0)
+	if *check {
+		var cw sync.WaitGroup
+		var cm sync.Mutex
+		ch := make(chan struct{}, 8)
+		for _, o := range objs {
+			cw.Add(1)
+			ch <- struct{}{}
+			go func() {
+				defer cw.Done()
+				_, _, b := do("GET", "/b/"+o.key, nil)
+				if int64(len(b)) != o.n || sha256.Sum256(b) != o.sum {
+					cm.Lock()
+					bad++
+					cm.Unlock()
+				}
+				atomic.AddInt64(&total, o.n)
+				<-ch
+			}()
+		}
+		cw.Wait()
+	}
+	out := map[string]any{"acks": acks.Load(), "acks_s": float64(acks.Load()) / wall, "reqs": reqs.Load(), "wall": wall, "bytes": logical.Load(),
+		"p50": ack.pct(.5), "p95": ack.pct(.95), "p99": ack.pct(.99), "fail": nFail.Load(), "s503": n503.Load(), "objects": len(objs), "inexact": bad, "checked": total}
+	if *puts > 0 {
+		out["puts_s"], out["put_p50"], out["put_p99"] = float64(len(put.d))/wall, put.pct(.5), put.pct(.99)
+	}
+	json.NewEncoder(os.Stdout).Encode(out)
+}

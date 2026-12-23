@@ -1,0 +1,25 @@
+//go:build df147lab
+
+package main
+
+// Lab only: ZEROS3_LAB_FSYNC_US adds that long to every segment fsync, to stand for a slower device.
+
+import (
+	"os"
+	"strconv"
+	"time"
+)
+
+func init() {
+	if os.Getenv("ZEROS3_LAB_NOGATHER") != "" {
+		gatherMinBarrier = time.Hour
+	}
+	if us, _ := strconv.Atoi(os.Getenv("ZEROS3_LAB_FSYNC_US")); us > 0 {
+		inner := segSync
+		segSync = func(f *os.File) error {
+			err := inner(f)
+			time.Sleep(time.Duration(us) * time.Microsecond)
+			return err
+		}
+	}
+}
