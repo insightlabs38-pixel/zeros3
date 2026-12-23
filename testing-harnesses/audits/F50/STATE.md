@@ -2,7 +2,7 @@
 
 Status: active
 Owner token: 01cec80bf165a55f3f46184ef3dd9543
-Lease: held until 2026-12-23T06:36:27Z (renewed 2026-12-23T05:21:27Z by owner token); renewed every 45-60 min while active.
+Lease: held until 2026-12-23T07:21:30Z (renewed 2026-12-23T06:06:30Z by owner token); renewed every 45-60 min while active.
 Branch: audit/f50-distributed-authority, directory testing-harnesses/audits/F50 only. Branch base 71678f1da (audit base used by F31-F49).
 Engine pin: research/next f668c4923 (DF140-DF143 COMPLETE and INTEGRATED; report-only commit over the tested tree 69051abff,
 engine blob 3d05fc612d4e227357a8d0bd4158ee6c2b34d80a; fast and authority gates pass on 69051abf per DF143 raw/gate.txt).
