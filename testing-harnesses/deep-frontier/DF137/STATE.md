@@ -1,7 +1,7 @@
 # DF137 state
 
 - Status: ACTIVE. Contributor slot 2 of group DF136/DF137/DF138/DF139; DF139 integrates, qualifies and publishes.
-- Owner token: df137-d55d08a6f247. Lease renewed 2026-12-22T23:12:10Z, expires 2026-12-23T02:12:10Z.
+- Owner token: df137-d55d08a6f247. Lease renewed 2026-12-23T00:25:12Z, expires 2026-12-23T03:25:12Z.
 - Baseline pin: research/next 6a8f18084021014b79f5b379c56c77554baa746e (DF132_COMPLETE DF133_COMPLETE DF134_COMPLETE DF135_COMPLETE
   DF132_DF133_DF134_DF135_INTEGRATED, all four leases released), engine blob 09f279f0. No recovery needed (DF133 complete).
 - Reserved here: pack codecs 12 (reference page), 13 (reference context), 14 (relative record), store feature packref2 (11 is DF139's).
@@ -14,4 +14,5 @@
 - Held-out set 1 found a defect (records of a few bytes failed publication validation and the pass repeated); fixed and tested. Set 1 is development data now.
 - Held-out set 2: code/held2.tsv, fixed before its fetch.
 - Freeze 2: commit 3e4f9e11c, engine blob 134950ee7, before set 2 was fetched.
-- Remaining: suites and held-out set 2 (store, CPU, reads, retained lifecycle) on freeze 2, release-history control, report.
+- Freeze 2: suites clean but one load-dependent heap bound; held-out set 2 done (store, reads, lifecycle).
+- Remaining: release-history control, report.

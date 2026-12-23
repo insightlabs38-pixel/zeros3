@@ -1,0 +1,239 @@
+// DF137 lab on the native code: put beside the candidate's zeros3.go and go.mod as native_test.go; LAB=glob of stores.
+// TestFloor: bytes and pages a record by refPageFloor; TestGroup: what a joint rewrite of a store's packs frees; TestWhy: every variant
+// of every pack; TestProfRepack (SRC=store): CPU of a full rewrite.
+package main
+
+import (
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func TestFloor(t *testing.T) {
+	for _, f := range []int{0, 128, 256, 512, 1024, 2048} {
+		refPageFloor = f
+		T, R, C, P, PZ := 0, 0, 0, 0, 0
+		line := ""
+		for _, g := range strings.Split(os.Getenv("LAB"), ",") {
+			roots, _ := filepath.Glob(g)
+			for _, root := range roots {
+				ps, _ := filepath.Glob(root + "/packs/*.pack")
+				ft, fr, fp := 0, 0, 0
+				for _, p := range ps {
+					_, es, err := loadPackFile(p)
+					if err != nil {
+						t.Fatal(err)
+					}
+					fh, _ := os.Open(p)
+					d := fileDictFunc(fh, es)
+					var b []compactCandidate
+					m := map[[32]byte][]byte{}
+					var ord [][]byte
+					for _, e := range es {
+						if isPackDict(e.codec) {
+							continue
+						}
+						z := make([]byte, e.stored)
+						fh.ReadAt(z, int64(e.off))
+						x, err := decodePackPayloadD(e.codec, z, e.logical, e.sha, nil, d, false)
+						if err != nil {
+							t.Fatal(err)
+						}
+						x = append([]byte{}, x...)
+						m[e.sha] = x
+						ord = append(ord, x)
+						b = append(b, compactCandidate{sum: e.sha, size: int64(len(x))})
+					}
+					fh.Close()
+					c := newPackCompressor()
+					r, err := choosePackReference(b, func(s [32]byte) ([]byte, error) { return m[s], nil }, c, nil)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if r == nil {
+						for _, x := range ord {
+							z, _ := c.encode(x)
+							ft += len(z)
+						}
+						continue
+					}
+					for _, z := range r.pages {
+						ft += len(z)
+						PZ += len(z)
+					}
+					ft += len(r.ctxZ)
+					c.ref = r
+					for _, x := range ord {
+						z, co := c.encode(x)
+						ft += len(z)
+						if co == packCodecRel2 && len(x) > 4096 {
+							fr++
+							u := map[int]bool{}
+							for _, q := range c.rel.c {
+								for k := q.off / refPage2Size; k <= (q.off+q.n-1)/refPage2Size; k++ {
+									u[k] = true
+								}
+							}
+							fp += len(u)
+						}
+					}
+				}
+				line += fmt.Sprintf(" %s %d/%.1f", strings.TrimPrefix(filepath.Base(filepath.Dir(root)), "base-")[:6], ft, float64(fp)/float64(max(1, fr)))
+				T += ft
+				R += fr
+				P += fp
+				_ = C
+			}
+		}
+		fmt.Printf("floor %4d total %9d pages/rec %.1f |%s\n", f, T, float64(P)/float64(max(1, R)), line)
+	}
+}
+
+func TestGroup(t *testing.T) {
+	m, _ := filepath.Glob(os.Getenv("LAB"))
+	for _, root := range m {
+		s, err := OpenStoreShared(root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rr, err := s.reachabilityScan(false, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		live := rr.liveSet()
+		st := s.packSnap()
+		var costs []map[uint64]float64
+		var dead, size []int64
+		var fix []bool
+		var all [][]byte
+		us := s.packUsagesLive(live)
+		for _, u := range us {
+			p := st.packs[u.idx]
+			if p.open || u.fullyDead() {
+				continue
+			}
+			k, err := st.sketch(u, .4)
+			if err != nil {
+				t.Fatal(err)
+			}
+			c := map[uint64]float64{}
+			sum := 0.0
+			for _, g := range k.segs {
+				if live.has(k.recs[g.rec]) {
+					c[g.h] += float64(g.cost)
+					sum += float64(g.cost)
+				}
+			}
+			costs = append(costs, c)
+			dead = append(dead, u.Reclaimable)
+			size = append(size, p.size)
+			fix = append(fix, false)
+			fmt.Printf("  pack %2d size %8d live %3.0f%% dead %7d live cost %8.0f\n", len(costs)-1, p.size, u.Utilization*100, u.Reclaimable, sum)
+		}
+		for range []int{0} {
+			fx := make([]bool, len(fix))
+			for i := range fx {
+				fx[i] = true
+			}
+			_, g := repeatGroup(append(costs[:len(costs):len(costs)], map[uint64]float64{}), append(dead[:len(dead):len(dead)], 0), append(size[:len(size):len(size)], 1), append(fx, false))
+			for i := range costs {
+				fmt.Printf(" %d:%.2f(rep %.2f)", i, g[i]/float64(size[i]), (g[i]-float64(dead[i]))/float64(size[i]))
+			}
+		}
+		in, g := repeatGroup(costs, dead, size, fix)
+		fmt.Println("\n  selected", in, g)
+		_ = all
+		s.Close()
+	}
+}
+
+func TestWhy(t *testing.T) {
+	roots, _ := filepath.Glob(os.Getenv("LAB"))
+	for _, root := range roots {
+		ps, _ := filepath.Glob(root + "/packs/*.pack")
+		for _, p := range ps {
+			_, es, _ := loadPackFile(p)
+			fh, _ := os.Open(p)
+			d := fileDictFunc(fh, es)
+			var recs [][]byte
+			var tot int64
+			st := 0
+			for _, e := range es {
+				st += int(e.stored)
+				if isPackDict(e.codec) {
+					continue
+				}
+				z := make([]byte, e.stored)
+				fh.ReadAt(z, int64(e.off))
+				x, err := decodePackPayloadD(e.codec, z, e.logical, e.sha, nil, d, false)
+				if err != nil {
+					t.Fatal(err)
+				}
+				recs = append(recs, append([]byte{}, x...))
+				tot += int64(len(x))
+			}
+			if tot < 128<<10 {
+				continue
+			}
+			c := newPackCompressor()
+			c.static = true
+			al := 0
+			for _, x := range recs {
+				z, _ := c.encode(x)
+				al += len(z)
+			}
+			fmt.Printf("%s recs %d raw %d stored %d alone %d\n", filepath.Base(filepath.Dir(root)), len(recs), tot, st, al)
+			for v, va := range refVariants {
+				tb := refScales[va.table]
+				tb.init(tot)
+				for i, x := range recs {
+					tb.count(tb.cuts(nil, x), i)
+				}
+				tb.restart(v)
+				var ref []byte
+				for _, x := range recs {
+					ref = tb.take(ref, tb.cuts(nil, x), x, v, 8<<20)
+				}
+				if len(ref) < 4096 {
+					fmt.Println("  none")
+					continue
+				}
+				r := newPackRefEnc(ref)
+				pg := 0
+				for o := 0; o < len(ref); o += refPage2Size {
+					pg += len(refBlock(ref[o:min(len(ref), o+refPage2Size)]))
+				}
+				c.ref = r
+				n := 0
+				for _, x := range recs {
+					z, _ := c.encode(x)
+					n += len(z)
+				}
+				c.ref = nil
+				fmt.Printf("  v%d rep %.3f ref %d pages %d recs %d total %d (%.3f)\n", v, float64(tb.rep)/float64(tot), len(ref), pg, n, pg+n, float64(pg+n)/float64(al))
+			}
+		}
+	}
+}
+
+func TestProfRepack(t *testing.T) {
+	src := os.Getenv("SRC")
+	d := t.TempDir()
+	exec.Command("cp", "-r", src+"/.", d).Run()
+	cpu := func() float64 {
+		var u syscall.Rusage
+		syscall.Getrusage(0, &u)
+		return float64(u.Utime.Nano()+u.Stime.Nano()) / 1e9
+	}
+	a, t0 := cpu(), time.Now()
+	r, err := repackStore(d, repackOptions{TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100, Compress: true, Recompress: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	fmt.Printf("repack cpu %.2f wall %.2f written %d\n", cpu()-a, time.Since(t0).Seconds(), r.BytesWritten)
+}
