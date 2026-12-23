@@ -140783,10 +140783,13 @@ func hsBytes(b []byte) func(p []byte, off int64) error {
 // tree of such paths, offered as a whole (searchJoint). The search prices the shared segments once and every read by the pieces it meets.
 
 const (
-	hsPlanMin  = 1 << 20 // smallest content; joint blocks serve smaller ones as well, and their pieces cost no more than a header does
 	hsPlanEdit = 8 << 20 // decoded edits a segment is made for; beyond, there is little to share
 	hsPlanPath = 64      // longest path offered; it restarts from its middle
 )
+
+// hsPlanMin is the smallest content stacks are offered for. Below, a joint block is as cheap to join as an edit is to state, and codes its members
+// together. A variable for tests.
+var hsPlanMin int64 = 8 << 20
 
 // hsPart is a planned or stored segment: its header, its pieces and, if it is not stored, its bytes.
 type hsPart struct {

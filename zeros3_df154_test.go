@@ -165,6 +165,13 @@ func hsMembers(t *testing.T, l *authLab) map[string]*authRecord {
 	return out
 }
 
+// hsSmall lets stacks hold the small contents of these tests.
+func hsSmall(t *testing.T) {
+	old := hsPlanMin
+	hsPlanMin = 1 << 20
+	t.Cleanup(func() { hsPlanMin = old })
+}
+
 func hsPolicy() OptimizePolicy {
 	pol := defaultServeOptimizePolicy()
 	pol.noJoint = true // small contents would share blocks
@@ -200,6 +207,7 @@ func hsRanges(t *testing.T, l *authLab, stage string) {
 // TestDF154StackLifecycle: a history planned into stacks, as it arrives and at once, through the in-memory and the windowed encoder, reads exactly over
 // arrivals, reopen, reclamation, transfer, repair, the loss of versions others are stated over, and the loss of the base.
 func TestDF154StackLifecycle(t *testing.T) {
+	hsSmall(t)
 	for _, c := range []struct {
 		name     string
 		windowed bool
@@ -343,6 +351,7 @@ func hsNamed(t *testing.T, l *authLab, h [32]byte) bool {
 
 // TestDF154StackStable: a second pass changes nothing, and a version that arrives adds its segment without moving a published version.
 func TestDF154StackStable(t *testing.T) {
+	hsSmall(t)
 	const n = 10
 	l := hsArrive(t, 2, n)
 	pol := hsPolicy()
@@ -379,6 +388,7 @@ func TestDF154StackStable(t *testing.T) {
 
 // TestDF154StackDamage: a lost segment fails every read that needs it and verification; a record that disagrees with its envelope is refused.
 func TestDF154StackDamage(t *testing.T) {
+	hsSmall(t)
 	l := hsArrive(t, 3, 8)
 	ms := hsMembers(t, l)
 	var key string
