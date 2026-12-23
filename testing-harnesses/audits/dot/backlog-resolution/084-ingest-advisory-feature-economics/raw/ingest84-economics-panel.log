@@ -1,0 +1,83 @@
+=== RUN   TestBacklogIngest84Economics
+=== RUN   TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packfalse
+=== RUN   TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packfalse/trial0-arm0
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=0 arm=0 pack=false bytes=5574809 chunks=60 ingest_wall=54.22283ms ingest_cpu=76.008ms ingest_alloc=2050352 later_read_wall=74.393388ms later_read_cpu=75.936ms later_logical_read=5574809
+=== RUN   TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packfalse/trial0-arm1
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=0 arm=1 pack=false bytes=5574809 chunks=60 ingest_wall=64.87638ms ingest_cpu=81.631ms ingest_alloc=2734368 later_read_wall=66.73593ms later_read_cpu=68.119ms later_logical_read=5574809
+=== RUN   TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packfalse/trial1-arm1
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=1 arm=1 pack=false bytes=5574809 chunks=60 ingest_wall=57.465461ms ingest_cpu=73.418ms ingest_alloc=2733392 later_read_wall=57.708008ms later_read_cpu=58.825ms later_logical_read=5574809
+=== RUN   TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packfalse/trial1-arm0
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=1 arm=0 pack=false bytes=5574809 chunks=60 ingest_wall=17.265046ms ingest_cpu=27.045ms ingest_alloc=2035616 later_read_wall=45.607494ms later_read_cpu=46.484ms later_logical_read=5574809
+=== RUN   TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packfalse/trial2-arm0
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=2 arm=0 pack=false bytes=5574809 chunks=60 ingest_wall=18.788256ms ingest_cpu=29.082ms ingest_alloc=2041952 later_read_wall=64.855412ms later_read_cpu=67.627ms later_logical_read=5574809
+=== RUN   TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packfalse/trial2-arm1
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=2 arm=1 pack=false bytes=5574809 chunks=60 ingest_wall=46.613914ms ingest_cpu=63.005ms ingest_alloc=2726736 later_read_wall=57.463473ms later_read_cpu=59.392ms later_logical_read=5574809
+=== RUN   TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packtrue
+=== RUN   TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packtrue/trial0-arm0
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=0 arm=0 pack=true bytes=5574809 chunks=60 ingest_wall=19.13301ms ingest_cpu=30.806ms ingest_alloc=4407168 later_read_wall=47.340571ms later_read_cpu=47.95ms later_logical_read=5574809
+=== RUN   TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packtrue/trial0-arm1
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=0 arm=1 pack=true bytes=5574809 chunks=60 ingest_wall=44.36879ms ingest_cpu=61.126ms ingest_alloc=4305352 later_read_wall=46.447466ms later_read_cpu=46.706ms later_logical_read=5574809
+=== RUN   TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packtrue/trial1-arm1
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=1 arm=1 pack=true bytes=5574809 chunks=60 ingest_wall=53.713682ms ingest_cpu=74.539ms ingest_alloc=4308352 later_read_wall=67.979053ms later_read_cpu=69.668ms later_logical_read=5574809
+=== RUN   TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packtrue/trial1-arm0
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=1 arm=0 pack=true bytes=5574809 chunks=60 ingest_wall=18.812051ms ingest_cpu=30.513ms ingest_alloc=4141576 later_read_wall=50.912208ms later_read_cpu=51.242ms later_logical_read=5574809
+=== RUN   TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packtrue/trial2-arm0
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=2 arm=0 pack=true bytes=5574809 chunks=60 ingest_wall=20.532743ms ingest_cpu=33.702ms ingest_alloc=4928712 later_read_wall=45.932445ms later_read_cpu=46.345ms later_logical_read=5574809
+=== RUN   TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packtrue/trial2-arm1
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=2 arm=1 pack=true bytes=5574809 chunks=60 ingest_wall=50.472398ms ingest_cpu=72.438ms ingest_alloc=4571032 later_read_wall=56.139641ms later_read_cpu=59.269ms later_logical_read=5574809
+=== RUN   TestBacklogIngest84Economics/zeros3-packfalse
+=== RUN   TestBacklogIngest84Economics/zeros3-packfalse/trial0-arm0
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=0 arm=0 pack=false bytes=35370624 chunks=403 ingest_wall=101.236874ms ingest_cpu=171.558ms ingest_alloc=4667552 later_read_wall=904.024716ms later_read_cpu=899.722ms later_logical_read=35370624
+=== RUN   TestBacklogIngest84Economics/zeros3-packfalse/trial0-arm1
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=0 arm=1 pack=false bytes=35370624 chunks=403 ingest_wall=299.189995ms ingest_cpu=411.302ms ingest_alloc=4412168 later_read_wall=317.226264ms later_read_cpu=325.393ms later_logical_read=35370624
+=== RUN   TestBacklogIngest84Economics/zeros3-packfalse/trial1-arm1
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=1 arm=1 pack=false bytes=35370624 chunks=403 ingest_wall=287.259799ms ingest_cpu=398.516ms ingest_alloc=4420952 later_read_wall=279.22608ms later_read_cpu=281.838ms later_logical_read=35370624
+=== RUN   TestBacklogIngest84Economics/zeros3-packfalse/trial1-arm0
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=1 arm=0 pack=false bytes=35370624 chunks=403 ingest_wall=98.555926ms ingest_cpu=168.063ms ingest_alloc=4666416 later_read_wall=277.951175ms later_read_cpu=280.972ms later_logical_read=35370624
+=== RUN   TestBacklogIngest84Economics/zeros3-packfalse/trial2-arm0
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=2 arm=0 pack=false bytes=35370624 chunks=403 ingest_wall=409.19803ms ingest_cpu=579.105ms ingest_alloc=3882624 later_read_wall=339.895699ms later_read_cpu=344.169ms later_logical_read=35370624
+=== RUN   TestBacklogIngest84Economics/zeros3-packfalse/trial2-arm1
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=2 arm=1 pack=false bytes=35370624 chunks=403 ingest_wall=289.581704ms ingest_cpu=402.227ms ingest_alloc=4421080 later_read_wall=295.658529ms later_read_cpu=298.224ms later_logical_read=35370624
+=== RUN   TestBacklogIngest84Economics/zeros3-packtrue
+=== RUN   TestBacklogIngest84Economics/zeros3-packtrue/trial0-arm0
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=0 arm=0 pack=true bytes=35370624 chunks=403 ingest_wall=117.753826ms ingest_cpu=194.071ms ingest_alloc=6071416 later_read_wall=267.874089ms later_read_cpu=269.181ms later_logical_read=35370624
+=== RUN   TestBacklogIngest84Economics/zeros3-packtrue/trial0-arm1
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=0 arm=1 pack=true bytes=35370624 chunks=403 ingest_wall=553.536532ms ingest_cpu=699.3ms ingest_alloc=4516672 later_read_wall=672.057817ms later_read_cpu=707.983ms later_logical_read=35370624
+=== RUN   TestBacklogIngest84Economics/zeros3-packtrue/trial1-arm1
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=1 arm=1 pack=true bytes=35370624 chunks=403 ingest_wall=336.179292ms ingest_cpu=472.898ms ingest_alloc=4778928 later_read_wall=313.277705ms later_read_cpu=315.77ms later_logical_read=35370624
+=== RUN   TestBacklogIngest84Economics/zeros3-packtrue/trial1-arm0
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=1 arm=0 pack=true bytes=35370624 chunks=403 ingest_wall=130.173369ms ingest_cpu=220.242ms ingest_alloc=6071112 later_read_wall=338.310929ms later_read_cpu=344.316ms later_logical_read=35370624
+=== RUN   TestBacklogIngest84Economics/zeros3-packtrue/trial2-arm0
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=2 arm=0 pack=true bytes=35370624 chunks=403 ingest_wall=113.217059ms ingest_cpu=198.997ms ingest_alloc=8431296 later_read_wall=799.942707ms later_read_cpu=842.439ms later_logical_read=35370624
+=== RUN   TestBacklogIngest84Economics/zeros3-packtrue/trial2-arm1
+    zeros3_backlog_ingest84_economics_test.go:139: native_paired trial=2 arm=1 pack=true bytes=35370624 chunks=403 ingest_wall=318.89156ms ingest_cpu=455.754ms ingest_alloc=5040976 later_read_wall=281.088603ms later_read_cpu=282.896ms later_logical_read=35370624
+--- PASS: TestBacklogIngest84Economics (10.71s)
+    --- PASS: TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packfalse (0.75s)
+        --- PASS: TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packfalse/trial0-arm0 (0.15s)
+        --- PASS: TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packfalse/trial0-arm1 (0.16s)
+        --- PASS: TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packfalse/trial1-arm1 (0.13s)
+        --- PASS: TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packfalse/trial1-arm0 (0.08s)
+        --- PASS: TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packfalse/trial2-arm0 (0.11s)
+        --- PASS: TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packfalse/trial2-arm1 (0.12s)
+    --- PASS: TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packtrue (0.60s)
+        --- PASS: TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packtrue/trial0-arm0 (0.08s)
+        --- PASS: TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packtrue/trial0-arm1 (0.10s)
+        --- PASS: TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packtrue/trial1-arm1 (0.14s)
+        --- PASS: TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packtrue/trial1-arm0 (0.08s)
+        --- PASS: TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packtrue/trial2-arm0 (0.08s)
+        --- PASS: TestBacklogIngest84Economics/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packtrue/trial2-arm1 (0.12s)
+    --- PASS: TestBacklogIngest84Economics/zeros3-packfalse (4.58s)
+        --- PASS: TestBacklogIngest84Economics/zeros3-packfalse/trial0-arm0 (1.12s)
+        --- PASS: TestBacklogIngest84Economics/zeros3-packfalse/trial0-arm1 (0.69s)
+        --- PASS: TestBacklogIngest84Economics/zeros3-packfalse/trial1-arm1 (0.63s)
+        --- PASS: TestBacklogIngest84Economics/zeros3-packfalse/trial1-arm0 (0.51s)
+        --- PASS: TestBacklogIngest84Economics/zeros3-packfalse/trial2-arm0 (0.94s)
+        --- PASS: TestBacklogIngest84Economics/zeros3-packfalse/trial2-arm1 (0.65s)
+    --- PASS: TestBacklogIngest84Economics/zeros3-packtrue (4.75s)
+        --- PASS: TestBacklogIngest84Economics/zeros3-packtrue/trial0-arm0 (0.44s)
+        --- PASS: TestBacklogIngest84Economics/zeros3-packtrue/trial0-arm1 (1.37s)
+        --- PASS: TestBacklogIngest84Economics/zeros3-packtrue/trial1-arm1 (0.73s)
+        --- PASS: TestBacklogIngest84Economics/zeros3-packtrue/trial1-arm0 (0.54s)
+        --- PASS: TestBacklogIngest84Economics/zeros3-packtrue/trial2-arm0 (1.00s)
+        --- PASS: TestBacklogIngest84Economics/zeros3-packtrue/trial2-arm1 (0.67s)
+PASS

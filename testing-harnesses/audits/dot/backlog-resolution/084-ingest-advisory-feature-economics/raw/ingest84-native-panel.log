@@ -1,0 +1,15 @@
+=== RUN   TestBacklogIngest84Native
+=== RUN   TestBacklogIngest84Native/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packfalse
+    zeros3_backlog_ingest84_native_test.go:102: native pack=false bytes=5574809 chunks=60 ingest_observed=158.762388ms verified_stored_reread=263.46579ms
+=== RUN   TestBacklogIngest84Native/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packtrue
+    zeros3_backlog_ingest84_native_test.go:102: native pack=true bytes=5574809 chunks=60 ingest_observed=157.734612ms verified_stored_reread=68.177466ms
+=== RUN   TestBacklogIngest84Native/zeros3-packfalse
+    zeros3_backlog_ingest84_native_test.go:102: native pack=false bytes=35370624 chunks=403 ingest_observed=752.875063ms verified_stored_reread=299.737326ms
+=== RUN   TestBacklogIngest84Native/zeros3-packtrue
+    zeros3_backlog_ingest84_native_test.go:102: native pack=true bytes=35370624 chunks=403 ingest_observed=1.139384272s verified_stored_reread=300.634662ms
+--- PASS: TestBacklogIngest84Native (3.70s)
+    --- PASS: TestBacklogIngest84Native/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packfalse (0.76s)
+    --- PASS: TestBacklogIngest84Native/410606201f1b97f87b007ecedd0cd6629031b185.go.txt-packtrue (0.25s)
+    --- PASS: TestBacklogIngest84Native/zeros3-packfalse (1.12s)
+    --- PASS: TestBacklogIngest84Native/zeros3-packtrue (1.50s)
+PASS
