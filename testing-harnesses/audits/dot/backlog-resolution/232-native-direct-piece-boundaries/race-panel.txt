@@ -1,0 +1,139 @@
+=== RUN   TestBacklogAuth232PieceBoundaries
+=== RUN   TestBacklogAuth232PieceBoundaries/empty
+    zeros3_backlog_auth232_test.go:140: mode=empty bytes=0 pieces=0 rep=0 candidate=false ops=8192 wall=563.03µs alloc=131072 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=empty bytes=0 pieces=0 rep=0 candidate=true ops=8192 wall=237.779µs alloc=0 mallocs=0
+    zeros3_backlog_auth232_test.go:140: mode=empty bytes=0 pieces=0 rep=1 candidate=true ops=8192 wall=291.62µs alloc=0 mallocs=0
+    zeros3_backlog_auth232_test.go:140: mode=empty bytes=0 pieces=0 rep=1 candidate=false ops=8192 wall=632.244µs alloc=131072 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=empty bytes=0 pieces=0 rep=2 candidate=false ops=8192 wall=524.211µs alloc=131072 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=empty bytes=0 pieces=0 rep=2 candidate=true ops=8192 wall=213.472µs alloc=0 mallocs=0
+    zeros3_backlog_auth232_test.go:140: mode=empty bytes=0 pieces=0 rep=3 candidate=true ops=8192 wall=293.793µs alloc=0 mallocs=0
+    zeros3_backlog_auth232_test.go:140: mode=empty bytes=0 pieces=0 rep=3 candidate=false ops=8192 wall=688.989µs alloc=131072 mallocs=8192
+=== RUN   TestBacklogAuth232PieceBoundaries/raw-one
+    zeros3_backlog_auth232_test.go:140: mode=raw-one bytes=1 pieces=1 rep=0 candidate=false ops=8192 wall=847.85µs alloc=262144 mallocs=16384
+    zeros3_backlog_auth232_test.go:140: mode=raw-one bytes=1 pieces=1 rep=0 candidate=true ops=8192 wall=439.233µs alloc=131072 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=raw-one bytes=1 pieces=1 rep=1 candidate=true ops=8192 wall=657.442µs alloc=131072 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=raw-one bytes=1 pieces=1 rep=1 candidate=false ops=8192 wall=732.476µs alloc=262144 mallocs=16384
+    zeros3_backlog_auth232_test.go:140: mode=raw-one bytes=1 pieces=1 rep=2 candidate=false ops=8192 wall=767.428µs alloc=262144 mallocs=16384
+    zeros3_backlog_auth232_test.go:140: mode=raw-one bytes=1 pieces=1 rep=2 candidate=true ops=8192 wall=516.018µs alloc=131072 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=raw-one bytes=1 pieces=1 rep=3 candidate=true ops=8192 wall=665.184µs alloc=131072 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=raw-one bytes=1 pieces=1 rep=3 candidate=false ops=8192 wall=757.794µs alloc=262144 mallocs=16384
+=== RUN   TestBacklogAuth232PieceBoundaries/raw-left
+    zeros3_backlog_auth232_test.go:140: mode=raw-left bytes=32767 pieces=1 rep=0 candidate=false ops=8192 wall=1.10604ms alloc=262144 mallocs=16384
+    zeros3_backlog_auth232_test.go:140: mode=raw-left bytes=32767 pieces=1 rep=0 candidate=true ops=8192 wall=556.129µs alloc=131072 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=raw-left bytes=32767 pieces=1 rep=1 candidate=true ops=8192 wall=562.379µs alloc=131072 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=raw-left bytes=32767 pieces=1 rep=1 candidate=false ops=8192 wall=973.289µs alloc=262144 mallocs=16384
+    zeros3_backlog_auth232_test.go:140: mode=raw-left bytes=32767 pieces=1 rep=2 candidate=false ops=8192 wall=917.394µs alloc=262144 mallocs=16384
+    zeros3_backlog_auth232_test.go:140: mode=raw-left bytes=32767 pieces=1 rep=2 candidate=true ops=8192 wall=556.43µs alloc=131072 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=raw-left bytes=32767 pieces=1 rep=3 candidate=true ops=8192 wall=565.934µs alloc=131072 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=raw-left bytes=32767 pieces=1 rep=3 candidate=false ops=8192 wall=902.563µs alloc=262144 mallocs=16384
+=== RUN   TestBacklogAuth232PieceBoundaries/raw-equal
+    zeros3_backlog_auth232_test.go:140: mode=raw-equal bytes=32768 pieces=1 rep=0 candidate=false ops=8192 wall=1.141553ms alloc=262144 mallocs=16384
+    zeros3_backlog_auth232_test.go:140: mode=raw-equal bytes=32768 pieces=1 rep=0 candidate=true ops=8192 wall=796.662µs alloc=131072 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=raw-equal bytes=32768 pieces=1 rep=1 candidate=true ops=8192 wall=688.92µs alloc=131072 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=raw-equal bytes=32768 pieces=1 rep=1 candidate=false ops=8192 wall=922.362µs alloc=262144 mallocs=16384
+    zeros3_backlog_auth232_test.go:140: mode=raw-equal bytes=32768 pieces=1 rep=2 candidate=false ops=8192 wall=987.17µs alloc=262144 mallocs=16384
+    zeros3_backlog_auth232_test.go:140: mode=raw-equal bytes=32768 pieces=1 rep=2 candidate=true ops=8192 wall=578.964µs alloc=131072 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=raw-equal bytes=32768 pieces=1 rep=3 candidate=true ops=8192 wall=661.478µs alloc=131072 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=raw-equal bytes=32768 pieces=1 rep=3 candidate=false ops=8192 wall=1.008352ms alloc=262144 mallocs=16384
+=== RUN   TestBacklogAuth232PieceBoundaries/raw-right
+    zeros3_backlog_auth232_test.go:140: mode=raw-right bytes=32769 pieces=2 rep=0 candidate=false ops=8192 wall=1.399382ms alloc=393216 mallocs=24576
+    zeros3_backlog_auth232_test.go:140: mode=raw-right bytes=32769 pieces=2 rep=0 candidate=true ops=8192 wall=619.815µs alloc=131072 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=raw-right bytes=32769 pieces=2 rep=1 candidate=true ops=8192 wall=610.751µs alloc=131072 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=raw-right bytes=32769 pieces=2 rep=1 candidate=false ops=8192 wall=1.257828ms alloc=393216 mallocs=24576
+    zeros3_backlog_auth232_test.go:140: mode=raw-right bytes=32769 pieces=2 rep=2 candidate=false ops=8192 wall=1.277097ms alloc=393216 mallocs=24576
+    zeros3_backlog_auth232_test.go:140: mode=raw-right bytes=32769 pieces=2 rep=2 candidate=true ops=8192 wall=834.129µs alloc=131072 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=raw-right bytes=32769 pieces=2 rep=3 candidate=true ops=8192 wall=671.964µs alloc=131072 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=raw-right bytes=32769 pieces=2 rep=3 candidate=false ops=8192 wall=1.967279ms alloc=393216 mallocs=24576
+=== RUN   TestBacklogAuth232PieceBoundaries/raw-source
+    zeros3_backlog_auth232_test.go:140: mode=raw-source bytes=5513744 pieces=169 rep=0 candidate=false ops=2048 wall=9.389311ms alloc=8421376 mallocs=20480
+    zeros3_backlog_auth232_test.go:140: mode=raw-source bytes=5513744 pieces=169 rep=0 candidate=true ops=2048 wall=2.933417ms alloc=2883584 mallocs=2048
+    zeros3_backlog_auth232_test.go:140: mode=raw-source bytes=5513744 pieces=169 rep=1 candidate=true ops=2048 wall=3.270816ms alloc=2883584 mallocs=2048
+    zeros3_backlog_auth232_test.go:140: mode=raw-source bytes=5513744 pieces=169 rep=1 candidate=false ops=2048 wall=8.5884ms alloc=8421376 mallocs=20480
+    zeros3_backlog_auth232_test.go:140: mode=raw-source bytes=5513744 pieces=169 rep=2 candidate=false ops=2048 wall=7.636184ms alloc=8421376 mallocs=20480
+    zeros3_backlog_auth232_test.go:140: mode=raw-source bytes=5513744 pieces=169 rep=2 candidate=true ops=2048 wall=2.818473ms alloc=2883584 mallocs=2048
+    zeros3_backlog_auth232_test.go:140: mode=raw-source bytes=5513744 pieces=169 rep=3 candidate=true ops=2048 wall=3.373982ms alloc=2883584 mallocs=2048
+    zeros3_backlog_auth232_test.go:140: mode=raw-source bytes=5513744 pieces=169 rep=3 candidate=false ops=2048 wall=8.088928ms alloc=8421376 mallocs=20480
+=== RUN   TestBacklogAuth232PieceBoundaries/raw-gzip
+    zeros3_backlog_auth232_test.go:140: mode=raw-gzip bytes=16777216 pieces=512 rep=0 candidate=false ops=2048 wall=20.250861ms alloc=16809984 mallocs=22528
+    zeros3_backlog_auth232_test.go:140: mode=raw-gzip bytes=16777216 pieces=512 rep=0 candidate=true ops=2048 wall=8.503613ms alloc=8388608 mallocs=2048
+    zeros3_backlog_auth232_test.go:140: mode=raw-gzip bytes=16777216 pieces=512 rep=1 candidate=true ops=2048 wall=9.404794ms alloc=8388608 mallocs=2048
+    zeros3_backlog_auth232_test.go:140: mode=raw-gzip bytes=16777216 pieces=512 rep=1 candidate=false ops=2048 wall=18.855987ms alloc=16809984 mallocs=22528
+    zeros3_backlog_auth232_test.go:140: mode=raw-gzip bytes=16777216 pieces=512 rep=2 candidate=false ops=2048 wall=15.967176ms alloc=16809984 mallocs=22528
+    zeros3_backlog_auth232_test.go:140: mode=raw-gzip bytes=16777216 pieces=512 rep=2 candidate=true ops=2048 wall=9.348849ms alloc=8388608 mallocs=2048
+    zeros3_backlog_auth232_test.go:140: mode=raw-gzip bytes=16777216 pieces=512 rep=3 candidate=true ops=2048 wall=10.621489ms alloc=8388608 mallocs=2048
+    zeros3_backlog_auth232_test.go:140: mode=raw-gzip bytes=16777216 pieces=512 rep=3 candidate=false ops=2048 wall=21.000353ms alloc=16809984 mallocs=22528
+=== RUN   TestBacklogAuth232PieceBoundaries/delta-source-4096
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-4096 bytes=42444 pieces=5 rep=0 candidate=false ops=8192 wall=191.754675ms alloc=104988672 mallocs=172032
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-4096 bytes=42444 pieces=5 rep=0 candidate=true ops=8192 wall=636.239638ms alloc=88080384 mallocs=98304
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-4096 bytes=42444 pieces=5 rep=1 candidate=true ops=8192 wall=154.762038ms alloc=88080384 mallocs=98304
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-4096 bytes=42444 pieces=5 rep=1 candidate=false ops=8192 wall=194.695447ms alloc=104988672 mallocs=172032
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-4096 bytes=42444 pieces=5 rep=2 candidate=false ops=8192 wall=198.654217ms alloc=104988672 mallocs=172032
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-4096 bytes=42444 pieces=5 rep=2 candidate=true ops=8192 wall=173.912247ms alloc=88080384 mallocs=98304
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-4096 bytes=42444 pieces=5 rep=3 candidate=true ops=8192 wall=162.343839ms alloc=88080384 mallocs=98304
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-4096 bytes=42444 pieces=5 rep=3 candidate=false ops=8192 wall=179.145916ms alloc=104988672 mallocs=172032
+=== RUN   TestBacklogAuth232PieceBoundaries/delta-source-65536
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-65536 bytes=36838 pieces=5 rep=0 candidate=false ops=8192 wall=88.146071ms alloc=52559872 mallocs=155648
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-65536 bytes=36838 pieces=5 rep=0 candidate=true ops=8192 wall=67.681ms alloc=44040192 mallocs=90112
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-65536 bytes=36838 pieces=5 rep=1 candidate=true ops=8192 wall=67.162677ms alloc=44040192 mallocs=90112
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-65536 bytes=36838 pieces=5 rep=1 candidate=false ops=8192 wall=92.031208ms alloc=52559872 mallocs=155648
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-65536 bytes=36838 pieces=5 rep=2 candidate=false ops=8192 wall=87.22829ms alloc=52559872 mallocs=155648
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-65536 bytes=36838 pieces=5 rep=2 candidate=true ops=8192 wall=66.470652ms alloc=44040192 mallocs=90112
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-65536 bytes=36838 pieces=5 rep=3 candidate=true ops=8192 wall=66.146088ms alloc=44040192 mallocs=90112
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-65536 bytes=36838 pieces=5 rep=3 candidate=false ops=8192 wall=465.884834ms alloc=52559872 mallocs=155648
+=== RUN   TestBacklogAuth232PieceBoundaries/delta-source-262144
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-262144 bytes=34624 pieces=4 rep=0 candidate=false ops=8192 wall=31.263832ms alloc=13238272 mallocs=114688
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-262144 bytes=34624 pieces=4 rep=0 candidate=true ops=8192 wall=32.509653ms alloc=11010048 mallocs=65536
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-262144 bytes=34624 pieces=4 rep=1 candidate=true ops=8192 wall=28.667665ms alloc=11010048 mallocs=65536
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-262144 bytes=34624 pieces=4 rep=1 candidate=false ops=8192 wall=31.032473ms alloc=13238272 mallocs=114688
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-262144 bytes=34624 pieces=4 rep=2 candidate=false ops=8192 wall=29.655106ms alloc=13238272 mallocs=114688
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-262144 bytes=34624 pieces=4 rep=2 candidate=true ops=8192 wall=21.515711ms alloc=11010048 mallocs=65536
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-262144 bytes=34624 pieces=4 rep=3 candidate=true ops=8192 wall=23.769472ms alloc=11010048 mallocs=65536
+    zeros3_backlog_auth232_test.go:140: mode=delta-source-262144 bytes=34624 pieces=4 rep=3 candidate=false ops=8192 wall=26.624512ms alloc=13238272 mallocs=114688
+=== RUN   TestBacklogAuth232PieceBoundaries/literal-gzip-4096
+    zeros3_backlog_auth232_test.go:140: mode=literal-gzip-4096 bytes=8343760 pieces=257 rep=0 candidate=false ops=2048 wall=17.060207ms alloc=17170432 mallocs=30720
+    zeros3_backlog_auth232_test.go:140: mode=literal-gzip-4096 bytes=8343760 pieces=257 rep=0 candidate=true ops=2048 wall=11.059161ms alloc=12845056 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=literal-gzip-4096 bytes=8343760 pieces=257 rep=1 candidate=true ops=2048 wall=11.738917ms alloc=12845056 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=literal-gzip-4096 bytes=8343760 pieces=257 rep=1 candidate=false ops=2048 wall=17.09555ms alloc=17170432 mallocs=30720
+    zeros3_backlog_auth232_test.go:140: mode=literal-gzip-4096 bytes=8343760 pieces=257 rep=2 candidate=false ops=2048 wall=17.040087ms alloc=17170432 mallocs=30720
+    zeros3_backlog_auth232_test.go:140: mode=literal-gzip-4096 bytes=8343760 pieces=257 rep=2 candidate=true ops=2048 wall=11.822231ms alloc=12845056 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=literal-gzip-4096 bytes=8343760 pieces=257 rep=3 candidate=true ops=2048 wall=11.942874ms alloc=12845056 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=literal-gzip-4096 bytes=8343760 pieces=257 rep=3 candidate=false ops=2048 wall=16.582636ms alloc=17170432 mallocs=30720
+=== RUN   TestBacklogAuth232PieceBoundaries/literal-gzip-65536
+    zeros3_backlog_auth232_test.go:140: mode=literal-gzip-65536 bytes=8343760 pieces=257 rep=0 candidate=false ops=2048 wall=20.521652ms alloc=17170432 mallocs=30720
+    zeros3_backlog_auth232_test.go:140: mode=literal-gzip-65536 bytes=8343760 pieces=257 rep=0 candidate=true ops=2048 wall=12.313163ms alloc=12845056 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=literal-gzip-65536 bytes=8343760 pieces=257 rep=1 candidate=true ops=2048 wall=12.997095ms alloc=12845056 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=literal-gzip-65536 bytes=8343760 pieces=257 rep=1 candidate=false ops=2048 wall=17.183503ms alloc=17170432 mallocs=30720
+    zeros3_backlog_auth232_test.go:140: mode=literal-gzip-65536 bytes=8343760 pieces=257 rep=2 candidate=false ops=2048 wall=16.958263ms alloc=17170432 mallocs=30720
+    zeros3_backlog_auth232_test.go:140: mode=literal-gzip-65536 bytes=8343760 pieces=257 rep=2 candidate=true ops=2048 wall=11.216939ms alloc=12845056 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=literal-gzip-65536 bytes=8343760 pieces=257 rep=3 candidate=true ops=2048 wall=12.354794ms alloc=12845056 mallocs=8192
+    zeros3_backlog_auth232_test.go:140: mode=literal-gzip-65536 bytes=8343760 pieces=257 rep=3 candidate=false ops=2048 wall=15.61133ms alloc=17170432 mallocs=30720
+--- PASS: TestBacklogAuth232PieceBoundaries (7.18s)
+    --- PASS: TestBacklogAuth232PieceBoundaries/empty (0.02s)
+    --- PASS: TestBacklogAuth232PieceBoundaries/raw-one (0.02s)
+    --- PASS: TestBacklogAuth232PieceBoundaries/raw-left (0.01s)
+    --- PASS: TestBacklogAuth232PieceBoundaries/raw-equal (0.01s)
+    --- PASS: TestBacklogAuth232PieceBoundaries/raw-right (0.02s)
+    --- PASS: TestBacklogAuth232PieceBoundaries/raw-source (0.13s)
+    --- PASS: TestBacklogAuth232PieceBoundaries/raw-gzip (0.32s)
+    --- PASS: TestBacklogAuth232PieceBoundaries/delta-source-4096 (1.91s)
+    --- PASS: TestBacklogAuth232PieceBoundaries/delta-source-65536 (1.03s)
+    --- PASS: TestBacklogAuth232PieceBoundaries/delta-source-262144 (0.25s)
+    --- PASS: TestBacklogAuth232PieceBoundaries/literal-gzip-4096 (0.27s)
+    --- PASS: TestBacklogAuth232PieceBoundaries/literal-gzip-65536 (0.25s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_backlog_identity_test.go:148: L: 4269 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: E: 192 declarations, digest 8775707594f3334b, escapes []
+    zeros3_backlog_identity_test.go:148: D: 192 declarations, digest 8775707594f3334b, escapes []
+    zeros3_backlog_identity_test.go:148: R: 86 declarations, digest 548b1393e10f48eb, escapes []
+    zeros3_backlog_identity_test.go:148: N: 4395 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: C: 335 declarations, digest bd3c79fa5996ba58, escapes []
+    zeros3_backlog_identity_test.go:148: F: 5370 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: Z: 530 declarations, digest , escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: J: 373 declarations, digest 9db19c847c8824fc, escapes []
+    zeros3_backlog_identity_test.go:148: H: 79 declarations, digest bd7a5e5204bcda00, escapes []
+    zeros3_backlog_identity_test.go:148: K: 4269 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: P: 784 declarations, digest 518ada3a5f240a44, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_backlog_identity_test.go:148: O: 813 declarations, digest 518ada3a5f240a44, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_backlog_identity_test.go:148: S: 192 declarations, digest 863af8748d8bade3, escapes []
+--- PASS: TestDF45ProducerIdentity (39.40s)
+PASS

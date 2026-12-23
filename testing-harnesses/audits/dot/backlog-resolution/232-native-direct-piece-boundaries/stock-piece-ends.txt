@@ -1,0 +1,26 @@
+func authPieceEnds(blob []byte) []int {
+	var units []int64
+	if h, more, err := xdParseHeader(blob); err == nil && !more && h.total == int64(len(blob)) {
+		units = append(units, h.hdrLen)
+		for _, f := range h.frames {
+			units = append(units, f.plen)
+		}
+	} else {
+		units = []int64{int64(len(blob))}
+	}
+	var ends []int
+	start, end := 0, 0
+	for _, n := range units {
+		if fill := int64(end - start); fill > 0 && (fill+n > xdPieceSize || fill >= authAlignFill) {
+			ends, start = append(ends, end), end
+		}
+		for end += int(n); end-start >= xdPieceSize; start += xdPieceSize {
+			ends = append(ends, start+xdPieceSize)
+		}
+	}
+	if end > start {
+		ends = append(ends, end)
+	}
+	return ends
+}
+
