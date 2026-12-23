@@ -101,6 +101,9 @@ func (l *df143Lab) check(key string, want []byte) {
 	if entry.size != int64(len(want)) || sm.man.ObjectSHA256 != hex.EncodeToString(sum[:]) || entry.etag != hex.EncodeToString(md[:]) {
 		l.t.Fatalf("%s: size/sha/etag mismatch: %d %s %s", key, entry.size, sm.man.ObjectSHA256, entry.etag)
 	}
+	if sm, err = l.srv.store.listWhole(sm); err != nil { // a paged list (DF145) as the flat one
+		l.t.Fatal(err)
+	}
 	cuts := df143Cuts(want)
 	if len(sm.ends) < len(cuts) || !slices.Equal(sm.ends[:len(cuts)], cuts) {
 		l.t.Fatalf("%s: chunks end at %v, want the cuts %v first", key, sm.ends, cuts)

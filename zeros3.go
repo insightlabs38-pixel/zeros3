@@ -2037,7 +2037,8 @@ type ingestResult struct {
 	objSHA256 [32]byte
 	etagMD5   [md5.Size]byte // set only when ingestStream is asked for it
 	partProof *multipartPartProof
-	partState []byte // process-local SHA state, which can contain tail bytes
+	partState []byte        // process-local SHA state, which can contain tail bytes
+	resume    *digestResume // set with etagMD5 when the list is long enough to be paged (section 5a)
 	// finish, when non-nil, completes the chunk publication ingestStream left
 	// running (ingestOptions.overlapFlush): the chunks are NOT durable CAS
 	// content until it returns nil, and every caller must call it exactly
@@ -2597,6 +2598,7 @@ func (s *Store) ingestStream(r io.Reader, withMD5 bool, opt ingestOptions) (inge
 	}
 	if etagSum != nil {
 		etagSum.Sum(res.etagMD5[:0])
+		res.resume = resumeOfIngest(&res, objSum, etagSum)
 	}
 	if ss, ok := sink.(*segSink); ok && opt.overlapFlush && !pubAblate.noOverlap {
 		// Nothing has been written yet: the manifest commit adds its record to
@@ -3052,6 +3054,7 @@ func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions, 
 	}
 	if etagSum != nil {
 		etagSum.Sum(res.etagMD5[:0])
+		res.resume = resumeOfIngest(&res, objSum, etagSum)
 	}
 	return res, nil
 }
@@ -10219,6 +10222,9 @@ type packHandles struct {
 		pack int32
 		f    *packFile
 	}
+	// nodes of paged chunk lists read through the handles (section 5a), at most listScanMemo bytes.
+	nodes     map[[32]byte][]byte
+	nodeBytes int
 }
 
 // packHandleSlots bounds the files one worker keeps open (DF49).
@@ -20844,7 +20850,7 @@ func (s *Store) txnBeforeSeal() error {
 // not written yet; they are written with the root commit's unit. ok is false
 // when the manifest is too large to be a record (the caller publishes as before).
 func (s *Store) prepareDeferred(man manifestV1, ing *ingestResult) (id string, sum [32]byte, recs []segRecord, ok bool, err error) {
-	data, err := s.marshalManifest(man)
+	data, nodes, err := s.encodeManifest(man)
 	if err != nil {
 		return "", sum, nil, false, err
 	}
@@ -20861,7 +20867,7 @@ func (s *Store) prepareDeferred(man manifestV1, ing *ingestResult) (id string, s
 		}
 	}
 	s.mpinManifest(man.ManifestUUID, sum, man.ObjectSHA256)
-	recs = append(recs, segRecord{sum: sum, data: data})
+	recs = append(append(recs, nodes...), segRecord{sum: sum, data: data})
 	return man.ManifestUUID, sum, recs, true, nil
 }
 
@@ -21329,6 +21335,11 @@ type manifestV1 struct {
 	CreatedAt             time.Time    `json:"created_at"`
 	VersionID             string       `json:"version_id"`
 	VerifiedIngest        bool         `json:"verified_ingest,omitempty"`
+
+	// Section 5a. pages, while a paged manifest is decoded or built: Chunks holds only the rows after its tree.
+	// Loaders return the whole list and a nil pages.
+	pages  *manifestPages
+	resume *digestResume // digest states of the object's bytes, when recorded
 }
 
 const (
@@ -21508,6 +21519,9 @@ func decodeBinaryManifestObj(data []byte, refs, text bool, obj *[]byte) (manifes
 	if bytes.HasPrefix(data, []byte(manifestCompactMagic)) {
 		return decodeCompactManifest(data, refs, text, obj)
 	}
+	if isPagedManifest(data) {
+		return manifestV1{}, nil, errPagedManifest // expandManifest reads its nodes
+	}
 	m := manifestV1{ManifestFormatVersion: manifestFormatVersion, CDCFormatVersion: cdcFormatVersion, HashAlgorithm: "sha256"}
 	if len(data) < manifestBinHeader || len(data) > maxManifestBin || string(data[:4]) != manifestBinMagic ||
 		data[4]&^15 != 0 || !allZero(data[5:8]) || binary.LittleEndian.Uint64(data[8:]) > math.MaxInt64 {
@@ -21673,9 +21687,9 @@ var manifestContentTypeIndex = func() map[string]uint64 {
 	return m
 }()
 
-// isBinaryManifest reports whether data is a binary manifest record (ZMF2 or ZMF4); anything else is JSON.
+// isBinaryManifest reports whether data is a binary manifest record (ZMF2, ZMF4 or the paged ZMF5); anything else is JSON.
 func isBinaryManifest(data []byte) bool {
-	return len(data) >= 4 && data[0] == 'Z' && data[1] == 'M' && data[2] == 'F' && (data[3] == '2' || data[3] == '4')
+	return len(data) >= 4 && data[0] == 'Z' && data[1] == 'M' && data[2] == 'F' && (data[3] == '2' || data[3] == '4' || data[3] == '5')
 }
 
 // manifestETagForm returns etag's ZMF4 form, its MD5 and, for a multipart ETag, its part count.
@@ -21958,19 +21972,7 @@ func decodeCompactManifest(data []byte, refs, text bool, obj *[]byte) (manifestV
 			objectSum, kvs)
 	}
 	if refs && flags&zmf4ChunksNil == 0 {
-		m.Chunks = make([]chunkRef, n)
-		var digests strings.Builder // every chunk's hex digest, one allocation sliced per row
-		digests.Grow(n * 2 * sha256.Size)
-		for i := range n {
-			var h [2 * sha256.Size]byte
-			hex.Encode(h[:], rows[i*manifestBinChunk:i*manifestBinChunk+sha256.Size])
-			digests.Write(h[:])
-		}
-		all := digests.String()
-		for i := range n {
-			m.Chunks[i] = chunkRef{SHA256: all[i*2*sha256.Size : (i+1)*2*sha256.Size],
-				Length: int64(binary.LittleEndian.Uint32(rows[i*manifestBinChunk+sha256.Size:]))}
-		}
+		m.Chunks = rowChunkRefs(rows)
 	}
 	return m, rows, nil
 }
@@ -22099,17 +22101,20 @@ func sortedMetadataKV(metadata map[string]string) []metadataKV {
 // detected on replay/read independent of the UUID filename.
 func (s *Store) publishManifest(m manifestV1) (id string, sum [32]byte, err error) {
 	defer s.maintTouch()
-	data, err := s.marshalManifest(m)
+	data, nodes, err := s.encodeManifest(m)
 	if err != nil {
 		return "", sum, err
 	}
 	sum = sha256.Sum256(data)
 	s.mpinManifest(m.ManifestUUID, sum, m.ObjectSHA256)
 	if s.segmentsEnabled() && len(data) <= segInlineManifestMax {
-		if err := s.segs.commit([]segRecord{{sum: sum, data: data}}); err != nil {
+		if err := s.segs.commit(append(nodes, segRecord{sum: sum, data: data})); err != nil {
 			return "", sum, err
 		}
 		return m.ManifestUUID, sum, nil
+	}
+	if err := s.commitListNodes(nodes); err != nil {
+		return "", sum, err
 	}
 	path := filepath.Join(s.root, "manifests", m.ManifestUUID+".json")
 	if err := writeFileDurable(filepath.Join(s.root, "tmp"), path, data); err != nil {
@@ -22130,7 +22135,7 @@ func (s *Store) publishManifestJoined(man manifestV1, ing *ingestResult) (id str
 	if ss := ing.seg; ss != nil {
 		// Small request: chunks and manifest go to the segment in one group commit.
 		ing.seg, ing.finish = nil, nil
-		data, merr := s.marshalManifest(man)
+		data, nodes, merr := s.encodeManifest(man)
 		if merr != nil {
 			ss.Abort()
 			return "", sum, merr
@@ -22147,7 +22152,7 @@ func (s *Store) publishManifestJoined(man manifestV1, ing *ingestResult) (id str
 			return
 		}
 		s.mpinManifest(man.ManifestUUID, sum, man.ObjectSHA256)
-		if cerr := ss.commitWith(segRecord{sum: sum, data: data}); cerr != nil {
+		if cerr := ss.commitWith(append(nodes, segRecord{sum: sum, data: data})...); cerr != nil {
 			return "", sum, fmt.Errorf("manifest publish failed: %w", cerr)
 		}
 		return man.ManifestUUID, sum, nil
@@ -22215,11 +22220,20 @@ func (s *Store) readManifestSHA(id string, sha [32]byte) (manifestV1, []byte, er
 	if err != nil {
 		return manifestV1{}, nil, err
 	}
-	var m manifestV1
-	if err := unmarshalManifest(data, &m); err != nil {
+	m, err := s.wholeManifest(data)
+	if err != nil {
 		return manifestV1{}, nil, fmt.Errorf("manifest %s is corrupt: %w", id, err)
 	}
 	return m, data, nil
+}
+
+// wholeManifest is unmarshalManifest that also reads a paged manifest's nodes.
+func (s *Store) wholeManifest(data []byte) (m manifestV1, err error) {
+	if isPagedManifest(data) {
+		m, _, err = expandManifest(data, true, true, nil, s.listNodeStored(nil), nil)
+		return m, err
+	}
+	return m, unmarshalManifest(data, &m)
 }
 
 // readManifest reads and parses a manifest by UUID. Callers that need
@@ -22231,11 +22245,743 @@ func (s *Store) readManifest(id string) (manifestV1, []byte, error) {
 	if err != nil {
 		return manifestV1{}, nil, err
 	}
-	var m manifestV1
-	if err := unmarshalManifest(data, &m); err != nil {
+	m, err := s.wholeManifest(data)
+	if err != nil {
 		return manifestV1{}, nil, fmt.Errorf("manifest %s is corrupt: %w", id, err)
 	}
 	return m, data, nil
+}
+
+// =============================================================================
+// 5a. Paged chunk lists (DF145)
+//
+// A flat manifest repeats every chunk row of its object, so a root that differs
+// from another in a few chunks (an append, an edited file, a copy) writes the
+// whole list again: 36 bytes per chunk, 300 KB at 512 MiB. A paged manifest
+// (ZMF5) names an immutable tree that holds the leading rows and keeps only
+// the last few rows itself.
+//
+//   - Nodes are ordinary CAS records named by their SHA-256: the CAS stores,
+//     verifies, deduplicates, packs, tiers and offloads them like any chunk.
+//     A leaf holds 36-byte rows, an interior node 48-byte children with the
+//     row and byte counts below them, so an offset is found in O(log n) reads.
+//   - A node ends where a digest in it says so (listNodeCut), as content-defined
+//     chunks do: the tree is a function of its rows alone, an edit changes the
+//     nodes around it and their ancestors, and equal runs of rows are equal
+//     nodes in any object. An append rewrites only the right edge (listAppend),
+//     and gives the tree a build from nothing gives.
+//   - The tree takes rows in groups of listFold, and only final ones: the open
+//     chunk an append may rewrite (section 10a-bis) stays in the root record.
+//     A small append therefore writes one small root and no node.
+//   - The root may carry the SHA-256 and MD5 chaining values after the object's
+//     last whole 64-byte block (digestResume), so an append after a restart
+//     rereads the open chunk and not the object. They are used only when
+//     finishing them reproduces the recorded object digest and ETag.
+//
+// The root is named by the SHA-256 of its record, as every manifest, and names
+// the whole list through its digests. Its nodes belong to it: the reachability
+// scan and the live graph count them with the manifest whether or not an
+// authoritative body serves the object, and one that cannot be read is
+// reference damage, so nothing is deleted. A decoder without a store refuses a
+// ZMF5 record instead of returning part of a list (errPagedManifest).
+//
+// Short lists stay flat (pagedMinRows, pagedMinAppend). Readers, snapshots,
+// history, copies and every maintenance path see the ordinary list. A bundle
+// carries a paged manifest with its nodes (packListImage). The manifestpages
+// feature fences the first ZMF5 record.
+// =============================================================================
+
+const (
+	manifestPagesFeature = "manifestpages"
+	manifestPagedMagic   = "ZMF5"
+	listImageMagic       = "ZMI5"
+	listNodeMagic        = "ZCN1"
+	listNodeHeader       = 8 // magic, level, three zero bytes
+	listChildRow         = 48
+	listNodeMin          = 16  // rows before a node may end
+	listNodeMax          = 256 // rows at which it always ends
+	listNodeCut          = 48  // from listNodeMin on, one digest in this many ends it
+	listMaxLevel         = 7
+	listFold             = 4 // the tree holds a multiple of this many rows
+	listMaxRows          = 1 << 24
+	pagedMinRows         = 512 // a list this long is paged (its flat manifest is 18 KB)
+	pagedMinAppend       = 64  // an appended object's list from this many final rows
+	listWindow           = 256 << 20
+	listCacheBytes       = 16 << 20
+	listScanMemo         = 8 << 20 // nodes one scan worker keeps
+	pagedResume          = 1       // ZMF5 flags: the digest states are present
+)
+
+var errPagedManifest = errors.New("manifest: a paged chunk list needs its store")
+
+// listRef names a tree of chunk rows.
+type listRef struct {
+	sum         [32]byte
+	n           uint32 // bytes of the node record
+	level       uint8  // 0: a leaf
+	rows, bytes int64
+}
+
+// manifestPages is a manifest whose Chunks are only the rows after list.
+type manifestPages struct {
+	list  listRef
+	nodes []segRecord // built here; the store may lack them
+}
+
+// digestResume is what a later append needs to continue the object's digests.
+type digestResume struct {
+	open int // rows after the last final chunk
+	sha  [32]byte
+	md5  [md5.Size]byte
+}
+
+const (
+	sha256StateLen = 4 + 32 + 64 + 8 // crypto/sha256's marshalled state: tag, chaining value, block, length
+	md5StateLen    = 4 + 16 + 64 + 8
+)
+
+// digestResumeOf takes the chaining values out of marshalled digest states (nil when they have another form).
+func digestResumeOf(sha, md []byte, open int) *digestResume {
+	if len(sha) != sha256StateLen || len(md) != md5StateLen || open < 0 {
+		return nil
+	}
+	return &digestResume{open: open, sha: [32]byte(sha[4:]), md5: [md5.Size]byte(md[4:])}
+}
+
+// hashes returns the digests after total bytes that end with rest, the bytes after the last whole block.
+func (r *digestResume) hashes(total int64, rest []byte) (sh, mh hash.Hash, err error) {
+	sh, mh = sha256.New(), md5.New() //nolint:gosec // S3-compatible ETag, not a security use of MD5.
+	if len(rest) != int(total%64) {
+		return nil, nil, errors.New("digest state: wrong residual length")
+	}
+	load := func(h hash.Hash, value []byte, size int) error {
+		st, err := h.(encoding.BinaryMarshaler).MarshalBinary()
+		if err != nil || len(st) != size {
+			return cmp.Or(err, errors.New("digest state: unknown form"))
+		}
+		copy(st[4:], value)
+		copy(st[4+len(value):], rest)
+		binary.BigEndian.PutUint64(st[size-8:], uint64(total))
+		return h.(encoding.BinaryUnmarshaler).UnmarshalBinary(st)
+	}
+	if err := load(sh, r.sha[:], sha256StateLen); err != nil {
+		return nil, nil, err
+	}
+	return sh, mh, load(mh, r.md5[:], md5StateLen)
+}
+
+func (r *listRef) rowSize() int {
+	if r.level == 0 {
+		return manifestBinChunk
+	}
+	return listChildRow
+}
+
+func listChild(row []byte, level uint8) listRef {
+	return listRef{sum: [32]byte(row), n: binary.LittleEndian.Uint32(row[32:]), level: level,
+		rows: int64(binary.LittleEndian.Uint32(row[36:])), bytes: int64(binary.LittleEndian.Uint64(row[40:]))}
+}
+
+func appendListChild(out []byte, r *listRef) []byte {
+	out = binary.LittleEndian.AppendUint32(append(out, r.sum[:]...), r.n)
+	return binary.LittleEndian.AppendUint64(binary.LittleEndian.AppendUint32(out, uint32(r.rows)), uint64(r.bytes))
+}
+
+// check validates what a reference says about its node before the node is read.
+func (r *listRef) check() error {
+	size := (int64(r.n) - listNodeHeader)
+	if r.level > listMaxLevel || size <= 0 || size%int64(r.rowSize()) != 0 || size/int64(r.rowSize()) > listNodeMax ||
+		r.rows < size/int64(r.rowSize()) || r.rows > listMaxRows || r.level == 0 && r.rows != size/manifestBinChunk ||
+		r.bytes < r.rows || r.bytes > r.rows*cdcMaxChunkSize {
+		return errors.New("chunk list: invalid node reference")
+	}
+	return nil
+}
+
+// parseListNode validates the node r names (data already matched to r.sum) against everything r says about it
+// and returns its rows.
+func parseListNode(r *listRef, data []byte) ([]byte, error) {
+	if len(data) != int(r.n) || len(data) < listNodeHeader || string(data[:4]) != listNodeMagic || data[4] != r.level || !allZero(data[5:8]) {
+		return nil, errors.New("chunk list: invalid node header")
+	}
+	if err := r.check(); err != nil {
+		return nil, err
+	}
+	rows := data[listNodeHeader:]
+	var n, total int64
+	for p := rows; len(p) > 0; p = p[r.rowSize():] {
+		if r.level == 0 {
+			length := int64(binary.LittleEndian.Uint32(p[32:]))
+			if length == 0 || length > cdcMaxChunkSize {
+				return nil, errors.New("chunk list: invalid chunk length")
+			}
+			n, total = n+1, total+length
+			continue
+		}
+		c := listChild(p, r.level-1)
+		if err := c.check(); err != nil {
+			return nil, err
+		}
+		n, total = n+c.rows, total+c.bytes // both bounded by check: no overflow
+	}
+	if n != r.rows || total != r.bytes {
+		return nil, errors.New("chunk list: a node disagrees with its reference")
+	}
+	return rows, nil
+}
+
+type listGetter func(r *listRef) ([]byte, error)
+
+// listWalk visits, in order and parents first, the nodes of r that cover a byte of [from, to); at is the logical
+// offset of r's first byte. A node that cannot be used is visited with an error; its siblings are still
+// visited, and the first error is returned at the end.
+func listWalk(r *listRef, at, from, to int64, get listGetter, visit func(r *listRef, data, rows []byte, at int64, err error)) error {
+	data, err := get(r)
+	var rows []byte
+	if err == nil {
+		rows, err = parseListNode(r, data)
+	}
+	visit(r, data, rows, at, err)
+	if err != nil || r.level == 0 {
+		return err
+	}
+	var first error
+	for ; len(rows) > 0 && at < to; rows = rows[listChildRow:] {
+		c := listChild(rows, r.level-1)
+		if at+c.bytes > from {
+			if err := listWalk(&c, at, from, to, get, visit); first == nil {
+				first = err
+			}
+		}
+		at += c.bytes
+	}
+	return first
+}
+
+// listRows returns every row of r.
+func listRows(r *listRef, get listGetter) ([]byte, error) {
+	var out []byte
+	err := listWalk(r, 0, 0, r.bytes, get, func(r *listRef, _, rows []byte, _ int64, err error) {
+		if err == nil && r.level == 0 {
+			out = append(out, rows...)
+		}
+	})
+	return out, err
+}
+
+// listAppend returns the tree of ref's rows (nil: none) followed by add, and the nodes ref does not have. The
+// cost is the right edge of ref plus what add fills.
+func listAppend(ref *listRef, add []byte, get listGetter) (listRef, []segRecord, error) {
+	var edge [listMaxLevel + 1][]byte // the rows of ref's last node of each level
+	var edgeSum [listMaxLevel + 1][32]byte
+	top, held := -1, int64(0)
+	if ref != nil {
+		top, held = int(ref.level), ref.rows
+		for r := *ref; ; r = listChild(edge[r.level][len(edge[r.level])-listChildRow:], r.level-1) {
+			data, err := get(&r)
+			if err != nil {
+				return listRef{}, nil, err
+			}
+			if edge[r.level], err = parseListNode(&r, data); err != nil {
+				return listRef{}, nil, err
+			}
+			edgeSum[r.level] = r.sum
+			if r.level == 0 {
+				break
+			}
+		}
+	}
+	if len(add) == 0 || held+int64(len(add)/manifestBinChunk) > listMaxRows {
+		return listRef{}, nil, errors.New("chunk list: nothing to add, or too long")
+	}
+	var nodes []segRecord
+	for level := 0; level <= listMaxLevel; level++ {
+		size := (&listRef{level: uint8(level)}).rowSize()
+		old := edge[level]
+		if level > 0 && len(old) > 0 { // its last child is the edge below, which add replaces
+			old = old[:len(old)-size]
+		}
+		rows := append(slices.Clip(old), add...)
+		add = nil
+		var last listRef
+		for made := 0; len(rows) > 0; made++ {
+			n, r := 0, listRef{level: uint8(level)}
+			for {
+				row := rows[n*size:]
+				if level == 0 {
+					r.rows, r.bytes = r.rows+1, r.bytes+int64(binary.LittleEndian.Uint32(row[32:]))
+				} else {
+					c := listChild(row, 0)
+					r.rows, r.bytes = r.rows+c.rows, r.bytes+c.bytes
+				}
+				if n++; len(rows) == n*size || n == listNodeMax || n >= listNodeMin && binary.LittleEndian.Uint32(row)%listNodeCut == 0 {
+					break
+				}
+			}
+			data := make([]byte, listNodeHeader, listNodeHeader+n*size)
+			copy(data, listNodeMagic)
+			data[4] = byte(level)
+			data = append(data, rows[:n*size]...)
+			rows = rows[n*size:]
+			r.sum, r.n = sha256.Sum256(data), uint32(len(data))
+			if made > 0 || r.sum != edgeSum[level] {
+				nodes = append(nodes, segRecord{sum: r.sum, data: data})
+			}
+			add, last = appendListChild(add, &r), r
+		}
+		if level >= top && len(add) == listChildRow {
+			return last, nodes, nil
+		}
+	}
+	return listRef{}, nil, errors.New("chunk list: too many levels")
+}
+
+// rowChunkRefs returns validated 36-byte rows as chunk references.
+func rowChunkRefs(rows []byte) []chunkRef {
+	n := len(rows) / manifestBinChunk
+	refs := make([]chunkRef, n)
+	var digests strings.Builder // every chunk's hex digest, one allocation sliced per row
+	digests.Grow(n * 2 * sha256.Size)
+	for i := range n {
+		var h [2 * sha256.Size]byte
+		hex.Encode(h[:], rows[i*manifestBinChunk:i*manifestBinChunk+sha256.Size])
+		digests.Write(h[:])
+	}
+	all := digests.String()
+	for i := range n {
+		refs[i] = chunkRef{SHA256: all[i*2*sha256.Size : (i+1)*2*sha256.Size],
+			Length: int64(binary.LittleEndian.Uint32(rows[i*manifestBinChunk+sha256.Size:]))}
+	}
+	return refs
+}
+
+// The ZMF5 record:
+//
+//	"ZMF5", flags (pagedResume), level of the tree's root node
+//	root node SHA-256 (32), its length (uint32), uvarint rows, uvarint bytes
+//	with pagedResume: uvarint open rows, SHA-256 chaining value (32), MD5 chaining value (16)
+//	a ZMF4 record of the same manifest whose chunks are the rows after the tree
+func encodePagedManifest(m manifestV1) ([]byte, error) {
+	l := &m.pages.list
+	out := append([]byte(manifestPagedMagic), 0, l.level)
+	out = binary.LittleEndian.AppendUint32(append(out, l.sum[:]...), l.n)
+	out = binary.AppendUvarint(binary.AppendUvarint(out, uint64(l.rows)), uint64(l.bytes))
+	if r := m.resume; r != nil && r.open <= len(m.Chunks) {
+		out[4] |= pagedResume
+		out = binary.AppendUvarint(out, uint64(r.open))
+		out = append(append(out, r.sha[:]...), r.md5[:]...)
+	}
+	m.TotalLength -= l.bytes
+	body, err := encodeCompactManifest(m)
+	if err != nil {
+		return nil, err
+	}
+	return append(out, body...), l.check()
+}
+
+func isPagedManifest(data []byte) bool { return bytes.HasPrefix(data, []byte(manifestPagedMagic)) }
+
+// decodePagedManifest decodes a ZMF5 record as decodeCompactManifest does a ZMF4 one: rows (and with refs,
+// Chunks) are only those after the tree m.pages names.
+func decodePagedManifest(data []byte, refs, text bool, obj *[]byte) (m manifestV1, rows []byte, err error) {
+	r := binaryManifestReader{rest: data}
+	head := r.take(6)
+	if head == nil || string(head[:4]) != manifestPagedMagic || head[4]&^pagedResume != 0 {
+		return m, nil, errors.New("manifest paged: invalid header")
+	}
+	p := &manifestPages{list: listRef{level: head[5]}}
+	copy(p.list.sum[:], r.take(32))
+	if b := r.take(4); b != nil {
+		p.list.n = binary.LittleEndian.Uint32(b)
+	}
+	p.list.rows = int64(r.uvarint(listMaxRows))
+	p.list.bytes = int64(r.uvarint(listMaxRows * cdcMaxChunkSize))
+	var resume *digestResume
+	if head[4]&pagedResume != 0 {
+		resume = &digestResume{open: r.count(listMaxRows)}
+		copy(resume.sha[:], r.take(32))
+		copy(resume.md5[:], r.take(md5.Size))
+	}
+	if r.err != nil {
+		return m, nil, r.err
+	}
+	if err := p.list.check(); err != nil {
+		return m, nil, err
+	}
+	m, rows, err = decodeCompactManifest(r.rest, refs, text, obj)
+	if err != nil {
+		return m, nil, err
+	}
+	if resume != nil && resume.open > len(rows)/manifestBinChunk {
+		return m, nil, errors.New("manifest paged: open rows outside the record")
+	}
+	m.pages, m.resume = p, resume
+	m.TotalLength += p.list.bytes
+	return m, rows, nil
+}
+
+// expandManifest is decodeBinaryManifestObj for any binary manifest: a paged one's nodes are read through get,
+// so the result is the ordinary manifest of the whole list. visit, when set, hears about every node.
+func expandManifest(data []byte, refs, text bool, obj *[]byte, get listGetter, visit func(*listRef, []byte, error)) (manifestV1, []byte, error) {
+	if !isPagedManifest(data) {
+		return decodeBinaryManifestObj(data, refs, text, obj)
+	}
+	m, tail, err := decodePagedManifest(data, false, text, obj)
+	if err != nil {
+		return m, nil, err
+	}
+	l := &m.pages.list
+	var rows []byte
+	err = listWalk(l, 0, 0, l.bytes, get, func(r *listRef, data, nodeRows []byte, _ int64, err error) {
+		if visit != nil {
+			visit(r, data, err)
+		}
+		if err == nil && r.level == 0 {
+			rows = append(rows, nodeRows...)
+		}
+	})
+	if err != nil {
+		return m, nil, err
+	}
+	m.pages = nil
+	rows = append(rows, tail...)
+	if refs {
+		m.Chunks = rowChunkRefs(rows)
+	}
+	return m, rows, nil
+}
+
+// listNodeStored returns a getter of verified nodes from storage. h, when not nil, also keeps the nodes read
+// through it, so a scan reads a node that several of its manifests share about once.
+func (s *Store) listNodeStored(h *packHandles) listGetter {
+	return func(r *listRef) ([]byte, error) {
+		if h == nil {
+			return s.casRead(r.sum)
+		}
+		if data := h.nodes[r.sum]; data != nil {
+			return data, nil
+		}
+		data, err := s.casReadH(r.sum, nil, h)
+		if err != nil {
+			return nil, err
+		}
+		if h.scratch {
+			data = bytes.Clone(data)
+		}
+		if h.nodes == nil || h.nodeBytes+len(data) > listScanMemo {
+			h.nodes, h.nodeBytes = map[[32]byte][]byte{}, 0
+		}
+		h.nodes[r.sum] = data
+		h.nodeBytes += len(data)
+		return data, nil
+	}
+}
+
+// listNodeServed is listNodeStored for the serving path, through the bounded node cache.
+func (s *Store) listNodeServed(r *listRef) ([]byte, error) {
+	sh := &s.lists[r.sum[0]&(listCacheShards-1)]
+	sh.mu.RLock()
+	e, gen := sh.getLocked(r.sum), sh.gen
+	sh.mu.RUnlock()
+	if e != nil && !e.expired() {
+		return e.val, nil
+	}
+	h := &packHandles{fds: &s.fds}
+	data, err := s.casReadH(r.sum, nil, h)
+	h.close()
+	if err != nil {
+		return nil, err
+	}
+	sh.mu.Lock()
+	sh.insertLocked(r.sum, data, int64(len(data))+192, gen)
+	sh.mu.Unlock()
+	return data, nil
+}
+
+const listCacheShards = 4
+
+// listCache holds verified nodes for reads and appends (section 5b's clock cache, keyed by content).
+type listCache [listCacheShards]clockShard[[]byte]
+
+func (c *listCache) purge() {
+	for i := range c {
+		c[i].mu.Lock()
+		c[i].purgeLocked()
+		c[i].mu.Unlock()
+	}
+}
+
+// listView returns a flat manifest of the rows that cover bytes [from, to) of sm (sm itself when it is flat).
+func (s *Store) listView(sm *servedManifest, from, to int64) (*servedManifest, error) {
+	if sm.list == nil {
+		return sm, nil
+	}
+	v := &servedManifest{man: sm.man, sha: sm.sha, base: sm.base, sums: sm.sums, ends: sm.ends}
+	if from >= sm.base {
+		return v, nil
+	}
+	v.base, v.sums, v.ends = -1, nil, nil
+	err := listWalk(sm.list, 0, from, to, s.listNodeServed, func(r *listRef, _, rows []byte, at int64, err error) {
+		if err != nil || r.level != 0 {
+			return
+		}
+		for ; len(rows) > 0 && at < to; rows = rows[manifestBinChunk:] {
+			end := at + int64(binary.LittleEndian.Uint32(rows[32:]))
+			if end > from {
+				if v.base < 0 {
+					v.base = at
+				}
+				v.sums, v.ends = append(v.sums, rows[:32]...), append(v.ends, end)
+			}
+			at = end
+		}
+	})
+	if err != nil {
+		return nil, manifestUnavailable(fmt.Errorf("manifest %s: %w", sm.man.ManifestUUID, err))
+	}
+	if to > sm.base {
+		v.sums, v.ends = append(v.sums, sm.sums...), append(v.ends, sm.ends...)
+	}
+	return v, nil
+}
+
+// listWhole is sm with its whole list.
+func (s *Store) listWhole(sm *servedManifest) (*servedManifest, error) {
+	return s.listView(sm, 0, sm.man.TotalLength)
+}
+
+// listReader reads a long range of a paged manifest a window of its list at a time.
+type listReader struct {
+	open  func(rng byteRange) (objectReader, int64) // reads the start of rng; the second result is where it ends
+	rng   byteRange
+	rd    objectReader
+	until int64
+}
+
+func (r *listReader) next() ([]byte, error) {
+	for {
+		if r.rd == nil {
+			if r.rng.start > r.rng.end {
+				return nil, io.EOF
+			}
+			r.rd, r.until = r.open(r.rng)
+		}
+		data, err := r.rd.next()
+		if err != io.EOF {
+			return data, err
+		}
+		r.rd.close()
+		r.rd, r.rng.start = nil, r.until
+		if len(data) > 0 {
+			return data, nil
+		}
+	}
+}
+
+func (r *listReader) close() {
+	if r.rd != nil {
+		r.rd.close()
+		r.rd = nil
+	}
+	r.rng.start = r.rng.end + 1
+}
+
+// pageManifest moves the final leading rows of m into a tree when m's list is long enough for one, or extends
+// the tree m already has. What cannot be paged is returned as it is.
+func (s *Store) pageManifest(m manifestV1) manifestV1 {
+	open, held := 1, int64(0) // the last row of a list may be an open chunk
+	if m.resume != nil {
+		open = m.resume.open
+	}
+	var ref *listRef
+	if m.pages != nil {
+		ref, held = &m.pages.list, m.pages.list.rows
+	}
+	final := held + int64(len(m.Chunks)-open)
+	if ref == nil && (!s.writeManifestPages || !s.segmentsEnabled() || len(m.Chunks) < pagedMinRows && (m.resume == nil || final < pagedMinAppend)) {
+		return m
+	}
+	fold := int(final - final%listFold - held)
+	if fold <= 0 {
+		return m
+	}
+	rows := make([]byte, 0, fold*manifestBinChunk)
+	for _, c := range m.Chunks[:fold] {
+		sum, err := decodeHexSHA256(c.SHA256)
+		if err != nil || c.Length < 1 || c.Length > cdcMaxChunkSize {
+			return m
+		}
+		rows = binary.LittleEndian.AppendUint32(append(rows, sum[:]...), uint32(c.Length))
+	}
+	list, nodes, err := listAppend(ref, rows, s.listNodeServed)
+	if err != nil {
+		return m
+	}
+	if m.pages != nil {
+		nodes = append(slices.Clip(m.pages.nodes), nodes...)
+	}
+	m.pages, m.Chunks = &manifestPages{list: list, nodes: nodes}, m.Chunks[fold:]
+	return m
+}
+
+// encodeManifest is marshalManifest for a manifest about to be published: a long list is paged. It returns the
+// nodes the store lacks, pinned; they must be durable no later than the manifest.
+func (s *Store) encodeManifest(m manifestV1) ([]byte, []segRecord, error) {
+	paged := s.pageManifest(m)
+	if paged.pages == nil {
+		data, err := s.marshalManifest(m)
+		return data, nil, err
+	}
+	data, err := encodePagedManifest(paged)
+	if err != nil {
+		if m.pages != nil {
+			return nil, nil, err
+		}
+		data, err = s.marshalManifest(m) // it decides about what ZMF4 cannot hold
+		return data, nil, err
+	}
+	if err := s.ensureFeature(manifestPagesFeature); err != nil {
+		return nil, nil, err
+	}
+	var nodes []segRecord
+	size, seen := 0, map[[32]byte]bool{}
+	for _, r := range paged.pages.nodes {
+		if !seen[r.sum] && !s.knownPresent(r.sum, len(r.data)) {
+			seen[r.sum] = true
+			nodes = append(nodes, r)
+			size += len(r.data)
+		}
+	}
+	if size > segInlineManifestMax || !s.segmentsEnabled() { // too much for a request's own batch
+		return data, nil, s.commitListNodes(nodes)
+	}
+	return data, nodes, nil
+}
+
+// commitListNodes makes nodes durable; until a root names them they are garbage.
+func (s *Store) commitListNodes(nodes []segRecord) error {
+	for len(nodes) > 0 {
+		n, size := 0, 0
+		for n < len(nodes) && size < segSinkMaxBytes {
+			size += len(nodes[n].data)
+			n++
+		}
+		if s.segmentsEnabled() {
+			if err := s.segs.commit(nodes[:n]); err != nil {
+				return err
+			}
+		} else {
+			b := s.newCASBatch()
+			for _, r := range nodes[:n] {
+				if _, err := b.add(r.sum, r.data); err != nil {
+					b.Abort()
+					return err
+				}
+			}
+			if err := b.Flush(); err != nil {
+				return err
+			}
+		}
+		nodes = nodes[n:]
+	}
+	return nil
+}
+
+// packListImage is a paged manifest with every node of its tree, for a reader that does not have the store:
+// "ZMI5", uvarint length and root record, then uvarint length and bytes of each distinct node where a
+// parents-first walk first meets it. data is the root record (another manifest is its own image).
+func packListImage(data []byte, get listGetter) ([]byte, error) {
+	if !isPagedManifest(data) {
+		return data, nil
+	}
+	m, _, err := decodePagedManifest(data, false, false, nil)
+	if err != nil {
+		return nil, err
+	}
+	out := append(binary.AppendUvarint([]byte(listImageMagic), uint64(len(data))), data...)
+	seen := map[[32]byte]bool{}
+	l := &m.pages.list
+	err = listWalk(l, 0, 0, l.bytes, get, func(r *listRef, node, _ []byte, _ int64, err error) {
+		if err == nil && !seen[r.sum] {
+			seen[r.sum] = true
+			out = append(binary.AppendUvarint(out, uint64(len(node))), node...)
+		}
+	})
+	return out, err
+}
+
+// openListImage takes an image apart: the manifest record and its nodes, each matched to the digest that names
+// it. It accepts only what packListImage writes. Data that is not an image is returned as the record.
+func openListImage(data []byte) ([]byte, []segRecord, error) {
+	if isPagedManifest(data) {
+		return nil, nil, errPagedManifest
+	}
+	if !bytes.HasPrefix(data, []byte(listImageMagic)) {
+		return data, nil, nil
+	}
+	r := binaryManifestReader{rest: data[len(listImageMagic):]}
+	root := r.take(r.count(len(r.rest)))
+	if r.err != nil {
+		return nil, nil, r.err
+	}
+	m, _, err := decodePagedManifest(root, false, false, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	var nodes []segRecord
+	have := map[[32]byte][]byte{}
+	l := &m.pages.list
+	err = listWalk(l, 0, 0, l.bytes, func(ref *listRef) ([]byte, error) {
+		if node := have[ref.sum]; node != nil {
+			return node, nil
+		}
+		node := r.take(r.count(listNodeHeader + listNodeMax*listChildRow))
+		if r.err != nil {
+			return nil, r.err
+		}
+		if sha256.Sum256(node) != ref.sum {
+			return nil, errors.New("chunk list: a node does not match its digest")
+		}
+		have[ref.sum] = node
+		nodes = append(nodes, segRecord{sum: ref.sum, data: node})
+		return node, nil
+	}, func(*listRef, []byte, []byte, int64, error) {})
+	if err == nil && len(r.rest) != 0 {
+		err = errors.New("chunk list: data after the last node")
+	}
+	return root, nodes, err
+}
+
+// listNodesFrom reads nodes from an opened image.
+func listNodesFrom(nodes []segRecord) listGetter {
+	m := make(map[[32]byte][]byte, len(nodes))
+	for _, n := range nodes {
+		m[n.sum] = n.data
+	}
+	return func(r *listRef) ([]byte, error) {
+		if data := m[r.sum]; data != nil {
+			return data, nil
+		}
+		return nil, fs.ErrNotExist
+	}
+}
+
+// resumeOfIngest is the digest state after an ingested object whose list will be paged.
+func resumeOfIngest(res *ingestResult, objSum, etagSum hash.Hash) *digestResume {
+	if len(res.chunks) < pagedMinRows {
+		return nil
+	}
+	sh, ok1 := objSum.(encoding.BinaryMarshaler)
+	mh, ok2 := etagSum.(encoding.BinaryMarshaler)
+	if !ok1 || !ok2 {
+		return nil
+	}
+	a, err1 := sh.MarshalBinary()
+	b, err2 := mh.MarshalBinary()
+	if err1 != nil || err2 != nil {
+		return nil
+	}
+	return digestResumeOf(a, b, 1) // the last chunk ended with the object, perhaps not at a cut
 }
 
 // =============================================================================
@@ -22282,6 +23028,10 @@ type servedManifest struct {
 	sums []byte     // 32 bytes per chunk, in manifest order
 	ends []int64    // ends[i] is the logical offset one past chunk i; ends[len-1] == man.TotalLength
 	cost int64      // bytes charged to the cache
+	// A paged manifest (section 5a) keeps its first rows, which cover base bytes, in the tree list: sums and
+	// ends are the rows after them, and what needs another row takes a listView first. A view has base alone.
+	list *listRef
+	base int64
 }
 
 func (m *servedManifest) chunkCount() int { return len(m.ends) }
@@ -22294,7 +23044,7 @@ func (m *servedManifest) sum(i int) (out [32]byte) {
 // start is the logical offset of chunk i's first byte (the total length for i == chunkCount).
 func (m *servedManifest) start(i int) int64 {
 	if i == 0 {
-		return 0
+		return m.base
 	}
 	return m.ends[i-1]
 }
@@ -22343,7 +23093,11 @@ func (m *servedManifest) charge() {
 func newServedManifest(man manifestV1, sha [32]byte) (*servedManifest, error) {
 	n := len(man.Chunks)
 	sm := &servedManifest{sha: sha, sums: make([]byte, 0, 32*n), ends: make([]int64, 0, n)}
-	var total int64
+	if man.pages != nil {
+		list := man.pages.list // not man.pages, which can hold node bytes
+		sm.list, sm.base = &list, list.bytes
+	}
+	total := sm.base
 	for _, c := range man.Chunks {
 		d, err := decodeHexSHA256(c.SHA256)
 		if err != nil {
@@ -22355,14 +23109,14 @@ func newServedManifest(man manifestV1, sha [32]byte) (*servedManifest, error) {
 		total += c.Length
 		sm.sums, sm.ends = append(sm.sums, d[:]...), append(sm.ends, total)
 	}
-	man.Chunks = nil
+	man.Chunks, man.pages = nil, nil
 	sm.man = man
 	return sm, sm.check()
 }
 
 // check validates what every consumer of the index relies on.
 func (m *servedManifest) check() error {
-	var total int64
+	total := m.base
 	if n := len(m.ends); n > 0 {
 		total = m.ends[n-1]
 	}
@@ -22486,13 +23240,20 @@ func scanCanonicalChunks(data []byte) (pre, post, sums []byte, ends []int64, ok 
 func parseServedManifest(data []byte, id string, sha [32]byte) (*servedManifest, error) {
 	if isBinaryManifest(data) {
 		// The validated rows are copied straight into the index: no hex round trip.
-		man, rows, err := decodeBinaryManifestRows(data, false)
+		decode := decodeBinaryManifestObj
+		if isPagedManifest(data) {
+			decode = decodePagedManifest // the rows after the tree
+		}
+		man, rows, err := decode(data, false, true, nil)
 		if err != nil {
 			return nil, fmt.Errorf("manifest %s is corrupt: %w", id, err)
 		}
 		n := len(rows) / manifestBinChunk
 		sm := &servedManifest{man: man, sha: sha, sums: make([]byte, n*sha256.Size), ends: make([]int64, n)}
-		var total int64
+		if man.pages != nil {
+			sm.list, sm.base, sm.man.pages = &man.pages.list, man.pages.list.bytes, nil
+		}
+		total := sm.base
 		for i := range n {
 			row := rows[i*manifestBinChunk:]
 			copy(sm.sums[i*sha256.Size:], row[:sha256.Size])
@@ -22771,6 +23532,7 @@ func (c *manifestCache) get(sha [32]byte, id string, load func() (*servedManifes
 // repair use it; history pruning, compaction and repack use purgeServingCaches.
 func (s *Store) purgeReadCaches() {
 	s.mcache.purge()
+	s.lists.purge()
 	s.ccache.purge()
 	s.xdprogs.purge()
 	s.purgeWindows()
@@ -22891,6 +23653,7 @@ func (s *Store) purgeServingCaches() {
 	s.retired.st.precise.Add(1)
 	agen := s.auth.gen.Load()
 	s.mcache.dropKeys(set)
+	s.lists.purge() // small, and refilled by the next reads
 	s.ccache.dropTagged(set, agen, s.chunkStored)
 	s.xdprogs.dropTagged(set, agen)
 	s.dropWindows(set)
@@ -25647,6 +26410,9 @@ type storeFormat struct {
 	// ManifestBinary "auto" (DF40 Phase C): the store writes binary manifest
 	// records; the manifestbin feature fences the first one.
 	ManifestBinary string `json:"manifest_binary,omitempty"`
+	// ManifestPages "auto" (DF145, new stores): long chunk lists are paged (section 5a); the manifestpages feature
+	// fences the first such manifest. Older builds ignore the marker.
+	ManifestPages string `json:"manifest_pages,omitempty"`
 	// Publication "txn" (DF75, new J1 stores): object-root commits are
 	// published through units (section 4e); the txnpub feature fences the
 	// store at its first owner open. Older builds ignore the marker.
@@ -25732,6 +26498,7 @@ type Store struct {
 	locatorFromGeneration atomic.Bool // a destructive pass first reloads authoritative pack indexes
 	writeBinaryManifests  bool
 	writeCompactManifests bool // DF71: binary manifests are ZMF4 (with writeBinaryManifests)
+	writeManifestPages    bool // DF145: long chunk lists are paged (with writeCompactManifests)
 	writeMetadataPages    bool
 	writeBinaryJournal    bool
 	writeCompactJournal   bool // DF40: compact PUT payloads in v1 frames
@@ -25858,6 +26625,7 @@ type Store struct {
 	// mcache holds verified, immutable served manifests for the read path
 	// (section 5b). It is per Store, bounded, and never authoritative.
 	mcache           *manifestCache
+	lists            listCache // nodes of paged chunk lists (section 5a)
 	replayCacheEpoch atomic.Uint64
 	// ccache holds recently re-read, digest-verified chunks (section 14a).
 	ccache *chunkCache
@@ -26100,6 +26868,10 @@ func openStoreWithFeatures(root string, ownSegments, useCheckpoint, maintain, lo
 		// DF71: a store created writing ZMF4, or already fenced for it, writes ZMF4 binary manifests.
 		s.writeBinaryManifests = f.ManifestBinary == journalSealAuto || f.ManifestBinary == manifestCompactMarker
 		s.writeCompactManifests = f.ManifestBinary == manifestCompactMarker || slices.Contains(f.Features, manifestCompactFeature)
+		// DF145: likewise paged lists. ZEROS3_MANIFEST_PAGES=on also starts them in a store created without them.
+		mode := os.Getenv("ZEROS3_MANIFEST_PAGES")
+		s.writeManifestPages = s.writeCompactManifests && mode != "off" &&
+			(mode == "on" || f.ManifestPages == journalSealAuto || slices.Contains(f.Features, manifestPagesFeature))
 	}
 	if research.binary {
 		if err := s.ensureFeature(journalBinFeature); err != nil {
@@ -26155,6 +26927,9 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
 		mcache:    newManifestCache(manifestCacheBytes()),
 		ccache:    newChunkCache(chunkCacheBytes()),
 		xdprogs:   newXDProgCache(xdProgCacheBytes()),
+	}
+	for i := range s.lists {
+		s.lists[i].init(listCacheBytes / listCacheShards)
 	}
 	s.space.floor = -1
 	s.ns.init()
@@ -31330,6 +32105,9 @@ func loadOrInitFormat(root, formatPath string) (storeFormat, error) {
 		format.ManifestBinary = journalSealAuto
 	default: // DF71: new stores write ZMF4; the manifestbin4 feature fences the first record.
 		format.ManifestBinary = manifestCompactMarker
+		if os.Getenv("ZEROS3_MANIFEST_PAGES") != "off" { // "off": a store the DF71-DF144 builds can always open
+			format.ManifestPages = journalSealAuto
+		}
 	}
 	if !packWriteV1() {
 		// DF52: a new store writes pack format 2 from the start, so maintenance
@@ -32403,6 +33181,7 @@ func (s *Store) DeleteObject(bucket, key string) error {
 func (s *Store) commitIngested(bucket, key string, ing ingestResult, contentType string, metadata map[string]string, cond putCondition) (*objectEntry, error) {
 	man := buildManifestV1FromRefs(ing.chunks, ing.size, ing.objSHA256, hex.EncodeToString(ing.etagMD5[:]), contentType, metadata)
 	man.VerifiedIngest = s.writeMultipartAdopt
+	man.resume = ing.resume
 	intent := publicationIntent{bucket: bucket, key: key, man: man, ingested: &ing, prepare: func() { s.maybeBuildRep(man) }}
 	if !cond.isZero() {
 		intent.check = cond.check
@@ -33083,8 +33862,12 @@ func (s *Store) readVerifiedManifestAs(id string, wantSHA [32]byte, h *packHandl
 		return manifestV1{}, manifestUnavailable(err)
 	}
 	var man manifestV1
-	if isBinaryManifest(data) {
-		man, _, err = decodeBinaryManifestCore(data, refs, text)
+	if isPagedManifest(data) && !refs {
+		if man, _, err = decodePagedManifest(data, false, text, nil); err == nil {
+			man.pages = nil
+		}
+	} else if isBinaryManifest(data) {
+		man, _, err = expandManifest(data, refs, text, nil, s.listNodeStored(h), nil)
 	} else {
 		err = json.Unmarshal(data, &man)
 	}
@@ -33118,6 +33901,9 @@ func (s *Store) manifestCreatedAt(obj *objectEntry, h *packHandles) (time.Time, 
 func (s *Store) HeadObject(bucket, key string) (*objectEntry, manifestV1, error) {
 	obj, sm, err := s.headServed(bucket, key)
 	if err != nil {
+		return nil, manifestV1{}, err
+	}
+	if sm, err = s.listWhole(sm); err != nil {
 		return nil, manifestV1{}, err
 	}
 	return obj, sm.manifest(), nil
@@ -37239,18 +38025,49 @@ func (r *objectReaderIO) Read(p []byte) (int, error) {
 	return n, nil
 }
 
+// appendResume is the state after sm's object from the digest states its paged manifest recorded (section 5a). It
+// reads the open chunk, and the bytes the digests hold since their last whole block.
+func (s *Store) appendResume(sm *servedManifest) (st appendState, sh, mh hash.Hash, err error) {
+	total := sm.man.TotalLength
+	st.stable = sm.chunkCount() - sm.man.resume.open
+	begin, block := sm.start(st.stable), total-total%64
+	lo := min(begin, block)
+	tail, err := s.readServedRange(sm, lo, total)
+	if err != nil {
+		return st, nil, nil, err
+	}
+	if sh, mh, err = sm.man.resume.hashes(total, tail[block-lo:]); err != nil {
+		return st, nil, nil, err
+	}
+	if hex.EncodeToString(sh.Sum(nil)) != sm.man.ObjectSHA256 || hex.EncodeToString(mh.Sum(nil)) != sm.man.ETag {
+		return st, nil, nil, errors.New("append: recorded digest state does not match the object")
+	}
+	for b := tail[begin-lo:]; len(b) > 0; {
+		var n int
+		if n, st.pos, st.roll = cdcExtend(st.pos, st.roll, b); n == 0 {
+			break
+		}
+		if n != len(b) {
+			return st, nil, nil, errors.New("append: the open chunk holds a cut")
+		}
+		st.stable, b = sm.chunkCount(), nil // the object ends at a cut
+	}
+	return st, sh, mh, nil
+}
+
 // appendStateOf returns a copy of the state after sm's object, and its digests
-// ready to continue. Without a cached state the whole object is read and checked.
-func (s *Store) appendStateOf(sm *servedManifest) (appendState, hash.Hash, hash.Hash, error) {
+// ready to continue. Without a cached or recorded state the whole object is read and
+// checked, and the third result is then sm with its whole list.
+func (s *Store) appendStateOf(sm *servedManifest) (appendState, hash.Hash, hash.Hash, *servedManifest, error) {
 	sh, mh := sha256.New(), md5.New() //nolint:gosec // S3-compatible ETag, not a security use of MD5.
 	if sm == nil {
-		return appendState{}, sh, mh, nil
+		return appendState{}, sh, mh, nil, nil
 	}
 	if st := s.appendStates.get(sm.sha); st != nil &&
 		sh.(encoding.BinaryUnmarshaler).UnmarshalBinary(st.sha) == nil && mh.(encoding.BinaryUnmarshaler).UnmarshalBinary(st.md5) == nil {
 		out := *st
 		if out.pos >= 0 {
-			return out, sh, mh, nil
+			return out, sh, mh, sm, nil
 		}
 		// The last append streamed its body and left the search in the open chunk to this one.
 		out.pos = 0
@@ -37264,14 +38081,23 @@ func (s *Store) appendStateOf(sm *servedManifest) (appendState, hash.Hash, hash.
 		if cut {
 			out.stable++
 		}
-		return out, sh, mh, err
+		return out, sh, mh, sm, err
+	}
+	if sm.man.resume != nil {
+		if st, sh, mh, err := s.appendResume(sm); err == nil {
+			return st, sh, mh, sm, nil
+		}
 	}
 	s.appendRereads.Add(1)
 	sh.Reset()
 	mh.Reset()
 	var st appendState
 	var off, begin int64 // begin: start of the chunk being searched
-	err := s.eachServed(sm, 0, sm.man.TotalLength, func(b []byte) {
+	sm, err := s.listWhole(sm)
+	if err != nil {
+		return st, nil, nil, nil, err
+	}
+	err = s.eachServed(sm, 0, sm.man.TotalLength, func(b []byte) {
 		sh.Write(b)
 		mh.Write(b)
 		for !st.rechunk && len(b) > 0 {
@@ -37291,24 +38117,28 @@ func (s *Store) appendStateOf(sm *servedManifest) (appendState, hash.Hash, hash.
 		}
 	})
 	if err != nil {
-		return st, nil, nil, err
+		return st, nil, nil, nil, err
 	}
 	var sum [32]byte
 	sh.Sum(sum[:0])
 	if hex.EncodeToString(sum[:]) != sm.man.ObjectSHA256 {
-		return st, nil, nil, fmt.Errorf("%w: append base does not match its recorded SHA-256", errAuthMismatch)
+		return st, nil, nil, nil, fmt.Errorf("%w: append base does not match its recorded SHA-256", errAuthMismatch)
 	}
-	return st, sh, mh, nil
+	return st, sh, mh, sm, nil
 }
 
-// appendKept pins the first n chunks of sm and reports whether the store holds
+// appendKept pins the chunks of sm and reports whether the store holds
 // them all. Without authoritative bodies a current root's chunks are never
 // retired, and they stay live through the base root.
-func (s *Store) appendKept(sm *servedManifest, n int) bool {
+func (s *Store) appendKept(sm *servedManifest) bool {
 	if !s.authMay() {
 		return true
 	}
-	for i := range n {
+	sm, err := s.listWhole(sm)
+	if err != nil {
+		return false
+	}
+	for i := range sm.chunkCount() {
 		if !s.knownPresent(sm.sum(i), int(sm.length(i))) {
 			return false
 		}
@@ -37467,7 +38297,7 @@ func (s *Store) appendObject(req appendRequest, body io.Reader) (*objectEntry, e
 		c.sha = baseSHA
 		sm = &c
 	}
-	st, objSHA, objMD5, err := s.appendStateOf(sm)
+	st, objSHA, objMD5, sm, err := s.appendStateOf(sm)
 	if err != nil {
 		return nil, err
 	}
@@ -37511,7 +38341,7 @@ func (s *Store) appendObject(req appendRequest, body io.Reader) (*objectEntry, e
 		pieces = sm.chunkCount() - st.stable
 	}
 	var added int64
-	present := sm == nil || s.appendKept(sm, sm.chunkCount())
+	present := sm == nil || s.appendKept(sm)
 	if buffered := req.size >= 0 && req.size < appendBufferedBytes; buffered && !st.rechunk && present {
 		data := make([]byte, req.size)
 		if _, err := io.ReadFull(body, data); err != nil {
@@ -37551,6 +38381,9 @@ func (s *Store) appendObject(req appendRequest, body io.Reader) (*objectEntry, e
 		sink = nil
 	} else {
 		if !present {
+			if sm, err = s.listWhole(sm); err != nil {
+				return nil, err
+			}
 			st.stable = 0
 			s.appendRewrites.Add(1)
 		}
@@ -37597,6 +38430,14 @@ func (s *Store) appendObject(req appendRequest, body io.Reader) (*objectEntry, e
 		man.ManifestUUID = appendUUID(tail)
 		man.VersionID = man.ManifestUUID
 	}
+	// Page the list here (section 5a), so the state and the served manifest below match the root that is written.
+	if sm != nil && sm.list != nil {
+		man.pages = &manifestPages{list: *sm.list}
+	}
+	open := len(refs) - st.stable
+	man.resume = digestResumeOf(st.sha, st.md5, open)
+	man = s.pageManifest(man)
+	st.stable = len(man.Chunks) - open
 	entry, _, err := s.publish(publicationIntent{bucket: req.bucket, key: req.key, man: man, ingested: &ing, check: func(now *objectEntry, exists bool) error {
 		if exists != (cur != nil) || exists && now.manifestSHA256 != baseSHA {
 			return errInvalidWriteOffset
@@ -39811,6 +40652,9 @@ func (s *Store) adoptMultipartPart(m *servedManifest, number int) (ingestResult,
 	if !ok || err != nil {
 		return ingestResult{}, false
 	}
+	if m, err = s.listWhole(m); err != nil {
+		return ingestResult{}, false
+	}
 	for i := range m.chunkCount() {
 		digest := m.sum(i)
 		s.mpin(digest)
@@ -41643,7 +42487,7 @@ type reachabilityResult struct {
 	SnapshotRootCount   int
 	VolumeRootCount     int        // committed volume generations (section 16z)
 	VolumeNodes         int        // distinct volume map nodes read (a graph mark: became live or dead)
-	volumeNodesUnread   [][32]byte // volume map nodes without a readable copy: what they name is unknown
+	volumeNodesUnread   [][32]byte // volume map and chunk list nodes without a readable copy: what they name is unknown
 	JournalRootCount    int        // online maintenance: roots of the reconciled journal frames
 
 	ManifestsChecked int
@@ -41851,6 +42695,9 @@ type reachManifest struct {
 	objSHA string
 	sums   []byte  // 32 bytes per chunk, in manifest order
 	ends   []int64 // cumulative logical end of each chunk
+	// The nodes of a paged list (section 5a), one entry per place in the tree. They are live with the manifest
+	// itself, also when a body serves its object. When ok is false they are the unreadable ones.
+	nodes []graphRef
 }
 
 func (m *reachManifest) chunkCount() int { return len(m.ends) }
@@ -41895,7 +42742,7 @@ type markMemoUse struct {
 // allocator rounding and the map slot. 310 B of fixed overhead matches the measured ~415 B per single-chunk
 // manifest (DF48 heap profile, raw/phaseA/memo-inuse.txt).
 func markMemoCost(v *reachManifest) int64 {
-	return int64(len(v.sums)+8*len(v.ends)+len(v.objSHA)) + 310
+	return int64(len(v.sums)+8*len(v.ends)+len(v.objSHA)+40*len(v.nodes)) + 310
 }
 
 // reuse returns the previous mark's verdict for sha, or nil when the manifest is to be read.
@@ -42853,13 +43700,21 @@ func (b *graphBuilder) root(sha [32]byte, id string, v *reachManifest, handled b
 		g.tiers.setUUID(id, c)
 		// A hotter root than the manifest's earlier ones moves its chunk closure (a served manifest's record
 		// takes the final tier at install).
-		if now := g.mans.tierAt(p); !first && now != was && g.mans.aux[p]&1 == 0 {
-			for i := range v.ends {
-				c := g.chunks.find([32]byte(v.sums[i*32 : i*32+32]))
-				if c < 0 || !g.chunks.shareAdd(c, was, -1) || !g.chunks.shareAdd(c, now, 1) {
-					b.bad = "tier share"
-					return
-				}
+		if now := g.mans.tierAt(p); !first && now != was {
+			move := func(sum [32]byte) bool {
+				c := g.chunks.find(sum)
+				return c >= 0 && g.chunks.shareAdd(c, was, -1) && g.chunks.shareAdd(c, now, 1)
+			}
+			ok := true
+			for i := range v.nodes { // section 5a: on either side
+				ok = ok && move(v.nodes[i].sum)
+			}
+			for i := 0; ok && g.mans.aux[p]&1 == 0 && i < len(v.ends); i++ {
+				ok = move([32]byte(v.sums[i*32 : i*32+32]))
+			}
+			if !ok {
+				b.bad = "tier share"
+				return
 			}
 		}
 	}
@@ -42876,6 +43731,24 @@ func (b *graphBuilder) root(sha [32]byte, id string, v *reachManifest, handled b
 		obj = [32]byte{} // never served by a body
 	}
 	g.mans.aux[p] = graphObjKey(obj, handled)
+	count := func(sum [32]byte, n int64) bool {
+		c := g.chunks.slot(sum)
+		if g.chunks.cnt[c] > 0 && g.chunks.lens[c] != n {
+			b.bad = "conflicting chunk lengths"
+			return false
+		}
+		g.chunks.lens[c] = n
+		if !g.chunks.add(c, 1) || g.tiers != nil && !g.chunks.shareAdd(c, t, 1) {
+			b.bad = "count overflow"
+			return false
+		}
+		return true
+	}
+	for _, n := range v.nodes {
+		if !count(n.sum, n.n) {
+			return
+		}
+	}
 	if handled {
 		if b.served == nil {
 			b.served = map[[32]byte]uint32{}
@@ -42888,18 +43761,10 @@ func (b *graphBuilder) root(sha [32]byte, id string, v *reachManifest, handled b
 	}
 	var prev int64
 	for i := range v.ends {
-		c := g.chunks.slot([32]byte(v.sums[i*32 : i*32+32]))
-		n := v.ends[i] - prev
+		if !count([32]byte(v.sums[i*32:i*32+32]), v.ends[i]-prev) {
+			return
+		}
 		prev = v.ends[i]
-		if g.chunks.cnt[c] > 0 && g.chunks.lens[c] != n {
-			b.bad = "conflicting chunk lengths"
-			return
-		}
-		g.chunks.lens[c] = n
-		if !g.chunks.add(c, 1) || g.tiers != nil && !g.chunks.shareAdd(c, t, 1) {
-			b.bad = "count overflow"
-			return
-		}
 	}
 }
 
@@ -43327,6 +44192,14 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		}
 		return true
 	}
+	nodes := func(v *reachManifest, sign int64, t tier) bool { // section 5a: they follow the manifest, not its side
+		for _, n := range v.nodes {
+			if !addChunk(n.sum, n.n, sign, t) {
+				return false
+			}
+		}
+		return true
+	}
 	ga := &graphAuth{s: s, g: g, dirty: dirty, recs: map[[32]byte]*authRecord{}, pend: map[[32]byte]*graphPend{},
 		nodes: map[[32]byte]*graphBody{}, aux: map[[32]byte]uint64{}, zero: map[[32]byte]bool{}, queue: map[[32]byte]bool{},
 		add: addChunk}
@@ -43334,6 +44207,9 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		v := ch.v
 		if !v.loaded || !v.ok || v.sha != ch.sha || len(v.issues) > 0 {
 			return res, "manifest read"
+		}
+		if (ch.retier || !ch.add) && !nodes(v, -1, ch.from) || (ch.retier || ch.add) && !nodes(v, 1, ch.to) {
+			return res, "chunk length"
 		}
 		obj, objErr := decodeHexSHA256(v.objSHA)
 		if ch.retier { // on the side it is counted on; a flip below moves it at its new tier
@@ -43579,6 +44455,12 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		}
 		tr.manifests.put(r.sha, 0)
 		trIDs[r.id] = true
+		for _, n := range v.nodes {
+			tr.chunks.put(n.sum, n.n)
+			if trT != nil {
+				foldT(n.sum, r.t)
+			}
+		}
 		if obj, err := decodeHexSHA256(v.objSHA); err == nil && ga.present(obj) {
 			if !ga.transient(obj, v.total, authHardDepth+1, tr, trBodies) {
 				return res, "journal root record"
@@ -43781,6 +44663,13 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		if !v.loaded || !v.ok || v.sha != a.sha || len(v.issues) > 0 {
 			g.mu.RUnlock()
 			return res, "rotation read"
+		}
+		for _, ref := range v.nodes {
+			if cnt, n := g.chunks.count(ref.sum); cnt == 0 || n != ref.n {
+				g.mu.RUnlock()
+				log.Printf("zeros3: live graph: manifest %x has a list node the graph does not count; rebuilding", a.sha[:6])
+				return res, "rotation audit"
+			}
 		}
 		if k := g.mans.aux[g.mans.find(a.sha)]; k&1 == 1 {
 			// Served by its object's record (DF82): that record must be counted; its CDC list is not live.
@@ -44553,8 +45442,21 @@ func (s *Store) analyzeManifest(uuid string, sha [32]byte, h *packHandles) *reac
 		// DF48: the binary rules of decodeBinaryManifest, reading the validated rows directly. DF104: no text
 		// field is materialized; the object digest is the only one the scan keeps.
 		var obj []byte
-		bm, rows, err := decodeBinaryManifestObj(data, false, false, &obj)
+		var lost []graphRef
+		bm, rows, err := expandManifest(data, false, false, &obj, s.listNodeStored(h), func(r *listRef, _ []byte, err error) {
+			ref := graphRef{sum: r.sum, n: int64(r.n)}
+			m.nodes = append(m.nodes, ref)
+			if err != nil {
+				lost = append(lost, ref)
+				bad(fmt.Sprintf("chunk list node %x: %v", r.sum, err))
+			}
+		})
+		if len(lost) > 0 {
+			m.nodes = lost
+			return m
+		}
 		if err != nil {
+			m.nodes = nil
 			bad("manifest binary does not parse: " + err.Error())
 			return m
 		}
@@ -44953,6 +45855,14 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 		res.authRoots = make(map[[32]byte]bool)
 		res.directChunks = newDigestTable(1024)
 	}
+	// nodeRefs are a paged manifest's list nodes, wanted like the chunks of its root.
+	nodeRefs := func(m *reachManifest) []chunkRef {
+		refs := make([]chunkRef, len(m.nodes))
+		for i, n := range m.nodes {
+			refs[i] = chunkRef{SHA256: hex.EncodeToString(n.sum[:]), Length: n.n}
+		}
+		return refs
+	}
 	want := func(scope rootScope, bucket, key string, m *reachManifest, refs []chunkRef, direct bool) {
 		add := func(sum [32]byte, length int64) {
 			tbl.put(sum, length)
@@ -45050,6 +45960,12 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 					break
 				}
 				if !v.ok {
+					if len(v.nodes) > 0 { // unreadable list nodes: a peer may have them (repairLevels)
+						want(st.scope, st.bucket, st.key, nil, nodeRefs(v), true)
+						for _, n := range v.nodes {
+							res.volumeNodesUnread = append(res.volumeNodesUnread, n.sum)
+						}
+					}
 					if o.cur != nil && st.scope == scopeCurrent {
 						o.cur(st.bucket, st.key, st.size, nil, why())
 					}
@@ -45068,6 +45984,9 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 				})
 				if !handled {
 					want(st.scope, st.bucket, st.key, v, nil, true)
+				}
+				if len(v.nodes) > 0 {
+					want(st.scope, st.bucket, st.key, nil, nodeRefs(v), true)
 				}
 				if o.graph != nil && !st.jr {
 					o.graph.root(st.sha, st.uuid, v, handled, o.graph.g.rootTier(st.scope, st.bucket, st.key))
@@ -45128,7 +46047,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	// repair fetches it). What the node names is unknown, which its own issue records.
 	for _, sum := range res.volumeNodesUnread {
 		if p := tbl.find(sum); p >= 0 && !slices.Contains(res.invalidChunks, uint32(p)) {
-			res.addIssue("corrupt", "chunk "+hex.EncodeToString(sum[:]), "unreadable volume map node")
+			res.addIssue("corrupt", "chunk "+hex.EncodeToString(sum[:]), "unreadable volume map or chunk list node")
 			res.invalidChunks = append(res.invalidChunks, uint32(p))
 		}
 	}
@@ -68539,6 +69458,24 @@ func (s *Store) newStreamReader(sm *servedManifest, rng byteRange) objectReader 
 // newStreamReaderFor is newStreamReader; a background reader (bg, DF96) does not admit chunks to the cache
 // (a pipelined stream never does).
 func (s *Store) newStreamReaderFor(sm *servedManifest, rng byteRange, bg bool) objectReader {
+	if sm.list != nil { // section 5a: read through the rows the range needs, a window at a time
+		window := func(rng byteRange) (objectReader, int64) {
+			to := min(rng.end+1, rng.start+listWindow)
+			v, err := s.listView(sm, rng.start, to)
+			if err != nil {
+				return &manifestReader{s: s, err: err, rng: rng}, rng.end + 1
+			}
+			if to <= rng.end { // up to the end of the window's last chunk
+				to = min(rng.end+1, v.start(v.chunkCount()))
+			}
+			return s.newStreamReaderFor(v, byteRange{rng.start, to - 1}, bg), to
+		}
+		if rng.end-rng.start < listWindow {
+			rd, _ := window(rng)
+			return rd
+		}
+		return &listReader{open: window, rng: rng}
+	}
 	serial := func() *manifestReader {
 		r := s.newServedReader(sm, rng)
 		r.admit = r.admit && !bg
@@ -69958,6 +70895,9 @@ func (srv *Server) handleSyncDescribeObject(w http.ResponseWriter, r *http.Reque
 	if allowCompact && version == "" && !wantComponents {
 		entry, compact, err = srv.store.headServed(bucket, key)
 		if err == nil {
+			compact, err = srv.store.listWhole(compact)
+		}
+		if err == nil {
 			if compact.chunkCount() >= minCompactSyncDescribeChunks {
 				man = compact.man
 			} else {
@@ -70347,7 +71287,7 @@ func (s *Store) readVerifiedManifestRows(id string, wantSHA [32]byte, h *packHan
 		return nil, nil, manifestUnavailable(err)
 	}
 	if isBinaryManifest(data) {
-		_, rows, err = decodeBinaryManifestCore(data, false, false)
+		_, rows, err = expandManifest(data, false, false, nil, s.listNodeStored(h), nil)
 	} else {
 		var man manifestV1
 		err = json.Unmarshal(data, &man)
@@ -77187,7 +78127,12 @@ func (s *Store) repairManifestsFromPeer(cfg repairConfig, unread map[string][32]
 					return errors.New("peer manifest bytes do not match the recorded digest")
 				}
 				var m manifestV1
-				if err := unmarshalManifest(data, &m); err != nil {
+				if isPagedManifest(data) { // its nodes, if lost too, are findings of the next scan
+					m, _, err = decodePagedManifest(data, false, true, nil)
+				} else {
+					err = unmarshalManifest(data, &m)
+				}
+				if err != nil {
 					return fmt.Errorf("peer manifest does not decode: %w", err)
 				}
 				if m.ManifestUUID != u {
@@ -77523,7 +78468,7 @@ func (s *Store) repairFromPeer(cfg repairConfig) (repairStats, error) {
 	if err := s.repairRound(cfg, scopeCtx, deep, findings, authorityFaults, unread, &stats); err != nil {
 		return stats, err
 	}
-	if err := s.repairVolumeLevels(cfg, scopeCtx, &stats); err != nil {
+	if err := s.repairLevels(cfg, scopeCtx, &stats); err != nil {
 		return stats, err
 	}
 	post, rr, verr := s.verifyReach(true)
@@ -86906,10 +87851,19 @@ func bundleManifestRefs(d snapshotDescriptorV1) ([]bundleManifestRef, error) {
 // chunk references within CDC bounds, lengths summing to the total.
 func parseBundleManifest(uuid string, data []byte, want [32]byte) (manifestV1, error) {
 	var m manifestV1
+	data, nodes, err := openListImage(data) // a paged manifest comes with its nodes (section 5a)
+	if err != nil {
+		return m, bundleErr("manifest %s is malformed: %v", uuid, err)
+	}
 	if sha256.Sum256(data) != want {
 		return m, bundleErr("manifest %s does not match its recorded sha256", uuid)
 	}
-	if err := unmarshalManifest(data, &m); err != nil {
+	if nodes != nil {
+		m, _, err = expandManifest(data, true, true, nil, listNodesFrom(nodes), nil)
+	} else {
+		err = unmarshalManifest(data, &m)
+	}
+	if err != nil {
 		return m, bundleErr("manifest %s is malformed: %v", uuid, err)
 	}
 	if m.ManifestFormatVersion != manifestFormatVersion || m.CDCFormatVersion != cdcFormatVersion || m.HashAlgorithm != "sha256" {
@@ -87026,14 +87980,24 @@ func (b *bundleHashWriter) Write(p []byte) (int, error) {
 // readBundleManifest reads one manifest the snapshot references and fully
 // validates it (identity, schema, chunk bounds, length sum).
 func (s *Store) readBundleManifest(r bundleManifestRef) ([]byte, manifestV1, error) {
-	m, data, err := s.readManifestSHA(r.uuid, r.sha)
+	h := &packHandles{}
+	defer h.close()
+	data, err := s.loadManifestBytesH(r.uuid, r.sha, h)
+	var m manifestV1
+	if err == nil && isPagedManifest(data) {
+		data, err = packListImage(data, s.listNodeStored(h))
+	} else if err == nil {
+		if err = unmarshalManifest(data, &m); err != nil {
+			err = fmt.Errorf("manifest %s is corrupt: %w", r.uuid, err)
+		}
+	}
 	if err != nil {
 		return nil, m, manifestUnavailable(err)
 	}
 	if len(data) > maxBundleManifest {
 		return nil, m, bundleErr("manifest %s of %d bytes is too large for a bundle", r.uuid, len(data))
 	}
-	if _, err := parseBundleManifest(r.uuid, data, r.sha); err != nil {
+	if m, err = parseBundleManifest(r.uuid, data, r.sha); err != nil {
 		return nil, m, err
 	}
 	return data, m, nil
@@ -87910,6 +88874,7 @@ type stagedManifest struct{ uuid, tmp string }
 type bundleImporter struct {
 	binaryManifests    bool
 	compactManifests   bool
+	pagedManifests     bool
 	ingestProvenance   bool
 	descriptorForPages snapshotDescriptorV1
 	s                  *Store
@@ -87937,7 +88902,9 @@ type bundleImporter struct {
 	// the store format (builds before that level read manifest files only).
 	inlineOK    bool
 	inline      []segRecord
-	inlineUUIDs []string // inline[i]'s manifest UUID (for spillInline)
+	inlineUUIDs []string // inline[i]'s manifest UUID (for spillInline); "" for a chunk list node (section 5a)
+	nodeSeen    map[[32]byte]bool
+	nodeBatch   *casBatch // nodes that do not go through inline, published with the chunks
 	inlineBytes int
 	inlined     int
 	pr          *importProofs // started at the first existing or base-referenced chunk
@@ -87993,6 +88960,9 @@ func (im *bundleImporter) close() {
 	if !im.committed && im.sink != nil {
 		im.sink.Abort()
 	}
+	if im.nodeBatch != nil {
+		im.nodeBatch.Abort()
+	}
 	for _, m := range im.staged {
 		if m.tmp != "" {
 			os.Remove(m.tmp)
@@ -88028,8 +88998,56 @@ func (im *bundleImporter) descriptor(d snapshotDescriptorV1, f []byte) error {
 	return nil
 }
 
+// listNode stages one node of a paged manifest: beside the inline manifest records, or as a loose chunk.
+func (im *bundleImporter) listNode(r segRecord) error {
+	s := im.s
+	if im.nodeSeen[r.sum] {
+		return nil
+	}
+	if im.nodeSeen == nil {
+		im.nodeSeen = map[[32]byte]bool{}
+	}
+	im.nodeSeen[r.sum] = true
+	if s.knownPresent(r.sum, len(r.data)) {
+		if _, err := s.casRead(r.sum); err == nil {
+			return nil
+		}
+		return s.casRepairPublish(r.sum, r.data) // every existing copy is corrupt
+	}
+	r.data = slices.Clone(r.data)
+	if im.inlineOK {
+		im.inline, im.inlineUUIDs, im.inlineBytes = append(im.inline, r), append(im.inlineUUIDs, ""), im.inlineBytes+len(r.data)
+		return nil
+	}
+	return im.looseNode(r)
+}
+
+func (im *bundleImporter) looseNode(r segRecord) error {
+	if im.nodeBatch == nil {
+		im.nodeBatch = im.s.newCASBatch()
+	}
+	_, err := im.nodeBatch.add(r.sum, r.data)
+	return err
+}
+
 func (im *bundleImporter) manifest(uuid string, data []byte) error {
-	if isBinaryManifest(data) {
+	data, nodes, err := openListImage(data)
+	if err != nil {
+		return err
+	}
+	for _, r := range nodes {
+		if err := im.listNode(r); err != nil {
+			return err
+		}
+	}
+	if isPagedManifest(data) {
+		im.pagedManifests = true
+		m, _, err := decodePagedManifest(data, false, false, nil)
+		if err != nil {
+			return err
+		}
+		im.ingestProvenance = im.ingestProvenance || m.VerifiedIngest
+	} else if isBinaryManifest(data) {
 		if data[3] == '4' { // each binary generation raises its own feature
 			im.compactManifests = true
 		} else {
@@ -88228,7 +89246,11 @@ func (im *bundleImporter) commitInline() error {
 	if err := im.s.segs.commit(im.inline); err != nil {
 		return err
 	}
-	im.inlined += len(im.inline)
+	for _, id := range im.inlineUUIDs {
+		if id != "" {
+			im.inlined++
+		}
+	}
 	im.inline, im.inlineUUIDs, im.inlineBytes = nil, nil, 0
 	fireTestHook(hookBundleManifestPublished)
 	return nil
@@ -88239,6 +89261,12 @@ func (im *bundleImporter) commitInline() error {
 // without committing records whose encoding features the store lacks.
 func (im *bundleImporter) spillInline() error {
 	for i, r := range im.inline {
+		if im.inlineUUIDs[i] == "" {
+			if err := im.looseNode(r); err != nil {
+				return err
+			}
+			continue
+		}
 		tmp, err := im.s.casStage(r.data)
 		if err != nil {
 			return err
@@ -88257,6 +89285,7 @@ func (im *bundleImporter) featuresRecorded() bool {
 	f := im.s.formatSnapshot().Features
 	return (!im.binaryManifests || slices.Contains(f, manifestBinFeature)) &&
 		(!im.compactManifests || slices.Contains(f, manifestCompactFeature)) &&
+		(!im.pagedManifests || slices.Contains(f, manifestPagesFeature)) &&
 		(!im.ingestProvenance || slices.Contains(f, multipartAdoptFeature))
 }
 
@@ -88269,6 +89298,11 @@ func (im *bundleImporter) ensureFeatures() error {
 	}
 	if im.compactManifests {
 		if err := s.ensureFeature(manifestCompactFeature); err != nil {
+			return err
+		}
+	}
+	if im.pagedManifests {
+		if err := s.ensureFeature(manifestPagesFeature); err != nil {
 			return err
 		}
 	}
@@ -88301,6 +89335,12 @@ func (im *bundleImporter) publish() (BundleImportResult, error) {
 		}
 	}
 	im.committed = true
+	if im.nodeBatch != nil {
+		if err := im.nodeBatch.Flush(); err != nil {
+			return *res, err
+		}
+		im.nodeBatch = nil
+	}
 	fireTestHook(hookBundleChunksDone)
 
 	if err := im.commitInline(); err != nil {
@@ -97709,7 +98749,12 @@ func (s *Store) openFallbackReaderFor(sm *servedManifest, rng byteRange, bg bool
 	// every measured kind. Keep structural decoding for ranges and verification.
 	whole := rng.start == 0 && rng.end == sm.man.TotalLength-1
 	if s.repMode() == repModePrefer && !whole {
-		man := sm.manifest() // the representation layer works on the parsed chunk list
+		// The representation layer works on the parsed chunk list.
+		whole, err := s.listWhole(sm)
+		if err != nil {
+			return &manifestReader{s: s, err: err, rng: rng}
+		}
+		man := whole.manifest()
 		rd, err := s.repOpenReader(man, rng)
 		if err == nil && rd != nil {
 			return rd
@@ -119678,6 +120723,7 @@ func (s *Store) authLowerFloor() (int, error) {
 		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packNativeFeature && x != packStaticFeature && x != packNumFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
 			x != journalCompact2Feature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
+			x != manifestPagesFeature && // and chunk list nodes (DF145)
 			x != volumeFeature // so do volume roots, which no body record concerns
 	})
 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
@@ -153426,7 +154472,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != manifestPagesFeature {
 			return x
 		}
 	}
@@ -153557,10 +154603,11 @@ func (s *Store) clearNativeJournalMarkers() error {
 	s.formatMu.Lock()
 	defer s.formatMu.Unlock()
 	if slices.Contains(s.format.Features, journalCompactFeature) || slices.Contains(s.format.Features, journalSealFeature) ||
-		slices.Contains(s.format.Features, journalCompact2Feature) || slices.Contains(s.format.Features, manifestBinFeature) || slices.Contains(s.format.Features, manifestCompactFeature) {
+		slices.Contains(s.format.Features, journalCompact2Feature) || slices.Contains(s.format.Features, manifestBinFeature) || slices.Contains(s.format.Features, manifestCompactFeature) ||
+		slices.Contains(s.format.Features, manifestPagesFeature) {
 		return errors.New("store: DF40 record forms are already in use")
 	}
-	s.writeCompactJournal, s.writeCompact2, s.writeBinaryManifests, s.writeCompactManifests = false, false, false, false
+	s.writeCompactJournal, s.writeCompact2, s.writeBinaryManifests, s.writeCompactManifests, s.writeManifestPages = false, false, false, false, false
 	// A store without packs or segments may still drop the pack format 2 fences
 	// (DF52, DF61): the legacy copy writes only format 1 packs from here on.
 	dropPackV2 := slices.Contains(s.format.Features, packHeaderV2Feature) && len(s.packSnap().packs) == 0
@@ -153569,11 +154616,11 @@ func (s *Store) clearNativeJournalMarkers() error {
 		dropPackV2 = m.active == nil // an empty active segment already has its format
 		m.mu.Unlock()
 	}
-	if s.format.JournalCompact == "" && s.format.JournalSeal == "" && s.format.ManifestBinary == "" && !dropPackV2 {
+	if s.format.JournalCompact == "" && s.format.JournalSeal == "" && s.format.ManifestBinary == "" && s.format.ManifestPages == "" && !dropPackV2 {
 		return nil
 	}
 	f := s.format
-	f.JournalCompact, f.JournalSeal, f.ManifestBinary = "", "", ""
+	f.JournalCompact, f.JournalSeal, f.ManifestBinary, f.ManifestPages = "", "", "", ""
 	if dropPackV2 {
 		f.Features = slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
 			return x == packHeaderV2Feature || x == segHeaderV2Feature || x == packRootFeature
@@ -164821,11 +165868,11 @@ func (s *Store) graphAuditVolumes(g *liveGraph, c *volCapture) string {
 	return why
 }
 
-// repairVolumeLevels restores, level by level, volume map nodes and what they name: a lost node hides its
+// repairLevels restores, level by level, volume map and chunk list nodes and what they name: a lost node hides its
 // children until a peer has returned it, so each round scans again. It stops when a round repairs nothing.
-func (s *Store) repairVolumeLevels(cfg repairConfig, ctx context.Context, st *repairStats) error {
+func (s *Store) repairLevels(cfg repairConfig, ctx context.Context, st *repairStats) error {
 	vols, err := s.Volumes()
-	if err != nil || len(vols) == 0 {
+	if (err != nil || len(vols) == 0) && !slices.Contains(s.formatSnapshot().Features, manifestPagesFeature) {
 		return nil // an unreadable listing fails the verify that follows
 	}
 	for range 2 + 64/4 {
