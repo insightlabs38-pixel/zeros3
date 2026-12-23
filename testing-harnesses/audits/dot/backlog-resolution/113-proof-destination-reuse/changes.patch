@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -112960,7 +112960,9 @@
+ 				return 0, 0, perr
+ 			}
+ 			off := rng.Int64N(max(1, rec.Size-4096))
+-			p4 := make([]byte, min(4096, rec.Size-off))
++			// The whole-body hash and synchronous writer have consumed buf.
++			// Reuse only its destination; every probe still has a fresh context.
++			p4 := buf[:min(4096, rec.Size-off)]
+ 			if n, perr := pb.ReadAt(p4, off); n != len(p4) {
+ 				return 0, 0, fmt.Errorf("probe read: %v", perr)
+ 			}
