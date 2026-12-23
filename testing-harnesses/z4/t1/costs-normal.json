@@ -61,6 +61,20 @@
   "s": 0,
   "rss_mib": 19
  },
+ "FuzzDF156Table": {
+  "s": 0.01,
+  "cpu": 0.02,
+  "rss_mib": 21
+ },
+ "FuzzDF158Archive": {
+  "s": 0.17,
+  "cpu": 0.07,
+  "rss_mib": 30
+ },
+ "FuzzDF159Parts": {
+  "s": 0,
+  "rss_mib": 18
+ },
  "FuzzDF16Frame": {
   "s": 0.06,
   "cpu": 0.03,
@@ -4409,6 +4423,199 @@
   "s": 0.14,
   "cpu": 0.11,
   "rss_mib": 36
+ },
+ "TestDF156CrashCuts": {
+  "s": 1.53,
+  "cpu": 0.8,
+  "rss_mib": 40
+ },
+ "TestDF156CutOrder": {
+  "s": 0.33,
+  "cpu": 0.18,
+  "rss_mib": 43
+ },
+ "TestDF156DamageAndRefusals": {
+  "s": 1.32,
+  "cpu": 1.05,
+  "rss_mib": 72
+ },
+ "TestDF156DomainReplaced": {
+  "s": 1.21,
+  "cpu": 0.9,
+  "rss_mib": 68
+ },
+ "TestDF156GenerationBesideWriters": {
+  "s": 4.76,
+  "cpu": 7.49,
+  "rss_mib": 93
+ },
+ "TestDF156IncrementalAndBounded": {
+  "s": 2.16,
+  "cpu": 1.13,
+  "rss_mib": 62
+ },
+ "TestDF156LooseAndBodies": {
+  "s": 0.63,
+  "cpu": 0.39,
+  "rss_mib": 38
+ },
+ "TestDF156OwnershipAndOldConfiguration": {
+  "s": 0.44,
+  "cpu": 0.23,
+  "rss_mib": 35
+ },
+ "TestDF156RestoreFromDomainsAlone": {
+  "s": 2.14,
+  "cpu": 1.64,
+  "rss_mib": 119
+ },
+ "TestDF156RetentionPinsSets": {
+  "s": 0.36,
+  "cpu": 0.19,
+  "rss_mib": 35
+ },
+ "TestDF156Root": {
+  "s": 0.19,
+  "cpu": 0.05,
+  "rss_mib": 22
+ },
+ "TestDF156Table": {
+  "s": 0.01,
+  "cpu": 0.02,
+  "rss_mib": 25
+ },
+ "TestDF157AbsentAtOpen": {
+  "s": 0.29,
+  "cpu": 0.14,
+  "rss_mib": 34
+ },
+ "TestDF157BesideTraffic": {
+  "s": 0.51,
+  "cpu": 0.32,
+  "rss_mib": 48
+ },
+ "TestDF157Check": {
+  "s": 0.18,
+  "cpu": 0.08,
+  "rss_mib": 31
+ },
+ "TestDF157DamagedPackServesAndHeals": {
+  "s": 0.3,
+  "cpu": 0.18,
+  "rss_mib": 37
+ },
+ "TestDF157Endpoint": {
+  "s": 0.16,
+  "cpu": 0.08,
+  "rss_mib": 31
+ },
+ "TestDF157LostFileWrite": {
+  "s": 0.04,
+  "cpu": 0.02,
+  "rss_mib": 26
+ },
+ "TestDF157NoSourceThenCopies": {
+  "s": 2.44,
+  "cpu": 0.15,
+  "rss_mib": 62
+ },
+ "TestDF157RecordForms": {
+  "s": 0.94,
+  "cpu": 0.92,
+  "rss_mib": 59
+ },
+ "TestDF157RetiredPackStaysGone": {
+  "s": 0.25,
+  "cpu": 0.1,
+  "rss_mib": 32
+ },
+ "TestDF157ShutdownAndCrash": {
+  "s": 0.22,
+  "cpu": 0.1,
+  "rss_mib": 34
+ },
+ "TestDF158Archive": {
+  "s": 10.75,
+  "cpu": 10.69,
+  "rss_mib": 659
+ },
+ "TestDF158Bases": {
+  "s": 4.82,
+  "cpu": 5.37,
+  "rss_mib": 625
+ },
+ "TestDF158Damage": {
+  "s": 5.07,
+  "cpu": 4.41,
+  "rss_mib": 171
+ },
+ "TestDF158FromBundles": {
+  "s": 2.92,
+  "cpu": 2.51,
+  "rss_mib": 144
+ },
+ "TestDF158ImportConflicts": {
+  "s": 5.93,
+  "cpu": 4.9,
+  "rss_mib": 183
+ },
+ "TestDF158Online": {
+  "s": 14.22,
+  "cpu": 12.58,
+  "rss_mib": 193
+ },
+ "TestDF158Rows": {
+  "s": 0.05,
+  "cpu": 0.03,
+  "rss_mib": 27
+ },
+ "TestDF159GroupRecovery": {
+  "s": 1.92,
+  "cpu": 1.47,
+  "rss_mib": 127
+ },
+ "TestDF159Groups": {
+  "s": 0.42,
+  "cpu": 0.33,
+  "rss_mib": 35
+ },
+ "TestDF159GroupsCoverMetadata": {
+  "s": 0.35,
+  "cpu": 0.25,
+  "rss_mib": 36
+ },
+ "TestDF159Join": {
+  "s": 4.28,
+  "cpu": 4.63,
+  "rss_mib": 92
+ },
+ "TestDF159JoinCuts": {
+  "s": 8.56,
+  "cpu": 10.49,
+  "rss_mib": 119
+ },
+ "TestDF159JoinDamage": {
+  "s": 2.71,
+  "cpu": 2.7,
+  "rss_mib": 92
+ },
+ "TestDF159JoinedLayout": {
+  "s": 0,
+  "rss_mib": 18
+ },
+ "TestDF159JoinedPackHeals": {
+  "s": 2.93,
+  "cpu": 2.71,
+  "rss_mib": 92
+ },
+ "TestDF159NoSetsNoJoin": {
+  "s": 2.67,
+  "cpu": 2.61,
+  "rss_mib": 86
+ },
+ "TestDF159Tolerates": {
+  "s": 0,
+  "rss_mib": 18
  },
  "TestDF15AlignedDelta": {
   "s": 0,
