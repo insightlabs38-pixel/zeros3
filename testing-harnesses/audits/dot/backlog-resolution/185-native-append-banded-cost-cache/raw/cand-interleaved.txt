@@ -1,0 +1,18 @@
+=== RUN   TestBacklogAppend184Cost
+=== RUN   TestBacklogAppend184Cost/17
+    zeros3_backlog_append184_test.go:80: seed=17 appends=32000 misses=1606 logical_reread_bytes=5814272 wall=2.372152094s alloc_bytes=646109712 allocations=3598898 cache_states=4096
+=== RUN   TestBacklogAppend184Cost/47
+    zeros3_backlog_append184_test.go:80: seed=47 appends=32000 misses=1573 logical_reread_bytes=5939200 wall=2.331972235s alloc_bytes=635572408 allocations=3593667 cache_states=4096
+--- PASS: TestBacklogAppend184Cost (5.97s)
+    --- PASS: TestBacklogAppend184Cost/17 (2.77s)
+    --- PASS: TestBacklogAppend184Cost/47 (3.17s)
+PASS
+=== RUN   TestBacklogAppend184Cost
+=== RUN   TestBacklogAppend184Cost/17
+    zeros3_backlog_append184_test.go:80: seed=17 appends=32000 misses=1606 logical_reread_bytes=5814272 wall=3.038723574s alloc_bytes=646469712 allocations=3598903 cache_states=4096
+=== RUN   TestBacklogAppend184Cost/47
+    zeros3_backlog_append184_test.go:80: seed=47 appends=32000 misses=1573 logical_reread_bytes=5939200 wall=2.697646778s alloc_bytes=634926976 allocations=3593690 cache_states=4096
+--- PASS: TestBacklogAppend184Cost (7.29s)
+    --- PASS: TestBacklogAppend184Cost/17 (4.12s)
+    --- PASS: TestBacklogAppend184Cost/47 (3.14s)
+PASS

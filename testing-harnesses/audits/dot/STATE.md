@@ -359,3 +359,5 @@
 - Independent 183 [append-state logical reread cost model](backlog-resolution/183-append-cache-cost-policy-model/README.md) held positive mixed-size lead; cost aging cuts modeled reread bytes95% at same state count, but shifted large stream regret remains. Actual native follow-up separate. 64 accepted count unchanged. No cumulative.
 
 - Independent 184 [native append cost-weighted heap](backlog-resolution/184-native-append-cost-aging/README.md) held raw priority: native 32k workloads show 90–92% logical reread reduction, exact all roots and original cap, phase shift incurs avoidable rereads. Separate banded/hysteresis variant for better controls. 64 accepted count unchanged; no cumulative.
+
+- Independent 185 [native banded append-state cost aging](backlog-resolution/185-native-append-banded-cost-cache/README.md) accepted: actual two32k mixed-size workloads 79–82% less logical reread, same4096 bound and no observed small or near-band-boundary shift misses; exact native body/deep, heap/append race, producer identity and replay. Supersedes 184 raw-cost experiment only, not cumulative. 65 accepted independent native patches plus producer library/test hygiene.
