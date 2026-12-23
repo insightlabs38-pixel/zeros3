@@ -172968,7 +172968,7 @@ func (src *healSource) record(sum [32]byte) ([]byte, error) {
 	if !packRecordHeaderOK(buf, e) {
 		return nil, errChunkCorrupt
 	}
-	return decodePackPayloadD(e.codec, buf[rh:], e.logical, sum, nil, src.dict, false)
+	return decodePackPayloadD(e.codec, buf[rh:], e.logical, sum, nil, src.dict.at(e.codec, e.off), false)
 }
 
 // healRead returns the content of a record whose every stored copy failed, decoded from a protection set, or nil.
