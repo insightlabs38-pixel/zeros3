@@ -167362,7 +167362,8 @@ const (
 )
 
 // volRow maps n blocks from start to one state. A data row maps them to the bytes of a chunk from off on: a whole
-// chunk, or a part of one after a neighbour was overwritten or when the chunk belongs to an object.
+// chunk, or a part of one after a neighbour was overwritten or when the chunk belongs to an object. The chunk may end
+// inside the row's last block, whose rest is zeros.
 type volRow struct {
 	start, n uint64
 	sum      [32]byte
@@ -167383,8 +167384,14 @@ func (r volRow) part(lo, hi uint64) volRow {
 	return r
 }
 
+// chunkBlocks is the number of blocks the chunk of a data row reaches into from its start.
+func (r *volRow) chunkBlocks() uint64 { return (uint64(r.clen) + 1<<r.log - 1) >> r.log }
+
 // whole reports whether r maps its chunk entirely.
-func (r *volRow) whole() bool { return r.n<<r.log == uint64(r.clen) }
+func (r *volRow) whole() bool { return r.off == 0 && r.n == r.chunkBlocks() }
+
+// bytes is the number of the chunk's bytes that r maps.
+func (r *volRow) bytes() int64 { return min(int64(r.n)<<r.log, int64(r.clen-r.off)) }
 
 // ---- map nodes ----------------------------------------------------------------
 
@@ -167666,14 +167673,15 @@ const volPart = 3
 
 // volAppendRows encodes a row list: u32 rows, then per row the uvarint gap from the previous row's end, uvarint
 // (blocks-1)<<2|kind, and for data the chunk's digest. Kind 2 is one block whose chunk is that block; kind 3 has the
-// chunk's length and the offset of the first block in it, as uvarints, before the digest.
+// chunk's length and the offset of the first block in it, as uvarints, before the digest, and a chunk that ends inside
+// the last block leaves the rest of it zero.
 func volAppendRows(b []byte, geo volGeo, rows []volRow) []byte {
 	b = binary.LittleEndian.AppendUint32(b, uint32(len(rows)))
 	prev := uint64(0)
 	for i := range rows {
 		r := &rows[i]
 		kind := r.kind
-		if kind == volData && (r.n != 1 || !r.whole()) {
+		if kind == volData && (r.n != 1 || r.clen != 1<<r.log) {
 			kind = volPart
 		}
 		b = binary.AppendUvarint(b, r.start-prev)
@@ -167722,7 +167730,7 @@ func parseVolRows(b []byte, geo volGeo, limit uint64, holes, v1 bool) ([]volRow,
 			r.log, r.clen = geo.blockLog, 1<<geo.blockLog
 			if r.kind == volPart {
 				clen, off := uv(), uv()
-				if !ok || v1 || clen > cdcMaxChunkSize || off > clen || r.n > (clen-off)>>r.log || r.n == 1 && clen == uint64(r.clen) {
+				if !ok || v1 || clen > cdcMaxChunkSize || off >= clen || (r.n-1)<<r.log >= clen-off || r.n == 1 && clen == uint64(r.clen) {
 					return bad("chunk part")
 				}
 				r.kind, r.clen, r.off = volData, uint32(clen), uint32(off)
@@ -168588,7 +168596,7 @@ func (v *volView) readBlocks(p []byte, b0 uint64, rows []volRow) error {
 		if r.kind != volData {
 			continue
 		}
-		o, n := int64(r.start-b0)<<v.geo.blockLog, int64(r.n)<<v.geo.blockLog
+		o, n := int64(r.start-b0)<<v.geo.blockLog, r.bytes()
 		clear(p[pos:o])
 		pos = o + n
 		k := len(sm.ends)
@@ -169170,7 +169178,7 @@ func (t *volTreeEdit) shrink(rows, old []volRow, span uint64) ([]volRow, error) 
 	had := map[[32]byte]uint64{}
 	for i := range old {
 		if r := &old[i]; r.kind == volData && left[r.sum] > 0 {
-			if first := uint64(r.off) >> r.log; first > r.start || r.start-first+uint64(r.clen)>>r.log > span {
+			if first := uint64(r.off) >> r.log; first > r.start || r.start-first+r.chunkBlocks() > span {
 				delete(left, r.sum)
 				continue
 			}
@@ -169195,7 +169203,7 @@ func (t *volTreeEdit) shrink(rows, old []volRow, span uint64) ([]volRow, error) 
 			}
 			chunks[r.sum] = b
 		}
-		b = b[r.off : uint64(r.off)+r.n<<r.log]
+		b = b[r.off : int64(r.off)+r.bytes()]
 		r.sum, r.clen, r.off = sha256.Sum256(b), uint32(len(b)), 0
 		if err := t.sink.put(r.sum, b, false); err != nil {
 			return nil, err
@@ -169628,7 +169636,9 @@ func volIsZero(b []byte) bool {
 // stage hands the staged blocks to the sink and moves them to pend; the returned buffers may be reused once the
 // sink is flushed. A staged block of zeros becomes an explicit zero. Neighbouring data blocks become extents: chunks
 // of up to volExtentBytes that end where a block's content says so, so that the same blocks written elsewhere, by
-// another generation or another image, are cut into the same chunks as long as they are aligned to blocks.
+// another generation or another image, are cut into the same chunks as long as they are aligned to blocks. A block that
+// ends in zeros is taken for the tail of a file: the extent ends with it and without these zeros. So the small files of
+// an image are chunks of their own whatever lies beside them, the same chunks as those of an object with their bytes.
 func (w *VolumeWriter) stage(k *volSink) ([][]byte, error) {
 	if len(w.dirty) == 0 {
 		return nil, nil
@@ -169642,11 +169652,16 @@ func (w *VolumeWriter) stage(k *volSink) ([][]byte, error) {
 	geo := w.view.geo
 	most := max(1, volExtentBytes>>geo.blockLog)
 	least := max(1, most/4)
-	zero, ends := make([]bool, len(order)), make([]bool, len(order)) // ends: the content ends an extent here
+	zero, ends := make([]bool, len(order)), make([]uint8, len(order)) // ends: 2: an extent ends here; 1: a long one does
 	parallelFor(len(order), maintWorkers(), 64, func(i int) {
 		d := w.dirty[order[i]]
-		if zero[i] = volIsZero(d); !zero[i] && most > 1 {
-			ends[i] = crc32.Checksum(d, castagnoliTable)%uint32(most/2) == 0
+		if zero[i] = volIsZero(d); zero[i] || volExtentBytes == 0 {
+			return
+		}
+		if d[len(d)-1] == 0 {
+			ends[i] = 2
+		} else if most > 1 && crc32.Checksum(d, castagnoliTable)%uint32(most/2) == 0 {
+			ends[i] = 1
 		}
 	})
 	type extent struct{ lo, hi int }
@@ -169654,7 +169669,8 @@ func (w *VolumeWriter) stage(k *volSink) ([][]byte, error) {
 	for lo := 0; lo < len(order); {
 		hi := lo + 1
 		if !zero[lo] {
-			for hi < len(order) && order[hi] == order[hi-1]+1 && !zero[hi] && hi-lo < most && !(ends[hi-1] && hi-lo >= least) {
+			for hi < len(order) && order[hi] == order[hi-1]+1 && !zero[hi] && hi-lo < most &&
+				ends[hi-1] < 2 && !(ends[hi-1] == 1 && hi-lo >= least) {
 				hi++
 			}
 		}
@@ -169694,6 +169710,9 @@ func (w *VolumeWriter) stage(k *volSink) ([][]byte, error) {
 					b = append(b, w.dirty[order[j]]...)
 				}
 				data[i] = b
+			}
+			if ends[x.hi-1] == 2 {
+				data[i] = bytes.TrimRight(data[i], "\x00")
 			}
 			sums[i] = sha256.Sum256(data[i])
 		})
@@ -170647,13 +170666,16 @@ func (s *Store) VolumeImportObject(bucket, key string, g VolumeGeometry) (*Volum
 	for i := range sm.chunkCount() {
 		start, end := sm.start(i), sm.start(i+1)
 		b0, b1 := geo.blocks(start), uint64(end)>>geo.blockLog
+		if i == sm.chunkCount()-1 {
+			b1 = geo.blocks(end)
+		}
 		if b0 >= b1 || !s.knownPresent(sm.sum(i), int(end-start)) {
 			continue
 		}
 		if err := copied(done, int64(b0)<<geo.blockLog); err != nil {
 			return nil, err
 		}
-		done = int64(b1) << geo.blockLog
+		done = min(int64(b1)<<geo.blockLog, man.TotalLength)
 		r := volRow{start: b0, n: b1 - b0, kind: volData, sum: sm.sum(i), clen: uint32(end - start),
 			off: uint32(int64(b0)<<geo.blockLog - start), log: geo.blockLog}
 		if r.sum == volZeroChunk() && end-start == cdcMaxChunkSize {
@@ -170731,7 +170753,7 @@ func (s *Store) VolumeCompact(vol string, minLive int) (res VolumeCompaction, er
 			u = &use{clen: int64(r.clen)}
 			uses[r.sum] = u
 		}
-		u.live += int64(r.n) * bs
+		u.live += r.bytes()
 		return nil
 	}); err != nil {
 		return res, err

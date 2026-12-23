@@ -315,7 +315,7 @@ func (r *df140Ref) bytes() []byte {
 		if chunks[d.sum] == nil {
 			chunks[d.sum] = r.chunk(d.sum, d.n)
 		}
-		copy(out[int64(b)*r.block:], chunks[d.sum][d.off:d.off+int(r.block)])
+		copy(out[int64(b)*r.block:], chunks[d.sum][d.off:min(d.off+int(r.block), d.n)]) // a chunk may end inside its last block
 	}
 	for _, x := range out[r.size:] {
 		if x != 0 {
@@ -2069,7 +2069,8 @@ func FuzzDF140Decoders(f *testing.F) {
 	r.seal()
 	f.Add(r.raw)
 	f.Add(appendVolRun(nil, geo, []volRow{{start: 0, n: 5, kind: volZero}, {start: 7, n: 1, kind: volData, sum: [32]byte{4}}, {start: 8, n: 3}}))
-	f.Add(appendVolRun(nil, geo, []volRow{{start: 1, n: 3, kind: volData, sum: [32]byte{5}, clen: 5 << 12, off: 77, log: 12}}))
+	f.Add(appendVolRun(nil, geo, []volRow{{start: 1, n: 3, kind: volData, sum: [32]byte{5}, clen: 5 << 12, off: 77, log: 12},
+		{start: 9, n: 1, kind: volData, sum: [32]byte{6}, clen: 5, log: 12}}))
 	leaf := append([]byte("ZVN1\x00\x0c\x04\x00"), 1, 0, 2, 0) // one zero block after one data block
 	f.Add(append(leaf, make([]byte, 32)...))
 	in := append([]byte("ZVN1\x01\x0c\x04\x00"), 1, 0)
