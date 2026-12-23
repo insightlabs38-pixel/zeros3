@@ -124590,7 +124590,7 @@ func (ps *authProofSet) close() {
 	}
 }
 
-// prove is authProveWithOutput within the set.
+// prove is authProveWithOutput within the set. fetched leaves out what only a program the set already holds was read from.
 func (ps *authProofSet) prove(runCtx context.Context, rec *authRecord, pins map[[32]byte]*authRecord, probes int, output io.Writer) (fetched int64, probeFetched float64, err error) {
 	s := ps.s
 	if err := runCtx.Err(); err != nil {
@@ -124654,7 +124654,8 @@ func (ps *authProofSet) prove(runCtx context.Context, rec *authRecord, pins map[
 	}
 	fetched = ctx.fetched
 	if probes > 0 {
-		// Cold probes: a fresh context, so that each counts all it fetches, whether or not the set still has it.
+		// Cold probes: a fresh context, so that each counts all it fetches, whether or not the set still has it. A shared
+		// frame program would hide the chunks it is read from, and admission prices those: probes share chunks only.
 		var tot int64
 		rng := rand.New(rand.NewPCG(binary.LittleEndian.Uint64(rec.SHA[:8]), 7))
 		for i := 0; i < probes; i++ {
@@ -124662,7 +124663,7 @@ func (ps *authProofSet) prove(runCtx context.Context, rec *authRecord, pins map[
 				return 0, 0, err
 			}
 			pc := s.newAuthScanCtx()
-			pc.vp, pc.fp = ps.pool, ps.pool
+			pc.vp = ps.pool
 			pc.overlay, pc.ranged = ctx.overlay, true // priced with the served range reader
 			pb, _, perr := pc.body(rec.SHA, 0, 1)
 			if perr != nil {
@@ -130981,6 +130982,7 @@ type rgGraph struct {
 	disc        *DiscoveryStats
 	vops        map[int32]map[int32][]dwDcoreOp    // plain programs discovery verified (target -> base), reused by the encoder
 	preRank     map[int32][]rsCand                 // DF28: shortlists ranked ahead by warmVerify, taken by regionCands
+	preKey      map[int32][32]byte                 // DF153: shortlistKey of preRank's long rankings
 	preEst      map[[2]int32]rgPreEst              // DF28: (target, base) programs verified ahead, base-major
 	preOps      map[rgPreKey][]dwDcoreOp           // DF43: (target, base, locality) trial programs matched ahead, base-major
 	preTaken    int                                // DF43: trial programs memOptsPar took from preOps (tests)
@@ -133473,6 +133475,7 @@ func (g *rgGraph) generate(ctx context.Context) error {
 					}
 				}
 				clear(g.preRank)
+				clear(g.preKey)
 				clear(g.preEst)
 				clear(g.preOps)
 				clear(g.preProg)
@@ -134089,7 +134092,11 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 				pre[i][l] = rgProgOps(p, target, xs)
 			}
 		}
-		if pre[i] != nil && !slices.ContainsFunc(pre[i], func(o []dwDcoreOp) bool { return o == nil }) {
+		held := pre[i] != nil && !slices.ContainsFunc(pre[i], func(o []dwDcoreOp) bool { return o == nil })
+		if !held && j.sub == 'm' && g.vops[v][j.bases[0]] != nil { // DF153: verifyShortlist's program, which the trial takes first
+			held = !slices.ContainsFunc(g.pol.Locality, func(loc int) bool { return loc != g.verifyLocality() })
+		}
+		if held {
 			j.pre = pre[i]
 			g.preJobs.Add(1)
 			return // every trial was matched ahead: no index
@@ -137355,16 +137362,16 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
 	'C': "890df524ccaf18a6328f9a8eac2e35fca0906f7b9b7c1a1c67f678756bb4da57",
-	'D': "b57671cb45e8f9585a2fab0c87810f71e1ca7db786de44371e1c789f382ea6de",
-	'E': "b57671cb45e8f9585a2fab0c87810f71e1ca7db786de44371e1c789f382ea6de",
+	'D': "8a019360f213d006922a97d32f271ef3ea8d0ab7d18937a210bad6f0ebacef3b",
+	'E': "8a019360f213d006922a97d32f271ef3ea8d0ab7d18937a210bad6f0ebacef3b",
 	'F': "",
 	'H': "9829d82c6f0de33fc4c6163f5c19949f1c167bc8b7552b28825b0a99c07c630b",
 	'J': "663dfb863afb9405e715aa2b799f0f05185405e455077e901450201cfddcd47f",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "a04ee90d596b1e3fc7602fd75a0521154dac83ae2c3578d6a2ddfe0b70f03b79",
-	'P': "a04ee90d596b1e3fc7602fd75a0521154dac83ae2c3578d6a2ddfe0b70f03b79",
+	'O': "44ddd748e046349ed33951d0d9575c909f3083309f7d18f000b4fb1e5de40839",
+	'P': "44ddd748e046349ed33951d0d9575c909f3083309f7d18f000b4fb1e5de40839",
 	'R': "548b1393e10f48ebfb3401f3147f45746bb5950fd1126dcd6b81784e8f1238e1",
 	'S': "13c4f1138d77a848901a86fed493614848956badebaa469cef07ac9730becd61",
 	'Z': "",
@@ -137376,7 +137383,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "4063599363802ef1c0ec60ea8ee20b90263b50446ed6e5986ee1166d18466585"
+const rgProducerSource = "99ed5fdf3348a15b6c15a43873b02a6b48c63dd809d472342fbb5616571e3938"
 
 // END rgProducerSource
 
@@ -139082,8 +139089,12 @@ func (g *rgGraph) winEncode(ctx context.Context, nd *rgNode, o *rgOpt, w *rgBlob
 // publish; a different envelope than the one priced is refused. It writes nothing (DF32: apply prepares
 // selected options concurrently with it; rep is nil there, which FastReencode never is).
 func (g *rgGraph) encodeBlob(ctx context.Context, nd *rgNode, o *rgOpt, rep *OptimizeReport) ([]byte, error) {
-	s := g.s
-	target, err := s.manifestBytes(nd.obj.man)
+	// DF153: planning read these contents, whole and verified, and may still hold them. What is encoded from them is
+	// compared with the plan's digest, and its proof reads the store.
+	source := func(n *rgNode) ([]byte, error) {
+		return g.wc.load(authWinKey{n.sha, 0, -1}, func() ([]byte, error) { return g.s.manifestBytes(n.obj.man) })
+	}
+	target, err := source(nd)
 	if err != nil {
 		return nil, err
 	}
@@ -139094,7 +139105,7 @@ func (g *rgGraph) encodeBlob(ctx context.Context, nd *rgNode, o *rgOpt, rep *Opt
 		order = o.bases
 	}
 	for _, b := range order {
-		bb, err := s.manifestBytes(g.nodes[b].obj.man)
+		bb, err := source(g.nodes[b])
 		if err != nil {
 			return nil, err
 		}
@@ -140811,9 +140822,12 @@ func (g *rgGraph) regionCands(m *authMigrator, v int32, byKey map[string][]int32
 	nd := g.nodes[v]
 	ds := g.disc
 	cands, ok := g.preRank[v]
+	key, known := g.preKey[v] // DF153: warmVerify asked for the shortlist of the same ranking
+	delete(g.preKey, v)
 	if ok {
 		delete(g.preRank, v)
 	} else {
+		known = false
 		cands = g.regionRank(v, byKey)
 	}
 	if len(cands) == 0 {
@@ -140834,7 +140848,10 @@ func (g *rgGraph) regionCands(m *authMigrator, v int32, byKey map[string][]int32
 		return g.verifyShortlist(m, v, cands)
 	}
 	// DF24: verification is a function of the target, its ranked candidates and their contents.
-	k := g.shortlistKey(v, cands)
+	k := key
+	if !known {
+		k = g.shortlistKey(v, cands)
+	}
 	if b := g.pc.get('D', k); b != nil {
 		if cs, ok := g.decodeCandSet(b); ok {
 			g.pc.st.ShortlistHits++
@@ -140874,6 +140891,7 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 	defer func() { g.disc.VerifySeconds += time.Since(t1).Seconds() }()
 	if g.preRank == nil {
 		g.preRank, g.preEst = map[int32][]rsCand{}, map[[2]int32]rgPreEst{}
+		g.preKey = map[int32][32]byte{}
 	}
 	if g.preOps == nil {
 		g.preOps, g.preFor, g.preProg = map[rgPreKey][]dwDcoreOp{}, map[int32][]int32{}, map[rgPreKey][]rgProgOp{}
@@ -140910,7 +140928,9 @@ func (g *rgGraph) warmVerify(m *authMigrator, block []int32, byKey map[string][]
 		}
 		var est *rgEstimates
 		if g.pc != nil && nd.canon == nil && !nd.deep {
-			if _, err := os.Stat(g.pc.path('D', g.shortlistKey(v, cands))); err == nil {
+			k := g.shortlistKey(v, cands)
+			g.preKey[v] = k
+			if _, err := os.Stat(g.pc.path('D', k)); err == nil {
 				continue // verifyShortlist will not run
 			}
 			est = g.estimates(v)
@@ -141066,60 +141086,81 @@ func (g *rgGraph) warmPass(m *authMigrator, prm dwDcoreParams, tables *dwDcoreTa
 	gaps := make([]int, len(bases))
 	rgParallel(len(bases), g.planWorkers(), func(i int) {
 		u := bases[i]
-		b, gap, err := m.load(g.nodes[u].obj.man)
-		if gap {
-			gaps[i]++
-		}
-		if err != nil {
-			return
-		}
-		if m.ctx != nil && m.ctx.Err() != nil {
-			return // generate returns the cancellation
-		}
-		cost := dwDcoreTableBytes(int64(len(b)), prm)
-		tables.admit(cost)
-		defer tables.release(cost)
-		buf := tables.take()
-		x, err := dwDcoreBuildIndexInto([][]byte{b}, prm, &buf)
-		if err != nil {
-			tables.give(buf)
-			return
-		}
-		defer func() { tables.give(x.table) }() // matching is done when this base's targets are: x is dropped
-		res[i], ok[i] = make([]rgPreEst, len(need[u])), make([]bool, len(need[u]))
-		for k, v := range need[u] {
-			target, gap, err := m.load(g.nodes[v].obj.man)
+		load := func(v int32) ([]byte, bool) {
+			b, gap, err := m.load(g.nodes[v].obj.man)
 			if gap {
 				gaps[i]++
 			}
-			if err != nil {
+			return b, err == nil
+		}
+		// DF153: the base is read and indexed when the first program has to be matched. With one locality, pass 2 needs
+		// none of either: all its programs are pass 1's.
+		var x *dwDcoreIndex
+		var cost int64
+		defer func() {
+			if x != nil {
+				tables.give(x.table) // matching is done when this base's targets are: x is dropped
+				tables.release(cost)
+			}
+		}()
+		index := func() bool {
+			if x != nil {
+				return true
+			}
+			b, ok := load(u)
+			if !ok || m.ctx != nil && m.ctx.Err() != nil { // generate returns the cancellation
+				return false
+			}
+			cost = dwDcoreTableBytes(int64(len(b)), prm)
+			tables.admit(cost)
+			buf := tables.take()
+			var err error
+			if x, err = dwDcoreBuildIndexInto([][]byte{b}, prm, &buf); err != nil {
+				x = nil
+				tables.give(buf)
+				tables.release(cost)
+				return false
+			}
+			return true
+		}
+		res[i], ok[i] = make([]rgPreEst, len(need[u])), make([]bool, len(need[u]))
+		for k, v := range need[u] {
+			if !index() {
+				return
+			}
+			target, got := load(v)
+			if !got {
 				continue
 			}
 			ops := x.MatchLocal(target, g.verifyLocality())
 			res[i][k], ok[i][k] = rgPreEst{dwDcoreEstimateProgram(ops, dwDcoreEstimateOpts{}).Est, ops}, true
 		}
-		tri[i], triEst[i] = make([][]dwDcoreOp, len(trial[u])*len(locs)), make([]int64, len(trial[u]))
+		trs := make([][]dwDcoreOp, len(trial[u])*len(locs))
+		triEst[i] = make([]int64, len(trial[u]))
 		for k, v := range trial[u] {
-			target, gap, err := m.load(g.nodes[v].obj.man)
-			if gap {
-				gaps[i]++
-			}
-			if err != nil {
-				continue
-			}
+			var target []byte
 			for l, loc := range locs {
-				var ops []dwDcoreOp
 				if pe, ok := g.preEst[[2]int32{v, u}]; ok && loc == g.verifyLocality() && need == nil {
-					ops = pe.ops // pass 2: the verify program of pass 1 (read only while workers run)
-				} else {
-					ops = x.MatchLocal(target, loc)
+					trs[k*len(locs)+l] = pe.ops // pass 2: the verify program of pass 1 (read only while workers run)
+					continue
 				}
-				tri[i][k*len(locs)+l] = ops
+				if !index() {
+					return
+				}
+				if target == nil {
+					var got bool
+					if target, got = load(v); !got {
+						break
+					}
+				}
+				ops := x.MatchLocal(target, loc)
+				trs[k*len(locs)+l] = ops
 				if loc == g.verifyLocality() {
 					triEst[i][k] = dwDcoreEstimateProgram(ops, dwDcoreEstimateOpts{}).Est
 				}
 			}
 		}
+		tri[i] = trs
 		if need != nil {
 			return
 		}
