@@ -306,6 +306,8 @@ A snapshot can become a portable artifact:
   chunk payloads;
 - **`.zs3d` delta bundle:** complete target metadata plus only chunk payloads
   absent from one exact base snapshot.
+- **Without a store:** `bundle list`, `cat` and `extract` read files straight
+  out of bundles, as a directory or a tar stream.
 
 The binary formats and verification rules are documented in
 [BUNDLE_FORMAT.md](./BUNDLE_FORMAT.md).
