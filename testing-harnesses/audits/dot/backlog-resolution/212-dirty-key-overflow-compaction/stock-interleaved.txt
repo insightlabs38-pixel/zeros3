@@ -1,0 +1,29 @@
+=== RUN   TestBacklogGraph212RepeatedKeys
+=== RUN   TestBacklogGraph212RepeatedKeys/1
+    zeros3_backlog_graph212_test.go:269: hot_keys=1 writes=4096 cap=1024 logged=0 overflow=true mark="rebuild: namespace log incomplete" write_wall=133.821651ms write_alloc=65384728 mark_wall=16.96973ms mark_alloc=12005504 roots=0 reads=0
+=== RUN   TestBacklogGraph212RepeatedKeys/16
+    zeros3_backlog_graph212_test.go:269: hot_keys=16 writes=4096 cap=1024 logged=0 overflow=true mark="rebuild: namespace log incomplete" write_wall=95.751731ms write_alloc=65227912 mark_wall=19.076343ms mark_alloc=12014208 roots=0 reads=0
+=== RUN   TestBacklogGraph212RepeatedKeys/128
+    zeros3_backlog_graph212_test.go:269: hot_keys=128 writes=4096 cap=1024 logged=0 overflow=true mark="rebuild: namespace log incomplete" write_wall=98.038191ms write_alloc=65161888 mark_wall=21.714508ms mark_alloc=12015728 roots=0 reads=0
+=== RUN   TestBacklogGraph212RepeatedKeys/2048
+    zeros3_backlog_graph212_test.go:269: hot_keys=2048 writes=4096 cap=1024 logged=0 overflow=true mark="rebuild: namespace log incomplete" write_wall=120.823557ms write_alloc=65531608 mark_wall=20.466828ms mark_alloc=12045968 roots=0 reads=0
+--- PASS: TestBacklogGraph212RepeatedKeys (1.65s)
+    --- PASS: TestBacklogGraph212RepeatedKeys/1 (0.30s)
+    --- PASS: TestBacklogGraph212RepeatedKeys/16 (0.25s)
+    --- PASS: TestBacklogGraph212RepeatedKeys/128 (0.78s)
+    --- PASS: TestBacklogGraph212RepeatedKeys/2048 (0.30s)
+=== RUN   TestBacklogGraph212DefaultCap
+=== RUN   TestBacklogGraph212DefaultCap/1
+    zeros3_backlog_graph212_test.go:323: hot=1 events=600000 overflow=true retained=0 wall=19.846817ms alloc_bytes=22579568 max_at_cap=361ns
+=== RUN   TestBacklogGraph212DefaultCap/16
+    zeros3_backlog_graph212_test.go:323: hot=16 events=600000 overflow=true retained=0 wall=25.696269ms alloc_bytes=22579792 max_at_cap=691ns
+=== RUN   TestBacklogGraph212DefaultCap/4096
+    zeros3_backlog_graph212_test.go:323: hot=4096 events=600000 overflow=true retained=0 wall=33.206863ms alloc_bytes=22579568 max_at_cap=601ns
+=== RUN   TestBacklogGraph212DefaultCap/600000
+    zeros3_backlog_graph212_test.go:323: hot=600000 events=600000 overflow=true retained=0 wall=21.118669ms alloc_bytes=22579568 max_at_cap=601ns
+--- PASS: TestBacklogGraph212DefaultCap (0.19s)
+    --- PASS: TestBacklogGraph212DefaultCap/1 (0.02s)
+    --- PASS: TestBacklogGraph212DefaultCap/16 (0.03s)
+    --- PASS: TestBacklogGraph212DefaultCap/4096 (0.04s)
+    --- PASS: TestBacklogGraph212DefaultCap/600000 (0.10s)
+PASS

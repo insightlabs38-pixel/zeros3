@@ -411,3 +411,5 @@
 - Independent 209 [native new-store packed bundle import](backlog-resolution/209-native-new-bundle-store-format/README.md) resolves DF125-I4 using current owner behavior, 12 exact native imported snapshots and full bodies/deep proof; existing format unchanged and new storage -92%/-50%. 71 accepted count unchanged. No cumulative.
 
 - Independent 210 [sparse extent digest](backlog-resolution/210-sparse-volume-digest-extents/README.md) held broad allocation/wall tradeoff despite exact full digests: zero-only strong, mixed/sparse regress. Narrow zero-data successor separate. 71 accepted unchanged. No cumulative.
+
+- Independent 212 [dirty key overflow compaction](backlog-resolution/212-dirty-key-overflow-compaction/README.md) held broad: exact native graph/root counts and preserved full rebuild on distinct overflow; repeated compaction work/tail unfavorable for hot multi-key history-retaining case. 71 accepted count unchanged. No cumulative.
