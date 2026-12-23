@@ -1,0 +1,150 @@
+=== RUN   TestBacklogVolume197Partial
+=== RUN   TestBacklogVolume197Partial/64/hole/0
+    zeros3_backlog_volume197_test.go:110: n=64 mode=hole rep=0 reads=16384 wall=5.104711ms alloc_bytes=492752 allocations=17183
+=== RUN   TestBacklogVolume197Partial/64/hole/1
+    zeros3_backlog_volume197_test.go:110: n=64 mode=hole rep=1 reads=16384 wall=4.702012ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/64/zero/0
+    zeros3_backlog_volume197_test.go:110: n=64 mode=zero rep=0 reads=16384 wall=4.148587ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/64/zero/1
+    zeros3_backlog_volume197_test.go:110: n=64 mode=zero rep=1 reads=16384 wall=4.87273ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/64/mixed/0
+    zeros3_backlog_volume197_test.go:110: n=64 mode=mixed rep=0 reads=16384 wall=10.126356ms alloc_bytes=7217160 allocations=27676
+=== RUN   TestBacklogVolume197Partial/64/mixed/1
+    zeros3_backlog_volume197_test.go:110: n=64 mode=mixed rep=1 reads=16384 wall=6.25641ms alloc_bytes=6833728 allocations=24224
+=== RUN   TestBacklogVolume197Partial/512/hole/0
+    zeros3_backlog_volume197_test.go:110: n=512 mode=hole rep=0 reads=16384 wall=6.59434ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/512/hole/1
+    zeros3_backlog_volume197_test.go:110: n=512 mode=hole rep=1 reads=16384 wall=6.843517ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/512/zero/0
+    zeros3_backlog_volume197_test.go:110: n=512 mode=zero rep=0 reads=16384 wall=6.857599ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/512/zero/1
+    zeros3_backlog_volume197_test.go:110: n=512 mode=zero rep=1 reads=16384 wall=8.142929ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/512/mixed/0
+    zeros3_backlog_volume197_test.go:110: n=512 mode=mixed rep=0 reads=16384 wall=9.667062ms alloc_bytes=6142464 allocations=23680
+=== RUN   TestBacklogVolume197Partial/512/mixed/1
+    zeros3_backlog_volume197_test.go:110: n=512 mode=mixed rep=1 reads=16384 wall=12.517487ms alloc_bytes=6558528 allocations=24208
+=== RUN   TestBacklogVolume197Partial/1024/hole/0
+    zeros3_backlog_volume197_test.go:110: n=1024 mode=hole rep=0 reads=16384 wall=12.203975ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/1024/hole/1
+    zeros3_backlog_volume197_test.go:110: n=1024 mode=hole rep=1 reads=16384 wall=11.324756ms alloc_bytes=393232 allocations=16385
+=== RUN   TestBacklogVolume197Partial/1024/zero/0
+    zeros3_backlog_volume197_test.go:110: n=1024 mode=zero rep=0 reads=16384 wall=10.609295ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/1024/zero/1
+    zeros3_backlog_volume197_test.go:110: n=1024 mode=zero rep=1 reads=16384 wall=9.795867ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/1024/mixed/0
+    zeros3_backlog_volume197_test.go:110: n=1024 mode=mixed rep=0 reads=16384 wall=13.030242ms alloc_bytes=6142464 allocations=23680
+=== RUN   TestBacklogVolume197Partial/1024/mixed/1
+    zeros3_backlog_volume197_test.go:110: n=1024 mode=mixed rep=1 reads=16384 wall=13.389495ms alloc_bytes=6558528 allocations=24208
+=== RUN   TestBacklogVolume197Partial/4096/hole/0
+    zeros3_backlog_volume197_test.go:110: n=4096 mode=hole rep=0 reads=16384 wall=27.900514ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/4096/hole/1
+    zeros3_backlog_volume197_test.go:110: n=4096 mode=hole rep=1 reads=16384 wall=27.82854ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/4096/zero/0
+    zeros3_backlog_volume197_test.go:110: n=4096 mode=zero rep=0 reads=16384 wall=28.251825ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/4096/zero/1
+    zeros3_backlog_volume197_test.go:110: n=4096 mode=zero rep=1 reads=16384 wall=37.45746ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/4096/mixed/0
+    zeros3_backlog_volume197_test.go:110: n=4096 mode=mixed rep=0 reads=16384 wall=29.419758ms alloc_bytes=1147200 allocations=22349
+=== RUN   TestBacklogVolume197Partial/4096/mixed/1
+    zeros3_backlog_volume197_test.go:110: n=4096 mode=mixed rep=1 reads=16384 wall=33.003151ms alloc_bytes=1195856 allocations=22734
+--- PASS: TestBacklogVolume197Partial (0.40s)
+    --- PASS: TestBacklogVolume197Partial/64/hole/0 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/64/hole/1 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/64/zero/0 (0.00s)
+    --- PASS: TestBacklogVolume197Partial/64/zero/1 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/64/mixed/0 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/64/mixed/1 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/512/hole/0 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/512/hole/1 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/512/zero/0 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/512/zero/1 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/512/mixed/0 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/512/mixed/1 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/1024/hole/0 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/1024/hole/1 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/1024/zero/0 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/1024/zero/1 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/1024/mixed/0 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/1024/mixed/1 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/4096/hole/0 (0.03s)
+    --- PASS: TestBacklogVolume197Partial/4096/hole/1 (0.03s)
+    --- PASS: TestBacklogVolume197Partial/4096/zero/0 (0.03s)
+    --- PASS: TestBacklogVolume197Partial/4096/zero/1 (0.04s)
+    --- PASS: TestBacklogVolume197Partial/4096/mixed/0 (0.03s)
+    --- PASS: TestBacklogVolume197Partial/4096/mixed/1 (0.03s)
+PASS
+=== RUN   TestBacklogVolume197Partial
+=== RUN   TestBacklogVolume197Partial/64/hole/0
+    zeros3_backlog_volume197_test.go:110: n=64 mode=hole rep=0 reads=16384 wall=7.779182ms alloc_bytes=492752 allocations=17183
+=== RUN   TestBacklogVolume197Partial/64/hole/1
+    zeros3_backlog_volume197_test.go:110: n=64 mode=hole rep=1 reads=16384 wall=6.033609ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/64/zero/0
+    zeros3_backlog_volume197_test.go:110: n=64 mode=zero rep=0 reads=16384 wall=4.728673ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/64/zero/1
+    zeros3_backlog_volume197_test.go:110: n=64 mode=zero rep=1 reads=16384 wall=4.411574ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/64/mixed/0
+    zeros3_backlog_volume197_test.go:110: n=64 mode=mixed rep=0 reads=16384 wall=10.788486ms alloc_bytes=7217160 allocations=27676
+=== RUN   TestBacklogVolume197Partial/64/mixed/1
+    zeros3_backlog_volume197_test.go:110: n=64 mode=mixed rep=1 reads=16384 wall=7.822658ms alloc_bytes=6563392 allocations=24223
+=== RUN   TestBacklogVolume197Partial/512/hole/0
+    zeros3_backlog_volume197_test.go:110: n=512 mode=hole rep=0 reads=16384 wall=7.860444ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/512/hole/1
+    zeros3_backlog_volume197_test.go:110: n=512 mode=hole rep=1 reads=16384 wall=8.01015ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/512/zero/0
+    zeros3_backlog_volume197_test.go:110: n=512 mode=zero rep=0 reads=16384 wall=8.058437ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/512/zero/1
+    zeros3_backlog_volume197_test.go:110: n=512 mode=zero rep=1 reads=16384 wall=7.90379ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/512/mixed/0
+    zeros3_backlog_volume197_test.go:110: n=512 mode=mixed rep=0 reads=16384 wall=10.613542ms alloc_bytes=6142464 allocations=23680
+=== RUN   TestBacklogVolume197Partial/512/mixed/1
+    zeros3_backlog_volume197_test.go:110: n=512 mode=mixed rep=1 reads=16384 wall=21.144726ms alloc_bytes=6564104 allocations=24215
+=== RUN   TestBacklogVolume197Partial/1024/hole/0
+    zeros3_backlog_volume197_test.go:110: n=1024 mode=hole rep=0 reads=16384 wall=10.472229ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/1024/hole/1
+    zeros3_backlog_volume197_test.go:110: n=1024 mode=hole rep=1 reads=16384 wall=10.061188ms alloc_bytes=393232 allocations=16385
+=== RUN   TestBacklogVolume197Partial/1024/zero/0
+    zeros3_backlog_volume197_test.go:110: n=1024 mode=zero rep=0 reads=16384 wall=12.498228ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/1024/zero/1
+    zeros3_backlog_volume197_test.go:110: n=1024 mode=zero rep=1 reads=16384 wall=17.223698ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/1024/mixed/0
+    zeros3_backlog_volume197_test.go:110: n=1024 mode=mixed rep=0 reads=16384 wall=15.322682ms alloc_bytes=6142464 allocations=23680
+=== RUN   TestBacklogVolume197Partial/1024/mixed/1
+    zeros3_backlog_volume197_test.go:110: n=1024 mode=mixed rep=1 reads=16384 wall=21.768799ms alloc_bytes=6558528 allocations=24208
+=== RUN   TestBacklogVolume197Partial/4096/hole/0
+    zeros3_backlog_volume197_test.go:110: n=4096 mode=hole rep=0 reads=16384 wall=33.133807ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/4096/hole/1
+    zeros3_backlog_volume197_test.go:110: n=4096 mode=hole rep=1 reads=16384 wall=34.9957ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/4096/zero/0
+    zeros3_backlog_volume197_test.go:110: n=4096 mode=zero rep=0 reads=16384 wall=37.397532ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/4096/zero/1
+    zeros3_backlog_volume197_test.go:110: n=4096 mode=zero rep=1 reads=16384 wall=38.341688ms alloc_bytes=393216 allocations=16384
+=== RUN   TestBacklogVolume197Partial/4096/mixed/0
+    zeros3_backlog_volume197_test.go:110: n=4096 mode=mixed rep=0 reads=16384 wall=240.630151ms alloc_bytes=1147200 allocations=22349
+=== RUN   TestBacklogVolume197Partial/4096/mixed/1
+    zeros3_backlog_volume197_test.go:110: n=4096 mode=mixed rep=1 reads=16384 wall=216.786948ms alloc_bytes=1195856 allocations=22734
+--- PASS: TestBacklogVolume197Partial (1.06s)
+    --- PASS: TestBacklogVolume197Partial/64/hole/0 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/64/hole/1 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/64/zero/0 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/64/zero/1 (0.00s)
+    --- PASS: TestBacklogVolume197Partial/64/mixed/0 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/64/mixed/1 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/512/hole/0 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/512/hole/1 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/512/zero/0 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/512/zero/1 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/512/mixed/0 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/512/mixed/1 (0.02s)
+    --- PASS: TestBacklogVolume197Partial/1024/hole/0 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/1024/hole/1 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/1024/zero/0 (0.01s)
+    --- PASS: TestBacklogVolume197Partial/1024/zero/1 (0.02s)
+    --- PASS: TestBacklogVolume197Partial/1024/mixed/0 (0.02s)
+    --- PASS: TestBacklogVolume197Partial/1024/mixed/1 (0.02s)
+    --- PASS: TestBacklogVolume197Partial/4096/hole/0 (0.03s)
+    --- PASS: TestBacklogVolume197Partial/4096/hole/1 (0.04s)
+    --- PASS: TestBacklogVolume197Partial/4096/zero/0 (0.04s)
+    --- PASS: TestBacklogVolume197Partial/4096/zero/1 (0.04s)
+    --- PASS: TestBacklogVolume197Partial/4096/mixed/0 (0.28s)
+    --- PASS: TestBacklogVolume197Partial/4096/mixed/1 (0.29s)
+PASS

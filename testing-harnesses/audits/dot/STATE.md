@@ -379,3 +379,5 @@
 - Independent 193 [direct shared-volume reference read](backlog-resolution/193-direct-shared-volume-range-read/README.md) held strong: actual native verified source+overlay adaptive sequential reads much faster/less alloc, exact all results; cold random geometry still requires qualification. Code retained, not a native range format. 65 unchanged. No cumulative.
 
 - Independent 194 [native local volume apply batch](backlog-resolution/194-native-volume-atomic-batch/README.md) accepted: actual CLI and native ext4 real64-edit transaction18.35x, one new generation, invalid/incomplete/stale preserve root and32MiB staged concurrent-GC valid/abort race pass. Producer identity/exact replay preserved. 66 accepted individual native patches plus producer library/test hygiene. No cumulative.
+
+- Independent 197 [native sparse partial reads](backlog-resolution/197-native-sparse-partial-volume-read/README.md) accepted: direct zero fill after successful committed lookup, all 96 interleaved native lanes exact, focused concurrent race and identity/replay pass. 67 accepted independent native patches plus producer library/test hygiene. No cumulative work.
