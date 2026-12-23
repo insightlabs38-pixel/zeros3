@@ -419,3 +419,5 @@
 - Independent 213 [native zero-only volume digest](backlog-resolution/213-native-zero-only-volume-digest/README.md) accepted: conservative zero-data gate, native verified Extents and exact whole SHA, hole/zero allocation99.6–99.8% down, fragmented69%, repeat timing positive. Ordinary/race/identity/replay pass. 73 accepted independent native patches plus producer library/test hygiene. No cumulative.
 
 - Independent 214 [derived live-graph core table codec](backlog-resolution/214-derived-graph-table-codec/README.md) held: actual native counts/UUID/tier/core reference codec exact, fast restore of table only, full oracle remains required. No persisted liveness or destructive use. 73 accepted unchanged. No cumulative.
+
+- Independent 216 [sealed metadata column protection](backlog-resolution/216-sealed-metadata-column-protection/README.md) held architecture: exact actual frozen metadata envelope, native GF arithmetic, 48–50% allocation savings vs three packed copies,60 pair omissions and12 restored native complete stores verified. Native closure/catalog/independent domains not implemented. 73 accepted count unchanged. No cumulative.

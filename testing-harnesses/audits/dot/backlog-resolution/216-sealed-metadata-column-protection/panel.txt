@@ -1,0 +1,95 @@
+=== RUN   TestBacklogMetadata216Columns
+=== RUN   TestBacklogMetadata216Columns/1024/segment
+    zeros3_backlog_metadata216_test.go:148: family=segment count=1024 metadata_files=5 metadata_raw=446938 envelope=447363 old_three_file_alloc=1388544 packed_three_alloc=1351680 coded_alloc=700416 encode=281.565µs
+    zeros3_backlog_metadata216_test.go:185: family=segment count=1024 omitted=0,1 exact=true decode=1.57677ms
+    zeros3_backlog_metadata216_test.go:257: family=segment count=1024 omitted=0,1 full_native_reopen_deep=true
+    zeros3_backlog_metadata216_test.go:185: family=segment count=1024 omitted=0,2 exact=true decode=1.347013ms
+    zeros3_backlog_metadata216_test.go:185: family=segment count=1024 omitted=0,3 exact=true decode=1.503258ms
+    zeros3_backlog_metadata216_test.go:185: family=segment count=1024 omitted=0,4 exact=true decode=1.261023ms
+    zeros3_backlog_metadata216_test.go:257: family=segment count=1024 omitted=0,4 full_native_reopen_deep=true
+    zeros3_backlog_metadata216_test.go:185: family=segment count=1024 omitted=0,5 exact=true decode=944.796µs
+    zeros3_backlog_metadata216_test.go:185: family=segment count=1024 omitted=1,2 exact=true decode=1.978385ms
+    zeros3_backlog_metadata216_test.go:185: family=segment count=1024 omitted=1,3 exact=true decode=1.58385ms
+    zeros3_backlog_metadata216_test.go:185: family=segment count=1024 omitted=1,4 exact=true decode=2.042312ms
+    zeros3_backlog_metadata216_test.go:185: family=segment count=1024 omitted=1,5 exact=true decode=921.551µs
+    zeros3_backlog_metadata216_test.go:185: family=segment count=1024 omitted=2,3 exact=true decode=1.634987ms
+    zeros3_backlog_metadata216_test.go:185: family=segment count=1024 omitted=2,4 exact=true decode=1.356097ms
+    zeros3_backlog_metadata216_test.go:185: family=segment count=1024 omitted=2,5 exact=true decode=2.299851ms
+    zeros3_backlog_metadata216_test.go:185: family=segment count=1024 omitted=3,4 exact=true decode=1.158789ms
+    zeros3_backlog_metadata216_test.go:185: family=segment count=1024 omitted=3,5 exact=true decode=849.191µs
+    zeros3_backlog_metadata216_test.go:185: family=segment count=1024 omitted=4,5 exact=true decode=1.526459ms
+    zeros3_backlog_metadata216_test.go:257: family=segment count=1024 omitted=4,5 full_native_reopen_deep=true
+=== RUN   TestBacklogMetadata216Columns/1024/loose
+2026/12/23 00:33:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_metadata216_test.go:148: family=loose count=1024 metadata_files=1029 metadata_raw=534285 envelope=621751 old_three_file_alloc=13971456 packed_three_alloc=1867776 coded_alloc=946176 encode=681.959µs
+    zeros3_backlog_metadata216_test.go:185: family=loose count=1024 omitted=0,1 exact=true decode=3.727525ms
+2026/12/23 00:33:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_metadata216_test.go:257: family=loose count=1024 omitted=0,1 full_native_reopen_deep=true
+    zeros3_backlog_metadata216_test.go:185: family=loose count=1024 omitted=0,2 exact=true decode=2.664261ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=1024 omitted=0,3 exact=true decode=3.549427ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=1024 omitted=0,4 exact=true decode=2.020318ms
+2026/12/23 00:33:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_metadata216_test.go:257: family=loose count=1024 omitted=0,4 full_native_reopen_deep=true
+    zeros3_backlog_metadata216_test.go:185: family=loose count=1024 omitted=0,5 exact=true decode=2.050805ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=1024 omitted=1,2 exact=true decode=4.002355ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=1024 omitted=1,3 exact=true decode=4.279989ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=1024 omitted=1,4 exact=true decode=5.046466ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=1024 omitted=1,5 exact=true decode=1.27221ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=1024 omitted=2,3 exact=true decode=3.842669ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=1024 omitted=2,4 exact=true decode=2.588016ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=1024 omitted=2,5 exact=true decode=2.555046ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=1024 omitted=3,4 exact=true decode=2.840847ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=1024 omitted=3,5 exact=true decode=1.204578ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=1024 omitted=4,5 exact=true decode=1.36461ms
+2026/12/23 00:33:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_metadata216_test.go:257: family=loose count=1024 omitted=4,5 full_native_reopen_deep=true
+=== RUN   TestBacklogMetadata216Columns/4096/segment
+    zeros3_backlog_metadata216_test.go:148: family=segment count=4096 metadata_files=5 metadata_raw=1787953 envelope=1788378 old_three_file_alloc=5406720 packed_three_alloc=5369856 coded_alloc=2715648 encode=1.423298ms
+    zeros3_backlog_metadata216_test.go:185: family=segment count=4096 omitted=0,1 exact=true decode=10.723313ms
+    zeros3_backlog_metadata216_test.go:257: family=segment count=4096 omitted=0,1 full_native_reopen_deep=true
+    zeros3_backlog_metadata216_test.go:185: family=segment count=4096 omitted=0,2 exact=true decode=7.437373ms
+    zeros3_backlog_metadata216_test.go:185: family=segment count=4096 omitted=0,3 exact=true decode=9.221713ms
+    zeros3_backlog_metadata216_test.go:185: family=segment count=4096 omitted=0,4 exact=true decode=7.322951ms
+    zeros3_backlog_metadata216_test.go:257: family=segment count=4096 omitted=0,4 full_native_reopen_deep=true
+    zeros3_backlog_metadata216_test.go:185: family=segment count=4096 omitted=0,5 exact=true decode=3.885083ms
+    zeros3_backlog_metadata216_test.go:185: family=segment count=4096 omitted=1,2 exact=true decode=7.001677ms
+    zeros3_backlog_metadata216_test.go:185: family=segment count=4096 omitted=1,3 exact=true decode=8.069318ms
+    zeros3_backlog_metadata216_test.go:185: family=segment count=4096 omitted=1,4 exact=true decode=5.294791ms
+    zeros3_backlog_metadata216_test.go:185: family=segment count=4096 omitted=1,5 exact=true decode=4.390556ms
+    zeros3_backlog_metadata216_test.go:185: family=segment count=4096 omitted=2,3 exact=true decode=6.401741ms
+    zeros3_backlog_metadata216_test.go:185: family=segment count=4096 omitted=2,4 exact=true decode=6.92387ms
+    zeros3_backlog_metadata216_test.go:185: family=segment count=4096 omitted=2,5 exact=true decode=4.299178ms
+    zeros3_backlog_metadata216_test.go:185: family=segment count=4096 omitted=3,4 exact=true decode=5.44682ms
+    zeros3_backlog_metadata216_test.go:185: family=segment count=4096 omitted=3,5 exact=true decode=5.113737ms
+    zeros3_backlog_metadata216_test.go:185: family=segment count=4096 omitted=4,5 exact=true decode=7.28509ms
+    zeros3_backlog_metadata216_test.go:257: family=segment count=4096 omitted=4,5 full_native_reopen_deep=true
+=== RUN   TestBacklogMetadata216Columns/4096/loose
+2026/12/23 00:34:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_metadata216_test.go:148: family=loose count=4096 metadata_files=4101 metadata_raw=2137053 envelope=2485639 old_three_file_alloc=55738368 packed_three_alloc=7458816 coded_alloc=3747840 encode=3.096158ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=4096 omitted=0,1 exact=true decode=15.234641ms
+2026/12/23 00:34:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_metadata216_test.go:257: family=loose count=4096 omitted=0,1 full_native_reopen_deep=true
+    zeros3_backlog_metadata216_test.go:185: family=loose count=4096 omitted=0,2 exact=true decode=15.301221ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=4096 omitted=0,3 exact=true decode=16.029355ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=4096 omitted=0,4 exact=true decode=8.178153ms
+2026/12/23 00:34:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_metadata216_test.go:257: family=loose count=4096 omitted=0,4 full_native_reopen_deep=true
+    zeros3_backlog_metadata216_test.go:185: family=loose count=4096 omitted=0,5 exact=true decode=16.450256ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=4096 omitted=1,2 exact=true decode=13.802035ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=4096 omitted=1,3 exact=true decode=14.045746ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=4096 omitted=1,4 exact=true decode=10.822973ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=4096 omitted=1,5 exact=true decode=8.458605ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=4096 omitted=2,3 exact=true decode=13.918434ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=4096 omitted=2,4 exact=true decode=8.5547ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=4096 omitted=2,5 exact=true decode=7.445487ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=4096 omitted=3,4 exact=true decode=10.887932ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=4096 omitted=3,5 exact=true decode=8.955745ms
+    zeros3_backlog_metadata216_test.go:185: family=loose count=4096 omitted=4,5 exact=true decode=8.461084ms
+2026/12/23 00:34:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_metadata216_test.go:257: family=loose count=4096 omitted=4,5 full_native_reopen_deep=true
+--- PASS: TestBacklogMetadata216Columns (5.39s)
+    --- PASS: TestBacklogMetadata216Columns/1024/segment (0.20s)
+    --- PASS: TestBacklogMetadata216Columns/1024/loose (1.29s)
+    --- PASS: TestBacklogMetadata216Columns/4096/segment (0.86s)
+    --- PASS: TestBacklogMetadata216Columns/4096/loose (3.04s)
+PASS
