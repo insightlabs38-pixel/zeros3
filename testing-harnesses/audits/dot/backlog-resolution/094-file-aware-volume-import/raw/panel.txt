@@ -1,0 +1,41 @@
+=== RUN   TestBacklogExt94
+=== RUN   TestBacklogExt94/A
+    zeros3_backlog_ext94_test.go:508: image=A file_objects=670 file_chunks=1124 file_unique_logical=53368526 physical_file_pack=19343532 extents=673 image_bytes=100663296 image_sha=4a776fc04c94d49afdbd211d4812a02dc6ad2f3c993e5e3f0adc22bf57791896
+=== RUN   TestBacklogExt94/A/image-cdc
+    zeros3_backlog_ext94_test.go:525: ranges=192 requested=786432 logical_fetched=19354353 mean_amp=24.61 p95_amp=64.00 elapsed=571.860915ms
+    zeros3_backlog_ext94_test.go:526: image=A policy=image-cdc exact_refs=614 recipe=22014 shared_file_bytes=44703758 new_chunks=86 new_unique_logical=19402319 new_physical_pack=1026235 increment_total=1048249 with_files=20391781 elapsed=3.997315289s
+=== RUN   TestBacklogExt94/A/fixed-4k
+    zeros3_backlog_ext94_test.go:525: ranges=192 requested=786432 logical_fetched=983040 mean_amp=1.25 p95_amp=2.00 elapsed=6.88013ms
+    zeros3_backlog_ext94_test.go:526: image=A policy=fixed-4k exact_refs=15478 recipe=541550 shared_file_bytes=0 new_chunks=14843 new_unique_logical=60796928 new_physical_pack=26829858 increment_total=27371408 with_files=46714940 elapsed=3.093922293s
+=== RUN   TestBacklogExt94/A/file-aware-gaps
+    zeros3_backlog_ext94_test.go:525: ranges=192 requested=786432 logical_fetched=12361679 mean_amp=15.72 p95_amp=64.00 elapsed=39.487248ms
+    zeros3_backlog_ext94_test.go:526: image=A policy=file-aware-gaps exact_refs=1884 recipe=56089 shared_file_bytes=60141461 new_chunks=332 new_unique_logical=3000185 new_physical_pack=67123 increment_total=123212 with_files=19466744 elapsed=697.60012ms
+=== RUN   TestBacklogExt94/A/file-aware-joined-gaps
+    zeros3_backlog_ext94_test.go:525: ranges=192 requested=786432 logical_fetched=14701773 mean_amp=18.69 p95_amp=64.00 elapsed=42.669896ms
+    zeros3_backlog_ext94_test.go:526: image=A policy=file-aware-joined-gaps exact_refs=1892 recipe=57327 shared_file_bytes=60141461 new_chunks=12 new_unique_logical=3000185 new_physical_pack=20832 increment_total=78159 with_files=19421691 elapsed=1.049185571s
+=== RUN   TestBacklogExt94/B
+    zeros3_backlog_ext94_test.go:508: image=B file_objects=538 file_chunks=992 file_unique_logical=53038107 physical_file_pack=19852391 extents=541 image_bytes=100663296 image_sha=9ebd05b26b2c45c15b38a242930f82958255c654f7b7c721ba79267bc001f858
+=== RUN   TestBacklogExt94/B/image-cdc
+    zeros3_backlog_ext94_test.go:525: ranges=192 requested=786432 logical_fetched=18940183 mean_amp=24.08 p95_amp=64.00 elapsed=86.289007ms
+    zeros3_backlog_ext94_test.go:526: image=B policy=image-cdc exact_refs=609 recipe=21834 shared_file_bytes=46394109 new_chunks=79 new_unique_logical=17285178 new_physical_pack=1115684 increment_total=1137518 with_files=20989909 elapsed=2.907938751s
+=== RUN   TestBacklogExt94/B/fixed-4k
+    zeros3_backlog_ext94_test.go:525: ranges=192 requested=786432 logical_fetched=966656 mean_amp=1.23 p95_amp=2.00 elapsed=8.996957ms
+    zeros3_backlog_ext94_test.go:526: image=B policy=fixed-4k exact_refs=15366 recipe=537630 shared_file_bytes=0 new_chunks=15198 new_unique_logical=62251008 new_physical_pack=27891855 increment_total=28429485 with_files=48281876 elapsed=3.419373339s
+=== RUN   TestBacklogExt94/B/file-aware-gaps
+    zeros3_backlog_ext94_test.go:525: ranges=192 requested=786432 logical_fetched=12857113 mean_amp=16.35 p95_amp=63.57 elapsed=63.557902ms
+    zeros3_backlog_ext94_test.go:526: image=B policy=file-aware-gaps exact_refs=1626 recipe=48943 shared_file_bytes=60172997 new_chunks=261 new_unique_logical=2704518 new_physical_pack=53707 increment_total=102650 with_files=19955041 elapsed=802.9694ms
+=== RUN   TestBacklogExt94/B/file-aware-joined-gaps
+    zeros3_backlog_ext94_test.go:525: ranges=192 requested=786432 logical_fetched=13999826 mean_amp=17.80 p95_amp=64.00 elapsed=42.854342ms
+    zeros3_backlog_ext94_test.go:526: image=B policy=file-aware-joined-gaps exact_refs=1633 recipe=49941 shared_file_bytes=60172997 new_chunks=11 new_unique_logical=2704518 new_physical_pack=17483 increment_total=67424 with_files=19919815 elapsed=780.32838ms
+--- PASS: TestBacklogExt94 (37.41s)
+    --- PASS: TestBacklogExt94/A (20.21s)
+        --- PASS: TestBacklogExt94/A/image-cdc (4.00s)
+        --- PASS: TestBacklogExt94/A/fixed-4k (3.10s)
+        --- PASS: TestBacklogExt94/A/file-aware-gaps (0.70s)
+        --- PASS: TestBacklogExt94/A/file-aware-joined-gaps (1.05s)
+    --- PASS: TestBacklogExt94/B (17.20s)
+        --- PASS: TestBacklogExt94/B/image-cdc (2.91s)
+        --- PASS: TestBacklogExt94/B/fixed-4k (3.42s)
+        --- PASS: TestBacklogExt94/B/file-aware-gaps (0.80s)
+        --- PASS: TestBacklogExt94/B/file-aware-joined-gaps (0.78s)
+PASS
