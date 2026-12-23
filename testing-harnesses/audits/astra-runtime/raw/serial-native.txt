@@ -1,0 +1,48 @@
+arm=H HOLD=0 NOTRACE=0 AUTH=0 set=native
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+case=medium/0/1/192 MBs=406.8 wallMS=494.86 cpuUSop=2916.3 first50=843 first95=4009 p50=1949 p95=5731 p99=20109 heapBop=40072 allocOp=172 rssKiB=65712 packBop=10925 preads=0.01 syscr=4469 syscw=3457 diskR=0 diskW=0 scrub=0
+case=exe/2048/3/144 MBs=420.6 wallMS=717.97 cpuUSop=10048.2 first50=3754 first95=20844 p50=10596 p95=42006 p99=61576 heapBop=253281 allocOp=192 rssKiB=85424 packBop=503984 preads=0.33 syscr=5650 syscw=3897 diskR=0 diskW=0 scrub=0
+case=bulk/0/4/120 MBs=303.4 wallMS=3317.99 cpuUSop=55282.1 first50=29675 first95=84256 p50=101153 p95=206849 p99=235240 heapBop=595105 allocOp=302 rssKiB=138604 packBop=1538269 preads=0.61 syscr=16943 syscw=9278 diskR=0 diskW=0 scrub=0
+case=exe/8192/3/96 MBs=669.5 wallMS=1202.82 cpuUSop=24293.9 first50=3757 first95=28441 p50=24837 p95=86373 p99=140380 heapBop=16192 allocOp=199 rssKiB=140268 packBop=932863 preads=1.11 syscr=13356 syscw=9424 diskR=0 diskW=0 scrub=0
+case=exe/0/1/64 MBs=545.3 wallMS=2011.98 cpuUSop=62011.3 first50=896 first95=6218 p50=27181 p95=52635 p99=80796 heapBop=44934 allocOp=424 rssKiB=143340 packBop=17145260 preads=19.00 syscr=19820 syscw=12446 diskR=0 diskW=0 scrub=0
+PASS
+arm=G HOLD=0 NOTRACE=0 AUTH=0 set=native
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+case=medium/0/1/192 MBs=796.6 wallMS=252.73 cpuUSop=1675.5 first50=500 first95=1810 p50=1003 p95=3151 p99=6230 heapBop=34491 allocOp=170 rssKiB=64628 packBop=10925 preads=0.01 syscr=4552 syscw=3456 diskR=0 diskW=0 scrub=0
+case=exe/2048/3/144 MBs=1098.7 wallMS=274.86 cpuUSop=4079.3 first50=1424 first95=14263 p50=3404 p95=17946 p99=34967 heapBop=231213 allocOp=192 rssKiB=87156 packBop=430598 preads=0.27 syscr=5478 syscw=3897 diskR=0 diskW=0 scrub=0
+case=bulk/0/4/120 MBs=550.5 wallMS=1828.44 cpuUSop=30347.0 first50=23874 first95=62117 p50=57459 p95=98666 p99=105105 heapBop=172604 allocOp=209 rssKiB=109044 packBop=8390560 preads=3.12 syscr=16790 syscw=14958 diskR=0 diskW=0 scrub=0
+case=exe/8192/3/96 MBs=881.7 wallMS=913.37 cpuUSop=19003.6 first50=3447 first95=17978 p50=23265 p95=55734 p99=74267 heapBop=22907 allocOp=206 rssKiB=111476 packBop=2450536 preads=1.24 syscr=13323 syscw=9442 diskR=0 diskW=0 scrub=0
+case=exe/0/1/64 MBs=506.4 wallMS=2166.41 cpuUSop=64289.5 first50=979 first95=6524 p50=29316 p95=72331 p99=143187 heapBop=45016 allocOp=424 rssKiB=114676 packBop=17145260 preads=19.00 syscr=19665 syscw=12444 diskR=0 diskW=0 scrub=0
+PASS
+arm=G HOLD=0 NOTRACE=0 AUTH=0 set=native
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+case=medium/0/1/192 MBs=708.2 wallMS=284.28 cpuUSop=1698.6 first50=354 first95=1896 p50=708 p95=2882 p99=17623 heapBop=40061 allocOp=172 rssKiB=66036 packBop=10925 preads=0.01 syscr=4458 syscw=3457 diskR=0 diskW=0 scrub=0
+case=exe/2048/3/144 MBs=1250.7 wallMS=241.45 cpuUSop=3452.9 first50=1312 first95=5918 p50=2897 p95=14574 p99=39458 heapBop=224929 allocOp=195 rssKiB=86772 packBop=588453 preads=0.40 syscr=5442 syscw=3897 diskR=0 diskW=0 scrub=0
+case=bulk/0/4/120 MBs=668.1 wallMS=1506.66 cpuUSop=24976.0 first50=21442 first95=50303 p50=46318 p95=77946 p99=92245 heapBop=264450 allocOp=209 rssKiB=118772 packBop=8390560 preads=3.17 syscr=16754 syscw=14989 diskR=0 diskW=0 scrub=0
+case=exe/8192/3/96 MBs=1156.7 wallMS=696.19 cpuUSop=14563.9 first50=3168 first95=15310 p50=18081 p95=53083 p99=63001 heapBop=22877 allocOp=205 rssKiB=121332 packBop=2407785 preads=1.15 syscr=13340 syscw=9440 diskR=0 diskW=0 scrub=0
+case=exe/0/1/64 MBs=516.5 wallMS=2124.03 cpuUSop=64694.2 first50=1028 first95=4705 p50=29119 p95=65053 p99=73803 heapBop=44877 allocOp=424 rssKiB=124276 packBop=17145260 preads=19.00 syscr=19677 syscw=12442 diskR=0 diskW=0 scrub=0
+PASS
+arm=H HOLD=0 NOTRACE=0 AUTH=0 set=native
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+case=medium/0/1/192 MBs=1137.2 wallMS=177.04 cpuUSop=1149.2 first50=355 first95=1083 p50=756 p95=1976 p99=3810 heapBop=27697 allocOp=170 rssKiB=63600 packBop=10925 preads=0.01 syscr=4566 syscw=3456 diskR=0 diskW=0 scrub=0
+case=exe/2048/3/144 MBs=1207.9 wallMS=250.02 cpuUSop=3805.7 first50=1153 first95=8988 p50=2563 p95=14662 p99=38051 heapBop=291893 allocOp=190 rssKiB=90224 packBop=380696 preads=0.22 syscr=5412 syscw=3897 diskR=0 diskW=0 scrub=0
+case=bulk/0/4/120 MBs=686.3 wallMS=1466.68 cpuUSop=23595.5 first50=9733 first95=37039 p50=43941 p95=77186 p99=86554 heapBop=205908 allocOp=195 rssKiB=116976 packBop=8390560 preads=3.06 syscr=17272 syscw=14984 diskR=0 diskW=0 scrub=0
+case=exe/8192/3/96 MBs=999.1 wallMS=806.00 cpuUSop=14765.1 first50=2666 first95=17032 p50=14981 p95=57223 p99=72009 heapBop=17897 allocOp=213 rssKiB=119024 packBop=1827599 preads=2.16 syscr=13383 syscw=9455 diskR=0 diskW=0 scrub=0
+case=exe/0/1/64 MBs=598.6 wallMS=1832.65 cpuUSop=57355.0 first50=1023 first95=5174 p50=28324 p95=44813 p99=59453 heapBop=44931 allocOp=424 rssKiB=122096 packBop=17145260 preads=19.00 syscr=19962 syscw=12458 diskR=0 diskW=0 scrub=0
+PASS
+arm=G HOLD=0 NOTRACE=0 AUTH=0 set=native
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+case=medium/0/1/192 MBs=777.9 wallMS=258.79 cpuUSop=1570.6 first50=493 first95=2531 p50=954 p95=3681 p99=5335 heapBop=34504 allocOp=170 rssKiB=65328 packBop=10925 preads=0.01 syscr=4466 syscw=3458 diskR=0 diskW=0 scrub=0
+case=exe/2048/3/144 MBs=720.1 wallMS=419.38 cpuUSop=6020.1 first50=2270 first95=15874 p50=5808 p95=28499 p99=37186 heapBop=250961 allocOp=193 rssKiB=86448 packBop=509996 preads=0.32 syscr=5546 syscw=3897 diskR=0 diskW=0 scrub=0
+case=bulk/0/4/120 MBs=437.0 wallMS=2303.61 cpuUSop=36919.0 first50=29349 first95=74839 p50=68414 p95=145786 p99=195877 heapBop=517820 allocOp=296 rssKiB=140340 packBop=8390560 preads=3.17 syscr=16863 syscw=14970 diskR=0 diskW=0 scrub=0
+case=exe/8192/3/96 MBs=910.9 wallMS=884.10 cpuUSop=18151.5 first50=3590 first95=27259 p50=23563 p95=48582 p99=54132 heapBop=26504 allocOp=216 rssKiB=140468 packBop=3509287 preads=1.70 syscr=13325 syscw=9408 diskR=0 diskW=0 scrub=0
+case=exe/0/1/64 MBs=632.8 wallMS=1733.70 cpuUSop=53634.5 first50=861 first95=4809 p50=24807 p95=39834 p99=47688 heapBop=45040 allocOp=424 rssKiB=140724 packBop=17145260 preads=19.00 syscr=19875 syscw=12440 diskR=0 diskW=0 scrub=0
+PASS
+arm=H HOLD=0 NOTRACE=0 AUTH=0 set=native
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+case=medium/0/1/192 MBs=1316.3 wallMS=152.95 cpuUSop=1088.4 first50=304 first95=949 p50=694 p95=1492 p99=3984 heapBop=34606 allocOp=170 rssKiB=64176 packBop=10925 preads=0.01 syscr=4773 syscw=3458 diskR=0 diskW=0 scrub=0
+case=exe/2048/3/144 MBs=945.8 wallMS=319.29 cpuUSop=4458.7 first50=1613 first95=9040 p50=4045 p95=17735 p99=32880 heapBop=251919 allocOp=191 rssKiB=88556 packBop=516338 preads=0.35 syscr=5656 syscw=3898 diskR=0 diskW=0 scrub=0
+case=bulk/0/4/120 MBs=619.1 wallMS=1625.88 cpuUSop=27069.5 first50=12844 first95=38439 p50=56196 p95=83494 p99=104365 heapBop=231496 allocOp=214 rssKiB=119532 packBop=8390560 preads=3.17 syscr=17252 syscw=14988 diskR=0 diskW=0 scrub=0
+case=exe/8192/3/96 MBs=909.8 wallMS=885.14 cpuUSop=18552.4 first50=2749 first95=24080 p50=22115 p95=61555 p99=88669 heapBop=20960 allocOp=210 rssKiB=121836 packBop=3571451 preads=1.70 syscr=13532 syscw=9412 diskR=0 diskW=0 scrub=0
+case=exe/0/1/64 MBs=555.2 wallMS=1975.99 cpuUSop=61037.1 first50=957 first95=3909 p50=26993 p95=60091 p99=71922 heapBop=44985 allocOp=424 rssKiB=125164 packBop=17145260 preads=19.00 syscr=19670 syscw=12438 diskR=0 diskW=0 scrub=0
+PASS
