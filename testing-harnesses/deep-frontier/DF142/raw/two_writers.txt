@@ -1,0 +1,18 @@
+200
+9801      40 200
+9802      40 200
+server 2 log:
+2026 /23 02:31:47 zeros3: terminated received, draining active requests (grace=30s)
+2026 /23 02:31:47 zeros3: shutdown complete
+2026 /23 02:31:47 zeros3: failed to open store: store: failed to open journal: acknowledged history damaged: the ack watermark records frame seq 41 ending at offset 5796, but the journal holds a different frame there (cause watermark-below); nothing was changed: run `zeros3 journal inspect -store 
+200
+9802      40 000
+9801      40 200
+server 2 log:
+2026 /23 02:31:47 zeros3: failed to open store: store: another process has the store open for writing (one writer process per store)
+ZeroS3 verify (basic)
+journal          41 frames checked | ok=true
+roots            40 current | 0 historical | 0 multipart | 0 snapshot
+manifests        40 checked
+chunks           40 checked
+packs            1 checked

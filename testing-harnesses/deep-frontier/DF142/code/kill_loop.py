@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""kill_loop.py CAND PIN STORE ROUNDS SCRATCH: SIGKILL `handoff move` at random times.
+"""kill_loop.py CAND PIN STORE ROUNDS SCRATCH [SEED]: SIGKILL `handoff move` at random times.
 
 After every kill at most one of source, staging and destination may take a
 writer, asked of both the candidate and the older (pin) build with `gc` (a dry
@@ -8,7 +8,7 @@ run that opens the store as its writer). A rerun must finish the move exactly.
 import collections, filecmp, json, os, random, shutil, subprocess, sys, time
 
 cand, pin, store, rounds, scratch = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5]
-random.seed(142)
+random.seed(int(sys.argv[6]) if len(sys.argv) > 6 else 142)
 
 
 def writer(b, d):
@@ -17,7 +17,7 @@ def writer(b, d):
 
 def tree(d):
     out = {}
-    for r, ds, fs in os.walk(d):
+    for r, _, fs in os.walk(d):
         for f in fs:
             p = os.path.join(r, f)
             out[os.path.relpath(p, d)] = p
@@ -50,9 +50,10 @@ for i in range(rounds):
     reuse += rep.get("reused_bytes", 0) > 0
     a, b = tree(src), tree(dst)
     skip = {"LOCK", "HANDOFF.json", "FORMAT.json", "segments.lock"}
-    bad = [k for k in (a.keys() | b.keys()) - skip if k not in a or k not in b or not filecmp.cmp(a[k], b[k], shallow=False)]
+    bad = [k for k in (a.keys() | b.keys()) - skip if not k.startswith("tmp/") and (k not in a or k not in b or not filecmp.cmp(a[k], b[k], shallow=False))]
     assert not bad, bad[:5]
     assert open(dst + "/FORMAT.json").read() == pristine
+    assert not [n for n in os.listdir(src) + os.listdir(dst) if n.startswith("zs3-")]
     assert writer(cand, dst) and writer(pin, dst) and not writer(cand, src) and not writer(pin, src)
     shutil.rmtree(src)
     shutil.rmtree(dst)
