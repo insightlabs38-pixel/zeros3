@@ -1,0 +1,13 @@
+=== RUN   TestBacklogAuthority239Migration
+=== RUN   TestBacklogAuthority239Migration/elf
+    zeros3_backlog_authority239_test.go:82: family=elf rep=0 plan={SHA:f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7 Size:6597984 Form:cdc Bases:[] Depth:0 CDCBytes:2411276 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation}
+    zeros3_backlog_authority239_test.go:82: family=elf rep=0 plan={SHA:ebeaf56f8a25e102e9419933423738b3a2a613a444fd749d695e15eba53f71f2 Size:5445512 Form:delta Bases:[f401154e2393] Depth:1 CDCBytes:2116091 AddedBytes:1560051 Saving:0.2627675274834589 ReadAmp:342991.5 CDCAmp:141139.3247129012 ReadRatio:0 Cost:<nil> Group:<nil> Reason:}
+    zeros3_backlog_authority239_test.go:115: family=elf file_delta=2 allocated_file_delta=1564672
+    zeros3_backlog_authority239_test.go:125: family=elf rep=0 body=ebeaf56f8a25e102e9419933423738b3a2a613a444fd749d695e15eba53f71f2 envelope=befc74507388cac3d242d87a1274a2c21a571cd1436fb30c02ec6d8748f58ba0 size=1548562 pieces=62 packed=62 migration=44.112611252s
+    zeros3_backlog_authority239_test.go:82: family=elf rep=1 plan={SHA:f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7 Size:6597984 Form:cdc Bases:[] Depth:0 CDCBytes:2411276 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation}
+    zeros3_backlog_authority239_test.go:82: family=elf rep=1 plan={SHA:ebeaf56f8a25e102e9419933423738b3a2a613a444fd749d695e15eba53f71f2 Size:5445512 Form:delta Bases:[f401154e2393] Depth:1 CDCBytes:2116091 AddedBytes:1560051 Saving:0.2627675274834589 ReadAmp:342991.5 CDCAmp:141139.3247129012 ReadRatio:0 Cost:<nil> Group:<nil> Reason:}
+    zeros3_backlog_authority239_test.go:115: family=elf file_delta=2 allocated_file_delta=1564672
+    zeros3_backlog_authority239_test.go:125: family=elf rep=1 body=ebeaf56f8a25e102e9419933423738b3a2a613a444fd749d695e15eba53f71f2 envelope=befc74507388cac3d242d87a1274a2c21a571cd1436fb30c02ec6d8748f58ba0 size=1548562 pieces=62 packed=62 migration=46.06685349s
+--- PASS: TestBacklogAuthority239Migration (133.39s)
+    --- PASS: TestBacklogAuthority239Migration/elf (133.39s)
+PASS
