@@ -1,0 +1,13 @@
+=== RUN   TestBacklogSnapshot217CacheTags
+=== RUN   TestBacklogSnapshot217CacheTags/chunk-only
+    zeros3_backlog_snapshot217_test.go:90: mode=chunk-only stage=warm tags_before=0 bytes_before=0 tags_after=5 bytes_after=1049216 hits=10 misses=2 admits=5 precise=0 wholesale=0 wall=7.057539ms
+    zeros3_backlog_snapshot217_test.go:90: mode=chunk-only stage=unrelated-prune tags_before=5 bytes_before=1049216 tags_after=5 bytes_after=1049216 hits=20 misses=0 admits=0 precise=1 wholesale=0 wall=2.259068ms
+    zeros3_backlog_snapshot217_test.go:90: mode=chunk-only stage=pinned-old-root-prune tags_before=0 bytes_before=0 tags_after=0 bytes_after=0 hits=0 misses=4 admits=0 precise=2 wholesale=0 wall=8.181626ms
+=== RUN   TestBacklogSnapshot217CacheTags/native-default
+    zeros3_backlog_snapshot217_test.go:90: mode=native-default stage=warm tags_before=0 bytes_before=0 tags_after=5 bytes_after=1049216 hits=10 misses=2 admits=5 precise=0 wholesale=0 wall=4.188611ms
+    zeros3_backlog_snapshot217_test.go:90: mode=native-default stage=unrelated-prune tags_before=5 bytes_before=1049216 tags_after=5 bytes_after=1049216 hits=20 misses=0 admits=0 precise=1 wholesale=0 wall=1.734272ms
+    zeros3_backlog_snapshot217_test.go:90: mode=native-default stage=pinned-old-root-prune tags_before=0 bytes_before=0 tags_after=0 bytes_after=0 hits=0 misses=4 admits=0 precise=2 wholesale=0 wall=4.516935ms
+--- PASS: TestBacklogSnapshot217CacheTags (0.13s)
+    --- PASS: TestBacklogSnapshot217CacheTags/chunk-only (0.06s)
+    --- PASS: TestBacklogSnapshot217CacheTags/native-default (0.04s)
+PASS
