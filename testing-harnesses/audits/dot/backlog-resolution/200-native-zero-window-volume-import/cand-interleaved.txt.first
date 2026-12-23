@@ -1,0 +1,78 @@
+=== RUN   TestBacklogVolume200Import
+=== RUN   TestBacklogVolume200Import/4096/zero
+    zeros3_backlog_volume200_test.go:116: block=4096 mode=zero import_wall=2.792794ms alloc_bytes=1147592 allocations=358
+=== RUN   TestBacklogVolume200Import/4096/mixed
+    zeros3_backlog_volume200_test.go:116: block=4096 mode=mixed import_wall=34.416735ms alloc_bytes=15426440 allocations=27585
+=== RUN   TestBacklogVolume200Import/4096/dense
+    zeros3_backlog_volume200_test.go:116: block=4096 mode=dense import_wall=78.923146ms alloc_bytes=40824328 allocations=81539
+=== RUN   TestBacklogVolume200Import/4096/sparse
+    zeros3_backlog_volume200_test.go:116: block=4096 mode=sparse import_wall=9.033041ms alloc_bytes=6224440 allocations=3038
+=== RUN   TestBacklogVolume200Import/65536/zero
+    zeros3_backlog_volume200_test.go:116: block=65536 mode=zero import_wall=3.43292ms alloc_bytes=1143720 allocations=315
+=== RUN   TestBacklogVolume200Import/65536/mixed
+    zeros3_backlog_volume200_test.go:116: block=65536 mode=mixed import_wall=12.467854ms alloc_bytes=12595056 allocations=2153
+=== RUN   TestBacklogVolume200Import/65536/dense
+    zeros3_backlog_volume200_test.go:116: block=65536 mode=dense import_wall=29.259217ms alloc_bytes=27142824 allocations=5446
+=== RUN   TestBacklogVolume200Import/65536/sparse
+    zeros3_backlog_volume200_test.go:116: block=65536 mode=sparse import_wall=3.462315ms alloc_bytes=5478624 allocations=522
+=== RUN   TestBacklogVolume200Import/262144/zero
+    zeros3_backlog_volume200_test.go:116: block=262144 mode=zero import_wall=3.506371ms alloc_bytes=1143480 allocations=313
+=== RUN   TestBacklogVolume200Import/262144/mixed
+    zeros3_backlog_volume200_test.go:116: block=262144 mode=mixed import_wall=14.173523ms alloc_bytes=11781424 allocations=794
+=== RUN   TestBacklogVolume200Import/262144/dense
+    zeros3_backlog_volume200_test.go:116: block=262144 mode=dense import_wall=37.175393ms alloc_bytes=27822672 allocations=1608
+=== RUN   TestBacklogVolume200Import/262144/sparse
+    zeros3_backlog_volume200_test.go:116: block=262144 mode=sparse import_wall=3.349044ms alloc_bytes=5821808 allocations=375
+--- PASS: TestBacklogVolume200Import (1.05s)
+    --- PASS: TestBacklogVolume200Import/4096/zero (0.05s)
+    --- PASS: TestBacklogVolume200Import/4096/mixed (0.11s)
+    --- PASS: TestBacklogVolume200Import/4096/dense (0.19s)
+    --- PASS: TestBacklogVolume200Import/4096/sparse (0.06s)
+    --- PASS: TestBacklogVolume200Import/65536/zero (0.06s)
+    --- PASS: TestBacklogVolume200Import/65536/mixed (0.08s)
+    --- PASS: TestBacklogVolume200Import/65536/dense (0.11s)
+    --- PASS: TestBacklogVolume200Import/65536/sparse (0.05s)
+    --- PASS: TestBacklogVolume200Import/262144/zero (0.05s)
+    --- PASS: TestBacklogVolume200Import/262144/mixed (0.07s)
+    --- PASS: TestBacklogVolume200Import/262144/dense (0.13s)
+    --- PASS: TestBacklogVolume200Import/262144/sparse (0.05s)
+PASS
+=== RUN   TestBacklogVolume200Import
+=== RUN   TestBacklogVolume200Import/4096/zero
+    zeros3_backlog_volume200_test.go:116: block=4096 mode=zero import_wall=2.521655ms alloc_bytes=1145512 allocations=344
+=== RUN   TestBacklogVolume200Import/4096/mixed
+    zeros3_backlog_volume200_test.go:116: block=4096 mode=mixed import_wall=39.058835ms alloc_bytes=15426472 allocations=27585
+=== RUN   TestBacklogVolume200Import/4096/dense
+    zeros3_backlog_volume200_test.go:116: block=4096 mode=dense import_wall=72.658337ms alloc_bytes=40823592 allocations=81537
+=== RUN   TestBacklogVolume200Import/4096/sparse
+    zeros3_backlog_volume200_test.go:116: block=4096 mode=sparse import_wall=4.322182ms alloc_bytes=6223016 allocations=3031
+=== RUN   TestBacklogVolume200Import/65536/zero
+    zeros3_backlog_volume200_test.go:116: block=65536 mode=zero import_wall=3.192678ms alloc_bytes=1143336 allocations=313
+=== RUN   TestBacklogVolume200Import/65536/mixed
+    zeros3_backlog_volume200_test.go:116: block=65536 mode=mixed import_wall=53.165828ms alloc_bytes=12593680 allocations=2145
+=== RUN   TestBacklogVolume200Import/65536/dense
+    zeros3_backlog_volume200_test.go:116: block=65536 mode=dense import_wall=31.683105ms alloc_bytes=27143096 allocations=5445
+=== RUN   TestBacklogVolume200Import/65536/sparse
+    zeros3_backlog_volume200_test.go:116: block=65536 mode=sparse import_wall=3.822979ms alloc_bytes=5478624 allocations=522
+=== RUN   TestBacklogVolume200Import/262144/zero
+    zeros3_backlog_volume200_test.go:116: block=262144 mode=zero import_wall=2.866716ms alloc_bytes=1144248 allocations=315
+=== RUN   TestBacklogVolume200Import/262144/mixed
+    zeros3_backlog_volume200_test.go:116: block=262144 mode=mixed import_wall=14.499059ms alloc_bytes=12306720 allocations=806
+=== RUN   TestBacklogVolume200Import/262144/dense
+    zeros3_backlog_volume200_test.go:116: block=262144 mode=dense import_wall=35.660503ms alloc_bytes=27036288 allocations=1610
+=== RUN   TestBacklogVolume200Import/262144/sparse
+    zeros3_backlog_volume200_test.go:116: block=262144 mode=sparse import_wall=5.312317ms alloc_bytes=5821984 allocations=375
+--- PASS: TestBacklogVolume200Import (1.56s)
+    --- PASS: TestBacklogVolume200Import/4096/zero (0.05s)
+    --- PASS: TestBacklogVolume200Import/4096/mixed (0.11s)
+    --- PASS: TestBacklogVolume200Import/4096/dense (0.18s)
+    --- PASS: TestBacklogVolume200Import/4096/sparse (0.05s)
+    --- PASS: TestBacklogVolume200Import/65536/zero (0.06s)
+    --- PASS: TestBacklogVolume200Import/65536/mixed (0.61s)
+    --- PASS: TestBacklogVolume200Import/65536/dense (0.13s)
+    --- PASS: TestBacklogVolume200Import/65536/sparse (0.05s)
+    --- PASS: TestBacklogVolume200Import/262144/zero (0.06s)
+    --- PASS: TestBacklogVolume200Import/262144/mixed (0.07s)
+    --- PASS: TestBacklogVolume200Import/262144/dense (0.12s)
+    --- PASS: TestBacklogVolume200Import/262144/sparse (0.07s)
+PASS

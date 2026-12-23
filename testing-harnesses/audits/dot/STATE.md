@@ -391,3 +391,5 @@
 - Independent 199 [sealed journal prefix precopy](backlog-resolution/199-sealed-journal-prefix-precopy-economics/README.md) held conditional: direct native segment transfer and full proof in closed owned scratch fs, ext4 absolute2–3ms gains, mixed tmpfs, exact reopen/deep. Preserve native proof and ownership semantics. 69 accepted count unchanged. No cumulative.
 
 - Independent 201 [exact journal frame columns](backlog-resolution/201-sealed-journal-column-transform/README.md) held strong: all 27 actual native block panels decode exactly, 9.6–19.9% smaller at same level6, extra decode CPU. No loss of frames or native format change. 69 accepted count unchanged. No cumulative.
+
+- Independent 200 [native zero-window volume import](backlog-resolution/200-native-zero-window-volume-import/README.md) accepted: actual zero-only allocation28.2→1.15MB, mixed34.03→15.69MB at4KiB, varied block geometry and sparse/dense controls. Exact extent states and reopened digest, short input no root, race/identity/replay passed. 70 accepted independent native patches plus producer library/test hygiene. No cumulative.

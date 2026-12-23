@@ -1,0 +1,12 @@
+=== RUN   TestBacklogVolume200Import
+=== RUN   TestBacklogVolume200Import/4096/zero
+    zeros3_backlog_volume200_test.go:116: block=4096 mode=zero import_wall=250.592162ms alloc_bytes=1148032 allocations=364
+=== RUN   TestBacklogVolume200Import/4096/mixed
+    zeros3_backlog_volume200_test.go:116: block=4096 mode=mixed import_wall=517.094443ms alloc_bytes=15432240 allocations=27597
+=== RUN   TestBacklogVolume200Import/4096/sparse
+    zeros3_backlog_volume200_test.go:116: block=4096 mode=sparse import_wall=40.450334ms alloc_bytes=6259304 allocations=3052
+--- PASS: TestBacklogVolume200Import (1.70s)
+    --- PASS: TestBacklogVolume200Import/4096/zero (0.53s)
+    --- PASS: TestBacklogVolume200Import/4096/mixed (0.92s)
+    --- PASS: TestBacklogVolume200Import/4096/sparse (0.16s)
+PASS

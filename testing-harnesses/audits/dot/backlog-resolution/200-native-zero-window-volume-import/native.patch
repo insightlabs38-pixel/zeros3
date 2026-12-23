@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -158,8 +158,8 @@
+ //   153619    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+ //   159891    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+ //   162112    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   165778    CLI dispatch, HTTP server/startup, and main
+-//   186462    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   165787    CLI dispatch, HTTP server/startup, and main
++//   186471    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -130441,7 +130441,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a2fbba33df573a740aa7ed5b325418d358ef08b9135b88a5ee621680028e70a8"
++const rgProducerSource = "c253d7a16c5a1ec4f26cfa9a29f883e1d863123e283801143b894be7509b3aef"
+ 
+ // END rgProducerSource
+ 
+@@ -164879,7 +164879,16 @@
+ 				}
+ 				return fmt.Errorf("volume import: reading at %d of %d: %w", off, size, err)
+ 			}
+-			if _, err := w.WriteAt(buf[:k], off); err != nil {
++			// A fully aligned zero-only input window has the same
++			// explicit-zero map semantics as staging each block, without
++			// retaining dirty buffers for the entire run. Partial file
++			// extents retain the original read/modify/write path.
++			bs := w.view.geo.block()
++			if off%bs == 0 && (k%bs == 0 || off+k == size) && volIsZero(buf[:k]) {
++				if err := w.WriteZeroes(off, k); err != nil {
++					return err
++				}
++			} else if _, err := w.WriteAt(buf[:k], off); err != nil {
+ 				return err
+ 			}
+ 			off, n = off+k, n-k
