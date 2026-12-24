@@ -4,6 +4,13 @@
 set -euo pipefail
 pin=f668c49236441474132e17cf0bc7d65d3a42db9d
 case ${1:-cache} in
+ edges)
+   patches=(0003-long-trial 0012-interior 0015-edges)
+   testfile=zeros3_astra_edge_test.go
+   rev=6bbd0c7b57c6077da3a5495b9d33e57407076a95
+   map=-153,14
+   region='/^func (s \*Store) openServedReaderFor(/,/^}/p; /^func longKey(/,/^\/\/ An opt-in authority representation/p'
+   ;;
  budget)
    patches=(0001-ordered-workers 0002-local-prefix 0008-serial-window 0014-byte-window)
    testfile=zeros3_astra_budget_test.go
@@ -79,6 +86,7 @@ for patch in "${patches[@]}"; do
   omit=$map
   case "$patch" in
     0001-*|0002-*) omit=-131,35 ;;
+    0012-*) omit=-145,22 ;;
     0008-*) omit=-103,63 ;;
   esac
   if [[ "$patch" == 0003-long-trial ]]; then omit=-152,14; fi
@@ -88,6 +96,7 @@ for patch in "${patches[@]}"; do
 done
 tests=("$testfile")
 if [[ ${1:-cache} == budget ]]; then tests+=(zeros3_astra_test.go zeros3_astra_serial_test.go); fi
+if [[ ${1:-cache} == edges ]]; then tests+=(zeros3_astra_long_test.go zeros3_astra_interior_test.go); fi
 if [[ ${1:-cache} == interior ]]; then tests+=(zeros3_astra_long_test.go); fi
 git checkout-index -- zeros3.go "${tests[@]}"
 python3 "$base/testing-harnesses/z4/c1/srcmap.py" zeros3.go
