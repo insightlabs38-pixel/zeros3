@@ -37,14 +37,14 @@ on p99. I (alternative after H) throttled speculation on CPU pressure. Mixed GET
 allocated per GET. Held-out cover lost throughput on all three cells. See frames.sh H J and table.py.
 0011 caps initial DEFLATE output at one literal, preserving decoder growth and limits. Retired 3111 KiB fell from 16.44 to 9.01 MB and rose from 182 to 225 MB/s. Bulk lost 17% throughput.
 All five source-history comparisons slowed, even the pin. 0016 streams oversized raw literals. At 3467 KiB warm bulk allocated 7.51→0.23 MB. Cache-off 1537 KiB slower (q-compare). 0017 avoids rebuilding frame lists. Compiler whole 156→106 MB allocated, all typical cells slower (v-compare).
+0018 groups raw operations inside verified pieces. Compiler 71→161 MB/s, 120→56 MB allocated vs 0017. Scavenged RSS 84→92 MiB. Mixed tiny GET p99 12.9→17.8 ms. Alternative W churned at 16 MiB (wx-history).
 ## Reproduction and integration
 Set D=testing-harnesses/audits/astra-runtime and TMPDIR to private scratch. Use Go 1.27.0. From root use bash on scripts in code/. Build via pinned-lab.sh REV BINARY or build.sh BINARY on HEAD.
 Use prefix.sh A B C, long.sh C D, buffers.sh D E GROUP, fit.sh D E F GROUP, loan.sh D F G GROUP.
 See STATE for revisions, groups and receipts. Feed comparisons to `python3 "$D/code/summary.py" FILE`.
-Signed GETs check every byte. Medians include clients. Key / KiB (0 whole) / clients / requests, µs.
-Pack counters require tracing. Trace-off zeros are unmeasured. Scrub includes the last pass.
+Signed GETs check every byte. Medians include clients. Key / KiB (0 whole) / clients / requests, µs. Pack counters require tracing. Trace-off zeros are unmeasured. Scrub includes the last pass.
 Closed loop on a shared host. Store reopened, OS cache warm. No physical media or WAN inference.
-Run `bash "$D/code/check-series.sh"` here for private index parity. Apply patches 0001–0017 (include 0010a) to the pin in order via `gzip -dc "$p" | git apply --index`. 0004 and 0013 add eight measured test costs.
-Independent diffs via `bash "$D/code/long-only.sh" UNIT` for cache, loans, serial, frames, lifetime, inflate, interior, budget, edges, literal or frame-run.
+Run `bash "$D/code/check-series.sh"` here for private index parity. Apply patches 0001–0018 (include 0010a) to the pin in order via `gzip -dc "$p" | git apply --index`. 0004 and 0013 add eight measured test costs.
+Independent diffs via `bash "$D/code/long-only.sh" UNIT` for cache, loans, serial, frames, lifetime, inflate, interior, budget, edges, literal, frame-run or pieces.
 Redirect stdout to a diff. The script repoints the source map and checks application to the pin.
 Tests ran on the combined candidate. On newer trees merge cost metadata separately, regenerate the map and review DF145 paged lists, DF147 cache invalidation and DF151 export readers.

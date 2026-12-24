@@ -4,6 +4,13 @@
 set -euo pipefail
 pin=f668c49236441474132e17cf0bc7d65d3a42db9d
 case ${1:-cache} in
+ pieces)
+   patches=(0017-frame-run 0018-pieces)
+   testfile=zeros3_astra_direct_test.go
+   rev=73e29987af6d727304d3c2160adf7494971707c3
+   map=-146,21
+   region='/^type authFrameRun struct {/,/^func (x \*authLong) fillDelta(/p; /^func (x \*authLong) fillDelta(/,/^}/p'
+   ;;
  frame-run)
    patches=(0017-frame-run)
    testfile=zeros3_astra_run_test.go
@@ -109,6 +116,7 @@ for patch in "${patches[@]}"; do
   git apply --cached body.patch
 done
 tests=("$testfile")
+if [[ ${1:-cache} == pieces ]]; then tests+=(zeros3_astra_run_test.go); fi
 if [[ ${1:-cache} == budget ]]; then tests+=(zeros3_astra_test.go zeros3_astra_serial_test.go); fi
 if [[ ${1:-cache} == edges ]]; then tests+=(zeros3_astra_long_test.go zeros3_astra_interior_test.go); fi
 if [[ ${1:-cache} == interior ]]; then tests+=(zeros3_astra_long_test.go); fi

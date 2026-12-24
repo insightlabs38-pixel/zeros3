@@ -8,7 +8,6 @@ tmp=$(mktemp -d "${TMPDIR:?}/trial.XXXXXX")
 export GIT_INDEX_FILE=$tmp/index
 case "$1" in
  W) patch=W-history; name=ghost; stamp=w; base=a01035700db418403e37bb943ac8881dd43ffffc ;;
- X) patch=X-pieces; name=direct; stamp=x; base=a01035700db418403e37bb943ac8881dd43ffffc ;;
  *) exit 2 ;;
 esac
 git read-tree "$base"
