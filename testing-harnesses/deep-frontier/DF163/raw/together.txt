@@ -1,0 +1,11 @@
+code/together.sh on the combined engine: two real servers, a kernel mount (rw) and an NBD socket on the first, Django 5.1 then 5.2, a checkpoint in two layouts
+"block_bytes":88,"node_bytes":9382, bytes for the second layout of 3840352
+mount equals the first release
+transfer of the mounted tree: "status":"imported","bytes_sent":45566092,
+transfer of the group: "status":"imported","bytes_sent":3842791,
+its other layout: "status":"imported","base_generation":1,"bytes_sent":9470,
+transfer of the disk: "status":"imported","bytes_sent":0,          (an empty disk: its root alone)
+composed tar equals the second release                              (after the first server and its store were gone)
+the destination's own mount equals the second release, without the source
+restored group equals the second layout
+result           OK                                                 (verify -deep of the destination)

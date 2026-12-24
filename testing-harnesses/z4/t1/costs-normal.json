@@ -75,6 +75,19 @@
   "s": 0,
   "rss_mib": 18
  },
+ "FuzzDF160Connection": {
+  "s": 0,
+  "rss_mib": 19
+ },
+ "FuzzDF161Requests": {
+  "s": 0.04,
+  "cpu": 0.03,
+  "rss_mib": 28
+ },
+ "FuzzDF162Declarations": {
+  "s": 0,
+  "rss_mib": 19
+ },
  "FuzzDF16Frame": {
   "s": 0.06,
   "cpu": 0.03,
@@ -4687,6 +4700,209 @@
   "s": 0,
   "rss_mib": 109,
   "disk_mib": 19
+ },
+ "TestDF160CrashRecovery": {
+  "s": 0.03,
+  "cpu": 0.02,
+  "rss_mib": 26
+ },
+ "TestDF160Descriptors": {
+  "s": 0,
+  "rss_mib": 19
+ },
+ "TestDF160FailedSession": {
+  "s": 0.03,
+  "cpu": 0.02,
+  "rss_mib": 28
+ },
+ "TestDF160Handshake": {
+  "s": 0.02,
+  "cpu": 0.02,
+  "rss_mib": 24
+ },
+ "TestDF160Pipeline": {
+  "s": 0.44,
+  "cpu": 0.47,
+  "rss_mib": 114
+ },
+ "TestDF160Remote": {
+  "s": 0.22,
+  "cpu": 0.2,
+  "rss_mib": 139
+ },
+ "TestDF160RemoteLostAnswer": {
+  "s": 0.03,
+  "cpu": 0.01,
+  "rss_mib": 27
+ },
+ "TestDF160Requests": {
+  "s": 0.25,
+  "cpu": 0.22,
+  "rss_mib": 169
+ },
+ "TestDF160Sharing": {
+  "s": 0.09,
+  "cpu": 0.04,
+  "rss_mib": 30
+ },
+ "TestDF160SocketAndShutdown": {
+  "s": 1.09,
+  "cpu": 0.08,
+  "rss_mib": 103
+ },
+ "TestDF161CopyRange": {
+  "s": 0.45,
+  "cpu": 0.43,
+  "rss_mib": 73
+ },
+ "TestDF161Directories": {
+  "s": 0.46,
+  "cpu": 0.56,
+  "rss_mib": 51
+ },
+ "TestDF161FailedPublish": {
+  "s": 0.01,
+  "cpu": 0.01,
+  "rss_mib": 23
+ },
+ "TestDF161Hello": {
+  "s": 0.02,
+  "cpu": 0.02,
+  "rss_mib": 26
+ },
+ "TestDF161Helper": {
+  "s": 0,
+  "rss_mib": 19
+ },
+ "TestDF161KernelCrash": {
+  "s": 0.54,
+  "cpu": 0.42,
+  "rss_mib": 36
+ },
+ "TestDF161KernelPinned": {
+  "s": 0.2,
+  "cpu": 0.19,
+  "rss_mib": 84
+ },
+ "TestDF161KernelScript": {
+  "s": 0.87,
+  "cpu": 0.49,
+  "rss_mib": 45
+ },
+ "TestDF161KernelTogether": {
+  "s": 0.18,
+  "cpu": 0.23,
+  "rss_mib": 52
+ },
+ "TestDF161OwnGenerations": {
+  "s": 0.03,
+  "cpu": 0.03,
+  "rss_mib": 28
+ },
+ "TestDF161Refusals": {
+  "s": 0.04,
+  "cpu": 0.04,
+  "rss_mib": 28
+ },
+ "TestDF161Snapshot": {
+  "s": 0.11,
+  "cpu": 0.12,
+  "rss_mib": 46
+ },
+ "TestDF162Authentic": {
+  "s": 0.08,
+  "cpu": 0.08,
+  "rss_mib": 36
+ },
+ "TestDF162Crash": {
+  "s": 0.83,
+  "cpu": 0.66,
+  "rss_mib": 96
+ },
+ "TestDF162Damage": {
+  "s": 0.09,
+  "cpu": 0.07,
+  "rss_mib": 42
+ },
+ "TestDF162FalseClaims": {
+  "s": 0.58,
+  "cpu": 0.48,
+  "rss_mib": 92
+ },
+ "TestDF162Fences": {
+  "s": 1.16,
+  "cpu": 1.08,
+  "rss_mib": 78
+ },
+ "TestDF162Incomplete": {
+  "s": 0.29,
+  "cpu": 0.23,
+  "rss_mib": 66
+ },
+ "TestDF162Maintained": {
+  "s": 0.88,
+  "cpu": 0.79,
+  "rss_mib": 81
+ },
+ "TestDF162PickleBomb": {
+  "s": 0.01,
+  "cpu": 0.02,
+  "rss_mib": 21
+ },
+ "TestDF162Topologies": {
+  "s": 2.1,
+  "cpu": 1.77,
+  "rss_mib": 87
+ },
+ "TestDF162WeavePattern": {
+  "s": 0.26,
+  "cpu": 0.22,
+  "rss_mib": 31
+ },
+ "TestDF162WovenEdits": {
+  "s": 0.49,
+  "cpu": 0.39,
+  "rss_mib": 66
+ },
+ "TestDF163ComposeDifferential": {
+  "s": 2.33,
+  "cpu": 1.97,
+  "rss_mib": 244
+ },
+ "TestDF163ComposeRequests": {
+  "s": 0.24,
+  "cpu": 0.16,
+  "rss_mib": 55
+ },
+ "TestDF163ComposeTar": {
+  "s": 0.28,
+  "cpu": 0.22,
+  "rss_mib": 92
+ },
+ "TestDF163ComposeUnderChange": {
+  "s": 0.57,
+  "cpu": 0.53,
+  "rss_mib": 157
+ },
+ "TestDF163CompressedStream": {
+  "s": 0.71,
+  "cpu": 0.74,
+  "rss_mib": 148
+ },
+ "TestDF163GroupLifecycle": {
+  "s": 0.49,
+  "cpu": 0.32,
+  "rss_mib": 92
+ },
+ "TestDF163Transfer": {
+  "s": 1.56,
+  "cpu": 1.56,
+  "rss_mib": 305
+ },
+ "TestDF163TransferRefusals": {
+  "s": 0.27,
+  "cpu": 0.16,
+  "rss_mib": 55
  },
  "TestDF16Anatomy": {
   "s": 0,

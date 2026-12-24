@@ -54,4 +54,26 @@ In the first runs the lab's multipart arm had parts under 5 MiB; the lab was cha
   It sends chunks as they are; use a bundle or archive (DF158) for a server that has nothing.
 - A snapshot's tar holds the time of its export, so two are not equal. One host, loopback; crash cases are cuts at hooks.
 
-## Checks: raw/tests.txt, raw/defects.txt
+- Checks of this part: raw/tests.txt, raw/defects.txt (planted defects), raw/rounds.txt (what cut answers cost).
+
+## Integration of DF160, DF161 and DF162
+All three were READY on the common pin with released leases; merged heads 55ca3522, d2efdb8c and fe00edd2. Each keeps its own report; nothing was dropped.
+Sections: 16z3 disks (DF160), 16zb mounts (DF161), 16zc woven extents and checkpoints (DF162, was 16zb), 16zd this part. A checkpoint group is one generation of a tree, so `transfer`,
+bundles and archives carry it whole. What merged as text and was wrong, each found by zeros3_df163_group_test.go, which fails without it:
+- **DF161's commit did not record DF162's feature.** It publishes through a new shared barrier, past the function that raised `treeweave`: a store with woven extents would not have
+  said so, and an older engine would have opened it.
+- **DF161's `copy_file_range` did not trim woven extents**: copying a part of a checkpoint file in a mount wrote a row that no reader accepts.
+- In `serve`, a mount that cannot be made now also takes down the NBD socket. DF161 had no row in the source map and `mount` was missing in the command list.
+
+The fixture: a disk in use over NBD, a checkpoint in two layouts, the group mounted for writing; generations sent to a second server meanwhile; an object composed from all three; the
+first store deleted; the second gives every byte back through the tree, checkpoint and block readers. code/together.sh does the same with real processes and a kernel mount (raw/together.txt):
+the second layout of a 3.84 MB checkpoint took 9470 bytes to store and to send. raw/integration.md: the results above on the combined engine.
+
+| supported | object | volume | tree, checkpoint group | snapshot |
+|---|---|---|---|---|
+| source of `compose` | yes | generation | file; whole as tar | entry; whole as tar |
+| between running servers | `replicate` | `transfer` | `transfer` | `snapshot`/`replicate`, bundle |
+| result of `compose` | yes | **no** | **no** | no |
+
+## Gates (raw/gate.txt)
+PENDING

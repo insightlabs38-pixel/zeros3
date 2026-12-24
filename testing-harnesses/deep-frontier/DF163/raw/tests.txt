@@ -4,3 +4,9 @@ Engine of the own part (before the merge); go1.27.5, 4 vCPU. No gate, no blanket
 - Neighbours, named, both modes, 33 tests: TestDF140VolumeBundle, TestDF150Bundle, TestDF151GroupLifecycle, TestDF158.* (the imports whose locking is now shared),
   TestFB08NativeStream.*, TestDF22NativeWindowFallsBackPerObject (the stream fix), TestDF146.* (operation IDs), TestSync_Discovery.*, TestBulkDiscovery.*,
   TestDF45ProducerIdentity: 0 fail, 0 skip; with the seven above 67 s normal, 81 s retire-all. TestDF149TailRules, TestDF148ReadsFirstFormat: normal, pass.
+
+Combined engine (DF160-DF163):
+- all tests of the group, ^TestDF16[0-3], 41: normal 13 s, retire-all 24 s, 0 fail, 0 skip; the kernel mounts ran (no "NOT TESTED").
+- named neighbours whose shared code changed, ^TestDF1(40|48|49|50|51|56|58|59), 91: normal 153 s, retire-all 168 s, 0 fail, 0 skip.
+- -race: TestDF163GroupLifecycle, TestDF163ComposeUnderChange, TestDF163Transfer, TestDF163TransferRefusals: pass.
+- costs of the group's 44 new names measured with t1run -tests -add-costs (31 s); without a cost: 305 of 3242 (9.4%).

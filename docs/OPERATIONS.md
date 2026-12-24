@@ -1434,7 +1434,7 @@ zeros3 checkpoint restore -store ./data -gen 1 -out ./step-1000 TREE
   Nothing in a pickle is executed. Loading a restored file with a program that does is at your own risk, as ever.
 - Save a directory with several copies of one state (a distributed checkpoint and an exported model) as
   one group: the later copy refers to the earlier one.
-- Generations are listed, deleted, bundled and archived with `zeros3 tree` and `zeros3 archive`. A
+- Generations are listed, deleted, bundled and archived with `zeros3 tree` and `zeros3 archive`, and moved between servers with `zeros3 transfer`. A
   `tree bundle-export -base GEN` of a new layout holds little more than its headers.
 
 ## Composing objects and moving generations online
@@ -1460,6 +1460,19 @@ not sent. Use it for a destination that is online or already has related data. T
 bundle or an archive is a half to two thirds smaller, because transfers send chunks as they are; `-wire-link-mbit`
 compresses them towards the destination. The rules are those of bundles: the destination's head
 must be a generation the source still has, or `-as-new` makes a new volume or tree.
+
+- A checkpoint group is a generation of a tree: `transfer -tree` moves it whole, and another layout of the same tensors after it
+  for little more than its headers.
+- Only generations are moved and composed. For a disk in use (NBD) run `volume publish -endpoint` first; a mounted
+  tree's last commit is its head (`fsync` commits). Both stay in use meanwhile.
+- A volume or tree that is being written at the destination, by a disk client, a mount or a command, takes no transfer (`VolumeBusy`).
+
+| from \ into | object | volume | tree |
+|---|---|---|---|
+| object, version, snapshot entry | `compose` (any ranges), `CopyObject` (whole) | `volume import-object` (offline, whole) | through a mount, or `tree write` |
+| volume generation | `compose`, `volume export-object` | `volume fork` | through a mount |
+| tree file, checkpoint file | `compose` | no | `tree batch` (`clone`), `cp` in a mount |
+| whole snapshot or tree | `compose -tar` | no | `tree fork` |
 
 ## Snapshots and multipart roots
 
