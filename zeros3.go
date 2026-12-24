@@ -146,21 +146,21 @@ import (
 //    88704    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    89584    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //   109669    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   124001    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   132587    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   133684    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   134823    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   136260    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   137497    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   138952    Verified decoded-window cache (B9)
-//   141901    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   143246    Windowed and estimated similarity deltas (extracted dcore)
-//   145926    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   154112    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   160384    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   162605    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   166271    CLI dispatch, HTTP server/startup, and main
-//   186955    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   124143    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   132729    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   133826    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   134965    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   136402    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   137639    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   139094    Verified decoded-window cache (B9)
+//   142043    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   143388    Windowed and estimated similarity deltas (extracted dcore)
+//   146068    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   154254    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   160526    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   162747    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   166413    CLI dispatch, HTTP server/startup, and main
+//   187097    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -115694,6 +115694,139 @@ func (r authFrameRun) unit(i int) authLongUnit {
 	return authLongUnit{frame: int32(r.first + i), tpos: f.tpos, tlen: f.span, last: i == len(r.frames)-1}
 }
 
+// One operation consuming the entire raw frame. Every other encoding,
+// including a multi-operation frame with the same output, goes through
+// xdLowerFrame. No trust is placed in the inferred operation shape.
+func rawSingle(h *xdHeader, f xdFrame, p []byte) (base int, off int64, lit []byte, ok bool) {
+	if f.mode != 0 || !xdModeValid(h.ver, f.mode) || f.span <= 0 || f.span >= authLongRes || len(p) < 2 || int64(len(p)) != f.plen {
+		return
+	}
+	v, w := xdUvarint(p, 1)
+	if w <= 0 {
+		return
+	}
+	switch p[0] {
+	case 0:
+		if v == uint64(f.span) && len(p)-1-w == int(f.span) {
+			return -1, 0, p[1+w : len(p) : len(p)], true
+		}
+	case 1:
+		if v >= uint64(len(h.bases)) || v >= xdMaxBases {
+			return
+		}
+		a, z := xdUvarint(p, 1+w)
+		if z <= 0 || a >= 1<<xdProgOffBits || a > uint64(h.bases[v].Size) {
+			return
+		}
+		n, t := xdUvarint(p, 1+w+z)
+		if t > 0 && 1+w+z+t == len(p) && n == uint64(f.span) && n <= uint64(h.bases[v].Size)-a {
+			return int(v), int64(a), nil, true
+		}
+	}
+	return
+}
+
+// directStep writes one clipped literal or queues a plain copy within a
+// single base unit. Cross-unit copies keep the existing splitter.
+func directStep(in *authLongBases, d *authDeltaBody, f xdFrame, raw []byte, e authLongExt, cs []authLongCopy) ([]authLongCopy, bool) {
+	base, off, lit, ok := rawSingle(&d.hdr, f, raw)
+	if !ok {
+		return cs, false
+	}
+	lo := max(f.tpos, e.off)
+	hi := min(f.tpos+f.span, e.off+int64(len(e.p)))
+	if lo >= hi {
+		return cs, false
+	}
+	if base < 0 {
+		copy(e.p[lo-e.off:hi-e.off], lit[lo-f.tpos:hi-f.tpos])
+		return cs, true
+	}
+	if base >= len(in.bases) {
+		return cs, false
+	}
+	off += lo - f.tpos
+	at := in.starts[base]
+	i := authLongFind(at, off)
+	if i < 0 || i+1 >= len(at) || hi-lo > at[i+1]-off {
+		return cs, false
+	}
+	return append(cs, authLongCopy{uint32(off - at[i]), uint32(lo - e.off), uint32(hi - lo), uint32(in.first[base] + i), 0}), true
+}
+
+// Group consecutive uncompressed frames in one verified piece. This
+// avoids constructing and caching thousands of one-op programs costing
+// much more than their inputs. Compressed or spanning frames retain
+// their own job, cache, coalescing and exact decoder. Only copies outlive
+// the current group. No input slice escapes into the caller's response.
+func (x *authLong) pieceSteps(d *authDeltaBody, in *authLongBases, run authFrameRun, start, k int, exts []authLongExt) ([][]authLongCopy, error) {
+	type job struct{ lo, hi, part int }
+	q := d.blob
+	var jobs []job
+	for i := start; i < start+k; {
+		f := run.frames[i]
+		next, part := i+1, -1
+		if f.mode == 0 {
+			j := authLongFind(q.offs, f.poff)
+			if j >= 0 && j < len(q.pieces) {
+				end := q.offs[j] + q.pieces[j].Len
+				if f.poff <= end-f.plen {
+					for next < start+k {
+						g := run.frames[next]
+						if g.mode != 0 || g.poff > end-g.plen {
+							break
+						}
+						next++
+					}
+					if next > i+1 {
+						part = j
+					}
+				}
+			}
+		}
+		jobs = append(jobs, job{i, next, part})
+		i = next
+	}
+	out := make([][]authLongCopy, len(jobs))
+	err := x.each(len(jobs), func(index int, _ *packHandles) error {
+		j := jobs[index]
+		if j.part < 0 {
+			cs, err := x.step(d, in, run.unit(j.lo), exts)
+			out[index] = cs
+			return err
+		}
+		b, err := x.c.readPiece(q.pieces[j.part])
+		if err != nil {
+			return err
+		}
+		if int64(len(b)) != q.pieces[j.part].Len {
+			return errDelta
+		}
+		var copies []authLongCopy
+		for i := j.lo; i < j.hi; i++ {
+			if x.stop.Load() {
+				return errAuthLongStopped
+			}
+			f := run.frames[i]
+			at := f.poff - q.offs[j.part]
+			var ok bool
+			copies, ok = directStep(in, d, f, b[at:at+f.plen:at+f.plen], exts[0], copies)
+			if ok {
+				d.noteFrame(run.first + i)
+			} else {
+				cs, err := x.step(d, in, run.unit(i), exts)
+				if err != nil {
+					return err
+				}
+				copies = append(copies, cs...)
+			}
+		}
+		out[index] = copies
+		return nil
+	})
+	return out, err
+}
+
 // fillDelta produces exts of the delta body d over bases.
 func (x *authLong) fillDelta(d authBody, bases []authBody, exts []authLongExt) error {
 	in := x.basesOf(d, bases)
@@ -115723,18 +115856,27 @@ func (x *authLong) fillDelta(d authBody, bases []authBody, exts []authLongExt) e
 			span += length(base + k)
 			k++
 		}
-		cs := make([][]authLongCopy, k)
-		if err := x.each(k, func(i int, _ *packHandles) (err error) {
-			var u authLongUnit
-			if us != nil {
-				u = us[base+i]
-			} else {
-				u = run.unit(base + i)
+		var cs [][]authLongCopy
+		if b, ok := d.(*authDeltaBody); ok && len(run.frames) > 0 && k > 1 && b.joint == nil && x.top == d && x.c.ranged && !x.c.sparse && !x.c.probeOnly && x.c.trace == nil && x.c.vp == nil && x.c.fp == nil {
+			var err error
+			cs, err = x.pieceSteps(b, in, run, base, k, exts)
+			if err != nil {
+				return err
 			}
-			cs[i], err = x.step(d, in, u, exts)
-			return err
-		}); err != nil {
-			return err
+		} else {
+			cs = make([][]authLongCopy, k)
+			if err := x.each(k, func(i int, _ *packHandles) (err error) {
+				var u authLongUnit
+				if us != nil {
+					u = us[base+i]
+				} else {
+					u = run.unit(base + i)
+				}
+				cs[i], err = x.step(d, in, u, exts)
+				return err
+			}); err != nil {
+				return err
+			}
 		}
 		base += k
 		for _, c := range cs {
