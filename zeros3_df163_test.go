@@ -714,6 +714,33 @@ func TestDF163TransferRefusals(t *testing.T) {
 	if _, err := rootCall(cb, http.MethodPost, url.Values{"base": {"1"}, "base_commitment": {"xy"}}, r.raw, nil); err == nil {
 		t.Fatal("a malformed base was taken")
 	}
+	// A client that says every time that everything was looked at gets no generation before it is complete.
+	c := OpenStoreT(t, t.TempDir())
+	big, err := a.VolumeRootAt(v.Volume, 0)
+	mustOK(t, err)
+	for round := 0; ; round++ {
+		o, err := c.RootImport(big.raw, 0, [32]byte{}, "", "0-"+strings.Repeat("f", 64))
+		mustOK(t, err)
+		if o.Status != "missing" {
+			break
+		}
+		for _, d := range o.Missing {
+			sum, err := decodeHexSHA256(d.SHA256)
+			mustOK(t, err)
+			b, err := a.casRead(sum)
+			mustOK(t, err)
+			_, err = c.casWriteSum(sum, b)
+			mustOK(t, err)
+		}
+	}
+	if !bytes.Equal(df149Read(t, c, v.Volume, 0), df149Read(t, a, v.Volume, 0)) {
+		t.Fatal("the volume differs")
+	}
+	for _, from := range []string{"x", "0-", "300-" + strings.Repeat("0", 64)} {
+		if _, err := c.RootImport(big.raw, 0, [32]byte{}, "", from); !errors.Is(err, errVolumeArgument) {
+			t.Fatalf("from=%s: %v", from, err)
+		}
+	}
 	// A node that the destination has with damage is an error, not something to publish over.
 	d, err := b.VolumeRootAt(v.Volume, 0)
 	mustOK(t, err)

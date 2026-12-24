@@ -2,5 +2,6 @@ Planted defects against the tests of zeros3_df163_test.go (both storage modes; o
 caught: a source chunk taken although its range ends inside it; a part of a tree extent taken for the chunk; result digest unchecked; commitment unchecked;
         operation ID without the recipe; generation not held at the source; a damaged map node passed over; content in another form sent; an open writer ignored;
         streams staged by wire size (TestDF163CompressedStream).
+caught after a case was added: a generation published after a walk that began at a cursor (a client that claims all was looked at).
 The first was not caught by the first version of the tests: a chunk of the greatest length can have a source chunk's place and length and other bytes. The case was added.
 Not caught, equal in effect: a patch's missing base listed as content and not as a node (it differs only if an object holds exactly a node's bytes).
