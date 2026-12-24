@@ -45,3 +45,28 @@ Client-go as objects, prometheus on an ext4 image, pgbench scale 8 (818 MB logic
 - A running server's capture is restored through an archive or a copy. Archives with bases need the source stopped (as DF158).
 - A crash between members and record leaves a snapshot or generation that no record names. A mounted tree counts with its last commit. Crash cuts are at hooks, power loss was not tested; one host, loopback.
 - Tests: raw/tests.txt. Planted defects, all 17 caught at the end: raw/defects.txt.
+
+## Integration of DF176, DF177 and DF178
+All three were READY on the common pin with released leases; merged heads 7bdca05b, ae226f0b and 6a4ce5a3, candidate blobs as their STATE files say. Each keeps its own report; nothing was dropped.
+- **Allocations.** All had taken section 16zg. Now: DF176 16zg, DF177 16zh, DF178 16zi, DF179 16zj. DF176: command `image`, feature `volnotes`, volume root version 3. DF177: command `stream`, `/_zeros3/v1/ranges`.
+  DF178: `/_zeros3/v1/checkpoint`, bucket names `tree-UUID[-GEN]`. DF179: command `capture`, `/_zeros3/v1/capture`, `/_zeros3/v1/root/snapshot`. No name or number is taken twice.
+- **DF177's fix of `append` is in, both commits** (e3d4d862 with 331e3daa). Since DF143 an append could store a chunk under a wrong digest: stores that took appends need `verify -deep`.
+- **The one real overlap:** DF178 split the export of a tree into steps, DF179 made it resumable. The steps now take a stage that exists, so both use one code. Holds at a source have one keeper, for snapshots too.
+- Resolving the list of commands by hand had lost `stream`; a comparison of every added line of each branch with the result found it. The rest of what was not taken over is that overlap and section numbers.
+
+`zeros3_df179_group_test.go`: a disk made from qemu images with the original file beside it, a checkpoint group in two layouts and a stream that is written all the time are captured twice, sent to a second server and
+archived; the first store is deleted. The second gives back the disk's state, the image byte for byte, the second layout in a directory that had the first (under 1 MB fetched), and the stream, which verifies and ends at an acknowledged line.
+
+| in a capture | how | not supported |
+|---|---|---|
+| disk image states (DF176) | the volume; its note and commitment go along | only the captured generation is sent; other states by `transfer` or `archive`. `-expect` for volumes |
+| ordered stream (DF177) | snapshot of its prefix, at any moment of an append | reading a stream inside a snapshot: restore it into a bucket first |
+| checkpoint group (DF162, DF178) | the tree; `checkpoint restore -update` from either server | saving to a running server |
+| mounted tree, build cache | their last commit | what was not committed |
+
+## Gates (raw/gate.txt)
+Commit 5f21f0ed, engine 63c6aa21; the commit after it holds only this report. The held-out results above are of engine 07111ea1, before the merge. Each gate was started once, one after the other.
+- `scripts/validate.sh fast`: exit 0, 258 s; 2902 selected, 2610 pass, 292 skip, 0 failing.
+- **`scripts/validate.sh authority`: exit 0, 1163 s**; 3270 selected, 2988 pass, 282 skip, and natively 125 selected, 114 pass, 11 skip; 0 failing, 0 unexpected skips. A clean run.
+- Measured costs of the group's 43 new names were added, nothing else changed there: 305 of 3395 (9.0%) have none; the limit is 10%.
+- Before the gates, 35 named tests of the places where the parts meet, in both storage modes. Not run: race lanes beyond the named tests, root-qualify, qualify.

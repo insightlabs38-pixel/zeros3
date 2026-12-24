@@ -1,0 +1,95 @@
+# Gates of the integrated candidate: commit 5f21f0edb063fc5b709ddac337f527a8a7f55560, engine 63c6aa212c9b0c1e1787db09a326f83eff832246. Each started once.
+## fast 2026-12-24T23:28:33Z - 23:32:53Z, exit 0
+t1run: 305 of 2902 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, non-strict): 2902 selected of 3395, 2875 fresh, 27 reused: 2610 pass, 292 skip; 0 unexpected skips, 0 failing; build 0.1s wall 255.0s (test wall 1000s, cpu 869s = 85% of 4 jobs, idle slots 0s, peak rss 3274 MiB, scratch 535 MiB) bin=d718ff116a93 id=d344881b run=20261224T232838Z-ba3a0146f37f
+== fast: running (log /tmp/zeros3-validate/fast.log)
+== fast: PASS (258s)
+== summary
+  PASS  258s  fast
+== all requested stages passed
+exit 0
+## authority 2026-12-24T23:32:59Z - 23:52:23Z, exit 0
+t1run: 300 of 3270 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run authority (subset, strict): 3270 selected of 3395, 3270 fresh, 0 reused: 2988 pass, 282 skip; 0 unexpected skips, 0 failing; build 3.0s wall 1091.9s (test wall 7705s, cpu 3966s = 91% of 4 jobs, idle slots 0s, peak rss 3838 MiB, scratch 1310 MiB) bin=d718ff116a93 id=fba87fbd run=20261224T233300Z-2b1d341b9008
+t1run: 5 of 125 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, strict): 125 selected of 3395, 49 fresh, 76 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 71.1s (test wall 529s, cpu 252s = 89% of 4 jobs, idle slots 0s, peak rss 1800 MiB, scratch 244 MiB) bin=d718ff116a93 id=d344881b run=20261224T235112Z-99d64a66549d
+== authority: running (log /tmp/zeros3-validate/authority.log)
+== authority: PASS (1163s)
+== summary
+  PASS  1163s  authority
+== all requested stages passed
+## before the gates: named tests of the interactions, combined engine; normal, then ZEROS3_G1_RETIRE_ALL=1
+--- PASS: TestDF149ConcurrentSession (0.93s)
+--- PASS: TestDF150SyncAndExport (3.44s)
+--- PASS: TestDF161OwnGenerations (0.02s)
+--- PASS: TestDF161KernelScript (0.76s)
+--- PASS: TestDF161KernelCrash (0.58s)
+--- PASS: TestDF161KernelTogether (0.25s)
+--- PASS: TestDF161KernelPinned (0.21s)
+--- PASS: TestDF163GroupLifecycle (0.41s)
+--- PASS: TestDF163Transfer (1.62s)
+--- PASS: TestDF163TransferRefusals (0.24s)
+--- PASS: TestDF175GroupLifecycle (3.36s)
+--- PASS: TestDF176Notes (0.03s)
+--- PASS: TestDF176QemuImages (0.84s)
+--- PASS: TestDF176Clone (0.22s)
+--- PASS: TestDF176API (0.02s)
+--- PASS: TestDF177StreamExact (0.55s)
+--- PASS: TestDF177ChunkAsLongAsBody (0.13s)
+--- PASS: TestDF177Lifecycle (0.84s)
+--- PASS: TestDF178Names (0.58s)
+--- PASS: TestDF178Restore (1.91s)
+--- PASS: TestDF178Ordinary (0.72s)
+--- PASS: TestDF178Cuts (0.27s)
+--- PASS: TestDF179GroupLifecycle (0.56s)
+--- PASS: TestDF179MountKeeps (0.28s)
+--- PASS: TestDF179OneInstant (0.58s)
+--- PASS: TestDF179KeepsGenerations (0.07s)
+--- PASS: TestDF179Send (0.79s)
+--- PASS: TestDF179SnapshotOfBodies (0.18s)
+--- PASS: TestDF179Restore (0.41s)
+--- PASS: TestDF179Expected (0.05s)
+--- PASS: TestDF179Series (0.14s)
+--- PASS: TestDF179Crash (1.34s)
+--- PASS: TestDF45ProducerIdentity (5.85s)
+--- PASS: TestDF45ProducerMutations (38.37s)
+--- PASS: TestDF45ProducerChangeInvalidates (0.60s)
+PASS
+
+--- PASS: TestDF149ConcurrentSession (1.16s)
+--- PASS: TestDF150SyncAndExport (2.76s)
+--- PASS: TestDF161OwnGenerations (0.02s)
+--- PASS: TestDF161KernelScript (0.74s)
+--- PASS: TestDF161KernelCrash (0.51s)
+--- PASS: TestDF161KernelTogether (0.22s)
+--- PASS: TestDF161KernelPinned (0.18s)
+--- PASS: TestDF163GroupLifecycle (0.67s)
+--- PASS: TestDF163Transfer (2.91s)
+--- PASS: TestDF163TransferRefusals (0.21s)
+--- PASS: TestDF175GroupLifecycle (3.40s)
+--- PASS: TestDF176Notes (0.03s)
+--- PASS: TestDF176QemuImages (0.59s)
+--- PASS: TestDF176Clone (0.19s)
+--- PASS: TestDF176API (0.02s)
+--- PASS: TestDF177StreamExact (0.51s)
+--- PASS: TestDF177ChunkAsLongAsBody (0.13s)
+--- PASS: TestDF177Lifecycle (0.82s)
+--- PASS: TestDF178Names (1.01s)
+--- PASS: TestDF178Restore (1.85s)
+--- PASS: TestDF178Ordinary (0.57s)
+--- PASS: TestDF178Cuts (0.26s)
+--- PASS: TestDF179GroupLifecycle (0.51s)
+--- PASS: TestDF179MountKeeps (0.37s)
+--- PASS: TestDF179OneInstant (0.67s)
+--- PASS: TestDF179KeepsGenerations (0.07s)
+--- PASS: TestDF179Send (1.54s)
+--- PASS: TestDF179SnapshotOfBodies (0.48s)
+--- PASS: TestDF179Restore (0.98s)
+--- PASS: TestDF179Expected (0.07s)
+--- PASS: TestDF179Series (0.65s)
+--- PASS: TestDF179Crash (2.17s)
+--- PASS: TestDF45ProducerIdentity (6.32s)
+--- PASS: TestDF45ProducerMutations (36.84s)
+--- PASS: TestDF45ProducerChangeInvalidates (0.63s)
+PASS
+
