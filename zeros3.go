@@ -53886,6 +53886,7 @@ func (r *rawSampler) saving(u packUsage, limit int64) (float64, error) {
 // savingOf is saving over the given records of u's pack (an open segment's
 // entries, which have no index to load: DF85).
 func (r *rawSampler) savingOf(u packUsage, es []packEntry, limit int64) (float64, error) {
+	defer remoteQuietPack(r.st.packs[u.idx].path)()
 	es = slices.DeleteFunc(es, func(e packEntry) bool { return isPackDict(e.codec) || !r.live.has(e.sha) })
 	ends := make([]int64, len(es)) // cumulative live logical bytes
 	var total int64
@@ -55292,6 +55293,7 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 			return nil, fmt.Errorf("pack %s changed or is unreadable (%v); nothing was removed", u.ID, err)
 		}
 		loaded[i] = entries
+		defer s.remoteNoteHeat(path, entries, live.has)()
 		leads[u.idx] = packLead(entries, func(sum [32]byte) bool { return live.has(sum) && !live.hasManifest(sum) })
 	}
 	byIdx := make(map[int32][]packEntry, len(doomed))
@@ -65508,6 +65510,9 @@ type remoteStore struct {
 	disk     *remoteDiskCache // nil: memory cache only
 	names    sync.Map         // object key -> remoteObjID in the disk cache (noteObject)
 
+	heatMu sync.Mutex // after disk.mu
+	heat   map[remoteHeatKey]remoteHeat
+
 	mu    sync.Mutex
 	pages map[remotePageKey]*remotePage
 	lru   remotePage // sentinel: lru.next is the most recently used ready page
@@ -66726,6 +66731,10 @@ type remoteDiskCache struct {
 	free    []uint32
 	pages   int64 // pages present or being written
 	clock   uint32
+	// quiet counts, per object, the maintenance work reading it (noteHeat, remoteQuietPack):
+	// meanwhile hits earn nothing and a page is stored at its bare transfer. A
+	// rewrite reads its sources more than once, and they retire with it.
+	quiet map[remoteObjID]int
 	// spare is the filesystem room the last statfs granted page writes, and
 	// spareAt when; put spends it before asking again (DF98).
 	spare   int64
@@ -67121,7 +67130,10 @@ func (c *remoteDiskCache) clearPages(i uint32, mask uint8) {
 func (c *remoteDiskCache) get(id remoteObjID, idx int64, n int, cost float32) ([]byte, bool) {
 	k, page, bit := remoteDiskAt(id, idx)
 	c.mu.Lock()
-	c.clock++
+	quiet := c.quiet[id] > 0
+	if !quiet {
+		c.clock++
+	}
 	i, ok := c.at[k]
 	if !ok || c.ext[i].mask&bit == 0 {
 		c.mu.Unlock()
@@ -67130,9 +67142,11 @@ func (c *remoteDiskCache) get(id remoteObjID, idx int64, n int, cost float32) ([
 	}
 	e, f := &c.ext[i], c.data
 	want := e.crc[page]
-	c.earn(e, cost)
-	if !c.shared && c.clock%8 == 0 { // some hits reach the index before close does
-		c.writeRecord(i)
+	if !quiet {
+		c.earn(e, cost)
+		if !c.shared && c.clock%8 == 0 { // some hits reach the index before close does
+			c.writeRecord(i)
+		}
 	}
 	c.mu.Unlock()
 	buf := make([]byte, n)
@@ -67194,6 +67208,9 @@ func (c *remoteDiskCache) put(id remoteObjID, idx int64, data []byte, cost float
 func (c *remoteDiskCache) reserve(k remoteDiskKey, bit uint8, cost float32) (uint32, *os.File, bool) {
 	if c.data == nil || c.shared {
 		return 0, nil, false
+	}
+	if c.quiet[k.obj] > 0 {
+		cost = min(cost, 1)
 	}
 	i, ok := c.at[k]
 	if ok && c.ext[i].mask&bit != 0 {
@@ -67259,17 +67276,197 @@ func (c *remoteDiskCache) drop(id remoteObjID, idx int64) {
 }
 
 // forget drops every page of an object that no longer exists remotely.
-func (c *remoteDiskCache) forget(id remoteObjID) {
+func (c *remoteDiskCache) forget(id remoteObjID) { c.forgetRange(id, 0, math.MaxInt64) }
+
+// forgetRange drops the pages [first, last) of an object.
+func (c *remoteDiskCache) forgetRange(id remoteObjID, first, last int64) {
 	if c == nil {
 		return
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	for i := range c.ext {
-		if e := &c.ext[i]; !c.shared && e.mask != 0 && e.obj == id {
-			c.clearPages(uint32(i), e.mask)
+		e := &c.ext[i]
+		if c.shared || e.mask == 0 || e.obj != id {
+			continue
+		}
+		var mask uint8
+		for p := range int64(remoteDiskExtent) {
+			if at := int64(e.ext)*remoteDiskExtent + p; at >= first && at < last {
+				mask |= 1 << p
+			}
+		}
+		if mask&e.mask != 0 {
+			c.clearPages(uint32(i), mask)
 		}
 	}
+}
+
+// setQuiet marks (d 1) or unmarks (-1) an object maintenance is reading.
+func (c *remoteDiskCache) setQuiet(id remoteObjID, d int) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.quiet == nil {
+		c.quiet = map[remoteObjID]int{}
+	}
+	if c.quiet[id] += d; c.quiet[id] == 0 {
+		delete(c.quiet, id)
+	}
+}
+
+// remoteHeat is what the disk cache held of a record when a rewrite began to
+// move it to another remote object (DF165): bit k of units is the k-th
+// page-sized unit of its stored payload.
+type remoteHeat struct {
+	stored uint32
+	codec  byte
+	units  uint64
+	worth  float32
+}
+
+type remoteHeatKey [16]byte // of the chunk digest
+
+// remoteHeatMax bounds the records remembered between a rewrite and the
+// offload of its replacement, which an online store may hold back for a day
+// (remoteBundleHold). They are not persisted: a restart in between only costs
+// the fetches it saves.
+const remoteHeatMax = 1 << 15
+
+// noteHeat remembers which of the live records of a remote pack about to be
+// rewritten are cached, and how much that is worth, and keeps the rewrite's
+// own reads from counting as use. The caller calls done when it has read the pack.
+func (r *remoteStore) noteHeat(side remoteSidecar, entries []packEntry, live func([32]byte) bool) (done func()) {
+	c, id := r.disk, remoteObjID{}
+	if c == nil {
+		return func() {}
+	}
+	id = r.sideDiskID(side)
+	c.setQuiet(id, 1)
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	r.heatMu.Lock()
+	defer r.heatMu.Unlock()
+	for _, e := range entries {
+		if e.stored == 0 || !live(e.sha) {
+			continue
+		}
+		h := remoteHeat{stored: e.stored, codec: e.codec}
+		for u := int64(0); u < 64 && u*remotePageBytes < int64(e.stored); u++ {
+			lo := side.Offset + int64(e.off) + u*remotePageBytes
+			hi := min(lo+remotePageBytes, side.Offset+int64(e.off)+int64(e.stored)) - 1
+			held := true
+			for _, idx := range [2]int64{lo / remotePageBytes, hi / remotePageBytes} {
+				k, _, bit := remoteDiskAt(id, idx)
+				i, ok := c.at[k]
+				if held = held && ok && c.ext[i].mask&bit != 0; held {
+					h.worth = max(h.worth, c.worth(&c.ext[i]))
+				}
+			}
+			if held {
+				h.units |= 1 << u
+			}
+		}
+		if h.units == 0 {
+			continue
+		}
+		if r.heat == nil {
+			r.heat = map[remoteHeatKey]remoteHeat{}
+		}
+		if k := remoteHeatKey(e.sha[:16]); len(r.heat) < remoteHeatMax || r.heat[k].stored != 0 {
+			r.heat[k] = h
+		}
+	}
+	return func() { c.setQuiet(id, -1) }
+}
+
+// carryHeat fills the disk cache with the pages of a newly offloaded object
+// that hold records its predecessors had cached, from the local bytes the
+// object was made of (parts, the whole object in order, just proved equal to
+// it). They cost no request and are checked on use like any cached page.
+func (r *remoteStore) carryHeat(side remoteSidecar, parts []io.ReaderAt, sizes []int64, members []remoteBundleMember) {
+	r.heatMu.Lock()
+	n := len(r.heat)
+	r.heatMu.Unlock()
+	if r.disk == nil || n == 0 {
+		return
+	}
+	want := map[int64]float32{} // page -> worth
+	for i, m := range members {
+		entries, _, err := readPackLayout(parts[i], m.Size)
+		if err != nil {
+			return
+		}
+		r.heatMu.Lock()
+		for _, e := range entries {
+			k := remoteHeatKey(e.sha[:16])
+			h, ok := r.heat[k]
+			if !ok {
+				continue
+			}
+			delete(r.heat, k)
+			units := (int64(e.stored) + remotePageBytes - 1) / remotePageBytes
+			if h.stored != e.stored || h.codec != e.codec {
+				// Coded anew: its units moved. Keep it whole if most of it was held.
+				if old := (int64(h.stored) + remotePageBytes - 1) / remotePageBytes; int64(bits.OnesCount64(h.units))*2 < old {
+					continue
+				}
+				h.units = math.MaxUint64
+			}
+			for u := range min(units, 64) {
+				if h.units&(1<<u) == 0 {
+					continue
+				}
+				lo := m.Offset + int64(e.off) + u*remotePageBytes
+				hi := min(lo+remotePageBytes, m.Offset+int64(e.off)+int64(e.stored)) - 1
+				for idx := lo / remotePageBytes; idx <= hi/remotePageBytes; idx++ {
+					want[idx] = max(want[idx], h.worth)
+				}
+			}
+		}
+		r.heatMu.Unlock()
+	}
+	id := r.sideDiskID(side)
+	for _, idx := range slices.Sorted(maps.Keys(want)) {
+		at := idx * remotePageBytes
+		buf := make([]byte, min(remotePageBytes, side.ObjectSize-at))
+		done := 0
+		for i, base := 0, int64(0); i < len(parts) && done < len(buf); base, i = base+sizes[i], i+1 {
+			if off := at + int64(done) - base; off >= 0 && off < sizes[i] {
+				k, err := parts[i].ReadAt(buf[done:min(len(buf), done+int(min(sizes[i]-off, remotePageBytes)))], off)
+				if done += k; err != nil && err != io.EOF {
+					return
+				}
+			}
+		}
+		if done < len(buf) {
+			return
+		}
+		r.disk.put(id, idx, buf, want[idx]*r.disk.horizon())
+	}
+}
+
+// remoteQuietPack keeps maintenance's own reads of a remote pack from counting
+// as use in the disk cache until done is called: a sample read alone looks as
+// dear as a client's small read, and nobody asks for it again.
+func remoteQuietPack(path string) (done func()) {
+	if b := remoteBodyAt(path); b != nil {
+		if rs, err := remoteStoreFor(b.root); err == nil && rs.disk != nil {
+			id := rs.sideDiskID(b.side)
+			rs.disk.setQuiet(id, 1)
+			return func() { rs.disk.setQuiet(id, -1) }
+		}
+	}
+	return func() {}
+}
+
+// remoteNoteHeat is noteHeat for a pack of the store, a no-op for a local one.
+func (s *Store) remoteNoteHeat(path string, entries []packEntry, live func([32]byte) bool) (done func()) {
+	if b := remoteBodyAt(path); b != nil {
+		if rs, err := remoteStoreFor(b.root); err == nil {
+			return rs.noteHeat(b.side, entries, live)
+		}
+	}
+	return func() {}
 }
 
 // ---- remote bodies and the pack overlay --------------------------------------
@@ -67990,6 +68187,12 @@ func remoteRetireStub(path string) {
 		return
 	}
 	unregisterRemoteBody(path)
+	if v, ok := remoteStores.Load(filepath.Clean(b.root)); ok {
+		// Nothing reads this pack's extent any more. A page it shares with a
+		// neighbouring bundle member stays.
+		rs := v.(*remoteStore)
+		rs.disk.forgetRange(rs.sideDiskID(b.side), (b.side.Offset+remotePageBytes-1)/remotePageBytes, (b.side.Offset+b.side.Size)/remotePageBytes)
+	}
 	side := remoteSidecarPath(path)
 	// Collect measures the grace from the retired sidecar's mtime, and a
 	// rename keeps the offload's: stamp the retirement first (DF118). A crash
@@ -68974,6 +69177,11 @@ func (s *Store) offloadObject(ctx context.Context, rs *remoteStore, g []offloadM
 		}
 		stubs += allocatedBytes(m.info.path)
 	}
+	parts, sizes := make([]io.ReaderAt, len(readers)), make([]int64, len(readers))
+	for i, r := range readers {
+		parts[i], sizes[i] = r.(io.ReaderAt), r.(interface{ Size() int64 }).Size()
+	}
+	rs.carryHeat(remoteSidecar{Key: key, ObjectSize: size, ObjectSHA256: sum}, parts, sizes, members)
 	return size, size, stubs, nil
 }
 

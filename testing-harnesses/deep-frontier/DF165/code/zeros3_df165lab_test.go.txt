@@ -8,6 +8,7 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -325,4 +326,122 @@ func TestDF165Run(t *testing.T) {
 	if bad > 0 {
 		t.Fatalf("%d reads differ", bad)
 	}
+}
+
+// TestDF165Life: small reads by popularity over the releases that stay, then every other release is deleted, its
+// history pruned and online maintenance run until it rewrites nothing, then (L_PHASE=1, another process) the same reads.
+func TestDF165Life(t *testing.T) {
+	dir := os.Getenv("L_STORE")
+	remoteCacheBytes = labInt("L_MEM_KIB", 4096) << 10
+	remoteDiskCacheBytes = labInt("L_DISK_KIB", 65536) << 10
+	remoteBundleHold, remoteGrace = 0, 0
+	var stay []labObj
+	gone := map[string]bool{}
+	for i, r := range labReleases(labManifest(t, os.Getenv("L_SRC"))) {
+		for _, o := range r {
+			if i%2 == 0 {
+				gone[o.key] = true
+			} else {
+				stay = append(stay, *o)
+			}
+		}
+	}
+	s, err := openStoreWith(dir, true, true, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	rs, err := remoteStoreFor(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reads := func(name string) {
+		b := rs.snapshot()
+		t0 := time.Now()
+		pop := rand.New(rand.NewPCG(7, 1))
+		places := labPlaces(stay, 3000, pop)
+		for _, op := range places[:1500] {
+			_, sm, err := s.headServed("b", op.o.key)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want, _ := os.ReadFile(op.o.file)
+			rd := s.openServedReader(sm, byteRange{op.off, op.off + op.len - 1})
+			var got []byte
+			for {
+				d, err := rd.next()
+				if err == io.EOF {
+					break
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+				got = append(got, d...)
+			}
+			rd.close()
+			if !bytes.Equal(got, want[op.off:op.off+op.len]) {
+				t.Fatal("differs")
+			}
+		}
+		d := time.Since(t0).Seconds()
+		rs.fills.settle()
+		a := rs.snapshot()
+		fmt.Printf("LIFE %s %-7s gets %d MB %.1f disk hits %d writes %d s %.1f cache MB %.1f\n", os.Getenv("L_ARM"), name, a.Gets-b.Gets, float64(a.GetBytes-b.GetBytes)/1e6,
+			a.DiskHits-b.DiskHits, a.DiskWrites-b.DiskWrites, d, float64(labAlloc(filepath.Join(dir, remoteDiskCacheDir)))/1e6)
+	}
+	if labInt("L_PHASE", 0) == 1 {
+		reads("after")
+		return
+	}
+	reads("before")
+	for k := range gone {
+		if err := s.DeleteObject("b", k); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s.Close()
+	zero := 0
+	if _, err := pruneHistoryStore(dir, historyPruneOptions{Bucket: "b", KeepLast: &zero}, true); err != nil {
+		t.Fatal(err)
+	}
+	if labInt("L_PRICES", 0) == 1 { // DF118's cost rule at standard-class prices, objects offloaded half a year ago
+		cfg, err := readRemoteConfig(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		cfg.Cleaning = df118Standard
+		if err := RemoteInit(dir, cfg); err != nil {
+			t.Fatal(err)
+		}
+		df118Backdate(t, dir, time.Now().Add(-26*7*24*time.Hour))
+	}
+	if s, err = openStoreWith(dir, true, true, true); err != nil {
+		t.Fatal(err)
+	}
+	if rs, err = remoteStoreFor(dir); err != nil {
+		t.Fatal(err)
+	}
+	b := rs.snapshot()
+	opt := defaultMaintOptions()
+	opt.Placement, opt.Wait = true, time.Minute
+	packs, offl := 0, 0
+	c0 := labCPU()
+	for range 12 {
+		rep, err := s.maintainOnline(context.Background(), opt)
+		if err != nil {
+			t.Fatal(err)
+		}
+		packs += rep.PacksRetired
+		n := 0
+		if rep.Placement != nil && rep.Placement.Offload != nil {
+			n = rep.Placement.Offload.Packs
+		}
+		offl += n
+		if rep.PacksRetired == 0 && n == 0 {
+			break
+		}
+	}
+	a := rs.snapshot()
+	fmt.Printf("LIFE %s maintain gets %d MB %.1f disk writes %d packs retired %d offloaded %d cpu %.1f cache MB %.1f\n", os.Getenv("L_ARM"), a.Gets-b.Gets, float64(a.GetBytes-b.GetBytes)/1e6,
+		a.DiskWrites-b.DiskWrites, packs, offl, labCPU()-c0, float64(labAlloc(filepath.Join(dir, remoteDiskCacheDir)))/1e6)
 }

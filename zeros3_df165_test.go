@@ -9,8 +9,10 @@ import (
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"testing"
+	"time"
 )
 
 func df165Page(id remoteObjID, idx int64) []byte {
@@ -234,6 +236,90 @@ func TestDF165FirstReadersShareOneClient(t *testing.T) {
 			}
 		}
 		closeRemoteStore(dir)
+	}
+}
+
+// What was cached of a remote object's live records is cached in the object a rewrite moves them to, without a request,
+// after a restart too; the rewrite's own reads earn nothing, the retired packs' pages go, and reads and a deep verify stay exact.
+func TestDF165HeatFollowsRewrite(t *testing.T) {
+	g1CDCSpecific(t, "layout") // the authority lane keeps these bodies in pieces of other packs
+	r := newDF22Remote(t)
+	remoteDiskCacheBytes = 64 << 20 // newDF22Remote restores it
+	oldGrace, oldHold := remoteGrace, remoteBundleHold
+	remoteGrace, remoteBundleHold = 0, 0
+	t.Cleanup(func() { remoteGrace, remoteBundleHold = oldGrace, oldHold })
+	dir, bodies := df118PairStore(t, 4, 0.25)
+	df22Init(t, dir, r, "df165/heat")
+	mustOK(t, saveTierPolicy(dir, tierPolicy{rules: []tierPolicyRule{{Scope: "current", Bucket: "b", Tier: "cold"}, {Scope: "history", Bucket: "b", Tier: "cold"}}}))
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	off := DefaultRemoteOffloadOptions()
+	off.Apply = true
+	_, err = s.remoteOffload(off)
+	mustOK(t, err)
+	s.Close()
+	df118DeleteA(t, dir, bodies)
+	before := df38PayloadKeys(t, dir)
+	hot := func(s *Store) { // the shared quarter of b00 and b01, which lives in packs of a keys
+		for _, k := range []string{"b00", "b01"} {
+			entry, sm, err := s.headServed("b", k)
+			mustOK(t, err)
+			for off := int64(0); off < entry.size/5; off += 20_000 {
+				rd := s.openServedReader(sm, byteRange{off, off + 4095})
+				var got []byte
+				for len(got) < 4096 {
+					d, err := rd.next()
+					mustOK(t, err)
+					got = append(got, d...)
+				}
+				rd.close()
+				if !bytes.Equal(got, bodies[k][off:off+4096]) {
+					t.Fatalf("%s at %d differs", k, off)
+				}
+			}
+		}
+	}
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	hot(s)
+	rs, err := remoteStoreFor(dir)
+	mustOK(t, err)
+	rs.fills.settle()
+	opt := defaultMaintOptions()
+	opt.Placement, opt.Wait = true, time.Minute
+	df31Converge(t, s, opt, 10)
+	if after := df38PayloadKeys(t, dir); slices.Equal(before, after) {
+		t.Fatal("nothing was rewritten")
+	}
+	rs.heatMu.Lock()
+	left := len(rs.heat)
+	rs.heatMu.Unlock()
+	if left != 0 || len(rs.disk.quiet) != 0 {
+		t.Fatalf("%d records remembered and %d objects quiet after the offload", left, len(rs.disk.quiet))
+	}
+	live := map[remoteObjID]bool{}
+	remoteBodies.Range(func(_, v any) bool {
+		if b := v.(*remoteBody); b.root == rs.disk.dir[:len(rs.disk.dir)-len(remoteDiskCacheDir)-1] {
+			live[rs.sideDiskID(b.side)] = true
+		}
+		return true
+	})
+	for i := range rs.disk.ext {
+		if e := &rs.disk.ext[i]; e.mask != 0 && !live[e.obj] {
+			t.Fatal("pages of a retired object are still cached")
+		}
+	}
+	s.Close()
+	s, rs = df23Restart(t, dir)
+	defer s.Close()
+	hot(s)
+	rs.fills.settle()
+	if st := rs.snapshot(); st.Gets != 0 || st.DiskHits == 0 {
+		t.Fatalf("%d GETs and %d disk hits for records that were cached before the rewrite", st.Gets, st.DiskHits)
+	}
+	df22ReadAll(t, s, bodies)
+	if res, err := s.Verify(true); err != nil || !res.OK() {
+		t.Fatalf("deep verify: %v %+v", err, res.Issues)
 	}
 }
 
