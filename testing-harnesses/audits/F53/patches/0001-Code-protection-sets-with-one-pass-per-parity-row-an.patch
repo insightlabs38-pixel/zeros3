@@ -1,0 +1,367 @@
+From f0fe393bd0ce3b26fa59bca9bdebaa06190ed49d Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Thu, 24 Dec 2026 11:46:37 +0000
+Subject: [PATCH] Code protection sets with one pass per parity row and
+ bit-serial decoding
+
+Encoding folds 2^i*parity + column in one word pass instead of i doublings and an XOR.
+Decoding sums c*column over the coefficient bits (doublings shared, XORs otherwise) and
+inverts the generator once per set of columns in use. Bytes are unchanged.
+---
+ zeros3.go            | 141 ++++++++++++++++++++++++++++++++++++-------
+ zeros3_f53gf_test.go | 140 ++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 258 insertions(+), 23 deletions(-)
+ create mode 100644 zeros3_f53gf_test.go
+
+diff --git a/zeros3.go b/zeros3.go
+index ca04c184d..6929c0059 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -169,17 +169,17 @@ import (
+ //   161442    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+ //   169633    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+ //   175905    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   178521    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+-//   180551    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+-//   181674    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+-//   186341    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+-//   188713    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+-//   190136    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+-//   194984    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+-//   196783    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+-//   199268    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+-//   200804    CLI dispatch, HTTP server/startup, and main
+-//   221504    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   178616    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
++//   180646    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
++//   181769    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
++//   186436    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
++//   188808    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
++//   190231    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
++//   195079    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
++//   196878    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
++//   199363    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
++//   200899    CLI dispatch, HTTP server/startup, and main
++//   221599    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -145232,7 +145232,7 @@ var rgProducerSums = map[byte]string{
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5e32bf5d688c0210ab41e2327bc8eaf8cada8bf8586c5b13850644e2c662ea3c"
++const rgProducerSource = "120215d7240e4cd48ed2252c393e8683cdc7185154c53df5f1cbc54eefa5dbed"
+ 
+ // END rgProducerSource
+ 
+@@ -176053,6 +176053,79 @@ func protDouble(acc []byte) {
+ 	}
+ }
+ 
++// protFoldPow sets acc = 2^i*acc + src (i = 0..3, src at least as long) in one pass, eight bytes at a time: the i
++// bits that leave a byte come back as their product with 0x1d, which for i <= 3 stays inside the byte (F53). It
++// equals i protDouble passes and one XOR, without the passes over memory between them.
++func protFoldPow(acc []byte, i int, src []byte) {
++	src = src[:len(acc)]
++	n := len(acc) &^ 7
++	const lanes = 0x0101010101010101
++	switch i {
++	case 0:
++		subtle.XORBytes(acc, acc, src)
++		return
++	case 1:
++		for o := 0; o < n; o += 8 {
++			v := binary.LittleEndian.Uint64(acc[o:])
++			binary.LittleEndian.PutUint64(acc[o:], v<<1&0xfefefefefefefefe^v>>7&lanes*0x1d^binary.LittleEndian.Uint64(src[o:]))
++		}
++	case 2:
++		for o := 0; o < n; o += 8 {
++			v := binary.LittleEndian.Uint64(acc[o:])
++			binary.LittleEndian.PutUint64(acc[o:], v<<2&0xfcfcfcfcfcfcfcfc^v>>6&lanes*0x1d^v>>7&lanes*0x3a^binary.LittleEndian.Uint64(src[o:]))
++		}
++	case 3:
++		for o := 0; o < n; o += 8 {
++			v := binary.LittleEndian.Uint64(acc[o:])
++			binary.LittleEndian.PutUint64(acc[o:], v<<3&0xf8f8f8f8f8f8f8f8^v>>5&lanes*0x1d^v>>6&lanes*0x3a^v>>7&lanes*0x74^binary.LittleEndian.Uint64(src[o:]))
++		}
++	default:
++		panic("protect: no such parity row")
++	}
++	for o := n; o < len(acc); o++ {
++		x := acc[o]
++		for range i {
++			x = x<<1 ^ x>>7*0x1d
++		}
++		acc[o] = x ^ src[o]
++	}
++}
++
++// protMulAddRows sets dst += sum of c[t]*src[t], a source shorter than dst being zeros past its end (a column that
++// ends inside the row, as protMulAdd takes it). It runs Horner's rule over the bits
++// of the coefficients, so one doubling of an accumulator serves every source and each source is only XORed (once per
++// bit of its coefficient), in blocks small enough to stay in the first-level cache. protMulAdd per source looks every
++// byte up in a table instead: two to three times slower for 8-16 sources on the F53 host. Equal bytes either way.
++func protMulAddRows(dst []byte, src [][]byte, c []byte) {
++	const block = 4 << 10
++	var or byte
++	for _, v := range c {
++		or |= v
++	}
++	if or == 0 {
++		return
++	}
++	top := bits.Len8(or) - 1
++	var acc [block]byte
++	for lo := 0; lo < len(dst); lo += block {
++		hi := min(lo+block, len(dst))
++		a := acc[:hi-lo]
++		clear(a)
++		for b := top; b >= 0; b-- {
++			if b != top {
++				protDouble(a)
++			}
++			for t, s := range src {
++				if c[t]>>b&1 != 0 && len(s) > lo {
++					e := min(hi, len(s))
++					subtle.XORBytes(a[:e-lo], a[:e-lo], s[lo:e])
++				}
++			}
++		}
++		subtle.XORBytes(dst[lo:hi], dst[lo:hi], a)
++	}
++}
++
+ // protDecoder inverts the generator rows of the k columns in use: data j is the sum of inv[j][t]*column use[t].
+ func protDecoder(k int, use []int) ([][]byte, error) {
+ 	a, inv := make([][]byte, k), make([][]byte, k)
+@@ -176970,10 +177043,8 @@ func protEncode(f io.ReaderAt, id string, g protGeom, st *protEncodeStats, data
+ 				}
+ 			}
+ 			for i := range acc { // a short column is zeros from its end on
+-				if end := max(0, to-lo); end < hi-lo {
+-					for range i {
+-						protDouble(acc[i][end:])
+-					}
++				if end := max(0, to-lo); end < hi-lo && i > 0 {
++					protFoldPow(acc[i][end:], i, protZeros(hi-lo-end))
+ 				}
+ 			}
+ 		}
+@@ -176995,12 +177066,19 @@ func protEncode(f io.ReaderAt, id string, g protGeom, st *protEncodeStats, data
+ // protFold multiplies parity i's bytes at off by 2^i and adds src, as far as the window goes.
+ func protFold(acc []byte, i int, off int64, src []byte) {
+ 	acc = acc[off:min(int64(len(acc)), off+int64(len(src)))]
+-	for range i {
+-		protDouble(acc)
++	protFoldPow(acc, i, src)
++}
++
++// protZeros returns n zero bytes (shared, never written).
++func protZeros(n int64) []byte {
++	if n > int64(len(protZeroBuf)) {
++		return make([]byte, n)
+ 	}
+-	subtle.XORBytes(acc, acc, src[:len(acc)])
++	return protZeroBuf[:n]
+ }
+ 
++var protZeroBuf = make([]byte, 1<<20)
++
+ type protStaged struct {
+ 	f            *os.File
+ 	place        int
+@@ -177150,6 +177228,25 @@ type protReader struct {
+ 	// rebuilt counts the bytes protWritePack took from the set.
+ 	rebuilt int64
+ 	bad     int // slices refused
++	// inv holds the decoder of each set of columns in use: the rows of a damaged region mostly share one (F53).
++	inv map[string][][]byte
++}
++
++// decoder is protDecoder(r.g.k, use), computed once per set of columns.
++func (r *protReader) decoder(use []int) ([][]byte, error) {
++	key := fmt.Sprint(use)
++	if inv, ok := r.inv[key]; ok {
++		return inv, nil
++	}
++	inv, err := protDecoder(r.g.k, use)
++	if err != nil {
++		return nil, err
++	}
++	if r.inv == nil {
++		r.inv = map[string][][]byte{}
++	}
++	r.inv[key] = inv
++	return inv, nil
+ }
+ 
+ func (r *protReader) close() {
+@@ -177270,16 +177367,14 @@ func (r *protReader) row(s int, need []int) (map[int][]byte, error) {
+ 	if len(use) < r.g.k {
+ 		return nil, fmt.Errorf("protect: %d of %d needed columns are intact in slice row %d", len(use), r.g.k, s)
+ 	}
+-	inv, err := protDecoder(r.g.k, use)
++	inv, err := r.decoder(use)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	lo, hi := r.g.span(0, s)
+ 	for _, j := range lost {
+ 		v := make([]byte, hi-lo)
+-		for t := range use {
+-			protMulAdd(v, got[t], inv[j][t])
+-		}
++		protMulAddRows(v, got, inv[j])
+ 		a, b := r.g.span(j, s)
+ 		v = v[:b-a]
+ 		if r.sums[j] != nil && sha256.Sum256(v) != r.sums[j][s] {
+diff --git a/zeros3_f53gf_test.go b/zeros3_f53gf_test.go
+new file mode 100644
+index 000000000..5f8599831
+--- /dev/null
++++ b/zeros3_f53gf_test.go
+@@ -0,0 +1,140 @@
++package main
++
++import (
++	"bytes"
++	"math/rand/v2"
++	"slices"
++	"testing"
++)
++
++// TestF53ProtFoldPow: one pass of protFoldPow equals i doublings and an XOR, for every parity row and for lengths
++// that end inside and outside the eight-byte word loop.
++func TestF53ProtFoldPow(t *testing.T) {
++	r := rand.New(rand.NewPCG(53, 1))
++	for _, n := range []int{0, 1, 7, 8, 9, 63, 4095, 4096, 4097, 16391, 70001} {
++		src := make([]byte, n)
++		for x := range src {
++			src[x] = byte(r.Uint32())
++		}
++		for i := range protMaxParity {
++			a := make([]byte, n)
++			for x := range a {
++				a[x] = byte(r.Uint32())
++			}
++			want := bytes.Clone(a)
++			for range i {
++				protDouble(want)
++			}
++			for x := range want {
++				want[x] ^= src[x]
++			}
++			protFoldPow(a, i, src)
++			if !bytes.Equal(a, want) {
++				t.Fatalf("n=%d i=%d: protFoldPow differs from %d doublings and an XOR", n, i, i)
++			}
++		}
++	}
++}
++
++// TestF53ProtMulAddRows: the bit-serial decoder sum equals the table product per source, for every coefficient and
++// for up to protMaxData sources across the 4 KiB block boundary, also sources shorter than the row or empty, and every erasure pattern of every geometry still
++// decodes to the data (as TestDF141Code, through protMulAddRows).
++func TestF53ProtMulAddRows(t *testing.T) {
++	r := rand.New(rand.NewPCG(53, 2))
++	x := make([]byte, 256)
++	for i := range x {
++		x[i] = byte(i)
++	}
++	for c := range 256 {
++		got := make([]byte, 256)
++		protMulAddRows(got, [][]byte{x}, []byte{byte(c)})
++		for i := range got {
++			if got[i] != protMul(byte(c), byte(i)) {
++				t.Fatalf("coefficient %#x times %#x: %#x, table %#x", c, i, got[i], protMul(byte(c), byte(i)))
++			}
++		}
++	}
++	for _, n := range []int{0, 5, 4096, 4117, 9000} {
++		for k := 1; k <= protMaxData; k++ {
++			src := make([][]byte, k)
++			c := make([]byte, k)
++			for t := range src {
++				// Sources may be longer than the output, or shorter (zeros past their end), or empty.
++				src[t] = make([]byte, []int{n + 3, n / 2, 0, n, 4096}[t%5])
++				for y := range src[t] {
++					src[t][y] = byte(r.Uint32())
++				}
++				c[t] = byte(r.Uint32())
++			}
++			if k > 2 {
++				c[1], c[2] = 0, 1
++			}
++			want, got := make([]byte, n), make([]byte, n)
++			for y := range want {
++				want[y] = byte(y * 31)
++			}
++			copy(got, want)
++			for t := range src {
++				protMulAdd(want, src[t][:min(n, len(src[t]))], c[t])
++			}
++			protMulAddRows(got, src, c)
++			if !bytes.Equal(want, got) {
++				t.Fatalf("n=%d k=%d: protMulAddRows differs from protMulAdd", n, k)
++			}
++		}
++	}
++	const n = 4096 + 21
++	for m := 1; m <= protMaxParity; m++ {
++		for k := 1; k <= protMaxData; k++ {
++			data := make([][]byte, k)
++			acc := make([][]byte, m)
++			for i := range acc {
++				acc[i] = make([]byte, n)
++			}
++			for j := range data {
++				data[j] = make([]byte, n)
++				for y := range data[j] {
++					data[j][y] = byte(r.Uint32())
++				}
++				for i := range acc {
++					protFold(acc[i], i, 0, data[j])
++				}
++			}
++			cols := append(slices.Clone(data), acc...)
++			rd := &protReader{g: protGeom{k: k, m: m}}
++			var walk func(from int, lost []int)
++			walk = func(from int, lost []int) {
++				var use []int
++				for c := 0; c < k+m && len(use) < k; c++ {
++					if !slices.Contains(lost, c) {
++						use = append(use, c)
++					}
++				}
++				inv, err := rd.decoder(use)
++				if err != nil {
++					t.Fatalf("k=%d m=%d lost %v: %v", k, m, lost, err)
++				}
++				got := make([][]byte, len(use))
++				for i, u := range use {
++					got[i] = cols[u]
++				}
++				for _, j := range lost {
++					if j >= k {
++						continue
++					}
++					v := make([]byte, n)
++					protMulAddRows(v, got, inv[j])
++					if !bytes.Equal(v, data[j]) {
++						t.Fatalf("k=%d m=%d lost %v: column %d differs", k, m, lost, j)
++					}
++				}
++				if len(lost) < m {
++					for c := from; c < k+m; c++ {
++						walk(c+1, append(slices.Clone(lost), c))
++					}
++				}
++			}
++			walk(0, nil)
++		}
++	}
++}
+-- 
+2.43.0
+

@@ -1,0 +1,44 @@
+//go:build f53lab
+
+// F53 lab (research only, never shipped): time the repair of a prepared protected store without its deep verify.
+// F53_STORE names a store whose pack files and two domains' set files were removed (code/e4_repair.py prepares it).
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"os"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func TestF53LabRepair(t *testing.T) {
+	root := os.Getenv("F53_STORE")
+	if root == "" {
+		t.Skip("F53_STORE not set")
+	}
+	var ru0, ru1 syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru0)
+	t0 := time.Now()
+	var rep protRepairReport
+	// protectRepair without its closing deep verify: set files, then lost packs rebuilt from the sets.
+	if err := protectRepairFiles(context.Background(), root, nil, true, &rep); err != nil {
+		t.Fatal(err)
+	}
+	s, err := OpenStore(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.protectRebuildLost(context.Background(), &rep); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	wall := time.Since(t0)
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru1)
+	cpu := time.Duration(ru1.Utime.Nano()+ru1.Stime.Nano()-ru0.Utime.Nano()-ru0.Stime.Nano()) * time.Nanosecond
+	b, _ := json.Marshal(map[string]any{"wall_s": wall.Seconds(), "cpu_s": cpu.Seconds(), "rebuilt_bytes": rep.RebuiltBytes, "lost_packs": len(rep.RebuiltPacks)})
+	os.Stdout.Write(append(b, '\n'))
+}
