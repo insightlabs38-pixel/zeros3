@@ -1531,6 +1531,29 @@ volumes and trees are not written this way. What it stores is what is new to the
 of large objects and tree files are shared; small objects inside a tar and volumes (which keep 4 KiB blocks) are
 mostly stored again until maintenance packs them together.
 
+### Views of datasets
+
+A view is an ordinary object made of ranges of another and a little new metadata. Any reader of the format reads it, and it does
+not depend on its source.
+
+```sh
+zeros3 dataset columns -columns fare,tip s3://lake/trips.parquet s3://lake/trips-fares.parquet   # also -row-groups 0-3,7
+zeros3 dataset align refs.json                        # store the sources of a catalog again, chunks cut at its ranges
+zeros3 dataset zarr refs.json s3://lake/era5.zarr/    # a Zarr store: one object per reference
+```
+
+- `columns` keeps whole top-level columns, in the file's order. Pages, dictionaries, column indexes and Bloom filters are copied as they
+  are; the footer and the offset indexes, which hold file positions, are written anew. Encrypted files, and column chunks in other files, are refused.
+  The `pandas` entry of the metadata is left out; `ARROW:schema` and `geo` keep the entries of the kept columns.
+- `refs.json` is a [kerchunk](https://fsspec.github.io/kerchunk/) reference file for HDF5, NetCDF4, GRIB, TIFF or FITS, with sources named
+  `s3://BUCKET/KEY` at the same endpoint. It decides what the arrays are: a wrong catalog makes a wrong view. Templates are refused.
+- Parquet files are stored with chunks cut where column chunks start, so a view of them costs a few KB. Files stored by a build before
+  that cost about a chunk at each end of a column chunk. For other formats run `align` first; without it a view stores up to half of its bytes again.
+  `align` replaces the object under its key (history keeps the old version until it is pruned) and writes once the chunks that the new cuts split.
+  An ETag that came from a multipart upload becomes the MD5.
+- With `-maintenance optimize` the space of repeated parts is also won back later, by deltas. Views with aligned cuts never use it, and need no
+  reconstruction to be read.
+
 `zeros3 transfer -from URL -to URL {-volume UUID | -tree UUID}` copies a generation between two running servers. The
 destination says which chunks it lacks, so content that it has from an older generation, a fork or an object is
 not sent. Use it for a destination that is online or already has related data. To a server that has nothing of it, a

@@ -346,6 +346,10 @@ func TestDF172PartsKept(t *testing.T) {
 	}
 }
 
+// df172Retired: the chunks of every manifest are retired onto delta bodies, so a compose finds none to take whole. The
+// chunk lists are the same.
+var df172Retired = os.Getenv("ZEROS3_G1_RETIRE_ALL") != ""
+
 // Columns of a Parquet file as an object of their own, and pieces of a file that only an index knows, take their bytes
 // from the source when the request says where to cut.
 func TestDF172ComposeCuts(t *testing.T) {
@@ -384,7 +388,7 @@ func TestDF172ComposeCuts(t *testing.T) {
 	req := ComposeRequest{Bucket: "b", Key: "columns", Sources: []ComposeSource{{Bucket: "b", Key: "src"}}, Ranges: ranges, CutAtRanges: true}
 	res, err := s.Compose(context.Background(), req)
 	mustOK(t, err)
-	if n := fresh("columns", want); n > 4+len(foot) || res.Reused < int64(len(want)-n-4) { // the magic is literal
+	if n := fresh("columns", want); n > 4+len(foot) || !df172Retired && res.Reused < int64(len(want)-n-4) { // the magic is literal
 		t.Fatalf("%d of %d bytes are new, %d reused", n, len(want), res.Reused)
 	}
 	// Pieces at places no cut knows: the source is cut anew once, then each piece is only a list of its chunks.
@@ -846,7 +850,7 @@ func TestDF172Views(t *testing.T) {
 	}
 	again, err := datasetAlign(cfg, refs)
 	mustOK(t, err)
-	if again.Reused != again.Bytes {
+	if !df172Retired && again.Reused != again.Bytes {
 		t.Fatalf("a second align stored %d bytes", again.Bytes-again.Reused)
 	}
 	res, err := datasetZarr(cfg, refs, "b", "view/", 4)
@@ -859,7 +863,7 @@ func TestDF172Views(t *testing.T) {
 			df172Stored(t, s, "view/"+k, b)
 		}
 	}
-	if literal := int64(17 + 17 + 3); res.Bytes-res.Reused != literal {
+	if literal := int64(17 + 17 + 3); !df172Retired && res.Bytes-res.Reused != literal {
 		t.Fatalf("%d new bytes in the view, want %d", res.Bytes-res.Reused, literal)
 	}
 	mustOK(t, s.DeleteObject("b", "a.h5"))

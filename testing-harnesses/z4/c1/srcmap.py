@@ -94,6 +94,7 @@ ents = [
  ("Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)", "// 16zb. Mounts"),
  ("Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)", "// 16zc. Woven extents"),
  ("Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)", "// 16zd. Composed objects"),
+ ("Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)", "// 16ze. Views of scientific datasets"),
  ("CLI dispatch, HTTP server/startup, and main", "// 17. Lifecycle / main"),
  ("Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)", "// 18. Declared sources"),
 ]
