@@ -1,0 +1,291 @@
+//go:build df166lab
+
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"maps"
+	"math/rand/v2"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+)
+
+// DF166 lab: one remote lifecycle under a backup regime; see PLAN.md. Copy to
+// the repository root of the arm with a shim (shim-cand or shim-pin).
+
+func df166Env(k string, d int) int {
+	if v, err := strconv.Atoi(os.Getenv(k)); err == nil {
+		return v
+	}
+	return d
+}
+
+type df166Op struct {
+	Put [][2]string `json:"put"`
+	Del []string    `json:"del"`
+	gen map[string][]byte
+}
+
+func df166Work(t *testing.T, work string) (ops []df166Op) {
+	rng := rand.New(rand.NewPCG(166, uint64(df166Env("DF166_SEED", 1))))
+	body := func(n int) []byte {
+		b := make([]byte, n)
+		for i := range b {
+			b[i] = byte(rng.IntN(256))
+		}
+		return b
+	}
+	switch work {
+	case "synth":
+		shared := [][]byte{body(300_000), body(300_000), body(300_000)}
+		for p := range 60 {
+			op := df166Op{gen: map[string][]byte{}}
+			for range 4 {
+				k := fmt.Sprintf("k%03d", int(float64(20+p*2)*rng.Float64()*rng.Float64())) // skewed to old keys
+				op.gen[k] = append(slices.Clone(shared[rng.IntN(3)]), body(100_000+rng.IntN(500_000))...)
+			}
+			if p%3 == 2 {
+				op.Del = []string{fmt.Sprintf("k%03d", rng.IntN(20+p*2))}
+			}
+			ops = append(ops, op)
+		}
+	case "still":
+		for p := range 60 {
+			op := df166Op{gen: map[string][]byte{}}
+			if p < 20 {
+				op.gen[fmt.Sprintf("k%03d", p)] = body(700_000)
+			}
+			ops = append(ops, op)
+		}
+	default:
+		data, err := os.ReadFile(work)
+		mustOK(t, err)
+		for _, l := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+			var h df166Op
+			mustOK(t, json.Unmarshal([]byte(l), &h))
+			ops = append(ops, h)
+		}
+	}
+	return ops
+}
+
+type df166Counts map[string]int64
+
+func (c df166Counts) add(q *http.Request, sent, got int64) {
+	switch v := q.URL.Query(); {
+	case v.Has("list-type") || v.Has("uploads") && q.Method == http.MethodGet:
+		c["lists"]++
+	case q.Method == http.MethodGet:
+		c["gets"]++
+		c["get_bytes"] += got
+		if strings.Contains(q.URL.Path, "/"+remoteRootPrefix) {
+			c["manifest_gets"]++
+		}
+	case q.Method == http.MethodPut:
+		c["puts"]++
+		c["put_bytes"] += sent
+	default:
+		c[strings.ToLower(q.Method)+"s"]++
+	}
+}
+
+type df166Writer struct {
+	http.ResponseWriter
+	n int64
+}
+
+func (w *df166Writer) Write(p []byte) (int, error) {
+	n, err := w.ResponseWriter.Write(p)
+	w.n += int64(n)
+	return n, err
+}
+
+func TestDF166Lab(t *testing.T) {
+	work, regime := os.Getenv("DF166_WORK"), os.Getenv("DF166_BACKUPS")
+	const step, tail, keep = 72 * time.Hour, 20, 3
+	r := newDF22Remote(t)
+	oldGrace := remoteGrace
+	remoteGrace = 0
+	t.Cleanup(func() { remoteGrace = oldGrace })
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	mustOK(t, s.Close())
+	// Requests are counted at the endpoint, by phase: the client's own counters
+	// end with each reopen.
+	var cur df166Counts
+	var mu sync.Mutex
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, q *http.Request) {
+		cw := &df166Writer{ResponseWriter: w}
+		n := q.ContentLength
+		df38Forward(cw, q, r.url)
+		mu.Lock()
+		defer mu.Unlock()
+		if cur != nil {
+			cur.add(q, max(n, 0), cw.n)
+		}
+	}))
+	t.Cleanup(ts.Close)
+	phase := func(c df166Counts) { mu.Lock(); cur = c; mu.Unlock() }
+	df22Init(t, dir, r, "lab")
+	df38Repoint(t, dir, ts.URL)
+	if p := map[string]*remoteCleaning{"standard": df118Standard, "archive": df118Archive}[os.Getenv("DF166_PRICES")]; p != nil {
+		cfg, err := readRemoteConfig(dir)
+		mustOK(t, err)
+		cfg.Cleaning = p
+		mustOK(t, RemoteInit(dir, cfg))
+	}
+	if regime == "unmanaged" {
+		mustRename(t, filepath.Join(dir, remoteManagedName), filepath.Join(t.TempDir(), "x"))
+		rs, err := remoteStoreFor(dir)
+		mustOK(t, err)
+		mustOK(t, rs.del(context.Background(), remoteRegistryKey, ""))
+	}
+	mustOK(t, saveTierPolicy(dir, tierPolicy{rules: []tierPolicyRule{{Scope: "current", Bucket: "b", Tier: "cold"}, {Scope: "history", Bucket: "b", Tier: "cold"}}}))
+	open := func() {
+		s, err = openStoreWith(dir, true, true, true)
+		mustOK(t, err)
+	}
+	open()
+	defer func() { s.Close() }()
+	opt := defaultMaintOptions()
+	opt.Placement, opt.Wait = true, time.Minute
+	bodies := map[string][]byte{}
+	clock := &df166Clock{created: map[int64]time.Duration{}}
+	type backup struct {
+		id, dir string
+		at      time.Duration
+	}
+	var backups []backup
+	artRoot := t.TempDir()
+	maint, back := df166Counts{}, df166Counts{}
+	type life struct{ size, born, last int64 }
+	lives := map[string]*life{}
+	var byteDays, peak, last float64
+	var wall time.Duration
+	ops := df166Work(t, work)
+	for p := range len(ops) + tail {
+		now := time.Duration(p) * step
+		if p < len(ops) {
+			op := ops[p]
+			for _, kv := range op.Put {
+				b, err := os.ReadFile(kv[1])
+				mustOK(t, err)
+				if op.gen == nil {
+					op.gen = map[string][]byte{}
+				}
+				op.gen[kv[0]] = b
+			}
+			for _, k := range slices.Sorted(maps.Keys(op.gen)) {
+				_, err := s.PutObject("b", k, op.gen[k], "application/octet-stream", nil)
+				mustOK(t, err)
+				bodies[k] = op.gen[k]
+			}
+			for _, k := range op.Del {
+				if bodies[k] != nil {
+					mustOK(t, s.DeleteObject("b", k))
+					delete(bodies, k)
+				}
+			}
+			s.sealSegments()
+			s.maintPruneHistory(keep)
+		}
+		clock.now = now
+		clock.apply(s)
+		phase(maint)
+		st := time.Now()
+		rep, err := s.maintainOnline(context.Background(), opt)
+		wall += time.Since(st)
+		phase(nil)
+		if err != nil || rep.Placement.OffloadError+rep.Placement.CollectError+rep.Placement.RemoteError != "" {
+			t.Fatalf("pass %d: %v %+v", p, err, rep.Placement)
+		}
+		s.remoteCollectDisabled = ""                                                   // report again
+		if (regime == "roll4" || regime == "all") && p%2 == 1 && p < len(ops)+tail/2 { // every 6 days
+			mustOK(t, s.Close())
+			phase(back)
+			d := filepath.Join(artRoot, fmt.Sprint(p))
+			b := df38Backup(t, dir, d)
+			_, man, err := artifactHead(d)
+			mustOK(t, err)
+			clock.created[man.Created.UnixNano()] = now
+			backups = append(backups, backup{b.Backup, d, now})
+			if regime == "roll4" && len(backups) > 4 {
+				_, err := RemoteBackupRelease(dir, backups[0].id, true)
+				mustOK(t, err)
+				clock.known, clock.keep = true, max(clock.keep, now-backups[0].at)
+				os.RemoveAll(backups[0].dir)
+				backups = backups[1:]
+			}
+			phase(nil)
+			open()
+		}
+		rs, err := remoteStoreFor(dir)
+		mustOK(t, err)
+		objs, err := rs.list(context.Background(), "")
+		mustOK(t, err)
+		last = 0
+		for _, o := range objs {
+			if !remoteObjectKeyOK(o.Key) {
+				continue
+			}
+			l := lives[o.Key]
+			if l == nil {
+				l = &life{size: o.Size, born: int64(p)}
+				lives[o.Key] = l
+			}
+			l.last = int64(p)
+			last += float64(o.Size)
+		}
+		byteDays += last * step.Hours() / 24
+		peak = max(peak, last)
+		ents, _ := os.ReadDir(tierPackDir(dir, tierCold))
+		for _, e := range ents {
+			if fi, err := e.Info(); err == nil && fi.Mode().IsRegular() {
+				os.Chtimes(filepath.Join(tierPackDir(dir, tierCold), e.Name()), fi.ModTime().Add(-step), fi.ModTime().Add(-step))
+			}
+		}
+	}
+	var billed float64 // byte-days with a 90-day minimum, for objects deleted within the run
+	for _, l := range lives {
+		d := float64(l.last-l.born+1) * step.Hours() / 24
+		if l.last < int64(len(ops)+tail-1) {
+			d = max(d, 90)
+		}
+		billed += float64(l.size) * d
+	}
+	df22ReadAll(t, s, bodies)
+	if res, err := s.Verify(true); err != nil || !res.OK() {
+		t.Fatalf("deep verify: %v %+v", err, res.Issues)
+	}
+	for _, b := range backups {
+		rd := filepath.Join(t.TempDir(), "reader")
+		df38Restore(t, b.dir, rd, remoteRoleReader)
+		v, err := OpenStoreShared(rd)
+		mustOK(t, err)
+		if res, err := v.Verify(true); err != nil || !res.OK() {
+			t.Fatalf("backup %s: %v %+v", b.id, err, res.Issues)
+		}
+		v.Close()
+		closeRemoteStore(rd)
+	}
+	name := work
+	if strings.Contains(work, "/") {
+		name = filepath.Base(filepath.Dir(work))
+	}
+	out, _ := json.Marshal(map[string]any{"arm": os.Getenv("DF166_ARM"), "work": name, "backups": regime, "prices": os.Getenv("DF166_PRICES"),
+		"days": (len(ops) + tail) * 3, "byte_days": byteDays, "billed_byte_days_min90": billed, "peak": peak, "final": last, "objects_made": len(lives),
+		"maint": maint, "backup": back, "maint_wall_ms": wall.Milliseconds(), "restored_backups": len(backups), "live_bodies": len(bodies)})
+	fmt.Printf("DF166LAB %s\n", out)
+}

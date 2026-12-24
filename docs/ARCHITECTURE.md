@@ -821,6 +821,11 @@ SHA-256 verified. Cold packs holding live manifests stay local. Removing or
 replacing a stub retires its sidecar; `remote collect` deletes an object only
 after a grace period and only when no live sidecar names it.
 
+Maintenance rewrites the live part of a mostly dead object only when collection
+could delete the old one, and weighs how long backups will still keep it
+(DF166). That forecast places data. A delete needs the live set, the sidecars,
+the registry read at that moment and the objects its roots name.
+
 DF23 adds four things. Offload hashes each pack again from its local bytes
 (they must reproduce the pack id) and writes a **read index** into the stub's
 body hole: per-page SHA-256 digests of raw records, the block tables of

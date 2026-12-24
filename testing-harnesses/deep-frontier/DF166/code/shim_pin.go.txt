@@ -1,0 +1,15 @@
+//go:build df166lab
+
+package main
+
+import "time"
+
+type df166Clock struct {
+	now, keep time.Duration
+	known     bool
+	created   map[int64]time.Duration
+}
+
+func (c *df166Clock) apply(*Store) {}
+
+func df166Incremental(*Store) func() (RemoteCollectReport, error) { return nil }
