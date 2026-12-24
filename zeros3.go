@@ -47754,7 +47754,9 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	}
 	// A manifest's list: the rows of its record, and the tree of a paged one by an edge to its root (DF170). A
 	// served manifest (section 16's records) keeps its nodes live, not what they name.
-	ls := &listAdvance{s: s, tiers: g.tiers != nil, cur: g.lists, add: addChunk}
+	lh := &packHandles{}
+	defer lh.close()
+	ls := &listAdvance{s: s, h: lh, tiers: g.tiers != nil, cur: g.lists, add: addChunk}
 	list := func(v *reachManifest, sign int64, st listState) bool {
 		if v.tree.n > 0 {
 			ls.edge(&v.tree, st, sign)
@@ -48046,7 +48048,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		v.eachOwn(func(sum [32]byte, n int64) bool { trChunk(sum, n, r.t); return true })
 	}
 	// What the graph counts at least as hot is live and checked without the transient root.
-	n, err := s.listVisit(&trLists, g.listLive, func(ref *listRef, st listState, rows []byte) {
+	n, err := s.listVisit(&trLists, lh, g.listLive, func(ref *listRef, st listState, rows []byte) {
 		trChunk(ref.sum, int64(ref.n), st.own)
 		if ref.level == 0 && st.rows != listNone {
 			listRowsEach(rows, func(sum [32]byte, n int64) bool { trChunk(sum, n, st.rows); return true })
@@ -48317,7 +48319,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		s.nsFailed(err)
 		return res, "namespace page"
 	}
-	n, why = s.graphListSlice(g, pass)
+	n, why = s.graphListSlice(g, lh, pass)
 	rep.GraphListReads += n
 	if why != "" {
 		return res, why
@@ -49091,8 +49093,12 @@ func listRowsEach(rows []byte, f func(sum [32]byte, n int64) bool) bool {
 const listReadBatch = 2048
 
 // listReadAll reads and validates the nodes refs name, in physical order and in bounded batches, and calls f for each.
-// It stops at the first node that cannot be used, or when f returns false.
-func (s *Store) listReadAll(refs []listRef, f func(ref *listRef, rows []byte) bool) error {
+// It stops at the first node that cannot be used, or when f returns false. A few nodes are read through h, whose files
+// stay open for the caller's next level.
+func (s *Store) listReadAll(refs []listRef, h *packHandles, f func(ref *listRef, rows []byte) bool) error {
+	if len(refs) == 0 {
+		return nil
+	}
 	type pos struct {
 		pack int32
 		off  uint64
@@ -49114,14 +49120,20 @@ func (s *Store) listReadAll(refs []listRef, f func(ref *listRef, rows []byte) bo
 		batch := refs[:min(listReadBatch, len(refs))]
 		refs = refs[len(batch):]
 		rows, errs := make([][]byte, len(batch)), make([]error, len(batch))
-		parallelForState(len(batch), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
-			func(h *packHandles, i int) {
-				data, err := s.casReadH(batch[i].sum, nil, h)
-				if err == nil {
-					data, err = parseListNode(&batch[i], data)
-				}
-				rows[i], errs[i] = data, err
-			})
+		read := func(h *packHandles, i int) {
+			data, err := s.casReadH(batch[i].sum, nil, h)
+			if err == nil {
+				data, err = parseListNode(&batch[i], data)
+			}
+			rows[i], errs[i] = data, err
+		}
+		if len(batch) <= 32 {
+			for i := range batch {
+				read(h, i)
+			}
+		} else {
+			parallelForState(len(batch), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close, read)
+		}
 		for i := range batch {
 			if errs[i] != nil {
 				return fmt.Errorf("chunk list node %x: %w", batch[i].sum, errs[i])
@@ -49138,9 +49150,10 @@ func (s *Store) listReadAll(refs []listRef, f func(ref *listRef, rows []byte) bo
 // so its counts are final when its level is reached.
 type listAdvance struct {
 	s     *Store
+	h     *packHandles
 	tiers bool // the graph tracks tiers; otherwise every reference counts as cold
 	cur   map[[32]byte]listCount
-	add   func(sum [32]byte, n, sign int64, t tier) bool
+	add   func(sum [32]byte, n, sign int64, t tier) bool // nil: only the nodes are counted, and no leaf is read
 	pend  [listMaxLevel + 1]map[[32]byte]*listDelta
 	next  map[[32]byte]listCount // the changed nodes' counts (own 0: no longer live)
 	node  func(ref *listRef, st listState, rows []byte)
@@ -49212,12 +49225,15 @@ func (a *listAdvance) run() string {
 			}
 		}
 		a.pend[level] = nil
-		a.reads += len(cross)
-		err := a.s.listReadAll(cross, func(ref *listRef, rows []byte) bool {
+		if a.add == nil && level == 0 {
+			break // a leaf names no node
+		}
+		err := a.s.listReadAll(cross, a.h, func(ref *listRef, rows []byte) bool {
 			c, n := a.cur[ref.sum], a.next[ref.sum]
 			a.move(ref, c.state(), n.state(), rows)
 			return a.why == ""
 		})
+		a.reads += len(cross)
 		if err != nil {
 			a.why = "chunk list node"
 		}
@@ -49228,7 +49244,7 @@ func (a *listAdvance) run() string {
 // move replaces what a node counts in one state by what it counts in another.
 func (a *listAdvance) move(ref *listRef, from, to listState, rows []byte) {
 	put := func(sum [32]byte, n int64, from, to tier) bool {
-		return from == to || (from == listNone || a.add(sum, n, -1, from)) && (to == listNone || a.add(sum, n, 1, to))
+		return a.add == nil || from == to || (from == listNone || a.add(sum, n, -1, from)) && (to == listNone || a.add(sum, n, 1, to))
 	}
 	ok := put(ref.sum, int64(ref.n), from.own, to.own)
 	if ref.level == 0 {
@@ -49268,7 +49284,9 @@ func (a *listAdvance) apply(lists *map[[32]byte]listCount) {
 // every node. b.bad is set when they cannot be counted.
 func (b *graphBuilder) addLists(s *Store, node func(ref *listRef, st listState, rows []byte)) {
 	g := b.g
-	a := &listAdvance{s: s, tiers: g.tiers != nil, node: node, add: func(sum [32]byte, n, _ int64, t tier) bool {
+	h := &packHandles{}
+	defer h.close()
+	a := &listAdvance{s: s, h: h, tiers: g.tiers != nil, node: node, add: func(sum [32]byte, n, _ int64, t tier) bool {
 		p := g.chunks.slot(sum)
 		if g.chunks.cnt[p] > 0 && g.chunks.lens[p] != n || !g.chunks.add(p, 1) {
 			return false
@@ -49334,7 +49352,10 @@ func (l *listEdges) add(ref *listRef, st listState) {
 
 // listVisit visits every distinct node the lists reach, once, in the hottest state any of them asks for. A node that
 // counted already gives at least as much of is left out with all below it. It fails on the first node that cannot be used.
-func (s *Store) listVisit(lists *listEdges, counted func(*listRef) listState, node func(ref *listRef, st listState, rows []byte)) (reads int, err error) {
+func (s *Store) listVisit(lists *listEdges, h *packHandles, counted func(*listRef) listState, node func(ref *listRef, st listState, rows []byte)) (reads int, err error) {
+	if len(lists.m) == 0 {
+		return 0, nil
+	}
 	var levels [listMaxLevel + 1]listEdges
 	for _, e := range lists.m {
 		levels[e.ref.level].add(&e.ref, e.st)
@@ -49357,7 +49378,7 @@ func (s *Store) listVisit(lists *listEdges, counted func(*listRef) listState, no
 			refs = append(refs, e.ref)
 		}
 		reads += len(refs)
-		err := s.listReadAll(refs, func(ref *listRef, rows []byte) bool {
+		err := s.listReadAll(refs, h, func(ref *listRef, rows []byte) bool {
 			st := l.m[ref.sum].st
 			node(ref, st, rows)
 			for p := rows; level > 0 && len(p) > 0; p = p[listChildRow:] {
@@ -49376,7 +49397,7 @@ func (s *Store) listVisit(lists *listEdges, counted func(*listRef) listState, no
 
 // graphListSlice reads one rotation slice of the live list nodes again: each must be the node it is counted as, and all
 // it names must be counted.
-func (s *Store) graphListSlice(g *liveGraph, pass uint64) (reads int, why string) {
+func (s *Store) graphListSlice(g *liveGraph, h *packHandles, pass uint64) (reads int, why string) {
 	turn := graphTurn(len(g.lists), volAuditNodes)
 	var refs []listRef
 	for sum, c := range g.lists {
@@ -49387,7 +49408,7 @@ func (s *Store) graphListSlice(g *liveGraph, pass uint64) (reads int, why string
 	g.mu.RLock()
 	defer g.mu.RUnlock()
 	bad := false
-	err := s.listReadAll(refs, func(ref *listRef, rows []byte) bool {
+	err := s.listReadAll(refs, h, func(ref *listRef, rows []byte) bool {
 		c := g.lists[ref.sum]
 		ok := c.own > 0 && g.countsChunk(ref.sum, int64(ref.n))
 		if ref.level == 0 {
@@ -49416,7 +49437,9 @@ func (s *Store) graphListSlice(g *liveGraph, pass uint64) (reads int, why string
 
 // graphAuditLists compares the graph's list counts with a fresh count of the lists an explicit pass's scan found.
 func (s *Store) graphAuditLists(g *liveGraph, trees map[[32]byte]listRef) string {
-	a := &listAdvance{s: s, tiers: g.tiers != nil, add: func([32]byte, int64, int64, tier) bool { return true }}
+	h := &packHandles{}
+	defer h.close()
+	a := &listAdvance{s: s, h: h, tiers: g.tiers != nil}
 	a.manifests(g, trees)
 	if a.run() != "" || !maps.Equal(a.next, g.lists) {
 		return "audit: chunk lists"
@@ -50138,7 +50161,10 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 		}
 	}
 	if !expand {
-		if _, err := s.listVisit(&lists, counted, node); err != nil {
+		h := &packHandles{}
+		_, err := s.listVisit(&lists, h, counted, node)
+		h.close()
+		if err != nil {
 			return reachabilityResult{}, false
 		}
 	}
