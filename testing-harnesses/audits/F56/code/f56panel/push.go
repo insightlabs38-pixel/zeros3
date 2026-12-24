@@ -111,6 +111,10 @@ func main() {
 		fmt.Fprintln(os.Stderr, "status", c)
 		return
 	}
+	if len(os.Args) > 1 && os.Args[1] == "incpull" {
+		incpullMain(os.Args[2:])
+		return
+	}
 	if len(os.Args) > 1 && os.Args[1] == "pull" {
 		pullMain(os.Args[2:])
 		return

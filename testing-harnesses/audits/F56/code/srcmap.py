@@ -1,49 +1,42 @@
 #!/usr/bin/env python3
-"""srcmap.py FILE ORIG [--add 'HEADER_PREFIX|description']...: rewrite the "Source map" line numbers of zeros3.go.
+"""srcmap.py FILE ORIG [--add 'HEADER_PREFIX|description']...: rewrite the "Source map" of zeros3.go.
 
-ORIG is the file before the edit (git show BASE:zeros3.go): its rows name the header lines.
-
-Every existing row keeps its description and is re-pointed at the section header line it named before (found again
-by its exact text); --add inserts a row for a new section whose header line starts with HEADER_PREFIX. Rows are kept
-in file order. Run harness/toc_check afterwards.
+ORIG is the file before the edit (git show BASE:zeros3.go), whose map is correct: every row of ORIG's map is
+re-pointed at the header line it named in ORIG (found again in FILE by its exact text), and --add inserts a row
+for a new section whose header line starts with HEADER_PREFIX. FILE's own map block is replaced. Run
+harness/toc_check afterwards.
 """
 import re, sys
 
 path, orig = sys.argv[1], sys.argv[2]
 adds = [a.split("|", 1) for a in sys.argv[4::2]] if len(sys.argv) > 3 else []
+row = re.compile(r"^//\s+(\d+)\s+(\S.*\S|\S)\s*$")
+
+
+def block(L):
+    s = next(i for i, l in enumerate(L) if re.match(r"^//\s*Source map\s*$", l))
+    i = s
+    while not row.match(L[i]):
+        i += 1
+    j = i
+    while row.match(L[j]):
+        j += 1
+    return i, j
+
+
 olines = open(orig).read().split("\n")
 lines = open(path).read().split("\n")
-row = re.compile(r"^//\s+(\d+)\s+(\S.*\S|\S)\s*$")
-start = next(i for i, l in enumerate(lines) if re.match(r"^//\s*Source map\s*$", l))
-rows, i = [], start + 1
-first = None
-while True:
-    l = lines[i]
-    m = row.match(l)
-    if m:
-        if first is None:
-            first = i
-        rows.append((int(m.group(1)), m.group(2)))
-    elif first is not None and re.match(r"^//\s*=+\s*$", l):
-        end = i
-        break
-    i += 1
-last = first + len(rows)
-# header text of every row (row 1 anchors the package doc: keep its number)
+oi, oj = block(olines)
+rows = [(int(row.match(l).group(1)), row.match(l).group(2)) for l in olines[oi:oj]]
 heads = [None] + [olines[n - 1] for n, _ in rows[1:]]
-assert all(h.startswith("// ") for h in heads[1:]), [h for h in heads[1:] if not h.startswith("// ")]
+assert all(h.startswith("// ") for h in heads[1:])
 entries = [(heads[k], rows[k][1]) for k in range(len(rows))]
 for prefix, desc in adds:
     h = next(l for l in lines if l.startswith(prefix))
     entries.append((h, desc))
-body = lines[:first] + ["ROW"] * len(entries) + lines[last:]
-pos = []
-for h, desc in entries:
-    if h is None:
-        pos.append((rows[0][0], desc))
-    else:
-        pos.append((body.index(h) + 1, desc))
-pos = [pos[0]] + sorted(pos[1:])
-out = lines[:first] + ["//   %6d    %s" % (n, d) for n, d in pos] + lines[last:]
+ni, nj = block(lines)
+body = lines[:ni] + ["ROW"] * len(entries) + lines[nj:]
+pos = [(rows[0][0], entries[0][1])] + sorted((body.index(h) + 1, d) for h, d in entries[1:])
+out = lines[:ni] + ["//   %6d    %s" % (n, d) for n, d in pos] + lines[nj:]
 open(path, "w").write("\n".join(out))
 print("rows", len(pos), "added", len(adds))
