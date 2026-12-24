@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # mutants.sh: plants one defect at a time in a copy of the tree; DF165's tests must fail on each.
 R=$(cd "$(dirname "$0")/../../../.." && pwd); M=$(mktemp -d); cp $R/*.go $R/go.mod $M/; cp -r $R/testdata $M/; cd $M; cp zeros3.go ok.txt
-m() { cp ok.txt zeros3.go; python3 -I - "$2" "$3" <<'P' || { echo "$1: NOT PLANTED"; return; }
+m() { [[ "$1" =~ ${ONLY:-.} ]] || return 0; cp ok.txt zeros3.go; python3 -I - "$2" "$3" <<'P' || { echo "$1: NOT PLANTED"; return; }
 import sys
 s=open('zeros3.go').read(); o,n=sys.argv[1:]
 if s.count(o)!=1: print(s.count(o)); sys.exit(1)
@@ -22,4 +22,7 @@ m "records of a rewrite forgotten" 'rs.carryHeat(remoteSidecar{Key: key' '(&remo
 m "retired pages kept" 'rs.disk.forgetRange(rs.sideDiskID(b.side), (' '(*remoteDiskCache)(nil).forgetRange(rs.sideDiskID(b.side), ('
 m "lost space not reclaimed" '	c.reclaim()
 ' ''
+m "slot freed while written" 'if e.mask == 0 && e.busy == 0 {
+		delete(c.at, e.remoteDiskKey)' 'if e.mask == 0 {
+		delete(c.at, e.remoteDiskKey)'
 cd /; rm -rf $M

@@ -1,0 +1,64 @@
+Engine zeros3.go cfb8727c024f5caccbb971e0d78d162beb94dc37, tests zeros3_df165_test.go 4586b9561b6dc44936e6671ec9ed15ea0b74b984. code/t.sh; retire = ZEROS3_G1_RETIRE_ALL=1.
+== own: exit 0, 8 pass, 0 fail, 0 skip, 2 s, data races 0
+PASS: TestDF165KeepsWhatCostsMost (0.32s) PASS: TestDF165DamageReadsAsMiss (0.97s) PASS: TestDF165SecondOpenerReadsOnly (0.02s) PASS: 
+TestDF165FirstReadersShareOneClient (0.01s) PASS: TestDF165HeatFollowsRewrite (0.47s) PASS: TestDF165OpenCases (0.02s) PASS: TestDF165Concurrent (0.16s) PASS: 
+FuzzDF165Index (0.01s) 
+== near: exit 1, 37 pass, 1 fail, 0 skip, 67 s, data races 0
+PASS: TestDF118RetireGraceFromRetirement (6.36s) PASS: TestDF118EconomicCleaner (2.24s) PASS: TestDF118OnlineBundleHold (0.18s) PASS: 
+TestDF22RemoteOffloadReadRecallCollect (0.82s) PASS: TestDF22RemoteRetireThroughGC (0.38s) PASS: TestDF23RemoteSpanRaw (0.33s) PASS: TestDF23RemoteSpanFaults 
+(0.24s) PASS: TestDF23RemoteSpanBlocked (0.54s) PASS: TestDF23DiskCacheRestart (0.27s) PASS: TestDF23DiskCacheCorruption (0.31s) PASS: 
+TestDF23DiskCacheEviction (0.28s) PASS: TestDF23DiskCacheTorn (0.30s) PASS: TestDF31SharedOpenerDefersStubs (0.22s) PASS: TestDF31OffloadCuts (1.45s) PASS: 
+TestDF31RemoteCompaction (0.92s) PASS: TestDF38OnlineMaintenanceCollect (0.50s) PASS: TestDF55DeepVerifyIndependentOfRemoteCache (0.34s) PASS: 
+TestDF55DeepVerifyPayloadIndependentOfRemoteCache (0.33s) PASS: TestDF55DeepVerifyPayloadColdControl (0.35s) PASS: TestDF55DeepVerifySeedsDiskCache (0.29s) 
+PASS: TestDF55DeepVerifyWarmMemoryCache (0.35s) PASS: TestDF55DeepVerifyFewGetsAndExact (1.93s) PASS: TestDF55DeepVerifyFaults (39.19s) PASS: 
+TestDF72IncompressibleSampledOnce (0.05s) PASS: TestDF80ScanPipelineExactBounded (1.44s) PASS: TestDF80RecallConcurrentAndSpace (3.00s) PASS: 
+TestDF80DemandSlots (0.27s) FAIL: TestDF80Readahead (2.22s) PASS: TestDF80DiskCacheBoundConcurrentPuts (0.01s) PASS: TestDF88CloseDrainsFillInFlight (0.06s) 
+PASS: TestDF88CloseAdmissionInProgress (0.05s) PASS: TestDF88CloseBoundsFailedRemote (0.21s) PASS: TestDF88CloseAfterShortResponses (0.49s) PASS: 
+TestDF88SettleAndCloseConcurrent (0.02s) PASS: TestDF88WarmRestartAfterReadahead (0.02s) PASS: TestDF98CloseDuringHedge (0.06s) PASS: 
+TestF12CloseReleasesRemoteClient (0.90s) PASS: TestF12RemoteDiskCacheHandleBound (0.10s) 
+--- FAIL: TestDF80Readahead (2.22s)
+    --- PASS: TestDF80Readahead/sequential (0.43s)
+    --- FAIL: TestDF80Readahead/random (0.24s)
+    --- PASS: TestDF80Readahead/deep-verify-small-cache (1.12s)
+    --- PASS: TestDF80Readahead/corrupt-window (0.43s)
+=== RUN   TestDF80DiskCacheBoundConcurrentPuts
+--- PASS: TestDF80DiskCacheBoundConcurrentPuts (0.01s)
+=== RUN   TestDF88CloseDrainsFillInFlight
+--- PASS: TestDF88CloseDrainsFillInFlight (0.06s)
+== retire-own: exit 0, 8 pass, 0 fail, 0 skip, 2 s, data races 0
+PASS: TestDF165KeepsWhatCostsMost (0.30s) PASS: TestDF165DamageReadsAsMiss (0.83s) PASS: TestDF165SecondOpenerReadsOnly (0.02s) PASS: 
+TestDF165FirstReadersShareOneClient (0.01s) PASS: TestDF165HeatFollowsRewrite (0.48s) PASS: TestDF165OpenCases (0.02s) PASS: TestDF165Concurrent (0.13s) PASS: 
+FuzzDF165Index (0.01s) 
+== retire-near: exit 0, 38 pass, 0 fail, 0 skip, 215 s, data races 0
+PASS: TestDF118RetireGraceFromRetirement (7.67s) PASS: TestDF118EconomicCleaner (2.13s) PASS: TestDF118OnlineBundleHold (0.17s) PASS: 
+TestDF22RemoteOffloadReadRecallCollect (4.06s) PASS: TestDF22RemoteRetireThroughGC (2.03s) PASS: TestDF23RemoteSpanRaw (0.28s) PASS: TestDF23RemoteSpanFaults 
+(0.22s) PASS: TestDF23RemoteSpanBlocked (0.56s) PASS: TestDF23DiskCacheRestart (1.66s) PASS: TestDF23DiskCacheCorruption (0.31s) PASS: 
+TestDF23DiskCacheEviction (0.29s) PASS: TestDF23DiskCacheTorn (1.61s) PASS: TestDF31SharedOpenerDefersStubs (0.20s) PASS: TestDF31OffloadCuts (1.19s) PASS: 
+TestDF31RemoteCompaction (0.86s) PASS: TestDF38OnlineMaintenanceCollect (0.51s) PASS: TestDF55DeepVerifyIndependentOfRemoteCache (2.22s) PASS: 
+TestDF55DeepVerifyPayloadIndependentOfRemoteCache (0.34s) PASS: TestDF55DeepVerifyPayloadColdControl (0.34s) PASS: TestDF55DeepVerifySeedsDiskCache (1.61s) 
+PASS: TestDF55DeepVerifyWarmMemoryCache (0.35s) PASS: TestDF55DeepVerifyFewGetsAndExact (12.07s) PASS: TestDF55DeepVerifyFaults (133.45s) PASS: 
+TestDF72IncompressibleSampledOnce (0.05s) PASS: TestDF80ScanPipelineExactBounded (5.57s) PASS: TestDF80RecallConcurrentAndSpace (16.25s) PASS: 
+TestDF80DemandSlots (1.31s) PASS: TestDF80Readahead (12.23s) PASS: TestDF80DiskCacheBoundConcurrentPuts (0.01s) PASS: TestDF88CloseDrainsFillInFlight (0.06s) 
+PASS: TestDF88CloseAdmissionInProgress (0.05s) PASS: TestDF88CloseBoundsFailedRemote (0.21s) PASS: TestDF88CloseAfterShortResponses (0.65s) PASS: 
+TestDF88SettleAndCloseConcurrent (0.02s) PASS: TestDF88WarmRestartAfterReadahead (0.02s) PASS: TestDF98CloseDuringHedge (0.06s) PASS: 
+TestF12CloseReleasesRemoteClient (4.32s) PASS: TestF12RemoteDiskCacheHandleBound (0.07s) 
+== race: exit 0, 14 pass, 0 fail, 0 skip, 18 s, data races 0
+PASS: TestDF165KeepsWhatCostsMost (4.72s) PASS: TestDF165DamageReadsAsMiss (4.77s) PASS: TestDF165SecondOpenerReadsOnly (0.19s) PASS: 
+TestDF165FirstReadersShareOneClient (0.02s) PASS: TestDF165HeatFollowsRewrite (2.96s) PASS: TestDF165OpenCases (0.30s) PASS: TestDF165Concurrent (1.09s) PASS: 
+TestDF80DiskCacheBoundConcurrentPuts (0.16s) PASS: TestDF88CloseDrainsFillInFlight (0.11s) PASS: TestDF88CloseAdmissionInProgress (0.08s) PASS: 
+TestDF88CloseBoundsFailedRemote (0.26s) PASS: TestDF88CloseAfterShortResponses (0.56s) PASS: TestF12RemoteDiskCacheHandleBound (0.49s) PASS: FuzzDF165Index 
+(0.05s) 
+
+== after that run only TestDF165HeatFollowsRewrite changed (remoteGrace 1 h instead of 0; test file a4c0226dd7150ffdee909e8ec419609144d6ccc3): both modes again, normal then retire
+--- PASS: TestDF165KeepsWhatCostsMost (0.32s) --- PASS: TestDF165DamageReadsAsMiss (0.89s) --- PASS: TestDF165SecondOpenerReadsOnly (0.02s) --- PASS: TestDF165FirstReadersShareOneClient (0.01s) --- PASS: TestDF165HeatFollowsRewrite (0.52s) --- PASS: TestDF165OpenCases (0.03s) --- PASS: TestDF165Concurrent (0.19s) --- PASS: FuzzDF165Index (0.01s) PASS 
+--- PASS: TestDF165KeepsWhatCostsMost (0.33s) --- PASS: TestDF165DamageReadsAsMiss (0.93s) --- PASS: TestDF165SecondOpenerReadsOnly (0.02s) --- PASS: TestDF165FirstReadersShareOneClient (0.01s) --- PASS: TestDF165HeatFollowsRewrite (0.49s) --- PASS: TestDF165OpenCases (0.03s) --- PASS: TestDF165Concurrent (0.15s) --- PASS: FuzzDF165Index (0.01s) PASS 
+
+== TestDF80Readahead/random, normal mode: a failure of the pin, unchanged here ("1 read-ahead windows for random reads"; the disk cache is off in it)
+alone, 60 runs each: pin 0 pass 60 fail, this engine 0 pass 60 fail. The whole test on the pin, 3 runs: 3 fail, only in this case. It passes in retire mode.
+== low disk, on a 64 MB tmpfs (ZEROS3_DF26_FULL)
+=== RUN   TestDF26RemoteLowDisk
+    zeros3_df26_linux_test.go:24: DF26_RECEIPT {"floor":4194304,"free_start":66985984,"kind":"remote_low_disk","offloaded_packs":6,"pressure_disk_skips":444,"pressure_disk_writes":0,"pressure_gets":18,"recalled":5,"recalled_before_refusal":1}
+--- PASS: TestDF26RemoteLowDisk (0.33s)
+PASS
+
+== fuzz: FuzzDF165Index 20 s, 6574 executions, no failure (before the admission rule counted whole extents; the index code is the same)

@@ -246,7 +246,7 @@ func TestDF165HeatFollowsRewrite(t *testing.T) {
 	r := newDF22Remote(t)
 	remoteDiskCacheBytes = 64 << 20 // newDF22Remote restores it
 	oldGrace, oldHold := remoteGrace, remoteBundleHold
-	remoteGrace, remoteBundleHold = 0, 0
+	remoteGrace, remoteBundleHold = time.Hour, 0 // no collection: the retirement itself must free the pages
 	t.Cleanup(func() { remoteGrace, remoteBundleHold = oldGrace, oldHold })
 	dir, bodies := df118PairStore(t, 4, 0.25)
 	df22Init(t, dir, r, "df165/heat")

@@ -34,7 +34,7 @@ popular release changes). The estimate of the link hardly matters (8 to 500 page
 - Hot small reads: GETs 0.77-0.92, mean latency 5.0 to 4.6, 4.1 to 3.6, 4.9 to 4.3 and 3.7 to 3.1 ms. Beside scans 0.82-0.91. Where all fits: level.
 - **After a rewrite** (every other release deleted, DF118's cost rule at standard prices, 64 MiB cache, restart; raw/holdout-life.txt): the same reads cost 7 GETs
   instead of 890, and 2 instead of 438. With the default fixed rule little is rewritten: 0 against 1, and 2 against 46.
-- The cache itself at 1 GiB (raw/micro.txt): put 8 against 20 us, get level (8 readers 5-12% fewer per second in the first run), 2.0 against 2.4 MB of heap; opening takes
+- The cache itself at 1 GiB (raw/micro.txt): put 8 against 20 us, get level (8 readers 2-9% fewer per second), 2.0 against 2.4 MB of heap; opening takes
   4-5 ms and closing 5-6 (pin: 0.1 and 0).
 
 **Missed:** the plan expected a GET mean below 0.9; it is 0.94 and 0.91. The development gain in loops (0.4) did not show, as the held-out loop fits the cache.
@@ -55,4 +55,6 @@ to 20.6 ms). First-read times after a restart are single samples and say nothing
 - **To regenerate** (not run here): source map, `rgProducerSource`/`rgProducerSums`. Costs of the 8 new names: raw/tests.txt.
 - Changed fixtures: TestDF23DiskCache{Corruption,Torn}, TestDF80DiskCacheBound, TestDF88 (two helpers), TestF12RemoteDiskCache follow the new files; their assertions stay, and DF80's
   also checks allocated bytes now.
-- **Tests:** raw/tests.txt (both modes, race), raw/defects.txt (planted defects). Reproduce: code/fetch165.py, code/build165.sh PIN, code/holdout.sh, code/score.py.
+- **Known failure of the pin, not fixed here:** `TestDF80Readahead/random` fails in normal mode on the pin and on this engine alike (60 of 60 runs each; one read-ahead
+  window for random reads). It passes in retire mode. Read-ahead is DF164's domain; expect it if the gate runs that test natively.
+- **Tests:** raw/tests.txt: focused, both modes 0 failures but that one; race clean. raw/defects.txt: 9 of 11 planted defects caught, the other two change nothing. Reproduce: code/fetch165.py, code/build165.sh PIN, code/holdout.sh, code/score.py.
