@@ -270,8 +270,10 @@ func TestDF175GoCommand(t *testing.T) {
 		}
 		return string(out)
 	}
+	self, err := os.Executable()
+	mustOK(t, err)
 	prog := func(dir string) []string {
-		return []string{"GOCACHE=" + t.TempDir(), "GOCACHEPROG=" + os.Args[0] + " -test.run=^TestDF175HelperProcess$", "DF175_HELPER=" + strings.Join([]string{peer.Endpoint, tree, dir, peer.Creds.AccessKeyID, peer.Creds.SecretAccessKey, peer.Region}, " ")}
+		return []string{"GOCACHE=" + t.TempDir(), "GOCACHEPROG=" + self + " -test.run=^TestDF175HelperProcess$", "DF175_HELPER=" + strings.Join([]string{peer.Endpoint, tree, dir, peer.Creds.AccessKeyID, peer.Creds.SecretAccessKey, peer.Region}, " ")}
 	}
 	if out := build(prog(t.TempDir())...); strings.Count(out, "/compile ") != 2 {
 		t.Fatalf("first build:\n%s", out)

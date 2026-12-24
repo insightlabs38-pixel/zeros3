@@ -4,8 +4,8 @@ src=open(R+'/zeros3.go').read()
 M={
  'output not compared with its ID at the commit':('	if [32]byte(sum.Sum(nil)) != o.id {\n		return nil, bad','	if false {\n		return nil, bad'),
  'inline output not compared':('		if sha256.Sum256(o.data) != o.id {\n			return nil, bad','		if false {\n			return nil, bad'),
- 'action offered without its output':('return out, at, ok && have && a == id && o.size == size','return out, at, ok'),
- 'earlier result replaces a later one':('(out == o.id || at >= a.time)','(out == o.id)'),
+ 'action offered without its output':('return out, at, ok && have && a == id && o.size == size','return out, at, ok && (true || have && a == id && o.size == size)'),
+ 'earlier result replaces a later one':('(out == o.id || at >= a.time)','(out == o.id || at < 0)'),
  'trim ignores outputs still in use':('if !keepOut[id] && b.outputs[id].used < cutoff','if b.outputs[id].used < cutoff'),
  'trim ignores actions of this build':('		if keepAct[id] {\n			continue','		if false {\n			continue'),
  'time of use not kept':('now.Unix()-f.used < int64(buildTouchEvery/time.Second)','true'),
@@ -33,7 +33,7 @@ def one(i,name):
         r=subprocess.run(['timeout','60','./t','-test.run','TestDF175','-test.failfast'],cwd=d,capture_output=True,text=True,env={**os.environ,'ZEROS3_G1_RETIRE_ALL':env})
         if r.returncode:
             out=[l for l in r.stdout.splitlines() if l.startswith('--- FAIL') or 'panic:' in l][:1] or ['timeout']; break
-    shutil.rmtree(d); return f'{name}: '+('caught '+out[0] if out else 'NOT CAUGHT')
+    shutil.rmtree(d,ignore_errors=True); return f'{name}: '+('caught '+out[0] if out else 'NOT CAUGHT')
 from concurrent.futures import ThreadPoolExecutor
-with ThreadPoolExecutor(3) as p:
+with ThreadPoolExecutor(2) as p:
     for r in p.map(lambda x: one(*x), enumerate(M)): print(r,flush=True)
