@@ -22,8 +22,9 @@ reads of csv cost up to twice the pin's CPU. Two interleaved runs per arm (pin n
 
 # Second held-out set, written 2026-12-24T17:20:51Z before its fetch
 
-The first set (blob 28bb6431's) read back exactly but maintenance took 16% more CPU on csv and 47% on ver: tables were coded in full before they lost to
-the static block. The candidate now estimates first (zeros3.go blob 350865d46d04b5ca2ec2b8a9b619af41731e36ef); no stored record of the first set changed. It is
+The first set (commit 28bb6431) read back exactly but maintenance took 16% more CPU on csv and 47% on ver: tables were coded in full before they lost to
+the static block. The candidate now estimates first (zeros3.go blob 350865d46d04b5ca2ec2b8a9b619af41731e36ef). Of the first set's 781 records 5 changed, all of csv (+0.5%
+of its bytes; an earlier version of this line, committed before the comparison had ended, said none). It is
 development data for CPU from here on. The coder does not change after this.
 
 - csv2: UCI 851 Steel_industry_data.csv; UCI 2 adult.data; Divvy 202401 trips; USGS all_month.csv earthquakes; NOAA GSOD 2019/72565003017.csv; UCI 501 one Beijing
