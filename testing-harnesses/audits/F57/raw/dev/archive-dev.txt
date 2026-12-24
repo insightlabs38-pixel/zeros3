@@ -1,0 +1,7 @@
+# DF158 archive of each saved dev store (TestF57Archive: one snapshot of bucket b, `archive -all`, lzma), pin build.
+# store       archive bytes   pack bytes   archive/packs   snapshot entries   create CPU s   wall s
+libuv-k0      6558720         6233699      1.05            17826              29.06          13.48
+libuv-k5      2253312         2039152      1.10            2352               8.57           4.83
+redis-k0      22725632        17043315     1.33            53347              104.53         41.87
+redis-k5      12025344        8305708      1.45            9113               59.84          23.37
+# The four ran while the held-out zstd lifecycles ran: CPU and wall here are not clean timings (bytes are).

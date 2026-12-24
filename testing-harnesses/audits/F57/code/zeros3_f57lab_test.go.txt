@@ -380,3 +380,33 @@ func TestF57Compare(t *testing.T) {
 	}
 	_ = bytes.Equal
 }
+
+// TestF57Archive: the managed-archive alternative. LAB_STORE (a copy) gets one snapshot of bucket b, then a DF158 archive
+// of every snapshot goes to LAB_ARCHIVE; its size is printed beside the store's pack bytes.
+func TestF57Archive(t *testing.T) {
+	root := os.Getenv("LAB_STORE")
+	if root == "" {
+		t.Skip("LAB_STORE")
+	}
+	log.SetOutput(io.Discard)
+	s, err := openStoreWith(root, true, true, false)
+	mustOK(t, err)
+	ents, err := s.captureSnapshotEntries("b", "")
+	mustOK(t, err)
+	mustOK(t, s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), CreatedAt: time.Now().UTC(), SourceBucket: "b", Entries: ents}))
+	var packs int64
+	st := s.packSnap()
+	for i, p := range st.packs {
+		if !p.open && !st.isGone(uint32(i)) {
+			packs += p.size
+		}
+	}
+	mustOK(t, s.Close())
+	c0, t0 := labCPU(), time.Now()
+	ast, err := createArchive(root, nil, nil, true, nil, nil, os.Getenv("LAB_ARCHIVE"), archiveCodecs["lzma"])
+	mustOK(t, err)
+	fi, err := os.Stat(os.Getenv("LAB_ARCHIVE"))
+	mustOK(t, err)
+	b, _ := json.Marshal(ast)
+	fmt.Printf("ARCHIVE bytes %d packs %d entries %d cpu %.2f wall %.2f stats %s\n", fi.Size(), packs, len(ents), labCPU()-c0, time.Since(t0).Seconds(), b)
+}
