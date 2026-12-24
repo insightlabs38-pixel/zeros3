@@ -1,0 +1,964 @@
+From 51fbdfcaa5c835a81e6a5befba29953055d61f8f Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Thu, 24 Dec 2026 10:53:37 +0000
+Subject: [PATCH 1/3] Report every owner's live roots in one scan (stats
+ -by-owner)
+
+An owner is a bucket, or the buckets an -owners file groups. One reachability scan
+reports, per owner, the chunks and manifests its current objects, history, snapshots
+and open uploads reach: standalone (as if alone), exclusive (what retiring it frees)
+and amortized (shared content split equally; columns sum to the live totals), in chunk
+bytes, stored record bytes and split pack overhead. Per-bucket stats count only
+current objects. No stored format change; a damaged store is refused.
+---
+ zeros3.go                 | 481 ++++++++++++++++++++++++++++++++++++++
+ zeros3_f51_owners_test.go | 415 ++++++++++++++++++++++++++++++++
+ 2 files changed, 896 insertions(+)
+ create mode 100644 zeros3_f51_owners_test.go
+
+diff --git a/zeros3.go b/zeros3.go
+index ca04c184d..b1f3cc68f 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -49138,6 +49138,9 @@ type reachOpts struct {
+ 	// fullSnapshots decodes every snapshot in full for its roots instead of taking them from the validated
+ 	// root tables of scanSnapshotRoots (DF93, DF104): the independent oracle of the tests.
+ 	fullSnapshots bool
++	// owned (F51 owner accounting) hears about every sound manifest root once, before its chunks reach obs:
++	// the root's category, bucket and key, its manifest (UUID and the digest the root names) and logical length.
++	owned func(scope rootScope, bucket, key, uuid string, man [32]byte, total int64)
+ }
+ 
+ // maintMark is the root set of an online pass (section 13d2).
+@@ -49508,6 +49511,9 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
+ 					break
+ 				}
+ 				o.memo.keep(st.sha, v, &res)
++				if o.owned != nil {
++					o.owned(st.scope, st.bucket, st.key, st.uuid, st.sha, v.total)
++				}
+ 				if o.cur != nil && st.scope == scopeCurrent {
+ 					o.cur(st.bucket, st.key, st.size, v, "")
+ 				}
+@@ -50508,6 +50514,427 @@ func (s *Store) computeStats(sel statsScope) (StatsResult, error) {
+ 	return res, nil
+ }
+ 
++// =============================================================================
++// 12c. Owner accounting (F51): what each owner's roots retain, standalone,
++// exclusive and shared, in one scan
++//
++// An owner is a set of buckets (by default each bucket is its own owner). Its
++// roots are every live root category the collector honours: current objects,
++// retained history, snapshots of its buckets and active multipart parts; the
++// volume and file-tree roots are one further owner, "~volumes". Per owner:
++//
++//   - standalone: the distinct chunks (and manifests) its roots reach, counted
++//     as if no other owner existed. It depends on the owner's own content only,
++//     so it neither changes when another owner writes or deletes nor reveals
++//     anything about other owners; a bundle of the owner's roots carries it.
++//   - exclusive: the part of standalone that no other owner reaches. Retiring
++//     the owner (deleting its keys and buckets, pruning its history, deleting
++//     its snapshots, aborting its uploads) and collecting frees exactly these
++//     chunks and manifests.
++//   - amortized: every live chunk and manifest split equally among the owners
++//     that reach it (the Shapley value of the union-size cost game); summed
++//     over owners it is exactly the store's live total.
++//
++// Chunk bytes are logical chunk lengths; stored bytes are the bytes the chunk
++// occupies where its primary copy is (a pack record with its index entry, or a
++// loose file). Pack headers, dictionaries, dead records, the journal and
++// namespace generations, and authority record files are store overhead and are
++// reported, not attributed. Like stats, everything is an exact scan.
++// =============================================================================
++
++// ownerMap names the owner of each bucket; buckets it does not name are their
++// own owners.
++type ownerMap map[string]string
++
++// parseOwnerMap reads {"owner": ["bucket", ...], ...}. A bucket may have one owner.
++func parseOwnerMap(data []byte) (ownerMap, error) {
++	var raw map[string][]string
++	if err := json.Unmarshal(data, &raw); err != nil {
++		return nil, fmt.Errorf("owner map: %w", err)
++	}
++	m := ownerMap{}
++	for owner, buckets := range raw {
++		if owner == "" || owner == volTierBucket {
++			return nil, fmt.Errorf("owner map: invalid owner name %q", owner)
++		}
++		for _, b := range buckets {
++			if prev, dup := m[b]; dup {
++				return nil, fmt.Errorf("owner map: bucket %q has two owners, %q and %q", b, prev, owner)
++			}
++			m[b] = owner
++		}
++	}
++	return m, nil
++}
++
++func (m ownerMap) of(bucket string) string {
++	if o, ok := m[bucket]; ok {
++		return o
++	}
++	return bucket
++}
++
++// OwnerUsage is one owner's row.
++type OwnerUsage struct {
++	Owner   string   `json:"owner"`
++	Buckets []string `json:"buckets"`
++
++	CurrentObjects        int64 `json:"current_objects"`
++	HistoricalVersions    int64 `json:"historical_versions"`
++	SnapshotEntries       int64 `json:"snapshot_entries"`
++	MultipartParts        int64 `json:"multipart_parts"`
++	LogicalCurrentBytes   int64 `json:"logical_current_bytes"`
++	LogicalHistoryBytes   int64 `json:"logical_history_bytes"`
++	LogicalSnapshotBytes  int64 `json:"logical_snapshot_bytes"`
++	LogicalMultipartBytes int64 `json:"logical_multipart_bytes"`
++
++	StandaloneChunks      int64 `json:"standalone_chunks"`
++	StandaloneChunkBytes  int64 `json:"standalone_chunk_bytes"`
++	StandaloneStoredBytes int64 `json:"standalone_stored_bytes"`
++	ExclusiveChunks       int64 `json:"exclusive_chunks"`
++	ExclusiveChunkBytes   int64 `json:"exclusive_chunk_bytes"`
++	ExclusiveStoredBytes  int64 `json:"exclusive_stored_bytes"`
++	SharedChunkBytes      int64 `json:"shared_chunk_bytes"`
++	AmortizedChunkBytes   int64 `json:"amortized_chunk_bytes"`
++	AmortizedStoredBytes  int64 `json:"amortized_stored_bytes"`
++
++	StandaloneManifests           int64 `json:"standalone_manifests"`
++	StandaloneManifestStoredBytes int64 `json:"standalone_manifest_stored_bytes"`
++	ExclusiveManifestStoredBytes  int64 `json:"exclusive_manifest_stored_bytes"`
++	AmortizedManifestStoredBytes  int64 `json:"amortized_manifest_stored_bytes"`
++	// AmortizedPackOverheadBytes: what each sealed pack holds beyond its records (header, index
++	// entries, the dictionaries and constructed references its records are coded against), split
++	// by the logical bytes each owner's amortized share keeps live in that pack.
++	AmortizedPackOverheadBytes int64 `json:"amortized_pack_overhead_bytes"`
++}
++
++// OwnerUsageResult is a whole-store owner report. The attributed totals equal
++// the sums of the owners' amortized columns.
++type OwnerUsageResult struct {
++	Owners []OwnerUsage `json:"owners"`
++
++	LiveChunks              int64 `json:"live_chunks"`
++	LiveChunkBytes          int64 `json:"live_chunk_bytes"`
++	LiveStoredChunkBytes    int64 `json:"live_stored_chunk_bytes"`
++	LiveManifests           int64 `json:"live_manifests"`
++	LiveManifestStoredBytes int64 `json:"live_manifest_stored_bytes"`
++	SharedChunks            int64 `json:"shared_chunks"`
++	SharedChunkBytes        int64 `json:"shared_chunk_bytes"`
++	// StandaloneChunkBytesSum is what the owners would hold in separate stores:
++	// the sum of their standalone columns. Its excess over LiveChunkBytes is
++	// what sharing one store saves.
++	StandaloneChunkBytesSum  int64 `json:"standalone_chunk_bytes_sum"`
++	StandaloneStoredBytesSum int64 `json:"standalone_stored_bytes_sum"`
++
++	// PackOverheadBytes is the sum of the owners' pack overhead columns. DeadRecordBytes are the
++	// records (with index entries) of sealed packs that nothing reaches: repack reclaims them.
++	PackOverheadBytes int64 `json:"pack_overhead_bytes"`
++	DeadRecordBytes   int64 `json:"dead_record_bytes"`
++
++	// Store overhead, measured, not attributed to owners.
++	ChunkStoreFileBytes         int64 `json:"chunk_store_file_bytes"`
++	UnattributedChunkStoreBytes int64 `json:"unattributed_chunk_store_bytes"`
++	JournalFileBytes            int64 `json:"journal_file_bytes"`
++	AuthorityRecordFileBytes    int64 `json:"authority_record_file_bytes"`
++	ActualStoreFileBytes        int64 `json:"actual_store_file_bytes"`
++}
++
++// ownerSets records which owners reach each digest: one owner inline, more in
++// an overflow list (most content has one owner).
++type ownerSets struct {
++	tbl   *digestTable
++	first []int32
++	more  map[int32][]int32
++}
++
++func newOwnerSets(hint int) *ownerSets {
++	return &ownerSets{tbl: newDigestTable(hint), more: map[int32][]int32{}}
++}
++
++func (o *ownerSets) add(sum [32]byte, length int64, owner int32) {
++	p, isNew := o.tbl.add(sum, length)
++	if isNew {
++		o.first = append(o.first, owner)
++		return
++	}
++	if o.first[p] == owner {
++		return
++	}
++	l := o.more[int32(p)]
++	if !slices.Contains(l, owner) {
++		o.more[int32(p)] = append(l, owner)
++	}
++}
++
++// owners appends digest p's owners, the inline one first.
++func (o *ownerSets) owners(dst []int32, p int) []int32 {
++	return append(append(dst, o.first[p]), o.more[int32(p)]...)
++}
++
++// computeOwnerUsage scans the store once and reports every owner.
++func (s *Store) computeOwnerUsage(om ownerMap) (OwnerUsageResult, error) {
++	idx := map[string]int32{}
++	var names []string
++	bucketsOf := map[int32]map[string]bool{}
++	ownerOf := func(bucket string) int32 {
++		name := om.of(bucket)
++		i, ok := idx[name]
++		if !ok {
++			i = int32(len(names))
++			idx[name] = i
++			names = append(names, name)
++			bucketsOf[i] = map[string]bool{}
++		}
++		if bucket != volTierBucket {
++			bucketsOf[i][bucket] = true
++		}
++		return i
++	}
++	for _, b := range s.bucketNames() {
++		ownerOf(b)
++	}
++	var us []OwnerUsage
++	grow := func(i int32) *OwnerUsage {
++		for int(i) >= len(us) {
++			us = append(us, OwnerUsage{})
++		}
++		return &us[i]
++	}
++	chunks := newOwnerSets(1024)
++	mans := newOwnerSets(256)
++	manUUID := map[[32]byte]string{}
++	obs := func(scope rootScope, bucket, key string, refs []chunkRef) {
++		o := ownerOf(bucket)
++		grow(o)
++		var mp int64
++		for _, c := range refs {
++			sum, err := decodeHexSHA256(c.SHA256)
++			if err != nil {
++				continue
++			}
++			chunks.add(sum, c.Length, o)
++			mp += c.Length
++		}
++		if scope == scopeMultipart {
++			u := grow(o)
++			u.MultipartParts++
++			u.LogicalMultipartBytes += mp
++		}
++	}
++	owned := func(scope rootScope, bucket, key, uuid string, man [32]byte, total int64) {
++		o := ownerOf(bucket)
++		u := grow(o)
++		switch scope {
++		case scopeCurrent:
++			u.CurrentObjects++
++			u.LogicalCurrentBytes += total
++		case scopeHistory:
++			u.HistoricalVersions++
++			u.LogicalHistoryBytes += total
++		case scopeSnapshot:
++			u.SnapshotEntries++
++			u.LogicalSnapshotBytes += total
++		}
++		mans.add(man, 0, o)
++		manUUID[man] = uuid
++	}
++	rr, err := s.reachabilityScanOpts(reachOpts{obs: obs, owned: owned})
++	if err != nil {
++		return OwnerUsageResult{}, fmt.Errorf("owner usage: %w", err)
++	}
++	if !rr.OK() {
++		// Accounting over a damaged store would understate what owners hold.
++		return OwnerUsageResult{}, fmt.Errorf("owner usage: the store has %d integrity issues (run verify)", len(rr.Issues))
++	}
++	grow(int32(len(names) - 1))
++
++	// Owners in name order; amortization remainders go to the first owners of a
++	// digest in that order, so the columns sum exactly.
++	order := make([]int32, len(names))
++	for i := range order {
++		order[i] = int32(i)
++	}
++	slices.SortFunc(order, func(a, b int32) int { return cmp.Compare(names[a], names[b]) })
++	rank := make([]int32, len(names))
++	for r, i := range order {
++		rank[i] = int32(r)
++	}
++
++	pst := s.packSnap()
++	// storedOf: the bytes of the primary copy (record and header) and its pack (-1: a loose file).
++	storedOf := func(sum [32]byte, loose func() string) (int64, int32) {
++		if loc, ok := pst.lookup(sum); ok {
++			return int64(loc.stored) + pst.locEntry(sum, loc).recHdr(), loc.pack
++		}
++		if fi, err := os.Stat(loose()); err == nil {
++			return fi.Size(), -1
++		}
++		return 0, -1
++	}
++	var res OwnerUsageResult
++	// split divides n among owners (sorted by name) as equally as integers allow.
++	split := func(owners []int32, n int64, add func(o int32, v int64)) {
++		slices.SortFunc(owners, func(a, b int32) int { return cmp.Compare(rank[a], rank[b]) })
++		k := int64(len(owners))
++		for j, o := range owners {
++			v := n / k
++			if int64(j) < n%k {
++				v++
++			}
++			add(o, v)
++		}
++	}
++	// weights[pack][owner]: logical bytes the owner's amortized share keeps live in the pack;
++	// recorded[pack]: stored bytes and record headers of the pack's live records.
++	weights := map[int32]map[int32]int64{}
++	recorded := map[int32]int64{}
++	weigh := func(pack, o int32, v int64) {
++		if pack < 0 || v == 0 {
++			return
++		}
++		if weights[pack] == nil {
++			weights[pack] = map[int32]int64{}
++		}
++		weights[pack][o] += v
++	}
++	var buf []int32
++	for p := range chunks.tbl.keys {
++		sum, length := chunks.tbl.keys[p], chunks.tbl.lens[p]
++		stored, pack := storedOf(sum, func() string { return s.chunkPath(sum) })
++		if pack >= 0 {
++			recorded[pack] += stored
++		}
++		res.LiveChunks++
++		res.LiveChunkBytes += length
++		res.LiveStoredChunkBytes += stored
++		buf = chunks.owners(buf[:0], p)
++		for _, o := range buf {
++			u := &us[o]
++			u.StandaloneChunks++
++			u.StandaloneChunkBytes += length
++			u.StandaloneStoredBytes += stored
++			if len(buf) == 1 {
++				u.ExclusiveChunks++
++				u.ExclusiveChunkBytes += length
++				u.ExclusiveStoredBytes += stored
++			} else {
++				u.SharedChunkBytes += length
++			}
++		}
++		if len(buf) > 1 {
++			res.SharedChunks++
++			res.SharedChunkBytes += length
++		}
++		split(buf, length, func(o int32, v int64) { us[o].AmortizedChunkBytes += v; weigh(pack, o, v) })
++		split(buf, stored, func(o int32, v int64) { us[o].AmortizedStoredBytes += v })
++	}
++	var inlineManStored int64
++	for p := range mans.tbl.keys {
++		sum := mans.tbl.keys[p]
++		stored, pack := storedOf(sum, func() string { return filepath.Join(s.root, "manifests", manUUID[sum]+".json") })
++		if pack >= 0 {
++			inlineManStored += stored
++			recorded[pack] += stored
++		}
++		res.LiveManifests++
++		res.LiveManifestStoredBytes += stored
++		buf = mans.owners(buf[:0], p)
++		for _, o := range buf {
++			u := &us[o]
++			u.StandaloneManifests++
++			u.StandaloneManifestStoredBytes += stored
++			if len(buf) == 1 {
++				u.ExclusiveManifestStoredBytes += stored
++			}
++		}
++		split(buf, stored, func(o int32, v int64) { us[o].AmortizedManifestStoredBytes += v; weigh(pack, o, v) })
++	}
++	// What a sealed pack holds beyond its live records and its dead ones is shared by the records
++	// that live in it: split it by weight (largest remainder, ties in owner order).
++	usages := s.packUsagesLive(rr.liveSet())
++	for _, u := range usages {
++		if pst.packs[u.idx].open {
++			continue
++		}
++		dead := u.DeadBytes + int64(u.DeadRecords)*u.recBytes()
++		res.DeadRecordBytes += dead
++		shared := u.Size - recorded[u.idx] - dead
++		w := weights[u.idx]
++		if shared <= 0 || len(w) == 0 {
++			continue
++		}
++		var total int64
++		owners := make([]int32, 0, len(w))
++		for o, v := range w {
++			total += v
++			owners = append(owners, o)
++		}
++		slices.SortFunc(owners, func(a, b int32) int { return cmp.Compare(rank[a], rank[b]) })
++		given := int64(0)
++		type rem struct {
++			o int32
++			r int64
++		}
++		rems := make([]rem, 0, len(owners))
++		for _, o := range owners {
++			hi, lo := bits.Mul64(uint64(shared), uint64(w[o])) // w[o] <= total, so the quotient fits
++			q, r := bits.Div64(hi, lo, uint64(total))
++			us[o].AmortizedPackOverheadBytes += int64(q)
++			given += int64(q)
++			rems = append(rems, rem{o, int64(r)})
++		}
++		slices.SortStableFunc(rems, func(a, b rem) int { return cmp.Compare(b.r, a.r) })
++		for j := int64(0); j < shared-given; j++ {
++			us[rems[j].o].AmortizedPackOverheadBytes++
++		}
++		res.PackOverheadBytes += shared
++	}
++	for _, i := range order {
++		u := us[i]
++		u.Owner = names[i]
++		for b := range bucketsOf[i] {
++			u.Buckets = append(u.Buckets, b)
++		}
++		sort.Strings(u.Buckets)
++		if u.Buckets == nil {
++			u.Buckets = []string{}
++		}
++		res.StandaloneChunkBytesSum += u.StandaloneChunkBytes
++		res.StandaloneStoredBytesSum += u.StandaloneStoredBytes
++		res.Owners = append(res.Owners, u)
++	}
++
++	chunkScan, err := s.scanChunkFilesTbl(rr.tbl)
++	if err != nil {
++		return OwnerUsageResult{}, fmt.Errorf("owner usage: scanning chunks: %w", err)
++	}
++	var ps PackSummary = summarizePacks(usages)
++	s.fillSegmentSummary(&ps)
++	res.ChunkStoreFileBytes = chunkScan.totalBytes + ps.PackFileBytes + ps.OpenSegmentBytes
++	res.UnattributedChunkStoreBytes = res.ChunkStoreFileBytes - res.LiveStoredChunkBytes - inlineManStored - res.PackOverheadBytes
++	if st := s.journal.log.st.Load(); st != nil {
++		res.JournalFileBytes = allocatedBytes(filepath.Join(s.root, "journal", "visibility.log")) + allocatedSize(filepath.Join(s.root, "journal", journalSealDesc))
++		for _, m := range st.desc.Segs {
++			res.JournalFileBytes += m.Size
++		}
++	} else if n, err := fileSizeOrZero(filepath.Join(s.root, "journal", "visibility.log")); err == nil {
++		res.JournalFileBytes = n
++	}
++	if rr.AuthFiles > 0 || rr.AuthFaults > 0 {
++		if a, err := s.authorityStorage(rr); err == nil {
++			res.AuthorityRecordFileBytes = a.RecordFileBytes
++		}
++	}
++	manifestScan, err := s.scanManifestFiles(rr.ReferencedManifests)
++	if err != nil {
++		return OwnerUsageResult{}, fmt.Errorf("owner usage: scanning manifests: %w", err)
++	}
++	tmpBytes, _ := s.tmpBytes()
++	repBytes, _ := s.repRootBytes()
++	res.ActualStoreFileBytes = res.ChunkStoreFileBytes + manifestScan.totalBytes + res.JournalFileBytes + tmpBytes + repBytes + res.AuthorityRecordFileBytes
++	return res, nil
++}
++
+ // =============================================================================
+ // 13. Verify
+ //
+@@ -98097,6 +98524,20 @@ if __name__ == "__main__":
+ // and an explicit one (`zeros3 serve -store DIR -addr ADDR`).
+ // =============================================================================
+ 
++// printOwnerUsageHuman prints one line per owner (MiB) and the store totals.
++func printOwnerUsageHuman(w io.Writer, r OwnerUsageResult) {
++	mib := func(n int64) string { return fmt.Sprintf("%.2f", float64(n)/(1<<20)) }
++	fmt.Fprintf(w, "%-24s %9s %9s %11s %11s %11s %11s %11s\n", "owner", "objects", "versions", "standalone", "exclusive", "amortized", "stored-amt", "manifests")
++	for _, u := range r.Owners {
++		fmt.Fprintf(w, "%-24s %9d %9d %11s %11s %11s %11s %11s\n", u.Owner, u.CurrentObjects, u.CurrentObjects+u.HistoricalVersions,
++			mib(u.StandaloneChunkBytes), mib(u.ExclusiveChunkBytes), mib(u.AmortizedChunkBytes), mib(u.AmortizedStoredBytes), mib(u.AmortizedManifestStoredBytes))
++	}
++	fmt.Fprintf(w, "live chunks %s MiB (stored %s MiB), shared %s MiB; separate stores would hold %s MiB\n",
++		mib(r.LiveChunkBytes), mib(r.LiveStoredChunkBytes), mib(r.SharedChunkBytes), mib(r.StandaloneChunkBytesSum))
++	fmt.Fprintf(w, "manifests %s MiB; unattributed: chunk store %s MiB, journal %s MiB, authority records %s MiB; store total %s MiB\n",
++		mib(r.LiveManifestStoredBytes), mib(r.UnattributedChunkStoreBytes), mib(r.JournalFileBytes), mib(r.AuthorityRecordFileBytes), mib(r.ActualStoreFileBytes))
++}
++
+ func printStatsHuman(w io.Writer, r StatsResult) {
+ 	scope := "(whole store)"
+ 	switch {
+@@ -99768,8 +100209,48 @@ func runStats(args []string) {
+ 	prefix := fs.String("prefix", "", "limit to keys under this prefix (requires -bucket)")
+ 	key := fs.String("key", "", "limit to one exact object key (requires -bucket)")
+ 	asJSON := fs.Bool("json", false, "emit JSON instead of human-readable text")
++	byOwner := fs.Bool("by-owner", false, "report every owner (each bucket, or the buckets -owners groups) in one scan: standalone, exclusive and amortized chunk and stored bytes of all its live roots")
++	ownersFile := fs.String("owners", "", "-by-owner: JSON file {\"owner\": [\"bucket\", ...]} grouping buckets into owners; unnamed buckets are their own owners")
+ 	fs.Parse(args)
+ 
++	if *byOwner {
++		if *bucket != "" || *prefix != "" || *key != "" {
++			fmt.Fprintln(os.Stderr, "zeros3: -by-owner reports every owner; it takes no -bucket, -prefix or -key")
++			os.Exit(2)
++		}
++		om := ownerMap{}
++		if *ownersFile != "" {
++			data, err := os.ReadFile(*ownersFile)
++			if err == nil {
++				om, err = parseOwnerMap(data)
++			}
++			if err != nil {
++				fmt.Fprintf(os.Stderr, "zeros3: stats: %v\n", err)
++				os.Exit(2)
++			}
++		}
++		store, err := OpenStoreSharedPrefix(*storeDir)
++		if err != nil {
++			log.Fatalf("zeros3: failed to open store: %v", err)
++		}
++		defer store.Close()
++		warnDegraded("stats", store)
++		res, err := store.computeOwnerUsage(om)
++		if err != nil {
++			fmt.Fprintf(os.Stderr, "zeros3: stats failed: %v\n", err)
++			os.Exit(1)
++		}
++		if *asJSON {
++			enc := json.NewEncoder(os.Stdout)
++			enc.SetIndent("", "  ")
++			if err := enc.Encode(res); err != nil {
++				log.Fatalf("zeros3: %v", err)
++			}
++			return
++		}
++		printOwnerUsageHuman(os.Stdout, res)
++		return
++	}
+ 	if (*prefix != "" || *key != "") && *bucket == "" {
+ 		fmt.Fprintln(os.Stderr, "zeros3: -prefix/-key require -bucket")
+ 		os.Exit(2)
+diff --git a/zeros3_f51_owners_test.go b/zeros3_f51_owners_test.go
+new file mode 100644
+index 000000000..1c1177e75
+--- /dev/null
++++ b/zeros3_f51_owners_test.go
+@@ -0,0 +1,415 @@
++package main
++
++import (
++	"bytes"
++	"encoding/json"
++	"os"
++	"path/filepath"
++	"testing"
++	"time"
++)
++
++// f51Blob is deterministic incompressible content of n bytes for seed.
++func f51Blob(seed uint64, n int) []byte {
++	b := make([]byte, n)
++	x := seed*0x9e3779b97f4a7c15 + 1
++	for i := range b {
++		x ^= x << 13
++		x ^= x >> 7
++		x ^= x << 17
++		b[i] = byte(x)
++	}
++	return b
++}
++
++// f51Owners builds three owners over every live root category: team-a has history and a snapshot,
++// team-b shares whole objects and spliced ranges with team-a and has an open multipart upload,
++// team-c is unrelated; team-c2 is a second bucket of team-c's content (one owner with -owners).
++func f51Owners(t *testing.T, s *Store) {
++	t.Helper()
++	for _, b := range []string{"team-a", "team-b", "team-c", "team-c2"} {
++		if err := s.CreateBucket(b); err != nil {
++			t.Fatal(err)
++		}
++	}
++	base := [][]byte{f51Blob(1, 300_000), f51Blob(2, 200_000), f51Blob(3, 400_000)}
++	for i, v := range base {
++		mustPutObject(t, s, "team-a", "k"+string(rune('0'+i)), v, "", nil)
++	}
++	entries, err := s.captureSnapshotEntries("team-a", "")
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(),
++		CreatedAt: time.Now().UTC(), SourceBucket: "team-a", Entries: entries}); err != nil {
++		t.Fatal(err)
++	}
++	// New versions: k0 replaced (history keeps the old one), k1 extended.
++	mustPutObject(t, s, "team-a", "k0", f51Blob(4, 300_000), "", nil)
++	mustPutObject(t, s, "team-a", "k1", append(append([]byte{}, base[1]...), f51Blob(5, 100_000)...), "", nil)
++	// team-b: one whole copy of a's k2, one object splicing a's old k0 with new bytes.
++	mustPutObject(t, s, "team-b", "copy", base[2], "", nil)
++	mustPutObject(t, s, "team-b", "mix", append(append([]byte{}, base[0][:150_000]...), f51Blob(6, 150_000)...), "", nil)
++	mustPutObject(t, s, "team-b", "own", f51Blob(7, 250_000), "", nil)
++	up, err := s.CreateMultipartUpload("team-b", "big", "", nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, err := s.UploadPart("team-b", "big", up, 1, f51Blob(8, 200_000)); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := s.UploadPart("team-b", "big", up, 2, base[1]); err != nil {
++		t.Fatal(err)
++	}
++	mustPutObject(t, s, "team-c", "x", f51Blob(9, 350_000), "", nil)
++	mustPutObject(t, s, "team-c", "x", f51Blob(10, 350_000), "", nil) // history
++	mustPutObject(t, s, "team-c2", "x", f51Blob(10, 350_000), "", nil)
++}
++
++func f51Row(t *testing.T, r OwnerUsageResult, owner string) OwnerUsage {
++	t.Helper()
++	for _, u := range r.Owners {
++		if u.Owner == owner {
++			return u
++		}
++	}
++	t.Fatalf("no owner %q in %+v", owner, r.Owners)
++	return OwnerUsage{}
++}
++
++// f51CheckSums: amortized columns sum to the live totals, which are the collector's live set.
++func f51CheckSums(t *testing.T, s *Store, r OwnerUsageResult) {
++	t.Helper()
++	var amt, amtStored, amtMan, amtPack, sa, exc, shared int64
++	for _, u := range r.Owners {
++		amtPack += u.AmortizedPackOverheadBytes
++		amt += u.AmortizedChunkBytes
++		amtStored += u.AmortizedStoredBytes
++		amtMan += u.AmortizedManifestStoredBytes
++		sa += u.StandaloneChunkBytes
++		exc += u.ExclusiveChunkBytes
++		shared += u.SharedChunkBytes
++		if u.StandaloneChunkBytes != u.ExclusiveChunkBytes+u.SharedChunkBytes || u.ExclusiveChunkBytes > u.AmortizedChunkBytes ||
++			u.AmortizedChunkBytes > u.StandaloneChunkBytes {
++			t.Fatalf("owner %s: standalone %d exclusive %d shared %d amortized %d", u.Owner, u.StandaloneChunkBytes, u.ExclusiveChunkBytes, u.SharedChunkBytes, u.AmortizedChunkBytes)
++		}
++	}
++	if amt != r.LiveChunkBytes || amtStored != r.LiveStoredChunkBytes || amtMan != r.LiveManifestStoredBytes || sa != r.StandaloneChunkBytesSum {
++		t.Fatalf("columns do not sum: amortized %d/%d stored %d/%d manifests %d/%d standalone %d/%d", amt, r.LiveChunkBytes,
++			amtStored, r.LiveStoredChunkBytes, amtMan, r.LiveManifestStoredBytes, sa, r.StandaloneChunkBytesSum)
++	}
++	if amtPack != r.PackOverheadBytes || r.UnattributedChunkStoreBytes < 0 || r.PackOverheadBytes < 0 || r.DeadRecordBytes < 0 {
++		t.Fatalf("pack overhead: owners %d total %d; unattributed %d dead %d", amtPack, r.PackOverheadBytes, r.UnattributedChunkStoreBytes, r.DeadRecordBytes)
++	}
++	st, err := s.computeStats(statsScope{})
++	if err != nil {
++		t.Fatal(err)
++	}
++	if r.LiveChunkBytes != st.UniqueReachableChunkBytes {
++		t.Fatalf("owner live chunk bytes %d, stats unique reachable %d", r.LiveChunkBytes, st.UniqueReachableChunkBytes)
++	}
++	if exc+r.SharedChunkBytes != r.LiveChunkBytes {
++		t.Fatalf("exclusive %d + shared %d != live %d", exc, r.SharedChunkBytes, r.LiveChunkBytes)
++	}
++}
++
++// f51Retire removes every root of the owner's buckets the ordinary way: delete the current keys and
++// the bucket, prune all history, delete the bucket's snapshots, abort its uploads.
++func f51Retire(t *testing.T, s *Store, buckets ...string) {
++	t.Helper()
++	objs, err := s.snapshotNamespace()
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, b := range buckets {
++		for _, o := range objs {
++			if o.bucket == b {
++				if err := s.DeleteObject(b, o.key); err != nil {
++					t.Fatal(err)
++				}
++			}
++		}
++		for _, up := range s.snapshotUploads() {
++			if up.bucket == b {
++				if err := s.AbortMultipartUpload(b, up.key, up.uploadID); err != nil {
++					t.Fatal(err)
++				}
++			}
++		}
++		if err := s.DeleteBucket(b); err != nil {
++			t.Fatal(err)
++		}
++		zero := 0
++		plan, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: b, KeepLast: &zero})
++		if err != nil {
++			t.Fatal(err)
++		}
++		if err := s.ApplyHistoryPrune(&plan); err != nil {
++			t.Fatal(err)
++		}
++		snaps, issues := s.scanSnapshots()
++		if len(issues) > 0 {
++			t.Fatal(issues)
++		}
++		for _, sn := range snaps {
++			if sn.SourceBucket == b {
++				if err := s.deleteSnapshot(sn.SnapshotID); err != nil {
++					t.Fatal(err)
++				}
++			}
++		}
++	}
++}
++
++// Retiring an owner frees exactly its exclusive chunks and manifests; what the other owners hold
++// standalone does not move, and their amortized shares absorb what was shared.
++func TestF51OwnerUsageRetirementOracle(t *testing.T) {
++	dir := t.TempDir()
++	s, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	f51Owners(t, s)
++	om := ownerMap{"team-c2": "team-c"}
++	before, err := s.computeOwnerUsage(om)
++	if err != nil {
++		t.Fatal(err)
++	}
++	f51CheckSums(t, s, before)
++	a, b, c := f51Row(t, before, "team-a"), f51Row(t, before, "team-b"), f51Row(t, before, "team-c")
++	if a.HistoricalVersions != 2 || a.SnapshotEntries != 3 || b.MultipartParts != 2 || c.HistoricalVersions != 1 || len(c.Buckets) != 2 {
++		t.Fatalf("root categories: a %+v b %+v c %+v", a, b, c)
++	}
++	if a.SharedChunkBytes == 0 || b.SharedChunkBytes == 0 || c.SharedChunkBytes != 0 || c.StandaloneChunkBytes != 700_000 {
++		t.Fatalf("sharing: a %d b %d c %d/%d", a.SharedChunkBytes, b.SharedChunkBytes, c.SharedChunkBytes, c.StandaloneChunkBytes)
++	}
++	// Per-bucket stats see only current objects: a's exclusive bytes there leave out history and the snapshot.
++	sa, err := s.computeStats(statsScope{bucket: "team-a"})
++	if err != nil {
++		t.Fatal(err)
++	}
++	// It also misses what other owners' history and uploads share: here it says more is exclusive than retiring frees.
++	if sa.ScopeExclusiveChunkBytes == a.ExclusiveChunkBytes {
++		t.Fatalf("scoped stats exclusive %d equals owner exclusive %d: the fixture no longer separates them", sa.ScopeExclusiveChunkBytes, a.ExclusiveChunkBytes)
++	}
++	t.Logf("team-a: scoped stats exclusive %d (current only); owner exclusive %d, standalone %d", sa.ScopeExclusiveChunkBytes, a.ExclusiveChunkBytes, a.StandaloneChunkBytes)
++	s.Close()
++
++	for _, owner := range []string{"team-a", "team-b", "team-c"} {
++		t.Run(owner, func(t *testing.T) {
++			cp := t.TempDir()
++			copyTree(t, dir, cp)
++			s, err := OpenStore(cp)
++			if err != nil {
++				t.Fatal(err)
++			}
++			defer s.Close()
++			row := f51Row(t, before, owner)
++			f51Retire(t, s, row.Buckets...)
++			after, err := s.computeOwnerUsage(om)
++			if err != nil {
++				t.Fatal(err)
++			}
++			f51CheckSums(t, s, after)
++			if got := before.LiveChunkBytes - after.LiveChunkBytes; got != row.ExclusiveChunkBytes {
++				t.Fatalf("retiring %s freed %d chunk bytes, exclusive said %d", owner, got, row.ExclusiveChunkBytes)
++			}
++			if got := before.LiveChunks - after.LiveChunks; got != row.ExclusiveChunks {
++				t.Fatalf("retiring %s freed %d chunks, exclusive said %d", owner, got, row.ExclusiveChunks)
++			}
++			if got := before.LiveStoredChunkBytes - after.LiveStoredChunkBytes; got != row.ExclusiveStoredBytes {
++				t.Fatalf("retiring %s freed %d stored bytes, exclusive said %d", owner, got, row.ExclusiveStoredBytes)
++			}
++			if got := before.LiveManifestStoredBytes - after.LiveManifestStoredBytes; got != row.ExclusiveManifestStoredBytes {
++				t.Fatalf("retiring %s freed %d manifest bytes, exclusive said %d", owner, got, row.ExclusiveManifestStoredBytes)
++			}
++			for _, u := range after.Owners {
++				if u.Owner == owner {
++					if u.StandaloneChunkBytes != 0 || u.CurrentObjects+u.HistoricalVersions+u.SnapshotEntries+u.MultipartParts != 0 {
++						t.Fatalf("retired owner still holds %+v", u)
++					}
++					continue
++				}
++				was := f51Row(t, before, u.Owner)
++				if u.StandaloneChunkBytes != was.StandaloneChunkBytes || u.StandaloneStoredBytes != was.StandaloneStoredBytes ||
++					u.StandaloneManifestStoredBytes != was.StandaloneManifestStoredBytes {
++					t.Fatalf("%s standalone moved when %s retired: %+v -> %+v", u.Owner, owner, was, u)
++				}
++			}
++			// The collector agrees: the freed chunks are no longer live, and a gc leaves every remaining owner whole.
++			s.Close()
++			if _, err := gcCollect(cp, true); err != nil {
++				t.Fatal(err)
++			}
++			s2, err := OpenStore(cp)
++			if err != nil {
++				t.Fatal(err)
++			}
++			defer s2.Close()
++			again, err := s2.computeOwnerUsage(om)
++			if err != nil {
++				t.Fatal(err)
++			}
++			if again.LiveChunkBytes != after.LiveChunkBytes || again.LiveStoredChunkBytes != after.LiveStoredChunkBytes {
++				t.Fatalf("after gc: %d/%d live, %d/%d stored", again.LiveChunkBytes, after.LiveChunkBytes, again.LiveStoredChunkBytes, after.LiveStoredChunkBytes)
++			}
++			if r, err := s2.computeReachability(true); err != nil || !r.OK() {
++				t.Fatalf("deep verify after retiring %s: %v %v", owner, err, r.Issues)
++			}
++		})
++	}
++}
++
++// An owner's standalone columns depend only on its own roots: another owner writing a copy of its
++// content, or deleting its own, leaves them unchanged, while exclusive and amortized move.
++func TestF51OwnerStandaloneIgnoresOtherOwners(t *testing.T) {
++	s := newTestStore(t)
++	if err := s.CreateBucket("mine"); err != nil {
++		t.Fatal(err)
++	}
++	if err := s.CreateBucket("theirs"); err != nil {
++		t.Fatal(err)
++	}
++	mine := f51Blob(21, 500_000)
++	mustPutObject(t, s, "mine", "m", mine, "", nil)
++	r0, err := s.computeOwnerUsage(nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	m0 := f51Row(t, r0, "mine")
++	mustPutObject(t, s, "theirs", "copy", mine, "", nil)
++	r1, err := s.computeOwnerUsage(nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	m1 := f51Row(t, r1, "mine")
++	if m1.StandaloneChunkBytes != m0.StandaloneChunkBytes || m1.StandaloneStoredBytes != m0.StandaloneStoredBytes ||
++		m1.ExclusiveChunkBytes != 0 || m1.AmortizedChunkBytes*2 < m0.AmortizedChunkBytes-int64(len(r1.Owners)) || m1.AmortizedChunkBytes >= m0.AmortizedChunkBytes {
++		t.Fatalf("after a copy elsewhere: %+v -> %+v", m0, m1)
++	}
++	f51CheckSums(t, s, r1)
++	if err := s.DeleteObject("theirs", "copy"); err != nil {
++		t.Fatal(err)
++	}
++	r2, err := s.computeOwnerUsage(nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	// History keeps the copy: the other owner still holds it until it prunes.
++	if m2 := f51Row(t, r2, "mine"); m2.StandaloneChunkBytes != m0.StandaloneChunkBytes || m2.ExclusiveChunkBytes != 0 {
++		t.Fatalf("after the other owner's delete: %+v", m2)
++	}
++}
++
++// The owner map groups buckets: the group's standalone is the union of its buckets', not the sum;
++// a bucket with two owners is refused, and accounting refuses a damaged store instead of understating it.
++func TestF51OwnerMapAndRefusals(t *testing.T) {
++	if _, err := parseOwnerMap([]byte(`{"x":["a"],"y":["a"]}`)); err == nil {
++		t.Fatal("a bucket with two owners was accepted")
++	}
++	if _, err := parseOwnerMap([]byte(`{"~volumes":["a"]}`)); err == nil {
++		t.Fatal("the typed-root owner name was accepted")
++	}
++	dir := t.TempDir()
++	s, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	f51Owners(t, s)
++	split, err := s.computeOwnerUsage(nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	grouped, err := s.computeOwnerUsage(ownerMap{"team-c2": "team-c"})
++	if err != nil {
++		t.Fatal(err)
++	}
++	c, c2, g := f51Row(t, split, "team-c"), f51Row(t, split, "team-c2"), f51Row(t, grouped, "team-c")
++	if g.StandaloneChunkBytes != 700_000 || c.StandaloneChunkBytes+c2.StandaloneChunkBytes != 1_050_000 || c2.ExclusiveChunkBytes != 0 ||
++		g.CurrentObjects != c.CurrentObjects+c2.CurrentObjects || len(grouped.Owners) != len(split.Owners)-1 {
++		t.Fatalf("grouping: c %+v c2 %+v group %+v", c, c2, g)
++	}
++	// Remove the files that hold live chunks: the report is refused, not computed over the remainder.
++	s.Close()
++	removed := 0
++	for _, sub := range []string{"packs", "segments", "chunks"} {
++		filepath.WalkDir(filepath.Join(dir, sub), func(p string, d os.DirEntry, err error) error {
++			if err == nil && d.Type().IsRegular() {
++				os.Remove(p)
++				removed++
++			}
++			return nil
++		})
++	}
++	s2, err := OpenStore(dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer s2.Close()
++	if _, err := s2.computeOwnerUsage(nil); removed == 0 || err == nil {
++		t.Fatalf("owner usage over a store with %d chunk files removed was not refused", removed)
++	}
++}
++
++// Bodies stored as deltas against other content are charged through their closure: an owner whose
++// objects are served by the same authority bodies as another's shares them, and the columns still sum.
++func TestF51OwnerUsageAuthorityClosures(t *testing.T) {
++	l := authMigratedLab(t)
++	if err := l.s.CreateBucket("c"); err != nil {
++		t.Fatal(err)
++	}
++	for _, k := range []string{"k0", "k1"} {
++		mustPutObject(t, l.s, "c", k, l.want[k], "", nil)
++	}
++	l.reclaim()
++	r, err := l.s.computeOwnerUsage(nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	f51CheckSums(t, l.s, r)
++	b, c := f51Row(t, r, "b"), f51Row(t, r, "c")
++	if c.StandaloneChunkBytes == 0 || c.ExclusiveChunkBytes != 0 || b.SharedChunkBytes == 0 {
++		t.Fatalf("authority closures: b %+v c %+v", b, c)
++	}
++	var buf bytes.Buffer
++	enc := json.NewEncoder(&buf)
++	if err := enc.Encode(r); err != nil {
++		t.Fatal(err)
++	}
++	t.Logf("%s", buf.String())
++	_ = filepath.Join
++}
++
++// In a settled store every chunk-store byte is someone's: live records by digest, the bytes packs hold
++// beyond their records (headers, index, dictionaries) by the owners whose records live in them.
++func TestF51OwnerUsagePackedStore(t *testing.T) {
++	dir := t.TempDir()
++	s, err := OpenStore(dir)
++	mustOK(t, err)
++	f51Owners(t, s)
++	// Compressible content too, so packs carry dictionaries.
++	for i := range 20 {
++		mustPutObject(t, s, "team-c", "text"+string(rune('a'+i)), bytes.Repeat([]byte("owner accounting line "+string(rune('a'+i))+"\n"), 3000), "", nil)
++	}
++	s.Close()
++	if _, err := repackStore(dir, repackOptions{TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100, Compress: true, Recompress: true}); err != nil {
++		t.Fatal(err)
++	}
++	s, err = OpenStore(dir)
++	mustOK(t, err)
++	defer s.Close()
++	r, err := s.computeOwnerUsage(nil)
++	mustOK(t, err)
++	f51CheckSums(t, s, r)
++	if r.PackOverheadBytes <= 0 || r.UnattributedChunkStoreBytes != 0 {
++		t.Fatalf("settled store: pack overhead %d, unattributed %d (chunk store %d)", r.PackOverheadBytes, r.UnattributedChunkStoreBytes, r.ChunkStoreFileBytes)
++	}
++	var whole, inline int64
++	for _, u := range r.Owners {
++		whole += u.AmortizedStoredBytes + u.AmortizedPackOverheadBytes
++		inline += u.AmortizedManifestStoredBytes // every manifest is a pack record here
++	}
++	if whole+inline+r.DeadRecordBytes != r.ChunkStoreFileBytes {
++		t.Fatalf("owners hold %d + manifests %d + dead %d of %d", whole, inline, r.DeadRecordBytes, r.ChunkStoreFileBytes)
++	}
++}
+-- 
+2.43.0
+

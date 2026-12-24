@@ -9,5 +9,10 @@ engine blob ca04c184dc20f8353691dccc71b1bb361f26540d; fast and authority gates p
 Predecessor: F50_COMPLETE fc6aa78da on audit/f50-distributed-authority, lease released 2026-12-23T06:46:50Z,
 author/committer insightlabs38-pixel, no trailers; verified 2026-12-24T10:01:02Z.
 
+## Checkpoint (dev done, held-out not started)
+- FROZEN.md pushed before any held-out input is fetched. Candidate: local branch f51-cand a3596133f on the pin
+  (patches/0001-0003, `git am` checked on a fresh worktree: engine blob 3740d65a, author and committer insightlabs38-pixel).
+- Dev receipts in raw/dev (churn, retire, fair); code in code/ (lab client, drivers, lab-only cap edit).
+
 ## Remaining obligations
-Everything in the F51 prompt: read Atlas/DF/engine tenancy, prototype native tenant accounting and sharing, measure, report.
+Held-out inputs and runs per FROZEN.md (churn, retire/isolation, fairness 3 rounds), cost timing, README, IDEAS, closure.

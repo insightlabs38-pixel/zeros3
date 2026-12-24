@@ -1,0 +1,72 @@
+{
+  "owners": [
+    {
+      "owner": "team-a",
+      "buckets": [
+        "team-a"
+      ],
+      "current_objects": 468,
+      "historical_versions": 4180,
+      "snapshot_entries": 465,
+      "multipart_parts": 0,
+      "logical_current_bytes": 4503091,
+      "logical_history_bytes": 39896851,
+      "logical_snapshot_bytes": 4428933,
+      "logical_multipart_bytes": 0,
+      "standalone_chunks": 895,
+      "standalone_chunk_bytes": 15153434,
+      "standalone_stored_bytes": 15167754,
+      "exclusive_chunks": 895,
+      "exclusive_chunk_bytes": 15153434,
+      "exclusive_stored_bytes": 15167754,
+      "shared_chunk_bytes": 0,
+      "amortized_chunk_bytes": 15153434,
+      "amortized_stored_bytes": 15167754,
+      "standalone_manifests": 4648,
+      "standalone_manifest_stored_bytes": 473848,
+      "exclusive_manifest_stored_bytes": 473848,
+      "amortized_manifest_stored_bytes": 473848
+    },
+    {
+      "owner": "team-c",
+      "buckets": [
+        "team-c"
+      ],
+      "current_objects": 388,
+      "historical_versions": 2004,
+      "snapshot_entries": 0,
+      "multipart_parts": 0,
+      "logical_current_bytes": 5171075,
+      "logical_history_bytes": 27934711,
+      "logical_snapshot_bytes": 0,
+      "logical_multipart_bytes": 0,
+      "standalone_chunks": 1129,
+      "standalone_chunk_bytes": 15789761,
+      "standalone_stored_bytes": 15807825,
+      "exclusive_chunks": 1129,
+      "exclusive_chunk_bytes": 15789761,
+      "exclusive_stored_bytes": 15807825,
+      "shared_chunk_bytes": 0,
+      "amortized_chunk_bytes": 15789761,
+      "amortized_stored_bytes": 15807825,
+      "standalone_manifests": 2392,
+      "standalone_manifest_stored_bytes": 249148,
+      "exclusive_manifest_stored_bytes": 249148,
+      "amortized_manifest_stored_bytes": 249148
+    }
+  ],
+  "live_chunks": 2024,
+  "live_chunk_bytes": 30943195,
+  "live_stored_chunk_bytes": 30975579,
+  "live_manifests": 7040,
+  "live_manifest_stored_bytes": 722996,
+  "shared_chunks": 0,
+  "shared_chunk_bytes": 0,
+  "standalone_chunk_bytes_sum": 30943195,
+  "standalone_stored_bytes_sum": 30975579,
+  "chunk_store_file_bytes": 34070107,
+  "unattributed_chunk_store_bytes": 2371532,
+  "journal_file_bytes": 1495043,
+  "authority_record_file_bytes": 0,
+  "actual_store_file_bytes": 35565150
+}

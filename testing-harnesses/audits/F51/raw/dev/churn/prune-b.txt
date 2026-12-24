@@ -1,0 +1,6 @@
+history prune (applied) bucket=team-b keep-last=1
+keys matched        500
+historical examined 4269
+retained            500
+selected            3769 (34.76 MiB logical; physical reclaim depends on remaining roots)
+pruned 3769 history versions in 1 journal frames; run `zeros3 gc` to see newly reclaimable storage

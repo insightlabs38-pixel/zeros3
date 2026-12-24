@@ -1,0 +1,452 @@
+From e8dd1d40c5b3a3ad983f15341b1f5b3c768a1682 Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Thu, 24 Dec 2026 10:53:38 +0000
+Subject: [PATCH 2/3] Admit uploads fairly across owners
+
+The upload slot gate queued every PUT and UploadPart in one FIFO, so an owner with
+many large uploads in flight made another owner's small PUTs wait behind all of them.
+Waiters now queue per owner (bucket, or serve -owners FILE), first come first served
+within an owner, and a freed slot goes to the waiting owner holding the fewest slots.
+The slot count, the 30 s wait and SlowDown are unchanged; one owner is the old FIFO.
+---
+ zeros3.go                 | 136 +++++++++++++++++++++++++++++---------
+ zeros3_df26_test.go       |  18 ++---
+ zeros3_f51_owners_test.go | 101 ++++++++++++++++++++++++++++
+ 3 files changed, 216 insertions(+), 39 deletions(-)
+
+diff --git a/zeros3.go b/zeros3.go
+index b1f3cc68f..021887c42 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -26835,7 +26835,8 @@ type Store struct {
+ 	win             atomic.Pointer[winCache] // B9 decoded-window cache (nil: off)
+ 	fg              fgGate                   // requests in flight; deferred construction yields to them
+ 	space           spaceGate                // DF26: payload admission above a free-space floor
+-	ingestSlots     slotGate                 // DF26: concurrent payload ingests
++	ingestSlots     slotGate                 // DF26: concurrent payload ingests (F51: fair across owners)
++	owners          ownerMap                 // F51: bucket owners (serve -owners); unnamed buckets own themselves
+ 	backgroundYield string                   // optional startup policy for online maintenance and import proofs
+ 
+ 	// mcache holds verified, immutable served manifests for the read path
+@@ -39079,11 +39080,11 @@ func (b bodyReader) Read(p []byte) (int, error) {
+ // request's declared checksums against the digests accumulated during
+ // that same pass. Verification precedes any manifest or journal write, so
+ // a payload that fails it is never visible; its chunks are unreachable.
+-func (srv *Server) ingestRequestBody(w http.ResponseWriter, r *http.Request, check payloadCheck, overlap, part bool, tap *multipartHashTap) (ingestResult, error) {
++func (srv *Server) ingestRequestBody(w http.ResponseWriter, r *http.Request, bucket string, check payloadCheck, overlap, part bool, tap *multipartHashTap) (ingestResult, error) {
+ 	if r.ContentLength > maxStreamedBodySize {
+ 		return ingestResult{}, &http.MaxBytesError{Limit: maxStreamedBodySize}
+ 	}
+-	release, err := srv.store.ingestSlots.acquire(r.Context())
++	release, err := srv.store.ingestSlots.acquire(r.Context(), srv.store.owners.of(bucket))
+ 	if err != nil {
+ 		return ingestResult{}, err
+ 	}
+@@ -39135,23 +39136,37 @@ func writeRequestError(w http.ResponseWriter, err error, resource string) {
+ 
+ // slotGate bounds concurrent object-payload ingests (PutObject, UploadPart).
+ // Each holds CDC, digest and pack-writer buffers of a few MiB, so this bound,
+-// not the number of open connections, sets their memory. Waiters queue FIFO
+-// (a channel's blocked senders are served in order) for at most wait, then
+-// get 503 SlowDown, which SDKs retry with backoff; a client that goes away
+-// leaves the queue. No slot is held while waiting for anything but the
++// not the number of open connections, sets their memory. Waiters queue for at
++// most wait, then get 503 SlowDown, which SDKs retry with backoff; a client that
++// goes away leaves the queue. No slot is held while waiting for anything but the
+ // body, so the gate cannot deadlock with maintenance or commits.
++//
++// F51: waiters queue per owner (a bucket, or the owner -owners names), FIFO
++// within an owner. A freed slot goes to the waiting owner that holds the fewest
++// slots (oldest waiter on a tie), so an owner keeping many uploads in flight
++// cannot make another owner's requests wait behind all of its own; with one
++// owner the gate is the FIFO it was. The bound itself is unchanged.
+ type slotGate struct {
+-	once  sync.Once
+-	n     int // 0: 4 per CPU, at least 8; <0: unbounded
+-	wait  time.Duration
+-	slots chan struct{}
+-	waits atomic.Int64 // requests that had to queue
+-	shed  atomic.Int64 // requests refused after waiting
++	once   sync.Once
++	n      int // 0: 4 per CPU, at least 8; <0: unbounded
++	wait   time.Duration
++	mu     sync.Mutex
++	active int
++	held   map[string]int           // slots each owner holds
++	queue  map[string][]*slotWaiter // each owner's waiters, oldest first
++	seq    uint64
++	waits  atomic.Int64 // requests that had to queue
++	shed   atomic.Int64 // requests refused after waiting
++}
++
++type slotWaiter struct {
++	seq     uint64
++	granted chan struct{} // closed when the slot is this waiter's
+ }
+ 
+ var errSlowDown = errors.New("too many object uploads in progress; retry with backoff")
+ 
+-func (g *slotGate) acquire(ctx context.Context) (func(), error) {
++func (g *slotGate) acquire(ctx context.Context, owner string) (func(), error) {
+ 	g.once.Do(func() {
+ 		if g.n == 0 {
+ 			g.n = max(8, 4*runtime.GOMAXPROCS(0))
+@@ -39159,31 +39174,81 @@ func (g *slotGate) acquire(ctx context.Context) (func(), error) {
+ 		if g.wait == 0 {
+ 			g.wait = 30 * time.Second
+ 		}
+-		if g.n > 0 {
+-			g.slots = make(chan struct{}, g.n)
+-		}
++		g.held, g.queue = map[string]int{}, map[string][]*slotWaiter{}
+ 	})
+-	if g.slots == nil {
++	if g.n < 0 {
+ 		return func() {}, nil
+ 	}
+-	select {
+-	case g.slots <- struct{}{}:
+-		return func() { <-g.slots }, nil
+-	default:
++	release := sync.OnceFunc(func() { g.release(owner) })
++	g.mu.Lock()
++	if g.active < g.n && len(g.queue) == 0 {
++		g.active++
++		g.held[owner]++
++		g.mu.Unlock()
++		return release, nil
+ 	}
++	g.seq++
++	w := &slotWaiter{seq: g.seq, granted: make(chan struct{})}
++	g.queue[owner] = append(g.queue[owner], w)
++	g.mu.Unlock()
+ 	g.waits.Add(1)
+ 	t := time.NewTimer(g.wait)
+ 	defer t.Stop()
+ 	select {
+-	case g.slots <- struct{}{}:
+-		return func() { <-g.slots }, nil
++	case <-w.granted:
++		return release, nil
+ 	case <-t.C:
+ 	case <-ctx.Done():
+ 	}
++	g.mu.Lock()
++	q := g.queue[owner]
++	if i := slices.Index(q, w); i >= 0 {
++		if q = slices.Delete(q, i, i+1); len(q) == 0 {
++			delete(g.queue, owner)
++		} else {
++			g.queue[owner] = q
++		}
++		g.mu.Unlock()
++		g.shed.Add(1)
++		return nil, errSlowDown
++	}
++	g.mu.Unlock()
++	release() // granted as the timer fired: pass the slot on
+ 	g.shed.Add(1)
+ 	return nil, errSlowDown
+ }
+ 
++// release returns owner's slot and hands it to the waiting owner holding the
++// fewest slots.
++func (g *slotGate) release(owner string) {
++	g.mu.Lock()
++	defer g.mu.Unlock()
++	g.active--
++	if g.held[owner]--; g.held[owner] == 0 {
++		delete(g.held, owner)
++	}
++	next, best := "", -1
++	for o, q := range g.queue {
++		h := g.held[o]
++		if best < 0 || h < best || h == best && q[0].seq < g.queue[next][0].seq {
++			next, best = o, h
++		}
++	}
++	if best < 0 {
++		return
++	}
++	q := g.queue[next]
++	w := q[0]
++	if len(q) == 1 {
++		delete(g.queue, next)
++	} else {
++		g.queue[next] = q[1:]
++	}
++	g.active++
++	g.held[next]++
++	close(w.granted)
++}
++
+ // writeInternalError renders a store failure: out of space is 507
+ // InsufficientStorage (SDKs do not resend the body; a delete or collection
+ // must free space first), anything else 500 InternalError.
+@@ -39975,7 +40040,7 @@ func (srv *Server) handlePutObject(w http.ResponseWriter, r *http.Request, bucke
+ 		writeBucketOrInternalError(w, err, resource)
+ 		return
+ 	}
+-	ing, err := srv.ingestRequestBody(w, r, check, true, false, nil)
++	ing, err := srv.ingestRequestBody(w, r, bucket, check, true, false, nil)
+ 	if err != nil {
+ 		op.header(w, err)
+ 		writeRequestError(w, err, resource)
+@@ -40485,7 +40550,7 @@ func (srv *Server) appendRequestBody(r *http.Request, body io.Reader, req append
+ 			return nil, err
+ 		}
+ 	}
+-	release, err := s.ingestSlots.acquire(r.Context())
++	release, err := s.ingestSlots.acquire(r.Context(), s.owners.of(req.bucket))
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -45443,7 +45508,7 @@ func (srv *Server) handleUploadPart(w http.ResponseWriter, r *http.Request, buck
+ 	}
+ 
+ 	tap := srv.store.startMultipartHash(bucket, key, uploadID, partNumber)
+-	ing, err := srv.ingestRequestBody(w, r, check, false, true, tap)
++	ing, err := srv.ingestRequestBody(w, r, bucket, check, false, true, tap)
+ 	if err != nil {
+ 		writeRequestError(w, err, "/"+bucket+"/"+key)
+ 		return
+@@ -99903,6 +99968,7 @@ func runServe(args []string) {
+ 	multipartPages := fs.Bool("multipart-pages", false, "write immutable multipart chunk-list pages outside opt-in J2 groups (research)")
+ 	multipartAdopt := fs.Bool("multipart-adopt", false, "retain multipart SHA frontier evidence and adopt verified chunk lists (research)")
+ 	snapshotPages := fs.Bool("snapshot-pages", false, "publish snapshots over immutable shared metadata pages (research)")
++	ownersFile := fs.String("owners", "", "JSON file {\"owner\": [\"bucket\", ...]} grouping buckets into owners for fair upload admission (as stats -owners); unnamed buckets are their own owners")
+ 	maxIngest := fs.Int("max-concurrent-uploads", 0, "PUT and UploadPart bodies ingested at once; more wait in order up to 30 s, then get 503 SlowDown (0: 4 per CPU, at least 8; -1: unbounded)")
+ 	var mounts serveMounts
+ 	fs.Func("mount", "show a file tree or snapshot of this store read-only on a directory while serving: DIR=SOURCE, with SOURCE as for `zeros3 mount`; repeatable (Linux)", mounts.flag(false))
+@@ -100040,6 +100106,16 @@ func runServe(args []string) {
+ 		store.space.floor = *reserveFree << 20
+ 	}
+ 	store.ingestSlots.n = *maxIngest
++	if *ownersFile != "" {
++		data, err := os.ReadFile(*ownersFile)
++		if err == nil {
++			store.owners, err = parseOwnerMap(data)
++		}
++		if err != nil {
++			fmt.Fprintf(os.Stderr, "zeros3: serve: %v\n", err)
++			os.Exit(2)
++		}
++	}
+ 	if *bgYield != "off" {
+ 		store.backgroundYield = *bgYield
+ 	}
+@@ -188631,7 +188707,7 @@ func (srv *Server) handleVolume(w http.ResponseWriter, r *http.Request, rawPath,
+ 		return
+ 	}
+ 	if r.ContentLength > 256<<10 || r.ContentLength < 0 {
+-		release, err := t.io.acquire(r.Context())
++		release, err := t.io.acquire(r.Context(), "")
+ 		if err != nil {
+ 			writeVolumeError(w, err)
+ 			return
+@@ -188798,7 +188874,7 @@ func (srv *Server) volumeOp(w http.ResponseWriter, r *http.Request, op, rawQuery
+ 			q.err = fmt.Errorf("%w: length must be 1 to %d", errVolumeArgument, volMaxIO)
+ 		}
+ 		if n > 256<<10 && q.err == nil {
+-			release, err := t.io.acquire(r.Context())
++			release, err := t.io.acquire(r.Context(), "")
+ 			if err != nil {
+ 				return nil, err
+ 			}
+@@ -200275,7 +200351,7 @@ func (s *Store) Compose(ctx context.Context, req ComposeRequest) (res ComposeRes
+ 			return res, fmt.Errorf("source %d: %w", i, err)
+ 		}
+ 	}
+-	release, err := s.ingestSlots.acquire(ctx)
++	release, err := s.ingestSlots.acquire(ctx, s.owners.of(req.Bucket))
+ 	if err != nil {
+ 		return res, err
+ 	}
+diff --git a/zeros3_df26_test.go b/zeros3_df26_test.go
+index 73c7ea41b..91228e431 100644
+--- a/zeros3_df26_test.go
++++ b/zeros3_df26_test.go
+@@ -289,9 +289,9 @@ func (srv *Server) initiateForTest(t *testing.T, signer testSigner) (string, int
+ // and holds nothing; -1 is unbounded.
+ func TestDF26SlotGate(t *testing.T) {
+ 	g := &slotGate{n: 2, wait: time.Hour}
+-	r1, err := g.acquire(t.Context())
++	r1, err := g.acquire(t.Context(), "")
+ 	mustOK(t, err)
+-	r2, err := g.acquire(t.Context())
++	r2, err := g.acquire(t.Context(), "")
+ 	mustOK(t, err)
+ 	order := make(chan int, 3)
+ 	var wg sync.WaitGroup
+@@ -299,7 +299,7 @@ func TestDF26SlotGate(t *testing.T) {
+ 		wg.Add(1)
+ 		go func() {
+ 			defer wg.Done()
+-			rel, err := g.acquire(t.Context())
++			rel, err := g.acquire(t.Context(), "")
+ 			if err != nil {
+ 				t.Error(err)
+ 				return
+@@ -323,25 +323,25 @@ func TestDF26SlotGate(t *testing.T) {
+ 	}
+ 	// Timeout and cancellation shed without taking a slot.
+ 	g2 := &slotGate{n: 1, wait: 20 * time.Millisecond}
+-	held, err := g2.acquire(t.Context())
++	held, err := g2.acquire(t.Context(), "")
+ 	mustOK(t, err)
+-	if _, err := g2.acquire(t.Context()); !errors.Is(err, errSlowDown) {
++	if _, err := g2.acquire(t.Context(), ""); !errors.Is(err, errSlowDown) {
+ 		t.Fatalf("timeout: %v", err)
+ 	}
+ 	ctx, cancel := context.WithCancel(t.Context())
+ 	cancel()
+ 	g2.wait = time.Hour
+-	if _, err := g2.acquire(ctx); !errors.Is(err, errSlowDown) || g2.shed.Load() != 2 {
++	if _, err := g2.acquire(ctx, ""); !errors.Is(err, errSlowDown) || g2.shed.Load() != 2 {
+ 		t.Fatalf("cancel: %v shed %d", err, g2.shed.Load())
+ 	}
+ 	held()
+-	rel, err := g2.acquire(t.Context())
++	rel, err := g2.acquire(t.Context(), "")
+ 	mustOK(t, err)
+ 	rel()
+ 	r2()
+ 	u := &slotGate{n: -1}
+ 	for range 100 {
+-		_, err := u.acquire(t.Context())
++		_, err := u.acquire(t.Context(), "")
+ 		mustOK(t, err)
+ 	}
+ 	// Over HTTP: a shed PUT is 503 SlowDown and reads none of its body.
+@@ -351,7 +351,7 @@ func TestDF26SlotGate(t *testing.T) {
+ 	mustOK(t, s.CreateBucket("b"))
+ 	s.ingestSlots.n, s.ingestSlots.wait = 1, 10*time.Millisecond
+ 	srv, signer := newTestServerAndSignerFor(t, s)
+-	hold, err := s.ingestSlots.acquire(t.Context())
++	hold, err := s.ingestSlots.acquire(t.Context(), "b")
+ 	mustOK(t, err)
+ 	if st, code, read := df26Do(t, srv, signer, "PUT", "/b/k", []byte("body")); st != 503 || code != "SlowDown" || read != 0 {
+ 		t.Fatalf("shed PUT: %d %s read %d", st, code, read)
+diff --git a/zeros3_f51_owners_test.go b/zeros3_f51_owners_test.go
+index 1c1177e75..a53792856 100644
+--- a/zeros3_f51_owners_test.go
++++ b/zeros3_f51_owners_test.go
+@@ -2,7 +2,9 @@ package main
+ 
+ import (
+ 	"bytes"
++	"context"
+ 	"encoding/json"
++	"errors"
+ 	"os"
+ 	"path/filepath"
+ 	"testing"
+@@ -380,6 +382,105 @@ func TestF51OwnerUsageAuthorityClosures(t *testing.T) {
+ 	_ = filepath.Join
+ }
+ 
++// A freed upload slot goes to the waiting owner that holds the fewest slots: an owner with many
++// uploads queued cannot make another owner's first request wait behind all of them. Within an owner
++// waiters stay first come, first served, and a waiter that gives up holds nothing.
++func TestF51SlotGateFairAcrossOwners(t *testing.T) {
++	g := &slotGate{n: 2, wait: time.Hour}
++	ra, err := g.acquire(t.Context(), "bulk")
++	mustOK(t, err)
++	rb, err := g.acquire(t.Context(), "bulk")
++	mustOK(t, err)
++	got := make(chan string, 4)
++	rels := make(chan func(), 4)
++	queued := int64(0)
++	wait := func(owner, tag string) {
++		go func() {
++			rel, err := g.acquire(t.Context(), owner)
++			if err != nil {
++				t.Error(err)
++				return
++			}
++			got <- tag
++			rels <- rel
++		}()
++		queued++
++		for g.waits.Load() != queued {
++			time.Sleep(time.Millisecond)
++		}
++	}
++	wait("bulk", "bulk-1")
++	wait("bulk", "bulk-2")
++	wait("small", "small-1")
++	ra() // bulk holds 1, small 0: small-1 goes first although it came last
++	if first := <-got; first != "small-1" {
++		t.Fatalf("first grant went to %s", first)
++	}
++	rb() // bulk 0 held now, small 1: bulk's oldest waiter
++	if next := <-got; next != "bulk-1" {
++		t.Fatalf("second grant went to %s", next)
++	}
++	// A waiter that gives up leaves no slot behind: the gate is full (2 granted) and stays usable.
++	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Millisecond)
++	defer cancel()
++	if _, err := g.acquire(ctx, "other"); !errors.Is(err, errSlowDown) {
++		t.Fatalf("timed-out waiter: %v", err)
++	}
++	g.mu.Lock()
++	active, queuedOwners := g.active, len(g.queue)
++	g.mu.Unlock()
++	if active != 2 || queuedOwners != 1 { // bulk-2 still waits
++		t.Fatalf("after a timeout: active %d, queued owners %d", active, queuedOwners)
++	}
++	(<-rels)()
++	if last := <-got; last != "bulk-2" {
++		t.Fatalf("third grant went to %s", last)
++	}
++	(<-rels)()
++	(<-rels)()
++	g.mu.Lock()
++	defer g.mu.Unlock()
++	if g.active != 0 || len(g.held) != 0 {
++		t.Fatalf("all released: active %d held %v", g.active, g.held)
++	}
++}
++
++// Over HTTP the owner is the request's bucket, grouped by the owner map: a PUT to another owner's
++// bucket is admitted on the next free slot ahead of queued uploads of the owner holding the gate.
++func TestF51SlotGateOwnerFromBucket(t *testing.T) {
++	s, err := OpenStore(t.TempDir())
++	mustOK(t, err)
++	defer s.Close()
++	for _, b := range []string{"bulk", "bulk2", "small"} {
++		mustOK(t, s.CreateBucket(b))
++	}
++	s.owners = ownerMap{"bulk2": "bulk"}
++	s.ingestSlots.n, s.ingestSlots.wait = 2, time.Hour
++	srv, signer := newTestServerAndSignerFor(t, s)
++	hold, err := s.ingestSlots.acquire(t.Context(), "bulk")
++	mustOK(t, err)
++	hold2, err := s.ingestSlots.acquire(t.Context(), "bulk")
++	mustOK(t, err)
++	done := make(chan string, 2)
++	for _, b := range []string{"bulk2", "small"} {
++		go func() {
++			if st, _, _ := df26Do(t, srv, signer, "PUT", "/"+b+"/k", []byte("body")); st != 200 {
++				t.Errorf("PUT %s: %d", b, st)
++			}
++			done <- b
++		}()
++		for s.ingestSlots.waits.Load() == 0 || b == "small" && s.ingestSlots.waits.Load() < 2 {
++			time.Sleep(time.Millisecond)
++		}
++	}
++	hold() // bulk still holds one slot, small none
++	if first := <-done; first != "small" {
++		t.Fatalf("first admitted: %s (bulk2 belongs to the owner holding the gate)", first)
++	}
++	hold2()
++	<-done
++}
++
+ // In a settled store every chunk-store byte is someone's: live records by digest, the bytes packs hold
+ // beyond their records (headers, index, dictionaries) by the owners whose records live in them.
+ func TestF51OwnerUsagePackedStore(t *testing.T) {
+-- 
+2.43.0
+
