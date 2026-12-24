@@ -248,8 +248,14 @@ the tree's root node and the last few rows; the nodes (`ZCN1`) are ordinary CAS 
 
 Readers, history, snapshots, copies and maintenance see the ordinary list. Reads fetch
 the nodes under the requested range through a 16 MiB cache of verified nodes, a long
-read 256 MiB of the object at a time. The live graph and the reachability scan count the
-nodes with their manifest, also when an authoritative body serves the object. A node that
+read 256 MiB of the object at a time. The nodes are live
+with their manifest, also when an authoritative body serves the object. The live graph
+counts them by reference, so a scheduled maintenance pass reads only the nodes that a
+change made live or dead, and a scan without payload checks reads each distinct node once.
+What a scheduled pass already counts (manifests, nodes, namespace pages, snapshot files) it
+reads again in turn: a slice per pass, all of it within 8 passes in small stores and 64 in
+large ones. Counted state keeps what it names live meanwhile, and a snapshot file that changed
+is read at once. Explicit passes, `gc` and `verify` read everything. A node that
 cannot be read is reference damage: deletion stops, and peer repair restores nodes before
 the chunks they name. Packs with live nodes are not offloaded, so planning a read stays
 local. Lists under 512 chunks (32 MiB at the target chunk size, often 50 to 85) stay flat, and

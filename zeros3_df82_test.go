@@ -68,7 +68,7 @@ func df82Oracle(t *testing.T, s *Store) (df82Counts, reachabilityResult) {
 		c.chunks[sum]++
 		c.lens[sum] = n
 	}
-	recs := map[[32]byte]*authRecord{}
+	recs, lists := map[[32]byte]*authRecord{}, map[[32]byte]bool{}
 	for sha, id := range ids {
 		m, _, err := s.readManifestSHA(id, sha)
 		mustOK(t, err)
@@ -76,13 +76,18 @@ func df82Oracle(t *testing.T, s *Store) (df82Counts, reachabilityResult) {
 		mustOK(t, err)
 		rec, err := s.authLoad(obj)
 		mustOK(t, err)
+		_, rows := df145Nodes(t, s, id, sha)
+		if rows != nil { // DF170: its nodes are live on either side, what they name only on its own
+			raw := df145Raw(t, s, id, sha)
+			df170Closure(t, s, [32]byte(raw[6:]), rec == nil, lists, chunk)
+		}
 		if rec != nil {
 			c.side[sha] = true
 			c.served[obj]++
 			recs[obj] = rec
 			continue
 		}
-		for _, ch := range m.Chunks {
+		for _, ch := range m.Chunks[len(rows):] {
 			d, err := decodeHexSHA256(ch.SHA256)
 			mustOK(t, err)
 			chunk(d, ch.Length)

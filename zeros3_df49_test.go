@@ -2,6 +2,7 @@ package main
 
 import (
 	"crypto/sha256"
+	"encoding/binary"
 	"fmt"
 	"maps"
 	"os"
@@ -131,22 +132,55 @@ func df49Oracle(t *testing.T, s *Store) (df49Counts, reachabilityResult) {
 			root(e.ManifestUUID, sha)
 		}
 	}
+	lists := map[[32]byte]bool{}
 	for sha, id := range ids {
 		m, _, err := s.readManifestSHA(id, sha)
 		mustOK(t, err)
-		for _, ch := range m.Chunks {
+		_, rows := df145Nodes(t, s, id, sha)
+		for _, ch := range m.Chunks[len(rows):] { // a paged manifest's own rows
 			d, err := decodeHexSHA256(ch.SHA256)
 			mustOK(t, err)
 			c.chunks[d]++
 			c.lens[d] = ch.Length
 		}
-		nodes, _ := df145Nodes(t, s, id, sha) // a paged list's nodes are live with their manifest
-		for _, n := range nodes {
-			c.chunks[n.sum]++
-			c.lens[n.sum] = n.n
+		if rows != nil {
+			raw := df145Raw(t, s, id, sha)
+			df170Closure(t, s, [32]byte(raw[6:]), true, lists, func(sum [32]byte, n int64) {
+				c.chunks[sum]++
+				c.lens[sum] = n
+			})
 		}
 	}
 	return c, rr
+}
+
+// df170Closure counts, from the documented node layout, every distinct node of a paged list once, however many lists
+// and places name it, and with rows also each row of a leaf. seen: true when a node's rows are counted too.
+func df170Closure(t testing.TB, s *Store, sum [32]byte, rows bool, seen map[[32]byte]bool, count func(sum [32]byte, n int64)) {
+	had, ok := seen[sum]
+	if ok && (had || !rows) {
+		return
+	}
+	b, err := s.casRead(sum)
+	if err != nil {
+		t.Fatalf("list node %x: %v", sum[:4], err)
+	}
+	if !ok {
+		count(sum, int64(len(b)))
+	}
+	seen[sum] = rows
+	leaf := b[4] == 0
+	for b = b[8:]; len(b) > 0; {
+		if !leaf {
+			df170Closure(t, s, [32]byte(b), rows, seen, count)
+			b = b[48:]
+			continue
+		}
+		if rows {
+			count([32]byte(b), int64(binary.LittleEndian.Uint32(b[32:])))
+		}
+		b = b[36:]
+	}
 }
 
 // df49Check compares the graph (exact counts) and the mark's live set with the oracle.

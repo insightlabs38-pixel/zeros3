@@ -1,0 +1,55 @@
+Engine zeros3.go 01c710f3c530f1af04eec3e760f842c2a0d6f408; tests zeros3_df170_test.go ef41b03e9f704fc780fd034467c650a8b91fac30.
+No gate and no blanket suite was run (DF171's).
+
+## Own tests, final test file, normal and ZEROS3_G1_RETIRE_ALL=1: exit 0, 7 s each
+normal --- PASS: TestDF170SharedNodes (5.39s)
+normal --- PASS: TestDF170DamageIsReportedAsBefore (0.26s)
+normal --- PASS: TestDF170ServedLists (0.75s)
+normal --- PASS: TestDF170Tiers (0.30s)
+normal --- PASS: TestDF170AuditTurns (0.45s)
+normal --- PASS: TestDF170DriftIsCaught (0.11s)
+retire-all --- PASS: TestDF170SharedNodes (5.23s)
+retire-all --- PASS: TestDF170DamageIsReportedAsBefore (0.22s)
+retire-all --- PASS: TestDF170ServedLists (0.62s)
+retire-all --- PASS: TestDF170Tiers (0.25s)
+retire-all --- PASS: TestDF170AuditTurns (0.46s)
+retire-all --- PASS: TestDF170DriftIsCaught (0.09s)
+
+## Named neighbours: marks, graph, tiers, snapshots catalog, paged lists, volumes and file trees in the graph
+normal: 68 pass, 0 skip, 0 fail, 113 s; retire-all: 68 pass, 0 skip, 0 fail, 132 s (the four lanes and a build side by side)
+-run '^TestDF(48|49|82Graph|89|93|104|117|145)|^TestDF140(GraphFollowsVolumes|ReclaimIsExact|DamageFailsClosed|OnlineMaintenance|RepairVolumeFromPeer)$|^TestDF148GraphAndDamage$|^TestDF150.*(Graph|Damage|Lifetime|Collect)|^TestDF143(Volumes|Append)?.*Volume'
+TestDF104DebtCheckpoint TestDF104DebtCheckpointCuts TestDF104ScanSnapshotTables TestDF104SharedUnits TestDF117QuietPlacementOffloadHold 
+TestDF117SharedAuthorityBaseTier TestDF117GraphTiersMatchOracle TestDF117PlacementLifecycle TestDF117PlacementDamageFailsClosed TestDF117QuietSegmentPlaced 
+TestDF117MisplacedShareDefers TestDF140DamageFailsClosed TestDF140GraphFollowsVolumes TestDF140ReclaimIsExact TestDF140OnlineMaintenance 
+TestDF140RepairVolumeFromPeer TestDF143HandoffCarriesVolumes TestDF143ProtectionRebuildsVolumes TestDF143AppendBesideVolumes TestDF145TreeIsAFunctionOfItsRows 
+TestDF145RecordsAreCanonical TestDF145AppendMatchesFlat TestDF145ResumeIsChecked TestDF145ObjectOperations TestDF145LongReadsUseWindows 
+TestDF145GraphFollowsNodes TestDF145Maintenance TestDF145DamageFailsClosed TestDF145Bundles TestDF145CrashCuts TestDF145Fence TestDF145AuthorityServed 
+TestDF145Concurrent TestDF145RemoteAndReplication TestDF148GraphAndDamage TestDF150GraphFollowsTrees TestDF150DamageFailsClosed TestDF48MemoMarkMatchesFullScan 
+TestDF48MemoDamageDetectedWithinRotation TestDF48MemoForgetsPrunedVersions TestDF48MemoBudget TestDF48GateOutOfJournalInputs TestDF49GraphMatchesFullScan 
+TestDF49GraphRebuildsOnBrokenPremise TestDF49GraphDamageWithinRotation TestDF49GraphLooseChunkCheckedEveryMark TestDF49GraphSnapshotDelete 
+TestDF49UsageFollowsFlips TestDF49ExplicitAuditCatchesDrift TestDF49GraphTransientRoots TestDF49GraphConcurrentWrites TestDF82GraphAuthorityMatchesFullScan 
+TestDF82GraphTransientRecords TestDF82GraphConcurrentAuthority TestDF82GraphRepresentationRoots TestDF89DF90SnapshotBundleRestoreLifecycle 
+TestDF89SnapshotMemoFollowsStoredBytes TestDF89SnapshotMemoRereadsPages TestDF89GraphMarkUsesMemo TestDF89HashFileHelpers 
+TestDF89RestorePipelineMatchesSequential TestDF93ReachabilityMatchesOracle TestDF93ReachabilityQueryDirect TestDF93ReachabilityConcurrent 
+TestDF93SnapshotRootMemo TestDF93StatsSnapshotRoots TestDF93DiffFetchesConcurrently TestDF93BuildObjectDiffMatchesOracle 
+
+## Race detector, 87 s, exit 0, no report (before the two last cases were added to ServedLists and Tiers)
+--- PASS: TestDF140OnlineMaintenance (5.27s)
+--- PASS: TestDF145Concurrent (6.28s)
+--- PASS: TestDF170SharedNodes (42.88s)
+--- PASS: TestDF170ServedLists (4.25s)
+--- PASS: TestDF170AuditTurns (3.28s)
+--- PASS: TestDF49GraphConcurrentWrites (3.86s)
+--- PASS: TestDF82GraphConcurrentAuthority (19.80s)
+
+## Planted defects (code/defects.py): all ten fail a test. The first run missed two, whose cases were then added.
+caught: rows counted for a served manifest: TestDF170ServedLists TestDF170Tiers
+caught: a dead node keeps its children: TestDF170SharedNodes TestDF170ServedLists TestDF170Tiers
+caught: a node that only changes tier is not read: TestDF170Tiers
+caught: the expanding retry re-reads the mark's views: TestDF170DamageIsReportedAsBefore
+caught: transient lists are not visited: TestDF170SharedNodes TestDF170Tiers
+caught: snapshots are never read again: TestDF170AuditTurns
+caught: a changed snapshot file is trusted: TestDF170AuditTurns
+caught: a turn skips manifests: TestDF170AuditTurns
+caught: shared visits stop at a leaf held only by a body: TestDF170ServedLists
+caught: the list rotation ignores children: TestDF170DriftIsCaught
