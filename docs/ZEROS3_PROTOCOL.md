@@ -62,7 +62,7 @@ Response JSON currently has this shape:
   "operation_window_seconds": 86400,
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
-  "compose": 2, "root_transfer": ["volume", "tree"],
+  "compose": 2, "root_transfer": ["volume", "tree", "snapshot"], "capture": 1,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
 }
@@ -1066,7 +1066,7 @@ Other errors: 400 `MalformedRequest` (also for unknown fields), `InvalidArgument
 
 ## Moving a volume or tree generation between servers
 
-`"root_transfer": ["volume", "tree"]` lists the kinds of `/_zeros3/v1/root`:
+`"root_transfer": ["volume", "tree", "snapshot"]` lists the kinds of `/_zeros3/v1/root`; snapshots have a path of their own (below):
 
 - `GET ?volume=<UUID>|tree=<UUID>&generation=<N>` (0 or absent: the head) returns the root file. With `hold=<token>`, a
   random name of the client's, the generation cannot be deleted for two minutes; repeating the request renews that, and
@@ -1114,6 +1114,33 @@ A commit's pieces are whole chunks. Chunks travel by the bulk protocol and the n
 **Compressed bulk fetch.** A bulk fetch of at most 512 chunks and 8 MiB with `X-Zeros3-Wire-Mbit: N` (1 to 199) may be answered with content type
 `application/x-zeros3-native-stream`: the frame of the native stream, whose records are raw or DEFLATE. A server that does
 not know the header answers with a plain frame.
+
+## Snapshots between servers, and captures
+
+Snapshots go under their own ID, through `/_zeros3/v1/root/snapshot`:
+
+```text
+GET  ?snapshot=ID[&hold=TOKEN]   the descriptor, as in a bundle; hold as for other roots
+POST ?manifests=ID               body [[first, count], ...]: these manifests, by their place in UUID order, as many as fit in 8 MiB
+POST ?import=manifests           body: manifests. {"status": "stored"}, or "missing" with the chunks to send first
+POST ?import=snapshot            body: the descriptor. "imported", "present", or "manifests" with the runs that are missing
+```
+
+A manifest travels as UUID (36 bytes), SHA-256 (32), length (4, big-endian) and the bytes a bundle has for it. The destination stores none
+before its content, and publishes the descriptor when every manifest and its content is there and agrees with it.
+What nothing names yet may be collected; the next answer asks for it again.
+
+`"capture": 1` announces `/_zeros3/v1/capture`. `POST` takes a capture:
+
+```json
+{"version": 1, "series": "UUID", "new": true, "operation": "UUID", "name": "shop", "declared": "paused",
+ "members": [{"name": "docs", "kind": "snapshot", "bucket": "shop", "prefix": "docs", "expect": "SUMS"}, {"name": "db", "kind": "volume", "id": "UUID"}]}
+```
+
+The client chooses both UUIDs; an operation that was done answers with its capture and `present`. Without `new` the series exists, and without
+`members` they are those of its last capture. The answer is the record, which is also the file `capture.json` of the series' generation:
+each member with `id`, `generation`, `commitment` (of a snapshot the SHA-256 of its descriptor), `made`, and `expected` if it has a list. `GET ?series=UUID[&generation=N][&check=1]`
+returns a record, with `check` and `missing` members; `GET` alone the last of each series; `POST ?series=UUID&prune=N` removes all but N.
 
 ## Reachability endpoint
 

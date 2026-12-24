@@ -808,6 +808,13 @@ Chunks that arrive as DEFLATE over the native stream are stored in packs as they
 came, and a client that says it is behind a slow link gets such records as
 they are stored. Each is decoded and compared with its digest on the way.
 
+### Captures
+
+A capture (section 16zj, DF179) names roots of several kinds that were seen at one instant. Two locks make the instant: sessions of volumes in
+use hold still while their layers are frozen, and under the locks for the publication of roots and for the namespace the heads and the buckets are read. Storing comes after. The record
+is `capture.json` in a generation of a small file tree, so there is no format, feature or root kind for it. It is published last and names its
+members by commitment. Members keep their own lifetimes; a generation that a mount or a session made for itself is taken over when a capture names it.
+
 ## Portable bundles
 
 Portable bundles contain logical storage state, never physical pack/tier state.
