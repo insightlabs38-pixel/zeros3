@@ -328,6 +328,29 @@ func TestDF171ResumeRefused(t *testing.T) {
 	if _, whole := other.pending(); !whole {
 		t.Fatal("took another store's progress")
 	}
+	// a copy of the store that went another way and has a journal of the same length: only its bytes tell
+	l.s.optQ.Store(nil)
+	mustOK(t, l.s.Close())
+	twin := &df171Lab{t: t, dir: filepath.Join(t.TempDir(), "twin"), c: l.c, pol: l.pol, want: map[string][]byte{}}
+	mustOK(t, os.CopyFS(twin.dir, os.DirFS(l.dir)))
+	l.open()
+	twin.open()
+	t.Cleanup(func() { twin.s.Close() })
+	l.put("n/1", []byte("x"))
+	twin.put("n/2", []byte("x"))
+	l.q.save()
+	if a, b := l.s.projectionCursor(), twin.s.projectionCursor(); a != b {
+		t.Fatalf("the journals differ in length: %+v, %+v", a, b)
+	}
+	ours, err := os.ReadFile(path)
+	mustOK(t, err)
+	twin.s.optQ.Store(nil)
+	mustOK(t, twin.s.Close())
+	mustOK(t, os.WriteFile(filepath.Join(twin.dir, rgPlanCacheDir, optProgressFile), ours, 0o644))
+	twin.open()
+	if _, whole := twin.pending(); !whole {
+		t.Fatal("took the progress of a store that went another way")
+	}
 	// history folded past the saved position holds the net effect only
 	df144Small(t, 1<<20)
 	for i := range 200 {
