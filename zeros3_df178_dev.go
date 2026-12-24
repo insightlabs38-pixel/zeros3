@@ -197,7 +197,7 @@ func (srv *Server) getTreeFile(w http.ResponseWriter, r *http.Request, rd *FileT
 	gone := false
 	err = inOrder(n, min(3, maintWorkers()), func(i int, _ *[]byte) ([]byte, error) {
 		lo, hi := max(rng.start, (first+int64(i))*window), min(rng.end+1, (first+int64(i)+1)*window)
-		b := make([]byte, hi-lo)
+		b := pieceBuf(hi - lo)
 		if k, err := f.ReadAt(b, lo); k < len(b) {
 			return nil, cmpErr(err, io.ErrUnexpectedEOF)
 		}
@@ -205,6 +205,7 @@ func (srv *Server) getTreeFile(w http.ResponseWriter, r *http.Request, rd *FileT
 	}, func(b []byte) error {
 		begin()
 		_, err := w.Write(b)
+		pieceDone(b)
 		gone = err != nil
 		return err
 	})
@@ -675,12 +676,14 @@ func (t *treePeer) load(id string, gen uint64, hold bool) (*FileTreeReader, erro
 	return &FileTreeReader{root: root, st: ftState{s: &t.stub, view: ftView{s: &t.stub, delta: m}}}, nil
 }
 
+var treeFetchBytes = int64(4 << 20) // of chunks in one request; a variable for tests
+
 func (t *treePeer) fetch(ctx context.Context, want []chunkSum, emit func(i int, data []byte) error) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	size := int64(4 << 20)
+	size := treeFetchBytes
 	if t.mbit > 0 { // so that a slow link has all its requests moving
-		size = 1 << 20
+		size = min(size, 1<<20)
 	}
 	var cuts []int
 	n := int64(0)

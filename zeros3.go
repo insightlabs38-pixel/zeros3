@@ -205217,7 +205217,7 @@ func (t *CheckpointTensor) box(from, to []int64) (b ckBox, err error) {
 
 // readSeg returns the bytes of a segment. in is scratch.
 func (c *CheckpointReader) readSeg(g *ckSeg, in *[]byte) ([]byte, error) {
-	buf := make([]byte, g.bytes())
+	buf := pieceBuf(g.bytes())
 	p, o := g.period(), int64(0)
 	for _, l := range g.lanes {
 		f, err := c.r.Open(l.part.file)
@@ -205260,7 +205260,28 @@ func (c *CheckpointReader) writeBoxes(w io.Writer, boxes []ckBox) error {
 		}
 	}
 	return inOrder(len(segs), min(4, maintWorkers()), func(i int, in *[]byte) ([]byte, error) { return c.readSeg(segs[i], in) },
-		func(b []byte) error { _, err := w.Write(b); return err })
+		func(b []byte) error { _, err := w.Write(b); pieceDone(b); return err })
+}
+
+const pieceMax = 4 << 20
+
+var pieceBufs sync.Pool // of *[pieceMax]byte
+
+// pieceBuf returns a buffer for a piece on its way to a client; what is in it is of no meaning.
+func pieceBuf(n int64) []byte {
+	if n > pieceMax/8 && n <= pieceMax {
+		if b, _ := pieceBufs.Get().(*[pieceMax]byte); b != nil {
+			return b[:n]
+		}
+		return new([pieceMax]byte)[:n]
+	}
+	return make([]byte, n)
+}
+
+func pieceDone(b []byte) {
+	if cap(b) == pieceMax {
+		pieceBufs.Put((*[pieceMax]byte)(b[:pieceMax]))
+	}
 }
 
 // inOrder makes n pieces on some goroutines and passes them to use in order; at most two per goroutine are held.

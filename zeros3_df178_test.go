@@ -701,10 +701,10 @@ func TestDF178Cuts(t *testing.T) {
 
 	// The server goes away after some of the content.
 	work := t.TempDir()
-	left := 1200 << 10
+	left := 1300 << 10
 	flaky := df175Proxy(t, direct, nil, func(r *http.Request, data []byte) []byte {
 		if strings.Contains(r.URL.Path, "fetch") {
-			if left -= len(data); left < 0 && len(data) > 300<<10 {
+			if left -= len(data); left < 0 && len(data) > 100<<10 {
 				panic(http.ErrAbortHandler)
 			}
 		}
@@ -712,9 +712,11 @@ func TestDF178Cuts(t *testing.T) {
 	})
 	delay := peerRetryDelay
 	peerRetryDelay = time.Millisecond
-	defer func() { peerRetryDelay = delay }()
+	batch := treeFetchBytes
+	treeFetchBytes = 512 << 10
+	defer func() { peerRetryDelay, treeFetchBytes = delay, batch }()
 	cfg := treeRestoreConfig{Tree: id, Gen: 1, Out: filepath.Join(work, "out")}
-	if _, err := (&df178Run{t, s, flaky, true, 50, 1}).restore(cfg); err == nil {
+	if _, err := (&df178Run{t, s, flaky, true, 0, 1}).restore(cfg); err == nil {
 		t.Fatal("the cut was not noticed")
 	}
 	if _, err := os.Lstat(cfg.Out); !errors.Is(err, fs.ErrNotExist) {
