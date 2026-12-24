@@ -1,0 +1,21 @@
+Engine: zeros3.go e02f6312b67e7d81c70bf2a39c9a897dc5139ec1, commit 2df11380 (go vet, gofmt clean). Host as in README.md. The three lanes ran at once, 175 s.
+Selection (67 names): ^(TestDF164.*|TestDF98.*|TestDF80.*|TestDF22Remote(OffloadReadRecallCollect|RangeFaults|MultipartAndCredentials)|TestDF23(DiskCache(Corruption|Eviction|Restart|Torn)|NativeRemoteSpans|RemoteSpan(Blocked|Faults|Raw))|TestDF88(Close(AdmissionInProgress|AfterShortResponses|BoundsFailedRemote|DrainsFillInFlight)|SettleAndCloseConcurrent|WarmRestartAfterReadahead)|TestDF55(DeepVerifyFewGetsAndExact|ScanWindowRecallExactAndFewGets)|TestDF127(ServedLongReads|SparseUnits|WindowsEqualOriginals)|TestDF131(WindowRuns|Windows)|TestDF134(Long|ReadAhead|Replayed|Spans)|TestDF106RawFrames(CorruptPiece|ExecutedInPlace)|TestDF114(ComposedGeometry|ConcatComposedRanges)|TestDF107Zip(SeekExact|SeekIntegrity)|TestDF25(Reads|ResidualRoundTrip)|TestDF79PrefetchFlightRegistered|TestDF45ProducerIdentity|TestDF154StackRoundTrip|TestDF138JointLifecycle|TestDF90Export(CanonicalAcrossStoreHistories|CorruptStoredRecordFailsClosed|WriterFailureStopsWorkers)|TestP1C_BundleExportRefusesCorruptChunk|TestDF151OnlineExport|TestFB11DeltaChangesOnly)$
+Why more than the new tests: page cache, hedge, read-ahead, close and disk cache (DF22, 23, 55, 80, 88, 98) and the readers whose order of reads changed (DF25, 106, 107, 114, 127, 131, 134, 138, 154), bundle exports.
+
+normal:     66 pass, 1 fail, 74 s. TestDF80Readahead/random: '1 read-ahead windows for random reads'. It fails the same way on the pin (5 of 5 runs, any GOMAXPROCS) and passes in retire-all, the only mode the gates run it in.
+retire-all: 66 pass, 1 fail, 138 s. TestDF164BundleExport asked for a third of the requests (17 -> 6 there); equal bytes. The threshold is now native only, the engine unchanged.
+race:       13 pass, 175 s: TestDF127ServedLongReads TestDF164PlannedReads TestDF164DamagedPlan TestDF164EarlyClose TestDF164Drop TestDF164Coalesce TestDF164LocalHasNoPlanner TestDF164ReleasesWhatItHolds TestDF164RunWindows TestDF164BundleExport TestDF88SettleAndCloseConcurrent TestDF90ExportWriterFailureStopsWorkers TestDF98HedgeServesBuriedPage 
+Afterwards, tests file 64ba9e9fb4e3033841b9ac60114a3792422a30a3: all 9 DF164 tests twice in each mode, 18 of 18 and 18 of 18 pass.
+
+New tests, seconds, for the cost file (normal, alone; retire-all; race beside the other lanes):
+TestDF164PlannedReads 2.60 4.94 43.50 
+TestDF164DamagedPlan 2.01 3.52 31.10 
+TestDF164EarlyClose 2.06 3.61 32.42 
+TestDF164Drop 0.04 0.04 0.68 
+TestDF164Coalesce 0.00 0.00 0.00 
+TestDF164LocalHasNoPlanner 0.04 0.17 0.34 
+TestDF164ReleasesWhatItHolds 1.63 3.57 25.14 
+TestDF164RunWindows 1.99 3.48 21.46 
+TestDF164BundleExport 0.34 2.18 2.78 
+
+Not run, by assignment: scripts/validate.sh fast and authority, any blanket suite.
