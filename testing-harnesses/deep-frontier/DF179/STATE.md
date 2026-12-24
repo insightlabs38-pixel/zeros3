@@ -1,0 +1,8 @@
+# DF179 state
+
+- Status: ACTIVE (integrator/publisher of DF176-DF179)
+- Owner token: df179-fb89ea4baa3d. Lease until 2026-12-24T23:51:08Z.
+- Baseline pin: research/next 6aa24f0474e6dbc7a7305a7be34dfd2f2dc9a2b2 (DF172_COMPLETE DF173_COMPLETE DF174_COMPLETE DF175_COMPLETE
+  DF172_DF173_DF174_DF175_INTEGRATED, all leases released), engine blob f08b0fa83e115777a385549fbd483caec238d328.
+- Predecessor slot DF175: COMPLETE, released, published at the pin. No recovery needed.
+- Remaining: study, build, test, merge DF176-DF178 when READY, gates, publish.
