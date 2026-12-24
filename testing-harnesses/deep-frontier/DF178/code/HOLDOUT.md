@@ -28,3 +28,13 @@ Expected:
 - cold restore: wall time and bytes no worse than the pin's transfer alone; CPU of both sides at most that of transfer and restore;
 - a cut restore run again fetches at most 1.1 times what was missing;
 - box reader: at most 1.03 times the shards' bytes; the others at least 1.2 times; composing stores at least 10% of qwen for each layout with split columns, names nothing.
+
+## Second set (committed before it was fetched or cut)
+
+The first set, on engine e71387c4, met its bounds but one (a cut restore of conv fetched 1.15 instead of 1.1 times what was missing), and showed 2.7-3.2 CPU s
+on the host to rebuild 511 MB from another layout, 3 times the pin's export. After that a proved chunk is written at once to files that will be written anyway,
+and hashed once instead of twice. This engine is the commit that adds this text.
+- qwen8: Qwen2.5-0.5B layers 8-15, no embedding, no norm; layouts hf1, mp3, dcp:6, dcp:2x3. neox7: EleutherAI/pythia-70m, steps 142000 and 143000 and the mix with
+  the last layer of 143000; mp3.
+- Expected: every directory exact; another layout on the host: at most 6% fetched, host CPU at most 2 times the pin's export; nothing changed: at most 4% fetched and 0
+  written; next step: at most 1.15 times the wall time of a cold restore; cold: CPU of both sides at most that of the pin.

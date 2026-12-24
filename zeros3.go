@@ -211260,12 +211260,14 @@ type rsChunk struct {
 	places [][]rsPlace // by group: those of one directory and generation fit together
 	from   []rsPlace   // these have it
 	trust  bool        // its parts came as ranges nothing can prove
-	ranged bool        // from has ranges, which it proved
+	ranged bool        // from, if found, has ranges, which it proved
+	local  bool        // some of its uses are written already
 }
 
 type treeRestore struct {
 	cfg    *treeRestoreConfig
 	ctx    context.Context
+	stop   context.CancelCauseFunc
 	r      *FileTreeReader
 	l      *ftLayout
 	stage  string
@@ -211330,6 +211332,8 @@ type rsJoin struct {
 	n    int64
 }
 
+var rsKnown = bytes.Repeat([]byte{1}, 4<<10)
+
 func (j *rsJoin) reset(n int64) {
 	j.b, j.mask, j.n = slices.Grow(j.b[:0], int(n))[:n], slices.Grow(j.mask[:0], int(n))[:n], 0
 	clear(j.mask)
@@ -211345,8 +211349,8 @@ func (j *rsJoin) put(at int64, b []byte) bool {
 		}
 		if m[0] == 0 {
 			copy(j.b[at:], b[:k])
-			for i := range m[:k] {
-				m[i] = 1
+			for i := 0; i < k; {
+				i += copy(m[i:k], rsKnown)
 			}
 			j.n += int64(k)
 		} else if !bytes.Equal(j.b[at:at+int64(k)], b[:k]) {
@@ -211359,6 +211363,16 @@ func (j *rsJoin) put(at int64, b []byte) bool {
 
 // join reads the places and reports whether they make up the chunk.
 func (c *rsChunk) join(j *rsJoin, places []rsPlace) bool {
+	if len(places) == 1 && places[0].whole() {
+		f, err := os.Open(places[0].path)
+		if err != nil {
+			return false
+		}
+		defer f.Close()
+		j.b = slices.Grow(j.b[:0], int(c.n))[:c.n]
+		n, _ := f.ReadAt(j.b, places[0].e.start())
+		return int64(n) == c.n && sha256.Sum256(j.b) == c.sum
+	}
 	j.reset(c.n)
 	for i := range places {
 		p := &places[i]
@@ -211401,6 +211415,28 @@ search:
 		return
 	}
 	t.creditAll(c, j.b)
+	t.hand(c, j.b)
+}
+
+// hand writes a chunk that the host has into the files that will be written in any case. What other files need of it waits
+// until it is known whether they are whole.
+func (t *treeRestore) hand(c *rsChunk, data []byte) {
+	var now, later []rsUse
+	for _, u := range c.uses {
+		if t.maybe(u.file) {
+			later = append(later, u)
+		} else if !t.done(c, u) {
+			now = append(now, u)
+		}
+	}
+	if c.uses = later; len(now) == 0 {
+		return
+	}
+	c.local = true
+	atomic.AddInt64(&t.res.Local, c.n)
+	if err := t.put(c, now, data); err != nil {
+		t.stop(err)
+	}
 }
 
 const rsWrong = -1 << 60
@@ -211599,11 +211635,17 @@ func (t *treeRestore) scan(lost []*rsChunk) {
 				if sum := sha256.Sum256(x); want[sum] != nil {
 					p.hits.Add(1)
 					m := int64(len(x))
+					c := want[sum]
 					mu.Lock()
-					if c := want[sum]; c.from == nil {
+					first := c.from == nil
+					if first {
 						c.from = []rsPlace{{p.path, &ftExt{end: at + m, n: m, flags: ftChunk, sum: sum, clen: m}, -1, -1, -1}}
 					}
 					mu.Unlock()
+					if first {
+						t.creditAll(c, x)
+						t.hand(c, x)
+					}
 				}
 				b, at = b[len(x):], at+int64(len(x))
 			}
@@ -211812,11 +211854,11 @@ func (t *treeRestore) ranges(lost []*rsChunk) error {
 			}
 		}
 	}
-	t.findAll(again)
 	for _, c := range again {
-		c.ranged = c.from != nil
+		c.ranged = true
 	}
-	return nil
+	t.findAll(again)
+	return context.Cause(t.ctx)
 }
 
 // covered reports whether the wanted files and those of the host have all bytes of the chunk among them, by their maps.
@@ -211972,7 +212014,7 @@ func (t *treeRestore) maybe(f int32) bool {
 
 // done reports whether a use needs no more: its extent came as a range, and the chunk proved it or cannot be had.
 func (t *treeRestore) done(c *rsChunk, u rsUse) bool {
-	return (c.trust || c.ranged) && t.ranged[rsUse{u.file, u.ext, 0}]
+	return (c.trust || c.ranged && c.from != nil) && t.ranged[rsUse{u.file, u.ext, 0}]
 }
 
 func (t *treeRestore) put(c *rsChunk, uses []rsUse, data []byte) error {
@@ -212056,7 +212098,9 @@ func (t *treeRestore) write(whole []bool, held []rsHeld) error {
 			cancel(fmt.Errorf("%s changed while it was read", c.from[0].path))
 			return
 		}
-		atomic.AddInt64(&t.res.Local, c.n)
+		if !c.local {
+			atomic.AddInt64(&t.res.Local, c.n)
+		}
 		if err := t.put(c, uses, j.b); err != nil {
 			cancel(err)
 		}
@@ -212145,7 +212189,9 @@ func restoreTree(ctx context.Context, cfg treeRestoreConfig) (res TreeRestoreRes
 	case err != nil && !errors.Is(err, fs.ErrNotExist):
 		return res, err
 	}
-	t := &treeRestore{cfg: &cfg, ctx: ctx, chunks: map[[32]byte]*rsChunk{}, ranged: map[rsUse]bool{}}
+	t := &treeRestore{cfg: &cfg, chunks: map[[32]byte]*rsChunk{}, ranged: map[rsUse]bool{}}
+	t.ctx, t.stop = context.WithCancelCause(ctx)
+	defer t.stop(nil)
 	t0 := time.Now()
 	lap := func() int64 { d := time.Since(t0); t0 = time.Now(); return d.Milliseconds() }
 	if t.r, err = cfg.Source.load(cfg.Tree, cfg.Gen, true); err != nil {
@@ -212244,6 +212290,9 @@ func restoreTree(ctx context.Context, cfg treeRestoreConfig) (res TreeRestoreRes
 	}
 	t.findAll(t.order)
 	t.scan(t.lost())
+	if err := context.Cause(t.ctx); err != nil {
+		return res, err
+	}
 	t.res.Millis.Host = lap()
 	if err := t.ranges(t.lost()); err != nil {
 		return res, err
