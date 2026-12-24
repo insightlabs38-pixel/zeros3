@@ -227,11 +227,11 @@ func df88DiskHas(t *testing.T, dir string, rs *remoteStore, o *df88Origin, first
 	var st remoteStats
 	c := openRemoteDiskCache(dir, 64<<20, &st)
 	defer c.close()
-	name := rs.diskName(df88Key)
+	id, _ := rs.diskID(df88Key)
 	var have []bool
 	for i := first; i <= last; i++ {
 		n := min(remotePageBytes, int64(len(o.data))-i*remotePageBytes)
-		got, ok := c.get(name, i, int(n))
+		got, ok := c.get(id, i, int(n), 1)
 		if ok && !bytes.Equal(got, o.data[i*remotePageBytes:i*remotePageBytes+n]) {
 			t.Fatalf("page %d persisted with the wrong bytes", i)
 		}
@@ -437,7 +437,7 @@ func TestDF88WarmRestartAfterReadahead(t *testing.T) {
 	if n := o.gets.Load() - gets; n != 0 {
 		t.Fatalf("warm restart fetched %d ranges remotely (disk hits %d)", n, rs2.stats.DiskHits.Load())
 	}
-	if !strings.HasSuffix(rs.diskName(df88Key), ".rpc") {
+	if id, ok := rs.diskID(df88Key); !ok || id == (remoteObjID{}) {
 		t.Fatal("no disk cache name")
 	}
 }

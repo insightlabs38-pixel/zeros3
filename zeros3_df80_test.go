@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"io"
+	"math/bits"
 	"math/rand/v2"
 	"path/filepath"
 	"sync"
@@ -334,12 +335,11 @@ func TestDF80Readahead(t *testing.T) {
 // page reads back exact or as a miss.
 func TestDF80DiskCacheBoundConcurrentPuts(t *testing.T) {
 	var stats remoteStats
-	slot := remotePageBytes + 8
-	limit := 8 * slot
+	limit := 8 * (remotePageBytes + 8)
 	c := openRemoteDiskCache(t.TempDir(), limit, &stats)
 	t.Cleanup(c.close)
-	names := []string{"a.rpc", "b.rpc", "c.rpc", "d.rpc"}
-	page := func(name string, idx int64) []byte {
+	names := []remoteObjID{{1}, {2}, {3}, {4}}
+	page := func(name remoteObjID, idx int64) []byte {
 		b := make([]byte, remotePageBytes)
 		r := rand.New(rand.NewPCG(uint64(idx), uint64(name[0])))
 		for i := range b {
@@ -367,8 +367,10 @@ func TestDF80DiskCacheBoundConcurrentPuts(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			for k := range 16 {
-				name := names[(g+k)%len(names)]
-				c.put(name, int64(g*16+k)%40, page(name, int64(g*16+k)%40))
+				name, idx := names[(g+k)%len(names)], int64(g*16+k)%40
+				if _, ok := c.get(name, idx, int(remotePageBytes), 65); !ok { // a fill asks first
+					c.put(name, idx, page(name, idx), 65)
+				}
 			}
 		}()
 	}
@@ -379,18 +381,18 @@ func TestDF80DiskCacheBoundConcurrentPuts(t *testing.T) {
 	}
 	c.mu.Lock()
 	var counted int64
-	for _, f := range c.files {
-		counted += f.base + int64(len(f.slots))*slot
+	for _, e := range c.ext {
+		counted += int64(bits.OnesCount8(e.mask)) * remotePageBytes
 	}
-	used := c.used
+	used, index := c.pages*remotePageBytes, c.size()-c.pages*remotePageBytes
 	c.mu.Unlock()
-	if used != counted || used > limit {
-		t.Fatalf("disk cache counts %d bytes, its files %d, bound %d", used, counted, limit)
+	if alloc := allocatedBytes(c.data.Name()) + allocatedBytes(c.index.Name()); used != counted || used+index > limit || alloc > limit {
+		t.Fatalf("disk cache counts %d bytes, its records %d, its files %d, bound %d", used, counted, alloc, limit)
 	}
 	for _, name := range names {
 		for idx := range int64(40) {
-			if got, ok := c.get(name, idx, int(remotePageBytes)); ok && !bytes.Equal(got, page(name, idx)) {
-				t.Fatalf("%s page %d reads back wrong", name, idx)
+			if got, ok := c.get(name, idx, int(remotePageBytes), 65); ok && !bytes.Equal(got, page(name, idx)) {
+				t.Fatalf("%x page %d reads back wrong", name, idx)
 			}
 		}
 	}

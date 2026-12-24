@@ -1092,7 +1092,14 @@ objects at once, a stub in `tiers/cold/tmp`.
 
 The remote page cache lives in `remote-cache/` (1 GiB by default;
 `ZEROS3_REMOTE_DISK_CACHE_MIB`, 0 turns it off). It is disposable: deleting the
-directory while the store is stopped loses nothing.
+directory while the store is stopped loses nothing. The bound covers the space
+its two files occupy (`pages` is sparse: look at `du`, not `ls`). When it is full
+it keeps the pages whose loss would cost most requests and bytes, so one long
+scan neither displaces what small reads need nor is written in full. Its order
+survives a restart. One process writes it; a read-only command beside a server
+only reads it. Records that maintenance moves to a new remote object stay
+cached, unless the process restarts between the rewrite and the offload. The
+first start of this version drops the page files (`*.rpc`) of older ones.
 
 ## Replacing a failed tier device
 

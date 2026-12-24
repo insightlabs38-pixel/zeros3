@@ -1,0 +1,11 @@
+no admission rule: caught by TestDF165KeepsWhatCostsMost 
+page CRC without its object: SURVIVED (equivalent: the record holds the CRC of its own page, so other bytes fail either way)
+evicted pages not freed: caught by TestDF165KeepsWhatCostsMost TestDF165OpenCases TestDF165Concurrent 
+extents evicted while written: SURVIVED (equivalent: clearPages keeps a slot that is being written; see the last line)
+credit lost at restart: caught by TestDF165KeepsWhatCostsMost 
+two owners: caught by TestDF165SecondOpenerReadsOnly 
+clients opened side by side: caught by TestDF165FirstReadersShareOneClient 
+records of a rewrite forgotten: caught by TestDF165HeatFollowsRewrite 
+retired pages kept: SURVIVED at first, since the test let collection remove them; with collection held back: caught by TestDF165HeatFollowsRewrite
+lost space not reclaimed: caught by TestDF165DamageReadsAsMiss 
+slot freed while written: caught by TestDF165Concurrent 

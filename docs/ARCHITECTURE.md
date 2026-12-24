@@ -846,7 +846,14 @@ pack by its id as the bytes arrive, instead of decoding each record, takes what
 the page caches hold, and keeps its staged part when the link breaks.
 
 `remote-cache/` keeps fetched pages across restarts (CRC-checked, bounded,
-disposable). An applied `tier rebalance` recodes packs moving whole into cold as
+disposable). Since DF165 it is one sparse page file and an index of 64-byte
+records, one per extent of eight neighbouring pages of an immutable object. Each
+request credits the extents it touches with what fetching them would have cost,
+a share of a round trip and the transfer; the extent with the least credit per
+page and unit of time leaves whole, and a new one worth less than twice that is
+not written. A page is named by its object's recorded SHA-256 and checked by a
+CRC that covers that name, then by the reader's own digests as before, so the
+cache can lose pages but never vouch for any. An applied `tier rebalance` recodes packs moving whole into cold as
 LZRC and, when the store has a remote, continues with the ordinary offload.
 
 ## Maintenance
