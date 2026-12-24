@@ -1,0 +1,23 @@
+broad-pin.jsonl            load   56.3s | 12 arrivals: cpu   75.3s (whole 10: 67.1, families 6.7, passes 1.5) read 593 write 79 MB, mean store 14.87 cache 23.08 MB | end 15.35+23.45 | restart cpu 7.33s
+broad-n7.jsonl             load   65.9s | 12 arrivals: cpu   15.0s (whole 0: 0.0, families 13.3, passes 1.6) read 444 write 81 MB, mean store 14.64 cache 28.25 MB | end 15.13+25.57 | restart cpu 0.26s
+cross-pin.jsonl            load    7.9s | 32 arrivals: cpu   70.4s (whole 35: 45.0, families 21.3, passes 4.0) read 562 write 102 MB, mean store 2.06 cache 5.88 MB | end 1.95+6.73 | restart cpu 1.20s
+cross-nosweep.jsonl        load    7.5s | 32 arrivals: cpu   32.8s (whole 0: 0.0, families 29.0, passes 3.8) read 378 write 63 MB, mean store 2.09 cache 9.78 MB | end 2.08+5.98 | restart cpu 2.00s
+cross-n5.jsonl             load    7.3s | 32 arrivals: cpu   41.2s (whole 3: 5.7, families 30.5, passes 5.0) read 387 write 72 MB, mean store 2.04 cache 7.04 MB | end 1.99+5.98 | restart cpu 0.01s
+cross-n9.jsonl             load    7.4s | 32 arrivals: cpu   57.1s (whole 6: 11.6, families 41.1, passes 4.5) read 477 write 107 MB, mean store 1.94 cache 6.41 MB | end 2.04+6.77 | restart cpu 0.02s
+pin, broad set, by step
+pin   load                 129.7MB cpu  56.31 whole 4:27.24 fam 0:0.00 pass 5:29.08 packs 29 wrote 26.8 store 15.3+22.2 r 685 w 52 obj 18520 changed 0
+pin   arrive-acorn           0.6MB cpu   9.61 whole 1:9.06 fam 1:0.47 pass 2:0.08 packs 1 wrote 0.0 store 14.7+23.1 r 63 w 16 obj 18520 changed 0
+pin   arrive-ajv             1.0MB cpu   0.68 whole 0:0.00 fam 2:0.54 pass 2:0.14 packs 1 wrote 0.1 store 14.7+23.1 r 28 w 2 obj 18520 changed 0
+pin   arrive-axios           2.2MB cpu  15.73 whole 2:13.99 fam 1:1.62 pass 3:0.13 packs 3 wrote 0.3 store 14.8+23.0 r 93 w 12 obj 18525 changed 0
+pin   arrive-body-parser     0.0MB cpu   0.57 whole 0:0.00 fam 2:0.47 pass 2:0.10 packs 1 wrote 0.0 store 14.8+23.0 r 26 w 2 obj 18524 changed 0
+pin   arrive-chai            0.2MB cpu   6.95 whole 1:6.43 fam 1:0.37 pass 2:0.15 packs 3 wrote 0.4 store 14.7+23.0 r 48 w 9 obj 18524 changed 0
+pin   arrive-chalk           0.0MB cpu   0.53 whole 0:0.00 fam 2:0.45 pass 2:0.08 packs 1 wrote 0.0 store 14.7+23.0 r 26 w 1 obj 18524 changed 0
+pin   arrive-commander       0.2MB cpu   6.38 whole 1:6.00 fam 1:0.30 pass 2:0.07 packs 1 wrote 0.0 store 14.7+23.0 r 45 w 2 obj 18524 changed 0
+pin   arrive-dayjs           0.7MB cpu   6.73 whole 1:6.28 fam 1:0.38 pass 2:0.07 packs 1 wrote 0.1 store 15.0+23.0 r 47 w 9 obj 18524 changed 0
+pin   arrive-debug           0.0MB cpu   0.62 whole 0:0.00 fam 2:0.48 pass 2:0.13 packs 1 wrote 0.0 store 15.0+23.0 r 27 w 1 obj 18524 changed 0
+pin   arrive-ejs             0.2MB cpu   7.40 whole 1:6.55 fam 1:0.54 pass 3:0.31 packs 4 wrote 0.6 store 15.0+23.2 r 62 w 10 obj 18526 changed 0
+pin   arrive-express         0.1MB cpu   6.57 whole 1:6.23 fam 1:0.24 pass 2:0.10 packs 1 wrote 0.0 store 15.0+23.2 r 44 w 2 obj 18525 changed 0
+pin   arrive-fastify         3.0MB cpu  13.55 whole 2:12.57 fam 1:0.87 pass 3:0.11 packs 2 wrote 0.2 store 15.4+23.4 r 85 w 10 obj 18527 changed 0
+pin   quiet                  0.0MB cpu   0.00 whole 0:0.00 fam 0:0.00 pass 0:0.00 packs 0 wrote 0.0 store 15.4+23.4 r 0 w 0 obj 18527 changed 0
+pin   restart-0              0.0MB cpu   7.28 whole 1:7.03 fam 0:0.00 pass 1:0.21 packs 0 wrote 0.0 store 15.4+23.5 r 46 w 0 obj 18527 changed 0
+pin   restart-1              0.0MB cpu   7.39 whole 1:7.18 fam 0:0.00 pass 1:0.17 packs 0 wrote 0.0 store 15.4+23.5 r 45 w 0 obj 18527 changed 0

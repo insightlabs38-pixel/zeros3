@@ -62247,7 +62247,7 @@ func (s *Store) remoteCollectDue(now time.Time) bool {
 // table holds -- the whole store is due once, as it was after every start, so no change is lost and unchanged contents keep their records.
 //
 // A slice over the whole store drops the cached analysis of contents that are gone, and may match contents of different families; on
-// release histories the latter stored nothing smaller, even where the packages share code. DF54 ran one after every pass that removed
+// release histories waiting for the latter cost nothing. DF54 ran one after every pass that removed
 // something, which on a store of 18500 objects was nine tenths of all maintenance. Now the dead entries pay for it as a pack's held space
 // pays for its rewrite (DF155): the slice is due once their estimated bytes, times the time they were held, equal its price, or at once
 // when they reach a quarter of the cache.
