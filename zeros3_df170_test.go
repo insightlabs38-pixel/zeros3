@@ -303,6 +303,35 @@ func TestDF170ServedLists(t *testing.T) {
 	} else if got, _ := df49Sets(rr); len(got) != func() int { shared, _ := df170Same(t, s, "transient"); return shared.tbl.len() }() {
 		t.Fatalf("a served transient root: %d chunks live", len(got))
 	}
+	// A list whose nodes only a served manifest holds, and one written during the mark that shares them and is not
+	// served: what the shared leaves name must be live, on a delta mark and on a rebuild.
+	lone := df170Rows(t, s, rng, 2500, bodies)
+	df170Object(t, s, "lone", lone, bodies)
+	step("a served list of its own", func() { df82Delta(t, s, flat(lone[:2400]), flat(lone)) })
+	for i, mode := range []string{"delta", "rebuild"} {
+		if mode == "rebuild" {
+			s.graphDrop()
+		}
+		more := append(slices.Clone(lone), df170Rows(t, s, rng, 1+i, bodies)...)
+		rr, rep := df49MarkDuring(t, s, true, func() { df170Object(t, s, "lone2", more, bodies) })
+		if !rr.OK() || !strings.HasPrefix(rep.GraphMark, mode) {
+			t.Fatalf("shared with a served list, %s: %q %+v", mode, rep.GraphMark, rr.Issues)
+		}
+		got, _ := df49Sets(rr)
+		for _, r := range more {
+			sum, err := decodeHexSHA256(r.SHA256)
+			mustOK(t, err)
+			if got[sum] != r.Length {
+				t.Fatalf("shared with a served list, %s: chunk %s of a transient root is not live", mode, r.SHA256[:8])
+			}
+		}
+		mustOK(t, s.DeleteObject("b", "lone2"))
+		zero := 0
+		res, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &zero})
+		mustOK(t, err)
+		mustOK(t, s.ApplyHistoryPrune(&res))
+		df49Mark(t, s, true)
+	}
 	step("given back", func() { mustOK(t, s.authRetire(served)) })
 	step("deleted", func() { mustOK(t, s.DeleteObject("b", "k1")) })
 }
