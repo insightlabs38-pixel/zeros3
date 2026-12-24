@@ -1,0 +1,18 @@
+Reads of one rank's file, qwen5 mp8 after hf1 (code/zeros3_df162lab_test.go.txt), warm, one process, final engine. 'woven' and 'references' are parts of one file.
+ordinary, same places        4 KiB  p50    0.003 ms  p99    0.193 ms
+woven                        4 KiB  p50    0.007 ms  p99    0.327 ms
+ordinary, other places       4 KiB  p50    0.004 ms  p99    0.230 ms
+references                   4 KiB  p50    0.004 ms  p99    0.269 ms
+ordinary, same places       64 KiB  p50    0.013 ms  p99    0.056 ms
+woven                       64 KiB  p50    0.032 ms  p99    0.931 ms
+ordinary, other places      64 KiB  p50    0.014 ms  p99    0.146 ms
+references                  64 KiB  p50    0.013 ms  p99    0.303 ms
+ordinary, same places     1024 KiB  p50    0.176 ms  p99    0.481 ms
+woven                     1024 KiB  p50    2.481 ms  p99    7.903 ms
+ordinary, other places    1024 KiB  p50    0.180 ms  p99    0.565 ms
+references                1024 KiB  p50    0.284 ms  p99    7.724 ms
+
+First rows of a tensor out of a restored group's 8 files without restoring it, cold page cache, whole process (conv dcp4x2, checkpoint cat -slice 0:4):
+0.145 s 0.117 cpu
+0.142 s 0.069 cpu
+0.140 s 0.104 cpu
