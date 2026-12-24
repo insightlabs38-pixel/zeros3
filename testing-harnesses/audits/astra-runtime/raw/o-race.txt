@@ -1,0 +1,21 @@
+TestAstraPipeHelpers
+TestDF29ParallelBlockDecode
+TestP2_PipelinedStreamsFailSafeAndLeakNothing
+=== RUN   TestAstraPipeHelpers
+--- PASS: TestAstraPipeHelpers (0.63s)
+=== RUN   TestDF29ParallelBlockDecode
+--- PASS: TestDF29ParallelBlockDecode (4.41s)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose
+2026/12/24 02:42:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 02:42:42 zeros3: GET /b/k aborted mid-stream: chunk read failed: cas: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+2026/12/24 02:42:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs
+2026/12/24 02:42:47 zeros3: GET /b/k aborted mid-stream: chunk read failed: pack: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed
+2026/12/24 02:42:51 zeros3: GET /b/k aborted mid-stream: chunk read failed: pack: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+--- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing (11.68s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose (4.85s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs (3.73s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed (3.10s)
+PASS
