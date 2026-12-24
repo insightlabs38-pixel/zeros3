@@ -76,4 +76,8 @@ the second layout of a 3.84 MB checkpoint took 9470 bytes to store and to send. 
 | result of `compose` | yes | **no** | **no** | no |
 
 ## Gates (raw/gate.txt)
-PENDING
+Commit 9f1ee3c4, engine 24ce0cc2; the commit after it holds only this report. Each gate was started once, one after the other.
+- `scripts/validate.sh fast`: exit 0, 258 s; 2806 selected, 2514 pass, 292 skip, 0 failing.
+- **`scripts/validate.sh authority`: exit 0, 1082 s**; 3117 selected, 2835 pass, 282 skip, and natively 125 selected, 114 pass, 11 skip; 0 failing, 0 unexpected skips. A clean run.
+- Measured costs of the group's 44 new names were added, nothing else changed there: 305 of 3242 (9.4%) have none; the limit is 10%.
+- Not run: race lanes beyond the named tests, root-qualify, qualify.

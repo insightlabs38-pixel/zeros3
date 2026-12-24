@@ -1,0 +1,11 @@
+# Gates of the integrated candidate, commit 9f1ee3c45, engine 24ce0cc20ce24b858abfdddd02d7885196651f6f. Host as in README.md. Each was started once.
+
+## scripts/validate.sh fast, 2026-12-24T02:56:48Z: exit 0, 258 s
+t1run normal (subset, non-strict): 2806 selected of 3242, 2806 fresh, 0 reused: 2514 pass, 292 skip; 0 unexpected skips, 0 failing; build 3.5s wall 248.9s (test wall 962s, cpu 834s = 85% of 4 jobs, idle slots 0s, peak rss 1699 MiB, scratch 541 MiB) bin=9220f5a6a35d id=15f1a96f run=20261224T025659Z-7f0d6894d830
+
+## scripts/validate.sh authority, 2026-12-24T03:01:16Z to 2026-12-24T03:19:19Z: exit 0, 1082 s
+t1run authority (subset, strict): 3117 selected of 3242, 3117 fresh, 0 reused: 2835 pass, 282 skip; 0 unexpected skips, 0 failing; build 2.7s wall 1007.6s (test wall 7386s, cpu 3688s = 92% of 4 jobs, idle slots 0s, peak rss 3018 MiB, scratch 1890 MiB) bin=9220f5a6a35d id=aceb3cb5 run=20261224T030117Z-8bd257feb67c
+t1run normal (subset, strict): 125 selected of 3242, 49 fresh, 76 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 74.4s (test wall 511s, cpu 264s = 89% of 4 jobs, idle slots 0s, peak rss 1668 MiB, scratch 251 MiB) bin=9220f5a6a35d id=15f1a96f run=20261224T031805Z-a269a65c578a
+
+## costs: t1run -mode normal -fresh -tests <the group's 44 new names> -add-costs
+44 entries added, existing entries unchanged; without a cost: 305 of 3242 (9.4%), before 305 of 3198
