@@ -1,0 +1,67 @@
+# Frozen engine (blob d819b9fa), HOLDOUT.md; one run at a time, base/new/new/base. h1, h2: lifetime draws; opt: with the optimizer
+# h1
+mix     arm       n   logKB    end   mean  dead retired delay d   peak  cpu s wroteMB packs  rd s  kind: passes, read MB, written MB, CPU s
+ages    base      2   35313  36332  37427  2129   61187    4.17  61762   20.3   242.0   8.0  0.05  raw 20, 0.0, 32.8, 2.7; rent 24, 0.0, 59.5, 5.2; repeat 9, 0.0, 29.9, 10.5
+ages    new       2   35313  36581  36381  1103   61320    2.16  59654   13.8   271.6  14.0  0.04  raw 15, 0.0, 20.7, 2.3; rent 2, 0.0, 2.2, 0.5; repeat 10, 0.0, 20.2, 6.8; small 2, 0.0, 8.5, 0.7; trim 40, 0.0, 106.7, 2.5
+entropy base      2    9170   9499  19468  2153   50215    5.14  31648    5.2   170.3   6.0  0.01  raw 15, 0.0, 22.0, 0.9; rent 33, 0.0, 86.4, 3.3
+entropy new       2    9170   9400  18346  1025   50118    2.45  30564    3.5   210.4   9.0  0.01  raw 10, 0.0, 12.4, 0.5; small 2, 0.0, 7.7, 0.3; trim 48, 0.0, 128.7, 2.0
+kept    base      2   68094  41564  30280   162       019466379.50  41607    8.3    69.7  21.0  0.08  raw 8, 0.0, 0.7, 0.9; rent 3, 0.0, 9.1, 0.5; repeat 12, 0.0, 3.2, 6.5
+kept    new       2   68094  41466  30211   142       017050403.50  41509    8.5    72.0  21.0  0.08  raw 9, 0.0, 0.7, 0.9; rent 2, 0.0, 8.6, 0.4; repeat 12, 0.0, 3.3, 6.5; trim 1, 0.0, 0.5, 0.0
+pinned  base      2    9229   9064  30750   266   84145    0.38  50381   14.1   137.9   4.0  0.01  raw 12, 0.0, 1.5, 1.5; rent 11, 0.0, 15.0, 2.1; repeat 13, 0.0, 8.4, 9.0; small 1, 0.0, 1.8, 0.4
+pinned  new       2    9229   8989  30673   196   84240    0.28  50258   13.2   140.1   6.0  0.01  raw 7, 0.0, 0.7, 0.9; rent 7, 0.0, 12.0, 1.8; repeat 13, 0.0, 8.5, 8.7; small 1, 0.0, 0.5, 0.1; trim 8, 0.0, 3.9, 0.3
+window  base      2       0    365  19255   200   93161    0.26  33319   12.2   137.7   0.0  0.00  raw 15, 0.0, 1.4, 1.9; rent 10, 0.0, 15.6, 2.7; repeat 11, 0.0, 6.7, 6.4
+window  new       2       0    365  19189   144   93368    0.19  33284   10.3   138.4   0.0  0.00  raw 9, 0.0, 1.1, 1.2; rent 5, 0.0, 10.5, 1.1; repeat 12, 0.0, 6.4, 5.9; trim 10, 0.0, 5.4, 0.4
+# h2
+mix     arm       n   logKB    end   mean  dead retired delay d   peak  cpu s wroteMB packs  rd s  kind: passes, read MB, written MB, CPU s
+ages    base      2   22967  21953  30492  2400   75369    3.82  55898   17.5   240.9   7.5  0.03  raw 16, 0.0, 20.7, 2.1; rent 25, 0.0, 81.6, 5.7; repeat 11, 0.0, 20.2, 8.1
+ages    new       2   22967  21879  29383  1266   75082    2.02  54934   13.0   280.7  13.0  0.03  raw 18, 0.0, 14.9, 1.9; rent 4, 0.0, 5.2, 0.9; repeat 9, 0.0, 12.2, 5.5; small 2, 0.0, 11.4, 0.9; trim 47, 0.0, 121.3, 2.5
+entropy base      2   13134  14612  23641  2359   46330    6.11  39999    5.5   171.9  10.0  0.01  raw 11, 0.0, 16.9, 0.8; rent 40, 0.0, 93.1, 3.8
+entropy new       2   13134  14066  22378  1089   46507    2.81  37337    3.6   209.4  10.0  0.01  raw 7, 0.0, 13.1, 0.6; small 1, 0.0, 2.3, 0.1; trim 50, 0.0, 131.8, 2.1
+# opt
+mix     arm       n   logKB    end   mean  dead retired delay d   peak  cpu s wroteMB packs  rd s  kind: passes, read MB, written MB, CPU s
+ages    base      1   35313  36291  37298  2226   59227    4.51  59191   25.2   257.0  12.0  0.05  raw 16, 0.0, 19.8, 1.9; rent 30, 0.0, 85.3, 4.2; small 2, 0.0, 1.3, 0.8
+ages    new       1   35313  37270  36257  1197   59532    2.41  58847   23.0   298.4  10.0  0.05  raw 13, 0.0, 11.8, 1.4; rent 2, 0.0, 6.9, 0.8; small 4, 0.0, 8.3, 1.9; trim 37, 0.0, 105.6, 2.4
+
+# After the correction of the raw screen (blob 83e120d6), nothing tuned
+# final
+mix     arm       n   logKB    end   mean  dead retired delay d   peak  cpu s wroteMB packs  rd s  kind: passes, read MB, written MB, CPU s
+ages    base      2   35313  36332  37484  2191   61523    4.27  61993   21.2   243.0   8.0  0.05  raw 20, 0.0, 33.0, 2.9; rent 24, 0.0, 59.5, 5.8; repeat 10, 0.0, 30.4, 10.8
+ages    final     2   35313  35727  36295   970   61392    1.90  59556   13.6   288.2  13.0  0.04  raw 6, 0.0, 0.9, 1.3; rent 3, 0.0, 8.0, 0.6; repeat 8, 0.0, 13.4, 6.2; small 2, 0.0, 6.3, 1.5; trim 58, 0.0, 142.1, 4.1
+entropy base      2    9170   9499  19471  2153   50215    5.14  31658    6.2   170.3   6.0  0.01  raw 15, 0.0, 22.0, 1.1; rent 33, 0.0, 86.4, 4.0
+entropy final     2    9170   9036  18197   876   50120    2.10  30566    3.2   213.8   9.0  0.01  raw 2, 0.0, 0.0, 0.1; small 2, 0.0, 7.7, 0.4; trim 66, 0.0, 144.6, 2.1
+pinned  base      1    9229   9122  30719   255   84052    0.36  50274   14.2   140.8   4.0  0.01  raw 12, 0.0, 1.5, 1.5; rent 11, 0.0, 15.0, 2.2; repeat 13, 0.0, 8.5, 9.0; small 1, 0.0, 1.8, 0.5
+pinned  final     1    9229   8905  30692   159   84819    0.22  50549   12.1   144.4   6.0  0.01  raw 8, 0.0, 0.7, 1.0; rent 7, 0.0, 11.1, 2.1; repeat 12, 0.0, 4.3, 7.3; small 1, 0.0, 0.5, 0.1; trim 12, 0.0, 13.3, 0.8
+window  base      1       0    365  19218   193   93182    0.25  33260   14.9   139.3   0.0  0.00  raw 15, 0.0, 1.7, 2.3; rent 8, 0.0, 13.8, 2.3; repeat 13, 0.0, 9.5, 9.5
+window  final     1       0    365  19220   129   93810    0.16  33280    8.9   138.2   0.0  0.00  raw 9, 0.0, 1.1, 1.4; rent 5, 0.0, 10.7, 1.6; repeat 11, 0.0, 2.3, 4.9; trim 10, 0.0, 9.8, 0.2
+# final-h2
+mix     arm       n   logKB    end   mean  dead retired delay d   peak  cpu s wroteMB packs  rd s  kind: passes, read MB, written MB, CPU s
+ages    base      1   22967  23220  30283  2265   75274    3.61  56869   20.9   228.5  12.0  0.04  raw 18, 0.0, 21.1, 2.3; rent 30, 0.0, 73.8, 7.3; repeat 12, 0.0, 18.8, 9.9
+ages    final     1   22967  21729  29240  1143   75013    1.83  54505   14.5   276.5  12.0  0.03  raw 8, 0.0, 1.1, 1.2; rent 4, 0.0, 4.1, 1.0; repeat 11, 0.0, 11.9, 6.3; small 2, 0.0, 6.3, 0.7; trim 54, 0.0, 138.2, 4.4
+entropy base      1   13134  14615  23644  2360   46330    6.11  40010    6.4   171.9  10.0  0.02  raw 11, 0.0, 16.9, 0.9; rent 40, 0.0, 93.1, 4.4
+entropy final     1   13134  13058  22222   930   46427    2.40  36876    3.5   213.3  10.0  0.02  raw 1, 0.0, 0.0, 0.0; small 2, 0.0, 11.8, 0.4; trim 55, 0.0, 139.7, 2.1
+
+# Reads of kept stores, caches purged, one core (frozen engine)
+READ ages base    4 KiB p50     10 p99     85 us
+READ ages base    4 KiB p50     11 p99     93 us
+READ ages base   64 KiB p50     10 p99    142 us
+READ ages base   64 KiB p50     11 p99    146 us
+READ ages base 1024 KiB p50     11 p99    410 us
+READ ages base 1024 KiB p50     11 p99    412 us
+READ ages new    4 KiB p50     10 p99     86 us
+READ ages new    4 KiB p50     11 p99     91 us
+READ ages new   64 KiB p50     10 p99    148 us
+READ ages new   64 KiB p50     11 p99    146 us
+READ ages new 1024 KiB p50     11 p99    407 us
+READ ages new 1024 KiB p50     11 p99    444 us
+READ entropy base    4 KiB p50     14 p99     97 us
+READ entropy base    4 KiB p50     15 p99     96 us
+READ entropy base   64 KiB p50     14 p99    167 us
+READ entropy base   64 KiB p50     14 p99    183 us
+READ entropy base 1024 KiB p50     14 p99    360 us
+READ entropy base 1024 KiB p50     14 p99    362 us
+READ entropy new    4 KiB p50     14 p99     98 us
+READ entropy new    4 KiB p50     15 p99    109 us
+READ entropy new   64 KiB p50     14 p99    175 us
+READ entropy new   64 KiB p50     14 p99    176 us
+READ entropy new 1024 KiB p50     14 p99    353 us
+READ entropy new 1024 KiB p50     14 p99    362 us

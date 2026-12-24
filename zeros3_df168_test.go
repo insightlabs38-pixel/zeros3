@@ -129,14 +129,17 @@ func TestDF168Trim(t *testing.T) {
 
 	// The reference still holds what the dead records used. That pays for coding the pack again, once; here the old reference proves the better one.
 	wrote := 0
-	for range 60 {
+	for i := range 60 {
 		l.move(5 * 24 * time.Hour)
+		if i == 30 { // another pack, so that all are weighed again
+			df155Put(t, l.s, l.want, map[string][]byte{"z": genRandomBytes(1, 300<<10)})
+		}
 		if rep = df155Pass(t, l.s); rep.Trimmed > 0 {
 			t.Fatalf("trimmed again: %+v", rep)
 		}
 		wrote += rep.PacksWritten
 	}
-	if r := l.packs(); wrote != 1 || len(r) != 1 || r[0].id != q[0].id {
+	if r := l.packs(); wrote != 1 || len(r) != 2 || r[0].id != q[0].id && r[1].id != q[0].id {
 		t.Fatalf("%d packs written, %d left of %d bytes, was %d", wrote, len(r), r[0].size, q[0].size)
 	}
 	if !rep.foundNothing() {
@@ -171,6 +174,48 @@ func TestDF168AtOnce(t *testing.T) {
 	}
 	mustOK(t, l.s.Close())
 	b4Verify(t, l.dir, l.want)
+}
+
+// TestDF168DeadDoNotJoin: packs that repeat a little of one another are not written together because some of their records died; each is trimmed.
+func TestDF168DeadDoNotJoin(t *testing.T) {
+	move := df155Clock(t)
+	dir, s, want := df155Store(t)
+	l := &df168Lab{dir, s, want, move}
+	a, b := map[string][]byte{}, map[string][]byte{}
+	for i := range 30 {
+		a[fmt.Sprintf("a%02d", i)] = genRandomBytes(int64(i), 40<<10)
+		x := genRandomBytes(int64(100+i), 40<<10)
+		if i%10 == 0 { // the content of a record of the other pack, not the record
+			x = slices.Concat(x[:9<<10], a[fmt.Sprintf("a%02d", i)][:30<<10], x[:1<<10])
+		}
+		b[fmt.Sprintf("b%02d", i)] = x
+	}
+	df155Put(t, s, want, a)
+	df155Pass(t, s)
+	df155Put(t, s, want, b)
+	for range 6 { // both are sampled and sketched
+		if rep := df155Pass(t, s); rep.PacksWritten > 0 {
+			t.Fatalf("written together for a tenth: %+v", rep)
+		}
+		move(24 * time.Hour)
+	}
+	if n := len(l.packs()); n != 2 {
+		t.Fatalf("%d packs", n)
+	}
+	l.drop(t, func(i int) bool { return i%10 > 6 }) // three tenths of each
+	trimmed := 0
+	for range 10 {
+		rep := df155Pass(t, s)
+		if trimmed += rep.Trimmed; rep.RepeatMerged > 0 || rep.PacksWritten != rep.Trimmed {
+			t.Fatalf("coded again: %+v", rep)
+		}
+		move(12 * time.Hour)
+	}
+	if trimmed != 2 || len(l.packs()) != 2 {
+		t.Fatalf("%d trimmed, %d packs", trimmed, len(l.packs()))
+	}
+	mustOK(t, s.Close())
+	b4Verify(t, dir, want)
 }
 
 // TestDF168Carry: a trimmed pack, one coded again, a record both hold and records that change their tier in one carry.
@@ -379,4 +424,26 @@ func TestDF168OldLedger(t *testing.T) {
 func df168Frame(b []byte) []byte {
 	h := binary.LittleEndian.AppendUint32(nil, uint32(len(b)))
 	return append(binary.LittleEndian.AppendUint32(h, crc32.Checksum(b, castagnoliTable)), b...)
+}
+
+// TestDF168OfflineRepack: an offline repack codes every record as it is asked to, also where online maintenance would keep a copy.
+func TestDF168OfflineRepack(t *testing.T) {
+	for _, compress := range []bool{false, true} {
+		l := newDF168Lab(t)
+		l.drop(t, func(i int) bool { return i%5 < 2 })
+		mustOK(t, l.s.Close())
+		res, err := repackStore(l.dir, repackOptions{TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100, Compress: compress})
+		mustOK(t, err)
+		if res.PacksWritten == 0 || compress != (res.CompressedRecords > 0) || !compress && res.RawRecords == 0 {
+			t.Fatalf("compress %v: %+v", compress, res)
+		}
+		ps, err := filepath.Glob(filepath.Join(l.dir, "packs", "*.pack"))
+		mustOK(t, err)
+		for _, p := range ps {
+			if len(filepath.Base(p)) != 64+len(packFileSuffix) {
+				t.Fatalf("pack %q", p)
+			}
+		}
+		b4Verify(t, l.dir, l.want)
+	}
 }

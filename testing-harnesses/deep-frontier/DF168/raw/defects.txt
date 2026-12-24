@@ -1,0 +1,11 @@
+code/defects.py, engine blob 83e120d6
+stale reference forgotten by a trim: caught by TestDF168Trim
+trimmed at half the price: caught by TestDF155DeadShare
+a trim ignores where a record belongs: caught by TestDF168Carry
+a larger rewrite is kept: caught by TestDF168Trim
+a vain rewrite is tried again: caught by TestDF168Trim
+the older ledger is not read: caught by TestDF168OldLedger
+a pack goes at once with a stale reference: caught by TestDF168AtOnce
+dead records count for a group: caught by TestDF168DeadDoNotJoin
+all references go, used or not: caught by TestDF168Trim, TestDF168Carry, TestDF168Damage, TestDF168Cuts
+every record is coded again: caught by TestDF168AtOnce, TestDF168DeadDoNotJoin

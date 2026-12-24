@@ -428,7 +428,9 @@ built from is chosen per pack among four variants (three scales of shared
 segments, with the short gaps between them) by price on a sample. Store feature
 `packref2` fences older binaries. A joined pack (`packjoin1`) holds the
 stored records of several packs unchanged, each part led by its own reference; it is
-written only where protection sets make separate small packs dear.
+written only where protection sets make separate small packs dear. A pack that lost
+records to deletion is trimmed the same way (DF168): one part, its live records and its reference
+unchanged, which is an ordinary pack to every reader.
 
 One reference serves one pack, so maintenance gives each family of related
 content a pack of its own when it rewrites hot or warm packs (DF152). Families

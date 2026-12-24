@@ -9897,7 +9897,7 @@ type packUsage struct {
 	optional  bool
 	mergeOnly bool // added by the small merge, not by raw compression or reclamation
 	join      bool // of a group whose records go to one pack as they are (maintJoin)
-	trim      bool // only its dead records go: the live ones are copied as they are (maintTrim)
+	trim      bool // only its dead records go: the live ones are copied as they are (maintTrimOn)
 }
 
 const (
@@ -53569,6 +53569,8 @@ type packEncoding struct {
 	// isolate: a live record no copy of which reads back takes the packs holding
 	// it out of the carry (into the quarantine) instead of failing it.
 	isolate bool
+	// keepSmaller: a coded pack rewritten alone keeps its records as they are if coding them again gains nothing (DF168, online).
+	keepSmaller bool
 	// familyStored, when consolidation selects packs smaller than it, is the
 	// fewest stored bytes a cold dictionary family needs to stay a batch of its
 	// own, so consolidated packs are not split again (DF46).
@@ -55641,8 +55643,8 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 		return nil, errCarryDamaged
 	}
 	// A reference built from what is left can serve worse than the one built from more records: then a pack rewritten alone is
-	// trimmed after all (DF168; one in five such rewrites, by up to a fifth).
-	if u, ok := recodedAlone(doomed); ok && enc.isolate && !enc.keepUnchanged && dest == nil && enc.maxStageBytes == 0 && enc.BlockLog == 0 && enc.order == nil {
+	// trimmed after all (DF168; one in five such rewrites, by up to a fifth). An offline repack codes what it is asked to.
+	if u, ok := recodedAlone(doomed); ok && enc.keepSmaller && !enc.keepUnchanged && dest == nil && enc.maxStageBytes == 0 && enc.BlockLog == 0 && enc.order == nil {
 		var coded int64
 		var recs []compactCandidate
 		for _, sp := range staged {
@@ -58418,6 +58420,7 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 	enc := opt.encoding()
 	enc.checkpoint = checkpoint
 	enc.isolate = true
+	enc.keepSmaller = enc.Compress && maintTrimOn
 	if opt.Layout == layoutRecon {
 		if doomed, err = s.maintRelayout(ep, live, held, opt, doomed, &enc, &rep); err != nil {
 			return rep, err
@@ -59198,13 +59201,15 @@ func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]stri
 	}
 	if rawOn {
 		s.packFacts(usages)
+		sel = append(sel, s.maintScreenRaw(st, live, raw, opt.BlockLog, rep)...)
 		if maintTrimOn && opt.BlockLog == 0 && opt.Layout != layoutRecon {
-			for i := range sel {
+			for i := range sel { // also a raw pack whose dead records alone met the bar of the screen
 				more, ok := s.trimGain(st, sel[i])
-				sel[i].trim = ok && more < archiveMinBenefit*float64(sel[i].Size-deadRecords(sel[i]))
+				if sel[i].trim = ok && more < archiveMinBenefit*float64(sel[i].Size-deadRecords(sel[i])); sel[i].trim {
+					sel[i].optional = false
+				}
 			}
 		}
-		sel = append(sel, s.maintScreenRaw(st, live, raw, opt.BlockLog, rep)...)
 		sel = s.maintRealize(st, live, usages, held, sel, ep, opt, rep)
 		sel = maintMergeSmall(st, small, sel, rep)
 		if len(sel) == 0 && !opt.Placement && opt.Layout != layoutRecon && opt.BlockLog == 0 {
@@ -59471,7 +59476,7 @@ type packFact struct {
 	born   uint32 // the rewrite that wrote it, among the store's (0: none): what its packs share, it left apart
 	segs   []sketchSeg
 
-	content uint64 // logical bytes the pack's reference was built for, if records left it since (maintTrim)
+	content uint64 // logical bytes the pack's reference was built for, if records left it since (trimmed)
 
 	rent float64 // byte-days held up to at
 	gain float64 // bytes held since
@@ -60341,7 +60346,8 @@ func (c *realizeCand) price(st *packState, live *liveSet) {
 
 // Trimmed packs (DF168). A rewrite codes every live record again, which in a pack with a reference costs 0.5-1.5 s of CPU for a stored MB,
 // and most rewrites of a store whose objects live for different times had only dead records to remove. Such a pack is trimmed: the
-// stored records that live are copied as they are, behind the reference they were coded with, into a pack of their own (stageJoined). That needs no new layout.
+// stored records that live are copied as they are, behind the reference they were coded with, into a pack of their own (stageJoined). To a reader
+// that is an ordinary pack.
 //
 // So dead records and what coding could save have an account each. Trimming is paid by the bytes of dead records at the price of a copy, coding again
 // by what trimming would leave: repeats among packs, raw records that code, and the part of a reference that served records now dead. A group of packs that repeat one
