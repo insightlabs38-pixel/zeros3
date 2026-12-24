@@ -83710,6 +83710,9 @@ func peerBackoff(ctx context.Context, attempt int) bool {
 // readPeerBody reads at most limit bytes of resp's body, refusing a declared
 // or actual length past it rather than truncating.
 func readPeerBody(resp *http.Response, limit int64) ([]byte, error) {
+	if resp.Request != nil && resp.Request.Method == http.MethodHead {
+		return nil, nil // the declared length is the object's; no body follows
+	}
 	if resp.ContentLength > limit {
 		return nil, fmt.Errorf("%w (%d > %d bytes)", errPeerResponseTooLarge, resp.ContentLength, limit)
 	}

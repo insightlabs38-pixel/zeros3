@@ -461,6 +461,26 @@ func TestDF172ComposeVersions(t *testing.T) {
 	}
 }
 
+// The answer to a HEAD declares the object's length and has no body: the bound on bodies is not for it. A sync over an
+// object of more than 64 MiB failed there.
+func TestDF172HeadOfLarge(t *testing.T) {
+	s := newTestStore(t)
+	mustOK(t, s.CreateBucket("b"))
+	x := df145Serve(t, s)
+	body := bytes.Repeat([]byte("0123456789abcdef"), (maxPeerResponseBytes>>4)+1)
+	_, err := s.PutObject("b", "large", body, "", nil)
+	mustOK(t, err)
+	x.Bucket, x.Key = "b", "large"
+	if exists, etag, err := headSyncDestination(x); err != nil || !exists || etag == "" {
+		t.Fatalf("%v %q %v", exists, etag, err)
+	}
+	d, err := datasetOpen(x, "b", "large")
+	mustOK(t, err)
+	if got, err := d.read(int64(len(body))-20, 20); err != nil || string(got) != "cdef0123456789abcdef" {
+		t.Fatalf("%q %v", got, err)
+	}
+}
+
 // Streams that are not Parquet, and Parquet with the cuts switched off, are cut by content alone, as before.
 func TestDF172CutsOff(t *testing.T) {
 	plain := func(data []byte) (ends []int) {
@@ -581,4 +601,310 @@ func FuzzDF172Cuts(f *testing.F) {
 			}
 		}
 	})
+}
+
+func df172Read(b []byte) func(off, n int64) ([]byte, error) {
+	return func(off, n int64) ([]byte, error) {
+		if off < 0 || n < 0 || off+n > int64(len(b)) {
+			return nil, io.ErrUnexpectedEOF
+		}
+		return b[off : off+n], nil
+	}
+}
+
+func df172Join(ranges []ComposeRange, src []byte) (out []byte) {
+	for _, r := range ranges {
+		if r.Source != nil {
+			out = append(out, src[r.Offset:r.Offset+*r.Length]...)
+		} else {
+			out = append(out, r.Data...)
+		}
+	}
+	return out
+}
+
+func df172Fixtures(t testing.TB) (names []string) {
+	for _, dir := range []string{"df172", "df113", "p7"} {
+		found, _ := filepath.Glob(filepath.Join("testdata", dir, "*.parquet"))
+		names = append(names, found...)
+	}
+	if len(names) < 9 {
+		t.Fatal("the Parquet fixtures are missing")
+	}
+	return names
+}
+
+// df172Offsets are the page positions of an offset index.
+func df172Offsets(t *testing.T, b []byte, at [2]int64) (out []int64) {
+	r := &tcReader{b: b[at[0]:][:at[1]]}
+	l, _ := tcGet[*tcList](r.fields(0), 1)
+	places, ok := tcStructs(l)
+	if r.err != nil || !ok || len(places) == 0 || len(r.b) != 0 {
+		t.Fatalf("offset index: %v, %d bytes left", r.err, len(r.b))
+	}
+	for _, p := range places {
+		v, _ := tcGet[int64](p, 1)
+		out = append(out, v)
+	}
+	return out
+}
+
+// Each top-level column alone, pairs, all, and single row groups of files of several writers: the parser of the Parquet
+// representation, which shares no code with the planner, finds the same columns with the same bytes, and every page is
+// where the offset index says.
+func TestDF172Columns(t *testing.T) {
+	indexed, nested := 0, 0
+	for _, name := range df172Fixtures(t) {
+		src, err := os.ReadFile(name)
+		mustOK(t, err)
+		sf, err := repPQOpen(bytes.NewReader(src), int64(len(src)), repPQLimits{})
+		mustOK(t, err)
+		var tops []string
+		for _, c := range sf.Columns {
+			if len(c.Path) > 1 {
+				nested++
+			}
+			if !slices.Contains(tops, c.Path[0]) {
+				tops = append(tops, c.Path[0])
+			}
+		}
+		type job struct {
+			columns []string
+			groups  []int
+		}
+		jobs := []job{{nil, nil}, {nil, []int{len(sf.RowGroups) - 1}}, {[]string{tops[len(tops)-1], tops[0]}, []int{0}}}
+		for _, c := range tops {
+			jobs = append(jobs, job{[]string{c}, nil})
+		}
+		for _, j := range jobs {
+			ranges, size, err := pqProject(int64(len(src)), df172Read(src), j.columns, j.groups)
+			mustOK(t, err)
+			out := df172Join(ranges, src)
+			if int64(len(out)) != size {
+				t.Fatalf("%s %v: %d bytes, planned %d", name, j, len(out), size)
+			}
+			f, err := repPQOpen(bytes.NewReader(out), size, repPQLimits{})
+			if err != nil {
+				t.Fatalf("%s %v: %v", name, j, err)
+			}
+			groups := j.groups
+			if groups == nil {
+				for i := range sf.RowGroups {
+					groups = append(groups, i)
+				}
+			}
+			var cols []int
+			for i, c := range sf.Columns {
+				if j.columns == nil || slices.Contains(j.columns, c.Path[0]) {
+					cols = append(cols, i)
+				}
+			}
+			rows := int64(0)
+			if len(f.Columns) != len(cols) || len(f.RowGroups) != len(groups) {
+				t.Fatalf("%s %v: %d columns, %d row groups", name, j, len(f.Columns), len(f.RowGroups))
+			}
+			for g, sg := range groups {
+				rows += sf.RowGroups[sg].NumRows
+				for i, sc := range cols {
+					a, b := &f.RowGroups[g].Chunks[i], &sf.RowGroups[sg].Chunks[sc]
+					x, y := f.Columns[i], sf.Columns[sc]
+					if !slices.Equal(x.Path, y.Path) || x.Phys != y.Phys || x.MaxDef != y.MaxDef || x.MaxRep != y.MaxRep || x.Logical != y.Logical || a.NumValues != b.NumValues || a.Codec != b.Codec {
+						t.Fatalf("%s %v: column %v became %v", name, j, y, x)
+					}
+					if !bytes.Equal(out[a.Start:a.End], src[b.Start:b.End]) || a.DataOff-a.Start != b.DataOff-b.Start {
+						t.Fatalf("%s %v: pages of %v differ", name, j, x.Path)
+					}
+					if (a.OffIdx[0] < 0) != (b.OffIdx[0] < 0) || (a.ColIdx[0] < 0) != (b.ColIdx[0] < 0) {
+						t.Fatalf("%s %v: an index was lost", name, j)
+					}
+					if b.ColIdx[0] >= 0 && !bytes.Equal(out[a.ColIdx[0]:][:a.ColIdx[1]], src[b.ColIdx[0]:][:b.ColIdx[1]]) {
+						t.Fatalf("%s %v: column index differs", name, j)
+					}
+					if b.OffIdx[0] >= 0 {
+						indexed++
+						for p, at := range df172Offsets(t, src, b.OffIdx) {
+							if df172Offsets(t, out, a.OffIdx)[p]-a.Start != at-b.Start {
+								t.Fatalf("%s %v: page %d is not where the offset index says", name, j, p)
+							}
+						}
+					}
+				}
+			}
+			if f.NumRows != rows {
+				t.Fatalf("%s %v: %d rows, want %d", name, j, f.NumRows, rows)
+			}
+		}
+	}
+	t.Logf("%d chunks with offset indexes, %d nested leaves", indexed, nested)
+	if nested == 0 || indexed == 0 {
+		t.Fatal("no nested column, or no index")
+	}
+}
+
+// What is no Parquet file, or asks for what is not there, is refused, and damage is an error.
+func TestDF172ColumnsRefused(t *testing.T) {
+	src, err := os.ReadFile(df172Fixtures(t)[0])
+	mustOK(t, err)
+	for name, f := range map[string]func() error{
+		"short":   func() error { _, _, err := pqProject(4, df172Read(src), nil, nil); return err },
+		"not one": func() error { _, _, err := pqProject(100, df172Read(src), nil, nil); return err },
+		"column": func() error {
+			_, _, err := pqProject(int64(len(src)), df172Read(src), []string{"none"}, nil)
+			return err
+		},
+		"row group": func() error { _, _, err := pqProject(int64(len(src)), df172Read(src), nil, []int{99}); return err },
+	} {
+		if err := f(); err == nil {
+			t.Errorf("%s: accepted", name)
+		}
+	}
+	for _, s := range []string{"3-1", "x", "1,1", "2,1", "-1", "1-", ",", "0-9999999"} {
+		if g, err := parseRowGroups(s); err == nil {
+			t.Errorf("row groups %q: %v", s, g)
+		}
+	}
+	if g, err := parseRowGroups("0-2,7"); err != nil || !slices.Equal(g, []int{0, 1, 2, 7}) {
+		t.Errorf("%v %v", g, err)
+	}
+}
+
+// Whatever the footer says, the plan names only bytes of the source, or there is none.
+func FuzzDF172Columns(f *testing.F) {
+	for _, name := range df172Fixtures(f)[:8] {
+		b, err := os.ReadFile(name)
+		if err != nil {
+			f.Fatal(err)
+		}
+		n := int(binary.LittleEndian.Uint32(b[len(b)-8:]))
+		f.Add(b[len(b)-8-n:len(b)-8], uint16(n), uint8(1))
+	}
+	b, err := os.ReadFile("testdata/df172/pa_index.parquet")
+	if err != nil {
+		f.Fatal(err)
+	}
+	_, arrow, ok := bytes.Cut(b, []byte("ARROW:schema"))
+	if i := bytes.Index(arrow, []byte("/////")); !ok || i < 0 {
+		f.Fatal("no Arrow schema in the fixture")
+	} else {
+		arrow = arrow[i:]
+	}
+	arrow = arrow[:bytes.IndexFunc(arrow, func(r rune) bool { return r < '+' || r > 'z' })]
+	if _, ok := pqArrowSchema(arrow, []int{1, 3}, 5); !ok {
+		f.Fatal("the fixture's Arrow schema is not understood")
+	}
+	f.Add(arrow, uint16(0), uint8(0))
+	f.Fuzz(func(t *testing.T, foot []byte, pad uint16, group uint8) {
+		src := append([]byte("PAR1"), make([]byte, int(pad)*4)...)
+		src = append(binary.LittleEndian.AppendUint32(append(src, foot...), uint32(len(foot))), "PAR1"...)
+		groups := []int{int(group % 4)}
+		if group > 127 {
+			groups = nil
+		}
+		for _, keep := range [][]int{{0}, {1, 3}} {
+			if out, ok := pqArrowSchema(foot, keep, 5); ok {
+				if again, ok := pqArrowSchema(out, []int{0}, len(keep)); !ok || len(again) != len(out) {
+					t.Fatal("a schema that was cut down is none")
+				}
+			}
+		}
+		ranges, size, err := pqProject(int64(len(src)), df172Read(src), nil, groups)
+		if err != nil {
+			return
+		}
+		for _, r := range ranges {
+			if r.Source != nil && (r.Offset < 0 || *r.Length < 0 || r.Offset+*r.Length > int64(len(src))) {
+				t.Fatalf("range %d+%d of %d bytes", r.Offset, *r.Length, len(src))
+			}
+		}
+		if got := int64(len(df172Join(ranges, src))); got != size {
+			t.Fatalf("%d bytes, planned %d", got, size)
+		}
+	})
+}
+
+// The commands against a server: a view keeps nothing of its source but shares its chunks, align changes no byte, a
+// source that changes meanwhile is noticed, and a catalog that cannot be meant is refused before anything is written.
+func TestDF172Views(t *testing.T) {
+	s := newTestStore(t)
+	mustOK(t, s.CreateBucket("b"))
+	cfg := df145Serve(t, s)
+	raw := make([]byte, 5<<20)
+	df172Fill(rand.New(rand.NewPCG(8, 172)), raw)
+	_, err := s.PutObject("b", "a.h5", raw, "application/x-hdf5", map[string]string{"run": "7"})
+	mustOK(t, err)
+	catalog := `{"version":1,"refs":{".zgroup":"{\"zarr_format\":2}","v/.zarray":{"zarr_format":2},"v/0.0":["s3://b/a.h5",1000,300000],"v/0.1":["s3://b/a.h5",301000,1700],
+		"v/1.0":["s3://b/a.h5",900001,700001],"v/1.1":"base64:AAEC","w/0":["s3://b/a.h5"]}}`
+	refs, err := datasetCatalog([]byte(catalog))
+	mustOK(t, err)
+	al, err := datasetAlign(cfg, refs)
+	mustOK(t, err)
+	df172Stored(t, s, "a.h5", raw)
+	_, man, err := s.HeadObject("b", "a.h5")
+	mustOK(t, err)
+	if al.Objects != 1 || al.Bytes != int64(len(raw)) || man.ContentType != "application/x-hdf5" || len(man.Metadata) != 1 || man.Metadata[0].Value != "7" {
+		t.Fatalf("align: %+v %q %v", al, man.ContentType, man.Metadata)
+	}
+	again, err := datasetAlign(cfg, refs)
+	mustOK(t, err)
+	if again.Reused != again.Bytes {
+		t.Fatalf("a second align stored %d bytes", again.Bytes-again.Reused)
+	}
+	res, err := datasetZarr(cfg, refs, "b", "view/", 4)
+	mustOK(t, err)
+	if want := map[string][]byte{".zgroup": []byte(`{"zarr_format":2}`), "v/.zarray": []byte(`{"zarr_format":2}`), "v/0.0": raw[1000:301000], "v/0.1": raw[301000:302700],
+		"v/1.0": raw[900001:1600002], "v/1.1": {0, 1, 2}, "w/0": raw}; res.Objects != len(want) {
+		t.Fatalf("%+v", res)
+	} else {
+		for k, b := range want {
+			df172Stored(t, s, "view/"+k, b)
+		}
+	}
+	if literal := int64(17 + 17 + 3); res.Bytes-res.Reused != literal {
+		t.Fatalf("%d new bytes in the view, want %d", res.Bytes-res.Reused, literal)
+	}
+	mustOK(t, s.DeleteObject("b", "a.h5"))
+	df172Stored(t, s, "view/v/1.0", raw[900001:1600002])
+	for name, c := range map[string]string{
+		"outside": `{"refs":{"a":["s3://b/view/v/1.1",1,3]}}`, "missing": `{"refs":{"a":["s3://b/none",1,3]}}`, "elsewhere": `{"refs":{"a":["https://example.org/x",1,3]}}`,
+		"templates": `{"version":1,"templates":{"u":"x"},"refs":{}}`, "negative": `{"refs":{"a":["s3://b/view/w/0",-1,3]}}`, "name": `{"refs":{"../a":"x"}}`, "shape": `{"refs":{"a":["s3://b/view/w/0",1]}}`, "text": `[]`,
+	} {
+		refs, err := datasetCatalog([]byte(c))
+		if err == nil {
+			_, err = datasetZarr(cfg, refs, "b", "bad/", 2)
+		}
+		if err == nil {
+			t.Errorf("%s: accepted", name)
+		}
+		if _, _, err := s.HeadObject("b", "bad/a"); err == nil {
+			t.Errorf("%s: something was written", name)
+		}
+	}
+	// Columns, from a file of a real writer; the source changes between the look and the compose.
+	pq, err := os.ReadFile(df172Fixtures(t)[0])
+	mustOK(t, err)
+	_, err = s.PutObject("b", "t.parquet", pq, "", nil)
+	mustOK(t, err)
+	f, err := repPQOpen(bytes.NewReader(pq), int64(len(pq)), repPQLimits{})
+	mustOK(t, err)
+	col := f.Columns[0].Path[0]
+	_, err = datasetColumns(cfg, [2]string{"b", "t.parquet"}, [2]string{"b", "c.parquet"}, []string{col}, nil, nil)
+	mustOK(t, err)
+	_, got, err := s.GetObject("b", "c.parquet")
+	mustOK(t, err)
+	if f, err := repPQOpen(bytes.NewReader(got), int64(len(got)), repPQLimits{}); err != nil || len(f.Columns) != 1 {
+		t.Fatalf("%v", err)
+	}
+	if _, err = datasetColumns(cfg, [2]string{"b", "t.parquet"}, [2]string{"b", "c.parquet"}, []string{col}, nil, map[string]string{"If-None-Match": "*"}); err == nil {
+		t.Fatal("an object was replaced against the condition")
+	}
+	d, err := datasetOpen(cfg, "b", "t.parquet")
+	mustOK(t, err)
+	_, err = s.PutObject("b", "t.parquet", append(pq[:len(pq):len(pq)], 0), "", nil)
+	mustOK(t, err)
+	if _, err := d.read(0, 4); err == nil {
+		t.Fatal("a range of another version was read")
+	}
+	if _, err := postCompose(cfg, &ComposeRequest{Version: 2, Bucket: "b", Key: "late", Sources: []ComposeSource{d.compose()}, CutAtRanges: true}, nil); err == nil {
+		t.Fatal("another version was composed")
+	}
 }
