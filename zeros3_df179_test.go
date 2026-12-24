@@ -858,3 +858,138 @@ func TestDF179Series(t *testing.T) {
 		t.Fatalf("%d series", len(l))
 	}
 }
+
+// A crash at any step of a capture leaves the series as it was; the next one goes through. The same for an import of a
+// snapshot, whose manifests wait for the descriptor.
+func TestDF179Crash(t *testing.T) {
+	rng := rand.New(rand.NewPCG(179, 8))
+	dir, host := t.TempDir(), t.TempDir()
+	s := OpenStoreT(t, dir)
+	x := df179Make(t, s, rng)
+	c := df179Take(t, s, "", x.members...)
+	x.step(t, rng)
+	id := df140Snap(t, s, "b")
+	refs, err := s.planBundleSnapshot(id)
+	mustOK(t, err)
+	mustOK(t, s.Close())
+	crash := errors.New("crash")
+	cut := func(s *Store, point string, nth int, fn func(s *Store) error) (cut bool) {
+		defer func() {
+			if testHook = nil; cut {
+				if r := recover(); r != crash {
+					t.Fatalf("%s: %v", point, r)
+				}
+			}
+		}()
+		testHook = func(p string) {
+			if p == point {
+				if nth--; nth == 0 {
+					cut = true
+					panic(crash)
+				}
+			}
+		}
+		if err := fn(s); err != nil {
+			t.Fatalf("%s: %v", point, err)
+		}
+		return false
+	}
+	take := func(s *Store) error {
+		_, err := s.CaptureTake(CaptureRequest{Version: 1, Series: c.Series, Operation: newUUIDv7()}, nil)
+		return err
+	}
+	for i, p := range []struct {
+		point string
+		nth   int
+	}{{hookBundleSnapshotWritten, 1}, {hookCaptureMembers, 1}, {hookVolumeRootStaged, 1}, {hookVolumeRootRenamed, 1}} {
+		at := filepath.Join(host, fmt.Sprint(i))
+		mustOK(t, os.CopyFS(at, os.DirFS(dir)))
+		if !cut(OpenStoreT(t, at), p.point, p.nth, take) {
+			t.Fatalf("%s was not reached", p.point)
+		}
+		s := OpenStoreT(t, at)
+		h, err := s.CaptureVerify(c.Series, 0)
+		mustOK(t, err)
+		if done := p.point == hookVolumeRootRenamed; h.Generation != c.Generation+map[bool]uint64{true: 1}[done] || len(h.Missing) > 0 {
+			t.Fatalf("%s: %+v", p.point, h)
+		}
+		mustOK(t, take(s))
+		df145Verify(t, s)
+		mustOK(t, s.Close())
+	}
+
+	s = OpenStoreT(t, dir)
+	msg, err := s.snapshotManifests(id, [][2]int{{0, len(refs.refs)}})
+	mustOK(t, err)
+	give := func(d *Store) error {
+		for {
+			o, err := d.SnapshotManifests(msg)
+			if err != nil || o.Status != "missing" {
+				return err
+			}
+			for _, m := range o.Missing {
+				sum, _ := decodeHexSHA256(m.SHA256)
+				b, err := s.casRead(sum)
+				if err == nil {
+					_, err = d.casWrite(b)
+				}
+				if err != nil {
+					return err
+				}
+			}
+		}
+	}
+	for i, p := range []string{hookBundleChunksDone, hookBundleManifestsDone, hookBundleBeforeSnapshot, hookBundleSnapshotWritten} {
+		at := filepath.Join(host, fmt.Sprint("to", i))
+		if !cut(OpenStoreT(t, at), p, 1, func(d *Store) error {
+			if err := give(d); err != nil {
+				return err
+			}
+			_, err := d.SnapshotImport(refs.frame)
+			return err
+		}) {
+			t.Fatalf("%s was not reached", p)
+		}
+		d := OpenStoreT(t, at)
+		o, err := d.SnapshotImport(refs.frame)
+		mustOK(t, err)
+		if o.Status == "manifests" {
+			mustOK(t, give(d))
+			o, err = d.SnapshotImport(refs.frame)
+			mustOK(t, err)
+		}
+		if o.Status != "imported" && o.Status != "present" {
+			t.Fatalf("%s: %+v", p, o)
+		}
+		if p, err := d.planBundleSnapshot(id); err != nil || p.uniqueBytes != refs.uniqueBytes {
+			t.Fatalf("%+v %v", p.uniqueBytes, err)
+		}
+		df145Verify(t, d)
+		mustOK(t, d.Close())
+	}
+}
+
+func FuzzDF179Parsers(f *testing.F) {
+	sum := strings.Repeat("0a", 32)
+	f.Add([]byte(sum + "  a/b\n\\" + sum + " *c\\\\d\n"))
+	pg := "{ \"PostgreSQL-Backup-Manifest-Version\": 2,\n\"Files\": [{\"Encoded-Path\":\"61\",\"Size\":1,\"Checksum-Algorithm\":\"SHA224\",\"Checksum\":\"" + sum[:56] + "\"}],\n"
+	f.Add([]byte(pg + fmt.Sprintf("\"Manifest-Checksum\": \"%x\"}\n", sha256.Sum256([]byte(pg)))))
+	f.Add(appendSnapManifest(nil, bundleManifestRef{uuid: newUUIDv7()}, []byte("{}")))
+	f.Add([]byte(`{"format":"zeros3-capture","version":1,"members":[{"name":"a","kind":"tree","id":"01a2aa04-8dd7-726d-bfc8-7ee2e4b1b234","generation":1,"commitment":"` + sum + `"}]}`))
+	f.Fuzz(func(t *testing.T, b []byte) {
+		if l, err := parseCaptureList(b); err == nil {
+			for _, x := range l {
+				if p := filepath.Join("/top", x.path); !strings.HasPrefix(p, "/top/") || x.path == "" {
+					t.Fatalf("%q leaves its directory", x.path)
+				}
+			}
+		}
+		parseSnapManifests(b, func(r bundleManifestRef, data []byte) error {
+			parseBundleManifest(r.uuid, data, r.sha)
+			return nil
+		})
+		if r, err := parseCaptureRecord(b); err == nil && len(r.Members) == 0 {
+			t.Fatal("a record without members")
+		}
+	})
+}

@@ -1468,7 +1468,7 @@ umount /mnt/t                                            # the command then ends
   commit, whole. `umount` returns before the last commit is done; wait for the
   command to end before you use the store.
 - Each commit is a generation. Those a mount made on the way are removed when a
-  later one replaces them; `-history` keeps them. After a crash some may be left:
+  later one replaces them; `-history` keeps them. The generation a mount began with, and those a capture names, stay. After a crash some may be left:
   `tree retain`.
 - `cp` within one mount shares the chunks and copies no data.
 - Modes and owners are enforced as in any file system, for the owners the tree
@@ -1562,7 +1562,7 @@ zeros3 dataset zarr refs.json s3://lake/era5.zarr/    # a Zarr store: one object
 - With `-maintenance optimize` the space of repeated parts is also won back later, by deltas. Views with aligned cuts never use it, and need no
   reconstruction to be read.
 
-`zeros3 transfer -from URL -to URL {-volume UUID | -tree UUID}` copies a generation between two running servers. The
+`zeros3 transfer -from URL -to URL {-volume UUID | -tree UUID | -snapshot ID}` copies a generation or a snapshot between two running servers. The
 destination says which chunks it lacks, so content that it has from an older generation, a fork or an object is
 not sent. Use it for a destination that is online or already has related data. To a server that has nothing of it, a
 bundle or an archive is a half to two thirds smaller, because transfers send chunks as they are; `-wire-link-mbit`
@@ -1581,6 +1581,46 @@ must be a generation the source still has, or `-as-new` makes a new volume or tr
 | volume generation | `compose`, `volume export-object` | `volume fork` | through a mount |
 | tree file, checkpoint file | `compose` | no | `tree batch` (`clone`), `cp` in a mount |
 | whole snapshot or tree | `compose -tar` | no | `tree fork` |
+
+## Captures: one application, one instant
+
+An application often keeps its state in several places: documents under a prefix,
+a database on a volume or in a mounted tree, configuration in another tree. Snapshots
+taken one after the other show states that never existed together. A capture is one
+instant of all of them:
+
+```bash
+zeros3 capture create -endpoint "$URL" -name shop docs=s3://shop/docs db=volume:$VOL conf=tree:$TREE   # prints the series' ID
+zeros3 capture take -endpoint "$URL" $SERIES                       # again, whenever you like
+zeros3 capture show -endpoint "$URL" $SERIES@3                     # the record, and whether a member is gone
+zeros3 capture send -from "$URL" -to "$OTHER" $SERIES              # only what the other server lacks
+zeros3 capture archive -endpoint "$URL" -out shop-1.tar $SERIES    # one file; with -store also -base shop-0.tar
+zeros3 capture restore -from shop-1.tar -out ./shop $SERIES        # docs/, conf/, db.img and capture.json
+zeros3 capture restore -store /srv/copy -out ./part $SERIES@3 docs/2026 conf
+zeros3 capture prune -endpoint "$URL" -keep 14 $SERIES
+```
+
+- **What the instant means.** If one write was acknowledged before another began, no
+  capture has the second without the first, across all members. That is what a crash
+  of the server would leave, so databases with a log and journaling file systems recover from
+  it. Writers wait well under a millisecond, not for the capture to be stored.
+- **What it does not mean.** Data that a client still holds back is not in it: a guest's page cache,
+  or files in a mounted tree before `fsync`. All members are of one server. An application over several servers, or one that
+  does not survive a crash, must be paused around `capture take`; `-declare TEXT` records your word that it was, and nothing checks it.
+- **Complete, by the application's own list.** `-expect docs=SUMS` names a file in the member with lines as `sha256sum` prints them,
+  or a PostgreSQL `backup_manifest`. A capture is refused unless all listed files are there with their digests, and a
+  restore checks the restored files against the same list. `-expect-exact` refuses files that are not listed. CRC-32C, PostgreSQL's default, finds
+  damage but is no proof; use `--manifest-checksums=SHA256`.
+- **The members stay what they are.** They have the IDs and commitments of ordinary snapshots and
+  generations, and their own retention: deleting one breaks the captures that name it, and `show` says so. `prune` removes what was made for old
+  captures, never generations that the application published. The series itself is a small file tree, so
+  bundles, archives, `transfer` and protection treat it as one.
+- **`send`** brings the members first and the record last: where the record is, everything is. After an interruption run it again. The
+  copy continues the history, so keep the last capture that was sent. A member that was written at the destination takes no further captures.
+  `zeros3 transfer -snapshot ID` moves a single snapshot the same way, under its ID.
+- **`restore`** works in `OUT.restoring-...` and renames that at the end. After an interruption run the same command
+  again: what is there and has the right digests is kept. Extra space is one file or chunk at a time. To put documents back into a bucket use `snapshot restore` with the member's ID.
+  A running server's capture is restored from an archive of it, or from a copy.
 
 ## Build cache for the go command
 
@@ -1675,6 +1715,7 @@ Backups should account for those limits.
 | pack loose content | `compact` | exclusive |
 | retire old history | `versions prune`, then `-apply` | exclusive |
 | capture namespace state | `snapshot create` | online |
+| capture an application of several parts | `capture take` | online; one instant; `send`, `archive`, `restore` |
 | portable full backup | snapshot + `.zs3b` | self-contained; online with `-endpoint` |
 | files out of a backup | `bundle extract`, `bundle cat` | no store needed |
 | long-term copy of many roots | `archive create` | one self-describing tar; also `-endpoint`, `-base` |
