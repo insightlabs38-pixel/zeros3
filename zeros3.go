@@ -42448,8 +42448,18 @@ func (srv *Server) vhostBucketFromHost(host string) (bucket string, ok bool) {
 
 // splitRawRequestURI splits the server-observed, unmodified request
 // target into its raw path and raw query, without any decoding or
-// normalization.
+// normalization. A target in absolute form (RFC 9112, 3.2.2), as the AWS CRT's
+// native client sends it to a custom endpoint, loses its scheme and
+// authority, which net/http has put into r.Host (DF178).
 func splitRawRequestURI(requestURI string) (path, query string) {
+	if scheme, rest, ok := strings.Cut(requestURI, "://"); ok && (strings.EqualFold(scheme, "http") || strings.EqualFold(scheme, "https")) {
+		if requestURI = "/"; strings.ContainsAny(rest, "/?") {
+			requestURI = rest[strings.IndexAny(rest, "/?"):]
+		}
+		if requestURI[0] == '?' {
+			requestURI = "/" + requestURI
+		}
+	}
 	if idx := strings.IndexByte(requestURI, '?'); idx >= 0 {
 		return requestURI[:idx], requestURI[idx+1:]
 	}

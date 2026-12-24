@@ -791,6 +791,7 @@ type TreeRestoreResult struct {
 	Millis         struct {
 		Index int64 `json:"index"`
 		Host  int64 `json:"host"` // looking for content there
+		Fetch int64 `json:"fetch"`
 		Write int64 `json:"write"`
 	} `json:"milliseconds"`
 }
@@ -798,11 +799,9 @@ type TreeRestoreResult struct {
 // rsDir is a directory whose files may hold chunks, and the generation that says where.
 type rsDir struct {
 	dir    string
-	mine   bool // it holds what this restore makes: the generation is the wanted one
 	link   bool // files may be linked from it
 	files  map[string]fs.FileInfo
-	ranks  []rsPlaces
-	credit []int64 // of the wanted generation: bytes proved per file
+	credit []int64 // of the wanted generation: bytes proved per file; far below zero once some are wrong
 }
 
 // rsPlace is a range of a host file that may hold bytes of a chunk: extent e, or its source src if it is woven.
@@ -813,8 +812,6 @@ type rsPlace struct {
 	file int // the wanted file at that path, if the directory is one of those: its bytes count for it; else -1
 	dir  int
 }
-
-type rsPlaces []rsPlace
 
 // rsUse is a place in a wanted file that takes bytes of a chunk.
 type rsUse struct{ file, ext, src int32 }
@@ -948,6 +945,8 @@ search:
 			} else if c.join(j, g[i:i+1]) {
 				c.from = g[i : i+1]
 				break search
+			} else if g[i].file >= 0 {
+				atomic.AddInt64(&t.dirs[g[i].dir].credit[g[i].file], rsWrong)
 			}
 		}
 		if len(parts) > 0 && c.join(j, parts) {
@@ -958,32 +957,37 @@ search:
 	if c.from == nil {
 		return
 	}
-	had := func(p *rsPlace) bool {
-		return slices.ContainsFunc(c.from, func(q rsPlace) bool { return q.path == p.path && q.e == p.e && q.src == p.src })
-	}
+	t.creditAll(c, j.b)
+}
+
+const rsWrong = -1 << 60
+
+// creditAll compares what the wanted files' own places have of a chunk with its bytes, which are proved.
+func (t *treeRestore) creditAll(c *rsChunk, data []byte) {
 	for _, g := range c.places {
 		for i := range g {
 			p := &g[i]
-			if p.file < 0 {
+			if p.file < 0 || atomic.LoadInt64(&t.dirs[p.dir].credit[p.file]) < 0 {
 				continue
 			}
 			n, ok := int64(0), true
-			if !p.woven() && had(p) {
+			if len(c.from) == 1 && c.from[0].path == p.path && c.from[0].e == p.e {
 				n = p.e.n
 			} else if f, err := os.Open(p.path); err != nil {
 				continue
 			} else {
 				err = p.read(f, func(at int64, b []byte) bool {
-					ok = bytes.Equal(b, j.b[at:at+int64(len(b))])
+					ok = bytes.Equal(b, data[at:at+int64(len(b))])
 					n += int64(len(b))
 					return ok
 				})
 				ok = ok && err == nil
 				f.Close()
 			}
-			if ok {
-				atomic.AddInt64(&t.dirs[p.dir].credit[p.file], n)
+			if !ok {
+				n = rsWrong
 			}
+			atomic.AddInt64(&t.dirs[p.dir].credit[p.file], n)
 		}
 	}
 }
@@ -1054,10 +1058,21 @@ func (t *treeRestore) addDir(h TreeHave, link bool) error {
 		}
 	}
 	t.groups++
-	if h.Tree == "" {
+	hint := h.Tree == ""
+	if hint {
+		b := make([]byte, 128)
+		n, _ := syscall.Getxattr(h.Dir, rsOrigin, b)
+		if h.Tree, h.Gen, _ = ckGeneration(string(b[:max(n, 0)])); !validSnapshotUUID(h.Tree) || h.Gen == 0 {
+			return nil
+		}
+	}
+	if h.Tree == t.r.root.Tree && h.Gen == t.r.root.Gen {
 		return nil
 	}
 	r, err := t.cfg.Source.load(h.Tree, h.Gen, true)
+	if hint && err != nil {
+		return nil
+	}
 	if err != nil {
 		return fmt.Errorf("%s: %w", volKeyOf(h.Tree, h.Gen), err)
 	}
@@ -1077,6 +1092,10 @@ func (t *treeRestore) addDir(h TreeHave, link bool) error {
 	t.groups++
 	return err
 }
+
+// rsOrigin is an attribute of a restored directory: the generation it is. It is a hint for the next restore, which proves
+// what it finds; without it only equal files and equal chunks are found.
+const rsOrigin = "user.zeros3.generation"
 
 // Bounds of the search by content.
 const (
@@ -1277,6 +1296,11 @@ func (t *treeRestore) ranges(lost []*rsChunk) error {
 		var open []*rsChunk
 		for c := range g.cs {
 			g.chunks += c.n
+		}
+		if g.ranges*10 >= g.chunks*7 {
+			continue
+		}
+		for c := range g.cs {
 			if !t.covered(c, j) {
 				g.rest += c.n
 				open = append(open, c)
@@ -1463,6 +1487,16 @@ func (o *rsOut) put(e *ftExt, src int, data []byte) (int64, error) {
 	return n, nil
 }
 
+// drop takes back a file that was begun, as one turned out to be on the host.
+func (o *rsOut) drop() error {
+	begun := true
+	o.once.Do(func() { begun = false })
+	if !begun {
+		return nil
+	}
+	return errors.Join(o.close(), os.Remove(o.path))
+}
+
 func (o *rsOut) close() (err error) {
 	if o.mem == nil {
 		return nil
@@ -1485,63 +1519,105 @@ func (o *rsOut) close() (err error) {
 	return err
 }
 
-// write fills every file that was not found whole.
-func (t *treeRestore) write(whole []bool) error {
-	var here, there []*rsChunk
-	var want []chunkSum
-	uses := func(c *rsChunk) []rsUse {
-		return slices.DeleteFunc(slices.Clone(c.uses), func(u rsUse) bool {
-			return whole[u.file] || (c.trust || c.ranged) && t.ranged[rsUse{u.file, u.ext, 0}]
-		})
-	}
-	for _, c := range t.order {
-		if c.uses = uses(c); len(c.uses) == 0 {
-			continue
+// maybe reports whether file f may still turn out to be whole in some directory.
+func (t *treeRestore) maybe(f int32) bool {
+	return slices.ContainsFunc(t.dirs, func(d *rsDir) bool {
+		i := d.files[t.l.files[f].Path]
+		return i != nil && i.Size() == t.l.files[f].Size && atomic.LoadInt64(&d.credit[f]) >= 0
+	})
+}
+
+// done reports whether a use needs no more: its extent came as a range, and the chunk proved it or cannot be had.
+func (t *treeRestore) done(c *rsChunk, u rsUse) bool {
+	return (c.trust || c.ranged) && t.ranged[rsUse{u.file, u.ext, 0}]
+}
+
+func (t *treeRestore) put(c *rsChunk, uses []rsUse, data []byte) error {
+	for _, u := range uses {
+		n, err := t.out[u.file].put(&t.ext[u.file][u.ext], int(u.src), data)
+		if t.written.Add(n); err != nil {
+			return err
 		}
-		if c.from != nil {
-			here = append(here, c)
-		} else {
-			there, want = append(there, c), append(want, c.chunkSum)
+	}
+	return nil
+}
+
+const rsHeldMax = 64 << 20
+
+// rsHeld is a fetched chunk for files that may turn out to be here.
+type rsHeld struct {
+	c    *rsChunk
+	uses []rsUse
+	data []byte
+}
+
+// fetch gets the chunks that are not here. They also settle whether files are whole whose chunks reach beyond them: those at
+// the ends of a tensor hold bytes of other tensors' files. What such files need of them is kept until that is known.
+func (t *treeRestore) fetch(lost []*rsChunk) (held []rsHeld, err error) {
+	want := make([]chunkSum, 0, len(lost))
+	cs := lost[:0:0]
+	for _, c := range lost {
+		if slices.ContainsFunc(c.uses, func(u rsUse) bool { return !t.done(c, u) }) {
+			cs, want = append(cs, c), append(want, c.chunkSum)
 		}
 	}
-	put := func(c *rsChunk, data []byte) (n int64, err error) {
+	var mu sync.Mutex
+	size := 0
+	err = t.cfg.Source.fetch(t.ctx, want, func(i int, data []byte) error {
+		c := cs[i]
+		atomic.AddInt64(&t.res.Fetched, int64(len(data)))
+		t.creditAll(c, data)
+		var now, later []rsUse
 		for _, u := range c.uses {
-			k, err := t.out[u.file].put(&t.ext[u.file][u.ext], int(u.src), data)
-			if n += k; err != nil {
-				return n, err
+			if t.maybe(u.file) {
+				later = append(later, u)
+			} else {
+				now = append(now, u)
 			}
 		}
-		t.written.Add(n)
-		return n, nil
+		if len(later) > 0 {
+			mu.Lock()
+			if size += len(data); size <= rsHeldMax {
+				held = append(held, rsHeld{c, later, bytes.Clone(data)})
+				later = nil
+			}
+			mu.Unlock()
+		}
+		return t.put(c, append(now, later...), data)
+	})
+	return held, err
+}
+
+// write fills every file that was not found whole.
+func (t *treeRestore) write(whole []bool, held []rsHeld) error {
+	need := func(c *rsChunk, uses []rsUse) []rsUse {
+		return slices.DeleteFunc(slices.Clone(uses), func(u rsUse) bool { return whole[u.file] || t.done(c, u) })
+	}
+	for _, h := range held {
+		if err := t.put(h.c, need(h.c, h.uses), h.data); err != nil {
+			return err
+		}
 	}
 	ctx, cancel := context.WithCancelCause(t.ctx)
 	defer cancel(nil)
-	var wg sync.WaitGroup
-	wg.Go(func() {
-		parallelForState(len(here), maintWorkers(), 1, func() *rsJoin { return &rsJoin{} }, func(*rsJoin) {}, func(j *rsJoin, i int) {
-			if ctx.Err() != nil {
-				return
-			}
-			c := here[i]
-			if !c.join(j, c.from) {
-				cancel(fmt.Errorf("%s changed while it was read", c.from[0].path))
-				return
-			}
-			n, err := put(c, j.b)
-			if atomic.AddInt64(&t.res.Local, n); err != nil {
-				cancel(err)
-			}
-		})
+	parallelForState(len(t.order), maintWorkers(), 1, func() *rsJoin { return &rsJoin{} }, func(*rsJoin) {}, func(j *rsJoin, i int) {
+		c := t.order[i]
+		if c.from == nil || ctx.Err() != nil {
+			return
+		}
+		uses := need(c, c.uses)
+		if len(uses) == 0 {
+			return
+		}
+		if !c.join(j, c.from) {
+			cancel(fmt.Errorf("%s changed while it was read", c.from[0].path))
+			return
+		}
+		atomic.AddInt64(&t.res.Local, c.n)
+		if err := t.put(c, uses, j.b); err != nil {
+			cancel(err)
+		}
 	})
-	err := t.cfg.Source.fetch(ctx, want, func(i int, data []byte) error {
-		atomic.AddInt64(&t.res.Fetched, int64(len(data)))
-		_, err := put(there[i], data)
-		return err
-	})
-	if err != nil {
-		cancel(err)
-	}
-	wg.Wait()
 	return context.Cause(ctx)
 }
 
@@ -1720,10 +1796,15 @@ func restoreTree(ctx context.Context, cfg treeRestoreConfig) (res TreeRestoreRes
 	}
 	t.findAll(t.order)
 	t.scan(t.lost())
+	t.res.Millis.Host = lap()
 	if err := t.ranges(t.lost()); err != nil {
 		return res, err
 	}
-	t.res.Millis.Host = lap()
+	held, err := t.fetch(t.lost())
+	if err != nil {
+		return res, err
+	}
+	t.res.Millis.Fetch = lap()
 
 	// Files found whole: linked, or copied.
 	whole, shared := make([]bool, len(t.l.files)), make([]bool, len(t.l.files))
@@ -1735,6 +1816,9 @@ func restoreTree(ctx context.Context, cfg treeRestoreConfig) (res TreeRestoreRes
 				continue
 			}
 			from := filepath.Join(d.dir, i.Path)
+			if errs[f] = t.out[f].drop(); errs[f] != nil {
+				return
+			}
 			if d.link && os.Link(from, t.out[f].path) == nil {
 				st, ok := d.files[i.Path].Sys().(*syscall.Stat_t)
 				shared[f] = k == replaced || !ok || st.Nlink > 1 // a directory in use has the file too
@@ -1752,7 +1836,7 @@ func restoreTree(ctx context.Context, cfg treeRestoreConfig) (res TreeRestoreRes
 	if err := errors.Join(errs...); err != nil {
 		return res, err
 	}
-	if err := t.write(whole); err != nil {
+	if err := t.write(whole, held); err != nil {
 		return res, err
 	}
 	parallelFor(len(whole), maintWorkers(), 1, func(f int) {
@@ -1771,6 +1855,7 @@ func restoreTree(ctx context.Context, cfg treeRestoreConfig) (res TreeRestoreRes
 			return res, err
 		}
 	}
+	syscall.Setxattr(t.stage, rsOrigin, []byte(volKeyOf(t.r.root.Tree, t.r.root.Gen)), 0)
 	if err := t.l.finish(shared); err != nil {
 		return res, err
 	}
