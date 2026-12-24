@@ -410,3 +410,73 @@ func TestF57Archive(t *testing.T) {
 	b, _ := json.Marshal(ast)
 	fmt.Printf("ARCHIVE bytes %d packs %d entries %d cpu %.2f wall %.2f stats %s\n", fi.Size(), packs, len(ents), labCPU()-c0, time.Since(t0).Seconds(), b)
 }
+
+// TestF57Closure: what a stronger promise for some retained roots would cover. For each release prefix of LAB_STORE's
+// bucket b, the packs holding the records its objects name directly (a lower bound: bases of relative and dictionary
+// records are not followed). Prints the pack bytes of the newest release, of the newest LAB_TOP releases, and of all,
+// and the pack bytes named by at least half of the releases (shared bases).
+func TestF57Closure(t *testing.T) {
+	root := os.Getenv("LAB_STORE")
+	if root == "" {
+		t.Skip("LAB_STORE")
+	}
+	log.SetOutput(io.Discard)
+	s, err := openStoreWith(root, true, true, false)
+	mustOK(t, err)
+	defer s.Close()
+	st := s.packSnap()
+	byRel := map[string]map[uint32]bool{}
+	var order []string
+	mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error {
+		rel, _, _ := strings.Cut(lm.key, "/")
+		if byRel[rel] == nil {
+			byRel[rel] = map[uint32]bool{}
+			order = append(order, rel)
+		}
+		var locs [4]packLoc
+		for _, c := range lm.man.Chunks {
+			sum, err := decodeHexSHA256(c.SHA256)
+			if err != nil {
+				return err
+			}
+			for _, l := range st.appendLocs(locs[:0], sum) {
+				byRel[rel][uint32(l.pack)] = true
+			}
+		}
+		return nil
+	}))
+	tags := map[string]int{}
+	if b, err := os.ReadFile(os.Getenv("LAB_DATES")); err == nil {
+		for i, l := range strings.Split(strings.TrimSpace(string(b)), "\n") {
+			tags[strings.Split(l, "\t")[1]] = i
+		}
+	}
+	slices.SortFunc(order, func(a, b string) int { return tags[a] - tags[b] })
+	size := func(set map[uint32]bool) (n int64) {
+		for p := range set {
+			n += st.packs[p].size
+		}
+		return n
+	}
+	all, fan := map[uint32]bool{}, map[uint32]int{}
+	for _, r := range order {
+		for p := range byRel[r] {
+			all[p] = true
+			fan[p]++
+		}
+	}
+	top := map[uint32]bool{}
+	n := labInt("LAB_TOP", "5")
+	for _, r := range order[max(0, len(order)-n):] {
+		for p := range byRel[r] {
+			top[p] = true
+		}
+	}
+	shared := map[uint32]bool{}
+	for p, f := range fan {
+		if 2*f >= len(order) {
+			shared[p] = true
+		}
+	}
+	fmt.Printf("CLOSURE releases %d packs %d all %d newest %d top%d %d shared %d\n", len(order), len(all), size(all), size(byRel[order[len(order)-1]]), n, size(top), size(shared))
+}

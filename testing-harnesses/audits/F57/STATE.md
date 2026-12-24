@@ -2,7 +2,7 @@
 
 Status: active
 Owner token: 60f265cfeaf9c576b82908b1e957564d
-Lease: claimed 2026-12-24T16:33:27Z, renewed 2026-12-24T17:43:19Z, expires 2026-12-24T18:43:19Z unless renewed.
+Lease: claimed 2026-12-24T16:33:27Z, renewed 2026-12-24T18:01:39Z, expires 2026-12-24T19:01:39Z unless renewed.
 Branch: audit/f57-archival-economics, directory testing-harnesses/audits/F57 only. Branch base 71678f1da (audit base used by F31-F56).
 Engine pin: research/next d1a28c22c (DF164-DF167 COMPLETE and INTEGRATED; report-only commit over the tested tree 5eca37281,
 engine blob ca04c184dc20f8353691dccc71b1bb361f26540d; fast and authority gates pass on 5eca37281 per DF167 raw/gate.txt).

@@ -1,0 +1,33 @@
+1 exact: 432 runs, 0 failed or inexact []
+== syn-k2
+2 restore-all  cold MB cand 0.018 pin 6.507  bar cand<=0.1 MB and pin>=10x: met
+2 repair-all   cold MB cand 0.036 pin 6.611  bar cand<=0.1 MB and pin>=10x: met
+3 restore-lose-1  cold MB cand 17.00 pin 32.40 ratio 0.52 bar <=0.7: met
+3 repair--lose-1  cold MB cand 8.61 pin 15.39 ratio 0.56 bar <=0.7: met
+4 restore-lose-0,1 cold MB cand 8.49 pin 8.63 bar cand<=pin: met
+5 cand0 helper bytes equal to the pin's in every scenario: met
+8 wall cand/pin per scenario: min 0.90 (restore-lose-0), max 1.20 (repair-all 0.33s vs 0.40s) bar <=1.25: met
+== tmux-k0
+2 restore-all  cold MB cand 0.005 pin 0.787  bar cand<=0.1 MB and pin>=10x: met
+2 repair-all   cold MB cand 0.014 pin 1.830  bar cand<=0.1 MB and pin>=10x: met
+3 restore-lose-1  cold MB cand 2.37 pin 4.66 ratio 0.51 bar <=0.7: met
+3 repair--lose-1  cold MB cand 2.59 pin 4.87 ratio 0.53 bar <=0.7: met
+4 restore-lose-0,1 cold MB cand 1.04 pin 1.57 bar cand<=pin: met
+5 cand0 helper bytes equal to the pin's in every scenario: met
+8 wall cand/pin per scenario: min 0.96 (restore-lose-0), max 1.38 (restore-lose-3 0.31s vs 0.43s) bar <=1.25: MISSED
+== zstd-k0
+2 restore-all  cold MB cand 0.006 pin 2.067  bar cand<=0.1 MB and pin>=10x: met
+2 repair-all   cold MB cand 0.031 pin 5.482  bar cand<=0.1 MB and pin>=10x: met
+3 restore-lose-1  cold MB cand 4.33 pin 9.61 ratio 0.45 bar <=0.7: met
+3 repair--lose-1  cold MB cand 5.90 pin 11.95 ratio 0.49 bar <=0.7: met
+4 restore-lose-0,1 cold MB cand 2.26 pin 2.95 bar cand<=pin: met
+5 cand0 helper bytes equal to the pin's in every scenario: met
+8 wall cand/pin per scenario: min 0.89 (restore-lose-0), max 1.03 (restore-lose-1 0.75s vs 0.77s) bar <=1.25: met
+== zstd-k5
+2 restore-all  cold MB cand 0.005 pin 1.539  bar cand<=0.1 MB and pin>=10x: met
+2 repair-all   cold MB cand 0.010 pin 1.654  bar cand<=0.1 MB and pin>=10x: met
+3 restore-lose-1  cold MB cand 3.71 pin 6.27 ratio 0.59 bar <=0.7: met
+3 repair--lose-1  cold MB cand 1.91 pin 3.59 ratio 0.53 bar <=0.7: met
+4 restore-lose-0,1 cold MB cand 1.85 pin 2.08 bar cand<=pin: met
+5 cand0 helper bytes equal to the pin's in every scenario: met
+8 wall cand/pin per scenario: min 0.92 (restore-lose-0), max 1.26 (repair-all 0.42s vs 0.53s) bar <=1.25: MISSED

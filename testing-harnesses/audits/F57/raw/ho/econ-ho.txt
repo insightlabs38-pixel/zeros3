@@ -1,0 +1,41 @@
+== zstd-k0 (pin events)
+store packs: 468.49 MB-months over 2050 days, 10.66 MB at the end
+R2      storage+checks vs W6: W6 1.00  H-pin 1.11  H-cold 0.86  H2 0.90  G30 0.94  G90 1.02  G180 1.06   | files written per MB-month: W6 6 H-pin 6 H-cold 6 H2 5 G30 5 G90 4 G180 4
+S3-GIR  storage+checks vs W6: W6 1.00  H-pin 1.43  H-cold 0.84  H2 0.82  G30 0.88  G90 0.96  G180 1.01   | files written per MB-month: W6 6 H-pin 6 H-cold 6 H2 5 G30 5 G90 4 G180 4
+S3-GDA  storage+checks vs W6: W6 1.00  H-pin 1.13  H-cold 0.74  H2 0.78  G30 0.83  G90 0.93  G180 0.99   | files written per MB-month: W6 6 H-pin 6 H-cold 6 H2 5 G30 5 G90 4 G180 4
+-- zstd-k0 (candidate events, measured: arm H-cold is 0001+0002 as run)
+R2      storage+checks vs W6: W6 1.00  H-pin 1.09  H-cold 0.88  H2 0.99  | files written per MB-month: W6 5 H-pin 5 H-cold 5 H2 5 G30 5 G90 5 G180 5
+S3-GIR  storage+checks vs W6: W6 1.00  H-pin 1.31  H-cold 0.80  H2 0.91  | files written per MB-month: W6 5 H-pin 5 H-cold 5 H2 5 G30 5 G90 5 G180 5
+S3-GDA  storage+checks vs W6: W6 1.00  H-pin 1.10  H-cold 0.76  H2 0.87  | files written per MB-month: W6 5 H-pin 5 H-cold 5 H2 5 G30 5 G90 5 G180 5
+== zstd-k5 (pin events)
+store packs: 202.14 MB-months over 2050 days, 3.68 MB at the end
+R2      storage+checks vs W6: W6 1.00  H-pin 1.11  H-cold 0.87  H2 0.92  G30 1.04  G90 1.20  G180 1.23   | files written per MB-month: W6 18 H-pin 18 H-cold 18 H2 12 G30 13 G90 12 G180 12
+S3-GIR  storage+checks vs W6: W6 1.00  H-pin 1.56  H-cold 0.98  H2 0.86  G30 1.02  G90 1.18  G180 1.22   | files written per MB-month: W6 18 H-pin 18 H-cold 18 H2 12 G30 13 G90 12 G180 12
+S3-GDA  storage+checks vs W6: W6 1.00  H-pin 1.16  H-cold 0.77  H2 0.82  G30 0.98  G90 1.17  G180 1.22   | files written per MB-month: W6 18 H-pin 18 H-cold 18 H2 12 G30 13 G90 12 G180 12
+-- zstd-k5 (candidate events, measured: arm H-cold is 0001+0002 as run)
+R2      storage+checks vs W6: W6 1.00  H-pin 1.09  H-cold 0.89  H2 1.06  | files written per MB-month: W6 14 H-pin 14 H-cold 14 H2 14 G30 15 G90 14 G180 13
+S3-GIR  storage+checks vs W6: W6 1.00  H-pin 1.30  H-cold 0.82  H2 0.99  | files written per MB-month: W6 14 H-pin 14 H-cold 14 H2 14 G30 15 G90 14 G180 13
+S3-GDA  storage+checks vs W6: W6 1.00  H-pin 1.10  H-cold 0.79  H2 0.96  | files written per MB-month: W6 14 H-pin 14 H-cold 14 H2 14 G30 15 G90 14 G180 13
+== tmux-k0 (pin events)
+store packs: 154.47 MB-months over 1806 days, 4.23 MB at the end
+R2      storage+checks vs W6: W6 1.00  H-pin 1.11  H-cold 0.86  H2 0.92  G30 0.97  G90 1.09  G180 1.16   | files written per MB-month: W6 7 H-pin 7 H-cold 7 H2 6 G30 7 G90 5 G180 5
+S3-GIR  storage+checks vs W6: W6 1.00  H-pin 1.43  H-cold 0.85  H2 0.85  G30 0.91  G90 1.05  G180 1.14   | files written per MB-month: W6 7 H-pin 7 H-cold 7 H2 6 G30 7 G90 5 G180 5
+S3-GDA  storage+checks vs W6: W6 1.00  H-pin 1.14  H-cold 0.75  H2 0.80  G30 0.88  G90 1.03  G180 1.13   | files written per MB-month: W6 7 H-pin 7 H-cold 7 H2 6 G30 7 G90 5 G180 5
+-- tmux-k0 (candidate events, measured: arm H-cold is 0001+0002 as run)
+R2      storage+checks vs W6: W6 1.00  H-pin 1.09  H-cold 0.89  H2 1.04  | files written per MB-month: W6 5 H-pin 5 H-cold 5 H2 5 G30 6 G90 5 G180 5
+S3-GIR  storage+checks vs W6: W6 1.00  H-pin 1.30  H-cold 0.82  H2 0.97  | files written per MB-month: W6 5 H-pin 5 H-cold 5 H2 5 G30 6 G90 5 G180 5
+S3-GDA  storage+checks vs W6: W6 1.00  H-pin 1.10  H-cold 0.77  H2 0.93  | files written per MB-month: W6 5 H-pin 5 H-cold 5 H2 5 G30 6 G90 5 G180 5
+== syn-k2 (pin events)
+store packs: 294.50 MB-months over 526 days, 16.91 MB at the end
+R2      storage+checks vs W6: W6 1.00  H-pin 1.16  H-cold 0.92  H2 0.93  G30 1.03  G90 1.08  G180 1.16   | files written per MB-month: W6 1 H-pin 1 H-cold 1 H2 1 G30 1 G90 1 G180 1
+S3-GIR  storage+checks vs W6: W6 1.00  H-pin 1.45  H-cold 0.87  H2 0.86  G30 0.96  G90 1.03  G180 1.12   | files written per MB-month: W6 1 H-pin 1 H-cold 1 H2 1 G30 1 G90 1 G180 1
+S3-GDA  storage+checks vs W6: W6 1.00  H-pin 1.15  H-cold 0.76  H2 0.77  G30 0.93  G90 1.00  G180 1.10   | files written per MB-month: W6 1 H-pin 1 H-cold 1 H2 1 G30 1 G90 1 G180 1
+-- syn-k2 (candidate events, measured: arm H-cold is 0001+0002 as run)
+R2      storage+checks vs W6: W6 1.00  H-pin 1.16  H-cold 0.92  H2 0.95  | files written per MB-month: W6 1 H-pin 1 H-cold 1 H2 1 G30 1 G90 1 G180 1
+S3-GIR  storage+checks vs W6: W6 1.00  H-pin 1.43  H-cold 0.86  H2 0.88  | files written per MB-month: W6 1 H-pin 1 H-cold 1 H2 1 G30 1 G90 1 G180 1
+S3-GDA  storage+checks vs W6: W6 1.00  H-pin 1.14  H-cold 0.76  H2 0.78  | files written per MB-month: W6 1 H-pin 1 H-cold 1 H2 1 G30 1 G90 1 G180 1
+# measured candidate lifecycle (0001+0002 as run, H-cold arm over its own files) against the pin lifecycle W6 and H-pin, storage+checks and with requests
+zstd-k0 R2 H-pin 1.11 cand 0.89 (with requests: H-pin 1.22 cand 0.86) | S3-GIR H-pin 1.43 cand 0.81 (with requests: H-pin 1.69 cand 0.86) | S3-GDA H-pin 1.13 cand 0.76 (with requests: H-pin 2.42 cand 0.99)
+zstd-k5 R2 H-pin 1.11 cand 0.93 (with requests: H-pin 1.27 cand 0.86) | S3-GIR H-pin 1.56 cand 0.86 (with requests: H-pin 1.86 cand 0.89) | S3-GDA H-pin 1.16 cand 0.82 (with requests: H-pin 3.10 cand 1.01)
+tmux-k0 R2 H-pin 1.11 cand 0.92 (with requests: H-pin 1.22 cand 0.86) | S3-GIR H-pin 1.43 cand 0.84 (with requests: H-pin 1.71 cand 0.90) | S3-GDA H-pin 1.14 cand 0.80 (with requests: H-pin 2.53 cand 1.13)
+syn-k2 R2 H-pin 1.16 cand 0.93 (with requests: H-pin 1.20 cand 0.93) | S3-GIR H-pin 1.45 cand 0.86 (with requests: H-pin 1.55 cand 0.91) | S3-GDA H-pin 1.15 cand 0.77 (with requests: H-pin 1.63 cand 0.94)
