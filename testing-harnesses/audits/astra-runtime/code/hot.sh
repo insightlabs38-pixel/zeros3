@@ -6,6 +6,7 @@ unset AUTH HISTORY2 HOLD NOTRACE ZEROS3_G1_RETIRE_ALL ZEROS3_WINDOW_CACHE_MIB ZE
 case "$2" in
  overlap) export SIDE="tiny medium" CASES="exe/0/1/96" ;;
  retired) export ZEROS3_G1_RETIRE_ALL=1 CASES='exe/3111/2/96' ;;
+ raw) export ZEROS3_G1_RETIRE_ALL=1 ZEROS3_WINDOW_CACHE_MIB=0 NOTRACE=1 CASES='bulk/3467/1/256' ;;
  serial) export ZEROS3_PIPE_WORKERS=1 CASES='exe/0/1/128' ;;
  variable) export AUTH=1 HISTORY2=1 NOTRACE=1 CASES='hist2/3473/3/396' ;;
  *) exit 2 ;;

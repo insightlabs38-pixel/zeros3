@@ -1,0 +1,86 @@
+binary=../astra/q phase=raw
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+periods=10 throttled=0 throttledUS=0
+case=bulk/3467/1/256 MBs=846.7 wallMS=1073.41 cpuUSop=5496.2 first50=1042 first95=3832 p50=3332 p95=8225 p99=26067 heapBop=416529 allocOp=1228 rssKiB=134016 packBop=0 preads=0.00 syscr=18586 syscw=1287 diskR=0 diskW=0 scrub=0
+PASS
+File: q
+Build ID: e1c0ba5afe172739e9b17700d127656e5d217774
+Type: cpu
+Time: 2026-12-24 02:54:06 EST
+Duration: 1.08s, Total samples = 1.32s (122.72%)
+Showing nodes accounting for 1.11s, 84.09% of 1.32s total
+Showing top 16 nodes out of 199
+      flat  flat%   sum%        cum   cum%
+     0.44s 33.33% 33.33%      0.44s 33.33%  internal/runtime/syscall/linux.Syscall6
+     0.21s 15.91% 49.24%      0.21s 15.91%  memeqbody
+     0.17s 12.88% 62.12%      0.17s 12.88%  runtime.memmove
+     0.12s  9.09% 71.21%      0.12s  9.09%  runtime.memclrNoHeapPointers
+     0.04s  3.03% 74.24%      0.04s  3.03%  crypto/internal/fips140/sha256.blockSHANI
+     0.03s  2.27% 76.52%      0.03s  2.27%  runtime.futex
+     0.01s  0.76% 77.27%      0.01s  0.76%  crypto/internal/fips140/sha256.(*Digest).checkSum
+     0.01s  0.76% 78.03%      0.01s  0.76%  internal/runtime/atomic.(*Uint32).CompareAndSwap
+     0.01s  0.76% 78.79%      0.01s  0.76%  internal/runtime/maps.(*groupReference).ctrls
+     0.01s  0.76% 79.55%      0.01s  0.76%  internal/runtime/maps.(*groupReference).key
+     0.01s  0.76% 80.30%      0.01s  0.76%  internal/sync.(*Mutex).Unlock
+     0.01s  0.76% 81.06%      0.01s  0.76%  runtime.(*gcControllerState).releaseNextGCMarkWorker
+     0.01s  0.76% 81.82%      0.01s  0.76%  runtime.(*mheap).alloc
+     0.01s  0.76% 82.58%      0.01s  0.76%  runtime.(*mspan).writeHeapBitsSmall
+     0.01s  0.76% 83.33%      0.01s  0.76%  runtime.(*spanInlineMarkBits).init
+     0.01s  0.76% 84.09%      0.01s  0.76%  runtime.(*stkframe).getStackMap
+File: q
+Build ID: e1c0ba5afe172739e9b17700d127656e5d217774
+Type: cpu
+Time: 2026-12-24 02:54:06 EST
+Duration: 1.08s, Total samples = 1.32s (122.72%)
+Active filters:
+   ignore=net/http|internal/poll
+Showing nodes accounting for 0.38s, 28.79% of 1.32s total
+Showing top 20 nodes out of 113
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      0.28s 21.21%  zeros3.(*authObjReader).nextOverlapped.func2
+         0     0%     0%      0.25s 18.94%  zeros3.(*authLong).each
+         0     0%     0%      0.25s 18.94%  zeros3.(*authLong).each.func1
+         0     0%     0%      0.25s 18.94%  zeros3.(*authLong).fill
+         0     0%     0%      0.25s 18.94%  zeros3.(*authLong).fillDelta
+         0     0%     0%      0.25s 18.94%  zeros3.(*authLong).fillDelta.func1
+     0.01s  0.76%  0.76%      0.25s 18.94%  zeros3.(*authLong).literal
+         0     0%  0.76%      0.25s 18.94%  zeros3.(*authLong).step
+         0     0%  0.76%      0.25s 18.94%  zeros3.(*authObjReader).fill
+     0.01s  0.76%  1.52%      0.25s 18.94%  zeros3.TestAstraLab.func7
+         0     0%  1.52%      0.21s 15.91%  bytes.Equal (inline)
+     0.21s 15.91% 17.42%      0.21s 15.91%  memeqbody
+     0.14s 10.61% 28.03%      0.14s 10.61%  runtime.memmove
+         0     0% 28.03%      0.09s  6.82%  zeros3.(*authCtx).readPiece (inline)
+         0     0% 28.03%      0.09s  6.82%  zeros3.(*authCtx).readPieceOwned
+         0     0% 28.03%      0.09s  6.82%  zeros3.(*authCtx).readPieceVia
+     0.01s  0.76% 28.79%      0.06s  4.55%  zeros3.(*authCtx).keepPiece
+         0     0% 28.79%      0.05s  3.79%  runtime.findRunnable
+         0     0% 28.79%      0.05s  3.79%  runtime.mcall
+         0     0% 28.79%      0.05s  3.79%  runtime.schedule
+File: q
+Build ID: e1c0ba5afe172739e9b17700d127656e5d217774
+Type: alloc_space
+Time: 2026-12-24 02:54:07 EST
+Active filters:
+   focus=authObjReader|authLong|manifestReader|packRunReader|longReader|authOpenSer…
+Showing nodes accounting for 111.55MB, 26.33% of 423.73MB total
+Showing top 18 nodes out of 94
+      flat  flat%   sum%        cum   cum%
+   37.40MB  8.83%  8.83%    37.40MB  8.83%  os.readFileContents
+   24.46MB  5.77% 14.60%    35.13MB  8.29%  zeros3.(*authCtx).keepPiece
+   14.27MB  3.37% 17.97%    14.27MB  3.37%  zeros3.getRunBuf
+    8.10MB  1.91% 19.88%     8.10MB  1.91%  bytes.Clone (inline)
+    6.51MB  1.54% 21.42%     6.51MB  1.54%  zeros3.unmarshalAuthRecord
+    5.98MB  1.41% 22.83%     5.98MB  1.41%  zeros3.(*authScratch).borrow
+       5MB  1.18% 24.01%        5MB  1.18%  zeros3.(*authCtx).flight (inline)
+    2.75MB  0.65% 24.66%    75.97MB 17.93%  zeros3.(*authCtx).readPieceOwned
+    2.56MB   0.6% 25.26%     2.56MB   0.6%  container/list.(*List).insertValue (inline)
+    2.48MB  0.59% 25.85%     2.48MB  0.59%  zeros3.(*Store).agReadRecord
+    0.45MB  0.11% 25.95%     0.45MB  0.11%  zeros3.newPieceSeq
+    0.38MB 0.089% 26.04%    80.85MB 19.08%  zeros3.(*authLong).each.func1
+    0.38MB 0.089% 26.13%     0.38MB 0.089%  os.(*File).Stat
+    0.31MB 0.074% 26.21%     0.31MB 0.074%  syscall.ByteSliceFromString
+    0.19MB 0.044% 26.25%     0.19MB 0.044%  internal/bytealg.MakeNoZero
+    0.13MB  0.03% 26.28%     0.13MB  0.03%  zeros3.(*Store).newAuthCtx
+    0.13MB  0.03% 26.31%     0.13MB  0.03%  zeros3.(*authLong).units
+    0.07MB 0.017% 26.33%     0.07MB 0.017%  io.ReadAll

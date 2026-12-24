@@ -146,21 +146,21 @@ import (
 //    88704    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    89584    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //   109669    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   123902    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   132488    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   133585    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   134724    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   136161    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   137398    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   138853    Verified decoded-window cache (B9)
-//   141802    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   143147    Windowed and estimated similarity deltas (extracted dcore)
-//   145827    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   154013    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   160285    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   162506    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   166172    CLI dispatch, HTTP server/startup, and main
-//   186856    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   123962    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   132548    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   133645    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   134784    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   136221    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   137458    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   138913    Verified decoded-window cache (B9)
+//   141862    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   143207    Windowed and estimated similarity deltas (extracted dcore)
+//   145887    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   154073    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   160345    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   162566    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   166232    CLI dispatch, HTTP server/startup, and main
+//   186916    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -115712,8 +115712,68 @@ func (x *authLong) fillDelta(d authBody, bases []authBody, exts []authLongExt) e
 	return nil
 }
 
+// literal handles a single raw literal larger than a program cache entry.
+// A full program would copy every payload byte into a contiguous allocation,
+// sometimes for only the first piece of the response. Visit the same verified
+// pieces in order, even outside the requested interval. A failed visit fails
+// the entire window. As in fillPin, the caller publishes only on success.
+func (x *authLong) literal(d *authDeltaBody, i int, e authLongExt) (bool, error) {
+	f := d.hdr.frames[i]
+	if f.mode != 0 || !xdModeValid(d.hdr.ver, f.mode) || x.c.fp != nil || f.plen < authRawSparseMin || d.joint != nil || !x.c.ranged || x.c.sparse || x.top != d || x.c.probeOnly || x.c.trace != nil || x.c.vp != nil || x.c.pc != nil && f.plen <= x.c.pc.budget/8 {
+		return false, nil
+	}
+	var head [1 + binary.MaxVarintLen64]byte
+	n := 1 + binary.PutUvarint(head[1:], uint64(f.span))
+	if f.span <= 0 || f.span >= 1<<32-1 || f.plen != f.span+int64(n) || f.poff < 0 || f.poff > d.blob.size-f.plen {
+		return false, nil
+	}
+	start := f.poff + int64(n)
+	lo := max(e.off, f.tpos)
+	hi := min(e.off+int64(len(e.p)), f.tpos+f.span)
+	if lo >= hi {
+		return false, nil
+	}
+	q := d.blob
+	k := sort.Search(len(q.offs), func(k int) bool { return q.offs[k] > f.poff }) - 1
+	if k < 0 || k >= len(q.pieces) || q.offs[k]+q.pieces[k].Len < start {
+		return false, nil
+	}
+	for pos := f.poff; pos < start+f.span; k++ {
+		if x.stop.Load() {
+			return true, errAuthLongStopped
+		}
+		if k >= len(q.pieces) {
+			return true, errDelta
+		}
+		part := q.pieces[k]
+		b, err := x.c.readPiece(part)
+		if err != nil {
+			return true, err
+		}
+		if int64(len(b)) != part.Len {
+			return true, errDelta
+		}
+		if pos == f.poff && !bytes.Equal(b[pos-q.offs[k]:start-q.offs[k]], head[:n]) {
+			return false, nil
+		}
+		pos = q.offs[k] + part.Len
+		target := f.tpos + q.offs[k] - start
+		a, end := max(lo, target), min(hi, target+part.Len)
+		if a < end {
+			copy(e.p[a-e.off:end-e.off], b[a-target:end-target])
+		}
+	}
+	d.noteFrame(i)
+	return true, nil
+}
+
 // step decodes unit u of d, writes the literals and residuals exts ask of it, and returns its copies.
 func (x *authLong) step(d authBody, in *authLongBases, u authLongUnit, exts []authLongExt) ([]authLongCopy, error) {
+	if b, ok := d.(*authDeltaBody); ok && len(exts) == 1 && b.hdr.frames[u.frame].mode == 0 {
+		if done, err := x.literal(b, int(u.frame), exts[0]); done {
+			return nil, err
+		}
+	}
 	if b, ok := d.(*authDeltaBody); ok && x.c.sparse && b.hdr.frames[u.frame].mode == 0 && b.hdr.frames[u.frame].plen >= authRawSparseMin {
 		// DF106: a short range walks a long uncoded frame in place instead of reading all of it
 		var n int64

@@ -1,0 +1,25 @@
+TestAstraLiteralPieces
+TestDF106RawFramesExecutedInPlace
+TestDF106RawFramesMalformed
+TestDF106RawFramesCorruptPiece
+TestDF127SparseUnits
+TestDF127ServedLongReads
+=== RUN   TestAstraLiteralPieces
+--- PASS: TestAstraLiteralPieces (0.43s)
+=== RUN   TestDF106RawFramesExecutedInPlace
+--- PASS: TestDF106RawFramesExecutedInPlace (0.22s)
+=== RUN   TestDF106RawFramesMalformed
+--- PASS: TestDF106RawFramesMalformed (0.11s)
+=== RUN   TestDF106RawFramesCorruptPiece
+--- PASS: TestDF106RawFramesCorruptPiece (0.10s)
+=== RUN   TestDF127SparseUnits
+--- PASS: TestDF127SparseUnits (1.02s)
+=== RUN   TestDF127ServedLongReads
+=== RUN   TestDF127ServedLongReads/zw1
+=== RUN   TestDF127ServedLongReads/zw2
+=== RUN   TestDF127ServedLongReads/zw3
+--- PASS: TestDF127ServedLongReads (3.83s)
+    --- PASS: TestDF127ServedLongReads/zw1 (1.44s)
+    --- PASS: TestDF127ServedLongReads/zw2 (1.29s)
+    --- PASS: TestDF127ServedLongReads/zw3 (1.09s)
+PASS

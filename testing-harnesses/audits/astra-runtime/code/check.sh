@@ -3,6 +3,9 @@
 set -eu
 bin=$1
 case "$2" in
+ literal) sel='^(TestAstraLiteralPieces|TestDF106RawFramesExecutedInPlace|TestDF106RawFramesMalformed|TestDF106RawFramesCorruptPiece|TestDF127ServedLongReads|TestDF127SparseUnits)$'; n=6;;
+ literal-retired) sel='^(TestAstraLiteralPieces|TestAstraSerialWindow)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ literal-race) sel='^(TestAstraLiteralPieces|TestDF127ServedLongReads)$'; n=2;;
  serial) sel='^(TestAstraSerialWindow|TestPackRun_RangesMatchOrdinaryReads|TestPackRun_BadPackStopsFurtherRuns|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes|TestPackRun_NoncontiguousAndSingleChunk|TestPackRun_ConcurrentReadersAndHTTP|TestDF23RemoteSpanBlocked)$'; n=7;;
  serial-race) sel='^(TestAstraSerialWindow|TestPackRun_ConcurrentReadersAndHTTP)$'; n=2;;
  serial-retired) sel='^TestAstraSerialWindow$'; n=1; export ZEROS3_G1_RETIRE_ALL=1;;

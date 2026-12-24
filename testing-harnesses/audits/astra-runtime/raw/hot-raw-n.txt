@@ -1,0 +1,87 @@
+binary=../astra/n phase=raw
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+periods=22 throttled=0 throttledUS=0
+case=bulk/3467/1/256 MBs=404.3 wallMS=2248.03 cpuUSop=10805.9 first50=3341 first95=9533 p50=7094 p95=17913 p99=47250 heapBop=7702873 allocOp=1246 rssKiB=138260 packBop=0 preads=0.00 syscr=18570 syscw=1287 diskR=24576 diskW=0 scrub=0
+PASS
+File: n
+Build ID: 8c68d8657daa15932de02b043cb883ce91ec5bb4
+Type: cpu
+Time: 2026-12-24 02:54:01 EST
+Duration: 2.25s, Total samples = 2.71s (120.45%)
+Showing nodes accounting for 2.29s, 84.50% of 2.71s total
+Dropped 186 nodes (cum <= 0.01s)
+Showing top 16 nodes out of 149
+      flat  flat%   sum%        cum   cum%
+     0.71s 26.20% 26.20%      0.71s 26.20%  internal/runtime/syscall/linux.Syscall6
+     0.67s 24.72% 50.92%      0.67s 24.72%  runtime.memmove
+     0.52s 19.19% 70.11%      0.52s 19.19%  runtime.memclrNoHeapPointers
+     0.14s  5.17% 75.28%      0.14s  5.17%  memeqbody
+     0.07s  2.58% 77.86%      0.07s  2.58%  runtime.futex
+     0.03s  1.11% 78.97%      0.04s  1.48%  runtime.(*unwinder).resolveInternal
+     0.02s  0.74% 79.70%      0.02s  0.74%  runtime.(*spanSet).pop
+     0.02s  0.74% 80.44%      0.03s  1.11%  runtime.mallocgcSmallScanNoHeaderSC5
+     0.02s  0.74% 81.18%      0.04s  1.48%  runtime.mapaccess2
+     0.02s  0.74% 81.92%      0.03s  1.11%  runtime.scanblock
+     0.02s  0.74% 82.66%      0.07s  2.58%  zeros3.(*authCtx).keepPiece
+     0.01s  0.37% 83.03%      0.02s  0.74%  internal/runtime/maps.MemHash
+     0.01s  0.37% 83.39%      0.03s  1.11%  net/http.(*Transport).getConn
+     0.01s  0.37% 83.76%      0.03s  1.11%  net/http.readRequestLimit
+     0.01s  0.37% 84.13%      0.02s  0.74%  runtime.growslice
+     0.01s  0.37% 84.50%      0.50s 18.45%  runtime.mallocgc
+File: n
+Build ID: 8c68d8657daa15932de02b043cb883ce91ec5bb4
+Type: cpu
+Time: 2026-12-24 02:54:01 EST
+Duration: 2.25s, Total samples = 2710ms (120.45%)
+Active filters:
+   ignore=net/http|internal/poll
+Showing nodes accounting for 390ms, 14.39% of 2710ms total
+Showing top 20 nodes out of 160
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      630ms 23.25%  zeros3.(*authObjReader).nextOverlapped.func2
+         0     0%     0%      620ms 22.88%  zeros3.(*authLong).each
+         0     0%     0%      620ms 22.88%  zeros3.(*authLong).each.func1
+         0     0%     0%      620ms 22.88%  zeros3.(*authLong).fill
+         0     0%     0%      620ms 22.88%  zeros3.(*authLong).fillDelta
+         0     0%     0%      620ms 22.88%  zeros3.(*authLong).fillDelta.func1
+         0     0%     0%      620ms 22.88%  zeros3.(*authLong).step
+         0     0%     0%      620ms 22.88%  zeros3.(*authObjReader).fill
+         0     0%     0%      430ms 15.87%  zeros3.(*authLong).loadProgram
+         0     0%     0%      430ms 15.87%  zeros3.(*authLong).loadProgram.func1
+         0     0%     0%      430ms 15.87%  zeros3.(*authLong).program
+     390ms 14.39% 14.39%      390ms 14.39%  runtime.memmove
+         0     0% 14.39%      280ms 10.33%  zeros3.(*pieceSeq).ReadAt
+         0     0% 14.39%      190ms  7.01%  zeros3.(*authLong).step.func1 (inline)
+         0     0% 14.39%      190ms  7.01%  zeros3.(*authLong).step.func2 (inline)
+         0     0% 14.39%      190ms  7.01%  zeros3.(*xdProgCache).loadAs
+         0     0% 14.39%      170ms  6.27%  runtime.mallocgc
+         0     0% 14.39%      150ms  5.54%  runtime.makeslice
+         0     0% 14.39%      150ms  5.54%  runtime.mallocgcLarge
+         0     0% 14.39%      150ms  5.54%  zeros3.TestAstraLab.func7
+File: n
+Build ID: 8c68d8657daa15932de02b043cb883ce91ec5bb4
+Type: alloc_space
+Time: 2026-12-24 02:54:03 EST
+Active filters:
+   focus=authObjReader|authLong|manifestReader|packRunReader|longReader|authOpenSer…
+Showing nodes accounting for 1887.62MB, 85.82% of 2199.45MB total
+Showing top 18 nodes out of 98
+      flat  flat%   sum%        cum   cum%
+ 1777.74MB 80.83% 80.83%  1856.92MB 84.43%  zeros3.(*authLong).loadProgram.func1
+   36.98MB  1.68% 82.51%    36.98MB  1.68%  os.readFileContents
+   24.26MB  1.10% 83.61%    34.63MB  1.57%  zeros3.(*authCtx).keepPiece
+   14.54MB  0.66% 84.27%    14.54MB  0.66%  zeros3.getRunBuf
+    7.62MB  0.35% 84.62%     7.62MB  0.35%  bytes.Clone (inline)
+    6.23MB  0.28% 84.90%     6.23MB  0.28%  zeros3.(*authScratch).borrow
+    5.61MB  0.26% 85.16%     5.61MB  0.26%  zeros3.unmarshalAuthRecord
+    5.25MB  0.24% 85.40%     5.25MB  0.24%  zeros3.(*authCtx).flight (inline)
+    2.75MB  0.13% 85.52%     2.75MB  0.13%  container/list.(*List).insertValue (inline)
+    2.62MB  0.12% 85.64%     2.62MB  0.12%  zeros3.(*Store).agReadRecord
+    1.94MB 0.088% 85.73%    74.17MB  3.37%  zeros3.(*authCtx).readPieceOwned
+    0.45MB  0.02% 85.75%     0.45MB  0.02%  zeros3.newPieceSeq
+    0.31MB 0.014% 85.76%     1.39MB 0.063%  zeros3.(*authCtx).body
+    0.31MB 0.014% 85.78%     0.31MB 0.014%  os.(*File).Stat
+    0.31MB 0.014% 85.79%  1857.29MB 84.44%  zeros3.(*authLong).step
+    0.25MB 0.011% 85.80%  1137.63MB 51.72%  zeros3.(*authObjReader).nextOverlapped
+    0.25MB 0.011% 85.81%     0.25MB 0.011%  zeros3.(*authLong).units
+    0.19MB 0.0085% 85.82%  1857.48MB 84.45%  zeros3.(*authLong).each.func1
