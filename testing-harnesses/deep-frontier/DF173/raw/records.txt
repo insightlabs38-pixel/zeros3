@@ -1,0 +1,53 @@
+Every CDC chunk through the hot pack writer, engine 2465cf1e: without table records (pin) and with them; each decoded and compared. Bytes stored per logical
+byte; encode CPU ms per MB (best of 2) and decode MB/s with digest check (best of 3), taken with other panels beside, so only their order counts.
+code/panel_test.go.txt. Chunks: held-out sets 1 (ho), 2 (ho2), 3 (ho3), binary files of 1 and 2 (bin).
+
+ho-csv                            KB     pin     new   change  tables      encode      decode
+air.csv                          785  0.2796  0.1647  -41.1%   14/14    239 to 242   244 to 124 
+bank.csv                        4610  0.1048  0.0603  -42.4%   52/52    268 to 113   379 to 236 
+bike.csv                        1157  0.1777  0.0793  -55.4%   24/24    248 to 188   256 to 140 
+citibike.csv                    6000  0.1485  0.1227  -17.3%   39/45    225 to 314   349 to 208 
+energy.csv                      6000  0.1151  0.1151   +0.0%    0/41    246 to 271   342 to 355 
+gsodA.csv                         86  0.1131  0.0778  -31.2%    3/3     228 to 121   367 to 247 
+gsodB.csv                         93  0.0912  0.0612  -32.8%    3/3     194 to 160   375 to 186 
+nwis.rdb                         849  0.0399  0.0122  -69.4%    4/4     344 to 92    456 to 186 
+owid.csv                        6000  0.1016  0.0819  -19.4%   25/42    117 to 158   396 to 200 
+
+ho-log                            KB     pin     new   change  tables      encode      decode
+HPC.log                         6000  0.0981  0.0464  -52.7%   48/48    277 to 78    334 to 258 
+HealthApp.log                   6000  0.0760  0.0405  -46.7%   43/43    172 to 93    395 to 225 
+Linux.log                       2350  0.0763  0.0596  -22.0%   28/33    200 to 221   371 to 235 
+Mac.log                         6000  0.0675  0.0546  -19.1%   21/26    104 to 91    446 to 341 
+Proxifier.log                   2542  0.0582  0.0476  -18.2%   12/12    111 to 203   405 to 220 
+SSH.log                         6000  0.0483  0.0232  -51.9%   26/26    127 to 66    460 to 287 
+
+ho-json                           KB     pin     new   change  tables      encode      decode
+chi.json                        4803  0.0792  0.0549  -30.7%   24/25    174 to 87    436 to 333 
+sf.json                         3377  0.0625  0.0572   -8.4%   11/28    123 to 151   455 to 404 
+
+ho2-csv                           KB     pin     new   change  tables      encode      decode
+adult.csv                       3974  0.1028  0.0557  -45.8%   16/16    212 to 81    401 to 297 
+beijing.csv                     2836  0.2256  0.1128  -50.0%   23/26    230 to 151   275 to 166 
+divvy.csv                       6000  0.1661  0.1450  -12.7%   57/84    189 to 302   331 to 205 
+gsodC.csv                         92  0.1014  0.0712  -29.8%    2/2     197 to 101   398 to 270 
+quakes.csv                      2132  0.3076  0.3076   +0.0%    0/71    224 to 282   236 to 242 
+steel.csv                       2731  0.1495  0.0667  -55.4%   25/25    260 to 100   384 to 202 
+
+ho3-log                           KB     pin     new   change  tables      encode      decode
+BGL.log                         6000  0.0639  0.0237  -63.0%   48/48    304 to 61    367 to 258 
+hpc0.log                        1000  0.1071  0.0523  -51.2%    7/7     242 to 66    364 to 245 
+hpc1.log                        1000  0.1025  0.0484  -52.8%   12/12    300 to 81    334 to 289 
+hpc2.log                        1000  0.0361  0.0152  -58.0%    7/7     310 to 43    454 to 372 
+hpc3.log                        1000  0.0352  0.0123  -65.0%    6/6     279 to 51    424 to 322 
+hpc4.log                        1000  0.0390  0.0175  -55.2%    6/6     368 to 46    437 to 314 
+hpc5.log                        1000  0.0424  0.0210  -50.6%    6/6     267 to 47    462 to 314 
+nasajul.log                     6000  0.0906  0.0573  -36.8%   35/35    258 to 99    377 to 271 
+
+bin                               KB     pin     new   change  tables      encode      decode
+CH.BALST_LHE.D.2025.314          158  0.8286  0.8286   +0.0%    0/4     169 to 342   287 to 300 
+CH.BALST_LH_two_channels         313  0.8311  0.8311   +0.0%    0/7     191 to 308   245 to 227 
+al.las                           179  0.5464  0.5146   -5.8%    3/3     245 to 373   199 to 223 
+juneau.las                       774  0.4432  0.3960  -10.7%   15/17    212 to 363   207 to 180 
+kepler.fits                       78  0.3712  0.3712   +0.0%    0/1     124 to 199   269 to 214 
+blount.las                      1610  0.4644  0.4205   -9.5%   24/24    136 to 257   283 to 207 
+tess2.fits                      2039  0.5046  0.4753   -5.8%   18/21    129 to 272   252 to 241 

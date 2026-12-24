@@ -1,0 +1,34 @@
+External coders on the same chunks (one frame a chunk) and on whole files; pin and new are the engine's records. Parquet: pyarrow 27.0.0 types and columns, zstd 19:
+a table, not the file's bytes. code/controls.py.
+air.csv                    785065 | per chunk: pin 0.2796 new 0.1647 zstd19 0.2814 brotli11 0.2536 xz9e 0.2479 | whole file: xz9e 0.2370 parquet 0.2164
+bank.csv                  4610348 | per chunk: pin 0.1048 new 0.0603 zstd19 0.0982 brotli11 0.0952 xz9e 0.0981 | whole file: xz9e 0.0846 parquet 0.0633
+bike.csv                  1156736 | per chunk: pin 0.1777 new 0.0793 zstd19 0.1792 brotli11 0.1659 xz9e 0.1701 | whole file: xz9e 0.1485 parquet 0.1419
+citibike.csv              6000000 | per chunk: pin 0.1485 new 0.1227 zstd19 0.1455 brotli11 0.1374 xz9e 0.1387 | whole file: xz9e 0.1215 parquet 0.1600
+energy.csv                6000000 | per chunk: pin 0.1151 new 0.1151 zstd19 0.1127 brotli11 0.1106 xz9e 0.1073 | whole file: xz9e 0.0951 parquet 0.0898
+gsodA.csv                   86319 | per chunk: pin 0.1131 new 0.0778 zstd19 0.0989 brotli11 0.0928 xz9e 0.0924 | whole file: xz9e 0.0848 parquet 0.1888
+gsodB.csv                   92541 | per chunk: pin 0.0912 new 0.0612 zstd19 0.0785 brotli11 0.0739 xz9e 0.0717 | whole file: xz9e 0.0637 parquet 0.1588
+nwis.rdb                   848894 | per chunk: pin 0.0399 new 0.0122 zstd19 0.0382 brotli11 0.0399 xz9e 0.0313 | whole file: xz9e 0.0288 parquet -
+owid.csv                  6000000 | per chunk: pin 0.1016 new 0.0819 zstd19 0.1005 brotli11 0.0949 xz9e 0.0927 | whole file: xz9e 0.0851 parquet 0.1037
+HPC.log                   6000000 | per chunk: pin 0.0981 new 0.0464 zstd19 0.1005 brotli11 0.0924 xz9e 0.0904 | whole file: xz9e 0.0851 parquet -
+HealthApp.log             6000000 | per chunk: pin 0.0760 new 0.0405 zstd19 0.0692 brotli11 0.0632 xz9e 0.0625 | whole file: xz9e 0.0525 parquet -
+Linux.log                 2349686 | per chunk: pin 0.0763 new 0.0596 zstd19 0.0694 brotli11 0.0634 xz9e 0.0627 | whole file: xz9e 0.0442 parquet -
+Mac.log                   6000000 | per chunk: pin 0.0675 new 0.0546 zstd19 0.0617 brotli11 0.0559 xz9e 0.0577 | whole file: xz9e 0.0333 parquet -
+Proxifier.log             2541814 | per chunk: pin 0.0582 new 0.0476 zstd19 0.0540 brotli11 0.0500 xz9e 0.0513 | whole file: xz9e 0.0441 parquet -
+SSH.log                   6000000 | per chunk: pin 0.0483 new 0.0232 zstd19 0.0426 brotli11 0.0395 xz9e 0.0373 | whole file: xz9e 0.0307 parquet -
+chi.json                  4802625 | per chunk: pin 0.0792 new 0.0549 zstd19 0.0720 brotli11 0.0651 xz9e 0.0659 | whole file: xz9e 0.0425 parquet -
+sf.json                   3376979 | per chunk: pin 0.0625 new 0.0572 zstd19 0.0577 brotli11 0.0518 xz9e 0.0529 | whole file: xz9e 0.0394 parquet -
+adult.csv                 3974305 | per chunk: pin 0.1028 new 0.0557 zstd19 0.0900 brotli11 0.0868 xz9e 0.0878 | whole file: xz9e 0.0735 parquet 0.0679
+beijing.csv               2835916 | per chunk: pin 0.2256 new 0.1128 zstd19 0.2237 brotli11 0.2050 xz9e 0.1945 | whole file: xz9e 0.1868 parquet 0.1748
+divvy.csv                 6000000 | per chunk: pin 0.1661 new 0.1450 zstd19 0.1627 brotli11 0.1514 xz9e 0.1536 | whole file: xz9e 0.1183 parquet 0.1627
+gsodC.csv                   91559 | per chunk: pin 0.1014 new 0.0712 zstd19 0.0913 brotli11 0.0869 xz9e 0.0828 | whole file: xz9e 0.0784 parquet 0.1765
+quakes.csv                2132337 | per chunk: pin 0.3076 new 0.3076 zstd19 0.3021 brotli11 0.2715 xz9e 0.2759 | whole file: xz9e 0.2242 parquet 0.2948
+steel.csv                 2731389 | per chunk: pin 0.1495 new 0.0667 zstd19 0.1467 brotli11 0.1315 xz9e 0.1341 | whole file: xz9e 0.1220 parquet 0.1028
+BGL.log                   6000000 | per chunk: pin 0.0639 new 0.0237 zstd19 0.0646 brotli11 0.0617 xz9e 0.0631 | whole file: xz9e 0.0572 parquet -
+nasajul.log               6000000 | per chunk: pin 0.0906 new 0.0573 zstd19 0.0841 brotli11 0.0794 xz9e 0.0806 | whole file: xz9e 0.0623 parquet -
+CH.BALST_LHE.D.2025.314    157696 | per chunk: pin 0.8286 new 0.8286 zstd19 0.8332 brotli11 0.8140 xz9e 0.8273 | whole file: xz9e 0.8216 parquet -
+CH.BALST_LH_two_channels   312832 | per chunk: pin 0.8311 new 0.8311 zstd19 0.8364 brotli11 0.8167 xz9e 0.8295 | whole file: xz9e 0.8232 parquet -
+al.las                     178622 | per chunk: pin 0.5464 new 0.5146 zstd19 0.7003 brotli11 0.6581 xz9e 0.6633 | whole file: xz9e 0.6607 parquet -
+juneau.las                 774278 | per chunk: pin 0.4432 new 0.3960 zstd19 0.5677 brotli11 0.4789 xz9e 0.4684 | whole file: xz9e 0.4497 parquet -
+kepler.fits                 77760 | per chunk: pin 0.3712 new 0.3712 zstd19 0.3973 brotli11 0.3478 xz9e 0.3162 | whole file: xz9e 0.3162 parquet -
+blount.las                1609542 | per chunk: pin 0.4644 new 0.4205 zstd19 0.6085 brotli11 0.5267 xz9e 0.5120 | whole file: xz9e 0.4912 parquet -
+tess2.fits                2039040 | per chunk: pin 0.5046 new 0.4753 zstd19 0.6958 brotli11 0.6137 xz9e 0.5594 | whole file: xz9e 0.5580 parquet -

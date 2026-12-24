@@ -1,0 +1,28 @@
+Engine 2465cf1ef6ab7bfce880a0144f702027a7f6299c, zeros3_df173_test.go e821873e0e17bae1aac809d565ad42a68abb5dcf, go1.27.5. One test binary, lanes run beside each other; no gate, no blanket suite.
+Selection: this section's tests, and those of what it touches: pack codecs and references (DF23, 33, 44, 46, 47, 132, 135, 137, 139), the raw screen (72, 116), prices and plans (45, 110, 128, B6),
+repack and carry (Repack_, PackCompression_, 168), damage and repair of record forms (141, 157), proofs (155), online optimizing (27, 171).
+
+normal, 159 tests by name: 0 failures, the skips are the tests' own (three lanes stopped at a time limit of 112 s and their rest was run in three more; 5 min of wall in all)
+retire-all (ZEROS3_G1_RETIRE_ALL=1) DF173, 132, 135, 139, 72, 157RecordForms, 141CurrentPacks: 46 pass, 9 skip, 0 fail, 68 s
+normal B6 plans, TestAuthorityDF110ModelRanges, TestDF27OnlineOptimizeChurn, TestDF171Group*: 9 pass, 19 s
+earlier engines of this branch (codec the same but for the estimate): Tier_, Locality_Repack, FB07SealedRawCarry, P1C_GC, B6 49 pass 61 s; DF142, 145, 138 with 46, 47, 132, 33 63 pass 110 s; DF44, 102, 128
+race: go test -race -run '^TestDF173' clean, 218 s
+fuzz, 60 s each, on the first frozen engine (the decoder is the same, compared): RowsDecode 2.4 M, LinesDecode 1.7 M, LinesExact 0.18 M executions, clean
+source map: toc_check passes; TestDF45ProducerIdentity passes after regeneration
+
+Time of the new tests (s, normal, for the cost file):
+  FuzzDF173LinesDecode (0.01s)
+  FuzzDF173LinesExact (0.00s)
+  FuzzDF173RowsDecode (0.14s)
+  TestDF173Cache (0.37s)
+  TestDF173Lifecycle (7.06s)
+  TestDF173LinesDamage (0.69s)
+  TestDF173LinesExact (2.54s)
+  TestDF173LinesSearch (0.31s)
+  TestDF173Numbers (1.36s)
+  TestDF173OldPacks (1.02s)
+  TestDF173RowsExact (2.51s)
+  TestDF173RowsSearch (0.11s)
+
+Found on the way: five fixtures of DF135, 141 and 157 failed while lines ending in ';' were taken as a table for 2%. The engine was changed (a sixteenth is asked for), not the tests.
+Compatibility: the pin's build refuses a store with table records ('requires the "packtable" feature'); this one reads, verifies and, by repack -recompress, recodes the pin's (5316816 to 3132313 bytes of packs, verify -deep OK).
