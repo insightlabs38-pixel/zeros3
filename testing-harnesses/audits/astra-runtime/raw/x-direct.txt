@@ -1,0 +1,29 @@
+TestAstraPieceSteps
+TestAstraFrameRun
+TestDF106RawFramesMalformed
+TestDF106RawFramesCorruptPiece
+TestDF127ApplyResidual
+TestDF127ServedLongReads
+TestDF42ServedReadsExact
+=== RUN   TestAstraPieceSteps
+--- PASS: TestAstraPieceSteps (0.47s)
+=== RUN   TestAstraFrameRun
+--- PASS: TestAstraFrameRun (1.00s)
+=== RUN   TestDF106RawFramesMalformed
+--- PASS: TestDF106RawFramesMalformed (0.14s)
+=== RUN   TestDF106RawFramesCorruptPiece
+--- PASS: TestDF106RawFramesCorruptPiece (0.10s)
+=== RUN   TestDF127ApplyResidual
+--- PASS: TestDF127ApplyResidual (0.00s)
+=== RUN   TestDF127ServedLongReads
+=== RUN   TestDF127ServedLongReads/zw1
+=== RUN   TestDF127ServedLongReads/zw2
+=== RUN   TestDF127ServedLongReads/zw3
+--- PASS: TestDF127ServedLongReads (4.41s)
+    --- PASS: TestDF127ServedLongReads/zw1 (1.21s)
+    --- PASS: TestDF127ServedLongReads/zw2 (2.14s)
+    --- PASS: TestDF127ServedLongReads/zw3 (1.05s)
+=== RUN   TestDF42ServedReadsExact
+    zeros3_df42_test.go:210: {Entries:13 Bytes:64350 Budget:16777216 Hits:910 First:26 Misses:26 Admits:26 Evictions:0 Waits:0}
+--- PASS: TestDF42ServedReadsExact (1.56s)
+PASS
