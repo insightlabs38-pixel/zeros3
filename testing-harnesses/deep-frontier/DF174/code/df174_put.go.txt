@@ -3,6 +3,7 @@
 package main
 
 import (
+	"testing"
 	"bytes"
 )
 
@@ -20,4 +21,11 @@ func (s *Store) PutObjectChecked(bucket, key string, body []byte, contentType st
 		return nil, err
 	}
 	return s.commitIngested(bucket, key, ing, contentType, metadata, cond)
+}
+
+func mustOK(t testing.TB, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
 }

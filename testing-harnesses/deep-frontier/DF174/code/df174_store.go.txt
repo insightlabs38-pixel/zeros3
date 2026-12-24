@@ -60,8 +60,13 @@ func labPolicy(name string) OptimizePolicy {
 		p.MaxDepth, p.MaxBases, p.Candidates, p.MinSaving = 4, 4, 8, 0.02
 		p.Canonical, p.Executables, p.Splice, p.HardCodecs = true, true, true, true
 	}
+	if w := os.Getenv("RW"); w != "" {
+		fmt.Sscan(w, &p.ReadWeight, &p.WholeWeight)
+	}
 	return p
 }
+
+func labKey(f, p string) string { return f + "/" + p[strings.LastIndexByte(p, '/')+1:] }
 
 func labDu(dir string) int64 {
 	out, _ := exec.Command("du", "-sB1", "--exclude=plan-cache", dir).Output()
@@ -90,7 +95,7 @@ func TestLabStore(t *testing.T) {
 			for _, p := range files[f] {
 				b, _ := os.ReadFile(p)
 				logical += int64(len(b))
-				_, err = s.PutObject("b", f, b, "application/octet-stream", nil)
+				_, err = s.PutObject("b", labKey(f, p), b, "application/octet-stream", nil)
 				must(t, err)
 			}
 			c0, w0 := labCPU(), time.Now()
@@ -114,18 +119,12 @@ func TestLabStore(t *testing.T) {
 			sz := labDu(dir)
 			s, err = openStoreWith(dir, true, true, true)
 			must(t, err)
-			old, _, err := s.ListVersions("b", f)
-			must(t, err)
 			c0 = labCPU()
 			r0 := time.Now()
 			for i, p := range files[f] {
 				b, _ := os.ReadFile(p)
 				var man manifestV1
-				if i == len(files[f])-1 {
-					_, man, err = s.HeadObject("b", f)
-				} else {
-					man, err = s.readVerifiedManifest(old[i].manifestUUID, old[i].manifestSHA256)
-				}
+				_, man, err = s.HeadObject("b", labKey(f, p))
 				must(t, err)
 				g, err := labRead(s, man, 0, man.TotalLength-1)
 				must(t, err)
@@ -141,6 +140,9 @@ func TestLabStore(t *testing.T) {
 			}
 			must(t, s.Close())
 			j, _ := json.Marshal(rep.Canon)
+			x, _ := json.Marshal(rep.CDCOnly)
+			y, _ := json.Marshal(rep.Planned)
+			fmt.Printf("CDC %s\nPLAN %s\n", x, y)
 			fmt.Printf("STORE %-16s %-8s logical %9d store %9d opt_cpu %6.2f wall %6.2f applied %d read_cpu %.2f wall %.2f canon %s\n", f, pn, logical, sz, oc.Seconds(), ow.Seconds(), rep.Applied, rc.Seconds(), rw.Seconds(), j)
 		}
 	}

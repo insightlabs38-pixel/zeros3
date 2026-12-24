@@ -1,0 +1,25 @@
+# TestDF174Life, archive profile with canonical streams: releases arrive one by one, 1 day each, 15 quiet days; MB = 10^6; both arms side by side, two cores each
+h-guava        lab.arccanon       logical  15.24 end   2.41 mean   2.20 cache  1.40 maintCPU   127.5 written   272.4 readCPU 2.05 idle 0.00
+h-prettier     lab.arccanon       logical  14.45 end   3.44 mean   2.92 cache  1.68 maintCPU   140.8 written   720.0 readCPU 2.52 idle 0.00
+h-ruff         lab.arccanon       logical  44.54 end  22.11 mean  18.48 cache  3.06 maintCPU   484.5 written  1428.6 readCPU 12.46 idle 0.00
+h-setuptools   lab.arccanon       logical  10.74 end   1.83 mean   1.68 cache  1.40 maintCPU   100.8 written   730.2 readCPU 3.89 idle 0.00
+x-aiohttp      lab.arccanon       logical  37.69 end   7.90 mean   7.86 cache  1.36 maintCPU    83.9 written   670.8 readCPU 3.92 idle 0.00
+x-babel        lab.arccanon       logical  23.65 end   5.87 mean   5.29 cache  1.87 maintCPU   189.3 written  1506.8 readCPU 4.68 idle 0.00
+x-ghcli        lab.arccanon       logical  39.13 end  15.95 mean  14.94 cache  1.51 maintCPU   193.7 written  1027.1 readCPU 11.69 idle 0.00
+x-lang3        lab.arccanon       logical   2.63 end   1.17 mean   0.98 cache  0.50 maintCPU    17.4 written    36.7 readCPU 0.37 idle 0.00
+x-pydcore      lab.arccanon       logical   8.37 end   3.96 mean   3.40 cache  1.00 maintCPU    35.4 written   128.6 readCPU 2.32 idle 0.00
+x-rustix       lab.arccanon       logical   1.85 end   0.57 mean   0.58 cache  0.30 maintCPU    10.0 written    80.3 readCPU 0.51 idle 0.00
+h-prettier     lab.canon          logical  14.45 end  14.57 mean   9.81 cache  1.45 maintCPU    36.0 written   389.8 readCPU 0.02 idle 0.00
+h-setuptools   lab.canon          logical  10.74 end  10.87 mean   7.11 cache  1.25 maintCPU    27.5 written   417.1 readCPU 0.01 idle 0.00
+h-guava        labold.arccanon    logical  15.24 end   2.51 mean   2.27 cache  1.40 maintCPU   208.1 written   272.9 readCPU 2.97 idle 0.00
+h-prettier     labold.arccanon    logical  14.45 end   3.80 mean   3.44 cache  1.81 maintCPU   188.2 written   722.6 readCPU 4.06 idle 0.00
+h-ruff         labold.arccanon    logical  44.54 end  23.02 mean  19.12 cache  3.07 maintCPU   545.5 written  1430.4 readCPU 12.93 idle 0.00
+h-setuptools   labold.arccanon    logical  10.74 end   2.32 mean   2.23 cache  1.51 maintCPU   108.7 written   731.8 readCPU 4.00 idle 0.00
+x-aiohttp      labold.arccanon    logical  37.69 end   8.30 mean   8.32 cache  1.50 maintCPU   101.6 written   671.9 readCPU 6.48 idle 0.00
+x-babel        labold.arccanon    logical  23.65 end   6.51 mean   5.85 cache  2.03 maintCPU   281.1 written  1483.3 readCPU 8.58 idle 0.01
+x-ghcli        labold.arccanon    logical  39.13 end  17.91 mean  16.37 cache  1.79 maintCPU   191.7 written  1029.2 readCPU 11.27 idle 0.00
+x-lang3        labold.arccanon    logical   2.63 end   1.23 mean   1.01 cache  0.50 maintCPU    31.6 written    37.2 readCPU 0.51 idle 0.00
+x-pydcore      labold.arccanon    logical   8.37 end   4.19 mean   3.57 cache  0.98 maintCPU    55.2 written   128.9 readCPU 2.22 idle 0.00
+x-rustix       labold.arccanon    logical   1.85 end   0.71 mean   0.76 cache  0.30 maintCPU    11.1 written    80.6 readCPU 0.57 idle 0.00
+h-prettier     labold.canon       logical  14.45 end  14.57 mean   9.81 cache  1.55 maintCPU    44.5 written   389.9 readCPU 0.01 idle 0.00
+h-setuptools   labold.canon       logical  10.74 end  10.87 mean   7.11 cache  1.34 maintCPU    32.1 written   417.1 readCPU 0.01 idle 0.00

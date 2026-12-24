@@ -1,0 +1,53 @@
+package main
+
+import "os"
+
+// df174Plain is the deterministic plaintext of the golden streams: words, records, code-like bytes and runs.
+func df174Plain(n int) []byte {
+	x := uint64(174)
+	rnd := func(k int) int { x = x*6364136223846793005 + 1442695040888963407; return int((x>>33) % uint64(k)) }
+	var words [600][]byte
+	for i := range words {
+		w := make([]byte, 2+rnd(9))
+		for j := range w {
+			w[j] = "etaoinshrdlucmfwypvbgkjqxz_ .(){}"[min(rnd(33), rnd(33))]
+		}
+		words[i] = w
+	}
+	var out []byte
+	for len(out) < n {
+		switch k := rnd(100); {
+		case k < 60:
+			for range 1 + rnd(40) {
+				out = append(append(out, words[min(rnd(600), rnd(600))]...), ' ')
+			}
+		case k < 75: // an earlier stretch again, a little changed
+			if len(out) > 100 {
+				from, l := len(out)-1-rnd(min(len(out)-1, 60000)), 20+rnd(900)
+				for i := range l {
+					c := out[from+i]
+					if rnd(200) == 0 {
+						c++
+					}
+					out = append(out, c)
+				}
+			}
+		case k < 88: // machine words
+			for range 1 + rnd(200) {
+				out = append(out, byte(rnd(4)*16), 0x48, byte(0x80+rnd(12)), byte(rnd(256)), 0, 0)
+			}
+		case k < 94:
+			c := byte(rnd(3))
+			for range rnd(1500) {
+				out = append(out, c)
+			}
+		default:
+			for range rnd(600) {
+				out = append(out, byte(rnd(256)))
+			}
+		}
+	}
+	return out[:n]
+}
+
+func main() { os.Stdout.Write(df174Plain(400000)) }
