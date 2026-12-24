@@ -1,0 +1,66 @@
+package main
+
+// DF160 lab: the cost of a request in the engine alone and through the socket. Copy to the repository root as
+// zeros3_df160lab_test.go; needs fio with its nbd engine. DF160_LAB=1 go test -run TestDF160Lab -v -cpuprofile cpu.out
+
+import (
+	"context"
+	"fmt"
+	"math/rand/v2"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"testing"
+	"time"
+)
+
+func TestDF160Lab(t *testing.T) {
+	if os.Getenv("DF160_LAB") == "" {
+		t.Skip("lab")
+	}
+	s := OpenStoreT(t, t.TempDir())
+	defer s.Close()
+	const size = 512 << 20
+	rng := rand.New(rand.NewPCG(1, 160))
+	r, err := s.VolumeCreate(size, VolumeGeometry{})
+	mustOK(t, err)
+	d, err := nbdStore{s}.open(r.Volume, 0, true)
+	mustOK(t, err)
+	buf := make([]byte, 1<<20)
+	for off := int64(0); off < size; off += 1 << 20 {
+		for i := range buf {
+			if i%4096 < 2048 {
+				buf[i] = byte(rng.Uint32())
+			}
+		}
+		_, err := d.WriteAt(buf, off)
+		mustOK(t, err)
+	}
+	mustOK(t, d.Flush())
+	mustOK(t, d.Close())
+	d, err = nbdStore{s}.open(r.Volume, 0, true)
+	mustOK(t, err)
+	p := buf[:4096]
+	run := func(name string, fn func(off int64)) {
+		n, start := 0, time.Now()
+		for ; time.Since(start) < 2*time.Second; n++ {
+			fn(rng.Int64N(size/4096) * 4096)
+		}
+		t.Logf("engine %s: %.1f us", name, float64(time.Since(start).Microseconds())/float64(n))
+	}
+	run("warm-up", func(off int64) { d.ReadAt(p, off) })
+	run("read", func(off int64) { d.ReadAt(p, off) })
+	run("write", func(off int64) { d.WriteAt(p, off) })
+	mustOK(t, d.Close())
+	sock := filepath.Join(t.TempDir(), "s")
+	stop, err := newNBDServer(nbdStore{s}, true, nil).start(sock)
+	mustOK(t, err)
+	defer stop(context.Background())
+	for _, j := range [][]string{{"--rw=randread", "--iodepth=1"}, {"--rw=randread", "--iodepth=1"}, {"--rw=randwrite", "--iodepth=1"}, {"--rw=randread", "--iodepth=16"}} {
+		out, err := exec.Command("fio", append(j, "--name=j", "--ioengine=nbd", fmt.Sprintf("--uri=nbd+unix:///%s?socket=%s", r.Volume, sock),
+			"--size=512m", "--bs=4k", "--time_based", "--runtime=3", "--norandommap", "--buffer_compress_percentage=50")...).CombinedOutput()
+		mustOK(t, err)
+		t.Logf("%v: %s", j, regexp.MustCompile(`IOPS=[^,]*|clat \(usec\)[^\n]*`).FindAll(out, -1))
+	}
+}

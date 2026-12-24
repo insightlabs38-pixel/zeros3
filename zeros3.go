@@ -186109,8 +186109,7 @@ func (n *nbdServer) serve(l net.Listener) error {
 			}
 			return err
 		}
-		c := &nbdConn{srv: n, c: nc, r: bufio.NewReaderSize(nc, 64<<10), w: bufio.NewWriterSize(nc, 64<<10), left: nbdConnBytes}
-		c.room = sync.NewCond(&c.mu)
+		c := n.conn(nc)
 		n.mu.Lock()
 		if n.down || len(n.conns) >= nbdMaxConns {
 			n.mu.Unlock()
@@ -186170,12 +186169,20 @@ type nbdConn struct {
 	ops  sync.WaitGroup // requests in work
 	mu   sync.Mutex
 	room *sync.Cond
-	left int64 // of nbdConnBytes
+	left int64 // of limit
+
+	limit int64
 
 	wmu     sync.Mutex // below: replies
 	w       *bufio.Writer
 	waiting atomic.Int32 // replies that wait for wmu; the last one flushes for all
 	werr    error
+}
+
+func (n *nbdServer) conn(nc net.Conn) *nbdConn {
+	c := &nbdConn{srv: n, c: nc, r: bufio.NewReaderSize(nc, 64<<10), w: bufio.NewWriterSize(nc, 64<<10), left: nbdConnBytes, limit: nbdConnBytes}
+	c.room = sync.NewCond(&c.mu)
+	return c
 }
 
 func (c *nbdConn) run() {
@@ -186590,6 +186597,12 @@ func (c *nbdConn) take(n int64) int64 {
 	return n
 }
 
+func (c *nbdConn) idle() bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.left == c.limit
+}
+
 func (c *nbdConn) give(n int64) {
 	c.mu.Lock()
 	c.left += n
@@ -186600,7 +186613,11 @@ func (c *nbdConn) give(n int64) {
 var nbdBufs = sync.Pool{New: func() any { return new([nbdPiece]byte) }}
 
 // start runs fn with a buffer of n bytes beside the reader; fill, when set, fills it first.
+// A small read that has company neither in work nor in the buffer runs on the reader itself, which saves waking
+// another goroutine. Edits do not: they may wait for a checkpoint.
 func (c *nbdConn) start(n int64, fill io.Reader, fn func(b []byte)) error {
+	small := n > 0 && n <= 64<<10
+	alone := small && fill == nil && c.r.Buffered() == 0 && c.idle()
 	room := c.take(n)
 	var b []byte
 	var big *[nbdPiece]byte
@@ -186621,6 +186638,11 @@ func (c *nbdConn) start(n int64, fill io.Reader, fn func(b []byte)) error {
 			free()
 			return err
 		}
+	}
+	if alone {
+		defer free()
+		fn(b)
+		return nil
 	}
 	c.ops.Add(1)
 	go func() {
@@ -187002,7 +187024,7 @@ func (d *nbdRemoteDevice) call(method, op string, q url.Values, body []byte, out
 	d.mu.Lock()
 	err := d.err
 	d.mu.Unlock()
-	if err != nil {
+	if err != nil && op != "close" {
 		return nil, fmt.Errorf("%w: %w", errVolumeFailed, err)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), nbdCallWait)
@@ -187015,6 +187037,9 @@ func (d *nbdRemoteDevice) call(method, op string, q url.Values, body []byte, out
 		resp.Body.Close()
 	}
 	wait()
+	if u := (*url.Error)(nil); errors.As(err, &u) {
+		err = u.Err // the URL names the handle, which logs and clients must not learn
+	}
 	if err == nil {
 		err = volReplyError(op, resp, data)
 	} else if method != http.MethodGet {
@@ -187102,7 +187127,8 @@ func (d *nbdRemoteDevice) Close() error {
 	if errors.Is(failed, errVolumeNoHandle) {
 		return failed
 	}
-	return cmp.Or(d.c.close(d.handle, nil), failed)
+	_, err := d.call(http.MethodPost, "close", url.Values{}, nil, nil)
+	return cmp.Or(err, failed)
 }
 
 // ---- the socket and the command --------------------------------------------------------
