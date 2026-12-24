@@ -26872,6 +26872,15 @@ type Store struct {
 	// remoteCollectDisabled is why this process's maintenance does not collect.
 	remoteCollectDisabled string
 	remoteRecheck         bool
+	// DF166, as above: when this process last listed the whole remote (an
+	// audit), whether something only a listing finds may be there, the retired
+	// sidecars whose objects the endpoint refused to delete since, and the
+	// protection last read, valid for exactly one registry digest.
+	remoteAudited  time.Time
+	remoteStray    bool
+	remoteRefused  map[string]bool
+	remoteView     *remoteRootsView
+	remoteViewFail time.Time
 	// rotSeq, rotSize: the active segment as the last pass's rotation check saw
 	// it (DF37; under maintMu), to tell a quiet segment from a growing one.
 	rotSeq     uint64
@@ -57654,6 +57663,11 @@ type MaintReport struct {
 	// RemoteCleanObjects counts remote objects the configured cost rule
 	// chose to clean this pass (DF118; 0 without cleaning prices).
 	RemoteCleanObjects int `json:"remote_clean_objects,omitempty"`
+	// RemoteCleanPinned counts remote objects worth cleaning but for a backup
+	// that keeps them longer than cleaning would pay (DF166); with
+	// RemoteCleanBlocked, no object may be cleaned at all, and why.
+	RemoteCleanPinned  int    `json:"remote_clean_pinned,omitempty"`
+	RemoteCleanBlocked string `json:"remote_clean_blocked,omitempty"`
 	// OptionalNarrowed counts staging windows of a compress-only pass encoded
 	// by one worker because foreground requests were seen (DF83).
 	OptionalNarrowed   int   `json:"optional_narrowed_windows,omitempty"`
@@ -59077,7 +59091,7 @@ func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]stri
 	st := s.packSnap()
 	rawOn := opt.RecompressRaw && opt.Repack && opt.Compress
 	usages := s.maintPackUsages(st, live)
-	remoteClean := s.remoteCleanSelect(st, usages, rep)
+	remoteClean := s.remoteCleanSelect(st, usages, opt, rep)
 	for _, u := range usages {
 		id := [2]string{u.Tier, u.ID}
 		if !ep.packs0[id] || st.packs[u.idx].open {
@@ -59086,10 +59100,15 @@ func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]stri
 		reclaim := opt.GC && u.fullyDead() || opt.Repack && u.partiallyDead() && u.Utilization*100 < float64(opt.MaxLivePercent)
 		probe := rawOn && !reclaim && u.rawCandidate()
 		if c, ok := remoteClean[u.idx]; ok {
-			// A remote member is rewritten under the cost rule only (DF118):
-			// the raw screen's gain counts its dead bytes but not the read-back.
-			reclaim = opt.GC && u.fullyDead() || opt.Repack && !u.fullyDead() && c
-			probe = false
+			// A remote member is rewritten with its whole object or not at all
+			// (DF118, DF166): alone it frees no remote byte.
+			compact := opt.Repack && !u.fullyDead() && c.clean
+			if compact && !reclaim && rep.Placement != nil {
+				rep.Placement.CompactPacks++
+			}
+			reclaim = opt.GC && u.fullyDead() || compact
+			probe = probe && !reclaim && c.raw
+			u.gain = max(u.gain, c.gain) // its share of what the object frees
 		}
 		if rawOn && !reclaim && !held[id] && u.tier == tierHot && u.LiveRecords > 0 && u.Size < archiveConsolidateBelow &&
 			!(u.ref && u.LiveLogicalBytes >= relatedMin) { // a family's pack (DF152) grows with its family
@@ -61642,7 +61661,7 @@ func (s *Store) maintPruneHistory(keep int) {
 //     policy wants them are classified as `tier rebalance` would, and join the
 //     pass's rewrites in rebalance order within the same pack and source-byte
 //     budget, staged only where the destination tier has room. Live members of
-//     mostly dead remote objects join them (compaction, F8-004). All go through
+//     mostly dead remote objects go with them (compaction, F8-004; remoteCleanSelect). All go through
 //     the pass's own carry, condemnation, swap, drain and reader-lease gates, so
 //     readers and writers see exactly what an ordinary repack shows them. The
 //     pass skips placement whenever the live set has damage.
@@ -61654,7 +61673,9 @@ func (s *Store) maintPruneHistory(keep int) {
 //     the full file stays valid.
 //   - Collection runs at most once per grace period while there is something
 //     to collect: retired sidecars, objects kept within their grace, an offload
-//     that failed. It keeps `remote collect`'s gates (F8-001, F14-001).
+//     that failed. It keeps `remote collect`'s gates (F8-001, F14-001). A process
+//     lists the remote at its first collection, after a failed offload and once
+//     per remoteAuditEvery; the others delete what retired sidecars name (DF166).
 //
 // Anything left over (budget, space, an active shared opener) is debt the next
 // pass continues; the pass is never idle while misplaced packs remain.
@@ -61745,7 +61766,6 @@ func (s *Store) maintSelectPlacement(ep *maintEpoch, tg *tierTargets, held map[[
 	slices.SortFunc(order, func(a, b int32) int {
 		return cmp.Or(cmp.Compare(st.packs[a].tier, st.packs[b].tier), cmp.Compare(st.packs[a].id, st.packs[b].id))
 	})
-	compact := s.remoteCompactions(st, order, opt.MaxLivePercent)
 	staged := map[tier]int64{}
 	var paths [numTiers]string
 	classes := s.placeClasses(st, order, tg, pr)
@@ -61765,8 +61785,6 @@ func (s *Store) maintSelectPlacement(ep *maintEpoch, tg *tierTargets, held map[[
 		case action != "compliant" && action != "deferred":
 			pr.MisplacedPacks++
 			pr.MisplacedLogicalBytes += c.movedLogical
-		case compact[idx]:
-			pr.CompactPacks++
 		default:
 			continue
 		}
@@ -61930,35 +61948,6 @@ func (s *Store) placeRedo(st *packState, tg *tierTargets) (map[int32]bool, bool)
 	return redo, true
 }
 
-// remoteCompactions names the live member packs, among order, of remote
-// objects whose live members hold less than maxLive percent of their bytes.
-// A bundle keeps every member's bytes until its last member retires (F8-004);
-// carrying its live members into a new local cold pack, which the remote step
-// offloads, retires the old object whole. A store without usable remote
-// credentials compacts nothing, since carrying would have to read the object.
-func (s *Store) remoteCompactions(st *packState, order []int32, maxLive int) map[int32]bool {
-	if maxLive <= 0 || s.remoteCleaning() != nil { // the cost rule selects whole objects (remoteCleanSelect)
-		return nil
-	}
-	if rs, err := remoteStoreFor(s.root); err != nil || rs.creds.AccessKeyID == "" || rs.creds.SecretAccessKey == "" {
-		return nil
-	}
-	live, size := map[string]int64{}, map[string]int64{}
-	for i, p := range st.packs {
-		if b := remoteBodyAt(p.path); b != nil && !st.isGone(uint32(i)) {
-			live[b.side.Key] += b.side.Size
-			size[b.side.Key] = b.side.ObjectSize
-		}
-	}
-	out := map[int32]bool{}
-	for _, idx := range order {
-		if b := remoteBodyAt(st.packs[idx].path); b != nil && live[b.side.Key]*100 < int64(maxLive)*size[b.side.Key] {
-			out[idx] = true
-		}
-	}
-	return out
-}
-
 // remoteCleaning is the store's configured remote cost rule, or nil: no
 // remote, no cleaning prices, or no credentials to carry live bytes with.
 func (s *Store) remoteCleaning() *remoteCleaning {
@@ -61972,25 +61961,35 @@ func (s *Store) remoteCleaning() *remoteCleaning {
 	return cfg.Cleaning
 }
 
-// remoteCleanSelect applies the configured cost rule (remoteCleaning.clean)
-// to each remote object as a whole: the exact live bytes of an object are
-// its member packs' live records with their framing (livePhysical), a member
-// without a usage counts whole, and a member gone counts nothing. It returns,
-// for every remote member pack, whether its object is to be cleaned; maintSelectPacks
-// then rewrites every live member of a chosen object together, so the object
-// retires whole. Without a cost rule it returns nil and the fixed threshold
-// applies as before.
-func (s *Store) remoteCleanSelect(st *packState, usages []packUsage, rep *MaintReport) map[int32]bool {
-	c := s.remoteCleaning()
-	if c == nil {
-		return nil
-	}
+// remoteChoice is remoteCleanSelect's decision for one remote member pack:
+// clean rewrites it with every other live member of its object, raw lets the
+// raw screen (DF72) consider it, gain is its share of the object's dead bytes.
+type remoteChoice struct {
+	clean, raw bool
+	gain       int64
+}
+
+// remoteCleanSelect decides, for every remote member pack, whether this pass
+// rewrites it. It judges each remote object as a whole, by the exact live
+// bytes of its members (live records with their framing, livePhysical; a
+// member without a usage counts whole, a member gone counts nothing), because
+// a rewrite frees remote bytes only once the object retires whole. The rule is
+// the configured cost rule (remoteCleaning.clean), else MaxLivePercent.
+//
+// Neither rule holds unless the old object can then be deleted (DF166): the
+// rewrite uploads a second copy of the live bytes, and until collection may
+// delete the old one that copy is all it achieves. So an unmanaged store, one
+// whose collection is on hold and one whose protected roots cannot be read
+// clean nothing, and an object a backup names is cleaned only when that still
+// pays after the time the backup is expected to keep it (remoteRootsView.pin).
+// This is a forecast that places data; it authorizes no delete.
+func (s *Store) remoteCleanSelect(st *packState, usages []packUsage, opt MaintOptions, rep *MaintReport) map[int32]remoteChoice {
 	type object struct {
 		size, live int64
 		age        time.Duration
 		members    []int32
 	}
-	objs := map[string]*object{}
+	var objs map[string]*object
 	now := time.Now()
 	members := 0
 	for i, p := range st.packs {
@@ -62000,6 +61999,9 @@ func (s *Store) remoteCleanSelect(st *packState, usages []packUsage, rep *MaintR
 		}
 		o := objs[b.side.Key]
 		if o == nil {
+			if objs == nil {
+				objs = map[string]*object{}
+			}
 			o = &object{size: b.side.ObjectSize, age: -1}
 			objs[b.side.Key] = o
 		}
@@ -62017,19 +62019,45 @@ func (s *Store) remoteCleanSelect(st *packState, usages []packUsage, rep *MaintR
 	if len(objs) == 0 {
 		return nil
 	}
+	rawLive := map[int32]bool{} // members the raw screen would consider
 	for _, u := range usages {
 		if b := remoteBodyAt(st.packs[u.idx].path); b != nil && objs[b.side.Key] != nil {
 			objs[b.side.Key].live += u.livePhysical() - b.side.Size
+			rawLive[u.idx] = u.rawCandidate()
 		}
 	}
-	out := make(map[int32]bool, members)
-	for _, o := range objs {
-		cl := c.clean(o.size, o.live, o.age)
-		if cl {
-			rep.RemoteCleanObjects++
+	out := make(map[int32]remoteChoice, members)
+	c := s.remoteCleaning()
+	reach := sync.OnceValues(func() (*remoteRootsView, string) { return s.remoteReclaimable(now) })
+	for _, key := range slices.Sorted(maps.Keys(objs)) {
+		o := objs[key]
+		var ch remoteChoice
+		// A rewrite of one member for compression alone frees something only
+		// when the object is that member; under prices it never pays its read.
+		raw := c == nil && len(o.members) == 1 && rawLive[o.members[0]]
+		worth := c.cleanAfter(o.size, o.live, o.age, 0, opt.MaxLivePercent)
+		if o.live > 0 && opt.Repack && (worth || raw) {
+			view, blocked := reach()
+			switch pin := view.pin(key, now); {
+			case blocked != "":
+				rep.RemoteCleanBlocked = blocked
+			case worth && c.cleanAfter(o.size, o.live, o.age, pin, opt.MaxLivePercent):
+				ch.clean = true
+				if c != nil {
+					rep.RemoteCleanObjects++
+				}
+			case worth:
+				rep.RemoteCleanPinned++
+			default:
+				ch.raw = pin == 0
+			}
 		}
 		for _, m := range o.members {
-			out[m] = cl
+			ch.gain = 0
+			if ch.clean {
+				ch.gain = int64(float64(o.size-o.live) * float64(st.packs[m].size) / float64(o.size))
+			}
+			out[m] = ch
 		}
 	}
 	return out
@@ -62071,7 +62099,7 @@ func (s *Store) maintRemote(ctx context.Context, pr *PlacementReport) bool {
 		pr.Offload = &r
 		if err != nil {
 			pr.OffloadError = err.Error()
-			s.remoteRecheck = true // a verified object may be left without a sidecar
+			s.remoteRecheck, s.remoteStray = true, true // a verified object may be left without a sidecar
 		}
 		busy = r.Packs > 0 || r.PendingPacks > 0 || err != nil
 		if !r.heldDue.IsZero() {
@@ -62084,11 +62112,22 @@ func (s *Store) maintRemote(ctx context.Context, pr *PlacementReport) bool {
 			pr.CollectDisabled = err.Error() // reported when it changes, not as a failure
 		}
 	} else if ctx.Err() == nil && s.remoteCollectDue(time.Now()) {
-		r, err := s.remoteCollect(remoteGrace, true)
+		// Between audits the retired sidecars name every candidate, so nothing
+		// is listed (DF166).
+		now := time.Now()
+		audit := s.remoteAudited.IsZero() || s.remoteStray || now.Sub(s.remoteAudited) >= remoteAuditEvery
+		r, err := s.remoteCollectWith(remoteGrace, true, audit)
 		pr.Collect = &r
-		s.remoteCollected, s.remoteRecheck = time.Now(), r.Kept > 0 || err != nil
+		held := r.Refused > 0 && errors.As(err, new(remoteRefused))
+		if audit && (err == nil || held) {
+			s.remoteAudited, s.remoteStray = now, r.strays
+		}
+		s.remoteCollected, s.remoteRecheck = time.Now(), r.Kept > 0 || err != nil && !held
 		if err != nil {
 			pr.CollectError = err.Error()
+		}
+		if len(s.remoteRefused) > 0 {
+			s.maintWakeAt(s.remoteAudited.Add(remoteAuditEvery))
 		}
 		busy = busy || len(r.Deleted) > 0 || r.Kept > 0
 	}
@@ -62136,6 +62175,9 @@ func (s *Store) remoteCollectDue(now time.Time) bool {
 	if s.remoteRecheck {
 		return true
 	}
+	if len(s.remoteRefused) > 0 && now.Sub(s.remoteAudited) >= remoteAuditEvery {
+		return true
+	}
 	dir := tierPackDir(s.root, tierCold)
 	f, err := os.Open(dir)
 	if err != nil {
@@ -62147,7 +62189,7 @@ func (s *Store) remoteCollectDue(now time.Time) bool {
 	for {
 		names, err := f.Readdirnames(128)
 		for _, name := range names {
-			if strings.HasSuffix(name, remoteRetiredSuffix) {
+			if strings.HasSuffix(name, remoteRetiredSuffix) && !s.remoteRefused[name] {
 				return true
 			}
 			if id, ok := strings.CutSuffix(name, remoteSidecarSuffix); ok && !isRemoteStub(filepath.Join(dir, id+packFileSuffix)) {
@@ -65063,6 +65105,10 @@ var (
 	remoteAttempts             = 5
 	remoteAttemptTimeout       = 60 * time.Second
 	remoteGrace                = 15 * time.Minute
+	// remoteAuditEvery is how often a serving process that has something to
+	// collect lists the whole remote rather than only delete what its retired
+	// sidecars name (DF166).
+	remoteAuditEvery = 24 * time.Hour
 	// remoteIndexRemote serves the stub's index and footer from the object
 	// too (DF22's "naive remote open" control); never set in production.
 	remoteIndexRemote bool
@@ -65264,16 +65310,39 @@ const remoteRewriteGets, remoteRewritePuts = 3, 2
 // unknown age is 0: the full minimum duration is charged and one week earned,
 // the cautious side.
 func (c *remoteCleaning) clean(size, live int64, age time.Duration) bool {
-	if c == nil || live >= size || size <= 0 {
+	return c != nil && c.cleanAfter(size, live, age, 0, 0)
+}
+
+// cleanAfter is clean for an object that something else (a backup) keeps for
+// another pin (DF166). Until then a rewrite stores the live bytes twice and
+// frees nothing; with L the expected remaining life min(H, max(age, 1 week)),
+// keep minus rewrite becomes
+//
+//	dead · (L − pin) − live · pin − 2·K·live − R0 − size · max(0, MinDur − age − pin)
+//
+// and a pin at or past L never pays. Without prices (c nil) K, R0 and MinDur
+// are unknown: the object must be below maxLive percent, as before, and the
+// storage terms, which need no price, must favor it.
+func (c *remoteCleaning) cleanAfter(size, live int64, age, pin time.Duration, maxLive int) bool {
+	if live >= size || size <= 0 || c == nil && float64(live)*100 >= float64(maxLive)*float64(size) {
 		return false
 	}
-	week := c.StorageGBMonth / 1e9 * 7 / 30.4375 // storing one byte one week
-	k := c.ReadGB / 1e9 / week
-	r0 := (remoteRewriteGets*c.GetPer1000 + remoteRewritePuts*c.PutPer1000) / 1000 / week
-	ageW := max(age.Hours()/168, 0)
-	horizon := cmp.Or(c.HorizonDays, 364) / 7
-	keep := float64(size-live) * min(horizon, max(ageW, 1))
-	rewrite := 2*k*float64(max(live, 0)) + r0 + float64(size)*max(0, c.MinStorageDays/7-ageW)
+	var p remoteCleaning
+	var k, r0 float64
+	if c != nil {
+		p = *c
+		week := p.StorageGBMonth / 1e9 * 7 / 30.4375 // storing one byte one week
+		k = p.ReadGB / 1e9 / week
+		r0 = (remoteRewriteGets*p.GetPer1000 + remoteRewritePuts*p.PutPer1000) / 1000 / week
+	}
+	ageW, pinW := max(age.Hours()/168, 0), max(pin.Hours()/168, 0)
+	life := min(cmp.Or(p.HorizonDays, 364)/7, max(ageW, 1))
+	if pinW >= life {
+		return false
+	}
+	l := float64(max(live, 0))
+	keep := float64(size-live) * (life - pinW)
+	rewrite := l*pinW + 2*k*l + r0 + float64(size)*max(0, p.MinStorageDays/7-ageW-pinW)
 	return keep > rewrite
 }
 
@@ -65784,8 +65853,16 @@ func remoteStatusError(resp *http.Response) error {
 	if resp.StatusCode == http.StatusNotFound {
 		return errRemoteMissing
 	}
-	return fmt.Errorf("status %d: %s", resp.StatusCode, bytes.TrimSpace(msg))
+	return remoteStatus{resp.StatusCode, string(bytes.TrimSpace(msg))}
 }
+
+// remoteStatus is a final answer other than success.
+type remoteStatus struct {
+	code int
+	msg  string
+}
+
+func (e remoteStatus) Error() string { return fmt.Sprintf("status %d: %s", e.code, e.msg) }
 
 // checkContentRange accepts exactly "bytes off-(off+n-1)/size".
 func checkContentRange(h string, off, n, size int64) error {
@@ -65917,14 +65994,22 @@ func (r *remoteStore) head(ctx context.Context, key string) (int64, error) {
 }
 
 func (r *remoteStore) del(ctx context.Context, key, query string) error {
-	err := r.do(ctx, "delete "+key, http.MethodDelete, r.objectURL(key, query), nil, nil, func(resp *http.Response) error {
+	_, err := r.delMarked(ctx, key, query)
+	return err
+}
+
+// delMarked is del; marker reports that a versioned bucket only hid the object
+// behind a delete marker and keeps, and bills, its bytes.
+func (r *remoteStore) delMarked(ctx context.Context, key, query string) (marker bool, err error) {
+	err = r.do(ctx, "delete "+key, http.MethodDelete, r.objectURL(key, query), nil, nil, func(resp *http.Response) error {
 		if resp.StatusCode/100 == 2 || resp.StatusCode == http.StatusNotFound {
+			marker = resp.Header.Get("X-Amz-Delete-Marker") == "true"
 			return nil
 		}
 		return remoteStatusError(resp)
 	})
 	r.stats.Deletes.Add(1)
-	return err
+	return marker, err
 }
 
 func (r *remoteStore) put(ctx context.Context, key, query string, data []byte) (string, error) {
@@ -65967,6 +66052,7 @@ type remoteListing struct {
 	Key          string
 	Size         int64
 	LastModified time.Time
+	ETag, Class  string
 }
 
 // list returns every object under the remote prefix + sub, page by page.
@@ -66000,7 +66086,7 @@ func (r *remoteStore) list(ctx context.Context, sub string) ([]remoteListing, er
 			if !ok || err != nil {
 				continue // not this store's, or of unknown age: never collected
 			}
-			out = append(out, remoteListing{Key: key, Size: c.Size, LastModified: t})
+			out = append(out, remoteListing{Key: key, Size: c.Size, LastModified: t, ETag: c.ETag, Class: c.StorageClass})
 		}
 		if !page.IsTruncated || page.NextContinuationToken == "" {
 			return out, nil
@@ -69033,7 +69119,36 @@ type RemoteCollectReport struct {
 	KeptProtected    int `json:"kept_protected"`
 	// Root manifests no registry entry names (an interrupted backup create).
 	OrphanManifests int `json:"unregistered_manifests_deleted"`
+	// DF166. Incremental: only what retired sidecars name was considered; the
+	// remote was not listed. DeletedBytes are the deleted objects' sizes, of
+	// which DeleteMarkerBytes stay stored (and billed) as noncurrent versions
+	// of a versioned bucket until a lifecycle rule there expires them.
+	Incremental       bool  `json:"incremental,omitempty"`
+	DeletedBytes      int64 `json:"deleted_bytes"`
+	DeleteMarkerBytes int64 `json:"delete_marker_bytes,omitempty"`
+	// Refused objects were unreferenced but the endpoint would not delete them
+	// (a retention policy, a hold, a missing permission).
+	Refused      int   `json:"refused,omitempty"`
+	RefusedBytes int64 `json:"refused_bytes,omitempty"`
+	strays       bool  // something without a sidecar is left for a later audit
 }
+
+// remoteRefused is the error of a collection that did all it could: the
+// endpoint refused some deletes and the rest was done.
+type remoteRefused struct {
+	n     int
+	first error
+}
+
+func (e remoteRefused) Error() string {
+	return fmt.Sprintf("remote collect: the endpoint refused %d deletes (a retention policy, a hold or a missing permission; first: %v); everything else was done", e.n, e.first)
+}
+
+func (e remoteRefused) Unwrap() error { return e.first }
+
+// remoteRefusedStop ends a collection's deletes when the endpoint refused this
+// many and allowed none: the credentials cannot delete.
+const remoteRefusedStop = 64
 
 // remoteCollect deletes remote objects no live sidecar names once they are
 // older than grace (retired sidecars count from their retirement, orphans from
@@ -69041,7 +69156,17 @@ type RemoteCollectReport struct {
 // and aborts abandoned multipart uploads. It deletes nothing when any sidecar
 // cannot be read or the listing fails.
 func (s *Store) remoteCollect(grace time.Duration, apply bool) (RemoteCollectReport, error) {
-	rep := RemoteCollectReport{DryRun: !apply}
+	return s.remoteCollectWith(grace, apply, true)
+}
+
+// remoteCollectWith is remoteCollect; without audit it lists nothing and
+// considers only objects that a retired sidecar here names. Every gate that
+// proves such an object unneeded is the same: the stubs and sidecars, the live
+// set, the registry read now against the owner's fence, and the objects its
+// roots name. Orphans, abandoned uploads and unregistered root manifests wait
+// for the next audit.
+func (s *Store) remoteCollectWith(grace time.Duration, apply, audit bool) (RemoteCollectReport, error) {
+	rep := RemoteCollectReport{DryRun: !apply, Incremental: !audit}
 	rs, err := remoteStoreFor(s.root)
 	if err != nil {
 		return rep, err
@@ -69089,6 +69214,7 @@ func (s *Store) remoteCollect(grace time.Duration, apply bool) (RemoteCollectRep
 	}
 	live := map[string]bool{}
 	retired := map[string]time.Time{} // key -> newest retirement
+	retiredSize := map[string]int64{}
 	var retiredFiles []string
 	for _, e := range ents {
 		name := e.Name()
@@ -69137,7 +69263,7 @@ func (s *Store) remoteCollect(grace time.Duration, apply bool) (RemoteCollectRep
 				path = to
 			}
 			rep.StubLessSidecars++
-			retired[side.Key] = now
+			retired[side.Key], retiredSize[side.Key] = now, side.ObjectSize
 			retiredFiles = append(retiredFiles, path)
 		case strings.HasSuffix(name, remoteRetiredSuffix):
 			side, err := readRemoteSidecar(filepath.Join(dir, name))
@@ -69151,25 +69277,47 @@ func (s *Store) remoteCollect(grace time.Duration, apply bool) (RemoteCollectRep
 			if t := fi.ModTime(); t.After(retired[side.Key]) {
 				retired[side.Key] = t
 			}
+			retiredSize[side.Key] = side.ObjectSize
 			retiredFiles = append(retiredFiles, filepath.Join(dir, name))
 		}
 	}
 	rep.LiveObjects = len(live)
 	// The protected roots, read after the live set and under the owner's
 	// lock: the registry against the owner's fence, then every manifest.
-	prot, reg, err := s.remoteCollectAuthority(context.Background(), rs)
+	ctx := context.Background()
+	reg, view, err := s.remoteRoots(ctx, rs)
 	if err != nil {
 		return rep, fmt.Errorf("remote collect: %w; nothing deleted", err)
 	}
+	var objects []remoteListing
+	if audit {
+		if objects, err = rs.list(ctx, ""); err == nil {
+			view, err = s.auditRoots(ctx, rs, reg, view, objects)
+		}
+		if err != nil {
+			return rep, fmt.Errorf("remote collect: %w; nothing deleted", err)
+		}
+		s.remoteRefused = nil // each audit asks again
+	} else {
+		for _, key := range slices.Sorted(maps.Keys(retired)) {
+			objects = append(objects, remoteListing{Key: key, Size: retiredSize[key]})
+		}
+	}
+	prot := view.set
 	rep.ProtectedRoots, rep.ProtectedObjects = prot.roots, prot.objects()
-	objects, err := rs.list(context.Background(), "")
-	if err != nil {
-		return rep, fmt.Errorf("remote collect: %w; nothing deleted", err)
-	}
 	fireTestHook(hookCollectBeforeDelete)
 	remaining := map[string]bool{}
+	refusedKeys := map[string]bool{}
+	for _, f := range retiredFiles {
+		if s.remoteRefused[filepath.Base(f)] { // refused since the last audit
+			if side, err := readRemoteSidecar(f); err == nil {
+				refusedKeys[side.Key], remaining[side.Key] = true, true
+			}
+		}
+	}
+	var doomed []remoteListing
 	for _, o := range objects {
-		if live[o.Key] || !remoteObjectKeyOK(o.Key) {
+		if live[o.Key] || !remoteObjectKeyOK(o.Key) || refusedKeys[o.Key] {
 			continue
 		}
 		if prot.has(o.Key) {
@@ -69177,20 +69325,24 @@ func (s *Store) remoteCollect(grace time.Duration, apply bool) (RemoteCollectRep
 			continue
 		}
 		since := o.LastModified
-		if t, ok := retired[o.Key]; ok && t.After(since) {
+		t, named := retired[o.Key]
+		if named && t.After(since) {
 			since = t
 		}
 		if now.Sub(since) < grace {
 			rep.Kept++
 			remaining[o.Key] = true
+			rep.strays = rep.strays || !named
 			continue
 		}
-		rep.Deleted = append(rep.Deleted, o.Key)
-		if apply {
-			if err := rs.del(context.Background(), o.Key, ""); err != nil {
-				return rep, err
-			}
-		}
+		doomed = append(doomed, o)
+	}
+	refusal, err := s.remoteDelete(ctx, rs, doomed, apply, &rep, refusedKeys)
+	for k := range refusedKeys {
+		remaining[k] = true
+	}
+	if err != nil {
+		return rep, err
 	}
 	if apply && rs.disk != nil {
 		// Deleted objects' cached pages can never be read again.
@@ -69206,6 +69358,12 @@ func (s *Store) remoteCollect(grace time.Duration, apply bool) (RemoteCollectRep
 	}
 	for _, f := range retiredFiles {
 		side, err := readRemoteSidecar(f)
+		if err == nil && refusedKeys[side.Key] {
+			if s.remoteRefused == nil {
+				s.remoteRefused = map[string]bool{}
+			}
+			s.remoteRefused[filepath.Base(f)] = true
+		}
 		if err != nil || remaining[side.Key] || !apply {
 			continue
 		}
@@ -69218,13 +69376,92 @@ func (s *Store) remoteCollect(grace time.Duration, apply bool) (RemoteCollectRep
 			return rep, err
 		}
 	}
-	n, err := rs.abortStaleUploads(grace, apply)
-	rep.AbortedUploads = n
-	if err != nil {
-		return rep, err
+	if audit {
+		n, err := rs.abortStaleUploads(grace, apply)
+		rep.AbortedUploads = n
+		if err != nil {
+			return rep, err
+		}
+		if rep.OrphanManifests, err = collectOrphanRoots(ctx, rs, reg, objects, grace, apply); err != nil {
+			return rep, err
+		}
 	}
-	rep.OrphanManifests, err = collectOrphanRoots(context.Background(), rs, reg, grace, apply)
-	return rep, err
+	if refusal != nil {
+		return rep, remoteRefused{rep.Refused, refusal}
+	}
+	return rep, nil
+}
+
+// remoteDelete deletes the objects a collection proved unneeded, a few at a
+// time in the background's share of the fan-out. A refused delete is counted
+// and its key added to refused; the others go on. refusal is the first of
+// them. Any other failure ends the collection.
+func (s *Store) remoteDelete(ctx context.Context, rs *remoteStore, doomed []remoteListing, apply bool, rep *RemoteCollectReport, refused map[string]bool) (refusal, err error) {
+	if !apply {
+		for _, o := range doomed {
+			rep.Deleted = append(rep.Deleted, o.Key)
+			rep.DeletedBytes += o.Size
+		}
+		return nil, nil
+	}
+	type result struct {
+		done, marker bool
+		err          error
+	}
+	res := make([]result, len(doomed))
+	var next, ok, no atomic.Int64
+	var stop, failed atomic.Bool
+	var wg sync.WaitGroup
+	ctx = context.WithValue(ctx, remoteBackgroundKey{}, true)
+	for range min(remoteFanout, len(doomed)) {
+		wg.Go(func() {
+			for !stop.Load() {
+				i := int(next.Add(1)) - 1
+				if i >= len(doomed) {
+					return
+				}
+				r := &res[i]
+				r.marker, r.err = rs.delMarked(ctx, doomed[i].Key, "")
+				r.done = r.err == nil
+				var st remoteStatus
+				switch {
+				case r.err == nil:
+					ok.Add(1)
+				case errors.As(r.err, &st) && slices.Contains([]int{403, 409, 412, 423}, st.code):
+					if no.Add(1) >= remoteRefusedStop && ok.Load() == 0 {
+						stop.Store(true)
+					}
+				default:
+					failed.Store(true)
+					stop.Store(true)
+				}
+			}
+		})
+	}
+	wg.Wait()
+	for i, o := range doomed {
+		r := res[i]
+		var st remoteStatus
+		switch {
+		case r.done:
+			rep.Deleted = append(rep.Deleted, o.Key)
+			rep.DeletedBytes += o.Size
+			if r.marker {
+				rep.DeleteMarkerBytes += o.Size
+			}
+		case r.err != nil && !(errors.As(r.err, &st) && slices.Contains([]int{403, 409, 412, 423}, st.code)):
+			err = cmp.Or(err, r.err)
+		case r.err == nil && failed.Load(): // not asked
+		default: // refused, or not asked after remoteRefusedStop refusals
+			if r.err != nil {
+				refusal = cmp.Or(refusal, r.err)
+			}
+			rep.Refused++
+			rep.RefusedBytes += o.Size
+			refused[o.Key] = true
+		}
+	}
+	return refusal, err
 }
 
 // abortStaleUploads aborts multipart uploads under the prefix older than
@@ -69351,6 +69588,7 @@ func runRemote(args []string) {
 		"       zeros3 remote recall -store DIR [-pack ID ...] [-apply] [-json]\n" +
 		"       zeros3 remote collect -store DIR [-grace DURATION] [-apply] [-json]\n" +
 		"       zeros3 remote status -store DIR [-json]\n" +
+		"       zeros3 remote inventory -store DIR [-json]\n" +
 		"       zeros3 remote manage -store DIR [-init|-takeover|-release-hold] [-confirm-no-unmanaged-copies] [-previous-owner-stopped] [-apply]\n" +
 		"       zeros3 remote backup create -store DIR -dest NEWDIR [-from STOPPED_COPY]\n" +
 		"       zeros3 remote backup list -store DIR\n" +
@@ -69360,7 +69598,7 @@ func runRemote(args []string) {
 		"credentials: ZEROS3_REMOTE_ACCESS_KEY_ID, ZEROS3_REMOTE_SECRET_ACCESS_KEY\n" +
 		"WARNING: a filesystem copy of a store with offloaded packs is not a backup: its bodies live in the bucket\n" +
 		"and the original's collection may delete them. Use `remote backup create` (managed) or `bundle export`."
-	if len(args) == 0 || !slices.Contains([]string{"init", "offload", "recall", "collect", "status", "manage", "backup"}, args[0]) {
+	if len(args) == 0 || !slices.Contains([]string{"init", "offload", "recall", "collect", "status", "inventory", "manage", "backup"}, args[0]) {
 		fmt.Fprintln(os.Stderr, usage)
 		os.Exit(2)
 	}
@@ -69433,6 +69671,19 @@ func runRemote(args []string) {
 		emit(s.remoteStatus())
 		return
 	}
+	if cmd == "inventory" { // lists the remote and reads every root; runs beside a server
+		s, err := OpenStoreShared(*storeDir)
+		if err != nil {
+			fail(err)
+		}
+		defer s.Close()
+		res, err := s.remoteInventory(context.Background())
+		if err != nil {
+			fail(err)
+		}
+		emit(res)
+		return
+	}
 	lock, err := acquireStoreLock(*storeDir, true)
 	if err != nil {
 		fail(err)
@@ -69461,6 +69712,9 @@ func runRemote(args []string) {
 		emit(res)
 	case "collect":
 		res, err := s.remoteCollect(*grace, *apply)
+		if errors.As(err, new(remoteRefused)) {
+			emit(res)
+		}
 		if err != nil {
 			fail(err)
 		}
@@ -70457,34 +70711,202 @@ func mergeSortedIDs(runs [][]remoteProtID) []remoteProtID {
 	return slices.Clip(out)
 }
 
-// remoteCollectAuthority is the shared gate of every payload deletion (the
-// `remote collect` command and online maintenance): the local role gate, then
-// the registry against the owner's fence, then every root manifest. It
-// returns the protected set or an error; on error nothing may be deleted.
-func (s *Store) remoteCollectAuthority(ctx context.Context, rs *remoteStore) (*remoteProtectedSet, *remoteRegistry, error) {
+// remoteRootsView is what the roots of one registry generation protect. The
+// registry's digest commits to every manifest by SHA-256, so a view read and
+// checked once stays exact while the registry, read again before every use for
+// a delete, has that digest (DF166).
+type remoteRootsView struct {
+	sum   string // the registry's digest
+	set   *remoteProtectedSet
+	etags map[string]string // manifest key -> ETag in the last listing
+	// ends, for each remote object this store's stubs named when the view was
+	// read, are the oldest and newest creation times of the roots naming it.
+	ends map[string][2]time.Time
+	// keep is the longest time a since released backup was kept (known only
+	// when one was).
+	keep  time.Duration
+	known bool
+}
+
+// pin forecasts how long roots will keep the object: a root younger than the
+// longest retention seen is taken to reach it, an older one (or any, when none
+// was ever released: roots never expire) to stay as long again as it has. The
+// longest such time over the roots naming the object is that of the newest or
+// the oldest. 0 is an object no root names.
+func (v *remoteRootsView) pin(key string, now time.Time) time.Duration {
+	if v == nil || v.set == nil || !v.set.has(key) {
+		return 0
+	}
+	e, ok := v.ends[key]
+	if !ok || !v.known {
+		return math.MaxInt64
+	}
+	var d time.Duration
+	for _, at := range e {
+		age := max(now.Sub(at), 0)
+		if age < v.keep {
+			d = max(d, v.keep-age)
+		} else {
+			d = max(d, age, time.Hour)
+		}
+	}
+	return d
+}
+
+// remoteReclaimable returns the view cleaning decisions need, or why no remote
+// object of this store could be deleted now. It asks the remote only when this
+// process has no view of the registry its fence names, and after a failure not
+// again for a grace period.
+func (s *Store) remoteReclaimable(now time.Time) (*remoteRootsView, string) {
+	m, err := remoteRoleCheck(s.root, "cleaning", true)
+	if err != nil {
+		return nil, err.Error()
+	}
+	rs, err := remoteStoreFor(s.root)
+	if err != nil {
+		return nil, err.Error()
+	}
+	if rs.creds.AccessKeyID == "" || rs.creds.SecretAccessKey == "" {
+		return nil, "remote credentials are not set"
+	}
+	if v := s.remoteView; v != nil && m.PendingGeneration == 0 && v.sum == m.RegistrySHA {
+		return v, ""
+	}
+	if !s.remoteViewFail.IsZero() && now.Sub(s.remoteViewFail) < remoteGrace {
+		return nil, "the protected roots could not be read; waiting to try again"
+	}
+	_, v, err := s.remoteRoots(context.WithValue(context.Background(), remoteBackgroundKey{}, true), rs)
+	if err != nil {
+		s.remoteViewFail = now
+		return nil, err.Error()
+	}
+	return v, ""
+}
+
+// remoteRoots is the shared gate of every payload deletion (the `remote
+// collect` command and online maintenance): the local role gate, then the
+// registry read now against the owner's fence, then the objects its roots
+// name, from every manifest or from the view of this same registry digest. On
+// error nothing may be deleted.
+func (s *Store) remoteRoots(ctx context.Context, rs *remoteStore) (*remoteRegistry, *remoteRootsView, error) {
 	m, err := remoteRoleCheck(s.root, "collect", true)
 	if err != nil {
 		return nil, nil, err
 	}
 	g, _, err := ownerRegistry(ctx, s.root, rs, m)
 	if err != nil {
+		s.remoteView = nil
 		return nil, nil, err
 	}
-	p, err := loadProtectedSet(ctx, rs, g)
-	if err != nil {
-		return nil, nil, err
+	if v := s.remoteView; v != nil && v.sum == g.Sum {
+		return g, v, nil
 	}
-	return p, g, nil
+	v, err := s.readRoots(ctx, rs, g)
+	return g, v, err
+}
+
+// readRoots reads and checks every root manifest of g; a failure leaves no view.
+func (s *Store) readRoots(ctx context.Context, rs *remoteStore, g *remoteRegistry) (*remoteRootsView, error) {
+	s.remoteView = nil
+	v := &remoteRootsView{sum: g.Sum, ends: map[string][2]time.Time{}}
+	var mine [3]map[[32]byte]string // this store's remote objects, by entry kind
+	if len(g.Roots) > 0 {
+		st := s.packSnap()
+		for i, p := range st.packs {
+			if b := remoteBodyAt(p.path); b != nil && !st.isGone(uint32(i)) {
+				if e, ok := remoteEntryForKey(b.side.Key); ok {
+					if mine[e.Kind] == nil {
+						mine[e.Kind] = map[[32]byte]string{}
+					}
+					mine[e.Kind][e.ID] = b.side.Key
+				}
+			}
+		}
+	}
+	var b remoteProtectedBuilder
+	for _, ref := range g.Roots {
+		var had [3]int
+		for k := range b.runs {
+			had[k] = len(b.runs[k])
+		}
+		m, err := loadRootWith(ctx, rs, g, ref, b.decode)
+		if err != nil {
+			return nil, err
+		}
+		for k := range b.runs {
+			for _, run := range b.runs[k][had[k]:] {
+				for _, id := range run {
+					key, ok := mine[k][id.ID]
+					if !ok {
+						continue
+					}
+					e, seen := v.ends[key]
+					if !seen {
+						e = [2]time.Time{m.Created, m.Created}
+					}
+					if m.Created.Before(e[0]) {
+						e[0] = m.Created
+					}
+					if m.Created.After(e[1]) {
+						e[1] = m.Created
+					}
+					v.ends[key] = e
+				}
+			}
+		}
+	}
+	v.set = b.finish(len(g.Roots))
+	v.keep, v.known = g.longestKept()
+	s.remoteView = v
+	return v, nil
+}
+
+// longestKept is the longest time between a released backup's creation, which
+// its id records, and its release; false when none was released.
+func (g *remoteRegistry) longestKept() (d time.Duration, known bool) {
+	for _, r := range g.Released {
+		created, err1 := time.Parse("20060102-150405", r.ID[:15])
+		released, err2 := time.Parse(time.RFC3339, r.Released)
+		if err1 == nil && err2 == nil {
+			d, known = max(d, released.Sub(created)), true
+		}
+	}
+	return d, known
+}
+
+// auditRoots checks the manifests against a full listing: every registered one
+// is there, at its size, and is the object the view was read from. Otherwise
+// all are read again, which refuses a missing or damaged one.
+func (s *Store) auditRoots(ctx context.Context, rs *remoteStore, g *remoteRegistry, v *remoteRootsView, objects []remoteListing) (*remoteRootsView, error) {
+	etags := map[string]string{}
+	size := map[string]int64{}
+	for _, o := range objects {
+		if strings.HasPrefix(o.Key, remoteRootPrefix) {
+			etags[o.Key], size[o.Key] = o.ETag, o.Size
+		}
+	}
+	same := true
+	if v.etags != nil {
+		for _, ref := range g.Roots {
+			key := remoteRootPrefix + ref.ID + remoteRootSuffix
+			same = same && etags[key] != "" && etags[key] == v.etags[key] && size[key] == ref.ManifestBytes
+		}
+	}
+	if !same {
+		var err error
+		if v, err = s.readRoots(ctx, rs, g); err != nil {
+			return nil, err
+		}
+	}
+	v.etags = etags
+	return v, nil
 }
 
 // collectOrphanRoots deletes root manifests no registry entry names (a backup
 // create that stopped between its manifest and its registry write), older
-// than grace. Runs under the owner lock, after the registry was read.
-func collectOrphanRoots(ctx context.Context, rs *remoteStore, g *remoteRegistry, grace time.Duration, apply bool) (int, error) {
-	objs, err := rs.list(ctx, remoteRootPrefix)
-	if err != nil {
-		return 0, err
-	}
+// than grace, among objs, listed under the owner lock after the registry was
+// read.
+func collectOrphanRoots(ctx context.Context, rs *remoteStore, g *remoteRegistry, objs []remoteListing, grace time.Duration, apply bool) (int, error) {
 	n := 0
 	for _, o := range objs {
 		if !remoteMetaKeyOK(o.Key) || !strings.HasPrefix(o.Key, remoteRootPrefix) {
@@ -72239,6 +72661,216 @@ func RemoteBackupRelease(root, id string, apply bool) (RemoteBackupReleaseReport
 	fireTestHook(hookBackupReleased)
 	// The manifest is unreferenced metadata now; collect removes it if this fails.
 	rs.delMeta(ctx, remoteRootPrefix+id+remoteRootSuffix)
+	return rep, nil
+}
+
+// ---- inventory (DF166) ----------------------------------------------------------
+
+// RemoteInventoryReport accounts for every object listed under a managed
+// repository's prefix by who still needs it. It is read-only and authorizes
+// nothing: collection proves every object again.
+type RemoteInventoryReport struct {
+	Repository string `json:"repository_id"`
+	Generation uint64 `json:"registry_generation"`
+	Objects    int64  `json:"objects"`
+	Bytes      int64  `json:"bytes"`
+	// ClassBytes: bytes by the storage class the listing names.
+	ClassBytes map[string]int64 `json:"class_bytes"`
+	// Live objects are named by a stub of this store. Of their bytes, Dead are
+	// no live record's; DeadPinned are those in objects a backup names too.
+	LiveObjects     int64 `json:"live_objects"`
+	LiveBytes       int64 `json:"live_bytes"`
+	DeadBytes       int64 `json:"dead_bytes"`
+	DeadPinnedBytes int64 `json:"dead_pinned_bytes"`
+	// BackupOnly objects are kept by backups alone; Unreferenced ones by
+	// nothing (collection deletes them once they are past the grace period).
+	BackupOnlyObjects   int64 `json:"backup_only_objects"`
+	BackupOnlyBytes     int64 `json:"backup_only_bytes"`
+	UnreferencedObjects int64 `json:"unreferenced_objects"`
+	UnreferencedBytes   int64 `json:"unreferenced_bytes"`
+	MetadataBytes       int64 `json:"metadata_bytes"`
+	// Unknown keys are neither payload nor metadata of this engine; it never
+	// deletes them.
+	UnknownObjects int64 `json:"unknown_objects,omitempty"`
+	UnknownBytes   int64 `json:"unknown_bytes,omitempty"`
+	// Missing objects are named by a stub or a backup but not listed at their size.
+	Missing []string `json:"missing,omitempty"`
+	// EarlyDeleteByteDays: byte-days of the configured minimum storage duration
+	// still owed on the unreferenced objects. They are billed whether the
+	// objects are deleted now or then, so collection does not wait for them.
+	EarlyDeleteByteDays float64 `json:"early_delete_byte_days,omitempty"`
+	// RetentionDays is the longest a released backup was kept, the forecast
+	// the cleaner uses; absent before the first release.
+	RetentionDays float64               `json:"retention_days,omitempty"`
+	Roots         []RemoteInventoryRoot `json:"roots"`
+	// MonthlyCost of storing each kind at the configured storage price.
+	MonthlyCost map[string]float64 `json:"monthly_cost,omitempty"`
+}
+
+// RemoteInventoryRoot is one registered backup, oldest first.
+type RemoteInventoryRoot struct {
+	ID      string `json:"id"`
+	Created string `json:"created"`
+	Objects int64  `json:"objects"`
+	Bytes   int64  `json:"bytes"`
+	// AloneFrees: bytes only this backup keeps. ThroughFrees: bytes that
+	// releasing this and every older backup frees, which can be far more than
+	// their AloneFrees together, as neighbours share objects.
+	AloneFrees   int64 `json:"alone_frees_bytes"`
+	ThroughFrees int64 `json:"through_frees_bytes"`
+}
+
+func (s *Store) remoteInventory(ctx context.Context) (RemoteInventoryReport, error) {
+	rep := RemoteInventoryReport{ClassBytes: map[string]int64{}, Roots: []RemoteInventoryRoot{}}
+	m, err := readRemoteManaged(s.root)
+	if err != nil {
+		return rep, err
+	}
+	if m == nil {
+		return rep, errors.New("remote inventory: the store's repository is not managed")
+	}
+	rs, err := remoteStoreFor(s.root)
+	if err != nil {
+		return rep, err
+	}
+	data, _, err := rs.getMeta(ctx, remoteRegistryKey, remoteRegistryMaxBytes)
+	if err != nil {
+		return rep, fmt.Errorf("remote inventory: registry: %w", err)
+	}
+	g, err := decodeRemoteRegistry(data)
+	if err == nil {
+		err = g.bound(rs.cfg, m.Repository)
+	}
+	if err != nil {
+		return rep, err
+	}
+	rep.Repository, rep.Generation = g.Repository, g.Generation
+	if keep, ok := g.longestKept(); ok {
+		rep.RetentionDays = keep.Hours() / 24
+	}
+	rr, err := s.reachabilityScan(false, nil)
+	if err != nil {
+		return rep, err
+	}
+	if !rr.OK() {
+		return rep, errors.New("remote inventory: the live set is incomplete; run verify")
+	}
+	type object struct {
+		size, live  int64
+		stub, seen  bool
+		roots       int
+		first, last int // of the roots naming it
+	}
+	objs := map[remoteRootEntry]*object{} // by kind and id alone
+	at := func(e remoteRootEntry) *object {
+		k := remoteRootEntry{Kind: e.Kind, ID: e.ID}
+		o := objs[k]
+		if o == nil {
+			o = &object{size: e.Size}
+			objs[k] = o
+		}
+		return o
+	}
+	st := s.packSnap()
+	usage := map[int32]packUsage{}
+	for _, u := range s.packUsagesLive(rr.liveSet()) {
+		usage[u.idx] = u
+	}
+	for i, p := range st.packs {
+		b := remoteBodyAt(p.path)
+		if b == nil || st.isGone(uint32(i)) {
+			continue
+		}
+		e, ok := remoteEntryForKey(b.side.Key)
+		if !ok {
+			continue
+		}
+		e.Size = b.side.ObjectSize
+		o := at(e)
+		o.stub = true
+		if u, ok := usage[int32(i)]; ok {
+			o.live += u.livePhysical()
+		} else {
+			o.live += b.side.Size
+		}
+	}
+	refs := slices.Clone(g.Roots) // ids are time-ordered: oldest first
+	for i, ref := range refs {
+		_, err := loadRootWith(ctx, rs, g, ref, func(data []byte) (*remoteRootManifest, error) {
+			return parseRemoteRootManifest(data, func(uint64) {}, func(e remoteRootEntry) {
+				o := at(e)
+				if o.roots == 0 {
+					o.first = i
+				}
+				o.roots++
+				o.last = i
+			})
+		})
+		if err != nil {
+			return rep, err
+		}
+		rep.Roots = append(rep.Roots, RemoteInventoryRoot{ID: ref.ID, Created: ref.Created, Objects: ref.Objects, Bytes: ref.ObjectBytes})
+	}
+	listing, err := rs.list(ctx, "")
+	if err != nil {
+		return rep, err
+	}
+	now := time.Now()
+	for _, l := range listing {
+		if remoteMetaKeyOK(l.Key) {
+			rep.MetadataBytes += l.Size
+			continue
+		}
+		e, ok := remoteEntryForKey(l.Key)
+		if !ok {
+			rep.UnknownObjects++
+			rep.UnknownBytes += l.Size
+			continue
+		}
+		rep.Objects++
+		rep.Bytes += l.Size
+		rep.ClassBytes[cmp.Or(l.Class, "STANDARD")] += l.Size
+		o := objs[remoteRootEntry{Kind: e.Kind, ID: e.ID}]
+		if o != nil {
+			o.seen = l.Size == o.size
+		}
+		switch {
+		case o == nil:
+			rep.UnreferencedObjects++
+			rep.UnreferencedBytes += l.Size
+			if c := rs.cfg.Cleaning; c != nil {
+				rep.EarlyDeleteByteDays += float64(l.Size) * max(0, c.MinStorageDays-now.Sub(l.LastModified).Hours()/24)
+			}
+		case o.stub:
+			dead := max(l.Size-o.live, 0)
+			rep.LiveObjects++
+			rep.LiveBytes += l.Size - dead
+			rep.DeadBytes += dead
+			if o.roots > 0 {
+				rep.DeadPinnedBytes += dead
+			}
+		default:
+			rep.BackupOnlyObjects++
+			rep.BackupOnlyBytes += l.Size
+			if o.roots == 1 {
+				rep.Roots[o.first].AloneFrees += l.Size
+			}
+			rep.Roots[o.last].ThroughFrees += l.Size
+		}
+	}
+	for i := 1; i < len(rep.Roots); i++ {
+		rep.Roots[i].ThroughFrees += rep.Roots[i-1].ThroughFrees
+	}
+	for k, o := range objs {
+		if !o.seen {
+			rep.Missing = append(rep.Missing, k.key())
+		}
+	}
+	slices.Sort(rep.Missing)
+	if c := rs.cfg.Cleaning; c != nil {
+		cost := func(n int64) float64 { return float64(n) / 1e9 * c.StorageGBMonth }
+		rep.MonthlyCost = map[string]float64{"live": cost(rep.LiveBytes), "dead": cost(rep.DeadBytes), "backup_only": cost(rep.BackupOnlyBytes), "unreferenced": cost(rep.UnreferencedBytes)}
+	}
 	return rep, nil
 }
 

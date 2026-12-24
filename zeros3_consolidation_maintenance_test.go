@@ -128,8 +128,9 @@ func TestConsolidationCoalesceIdenticalSignedRoots(t *testing.T) {
 	mustOK(t, err)
 	rs, err := remoteStoreFor(dir)
 	mustOK(t, err)
-	protected, g, err := s.remoteCollectAuthority(context.Background(), rs)
+	g, view, err := s.remoteRoots(context.Background(), rs)
 	mustOK(t, err)
+	protected := view.set
 	var pb remoteProtectedBuilder
 	for _, ref := range g.Roots {
 		_, err := loadRootWith(context.Background(), rs, g, ref, pb.decode)
