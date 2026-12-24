@@ -198,7 +198,7 @@ func (s *Store) UploadPart(bucket, key, uploadID string, partNumber int, body []
 	if err := s.requireUpload(bucket, key, uploadID); err != nil {
 		return "", err
 	}
-	ing, err := s.ingestStream(bytes.NewReader(body), true, ingestOptions{size: int64(len(body))})
+	ing, err := s.ingestStream(bytes.NewReader(body), true, ingestOptions{size: int64(len(body)), part: partNumber})
 	if err != nil {
 		return "", err
 	}

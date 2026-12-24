@@ -283,7 +283,7 @@ func TestDF163ComposeRequests(t *testing.T) {
 	summed := one(obj)
 	summed.SHA256 = strings.Repeat("0", 64)
 	version := one(obj)
-	version.Version = 2
+	version.Version = composeVersion + 1
 	nowhere := one(obj)
 	nowhere.Bucket = "none"
 	for name, c := range map[string]struct {
