@@ -1,0 +1,6 @@
+Planted defects (code/defects.py, one change of the engine each) against zeros3_df167_test.go:
+caught: a found object believed by its size; a bundle returned to without checking the whole; local packs not proven; the owner fence not read before the stubs;
+        a listed part taken without its MD5; an upload that cannot be listed never restarted; a broken read continued from the wrong byte, or from zero;
+        a recall not proven; a torn stage never dropped; recalled small packs not held online; a crashed run's staging left.
+Not caught, equal in effect: a bundle with a missing pack taken as complete by place (the sum of sizes and the trailer's length refuse it as well).
+The first version of the tests missed a damaged bundle trailer and a damaged local pack; both cases were added.

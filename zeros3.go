@@ -69762,7 +69762,7 @@ func (s *Store) recallInto(p packInfo, stage string, have bool) (reused bool, er
 			at += int64(n)
 		}
 		if rerr != nil && at < p.size {
-			fetching = at > 0 // what arrived is worth keeping
+			fetching = at > 0 && errors.As(rerr, new(remoteRetryable)) // the link broke: what arrived is worth keeping
 			return false, rerr
 		}
 	}

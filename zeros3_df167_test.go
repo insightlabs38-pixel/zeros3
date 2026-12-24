@@ -135,7 +135,7 @@ func df167Staging(t *testing.T, dir string) []string {
 // Packs that come back from the remote and leave again are found there: single
 // packs under their id, bundled ones in their old bundle, alone or together.
 func TestDF167ReturningPacksAreNotSentAgain(t *testing.T) {
-	dir, bodies, l, _ := df167Store(t, 16, 1_200_000, true)
+	dir, bodies, l, r := df167Store(t, 16, 1_200_000, true)
 	s := df167Open(t, dir)
 	first, err := s.remoteOffload(df167Opt())
 	if err != nil || first.Bundles == 0 || first.Objects == first.Bundles || first.ReusedObjects != 0 {
@@ -199,6 +199,31 @@ func TestDF167ReturningPacksAreNotSentAgain(t *testing.T) {
 	if err != nil || !slices.Equal(c.Deleted, []string{key}) {
 		t.Fatalf("collect: %+v %v", c, err)
 	}
+	df167Exact(t, s, bodies)
+
+	// The member returns only to an object that is right as a whole: here the trailer is not.
+	id, key = member()
+	_, err = s.remoteRecall([]string{id}, true)
+	mustOK(t, err)
+	mustOK(t, s.reloadPacks())
+	rs, err := remoteStoreFor(dir)
+	mustOK(t, err)
+	size, err := rs.head(context.Background(), key)
+	mustOK(t, err)
+	obj := make([]byte, size)
+	mustOK(t, rs.readAt(key, size, obj, 0, false))
+	bad := bytes.Clone(obj)
+	bad[len(bad)-1] ^= 1
+	_, err = r.store.PutObject(r.bucket, rs.fullKey(key), bad, "", nil)
+	mustOK(t, err)
+	opt = df167Opt()
+	opt.IDs = []string{id}
+	if one, err = s.remoteOffload(opt); err != nil || one.Packs != 1 || one.ReusedObjects != 0 {
+		t.Fatalf("back into a damaged bundle: %+v %v", one, err)
+	}
+	_, err = r.store.PutObject(r.bucket, rs.fullKey(key), obj, "", nil)
+	mustOK(t, err)
+	rs.invalidate(key, 0, size)
 	df167Exact(t, s, bodies)
 }
 
