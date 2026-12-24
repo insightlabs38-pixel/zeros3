@@ -6,3 +6,16 @@
 - TestDF136Lifecycle: "rounded" was kept as an ordinary object, not as edits. Correct: as table records it takes 159 700 bytes (priced 159 239), as edits 146 221, and edits must save a tenth; before DF173 it took
   327 136. The test, which is about edited forms, now runs without table records, with every assertion as it was; TestDF175TablesBesideEdits holds both choices and the sizes.
 The engine was not changed. The 12 tests that use dfPackDeflate pass natively; with everything retired all but two of the native suite, which fail there on the pin too and are not run there by the gate.
+
+## scripts/validate.sh fast, second start, commit 65e5e39e (the two fixtures, the new test), 2026-12-24T18:53:35Z: exit 0, 304 s
+2875 selected of 3352, 2874 fresh, 1 reused: 2583 pass, 292 skip, 0 fail.
+
+## scripts/validate.sh authority, the only start, same commit, 2026-12-24T18:58:47Z: exit 0, 1750 s. A CLEAN RUN
+t1run authority (subset, strict): 3227 selected of 3352, 3227 fresh: 2945 pass, 282 skip, 0 fail; 0 unexpected skips; wall 1645 s
+t1run normal (subset, strict): 125 selected, 49 fresh, 76 reused: 114 pass, 11 skip, 0 fail; 0 unexpected skips; wall 104.5 s
+Longer than DF171's 1030 s. The group's own tests are 225 of 11 607 s of test time. Tests that write and sync much, untouched by the group, took far longer than recorded (TestDF40SealKill 125 s, recorded 8); the pin,
+run alone on this host after the gate, was slow too: TestDF40SealKill 35 s, TestDF55DeepVerifyFaults 143 s (recorded 56). So it is put down to the host's disk; the new engine was not timed against the pin on these.
+
+## costs: t1run -mode normal -fresh -run <new names> -add-costs
+46 entries added, existing ones unchanged. The runner's note that TestDF175GoCommand leaves processes behind means two that have ended: the go command does not wait for its cache program.
+Not run: race lanes beyond the named tests, root-qualify, qualify.

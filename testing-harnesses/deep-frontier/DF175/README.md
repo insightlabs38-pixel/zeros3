@@ -50,6 +50,8 @@ All three were READY on the common pin with released leases; merged heads fd8e63
   command `gocache`, `/_zeros3/v1/gocache`, header `X-Zeros3-Wire-Mbit`. No number was taken twice.
 - **The one real conflict:** DF173 and DF174 both extended the store's list of known features. Either side alone would have made the engine refuse its own stores after a restart. The union is
   in, and the fixture reopens a store that has both.
+- **Table records changed two expectations** (found by the first `fast`, both on DF173's branch alone): a test helper for packs of DEFLATE only did not switch them off, and one object that DF136 kept as edits is now
+  cheaper as an ordinary one (159 700 bytes, before 327 136; as edits 146 221, less than the tenth they must save). The server's choice is right, so the engine stayed; `TestDF175TablesBesideEdits` holds it.
 - DF173's section was missing in the source of the source map; added.
 - **Records as they arrive, and tables.** A CSV that arrives as DEFLATE becomes a table record at the next `repack -recompress`, not by itself. That does not close the gap in settled size above (development: 92 MB,
   90 after a repack, 88 with `-recompress`; sent raw 63): it comes from references across records, which `-recompress` does not price.
@@ -57,3 +59,10 @@ All three were READY on the common pin with released leases; merged heads fd8e63
 `zeros3_df175_group_test.go`: one served store with releases as gzip and ZIP, CSV, logs, a Parquet file and a view of it made by the server; two builds at once turn them into artifacts of one cache. The store is optimized, recompressed
 and reopened (58 table records, 5 recipes that name their compressor); another machine takes every artifact from a pinned generation over a compressed link; the sources are deleted and reclaimed; the cache is
 exact as exported files and on a second server after the first store is closed.
+
+## Gates (raw/gate.txt)
+Commit 65e5e39e, engine f08b0fa8; the commit after it holds only this report.
+- `scripts/validate.sh fast`: the first start failed with 2 of 2875 (above). After the fixtures were corrected: exit 0, 304 s; 2583 pass, 292 skip, 0 fail.
+- **`scripts/validate.sh authority`, started once: exit 0, 1750 s**; 3227 selected, 2945 pass, 282 skip, and natively 125 selected, 114 pass, 11 skip; 0 failing, 0 unexpected skips. A clean run.
+  It took longer than DF171's 1030 s; tests that sync much were slow on this host, on the pin too.
+- Measured costs of the group's 46 new names were added: 305 of 3352 (9.1%) have none; the limit is 10%. Not run: race lanes beyond the named tests, root-qualify, qualify.
