@@ -1,0 +1,14 @@
+package main
+
+import ("compress/flate"; "fmt"; "os"; "runtime"; "bytes")
+
+func main() {
+	p, _ := os.ReadFile(os.Args[1])
+	for l := 4; l <= 9; l++ {
+		var b bytes.Buffer
+		w, _ := flate.NewWriter(&b, l)
+		w.Write(p); w.Close()
+		os.WriteFile(fmt.Sprintf("%s/go.%d", os.Args[2], l), b.Bytes(), 0o644)
+	}
+	fmt.Println(runtime.Version())
+}

@@ -116979,8 +116979,8 @@ func repIRParseSkeleton(b []byte, maxPlain int) (*repIRSkeleton, error) {
 			prevN = m.NTokens
 			if m.Kind == repDFDynamic {
 				m.Pred, m.PredBy = f3, by
-				if m.Pred && m.NTokens > repIRmaxPredictTokens {
-					return nil, repIRcorrupt("block %d predicted header over %d tokens", i, repIRmaxPredictTokens)
+				if m.Pred && m.NTokens > repIRpredictMax(m.PredBy) {
+					return nil, repIRcorrupt("block %d predicted header over %d tokens", i, repIRpredictMax(m.PredBy))
 				}
 				if r.err != nil {
 					return nil, r.err
@@ -117442,7 +117442,7 @@ func (e *repIRstreamEnc) Token(t repDFToken) error {
 	e.unitTok++
 	e.pos += int64(n)
 	e.blkPlain += n
-	if len(e.toks) < repIRmaxPredictTokens {
+	if len(e.toks) < repIRmaxPredictTokens || e.cfg.Exact && len(e.toks) < 1<<16-1 {
 		e.toks = append(e.toks, t)
 	} else {
 		e.over = true
@@ -118784,6 +118784,7 @@ type dfxMatcher struct {
 	// zlib and Go: the level's good, lazy, nice and chain lengths. miniz: probes below and from 32 matched bytes
 	// (good, lazy); chain 1 is its greedy parse.
 	good, lazy, nice, chain int
+	long                    bool // deep chains: searched through dfxLong
 }
 
 // dfxFeature is the store feature of recipes that use exact units or headers; builds without DF174 refuse the store.
@@ -118802,7 +118803,7 @@ var dfxMatchers = func() []dfxMatcher {
 	add := func(family byte, ls ...int) {
 		for _, l := range ls {
 			c := levels[l]
-			out = append(out, dfxMatcher{family*32 + uint8(l), family, c[0], c[1], c[2], c[3]})
+			out = append(out, dfxMatcher{id: family*32 + uint8(l), family: family, good: c[0], lazy: c[1], nice: c[2], chain: c[3]})
 		}
 	}
 	miniz := func(ls ...int) {
@@ -118812,7 +118813,7 @@ var dfxMatchers = func() []dfxMatcher {
 			if l <= 3 {
 				greedy = 1
 			}
-			out = append(out, dfxMatcher{dfxMiniz*32 + uint8(l), dfxMiniz, 1 + (n+2)/3, 1 + (n>>2+2)/3, 0, greedy})
+			out = append(out, dfxMatcher{id: dfxMiniz*32 + uint8(l), family: dfxMiniz, good: 1 + (n+2)/3, lazy: 1 + (n>>2+2)/3, chain: greedy})
 		}
 	}
 	add(dfxZlib, 6, 9)
@@ -118828,7 +118829,9 @@ var dfxMatchers = func() []dfxMatcher {
 
 var dfxByID = func() (t [256]*dfxMatcher) {
 	for i := range dfxMatchers {
-		t[dfxMatchers[i].id] = &dfxMatchers[i]
+		m := &dfxMatchers[i]
+		m.long = m.chain >= dfxLongFrom || m.family == dfxMiniz && 3*m.good >= dfxLongFrom
+		t[m.id] = m
 	}
 	return
 }()
@@ -118836,7 +118839,7 @@ var dfxByID = func() (t [256]*dfxMatcher) {
 const (
 	dfxWindow  = 32768
 	dfxMaxDist = dfxWindow - 262 // zlib's MAX_DIST
-	dfxMaxWork = 512             // chain steps per plaintext byte of a unit, plus 1 Mi: more is refused by writer and reader alike
+	dfxMaxWork = 512             // chain steps a writer spends per plaintext byte of a unit, plus 1 Mi; a reader allows four times that
 )
 
 // dfxChains holds the hash chains of a matcher over the last window; entries are positions counted from 1 at org.
@@ -118846,7 +118849,21 @@ type dfxChains struct {
 	next int   // the first entry not inserted
 	head [1 << 17]int32
 	prev [dfxWindow]int32
+	long *dfxLong
 }
+
+// dfxLong are chains of positions that share 4 and 8 bytes. After a match of length l only a longer one counts, and
+// that one also shares the bytes that end with byte l+1: the search follows the chain of those bytes, which leaves
+// out nearly everything the compressor's own chain would offer. ord numbers the entries of each of the compressor's
+// chains: it tells whether the compressor's walk would have come as far. These chains run ahead of the search.
+type dfxLong struct {
+	next, ordNext int
+	head          [2][1 << 15]int32
+	prev          [2][2 * dfxWindow]int32
+	ord           [2 * dfxWindow]uint32 // an entry a whole window back keeps its number
+}
+
+const dfxLongFrom = 250 // chain entries from which a level's searches use them (below, walking is as fast)
 
 var dfxPool = sync.Pool{New: func() any { return new(dfxChains) }}
 
@@ -118873,6 +118890,14 @@ func dfxStart(m *dfxMatcher, p []byte, start int, abs int64, carry *repIRcarry) 
 			n = 1 << 17
 		}
 		clear(c.head[:n])
+		if m.long {
+			if c.long == nil {
+				c.long = new(dfxLong)
+			}
+			clear(c.long.head[0][:])
+			clear(c.long.head[1][:])
+			c.long.next, c.long.ordNext = 1, 1
+		}
 		base := max(0, start-dfxWindow)
 		c.m, c.org, c.next = m, abs-int64(start-base), 1
 		carry.x = c
@@ -118909,6 +118934,87 @@ func (r *dfxRun) insert(to int) {
 		}
 	}
 	r.next = max(r.next, i+r.k)
+	if r.m.long {
+		g := r.long
+		for e := g.ordNext; e < r.next; e++ {
+			g.ord[e&(2*dfxWindow-1)] = g.ord[prev[e&(dfxWindow-1)]&(2*dfxWindow-1)] + 1
+		}
+		g.ordNext = r.next
+	}
+}
+
+// insertLong enters the positions before to whose 8 bytes are known.
+func (r *dfxRun) insertLong(to int) {
+	g, e := r.long, r.long.next
+	h0, h1, p0, p1 := &g.head[0], &g.head[1], &g.prev[0], &g.prev[1]
+	for ; e < to; e++ {
+		at := e & (2*dfxWindow - 1)
+		v := binary.LittleEndian.Uint64(r.p[e-r.k:])
+		h := uint32(v) * 0x9E3779B1 >> 17
+		p0[at], h0[h] = h0[h], int32(e)
+		h2 := v * 0x9E3779B97F4A7C15 >> 49
+		p1[at], h1[h2] = h1[h2], int32(e)
+	}
+	g.next = e
+}
+
+// findLong is the search over the longer chains: the match over best that the compressor's own walk would hold in the
+// end, among the entries over first (over limit but for the head of its chain) within steps entries of it.
+func (r *dfxRun) findLong(q, look, best, first, limit, steps, nice int) (length, dist int) {
+	g, p, at := r.long, r.p, q+r.k
+	cur := at // entries from here on have been ruled out
+	work := int64(1)
+	for best < nice {
+		n, e, off := 0, 0, best-3
+		tail := binary.LittleEndian.Uint32(p[q+max(off, 0):])
+		if best < 3 {
+			tail &= 0xffffff
+			for e = int(r.prev[cur&(dfxWindow-1)]); e > first; e = int(r.prev[e&(dfxWindow-1)]) {
+				work++
+				if binary.LittleEndian.Uint32(p[e-r.k:])&0xffffff == tail {
+					if n = repIRmatchLen(p, e-r.k, q, look); n > best && (r.m.family != dfxGo || n > 4 || at-e <= 4096) {
+						break
+					}
+					n = 0
+				}
+			}
+		} else {
+			chain, lead := &g.prev[0], off
+			if best >= 7 {
+				chain, lead = &g.prev[1], best-7
+			}
+			e = int(chain[(at+lead)&(2*dfxWindow-1)]) - lead
+			for ; e >= cur; e = int(chain[(e+lead)&(2*dfxWindow-1)]) - lead {
+				work++
+			}
+			for ; e > first; e = int(chain[(e+lead)&(2*dfxWindow-1)]) - lead {
+				work++
+				if binary.LittleEndian.Uint32(p[e-r.k+off:]) == tail {
+					if n = repIRmatchLen(p, e-r.k, q, look); n > best && (r.m.family != dfxGo || n > 4 || at-e <= 4096) {
+						break
+					}
+					n = 0
+				}
+			}
+		}
+		if n == 0 || e <= limit && e != int(r.prev[at&(dfxWindow-1)]) || int(g.ord[at&(2*dfxWindow-1)]-g.ord[e&(2*dfxWindow-1)]) > steps {
+			break
+		}
+		best, dist, cur = n, at-e, e
+	}
+	r.work += work
+	return best, dist
+}
+
+// longReady reports whether the longer chains can serve a search at q, having brought them up to it.
+func (r *dfxRun) longReady(q int) bool {
+	if !r.m.long || q+265 > len(r.p) {
+		return false
+	}
+	if to := q + r.k + 259; to > r.long.next {
+		r.insertLong(min(to+256, len(r.p)-7+r.k))
+	}
+	return true
 }
 
 // find is the match the compressor holds at q when it already has one of length beat at q-1 (0: none): a length
@@ -118932,13 +119038,21 @@ func (r *dfxRun) find(q, beat int) (length, dist int) {
 	first := max(at-dfxMaxDist-1, r.zero)
 	limit := max(at-dfxMaxDist, r.zero)
 	if m.family == dfxGo { // it looks for its longest match whatever it has to beat
-		best, first = 3, max(at-dfxWindow-1, 0)
+		// Its buffer of two windows moves on by one when fewer than 262 bytes are left in it; what lay before is lost.
+		base := (r.org + int64(at) - 1 - (dfxWindow - 261)) &^ (dfxWindow - 1)
+		best, first = 3, int(max(int64(at-dfxWindow-1), base-r.org, 0))
 		limit = first
 	} else if beat >= m.good {
 		chain >>= 2
 	}
 	if best >= look {
 		return 0, 0
+	}
+	if r.longReady(q) {
+		if best, dist = r.findLong(q, look, best, first, limit, chain, nice); dist == 0 || best <= beat || best == 3 && dist > 4096 {
+			return 0, 0
+		}
+		return best, dist
 	}
 	cur := int(r.prev[at&(dfxWindow-1)])
 	if cur <= first {
@@ -119005,6 +119119,17 @@ func (r *dfxRun) findMiniz(q, beat, look int) (length, dist int) {
 	}
 	abs := r.org + int64(at) - 1
 	reach := int(min(abs, dfxWindow-258))
+	if r.longReady(q) {
+		first := at - reach - 1
+		// position 0 modulo 64 Ki ends the chain it is in
+		if e := at - int(abs&0xffff); e > first && e < at && e > 0 && r.sameHash(e-r.k, q) {
+			first = e
+		}
+		n, d := r.findLong(q, look, best, max(first, 0), max(first, 0), dfxWindow, look)
+		if d == 0 || int(r.long.ord[at&(2*dfxWindow-1)]-r.long.ord[(at-d)&(2*dfxWindow-1)]) < probes {
+			return r.minizTakes(n, d, abs) // the walk spends at most a probe on each entry
+		}
+	}
 	tail := binary.LittleEndian.Uint16(p[q+best-1:])
 	cur := at
 	steps := int64(0)
@@ -119040,10 +119165,21 @@ probe:
 		}
 	}
 	r.work += steps + 1
+	return r.minizTakes(best, dist, abs)
+}
+
+func (r *dfxRun) minizTakes(best, dist int, abs int64) (int, int) {
 	if dist == 0 || best == 3 && dist >= 8<<10 || int(abs&(dfxWindow-1)) == dist {
 		return 0, 0
 	}
 	return best, dist
+}
+
+func (r *dfxRun) sameHash(i, j int) bool {
+	h := func(i int) uint32 {
+		return (uint32(r.p[i])<<10 ^ uint32(r.p[i+1])<<5 ^ uint32(r.p[i+2])) & 0x7fff
+	}
+	return h(i) == h(j)
 }
 
 // settles reports whether a match of length n at q is taken without looking at q+1.
@@ -119208,7 +119344,7 @@ func dfxDecode(data []byte, p []byte, start int, abs int64, carry *repIRcarry) (
 		} else if wait > 0 {
 			wait--
 		}
-		if r.work > r.max {
+		if r.work > 4*r.max {
 			return nil, fmt.Errorf("%w: exact matcher work", repIRErrLimit)
 		}
 		if tl == 0 {
@@ -119248,12 +119384,21 @@ const (
 	repIRhMiniz
 )
 
+// repIRpredictMax bounds the tokens of a block whose header builder by predicts: what zlib counts in 16 bits, or what
+// the 64 Ki codes of a miniz block hold.
+func repIRpredictMax(by uint8) int {
+	if by == repIRhMiniz {
+		return 1<<16 - 1
+	}
+	return repIRmaxPredictTokens
+}
+
 // repIRpredictBlock is the block kind and dynamic header that builder by writes for a block of toks.
 func repIRpredictBlock(by uint8, toks []repDFToken, storedLen int) (kind repDFBlockKind, m repIRBlockMeta, ok bool) {
 	if by == repIRhZlib {
 		return repIRzlibBlock(toks, storedLen)
 	}
-	if len(toks) > repIRmaxPredictTokens {
+	if len(toks) > repIRpredictMax(by) {
 		return 0, m, false
 	}
 	var lit [286]uint32
@@ -123833,7 +123978,7 @@ func newDFSeek(sk *repIRSkeleton, plain int64, bits []int64, known int) (*dfSeek
 		m := &sk.Blocks[bi]
 		if m.Kind == repDFStored {
 			stored = append(stored, bi)
-		} else if m.Pred && m.NTokens > repIRmaxPredictTokens {
+		} else if m.Pred && m.NTokens > repIRpredictMax(m.PredBy) {
 			return nil, repCorrupt("deflate block %d predicts its header from %d tokens", bi, m.NTokens)
 		}
 		z.btok[bi+1] = z.btok[bi] + m.NTokens
