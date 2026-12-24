@@ -3,6 +3,9 @@
 set -eu
 bin=$1
 case "$2" in
+ runshare) sel='^(TestAstraRunFlight|TestAstraPipeBudget|TestAstraSerialWindow|TestPackRun_HTTPCorruptionNeverReachesClient|TestPackRun_ConcurrentReadersAndHTTP|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestDF23RemoteSpanBlocked|TestPackRun_BadPackStopsFurtherRuns)$'; n=9;;
+ runshare-retired) sel='^(TestAstraRunFlight|TestAstraPipeBudget)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ runshare-race) sel='^(TestAstraRunFlight|TestPackRun_ConcurrentReadersAndHTTP|TestP2_PipelinedStreamsFailSafeAndLeakNothing)$'; n=3;;
  credit) sel='^(TestAstraWindowContention|TestAstraWindowCredits|TestAstraLongScratch|TestAstraScratchLifetime|TestDF125OverlappedReads|TestDF127ServedLongReads|TestDF127SparseUnits|TestAstraPieceSteps)$'; n=8;;
  credit-retired) sel='^(TestDF125OverlappedReads|TestDF42ServedReadsExact|TestAstraLiteralPieces)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
  credit-race) sel='^(TestAstraWindowContention|TestAstraWindowCredits|TestDF127ServedLongReads|TestDF125OverlappedReads)$'; n=4;;
