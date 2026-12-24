@@ -138628,6 +138628,9 @@ type rgGraph struct {
 	zinfo       map[int32]*authZN7Info // DF110: tensor layouts of model-shaped nodes (nil entry: not a model)
 	share       *rgShare               // DF152: what kept contents share through their packs' references (nil: nothing)
 	joint       [][]rgJointIn          // DF138: the offers of this pass, each a member's option per entry
+	famSig      map[int32][32]byte     // DF171: by node, what its partition was before blocks were offered (signFamilies)
+	famOld      map[int32]bool         // of those, the partitions a search has left unchanged
+	famGap      bool                   // a content or block could not be read: this pass settles no family
 	stacks      map[[32]byte]*hsPart   // DF154: stored segments by first piece
 	stackEdges  map[rgPair]*hsPart     // the segments of tried pairs (nil: none worth keeping)
 	stackTried  map[rgPair]bool
@@ -144247,9 +144250,19 @@ func (g *rgGraph) solve(alg string, readWeight float64) (*rgEval, int) {
 		// DF24: a partition whose every input equals one an earlier search left unchanged is settled.
 		var settled [32]byte
 		memo := alg == g.pol.Algorithm && alg == "global"
+		var fam [32]byte
+		var signed bool
 		if memo {
+			var old bool
+			if fam, signed, old = g.famSettled(part); signed && old {
+				g.pc.st.SettledHits++
+				continue
+			}
 			if settled, memo = g.partSig(part); memo && g.pc.get('S', settled) != nil {
 				g.pc.st.SettledHits++
+				if signed {
+					g.pc.put('S', fam, []byte{1})
+				}
 				continue
 			}
 		}
@@ -144357,6 +144370,9 @@ func (g *rgGraph) solve(alg string, readWeight float64) (*rgEval, int) {
 		}
 		if memo && all(part, func(v int32) bool { return e.sel[v] == g.nodes[v].curOpt }) {
 			g.pc.put('S', settled, []byte{1})
+			if signed {
+				g.pc.put('S', fam, []byte{1})
+			}
 		}
 	}
 	return e, oracled
@@ -145460,6 +145476,13 @@ func (c *rgPlanCache) smallGet(kind byte, k [32]byte) ([]byte, bool) {
 	}
 	c.used[name] = true
 	return e.payload, true
+}
+
+// keep marks an entry used, if there is one.
+func (c *rgPlanCache) keep(kind byte, k [32]byte) {
+	c.mu.Lock()
+	c.used[rgPlanName(kind, k)] = true
+	c.mu.Unlock()
 }
 
 // has reports whether an entry exists, without reading or marking it.
@@ -147624,6 +147647,7 @@ func (g *rgGraph) jointCur(nd *rgNode, seen map[[32]byte]*jhBlock) (*jhBlock, [3
 		if b, err := g.s.authRecordBlob(r); err == nil {
 			h, _ = jhOpen(b)
 		}
+		g.famGap = g.famGap || h == nil
 		seen[id] = h
 	}
 	return h, id
@@ -147756,8 +147780,16 @@ func (g *rgGraph) jointOpts(ctx context.Context, m *authMigrator, eligible []int
 			fams[find(v)] = append(fams[find(v)], v)
 		}
 	}
+	maps.DeleteFunc(fams, func(_ int32, f []int32) bool { return len(f) <= jhPlanMembers })
+	g.signFamilies(fams, near)
 	for _, r := range slices.Sorted(maps.Keys(fams)) {
-		if len(fams[r]) <= jhPlanMembers {
+		if g.famOld[r] {
+			for _, v := range fams[r] { // the edits stay in the cache for the version that arrives next
+				for _, u := range near[v] {
+					a, b := g.nodes[v], g.nodes[u]
+					g.pc.keep('J', g.pc.key('J', rgSizeKey(a.sha, a.size), rgSizeKey(b.sha, b.size)))
+				}
+			}
 			continue
 		}
 		if err := g.jointFamily(ctx, fams[r], near, uses, blocks, edit); err != nil {
@@ -147765,6 +147797,90 @@ func (g *rgGraph) jointOpts(ctx context.Context, m *authMigrator, eligible []int
 		}
 	}
 	return nil
+}
+
+// signFamilies gives every partition with families a signature before blocks are offered to them (DF171): what partSig covers, and what
+// the offers are made of besides, the order of the members and the edges between them. The offers and the search over them follow from it,
+// so a partition a search left unchanged under the same signature gets neither. Building the offers only to find in solve that nothing
+// had changed took four fifths of a slice over a settled store. Left out are partitions that later steps read more of: contents large
+// enough for a stack, ZN7 containers, records outside the scope that hold a plan back. A new executable looks at everything again.
+func (g *rgGraph) signFamilies(fams map[int32][]int32, near map[int32][]int32) {
+	exe, err := rgExecSum()
+	if g.pc == nil || !g.pol.lean || g.pol.ReadWeight <= 0 || err != nil || len(fams) == 0 {
+		return
+	}
+	g.partition()
+	group := map[int32]int32{} // partition -> the first one its families tie it to
+	var find func(int32) int32
+	find = func(p int32) int32 {
+		if q, ok := group[p]; ok && q != p {
+			return find(q)
+		}
+		return p
+	}
+	tied := map[int32]bool{}
+	for _, r := range slices.Sorted(maps.Keys(fams)) {
+		for _, v := range fams[r] {
+			if a, b := find(g.partOf[fams[r][0]]), find(g.partOf[v]); a != b {
+				group[max(a, b)] = min(a, b)
+			}
+		}
+	}
+	for _, f := range fams {
+		tied[find(g.partOf[f[0]])] = true
+	}
+	parts := map[int32][]int32{}
+	for p, vs := range g.parts {
+		if q := find(int32(p)); tied[q] {
+			parts[q] = append(parts[q], vs...)
+		}
+	}
+	g.famSig, g.famOld = map[int32][32]byte{}, map[int32]bool{}
+	for _, part := range parts {
+		if slices.ContainsFunc(part, func(v int32) bool {
+			nd := g.nodes[v]
+			return nd.size >= hsPlanMin || nd.extDep > 0 || slices.ContainsFunc(nd.opts, func(o *rgOpt) bool { return o.zn7 })
+		}) {
+			continue
+		}
+		sig, ok := g.partSig(part)
+		if !ok {
+			continue
+		}
+		w := rgPW{b: append(sig[:], exe[:]...)}
+		w.b = fmt.Appendf(w.b, "families %v|", jhPlanSizes)
+		slices.SortFunc(part, func(a, b int32) int { return bytes.Compare(g.nodes[a].sha[:], g.nodes[b].sha[:]) })
+		var ages []int32
+		for _, v := range part {
+			es := slices.Clone(near[v])
+			slices.SortFunc(es, func(a, b int32) int { return bytes.Compare(g.nodes[a].sha[:], g.nodes[b].sha[:]) })
+			w.u(uint64(len(es)))
+			for _, u := range es {
+				w.sha(g.nodes[u].sha)
+			}
+			if g.nodes[v].obj != nil {
+				ages = append(ages, v)
+			}
+		}
+		slices.SortFunc(ages, g.jointLater)
+		for _, v := range ages {
+			w.sha(g.nodes[v].sha)
+		}
+		sig = g.pc.key('S', w.b)
+		old := g.pc.get('S', sig) != nil
+		for _, v := range part {
+			g.famSig[v] = sig
+			if old {
+				g.famOld[v] = true
+			}
+		}
+	}
+}
+
+// famSettled returns the signature signFamilies gave part, and whether a search has left it unchanged before.
+func (g *rgGraph) famSettled(part []int32) (sig [32]byte, signed, old bool) {
+	sig, signed = g.famSig[part[0]]
+	return sig, signed && !g.famGap && g.deferred == 0 && all(part, func(v int32) bool { return g.famSig[v] == sig }), g.famOld[part[0]]
 }
 
 // jointEdit is the program that makes child from parent, matched once and kept in the plan cache as a block of one.
@@ -147788,10 +147904,12 @@ func (g *rgGraph) jointEdit(m *authMigrator, child, parent int32) ([]dwDcoreOp, 
 	}
 	cb, err := m.source(c.obj.man)
 	if err != nil {
+		g.famGap = true
 		return nil, nil
 	}
 	pb, err := m.source(p.obj.man)
 	if err != nil {
+		g.famGap = true
 		return nil, nil
 	}
 	prm := g.matchParams()

@@ -1,0 +1,291 @@
+//go:build df171lab
+
+package main
+
+// DF171 broad-store lab. LAB_DIR/<pkg>/<NN>/... : every package's first LAB_BASE releases are loaded and converged; then LAB_STEPS arrivals follow, one release of
+// one package each (packages in turn), the release before the last LAB_KEEP of that package deleted, one day and all due maintenance after each.
+// Then LAB_RESTARTS reopenings without a change. The real runner and optimizer schedule run on a moved clock.
+// One JSON row per step in LAB_OUT: CPU of whole-store slices, family slices and passes apart.
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"io/fs"
+	"log"
+	"os"
+	"path/filepath"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func labEnv(k, d string) string {
+	if v := os.Getenv(k); v != "" {
+		return v
+	}
+	return d
+}
+
+func labInt(k, d string) int { n, _ := strconv.Atoi(labEnv(k, d)); return n }
+
+func labCPU() float64 {
+	var u syscall.Rusage
+	syscall.Getrusage(0, &u)
+	return float64(u.Utime.Nano()+u.Stime.Nano()) / 1e9
+}
+
+func labIO() (r, w int64) {
+	b, _ := os.ReadFile("/proc/self/io")
+	for _, l := range strings.Split(string(b), "\n") {
+		k, v, _ := strings.Cut(l, ": ")
+		n, _ := strconv.ParseInt(v, 10, 64)
+		switch k {
+		case "rchar":
+			r = n
+		case "wchar":
+			w = n
+		}
+	}
+	return
+}
+
+func labAlloc(dir string) (store, cache int64) {
+	filepath.WalkDir(dir, func(p string, e fs.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		if fi, err := e.Info(); err == nil {
+			if n := fi.Sys().(*syscall.Stat_t).Blocks * 512; strings.Contains(p, "/plan-cache") {
+				cache += n
+			} else {
+				store += n
+			}
+		}
+		return nil
+	})
+	return
+}
+
+func TestDF171Broad(t *testing.T) {
+	dir := os.Getenv("LAB_DIR")
+	if dir == "" {
+		t.Skip("LAB_DIR")
+	}
+	log.SetOutput(io.Discard)
+	base, steps, keep, restarts := labInt("LAB_BASE", "3"), labInt("LAB_STEPS", "12"), labInt("LAB_KEEP", "3"), labInt("LAB_RESTARTS", "2")
+	root := labEnv("LAB_STORE", filepath.Join(t.TempDir(), "store"))
+	out, err := os.OpenFile(labEnv("LAB_OUT", "/dev/stdout"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+	mustOK(t, err)
+	defer out.Close()
+	now := time.Now()
+	defer func(f func() time.Time) { maintNow = f }(maintNow)
+	maintNow = func() time.Time { return now }
+	ctx := context.Background()
+	var s *Store
+	var r *maintRunner
+	var q *optSched
+	open := func() {
+		s, err = openStoreWith(root, true, true, true)
+		mustOK(t, err)
+		pol := defaultServeOptimizePolicy()
+		pol.WorkBudget = 256 << 20
+		q = newOptSched(pol, 10*time.Minute, time.Hour, 0)
+		q.now = func() time.Time { return now }
+		r = &maintRunner{s: s, opt: defaultMaintOptions(), keepLast: 0, kick: make(chan struct{}, 1), done: make(chan struct{}), sched: q}
+		q.attach(s)
+	}
+	open()
+	mustOK(t, s.CreateBucket("b"))
+	type tally struct {
+		cpu float64
+		n   int
+	}
+	var whole, fam, pass, idle tally
+	var pw int
+	var wrote int64
+	settle := func() {
+		for range 60 {
+			now = now.Add(2 * time.Hour)
+			c0, p0 := labCPU(), r.passes
+			did := r.optimizeDue(ctx)
+			if did {
+				d := labCPU() - c0
+				if l := q.st.Last; l != nil && l.Whole {
+					whole.cpu, whole.n = whole.cpu+d, whole.n+1
+				} else {
+					fam.cpu, fam.n = fam.cpu+d, fam.n+1
+				}
+				if r.passes > p0 { // the reclaiming pass is in the slice's time
+					pw, wrote = pw+r.last.PacksWritten, wrote+r.last.BytesWritten
+				}
+			}
+			if !did && s.maintIdle() {
+				idle.n++
+				return
+			}
+			c0 = labCPU()
+			r.passWith(ctx, true)
+			pass.cpu, pass.n = pass.cpu+labCPU()-c0, pass.n+1
+			if r.last.Error != "" {
+				t.Logf("pass: %s", r.last.Error)
+			}
+			pw, wrote = pw+r.last.PacksWritten, wrote+r.last.BytesWritten
+			if !did && !r.last.continuation() {
+				return
+			}
+		}
+		t.Log("did not settle")
+	}
+	want := map[string][]byte{}
+	put := func(pkg, v string) (n int64) {
+		mustOK(t, filepath.WalkDir(filepath.Join(dir, pkg, v), func(p string, e fs.DirEntry, err error) error {
+			if err != nil || e.IsDir() {
+				return err
+			}
+			b, err := os.ReadFile(p)
+			mustOK(t, err)
+			k := strings.TrimPrefix(p, dir+"/")
+			_, err = s.PutObject("b", k, b, "application/octet-stream", nil)
+			want[k], n = b, n+int64(len(b))
+			return err
+		}))
+		return
+	}
+	step := func(name string, in int64, fn func()) {
+		whole, fam, pass, idle, pw, wrote = tally{}, tally{}, tally{}, tally{}, 0, 0
+		c0, t0 := labCPU(), time.Now()
+		r0, w0 := labIO()
+		fn()
+		c, wall := labCPU()-c0, time.Since(t0).Seconds()
+		r1, w1 := labIO()
+		syscall.Sync()
+		a, pc := labAlloc(root)
+		b, _ := json.Marshal(map[string]any{"arm": labEnv("LAB_ARM", "?"), "step": name, "in": in, "cpu": c, "wall": wall, "whole_cpu": whole.cpu, "whole": whole.n, "fam_cpu": fam.cpu, "fam": fam.n,
+			"pass_cpu": pass.cpu, "pass": pass.n, "packs": pw, "wrote": wrote, "store": a, "cache": pc, "rchar": r1 - r0, "wchar": w1 - w0, "objects": len(want)})
+		fmt.Fprintln(out, string(b))
+	}
+	es, _ := os.ReadDir(dir)
+	var pkgs []string
+	rels := map[string][]string{}
+	for _, e := range es {
+		vs, _ := os.ReadDir(filepath.Join(dir, e.Name()))
+		for _, v := range vs {
+			rels[e.Name()] = append(rels[e.Name()], v.Name())
+		}
+		if len(rels[e.Name()]) > base {
+			pkgs = append(pkgs, e.Name())
+		}
+	}
+	if n := labInt("LAB_PKGS", "0"); n > 0 {
+		pkgs = pkgs[:min(n, len(pkgs))]
+	}
+	var in int64
+	for i := range base {
+		for _, p := range pkgs {
+			in += put(p, rels[p][i])
+		}
+	}
+	day := func() {
+		settle()
+		now = now.Add(24 * time.Hour)
+		settle()
+	}
+	step("load", in, func() { day(); day() })
+	if f := os.Getenv("LAB_PROF"); f != "" {
+		w, err := os.Create(f)
+		mustOK(t, err)
+		mustOK(t, pprof.StartCPUProfile(w))
+		defer pprof.StopCPUProfile()
+	}
+	for i := range steps {
+		p := pkgs[i%len(pkgs)]
+		k := base + i/len(pkgs)
+		if k >= len(rels[p]) {
+			break
+		}
+		n := put(p, rels[p][k])
+		if k >= keep {
+			for key := range want {
+				if strings.HasPrefix(key, p+"/"+rels[p][k-keep]+"/") {
+					mustOK(t, s.DeleteObject("b", key))
+					delete(want, key)
+				}
+			}
+		}
+		s.sealSegments()
+		step(fmt.Sprintf("arrive-%s", p), n, day)
+	}
+	step("quiet", 0, day)
+	for i := range restarts {
+		mustOK(t, s.Close())
+		step(fmt.Sprintf("restart-%d", i), 0, func() { open(); day() })
+	}
+	keys := make([]string, 0, len(want))
+	for k := range want {
+		keys = append(keys, k)
+	}
+	slices.Sort(keys)
+	for _, k := range keys {
+		_, m, err := s.HeadObject("b", k)
+		mustOK(t, err)
+		rd, w := s.openObjectReader(m, byteRange{0, m.TotalLength - 1}), want[k]
+		for {
+			b, err := rd.next()
+			if err == io.EOF {
+				break
+			}
+			mustOK(t, err)
+			if !bytes.HasPrefix(w, b) {
+				t.Fatal("differs", k)
+			}
+			w = w[len(b):]
+		}
+		rd.close()
+		if len(w) != 0 {
+			t.Fatal("short", k)
+		}
+	}
+	s.optQ.Store(nil)
+	res, err := s.Verify(true)
+	mustOK(t, err)
+	if len(res.Issues) > 0 {
+		t.Fatalf("verify: %+v", res.Issues[0])
+	}
+	mustOK(t, s.Close())
+}
+
+// TestDF171Warm times whole-store slices over the converged store LAB_STORE (kept by a Broad run of the same binary): nothing is left to plan.
+func TestDF171Warm(t *testing.T) {
+	root := os.Getenv("LAB_STORE")
+	if root == "" {
+		t.Skip("LAB_STORE")
+	}
+	log.SetOutput(io.Discard)
+	s, err := openStoreWith(root, true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	pol := defaultServeOptimizePolicy()
+	pol.Apply, pol.lean = true, true
+	_, err = s.AuthorityOptimize(context.Background(), pol)
+	mustOK(t, err)
+	if f := os.Getenv("LAB_PROF"); f != "" {
+		w, err := os.Create(f)
+		mustOK(t, err)
+		mustOK(t, pprof.StartCPUProfile(w))
+		defer pprof.StopCPUProfile()
+	}
+	for range labInt("LAB_N", "3") {
+		c0, t0 := labCPU(), time.Now()
+		rep, err := s.AuthorityOptimize(context.Background(), pol)
+		mustOK(t, err)
+		b, _ := json.Marshal(rep.Reuse)
+		fmt.Printf("WARM %s nodes %d changes %d cpu %.2f wall %.2f candidates %.2f search %.2f %s\n", labEnv("LAB_ARM", "?"), rep.Nodes, len(rep.Changes), labCPU()-c0, time.Since(t0).Seconds(), rep.CandidateSeconds, rep.SearchSeconds, b)
+	}
+}
