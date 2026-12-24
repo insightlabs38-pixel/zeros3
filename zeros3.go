@@ -210660,6 +210660,7 @@ func imgStates(f *imgFile, depth int, open func(f *imgFile) (*imgFile, error)) (
 		}
 		back = out[len(out)-1]
 	}
+	sums, b := map[int64][32]byte{}, make([]byte, f.cs())
 	add := func(l1off, vsize int64, s *imgSnap) error {
 		st := &imgState{file: f, size: vsize, back: back}
 		h := sha256.New()
@@ -210678,20 +210679,23 @@ func imgStates(f *imgFile, depth int, open func(f *imgFile) (*imgFile, error)) (
 			if st.l1, err = f.readL1(l1off, vsize); err != nil {
 				return err
 			}
-			b := make([]byte, 8*f.per())
 			for i, o := range st.l1 {
 				if o == 0 {
 					continue
 				}
-				t, err := f.l2(o)
-				if err != nil {
-					return err
+				sum, ok := sums[o] // snapshots share most of their tables
+				if !ok {
+					t, err := f.l2(o)
+					if err != nil {
+						return err
+					}
+					for j, e := range t {
+						binary.LittleEndian.PutUint64(b[8*j:], e)
+					}
+					sum = sha256.Sum256(b)
+					sums[o] = sum
 				}
-				for j, e := range t {
-					binary.LittleEndian.PutUint64(b[8*j:], e)
-				}
-				fmt.Fprintf(h, "%d:", i)
-				h.Write(b)
+				fmt.Fprintf(h, "%d:%x ", i, sum)
 			}
 		}
 		st.id = hex.EncodeToString(h.Sum(nil)[:16])
@@ -210994,6 +210998,7 @@ func (z *imgZlib) encode(p []byte) ([]byte, bool) {
 		blockTokens       = 1<<15 - 1
 		shift, hashMask32 = 6, 1<<16 - 1
 	)
+	le := binary.LittleEndian
 	clear(z.head[:])
 	z.prev = slices.Grow(z.prev[:0], len(p))[:len(p)]
 	z.toks, z.out = z.toks[:0], z.out[:0]
@@ -211004,15 +211009,25 @@ func (z *imgZlib) encode(p []byte) ([]byte, bool) {
 		z.prev[i], z.head[h] = old, int32(i+1)
 		return int(old)
 	}
-	blockAt := 0
+	// zlib's window of 8 KiB starts at base and is filled to end: a block that starts before it can no longer be stored.
+	blockAt, base, end := 0, 0, 0
 	flush := func(to int, final bool) bool {
-		ok := z.block(p[blockAt:to], final)
+		ok := z.block(p[blockAt:to], final, blockAt >= base)
 		blockAt, z.toks = to, z.toks[:0]
 		return ok
 	}
 	i, prevLen, prevAt, pending := 0, 0, 0, false
 	mlen, mat := 2, 0
 	for i < len(p) {
+		for end-i < 262 {
+			if i-base >= 1<<12+maxDist {
+				base += 1 << 12
+			}
+			if end == len(p) {
+				break
+			}
+			end = min(len(p), base+1<<13)
+		}
 		cand := -1
 		if len(p)-i >= minMatch {
 			cand = insert(i)
@@ -211029,7 +211044,7 @@ func (z *imgZlib) encode(p []byte) ([]byte, bool) {
 			most := min(maxLen, look)
 			limit := max(i-maxDist, 0)
 			for {
-				if best < most && p[cand+best] == p[i+best] && p[cand+best-1] == p[i+best-1] && p[cand] == p[i] && p[cand+1] == p[i+1] {
+				if best < most && le.Uint16(p[cand+best-1:]) == le.Uint16(p[i+best-1:]) && le.Uint16(p[cand:]) == le.Uint16(p[i:]) {
 					n := 2
 					for n+8 <= most {
 						if x := binary.LittleEndian.Uint64(p[cand+n:]) ^ binary.LittleEndian.Uint64(p[i+n:]); x != 0 {
@@ -211093,18 +211108,33 @@ func (z *imgZlib) encode(p []byte) ([]byte, bool) {
 	return z.out, z.bw.err == nil
 }
 
+var imgLenCode = func() (t [259]uint8) {
+	for i, b := range infLenBase {
+		for n := int(b); n < len(t); n++ {
+			t[n] = uint8(i)
+		}
+	}
+	return
+}()
+
 // imgToken is a match of length n at distance d.
 func imgToken(n, d int) repDFToken {
-	li, _ := slices.BinarySearch(infLenBase[:], uint16(n)+1)
-	di, _ := slices.BinarySearch(infDistBase[:], uint16(d)+1)
-	li, di = li-1, di-1
+	li, di := int(imgLenCode[n]), d-1
+	if di >= 4 {
+		k := bits.Len(uint(di)) - 1
+		di = 2*k + di>>(k-1)&1
+	}
 	return repDFMatch(257+li, uint32(n-int(infLenBase[li])), di, uint32(d-int(infDistBase[di])))
 }
 
-// block writes the tokens as zlib's block; a stored one is not predicted, and such a cluster is kept as it is.
-func (z *imgZlib) block(plain []byte, final bool) bool {
-	kind, m, ok := repIRzlibBlock(z.toks, len(plain))
-	if !ok {
+// block writes the tokens as zlib's block.
+func (z *imgZlib) block(plain []byte, final, storable bool) bool {
+	size := len(plain)
+	if !storable {
+		size = 1 << 30
+	}
+	kind, m, ok := repIRzlibBlock(z.toks, size)
+	if !ok && (kind != repDFStored || len(z.toks) == 0) {
 		return false
 	}
 	h := uint32(kind) << 1
@@ -211112,7 +211142,10 @@ func (z *imgZlib) block(plain []byte, final bool) bool {
 		h |= 1
 	}
 	z.bw.put(h, 3)
-	b := &repDFBlock{Kind: kind, HLIT: m.HLIT, HDIST: m.HDIST, HCLEN: m.HCLEN, CLLens: m.CLLens, CLSyms: m.CLSyms, Tokens: z.toks}
+	b := &repDFBlock{Kind: kind, HLIT: m.HLIT, HDIST: m.HDIST, HCLEN: m.HCLEN, CLLens: m.CLLens, CLSyms: m.CLSyms, Tokens: z.toks, AutoPad: true}
+	if kind == repDFStored {
+		return repDFreplayStored(&z.bw, b, plain) == nil
+	}
 	if kind == repDFFixed {
 		repDFinitFixed()
 		return repDFreplayTokens(&z.bw, b, repDFfixedLitE, repDFfixedDstE) == nil
@@ -211241,13 +211274,21 @@ func (s *Store) VolumeChanges(vol string, from, gen uint64, off int64, limit int
 			out = imgAddRange(out, lo, hi-lo)
 		}
 	}
+	page := func() ([]VolumeRange, int64, error) {
+		if lo := max(min(a.root.Size, b.root.Size), off); lo < end { // of two sizes
+			out = imgUnion(out, []VolumeRange{{lo, end - lo}})
+		}
+		if limit > 0 && len(out) > limit {
+			return out[:limit], out[limit].Off, nil
+		}
+		return out, 0, nil
+	}
 	const window = 1 << 14
 	for _, c := range cand {
 		p, q := max(uint64(c.Off), uint64(off)>>geo.blockLog), min(uint64(c.Off+c.Len), geo.blocks(end))
 		for p < q {
 			if limit > 0 && len(out) > limit {
-				next = out[limit].Off
-				return out[:limit], next, nil
+				return page()
 			}
 			// To the first block that either allocates.
 			x, okx, err := a.view.next(p)
@@ -211280,16 +211321,7 @@ func (s *Store) VolumeChanges(vol string, from, gen uint64, off int64, limit int
 			p = hi
 		}
 	}
-	if a.root.Size != b.root.Size {
-		lo := max(min(a.root.Size, b.root.Size), off)
-		if lo < end {
-			out = imgUnion(out, []VolumeRange{{lo, end - lo}})
-		}
-	}
-	if limit > 0 && len(out) > limit {
-		return out[:limit], out[limit].Off, nil
-	}
-	return out, 0, nil
+	return page()
 }
 
 // volRowsDiffer calls emit for the parts of [b0, b1) that the sorted rows of a and b map differently.
