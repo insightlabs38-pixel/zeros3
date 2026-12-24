@@ -40,6 +40,14 @@ def oracle(img):
     open(p, 'w').write(h.hexdigest())
     return h.hexdigest()
 
+def fsum(p):
+    """streamed: reading a whole image into this process would raise the peak RSS that wait4 reports for every later child"""
+    h = hashlib.sha256()
+    with open(p, 'rb') as f:
+        while b := f.read(1 << 22):
+            h.update(b)
+    return h.hexdigest()
+
 def vols(bin, st):
     r = subprocess.run([bin, 'volume', 'list', '-store', st], capture_output=True, text=True, env=ENV, check=True)
     return [v['volume'] for v in json.loads(r.stdout)]
@@ -109,7 +117,7 @@ def arm(name, rnd, settle):
         for i, img in enumerate(IMGS):
             out = os.path.join(WORK, 'rebuilt.img')
             r = timed([bin, 'volume', 'export', '-store', st, '-bucket', 'rcp', '-key', f'{i}.zqr', '-out', out, vol], env=ENV)
-            ok = r['rc'] == 0 and hashlib.sha256(open(out, 'rb').read()).hexdigest() == hashlib.sha256(open(img, 'rb').read()).hexdigest()
+            ok = r['rc'] == 0 and fsum(out) == fsum(img)
             emit(dict(arm=name, round=rnd, step=i, what='rebuild', wall=r['wall'], cpu=r['cpu'], rss_mb=r['rss_mb'], exact=ok, err=r['err'][-300:]))
             if os.path.exists(out): os.remove(out)
     if settle:

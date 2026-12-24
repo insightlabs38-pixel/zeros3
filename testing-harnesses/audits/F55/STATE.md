@@ -13,14 +13,15 @@ audit/f54-mixed-field-numerical (F54 active, claimed 2026-12-24T12:14:56Z). Clos
 F53_COMPLETE 3e4982428, F52_COMPLETE 7b0be7666, F51_COMPLETE 7aeabee10, each with author and committer
 insightlabs38-pixel, no trailers, lease released.
 
-## Checkpoint (2026-12-24T14:15Z)
-- Candidate: local branch f55-capture (worktree /home/user/f55cand) = patches/0001 (in-place QCOW2/raw image import, -into,
-  writer skips extents it already maps) and 0002 (image recipes: exact QCOW2 rebuild via a zlib deflate_slow emulation).
-  F55 tests, golden zlib vectors, race (F55 tests), 294k fuzz runs and DF140/148/149/151Group/160/163 neighbours pass.
-- Dev data (not in the repo): Ubuntu 24.04 minimal cloud images 20261105/20261124/20261203/20261211 from
-  cloud-images.ubuntu.com (sha256 as published); app-state history built by code/e2_appstate.py on the first one (seed 1).
-- Not yet: dev measurement (code/e1_releases.py, E2 driver), FROZEN.md, held-out run, README, IDEAS.
+## What exists (2026-12-24T16:30Z)
+- README.md (verdict, results, claims), FROZEN.md (plan and claims, pushed 88a2e40f6 before any held-out run), IDEAS.md.
+- patches/0001 (in-place QCOW2/raw import, `-into`, writer skips extents it already maps) and 0002 (image recipes: exact
+  QCOW2 rebuild). Replay: on d1a28c22c, `git am patches/*.patch`; zeros3.go blob 3231432d0623e12447420c82cce5bbae2469ace0.
+  The measured binaries were built from blob 177780815d (same code, one gofmt line split); raw/tests.txt has every check.
+- code/ (harness, Python oracles, lab tests as .txt), raw/dev and raw/ho (JSONL rows, summaries, manifests, image hashes).
+- Not in the repo: the downloaded images (hashes in raw/*/images*.sha256) and the app histories (rebuilt by
+  code/e2_appstate.py from the manifests). Integration needs rgProducerSource and the source map regenerated
+  (raw/derived-data.diff) and the DF gates, which this audit did not run.
 
 ## Remaining obligations
-Everything in the F55 prompt: read DF140/F46, DF148-151/160, DF106/109/110/119/121/138, Atlas C/G2/E2/R4/R7, QCOW2/VHD/VMDK
-and QEMU/RBD methods; image-history fixtures; native capture/reuse prototypes; dev and held-out measurement; patches; report.
+None for F55. The next audit is not started from here.

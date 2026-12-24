@@ -1,4 +1,4 @@
-From b54ae994127462b253e86f74c404c5633241a641 Mon Sep 17 00:00:00 2001
+From 70f093a76826d640ee870066f5b2a8320305bcf4 Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 24 Dec 2026 14:13:17 +0000
 Subject: [PATCH 2/2] Rebuild imported QCOW2 files byte for byte from volume
@@ -13,9 +13,9 @@ SHA-256 is the recorded one.
 ---
  docs/OPERATIONS.md           |   8 +
  testdata/f55_zlib_golden.txt |  12 +
- zeros3.go                    | 717 ++++++++++++++++++++++++++++++++++-
+ zeros3.go                    | 745 ++++++++++++++++++++++++++++++++++-
  zeros3_f55_test.go           | 222 +++++++++++
- 4 files changed, 953 insertions(+), 6 deletions(-)
+ 4 files changed, 968 insertions(+), 19 deletions(-)
  create mode 100644 testdata/f55_zlib_golden.txt
 
 diff --git a/docs/OPERATIONS.md b/docs/OPERATIONS.md
@@ -56,10 +56,10 @@ index 000000000..7fd25244f
 +mixed 65536 11 21148 d1da9191b8e54b925a7bd297c45c0de1024525b2f3aedfc1d310f94b4e2e54b0 c955033b72a58088
 +random 70000 12 70089 f274339ddc101aa464e9b86b3d1b27a3a58a417ad706e0571a1a968c57bd60a2 d249c1534f090ec6
 diff --git a/zeros3.go b/zeros3.go
-index f4ebfc55c..177780815 100644
+index f4ebfc55c..3231432d0 100644
 --- a/zeros3.go
 +++ b/zeros3.go
-@@ -185356,6 +185356,9 @@ type VolumeImageOptions struct {
+@@ -185356,23 +185356,27 @@ type VolumeImageOptions struct {
  	Into     string         // an existing volume whose next generation the image becomes
  	Expect   uint64         // with Into: refuse unless the head is this generation (required for an overlay)
  	Geometry VolumeGeometry // of a new volume
@@ -69,10 +69,33 @@ index f4ebfc55c..177780815 100644
  }
  
  // VolumeImageResult reports an image import. Byte counts are of the virtual disk.
-@@ -185373,6 +185376,7 @@ type VolumeImageResult struct {
- 	Kept       int64             `json:"kept_bytes,omitempty"`  // an overlay's unallocated clusters
- 	Snapshots  int               `json:"internal_snapshots,omitempty"`
- 	Commit     VolumeCommitStats `json:"commit"`
+ type VolumeImageResult struct {
+-	Root       *VolumeRoot       `json:"root"`
+-	Format     string            `json:"format"`
+-	Parent     uint64            `json:"parent_generation,omitempty"` // with Into: the head the image was laid over
+-	Unchanged  bool              `json:"unchanged,omitempty"`         // with Into: nothing differed, so no generation was added
+-	Overlay    bool              `json:"overlay,omitempty"`           // unallocated clusters kept the parent's bytes
+-	FileBytes  int64             `json:"file_bytes"`
+-	FileSHA256 string            `json:"file_sha256,omitempty"` // of a QCOW2 file as it was read
+-	Data       int64             `json:"data_bytes"`            // read from the file
+-	Zero       int64             `json:"zero_bytes"`            // zero clusters
+-	Hole       int64             `json:"hole_bytes"`            // holes and unallocated clusters
+-	Kept       int64             `json:"kept_bytes,omitempty"`  // an overlay's unallocated clusters
+-	Snapshots  int               `json:"internal_snapshots,omitempty"`
+-	Commit     VolumeCommitStats `json:"commit"`
++	Root       *VolumeRoot        `json:"root"`
++	Format     string             `json:"format"`
++	Parent     uint64             `json:"parent_generation,omitempty"` // with Into: the head the image was laid over
++	Unchanged  bool               `json:"unchanged,omitempty"`         // with Into: nothing differed, so no generation was added
++	Overlay    bool               `json:"overlay,omitempty"`           // unallocated clusters kept the parent's bytes
++	FileBytes  int64              `json:"file_bytes"`
++	FileSHA256 string             `json:"file_sha256,omitempty"` // of a QCOW2 file as it was read
++	Data       int64              `json:"data_bytes"`            // read from the file
++	Zero       int64              `json:"zero_bytes"`            // zero clusters
++	Hole       int64              `json:"hole_bytes"`            // holes and unallocated clusters
++	Kept       int64              `json:"kept_bytes,omitempty"`  // an overlay's unallocated clusters
++	Snapshots  int                `json:"internal_snapshots,omitempty"`
++	Commit     VolumeCommitStats  `json:"commit"`
 +	Recipe     *VolumeImageRecipe `json:"recipe,omitempty"`
  }
  
@@ -194,7 +217,7 @@ index f4ebfc55c..177780815 100644
  }
  
  // inflate decodes one compressed cluster into dst, which it must fill exactly.
-@@ -185819,6 +185879,635 @@ func (q *volQcow2) inflate(st *volQInflater, dst []byte) error {
+@@ -185819,6 +185879,637 @@ func (q *volQcow2) inflate(st *volQInflater, dst []byte) error {
  	return nil
  }
  
@@ -237,21 +260,21 @@ index f4ebfc55c..177780815 100644
 +// bytes that slides have moved the window by, so that a slide changes base instead of every entry: an entry is
 +// zlib's NIL where it is not above base.
 +type zlibDeflater struct {
-+	p                                 zlibParams
-+	wsize, wmask, windowSize          int
-+	window                            []byte
-+	prev, head                        []int64
-+	base                              int64
-+	hashMask, hashShift, insH         int
-+	strstart, lookahead, blockStart   int
-+	insert, matchStart, matchLength   int
-+	prevLength, prevMatch, highWater  int
-+	matchAvailable                    bool
-+	in                                []byte
-+	toks                              []repDFToken
-+	litBufsize                        int
-+	w                                 *repDFStreamWriter
-+	err                               error
++	p                                zlibParams
++	wsize, wmask, windowSize         int
++	window                           []byte
++	prev, head                       []int64
++	base                             int64
++	hashMask, hashShift, insH        int
++	strstart, lookahead, blockStart  int
++	insert, matchStart, matchLength  int
++	prevLength, prevMatch, highWater int
++	matchAvailable                   bool
++	in                               []byte
++	toks                             []repDFToken
++	litBufsize                       int
++	w                                *repDFStreamWriter
++	err                              error
 +}
 +
 +func newZlibDeflater(p zlibParams) *zlibDeflater {
@@ -500,13 +523,13 @@ index f4ebfc55c..177780815 100644
 +
 +// VolumeImageRecipe reports the recipe an import stored.
 +type VolumeImageRecipe struct {
-+	Bucket        string `json:"bucket"`
-+	Key           string `json:"key"`
-+	Bytes         int64  `json:"bytes"`          // of the recipe object
-+	Rebuilt       int64  `json:"rebuilt_bytes"`  // of the file, made again from the volume
-+	Literal       int64  `json:"literal_bytes"`  // kept in the recipe as they are
-+	Clusters      int    `json:"clusters"`       // data and compressed clusters made again
-+	KeptClusters  int    `json:"kept_clusters"`  // compressed clusters the emulation did not reproduce
++	Bucket       string `json:"bucket"`
++	Key          string `json:"key"`
++	Bytes        int64  `json:"bytes"`         // of the recipe object
++	Rebuilt      int64  `json:"rebuilt_bytes"` // of the file, made again from the volume
++	Literal      int64  `json:"literal_bytes"` // kept in the recipe as they are
++	Clusters     int    `json:"clusters"`      // data and compressed clusters made again
++	KeptClusters int    `json:"kept_clusters"` // compressed clusters the emulation did not reproduce
 +}
 +
 +// emulate reports how many bytes of host are zlib's stream for the cluster dst, or -1 when they are not.
@@ -610,7 +633,9 @@ index f4ebfc55c..177780815 100644
 +	if err != nil {
 +		return nil, err
 +	}
-+	bad := func(what string) error { return fmt.Errorf("%w: image recipe %s/%s: %s", errVolumeImage, bucket, key, what) }
++	bad := func(what string) error {
++		return fmt.Errorf("%w: image recipe %s/%s: %s", errVolumeImage, bucket, key, what)
++	}
 +	if len(rec) < len(volRecipeMagic) || string(rec[:len(volRecipeMagic)]) != volRecipeMagic {
 +		return nil, bad("not a recipe")
 +	}
@@ -830,7 +855,7 @@ index f4ebfc55c..177780815 100644
  // volZeroChunk is the digest of a longest chunk of zeros, which is what a long hole of an image becomes in an object.
  var volZeroChunk = sync.OnceValue(func() [32]byte { return sha256.Sum256(make([]byte, cdcMaxChunkSize)) })
  
-@@ -186454,10 +187143,11 @@ Sparse volumes with immutable generations, on an offline store (-store DIR) or t
+@@ -186454,10 +187145,11 @@ Sparse volumes with immutable generations, on an offline store (-store DIR) or t
  (-endpoint URL; not import, digest and bundle-import). Volumes are not S3 objects.
    create -size N[KMGT] [-block 4096] [-fanout 64]     new empty volume
    import [-size N] [-block N] FILE|-                   new volume from a raw image (holes are kept)
@@ -844,7 +869,7 @@ index f4ebfc55c..177780815 100644
    import-object -bucket B -key K                       new volume that shares the chunks of an object
    list | show [-gen N] VOLUME | generations VOLUME
    read -offset N -length N [-gen N] VOLUME             bytes to stdout
-@@ -186472,6 +187162,7 @@ Sparse volumes with immutable generations, on an offline store (-store DIR) or t
+@@ -186472,6 +187164,7 @@ Sparse volumes with immutable generations, on an offline store (-store DIR) or t
    delete [-gen N] VOLUME | retain -keep N VOLUME       old generations; without -gen the whole volume
    compact [-min-live 50] VOLUME                        new generation without extents it maps less of (percent)
    export [-gen N] {-out FILE | -tar FILE|-} VOLUME     sparse raw image, or a tar stream with it as one sparse member
@@ -852,7 +877,7 @@ index f4ebfc55c..177780815 100644
    export-object [-gen N] -bucket B -key K VOLUME       ordinary S3 object version with its own SHA-256 and ETag
    bundle-export [-gen N] [-base GEN] -out FILE VOLUME  portable generation, full or against a base
    bundle-import [-as-new] FILE`
-@@ -186613,7 +187304,11 @@ func (s *Store) volumeCommand(cmd, arg string, a volArgs) error {
+@@ -186613,7 +187306,11 @@ func (s *Store) volumeCommand(cmd, arg string, a volArgs) error {
  			if arg == "-" {
  				return errors.New("import: -format and -into read a file, not stdin")
  			}
@@ -865,7 +890,7 @@ index f4ebfc55c..177780815 100644
  			if err == nil {
  				volPrint(res)
  			}
-@@ -186722,6 +187417,16 @@ func (s *Store) volumeCommand(cmd, arg string, a volArgs) error {
+@@ -186722,6 +187419,16 @@ func (s *Store) volumeCommand(cmd, arg string, a volArgs) error {
  		}
  		return err
  	case "export":
@@ -883,7 +908,7 @@ index f4ebfc55c..177780815 100644
  			return writeStream(a.tar, func(w io.Writer) error { return s.volumeTarNamed(arg, a.gen, w) })
  		}
 diff --git a/zeros3_f55_test.go b/zeros3_f55_test.go
-index 1c7c181d5..264c0be02 100644
+index 9fd8f805a..8d9df1308 100644
 --- a/zeros3_f55_test.go
 +++ b/zeros3_f55_test.go
 @@ -7,6 +7,8 @@ import (
@@ -895,7 +920,7 @@ index 1c7c181d5..264c0be02 100644
  	"math/rand/v2"
  	"os"
  	"path/filepath"
-@@ -411,3 +413,223 @@ func FuzzF55Qcow2(f *testing.F) {
+@@ -424,3 +426,223 @@ func FuzzF55Qcow2(f *testing.F) {
  		}
  	})
  }
@@ -1119,6 +1144,3 @@ index 1c7c181d5..264c0be02 100644
 +}
 +
 +func f55Exists(p string) bool { _, err := os.Stat(p); return err == nil }
--- 
-2.43.0
-

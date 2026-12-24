@@ -1,0 +1,53 @@
+F55 focused tests. Replay worktree: git am patches/0001 then 0002 on research/next d1a28c22c (no conflicts; author and committer
+insightlabs38-pixel, no trailers). zeros3.go blobs: 0001 f4ebfc55cbaab0f0b095ddd0d333be7c9520383b, 0001+0002 3231432d0623e12447420c82cce5bbae2469ace0.
+Measured binaries were built from b54ae9941 (blob 177780815d), which differs from 0002's tree by gofmt whitespace only (raw/binaries.sha256).
+go1.27.5 linux/amd64, 4 vCPU. go vet . and gofmt -l: clean after each patch.
+
+1. 0001 alone: TestF55Image(Import|Refusals), FuzzF55Qcow2 seeds, TestDF140VolumeDifferential, TestDF148ExtentsDifferential, TestDF148ImportObject, TestDF149*:
+   --- PASS: TestDF140VolumeDifferential (4.60s)
+   --- PASS: TestDF148ExtentsDifferential (5.01s)
+   --- PASS: TestDF148ImportObject (0.26s)
+   --- PASS: TestDF149SessionDifferential (1.92s)
+   --- PASS: TestDF149ConcurrentSession (0.87s)
+   --- PASS: TestDF149HelperProcess (0.00s)
+   --- PASS: TestDF149CrashCuts (0.00s)
+   --- PASS: TestDF149LogDamage (0.18s)
+   --- PASS: TestDF149TailRules (0.11s)
+   --- PASS: TestDF149GenerationsAndMaintenance (0.39s)
+   --- PASS: TestDF149FailedSession (0.04s)
+   --- PASS: TestDF149API (0.57s)
+   --- PASS: TestDF149HandleLifecycle (2.65s)
+   --- PASS: TestDF149CLI (1.61s)
+   --- PASS: TestF55ImageImport (1.57s)
+   --- PASS: TestF55ImageRefusals (0.03s)
+   --- PASS: FuzzF55Qcow2 (0.02s)
+   PASS
+   real	0m23.622s
+   (a first run failed TestDF149API/HandleLifecycle with 507 InsufficientStorage: the host disk was full of measurement stores; rerun after cleanup)
+
+2. 0001+0002, normal mode: ^(TestF55.*|FuzzF55Qcow2|TestDF140.*|TestDF148.*|TestDF149.*|TestDF151Group.*|TestDF160.*|TestDF163.*)$
+   PASS
+   real	1m36.161s
+   59 PASS, 0 SKIP: TestDF140VolumeDifferential TestDF140TreeCanonical TestDF140RunFitsAChunk TestDF140ShrinkExpandReadsZeros TestDF140VolumeLifetimeRules TestDF140VolumeCrashCuts TestDF140DamageFailsClosed TestDF140FeatureFence TestDF140ImportExport TestDF140VolumeBundle TestDF140GraphFollowsVolumes TestDF140ReclaimIsExact TestDF140OnlineMaintenance TestDF140ManagedBackupCarriesVolumes TestDF140RepairVolumeFromPeer TestDF140UnderOptimizer TestDF140SnapshotViewExport TestDF140CLI TestDF148ExtentsDifferential TestDF148ReadsFirstFormat TestDF148WriteOverDamage TestDF148GraphAndDamage TestDF148ImportObject TestDF148Compact TestDF149SessionDifferential TestDF149ConcurrentSession TestDF149HelperProcess TestDF149CrashCuts TestDF149LogDamage TestDF149TailRules TestDF149GenerationsAndMaintenance TestDF149FailedSession TestDF149API TestDF149HandleLifecycle TestDF149CLI TestDF151GroupLifecycle TestDF160Handshake TestDF160Requests TestDF160Pipeline TestDF160Sharing TestDF160FailedSession TestDF160CrashRecovery TestDF160Remote TestDF160RemoteLostAnswer TestDF160SocketAndShutdown TestDF160Descriptors TestDF163GroupLifecycle TestDF163ComposeDifferential TestDF163ComposeRequests TestDF163ComposeTar TestDF163ComposeUnderChange TestDF163Transfer TestDF163TransferRefusals TestDF163CompressedStream TestF55ImageImport TestF55ImageRefusals TestF55ZlibGolden TestF55ImageRecipe FuzzF55Qcow2 
+
+3. Same selection with ZEROS3_G1_RETIRE_ALL=1 (retire-all storage mode):
+   PASS
+   real	1m18.514s
+   59 PASS, 0 SKIP
+
+4. go test -race, TestF55Image(Import|Refusals|Recipe) (the parallel cluster workers): PASS (13.2 s, 0.1 s, 4.3 s), no race reported.
+5. FuzzF55Qcow2, 90 s: 294,093 executions, PASS (no new failing input).
+6. TestF55ZlibGolden: 12 vectors compressed by the system zlib 1.3 (code/zlib_golden.py) reproduced bit for bit, among them stored,
+   multi-block (200 KB) and slid-window inputs. On real files: the lab check (code/zeros3_f55lab_test.go.txt) reproduced all 32,237
+   compressed clusters of the 4 dev images; the imports' recipes referenced 35,751 / 56,552 / 27,759 clusters (dev / H1 / H2, round 1)
+   and kept none as literal, and all 8 / 12 / 9 rebuilds had the published SHA-256 (raw/dev/e1.jsonl, raw/ho/e1-h1.jsonl, e1-h2.jsonl).
+7. TestDF45ProducerIdentity fails on 0001+0002 until rgProducerSource is regenerated; in a copy ZEROS3_PRODUCER_UPDATE=1 changed that
+   constant only and it passes; srcmap.py moved 9 Source map lines and toc_check then passes (both in raw/derived-data.diff).
+8. Added after the runs above: TestF55ImageZstd (in 0001) imports testdata/f55_zstd.qcow2, made by qemu-img 8.2.2
+   `convert -c -O qcow2 -o cluster_size=4096,compression_type=zstd` of a 1 MiB test raw, and checks its SHA-256 against
+   qemu-img's raw. Separately a zstd conversion of the H2 first image imported with the raw's SHA-256 (2b0f18c3...).
+   Final replay (2026-12-24T16:25Z): `git am patches/*.patch` on d1a28c22c gives zeros3.go blob 3231432d0623 (unchanged
+   by the test), gofmt and go vet clean; selection of item 2: 60 PASS, 0 FAIL, 0 SKIP, real 1m32.1s.
+   Measured binaries (raw/binaries.sha256) were built from engine blob 177780815d, which differs from 3231432d only by a
+   gofmt line split; the test file differs by gofmt and TestF55ImageZstd.
+Not run: either DF gate, broad race, qualify (out of scope for an audit).

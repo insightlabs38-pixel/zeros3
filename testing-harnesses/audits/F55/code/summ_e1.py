@@ -4,7 +4,7 @@ import json, statistics, sys
 rows = [json.loads(l) for l in open(sys.argv[1])]
 arms = {}
 for r in rows:
-    if 'what' in r or 'step' not in r: continue
+    if 'what' in r or 'step' not in r or 'round' not in r: continue
     a = arms.setdefault(r['arm'], {})
     a.setdefault(r['round'], []).append(r)
 print('| arm | rounds | first: wall s / CPU s / MB written | later (sum): wall s / CPU s / MB written | MB added (unsettled) | settled MB | exact |')
@@ -26,3 +26,7 @@ for r in rows:
         print('recipe', r['step'], r['recipe']['bytes'], r['recipe']['literal_bytes'], r['recipe']['kept_clusters'], r['image_bytes'])
 for r in rows:
     if r.get('what') == 'settle': print('settle', r['arm'], r['wall'], r['cpu'], r['store_bytes'])
+obj = [r for r in rows if r.get('arm') == 'objects' and 'step' in r]
+if obj:
+    print('objects: MB added per image', [round(r['added'] / 1e6, 1) for r in obj], 'wall', [r['wall'] for r in obj],
+          'server CPU', [r['server_cpu'] for r in obj])
