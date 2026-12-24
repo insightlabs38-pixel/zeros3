@@ -1,0 +1,7 @@
+Pin a09ef74d and this engine, real servers (scratch script, 2026-12-24):
+- tree of 2 generations (grpcio wheels) and a 128 MiB volume with 5.7 MB of data moved with `transfer`: tree generation 1: 214 chunks, 13912611 bytes;
+  generation 2 against it: 169 chunks, 13335687; volume: 149 chunks, 5678420 bytes.
+- `compose` at the destination from the tree (tar), the volume (a range) and the new tar: SHA-256 equal to that of the same bytes put together with coreutils.
+- the pin's binary on that store: `verify -deep` OK, tree export equal to the wheel's directory, volume digest equal to the image's sha256sum.
+- `transfer` to and `compose` at the pin's server: refused before anything is sent ("both servers must offer the transfer of a tree; move it as a bundle",
+  "the server does not compose objects").

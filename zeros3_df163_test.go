@@ -192,6 +192,16 @@ func TestDF163ComposeDifferential(t *testing.T) {
 	if reused == 0 {
 		t.Fatal("no chunk was taken from a source")
 	}
+	// Content without cuts has chunks of the greatest length. One that begins like a source's and ends elsewhere has
+	// that chunk's place and length, but not its bytes.
+	same := bytes.Repeat([]byte{'a'}, 1<<20)
+	_, err := s.PutObject("b", "same", same, "", nil)
+	mustOK(t, err)
+	zero, part := 0, int64(300<<10)
+	other := bytes.Repeat([]byte{'b'}, 1<<20)
+	_, err = s.Compose(ctx, ComposeRequest{Bucket: "b", Key: "part", Sources: []ComposeSource{{Bucket: "b", Key: "same"}}, Ranges: []ComposeRange{{Source: &zero, Length: &part}, {Data: other}}})
+	mustOK(t, err)
+	df163AsPut(t, s, "part", append(same[:part:part], other...))
 	// Without ranges: every source whole, in order.
 	res, err := s.Compose(ctx, ComposeRequest{Bucket: "b", Key: "all", Sources: x.src})
 	mustOK(t, err)

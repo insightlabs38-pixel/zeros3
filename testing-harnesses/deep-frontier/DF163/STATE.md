@@ -5,4 +5,6 @@
 - Baseline pin: research/next a09ef74d6b356fcd7e999af3d781603c6b284339 (DF156_COMPLETE DF157_COMPLETE DF158_COMPLETE DF159_COMPLETE
   DF156_DF157_DF158_DF159_INTEGRATED, all leases released), engine blob 6e979bc3fb2b6cc7b3405e43341d73991972dd74.
 - Predecessor slot DF159: COMPLETE, released, published at the pin. No recovery was needed.
-- Next: trace range composition and the archive of DF158, find where composing saves a transfer, then build.
+- Own part done: compose and root transfer (section 16zb here, to be renumbered: DF162 uses 16zb), tests, held-out runs, docs, README.
+- Next: wait for DF160, DF161, DF162 READY with released leases; merge; reconcile (woven extents of DF162 in compose, roots of version 2 in transfer, volumes
+  under an NBD writer and trees under a mount as sources); one group fixture; costs of new tests; gates once each; publish.
