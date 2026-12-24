@@ -823,7 +823,7 @@ func cdcScan(p []byte, hash, mask uint64) (int, uint64) {
 // costs work, not correctness).
 //
 // Formats without such a chain (HDF5, Zarr shards) say where their pieces are
-// only in an index. Who knows it can declare the cuts (ComposeRequest.Cuts).
+// only in an index. Who knows it can declare the cuts (ComposeRequest.CutAtRanges).
 // =============================================================================
 
 const (

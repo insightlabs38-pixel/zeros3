@@ -1,0 +1,37 @@
+# Focused tests of engine blob 7c6c3013. No validate.sh gate was run (assignment).
+native-routes: rc=0 38 s, pass 80, skip 0, fail 0
+native-families: rc=0 56 s, pass 59, skip 3, fail 0
+retire-all: rc=0 77 s, pass 65, skip 2, fail 0
+native-routes:   ^(TestCDC|TestMultipart|TestUploadPartCopy|TestStreamingMultipart|TestSync_CDCEquivalence|TestFB13FrozenCDC|TestFB10Multipart|TestDirectPack|TestP1A)
+native-families: ^(TestDF78|TestDF143|TestDF163|TestDF59|TestDF113|TestDF172)
+retire-all (ZEROS3_G1_RETIRE_ALL=1): ^(TestDF172|TestDF78|TestDF163|TestDF143Append|TestMultipart|TestSync_CDC)
+race: ^(TestDF172CutsAgree|TestDF172Parts|TestDF172Views|TestDF78Prefix|TestDF78PrefixRaces): ok, 87 s
+fuzz: FuzzDF172Cuts 45 s, 2.3 M runs; FuzzDF172Columns 45 s, 1.2 M runs, and 30 s, 2.1 M runs with the page index fixture: no finding
+An earlier native run failed TestDF163GroupLifecycle: a TMPDIR too long for a socket's path. It passes with the default one.
+## Times, native
+--- PASS: TestDF172CutsAgree (4.58s)
+--- PASS: TestDF172PartsGuessWrong (0.93s)
+--- PASS: TestDF172PartsKept (0.35s)
+--- PASS: TestDF172ComposeCuts (0.25s)
+--- PASS: TestDF172ComposeVersions (0.02s)
+--- PASS: TestDF172HeadOfLarge (0.15s)
+--- PASS: TestDF172CutsOff (0.02s)
+--- PASS: TestDF172CutsBounded (0.36s)
+--- PASS: TestDF172Columns (0.01s)
+--- PASS: TestDF172ColumnsRefused (0.00s)
+--- PASS: TestDF172Views (0.11s)
+## Times, retire-all
+--- PASS: TestDF172CutsAgree (10.70s)
+--- PASS: TestDF172PartsGuessWrong (3.73s)
+--- PASS: TestDF172PartsKept (0.33s)
+--- PASS: TestDF172ComposeCuts (2.00s)
+--- PASS: TestDF172ComposeVersions (0.02s)
+--- PASS: TestDF172HeadOfLarge (0.14s)
+--- PASS: TestDF172CutsOff (0.02s)
+--- PASS: TestDF172CutsBounded (1.45s)
+--- PASS: TestDF172Columns (0.02s)
+--- PASS: TestDF172ColumnsRefused (0.00s)
+--- PASS: TestDF172Views (0.48s)
+## Planted defects (code/defects.sh), each found by
+a part's format cut taken for a content-defined one: CutsAgree | the walk not fed in the background pass: CutsAgree | a part's cuts not noted: CutsAgree
+offset index not moved: Columns | chunk ends of the source ignored: Views | source not pinned: Views

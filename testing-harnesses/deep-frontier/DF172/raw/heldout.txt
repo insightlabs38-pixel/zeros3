@@ -1,0 +1,44 @@
+# Held-out runs of the frozen engine (fcae43e9, blob 7c6c3013) against the pin 11517b73. new: MB per version of the series v1 v2 v3 v4 v5 v7
+84f3a121667157efcbf012c3566a6065df6f8e0312c678cb2f29cd72cc9c0f10  ho/a/green_tripdata_2025-01.parquet
+9af277e4c0d3f9deb30644da822981e1e7df6af58313170fd3aa8a474485488a  ho/a/yellow_tripdata_2025-01.parquet
+5032146118ef7f718f0aef4f0e697198e41e64495a3e9ca8226e07ffdd663488  ho/c/nz.parquet
+4d23b3dbffab203f3b9fab21312d532e2156a8af58f53e259da48bbc13aedeae  ho/d/his.nc
+## A: views (code/viewcost.py)
+{"arm": "pin", "f": "green_tripdata_2025-01.parquet", "src": 1178451, "src_chunks": 18, "views": 23, "view_bytes": 3140208, "new": 1743367, "cpu": 0.05, "wall": 0.11, "verify": 0}
+{"arm": "cand", "f": "green_tripdata_2025-01.parquet", "src": 1178451, "src_chunks": 54, "views": 23, "view_bytes": 3173784, "new": 69032, "cpu": 0.06, "wall": 0.35, "verify": 0}
+{"arm": "pin", "f": "yellow_tripdata_2025-01.parquet", "src": 59158238, "src_chunks": 876, "views": 22, "view_bytes": 149389951, "new": 13333314, "cpu": 0.68, "wall": 0.52, "verify": 0}
+{"arm": "cand", "f": "yellow_tripdata_2025-01.parquet", "src": 59158238, "src_chunks": 1028, "views": 22, "view_bytes": 149420383, "new": 63358, "cpu": 0.67, "wall": 0.64, "verify": 0}
+## A: exactness by four readers (code/proj.py; wall of a cand view includes starting the command)
+{"arm": "cand", "files": 1 (green), "projections": 24, "page_index_queries": 22, "view_mb": 3.2, "new_bytes": 74664, "make_ms": 16.0, "verify": 0}
+{"arm": "cand", "files": 1 (yellow), "projections": 23, "page_index_queries": 22, "view_mb": 81.6, "new_bytes": 57975, "make_ms": 19.7, "verify": 0}
+## B: rewrites (code/ingest.py; tag: set, part MiB, uploads at once, arm, port)
+b-duck-0-1-cand-9902             v0 new 71.01 8.02 0.99 2.75 29.13 32.95 | chunks 2990 cpu 1.91 wall 1.08 rss 45 du 145.4
+b-duck-0-1-cand-9910             v0 new 71.01 8.02 0.99 2.75 29.13 32.95 | chunks 2990 cpu 1.86 wall 1.13 rss 46 du 145.4
+b-duck-0-1-pin-9901              v0 new 71.01 11.11 6.54 30.26 29.19 32.25 | chunks 2396 cpu 1.93 wall 1.08 rss 44 du 180.8
+b-duck-0-1-pin-9909              v0 new 71.01 11.11 6.54 30.26 29.19 32.25 | chunks 2396 cpu 1.89 wall 1.05 rss 43 du 180.8
+b-duck-8-4-cand-9904             v0 new 71.01 8.02 0.99 2.75 29.13 32.95 | chunks 2990 cpu 3.28 wall 1.43 rss 61 du 153.4
+b-duck-8-4-cand-9912             v0 new 71.01 8.02 0.99 2.75 29.13 32.95 | chunks 2990 cpu 3.23 wall 1.36 rss 54 du 153.4
+b-duck-8-4-pin-9903              v0 new 71.01 11.11 6.54 30.26 29.19 32.25 | chunks 2396 cpu 3.14 wall 1.32 rss 57 du 187.0
+b-duck-8-4-pin-9911              v0 new 71.01 11.11 6.54 30.26 29.19 32.25 | chunks 2396 cpu 3.15 wall 1.31 rss 59 du 187.0
+b-polars-0-1-cand-9906           v0 new 70.15 6.64 0.03 0.30 0.03 0.03 | chunks 1613 cpu 1.86 wall 1.07 rss 44 du 79.7
+b-polars-0-1-cand-9914           v0 new 70.15 6.64 0.03 0.30 0.03 0.03 | chunks 1613 cpu 1.85 wall 1.06 rss 44 du 79.7
+b-polars-0-1-pin-9905            v0 new 70.15 10.71 5.03 6.01 4.79 4.08 | chunks 1429 cpu 1.79 wall 1.01 rss 44 du 101.2
+b-polars-0-1-pin-9913            v0 new 70.15 10.71 5.03 6.01 4.79 4.08 | chunks 1429 cpu 1.84 wall 1.04 rss 44 du 101.2
+b-polars-8-4-cand-9908           v0 new 70.15 6.64 0.03 0.30 0.03 0.03 | chunks 1613 cpu 3.12 wall 1.29 rss 52 du 90.0
+b-polars-8-4-cand-9916           v0 new 70.15 6.64 0.03 0.30 0.03 0.03 | chunks 1613 cpu 3.14 wall 1.32 rss 55 du 90.0
+b-polars-8-4-pin-9907            v0 new 70.15 10.71 5.03 6.01 4.79 4.08 | chunks 1429 cpu 3.04 wall 1.25 rss 61 du 108.0
+b-polars-8-4-pin-9915            v0 new 70.15 10.71 5.03 6.01 4.79 4.08 | chunks 1429 cpu 3.03 wall 1.26 rss 55 du 108.0
+The append step of B was not made: the 2025 file has a column more than the file to append.
+## C: GeoParquet (code/geo.py)
+building_id: view 13879800, new 5965, 0.04 s | building_id,name,geometry of row group 0: view 426554791, new 10278, 0.68 s, geopandas reads 3320498 geometries, EPSG 2193
+all but geometry: view 17542431, new 7841, 0.04 s | verify 0
+## D: NetCDF4 (code/arrays.py)
+{"arm": "cand", "file": "his.nc", "bytes": 14786448, "catalog_s": 0.09, "catalog_bytes": 11446, "put": [14786448, 194], "align_s": 0.09, "aligned": [14652736, 207], "align_new": 1777782, "view_s": 0.08, "objects": 68, "view_new": 8115, "view_bytes": 14683283, "view": [14659140, 246], "ts_first_ms": 32.3, "ts_cpu_ms": 4.7, "equal": true, "zarr_equal": true, "verify": 0}
+{"arm": "pin", "file": "his.nc", "bytes": 14786448, "catalog_s": 0.1, "catalog_bytes": 11446, "put": [14786448, 194], "view_s": 0.24, "view": [16325642, 258], "ts_first_ms": 28.2, "ts_cpu_ms": 3.4, "equal": true, "zarr_equal": true, "verify": 0}
+## Reads of A's yellow file by pyarrow over S3 (code/reads.py): server CPU ms / client wall ms, medians of 12
+footer  pin 1.0/2.2 pin2 1.0/2.1 cand 1.0/2.1 | cpu new/pin 1.02 A/A 0.95
+flag    pin 2.7/33.8 pin2 2.7/32.2 cand 2.6/33.8 | cpu new/pin 0.95 A/A 0.98
+fare    pin 5.2/17.4 pin2 5.4/17.6 cand 5.8/18.1 | cpu new/pin 1.11 A/A 1.03
+three   pin 8.7/28.4 pin2 8.7/27.0 cand 7.1/24.6 | cpu new/pin 0.82 A/A 1.00
+all     pin 74.7/135.3 pin2 74.8/131.7 cand 76.6/131.8 | cpu new/pin 1.03 A/A 1.00
+pin opens a store of the new build: verify 0 | new opens the pin's: 0

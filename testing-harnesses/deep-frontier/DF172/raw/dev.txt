@@ -1,0 +1,52 @@
+# Development runs. Engines differ along the way; f52 is audit patch 0001 on the pin.
+ce37f736c7cf9e92164c850ef2b502a8f7bb590fc1804b6edbcb80293da01b89  dev/yellow_2024-04.parquet
+1974230be2b5a3ea92e47b5eb77f32dbf1de896d81ad8df4ab6faba52749ad23  dev/yellow_2024-05.parquet
+677cf14c8347f745b583f012fbdba072334c6c4efa17bfd6a64369f2ba30329c  dev/yellow_2024-06.parquet
+## Settled stores (code/settled.py: authority optimize -profile mixed -apply, gc, repack; the last two are the frozen engine)
+{"arm": "f52", "kind": "proj", "tag": "source", "unique": 59133625, "chunks": 1006, "du": 59334656}
+{"arm": "f52", "kind": "proj", "tag": "ingested", "unique": 59146907, "chunks": 1025, "du": 59486208}
+{"arm": "f52", "kind": "proj", "tag": "settled", "unique": 59146907, "chunks": 1025, "du": 61677568}
+{"arm": "pin", "kind": "proj", "tag": "source", "unique": 59133625, "chunks": 873, "du": 59322368}
+{"arm": "pin", "kind": "proj", "tag": "ingested", "unique": 64962735, "chunks": 955, "du": 65208320}
+{"arm": "pin", "kind": "proj", "tag": "settled", "unique": 64962735, "chunks": 955, "du": 61812736}
+{"arm": "f52", "kind": "rw", "tag": "source", "unique": 58475465, "chunks": 1040, "du": 58679296}
+{"arm": "f52", "kind": "rw", "tag": "ingested", "unique": 64302866, "chunks": 1150, "du": 64651264}
+{"arm": "f52", "kind": "rw", "tag": "settled", "unique": 64302866, "chunks": 1150, "du": 65908736}
+{"arm": "pin", "kind": "rw", "tag": "source", "unique": 58476993, "chunks": 852, "du": 58658816}
+{"arm": "pin", "kind": "rw", "tag": "ingested", "unique": 71343211, "chunks": 1023, "du": 71630848}
+{"arm": "pin", "kind": "rw", "tag": "settled", "unique": 71343211, "chunks": 1023, "du": 65986560}
+{"arm": "pin", "kind": "rw", "tag": "source", "unique": 58476993, "chunks": 852, "du": 58658816}
+{"arm": "pin", "kind": "rw", "tag": "ingested", "unique": 71343211, "chunks": 1023, "du": 71626752}
+{"arm": "pin", "kind": "rw", "tag": "settled", "unique": 71343211, "chunks": 1023, "du": 65982464}
+{"arm": "cand", "kind": "rw", "tag": "source", "unique": 58475465, "chunks": 978, "du": 58675200}
+{"arm": "cand", "kind": "rw", "tag": "ingested", "unique": 64474203, "chunks": 1076, "du": 64811008}
+{"arm": "cand", "kind": "rw", "tag": "settled", "unique": 64474203, "chunks": 1076, "du": 66072576}
+## Rewrites, single PUT, before the last threshold
+duck-0-1-cand-9406               v0 new 71.22 8.05 0.91 2.44 28.72 76.85 34.02 | chunks 4522 cpu 2.35 wall 2.39 rss 45 du 223.0
+duck-0-1-f52-9405                v0 new 71.22 8.01 0.92 8.09 28.70 76.84 33.47 | chunks 4507 cpu 2.34 wall 2.31 rss 44 du 228.0
+duck-0-1-pin-9404                v0 new 71.22 10.87 6.27 28.33 28.62 76.80 32.67 | chunks 3561 cpu 2.39 wall 2.5 rss 46 du 255.4
+rw-0-1-cand-9403                 v0 new 58.48 5.51 0.06 0.40 0.01 62.60 0.01 | chunks 2024 cpu 1.79 wall 1.8 rss 43 du 127.5
+rw-0-1-f52-9402                  v0 new 58.48 5.51 0.06 0.23 0.01 62.53 0.01 | chunks 2249 cpu 1.79 wall 1.84 rss 43 du 127.3
+rw-0-1-pin-9401                  v0 new 58.48 5.87 0.95 5.57 0.36 62.80 0.11 | chunks 1930 cpu 1.8 wall 1.52 rss 46 du 134.5
+## Rewrites, 8 MiB parts, 4 at once (first engine that kept part chunks: cand 3.69-3.78 CPU-s, f52 4.18-4.22, pin 3.16-3.18, on disk 132.8 / 209.7 / 139.7 MB); with the walk in the background pass:
+rw-8-4-cand-9522                 v0 new 58.48 5.51 0.06 0.40 0.01 62.60 0.01 | chunks 2024 cpu 3.14 wall 1.32 rss 58 du 132.8
+rw-8-4-cand-9524                 v0 new 58.48 5.51 0.06 0.40 0.01 62.60 0.01 | chunks 2024 cpu 3.31 wall 1.36 rss 55 du 132.8
+rw-8-4-cand-9526                 v0 new 58.48 5.51 0.06 0.40 0.01 62.60 0.01 | chunks 2024 cpu 3.48 wall 1.46 rss 53 du 132.8
+rw-8-4-pin-9521                  v0 new 58.48 5.87 0.95 5.57 0.36 62.80 0.11 | chunks 1930 cpu 3.06 wall 1.26 rss 59 du 139.6
+rw-8-4-pin-9523                  v0 new 58.48 5.87 0.95 5.57 0.36 62.80 0.11 | chunks 1930 cpu 3.13 wall 1.3 rss 55 du 139.7
+rw-8-4-pin-9525                  v0 new 58.48 5.87 0.95 5.57 0.36 62.80 0.11 | chunks 1930 cpu 3.26 wall 1.33 rss 56 du 139.7
+## Seven writers, exactness by four readers
+pj-duck.parquet {"arm": "cand", "files": 1, "projections": 22, "page_index_queries": 21, "view_mb": 17.8, "new_bytes": 199142, "unique": 14193231, "src": 14171086, "make_ms": 36.1, "verify": 0}
+pj-nested.parquet {"arm": "cand", "files": 1, "projections": 9, "page_index_queries": 5, "view_mb": 3.6, "new_bytes": 781584, "unique": 1475727, "src": 1889363, "make_ms": 21.3, "verify": 0}
+pj-pa-bloom.parquet {"arm": "cand", "files": 1, "projections": 22, "page_index_queries": 21, "view_mb": 25.3, "new_bytes": 46866, "unique": 14241459, "src": 14236691, "make_ms": 43.3, "verify": 0}
+pj-pa-pi.parquet {"arm": "cand", "files": 1, "projections": 22, "page_index_queries": 21, "view_mb": 19.1, "new_bytes": 96056, "unique": 12439345, "src": 12425507, "make_ms": 37.3, "verify": 0}
+pj-pa-plain.parquet {"arm": "cand", "files": 1, "projections": 22, "page_index_queries": 21, "view_mb": 35.0, "new_bytes": 3390156, "unique": 23885261, "src": 23066276, "make_ms": 39.7, "verify": 0}
+pj-pandas.parquet {"arm": "cand", "files": 1, "projections": 22, "page_index_queries": 21, "view_mb": 2.8, "new_bytes": 236762, "unique": 1134417, "src": 1071552, "make_ms": 31.5, "verify": 0}
+pj-polars.parquet {"arm": "cand", "files": 1, "projections": 22, "page_index_queries": 21, "view_mb": 18.7, "new_bytes": 60600, "unique": 13648219, "src": 13643199, "make_ms": 36.6, "verify": 0}
+## HDF5 of ERA5 t2m
+{"arm": "pin", "file": "v1.h5", "bytes": 71277967, "catalog_s": 0.01, "catalog_bytes": 13435, "put": [71277967, 1072], "view_s": 0.9, "view": [102112326, 1622], "ts_first_ms": 40.1, "ts_cpu_ms": 9.3, "equal": true, "zarr_equal": true, "verify": 0}
+{"arm": "pin", "file": "v2.h5", "bytes": 54839203, "catalog_s": 0.01, "catalog_bytes": 17289, "put": [54839203, 820], "view_s": 0.94, "view": [90610963, 1480], "tensorstore": "refuses: Error parsing object member \"filters\"", "zarr_equal": true, "verify": 0}
+{"arm": "cand", "file": "v1.h5", "bytes": 71277967, "catalog_s": 0.01, "catalog_bytes": 13435, "put": [71277967, 1072], "align_s": 0.21, "aligned": [71277967, 1253], "align_new": 30841257, "view_s": 0.16, "objects": 260, "view_new": 288, "view_bytes": 71271069, "view": [71278255, 1257], "ts_first_ms": 64.3, "ts_cpu_ms": 12.7, "equal": true, "zarr_equal": true, "verify": 0}
+{"arm": "cand", "file": "v2.h5", "bytes": 54839203, "catalog_s": 0.01, "catalog_bytes": 17289, "put": [54839203, 820], "align_s": 0.25, "aligned": [54839203, 1041], "align_new": 35780481, "view_s": 0.19, "objects": 326, "view_new": 578, "view_bytes": 54830547, "view": [54839716, 1046], "tensorstore": "refuses: Error parsing object member \"filters\"", "zarr_equal": true, "verify": 0}
+## The projection script of F52 on pa-pi.parquet, read by DataFusion through the page index
+fails: column chunk data at offset 4 has 306194 bytes, expected 3692583
