@@ -1,0 +1,77 @@
+//go:build df165micro
+
+package main
+
+// DF165: cost of the cache itself at 1 GiB. usage: L_DIR=... go test -tags df165micro -run TestDF165Micro
+import (
+	"fmt"
+	"math/rand/v2"
+	"os"
+	"runtime"
+	"slices"
+	"sync"
+	"testing"
+	"time"
+)
+
+func TestDF165Micro(t *testing.T) {
+	dir := os.Getenv("L_DIR")
+	var st remoteStats
+	heap := func() uint64 { runtime.GC(); var m runtime.MemStats; runtime.ReadMemStats(&m); return m.HeapAlloc }
+	const n = 65000
+	h0 := heap()
+	c := openRemoteDiskCache(dir, 1<<30, &st)
+	page := make([]byte, remotePageBytes)
+	for i := range page {
+		page[i] = byte(rand.IntN(256))
+	}
+	q := func(l []time.Duration, f float64) float64 {
+		return float64(l[int(f*float64(len(l)-1))].Nanoseconds()) / 1000
+	}
+	run := func(name string, n int, op func(i int)) {
+		l := make([]time.Duration, n)
+		t0 := time.Now()
+		for i := range l {
+			a := time.Now()
+			op(i)
+			l[i] = time.Since(a)
+		}
+		d := time.Since(t0)
+		slices.Sort(l)
+		fmt.Printf("MICRO %s %-22s mean %.1f us p50 %.1f p99 %.1f p99.9 %.1f\n", os.Getenv("L_ARM"), name, d.Seconds()*1e6/float64(n), q(l, .5), q(l, .99), q(l, .999))
+	}
+	obj := func(i int) int { return i / 4000 }
+	idx := func(i int) int64 { return int64(i%4000)/4*11 + int64(i%4) } // runs of 4 pages, 11 apart
+	run("fill to the bound", n, func(i int) { get(c, obj(i), idx(i)); put(c, obj(i), idx(i), page) })
+	fmt.Printf("MICRO %s heap %.1f MB for %d pages, counted %.1f MB\n", os.Getenv("L_ARM"), float64(heap()-h0)/1e6, n, float64(c.bytes())/1e6)
+	order := rand.New(rand.NewPCG(1, 1)).Perm(n)
+	run("get, page cache warm", 40000, func(i int) { get(c, obj(order[i]), idx(order[i])) })
+	run("put when full", 20000, func(i int) { get(c, obj(n+i), idx(n+i)); put(c, obj(n+i), idx(n+i), page) })
+	t0 := time.Now()
+	var wg sync.WaitGroup
+	for g := range 8 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := range 10000 {
+				k := order[(g*10000+i)%n]
+				get(c, obj(k), idx(k))
+			}
+		}()
+	}
+	wg.Wait()
+	fmt.Printf("MICRO %s 8 readers %.0f k gets/s\n", os.Getenv("L_ARM"), 80000/time.Since(t0).Seconds()/1000)
+	t0 = time.Now()
+	c.close()
+	d := time.Since(t0)
+	t0 = time.Now()
+	c = openRemoteDiskCache(dir, 1<<30, &st)
+	fmt.Printf("MICRO %s close %.1f ms open %.1f ms\n", os.Getenv("L_ARM"), d.Seconds()*1e3, time.Since(t0).Seconds()*1e3)
+	c.close()
+}
+func name(o int) remoteObjID { return remoteDiskID("r", fmt.Sprint(o), "s") }
+func get(c *remoteDiskCache, o int, i int64) bool {
+	_, ok := c.get(name(o), i, int(remotePageBytes), 17)
+	return ok
+}
+func put(c *remoteDiskCache, o int, i int64, p []byte) { c.put(name(o), i, p, 17) }

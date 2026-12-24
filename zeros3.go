@@ -66880,8 +66880,13 @@ func (c *remoteDiskCache) reclaim() {
 
 // reset empties the cache; c.mu is held or c is not shared yet.
 func (c *remoteDiskCache) reset() {
-	c.data.Truncate(0)
-	c.index.Truncate(0)
+	for _, f := range []*os.File{c.data, c.index} {
+		// ext4 flushes a file that was cut to nothing when it is closed: a new
+		// cache of 1 GiB took a second to close.
+		if fi, err := f.Stat(); err != nil || fi.Size() > 0 {
+			f.Truncate(0)
+		}
+	}
 	c.ext, c.free, c.pages = nil, nil, 0
 	clear(c.at)
 	c.writeHeader()
