@@ -250,8 +250,8 @@ func TestDF164LabRead(t *testing.T) {
 		mustOK(t, err)
 		defer out.Close()
 	}
-	if g := labInt("DF164_GAP", 0); g > 0 {
-		remoteGapFloor = int64(g) << 10
+	if n := labInt("DF164_CACHE_KIB", 0); n > 0 {
+		remoteCacheBytes = int64(n) << 10
 	}
 	ps := labFiles(t)
 	bodies := map[string][]byte{}
@@ -372,4 +372,232 @@ func TestDF164LabRead(t *testing.T) {
 	var u syscall.Rusage
 	syscall.Getrusage(syscall.RUSAGE_SELF, &u)
 	fmt.Fprintf(out, "{\"arm\":%q,\"op\":\"rss\",\"hwm_kb\":%d}\n", os.Getenv("DF164_ARM"), u.Maxrss)
+}
+
+// TestDF164LabLoad runs one seeded trace over one open store from DF164_WORKERS goroutines, caches starting empty and
+// staying: Zipf-like popular objects, 70% 4 KiB, 15% 64 KiB, 10% 1 MiB, 5% whole objects, of which every second client goes
+// away after its first piece. With DF164_LOCAL the packs are read from local files instead (no remote).
+func TestDF164LabLoad(t *testing.T) {
+	src := os.Getenv("DF164_READ")
+	if src == "" {
+		t.Skip()
+	}
+	log.SetOutput(io.Discard)
+	t.Setenv("ZEROS3_REMOTE_ACCESS_KEY_ID", "AKIADF164LAB0000001")
+	t.Setenv("ZEROS3_REMOTE_SECRET_ACCESS_KEY", "DF164LabSecretKeyForZeroS3Tests01234567")
+	dir := filepath.Join(t.TempDir(), "s")
+	mustOK(t, os.CopyFS(dir, os.DirFS(src)))
+	o := &labOrigin{dir: src + ".obj", rtt: time.Duration(labInt("DF164_RTT", 20)) * time.Millisecond, bps: float64(labInt("DF164_MBIT", 1000)) * 1e6 / 8, t0: time.Now()}
+	ts := httptest.NewServer(o)
+	defer ts.Close()
+	cfg, err := readRemoteConfig(dir)
+	mustOK(t, err)
+	cfg.Endpoint = ts.URL
+	b, _ := json.Marshal(cfg)
+	mustOK(t, os.WriteFile(filepath.Join(dir, remoteConfigName), b, 0o644))
+	if n := labInt("DF164_CACHE_KIB", 0); n > 0 {
+		remoteCacheBytes = int64(n) << 10
+	}
+	remoteDiskCacheBytes = 0
+	if os.Getenv("DF164_LOCAL") != "" {
+		_, err := RemoteRecallAll(dir)
+		mustOK(t, err)
+	}
+	bodies := map[string][]byte{}
+	var keys []string
+	for _, p := range labFiles(t) {
+		k, _ := filepath.Rel(os.Getenv("DF164_CORPUS"), p)
+		bodies[k], err = os.ReadFile(p)
+		mustOK(t, err)
+		keys = append(keys, k)
+	}
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	defer func() { s.Close(); closeRemoteStore(dir) }()
+	type req struct {
+		key   string
+		lo, n int64
+		op    string
+	}
+	rng := rand.New(rand.NewPCG(164, uint64(labInt("DF164_SEED", 1))))
+	perm := rng.Perm(len(keys))
+	reqs := make([]req, labInt("DF164_REQS", 400))
+	for i := range reqs {
+		k := keys[perm[min(int(float64(len(keys))*rng.Float64()*rng.Float64()), len(keys)-1)]]
+		size := int64(len(bodies[k]))
+		q := req{key: k, n: size, op: "whole"}
+		switch x := rng.IntN(100); {
+		case x < 70:
+			q.n, q.op = min(size, 4<<10), "4k"
+		case x < 85:
+			q.n, q.op = min(size, 64<<10), "64k"
+		case x < 95:
+			q.n, q.op = min(size, 1<<20), "1m"
+		case x%2 == 0:
+			q.op = "gone"
+		}
+		q.lo = rng.Int64N(size - q.n + 1)
+		reqs[i] = q
+	}
+	var mu sync.Mutex
+	lat := map[string][]float64{}
+	next := make(chan req)
+	var wg sync.WaitGroup
+	c0, t0 := labCPU(), time.Now()
+	for range labInt("DF164_WORKERS", 4) {
+		wg.Go(func() {
+			for q := range next {
+				t1 := time.Now()
+				_, sm, err := s.headServed("b", q.key)
+				if err != nil {
+					t.Error(err)
+					return
+				}
+				rd := s.openServedReader(sm, byteRange{q.lo, q.lo + q.n - 1})
+				at := q.lo
+				for {
+					d, err := rd.next()
+					if err == io.EOF {
+						break
+					}
+					if err != nil || !bytes.Equal(d, bodies[q.key][at:at+int64(len(d))]) {
+						t.Errorf("%v: at %d: %v", q, at, err)
+						break
+					}
+					if at += int64(len(d)); q.op == "gone" {
+						break
+					}
+				}
+				rd.close()
+				d := float64(time.Since(t1).Microseconds()) / 1e3
+				mu.Lock()
+				lat[q.op] = append(lat[q.op], d)
+				mu.Unlock()
+			}
+		})
+	}
+	for _, q := range reqs {
+		next <- q
+	}
+	close(next)
+	wg.Wait()
+	wall := time.Since(t0).Seconds()
+	cpu := labCPU() - c0
+	line := map[string]any{"arm": os.Getenv("DF164_ARM"), "store": filepath.Base(src), "wall_s": wall, "cpu_s": cpu / 1e3, "rtt": o.rtt.Milliseconds(), "mbit": o.bps * 8 / 1e6}
+	if os.Getenv("DF164_LOCAL") == "" {
+		rs, err := remoteStoreFor(dir)
+		mustOK(t, err)
+		rs.fills.settle()
+		time.Sleep(5 * time.Millisecond)
+		o.mu.Lock()
+		var sent int64
+		for _, x := range o.gets {
+			sent += x.sent
+		}
+		line["gets"], line["wire_mb"] = len(o.gets), float64(sent)/1e6
+		o.mu.Unlock()
+		line["hedges"] = rs.snapshot().Hedges
+	}
+	for op, l := range lat {
+		sort.Float64s(l)
+		line[op] = []float64{l[len(l)/2], l[len(l)*95/100], l[len(l)*99/100]}
+	}
+	var u syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &u)
+	line["hwm_mb"] = u.Maxrss / 1000
+	j, _ := json.Marshal(line)
+	out := os.Stdout
+	if p := os.Getenv("DF164_OUT"); p != "" {
+		out, err = os.OpenFile(p, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+		mustOK(t, err)
+		defer out.Close()
+	}
+	fmt.Fprintln(out, string(j))
+}
+
+func RemoteRecallAll(dir string) (RemoteRecallReport, error) {
+	s, err := OpenStore(dir)
+	if err != nil {
+		return RemoteRecallReport{}, err
+	}
+	defer func() { s.Close(); closeRemoteStore(dir) }()
+	return s.remoteRecall(nil, true)
+}
+
+// BenchmarkDF164LabWarm reads 4 KiB ranges at 512 places of an offloaded store, every page and chunk in memory.
+func BenchmarkDF164LabWarm(b *testing.B) {
+	src := os.Getenv("DF164_READ")
+	if src == "" {
+		b.Skip()
+	}
+	log.SetOutput(io.Discard)
+	b.Setenv("ZEROS3_REMOTE_ACCESS_KEY_ID", "AKIADF164LAB0000001")
+	b.Setenv("ZEROS3_REMOTE_SECRET_ACCESS_KEY", "DF164LabSecretKeyForZeroS3Tests01234567")
+	dir := filepath.Join(b.TempDir(), "s")
+	mustOKTB(b, os.CopyFS(dir, os.DirFS(src)))
+	ts := httptest.NewServer(&labOrigin{dir: src + ".obj"})
+	defer ts.Close()
+	cfg, err := readRemoteConfig(dir)
+	mustOKTB(b, err)
+	cfg.Endpoint = ts.URL
+	j, _ := json.Marshal(cfg)
+	mustOKTB(b, os.WriteFile(filepath.Join(dir, remoteConfigName), j, 0o644))
+	if os.Getenv("DF164_LOCAL") != "" {
+		_, err := RemoteRecallAll(dir)
+		mustOKTB(b, err)
+	}
+	s, err := OpenStore(dir)
+	mustOKTB(b, err)
+	defer func() { s.Close(); closeRemoteStore(dir) }()
+	type place struct {
+		key string
+		lo  int64
+	}
+	rng := rand.New(rand.NewPCG(164, 9))
+	var ps []place
+	mustOKTB(b, s.eachLiveManifest(nil, func(lm liveMan) error {
+		if strings.Contains(lm.key, labEnv("DF164_ONLY", "")) {
+			for range 32 {
+				ps = append(ps, place{lm.key, rng.Int64N(lm.man.TotalLength - 1<<20)})
+			}
+		}
+		return nil
+	}))
+	n := int64(labInt("DF164_LEN", 4096))
+	read := func(p place) {
+		_, sm, err := s.headServed("b", p.key)
+		mustOKTB(b, err)
+		rd := s.openServedReader(sm, byteRange{p.lo, p.lo + n - 1})
+		for {
+			if _, err := rd.next(); err == io.EOF {
+				break
+			} else if err != nil {
+				b.Fatal(err)
+			}
+		}
+		rd.close()
+	}
+	for range 4 {
+		for _, p := range ps {
+			read(p)
+		}
+	}
+	fresh := os.Getenv("DF164_FRESH") != "" // places never read before, on pages that are in memory
+	if fresh {
+		for _, p := range ps {
+			n0 := n
+			n = 1 << 20
+			read(place{p.key, p.lo &^ (1<<20 - 1)})
+			n = n0
+		}
+	}
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := range b.N {
+		p := ps[i%len(ps)]
+		if fresh {
+			p.lo = p.lo&^(1<<20-1) + rng.Int64N(1<<20-n)
+		}
+		read(p)
+	}
 }

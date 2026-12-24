@@ -123765,6 +123765,7 @@ func unmarshalAuthRecord(b []byte) (*authRecord, error) {
 // ---- store-level state ----------------------------------------------------
 
 type authState struct {
+	warm       remoteWarm // contents whose offloaded parts have been in memory lately (DF164)
 	mayHave    atomic.Bool
 	mayChecked atomic.Int64 // unix nanoseconds of the last look for a bodies directory
 	pubMu      sync.Mutex
@@ -124259,6 +124260,12 @@ type authCtx struct {
 	// rp plans the reads of offloaded pieces (DF164); planner builds it once, nil where nothing is offloaded.
 	rp     *remotePlanner
 	rpOnce sync.Once
+	// served is the content of a served read of a store with offloaded packs, misses the page misses of remote when it
+	// began; warm: the content has been in memory lately (remoteWarm).
+	served [32]byte
+	remote *remoteStore
+	misses int64
+	warm   bool
 }
 
 // authReadStats counts the reconstruction work of one context (pricing, tests and traces).
@@ -124313,6 +124320,10 @@ func (s *Store) newAuthBgCtx() *authCtx {
 // close waits for the context's prefetches, which may still be reading, and leaves the active count.
 func (c *authCtx) close() {
 	c.rp.close()
+	if c.remote != nil {
+		c.s.auth.warm.note(&c.served, c.remote.stats.PageMisses.Load() != c.misses)
+		c.remote = nil
+	}
 	c.pfwg.Wait()
 	if c.release != nil {
 		c.release()
@@ -124800,10 +124811,53 @@ func (q *pieceSeq) ReadAt(p []byte, off int64) (int, error) {
 
 // ---- planned reads of offloaded pieces (DF164; remotePlanner) ----
 
+// remoteWarm remembers how many reads of a content in a row ended without any page having been missed. Planning a short
+// read and running it level by level saves a round trip for every base interval it would otherwise follow down by itself,
+// and costs 20 to 50 us; so a content that keeps being warm is read the direct way until a page is missed again. Misses are
+// the remote store's, whoever made them: a busy store errs towards planning. Slots are direct-mapped, a digest prefix over a count.
+type remoteWarm [256]atomic.Uint64
+
+const remoteWarmReads = 4
+
+func (w *remoteWarm) slot(sha *[32]byte) (*atomic.Uint64, uint64) {
+	return &w[sha[0]], binary.LittleEndian.Uint64(sha[8:]) &^ 0xff
+}
+
+func (w *remoteWarm) warm(sha *[32]byte) bool {
+	x, fp := w.slot(sha)
+	v := x.Load()
+	return v&^0xff == fp && v&0xff >= remoteWarmReads
+}
+
+func (w *remoteWarm) note(sha *[32]byte, missed bool) {
+	x, fp := w.slot(sha)
+	v := x.Load()
+	if missed || v&^0xff != fp {
+		v = fp
+	}
+	if !missed && v&0xff < remoteWarmReads {
+		v++
+	}
+	if x.Load() != v {
+		x.Store(v)
+	}
+}
+
+// serve says that c serves a read of content sha, and decides whether it plans.
+func (c *authCtx) serve(sha [32]byte) {
+	if !remotePlanned || !c.s.hasRemoteBodies() {
+		return
+	}
+	if rs, err := remoteStoreFor(c.s.root); err == nil {
+		c.served, c.remote, c.misses = sha, rs, rs.stats.PageMisses.Load()
+		c.warm = c.s.auth.warm.warm(&sha)
+	}
+}
+
 // planner is nil where nothing is offloaded, and for proofs and verification, whose passes have plans of their own.
 func (c *authCtx) planner() *remotePlanner {
 	c.rpOnce.Do(func() {
-		if c.ranged && c.vp == nil {
+		if c.ranged && c.vp == nil && !c.warm {
 			c.rp = c.s.newRemotePlanner(func(sum *[32]byte) bool {
 				c.pmu.Lock()
 				_, ok := c.pieces[*sum]
@@ -128384,6 +128438,7 @@ func (s *Store) authOpenServedFor(man manifestV1, tag [32]byte, rng byteRange, b
 			ctx.composedRange = !whole && rng.end-rng.start+1 <= authSpanReadMax
 			ctx.fan, ctx.tag = true, tag
 			ctx.pc, ctx.pcGen = s.xdprogs, s.xdprogs.generation()
+			ctx.serve(sha)
 			if ctx.planner() != nil {
 				ctx.sparse = ctx.composedRange // of an offloaded base only the blocks the range needs
 				ctx.planOpen(rec, whole)
@@ -128424,6 +128479,7 @@ func (s *Store) authOpenServedFor(man manifestV1, tag [32]byte, rng byteRange, b
 	if ctx.sparse = rng.end-rng.start+1 <= authSpanReadMax; ctx.sparse && authPackWindows {
 		ctx.win = &packWindows{tr: s.packTrace}
 	}
+	ctx.serve(sha)
 	ctx.planOpen(rec, whole)
 	body, _, err := ctx.body(sha, 0, 1)
 	if err != nil {
