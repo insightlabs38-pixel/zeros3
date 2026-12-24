@@ -1312,7 +1312,8 @@ zeros3 nbd -endpoint https://store:9000 -listen /run/me/r.sock -write UUID     #
 
 `zeros3 tree` keeps directories of files as a native, writable tree with
 immutable generations: source trees, configuration, build outputs, backups of
-a directory. It works on an offline store; there is no HTTP API and no mount.
+a directory. The commands work on an offline store; `zeros3 mount` (below) shows
+a tree as a file system.
 
 ```sh
 zeros3 tree import -store ./data ./project               # prints the tree's ID
@@ -1377,6 +1378,53 @@ not sent. Use it for a destination that is online or already has related data. T
 bundle or an archive is a half to two thirds smaller, because transfers send chunks as they are; `-wire-link-mbit`
 compresses them towards the destination. The rules are those of bundles: the destination's head
 must be a generation the source still has, or `-as-new` makes a new volume or tree.
+
+## Mounting trees and snapshots
+
+On Linux (4.20 or later, with FUSE) a file tree or a snapshot can be used as
+an ordinary directory, by any program and without copying it first.
+
+```sh
+zeros3 mount -store ./data tree:TREE /mnt/t              # the last generation, read-only
+zeros3 mount -store ./data tree:TREE@7 /mnt/t            # generation 7
+zeros3 mount -store ./data -rw tree:TREE /mnt/t          # for changing it
+zeros3 mount -store ./data snapshot:ID/photos/ /mnt/s    # the objects below a prefix
+zeros3 serve -store ./data -mount /mnt/t=tree:TREE -mount-rw /mnt/w=tree:OTHER
+umount /mnt/t                                            # the command then ends; or send it SIGTERM
+```
+
+- `mount` runs in the foreground until the directory is unmounted. A read-only
+  one can run beside a server on the same store, but that server deletes no
+  files meanwhile. For long mounts, and to write while serving, use `serve
+  -mount` and `-mount-rw`: maintenance goes on under them.
+- A mounted generation or snapshot is pinned: it does not change, and deleting
+  it is refused. Every byte is checked against its digest when it is read; damage
+  gives an I/O error.
+- **Durability of `-rw`.** Changes are visible at once. `fsync` or `fdatasync`
+  of any file or directory commits everything done so far. Otherwise a commit
+  comes every 5 seconds (`-commit`) and at the end. `sync` and `syncfs` alone
+  do not commit, because Linux does not pass them on. A crash leaves the last
+  commit, whole. `umount` returns before the last commit is done; wait for the
+  command to end before you use the store.
+- Each commit is a generation. Those a mount made on the way are removed when a
+  later one replaces them; `-history` keeps them. After a crash some may be left:
+  `tree retain`.
+- `cp` within one mount shares the chunks and copies no data.
+- Modes and owners are enforced as in any file system, for the owners the tree
+  records. A tree made before DF161 with `tree create`, `mkdir` or `write` by a user
+  other than root records owner 0; `tree setattr -uid N TREE PATH` changes that. Only the user who mounted may enter; `-allow-other` lets others in.
+  Set-id bits have no effect.
+- Not supported: devices, FIFOs and sockets, extended attributes and ACLs,
+  preallocation, `O_TMPFILE`, renames that exchange. Access times are not kept.
+  The change time is the modification time once the kernel has dropped its own.
+  `du` counts holes as if they were stored. Locks hold on one machine, which is also
+  the only one that can use a tree for writing.
+- A snapshot shows what `snapshot export` would write, and refuses keys that
+  cannot be files unless `-catalog` is set.
+- Without root the system's `fusermount3` makes the mount; `-allow-other` then
+  needs `user_allow_other` in `/etc/fuse.conf`.
+- Creating many small files takes about 0.3 ms each, and an `fsync` about 1 ms
+  more than on ext4. Load large directories with `tree import` or `tree sync`.
 
 ## Snapshots and multipart roots
 

@@ -16,7 +16,8 @@ import surface.
 - no `require` directives in the root `go.mod`
 - no root `go.sum` or vendor tree
 - no CGO requirement
-- no subprocess dependency from `zeros3.go`
+- no subprocess dependency from `zeros3.go`; `mount` without root starts the
+  system's set-uid helper `fusermount3`, if there is one (`os.StartProcess`)
 - one production implementation file
 - reproducible dependency checks in
   [`deps-proof.txt`](./deps-proof.txt)
@@ -236,7 +237,7 @@ The direct production import block is part of the zero-dependency contract.
 | `strings` | keys, headers, canonicalization, CLI parsing |
 | `sync` | locks, wait groups, condition variables |
 | `sync/atomic` | small concurrent counters/state |
-| `syscall` | Linux advisory flock |
+| `syscall` | Linux advisory flock; the FUSE device, mount and unmount |
 | `time` | timestamps and retention cutoffs |
 | `unicode/utf8` | UTF-8/XML-safe key handling |
 | `uuid` | UUIDv7 identifiers |
