@@ -52,7 +52,7 @@ ents = [
  ("Optimization scheduling: dirty families, bounded slices (DF27)", "// 13d4. Optimization scheduling"),
  ("Physical tiers: status and pack movement (`zeros3 tier`)", "// 13e. Physical tiers"),
  ("Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)", "// 13f. Content-aware tier policy"),
- ("Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)", "// 13g. Remote pack bodies"),
+ ("Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)", "// 13g. Remote pack bodies"),
  ("Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)", "// 13g2. Managed remote repository"),
  ("Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)", "// 13g3. Store handoff"),
  ("Streaming object reads (full and ranged GET), verified chunk cache, pipelining", "// 14. Streaming object reads"),
