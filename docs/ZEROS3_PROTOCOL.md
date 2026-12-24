@@ -62,7 +62,7 @@ Response JSON currently has this shape:
   "operation_window_seconds": 86400,
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
-  "compose": 1, "root_transfer": ["volume", "tree"],
+  "compose": 2, "root_transfer": ["volume", "tree"],
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
 }
@@ -1027,7 +1027,7 @@ Errors: `NoSuchVolume`, `NoSuchHandle` (404), `VolumeBusy`, `VolumeConflict`,
 
 ## Composing an object
 
-A server that advertises `"compose": 1` makes one object out of ranges of what it already holds; no content passes
+A server that advertises `"compose": 1` or more makes one object out of ranges of what it already holds; no content passes
 through the client. `POST /_zeros3/v1/compose`:
 
 ```json
@@ -1051,8 +1051,11 @@ through the client. `POST /_zeros3/v1/compose`:
 - `If-Match`, `If-None-Match: *` and `X-Zeros3-Operation-Id` are those of a PUT. A repeated operation answers
   without `sources` and `object_sha256`; another request body under its ID is another operation.
 - `size` and `object_sha256`, when given, must be the result's: otherwise 409 `ResultMismatch`, and nothing is published.
-- The object is what a PUT of the same bytes makes: MD5 ETag, SHA-256, chunks. It keeps no reference to its sources.
+- The object is what a PUT of the same bytes makes: MD5 ETag, SHA-256 and, without `cut_at_ranges`, chunks. It keeps no reference to its sources.
   `reused_bytes` counts what lies in chunks taken whole from a source; the rest is stored if it is new.
+- `"cut_at_ranges": true` (needs `compose_version` 2 and a server that advertises 2) also ends chunks at both ends of every range of at least
+  4 KiB, and inside a range where the source's own chunks end, once a chunk starts with one of them. A range that starts and ends at chunk
+  ends of its source then stores nothing. The bytes, the ETag and the SHA-256 are the same; the chunks are no longer those of a PUT. Not for tar sources.
 - `{"snapshot": ID, "prefix": P, "tar": true}` or `{"tree": UUID, "path": DIR, "tar": true}`, alone and without
   ranges, stores the tar stream that the export endpoint would send. A snapshot's holds its export time in the catalog.
 - The server reads and hashes the whole result before it answers, about a second for each 600 MB. Whole-object copies

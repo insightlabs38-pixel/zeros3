@@ -90,6 +90,11 @@ SHA-256(uncompressed logical bytes)
 That identity is independent of compression, packing, tier placement, or
 replication.
 
+In a stream that begins as a Parquet file does, chunks also end where a column chunk starts. The chunker follows the chain of page headers
+from the start of the file, one hop per page, and never needs the footer. Files that carry the same columns at other places then share them
+whole. Every way in makes the same cuts: PUT, sync, multipart completion and compose. Cuts never change bytes, and no format or store
+feature depends on them; `ZEROS3_INGEST_ABLATE=nopagecut` switches them off.
+
 ## Namespace authority
 
 The CAS does not determine which objects are visible.
@@ -776,7 +781,7 @@ before it becomes a reference, so a wrong declaration costs time and never a byt
 
 ### Build caches
 
-A build cache (section 16ze, DF175) is a tree laid out as the go command lays out
+A build cache (section 16zf, DF175) is a tree laid out as the go command lays out
 its cache directory: `xx/<action>-a` names an output, `xx/<output>-d` holds it.
 Three identities stay apart. An **action** is the key of a build step, a claim of
 whoever ran it. An **output** is named by the SHA-256 of its bytes and proven by

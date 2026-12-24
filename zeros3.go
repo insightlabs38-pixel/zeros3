@@ -786,6 +786,513 @@ func cdcScan(p []byte, hash, mask uint64) (int, uint64) {
 	return -1, hash
 }
 
+// =============================================================================
+// 3a. Format cuts: Parquet column chunks (F52, DF172) and declared cuts (DF172)
+//
+// A Parquet file is "PAR1", then its pages in order, each a Thrift compact
+// PageHeader followed by compressed_page_size bytes; some writers put a column
+// chunk's ColumnMetaData between chunks (ColumnChunk.file_offset); the footer
+// follows the last page. Readers fetch column chunks, and new files
+// (projections, rewrites with a column added or dropped, row groups reordered)
+// carry the same column chunks at other offsets. Content-defined cuts
+// resynchronize about one chunk after a moved run starts, so a column chunk that
+// moves takes up to a chunk of new bytes at each edge, and a read of one column
+// decodes and checks the neighbours' bytes in its edge chunks.
+//
+// pqWalk follows the page chain from the start of a stream and cuts where a
+// column chunk starts, before and after inline metadata, and at the end of the
+// chain; after such a cut the content-defined search starts again. A column chunk
+// with a dictionary starts at the dictionary page, and pages coded by it are inside
+// one. Any other page starts a column chunk after inline metadata, where the
+// encoding changes (or the column chunk gave up its dictionary there, which is as
+// good a cut), and where the pages since the last start hold as many values as the
+// ones between the two starts before: columns of one row group have equally many
+// rows. Where there are more (nested columns), or no count yet, a page start is a
+// cut cdcPageSegment after the last one.
+//
+// Which position is a cut depends only on the bytes from the start of the stream
+// to it, so equal files have equal chunks; a cut never changes a byte, only where
+// chunks end. A stream that does not start with "PAR1", or a header that does not
+// parse within cdcPQHeaderMax, ends the walk: the rest is cut by content alone.
+// ZEROS3_INGEST_ABLATE=nopagecut turns it off (research control).
+//
+// A part of a multipart upload starts anywhere in its object. Its walk looks for
+// a page header in its first cdcPQSeekMax bytes and goes on from there, so that
+// most of its chunks are those of the whole object and the completion can take
+// them as they are (assembleMultipart decides that; what a part guessed wrong
+// costs work, not correctness).
+//
+// Formats without such a chain (HDF5, Zarr shards) say where their pieces are
+// only in an index. Who knows it can declare the cuts (ComposeRequest.CutAtRanges).
+// =============================================================================
+
+const (
+	cdcFormatMinSegment = 1 << 10  // least chunk before a format cut is honoured
+	cdcPQHeaderMax      = 64 << 10 // longest PageHeader or inline ColumnMetaData followed
+	cdcPQPageMax        = 1 << 30  // a larger compressed_page_size ends the walk
+	cdcPQSeekMax        = 4 << 20  // how far a part looks for its first page header
+)
+
+// The states of a pqWalk.
+const (
+	pqStart = iota // expect PAR1 at 0
+	pqOn           // walking
+	pqDone
+	pqSeek // looking for a header from next on
+)
+
+// pqCut is a place where a chunk ends if it is at least least bytes long there.
+type pqCut struct{ at, least int64 }
+
+// pqWalk finds the format cuts of one stream. feed takes the bytes in order and finds the places, which depend on them
+// alone; limit decides, chunk by chunk, which of them are cuts. The zero value is ready.
+type pqWalk struct {
+	state     int8
+	afterMeta bool              // next follows inline metadata (or the magic): a cut whatever the segment before it
+	declared  func(int64) int64 // instead of a walk: ingestOptions.cuts
+	pos       int64             // bytes fed
+	next      int64             // the next position (a header, or the end of the chain); nothing is known from there on
+	carry     []byte            // the bytes from next on, when a header there is not all here yet
+	tried     int               // how many of them were parsed in vain
+	col, rows int64             // values in the pages since the last column start, and between the two starts before (0: unknown)
+	enc       int64             // encoding of the last data page
+	places    []pqCut           // ascending; those a chunk went past are dropped
+	cuts      int64             // format cuts made
+	keep      bool              // note each format cut in at
+	at        []int64
+}
+
+// newPQWalk is the walk of a stream with these options.
+func newPQWalk(opt ingestOptions) pqWalk {
+	w := pqWalk{keep: opt.part > 0, declared: opt.cuts}
+	switch {
+	case opt.cuts != nil:
+		w.state = pqDone
+	case opt.part > 1:
+		w.state = pqSeek
+	}
+	return w
+}
+
+// cdcPageSegment is the least chunk before the start of a data page that is a
+// cut although it is only possible that it starts a column chunk.
+const cdcPageSegment = cdcMinChunkSize
+
+// startsColumn reports that the page with header h at next begins a column chunk, or its first pages without the
+// dictionary.
+func (w *pqWalk) startsColumn(h pqHeader) bool {
+	return h.typ == 2 || w.afterMeta || !h.coded() && w.col > 0 && (w.col == w.rows || h.enc != w.enc)
+}
+
+// off reports that the walk finds no further places.
+func (w *pqWalk) off() bool { return w.state == pqDone || ingestAblate.noPageCut }
+
+// feed walks on over the stream's next bytes. It keeps a copy of those it needs again: little more than cdcPQHeaderMax.
+func (w *pqWalk) feed(p []byte) {
+	if w.off() || w.state == pqOn && w.next >= w.pos+int64(len(p)) {
+		w.pos += int64(len(p))
+		return
+	}
+	b, base := p, w.pos
+	w.pos += int64(len(p))
+	if len(w.carry) > 0 {
+		b, base = append(w.carry, p...), base-int64(len(w.carry))
+		if len(b) < w.tried+w.tried/8 { // not worth another try: bytes may come one by one
+			w.carry = b
+			return
+		}
+		w.carry = nil
+	}
+	w.walk(b, base, false)
+}
+
+// finish tells the walk that the stream has ended: a header that is not all there is none.
+func (w *pqWalk) finish() {
+	if !w.off() && len(w.carry) > 0 {
+		w.walk(w.carry, w.next, true)
+	}
+	w.state = pqDone
+}
+
+// walk goes from next to the end of b, which starts at base.
+func (w *pqWalk) walk(b []byte, base int64, eof bool) {
+	wait := func() { w.carry = slices.Clone(b[w.next-base:]); w.tried = len(w.carry) }
+	for !w.off() && w.next-base < int64(len(b)) {
+		hdr := b[w.next-base:]
+		switch w.state {
+		case pqStart:
+			if len(hdr) < 4 && !eof {
+				wait()
+				return
+			}
+			if len(hdr) < 4 || string(hdr[:4]) != "PAR1" {
+				w.state = pqDone
+				return
+			}
+			// The magic is a chunk of its own, so the first page starts a chunk
+			// as it does wherever it stands in another file.
+			w.state, w.next, w.afterMeta = pqOn, 4, true
+			continue
+		case pqSeek:
+			i := pqHeaderLike(hdr)
+			if w.next += int64(i); w.next > cdcPQSeekMax {
+				w.state = pqDone
+				return
+			}
+			h, ok, more := pqPageHeader(hdr[i:min(len(hdr), i+cdcPQHeaderMax)])
+			switch {
+			case ok && h.values > 0:
+				w.state = pqOn
+			case more && !eof && len(hdr)-i < cdcPQHeaderMax:
+				wait()
+				return
+			default:
+				w.next++
+			}
+			continue
+		}
+		hdr = hdr[:min(len(hdr), cdcPQHeaderMax)]
+		h, ok, more := pqPageHeader(hdr)
+		meta := false
+		if !ok && !more {
+			if m, ok2, more2 := tcStructLen(hdr, 0); ok2 {
+				_, ok, more = pqPageHeader(hdr[m:])
+				h, meta = pqHeader{n: m}, true
+			} else {
+				more = more2
+			}
+		}
+		if !ok && more && !eof && len(hdr) < cdcPQHeaderMax {
+			wait()
+			return
+		}
+		starts := ok && !meta && w.startsColumn(h)
+		switch {
+		case w.afterMeta:
+			w.places = append(w.places, pqCut{w.next, 1})
+		case !ok || meta || starts:
+			w.places = append(w.places, pqCut{w.next, cdcFormatMinSegment})
+		case !h.coded() && w.col >= w.rows: // perhaps the start of one
+			w.places = append(w.places, pqCut{w.next, cdcPageSegment})
+		}
+		if !ok { // the end of the chain
+			w.state = pqDone
+			return
+		}
+		if starts || meta {
+			if w.col > 0 {
+				w.rows = w.col
+			}
+			w.col = 0
+		}
+		w.col += h.values
+		w.enc = h.enc
+		w.next += int64(h.n) + h.payload
+		w.afterMeta = meta
+	}
+}
+
+// pqHeaderLike returns the first offset in b at which a PageHeader of a data or
+// dictionary page may start (its type, and the tag of the field after it), as far
+// as b tells.
+func pqHeaderLike(b []byte) int {
+	for i := 0; ; i++ {
+		j := bytes.IndexByte(b[i:], 0x15)
+		if i += j; j < 0 {
+			return len(b)
+		}
+		if (i+1 >= len(b) || b[i+1] == 0 || b[i+1] == 4 || b[i+1] == 6) && (i+2 >= len(b) || b[i+2] == 0x15) {
+			return i
+		}
+	}
+}
+
+// limit returns how long the chunk starting at abs, of which n bytes are at hand, may be: the distance to the next
+// format cut, or -1 for none within them. With hold, that place is not known to be one, and the chunk may not pass it
+// until more bytes were fed. A place is known by the header that starts there, so decisions read at most cdcPQHeaderMax
+// bytes ahead and never depend on how the bytes arrive.
+func (w *pqWalk) limit(abs int64, n int) (q int, hold bool) {
+	if w.declared != nil {
+		if at := w.declared(abs); at-abs <= int64(n) {
+			return int(at - abs), false
+		}
+		return -1, false
+	}
+	for ; len(w.places) > 0; w.places = w.places[1:] {
+		c := w.places[0]
+		if c.at-abs > int64(n) {
+			return -1, false
+		}
+		if c.at > abs && c.at-abs >= c.least && w.cuts < 8+c.at/cdcMinChunkSize {
+			return int(c.at - abs), false
+		} // no later chunk reaches it with more bytes
+	}
+	if !w.off() && w.next-abs <= int64(n) {
+		return int(max(0, w.next-abs)), true
+	}
+	return -1, false
+}
+
+// cdcCutLimited is cdcCut for a chunk at abs under the format cuts of w, which was fed all of avail, the stream's bytes
+// from abs (the chunk's window is its first cdcMaxChunkSize).
+func cdcCutLimited(w *pqWalk, abs int64, avail []byte, i int, hash uint64) (int, int, uint64) {
+	d := avail[:min(len(avail), cdcMaxChunkSize)]
+	q, hold := w.limit(abs, len(d))
+	if q < 0 {
+		return cdcCut(d, i, hash)
+	}
+	if n, sc, h := cdcCut(d[:q], i, hash); n > 0 || hold {
+		return n, sc, h
+	}
+	w.made(abs + int64(q))
+	return q, 0, 0
+}
+
+func (w *pqWalk) made(at int64) {
+	w.cuts++
+	if w.keep {
+		w.at = append(w.at, at)
+	}
+}
+
+// endsAt reports that the stream has a cut at the end of the chunk of n bytes at abs and none in it, given whether a
+// content-defined search from abs cuts there (content). When what was fed does not tell, it is false.
+func (w *pqWalk) endsAt(abs, n int64, content bool) bool {
+	switch q, hold := w.limit(abs, int(n)); {
+	case q < 0:
+		return content
+	case int64(q) < n || hold && !content:
+		return false
+	case !content:
+		w.made(abs + n)
+	}
+	return true
+}
+
+// cdcCutAt reports whether the content-defined search over a chunk that no cut
+// ended before cuts at its end.
+func cdcCutAt(d []byte) bool {
+	if len(d) < cdcMinChunkSize || len(d) >= cdcMaxChunkSize {
+		return len(d) == cdcMaxChunkSize
+	}
+	var h uint64
+	for _, b := range d[len(d)-cdcMaskLookback:] {
+		h = h<<1 + gearTable[b]
+	}
+	if len(d) < cdcTargetChunkSize {
+		return h&cdcMaskS == 0
+	}
+	return h&cdcMaskL == 0
+}
+
+// pqHeader is what the walk needs of a PageHeader.
+type pqHeader struct {
+	n       int   // its length
+	payload int64 // compressed_page_size
+	typ     int64
+	values  int64 // of a data page: num_values
+	enc     int64 // and encoding
+}
+
+// coded reports a data page whose values are indexes into its column chunk's dictionary.
+func (h pqHeader) coded() bool { return h.enc == 2 || h.enc == 8 }
+
+// pqPageHeader parses a Thrift compact PageHeader at the start of b. more reports
+// that b ends inside it.
+func pqPageHeader(b []byte) (h pqHeader, ok, more bool) {
+	var unc, comp int64 = -1, -1
+	typ := int64(-1)
+	i, last := 0, int16(0)
+	for {
+		if i >= len(b) {
+			return h, false, true
+		}
+		c := b[i]
+		i++
+		if c == 0 {
+			break
+		}
+		t, d := c&15, int16(c>>4)
+		id := last + d
+		if d == 0 {
+			v, k := tcVarint(b[i:])
+			if k <= 0 {
+				return h, false, k == 0
+			}
+			i += k
+			id = int16(tcZigzag(v))
+		}
+		last = id
+		if id >= 1 && id <= 3 && t == 5 {
+			v, k := tcVarint(b[i:])
+			if k <= 0 {
+				return h, false, k == 0
+			}
+			i += k
+			switch x := tcZigzag(v); id {
+			case 1:
+				typ = x
+			case 2:
+				unc = x
+			case 3:
+				comp = x
+			}
+			continue
+		}
+		m, ok, more := tcSkip(b[i:], t, 0)
+		if !ok {
+			return h, false, more
+		}
+		if (id == 5 || id == 8) && t == 12 {
+			h.dataPage(b[i:i+m], id == 8)
+		}
+		i += m
+		if i > cdcPQHeaderMax {
+			return h, false, false
+		}
+	}
+	if typ < 0 || typ > 3 || unc < 0 || comp < 0 || comp > cdcPQPageMax || h.values > math.MaxInt32 {
+		return h, false, false
+	}
+	h.n, h.payload, h.typ = i, comp, typ
+	return h, true, false
+}
+
+// dataPage takes what the walk needs from a DataPageHeader or, with v2, a DataPageHeaderV2, whose first fields are i32.
+func (h *pqHeader) dataPage(b []byte, v2 bool) {
+	enc := byte(2)
+	if v2 {
+		enc = 4
+	}
+	for i, id := 0, byte(0); i < len(b) && b[i]&15 == 5 && b[i]>>4 > 0; {
+		v, k := tcVarint(b[i+1:])
+		if k <= 0 {
+			return
+		}
+		switch id += b[i] >> 4; id {
+		case 1:
+			h.values = max(0, tcZigzag(v))
+		case enc:
+			h.enc = tcZigzag(v)
+			return
+		}
+		i += 1 + k
+	}
+}
+
+func tcZigzag(v uint64) int64 { return int64(v>>1) ^ -int64(v&1) }
+
+// tcVarint reads an unsigned varint: its value and length, 0 when b ends inside
+// it, -1 when it is longer than ten bytes.
+func tcVarint(b []byte) (uint64, int) {
+	var v uint64
+	for i := 0; i < len(b); i++ {
+		if i == 10 {
+			return 0, -1
+		}
+		v |= uint64(b[i]&0x7f) << (7 * i)
+		if b[i] < 0x80 {
+			return v, i + 1
+		}
+	}
+	return 0, 0
+}
+
+// tcStructLen is the length of the Thrift compact struct at the start of b.
+func tcStructLen(b []byte, depth int) (int, bool, bool) {
+	if depth > 16 {
+		return 0, false, false
+	}
+	i := 0
+	for {
+		if i >= len(b) {
+			return 0, false, true
+		}
+		h := b[i]
+		i++
+		if h == 0 {
+			return i, true, false
+		}
+		if h>>4 == 0 {
+			_, k := tcVarint(b[i:])
+			if k <= 0 {
+				return 0, false, k == 0
+			}
+			i += k
+		}
+		m, ok, more := tcSkip(b[i:], h&15, depth)
+		if !ok {
+			return 0, false, more
+		}
+		i += m
+		if i > cdcPQHeaderMax {
+			return 0, false, false
+		}
+	}
+}
+
+// tcSkip is the length of one Thrift compact value of type t at the start of b.
+func tcSkip(b []byte, t byte, depth int) (int, bool, bool) {
+	switch t {
+	case 1, 2: // booleans are in the field header
+		return 0, true, false
+	case 3:
+		if len(b) < 1 {
+			return 0, false, true
+		}
+		return 1, true, false
+	case 4, 5, 6:
+		_, k := tcVarint(b)
+		return max(k, 0), k > 0, k == 0
+	case 7:
+		if len(b) < 8 {
+			return 0, false, true
+		}
+		return 8, true, false
+	case 8:
+		v, k := tcVarint(b)
+		if k <= 0 {
+			return 0, false, k == 0
+		}
+		if v > cdcPQHeaderMax {
+			return 0, false, false
+		}
+		if uint64(len(b)-k) < v {
+			return 0, false, true
+		}
+		return k + int(v), true, false
+	case 9, 10:
+		if len(b) < 1 {
+			return 0, false, true
+		}
+		n, et, i := uint64(b[0]>>4), b[0]&15, 1
+		if n == 15 {
+			v, k := tcVarint(b[1:])
+			if k <= 0 {
+				return 0, false, k == 0
+			}
+			n, i = v, 1+k
+		}
+		if n > cdcPQHeaderMax || depth > 16 {
+			return 0, false, false
+		}
+		for range n {
+			m, ok, more := tcSkip(b[i:], et, depth+1)
+			if !ok {
+				return 0, false, more
+			}
+			i += m
+			if i > cdcPQHeaderMax {
+				return 0, false, false
+			}
+		}
+		return i, true, false
+	case 12:
+		return tcStructLen(b, depth+1)
+	}
+	return 0, false, false
+}
+
 // cdcMaskLookback is how many trailing bytes can influence the low bits the
 // cut masks test; both masks must fit in that many bits.
 const cdcMaskLookback = 16
@@ -810,6 +1317,8 @@ type cdcChunker struct {
 	owned      bool      // chunks are never overwritten: callers may keep them
 	pooled     *[]byte   // the first buffer; returned by release
 	more       []*[]byte // an owned chunker's further buffers
+	abs        int64     // stream offset of buf[start]
+	pq         pqWalk    // format cuts (section 3a)
 }
 
 // Byte buffers of the chunker and of pack verification are recycled by size
@@ -895,7 +1404,7 @@ func (c *cdcChunker) release() {
 func (c *cdcChunker) nextView() ([]byte, error) {
 	for empty := 0; ; {
 		d := c.buf[c.start:min(c.end, c.start+cdcMaxChunkSize)]
-		n, scan, hash := cdcCut(d, c.scan, c.hash)
+		n, scan, hash := cdcCutLimited(&c.pq, c.abs, c.buf[c.start:c.end], c.scan, c.hash)
 		if n == 0 && c.eof {
 			if len(d) == 0 {
 				return nil, io.EOF
@@ -905,16 +1414,19 @@ func (c *cdcChunker) nextView() ([]byte, error) {
 		c.scan, c.hash = scan, hash
 		if n > 0 {
 			c.start += n
+			c.abs += int64(n)
 			return d[:n:n], nil
 		}
 		if c.end == len(c.buf) {
 			c.makeRoom()
 		}
 		m, err := c.r.Read(c.buf[c.end:])
+		c.pq.feed(c.buf[c.end : c.end+m])
 		c.end += m
 		switch {
 		case err == io.EOF:
 			c.eof = true
+			c.pq.finish()
 		case err != nil:
 			return nil, err
 		case m > 0:
@@ -2098,6 +2610,10 @@ type ingestResult struct {
 	// content until it returns nil, and every caller must call it exactly
 	// once, whether or not it goes on to commit the object.
 	finish func() error
+	// formatCuts are the stream offsets of the chunk ends of a part (ingestOptions.part) that are not
+	// content-defined; valid when noted.
+	formatCuts []int64
+	noted      bool
 	// seg, when non-nil, holds the new chunks of a small request that are NOT yet
 	// written: the manifest commit adds its record to the same segment commit
 	// group (publishManifestJoined) so chunks and manifest share one fsync.
@@ -2138,6 +2654,13 @@ type ingestOptions struct {
 	noObject bool
 	// sink, when set, takes the chunks instead of the store's own.
 	sink chunkSink
+	// part is the number of the multipart part the stream is (0: a whole object).
+	// Its format cuts are noted in the result.
+	part int
+	// cuts, when set, says where the chunk that starts at abs ends at the latest,
+	// instead of the format cuts of section 3a. It is asked on the request
+	// goroutine, again when more of the chunk was read.
+	cuts func(abs int64) int64
 }
 
 // directPack reports whether new chunks should stream straight into
@@ -2595,6 +3118,7 @@ func (s *Store) ingestStream(r io.Reader, withMD5 bool, opt ingestOptions) (inge
 		c = newCDCChunker(r)
 		defer c.release()
 	}
+	c.pq = newPQWalk(opt)
 	overlapped := false
 	defer func() {
 		if !overlapped {
@@ -2650,6 +3174,7 @@ func (s *Store) ingestStream(r io.Reader, withMD5 bool, opt ingestOptions) (inge
 	if ss, ok := sink.(*segSink); ok {
 		ss.free() // every chunk deduplicated: nothing reads the views
 	}
+	res.formatCuts, res.noted = c.pq.at, opt.part > 0
 	if etagSum != nil {
 		etagSum.Sum(res.etagMD5[:0])
 		res.resume = resumeOfIngest(&res, objSum, etagSum)
@@ -2741,7 +3266,7 @@ const (
 // (no background part digest)); production runs with none.
 type ingestAblation struct {
 	noPipe, syncPublish, syncWrite, fullVerify, noEarlySync, noChunkPool bool
-	noPartReuse, noAssemble, noPrefix                                    bool
+	noPartReuse, noAssemble, noPrefix, noPageCut                         bool
 	pipeMinMiB, pipeSlots                                                int
 }
 
@@ -2798,6 +3323,8 @@ func init() {
 			ingestAblate.noAssemble = true
 		case "noprefix":
 			ingestAblate.noPrefix = true
+		case "nopagecut":
+			ingestAblate.noPageCut = true
 		default:
 			if v, ok := strings.CutPrefix(strings.TrimSpace(f), "pipemin="); ok {
 				ingestAblate.pipeMinMiB, _ = strconv.Atoi(v)
@@ -3026,6 +3553,7 @@ func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions, 
 	var tail []byte // the unfinished chunk after the previous batch's last cut
 	var base int64  // stream offset of the next batch's first byte
 	scan, hash := 0, uint64(0)
+	pq := newPQWalk(opt)
 	eof := false
 	for !eof || len(tail) > 0 {
 		b := p.get()
@@ -3039,12 +3567,15 @@ func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions, 
 				return ingestResult{}, fmt.Errorf("chunking failed: %w", err)
 			}
 		}
+		if pq.feed(b.buf[len(tail):filled]); eof {
+			pq.finish()
+		}
 		b.cuts = b.cuts[:0]
 		off := 0
 		for off < filled {
 			d := b.buf[off:min(filled, off+cdcMaxChunkSize)]
 			var n int
-			if n, scan, hash = cdcCut(d, scan, hash); n == 0 {
+			if n, scan, hash = cdcCutLimited(&pq, base+int64(off), b.buf[off:filled], scan, hash); n == 0 {
 				if !eof {
 					break // resumed at scan in the next batch
 				}
@@ -3110,6 +3641,7 @@ func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions, 
 		etagSum.Sum(res.etagMD5[:0])
 		res.resume = resumeOfIngest(&res, objSum, etagSum)
 	}
+	res.formatCuts, res.noted = pq.at, opt.part > 0
 	return res, nil
 }
 
@@ -27402,6 +27934,8 @@ type multipartPart struct {
 	proof      *multipartPartProof
 	state      []byte
 	uploadedAt time.Time
+	formatCuts []int64 // process-local: chunk ends that are not content-defined; valid when noted
+	noted      bool
 }
 
 // multipartUpload is one in-progress (persistent, journal-backed) multipart
@@ -39809,7 +40343,7 @@ func (b bodyReader) Read(p []byte) (int, error) {
 // request's declared checksums against the digests accumulated during
 // that same pass. Verification precedes any manifest or journal write, so
 // a payload that fails it is never visible; its chunks are unreachable.
-func (srv *Server) ingestRequestBody(w http.ResponseWriter, r *http.Request, check payloadCheck, overlap, part bool, tap *multipartHashTap) (ingestResult, error) {
+func (srv *Server) ingestRequestBody(w http.ResponseWriter, r *http.Request, check payloadCheck, overlap bool, part int, tap *multipartHashTap) (ingestResult, error) {
 	if r.ContentLength > maxStreamedBodySize {
 		return ingestResult{}, &http.MaxBytesError{Limit: maxStreamedBodySize}
 	}
@@ -39828,9 +40362,9 @@ func (srv *Server) ingestRequestBody(w http.ResponseWriter, r *http.Request, che
 	if ck != nil {
 		body = io.TeeReader(body, ck)
 	}
-	opt := ingestOptions{size: r.ContentLength, overlapFlush: overlap}
+	opt := ingestOptions{size: r.ContentLength, overlapFlush: overlap, part: part}
 	// A part's own SHA-256 is recorded nowhere: compute it only for a claim or a proof.
-	opt.noObject = part && tap == nil && check.sha256 == "" && check.algo != checksumSHA256
+	opt.noObject = part > 0 && tap == nil && check.sha256 == "" && check.algo != checksumSHA256
 	ing, err := srv.store.ingestStream(tap.wrap(body), true, opt)
 	if err != nil {
 		return ingestResult{}, err
@@ -40709,7 +41243,7 @@ func (srv *Server) handlePutObject(w http.ResponseWriter, r *http.Request, bucke
 		writeBucketOrInternalError(w, err, resource)
 		return
 	}
-	ing, err := srv.ingestRequestBody(w, r, check, true, false, nil)
+	ing, err := srv.ingestRequestBody(w, r, check, true, 0, nil)
 	if err != nil {
 		op.header(w, err)
 		writeRequestError(w, err, resource)
@@ -44989,6 +45523,7 @@ func (s *Store) commitPart(bucket, key, uploadID string, partNumber int, ing ing
 		return s.commitPartRecord(bucket, key, uploadID, &multipartPart{
 			partNumber: partNumber, size: ing.size, etag: etag, chunks: ing.chunks, pages: record.Pages,
 			proof: ing.partProof, state: ing.partState, uploadedAt: uploadedAt,
+			formatCuts: ing.formatCuts, noted: ing.noted,
 		}, payload)
 	})
 	if err != nil {
@@ -45438,7 +45973,9 @@ func (m *multipartReader) Read(p []byte) (int, error) {
 // the canonical scanner of the concatenation has just cut exactly at a part
 // chunk's start, it would cut exactly at that chunk's end: the chunk is adopted
 // as a canonical chunk without scanning it (its bytes were verified against its
-// digest by the read). Only from each part's last chunk (its end is the part's
+// digest by the read). A format cut (section 3a) depends on more than that, so
+// pqWalk.endsAt decides for each part chunk whether the canonical scanner, which
+// follows the whole object's pages, has a cut at its end and none before. Only from each part's last chunk (its end is the part's
 // end, not a cut) until the canonical scanner next cuts on a part chunk boundary
 // (CDC resynchronisation) are bytes scanned, digested and staged as at ingest.
 // The whole-object SHA-256 still runs over every byte in order: SHA-256 states
@@ -45455,6 +45992,7 @@ type assemblePiece struct {
 	n    int64
 	part int
 	cut  bool // the part's chunker cut at its end (not the part's last chunk)
+	how  int8 // that cut: 1 content-defined, 2 a format cut (section 3a), 0 not noted
 	lazy bool // the prefix digest covers it: read only if the scanner needs its bytes
 	data []byte
 	err  error
@@ -45483,11 +46021,29 @@ func (s *Store) readAssemblePiece(p *assemblePiece, h *packHandles) {
 // renumbered part cannot be taken for the hashed one. Fields are under Store.mu.
 type mpPrefix struct {
 	parts   []*multipartPart
-	states  [][]byte // states[i]: marshaled SHA-256 state after parts[:i+1] (~108 B)
-	gen     int      // bumped whenever the chain is cut back
+	states  []*mpState // states[i]: after parts[:i+1]
+	gen     int        // bumped whenever the chain is cut back
 	running bool
 	holds   int           // completions in progress: the extension stops at its next part
 	done    chan struct{} // closed when the running extension exits
+}
+
+// mpState is what the background pass knows after some leading parts: the
+// marshaled SHA-256 state (~108 B) and the object's format cuts (section 3a) up
+// to there, nil when they were too many to keep.
+type mpState struct {
+	sha  []byte
+	walk *pqWalk
+}
+
+const mpPlacesMax = 64 << 10 // 1 MiB; a usual file has one or two per column chunk
+
+func (st *mpState) keepWalk(w *pqWalk) {
+	if len(w.places) <= mpPlacesMax {
+		c := *w
+		c.places, c.carry = slices.Clip(c.places), slices.Clip(c.carry) // w and other copies go on from here
+		st.walk = &c
+	}
 }
 
 // prefixSlots bounds background prefix extensions process-wide.
@@ -45520,7 +46076,7 @@ func (s *Store) extendPrefix(bucket, key, uploadID string) {
 	default:
 		return
 	}
-	var state []byte
+	var state *mpState
 	if n := len(pf.states); n > 0 {
 		state = pf.states[n-1]
 	}
@@ -45529,7 +46085,7 @@ func (s *Store) extendPrefix(bucket, key, uploadID string) {
 	go s.runPrefix(up, pf, next, pf.gen, state)
 }
 
-func (s *Store) runPrefix(up *multipartUpload, pf *mpPrefix, next *multipartPart, gen int, state []byte) {
+func (s *Store) runPrefix(up *multipartUpload, pf *mpPrefix, next *multipartPart, gen int, state *mpState) {
 	h := &packHandles{fds: &s.fds}
 	defer func() {
 		h.close()
@@ -45541,9 +46097,14 @@ func (s *Store) runPrefix(up *multipartUpload, pf *mpPrefix, next *multipartPart
 		s.prefixWG.Done()
 	}()
 	sum := sha256.New()
+	walk := &pqWalk{}
 	if state != nil {
-		if sum.(encoding.BinaryUnmarshaler).UnmarshalBinary(state) != nil {
+		if sum.(encoding.BinaryUnmarshaler).UnmarshalBinary(state.sha) != nil {
 			return
+		}
+		if walk = nil; state.walk != nil {
+			w := *state.walk
+			walk = &w
 		}
 	}
 	for {
@@ -45559,18 +46120,28 @@ func (s *Store) runPrefix(up *multipartUpload, pf *mpPrefix, next *multipartPart
 				return // the completion reads (and reports) it
 			}
 			sum.Write(data)
+			if walk != nil {
+				walk.feed(data)
+			}
+		}
+		after := &mpState{}
+		if walk != nil {
+			if after.keepWalk(walk); after.walk == nil {
+				walk = nil
+			}
 		}
 		st, err := sum.(encoding.BinaryMarshaler).MarshalBinary()
 		if err != nil {
 			return
 		}
+		after.sha = st
 		s.mu.Lock()
 		cur, ok := s.uploads[up.uploadID]
 		if !ok || cur != up || pf.gen != gen || up.parts[next.partNumber] != next || len(pf.parts)+1 != next.partNumber {
 			s.mu.Unlock()
 			return
 		}
-		pf.parts, pf.states = append(pf.parts, next), append(pf.states, st)
+		pf.parts, pf.states = append(pf.parts, next), append(pf.states, after)
 		next = up.parts[next.partNumber+1]
 		stop := next == nil || pf.holds > 0
 		s.mu.Unlock()
@@ -45581,9 +46152,9 @@ func (s *Store) runPrefix(up *multipartUpload, pf *mpPrefix, next *multipartPart
 }
 
 // holdPrefix stops up's prefix extension at its next part boundary, waits for
-// it, and returns the digest state after the longest leading run of parts that
+// it, and returns the state after the longest leading run of parts that
 // the prefix covers exactly (k parts; 0 and nil when none). release ends the hold.
-func (s *Store) holdPrefix(bucket, key, uploadID string, parts []*multipartPart) (k int, state []byte, release func()) {
+func (s *Store) holdPrefix(bucket, key, uploadID string, parts []*multipartPart) (k int, state *mpState, release func()) {
 	s.mu.Lock()
 	up, err := s.lookupUploadLocked(bucket, key, uploadID)
 	if err != nil || up.prefix == nil {
@@ -45618,14 +46189,14 @@ func (s *Store) holdPrefix(bucket, key, uploadID string, parts []*multipartPart)
 // seam chunks of parts' concatenation, writing every byte to extra (a
 // full-object checksum) as well. Physical placement of new chunks follows
 // ingestStream's known-size policy for total. With state, the SHA-256 state
-// after parts[:pre] (an mpPrefix), those parts' chunks are not hashed again:
+// after parts[:pre] (an mpPrefix) with it, those parts' chunks are not hashed again:
 // an adopted one is only confirmed present (as any deduplicated reference),
 // and only those the scanner needs are read, verified, at all.
-func (s *Store) assembleMultipart(parts []*multipartPart, total int64, extra hash.Hash, pre int, state []byte) (ingestResult, error) {
+func (s *Store) assembleMultipart(parts []*multipartPart, total int64, extra hash.Hash, pre int, state *mpState) (ingestResult, error) {
 	obj := sha256.New()
 	if state == nil || extra != nil {
 		pre = 0
-	} else if err := obj.(encoding.BinaryUnmarshaler).UnmarshalBinary(state); err != nil {
+	} else if err := obj.(encoding.BinaryUnmarshaler).UnmarshalBinary(state.sha); err != nil {
 		return ingestResult{}, err
 	}
 	opt := ingestOptions{size: total}
@@ -45641,6 +46212,8 @@ func (s *Store) assembleMultipart(parts []*multipartPart, total int64, extra has
 
 	// Part chunk cursor (issue order) and read-ahead ring.
 	pi, ci := 0, 0
+	var partAt int64    // in part pi, of chunk ci
+	var formats []int64 // the rest of part pi's format cuts
 	nextRef := func(p *assemblePiece) (bool, error) {
 		for pi < len(parts) && ci >= len(parts[pi].chunks) {
 			pi, ci = pi+1, 0
@@ -45648,13 +46221,21 @@ func (s *Store) assembleMultipart(parts []*multipartPart, total int64, extra has
 		if pi >= len(parts) {
 			return false, nil
 		}
+		if ci == 0 {
+			partAt, formats = 0, parts[pi].formatCuts
+		}
 		ref := parts[pi].chunks[ci]
 		sum, err := decodeHexSHA256(ref.SHA256)
 		if err != nil {
 			return false, err
 		}
 		p.sum, p.n, p.part = sum, ref.Length, parts[pi].partNumber
-		p.cut = ci < len(parts[pi].chunks)-1
+		p.cut, p.how = ci < len(parts[pi].chunks)-1, 0
+		if partAt += ref.Length; parts[pi].noted {
+			if p.how = 1; len(formats) > 0 && formats[0] == partAt {
+				p.how, formats = 2, formats[1:]
+			}
+		}
 		p.lazy = pi < pre
 		p.data, p.err, p.pan = nil, nil, nil
 		ci++
@@ -45738,10 +46319,17 @@ func (s *Store) assembleMultipart(parts []*multipartPart, total int64, extra has
 	// The canonical scanner's unfinished chunk is buf[start:end] (shorter than
 	// cdcMaxChunkSize between pieces); whole names the part chunk it began with
 	// when that chunk started at a canonical cut.
-	bp := getClassBuf(2 * cdcMaxChunkSize)
+	// A format cut may hold the unfinished chunk while it waits for a header
+	// (section 3a): up to little more than cdcPQHeaderMax bytes beyond a chunk.
+	bp := getClassBuf(2*cdcMaxChunkSize + 2*cdcPQHeaderMax)
 	defer putClassBuf(bp)
 	buf := *bp
 	start, end, scan, hash := 0, 0, 0, uint64(0)
+	var pq pqWalk
+	walked := pre > 0 && state.walk != nil // over the first pre parts
+	if walked {
+		pq = *state.walk
+	}
 	var whole *[32]byte
 	var wholeSum [32]byte
 	wholeLen := 0
@@ -45755,7 +46343,8 @@ func (s *Store) assembleMultipart(parts []*multipartPart, total int64, extra has
 		p := &ring[consumed%assembleLookahead]
 		consumed++
 		last := !more && consumed == issued
-		adopt := start == end && (p.cut || last) && !ingestAblate.noPartReuse
+		fresh := start == end && (p.cut || last) && !ingestAblate.noPartReuse
+		adopt := fresh && p.lazy && walked && (last || p.how != 0) && pq.endsAt(res.size, p.n, last || p.how == 1)
 		if p.lazy && adopt {
 			// Hashed into the prefix when it was read and verified; reference it.
 			fireTestHook(hookBeforeChunkWrite)
@@ -45781,6 +46370,12 @@ func (s *Store) assembleMultipart(parts []*multipartPart, total int64, extra has
 		fireTestHook(hookMultipartSourcePayload)
 		data := p.data
 		p.data = nil
+		if !p.lazy || !walked {
+			pq.feed(data)
+		}
+		if fresh && !adopt {
+			adopt = pq.endsAt(res.size, p.n, last || p.how == 1 || p.how == 0 && cdcCutAt(data))
+		}
 		if !p.lazy {
 			obj.Write(data)
 			if extra != nil {
@@ -45805,7 +46400,7 @@ func (s *Store) assembleMultipart(parts []*multipartPart, total int64, extra has
 		end += copy(buf[end:], data)
 		for {
 			d := buf[start:min(end, start+cdcMaxChunkSize)]
-			n, sc, h := cdcCut(d, scan, hash)
+			n, sc, h := cdcCutLimited(&pq, res.size, buf[start:end], scan, hash)
 			if n == 0 {
 				scan, hash = sc, h
 				break
@@ -45818,11 +46413,19 @@ func (s *Store) assembleMultipart(parts []*multipartPart, total int64, extra has
 			scan, hash, whole = 0, 0, nil
 		}
 	}
-	if start < end {
-		known := whole != nil && end-start == wholeLen
-		if err := emit(wholeSum, buf[start:end], known); err != nil {
+	pq.finish()
+	for start < end { // the rest: a format cut may still fall in it (section 3a)
+		d := buf[start:min(end, start+cdcMaxChunkSize)]
+		n, _, _ := cdcCutLimited(&pq, res.size, buf[start:end], scan, hash)
+		if n == 0 {
+			n = len(d)
+		}
+		known := whole != nil && n == wholeLen
+		if err := emit(wholeSum, d[:n], known); err != nil {
 			return ingestResult{}, err
 		}
+		start += n
+		scan, hash, whole = 0, 0, nil
 	}
 	if res.size != total {
 		return ingestResult{}, errors.New("multipart: assembled size disagrees with the parts")
@@ -46177,7 +46780,7 @@ func (srv *Server) handleUploadPart(w http.ResponseWriter, r *http.Request, buck
 	}
 
 	tap := srv.store.startMultipartHash(bucket, key, uploadID, partNumber)
-	ing, err := srv.ingestRequestBody(w, r, check, false, true, tap)
+	ing, err := srv.ingestRequestBody(w, r, check, false, partNumber, tap)
 	if err != nil {
 		writeRequestError(w, err, "/"+bucket+"/"+key)
 		return
@@ -46280,7 +46883,7 @@ func (srv *Server) handleUploadPartCopy(w http.ResponseWriter, r *http.Request, 
 		// The range length is exact: it selects the known-size routes (pipeline,
 		// direct pack) as for an UploadPart body of that length (D60-U).
 		ing, err = srv.store.ingestStream(tap.wrap(&copyPartReader{source: rd}), true,
-			ingestOptions{size: rng.end - rng.start + 1, noObject: tap == nil})
+			ingestOptions{size: rng.end - rng.start + 1, noObject: tap == nil, part: partNumber})
 		if err != nil {
 			writeInternalError(w, err, resource)
 			return
@@ -83120,6 +83723,9 @@ func peerBackoff(ctx context.Context, attempt int) bool {
 // readPeerBody reads at most limit bytes of resp's body, refusing a declared
 // or actual length past it rather than truncating.
 func readPeerBody(resp *http.Response, limit int64) ([]byte, error) {
+	if resp.Request != nil && resp.Request.Method == http.MethodHead {
+		return nil, nil // the declared length is the object's; no body follows
+	}
 	if resp.ContentLength > limit {
 		return nil, fmt.Errorf("%w (%d > %d bytes)", errPeerResponseTooLarge, resp.ContentLength, limit)
 	}
@@ -201390,10 +201996,11 @@ const (
 	zeros3ComposePath = "/_zeros3/v1/compose"
 	zeros3RootPath    = "/_zeros3/v1/root"
 
-	composeVersion    = 1
+	composeVersion    = 2        // 2: cut_at_ranges
 	composeMaxBody    = 64 << 20 // the request, literals included
 	composeMaxSources = 100_000
 	composeMaxRanges  = 1_000_000
+	composeCutMin     = 4 << 10 // a shorter range shares its chunk with its neighbours
 
 	rootHoldTTL  = 2 * time.Minute
 	rootHoldsMax = 256
@@ -201447,6 +202054,7 @@ type ComposeRequest struct {
 	Metadata    map[string]string `json:"metadata,omitempty"`
 	Size        *int64            `json:"size,omitempty"`          // refuse a result of another size
 	SHA256      string            `json:"object_sha256,omitempty"` // or with other bytes
+	CutAtRanges bool              `json:"cut_at_ranges,omitempty"` // version 2: chunks end where ranges do
 
 	cond putCondition
 	op   *operation
@@ -201481,6 +202089,7 @@ type composeInput struct {
 	size  int64
 	open  func(off, n int64) io.ReadCloser
 	chunk func(off, n int64) ([32]byte, bool) // the proven digest of exactly these bytes, once they were read
+	end   func(off int64) (int64, bool)       // where the source's chunk that starts at off ends, once that was read
 	tar   func(w io.Writer) error
 	hint  int64 // of a tar's size
 }
@@ -201535,22 +202144,37 @@ func (s *Store) composeManifest(uuid string, sha [32]byte, size int64) *composeI
 		}
 		return &composeObjectReader{objectReaderIO{rd: rd}, rd.close}
 	}
-	var view *servedManifest // the rows around the last query
-	in.chunk = func(off, n int64) (sum [32]byte, ok bool) {
-		if !listed {
-			return sum, false
+	var view *servedManifest                            // the rows around the last query
+	row := func(off int64) (v *servedManifest, i int) { // of the chunk that starts at off
+		if sm == nil || off >= size {
+			return nil, 0
 		}
 		if view == nil || off < view.start(0) || off >= view.start(view.chunkCount()) {
 			v, err := s.listView(sm, off, min(size, off+listWindow))
 			if err != nil {
-				return sum, false
+				return nil, 0
 			}
 			view = v
 		}
-		if i := view.locate(off); i < view.chunkCount() && view.start(i) == off && view.length(i) == n {
-			return view.sum(i), true
+		if i := view.locate(off); i < view.chunkCount() && view.start(i) == off {
+			return view, i
+		}
+		return nil, 0
+	}
+	in.chunk = func(off, n int64) (sum [32]byte, ok bool) {
+		if !listed {
+			return sum, false
+		}
+		if v, i := row(off); v != nil && v.length(i) == n {
+			return v.sum(i), true
 		}
 		return sum, false
+	}
+	in.end = func(off int64) (int64, bool) {
+		if v, i := row(off); v != nil {
+			return off + v.length(i), true
+		}
+		return 0, false
 	}
 	return in
 }
@@ -201720,25 +202344,38 @@ func (h *composeHeld) open(src *ComposeSource) (in *composeInput, res ComposeRes
 	in = &composeInput{size: f.Info.Size, open: func(off, n int64) io.ReadCloser { return composeSection(f, off, n) }}
 	var ext []ftExt // of the window [from, to) of the last query
 	var from, to int64
-	in.chunk = func(off, n int64) (sum [32]byte, ok bool) {
+	row := func(off int64) *ftExt { // a whole chunk that starts at off
 		if off < from || off >= to {
 			var err error
 			if ext, err = rd.st.view.extents(f.Info.Ino, off, off+ftReadWindow); err != nil {
-				return sum, false
+				return nil
 			}
 			from, to = off, off+ftReadWindow
 		}
 		i, ok := slices.BinarySearchFunc(ext, off, func(e ftExt, off int64) int { return cmp.Compare(e.start(), off) })
-		if !ok || ext[i].flags != ftChunk && ext[i].flags != ftChunkOp || ext[i].off != 0 || ext[i].n != n || ext[i].clen != n {
-			return sum, false
+		if !ok || ext[i].flags != ftChunk && ext[i].flags != ftChunkOp || ext[i].off != 0 || ext[i].clen != ext[i].n {
+			return nil
 		}
-		return ext[i].sum, true
+		return &ext[i]
+	}
+	in.chunk = func(off, n int64) (sum [32]byte, ok bool) {
+		if e := row(off); e != nil && e.n == n {
+			return e.sum, true
+		}
+		return sum, false
+	}
+	in.end = func(off int64) (int64, bool) {
+		if e := row(off); e != nil {
+			return off + e.n, true
+		}
+		return 0, false
 	}
 	return in, res, nil
 }
 
 // composePlan clips the ranges and joins those that continue each other. It returns the size of the result.
-func composePlan(ranges []ComposeRange, in []*composeInput) (out []composePiece, total int64, err error) {
+// With cut, ranges that continue each other are not joined.
+func composePlan(ranges []ComposeRange, in []*composeInput, cut bool) (out []composePiece, total int64, err error) {
 	if ranges == nil {
 		for i := range in {
 			ranges = append(ranges, ComposeRange{Source: &i})
@@ -201777,7 +202414,7 @@ func composePlan(ranges []ComposeRange, in []*composeInput) (out []composePiece,
 			return nil, 0, &http.MaxBytesError{Limit: maxStreamedBodySize}
 		}
 		total += p.n
-		if k := len(out) - 1; k >= 0 && p.data == nil && out[k].data == nil && out[k].in == p.in && (p.in == nil || out[k].off+out[k].n == p.off) {
+		if k := len(out) - 1; !cut && k >= 0 && p.data == nil && out[k].data == nil && out[k].in == p.in && (p.in == nil || out[k].off+out[k].n == p.off) {
 			out[k].n += p.n
 			continue
 		}
@@ -201794,6 +202431,7 @@ type composeReader struct {
 	cur    io.ReadCloser
 	left   int64
 	k      int // the piece known was last asked about
+	c      int // and cut
 	reused int64
 }
 
@@ -201858,6 +202496,32 @@ func (r *composeReader) known(off, n int64) (sum [32]byte, ok bool) {
 	return sum, ok
 }
 
+// cut answers ingestOptions.cuts for ComposeRequest.CutAtRanges. A range of at least composeCutMin bytes has cuts at
+// both ends. In it, a chunk that starts where one of the source starts ends where that one does, whatever cut it there,
+// so what the source holds is taken as it is.
+func (r *composeReader) cut(abs int64) int64 {
+	for r.c < len(r.pieces) && r.pieces[r.c].at+r.pieces[r.c].n <= abs {
+		r.c++
+	}
+	for i := r.c; i < len(r.pieces); i++ {
+		x := &r.pieces[i]
+		if x.n < composeCutMin {
+			continue
+		}
+		if x.at > abs {
+			return x.at
+		}
+		end := x.at + x.n
+		if x.in != nil && x.in.end != nil {
+			if e, ok := x.in.end(abs - x.at + x.off); ok {
+				end = min(end, x.at+e-x.off)
+			}
+		}
+		return end
+	}
+	return math.MaxInt64
+}
+
 // Compose makes one object out of ranges of what the store holds (comment of this section).
 func (s *Store) Compose(ctx context.Context, req ComposeRequest) (res ComposeResult, err error) {
 	var want [32]byte
@@ -201892,7 +202556,7 @@ func (s *Store) Compose(ctx context.Context, req ComposeRequest) (res ComposeRes
 	defer rd.close()
 	opt := ingestOptions{overlapFlush: true}
 	if i := slices.IndexFunc(in, func(x *composeInput) bool { return x.tar != nil }); i >= 0 {
-		if len(in) != 1 || len(req.Ranges) != 0 {
+		if len(in) != 1 || len(req.Ranges) != 0 || req.CutAtRanges {
 			return res, fmt.Errorf("%w: a tar source is used whole and alone", errCompose)
 		}
 		pr, pw := io.Pipe()
@@ -201912,8 +202576,11 @@ func (s *Store) Compose(ctx context.Context, req ComposeRequest) (res ComposeRes
 			return res, rerr
 		}
 	} else {
-		if rd.pieces, opt.size, err = composePlan(req.Ranges, in); err != nil {
+		if rd.pieces, opt.size, err = composePlan(req.Ranges, in, req.CutAtRanges); err != nil {
 			return res, err
+		}
+		if req.CutAtRanges {
+			opt.cuts = rd.cut
 		}
 		if req.Size != nil && *req.Size != opt.size {
 			return res, fmt.Errorf("%w: %d bytes", errComposeSum, opt.size)
@@ -201960,8 +202627,8 @@ func (srv *Server) handleCompose(w http.ResponseWriter, r *http.Request, check p
 	}
 	var req ComposeRequest
 	err := volJSON(body, &req) // a field this build does not know would change the bytes meant
-	if err != nil || req.Version != composeVersion || req.Bucket == "" || req.Key == "" {
-		writeSyncError(w, http.StatusBadRequest, "MalformedRequest", fmt.Sprintf("a compose request names compose_version %d, a bucket and a key: %v", composeVersion, err))
+	if err != nil || req.Version < 1 || req.Version > composeVersion || req.CutAtRanges && req.Version < 2 || req.Bucket == "" || req.Key == "" {
+		writeSyncError(w, http.StatusBadRequest, "MalformedRequest", fmt.Sprintf("a compose request names a compose_version up to %d, a bucket and a key: %v", composeVersion, err))
 		return
 	}
 	if req.cond, err = parsePutCondition(r); err != nil {
@@ -202849,7 +203516,9 @@ func runCompose(args []string) {
 		req.Sources = append(req.Sources, src)
 	}
 	var err error
-	req.Version = composeVersion
+	if req.Version = 1; req.CutAtRanges {
+		req.Version = 2
+	}
 	req.Bucket, req.Key, err = parseS3URI(f.Arg(n - 1))
 	fail(err)
 	req.ContentType, req.SHA256 = cmp.Or(*contentType, req.ContentType), cmp.Or(*sum, req.SHA256)
@@ -202872,8 +203541,14 @@ func postCompose(cfg syncClientConfig, req *ComposeRequest, headers map[string]s
 		return res, err
 	}
 	if d.Compose < req.Version {
-		return res, errors.New("the server does not compose objects")
+		return res, errComposeOld
 	}
+	return sendCompose(cfg, req, headers)
+}
+
+var errComposeOld = errors.New("the server does not compose objects, or not in this way")
+
+func sendCompose(cfg syncClientConfig, req *ComposeRequest, headers map[string]string) (res ComposeResult, err error) {
 	body, err := json.Marshal(req)
 	if err != nil {
 		return res, err
@@ -202889,7 +203564,1020 @@ func postCompose(cfg syncClientConfig, req *ComposeRequest, headers map[string]s
 }
 
 // =============================================================================
-// 16ze. Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+// 16ze. Views of scientific datasets: columns of a Parquet file, arrays by catalog (`zeros3 dataset`, DF172)
+//
+// A view is an ordinary object (or a prefix of them) whose bytes are ranges of a source object, plus the little
+// metadata that says so in the format's own terms. Any reader of the format reads it; nothing in it refers to the
+// source, and the source is not changed. The client reads metadata only, and a compose request does the rest: it pins
+// the source by ETag, reads and checks its chunks, and stores what is new. With cut_at_ranges, and a source cut at the
+// same places (section 3a for Parquet; dataset align for others), what is new is the metadata.
+//
+//   - dataset columns: a Parquet file of some top-level columns, and of some row groups, of another. Pages, dictionaries,
+//     column indexes and Bloom filters are the source's bytes. The footer is written anew, and so are the offset indexes,
+//     which hold positions in the file.
+//   - dataset zarr: the objects of a Zarr store from a catalog of references (kerchunk's JSON, version 1): for each key
+//     inline bytes or a range of an object. The catalog comes from a tool that reads the format (HDF5, NetCDF, GRIB, TIFF,
+//     FITS); it is inert data here, and a wrong one makes wrong arrays, never a damaged source. Templates and generated
+//     references are refused.
+//   - dataset align: stores a source again with its chunks cut at the ranges of a catalog. The bytes stay the same.
+// =============================================================================
+
+// tcFields is a Thrift compact struct as it was read; tcList a list or set.
+type (
+	tcFields []tcField
+	tcField  struct {
+		id int16
+		t  byte
+		v  any // bool, int64, []byte (binary; a double's eight bytes), *tcList, *tcFields
+	}
+	tcList struct {
+		t     byte
+		items []any
+	}
+)
+
+const (
+	tcTrue, tcFalse, tcI32, tcI64, tcDouble, tcBinary, tcListType, tcStruct = 1, 2, 5, 6, 7, 8, 9, 12
+
+	pqFooterMax = 64 << 20
+)
+
+var errPQProject = errors.New("parquet: cannot make this projection")
+
+type tcReader struct {
+	b   []byte
+	err error
+}
+
+func (r *tcReader) fail() {
+	if r.err == nil {
+		r.err = errors.New("parquet: damaged footer")
+	}
+	r.b = nil
+}
+
+func (r *tcReader) byte() byte {
+	if len(r.b) == 0 {
+		r.fail()
+		return 0
+	}
+	c := r.b[0]
+	r.b = r.b[1:]
+	return c
+}
+
+func (r *tcReader) take(n uint64) []byte {
+	if n > uint64(len(r.b)) {
+		r.fail()
+		return nil
+	}
+	p := r.b[:n:n]
+	r.b = r.b[n:]
+	return p
+}
+
+func (r *tcReader) varint() uint64 {
+	v, n := tcVarint(r.b)
+	if n <= 0 {
+		r.fail()
+		return 0
+	}
+	r.b = r.b[n:]
+	return v
+}
+
+func (r *tcReader) fields(depth int) *tcFields {
+	var out tcFields
+	last := int16(0)
+	for r.err == nil {
+		c := r.byte()
+		if c == 0 {
+			break
+		}
+		if d := int16(c >> 4); d != 0 {
+			last += d
+		} else {
+			last = int16(tcZigzag(r.varint()))
+		}
+		out = append(out, tcField{last, c & 15, r.value(c&15, depth, false)})
+	}
+	return &out
+}
+
+func (r *tcReader) value(t byte, depth int, item bool) any {
+	if depth > 24 {
+		r.fail()
+		return nil
+	}
+	switch t {
+	case tcTrue, tcFalse:
+		if item {
+			return r.byte() == tcTrue
+		}
+		return t == tcTrue
+	case 3:
+		return int64(int8(r.byte()))
+	case 4, tcI32, tcI64:
+		return tcZigzag(r.varint())
+	case tcDouble:
+		return r.take(8)
+	case tcBinary:
+		return r.take(r.varint())
+	case tcListType, 10:
+		c := r.byte()
+		n := uint64(c >> 4)
+		if n == 15 {
+			n = r.varint()
+		}
+		if n > uint64(len(r.b)) {
+			r.fail()
+			return nil
+		}
+		l := &tcList{t: c & 15}
+		for ; n > 0 && r.err == nil; n-- {
+			l.items = append(l.items, r.value(l.t, depth+1, true))
+		}
+		return l
+	case tcStruct:
+		return r.fields(depth + 1)
+	}
+	r.fail()
+	return nil
+}
+
+func tcAppendInt(b []byte, v int64) []byte {
+	return binary.AppendUvarint(b, uint64(v<<1)^uint64(v>>63))
+}
+
+func tcAppendFields(b []byte, f *tcFields) []byte {
+	last := int16(0)
+	for _, x := range *f {
+		t := x.t
+		if v, ok := x.v.(bool); ok {
+			if t = tcFalse; v {
+				t = tcTrue
+			}
+		}
+		if d := x.id - last; d > 0 && d <= 15 {
+			b = append(b, byte(d)<<4|t)
+		} else {
+			b = tcAppendInt(append(b, t), int64(x.id))
+		}
+		if last = x.id; t > tcFalse {
+			b = tcAppendValue(b, t, x.v)
+		}
+	}
+	return append(b, 0)
+}
+
+func tcAppendValue(b []byte, t byte, v any) []byte {
+	switch v := v.(type) {
+	case bool: // of a list
+		if v {
+			return append(b, tcTrue)
+		}
+		return append(b, tcFalse)
+	case int64:
+		if t == 3 {
+			return append(b, byte(v))
+		}
+		return tcAppendInt(b, v)
+	case []byte:
+		if t == tcBinary {
+			b = binary.AppendUvarint(b, uint64(len(v)))
+		}
+		return append(b, v...)
+	case *tcList:
+		if len(v.items) < 15 {
+			b = append(b, byte(len(v.items))<<4|v.t)
+		} else {
+			b = binary.AppendUvarint(append(b, 0xf0|v.t), uint64(len(v.items)))
+		}
+		for _, x := range v.items {
+			b = tcAppendValue(b, v.t, x)
+		}
+		return b
+	case *tcFields:
+		return tcAppendFields(b, v)
+	}
+	return b
+}
+
+func (f *tcFields) index(id int16) int {
+	return slices.IndexFunc(*f, func(x tcField) bool { return x.id == id })
+}
+
+func tcGet[T any](f *tcFields, id int16) (v T, ok bool) {
+	if i := f.index(id); i >= 0 {
+		v, ok = (*f)[i].v.(T)
+	}
+	return v, ok
+}
+
+func (f *tcFields) set(id int16, t byte, v any) {
+	if i := f.index(id); i >= 0 {
+		(*f)[i].t, (*f)[i].v = t, v
+		return
+	}
+	i := 0
+	for i < len(*f) && (*f)[i].id < id {
+		i++
+	}
+	*f = slices.Insert(*f, i, tcField{id, t, v})
+}
+
+func (f *tcFields) drop(id int16) {
+	if i := f.index(id); i >= 0 {
+		*f = slices.Delete(*f, i, i+1)
+	}
+}
+
+func tcStructs(l *tcList) (out []*tcFields, ok bool) {
+	if l == nil {
+		return nil, false
+	}
+	for _, x := range l.items {
+		f, ok := x.(*tcFields)
+		if !ok {
+			return nil, false
+		}
+		out = append(out, f)
+	}
+	return out, true
+}
+
+func tcListOf(items []*tcFields) *tcList {
+	l := &tcList{t: tcStruct}
+	for _, x := range items {
+		l.items = append(l.items, x)
+	}
+	return l
+}
+
+// pqProject plans a projection of the Parquet file src, of which read gives any range: the ranges of the new file, in
+// which source 0 is the file. groups are the row groups to keep, ascending (nil: all).
+func pqProject(size int64, read func(off, n int64) ([]byte, error), columns []string, groups []int) (ranges []ComposeRange, total int64, err error) {
+	refuse := func(format string, a ...any) ([]ComposeRange, int64, error) {
+		return nil, 0, fmt.Errorf("%w: "+format, append([]any{errPQProject}, a...)...)
+	}
+	damaged := func() ([]ComposeRange, int64, error) { return nil, 0, errors.New("parquet: damaged footer") }
+	if size < 12 {
+		return refuse("not a Parquet file")
+	}
+	end, err := read(size-8, 8)
+	if err != nil {
+		return nil, 0, err
+	}
+	n := int64(binary.LittleEndian.Uint32(end))
+	if string(end[4:]) != "PAR1" || n > size-12 {
+		return refuse("not a Parquet file, or one with an encrypted footer")
+	}
+	if n > pqFooterMax {
+		return refuse("a footer of %d bytes", n)
+	}
+	raw, err := read(size-8-n, n)
+	if err != nil {
+		return nil, 0, err
+	}
+	r := &tcReader{b: raw}
+	meta := r.fields(0)
+	if r.err != nil {
+		return nil, 0, r.err
+	}
+	if meta.index(8) >= 0 {
+		return refuse("the file is encrypted")
+	}
+	list := func(f *tcFields, id int16) []*tcFields {
+		l, _ := tcGet[*tcList](f, id)
+		s, ok := tcStructs(l)
+		if !ok {
+			r.fail()
+		}
+		return s
+	}
+	schema, all := list(meta, 2), list(meta, 4)
+	if r.err != nil || len(schema) == 0 {
+		return damaged()
+	}
+
+	// The schema is a tree in depth-first order; a top-level column is a subtree with a run of leaves.
+	type column struct{ from, to, leaf, leaves int }
+	at, leaf := 1, 0
+	var skip func(depth int) bool
+	skip = func(depth int) bool {
+		if at >= len(schema) || depth > 100 {
+			return false
+		}
+		kids, _ := tcGet[int64](schema[at], 5)
+		if at++; kids <= 0 {
+			leaf++
+			return true
+		}
+		for ; kids > 0; kids-- {
+			if !skip(depth + 1) {
+				return false
+			}
+		}
+		return true
+	}
+	have := map[string]column{}
+	var names []string
+	top, _ := tcGet[int64](schema[0], 5)
+	for range top {
+		c := column{from: at, leaf: leaf}
+		if !skip(0) {
+			return damaged()
+		}
+		c.to, c.leaves = at, leaf-c.leaf
+		name, _ := tcGet[[]byte](schema[c.from], 4)
+		if _, twice := have[string(name)]; twice {
+			return refuse("two columns are called %q", name)
+		}
+		have[string(name)] = c
+		names = append(names, string(name))
+	}
+	if at != len(schema) {
+		return damaged()
+	}
+	for _, c := range columns {
+		if _, ok := have[c]; !ok {
+			return refuse("no top-level column %q; there are %q", c, names)
+		}
+	}
+	// Columns stay in the file's order: readers find them by name, and what lies together stays so.
+	newSchema, leaves, kept := []*tcFields{schema[0]}, []int(nil), []int(nil)
+	for i, name := range names {
+		if c := have[name]; len(columns) == 0 || slices.Contains(columns, name) {
+			newSchema = append(newSchema, schema[c.from:c.to]...)
+			for l := range c.leaves {
+				leaves = append(leaves, c.leaf+l)
+			}
+			kept = append(kept, i)
+		}
+	}
+	schema[0].set(5, tcI32, int64(len(kept)))
+	meta.set(2, tcListType, tcListOf(newSchema))
+	if groups == nil {
+		for i := range all {
+			groups = append(groups, i)
+		}
+	}
+
+	zero := 0
+	add := func(off, n int64) bool {
+		if off < 4 || n < 0 || off > size-8 || n > size-8-off {
+			return false
+		}
+		ranges = append(ranges, ComposeRange{Source: &zero, Offset: off, Length: &n})
+		total += n
+		return true
+	}
+	literal := func(p []byte) {
+		ranges = append(ranges, ComposeRange{Data: p})
+		total += int64(len(p))
+	}
+	literal([]byte("PAR1"))
+	type side struct { // what lies outside the pages: a field with its offset, and one with its length
+		f        *tcFields
+		off, len int16
+		delta    int64 // for an offset index: how far its column chunk moved
+		index    bool
+	}
+	var sides []side
+	var newGroups []*tcFields
+	rows := int64(0)
+	for ordinal, gi := range groups {
+		if gi < 0 || gi >= len(all) {
+			return refuse("no row group %d; there are %d", gi, len(all))
+		}
+		g := all[gi]
+		cols := list(g, 1)
+		if r.err != nil || len(cols) != leaf {
+			return damaged()
+		}
+		var chunks []*tcFields
+		start, plain := total, int64(0)
+		for _, l := range leaves {
+			cc := cols[l]
+			md, ok := tcGet[*tcFields](cc, 3)
+			if cc.index(1) >= 0 || cc.index(8) >= 0 || cc.index(9) >= 0 || !ok {
+				return refuse("a column chunk is encrypted or in another file")
+			}
+			off, ok1 := tcGet[int64](md, 9)
+			n, ok2 := tcGet[int64](md, 7)
+			if !ok1 || !ok2 {
+				return damaged()
+			}
+			if d, ok := tcGet[int64](md, 11); ok && d > 0 && d < off {
+				off = d
+			}
+			delta := total - off
+			if !add(off, n) {
+				return damaged()
+			}
+			for _, id := range []int16{9, 10, 11} {
+				if v, ok := tcGet[int64](md, id); ok && v > 0 { // some writers put 0 for no dictionary
+					md.set(id, tcI64, v+delta)
+				}
+			}
+			cc.set(2, tcI64, total-n)
+			u, _ := tcGet[int64](md, 6)
+			plain += u
+			sides = append(sides, side{cc, 6, 7, 0, false}, side{cc, 4, 5, delta, true}, side{md, 14, 15, 0, false})
+			chunks = append(chunks, cc)
+		}
+		g.set(1, tcListType, tcListOf(chunks))
+		g.set(2, tcI64, plain)
+		if g.index(5) >= 0 {
+			g.set(5, tcI64, start)
+		}
+		if g.index(6) >= 0 {
+			g.set(6, tcI64, total-start)
+		}
+		if g.index(7) >= 0 {
+			g.set(7, 4, int64(ordinal))
+		}
+		if l, ok := tcGet[*tcList](g, 4); ok { // a file sorted by a, b is sorted by a, not by b
+			sorted, _ := tcStructs(l)
+			keep := 0
+			for ; keep < len(sorted); keep++ {
+				i, _ := tcGet[int64](sorted[keep], 1)
+				j := slices.Index(leaves, int(i))
+				if j < 0 {
+					break
+				}
+				sorted[keep].set(1, tcI32, int64(j))
+			}
+			if g.drop(4); keep > 0 {
+				g.set(4, tcListType, tcListOf(sorted[:keep]))
+			}
+		}
+		n, _ := tcGet[int64](g, 3)
+		rows += n
+		newGroups = append(newGroups, g)
+	}
+	meta.set(3, tcI64, rows)
+	meta.set(4, tcListType, tcListOf(newGroups))
+
+	// Column indexes, then offset indexes, then Bloom filters, each kind in one run, as writers do.
+	for _, kind := range [][2]int16{{6, 7}, {4, 5}, {14, 15}} {
+		var run []side
+		lo, hi := size, int64(0)
+		for _, x := range sides {
+			if x.off != kind[0] {
+				continue
+			}
+			off, ok := tcGet[int64](x.f, x.off)
+			n, sized := tcGet[int64](x.f, x.len)
+			if !ok || !sized || n <= 0 { // an old Bloom filter without its length is left out
+				x.f.drop(x.off)
+				x.f.drop(x.len)
+				continue
+			}
+			if off < 4 || n > size-8 || off > size-8-n {
+				return damaged()
+			}
+			run, lo, hi = append(run, x), min(lo, off), max(hi, off+n)
+		}
+		var old []byte
+		if len(run) > 0 && run[0].index {
+			if hi-lo > pqFooterMax {
+				return refuse("offset indexes spread over %d bytes", hi-lo)
+			}
+			if old, err = read(lo, hi-lo); err != nil {
+				return nil, 0, err
+			}
+		}
+		for _, x := range run {
+			off, _ := tcGet[int64](x.f, x.off)
+			n, _ := tcGet[int64](x.f, x.len)
+			x.f.set(x.off, tcI64, total)
+			if !x.index {
+				if !add(off, n) {
+					return damaged()
+				}
+				continue
+			}
+			ir := &tcReader{b: old[off-lo:][:n]}
+			idx := ir.fields(0)
+			pages, _ := tcGet[*tcList](idx, 1)
+			places, ok := tcStructs(pages)
+			if ir.err != nil || !ok {
+				return nil, 0, errors.New("parquet: damaged offset index")
+			}
+			for _, p := range places {
+				v, _ := tcGet[int64](p, 1)
+				p.set(1, tcI64, v+x.delta)
+			}
+			b := tcAppendFields(nil, idx)
+			x.f.set(x.len, tcI32, int64(len(b)))
+			if k := len(ranges) - 1; ranges[k].Source == nil { // one literal for all of them
+				ranges[k].Data = append(ranges[k].Data, b...)
+				total += int64(len(b))
+			} else {
+				literal(b)
+			}
+		}
+	}
+
+	if l, ok := tcGet[*tcList](meta, 7); ok { // column orders, one per leaf
+		if len(l.items) != leaf {
+			return damaged()
+		}
+		orders := &tcList{t: l.t}
+		for _, i := range leaves {
+			orders.items = append(orders.items, l.items[i])
+		}
+		meta.set(7, tcListType, orders)
+	}
+	if meta.index(5) >= 0 {
+		var kvs []*tcFields
+		for _, kv := range list(meta, 5) {
+			key, _ := tcGet[[]byte](kv, 1)
+			v, ok := tcGet[[]byte](kv, 2)
+			switch {
+			case !ok || len(kept) == len(names):
+			case string(key) == "ARROW:schema":
+				v, ok = pqArrowSchema(v, kept, len(names))
+				kv.set(2, tcBinary, v)
+			case string(key) == "geo":
+				v, ok = pqGeo(v, columns)
+				kv.set(2, tcBinary, v)
+			case string(key) == "pandas": // it names columns that are gone
+				ok = false
+			}
+			if ok || kv.index(2) < 0 {
+				kvs = append(kvs, kv)
+			}
+		}
+		if r.err != nil {
+			return damaged()
+		}
+		if meta.drop(5); len(kvs) > 0 {
+			meta.set(5, tcListType, tcListOf(kvs))
+		}
+	}
+	foot := tcAppendFields(nil, meta)
+	foot = append(binary.LittleEndian.AppendUint32(foot, uint32(len(foot))), "PAR1"...)
+	literal(foot)
+	return ranges, total, nil
+}
+
+// pqArrowSchema keeps the given fields of an ARROW:schema entry (an Arrow IPC schema message in base64). A FlatBuffers
+// vector of tables is a count and an offset to each from its own place, so the vector gets shorter where it is; what it
+// no longer names stays as unused bytes. ok is false when it is not such a message: readers do without the entry.
+func pqArrowSchema(v []byte, keep []int, fields int) (out []byte, ok bool) {
+	b, err := base64.StdEncoding.AppendDecode(nil, v)
+	if err != nil {
+		return nil, false
+	}
+	base := 4 // before 0.15 only a length came first
+	if len(b) > 8 && binary.LittleEndian.Uint32(b) == 0xffffffff {
+		base = 8
+	}
+	u32 := func(at int) int {
+		if at < base || at+4 > len(b) {
+			return -1
+		}
+		return int(binary.LittleEndian.Uint32(b[at:]))
+	}
+	deref := func(at int) int { // the table or vector that the offset at at names
+		if n := u32(at); n > 0 && n < len(b)-at {
+			return at + n
+		}
+		return -1
+	}
+	field := func(table, id int) int { // where field id of a table is
+		if table < 0 || table+4 > len(b) {
+			return -1
+		}
+		vt := table - int(int32(binary.LittleEndian.Uint32(b[table:])))
+		if vt < base || vt+2 > len(b) {
+			return -1
+		}
+		if n, at := int(binary.LittleEndian.Uint16(b[vt:])), vt+4+2*id; at+2 <= vt+n && at+2 <= len(b) {
+			if d := int(binary.LittleEndian.Uint16(b[at:])); d > 0 {
+				return table + d
+			}
+		}
+		return -1
+	}
+	message := deref(base)
+	if t := field(message, 1); t < 0 || t >= len(b) || b[t] != 1 { // header_type: Schema
+		return nil, false
+	}
+	vec := deref(field(deref(field(message, 2)), 1)) // header, its fields
+	if vec < 0 || u32(vec) != fields {
+		return nil, false
+	}
+	at := make([]int, len(keep))
+	for i, k := range keep {
+		if at[i] = deref(vec + 4 + 4*k); at[i] < 0 {
+			return nil, false
+		}
+	}
+	binary.LittleEndian.PutUint32(b[vec:], uint32(len(keep)))
+	for i, t := range at {
+		slot := vec + 4 + 4*i
+		binary.LittleEndian.PutUint32(b[slot:], uint32(t-slot))
+	}
+	return base64.StdEncoding.AppendEncode(nil, b), true
+}
+
+// pqGeo keeps the entries of GeoParquet metadata for the kept columns; without the primary one the file is not GeoParquet.
+func pqGeo(v []byte, columns []string) ([]byte, bool) {
+	var geo, cols map[string]json.RawMessage
+	var primary string
+	if json.Unmarshal(v, &geo) != nil || json.Unmarshal(geo["columns"], &cols) != nil || json.Unmarshal(geo["primary_column"], &primary) != nil {
+		return nil, false
+	}
+	maps.DeleteFunc(cols, func(name string, _ json.RawMessage) bool { return !slices.Contains(columns, name) })
+	if cols[primary] == nil {
+		return nil, false
+	}
+	b, err := json.Marshal(cols)
+	if err != nil {
+		return nil, false
+	}
+	geo["columns"] = b
+	out, err := json.Marshal(geo)
+	return out, err == nil
+}
+
+// datasetSource is an object a view is made from, as it was when the command first looked.
+type datasetSource struct {
+	cfg         syncClientConfig
+	bucket, key string
+	etag        string
+	size        int64
+	contentType string
+	metadata    map[string]string
+}
+
+func datasetOpen(cfg syncClientConfig, bucket, key string) (*datasetSource, error) {
+	resp, data, err := cfg.signAndDo(context.Background(), http.MethodHead, syncObjectPath(bucket, key), nil, nil)
+	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("s3://%s/%s: %w", bucket, key, nativeError(resp, data))
+	}
+	d := &datasetSource{cfg: cfg, bucket: bucket, key: key, etag: resp.Header.Get("Etag"), contentType: resp.Header.Get("Content-Type"), metadata: map[string]string{}}
+	if d.size, err = strconv.ParseInt(resp.Header.Get("Content-Length"), 10, 64); err != nil || d.etag == "" {
+		return nil, fmt.Errorf("s3://%s/%s: no size or ETag", bucket, key)
+	}
+	for name, v := range resp.Header {
+		if m, ok := strings.CutPrefix(strings.ToLower(name), "x-amz-meta-"); ok && len(v) > 0 {
+			d.metadata[m] = v[0]
+		}
+	}
+	return d, nil
+}
+
+// read gets a range of the version that was looked at.
+func (d *datasetSource) read(off, n int64) ([]byte, error) {
+	if n == 0 {
+		return nil, nil
+	}
+	resp, data, err := d.cfg.signAndDo(context.Background(), http.MethodGet, syncObjectPath(d.bucket, d.key), nil,
+		map[string]string{"Range": fmt.Sprintf("bytes=%d-%d", off, off+n-1), "If-Match": d.etag})
+	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode != http.StatusPartialContent || int64(len(data)) != n {
+		return nil, fmt.Errorf("s3://%s/%s: %w", d.bucket, d.key, nativeError(resp, data))
+	}
+	return data, nil
+}
+
+func (d *datasetSource) compose() ComposeSource {
+	return ComposeSource{Bucket: d.bucket, Key: d.key, ETag: strings.Trim(d.etag, `"`)}
+}
+
+// datasetRef is one entry of a catalog: inline bytes, or a range of an object (n < 0: all of it).
+type datasetRef struct {
+	key, url string
+	off, n   int64
+	data     []byte
+}
+
+// datasetCatalog reads a kerchunk reference file, version 1 or the plain map of version 0. The entries come sorted by key.
+func datasetCatalog(b []byte) (refs []datasetRef, err error) {
+	var file struct {
+		Version   int                        `json:"version"`
+		Templates map[string]json.RawMessage `json:"templates"`
+		Gen       []json.RawMessage          `json:"gen"`
+		Refs      map[string]json.RawMessage `json:"refs"`
+	}
+	raw := map[string]json.RawMessage{}
+	if err := json.Unmarshal(b, &raw); err != nil {
+		return nil, fmt.Errorf("catalog: %w", err)
+	}
+	if raw["refs"] != nil {
+		if err := json.Unmarshal(b, &file); err != nil {
+			return nil, fmt.Errorf("catalog: %w", err)
+		}
+		if raw = file.Refs; file.Version > 1 || len(file.Templates) > 0 || len(file.Gen) > 0 {
+			return nil, errors.New("catalog: only plain references of version 1 are read, without templates and generated ones")
+		}
+	}
+	for key, v := range raw {
+		bad := func(why string) ([]datasetRef, error) { return nil, fmt.Errorf("catalog: %q: %s", key, why) }
+		if key == "" || strings.HasPrefix(key, "/") || strings.HasSuffix(key, "/") || slices.ContainsFunc(strings.Split(key, "/"), func(p string) bool { return p == "" || p == "." || p == ".." }) {
+			return bad("not a name of an object")
+		}
+		ref := datasetRef{key: key, n: -1}
+		var text string
+		var parts []json.RawMessage
+		switch {
+		case len(v) > 0 && v[0] == '{': // metadata written as JSON
+			ref.data = v
+		case json.Unmarshal(v, &text) == nil:
+			if s, ok := strings.CutPrefix(text, "base64:"); ok {
+				if ref.data, err = base64.StdEncoding.DecodeString(s); err != nil {
+					return bad(err.Error())
+				}
+			} else {
+				ref.data = []byte(text)
+			}
+		case json.Unmarshal(v, &parts) == nil && (len(parts) == 1 || len(parts) == 3) && json.Unmarshal(parts[0], &ref.url) == nil && ref.url != "":
+			if len(parts) == 3 && (json.Unmarshal(parts[1], &ref.off) != nil || json.Unmarshal(parts[2], &ref.n) != nil || ref.off < 0 || ref.n < 0) {
+				return bad("a reference is [url], or [url, offset, length]")
+			}
+		default:
+			return bad("neither a text nor a reference")
+		}
+		refs = append(refs, ref)
+	}
+	slices.SortFunc(refs, func(a, b datasetRef) int { return strings.Compare(a.key, b.key) })
+	return refs, nil
+}
+
+// datasetCuts lists the ranges of an object of size bytes that end wherever a reference to it starts or ends.
+func datasetCuts(refs []datasetRef, url string, size int64) (ranges []ComposeRange, err error) {
+	ends := []int64{0, size}
+	for _, r := range refs {
+		if r.url != url || r.n < 0 {
+			continue
+		}
+		if r.off > size || r.n > size-r.off {
+			return nil, fmt.Errorf("catalog: %q lies outside %s (%d bytes)", r.key, url, size)
+		}
+		ends = append(ends, r.off, r.off+r.n)
+	}
+	slices.Sort(ends)
+	ends = slices.Compact(ends)
+	zero := 0
+	for i := range len(ends) - 1 {
+		n := ends[i+1] - ends[i]
+		ranges = append(ranges, ComposeRange{Source: &zero, Offset: ends[i], Length: &n})
+	}
+	return ranges, nil
+}
+
+// DatasetResult is what a dataset command made.
+type DatasetResult struct {
+	Objects  int              `json:"objects"`
+	Bytes    int64            `json:"bytes"`
+	Reused   int64            `json:"reused_bytes"` // in chunks taken whole from a source
+	Composed []*ComposeResult `json:"composed,omitempty"`
+}
+
+// datasetColumns makes dst a Parquet file of columns and row groups of src.
+func datasetColumns(cfg syncClientConfig, src, dst [2]string, columns []string, groups []int, headers map[string]string) (*DatasetResult, error) {
+	s, err := datasetOpen(cfg, src[0], src[1])
+	if err != nil {
+		return nil, err
+	}
+	ranges, size, err := pqProject(s.size, s.read, columns, groups)
+	if err != nil {
+		return nil, err
+	}
+	res, err := postCompose(cfg, &ComposeRequest{Version: 2, Bucket: dst[0], Key: dst[1], ContentType: "application/vnd.apache.parquet",
+		Sources: []ComposeSource{s.compose()}, Ranges: ranges, Size: &size, CutAtRanges: true}, headers)
+	if err != nil {
+		return nil, err
+	}
+	return &DatasetResult{1, res.Size, res.Reused, []*ComposeResult{&res}}, nil
+}
+
+// datasetSources opens every object the references name.
+func datasetSources(cfg syncClientConfig, refs []datasetRef) (map[string]*datasetSource, error) {
+	out := map[string]*datasetSource{}
+	for _, r := range refs {
+		if r.url == "" || out[r.url] != nil {
+			continue
+		}
+		bucket, key, err := parseS3URI(r.url)
+		if err != nil {
+			return nil, fmt.Errorf("catalog: %q: only objects of the endpoint can be sources, as s3://BUCKET/KEY: %w", r.key, err)
+		}
+		if out[r.url], err = datasetOpen(cfg, bucket, key); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
+// datasetAlign replaces every object the catalog refers to by itself, cut at the references.
+func datasetAlign(cfg syncClientConfig, refs []datasetRef) (*DatasetResult, error) {
+	sources, err := datasetSources(cfg, refs)
+	if err != nil {
+		return nil, err
+	}
+	total := &DatasetResult{}
+	for _, url := range slices.Sorted(maps.Keys(sources)) {
+		s := sources[url]
+		ranges, err := datasetCuts(refs, url, s.size)
+		if err != nil {
+			return total, err
+		}
+		res, err := postCompose(cfg, &ComposeRequest{Version: 2, Bucket: s.bucket, Key: s.key, ContentType: s.contentType, Metadata: s.metadata,
+			Sources: []ComposeSource{s.compose()}, Ranges: ranges, Size: &s.size, CutAtRanges: true}, map[string]string{"If-Match": s.etag})
+		if err != nil {
+			return total, fmt.Errorf("%s: %w", url, err)
+		}
+		total.Objects, total.Bytes, total.Reused = total.Objects+1, total.Bytes+res.Size, total.Reused+res.Reused
+		total.Composed = append(total.Composed, &res)
+	}
+	return total, nil
+}
+
+// datasetZarr makes the objects of a catalog under bucket/prefix. The metadata comes last, so that a store that can be
+// opened is whole.
+func datasetZarr(cfg syncClientConfig, refs []datasetRef, bucket, prefix string, workers int) (*DatasetResult, error) {
+	sources, err := datasetSources(cfg, refs)
+	if err != nil {
+		return nil, err
+	}
+	for _, r := range refs { // before anything is written
+		if s := sources[r.url]; s != nil && r.n >= 0 && (r.off > s.size || r.n > s.size-r.off) {
+			return nil, fmt.Errorf("catalog: %q lies outside %s (%d bytes)", r.key, r.url, s.size)
+		}
+	}
+	var mu sync.Mutex
+	total := &DatasetResult{}
+	zero := 0
+	put := func(refs []datasetRef) error {
+		var failed error
+		parallelFor(len(refs), workers, 1, func(i int) {
+			mu.Lock()
+			stop := failed != nil
+			mu.Unlock()
+			if stop {
+				return
+			}
+			r := refs[i]
+			req := &ComposeRequest{Version: 2, Bucket: bucket, Key: prefix + r.key, CutAtRanges: true}
+			if s := sources[r.url]; s == nil {
+				req.Ranges = []ComposeRange{{Data: r.data}}
+			} else {
+				rng := ComposeRange{Source: &zero, Offset: r.off}
+				if r.n >= 0 {
+					rng.Length = &r.n
+				}
+				req.Sources, req.Ranges = []ComposeSource{s.compose()}, []ComposeRange{rng}
+			}
+			res, err := sendCompose(cfg, req, nil)
+			mu.Lock()
+			defer mu.Unlock()
+			if err != nil {
+				failed = cmp.Or(failed, fmt.Errorf("%s: %w", r.key, err))
+				return
+			}
+			total.Objects, total.Bytes, total.Reused = total.Objects+1, total.Bytes+res.Size, total.Reused+res.Reused
+		})
+		return failed
+	}
+	var meta, chunks []datasetRef
+	for _, r := range refs {
+		if name := path.Base(r.key); name == "zarr.json" || strings.HasPrefix(name, ".z") {
+			meta = append(meta, r)
+		} else {
+			chunks = append(chunks, r)
+		}
+	}
+	if d, err := discoverZeroS3Sync(cfg); err != nil {
+		return nil, err
+	} else if d.Compose < 2 {
+		return nil, errComposeOld
+	}
+	if err := put(chunks); err != nil {
+		return total, err
+	}
+	return total, put(meta)
+}
+
+func runDataset(args []string) {
+	usage := func() {
+		fmt.Fprint(os.Stderr, `usage: zeros3 dataset columns [flags] [-columns A,B] [-row-groups 0-3,7] s3://BUCKET/FILE.parquet s3://BUCKET/VIEW.parquet
+       zeros3 dataset align [flags] CATALOG.json
+       zeros3 dataset zarr [flags] CATALOG.json s3://BUCKET/PREFIX/
+Makes views of objects a running server holds, without downloading them. CATALOG is a kerchunk reference file.
+`)
+		os.Exit(2)
+	}
+	if len(args) == 0 || !slices.Contains([]string{"columns", "align", "zarr"}, args[0]) {
+		usage()
+	}
+	mode := args[0]
+	f := flag.NewFlagSet("dataset "+mode, flag.ExitOnError)
+	endpoint := f.String("endpoint", "http://127.0.0.1:9000", "ZeroS3 endpoint base URL")
+	accessKey := f.String("access-key", defaultAccessKeyID, "access key ID (default: AWS_ACCESS_KEY_ID)")
+	secretKey := f.String("secret-key", defaultSecretAccessKey, "secret access key (default: AWS_SECRET_ACCESS_KEY)")
+	region := f.String("region", defaultRegion, "SigV4 region (default: AWS_REGION)")
+	var columns, groups *string
+	var ifNone *bool
+	workers := new(int)
+	switch mode {
+	case "columns":
+		columns = f.String("columns", "", "top-level columns to keep, separated by commas (empty: all)")
+		groups = f.String("row-groups", "", "row groups to keep, from 0 (empty: all)")
+		ifNone = f.Bool("if-none-match", false, "refuse to replace an object")
+	case "zarr":
+		workers = f.Int("workers", 8, "objects made at once (1..32)")
+	}
+	f.Parse(args[1:])
+	applyCredentialEnvFallback(f, accessKey, secretKey, region)
+	fail := func(err error) {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: dataset %s: %v\n", mode, err)
+			os.Exit(1)
+		}
+	}
+	if f.NArg() != map[string]int{"columns": 2, "align": 1, "zarr": 2}[mode] {
+		usage()
+	}
+	cfg := syncClientConfig{Endpoint: *endpoint, Region: *region, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}}
+	var res *DatasetResult
+	if mode == "columns" {
+		var src, dst [2]string
+		var err error
+		src[0], src[1], err = parseS3URI(f.Arg(0))
+		fail(err)
+		dst[0], dst[1], err = parseS3URI(f.Arg(1))
+		fail(err)
+		keep, err := parseRowGroups(*groups)
+		fail(err)
+		var names []string
+		if *columns != "" {
+			names = strings.Split(*columns, ",")
+		}
+		h := map[string]string{"Content-Type": "application/json"}
+		if *ifNone {
+			h["If-None-Match"] = "*"
+		}
+		res, err = datasetColumns(cfg, src, dst, names, keep, h)
+		fail(err)
+		volPrint(res)
+		return
+	}
+	file, err := os.Open(f.Arg(0))
+	fail(err)
+	defer file.Close()
+	b, err := readAllLimited(file, 1<<30)
+	fail(err)
+	refs, err := datasetCatalog(b)
+	fail(err)
+	if mode == "align" {
+		res, err = datasetAlign(cfg, refs)
+	} else {
+		rest, ok := strings.CutPrefix(f.Arg(1), "s3://")
+		bucket, prefix, _ := strings.Cut(rest, "/")
+		if !ok || bucket == "" || prefix != "" && !strings.HasSuffix(prefix, "/") {
+			usage()
+		}
+		fail(validateWorkers(*workers))
+		res, err = datasetZarr(cfg, refs, bucket, prefix, *workers)
+	}
+	fail(err)
+	volPrint(res)
+}
+
+// parseRowGroups reads "0-3,7"; nil for "".
+func parseRowGroups(s string) (out []int, err error) {
+	if s == "" {
+		return nil, nil
+	}
+	for part := range strings.SplitSeq(s, ",") {
+		lo, hi, span := strings.Cut(part, "-")
+		a, err1 := strconv.Atoi(lo)
+		b, err2 := a, error(nil)
+		if span {
+			b, err2 = strconv.Atoi(hi)
+		}
+		if err1 != nil || err2 != nil || a < 0 || b < a || b > 1<<20 || len(out) > 0 && a <= out[len(out)-1] {
+			return nil, fmt.Errorf("row groups are ascending numbers and spans like 0-3,7, not %q", s)
+		}
+		for ; a <= b; a++ {
+			out = append(out, a)
+		}
+	}
+	return out, nil
+}
+
+// =============================================================================
+// 16zf. Build caches as generations of a file tree (`zeros3 gocache`, DF175)
 //
 // A build cache maps an action (a digest of everything that goes into a build step) to its output (named by the SHA-256
 // of its bytes). Two digests, two meanings: the action key is a claim by whoever ran the step and proves nothing about
@@ -205049,6 +206737,8 @@ func main() {
 		runAuthority(args)
 	case "source":
 		runSource(args)
+	case "dataset":
+		runDataset(args)
 	case "compose":
 		runCompose(args)
 	case "transfer":
@@ -205056,7 +206746,7 @@ func main() {
 	case "gocache":
 		runGocache(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, transfer, gocache, nbd, mount, or checkpoint)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, dataset, transfer, gocache, nbd, mount, or checkpoint)\n", cmd)
 		os.Exit(2)
 	}
 }
