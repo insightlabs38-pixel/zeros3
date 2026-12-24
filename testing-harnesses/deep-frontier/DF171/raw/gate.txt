@@ -1,0 +1,10 @@
+# Gates of the integrated candidate. Engine bf5b1536ed0123baaffdefbed04338bbfec5f3c5 throughout. Host as in README.md.
+
+## scripts/validate.sh fast, first start, commit 93e24afa, 2026-12-24T14:59:35Z: exit 1, 250 s
+2847 selected of 3306, 2847 fresh: 2546 pass, 292 skip, 9 fail. All nine (TestDF160CrashRecovery, FailedSession, Handshake, Pipeline, Remote, RemoteLostAnswer, Requests, Sharing, TestDF163GroupLifecycle) with
+"listen unix ...: bind: invalid argument (a socket's path can have about 90 bytes)": VALIDATE_LOG_DIR had been set to a deep directory, and the runner's temporary files are below it. The same binary passes all nine under /tmp.
+
+## scripts/validate.sh fast, second start, same commit, default directory, 2026-12-24T15:04:33Z: exit 1, 228 s
+2847 selected, 2827 fresh, 20 reused (measurement of the new tests' costs): 2554 pass, 292 skip, 1 fail:
+TestDF165KeepsWhatCostsMost: "1514 pages written for 100 popular ones and a scan of 2048", bound 1500. Not of this group: alone it fails 2 of 40 times on the pin and 4 of 40 here; no line of the remote cache changed.
+The count depends on randomly drawn extents: mean 1461, deviation 27 over 300 caches of the pin, 7% above 1500. The test now holds the mean of eight caches to the same bound: 0 of 60 failures.

@@ -102,8 +102,23 @@ func TestDF165KeepsWhatCostsMost(t *testing.T) {
 	if m := read(hot); m > 5 {
 		t.Fatalf("a scan pushed out %d of 100 popular pages", m)
 	}
-	if w := st.DiskWrites.Load(); w > 1500 {
-		t.Fatalf("%d pages written for 100 popular ones and a scan of 2048", w)
+	// How many pages a scan writes depends on the extents drawn: 1461 with a deviation of 27 (DF171), so one cache in 14 passed 1500
+	// with nothing wrong. The bound holds for the mean of eight.
+	writes := st.DiskWrites.Load()
+	for range 7 {
+		o, ost := df165Open(t, t.TempDir(), 256)
+		for range 3 {
+			for i := range int64(100) {
+				df165Read(t, o, hot, i*11, 1)
+			}
+		}
+		for at := int64(0); at < 2048; at += 128 {
+			df165Read(t, o, remoteObjID{2}, at, 128)
+		}
+		writes += ost.DiskWrites.Load()
+	}
+	if writes > 8*1500 {
+		t.Fatalf("%d pages written for 100 popular ones and a scan of 2048, eight times", writes)
 	}
 	c.close()
 	c, _ = df165Open(t, dir, 256)
