@@ -110883,7 +110883,7 @@ func (b *repBuilder) encodeGzip(src io.ReaderAt, size int64) (*repObject, error)
 		return nil, fmt.Errorf("%w: gzip analysis: %w", errRepUnsupported, err)
 	}
 	if int64(len(header))+stats.StreamLen+8 != size {
-		return nil, fmt.Errorf("%w: gzip multi-member or trailing bytes", errRepUnsupported)
+		return nil, errGzipMembers
 	}
 	var trailer [8]byte
 	if err := repReadFullAt(src, trailer[:], size-8); err != nil {
@@ -111459,7 +111459,11 @@ func (b *repBuilder) encodeKind(k repKind, src io.ReaderAt, size int64) (*repObj
 	case repKindGit:
 		return b.encodeGit(src, size)
 	case repKindGzip:
-		return b.encodeGzip(src, size)
+		rep, err := b.encodeGzip(src, size)
+		if errors.Is(err, errGzipMembers) && b.canon != nil && b.depth == 1 {
+			return b.encodeGzipMembers(src, size)
+		}
+		return rep, err
 	case repKindZstd:
 		return b.encodeZstd(src, size)
 	case repKindZip:
@@ -153897,6 +153901,9 @@ func (g *rgGraph) canonOpts(ctx context.Context, m *authMigrator, eligible []int
 				g.canonStore(ck, root, canon, chunks, head, mem)
 			}
 		}
+		if canon.zip != nil {
+			kind = repKindZip // also a gzip file of several members
+		}
 		u, fresh, err := g.canonNode(nd, canon)
 		if err != nil {
 			return added, err
@@ -154199,7 +154206,7 @@ func (s *Store) canonInflate(man manifestV1, sha [32]byte, size int64, parts []b
 	if err != nil {
 		return nil, err
 	}
-	h := sha256.New()
+	h, all := sha256.New(), parts
 	w := bufio.NewWriterSize(io.MultiWriter(f, h), 1<<18)
 	var zr io.ReadCloser
 	var n int64
@@ -154257,7 +154264,7 @@ func (s *Store) canonInflate(man manifestV1, sha [32]byte, size int64, parts []b
 		repRemoveTemp(f)
 		return nil, err
 	}
-	return &repCanon{SHA: sha, Size: size, File: f}, nil
+	return &repCanon{SHA: sha, Size: size, File: f, zip: all}, nil
 }
 
 // canonOrderOK reports whether target v may use base u: a stream builds on another stream only in the policy's
@@ -154400,6 +154407,108 @@ func (b *repBuilder) encodeZip(src io.ReaderAt, size int64) (*repObject, error) 
 	if err != nil {
 		return nil, err
 	}
+	var hdr [30]byte
+	var jobs []*zipJob
+	var cur int64
+	for _, z := range ents {
+		if z.lh < cur || z.lh+30 > cdOff {
+			return nil, fmt.Errorf("%w: zip entries overlap", errRepUnsupported)
+		}
+		if err := repReadFullAt(src, hdr[:], z.lh); err != nil {
+			return nil, err
+		}
+		if string(hdr[:4]) != "PK\x03\x04" {
+			return nil, fmt.Errorf("%w: zip local header", errRepUnsupported)
+		}
+		data := z.lh + 30 + int64(binary.LittleEndian.Uint16(hdr[26:])) + int64(binary.LittleEndian.Uint16(hdr[28:]))
+		if data+z.csize > cdOff {
+			return nil, fmt.Errorf("%w: zip entry data", errRepUnsupported)
+		}
+		if z.flags&1 != 0 || z.csize == 0 || (z.method != 0 && z.method != 8) || z.method == 0 && z.csize != z.usize {
+			continue // left inside the next RAW segment
+		}
+		jobs = append(jobs, &zipJob{z: z, data: data, stored: z.method == 0})
+		cur = data + z.csize
+	}
+	return b.encodeEntries(src, size, jobs)
+}
+
+// zipJob is one entry of a container under analysis: DEFLATE or stored data at a known place.
+type zipJob struct {
+	z          zipEntry
+	data       int64
+	plain      []byte
+	skel       []byte
+	units      [][]byte
+	index      []byte // DF107: seek index (nil: none)
+	exact      bool   // DF174
+	ok, stored bool
+}
+
+// errGzipMembers marks a gzip file of several members, or with bytes after its only one.
+var errGzipMembers = fmt.Errorf("%w: gzip multi-member or trailing bytes", errRepUnsupported)
+
+// encodeGzipMembers describes a gzip file of several members (Alpine packages, eStargz layers, concatenations) as the
+// segments of a ZIP representation, which have no notion of the container: headers and trailers RAW, each member's
+// DEFLATE stream replayed from its part of the one plaintext.
+func (b *repBuilder) encodeGzipMembers(src io.ReaderAt, size int64) (*repObject, error) {
+	var jobs []*zipJob
+	var plain int64
+	limit := min(int64(MaxGzipInflated), size*MaxGzipRatio+4096)
+	br := bufio.NewReaderSize(nil, 64<<10)
+	var zr io.ReadCloser
+	for pos := int64(0); pos < size; {
+		header, err := repDFGzipHeader(io.NewSectionReader(src, pos, min(size-pos, int64(maxGzHeader)+1)))
+		if err != nil || len(header) > maxGzHeader {
+			break // what follows the last member stays RAW
+		}
+		if len(jobs) == zipMaxEntries {
+			return nil, fmt.Errorf("%w: gzip members", errRepLimit)
+		}
+		data := pos + int64(len(header))
+		in := &repCountReader{r: io.NewSectionReader(src, data, size-data)}
+		br.Reset(in)
+		if zr == nil {
+			zr = flate.NewReader(br)
+		} else if err := zr.(flate.Resetter).Reset(br, nil); err != nil {
+			return nil, err
+		}
+		n, err := io.Copy(io.Discard, io.LimitReader(zr, limit-plain+1))
+		if err != nil {
+			break
+		}
+		if plain += n; plain > limit {
+			return nil, fmt.Errorf("%w: gzip members inflate beyond %d bytes", errRepLimit, limit)
+		}
+		used := in.n - int64(br.Buffered())
+		if data+used+8 > size {
+			break
+		}
+		if used > 0 && n > 0 {
+			jobs = append(jobs, &zipJob{z: zipEntry{csize: used, usize: n, method: 8}, data: data})
+		}
+		pos = data + used + 8
+	}
+	if len(jobs) == 0 {
+		return nil, errGzipMembers
+	}
+	return b.encodeEntries(src, size, jobs)
+}
+
+type repCountReader struct {
+	r io.Reader
+	n int64
+}
+
+func (c *repCountReader) Read(p []byte) (int, error) {
+	n, err := c.r.Read(p)
+	c.n += int64(n)
+	return n, err
+}
+
+// encodeEntries builds the ZIP representation of an object whose entries, in the order of their data, are jobs; they
+// are analyzed by a few workers in bounded batches. Whatever lies between them stays RAW.
+func (b *repBuilder) encodeEntries(src io.ReaderAt, size int64, jobs []*zipJob) (*repObject, error) {
 	f, err := b.codecTemp()
 	if err != nil {
 		return nil, err
@@ -154430,40 +154539,6 @@ func (b *repBuilder) encodeZip(src io.ReaderAt, size int64) (*repObject, error) 
 		cur = to
 		return nil
 	}
-	// Layout first (cheap, sequential), then entries analyzed by a few workers in bounded batches.
-	type job struct {
-		z          zipEntry
-		data       int64
-		plain      []byte
-		skel       []byte
-		units      [][]byte
-		index      []byte // DF107: seek index (nil: none)
-		exact      bool   // DF174
-		ok, stored bool
-	}
-	var hdr [30]byte
-	var jobs []*job
-	for _, z := range ents {
-		if z.lh < cur || z.lh+30 > cdOff {
-			return nil, fmt.Errorf("%w: zip entries overlap", errRepUnsupported)
-		}
-		if err := repReadFullAt(src, hdr[:], z.lh); err != nil {
-			return nil, err
-		}
-		if string(hdr[:4]) != "PK\x03\x04" {
-			return nil, fmt.Errorf("%w: zip local header", errRepUnsupported)
-		}
-		data := z.lh + 30 + int64(binary.LittleEndian.Uint16(hdr[26:])) + int64(binary.LittleEndian.Uint16(hdr[28:]))
-		if data+z.csize > cdOff {
-			return nil, fmt.Errorf("%w: zip entry data", errRepUnsupported)
-		}
-		if z.flags&1 != 0 || z.csize == 0 || (z.method != 0 && z.method != 8) || z.method == 0 && z.csize != z.usize {
-			continue // left inside the next RAW segment
-		}
-		jobs = append(jobs, &job{z: z, data: data, stored: z.method == 0})
-		cur = data + z.csize
-	}
-	cur = 0
 	workers := min(runtime.GOMAXPROCS(0), 4)
 	for lo := 0; lo < len(jobs); {
 		hi, batch := lo, int64(0)
@@ -154486,7 +154561,7 @@ func (b *repBuilder) encodeZip(src io.ReaderAt, size int64) (*repObject, error) 
 			}
 			wg.Add(1)
 			sem <- struct{}{}
-			go func(j *job, buf []byte) {
+			go func(j *zipJob, buf []byte) {
 				defer func() { <-sem; wg.Done() }()
 				sink := &zipPlainSink{}
 				st, _, err := repIREncodeStream(bytes.NewReader(buf), repIRStreamConfig{Target: 16 << 10, Profile: repIRAutoProfile, Workers: 1, RestartHeaders: indexed, PlainHint: j.z.usize, Exact: b.seek && dfxWrite}, sink)

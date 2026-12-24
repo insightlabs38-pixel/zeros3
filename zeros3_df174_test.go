@@ -495,3 +495,65 @@ func TestDF174ZipPlanCache(t *testing.T) {
 		}
 	}
 }
+
+// TestDF174GzipMembers: a gzip file of several members (an Alpine package, an eStargz layer) and one with bytes after
+// its member share their plaintext with the plain archive through the segments of a ZIP representation: whole,
+// ranged, from the cached analysis, and after a cut that leaves only part of the members readable.
+func TestDF174GzipMembers(t *testing.T) {
+	plain := df174Plain(300000)
+	var multi []byte
+	for i, n := range []int{0, 700, 90000, 90001, 299000, 300000} {
+		if i > 0 {
+			at := []int{0, 700, 90000, 90001, 299000}[i-1]
+			multi = append(multi, df174Gzip(df174Deflate(t, dfxZlib, 9, plain[at:n]), plain[at:n])...)
+		}
+	}
+	tail := append(slices.Clone(multi), make([]byte, 512)...)
+	single := append(df174Gzip(df174Deflate(t, dfxGo, 6, plain), plain), "after"...)
+	cut := multi[:len(multi)-900]
+	l := newAuthLab(t)
+	l.put("a/plain.tar", plain)
+	l.put("a/multi.gz", multi)
+	l.put("a/tail.gz", tail)
+	l.put("a/single.gz", single)
+	l.put("a/cut.gz", cut)
+	rep := b8Optimize(t, l, OptimizePolicy{Profile: "archive"})
+	if rep.Failed != 0 || rep.Canon.Rejected != 0 || rep.Canon.Streams != 1 && rep.Canon.Shared < 2 {
+		t.Fatalf("failed %d, canonical %+v", rep.Failed, rep.Canon)
+	}
+	forms := b8Forms(t, l)
+	over := 0 // near copies may also be deltas of one another
+	for _, k := range []string{"a/multi.gz", "a/tail.gz", "a/single.gz"} {
+		r := forms[k]
+		if r == nil {
+			t.Fatalf("%s stays as it was", k)
+		}
+		if r.Form == authFormRep && r.Bases[0].SHA == sha256.Sum256(plain) {
+			over++
+		}
+	}
+	if over < 2 {
+		t.Fatalf("%d containers over the plain archive", over)
+	}
+	r := rand.New(rand.NewPCG(174, 8))
+	for key, want := range l.want {
+		for range 20 {
+			a := int64(r.IntN(len(want)))
+			n := min(int64(1+r.IntN(50000)), int64(len(want))-a)
+			_, _, got, err := l.s.GetObjectRange("b", key, byteRange{a, a + n - 1})
+			if err != nil || !bytes.Equal(got, want[a:a+n]) {
+				t.Fatalf("%s range %d+%d inexact: %v", key, a, n, err)
+			}
+		}
+	}
+	man := l.man("a/tail.gz")
+	_, c, err := l.s.repConstructCanon(man, nil, 0, nil, false)
+	mustOK(t, err)
+	defer c.close()
+	again, err := l.s.canonInflate(man, c.SHA, c.Size, c.zip)
+	mustOK(t, err)
+	again.close()
+	l.reclaim()
+	l.exact("reclaimed")
+	l.verifyOK("gzip members")
+}
