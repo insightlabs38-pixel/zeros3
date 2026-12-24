@@ -40241,6 +40241,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		srv.handleRoot(w, r, rawQuery, check)
 		return
 	}
+	if rawPath == zeros3GocachePath {
+		srv.handleGocache(w, r, rawQuery, check)
+		return
+	}
 	if rawPath == zeros3AppendPath && r.Method == http.MethodPut {
 		srv.handleNativeAppend(w, r, rawQuery, check)
 		return
@@ -83064,7 +83068,8 @@ func peerReplaySafe(method, path string) bool {
 			nativeBatchDescribe, nativeBatchNegotiate:
 			return true
 		}
-		return strings.HasPrefix(path, zeros3RootPath+"?") // a generation published before answers "present"
+		return strings.HasPrefix(path, zeros3RootPath+"?") || // a generation published before answers "present"
+			strings.HasPrefix(path, zeros3GocachePath+"?") && !strings.Contains(path, "create=") // the same actions again change nothing
 	}
 	return false
 }
@@ -84288,6 +84293,10 @@ func (srv *Server) handleBulkFetch(w http.ResponseWriter, r *http.Request, rawPa
 		}
 		total += n
 	}
+	if mbit, _ := strconv.Atoi(r.Header.Get(wireMbitHeader)); mbit > 0 && mbit < nativeWireFastMbit && total <= maxNativeStreamLogical && len(recs) <= maxNativeStreamRecords {
+		srv.writeWireStream(w, recs)
+		return
+	}
 	h := &packHandles{fds: &srv.store.fds}
 	defer h.close()
 	data, _, err := srv.store.casReadOrVirtualH(recs[0].sum, h)
@@ -84650,11 +84659,16 @@ func fetchBulkChunks(ctx context.Context, cfg syncClientConfig, descs []syncChun
 	if resp.StatusCode != http.StatusOK {
 		return bulkStatusError("bulk fetch", resp)
 	}
-	var body io.Reader = io.LimitReader(resp.Body, bulkFrameSize(bulkKindData, descs)+1)
+	var body io.Reader = resp.Body
 	if keep != nil {
-		body = io.TeeReader(body, keep)
+		body = io.TeeReader(io.LimitReader(body, bulkFrameSize(bulkKindData, descs)+1), keep)
 	}
-	br, err := newBulkReader(body, bulkKindData, bulkBatchLimits)
+	return readBulkData(body, descs, emit)
+}
+
+// readBulkData checks that a bulk fetch's frame holds exactly descs and passes each chunk to emit.
+func readBulkData(body io.Reader, descs []syncChunkDescriptor, emit func(i int, data []byte) error) error {
+	br, err := newBulkReader(io.LimitReader(body, bulkFrameSize(bulkKindData, descs)+1), bulkKindData, bulkBatchLimits)
 	if err != nil {
 		return fmt.Errorf("bulk fetch response: %w", err)
 	}
@@ -202867,6 +202881,2031 @@ func postCompose(cfg syncClientConfig, req *ComposeRequest, headers map[string]s
 }
 
 // =============================================================================
+// 16ze. Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//
+// A build cache maps an action (a digest of everything that goes into a build step) to its output (named by the SHA-256
+// of its bytes). Two digests, two meanings: the action key is a claim by whoever ran the step and proves nothing about
+// bytes; the output ID proves the bytes and says nothing about how they were made. A cache is useful only as a whole: an
+// action whose output is gone is worse than none, which is why caches kept as loose objects cannot be trimmed
+// safely, and why continuous integration usually packs up the whole directory after every run.
+//
+// Here a cache is a file tree (section 16za) laid out exactly as the go command lays out its cache directory:
+//
+//	xx/<action>-a   "v1 <action> <output> <size, 20 columns> <unix nanoseconds, 20 columns>\n"
+//	xx/<output>-d   the bytes
+//	zeros3/<job>    first 8 bytes of every action the last build of that name used, in order of use
+//
+// So a generation is a complete, immutable cache. Exported (`zeros3 tree export`, also as a tar from a running server) or
+// mounted, it is a GOCACHE for a go command that knows nothing of ZeroS3, and an existing cache directory imported as a tree
+// can be served. Bundles, archives, `transfer`, retention, protection and maintenance treat it as any tree. No format
+// and no store feature is new.
+//
+//	GET  /_zeros3/v1/gocache?tree=&generation=&job=&hold=   the index of one generation, which hold keeps for a while
+//	POST /_zeros3/v1/gocache?tree=&job=&trim=&keep=         the actions one build used, merged into the head
+//	POST /_zeros3/v1/gocache?create=1                       a new, empty cache
+//
+// Index and commit are one encoding (buildSet): outputs with their chunk lists, small ones with their bytes, and
+// actions that refer to them. The index offers an action only if its output is there in the size it states. Chunks
+// travel by the bulk protocol (section 15b-ter), each once.
+//
+// Commit. The server answers with the chunks it lacks, or outputs it no longer has, until it lacks nothing; then it
+// reads every new output back from its chunks, compares its SHA-256 with the output ID, and publishes one generation:
+// the head plus what this build added. Concurrent builds therefore need no lock and never lose each other's
+// results. Nothing is visible before all of it is. A repeated commit changes nothing.
+//
+// Age. The time of last use is a file's modification time, brought up to date at most once a day, as the go command does
+// each hour. With trim, a commit also drops what no build used for that long, and an output only with its last action.
+// keep=N then deletes older generations, never one that a client holds.
+//
+// Client. `zeros3 gocache run` speaks the go command's GOCACHEPROG protocol. Misses are answered from the index without
+// asking the server. Outputs that the last build of the same job used are fetched ahead in the order that build asked for them; one
+// that the go command waits for goes first. A put is answered once the file is on the local disk, and its chunks
+// leave in the background. The one commit is made when the go command says close. If the server cannot be reached the
+// build goes on with the local directory alone. With -gen a build sees exactly that generation and changes nothing.
+//
+// Trust. A client can publish a wrong result under an action, as in any shared build cache: only the bytes are proven. A
+// client that should only read uses -readonly or -gen, and one that must not reach others gets a tree of its own.
+// =============================================================================
+
+const (
+	zeros3GocachePath = "/_zeros3/v1/gocache"
+
+	buildSetMagic   = "ZSBC0001"
+	buildMaxCommit  = 64 << 20  // encoded bytes of a commit
+	buildMaxIndex   = 512 << 20 // ... of an index
+	buildEntrySize  = 2 + 1 + 64 + 1 + 64 + 1 + 20 + 1 + 20 + 1
+	buildOrderDir   = "zeros3"
+	buildTouchEvery = 24 * time.Hour
+
+	buildInline = 0 // how an output's content is given
+	buildChunks = 1
+	buildNamed  = 2 // not at all: the head has it
+)
+
+var errBuildSet = fmt.Errorf("%w: malformed build cache message", errVolumeArgument)
+
+// buildPiece is a range of an output: n bytes from off of a chunk of clen bytes, or a hole if sum is zero.
+type buildPiece struct {
+	sum          [32]byte
+	clen, off, n int64
+}
+
+type buildOutput struct {
+	id     [32]byte
+	size   int64
+	how    byte
+	data   []byte
+	pieces []buildPiece
+}
+
+type buildAction struct {
+	id   [32]byte
+	out  int // in outputs
+	time int64
+}
+
+// buildSet is an index or a commit. The first used actions are those of the job, in order of use.
+type buildSet struct {
+	gen     uint64
+	commit  [32]byte
+	used    int
+	outputs []buildOutput
+	actions []buildAction
+}
+
+func (b *buildSet) encode() []byte {
+	out := binary.AppendUvarint([]byte(buildSetMagic), b.gen)
+	out = append(out, b.commit[:]...)
+	out = binary.AppendUvarint(out, uint64(len(b.outputs)))
+	for i := range b.outputs {
+		o := &b.outputs[i]
+		out = append(append(out, o.id[:]...), o.how)
+		out = binary.AppendUvarint(out, uint64(o.size))
+		switch o.how {
+		case buildInline:
+			out = append(out, o.data...)
+		case buildChunks:
+			out = binary.AppendUvarint(out, uint64(len(o.pieces)))
+			for _, p := range o.pieces {
+				out = append(out, p.sum[:]...)
+				out = binary.AppendUvarint(out, uint64(p.n))
+				if p.sum != ([32]byte{}) {
+					out = binary.AppendUvarint(out, uint64(p.clen))
+					out = binary.AppendUvarint(out, uint64(p.off))
+				}
+			}
+		}
+	}
+	out = binary.AppendUvarint(out, uint64(len(b.actions)))
+	out = binary.AppendUvarint(out, uint64(b.used))
+	for i := range b.actions {
+		a := &b.actions[i]
+		out = append(out, a.id[:]...)
+		out = binary.AppendUvarint(out, uint64(a.out))
+		out = binary.AppendVarint(out, a.time)
+	}
+	sum := sha256.Sum256(out)
+	return append(out, sum[:]...)
+}
+
+func parseBuildSet(b []byte) (*buildSet, error) {
+	n := len(b) - 32
+	if n < len(buildSetMagic) || string(b[:len(buildSetMagic)]) != buildSetMagic || sha256.Sum256(b[:n]) != [32]byte(b[n:]) {
+		return nil, errBuildSet
+	}
+	r := ftReader{b: b[len(buildSetMagic):n]}
+	count := func(least int) int { return int(r.uint(uint64(len(r.b) / least))) } // entries of at least that many bytes each
+	s := &buildSet{gen: r.uint(math.MaxInt64)}
+	copy(s.commit[:], r.take(32))
+	s.outputs = make([]buildOutput, count(34))
+	seen := make(map[[32]byte]bool, len(s.outputs))
+	for i := range s.outputs {
+		o := &s.outputs[i]
+		copy(o.id[:], r.take(32))
+		if h := r.take(1); h != nil {
+			o.how = h[0]
+		}
+		o.size = int64(r.uint(uint64(ftMaxFile)))
+		switch o.how {
+		case buildInline:
+			if o.size > ftMaxInline {
+				return nil, errBuildSet
+			}
+			o.data = r.take(int(o.size))
+		case buildChunks:
+			o.pieces = make([]buildPiece, count(33))
+			left := o.size
+			for j := range o.pieces {
+				p := &o.pieces[j]
+				copy(p.sum[:], r.take(32))
+				if p.sum == ([32]byte{}) {
+					p.n = int64(r.uint(uint64(ftMaxFile)))
+				} else {
+					p.n, p.clen, p.off = int64(r.uint(cdcMaxChunkSize)), int64(r.uint(cdcMaxChunkSize)), int64(r.uint(cdcMaxChunkSize))
+					if p.off+p.n > p.clen {
+						return nil, errBuildSet
+					}
+				}
+				if left -= p.n; p.n == 0 || left < 0 {
+					return nil, errBuildSet
+				}
+			}
+			if left != 0 {
+				return nil, errBuildSet
+			}
+		case buildNamed:
+		default:
+			return nil, errBuildSet
+		}
+		if r.bad || seen[o.id] {
+			return nil, errBuildSet
+		}
+		seen[o.id] = true
+	}
+	s.actions = make([]buildAction, count(34))
+	s.used = int(r.uint(uint64(len(s.actions))))
+	clear(seen)
+	for i := range s.actions {
+		a := &s.actions[i]
+		copy(a.id[:], r.take(32))
+		a.out = int(r.uint(math.MaxInt32))
+		z := r.uint(math.MaxUint64)
+		a.time = int64(z>>1) ^ -int64(z&1)
+		if r.bad || a.out >= len(s.outputs) || a.time < 0 || seen[a.id] {
+			return nil, errBuildSet
+		}
+		seen[a.id] = true
+	}
+	if r.bad || len(r.b) != 0 {
+		return nil, errBuildSet
+	}
+	return s, nil
+}
+
+func buildName(id [32]byte, kind byte) (dir, name string) {
+	h := hex.EncodeToString(id[:])
+	return h[:2], h + "-" + string(kind)
+}
+
+func buildEntry(a [32]byte, out [32]byte, size, at int64) []byte {
+	return fmt.Appendf(nil, "v1 %x %x %20d %20d\n", a, out, size, at)
+}
+
+// parseBuildEntry reads an action file as strictly as the go command does.
+func parseBuildEntry(b []byte) (action, out [32]byte, size, at int64, ok bool) {
+	if len(b) != buildEntrySize || string(b[:3]) != "v1 " || b[67] != ' ' || b[132] != ' ' || b[153] != ' ' || b[174] != '\n' {
+		return
+	}
+	_, e1 := hex.Decode(action[:], b[3:67])
+	_, e2 := hex.Decode(out[:], b[68:132])
+	size, e3 := strconv.ParseInt(strings.TrimLeft(string(b[133:153]), " "), 10, 64)
+	at, e4 := strconv.ParseInt(strings.TrimLeft(string(b[154:174]), " "), 10, 64)
+	return action, out, size, at, e1 == nil && e2 == nil && e3 == nil && e4 == nil && size >= 0 && at >= 0
+}
+
+func validBuildJob(j string) bool {
+	return len(j) <= 64 && j != "" && j[0] != '.' && !strings.ContainsFunc(j, func(r rune) bool {
+		return !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || strings.ContainsRune("._-", r))
+	})
+}
+
+// ---- the tree as a cache --------------------------------------------------------
+
+type buildFile struct {
+	size, used int64 // used: modification time in seconds
+	ext        []ftExt
+}
+
+// buildView is what a generation, or a writer's state, holds of a cache. Other files are left alone and not listed.
+type buildView struct {
+	dirs    map[string]uint64
+	actions map[[32]byte]buildFile
+	outputs map[[32]byte]buildFile
+	orders  map[string]buildFile
+}
+
+// buildScan reads the whole map once.
+func (v *ftView) buildScan() (*buildView, error) {
+	files := map[uint64]*buildFile{}
+	type named struct {
+		dir  uint64
+		name string
+		ino  uint64
+	}
+	b := &buildView{map[string]uint64{}, map[[32]byte]buildFile{}, map[[32]byte]buildFile{}, map[string]buildFile{}}
+	names := map[uint64]string{}
+	var entries []named
+	it := v.iter("")
+	for it.next() {
+		ino := ftKeyIno(it.key)
+		switch it.key[8] {
+		case ftKindInode:
+			in, err := ftDecodeInode(it.val)
+			if err != nil {
+				return nil, err
+			}
+			if in.typ == ftFile {
+				files[ino] = &buildFile{size: in.size, used: in.sec}
+			}
+		case ftKindEntry:
+			typ, child, err := ftDecodeEntry(it.val)
+			if err != nil {
+				return nil, err
+			}
+			name := it.key[9:]
+			if ino == ftRootIno && typ == ftDir && (len(name) == 2 || name == buildOrderDir) {
+				names[child], b.dirs[name] = name, child
+			} else if ino != ftRootIno && typ == ftFile {
+				entries = append(entries, named{ino, name, child})
+			}
+		case ftKindExtent:
+			if f := files[ino]; f != nil {
+				e, err := ftDecodeExtent(it.key, it.val)
+				if err != nil {
+					return nil, err
+				}
+				f.ext = append(f.ext, e)
+			}
+		}
+	}
+	if err := it.err(); err != nil {
+		return nil, err
+	}
+	for _, e := range entries {
+		dir, f := names[e.dir], files[e.ino]
+		if f == nil || dir == "" {
+			continue
+		}
+		if dir == buildOrderDir {
+			b.orders[e.name] = *f
+			continue
+		}
+		var id [32]byte
+		if len(e.name) != 66 || e.name[:2] != dir || e.name[64] != '-' || strings.ToLower(e.name) != e.name {
+			continue
+		}
+		if _, err := hex.Decode(id[:], []byte(e.name[:64])); err != nil {
+			continue
+		}
+		switch e.name[65] {
+		case 'a':
+			b.actions[id] = *f
+		case 'd':
+			b.outputs[id] = *f
+		}
+	}
+	return b, nil
+}
+
+// entry returns the output of an action if the cache can deliver it.
+func (b *buildView) entry(id [32]byte) (out [32]byte, at int64, ok bool) {
+	f, have := b.actions[id]
+	if !have || len(f.ext) != 1 || f.ext[0].flags != ftInline {
+		return
+	}
+	a, out, size, at, ok := parseBuildEntry(f.ext[0].data)
+	o, have := b.outputs[out]
+	return out, at, ok && have && a == id && o.size == size
+}
+
+// output describes an output's content; false for one that is not made of plain ranges.
+func (f *buildFile) output(id [32]byte) (o buildOutput, ok bool) {
+	o = buildOutput{id: id, size: f.size, how: buildChunks}
+	at := int64(0)
+	hole := func(to int64) {
+		if to > at {
+			o.pieces = append(o.pieces, buildPiece{n: to - at})
+		}
+		at = to
+	}
+	for i := range f.ext {
+		e := &f.ext[i]
+		hole(e.start())
+		switch e.flags {
+		case ftInline:
+			return buildOutput{id: id, size: f.size, data: e.data}, int64(len(e.data)) == f.size
+		case ftWoven:
+			return o, false
+		}
+		o.pieces = append(o.pieces, buildPiece{e.sum, e.clen, e.off, e.n})
+		at = e.end
+	}
+	hole(f.size)
+	return o, true
+}
+
+// buildIndex lists what generation r offers, the actions that job used last first.
+func (s *Store) buildIndex(r *FileTreeReader, job string) (*buildSet, error) {
+	defer s.beginRead()()
+	b, err := r.st.view.buildScan()
+	if err != nil {
+		return nil, err
+	}
+	set := &buildSet{gen: r.root.Gen, commit: r.root.commit}
+	outs := map[[32]byte]int{} // -1: not deliverable
+	add := func(id [32]byte) {
+		out, at, ok := b.entry(id)
+		if !ok {
+			return
+		}
+		i, have := outs[out]
+		if !have {
+			f := b.outputs[out]
+			i = -1
+			if o, ok := f.output(out); ok {
+				i = len(set.outputs)
+				set.outputs = append(set.outputs, o)
+			}
+			outs[out] = i
+		}
+		if i >= 0 {
+			set.actions = append(set.actions, buildAction{id, i, at})
+		}
+	}
+	ids := slices.SortedFunc(maps.Keys(b.actions), func(x, y [32]byte) int { return bytes.Compare(x[:], y[:]) })
+	order, have := b.orders[job]
+	if !have { // a new job: the last build of any
+		name := ""
+		for n, f := range b.orders {
+			if !have || f.used > order.used || f.used == order.used && n < name {
+				name, order, have = n, f, true
+			}
+		}
+	}
+	first := map[[32]byte]bool{}
+	if have {
+		raw, err := s.buildRead(&order)
+		if err != nil {
+			return nil, err
+		}
+		for ; len(raw) >= 8; raw = raw[8:] {
+			i, _ := slices.BinarySearchFunc(ids, raw[:8], func(x [32]byte, p []byte) int { return bytes.Compare(x[:8], p) })
+			if i < len(ids) && bytes.Equal(ids[i][:8], raw[:8]) && !first[ids[i]] {
+				first[ids[i]] = true
+				add(ids[i])
+			}
+		}
+	}
+	set.used = len(set.actions)
+	for _, id := range ids {
+		if !first[id] {
+			add(id)
+		}
+	}
+	return set, nil
+}
+
+// buildRead returns a small file's bytes, or none if it is not one.
+func (s *Store) buildRead(f *buildFile) ([]byte, error) {
+	o, ok := f.output([32]byte{})
+	if !ok || f.size > 64<<20 {
+		return nil, nil
+	}
+	if o.how == buildInline {
+		return o.data, nil
+	}
+	h := &packHandles{fds: &s.fds}
+	defer h.close()
+	out := make([]byte, 0, f.size)
+	for _, p := range o.pieces {
+		if p.sum == ([32]byte{}) {
+			out = append(out, make([]byte, p.n)...)
+			continue
+		}
+		data, err := s.casReadH(p.sum, nil, h)
+		if err != nil {
+			return nil, err
+		}
+		if int64(len(data)) != p.clen {
+			return nil, fmt.Errorf("%w: a chunk has another size", errFileTreeNode)
+		}
+		out = append(out, data[p.off:p.off+p.n]...)
+	}
+	return out, nil
+}
+
+// BuildCommit is the answer to a commit.
+type BuildCommit struct {
+	Status     string                `json:"status"` // missing, committed, or unchanged
+	Tree       string                `json:"tree"`
+	Generation uint64                `json:"generation,omitempty"`
+	Commitment string                `json:"commitment,omitempty"`
+	Missing    []syncChunkDescriptor `json:"missing,omitempty"` // chunks to send
+	Unknown    []string              `json:"unknown,omitempty"` // outputs that were only named and are not in the head
+	Added      int                   `json:"actions_added,omitempty"`
+	Trimmed    int                   `json:"actions_trimmed,omitempty"`
+	Dropped    int                   `json:"generations_deleted,omitempty"`
+}
+
+// buildVerify proves an output from its stored chunks and returns its extents.
+func (s *Store) buildVerify(o *buildOutput, h *packHandles) ([]ftExt, error) {
+	bad := fmt.Errorf("%w: output %x is not its content", errVolumeArgument, o.id)
+	if o.how == buildInline {
+		if sha256.Sum256(o.data) != o.id {
+			return nil, bad
+		}
+		if volIsZero(o.data) {
+			return nil, nil
+		}
+		return []ftExt{{end: o.size, n: o.size, flags: ftInline, data: o.data}}, nil
+	}
+	sum, at := sha256.New(), int64(0)
+	var ext []ftExt
+	var zeros []byte
+	for i, p := range o.pieces {
+		at += p.n
+		if p.sum == ([32]byte{}) {
+			if zeros == nil {
+				zeros = make([]byte, 64<<10)
+			}
+			for n := p.n; n > 0; n -= min(n, int64(len(zeros))) {
+				sum.Write(zeros[:min(n, int64(len(zeros)))])
+			}
+			continue
+		}
+		if p.off != 0 || p.n != p.clen {
+			return nil, errBuildSet
+		}
+		data, err := s.casReadH(p.sum, nil, h)
+		if err != nil {
+			return nil, err
+		}
+		if int64(len(data)) != p.n {
+			return nil, bad
+		}
+		sum.Write(data)
+		e := ftExt{end: at, n: p.n, flags: ftChunk, sum: p.sum, clen: p.n}
+		if i == len(o.pieces)-1 {
+			if n, _, _ := cdcCut(data, 0, 0); n == 0 {
+				e.flags = ftChunkOp
+			}
+		}
+		ext = append(ext, e)
+	}
+	if [32]byte(sum.Sum(nil)) != o.id {
+		return nil, bad
+	}
+	return ext, nil
+}
+
+// buildCommit merges what one build used into the head of a cache.
+func (s *Store) buildCommit(tree, job string, set *buildSet, trim time.Duration, keep int) (res BuildCommit, err error) {
+	res = BuildCommit{Status: "missing", Tree: tree}
+	defer s.beginOp()()
+	defer s.maintTouch()
+	seen := map[[32]byte]bool{}
+	for i := range set.outputs {
+		for _, p := range set.outputs[i].pieces {
+			if p.sum != ([32]byte{}) && !seen[p.sum] {
+				if seen[p.sum] = true; !s.knownPresent(p.sum, int(p.clen)) { // pins it
+					res.Missing = append(res.Missing, syncChunkDescriptor{hex.EncodeToString(p.sum[:]), p.clen})
+				}
+			}
+		}
+	}
+	if len(res.Missing) > 0 {
+		return res, nil
+	}
+	exts, errs := make([][]ftExt, len(set.outputs)), make([]error, len(set.outputs))
+	parallelForState(len(set.outputs), maintWorkers(), 1, func() *packHandles { return &packHandles{fds: &s.fds} }, (*packHandles).close,
+		func(h *packHandles, i int) {
+			if set.outputs[i].how != buildNamed {
+				exts[i], errs[i] = s.buildVerify(&set.outputs[i], h)
+			}
+		})
+	if err := errors.Join(errs...); err != nil {
+		return res, err
+	}
+	var t *FileTree
+	for end := time.Now().Add(buildWriterWait); ; time.Sleep(10 * time.Millisecond) { // another build's commit is short
+		if t, err = s.FileTreeOpen(tree, 0); err == nil {
+			break
+		} else if !errors.Is(err, errVolumeBusy) || time.Now().After(end) {
+			return res, err
+		}
+	}
+	defer t.Close()
+	if err := t.write(func() error { return t.buildMerge(job, set, exts, trim, &res) }); err != nil || len(res.Unknown) > 0 {
+		return res, err
+	}
+	head := t.Head()
+	r, err := t.Commit()
+	if err != nil {
+		return res, err
+	}
+	if res.Status = "committed"; r.Gen == head.Gen {
+		res.Status = "unchanged"
+	}
+	res.Generation, res.Commitment = r.Gen, hex.EncodeToString(r.commit[:])
+	if keep > 0 {
+		res.Dropped, err = s.FileTreeRetain(tree, keep)
+	}
+	return res, err
+}
+
+var buildWriterWait = 20 * time.Second // a variable for tests
+
+// buildMerge applies a commit to the working state. It changes nothing if an output is unknown.
+func (t *FileTree) buildMerge(job string, set *buildSet, exts [][]ftExt, trim time.Duration, res *BuildCommit) error {
+	b, err := t.st.view.buildScan()
+	if err != nil {
+		return err
+	}
+	for i := range set.outputs {
+		o := &set.outputs[i]
+		if f, ok := b.outputs[o.id]; o.how == buildNamed && (!ok || f.size != o.size) {
+			res.Unknown = append(res.Unknown, hex.EncodeToString(o.id[:]))
+		}
+	}
+	if len(res.Unknown) > 0 {
+		return nil
+	}
+	now := ftNow()
+	dir := func(name string) (uint64, error) {
+		if ino, ok := b.dirs[name]; ok {
+			return ino, nil
+		}
+		ino, err := t.add(ftRootIno, name, ftNew(ftDir, 0o755))
+		b.dirs[name] = ino
+		return ino, err
+	}
+	put := func(d, name string, size int64, ext []ftExt) error {
+		ino, err := dir(d)
+		if err != nil {
+			return err
+		}
+		if _, old, ok, err := t.st.entry(ino, name); err != nil {
+			return err
+		} else if ok {
+			if err := t.unlink(ino, name, old); err != nil {
+				return err
+			}
+		}
+		if size > ftMaxBytes-t.counts.Bytes {
+			return ftErr("write", name, syscall.ENOSPC)
+		}
+		in := ftNew(ftFile, 0o644)
+		in.size, in.sec, in.nsec = size, now.Unix(), 0
+		to, err := t.add(ino, name, in)
+		if err != nil {
+			return err
+		}
+		t.counts.Bytes += size
+		for i := range ext {
+			t.st.view.delta.set(ftExtentKey(to, ext[i].end), ext[i].encode())
+		}
+		return nil
+	}
+	inline := func(d, name string, data []byte) error {
+		if len(data) == 0 {
+			return put(d, name, 0, nil)
+		}
+		return put(d, name, int64(len(data)), []ftExt{{end: int64(len(data)), n: int64(len(data)), flags: ftInline, data: data}})
+	}
+	used := func(d, name string, f buildFile) error {
+		if now.Unix()-f.used < int64(buildTouchEvery/time.Second) {
+			return nil
+		}
+		_, ino, _, err := t.st.entry(b.dirs[d], name)
+		if err != nil {
+			return err
+		}
+		at := time.Unix(now.Unix(), 0)
+		return t.setAttr(ino, FileTreeAttr{Mtime: &at})
+	}
+	keepOut := map[[32]byte]bool{}
+	for i := range set.outputs {
+		o := &set.outputs[i]
+		d, name := buildName(o.id, 'd')
+		keepOut[o.id] = true
+		if f, ok := b.outputs[o.id]; ok && f.size == o.size {
+			err = used(d, name, f)
+		} else {
+			err = put(d, name, o.size, exts[i])
+			b.outputs[o.id] = buildFile{size: o.size, used: now.Unix()}
+		}
+		if err != nil {
+			return err
+		}
+	}
+	keepAct := map[[32]byte]bool{}
+	order := make([]byte, 0, 8*len(set.actions))
+	for i := range set.actions {
+		a, o := &set.actions[i], &set.outputs[set.actions[i].out]
+		d, name := buildName(a.id, 'a')
+		keepAct[a.id] = true
+		order = append(order, a.id[:8]...)
+		// A step that is not deterministic may give another output each time. The later one wins, as on a disk.
+		if out, at, ok := b.entry(a.id); ok && (out == o.id || at >= a.time) {
+			keepOut[out] = true
+			err = used(d, name, b.actions[a.id])
+		} else {
+			res.Added++
+			err = inline(d, name, buildEntry(a.id, o.id, o.size, a.time))
+		}
+		if err != nil {
+			return err
+		}
+	}
+	if old, ok := b.orders[job]; len(set.actions) > 0 { // steps run in parallel: the same set in another order is not news
+		have, err := t.st.s.buildRead(&old)
+		if err != nil {
+			return err
+		}
+		if ok && slices.Equal(buildPrefixes(have), buildPrefixes(order)) {
+			err = used(buildOrderDir, job, old)
+		} else if int64(len(order)) <= ftInlineMax {
+			err = inline(buildOrderDir, job, order)
+		} else if err = inline(buildOrderDir, job, nil); err == nil {
+			var ino uint64
+			if _, ino, _, err = t.st.entry(b.dirs[buildOrderDir], job); err == nil {
+				var f *ftOpenFile
+				if f, err = t.list(ino); err == nil {
+					_, err = t.writeFile(f, order, 0)
+				}
+			}
+		}
+		if err != nil {
+			return err
+		}
+	}
+	if trim <= 0 {
+		return nil
+	}
+	cutoff := now.Add(-trim).Unix()
+	drop := func(id [32]byte, kind byte) error {
+		d, name := buildName(id, kind)
+		_, ino, ok, err := t.st.entry(b.dirs[d], name)
+		if err != nil || !ok {
+			return err
+		}
+		return t.unlink(b.dirs[d], name, ino)
+	}
+	sorted := func(m map[[32]byte]buildFile) [][32]byte {
+		return slices.SortedFunc(maps.Keys(m), func(x, y [32]byte) int { return bytes.Compare(x[:], y[:]) })
+	}
+	for _, id := range sorted(b.actions) {
+		if keepAct[id] {
+			continue
+		}
+		if b.actions[id].used >= cutoff {
+			if out, _, ok := b.entry(id); ok {
+				keepOut[out] = true
+			}
+			continue
+		}
+		res.Trimmed++
+		if err := drop(id, 'a'); err != nil {
+			return err
+		}
+	}
+	for _, id := range sorted(b.outputs) {
+		if !keepOut[id] && b.outputs[id].used < cutoff {
+			if err := drop(id, 'd'); err != nil {
+				return err
+			}
+		}
+	}
+	for name, f := range b.orders {
+		if name != job && f.used < cutoff {
+			_, ino, _, err := t.st.entry(b.dirs[buildOrderDir], name)
+			if err == nil {
+				err = t.unlink(b.dirs[buildOrderDir], name, ino)
+			}
+			if err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func buildPrefixes(b []byte) []uint64 {
+	out := make([]uint64, len(b)/8)
+	for i := range out {
+		out[i] = binary.BigEndian.Uint64(b[8*i:])
+	}
+	slices.Sort(out)
+	return out
+}
+
+// handleGocache serves zeros3GocachePath.
+func (srv *Server) handleGocache(w http.ResponseWriter, r *http.Request, rawQuery string, check payloadCheck) {
+	s := srv.store
+	body, ok := readBufferedBodyLimit(w, r, zeros3GocachePath, check, buildMaxCommit)
+	if !ok {
+		return
+	}
+	q := parseVolQuery(rawQuery, "tree", "generation", "job", "hold", "trim", "keep", "create")
+	gen, trim, keep, create := uint64(q.num("generation", false)), q.num("trim", false), q.num("keep", false), q.flag("create")
+	tree, job := q.q.Get("tree"), cmp.Or(q.q.Get("job"), "default")
+	err := q.err
+	if err == nil && (!validBuildJob(job) || trim > 1<<31 || keep > 1<<31) {
+		err = fmt.Errorf("%w: job, trim or keep", errVolumeArgument)
+	}
+	switch {
+	case err != nil:
+	case r.Method == http.MethodPost && create:
+		var root *FileTreeRoot
+		if root, err = s.FileTreeCreate(); err == nil {
+			writeSyncJSON(w, http.StatusOK, BuildCommit{Status: "committed", Tree: root.Tree, Generation: root.Gen, Commitment: hex.EncodeToString(root.commit[:])})
+			return
+		}
+	case r.Method == http.MethodGet:
+		var root *bundleRoot
+		if root, err = s.typedRoot(fileTreeKind, tree, gen); err != nil {
+			break
+		}
+		var rd *FileTreeReader
+		if rd, err = s.FileTreeOpenReader(tree, root.gen); err != nil {
+			break
+		}
+		defer rd.Close()
+		if token := q.q.Get("hold"); token != "" {
+			if err = s.holdRoot(root, token); err != nil {
+				break
+			}
+		}
+		var set *buildSet
+		if set, err = s.buildIndex(rd, job); err == nil {
+			out := set.encode()
+			w.Header().Set("Content-Type", "application/octet-stream")
+			w.Header().Set("Content-Length", strconv.Itoa(len(out)))
+			w.Write(out)
+			return
+		}
+	case r.Method == http.MethodPost:
+		var set *buildSet
+		if set, err = parseBuildSet(body); err != nil {
+			break
+		}
+		var res BuildCommit
+		if res, err = s.buildCommit(tree, job, set, time.Duration(trim)*time.Second, int(keep)); err == nil {
+			writeSyncJSON(w, http.StatusOK, res)
+			return
+		}
+	default:
+		writeSyncError(w, http.StatusNotFound, "UnknownOperation", "unknown build cache operation or method")
+		return
+	}
+	writeVolumeError(w, err)
+}
+
+// ---- client -------------------------------------------------------------------
+
+// Bounds; variables so that tests can move them.
+var (
+	buildBatchBytes = int64(1 << 20) // content of one request: a waiting get stands behind at most the batches under way
+	buildFetchers   = 6
+	buildSenders    = 2
+	buildTrimLocal  = 5 * 24 * time.Hour // as the go command
+)
+
+// gocacheConfig configures one run of the client.
+type gocacheConfig struct {
+	Peer     syncClientConfig
+	Tree     string
+	Gen      uint64 // not 0: exactly this generation, read-only
+	Job      string
+	Dir      string // the local cache directory, in the go command's layout
+	ReadOnly bool
+	Trim     time.Duration
+	Keep     int
+	Mbit     int // of the link: -1 measure, 0 never compress
+	Log      io.Writer
+	Verbose  bool
+}
+
+// GocacheStats reports one run.
+type GocacheStats struct {
+	Generation   uint64 `json:"generation"` // that gets were answered from
+	Offered      int    `json:"actions_offered"`
+	Gets         int64  `json:"gets"`
+	Hits         int64  `json:"hits"`
+	LocalHits    int64  `json:"local_hits"` // of them, without any transfer
+	Puts         int64  `json:"puts"`
+	FetchedBytes int64  `json:"fetched_bytes"`
+	FetchedWire  int64  `json:"fetched_wire_bytes"`
+	SentBytes    int64  `json:"sent_bytes"`
+	SentWire     int64  `json:"sent_wire_bytes"`
+	IndexBytes   int64  `json:"index_bytes"`
+	IndexMillis  int64  `json:"index_ms"`
+	WaitMillis   int64  `json:"get_wait_ms"` // summed over gets that waited for a transfer
+	CloseMillis  int64  `json:"close_ms"`
+	LinkMbit     int    `json:"link_mbit,omitempty"` // that compression was chosen for
+	Status       string `json:"status"`              // committed, unchanged, read-only, or offline
+	Published    uint64 `json:"published_generation,omitempty"`
+}
+
+// buildLocal is an output on its way into the local directory, or there.
+type buildLocal struct {
+	out  *buildOutput
+	done chan struct{} // closed when err is final
+	err  error
+	f    *os.File
+	left atomic.Int64 // pieces
+	fail atomic.Bool
+}
+
+// buildWant is one chunk that one output waits for.
+type buildWant struct {
+	l     *buildLocal
+	p     buildPiece
+	at    int64
+	taken bool
+}
+
+type buildChunkAt struct {
+	sum  [32]byte
+	path string
+	off  int64
+	n    int64
+}
+
+type gocacheClient struct {
+	cfg    gocacheConfig
+	ctx    context.Context
+	cancel context.CancelFunc
+	caps   bulkCaps
+	hold   string
+
+	ready   chan struct{} // the index is here, or will not come
+	offline error         // under ready; later failures only cost hits
+	set     *buildSet
+	index   map[[32]byte]int // action -> in set.actions
+	stats   GocacheStats
+	warned  atomic.Bool
+
+	mu     sync.Mutex
+	cond   *sync.Cond
+	locals map[[32]byte]*buildLocal
+	urgent []*buildWant
+	ahead  []*buildWant
+	order  [][32]byte // actions used, in order
+	used   map[[32]byte]buildAct
+	made   map[[32]byte]*buildOutput // outputs of this run's puts
+	known  map[[32]byte]bool         // chunks the server has, or was sent
+	send   []buildChunkAt
+	sendN  int64
+	final  bool // no more puts: send what there is
+	ending bool
+
+	fetchers, senders sync.WaitGroup
+}
+
+type buildAct struct {
+	out  [32]byte
+	size int64
+	time int64
+}
+
+func newGocacheClient(cfg gocacheConfig) (*gocacheClient, error) {
+	if !validBuildJob(cfg.Job) {
+		return nil, fmt.Errorf("job name %q: use up to 64 letters, digits, '.', '_' and '-'", cfg.Job)
+	}
+	if err := os.MkdirAll(cfg.Dir, 0o777); err != nil {
+		return nil, err
+	}
+	dir, err := filepath.Abs(cfg.Dir)
+	if err != nil {
+		return nil, err
+	}
+	cfg.Dir = dir
+	c := &gocacheClient{cfg: cfg, hold: newUUIDv7(), ready: make(chan struct{}), index: map[[32]byte]int{}, set: &buildSet{},
+		locals: map[[32]byte]*buildLocal{}, used: map[[32]byte]buildAct{}, made: map[[32]byte]*buildOutput{}, known: map[[32]byte]bool{}}
+	c.cond = sync.NewCond(&c.mu)
+	c.ctx, c.cancel = context.WithCancel(context.Background())
+	go c.start()
+	return c, nil
+}
+
+func (c *gocacheClient) warn(format string, args ...any) {
+	if !c.warned.Swap(true) || c.cfg.Verbose {
+		fmt.Fprintf(c.cfg.Log, "zeros3 gocache: "+format+"\n", args...)
+	}
+}
+
+func (c *gocacheClient) query(kv ...string) string {
+	q := url.Values{"tree": {c.cfg.Tree}, "job": {c.cfg.Job}}
+	for i := 0; i < len(kv); i += 2 {
+		q.Set(kv[i], kv[i+1])
+	}
+	return zeros3GocachePath + "?" + q.Encode()
+}
+
+// start fetches the index and sets the transfers going.
+func (c *gocacheClient) start() {
+	defer close(c.ready)
+	t0 := time.Now()
+	err := func() error {
+		resp, err := c.cfg.Peer.signAndDoStream(c.ctx, http.MethodGet, c.query("hold", c.hold, "generation", fmt.Sprint(c.cfg.Gen)), nil, nil)
+		if err != nil {
+			return err
+		}
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			data, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+			return nativeError(resp, data)
+		}
+		first := time.Now()
+		raw, err := io.ReadAll(io.LimitReader(resp.Body, buildMaxIndex+1))
+		if err != nil {
+			return err
+		}
+		took := time.Since(first)
+		c.stats.IndexBytes = int64(len(raw))
+		if len(raw) > buildMaxIndex {
+			return errPeerResponseTooLarge
+		}
+		if c.set, err = parseBuildSet(raw); err != nil {
+			c.set = &buildSet{}
+			return err
+		}
+		if c.cfg.Gen != 0 && c.set.gen != c.cfg.Gen {
+			c.set = &buildSet{}
+			return errors.New("the server sent another generation")
+		}
+		if c.stats.LinkMbit = c.cfg.Mbit; c.cfg.Mbit < 0 {
+			// Unknown until enough has come to tell: then compression costs a fast link more than a slow one gains.
+			c.stats.LinkMbit = 100
+			if len(raw) >= 256<<10 {
+				c.stats.LinkMbit = int(min(float64(len(raw))*8/1e6/max(took.Seconds(), 1e-6), 100_000))
+			}
+		}
+		if c.stats.LinkMbit < 0 || c.stats.LinkMbit >= nativeWireFastMbit {
+			c.stats.LinkMbit = 0
+		}
+		return nil
+	}()
+	c.stats.IndexMillis = time.Since(t0).Milliseconds()
+	if err != nil {
+		c.offline = err
+		c.warn("%v; using the local directory only", err)
+		return
+	}
+	c.caps = bulkCaps{maxRecords: 256, maxBytes: maxNativeStreamLogical}
+	c.stats.Generation, c.stats.Offered = c.set.gen, len(c.set.actions)
+	for i := range c.set.outputs {
+		for _, p := range c.set.outputs[i].pieces {
+			c.known[p.sum] = true
+		}
+	}
+	for i := range c.set.actions {
+		c.index[c.set.actions[i].id] = i
+	}
+	for range buildFetchers {
+		c.fetchers.Go(c.fetch)
+	}
+	if !c.cfg.ReadOnly {
+		for range buildSenders {
+			c.senders.Go(c.sender)
+		}
+	}
+	go func() { // the hold lasts as long as this
+		t := time.NewTicker(rootHoldTTL / 4)
+		defer t.Stop()
+		for {
+			select {
+			case <-t.C:
+				rootCall(c.cfg.Peer, http.MethodGet, url.Values{"tree": {c.cfg.Tree}, "generation": {fmt.Sprint(c.set.gen)}, "hold": {c.hold}}, nil, nil)
+			case <-c.ctx.Done():
+				return
+			}
+		}
+	}()
+	for i := range c.set.used {
+		if o := &c.set.outputs[c.set.actions[i].out]; o.how == buildChunks {
+			c.local(o, false)
+		}
+	}
+}
+
+func (c *gocacheClient) path(id [32]byte, kind byte) string {
+	d, name := buildName(id, kind)
+	return filepath.Join(c.cfg.Dir, d, name)
+}
+
+// place writes a file of the local directory at once whole. The directory is a cache: nothing is synced.
+func (c *gocacheClient) place(path string, data []byte) error {
+	f, err := c.temp(path)
+	if err != nil {
+		return err
+	}
+	_, err = f.Write(data)
+	return c.settle(f, path, err)
+}
+
+func (c *gocacheClient) temp(path string) (*os.File, error) {
+	if err := os.MkdirAll(filepath.Dir(path), 0o777); err != nil {
+		return nil, err
+	}
+	return os.CreateTemp(filepath.Dir(path), "tmp-*")
+}
+
+func (c *gocacheClient) settle(f *os.File, path string, err error) error {
+	if err == nil {
+		err = f.Chmod(0o644)
+	}
+	if err = errors.Join(err, f.Close()); err == nil {
+		err = os.Rename(f.Name(), path)
+	}
+	if err != nil {
+		os.Remove(f.Name())
+	}
+	return err
+}
+
+// have reports a file of the local directory with its size, and marks it used.
+func (c *gocacheClient) have(id [32]byte, kind byte, size int64) bool {
+	p := c.path(id, kind)
+	fi, err := os.Stat(p)
+	if err != nil || fi.Size() != size || !fi.Mode().IsRegular() {
+		return false
+	}
+	if now := time.Now(); now.Sub(fi.ModTime()) >= time.Hour {
+		os.Chtimes(p, now, now)
+	}
+	return true
+}
+
+// local brings an output into the local directory, if it is not there or on its way; urgent: a get waits for it.
+func (c *gocacheClient) local(o *buildOutput, urgent bool) *buildLocal {
+	c.mu.Lock()
+	l := c.locals[o.id]
+	if l != nil {
+		if urgent {
+			c.promote(l)
+		}
+		c.mu.Unlock()
+		return l
+	}
+	l = &buildLocal{out: o, done: make(chan struct{})}
+	c.locals[o.id] = l
+	c.mu.Unlock()
+	if c.have(o.id, 'd', o.size) {
+		close(l.done)
+		return l
+	}
+	if o.how == buildInline {
+		if l.err = errBuildSet; sha256.Sum256(o.data) == o.id {
+			l.err = c.place(c.path(o.id, 'd'), o.data)
+		}
+		close(l.done)
+		return l
+	}
+	var wants []*buildWant
+	at := int64(0)
+	for _, p := range o.pieces {
+		if p.sum != ([32]byte{}) {
+			wants = append(wants, &buildWant{l: l, p: p, at: at})
+		}
+		at += p.n
+	}
+	if l.f, l.err = c.temp(c.path(o.id, 'd')); l.err == nil {
+		l.err = l.f.Truncate(o.size)
+	}
+	if l.err != nil || len(wants) == 0 {
+		c.finish(l)
+		return l
+	}
+	l.left.Store(int64(len(wants)))
+	c.mu.Lock()
+	if urgent {
+		c.urgent = append(c.urgent, wants...)
+	} else {
+		c.ahead = append(c.ahead, wants...)
+	}
+	c.mu.Unlock()
+	c.cond.Broadcast()
+	return l
+}
+
+// promote moves what an output still lacks before everything that is only fetched ahead. Under mu.
+func (c *gocacheClient) promote(l *buildLocal) {
+	select {
+	case <-l.done:
+		return
+	default:
+	}
+	for _, w := range c.ahead {
+		if w.l == l && !w.taken {
+			c.urgent = append(c.urgent, w)
+		}
+	}
+}
+
+// finish proves the whole output by its ID and gives it its name.
+func (c *gocacheClient) finish(l *buildLocal) {
+	if l.f != nil {
+		if ps := l.out.pieces; l.err == nil && !(len(ps) == 1 && ps[0].sum == l.out.id && ps[0].n == l.out.size) {
+			h := sha256.New()
+			if _, l.err = io.Copy(h, io.NewSectionReader(l.f, 0, l.out.size)); l.err == nil && [32]byte(h.Sum(nil)) != l.out.id {
+				l.err = fmt.Errorf("output %x is not what its chunks hold", l.out.id)
+			}
+		}
+		l.err = c.settle(l.f, c.path(l.out.id, 'd'), l.err)
+	}
+	close(l.done)
+}
+
+// batch takes the next chunks to fetch; nil at the end.
+func (c *gocacheClient) batch() map[[32]byte][]*buildWant {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for {
+		if c.ending {
+			return nil
+		}
+		out, n := map[[32]byte][]*buildWant{}, int64(0)
+		take := func(q *[]*buildWant) {
+			i := 0
+			for ; i < len(*q); i++ {
+				w := (*q)[i]
+				if w.taken || w.l.fail.Load() {
+					if !w.taken {
+						w.taken = true
+						c.piece(w, nil, nil)
+					}
+					continue
+				}
+				if _, dup := out[w.p.sum]; !dup && (len(out) == c.caps.maxRecords || n > 0 && n+w.p.clen > buildBatchBytes) {
+					break
+				} else if !dup {
+					n += w.p.clen
+				}
+				w.taken = true
+				out[w.p.sum] = append(out[w.p.sum], w)
+			}
+			*q = (*q)[i:]
+		}
+		take(&c.urgent)
+		take(&c.ahead)
+		if len(out) > 0 {
+			return out
+		}
+		c.cond.Wait()
+	}
+}
+
+// piece settles one wanted chunk.
+func (c *gocacheClient) piece(w *buildWant, data []byte, err error) {
+	if err == nil && data != nil {
+		_, err = w.l.f.WriteAt(data[w.p.off:w.p.off+w.p.n], w.at)
+	}
+	if err != nil && !w.l.fail.Swap(true) {
+		w.l.err = err // the others wait for left, which orders this before finish
+	}
+	if w.l.left.Add(-1) == 0 {
+		c.finish(w.l)
+	}
+}
+
+func (c *gocacheClient) fetch() {
+	for {
+		b := c.batch()
+		if b == nil {
+			return
+		}
+		sums := slices.SortedFunc(maps.Keys(b), func(x, y [32]byte) int { return bytes.Compare(x[:], y[:]) })
+		descs := make([]syncChunkDescriptor, len(sums))
+		for i, sum := range sums {
+			descs[i] = syncChunkDescriptor{hex.EncodeToString(sum[:]), b[sum][0].p.clen}
+		}
+		got := 0
+		var err error
+		for attempt := 1; ; attempt++ {
+			var wire int64
+			at := got
+			wire, err = fetchWireChunks(c.ctx, c.cfg.Peer, descs[at:], c.stats.LinkMbit, func(i int, data []byte) error {
+				for _, w := range b[sums[at+i]] {
+					c.piece(w, data, nil)
+				}
+				atomic.AddInt64(&c.stats.FetchedBytes, int64(len(data)))
+				got++
+				return nil
+			})
+			atomic.AddInt64(&c.stats.FetchedWire, wire)
+			if err == nil || !peerCutShort(err) || attempt >= peerAttempts || !peerBackoff(c.ctx, attempt) {
+				break
+			}
+		}
+		for _, sum := range sums[got:] {
+			for _, w := range b[sum] {
+				c.piece(w, nil, cmp.Or(err, io.ErrUnexpectedEOF))
+			}
+		}
+	}
+}
+
+// use records an action of this build.
+func (c *gocacheClient) use(id [32]byte, a buildAct) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if _, ok := c.used[id]; !ok {
+		c.order = append(c.order, id)
+	}
+	c.used[id] = a
+}
+
+// get answers one action: its output, and the file that holds it.
+func (c *gocacheClient) get(id [32]byte) (a buildAct, path string, ok bool) {
+	atomic.AddInt64(&c.stats.Gets, 1)
+	c.mu.Lock()
+	a, ok = c.used[id]
+	c.mu.Unlock()
+	if ok && c.have(a.out, 'd', a.size) { // put or got before in this run
+		atomic.AddInt64(&c.stats.Hits, 1)
+		atomic.AddInt64(&c.stats.LocalHits, 1)
+		return a, c.path(a.out, 'd'), true
+	}
+	<-c.ready
+	if i, have := c.index[id]; have {
+		e := &c.set.actions[i]
+		o := &c.set.outputs[e.out]
+		t0 := time.Now()
+		l := c.local(o, true)
+		waited := false
+		select {
+		case <-l.done:
+		default:
+			waited = true
+			<-l.done
+			atomic.AddInt64(&c.stats.WaitMillis, time.Since(t0).Milliseconds())
+		}
+		if l.err == nil {
+			a = buildAct{o.id, o.size, e.time}
+			if !c.have(id, 'a', buildEntrySize) {
+				c.place(c.path(id, 'a'), buildEntry(id, a.out, a.size, a.time))
+			}
+			c.use(id, a)
+			atomic.AddInt64(&c.stats.Hits, 1)
+			if !waited {
+				atomic.AddInt64(&c.stats.LocalHits, 1)
+			}
+			return a, c.path(o.id, 'd'), true
+		}
+		c.warn("an output could not be fetched and is built again: %v", l.err)
+		return a, "", false
+	}
+	if c.cfg.Gen != 0 {
+		return a, "", false // a pinned build sees that generation and its own results
+	}
+	raw, err := os.ReadFile(c.path(id, 'a'))
+	if err != nil {
+		return a, "", false
+	}
+	act, out, size, at, ok := parseBuildEntry(raw)
+	if !ok || act != id || !c.have(out, 'd', size) {
+		return a, "", false
+	}
+	c.have(id, 'a', buildEntrySize)
+	a = buildAct{out, size, at}
+	c.use(id, a)
+	atomic.AddInt64(&c.stats.Hits, 1)
+	atomic.AddInt64(&c.stats.LocalHits, 1)
+	return a, c.path(out, 'd'), true
+}
+
+// buildCut describes content as an output and where its chunks are.
+func buildCut(id [32]byte, data []byte, path string) (o *buildOutput, at []buildChunkAt) {
+	o = &buildOutput{id: id, size: int64(len(data))}
+	if o.size <= ftInlineMax {
+		o.data = bytes.Clone(data)
+		return o, nil
+	}
+	o.how = buildChunks
+	for off := int64(0); off < o.size; {
+		b := data[off:min(off+cdcMaxChunkSize, o.size)]
+		if n, _, _ := cdcCut(b, 0, 0); n > 0 {
+			b = b[:n]
+		}
+		n := int64(len(b))
+		if p := (buildPiece{clen: n, n: n}); volIsZero(b) {
+			o.pieces = append(o.pieces, buildPiece{n: n})
+		} else {
+			p.sum = sha256.Sum256(b)
+			o.pieces = append(o.pieces, p)
+			at = append(at, buildChunkAt{p.sum, path, off, n})
+		}
+		off += n
+	}
+	return o, at
+}
+
+// put stores one result: on the local disk before it answers, on the server later.
+func (c *gocacheClient) put(id, out [32]byte, data []byte) (string, error) {
+	atomic.AddInt64(&c.stats.Puts, 1)
+	if sha256.Sum256(data) != out {
+		return "", errors.New("the body is not the output it is named")
+	}
+	path := c.path(out, 'd')
+	if err := c.place(path, data); err != nil {
+		return "", err
+	}
+	a := buildAct{out, int64(len(data)), time.Now().UnixNano()}
+	if err := c.place(c.path(id, 'a'), buildEntry(id, out, a.size, a.time)); err != nil {
+		return "", err
+	}
+	c.use(id, a)
+	if c.cfg.ReadOnly {
+		return path, nil
+	}
+	o, at := buildCut(out, data, path)
+	c.mu.Lock()
+	c.made[out] = o
+	c.mu.Unlock()
+	c.queue(at)
+	return path, nil
+}
+
+func (c *gocacheClient) queue(at []buildChunkAt) {
+	c.mu.Lock()
+	for _, x := range at {
+		if !c.known[x.sum] {
+			c.known[x.sum] = true
+			c.send = append(c.send, x)
+			c.sendN += x.n
+		}
+	}
+	c.mu.Unlock()
+	c.cond.Broadcast()
+}
+
+// sender moves chunks of puts while the build runs. What it fails to send is asked for again by the commit.
+func (c *gocacheClient) sender() {
+	z := newBlockCompressor(true, 0)
+	for {
+		c.mu.Lock()
+		for !c.ending && !(c.sendN >= buildBatchBytes || c.final && len(c.send) > 0) {
+			if c.final {
+				break
+			}
+			c.cond.Wait()
+		}
+		i, n := 0, int64(0)
+		for i < len(c.send) && i < maxNativeStreamRecords && (i == 0 || n+c.send[i].n <= 2*buildBatchBytes) {
+			n += c.send[i].n
+			i++
+		}
+		batch := c.send[:i:i]
+		c.send, c.sendN = c.send[i:], c.sendN-n
+		ending := c.ending
+		c.mu.Unlock()
+		if len(batch) == 0 || ending {
+			return
+		}
+		if err := c.sendChunks(batch, z, true); err != nil {
+			c.warn("sending results: %v", err)
+		}
+	}
+}
+
+func (c *gocacheClient) sendChunks(batch []buildChunkAt, z *packCompressor, ask bool) error {
+	if ask { // the store may have them for another reason
+		descs := make([]syncChunkDescriptor, len(batch))
+		for i, x := range batch {
+			descs[i] = syncChunkDescriptor{hex.EncodeToString(x.sum[:]), x.n}
+		}
+		missing, err := negotiateBulkMissing(c.cfg.Peer, c.caps, descs)
+		if err != nil {
+			return err
+		}
+		batch = slices.DeleteFunc(slices.Clone(batch), func(x buildChunkAt) bool { return !missing[hex.EncodeToString(x.sum[:])] })
+		if len(batch) == 0 {
+			return nil
+		}
+	}
+	records, payloads := make([]nativeStreamRecord, len(batch)), make([][]byte, len(batch))
+	var logical int64
+	for i, x := range batch {
+		f, err := os.Open(x.path)
+		if err != nil {
+			return err
+		}
+		data := make([]byte, x.n)
+		_, err = f.ReadAt(data, x.off)
+		f.Close()
+		if err != nil {
+			return err
+		}
+		wire, codec := data, byte(packCodecRaw)
+		if c.stats.LinkMbit > 0 {
+			if wire, codec = wireEncode(z, data); codec != packCodecRaw {
+				wire = bytes.Clone(wire)
+			}
+		}
+		records[i] = nativeStreamRecord{x.sum, uint32(x.n), uint32(len(wire)), codec}
+		payloads[i] = wire
+		logical += x.n
+	}
+	err := postNativeStream(c.ctx, c.cfg.Peer, records, func(_ context.Context, emit func(int, []byte) error) error {
+		for i, p := range payloads {
+			if err := emit(i, p); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	if err == nil {
+		atomic.AddInt64(&c.stats.SentBytes, logical)
+		atomic.AddInt64(&c.stats.SentWire, nativeStreamWireBytes(records))
+	}
+	return err
+}
+
+// close publishes what the build used. Every put and get must have been answered.
+func (c *gocacheClient) close(publish bool) (GocacheStats, error) {
+	t0 := time.Now()
+	<-c.ready
+	c.mu.Lock()
+	c.urgent, c.ahead = nil, nil // nobody waits any more
+	c.final = true
+	if !publish {
+		c.ending = true
+	}
+	c.mu.Unlock()
+	c.cond.Broadcast()
+	c.senders.Wait()
+	var err error
+	switch {
+	case c.offline != nil:
+		c.stats.Status = "offline"
+	case c.cfg.ReadOnly || !publish:
+		c.stats.Status = "read-only"
+	case len(c.order) == 0:
+		c.stats.Status = "unchanged"
+	default:
+		err = c.commit()
+	}
+	c.mu.Lock()
+	c.ending = true
+	c.mu.Unlock()
+	c.cond.Broadcast()
+	c.cancel()
+	c.fetchers.Wait()
+	c.sweep()
+	if c.offline == nil {
+		rootCall(c.cfg.Peer, http.MethodDelete, url.Values{"hold": {c.hold}}, nil, nil)
+	}
+	c.stats.CloseMillis = time.Since(t0).Milliseconds()
+	return c.stats, err
+}
+
+// commit offers the actions this build used until the server lacks nothing.
+func (c *gocacheClient) commit() error {
+	set := &buildSet{used: len(c.order)}
+	head := map[[32]byte]*buildOutput{}
+	for i := range c.set.outputs {
+		head[c.set.outputs[i].id] = &c.set.outputs[i]
+	}
+	places := map[[32]byte]buildChunkAt{}
+	// give adds an output's content; the local file is where it is read from again.
+	give := func(o *buildOutput) error {
+		path := c.path(o.id, 'd')
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		if sha256.Sum256(data) != o.id {
+			return fmt.Errorf("local output %s is damaged", path)
+		}
+		full, at := buildCut(o.id, data, path)
+		*o = *full
+		for _, x := range at {
+			places[x.sum] = x
+		}
+		return nil
+	}
+	outs := map[[32]byte]int{}
+	for _, id := range c.order {
+		a := c.used[id]
+		i, ok := outs[a.out]
+		if !ok {
+			i = len(set.outputs)
+			outs[a.out] = i
+			o := buildOutput{id: a.out, size: a.size, how: buildNamed}
+			if head[a.out] == nil {
+				if m := c.made[a.out]; m != nil {
+					o = *m
+					path, off := c.path(o.id, 'd'), int64(0)
+					for _, p := range o.pieces {
+						places[p.sum] = buildChunkAt{p.sum, path, off, p.n}
+						off += p.n
+					}
+				} else if err := give(&o); err != nil {
+					return err
+				}
+			}
+			set.outputs = append(set.outputs, o)
+		}
+		set.actions = append(set.actions, buildAction{id, i, a.time})
+	}
+	path := c.query("trim", fmt.Sprint(int64(c.cfg.Trim/time.Second)), "keep", fmt.Sprint(c.cfg.Keep))
+	for round := 0; ; round++ {
+		body := set.encode()
+		if len(body) > buildMaxCommit {
+			return errors.New("too many results for one commit")
+		}
+		resp, data, err := c.cfg.Peer.signAndDo(context.Background(), http.MethodPost, path, body, map[string]string{"Content-Type": "application/octet-stream"})
+		if err != nil {
+			return err
+		}
+		if resp.StatusCode != http.StatusOK {
+			return nativeError(resp, data)
+		}
+		var res BuildCommit
+		if err := json.Unmarshal(data, &res); err != nil {
+			return err
+		}
+		if res.Status == "committed" || res.Status == "unchanged" {
+			c.stats.Status, c.stats.Published = res.Status, res.Generation
+			return nil
+		}
+		if round == 5 {
+			return fmt.Errorf("the server still lacks %d chunks and %d outputs", len(res.Missing), len(res.Unknown))
+		}
+		for _, x := range res.Unknown { // trimmed since the index was read
+			sum, err := decodeHexSHA256(x)
+			i, ok := outs[sum]
+			if err != nil || !ok {
+				return errors.New("the server asks for an output that was not offered")
+			}
+			if err := give(&set.outputs[i]); err != nil {
+				return err
+			}
+		}
+		var again []buildChunkAt
+		for _, d := range res.Missing {
+			sum, err := decodeHexSHA256(d.SHA256)
+			x, ok := places[sum]
+			if err != nil || !ok || x.n != d.Length {
+				return errors.New("the server asks for a chunk that was not offered")
+			}
+			again = append(again, x)
+		}
+		if err := c.sendAll(again); err != nil {
+			return err
+		}
+	}
+}
+
+func (c *gocacheClient) sendAll(at []buildChunkAt) error {
+	var parts [][]buildChunkAt
+	for len(at) > 0 {
+		i, n := 0, int64(0)
+		for i < len(at) && i < maxNativeStreamRecords && (i == 0 || n+at[i].n <= 2*buildBatchBytes) {
+			n += at[i].n
+			i++
+		}
+		parts, at = append(parts, at[:i]), at[i:]
+	}
+	errs := make([]error, len(parts))
+	parallelForState(len(parts), 4, 1, func() *packCompressor { return newBlockCompressor(true, 0) }, func(*packCompressor) {}, func(z *packCompressor, i int) {
+		errs[i] = c.sendChunks(parts[i], z, false)
+	})
+	return errors.Join(errs...)
+}
+
+// sweep removes local files unused for buildTrimLocal, at most once a day, as the go command does with its own.
+func (c *gocacheClient) sweep() {
+	mark, now := filepath.Join(c.cfg.Dir, "zeros3-trim"), time.Now()
+	if fi, err := os.Stat(mark); err == nil && now.Sub(fi.ModTime()) < 24*time.Hour {
+		return
+	}
+	if err := os.WriteFile(mark, nil, 0o666); err != nil {
+		return
+	}
+	os.Chtimes(mark, now, now)
+	for i := range 256 {
+		dir := filepath.Join(c.cfg.Dir, fmt.Sprintf("%02x", i))
+		names, _ := os.ReadDir(dir)
+		for _, e := range names {
+			n := e.Name()
+			if fi, err := e.Info(); err == nil && fi.Mode().IsRegular() && now.Sub(fi.ModTime()) > buildTrimLocal &&
+				(strings.HasSuffix(n, "-a") || strings.HasSuffix(n, "-d") || strings.HasPrefix(n, "tmp-")) {
+				os.Remove(filepath.Join(dir, n))
+			}
+		}
+	}
+}
+
+// The messages of the go command's protocol (cmd/go/internal/cacheprog), one JSON object per line. The body of a put
+// follows its request as a JSON string of base64.
+type gocacheRequest struct {
+	ID       int64
+	Command  string
+	ActionID []byte
+	OutputID []byte
+	BodySize int64
+}
+
+type gocacheResponse struct {
+	ID            int64
+	Err           string     `json:",omitempty"`
+	KnownCommands []string   `json:",omitempty"`
+	Miss          bool       `json:",omitempty"`
+	OutputID      []byte     `json:",omitempty"`
+	Size          int64      `json:",omitempty"`
+	Time          *time.Time `json:",omitempty"`
+	DiskPath      string     `json:",omitempty"`
+}
+
+const buildMaxBody = 2 << 30 // one put; it is held in memory
+
+// runGocacheProtocol serves one go command until it says close or goes away. Only a close publishes.
+func runGocacheProtocol(cfg gocacheConfig, in io.Reader, out io.Writer) (stats GocacheStats, err error) {
+	if cfg.Gen != 0 {
+		cfg.ReadOnly = true
+	}
+	c, err := newGocacheClient(cfg)
+	if err != nil {
+		return stats, err
+	}
+	var wmu sync.Mutex
+	enc := json.NewEncoder(out)
+	reply := func(r gocacheResponse) {
+		wmu.Lock()
+		defer wmu.Unlock()
+		enc.Encode(r)
+	}
+	reply(gocacheResponse{KnownCommands: []string{"get", "put", "close"}})
+	var busy sync.WaitGroup
+	defer func() {
+		busy.Wait()
+		c.cancel()
+	}()
+	room := newByteBudget(256 << 20)
+	br := bufio.NewReaderSize(in, 256<<10)
+	for {
+		line, rerr := br.ReadBytes('\n')
+		if line = bytes.TrimSpace(line); len(line) == 0 {
+			if rerr == nil {
+				continue
+			}
+			busy.Wait()
+			stats, _ = c.close(false)
+			if rerr == io.EOF {
+				rerr = nil // the go command was interrupted
+			}
+			return stats, rerr
+		}
+		var req gocacheRequest
+		if err := json.Unmarshal(line, &req); err != nil {
+			busy.Wait()
+			stats, _ = c.close(false)
+			return stats, fmt.Errorf("malformed request: %w", err)
+		}
+		ids := len(req.ActionID) == 32 && (req.Command == "get" || len(req.OutputID) == 32)
+		switch req.Command {
+		case "get":
+			if !ids {
+				reply(gocacheResponse{ID: req.ID, Err: "malformed get"})
+				continue
+			}
+			busy.Go(func() {
+				a, path, ok := c.get([32]byte(req.ActionID))
+				if !ok {
+					reply(gocacheResponse{ID: req.ID, Miss: true})
+					return
+				}
+				at := time.Unix(0, a.time)
+				reply(gocacheResponse{ID: req.ID, OutputID: a.out[:], Size: a.size, Time: &at, DiskPath: path})
+			})
+		case "put":
+			var release func()
+			var body []byte
+			if req.BodySize < 0 || req.BodySize > buildMaxBody {
+				err = fmt.Errorf("a result of %d bytes is too large", req.BodySize)
+			} else if release, err = room.acquire(c.ctx, req.BodySize); err == nil && req.BodySize > 0 {
+				body, err = readGocacheBody(br, req.BodySize)
+			}
+			if err != nil { // the stream cannot be followed any further
+				busy.Wait()
+				stats, _ = c.close(false)
+				return stats, err
+			}
+			busy.Go(func() {
+				defer release()
+				data := make([]byte, base64.StdEncoding.DecodedLen(len(body)))
+				n, err := base64.StdEncoding.Decode(data, body)
+				if err == nil && (int64(n) != req.BodySize || !ids) {
+					err = errors.New("malformed put")
+				}
+				path := ""
+				if err == nil {
+					path, err = c.put([32]byte(req.ActionID), [32]byte(req.OutputID), data[:n])
+				}
+				if err != nil {
+					reply(gocacheResponse{ID: req.ID, Err: err.Error()})
+					return
+				}
+				reply(gocacheResponse{ID: req.ID, DiskPath: path})
+			})
+		case "close":
+			busy.Wait()
+			if stats, err = c.close(true); err != nil {
+				stats.Status = "offline" // the build is good, and the next one with this directory brings its results
+				c.warn("results were not published: %v", err)
+			}
+			reply(gocacheResponse{ID: req.ID})
+			return stats, nil
+		default:
+			reply(gocacheResponse{ID: req.ID, Err: "unknown command"})
+		}
+	}
+}
+
+func readGocacheBody(br *bufio.Reader, size int64) ([]byte, error) {
+	for {
+		b, err := br.ReadByte()
+		if err != nil {
+			return nil, err
+		}
+		if b == '"' {
+			break
+		} else if b != '\n' && b != '\r' && b != ' ' {
+			return nil, errors.New("malformed request: no body after a put")
+		}
+	}
+	body := make([]byte, base64.StdEncoding.EncodedLen(int(size))+1)
+	if _, err := io.ReadFull(br, body); err != nil {
+		return nil, err
+	}
+	if body[len(body)-1] != '"' {
+		return nil, errors.New("malformed request: a body of another size")
+	}
+	return body[:len(body)-1], nil
+}
+
+// ---- compressed bulk fetches ------------------------------------------------------
+
+// A bulk fetch that names the link's rate in this header may be answered as a native stream (section 15b-ter), whose
+// records are DEFLATE where that pays on such a link. A record stored that way goes out as it is, once it has
+// decoded to its digest. A server that does not know the header answers as ever.
+const (
+	wireMbitHeader  = "X-Zeros3-Wire-Mbit"
+	wireStreamType  = "application/x-zeros3-native-stream"
+	wireStreamLimit = maxNativeStreamLogical + maxNativeStreamRecords*nativeStreamRecordSize + nativeStreamHeader + nativeStreamEnd
+)
+
+var wireCompressors = sync.Pool{New: func() any { return newBlockCompressor(true, 0) }}
+
+// casReadWire reads a chunk and returns its bytes for the wire: the stored DEFLATE record, or one made here if it pays.
+func (s *Store) casReadWire(sum [32]byte, h *packHandles, z *packCompressor) (wire []byte, codec byte, logical int, err error) {
+	if s.bundles == nil && !s.chunkRetired(sum) {
+		st := s.packSnap()
+		if loc, ok := st.lookup(sum); ok && loc.codec == packCodecDeflate && loc.stored <= loc.logical-loc.logical/8 {
+			if data, payload, err := st.readPackedRecordP(sum, loc, h, s.packTrace, false); err == nil {
+				return payload, packCodecDeflate, len(data), nil
+			}
+		}
+	}
+	data, _, err := s.casReadOrVirtualH(sum, h)
+	if err != nil {
+		return nil, 0, 0, err
+	}
+	wire, codec = wireEncode(z, data)
+	return wire, codec, len(data), nil
+}
+
+// wireEncode compresses a record for a link below nativeWireFastMbit. The encoder makes some 90 MB/s on one core, several
+// times what such a link carries, so only the bytes decide: a piece from the middle of a large record tells whether
+// trying is worth it (its head is often a table or a header).
+func wireEncode(z *packCompressor, data []byte) ([]byte, byte) {
+	if n := len(data); n >= 16<<10 {
+		if out, codec := z.encodeIndependent(data[n/2 : n/2+4<<10]); codec != packCodecDeflate || len(out) > 4<<10-4<<10/16 {
+			return data, packCodecRaw
+		}
+	}
+	if out, codec := z.encodeIndependent(data); codec == packCodecDeflate && len(out) <= len(data)-len(data)/8 {
+		return out, codec
+	}
+	return data, packCodecRaw
+}
+
+func (srv *Server) writeWireStream(w http.ResponseWriter, recs []bulkRecord) {
+	h := &packHandles{fds: &srv.store.fds}
+	defer h.close()
+	z := wireCompressors.Get().(*packCompressor)
+	defer wireCompressors.Put(z)
+	records, body := make([]nativeStreamRecord, len(recs)), []byte(nil)
+	for i, rec := range recs {
+		wire, codec, n, err := srv.store.casReadWire(rec.sum, h, z)
+		if err != nil || n != rec.length {
+			writeSyncError(w, http.StatusNotFound, "NoSuchChunk", fmt.Sprintf("chunk %x is not available or corrupt: %v", rec.sum, err))
+			return
+		}
+		records[i] = nativeStreamRecord{rec.sum, uint32(n), uint32(len(wire)), codec}
+		body = append(body, wire...)
+	}
+	head, end, size := encodeNativeStreamPlan(records)
+	w.Header().Set("Content-Type", wireStreamType)
+	w.Header().Set("Content-Length", strconv.FormatInt(size, 10))
+	for _, b := range [][]byte{head, body, end} {
+		if _, err := w.Write(b); err != nil {
+			return
+		}
+	}
+}
+
+// fetchWireChunks is fetchBulkChunks for a link of mbit (0: a fast one). It returns the bytes that came.
+func fetchWireChunks(ctx context.Context, cfg syncClientConfig, descs []syncChunkDescriptor, mbit int, emit func(i int, data []byte) error) (wire int64, err error) {
+	if mbit <= 0 || mbit >= nativeWireFastMbit || len(descs) > maxNativeStreamRecords || bulkDescriptorBytes(descs) > maxNativeStreamLogical {
+		return bulkFrameSize(bulkKindData, descs), fetchBulkChunks(ctx, cfg, descs, emit, nil)
+	}
+	req, err := encodeBulkDescriptors(bulkKindFetch, descs)
+	if err != nil {
+		return 0, err
+	}
+	resp, err := cfg.signAndDoStream(ctx, http.MethodPost, zeros3BulkFetchPath, req,
+		map[string]string{"Content-Type": "application/octet-stream", wireMbitHeader: strconv.Itoa(mbit)})
+	if err != nil {
+		return 0, fmt.Errorf("bulk fetch request failed: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return 0, bulkStatusError("bulk fetch", resp)
+	}
+	if resp.Header.Get("Content-Type") != wireStreamType { // an older server
+		return bulkFrameSize(bulkKindData, descs), readBulkData(resp.Body, descs, emit)
+	}
+	if resp.ContentLength < 0 || resp.ContentLength > wireStreamLimit {
+		return 0, bulkFramingError("bulk fetch response of %d bytes", resp.ContentLength)
+	}
+	records, end, err := readNativeStreamPlan(resp.Body, resp.ContentLength)
+	if err != nil {
+		return 0, fmt.Errorf("bulk fetch response: %w", err)
+	}
+	if len(records) != len(descs) {
+		return 0, bulkFramingError("bulk fetch response does not describe the requested %d chunks", len(descs))
+	}
+	var payload []byte
+	for i, rec := range records {
+		if hex.EncodeToString(rec.sum[:]) != strings.ToLower(descs[i].SHA256) || int64(rec.logical) != descs[i].Length {
+			return wire, bulkFramingError("bulk fetch response record %d is not the requested chunk %s", i, descs[i].SHA256)
+		}
+		payload = slices.Grow(payload[:0], int(rec.wire))[:rec.wire]
+		if _, err := io.ReadFull(resp.Body, payload); err != nil {
+			return wire, fmt.Errorf("bulk fetch response: %w", err)
+		}
+		wire += int64(rec.wire)
+		data, err := decodePackPayloadD(rec.codec, payload, rec.logical, rec.sum, nil, nil, false)
+		if err == nil {
+			err = emit(i, data)
+		}
+		if err != nil {
+			return wire, err
+		}
+	}
+	var tail [nativeStreamEnd]byte
+	if _, err := io.ReadFull(resp.Body, tail[:]); err != nil || tail != end {
+		return wire, bulkFramingError("bulk fetch response has no end")
+	}
+	return resp.ContentLength, nil
+}
+
+const gocacheUsage = `usage: zeros3 gocache COMMAND [flags]
+A build cache for the go command, shared by many machines, kept as generations of a file tree on a running server.
+  create                a new, empty cache; prints the ID of its tree
+  run -tree ID          the program for GOCACHEPROG, which the go command starts itself:
+                          GOCACHEPROG="zeros3 gocache run -endpoint URL -tree ID" go build ./...
+                        A successful or failed build ends with one new generation, an interrupted one with none.
+  status -tree ID       what a generation offers, as JSON
+Every generation is a whole cache directory in the go command's own layout: 'zeros3 tree export' gives a GOCACHE that
+needs no ZeroS3, and 'zeros3 tree import DIR' makes a cache of an existing directory.
+`
+
+func runGocache(args []string) {
+	if len(args) == 0 || !slices.Contains([]string{"create", "run", "status"}, args[0]) {
+		fmt.Fprint(os.Stderr, gocacheUsage)
+		os.Exit(2)
+	}
+	cmd := args[0]
+	f := flag.NewFlagSet("gocache "+cmd, flag.ExitOnError)
+	endpoint := f.String("endpoint", "http://127.0.0.1:9000", "ZeroS3 endpoint base URL")
+	accessKey := f.String("access-key", defaultAccessKeyID, "access key ID (default: AWS_ACCESS_KEY_ID)")
+	secretKey := f.String("secret-key", defaultSecretAccessKey, "secret access key (default: AWS_SECRET_ACCESS_KEY)")
+	region := f.String("region", defaultRegion, "SigV4 region (default: AWS_REGION)")
+	cfg := gocacheConfig{Log: os.Stderr}
+	days := 5.0
+	if cmd != "create" {
+		f.StringVar(&cfg.Tree, "tree", "", "the cache: ID of its file tree")
+		f.Uint64Var(&cfg.Gen, "gen", 0, "use exactly this generation and publish nothing (0: the head)")
+		f.StringVar(&cfg.Job, "job", "default", "name of this kind of build: what its last run used is fetched ahead")
+	}
+	if cmd == "run" {
+		f.StringVar(&cfg.Dir, "dir", "", "local directory (default: zeros3-gocache/ID in the user's cache directory)")
+		f.BoolVar(&cfg.ReadOnly, "readonly", false, "publish nothing")
+		f.Float64Var(&days, "trim-days", days, "drop results that no build used for this long (0: never)")
+		f.IntVar(&cfg.Keep, "keep", 0, "after a commit, keep only this many newest generations (0: all)")
+		f.IntVar(&cfg.Mbit, "wire-link-mbit", -1, "rate of the link, which decides about compression (-1: measure, 0: never compress)")
+		f.BoolVar(&cfg.Verbose, "v", false, "report the run on standard error")
+	}
+	f.Parse(args[1:])
+	applyCredentialEnvFallback(f, accessKey, secretKey, region)
+	cfg.Peer = syncClientConfig{Endpoint: *endpoint, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}, Region: *region}
+	fail := func(err error) {
+		fmt.Fprintf(os.Stderr, "zeros3: gocache %s: %v\n", cmd, err)
+		os.Exit(1)
+	}
+	if f.NArg() != 0 || cmd != "create" && cfg.Tree == "" || days < 0 || days > 1e4 || cfg.Keep < 0 {
+		fmt.Fprint(os.Stderr, gocacheUsage)
+		os.Exit(2)
+	}
+	switch cmd {
+	case "create":
+		resp, data, err := cfg.Peer.signAndDo(context.Background(), http.MethodPost, zeros3GocachePath+"?create=1", nil, nil)
+		if err == nil && resp.StatusCode != http.StatusOK {
+			err = nativeError(resp, data)
+		}
+		var res BuildCommit
+		if err == nil {
+			err = json.Unmarshal(data, &res)
+		}
+		if err != nil {
+			fail(err)
+		}
+		fmt.Println(res.Tree)
+	case "status":
+		c := &gocacheClient{cfg: cfg}
+		resp, data, err := cfg.Peer.signAndDoLimit(context.Background(), http.MethodGet, c.query("generation", fmt.Sprint(cfg.Gen)), nil, nil, buildMaxIndex)
+		if err == nil && resp.StatusCode != http.StatusOK {
+			err = nativeError(resp, data)
+		}
+		var set *buildSet
+		if err == nil {
+			set, err = parseBuildSet(data)
+		}
+		if err != nil {
+			fail(err)
+		}
+		size := int64(0)
+		for i := range set.outputs {
+			size += set.outputs[i].size
+		}
+		volPrint(map[string]any{"tree": cfg.Tree, "generation": set.gen, "commitment": hex.EncodeToString(set.commit[:]), "actions": len(set.actions),
+			"used_by_job": set.used, "outputs": len(set.outputs), "output_bytes": size, "index_bytes": len(data)})
+	case "run":
+		cfg.Trim = time.Duration(days * 24 * float64(time.Hour))
+		if cfg.Dir == "" {
+			base, err := os.UserCacheDir()
+			if err != nil {
+				fail(err)
+			}
+			cfg.Dir = filepath.Join(base, "zeros3-gocache", filepath.Base(cfg.Tree))
+		}
+		stats, err := runGocacheProtocol(cfg, os.Stdin, os.Stdout)
+		if cfg.Verbose {
+			b, _ := json.Marshal(stats)
+			fmt.Fprintf(os.Stderr, "zeros3 gocache: %s\n", b)
+		}
+		if err != nil {
+			fail(err)
+		}
+	}
+}
+
+// =============================================================================
 // 17. Lifecycle / main
 // =============================================================================
 
@@ -203006,8 +205045,10 @@ func main() {
 		runCompose(args)
 	case "transfer":
 		runTransfer(args)
+	case "gocache":
+		runGocache(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, transfer, nbd, mount, or checkpoint)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, transfer, gocache, nbd, mount, or checkpoint)\n", cmd)
 		os.Exit(2)
 	}
 }
