@@ -4,7 +4,7 @@ Arms: pin (tree import/sync), cand (checkpoint save), pin2 (pin again: A/A). Eve
 Per save: MB of new allocated files, bytes of the incremental bundle, wall, CPU, peak RSS; per restore of the last one: wall, CPU, warm and cold."""
 import filecmp, json, os, statistics as st, subprocess, sys, tempfile, time
 pin, cand, work, rounds, corpus, seq = sys.argv[1:7]; repack = "repack" in sys.argv[7:]
-seq = seq.split(",")
+seq = seq.split(","); rounds = int(rounds)
 
 def run(*a, out=None):
     t = time.monotonic(); p = subprocess.Popen(a, stdout=subprocess.PIPE if out is None else out, stderr=subprocess.PIPE)
