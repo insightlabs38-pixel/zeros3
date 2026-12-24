@@ -821,6 +821,15 @@ SHA-256 verified. Cold packs holding live manifests stay local. Removing or
 replacing a stub retires its sidecar; `remote collect` deletes an object only
 after a grace period and only when no live sidecar names it.
 
+A body rebuilt from others (a delta over its bases, a structured representation)
+learns its reads in steps: envelope headers, then programs, then base pieces.
+Each step is planned as a whole, so it costs one round trip however many pieces
+it names, and a whole read also plans its closure ahead, by relative position
+(DF164). Plans are hints: the reader of a piece still fetches, waits for and
+verifies it as before. Gaps between planned ranges are bridged up to 64 KiB;
+wider ones only when there are more requests than free slots. A reader that
+stops early gives up the fills that nobody else waits for.
+
 DF23 adds four things. Offload hashes each pack again from its local bytes
 (they must reproduce the pack id) and writes a **read index** into the stub's
 body hole: per-page SHA-256 digests of raw records, the block tables of

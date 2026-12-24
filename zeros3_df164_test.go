@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"io"
@@ -281,7 +282,13 @@ func TestDF164Drop(t *testing.T) {
 	}
 	settled := func(t *testing.T, rs *remoteStore) {
 		t.Helper()
-		rs.fills.settle()
+		done := make(chan struct{})
+		go func() { rs.fills.settle(); close(done) }()
+		select {
+		case <-done:
+		case <-time.After(10 * time.Second):
+			t.Fatal("a fill nobody waits for is still under way")
+		}
 		if n := rs.ahead.Load(); n != 0 {
 			t.Fatalf("%d bytes still charged", n)
 		}
@@ -484,4 +491,137 @@ func TestDF164ReleasesWhatItHolds(t *testing.T) {
 	if n := authLongHeld.Load(); n != held {
 		t.Fatalf("%d window bytes held, %d before", n, held)
 	}
+}
+
+// Sequential readers of one offloaded base, interleaved as a decoder's workers are, with skips, short and long steps and
+// more readers than are told apart: every read is exact, and reading on takes fewer requests than it did.
+func TestDF164RunWindows(t *testing.T) {
+	dir, bodies, net := df164Store(t)
+	var body []byte
+	var gets [2]int64
+	for i, planned := range []bool{false, true} {
+		old := remotePlanned
+		remotePlanned = planned
+		s, err := OpenStore(dir)
+		mustOK(t, err)
+		c := s.newAuthCtx()
+		for k, b := range bodies { // a delta, so that a window costs more than one request
+			sha := sha256.Sum256(b)
+			if rec, err := s.authLoad(sha); err == nil && rec != nil && rec.Form == authFormDelta && (body == nil || bytes.Equal(body, b)) {
+				body = bodies[k]
+			}
+		}
+		if body == nil {
+			t.Fatal("no delta in the history")
+		}
+		b, _, err := c.body(sha256.Sum256(body), int64(len(body)), 1)
+		mustOK(t, err)
+		l := &authLockedAt{b: b, x: &authLong{c: c}}
+		before := net.gets.Load()
+		rng := rand.New(rand.NewPCG(164, 5))
+		size := int64(len(body))
+		at := make([]int64, authRuns+1)
+		for r := range at {
+			at[r] = size * int64(r) / int64(len(at))
+		}
+		for range 60 {
+			r := rng.IntN(len(at))
+			n := min([]int64{1, 700, 64 << 10, authReadPiece, authReadPiece, 700 << 10}[rng.IntN(6)], size-at[r])
+			if rng.IntN(12) == 0 {
+				at[r] = rng.Int64N(size)
+				n = min(n, size-at[r])
+			}
+			p := make([]byte, n)
+			if k, err := l.ReadAt(p, at[r]); err != nil && err != io.EOF || int64(k) != n || !bytes.Equal(p, body[at[r]:at[r]+n]) {
+				t.Fatalf("planned %v: [%d, +%d): %d bytes, %v", planned, at[r], n, k, err)
+			}
+			if at[r] += n; at[r] >= size {
+				at[r] = 0
+			}
+		}
+		c.close()
+		if n := c.runHeld.Load(); n != 0 {
+			t.Fatalf("%d bytes of run windows still charged", n)
+		}
+		gets[i] = net.gets.Load() - before
+		mustOK(t, s.Close())
+		closeRemoteStore(dir)
+		remotePlanned = old
+	}
+	t.Logf("GETs: %d without plans, %d with", gets[0], gets[1])
+	if gets[1] >= gets[0] {
+		t.Fatal("run windows and plans saved no request")
+	}
+}
+
+// A bundle of an offloaded store is the same with plans as without, for fewer requests, and an export that fails gives
+// up what it planned.
+func TestDF164BundleExport(t *testing.T) {
+	r := newDF22Remote(t)
+	dir, _ := df22Store(t, 6, 2_500_000)
+	df22Init(t, dir, r, "")
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	entries, _ := s.captureSnapshotEntries("b", "")
+	d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), CreatedAt: time.Now().UTC(), SourceBucket: "b", Entries: entries}
+	mustOK(t, s.publishSnapshot(d))
+	opt := DefaultRemoteOffloadOptions()
+	opt.Apply = true
+	rep, err := s.remoteOffload(opt)
+	mustOK(t, err)
+	if rep.Packs == 0 {
+		t.Fatal("nothing was offloaded")
+	}
+	old := remotePlanned
+	defer func() { remotePlanned = old }()
+	var out [2][]byte
+	var gets [2]int64
+	for i, planned := range []bool{false, true} {
+		mustOK(t, s.Close())
+		closeRemoteStore(dir)
+		remotePlanned = planned
+		s, err = OpenStore(dir)
+		mustOK(t, err)
+		var b bytes.Buffer
+		_, err = s.exportBundle(d.SnapshotID, &b, true)
+		mustOK(t, err)
+		rs, err := remoteStoreFor(dir)
+		mustOK(t, err)
+		df80Idle(t, rs)
+		out[i], gets[i] = b.Bytes(), rs.stats.Gets.Load()
+		if n := rs.ahead.Load(); n != 0 {
+			t.Fatalf("%d bytes of plans still charged", n)
+		}
+	}
+	t.Logf("%d bytes, GETs: %d without plans, %d with", len(out[1]), gets[0], gets[1])
+	if !bytes.Equal(out[0], out[1]) {
+		t.Fatal("the bundles differ")
+	}
+	if 3*gets[1] > gets[0] {
+		t.Fatal("plans saved too few requests")
+	}
+	mustOK(t, s.Close())
+	closeRemoteStore(dir)
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	defer func() { s.Close(); closeRemoteStore(dir) }()
+	if _, err := s.exportBundle(d.SnapshotID, &df164Full{n: 1 << 20}, true); !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("an export to a full destination: %v", err)
+	}
+	rs, err := remoteStoreFor(dir)
+	mustOK(t, err)
+	df80Idle(t, rs)
+	if n := rs.ahead.Load(); n != 0 {
+		t.Fatalf("%d bytes of plans still charged after a failure", n)
+	}
+}
+
+// df164Full takes n bytes.
+type df164Full struct{ n int }
+
+func (w *df164Full) Write(p []byte) (int, error) {
+	if w.n -= len(p); w.n < 0 {
+		return 0, io.ErrShortWrite
+	}
+	return len(p), nil
 }

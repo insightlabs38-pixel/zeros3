@@ -5,6 +5,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -600,4 +601,56 @@ func BenchmarkDF164LabWarm(b *testing.B) {
 		}
 		read(p)
 	}
+}
+
+// TestDF164LabExport exports a snapshot of the whole store as a bundle, caches empty. One JSON line.
+func TestDF164LabExport(t *testing.T) {
+	src := os.Getenv("DF164_READ")
+	if src == "" {
+		t.Skip()
+	}
+	log.SetOutput(io.Discard)
+	t.Setenv("ZEROS3_REMOTE_ACCESS_KEY_ID", "AKIADF164LAB0000001")
+	t.Setenv("ZEROS3_REMOTE_SECRET_ACCESS_KEY", "DF164LabSecretKeyForZeroS3Tests01234567")
+	dir := filepath.Join(t.TempDir(), "s")
+	mustOK(t, os.CopyFS(dir, os.DirFS(src)))
+	o := &labOrigin{dir: src + ".obj", rtt: time.Duration(labInt("DF164_RTT", 20)) * time.Millisecond, bps: float64(labInt("DF164_MBIT", 1000)) * 1e6 / 8, t0: time.Now()}
+	ts := httptest.NewServer(o)
+	defer ts.Close()
+	cfg, err := readRemoteConfig(dir)
+	mustOK(t, err)
+	cfg.Endpoint = ts.URL
+	j, _ := json.Marshal(cfg)
+	mustOK(t, os.WriteFile(filepath.Join(dir, remoteConfigName), j, 0o644))
+	remoteDiskCacheBytes = 0
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	defer func() { s.Close(); closeRemoteStore(dir) }()
+	entries, _ := s.captureSnapshotEntries("b", "")
+	d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: "019b4d00-0000-7000-8000-000000000164", CreatedAt: time.Unix(1766534400, 0).UTC(), SourceBucket: "b", Entries: entries}
+	mustOK(t, s.publishSnapshot(d))
+	o.mu.Lock()
+	o.gets = nil
+	o.mu.Unlock()
+	h := sha256.New()
+	c0, t0 := labCPU(), time.Now()
+	st, err := s.exportBundle(d.SnapshotID, h, false)
+	mustOK(t, err)
+	wall, cpu := time.Since(t0).Seconds(), labCPU()-c0
+	rs, err := remoteStoreFor(dir)
+	mustOK(t, err)
+	rs.fills.settle()
+	time.Sleep(5 * time.Millisecond)
+	o.mu.Lock()
+	var sent int64
+	for _, x := range o.gets {
+		sent += x.sent
+	}
+	n := len(o.gets)
+	o.mu.Unlock()
+	var u syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &u)
+	j, _ = json.Marshal(map[string]any{"arm": os.Getenv("DF164_ARM"), "store": filepath.Base(src), "rtt": o.rtt.Milliseconds(), "mbit": o.bps * 8 / 1e6, "wall_s": wall, "cpu_s": cpu / 1e3,
+		"gets": n, "wire_mb": float64(sent) / 1e6, "bundle_mb": float64(st.BundleBytes) / 1e6, "chunks": st.UniqueChunks, "sha": fmt.Sprintf("%x", h.Sum(nil)[:6]), "hwm_mb": u.Maxrss / 1000})
+	fmt.Println(string(j))
 }
