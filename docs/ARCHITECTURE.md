@@ -684,6 +684,13 @@ up to the last flush), **committed** (generations, which is all that others can 
 `WriteZeroes`, `Discard`, `Flush`, `Extents`, `Close`. `VolumeSession` and
 `VolumeReader.Device()` implement it. The first log adds the store feature `volumelog`.
 
+**NBD** (section 16z3, DF160) is such an adapter and touches nothing persistent. The protocol engine sees
+only `VolumeDevice` and has two backends: the store in its own process (`serve -nbd`), where it holds the same
+handles as native clients, and a server's volume API (`zeros3 nbd`). Connections to a writable volume share one
+session, so FLUSH from one covers what was answered on another. Payloads are cut into pieces of 1 MiB, of which
+a connection has 8 MiB in work. The remote backend never repeats an edit: one without an answer
+may still arrive after a later one, so it ends the device.
+
 ### Volumes and other features
 
 Snapshots, snapshot bundles, `replicate`, `sync` and `fork` work on object

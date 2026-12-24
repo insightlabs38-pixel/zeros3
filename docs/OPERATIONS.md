@@ -1224,8 +1224,8 @@ reachable chunks, root-file bytes, orphan roots).
 
 `zeros3 volume` keeps disk images, database files and other sparse byte arrays
 as cheap immutable generations. It works on an offline store (`-store`) or through
-a running server (`-endpoint URL`, with the credentials flags of `sync`). There is no block
-device or mount.
+a running server (`-endpoint URL`, with the credentials flags of `sync`). Block clients
+reach them over NBD, below; there is no mount.
 
 ```sh
 zeros3 volume import -store ./data disk.raw              # prints the volume's UUID
@@ -1269,6 +1269,44 @@ zeros3 volume compact -store ./data -min-live 50 UUID    # drop extents that are
   imports a copy as a volume of its own.
 - With `tier policy` sending current data to a remote tier, map nodes are
   offloaded like other chunks, and each read of a cold node is a remote read.
+
+### Volumes as disks (NBD)
+
+A server can offer its volumes to any client of the Network Block Device protocol: qemu,
+`nbdcopy` and `nbdinfo` (libnbd), fio, or a kernel's `nbd-client`. Nothing needs root here.
+
+```sh
+zeros3 serve -store ./data -nbd /run/me/z.sock -nbd-write        # without -nbd-write all exports are read-only
+nbdinfo --list 'nbd+unix:///?socket=/run/me/z.sock'
+nbdcopy --flush disk.raw 'nbd+unix:///UUID?socket=/run/me/z.sock'
+qemu-system-x86_64 -drive 'file=nbd+unix:///UUID?socket=/run/me/z.sock,format=raw,discard=unmap' ...
+zeros3 volume publish -endpoint http://127.0.0.1:9000 UUID       # a snapshot while the disk is in use: generation 7
+qemu-img convert -O qcow2 'nbd+unix:///UUID@7?socket=/run/me/z.sock' backup.qcow2
+zeros3 nbd -endpoint https://store:9000 -listen /run/me/r.sock -write UUID     # on another machine
+```
+
+- **Names.** `UUID` is the volume, writable where writing was allowed. `UUID@7` is generation 7 and
+  `UUID@head` the newest one when the client attaches, both read-only. Use a number for long
+  copies: a client that connects again to `@head` may find a newer one.
+- **One writer.** All connections to `UUID` share the volume's one writer; `volume write` and other
+  native writers get `VolumeBusy` meanwhile, and the volume is refused to NBD clients while they
+  have it. When the last connection ends, the state is published as one generation if anything was written.
+- **Durability** is that of a disk with a volatile cache. A write is safe after the client's
+  flush or with FUA. After a crash of the server unflushed writes may be gone, although they were
+  acknowledged; a client that connects again by itself, as with qemu's `reconnect-delay`,
+  would not notice, so restart it instead. A clean stop of the server loses nothing.
+- **Snapshots** taken in use are crash-consistent: what a disk holds after a power cut. Flush or
+  freeze in the client first if that is not enough.
+- **Access.** NBD has no authentication, so there is only a unix socket that its owner can open (mode
+  0600). To reach a store from elsewhere use `zeros3 nbd` there, which signs its requests, or
+  forward the socket with `ssh -L`. `zeros3 nbd` serves the named volumes only. If the server does
+  not answer an edit, the disk reports errors until its clients have disconnected.
+- **Space.** Trim frees whole blocks; `gc` and `repack` return the space once old generations are
+  gone. A write to an allocated block needs new space too, so a full disk (`ENOSPC`) can happen anywhere.
+- **Cost.** Beside the server it is far cheaper than the HTTP API for small requests; `zeros3 nbd`
+  costs what that API costs. A connection holds up to 8 MiB of requests; at most 64 connections are served.
+- **Not offered:** TLS, TCP, resizing while attached, `CACHE`. The process umask does not matter, but the socket's
+  directory should be the owner's: whoever may write there can put another socket in its place.
 
 ## File trees
 

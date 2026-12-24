@@ -964,8 +964,8 @@ Operational snapshot workflows are documented in
 A server that advertises `volume_api` serves sparse volumes (see
 [ARCHITECTURE.md](./ARCHITECTURE.md#online-volumes)) while it runs. All paths start with
 `/_zeros3/v1/volume/`; requests are signed as usual. What the capability object does
-not list is not supported: there is no multi-writer mode, no change notification and no
-block protocol. An unknown query parameter or body field is refused with
+not list is not supported: there is no multi-writer mode and no change notification. A server's operator can offer
+volumes as NBD disks beside this API ([OPERATIONS.md](./OPERATIONS.md#volumes-as-disks-nbd)). An unknown query parameter or body field is refused with
 `InvalidArgument`, never ignored.
 
 | Request | Meaning |
@@ -980,6 +980,7 @@ block protocol. An unknown query parameter or body field is refused with
 | `POST zero` or `POST discard` `?handle=&offset=&length=[&flush=1]` | reads as zeros; `discard` frees whole blocks |
 | `POST resize?handle=&size=[&flush=1]` | what a shrink cuts off is gone; growing again reads zeros |
 | `POST flush?handle=`, `POST publish?handle=`, `POST close?handle=` | below |
+| `POST publish?volume=` | publishes the state of whoever writes the volume; `NoSuchHandle` when nobody does |
 | `POST fork` `{"volume", "generation"}` | a new volume that shares every block |
 | `POST retain` `{"volume", "keep"}`, `DELETE delete?volume=[&generation=]` | old generations, or the volume |
 | `POST export-object` `{"volume", "generation", "bucket", "key"}` | an ordinary object with the generation's bytes |

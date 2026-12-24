@@ -1,0 +1,16 @@
+defects.py: one planted defect at a time. Engine of 01:46 UTC for the list; the last line after a seed was added for the one that was missed.
+FUA is ignored: TestDF160Sharing
+trim is not rounded inwards: TestDF160Remote, TestDF160Requests
+the head claims multi-conn: TestDF160Handshake
+new clients join a failed session: TestDF160FailedSession, TestDF160Remote, TestDF160Sharing
+the payload of a refused write stays in the stream: TestDF160Handshake, TestDF160Remote, TestDF160Requests
+the socket closes before the volume is published: TestDF160FailedSession, TestDF160Remote, TestDF160RemoteLostAnswer, TestDF160Sharing
+a lost answer does not end the device: TestDF160RemoteLostAnswer
+the bound check wraps: TestDF160Remote, TestDF160Requests
+explicit zeros are reported as holes: TestDF160Descriptors, TestDF160Remote, TestDF160Requests
+a part marks the reply as complete too early: TestDF160Pipeline, TestDF160Remote, TestDF160Requests
+room is not returned after an unfinished payload: NOT CAUGHT
+NO_HOLE makes a hole: TestDF160Remote, TestDF160Requests
+the socket is open to all: TestDF160SocketAndShutdown
+clean stop does not wait for the volumes: TestDF160SocketAndShutdown
+room is not returned after an unfinished payload (with the new seed): FuzzDF160Connection
