@@ -370,6 +370,15 @@ func TestDF163LabCompose(t *testing.T) {
 			return nil
 		}},
 		{"edit", "multipart copy", func(s *labServer) any {
+			if p2-p1 < 2*five { // no room for a copied part between the two edits: the client carries all of it
+				mid := append(bytes.Clone(patch), rangeOf(s, p1, p2)...)
+				if len(mid) < five { // nor for a part between them
+					parts(s, []any{[2]int64{0, p1}, append(mid, rangeOf(s, p3, n)...)})
+				} else {
+					parts(s, []any{[2]int64{0, p1}, mid, [2]int64{p3, n}})
+				}
+				return nil
+			}
 			mid := append(bytes.Clone(patch), rangeOf(s, p1, p1+five)...)
 			parts(s, []any{[2]int64{0, p1}, mid, [2]int64{p1 + five, p2}, [2]int64{p3, n}})
 			return nil

@@ -1313,8 +1313,32 @@ zeros3 tree retain -store ./data -keep 30 TREE           # then gc and repack as
 - **Backup.** Copies of the closed store directory, managed remote backups and
   `handoff` include `filetrees/`. Snapshots, snapshot bundles, `replicate`,
   `sync` and `fork` act on object namespaces and do not carry trees. To move one
-  tree use `tree bundle-export` (with `-base GEN`) and `tree bundle-import`,
+  tree use `transfer` between running servers, or `tree bundle-export` (with `-base GEN`) and `tree bundle-import`,
   which follow the rules of volume bundles.
+
+## Composing objects and moving generations online
+
+`zeros3 compose` makes one object out of parts of what a running server holds, without downloading them:
+
+```sh
+zeros3 compose s3://logs/a s3://logs/b s3://logs/day                 # parts of any size, joined
+zeros3 compose 's3://b/big#0+1048576' s3://b/patch 's3://b/big#1048576-' s3://b/big2   # an insertion
+zeros3 compose volume:UUID@3 s3://images/disk.raw
+zeros3 compose -tar tree:UUID@2/src s3://releases/src.tar            # or snapshot:ID/PREFIX
+zeros3 compose -recipe request.json s3://b/shard.tar                 # literal bytes, conditions: ZEROS3_PROTOCOL.md
+```
+
+The result is an ordinary object with its own history, and depends on none of its sources. It goes into S3 names only:
+volumes and trees are not written this way. What it stores is what is new to the store in content-defined chunks. Parts
+of large objects and tree files are shared; small objects inside a tar and volumes (which keep 4 KiB blocks) are
+mostly stored again until maintenance packs them together.
+
+`zeros3 transfer -from URL -to URL {-volume UUID | -tree UUID}` copies a generation between two running servers. The
+destination says which chunks it lacks, so content that it has from an older generation, a fork or an object is
+not sent. Use it for a destination that is online or already has related data. To a server that has nothing of it, a
+bundle or an archive is a half to two thirds smaller, because transfers send chunks as they are; `-wire-link-mbit`
+compresses them towards the destination. The rules are those of bundles: the destination's head
+must be a generation the source still has, or `-as-new` makes a new volume or tree.
 
 ## Snapshots and multipart roots
 

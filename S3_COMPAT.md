@@ -168,6 +168,11 @@ A server without this support ignores the header and **replaces the object**. Se
 it only to an endpoint known to support it, or use the native path
 (`zeros3 append`, [protocol](./docs/ZEROS3_PROTOCOL.md#append)), which older servers refuse.
 
+### Joining objects below the multipart minimum
+
+`UploadPartCopy` keeps S3's 5 MiB minimum for every part but the last. To join or edit objects without it, use the native
+[compose request](./docs/ZEROS3_PROTOCOL.md#composing-an-object); its result is an ordinary object.
+
 ### Retrying a write (`x-zeros3-operation-id`)
 
 As in S3, an ordinary PutObject, CopyObject, CompleteMultipartUpload or DeleteObject

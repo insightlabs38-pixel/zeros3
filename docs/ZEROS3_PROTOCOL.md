@@ -62,6 +62,7 @@ Response JSON currently has this shape:
   "operation_window_seconds": 86400,
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
+  "compose": 1, "root_transfer": ["volume", "tree"],
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
 }
@@ -1022,6 +1023,60 @@ after `last_sequence` again, in order, and has lost nothing. Otherwise somebody 
 Errors: `NoSuchVolume`, `NoSuchHandle` (404), `VolumeBusy`, `VolumeConflict`,
 `ReadOnlyHandle` (409), `InvalidRange` (416), `InvalidArgument` (400), `SessionFailed`,
 `VolumeLogDamaged` (500), `TooManyHandles`, `SlowDown` (503), `InsufficientStorage` (507).
+
+## Composing an object
+
+A server that advertises `"compose": 1` makes one object out of ranges of what it already holds; no content passes
+through the client. `POST /_zeros3/v1/compose`:
+
+```json
+{"compose_version": 1, "bucket": "b", "key": "shard.tar", "content_type": "application/x-tar",
+ "sources": [
+   {"bucket": "b", "key": "a.bin", "etag": "..."},
+   {"bucket": "b", "key": "a.bin", "version": "<version ID>"},
+   {"snapshot": "<ID>", "key": "a.bin"},
+   {"volume": "<UUID>", "generation": 3, "commitment": "..."},
+   {"tree": "<UUID>", "generation": 2, "path": "src/main.go"}],
+ "ranges": [
+   {"data": "<base64>"}, {"source": 0, "offset": 100, "length": 5000}, {"source": 4}, {"zeros": 512}],
+ "size": 9000, "object_sha256": "..."}
+```
+
+- Without `ranges` every source is taken whole, in order. A range without `length` goes to the source's end. There is
+  no least size. Limits: 64 MiB of request, 100,000 sources, 1,000,000 ranges, the largest object of a PUT.
+- Each source is resolved once to an immutable version or generation (without one: the current version, the head), and
+  cannot go away during the request. `etag` and `commitment` refuse any other: 412 `SourceChanged`. The reply's `sources`
+  name what was read. Sources that name one tree or volume without a generation read the same one.
+- `If-Match`, `If-None-Match: *` and `X-Zeros3-Operation-Id` are those of a PUT. A repeated operation answers
+  without `sources` and `object_sha256`; another request body under its ID is another operation.
+- `size` and `object_sha256`, when given, must be the result's: otherwise 409 `ResultMismatch`, and nothing is published.
+- The object is what a PUT of the same bytes makes: MD5 ETag, SHA-256, chunks. It keeps no reference to its sources.
+  `reused_bytes` counts what lies in chunks taken whole from a source; the rest is stored if it is new.
+- `{"snapshot": ID, "prefix": P, "tar": true}` or `{"tree": UUID, "path": DIR, "tar": true}`, alone and without
+  ranges, stores the tar stream that the export endpoint would send. A snapshot's holds its export time in the catalog.
+- The server reads and hashes the whole result before it answers, about a second for each 600 MB. Whole-object copies
+  are cheaper with `CopyObject`.
+
+Other errors: 400 `MalformedRequest` (also for unknown fields), `InvalidArgument`, `EntityTooLarge`; 404 `NoSuchSource`,
+`NoSuchVolume`, `NoSuchTree`, `NoSuchPath`, `NoSuchBucket`; 409 `KeysAreNotFiles`; 412 `PreconditionFailed`.
+
+## Moving a volume or tree generation between servers
+
+`"root_transfer": ["volume", "tree"]` lists the kinds of `/_zeros3/v1/root`:
+
+- `GET ?volume=<UUID>|tree=<UUID>&generation=<N>` (0 or absent: the head) returns the root file. With `hold=<token>`, a
+  random name of the client's, the generation cannot be deleted for two minutes; repeating the request renews that, and
+  `DELETE ?hold=<token>` ends it.
+- `POST` with a root file as the body answers `{"status": "missing", "missing": [{"sha256", "length"}, ...]}` with up to
+  about 65,536 chunks that the server lacks, or publishes the generation: `imported`, or `present` when it had it. The client
+  sends the chunks (bulk transport, or a native stream) and repeats the same POST. Every answer goes one level deeper into the map,
+  so what lies below a node that is still missing is not listed yet.
+- The server derives what a generation needs from the root alone, checks a tree as a whole, and publishes only what is
+  complete. Chunks sent before that are garbage until then: maintenance may collect them, and the next answer names them again.
+- `base=<N>&base_commitment=<hex>` must name the head when the server has the volume or tree already. `as=<UUID>` makes the content
+  generation 1 of a new one. Conflicts are 409 `VolumeConflict`; an open writer is 409 `VolumeBusy`.
+
+`zeros3 transfer` is this client. Objects and snapshots move with `replicate` and bundles.
 
 ## Reachability endpoint
 
