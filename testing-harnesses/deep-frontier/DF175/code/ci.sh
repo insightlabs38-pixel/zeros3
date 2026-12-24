@@ -1,6 +1,6 @@
 #!/bin/bash
 # One CI job per version, each on a "fresh machine" (empty local cache), against a server that has the cache of the versions before.
-#   ci.sh MODULE "V0 V1 ..." RTT_MS MBIT OUT.jsonl [ARMS]     V0 seeds and is not timed. MBIT 0: direct loopback
+#   ci.sh MODULE "V0 V1 ..." RTT_MS MBIT OUT.jsonl [ARMS]     V0 seeds and is not timed. MBIT 0: direct loopback; SEED0=1: V0 is timed too, against an empty cache
 # needs: Z3 (binary), PEERS, RELAY (code/lab), WORK (scratch directory), GOMODCACHE filled
 set -u
 M=$1 VS=$2 RTT=$3 MBIT=$4 OUT=$5 ARMS=${6:-"none archive objects gocache"}
@@ -47,7 +47,7 @@ i=0
 for v in $VS; do
 	i=$((i+1)); list=$ARMS; [ $((i%2)) = 0 ] && list=$(echo $ARMS | tr ' ' '\n' | tac)
 	for a in $list; do
-		if [ $i = 1 ]; then [ $a = none ] || job $a $v ${DIR[$a]}; continue; fi
+		if [ $i = 1 ] && [ -z "${SEED0:-}" ]; then [ $a = none ] || job $a $v ${DIR[$a]}; continue; fi
 		ep=${EP[$a]:-}; s0=0; c0="0 0"; [ $a != none ] && s0=$(stat ${SP[$a]}); [ $MBIT != 0 ] && [ $a != none ] && c0=$(cat $B/$a.count)
 		TIMEFORMAT='%R %U %S'; t=$( { time job $a $v "$ep" >/dev/null 2>&1; } 2>&1 | tail -1 ); sleep .2
 		s1=0; c1="0 0"; [ $a != none ] && s1=$(stat ${SP[$a]}); [ $MBIT != 0 ] && [ $a != none ] && c1=$(cat $B/$a.count)

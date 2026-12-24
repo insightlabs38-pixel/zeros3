@@ -204334,7 +204334,7 @@ func (c *gocacheClient) sendChunks(batch []buildChunkAt, z *packCompressor, ask 
 			return err
 		}
 		wire, codec := data, byte(packCodecRaw)
-		if c.stats.LinkMbit > 0 {
+		if c.cfg.Mbit != 0 { // on a fast link too: the server stores the record as it comes, a quarter of the content
 			if wire, codec = wireEncode(z, data); codec != packCodecRaw {
 				wire = bytes.Clone(wire)
 			}
@@ -204843,7 +204843,7 @@ func runGocache(args []string) {
 		f.BoolVar(&cfg.ReadOnly, "readonly", false, "publish nothing")
 		f.Float64Var(&days, "trim-days", days, "drop results that no build used for this long (0: never)")
 		f.IntVar(&cfg.Keep, "keep", 0, "after a commit, keep only this many newest generations (0: all)")
-		f.IntVar(&cfg.Mbit, "wire-link-mbit", -1, "rate of the link, which decides about compression (-1: measure, 0: never compress)")
+		f.IntVar(&cfg.Mbit, "wire-link-mbit", -1, "rate of the link, which decides whether downloads are compressed (-1: measure; 0: compress nothing, not even results)")
 		f.BoolVar(&cfg.Verbose, "v", false, "report the run on standard error")
 	}
 	f.Parse(args[1:])

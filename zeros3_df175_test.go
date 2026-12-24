@@ -673,7 +673,7 @@ func TestDF175WireFetch(t *testing.T) {
 		t.Fatalf("%d", n)
 	}
 
-	c := &gocacheClient{ctx: context.Background(), cfg: gocacheConfig{Peer: cb}, stats: GocacheStats{LinkMbit: 50}, caps: bulkCaps{maxRecords: 256, maxBytes: maxNativeStreamLogical}}
+	c := &gocacheClient{ctx: context.Background(), cfg: gocacheConfig{Peer: cb, Mbit: -1}, caps: bulkCaps{maxRecords: 256, maxBytes: maxNativeStreamLogical}}
 	dir := t.TempDir()
 	for key, body := range bodies {
 		p := filepath.Join(dir, key)
