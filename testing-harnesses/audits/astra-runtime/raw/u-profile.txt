@@ -1,0 +1,90 @@
+source=a58feeb942ecb78cc52b055da91fa88b68cbc8cf65471581a21111bb9e13147e bytes=201326592 mode=fresh cpus=3 switch=
+upload=8/1/24 mode=fresh MBs=161.7 wallMS=1245.06 cpuUSop=88727 p50=47009 p95=65572 p99=135756 max=135756 heapBop=876741 allocOp=1643 rssKiB=248636 diskR=0 diskW=201863168 writes=7136
+PASS
+File: u
+Build ID: b2808782ef1d600850fea0b6dfc5c1ef2507f24f
+Type: cpu
+Time: 2026-12-24 03:01:57 EST
+Duration: 1.25s, Total samples = 2.06s (165.38%)
+Showing nodes accounting for 1.97s, 95.63% of 2.06s total
+Dropped 65 nodes (cum <= 0.01s)
+Showing top 20 nodes out of 110
+      flat  flat%   sum%        cum   cum%
+     0.69s 33.50% 33.50%      0.69s 33.50%  internal/runtime/syscall/linux.Syscall6
+     0.59s 28.64% 62.14%      0.59s 28.64%  crypto/internal/fips140/sha256.blockSHANI
+     0.33s 16.02% 78.16%      0.33s 16.02%  crypto/md5.block
+     0.15s  7.28% 85.44%      0.15s  7.28%  runtime.memmove
+     0.14s  6.80% 92.23%      0.14s  6.80%  zeros3.cdcScan
+     0.05s  2.43% 94.66%      0.05s  2.43%  crypto/internal/fips140/aes/gcm.gcmAesData
+     0.01s  0.49% 95.15%      0.10s  4.85%  bytes.(*Reader).Read
+     0.01s  0.49% 95.63%      0.06s  2.91%  zeros3.stagedTagOf
+         0     0% 95.63%      0.07s  3.40%  bufio.(*Reader).Read
+         0     0% 95.63%      0.12s  5.83%  bufio.(*Writer).ReadFrom
+         0     0% 95.63%      0.05s  2.43%  crypto/internal/fips140/aes/gcm.(*GCM).Seal
+         0     0% 95.63%      0.05s  2.43%  crypto/internal/fips140/aes/gcm.(*GCM).sealAfterIndicator
+         0     0% 95.63%      0.05s  2.43%  crypto/internal/fips140/aes/gcm.seal
+         0     0% 95.63%      0.60s 29.13%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 95.63%      0.59s 28.64%  crypto/internal/fips140/sha256.block
+         0     0% 95.63%      0.33s 16.02%  crypto/md5.(*digest).Write
+         0     0% 95.63%      0.27s 13.11%  crypto/sha256.Sum256
+         0     0% 95.63%      0.03s  1.46%  internal/poll.(*FD).Fsync
+         0     0% 95.63%      0.03s  1.46%  internal/poll.(*FD).Fsync.func1 (inline)
+         0     0% 95.63%      0.02s  0.97%  internal/poll.(*FD).Pread
+File: u
+Build ID: b2808782ef1d600850fea0b6dfc5c1ef2507f24f
+Type: cpu
+Time: 2026-12-24 03:01:57 EST
+Duration: 1.25s, Total samples = 2.06s (165.38%)
+Active filters:
+   ignore=net/http|internal/poll
+Showing nodes accounting for 0.94s, 45.63% of 2.06s total
+Showing top 18 nodes out of 60
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      0.93s 45.15%  zeros3.(*ingestPipe).guard
+         0     0%     0%      0.60s 29.13%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0%     0%      0.60s 29.13%  zeros3.(*ingestPipe).sumWorker
+         0     0%     0%      0.60s 29.13%  zeros3.(*ingestPipe).sumWorker.func1
+         0     0%     0%      0.59s 28.64%  crypto/internal/fips140/sha256.block
+     0.59s 28.64% 28.64%      0.59s 28.64%  crypto/internal/fips140/sha256.blockSHANI
+         0     0% 28.64%      0.33s 16.02%  crypto/md5.(*digest).Write
+     0.33s 16.02% 44.66%      0.33s 16.02%  crypto/md5.block
+         0     0% 44.66%      0.33s 16.02%  zeros3.(*ingestPipe).streamWorker
+         0     0% 44.66%      0.33s 16.02%  zeros3.(*ingestPipe).streamWorker.func1
+         0     0% 44.66%      0.27s 13.11%  crypto/sha256.Sum256
+     0.02s  0.97% 45.63%      0.02s  0.97%  internal/runtime/syscall/linux.Syscall6
+         0     0% 45.63%      0.02s  0.97%  runtime.mcall
+         0     0% 45.63%      0.02s  0.97%  runtime.park_m
+         0     0% 45.63%      0.02s  0.97%  runtime.schedule
+         0     0% 45.63%      0.02s  0.97%  zeros3.(*packSink).finishPack
+         0     0% 45.63%      0.02s  0.97%  zeros3.(*packSink).publish.func1
+         0     0% 45.63%      0.02s  0.97%  zeros3.verifyPackStaged.func5
+File: u
+Build ID: b2808782ef1d600850fea0b6dfc5c1ef2507f24f
+Type: alloc_space
+Time: 2026-12-24 03:01:59 EST
+Active filters:
+   focus=ingest|handlePutObject|PutObjectStream
+Showing nodes accounting for 9.66MB, 0.76% of 1264.85MB total
+Dropped 16 nodes (cum <= 6.32MB)
+Showing top 20 nodes out of 56
+      flat  flat%   sum%        cum   cum%
+    3.75MB   0.3%   0.3%     3.75MB   0.3%  zeros3.init.func1
+    2.25MB  0.18%  0.47%     2.25MB  0.18%  zeros3.init.func26
+    0.69MB 0.055%  0.53%     1.28MB   0.1%  os.statNolog
+    0.59MB 0.047%  0.58%     0.59MB 0.047%  syscall.ByteSliceFromString
+    0.56MB 0.045%  0.62%     0.56MB 0.045%  encoding/hex.EncodeToString (inline)
+    0.53MB 0.042%  0.66%     0.53MB 0.042%  internal/bytealg.MakeNoZero
+    0.34MB 0.027%  0.69%     4.77MB  0.38%  zeros3.(*packSink).put
+    0.22MB 0.017%  0.71%     0.22MB 0.017%  zeros3.(*segMgr).getBuf
+    0.18MB 0.014%  0.72%     0.43MB 0.034%  zeros3.(*Store).newPackBuilderAs
+    0.13MB 0.011%  0.73%     9.31MB  0.74%  zeros3.(*Store).ingestPipelinedTo
+    0.13MB  0.01%  0.74%     0.13MB  0.01%  slices.Grow[go.shape.[][32]uint8,go.shape.[32]uint8] (inline)
+    0.10MB 0.008%  0.75%     0.10MB 0.008%  zeros3.encodeCompactManifest
+    0.10MB 0.0077%  0.76%     2.19MB  0.17%  zeros3.(*packBuilder).addVerified
+    0.09MB 0.0074%  0.76%     0.09MB 0.0074%  zeros3.stagedTagOf
+         0     0%  0.76%     9.73MB  0.77%  net/http.(*conn).serve
+         0     0%  0.76%     9.73MB  0.77%  net/http.serverHandler.ServeHTTP
+         0     0%  0.76%     1.28MB   0.1%  os.Stat
+         0     0%  0.76%     0.59MB 0.047%  os.ignoringEINTR (inline)
+         0     0%  0.76%     0.59MB 0.047%  os.statNolog.func1 (inline)
+         0     0%  0.76%     0.53MB 0.042%  strings.(*Builder).Grow

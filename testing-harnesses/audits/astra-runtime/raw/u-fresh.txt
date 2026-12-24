@@ -1,0 +1,32 @@
+arm=base
+source=0155a409321042900dfa2d9cf7ffe2be9db1a55e5e94d5b7314ccfe311913d57 bytes=100663296 mode=fresh cpus=3 switch=
+upload=1/1/96 mode=fresh MBs=75.7 wallMS=1329.28 cpuUSop=15319 p50=9438 p95=22628 p99=179738 max=179738 heapBop=229381 allocOp=482 rssKiB=150776 diskR=4096 diskW=101593088 writes=4135
+PASS
+arm=serial
+source=0155a409321042900dfa2d9cf7ffe2be9db1a55e5e94d5b7314ccfe311913d57 bytes=100663296 mode=fresh cpus=3 switch=nopipe
+upload=1/1/96 mode=fresh MBs=63.6 wallMS=1581.95 cpuUSop=16517 p50=11527 p95=21675 p99=299722 max=299722 heapBop=208123 allocOp=444 rssKiB=147960 diskR=4096 diskW=101588992 writes=4135
+PASS
+arm=serial
+source=0155a409321042900dfa2d9cf7ffe2be9db1a55e5e94d5b7314ccfe311913d57 bytes=100663296 mode=fresh cpus=3 switch=nopipe
+upload=1/1/96 mode=fresh MBs=55.4 wallMS=1816.31 cpuUSop=17927 p50=12998 p95=38112 p99=163042 max=163042 heapBop=211221 allocOp=444 rssKiB=148280 diskR=4096 diskW=101593088 writes=4135
+PASS
+arm=base
+source=0155a409321042900dfa2d9cf7ffe2be9db1a55e5e94d5b7314ccfe311913d57 bytes=100663296 mode=fresh cpus=3 switch=
+upload=1/1/96 mode=fresh MBs=120.9 wallMS=832.57 cpuUSop=8897 p50=8130 p95=10783 p99=33522 max=33522 heapBop=226646 allocOp=482 rssKiB=150268 diskR=4096 diskW=101588992 writes=4135
+PASS
+arm=serial
+source=72b6b7a4e01bdd5288699cdccdb16ee9ef4443f89fe79376b505ec7162e72287 bytes=167772160 mode=fresh cpus=3 switch=nopipe
+upload=8/1/20 mode=fresh MBs=109.0 wallMS=1538.86 cpuUSop=101331 p50=59587 p95=151071 p99=186452 max=186452 heapBop=799922 allocOp=1572 rssKiB=209852 diskR=4096 diskW=168218624 writes=5943
+PASS
+arm=base
+source=72b6b7a4e01bdd5288699cdccdb16ee9ef4443f89fe79376b505ec7162e72287 bytes=167772160 mode=fresh cpus=3 switch=
+upload=8/1/20 mode=fresh MBs=126.2 wallMS=1328.94 cpuUSop=115876 p50=47762 p95=162715 p99=190400 max=190400 heapBop=906016 allocOp=1640 rssKiB=212348 diskR=8192 diskW=168222720 writes=5961
+PASS
+arm=base
+source=72b6b7a4e01bdd5288699cdccdb16ee9ef4443f89fe79376b505ec7162e72287 bytes=167772160 mode=fresh cpus=3 switch=
+upload=8/1/20 mode=fresh MBs=184.5 wallMS=909.22 cpuUSop=78277 p50=41701 p95=59775 p99=109921 max=109921 heapBop=984595 allocOp=1643 rssKiB=212984 diskR=0 diskW=168214528 writes=5951
+PASS
+arm=serial
+source=72b6b7a4e01bdd5288699cdccdb16ee9ef4443f89fe79376b505ec7162e72287 bytes=167772160 mode=fresh cpus=3 switch=nopipe
+upload=8/1/20 mode=fresh MBs=125.4 wallMS=1338.06 cpuUSop=82613 p50=62739 p95=75066 p99=158053 max=158053 heapBop=731815 allocOp=1571 rssKiB=208124 diskR=0 diskW=168214528 writes=5965
+PASS

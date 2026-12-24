@@ -1,0 +1,30 @@
+arm=serial
+source=72b6b7a4e01bdd5288699cdccdb16ee9ef4443f89fe79376b505ec7162e72287 bytes=167772160 mode=mixed cpus=3 switch=nopipe
+side=exe n=29 p50=57004 p95=91031
+upload=4/2/40 mode=mixed MBs=98.4 wallMS=1705.55 cpuUSop=86904 p50=79747 p95=104932 p99=180154 max=180154 heapBop=740583 allocOp=1238 rssKiB=259068 diskR=12288 diskW=168456192 writes=11772
+PASS
+arm=base
+source=72b6b7a4e01bdd5288699cdccdb16ee9ef4443f89fe79376b505ec7162e72287 bytes=167772160 mode=mixed cpus=3 switch=
+side=exe n=25 p50=51548 p95=163599
+upload=4/2/40 mode=mixed MBs=109.6 wallMS=1531.16 cpuUSop=78122 p50=64047 p95=179659 p99=199722 max=199722 heapBop=784196 allocOp=1222 rssKiB=261756 diskR=12288 diskW=168480768 writes=11006
+PASS
+arm=slots
+source=72b6b7a4e01bdd5288699cdccdb16ee9ef4443f89fe79376b505ec7162e72287 bytes=167772160 mode=mixed cpus=3 switch=pipeslots=4
+side=exe n=20 p50=60664 p95=80539
+upload=4/2/40 mode=mixed MBs=145.2 wallMS=1155.82 cpuUSop=58211 p50=56432 p95=85321 p99=88699 max=88699 heapBop=787003 allocOp=1193 rssKiB=265148 diskR=4096 diskW=168460288 writes=10013
+PASS
+arm=slots
+source=72b6b7a4e01bdd5288699cdccdb16ee9ef4443f89fe79376b505ec7162e72287 bytes=167772160 mode=mixed cpus=3 switch=pipeslots=4
+side=exe n=22 p50=74857 p95=127760
+upload=4/2/40 mode=mixed MBs=95.0 wallMS=1766.29 cpuUSop=89099 p50=83209 p95=154986 p99=166087 max=166087 heapBop=849279 allocOp=1216 rssKiB=264572 diskR=8192 diskW=168349696 writes=10393
+PASS
+arm=base
+source=72b6b7a4e01bdd5288699cdccdb16ee9ef4443f89fe79376b505ec7162e72287 bytes=167772160 mode=mixed cpus=3 switch=
+side=exe n=23 p50=67420 p95=108540
+upload=4/2/40 mode=mixed MBs=100.6 wallMS=1668.15 cpuUSop=79916 p50=74987 p95=140415 p99=208233 max=208233 heapBop=762222 allocOp=1200 rssKiB=261244 diskR=8192 diskW=168329216 writes=10593
+PASS
+arm=serial
+source=72b6b7a4e01bdd5288699cdccdb16ee9ef4443f89fe79376b505ec7162e72287 bytes=167772160 mode=mixed cpus=3 switch=nopipe
+side=exe n=25 p50=68943 p95=119377
+upload=4/2/40 mode=mixed MBs=97.3 wallMS=1724.23 cpuUSop=87732 p50=81275 p95=144344 p99=160420 max=160420 heapBop=725838 allocOp=1195 rssKiB=257848 diskR=4096 diskW=168325120 writes=10986
+PASS

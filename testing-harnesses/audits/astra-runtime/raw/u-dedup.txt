@@ -1,0 +1,24 @@
+arm=base
+source=34a97f4640bade5ac294e0c2ab5c86d55b40702fee7669658993069be5c7e7a6 bytes=8388608 mode=repeat cpus=3 switch=
+upload=8/4/20 mode=repeat MBs=298.9 wallMS=561.23 cpuUSop=56706 p50=94964 p95=175769 p99=177398 max=177398 heapBop=969912 allocOp=668 rssKiB=57852 diskR=0 diskW=29601792 writes=5390
+PASS
+arm=serial
+source=34a97f4640bade5ac294e0c2ab5c86d55b40702fee7669658993069be5c7e7a6 bytes=8388608 mode=repeat cpus=3 switch=nopipe
+upload=8/4/20 mode=repeat MBs=303.6 wallMS=552.66 cpuUSop=58100 p50=105052 p95=142646 p99=160186 max=160186 heapBop=775143 allocOp=655 rssKiB=53884 diskR=0 diskW=33316864 writes=5413
+PASS
+arm=slots
+source=34a97f4640bade5ac294e0c2ab5c86d55b40702fee7669658993069be5c7e7a6 bytes=8388608 mode=repeat cpus=3 switch=pipeslots=4
+upload=8/4/20 mode=repeat MBs=251.7 wallMS=666.45 cpuUSop=66049 p50=114471 p95=202663 p99=243569 max=243569 heapBop=1501286 allocOp=701 rssKiB=67836 diskR=0 diskW=24981504 writes=5390
+PASS
+arm=slots
+source=34a97f4640bade5ac294e0c2ab5c86d55b40702fee7669658993069be5c7e7a6 bytes=8388608 mode=repeat cpus=3 switch=pipeslots=4
+upload=8/4/20 mode=repeat MBs=247.5 wallMS=677.74 cpuUSop=69208 p50=132885 p95=187376 p99=201850 max=201850 heapBop=1510972 allocOp=713 rssKiB=68028 diskR=0 diskW=27394048 writes=5395
+PASS
+arm=serial
+source=34a97f4640bade5ac294e0c2ab5c86d55b40702fee7669658993069be5c7e7a6 bytes=8388608 mode=repeat cpus=3 switch=nopipe
+upload=8/4/20 mode=repeat MBs=277.4 wallMS=604.86 cpuUSop=61896 p50=113702 p95=142722 p99=150475 max=150475 heapBop=757610 allocOp=643 rssKiB=53500 diskR=0 diskW=30175232 writes=5410
+PASS
+arm=base
+source=34a97f4640bade5ac294e0c2ab5c86d55b40702fee7669658993069be5c7e7a6 bytes=8388608 mode=repeat cpus=3 switch=
+upload=8/4/20 mode=repeat MBs=254.7 wallMS=658.78 cpuUSop=66530 p50=106028 p95=175925 p99=178672 max=178672 heapBop=1006920 allocOp=675 rssKiB=58940 diskR=0 diskW=31756288 writes=5407
+PASS
