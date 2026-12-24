@@ -58,4 +58,9 @@ collections spare the backup's objects; the packs return to them without a PUT a
 raw/combined.md: the results above hold on the combined engine.
 
 ## Gates (raw/gate.txt)
-GATES
+Commit 5eca37281, engine ca04c184; the commit after it holds only this report. Each gate was started once, one after the other.
+- `scripts/validate.sh fast`: exit 0, 249 s; 2827 selected, 2535 pass, 292 skip, 0 failing.
+- **`scripts/validate.sh authority`: exit 0, 994 s**; 3152 selected, 2870 pass, 282 skip, and natively 125 selected, 114 pass, 11 skip; 0 failing, 0 unexpected skips. A clean run.
+- Known and outside both: `TestDF80Readahead/random` fails natively here and on the pin (raw/tests.txt).
+- Measured costs of the group's 35 new names were added, nothing else changed there: 305 of 3277 (9.3%) have none; the limit is 10%.
+- Not run: race lanes beyond the named tests, root-qualify, qualify.
