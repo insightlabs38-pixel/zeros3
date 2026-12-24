@@ -20,6 +20,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -147,6 +148,18 @@ func TestF57Life(t *testing.T) {
 		mustOK(t, os.MkdirAll(doms[i], 0o755))
 	}
 	mustOK(t, protectInit(root, protInitOptions{K: k, M: m, Domains: doms, SharedDevice: true}))
+	if n := labInt("LAB_COLD", "0"); n > 0 { // the last n domains are of class cold (F57 0001); a pin build ignores the field
+		conf := filepath.Join(root, protConfigName)
+		b, err := os.ReadFile(conf)
+		mustOK(t, err)
+		for i := len(doms) - n; i < len(doms); i++ {
+			b = bytes.Replace(b, []byte(`"path": "`+doms[i]+`",`), []byte(`"path": "`+doms[i]+`", "class": "cold",`), 1)
+		}
+		f, err := os.OpenFile(conf, os.O_WRONLY|os.O_TRUNC, 0) // in place: the inode fences the configuration
+		mustOK(t, err)
+		_, err = f.Write(b)
+		mustOK(t, errors.Join(err, f.Close()))
+	}
 	prev := labInventory(append([]string{root}, doms...))[1:]
 	prevPacks := map[string]int64{}
 	storePacks := func() map[string]int64 {

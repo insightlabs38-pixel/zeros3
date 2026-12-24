@@ -1,0 +1,8 @@
+cand sync rc 0
+pin check rc 0 damaged None meta {'intact_roots': 4}
+pin status rc 0 
+pin restore (all six as -domain) rc 0 
+ exact {'keys': 17826, 'differ': 0, 'issues': 0}
+pin sync rc 0  cold meta files after pin sync 4
+cand sync again rc 0 cold meta files 0
+cand check rc 0

@@ -76,6 +76,11 @@ def cost(life, start, end, arm, P, T=0, cold_doms=(4, 5)):
         elif arm in ('H-pin', 'H-cold'):
             if cold: keep('cold', n, days, 21 if arm == 'H-pin' else P['cold_check_days'])
             else: keep('warm', n, days, 21)
+        elif arm == 'H2':  # patches 0001+0002: H-cold, generations on the warm domains (meta_factor: measured, layout.py)
+            if is_meta:
+                if not cold: keep('warm', n * (P['meta_factor'] if '/meta/' in path else 1), days, 21)
+            elif cold: keep('cold', n, days, P['cold_check_days'])
+            else: keep('warm', n, days, 21)
         elif arm.startswith('G'):
             if is_meta:  # generations only on the four warm domains: what the six hold, carried by four (k <= 2)
                 if not cold: keep('warm', n * (6 / 4 if not path.endswith('.zpg') else 1), days, 21)
@@ -110,7 +115,7 @@ def billed_ratio(life, cold_doms, c):
 
 def main():
     life, start, end = load(sys.argv[1], sys.argv[2])
-    prices = json.load(open(sys.argv[3] if len(sys.argv) > 3 and not sys.argv[3].startswith('-') else __file__.rsplit('/', 1)[0] + '/prices.json'))
+    prices = json.load(open(sys.argv[3] if len(sys.argv) > 3 and sys.argv[3].endswith('.json') else __file__.rsplit('/', 1)[0] + '/prices.json'))
     final = sum(n for (dom, p), t0, t1, n in life if dom == -1 and t1 == end) / 1e9
     gbm = sum(n * (t1 - t0) for (dom, p), t0, t1, n in life if dom == -1) / 86400 / 30 / 1e9
     print(f"store packs: {gbm*1000:.2f} MB-months over {(end-start)/86400:.0f} days, {final*1000:.2f} MB at the end")
@@ -120,7 +125,8 @@ def main():
     for name, P in prices['scenarios'].items():
         P = {**P, 'warm': prices['classes'][P['warm']], 'cold': prices['classes'][P['cold']]}
         res = {}
-        for arm, T in (('W6', 0), ('H-pin', 0), ('H-cold', 0), ('G30', 30), ('G90', 90), ('G180', 180)):
+        P['meta_factor'] = float(dict(a.split('=') for a in sys.argv if a.startswith('meta_factor=')).get('meta_factor', 1.9))
+        for arm, T in (('W6', 0), ('H-pin', 0), ('H-cold', 0), ('H2', 0), ('G30', 30), ('G90', 90), ('G180', 180)):
             c = cost(life, start, end, arm, P, T)
             res[arm] = (sum(v for k, v in c.items() if not k.endswith('_puts')), c['warm_puts'] + c['cold_puts'],
                         round((c['warm_puts'] / P['warm']['put_per_1k'] + c['cold_puts'] / P['cold']['put_per_1k']) * 1000))
@@ -128,7 +134,7 @@ def main():
         print(f"{name:7s} storage+checks vs W6: " + "  ".join(f"{a} {v[0]/b:.2f}" for a, v in res.items()) +
               "   | files written per MB-month: " + " ".join(f"{a} {v[2]/(gbm*1000):.0f}" for a, v in res.items()))
         if '-v' in sys.argv:
-            for a in ('H-pin', 'H-cold', 'G90'):
+            for a in ('H-pin', 'H-cold', 'H2', 'G90'):
                 print('    ', a, {k: round(v / b, 3) for k, v in cost(life, start, end, a, P, 90).items() if v})
 
 if __name__ == '__main__': main()
