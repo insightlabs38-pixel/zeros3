@@ -1,0 +1,40 @@
+//go:build f54compat
+
+package main
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// TestF54Compat: the candidate reads a store the pin wrote, object by object against the source files; its repack keeps
+// the pin's coded records as they are (they are copied, not coded again) and everything still reads back.
+func TestF54Compat(t *testing.T) {
+	dir := os.Getenv("F54_STORE")
+	files, _ := filepath.Glob("/tmp/e2e/dev/las/*")
+	check := func(stage string, s *Store) {
+		for _, f := range files {
+			want, err := os.ReadFile(f)
+			mustOK(t, err)
+			_, got, err := s.GetObject("df125", "las/"+filepath.Base(f))
+			if err != nil || !bytes.Equal(got, want) {
+				t.Fatalf("%s: %s: %v", stage, f, err)
+			}
+		}
+		if vr, err := s.Verify(true); err != nil || len(vr.Issues) != 0 {
+			t.Fatalf("%s: verify %v %+v", stage, err, vr.Issues)
+		}
+		t.Logf("%s: %d objects exact, verify -deep clean, codecs %v, features %v", stage, len(files), df23Codecs(s), s.formatSnapshot().Features)
+	}
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	check("pin store, candidate reads", s)
+	s.Close()
+	b5Repack(t, dir, repackOptions{Recompress: true})
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	check("after candidate repack -recompress", s)
+	s.Close()
+}

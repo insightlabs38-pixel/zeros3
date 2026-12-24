@@ -25,3 +25,12 @@ Candidate: local branch f54-cand 3043a7f3c on research/next d1a28c22c (engine bl
    `verify -deep` clean; first-read and range p50/p95 reported, CPU and peak RSS of maintenance reported.
 4. Compatibility: the candidate reads pin stores; the pin refuses a store that holds row records (feature packrow) and reads
    one written with row records off.
+
+# Addendum (2026-12-24T14:26Z): text tables, frozen before their held-out fetch
+Candidate 0003 = local f54-cand3 779dbf1d8 (on 0001+0002; engine blob c65eeb70, binary sha256 d3822964, built 14:25:15Z).
+Development data for text tables: the PDAL CSV and five CSVs from datasets/global-temp, co2-ppm, airport-codes and
+s-and-p-500-companies-financials (raw/text/). Held-out, named from listings, fetched after this commit:
+datasets/natural-gas ca0c898 data/daily.csv; datasets/oil-prices 3f5f77e data/brent-daily.csv, data/wti-daily.csv;
+datasets/finance-vix 13fcb0d data/vix-daily.csv; datasets/population e4add90 data/population.csv;
+datasets/exchange-rates 9bb4add data/daily.csv. Hypothesis: delimited numeric tables store fewer bytes than the pin's static
+block per record, each record exact; non-table controls (DBF, ULog, LAS, compressed) unchanged. Scored as before.
