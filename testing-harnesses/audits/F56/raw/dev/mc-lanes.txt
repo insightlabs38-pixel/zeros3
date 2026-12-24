@@ -1,0 +1,44 @@
+store      how  pass       n   MB wire    wall s   srv CPU   cli CPU      MB/s
+mc-archive dec  cold       1     199.1     0.825      1.86      0.30     138.9
+mc-archive dec  warm       3     199.1     0.664      1.50      0.24     172.6
+mc-archive gz   cold       1     114.7     6.788     16.63      1.13      16.9
+mc-archive gz   warm       3     114.7     6.393     14.78      1.08      17.9
+mc-canon   dec  cold       1     199.1     1.344      1.33      0.50      85.3
+mc-canon   dec  warm       3     199.1     1.183      1.15      0.38      97.0
+mc-canon   gz   cold       1     114.7     1.266      0.20      1.25      90.6
+mc-canon   gz   warm       3     114.7     1.066      0.15      1.04     107.5
+mc-pin     dec  cold       1     199.1     1.194      1.19      0.46      96.0
+mc-pin     dec  warm       3     199.1     1.221      1.19      0.43      94.0
+mc-pin     gz   cold       1     114.7     1.027      0.18      1.02     111.7
+mc-pin     gz   warm       3     114.7     1.336      0.16      1.31      85.8
+files mc-archive n=25 bytes=39.0MB wall p50=3.13ms p95=7.84ms max=104.4ms total=0.19s srvCPU=0.34s
+files mc-canon   n=25 bytes=39.0MB wall p50=5.44ms p95=552.94ms max=1499.1ms total=2.19s srvCPU=2.54s
+files mc-pin     n=25 bytes=39.0MB wall p50=5.56ms p95=515.06ms max=1563.2ms total=2.21s srvCPU=2.57s
+index mc-pin     local/gomodcache-node_exporter/node_exporter-v1.9.0/layer0 entries=7862 json=1582KB wall=2134ms srvCPU=2.34s
+index mc-canon   local/gomodcache-node_exporter/node_exporter-v1.9.0/layer0 entries=7862 json=1582KB wall=2186ms srvCPU=2.44s
+index mc-archive local/gomodcache-node_exporter/node_exporter-v1.9.0/layer0 entries=7862 json=1582KB wall=784ms srvCPU=2.28s
+mc-archive-from2 gz  rep0 wire=  37.2MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 4.31s srv=11.44s cli= 0.83s
+mc-archive-from2 gz  rep1 wire=  37.2MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 4.32s srv=12.26s cli= 0.79s
+mc-archive-from2 inc rep0 wire=   0.6MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.6MB model(per-file gz6)=   0.4MB wall= 0.89s srv= 2.03s cli= 0.14s
+mc-archive-from2 inc rep1 wire=   0.6MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.6MB model(per-file gz6)=   0.4MB wall= 0.84s srv= 1.95s cli= 0.16s
+mc-archive-from3 gz  rep0 wire= 114.7MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 7.19s srv=16.78s cli= 1.40s
+mc-archive-from3 gz  rep1 wire= 114.7MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 7.36s srv=17.09s cli= 1.21s
+mc-archive-from3 inc rep0 wire= 127.0MB reqs= 434 skipped=0 fetched= 126.4MB model(gz1)= 103.2MB model(per-file gz6)= 101.0MB wall= 2.76s srv= 6.03s cli= 0.43s
+mc-archive-from3 inc rep1 wire= 127.0MB reqs= 434 skipped=0 fetched= 126.4MB model(gz1)= 103.2MB model(per-file gz6)= 101.0MB wall= 2.82s srv= 6.35s cli= 0.43s
+mc-canon-from2 gz  rep0 wire=  37.2MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 0.85s srv= 0.28s cli= 0.77s
+mc-canon-from2 gz  rep1 wire=  37.2MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 0.96s srv= 0.29s cli= 0.86s
+mc-canon-from2 inc rep0 wire=   0.6MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.6MB model(per-file gz6)=   0.4MB wall= 2.42s srv= 2.75s cli= 0.17s
+mc-canon-from2 inc rep1 wire=   0.6MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.6MB model(per-file gz6)=   0.4MB wall= 2.33s srv= 2.68s cli= 0.13s
+mc-canon-from3 gz  rep0 wire= 114.7MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 0.98s srv= 0.21s cli= 0.96s
+mc-canon-from3 gz  rep1 wire= 114.7MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 1.08s srv= 0.19s cli= 1.03s
+mc-canon-from3 inc rep0 wire= 127.0MB reqs= 434 skipped=0 fetched= 126.4MB model(gz1)= 103.2MB model(per-file gz6)= 101.0MB wall= 9.03s srv=12.02s cli= 0.53s
+mc-canon-from3 inc rep1 wire= 127.0MB reqs= 434 skipped=0 fetched= 126.4MB model(gz1)= 103.2MB model(per-file gz6)= 101.0MB wall= 9.14s srv=12.11s cli= 0.46s
+mc-pin-from2   gz  rep0 wire=  37.2MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 0.94s srv= 0.28s cli= 0.86s
+mc-pin-from2   gz  rep1 wire=  37.2MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 0.83s srv= 0.26s cli= 0.74s
+mc-pin-from2   inc rep0 wire=   0.6MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.6MB model(per-file gz6)=   0.4MB wall= 2.36s srv= 2.67s cli= 0.14s
+mc-pin-from2   inc rep1 wire=   0.6MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.6MB model(per-file gz6)=   0.4MB wall= 2.31s srv= 2.64s cli= 0.14s
+mc-pin-from3   gz  rep0 wire= 114.7MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 1.02s srv= 0.19s cli= 1.01s
+mc-pin-from3   gz  rep1 wire= 114.7MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 1.02s srv= 0.19s cli= 0.98s
+mc-pin-from3   inc rep0 wire= 127.0MB reqs= 434 skipped=0 fetched= 126.4MB model(gz1)= 103.2MB model(per-file gz6)= 101.0MB wall= 8.44s srv=11.30s cli= 0.48s
+mc-pin-from3   inc rep1 wire= 127.0MB reqs= 434 skipped=0 fetched= 126.4MB model(gz1)= 103.2MB model(per-file gz6)= 101.0MB wall= 8.42s srv=11.36s cli= 0.45s
+LANESDONE

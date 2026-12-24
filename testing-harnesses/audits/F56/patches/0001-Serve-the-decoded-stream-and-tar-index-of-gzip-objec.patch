@@ -1,0 +1,1043 @@
+From e5c269dccc9473a31bd629e5a5478cb08065ff4e Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Thu, 24 Dec 2026 18:04:19 +0000
+Subject: [PATCH 1/2] Serve the decoded stream and tar index of gzip objects
+
+GET /_zeros3/v1/decoded returns what an object decodes to (an OCI layer's
+DiffID stream), by range too. ?index=tar lists the files with their
+decoded offsets and digests, ?index=skeleton the stream without file
+data, so a client that holds some files rebuilds and proves the rest.
+Objects kept as canonical gzip replays are read from their plaintext body
+without re-encoding; others are inflated and checked against the trailer.
+---
+ zeros3.go          | 612 +++++++++++++++++++++++++++++++++++++++------
+ zeros3_f56_test.go | 373 +++++++++++++++++++++++++++
+ 2 files changed, 905 insertions(+), 80 deletions(-)
+ create mode 100644 zeros3_f56_test.go
+
+diff --git a/zeros3.go b/zeros3.go
+index ca04c184d..fa1087f5c 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101,85 +101,86 @@ import (
+ //   Lines    Subsystem
+ //   -----    ---------
+ //        1    Package overview, imports, constants, and shared utilities
+-//      668    Content-defined chunking (CDC)
+-//      945    Content-addressed chunk storage (CAS)
+-//     3117    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+-//    11974    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+-//    13299    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+-//    14351    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+-//    15575    Numeric records: arrays of integers and floats coded by value (DF139)
+-//    18954    Small-object segments (inline manifests, store level 11)
+-//    20682    Unified publication units: one-barrier commit groups, journal redo (DF56)
+-//    21456    Manifests (immutable, JSON)
+-//    22412    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+-//    23985    Visibility journal (append-only, checksummed)
+-//    26582    Store: format, namespace, and object CRUD
+-//    27520    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    30430    Sealed journal history: compressed segments behind the durable log (DF40)
+-//    31967    Folded journal history: runs of what a range still means (DF144)
+-//    36049    Version history/restore, history pruning, ListObjectsV2
+-//    36876    SigV4 authentication (header and presigned-URL)
+-//    38151    Request payload checksums and S3-shaped XML error/response types
+-//    38876    HTTP routing and S3 operation handlers
+-//    39783    Conditional operations (PUT/GET/HEAD preconditions)
+-//    40003    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+-//    41164    Durable operation receipts (DF146)
+-//    43367    CopyObject
+-//    43680    Multipart upload
+-//    45696    Stats and reachability scanning
+-//    50512    Verify
+-//    51396    Store locking and safe offline GC
+-//    51746    Offline compaction (`zeros3 compact`)
+-//    53523    Pack reclamation and repacking (`zeros3 repack`)
+-//    56074    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    56534    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    62208    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    62867    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    63779    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    65046    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+-//    71310    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    75007    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+-//    76212    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    77225    Delta sync client, credentials, and parallel transfer
+-//    82073    Bulk logical-chunk transport (v2)
+-//    83014    Recursive directory sync
+-//    83979    Remote replication (`zeros3 replicate`)
+-//    85361    Peer-assisted corruption repair (`zeros3 repair`)
+-//    86347    Namespace (prefix/bucket) replication
+-//    89278    Copy-on-write namespace fork (`zeros3 fork`)
+-//    89486    Snapshots and restore
+-//    92178    Structural diff and inspect (introspection)
+-//    92746    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+-//    93446    Bundles read in place, tar streams, online export (DF151)
+-//    94936    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+-//   100324    Portable snapshot bundles (`zeros3 bundle`)
+-//   102320    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//   103205    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   123334    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   138213    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   147075    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   148168    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+-//   149283    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   150506    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   151943    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   153180    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   154635    Verified decoded-window cache (B9)
+-//   157408    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   158753    Windowed and estimated similarity deltas (extracted dcore)
+-//   161442    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   169633    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   175905    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   178521    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+-//   180551    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+-//   181674    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+-//   186341    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+-//   188713    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+-//   190136    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+-//   194984    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+-//   196783    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+-//   199268    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+-//   200804    CLI dispatch, HTTP server/startup, and main
+-//   221504    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//      669    Content-defined chunking (CDC)
++//      946    Content-addressed chunk storage (CAS)
++//     3118    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
++//    11975    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
++//    13300    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
++//    14352    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
++//    15576    Numeric records: arrays of integers and floats coded by value (DF139)
++//    18955    Small-object segments (inline manifests, store level 11)
++//    20683    Unified publication units: one-barrier commit groups, journal redo (DF56)
++//    21457    Manifests (immutable, JSON)
++//    22413    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
++//    23986    Visibility journal (append-only, checksummed)
++//    26583    Store: format, namespace, and object CRUD
++//    27521    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
++//    30431    Sealed journal history: compressed segments behind the durable log (DF40)
++//    31968    Folded journal history: runs of what a range still means (DF144)
++//    36050    Version history/restore, history pruning, ListObjectsV2
++//    36877    SigV4 authentication (header and presigned-URL)
++//    38152    Request payload checksums and S3-shaped XML error/response types
++//    38877    HTTP routing and S3 operation handlers
++//    39788    Conditional operations (PUT/GET/HEAD preconditions)
++//    40008    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
++//    41169    Durable operation receipts (DF146)
++//    43372    CopyObject
++//    43685    Multipart upload
++//    45701    Stats and reachability scanning
++//    50517    Verify
++//    51401    Store locking and safe offline GC
++//    51751    Offline compaction (`zeros3 compact`)
++//    53528    Pack reclamation and repacking (`zeros3 repack`)
++//    56079    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    56539    Online maintenance: epochs, pins, live GC and repack (B4)
++//    62213    Optimization scheduling: dirty families, bounded slices (DF27)
++//    62872    Physical tiers: status and pack movement (`zeros3 tier`)
++//    63784    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    65051    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
++//    71315    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    75012    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
++//    76217    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    77230    Delta sync client, credentials, and parallel transfer
++//    82078    Bulk logical-chunk transport (v2)
++//    83019    Recursive directory sync
++//    83984    Remote replication (`zeros3 replicate`)
++//    85366    Peer-assisted corruption repair (`zeros3 repair`)
++//    86352    Namespace (prefix/bucket) replication
++//    89283    Copy-on-write namespace fork (`zeros3 fork`)
++//    89491    Snapshots and restore
++//    92183    Structural diff and inspect (introspection)
++//    92751    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
++//    93451    Bundles read in place, tar streams, online export (DF151)
++//    94941    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
++//   100329    Portable snapshot bundles (`zeros3 bundle`)
++//   102325    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//   103210    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   123339    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   138218    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   147080    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   148173    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
++//   149288    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   150511    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   151948    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   153185    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   154640    Verified decoded-window cache (B9)
++//   157413    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   158758    Windowed and estimated similarity deltas (extracted dcore)
++//   161447    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   169638    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   175910    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   178526    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
++//   180556    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
++//   181679    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
++//   186346    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
++//   188718    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
++//   190141    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
++//   194989    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
++//   196788    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
++//   199273    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
++//   200809    Decoded views of compressed objects: the plaintext and its tar index, by range (F56)
++//   201256    CLI dispatch, HTTP server/startup, and main
++//   221956    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -39507,6 +39508,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+ 		srv.handleCompose(w, r, check)
+ 		return
+ 	}
++	if rawPath == zeros3DecodedPath && (r.Method == http.MethodGet || r.Method == http.MethodHead) {
++		srv.handleDecoded(w, r)
++		return
++	}
+ 	if rawPath == zeros3RootPath {
+ 		srv.handleRoot(w, r, rawQuery, check)
+ 		return
+@@ -145232,7 +145237,7 @@ var rgProducerSums = map[byte]string{
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5e32bf5d688c0210ab41e2327bc8eaf8cada8bf8586c5b13850644e2c662ea3c"
++const rgProducerSource = "7f40a6e37f2d77c0f5a7ec719304d67d0bee02cd168e8ecaaa1db9a482c87383"
+ 
+ // END rgProducerSource
+ 
+@@ -200800,6 +200805,453 @@ func postCompose(cfg syncClientConfig, req *ComposeRequest, headers map[string]s
+ 	return res, json.Unmarshal(data, &res)
+ }
+ 
++// =============================================================================
++// 16ze. Decoded views of compressed objects (F56)
++//
++// A gzip object has three identities that its consumers check: the SHA-256 and ETag of its own bytes (what a
++// registry or cache client verifies), the SHA-256 of what it decodes to (an OCI layer's DiffID, which the image
++// config names), and the files inside that, when the plaintext is a tar. The store serves the first from any of its
++// forms. GET /_zeros3/v1/decoded?bucket=B&key=K[&retained-version=V] serves the second: the bytes `gzip -d` writes,
++// as ranges too (Range counts decoded bytes), so a consumer that unpacks or reads files gets them without the store
++// re-encoding a stream the consumer would only decode again.
++//
++//   - Form "body": the optimizer keeps the object as an exact replay over its decoded stream (B8 canonical bodies,
++//     record keyed by the plaintext's SHA-256). The view reads that body through its own record, as any record is
++//     read: a range reads only what it covers, a whole read is proved against the body's SHA-256, which the reply
++//     names before the first byte (X-Zeros3-Decoded-Sha256). No DEFLATE stream is generated.
++//   - Form "inflate": any other gzip object. The view decodes the object's verified bytes as they are read. The
++//     length is the member's ISIZE, read from the trailer first; the stream must be exactly one member that ends at
++//     the object's end, decode to that length and match its CRC-32, or the reply is cut short of its length (the
++//     failure of any GET after its first byte). A range decodes from the start and discards what precedes it.
++//   - ?index=tar lists the tar inside the view: each entry's name, type, size and, for a regular file, the decoded
++//     offset and SHA-256 of its data, so a client reads one file with one range. ?index=skeleton is the view without
++//     that data: a client that holds some of the files fetches the others and rebuilds the stream, which its SHA-256
++//     (the DiffID the image config names) then proves. archive/tar parses it; a view that is not a tar, or that
++//     archive/tar refuses, answers 422.
++//
++// The object, its versions and its chunks are unchanged; nothing is stored. A view is not an object: it has no ETag
++// of its own and S3 never lists it. Objects that are not gzip answer 415; plaintexts of 4 GiB or more 422.
++// =============================================================================
++
++const (
++	zeros3DecodedPath      = "/_zeros3/v1/decoded"
++	decodedIndexMaxEntries = 1 << 20
++	decodedMaxPlain        = 1<<32 - 1
++)
++
++var (
++	errDecodedNotGzip = errors.New("decoded view: the object is not gzip")
++	errDecodedLimit   = errors.New("decoded view: the decoded stream is 4 GiB or more")
++)
++
++// decodedView is one decoded stream: its length, the SHA-256 when the store knows it before reading, and a reader
++// of any range of it.
++type decodedView struct {
++	form string
++	size int64
++	sha  [32]byte // zero when unknown (form "inflate")
++	open func(ctx context.Context, rng byteRange) (io.ReadCloser, error)
++}
++
++// decodedOf resolves the decoded view of one object version.
++func (s *Store) decodedOf(sm *servedManifest) (*decodedView, error) {
++	man := sm.man
++	if man.TotalLength < 18 {
++		return nil, errDecodedNotGzip
++	}
++	if v := s.decodedBody(man); v != nil {
++		return v, nil
++	}
++	read := func(rng byteRange) ([]byte, error) {
++		rd := s.openServedReader(sm, rng)
++		defer rd.close()
++		var out []byte
++		for {
++			b, err := rd.next()
++			out = append(out, b...)
++			if err == io.EOF {
++				return out, nil
++			}
++			if err != nil {
++				return nil, err
++			}
++		}
++	}
++	head, err := read(byteRange{0, 2})
++	if err != nil {
++		return nil, err
++	}
++	if !bytes.Equal(head, []byte{0x1f, 0x8b, 8}) {
++		return nil, errDecodedNotGzip
++	}
++	tail, err := read(byteRange{man.TotalLength - 8, man.TotalLength - 1})
++	if err != nil {
++		return nil, err
++	}
++	size := int64(binary.LittleEndian.Uint32(tail[4:]))
++	crc := binary.LittleEndian.Uint32(tail[:4])
++	v := &decodedView{form: "inflate", size: size}
++	v.open = func(ctx context.Context, rng byteRange) (io.ReadCloser, error) {
++		rd := &objectStream{rd: s.openServedReader(sm, byteRange{0, man.TotalLength - 1})}
++		return &decodedInflate{src: rd, want: size, crc: crc, off: rng.start, n: rng.end - rng.start + 1}, nil
++	}
++	return v, nil
++}
++
++// decodedBody is the view of an object kept as a replay over a canonical body, or nil.
++func (s *Store) decodedBody(man manifestV1) *decodedView {
++	if !s.authMay() {
++		return nil
++	}
++	sha, err := decodeHexSHA256(man.ObjectSHA256)
++	if err != nil {
++		return nil
++	}
++	rec, err := s.authLoad(sha)
++	if err != nil || rec == nil || rec.Form != authFormRep || rec.Root == nil || rec.Size != man.TotalLength {
++		return nil
++	}
++	src := s.newRepSource(rec.Root.Descs, nil)
++	defer src.close()
++	rep, err := (&repEnv{Src: src, Limits: repProdLimits}).loadRep(rec.Root.Rep)
++	if err != nil || rep.Kind != repKindGzip {
++		return nil
++	}
++	var body repMember
++	for _, m := range rep.Members {
++		if m.Role == repBody {
++			body = m
++		}
++	}
++	declared := false
++	for _, b := range rec.Bases {
++		declared = declared || b.SHA == body.SHA && b.Size == body.Size
++	}
++	if !declared || body.Size < 1 || body.Size > decodedMaxPlain {
++		return nil
++	}
++	bman := manifestV1{ObjectSHA256: hex.EncodeToString(body.SHA[:]), TotalLength: body.Size}
++	if rd, err := s.authOpenServed(bman, [32]byte{}, byteRange{0, 0}); rd == nil || err != nil {
++		if rd != nil {
++			rd.close()
++		}
++		return nil // the body is not readable as a record: decode the object instead
++	} else {
++		rd.close()
++	}
++	return &decodedView{form: "body", size: body.Size, sha: body.SHA, open: func(ctx context.Context, rng byteRange) (io.ReadCloser, error) {
++		rd, err := s.authOpenServed(bman, [32]byte{}, rng)
++		if err != nil {
++			return nil, err
++		}
++		if rd == nil {
++			return nil, fmt.Errorf("%w: canonical body %x has no record", errAuthCorrupt, body.SHA[:6])
++		}
++		return &objectStream{rd: rd}, nil
++	}}
++}
++
++// objectStream is an objectReader as an io.ReadCloser.
++type objectStream struct {
++	rd  objectReader
++	buf []byte
++	err error
++}
++
++func (o *objectStream) Read(p []byte) (int, error) {
++	for len(o.buf) == 0 {
++		if o.err != nil {
++			return 0, o.err
++		}
++		o.buf, o.err = o.rd.next()
++	}
++	n := copy(p, o.buf)
++	o.buf = o.buf[n:]
++	return n, nil
++}
++
++func (o *objectStream) Close() error { o.rd.close(); return nil }
++
++// decodedInflate decodes one gzip member of exactly want bytes and CRC-32 crc from src, which must end with it, and
++// returns n bytes from off.
++type decodedInflate struct {
++	src     io.ReadCloser
++	want    int64
++	crc     uint32
++	off, n  int64
++	br      *bufio.Reader
++	zr      *gzip.Reader
++	pos     int64
++	sum     hash.Hash32
++	started bool
++	err     error
++}
++
++func (d *decodedInflate) Read(p []byte) (int, error) {
++	if d.err != nil {
++		return 0, d.err
++	}
++	if !d.started {
++		d.started = true
++		d.br = bufio.NewReaderSize(d.src, 256<<10)
++		zr, err := gzip.NewReader(d.br)
++		if err != nil {
++			d.err = fmt.Errorf("decoded view: %w", err)
++			return 0, d.err
++		}
++		zr.Multistream(false)
++		d.zr, d.sum = zr, crc32.NewIEEE()
++		if _, err := io.CopyN(io.Discard, io.TeeReader(d.zr, d.sum), d.off); err != nil {
++			d.err = fmt.Errorf("decoded view: before the range: %w", err)
++			return 0, d.err
++		}
++		d.pos = d.off
++	}
++	if d.n <= 0 {
++		return 0, io.EOF
++	}
++	k, err := d.zr.Read(p[:min(int64(len(p)), d.n)])
++	d.sum.Write(p[:k])
++	d.pos += int64(k)
++	d.n -= int64(k)
++	if d.pos > d.want {
++		d.err = errors.New("decoded view: the member is longer than its trailer says")
++		return 0, d.err
++	}
++	if d.n == 0 && d.pos == d.want {
++		if err = d.finish(); err != nil {
++			d.err = err
++			return 0, err
++		}
++		return k, io.EOF
++	}
++	if err == io.EOF && d.n > 0 {
++		d.err = errors.New("decoded view: the member is shorter than its trailer says")
++		return 0, d.err
++	}
++	if err != nil && err != io.EOF {
++		d.err = fmt.Errorf("decoded view: %w", err)
++		return 0, d.err
++	}
++	return k, nil
++}
++
++// finish checks that the member ends here, with the trailer's CRC-32, and that nothing follows it.
++func (d *decodedInflate) finish() error {
++	var one [1]byte
++	if k, err := d.zr.Read(one[:]); k != 0 {
++		return errors.New("decoded view: the member is longer than its trailer says")
++	} else if err != io.EOF {
++		return fmt.Errorf("decoded view: %w", err)
++	}
++	if d.sum.Sum32() != d.crc {
++		return errors.New("decoded view: CRC-32 differs from the trailer")
++	}
++	if _, err := d.br.ReadByte(); err != io.EOF {
++		return errors.New("decoded view: the object holds more than one gzip member")
++	}
++	return nil
++}
++
++func (d *decodedInflate) Close() error { return d.src.Close() }
++
++// decodedTarEntry is one row of ?index=tar. Offset is the decoded offset of a regular file's data (-1 otherwise),
++// SHA256 the SHA-256 of that data.
++type decodedTarEntry struct {
++	Name     string `json:"name"`
++	Type     string `json:"type"`
++	Size     int64  `json:"size"`
++	Offset   int64  `json:"offset"`
++	SHA256   string `json:"sha256,omitempty"`
++	Linkname string `json:"linkname,omitempty"`
++	Mode     int64  `json:"mode"`
++}
++
++// countingReader counts what it reads and copies it to skel unless data is set (a file's data is being read).
++type countingReader struct {
++	r    io.Reader
++	n    int64
++	skel io.Writer
++	data bool
++}
++
++func (c *countingReader) Read(p []byte) (int, error) {
++	k, err := c.r.Read(p)
++	c.n += int64(k)
++	if c.skel != nil && !c.data && k > 0 {
++		if _, werr := c.skel.Write(p[:k]); werr != nil {
++			return k, werr
++		}
++	}
++	return k, err
++}
++
++// decodedTarIndex lists the tar of a decoded stream read whole, hashing each regular file's data. skel, when not nil,
++// receives the stream without that data (headers, padding and the end): with the data of each listed file put back at
++// its offset it is the stream again, so a client that holds some files fetches the others and proves the whole by
++// its SHA-256 (an OCI DiffID).
++func decodedTarIndex(r io.Reader, skel io.Writer) ([]decodedTarEntry, error) {
++	cr := &countingReader{r: r, skel: skel}
++	tr := tar.NewReader(cr)
++	var out []decodedTarEntry
++	h256 := sha256.New()
++	for {
++		h, err := tr.Next()
++		if err == io.EOF {
++			_, err = io.Copy(io.Discard, cr) // the zero blocks and anything after the end belong to the stream
++			return out, err
++		}
++		if err != nil {
++			return nil, err
++		}
++		if len(out) == decodedIndexMaxEntries {
++			return nil, fmt.Errorf("more than %d entries", decodedIndexMaxEntries)
++		}
++		e := decodedTarEntry{Name: h.Name, Type: string(rune(h.Typeflag)), Size: h.Size, Offset: -1, Linkname: h.Linkname, Mode: h.Mode}
++		if h.Typeflag == tar.TypeReg && len(h.PAXRecords["GNU.sparse.map"]) == 0 && h.PAXRecords["GNU.sparse.major"] == "" {
++			e.Offset = cr.n
++			h256.Reset()
++			cr.data = true
++			n, err := io.Copy(h256, tr)
++			cr.data = false
++			if err != nil {
++				return nil, err
++			}
++			if n != h.Size || cr.n != e.Offset+n {
++				return nil, fmt.Errorf("entry %q: data is not contiguous", h.Name)
++			}
++			e.SHA256 = hex.EncodeToString(h256.Sum(nil))
++		}
++		out = append(out, e)
++	}
++}
++
++func (srv *Server) handleDecoded(w http.ResponseWriter, r *http.Request) {
++	q := r.URL.Query()
++	bucket, key, version := q.Get("bucket"), q.Get("key"), q.Get("retained-version")
++	if bucket == "" || key == "" {
++		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", "bucket and key query parameters are required")
++		return
++	}
++	var sm *servedManifest
++	var err error
++	if version == "" {
++		_, sm, err = srv.store.headServed(bucket, key)
++	} else {
++		var man manifestV1
++		if _, man, err = srv.store.headReplicaVersion(bucket, key, version); err == nil {
++			sm, err = newServedManifest(man, [32]byte{})
++		}
++	}
++	var v *decodedView
++	if err == nil {
++		v, err = srv.store.decodedOf(sm)
++	}
++	if err == nil && v.size > decodedMaxPlain {
++		err = errDecodedLimit
++	}
++	switch {
++	case err == nil:
++	case errors.Is(err, errNoSuchBucket):
++		writeSyncError(w, http.StatusNotFound, "NoSuchBucket", "the specified bucket does not exist")
++		return
++	case errors.Is(err, errNoSuchKey):
++		writeSyncError(w, http.StatusNotFound, "NoSuchKey", "the specified key does not exist")
++		return
++	case errors.Is(err, errNoSuchVersion):
++		writeSyncError(w, http.StatusNotFound, "NoSuchVersion", "the specified retained version does not exist")
++		return
++	case errors.Is(err, errDecodedNotGzip):
++		writeSyncError(w, http.StatusUnsupportedMediaType, "NotDecodable", err.Error())
++		return
++	case errors.Is(err, errDecodedLimit):
++		writeSyncError(w, http.StatusUnprocessableEntity, "DecodedTooLarge", err.Error())
++		return
++	default:
++		writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
++		return
++	}
++	w.Header().Set("X-Zeros3-Decoded-Form", v.form)
++	w.Header().Set("X-Zeros3-Object-Sha256", sm.man.ObjectSHA256)
++	if v.sha != ([32]byte{}) {
++		w.Header().Set("X-Zeros3-Decoded-Sha256", hex.EncodeToString(v.sha[:]))
++	}
++	if ix := q.Get("index"); ix == "tar" || ix == "skeleton" {
++		rd, err := v.open(r.Context(), byteRange{0, v.size - 1})
++		if err != nil {
++			writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
++			return
++		}
++		defer rd.Close()
++		var skel *bytes.Buffer
++		if ix == "skeleton" {
++			skel = &bytes.Buffer{}
++		}
++		var sk io.Writer
++		if skel != nil {
++			sk = skel
++		}
++		ents, err := decodedTarIndex(rd, sk)
++		if err != nil {
++			writeSyncError(w, http.StatusUnprocessableEntity, "NotTar", "decoded view: "+err.Error())
++			return
++		}
++		if skel != nil {
++			w.Header().Set("Content-Length", strconv.Itoa(skel.Len()))
++			w.WriteHeader(http.StatusOK)
++			w.Write(skel.Bytes())
++			return
++		}
++		writeSyncJSON(w, http.StatusOK, struct {
++			Size    int64             `json:"size"`
++			Entries []decodedTarEntry `json:"entries"`
++		}{v.size, ents})
++		return
++	}
++	if v.size == 0 {
++		w.Header().Set("Content-Length", "0")
++		w.WriteHeader(http.StatusOK)
++		return
++	}
++	rng, partial := byteRange{0, v.size - 1}, false
++	if h := r.Header.Get("Range"); h != "" {
++		parsed, present, satisfiable := parseRangeSpec(h, v.size)
++		if present && !satisfiable {
++			w.Header().Set("Content-Range", fmt.Sprintf("bytes */%d", v.size))
++			writeSyncError(w, http.StatusRequestedRangeNotSatisfiable, "InvalidRange", "the requested range is not satisfiable")
++			return
++		}
++		if present {
++			rng, partial = parsed, true
++		}
++	}
++	rd, err := v.open(r.Context(), rng)
++	if err != nil {
++		writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
++		return
++	}
++	defer rd.Close()
++	br := bufio.NewReaderSize(rd, 64<<10)
++	if _, err := br.Peek(1); err != nil && err != io.EOF { // the first byte, before the status line
++		writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
++		return
++	}
++	w.Header().Set("Content-Length", strconv.FormatInt(rng.end-rng.start+1, 10))
++	status := http.StatusOK
++	if partial {
++		status = http.StatusPartialContent
++		w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", rng.start, rng.end, v.size))
++	}
++	if r.Method == http.MethodHead {
++		w.WriteHeader(status)
++		return
++	}
++	w.WriteHeader(status)
++	if n, err := io.CopyN(w, br, rng.end-rng.start+1); err != nil {
++		log.Printf("zeros3: decoded view of /%s/%s aborted after %d bytes: %v", bucket, key, n, err)
++	}
++}
++
+ // =============================================================================
+ // 17. Lifecycle / main
+ // =============================================================================
+diff --git a/zeros3_f56_test.go b/zeros3_f56_test.go
+new file mode 100644
+index 000000000..215ce2d8c
+--- /dev/null
++++ b/zeros3_f56_test.go
+@@ -0,0 +1,373 @@
++package main
++
++import (
++	"archive/tar"
++	"bytes"
++	"compress/gzip"
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"io"
++	"math/rand/v2"
++	"net/http"
++	"net/http/httptest"
++	"net/url"
++	"strings"
++	"sync"
++	"testing"
++	"time"
++)
++
++// f56Get is one signed request to the decoded view of b/key; rng is a Range header or "".
++func f56Get(t *testing.T, ts *httptest.Server, signer testSigner, method string, q url.Values, rng string) (int, http.Header, []byte, error) {
++	t.Helper()
++	rawPath, rawQuery := zeros3DecodedPath, q.Encode()
++	req, err := http.NewRequest(method, ts.URL+rawPath+"?"+rawQuery, nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	req.Host = strings.TrimPrefix(ts.URL, "http://")
++	signTestRequest(t, req, signer, rawPath, rawQuery, nil, time.Now(), nil)
++	if rng != "" {
++		req.Header.Set("Range", rng)
++	}
++	resp, err := ts.Client().Do(req)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer resp.Body.Close()
++	body, rerr := io.ReadAll(resp.Body)
++	return resp.StatusCode, resp.Header, body, rerr
++}
++
++func f56Serve(t *testing.T, s *Store) (*httptest.Server, testSigner) {
++	srv, signer := newTestServerAndSignerFor(t, s)
++	ts := httptest.NewServer(srv)
++	t.Cleanup(ts.Close)
++	return ts, signer
++}
++
++func f56Q(key string, kv ...string) url.Values {
++	q := url.Values{"bucket": {"b"}, "key": {key}}
++	for i := 0; i+1 < len(kv); i += 2 {
++		q.Set(kv[i], kv[i+1])
++	}
++	return q
++}
++
++// f56Layer is a tar of regular files, a directory, a link and a large file, gzipped at level.
++func f56Layer(t *testing.T, seed uint64, level int) (plain, gz []byte) {
++	r := rand.New(rand.NewPCG(seed, 56))
++	var b bytes.Buffer
++	tw := tar.NewWriter(&b)
++	add := func(h *tar.Header, data []byte) {
++		h.ModTime = time.Unix(1700000000+int64(seed), 0)
++		if err := tw.WriteHeader(h); err != nil {
++			t.Fatal(err)
++		}
++		if _, err := tw.Write(data); err != nil {
++			t.Fatal(err)
++		}
++	}
++	add(&tar.Header{Name: "usr/", Typeflag: tar.TypeDir, Mode: 0o755}, nil)
++	for i := range 40 {
++		d := make([]byte, 1+r.IntN(9000))
++		for j := range d {
++			d[j] = byte('a' + r.IntN(4))
++		}
++		add(&tar.Header{Name: fmt.Sprintf("usr/lib/f%03d.txt", i), Typeflag: tar.TypeReg, Mode: 0o644, Size: int64(len(d))}, d)
++	}
++	add(&tar.Header{Name: "usr/lib/link", Typeflag: tar.TypeSymlink, Linkname: "f001.txt", Mode: 0o777}, nil)
++	big := make([]byte, 3<<20)
++	for i := range big {
++		big[i] = byte(r.IntN(7))
++	}
++	add(&tar.Header{Name: "usr/bin/tool", Typeflag: tar.TypeReg, Mode: 0o755, Size: int64(len(big)), PAXRecords: map[string]string{"user.f56": "x"}}, big)
++	if err := tw.Close(); err != nil {
++		t.Fatal(err)
++	}
++	var z bytes.Buffer
++	zw, err := gzip.NewWriterLevel(&z, level)
++	if err != nil {
++		t.Fatal(err)
++	}
++	zw.Write(b.Bytes())
++	zw.Close()
++	return b.Bytes(), z.Bytes()
++}
++
++// f56Rebuild writes the entries of a tar again with other times, and gzips it at level.
++func f56Rebuild(t *testing.T, plain []byte, level int) (out, gz []byte) {
++	var b bytes.Buffer
++	tw := tar.NewWriter(&b)
++	tr := tar.NewReader(bytes.NewReader(plain))
++	for {
++		h, err := tr.Next()
++		if err == io.EOF {
++			break
++		}
++		mustOK(t, err)
++		h.ModTime = h.ModTime.Add(time.Hour)
++		mustOK(t, tw.WriteHeader(h))
++		_, err = io.Copy(tw, tr)
++		mustOK(t, err)
++	}
++	mustOK(t, tw.Close())
++	var z bytes.Buffer
++	zw, _ := gzip.NewWriterLevel(&z, level)
++	zw.Write(b.Bytes())
++	zw.Close()
++	return b.Bytes(), z.Bytes()
++}
++
++// f56Rebuild2 puts file data back into a skeleton at the index's offsets.
++func f56Rebuild2(skel []byte, ents []decodedTarEntry, data func(decodedTarEntry) []byte) []byte {
++	var out []byte
++	at := 0
++	for _, e := range ents {
++		if e.Offset < 0 {
++			continue
++		}
++		k := int(e.Offset) - len(out)
++		out = append(out, skel[at:at+k]...)
++		at += k
++		out = append(out, data(e)...)
++	}
++	return append(out, skel[at:]...)
++}
++
++// f56Check reads the view of key whole, by ranges and as a tar index, and compares with plain.
++func f56Check(t *testing.T, ts *httptest.Server, signer testSigner, key string, plain []byte, form string) {
++	t.Helper()
++	sum := sha256.Sum256(plain)
++	c, h, got, err := f56Get(t, ts, signer, http.MethodGet, f56Q(key), "")
++	if c != 200 || err != nil || !bytes.Equal(got, plain) {
++		t.Fatalf("%s: whole view %d (%v), %d bytes, equal %v", key, c, err, len(got), bytes.Equal(got, plain))
++	}
++	if f := h.Get("X-Zeros3-Decoded-Form"); f != form {
++		t.Fatalf("%s: form %q, want %q", key, f, form)
++	}
++	if s := h.Get("X-Zeros3-Decoded-Sha256"); form == "body" && s != hex.EncodeToString(sum[:]) || form == "inflate" && s != "" {
++		t.Fatalf("%s: decoded sha header %q", key, s)
++	}
++	r := rand.New(rand.NewPCG(uint64(len(plain)), 7))
++	n := int64(len(plain))
++	for i := range 24 {
++		a := r.Int64N(n)
++		e := min(n-1, a+r.Int64N(200000))
++		if i == 0 {
++			a, e = n-1, n-1
++		}
++		c, h, got, err := f56Get(t, ts, signer, http.MethodGet, f56Q(key), fmt.Sprintf("bytes=%d-%d", a, e))
++		if c != 206 || err != nil || !bytes.Equal(got, plain[a:e+1]) || h.Get("Content-Range") != fmt.Sprintf("bytes %d-%d/%d", a, e, n) {
++			t.Fatalf("%s: range %d-%d: %d %v %q", key, a, e, c, err, h.Get("Content-Range"))
++		}
++	}
++	if c, _, _, _ := f56Get(t, ts, signer, http.MethodGet, f56Q(key), fmt.Sprintf("bytes=%d-", n)); c != http.StatusRequestedRangeNotSatisfiable {
++		t.Fatalf("%s: range past the end: %d", key, c)
++	}
++	c, _, got, err = f56Get(t, ts, signer, http.MethodGet, f56Q(key, "index", "tar"), "")
++	if c != 200 || err != nil {
++		t.Fatalf("%s: index %d %v %s", key, c, err, got)
++	}
++	var idx struct {
++		Size    int64
++		Entries []decodedTarEntry
++	}
++	mustOK(t, json.Unmarshal(got, &idx))
++	tr := tar.NewReader(bytes.NewReader(plain))
++	for i := 0; ; i++ {
++		hd, err := tr.Next()
++		if err == io.EOF {
++			if i != len(idx.Entries) {
++				t.Fatalf("%s: index has %d entries, tar %d", key, len(idx.Entries), i)
++			}
++			break
++		}
++		mustOK(t, err)
++		e := idx.Entries[i]
++		if e.Name != hd.Name || e.Size != hd.Size || e.Linkname != hd.Linkname || (hd.Typeflag == tar.TypeReg) != (e.Offset >= 0) {
++			t.Fatalf("%s: entry %d %+v vs %s %d", key, i, e, hd.Name, hd.Size)
++		}
++		if e.Offset >= 0 {
++			data, _ := io.ReadAll(tr)
++			ds := sha256.Sum256(data)
++			if !bytes.Equal(plain[e.Offset:e.Offset+e.Size], data) || e.SHA256 != hex.EncodeToString(ds[:]) {
++				t.Fatalf("%s: entry %s offset %d does not hold its data, or its digest differs", key, e.Name, e.Offset)
++			}
++		}
++	}
++	if idx.Size != n {
++		t.Fatalf("%s: index size %d", key, idx.Size)
++	}
++	// the skeleton with every file's data put back is the stream
++	c, _, skel, err := f56Get(t, ts, signer, http.MethodGet, f56Q(key, "index", "skeleton"), "")
++	if c != 200 || err != nil {
++		t.Fatalf("%s: skeleton %d %v", key, c, err)
++	}
++	if got := f56Rebuild2(skel, idx.Entries, func(e decodedTarEntry) []byte { return plain[e.Offset : e.Offset+e.Size] }); !bytes.Equal(got, plain) {
++		t.Fatalf("%s: skeleton and files rebuild %d bytes, not the stream", key, len(got))
++	}
++}
++
++// TestF56DecodedViews: views of gzip layers served by decoding (any store) and from canonical bodies (after the B8
++// optimizer), whole, by ranges and as tar indexes, equal to the plaintext; versions; what is refused.
++func TestF56DecodedViews(t *testing.T) {
++	l := newAuthLab(t)
++	p1, g1 := f56Layer(t, 1, 6)
++	p2, g2 := f56Layer(t, 2, 9)
++	l.put("rel/v1/layer.tar.gz", g1)
++	l.put("rel/v2/layer.tar.gz", g2)
++	l.put("rel/v1/raw.tar", p1)
++	l.put("rel/v1/not-gzip", bytes.Repeat([]byte("plain"), 5000))
++	l.put("rel/v1/tiny", []byte{0x1f, 0x8b, 8})
++	delete(l.want, "rel/v1/tiny") // the lab's own range checks assume objects of 1000 bytes and more
++	ts, signer := f56Serve(t, l.s)
++	f56Check(t, ts, signer, "rel/v1/layer.tar.gz", p1, "inflate")
++	f56Check(t, ts, signer, "rel/v2/layer.tar.gz", p2, "inflate")
++	for key, want := range map[string]int{"rel/v1/not-gzip": 415, "rel/v1/tiny": 415, "rel/v1/raw.tar": 415, "rel/none": 404} {
++		if c, _, b, _ := f56Get(t, ts, signer, http.MethodGet, f56Q(key), ""); c != want {
++			t.Fatalf("%s: %d %s, want %d", key, c, b, want)
++		}
++	}
++	if c, _, b, _ := f56Get(t, ts, signer, http.MethodGet, url.Values{"bucket": {"b"}}, ""); c != 400 {
++		t.Fatalf("no key: %d %s", c, b)
++	}
++	// a retained version answers for its own bytes
++	l.put("rel/v1/layer.tar.gz", g2)
++	vers, _, err := l.s.ListVersions("b", "rel/v1/layer.tar.gz")
++	mustOK(t, err)
++	if len(vers) != 1 {
++		t.Fatalf("retained versions: %d", len(vers))
++	}
++	old := vers[0].versionID
++	if c, _, got, _ := f56Get(t, ts, signer, http.MethodGet, f56Q("rel/v1/layer.tar.gz", "retained-version", old), ""); c != 200 || !bytes.Equal(got, p1) {
++		t.Fatalf("retained version view: %d", c)
++	}
++	f56Check(t, ts, signer, "rel/v1/layer.tar.gz", p2, "inflate")
++	l.put("rel/v1/layer.tar.gz", g1)
++	// a rebuilt layer: the same files, other times, another level
++	p3, g3 := f56Rebuild(t, p1, 9)
++	l.put("rel/v3/layer.tar.gz", g3)
++	l.reclaim()
++	rep := b8Optimize(t, l, OptimizePolicy{})
++	if rep.Canon == nil || rep.Failed != 0 {
++		t.Fatalf("canonical pass: %+v", rep.Canon)
++	}
++	l.exact("canonical")
++	ts, signer = f56Serve(t, l.s) // reclaim reopened the store
++	forms := b8Forms(t, l)
++	bodies := 0
++	for k, p := range map[string][]byte{"rel/v1/layer.tar.gz": p1, "rel/v2/layer.tar.gz": p2, "rel/v3/layer.tar.gz": p3} {
++		form := "inflate"
++		if r := forms[k]; r != nil && r.Form == authFormRep && len(r.Bases) == 1 {
++			form, bodies = "body", bodies+1
++		}
++		f56Check(t, ts, signer, k, p, form)
++	}
++	if bodies < 2 {
++		t.Fatalf("%d canonical layers: the test would not exercise bodies (%+v)", bodies, rep.Changes)
++	}
++	l.reclaim()
++	ts2, signer2 := f56Serve(t, l.s)
++	f56Check(t, ts2, signer2, "rel/v3/layer.tar.gz", p3, "body")
++	if c, h, _, _ := f56Get(t, ts2, signer2, http.MethodHead, f56Q("rel/v3/layer.tar.gz"), ""); c != 200 || h.Get("Content-Length") != fmt.Sprint(len(p3)) {
++		t.Fatalf("HEAD %d %q", c, h.Get("Content-Length"))
++	}
++	l.verifyOK("decoded views")
++}
++
++// TestF56DecodedRefusesBadStreams: a gzip object whose member is damaged, longer or shorter than its trailer, or
++// followed by another member is cut short of its length (or refused before the first byte); the view never
++// answers complete with other bytes.
++func TestF56DecodedRefusesBadStreams(t *testing.T) {
++	l := newAuthLab(t)
++	plain, gz := f56Layer(t, 3, 6)
++	two := append(append([]byte(nil), gz...), gz...)
++	crc := append([]byte(nil), gz...)
++	crc[len(crc)-6] ^= 1
++	isize := append([]byte(nil), gz...)
++	isize[len(isize)-3] ^= 1
++	flip := append([]byte(nil), gz...)
++	flip[len(flip)/2] ^= 0x40
++	cut := gz[:len(gz)-100]
++	for k, v := range map[string][]byte{"two": two, "crc": crc, "isize": isize, "flip": flip, "cut": cut} {
++		l.put(k, v)
++	}
++	ts, signer := f56Serve(t, l.s)
++	for _, k := range []string{"two", "crc", "isize", "flip", "cut"} {
++		c, h, got, rerr := f56Get(t, ts, signer, http.MethodGet, f56Q(k), "")
++		complete := c == 200 && rerr == nil && h.Get("Content-Length") == fmt.Sprint(len(got))
++		if complete {
++			t.Fatalf("%s: answered complete (%d bytes, equal to the plaintext %v)", k, len(got), bytes.Equal(got, plain))
++		}
++	}
++	// a range that ends before the damage is still served by decoding up to it
++	c, _, got, err := f56Get(t, ts, signer, http.MethodGet, f56Q("crc"), "bytes=0-99")
++	if c != 206 || err != nil || !bytes.Equal(got, plain[:100]) {
++		t.Fatalf("prefix of a stream with a bad CRC: %d %v", c, err)
++	}
++}
++
++// TestF56DecodedConcurrent: views read while the canonical optimizer and online maintenance publish and reclaim stay
++// exact (run with -race for the shared readers).
++func TestF56DecodedConcurrent(t *testing.T) {
++	l := newAuthLab(t)
++	var plains [][]byte
++	for i := range 3 {
++		p, g := f56Layer(t, uint64(10+i), 6)
++		l.put(fmt.Sprintf("r/v%d/layer.tar.gz", i), g)
++		plains = append(plains, p)
++	}
++	p, g := f56Rebuild(t, plains[0], 9)
++	l.put("r/v3/layer.tar.gz", g)
++	plains = append(plains, p)
++	l.reclaim()
++	l.close()
++	l.s = b4OpenMaint(t, l.dir)
++	ts, signer := f56Serve(t, l.s)
++	var wg sync.WaitGroup
++	stop := make(chan struct{})
++	errs := make(chan error, 8)
++	for w := range 4 {
++		wg.Add(1)
++		go func(w int) {
++			defer wg.Done()
++			r := rand.New(rand.NewPCG(uint64(w), 3))
++			for {
++				select {
++				case <-stop:
++					return
++				default:
++				}
++				i := r.IntN(len(plains))
++				p := plains[i]
++				a := r.Int64N(int64(len(p)))
++				e := min(int64(len(p))-1, a+r.Int64N(100000))
++				c, _, got, err := f56Get(t, ts, signer, http.MethodGet, f56Q(fmt.Sprintf("r/v%d/layer.tar.gz", i)), fmt.Sprintf("bytes=%d-%d", a, e))
++				if c != 206 || err != nil || !bytes.Equal(got, p[a:e+1]) {
++					errs <- fmt.Errorf("v%d %d-%d: %d %v", i, a, e, c, err)
++					return
++				}
++			}
++		}(w)
++	}
++	b8Optimize(t, l, OptimizePolicy{})
++	for range 3 { // online maintenance retires what the optimizer replaced while views read
++		_, err := l.s.maintainOnline(context.Background(), b4Opts())
++		mustOK(t, err)
++		time.Sleep(20 * time.Millisecond)
++	}
++	close(stop)
++	wg.Wait()
++	close(errs)
++	for err := range errs {
++		t.Fatal(err)
++	}
++	if f := b8Forms(t, l)["r/v3/layer.tar.gz"]; f == nil || f.Form != authFormRep {
++		t.Fatalf("the rebuilt layer is not canonical: %+v", f)
++	}
++	f56Check(t, ts, signer, "r/v3/layer.tar.gz", plains[3], "body")
++}
+-- 
+2.43.0
+

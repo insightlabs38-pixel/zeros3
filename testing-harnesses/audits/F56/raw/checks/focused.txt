@@ -1,0 +1,51 @@
+# HEAD 08fd9ff25 2026-12-24T18:06:41Z go version go1.27.5 linux/amd64
+vet rc 0
+ok  	zeros3	414.335s
+# neighbours
+--- PASS: TestB8CanonicalCrossFormat (8.14s)
+--- PASS: TestB8OnlineMaintenance (3.94s)
+--- PASS: TestB8ConcurrentReads (2.65s)
+--- PASS: TestDF107ZipSeekExact (7.08s)
+--- PASS: TestDF107ZipSeekIntegrity (0.44s)
+--- PASS: TestDF107RestartHeaders (0.29s)
+--- PASS: TestDF107ZipSeekFeature (7.22s)
+--- PASS: TestDF107ZipConcurrentFirstTouch (0.41s)
+--- PASS: TestDF107ZipDeclaredSizeHint (0.36s)
+--- PASS: TestDF163GroupLifecycle (0.34s)
+--- PASS: TestDF163ComposeDifferential (1.92s)
+--- PASS: TestDF163ComposeRequests (0.13s)
+--- PASS: TestDF163ComposeTar (0.15s)
+--- PASS: TestDF163ComposeUnderChange (0.41s)
+--- PASS: TestDF163Transfer (1.64s)
+--- PASS: TestDF163TransferRefusals (0.21s)
+--- PASS: TestDF163CompressedStream (0.55s)
+--- PASS: TestDF45ProducerIdentity (5.07s)
+--- PASS: TestF56DecodedViews (9.19s)
+--- PASS: TestF56DecodedRefusesBadStreams (0.25s)
+--- PASS: TestF56DecodedConcurrent (14.26s)
+--- PASS: TestF56SeekRanges (1.77s)
+--- PASS: TestF56IndexLeavesPoints (1.03s)
+PASS
+ok  	zeros3	67.458s
+# 0001 alone
+--- PASS: TestDF45ProducerIdentity (4.97s)
+--- PASS: TestF56DecodedViews (8.83s)
+--- PASS: TestF56DecodedRefusesBadStreams (0.26s)
+--- PASS: TestF56DecodedConcurrent (14.00s)
+ok  	zeros3	28.075s
+CHKDONE
+=== RUN   FuzzF56Inflate
+=== RUN   FuzzF56Inflate/seed#0
+=== RUN   FuzzF56Inflate/seed#1
+=== RUN   FuzzF56Inflate/seed#2
+=== RUN   FuzzF56Inflate/seed#3
+--- PASS: FuzzF56Inflate (0.01s)
+ok  	zeros3	0.012s
+# notes
+TestB8Canon/BodyRead/Reads/Concurrent are behind build tags b8bench etc. and were not run (tag-free B8 neighbours ran).
+FuzzF56Inflate was also fuzzed 60 s and 90 s (47,648 execs) on 0002 before the producer-digest regeneration
+(same code but the generated constant): PASS. toc_check PASS on both commits (Source map 81, Test map 40 entries).
+Patches replayed with git am on d1a28c22c to tree 15929bef2 = f56-cand3 08fd9ff25; on research/next 11517b73b the
+0001 source-map hunk does not apply.
+Measured binary zeros3-cand was built from c2087ec70, which differs from 08fd9ff25 only in the generated
+rgProducerSource constant (stale there, so that binary used executable producer identity); reads only.

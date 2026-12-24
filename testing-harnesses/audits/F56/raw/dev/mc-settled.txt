@@ -1,0 +1,7 @@
+# offline settled pass on a copy of the pin store, 2026-12-24T16:56:02Z, bin 72fc3746ab76
+before 209575055
+gc -apply rc 0 wall 0.02 s cpu 0.03 s maxrss 21188 KB
+repack -apply -max-live-percent 100 rc 0 wall 0.04 s cpu 0.05 s maxrss 27924 KB
+gc -apply rc 0 wall 0.02 s cpu 0.02 s maxrss 20360 KB
+after 209574667
+result           OK

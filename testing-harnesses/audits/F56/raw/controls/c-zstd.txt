@@ -1,0 +1,13 @@
+# c-zstd 2026-12-24T18:00:55Z bin 3d793a4e8d9d layer sha256:85be780d74573d4ab859afe80d492f3c35614ce540cbad3047f60966f54063ef DiffID sha256:ae48f7f10a5197c69ea03b00cd528cad6a87305d99154df0b04efab04abe7d74
+tar sha256:ae48f7f10a5197c69ea03b00cd528cad6a87305d99154df0b04efab04abe7d74 bytes 78484992
+zstd bytes 23359895 sha256 71f08b6b90f9196097592aa71ea2b1d0fa7922c49649ae57d00a004dee17b639 (gzip 33056322)
+status 200
+put zst status 200
+put gz status 200
+decoded zst status 415 body {"code":"NotDecodable","message":"decoded view: the object is not gzip"}
+decoded zst&index=tar status 415 body {"code":"NotDecodable","message":"decoded view: the object is not gzip"}
+decoded zst&index=skeleton status 415 body {"code":"NotDecodable","message":"decoded view: the object is not gzip"}
+get zst status 200 same_bytes=yes
+get gz status 200 same_bytes=yes
+decoded gz status 200 sha256:ae48f7f10a5197c69ea03b00cd528cad6a87305d99154df0b04efab04abe7d74 diffid_match=yes
+result           OK

@@ -1,0 +1,1068 @@
+From 08fd9ff257426f426ab7debb0ab284f6122b1c70 Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Thu, 24 Dec 2026 16:15:13 +0000
+Subject: [PATCH 2/2] Read decoded views of gzip objects without decoding again
+
+A decoded range that starts 4 MiB or more into a gzip object kept as
+chunks decodes the member once, noting every ~1 MiB at a block start the
+bit offset and the 32 KiB before it; later ranges start from the last
+point before them. A tar index leaves the points too and is kept with
+its skeleton, served gzip-compressed to clients that accept it. Both
+live in bounded caches keyed by the object's SHA-256; nothing is stored.
+---
+ zeros3.go          | 750 +++++++++++++++++++++++++++++++++++++++++++--
+ zeros3_f56_test.go | 225 ++++++++++++++
+ 2 files changed, 946 insertions(+), 29 deletions(-)
+
+diff --git a/zeros3.go b/zeros3.go
+index fa1087f5c..4d3ee2820 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -179,8 +179,8 @@ import (
+ //   196788    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+ //   199273    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+ //   200809    Decoded views of compressed objects: the plaintext and its tar index, by range (F56)
+-//   201256    CLI dispatch, HTTP server/startup, and main
+-//   221956    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   201948    CLI dispatch, HTTP server/startup, and main
++//   222648    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -145237,7 +145237,7 @@ var rgProducerSums = map[byte]string{
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "7f40a6e37f2d77c0f5a7ec719304d67d0bee02cd168e8ecaaa1db9a482c87383"
++const rgProducerSource = "e5dea52d301a715b68ff07268b6d250f4f685eac3a023bab707d0f955578891c"
+ 
+ // END rgProducerSource
+ 
+@@ -200851,6 +200851,8 @@ type decodedView struct {
+ 	size int64
+ 	sha  [32]byte // zero when unknown (form "inflate")
+ 	open func(ctx context.Context, rng byteRange) (io.ReadCloser, error)
++	// whole, when set, reads the view whole and leaves seek points of the object as it goes (0002)
++	whole func() io.ReadCloser
+ }
+ 
+ // decodedOf resolves the decoded view of one object version.
+@@ -200891,8 +200893,50 @@ func (s *Store) decodedOf(sm *servedManifest) (*decodedView, error) {
+ 	size := int64(binary.LittleEndian.Uint32(tail[4:]))
+ 	crc := binary.LittleEndian.Uint32(tail[:4])
+ 	v := &decodedView{form: "inflate", size: size}
++	from := func(off int64) (io.ReadCloser, error) {
++		return &objectStream{rd: s.openServedReader(sm, byteRange{off, man.TotalLength - 1})}, nil
++	}
++	osha, err := decodeHexSHA256(man.ObjectSHA256)
++	if err != nil {
++		return nil, err
++	}
++	v.whole = func() io.ReadCloser {
++		pr, pw := io.Pipe()
++		go func() {
++			rd, _ := from(0)
++			defer rd.Close()
++			p, err := dvSeekBuild(rd, man.TotalLength, pw)
++			if err == nil && p.size == size {
++				dvSeeks.put(osha, p)
++			}
++			pw.CloseWithError(err)
++		}()
++		return pr
++	}
+ 	v.open = func(ctx context.Context, rng byteRange) (io.ReadCloser, error) {
+-		rd := &objectStream{rd: s.openServedReader(sm, byteRange{0, man.TotalLength - 1})}
++		if rng.start >= dvSeekMinRange { // 0002: decode from the last seek point before the range
++			sha, err := decodeHexSHA256(man.ObjectSHA256)
++			if err != nil {
++				return nil, err
++			}
++			p, err := dvSeeks.points(sha, func() (*dvPoints, error) {
++				rd, _ := from(0)
++				defer rd.Close()
++				return dvSeekBuild(rd, man.TotalLength, nil)
++			})
++			if err != nil {
++				return nil, err
++			}
++			if p.size != size {
++				return nil, errors.New("decoded view: the member does not match its trailer")
++			}
++			pr, pw := io.Pipe()
++			go func() {
++				pw.CloseWithError(dvSeekRange(p, rng.start, rng.end-rng.start+1, from, pw))
++			}()
++			return pr, nil
++		}
++		rd, _ := from(0)
+ 		return &decodedInflate{src: rd, want: size, crc: crc, off: rng.start, n: rng.end - rng.start + 1}, nil
+ 	}
+ 	return v, nil
+@@ -201177,35 +201221,51 @@ func (srv *Server) handleDecoded(w http.ResponseWriter, r *http.Request) {
+ 		w.Header().Set("X-Zeros3-Decoded-Sha256", hex.EncodeToString(v.sha[:]))
+ 	}
+ 	if ix := q.Get("index"); ix == "tar" || ix == "skeleton" {
+-		rd, err := v.open(r.Context(), byteRange{0, v.size - 1})
+-		if err != nil {
+-			writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
+-			return
++		osha, _ := decodeHexSHA256(sm.man.ObjectSHA256)
++		e := dvIndexes.get(osha)
++		if e == nil { // 0002: one pass makes both answers, kept for the next request (and seek points on the way)
++			var rd io.ReadCloser
++			if v.whole != nil {
++				rd = v.whole()
++			} else if rd, err = v.open(r.Context(), byteRange{0, v.size - 1}); err != nil {
++				writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
++				return
++			}
++			var skel bytes.Buffer
++			ents, err := decodedTarIndex(rd, &skel)
++			rd.Close()
++			if err != nil {
++				writeSyncError(w, http.StatusUnprocessableEntity, "NotTar", "decoded view: "+err.Error())
++				return
++			}
++			js, err := json.Marshal(struct {
++				Size    int64             `json:"size"`
++				Entries []decodedTarEntry `json:"entries"`
++			}{v.size, ents})
++			if err != nil {
++				writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
++				return
++			}
++			e = &dvIndexEntry{sha: osha, json: js, skel: skel.Bytes()}
++			dvIndexes.put(e)
+ 		}
+-		defer rd.Close()
+-		var skel *bytes.Buffer
++		body := e.json
+ 		if ix == "skeleton" {
+-			skel = &bytes.Buffer{}
+-		}
+-		var sk io.Writer
+-		if skel != nil {
+-			sk = skel
+-		}
+-		ents, err := decodedTarIndex(rd, sk)
+-		if err != nil {
+-			writeSyncError(w, http.StatusUnprocessableEntity, "NotTar", "decoded view: "+err.Error())
+-			return
++			body = e.skel
++		} else {
++			w.Header().Set("Content-Type", "application/json")
+ 		}
+-		if skel != nil {
+-			w.Header().Set("Content-Length", strconv.Itoa(skel.Len()))
+-			w.WriteHeader(http.StatusOK)
+-			w.Write(skel.Bytes())
+-			return
++		if strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") { // headers and padding compress well: the skeleton by 10-50x
++			w.Header().Set("Content-Encoding", "gzip")
++			w.Header().Set("Vary", "Accept-Encoding")
++			if body = e.gz(ix == "skeleton"); body == nil {
++				writeSyncError(w, http.StatusInternalServerError, "InternalError", "decoded view: index compression failed")
++				return
++			}
+ 		}
+-		writeSyncJSON(w, http.StatusOK, struct {
+-			Size    int64             `json:"size"`
+-			Entries []decodedTarEntry `json:"entries"`
+-		}{v.size, ents})
++		w.Header().Set("Content-Length", strconv.Itoa(len(body)))
++		w.WriteHeader(http.StatusOK)
++		w.Write(body)
+ 		return
+ 	}
+ 	if v.size == 0 {
+@@ -201252,6 +201312,638 @@ func (srv *Server) handleDecoded(w http.ResponseWriter, r *http.Request) {
+ 	}
+ }
+ 
++// ---- seek points (F56 0002)
++//
++// A decoded range of an object that is not kept over its plaintext used to decode from the start. The first such range
++// decodes the whole member once with dvInflater, which notes at block starts, about every dvSeekSpacing decoded
++// bytes, the bit offset, the decoded offset and the 32 KiB that precede it (zran's checkpoints, also what SOCI keeps
++// beside an image). Later ranges start at the last point before them; a tar index of the object leaves its points
++// too, and is kept with its skeleton (dvIndexes). The points are derived and disposable: they
++// live in a bounded cache keyed by the object's SHA-256 and are made again after a restart. A point is used only
++// for an object of the same digest, and a range decoded from it is checked by nothing more than any other range of a
++// representation: its source bytes are verified chunks, and the decoder refuses what DEFLATE does not allow.
++
++const (
++	dvSeekSpacing  = 1 << 20  // decoded bytes between seek points
++	dvSeekMinRange = 4 << 20  // a range that starts this far in builds the points
++	dvSeekCacheMax = 64 << 20 // bytes of windows kept for all objects
++	dvWindow       = 32 << 10
++)
++
++var errDVInflate = errors.New("decoded view: invalid DEFLATE stream")
++
++type dvPoint struct {
++	bit int64  // bit offset in the object of the block's first bit
++	out int64  // decoded offset of the block's first byte
++	win []byte // the decoded bytes before out (at most 32 KiB)
++}
++
++type dvPoints struct {
++	pts  []dvPoint
++	size int64
++	cost int64
++}
++
++// dvSeekCache holds the points of recently read objects, least recently used out first.
++type dvSeekCache struct {
++	mu    sync.Mutex
++	m     map[[32]byte]*list.Element
++	lru   list.List // of *dvSeekEntry
++	bytes int64
++	build map[[32]byte]chan struct{}
++}
++
++type dvSeekEntry struct {
++	sha [32]byte
++	p   *dvPoints
++}
++
++var dvSeeks = &dvSeekCache{m: map[[32]byte]*list.Element{}, build: map[[32]byte]chan struct{}{}}
++
++// dvIndexes keeps the tar index (JSON) and skeleton of recently indexed objects, keyed by the object's SHA-256: a
++// client asks for both, then for ranges, and each would otherwise decode the object again. Bounded and disposable.
++// A request that accepts gzip gets them compressed (Content-Encoding: gzip), each compressed once.
++type dvIndexCache struct {
++	mu    sync.Mutex
++	m     map[[32]byte]*list.Element
++	lru   list.List // of *dvIndexEntry
++	bytes int64
++}
++
++type dvIndexEntry struct {
++	sha        [32]byte
++	json, skel []byte
++
++	once         [2]sync.Once
++	gzJSON, gzSk []byte // gzip -6 of each, made on the first request that accepts it
++}
++
++// gz returns the gzip of the skeleton (sk) or of the JSON index, once per entry.
++func (e *dvIndexEntry) gz(sk bool) []byte {
++	i, src, dst := 0, e.json, &e.gzJSON
++	if sk {
++		i, src, dst = 1, e.skel, &e.gzSk
++	}
++	e.once[i].Do(func() {
++		var b bytes.Buffer
++		zw, _ := gzip.NewWriterLevel(&b, gzip.DefaultCompression)
++		if _, err := zw.Write(src); err == nil && zw.Close() == nil {
++			*dst = b.Bytes()
++		}
++	})
++	return *dst
++}
++
++const dvIndexCacheMax = 64 << 20
++
++var dvIndexes = &dvIndexCache{m: map[[32]byte]*list.Element{}}
++
++func (c *dvIndexCache) get(sha [32]byte) *dvIndexEntry {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	if e := c.m[sha]; e != nil {
++		c.lru.MoveToFront(e)
++		return e.Value.(*dvIndexEntry)
++	}
++	return nil
++}
++
++func (c *dvIndexCache) put(x *dvIndexEntry) {
++	n := 2 * int64(len(x.json)+len(x.skel)) // and room for their compressed copies
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	if n > dvIndexCacheMax/4 || c.m[x.sha] != nil {
++		return
++	}
++	c.m[x.sha] = c.lru.PushFront(x)
++	c.bytes += n
++	for c.bytes > dvIndexCacheMax {
++		e := c.lru.Back()
++		y := e.Value.(*dvIndexEntry)
++		c.lru.Remove(e)
++		delete(c.m, y.sha)
++		c.bytes -= 2 * int64(len(y.json)+len(y.skel))
++	}
++}
++
++func (c *dvSeekCache) get(sha [32]byte) *dvPoints {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	if e := c.m[sha]; e != nil {
++		c.lru.MoveToFront(e)
++		return e.Value.(*dvSeekEntry).p
++	}
++	return nil
++}
++
++func (c *dvSeekCache) put(sha [32]byte, p *dvPoints) {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	if p.cost > dvSeekCacheMax/2 || c.m[sha] != nil {
++		return
++	}
++	c.m[sha] = c.lru.PushFront(&dvSeekEntry{sha, p})
++	c.bytes += p.cost
++	for c.bytes > dvSeekCacheMax {
++		e := c.lru.Back()
++		x := e.Value.(*dvSeekEntry)
++		c.lru.Remove(e)
++		delete(c.m, x.sha)
++		c.bytes -= x.p.cost
++	}
++}
++
++// points returns the seek points of an object, building them once (concurrent callers wait for one build).
++func (c *dvSeekCache) points(sha [32]byte, build func() (*dvPoints, error)) (*dvPoints, error) {
++	for {
++		if p := c.get(sha); p != nil {
++			return p, nil
++		}
++		c.mu.Lock()
++		if ch := c.build[sha]; ch != nil {
++			c.mu.Unlock()
++			<-ch
++			continue
++		}
++		ch := make(chan struct{})
++		c.build[sha] = ch
++		c.mu.Unlock()
++		p, err := build()
++		if err == nil {
++			c.put(sha, p) // a set too large to keep is used once
++		}
++		c.mu.Lock()
++		delete(c.build, sha)
++		c.mu.Unlock()
++		close(ch)
++		return p, err
++	}
++}
++
++// dvGzipHeaderLen is the length of the gzip header at the start of r's bytes (RFC 1952).
++func dvGzipHeaderLen(r *bufio.Reader) (int64, error) {
++	var h [10]byte
++	if _, err := io.ReadFull(r, h[:]); err != nil || h[0] != 0x1f || h[1] != 0x8b || h[2] != 8 || h[3]&0xe0 != 0 {
++		return 0, errDecodedNotGzip
++	}
++	n, flg := int64(10), h[3]
++	if flg&4 != 0 { // FEXTRA
++		var x [2]byte
++		if _, err := io.ReadFull(r, x[:]); err != nil {
++			return 0, errDVInflate
++		}
++		k := int64(binary.LittleEndian.Uint16(x[:]))
++		if _, err := r.Discard(int(k)); err != nil {
++			return 0, errDVInflate
++		}
++		n += 2 + k
++	}
++	for _, f := range []byte{8, 16} { // FNAME, FCOMMENT: zero-terminated
++		if flg&f != 0 {
++			s, err := r.ReadSlice(0)
++			for err == bufio.ErrBufferFull {
++				n += int64(len(s))
++				s, err = r.ReadSlice(0)
++			}
++			if err != nil {
++				return 0, errDVInflate
++			}
++			n += int64(len(s))
++		}
++	}
++	if flg&2 != 0 { // FHCRC
++		if _, err := r.Discard(2); err != nil {
++			return 0, errDVInflate
++		}
++		n += 2
++	}
++	return n, nil
++}
++
++// dvInflater decodes a raw DEFLATE stream read from r, starting at a block boundary bit offset (bit counts from the
++// start of r's first byte) with the decoded bytes before it in win. It writes decoded bytes to out and calls mark at
++// every block start with the bit offset and the decoded offset relative to the start.
++type dvInflater struct {
++	r     *bufio.Reader
++	buf   uint64
++	nb    uint
++	bits  int64 // bits consumed
++	hist  []byte
++	h     int // bytes of hist that are decoded output not yet written
++	out   func([]byte) error
++	total int64
++	mark  func(bit, out int64, win []byte)
++	lit   dvHuff
++	dist  dvHuff
++}
++
++type dvHuff struct {
++	t   []uint16 // sym<<4 | len, indexed by the next maxl bits (bit-reversed codes)
++	max uint
++}
++
++func (d *dvInflater) need(n uint) error {
++	for d.nb < n {
++		b, err := d.r.ReadByte()
++		if err != nil {
++			return errDVInflate
++		}
++		d.buf |= uint64(b) << d.nb
++		d.nb += 8
++	}
++	return nil
++}
++
++func (d *dvInflater) take(n uint) (uint64, error) {
++	if err := d.need(n); err != nil {
++		return 0, err
++	}
++	v := d.buf & (1<<n - 1)
++	d.buf >>= n
++	d.nb -= n
++	d.bits += int64(n)
++	return v, nil
++}
++
++// build makes a decoding table from code lengths; ok is false for an over-subscribed set (an incomplete one is
++// allowed, as zlib allows it; a symbol without a code is an error when met).
++func (h *dvHuff) build(lens []uint8) bool {
++	var count [16]int
++	h.max = 0
++	for _, l := range lens {
++		count[l]++
++		if uint(l) > h.max {
++			h.max = uint(l)
++		}
++	}
++	count[0] = 0
++	left := 1
++	for l := 1; l < 16; l++ {
++		left = left<<1 - count[l]
++		if left < 0 {
++			return false
++		}
++	}
++	if h.max == 0 {
++		h.max = 1
++	}
++	size := 1 << h.max
++	if cap(h.t) < size {
++		h.t = make([]uint16, size)
++	}
++	h.t = h.t[:size]
++	clear(h.t)
++	var next [16]int
++	code := 0
++	for l := 1; l < 16; l++ {
++		code = (code + count[l-1]) << 1
++		next[l] = code
++	}
++	for sym, l := range lens {
++		if l == 0 {
++			continue
++		}
++		c := next[l]
++		next[l]++
++		r := 0
++		for i := 0; i < int(l); i++ { // reverse: DEFLATE sends codes most significant bit first
++			r = r<<1 | c>>i&1
++		}
++		for j := r; j < size; j += 1 << l {
++			h.t[j] = uint16(sym)<<4 | uint16(l)
++		}
++	}
++	return true
++}
++
++func (d *dvInflater) sym(h *dvHuff) (int, error) {
++	if d.nb < h.max {
++		d.need(h.max) // a short read is fine when the code is shorter than max
++	}
++	e := h.t[d.buf&(1<<h.max-1)]
++	l := uint(e & 15)
++	if l == 0 || l > d.nb {
++		return 0, errDVInflate
++	}
++	d.buf >>= l
++	d.nb -= l
++	d.bits += int64(l)
++	return int(e >> 4), nil
++}
++
++// flush writes the pending output and keeps the last 32 KiB as history.
++func (d *dvInflater) flush() error {
++	n := len(d.hist)
++	if err := d.out(d.hist[n-d.h:]); err != nil {
++		return err
++	}
++	d.total += int64(d.h)
++	keep := min(n, dvWindow)
++	copy(d.hist, d.hist[n-keep:])
++	d.hist = d.hist[:keep]
++	d.h = 0
++	return nil
++}
++
++var dvLenBase = [29]uint16{3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258}
++var dvLenExtra = [29]uint8{0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0}
++var dvDistBase = [30]uint32{1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577}
++var dvDistExtra = [30]uint8{0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13}
++var dvCLOrder = [19]uint8{16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15}
++
++// run decodes blocks until the final one, or until stop reports true at a block start.
++func (d *dvInflater) run(stop func() bool) error {
++	for {
++		if d.mark != nil {
++			d.mark(d.bits, d.total+int64(d.h), d.hist)
++		}
++		if stop != nil && stop() {
++			return nil
++		}
++		hdr, err := d.take(3)
++		if err != nil {
++			return err
++		}
++		switch hdr >> 1 {
++		case 0:
++			d.take(d.nb & 7) // to the byte boundary
++			v, err := d.take(32)
++			if err != nil {
++				return err
++			}
++			n := int(v & 0xffff)
++			if uint16(n) != ^uint16(v>>16) {
++				return errDVInflate
++			}
++			for range n {
++				c, err := d.take(8)
++				if err != nil {
++					return err
++				}
++				if err := d.emitN(byte(c)); err != nil {
++					return err
++				}
++			}
++		case 1:
++			var lens [288 + 32]uint8
++			for i := range 288 {
++				lens[i] = [4]uint8{8, 9, 7, 8}[min(3, i/144+i/256+i/280)]
++			}
++			for i := 288; i < 320; i++ {
++				lens[i] = 5
++			}
++			d.lit.build(lens[:288])
++			d.dist.build(lens[288:])
++			if err := d.codes(); err != nil {
++				return err
++			}
++		case 2:
++			if err := d.dynamic(); err != nil {
++				return err
++			}
++			if err := d.codes(); err != nil {
++				return err
++			}
++		default:
++			return errDVInflate
++		}
++		if hdr&1 == 1 {
++			return nil
++		}
++	}
++}
++
++func (d *dvInflater) emitN(b byte) error {
++	if len(d.hist) == cap(d.hist) {
++		if err := d.flush(); err != nil {
++			return err
++		}
++	}
++	d.hist = append(d.hist, b)
++	d.h++
++	return nil
++}
++
++func (d *dvInflater) dynamic() error {
++	v, err := d.take(14)
++	if err != nil {
++		return err
++	}
++	nlit, ndist, ncl := int(v&31)+257, int(v>>5&31)+1, int(v>>10)+4
++	if nlit > 286 || ndist > 30 {
++		return errDVInflate
++	}
++	var cl [19]uint8
++	for i := range ncl {
++		x, err := d.take(3)
++		if err != nil {
++			return err
++		}
++		cl[dvCLOrder[i]] = uint8(x)
++	}
++	var clh dvHuff
++	if !clh.build(cl[:]) {
++		return errDVInflate
++	}
++	var lens [286 + 30]uint8
++	for i := 0; i < nlit+ndist; {
++		s, err := d.sym(&clh)
++		if err != nil {
++			return err
++		}
++		switch {
++		case s < 16:
++			lens[i] = uint8(s)
++			i++
++			continue
++		case s == 16:
++			if i == 0 {
++				return errDVInflate
++			}
++			r, err := d.take(2)
++			if err != nil || i+3+int(r) > nlit+ndist {
++				return errDVInflate
++			}
++			for range 3 + int(r) {
++				lens[i] = lens[i-1]
++				i++
++			}
++		default:
++			bits, base := uint(3), 3
++			if s == 18 {
++				bits, base = 7, 11
++			}
++			r, err := d.take(bits)
++			if err != nil || i+base+int(r) > nlit+ndist {
++				return errDVInflate
++			}
++			i += base + int(r) // lens are zero already
++		}
++	}
++	if lens[256] == 0 || !d.lit.build(lens[:nlit]) || !d.dist.build(lens[nlit:nlit+ndist]) {
++		return errDVInflate
++	}
++	return nil
++}
++
++func (d *dvInflater) codes() error {
++	for {
++		s, err := d.sym(&d.lit)
++		if err != nil {
++			return err
++		}
++		if s < 256 {
++			if len(d.hist) == cap(d.hist) {
++				if err := d.flush(); err != nil {
++					return err
++				}
++			}
++			d.hist = append(d.hist, byte(s))
++			d.h++
++			continue
++		}
++		if s == 256 {
++			return nil
++		}
++		s -= 257
++		if s >= 29 {
++			return errDVInflate
++		}
++		e, err := d.take(uint(dvLenExtra[s]))
++		if err != nil {
++			return err
++		}
++		n := int(dvLenBase[s]) + int(e)
++		ds, err := d.sym(&d.dist)
++		if err != nil || ds >= 30 {
++			return errDVInflate
++		}
++		e, err = d.take(uint(dvDistExtra[ds]))
++		if err != nil {
++			return err
++		}
++		dist := int(dvDistBase[ds]) + int(e)
++		if dist > len(d.hist) {
++			return errDVInflate
++		}
++		if len(d.hist)+n > cap(d.hist) {
++			if err := d.flush(); err != nil {
++				return err
++			}
++		}
++		p := len(d.hist)
++		d.hist = d.hist[:p+n]
++		if dist >= n {
++			copy(d.hist[p:], d.hist[p-dist:p-dist+n])
++		} else {
++			for i := range n {
++				d.hist[p+i] = d.hist[p-dist+i]
++			}
++		}
++		d.h += n
++	}
++}
++
++// dvSeekBuild decodes the member of an object whose bytes src yields (the whole object) once, writing it to w when
++// w is not nil, checks it against its trailer, and returns its seek points.
++func dvSeekBuild(src io.Reader, objSize int64, w io.Writer) (*dvPoints, error) {
++	br := bufio.NewReaderSize(src, 256<<10)
++	hl, err := dvGzipHeaderLen(br)
++	if err != nil {
++		return nil, err
++	}
++	crc := crc32.NewIEEE()
++	p := &dvPoints{}
++	last := int64(-dvSeekSpacing)
++	d := &dvInflater{r: br, hist: make([]byte, 0, dvWindow+256<<10), bits: hl * 8,
++		out: func(b []byte) error {
++			crc.Write(b)
++			if w != nil {
++				_, err := w.Write(b)
++				return err
++			}
++			return nil
++		}}
++	d.mark = func(bit, out int64, win []byte) {
++		if out-last >= dvSeekSpacing {
++			w := append([]byte(nil), win[max(0, len(win)-dvWindow):]...)
++			p.pts = append(p.pts, dvPoint{bit, out, w})
++			p.cost += int64(len(w)) + 64
++			last = out
++		}
++	}
++	if err := d.run(nil); err != nil {
++		return nil, err
++	}
++	if err := d.flush(); err != nil {
++		return nil, err
++	}
++	d.take(d.nb & 7)
++	var tr [8]byte
++	for i := range tr {
++		v, err := d.take(8)
++		if err != nil {
++			return nil, errDVInflate
++		}
++		tr[i] = byte(v)
++	}
++	if binary.LittleEndian.Uint32(tr[:4]) != crc.Sum32() || int64(binary.LittleEndian.Uint32(tr[4:])) != d.total&0xffffffff {
++		return nil, errors.New("decoded view: the member does not match its trailer")
++	}
++	if d.bits/8 != objSize {
++		return nil, errors.New("decoded view: the object holds more than one gzip member")
++	}
++	p.size = d.total
++	return p, nil
++}
++
++// dvSeekRange writes n decoded bytes from off, decoding from the last point at or before off; open returns the
++// object's bytes from a byte offset to its end.
++func dvSeekRange(p *dvPoints, off, n int64, open func(from int64) (io.ReadCloser, error), w io.Writer) error {
++	i := sort.Search(len(p.pts), func(i int) bool { return p.pts[i].out > off }) - 1
++	if i < 0 {
++		return errors.New("decoded view: no seek point before the range")
++	}
++	pt := p.pts[i]
++	rc, err := open(pt.bit / 8)
++	if err != nil {
++		return err
++	}
++	defer rc.Close()
++	br := bufio.NewReaderSize(rc, 64<<10)
++	d := &dvInflater{r: br, hist: make([]byte, 0, dvWindow+256<<10), bits: pt.bit / 8 * 8}
++	d.hist = append(d.hist, pt.win...)
++	if _, err := d.take(uint(pt.bit % 8)); err != nil {
++		return err
++	}
++	skip, left := off-pt.out, n
++	d.out = func(b []byte) error {
++		if skip >= int64(len(b)) {
++			skip -= int64(len(b))
++			return nil
++		}
++		b = b[skip:]
++		skip = 0
++		if int64(len(b)) > left {
++			b = b[:left]
++		}
++		left -= int64(len(b))
++		_, err := w.Write(b)
++		return err
++	}
++	err = d.run(func() bool { return left == 0 && d.h == 0 || d.total+int64(d.h) >= off-pt.out+n })
++	if err != nil {
++		return err
++	}
++	if err := d.flush(); err != nil {
++		return err
++	}
++	if left != 0 {
++		return errors.New("decoded view: the stream ended before the range")
++	}
++	return nil
++}
++
+ // =============================================================================
+ // 17. Lifecycle / main
+ // =============================================================================
+diff --git a/zeros3_f56_test.go b/zeros3_f56_test.go
+index 215ce2d8c..a14fd03f9 100644
+--- a/zeros3_f56_test.go
++++ b/zeros3_f56_test.go
+@@ -2,7 +2,9 @@ package main
+ 
+ import (
+ 	"archive/tar"
++	"bufio"
+ 	"bytes"
++	"compress/flate"
+ 	"compress/gzip"
+ 	"context"
+ 	"crypto/sha256"
+@@ -14,6 +16,7 @@ import (
+ 	"net/http"
+ 	"net/http/httptest"
+ 	"net/url"
++	"os"
+ 	"strings"
+ 	"sync"
+ 	"testing"
+@@ -371,3 +374,225 @@ func TestF56DecodedConcurrent(t *testing.T) {
+ 	}
+ 	f56Check(t, ts, signer, "r/v3/layer.tar.gz", plains[3], "body")
+ }
++
++// f56Inflate decodes a raw DEFLATE stream whole with dvInflater, noting the seek points.
++func f56Inflate(b []byte) ([]byte, []dvPoint, error) {
++	var out bytes.Buffer
++	var pts []dvPoint
++	d := &dvInflater{r: bufio.NewReader(bytes.NewReader(b)), hist: make([]byte, 0, dvWindow+256<<10),
++		out: func(p []byte) error { out.Write(p); return nil }}
++	d.mark = func(bit, o int64, win []byte) {
++		pts = append(pts, dvPoint{bit, o, append([]byte(nil), win[max(0, len(win)-dvWindow):]...)})
++	}
++	if err := d.run(nil); err != nil {
++		return nil, nil, err
++	}
++	err := d.flush()
++	return out.Bytes(), pts, err
++}
++
++// FuzzF56Inflate: dvInflater decodes what compress/flate decodes, to the same bytes, and refuses what it refuses
++// (it may refuse a little more: an over-subscribed code that compress/flate would also refuse). Restarting at any
++// block start with its window yields the rest of the stream.
++func FuzzF56Inflate(f *testing.F) {
++	for _, s := range []string{"", "a", "abcabcabcabc", strings.Repeat("the quick brown fox ", 3000)} {
++		f.Add([]byte(s), uint8(6), uint16(0))
++	}
++	f.Fuzz(func(t *testing.T, data []byte, level uint8, flip uint16) {
++		var z bytes.Buffer
++		lv := int(level)%11 - 1
++		if lv == -1 && level%3 == 0 {
++			lv = flate.HuffmanOnly
++		}
++		zw, err := flate.NewWriter(&z, lv)
++		if err != nil {
++			return
++		}
++		zw.Write(data)
++		zw.Close()
++		stream := z.Bytes()
++		if flip != 0 && len(stream) > 0 {
++			stream = append([]byte(nil), stream...)
++			stream[int(flip>>3)%len(stream)] ^= 1 << (flip & 7)
++		}
++		want, werr := io.ReadAll(flate.NewReader(bytes.NewReader(stream)))
++		got, pts, gerr := f56Inflate(stream)
++		if gerr == nil && (werr != nil || !bytes.Equal(got, want)) {
++			t.Fatalf("dvInflater accepted %d bytes compress/flate decodes differently (%v)", len(got), werr)
++		}
++		if flip == 0 && gerr != nil {
++			t.Fatalf("dvInflater refused a valid stream: %v", gerr)
++		}
++		if gerr != nil {
++			return
++		}
++		if len(pts) > 4 { // the first, the last and two between
++			pts = []dvPoint{pts[0], pts[len(pts)/3], pts[2*len(pts)/3], pts[len(pts)-1]}
++		}
++		for _, p := range pts {
++			var rest bytes.Buffer
++			d := &dvInflater{r: bufio.NewReader(bytes.NewReader(stream[p.bit/8:])), hist: append(make([]byte, 0, dvWindow+256<<10), p.win...),
++				out: func(b []byte) error { rest.Write(b); return nil }}
++			if _, err := d.take(uint(p.bit % 8)); err != nil {
++				t.Fatal(err)
++			}
++			if err := d.run(nil); err != nil {
++				t.Fatalf("restart at bit %d: %v", p.bit, err)
++			}
++			d.flush()
++			if !bytes.Equal(rest.Bytes(), want[p.out:]) {
++				t.Fatalf("restart at bit %d (decoded %d) differs", p.bit, p.out)
++			}
++		}
++	})
++}
++
++// TestF56SeekRanges: ranges past dvSeekMinRange decode from seek points, exact at random offsets, at the points
++// themselves, across blocks and at the end; a damaged object is refused when the points are built.
++func TestF56SeekRanges(t *testing.T) {
++	l := newAuthLab(t)
++	r := rand.New(rand.NewPCG(5, 6))
++	plain := make([]byte, 24<<20)
++	for i := 0; i < len(plain); {
++		if r.IntN(3) == 0 && i > 1000 { // repeats, so matches reach back across blocks
++			n := min(len(plain)-i, 1+r.IntN(5000))
++			src := i - 1 - r.IntN(min(i, 30000))
++			for j := range n {
++				plain[i+j] = plain[src+j]
++			}
++			i += n
++			continue
++		}
++		n := min(len(plain)-i, 1+r.IntN(3000))
++		for j := range n {
++			plain[i+j] = byte('a' + r.IntN(20))
++		}
++		i += n
++	}
++	var z bytes.Buffer
++	zw, _ := gzip.NewWriterLevel(&z, 6)
++	zw.Name = "layer.tar" // a header with a name, as GNU gzip writes it
++	zw.Write(plain)
++	zw.Close()
++	l.put("big.gz", z.Bytes())
++	bad := append([]byte(nil), z.Bytes()...)
++	bad[len(bad)/2] ^= 0x10
++	l.put("bad.gz", bad)
++	ts, signer := f56Serve(t, l.s)
++	n := int64(len(plain))
++	check := func(a, e int64) {
++		t.Helper()
++		c, _, got, err := f56Get(t, ts, signer, http.MethodGet, f56Q("big.gz"), fmt.Sprintf("bytes=%d-%d", a, e))
++		if c != 206 || err != nil || !bytes.Equal(got, plain[a:e+1]) {
++			t.Fatalf("range %d-%d: %d %v", a, e, c, err)
++		}
++	}
++	check(5<<20, 5<<20+99)
++	sha, _ := decodeHexSHA256(l.man("big.gz").ObjectSHA256)
++	p := dvSeeks.get(sha)
++	if p == nil || len(p.pts) < 20 || p.size != n {
++		t.Fatalf("seek points: %+v", p)
++	}
++	for _, pt := range p.pts[1:6] {
++		if pt.out >= dvSeekMinRange {
++			check(pt.out, min(n-1, pt.out+1))
++			check(pt.out-1, min(n-1, pt.out+70000))
++		}
++	}
++	for range 40 {
++		a := dvSeekMinRange + r.Int64N(n-dvSeekMinRange)
++		check(a, min(n-1, a+r.Int64N(3<<20)))
++	}
++	check(n-1, n-1)
++	check(dvSeekMinRange, n-1)
++	if c, _, _, _ := f56Get(t, ts, signer, http.MethodGet, f56Q("bad.gz"), fmt.Sprintf("bytes=%d-%d", 6<<20, 6<<20+10)); c == 206 {
++		t.Fatal("a damaged object answered a seek range")
++	}
++}
++
++// BenchmarkF56Inflate decodes the gzip file named by F56_LAYER with compress/gzip and with dvInflater.
++func BenchmarkF56Inflate(b *testing.B) {
++	path := os.Getenv("F56_LAYER")
++	if path == "" {
++		b.Skip("F56_LAYER names a gzip file")
++	}
++	data, err := os.ReadFile(path)
++	if err != nil {
++		b.Fatal(err)
++	}
++	b.Run("compress-gzip", func(b *testing.B) {
++		for b.Loop() {
++			zr, _ := gzip.NewReader(bytes.NewReader(data))
++			n, _ := io.Copy(io.Discard, zr)
++			b.SetBytes(n)
++		}
++	})
++	b.Run("dv-seek-build", func(b *testing.B) {
++		for b.Loop() {
++			p, err := dvSeekBuild(bytes.NewReader(data), int64(len(data)), nil)
++			if err != nil {
++				b.Fatal(err)
++			}
++			b.SetBytes(p.size)
++		}
++	})
++}
++
++// TestF56IndexLeavesPoints: one tar index of a gzip object kept as chunks leaves its seek points and its skeleton, so the
++// ranges and the skeleton a client asks for next decode nothing from the start.
++func TestF56IndexLeavesPoints(t *testing.T) {
++	l := newAuthLab(t)
++	r := rand.New(rand.NewPCG(8, 9))
++	var b bytes.Buffer
++	tw := tar.NewWriter(&b)
++	for i := range 12 {
++		d := make([]byte, 1<<20+r.IntN(5000))
++		for j := range d {
++			d[j] = byte('a' + r.IntN(8))
++		}
++		mustOK(t, tw.WriteHeader(&tar.Header{Name: fmt.Sprintf("f%d", i), Mode: 0o644, Size: int64(len(d)), Typeflag: tar.TypeReg}))
++		tw.Write(d)
++	}
++	tw.Close()
++	plain := b.Bytes()
++	var z bytes.Buffer
++	zw := gzip.NewWriter(&z)
++	zw.Write(plain)
++	zw.Close()
++	l.put("l.tar.gz", z.Bytes())
++	ts, signer := f56Serve(t, l.s)
++	sha, _ := decodeHexSHA256(l.man("l.tar.gz").ObjectSHA256)
++	if dvSeeks.get(sha) != nil || dvIndexes.get(sha) != nil {
++		t.Fatal("points before any read")
++	}
++	f56Check(t, ts, signer, "l.tar.gz", plain, "inflate")
++	if p := dvSeeks.get(sha); p == nil || len(p.pts) < 8 {
++		t.Fatalf("the index left no seek points: %+v", p)
++	}
++	if dvIndexes.get(sha) == nil {
++		t.Fatal("the index was not kept")
++	}
++	// asked with and without gzip, the skeleton is the same bytes
++	get := func(enc string) ([]byte, string) {
++		q := f56Q("l.tar.gz", "index", "skeleton")
++		req, _ := http.NewRequest(http.MethodGet, ts.URL+zeros3DecodedPath+"?"+q.Encode(), nil)
++		req.Host = strings.TrimPrefix(ts.URL, "http://")
++		signTestRequest(t, req, signer, zeros3DecodedPath, q.Encode(), nil, time.Now(), nil)
++		req.Header.Set("Accept-Encoding", enc)
++		resp, err := ts.Client().Do(req)
++		mustOK(t, err)
++		defer resp.Body.Close()
++		b, err := io.ReadAll(resp.Body)
++		mustOK(t, err)
++		return b, resp.Header.Get("Content-Encoding")
++	}
++	raw, e1 := get("identity")
++	zb, e2 := get("gzip")
++	zr, err := gzip.NewReader(bytes.NewReader(zb))
++	mustOK(t, err)
++	unz, err := io.ReadAll(zr)
++	mustOK(t, err)
++	if e1 != "" || e2 != "gzip" || !bytes.Equal(raw, unz) || len(zb) >= len(raw) {
++		t.Fatalf("skeleton %d bytes (%q), gzip %d (%q), equal %v", len(raw), e1, len(zb), e2, bytes.Equal(raw, unz))
++	}
++}
+-- 
+2.43.0
+

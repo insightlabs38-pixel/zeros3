@@ -1,0 +1,79 @@
+# offline settled pass on a copy of the pin store, 2026-12-24T16:43:24Z, bin 72fc3746ab76
+before 245288901
+gc -apply rc 0 wall 0.02 s cpu 0.02 s maxrss 21256 KB
+repack -apply -max-live-percent 100 rc 0 wall 0.29 s cpu 0.68 s maxrss 60816 KB
+gc -apply rc 0 wall 0.02 s cpu 0.02 s maxrss 20488 KB
+after 241799563
+result           OK
+# offline canon pass on a copy of the pin store, 2026-12-24T16:43:25Z, bin 72fc3746ab76
+before 245288901
+optimize rc 0 wall 152.94 s cpu 402.72 s maxrss 413164 KB
+gc -apply rc 0 wall 0.24 s cpu 0.25 s maxrss 28600 KB
+repack -apply -max-live-percent 100 rc 0 wall 0.46 s cpu 0.84 s maxrss 63992 KB
+gc -apply rc 0 wall 0.17 s cpu 0.22 s maxrss 28436 KB
+after 92893425
+result           OK
+# offline archive pass on a copy of the pin store, 2026-12-24T16:46:12Z, bin 72fc3746ab76
+before 245288901
+optimize rc 0 wall 209.99 s cpu 546.48 s maxrss 405504 KB
+gc -apply rc 0 wall 0.31 s cpu 0.31 s maxrss 29816 KB
+repack -apply -max-live-percent 100 rc 0 wall 0.45 s cpu 0.72 s maxrss 43256 KB
+gc -apply rc 0 wall 0.23 s cpu 0.29 s maxrss 29796 KB
+after 87631202
+result           OK
+pin        named e0 otnet/runtime:8.0.20-bookworm-slim   sent=  79.2MB alloc=  79.99MB bodies=None maint=1.6s cpu=1.7s passes=1
+pin        named e1 otnet/runtime:8.0.21-bookworm-slim   sent=  79.2MB alloc= 136.90MB bodies=28672 maint=2.4s cpu=2.1s passes=1
+pin        named e2 otnet/runtime:8.0.22-bookworm-slim   sent=  79.2MB alloc= 192.00MB bodies=32768 maint=4.4s cpu=4.8s passes=1
+pin        named e3 otnet/runtime:8.0.23-bookworm-slim   sent=  79.2MB alloc= 245.49MB bodies=36864 maint=4.6s cpu=5.6s passes=1
+pin        named END logical=316.9MB alloc=245.49MB quiet_alloc=245.50MB quiet_s=5.3 quiet_cpu=1.1 hwm=436MB
+pin        named READS first=0.33s cpu=0.64 p95=36ms warm=0.27s 4k p50/p95/p99=0.28/0.46/0.63 1m p50/p95=1.5/2.2 hwm=187MB
+pin        named verify-deep ok=True 0.4s
+store      how  pass       n   MB wire    wall s   srv CPU   cli CPU      MB/s
+rt-archive dec  cold       1     196.9     7.787      9.16      0.39      10.2
+rt-archive dec  warm       3     196.9     8.786     10.07      0.38       9.0
+rt-archive gz   cold       1      79.2    12.531     18.87      1.63       6.3
+rt-archive gz   warm       3      79.2    13.104     19.82      1.71       6.0
+rt-canon   dec  cold       1     196.9     0.968      1.34      0.36      81.9
+rt-canon   dec  warm       3     196.9     0.977      1.27      0.38      81.1
+rt-canon   gz   cold       1      79.2     4.928     11.51      1.57      16.1
+rt-canon   gz   warm       3      79.2     4.806     11.14      1.60      16.5
+rt-pin     dec  cold       1     196.9     1.931      1.95      0.55      41.0
+rt-pin     dec  warm       3     196.9     2.033      1.96      0.54      39.0
+rt-pin     gz   cold       1      79.2     1.754      0.21      1.72      45.2
+rt-pin     gz   warm       3      79.2     1.634      0.14      1.62      48.5
+files rt-archive n=27 bytes=60.0MB wall p50=6.51ms p95=627.75ms max=8652.1ms total=11.46s srvCPU=15.44s
+files rt-canon   n=27 bytes=60.0MB wall p50=2.42ms p95=57.23ms max=574.7ms total=0.78s srvCPU=1.11s
+files rt-pin     n=27 bytes=60.0MB wall p50=7.64ms p95=612.99ms max=773.2ms total=2.52s srvCPU=2.84s
+index rt-pin     dotnet/runtime/8.0.23-bookworm-slim/layer0       entries=4225 json=677KB wall=934ms srvCPU=1.05s
+index rt-pin     dotnet/runtime/8.0.23-bookworm-slim/layer1       entries=547 json=88KB wall=513ms srvCPU=0.56s
+index rt-pin     dotnet/runtime/8.0.23-bookworm-slim/layer3       entries=197 json=42KB wall=888ms srvCPU=0.95s
+index rt-canon   dotnet/runtime/8.0.23-bookworm-slim/layer0       entries=4225 json=677KB wall=813ms srvCPU=0.95s
+index rt-canon   dotnet/runtime/8.0.23-bookworm-slim/layer1       entries=547 json=88KB wall=93ms srvCPU=0.30s
+index rt-canon   dotnet/runtime/8.0.23-bookworm-slim/layer3       entries=197 json=42KB wall=146ms srvCPU=0.46s
+index rt-archive dotnet/runtime/8.0.23-bookworm-slim/layer0       entries=4225 json=677KB wall=9006ms srvCPU=10.11s
+index rt-archive dotnet/runtime/8.0.23-bookworm-slim/layer1       entries=547 json=88KB wall=178ms srvCPU=0.50s
+index rt-archive dotnet/runtime/8.0.23-bookworm-slim/layer3       entries=197 json=42KB wall=257ms srvCPU=0.77s
+rt-archive-from2 gz  rep0 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 7.23s srv=19.21s cli= 1.60s
+rt-archive-from2 gz  rep1 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 7.15s srv=19.17s cli= 1.57s
+rt-archive-from2 inc rep0 wire=  87.4MB reqs=  52 skipped=0 fetched=  83.1MB model(gz1)=  42.4MB model(per-file gz6)=  37.7MB wall= 0.98s srv= 2.23s cli= 0.25s
+rt-archive-from2 inc rep1 wire=  87.4MB reqs=  52 skipped=0 fetched=  83.1MB model(gz1)=  42.4MB model(per-file gz6)=  37.7MB wall= 0.91s srv= 2.16s cli= 0.23s
+rt-archive-from3 gz  rep0 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall=13.31s srv=20.18s cli= 1.58s
+rt-archive-from3 gz  rep1 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall=12.77s srv=19.69s cli= 1.59s
+rt-archive-from3 inc rep0 wire=  82.6MB reqs=  15 skipped=0 fetched=  78.2MB model(gz1)=  40.3MB model(per-file gz6)=  35.9MB wall= 9.58s srv=11.50s cli= 0.25s
+rt-archive-from3 inc rep1 wire=  82.6MB reqs=  15 skipped=0 fetched=  78.2MB model(gz1)=  40.3MB model(per-file gz6)=  35.9MB wall= 9.59s srv=11.53s cli= 0.22s
+rt-canon-from2 gz  rep0 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 5.61s srv=13.07s cli= 1.72s
+rt-canon-from2 gz  rep1 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 5.34s srv=11.64s cli= 1.84s
+rt-canon-from2 inc rep0 wire=  87.4MB reqs=  52 skipped=0 fetched=  83.1MB model(gz1)=  42.4MB model(per-file gz6)=  37.7MB wall= 1.77s srv= 2.66s cli= 0.26s
+rt-canon-from2 inc rep1 wire=  87.4MB reqs=  52 skipped=0 fetched=  83.1MB model(gz1)=  42.4MB model(per-file gz6)=  37.7MB wall= 1.70s srv= 2.53s cli= 0.24s
+rt-canon-from3 gz  rep0 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 5.49s srv=12.49s cli= 1.74s
+rt-canon-from3 gz  rep1 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 5.06s srv=11.51s cli= 1.63s
+rt-canon-from3 inc rep0 wire=  82.6MB reqs=  15 skipped=0 fetched=  78.2MB model(gz1)=  40.3MB model(per-file gz6)=  35.9MB wall= 1.36s srv= 1.98s cli= 0.22s
+rt-canon-from3 inc rep1 wire=  82.6MB reqs=  15 skipped=0 fetched=  78.2MB model(gz1)=  40.3MB model(per-file gz6)=  35.9MB wall= 1.33s srv= 2.00s cli= 0.23s
+rt-pin-from2   gz  rep0 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 1.67s srv= 0.23s cli= 1.59s
+rt-pin-from2   gz  rep1 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 1.59s srv= 0.22s cli= 1.52s
+rt-pin-from2   inc rep0 wire=  87.4MB reqs=  52 skipped=0 fetched=  83.1MB model(gz1)=  42.4MB model(per-file gz6)=  37.7MB wall= 3.18s srv= 3.39s cli= 0.32s
+rt-pin-from2   inc rep1 wire=  87.4MB reqs=  52 skipped=0 fetched=  83.1MB model(gz1)=  42.4MB model(per-file gz6)=  37.7MB wall= 3.20s srv= 3.44s cli= 0.30s
+rt-pin-from3   gz  rep0 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 1.72s srv= 0.21s cli= 1.68s
+rt-pin-from3   gz  rep1 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 1.84s srv= 0.22s cli= 1.78s
+rt-pin-from3   inc rep0 wire=  82.6MB reqs=  15 skipped=0 fetched=  78.2MB model(gz1)=  40.3MB model(per-file gz6)=  35.9MB wall= 3.18s srv= 3.33s cli= 0.35s
+rt-pin-from3   inc rep1 wire=  82.6MB reqs=  15 skipped=0 fetched=  78.2MB model(gz1)=  40.3MB model(per-file gz6)=  35.9MB wall= 3.17s srv= 3.29s cli= 0.29s

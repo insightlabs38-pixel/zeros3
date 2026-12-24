@@ -16,3 +16,10 @@
   kept canonical; the inflate form needs a standard-library zstd decoder.
 - **A lazy-pull consumer.** Decoded ranges plus the file index are what a lazy snapshotter needs without a separate
   index artifact or re-encoded layers. An integration (stargz/SOCI-style snapshotter backend) is a runtime project.
+- **Canonical analysis past 256 MiB.** MaxGzipInflated refuses every container whose plaintext exceeds 256 MiB, which
+  is the common case for CI dependency caches and toolchain layers (h-mc 440 MB, h-cli layer1 606 MB): their 99.9% and
+  ~50% file repetition stays unexploited. A streaming analysis (replay recipe built in a bounded window, plaintext body
+  chunked as it is produced) would lift the limit without holding the plaintext in memory.
+- **Price decoded reads in the planner.** The balanced profile declined the canonical form of h-base because it prices
+  a read of the gzip object by re-deflation (whole 1.13 s vs 0.03 s). With decoded views, unpacking clients read the
+  body record directly; a planner that weights both read kinds by observed demand would choose differently.

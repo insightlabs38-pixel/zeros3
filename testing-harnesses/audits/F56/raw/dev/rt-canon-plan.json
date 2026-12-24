@@ -1,0 +1,426 @@
+{
+  "algorithm": "global",
+  "profile": "mixed",
+  "read_weight": 20,
+  "read_budget": 0,
+  "whole_weight": 4,
+  "whole_budget": 0,
+  "model": {
+    "Fixed": 164,
+    "Node": 209,
+    "Rec": 128,
+    "Byte": 0.0064,
+    "Copy": 0.0004,
+    "RecB": 128,
+    "ByteB": 0.0064,
+    "RawByte": 0.0018,
+    "WRec": 340,
+    "WByte": 0.0018,
+    "WCopy": 0.0064,
+    "Whole": {
+      "Rec": 60,
+      "Out": 0.001,
+      "Raw": 0.0015,
+      "Infl": 0.003,
+      "Prog": 0.03,
+      "LZRC": 0.1
+    },
+    "Block": 0
+  },
+  "discovery": {
+    "method": "region",
+    "contents": 23,
+    "features": 239141,
+    "index_bytes": 3132915,
+    "extract_seconds": 5.416932159,
+    "rank_seconds": 0.034184656,
+    "verify_seconds": 2.031464706,
+    "verified_matches": 8,
+    "singles": 25,
+    "multi_sets": 4,
+    "multi_estimated_gain": 1054895,
+    "windowed_second_cover": 0
+  },
+  "windowed": {
+    "budget": 80797362,
+    "peak_bytes": 227074048,
+    "source_decodes": 33,
+    "source_hits": 0,
+    "streamed": 0,
+    "index_builds": 19,
+    "index_hits": 0,
+    "plans_kept": 13,
+    "plan_hits": 0,
+    "evicted": 64
+  },
+  "source_hits": 15,
+  "source_misses": 57,
+  "canon": {
+    "containers": 12,
+    "rejected": 1,
+    "streams": 11,
+    "shared": 0,
+    "plain_bytes": 709656576,
+    "recipe_bytes": 12209662,
+    "seconds": 57.121711831,
+    "temp_peak": 709656576,
+    "materialized": 2
+  },
+  "nodes": 43,
+  "live": 32,
+  "partitions": 21,
+  "largest_partition": 23,
+  "options": 98,
+  "components": 31752,
+  "encodes": 29,
+  "encode_seconds": 3.017750778,
+  "candidate_seconds": 82.456055694,
+  "search_seconds": 0.175670193,
+  "evals": 7462,
+  "cdc_only": {
+    "name": "cdc",
+    "read_weight": 20,
+    "bytes": 246469728,
+    "component_bytes": 246469728,
+    "meta_bytes": 0,
+    "logical_component_bytes": 246342502,
+    "components": 3650,
+    "cold_4k_us": 366.64692578125005,
+    "cold_64k_us": 438.3755328125,
+    "sparse_us": 402.511229296875,
+    "whole_us": 33812.646828125,
+    "records_4k": 1.046875,
+    "decoded_4k": 33297.484375,
+    "max_depth": 0,
+    "mean_depth": 0,
+    "max_fanout": 0,
+    "deltas": 0,
+    "local_deltas": 0,
+    "reps": 0,
+    "pins": 0,
+    "cdc": 32,
+    "required_nodes": 32,
+    "write_bytes": 16113214,
+    "objective": 252666675.38075,
+    "survivor_bytes": 246469728,
+    "survivors": 32,
+    "survivor_pinned": 0
+  },
+  "current": {
+    "name": "current",
+    "read_weight": 20,
+    "bytes": 239278545,
+    "component_bytes": 239254793,
+    "meta_bytes": 23752,
+    "logical_component_bytes": 239085153,
+    "components": 3716,
+    "cold_4k_us": 450.53282812500004,
+    "cold_64k_us": 532.8409078125001,
+    "sparse_us": 491.68686796875,
+    "whole_us": 44339.20840625001,
+    "records_4k": 1.4296875,
+    "decoded_4k": 38504.43359375,
+    "max_depth": 2,
+    "mean_depth": 0.125,
+    "max_fanout": 3,
+    "deltas": 3,
+    "local_deltas": 0,
+    "reps": 0,
+    "pins": 1,
+    "cdc": 28,
+    "required_nodes": 32,
+    "write_bytes": 1101869,
+    "objective": 245378830.1715,
+    "survivor_bytes": 239278545,
+    "survivors": 32,
+    "survivor_pinned": 0
+  },
+  "local": {
+    "name": "local",
+    "read_weight": 20,
+    "bytes": 239278545,
+    "component_bytes": 239254793,
+    "meta_bytes": 23752,
+    "logical_component_bytes": 239085153,
+    "components": 3716,
+    "cold_4k_us": 450.53282812500004,
+    "cold_64k_us": 532.8409078125001,
+    "sparse_us": 491.68686796875,
+    "whole_us": 44339.20840625001,
+    "records_4k": 1.4296875,
+    "decoded_4k": 38504.43359375,
+    "max_depth": 2,
+    "mean_depth": 0.125,
+    "max_fanout": 3,
+    "deltas": 3,
+    "local_deltas": 0,
+    "reps": 0,
+    "pins": 1,
+    "cdc": 28,
+    "required_nodes": 32,
+    "write_bytes": 1101869,
+    "objective": 245378830.1715,
+    "survivor_bytes": 239278545,
+    "survivors": 32,
+    "survivor_pinned": 0
+  },
+  "planned": {
+    "name": "global",
+    "read_weight": 20,
+    "bytes": 89261475,
+    "component_bytes": 89183229,
+    "meta_bytes": 78246,
+    "logical_component_bytes": 159326619,
+    "components": 9449,
+    "cold_4k_us": 3370.073051562499,
+    "cold_64k_us": 5333.861535937497,
+    "sparse_us": 4351.967293749998,
+    "whole_us": 881470.4085500003,
+    "records_4k": 3.6640625,
+    "decoded_4k": 175250.4296875,
+    "max_depth": 3,
+    "mean_depth": 0.59375,
+    "max_fanout": 4,
+    "deltas": 9,
+    "local_deltas": 9,
+    "reps": 8,
+    "pins": 3,
+    "cdc": 20,
+    "required_nodes": 40,
+    "write_bytes": 71986248,
+    "objective": 212073571.16239992,
+    "survivor_bytes": 89261475,
+    "survivors": 32,
+    "survivor_pinned": 0
+  },
+  "changes": [
+    {
+      "sha256": "5c32499ab806884c5725c705c2bf528662d034ed99de13d3205309e0d9ef0375",
+      "key": "dotnet/runtime/8.0.20-bookworm-slim/layer0",
+      "from": "keep-delta",
+      "to": "delta-local32",
+      "bases": [
+        "c02d17997ce3"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "9b953db709683c9f3c33ab05aabbec39db8bf874daa3365dba1fdfc3e12c7304",
+      "key": "dotnet/runtime/8.0.20-bookworm-slim/layer1",
+      "from": "cdc",
+      "to": "canon-codec",
+      "bases": [
+        "2aae5dbd15d4"
+      ],
+      "depth": 3,
+      "status": "done"
+    },
+    {
+      "sha256": "6ee0adbaa5e446162e8682172adcf92cadd33a6257f4ab284f7f50a4befbe8c8",
+      "key": "dotnet/runtime/8.0.20-bookworm-slim/layer3",
+      "from": "cdc",
+      "to": "canon-codec",
+      "bases": [
+        "d4d77f6adac8"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "1adabd6b0d6b8acfa4ad149a984df0977135a7babf423538c7284a02744a4ee8",
+      "key": "dotnet/runtime/8.0.21-bookworm-slim/layer0",
+      "from": "keep-pin",
+      "to": "delta-local32",
+      "bases": [
+        "5c32499ab806",
+        "c02d17997ce3"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "3f15cbbc7c1d0bf1679d7b1c697085de066f9780e92c8fa8c5d6bb3837dda4e6",
+      "key": "dotnet/runtime/8.0.21-bookworm-slim/layer1",
+      "from": "cdc",
+      "to": "canon-codec",
+      "bases": [
+        "137be0c3f290"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "d36b27064a1f2f68df1b13b829a135e2aa25946a076e91bc42d15f1e03f212ea",
+      "key": "dotnet/runtime/8.0.21-bookworm-slim/layer3",
+      "from": "cdc",
+      "to": "canon-codec",
+      "bases": [
+        "3793cc3e5af2"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "c02d17997ce3d2c82e082235ea0b5152d06ee659c4e2fabcf1e0079312f1bcde",
+      "key": "dotnet/runtime/8.0.22-bookworm-slim/layer0",
+      "from": "keep-delta",
+      "to": "cdc",
+      "depth": 0,
+      "status": "done"
+    },
+    {
+      "sha256": "201d31d355999e9365b51ed4c8a4d7331b115497a529e697a6f8002a760a21d0",
+      "key": "dotnet/runtime/8.0.22-bookworm-slim/layer1",
+      "from": "cdc",
+      "to": "canon-codec",
+      "bases": [
+        "846138a31b83"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "e35de2790d35f75eb616a274c0694ec94fef0e2df812093bb076579fb682cbb8",
+      "key": "dotnet/runtime/8.0.22-bookworm-slim/layer3",
+      "from": "cdc",
+      "to": "canon-codec",
+      "bases": [
+        "bad2df49b63a"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "4831516dd0cb86845f5f902cb9b9d25b5c853152c337eb57e4737a9b7e2a2eb9",
+      "key": "dotnet/runtime/8.0.23-bookworm-slim/layer0",
+      "from": "keep-delta",
+      "to": "delta-local32",
+      "bases": [
+        "c02d17997ce3"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "fdf52f814d990e5a1dd81d45781c811a493203ce6c9025a7cfd4cabf5e204a01",
+      "key": "dotnet/runtime/8.0.23-bookworm-slim/layer1",
+      "from": "cdc",
+      "to": "canon-codec",
+      "bases": [
+        "042c88e0114a"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "b54d92365d53180b8e71b66aa3bf88de33ac113d0d48777636c18a8092080a74",
+      "key": "dotnet/runtime/8.0.23-bookworm-slim/layer3",
+      "from": "cdc",
+      "to": "canon-codec",
+      "bases": [
+        "dc586c5405be"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "2aae5dbd15d40db82200a48541fda603445339896f40bc059a5ea35cb2002df9",
+      "key": "dotnet/runtime/8.0.20-bookworm-slim/layer1#canon",
+      "from": "cdc",
+      "to": "wdelta-local32",
+      "bases": [
+        "137be0c3f290"
+      ],
+      "depth": 2,
+      "status": "done"
+    },
+    {
+      "sha256": "d4d77f6adac8be64fbe50b0ea14f0787733ff4b17319f953f88038e578ae75fe",
+      "key": "dotnet/runtime/8.0.20-bookworm-slim/layer3#canon",
+      "from": "cdc",
+      "to": "wdelta-local32",
+      "bases": [
+        "dc586c5405be"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "137be0c3f2904e7c42930108bf386895f45c0523524c510e40ab6b9c8b727778",
+      "key": "dotnet/runtime/8.0.21-bookworm-slim/layer1#canon",
+      "from": "cdc",
+      "to": "wdelta-local32",
+      "bases": [
+        "042c88e0114a"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "3793cc3e5af20fe55f3d3eee1f380ef982acb8c4e45fcbd58c88be150a74e3fb",
+      "key": "dotnet/runtime/8.0.21-bookworm-slim/layer3#canon",
+      "from": "cdc",
+      "to": "wdelta-local32",
+      "bases": [
+        "dc586c5405be"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "846138a31b835168aafc45b6e26663b92534802fb27250607372d1adc624e1e4",
+      "key": "dotnet/runtime/8.0.22-bookworm-slim/layer1#canon",
+      "from": "cdc",
+      "to": "wdelta-local32",
+      "bases": [
+        "042c88e0114a"
+      ],
+      "depth": 1,
+      "status": "done"
+    },
+    {
+      "sha256": "bad2df49b63a77e4139b161e93e39566601156460784429decf0d810b6760e42",
+      "key": "dotnet/runtime/8.0.22-bookworm-slim/layer3#canon",
+      "from": "cdc",
+      "to": "wdelta-local32",
+      "bases": [
+        "dc586c5405be"
+      ],
+      "depth": 1,
+      "status": "done"
+    }
+  ],
+  "applied": 18,
+  "bridges": 0,
+  "retired": 0,
+  "failed": 0,
+  "written": 8099986,
+  "apply_seconds": 70.138003807,
+  "prepared_encodes": 3,
+  "heap_mib": 122,
+  "seconds": 152.782610754,
+  "reuse": {
+    "feature_hits": 0,
+    "feature_misses": 12,
+    "shortlist_hits": 0,
+    "shortlist_misses": 4,
+    "estimate_hits": 0,
+    "estimate_misses": 8,
+    "option_hits": 0,
+    "option_misses": 16,
+    "layout_hits": 0,
+    "layout_misses": 3,
+    "settled_partitions": 0,
+    "read_hits": 0,
+    "read_misses": 88,
+    "price_misses": 13,
+    "written": 90,
+    "written_bytes": 7270596,
+    "evicted": 69,
+    "bytes": 7368704,
+    "files": 52,
+    "entries": 90
+  },
+  "work_bytes": 4264646125
+}

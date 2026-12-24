@@ -26,6 +26,8 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
+	"strings"
 	"time"
 )
 
@@ -55,6 +57,7 @@ func incpullMain(args []string) {
 	existing := fs.String("existing", "", "")
 	from := fs.Int("from", -1, "index of the image pulled (its predecessor is held); -1: the last")
 	reps := fs.Int("reps", 2, "")
+	held := fs.String("held", "", "LAYOUT:N: the client holds image N of another layout instead of the predecessor (control c-cross)")
 	fs.Parse(args)
 	must(os.RemoveAll(*work))
 	must(os.MkdirAll(*work, 0o755))
@@ -74,7 +77,17 @@ func incpullMain(args []string) {
 	if n < 0 {
 		n = len(ims) - 1
 	}
-	prev, cur := ims[n-1], ims[n]
+	cur := ims[n]
+	var prev pImage
+	if *held != "" {
+		hl, hn, _ := strings.Cut(*held, ":")
+		hims := loadImages(hl)
+		k, err := strconv.Atoi(hn)
+		must(err)
+		prev = hims[k]
+	} else {
+		prev = ims[n-1]
+	}
 	// the client's state: blob and DiffID digests it holds, and its files by digest
 	heldBlob, heldDiff, files := map[string]bool{}, map[string]bool{}, map[string][]byte{}
 	for _, l := range imageLayers(prev, *keys) {

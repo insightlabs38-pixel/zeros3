@@ -1,0 +1,49 @@
+store      how  pass       n   MB wire    wall s   srv CPU   cli CPU      MB/s
+rt-archive dec  cold       1     196.9    10.236     11.79      0.45       7.7
+rt-archive dec  warm       3     196.9     9.944     11.39      0.40       8.0
+rt-archive gz   cold       1      79.2    17.039     26.30      1.88       4.6
+rt-archive gz   warm       3      79.2    15.905     24.62      1.89       5.0
+rt-canon   dec  cold       1     196.9     1.195      1.65      0.42      66.3
+rt-canon   dec  warm       3     196.9     1.159      1.47      0.42      68.3
+rt-canon   gz   cold       1      79.2     6.162     13.95      2.00      12.9
+rt-canon   gz   warm       3      79.2     5.879     14.11      1.79      13.5
+rt-pin     dec  cold       1     196.9     2.279      2.30      0.62      34.8
+rt-pin     dec  warm       3     196.9     2.109      2.02      0.59      37.6
+rt-pin     gz   cold       1      79.2     2.198      0.24      2.11      36.0
+rt-pin     gz   warm       3      79.2     1.858      0.15      1.85      42.6
+files rt-archive n=27 bytes=60.0MB wall p50=6.57ms p95=747.14ms max=9564.3ms total=12.77s srvCPU=17.07s
+files rt-canon   n=27 bytes=60.0MB wall p50=3.14ms p95=75.03ms max=880.5ms total=1.14s srvCPU=1.49s
+files rt-pin     n=27 bytes=60.0MB wall p50=8.68ms p95=636.86ms max=741.5ms total=2.53s srvCPU=2.83s
+index rt-pin     dotnet/runtime/8.0.23-bookworm-slim/layer0       entries=4225 json=677KB wall=1059ms srvCPU=1.22s
+index rt-pin     dotnet/runtime/8.0.23-bookworm-slim/layer1       entries=547 json=88KB wall=540ms srvCPU=0.58s
+index rt-pin     dotnet/runtime/8.0.23-bookworm-slim/layer3       entries=197 json=42KB wall=899ms srvCPU=0.96s
+index rt-canon   dotnet/runtime/8.0.23-bookworm-slim/layer0       entries=4225 json=677KB wall=995ms srvCPU=1.12s
+index rt-canon   dotnet/runtime/8.0.23-bookworm-slim/layer1       entries=547 json=88KB wall=116ms srvCPU=0.35s
+index rt-canon   dotnet/runtime/8.0.23-bookworm-slim/layer3       entries=197 json=42KB wall=152ms srvCPU=0.51s
+index rt-archive dotnet/runtime/8.0.23-bookworm-slim/layer0       entries=4225 json=677KB wall=9940ms srvCPU=11.17s
+index rt-archive dotnet/runtime/8.0.23-bookworm-slim/layer1       entries=547 json=88KB wall=187ms srvCPU=0.53s
+index rt-archive dotnet/runtime/8.0.23-bookworm-slim/layer3       entries=197 json=42KB wall=250ms srvCPU=0.74s
+rt-archive-from2 gz  rep0 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 7.89s srv=21.41s cli= 1.69s
+rt-archive-from2 gz  rep1 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 8.02s srv=20.81s cli= 1.84s
+rt-archive-from2 inc rep0 wire=  83.4MB reqs=  52 skipped=0 fetched=  83.1MB model(gz1)=  42.3MB model(per-file gz6)=  37.7MB wall= 1.08s srv= 2.43s cli= 0.29s
+rt-archive-from2 inc rep1 wire=  83.4MB reqs=  52 skipped=0 fetched=  83.1MB model(gz1)=  42.3MB model(per-file gz6)=  37.7MB wall= 1.03s srv= 2.36s cli= 0.26s
+rt-archive-from3 gz  rep0 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall=15.66s srv=24.59s cli= 1.93s
+rt-archive-from3 gz  rep1 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall=15.65s srv=23.76s cli= 1.97s
+rt-archive-from3 inc rep0 wire=  78.6MB reqs=  15 skipped=0 fetched=  78.2MB model(gz1)=  40.3MB model(per-file gz6)=  35.9MB wall=11.02s srv=13.07s cli= 0.32s
+rt-archive-from3 inc rep1 wire=  78.6MB reqs=  15 skipped=0 fetched=  78.2MB model(gz1)=  40.3MB model(per-file gz6)=  35.9MB wall=10.61s srv=12.64s cli= 0.24s
+rt-canon-from2 gz  rep0 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 6.22s srv=14.91s cli= 1.82s
+rt-canon-from2 gz  rep1 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 7.74s srv=17.50s cli= 2.69s
+rt-canon-from2 inc rep0 wire=  83.4MB reqs=  52 skipped=0 fetched=  83.1MB model(gz1)=  42.3MB model(per-file gz6)=  37.7MB wall= 1.93s srv= 2.83s cli= 0.27s
+rt-canon-from2 inc rep1 wire=  83.4MB reqs=  52 skipped=0 fetched=  83.1MB model(gz1)=  42.3MB model(per-file gz6)=  37.7MB wall= 2.20s srv= 3.26s cli= 0.29s
+rt-canon-from3 gz  rep0 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 6.10s srv=14.30s cli= 1.92s
+rt-canon-from3 gz  rep1 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 6.89s srv=16.47s cli= 2.07s
+rt-canon-from3 inc rep0 wire=  78.6MB reqs=  15 skipped=0 fetched=  78.2MB model(gz1)=  40.3MB model(per-file gz6)=  35.9MB wall= 1.58s srv= 2.31s cli= 0.31s
+rt-canon-from3 inc rep1 wire=  78.6MB reqs=  15 skipped=0 fetched=  78.2MB model(gz1)=  40.3MB model(per-file gz6)=  35.9MB wall= 1.59s srv= 2.28s cli= 0.26s
+rt-pin-from2   gz  rep0 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 1.81s srv= 0.24s cli= 1.74s
+rt-pin-from2   gz  rep1 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 1.89s srv= 0.25s cli= 1.81s
+rt-pin-from2   inc rep0 wire=  83.4MB reqs=  52 skipped=0 fetched=  83.1MB model(gz1)=  42.3MB model(per-file gz6)=  37.7MB wall= 3.79s srv= 4.03s cli= 0.38s
+rt-pin-from2   inc rep1 wire=  83.4MB reqs=  52 skipped=0 fetched=  83.1MB model(gz1)=  42.3MB model(per-file gz6)=  37.7MB wall= 3.86s srv= 4.09s cli= 0.39s
+rt-pin-from3   gz  rep0 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 1.99s srv= 0.22s cli= 1.96s
+rt-pin-from3   gz  rep1 wire=  79.2MB reqs=   3 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 1.94s srv= 0.21s cli= 1.89s
+rt-pin-from3   inc rep0 wire=  78.6MB reqs=  15 skipped=0 fetched=  78.2MB model(gz1)=  40.3MB model(per-file gz6)=  35.9MB wall= 3.44s srv= 3.54s cli= 0.38s
+rt-pin-from3   inc rep1 wire=  78.6MB reqs=  15 skipped=0 fetched=  78.2MB model(gz1)=  40.3MB model(per-file gz6)=  35.9MB wall= 3.44s srv= 3.53s cli= 0.32s

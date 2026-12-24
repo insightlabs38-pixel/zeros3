@@ -10,6 +10,8 @@ set -u
 set_=$1; name=$2; layout=$3
 F=/home/user/f56; R=$F/raw/$set_; mkdir -p $R /tmp/f56keep
 K=/tmp/f56keep/$set_-$name
+# LANES_ONLY=1: the stores of an earlier run are kept; only the pull and incpull lanes run again (their files are replaced)
+if [ "${LANES_ONLY:-0}" != 1 ]; then
 $F/bin/f56panel -bin $F/bin/zeros3-pin -arm pin -work /tmp/f56w/$name -out $R/$name-push.jsonl -layout $layout -keys named -online -keep $K-pin > /tmp/f56-$name-push.log 2>&1 || { echo "push failed"; tail -5 /tmp/f56-$name-push.log; exit 1; }
 offline() { # offline ARM OPTIMIZE_FLAGS...
   local arm=$1; shift
@@ -30,6 +32,8 @@ offline() { # offline ARM OPTIMIZE_FLAGS...
 offline settled
 offline canon -canonical
 offline archive -canonical -archive -profile archive
+fi
+if [ "${LANES_ONLY:-0}" = 1 ]; then rm -f $R/$name-pull.jsonl $R/$name-incpull.jsonl; fi
 for st in pin canon archive; do
   $F/bin/f56panel pull -bin $F/bin/zeros3-cand -arm $name-$st -work /tmp/f56w/$name-pull -out $R/$name-pull.jsonl -layout $layout -keys named -existing $K-$st -images 1 -reps 3 -files 24 > /tmp/f56-$name-pull.log 2>&1 || { echo "pull $st failed"; tail -3 /tmp/f56-$name-pull.log; }
   n=$(wc -l < $layout/images.jsonl)
@@ -38,6 +42,6 @@ for st in pin canon archive; do
     $F/bin/f56panel incpull -bin $F/bin/zeros3-cand -arm $name-$st-from$from -work /tmp/f56w/$name-inc -out $R/$name-incpull.jsonl -layout $layout -keys named -existing $K-$st -from $from -reps 2 > /tmp/f56-$name-inc.log 2>&1 || { echo "incpull $st $from failed"; tail -3 /tmp/f56-$name-inc.log; }
   done
 done
-python3 $F/code/summ.py $R/$name-push.jsonl
+[ "${LANES_ONLY:-0}" = 1 ] || python3 $F/code/summ.py $R/$name-push.jsonl
 python3 $F/code/pull_summary.py $R/$name-pull.jsonl
 python3 $F/code/inc_summary.py $R/$name-incpull.jsonl

@@ -1,0 +1,74 @@
+# offline settled pass on a copy of the pin store, 2026-12-24T16:56:02Z, bin 72fc3746ab76
+before 209575055
+gc -apply rc 0 wall 0.02 s cpu 0.03 s maxrss 21188 KB
+repack -apply -max-live-percent 100 rc 0 wall 0.04 s cpu 0.05 s maxrss 27924 KB
+gc -apply rc 0 wall 0.02 s cpu 0.02 s maxrss 20360 KB
+after 209574667
+result           OK
+# offline canon pass on a copy of the pin store, 2026-12-24T16:56:03Z, bin 72fc3746ab76
+before 209575055
+optimize rc 0 wall 74.94 s cpu 169.20 s maxrss 806820 KB
+gc -apply rc 0 wall 0.02 s cpu 0.02 s maxrss 21060 KB
+repack -apply -max-live-percent 100 rc 0 wall 0.05 s cpu 0.06 s maxrss 27824 KB
+gc -apply rc 0 wall 0.01 s cpu 0.02 s maxrss 20316 KB
+after 210235569
+result           OK
+# offline archive pass on a copy of the pin store, 2026-12-24T16:57:19Z, bin 72fc3746ab76
+before 209575055
+optimize rc 0 wall 170.35 s cpu 371.26 s maxrss 831244 KB
+gc -apply rc 0 wall 0.08 s cpu 0.08 s maxrss 27236 KB
+repack -apply -max-live-percent 100 rc 0 wall 0.18 s cpu 0.24 s maxrss 37736 KB
+gc -apply rc 0 wall 0.05 s cpu 0.07 s maxrss 26264 KB
+after 119975208
+result           OK
+pin        named e0 node_exporter:node_exporter-v1.8.0   sent=  37.2MB alloc=  37.49MB bodies=None maint=1.5s cpu=0.9s passes=1
+pin        named e1 node_exporter:node_exporter-v1.8.1   sent=  37.2MB alloc=  66.91MB bodies=65536 maint=13.2s cpu=14.2s passes=1
+pin        named e2 node_exporter:node_exporter-v1.8.2   sent=  37.2MB alloc=  94.65MB bodies=98304 maint=16.7s cpu=21.0s passes=1
+pin        named e3 node_exporter:node_exporter-v1.9.0   sent= 114.7MB alloc= 209.72MB bodies=98304 maint=3.0s cpu=2.9s passes=1
+pin        named END logical=226.3MB alloc=209.72MB quiet_alloc=209.72MB quiet_s=5.1 quiet_cpu=0.8 hwm=700MB
+pin        named READS first=0.35s cpu=0.78 p95=118ms warm=0.24s 4k p50/p95/p99=0.49/0.98/1.46 1m p50/p95=2.3/4.2 hwm=209MB
+pin        named verify-deep ok=True 0.5s
+store      how  pass       n   MB wire    wall s   srv CPU   cli CPU      MB/s
+mc-archive dec  cold       1     199.1     0.914      2.02      0.33     125.5
+mc-archive dec  warm       3     199.1     0.716      1.65      0.25     160.1
+mc-archive gz   cold       1     114.7     6.717     15.10      1.38      17.1
+mc-archive gz   warm       3     114.7     6.984     16.03      1.33      16.4
+mc-canon   dec  cold       1     199.1     1.278      1.26      0.49      89.7
+mc-canon   dec  warm       3     199.1     1.280      1.26      0.41      89.6
+mc-canon   gz   cold       1     114.7     1.285      0.19      1.28      89.2
+mc-canon   gz   warm       3     114.7     1.068      0.15      1.04     107.4
+mc-pin     dec  cold       1     199.1     1.188      1.18      0.45      96.5
+mc-pin     dec  warm       3     199.1     1.227      1.20      0.43      93.5
+mc-pin     gz   cold       1     114.7     1.078      0.19      1.06     106.4
+mc-pin     gz   warm       3     114.7     1.051      0.17      1.02     109.2
+files mc-archive n=25 bytes=39.0MB wall p50=3.28ms p95=7.78ms max=107.0ms total=0.19s srvCPU=0.35s
+files mc-canon   n=25 bytes=39.0MB wall p50=6.69ms p95=507.46ms max=1397.5ms total=2.05s srvCPU=2.36s
+files mc-pin     n=25 bytes=39.0MB wall p50=7.23ms p95=567.17ms max=1870.6ms total=2.61s srvCPU=2.99s
+index mc-pin     local/gomodcache-node_exporter/node_exporter-v1.9.0/layer0 entries=7862 json=1582KB wall=2399ms srvCPU=2.64s
+index mc-canon   local/gomodcache-node_exporter/node_exporter-v1.9.0/layer0 entries=7862 json=1582KB wall=2413ms srvCPU=2.65s
+index mc-archive local/gomodcache-node_exporter/node_exporter-v1.9.0/layer0 entries=7862 json=1582KB wall=671ms srvCPU=2.04s
+mc-archive-from2 gz  rep0 wire=  37.2MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 3.77s srv=10.29s cli= 0.62s
+mc-archive-from2 gz  rep1 wire=  37.2MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 3.38s srv= 9.17s cli= 0.62s
+mc-archive-from2 inc rep0 wire=   8.4MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.6MB model(per-file gz6)=   0.4MB wall= 0.41s srv= 0.89s cli= 0.12s
+mc-archive-from2 inc rep1 wire=   8.4MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.6MB model(per-file gz6)=   0.4MB wall= 0.45s srv= 0.96s cli= 0.13s
+mc-archive-from3 gz  rep0 wire= 114.7MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 6.84s srv=15.65s cli= 1.22s
+mc-archive-from3 gz  rep1 wire= 114.7MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 6.67s srv=15.86s cli= 1.17s
+mc-archive-from3 inc rep0 wire= 135.3MB reqs= 434 skipped=0 fetched= 126.4MB model(gz1)= 103.2MB model(per-file gz6)= 101.0MB wall= 2.05s srv= 3.98s cli= 0.39s
+mc-archive-from3 inc rep1 wire= 135.3MB reqs= 434 skipped=0 fetched= 126.4MB model(gz1)= 103.2MB model(per-file gz6)= 101.0MB wall= 2.09s srv= 4.08s cli= 0.38s
+mc-canon-from2 gz  rep0 wire=  37.2MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 0.73s srv= 0.25s cli= 0.65s
+mc-canon-from2 gz  rep1 wire=  37.2MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 0.73s srv= 0.27s cli= 0.64s
+mc-canon-from2 inc rep0 wire=   8.4MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.6MB model(per-file gz6)=   0.4MB wall= 1.16s srv= 1.31s cli= 0.12s
+mc-canon-from2 inc rep1 wire=   8.4MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.6MB model(per-file gz6)=   0.4MB wall= 1.20s srv= 1.38s cli= 0.12s
+mc-canon-from3 gz  rep0 wire= 114.7MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 1.01s srv= 0.17s cli= 0.99s
+mc-canon-from3 gz  rep1 wire= 114.7MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 1.21s srv= 0.19s cli= 1.14s
+mc-canon-from3 inc rep0 wire= 135.3MB reqs= 434 skipped=0 fetched= 126.4MB model(gz1)= 103.2MB model(per-file gz6)= 101.0MB wall= 6.70s srv= 9.39s cli= 0.48s
+mc-canon-from3 inc rep1 wire= 135.3MB reqs= 434 skipped=0 fetched= 126.4MB model(gz1)= 103.2MB model(per-file gz6)= 101.0MB wall= 6.63s srv= 9.34s cli= 0.46s
+mc-pin-from2   gz  rep0 wire=  37.2MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 0.72s srv= 0.25s cli= 0.63s
+mc-pin-from2   gz  rep1 wire=  37.2MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 0.70s srv= 0.26s cli= 0.62s
+mc-pin-from2   inc rep0 wire=   8.4MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.6MB model(per-file gz6)=   0.4MB wall= 1.18s srv= 1.38s cli= 0.11s
+mc-pin-from2   inc rep1 wire=   8.4MB reqs=   2 skipped=0 fetched=   0.0MB model(gz1)=   0.6MB model(per-file gz6)=   0.4MB wall= 1.16s srv= 1.34s cli= 0.11s
+mc-pin-from3   gz  rep0 wire= 114.7MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 1.12s srv= 0.20s cli= 1.11s
+mc-pin-from3   gz  rep1 wire= 114.7MB reqs=   1 skipped=0 fetched=   0.0MB model(gz1)=   0.0MB model(per-file gz6)=   0.0MB wall= 1.28s srv= 0.21s cli= 1.26s
+mc-pin-from3   inc rep0 wire= 135.3MB reqs= 434 skipped=0 fetched= 126.4MB model(gz1)= 103.2MB model(per-file gz6)= 101.0MB wall= 6.73s srv= 9.38s cli= 0.49s
+mc-pin-from3   inc rep1 wire= 135.3MB reqs= 434 skipped=0 fetched= 126.4MB model(gz1)= 103.2MB model(per-file gz6)= 101.0MB wall= 6.75s srv= 9.38s cli= 0.45s
+DEVDONE
