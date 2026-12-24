@@ -194,7 +194,7 @@ func TestAstraLab(t *testing.T) {
 			door.Store(tag)
 			fmt.Printf("prime=%s bytes=%d budget=%d\n", key, len(body), w.budget)
 		}
-		// Side clients issue signed short reads until the measured large
+		// Side clients issue signed ranges until the measured large
 		// transfers finish. Include their CPU and bytes in process totals.
 		mixed := strings.Fields(os.Getenv("SIDE"))
 		sideLat := make([][]int64, len(mixed))
@@ -234,24 +234,29 @@ func TestAstraLab(t *testing.T) {
 			}()
 		}
 		for id, short := range mixed {
+			width := 4096
+			if strings.HasPrefix(short, "long-") {
+				width = 2033 << 10
+				short = strings.TrimPrefix(short, "long-")
+			}
 			expected := l.want[short]
-			if len(expected) < 4096 {
+			if len(expected) < width {
 				t.Fatal("short key", short)
 			}
 			bg.Add(1)
 			go func() {
 				defer bg.Done()
-				buf := make([]byte, 4097)
+				buf := make([]byte, width+1)
 				for k := 0; ; k++ {
 					select {
 					case <-stop:
 						return
 					default:
 					}
-					lo := (k*87539 + 127) % (len(expected) - 4095)
+					lo := (k*87539 + 127) % (len(expected) - width + 1)
 					start := time.Now()
 					req := mustSignedRequest(t, signer, "GET", ts.URL+"/b/"+short, nil)
-					req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", lo, lo+4095))
+					req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", lo, lo+width-1))
 					resp, err := client.Do(req)
 					if err != nil {
 						t.Error(err)
@@ -259,7 +264,7 @@ func TestAstraLab(t *testing.T) {
 					}
 					n, err := io.ReadFull(resp.Body, buf)
 					resp.Body.Close()
-					if n != 4096 || err != io.ErrUnexpectedEOF || resp.StatusCode != 206 || resp.ContentLength != 4096 || !bytes.Equal(buf[:4096], expected[lo:lo+4096]) {
+					if n != width || err != io.ErrUnexpectedEOF || resp.StatusCode != 206 || resp.ContentLength != int64(width) || !bytes.Equal(buf[:width], expected[lo:lo+width]) {
 						t.Errorf("side %s %d %d %v", short, resp.StatusCode, n, err)
 						return
 					}

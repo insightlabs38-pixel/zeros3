@@ -43,7 +43,7 @@ See STATE for revisions, groups and receipts. Feed comparisons to `python3 "$D/c
 Signed GETs check every byte. Medians include clients. Key / KiB (0 whole) / clients / requests, µs.
 Pack counters require tracing. Trace-off zeros are unmeasured. Scrub includes the last pass.
 Closed loop on a shared host. Store reopened, OS cache warm. No physical media or WAN inference.
-Run `bash "$D/code/check-series.sh"` here for private index parity. Apply patches 0001–0012 (include 0010a) to the pin in order via `gzip -dc "$p" | git apply --index`. 0004 adds two measured test costs.
+Run `bash "$D/code/check-series.sh"` here for private index parity. Apply patches 0001–0014 (include 0010a) to the pin in order via `gzip -dc "$p" | git apply --index`. 0004 and 0013 add eight measured test costs.
 Independent diffs via `bash "$D/code/long-only.sh" UNIT` for cache, loans, serial, frames, lifetime, inflate or interior.
 Redirect stdout to a diff. The script repoints the source map and checks application to the pin.
 Tests ran on the combined candidate. On newer trees merge cost metadata separately, regenerate

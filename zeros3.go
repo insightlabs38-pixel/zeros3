@@ -132,35 +132,35 @@ import (
 //    63570    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
 //    66889    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
 //    68094    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    69102    Delta sync client, credentials, and parallel transfer
-//    73757    Bulk logical-chunk transport (v2)
-//    74698    Recursive directory sync
-//    75657    Remote replication (`zeros3 replicate`)
-//    77038    Peer-assisted corruption repair (`zeros3 repair`)
-//    78019    Namespace (prefix/bucket) replication
-//    80950    Copy-on-write namespace fork (`zeros3 fork`)
-//    81158    Snapshots and restore
-//    83718    Structural diff and inspect (introspection)
-//    84286    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
-//    86845    Portable snapshot bundles (`zeros3 bundle`)
-//    88689    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    89569    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   109654    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   123887    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   132473    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   133570    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   134709    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   136146    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   137383    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   138838    Verified decoded-window cache (B9)
-//   141727    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   143072    Windowed and estimated similarity deltas (extracted dcore)
-//   145752    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   153938    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   160210    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   162431    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   166097    CLI dispatch, HTTP server/startup, and main
-//   186781    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//    69117    Delta sync client, credentials, and parallel transfer
+//    73772    Bulk logical-chunk transport (v2)
+//    74713    Recursive directory sync
+//    75672    Remote replication (`zeros3 replicate`)
+//    77053    Peer-assisted corruption repair (`zeros3 repair`)
+//    78034    Namespace (prefix/bucket) replication
+//    80965    Copy-on-write namespace fork (`zeros3 fork`)
+//    81173    Snapshots and restore
+//    83733    Structural diff and inspect (introspection)
+//    84301    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+//    86860    Portable snapshot bundles (`zeros3 bundle`)
+//    88704    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    89584    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   109669    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   123902    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   132488    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   133585    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   134724    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   136161    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   137398    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   138853    Verified decoded-window cache (B9)
+//   141742    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   143087    Windowed and estimated similarity deltas (extracted dcore)
+//   145767    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   153953    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   160225    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   162446    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   166112    CLI dispatch, HTTP server/startup, and main
+//   186796    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -68477,7 +68477,7 @@ func chunkCacheBytes() int64 {
 // writes it to the socket, then the next run is read: the single goroutine does
 // all of it one after another, and SHA-256 over every chunk is most of the
 // work. For a large range the pipeReader plans the same runs the serial reader
-// would (planOnly), executes up to pipeWorkers of them concurrently, and hands
+// would (planRun), executes up to pipeWorkers of them concurrently, and hands
 // the verified chunks to the consumer strictly in order.
 //
 // What does not change: every record is validated against its locator entry
@@ -68544,6 +68544,7 @@ type pipeReader struct {
 	cur      *pipeTask
 	curK     int
 	inflight int64
+	serial   bool // a run exceeds the entire speculation budget
 	jobs     chan *pipeTask
 	workers  int
 	cancel   chan struct{}
@@ -68595,7 +68596,7 @@ func (c *countedReader) close() {
 // newPipeReader's caller has already counted the stream, which close returns.
 func (s *Store) newPipeReader(sm *servedManifest, rng byteRange) *pipeReader {
 	pl := s.newServedReader(sm, rng)
-	pl.cc = nil // large streams neither read nor fill the chunk cache
+	pl.cc, pl.admit = nil, false // large streams neither read nor fill the chunk cache
 	pl.maxStored = pipeRunMaxStored
 	pl.pr = newPackRunReader(s.packSnap(), s.packTrace, &s.fds)
 	// One wave executing and one ready. A slow consumer then pins at most
@@ -68604,22 +68605,12 @@ func (s *Store) newPipeReader(sm *servedManifest, rng byteRange) *pipeReader {
 	return &pipeReader{s: s, m: sm, rng: rng, plan: pl, jobs: make(chan *pipeTask, min(2*width, pipeMaxTasks)), cancel: make(chan struct{}), counted: true}
 }
 
-// planOnly is planRun without the I/O: it returns copies of the digests and
-// locators of the run that starts at chunk i, or ok=false when chunk i is not
-// served from a pack.
-func (m *manifestReader) planOnly(i int, sum [32]byte, chunkStart int64) (sums [][32]byte, locs []packLoc, ok bool) {
-	if !m.planRun(i, sum, chunkStart) {
-		return nil, nil, false
-	}
-	return append([][32]byte(nil), m.sums...), append([]packLoc(nil), m.locs...), true
-}
-
 // fill plans and launches runs until a bound is reached or the range is covered.
 func (p *pipeReader) fill() {
 	pl := p.plan
 	for len(p.queue) < cap(p.jobs) && p.inflight < pipeInflightBytes && pl.idx < p.m.chunkCount() && pl.offset <= p.rng.end {
 		i, start := pl.idx, pl.offset
-		t := &pipeTask{first: i, n: 1, done: make(chan struct{})}
+
 		// The status line waits for a verified chunk. Limit the first run
 		// to a short prefix (always at least one record), then coalesce
 		// normally. Keep the original geometry for remote prefetch.
@@ -68632,19 +68623,29 @@ func (p *pipeReader) fill() {
 		if prefix {
 			pl.maxStored = min(cmp.Or(pipeRunMaxStored, packRunMaxStored), 128<<10)
 		}
-		sums, locs, ok := pl.planOnly(i, p.m.sum(i), start)
+		packed := pl.planRun(i, p.m.sum(i), start)
 		pl.maxStored = pipeRunMaxStored
-		if ok {
+		count := 1
+		if packed {
+			count = len(pl.sums)
+		}
+		end := p.m.start(i + count)
+		size := end - start
+		// A run is indivisible for dispatch. Wait for space instead of
+		// issuing smaller reads or overdrawing the queue. No locator
+		// copies, remote prefetch or task allocations until admitted.
+		if size > pipeInflightBytes-p.inflight {
+			return
+		}
+		t := &pipeTask{first: i, n: count, bytes: size, done: make(chan struct{})}
+		if packed {
 			pl.prefetchRemote(i)
-			t.sums, t.locs, t.n = sums, locs, len(sums)
+			t.sums, t.locs = slices.Clone(pl.sums), slices.Clone(pl.locs)
 		} else {
 			t.sums = [][32]byte{p.m.sum(i)}
 		}
-		for k := 0; k < t.n; k++ {
-			t.bytes += p.m.length(i + k)
-		}
-		pl.idx += t.n
-		pl.offset = p.m.start(pl.idx)
+		pl.idx += count
+		pl.offset = end
 		p.inflight += t.bytes
 		p.queue = append(p.queue, t)
 		if prefix {
@@ -68710,21 +68711,35 @@ func (p *pipeReader) release(t *pipeTask) {
 }
 
 func (p *pipeReader) next() ([]byte, error) {
+	if p.closed {
+		return nil, cmp.Or(p.err, io.EOF)
+	}
 	if p.err != nil {
 		return nil, p.err
 	}
 	for {
 		if p.cur == nil {
-			p.fill()
-			if len(p.queue) == 0 {
-				p.finish()
-				if p.plan.offset <= p.rng.end {
-					p.err = fmt.Errorf("manifest chunks end before requested range")
-					return nil, p.err
-				}
-				return nil, io.EOF
+			if !p.serial {
+				p.fill()
 			}
-			p.cur, p.queue, p.curK = p.queue[0], p.queue[1:], 0
+			if len(p.queue) == 0 {
+				// A zero limit, or a run larger than the whole window:
+				// the drained planner already points at the next chunk.
+				// Continue on the caller, borrowing one record at a time.
+				if p.plan.offset <= p.rng.end {
+					p.serial = true
+					data, err := p.plan.next()
+					if err == nil {
+						return data, nil
+					}
+					p.err = err
+				}
+				p.finish()
+				return nil, cmp.Or(p.err, io.EOF)
+			}
+			p.cur, p.curK = p.queue[0], 0
+			p.queue[0] = nil // release completed tasks even if the queue still shares its array
+			p.queue = p.queue[1:]
 			<-p.cur.done
 		}
 		if p.curK >= p.cur.n {
