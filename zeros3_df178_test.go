@@ -20,6 +20,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"testing"
 	"time"
@@ -701,10 +702,11 @@ func TestDF178Cuts(t *testing.T) {
 
 	// The server goes away after some of the content.
 	work := t.TempDir()
-	left := 1300 << 10
+	var left atomic.Int64
+	left.Store(1300 << 10)
 	flaky := df175Proxy(t, direct, nil, func(r *http.Request, data []byte) []byte {
 		if strings.Contains(r.URL.Path, "fetch") {
-			if left -= len(data); left < 0 && len(data) > 100<<10 {
+			if left.Add(-int64(len(data))) < 0 && len(data) > 100<<10 {
 				panic(http.ErrAbortHandler)
 			}
 		}
@@ -814,4 +816,87 @@ func TestDF178Peers(t *testing.T) {
 	cfg = treeRestoreConfig{Tree: id, Out: filepath.Join(t.TempDir(), "out")}
 	(&df178Run{t, s, direct, true, 0, 0}).ok(cfg)
 	df178Same(t, cfg.Out, ranks, nil)
+}
+
+// TestDF178Commands: the commands say the same of a store and of the server that has it.
+func TestDF178Commands(t *testing.T) {
+	state := df162Make(rand.New(rand.NewPCG(178, 8)))
+	s := df163Open(t, t.TempDir())
+	c := df145Serve(t, s)
+	host, work := t.TempDir(), t.TempDir()
+	ranks := state.layout(t, host, 5)
+	res, err := s.CheckpointSave(ranks, "", 0, nil, false, false)
+	mustOK(t, err)
+	id := res.Root.Tree
+	boxes := filepath.Join(work, "boxes.json")
+	mustOK(t, os.WriteFile(boxes, []byte(fmt.Sprintf(`[{"name": %q, "from": [3, 0], "to": [90, 200]}, {"name": %q, "as": "x"}]`, state[0].name, state[1].name)), 0o644))
+	both := func(cmd string, a checkpointArgs, args ...string) (out [2][]byte) {
+		t.Helper()
+		for i := range out {
+			var b bytes.Buffer
+			if a := a; i == 0 {
+				if a.out != "" {
+					a.out += "-store"
+				}
+				mustOK(t, s.checkpointCommand(cmd, args, a, &b))
+			} else {
+				if a.out != "" {
+					a.out += "-server"
+				}
+				mustOK(t, remoteCheckpointCommand(c, cmd, args, a, 2, 0, &b))
+			}
+			out[i] = b.Bytes()
+		}
+		return out
+	}
+	equal := func(what string, x [2][]byte, want []byte) {
+		t.Helper()
+		if len(x[0]) == 0 || !bytes.Equal(x[0], x[1]) || want != nil && !bytes.Equal(x[0], want) {
+			t.Fatalf("%s: %d and %d bytes, want %d", what, len(x[0]), len(x[1]), len(want))
+		}
+	}
+	files := func(p string) (x [2][]byte) {
+		for i, e := range []string{"-store", "-server"} {
+			b, err := os.ReadFile(filepath.Join(work, p+e))
+			mustOK(t, err)
+			x[i] = b
+		}
+		return x
+	}
+	equal("tensors", both("tensors", checkpointArgs{}, id), nil)
+	equal("cat", both("cat", checkpointArgs{slice: "5:300,10:20"}, id, state[0].name), state[0].box(5, 300, 10, 20))
+	equal("cat", both("cat", checkpointArgs{}, id, state[2].name), state[2].data)
+	both("extract", checkpointArgs{out: filepath.Join(work, "all"), match: "part"}, id)
+	equal("extract", files("all"), nil)
+	both("extract", checkpointArgs{out: filepath.Join(work, "boxes"), boxes: boxes}, id)
+	x := files("boxes")
+	equal("boxes", x, nil)
+	df178Safetensors(t, x[0], map[string][]byte{state[0].name: state[0].box(3, 90, 0, 200), "x": state[1].data}, map[string][]int{state[0].name: {87, 200}, "x": state[1].shape})
+	for _, a := range []checkpointArgs{{}, {update: true}, {update: true, files: "shard-[12]", remove: true}} {
+		a.out = filepath.Join(work, "restored")
+		both("restore", a, id)
+		var sel func(string) bool
+		if a.files != "" {
+			sel = regexp.MustCompile(a.files).MatchString
+		}
+		df178Same(t, a.out+"-store", ranks, sel)
+		df178Same(t, a.out+"-server", ranks, sel)
+	}
+	// An incomplete group needs -partial, wherever that is noticed.
+	mustOK(t, os.Remove(filepath.Join(ranks, "shard-3.safetensors")))
+	res, err = s.CheckpointSave(ranks, "", 0, nil, true, false)
+	mustOK(t, err)
+	a := checkpointArgs{out: filepath.Join(work, "partial")}
+	if err := remoteCheckpointCommand(c, "restore", []string{res.Root.Tree}, a, 2, 0, io.Discard); !errors.Is(err, errCheckpointIncomplete) {
+		t.Fatalf("an incomplete group: %v", err)
+	}
+	a.partial = true // what the refused run fetched serves this one
+	var b bytes.Buffer
+	mustOK(t, remoteCheckpointCommand(c, "restore", []string{res.Root.Tree}, a, 2, 0, &b))
+	var got TreeRestoreResult
+	if mustOK(t, json.Unmarshal(b.Bytes(), &got)); !got.Resumed || got.Unchanged != got.Files {
+		t.Errorf("%+v", got)
+	}
+	df178Same(t, a.out, ranks, nil)
+	df178Alone(t, work)
 }
