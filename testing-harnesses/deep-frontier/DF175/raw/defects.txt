@@ -1,0 +1,18 @@
+output not compared with its ID at the commit: caught --- FAIL: TestDF175Commit
+inline output not compared: caught --- FAIL: TestDF175Commit
+earlier result replaces a later one: caught --- FAIL: TestDF175Commit
+time of use not kept: caught --- FAIL: TestDF175Trim
+generation not held: caught --- FAIL: TestDF175Trim
+client believes the chunk list: caught --- FAIL: TestDF175WrongIndex
+client believes inline bytes: caught --- FAIL: TestDF175WrongIndex
+interrupted build publishes: caught --- FAIL: TestDF175GocacheProtocol
+arriving records decoded and stored raw: caught --- FAIL: TestDF175GroupLifecycle
+another order is a new generation: caught --- FAIL: TestDF175GocacheProtocol
+action offered without its output: caught --- FAIL: TestDF175Edges
+trim ignores outputs still in use: caught --- FAIL: TestDF175Edges
+trim ignores actions of this build: caught --- FAIL: TestDF175Edges
+lost output not asked for: caught --- FAIL: TestDF175Commit
+a second writer refused at once: caught --- FAIL: TestDF175Commit
+pinned build sees other results: caught --- FAIL: TestDF175Edges
+
+The first four of the last six were missed (or did not build) before TestDF175Edges and better mutants; that test was written for them.

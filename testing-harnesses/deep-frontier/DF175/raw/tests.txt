@@ -1,0 +1,8 @@
+Focused tests; no gate here (raw/gate.txt). Engines: own part 088e8e67 (81cff6c6) and later; combined from 3323a1b5 on.
+normal and ZEROS3_G1_RETIRE_ALL=1, TestDF175*, FuzzDF175BuildSet's seeds: pass, about 5 s per mode, on the own part and on the combined engine with zeros3_df175_group_test.go
+affected by the changes to bulk fetch and native stream, both modes: TestBulkFetch_ClientRejectsDishonestResponses TestBulkFetch_SendsOnlyLogicalBytesFromAnyRepresentation TestBulkFetch_ServerSideFailures TestBulkFraming_BoundaryBatchesParse TestBulkRepair_PartialSuccessSurvivesBatchFailure TestDF124PeerReplaySafe TestDF163CompressedStream TestDF22NativeWindowFallsBackPerObject TestDF86ReplicationWindowFailureFallsBack TestDF86ReplicationWindowsOverlap TestFB02_BulkRequiresSignedPayload TestFB08NativeNamespaceThousandObjects TestFB08NativeResumeWaitsForMatchingStream TestFB08NativeStreamKeepsVerifiedPrefix TestFB08NativeWireSelection TestReplicate_ResumeAfterPartialPriorUpload TestDF163Transfer
+  17 of 17 pass (TestFB08NativeWireSelection reads zeros3.go and had to be run from the repository)
+race, TestDF175* of the own part: clean, 25 s
+fuzz, FuzzDF175BuildSet 40 s, 95 000 executions: no finding
+Interaction, golang.org/x/tools v0.51.0 to v0.52.0, 20 ms, 100 Mbit/s, combined engine: gocache 16.8 s, objects 43.9 s; development before the merge 15.6 and 46.3
+  settled MB: objects 327.8, repack 63.5 (78 CPU-s), -recompress 63.0; gocache 92.5, repack 89.8 (1.3), -recompress 88.0 (18.5), with -raw-min-benefit 0.1 86.2

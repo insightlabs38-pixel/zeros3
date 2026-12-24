@@ -530,6 +530,67 @@ func TestDF175Trim(t *testing.T) {
 	}
 }
 
+// TestDF175Edges: the server itself offers no action without its output; an action used again after the limit stays, and so does an
+// output that looks older than its action; a pinned build takes nothing newer from a local directory it shares.
+func TestDF175Edges(t *testing.T) {
+	clock := time.Now()
+	ftNow = func() time.Time { return clock }
+	t.Cleanup(func() { ftNow = time.Now })
+	s := df163Open(t, t.TempDir())
+	peer := df145Serve(t, s)
+	tree, dir := df175Cache(t, peer), t.TempDir()
+	want := map[string][]byte{"again": []byte("used again"), "young": []byte("its output looks old"), "gone": []byte("unused"), "lost": []byte("without output")}
+	commit := func(set *buildSet) BuildCommit {
+		t.Helper()
+		res, err := s.buildCommit(tree, "j", set, 5*24*time.Hour, 0)
+		mustOK(t, err)
+		return res
+	}
+	commit(df175Set(want, clock))
+	index := func() (keys []string) {
+		t.Helper()
+		rd, err := s.FileTreeOpenReader(tree, 0)
+		mustOK(t, err)
+		defer rd.Close()
+		set, err := s.buildIndex(rd, "j")
+		mustOK(t, err)
+		for key := range want {
+			a := sha256.Sum256([]byte(key))
+			if slices.ContainsFunc(set.actions, func(x buildAction) bool { return x.id == a }) {
+				keys = append(keys, key)
+			}
+		}
+		slices.Sort(keys)
+		return keys
+	}
+	w, err := s.FileTreeOpen(tree, 0)
+	mustOK(t, err)
+	path := func(id [32]byte, kind byte) string { d, n := buildName(id, kind); return d + "/" + n }
+	mustOK(t, w.Remove(path(sha256.Sum256(want["lost"]), 'd')))
+	later := clock.Add(5 * 24 * time.Hour)
+	mustOK(t, w.SetAttr(path(sha256.Sum256([]byte("young")), 'a'), FileTreeAttr{Mtime: &later}))
+	df150Commit(t, w)
+	mustOK(t, w.Close())
+	if k := index(); !slices.Equal(k, []string{"again", "gone", "young"}) {
+		t.Fatalf("offered: %v", k)
+	}
+	clock = clock.Add(6 * 24 * time.Hour)
+	if res := commit(df175Set(map[string][]byte{"again": want["again"]}, clock)); res.Trimmed != 2 {
+		t.Fatalf("%+v", res)
+	}
+	if k := index(); !slices.Equal(k, []string{"again", "young"}) {
+		t.Fatalf("left: %v", k)
+	}
+
+	g := df175Start(t, gocacheConfig{Peer: peer, Tree: tree, Dir: dir})
+	g.put("newer", []byte("newer"))
+	g.close()
+	g = df175Start(t, gocacheConfig{Peer: peer, Tree: tree, Dir: dir, Gen: 4})
+	g.get("newer", nil)
+	g.get("young", want["young"])
+	g.close()
+}
+
 // TestDF175Outage: without the server a build goes on, and the next one with the same directory publishes its results. Also a
 // server that loses an output between the index and the commit is given it again.
 func TestDF175Outage(t *testing.T) {

@@ -1,5 +1,5 @@
 import subprocess,os,shutil,sys
-S,R=sys.argv[1:] # scratch directory, repository: plants one defect at a time and runs the DF175 tests in both storage modes
+S,R=sys.argv[1:3] # and, if given, words of the names to run; scratch directory, repository: plants one defect at a time and runs the DF175 tests in both storage modes
 src=open(R+'/zeros3.go').read()
 M={
  'output not compared with its ID at the commit':('	if [32]byte(sum.Sum(nil)) != o.id {\n		return nil, bad','	if false {\n		return nil, bad'),
@@ -10,8 +10,8 @@ M={
  'trim ignores actions of this build':('		if keepAct[id] {\n			continue','		if false {\n			continue'),
  'time of use not kept':('now.Unix()-f.used < int64(buildTouchEvery/time.Second)','true'),
  'generation not held':('			if err = s.holdRoot(root, token); err != nil {\n				break\n			}\n		}\n		var set','			_ = token\n		}\n		var set'),
- 'lost output not asked for':('o.how == buildNamed && (!ok || f.size != o.size)','false'),
- 'a second writer refused at once':('!errors.Is(err, errVolumeBusy) || time.Now().After(end)','true'),
+ 'lost output not asked for':('o.how == buildNamed && (!ok || f.size != o.size)','o.how == buildNamed && ok && f.size < 0'),
+ 'a second writer refused at once':('!errors.Is(err, errVolumeBusy) || time.Now().After(end)','!end.IsZero()'),
  'client believes the chunk list':('l.err == nil && !(len(ps) == 1','false && !(len(ps) == 1'),
  'client believes inline bytes':('if l.err = errBuildSet; sha256.Sum256(o.data) == o.id','if l.err = errBuildSet; true'),
  'pinned build sees other results':('	if c.cfg.Gen != 0 {\n		return a, "", false','	if false {\n		return a, "", false'),
@@ -36,4 +36,4 @@ def one(i,name):
     shutil.rmtree(d,ignore_errors=True); return f'{name}: '+('caught '+out[0] if out else 'NOT CAUGHT')
 from concurrent.futures import ThreadPoolExecutor
 with ThreadPoolExecutor(2) as p:
-    for r in p.map(lambda x: one(*x), enumerate(M)): print(r,flush=True)
+    for r in p.map(lambda x: one(*x), enumerate(k for k in M if len(sys.argv)<4 or any(w in k for w in sys.argv[3:]))): print(r,flush=True)
