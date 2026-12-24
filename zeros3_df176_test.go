@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"cmp"
 	"compress/flate"
+	"context"
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
@@ -687,7 +688,7 @@ func (d *df176Disk) save(t *testing.T, path string) {
 		st = append(st, make([]byte, 4+8+4)...)
 		st = be.AppendUint32(st, 16)
 		st = be.AppendUint64(st, uint64(7*i))
-		st = be.AppendUint64(st, uint64(d.size))
+		st = be.AppendUint64(st, uint64(len(s.data)))
 		st = append(append(st, id...), s.name...)
 		if i < len(d.snaps)-1 { // qemu does not write the padding of the last entry
 			st = append(st, make([]byte, (8-len(st)%8)%8)...)
@@ -809,6 +810,42 @@ func TestDF176Histories(t *testing.T) {
 				if data := want[g]; data != nil && !bytes.Equal(df176Read(t, s, vol, g), data) {
 					t.Fatalf("generation %d changed", g)
 				}
+			}
+		}
+	})
+}
+
+// TestDF176Grown: an overlay that was smaller than its backing file and grows shows what the backing file has there.
+func TestDF176Grown(t *testing.T) {
+	df176Stores(t, func(t *testing.T, s *Store, to imgStore) {
+		dir := t.TempDir()
+		rng := rand.New(rand.NewPCG(176, 3))
+		base := newDF176Disk(rng, 12, 60<<12, "", nil)
+		for range 90 {
+			base.step()
+		}
+		base.save(t, filepath.Join(dir, "base.qcow2"))
+		d := newDF176Disk(rng, 12, 30<<12, "base.qcow2", base.data)
+		path := filepath.Join(dir, "over.qcow2")
+		d.when = base.when.Add(time.Hour)
+		d.step()
+		d.snap()
+		d.save(t, path)
+		res, err := imgCapture(to, path, ImageCapture{Chain: true})
+		mustOK(t, err)
+		d.size, d.below = 60<<12, bytes.Clone(base.data)
+		d.data = append(d.data, base.data[30<<12:]...)
+		d.at = append(d.at, make([]uint64, 30)...)
+		d.snap()
+		d.save(t, path)
+		res2, err := imgCapture(to, path, ImageCapture{Volume: res.Volume, Chain: true, Verify: true})
+		mustOK(t, err)
+		if res2.Base == 0 || len(res2.States) != 2 {
+			t.Fatalf("captured %+v", res2)
+		}
+		for i, c := range res2.States {
+			if !bytes.Equal(df176Read(t, s, res.Volume, c.Generation), d.data) {
+				t.Errorf("state %d differs", i)
 			}
 		}
 	})
@@ -1141,6 +1178,19 @@ func TestDF176Clone(t *testing.T) {
 		if err := w.Clone(rd, []VolumeClone{bad}); err == nil {
 			t.Fatalf("%+v was cloned", bad)
 		}
+	}
+	// Until the commit nothing but the writer names what it cloned: the source may go, and a collection may run.
+	src2, err := s.VolumeImport(bytes.NewReader(df176Cluster(1, 64<<10, 77)), 64<<10, VolumeGeometry{})
+	mustOK(t, err)
+	rd2, err := s.VolumeOpenReader(src2.Volume, 0)
+	mustOK(t, err)
+	mustOK(t, w.Clone(rd2, []VolumeClone{{0, 0, 64 << 10}}))
+	copy(model, df176Cluster(1, 64<<10, 77))
+	rd2.Close()
+	mustOK(t, s.VolumeDelete(src2.Volume))
+	for range 3 {
+		_, err = s.maintainOnline(context.Background(), b4Opts())
+		mustOK(t, err)
 	}
 	root, err := w.Commit()
 	mustOK(t, err)

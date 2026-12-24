@@ -9,20 +9,20 @@ D = [
  ("a snapshot's clusters are compared by L1 only", "if a[j] != b[j] {\n\t\t\t\t\tadd(i, int64(j))", "if a[j] != b[j] && j > 0 {\n\t\t\t\t\tadd(i, int64(j))"),
  ("an overlay's zeros are left out", "if e != 0 {\n\t\t\t\t\tadd(i, int64(j))", "if e != q2Zero && e != 0 {\n\t\t\t\t\tadd(i, int64(j))"),
  ("a larger state is not cleared at its end", "if old.size != st.size { //", "if false { //"),
- ("clusters inside the tables are rebuilt", "if err != nil || imgTouches(meta, off, int64(len(raw))) {", "if err != nil {"),
+ ("a grown state is not compared with its own size", "if old.size != st.size { //", "if old.size > st.size { //"),
  ("content of zeros is cloned as a hole", "ok && !volIsZeroAny(plain) {", "ok {"),
  ("one position too far back", "maxDist           = 1<<12 - 262", "maxDist           = 1<<12 - 261"),
  ("a block that left the window is stored", "z.block(p[blockAt:to], final, blockAt >= base)", "z.block(p[blockAt:to], final, true)"),
- ("a changed image is published", "if err := x.file.unchanged(); err != nil {", "if err := x.file.unchanged(); false {"),
- ("locks are not asked", "err == nil && l.Type != syscall.F_UNLCK {", "false {"),
+ ("a changed image is published", "if err := x.file.unchanged(); err != nil {", "if err := x.file.unchanged(); err != nil && false {"),
+ ("locks are not asked", "err == nil && l.Type != syscall.F_UNLCK {", "err == nil && l.Type > 99 {"),
  ("size changes are not reported", "lo < end { // of two sizes", "false { // of two sizes"),
  ("runs are compared by number", "a.root.runs[same] == b.root.runs[same] {", "true {"),
  ("a clone is not registered for collections", "return w.flush() // from here on", "return nil // from here on"),
  ("edits do not wait for a clone", "for d.f != nil && d.f.src != nil && d.err == nil && !d.closed {", "for false {"),
  ("a note is inherited", "w.last, w.st, w.note = w.st, VolumeCommitStats{}, nil", "w.last, w.st = w.st, VolumeCommitStats{}"),
  ("the feature of notes is not raised", "if len(r.Note) > 0 {\n\t\tif err := s.ensureFeature", "if false {\n\t\tif err := s.ensureFeature"),
- ("a delta overlay does not hide holes", "mark(lo, hi, 1)", "_ = lo"),
- ("the backing file of a delta is not compared", "} else if _, err := st.compare(base); err != nil {", "} else if _, err := st.compare(base); false {"),
+ ("a delta overlay does not hide holes", "mark(lo, hi, 1)", "mark(lo, lo, 1)"),
+ ("the backing file of a delta is not compared", "} else if _, err := st.compare(base); err != nil {", "} else if _, err := st.compare(base); err != nil && false {"),
  ("a backing file is followed unasked", "if !chain {\n", "if false {\n"),
 ]
 os.makedirs(work, exist_ok=True)
@@ -38,5 +38,6 @@ for i, (name, a, b) in enumerate(D):
     open(os.path.join(work, "zeros3.go"), "w").write(src.replace(a, b))
     p = subprocess.run(["go", "test", "-run", "DF176", "."], cwd=work, capture_output=True, text=True)
     why = [l.strip()[:150] for l in (p.stdout + p.stderr).splitlines() if "zeros3_df176_test.go" in l or "zeros3.go:" in l or "panic" in l]
-    print(f"{i:2} {'caught' if p.returncode else 'MISSED'}  {name}: {why[0] if why else ''}", flush=True); missed += p.returncode == 0
+    state = "MISSED" if p.returncode == 0 else "caught" if "--- FAIL" in p.stdout or "panic" in p.stdout + p.stderr else "NOT BUILT"
+    print(f"{i:2} {state}  {name}: {why[0] if why else ''}", flush=True); missed += state != "caught"
 print("missed:", missed)
