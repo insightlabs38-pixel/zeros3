@@ -65330,6 +65330,8 @@ type remoteStats struct {
 	// Hedges are demand GETs sent for pages a speculative fill still owned
 	// (remoteStore.hedge); HedgeWins answered before those pages did.
 	Hedges, HedgeWins, HedgeBytes atomic.Int64
+	// Dropped are planned GETs given up when their reader stopped, DroppedPages the pages they had not delivered.
+	Dropped, DroppedPages atomic.Int64
 }
 
 // RemoteStatsSnapshot is remoteStats as plain numbers.
@@ -65362,6 +65364,8 @@ type RemoteStatsSnapshot struct {
 	DiskBytes     int64   `json:"disk_bytes"`
 	Hedges        int64   `json:"hedges,omitempty"`
 	HedgeWins     int64   `json:"hedge_wins,omitempty"`
+	Dropped       int64   `json:"dropped,omitempty"`
+	DroppedPages  int64   `json:"dropped_pages,omitempty"`
 }
 
 // remoteFills is the lifetime of the work that writes a remote store's page
@@ -65564,6 +65568,7 @@ type remotePage struct {
 	ready      chan struct{}
 	prev, next *remotePage
 	run        atomic.Pointer[remoteRun] // the GET fetching this pending page (nil: not sent yet, seeds)
+	waiting    atomic.Int32              // readers waiting for it now (remoteGroup.drop)
 }
 
 // remoteRun is one fill GET in progress: which page it starts at, when it
@@ -65655,7 +65660,7 @@ func (r *remoteStore) snapshot() RemoteStatsSnapshot {
 		PrefetchPages: s.PrefetchPages.Load(), Waits: s.Waits.Load(), Invalidated: s.Invalidated.Load(), CacheBytes: used,
 		LinkRTTms: rtt * 1000, LinkMBps: bw / 1e6, DiskHits: s.DiskHits.Load(), DiskMisses: s.DiskMisses.Load(),
 		DiskWrites: s.DiskWrites.Load(), DiskCorrupt: s.DiskCorrupt.Load(), DiskEvictions: s.DiskEvictions.Load(), DiskSkips: s.DiskSkips.Load(), DiskBytes: r.disk.bytes(),
-		Hedges: s.Hedges.Load(), HedgeWins: s.HedgeWins.Load()}
+		Hedges: s.Hedges.Load(), HedgeWins: s.HedgeWins.Load(), Dropped: s.Dropped.Load(), DroppedPages: s.DroppedPages.Load()}
 }
 
 // keyRoot is where this store's objects live in the bucket: the prefix, then
@@ -66190,6 +66195,11 @@ func (r *remoteStore) fill(ctx context.Context, key string, size int64, pages []
 				done = i + 1
 			})
 			if done < len(run) {
+				if context.Cause(ctx) == errRemoteDropped {
+					err = errRemoteDropped
+					r.stats.Dropped.Add(1)
+					r.stats.DroppedPages.Add(int64(len(run) - done))
+				}
 				r.settle(run[done:], cmp.Or(err, errors.New("remote: range ended early")))
 			}
 		}()
@@ -66255,9 +66265,11 @@ func (r *remoteStore) readAtCtx(ctx context.Context, key string, size int64, p [
 				start := pg.k.idx * remotePageBytes
 				src, base := buf, at
 				if start < at || start >= at+int64(len(buf)) {
-					<-pg.ready
-					if pg.err != nil {
-						return pg.err
+					if err := pg.wait(); err != nil {
+						if err == errRemoteDropped {
+							return r.readAtCtx(ctx, key, size, p, off, cached)
+						}
+						return err
 					}
 					src, base = pg.data, start
 				}
@@ -66268,15 +66280,93 @@ func (r *remoteStore) readAtCtx(ctx context.Context, key string, size int64, p [
 		}
 	}
 	for _, pg := range pages {
-		<-pg.ready
-		if pg.err != nil {
-			return pg.err
+		if err := pg.wait(); err != nil {
+			if err == errRemoteDropped { // the plan that was fetching it was given up: fetch it here
+				return r.readAtCtx(ctx, key, size, p, off, cached)
+			}
+			return err
 		}
 		start := pg.k.idx * remotePageBytes
 		lo, hi := max(off, start), min(off+int64(len(p)), start+int64(len(pg.data)))
 		copy(p[lo-off:hi-off], pg.data[lo-start:hi-start])
 	}
 	return nil
+}
+
+func (p *remotePage) wait() error {
+	p.waiting.Add(1)
+	defer p.waiting.Add(-1)
+	<-p.ready
+	return p.err
+}
+
+// errRemoteDropped fails the pages of a plan that was given up before they arrived; a reader fetches them itself.
+var errRemoteDropped = errors.New("remote: the plan of this page was given up")
+
+// remoteGroup is what one request planned. Its reader may stop early: a client that goes away, or a guess (closurePlan)
+// that the end of the read proves wrong. drop then ends the fills that have not arrived and that no other reader waits
+// for, so that nobody pays for the rest (DF164).
+type remoteGroup struct {
+	mu    sync.Mutex
+	fills []remoteFill
+	done  bool
+}
+
+// remoteFill is a fill that may be given up. Ending a GET costs its connection, so one that has less than
+// remoteDropMin to go is let finish, as is one with a reader waiting.
+type remoteFill struct {
+	pages  []*remotePage
+	cancel context.CancelCauseFunc
+}
+
+const remoteDropMin = 256 << 10
+
+func (f *remoteFill) over() bool {
+	return !slices.ContainsFunc(f.pages, func(p *remotePage) bool { return !closedChan(p.ready) })
+}
+
+func (f *remoteFill) stop() {
+	left := int64(0)
+	for _, p := range f.pages {
+		if !closedChan(p.ready) {
+			if p.waiting.Load() > 0 {
+				return
+			}
+			left += remotePageBytes
+		}
+	}
+	if left >= remoteDropMin {
+		f.cancel(errRemoteDropped)
+	}
+}
+
+func (g *remoteGroup) add(f remoteFill) {
+	if g == nil {
+		return
+	}
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.done {
+		f.stop()
+		return
+	}
+	if len(g.fills) >= 64 {
+		g.fills = slices.DeleteFunc(g.fills, func(f remoteFill) bool { return f.over() })
+	}
+	g.fills = append(g.fills, f)
+}
+
+func (g *remoteGroup) drop() {
+	if g == nil {
+		return
+	}
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.done = true
+	for i := range g.fills {
+		g.fills[i].stop()
+	}
+	g.fills = nil
 }
 
 // remoteHedge lets a small demand read send its own GET for pages another
@@ -66611,11 +66701,12 @@ func (r *remoteStore) coalesce(ranges [][2]int64, slots int) [][2]int64 {
 // GET carries several records; a store-wide budget of half the cache bounds
 // the bytes prefetched at once, and ranges past it are left to the reader.
 func (r *remoteStore) prefetch(key string, size int64, ranges [][2]int64) {
-	r.prefetchAs(key, size, ranges, false)
+	r.prefetchAs(key, size, ranges, false, nil)
 }
 
 // prefetchAs is prefetch; with demand the requests may use every fan-out slot, for a reader that waits for all of them.
-func (r *remoteStore) prefetchAs(key string, size int64, ranges [][2]int64, demand bool) {
+// The fills join g (nil: none), which may give them up.
+func (r *remoteStore) prefetchAs(key string, size int64, ranges [][2]int64, demand bool, g *remoteGroup) {
 	ctx := r.bgCtx
 	if demand {
 		ctx = r.life
@@ -66654,9 +66745,18 @@ func (r *remoteStore) prefetchAs(key string, size int64, ranges [][2]int64, dema
 			r.fills.doneBG(e)
 			continue
 		}
+		ctx, cancel := context.WithCancelCause(ctx)
+		if g != nil {
+			mine := make([]*remotePage, len(owned))
+			for i, idx := range owned {
+				mine[i] = pages[idx-first]
+			}
+			g.add(remoteFill{mine, cancel})
+		}
 		go func() {
 			defer r.fills.doneBG(e)
 			defer r.ahead.Add(-bytes)
+			defer cancel(nil)
 			r.fill(ctx, key, size, pages, owned, first, true)
 		}()
 	}
@@ -68186,6 +68286,7 @@ type remotePlan struct {
 	// demand: the reader is about to wait for every planned byte, so the requests do not leave the slots kept for
 	// demand reads free (DF164).
 	demand bool
+	group  *remoteGroup // nil: fills that nothing gives up
 }
 
 func (p *remotePlan) add(b *remoteBody, off, end int64) {
@@ -68199,7 +68300,7 @@ func (p *remotePlan) flush() {
 	for b, rs := range p.ranges {
 		if st, err := remoteStoreFor(b.root); err == nil {
 			st.noteObject(b.side)
-			st.prefetchAs(b.side.Key, b.side.ObjectSize, rs, p.demand)
+			st.prefetchAs(b.side.Key, b.side.ObjectSize, rs, p.demand, p.group)
 		}
 		delete(p.ranges, b)
 	}
@@ -68239,7 +68340,15 @@ type remotePlanner struct {
 	s  *Store
 	st *packState
 	// have reports a chunk the request can read without the store.
-	have func(sum *[32]byte) bool
+	have  func(sum *[32]byte) bool
+	group remoteGroup // everything the request planned
+}
+
+// close gives up what was planned and has not arrived.
+func (p *remotePlanner) close() {
+	if p != nil {
+		p.group.drop()
+	}
 }
 
 // remotePlanned is false in the control (tests, benchmarks): the piece-by-piece readers of before.
@@ -68279,12 +68388,9 @@ func (p *remotePlanner) start(ws []remoteWant, max int64, demand bool) int {
 	if p == nil || len(ws) == 0 {
 		return len(ws)
 	}
-	plan := remotePlan{demand: demand}
-	type page struct {
-		b *remoteBody
-		i int64
-	}
-	last, bytes, n := page{}, int64(0), 0
+	plan := remotePlan{demand: demand, group: &p.group}
+	pages := map[wholePage]struct{}{} // counted as the cache holds them: many small chunks share one
+	bytes, n := int64(0), 0
 	for ; n < len(ws) && (n == 0 || bytes < max); n++ {
 		w := &ws[n]
 		if w.lo >= w.hi || p.have != nil && p.have(&w.sum) {
@@ -68300,12 +68406,12 @@ func (p *remotePlanner) start(ws []remoteWant, max int64, demand bool) int {
 		}
 		off, end := p.st.remoteNeed(loc, b, w.lo, w.hi)
 		plan.add(b, off, end)
-		// Counted in pages, as the cache holds them; neighbours share one.
-		first, to := page{b, (b.side.Offset + off) / remotePageBytes}, (b.side.Offset+end-1)/remotePageBytes
-		if bytes += (to - first.i + 1) * remotePageBytes; first == last {
-			bytes -= remotePageBytes
+		for i := (b.side.Offset + off) / remotePageBytes; i <= (b.side.Offset+end-1)/remotePageBytes; i++ {
+			if _, ok := pages[wholePage{b, i}]; !ok {
+				pages[wholePage{b, i}] = struct{}{}
+				bytes += remotePageBytes
+			}
 		}
-		last = page{b, to}
 	}
 	plan.flush()
 	return n
@@ -68324,10 +68430,17 @@ type remoteRoll struct {
 }
 
 func (p *remotePlanner) roll(ws []remoteWant, demand bool) *remoteRoll {
-	if p == nil || len(ws) == 0 {
+	if p == nil {
 		return nil
 	}
-	r := &remoteRoll{p: p, ws: ws, max: p.window(), demand: demand}
+	return p.rollOf(ws, p.window(), demand)
+}
+
+func (p *remotePlanner) rollOf(ws []remoteWant, max int64, demand bool) *remoteRoll {
+	if len(ws) == 0 {
+		return nil
+	}
+	r := &remoteRoll{p: p, ws: ws, max: max, demand: demand}
 	r.at(0)
 	return r
 }
@@ -74952,6 +75065,7 @@ func (s *Store) newServedReader(sm *servedManifest, rng byteRange) *manifestRead
 }
 
 func (m *manifestReader) close() {
+	m.plan.group.drop()
 	if m.pr != nil {
 		m.pr.close()
 	}
@@ -75081,6 +75195,9 @@ func (m *manifestReader) prefetchRemote(i int) {
 	m.ahead, m.aheadMid = j, j
 	if half >= 0 {
 		m.aheadMid = half
+	}
+	if m.plan.group == nil {
+		m.plan.group = &remoteGroup{}
 	}
 	m.plan.flush()
 }
@@ -103551,6 +103668,9 @@ type storeRepSource struct {
 	lastD []byte
 	stats repReadStats
 	codec repCodecTrace
+	// rp plans offloaded chunks (DF164), built once; nil where nothing is offloaded.
+	rp   *remotePlanner
+	rpOK bool
 	// the virtual component read last, where that read ended and how long it has been read sequentially
 	seqID          [32]byte
 	seqEnd, seqRun int64
@@ -103583,6 +103703,7 @@ func (src *storeRepSource) close() {
 	if repSourceObserver != nil {
 		repSourceObserver(src.stats, src.codec)
 	}
+	src.rp.close()
 	src.release()
 }
 
@@ -103857,9 +103978,35 @@ func (src *storeRepSource) PrefetchSet(ids [][32]byte) {
 	src.prefetchEnts(ents)
 }
 
+// plan starts the reads of offloaded chunks among sums (lens: their lengths, nil unknown). src.mu is held.
+func (src *storeRepSource) plan(sums [][32]byte, lens []int64) {
+	if !src.rpOK {
+		src.rpOK = true
+		src.rp = src.s.newRemotePlanner(func(sum *[32]byte) bool { return src.pre[*sum] != nil })
+	}
+	if src.rp == nil || len(sums) == 0 {
+		return
+	}
+	ws := make([]remoteWant, len(sums))
+	for i, sum := range sums {
+		ws[i] = remoteWant{sum: sum, len: -1, hi: math.MaxInt64}
+		if lens != nil {
+			ws[i].len, ws[i].hi = lens[i], lens[i]
+		}
+	}
+	src.rp.start(ws, src.rp.window(), false)
+}
+
 // prefetchEnts reads the entries in the order given, coalescing runs of
 // physically adjacent records of one pack into single reads.
 func (src *storeRepSource) prefetchEnts(ents []repPrefetchEnt) {
+	if len(ents) > 0 && src.s.hasRemoteBodies() {
+		sums := make([][32]byte, len(ents))
+		for i := range ents {
+			sums[i] = ents[i].sum
+		}
+		src.plan(sums, nil)
+	}
 	if src.preB > repPrefetchCap/2 {
 		src.pre, src.preB = nil, 0
 	}
@@ -109181,14 +109328,14 @@ func (s *Store) repOpenReader(man manifestV1, rng byteRange) (objectReader, erro
 
 // repOpenRootReader serves a range (or the whole object) from a trusted root.
 func (s *Store) repOpenRootReader(root *repRoot, rng byteRange) (objectReader, error) {
-	return s.repOpenRootReaderIn(root, rng, s.win.Load(), 0)
+	return s.repOpenRootReaderIn(root, rng, s.win.Load(), 0, nil, nil)
 }
 
 // repOpenRootReaderIn is repOpenRootReader over the window cache win (nil: none, a background reader), read ahead by
 // ahead bytes.
-func (s *Store) repOpenRootReaderIn(root *repRoot, rng byteRange, win *winCache, ahead int64) (objectReader, error) {
+func (s *Store) repOpenRootReaderIn(root *repRoot, rng byteRange, win *winCache, ahead int64, plan *closurePlan, done func()) (objectReader, error) {
 	src := s.newRepSource(root.Descs, nil)
-	return s.repOpenEnvReader(&repEnv{Src: src, Limits: repProdLimits, Cache: s.repCache(), win: win, ahead: ahead}, src, root, rng, nil)
+	return s.repOpenPlannedReader(&repEnv{Src: src, Limits: repProdLimits, Cache: s.repCache(), win: win, ahead: ahead}, src, root, rng, plan, done)
 }
 
 // repOpenEnvReader serves rng of root through env (B8: an environment that resolves body references);
@@ -124165,6 +124312,7 @@ func (s *Store) newAuthBgCtx() *authCtx {
 
 // close waits for the context's prefetches, which may still be reading, and leaves the active count.
 func (c *authCtx) close() {
+	c.rp.close()
 	c.pfwg.Wait()
 	if c.release != nil {
 		c.release()
@@ -124783,7 +124931,8 @@ func (c *authCtx) planClosure(rec *authRecord, own []chunkRef) *closurePlan {
 	for i := range ws {
 		all[i], l.at[i] = ws[i].w, ws[i].at
 	}
-	l.roll = p.roll(all, false)
+	// The order is a guess, so the window is twice what read-ahead in a known order covers.
+	l.roll = p.rollOf(all, min(2*p.window(), max(remoteCacheBytes/3, remotePageBytes)), false)
 	return l
 }
 
@@ -124944,6 +125093,46 @@ type authLockedAt struct {
 	mu sync.Mutex
 	b  authBody
 	x  *authLong // DF127: long reads of a served body run in windows
+	// runs are the sequential readers of an offloaded body (a decoder's workers, each reading on through its part): what
+	// was produced for each and not read yet, least recently used first (DF164).
+	runs []authRun
+}
+
+// authRun is one sequential reader: its last window, bytes [off, off+len(p)) of the body.
+type authRun struct {
+	off int64
+	p   []byte
+}
+
+const authRuns = 4 // sequential readers told apart (repSeekRead's workers)
+
+// readRun serves a sequential reader of an offloaded body from windows that grow fourfold up to authLongFree. A window
+// costs a round trip per level of the closure whatever its length, and the decoders ask for 256 KiB at a time.
+func (l *authLockedAt) readRun(p []byte, off int64) (bool, error) {
+	i := slices.IndexFunc(l.runs, func(r authRun) bool { return off >= r.off && off <= r.off+int64(len(r.p)) })
+	if i < 0 { // a first read costs no more than it asks for
+		if len(l.runs) == authRuns {
+			l.runs = slices.Delete(l.runs, 0, 1)
+		}
+		l.runs = append(l.runs, authRun{off + int64(len(p)), nil})
+		return false, nil
+	}
+	r := l.runs[i]
+	l.runs = append(slices.Delete(l.runs, i, i+1), r)
+	n := copy(p, r.p[off-r.off:])
+	if n == len(p) {
+		return true, nil
+	}
+	at := off + int64(n)
+	win := min(max(4*int64(len(p)), 4*int64(len(r.p))), authLongFree)
+	q := make([]byte, min(max(win, int64(len(p)-n)), l.b.Size()-at))
+	l.runs[len(l.runs)-1] = authRun{at, nil}
+	if err := l.x.fill(l.b, []authLongExt{{at, q}}); err != nil {
+		return true, err
+	}
+	copy(p[n:], q)
+	l.runs[len(l.runs)-1].p = q
+	return true, nil
 }
 
 func (l *authLockedAt) ReadAt(p []byte, off int64) (int, error) {
@@ -124952,6 +125141,13 @@ func (l *authLockedAt) ReadAt(p []byte, off int64) (int, error) {
 	if l.x != nil && (len(p) >= authReadPiece || l.x.c.planner() != nil) && off >= 0 && off <= l.b.Size()-int64(len(p)) {
 		authLongBusy.Add(1)
 		defer authLongBusy.Add(-1)
+		if l.x.c.planner() != nil {
+			if ok, err := l.readRun(p, off); err != nil {
+				return 0, err
+			} else if ok {
+				return len(p), nil
+			}
+		}
 		for n := 0; n < len(p); {
 			k := min(len(p)-n, authLongWindow)
 			if err := l.x.fill(l.b, []authLongExt{{off + int64(n), p[n : n+k]}}); err != nil {
@@ -128173,7 +128369,14 @@ func (s *Store) authOpenServedFor(man manifestV1, tag [32]byte, rng byteRange, b
 			if bg {
 				win = nil
 			}
-			rd, err = s.repOpenRootReaderIn(rec.Root, rng, win, ahead)
+			var plan *closurePlan
+			pc := s.newAuthCtx() // plans only
+			if whole && pc.planner() != nil {
+				if own, err := s.authOwnChunks(rec); err == nil { // else the read reports it
+					plan = pc.planClosure(rec, own)
+				}
+			}
+			rd, err = s.repOpenRootReaderIn(rec.Root, rng, win, ahead, plan, pc.close)
 		} else {
 			ctx := s.newAuthCtx()
 			ctx.probeOnly = bg
