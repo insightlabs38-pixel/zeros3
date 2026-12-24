@@ -785,7 +785,9 @@ Packs written by direct ingest hold raw records and stay raw while every record 
 them is live. `-recompress` (with `-compression auto`) also rewrites such fully live
 packs so their records are deflated when that saves space; use it on cold stores, and
 after `authority migrate` + `gc -apply`, so that the retired CDC copies and the new
-components are compared on the same compressed footing. A pack whose raw records are
+components are compared on the same compressed footing. It also rewrites packs of older
+builds whose coded records a sample shows to shrink by `-raw-min-benefit` as table
+records (CSV, logs, tables of mixed fields); nothing else codes those again. A pack whose raw records are
 incompressible can be rewritten identically by every run. The experimental
 `-keep-unchanged` flag verifies and retains a fully live pack when the
 planned batch has the same tier and ordered records and every raw or DEFLATE

@@ -396,6 +396,15 @@ the residuals in bins; decimal fractions stored as floats are coded as integers.
 steps are bijections on the bits. DEFLATE is tried first, and only records whose
 sampled estimate beats it are coded. It decodes 2-4 times faster than DEFLATE.
 
+Tables may take codec 15 (DF173, feature `packtable`), which has two forms. Rows of one
+length with fields of mixed widths (lidar points, instrument records, FITS tables) are cut
+into columns, each a numeric record. Lines of text (CSV, logs, flat JSON lines) are cut
+into fields at a delimiter, at words or by a template, and every column is coded as what
+it holds: scaled integers, codes of few strings, or strings; a column may refer to an
+earlier one, or to the last row with the same key. No format is parsed, and every cell
+that would not print as it was is kept as a string. Lines are stored so only where that
+saves a sixteenth over a static record, since they decode at about half its speed.
+
 Four or more versions of one history that differ by small edits may share one
 envelope, a joint block (`ZH1`, DF138, feature `jhist1`): a tree of edits over an
 outside base, their literals and operations coded together. Each version's record

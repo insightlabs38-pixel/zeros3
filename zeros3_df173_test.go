@@ -210,6 +210,8 @@ func df173Lines(seed uint64, kind string, n int) []byte {
 				strconv.FormatFloat(math.Round(x*4)/4, 'g', -1, 64), r.Int64()>>r.IntN(60), []string{"1.0", "2.5", "3.25", "-1.50", "4"}[r.IntN(5)])
 		case "keyed": // long format: a station a line, each close to its last value
 			fmt.Fprintf(&b, "%s|%d|%05d|%d\n", names[i%6], i/6, 900+100*(i%6)+r.IntN(4), i%6*7)
+		case "json":
+			fmt.Fprintf(&b, "{\"id\":\"%d\",\"at\":\"2026-12-%02dT%02d:%02d:%02d.000\",\"place\":\"%s\",\"value\":%.1f,\"ok\":%v}\n", 4000000+i, 1+at/86400%28, h, m, s, names[r.IntN(6)], x, r.IntN(9) > 0)
 		case "padded":
 			fmt.Fprintf(&b, "ST%05d %8.3f %6d %-12s %4d\n", id, x, r.IntN(100000), names[r.IntN(6)][:4], i%24)
 		case "log":
@@ -230,7 +232,7 @@ func df173Lines(seed uint64, kind string, n int) []byte {
 	return b.Bytes()
 }
 
-var df173Kinds = []string{"csv", "crlf", "odd", "keyed", "padded", "log"}
+var df173Kinds = []string{"csv", "crlf", "odd", "keyed", "json", "padded", "log"}
 
 func df173EncodeLines(p []byte) ([]byte, bool) {
 	return new(ttEncoder).encode([]byte{tbLines}, p)
@@ -249,7 +251,7 @@ func TestDF173LinesExact(t *testing.T) {
 					p[r.IntN(len(p))] = byte(r.Uint32())
 				}
 			} else if iter%4 == 1 {
-				p = append(p, df173Lines(uint64(iter), df173Kinds[r.IntN(6)], 5)...)
+				p = append(p, df173Lines(uint64(iter), df173Kinds[r.IntN(len(df173Kinds))], 5)...)
 			}
 			if z, ok := df173EncodeLines(p); ok {
 				df173Exact(t, p, z)
@@ -292,7 +294,7 @@ func TestDF173Numbers(t *testing.T) {
 func TestDF173LinesSearch(t *testing.T) {
 	c := newPackCompressor()
 	c.static, c.num = true, true
-	for kind, most := range map[string]float64{"csv": 0.75, "crlf": 0.8, "odd": 1, "keyed": 0.45, "padded": 0.9, "log": 0.9} {
+	for kind, most := range map[string]float64{"csv": 0.75, "crlf": 0.8, "odd": 1, "keyed": 0.45, "json": 0.8, "padded": 0.9, "log": 0.9} {
 		p := df173Lines(9, kind, 2500)
 		c.tab = false
 		old, _ := c.encodeAlone(p)
@@ -505,4 +507,50 @@ func TestDF173Lifecycle(t *testing.T) {
 		t.Fatalf("rewritten without table records, codecs %v", c)
 	}
 	s.Close()
+}
+
+// TestDF173OldPacks: packs a build without table records coded are coded again by repack -recompress, once, and by nothing
+// that leaves them as they are.
+func TestDF173OldPacks(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts the physical codec of CDC chunks
+	objs := map[string][]byte{"csv": df173Lines(40, "csv", 20000), "points": df173Points(41, 20000, 0), "text": b5Text(173, 300<<10)}
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	b5PutAll(t, s, objs)
+	s.Close()
+	packTables = false
+	defer func() { packTables = true }()
+	b5Repack(t, dir, repackOptions{Recompress: true})
+	packTables = true
+	count := func() (n int) {
+		t.Helper()
+		s, err := OpenStore(dir)
+		mustOK(t, err)
+		defer s.Close()
+		b5CheckAll(t, s, objs)
+		if vr, err := s.Verify(true); err != nil || len(vr.Issues) != 0 {
+			t.Fatalf("verify -deep: %v %+v", err, vr.Issues)
+		}
+		return df23Codecs(s)[packCodecTable]
+	}
+	if n := count(); n != 0 {
+		t.Fatalf("%d table records without tables", n)
+	}
+	repack := func(opt repackOptions) RepackResult {
+		t.Helper()
+		opt.Compress, opt.TargetBytes, opt.MaxLivePercent, opt.RawMinBenefit = true, 64<<20, 50, archiveMinBenefit
+		res, err := repackStore(dir, opt)
+		mustOK(t, err)
+		return res
+	}
+	if res := repack(repackOptions{}); res.TableSelected != 0 || count() != 0 {
+		t.Fatalf("an ordinary repack codes old packs again: %+v", res)
+	}
+	if res := repack(repackOptions{Recompress: true}); res.PacksRewritten == 0 || count() < 5 {
+		t.Fatalf("old packs stay: %+v", res)
+	}
+	if res := repack(repackOptions{Recompress: true}); res.TableSelected != 0 {
+		t.Fatalf("coded again: %+v", res)
+	}
 }
