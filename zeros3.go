@@ -157,29 +157,29 @@ import (
 //   105109    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //   125238    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
 //   140118    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   149024    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   150232    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   151347    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   152570    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   154007    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   155244    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   156699    Verified decoded-window cache (B9)
-//   159472    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   160817    Windowed and estimated similarity deltas (extracted dcore)
-//   163506    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   171697    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   177969    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   180585    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   182615    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   183741    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   188408    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   190780    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   192203    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   197051    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   198850    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   201335    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   202871    CLI dispatch, HTTP server/startup, and main
-//   223571    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   149023    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   150231    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   151346    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   152569    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   154006    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   155243    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   156698    Verified decoded-window cache (B9)
+//   159471    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   160816    Windowed and estimated similarity deltas (extracted dcore)
+//   163505    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   171696    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   177968    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   180584    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   182614    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   183740    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   188407    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   190779    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   192202    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   197050    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   198849    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   201334    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   202870    CLI dispatch, HTTP server/startup, and main
+//   223570    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -64690,9 +64690,9 @@ func (r *maintRunner) optimizeDue(ctx context.Context) bool {
 		// DF171: the pass that follows packs what was published, which prices it anew: a family is settled once a slice leaves it as it is.
 		seen := map[optScope]bool{}
 		for _, ch := range or.Changes {
-			if ch.scope != nil && !seen[*ch.scope] {
-				seen[*ch.scope] = true
-				q.noteScope(*ch.scope, 0)
+			if ch.scope != (optScope{}) && !seen[ch.scope] {
+				seen[ch.scope] = true
+				q.noteScope(ch.scope, 0)
 			}
 		}
 	}
@@ -145880,14 +145880,14 @@ func (e *rgEval) state(name string, whole bool) OptimizeState {
 
 // OptimizeChange is one content's transition.
 type OptimizeChange struct {
-	SHA    string    `json:"sha256"`
-	Key    string    `json:"key,omitempty"`
-	From   string    `json:"from"`
-	To     string    `json:"to"`
-	Bases  []string  `json:"bases,omitempty"`
-	Depth  int       `json:"depth"`
-	Status string    `json:"status,omitempty"`
-	scope  *optScope // of a live content's key
+	SHA    string   `json:"sha256"`
+	Key    string   `json:"key,omitempty"`
+	From   string   `json:"from"`
+	To     string   `json:"to"`
+	Bases  []string `json:"bases,omitempty"`
+	Depth  int      `json:"depth"`
+	Status string   `json:"status,omitempty"`
+	scope  optScope // of a live content's key; by value, so that equal reports print alike
 }
 
 // OptimizeReport is the plan (and, with Apply, what was published).
@@ -146676,8 +146676,7 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 		ch := OptimizeChange{SHA: hex.EncodeToString(nd.sha[:]), From: nd.opts[nd.curOpt].label, To: o.label, Depth: e.depth(v)}
 		if nd.obj != nil {
 			ch.Key = nd.obj.key
-			sc := optScopeOf(nsKey(nd.obj.bucket, nd.obj.key))
-			ch.scope = &sc
+			ch.scope = optScopeOf(nsKey(nd.obj.bucket, nd.obj.key))
 		}
 		for _, b := range o.bases {
 			ch.Bases = append(ch.Bases, hex.EncodeToString(g.nodes[b].sha[:6]))
@@ -147174,7 +147173,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "b076694050b191cb35324229080d78e122349727872560f5a3a5427472d70066"
+const rgProducerSource = "40b9109dadb102a9d675c9b2af9ca4ba5ebd20ffec5e20ea4bf6e2419a6a4622"
 
 // END rgProducerSource
 
