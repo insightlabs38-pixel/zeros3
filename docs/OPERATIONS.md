@@ -447,7 +447,9 @@ names (one streamed GET each, no upload) and registers a root that protects
 exactly those objects until `remote backup release -id ID -apply`. Roots
 never expire. The collector reads the registry under the owner lock and
 deletes nothing if the registry or a manifest is missing, damaged, foreign,
-rolled back or written by another process. Restore with `remote backup
+rolled back or written by another process. (Manifests are immutable and the
+registry holds their digests: a serving owner that has read them checks later
+that the bucket still lists the same ones, and reads them again if not.) Restore with `remote backup
 restore -artifact DIR -dest NEWDIR -mode MODE`:
 
 - `reader`: a protected, read-only store over the same objects (`serve`
@@ -471,6 +473,44 @@ copy, damage to a shared file damages each of them, and they must never be
 edited in place. Neither a linked generation nor any managed backup is an
 independent copy of the remote objects; only a bundle or a replica in
 another failure domain is.
+
+#### What remote bytes cost
+
+`remote inventory` lists the bucket prefix and reads every backup's manifest,
+beside a running server if there is one, and says who still needs each object.
+It changes nothing.
+
+- `dead_bytes`: records nothing needs, inside objects the store still reads.
+  Cleaning rewrites the live rest and collection then deletes the object.
+  `dead_pinned_bytes` are the part a backup keeps.
+- `backup_only_bytes`: objects only backups keep. For each backup,
+  `alone_frees_bytes` is what releasing just that one frees and
+  `through_frees_bytes` what releasing it and every older one frees. Neighbouring
+  backups share most objects, so a run of releases can free far more than
+  their single figures add up to.
+- `missing`: objects a stub or a backup names that the bucket does not list.
+  Investigate before anything else.
+
+Online cleaning rewrites a remote object only when the old one can be deleted
+and pays for it. It cleans nothing on an unmanaged store or while collection is
+on hold (`remote_clean_blocked` in the pass report gives the reason). An object
+that a backup names is cleaned only if that still pays after the backup's
+expected release, judged by the longest time a released backup was kept; until
+one has been released, backups count as kept for good (`remote_clean_pinned`).
+Only collection deletes, and it never uses this forecast.
+
+A serving owner lists the bucket at its first collection, after a failed offload
+and once a day while it has something to collect; collections in between read
+the registry and delete only objects that its own retired sidecars name.
+
+A delete the endpoint refuses (a retention policy, an object hold, a missing
+permission) does not stop the others: the collection reports `refused`, exits
+with an error, and tries again at the next daily listing. In a bucket with
+versioning a delete only adds a marker; `delete_marker_bytes` counts bytes that
+stay stored and billed until a lifecycle rule expires noncurrent versions. Soft
+delete policies keep bytes in the same way without telling the client. Minimum
+storage durations are billed whether an object is deleted early or on time, so
+collection does not wait for them.
 
 A copied or moved owner directory refuses destructive remote work until
 `remote manage -takeover -previous-owner-stopped -apply`. Releasing a root
@@ -1031,10 +1071,11 @@ does the same work online, without stopping the server: each pass also moves
 misplaced sealed packs toward the policy within its pack and rewrite budget
 (`-maintenance-max-source-packs`, `-maintenance-max-rewrite-mib`), and, when
 the store has a remote and the server has its credentials, then offloads up to
-1 GiB of local cold packs, rewrites the live members of remote bundles that are
-mostly dead (below `-maintenance-max-live-percent`) and, on the owner of a
-managed repository only, collects retired objects no backup root protects
-after the grace period, at most once per grace period. A stub replaces
+1 GiB of local cold packs, rewrites the live members of remote objects that are
+mostly dead (below `-maintenance-max-live-percent`, or by the prices given to
+`remote init -cleaning`; see "What remote bytes cost" for when it does not) and,
+on the owner of a managed repository only, collects retired objects no backup
+root protects after the grace period, at most once per grace period. A stub replaces
 a pack only while no read-only process holds the store open; until then the
 pass defers. Work left over is reported in the pass's `placement` section and
 continued by the next pass. A malformed policy or missing credentials only

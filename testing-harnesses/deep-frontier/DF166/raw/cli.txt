@@ -1,0 +1,131 @@
+ZeroS3 remote init: configured
+== inventory beside the server
+{
+  "repository_id": "5fa27ba9710702fcdc40edfbecb9480e",
+  "registry_generation": 2,
+  "objects": 4,
+  "bytes": 6006236,
+  "class_bytes": {
+    "STANDARD": 6006236
+  },
+  "live_objects": 4,
+  "live_bytes": 6006236,
+  "dead_bytes": 0,
+  "dead_pinned_bytes": 0,
+  "backup_only_objects": 0,
+  "backup_only_bytes": 0,
+  "unreferenced_objects": 0,
+  "unreferenced_bytes": 0,
+  "metadata_bytes": 1253,
+  "roots": [
+    {
+      "id": "20261224-064451-ddcc26ada2c68975",
+      "created": "2026-12-24T06:44:51Z",
+      "objects": 4,
+      "bytes": 6006236,
+      "alone_frees_bytes": 0,
+      "through_frees_bytes": 0
+    }
+  ],
+  "monthly_cost": {
+    "backup_only": 0,
+    "dead": 0,
+    "live": 0.000138143428,
+    "unreferenced": 0
+  }
+}
+== two objects deleted, the backup still names them
+{
+  "dry_run": false,
+  "live_objects": 2,
+  "deleted": null,
+  "kept_in_grace": 0,
+  "pending_sidecars_cleared": 0,
+  "aborted_uploads": 0,
+  "retired_sidecars_removed": 2,
+  "protected_roots": 1,
+  "protected_objects": 4,
+  "kept_protected": 2,
+  "unregistered_manifests_deleted": 0,
+  "deleted_bytes": 0
+}
+{
+  "repository_id": "5fa27ba9710702fcdc40edfbecb9480e",
+  "registry_generation": 2,
+  "objects": 4,
+  "bytes": 6006236,
+  "class_bytes": {
+    "STANDARD": 6006236
+  },
+  "live_objects": 2,
+  "live_bytes": 3003288,
+  "dead_bytes": 0,
+  "dead_pinned_bytes": 0,
+  "backup_only_objects": 2,
+  "backup_only_bytes": 3002948,
+  "unreferenced_objects": 0,
+  "unreferenced_bytes": 0,
+  "metadata_bytes": 1253,
+  "roots": [
+    {
+      "id": "20261224-064451-ddcc26ada2c68975",
+      "created": "2026-12-24T06:44:51Z",
+      "objects": 4,
+      "bytes": 6006236,
+      "alone_frees_bytes": 3002948,
+      "through_frees_bytes": 3002948
+    }
+  ],
+  "monthly_cost": {
+    "backup_only": 0.000069067804,
+    "dead": 0,
+    "live": 0.000069075624,
+    "unreferenced": 0
+  }
+}
+== released
+{
+  "dry_run": false,
+  "live_objects": 2,
+  "deleted": [
+    "packs/2e6db5e0a6096c18e0033c2828f36b36f11125c25543f8f48f40666fce1a64b6.pack",
+    "packs/e8d89a33711300c92e1bee64591abf3cabb50f73578ebe7d931d9868ba4e8be8.pack"
+  ],
+  "kept_in_grace": 0,
+  "pending_sidecars_cleared": 0,
+  "aborted_uploads": 0,
+  "retired_sidecars_removed": 0,
+  "protected_roots": 0,
+  "protected_objects": 0,
+  "kept_protected": 0,
+  "unregistered_manifests_deleted": 0,
+  "deleted_bytes": 3002948
+}
+{
+  "repository_id": "5fa27ba9710702fcdc40edfbecb9480e",
+  "registry_generation": 3,
+  "objects": 2,
+  "bytes": 3003288,
+  "class_bytes": {
+    "STANDARD": 3003288
+  },
+  "live_objects": 2,
+  "live_bytes": 3003288,
+  "dead_bytes": 0,
+  "dead_pinned_bytes": 0,
+  "backup_only_objects": 0,
+  "backup_only_bytes": 0,
+  "unreferenced_objects": 0,
+  "unreferenced_bytes": 0,
+  "metadata_bytes": 516,
+  "retention_days": 0.000023148148148148147,
+  "roots": [],
+  "monthly_cost": {
+    "backup_only": 0,
+    "dead": 0,
+    "live": 0.000069075624,
+    "unreferenced": 0
+  }
+}
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK

@@ -1,0 +1,47 @@
+//go:build df166lab
+
+package main
+
+import (
+	"os"
+	"time"
+)
+
+// df166Clock puts the roots of the store's view on the lab's virtual clock:
+// their creation times are real, the lab's days are not.
+type df166Clock struct {
+	now, keep time.Duration
+	known     bool
+	created   map[int64]time.Duration
+	sum       string
+	ends      map[string][2]time.Time
+	at        time.Duration
+}
+
+func (c *df166Clock) apply(s *Store) {
+	if !s.remoteAudited.IsZero() {
+		s.remoteAudited = s.remoteAudited.Add(-(c.now - c.at))
+	}
+	c.at = c.now
+	v, _ := s.remoteReclaimable(time.Now())
+	if v == nil {
+		return
+	}
+	if v.sum != c.sum {
+		c.sum, c.ends = v.sum, v.ends
+	}
+	real := time.Now()
+	v.ends = map[string][2]time.Time{}
+	for k, e := range c.ends {
+		var w [2]time.Time
+		for i := range e {
+			w[i] = real.Add(-(c.now - c.created[e[i].UnixNano()]))
+		}
+		v.ends[k] = w
+	}
+	v.keep, v.known = c.keep, c.known && os.Getenv("DF166_ARM") != "skip"
+}
+
+func df166Incremental(s *Store) func() (RemoteCollectReport, error) {
+	return func() (RemoteCollectReport, error) { return s.remoteCollectWith(0, true, false) }
+}

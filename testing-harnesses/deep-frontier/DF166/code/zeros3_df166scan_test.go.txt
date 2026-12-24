@@ -1,0 +1,110 @@
+//go:build df166lab
+
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"slices"
+	"strings"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+// TestDF166Scan: what one collection of a serving owner costs with N objects
+// that R backups name and D unreferenced ones to delete, 2 ms per request at
+// the endpoint. Two collections find nothing, then one deletes. The object
+// bodies are one byte: only requests, metadata and time are measured.
+func TestDF166Scan(t *testing.T) {
+	n, roots, dead := df166Env("DF166_N", 4000), df166Env("DF166_R", 8), df166Env("DF166_D", 200)
+	r := newDF22Remote(t)
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.Close())
+	df22Init(t, dir, r, "scan")
+	rs, err := remoteStoreFor(dir)
+	mustOK(t, err)
+	ctx := context.Background()
+	id := func(i int) (h [32]byte) { return sha256.Sum256(binary.BigEndian.AppendUint64(nil, uint64(i))) }
+	put := func(i int) string {
+		k := id(i)
+		key := "packs/" + hex.EncodeToString(k[:]) + packFileSuffix
+		_, err := r.store.PutObject(r.bucket, rs.keyRoot()+key, []byte("x"), "application/octet-stream", nil)
+		mustOK(t, err)
+		return key
+	}
+	var es []remoteRootEntry
+	for i := range n {
+		e, _ := remoteEntryForKey(put(i))
+		e.Size, e.SHA256 = 1, sha256.Sum256([]byte("x"))
+		es = append(es, e)
+	}
+	slices.SortFunc(es, func(a, b remoteRootEntry) int { return a.less(b) })
+	m, err := readRemoteManaged(dir)
+	mustOK(t, err)
+	g, etag, err := ownerRegistry(ctx, dir, rs, m)
+	mustOK(t, err)
+	next := g.next(g.Sum)
+	for i := range roots {
+		at := time.Now().Add(time.Duration(i-roots) * 24 * time.Hour)
+		man := &remoteRootManifest{Repository: g.Repository, Backup: newBackupID(at), StoreID: g.StoreID, Created: at, Entries: es}
+		body, err := man.encode()
+		mustOK(t, err)
+		mustOK(t, rs.putMeta(ctx, remoteRootPrefix+man.Backup+remoteRootSuffix, body, ""))
+		sum := sha256.Sum256(body)
+		next.Roots = append(next.Roots, remoteRootRef{ID: man.Backup, ManifestSHA256: hex.EncodeToString(sum[:]), ManifestBytes: int64(len(body)),
+			InventorySHA256: strings.Repeat("0", 64), Objects: int64(n), ObjectBytes: int64(n), Created: at.UTC().Format(time.RFC3339), Source: "store"})
+	}
+	mustOK(t, commitRegistry(ctx, dir, rs, m, next, etag))
+	var mu sync.Mutex
+	c := df166Counts{}
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, q *http.Request) {
+		time.Sleep(2 * time.Millisecond)
+		cw := &df166Writer{ResponseWriter: w}
+		df38Forward(cw, q, r.url)
+		mu.Lock()
+		c.add(q, 0, cw.n)
+		c["reply_bytes"] += cw.n
+		mu.Unlock()
+	}))
+	defer ts.Close()
+	df38Repoint(t, dir, ts.URL)
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	defer s.Close()
+	step := func(name string, f func() (RemoteCollectReport, error)) {
+		mu.Lock()
+		clear(c)
+		mu.Unlock()
+		var a, b syscall.Rusage
+		syscall.Getrusage(0, &a)
+		st := time.Now()
+		rep, err := f()
+		wall := time.Since(st)
+		syscall.Getrusage(0, &b)
+		mustOK(t, err)
+		out, _ := json.Marshal(map[string]any{"arm": os.Getenv("DF166_ARM"), "step": name, "n": n, "roots": roots, "deleted": len(rep.Deleted), "wall_ms": float64(wall.Microseconds()) / 1e3,
+			"cpu_ms_with_endpoint": (b.Utime.Nano() + b.Stime.Nano() - a.Utime.Nano() - a.Stime.Nano()) / 1e6, "requests": c})
+		fmt.Printf("DF166SCAN %s\n", out)
+	}
+	full := func() (RemoteCollectReport, error) { return s.remoteCollect(0, true) }
+	step("first", full)
+	step("repeat", full)
+	if f := df166Incremental(s); f != nil {
+		step("incremental", f)
+	}
+	for i := range dead {
+		put(1<<40 + i)
+	}
+	step("delete", full)
+}
