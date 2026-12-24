@@ -252,21 +252,19 @@ func TestDF167FoundObjectsAreProven(t *testing.T) {
 func TestDF167CutsKeepFinishedSteps(t *testing.T) {
 	for _, point := range []string{hookRemoteAfterUpload, hookRemoteVerified, hookRemoteAfterSidecar, hookRemoteAfterStub} {
 		t.Run(point, func(t *testing.T) {
-			dir, bodies, l, _ := df167Store(t, 12, 1_200_000, true)
-			s := df167Open(t, dir)
-			var mu sync.Mutex
-			n := 0
+			// Installed before the endpoint starts and removed after it stops: it reads the hook too.
+			var armed atomic.Bool
+			var n atomic.Int64
 			old := testHook
 			t.Cleanup(func() { testHook = old })
 			testHook = func(p string) {
-				mu.Lock()
-				defer mu.Unlock()
-				if p == point {
-					if n++; n == 2 {
-						panic(simulatedCrash{point: p})
-					}
+				if p == point && armed.Load() && n.Add(1) == 2 {
+					panic(simulatedCrash{point: p})
 				}
 			}
+			dir, bodies, l, _ := df167Store(t, 12, 1_200_000, true)
+			s := df167Open(t, dir)
+			armed.Store(true)
 			func() {
 				defer func() {
 					if _, ok := recover().(simulatedCrash); !ok {
@@ -275,7 +273,7 @@ func TestDF167CutsKeepFinishedSteps(t *testing.T) {
 				}()
 				s.remoteOffload(df167Opt())
 			}()
-			testHook = old
+			armed.Store(false)
 			sent := l.puts.Load()
 			s.Close()
 			s = df167Open(t, dir)
@@ -352,6 +350,15 @@ func TestDF167UploadGoesOn(t *testing.T) {
 			t.Cleanup(func() { remoteUploadParts = oldParts })
 			s := df167Open(t, dir)
 			opt := df167Opt()
+			dry := opt
+			dry.Apply = false
+			for _, p := range s.packSnap().packs { // one pack of three parts
+				if dry.IDs = []string{p.id}; p.tier == tierCold && p.size > 10<<20 && len(opt.IDs) == 0 {
+					if rep, err := s.remoteOffload(dry); err == nil && rep.Packs == 1 {
+						opt.IDs = dry.IDs
+					}
+				}
+			}
 			l.sent.Store(0)
 			l.got.Store(0)
 			if c.busy {
@@ -444,7 +451,7 @@ func TestDF167RecallGoesOn(t *testing.T) {
 		l.got.Store(0)
 		l.sent.Store(0)
 		l.cut.Store(p.size / 2)
-		if _, err := s.remoteRecall(nil, true); err == nil {
+		if _, err := s.remoteRecall([]string{p.id}, true); err == nil {
 			t.Fatal("recall over a dead link")
 		}
 		l.cut.Store(0)
@@ -457,7 +464,7 @@ func TestDF167RecallGoesOn(t *testing.T) {
 	}
 	back := func(what string, atMost int64) {
 		t.Helper()
-		if _, err := s.remoteRecall(nil, true); err != nil || l.got.Load() > atMost {
+		if _, err := s.remoteRecall([]string{p.id}, true); err != nil || l.got.Load() > atMost {
 			t.Fatalf("%s: fetched %d, at most %d: %v", what, l.got.Load(), atMost, err)
 		}
 		if left := df167Staging(t, dir); len(left) != 0 {

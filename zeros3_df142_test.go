@@ -134,6 +134,7 @@ func TestDF142SupersededOwnerOffload(t *testing.T) {
 // A takeover between the verified upload and the stubs: the pack stays local
 // and the uploaded object is an orphan the new owner may collect.
 func TestDF142TakeoverDuringOffload(t *testing.T) {
+	df167OneObject(t) // one orphan; TestDF167FenceCoversTheBatch has several
 	r := newDF22Remote(t)
 	dir, _ := df38Setup(t, r, "df142b", 4, 0)
 	art := filepath.Join(t.TempDir(), "art")
