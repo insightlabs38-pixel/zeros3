@@ -1,0 +1,28 @@
+arm=AA HOLD=0 NOTRACE=0 AUTH=0 set=busy
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+periods=51 throttled=50 throttledUS=3263611
+side=tiny n=838 rps=165.6 p50=1262 p95=31464 p99=51519 max=64695
+side=medium n=759 rps=150.0 p50=1998 p95=31463 p99=49997 max=79327
+case=exe/0/3/80 MBs=270.9 wallMS=5061.65 cpuUSop=121390.9 first50=13038 first95=58460 p50=187151 p95=260897 p99=310754 heapBop=857383 allocOp=3791 rssKiB=117604 packBop=17171532 preads=5.58 syscr=31101 syscw=6901 diskR=0 diskW=0 scrub=0
+PASS
+arm=Q HOLD=0 NOTRACE=0 AUTH=0 set=busy
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+periods=58 throttled=57 throttledUS=4191952
+side=tiny n=810 rps=139.9 p50=1458 p95=36973 p99=60687 max=86961
+side=medium n=735 rps=126.9 p50=1886 p95=40086 p99=61218 max=76129
+case=exe/0/3/80 MBs=236.8 wallMS=5790.45 cpuUSop=131340.3 first50=15123 first95=51041 p50=208317 p95=311726 p99=380224 heapBop=891231 allocOp=3680 rssKiB=122804 packBop=17171583 preads=5.76 syscr=31256 syscw=20199 diskR=0 diskW=0 scrub=0
+PASS
+arm=Q HOLD=0 NOTRACE=0 AUTH=0 set=busy
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+periods=44 throttled=42 throttledUS=2527502
+side=tiny n=1096 rps=249.5 p50=383 p95=21627 p99=49676 max=179312
+side=medium n=998 rps=227.2 p50=445 p95=26315 p99=47114 max=190792
+case=exe/0/3/80 MBs=312.2 wallMS=4392.02 cpuUSop=110236.9 first50=10722 first95=52934 p50=131371 p95=291576 p99=576046 heapBop=967601 allocOp=4915 rssKiB=125440 packBop=17171532 preads=5.58 syscr=33995 syscw=21880 diskR=0 diskW=0 scrub=0
+PASS
+arm=AA HOLD=0 NOTRACE=0 AUTH=0 set=busy
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+periods=36 throttled=36 throttledUS=2242553
+side=tiny n=1134 rps=314.5 p50=266 p95=17018 p99=39164 max=56430
+side=medium n=1017 rps=282.0 p50=327 p95=18313 p99=39953 max=87592
+case=exe/0/3/80 MBs=380.3 wallMS=3605.83 cpuUSop=90704.6 first50=11180 first95=53421 p50=126099 p95=208568 p99=275431 heapBop=960753 allocOp=5032 rssKiB=128916 packBop=17171583 preads=5.59 syscr=33595 syscw=8614 diskR=0 diskW=0 scrub=0
+PASS

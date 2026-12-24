@@ -1,0 +1,79 @@
+binary=../astra/aa phase=serial
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=1
+periods=62 throttled=0 throttledUS=0
+case=exe/0/1/128 MBs=357.0 wallMS=6145.87 cpuUSop=57380.0 first50=2718 first95=6368 p50=47090 p95=75464 p99=92685 heapBop=121442 allocOp=193 rssKiB=75744 packBop=17145260 preads=5.00 syscr=39179 syscw=3072 diskR=0 diskW=0 scrub=0
+PASS
+File: aa
+Build ID: 7574ca05c404212fefca8bfec8fe6f8da3319e6c
+Type: cpu
+Time: 2026-12-24 08:03:12 EST
+Duration: 6.15s, Total samples = 7.08s (115.15%)
+Showing nodes accounting for 6.77s, 95.62% of 7.08s total
+Dropped 110 nodes (cum <= 0.04s)
+Showing top 16 nodes out of 64
+      flat  flat%   sum%        cum   cum%
+     3.63s 51.27% 51.27%      3.63s 51.27%  crypto/internal/fips140/sha256.blockSHANI
+     2.40s 33.90% 85.17%      2.40s 33.90%  internal/runtime/syscall/linux.Syscall6
+     0.54s  7.63% 92.80%      0.54s  7.63%  memeqbody
+     0.14s  1.98% 94.77%      0.14s  1.98%  runtime.memmove
+     0.03s  0.42% 95.20%      3.14s 44.35%  zeros3.(*manifestReader).rawBatch
+     0.01s  0.14% 95.34%      0.35s  4.94%  net.(*conn).Read
+     0.01s  0.14% 95.48%      0.05s  0.71%  runtime.mallocgc
+     0.01s  0.14% 95.62%      4.64s 65.54%  zeros3.(*manifestReader).next
+         0     0% 95.62%      0.34s  4.80%  bufio.(*Reader).Read
+         0     0% 95.62%      1.24s 17.51%  bufio.(*Writer).Write
+         0     0% 95.62%      0.54s  7.63%  bytes.Equal
+         0     0% 95.62%      3.63s 51.27%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 95.62%      3.63s 51.27%  crypto/internal/fips140/sha256.block
+         0     0% 95.62%      3.64s 51.41%  crypto/sha256.Sum256
+         0     0% 95.62%      0.80s 11.30%  internal/poll.(*FD).Pread
+         0     0% 95.62%      0.80s 11.30%  internal/poll.(*FD).Pread.func1 (inline)
+File: aa
+Build ID: 7574ca05c404212fefca8bfec8fe6f8da3319e6c
+Type: cpu
+Time: 2026-12-24 08:03:12 EST
+Duration: 6.15s, Total samples = 7.08s (115.15%)
+Active filters:
+   ignore=net/http|internal/poll
+Showing nodes accounting for 0.63s, 8.90% of 7.08s total
+Showing top 20 nodes out of 56
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      0.60s  8.47%  zeros3.TestAstraLab.func7
+         0     0%     0%      0.54s  7.63%  bytes.Equal (inline)
+     0.54s  7.63%  7.63%      0.54s  7.63%  memeqbody
+         0     0%  7.63%      0.11s  1.55%  runtime.findRunnable
+         0     0%  7.63%      0.11s  1.55%  runtime.mcall
+         0     0%  7.63%      0.11s  1.55%  runtime.park_m
+         0     0%  7.63%      0.11s  1.55%  runtime.schedule
+         0     0%  7.63%      0.07s  0.99%  runtime.netpoll
+         0     0%  7.63%      0.06s  0.85%  internal/runtime/syscall/linux.EpollWait
+     0.06s  0.85%  8.47%      0.06s  0.85%  internal/runtime/syscall/linux.Syscall6
+         0     0%  8.47%      0.06s  0.85%  zeros3.mustSignedRequest
+         0     0%  8.47%      0.06s  0.85%  zeros3.mustSignedRequestWithOpts
+         0     0%  8.47%      0.06s  0.85%  zeros3.signTestRequest
+     0.01s  0.14%  8.62%      0.03s  0.42%  runtime.mallocgc
+         0     0%  8.62%      0.03s  0.42%  zeros3.testHMAC
+         0     0%  8.62%      0.02s  0.28%  crypto/hmac.New
+         0     0%  8.62%      0.02s  0.28%  crypto/internal/fips140/hmac.New[go.shape.interface { BlockSize int; Reset; Size int; Sum []uint8; Write  }]
+     0.02s  0.28%  8.90%      0.02s  0.28%  runtime.(*mcache).prepareForSweep
+         0     0%  8.90%      0.02s  0.28%  runtime.acquirep
+         0     0%  8.90%      0.02s  0.28%  runtime.acquirepNoTrace
+File: aa
+Build ID: 7574ca05c404212fefca8bfec8fe6f8da3319e6c
+Type: alloc_space
+Time: 2026-12-24 08:03:18 EST
+Active filters:
+   focus=authObjReader|authLong|manifestReader|packRunReader|longReader|authOpenSer…
+Showing nodes accounting for 13125.36kB, 24.32% of 53970.03kB total
+      flat  flat%   sum%        cum   cum%
+   12288kB 22.77% 22.77%    12288kB 22.77%  zeros3.getRunBuf
+  837.36kB  1.55% 24.32%   837.36kB  1.55%  zeros3.(*manifestReader).planRun
+         0     0% 24.32% 13125.36kB 24.32%  net/http.(*conn).serve
+         0     0% 24.32% 13125.36kB 24.32%  net/http.serverHandler.ServeHTTP
+         0     0% 24.32% 13125.36kB 24.32%  zeros3.(*Server).ServeHTTP
+         0     0% 24.32% 13125.36kB 24.32%  zeros3.(*Server).handleGetObject
+         0     0% 24.32% 13125.36kB 24.32%  zeros3.(*Server).streamObject
+         0     0% 24.32% 13125.36kB 24.32%  zeros3.(*manifestReader).chunk
+         0     0% 24.32%    12288kB 22.77%  zeros3.(*manifestReader).fetchRun
+         0     0% 24.32% 13125.36kB 24.32%  zeros3.(*manifestReader).next
+         0     0% 24.32%    12288kB 22.77%  zeros3.(*packRunReader).fetch
