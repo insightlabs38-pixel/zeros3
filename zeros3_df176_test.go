@@ -1219,3 +1219,70 @@ func TestDF176Clone(t *testing.T) {
 		t.Fatal(v.Issues, err)
 	}
 }
+
+// TestDF176API: the new requests refuse what they do not understand, and do exactly what they say.
+func TestDF176API(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	l := newDF149Lab(t, s)
+	r, err := s.VolumeCreate(1<<20, VolumeGeometry{})
+	mustOK(t, err)
+	h, err := l.c.open(r.Volume, "write", 0)
+	mustOK(t, err)
+	be := binary.BigEndian
+	vector := func(n int, parts ...any) (b []byte) { // offset, bytes, ...
+		b = be.AppendUint32(nil, uint32(n))
+		for i := 0; i < len(parts); i += 2 {
+			b = be.AppendUint64(b, uint64(parts[i].(int)))
+			b = be.AppendUint32(b, uint32(len(parts[i+1].(string))))
+		}
+		for i := 1; i < len(parts); i += 2 {
+			b = append(b, parts[i].(string)...)
+		}
+		return b
+	}
+	hq := "handle=" + h.Handle
+	for _, c := range []struct {
+		method, op, q string
+		body          any
+		status        int
+	}{
+		{"PUT", "write", hq + "&vector=1", vector(2, 5, "abc", 9000, "defg"), 200},
+		{"PUT", "write", hq + "&vector=1", vector(3, 5, "abc", 9000, "defg"), 400},
+		{"PUT", "write", hq + "&vector=1", vector(1, 5, "abc", 9000, "defg"), 400},
+		{"PUT", "write", hq + "&vector=1", vector(0), 400},
+		{"PUT", "write", hq + "&vector=1", vector(1, 5, ""), 400},
+		{"PUT", "write", hq + "&vector=1", []byte{1, 2}, 400},
+		{"PUT", "write", hq + "&vector=1&offset=3", vector(1, 5, "abc"), 400},
+		{"PUT", "write", hq + "&vector=2", vector(1, 5, "abc"), 400},
+		{"PUT", "write", hq + "&vector=1", vector(1, 1<<20-1, "xy"), 416},
+		{"PUT", "write", hq, []byte("abc"), 400}, // an ordinary write still needs its offset
+		{"POST", "publish", hq + "&note=1", []byte(`{"k": [1, 2]}`), 200},
+		{"POST", "publish", hq, []byte(`{"k":1}`), 400},
+		{"POST", "publish", hq + "&note=1", nil, 400},
+		{"POST", "publish", hq + "&note=1", []byte(`[1]`), 400},
+		{"POST", "clone", hq, map[string]any{"volume": r.Volume, "generation": 2, "parts": []VolumeClone{{8192, 40960, 4096}}}, 200},
+		{"POST", "clone", hq, map[string]any{"volume": r.Volume, "generation": 2, "parts": []VolumeClone{{8192, 40961, 4096}}}, 400},
+		{"POST", "clone", hq, map[string]any{"volume": r.Volume, "generation": 2, "parts": []VolumeClone{{8192, 1 << 20, 4096}}}, 416},
+		{"POST", "clone", hq, map[string]any{"volume": r.Volume, "generation": 9, "parts": []VolumeClone{{0, 0, 4096}}}, 404},
+		{"POST", "clone", hq, map[string]any{"volume": r.Volume, "generation": 2}, 400},
+		{"GET", "changes", "volume=" + r.Volume + "&from=1", nil, 200},
+		{"GET", "changes", "volume=" + r.Volume, nil, 400},
+		{"GET", "changes", "volume=" + r.Volume + "&from=0", nil, 400},
+		{"GET", "changes", "volume=" + r.Volume + "&from=77", nil, 404},
+	} {
+		if status, code, body := l.call(c.method, c.op, c.q, c.body); status != c.status {
+			t.Errorf("%s %s %s: %d %s %.200s, want %d", c.method, c.op, strings.TrimPrefix(c.q, hq), status, code, body, c.status)
+		}
+	}
+	mustOK(t, l.c.close(h.Handle, nil))
+	want := make([]byte, 1<<20)
+	copy(want[5:], "abc")
+	copy(want[9000:], "defg")
+	copy(want[40960:], want[8192:12288])
+	if !bytes.Equal(df176Read(t, s, r.Volume, 0), want) {
+		t.Error("the volume is not what the accepted requests make of it")
+	}
+	if x, err := s.VolumeRootAt(r.Volume, 2); err != nil || string(x.Note) != `{"k":[1,2]}` {
+		t.Errorf("generation 2: %q, %v", x.Note, err)
+	}
+}

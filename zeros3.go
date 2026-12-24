@@ -212190,7 +212190,12 @@ func imgKeepOriginal(to imgStore, st *imgState, disk string, states []*imgState,
 	per := max(1, min(256, int(imgBatch>>f.cl)))
 	buf := make([]byte, int64(per)<<f.cl)
 	lens := make([]int64, per)
+	tried := 0
 	for part := range slices.Chunk(packed, per) {
+		if tried >= 512 && note.Clusters*8 < int64(tried) {
+			break // another compressor wrote this image: the rest stays as it is
+		}
+		tried += len(part)
 		errs := make([]error, len(part))
 		parallelFor(len(part), maintWorkers(), 1, func(i int) {
 			plain := buf[int64(i)<<f.cl:][:f.cs()]
@@ -212918,25 +212923,41 @@ func imgWriteQcow(d VolumeDevice, f *os.File, ranges []VolumeRange, back, backFm
 			t[c%per] = max(t[c%per], v)
 		}
 	}
+	var whole []VolumeRange // the ranges by clusters
 	for _, r := range ranges {
-		lo, hi := r.Off&^(cs-1), min((r.Off+r.Len+cs-1)&^(cs-1), size)
-		if lo >= hi {
-			continue
-		}
-		if back != "" { // a hole must hide what the backing file has there
-			mark(lo, hi, 1)
-		}
-		err := imgExtents(d, lo, hi, func(e VolumeExtent) error {
-			v := byte(2)
-			if e.Zero {
-				v = 1
+		if lo, hi := r.Off&^(cs-1), min((r.Off+r.Len+cs-1)&^(cs-1), size); lo < hi {
+			whole = imgAddRange(whole, lo, hi-lo)
+			if back != "" { // a hole must hide what the backing file has there
+				mark(lo, hi, 1)
 			}
-			mark(e.Off, e.Off+e.Len, v)
+		}
+	}
+	for i := 0; i < len(whole); { // near ranges are asked for together
+		j, end := i, int64(0)
+		for ; j < len(whole) && (j == i || whole[j].Off-end < 4<<20); j++ {
+			end = whole[j].Off + whole[j].Len
+		}
+		near := whole[i:j]
+		err := imgExtents(d, near[0].Off, end, func(e VolumeExtent) error {
+			for len(near) > 0 && near[0].Off < e.Off+e.Len {
+				if lo, hi := max(near[0].Off, e.Off), min(near[0].Off+near[0].Len, e.Off+e.Len); lo < hi {
+					v := byte(2)
+					if e.Zero {
+						v = 1
+					}
+					mark(lo, hi, v)
+				}
+				if near[0].Off+near[0].Len > e.Off+e.Len {
+					break
+				}
+				near = near[1:]
+			}
 			return nil
 		})
 		if err != nil {
 			return 0, err
 		}
+		i = j
 	}
 	l2s := slices.Sorted(maps.Keys(state))
 	nData := int64(0)

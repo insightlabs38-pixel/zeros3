@@ -1,0 +1,50 @@
+{"set": "cirros", "op": "input", "file": "c1.img", "mb": 16.3, "allocated_mb": 17.0}
+{"set": "cirros", "op": "input", "file": "c2.img", "mb": 21.4, "allocated_mb": 22.3}
+{"set": "cirros", "arm": "image", "op": "capture", "i": 0, "clusters": 128, "original_data_mb": 0.03, "cloned_mb": 18.0, "store_mb": 17.2, "wall": 0.21, "cpu": 0.47}
+{"set": "cirros", "arm": "image", "op": "capture", "i": 1, "clusters": 142, "original_data_mb": 0.03, "cloned_mb": 23.0, "store_mb": 39.5, "wall": 0.24, "cpu": 0.58}
+{"set": "cirros", "arm": "image", "op": "restore-original", "i": 0, "exact": true, "wall": 0.15, "cpu": 0.34}
+{"set": "cirros", "arm": "image", "op": "restore-raw", "i": 0, "exact": true, "wall": 0.05, "cpu": 0.09}
+{"set": "cirros", "arm": "image", "op": "restore-original", "i": 1, "exact": true, "wall": 0.21, "cpu": 0.43}
+{"set": "cirros", "arm": "image", "op": "restore-raw", "i": 1, "exact": true, "wall": 0.07, "cpu": 0.11}
+{"set": "cirros", "arm": "pin", "op": "capture", "i": 0, "store_mb": 25.1, "wall": 0.15, "cpu": 0.24}
+{"set": "cirros", "arm": "pin", "op": "capture", "i": 1, "store_mb": 56.2, "wall": 0.15, "cpu": 0.27}
+{"set": "cirros", "arm": "pin-state", "op": "capture", "i": 0, "store_mb": 16.9, "wall": 0.08, "cpu": 0.12}
+{"set": "cirros", "arm": "pin-state", "op": "capture", "i": 1, "store_mb": 39.0, "wall": 0.08, "cpu": 0.15}
+{"set": "cirros", "arm": "pin-file", "op": "capture", "i": 0, "store_mb": 15.9, "wall": 0.07, "cpu": 0.11}
+{"set": "cirros", "arm": "pin-file", "op": "capture", "i": 1, "store_mb": 36.8, "wall": 0.08, "cpu": 0.14}
+{"set": "cirros", "arm": "image", "op": "settled", "store_mb": 39.5}
+{"set": "cirros", "arm": "pin", "op": "settled", "store_mb": 56.2}
+{"set": "cirros", "arm": "pin-state", "op": "settled", "store_mb": 39.0}
+{"set": "cirros", "arm": "pin-file", "op": "settled", "store_mb": 36.8}
+{"set": "cirros", "arm": "image", "op": "verify-deep", "ok": true}
+{"set": "ubuntu", "op": "input", "file": "u1.img", "mb": 244.6, "allocated_mb": 570.4}
+{"set": "ubuntu", "op": "input", "file": "u2.img", "mb": 244.6, "allocated_mb": 570.5}
+{"set": "ubuntu", "arm": "image", "op": "capture", "i": 0, "clusters": 7930, "original_data_mb": 0.16, "cloned_mb": 577.2, "store_mb": 484.7, "wall": 10.37, "cpu": 29.03}
+{"set": "ubuntu", "arm": "image", "op": "capture", "i": 1, "clusters": 7934, "original_data_mb": 0.16, "cloned_mb": 577.4, "store_mb": 599.8, "wall": 8.7, "cpu": 25.12}
+{"set": "ubuntu", "arm": "image", "op": "restore-original", "i": 0, "exact": true, "wall": 5.99, "cpu": 20.36}
+{"set": "ubuntu", "arm": "image", "op": "restore-raw", "i": 0, "exact": true, "wall": 1.1, "cpu": 2.31}
+{"set": "ubuntu", "arm": "image", "op": "restore-original", "i": 1, "exact": true, "wall": 6.02, "cpu": 20.2}
+{"set": "ubuntu", "arm": "image", "op": "restore-raw", "i": 1, "exact": true, "wall": 1.05, "cpu": 2.12}
+{"set": "ubuntu", "arm": "pin", "op": "capture", "i": 0, "store_mb": 679.7, "wall": 3.9, "cpu": 4.81}
+{"set": "ubuntu", "arm": "pin", "op": "capture", "i": 1, "store_mb": 981.3, "wall": 2.94, "cpu": 3.93}
+{"set": "ubuntu", "arm": "pin-state", "op": "capture", "i": 0, "store_mb": 483.2, "wall": 2.93, "cpu": 3.45}
+{"set": "ubuntu", "arm": "pin-state", "op": "capture", "i": 1, "store_mb": 597.4, "wall": 2.61, "cpu": 2.95}
+{"set": "ubuntu", "arm": "pin-file", "op": "capture", "i": 0, "store_mb": 236.3, "wall": 1.38, "cpu": 1.62}
+{"set": "ubuntu", "arm": "pin-file", "op": "capture", "i": 1, "store_mb": 445.2, "wall": 1.15, "cpu": 1.39}
+{"set": "ubuntu", "arm": "image", "op": "settled", "store_mb": 273.4}
+{"set": "ubuntu", "arm": "pin", "op": "settled", "store_mb": 662.0}
+{"set": "ubuntu", "arm": "pin-state", "op": "settled", "store_mb": 276.8}
+{"set": "ubuntu", "arm": "pin-file", "op": "settled", "store_mb": 445.2}
+{"set": "ubuntu", "arm": "image", "op": "verify-deep", "ok": true}
+{"set": "fedora", "op": "input", "file": "fed.qcow2", "mb": 583.7, "allocated_mb": 761.6}
+{"set": "fedora", "arm": "image", "op": "capture", "i": 0, "clusters": 1, "original_data_mb": 495.16, "cloned_mb": 86.4, "store_mb": 1132.1, "wall": 21.5, "cpu": 33.46}
+{"set": "fedora", "arm": "image", "op": "restore-original", "i": 0, "exact": true, "wall": 3.47, "cpu": 3.96}
+{"set": "fedora", "arm": "image", "op": "restore-raw", "i": 0, "exact": true, "wall": 1.75, "cpu": 2.87}
+{"set": "fedora", "arm": "pin", "op": "capture", "i": 0, "store_mb": 1148.6, "wall": 6.95, "cpu": 7.81}
+{"set": "fedora", "arm": "pin-state", "op": "capture", "i": 0, "store_mb": 634.9, "wall": 4.08, "cpu": 4.28}
+{"set": "fedora", "arm": "pin-file", "op": "capture", "i": 0, "store_mb": 568.4, "wall": 2.75, "cpu": 3.16}
+{"set": "fedora", "arm": "image", "op": "settled", "store_mb": 1021.3}
+{"set": "fedora", "arm": "pin", "op": "settled", "store_mb": 1027.9}
+{"set": "fedora", "arm": "pin-state", "op": "settled", "store_mb": 514.2}
+{"set": "fedora", "arm": "pin-file", "op": "settled", "store_mb": 568.4}
+{"set": "fedora", "arm": "image", "op": "verify-deep", "ok": true}
