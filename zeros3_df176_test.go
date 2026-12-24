@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"testing"
 	"time"
@@ -683,7 +684,9 @@ func (d *df176Disk) save(t *testing.T, path string) {
 		st = be.AppendUint64(st, uint64(7*i))
 		st = be.AppendUint64(st, uint64(d.size))
 		st = append(append(st, id...), s.name...)
-		st = append(st, make([]byte, (8-len(st)%8)%8)...)
+		if i < len(d.snaps)-1 { // qemu does not write the padding of the last entry
+			st = append(st, make([]byte, (8-len(st)%8)%8)...)
+		}
 	}
 	so := 0
 	if len(st) > 0 {
@@ -773,7 +776,7 @@ func TestDF176Histories(t *testing.T) {
 				case 0: // somebody else writes, and says nothing about it
 					w, err := to.writer(vol, 0)
 					mustOK(t, err)
-					w.WriteAt(df150Bytes(rng, 9000), int64(rng.IntN(size-9000)))
+					mustOK(t, w.writeAll([]imgPart{{int64(rng.IntN(size - 9000)), df150Bytes(rng, 9000)}}))
 					w.Discard(int64(rng.IntN(size-9000)), 9000)
 					if l, ok := w.(imgLocalWriter); ok {
 						_, err = l.Commit()
@@ -811,7 +814,7 @@ func TestDF176Histories(t *testing.T) {
 func TestDF176Interrupted(t *testing.T) {
 	df176Stores(t, func(t *testing.T, s *Store, to imgStore) {
 		dir, want := df176Fixture(t)
-		for cut := 0; cut < 12; cut++ {
+		for cut := 0; cut < 60; cut++ {
 			vol, w, err := to.create(1 << 20)
 			mustOK(t, err)
 			mustOK(t, w.Close())
@@ -822,7 +825,7 @@ func TestDF176Interrupted(t *testing.T) {
 				mustOK(t, err)
 				vol = r.Volume
 			}
-			res, err := imgCapture(df176Cut{to, &cut, new(int)}, path, ImageCapture{Volume: vol})
+			res, err := imgCapture(df176Cut{to, &cut, new(atomic.Int64)}, path, ImageCapture{Volume: vol})
 			if err == nil {
 				if cut == 0 {
 					t.Fatal("nothing was cut")
@@ -851,7 +854,7 @@ var errDF176Cut = errors.New("cut")
 type df176Cut struct {
 	imgStore
 	at *int
-	n  *int
+	n  *atomic.Int64
 }
 
 type df176CutWriter struct {
@@ -865,18 +868,23 @@ func (c df176Cut) writer(vol string, expect uint64) (imgWriter, error) {
 }
 
 func (w df176CutWriter) step() error {
-	if *w.c.n++; *w.c.n > *w.c.at {
+	if w.c.n.Add(1) > int64(*w.c.at) {
 		return errDF176Cut
 	}
 	return nil
 }
 
-func (w df176CutWriter) WriteAt(p []byte, off int64) (int, error) {
-	if err := w.step(); err != nil {
-		w.imgWriter.WriteAt(p[:len(p)/2], off)
-		return 0, err
+func (w df176CutWriter) writeAll(parts []imgPart) error {
+	for _, x := range parts {
+		if err := w.step(); err != nil {
+			w.imgWriter.writeAll([]imgPart{{x.off, x.b[:len(x.b)/2]}})
+			return err
+		}
+		if err := w.imgWriter.writeAll([]imgPart{x}); err != nil {
+			return err
+		}
 	}
-	return w.imgWriter.WriteAt(p, off)
+	return nil
 }
 
 func (w df176CutWriter) WriteZeroes(off, n int64) error {

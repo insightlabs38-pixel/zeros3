@@ -193929,6 +193929,7 @@ const (
 	volAPIVersion      = 1
 	volMaxIO           = 8 << 20 // bytes of one read or write
 	volMaxExtents      = 1024
+	volMaxVector       = 4096 // parts of one write
 	volMaxHandles      = 256
 	volMinTTL          = time.Second
 	volMaxTTL          = time.Hour
@@ -193949,13 +193950,14 @@ type volAPICaps struct {
 	MaxTTL     int      `json:"max_ttl_seconds"`
 	Edits      []string `json:"edits"`
 	Writers    int      `json:"writers_per_volume"`
-	MaxNote    int      `json:"max_note_bytes"` // publish?note=true
+	MaxNote    int      `json:"max_note_bytes"`  // publish?note=1
+	MaxVector  int      `json:"max_write_parts"` // write?vector=1
 	Changes    bool     `json:"changes"`
 }
 
 func volumeAPICaps() *volAPICaps {
 	return &volAPICaps{Version: volAPIVersion, MaxIO: volMaxIO, MaxHandles: volMaxHandles, MaxWriters: volMaxWriters, MaxTTL: int(volMaxTTL / time.Second),
-		Edits: []string{"write", "zero", "discard", "resize", "flush", "publish"}, Writers: 1, MaxNote: volNoteMax, Changes: true}
+		Edits: []string{"write", "zero", "discard", "resize", "flush", "publish"}, Writers: 1, MaxNote: volNoteMax, MaxVector: volMaxVector, Changes: true}
 }
 
 var (
@@ -194531,8 +194533,23 @@ func (srv *Server) volumeOp(w http.ResponseWriter, r *http.Request, op, rawQuery
 		out, next, err := s.VolumeChanges(q.q.Get("volume"), uint64(from), uint64(gen), off, volMaxExtents)
 		return map[string]any{"changes": out, "next_offset": next}, err
 	case "PUT write":
-		q := query("handle", "offset", "flush")
-		off, flush := q.num("offset", true), q.flag("flush")
+		q := query("handle", "offset", "flush", "vector")
+		flush := q.flag("flush")
+		if q.flag("vector") {
+			parts, err := parseVolVector(body)
+			if q.err = cmp.Or(q.err, err); q.err == nil && q.q.Has("offset") {
+				q.err = fmt.Errorf("%w: a vector has offsets of its own", errVolumeArgument)
+			}
+			return edit(q, flush, func(d *VolumeSession) (seq uint64, err error) {
+				for _, x := range parts {
+					if seq, err = d.edit(x.off, int64(len(x.b)), x.b, volData); err != nil {
+						break
+					}
+				}
+				return seq, err
+			})
+		}
+		off := q.num("offset", true)
 		return edit(q, flush, func(d *VolumeSession) (uint64, error) { return d.edit(off, int64(len(body)), body, volData) })
 	case "POST zero", "POST discard":
 		q := query("handle", "offset", "length", "flush")
@@ -194554,10 +194571,10 @@ func (srv *Server) volumeOp(w http.ResponseWriter, r *http.Request, op, rawQuery
 			return map[string]uint64{"durable_sequence": seq}, err
 		})
 	case "POST publish": // volume=: whoever writes it, so that a disk in use can be snapshotted
-		q := query("handle", "volume", "note") // note=true: the body is the generation's note
+		q := query("handle", "volume", "note") // note=1: the body is the generation's note
 		noted := q.flag("note")
 		if q.err == nil && noted != (len(body) > 0) {
-			return nil, fmt.Errorf("%w: a note is announced by note=true and sent as the body", errVolumeArgument)
+			return nil, fmt.Errorf("%w: a note is announced by note=1 and sent as the body", errVolumeArgument)
 		}
 		if q.err == nil && q.q.Has("volume") {
 			if q.q.Has("handle") {
@@ -194634,6 +194651,32 @@ func (srv *Server) volumeOp(w http.ResponseWriter, r *http.Request, op, rawQuery
 	}
 	writeSyncError(w, http.StatusNotFound, "UnknownOperation", "unknown volume operation or method")
 	return nil, nil
+}
+
+// parseVolVector parses the body of write?vector=1, big-endian: u32 parts | per part u64 offset, u32 length | the parts'
+// bytes. The parts are edits of their own, applied in order; after an error those before it stay.
+func parseVolVector(b []byte) ([]imgPart, error) {
+	bad := fmt.Errorf("%w: malformed write vector", errVolumeArgument)
+	if len(b) < 4 {
+		return nil, bad
+	}
+	n := int(binary.BigEndian.Uint32(b))
+	if n < 1 || n > volMaxVector || len(b) < 4+12*n {
+		return nil, bad
+	}
+	head, data := b[4:4+12*n], b[4+12*n:]
+	out := make([]imgPart, n)
+	for i := range out {
+		off, k := binary.BigEndian.Uint64(head[12*i:]), binary.BigEndian.Uint32(head[12*i+8:])
+		if off > uint64(volMaxSize) || k == 0 || uint64(k) > uint64(len(data)) {
+			return nil, bad
+		}
+		out[i], data = imgPart{int64(off), data[:k]}, data[k:]
+	}
+	if len(data) > 0 {
+		return nil, bad
+	}
+	return out, nil
 }
 
 func volReply(r *VolumeRoot, err error) (any, error) {
@@ -210438,7 +210481,7 @@ func (f *imgFile) parseSnaps(n int, off int64) error {
 		}
 		return err
 	}
-	for range n {
+	for i := range n {
 		var h [40]byte
 		if _, err := io.ReadFull(r, h[:]); err != nil {
 			return cut(err)
@@ -210449,7 +210492,7 @@ func (f *imgFile) parseSnaps(n int, off int64) error {
 			return imgBad(f.name, "a snapshot with %d bytes of extra data", xn)
 		}
 		rest := make([]byte, (40+xn+idn+nn+7)&^7-40)
-		if _, err := io.ReadFull(r, rest); err != nil {
+		if k, err := io.ReadFull(r, rest); err != nil && (i < n-1 || k < xn+idn+nn) { // the last one's padding may lie past the end
 			return cut(err)
 		}
 		s := imgSnap{l1off: int64(be.Uint64(h[:])), l1n: int(be.Uint32(h[8:])), vsize: f.vsize, stamp: bytes.Clone(h[16:32])}
@@ -211355,12 +211398,17 @@ func volRowsDiffer(a, b []volRow, b0, b1 uint64, emit func(b0, b1 uint64)) {
 
 // imgWriter is the one writer of a volume. Publish makes the state a generation with a note; Close gives up the rest.
 type imgWriter interface {
-	WriteAt(p []byte, off int64) (int, error)
+	writeAll(parts []imgPart) error // disjoint ranges, in any order
 	WriteZeroes(off, n int64) error
 	Discard(off, n int64) error
 	resize(size int64) error
 	publish(note []byte) (gen uint64, commit string, err error)
 	Close() error
+}
+
+type imgPart struct {
+	off int64
+	b   []byte
 }
 
 // imgStore is where volumes are: an offline store, or a server.
@@ -211388,6 +211436,14 @@ type imgLocal struct{ s *Store }
 type imgLocalWriter struct{ *VolumeWriter }
 
 func (w imgLocalWriter) resize(size int64) error { return w.Resize(size) }
+func (w imgLocalWriter) writeAll(parts []imgPart) error {
+	for _, x := range parts {
+		if _, err := w.WriteAt(x.b, x.off); err != nil {
+			return err
+		}
+	}
+	return nil
+}
 func (w imgLocalWriter) publish(note []byte) (uint64, string, error) {
 	r, err := w.CommitNote(note)
 	if err != nil {
@@ -211440,6 +211496,43 @@ func (w imgRemoteWriter) resize(size int64) error {
 	_, err := w.call(http.MethodPost, "resize", volValues("size", size), nil, nil)
 	return err
 }
+
+// writeAll sends parts of up to 64 KiB together (write?vector=1) and longer ones alone, some requests at a time.
+func (w imgRemoteWriter) writeAll(parts []imgPart) error {
+	var reqs [][]imgPart
+	size := int64(0)
+	for _, x := range parts {
+		for len(x.b) > 0 {
+			n := min(int64(len(x.b)), imgIO)
+			p := imgPart{x.off, x.b[:n]}
+			x.off, x.b = x.off+n, x.b[n:]
+			if k := len(reqs) - 1; k >= 0 && n <= 64<<10 && size+n <= 1<<20 && len(reqs[k]) < volMaxVector {
+				reqs[k], size = append(reqs[k], p), size+n
+				continue
+			}
+			if reqs, size = append(reqs, []imgPart{p}), n; n > 64<<10 {
+				size = imgIO // no company
+			}
+		}
+	}
+	return imgJobs(len(reqs), func(i int) error {
+		if len(reqs[i]) == 1 {
+			_, err := w.WriteAt(reqs[i][0].b, reqs[i][0].off)
+			return err
+		}
+		b := binary.BigEndian.AppendUint32(nil, uint32(len(reqs[i])))
+		for _, x := range reqs[i] {
+			b = binary.BigEndian.AppendUint64(b, uint64(x.off))
+			b = binary.BigEndian.AppendUint32(b, uint32(len(x.b)))
+		}
+		for _, x := range reqs[i] {
+			b = append(b, x.b...)
+		}
+		_, err := w.call(http.MethodPut, "write", volValues("vector", 1), b, nil)
+		return err
+	})
+}
+
 func (w imgRemoteWriter) publish(note []byte) (uint64, string, error) {
 	var res volCommitReply
 	_, err := w.call(http.MethodPost, "publish", volValues("note", 1), note, &res)
@@ -211515,30 +211608,141 @@ func imgExtents(d VolumeDevice, off, end int64, fn func(e VolumeExtent) error) e
 	return nil
 }
 
-// write brings the ranges of a volume, which read as anything, to the state. In a fresh volume holes are there already.
-func (st *imgState) write(w imgWriter, ranges []VolumeRange, fresh bool) (data int64, err error) {
-	var run []byte // consecutive data, joined when it does not already lie so
-	var at int64
-	out := func() error {
-		for len(run) > 0 {
-			n := min(int64(len(run)), imgIO)
-			if _, err := w.WriteAt(run[:n], at); err != nil {
+// imgJobs runs fn(0..n-1), some at a time: requests to a server overlap, an offline store takes turns.
+func imgJobs(n int, fn func(i int) error) error {
+	errs := make([]error, n)
+	var bad atomic.Bool
+	parallelFor(n, 4, 1, func(i int) {
+		if !bad.Load() {
+			if errs[i] = fn(i); errs[i] != nil {
+				bad.Store(true)
+			}
+		}
+	})
+	return errors.Join(errs...)
+}
+
+// imgPull reads the allocated data of [off, end) and calls put with it, in any order and from several goroutines.
+func imgPull(d VolumeDevice, off, end int64, put func(p []byte, off int64) error) (total int64, err error) {
+	const piece = 2 << 20
+	var jobs []VolumeRange
+	bufs := make([][]byte, 8)
+	flush := func() error {
+		err := imgJobs(len(jobs), func(i int) error {
+			if bufs[i] == nil {
+				bufs[i] = make([]byte, piece)
+			}
+			p := bufs[i][:jobs[i].Len]
+			if _, err := d.ReadAt(p, jobs[i].Off); err != nil {
 				return err
 			}
-			run, at, data = run[n:], at+n, data+n
+			return put(p, jobs[i].Off)
+		})
+		jobs = jobs[:0]
+		return err
+	}
+	err = imgExtents(d, off, end, func(e VolumeExtent) error {
+		for at := e.Off; !e.Zero && at < e.Off+e.Len; {
+			n := min(e.Off+e.Len, (at/piece+1)*piece) - at
+			jobs = append(jobs, VolumeRange{at, n})
+			if at, total = at+n, total+n; len(jobs) == len(bufs) {
+				if err := flush(); err != nil {
+					return err
+				}
+			}
 		}
 		return nil
+	})
+	return total, cmp.Or(err, flush())
+}
+
+// imgFollows reports whether q lies right after p in memory, so that p can grow over it.
+func imgFollows(p, q []byte) bool {
+	return len(p) > 0 && len(q) > 0 && cap(p) >= len(p)+len(q) && &p[:len(p)+1][len(p)] == &q[0]
+}
+
+// fill reads [off, off+len(p)) of the state.
+func (st *imgState) fill(p []byte, off int64) error {
+	if k := st.size - off; k < int64(len(p)) {
+		clear(p[max(k, 0):])
 	}
-	var none imgExt // zeros or a hole that may go on
-	clear := func() error {
-		x := none
-		if none = (imgExt{}); x.n == 0 || x.kind == volHole && fresh {
-			return nil
+	return st.walk(off, off+int64(len(p)), func(x imgExt) error {
+		q := p[x.off-off:][:x.n]
+		switch {
+		case x.kind != volData:
+			clear(q)
+		case !x.packed:
+			return x.file.read(q, x.host)
+		default:
+			b := make([]byte, x.file.cs())
+			if _, err := x.file.unpack(b, nil, uint64(x.host)); err != nil {
+				return err
+			}
+			copy(q, b[x.skip:])
 		}
-		if x.kind == volZero {
-			return w.WriteZeroes(x.off, x.n)
+		return nil
+	})
+}
+
+// write brings the ranges of a volume to the state. In a fresh volume holes are there already. old, when set, is a state
+// that the volume has outside the ranges dirty: an image declares changes by the cluster, so the blocks of a cluster
+// that are what they were in old are found here and not sent.
+func (st *imgState) write(w imgWriter, ranges []VolumeRange, fresh bool, old *imgState, dirty []VolumeRange) (data int64, err error) {
+	const bs = volDefaultBlock
+	var parts []imgPart
+	var gaps []imgExt
+	var none imgExt // zeros or a hole that may go on in the next batch
+	var was []byte
+	clear := func() {
+		if none.n > 0 && !(none.kind == volHole && fresh) {
+			gaps = append(gaps, none)
 		}
-		return w.Discard(x.off, x.n)
+		none = imgExt{}
+	}
+	do := func() error {
+		if old != nil {
+			n := int64(0)
+			at := make([]int64, len(parts))
+			for i, x := range parts {
+				at[i], n = n, n+int64(len(x.b))
+			}
+			was = slices.Grow(was[:0], int(n))[:n]
+			if err := imgJobs(len(parts), func(i int) error { return old.fill(was[at[i]:][:len(parts[i].b)], parts[i].off) }); err != nil {
+				return err
+			}
+			var left []imgPart
+			for i, x := range parts {
+				q := was[at[i]:][:len(x.b)]
+				lo := -1 // start of the run of changed blocks
+				for k := 0; k < len(x.b); {
+					end := min(k+bs-int((x.off+int64(k))%bs), len(x.b))
+					if same := bytes.Equal(x.b[k:end], q[k:end]) && !imgTouches(dirty, x.off+int64(k), int64(end-k)); !same && lo < 0 {
+						lo = k
+					} else if same && lo >= 0 {
+						left, lo = append(left, imgPart{x.off + int64(lo), x.b[lo:k]}), -1
+					}
+					k = end
+				}
+				if lo >= 0 {
+					left = append(left, imgPart{x.off + int64(lo), x.b[lo:]})
+				}
+			}
+			parts = left
+		}
+		for _, x := range parts {
+			data += int64(len(x.b))
+		}
+		err := imgJobs(len(gaps), func(i int) error {
+			if x := gaps[i]; x.kind == volZero {
+				return w.WriteZeroes(x.off, x.n)
+			}
+			return w.Discard(gaps[i].off, gaps[i].n)
+		})
+		if err == nil {
+			err = w.writeAll(parts)
+		}
+		parts, gaps = parts[:0], gaps[:0]
+		return err
 	}
 	err = st.read(ranges, func(batch []imgChunk) error {
 		for _, x := range batch {
@@ -211547,79 +211751,85 @@ func (st *imgState) write(w imgWriter, ranges []VolumeRange, fresh bool) (data i
 					none.n += x.n
 					continue
 				}
-				if err := errors.Join(out(), clear()); err != nil {
-					return err
-				}
+				clear()
 				none = x.imgExt
 				continue
 			}
-			if err := clear(); err != nil {
-				return err
-			}
-			// A part that follows in the volume and in the batch's buffer joins the run without a copy.
-			if n := len(run); n > 0 && at+int64(n) == x.off && cap(run) >= n+len(x.b) && &run[:n+1][n] == &x.b[0] {
-				run = run[:n+len(x.b)]
+			clear()
+			// A part that follows in the volume and in the batch's buffer joins the last one.
+			if k := len(parts) - 1; k >= 0 && parts[k].off+int64(len(parts[k].b)) == x.off && imgFollows(parts[k].b, x.b) {
+				parts[k].b = parts[k].b[:len(parts[k].b)+len(x.b)]
 				continue
 			}
-			if err := out(); err != nil {
-				return err
-			}
-			run, at = x.b, x.off
+			parts = append(parts, imgPart{x.off, x.b})
 		}
-		return out() // the buffer is used again
+		return do() // the buffer is used again
 	})
-	if err == nil {
-		err = clear()
+	if clear(); err == nil {
+		err = do()
 	}
 	return data, err
 }
 
-// compare reads the state and the volume and returns the bytes compared; errImageDiff names the first difference.
+// compare reads the state and the volume and returns the bytes compared; errImageDiff names the first difference. What
+// the volume does not map is compared with zeros here.
 func (st *imgState) compare(d VolumeDevice) (int64, error) {
 	if st.size != d.Info().Size {
 		return 0, fmt.Errorf("%w: %s has %d bytes, the volume %d", errImageDiff, st.name(), st.size, d.Info().Size)
 	}
-	var buf []byte
-	total := int64(0)
-	same := func(off int64, want []byte, n int64) error { // want nil: zeros
-		for at := int64(0); at < n; {
-			k := min(n-at, imgIO)
-			buf = slices.Grow(buf[:0], int(k))[:k]
-			if _, err := d.ReadAt(buf, off+at); err != nil {
-				return err
-			}
-			if want == nil && !volIsZeroAny(buf) || want != nil && !bytes.Equal(buf, want[at:at+k]) {
-				return fmt.Errorf("%w: %s and generation %d, within %d bytes at %d", errImageDiff, st.name(), d.Info().Generation, k, off+at)
-			}
-			at, total = at+k, total+k
-		}
-		return nil
+	var total atomic.Int64
+	differ := func(off, n int64) error {
+		return fmt.Errorf("%w: %s and generation %d, within %d bytes at %d", errImageDiff, st.name(), d.Info().Generation, n, off)
 	}
-	return total, st.read([]VolumeRange{{0, st.size}}, func(batch []imgChunk) error {
+	err := st.read([]VolumeRange{{0, st.size}}, func(batch []imgChunk) error {
 		for i := 0; i < len(batch); {
 			x := batch[i]
-			i++
-			if x.kind == volData {
-				for ; i < len(batch) && batch[i].kind == volData && batch[i].off == x.off+x.n && len(x.b)+len(batch[i].b) <= cap(x.b) && &x.b[:len(x.b)+1][len(x.b)] == &batch[i].b[0]; i++ {
-					x.b, x.n = x.b[:len(x.b)+len(batch[i].b)], x.n+batch[i].n
-				}
-				if err := same(x.off, x.b, x.n); err != nil {
+			for i++; x.kind == volData && i < len(batch) && batch[i].off == x.off+x.n && imgFollows(x.b, batch[i].b); i++ {
+				x.b, x.n = x.b[:x.n+batch[i].n], x.n+batch[i].n
+			}
+			if x.kind != volData {
+				if _, err := imgPull(d, x.off, x.off+x.n, func(p []byte, off int64) error {
+					if total.Add(int64(len(p))); !volIsZeroAny(p) {
+						return differ(off, int64(len(p)))
+					}
+					return nil
+				}); err != nil {
 					return err
 				}
 				continue
 			}
-			err := imgExtents(d, x.off, x.off+x.n, func(e VolumeExtent) error { // a hole of the volume reads as zeros
-				if e.Zero {
-					return nil
+			var mapped []VolumeRange
+			if err := imgExtents(d, x.off, x.off+x.n, func(e VolumeExtent) error {
+				if !e.Zero {
+					mapped = imgAddRange(mapped, e.Off, e.Len)
 				}
-				return same(e.Off, nil, e.Len)
-			})
-			if err != nil {
+				return nil
+			}); err != nil {
+				return err
+			}
+			total.Add(x.n)
+			at := x.off
+			for _, r := range append(mapped, VolumeRange{x.off + x.n, 0}) {
+				if !volIsZeroAny(x.b[at-x.off : r.Off-x.off]) {
+					return differ(at, r.Off-at)
+				}
+				at = r.Off + r.Len
+			}
+			if len(mapped) == 0 {
+				continue
+			}
+			if _, err := imgPull(d, x.off, x.off+x.n, func(p []byte, off int64) error {
+				if !bytes.Equal(p, x.b[off-x.off:][:len(p)]) {
+					return differ(off, int64(len(p)))
+				}
+				return nil
+			}); err != nil {
 				return err
 			}
 		}
 		return nil
 	})
+	return total.Load(), err
 }
 
 // ---- originals --------------------------------------------------------------------
@@ -211767,7 +211977,7 @@ func imgKeepOriginal(to imgStore, f *imgFile) (*ImageOriginal, *ImageNote, error
 				out = append(out, VolumeRange{off, lens[j]})
 				note.Clusters++
 			}
-			if _, err := w.WriteAt(buf[int64(i)<<f.cl:int64(j)<<f.cl], decoded+part[i].at); err != nil {
+			if err := w.writeAll([]imgPart{{decoded + part[i].at, buf[int64(i)<<f.cl : int64(j)<<f.cl]}}); err != nil {
 				return nil, nil, err
 			}
 			i = j
@@ -211803,18 +212013,20 @@ func imgKeepOriginal(to imgStore, f *imgFile) (*ImageOriginal, *ImageNote, error
 			out = out[1:]
 		}
 		const bs = volDefaultBlock
+		var parts []imgPart
 		for i := 0; i < len(p); {
 			j := i
 			for j < len(p) && !volIsZeroAny(p[j:min(j+bs, len(p))]) {
 				j += bs
 			}
 			if j = min(j, len(p)); j > i {
-				if _, err := w.WriteAt(p[i:j], at+int64(i)); err != nil {
-					return nil, nil, err
-				}
+				parts = append(parts, imgPart{at + int64(i), p[i:j]})
 			}
 			for i = j; i < len(p) && volIsZeroAny(p[i:min(i+bs, len(p))]); i += bs {
 			}
+		}
+		if err := w.writeAll(parts); err != nil {
+			return nil, nil, err
 		}
 	}
 	if err := f.unchanged(); err != nil {
@@ -211875,20 +212087,7 @@ func imgRestoreOriginal(from imgStore, vol string, gen uint64, out *os.File) (*I
 		return nil, err
 	}
 	buf := make([]byte, imgBatch)
-	err = imgExtents(d, 0, n.Size, func(e VolumeExtent) error {
-		for at := e.Off; !e.Zero && at < e.Off+e.Len; {
-			k := min(e.Off+e.Len-at, imgIO)
-			if _, err := d.ReadAt(buf[:k], at); err != nil {
-				return err
-			}
-			if _, err := out.WriteAt(buf[:k], at); err != nil {
-				return err
-			}
-			at += k
-		}
-		return nil
-	})
-	if err != nil {
+	if _, err := imgPull(d, 0, n.Size, func(p []byte, off int64) error { _, err := out.WriteAt(p, off); return err }); err != nil {
 		return nil, err
 	}
 	if n.Decoded > 0 {
@@ -211906,15 +212105,20 @@ func imgRestoreOriginal(from imgStore, vol string, gen uint64, out *os.File) (*I
 		batch := make([]imgPacked, 0, per)
 		flush := func() error {
 			errs := make([]error, len(batch))
-			for lo := 0; lo < len(batch); { // read what lies together at once
+			var runs [][2]int // what lies together is read at once
+			for lo := 0; lo < len(batch); {
 				hi := lo + 1
 				for hi < len(batch) && batch[hi].at == batch[hi-1].at+f.cs() && int64(hi-lo)<<f.cl < imgIO {
 					hi++
 				}
-				if _, err := d.ReadAt(buf[int64(lo)<<f.cl:int64(hi)<<f.cl], n.Decoded+batch[lo].at); err != nil {
-					return err
-				}
+				runs = append(runs, [2]int{lo, hi})
 				lo = hi
+			}
+			if err := imgJobs(len(runs), func(i int) error {
+				_, err := d.ReadAt(buf[int64(runs[i][0])<<f.cl:int64(runs[i][1])<<f.cl], n.Decoded+batch[runs[i][0]].at)
+				return err
+			}); err != nil {
+				return err
 			}
 			parallelFor(len(batch), maintWorkers(), 1, func(i int) {
 				z := imgZlibPool.Get().(*imgZlib)
@@ -211990,7 +212194,7 @@ type ImageCaptured struct {
 	Generation uint64     `json:"generation"`
 	Commitment string     `json:"commitment"`
 	Changed    int64      `json:"changed_bytes"` // guest bytes that had to be read or cleared
-	Written    int64      `json:"data_bytes"`    // of these, data
+	Written    int64      `json:"data_bytes"`    // of these, data that was not known to be there
 	Verified   int64      `json:"verified_bytes,omitempty"`
 	Note       *ImageNote `json:"note"`
 }
@@ -212166,7 +212370,11 @@ func imgCapture(to imgStore, path string, o ImageCapture) (res ImageCaptureResul
 				c.Changed += hi - r.Off
 			}
 		}
-		if c.Written, err = st.write(w, ranges, fresh); err != nil {
+		old := base
+		if !proven {
+			old = nil
+		}
+		if c.Written, err = st.write(w, ranges, fresh, old, dirty); err != nil {
 			return res, err
 		}
 		fresh = false
@@ -212344,20 +212552,7 @@ func imgWriteRaw(d VolumeDevice, f *os.File) (written int64, err error) {
 	if err := f.Truncate(size); err != nil {
 		return 0, err
 	}
-	buf := make([]byte, imgIO)
-	return written, imgExtents(d, 0, size, func(e VolumeExtent) error {
-		for at := e.Off; !e.Zero && at < e.Off+e.Len; {
-			k := min(e.Off+e.Len-at, imgIO)
-			if _, err := d.ReadAt(buf[:k], at); err != nil {
-				return err
-			}
-			if _, err := f.WriteAt(buf[:k], at); err != nil {
-				return err
-			}
-			at, written = at+k, written+k
-		}
-		return nil
-	})
+	return imgPull(d, 0, size, func(p []byte, off int64) error { _, err := f.WriteAt(p, off); return err })
 }
 
 // imgWriteOver writes d as a qcow2 image, whole or over a backing file that holds an older generation.
@@ -212397,11 +212592,26 @@ func imgWriteOver(from imgStore, d VolumeDevice, f *os.File, o ImageRestore) (in
 	return imgWriteQcow(d, f, ranges, back, st.file.format())
 }
 
-// imgWriteQcow writes a qcow2 image (version 3, clusters of 64 KiB) that allocates the clusters the ranges touch.
+// imgWriteQcow writes a qcow2 image (version 3) that allocates the clusters the ranges touch: clusters of 64 KiB, or of
+// 4 KiB where scattered changes would fill more than twice as much with the larger ones.
 func imgWriteQcow(d VolumeDevice, f *os.File, ranges []VolumeRange, back, backFmt string) (written int64, err error) {
-	const cl, cs = 16, int64(1 << 16)
-	const per = cs / 8
 	size := d.Info().Size
+	touched := func(cl uint) (n int64) {
+		done := int64(0)
+		for _, r := range ranges {
+			lo, hi := max(r.Off>>cl, done), (min(r.Off+r.Len, size)+1<<cl-1)>>cl
+			if lo < hi {
+				n, done = n+hi-lo, hi
+			}
+		}
+		return n << cl
+	}
+	cl := uint(16)
+	if back != "" && size <= 1<<38 && touched(16) > 2*touched(12) {
+		cl = 12
+	}
+	cs := int64(1) << cl
+	per := cs / 8
 	if size%512 != 0 {
 		return 0, fmt.Errorf("image: %d bytes are no whole number of sectors; use -format raw", size)
 	}
@@ -212471,7 +212681,7 @@ func imgWriteQcow(d VolumeDevice, f *os.File, ranges []VolumeRange, back, backFm
 	h := make([]byte, cs)
 	copy(h, imgQcowMagic)
 	be.PutUint32(h[4:], 3)
-	be.PutUint32(h[20:], cl)
+	be.PutUint32(h[20:], uint32(cl))
 	be.PutUint64(h[24:], uint64(size))
 	be.PutUint32(h[36:], uint32(l1n))
 	be.PutUint64(h[40:], uint64(l1At))
@@ -212506,7 +212716,24 @@ func imgWriteQcow(d VolumeDevice, f *os.File, ranges []VolumeRange, back, backFm
 	l1 := make([]byte, l1n*8)
 	l2 := make([]byte, cs)
 	next := dataAt
-	buf := make([]byte, imgIO)
+	type part struct{ off, n, host int64 }
+	var parts []part
+	bufs := make([][]byte, 4)
+	copyParts := func() error {
+		err := imgJobs(len(parts), func(i int) error {
+			x := parts[i]
+			if bufs[i] == nil {
+				bufs[i] = make([]byte, imgIO)
+			}
+			p := bufs[i][:x.n]
+			if _, err := d.ReadAt(p, x.off); err != nil {
+				return err
+			}
+			return put(p, x.host)
+		})
+		parts = parts[:0]
+		return err
+	}
 	for k, i := range l2s {
 		clear(l2)
 		be.PutUint64(l1[8*i:], q2Copied|uint64(l2At+int64(k)*cs))
@@ -212521,22 +212748,20 @@ func imgWriteQcow(d VolumeDevice, f *os.File, ranges []VolumeRange, back, backFm
 			for ; j < len(t) && t[j] == 2 && int64(n)<<cl < imgIO; j, n = j+1, n+1 {
 				be.PutUint64(l2[8*j:], q2Copied|uint64(next+int64(n)*cs))
 			}
-			p := buf[:int64(n)<<cl]
-			if k := size - off; k < int64(len(p)) {
-				clear(p[k:])
-				p = p[:k]
+			x := part{off, min(int64(n)<<cl, size-off), next}
+			next, written = next+int64(n)*cs, written+x.n
+			if parts = append(parts, x); len(parts) == len(bufs) {
+				if err := copyParts(); err != nil {
+					return 0, err
+				}
 			}
-			if _, err := d.ReadAt(p, off); err != nil {
-				return 0, err
-			}
-			if err := put(p, next); err != nil {
-				return 0, err
-			}
-			next, written = next+int64(n)*cs, written+int64(len(p))
 		}
 		if err := put(l2, l2At+int64(k)*cs); err != nil {
 			return 0, err
 		}
+	}
+	if err := copyParts(); err != nil {
+		return 0, err
 	}
 	return written, cmp.Or(put(rt, cs), put(l1, l1At), put(h, 0)) // the header last
 }
