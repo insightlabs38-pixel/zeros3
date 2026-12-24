@@ -1,0 +1,15 @@
+Pin d1a28c22, stores of N distinct objects written through PutObject (512 B; 1M: 256 B), one chunk and one manifest record each. 2026-12-24.
+N        records  open ms  heap MB  locator                                  hit / absent ns (best)
+10000    20317    29       5.9      resident                                 49 / 16
+100000   203221   141      37.0     resident                                 221 / 25
+300000   609938   182-207  64.6     resident (loadPackInventoryAfter 30.3 MiB, 49% of the heap; nsTable.readPage 23.8 MiB, 38%)   195 / 22
+1000000  2032814  665-715  118.3    2 runs of 1.92M rows + 111846 resident   541-659 / 182-287
+Disk, N = 1M, KB: packs 603042, journal 178029, locator 112477.
+Same stores, new rows, before the bound changed: locator 21 MB at N = 1M; at N = 300k with bound 262144 heap 32.7, open 87-93 ms.
+
+Ingest of 400000 objects of 256 B: resident bound and fan-in (development)
+pin                 CPU 20.2 s  peak RSS 311 MB  0 runs   hit / absent best 361 / 40 ns
+new 262144, 8       CPU 21.3    258              5        767 / 321
+new 131072, 8       CPU 22.1    253              6        887 / 409
+new 131072, 4       CPU 22.0    253              3        618 / 200    (chosen)
+new  65536, 4       CPU 24.5    243              9        1024 / 599   (merges starved, since fixed)

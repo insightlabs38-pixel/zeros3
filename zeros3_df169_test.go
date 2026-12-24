@@ -148,8 +148,13 @@ func TestDF169HealedPackIndex(t *testing.T) {
 	s.locMergeWait()
 	var info packInfo
 	for _, ix := range s.packSnap().levels {
-		if ix.run != nil {
-			info = s.packSnap().packs[ix.run.bind[0]]
+		if ix.run == nil {
+			continue
+		}
+		for _, to := range ix.run.bind { // the bound pack with the most records
+			if to != locRunDropped && !s.packSnap().isGone(to) && s.packSnap().packs[to].records > info.records {
+				info = s.packSnap().packs[to]
+			}
 		}
 	}
 	if info.id == "" {

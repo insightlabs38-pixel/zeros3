@@ -1,0 +1,27 @@
+== z3new: 1 runs
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+exit 0
+== z3pin: 1 runs
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+exit 0
+== pin.test: 1 runs
+2026/12/24 13:27:26 zeros3: ignoring locator run r0000000000000001.zlr: bad header
+open n=100000 ms=161.2 cpu_ms=178.9 read_kb=22045 hwm_mb=59.0 heap_mb=35.6 rss_mb=54.6 levels=1 runs=0 resident=203233 run_rows=0 packs=2
+lookup n=100000 hit=true found=262144 best_ns=295 many_ns=171
+== new.test: 0 runs
+open n=100000 ms=174.7 cpu_ms=186.9 read_kb=22045 hwm_mb=76.0 heap_mb=25.0 rss_mb=47.2 levels=2 runs=2 resident=0 run_rows=203233 packs=2
+lookup n=100000 hit=true found=262144 best_ns=491 many_ns=408
+== z3pin: 2 runs
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+exit 0
+== z3new: 2 runs
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+exit 0
