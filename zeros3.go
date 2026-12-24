@@ -97165,6 +97165,9 @@ func runServe(args []string) {
 	multipartAdopt := fs.Bool("multipart-adopt", false, "retain multipart SHA frontier evidence and adopt verified chunk lists (research)")
 	snapshotPages := fs.Bool("snapshot-pages", false, "publish snapshots over immutable shared metadata pages (research)")
 	maxIngest := fs.Int("max-concurrent-uploads", 0, "PUT and UploadPart bodies ingested at once; more wait in order up to 30 s, then get 503 SlowDown (0: 4 per CPU, at least 8; -1: unbounded)")
+	var mounts serveMounts
+	fs.Func("mount", "show a file tree or snapshot of this store read-only on a directory while serving: DIR=SOURCE, with SOURCE as for `zeros3 mount`; repeatable (Linux)", mounts.flag(false))
+	fs.Func("mount-rw", "as -mount, for changing a file tree: DIR=tree:ID", mounts.flag(true))
 	reserveFree := fs.Int64("reserve-free-mib", -1, "refuse PUT and UploadPart bodies (507 InsufficientStorage) that could leave less than this much free space for deletes and collection; -1: 1% of the filesystem within 4-256 MiB, 0: off")
 	fs.Parse(args)
 	switch *bgYield {
@@ -97339,6 +97342,12 @@ func runServe(args []string) {
 
 	httpServer := newHardenedHTTPServer(*addr, srv)
 
+	if err := mounts.open(store); err != nil {
+		mounts.close()
+		log.Fatalf("zeros3: serve: %v", err)
+	}
+	defer mounts.close() // before the store
+
 	// P1-B4/B5/B6: graceful shutdown on SIGINT/SIGTERM. sigCh is buffered
 	// so a second signal arriving before it's read is never dropped --
 	// it is what implements B6's "second signal forces immediate exit"
@@ -97378,6 +97387,7 @@ func runServe(args []string) {
 		// failure, not a normal shutdown, and log.Fatalf (nonzero exit)
 		// is correct.
 		if err != nil && !errors.Is(err, http.ErrServerClosed) {
+			mounts.close()
 			log.Fatalf("zeros3: serve failed: %v", err)
 		}
 	case sig := <-sigCh:
@@ -179832,6 +179842,31 @@ func (s *Store) volPublish(r *VolumeRoot, commit func()) error {
 }
 
 func (s *Store) publishRoot(k *rootKind, id string, gen uint64, raw []byte, commit func()) error {
+	tmp, err := s.stageRoot(raw)
+	return s.publishStaged(k, id, gen, tmp, err, commit)
+}
+
+// stageRoot writes a root durably under a temporary name.
+func (s *Store) stageRoot(raw []byte) (tmp string, err error) {
+	if tmp, err = s.casStage(raw); err == nil {
+		if err = fsyncPath(tmp); err != nil {
+			os.Remove(tmp)
+		}
+	}
+	return tmp, err
+}
+
+// publishStaged gives a staged root its name. What stageRoot returned is handed over, and removed on a failure.
+func (s *Store) publishStaged(k *rootKind, id string, gen uint64, tmp string, err error, commit func()) error {
+	if err != nil {
+		return err
+	}
+	renamed := false
+	defer func() {
+		if !renamed {
+			os.Remove(tmp)
+		}
+	}()
 	if err := s.ensureFeature(k.feature); err != nil {
 		return err
 	}
@@ -179846,22 +179881,16 @@ func (s *Store) publishRoot(k *rootKind, id string, gen uint64, raw []byte, comm
 	} else if err != nil {
 		return err
 	}
-	tmp, err := s.casStage(raw)
-	if err != nil {
-		return err
-	}
-	defer os.Remove(tmp)
-	if err := fsyncPath(tmp); err != nil {
-		return err
-	}
 	fireTestHook(hookVolumeRootStaged)
 	final := s.rootPath(k, id, gen)
 	s.vols.mu.Lock()
 	if _, err = os.Lstat(final); err == nil {
 		err = fmt.Errorf("%w: generation %s already exists", errVolumeConflict, volKey(id, gen))
 	} else if os.IsNotExist(err) {
-		if err = os.Rename(tmp, final); err == nil && commit != nil {
-			commit()
+		if err = os.Rename(tmp, final); err == nil {
+			if renamed = true; commit != nil {
+				commit()
+			}
 		}
 	}
 	s.vols.mu.Unlock()
@@ -189102,10 +189131,6 @@ func (t *FileTree) commit() (r *FileTreeRoot, err error) {
 		}
 	}
 	folded := t.folded
-	if err := k.flush(); err != nil {
-		return nil, err
-	}
-	fireTestHook(hookVolumeBlocksStored)
 	r = &FileTreeRoot{Tree: t.id, Gen: t.head.Gen + 1, Created: ftNow().UTC(), Counts: t.counts, nextIno: t.nextIno, dead: t.dead, tree: v.tree, runs: t.refs,
 		OriginID: t.head.OriginID, OriginGen: t.head.OriginGen, Origin: t.head.Origin}
 	if t.head.Gen > 0 {
@@ -189115,7 +189140,23 @@ func (t *FileTree) commit() (r *FileTreeRoot, err error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := s.ftPublish(r, func() { t.capRefs, t.capSums = nil, lost }); err != nil {
+	// The root names digests, which are known before the bytes are safe: both go to the disk at once, and the rename
+	// after them is what publishes.
+	r.seal()
+	var tmp string
+	var terr error
+	var staging sync.WaitGroup
+	staging.Go(func() { tmp, terr = s.stageRoot(r.raw) })
+	err = k.flush()
+	staging.Wait()
+	if err != nil {
+		if terr == nil {
+			os.Remove(tmp)
+		}
+		return nil, err
+	}
+	fireTestHook(hookVolumeBlocksStored)
+	if err := s.publishStaged(fileTreeKind, r.Tree, r.Gen, tmp, terr, func() { t.capRefs, t.capSums = nil, lost }); err != nil {
 		return nil, err
 	}
 	t.last, t.stats = t.stats, VolumeCommitStats{}
@@ -190609,6 +190650,14 @@ const (
 	mountForever = 1 << 30 // seconds the kernel may keep names and attributes
 )
 
+// mountWorkers is how many requests are answered at once.
+var mountWorkers = min(max(2*runtime.GOMAXPROCS(0), 4), 16)
+
+const mountReadAheadKB = "512"
+
+// mountAroundMax is the longest read of a pinned file that fetches the rest of its chunks too.
+var mountAroundMax = 64 << 10
+
 // mountCommitEvery is how long ext4 waits, too.
 const mountCommitEvery = 5 * time.Second
 
@@ -190627,6 +190676,8 @@ type mountFS interface {
 	// entries calls fn in name order from the first name after `after`; in is nil unless full is set.
 	entries(dir uint64, after string, full bool, fn func(name string, typ uint8, ino uint64, in *ftInode) error) error
 	read(ino uint64, p []byte, off int64) (int, error)
+	// around widens [off, end) of a file to the chunks it touches.
+	around(ino uint64, off, end int64) (int64, int64, error)
 	seek(ino uint64, off int64, hole bool) (int64, error)
 	files() int64
 	close() error
@@ -190706,6 +190757,17 @@ func (m *mountTree) read(ino uint64, p []byte, off int64) (n int, err error) {
 		return m.st.view.readAt(ino, p, off)
 	})
 	return n, err
+}
+
+func (m *mountTree) around(ino uint64, off, end int64) (int64, int64, error) {
+	err := m.view(func() error {
+		ext, err := m.st.view.extents(ino, off, end)
+		if len(ext) > 0 {
+			off, end = min(off, ext[0].start()), max(end, ext[len(ext)-1].end)
+		}
+		return err
+	})
+	return off, end, err
 }
 
 func (m *mountTree) seek(ino uint64, off int64, hole bool) (at int64, err error) {
@@ -191057,6 +191119,24 @@ func (m *mountSnap) read(ino uint64, p []byte, off int64) (int, error) {
 	return k, err
 }
 
+func (m *mountSnap) around(ino uint64, off, end int64) (int64, int64, error) {
+	n, err := m.node(ino)
+	if err != nil || n.item < 0 {
+		return off, end, err
+	}
+	f, err := m.file(ino, n)
+	if err != nil || f.sm.list != nil || off >= f.Size {
+		return off, end, err
+	}
+	end = min(end, f.Size)
+	i, _ := slices.BinarySearch(f.sm.ends, off+1) // the chunk that ends first after off
+	j, _ := slices.BinarySearch(f.sm.ends, end)
+	if j < len(f.sm.ends) {
+		off, end = f.sm.start(i), f.sm.ends[j]
+	}
+	return off, end, nil
+}
+
 func (m *mountSnap) seek(uint64, int64, bool) (int64, error) { return 0, syscall.ENOSYS }
 func (m *mountSnap) files() int64                            { return int64(len(m.nodes)) }
 func (m *mountSnap) close() error                            { return m.p.v.Close() }
@@ -191092,8 +191172,12 @@ type Mount struct {
 	own   map[uint64]struct{} // generations this mount committed
 	bad   bool                // a failure of the store was logged
 
+	stores           chan struct{} // held while the kernel takes pages it did not ask for
 	kick, stop, done chan struct{}
 	err              error
+	gate             sync.RWMutex // held shared by requests at work
+	ended            bool         // under gate: the source is closed
+	tending          sync.WaitGroup
 }
 
 // mountDir is an open directory. Position 1 is after ".", 2 after "..", 2+k after the k-th name; the names given so
@@ -191110,6 +191194,7 @@ type fuseReq struct {
 	node         uint64
 	b            []byte // what follows the header
 	buf          []byte // the worker's buffer, which b is in; an answer may overwrite it
+	after        func() // what is left to do once the answer is sent, or nil
 }
 
 func (r *fuseReq) u32(at int) uint32 { return binary.NativeEndian.Uint32(r.b[at:]) }
@@ -191218,6 +191303,8 @@ func (m *Mount) answer(r *fuseReq) (out fuseOut, err error) {
 			if n, err = h.ReadAt(p, off); err != nil && err != io.EOF {
 				return nil, err
 			}
+		} else if n <= mountAroundMax {
+			return m.readAround(r, off, int64(n))
 		} else if n, err = m.fs.read(r.node, p, off); err != nil {
 			return nil, err
 		}
@@ -191601,6 +191688,64 @@ func (m *Mount) setAttr(r *fuseReq) (fuseOut, error) {
 	return out, err
 }
 
+// readAround answers a short read of a pinned file. A chunk is proven whole or not at all, so the rest of the chunks
+// read for it goes to the kernel's page cache too, after the answer; the next read near this one needs nothing.
+func (m *Mount) readAround(r *fuseReq, off, n int64) (fuseOut, error) {
+	const page, room = 4096, 64
+	lo, hi, err := m.fs.around(r.node, off, off+n)
+	if err != nil {
+		return nil, err
+	}
+	lo, hi = min((lo+page-1)&^(page-1), off), max(hi, off+n) // hi ends a page or the file, or is cut below
+	if hi-lo > fuseMaxIO/2 || off%page != 0 || n%page != 0 {
+		lo, hi = off, off+n
+	}
+	k, err := m.fs.read(r.node, r.buf[room:room+hi-lo], lo)
+	if err != nil {
+		return nil, err
+	}
+	got, whole := lo+int64(k), lo+int64(k) == hi // hi is at most the file's size if an extent gave it
+	if n = max(min(n, got-off), 0); hi%page != 0 && !(whole && m.endsAt(r.node, hi)) {
+		got = max(got&^(page-1), off+n)
+	}
+	at := func(o int64) int64 { return room + o - lo }
+	head := at(off) - fuseOutHeader
+	if saved := [fuseOutHeader]byte(r.buf[head:]); lo < off || got > off+n {
+		r.after = func() {
+			copy(r.buf[head:], saved[:])
+			if lo < off {
+				m.store(r, lo, off, at(lo))
+			}
+			if got > off+n {
+				m.store(r, off+n, got, at(off+n))
+			}
+		}
+	}
+	return r.buf[head : at(off)+n], nil
+}
+
+func (m *Mount) endsAt(ino uint64, end int64) bool {
+	in, err := m.fs.attr(ino)
+	return err == nil && in.size == end
+}
+
+// store puts [off, end) of a file, which lies at buf[at:], into the page cache. The kernel waits there for pages that
+// a read has locked, so half of the workers must stay free to answer that read; if they are not, nothing is stored.
+func (m *Mount) store(r *fuseReq, off, end, at int64) {
+	select {
+	case m.stores <- struct{}{}:
+	default:
+		return
+	}
+	defer func() { <-m.stores }()
+	const notifyStore, head = 4, fuseOutHeader + 24
+	out := fuseOut(r.buf[at-head : at-head])
+	out.u32(uint32(head+end-off), notifyStore)
+	out.u64(0, r.node, uint64(off))
+	out.u32(uint32(end-off), 0)
+	syscall.Write(m.fd, r.buf[at-head:at+end-off]) // refused if the kernel has forgotten the file
+}
+
 func (m *Mount) readDir(r *fuseReq) (fuseOut, error) {
 	fh, pos, room, plus := r.u64(0), r.u64(8), fuseOutHeader+min(int(r.u32(16)), fuseMaxIO), r.op == fuseReaddirplus
 	m.mu.Lock()
@@ -191763,7 +191908,8 @@ func (m *Mount) failed(what string, err error) {
 
 // ---- mounting -----------------------------------------------------------------
 
-// Mount mounts source, "tree:ID", "tree:ID@GENERATION" or "snapshot:ID[/PREFIX]", on the directory dir.
+// Mount mounts source, "tree:ID", "tree:ID@GENERATION" or "snapshot:ID[/PREFIX]", on the directory dir. The files are
+// for other processes: one that maps or polls files it serves itself can wait for itself.
 func (s *Store) Mount(source, dir string, opt MountOptions) (*Mount, error) {
 	m, err := s.newMount(source, opt)
 	if err != nil {
@@ -191783,6 +191929,12 @@ func (s *Store) Mount(source, dir string, opt MountOptions) (*Mount, error) {
 		return nil, fmt.Errorf("mount: %w", err)
 	}
 	m.start()
+	// The usual 128 KiB of readahead cuts most chunks in two requests, each of which proves the whole chunk. Only root
+	// may change it, and only this mount's device is touched.
+	if fi, err := os.Stat(m.Dir); err == nil {
+		dev := fi.Sys().(*syscall.Stat_t).Dev
+		os.WriteFile(fmt.Sprintf("/sys/class/bdi/%d:%d/read_ahead_kb", dev>>8&0xfff, dev&0xff|dev>>12&0xfff00), []byte(mountReadAheadKB), 0)
+	}
 	return m, nil
 }
 
@@ -191923,7 +192075,7 @@ func (m *Mount) help(args []string, sock *os.File) error {
 }
 
 // Unmount ends the mount. While files are open in it that is refused with EBUSY, unless detach is set: then the
-// directory is free at once, and the mount ends when the last file closes.
+// directory is free at once, and the mount ends when the last file is closed.
 func (m *Mount) Unmount(detach bool) error {
 	if m.helper != "" {
 		args := []string{"-u"}
@@ -192016,7 +192168,8 @@ func (m *Mount) reply(unique uint64, out fuseOut, err error) error {
 // start serves the device with a few workers, each of which answers what it reads.
 func (m *Mount) start() {
 	var workers sync.WaitGroup
-	for range min(max(2*runtime.GOMAXPROCS(0), 4), 16) {
+	m.stores = make(chan struct{}, mountWorkers/2)
+	for range mountWorkers {
 		workers.Go(func() {
 			buf := make([]byte, fuseMaxIO+4096)
 			for {
@@ -192027,28 +192180,46 @@ func (m *Mount) start() {
 				if r.op == fuseForget || r.op == fuseBatchForget {
 					continue // no answer
 				}
-				out, err := m.answer(&r)
+				m.gate.RLock()
+				out, err := fuseOut(nil), error(syscall.ENOTCONN)
+				if !m.ended {
+					out, err = m.answer(&r)
+				}
+				m.gate.RUnlock()
 				m.reply(unique, out, err)
+				if r.after != nil {
+					r.after()
+				}
 			}
 		})
 	}
-	var tend sync.WaitGroup
 	if m.w != nil {
-		tend.Go(m.tend)
+		m.tending.Go(m.tend)
 	}
 	go func() {
-		defer close(m.done)
 		workers.Wait()
-		close(m.stop)
-		tend.Wait()
+		m.end()
 		syscall.Close(m.fd)
-		if m.w != nil {
-			if m.err = m.commit(); m.err == nil {
-				m.err = m.prune()
-			}
-		}
-		m.err = errors.Join(m.err, m.fs.close())
 	}()
+}
+
+// end commits what there is and closes the source; requests that still come are refused.
+func (m *Mount) end() {
+	m.gate.Lock()
+	defer m.gate.Unlock()
+	if m.ended {
+		return
+	}
+	m.ended = true
+	close(m.stop)
+	m.tending.Wait()
+	if m.w != nil {
+		if m.err = m.commit(); m.err == nil {
+			m.err = m.prune()
+		}
+	}
+	m.err = errors.Join(m.err, m.fs.close())
+	close(m.done)
 }
 
 // Wait returns when the mount has ended; an error means that what was not committed before is lost.
@@ -192101,9 +192272,11 @@ func runMount(args []string) {
 	if err == nil {
 		fmt.Printf("%s mounted on %s\n", m.Source, m.Dir)
 		go func() {
-			for n := 0; ; n++ {
+			for <-sig; m.Shutdown() != nil; {
+				log.Printf("zeros3: %s stays mounted; another signal ends it all the same", m.Dir)
 				<-sig
-				m.Shutdown(n > 0)
+				m.Abandon()
+				return
 			}
 		}()
 		err = m.Wait()
@@ -192113,18 +192286,77 @@ func runMount(args []string) {
 	fail(err)
 }
 
-// Shutdown writes back and commits what the mount holds and unmounts it. If files are still open in it the mount
-// stays, unless detach is set.
-func (m *Mount) Shutdown(detach bool) error {
+// serveMounts are the mounts of a server, which live inside its process and so beside its maintenance.
+type serveMounts struct {
+	specs []struct {
+		dir, source string
+		rw          bool
+	}
+	on []*Mount
+}
+
+func (l *serveMounts) flag(rw bool) func(string) error {
+	return func(v string) error {
+		dir, source, ok := strings.Cut(v, "=")
+		if !ok || dir == "" {
+			return errors.New("want DIR=SOURCE")
+		}
+		l.specs = append(l.specs, struct {
+			dir, source string
+			rw          bool
+		}{dir, source, rw})
+		return nil
+	}
+}
+
+func (l *serveMounts) open(s *Store) error {
+	for _, x := range l.specs {
+		m, err := s.Mount(x.source, x.dir, MountOptions{Writable: x.rw, Commit: mountCommitEvery})
+		if err != nil {
+			return err
+		}
+		l.on = append(l.on, m)
+		log.Printf("zeros3: %s mounted on %s", m.Source, m.Dir)
+	}
+	return nil
+}
+
+// close ends the mounts, also those with open files.
+func (l *serveMounts) close() {
+	for _, m := range l.on {
+		select {
+		case <-m.done: // unmounted by hand
+		default:
+			if m.Shutdown() != nil {
+				m.Abandon()
+			}
+		}
+		if err := m.Wait(); err != nil {
+			log.Printf("zeros3: mount %s: %v", m.Dir, err)
+		}
+	}
+	l.on = nil
+}
+
+// Shutdown writes back and commits what the mount holds and unmounts it, unless files are open in it.
+func (m *Mount) Shutdown() error {
 	syncFS(m.Dir)
 	if m.w != nil {
 		m.failed("commit", m.commit())
 	}
-	err := m.Unmount(detach)
+	err := m.Unmount(false)
 	if err != nil {
-		log.Printf("zeros3: %s stays mounted: %v (a second signal detaches it)", m.Dir, err)
+		log.Printf("zeros3: unmounting %s: %v", m.Dir, err)
 	}
 	return err
+}
+
+// Abandon ends the mount although files are open in it: it leaves the directory, and programs that still use it get
+// errors. What they had written back is committed.
+func (m *Mount) Abandon() {
+	syncFS(m.Dir)
+	m.failed("detaching", m.Unmount(true))
+	m.end()
 }
 
 // =============================================================================
