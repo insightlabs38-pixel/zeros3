@@ -30388,6 +30388,7 @@ type Store struct {
 	protMetaFresh bool
 	volHandles    volHandleTable
 	rootHolds     rootHolds
+	ckLayouts     ckLayouts
 }
 
 // OpenStore opens the store rooted at root, initializing it (writing
@@ -42978,6 +42979,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		srv.handleGocache(w, r, rawQuery, check)
 		return
 	}
+	if rawPath == zeros3CheckpointPath {
+		srv.handleCheckpoint(w, r, rawQuery, check)
+		return
+	}
 	if rawPath == zeros3AppendPath && r.Method == http.MethodPut {
 		srv.handleNativeAppend(w, r, rawQuery, check)
 		return
@@ -43065,6 +43070,9 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		} else {
 			writeS3Error(w, code, msg, rawPath)
 		}
+		return
+	}
+	if strings.HasPrefix(bucket, treeBucketPrefix) && srv.handleTreeBucket(w, r, bucket, key, mpQuery, rawQuery) {
 		return
 	}
 	_, hasUploads := mpQuery["uploads"]
@@ -46267,6 +46275,10 @@ func (srv *Server) handleGetBucketLocation(w http.ResponseWriter, bucket string)
 		writeS3Error(w, "NoSuchBucket", "the specified bucket does not exist", "/"+bucket)
 		return
 	}
+	srv.writeLocation(w)
+}
+
+func (srv *Server) writeLocation(w http.ResponseWriter) {
 	loc := srv.region
 	if loc == "us-east-1" {
 		loc = ""
@@ -46752,7 +46764,24 @@ func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket, rawQuery s
 		writeBucketOrInternalError(w, err, "/"+bucket)
 		return
 	}
+	// This page uses each verified manifest only for its timestamp. Reuse
+	// bounded decode scratch without changing DF123's descriptor lifetime.
+	h := &packHandles{fds: &srv.store.fds, scratch: true}
+	defer func() {
+		h.close()
+		h.buf, h.out = nil, nil
+	}()
+	writeListPage(w, bucket, prefix, delimiter, continuationToken, encodingType, maxKeys, &page, func(i int) (time.Time, error) {
+		at, err := srv.store.manifestCreatedAt(page.contents[i].entry, h)
+		if cap(h.buf)+cap(h.out) > 256<<10 {
+			h.buf, h.out = nil, nil
+		}
+		return at, err
+	})
+}
 
+// writeListPage answers ListObjectsV2 with a page; created gives the time of its i-th object.
+func writeListPage(w http.ResponseWriter, bucket, prefix, delimiter, continuationToken, encodingType string, maxKeys int, page *listObjectsV2Page, created func(i int) (time.Time, error)) {
 	// The body is the ListBucketResult schema above, appended directly; a
 	// manifest error discards it before any status is written.
 	urlKeys := encodingType == "url"
@@ -46783,20 +46812,9 @@ func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket, rawQuery s
 	if page.truncated {
 		b = xmlAppendElem(b, "NextContinuationToken", encodeContinuationToken(page.lastConsumedKey))
 	}
-	// This page uses each verified manifest only for its timestamp. Reuse
-	// bounded decode scratch without changing DF123's descriptor lifetime.
-	h := &packHandles{fds: &srv.store.fds, scratch: true}
-	closePage := func() {
-		h.close()
-		h.buf, h.out = nil, nil
-	}
-	for _, obj := range page.contents {
-		createdAt, merr := srv.store.manifestCreatedAt(obj.entry, h)
-		if cap(h.buf)+cap(h.out) > 256<<10 {
-			h.buf, h.out = nil, nil
-		}
+	for i, obj := range page.contents {
+		createdAt, merr := created(i)
 		if merr != nil {
-			closePage()
 			writeS3Error(w, "InternalError", merr.Error(), "/"+bucket)
 			return
 		}
@@ -46806,7 +46824,6 @@ func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket, rawQuery s
 		b = xmlAppendInt(b, "Size", obj.entry.size)
 		b = append(b, "<StorageClass>STANDARD</StorageClass></Contents>"...)
 	}
-	closePage()
 	for _, cp := range page.commonPrefixes {
 		b = append(xmlAppendListKey(append(b, "<CommonPrefixes>"...), "Prefix", cp, urlKeys), "</CommonPrefixes>"...)
 	}
@@ -82133,6 +82150,8 @@ type syncDiscoveryResponse struct {
 	RootTransfer []string `json:"root_transfer,omitempty"`
 	// Gocache (DF175) is the version of messages zeros3GocachePath speaks.
 	Gocache int `json:"gocache,omitempty"`
+	// TreeObjects (DF178): a generation of a file tree is a read-only bucket, and zeros3CheckpointPath serves its tensors.
+	TreeObjects bool `json:"tree_objects,omitempty"`
 }
 
 // syncChunkDescriptor unambiguously identifies one expected chunk: its
@@ -83476,7 +83495,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
 	d.SnapshotCreateID, d.Export = true, exportKinds
 	d.Volumes = volumeAPICaps()
 	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name()}
-	d.Gocache = 1
+	d.Gocache, d.TreeObjects = 1, true
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	d.AppendWriteOffset, d.AppendWindow = true, appendWindow
 	d.OperationWindow = int(operationWindow / time.Second)
@@ -200219,63 +200238,15 @@ func (r *FileTreeReader) Export(path, out string, owners bool) (res FileTreeExpo
 	}
 	defer func() {
 		if err != nil {
-			filepath.WalkDir(stage, func(p string, d fs.DirEntry, _ error) error { // directories may be unwritable by their modes
-				if d != nil && d.IsDir() {
-					os.Chmod(p, 0o700)
-				}
-				return nil
-			})
-			os.RemoveAll(stage)
+			ftRemoveStage(stage)
 		}
 	}()
-	var files, dirs, again []FileTreeInfo
-	first := map[uint64]string{}
-	attrs := func(i *FileTreeInfo) error {
-		p := filepath.Join(stage, i.Path)
-		if owners {
-			if err := os.Lchown(p, int(i.UID), int(i.GID)); err != nil {
-				return err
-			}
-		}
-		if i.Type == fs.ModeSymlink {
-			return nil // the standard library sets no times of a link itself
-		}
-		if err := syscall.Chmod(p, i.Mode); err != nil { // after the owner, which clears the set-id bits
-			return ftErr("chmod", p, err)
-		}
-		return os.Chtimes(p, time.Time{}, i.Mtime)
-	}
-	err = r.Walk(path, func(i FileTreeInfo) error {
-		p := filepath.Join(stage, i.Path)
-		switch i.Type {
-		case fs.ModeDir:
-			dirs = append(dirs, i)
-			res.Dirs++
-			if i.Path == "" {
-				return nil
-			}
-			return os.Mkdir(p, 0o700)
-		case fs.ModeSymlink:
-			res.Links++
-			if err := os.Symlink(i.Target, p); err != nil {
-				return err
-			}
-			return attrs(&i)
-		}
-		res.Files++
-		if i.Nlink > 1 {
-			if _, ok := first[i.Ino]; ok {
-				again = append(again, i)
-				return nil
-			}
-			first[i.Ino] = i.Path
-		}
-		files = append(files, i)
-		return nil
-	})
+	l, err := r.layOut(path, stage, owners, nil)
 	if err != nil {
 		return res, err
 	}
+	res = l.res
+	files := l.files
 	done, err := r.exportWoven(files, stage)
 	if err != nil {
 		return res, err
@@ -200283,13 +200254,7 @@ func (r *FileTreeReader) Export(path, out string, owners bool) (res FileTreeExpo
 	written, errs := make([]int64, len(files)), make([]error, len(files))
 	parallelForState(len(files), maintWorkers(), 1, func() *[]byte { b := make([]byte, 0); return &b }, func(*[]byte) {}, func(buf *[]byte, k int) {
 		if written[k], errs[k] = r.exportFile(&files[k], filepath.Join(stage, files[k].Path), done[k], buf); errs[k] == nil {
-			if files[k].Mode&0o400 != 0 {
-				errs[k] = attrs(&files[k])
-			} else if f, err := os.Open(filepath.Join(stage, files[k].Path)); err != nil {
-				errs[k] = err
-			} else { // its own mode will not let it be opened again
-				errs[k] = errors.Join(attrs(&files[k]), f.Sync(), f.Close())
-			}
+			errs[k] = l.settle(&files[k])
 		}
 	})
 	for k := range files {
@@ -200298,31 +200263,148 @@ func (r *FileTreeReader) Export(path, out string, owners bool) (res FileTreeExpo
 		}
 		res.Written += written[k]
 	}
-	if len(files) >= exportSyncTogether {
-		syncFS(stage)
-	}
-	parallelFor(len(files), exportMaxWorkers, 1, func(k int) {
-		if files[k].Mode&0o400 != 0 {
-			errs[k] = syncDir(filepath.Join(stage, files[k].Path)) // opens, fsyncs and closes
-		}
-	})
-	if err := errors.Join(errs...); err != nil {
+	if err := l.finish(nil); err != nil {
 		return res, err
-	}
-	for _, i := range again {
-		if err := os.Link(filepath.Join(stage, first[i.Ino]), filepath.Join(stage, i.Path)); err != nil {
-			return res, err
-		}
-	}
-	for _, i := range slices.Backward(dirs) { // a directory's attributes after its entries
-		if err := errors.Join(syncDir(filepath.Join(stage, i.Path)), attrs(&i)); err != nil {
-			return res, err
-		}
 	}
 	if err := os.Rename(stage, out); err != nil {
 		return res, err
 	}
 	return res, syncDir(filepath.Dir(filepath.Clean(out)))
+}
+
+// ftRemoveStage removes a directory made by layOut, whose directories may be unwritable by their modes.
+func ftRemoveStage(stage string) error {
+	filepath.WalkDir(stage, func(p string, d fs.DirEntry, _ error) error {
+		if d != nil && d.IsDir() {
+			os.Chmod(p, 0o700)
+		}
+		return nil
+	})
+	return os.RemoveAll(stage)
+}
+
+// ftLayout is a host directory in the making. layOut makes its directories and symbolic links; the caller writes the
+// files and settles each; finish does the rest and syncs.
+type ftLayout struct {
+	stage              string
+	owners             bool
+	files, dirs, again []FileTreeInfo // again: further names of a file
+	first              map[uint64]string
+	res                FileTreeExportResult
+}
+
+// layOut lays out the directory path of the generation in stage, which exists. sel, if set, chooses files and links; the
+// directories are then those on the way to them.
+func (r *FileTreeReader) layOut(path, stage string, owners bool, sel func(path string) bool) (*ftLayout, error) {
+	l := &ftLayout{stage: stage, owners: owners, first: map[uint64]string{}}
+	var way []FileTreeInfo // the directories above, not yet made
+	mkdir := func(i FileTreeInfo) error {
+		l.dirs = append(l.dirs, i)
+		l.res.Dirs++
+		if i.Path == "" {
+			return nil
+		}
+		return os.Mkdir(filepath.Join(stage, i.Path), 0o700)
+	}
+	return l, r.Walk(path, func(i FileTreeInfo) error {
+		if i.Type == fs.ModeDir {
+			if sel == nil || i.Path == "" {
+				return mkdir(i)
+			}
+			for len(way) > 0 && !strings.HasPrefix(i.Path, way[len(way)-1].Path+"/") {
+				way = way[:len(way)-1]
+			}
+			way = append(way, i)
+			return nil
+		}
+		if sel != nil {
+			if !sel(i.Path) {
+				return nil
+			}
+			for k := range way {
+				if d := &way[k]; d.Path != "" && strings.HasPrefix(i.Path, d.Path+"/") {
+					if _, err := os.Lstat(filepath.Join(stage, d.Path)); err != nil {
+						if err := mkdir(*d); err != nil {
+							return err
+						}
+					}
+				}
+			}
+		}
+		if i.Type == fs.ModeSymlink {
+			l.res.Links++
+			if err := os.Symlink(i.Target, filepath.Join(stage, i.Path)); err != nil {
+				return err
+			}
+			return l.attrs(stage, &i)
+		}
+		l.res.Files++
+		if i.Nlink > 1 {
+			if _, ok := l.first[i.Ino]; ok {
+				l.again = append(l.again, i)
+				return nil
+			}
+			l.first[i.Ino] = i.Path
+		}
+		l.files = append(l.files, i)
+		return nil
+	})
+}
+
+// attrs gives the entry its owner, mode and time in the directory at.
+func (l *ftLayout) attrs(at string, i *FileTreeInfo) error {
+	p := filepath.Join(at, i.Path)
+	if l.owners {
+		if err := os.Lchown(p, int(i.UID), int(i.GID)); err != nil {
+			return err
+		}
+	}
+	if i.Type == fs.ModeSymlink {
+		return nil // the standard library sets no times of a link itself
+	}
+	if err := syscall.Chmod(p, i.Mode); err != nil { // after the owner, which clears the set-id bits
+		return ftErr("chmod", p, err)
+	}
+	return os.Chtimes(p, time.Time{}, i.Mtime)
+}
+
+// settle gives a file that is written its attributes.
+func (l *ftLayout) settle(i *FileTreeInfo) error {
+	if i.Mode&0o400 != 0 {
+		return l.attrs(l.stage, i)
+	}
+	f, err := os.Open(filepath.Join(l.stage, i.Path))
+	if err != nil {
+		return err
+	}
+	return errors.Join(l.attrs(l.stage, i), f.Sync(), f.Close()) // its own mode will not let it be opened again
+}
+
+// finish syncs the files, but not those that skip names by their place in l.files, and makes what depends on them.
+func (l *ftLayout) finish(skip []bool) error {
+	if len(l.files) >= exportSyncTogether {
+		syncFS(l.stage)
+	}
+	errs := make([]error, len(l.files))
+	parallelFor(len(l.files), exportMaxWorkers, 1, func(k int) {
+		if l.files[k].Mode&0o400 != 0 && (skip == nil || !skip[k]) {
+			errs[k] = syncDir(filepath.Join(l.stage, l.files[k].Path)) // opens, fsyncs and closes
+		}
+	})
+	if err := errors.Join(errs...); err != nil {
+		return err
+	}
+	for _, i := range l.again {
+		if err := os.Link(filepath.Join(l.stage, l.first[i.Ino]), filepath.Join(l.stage, i.Path)); err != nil {
+			return err
+		}
+	}
+	for _, i := range slices.Backward(l.dirs) { // a directory's attributes after its entries
+		if err := errors.Join(syncDir(filepath.Join(l.stage, i.Path)), l.attrs(l.stage, &i)); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // exportFile writes what done, the ranges already in the file, leaves; with nothing done it creates the file.
@@ -203029,6 +203111,28 @@ func ftDecodeWeave(v []byte) (w *ftWeave, n, off int64, err error) {
 	return w, n, off, nil
 }
 
+// runs calls fn for every run of the pattern's bytes [at, end) that comes from bytes [v, v+n) of S: the place in the
+// pattern less at, the place in S less v, and the length.
+func (w *ftWeave) runs(at, end, v, n int64, fn func(to, from, k int64)) {
+	o := int64(0)
+	for _, l := range w.lanes {
+		r := int64(0)
+		if d := at - o - l.run; d >= 0 {
+			r = d/w.period + 1
+		}
+		if d := v - l.start - l.run; d >= 0 {
+			r = max(r, d/l.stride+1)
+		}
+		for x, pos := l.start+r*l.stride, r*w.period+o; x < v+n && pos < end; x, pos = x+l.stride, pos+w.period {
+			lo, hi := max(x, v, x+at-pos), min(x+l.run, v+n, x+end-pos)
+			if lo < hi {
+				fn(pos+lo-x-at, lo-v, hi-lo)
+			}
+		}
+		o += l.run
+	}
+}
+
 // rows returns n rows of the pattern from row first on, without the sources they do not reach.
 func (w *ftWeave) rows(first, n int64) *ftWeave {
 	used := make([]bool, len(w.src))
@@ -203079,55 +203183,31 @@ func (s *Store) ftReadWoven(p []byte, at int64, w *ftWeave) error {
 // ftReadWovens fills patterns whose sources are the first ones of the first pattern's. Each source chunk is read and
 // proved once, whatever the number of runs and patterns it gives to.
 func (s *Store) ftReadWovens(reads []ftWovenRead) error {
-	type span struct{ first, last, at int64 } // the rows of a lane that p needs, and the lane's place in a row
 	src, ends := reads[0].w.src, reads[0].w.ends
 	used := make([]bool, len(src))
-	needs := make([][]span, len(reads))
 	for q := range reads {
 		w, at := reads[q].w, reads[q].at
-		end := at + int64(len(reads[q].p))
-		need := make([]span, len(w.lanes))
-		o := int64(0)
-		for i, l := range w.lanes {
-			x := span{at / w.period, (end - 1) / w.period, o}
-			if x.first*w.period+o+l.run <= at {
-				x.first++
+		end, o := at+int64(len(reads[q].p)), int64(0)
+		for _, l := range w.lanes { // the rows that p needs
+			first, last := at/w.period, (end-1)/w.period
+			if first*w.period+o+l.run <= at {
+				first++
 			}
-			if x.last*w.period+o >= end {
-				x.last--
+			if last*w.period+o >= end {
+				last--
 			}
-			if need[i] = x; x.first <= x.last {
-				for k := w.at(l.start + x.first*l.stride); k <= w.at(l.start+x.last*l.stride+l.run-1); k++ {
+			if first <= last {
+				for k := w.at(l.start + first*l.stride); k <= w.at(l.start+last*l.stride+l.run-1); k++ {
 					used[k] = true
 				}
 			}
 			o += l.run
 		}
-		needs[q] = need
 	}
 	put := func(v int64, b []byte) { // the bytes of S from v on
 		for q := range reads {
-			w, p, need := reads[q].w, reads[q].p, needs[q]
-			for i, l := range w.lanes {
-				r := need[i].first
-				if d := v - l.start - l.run; d >= 0 {
-					r = max(r, d/l.stride+1)
-				}
-				for ; r <= need[i].last; r++ {
-					x := l.start + r*l.stride
-					if x >= v+int64(len(b)) {
-						break
-					}
-					lo, hi := max(x, v), min(x+l.run, v+int64(len(b)))
-					to := r*w.period + need[i].at + lo - x - reads[q].at
-					if to < 0 {
-						lo, to = lo-to, 0
-					}
-					if lo < hi && to < int64(len(p)) {
-						copy(p[to:], b[lo-v:hi-v])
-					}
-				}
-			}
+			p, at := reads[q].p, reads[q].at
+			reads[q].w.runs(at, at+int64(len(p)), v, int64(len(b)), func(to, from, k int64) { copy(p[to:to+k], b[from:]) })
 		}
 	}
 	var sel []int
@@ -205065,97 +205145,241 @@ func (c *CheckpointReader) Tensors() (out []CheckpointTensor) {
 	return out
 }
 
-// Write writes the box [from, to) of a tensor in row-major order (nil: all of it).
-func (c *CheckpointReader) Write(w io.Writer, t *CheckpointTensor, from, to []int64) error {
+// CheckpointBox asks for a tensor or a box [From, To) of it (absent: all of it), under the name As (absent: its own).
+type CheckpointBox struct {
+	Name   string  `json:"name"`
+	Dir    string  `json:"dir,omitempty"`    // needed, like Format, if several tensors have the name
+	Format string  `json:"format,omitempty"` // as CheckpointTensor prints it
+	From   []int64 `json:"from,omitempty"`
+	To     []int64 `json:"to,omitempty"`
+	As     string  `json:"as,omitempty"`
+}
+
+// ckBox is a box of one tensor and where its bytes are.
+type ckBox struct {
+	name        string
+	dtype       string
+	elem, bytes int64
+	shape       []int64
+	segs        []ckSeg
+}
+
+// box plans the box [from, to) of a tensor in row-major order (nil: all of it).
+func (t *CheckpointTensor) box(from, to []int64) (b ckBox, err error) {
 	if t.Shape == nil {
-		return fmt.Errorf("checkpoint: %s: the files do not say how its %d parts fit together", t.Name, len(t.parts))
+		return b, fmt.Errorf("checkpoint: %s: the files do not say how its %d parts fit together", t.Name, len(t.parts))
 	}
-	if from == nil {
+	if from == nil && to == nil {
 		from, to = make([]int64, len(t.Shape)), t.Shape
 	}
-	size := make([]int64, len(from))
+	size := make([]int64, len(t.Shape))
+	bad := len(from) != len(size) || len(to) != len(size)
 	for i := range size {
-		if size[i] = to[i] - from[i]; from[i] < 0 || size[i] < 0 || to[i] > t.Shape[i] {
-			return fmt.Errorf("checkpoint: %s has the shape %v", t.Name, t.Shape)
+		if bad || from[i] < 0 || from[i] > to[i] || to[i] > t.Shape[i] {
+			return b, fmt.Errorf("checkpoint: %s has the shape %v", t.Name, t.Shape)
 		}
+		size[i] = to[i] - from[i]
 	}
-	elem := t.parts[0].elem
-	if ckBytes(size, elem) == 0 {
-		return nil
+	if bad {
+		return b, fmt.Errorf("checkpoint: %s has the shape %v", t.Name, t.Shape)
+	}
+	b = ckBox{name: t.Name, dtype: t.DType, elem: t.parts[0].elem, shape: size}
+	if b.bytes = ckBytes(size, b.elem); b.bytes <= 0 {
+		return b, nil
 	}
 	at, sizes, parts := [][]int64{from}, [][]int64{size}, []*ckPart{nil}
 	for i, p := range t.parts {
 		at, sizes, parts = append(at, t.place.at[i]), append(sizes, p.shape), append(parts, p)
 	}
-	grid, ok := ckGrid(t.Shape, elem, at, sizes, parts)
+	grid, ok := ckGrid(t.Shape, b.elem, at, sizes, parts)
 	if !ok {
-		return fmt.Errorf("checkpoint: %s: reading this box of parts cut along three axes is not supported", t.Name)
+		return b, fmt.Errorf("checkpoint: %s: reading this box of parts cut along three axes is not supported", t.Name)
 	}
 	segs, missing := ckSegments(grid[0], 0, grid[1:])
 	if missing > 0 {
-		return fmt.Errorf("%w: %s: %d bytes of it are in no file", errCheckpointIncomplete, t.Name, missing)
+		return b, fmt.Errorf("%w: %s: %d bytes of it are in no file", errCheckpointIncomplete, t.Name, missing)
 	}
-	var buf, in []byte
 	for _, g := range segs {
-		for _, g := range g.split(4<<20, 1<<20) {
-			p := g.period()
-			buf = slices.Grow(buf[:0], int(g.bytes()))[:g.bytes()]
-			o := int64(0)
-			for _, l := range g.lanes {
-				f, err := c.r.Open(l.part.file)
-				if err != nil {
-					return err
-				}
-				n := (g.rows-1)*l.stride + l.run
-				to := buf
-				if g.rows*l.run != g.bytes() || g.rows > 1 {
-					in = slices.Grow(in[:0], int(n))[:n]
-					to = in
-				}
-				if _, err := io.ReadFull(io.NewSectionReader(f, l.pos, n), to); err != nil {
-					return fmt.Errorf("checkpoint: %s: %w", t.Name, err)
-				}
-				if &to[0] != &buf[0] {
-					for r := range g.rows {
-						copy(buf[r*p+o:][:l.run], in[r*l.stride:])
+		b.segs = append(b.segs, g.split(4<<20, 1<<20)...)
+	}
+	return b, nil
+}
+
+// readSeg returns the bytes of a segment. in is scratch.
+func (c *CheckpointReader) readSeg(g *ckSeg, in *[]byte) ([]byte, error) {
+	buf := make([]byte, g.bytes())
+	p, o := g.period(), int64(0)
+	for _, l := range g.lanes {
+		f, err := c.r.Open(l.part.file)
+		if err != nil {
+			return nil, err
+		}
+		if g.rows == 1 && len(g.lanes) == 1 {
+			_, err = io.ReadFull(io.NewSectionReader(f, l.pos, l.run), buf)
+		} else if n := (g.rows-1)*l.stride + l.run; l.stride > 16*max(l.run, 64<<10) { // sparse: row by row
+			for r := int64(0); r < g.rows && err == nil; r++ {
+				_, err = io.ReadFull(io.NewSectionReader(f, l.pos+r*l.stride, l.run), buf[r*p+o:][:l.run])
+			}
+		} else {
+			*in = slices.Grow((*in)[:0], int(min(n, 4<<20+l.stride)))
+			for r := int64(0); r < g.rows && err == nil; {
+				k := min(g.rows-r, max(1, (4<<20)/l.stride)) // a layout may spread the rows of a small box far apart
+				b := (*in)[:(k-1)*l.stride+l.run]
+				if _, err = io.ReadFull(io.NewSectionReader(f, l.pos+r*l.stride, int64(len(b))), b); err == nil {
+					for i := range k {
+						copy(buf[(r+i)*p+o:][:l.run], b[i*l.stride:])
 					}
 				}
-				o += l.run
+				r += k
 			}
-			if _, err := w.Write(buf); err != nil {
+		}
+		if err != nil {
+			return nil, fmt.Errorf("checkpoint: %s: %w", l.part.name, err)
+		}
+		o += l.run
+	}
+	return buf, nil
+}
+
+// writeBoxes writes the bytes of the boxes one after the other, reading some segments ahead.
+func (c *CheckpointReader) writeBoxes(w io.Writer, boxes []ckBox) error {
+	var segs []*ckSeg
+	for i := range boxes {
+		for k := range boxes[i].segs {
+			segs = append(segs, &boxes[i].segs[k])
+		}
+	}
+	return inOrder(len(segs), min(4, maintWorkers()), func(i int, in *[]byte) ([]byte, error) { return c.readSeg(segs[i], in) },
+		func(b []byte) error { _, err := w.Write(b); return err })
+}
+
+// inOrder makes n pieces on some goroutines and passes them to use in order; at most two per goroutine are held.
+func inOrder(n, workers int, piece func(i int, scratch *[]byte) ([]byte, error), use func(b []byte) error) error {
+	type made struct {
+		b   []byte
+		err error
+	}
+	var in []byte
+	if workers = min(workers, n); workers < 2 {
+		for i := range n {
+			b, err := piece(i, &in)
+			if err == nil {
+				err = use(b)
+			}
+			if err != nil {
 				return err
 			}
 		}
+		return nil
+	}
+	out := make([]chan made, 2*workers) // piece i arrives at i modulo the length
+	for i := range out {
+		out[i] = make(chan made, 1)
+	}
+	room, stop := make(chan struct{}, len(out)), make(chan struct{})
+	var next atomic.Int64
+	var wg sync.WaitGroup
+	defer wg.Wait()
+	defer close(stop)
+	for range workers {
+		wg.Go(func() {
+			var in []byte
+			for {
+				select {
+				case room <- struct{}{}:
+				case <-stop:
+					return
+				}
+				i := int(next.Add(1)) - 1
+				if i >= n {
+					return
+				}
+				b, err := piece(i, &in)
+				out[i%len(out)] <- made{b, err}
+			}
+		})
+	}
+	for i := range n {
+		m := <-out[i%len(out)]
+		if m.err == nil {
+			m.err = use(m.b)
+		}
+		if m.err != nil {
+			return m.err
+		}
+		<-room
 	}
 	return nil
 }
 
-// Extract writes the tensors that match as one Safetensors file: whole tensors, whatever files they were in.
-func (c *CheckpointReader) Extract(w io.Writer, match func(t *CheckpointTensor) bool) (n int, err error) {
-	var want []CheckpointTensor
+// Write writes the box [from, to) of a tensor in row-major order (nil: all of it).
+func (c *CheckpointReader) Write(w io.Writer, t *CheckpointTensor, from, to []int64) error {
+	b, err := t.box(from, to)
+	if err != nil {
+		return err
+	}
+	return c.writeBoxes(w, []ckBox{b})
+}
+
+// Boxes finds the tensors that a request names.
+func (c *CheckpointReader) Boxes(want []CheckpointBox) ([]ckBox, error) {
+	by := map[string][]CheckpointTensor{}
+	for _, t := range c.Tensors() {
+		by[t.Name] = append(by[t.Name], t)
+	}
+	out := make([]ckBox, len(want))
+	for i, x := range want {
+		found := slices.DeleteFunc(slices.Clone(by[x.Name]), func(t CheckpointTensor) bool {
+			return x.Dir != "" && t.Dir != x.Dir || x.Format != "" && t.Format != x.Format
+		})
+		if len(found) != 1 {
+			return nil, fmt.Errorf("%w: %d tensors are named %q (a directory and a format choose one)", errCheckpointChoice, len(found), path.Join(x.Dir, x.Name))
+		}
+		b, err := found[0].box(x.From, x.To)
+		if err != nil {
+			return nil, err
+		}
+		b.name = cmp.Or(x.As, x.Name)
+		out[i] = b
+	}
+	return out, nil
+}
+
+var errCheckpointChoice = errors.New("checkpoint: no single tensor")
+
+// Match returns the tensors that match, whole.
+func (c *CheckpointReader) Match(match func(t *CheckpointTensor) bool) (out []ckBox, err error) {
 	for _, t := range c.Tensors() {
 		if match(&t) {
-			if t.Shape == nil {
-				return 0, fmt.Errorf("checkpoint: %s: the files do not say how its %d parts fit together", t.Name, t.Parts)
+			b, err := t.box(nil, nil)
+			if err != nil {
+				return nil, err
 			}
-			if len(want) > 0 && slices.ContainsFunc(want, func(o CheckpointTensor) bool { return o.Name == t.Name }) {
-				return 0, fmt.Errorf("checkpoint: %s is there in several directories or formats: choose with -match DIR/NAME or -format", t.Name)
-			}
-			want = append(want, t)
+			out = append(out, b)
 		}
 	}
-	slices.SortStableFunc(want, func(a, b CheckpointTensor) int { return cmp.Compare(b.parts[0].elem, a.parts[0].elem) }) // aligned
+	return out, nil
+}
+
+// WriteSafetensors writes the boxes as one Safetensors file whose size start is told first.
+func (c *CheckpointReader) WriteSafetensors(w io.Writer, boxes []ckBox, start func(size int64)) error {
+	boxes = slices.Clone(boxes)
+	slices.SortStableFunc(boxes, func(a, b ckBox) int { return cmp.Compare(b.elem, a.elem) }) // aligned
 	var h bytes.Buffer
-	at := int64(0)
-	for _, t := range want {
-		name, err := json.Marshal(t.Name)
-		if err != nil {
-			return 0, err
+	at, seen := int64(0), map[string]bool{}
+	for i := range boxes {
+		b := &boxes[i]
+		if seen[b.name] || b.name == "__metadata__" {
+			return fmt.Errorf("%w: %q is there in several directories or formats: choose one, or give names", errCheckpointChoice, b.name)
 		}
-		shape, _ := json.Marshal(t.Shape)
-		k := ckBytes(t.Shape, t.parts[0].elem)
-		fmt.Fprintf(&h, ",%s:{\"dtype\":%q,\"shape\":%s,\"data_offsets\":[%d,%d]}", name, t.DType, shape, at, at+k)
-		at += k
+		seen[b.name] = true
+		name, err := json.Marshal(b.name)
+		if err != nil {
+			return err
+		}
+		shape, _ := json.Marshal(b.shape)
+		fmt.Fprintf(&h, ",%s:{\"dtype\":%q,\"shape\":%s,\"data_offsets\":[%d,%d]}", name, b.dtype, shape, at, at+b.bytes)
+		at += b.bytes
 	}
 	head := []byte("{")
 	if h.Len() > 0 {
@@ -205164,22 +205388,30 @@ func (c *CheckpointReader) Extract(w io.Writer, match func(t *CheckpointTensor) 
 	for head = append(head, '}'); len(head)%8 != 0; {
 		head = append(head, ' ')
 	}
+	if start != nil {
+		start(8 + int64(len(head)) + at)
+	}
 	if _, err := w.Write(append(binary.LittleEndian.AppendUint64(nil, uint64(len(head))), head...)); err != nil {
+		return err
+	}
+	return c.writeBoxes(w, boxes)
+}
+
+// Extract writes the tensors that match as one Safetensors file: whole tensors, whatever files they were in.
+func (c *CheckpointReader) Extract(w io.Writer, match func(t *CheckpointTensor) bool) (n int, err error) {
+	boxes, err := c.Match(match)
+	if err != nil {
 		return 0, err
 	}
-	for i := range want {
-		if err := c.Write(w, &want[i], nil, nil); err != nil {
-			return i, err
-		}
-	}
-	return len(want), nil
+	return len(boxes), c.WriteSafetensors(w, boxes, nil)
 }
 
 // ---- CLI ----------------------------------------------------------------------
 
 const checkpointUsage = `usage: zeros3 checkpoint COMMAND [flags] [ARGUMENTS]
-Model checkpoints of many files as one generation of a file tree, on an offline store (-store DIR). Files are kept
-exactly; tensors that an earlier checkpoint holds in other files or split over other ranks are stored as references.
+Model checkpoints of many files as one generation of a file tree, in an offline store (-store DIR) or, all but save, on a
+running server (-endpoint URL). Files are kept exactly; tensors that an earlier checkpoint holds in other files or split
+over other ranks are stored as references.
   save DIR [TREE]              the directory as a new tree, or as the next generation of TREE; tensors are looked for in
                                TREE's head and in the trees named by -like TREE[@GEN]; refused if files are missing or
                                cut off, unless -partial; -expect GEN refuses another head; -checksum also reads files
@@ -205187,9 +205419,15 @@ exactly; tensors that an earlier checkpoint holds in other files or split over o
   status TREE                  formats, tensors, and what is missing
   tensors TREE                 one JSON object per line
   cat [-slice 0:10,:,5] TREE NAME       a tensor's bytes in row-major order, from any layout
-  extract -out FILE [-match REGEXP] TREE    tensors, whole, as one new Safetensors file
-  restore -out NEWDIR TREE     the files as they were; an incomplete group needs -partial
+  extract -out FILE [-match REGEXP | -boxes FILE] TREE    tensors as one new Safetensors file: whole, or the boxes of
+                               a JSON file: [{"name": "a.weight", "from": [0, 0], "to": [8, 64]}, ...]
+  restore -out DIR TREE        the files as they were; an incomplete group needs -partial
+    -have DIR[=TREE[@GEN]]     take what is equal from this directory too (repeatable), which holds that generation
+    -update                    DIR may exist: only what differs is read and written, and it is replaced at once;
+                               refused if it has files that the generation lacks, unless -delete
+    -files REGEXP              only the files whose path matches, as one host's ranks
 -gen N reads an older generation; -format chooses among several formats of one state. List, delete and retain generations, and move them, with 'zeros3 tree'.
+On a server the files are also objects: s3://tree-TREE-GEN/PATH, or s3://tree-TREE/PATH for the head, read-only.
 Understood: Safetensors with its index, PyTorch distributed checkpoints (.metadata), torch.save zip files. Pickles are
 read as data, nothing in them runs. Other files are stored as they are.`
 
@@ -205237,20 +205475,52 @@ func runCheckpoint(args []string) {
 	f := flag.NewFlagSet("checkpoint "+cmd, flag.ExitOnError)
 	f.Usage = func() { fmt.Fprintln(f.Output(), checkpointUsage) }
 	dir := f.String("store", "./zeros3-data", "path to an offline store")
-	gen := f.Uint64("gen", 0, "generation (0: the head)")
-	expect := f.Uint64("expect", 0, "save: refuse unless the head is this generation")
-	partial := f.Bool("partial", false, "save, restore: accept an incomplete group")
-	checksum := f.Bool("checksum", false, "save: read files whose size and time are unchanged too")
-	owners := f.Bool("owners", false, "restore: set owners (needs the privilege)")
-	out := f.String("out", "", "new output file or directory")
-	match := f.String("match", "", "extract: names (DIR/NAME), a regular expression")
-	format := f.String("format", "", "cat, extract: only tensors of this format, as 'tensors' prints it")
-	slice := f.String("slice", "", "cat: ranges per axis, as 0:10,:,5")
-	var like []string
-	f.Func("like", "save: TREE[@GEN] whose tensors may be referenced (repeatable)", func(v string) error { like = append(like, v); return nil })
+	var a checkpointArgs
+	f.Uint64Var(&a.gen, "gen", 0, "generation (0: the head)")
+	f.Uint64Var(&a.expect, "expect", 0, "save: refuse unless the head is this generation")
+	f.BoolVar(&a.partial, "partial", false, "save, restore: accept an incomplete group")
+	f.BoolVar(&a.checksum, "checksum", false, "save: read files whose size and time are unchanged too")
+	f.BoolVar(&a.owners, "owners", false, "restore: set owners (needs the privilege)")
+	f.StringVar(&a.out, "out", "", "output file or directory")
+	f.StringVar(&a.match, "match", "", "extract: names (DIR/NAME), a regular expression")
+	f.StringVar(&a.format, "format", "", "cat, extract: only tensors of this format, as 'tensors' prints it")
+	f.StringVar(&a.slice, "slice", "", "cat: ranges per axis, as 0:10,:,5")
+	f.StringVar(&a.boxes, "boxes", "", "extract: a JSON file of boxes")
+	f.StringVar(&a.files, "files", "", "restore: paths, a regular expression")
+	f.BoolVar(&a.update, "update", false, "restore: replace the output directory, reusing what is equal")
+	f.BoolVar(&a.remove, "delete", false, "restore -update: files that the generation lacks may go")
+	f.Func("like", "save: TREE[@GEN] whose tensors may be referenced (repeatable)", func(v string) error { a.like = append(a.like, v); return nil })
+	f.Func("have", "restore: DIR[=TREE[@GEN]] whose files may be reused (repeatable)", func(v string) error {
+		h := TreeHave{Dir: v}
+		if i := strings.LastIndexByte(v, '='); i >= 0 {
+			if id, gen, err := ckGeneration(v[i+1:]); validSnapshotUUID(id) {
+				if h = (TreeHave{v[:i], id, gen}); err != nil {
+					return err
+				}
+			}
+		}
+		a.have = append(a.have, h)
+		return nil
+	})
+	endpoint := f.String("endpoint", "", "ZeroS3 endpoint base URL, instead of -store")
+	accessKey := f.String("access-key", defaultAccessKeyID, "access key ID (default: AWS_ACCESS_KEY_ID)")
+	secretKey := f.String("secret-key", defaultSecretAccessKey, "secret access key (default: AWS_SECRET_ACCESS_KEY)")
+	region := f.String("region", defaultRegion, "SigV4 region (default: AWS_REGION)")
+	workers := f.Int("workers", defaultTransferWorkers, "restore -endpoint: concurrent requests (1..32)")
+	wireLink := f.Int("wire-link-mbit", 0, "restore -endpoint: measured link rate: chunks come compressed if that saves time (0: never)")
 	f.Parse(args[1:])
 	if f.NArg() < most[cmd][0] || f.NArg() > most[cmd][1] {
 		usage()
+	}
+	if *endpoint != "" {
+		applyCredentialEnvFallback(f, accessKey, secretKey, region)
+		if cmd == "save" {
+			fail(errors.New("save needs the store itself (-store)"))
+		}
+		fail(validateWorkers(*workers))
+		cfg := syncClientConfig{Endpoint: *endpoint, Region: *region, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}}
+		fail(remoteCheckpointCommand(cfg, cmd, f.Args(), a, *workers, *wireLink, os.Stdout))
+		return
 	}
 	if _, err := os.Stat(filepath.Join(*dir, "FORMAT.json")); err != nil && !(cmd == "save" && os.IsNotExist(err)) {
 		fail(err)
@@ -205264,38 +205534,199 @@ func runCheckpoint(args []string) {
 	}
 	s, err := open(*dir)
 	fail(err)
-	err = s.checkpointCommand(cmd, f.Args(), *gen, *expect, *partial, *checksum, *owners, *out, *match, *slice, *format, like, os.Stdout)
+	err = s.checkpointCommand(cmd, f.Args(), a, os.Stdout)
 	if cerr := s.Close(); err == nil {
 		err = cerr
 	}
 	fail(err)
 }
 
-func (s *Store) checkpointCommand(cmd string, args []string, gen, expect uint64, partial, checksum, owners bool, out, match, slice, format string, like []string, w io.Writer) error {
-	show := func(v any) error {
-		enc := json.NewEncoder(w)
-		enc.SetIndent("", "  ")
-		return enc.Encode(v)
+type checkpointArgs struct {
+	gen, expect                               uint64
+	partial, checksum, owners, update, remove bool
+	out, match, slice, format, boxes, files   string
+	like                                      []string
+	have                                      []TreeHave
+}
+
+func (a *checkpointArgs) request() (req CheckpointRequest, err error) {
+	req = CheckpointRequest{Match: a.match, Format: a.format}
+	if a.boxes != "" {
+		b, err := os.ReadFile(a.boxes)
+		if err == nil {
+			err = volJSON(b, &req.Tensors)
+		}
+		if err == nil && (len(req.Tensors) == 0 || a.match != "") {
+			err = errors.New("checkpoint: -boxes needs a list of at least one box, and no -match")
+		}
+		return req, err
 	}
+	return req, nil
+}
+
+// restore is what the flags ask of restoreTree.
+func (a *checkpointArgs) restore(src treeSource, tree string) (TreeRestoreResult, error) {
+	cfg := treeRestoreConfig{Source: src, Tree: tree, Gen: a.gen, Out: a.out, Have: a.have, Update: a.update, Delete: a.remove, Owners: a.owners}
+	if a.files != "" {
+		re, err := regexp.Compile(a.files)
+		if err != nil {
+			return TreeRestoreResult{}, err
+		}
+		cfg.Files = re.MatchString
+	} else if !a.partial {
+		cfg.Check = func(stage string) error {
+			files, err := ckHostFiles(stage)
+			if err != nil {
+				return err
+			}
+			l, err := ckScan(files)
+			if err == nil && len(l.problems) > 0 {
+				err = fmt.Errorf("%w: %s", errCheckpointIncomplete, strings.Join(l.problems, "; "))
+			}
+			return err
+		}
+	}
+	return restoreTree(context.Background(), cfg)
+}
+
+func ckShow(w io.Writer, v any) error {
+	enc := json.NewEncoder(w)
+	enc.SetIndent("", "  ")
+	return enc.Encode(v)
+}
+
+// ckNamed finds the tensor that cat names, as DIR/NAME or NAME.
+func ckNamed(ts []CheckpointTensor, name, format string) (*CheckpointTensor, error) {
+	found := slices.DeleteFunc(ts, func(t CheckpointTensor) bool {
+		return t.Name != name && (t.Dir == "" || t.Dir+"/"+t.Name != name) || format != "" && t.Format != format
+	})
+	if len(found) != 1 {
+		return nil, fmt.Errorf("checkpoint: %d tensors are named %q (DIR/NAME and -format choose one)", len(found), name)
+	}
+	return &found[0], nil
+}
+
+// remoteCheckpointCommand runs a command against a running server.
+func remoteCheckpointCommand(cfg syncClientConfig, cmd string, args []string, a checkpointArgs, workers, mbit int, w io.Writer) error {
+	switch cmd {
+	case "status":
+		d, err := describeCheckpoint(cfg, args[0], a.gen, false)
+		if err != nil {
+			return err
+		}
+		return ckShow(w, d)
+	case "tensors":
+		d, err := describeCheckpoint(cfg, args[0], a.gen, true)
+		if err != nil {
+			return err
+		}
+		enc := json.NewEncoder(w)
+		for _, t := range d.Tensors {
+			if err := enc.Encode(t); err != nil {
+				return err
+			}
+		}
+		return nil
+	case "cat":
+		d, err := describeCheckpoint(cfg, args[0], a.gen, true)
+		if err != nil {
+			return err
+		}
+		t, err := ckNamed(d.Tensors, args[1], a.format)
+		if err != nil {
+			return err
+		}
+		from, to, err := ckSlice(a.slice, t.Shape)
+		if err != nil {
+			return err
+		}
+		box := CheckpointBox{Name: t.Name, Dir: t.Dir, Format: t.Format, From: from, To: to}
+		return fetchCheckpoint(cfg, args[0], d.Generation, &CheckpointRequest{Tensors: []CheckpointBox{box}}, &ckBody{w: w})
+	case "extract":
+		req, err := a.request()
+		if err != nil {
+			return err
+		}
+		if a.out == "" {
+			return errors.New("checkpoint: extract needs -out")
+		}
+		if _, err := writeBundleAtomic(a.out, ".zs3ck-*.tmp", func(w io.Writer) (BundleStats, error) {
+			return BundleStats{}, fetchCheckpoint(cfg, args[0], a.gen, &req, w)
+		}); err != nil {
+			return err
+		}
+		return ckShow(w, map[string]any{"file": a.out})
+	case "restore":
+		if a.out == "" {
+			return errors.New("checkpoint: restore needs -out")
+		}
+		src := &treePeer{cfg: cfg, workers: workers, mbit: mbit}
+		defer src.close()
+		res, err := a.restore(src, args[0])
+		if err != nil {
+			return err
+		}
+		return ckShow(w, res)
+	}
+	return fmt.Errorf("checkpoint: unknown command %q", cmd)
+}
+
+// ckBody passes on what follows the header of a Safetensors file.
+type ckBody struct {
+	w    io.Writer
+	head []byte
+	skip int64 // bytes of the header to come, once its length is known
+}
+
+func (c *ckBody) Write(p []byte) (int, error) {
+	n := len(p)
+	if k := min(8-len(c.head), len(p)); k > 0 {
+		c.head, p = append(c.head, p[:k]...), p[k:]
+		if len(c.head) == 8 {
+			c.skip = int64(binary.LittleEndian.Uint64(c.head))
+		}
+	}
+	k := min(c.skip, int64(len(p)))
+	if c.skip, p = c.skip-k, p[k:]; len(p) > 0 {
+		if _, err := c.w.Write(p); err != nil {
+			return 0, err
+		}
+	}
+	return n, nil
+}
+
+func (s *Store) checkpointCommand(cmd string, args []string, a checkpointArgs, w io.Writer) error {
 	if cmd == "save" {
 		tree := ""
 		if len(args) > 1 {
 			tree = args[1]
 		}
-		res, err := s.CheckpointSave(args[0], tree, expect, like, partial, checksum)
+		res, err := s.CheckpointSave(args[0], tree, a.expect, a.like, a.partial, a.checksum)
 		if err != nil {
 			return err
 		}
-		return show(res)
+		return ckShow(w, res)
 	}
-	c, err := s.CheckpointOpen(args[0], gen)
+	if cmd == "restore" && (a.update || len(a.have) > 0 || a.files != "") {
+		if a.out == "" {
+			return errors.New("checkpoint: restore needs -out")
+		}
+		src := &treeStore{s: s}
+		defer src.close()
+		res, err := a.restore(src, args[0])
+		if err != nil {
+			return err
+		}
+		return ckShow(w, res)
+	}
+	c, err := s.CheckpointOpen(args[0], a.gen)
 	if err != nil {
 		return err
 	}
 	defer c.Close()
 	switch cmd {
 	case "status":
-		return show(map[string]any{"root": c.r.root, "status": c.Status()})
+		return ckShow(w, map[string]any{"root": c.r.root, "status": c.Status()})
 	case "tensors":
 		enc := json.NewEncoder(w)
 		for _, t := range c.Tensors() {
@@ -205305,50 +205736,52 @@ func (s *Store) checkpointCommand(cmd string, args []string, gen, expect uint64,
 		}
 		return nil
 	case "cat":
-		var found []CheckpointTensor
-		for _, t := range c.Tensors() {
-			if (t.Name == args[1] || t.Dir != "" && t.Dir+"/"+t.Name == args[1]) && (format == "" || t.Format == format) {
-				found = append(found, t)
-			}
-		}
-		if len(found) != 1 {
-			return fmt.Errorf("checkpoint: %d tensors are named %q (DIR/NAME and -format choose one)", len(found), args[1])
-		}
-		from, to, err := ckSlice(slice, found[0].Shape)
+		t, err := ckNamed(c.Tensors(), args[1], a.format)
 		if err != nil {
 			return err
 		}
-		return c.Write(w, &found[0], from, to)
+		from, to, err := ckSlice(a.slice, t.Shape)
+		if err != nil {
+			return err
+		}
+		return c.Write(w, t, from, to)
 	case "extract":
-		re, err := regexp.Compile(match)
+		req, err := a.request()
 		if err != nil {
 			return err
 		}
-		if out == "" {
+		if a.out == "" {
 			return errors.New("checkpoint: extract needs -out")
 		}
-		n := 0
-		if _, err := writeBundleAtomic(out, ".zs3ck-*.tmp", func(w io.Writer) (_ BundleStats, err error) {
-			n, err = c.Extract(w, func(t *CheckpointTensor) bool {
-				return re.MatchString(path.Join(t.Dir, t.Name)) && (format == "" || t.Format == format)
-			})
-			return BundleStats{}, err
+		boxes, err := []ckBox(nil), error(nil)
+		if len(req.Tensors) > 0 {
+			boxes, err = c.Boxes(req.Tensors)
+		} else if match, merr := ckMatch(a.match, a.format); merr != nil {
+			err = merr
+		} else {
+			boxes, err = c.Match(match)
+		}
+		if err != nil {
+			return err
+		}
+		if _, err := writeBundleAtomic(a.out, ".zs3ck-*.tmp", func(w io.Writer) (BundleStats, error) {
+			return BundleStats{}, c.WriteSafetensors(w, boxes, nil)
 		}); err != nil {
 			return err
 		}
-		return show(map[string]any{"tensors": n, "file": out})
+		return ckShow(w, map[string]any{"tensors": len(boxes), "file": a.out})
 	case "restore":
-		if out == "" {
+		if a.out == "" {
 			return errors.New("checkpoint: restore needs -out")
 		}
-		if st := c.Status(); !st.Complete && !partial {
+		if st := c.Status(); !st.Complete && !a.partial {
 			return fmt.Errorf("%w: %s", errCheckpointIncomplete, strings.Join(st.Problems, "; "))
 		}
-		res, err := c.r.Export("", out, owners)
+		res, err := c.r.Export("", a.out, a.owners)
 		if err != nil {
 			return err
 		}
-		return show(res)
+		return ckShow(w, res)
 	}
 	return fmt.Errorf("checkpoint: unknown command %q", cmd)
 }
@@ -206641,6 +207074,26 @@ type rootTransferConfig struct {
 	WireMbit     int // as replicate's
 }
 
+// keepRootHold renews the hold that q, the query of a root, has on its generation until the returned function gives it up.
+func keepRootHold(cfg syncClientConfig, q url.Values) func() {
+	stop, done := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(done)
+		t := time.NewTicker(rootHoldTTL / 4)
+		defer t.Stop()
+		for {
+			select {
+			case <-t.C:
+				rootCall(cfg, http.MethodGet, q, nil, nil)
+			case <-stop:
+				rootCall(cfg, http.MethodDelete, url.Values{"hold": {q.Get("hold")}}, nil, nil)
+				return
+			}
+		}
+	}()
+	return func() { close(stop); <-done }
+}
+
 // transferRoot brings one generation to the destination, sending only the chunks that it says it lacks.
 func transferRoot(cfg rootTransferConfig) (res RootTransferResult, err error) {
 	sd, err := discoverZeroS3Sync(cfg.Source)
@@ -206660,8 +207113,6 @@ func transferRoot(cfg rootTransferConfig) (res RootTransferResult, err error) {
 	if err != nil {
 		return res, fmt.Errorf("source: %w", err)
 	}
-	stop := make(chan struct{})
-	renewed := make(chan struct{})
 	r, err := parseTypedRoot(raw)
 	if err == nil && (r.kind != cfg.Kind || r.id != cfg.ID) {
 		err = errors.New("the source sent another root")
@@ -206670,21 +207121,7 @@ func transferRoot(cfg rootTransferConfig) (res RootTransferResult, err error) {
 		return res, err
 	}
 	q.Set("generation", fmt.Sprint(r.gen))
-	go func() { // the hold lasts as long as this
-		defer close(renewed)
-		t := time.NewTicker(rootHoldTTL / 4)
-		defer t.Stop()
-		for {
-			select {
-			case <-t.C:
-				rootCall(cfg.Source, http.MethodGet, q, nil, nil)
-			case <-stop:
-				rootCall(cfg.Source, http.MethodDelete, url.Values{"hold": {token}}, nil, nil)
-				return
-			}
-		}
-	}()
-	defer func() { close(stop); <-renewed }()
+	defer keepRootHold(cfg.Source, q)()
 
 	offer := url.Values{}
 	if cfg.AsNew {
