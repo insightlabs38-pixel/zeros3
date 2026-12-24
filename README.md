@@ -436,7 +436,8 @@ The root module has:
 - no root `go.sum`;
 - no vendor directory;
 - no CGO requirement;
-- no subprocess dependency from `zeros3.go`.
+- no subprocess dependency from `zeros3.go`; only `mount` without root asks the
+  system's `fusermount3`.
 
 [STDLIB.md](./STDLIB.md) explains the major standard-library substitutions.
 [`deps-proof.txt`](./deps-proof.txt) records current source-level dependency

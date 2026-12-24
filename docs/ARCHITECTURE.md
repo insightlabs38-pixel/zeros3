@@ -719,6 +719,14 @@ point to inode numbers, and no path is an object key.
 
 The first tree adds the store feature `filetrees`, which older binaries refuse.
 
+**Mounts** (section 16zb, DF161) answer the kernel's FUSE protocol from a
+generation, from a tree's writer or from a snapshot view. They store nothing of
+their own. The kernel's node numbers are the tree's inode numbers, so there is
+no table of paths or nodes. Pinned sources never change and a writable tree has
+no other writer, so the kernel may cache names, attributes and pages without
+asking again. A short read of a pinned file also gives the kernel the rest of
+the chunks it had to prove. `fsync` is a commit of the tree.
+
 ## Portable bundles
 
 Portable bundles contain logical storage state, never physical pack/tier state.
