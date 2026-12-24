@@ -188,7 +188,7 @@ func TestDF21LocatorRunsDifferential(t *testing.T) {
 			at := locRunHeader + i*locRunRow*7
 			_, err := f.ReadAt(row[:], at)
 			mustOK(t, err)
-			row[40] ^= 0x5a
+			row[0] ^= 0x5a
 			_, err = f.WriteAt(row[:], at)
 			mustOK(t, err)
 		}
@@ -467,21 +467,17 @@ func TestDF21LocatorRunsLifecycle(t *testing.T) {
 // TestDF21LocatorRunRowFormat checks the row and pack-entry codecs and that
 // a fingerprint split never decides membership.
 func TestDF21LocatorRunRowFormat(t *testing.T) {
-	var rec locRec
-	for i := range rec.sum {
-		rec.sum[i] = byte(i * 7)
+	r := &locRun{base: []uint32{0, 5, 5}, packs: []locRunPack{{info: packInfo{records: 5}}, {}, {info: packInfo{records: 9}}}}
+	for ord, want := range map[uint32]locRunRef{0: {0, 0, 7, 9}, 4: {0, 4, 7, 9}, 5: {2, 0, 7, 9}, 13: {2, 8, 7, 9}} {
+		var row [locRunRow]byte
+		binary.LittleEndian.PutUint32(row[:], ord)
+		row[4], row[6] = 7, 9
+		if ref, err := r.decodeRow(row[:]); err != nil || ref != want {
+			t.Fatalf("ordinal %d: %+v, %v", ord, ref, err)
+		}
 	}
-	rec.pack, rec.stored, rec.lc, rec.offLo, rec.offHi = 3, 100, 200|1<<24, 5000, 1
-	var row [locRunRow]byte
-	putLocRunRow(row[:], &rec)
-	var back locRec
-	mustOK(t, getLocRunRow(row[:], &back))
-	if back != rec {
-		t.Fatal("row round trip")
-	}
-	row[10] ^= 1
-	if getLocRunRow(row[:], &back) == nil {
-		t.Fatal("a damaged row was accepted")
+	if _, err := r.decodeRow([]byte{14, 0, 0, 0, 0, 0, 0, 0}); err == nil {
+		t.Fatal("a row past the last pack was accepted")
 	}
 	p := locRunPack{info: packInfo{id: fmt.Sprintf("%064x", 1), tier: tierWarm, size: 1 << 20, records: 9, stored: 900, logical: 1000, deflated: 2}, indexCRC: 77, rows: 9}
 	var e [locRunPackEntry]byte
@@ -601,26 +597,22 @@ func TestDF21LocatorRunsHostilePrefixes(t *testing.T) {
 		recs[i].lc = 8
 		recs[i].stored = 8
 	}
-	recs = append(recs, locRec{sum: [32]byte{0xff}, lc: 8, stored: 8, offLo: packHeaderSize + packRecordHeaderSize})
+	recs = append(recs, locRec{sum: [32]byte{0xff}, lc: 8, stored: 8, offLo: uint32(packHeaderSize + packRecordHeaderSize + n)})
 	ix := buildLocIndex(recs, func(*locRec, *locRec) { t.Fatal("clash") })
 	var stats locRunStats
-	w, err := newLocRunWriter(dir, len(ix.recs))
-	mustOK(t, err)
+	run, pack := df169Run(t, dir, "r0000000000000001.zlr", ix.recs, &stats)
+	fds := &packFDCache{}
+	defer fds.close()
+	lv := newLocRunLevel(run, fds, nil)
+	lv.bindTo(0, 0, pack)
 	for i := range ix.recs {
-		mustOK(t, w.add(&ix.recs[i]))
-	}
-	w.packs = []locRunPack{{info: packInfo{id: fmt.Sprintf("%064x", 7), size: 1 << 20, records: len(ix.recs)}, rows: len(ix.recs)}}
-	run, err := w.finish(dir, "r0000000000000001.zlr", &stats)
-	mustOK(t, err)
-	lv := &locRunLevel{run: run, bind: []uint32{0}, paths: []string{""}}
-	for i := range ix.recs {
-		rows, fb := lv.rows(&ix.recs[i].sum, nil)
+		rows, fb := lv.rows(nil, &ix.recs[i].sum, nil)
 		if fb != nil || len(rows) != 1 || rows[0].off() != ix.recs[i].off() {
 			t.Fatalf("hostile record %d not found exactly", i)
 		}
 		near := ix.recs[i].sum
 		near[31] ^= 1
-		if rows, _ := lv.rows(&near, nil); len(rows) != 0 {
+		if rows, _ := lv.rows(nil, &near, nil); len(rows) != 0 {
 			t.Fatal("near-miss accepted")
 		}
 	}
@@ -644,19 +636,10 @@ func FuzzDF21LocatorRun(f *testing.F) {
 		recs[i].lc, recs[i].stored = 8, 8
 	}
 	ix := buildLocIndex(slices.Clone(recs), func(*locRec, *locRec) {})
-	w, err := newLocRunWriter(dir, len(ix.recs))
-	if err != nil {
-		f.Fatal(err)
-	}
-	for i := range ix.recs {
-		if err := w.add(&ix.recs[i]); err != nil {
-			f.Fatal(err)
-		}
-	}
-	w.packs = []locRunPack{{info: packInfo{id: fmt.Sprintf("%064x", 1), size: 1 << 20, records: len(recs)}, rows: len(recs)}}
-	if _, err := w.finish(dir, "r0000000000000001.zlr", &stats); err != nil {
-		f.Fatal(err)
-	}
+	run, pack := df169Run(f, dir, "r0000000000000001.zlr", ix.recs, &stats)
+	run.f.Close()
+	fds := &packFDCache{}
+	f.Cleanup(fds.close)
 	valid, err := os.ReadFile(filepath.Join(dir, "r0000000000000001.zlr"))
 	if err != nil {
 		f.Fatal(err)
@@ -676,11 +659,15 @@ func FuzzDF21LocatorRun(f *testing.F) {
 			return
 		}
 		defer run.f.Close()
-		bind := make([]uint32, len(run.packs))
-		lv := &locRunLevel{run: run, bind: bind, paths: make([]string, len(run.packs))}
+		lv := newLocRunLevel(run, fds, nil)
+		st := &packState{packs: make([]packInfo, len(run.packs)), levels: []*locIndex{{run: lv}}}
+		for k := range run.packs {
+			st.packs[k] = run.packs[k].info
+			lv.bindTo(k, uint32(k), pack)
+		}
 		for i := range recs {
 			for _, q := range [][32]byte{recs[i].sum, {byte(i)}} {
-				rows, fb := lv.rows(&q, nil)
+				rows, fb := lv.rows(nil, &q, nil)
 				for _, r := range rows {
 					if r.sum != q {
 						t.Fatalf("a row for %x answered %x", r.sum[:4], q[:4])
@@ -691,9 +678,10 @@ func FuzzDF21LocatorRun(f *testing.F) {
 				}
 			}
 		}
-		c := newRunCursor(lv)
-		for len(c.head) > 0 {
-			c.advance()
+		for sum := range st.primaries() {
+			if !slices.ContainsFunc(recs, func(r locRec) bool { return r.sum == *sum }) {
+				t.Fatalf("the scan yields %x, which no pack holds", sum[:4])
+			}
 		}
 	})
 }

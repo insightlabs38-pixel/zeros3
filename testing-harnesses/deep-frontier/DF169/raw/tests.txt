@@ -1,0 +1,21 @@
+Tests on the final engine blob 581991980fc4095d96f8624f4c2c4c4c745f193d, test file 85424a1afd2ed6a2de1cf52f30cd0f0a78bacd3b. 2026-12-24. Selections: code/shards.sh.
+
+lane                                                             result
+shards.sh, default bound                                         60 pass, 2 skip, 0 fail; 29 s wall in four processes (36 s with the build beside it)
+shards.sh, ZEROS3_LOCATOR_RESIDENT=512 (runs nearly everywhere)  60 pass, 2 skip, 0 fail; 36 s
+ZEROS3_G1_RETIRE_ALL=1: shards 2-4, and the locator, FD cache and DF169 tests of shard 1    32 pass, 2 skip and 29 pass, 0 fail.
+    A first run panicked in TestDF169HealedPackIndex: the test took a run pack that was no longer bound. Test corrected, engine unchanged.
+race: DF169, DF21 differential and lifecycle, DF63 truncation, FB03 FD cache; FB03 merge model and background merge, DF157 traffic and
+    retired pack, DF49 usage, DF143 append under maintenance with a bound of 2000        19 pass, 0 races
+fuzz FuzzDF21LocatorRun, 45 s, -fuzzminimizetime 20x              80522 executions, pass. (Without the cap the tool minimized one input for 40 s: 2166.)
+Skipped in both: TestDF14OrdinalOldReader TestDF21LocatorCorpusDedup (need fixtures or a mode this host lacks)
+Not run, by assignment: validate.sh fast and authority, broad suites. The source map and producer sums are stale until DF171.
+
+New tests, seconds (default bound):
+TestDF169DamagedPackIndex (0.13s)
+TestDF169HealedPackIndex (0.17s)
+TestDF169ViewsEndWithTheirPack (0.33s)
+TestDF169MergeAcrossRetirement (0.10s)
+TestDF169MergeOfNearDigests (0.02s)
+TestDF169OtherFormatIsDerivedAgain (0.15s)
+TestDF169MergesBesideOpenSegment (0.28s)
