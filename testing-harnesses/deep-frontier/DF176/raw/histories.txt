@@ -1,0 +1,45 @@
+# python3 code/show.py raw/histories.jsonl: medians of 3 rounds; sums over the later states
+pandas capture first image {'wall': 0.431, 'client_cpu': 0.236, 'server_cpu': 0.65, 'wire_mb': 48.73, 'server_write_mb': 44.97, 'changed_mb': 536.87}
+pandas capture first nbd {'wall': 0.463, 'client_cpu': 0.37, 'server_cpu': 0.74, 'wire_mb': 48.41, 'server_write_mb': 44.98}
+pandas capture first sync-qcow2 {'wall': 0.87, 'client_cpu': 0.551, 'server_cpu': 0.87, 'wire_mb': 49.14, 'server_write_mb': 49.1}
+pandas capture first sync-raw {'wall': 6.775, 'client_cpu': 2.519, 'server_cpu': 5.31, 'wire_mb': 50.45, 'server_write_mb': 50.35}
+pandas capture later image {'wall': 0.613, 'client_cpu': 0.527, 'server_cpu': 0.91, 'wire_mb': 64.04, 'server_write_mb': 63.11, 'changed_mb': 81.14}
+pandas capture later nbd {'wall': 1.787, 'client_cpu': 1.39, 'server_cpu': 2.0, 'wire_mb': 145.92, 'server_write_mb': 64.49}
+pandas capture later sync-qcow2 {'wall': 1.532, 'client_cpu': 1.048, 'server_cpu': 1.53, 'wire_mb': 81.21, 'server_write_mb': 81.07}
+pandas capture later sync-raw {'wall': 20.542, 'client_cpu': 7.445, 'server_cpu': 15.75, 'wire_mb': 96.69, 'server_write_mb': 96.13}
+pandas restore image {'wall': 0.158, 'client_cpu': 0.122, 'server_cpu': 0.25, 'wire_mb': 48.54, 'server_write_mb': 0.0}
+pandas restore nbd {'wall': 0.182, 'client_cpu': 0.184, 'server_cpu': 0.28, 'wire_mb': 48.61, 'server_write_mb': 0.0}
+pandas restore sync-qcow2 {'wall': 0.468, 'client_cpu': 0.322, 'server_cpu': 0.57, 'wire_mb': 131.41, 'server_write_mb': 0.0}
+pandas restore sync-raw {'wall': 0.892, 'client_cpu': 0.621, 'server_cpu': 2.28, 'wire_mb': 537.6, 'server_write_mb': 0.0}
+pandas restore-delta image {'file_mb': 28.64, 'wall': 0.445, 'client_cpu': 0.514, 'server_cpu': 0.45, 'wire_mb': 76.97, 'server_write_mb': 0.0}
+pandas restore-delta-trusted image {'file_mb': 28.64, 'wall': 0.17, 'client_cpu': 0.124, 'server_cpu': 0.17, 'wire_mb': 28.55, 'server_write_mb': 0.0}
+pandas server image {'rss_mb': 147.0, 'store_mb': 108.0}
+pandas server nbd {'rss_mb': 130.0, 'store_mb': 109.3}
+pandas server sync-qcow2 {'rss_mb': 42.0, 'store_mb': 130.1}
+pandas server sync-raw {'rss_mb': 45.0, 'store_mb': 146.2}
+pandas settled image {'store_mb': 24.1}
+pandas settled nbd {'store_mb': 23.6}
+pandas settled sync-qcow2 {'store_mb': 23.8}
+pandas settled sync-raw {'store_mb': 22.7}
+sqlite77 capture first image {'wall': 0.316, 'client_cpu': 0.205, 'server_cpu': 0.52, 'wire_mb': 42.97, 'server_write_mb': 43.04, 'changed_mb': 268.44}
+sqlite77 capture first nbd {'wall': 0.39, 'client_cpu': 0.324, 'server_cpu': 0.61, 'wire_mb': 42.97, 'server_write_mb': 43.04}
+sqlite77 capture first sync-qcow2 {'wall': 0.84, 'client_cpu': 0.538, 'server_cpu': 0.82, 'wire_mb': 43.46, 'server_write_mb': 43.42}
+sqlite77 capture first sync-raw {'wall': 3.595, 'client_cpu': 1.454, 'server_cpu': 2.86, 'wire_mb': 43.85, 'server_write_mb': 43.7}
+sqlite77 capture later image {'wall': 0.497, 'client_cpu': 0.481, 'server_cpu': 0.56, 'wire_mb': 35.51, 'server_write_mb': 37.15, 'changed_mb': 131.6}
+sqlite77 capture later nbd {'wall': 1.143, 'client_cpu': 0.87, 'server_cpu': 1.56, 'wire_mb': 133.78, 'server_write_mb': 56.87}
+sqlite77 capture later sync-qcow2 {'wall': 2.803, 'client_cpu': 2.011, 'server_cpu': 2.54, 'wire_mb': 131.73, 'server_write_mb': 131.29}
+sqlite77 capture later sync-raw {'wall': 10.619, 'client_cpu': 4.539, 'server_cpu': 8.42, 'wire_mb': 132.94, 'server_write_mb': 132.49}
+sqlite77 restore image {'wall': 0.163, 'client_cpu': 0.097, 'server_cpu': 0.29, 'wire_mb': 45.29, 'server_write_mb': 0.0}
+sqlite77 restore nbd {'wall': 0.155, 'client_cpu': 0.18, 'server_cpu': 0.27, 'wire_mb': 45.37, 'server_write_mb': 0.0}
+sqlite77 restore sync-qcow2 {'wall': 0.67, 'client_cpu': 0.446, 'server_cpu': 0.87, 'wire_mb': 176.23, 'server_write_mb': 0.0}
+sqlite77 restore sync-raw {'wall': 0.433, 'client_cpu': 0.347, 'server_cpu': 1.05, 'wire_mb': 268.9, 'server_write_mb': 0.0}
+sqlite77 restore-delta image {'file_mb': 12.23, 'wall': 1.011, 'client_cpu': 0.993, 'server_cpu': 1.01, 'wire_mb': 60.11, 'server_write_mb': 0.0}
+sqlite77 restore-delta-trusted image {'file_mb': 12.23, 'wall': 0.88, 'client_cpu': 0.844, 'server_cpu': 0.72, 'wire_mb': 15.6, 'server_write_mb': 0.0}
+sqlite77 server image {'rss_mb': 143.0, 'store_mb': 80.1}
+sqlite77 server nbd {'rss_mb': 159.0, 'store_mb': 99.7}
+sqlite77 server sync-qcow2 {'rss_mb': 45.0, 'store_mb': 174.6}
+sqlite77 server sync-raw {'rss_mb': 46.0, 'store_mb': 176.0}
+sqlite77 settled image {'store_mb': 36.2}
+sqlite77 settled nbd {'store_mb': 46.1}
+sqlite77 settled sync-qcow2 {'store_mb': 63.9}
+sqlite77 settled sync-raw {'store_mb': 61.1}

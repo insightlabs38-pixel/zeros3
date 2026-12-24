@@ -1,0 +1,48 @@
+# Tests of DF176. Engine blob aa95f9e3faf38c7780d4f4dbf8af8976abc1b418, zeros3_df176_test.go 0f188c5f7c381fd9673c739f437ca1d60fb4fc64
+
+## Own tests on that engine, both storage modes (seconds; for the cost file)
+normal
+--- PASS: TestDF176Zlib (0.91s)
+--- PASS: TestDF176Notes (0.07s)
+--- PASS: TestDF176Changes (0.14s)
+--- PASS: TestDF176QemuImages (1.14s)
+--- PASS: TestDF176Histories (4.32s)
+--- PASS: TestDF176Grown (0.21s)
+--- PASS: TestDF176Interrupted (1.41s)
+--- PASS: TestDF176Refusals (0.06s)
+--- PASS: TestDF176Clone (0.38s)
+--- PASS: TestDF176API (0.03s)
+retire-all
+--- PASS: TestDF176Zlib (0.84s)
+--- PASS: TestDF176Notes (0.05s)
+--- PASS: TestDF176Changes (0.14s)
+--- PASS: TestDF176QemuImages (1.02s)
+--- PASS: TestDF176Histories (4.55s)
+--- PASS: TestDF176Grown (0.24s)
+--- PASS: TestDF176Interrupted (1.49s)
+--- PASS: TestDF176Refusals (0.07s)
+--- PASS: TestDF176Clone (0.37s)
+--- PASS: TestDF176API (0.04s)
+
+## Named neighbours: volumes, sessions, NBD, bundles, archives, transfers, inflate
+^(TestDF140(VolumeDifferential|VolumeLifetimeRules|VolumeCrashCuts|DamageFailsClosed|FeatureFence|ImportExport|VolumeBundle|GraphFollowsVolumes|ReclaimIsExact|OnlineMaintenance|ManagedBackupCarriesVolumes|CLI)|TestDF148(ExtentsDifferential|ReadsFirstFormat|GraphAndDamage|ImportObject|Compact)|TestDF149(SessionDifferential|ConcurrentSession|CrashCuts|TailRules|GenerationsAndMaintenance|FailedSession|API|HandleLifecycle|CLI)|TestDF156RestoreFromDomainsAlone|TestDF158(Archive|Online|Rows)|TestDF160(Requests|Sharing|CrashRecovery|Remote|RemoteLostAnswer)|TestDF163(GroupLifecycle|Transfer|TransferRefusals)|TestDF19InflateMatchesFlate|TestDF19InflateCorruptAgrees|TestDF74InflateAgrees|TestDF74InflateConcurrent)$
+normal: 42 of 42 pass, 0 skip (beside other jobs), on the engine of commit 04992362 with the extents change; later changes are in section 16zg only.
+TestDF140VolumeDifferential (8.73s) TestDF140VolumeLifetimeRules (0.04s) TestDF140VolumeCrashCuts (0.62s) TestDF140DamageFailsClosed (1.60s) TestDF140FeatureFence (0.02s) TestDF140ImportExport (0.54s) TestDF140VolumeBundle (1.86s) TestDF140GraphFollowsVolumes (0.71s) TestDF140ReclaimIsExact (0.09s) TestDF140OnlineMaintenance (9.29s) TestDF140ManagedBackupCarriesVolumes (1.33s) TestDF140CLI (58.12s) TestDF148ExtentsDifferential (12.37s) TestDF148ReadsFirstFormat (1.63s) TestDF148GraphAndDamage (1.33s) TestDF148ImportObject (0.71s) TestDF148Compact (0.84s) TestDF149SessionDifferential (2.82s) TestDF149ConcurrentSession (2.19s) TestDF149CrashCuts (0.00s) TestDF149TailRules (0.06s) TestDF149GenerationsAndMaintenance (0.32s) TestDF149FailedSession (0.02s) TestDF149API (0.57s) TestDF149HandleLifecycle (2.65s) TestDF149CLI (2.22s) TestDF156RestoreFromDomainsAlone (2.77s) TestDF158Archive (18.83s) TestDF158Online (51.38s) TestDF158Rows (0.04s) TestDF160Requests (0.24s) TestDF160Sharing (0.04s) TestDF160CrashRecovery (0.03s) TestDF160Remote (0.14s) TestDF160RemoteLostAnswer (0.02s) TestDF163GroupLifecycle (0.46s) TestDF163Transfer (3.82s) TestDF163TransferRefusals (0.30s) TestDF19InflateMatchesFlate (0.69s) TestDF19InflateCorruptAgrees (1.87s) TestDF74InflateAgrees (5.31s) TestDF74InflateConcurrent (0.13s) 
+retire-all: TestDF148ImportObject TestDF163GroupLifecycle TestDF163Transfer TestDF158Archive TestDF149GenerationsAndMaintenance TestDF140ManagedBackupCarriesVolumes pass, 37 s.
+Why these: the root format, the writer, the session's locking, the feature lists and the end of inflate changed; bundles, archives and transfers carry roots.
+
+## Race detector
+TestDF176Clone Interrupted QemuImages API Notes, TestDF149ConcurrentSession: pass, on the engine of the neighbours.
+
+## Random seeds
+Changes and Histories: 60 seeds; Changes, Histories and Clone: 25 more, after clones were added; Changes, Histories (with deltas), Grown and
+Clone: 12 more on the final engine: all pass, against a store and a server.
+
+## Fuzzing
+FuzzDF176Image, 70 s, 3 workers, -fuzzminimizetime 20x: 26 272 executions, 149 new inputs, no failure. (With the default minimization the images of 150 KB are minimized for a minute each and hardly anything is executed.)
+
+## By hand
+- The pin's volume is read and written by the new engine; without a note the pin reads it afterwards (root version 2). With one the pin refuses: "the store requires the "volnotes" feature".
+- qemu-img check and compare accept whole and delta qcow2 files made here; states of images with five snapshots made by qemu-io equal the raw files they were made from; originals equal by cmp.
+
+Not run, by assignment: scripts/validate.sh fast and authority, or any blanket suite. TestDF45ProducerIdentity and the source map are stale until DF179 regenerates them.

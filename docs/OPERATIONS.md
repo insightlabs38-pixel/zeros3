@@ -1355,6 +1355,40 @@ zeros3 volume compact -store ./data -min-live 50 UUID    # drop extents that are
 - With `tier policy` sending current data to a remote tier, map nodes are
   offloaded like other chunks, and each read of a cold node is a remote read.
 
+### Disk images (qcow2, raw)
+
+`zeros3 image` captures disk images state by state, on an offline store (`-store`) or through its server (`-endpoint`). It needs no qemu.
+
+```bash
+zeros3 image states -chain vm.qcow2                       # what there is: snapshots by time, then the active state
+zeros3 image capture -store ./data -chain vm.qcow2        # one generation per state; prints the volume's UUID
+zeros3 image capture -store ./data -volume UUID -chain -consistency filesystem -declared-by fsfreeze vm-monday.qcow2
+zeros3 image history -store ./data UUID                   # generations with their notes
+zeros3 image restore -store ./data -state before-upgrade -out disk.raw UUID
+zeros3 image restore -store ./data -format qcow2 -gen 7 -base 6 -backing disk6.qcow2 -out delta.qcow2 UUID
+zeros3 image capture -store ./data -volume UUID -original vm.qcow2 && zeros3 image restore -store ./data -original -out vm.qcow2.copy UUID
+```
+
+- **What is read again.** A capture starts from the newest generation whose state the image still has, and reads what the
+  image's tables cannot prove unchanged. That works for internal snapshots, and for backing files that were not touched since.
+  The *active* state of a file that is still written is no such base: take a snapshot, or put an overlay on top, and capture that.
+- **What is trusted.** That the image was written by programs that keep the format's rules, and that a file with the
+  same size, time and tables is the same file. `-verify` and `image verify UUID FILE` compare every byte.
+- **Consistency is declared, never derived.** `-consistency [SNAPSHOT=]crash|filesystem|application` records what the one who froze the
+  guest knows; without it the note says `unspecified`. A snapshot of a running guest is at best crash-consistent. The memory state of a
+  snapshot is reported in the note and not captured; only `-original` has it.
+- **Images in use** are refused: qemu's own locks are respected and held, and a file that changes while it is read ends
+  the capture. With overlays, capture the layer below the one in use.
+- **`-original`** keeps the file itself, byte for byte, in a volume of its own that survives without the states. Beside the states it costs
+  little if its clusters are plain or compressed by qemu's zlib. Other compressors (zlib-ng, zstd) are kept as they are, which costs their full size.
+  A capture and a restore then compress every such cluster again, about 30 MB of content per second and core.
+- **A capture that failed** leaves what it had published. Through a server the head may then be a generation without a note:
+  that is no state, `restore` does not take it, and the next capture completes it.
+- **A delta** (`-base`) contains only what changed and is a qcow2 file over `-backing`, which is compared with
+  the base generation first unless `-trust-backing` is given. A wrong backing file makes a corrupt disk.
+- **Not supported:** encryption, external data files, extended L2 entries, VHD, VHDX, VMDK, and images on devices. Backing files are followed only
+  with `-chain`: an image from somebody else can name any file of this machine.
+
 ### Volumes as disks (NBD)
 
 A server can offer its volumes to any client of the Network Block Device protocol: qemu,

@@ -1,0 +1,24 @@
+# code/defects.py: one planted defect at a time, TestDF176* and the fuzz seeds
+ 0 caught  a changed file keeps its identity: zeros3_df176_test.go:1016: an image that changed while it was read: <nil>
+ 1 caught  what others wrote is not found: zeros3_df176_test.go:773: clusters of 512, round 3: generation 6 is not disk:s2
+ 2 caught  what others wrote is taken for unchanged: zeros3_df176_test.go:773: clusters of 512, round 8: generation 18 is not over:s3
+ 3 caught  a snapshot's clusters are compared by L1 only: zeros3_df176_test.go:399: image: content differs: over.qcow2 and generation 5, within 8192 bytes at 0
+ 4 caught  an overlay's zeros are left out: zeros3_df176_test.go:399: image: content differs: three and generation 4, within 8192 bytes at 8192
+ 5 caught  a larger state is not cleared at its end: zeros3_df176_test.go:842: image: content differs: s2 and generation 4, within 12288 bytes at 122880
+ 6 caught  a grown state is not compared with its own size: zeros3_df176_test.go:842: image: content differs: s2 and generation 4, within 12288 bytes at 122880
+ 7 caught  content of zeros is cloned as a hole: zeros3_df176_test.go:798: image: damaged or not supported: disk.qcow2: 1 clusters are missing
+ 8 caught  one position too far back: zeros3_df176_test.go:145: kind 0, 65536 bytes, seed 1: ok true, 23252 bytes 92beacf6d4eab185; zlib makes 23252, 1085f0d888e54be7
+ 9 caught  a block that left the window is stored: zeros3_df176_test.go:145: kind 1, 65536 bytes, seed 1: ok true, 65546 bytes de4dc0849a539da1; zlib makes 65621, cc07bb965adb5410
+10 caught  a changed image is published: zeros3_df176_test.go:1016: an image that changed while it was read: <nil>
+11 caught  locks are not asked: zeros3_df176_test.go:1016: an image that a guest may write: <nil>
+12 caught  size changes are not reported: zeros3_df176_test.go:326: 18 to 11: [802816, 877460) differs and is not named
+13 caught  runs are compared by number: zeros3_df176_test.go:327: 18 to 11: [0, 552960) differs and is not named
+14 caught  a clone is not registered for collections: zeros3_df176_test.go:1213: a cloned chunk of blocks [0, 16) is not registered
+15 caught  edits do not wait for a clone: zeros3_df176_test.go:1249: a partial write beside a clone kept old bytes
+16 caught  a note is inherited: zeros3_df176_test.go:214: notes "{\"a\":1}" "{\"a\":2}" "{\"a\":2}"
+17 caught  the feature of notes is not raised: zeros3_df176_test.go:214: notes "{\"a\":1}" "{\"a\":2}" ""
+18 caught  a delta overlay does not hide holes: zeros3_df176_test.go:828: generation 8 as changes over 7 differs
+19 caught  the backing file of a delta is not compared: zeros3_df176_test.go:457: an overlay over the wrong state: <nil>
+20 caught  a backing file is followed unasked: zeros3_df176_test.go:396: a backing file was followed without being asked to: <nil>
+# In the first round 5 (a state that grows past an older one), 14 (a clone not registered) and 18 (a hole over data in a delta) were missed; TestDF176Grown,
+# the check in TestDF176Clone and the deltas in TestDF176Histories were added for them. A planting whose engine did not compile was replaced or corrected (6, 11) and is not counted as caught.

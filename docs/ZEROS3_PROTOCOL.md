@@ -976,10 +976,14 @@ volumes as NBD disks beside this API ([OPERATIONS.md](./OPERATIONS.md#volumes-as
 | `GET status?handle=` | size, block, `sequence`, `durable_sequence`; keeps the handle |
 | `GET read?offset=&length=` with `handle=`, or `volume=[&generation=]` | the raw bytes |
 | `GET extents?offset=&length=` with the same | up to 1024 allocated ranges, and `next_offset` to go on from |
+| `GET changes?volume=&from=[&generation=][&offset=]` | up to 1024 ranges that `generation` (0: the head) maps otherwise than `from`, and `next_offset` (0: no more). What is not named is equal; what is named may be |
 | `PUT write?handle=&offset=[&flush=1]` | the body, at the offset |
+| `PUT write?handle=&vector=1[&flush=1]` | up to `max_write_parts` edits in one body, big-endian: u32 parts, per part u64 offset and u32 length, then their bytes. Each part is an edit of its own; the reply names the last |
+| `POST clone?handle=` `{"volume", "generation", "parts": [{"from", "offset", "length"}]}` | maps ranges of a generation of any volume with the same block size, whole blocks only, without reading or storing content; durable when answered |
 | `POST zero` or `POST discard` `?handle=&offset=&length=[&flush=1]` | reads as zeros; `discard` frees whole blocks |
 | `POST resize?handle=&size=[&flush=1]` | what a shrink cuts off is gone; growing again reads zeros |
 | `POST flush?handle=`, `POST publish?handle=`, `POST close?handle=` | below |
+| `POST publish?handle=&note=1`, or with `volume=` | the body, a JSON object of at most `max_note_bytes`, becomes the generation's `note` and part of its commitment; always makes a generation. The next one does not inherit it |
 | `POST publish?volume=` | publishes the state of whoever writes the volume; `NoSuchHandle` when nobody does |
 | `POST fork` `{"volume", "generation"}` | a new volume that shares every block |
 | `POST retain` `{"volume", "keep"}`, `DELETE delete?volume=[&generation=]` | old generations, or the volume |
