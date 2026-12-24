@@ -1,0 +1,11 @@
+engine 457da27da020df008b8ee1ecb9df456a4daa9fdc, tests d859982009995d5efff545bdb13fb2db2856ce95, Go 1.27.5, 4 vCPU; libnbd 1.20.0
+oracle.py ZEROS3 DIR SEED 45 [remote], three at once
+exact in-process seed=12 {'ops': 19055, 'kills': 20, 'stops': 35, 'drops': 58, 'snaps': 85, 'maps': 164, 'rolled_back': 30947}
+exact in-process seed=11 {'ops': 18618, 'kills': 33, 'stops': 27, 'drops': 53, 'snaps': 94, 'maps': 135, 'rolled_back': 35472}
+exact remote seed=13 {'ops': 9020, 'kills': 13, 'stops': 13, 'drops': 31, 'snaps': 52, 'maps': 79, 'rolled_back': 32952}
+On the engine of 3edc9b0e (before the reads that skip a goroutine), 25 s each:
+exact in-process seed=2 {'ops': 10933, 'kills': 12, 'stops': 15, 'drops': 34, 'snaps': 54, 'maps': 100, 'rolled_back': 11616}
+exact in-process seed=1 {'ops': 10659, 'kills': 13, 'stops': 14, 'drops': 31, 'snaps': 56, 'maps': 88, 'rolled_back': 5975}
+exact remote seed=4 {'ops': 5964, 'kills': 10, 'stops': 6, 'drops': 19, 'snaps': 30, 'maps': 55, 'rolled_back': 8939}
+exact in-process seed=3 {'ops': 10134, 'kills': 14, 'stops': 16, 'drops': 28, 'snaps': 64, 'maps': 91, 'rolled_back': 8378}
+rolled_back: sectors that a kill returned to an earlier acknowledged state that no flush had covered, as a volatile cache allows.

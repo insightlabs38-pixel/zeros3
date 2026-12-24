@@ -1,0 +1,12 @@
+exact: nbdcopy in, head out
+exact: qemu-img convert over it
+exact: qemu-io edits
+exact: generation 36, published in use
+Images are identical.
+flushed before SIGKILL: there
+exact: after SIGKILL
+exact: nbdcopy through zeros3 nbd
+e2fsck: clean
+exact: native export
+verify -deep: ok
+real	0m16.219s
