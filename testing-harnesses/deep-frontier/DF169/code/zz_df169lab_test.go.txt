@@ -1,0 +1,215 @@
+//go:build df169lab
+
+package main
+
+// DF169 lab: what a store of many distinct contents costs to open, hold and ask.
+// Copy to the root of a tree as zz_df169lab_test.go; build with -tags df169lab -c. LAB_DIR names the store.
+//   DF169Fill: LAB_N objects of LAB_SIZE bytes, all different, through PutObject.
+//   DF169Open: opens the store as an owner (or LAB_RO=1), prints time, CPU, reads, heap, RSS, lookups.
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"math/rand/v2"
+	"os"
+	"runtime"
+	"runtime/debug"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func l169Env(k string, d int) int {
+	if n, err := strconv.Atoi(os.Getenv(k)); err == nil {
+		return n
+	}
+	return d
+}
+
+func l169CPU() time.Duration {
+	var u syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &u)
+	return time.Duration(u.Utime.Nano() + u.Stime.Nano())
+}
+
+func l169Proc(file, key string) (n int64) {
+	b, _ := os.ReadFile("/proc/self/" + file)
+	for _, l := range strings.Split(string(b), "\n") {
+		if f := strings.Fields(l); len(f) >= 2 && f[0] == key {
+			n, _ = strconv.ParseInt(f[1], 10, 64)
+		}
+	}
+	return n
+}
+
+func l169Body(dst []byte, i, size int) []byte {
+	var seed [32]byte
+	binary.LittleEndian.PutUint64(seed[:], uint64(i))
+	copy(seed[8:], "df169")
+	c := rand.NewChaCha8(seed)
+	dst = dst[:size]
+	c.Read(dst)
+	return dst
+}
+
+func TestDF169Fill(t *testing.T) {
+	n, size := l169Env("LAB_N", 100000), l169Env("LAB_SIZE", 512)
+	s, err := OpenStore(os.Getenv("LAB_DIR"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CreateBucket("b"); err != nil {
+		t.Fatal(err)
+	}
+	t0 := time.Now()
+	var wg sync.WaitGroup
+	const workers = 64
+	for w := range workers {
+		wg.Go(func() {
+			buf := make([]byte, size)
+			for i := w; i < n; i += workers {
+				if _, err := s.PutObject("b", fmt.Sprintf("dir-%03d/obj-%08d", i%997, i), l169Body(buf, i, size), "application/octet-stream", nil); err != nil {
+					t.Error(err)
+					return
+				}
+			}
+		})
+	}
+	wg.Wait()
+	d := time.Since(t0)
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	fmt.Printf("fill n=%d s=%.1f close_s=%.1f\n", n, d.Seconds(), time.Since(t0).Seconds()-d.Seconds())
+}
+
+func TestDF169Open(t *testing.T) {
+	n, size := l169Env("LAB_N", 100000), l169Env("LAB_SIZE", 512)
+	runtime.GC()
+	r0 := l169Proc("io", "rchar:")
+	c0, t0 := l169CPU(), time.Now()
+	if p := os.Getenv("LAB_CPUPROF"); p != "" {
+		f, _ := os.Create(p)
+		pprof.StartCPUProfile(f)
+	}
+	s, err := openStoreWith(os.Getenv("LAB_DIR"), l169Env("LAB_RO", 0) == 0, true, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wall, cpu := time.Since(t0), l169CPU()-c0
+	pprof.StopCPUProfile()
+	read, hwm := l169Proc("io", "rchar:")-r0, l169Proc("status", "VmHWM:")
+	s.locMergeWait()
+	debug.FreeOSMemory()
+	var m runtime.MemStats
+	runtime.ReadMemStats(&m)
+	st := s.LocatorStats()
+	fmt.Printf("open n=%d ms=%.1f cpu_ms=%.1f read_kb=%d hwm_mb=%.1f heap_mb=%.1f rss_mb=%.1f levels=%d runs=%d resident=%d run_rows=%d packs=%d\n", n, wall.Seconds()*1e3, cpu.Seconds()*1e3,
+		read>>10, float64(hwm)/1024, float64(m.HeapAlloc)/1e6, float64(l169Proc("status", "VmRSS:"))/1024, st.Levels, st.Runs, st.ResidentRecords, st.RunRows, len(s.packSnap().packs))
+	if p := os.Getenv("LAB_HEAPPROF"); p != "" {
+		f, _ := os.Create(p)
+		pprof.WriteHeapProfile(f)
+		f.Close()
+	}
+	// lookups: contents that are there, and contents that are not
+	q := l169Env("LAB_Q", 1<<18)
+	keys := make([][32]byte, q)
+	buf := make([]byte, size)
+	r := rand.New(rand.NewPCG(1, 2))
+	for i := range keys {
+		keys[i] = sha256.Sum256(l169Body(buf, r.IntN(n), size))
+	}
+	if p := os.Getenv("LAB_LOOKPROF"); p != "" {
+		f, _ := os.Create(p)
+		pprof.StartCPUProfile(f)
+		defer pprof.StopCPUProfile()
+	}
+	for _, hit := range []bool{true, false}[:l169Env("LAB_KINDS", 2)] {
+		if !hit {
+			for i := range keys {
+				keys[i] = sha256.Sum256(keys[i][:])
+			}
+		}
+		snap, found := s.packSnap(), 0
+		t1 := time.Now()
+		for i := range keys {
+			if snap.best(&keys[i]) != nil {
+				found++
+			}
+		}
+		one := time.Since(t1)
+		out := make([]*locRec, 64)
+		t1 = time.Now()
+		for i := 0; i < q; i += 64 {
+			snap.bestMany(keys[i:i+64], out)
+		}
+		fmt.Printf("lookup n=%d hit=%v found=%d best_ns=%.0f many_ns=%.0f\n", n, hit, found, float64(one.Nanoseconds())/float64(q), float64(time.Since(t1).Nanoseconds())/float64(q))
+	}
+	s.Close()
+}
+
+// TestDF169Look times lookups alone: LAB_ROUNDS rounds, medians; keys at random
+// or in the order the objects were written (as a listing or a large read asks),
+// warm, or cold (LAB_COLD=1: page cache dropped, LAB_Q small).
+func TestDF169Look(t *testing.T) {
+	n, size, rounds, q := l169Env("LAB_N", 100000), l169Env("LAB_SIZE", 256), l169Env("LAB_ROUNDS", 9), l169Env("LAB_Q", 1<<16)
+	cold := l169Env("LAB_COLD", 0) == 1
+	s, err := openStoreWith(os.Getenv("LAB_DIR"), true, true, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	s.locMergeWait()
+	snap := s.packSnap()
+	buf := make([]byte, size)
+	r := rand.New(rand.NewPCG(7, uint64(l169Env("LAB_SEED", 1))))
+	for _, kind := range []string{"random", "inorder", "absent"} {
+		var one, many []float64
+		var rd int64
+		for round := range rounds {
+			keys := make([][32]byte, q)
+			at := r.IntN(n - q)
+			for i := range keys {
+				j := at + i
+				if kind != "inorder" {
+					j = r.IntN(n)
+				}
+				keys[i] = sha256.Sum256(l169Body(buf, j, size))
+				if kind == "absent" {
+					keys[i][31] ^= 1
+					keys[i] = sha256.Sum256(keys[i][:])
+				}
+			}
+			if cold {
+				if err := os.WriteFile("/proc/sys/vm/drop_caches", []byte("3"), 0); err != nil {
+					t.Fatal(err)
+				}
+			}
+			r0, t0 := l169Proc("io", "read_bytes:"), time.Now()
+			out := make([]*locRec, 64)
+			if round%2 == 0 {
+				for i := range keys {
+					if (snap.best(&keys[i]) != nil) != (kind != "absent") {
+						t.Fatal("wrong answer")
+					}
+				}
+				one = append(one, float64(time.Since(t0).Nanoseconds())/float64(q))
+			} else {
+				for i := 0; i < q; i += 64 {
+					snap.bestMany(keys[i:i+64], out)
+				}
+				many = append(many, float64(time.Since(t0).Nanoseconds())/float64(q))
+			}
+			rd += l169Proc("io", "read_bytes:") - r0
+		}
+		slices.Sort(one)
+		slices.Sort(many)
+		fmt.Printf("look %s cold=%v best_ns=%.0f many_ns=%.0f read_b=%.0f\n", kind, cold, one[len(one)/2], many[len(many)/2], float64(rd)/float64(q*rounds))
+	}
+}

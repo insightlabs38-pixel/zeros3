@@ -5223,18 +5223,9 @@ func mergeLocIndex(a, b *locIndex, onClash func(prim, rep *locRec)) *locIndex {
 	return mergeLevels([]*locIndex{a, b}, nil, false, onClash)
 }
 
+// find is the level's primary record of sum. A run level is asked through
+// packState.runFind, which knows the retired packs.
 func (ix *locIndex) find(sum *[32]byte) *locRec {
-	if ix.run != nil {
-		var buf [4]locRec
-		rows, fb := ix.run.rows(sum, buf[:0])
-		if fb != nil {
-			return fb.find(sum)
-		}
-		if len(rows) == 0 {
-			return nil
-		}
-		return &rows[0]
-	}
 	if ix.disk != nil {
 		return ix.findTag(sum)
 	}
@@ -5258,16 +5249,6 @@ func (ix *locIndex) find(sum *[32]byte) *locRec {
 }
 
 func (ix *locIndex) dupsOf(sum *[32]byte) []locRec {
-	if ix.run != nil {
-		rows, fb := ix.run.rows(sum, nil)
-		if fb != nil {
-			return fb.dupsOf(sum)
-		}
-		if len(rows) < 2 {
-			return nil
-		}
-		return rows[1:]
-	}
 	if ix.disk != nil {
 		if fallback := ix.disk.fallback.Load(); fallback != nil {
 			return fallback.dupsOf(sum)
@@ -5811,15 +5792,12 @@ func (st *packState) bestMany(sums [][32]byte, out []*locRec) {
 			if ix.run != nil {
 				ix.run.run.stats.RowBatches.Add(1)
 				var lo, end [locBatch]uint32
-				spans := ix.run.fallback.Load() == nil
-				if spans {
-					ix.run.run.spanN(keys[:m], lo[:m], end[:m])
+				ix.run.run.spanN(keys[:m], lo[:m], end[:m])
+				if ix.run.fallback.Load() == nil {
+					ix.run.touch(lo[:m], end[:m])
 				}
 				for q := range m {
-					if spans && lo[q] == end[q] {
-						continue // no fingerprint matches: certainly absent
-					}
-					if r := st.runFind(ix.run, keys[q]); r != nil {
+					if r := st.runFindIn(ix.run, keys[q], lo[q], end[q]); r != nil {
 						if k := which[q]; best[k] == nil || r.tier() < best[k].tier() {
 							best[k] = r
 						}
@@ -5855,7 +5833,7 @@ func (st *packState) appendLocs(dst []packLoc, sum [32]byte) []packLoc {
 	for _, ix := range st.levels {
 		if ix.run != nil {
 			var buf [4]locRec
-			rows, fb := ix.run.rows(&sum, buf[:0])
+			rows, fb := ix.run.rows(st, &sum, buf[:0])
 			if fb == nil {
 				for i := range rows {
 					if st.recLive(&rows[i]) {
@@ -6274,14 +6252,17 @@ func (s *Store) locMergeOnce() bool {
 // ---- locator runs: the persisted locator partition (section 4c, DF21) -----
 //
 // A store whose resident locator levels outgrow locResidentRecords keeps its
-// oldest records in runs. A run is an immutable file of locator rows (a
-// locRec and its CRC32C) in digest order, then one 16-bit fingerprint per row,
-// a bucket table and a pack table. Only the fingerprints, the bucket table and
-// the pack descriptors stay resident: about 2.3 bytes per row. A lookup that
-// matches a fingerprint reads that row, checks its CRC, its position and its
-// pack, and compares all 32 digest bytes, so a fingerprint costs a read at
-// most and never decides an answer. A digest whose fingerprint matches no row
-// of its bucket is certainly absent from the run.
+// oldest records in runs. A run is an immutable file: one 8-byte reference per
+// record in digest order, then one 16-bit fingerprint per reference, a bucket
+// table and a pack table. A reference (DF169) names an entry of a pack's own
+// index, which holds the digest and the location, so a run repeats neither; it
+// adds 16 further digest bits and a 16-bit check of the entry's location
+// fields. Only the fingerprints, the bucket table and the pack descriptors
+// stay resident: about 2.3 bytes per row. A lookup that matches a fingerprint
+// reads the entry the reference names, checks its position, its location check
+// and its pack's bounds, and compares all 32 digest bytes, so a fingerprint
+// costs a read at most and never decides an answer. A digest whose fingerprint
+// matches no row of its bucket is certainly absent from the run.
 //
 // Runs are derived state; pack indexes stay the only authority. A run names
 // each pack it covers by tier, id, size, index CRC and record count, and the
@@ -6289,26 +6270,30 @@ func (s *Store) locMergeOnce() bool {
 // open or reload binds each run's packs to the sealed packs on disk: a pack
 // that is missing, different, or not fully accounted for by the runs is
 // dropped from their bindings and indexed from its own pack index instead; a
-// run that fails to open is ignored; a row that fails a check makes its run
-// answer from a level rebuilt from its packs' indexes. A run can therefore
-// never authorize a deduplication or name a location the pack indexes would
-// not, and losing every run costs only a rebuild.
+// run that fails to open, one of an older format included, is ignored and
+// derived again; a row that fails a check makes its run answer from a level
+// rebuilt from its packs' indexes, entry by entry where an index is damaged. A
+// run can therefore never authorize a deduplication or name a location the
+// pack indexes would not, and losing every run costs only a rebuild.
 //
 // Runs are the oldest levels of a packState (a prefix of levels; a DF14
 // generation level, when loaded, precedes them). The background merger
 // spills the oldest resident level into a run while the resident levels hold
 // more than locResidentRecords, merges runs size-tiered, locRunFanIn of a size
 // class at a time, and rewrites a run alone once a quarter of its rows belong
-// to retired or dropped packs. A merge streams its inputs, so its memory is
-// the output's fingerprints. A superseded run file is unlinked once the
+// to retired or dropped packs. A merge orders rows by the digest bits the runs
+// hold and reads pack indexes only for rows those bits cannot tell apart
+// (copies of one chunk, nearly always), so it streams its inputs and its memory
+// is the output's fingerprints. A superseded run file is unlinked once the
 // manifest no longer names it; a snapshot still holding it reads through its
 // mapping and open descriptor, released when the last snapshot naming the
-// run is collected.
+// run is collected. Rows of a retired pack are passed over without a look at
+// its index, whose file may be gone.
 
 const (
-	locRunMagic        = "ZSLRUN01"
+	locRunMagic        = "ZSLRUN02"
 	locRunHeader       = 64
-	locRunRow          = 56 // a 52-byte locRec and its CRC32C
+	locRunRow          = 8 // ordinal (4), digest bits after the fingerprint (2), location check (2)
 	locRunPackEntry    = 96
 	locRunDirName      = "locator"
 	locRunManifestName = "runs.json"
@@ -6328,6 +6313,10 @@ var locResidentRecords = func() int {
 	return 1 << 20
 }()
 
+// locBuildRecords bounds the batch an open derives a run from, which is held
+// in memory, when it finds many packs without one.
+const locBuildRecords = 1 << 20
+
 // locRunBucketBits gives about eight rows per bucket.
 func locRunBucketBits(count int) uint { return uint(min(bits.Len(uint(count/8)), 28)) }
 
@@ -6341,23 +6330,15 @@ func locRunSplit(sum *[32]byte, nb uint) (uint32, uint16) {
 	return uint32(x >> (64 - nb)), uint16(x << nb >> 48)
 }
 
-func putLocRunRow(dst []byte, r *locRec) {
-	copy(dst[:32], r.sum[:])
-	binary.LittleEndian.PutUint32(dst[32:], r.pack)
-	binary.LittleEndian.PutUint32(dst[36:], r.stored)
-	binary.LittleEndian.PutUint32(dst[40:], r.lc)
-	binary.LittleEndian.PutUint32(dst[44:], r.offLo)
-	binary.LittleEndian.PutUint32(dst[48:], r.offHi)
-	binary.LittleEndian.PutUint32(dst[52:], crc32.Checksum(dst[:52], castagnoliTable))
+// locRunCheck is a row's check of the location fields of the pack index entry
+// it names (all but the digest, which every use of the entry proves itself).
+func locRunCheck(entry []byte) uint16 {
+	c := crc32.Checksum(entry[32:packIndexEntrySize], castagnoliTable)
+	return uint16(c ^ c>>16)
 }
 
-func getLocRunRow(src []byte, r *locRec) error {
-	if crc32.Checksum(src[:52], castagnoliTable) != binary.LittleEndian.Uint32(src[52:]) {
-		return errors.New("locator run: row checksum mismatch")
-	}
-	decodeLocatorRecord(src, r)
-	return nil
-}
+// locKeyMask keeps the leading n bits of a digest key.
+func locKeyMask(n uint) uint64 { return ^uint64(0) << (64 - min(n, 64)) }
 
 // locRunPack is one pack a run covers: its descriptor (path unset on disk),
 // the index CRC its footer declares, and how many of its indexed records the
@@ -6439,6 +6420,12 @@ type locRun struct {
 	bytes    int64 // file size
 	stats    *locRunStats
 	rows     []byte // the row section, mapped; nil to read through f
+	// base[k] is the ordinal of the first index entry of packs[k]; known is how
+	// many leading digest bits a row's position, fingerprint and extra bits give.
+	base    []uint32
+	known   uint
+	rowsCRC uint32
+	proven  atomic.Bool // the row section matched rowsCRC in this process
 }
 
 // mapRows maps r's row section. The page cache serves the rows: a positive
@@ -6459,23 +6446,23 @@ func (r *locRun) mapRows() {
 	runtime.AddCleanup(r, func(mem []byte) { syscall.Munmap(mem) }, mem)
 }
 
-// copyRow copies mapped row i into dst. A file cut short under the mapping
-// faults; that is an error (the run then answers from its rebuilt level),
-// not a crash.
-func (r *locRun) copyRow(dst []byte, i uint32) (err error) {
+// copyMapped copies mapped bytes. A file cut short under its mapping faults;
+// that is an error (a run then answers from its rebuilt level), not a crash.
+func copyMapped(dst, src []byte) (err error) {
 	defer debug.SetPanicOnFault(debug.SetPanicOnFault(true))
 	defer func() {
 		if recover() != nil {
-			err = errors.New("locator run: row unreadable")
+			err = errLocMapped
 		}
 	}()
-	copy(dst, r.rows[int(i)*locRunRow:][:locRunRow])
-	runtime.KeepAlive(r) // the mapping lives as long as r
+	copy(dst, src)
 	return nil
 }
 
+var errLocMapped = errors.New("locator run: mapped bytes unreadable")
+
 func (r *locRun) residentBytes() int64 {
-	return int64(len(r.fps))*2 + int64(len(r.tbl))*4 + int64(len(r.packs))*200 // a descriptor, its id string and a binding
+	return int64(len(r.fps))*2 + int64(len(r.tbl))*4 + int64(len(r.packs))*216 // a descriptor, its id string, base, binding and view
 }
 
 // locRunStats are cumulative counters (stats, tests and the DF21 harness).
@@ -6485,64 +6472,86 @@ type locRunStats struct {
 }
 
 // locRunWriter streams rows into a staging file in the run directory. Rows
-// arrive digest-sorted with their pack field in run numbering; nb is fixed
-// from an upper bound of the count, so fingerprints are computed as rows
-// arrive and kept at two bytes each.
+// arrive digest-sorted with their pack in run numbering; nb is fixed from an
+// upper bound of the count, so fingerprints are computed as rows arrive and
+// kept at two bytes each.
 type locRunWriter struct {
 	f        *os.File
 	w        *bufio.Writer
 	nb       uint
+	known    uint // leading digest bits the rows' keys hold
 	count    int
 	distinct int
 	clashed  int // repeats not written for a length clash, still counted by their packs
 	fps      []uint16
 	tbl      []uint32
-	last     locRec
+	last     uint64
+	crc      uint32
 	row      [locRunRow]byte
 	packs    []locRunPack
+	base     []uint32 // of packs, see locRun
 	// hook fires hookLocRunBeforeRename: only on the open path (build). The
 	// background never fires test hooks, so a test that simulates a crash by
 	// panicking at every hook after the crash point is never killed by it.
 	hook bool
 }
 
-func newLocRunWriter(dir string, bound int) (*locRunWriter, error) {
+// newLocRunWriter starts a run of at most bound rows whose keys hold the
+// leading known bits of their digests.
+func newLocRunWriter(dir string, bound int, known uint) (*locRunWriter, error) {
+	nb := locRunBucketBits(bound)
+	if known < nb+16 {
+		return nil, errors.New("locator run: keys too short for the fingerprints")
+	}
 	f, err := os.CreateTemp(dir, ".run-*.tmp")
 	if err != nil {
 		return nil, err
 	}
-	nb := locRunBucketBits(bound)
-	w := &locRunWriter{f: f, w: bufio.NewWriterSize(f, 1<<20), nb: nb, fps: make([]uint16, 0, bound), tbl: make([]uint32, 1<<nb+1)}
+	w := &locRunWriter{f: f, w: bufio.NewWriterSize(f, 256<<10), nb: nb, known: min(known, nb+32), fps: make([]uint16, 0, bound), tbl: make([]uint32, 1<<nb+1)}
 	var hdr [locRunHeader]byte
 	w.w.Write(hdr[:])
 	return w, nil
 }
 
-// add appends one row. Rows must ascend by digest; rows of one digest must be
+// addPack registers the next pack of the run, whose entries take the next
+// ordinals.
+func (w *locRunWriter) addPack(p locRunPack) (uint32, error) {
+	next := uint64(0)
+	if n := len(w.packs); n > 0 {
+		next = uint64(w.base[n-1]) + uint64(w.packs[n-1].info.records)
+	}
+	if next+uint64(p.info.records) > math.MaxUint32 {
+		return 0, errors.New("locator run: too many pack records")
+	}
+	w.packs, w.base = append(w.packs, p), append(w.base, uint32(next))
+	return uint32(len(w.packs) - 1), nil
+}
+
+// add appends the row of entry e of pack k: key holds the digest's leading
+// bits, check is locRunCheck of the entry, and again says that the digest is
+// the previous row's. Keys must not descend; rows of one digest must be
 // distinct copies, in preference order.
-func (w *locRunWriter) add(r *locRec) error {
-	if w.count > 0 {
-		c := bytes.Compare(w.last.sum[:], r.sum[:])
-		if c > 0 || c == 0 && w.last.pack == r.pack && w.last.off() == r.off() {
-			return errors.New("locator run: rows out of order")
-		}
-		if c != 0 {
-			w.distinct++
-		}
-	} else {
-		w.distinct = 1
+func (w *locRunWriter) add(key uint64, k, e uint32, check uint16, again bool) error {
+	key &= locKeyMask(w.known)
+	if w.count > 0 && key < w.last || again && (w.count == 0 || key != w.last) || int64(e) >= int64(w.packs[k].info.records) {
+		return errors.New("locator run: rows out of order")
+	}
+	if !again {
+		w.distinct++
 	}
 	if w.count >= math.MaxUint32-1 {
 		return errors.New("locator run: too many rows")
 	}
-	w.last = *r
-	putLocRunRow(w.row[:], r)
+	w.last = key
+	binary.LittleEndian.PutUint32(w.row[:], w.base[k]+e)
+	binary.LittleEndian.PutUint16(w.row[4:], uint16(key<<(w.nb+16)>>48))
+	binary.LittleEndian.PutUint16(w.row[6:], check)
+	w.crc = crc32.Update(w.crc, castagnoliTable, w.row[:])
 	if _, err := w.w.Write(w.row[:]); err != nil {
 		return err
 	}
-	b, fp := locRunSplit(&r.sum, w.nb)
-	w.fps = append(w.fps, fp)
-	w.tbl[b+1]++
+	w.fps = append(w.fps, uint16(key<<w.nb>>48))
+	w.tbl[key>>1>>(63-w.nb)+1]++
 	w.count++
 	return nil
 }
@@ -6612,6 +6621,8 @@ func (w *locRunWriter) finish(dir, name string, stats *locRunStats) (*locRun, er
 	binary.LittleEndian.PutUint32(hdr[32:], pk.Sum32())
 	binary.LittleEndian.PutUint64(hdr[36:], uint64(w.distinct))
 	binary.LittleEndian.PutUint64(hdr[44:], uint64(w.clashed))
+	binary.LittleEndian.PutUint32(hdr[52:], w.crc)
+	hdr[56] = byte(w.known)
 	binary.LittleEndian.PutUint32(hdr[60:], crc32.Checksum(hdr[:60], castagnoliTable))
 	if _, err := w.f.WriteAt(hdr[:], 0); err != nil {
 		return nil, err
@@ -6634,7 +6645,9 @@ func (w *locRunWriter) finish(dir, name string, stats *locRunStats) (*locRun, er
 		return nil, err
 	}
 	// The staging descriptor serves the lookups: it is the renamed file.
-	r := &locRun{name: name, f: w.f, count: w.count, distinct: w.distinct, nb: w.nb, tbl: w.tbl, fps: slices.Clip(w.fps), packs: w.packs, bytes: size, stats: stats}
+	r := &locRun{name: name, f: w.f, count: w.count, distinct: w.distinct, nb: w.nb, tbl: w.tbl, fps: slices.Clip(w.fps), packs: w.packs, bytes: size, stats: stats,
+		base: w.base, known: w.known, rowsCRC: w.crc}
+	r.proven.Store(true)
 	r.mapRows()
 	w.f = nil
 	stats.RowsWritten.Add(int64(r.count))
@@ -6665,7 +6678,10 @@ func openLocRun(dir, name string, stats *locRunStats) (*locRun, error) {
 	if _, err := f.ReadAt(hdr[:], 0); err != nil {
 		return fail(err)
 	}
-	if string(hdr[:8]) != locRunMagic || crc32.Checksum(hdr[:60], castagnoliTable) != binary.LittleEndian.Uint32(hdr[60:]) || !allZero(hdr[52:60]) {
+	if string(hdr[:7]) == locRunMagic[:7] && hdr[7] != locRunMagic[7] {
+		return fail(errors.New("written by another version; it is derived again"))
+	}
+	if string(hdr[:8]) != locRunMagic || crc32.Checksum(hdr[:60], castagnoliTable) != binary.LittleEndian.Uint32(hdr[60:]) || !allZero(hdr[57:60]) {
 		return fail(errors.New("bad header"))
 	}
 	count := binary.LittleEndian.Uint64(hdr[8:])
@@ -6673,11 +6689,15 @@ func openLocRun(dir, name string, stats *locRunStats) (*locRun, error) {
 	nb := uint(binary.LittleEndian.Uint32(hdr[24:]))
 	distinct := binary.LittleEndian.Uint64(hdr[36:])
 	clashed := binary.LittleEndian.Uint64(hdr[44:])
+	known := uint(hdr[56])
+	if known < nb+16 || known > nb+32 {
+		return fail(errors.New("bad geometry"))
+	}
 	if count >= math.MaxUint32 || np > packIdxMask || nb > 28 || distinct > count || count > 0 && distinct == 0 || clashed > math.MaxUint32 ||
 		uint64(size) != locRunHeader+count*locRunRow+count*2+(1<<nb)*4+np*locRunPackEntry {
 		return fail(errors.New("bad geometry"))
 	}
-	r := &locRun{name: name, f: f, count: int(count), distinct: int(distinct), nb: nb, bytes: size, stats: stats}
+	r := &locRun{name: name, f: f, count: int(count), distinct: int(distinct), nb: nb, bytes: size, stats: stats, known: known, rowsCRC: binary.LittleEndian.Uint32(hdr[52:])}
 	nbk := 1 << nb
 	br := newSectionReader(f, locRunHeader+int64(count)*locRunRow, size, 1<<20)
 	raw := make([]byte, int(count)*2+nbk*4)
@@ -6711,14 +6731,18 @@ func openLocRun(dir, name string, stats *locRunStats) (*locRun, error) {
 	if crc32.Checksum(raw, castagnoliTable) != binary.LittleEndian.Uint32(hdr[32:]) {
 		return fail(errors.New("pack table checksum mismatch"))
 	}
-	rows := 0
+	rows, ords := 0, uint64(0)
 	for i := range int(np) {
 		p, err := getLocRunPack(raw[i*locRunPackEntry:])
 		if err != nil {
 			return fail(err)
 		}
+		if ords+uint64(p.info.records) > math.MaxUint32 {
+			return fail(errors.New("too many pack records"))
+		}
 		rows += p.rows
-		r.packs = append(r.packs, p)
+		r.packs, r.base = append(r.packs, p), append(r.base, uint32(ords))
+		ords += uint64(p.info.records)
 	}
 	if uint64(rows) != count+clashed {
 		return fail(errors.New("pack table does not account for the rows"))
@@ -6772,41 +6796,86 @@ func (r *locRun) spanIn(lo, end uint32, fp uint16) (uint32, uint32) {
 	return lo, hi
 }
 
-// readRow reads and checks row i: its CRC, that it lies in the bucket and
-// fingerprint its position claims, and that it names a pack of the run in
-// that pack's tier within that pack's bounds.
-func (r *locRun) readRow(i uint32, rec *locRec) error {
-	var row [locRunRow]byte
-	if r.rows != nil {
-		if err := r.copyRow(row[:], i); err != nil {
-			return err
-		}
-	} else if _, err := r.f.ReadAt(row[:], locRunHeader+int64(i)*locRunRow); err != nil {
-		return err
-	}
-	r.stats.RowsRead.Add(1)
-	if err := getLocRunRow(row[:], rec); err != nil {
-		return err
-	}
-	return r.checkRow(i, rec)
+// locRunRef is one row: entry of pack k, the digest bits after its
+// fingerprint, and the check of the entry's location fields.
+type locRunRef struct {
+	k, entry uint32
+	ext      uint16
+	check    uint16
 }
 
-func (r *locRun) checkRow(i uint32, rec *locRec) error {
-	b, fp := locRunSplit(&rec.sum, r.nb)
-	if i >= uint32(r.count) || r.fps[i] != fp || i < r.tbl[b] || i >= r.tbl[b+1] {
+func (r *locRun) decodeRow(row []byte) (ref locRunRef, err error) {
+	ord := binary.LittleEndian.Uint32(row)
+	// The pack holding ord: the last base not above it.
+	lo, hi := 0, len(r.base)
+	for hi-lo > 1 {
+		if m := int(uint(lo+hi) >> 1); r.base[m] <= ord {
+			lo = m
+		} else {
+			hi = m
+		}
+	}
+	if lo >= len(r.base) || int64(ord-r.base[lo]) >= int64(r.packs[lo].info.records) {
+		return ref, errors.New("locator run: row names no pack entry")
+	}
+	return locRunRef{k: uint32(lo), entry: ord - r.base[lo], ext: binary.LittleEndian.Uint16(row[4:]), check: binary.LittleEndian.Uint16(row[6:])}, nil
+}
+
+// readRef reads row i.
+func (r *locRun) readRef(i uint32) (locRunRef, error) {
+	var row [locRunRow]byte
+	if r.rows != nil {
+		err := copyMapped(row[:], r.rows[int(i)*locRunRow:][:locRunRow])
+		runtime.KeepAlive(r) // the mapping lives as long as r
+		if err != nil {
+			return locRunRef{}, err
+		}
+	} else if _, err := r.f.ReadAt(row[:], locRunHeader+int64(i)*locRunRow); err != nil {
+		return locRunRef{}, err
+	}
+	return r.decodeRow(row[:])
+}
+
+// prove checks the whole row section against the header's checksum, once per
+// process. A lookup does not need it: the entry a row names proves the row.
+func (r *locRun) prove() error {
+	if r.proven.Load() {
+		return nil
+	}
+	h := crc32.New(castagnoliTable)
+	if _, err := io.Copy(h, io.NewSectionReader(r.f, locRunHeader, int64(r.count)*locRunRow)); err != nil {
+		return err
+	}
+	if h.Sum32() != r.rowsCRC {
+		return errors.New("locator run: row section checksum mismatch")
+	}
+	r.proven.Store(true)
+	return nil
+}
+
+// checkEntry decodes into rec (in run numbering) the index entry that row i's
+// reference names, checking that its digest has the bits the row's position,
+// fingerprint and reference give, its location fields the row's check, and
+// that it lies within its pack.
+func (r *locRun) checkEntry(i uint32, ref locRunRef, entry []byte, rec *locRec) error {
+	x := binary.BigEndian.Uint64(entry[:8])
+	b := uint32(x >> 1 >> (63 - r.nb))
+	if uint16(x&locKeyMask(r.known)<<(r.nb+16)>>48) != ref.ext || r.fps[i] != uint16(x<<r.nb>>48) || i < r.tbl[b] || i >= r.tbl[b+1] {
 		return errors.New("locator run: row does not match its position")
 	}
-	k := rec.packIdx()
-	if int(k) >= len(r.packs) {
-		return errors.New("locator run: row names an unknown pack")
+	if locRunCheck(entry) != ref.check {
+		return errors.New("locator run: pack index entry differs from the one indexed")
 	}
-	p := &r.packs[k].info
-	loc := rec.loc()
+	p := &r.packs[ref.k].info
+	copy(rec.sum[:], entry[:32])
+	off, stored, logical, codec := binary.LittleEndian.Uint64(entry[32:]), binary.LittleEndian.Uint32(entry[40:]), binary.LittleEndian.Uint32(entry[44:]), entry[48]
 	index := uint64(p.size - packFooterSize - int64(p.records)*packIndexEntrySize)
-	if loc.tier != p.tier || loc.off < uint64(packHeaderSize+p.recHdr()) || loc.off > index ||
-		uint64(loc.stored) > index-loc.off || checkPackLengths(loc.codec, loc.stored, loc.logical) != nil {
+	if off < uint64(packHeaderSize+p.recHdr()) || off > index || uint64(stored) > index-off || !allZero(entry[49:packIndexEntrySize]) ||
+		codec == packCodecPresetDict || checkPackLengths(codec, stored, logical) != nil {
 		return errors.New("locator run: row lies outside its pack")
 	}
+	rec.pack = uint32(p.tier)<<packIdxBits | ref.k
+	rec.stored, rec.lc, rec.offLo, rec.offHi = stored, logical|uint32(codec)<<24, uint32(off), uint32(off>>32)
 	return nil
 }
 
@@ -6817,7 +6886,9 @@ type locRunLevel struct {
 	run      *locRun
 	bind     []uint32
 	dropped  int      // rows of dropped packs
-	paths    []string // run pack -> file, for the fallback
+	paths    []string // run pack -> file
+	fds      *packFDCache
+	views    []atomic.Pointer[packIndexView] // run pack -> its mapped index
 	fallback atomic.Pointer[locIndex]
 	once     sync.Once
 	damage   func(*locRun, error)
@@ -6825,19 +6896,103 @@ type locRunLevel struct {
 
 func (lv *locRunLevel) boundRows() int { return lv.run.count - lv.dropped }
 
-// rebind turns a row's run pack number into its packState number; false for
-// a dropped pack.
-func (lv *locRunLevel) rebind(rec *locRec) bool {
-	to := lv.bind[rec.packIdx()]
-	if to == locRunDropped {
-		return false
+// bindTo sets the packState number and file of run pack k and maps its index:
+// now, while the file is known to be there, so that a pack lost later is found
+// by the read of its record, which can repair it.
+func (lv *locRunLevel) bindTo(k int, idx uint32, path string) {
+	lv.bind[k], lv.paths[k] = idx, path
+	if v, err := lv.fds.indexView(path, lv.run.packs[k].info.size, lv.run.packs[k].info.records); err == nil {
+		lv.views[k].Store(v)
 	}
-	rec.pack = uint32(rec.tier())<<packIdxBits | to
-	return true
 }
 
+func newLocRunLevel(run *locRun, fds *packFDCache, damage func(*locRun, error)) *locRunLevel {
+	n := len(run.packs)
+	lv := &locRunLevel{run: run, bind: make([]uint32, n), paths: make([]string, n), fds: fds, views: make([]atomic.Pointer[packIndexView], n), damage: damage}
+	for k := range lv.bind {
+		lv.bind[k] = locRunDropped
+	}
+	return lv
+}
+
+// entry copies index entry e of run pack k into buf. h spreads concurrent
+// readers over the view's counters.
+func (lv *locRunLevel) entry(k, e uint32, h byte, buf []byte) error {
+	info := &lv.run.packs[k].info
+	for range 3 {
+		v := lv.views[k].Load()
+		if v == nil || !v.acquire(h) {
+			var err error
+			if v, err = lv.fds.indexView(lv.paths[k], info.size, info.records); err != nil {
+				return err
+			}
+			lv.views[k].Store(v)
+			continue
+		}
+		if v.rows == nil {
+			v.release(h)
+			break
+		}
+		err := copyMapped(buf, v.rows[int64(e)*packIndexEntrySize:][:len(buf)])
+		v.release(h)
+		return err
+	}
+	// Not mapped (too many packs, or a file system without mappings).
+	d, err := lv.fds.get(lv.paths[k])
+	if err != nil {
+		return err
+	}
+	defer lv.fds.put(d)
+	_, err = d.f.ReadAt(buf, info.size-packFooterSize-int64(info.records-int(e))*packIndexEntrySize)
+	return err
+}
+
+// resolve reads the record row i's reference names, in packState numbering.
+func (lv *locRunLevel) resolve(i uint32, ref locRunRef, rec *locRec) error {
+	var buf [packIndexEntrySize]byte
+	lv.run.stats.RowsRead.Add(1)
+	if err := lv.entry(ref.k, ref.entry, byte(i), buf[:]); err != nil {
+		return err
+	}
+	if err := lv.run.checkEntry(i, ref, buf[:], rec); err != nil {
+		return err
+	}
+	rec.pack = uint32(rec.tier())<<packIdxBits | lv.bind[ref.k]
+	return nil
+}
+
+// entryAt finds the entry of run pack k whose payload is at rec's offset: the
+// entries of a pack ascend by offset. The entry must be rec's.
+func (lv *locRunLevel) entryAt(k uint32, rec *locRec) (uint32, uint16, error) {
+	var buf [packIndexEntrySize]byte
+	lo, hi := uint32(0), uint32(lv.run.packs[k].info.records)
+	for lo < hi {
+		m := lo + (hi-lo)/2
+		if err := lv.entry(k, m, 0, buf[:]); err != nil {
+			return 0, 0, err
+		}
+		switch c := cmp.Compare(binary.LittleEndian.Uint64(buf[32:]), rec.off()); {
+		case c < 0:
+			lo = m + 1
+		case c > 0:
+			hi = m
+		default:
+			if [32]byte(buf[:32]) != rec.sum || binary.LittleEndian.Uint32(buf[40:]) != rec.stored ||
+				binary.LittleEndian.Uint32(buf[44:])|uint32(buf[48])<<24 != rec.lc {
+				return 0, 0, errLocRunEntry
+			}
+			return m, locRunCheck(buf[:]), nil
+		}
+	}
+	return 0, 0, errLocRunEntry
+}
+
+var errLocRunEntry = errors.New("locator run: a pack's index does not hold the record located in it")
+
 // rebuild indexes the bound packs of the run from their own pack indexes:
-// the answer of a run whose rows can no longer be trusted.
+// the answer of a run whose rows can no longer be trusted. Where a pack's
+// index is itself damaged, the rows that still agree with their entries are
+// kept, so that only the damaged entries are lost.
 func (lv *locRunLevel) rebuild(err error) *locIndex {
 	lv.once.Do(func() {
 		lv.run.stats.Fallbacks.Add(1)
@@ -6846,6 +7001,7 @@ func (lv *locRunLevel) rebuild(err error) *locIndex {
 		}
 		var w packIndexWorker
 		var recs []locRec
+		salvage := map[uint32]bool{}
 		for k, p := range lv.run.packs {
 			if lv.bind[k] == locRunDropped {
 				continue
@@ -6855,9 +7011,18 @@ func (lv *locRunLevel) rebuild(err error) *locIndex {
 			_, lo, hi, err := w.load(lv.paths[k], recs[start:], lv.bind[k], p.info.tier)
 			if err != nil {
 				recs = recs[:start]
+				salvage[uint32(k)] = !errors.Is(err, fs.ErrNotExist)
 				continue
 			}
 			recs = recs[:start+copy(recs[start:], recs[start+lo:start+hi])]
+		}
+		if len(salvage) > 0 {
+			for i := range uint32(lv.run.count) {
+				var rec locRec
+				if ref, err := lv.run.readRef(i); err == nil && salvage[ref.k] && lv.resolve(i, ref, &rec) == nil {
+					recs = append(recs, rec)
+				}
+			}
 		}
 		lv.fallback.Store(buildLocIndexF(recs, func(_, _ *locRec) {}, true))
 	})
@@ -6866,39 +7031,74 @@ func (lv *locRunLevel) rebuild(err error) *locIndex {
 
 // rows appends the bound rows of sum to dst in preference order (pack, then
 // offset, in packState numbering), or returns the fallback level to ask
-// instead.
-func (lv *locRunLevel) rows(sum *[32]byte, dst []locRec) ([]locRec, *locIndex) {
+// instead. Rows of packs retired in st (nil: none) are left out.
+func (lv *locRunLevel) rows(st *packState, sum *[32]byte, dst []locRec) ([]locRec, *locIndex) {
 	if fb := lv.fallback.Load(); fb != nil {
 		return dst, fb
 	}
-	n := len(dst)
 	lo, end := lv.run.span(sum)
-	hi := end
+	return lv.rowsIn(st, sum, lo, end, dst)
+}
+
+// rowsIn is rows given the span of sum's fingerprint.
+func (lv *locRunLevel) rowsIn(st *packState, sum *[32]byte, lo, end uint32, dst []locRec) ([]locRec, *locIndex) {
+	n, hi := len(dst), end
 	var rec locRec
+	// read is row i's record; false for a row that is passed over: a dropped or
+	// retired pack's, or one whose pack file is gone.
+	read := func(i uint32) (bool, error) {
+		ref, err := lv.run.readRef(i)
+		if err != nil {
+			return false, err
+		}
+		if to := lv.bind[ref.k]; to == locRunDropped || st != nil && st.gone != nil && st.isGone(to) {
+			return false, nil
+		}
+		if err := lv.resolve(i, ref, &rec); err != nil {
+			if errors.Is(err, fs.ErrNotExist) {
+				return false, nil
+			}
+			return false, err
+		}
+		return true, nil
+	}
 	// Rows sharing a fingerprint are digest-sorted, so a span crowded by
 	// digests made to collide in it is searched in a logarithmic number of
 	// row reads before the matching rows are read in order.
+search:
 	for hi-lo > 4 {
 		m := lo + (hi-lo)/2
-		if err := lv.run.readRow(m, &rec); err != nil {
-			return dst[:n], lv.rebuild(err)
-		}
-		if bytes.Compare(rec.sum[:], sum[:]) < 0 {
-			lo = m + 1
-		} else {
-			hi = m + 1 // row m may be the first match
-			if rec.sum != *sum {
-				hi = m
+		for at := m; ; at++ { // the first row from m on that can be read
+			if at == hi {
+				hi = m // none: what can be read lies before m
+				continue search
 			}
+			ok, err := read(at)
+			if err != nil {
+				return dst[:n], lv.rebuild(err)
+			}
+			if ok {
+				m = at
+				break
+			}
+		}
+		if c := bytes.Compare(rec.sum[:], sum[:]); c < 0 {
+			lo = m + 1
+		} else if hi = lo + (hi-lo)/2; c == 0 {
+			hi++ // the midpoint may be the first match
 		}
 	}
 	for i := lo; i < end; i++ {
-		if err := lv.run.readRow(i, &rec); err != nil {
+		ok, err := read(i)
+		if err != nil {
 			return dst[:n], lv.rebuild(err)
+		}
+		if !ok {
+			continue
 		}
 		if c := bytes.Compare(rec.sum[:], sum[:]); c > 0 {
 			break
-		} else if c == 0 && lv.rebind(&rec) {
+		} else if c == 0 {
 			dst = append(dst, rec)
 		}
 	}
@@ -6930,10 +7130,82 @@ func locResident(levels []*locIndex) int {
 	return n
 }
 
+// touch loads, for each digest with a non-empty span, the first row of the
+// span and the index entry it names: all rows, then all entries, so that the
+// cache misses of different digests overlap. It only warms the cache for the
+// exact lookups that follow; whatever it cannot read is left to them.
+func (lv *locRunLevel) touch(lo, end []uint32) {
+	var at [locBatch]uint32
+	n := 0
+	for k := range lo {
+		if lo[k] < end[k] {
+			at[n] = lo[k]
+			n++
+		}
+	}
+	if n < 2 || lv.run.rows == nil {
+		return
+	}
+	var ords [locBatch * locRunRow]byte
+	if gatherMapped(ords[:n*locRunRow], locRunRow, func(i int) []byte { return lv.run.rows[int(at[i])*locRunRow:] }) != nil {
+		return
+	}
+	runtime.KeepAlive(lv.run)
+	var views [locBatch]*packIndexView
+	var rows [locBatch][]byte
+	m := 0
+	for i := range n {
+		ref, err := lv.run.decodeRow(ords[i*locRunRow:][:locRunRow])
+		if err != nil {
+			continue
+		}
+		if v := lv.views[ref.k].Load(); v != nil && v.acquire(byte(i)) {
+			if v.rows == nil {
+				v.release(byte(i))
+				continue
+			}
+			views[i], rows[m] = v, v.rows[int64(ref.entry)*packIndexEntrySize:]
+			m++
+		}
+	}
+	var sink [locBatch]byte
+	gatherMapped(sink[:m], 1, func(i int) []byte { return rows[i] })
+	for i, v := range views {
+		if v != nil {
+			v.release(byte(i))
+		}
+	}
+}
+
+// gatherMapped is copyMapped for several short pieces of width bytes.
+func gatherMapped(dst []byte, width int, src func(i int) []byte) (err error) {
+	defer debug.SetPanicOnFault(debug.SetPanicOnFault(true))
+	defer func() {
+		if recover() != nil {
+			err = errLocMapped
+		}
+	}()
+	for i := 0; i*width < len(dst); i++ {
+		copy(dst[i*width:][:width], src(i))
+	}
+	return nil
+}
+
 // runFind is st.find for a run level: the first live bound row of sum.
 func (st *packState) runFind(lv *locRunLevel, sum *[32]byte) *locRec {
+	lo, end := lv.run.span(sum)
+	return st.runFindIn(lv, sum, lo, end)
+}
+
+func (st *packState) runFindIn(lv *locRunLevel, sum *[32]byte, lo, end uint32) *locRec {
+	if fb := lv.fallback.Load(); fb != nil {
+		return st.find(fb, sum)
+	}
+	if lo == end {
+		return nil // no fingerprint matches: certainly absent
+	}
 	var buf [4]locRec
-	rows, fb := lv.rows(sum, buf[:0])
+	rows, fb := lv.rowsIn(st, sum, lo, end, buf[:0])
 	if fb != nil {
 		return st.find(fb, sum)
 	}
@@ -6946,94 +7218,180 @@ func (st *packState) runFind(lv *locRunLevel, sum *[32]byte) *locRec {
 	return nil
 }
 
-// runCursor streams a run level's bound rows in digest order for a merge or
-// a primaries scan; rows of one digest come out in preference order.
-type runCursor struct {
-	lv   *locRunLevel
-	br   *bufio.Reader
-	next uint32 // rows consumed from the file
-	head []locRec
-	pend locRec // the first row of the next digest, read ahead
-	row  [locRunRow]byte
-	have bool
-	// last is the digest of the previous group, once started.
-	last    [32]byte
-	started bool
-	err     error
+// locMergeRow is one record as a merge or a scan sees it: rec whole when full,
+// else only its pack, and its place in the pack's index.
+type locMergeRow struct {
+	key   uint64 // the digest's leading bits, as many as the source knows
+	rec   locRec
+	full  bool
+	level int
+	lv    *locRunLevel // not full: the run it came from, as row i
+	i     uint32
+	ref   locRunRef
 }
 
-func newRunCursor(lv *locRunLevel) *runCursor {
-	c := &runCursor{lv: lv, br: bufio.NewReaderSize(io.NewSectionReader(lv.run.f, locRunHeader, int64(lv.run.count)*locRunRow), 256<<10)}
+// locStream walks one level's live rows by ascending digest.
+type locStream struct {
+	st    *packState
+	level int
+	res   *levelCursor // a resident level, or a run's rebuilt one
+	at    int
+	lv    *locRunLevel
+	br    *bufio.Reader
+	next  uint32
+	b     uint32 // bucket of row next
+	crc   uint32
+	row   locMergeRow
+	ok    bool
+	err   error
+}
+
+func newLocStream(st *packState, level int, ix *locIndex) *locStream {
+	c := &locStream{st: st, level: level}
+	if ix.run != nil && ix.run.fallback.Load() == nil {
+		c.lv = ix.run
+		c.br = bufio.NewReaderSize(io.NewSectionReader(c.lv.run.f, locRunHeader, int64(c.lv.run.count)*locRunRow), 128<<10)
+	} else {
+		c.res = newLevelCursor(ix)
+	}
 	c.advance()
 	return c
 }
 
-func (c *runCursor) read() bool {
-	row := c.row[:]
-	for c.next < uint32(c.lv.run.count) {
+// known is how many leading digest bits the stream's keys hold.
+func (c *locStream) known() uint {
+	if c.lv != nil {
+		return c.lv.run.known
+	}
+	return 64
+}
+
+func (c *locStream) advance() {
+	c.ok = false
+	if c.res != nil {
+		for len(c.res.head) > 0 {
+			if c.at == len(c.res.head) {
+				c.res.advance()
+				c.at = 0
+				continue
+			}
+			rec := &c.res.head[c.at]
+			c.at++
+			if c.st.recLive(rec) {
+				c.row = locMergeRow{key: binary.BigEndian.Uint64(rec.sum[:8]), rec: *rec, full: true, level: c.level}
+				c.ok = true
+				return
+			}
+		}
+		return
+	}
+	r := c.lv.run
+	var row [locRunRow]byte
+	for c.err == nil && c.next < uint32(r.count) {
 		i := c.next
 		c.next++
-		if _, err := io.ReadFull(c.br, row); err != nil {
+		if _, c.err = io.ReadFull(c.br, row[:]); c.err != nil {
+			return
+		}
+		c.crc = crc32.Update(c.crc, castagnoliTable, row[:])
+		if c.next == uint32(r.count) && c.crc != r.rowsCRC {
+			c.err = errors.New("locator run: row section checksum mismatch")
+			return
+		}
+		for i >= r.tbl[c.b+1] {
+			c.b++
+		}
+		ref, err := r.decodeRow(row[:])
+		if err != nil {
 			c.err = err
-			return false
+			return
 		}
-		if err := getLocRunRow(row, &c.pend); err != nil {
-			c.err = err
-			return false
+		to := c.lv.bind[ref.k]
+		if to == locRunDropped || c.st.isGone(to) {
+			continue
 		}
-		if err := c.lv.run.checkRow(i, &c.pend); err != nil {
-			c.err = err
-			return false
-		}
-		if c.lv.rebind(&c.pend) {
-			return true
-		}
-	}
-	return false
-}
-
-// advance loads the rows of the next digest into head (empty at the end or
-// on an error, which err reports). Digests must strictly ascend from one
-// group to the next: merges and scans rely on it.
-func (c *runCursor) advance() {
-	c.head = c.head[:0]
-	if !c.have && !c.started {
-		c.have = c.read()
-	}
-	if c.have && c.started && bytes.Compare(c.pend.sum[:], c.last[:]) <= 0 {
-		c.err = errors.New("locator run: rows out of digest order")
+		c.row = locMergeRow{key: uint64(c.b)<<1<<(63-r.nb) | uint64(r.fps[i])<<48>>r.nb | uint64(ref.ext)<<32>>r.nb, level: c.level, lv: c.lv, i: i, ref: ref}
+		c.row.rec.pack = uint32(r.packs[ref.k].info.tier)<<packIdxBits | to
+		c.ok = true
 		return
-	}
-	for c.have && (len(c.head) == 0 || c.head[0].sum == c.pend.sum) {
-		c.head = append(c.head, c.pend)
-		c.have = c.read()
-	}
-	if c.err != nil {
-		c.head = c.head[:0]
-		return
-	}
-	if len(c.head) > 0 {
-		c.last, c.started = c.head[0].sum, true
-	}
-	if len(c.head) > 1 {
-		slices.SortFunc(c.head, func(a, b locRec) int { return cmpLocRec(&a, &b) })
 	}
 }
 
-// levelCursor walks one level's records (primaries and repeats merged) in
-// cmpLocRec order, one digest at a time.
+// mergeLocStreams walks the live rows of levels in digest order as groups:
+// each holds every row whose leading digest bits, as far as every level knows
+// them, are the same. A group of one row is passed as it is, not full; a
+// larger one is read from the pack indexes and ordered by digest, then level,
+// then preference, so the copies of a digest are neighbours. all reads every
+// group. A run that fails a check is reported by its level; a row whose pack
+// vanish says has been retired since is left out.
+func mergeLocStreams(st *packState, levels []*locIndex, all bool, vanish func(pack uint32) bool, group func(rows []locMergeRow) error) (*locRunLevel, error) {
+	streams := make([]*locStream, len(levels))
+	known := uint(64)
+	for i, ix := range levels {
+		streams[i] = newLocStream(st, i, ix)
+		known = min(known, streams[i].known())
+	}
+	mask := locKeyMask(known)
+	var rows []locMergeRow
+	for {
+		low, any := uint64(0), false
+		for _, c := range streams {
+			if c.err != nil {
+				return c.lv, c.err
+			}
+			if c.ok && (!any || c.row.key&mask < low) {
+				low, any = c.row.key&mask, true
+			}
+		}
+		if !any {
+			return nil, nil
+		}
+		rows = rows[:0]
+		for _, c := range streams {
+			for c.ok && c.row.key&mask == low {
+				rows = append(rows, c.row)
+				c.advance()
+			}
+		}
+		if len(rows) > 1 || all {
+			for k := range rows {
+				r := &rows[k]
+				if r.full {
+					continue
+				}
+				if err := r.lv.resolve(r.i, r.ref, &r.rec); err != nil {
+					if !vanish(r.lv.bind[r.ref.k]) {
+						return r.lv, err
+					}
+					r.level = -1
+					continue
+				}
+				r.key, r.full = binary.BigEndian.Uint64(r.rec.sum[:8]), true
+			}
+			rows = slices.DeleteFunc(rows, func(r locMergeRow) bool { return r.level < 0 })
+			slices.SortFunc(rows, func(a, b locMergeRow) int {
+				if c := bytes.Compare(a.rec.sum[:], b.rec.sum[:]); c != 0 {
+					return c
+				}
+				return cmp.Or(cmp.Compare(a.level, b.level), cmpLocRec(&a.rec, &b.rec))
+			})
+		}
+		if len(rows) > 0 {
+			if err := group(rows); err != nil {
+				return nil, err
+			}
+		}
+	}
+}
+
+// levelCursor walks one resident level's records (primaries and repeats
+// merged) in cmpLocRec order, one digest at a time.
 type levelCursor struct {
 	recs, dups []locRec
-	run        *runCursor
 	head       []locRec
 }
 
 func newLevelCursor(ix *locIndex) *levelCursor {
-	if ix.run != nil && ix.run.fallback.Load() == nil {
-		c := &levelCursor{run: newRunCursor(ix.run)}
-		c.head = c.run.head
-		return c
-	}
 	if ix.run != nil {
 		ix = ix.run.fallback.Load()
 	}
@@ -7042,19 +7400,7 @@ func newLevelCursor(ix *locIndex) *levelCursor {
 	return c
 }
 
-func (c *levelCursor) err() error {
-	if c.run != nil {
-		return c.run.err
-	}
-	return nil
-}
-
 func (c *levelCursor) advance() {
-	if c.run != nil {
-		c.run.advance()
-		c.head = c.run.head
-		return
-	}
 	c.head = c.head[:0]
 	if len(c.recs) == 0 {
 		return
@@ -7071,67 +7417,158 @@ func (c *levelCursor) advance() {
 	}
 }
 
-// primariesMerged is primaries for a locator with run levels: one k-way
-// merge over every level in digest order, choosing for each digest exactly
-// the copy best would (hottest tier, then the oldest level, then the level's
-// own preference order). Rows stream from the runs. A run whose rows fail a
-// check mid-scan is reported through its damage hook and the scan restarts
-// with that run answering from its rebuilt level, skipping the digests
-// already yielded (the merge is in digest order).
+// primariesMerged is primaries for a locator with run levels, choosing for
+// each digest exactly the copy best would (hottest tier, then the oldest
+// level, then the level's own preference order). A first pass over the levels
+// marks the chosen rows; pack indexes are then read pack by pack, in file
+// order, so a scan of a large store never reads them at random. Everything is
+// checked before the first record is yielded: a run or pack index that fails
+// makes its run answer from its rebuilt level, and the marking starts again.
 func (st *packState) primariesMerged(yield func(*[32]byte, packLoc) bool) {
-	var last [32]byte
-	haveLast := false
-	for {
-		cursors := make([]*levelCursor, len(st.levels))
-		for i, ix := range st.levels {
-			cursors[i] = newLevelCursor(ix)
+	marks := make([][]uint64, len(st.packs)) // chosen rows of runs, by entry
+	var chosen []locRec                      // chosen rows of resident levels
+	pick := func(r *locMergeRow) {
+		if r.lv == nil {
+			chosen = append(chosen, r.rec)
+			return
 		}
-		restart := false
-		for !restart {
-			var low *[32]byte
-			for _, c := range cursors {
-				if len(c.head) > 0 && (low == nil || bytes.Compare(c.head[0].sum[:], low[:]) < 0) {
-					low = &c.head[0].sum
+		to := r.lv.bind[r.ref.k]
+		if marks[to] == nil {
+			marks[to] = make([]uint64, r.lv.run.packs[r.ref.k].info.records/64+1)
+		}
+		marks[to][r.ref.entry/64] |= 1 << (r.ref.entry % 64)
+	}
+	source := make([]packIndexSource, len(st.packs))
+	for {
+		var bad *locRunLevel
+		var err error
+		for _, ix := range st.levels {
+			if ix.run == nil || ix.run.fallback.Load() != nil {
+				continue
+			}
+			if bad, err = ix.run, ix.run.run.prove(); err != nil {
+				break
+			}
+			for k, to := range ix.run.bind {
+				if to != locRunDropped && !st.isGone(to) && source[to].lv == nil {
+					source[to] = packIndexSource{ix.run, uint32(k)}
+					if err = source[to].prove(); err != nil {
+						break
+					}
 				}
 			}
-			if low == nil {
-				return
+			if err != nil {
+				break
 			}
-			sum := *low
-			if !haveLast || bytes.Compare(sum[:], last[:]) > 0 {
-				var best *locRec
-				for _, c := range cursors {
-					if len(c.head) == 0 || c.head[0].sum != sum {
-						continue
-					}
-					for k := range c.head {
-						if r := &c.head[k]; st.recLive(r) {
-							if best == nil || r.tier() < best.tier() {
-								best = r
-							}
-							break
+		}
+		if err == nil {
+			bad, err = mergeLocStreams(st, st.levels, false, func(uint32) bool { return false }, func(rows []locMergeRow) error {
+				for i := 0; i < len(rows); {
+					best := &rows[i]
+					j := i + 1
+					for ; j < len(rows) && rows[j].rec.sum == rows[i].rec.sum; j++ {
+						if rows[j].rec.tier() < best.rec.tier() {
+							best = &rows[j]
 						}
 					}
+					pick(best)
+					i = j
 				}
-				if best != nil {
-					loc := best.loc()
-					last, haveLast = sum, true
-					if !yield(&last, loc) {
-						return
-					}
-				}
+				return nil
+			})
+		}
+		if err == nil {
+			break
+		}
+		bad.rebuild(err)
+		clear(marks)
+		clear(source)
+		chosen = chosen[:0]
+	}
+	for i := range chosen {
+		if !yield(&chosen[i].sum, chosen[i].loc()) {
+			return
+		}
+	}
+	for to, m := range marks {
+		if m != nil && !source[to].scan(st, uint32(to), m, yield) {
+			return
+		}
+	}
+}
+
+// packIndexSource reads the index of one pack a run covers, in order.
+type packIndexSource struct {
+	lv *locRunLevel
+	k  uint32
+}
+
+// slabs calls fn with successive pieces of the index, up to fn's false.
+func (p packIndexSource) slabs(fn func(first int, rows []byte) bool) error {
+	n := p.lv.run.packs[p.k].info.records
+	buf := make([]byte, min(n, 1<<11)*packIndexEntrySize)
+	for at := 0; at < n; at += 1 << 11 {
+		rows := buf[:min(n-at, 1<<11)*packIndexEntrySize]
+		if err := p.lv.entry(p.k, uint32(at), 0, rows); err != nil {
+			return err
+		}
+		if !fn(at, rows) {
+			break
+		}
+	}
+	return nil
+}
+
+// prove checks the pack's index against the checksum its footer declares, once
+// per mapping.
+func (p packIndexSource) prove() error {
+	v := p.lv.views[p.k].Load()
+	if v != nil && v.proven.Load() {
+		return nil
+	}
+	crc := uint32(0)
+	if err := p.slabs(func(_ int, rows []byte) bool {
+		crc = crc32.Update(crc, castagnoliTable, rows)
+		return true
+	}); err != nil {
+		return err
+	}
+	if crc != p.lv.run.packs[p.k].indexCRC {
+		return errors.New("locator run: a pack's index does not match its checksum")
+	}
+	if v != nil && v == p.lv.views[p.k].Load() {
+		v.proven.Store(true)
+	}
+	return nil
+}
+
+// scan yields the marked entries of the pack, which is number to in st. If its
+// index cannot be read to the end, the rest comes from the rebuilt level.
+func (p packIndexSource) scan(st *packState, to uint32, marks []uint64, yield func(*[32]byte, packLoc) bool) bool {
+	t := p.lv.run.packs[p.k].info.tier
+	more, last := true, uint64(0)
+	var sum [32]byte
+	err := p.slabs(func(first int, rows []byte) bool {
+		for i := 0; i < len(rows)/packIndexEntrySize && more; i++ {
+			if e := first + i; marks[e/64]&(1<<(e%64)) != 0 {
+				b := rows[i*packIndexEntrySize:][:packIndexEntrySize]
+				copy(sum[:], b)
+				loc := packLoc{pack: int32(to), tier: t, codec: b[48], stored: binary.LittleEndian.Uint32(b[40:]), logical: binary.LittleEndian.Uint32(b[44:]), off: binary.LittleEndian.Uint64(b[32:])}
+				last = loc.off
+				more = yield(&sum, loc)
 			}
-			for _, c := range cursors {
-				if len(c.head) > 0 && c.head[0].sum == sum {
-					c.advance()
-					if err := c.err(); err != nil {
-						c.run.lv.rebuild(err)
-						restart = true
-					}
-				}
+		}
+		return more
+	})
+	if err != nil {
+		fb := p.lv.rebuild(err)
+		for r := range fb.iterPrimaries() {
+			if b := st.best(&r.sum); more && b != nil && b.packIdx() == to && b.off() > last {
+				more = yield(&b.sum, b.loc())
 			}
 		}
 	}
+	return more
 }
 
 // locRunManifest names the published runs, oldest first. It is replaced by
@@ -7156,6 +7593,7 @@ type locPackKey struct {
 // immutable and named by content, so one check per process suffices).
 type locRunSet struct {
 	dir      string
+	fds      *packFDCache // the store's, which keeps the index views
 	storeID  string
 	writable bool
 	mu       sync.Mutex
@@ -7171,8 +7609,8 @@ type locRunSet struct {
 	noSpillOpen int
 }
 
-func newLocRunSet(root, storeID string, writable bool) *locRunSet {
-	rs := &locRunSet{dir: filepath.Join(root, locRunDirName), storeID: storeID, writable: writable,
+func newLocRunSet(root, storeID string, writable bool, fds *packFDCache) *locRunSet {
+	rs := &locRunSet{fds: fds, dir: filepath.Join(root, locRunDirName), storeID: storeID, writable: writable,
 		open: map[string]*locRun{}, ident: map[locPackKey]packIndexIdentity{}, damaged: map[string]error{}}
 	rs.man = rs.readManifest()
 	if writable {
@@ -7356,7 +7794,7 @@ func (rs *locRunSet) loadState(files []packInventoryFile) (*packState, error) {
 			hint += f.hint
 		}
 		if hint > locResidentRecords {
-			if err := rs.build(uncovered); err != nil {
+			if err := rs.build(uncovered, max(locResidentRecords, min(hint/8, locBuildRecords))); err != nil {
 				log.Printf("zeros3: building locator runs: %v", err)
 			} else if st, uncovered, err = rs.bind(files); err != nil {
 				return nil, err
@@ -7450,12 +7888,11 @@ func (rs *locRunSet) bind(files []packInventoryFile) (*packState, []packInventor
 	st := &packState{}
 	num := map[locPackKey]uint32{}
 	for _, r := range runs {
-		lv := &locRunLevel{run: r, bind: make([]uint32, len(r.packs)), paths: make([]string, len(r.packs)), damage: rs.onDamage}
+		lv := newLocRunLevel(r, rs.fds, rs.onDamage)
 		for k := range r.packs {
 			p := &r.packs[k]
 			key := locPackKey{p.info.tier, p.info.id}
 			if a := accts[key]; !a.ok || a.rows != a.want {
-				lv.bind[k] = locRunDropped
 				lv.dropped += p.rows
 				continue
 			}
@@ -7470,8 +7907,7 @@ func (rs *locRunSet) bind(files []packInventoryFile) (*packState, []packInventor
 				info.path = files[byKey[key]].path
 				st.packs = append(st.packs, info)
 			}
-			lv.bind[k] = to
-			lv.paths[k] = st.packs[to].path
+			lv.bindTo(k, to, st.packs[to].path)
 		}
 		if lv.dropped < r.count {
 			st.levels = append(st.levels, &locIndex{run: lv})
@@ -7487,10 +7923,9 @@ func (rs *locRunSet) bind(files []packInventoryFile) (*packState, []packInventor
 }
 
 // build derives runs for files from their pack indexes in batches of about
-// locResidentRecords records, and appends them to the manifest (caller holds
-// mu). Memory is one batch of records; a pack that fails validation is left
+// batch records, and appends them to the manifest (caller holds mu). Memory is one batch of records; a pack that fails validation is left
 // to the resident load, which records it as bad.
-func (rs *locRunSet) build(files []packInventoryFile) error {
+func (rs *locRunSet) build(files []packInventoryFile, batch int) error {
 	if err := os.MkdirAll(rs.dir, 0o755); err != nil {
 		return err
 	}
@@ -7501,7 +7936,7 @@ func (rs *locRunSet) build(files []packInventoryFile) error {
 	var recs []locRec
 	for start := 0; start < len(files); {
 		end, n := start, 0
-		for end < len(files) && (end == start || n+files[end].hint <= locResidentRecords) {
+		for end < len(files) && (end == start || n+files[end].hint <= batch) {
 			n += files[end].hint
 			end++
 		}
@@ -7518,7 +7953,17 @@ func (rs *locRunSet) build(files []packInventoryFile) error {
 			if err != nil {
 				continue
 			}
-			k := copy(recs[w:], recs[w+lo:w+hi])
+			// A record's offset gives way to its place in the pack's index, which
+			// orders a pack's records alike, and the check of its entry.
+			k := 0
+			for i := lo; i < hi; i++ {
+				r := recs[w+i]
+				var b [packIndexEntrySize]byte
+				putPackIndexEntry(b[:], packEntry{off: r.off(), stored: r.stored, logical: r.logical(), codec: byte(r.lc >> 24)})
+				r.offLo, r.offHi = uint32(i), uint32(locRunCheck(b[:]))
+				recs[w+k] = r
+				k++
+			}
 			w += k
 			packs = append(packs, locRunPack{info: info, indexCRC: v.indexCRC, rows: k})
 		}
@@ -7529,14 +7974,7 @@ func (rs *locRunSet) build(files []packInventoryFile) error {
 		rows := recs[:w]
 		groupLocRecs(rows, min(min(bits.Len(uint(len(rows)/4)), 24), locGroupBits))
 		name := rs.newName()
-		run, err := rs.writeRun(name, len(rows), packs, func(emit func(*locRec) error) error {
-			for i := range rows {
-				if err := emit(&rows[i]); err != nil {
-					return err
-				}
-			}
-			return nil
-		}, &m.Clash)
+		run, err := rs.writeRun(name, packs, rows, &m.Clash)
 		if err != nil {
 			for _, n := range made {
 				os.Remove(filepath.Join(rs.dir, n))
@@ -7555,36 +7993,40 @@ func (rs *locRunSet) build(files []packInventoryFile) error {
 	return rs.writeManifest(m)
 }
 
-// writeRun writes one run of at most bound rows that rows emits in digest
-// order (pack fields in run numbering, packs the run's table, whose row
-// counts the caller has set). A repeat whose logical length contradicts the
-// digest's first row is not written and is recorded in clash; it still
-// counts among its pack's rows, so the pack stays covered.
-func (rs *locRunSet) writeRun(name string, bound int, packs []locRunPack, rows func(emit func(*locRec) error) error, clash *[]string) (*locRun, error) {
+// writeRun writes one run of rows, sorted by cmpLocRec, whose packs are
+// numbered as packs are and whose offsets are index places and entry checks
+// (build). A repeat whose logical length contradicts the digest's first row is
+// not written and is recorded in clash; it still counts among its pack's rows,
+// so the pack stays covered.
+func (rs *locRunSet) writeRun(name string, packs []locRunPack, rows []locRec, clash *[]string) (*locRun, error) {
 	t0 := time.Now()
-	w, err := newLocRunWriter(rs.dir, max(bound, 1))
+	w, err := newLocRunWriter(rs.dir, max(len(rows), 1), 64)
 	if err != nil {
 		return nil, err
 	}
-	var first locRec
-	err = rows(func(r *locRec) error {
-		if w.count > 0 && r.sum == first.sum {
-			if r.logical() != first.logical() {
-				*clash = append(*clash, fmt.Sprintf("chunk %x has contradictory lengths %d and %d across packs %s and %s",
-					r.sum, first.logical(), r.logical(), packs[first.packIdx()].info.label(), packs[r.packIdx()].info.label()))
-				w.clashed++
-				return nil
-			}
-		} else {
-			first = *r
+	for _, p := range packs {
+		if _, err := w.addPack(p); err != nil {
+			w.abort()
+			return nil, err
 		}
-		return w.add(r)
-	})
-	if err != nil {
-		w.abort()
-		return nil, err
 	}
-	w.packs = packs
+	var first *locRec
+	for i := range rows {
+		r := &rows[i]
+		again := first != nil && r.sum == first.sum
+		if !again {
+			first = r
+		} else if r.logical() != first.logical() {
+			*clash = append(*clash, fmt.Sprintf("chunk %x has contradictory lengths %d and %d across packs %s and %s",
+				r.sum, first.logical(), r.logical(), packs[first.packIdx()].info.label(), packs[r.packIdx()].info.label()))
+			w.clashed++
+			continue
+		}
+		if err := w.add(binary.BigEndian.Uint64(r.sum[:8]), r.packIdx(), r.offLo, uint16(r.offHi), again); err != nil {
+			w.abort()
+			return nil, err
+		}
+	}
 	w.hook = true
 	run, err := w.finish(rs.dir, name, &rs.stats)
 	if err != nil {
@@ -7592,32 +8034,6 @@ func (rs *locRunSet) writeRun(name string, bound int, packs []locRunPack, rows f
 	}
 	atomicMax(&rs.stats.MaxWriteNS, time.Since(t0).Nanoseconds())
 	return run, nil
-}
-
-// locRunPacks numbers the packs of an output run in order of first use and
-// counts their rows; describe supplies a pack's descriptor and index CRC.
-type locRunPacks struct {
-	local    []uint32 // packState pack -> run pack + 1 (0: not yet numbered)
-	packs    []locRunPack
-	describe func(idx uint32) (locRunPack, error)
-}
-
-func (p *locRunPacks) number(r *locRec) (locRec, error) {
-	idx := r.packIdx()
-	k := p.local[idx] - 1
-	if p.local[idx] == 0 {
-		d, err := p.describe(idx)
-		if err != nil {
-			return locRec{}, err
-		}
-		k = uint32(len(p.packs))
-		p.local[idx] = k + 1
-		p.packs = append(p.packs, d)
-	}
-	p.packs[k].rows++
-	out := *r
-	out.pack = uint32(r.tier())<<packIdxBits | k
-	return out, nil
 }
 
 // locRunOp is one planned piece of background run work over levels[a:b+1].
@@ -7866,123 +8282,151 @@ func (s *Store) writeLocRunOp(st *packState, op locRunOp, rng []*locIndex) (*loc
 	rs := s.locRuns
 	// The descriptor of a pack an input run covers comes from that run;
 	// a resident level's from st, with the index CRC read once from the pack.
-	known := map[uint32]locRunPack{}
+	covered := map[uint32]locRunPack{}
+	bound, known := 0, uint(64)
 	for _, ix := range rng {
+		bound += ix.size()
 		if lv := ix.run; lv != nil {
+			if lv.fallback.Load() == nil {
+				known = min(known, lv.run.known)
+			}
 			for k, to := range lv.bind {
 				if to != locRunDropped {
 					p := lv.run.packs[k]
 					p.rows = 0
-					known[to] = p
+					covered[to] = p
 				}
 			}
 		}
 	}
-	np := &locRunPacks{local: make([]uint32, len(st.packs)), describe: func(idx uint32) (locRunPack, error) {
-		if p, ok := known[idx]; ok {
-			return p, nil
-		}
-		info := st.packs[idx]
-		rs.mu.Lock()
-		v, size, err := rs.identity(info.tier, info.id, info.path)
-		rs.mu.Unlock()
-		if err != nil {
-			return locRunPack{}, err
-		}
-		if size != info.size || int(v.count) != info.records {
-			return locRunPack{}, errors.New("pack file differs from its descriptor")
-		}
-		info.path = ""
-		return locRunPack{info: info, indexCRC: v.indexCRC}, nil
-	}}
-	cursors := make([]*levelCursor, len(rng))
-	bound := 0
-	for i, ix := range rng {
-		cursors[i] = newLevelCursor(ix) // a damaged run (repair) streams its rebuilt level
-		bound += ix.size()
+	bound = max(bound, 1)
+	all := known < locRunBucketBits(bound)+16 // keys too short for the output's fingerprints: read every digest
+	if all {
+		known = 64
 	}
-	// Records of open segments stay resident: a run names only sealed packs,
-	// and a segment's records join a run once a later spill finds it sealed.
-	var rows, rest []locRec
-	emitAll := func(emit func(*locRec) error) error {
-		for {
-			var low *[32]byte
-			for _, c := range cursors {
-				if len(c.head) > 0 && (low == nil || bytes.Compare(c.head[0].sum[:], low[:]) < 0) {
-					low = &c.head[0].sum
-				}
-			}
-			if low == nil {
-				return nil
-			}
-			sum := *low
-			rows = rows[:0]
-			for _, c := range cursors {
-				if len(c.head) > 0 && c.head[0].sum == sum {
-					for k := range c.head {
-						if st.recLive(&c.head[k]) {
-							rows = append(rows, c.head[k])
-						}
-					}
-					c.advance()
-					if err := c.err(); err != nil {
-						c.run.lv.rebuild(err)
-						return err
-					}
-				}
-			}
-			slices.SortFunc(rows, func(a, b locRec) int { return cmpLocRec(&a, &b) })
-			for k := range rows {
-				if k > 0 && rows[k].pack == rows[k-1].pack && rows[k].off() == rows[k-1].off() {
-					continue // a pack whose records two levels both hold
-				}
-				if st.packs[rows[k].packIdx()].open {
-					rest = append(rest, rows[k])
-					continue
-				}
-				r, err := np.number(&rows[k])
-				if err != nil {
-					return err
-				}
-				if err := emit(&r); err != nil {
-					return err
-				}
-			}
-		}
-	}
-	// Rows are numbered while they stream, so the pack table is complete
-	// only at the end: writeRun takes it from np after the rows.
-	rs.mu.Lock()
-	name := rs.newName()
-	rs.mu.Unlock()
-	var clash []string
 	if err := os.MkdirAll(rs.dir, 0o755); err != nil {
 		return nil, err
 	}
-	w, err := newLocRunWriter(rs.dir, max(bound, 1))
+	w, err := newLocRunWriter(rs.dir, bound, known)
 	if err != nil {
 		return nil, err
 	}
+	defer w.abort()
+	// Packs are numbered in order of first use.
+	local := make([]uint32, len(st.packs)) // run pack + 1 (0: not yet numbered)
+	src := &locRunLevel{run: &locRun{stats: &rs.stats}, fds: rs.fds, views: make([]atomic.Pointer[packIndexView], len(st.packs))}
+	number := func(idx uint32) (uint32, error) {
+		if local[idx] == 0 {
+			p, ok := covered[idx]
+			info := &st.packs[idx]
+			if !ok {
+				rs.mu.Lock()
+				v, size, err := rs.identity(info.tier, info.id, info.path)
+				rs.mu.Unlock()
+				if err != nil {
+					return 0, err
+				}
+				if size != info.size || int(v.count) != info.records {
+					return 0, errors.New("pack file differs from its descriptor")
+				}
+				p = locRunPack{info: *info, indexCRC: v.indexCRC}
+				p.info.path = ""
+			}
+			k, err := w.addPack(p)
+			if err != nil {
+				return 0, err
+			}
+			local[idx] = k + 1
+			src.run.packs = w.packs
+			src.paths = append(src.paths, info.path)
+		}
+		return local[idx] - 1, nil
+	}
+	// vanished: maintenance retired the pack, and may have removed its file,
+	// after st was taken. Pack numbers are stable until a reload, which
+	// discards this run.
+	vanished := func(idx uint32) bool {
+		cur := s.packSnap()
+		return cur.isGone(idx) && int(idx) < len(cur.packs) && cur.packs[idx].id == st.packs[idx].id
+	}
+	// Records of open segments stay resident: a run names only sealed packs,
+	// and a segment's records join a run once a later spill finds it sealed.
+	// So does a record its pack's index does not show.
+	var rest []locRec
+	var clash []string
 	t0 := time.Now()
-	var first locRec
-	err = emitAll(func(r *locRec) error {
-		if w.count&(1<<16-1) == 0 && s.loc.closing.Load() {
+	put := func(r *locMergeRow, again bool) error {
+		idx := r.rec.packIdx()
+		if st.packs[idx].open {
+			rest = append(rest, r.rec)
+			return errLocRunSkip
+		}
+		k, err := number(idx)
+		if err != nil {
+			if vanished(idx) {
+				return errLocRunSkip
+			}
+			return err
+		}
+		entry, check := r.ref.entry, r.ref.check
+		if r.lv == nil {
+			if entry, check, err = src.entryAt(k, &r.rec); err != nil {
+				if vanished(idx) {
+					return errLocRunSkip
+				}
+				if errors.Is(err, errLocRunEntry) || errors.Is(err, errLocMapped) {
+					rest = append(rest, r.rec)
+					return errLocRunSkip
+				}
+				return err
+			}
+		}
+		if err := w.add(r.key, k, entry, check, again); err != nil {
+			return err
+		}
+		w.packs[k].rows++
+		return nil
+	}
+	seen := 0
+	bad, err := mergeLocStreams(st, rng, all, vanished, func(rows []locMergeRow) error {
+		if seen += len(rows); seen&(1<<14-1) < len(rows) && s.loc.closing.Load() {
 			return errLocRunClosing
 		}
-		if w.count > 0 && r.sum == first.sum {
-			if r.logical() != first.logical() {
-				clash = append(clash, fmt.Sprintf("chunk %x has contradictory lengths %d and %d across packs %s and %s",
-					r.sum, first.logical(), r.logical(), np.packs[first.packIdx()].info.label(), np.packs[r.packIdx()].info.label()))
-				w.clashed++
-				return nil
+		for i := 0; i < len(rows); {
+			j := i + 1
+			for j < len(rows) && rows[j].rec.sum == rows[i].rec.sum {
+				j++
 			}
-		} else {
-			first = *r
+			same := rows[i:j]
+			i = j
+			slices.SortFunc(same, func(a, b locMergeRow) int { return cmpLocRec(&a.rec, &b.rec) })
+			var first *locMergeRow
+			for k := range same {
+				r := &same[k]
+				if k > 0 && r.rec.pack == same[k-1].rec.pack && r.rec.off() == same[k-1].rec.off() {
+					continue // a pack whose records two levels both hold
+				}
+				if first != nil && r.rec.logical() != first.rec.logical() {
+					clash = append(clash, clashMessage(r.rec.sum, &first.rec, &r.rec, st.packs))
+					if n, err := number(r.rec.packIdx()); err == nil && !st.packs[r.rec.packIdx()].open {
+						w.packs[n].rows++
+						w.clashed++
+					}
+					continue
+				}
+				if err := put(r, first != nil); err == nil {
+					first = cmp.Or(first, r)
+				} else if err != errLocRunSkip {
+					return err
+				}
+			}
 		}
-		return w.add(r)
+		return nil
 	})
 	if err != nil {
-		w.abort()
+		if bad != nil {
+			bad.rebuild(err)
+		}
 		return nil, err
 	}
 	var restLevel *locIndex
@@ -7990,23 +8434,23 @@ func (s *Store) writeLocRunOp(st *packState, op locRunOp, rng []*locIndex) (*loc
 		restLevel = buildLocIndexF(rest, func(_, _ *locRec) {}, true)
 	}
 	if w.count == 0 {
-		w.abort()
 		if restLevel != nil {
 			return &locRunOut{rest: restLevel}, nil
 		}
 		return nil, nil
 	}
-	w.packs = np.packs
+	rs.mu.Lock()
+	name := rs.newName()
+	rs.mu.Unlock()
 	run, err := w.finish(rs.dir, name, &rs.stats)
 	if err != nil {
 		return nil, err
 	}
 	atomicMax(&rs.stats.MaxWriteNS, time.Since(t0).Nanoseconds())
-	lv := &locRunLevel{run: run, bind: make([]uint32, len(np.packs)), paths: make([]string, len(np.packs))}
-	for idx, k := range np.local {
+	lv := newLocRunLevel(run, rs.fds, nil)
+	for idx, k := range local {
 		if k > 0 {
-			lv.bind[k-1] = uint32(idx)
-			lv.paths[k-1] = st.packs[idx].path
+			lv.bindTo(int(k-1), uint32(idx), st.packs[idx].path)
 		}
 	}
 	return &locRunOut{run: run, level: lv, clash: clash, rest: restLevel}, nil
@@ -8015,6 +8459,7 @@ func (s *Store) writeLocRunOp(st *packState, op locRunOp, rng []*locIndex) (*loc
 var (
 	errLocRunRaced   = errors.New("the manifest changed while the run was written")
 	errLocRunClosing = errors.New("the store is closing")
+	errLocRunSkip    = errors.New("the row is not written")
 )
 
 // loadPackStateRuns is loadPackState through the store's runs.
@@ -16961,6 +17406,8 @@ type packFDCache struct {
 	lru    packFD // sentinel: lru.next is the most recently used
 	closed bool
 	opens  atomic.Int64 // files opened (cached or not), for tests and stats
+	views  map[string]*packIndexView
+	epoch  uint64 // evictions so far: a view opened across one may show the old file
 }
 
 type packFD struct {
@@ -17082,16 +17529,134 @@ func (c *packFDCache) dropLocked(d *packFD) {
 	}
 }
 
-// evict drops path's descriptor, if cached.
+// evict drops path's descriptor and index view, if cached.
 func (c *packFDCache) evict(path string) {
 	if c == nil {
 		return
 	}
 	c.mu.Lock()
-	defer c.mu.Unlock()
 	if d := c.m[path]; d != nil {
 		c.dropLocked(d)
 	}
+	v := c.views[path]
+	delete(c.views, path)
+	c.epoch++
+	c.mu.Unlock()
+	v.close()
+}
+
+// packIndexView is the mapped index of one sealed pack, which locator runs
+// refer to (DF169). It lives until the pack's path is evicted, as a cached
+// descriptor does: eviction waits for the copies in progress and unmaps, so a
+// retired pack's space is free at once. rows is nil when the index is not
+// mapped; it is then read through the descriptor cache.
+type packIndexView struct {
+	rows   []byte
+	mem    []byte
+	proven atomic.Bool // the rows matched the pack's index CRC
+	closed atomic.Bool
+	use    [8]struct {
+		n atomic.Int64
+		_ [56]byte
+	}
+}
+
+// packIndexViewMax bounds the mappings of a process, well below the kernel's
+// default of 65530.
+const packIndexViewMax = 1 << 14
+
+var packIndexViews atomic.Int64
+
+func (v *packIndexView) acquire(h byte) bool {
+	v.use[h&7].n.Add(1)
+	if v.closed.Load() {
+		v.release(h)
+		return false
+	}
+	return true
+}
+
+func (v *packIndexView) release(h byte) { v.use[h&7].n.Add(-1) }
+
+func (v *packIndexView) close() {
+	if v == nil || v.closed.Swap(true) || v.mem == nil {
+		return
+	}
+	for i := range v.use { // copies of a few bytes, begun before closed was set
+		for v.use[i].n.Load() != 0 {
+			time.Sleep(10 * time.Microsecond)
+		}
+	}
+	syscall.Munmap(v.mem)
+	packIndexViews.Add(-1)
+}
+
+// indexView returns the view of the pack at path, of the given size and
+// record count, mapping it when there is none.
+func (c *packFDCache) indexView(path string, size int64, records int) (*packIndexView, error) {
+	for {
+		c.mu.Lock()
+		v, epoch, closed := c.views[path], c.epoch, c.closed
+		c.mu.Unlock()
+		if v != nil {
+			return v, nil
+		}
+		if closed {
+			return &packIndexView{}, nil // nothing would unmap it
+		}
+		f, err := openPack(path)
+		if err != nil {
+			return nil, err
+		}
+		v, err = mapPackIndex(f, size, records)
+		f.Close()
+		if err != nil {
+			return nil, err
+		}
+		if c.addView(path, v, epoch) {
+			return v, nil
+		}
+		v.close()
+	}
+}
+
+// addView registers v, opened when epoch was current.
+func (c *packFDCache) addView(path string, v *packIndexView, epoch uint64) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.epoch != epoch || c.closed || c.views[path] != nil {
+		return false
+	}
+	if c.views == nil {
+		c.views = map[string]*packIndexView{}
+	}
+	c.views[path] = v
+	return true
+}
+
+func mapPackIndex(f *packFile, size int64, records int) (*packIndexView, error) {
+	if n, err := f.Seek(0, io.SeekEnd); err != nil || n != size {
+		return nil, cmp.Or(err, errors.New("pack file differs from its descriptor"))
+	}
+	v := &packIndexView{}
+	end := size - packFooterSize
+	at := end - int64(records)*packIndexEntrySize
+	if records == 0 || f.body != nil && remoteIndexRemote {
+		return v, nil
+	}
+	if packIndexViews.Add(1) > packIndexViewMax {
+		packIndexViews.Add(-1)
+		return v, nil
+	}
+	page := at &^ int64(os.Getpagesize()-1)
+	mem, err := syscall.Mmap(int(f.Fd()), page, int(end-page), syscall.PROT_READ, syscall.MAP_SHARED)
+	if err != nil {
+		packIndexViews.Add(-1)
+		return v, nil
+	}
+	syscall.Madvise(mem, syscall.MADV_RANDOM)
+	v.mem, v.rows = mem, mem[at-page:]
+	return v, nil
 }
 
 // purge drops every descriptor; close also stops caching new ones.
@@ -17106,7 +17671,12 @@ func (c *packFDCache) purge() {
 func (c *packFDCache) close() {
 	c.mu.Lock()
 	c.closed = true
+	views := c.views
+	c.views = nil
 	c.mu.Unlock()
+	for _, v := range views {
+		v.close()
+	}
 	c.purge()
 }
 
@@ -27234,7 +27804,7 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
 		j.close()
 		return nil, err
 	}
-	s.locRuns = newLocRunSet(root, format.StoreID, ownSegments)
+	s.locRuns = newLocRunSet(root, format.StoreID, ownSegments, &s.fds)
 	if !ownSegments {
 		s.segs = newSegMgr(s)
 		s.segs.readOnly = true
