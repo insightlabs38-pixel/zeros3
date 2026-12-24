@@ -533,7 +533,7 @@ func TestDF30CanonCache(t *testing.T) {
 	// the stream rebuild checks the cached identity
 	man := l.man("rel/v1.tar.gz")
 	tar1 := b8Tar(t, v1, 1700000000)
-	c, err := l.s.canonInflate(man, sha256.Sum256(tar1), int64(len(tar1)))
+	c, err := l.s.canonInflate(man, sha256.Sum256(tar1), int64(len(tar1)), nil)
 	mustOK(t, err)
 	got := make([]byte, len(tar1))
 	if _, err := c.File.ReadAt(got, 0); err != nil || !bytes.Equal(got, tar1) {
@@ -544,7 +544,7 @@ func TestDF30CanonCache(t *testing.T) {
 		sha  [32]byte
 		size int64
 	}{{sha256.Sum256(tar1[1:]), int64(len(tar1))}, {sha256.Sum256(tar1), int64(len(tar1)) - 1}, {sha256.Sum256(tar1), int64(len(tar1)) + 1}} {
-		if c, err := l.s.canonInflate(man, bad.sha, bad.size); err == nil {
+		if c, err := l.s.canonInflate(man, bad.sha, bad.size, nil); err == nil {
 			c.close()
 			t.Fatal("a stream that differs from the cached identity was accepted")
 		}

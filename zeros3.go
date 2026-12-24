@@ -110277,6 +110277,8 @@ type repCanon struct {
 	Size int64
 	File *os.File
 	Exe  bool // B9: normalized executables may be built
+
+	zip []byte // DF174: the entries of a ZIP that make up the stream, for the plan cache (canonUnzip)
 }
 
 func (c *repCanon) close() {
@@ -153836,10 +153838,10 @@ func (g *rgGraph) canonOpts(ctx context.Context, m *authMigrator, eligible []int
 		if err := s.checkAuthDiskReserve(g.pol.ReserveFreeBytes, 0, 0); err != nil {
 			return added, err
 		}
-		// F9-006: a gzip container's analysis is cached; a hit rebuilds only the stream (plain inflate,
-		// checked against the cached identity) and leaves the exact re-encoding proof to publication.
+		// F9-006: a gzip container's analysis is cached, and since DF174 a ZIP's; a hit rebuilds only the stream
+		// (plain inflate, checked against the cached identity) and leaves the exact re-encoding proof to publication.
 		var ck [32]byte
-		cacheable := g.pc != nil && kind == repKindGzip && !(g.pol.RetainCanonicalPlans && g.pol.Apply)
+		cacheable := g.pc != nil && (kind == repKindGzip || kind == repKindZip) && !(g.pol.RetainCanonicalPlans && g.pol.Apply)
 		if cacheable {
 			ck = g.pc.key('N', rgSizeKey(nd.sha, nd.size))
 		}
@@ -154103,6 +154105,7 @@ type rgCanonEntry struct {
 	Size   int64
 	Chunks []rgCanonChunk
 	Head   [][32]byte
+	Zip    []byte `json:",omitempty"` // a ZIP's entries in the stream (repCanon.zip)
 	// Rejected: the container (SHA, Size are then its own identity) has no exact canonical recipe.
 	Rejected bool `json:",omitempty"`
 }
@@ -154117,7 +154120,7 @@ func (g *rgGraph) canonStore(k [32]byte, root *repRoot, c *repCanon, chunks []ch
 	if err != nil {
 		return
 	}
-	e := rgCanonEntry{Root: rb, SHA: c.SHA, Size: c.Size}
+	e := rgCanonEntry{Root: rb, SHA: c.SHA, Size: c.Size, Zip: c.zip}
 	for _, ch := range chunks {
 		sum, err := decodeHexSHA256(ch.SHA256)
 		if err != nil {
@@ -154171,7 +154174,7 @@ func (g *rgGraph) canonCached(m *authMigrator, nd *rgNode, k [32]byte) (root *re
 		}
 		chunks = append(chunks, chunkRef{SHA256: hex.EncodeToString(c.SHA[:]), Length: c.Len})
 	}
-	canon, err = g.s.canonInflate(nd.obj.man, e.SHA, e.Size)
+	canon, err = g.s.canonInflate(nd.obj.man, e.SHA, e.Size, e.Zip)
 	if err != nil {
 		return nil, nil, nil, nil, false
 	}
@@ -154187,23 +154190,66 @@ func (g *rgGraph) canonCached(m *authMigrator, nd *rgNode, k [32]byte) (root *re
 	return root, canon, chunks, head, false
 }
 
-// canonInflate is the canonical stream of the single-member gzip container man, decoded into a temporary
-// file and returned only when its length and SHA-256 are size and sha.
-func (s *Store) canonInflate(man manifestV1, sha [32]byte, size int64) (*repCanon, error) {
+// canonInflate is the canonical stream of the container man, a single-member gzip file or a ZIP with the entries
+// parts lists, decoded into a temporary file and returned only when its length and SHA-256 are size and sha.
+func (s *Store) canonInflate(man manifestV1, sha [32]byte, size int64, parts []byte) (*repCanon, error) {
 	ra := s.newManifestReaderAt(man)
 	defer ra.close()
-	header, err := repDFGzipHeader(io.NewSectionReader(ra, 0, min(man.TotalLength, int64(maxGzHeader)+1)))
-	if err != nil || len(header) > maxGzHeader || int64(len(header))+8 > man.TotalLength {
-		return nil, errRepUnsupported
-	}
 	f, err := os.CreateTemp(filepath.Join(s.root, "tmp"), "rep-codec-*.tmp")
 	if err != nil {
 		return nil, err
 	}
 	h := sha256.New()
-	zr := flate.NewReader(io.NewSectionReader(ra, int64(len(header)), man.TotalLength-int64(len(header))-8))
-	n, err := io.Copy(io.MultiWriter(f, h), io.LimitReader(zr, size+1))
-	zr.Close()
+	w := bufio.NewWriterSize(io.MultiWriter(f, h), 1<<18)
+	var zr io.ReadCloser
+	var n int64
+	inflate := func(off, length, limit int64) error {
+		src := bufio.NewReaderSize(io.NewSectionReader(ra, off, length), 1<<16)
+		if zr == nil {
+			zr = flate.NewReader(src)
+		} else if err := zr.(flate.Resetter).Reset(src, nil); err != nil {
+			return err
+		}
+		k, err := io.Copy(w, io.LimitReader(zr, limit))
+		n += k
+		return err
+	}
+	if parts == nil {
+		header, herr := repDFGzipHeader(io.NewSectionReader(ra, 0, min(man.TotalLength, int64(maxGzHeader)+1)))
+		if herr != nil || len(header) > maxGzHeader || int64(len(header))+8 > man.TotalLength {
+			err = errRepUnsupported
+		} else {
+			err = inflate(int64(len(header)), man.TotalLength-int64(len(header))-8, size+1)
+		}
+	}
+	num := func() int64 {
+		v, k := binary.Uvarint(parts)
+		if k <= 0 || v > uint64(repMaxInspect) {
+			err, parts = errRepUnsupported, nil
+			return 0
+		}
+		parts = parts[k:]
+		return int64(v)
+	}
+	for pos := int64(0); err == nil && len(parts) > 0; {
+		off := pos + num()
+		length, plain := num(), num()
+		if pos = off + length; err != nil || pos > man.TotalLength || n > size {
+			err = cmp.Or(err, error(errRepUnsupported))
+		} else if plain > 0 {
+			err = inflate(off, length, plain-1)
+		} else {
+			var k int64
+			k, err = io.Copy(w, io.NewSectionReader(ra, off, length))
+			n += k
+		}
+	}
+	if zr != nil {
+		zr.Close()
+	}
+	if err == nil {
+		err = w.Flush()
+	}
 	if err == nil && (n != size || [32]byte(h.Sum(nil)) != sha) {
 		err = fmt.Errorf("%w: canonical stream differs from the cached analysis", errRepUnsupported)
 	}
@@ -154368,6 +154414,7 @@ func (b *repBuilder) encodeZip(src io.ReaderAt, size int64) (*repObject, error) 
 	pw := bufio.NewWriterSize(io.MultiWriter(f, digest), 1<<20)
 	var table []byte
 	var segs int64
+	var parts []byte // per entry: bytes skipped before it, its length, and 0 (stored) or its decoded length and 1
 	var cur, plain int64
 	indexed, anyIndex, anyExact := b.seek && zipWriteIndex, false, false
 	raw := func(to int64) error {
@@ -154465,6 +154512,7 @@ func (b *repBuilder) encodeZip(src io.ReaderAt, size int64) (*repObject, error) 
 			if !j.ok {
 				continue
 			}
+			skip := j.data - cur
 			if err := raw(j.data); err != nil {
 				return nil, err
 			}
@@ -154491,6 +154539,13 @@ func (b *repBuilder) encodeZip(src io.ReaderAt, size int64) (*repObject, error) 
 				}
 			}
 			segs++
+			parts = binary.AppendUvarint(parts, uint64(skip))
+			parts = binary.AppendUvarint(parts, uint64(j.z.csize))
+			if j.stored {
+				parts = append(parts, 0)
+			} else {
+				parts = binary.AppendUvarint(parts, uint64(j.z.usize)+1)
+			}
 			plain += j.z.usize
 			cur = j.data + j.z.csize
 			j.plain, j.units, j.index = nil, nil, nil
@@ -154517,6 +154572,7 @@ func (b *repBuilder) encodeZip(src io.ReaderAt, size int64) (*repObject, error) 
 	if !ok {
 		return nil, fmt.Errorf("%w: zip plaintext", errRepUnsupported)
 	}
+	b.canon.zip = parts
 	keep = true
 	recipe := binary.AppendUvarint(nil, uint64(len(members)))
 	if flags := byte(0); anyIndex || anyExact {
