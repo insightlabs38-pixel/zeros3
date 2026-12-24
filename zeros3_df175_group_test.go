@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"io"
+	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"slices"
@@ -137,5 +138,46 @@ func TestDF175GroupLifecycle(t *testing.T) {
 	df175Disk(t, b, tree, 4, outs)
 	if res, err := b.Verify(true); err != nil || !res.OK() {
 		t.Fatalf("%v %+v", err, res)
+	}
+}
+
+// TestDF175TablesBesideEdits: DF173's table records made some content cheaper than DF136's edits over a declared source. The
+// server then keeps it as an ordinary object, and is right: the price it saw is what the packs come to.
+func TestDF175TablesBesideEdits(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts the size of packs
+	src := df133Producers(t)["mesh-xyz-f8"].Source
+	_, _, all := df133Memory(t, new(src))
+	data := df136Edits["rounded"](all, rand.New(rand.NewPCG(1, 3)))
+	stored := map[bool]int64{}
+	for _, tables := range []bool{false, true} {
+		packTables = tables
+		t.Cleanup(func() { packTables = true })
+		l := newAuthLab(t)
+		resp, err := df133Post(t, l, df136Request(t, "x", src, data))
+		mustOK(t, err)
+		if want := map[bool]string{false: "edited", true: "ordinary"}[tables]; resp.Stored != want && !(df136Retired && resp.Stored == "held") {
+			t.Fatalf("tables %v: stored as %s, want %s", tables, resp.Stored, want)
+		}
+		l.want["x"] = data
+		price := int64(0)
+		for _, c := range l.man("x").Chunks {
+			if resp.Stored != "ordinary" { // its chunks are not stored
+				break
+			}
+			sum, err := decodeHexSHA256(c.SHA256)
+			mustOK(t, err)
+			b, err := l.s.casRead(sum)
+			mustOK(t, err)
+			price += packPriceLen(b) + packRecordBytes
+		}
+		l.reclaim()
+		l.offline(func() { b5Repack(t, l.dir, repackOptions{Recompress: true}) })
+		l.exact("packed")
+		for _, p := range l.s.packSnap().packs {
+			stored[tables] += p.size
+		}
+		if tables && resp.Stored == "ordinary" && (stored[true] > price+price/50 || stored[true] > stored[false]*10/9+srcMinSaving) {
+			t.Fatalf("%d bytes of packs, priced %d; as edits %d", stored[true], price, stored[false])
+		}
 	}
 }

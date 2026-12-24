@@ -75,6 +75,8 @@ var df136Names = []string{"numpy-pcg64-f8", "mesh-xyz-f8", "py-mt-stream-r2", "d
 // Edited versions of described streams live like uploads of the same bytes, at the cost of their edits, over one shared
 // source that no object names; it goes with the last of them.
 func TestDF136Lifecycle(t *testing.T) {
+	packTables = false // as table records "rounded" costs less than its edits have to save (TestDF175TablesBesideEdits)
+	t.Cleanup(func() { packTables = true })
 	l := newAuthLab(t)
 	ps := df133Producers(t)
 	bases := map[string][32]byte{}

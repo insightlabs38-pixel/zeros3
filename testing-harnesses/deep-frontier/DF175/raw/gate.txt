@@ -1,0 +1,8 @@
+# Gates of the integrated candidate, in order. Engine f08b0fa83e115777a385549fbd483caec238d328 throughout unless said otherwise. Host as in README.md.
+
+## scripts/validate.sh fast, first start, commit 0e911685, 2026-12-24T18:35:05Z: exit 1, 330 s
+2875 selected of 3351, 2847 fresh, 28 reused: 2581 pass, 292 skip, 2 fail; 305 of 2875 without a recorded cost by the runner's count. Both failures are DF173's alone (its branch fails both, the pin, DF172 and DF174 pass):
+- TestAuthPriceIsThePackWritersChoice: the test helper dfPackDeflate means packs of DEFLATE only and did not switch table records off, as it does static and numeric ones. It does now.
+- TestDF136Lifecycle: "rounded" was kept as an ordinary object, not as edits. Correct: as table records it takes 159 700 bytes (priced 159 239), as edits 146 221, and edits must save a tenth; before DF173 it took
+  327 136. The test, which is about edited forms, now runs without table records, with every assertion as it was; TestDF175TablesBesideEdits holds both choices and the sizes.
+The engine was not changed. The 12 tests that use dfPackDeflate pass natively; with everything retired all but two of the native suite, which fail there on the pin too and are not run there by the gate.
