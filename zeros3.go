@@ -75172,7 +75172,7 @@ type syncDiscoveryResponse struct {
 	// Volumes (DF149) announces the online volume API and its limits (section 16z2).
 	Volumes *volAPICaps `json:"volume_api,omitempty"`
 	// Compose (DF163) is the version of compose requests zeros3ComposePath accepts; RootTransfer lists the kinds of
-	// generations zeros3RootPath sends and takes (section 16zb).
+	// generations zeros3RootPath sends and takes (section 16zd).
 	Compose      int      `json:"compose,omitempty"`
 	RootTransfer []string `json:"root_transfer,omitempty"`
 }
@@ -190464,7 +190464,7 @@ func (s *Store) treeCommand(cmd string, args []string, a treeArgs, in io.Reader,
 }
 
 // =============================================================================
-// 16zb. Composed objects and transfer of typed roots between servers (DF163)
+// 16zd. Composed objects and transfer of typed roots between servers (DF163)
 //
 // POST /_zeros3/v1/compose makes one object out of byte ranges that the store already holds: of current objects and
 // retained versions, of objects in a snapshot, of volume generations and of files in tree generations, with literal

@@ -8,7 +8,7 @@ Host: 4 vCPU, 15 GiB, ext4, Go 1.27.5. "Atlas" R2/R10/F2/P8 is in no branch; DF1
 - Content crossed between kinds of roots only as a whole volume (`export-object`), or offline. A tree or snapshot became a tar object through the client.
 - A volume or tree reached another store as a bundle: against the receiver's head at best, blind to what it had for another reason, and only while it was stopped.
 
-## What was built (zeros3.go, section 16zb of this branch)
+## What was built (zeros3.go, section 16zd of this branch)
 1. **`compose`** (`POST /_zeros3/v1/compose`, CLI, Go `Store.Compose`): one object out of byte ranges of objects, retained versions, snapshot entries, volume
    generations and tree files, with literal bytes and zeros between them; or out of a snapshot's or tree's tar stream. Sources are resolved once and held;
    conditions on source, result and destination; operation IDs. **The result is the object that a PUT of the same bytes makes**: chunks, SHA-256, ETag. It
