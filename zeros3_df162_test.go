@@ -19,6 +19,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 // ---- an independent reader of extent rows, and independent writers of layouts ----
@@ -385,7 +386,7 @@ func TestDF162Topologies(t *testing.T) {
 		id, dirs, woven := "", map[uint64]string{}, 0
 		for n, kind := range rng.Perm(df162Layouts) {
 			d := state.layout(t, host, kind)
-			res, err := s.CheckpointSave(d, id, 0, nil, false)
+			res, err := s.CheckpointSave(d, id, 0, nil, false, false)
 			mustOK(t, err)
 			id = res.Root.Tree
 			dirs[res.Root.Gen] = d
@@ -473,7 +474,7 @@ func TestDF162Authentic(t *testing.T) {
 		format        string
 	}{{"hf1", 4, 4, "safetensors"}, {"dcp2", 4, 7, "torch distributed"}, {"dcp3", 4, 10, "torch distributed"}, {"mp2", 4, 8, "safetensors"}, {"pt", 4, 4, "torch"}, {"dcphf2", 4, 7, "safetensors"}} {
 		d := filepath.Join(host, x.dir)
-		res, err := s.CheckpointSave(d, id, 0, nil, false)
+		res, err := s.CheckpointSave(d, id, 0, nil, false, false)
 		mustOK(t, err)
 		if st := res.Status; !st.Complete || st.Tensors != x.tensors || st.Parts != x.part || st.Formats[x.format] == 0 {
 			t.Fatalf("%s: %+v", x.dir, st)
@@ -511,10 +512,10 @@ func TestDF162WovenEdits(t *testing.T) {
 	s, err := OpenStore(dir)
 	mustOK(t, err)
 	state := df162Make(rng)
-	res, err := s.CheckpointSave(state.layout(t, host, 0), "", 0, nil, false)
+	res, err := s.CheckpointSave(state.layout(t, host, 0), "", 0, nil, false, false)
 	mustOK(t, err)
 	d := state.layout(t, host, 4)
-	res, err = s.CheckpointSave(d, res.Root.Tree, 1, nil, false)
+	res, err = s.CheckpointSave(d, res.Root.Tree, 1, nil, false, false)
 	mustOK(t, err)
 	id := res.Root.Tree
 	names := []string{"mp_rank_00.safetensors", "mp_rank_01.safetensors", "mp_rank_02.safetensors"}
@@ -661,7 +662,7 @@ func TestDF162FalseClaims(t *testing.T) {
 	state := df162Make(rng)
 	host := t.TempDir()
 	s := OpenStoreT(t, t.TempDir())
-	res, err := s.CheckpointSave(state.layout(t, host, 0), "", 0, nil, false)
+	res, err := s.CheckpointSave(state.layout(t, host, 0), "", 0, nil, false, false)
 	mustOK(t, err)
 	id := res.Root.Tree
 	alter := func(what string, fn func(s df162State)) {
@@ -675,7 +676,7 @@ func TestDF162FalseClaims(t *testing.T) {
 		fn(x)
 		for _, kind := range []int{3, 7} {
 			d := x.layout(t, t.TempDir(), kind)
-			res, err := s.CheckpointSave(d, id, 0, nil, false)
+			res, err := s.CheckpointSave(d, id, 0, nil, false, false)
 			mustOK(t, err)
 			df162Exact(t, s, id, res.Root.Gen, d)
 			t.Logf("%s, layout %d: %+v", what, kind, res.Stats)
@@ -723,13 +724,13 @@ func TestDF162Incomplete(t *testing.T) {
 		d := state.layout(t, t.TempDir(), x.kind)
 		mustOK(t, x.harm(d))
 		trees, _ := s.FileTrees()
-		if _, err := s.CheckpointSave(d, "", 0, nil, false); !errors.Is(err, errCheckpointIncomplete) || !strings.Contains(err.Error(), x.says) {
+		if _, err := s.CheckpointSave(d, "", 0, nil, false, false); !errors.Is(err, errCheckpointIncomplete) || !strings.Contains(err.Error(), x.says) {
 			t.Fatalf("without %s: %v", x.name, err)
 		}
 		if now, _ := s.FileTrees(); len(now) != len(trees) {
 			t.Fatalf("without %s: a refused group left a tree", x.name)
 		}
-		res, err := s.CheckpointSave(d, "", 0, nil, true)
+		res, err := s.CheckpointSave(d, "", 0, nil, true, false)
 		mustOK(t, err)
 		df162Exact(t, s, res.Root.Tree, 1, d)
 		c, err := s.CheckpointOpen(res.Root.Tree, 0)
@@ -776,7 +777,7 @@ func TestDF162Crash(t *testing.T) {
 			dir := t.TempDir()
 			s, err := OpenStore(dir)
 			mustOK(t, err)
-			res, err := s.CheckpointSave(a, "", 0, nil, false)
+			res, err := s.CheckpointSave(a, "", 0, nil, false, false)
 			mustOK(t, err)
 			id := res.Root.Tree
 			crashed, n := false, 0
@@ -796,7 +797,7 @@ func TestDF162Crash(t *testing.T) {
 						}
 					}
 				}
-				s.CheckpointSave(b, id, 1, nil, false)
+				s.CheckpointSave(b, id, 1, nil, false, false)
 			}()
 			if !crashed && (skip == 0 || point == hookVolumeBlocksStored) {
 				t.Fatalf("%s was not reached", point)
@@ -815,7 +816,7 @@ func TestDF162Crash(t *testing.T) {
 				df162Exact(t, s, id, 2, b)
 			}
 			df162Clean(t, s)
-			res, err = s.CheckpointSave(b, id, 0, nil, false)
+			res, err = s.CheckpointSave(b, id, 0, nil, false, false)
 			mustOK(t, err)
 			df162Exact(t, s, id, res.Root.Gen, b)
 		}
@@ -830,19 +831,19 @@ func TestDF162Fences(t *testing.T) {
 	a, b, c := state.layout(t, host, 0), state.layout(t, host, 3), state.layout(t, host, 7)
 	dir := t.TempDir()
 	s := OpenStoreT(t, dir)
-	res, err := s.CheckpointSave(a, "", 0, nil, false)
+	res, err := s.CheckpointSave(a, "", 0, nil, false, false)
 	mustOK(t, err)
 	id := res.Root.Tree
 	version := func(r *FileTreeRoot) uint16 { return binary.LittleEndian.Uint16(r.raw[8:]) }
 	if version(res.Root) != 1 || slices.Contains(s.formatSnapshot().Features, ftWeaveFeature) {
 		t.Fatal("a tree without woven extents is not written as before")
 	}
-	res, err = s.CheckpointSave(b, id, 0, nil, false)
+	res, err = s.CheckpointSave(b, id, 0, nil, false, false)
 	mustOK(t, err)
 	if version(res.Root) != 2 || !slices.Contains(s.formatSnapshot().Features, ftWeaveFeature) || res.Stats.Woven == 0 {
 		t.Fatalf("version %d, %+v", version(res.Root), res.Stats)
 	}
-	if _, err := s.CheckpointSave(b, id, 1, nil, false); !errors.Is(err, errVolumeConflict) {
+	if _, err := s.CheckpointSave(b, id, 1, nil, false, false); !errors.Is(err, errVolumeConflict) {
 		t.Fatalf("a stale expected head: %v", err)
 	}
 	if old := os.Getenv("DF162_OLD_ENGINE"); old != "" {
@@ -875,7 +876,7 @@ func TestDF162Fences(t *testing.T) {
 		t.Fatal("the import did not record the feature")
 	}
 	df162Exact(t, d, id, 2, b)
-	res, err = d.CheckpointSave(c, id, 0, nil, false)
+	res, err = d.CheckpointSave(c, id, 0, nil, false, false)
 	mustOK(t, err)
 	df162Exact(t, d, id, 3, c)
 	df162Clean(t, d)
@@ -919,10 +920,10 @@ func TestDF162Damage(t *testing.T) {
 	t.Cleanup(func() { volPackBytes = was })
 	s, err := OpenStore(dir)
 	mustOK(t, err)
-	res, err := s.CheckpointSave(a, "", 0, nil, false)
+	res, err := s.CheckpointSave(a, "", 0, nil, false, false)
 	mustOK(t, err)
 	id := res.Root.Tree
-	_, err = s.CheckpointSave(b, id, 0, nil, false)
+	_, err = s.CheckpointSave(b, id, 0, nil, false, false)
 	mustOK(t, err)
 	_, err = s.FileTreeRetain(id, 1)
 	mustOK(t, err)
@@ -976,6 +977,35 @@ func TestDF162Damage(t *testing.T) {
 	}))
 	if failed == 0 {
 		t.Fatal("no read met the damage")
+	}
+}
+
+// TestDF162PickleBomb: a short pickle of shared lists spells 8^40 values; reading it takes no time worth mentioning.
+func TestDF162PickleBomb(t *testing.T) {
+	b := []byte{0x80, 2, ']'}
+	for i := range 40 {
+		b = append(b, 'q', byte(i), '0', ']', '(') // remember the list so far; a new one holds it eight times
+		for range 8 {
+			b = append(b, 'h', byte(i))
+		}
+		b = append(b, 'e')
+	}
+	b = append(b, '.')
+	if v, err := ckUnpickle(b); err != nil || len(ckItems(v)) != 8 {
+		t.Fatalf("the pickle does not say what the test means: %v", err)
+	}
+	var z bytes.Buffer
+	w := zip.NewWriter(&z)
+	f, err := w.CreateHeader(&zip.FileHeader{Name: "archive/data.pkl", Method: zip.Store})
+	mustOK(t, err)
+	_, err = f.Write(b)
+	mustOK(t, errors.Join(err, w.Close()))
+	at := time.Now()
+	if out, _, err := ckTorch(bytes.NewReader(z.Bytes()), 0, int64(z.Len())); err != nil || len(out) != 0 {
+		t.Fatalf("%d tensors, %v", len(out), err)
+	}
+	if d := time.Since(at); d > 5*time.Second {
+		t.Fatalf("%v", d)
 	}
 }
 

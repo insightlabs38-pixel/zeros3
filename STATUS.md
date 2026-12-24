@@ -137,7 +137,7 @@ understand a required format must refuse the store instead of guessing.
 | Volume root | 2 | `volumes/<uuid>/<generation>.zvr`, magic `ZS3VROOT`; map nodes `ZVN2` and overlay runs `ZVR2` are CAS chunks (DF148). Version 1 (`ZVN1`, `ZVR1`, DF140) is read, kept and patched |
 | Volume flush log | 1 | `volumes/<uuid>/<generation>.zvl`, magic `ZS3VLOG1`, records `ZVLR`: edits flushed after that generation (DF149) |
 | Volume bundle | 1 | one volume generation, full or against a base, magic `ZS3BVOL1` (DF140) |
-| File tree root | 1 | `filetrees/<uuid>/<generation>.zft`, magic `ZS3FTREE`; map nodes and overlay runs `ZFN1` are CAS chunks; feature `filetrees` (DF150) |
+| File tree root | 1, 2 | `filetrees/<uuid>/<generation>.zft`, magic `ZS3FTREE`; map nodes and overlay runs `ZFN1` are CAS chunks; feature `filetrees` (DF150). Version 2: extents may be woven, feature `treeweave` (DF162) |
 | File tree bundle | 1 | one tree generation, full or against a base, magic `ZS3BFTR1` (DF150) |
 | Archive | 1 | a tar whose first member is `zeros3-archive/README.txt`, the format's own text: many roots over one record set, alone or against base archives named by ID (DF158) |
 

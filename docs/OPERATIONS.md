@@ -1316,6 +1316,41 @@ zeros3 tree retain -store ./data -keep 30 TREE           # then gc and repack as
   tree use `tree bundle-export` (with `-base GEN`) and `tree bundle-import`,
   which follow the rules of volume bundles.
 
+## Model checkpoints
+
+`zeros3 checkpoint` keeps a checkpoint of many files as one generation of a file tree
+and stores it as references where an earlier one has the same tensors, even if the
+files, their order or the number of ranks differ.
+
+```sh
+zeros3 checkpoint save -store ./data ./ckpt/step-1000            # prints the tree's ID
+zeros3 checkpoint save -store ./data ./ckpt/step-2000 TREE       # the next generation, looked up in the head
+zeros3 checkpoint save -store ./data -like TREE@2 ./export-hf    # another tree that shares its tensors
+zeros3 checkpoint status -store ./data TREE                      # formats, tensors, what is missing
+zeros3 checkpoint tensors -store ./data TREE
+zeros3 checkpoint cat -store ./data -slice 0:10,: TREE model.embed_tokens.weight > rows.bin
+zeros3 checkpoint extract -store ./data -match '^model\.' -out model.safetensors TREE
+zeros3 checkpoint restore -store ./data -gen 1 -out ./step-1000 TREE
+```
+
+- **Files are kept exactly**, including headers, padding and files it does not
+  understand; `restore` gives them back byte for byte. `cat` and `extract` are derived:
+  they put a tensor together from its parts, whatever layout it was saved in.
+- **All or nothing.** The generation appears when every file is stored. A group that lacks a file
+  its index, `.metadata` or numbered names call for, or has a file cut short, is refused;
+  `-partial` stores it, and `status` and `restore` go on saying so. A directory that
+  changes while it is read is refused too. Not noticed: a missing rank when
+  no file tells how many there are (one Safetensors file per rank without an index).
+- **What is found again:** tensors equal in value and type, whole or split along any one axis, or two on a mesh.
+  Values that changed are stored as in any tree, so
+  consecutive training steps usually share nothing. Transposed, fused or converted tensors do not match.
+- Understood: Safetensors, PyTorch distributed checkpoints, zip files of `torch.save`.
+  Nothing in a pickle is executed. Loading a restored file with a program that does is at your own risk, as ever.
+- Save a directory with several copies of one state (a distributed checkpoint and an exported model) as
+  one group: the later copy refers to the earlier one.
+- Generations are listed, deleted, bundled and archived with `zeros3 tree` and `zeros3 archive`. A
+  `tree bundle-export -base GEN` of a new layout holds little more than its headers.
+
 ## Snapshots and multipart roots
 
 Snapshots and active multipart uploads are reachability roots.

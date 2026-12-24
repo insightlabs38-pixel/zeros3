@@ -191678,10 +191678,16 @@ func ckTorch(r io.ReaderAt, off, n int64) (out []*ckPart, whole bool, err error)
 	if err != nil {
 		return nil, true, nil
 	}
-	budget := 1 << 22
+	budget := 1 << 22 // values may be shared, so that a short pickle can spell a very large tree
 	var walk func(name string, v any, depth int)
 	walk = func(name string, v any, depth int) {
-		if budget--; budget < 0 || depth > 24 || len(name) > 4096 {
+		switch v.(type) {
+		case *ckMap, *ckList, ckList, *ckCall:
+		default:
+			budget--
+			return
+		}
+		if budget -= 4 + len(name); budget < 0 || depth > 24 {
 			return
 		}
 		join := func(k string) string {
@@ -191692,7 +191698,7 @@ func ckTorch(r io.ReaderAt, off, n int64) (out []*ckPart, whole bool, err error)
 		}
 		switch c := v.(type) {
 		case *ckMap:
-			for i := 0; i+1 < len(c.kv); i += 2 {
+			for i := 0; i+1 < len(c.kv) && budget > 0; i += 2 {
 				switch k := c.kv[i].(type) {
 				case string:
 					walk(join(k), c.kv[i+1], depth+1)
@@ -191702,6 +191708,9 @@ func ckTorch(r io.ReaderAt, off, n int64) (out []*ckPart, whole bool, err error)
 			}
 		case ckList, *ckList:
 			for i, x := range ckItems(c) {
+				if budget <= 0 {
+					break
+				}
 				walk(join(strconv.Itoa(i)), x, depth+1)
 			}
 		case *ckCall:
@@ -192081,12 +192090,13 @@ type ckSave struct {
 	bases  []*ckBase                      // the nearest first
 	fixed  int                            // bases of other generations, at the end
 	now    ckKey                          // of the files being stored
+	placed map[*ckPart][]ckPlaced         // by a tensor's first part
 	begun  bool
 	stats  CheckpointStats
 }
 
 func newCKSave(t *FileTree, l *ckLayout, bases []*ckBase) *ckSave {
-	k := &ckSave{t: t, files: map[string][]*ckPart{}, groups: ckGroups(l.parts), bases: bases, fixed: len(bases)}
+	k := &ckSave{t: t, placed: map[*ckPart][]ckPlaced{}, files: map[string][]*ckPart{}, groups: ckGroups(l.parts), bases: bases, fixed: len(bases)}
 	for _, p := range l.parts {
 		k.files[p.file] = append(k.files[p.file], p)
 	}
@@ -192219,6 +192229,16 @@ func (k *ckSave) file(y *ftSync, name string, src *os.File, f *FileTreeFile, siz
 	return true, f.writePool(pool)
 }
 
+// places is ckPlacements, once per tensor and not once per rank.
+func (k *ckSave) places(parts []*ckPart) []ckPlaced {
+	x, ok := k.placed[parts[0]]
+	if !ok {
+		x = ckPlacements(parts)
+		k.placed[parts[0]] = x
+	}
+	return x
+}
+
 // find returns the ranges of p that some base has, proved, in order.
 func (k *ckSave) find(p *ckPart, src *os.File) ([]ckMapped, error) {
 	group := k.groups[p.key()][p.name]
@@ -192228,7 +192248,7 @@ func (k *ckSave) find(p *ckPart, src *os.File) ([]ckMapped, error) {
 		if len(have) == 0 || have[0].elem != p.elem {
 			continue
 		}
-		mine, theirs := ckPlacements(group), ckPlacements(have)
+		mine, theirs := k.places(group), k.places(have)
 		if len(have) == 1 && have[0].at == nil && slices.Equal(have[0].shape, p.shape) { // the same tensor, whatever the others are
 			mine = []ckPlaced{{p.shape, make([][]int64, len(group))}}
 			mine[0].at[self] = make([]int64, len(p.shape))
@@ -192538,8 +192558,9 @@ func ckTreeFiles(r *FileTreeReader) (f *ckFiles, ino map[string]uint64, err erro
 
 // CheckpointSave stores a host directory as the next generation of a tree ("": a new one). like names generations
 // ("TREE" or "TREE@GEN") whose tensors may be referenced beside those of the tree's head. An incomplete group is refused
-// unless partial is set; so is one that changes while it is read.
-func (s *Store) CheckpointSave(dir, tree string, expect uint64, like []string, partial bool) (res CheckpointResult, err error) {
+// unless partial is set; so is one that changes while it is read. As in SyncDir, a file whose size and time are those in the
+// head is not read again unless checksum is set.
+func (s *Store) CheckpointSave(dir, tree string, expect uint64, like []string, partial, checksum bool) (res CheckpointResult, err error) {
 	host, err := ckHostFiles(dir)
 	if err != nil {
 		return res, err
@@ -192588,7 +192609,7 @@ func (s *Store) CheckpointSave(dir, tree string, expect uint64, like []string, p
 		}
 	}
 	k := newCKSave(t, l, bases)
-	if res.Sync, err = t.syncDir(dir, "", FileTreeSyncOptions{}, k); err != nil {
+	if res.Sync, err = t.syncDir(dir, "", FileTreeSyncOptions{Checksum: checksum}, k); err != nil {
 		return res, err
 	}
 	if len(res.Sync.Changing) > 0 {
@@ -192788,7 +192809,8 @@ Model checkpoints of many files as one generation of a file tree, on an offline 
 exactly; tensors that an earlier checkpoint holds in other files or split over other ranks are stored as references.
   save DIR [TREE]              the directory as a new tree, or as the next generation of TREE; tensors are looked for in
                                TREE's head and in the trees named by -like TREE[@GEN]; refused if files are missing or
-                               cut off, unless -partial; -expect GEN refuses another head
+                               cut off, unless -partial; -expect GEN refuses another head; -checksum also reads files
+                               whose size and time are those in the head
   status TREE                  formats, tensors, and what is missing
   tensors TREE                 one JSON object per line
   cat [-slice 0:10,:,5] TREE NAME       a tensor's bytes in row-major order, from any layout
@@ -192845,6 +192867,7 @@ func runCheckpoint(args []string) {
 	gen := f.Uint64("gen", 0, "generation (0: the head)")
 	expect := f.Uint64("expect", 0, "save: refuse unless the head is this generation")
 	partial := f.Bool("partial", false, "save, restore: accept an incomplete group")
+	checksum := f.Bool("checksum", false, "save: read files whose size and time are unchanged too")
 	owners := f.Bool("owners", false, "restore: set owners (needs the privilege)")
 	out := f.String("out", "", "new output file or directory")
 	match := f.String("match", "", "extract: names (DIR/NAME), a regular expression")
@@ -192868,14 +192891,14 @@ func runCheckpoint(args []string) {
 	}
 	s, err := open(*dir)
 	fail(err)
-	err = s.checkpointCommand(cmd, f.Args(), *gen, *expect, *partial, *owners, *out, *match, *slice, *format, like, os.Stdout)
+	err = s.checkpointCommand(cmd, f.Args(), *gen, *expect, *partial, *checksum, *owners, *out, *match, *slice, *format, like, os.Stdout)
 	if cerr := s.Close(); err == nil {
 		err = cerr
 	}
 	fail(err)
 }
 
-func (s *Store) checkpointCommand(cmd string, args []string, gen, expect uint64, partial, owners bool, out, match, slice, format string, like []string, w io.Writer) error {
+func (s *Store) checkpointCommand(cmd string, args []string, gen, expect uint64, partial, checksum, owners bool, out, match, slice, format string, like []string, w io.Writer) error {
 	show := func(v any) error {
 		enc := json.NewEncoder(w)
 		enc.SetIndent("", "  ")
@@ -192886,7 +192909,7 @@ func (s *Store) checkpointCommand(cmd string, args []string, gen, expect uint64,
 		if len(args) > 1 {
 			tree = args[1]
 		}
-		res, err := s.CheckpointSave(args[0], tree, expect, like, partial)
+		res, err := s.CheckpointSave(args[0], tree, expect, like, partial, checksum)
 		if err != nil {
 			return err
 		}
