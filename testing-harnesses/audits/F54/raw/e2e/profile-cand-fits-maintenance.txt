@@ -1,0 +1,54 @@
+File: zeros3-candprof
+Build ID: 49f9ad464389e811667ae82771bc3e91ad26beb8
+Type: cpu
+Time: 2026-12-24 13:46:37 UTC
+Duration: 8s, Total samples = 8.46s (105.74%)
+Showing nodes accounting for 3.21s, 37.94% of 8.46s total
+Dropped 177 nodes (cum <= 0.04s)
+Showing top 45 nodes out of 162
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      5.66s 66.90%  main.(*maintRunner).loop
+         0     0%     0%      5.48s 64.78%  main.(*Store).maintainOnline
+         0     0%     0%      5.48s 64.78%  main.(*Store).maintainPass
+         0     0%     0%      5.48s 64.78%  main.(*maintRunner).passWith
+         0     0%     0%      5.37s 63.48%  main.(*packCompressor).encode
+         0     0%     0%      5.37s 63.48%  main.(*packCompressor).encodeAlone
+         0     0%     0%      5.28s 62.41%  main.(*Store).carryLivePacks
+         0     0%     0%      5.28s 62.41%  main.(*Store).carryLivePacksOnce
+         0     0%     0%      5.26s 62.17%  main.(*Store).stagePackWithin
+         0     0%     0%      5.21s 61.58%  main.(*Store).stageRecordsParallel
+         0     0%     0%      5.21s 61.58%  main.(*Store).stageRecordsParallel.func2
+         0     0%     0%      5.21s 61.58%  main.(*Store).stageRecordsParallel.func2.3
+         0     0%     0%      5.21s 61.58%  main.(*Store).stageRecordsParallel.func3
+         0     0%     0%      5.21s 61.58%  main.parallelForState[go.shape.*uint8]
+         0     0%     0%      4.77s 56.38%  main.(*packCompressor).encodeNum
+     0.01s  0.12%  0.12%      2.86s 33.81%  main.(*rxEncoder).plan
+     0.02s  0.24%  0.35%      2.75s 32.51%  main.(*nxEncoder).encode
+     0.52s  6.15%  6.50%      2.58s 30.50%  main.(*nxEncoder).columns
+         0     0%  6.50%      2.47s 29.20%  main.nxRecord
+         0     0%  6.50%      2.30s 27.19%  main.rxRecord
+         0     0%  6.50%      2.29s 27.07%  main.(*Store).contentPrice
+         0     0%  6.50%      2.29s 27.07%  main.(*rgGraph).keepPrices.func2
+         0     0%  6.50%      2.29s 27.07%  main.rgParallel.func1
+     0.15s  1.77%  8.27%      2.26s 26.71%  main.(*nxEncoder).spread
+         0     0%  8.27%      2.23s 26.36%  main.packPriceLen
+         0     0%  8.27%      2.05s 24.23%  main.(*rxEncoder).refine
+         0     0%  8.27%      1.56s 18.44%  main.(*scEncoder).block
+         0     0%  8.27%      1.37s 16.19%  main.rxPrice
+         0     0%  8.27%      1.33s 15.72%  slices.Sort[go.shape.[]uint64,go.shape.uint64] (inline)
+     0.04s  0.47%  8.75%      1.33s 15.72%  slices.pdqsortOrdered[go.shape.uint64]
+         0     0%  8.75%      0.98s 11.58%  main.(*nxEncoder).pick
+         0     0%  8.75%      0.93s 10.99%  compress/flate.(*compressor).deflateFast
+     0.49s  5.79% 14.54%      0.87s 10.28%  main.(*scEncoder).parse
+     0.04s  0.47% 15.01%      0.84s  9.93%  main.(*nxEncoder).byPlace
+         0     0% 15.01%      0.81s  9.57%  main.(*rxEncoder).encode
+     0.76s  8.98% 24.00%      0.80s  9.46%  slices.partitionOrdered[go.shape.uint64]
+     0.33s  3.90% 27.90%      0.79s  9.34%  compress/flate.(*fastEncL6).encode
+     0.26s  3.07% 30.97%      0.71s  8.39%  main.nxBins
+     0.22s  2.60% 33.57%      0.66s  7.80%  main.(*rxEncoder).fieldCost
+         0     0% 33.57%      0.65s  7.68%  compress/flate.(*Writer).Write (inline)
+         0     0% 33.57%      0.65s  7.68%  compress/flate.(*compressor).write
+     0.37s  4.37% 37.94%      0.63s  7.45%  main.(*scEncoder).matches
+         0     0% 37.94%      0.56s  6.62%  main.(*nxEncoder).refine
+         0     0% 37.94%      0.54s  6.38%  main.(*packCompressor).encodeIndependent
+         0     0% 37.94%      0.54s  6.38%  main.(*packCompressor).encodeIndependentBelow

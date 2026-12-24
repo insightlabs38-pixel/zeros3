@@ -1,0 +1,10 @@
+Focused tests on f54-cand 3043a7f3c (engine 1610e3d7), go1.27.5, this host:
+- TestF54RowExact, TestF54RowSearch, TestF54RowLifecycle pass (normal mode); FuzzF54RowDecode 60 s, 157k execs, clean.
+- Selection (selection.txt: 114 tests and fuzz seeds of DF139/DF135/DF23/DF72/DF116/DF44/DF102/DF110/B6/GF1/GF5/DF141/DF157/DF155/DF128/GF3/F54):
+  normal mode: candidate 113 pass + TestDF72ScreenMixtures/1 failed once (selection-normal-cand.log); pin all pass (selection-normal-pin.log).
+  TestDF72ScreenMixtures/1 repeated 200 times: candidate 2 fail, pin 3 fail (df72-flake.txt): a pre-existing flake (raw sample positions seed
+  from the pack id), not introduced.
+- retire-all lane (ZEROS3_G1_RETIRE_ALL=1): all pass except TestAuthorityDF110ModelRanges, which fails the same way on the pin in that lane;
+  validate.sh runs TestAuthority* natively (authority lane), where it passes on both (1.4-1.7 s pin, 1.6-1.7 s candidate after the array gate).
+- TestDF45ProducerIdentity regenerated (rgProducerSums/rgProducerSource) and passes; toc_check passes for zeros3.go and zeros3_test.go.
+- No final DF gate was run (audit rule).
