@@ -1,0 +1,40 @@
+x-babel labold 1
+whole round 1: 23654544 bytes cpu 9.57 wall 2.67  cpu us/B 0.405
+range    4096: p50 6.1 ms p99 21.1 ms cpu/read 10.7 ms
+range   65536: p50 27.7 ms p99 55.3 ms cpu/read 35.9 ms
+range 1048576: p50 128.5 ms p99 151.7 ms cpu/read 451.9 ms
+x-babel lab 1
+whole round 1: 23654544 bytes cpu 4.94 wall 1.51  cpu us/B 0.209
+range    4096: p50 4.1 ms p99 14.8 ms cpu/read 8.6 ms
+range   65536: p50 17.1 ms p99 31.5 ms cpu/read 26.4 ms
+range 1048576: p50 77.9 ms p99 106.3 ms cpu/read 276.0 ms
+x-babel labold 2
+whole round 1: 23654544 bytes cpu 9.74 wall 2.72  cpu us/B 0.412
+range    4096: p50 6.3 ms p99 16.0 ms cpu/read 10.8 ms
+range   65536: p50 28.6 ms p99 53.9 ms cpu/read 38.2 ms
+range 1048576: p50 129.8 ms p99 150.6 ms cpu/read 460.4 ms
+x-babel lab 2
+whole round 1: 23654544 bytes cpu 5.26 wall 1.60  cpu us/B 0.222
+range    4096: p50 3.9 ms p99 10.7 ms cpu/read 8.0 ms
+range   65536: p50 15.6 ms p99 29.8 ms cpu/read 25.1 ms
+range 1048576: p50 77.1 ms p99 104.1 ms cpu/read 267.7 ms
+x-pydcore labold 1
+whole round 1: 8365365 bytes cpu 2.38 wall 0.67  cpu us/B 0.285
+range    4096: p50 8.6 ms p99 18.0 ms cpu/read 15.3 ms
+range   65536: p50 21.9 ms p99 57.6 ms cpu/read 35.6 ms
+range 1048576: p50 235.7 ms p99 290.8 ms cpu/read 274.7 ms
+x-pydcore lab 1
+whole round 1: 8365365 bytes cpu 2.40 wall 0.68  cpu us/B 0.287
+range    4096: p50 8.2 ms p99 19.4 ms cpu/read 15.3 ms
+range   65536: p50 24.7 ms p99 62.1 ms cpu/read 39.4 ms
+range 1048576: p50 245.5 ms p99 308.4 ms cpu/read 288.1 ms
+x-pydcore labold 2
+whole round 1: 8365365 bytes cpu 2.39 wall 0.66  cpu us/B 0.285
+range    4096: p50 8.0 ms p99 16.4 ms cpu/read 14.7 ms
+range   65536: p50 22.7 ms p99 72.9 ms cpu/read 37.2 ms
+range 1048576: p50 228.1 ms p99 279.3 ms cpu/read 264.4 ms
+x-pydcore lab 2
+whole round 1: 8365365 bytes cpu 2.47 wall 0.68  cpu us/B 0.295
+range    4096: p50 7.4 ms p99 18.5 ms cpu/read 15.1 ms
+range   65536: p50 22.8 ms p99 51.2 ms cpu/read 35.9 ms
+range 1048576: p50 260.6 ms p99 346.5 ms cpu/read 300.8 ms

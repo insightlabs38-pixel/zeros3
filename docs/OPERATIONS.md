@@ -882,6 +882,12 @@ mixed and hot profiles usually refuse them; use the archive profile for cold
 release archives. `-codec-replay` is the pre-B8 nested replay. Results:
 `testing-harnesses/next/b8/README.md`.
 
+Recipes name the compressor when they know it (DF174): zlib levels 4-9 (GNU gzip, CPython, Ruby, Java), the zlib of
+Node.js, Go up to 1.26 and miniz_oxide (Rust). Such a recipe takes about 0.1-0.5% of a large gzip stream instead of 2-5%; many small
+ZIP members take 1-2%. The first record that holds one raises the store feature `dflexact`, and older builds then refuse the
+store. Other compressors keep the general recipe. A gzip file of several members (Alpine packages, eStargz layers) is replayed too.
+Results: `testing-harnesses/deep-frontier/DF174/README.md`.
+
 Authority records are published into append-only group files instead of one file each (B9; the native
 default since DF91, `-record-groups` on migrate and optimize is kept and implies it). The first grouped
 publication durably raises the store feature `recgroup` before its frame is written, so builds that predate

@@ -1,0 +1,3 @@
+use std::io::Write;
+fn main(){let a:Vec<String>=std::env::args().collect();let p=std::fs::read(&a[1]).unwrap();
+for l in 2..11u32{let mut e=flate2::write::DeflateEncoder::new(Vec::new(),flate2::Compression::new(l));e.write_all(&p).unwrap();std::fs::write(format!("{}/miniz.{}",a[2],l),e.finish().unwrap()).unwrap();}}

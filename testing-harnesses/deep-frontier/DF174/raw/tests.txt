@@ -1,0 +1,38 @@
+Engine blob 63815259bb2e5c3b947ca0c4c99598a7a71d1762, Go 1.27.5, 4 vCPU. Names selected by source search for the changed functions (replay units, seek, ZIP and gzip builders, canonical planning).
+
+normal, lane A (1m14s, engine before the section move and the producer table; same code): TestDF174*, TestDF107*, TestDF30Canon*, TestC11GzipProofCheckpoint, TestC17*, TestRepCodecSeek*,
+  TestRepIRMatchLengthBoundaries, TestDF127(LongChainsSearch|ReplayBatches), TestDF1PackedTokensEquivalent, TestDF10ExactChainDifferential: pass; 3 lab tests skip (need data)
+normal, lane B (5m58s, same engine): TestB8*, TestB10Splice*, TestB10IncumbentNoWorse, TestB9(ExeRepresentation|WindowCache), TestDF114*, TestDF109ExeLifecycle, TestDF111ManagedLifecycle,
+  TestDF125MaterializedChunksPacked: pass but TestB10SpliceRefusals, whose fixture expected a gzip file of two members to be refused; expectation changed, passes below.
+  Longer than intended: TestB8CrashMatrix and TestB10SpliceCrashMatrix are most of it. They publish the changed recipes and were not repeated.
+retire-all (ZEROS3_G1_RETIRE_ALL=1), final engine, 1m35s: 
+  --- PASS: TestB10SpliceRefusals (0.63s)
+  --- PASS: TestB8CanonicalCrossFormat (13.10s)
+  --- PASS: TestB8ZipExact (2.93s)
+  --- PASS: TestB8ZipTableFuzz (0.44s)
+  --- PASS: TestB8ConcurrentReads (7.37s)
+  --- PASS: TestRepCodecSeekableRanges (18.32s)
+  --- PASS: TestRepCodecSeekIndexIntegrity (0.25s)
+  --- PASS: TestDF107ZipSeekExact (9.91s)
+  --- PASS: TestDF107ZipSeekIntegrity (0.69s)
+  --- PASS: TestDF107RestartHeaders (0.23s)
+  --- PASS: TestDF107ZipSeekFeature (9.67s)
+  --- PASS: TestDF107ZipConcurrentFirstTouch (0.50s)
+  --- PASS: TestDF107ZipDeclaredSizeHint (0.31s)
+  --- PASS: TestDF174GoldenCompressors (1.02s)
+  --- PASS: TestDF174Units (4.10s)
+  --- PASS: TestDF174LongSearch (4.97s)
+  --- PASS: TestDF174UnitDamage (0.00s)
+  --- PASS: TestDF174Store (6.67s)
+  --- PASS: TestDF174ZipPlanCache (0.71s)
+  --- PASS: TestDF174GzipMembers (1.07s)
+  --- SKIP: TestDF30CanonPasses (0.00s)
+  --- PASS: TestDF30CanonCache (5.80s)
+  --- PASS: TestDF30CanonRejectCache (0.68s)
+  --- PASS: TestDF45ProducerIdentity (5.42s)
+race, final engine (3m45s of tests): --- PASS: TestDF174Units (84.53s) --- PASS: TestDF174Store (112.32s) --- PASS: TestDF174ZipPlanCache (5.83s) --- PASS: TestDF174GzipMembers (21.20s) 
+fuzz: FuzzDF174Unit 40 s, no failure. gofmt, go vet, source map check: clean.
+
+Planted defects, TestDF174* on copies of the engine: chain numbers aliased a window back, Go's window slide ignored, ties in Go's code lengths reversed: each caught by TestDF174GoldenCompressors.
+  The length to beat always written as 0: not caught, and harmless (a few more exceptions, output exact).
+Not run: scripts/validate.sh fast and authority, root-qualify (DF175).

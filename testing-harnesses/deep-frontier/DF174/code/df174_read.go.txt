@@ -1,0 +1,54 @@
+//go:build df174lab
+
+package main
+
+import (
+	"fmt"
+	"io"
+	"log"
+	"math/rand/v2"
+	"os"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+)
+
+// TestLabRead: whole and ranged reads of every live object of STORE, read caches purged before each.
+func TestLabRead(t *testing.T) {
+	log.SetOutput(io.Discard)
+	s, err := openStoreWith(os.Getenv("STORE"), true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	var lms []liveMan
+	mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error { lms = append(lms, lm); return nil }))
+	slices.SortFunc(lms, func(a, b liveMan) int { return strings.Compare(a.key, b.key) })
+	for round := range 2 {
+		c0, t0 := labCPU(), time.Now()
+		var n int64
+		for _, lm := range lms {
+			s.purgeReadCaches()
+			b, err := labRead(s, lm.man, 0, lm.man.TotalLength-1)
+			mustOK(t, err)
+			n += int64(len(b))
+		}
+		fmt.Printf("whole round %d: %d bytes cpu %.2f wall %.2f  cpu us/B %.3f\n", round, n, (labCPU() - c0).Seconds(), time.Since(t0).Seconds(), (labCPU()-c0).Seconds()*1e6/float64(n))
+	}
+	for _, sz := range []int64{4 << 10, 64 << 10, 1 << 20} {
+		r := rand.New(rand.NewPCG(1, 174))
+		var us []float64
+		c0 := labCPU()
+		for range 60 {
+			m := lms[r.IntN(len(lms))].man
+			k := min(sz, m.TotalLength)
+			off := r.Int64N(m.TotalLength - k + 1)
+			s.purgeReadCaches()
+			t0 := time.Now()
+			_, err := labRead(s, m, off, off+k-1)
+			mustOK(t, err)
+			us = append(us, float64(time.Since(t0).Microseconds()))
+		}
+		slices.Sort(us)
+		fmt.Printf("range %7d: p50 %.1f ms p99 %.1f ms cpu/read %.1f ms\n", sz, us[30]/1000, us[59]/1000, (labCPU()-c0).Seconds()*1000/60)
+	}
+}
