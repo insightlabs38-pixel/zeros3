@@ -71,6 +71,19 @@ func TestF52Lab(t *testing.T) {
 				}
 			}
 			srcSet[f] = set
+			if dump := os.Getenv("F52_DUMP"); dump != "" { // chunk ends per file and mode, for request accounting
+				var ends []int64
+				for _, c := range ch {
+					ends = append(ends, c.off+c.n)
+				}
+				b, _ := json.Marshal(map[string]any{"mode": label, "file": f, "ends": ends})
+				fd, err := os.OpenFile(dump, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+				if err != nil {
+					t.Fatal(err)
+				}
+				fd.Write(append(b, '\n'))
+				fd.Close()
+			}
 			fmt.Printf("F52LAB mode=%s file=%s chunks=%d small=%d bytes=%d\n", label, f, len(ch), small, len(b))
 			if pf := os.Getenv("F52_PAGES"); pf != "" { // JSON list of page starts per file
 				var pages map[string][]int64

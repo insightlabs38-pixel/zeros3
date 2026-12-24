@@ -70,9 +70,12 @@ def du(path):
     return int(subprocess.run(["du", "-sb", path], capture_output=True, text=True).stdout.split()[0])
 
 def proc_cpu(pid):
-    f = open(f"/proc/{pid}/stat").read().rsplit(")", 1)[1].split()
-    tck = os.sysconf("SC_CLK_TCK")
-    return (int(f[11]) + int(f[12])) / tck
+    """CPU seconds of all live threads, from per-thread schedstat (nanoseconds)."""
+    tot = 0
+    for t in os.listdir(f"/proc/{pid}/task"):
+        try: tot += int(open(f"/proc/{pid}/task/{t}/schedstat").read().split()[0])
+        except (FileNotFoundError, ProcessLookupError): pass
+    return tot / 1e9
 
 def proc_io(pid):
     d = {}

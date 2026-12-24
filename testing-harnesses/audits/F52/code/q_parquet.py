@@ -41,7 +41,7 @@ def run_duckdb(paths, q, port):
     cols, kind = QUERIES[q]
     src = "read_parquet([" + ",".join("'s3://%s'" % p for p in paths) + "])"
     if kind == "count":
-        return {"rows": con.sql(f"select count(*) from {src}").fetchone()[0]}
+        return {"rows": con.sql(f"select count(*) from {src}").fetchall()[0][0]}
     sel = "*" if cols is None else ",".join(cols)
     t = con.sql(f"select {sel} from {src}").arrow()
     if hasattr(t, "read_all"): t = t.read_all()

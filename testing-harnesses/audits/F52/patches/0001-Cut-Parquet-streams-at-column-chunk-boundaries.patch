@@ -1,20 +1,21 @@
-From 97660344705d1b27f8407f6da60e55e22aec3fd1 Mon Sep 17 00:00:00 2001
+From 7353e45678c0de9b6767d03359ff10bf2b92b120 Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
 Date: Thu, 24 Dec 2026 10:45:55 +0000
-Subject: [PATCH] Cut Parquet streams at page boundaries
+Subject: [PATCH] Cut Parquet streams at column chunk boundaries
 
-The chunker follows a Parquet file's page chain and makes page starts, inline
-column metadata and the footer start cuts, so pages share chunks wherever they
-stand (projections, rewrites) and column reads stop at their own chunks. Every
-ingest route agrees; ZEROS3_INGEST_ABLATE=nopagecut restores plain CDC.
+The chunker follows a Parquet file's page chain: dictionary pages, inline
+column metadata, the footer and data pages 64 KiB past the last cut become
+cuts, so column chunks share chunks wherever they stand (projections,
+rewrites) and reads verify fewer neighbouring bytes. All ingest routes agree;
+ZEROS3_INGEST_ABLATE=nopagecut restores plain CDC.
 ---
- zeros3.go          | 315 +++++++++++++++++++++++++++++++++-
- zeros3_f52_test.go | 408 +++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 718 insertions(+), 5 deletions(-)
+ zeros3.go          | 332 +++++++++++++++++++++++++++++++++++-
+ zeros3_f52_test.go | 407 +++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 730 insertions(+), 9 deletions(-)
  create mode 100644 zeros3_f52_test.go
 
 diff --git a/zeros3.go b/zeros3.go
-index ca04c184d..852ddef90 100644
+index ca04c184d..786fb6b44 100644
 --- a/zeros3.go
 +++ b/zeros3.go
 @@ -786,6 +786,302 @@ func cdcScan(p []byte, hash, mask uint64) (int, uint64) {
@@ -54,95 +55,94 @@ index ca04c184d..852ddef90 100644
 +
 +// pqWalk is the page-chain state of one stream. The zero value is ready.
 +type pqWalk struct {
-+	state     int8   // 0: expect PAR1 at 0; 1: walking; 2: done
-+	afterMeta bool   // next follows inline metadata: a cut whatever the segment before it
-+	cuts      int64  // format cuts made
-+	next      int64  // absolute offset of the next header
-+	hdr       []byte // bytes of the header at next seen so far
-+	have      int64  // absolute end of hdr
++	state     int8  // 0: expect PAR1 at 0; 1: walking; 2: done
++	afterMeta bool  // next follows inline metadata (or the magic): a cut whatever the segment before it
++	cuts      int64 // format cuts made
++	next      int64 // absolute offset of the next position (a header, or the end of the chain)
 +}
 +
-+// limit returns how long the chunk starting at abs may be, given the bytes d at
-+// abs (eof: no byte follows d): the distance to the next format cut within d, or
-+// -1 for none.
-+//
-+// A page start is a cut where the chunk before it holds at least
-+// cdcFormatMinSegment bytes; the first page always is (after "PAR1"). Inline
-+// ColumnMetaData (ColumnChunk.file_offset) starts a cut the same way, and the
-+// page after it always is one: a projection or rewrite that drops the metadata
-+// then cuts where the source did on both sides of it. The end of the chain (the
-+// footer, or the metadata before it) is a cut like a page start. Whether a
-+// position is a cut never depends on the bytes at or after it, so no cut waits
-+// for bytes beyond the chunk's window; the header there only says where the next
-+// position is, and one that ends beyond d puts that position beyond d too.
-+func (w *pqWalk) limit(abs int64, d []byte, eof bool) int {
++// cdcPageSegment is the least chunk before the start of a data page that is a
++// cut; dictionary pages (which open dictionary-encoded column chunks), pages
++// after inline metadata and the end of the chain use cdcFormatMinSegment.
++// Writers that cut pages at 20,000 rows make pages of a few KiB: cutting at
++// every one would make chunks of that size.
++var cdcPageSegment = cdcTargetChunkSize
++
++// limit returns how long the chunk starting at abs may be, given the bytes the
++// stream holds from abs (avail; eof: no byte follows them): the distance to the
++// next format cut within the chunk's window, or -1 for none; with hold, the
++// position at that distance is not resolved yet and the chunk may not pass it
++// until more bytes arrive. A position is resolved by the header that starts
++// there, so decisions read at most cdcPQHeaderMax bytes ahead and never depend
++// on how the bytes arrive.
++func (w *pqWalk) limit(abs int64, avail []byte, eof bool) (q int, hold bool) {
 +	if ingestAblate.noPageCut || w.state == 2 {
-+		return -1
++		return -1, false
 +	}
 +	if w.state == 0 {
-+		if abs != 0 || (len(d) < 4 && eof) || (len(d) >= 4 && string(d[:4]) != "PAR1") {
++		if abs != 0 || (len(avail) < 4 && eof) || (len(avail) >= 4 && string(avail[:4]) != "PAR1") {
 +			w.state = 2
-+			return -1
++			return -1, false
 +		}
-+		if len(d) < 4 {
-+			return -1
++		if len(avail) < 4 {
++			return 0, true
 +		}
 +		// The magic is a chunk of its own, so the first page starts a chunk
 +		// as it does wherever it stands in another file.
-+		w.state, w.next, w.have, w.hdr, w.afterMeta = 1, 4, 4, w.hdr[:0], true
++		w.state, w.next, w.afterMeta = 1, 4, true
 +	}
-+	end := abs + int64(len(d))
++	window := min(int64(len(avail)), cdcMaxChunkSize)
 +	for {
-+		if w.next > end {
-+			return -1
++		q := w.next - abs
++		if q > window || q < 0 {
++			return -1, false
 +		}
-+		// At most one format cut per cdcMinChunkSize of stream (plus a few), so a
-+		// crafted file cannot make more chunks than content-defined cuts could.
-+		if q := w.next - abs; q > 0 && (q >= cdcFormatMinSegment || w.afterMeta) && w.cuts < 8+w.next/cdcMinChunkSize {
-+			return int(q)
-+		}
-+		// Not a cut: the header at next says where the next position is.
-+		if lo, hi := w.have, min(end, w.next+cdcPQHeaderMax); lo < hi {
-+			if lo < abs { // bytes never shown: cannot happen for a stream fed in order
-+				w.state = 2
-+				return -1
-+			}
-+			w.hdr = append(w.hdr, d[lo-abs:hi-abs]...)
-+			w.have = hi
-+		}
-+		n, payload, ok, more := pqPageHeaderLen(w.hdr)
++		hdr := avail[q:min(int64(len(avail)), q+cdcPQHeaderMax)]
++		n, payload, typ, ok, more := pqPageHeaderLen(hdr)
 +		meta := false
 +		if !ok && !more {
-+			if m, ok2, more2 := tcStructLen(w.hdr, 0); ok2 {
-+				_, _, ok3, more3 := pqPageHeaderLen(w.hdr[m:])
++			if m, ok2, more2 := tcStructLen(hdr, 0); ok2 {
++				_, _, _, ok3, more3 := pqPageHeaderLen(hdr[m:])
 +				n, payload, ok, more, meta = m, 0, ok3, more3, true
 +			} else {
 +				more = more2
 +			}
 +		}
-+		if !ok {
-+			if more && !eof && len(w.hdr) < cdcPQHeaderMax {
-+				return -1 // the header ends beyond d, so the next position does too
-+			}
-+			w.state = 2 // the end of the chain
-+			return -1
++		if !ok && more && !eof && len(hdr) < cdcPQHeaderMax {
++			return int(q), true // the header at next is not all here yet
++		}
++		least := int64(cdcFormatMinSegment)
++		switch {
++		case w.afterMeta:
++			least = 1
++		case ok && !meta && typ != 2:
++			least = int64(cdcPageSegment)
++		}
++		if q >= least && q > 0 && w.cuts < 8+w.next/cdcMinChunkSize {
++			return int(q), false
++		}
++		if !ok { // the end of the chain
++			w.state = 2
++			return -1, false
 +		}
 +		w.next += int64(n) + payload
 +		w.afterMeta = meta
-+		w.hdr, w.have = w.hdr[:0], w.next
 +	}
 +}
 +
 +// passive reports that w makes no more cuts: content-defined cuts alone decide.
 +func (w *pqWalk) passive() bool { return w.state == 2 || ingestAblate.noPageCut }
 +
-+// cdcCutLimited is cdcCut for a chunk at abs under the format cuts of w.
-+func cdcCutLimited(w *pqWalk, abs int64, d []byte, i int, hash uint64, eof bool) (int, int, uint64) {
-+	q := w.limit(abs, d, eof)
++// cdcCutLimited is cdcCut for a chunk at abs under the format cuts of w; avail
++// holds the stream's bytes from abs (the chunk's window is its first
++// cdcMaxChunkSize), eof that no byte follows them.
++func cdcCutLimited(w *pqWalk, abs int64, avail []byte, i int, hash uint64, eof bool) (int, int, uint64) {
++	d := avail[:min(len(avail), cdcMaxChunkSize)]
++	q, hold := w.limit(abs, avail, eof)
 +	if q < 0 {
 +		return cdcCut(d, i, hash)
 +	}
-+	if n, sc, h := cdcCut(d[:q], i, hash); n > 0 {
++	if n, sc, h := cdcCut(d[:q], i, hash); n > 0 || hold {
 +		return n, sc, h
 +	}
 +	w.cuts++
@@ -150,13 +150,14 @@ index ca04c184d..852ddef90 100644
 +}
 +
 +// pqPageHeaderLen parses a Thrift compact PageHeader at the start of b: its
-+// length and compressed_page_size. more reports that b ends inside it.
-+func pqPageHeaderLen(b []byte) (n int, payload int64, ok, more bool) {
-+	var typ, unc, comp int64 = -1, -1, -1
++// length, compressed_page_size and type. more reports that b ends inside it.
++func pqPageHeaderLen(b []byte) (n int, payload, typ int64, ok, more bool) {
++	var unc, comp int64 = -1, -1
++	typ = -1
 +	i, last := 0, int16(0)
 +	for {
 +		if i >= len(b) {
-+			return 0, 0, false, true
++			return 0, 0, 0, false, true
 +		}
 +		h := b[i]
 +		i++
@@ -168,7 +169,7 @@ index ca04c184d..852ddef90 100644
 +		if d == 0 {
 +			v, k := tcVarint(b[i:])
 +			if k <= 0 {
-+				return 0, 0, false, k == 0
++				return 0, 0, 0, false, k == 0
 +			}
 +			i += k
 +			id = int16(int64(v>>1) ^ -int64(v&1))
@@ -177,7 +178,7 @@ index ca04c184d..852ddef90 100644
 +		if id >= 1 && id <= 3 && t == 5 {
 +			v, k := tcVarint(b[i:])
 +			if k <= 0 {
-+				return 0, 0, false, k == 0
++				return 0, 0, 0, false, k == 0
 +			}
 +			i += k
 +			x := int64(v>>1) ^ -int64(v&1)
@@ -193,17 +194,17 @@ index ca04c184d..852ddef90 100644
 +		}
 +		m, ok, more := tcSkip(b[i:], t, 0)
 +		if !ok {
-+			return 0, 0, false, more
++			return 0, 0, 0, false, more
 +		}
 +		i += m
 +		if i > cdcPQHeaderMax {
-+			return 0, 0, false, false
++			return 0, 0, 0, false, false
 +		}
 +	}
 +	if typ < 0 || typ > 3 || unc < 0 || comp < 0 || comp > cdcPQPageMax {
-+		return 0, 0, false, false
++		return 0, 0, 0, false, false
 +	}
-+	return i, comp, true, false
++	return i, comp, typ, true, false
 +}
 +
 +// tcVarint reads an unsigned varint: its value and length, 0 when b ends inside
@@ -334,7 +335,7 @@ index ca04c184d..852ddef90 100644
  	for empty := 0; ; {
  		d := c.buf[c.start:min(c.end, c.start+cdcMaxChunkSize)]
 -		n, scan, hash := cdcCut(d, c.scan, c.hash)
-+		n, scan, hash := cdcCutLimited(&c.pq, c.abs, d, c.scan, c.hash, c.eof && c.end-c.start <= cdcMaxChunkSize)
++		n, scan, hash := cdcCutLimited(&c.pq, c.abs, c.buf[c.start:c.end], c.scan, c.hash, c.eof)
  		if n == 0 && c.eof {
  			if len(d) == 0 {
  				return nil, io.EOF
@@ -377,11 +378,18 @@ index ca04c184d..852ddef90 100644
  			d := b.buf[off:min(filled, off+cdcMaxChunkSize)]
  			var n int
 -			if n, scan, hash = cdcCut(d, scan, hash); n == 0 {
-+			if n, scan, hash = cdcCutLimited(&pq, base+int64(off), d, scan, hash, eof && filled-off <= cdcMaxChunkSize); n == 0 {
++			if n, scan, hash = cdcCutLimited(&pq, base+int64(off), b.buf[off:filled], scan, hash, eof); n == 0 {
  				if !eof {
  					break // resumed at scan in the next batch
  				}
-@@ -45008,6 +45310,7 @@ func (s *Store) assembleMultipart(parts []*multipartPart, total int64, extra has
+@@ -45004,10 +45306,13 @@ func (s *Store) assembleMultipart(parts []*multipartPart, total int64, extra has
+ 	// The canonical scanner's unfinished chunk is buf[start:end] (shorter than
+ 	// cdcMaxChunkSize between pieces); whole names the part chunk it began with
+ 	// when that chunk started at a canonical cut.
+-	bp := getClassBuf(2 * cdcMaxChunkSize)
++	// A format cut may hold the unfinished chunk while it waits for a header
++	// (section 3a): up to cdcPQHeaderMax more bytes than a chunk.
++	bp := getClassBuf(2*cdcMaxChunkSize + cdcPQHeaderMax)
  	defer putClassBuf(bp)
  	buf := *bp
  	start, end, scan, hash := 0, 0, 0, uint64(0)
@@ -389,7 +397,7 @@ index ca04c184d..852ddef90 100644
  	var whole *[32]byte
  	var wholeSum [32]byte
  	wholeLen := 0
-@@ -45021,7 +45324,9 @@ func (s *Store) assembleMultipart(parts []*multipartPart, total int64, extra has
+@@ -45021,7 +45326,9 @@ func (s *Store) assembleMultipart(parts []*multipartPart, total int64, extra has
  		p := &ring[consumed%assembleLookahead]
  		consumed++
  		last := !more && consumed == issued
@@ -400,21 +408,43 @@ index ca04c184d..852ddef90 100644
  		if p.lazy && adopt {
  			// Hashed into the prefix when it was read and verified; reference it.
  			fireTestHook(hookBeforeChunkWrite)
-@@ -45071,7 +45376,7 @@ func (s *Store) assembleMultipart(parts []*multipartPart, total int64, extra has
+@@ -45071,7 +45378,7 @@ func (s *Store) assembleMultipart(parts []*multipartPart, total int64, extra has
  		end += copy(buf[end:], data)
  		for {
  			d := buf[start:min(end, start+cdcMaxChunkSize)]
 -			n, sc, h := cdcCut(d, scan, hash)
-+			n, sc, h := cdcCutLimited(&pq, res.size, d, scan, hash, false)
++			n, sc, h := cdcCutLimited(&pq, res.size, buf[start:end], scan, hash, false)
  			if n == 0 {
  				scan, hash = sc, h
  				break
+@@ -45084,11 +45391,18 @@ func (s *Store) assembleMultipart(parts []*multipartPart, total int64, extra has
+ 			scan, hash, whole = 0, 0, nil
+ 		}
+ 	}
+-	if start < end {
+-		known := whole != nil && end-start == wholeLen
+-		if err := emit(wholeSum, buf[start:end], known); err != nil {
++	for start < end { // the rest: a format cut may still fall in it (section 3a)
++		d := buf[start:min(end, start+cdcMaxChunkSize)]
++		n, _, _ := cdcCutLimited(&pq, res.size, buf[start:end], scan, hash, true)
++		if n == 0 {
++			n = len(d)
++		}
++		known := whole != nil && n == wholeLen
++		if err := emit(wholeSum, d[:n], known); err != nil {
+ 			return ingestResult{}, err
+ 		}
++		start += n
++		scan, hash, whole = 0, 0, nil
+ 	}
+ 	if res.size != total {
+ 		return ingestResult{}, errors.New("multipart: assembled size disagrees with the parts")
 diff --git a/zeros3_f52_test.go b/zeros3_f52_test.go
 new file mode 100644
-index 000000000..251147ae4
+index 000000000..45de5f6ff
 --- /dev/null
 +++ b/zeros3_f52_test.go
-@@ -0,0 +1,408 @@
+@@ -0,0 +1,407 @@
 +package main
 +
 +import (
@@ -493,61 +523,60 @@ index 000000000..251147ae4
 +	return append(b, "PAR1"...), spans
 +}
 +
-+// f52Ref cuts data the plain way: page starts from a whole-buffer walk (the
-+// rules of section 3a), content-defined cuts in between.
++// f52Ref cuts data the plain way: positions and their kinds from a whole-buffer
++// walk, then the rules of section 3a in order, content-defined cuts in between.
 +func f52Ref(data []byte) []int {
-+	var pos []int
++	type position struct {
++		at    int
++		least int
++	}
++	var pos []position
 +	if len(data) >= 4 && string(data[:4]) == "PAR1" && !ingestAblate.noPageCut {
 +		at, after := 4, true
-+		for {
-+			pos = append(pos, at)
-+			n, payload, ok, _ := pqPageHeaderLen(data[at:min(len(data), at+cdcPQHeaderMax)])
++		for at <= len(data) {
++			hdr := data[at:min(len(data), at+cdcPQHeaderMax)]
++			n, payload, typ, ok, _ := pqPageHeaderLen(hdr)
++			meta := false
 +			if !ok {
-+				m, ok2, _ := tcStructLen(data[at:min(len(data), at+cdcPQHeaderMax)], 0)
-+				if !ok2 {
-+					break
++				if m, ok2, _ := tcStructLen(hdr, 0); ok2 {
++					if _, _, _, ok3, _ := pqPageHeaderLen(hdr[m:]); ok3 {
++						n, payload, ok, meta = m, 0, true, true
++					}
 +				}
-+				if _, _, ok3, _ := pqPageHeaderLen(data[at+m : min(len(data), at+m+cdcPQHeaderMax)]); !ok3 {
-+					break
-+				}
-+				n = m
 +			}
-+			_ = after
-+			at += n + int(payload)
-+			if at > len(data) {
++			least := cdcFormatMinSegment
++			switch {
++			case after:
++				least = 1
++			case ok && !meta && typ != 2:
++				least = cdcPageSegment
++			}
++			pos = append(pos, position{at, least})
++			if !ok {
 +				break
 +			}
++			at += n + int(payload)
++			after = meta
 +		}
 +	}
-+	// Decide cuts in order: the same rule as pqWalk.limit, but over positions known in advance.
 +	var cuts []int
-+	start, cutsMade, afterMeta := 0, 0, true
-+	metaAt := map[int]bool{}
-+	for i := 1; i < len(pos); i++ {
-+		// pos[i] follows inline metadata when pos[i-1] was metadata
-+		if _, _, ok, _ := pqPageHeaderLen(data[pos[i-1]:min(len(data), pos[i-1]+cdcPQHeaderMax)]); !ok {
-+			metaAt[pos[i]] = true
-+		}
-+	}
-+	pi := 0
++	start, made, pi := 0, 0, 0
 +	for start < len(data) {
-+		for pi < len(pos) && pos[pi] <= start {
-+			pi++
-+		}
 +		d := data[start:min(len(data), start+cdcMaxChunkSize)]
 +		n := 0
-+		for k := pi; k < len(pos) && pos[k]-start <= len(d); k++ {
-+			q := pos[k] - start
-+			after := afterMeta && pos[k] == 4 || metaAt[pos[k]]
-+			if (q >= cdcFormatMinSegment || after) && cutsMade < 8+pos[k]/cdcMinChunkSize {
++		for pi < len(pos) && pos[pi].at-start <= len(d) {
++			p := pos[pi]
++			if q := p.at - start; q > 0 && q >= p.least && made < 8+p.at/cdcMinChunkSize {
 +				if c, _, _ := cdcCut(d[:q], 0, 0); c > 0 {
 +					n = c
 +				} else {
 +					n = q
-+					cutsMade++
++					made++
++					pi++
 +				}
 +				break
 +			}
++			pi++
 +		}
 +		if n == 0 {
 +			if c, _, _ := cdcCut(d, 0, 0); c > 0 {

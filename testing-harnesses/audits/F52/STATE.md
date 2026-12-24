@@ -11,15 +11,14 @@ you have permission to run 2 in parallel"), so F52 does not wait for F51_COMPLET
 Closed predecessor evidence: F50_COMPLETE fc6aa78da on audit/f50-distributed-authority, lease released 2026-12-23T06:46:50Z,
 author/committer insightlabs38-pixel, no trailers; verified 2026-12-24T10:02:21Z. F51 claimed at 3771f79e7 (active, parallel).
 
-## Checkpoint (2026-12-24 ~10:50Z)
-- Candidate: local branch f52-cand 976603447 on d1a28c22c (disposable worktree /home/user/work/cand); patches/0001 is it.
-  Page-chain cuts in the chunker (ingestStream, pipelined ingest, multipart assembly), cut budget, adoption off while walking.
-- Focused tests TestF52PageCuts* pass; fuzz 60 s; 169 neighbouring ingest/multipart/compose/DF113 tests pass (normal mode).
-- E1 dev (raw/e1): 63 exact projections via compose, all equal through pyarrow over S3; new unique bytes pin 35.37 MB, cand 0.58 MB.
-- Lab model (raw/e1/lab-pieces-dev.txt, code/lab): engine chunker on dev files and pieces.
+## Checkpoint (2026-12-24 ~11:35Z)
+- Candidate: local branch f52-cand 7353e4567 on d1a28c22c (worktree /home/user/work/cand) = patches/0001. Cuts: dictionary
+  pages, inline ColumnMetaData (and the page after it), the end of the page chain, data pages 64 KiB past the last cut; budget
+  8 + offset/16 KiB; multipart completion adopts part chunks only once the walk has ended.
+- Tests TestF52PageCuts{Agree,Projection,Off,Bounded} pass; FuzzF52PageCuts 60 s; 169 neighbouring tests pass (normal mode).
+- Dev results: E1 projections new bytes pin 35.37 MB, cand 0.77 MB (63/63 equal); E2 rewrites (raw/e2); E3 reads within A/A
+  (raw/e3); multipart completion +30-40% server CPU and dead part chunks until repack (raw/e2/devmp-*); compat both ways (raw/compat).
 
 ## Remaining obligations
-1. E2 rewrites (add/drop/reorder column, row groups), E3 read cost A/A + A/B with pyarrow/DuckDB, E4 ingest/multipart cost,
-   chunk-count and metadata overhead, legacy pin reading candidate store.
-2. Frozen held-out plan, then held-out families (other writers, page index, nested, array container), adverse controls.
-3. README, IDEAS, final receipts; release lease; F52_COMPLETE.
+1. Held-out families per FROZEN.md (ho-tlc, ho-writers incl. DuckDB and pyarrow page index, ho-array control), same E1/E2/E3.
+2. README, IDEAS, lab rerun with the final policy; release lease; F52_COMPLETE.
