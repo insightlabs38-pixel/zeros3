@@ -1,7 +1,7 @@
 # DF170 state
 
 - Status: DF170_READY. Contributor slot 3 of DF168-DF171 (integrator DF171).
-- Owner token: . Lease RELEASED 2026-12-24T12:43:14Z; renewal stopped.
+- Owner token: df170-c679a63d0279. Lease RELEASED 2026-12-24T12:43:14Z; renewal stopped.
 - Baseline pin: research/next d1a28c22cf0b015fd092b84dac042dd77a237f44 (DF164_COMPLETE DF165_COMPLETE DF166_COMPLETE DF167_COMPLETE
   DF164_DF165_DF166_DF167_INTEGRATED, all leases released), engine blob ca04c184dc20f8353691dccc71b1bb361f26540d.
 - Predecessor slot DF166: READY, released, integrated at the pin. No recovery was needed.
