@@ -47,3 +47,20 @@ number of removed versions: 2-3 times too high, since releases share most files.
 - Changes that no commit names (volumes and file trees are not planned at all; offline `authority` commands) are seen at the next whole-store slice, as before.
 - More than 1024 pending families, or 64 MiB of new journal at a start, is still the whole store once.
 - Tests: raw/tests.txt. Planted defects: raw/defects.txt.
+
+## Integration of DF168, DF169 and DF170
+All three were READY on the common pin with released leases; merged heads a14b2b0b, 88a0c5dd and 3d50e1ca. Each keeps its own report; nothing was dropped, and no merge had a conflict in the engine. No format, store feature,
+section number or route was taken by the group. Derived files: locator runs `ZSLRUN02` (DF169), pack ledger `ZPF2` (DF168), `plan-cache/progress` (`ZOP1`) and cache kind `G` (DF171); all are rebuilt when lost.
+- **Trims under runs.** DF168 retires and writes more packs; DF169's rows point into pack indexes and pass over retired packs. DF168 removes staged files only, so every pack still goes through `packFDCache.unlinked`.
+- **Lifetimes.** DF170 counts list nodes instead of lists; the number of live manifests at a mark, which prices a sweep here, is the same count in both. Whole-store slices used to read every manifest after most removals;
+  now neither they nor a mark do, so silent damage to one is found within DF170's turn (at most 64 marks), by `verify` and by explicit passes.
+- **Snapshots.** Their end is what no commit names: the scheduler compares their names at each pass and looks at the whole store once.
+
+`zeros3_df171_group_test.go`: one served store of histories in joint blocks, documents with a shared reference, opaque blobs and versions of a 6000-row chunk list, the locator in runs. A snapshot is taken, two fifths are
+deleted, two versions arrive, the process dies. The restart continues with the families concerned; 20 days reclaim nothing the snapshot names and all of it reads exactly. When the snapshot goes, 3 packs are trimmed and the store
+goes from 8.4 to 5.5 MB (2.5 MB of dead blobs in it). At four points marks equal scans that expand every list, and the locator finds what the packs hold and nothing they lost.
+
+**Combined engine on the confirmation sets** (raw/integration.txt): arrival CPU D 16.4 and 15.9 (pin 29.3, 35.8), E 49.3 (78.3, 83.4); restarts 0.10-0.24 s. Store on E level; on D the mean is 2-3% larger than the pin's (10.67,
+10.77 against 10.38, 10.50 MB): one consolidation of 4 MB comes a few releases earlier or later from run to run.
+
+## Gates (raw/gate.txt)

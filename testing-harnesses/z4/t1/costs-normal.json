@@ -5076,6 +5076,80 @@
   "cpu": 4.16,
   "rss_mib": 177
  },
+ "TestDF168AtOnce": {
+  "s": 1.67,
+  "cpu": 1.5,
+  "rss_mib": 99
+ },
+ "TestDF168Carry": {
+  "s": 1.71,
+  "cpu": 1.49,
+  "rss_mib": 103
+ },
+ "TestDF168Cuts": {
+  "s": 2.67,
+  "cpu": 2.41,
+  "rss_mib": 95
+ },
+ "TestDF168Damage": {
+  "s": 1.48,
+  "cpu": 1.44,
+  "rss_mib": 99
+ },
+ "TestDF168DeadDoNotJoin": {
+  "s": 0.18,
+  "cpu": 0.12,
+  "rss_mib": 41
+ },
+ "TestDF168OfflineRepack": {
+  "s": 3.02,
+  "cpu": 3.18,
+  "rss_mib": 100
+ },
+ "TestDF168OldLedger": {
+  "s": 0,
+  "rss_mib": 19
+ },
+ "TestDF168Trim": {
+  "s": 1.83,
+  "cpu": 1.98,
+  "rss_mib": 99
+ },
+ "TestDF169DamagedPackIndex": {
+  "s": 0.12,
+  "cpu": 0.1,
+  "rss_mib": 31
+ },
+ "TestDF169HealedPackIndex": {
+  "s": 0.14,
+  "cpu": 0.1,
+  "rss_mib": 35
+ },
+ "TestDF169MergeAcrossRetirement": {
+  "s": 0.13,
+  "cpu": 0.07,
+  "rss_mib": 32
+ },
+ "TestDF169MergeOfNearDigests": {
+  "s": 0.03,
+  "cpu": 0.02,
+  "rss_mib": 23
+ },
+ "TestDF169MergesBesideOpenSegment": {
+  "s": 0.39,
+  "cpu": 0.19,
+  "rss_mib": 32
+ },
+ "TestDF169OtherFormatIsDerivedAgain": {
+  "s": 0.23,
+  "cpu": 0.12,
+  "rss_mib": 31
+ },
+ "TestDF169ViewsEndWithTheirPack": {
+  "s": 0.38,
+  "cpu": 0.4,
+  "rss_mib": 36
+ },
  "TestDF16Anatomy": {
   "s": 0,
   "rss_mib": 109,
@@ -5172,6 +5246,76 @@
   "cpu": 2.14,
   "rss_mib": 133,
   "disk_mib": 5
+ },
+ "TestDF170AuditTurns": {
+  "s": 0.79,
+  "cpu": 0.37,
+  "rss_mib": 38
+ },
+ "TestDF170DamageIsReportedAsBefore": {
+  "s": 0.36,
+  "cpu": 0.27,
+  "rss_mib": 46
+ },
+ "TestDF170DriftIsCaught": {
+  "s": 0.16,
+  "cpu": 0.14,
+  "rss_mib": 36
+ },
+ "TestDF170ServedLists": {
+  "s": 0.98,
+  "cpu": 0.86,
+  "rss_mib": 50
+ },
+ "TestDF170SharedNodes": {
+  "s": 5.14,
+  "cpu": 5.25,
+  "rss_mib": 65
+ },
+ "TestDF170Tiers": {
+  "s": 0.35,
+  "cpu": 0.29,
+  "rss_mib": 49
+ },
+ "TestDF171ComposedLiterals": {
+  "s": 0.53,
+  "cpu": 0.45,
+  "rss_mib": 49
+ },
+ "TestDF171DraftsOfDeletedDirectories": {
+  "s": 0.01,
+  "cpu": 0.01,
+  "rss_mib": 19
+ },
+ "TestDF171GroupLifecycle": {
+  "s": 5.67,
+  "cpu": 6.27,
+  "rss_mib": 162
+ },
+ "TestDF171Resume": {
+  "s": 0.66,
+  "cpu": 0.62,
+  "rss_mib": 69
+ },
+ "TestDF171ResumeRefused": {
+  "s": 0.49,
+  "cpu": 0.33,
+  "rss_mib": 56
+ },
+ "TestDF171SettledFamilies": {
+  "s": 3.27,
+  "cpu": 3.17,
+  "rss_mib": 80
+ },
+ "TestDF171SignatureInputs": {
+  "s": 0.6,
+  "cpu": 0.49,
+  "rss_mib": 60
+ },
+ "TestDF171SweepPays": {
+  "s": 0.03,
+  "cpu": 0.01,
+  "rss_mib": 21
  },
  "TestDF17DefaultPlanUnchanged": {
   "s": 0.51,

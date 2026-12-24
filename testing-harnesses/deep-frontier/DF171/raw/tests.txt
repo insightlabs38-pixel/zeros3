@@ -15,3 +15,8 @@ New tests, seconds, normal mode
 --- PASS: TestDF171DraftsOfDeletedDirectories (0.00s)
 --- PASS: TestDF171SignatureInputs (0.21s)
 --- PASS: TestDF171ComposedLiterals (0.23s)
+
+Combined engine of all four (blob bf5b1536ed0123baaffdefbed04338bbfec5f3c5), both modes side by side:
+-test.run 'TestDF171|TestDF169|TestDF168|TestDF170|TestDF27(SchedulerRules|OnlineOptimizeChurn|ShutdownDuringSlice)$|TestDF41|TestDF45(ProducerIdentity|UpgradeKeepsProducerKinds)$|TestDF1(55|59|63|67)Group|TestDF157(RecordForms|Reads)|TestDF159JoinedPackHeals|TestDF141CurrentPacks'
+normal 47 pass, 0 fail, sum 69.5 s; ZEROS3_G1_RETIRE_ALL=1 47 pass, 0 fail, sum 72.1 s
+t1run -mode normal -fresh -tests <29 new names> -add-costs: 29 pass; 29 entries added; without a cost 305 of 3306 (9.2%)

@@ -1,7 +1,14 @@
-m3: merge of DF168, DF170 and DF171 (engine 7fa9658f5608242917c0ac65bbc71b9eba45f0f9), one run each beside the first runs of the second plan
-D-pin-1.jsonl              load   22.1s | 12 arrivals: cpu   29.3s (whole 10: 22.3, families 5.9, passes 1.1) read 327 write 47 MB, mean store 10.38 cache 11.34 MB | end 10.47+11.50 | restart cpu 3.36s
-D-new2-2.jsonl             load   23.9s | 12 arrivals: cpu   15.8s (whole 1: 1.0, families 9.6, passes 5.3) read 280 write 48 MB, mean store 10.50 cache 12.30 MB | end 10.09+11.55 | restart cpu 0.18s
+m3: merge of DF168, DF170 and DF171; m4: all four, engine bf5b1536ed0123baaffdefbed04338bbfec5f3c5. Runs of the second plan's sets beside the first plan's engine (new2) and the pin
 D-m3-1.jsonl               load   23.9s | 12 arrivals: cpu   16.8s (whole 1: 1.0, families 10.2, passes 5.6) read 315 write 53 MB, mean store 10.54 cache 12.29 MB | end 10.53+11.88 | restart cpu 0.17s
-E-pin-1.jsonl              load   21.5s | 16 arrivals: cpu   78.3s (whole 11: 38.4, families 31.5, passes 8.4) read 615 write 70 MB, mean store 9.56 cache 10.89 MB | end 9.75+10.71 | restart cpu 4.27s
-E-new2-2.jsonl             load   23.1s | 16 arrivals: cpu   58.1s (whole 1: 3.1, families 40.2, passes 14.8) read 630 write 88 MB, mean store 9.49 cache 12.49 MB | end 9.49+11.45 | restart cpu 0.27s
+D-m4-1.jsonl               load   22.0s | 12 arrivals: cpu   16.4s (whole 1: 0.9, families 10.0, passes 5.5) read 319 write 53 MB, mean store 10.77 cache 12.32 MB | end 11.20+11.85 | restart cpu 0.10s
+D-m4-2.jsonl               load   23.3s | 12 arrivals: cpu   16.6s (whole 1: 1.0, families 10.2, passes 5.4) read 322 write 53 MB, mean store 10.67 cache 12.29 MB | end 10.63+11.83 | restart cpu 0.14s
+D-new2-2.jsonl             load   23.9s | 12 arrivals: cpu   15.8s (whole 1: 1.0, families 9.6, passes 5.3) read 280 write 48 MB, mean store 10.50 cache 12.30 MB | end 10.09+11.55 | restart cpu 0.18s
+D-new2-3.jsonl             load   24.5s | 12 arrivals: cpu   16.1s (whole 1: 1.3, families 14.0, passes 0.9) read 280 write 48 MB, mean store 10.55 cache 12.29 MB | end 10.07+11.55 | restart cpu 0.16s
+D-pin-1.jsonl              load   22.1s | 12 arrivals: cpu   29.3s (whole 10: 22.3, families 5.9, passes 1.1) read 327 write 47 MB, mean store 10.38 cache 11.34 MB | end 10.47+11.50 | restart cpu 3.36s
+D-pin-4.jsonl              load   23.2s | 12 arrivals: cpu   35.8s (whole 10: 22.2, families 7.3, passes 6.3) read 327 write 47 MB, mean store 10.50 cache 11.34 MB | end 10.43+11.50 | restart cpu 3.85s
 E-m3-1.jsonl               load   22.7s | 16 arrivals: cpu   54.0s (whole 1: 3.3, families 34.0, passes 16.8) read 631 write 83 MB, mean store 9.56 cache 12.50 MB | end 9.55+11.29 | restart cpu 0.21s
+E-m4-1.jsonl               load   22.6s | 16 arrivals: cpu   49.3s (whole 1: 4.0, families 35.4, passes 9.9) read 651 write 83 MB, mean store 9.58 cache 12.49 MB | end 9.54+11.33 | restart cpu 0.24s
+E-new2-2.jsonl             load   23.1s | 16 arrivals: cpu   58.1s (whole 1: 3.1, families 40.2, passes 14.8) read 630 write 88 MB, mean store 9.49 cache 12.49 MB | end 9.49+11.45 | restart cpu 0.27s
+E-new2-3.jsonl             load   23.7s | 16 arrivals: cpu   59.4s (whole 1: 3.4, families 40.6, passes 15.4) read 621 write 85 MB, mean store 9.49 cache 12.48 MB | end 9.42+11.32 | restart cpu 0.31s
+E-pin-1.jsonl              load   21.5s | 16 arrivals: cpu   78.3s (whole 11: 38.4, families 31.5, passes 8.4) read 615 write 70 MB, mean store 9.56 cache 10.89 MB | end 9.75+10.71 | restart cpu 4.27s
+E-pin-4.jsonl              load   23.4s | 16 arrivals: cpu   83.4s (whole 11: 41.5, families 33.2, passes 8.7) read 616 write 71 MB, mean store 9.56 cache 10.90 MB | end 9.74+10.72 | restart cpu 4.61s
