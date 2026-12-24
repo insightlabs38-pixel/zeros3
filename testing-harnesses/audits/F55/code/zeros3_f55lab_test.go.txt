@@ -1,0 +1,72 @@
+//go:build f55lab
+
+package main
+
+import (
+	"bytes"
+	"compress/flate"
+	"encoding/binary"
+	"fmt"
+	"io"
+	"os"
+	"strings"
+	"testing"
+	"time"
+)
+
+func f55Clusters(t *testing.T, path string) [][]byte {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	be64 := binary.BigEndian.Uint64
+	be32 := binary.BigEndian.Uint32
+	cbits := be32(b[20:])
+	l1n, l1off := be32(b[36:]), be64(b[40:])
+	cs := uint64(1) << cbits
+	var out [][]byte
+	for i := uint64(0); i < uint64(l1n); i++ {
+		l2 := be64(b[l1off+8*i:]) & 0x00fffffffffffe00
+		if l2 == 0 {
+			continue
+		}
+		for j := uint64(0); j < cs/8; j++ {
+			e := be64(b[l2+8*j:])
+			if e&(1<<62) == 0 {
+				continue
+			}
+			x := 62 - (cbits - 8)
+			off := e & (1<<x - 1)
+			nsec := (e>>x)&(1<<(62-x)-1) + 1
+			n := nsec*512 - off&511
+			end := min(off+n, uint64(len(b)))
+			out = append(out, b[off:end])
+		}
+	}
+	return out
+}
+
+// TestF55ZlibExactEngine: the engine's zlib emulation against every compressed cluster of real QCOW2 files (F55_IMG).
+func TestF55ZlibExactEngine(t *testing.T) {
+	z := newZlibDeflater(zlibQcow2)
+	for _, img := range strings.Fields(os.Getenv("F55_IMG")) {
+		cl := f55Clusters(t, img)
+		var exact, streamBytes int
+		var enc time.Duration
+		var out bytes.Buffer
+		for i, c := range cl {
+			plain, _ := io.ReadAll(flate.NewReader(bytes.NewReader(c)))
+			out.Reset()
+			t0 := time.Now()
+			err := z.compress(&out, plain)
+			enc += time.Since(t0)
+			if err == nil && out.Len() <= len(c) && bytes.Equal(out.Bytes(), c[:out.Len()]) {
+				exact++
+				streamBytes += out.Len()
+			} else if exact+1 == i+1 {
+				t.Logf("cluster %d differs: %v", i, err)
+			}
+		}
+		fmt.Printf("{\"img\":%q,\"clusters\":%d,\"exact\":%d,\"stream_bytes\":%d,\"plain_mib_per_s\":%.1f}\n", img, len(cl), exact, streamBytes, float64(len(cl))*64/1024/enc.Seconds())
+	}
+}

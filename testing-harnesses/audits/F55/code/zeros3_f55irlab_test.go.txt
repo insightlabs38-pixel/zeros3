@@ -1,0 +1,139 @@
+//go:build f55lab
+
+package main
+
+import (
+	"bytes"
+	"compress/flate"
+	"encoding/binary"
+	"fmt"
+	"io"
+	"os"
+	"strings"
+	"testing"
+	"time"
+)
+
+// f55Clusters returns the compressed clusters (raw DEFLATE host spans) of a zlib qcow2 image, in guest order.
+func f55Clusters(t *testing.T, path string) [][]byte {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	be64 := binary.BigEndian.Uint64
+	be32 := binary.BigEndian.Uint32
+	cbits := be32(b[20:])
+	l1n, l1off := be32(b[36:]), be64(b[40:])
+	cs := uint64(1) << cbits
+	var out [][]byte
+	for i := uint64(0); i < uint64(l1n); i++ {
+		l2 := be64(b[l1off+8*i:]) & 0x00fffffffffffe00
+		if l2 == 0 {
+			continue
+		}
+		for j := uint64(0); j < cs/8; j++ {
+			e := be64(b[l2+8*j:])
+			if e&(1<<62) == 0 {
+				continue
+			}
+			x := 62 - (cbits - 8)
+			off := e & (1<<x - 1)
+			nsec := (e>>x)&(1<<(62-x)-1) + 1
+			n := nsec*512 - off&511
+			end := min(off+n, uint64(len(b)))
+			out = append(out, b[off:end])
+		}
+	}
+	return out
+}
+
+type f55sink struct {
+	plain bytes.Buffer
+	units [][]byte
+}
+
+func (s *f55sink) Plain(p []byte) error          { s.plain.Write(p); return nil }
+func (s *f55sink) Unit(i int, data []byte) error { s.units = append(s.units, append([]byte(nil), data...)); return nil }
+
+func TestF55DeflateResidual(t *testing.T) {
+	for _, img := range strings.Fields(os.Getenv("F55_IMG")) {
+		cl := f55Clusters(t, img)
+		lim := len(cl)
+		if v := os.Getenv("F55_LIMIT"); v != "" {
+			fmt.Sscan(v, &lim)
+		}
+		var comp, skel, units, plainN, exact, nunits int64
+		var enc, dec time.Duration
+		for _, c := range cl[:min(lim, len(cl))] {
+			s := &f55sink{}
+			t0 := time.Now()
+			st, rest, err := repIREncodeStream(bytes.NewReader(c), repIRStreamConfig{Profile: repIRAutoProfile, Mode: os.Getenv("F55_MODE"), Workers: 1}, s)
+			enc += time.Since(t0)
+			if err != nil {
+				t.Fatalf("encode: %v", err)
+			}
+			streamLen := len(c) - len(rest)
+			comp += int64(streamLen)
+			skel += int64(len(st.Skeleton))
+			for _, u := range s.units {
+				units += int64(len(u))
+			}
+			nunits += int64(len(s.units))
+			plainN += int64(s.plain.Len())
+			// decode back
+			var w bytes.Buffer
+			t1 := time.Now()
+			err = repIRReconstructStream(&w, st.Skeleton, func(i int) ([]byte, error) { return s.units[i], nil }, bytes.NewReader(s.plain.Bytes()), repIRStreamDecodeOptions{Workers: 1})
+			dec += time.Since(t1)
+			if err != nil {
+				t.Fatalf("decode: %v", err)
+			}
+			if bytes.Equal(w.Bytes(), c[:streamLen]) {
+				exact++
+			}
+			// sanity: the plaintext is what inflate gives
+			fr := flate.NewReader(bytes.NewReader(c))
+			ref, _ := io.ReadAll(fr)
+			if !bytes.Equal(ref, s.plain.Bytes()) {
+				t.Fatalf("plaintext differs")
+			}
+		}
+		n := min(lim, len(cl))
+		fmt.Printf("{\"img\":%q,\"clusters\":%d,\"exact\":%d,\"stream_bytes\":%d,\"plain_bytes\":%d,\"skeleton\":%d,\"units\":%d,\"nunits\":%d,\"enc_s\":%.2f,\"dec_s\":%.2f}\n",
+			img, n, exact, comp, plainN, skel, units, nunits, enc.Seconds(), dec.Seconds())
+	}
+}
+
+func TestF55ZlibExact(t *testing.T) {
+	for _, img := range strings.Fields(os.Getenv("F55_IMG")) {
+		cl := f55Clusters(t, img)
+		var n, exact, compBytes int
+		var enc time.Duration
+		var firstBad = -1
+		for i, c := range cl {
+			fr := flate.NewReader(bytes.NewReader(c))
+			plain, _ := io.ReadAll(fr)
+			t0 := time.Now()
+			out, err := zlibDeflateSlow(plain, zlibQcow2)
+			enc += time.Since(t0)
+			n++
+			if err == nil && len(out) <= len(c) && bytes.Equal(out, c[:len(out)]) {
+				exact++
+				compBytes += len(out)
+			} else if firstBad < 0 {
+				firstBad = i
+				t.Logf("cluster %d: err %v, out %d host %d, first diff %d", i, err, len(out), len(c), f55diff(out, c))
+			}
+		}
+		fmt.Printf("{\"img\":%q,\"clusters\":%d,\"exact\":%d,\"stream_bytes\":%d,\"enc_s\":%.2f}\n", img, n, exact, compBytes, enc.Seconds())
+	}
+}
+
+func f55diff(a, b []byte) int {
+	for i := range min(len(a), len(b)) {
+		if a[i] != b[i] {
+			return i
+		}
+	}
+	return min(len(a), len(b))
+}

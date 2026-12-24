@@ -1,0 +1,311 @@
+//go:build f55lab
+
+package main
+
+import (
+	"bytes"
+	"errors"
+)
+
+// zlibSlow emulates zlib's deflate_slow (compression levels 4 to 9) on one input given whole with Z_FINISH, the way
+// QEMU compresses a QCOW2 cluster (deflateInit2: level, Z_DEFLATED, -wbits, memLevel, Z_DEFAULT_STRATEGY): the same
+// window, hash chains, lazy matches, block boundaries and Huffman trees, so the output is zlib's raw DEFLATE stream
+// bit for bit.
+type zlibParams struct {
+	good, lazy, nice, chain int
+	wbits, mem              uint
+}
+
+var zlibQcow2 = zlibParams{good: 8, lazy: 16, nice: 128, chain: 128, wbits: 12, mem: 9} // level 6 (Z_DEFAULT_COMPRESSION)
+
+const (
+	zMinMatch     = 3
+	zMaxMatch     = 258
+	zMinLookahead = zMaxMatch + zMinMatch + 1
+	zWinInit      = zMaxMatch
+)
+
+type zlibState struct {
+	p                                   zlibParams
+	wsize, wmask, windowSize            int
+	window                              []byte
+	prev, head                          []int // positions as zlib's Pos (0 = NIL)
+	hashMask, hashShift                 int
+	insH                                int
+	strstart, lookahead, blockStart     int
+	insert, matchStart, matchLength     int
+	prevLength, prevMatch               int
+	matchAvailable                      bool
+	highWater                           int
+	in                                  []byte
+	toks                                []repDFToken
+	litBufsize                          int
+	out                                 bytes.Buffer
+	w                                   *repDFStreamWriter
+	err                                 error
+}
+
+func (s *zlibState) maxDist() int { return s.wsize - zMinLookahead }
+
+func (s *zlibState) updateHash(h int, c byte) int { return ((h << s.hashShift) ^ int(c)) & s.hashMask }
+
+func (s *zlibState) insertString(str int) int {
+	s.insH = s.updateHash(s.insH, s.window[str+zMinMatch-1])
+	h := s.head[s.insH]
+	s.prev[str&s.wmask] = h
+	s.head[s.insH] = str
+	return h
+}
+
+func (s *zlibState) fillWindow() {
+	for {
+		more := s.windowSize - s.lookahead - s.strstart
+		if s.strstart >= s.wsize+s.maxDist() {
+			copy(s.window, s.window[s.wsize:s.wsize+s.wsize-more])
+			s.matchStart -= s.wsize
+			s.strstart -= s.wsize
+			s.blockStart -= s.wsize
+			if s.insert > s.strstart {
+				s.insert = s.strstart
+			}
+			for i := range s.head {
+				if m := s.head[i]; m >= s.wsize {
+					s.head[i] = m - s.wsize
+				} else {
+					s.head[i] = 0
+				}
+			}
+			for i := range s.prev {
+				if m := s.prev[i]; m >= s.wsize {
+					s.prev[i] = m - s.wsize
+				} else {
+					s.prev[i] = 0
+				}
+			}
+			more += s.wsize
+		}
+		if len(s.in) == 0 {
+			break
+		}
+		n := copy(s.window[s.strstart+s.lookahead:s.strstart+s.lookahead+more], s.in)
+		s.in = s.in[n:]
+		s.lookahead += n
+		if s.lookahead+s.insert >= zMinMatch {
+			str := s.strstart - s.insert
+			s.insH = int(s.window[str])
+			s.insH = s.updateHash(s.insH, s.window[str+1])
+			for s.insert > 0 {
+				s.insH = s.updateHash(s.insH, s.window[str+zMinMatch-1])
+				s.prev[str&s.wmask] = s.head[s.insH]
+				s.head[s.insH] = str
+				str++
+				s.insert--
+				if s.lookahead+s.insert < zMinMatch {
+					break
+				}
+			}
+		}
+		if !(s.lookahead < zMinLookahead && len(s.in) != 0) {
+			break
+		}
+	}
+	if s.highWater < s.windowSize {
+		curr := s.strstart + s.lookahead
+		if s.highWater < curr {
+			init := min(s.windowSize-curr, zWinInit)
+			clear(s.window[curr : curr+init])
+			s.highWater = curr + init
+		} else if s.highWater < curr+zWinInit {
+			init := min(curr+zWinInit-s.highWater, s.windowSize-s.highWater)
+			clear(s.window[s.highWater : s.highWater+init])
+			s.highWater += init
+		}
+	}
+}
+
+func (s *zlibState) longestMatch(cur int) int {
+	chain := s.p.chain
+	scan := s.strstart
+	best := s.prevLength
+	nice := s.p.nice
+	limit := 0
+	if s.strstart > s.maxDist() {
+		limit = s.strstart - s.maxDist()
+	}
+	win := s.window
+	strend := s.strstart + zMaxMatch
+	end1, end := win[scan+best-1], win[scan+best]
+	if s.prevLength >= s.p.good {
+		chain >>= 2
+	}
+	if nice > s.lookahead {
+		nice = s.lookahead
+	}
+	for {
+		m := cur
+		if win[m+best] == end && win[m+best-1] == end1 && win[m] == win[scan] && win[m+1] == win[scan+1] {
+			sc, mc := scan+2, m+2
+			for sc < strend && win[sc] == win[mc] {
+				sc, mc = sc+1, mc+1
+			}
+			length := sc - scan
+			if length > best {
+				s.matchStart = cur
+				best = length
+				if length >= nice {
+					break
+				}
+				end1, end = win[scan+best-1], win[scan+best]
+			}
+		}
+		cur = s.prev[cur&s.wmask]
+		if cur <= limit {
+			break
+		}
+		if chain--; chain == 0 {
+			break
+		}
+	}
+	if best <= s.lookahead {
+		return best
+	}
+	return s.lookahead
+}
+
+// tally records a literal or a match and reports whether the block is full.
+func (s *zlibState) tallyLit(c byte) bool {
+	s.toks = append(s.toks, repDFLiteral(c))
+	return len(s.toks) == s.litBufsize-1
+}
+
+func (s *zlibState) tallyDist(dist, length int) bool {
+	ls := 0
+	for ls+1 < 29 && repDFLengthBase(257+ls+1) <= length {
+		ls++
+	}
+	if length == 258 {
+		ls = 28
+	}
+	dc := 0
+	for dc+1 < 30 && repDFDistBase(dc+1) <= dist {
+		dc++
+	}
+	s.toks = append(s.toks, repDFMatch(257+ls, uint32(length-repDFLengthBase(257+ls)), dc, uint32(dist-repDFDistBase(dc))))
+	return len(s.toks) == s.litBufsize-1
+}
+
+func (s *zlibState) flushBlock(last bool) {
+	if s.err != nil {
+		return
+	}
+	storedLen := s.strstart - s.blockStart
+	toks := s.toks
+	s.toks = s.toks[:0]
+	if s.blockStart < 0 { // zlib passes no buffer then, so it cannot choose a stored block
+		storedLen = 1 << 30
+	}
+	kind, m, ok := repIRzlibBlock(toks, storedLen)
+	b := &repDFBlock{Final: last, Kind: kind}
+	switch {
+	case !ok && kind == repDFStored:
+		b.AutoPad = true
+		if s.err = s.w.Begin(b); s.err == nil {
+			s.err = s.w.Stored(b, s.window[s.blockStart:s.strstart])
+		}
+	case !ok:
+		s.err = errors.New("zlib emulation: block not predictable")
+	default:
+		if kind == repDFDynamic {
+			b.HLIT, b.HDIST, b.HCLEN, b.CLLens, b.CLSyms = m.HLIT, m.HDIST, m.HCLEN, m.CLLens, m.CLSyms
+			b.LitLens, b.DistLens = repIRExpandLengths(&m)
+		}
+		if s.err = s.w.Begin(b); s.err != nil {
+			break
+		}
+		for _, t := range toks {
+			if s.err = s.w.Token(t); s.err != nil {
+				return
+			}
+		}
+		s.err = s.w.End()
+	}
+	s.blockStart = s.strstart
+}
+
+func zlibDeflateSlow(in []byte, p zlibParams) ([]byte, error) {
+	s := &zlibState{p: p, in: in}
+	s.wsize = 1 << p.wbits
+	s.wmask = s.wsize - 1
+	s.windowSize = 2 * s.wsize
+	s.window = make([]byte, s.windowSize)
+	s.prev = make([]int, s.wsize)
+	hashBits := int(p.mem) + 7
+	s.head = make([]int, 1<<hashBits)
+	s.hashMask = 1<<hashBits - 1
+	s.hashShift = (hashBits + zMinMatch - 1) / zMinMatch
+	s.litBufsize = 1 << (p.mem + 6)
+	s.matchLength, s.prevLength = zMinMatch-1, zMinMatch-1
+	s.w = repDFNewStreamWriter(&s.out)
+	for {
+		if s.lookahead < zMinLookahead {
+			s.fillWindow()
+			if s.lookahead == 0 {
+				break
+			}
+		}
+		hashHead := 0
+		if s.lookahead >= zMinMatch {
+			hashHead = s.insertString(s.strstart)
+		}
+		s.prevLength, s.prevMatch = s.matchLength, s.matchStart
+		s.matchLength = zMinMatch - 1
+		if hashHead != 0 && s.prevLength < p.lazy && s.strstart-hashHead <= s.maxDist() {
+			s.matchLength = s.longestMatch(hashHead)
+			if s.matchLength <= 5 && s.matchLength == zMinMatch && s.strstart-s.matchStart > 4096 {
+				s.matchLength = zMinMatch - 1
+			}
+		}
+		if s.prevLength >= zMinMatch && s.matchLength <= s.prevLength {
+			maxInsert := s.strstart + s.lookahead - zMinMatch
+			bflush := s.tallyDist(s.strstart-1-s.prevMatch, s.prevLength)
+			s.lookahead -= s.prevLength - 1
+			s.prevLength -= 2
+			for {
+				if s.strstart++; s.strstart <= maxInsert {
+					s.insertString(s.strstart)
+				}
+				if s.prevLength--; s.prevLength == 0 {
+					break
+				}
+			}
+			s.matchAvailable = false
+			s.matchLength = zMinMatch - 1
+			s.strstart++
+			if bflush {
+				s.flushBlock(false)
+			}
+		} else if s.matchAvailable {
+			if s.tallyLit(s.window[s.strstart-1]) {
+				s.flushBlock(false)
+			}
+			s.strstart++
+			s.lookahead--
+		} else {
+			s.matchAvailable = true
+			s.strstart++
+			s.lookahead--
+		}
+	}
+	if s.matchAvailable {
+		s.tallyLit(s.window[s.strstart-1])
+		s.matchAvailable = false
+	}
+	s.flushBlock(true)
+	if s.err != nil {
+		return nil, s.err
+	}
+	if err := s.w.Finish(0, uint8((8-s.w.BitPos()%8)%8)); err != nil {
+		return nil, err
+	}
+	return s.out.Bytes(), nil
+}

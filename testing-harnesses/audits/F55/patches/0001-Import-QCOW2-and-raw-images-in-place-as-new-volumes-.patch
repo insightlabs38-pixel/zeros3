@@ -1,0 +1,1076 @@
+From 7d3e7651a8891c1aa91e7d36c7a15598e23c6461 Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Thu, 24 Dec 2026 13:53:47 +0000
+Subject: [PATCH 1/2] Import QCOW2 and raw images in place as new volumes or
+ next generations
+
+volume import -format raw|qcow2 [-into VOLUME [-expect GEN]] reads a QCOW2 file
+where it keeps its clusters (no raw copy is staged) and lays an image over a
+volume's head: holes discard, zero clusters zero, an overlay keeps the head.
+The writer now skips extents it already maps, so an identical image adds no
+generation. Unsupported or damaged files are refused before anything commits.
+---
+ docs/OPERATIONS.md |  10 +
+ zeros3.go          | 548 ++++++++++++++++++++++++++++++++++++++++++++-
+ zeros3_f55_test.go | 413 ++++++++++++++++++++++++++++++++++
+ 3 files changed, 970 insertions(+), 1 deletion(-)
+ create mode 100644 zeros3_f55_test.go
+
+diff --git a/docs/OPERATIONS.md b/docs/OPERATIONS.md
+index 71aa8c03d..3d1edfa30 100644
+--- a/docs/OPERATIONS.md
++++ b/docs/OPERATIONS.md
+@@ -1297,6 +1297,16 @@ zeros3 volume compact -store ./data -min-live 50 UUID    # drop extents that are
+ 
+ - Every command that changes a volume makes one new generation. `-expect GEN`
+   refuses when the head is another one.
++- **Images in place.** `volume import -format qcow2 disk.qcow2` reads a QCOW2 file
++  where it keeps its clusters (zlib or zstd, zero clusters, versions 2 and 3); no raw
++  copy is made. `-into UUID` makes an image (raw or qcow2) the volume's next
++  generation: what the head already holds is not stored again, holes of the image
++  discard, and an identical image adds no generation. A QCOW2 overlay (a file with a
++  backing file) needs `-into UUID -expect GEN`: generation GEN stands for its base,
++  which nothing checks against the backing file's name. Encrypted, dirty, corrupt,
++  extended-L2 and external-data files are refused; internal snapshots are not
++  imported. The format is never guessed. The output's `file_sha256` names the
++  image file; the volume keeps its disk, not the file.
+ - Shrinking discards what lies past the new end; growing again reads zeros.
+ - **Online.** Programs keep a volume open through the native API
+   ([ZEROS3_PROTOCOL.md](./ZEROS3_PROTOCOL.md#volume-endpoints)): one writer per volume and any number
+diff --git a/zeros3.go b/zeros3.go
+index ca04c184d..f4ebfc55c 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -184277,6 +184277,12 @@ func (w *VolumeWriter) stage(k *volSink) ([][]byte, error) {
+ 			r := volRow{start: order[x.lo], n: uint64(x.hi - x.lo), kind: volZero}
+ 			if !zero[x.lo] {
+ 				r.kind, r.sum, r.clen, r.log = volData, sums[i], uint32(len(data[i])), geo.blockLog
++				if same, err := w.mapsAs(r); err != nil {
++					return nil, err
++				} else if same { // the same extent again: nothing to record
++					w.st.Unchanged += int64(r.n)
++					continue
++				}
+ 				if err := k.put(r.sum, data[i], false); err != nil {
+ 					return nil, err
+ 				}
+@@ -184295,6 +184301,36 @@ func (w *VolumeWriter) stage(k *volSink) ([][]byte, error) {
+ 	return bufs, nil
+ }
+ 
++// mapsAs reports whether the working state already maps r's blocks to the same bytes of the same chunk, as one row
++// or as several that a split left, so that staging r would record nothing new. It compares rows, not bytes.
++func (w *VolumeWriter) mapsAs(r volRow) (bool, error) {
++	if w.keep || w.view.tree.ref.n == 0 && len(w.view.runs) == 0 && len(w.pend) == 0 {
++		return false, nil
++	}
++	rows, err := w.view.rows(r.start, r.end())
++	if err != nil {
++		return false, err
++	}
++	if len(w.pend) > 0 {
++		rows = volMerge(rows, volClip(w.pend, r.start, r.end()))
++	}
++	at := r.start
++	for _, x := range rows {
++		if x.end() <= at || x.start >= r.end() {
++			continue
++		}
++		if x.start > at {
++			return false, nil
++		}
++		x = x.part(at, min(x.end(), r.end()))
++		if x.kind != volData || x.sum != r.sum || x.clen != r.clen || x.log != r.log || uint64(x.off) != uint64(r.off)+(x.start-r.start)<<r.log {
++			return false, nil
++		}
++		at = x.end()
++	}
++	return at == r.end(), nil
++}
++
+ // dropUnchanged takes staged blocks that hold what the volume already maps there out of long writes, so that writing
+ // a range again with few changes stores only extents around these. Reading costs about as much as storing, so one
+ // block of every MiB is compared first and the rest only if that one is unchanged.
+@@ -184485,6 +184521,12 @@ func (w *VolumeWriter) commit(always bool) (r *VolumeRoot, err error) {
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	if len(w.pend) == 0 && !w.folded && w.size == w.head.Size && w.head.Gen > 0 && !always && w.logSeq == 0 {
++		w.recycle(bufs) // every staged block was mapped so already
++		w.last, w.st = w.st, VolumeCommitStats{}
++		w.last.Generation = w.head.Gen
++		return w.head, nil
++	}
+ 	if limit := w.view.geo.blocks(max(w.size, w.viewSize)); len(w.pend) > 0 && w.pend[len(w.pend)-1].end() > limit {
+ 		w.pend = volClip(w.pend, 0, limit) // holes over blocks that never reached the map
+ 	}
+@@ -185291,6 +185333,492 @@ func (s *Store) VolumeImportObject(bucket, key string, g VolumeGeometry) (*Volum
+ 	return w.Commit()
+ }
+ 
++// ---- disk images (F55) ---------------------------------------------------------
++//
++// VolumeImportImage reads an image file in place: a raw file (holes stay holes) or a QCOW2 file, whose clusters
++// are read where the file keeps them and inflated, so no raw copy of the disk is staged first. The image becomes
++// a new volume, or with Into the next generation of an existing one, where only what differs from the head is
++// stored: holes of the image discard, zero clusters zero, and data the head already holds is dropped by the writer
++// before it is stored. A QCOW2 file with a backing file is an overlay: its unallocated clusters keep the bytes of
++// the head, which the caller names with Expect as the image's base. Nothing proves that the head and the backing
++// file are equal; the name of the backing file is not read. The format is never guessed from the bytes: a raw disk
++// may begin with any magic.
++//
++// QCOW2 versions 2 and 3 are read with zlib and zstd clusters and zero clusters. Refused: encryption, external data
++// files, extended L2 entries, files marked dirty (in use, or not closed) or corrupt, unknown incompatible features,
++// and any table or cluster outside the file. Internal snapshots are counted and not imported; refcounts are not
++// needed to read the active disk and are not checked. The file's SHA-256 is reported: it names the artifact,
++// which the volume does not keep (a generation's commitment is not a digest of its bytes either).
++
++// VolumeImageOptions says how VolumeImportImage reads an image file.
++type VolumeImageOptions struct {
++	Format   string         // "raw" (the default) or "qcow2"
++	Into     string         // an existing volume whose next generation the image becomes
++	Expect   uint64         // with Into: refuse unless the head is this generation (required for an overlay)
++	Geometry VolumeGeometry // of a new volume
++}
++
++// VolumeImageResult reports an image import. Byte counts are of the virtual disk.
++type VolumeImageResult struct {
++	Root       *VolumeRoot       `json:"root"`
++	Format     string            `json:"format"`
++	Parent     uint64            `json:"parent_generation,omitempty"` // with Into: the head the image was laid over
++	Unchanged  bool              `json:"unchanged,omitempty"`         // with Into: nothing differed, so no generation was added
++	Overlay    bool              `json:"overlay,omitempty"`           // unallocated clusters kept the parent's bytes
++	FileBytes  int64             `json:"file_bytes"`
++	FileSHA256 string            `json:"file_sha256,omitempty"` // of a QCOW2 file as it was read
++	Data       int64             `json:"data_bytes"`            // read from the file
++	Zero       int64             `json:"zero_bytes"`            // zero clusters
++	Hole       int64             `json:"hole_bytes"`            // holes and unallocated clusters
++	Kept       int64             `json:"kept_bytes,omitempty"`  // an overlay's unallocated clusters
++	Snapshots  int               `json:"internal_snapshots,omitempty"`
++	Commit     VolumeCommitStats `json:"commit"`
++}
++
++var errVolumeImage = errors.New("volume: unsupported or damaged image")
++
++func (s *Store) VolumeImportImage(path string, o VolumeImageOptions) (*VolumeImageResult, error) {
++	f, err := os.Open(path)
++	if err != nil {
++		return nil, err
++	}
++	defer f.Close()
++	fi, err := f.Stat()
++	if err != nil {
++		return nil, err
++	}
++	if !fi.Mode().IsRegular() {
++		return nil, fmt.Errorf("%w: %s is not a regular file", errVolumeImage, path)
++	}
++	res := &VolumeImageResult{Format: cmp.Or(o.Format, "raw"), FileBytes: fi.Size()}
++	size := fi.Size()
++	var q *volQcow2
++	switch res.Format {
++	case "raw":
++		if size == 0 {
++			return nil, fmt.Errorf("%w: empty file", errVolumeImage)
++		}
++	case "qcow2":
++		if q, err = volOpenQcow2(f, fi.Size()); err != nil {
++			return nil, err
++		}
++		size, res.Overlay, res.Snapshots = q.vsize, q.backing, q.snapshots
++	default:
++		return nil, fmt.Errorf("volume: image format %q: want raw or qcow2", o.Format)
++	}
++	if o.Expect != 0 && o.Into == "" {
++		return nil, errors.New("volume: -expect needs -into")
++	}
++	if res.Overlay && (o.Into == "" || o.Expect == 0) {
++		return nil, fmt.Errorf("%w: the image has a backing file; import it as the next generation of the volume that holds its base (-into and -expect)", errVolumeImage)
++	}
++	var sum chan []byte
++	if q != nil { // the artifact's digest, read beside the clusters
++		sum = make(chan []byte, 1)
++		go func() {
++			h := sha256.New()
++			if _, err := io.Copy(h, io.NewSectionReader(f, 0, fi.Size())); err != nil {
++				sum <- nil
++				return
++			}
++			sum <- h.Sum(nil)
++		}()
++	}
++	var w *VolumeWriter
++	if o.Into == "" {
++		w, err = s.volumeCreateWriter(size, o.Geometry)
++	} else {
++		w, err = s.VolumeOpenWriter(o.Into, o.Expect)
++	}
++	if err != nil {
++		return nil, err
++	}
++	defer w.Close()
++	fresh := o.Into == ""
++	if !fresh {
++		res.Parent = w.Head().Gen
++		if w.Size() != size {
++			if err := w.Resize(size); err != nil {
++				return nil, err
++			}
++		}
++	}
++	hole := func(off, n int64) error { // nothing to store on a new volume; an existing one forgets what was there
++		if n <= 0 {
++			return nil
++		}
++		res.Hole += n
++		if fresh {
++			return nil
++		}
++		if same, err := w.holds(off, n, volHole); same || err != nil {
++			return err
++		}
++		return w.Discard(off, n)
++	}
++	zero := func(off, n int64) error {
++		res.Zero += n
++		if !fresh {
++			if same, err := w.holds(off, n, volZero); same || err != nil {
++				return err
++			}
++		}
++		return w.WriteZeroes(off, n)
++	}
++	if q == nil {
++		buf, at := make([]byte, 1<<20), int64(0)
++		err = volDataRegions(f, size, func(off, n int64) error {
++			if err := hole(at, off-at); err != nil {
++				return err
++			}
++			res.Data += n
++			for at = off; at < off+n; {
++				k := min(int64(len(buf)), off+n-at)
++				if _, err := f.ReadAt(buf[:k], at); err != nil {
++					return fmt.Errorf("volume import: reading at %d: %w", at, err)
++				}
++				if _, err := w.WriteAt(buf[:k], at); err != nil {
++					return err
++				}
++				at += k
++			}
++			return nil
++		})
++		if err == nil {
++			err = hole(at, size-at)
++		}
++	} else {
++		err = q.copyTo(w, res, hole, zero)
++	}
++	if err != nil {
++		return nil, err
++	}
++	if sum != nil {
++		d := <-sum
++		if d == nil {
++			return nil, fmt.Errorf("volume import: reading %s", path)
++		}
++		res.FileSHA256 = hex.EncodeToString(d)
++	}
++	if res.Root, err = w.Commit(); err != nil {
++		return nil, err
++	}
++	res.Commit = w.LastCommit()
++	res.Unchanged = !fresh && res.Root.Gen == res.Parent
++	return res, nil
++}
++
++// holds reports whether the working state maps every block of [off, off+n) as kind (volHole: nothing there), so
++// that recording the range again would change nothing. A range that does not begin and end on blocks is not checked.
++func (w *VolumeWriter) holds(off, n int64, kind uint8) (bool, error) {
++	w.mu.Lock()
++	defer w.mu.Unlock()
++	geo, end := w.view.geo, off+n
++	if n <= 0 || off&(geo.block()-1) != 0 || end&(geo.block()-1) != 0 && end != w.size || end > w.size {
++		return false, nil
++	}
++	b0, b1 := uint64(off)>>geo.blockLog, geo.blocks(end)
++	if uint64(len(w.dirty)) < b1-b0 {
++		for b := range w.dirty {
++			if b >= b0 && b < b1 {
++				return false, nil
++			}
++		}
++	} else {
++		for b := b0; b < b1; b++ {
++			if w.dirty[b] != nil {
++				return false, nil
++			}
++		}
++	}
++	defer w.s.beginRead()()
++	rows, err := w.view.rows(b0, b1)
++	if err != nil {
++		return false, err
++	}
++	if len(w.pend) > 0 {
++		rows = volMerge(rows, volClip(w.pend, b0, b1))
++	}
++	at := b0
++	for _, r := range rows {
++		if kind == volHole {
++			if r.kind != volHole {
++				return false, nil
++			}
++			continue
++		}
++		if r.kind != kind || r.start != at {
++			return false, nil
++		}
++		at = r.end()
++	}
++	return kind == volHole || at == b1, nil
++}
++
++// volQcow2 is the active disk of a QCOW2 file.
++type volQcow2 struct {
++	f         io.ReaderAt
++	size      int64 // of the file
++	cbits     uint
++	cs        int64 // cluster bytes
++	vsize     int64 // virtual disk bytes
++	l1        []uint64
++	backing   bool
++	zstd      bool
++	snapshots int
++}
++
++const (
++	volQcowMaxL1      = 1 << 22 // entries; QEMU's own limit is 32 MiB of table
++	volQcowL2Off      = 0x00fffffffffffe00
++	volQcowCopied     = uint64(1) << 63
++	volQcowCompressed = uint64(1) << 62
++)
++
++func volOpenQcow2(f io.ReaderAt, size int64) (*volQcow2, error) {
++	bad := func(format string, a ...any) error {
++		return fmt.Errorf("%w: qcow2: %s", errVolumeImage, fmt.Sprintf(format, a...))
++	}
++	if size < 72 {
++		return nil, bad("file of %d bytes", size)
++	}
++	h := make([]byte, min(size, 112))
++	if _, err := f.ReadAt(h, 0); err != nil {
++		return nil, err
++	}
++	be32, be64 := binary.BigEndian.Uint32, binary.BigEndian.Uint64
++	if string(h[:4]) != "QFI\xfb" {
++		return nil, bad("no QCOW magic")
++	}
++	version, cbits := be32(h[4:]), be32(h[20:])
++	q := &volQcow2{f: f, size: size, cbits: uint(cbits), vsize: int64(be64(h[24:])), backing: be64(h[8:]) != 0, snapshots: int(be32(h[60:]))}
++	if version != 2 && version != 3 {
++		return nil, bad("version %d", version)
++	}
++	if cbits < 9 || cbits > 21 {
++		return nil, bad("cluster bits %d", cbits)
++	}
++	q.cs = 1 << cbits
++	if be32(h[32:]) != 0 {
++		return nil, bad("encrypted")
++	}
++	if q.vsize <= 0 || q.vsize > volMaxSize {
++		return nil, bad("virtual size %d", q.vsize)
++	}
++	if version == 3 {
++		if len(h) < 104 {
++			return nil, bad("short version 3 header")
++		}
++		incompat, hlen := be64(h[72:]), be32(h[100:])
++		if hlen < 104 || int64(hlen) > q.cs {
++			return nil, bad("header length %d", hlen)
++		}
++		names := []string{"dirty: in use or not closed cleanly", "corrupt", "external data file", "", "extended L2 entries"}
++		for b := range 64 {
++			if incompat&(1<<b) == 0 || b == 3 {
++				continue
++			}
++			if b < len(names) {
++				return nil, bad("%s", names[b])
++			}
++			return nil, bad("unknown incompatible feature bit %d", b)
++		}
++		if incompat&(1<<3) != 0 {
++			if hlen <= 104 || len(h) <= 104 {
++				return nil, bad("compression type without a header field")
++			}
++			switch h[104] {
++			case 0:
++			case 1:
++				q.zstd = true
++			default:
++				return nil, bad("compression type %d", h[104])
++			}
++		}
++	}
++	l1n, l1off := int64(be32(h[36:])), int64(be64(h[40:]))
++	need := (q.vsize + q.cs - 1) >> cbits
++	need = (need + q.cs/8 - 1) / (q.cs / 8)
++	if l1n < need || l1n > volQcowMaxL1 {
++		return nil, bad("L1 table of %d entries for %d needed", l1n, need)
++	}
++	if l1off <= 0 || l1off%q.cs != 0 || l1off > size || l1n*8 > size-l1off {
++		return nil, bad("L1 table at %d outside the file", l1off)
++	}
++	raw := make([]byte, need*8) // entries past what the disk needs are never read
++	if _, err := f.ReadAt(raw, l1off); err != nil {
++		return nil, err
++	}
++	q.l1 = make([]uint64, need)
++	for i := range q.l1 {
++		e := be64(raw[8*i:])
++		if e&^(volQcowL2Off|volQcowCopied) != 0 {
++			return nil, bad("L1 entry %d has reserved bits", i)
++		}
++		if o := int64(e & volQcowL2Off); o != 0 && (o%q.cs != 0 || o > size-q.cs) {
++			return nil, bad("L2 table %d at %d outside the file", i, o)
++		}
++		q.l1[i] = e & volQcowL2Off
++	}
++	return q, nil
++}
++
++// volQEntry is one guest cluster: kind 0 unallocated, 1 zero, 2 data, 3 compressed; host span [off, off+n).
++type volQEntry struct {
++	kind   uint8
++	off, n int64
++}
++
++func (q *volQcow2) l2(i int64, buf []byte) ([]volQEntry, error) {
++	n := q.cs / 8
++	out := make([]volQEntry, n)
++	if q.l1[i] == 0 {
++		return out, nil
++	}
++	if _, err := q.f.ReadAt(buf[:q.cs], int64(q.l1[i])); err != nil {
++		return nil, err
++	}
++	x := 62 - (q.cbits - 8) // compressed entries: offset bits below x, sectors above
++	for j := range n {
++		e := binary.BigEndian.Uint64(buf[8*j:])
++		c := i*n + j
++		switch {
++		case e&volQcowCompressed != 0:
++			off := int64(e & (1<<x - 1))
++			ln := int64((e>>x)&(1<<(62-x)-1)+1)*512 - off&511
++			if off <= 0 || off >= q.size {
++				return nil, fmt.Errorf("%w: qcow2: compressed cluster %d at %d outside the file", errVolumeImage, c, off)
++			}
++			out[j] = volQEntry{3, off, min(ln, q.size-off)}
++		case e&^(volQcowL2Off|volQcowCopied|1) != 0:
++			return nil, fmt.Errorf("%w: qcow2: L2 entry of cluster %d has reserved bits", errVolumeImage, c)
++		case e&1 != 0:
++			out[j] = volQEntry{kind: 1}
++		case e&volQcowL2Off != 0:
++			off := int64(e & volQcowL2Off)
++			if off%q.cs != 0 || off > q.size-q.cs {
++				return nil, fmt.Errorf("%w: qcow2: cluster %d at %d outside the file", errVolumeImage, c, off)
++			}
++			out[j] = volQEntry{2, off, q.cs}
++		}
++	}
++	return out, nil
++}
++
++// copyTo writes the active disk to w in guest order: data clusters, zero clusters to zero, and the unallocated ones to hole
++// (without a backing file) or to nothing (an overlay keeps the head's bytes). Clusters are read and inflated by
++// several workers, 16 MiB at a time; a missing L2 table is one unallocated run.
++func (q *volQcow2) copyTo(w *VolumeWriter, res *VolumeImageResult, hole, zero func(off, n int64) error) error {
++	clusters := (q.vsize + q.cs - 1) >> q.cbits
++	perL2 := q.cs / 8
++	batch := min(perL2, max(1, int64(16<<20)>>q.cbits))
++	data := make([]byte, batch*q.cs)
++	l2buf := make([]byte, q.cs)
++	emit := func(kind uint8, c0, c1 int64, buf []byte) error {
++		off, end := c0<<q.cbits, min(c1<<q.cbits, q.vsize)
++		switch kind {
++		case 0:
++			if res.Overlay {
++				res.Kept += end - off
++				return nil
++			}
++			return hole(off, end-off)
++		case 1:
++			return zero(off, end-off)
++		}
++		res.Data += end - off
++		_, err := w.WriteAt(buf[:end-off], off)
++		return err
++	}
++	for i := range int64(len(q.l1)) {
++		lo, hi := i*perL2, min((i+1)*perL2, clusters)
++		if q.l1[i] == 0 {
++			if err := emit(0, lo, hi, nil); err != nil {
++				return err
++			}
++			continue
++		}
++		l2, err := q.l2(i, l2buf)
++		if err != nil {
++			return err
++		}
++		for c0 := lo; c0 < hi; c0 += batch {
++			ents := l2[c0-lo : min(c0+batch, hi)-lo]
++			var errs []error
++			var mu sync.Mutex
++			parallelForState(len(ents), maintWorkers(), 4, func() *volQInflater { return &volQInflater{} }, func(*volQInflater) {}, func(st *volQInflater, k int) {
++				e, dst := ents[k], data[int64(k)*q.cs:int64(k+1)*q.cs]
++				err := func() error {
++					switch e.kind {
++					case 2:
++						_, err := q.f.ReadAt(dst, e.off)
++						return err
++					case 3:
++						st.host = slices.Grow(st.host[:0], int(e.n))[:e.n]
++						if _, err := q.f.ReadAt(st.host, e.off); err != nil && err != io.EOF {
++							return err
++						}
++						return q.inflate(st, dst)
++					}
++					return nil
++				}()
++				if err != nil {
++					mu.Lock()
++					errs = append(errs, fmt.Errorf("volume import: qcow2 cluster %d: %w", c0+int64(k), err))
++					mu.Unlock()
++				}
++			})
++			if len(errs) > 0 {
++				return errs[0]
++			}
++			for k := 0; k < len(ents); {
++				kind, j := min(ents[k].kind, 2), k+1 // compressed and plain data are one run
++				for j < len(ents) && min(ents[j].kind, 2) == kind {
++					j++
++				}
++				if err := emit(kind, c0+int64(k), c0+int64(j), data[int64(k)*q.cs:]); err != nil {
++					return err
++				}
++				k = j
++			}
++		}
++	}
++	return nil
++}
++
++// volQInflater is one worker's buffer and decoder.
++type volQInflater struct {
++	host []byte
++	fr   io.ReadCloser
++}
++
++// inflate decodes one compressed cluster into dst, which it must fill exactly.
++func (q *volQcow2) inflate(st *volQInflater, dst []byte) error {
++	short := fmt.Errorf("%w: qcow2: compressed cluster does not decode to %d bytes", errVolumeImage, len(dst))
++	if q.zstd {
++		var plain bytes.Buffer
++		lim := repZstdLimits()
++		lim.MaxFrames, lim.MaxFrameDecoded, lim.MaxTotalDecoded, lim.MaxWindow = 1, int64(len(dst)), int64(len(dst)), max(int64(len(dst)), 1<<10)
++		if _, err := repZSParse(bytes.NewReader(st.host), &plain, io.Discard, repZSOptions{repZSLimits: lim}); err != nil && plain.Len() != len(dst) {
++			return fmt.Errorf("%w (%v)", short, err)
++		}
++		if plain.Len() != len(dst) {
++			return short
++		}
++		copy(dst, plain.Bytes())
++		return nil
++	}
++	if st.fr == nil {
++		st.fr = flate.NewReader(bytes.NewReader(st.host))
++	} else if err := st.fr.(flate.Resetter).Reset(bytes.NewReader(st.host), nil); err != nil {
++		return err
++	}
++	if _, err := io.ReadFull(st.fr, dst); err != nil {
++		return fmt.Errorf("%w (%v)", short, err)
++	}
++	return nil
++}
++
+ // volZeroChunk is the digest of a longest chunk of zeros, which is what a long hole of an image becomes in an object.
+ var volZeroChunk = sync.OnceValue(func() [32]byte { return sha256.Sum256(make([]byte, cdcMaxChunkSize)) })
+ 
+@@ -185926,6 +186454,10 @@ Sparse volumes with immutable generations, on an offline store (-store DIR) or t
+ (-endpoint URL; not import, digest and bundle-import). Volumes are not S3 objects.
+   create -size N[KMGT] [-block 4096] [-fanout 64]     new empty volume
+   import [-size N] [-block N] FILE|-                   new volume from a raw image (holes are kept)
++  import -format raw|qcow2 [-into VOLUME [-expect GEN]] FILE
++                                                       an image read in place (qcow2: no raw copy is made), as a
++                                                       new volume or as VOLUME's next generation; a qcow2 overlay
++                                                       needs -into and -expect: its base is that generation
+   import-object -bucket B -key K                       new volume that shares the chunks of an object
+   list | show [-gen N] VOLUME | generations VOLUME
+   read -offset N -length N [-gen N] VOLUME             bytes to stdout
+@@ -185968,6 +186500,8 @@ func runVolume(args []string) {
+ 	tarOut := f.String("tar", "", "new tar file, or - for stdout")
+ 	bucket, key := f.String("bucket", "", "destination bucket"), f.String("key", "", "destination key")
+ 	asNew := f.Bool("as-new", false, "import the content as a new volume")
++	format := f.String("format", "", "import: image format, raw or qcow2 (never guessed)")
++	into := f.String("into", "", "import: existing volume whose next generation the image becomes")
+ 	endpoint := f.String("endpoint", "", "URL of a server to use instead of -store")
+ 	accessKey := f.String("access-key", defaultAccessKeyID, "access key ID, with -endpoint (default: AWS_ACCESS_KEY_ID)")
+ 	secretKey := f.String("secret-key", defaultSecretAccessKey, "secret access key, with -endpoint (default: AWS_SECRET_ACCESS_KEY)")
+@@ -185996,7 +186530,8 @@ func runVolume(args []string) {
+ 		os.Exit(2)
+ 	}
+ 	va := volArgs{gen: *gen, base: *base, expect: *expect, size: int64(size), off: int64(off), length: int64(length),
+-		keep: *keep, minLive: *minLive, geo: VolumeGeometry{*block, *fanout}, out: *out, bucket: *bucket, key: *key, asNew: *asNew, tar: *tarOut}
++		keep: *keep, minLive: *minLive, geo: VolumeGeometry{*block, *fanout}, out: *out, bucket: *bucket, key: *key, asNew: *asNew, tar: *tarOut,
++		format: *format, into: *into}
+ 	if *endpoint != "" {
+ 		applyCredentialEnvFallback(f, accessKey, secretKey, region)
+ 		volFail(volClient{syncClientConfig{Endpoint: *endpoint, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}, Region: *region}}.command(cmd, arg, va))
+@@ -186049,6 +186584,7 @@ type volArgs struct {
+ 	out, bucket, key  string
+ 	tar               string
+ 	asNew             bool
++	format, into      string // import of an image file
+ }
+ 
+ func (s *Store) volumeCommand(cmd, arg string, a volArgs) error {
+@@ -186073,6 +186609,16 @@ func (s *Store) volumeCommand(cmd, arg string, a volArgs) error {
+ 	case "create":
+ 		return root(s.VolumeCreate(a.size, a.geo))
+ 	case "import":
++		if a.format != "" || a.into != "" {
++			if arg == "-" {
++				return errors.New("import: -format and -into read a file, not stdin")
++			}
++			res, err := s.VolumeImportImage(arg, VolumeImageOptions{Format: a.format, Into: a.into, Expect: a.expect, Geometry: a.geo})
++			if err == nil {
++				volPrint(res)
++			}
++			return err
++		}
+ 		if arg != "-" {
+ 			return root(s.VolumeImportFile(arg, a.geo))
+ 		}
+diff --git a/zeros3_f55_test.go b/zeros3_f55_test.go
+new file mode 100644
+index 000000000..1c7c181d5
+--- /dev/null
++++ b/zeros3_f55_test.go
+@@ -0,0 +1,413 @@
++package main
++
++import (
++	"bytes"
++	"compress/flate"
++	"crypto/sha256"
++	"encoding/binary"
++	"encoding/hex"
++	"errors"
++	"math/rand/v2"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++)
++
++// f55Cluster is one guest cluster of a test image: kind 0 unallocated, 1 zero, 2 data, 3 compressed.
++type f55Cluster struct {
++	kind uint8
++	data []byte // the cluster's bytes for kinds 2 and 3
++}
++
++// f55Image describes a QCOW2 file written by f55Qcow2, independently of the engine's reader: one header cluster,
++// the L1 table, L2 tables, data clusters, then compressed clusters packed byte by byte as QEMU packs them.
++type f55Image struct {
++	version   uint32
++	cbits     uint
++	vsize     int64
++	clusters  map[int64]f55Cluster
++	backing   string
++	incompat  uint64
++	crypt     uint32
++	snapshots uint32
++	mutate    func(b []byte, l2 []int64, data map[int64]int64) // damage, after the layout is fixed
++}
++
++func f55Qcow2(t *testing.T, im f55Image) []byte {
++	t.Helper()
++	cs := int64(1) << im.cbits
++	perL2 := cs / 8
++	n := (im.vsize + cs - 1) / cs
++	l1n := (n + perL2 - 1) / perL2
++	at := 2 * cs // header, L1
++	if l1n*8 > cs {
++		t.Fatal("test images keep L1 in one cluster")
++	}
++	l2off := map[int64]int64{}
++	for c := range im.clusters {
++		if i := c / perL2; l2off[i] == 0 {
++			l2off[i] = -1
++		}
++	}
++	for i := range l1n {
++		if l2off[i] != 0 {
++			l2off[i], at = at, at+cs
++		}
++	}
++	out := make([]byte, at)
++	be := binary.BigEndian
++	dataOff := map[int64]int64{}
++	var comp []int64
++	for c := range n {
++		cl, ok := im.clusters[c]
++		if !ok {
++			continue
++		}
++		var e uint64
++		switch cl.kind {
++		case 1:
++			e = 1
++		case 2:
++			dataOff[c] = int64(len(out))
++			e = uint64(len(out)) | 1<<63
++			out = append(out, cl.data...)
++			out = append(out, make([]byte, cs-int64(len(cl.data)))...)
++		case 3:
++			comp = append(comp, c)
++			continue
++		default:
++			continue
++		}
++		be.PutUint64(out[l2off[c/perL2]+8*(c%perL2):], e)
++	}
++	x := 62 - (im.cbits - 8)
++	for _, c := range comp {
++		var z bytes.Buffer
++		fw, _ := flate.NewWriter(&z, 6)
++		fw.Write(im.clusters[c].data)
++		fw.Close()
++		off := int64(len(out))
++		out = append(out, z.Bytes()...)
++		nsec := (off%512 + int64(z.Len()) + 511) / 512
++		be.PutUint64(out[l2off[c/perL2]+8*(c%perL2):], uint64(off)|uint64(nsec-1)<<x|1<<62)
++	}
++	copy(out, "QFI\xfb")
++	be.PutUint32(out[4:], im.version)
++	be.PutUint32(out[20:], uint32(im.cbits))
++	be.PutUint64(out[24:], uint64(im.vsize))
++	be.PutUint32(out[32:], im.crypt)
++	be.PutUint32(out[36:], uint32(l1n))
++	be.PutUint64(out[40:], uint64(cs))
++	be.PutUint32(out[60:], im.snapshots)
++	if im.version == 3 {
++		be.PutUint64(out[72:], im.incompat)
++		be.PutUint32(out[96:], 4)
++		be.PutUint32(out[100:], 112)
++	}
++	if im.backing != "" {
++		be.PutUint64(out[8:], 512)
++		be.PutUint32(out[16:], uint32(len(im.backing)))
++		copy(out[512:], im.backing)
++	}
++	l2s := []int64{}
++	for i := range l1n {
++		if o := l2off[i]; o != 0 {
++			be.PutUint64(out[cs+8*i:], uint64(o)|1<<63)
++			l2s = append(l2s, o)
++		}
++	}
++	if im.mutate != nil {
++		im.mutate(out, l2s, dataOff)
++	}
++	return out
++}
++
++// f55Disk is the guest disk an image describes over base (nil: no backing file).
++func f55Disk(im f55Image, base []byte) []byte {
++	cs := int64(1) << im.cbits
++	d := make([]byte, im.vsize)
++	if base != nil {
++		copy(d, base)
++	}
++	for c, cl := range im.clusters {
++		lo := c * cs
++		hi := min(lo+cs, im.vsize)
++		switch cl.kind {
++		case 1:
++			clear(d[lo:hi])
++		case 2, 3:
++			clear(d[lo:hi])
++			copy(d[lo:hi], cl.data)
++		case 0:
++			if base == nil {
++				clear(d[lo:hi])
++			}
++		}
++	}
++	return d
++}
++
++func f55Write(t *testing.T, b []byte) string {
++	t.Helper()
++	p := filepath.Join(t.TempDir(), "image")
++	mustOK(t, os.WriteFile(p, b, 0o644))
++	return p
++}
++
++func f55Text(rng *rand.Rand, n int) []byte {
++	words := []string{"volume ", "image ", "cluster ", "extent ", "kernel ", "package "}
++	var b []byte
++	for len(b) < n {
++		b = append(b, words[rng.IntN(len(words))]...)
++	}
++	return b[:n]
++}
++
++// TestF55ImageImport: QCOW2 files of both versions and both cluster sizes, read in place, give exactly the disk they
++// describe, as a new volume and as later generations: whole images over a head (holes discard, zero clusters zero,
++// what the head holds is not stored again), overlays (unallocated clusters keep the head), raw files with holes and
++// another size, and an unchanged image adds no generation.
++func TestF55ImageImport(t *testing.T) {
++	for _, c := range []struct {
++		version uint32
++		cbits   uint
++	}{{3, 12}, {2, 12}, {3, 16}} {
++		t.Run("", func(t *testing.T) {
++			rng := rand.New(rand.NewPCG(55, uint64(c.cbits)<<8|uint64(c.version)))
++			cs := int64(1) << c.cbits
++			s := OpenStoreT(t, t.TempDir())
++			// generation 1: every kind, a partial last cluster, an L2 table that is absent
++			n := int64(3*(cs/8)) + 5 // three L2 tables, the second absent
++			if c.cbits > 12 {
++				n = 70 // one L2 table: a disk model of three would take gigabytes
++			}
++			im := f55Image{version: c.version, cbits: c.cbits, vsize: n*cs - 1000, clusters: map[int64]f55Cluster{}}
++			for i := range n {
++				if i/(cs/8) == 1 {
++					continue // no L2 table for the second span
++				}
++				switch k := rng.IntN(6); {
++				case k == 0 && c.version == 3:
++					im.clusters[i] = f55Cluster{kind: 1}
++				case k == 1 || k == 2:
++					im.clusters[i] = f55Cluster{kind: 2, data: df148Rand(rng, int(cs))}
++				case k == 3 || k == 4:
++					im.clusters[i] = f55Cluster{kind: 3, data: f55Text(rng, int(cs))}
++				}
++			}
++			last := n - 1
++			im.clusters[last] = f55Cluster{kind: 3, data: f55Text(rng, int(cs))} // compressed full cluster beyond the size
++			file := f55Qcow2(t, im)
++			want1 := f55Disk(im, nil)
++			res, err := s.VolumeImportImage(f55Write(t, file), VolumeImageOptions{Format: "qcow2"})
++			mustOK(t, err)
++			vol := res.Root.Volume
++			if sum := sha256.Sum256(file); res.FileSHA256 != hex.EncodeToString(sum[:]) || res.FileBytes != int64(len(file)) {
++				t.Fatalf("file identity %s %d", res.FileSHA256, res.FileBytes)
++			}
++			if res.Data+res.Zero+res.Hole != im.vsize || res.Root.Size != im.vsize {
++				t.Fatalf("bytes %+v", res)
++			}
++			df140Exact(t, s, vol, map[uint64][]byte{1: want1})
++			ref := df140Read(t, s, vol, 1, map[[32]byte]int{}, nil)
++			for i, cl := range im.clusters {
++				b := uint64(i * cs / ref.block)
++				if st := ref.state[b]; cl.kind == 1 && st != 1 || cl.kind == 0 && st != 0 {
++					t.Fatalf("cluster %d of kind %d is block state %d", i, cl.kind, st)
++				}
++			}
++			if len(ref.state) == 0 || n > cs/8 && ref.state[uint64(cs/8*cs/ref.block)] != 0 {
++				t.Fatal("the span without an L2 table is not a hole")
++			}
++
++			// generation 2: a whole image laid over the head, larger, with changes, removals and kept clusters
++			im2 := f55Image{version: c.version, cbits: c.cbits, vsize: im.vsize + 3*cs, clusters: map[int64]f55Cluster{}}
++			for i, cl := range im.clusters {
++				switch k := rng.IntN(5); k {
++				case 0:
++					im2.clusters[i] = f55Cluster{kind: 2, data: df148Rand(rng, int(cs))}
++				case 1:
++					// removed: unallocated, the head's bytes must go
++				default:
++					im2.clusters[i] = cl
++				}
++			}
++			im2.clusters[n+1] = f55Cluster{kind: 2, data: df148Rand(rng, int(cs))}
++			want2 := f55Disk(im2, nil)
++			res2, err := s.VolumeImportImage(f55Write(t, f55Qcow2(t, im2)), VolumeImageOptions{Format: "qcow2", Into: vol})
++			mustOK(t, err)
++			if res2.Root.Gen != 2 || res2.Parent != 1 || res2.Root.Size != im2.vsize || res2.Commit.Unchanged == 0 {
++				t.Fatalf("second generation %+v", res2)
++			}
++			df140Exact(t, s, vol, map[uint64][]byte{1: want1, 2: want2})
++
++			// the same image again changes nothing
++			res3, err := s.VolumeImportImage(f55Write(t, f55Qcow2(t, im2)), VolumeImageOptions{Format: "qcow2", Into: vol, Expect: 2})
++			mustOK(t, err)
++			if !res3.Unchanged || res3.Root.Gen != 2 {
++				t.Fatalf("an unchanged image made generation %d: %+v", res3.Root.Gen, res3)
++			}
++
++			// an overlay: needs -into and -expect, keeps the head where it has no clusters
++			ov := f55Image{version: c.version, cbits: c.cbits, vsize: im2.vsize, backing: "base.qcow2", clusters: map[int64]f55Cluster{}}
++			for i := range n + 3 {
++				switch rng.IntN(8) {
++				case 0:
++					ov.clusters[i] = f55Cluster{kind: 2, data: df148Rand(rng, int(cs))}
++				case 1:
++					ov.clusters[i] = f55Cluster{kind: 3, data: f55Text(rng, int(cs))}
++				case 2:
++					if c.version == 3 {
++						ov.clusters[i] = f55Cluster{kind: 1}
++					}
++				}
++			}
++			ovf := f55Write(t, f55Qcow2(t, ov))
++			for _, o := range []VolumeImageOptions{{Format: "qcow2"}, {Format: "qcow2", Into: vol}} {
++				if _, err := s.VolumeImportImage(ovf, o); !errors.Is(err, errVolumeImage) {
++					t.Fatalf("an overlay without a named base: %v", err)
++				}
++			}
++			if _, err := s.VolumeImportImage(ovf, VolumeImageOptions{Format: "qcow2", Into: vol, Expect: 1}); !errors.Is(err, errVolumeConflict) {
++				t.Fatalf("an overlay over the wrong generation: %v", err)
++			}
++			res4, err := s.VolumeImportImage(ovf, VolumeImageOptions{Format: "qcow2", Into: vol, Expect: 2})
++			mustOK(t, err)
++			want3 := f55Disk(ov, want2)
++			if !res4.Overlay || res4.Root.Gen != 3 || res4.Kept == 0 {
++				t.Fatalf("overlay %+v", res4)
++			}
++			df140Exact(t, s, vol, map[uint64][]byte{1: want1, 2: want2, 3: want3})
++
++			// a raw image with holes and a smaller size as the next generation
++			raw := filepath.Join(t.TempDir(), "raw")
++			size := im.vsize - 2*cs - 333
++			f, err := os.Create(raw)
++			mustOK(t, err)
++			mustOK(t, f.Truncate(size))
++			want4 := make([]byte, size)
++			for _, at := range []int64{0, cs / 2, 5 * cs, size - 3000} {
++				p := df148Rand(rng, 2500)
++				_, err := f.WriteAt(p, at)
++				mustOK(t, err)
++				copy(want4[at:], p)
++			}
++			mustOK(t, f.Close())
++			res5, err := s.VolumeImportImage(raw, VolumeImageOptions{Into: vol, Expect: 3})
++			mustOK(t, err)
++			if res5.Root.Gen != 4 || res5.Root.Size != size || res5.Hole == 0 {
++				t.Fatalf("raw %+v", res5)
++			}
++			df140Exact(t, s, vol, map[uint64][]byte{1: want1, 2: want2, 3: want3, 4: want4})
++			res6, err := s.VolumeImportImage(raw, VolumeImageOptions{Format: "raw"})
++			mustOK(t, err)
++			df140Exact(t, s, res6.Root.Volume, map[uint64][]byte{1: want4})
++			mustOK(t, s.Close())
++			s = OpenStoreT(t, s.root)
++			if r, err := s.Verify(true); err != nil || !r.OK() {
++				t.Fatalf("verify: %v %+v", err, r)
++			}
++			df140Exact(t, s, vol, map[uint64][]byte{1: want1, 2: want2, 3: want3, 4: want4})
++		})
++	}
++}
++
++// TestF55ImageRefusals: what the reader does not support or finds outside the file is refused before a generation
++// exists, and the volume's head stays as it was.
++func TestF55ImageRefusals(t *testing.T) {
++	rng := rand.New(rand.NewPCG(55, 9))
++	cs := int64(4096)
++	base := func() f55Image {
++		return f55Image{version: 3, cbits: 12, vsize: 64 * cs, clusters: map[int64]f55Cluster{
++			1: {kind: 2, data: df148Rand(rng, int(cs))}, 2: {kind: 3, data: f55Text(rng, int(cs))}, 3: {kind: 1}}}
++	}
++	s := OpenStoreT(t, t.TempDir())
++	good, err := s.VolumeImportImage(f55Write(t, f55Qcow2(t, base())), VolumeImageOptions{Format: "qcow2"})
++	mustOK(t, err)
++	vol := good.Root.Volume
++	be := binary.BigEndian
++	for name, im := range map[string]f55Image{
++		"dirty":         {incompat: 1},
++		"corrupt":       {incompat: 2},
++		"external data": {incompat: 4},
++		"extended L2":   {incompat: 16},
++		"unknown bit":   {incompat: 1 << 40},
++		"encrypted":     {crypt: 1},
++		"version 4":     {version: 4},
++		"L2 outside": {mutate: func(b []byte, l2 []int64, _ map[int64]int64) {
++			be.PutUint64(b[cs:], uint64(len(b)+int(cs))|1<<63)
++		}},
++		"L1 reserved bits": {mutate: func(b []byte, l2 []int64, _ map[int64]int64) { b[cs+7] |= 2 }},
++		"data unaligned": {mutate: func(b []byte, l2 []int64, d map[int64]int64) {
++			be.PutUint64(b[l2[0]+8:], uint64(d[1]+512)|1<<63)
++		}},
++		"data outside": {mutate: func(b []byte, l2 []int64, d map[int64]int64) {
++			be.PutUint64(b[l2[0]+8:], uint64(len(b)+int(cs)*4)|1<<63)
++		}},
++		"L2 reserved bits": {mutate: func(b []byte, l2 []int64, d map[int64]int64) { b[l2[0]+8+7] |= 2 }},
++		"short compressed": {mutate: func(b []byte, l2 []int64, _ map[int64]int64) {
++			e := be.Uint64(b[l2[0]+16:])
++			copy(b[int64(e&(1<<54-1)):], make([]byte, 64)) // the stream no longer inflates
++		}},
++		"magic": {mutate: func(b []byte, _ []int64, _ map[int64]int64) { b[3] = 0 }},
++		"huge": {mutate: func(b []byte, _ []int64, _ map[int64]int64) { be.PutUint64(b[24:], 1<<62) }},
++		"small L1": {mutate: func(b []byte, _ []int64, _ map[int64]int64) { be.PutUint64(b[24:], uint64(cs*cs)) }},
++	} {
++		im2 := base()
++		if im.version != 0 {
++			im2.version = im.version
++		}
++		im2.incompat, im2.crypt, im2.mutate = im.incompat, im.crypt, im.mutate
++		p := f55Write(t, f55Qcow2(t, im2))
++		for _, o := range []VolumeImageOptions{{Format: "qcow2"}, {Format: "qcow2", Into: vol, Expect: 1}} {
++			if _, err := s.VolumeImportImage(p, o); !errors.Is(err, errVolumeImage) {
++				t.Fatalf("%s: %v", name, err)
++			}
++		}
++	}
++	for _, o := range []VolumeImageOptions{{Format: "vmdk"}, {Format: "qcow2", Expect: 1}} {
++		if _, err := s.VolumeImportImage(f55Write(t, f55Qcow2(t, base())), o); err == nil || strings.Contains(err.Error(), "unsupported or damaged") {
++			t.Fatalf("options %+v: %v", o, err)
++		}
++	}
++	gens, err := s.VolumeGenerations(vol)
++	mustOK(t, err)
++	vols, err := s.Volumes()
++	mustOK(t, err)
++	if len(gens) != 1 || len(vols) != 1 {
++		t.Fatalf("refused imports left %d generations, %d volumes", len(gens), len(vols))
++	}
++}
++
++// FuzzF55Qcow2 feeds damaged images to the reader: it refuses them or imports a disk, and never panics.
++func FuzzF55Qcow2(f *testing.F) {
++	rng := rand.New(rand.NewPCG(55, 10))
++	t := &testing.T{}
++	f.Add(f55Qcow2(t, f55Image{version: 3, cbits: 9, vsize: 9 * 512, clusters: map[int64]f55Cluster{
++		1: {kind: 2, data: df148Rand(rng, 512)}, 2: {kind: 3, data: f55Text(rng, 512)}, 3: {kind: 1}}}))
++	f.Add(f55Qcow2(t, f55Image{version: 2, cbits: 9, vsize: 70 * 512, clusters: map[int64]f55Cluster{
++		65: {kind: 3, data: f55Text(rng, 512)}}}))
++	dir := f.TempDir()
++	s, err := OpenStore(filepath.Join(dir, "store"))
++	if err != nil {
++		f.Fatal(err)
++	}
++	f.Cleanup(func() { s.Close() })
++	f.Fuzz(func(t *testing.T, b []byte) {
++		if len(b) > 1<<20 {
++			return
++		}
++		p := filepath.Join(dir, "image")
++		if err := os.WriteFile(p, b, 0o644); err != nil {
++			t.Fatal(err)
++		}
++		res, err := s.VolumeImportImage(p, VolumeImageOptions{Format: "qcow2"})
++		if err == nil {
++			if res.Root.Size <= 0 {
++				t.Fatalf("imported %+v", res)
++			}
++			s.VolumeDelete(res.Root.Volume)
++		}
++	})
++}
+-- 
+2.43.0
+
