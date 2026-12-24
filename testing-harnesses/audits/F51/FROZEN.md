@@ -30,3 +30,14 @@ Hypotheses and scoring (fixed now):
 - H6 fair admission: cand vs pin, median over rounds, meta and build ops/s >= 2x, ingest MB/s >= 0.9x.
 - H7 share cap: cap vs cand, median, meta and build ops/s >= 1.2x with ingest MB/s >= 0.95x. Adopt only if H7 passes.
 - Cost: `stats -by-owner` wall time <= 1.5x one per-bucket `stats -bucket` on the same store.
+
+## Addendum (written after the held-out runs, before the inputs below were fetched)
+The owner-grouped repack (`repack -owner-groups`, patch 0003 of the final series) came from a post hoc look at the
+held-out retirement (settled packs mix every owner). It was built and tuned on dev (libuv, zlib) and the held-out
+store only, so it gets one fresh check on inputs fetched after this addendum is pushed:
+- histories (gen_hist.py, 8 versions, LAST=300): lua/lua (team-l), tmux/tmux (team-t), facebook/zstd (team-z),
+  interleaved, snapshot of team-l after version 3, settled with `repack -apply -recompress` and gc.
+- arms (retire_groups.sh, final candidate binary): cur (as settled) and owner (one `repack -apply -max-live-percent
+  100 -recompress -owner-groups`, then -owner-groups on every later repack); retire team-t.
+- H8: in the owner arm gc alone frees >= 50% of what the cur arm frees in gc + default repack + full repack, and the
+  owner arm's final actual_store_file_bytes is <= 1.05x the cur arm's. The relayout's cost is reported, not scored.
