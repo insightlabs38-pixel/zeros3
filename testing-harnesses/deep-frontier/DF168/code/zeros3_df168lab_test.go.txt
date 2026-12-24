@@ -1,0 +1,452 @@
+//go:build df168lab
+
+package main
+
+// DF168 lifetime lab. Collections LAB_DIRS (dir[:rule[:everydays]],...) arrive in one served store, a release at a time, with the real maintenance
+// runner on a moved clock (DF155's lab). Rules decide when an object is deleted: w<n> keeps n releases; g<n> keeps n and every fourth release for
+// 60 days more (a pinned base); t<d> gives every object a lifetime of its own, lognormal with median d days (sigma 1.2); k keeps all.
+// LAB_TIME days are simulated, then nothing arrives for LAB_QUIET days. One JSON row per run in LAB_OUT, every object read back, deep verify.
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"io"
+	"io/fs"
+	"log"
+	"math"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/debug"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func labEnv(k, d string) string {
+	if v := os.Getenv(k); v != "" {
+		return v
+	}
+	return d
+}
+
+func labInt(k, d string) int { n, _ := strconv.Atoi(labEnv(k, d)); return n }
+
+func labCPU() float64 {
+	var u syscall.Rusage
+	syscall.Getrusage(0, &u)
+	return float64(u.Utime.Nano()+u.Stime.Nano()) / 1e9
+}
+
+func labAlloc(dir string) (store, packs int64) {
+	filepath.WalkDir(dir, func(p string, e fs.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		if fi, err := e.Info(); err == nil && !strings.Contains(p, "/plan-cache") {
+			n := fi.Sys().(*syscall.Stat_t).Blocks * 512
+			if store += n; strings.HasSuffix(p, ".pack") {
+				packs += n
+			}
+		}
+		return nil
+	})
+	return
+}
+
+type labObj struct {
+	key, path string
+	die       int
+}
+
+type labFam struct {
+	name, rule string
+	arg, every int
+	vs         []string
+	objs       [][]labObj // by release
+}
+
+func labLife(key string, median float64) int {
+	h := sha256.Sum256([]byte(os.Getenv("LAB_SEED") + key))
+	r := rand.New(rand.NewPCG(binary.LittleEndian.Uint64(h[:]), 168))
+	return max(1, int(median*math.Exp(1.2*r.NormFloat64())))
+}
+
+func TestDF168Life(t *testing.T) {
+	spec := os.Getenv("LAB_DIRS")
+	if spec == "" {
+		t.Skip("LAB_DIRS")
+	}
+	log.SetOutput(io.Discard)
+	days, quiet := labInt("LAB_TIME", "90"), labInt("LAB_QUIET", "30")
+	root := labEnv("LAB_STORE", filepath.Join(t.TempDir(), "store"))
+	now := time.Now()
+	defer func(f func() time.Time) { maintNow = f }(maintNow)
+	maintNow = func() time.Time { return now }
+	ctx := context.Background()
+	s, err := openStoreWith(root, true, true, true)
+	mustOK(t, err)
+	var q *optSched
+	if labInt("LAB_OPT", "0") > 0 {
+		pol := defaultServeOptimizePolicy()
+		pol.WorkBudget = 256 << 20
+		q = newOptSched(pol, 10*time.Minute, time.Hour, 0)
+		q.now = func() time.Time { return now }
+	}
+	mo := defaultMaintOptions()
+	if v := labInt("LAB_MAXLIVE", "0"); v > 0 {
+		mo.MaxLivePercent = v
+	}
+	r := &maintRunner{s: s, opt: mo, kick: make(chan struct{}, 1), done: make(chan struct{}), sched: q}
+	if q != nil {
+		q.attach(s)
+	}
+	mustOK(t, s.CreateBucket("b"))
+	var fams []*labFam
+	for i, x := range strings.Split(spec, ",") {
+		p := strings.Split(x, ":")
+		f := &labFam{name: filepath.Base(p[0]), rule: "w", arg: 3, every: 7}
+		if len(p) > 1 {
+			f.rule = p[1][:1]
+			f.arg, _ = strconv.Atoi(p[1][1:])
+		}
+		if len(p) > 2 {
+			f.every, _ = strconv.Atoi(p[2])
+		}
+		f.vs, _ = filepath.Glob(filepath.Join(p[0], "[0-9]*"))
+		for j, v := range f.vs {
+			var os []labObj
+			at := i%f.every + j*f.every
+			mustOK(t, filepath.WalkDir(v, func(path string, e fs.DirEntry, err error) error {
+				if err != nil || e.IsDir() {
+					return err
+				}
+				o := labObj{key: f.name + "/" + strings.TrimPrefix(path, p[0]+"/"), path: path, die: math.MaxInt}
+				switch f.rule {
+				case "w":
+					o.die = at + f.arg*f.every
+				case "g":
+					if o.die = at + f.arg*f.every; j%4 == 0 {
+						o.die += 60
+					}
+				case "t":
+					o.die = at + labLife(o.key, float64(f.arg))
+				}
+				os = append(os, o)
+				return nil
+			}))
+			f.objs = append(f.objs, os)
+		}
+		fams = append(fams, f)
+	}
+	stamped := map[string]int64{} // files carry the lab's clock
+	stamp := func() {
+		for _, g := range []string{"packs/*.pack", "segments/*"} {
+			ps, _ := filepath.Glob(filepath.Join(root, g))
+			for _, p := range ps {
+				if fi, err := os.Stat(p); err == nil && !fi.IsDir() && stamped[p] != fi.ModTime().UnixNano() {
+					mustOK(t, os.Chtimes(p, now, now))
+					stamped[p] = now.UnixNano()
+				}
+			}
+		}
+	}
+	var cpu, deadDays, byteDays, retired, peak float64
+	kinds := map[string][4]float64{} // passes that wrote, source MB, written MB, CPU s
+	var passes int
+	usage := func() (dead, size float64, n int) {
+		rr, err := s.reachabilityScan(false, nil)
+		mustOK(t, err)
+		st := s.packSnap()
+		for _, u := range packUsagesForState(st, rr.liveSet()) {
+			if !st.packs[u.idx].open {
+				dead, size, n = dead+float64(u.Size-u.livePhysical()), size+float64(u.Size), n+1
+			}
+		}
+		return
+	}
+	pass := func() {
+		stamp()
+		c0 := labCPU()
+		r.passWith(ctx, true)
+		c := labCPU() - c0
+		cpu += c
+		stamp()
+		l := r.last
+		if l.Error != "" {
+			t.Logf("pass: %s", l.Error)
+		}
+		passes++
+		if l.PacksWritten > 0 {
+			b, _ := json.Marshal(l)
+			var j map[string]any
+			json.Unmarshal(b, &j)
+			k := "other"
+			switch {
+			case l.RepeatMerged > 0:
+				k = "repeat"
+			case l.SmallMerged > 0:
+				k = "small"
+			case j["trimmed_packs"] != nil:
+				k = "trim"
+			case l.RentPaid > 0:
+				k = "rent"
+			case l.RawCandidateBytes > 0:
+				k = "raw"
+			}
+			v := kinds[k]
+			kinds[k] = [4]float64{v[0] + 1, v[1] + float64(l.RewriteSourceBytes+l.DeadSourceBytes)/1e6, v[2] + float64(l.BytesWritten)/1e6, v[3] + c}
+			if os.Getenv("LAB_LOG") != "" {
+				fmt.Printf("PASS %s %.0f %s cand %d paid %d rep %d small %d src %d dead %d wrote %d cpu %.2f\n", labEnv("LAB_ARM", "?"), now.Sub(time.Now()).Hours()/24, k, l.CandidatePacks, l.RentPaid, l.RepeatMerged, l.SmallMerged, l.RewriteSourceBytes>>10, l.PackBytesReclaimed>>10, l.BytesWritten>>10, c)
+			}
+			if a, _ := labAlloc(root); float64(a) > peak {
+				peak = float64(a)
+			}
+		}
+	}
+	settle := func() {
+		for range 40 {
+			did := false
+			if q != nil {
+				now = now.Add(2 * time.Hour)
+				c0 := labCPU()
+				did = r.optimizeDue(ctx)
+				cpu += labCPU() - c0
+			}
+			pass()
+			if !did && !r.last.continuation() {
+				return
+			}
+		}
+	}
+	want := map[string]labObj{}
+	var end float64
+	var npk int
+	var w0 float64
+	wchar := func() float64 {
+		b, _ := os.ReadFile("/proc/self/io")
+		for _, l := range strings.Split(string(b), "\n") {
+			if v, ok := strings.CutPrefix(l, "wchar: "); ok {
+				n, _ := strconv.ParseFloat(v, 64)
+				return n
+			}
+		}
+		return 0
+	}
+	w0 = wchar()
+	last := 0.0
+	for d := range days + quiet {
+		for i, f := range fams {
+			if j := (d - i%f.every) / f.every; d < days && d >= i%f.every && (d-i%f.every)%f.every == 0 && j < len(f.objs) {
+				for _, o := range f.objs[j] {
+					b, err := os.ReadFile(o.path)
+					mustOK(t, err)
+					_, err = s.PutObject("b", o.key, b, "application/octet-stream", nil)
+					mustOK(t, err)
+					want[o.key] = o
+				}
+			}
+		}
+		gone := false
+		for k, o := range want {
+			if o.die <= d {
+				mustOK(t, s.DeleteObject("b", k))
+				delete(want, k)
+				gone = true
+			}
+		}
+		if gone {
+			s.maintPruneHistory(0)
+		}
+		s.sealSegments()
+		if gone {
+			x, _, _ := usage()
+			retired += max(x-last, 0)
+		}
+		settle()
+		now = now.Add(24 * time.Hour)
+		dead, _, n := usage()
+		last, npk = dead, n
+		a, _ := labAlloc(root)
+		end = float64(a)
+		peak = max(peak, end)
+		deadDays, byteDays = deadDays+dead, byteDays+end
+	}
+	wrote := wchar() - w0
+	debug.SetGCPercent(400)
+	keys := make([]string, 0, len(want))
+	var logical int64
+	for k := range want {
+		keys = append(keys, k)
+	}
+	slices.Sort(keys)
+	s.purgeReadCaches()
+	var readCPU float64
+	for _, k := range keys {
+		w, err := os.ReadFile(want[k].path)
+		mustOK(t, err)
+		logical += int64(len(w))
+		_, m, err := s.HeadObject("b", k)
+		mustOK(t, err)
+		if m.TotalLength != int64(len(w)) {
+			t.Fatal("length", k)
+		}
+		if len(w) == 0 {
+			continue
+		}
+		c0 := labCPU()
+		rd := s.openObjectReader(m, byteRange{0, m.TotalLength - 1})
+		for {
+			b, err := rd.next()
+			if err == io.EOF {
+				break
+			}
+			mustOK(t, err)
+			if !bytes.HasPrefix(w, b) {
+				t.Fatal("differs", k)
+			}
+			w = w[len(b):]
+		}
+		rd.close()
+		readCPU += labCPU() - c0
+		if len(w) != 0 {
+			t.Fatal("short", k)
+		}
+	}
+	s.optQ.Store(nil)
+	res, err := s.Verify(true)
+	mustOK(t, err)
+	if len(res.Issues) > 0 {
+		t.Fatalf("verify: %+v", res.Issues[0])
+	}
+	mustOK(t, s.Close())
+	n := float64(days + quiet)
+	b, _ := json.Marshal(map[string]any{"arm": labEnv("LAB_ARM", "?"), "mix": labEnv("LAB_MIX", "?"), "end": end, "mean": byteDays / n, "dead_mean": deadDays / n, "retired": retired, "delay_days": deadDays / max(retired, 1),
+		"peak": peak, "cpu": cpu, "wrote": wrote, "passes": passes, "packs": npk, "read_cpu": readCPU, "logical": logical, "kinds": kinds})
+	out, err := os.OpenFile(labEnv("LAB_OUT", "/dev/stdout"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+	mustOK(t, err)
+	fmt.Fprintln(out, string(b))
+	out.Close()
+}
+
+// TestDF168Price times one maintenance rewrite of a store of one release of LAB_DIRS, settled, of which LAB_DEAD percent of the objects are deleted.
+func TestDF168Price(t *testing.T) {
+	dirs := os.Getenv("LAB_DIRS")
+	if dirs == "" {
+		t.Skip("LAB_DIRS")
+	}
+	log.SetOutput(io.Discard)
+	runtime.GOMAXPROCS(1)
+	for _, dir := range strings.Split(dirs, ",") {
+		root := filepath.Join(t.TempDir(), filepath.Base(dir))
+		now := time.Now()
+		maintNow = func() time.Time { return now }
+		s, err := openStoreWith(root, true, true, true)
+		mustOK(t, err)
+		mustOK(t, s.CreateBucket("b"))
+		var keys []string
+		vs, _ := filepath.Glob(filepath.Join(dir, "[0-9]*"))
+		for _, v := range vs[:min(len(vs), labInt("LAB_N", "1"))] {
+			filepath.WalkDir(v, func(p string, e fs.DirEntry, err error) error {
+				if err == nil && !e.IsDir() {
+					b, _ := os.ReadFile(p)
+					_, err = s.PutObject("b", p, b, "application/octet-stream", nil)
+					mustOK(t, err)
+					keys = append(keys, p)
+				}
+				return err
+			})
+		}
+		s.sealSegments()
+		mo := defaultMaintOptions()
+		pass := func() (MaintReport, float64) {
+			runtime.GC()
+			c0 := labCPU()
+			rep, err := s.maintainOnline(context.Background(), mo)
+			mustOK(t, err)
+			return rep, labCPU() - c0
+		}
+		for d := 0; d < 80; d += 4 {
+			for {
+				if rep, _ := pass(); rep.PacksWritten == 0 {
+					break
+				}
+			}
+			now = now.Add(96 * time.Hour)
+		}
+		a0, p0 := labAlloc(root)
+		r := rand.New(rand.NewPCG(7, 168))
+		for _, k := range keys {
+			if r.IntN(100) < labInt("LAB_DEAD", "30") {
+				mustOK(t, s.DeleteObject("b", k))
+			}
+		}
+		s.maintPruneHistory(0)
+		_, idle := pass()
+		_, idle = pass()
+		for d := 0; d < 80; d++ {
+			now = now.Add(24 * time.Hour)
+			rep, c := pass()
+			if rep.PacksWritten > 0 {
+				_, p1 := labAlloc(root)
+				fmt.Printf("PRICE %s %-10s day %2d packs %6d KB -> %6d KB, read %6d wrote %6d KB, cpu %.0f ms (idle %.0f) = %.1f ms per MB read\n", labEnv("LAB_ARM", "?"), filepath.Base(dir), d+1, p0/1000, p1/1000, rep.RewriteSourceBytes/1000, rep.BytesWritten/1000, 1e3*c, 1e3*idle, 1e3*(c-idle)/(float64(p0)/1e6))
+				p0 = p1
+			}
+		}
+		_ = a0
+		mustOK(t, s.Close())
+	}
+}
+
+// TestDF168Ranges times reads of the kept store LAB_STORE: 4 KiB, 64 KiB and 1 MiB ranges at random places, read caches purged before each, one core.
+func TestDF168Ranges(t *testing.T) {
+	root := os.Getenv("LAB_STORE")
+	if root == "" {
+		t.Skip("LAB_STORE")
+	}
+	log.SetOutput(io.Discard)
+	runtime.GOMAXPROCS(1)
+	debug.SetGCPercent(400)
+	s, err := openStoreWith(root, true, true, true)
+	mustOK(t, err)
+	defer s.Close()
+	var lms []liveMan
+	mustOK(t, s.eachLiveManifest(nil, func(lm liveMan) error {
+		if lm.man.TotalLength > 0 {
+			lms = append(lms, lm)
+		}
+		return nil
+	}))
+	slices.SortFunc(lms, func(a, b liveMan) int { return strings.Compare(a.key, b.key) })
+	r := rand.New(rand.NewPCG(1, 168))
+	for _, n := range []int64{4 << 10, 64 << 10, 1 << 20} {
+		var us []float64
+		for range 3000 {
+			m := lms[r.IntN(len(lms))].man
+			k := min(n, m.TotalLength)
+			off := r.Int64N(m.TotalLength - k + 1)
+			s.purgeReadCaches()
+			t0 := time.Now()
+			rd := s.openObjectReader(m, byteRange{off, off + k - 1})
+			for {
+				if _, err := rd.next(); err == io.EOF {
+					break
+				} else {
+					mustOK(t, err)
+				}
+			}
+			rd.close()
+			us = append(us, float64(time.Since(t0).Nanoseconds())/1e3)
+		}
+		slices.Sort(us)
+		fmt.Printf("READ %s %s %4d KiB p50 %6.0f p99 %6.0f us\n", labEnv("LAB_MIX", "?"), labEnv("LAB_ARM", "?"), n>>10, us[len(us)/2], us[len(us)*99/100])
+	}
+}

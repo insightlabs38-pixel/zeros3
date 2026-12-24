@@ -218,7 +218,8 @@ func TestDF155DeadShare(t *testing.T) {
 	if rep.PacksWritten != 0 || rep.RentDue == nil {
 		t.Fatalf("rewritten at once: %+v", rep)
 	}
-	if d := rep.RentDue.Sub(maintNow()).Hours() / 24; d < realizeDays*4 || d > realizeDays*6 {
+	// DF168: they are trimmed off, at the price of a copy.
+	if d, w := rep.RentDue.Sub(maintNow()).Hours()/24, 5*(trimDays+0.8*trimContentDays); d < 0.8*w || d > 1.2*w {
 		t.Fatalf("a fifth dead is due in %.1f days", d)
 	}
 	move(rep.RentDue.Sub(maintNow()) + time.Minute)
@@ -365,6 +366,7 @@ func df155Ledger(seed uint64, packs, segs int) *packLedger {
 		f := l.of(id)
 		f.blocks, f.saving, f.tried, f.born = 1, r.Float32(), i%3 == 0, uint32(i/5)
 		f.rent, f.gain, f.at = r.Float64()*1e9, r.Float64()*1e6, time.Unix(1e9+int64(i), 0)
+		f.trimRent, f.trimGain, f.content = r.Float64()*1e9, r.Float64()*1e6, r.Uint64()>>30
 		var g []sketchSeg
 		for k := range segs {
 			g = append(g, sketchSeg{r.Uint64() >> (64 - sketchBits), int32(k / 3), float32(k/3) + 0.5})
@@ -381,7 +383,7 @@ func df155Same(a, b *packLedger, all bool) bool {
 	n := 0
 	for id, f := range b.m {
 		g := a.m[id]
-		if g == nil || g.saving != f.saving || g.tried != f.tried || g.known != f.known || g.born != f.born || g.blocks != f.blocks || !slices.Equal(g.segs, f.segs) || g.rent != f.rent || g.gain != f.gain || !g.at.Equal(f.at) {
+		if g == nil || g.saving != f.saving || g.tried != f.tried || g.known != f.known || g.born != f.born || g.blocks != f.blocks || !slices.Equal(g.segs, f.segs) || g.rent != f.rent || g.gain != f.gain || g.trimRent != f.trimRent || g.trimGain != f.trimGain || g.content != f.content || !g.at.Equal(f.at) {
 			return false
 		}
 		n++

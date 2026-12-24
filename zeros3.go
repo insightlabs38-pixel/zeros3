@@ -9897,6 +9897,7 @@ type packUsage struct {
 	optional  bool
 	mergeOnly bool // added by the small merge, not by raw compression or reclamation
 	join      bool // of a group whose records go to one pack as they are (maintJoin)
+	trim      bool // only its dead records go: the live ones are copied as they are (maintTrim)
 }
 
 const (
@@ -54099,6 +54100,17 @@ func (s *Store) copyAtTier(sum [32]byte, t tier, skip map[int32]bool) error {
 	return fmt.Errorf("no valid %s copy of chunk %x", t, sum)
 }
 
+// recodedAlone returns the one coded pack among doomed whose live records are coded again, if there is one and no other pack's are.
+func recodedAlone(doomed []packUsage) (one packUsage, ok bool) {
+	n := 0
+	for _, u := range doomed {
+		if !u.trim && !u.join && u.LiveRecords > 0 {
+			one, n = u, n+1
+		}
+	}
+	return one, n == 1 && one.CompressedRecs > 0 && one.tier != tierCold
+}
+
 // replacePacksTo is replacePacks with an optional placement: dest names the
 // tier each live chunk must end up in (nil keeps every record in the tier of
 // the pack carrying it). A live chunk is carried over unless a verified copy
@@ -55318,6 +55330,7 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 	// Replacements keep the tier of the pack whose record they carry (the
 	// hottest, if several doomed packs hold it): tiers are never merged.
 	var required [numTiers][]compactCandidate
+	trimmed := map[int32][]compactCandidate{} // records of trimmed packs that stay in their tier, by pack (DF168)
 	var packByFirst map[[32]byte][]packUsage
 	if enc.keepUnchanged && dest == nil {
 		packByFirst = make(map[[32]byte][]packUsage)
@@ -55340,7 +55353,11 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 				if dest != nil {
 					to = dest(e.sha)
 				}
-				required[to] = append(required[to], compactCandidate{sum: e.sha, size: int64(e.logical)})
+				if c := (compactCandidate{sum: e.sha, size: int64(e.logical)}); u.trim && to == u.tier {
+					trimmed[u.idx] = append(trimmed[u.idx], c)
+				} else {
+					required[to] = append(required[to], c)
+				}
 			}
 		}
 	}
@@ -55359,14 +55376,13 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 	type tierBatches struct {
 		t       tier
 		batches [][]compactCandidate
+		from    []packUsage // whose stored records are copied as they are
 	}
 	join := dest == nil && !slices.ContainsFunc(doomed, func(u packUsage) bool { return !u.join || u.tier != doomed[0].tier })
 	var plans []tierBatches
-	for t := range numTiers {
-		req := required[t]
-		var tneed []compactCandidate
-		// Is there already a verified copy outside the doomed packs? Independent
-		// reads, so asked concurrently; the answers are applied in record order.
+	// missing returns the records of req without a verified copy outside the doomed packs, in order. Independent
+	// reads, so asked concurrently; the answers are applied in record order.
+	missing := func(t tier, req []compactCandidate) (tneed []compactCandidate) {
 		haveCopy := make([]bool, len(req))
 		parallelForState(len(req), maintWorkers(), 32, func() *packHandles { return &packHandles{} }, (*packHandles).close,
 			func(h *packHandles, i int) {
@@ -55384,6 +55400,15 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 				need = append(need, tieredChunk{c, t})
 			}
 		}
+		return tneed
+	}
+	for _, u := range doomed {
+		if c := missing(u.tier, trimmed[u.idx]); len(c) > 0 {
+			plans = append(plans, tierBatches{u.tier, [][]compactCandidate{c}, []packUsage{u}})
+		}
+	}
+	for t := range numTiers {
+		tneed := missing(t, required[t])
 		if enc.order != nil {
 			enc.order(t, tneed)
 		}
@@ -55412,7 +55437,7 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 		}
 		// A pack that only joins others because they are small stays with them, or it would be split and joined for ever.
 		if t != tierCold && !join && enc.Compress && enc.BlockLog == 0 && len(enc.Prefix) == 0 &&
-			slices.ContainsFunc(doomed, func(u packUsage) bool { return u.tier == t && !u.mergeOnly }) {
+			slices.ContainsFunc(doomed, func(u packUsage) bool { return u.tier == t && !u.mergeOnly && !u.trim }) {
 			var err error
 			if groups, err = s.relatedRecords(tneed, enc); err != nil {
 				return nil, err
@@ -55429,7 +55454,11 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 			}
 			batches = append(batches, b...)
 		}
-		plans = append(plans, tierBatches{t, batches})
+		from := []packUsage(nil)
+		if join {
+			from = doomed
+		}
+		plans = append(plans, tierBatches{t, batches, from})
 	}
 	read := func(sum [32]byte) ([]byte, error) { return s.casReadExcluding(sum, nil) }
 	if enc.verifiedRaw {
@@ -55460,6 +55489,7 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 		hash    [32]byte
 		checked packInfo
 		proof   os.FileInfo
+		copied  bool // of records as they were stored
 	}
 	var staged []stagedPack
 	defer func() {
@@ -55557,8 +55587,8 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 			var path string
 			var entries []packEntry
 			var err error
-			if join {
-				path, entries, err = s.stageJoined(pl.t, doomed, byIdx, paths, batch, abort, stageRemaining, enc, &hash)
+			if pl.from != nil {
+				path, entries, err = s.stageJoined(pl.t, pl.from, byIdx, paths, batch, abort, stageRemaining, enc, &hash)
 			} else {
 				path, entries, err = s.stagePackWithin(pl.t, batch, read, abort, comp, stageRemaining, enc.checkpoint, &hash)
 			}
@@ -55599,7 +55629,7 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 			}
 			if path != "" {
 				staged = append(staged, stagedPack{t: pl.t, path: path, entries: entries,
-					dicts: len(entries) - len(comp.packChunkEntries(entries)), hash: hash, checked: checked, proof: proof})
+					dicts: len(entries) - len(comp.packChunkEntries(entries)), hash: hash, checked: checked, proof: proof, copied: pl.from != nil})
 				if stageRemaining >= 0 {
 					last := entries[len(entries)-1]
 					stageRemaining -= int64(last.off) + int64(last.stored) + int64(len(entries))*packIndexEntrySize + packFooterSize
@@ -55609,6 +55639,40 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 	}
 	if bad != nil && len(*bad) > 0 {
 		return nil, errCarryDamaged
+	}
+	// A reference built from what is left can serve worse than the one built from more records: then a pack rewritten alone is
+	// trimmed after all (DF168; one in five such rewrites, by up to a fifth).
+	if u, ok := recodedAlone(doomed); ok && enc.isolate && !enc.keepUnchanged && dest == nil && enc.maxStageBytes == 0 && enc.BlockLog == 0 && enc.order == nil {
+		var coded int64
+		var recs []compactCandidate
+		for _, sp := range staged {
+			if fi, err := os.Stat(sp.path); err == nil && !sp.copied {
+				coded += fi.Size()
+			}
+		}
+		for _, pl := range plans {
+			if pl.from == nil {
+				recs = append(recs, slices.Concat(pl.batches...)...)
+			}
+		}
+		if len(recs) == u.LiveRecords && coded >= u.Size-deadRecords(u) && joinable(paths[u.idx], map[[32]byte]bool{}) {
+			var hash [32]byte
+			path, entries, err := s.stageJoined(u.tier, []packUsage{u}, byIdx, paths, recs, abort, 0, enc, &hash)
+			if err != nil {
+				return nil, err
+			}
+			if len(*bad) > 0 {
+				os.Remove(path)
+				return nil, errCarryDamaged
+			}
+			staged = slices.DeleteFunc(staged, func(sp stagedPack) bool {
+				if !sp.copied {
+					os.Remove(sp.path)
+				}
+				return !sp.copied
+			})
+			staged = append(staged, stagedPack{t: u.tier, path: path, entries: entries, dicts: len(entries) - len(comp.packChunkEntries(entries)), hash: hash, copied: true})
+		}
 	}
 	var proven map[[32]byte]bool
 	if enc.verifiedRaw || sealed {
@@ -57694,6 +57758,8 @@ type MaintReport struct {
 	RentGain    int64      `json:"rent_gain_bytes,omitempty"`
 	RentDue     *time.Time `json:"rent_due,omitempty"`
 	SketchBytes int64      `json:"sketch_bytes,omitempty"`
+	// Trimmed counts the packs this pass rewrote for their dead records alone, copying the others as they are (DF168).
+	Trimmed int `json:"trimmed_packs,omitempty"`
 	// Joined counts the packs this pass put into one as they were, because their protection sets cost more apart (DF159).
 	Joined int `json:"joined_packs,omitempty"`
 	// RotateDue is when a quiet active segment below segMinSealBytes will have paid
@@ -59088,7 +59154,7 @@ func (s *Store) looseDead(scheduled bool, live *liveSet, old func(fs.FileInfo) b
 // estimated gain of at least archiveMinBenefit (RecompressRaw, DF72); most
 // expected freed bytes first. A held pack (section 13d3) is left out unless
 // it holds no live record.
-func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]string]bool, opt MaintOptions, rep *MaintReport) []packUsage {
+func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]string]bool, opt MaintOptions, rep *MaintReport) (out []packUsage) {
 	var sel, raw, small []packUsage
 	st := s.packSnap()
 	rawOn := opt.RecompressRaw && opt.Repack && opt.Compress
@@ -59132,6 +59198,12 @@ func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]stri
 	}
 	if rawOn {
 		s.packFacts(usages)
+		if maintTrimOn && opt.BlockLog == 0 && opt.Layout != layoutRecon {
+			for i := range sel {
+				more, ok := s.trimGain(st, sel[i])
+				sel[i].trim = ok && more < archiveMinBenefit*float64(sel[i].Size-deadRecords(sel[i]))
+			}
+		}
 		sel = append(sel, s.maintScreenRaw(st, live, raw, opt.BlockLog, rep)...)
 		sel = s.maintRealize(st, live, usages, held, sel, ep, opt, rep)
 		sel = maintMergeSmall(st, small, sel, rep)
@@ -59140,6 +59212,11 @@ func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]stri
 		}
 	}
 	rep.CandidatePacks = len(sel)
+	defer func() {
+		for _, u := range out {
+			rep.Trimmed += b2i(u.trim)
+		}
+	}()
 	if opt.MaxRewriteBytes > 0 {
 		return s.maintFitSpace(selectMaintRewriteBytes(sel, opt.MaxRewriteBytes, rep), rep)
 	}
@@ -59394,17 +59471,24 @@ type packFact struct {
 	born   uint32 // the rewrite that wrote it, among the store's (0: none): what its packs share, it left apart
 	segs   []sketchSeg
 
+	content uint64 // logical bytes the pack's reference was built for, if records left it since (maintTrim)
+
 	rent float64 // byte-days held up to at
 	gain float64 // bytes held since
 	at   time.Time
+
+	// The same of dead records alone, which trimming the pack frees (DF168).
+	trimRent, trimGain float64
 }
 
-// accrue closes the period since the last look and starts one that holds gain bytes.
-func (f *packFact) accrue(gain float64, now time.Time) {
+// accrue closes the period since the last look and starts one that holds gain bytes, and trim that trimming the pack would free.
+func (f *packFact) accrue(gain, trim float64, now time.Time) {
 	if !f.at.IsZero() {
-		f.rent += f.gain * max(now.Sub(f.at).Hours(), 0) / 24
+		days := max(now.Sub(f.at).Hours(), 0) / 24
+		f.rent += f.gain * days
+		f.trimRent += f.trimGain * days
 	}
-	f.gain, f.at = gain, now
+	f.gain, f.trimGain, f.at = gain, trim, now
 }
 
 // packLedger holds the facts of the sealed packs by id. The file (plan-cache/packs) is disposable: frames of length, CRC-32C and
@@ -59424,7 +59508,8 @@ type packLedger struct {
 
 const (
 	packFactsFile  = "packs"
-	packFactsMagic = "ZPF1"
+	packFactsMagic = "ZPF2"
+	packFactsOld   = "ZPF1" // without what trimming needs (DF168)
 )
 
 func (s *Store) packFacts(us []packUsage) *packLedger {
@@ -59493,6 +59578,8 @@ func (l *packLedger) frame(id string, f *packFact, whole bool) []byte {
 	w.str(id)
 	w.u(math.Float64bits(f.rent))
 	w.u(math.Float64bits(f.gain))
+	w.u(math.Float64bits(f.trimRent))
+	w.u(math.Float64bits(f.trimGain))
 	w.i(f.at.Unix())
 	if whole {
 		w.u(uint64(f.blocks))
@@ -59501,6 +59588,7 @@ func (l *packLedger) frame(id string, f *packFact, whole bool) []byte {
 		w.bool(f.known)
 		w.u(uint64(f.shift))
 		w.u(uint64(f.born))
+		w.u(f.content)
 		for last, i := int32(-1), 0; i < len(f.segs); { // by record: how far on, cost, and its windows
 			g, n := f.segs[i], 1
 			for i+n < len(f.segs) && f.segs[i+n].rec == g.rec && f.segs[i+n].cost == g.cost {
@@ -59528,9 +59616,10 @@ func (l *packLedger) load(path string) {
 
 // read takes the facts of a ledger file; it ignores a foreign one and stops at the first frame that is not whole.
 func (l *packLedger) read(b []byte) {
-	if len(b) < 4 || string(b[:4]) != packFactsMagic {
+	if len(b) < 4 || string(b[:4]) != packFactsMagic && string(b[:4]) != packFactsOld {
 		return // save replaces it
 	}
+	old := string(b[:4]) == packFactsOld
 	l.file = int64(len(b))
 	for b = b[4:]; len(b) >= 8; {
 		n := binary.LittleEndian.Uint32(b)
@@ -59540,10 +59629,18 @@ func (l *packLedger) read(b []byte) {
 		r := rgPR{b: b[8 : 8+n]}
 		b = b[8+n:]
 		whole, id := r.bool(), r.str()
-		rent, gain, at := math.Float64frombits(r.u()), math.Float64frombits(r.u()), r.i()
+		rent, gain := math.Float64frombits(r.u()), math.Float64frombits(r.u())
+		var trimRent, trimGain float64
+		if !old {
+			trimRent, trimGain = math.Float64frombits(r.u()), math.Float64frombits(r.u())
+		}
+		at := r.i()
 		f := l.m[id]
 		if whole {
 			f = &packFact{blocks: uint8(r.u()), saving: math.Float32frombits(uint32(r.u())), tried: r.bool(), known: r.bool(), shift: uint8(min(r.u(), 32)), born: uint32(r.u())}
+			if !old {
+				f.content = r.u()
+			}
 			for rec := int64(-1); len(r.b) > 0 && !r.bad; {
 				rec += int64(min(r.u(), math.MaxInt32))
 				if len(r.b) < 4 || rec < 0 || rec > math.MaxInt32 {
@@ -59559,10 +59656,10 @@ func (l *packLedger) read(b []byte) {
 				r.bad = r.bad || !(cost >= 0)
 			}
 		}
-		if ok := func(v float64) bool { return v >= 0 && v < 1e18 }; r.bad || f == nil || !ok(rent) || !ok(gain) || !ok(float64(f.saving)) {
+		if ok := func(v float64) bool { return v >= 0 && v < 1e18 }; r.bad || f == nil || !ok(rent) || !ok(gain) || !ok(trimRent) || !ok(trimGain) || !ok(float64(f.saving)) {
 			break
 		}
-		f.rent, f.gain, f.at = rent, gain, time.Unix(at, 0)
+		f.rent, f.gain, f.trimRent, f.trimGain, f.at = rent, gain, trimRent, trimGain, time.Unix(at, 0)
 		if at <= 0 {
 			f.at = time.Time{}
 		}
@@ -59574,8 +59671,8 @@ func (l *packLedger) read(b []byte) {
 			l.shift, l.born = max(l.shift, f.shift), max(l.born, f.born)
 		}
 	}
-	if len(b) > 0 {
-		l.file = math.MaxInt64 / 4 // a damaged tail: the next save writes the file anew
+	if len(b) > 0 || old {
+		l.file = math.MaxInt64 / 4 // an old file or a damaged tail: the next save writes the file anew
 	}
 	for _, f := range l.m {
 		l.thin(f)
@@ -59593,7 +59690,7 @@ func (l *packLedger) save(root string) {
 	for _, id := range slices.Sorted(maps.Keys(l.m)) {
 		if f := l.m[id]; l.dirty[id] {
 			add = append(add, l.frame(id, f, true)...)
-		} else if rents && f.gain > 0 && !f.at.IsZero() {
+		} else if rents && f.gain+f.trimGain > 0 && !f.at.IsZero() {
 			add = append(add, l.frame(id, f, false)...)
 		}
 	}
@@ -59704,8 +59801,15 @@ type factNotes struct {
 	shift  uint8
 	from   int // packs of the snapshot before the carry
 	doomed map[[32]byte]noteRec
+	trims  map[[32]byte]*trimSource // records of trimmed packs
 	join   bool
 	born   uint32 // of all packs of a join, if they have one rewrite in common: what they share with its other packs is known
+}
+
+// trimSource is a trimmed pack: what is known about it stays true of its replacement.
+type trimSource struct {
+	fact    packFact
+	content uint64
 }
 
 type noteRec struct {
@@ -59715,7 +59819,7 @@ type noteRec struct {
 
 func (s *Store) newFactNotes(doomed []packUsage, opt MaintOptions) *factNotes {
 	st := s.packSnap()
-	n := &factNotes{from: len(st.packs), doomed: map[[32]byte]noteRec{}}
+	n := &factNotes{from: len(st.packs), doomed: map[[32]byte]noteRec{}, trims: map[[32]byte]*trimSource{}}
 	if s.maintFacts == nil || !packRefOn || opt.BlockLog != 0 {
 		return n
 	}
@@ -59737,7 +59841,14 @@ func (s *Store) newFactNotes(doomed []packUsage, opt MaintOptions) *factNotes {
 			f = &packFact{}
 		}
 		es := packRecords(all)
+		src := &trimSource{*f, max(f.content, uint64(u.LogicalBytes))}
 		for i, g := 0, f.segs; i < len(es); i++ {
+			if u.trim {
+				n.trims[es[i].sha] = src
+			} else if i == 0 && u.ref { // should the pack outlive this rewrite, coding it again gained nothing
+				f.content, f.rent, f.gain = 0, 0, 0
+				s.maintFacts.dirty[u.ID] = true
+			}
 			k := 0
 			for k < len(g) && g[k].rec == int32(i) {
 				k++
@@ -59786,7 +59897,13 @@ func (n *factNotes) finish(s *Store, opt MaintOptions) {
 		}
 		per, es := recordShare(all, 1), packRecords(all)
 		ours, known, segs := true, true, []sketchSeg(nil)
+		var src *trimSource
 		for k, e := range es {
+			if t := n.trims[e.sha]; k == 0 {
+				src = t
+			} else if t != src {
+				src = nil
+			}
 			r, ok := n.doomed[e.sha]
 			ours, known = ours && ok, known && r.known
 			if !ours || !known {
@@ -59802,6 +59919,11 @@ func (n *factNotes) finish(s *Store, opt MaintOptions) {
 		}
 		f := l.of(p.id)
 		f.tried, f.born = opt.Compress && p.deflated == 0 && !n.join, cmp.Or(n.born, l.born)
+		if src != nil {
+			o := &src.fact
+			f.tried, f.born, f.blocks, f.saving, f.content = o.tried, o.born, o.blocks, o.saving, src.content
+			f.rent, f.gain, f.at = o.rent, o.gain, o.at
+		}
 		l.dirty[p.id] = true
 		if known {
 			l.setSegs(p.id, segs, n.shift)
@@ -59921,7 +60043,9 @@ type realizeCand struct {
 	joint bool               // may join a group
 	segs  []sketchSeg        // of live records
 	cost  map[uint64]float64 // segs by hash, once the pack is in a group
-	own   float64            // bytes a rewrite of the pack alone frees
+	trim  float64            // bytes trimming the pack frees, 0 if it cannot be trimmed
+	dead  float64            // other bytes that only dead records need
+	own   float64            // bytes a rewrite of the pack alone frees, beyond trim
 	share float64            // its part of what the group frees beyond that
 }
 
@@ -59931,9 +60055,9 @@ func (s *Store) maintRealize(st *packState, live *liveSet, usages []packUsage, h
 	l, now := s.maintFacts, maintNow()
 	defer func() { l.save(s.root) }()
 	groups := packRefOn && opt.BlockLog == 0 && opt.TargetBytes > 0
-	chosen := map[int32]bool{}
+	chosen, trims := map[int32]bool{}, map[int32]bool{}
 	for _, u := range sel {
-		chosen[u.idx] = true
+		chosen[u.idx], trims[u.idx] = true, u.trim
 	}
 	most, bytes := math.MaxInt, int64(math.MaxInt64)
 	if opt.MaxSourcePacks > 0 {
@@ -59958,7 +60082,7 @@ func (s *Store) maintRealize(st *packState, live *liveSet, usages []packUsage, h
 		}
 		mix(sealedPackKey(u.tier, u.ID))
 		mix(uint64(u.Reclaimable))
-		cs = append(cs, &realizeCand{u: u, f: l.of(u.ID), fixed: chosen[u.idx], joint: groups && u.tier == tierHot &&
+		cs = append(cs, &realizeCand{u: u, f: l.of(u.ID), fixed: chosen[u.idx] && !trims[u.idx], joint: groups && u.tier == tierHot &&
 			(chosen[u.idx] || u.Size <= bytes && u.LiveLogicalBytes <= opt.TargetBytes>>btoi(u.CompressedRecs > 0))}) // coded packs of half that size are left alone
 	}
 	report := func() {
@@ -60021,11 +60145,23 @@ func (s *Store) maintRealize(st *packState, live *liveSet, usages []packUsage, h
 		}
 	}
 	for _, c := range cs {
+		c.dead = staleReference(c.u, c.f) // stays after a trim until the records are coded again
+		if gain := float64(deadRecords(c.u)); gain > 0 {
+			if _, ok := s.trimGain(st, c.u); ok && maintTrimOn && opt.BlockLog == 0 && opt.Layout != layoutRecon && !c.fixed {
+				c.trim = gain
+			} else {
+				c.dead += gain
+			}
+		}
 		c.price(st, live)
 	}
 
 	take := func(c *realizeCand, gain float64) {
 		if chosen[c.u.idx] {
+			if trims[c.u.idx] && !c.u.trim { // recoded with a group instead
+				i := slices.IndexFunc(sel, func(u packUsage) bool { return u.idx == c.u.idx })
+				sel[i].trim, trims[c.u.idx] = false, false
+			}
 			return
 		}
 		chosen[c.u.idx] = true
@@ -60059,7 +60195,7 @@ func (s *Store) maintRealize(st *packState, live *liveSet, usages []packUsage, h
 			if lim.content[i] = c.u.LiveLogicalBytes; c.fixed {
 				lim.room -= c.u.LiveLogicalBytes
 			}
-			costs[i], dead[i], size[i], fix[i] = c.cost, c.u.Reclaimable, c.u.Size, c.fixed
+			costs[i], dead[i], size[i], fix[i] = c.cost, int64(c.dead), c.size(), c.fixed
 		}
 		apartSiblings(group)
 		count := func() (n int) {
@@ -60086,7 +60222,7 @@ func (s *Store) maintRealize(st *packState, live *liveSet, usages []packUsage, h
 		if chosen[c.u.idx] {
 			continue
 		}
-		full := float64(c.u.Size)
+		full := float64(c.size())
 		if h := st.packs[c.u.idx].heat; h != nil && c.u.CompressedRecs == 0 {
 			if n := h.Load(); n > 0 {
 				c.own -= realizeRead * float64(n) / max(watched.Hours()/24, realizeWatch.Hours()/24)
@@ -60098,10 +60234,29 @@ func (s *Store) maintRealize(st *packState, live *liveSet, usages []packUsage, h
 			g = 0
 		}
 		if f := c.f; f.at.IsZero() { // what the records could save has been held since they were written, dead bytes since now
-			f.accrue(max(min(g, c.own-float64(c.u.Reclaimable)), 0), born(c))
+			f.accrue(max(min(g, c.own-c.dead), 0), 0, born(c))
 			l.dirty[c.u.ID] = true
 		}
-		c.f.accrue(g, now)
+		cut := c.trim
+		if cut < max(realizeMin*float64(c.u.Size), realizeBytes) {
+			cut = 0
+		}
+		c.f.accrue(g, cut, now)
+		if cut > 0 && !(c.own >= max(realizeMin*full, realizeBytes) && c.f.rent >= realizeDays*full) {
+			if need := trimPrice(c.u) - c.f.trimRent; need > 0 {
+				wake(now.Add(rentTime(need / cut)))
+			} else if most > 0 && c.u.Size <= bytes {
+				c.u.optional, c.u.trim, trims[c.u.idx] = true, true, true
+				take(c, cut)
+				c.u.trim = false // what a group may still make of it
+				rep.RentPaid++
+				rep.RentGain += int64(cut)
+				continue
+			} else {
+				rep.PacksDeferred++
+				l.key = 0
+			}
+		}
 		if g == 0 {
 			continue
 		}
@@ -60156,7 +60311,7 @@ func (s *Store) maintRealize(st *packState, live *liveSet, usages []packUsage, h
 // price fills the segments of c's live records and what a rewrite of the pack alone frees: its dead bytes and, for a raw
 // pack no rewrite has tried, the larger of the sampled saving and the segments it holds more than once.
 func (c *realizeCand) price(st *packState, live *liveSet) {
-	c.own = float64(c.u.Reclaimable)
+	c.own = c.dead
 	var inner float64
 	again := 0
 	if c.f.known && c.joint {
@@ -60184,6 +60339,52 @@ func (c *realizeCand) price(st *packState, live *liveSet) {
 	}
 }
 
+// Trimmed packs (DF168). A rewrite codes every live record again, which in a pack with a reference costs 0.5-1.5 s of CPU for a stored MB,
+// and most rewrites of a store whose objects live for different times had only dead records to remove. Such a pack is trimmed: the
+// stored records that live are copied as they are, behind the reference they were coded with, into a pack of their own (stageJoined). That needs no new layout.
+//
+// So dead records and what coding could save have an account each. Trimming is paid by the bytes of dead records at the price of a copy, coding again
+// by what trimming would leave: repeats among packs, raw records that code, and the part of a reference that served records now dead. A group of packs that repeat one
+// another is no longer rewritten because some of its records died.
+var maintTrimOn = true
+
+var (
+	trimDays        = 0.5  // byte-days of held space that pay for writing a stored byte: the wear of cheap flash
+	trimContentDays = 0.15 // and for reading and proving a byte of its content: 10 ms of CPU for a MB
+)
+
+func trimPrice(u packUsage) float64 {
+	return trimDays*float64(u.Size) + trimContentDays*float64(u.LiveLogicalBytes)
+}
+
+// size is what is left of the pack once it is trimmed.
+func (c *realizeCand) size() int64 { return c.u.Size - int64(c.trim) }
+
+// staleReference is the part of u's reference that served records now dead, in this pack or one it was trimmed from.
+func staleReference(u packUsage, f *packFact) float64 {
+	if !u.ref {
+		return 0
+	}
+	content := max(f.content, uint64(u.LogicalBytes), 1)
+	return float64(u.overhead) * (1 - float64(u.LiveLogicalBytes)/float64(content))
+}
+
+// deadRecords is what the dead records of u take, which is what trimming it frees.
+func deadRecords(u packUsage) int64 { return u.DeadBytes + int64(u.DeadRecords)*u.recBytes() }
+
+// trimGain returns what coding the live records of u again would free beyond trimming it; false if u cannot be trimmed.
+func (s *Store) trimGain(st *packState, u packUsage) (more float64, ok bool) {
+	f := s.maintFacts.of(u.ID)
+	if !u.partiallyDead() || u.tier == tierCold || u.CompressedRecs == 0 && !f.tried && f.blocks == 0 || remoteBodyAt(st.packs[u.idx].path) != nil || !joinable(st.packs[u.idx].path, map[[32]byte]bool{}) {
+		return 0, false
+	}
+	more = staleReference(u, f)
+	if u.CompressedRecs == 0 && !f.tried {
+		more += float64(f.saving) * float64(u.LiveLogicalBytes)
+	}
+	return more, true
+}
+
 // Joined packs (DF159). What a protection set costs depends on the length of its pack: a set beside the store takes a pack's whole
 // size again below 1 MiB, 1 MiB up to 8 MiB and an eighth from there on, for the same promise per pack. A store of many families
 // holds a pack for each (relatedRecords), so its sets took 65-110% of the packs. Merging them the usual way would give the
@@ -60202,7 +60403,7 @@ func (s *Store) maintJoin(st *packState, usages []packUsage, held map[[2]string]
 	set := func(size int64) float64 { return float64(cfg.geom(size).allocated(cfg.local())) }
 	us := slices.DeleteFunc(slices.Clone(usages), func(u packUsage) bool {
 		id := [2]string{u.Tier, u.ID}
-		return u.tier != tierHot || !ep.packs0[id] || held[id] || st.packs[u.idx].open || u.LiveRecords == 0 || u.v2 != s.packFormatV2() || s.maintFacts.of(u.ID).gain > 0 || remoteBodyAt(st.packs[u.idx].path) != nil
+		return u.tier != tierHot || !ep.packs0[id] || held[id] || st.packs[u.idx].open || u.LiveRecords == 0 || u.v2 != s.packFormatV2() || s.maintFacts.of(u.ID).gain+s.maintFacts.of(u.ID).trimGain > 0 || remoteBodyAt(st.packs[u.idx].path) != nil
 	})
 	slices.SortFunc(us, func(a, b packUsage) int { return cmp.Or(cmp.Compare(a.Size, b.Size), cmp.Compare(a.ID, b.ID)) })
 	most, bytes := sketchMerge, int64(math.MaxInt64)
@@ -60449,7 +60650,7 @@ func similarPacks(cs []*realizeCand, room int64) (group []*realizeCand) {
 		top := 0.0
 		for k, v := range pair {
 			a, b := cs[k[0]], cs[k[1]]
-			r := (v + float64(a.u.Reclaimable+b.u.Reclaimable)) / float64(a.u.Size+b.u.Size)
+			r := (v + a.dead + b.dead) / float64(a.size()+b.size())
 			if a.fixed || b.fixed || a.u.LiveLogicalBytes+b.u.LiveLogicalBytes > room || r < top || r == top && slices.Compare(k[:], best[:]) >= 0 {
 				continue
 			}
@@ -60471,7 +60672,7 @@ func similarPacks(cs []*realizeCand, room int64) (group []*realizeCand) {
 			}
 		}
 		for i, c := range cs {
-			if r := (with[i] + float64(c.u.Reclaimable)) / float64(c.u.Size); r > top && with[i] > 0 && !in[i] && !c.fixed && c.u.LiveLogicalBytes <= left {
+			if r := (with[i] + c.dead) / float64(c.size()); r > top && with[i] > 0 && !in[i] && !c.fixed && c.u.LiveLogicalBytes <= left {
 				best, top = i, r
 			}
 		}
