@@ -694,12 +694,13 @@ func TestDF175WireFetch(t *testing.T) {
 
 // df175Proxy passes requests on, changed by in, and answers changed by out.
 func df175Proxy(t *testing.T, to syncClientConfig, in func(*http.Request), out func(*http.Request, []byte) []byte) syncClientConfig {
+	target := to.Endpoint
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if in != nil {
 			in(r)
 		}
 		body, _ := io.ReadAll(r.Body)
-		q, _ := http.NewRequest(r.Method, to.Endpoint+r.URL.RequestURI(), bytes.NewReader(body))
+		q, _ := http.NewRequest(r.Method, target+r.URL.RequestURI(), bytes.NewReader(body))
 		q.Header, q.Host = r.Header, r.Host
 		resp, err := http.DefaultClient.Do(q)
 		if err != nil {
@@ -753,9 +754,10 @@ func TestDF175WrongIndex(t *testing.T) {
 	g.get("opaque", want["opaque"])
 	g.put("text", want["text"]) // built again
 	g.put("small", want["small"])
-	if st := g.close(); st.Status != "unchanged" {
+	if st := g.close(); st.Hits != 1 || st.Status != "committed" || st.Published != 3 { // the job used other actions than before
 		t.Fatalf("%+v", st)
 	}
+	df175Disk(t, s, tree, 3, want)
 }
 
 func FuzzDF175BuildSet(f *testing.F) {

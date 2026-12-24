@@ -1,0 +1,45 @@
+# DF175: a build cache for the go command, kept as generations of a file tree
+
+Baseline research/next 11517b73 (DF168-DF171, engine 2a7608a9). Integrator of DF172-DF175. MB = 10^6 bytes.
+Host: 4 vCPU, 15 GiB, ext4, Go 1.27.5. "Atlas" R9/F2/P4 and F56 are in no branch; DF106-121, 130, 150-171 and the current source were used.
+
+## What was missing (cost map on the pin; golang.org/x/tools, four releases, 448 MB of cache)
+- The store itself is fine: the four caches as one tree take 395 MB, 77 after a repack. **There was no way in or out while the server runs**: trees are written offline only.
+- What remains over S3 is the whole cache as an archive in both directions for each job, or one object per entry, which nobody can trim without breaking actions off their outputs.
+- Bulk fetches were never compressed. Uploads that came as DEFLATE were decoded, stored raw, and coded again by every later repack.
+- The chooser of the native stream times a 4 KiB probe, and left 36% of compressible bytes raw at 100 Mbit/s, where the encoder makes 94 MB/s.
+
+## What was built (zeros3.go: 16zf; the native stream; bulk fetch)
+1. **`zeros3 gocache run`**, a program for `GOCACHEPROG`. Action key, output digest and completeness of the generation stay three things: the index offers an action only if its output is there.
+2. **One merge commit per build**: chunk lists, only what is missing is sent, every new output is read back and compared with its ID, one generation. Parallel builds lose nothing. Trim by last use, never an output in use; `-keep`, `-gen` (pinned, read-only).
+3. **A generation is a GOCACHE** in the go command's own layout. Exported or mounted it needs no ZeroS3; an existing directory can be imported.
+4. **DEFLATE records are stored as they arrive**, from any native client, and leave as they are stored for clients on links under 200 Mbit/s.
+
+No format, store feature or flag of an existing command changed.
+
+## Held-out results (code/HOLDOUT.md, fixed before the data was fetched; raw/holdout.jsonl; one run per version)
+Each job: `go vet ./...`, empty local cache. Wall s:
+
+| set | none | tar.zst | object per entry | **gocache** |
+|---|---|---|---|---|
+| A caddy, 100 Mbit/s, 20 ms: v2.11.7, v2.11.8 | 79.0, 77.3 | 54.4, 76.0 | 93.7, 96.7 | **26.6, 39.1** |
+| A caddy, 1 Gbit/s, 5 ms | 70.0, 76.0 | 23.5, 42.1 | 30.5, 45.8 | **19.6, 34.9** |
+| B client_golang, empty cache, 100 Mbit/s | **25.1** | 28.6 | 31.8 | 27.2 |
+| C this repository, one 8 MB package, 100 Mbit/s | 17.3 | 9.0 | 20.8 | **6.2** |
+
+- A, both jobs: 83 MB sent, archives 461. Store 276 MB, archives 629, objects 1069.
+- All bounds of the plan were met. Output of `go vet` was equal in every arm.
+
+**Costs.**
+- **Settled size is worse.** After an offline `repack -apply` the per-object store is 190 MB, this one 271 (+42%): records that came as DEFLATE are not coded again. Development: 88 against 69 MB,
+  for 83 CPU-s of repack saved. `-wire-link-mbit 0` sends raw and gets the smaller store. This also holds for `replicate` and `transfer` with `-wire-link-mbit`.
+- It downloads more than a build needs: 750 MB of content in A against 486-612 for one object per entry, because results of changed packages are fetched ahead too.
+- The first build pays 8% (B). Server CPU 8-12 s per job in A, archives 3-6.
+
+## Tried and not kept
+Fetching ahead only near the place in the job's order that the build has reached: at best 16% fewer bytes (2 MB window), waiting doubled, wall time level.
+
+## Limits
+- One host, a modeled link, single runs per version. The go command only; no Bazel, no OCI registry. A trusted writer can publish a wrong result under an action: only bytes are proven.
+- Without `-keep` every generation stays. A commit reads the whole map of the tree.
+- Tests: raw/tests.txt. Planted defects: raw/defects.txt.
