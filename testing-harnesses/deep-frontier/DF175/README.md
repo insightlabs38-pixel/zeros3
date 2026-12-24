@@ -43,3 +43,17 @@ Fetching ahead only near the place in the job's order that the build has reached
 - One host, a modeled link, single runs per version. The go command only; no Bazel, no OCI registry. A trusted writer can publish a wrong result under an action: only bytes are proven.
 - Without `-keep` every generation stays. A commit reads the whole map of the tree.
 - Tests: raw/tests.txt. Planted defects: raw/defects.txt.
+
+## Integration of DF172, DF173 and DF174
+All three were READY on the common pin with released leases; merged heads fd8e63f5, f415913d and 0cd682f5. Each keeps its own report; nothing was dropped.
+- **Allocations.** DF172: section 16ze, command `dataset`, compose version 2. DF173: 4b6, pack codec 15, feature `packtable`. DF174: 16d2, DEFLATE unit codec 5, feature `dflexact`. DF175: 16zf (was 16ze),
+  command `gocache`, `/_zeros3/v1/gocache`, header `X-Zeros3-Wire-Mbit`. No number was taken twice.
+- **The one real conflict:** DF173 and DF174 both extended the store's list of known features. Either side alone would have made the engine refuse its own stores after a restart. The union is
+  in, and the fixture reopens a store that has both.
+- DF173's section was missing in the source of the source map; added.
+- **Records as they arrive, and tables.** A CSV that arrives as DEFLATE becomes a table record at the next `repack -recompress`, not by itself. That does not close the gap in settled size above (development: 92 MB,
+  90 after a repack, 88 with `-recompress`; sent raw 63): it comes from references across records, which `-recompress` does not price.
+
+`zeros3_df175_group_test.go`: one served store with releases as gzip and ZIP, CSV, logs, a Parquet file and a view of it made by the server; two builds at once turn them into artifacts of one cache. The store is optimized, recompressed
+and reopened (58 table records, 5 recipes that name their compressor); another machine takes every artifact from a pinned generation over a compressed link; the sources are deleted and reclaimed; the cache is
+exact as exported files and on a second server after the first store is closed.
