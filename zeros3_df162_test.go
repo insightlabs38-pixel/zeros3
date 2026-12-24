@@ -5,6 +5,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"compress/gzip"
+	"context"
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/json"
@@ -908,6 +909,55 @@ func TestDF162Fences(t *testing.T) {
 			}
 		}
 	}
+}
+
+// TestDF162Maintained: scheduled marks count the sources of woven extents exactly while layouts come and go, and online
+// maintenance between saves loses none of them.
+func TestDF162Maintained(t *testing.T) {
+	df49Verify(t)
+	s := b4OpenMaint(t, t.TempDir())
+	defer s.Close()
+	rng := rand.New(rand.NewPCG(162, 6))
+	state, host := df162Make(rng), t.TempDir()
+	res, err := s.CheckpointSave(state.layout(t, host, 0), "", 0, nil, false, false)
+	mustOK(t, err)
+	id := res.Root.Tree
+	dirs := map[uint64]string{1: filepath.Join(host, "layout-0")}
+	df49Mark(t, s, true)
+	for i := range 12 {
+		if i%4 == 3 { // a part of the state moves on, so the packs hold what no head names
+			x := state[rng.IntN(len(state))]
+			x.data = df158Noise(rng, len(x.data))
+			host = t.TempDir()
+		}
+		kind := rng.IntN(df162Layouts)
+		d := state.layout(t, host, kind)
+		res, err := s.CheckpointSave(d, id, 0, nil, false, true)
+		mustOK(t, err)
+		dirs[res.Root.Gen] = d
+		if rng.IntN(2) == 0 {
+			_, err := s.FileTreeRetain(id, 1+rng.IntN(2))
+			mustOK(t, err)
+			gens, err := s.FileTreeGenerations(id)
+			mustOK(t, err)
+			maps.DeleteFunc(dirs, func(g uint64, _ string) bool { return !slices.Contains(gens, g) })
+		}
+		rr, rep := df49Mark(t, s, i%5 != 4)
+		if want := map[bool]string{true: "delta", false: "audit"}[i%5 != 4]; rep.GraphMark != want || !rr.OK() {
+			t.Fatalf("mark %d: %q, want %q; %+v", i, rep.GraphMark, want, rr.Issues)
+		}
+		df150Graph(t, s, rr)
+		if i%3 == 2 {
+			opt := b4Opts()
+			opt.RecompressRaw = true
+			_, err := s.maintainOnline(context.Background(), opt)
+			mustOK(t, err)
+		}
+		for g, d := range dirs {
+			df162Exact(t, s, id, g, d)
+		}
+	}
+	df162Clean(t, s)
 }
 
 // TestDF162Damage: a lost chunk that woven extents name is found by verify and never read as something else.

@@ -11,6 +11,7 @@ COL = ("query_key_value", "dense_h_to_4h", "embed_in.weight", "embed_out.weight"
 def axis(name, t):
     n = name.removesuffix(".exp_avg").removesuffix(".exp_avg_sq")
     if t.dim() == 2 and n.endswith(ROW): return 1
+    if t.dim() == 4: return 1 if "conv2" in n else 0 # convolutions: by input or by output channels
     if t.dim() >= 1 and any(c in n for c in COL): return 0
     return None
 

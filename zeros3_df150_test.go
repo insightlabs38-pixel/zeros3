@@ -94,7 +94,22 @@ func (r *df150Ref) node(sum [32]byte, n, level int, first string) {
 		val := string(b[:v-1])
 		b = b[v-1:]
 		r.rows[key] = val
-		if key[8] == 3 && val[0] != 0 && fresh {
+		if key[8] == 3 && val[0] == 4 && fresh { // woven: length, place, lanes of three, sources of digest and three (DF162)
+			v := []byte(val[1:])
+			uv := func() int { x, k := binary.Uvarint(v); v = v[k:]; return int(x) }
+			uv()
+			uv()
+			for range 3 * uv() {
+				uv()
+			}
+			for range uv() {
+				r.chunks[[32]byte(v[:32])]++
+				v = v[32:]
+				uv()
+				uv()
+				uv()
+			}
+		} else if key[8] == 3 && val[0] != 0 && fresh {
 			r.chunks[[32]byte([]byte(val[1:33]))]++
 		}
 	}
@@ -110,7 +125,7 @@ func df150Decode(t testing.TB, s *Store, id string, gen uint64, chunks map[[32]b
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(b[:8]) != "ZS3FTREE" || le.Uint16(b[8:]) != 1 || crc32.Checksum(b[:len(b)-4], crc32.MakeTable(crc32.Castagnoli)) != le.Uint32(b[len(b)-4:]) ||
+	if string(b[:8]) != "ZS3FTREE" || le.Uint16(b[8:]) < 1 || le.Uint16(b[8:]) > 2 || crc32.Checksum(b[:len(b)-4], crc32.MakeTable(crc32.Castagnoli)) != le.Uint32(b[len(b)-4:]) ||
 		hex.EncodeToString(b[16:32]) != strings.ReplaceAll(id, "-", "") || le.Uint64(b[32:]) != gen {
 		t.Fatal("reference reader: root frame")
 	}
