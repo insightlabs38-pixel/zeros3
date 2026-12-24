@@ -104,87 +104,90 @@ import (
 //      673    Content-defined chunking (CDC)
 //     1462    Content-addressed chunk storage (CAS)
 //     3654    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    13125    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14450    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    15502    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    16732    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18030    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
-//    22415    Small-object segments (inline manifests, store level 11)
-//    24143    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    24917    Manifests (immutable, JSON)
-//    25873    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    27446    Visibility journal (append-only, checksummed)
-//    30043    Store: format, namespace, and object CRUD
-//    30984    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    33894    Sealed journal history: compressed segments behind the durable log (DF40)
-//    35431    Folded journal history: runs of what a range still means (DF144)
-//    39513    Version history/restore, history pruning, ListObjectsV2
-//    40340    SigV4 authentication (header and presigned-URL)
-//    41615    Request payload checksums and S3-shaped XML error/response types
-//    42340    HTTP routing and S3 operation handlers
-//    43251    Conditional operations (PUT/GET/HEAD preconditions)
-//    43471    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    44634    Durable operation receipts (DF146)
-//    46837    CopyObject
-//    47150    Multipart upload
-//    49235    Stats and reachability scanning
-//    54661    Verify
-//    55545    Store locking and safe offline GC
-//    55895    Offline compaction (`zeros3 compact`)
-//    57679    Pack reclamation and repacking (`zeros3 repack`)
-//    60361    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    60821    Online maintenance: epochs, pins, live GC and repack (B4)
-//    66645    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
-//    67592    Physical tiers: status and pack movement (`zeros3 tier`)
-//    68544    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    69811    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
-//    76075    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    79772    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    80977    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    81990    Delta sync client, credentials, and parallel transfer
-//    86855    Bulk logical-chunk transport (v2)
-//    87805    Recursive directory sync
-//    88770    Remote replication (`zeros3 replicate`)
-//    90152    Peer-assisted corruption repair (`zeros3 repair`)
-//    91138    Namespace (prefix/bucket) replication
-//    94069    Copy-on-write namespace fork (`zeros3 fork`)
-//    94277    Snapshots and restore
-//    97030    Structural diff and inspect (introspection)
-//    97598    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//    98298    Bundles read in place, tar streams, online export (DF151)
-//    99788    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//   105176    Portable snapshot bundles (`zeros3 bundle`)
-//   107172    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   108057    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   128298    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
-//   129172    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   144055    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   152960    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   154168    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   155283    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   156506    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   158077    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   159314    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   160769    Verified decoded-window cache (B9)
-//   163542    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   164887    Windowed and estimated similarity deltas (extracted dcore)
-//   167576    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   175767    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   182039    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   184655    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   186685    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   187811    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   192478    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   194850    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   196273    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   201121    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   202920    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   205405    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   207010    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   208023    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   210048    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   212345    CLI dispatch, HTTP server/startup, and main
-//   233053    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//    13131    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14456    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    15508    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    16738    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18036    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
+//    22421    Small-object segments (inline manifests, store level 11)
+//    24149    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    24923    Manifests (immutable, JSON)
+//    25879    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    27452    Visibility journal (append-only, checksummed)
+//    30049    Store: format, namespace, and object CRUD
+//    30991    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    33901    Sealed journal history: compressed segments behind the durable log (DF40)
+//    35438    Folded journal history: runs of what a range still means (DF144)
+//    39520    Version history/restore, history pruning, ListObjectsV2
+//    40347    SigV4 authentication (header and presigned-URL)
+//    41622    Request payload checksums and S3-shaped XML error/response types
+//    42347    HTTP routing and S3 operation handlers
+//    43286    Conditional operations (PUT/GET/HEAD preconditions)
+//    43506    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    44669    Durable operation receipts (DF146)
+//    46881    CopyObject
+//    47194    Multipart upload
+//    49279    Stats and reachability scanning
+//    54705    Verify
+//    55589    Store locking and safe offline GC
+//    55939    Offline compaction (`zeros3 compact`)
+//    57723    Pack reclamation and repacking (`zeros3 repack`)
+//    60405    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    60865    Online maintenance: epochs, pins, live GC and repack (B4)
+//    66689    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
+//    67636    Physical tiers: status and pack movement (`zeros3 tier`)
+//    68588    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    69855    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+//    76119    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    79816    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    81021    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    82034    Delta sync client, credentials, and parallel transfer
+//    86906    Bulk logical-chunk transport (v2)
+//    87856    Recursive directory sync
+//    88821    Remote replication (`zeros3 replicate`)
+//    90203    Peer-assisted corruption repair (`zeros3 repair`)
+//    91189    Namespace (prefix/bucket) replication
+//    94120    Copy-on-write namespace fork (`zeros3 fork`)
+//    94328    Snapshots and restore
+//    97087    Structural diff and inspect (introspection)
+//    97655    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//    98412    Bundles read in place, tar streams, online export (DF151)
+//    99902    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//   105290    Portable snapshot bundles (`zeros3 bundle`)
+//   107286    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   108171    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   128412    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
+//   129286    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   144169    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   153074    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   154282    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   155397    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   156620    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   158191    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   159428    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   160883    Verified decoded-window cache (B9)
+//   163656    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   165001    Windowed and estimated similarity deltas (extracted dcore)
+//   167690    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   175881    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   182153    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   184769    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   186799    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   187925    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   192764    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   195273    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   196696    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   201687    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   203487    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   206344    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   207987    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   209000    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   211025    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   214046    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   216343    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   218371    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   220530    CLI dispatch, HTTP server/startup, and main
+//   241242    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -30395,6 +30398,7 @@ type Store struct {
 	protMetaFresh bool
 	volHandles    volHandleTable
 	rootHolds     rootHolds
+	ckLayouts     ckLayouts
 }
 
 // OpenStore opens the store rooted at root, initializing it (writing
@@ -42454,8 +42458,18 @@ func (srv *Server) vhostBucketFromHost(host string) (bucket string, ok bool) {
 
 // splitRawRequestURI splits the server-observed, unmodified request
 // target into its raw path and raw query, without any decoding or
-// normalization.
+// normalization. A target in absolute form (RFC 9112, 3.2.2), as the AWS CRT's
+// native client sends it to a custom endpoint, loses its scheme and
+// authority, which net/http has put into r.Host (DF178).
 func splitRawRequestURI(requestURI string) (path, query string) {
+	if scheme, rest, ok := strings.Cut(requestURI, "://"); ok && (strings.EqualFold(scheme, "http") || strings.EqualFold(scheme, "https")) {
+		if requestURI = "/"; strings.ContainsAny(rest, "/?") {
+			requestURI = rest[strings.IndexAny(rest, "/?"):]
+		}
+		if requestURI[0] == '?' {
+			requestURI = "/" + requestURI
+		}
+	}
 	if idx := strings.IndexByte(requestURI, '?'); idx >= 0 {
 		return requestURI[:idx], requestURI[idx+1:]
 	}
@@ -42996,6 +43010,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		srv.handleGocache(w, r, rawQuery, check)
 		return
 	}
+	if rawPath == zeros3CheckpointPath {
+		srv.handleCheckpoint(w, r, rawQuery, check)
+		return
+	}
 	if rawPath == zeros3AppendPath && r.Method == http.MethodPut {
 		srv.handleNativeAppend(w, r, rawQuery, check)
 		return
@@ -43083,6 +43101,9 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		} else {
 			writeS3Error(w, code, msg, rawPath)
 		}
+		return
+	}
+	if strings.HasPrefix(bucket, treeBucketPrefix) && srv.handleTreeBucket(w, r, bucket, key, mpQuery, rawQuery) {
 		return
 	}
 	_, hasUploads := mpQuery["uploads"]
@@ -46287,6 +46308,10 @@ func (srv *Server) handleGetBucketLocation(w http.ResponseWriter, bucket string)
 		writeS3Error(w, "NoSuchBucket", "the specified bucket does not exist", "/"+bucket)
 		return
 	}
+	srv.writeLocation(w)
+}
+
+func (srv *Server) writeLocation(w http.ResponseWriter) {
 	loc := srv.region
 	if loc == "us-east-1" {
 		loc = ""
@@ -46772,7 +46797,24 @@ func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket, rawQuery s
 		writeBucketOrInternalError(w, err, "/"+bucket)
 		return
 	}
+	// This page uses each verified manifest only for its timestamp. Reuse
+	// bounded decode scratch without changing DF123's descriptor lifetime.
+	h := &packHandles{fds: &srv.store.fds, scratch: true}
+	defer func() {
+		h.close()
+		h.buf, h.out = nil, nil
+	}()
+	writeListPage(w, bucket, prefix, delimiter, continuationToken, encodingType, maxKeys, &page, func(i int) (time.Time, error) {
+		at, err := srv.store.manifestCreatedAt(page.contents[i].entry, h)
+		if cap(h.buf)+cap(h.out) > 256<<10 {
+			h.buf, h.out = nil, nil
+		}
+		return at, err
+	})
+}
 
+// writeListPage answers ListObjectsV2 with a page; created gives the time of its i-th object.
+func writeListPage(w http.ResponseWriter, bucket, prefix, delimiter, continuationToken, encodingType string, maxKeys int, page *listObjectsV2Page, created func(i int) (time.Time, error)) {
 	// The body is the ListBucketResult schema above, appended directly; a
 	// manifest error discards it before any status is written.
 	urlKeys := encodingType == "url"
@@ -46803,20 +46845,9 @@ func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket, rawQuery s
 	if page.truncated {
 		b = xmlAppendElem(b, "NextContinuationToken", encodeContinuationToken(page.lastConsumedKey))
 	}
-	// This page uses each verified manifest only for its timestamp. Reuse
-	// bounded decode scratch without changing DF123's descriptor lifetime.
-	h := &packHandles{fds: &srv.store.fds, scratch: true}
-	closePage := func() {
-		h.close()
-		h.buf, h.out = nil, nil
-	}
-	for _, obj := range page.contents {
-		createdAt, merr := srv.store.manifestCreatedAt(obj.entry, h)
-		if cap(h.buf)+cap(h.out) > 256<<10 {
-			h.buf, h.out = nil, nil
-		}
+	for i, obj := range page.contents {
+		createdAt, merr := created(i)
 		if merr != nil {
-			closePage()
 			writeS3Error(w, "InternalError", merr.Error(), "/"+bucket)
 			return
 		}
@@ -46826,7 +46857,6 @@ func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket, rawQuery s
 		b = xmlAppendInt(b, "Size", obj.entry.size)
 		b = append(b, "<StorageClass>STANDARD</StorageClass></Contents>"...)
 	}
-	closePage()
 	for _, cp := range page.commonPrefixes {
 		b = append(xmlAppendListKey(append(b, "<CommonPrefixes>"...), "Prefix", cp, urlKeys), "</CommonPrefixes>"...)
 	}
@@ -82197,6 +82227,8 @@ type syncDiscoveryResponse struct {
 	Capture int `json:"capture,omitempty"`
 	// Ranges (DF177): zeros3RangesPath reads many ranges of an object in one request.
 	Ranges int `json:"ranges,omitempty"`
+	// TreeObjects (DF178): a generation of a file tree is a read-only bucket, and zeros3CheckpointPath serves its tensors.
+	TreeObjects bool `json:"tree_objects,omitempty"`
 }
 
 // syncChunkDescriptor unambiguously identifies one expected chunk: its
@@ -83543,7 +83575,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
 	d.Volumes = volumeAPICaps()
 	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), "snapshot"}
 	d.Capture = captureVersion
-	d.Gocache = 1
+	d.Gocache, d.TreeObjects = 1, true
 	d.Ranges = 1
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	d.AppendWriteOffset, d.AppendWindow = true, appendWindow
@@ -151178,12 +151210,12 @@ var rgProducerSums = map[byte]string{
 	'F': "",
 	'G': "",
 	'H': "6547203ad09306ab2e9ce36504e0f66623024b3a96e885d3b21ec2877e63f1a4",
-	'J': "50a4819dd3839db00203a4adbcb2e961994008ed8fdbbf1729a4a7130d62caab",
+	'J': "df4f8898500fcf906d9100eb665a109d9418a317ba153625c4c4133c834e3d41",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "91aa583b2cb17f7b2782be67a5ab80ac3b498869ee2f5a34de7d597f813ad695",
-	'P': "91aa583b2cb17f7b2782be67a5ab80ac3b498869ee2f5a34de7d597f813ad695",
+	'O': "3a5dead7840cc2fe8706367283deb94b2b673f449e01cce151bf91372639de3f",
+	'P': "3a5dead7840cc2fe8706367283deb94b2b673f449e01cce151bf91372639de3f",
 	'R': "2ec2207d2aae76e0c455e8835f15b60a6c242363d86df0041d8231a6e26d2e5e",
 	'S': "cf2990e2edba1b774212df339da6b90489a593a9b51482c27d7ed149a780fdf1",
 	'Z': "",
@@ -151195,7 +151227,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "acfb11ced63e4ca429e29bc28d5919f57903fe8ae6e06347083b31819fb8c341"
+const rgProducerSource = "aa621b4678c63e78e14aa83cd225965b05de67497a6226cbc9092609bc35f566"
 
 // END rgProducerSource
 
@@ -200661,18 +200693,10 @@ func (r *FileTreeReader) export(path, out, stage string, owners bool) (res FileT
 		return res, ftErr("export", path, syscall.ENOTDIR)
 	}
 	resume := stage != ""
-	writable := func() {
-		filepath.WalkDir(stage, func(p string, d fs.DirEntry, _ error) error { // directories may be unwritable by their modes
-			if d != nil && d.IsDir() {
-				os.Chmod(p, 0o700)
-			}
-			return nil
-		})
-	}
 	if !resume {
 		stage, err = os.MkdirTemp(filepath.Dir(filepath.Clean(out)), ".zeros3-tree-*")
 	} else if err = os.Mkdir(stage, 0o700); errors.Is(err, fs.ErrExist) {
-		writable()
+		ftOpenStage(stage)
 		err = nil
 	}
 	if err != nil {
@@ -200680,70 +200704,17 @@ func (r *FileTreeReader) export(path, out, stage string, owners bool) (res FileT
 	}
 	defer func() {
 		if err != nil && !resume {
-			writable()
-			os.RemoveAll(stage)
+			ftRemoveStage(stage)
 		}
 	}()
-	var files, dirs, again []FileTreeInfo
-	first := map[uint64]string{}
-	attrs := func(i *FileTreeInfo) error {
-		p := filepath.Join(stage, i.Path)
-		if owners {
-			if err := os.Lchown(p, int(i.UID), int(i.GID)); err != nil {
-				return err
-			}
-		}
-		if i.Type == fs.ModeSymlink {
-			return nil // the standard library sets no times of a link itself
-		}
-		if err := syscall.Chmod(p, i.Mode); err != nil { // after the owner, which clears the set-id bits
-			return ftErr("chmod", p, err)
-		}
-		return os.Chtimes(p, time.Time{}, i.Mtime)
-	}
-	err = r.Walk(path, func(i FileTreeInfo) error {
-		p := filepath.Join(stage, i.Path)
-		switch i.Type {
-		case fs.ModeDir:
-			dirs = append(dirs, i)
-			res.Dirs++
-			if i.Path == "" {
-				return nil
-			}
-			err := os.Mkdir(p, 0o700)
-			if fi, lerr := os.Lstat(p); resume && lerr == nil && fi.IsDir() {
-				return nil
-			}
-			return err
-		case fs.ModeSymlink:
-			res.Links++
-			if resume {
-				os.Remove(p)
-			}
-			if err := os.Symlink(i.Target, p); err != nil {
-				return err
-			}
-			return attrs(&i)
-		}
-		res.Files++
-		if i.Nlink > 1 {
-			if _, ok := first[i.Ino]; ok {
-				if again = append(again, i); resume {
-					os.Remove(p)
-				}
-				return nil
-			}
-			first[i.Ino] = i.Path
-		}
-		files = append(files, i)
-		return nil
-	})
+	l, err := r.layOut(path, stage, owners, resume, nil)
 	if err != nil {
 		return res, err
 	}
+	res = l.res
+	files := l.files
 	written, errs := make([]int64, len(files)), make([]error, len(files))
-	left := make([][]FileTreeExtent, len(files))
-	kept := make([]int64, len(files))
+	left, kept := make([][]FileTreeExtent, len(files)), make([]int64, len(files))
 	if resume {
 		parallelForState(len(files), maintWorkers(), 1, func() *[]byte { return new([]byte) }, func(*[]byte) {}, func(buf *[]byte, k int) {
 			left[k], kept[k], errs[k] = r.exported(&files[k], filepath.Join(stage, files[k].Path), buf)
@@ -200764,13 +200735,7 @@ func (r *FileTreeReader) export(path, out, stage string, owners bool) (res FileT
 	}
 	parallelForState(len(files), maintWorkers(), 1, func() *[]byte { b := make([]byte, 0); return &b }, func(*[]byte) {}, func(buf *[]byte, k int) {
 		if written[k], errs[k] = r.exportFile(&files[k], filepath.Join(stage, files[k].Path), done[k], buf); errs[k] == nil {
-			if files[k].Mode&0o400 != 0 {
-				errs[k] = attrs(&files[k])
-			} else if f, err := os.Open(filepath.Join(stage, files[k].Path)); err != nil {
-				errs[k] = err
-			} else { // its own mode will not let it be opened again
-				errs[k] = errors.Join(attrs(&files[k]), f.Sync(), f.Close())
-			}
+			errs[k] = l.settle(&files[k])
 		}
 	})
 	for k := range files {
@@ -200779,31 +200744,161 @@ func (r *FileTreeReader) export(path, out, stage string, owners bool) (res FileT
 		}
 		res.Written += written[k]
 	}
-	if len(files) >= exportSyncTogether {
-		syncFS(stage)
-	}
-	parallelFor(len(files), exportMaxWorkers, 1, func(k int) {
-		if files[k].Mode&0o400 != 0 {
-			errs[k] = syncDir(filepath.Join(stage, files[k].Path)) // opens, fsyncs and closes
-		}
-	})
-	if err := errors.Join(errs...); err != nil {
+	if err := l.finish(nil); err != nil {
 		return res, err
-	}
-	for _, i := range again {
-		if err := os.Link(filepath.Join(stage, first[i.Ino]), filepath.Join(stage, i.Path)); err != nil {
-			return res, err
-		}
-	}
-	for _, i := range slices.Backward(dirs) { // a directory's attributes after its entries
-		if err := errors.Join(syncDir(filepath.Join(stage, i.Path)), attrs(&i)); err != nil {
-			return res, err
-		}
 	}
 	if err := os.Rename(stage, out); err != nil {
 		return res, err
 	}
 	return res, syncDir(filepath.Dir(filepath.Clean(out)))
+}
+
+// ftRemoveStage removes a directory made by layOut, whose directories may be unwritable by their modes.
+func ftRemoveStage(stage string) error {
+	ftOpenStage(stage)
+	return os.RemoveAll(stage)
+}
+
+func ftOpenStage(stage string) {
+	filepath.WalkDir(stage, func(p string, d fs.DirEntry, _ error) error {
+		if d != nil && d.IsDir() {
+			os.Chmod(p, 0o700)
+		}
+		return nil
+	})
+}
+
+// ftLayout is a host directory in the making. layOut makes its directories and symbolic links; the caller writes the
+// files and settles each; finish does the rest and syncs.
+type ftLayout struct {
+	stage              string
+	owners             bool
+	files, dirs, again []FileTreeInfo // again: further names of a file
+	first              map[uint64]string
+	res                FileTreeExportResult
+}
+
+// layOut lays out the directory path of the generation in stage, which exists. sel, if set, chooses files and links; the
+// directories are then those on the way to them. With resume, stage may hold what an interrupted run laid out of the same
+// directory: files stay for the caller to judge, further names of a file and links are made anew.
+func (r *FileTreeReader) layOut(path, stage string, owners, resume bool, sel func(path string) bool) (*ftLayout, error) {
+	l := &ftLayout{stage: stage, owners: owners, first: map[uint64]string{}}
+	var way []FileTreeInfo // the directories above, not yet made
+	mkdir := func(i FileTreeInfo) error {
+		l.dirs = append(l.dirs, i)
+		l.res.Dirs++
+		if i.Path == "" {
+			return nil
+		}
+		err := os.Mkdir(filepath.Join(stage, i.Path), 0o700)
+		if fi, lerr := os.Lstat(filepath.Join(stage, i.Path)); resume && lerr == nil && fi.IsDir() {
+			return nil
+		}
+		return err
+	}
+	return l, r.Walk(path, func(i FileTreeInfo) error {
+		if i.Type == fs.ModeDir {
+			if sel == nil || i.Path == "" {
+				return mkdir(i)
+			}
+			for len(way) > 0 && !strings.HasPrefix(i.Path, way[len(way)-1].Path+"/") {
+				way = way[:len(way)-1]
+			}
+			way = append(way, i)
+			return nil
+		}
+		if sel != nil {
+			if !sel(i.Path) {
+				return nil
+			}
+			for k := range way {
+				if d := &way[k]; d.Path != "" && strings.HasPrefix(i.Path, d.Path+"/") {
+					if _, err := os.Lstat(filepath.Join(stage, d.Path)); err != nil {
+						if err := mkdir(*d); err != nil {
+							return err
+						}
+					}
+				}
+			}
+		}
+		if i.Type == fs.ModeSymlink {
+			if l.res.Links++; resume {
+				os.Remove(filepath.Join(stage, i.Path))
+			}
+			if err := os.Symlink(i.Target, filepath.Join(stage, i.Path)); err != nil {
+				return err
+			}
+			return l.attrs(stage, &i)
+		}
+		l.res.Files++
+		if i.Nlink > 1 {
+			if _, ok := l.first[i.Ino]; ok {
+				if l.again = append(l.again, i); resume {
+					os.Remove(filepath.Join(stage, i.Path))
+				}
+				return nil
+			}
+			l.first[i.Ino] = i.Path
+		}
+		l.files = append(l.files, i)
+		return nil
+	})
+}
+
+// attrs gives the entry its owner, mode and time in the directory at.
+func (l *ftLayout) attrs(at string, i *FileTreeInfo) error {
+	p := filepath.Join(at, i.Path)
+	if l.owners {
+		if err := os.Lchown(p, int(i.UID), int(i.GID)); err != nil {
+			return err
+		}
+	}
+	if i.Type == fs.ModeSymlink {
+		return nil // the standard library sets no times of a link itself
+	}
+	if err := syscall.Chmod(p, i.Mode); err != nil { // after the owner, which clears the set-id bits
+		return ftErr("chmod", p, err)
+	}
+	return os.Chtimes(p, time.Time{}, i.Mtime)
+}
+
+// settle gives a file that is written its attributes.
+func (l *ftLayout) settle(i *FileTreeInfo) error {
+	if i.Mode&0o400 != 0 {
+		return l.attrs(l.stage, i)
+	}
+	f, err := os.Open(filepath.Join(l.stage, i.Path))
+	if err != nil {
+		return err
+	}
+	return errors.Join(l.attrs(l.stage, i), f.Sync(), f.Close()) // its own mode will not let it be opened again
+}
+
+// finish syncs the files, but not those that skip names by their place in l.files, and makes what depends on them.
+func (l *ftLayout) finish(skip []bool) error {
+	if len(l.files) >= exportSyncTogether {
+		syncFS(l.stage)
+	}
+	errs := make([]error, len(l.files))
+	parallelFor(len(l.files), exportMaxWorkers, 1, func(k int) {
+		if l.files[k].Mode&0o400 != 0 && (skip == nil || !skip[k]) {
+			errs[k] = syncDir(filepath.Join(l.stage, l.files[k].Path)) // opens, fsyncs and closes
+		}
+	})
+	if err := errors.Join(errs...); err != nil {
+		return err
+	}
+	for _, i := range l.again {
+		if err := os.Link(filepath.Join(l.stage, l.first[i.Ino]), filepath.Join(l.stage, i.Path)); err != nil {
+			return err
+		}
+	}
+	for _, i := range slices.Backward(l.dirs) { // a directory's attributes after its entries
+		if err := errors.Join(syncDir(filepath.Join(l.stage, i.Path)), l.attrs(l.stage, &i)); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // exported returns the ranges of file i that an earlier attempt wrote to path, by the digests of their chunks: at
@@ -203552,6 +203647,28 @@ func ftDecodeWeave(v []byte) (w *ftWeave, n, off int64, err error) {
 	return w, n, off, nil
 }
 
+// runs calls fn for every run of the pattern's bytes [at, end) that comes from bytes [v, v+n) of S: the place in the
+// pattern less at, the place in S less v, and the length.
+func (w *ftWeave) runs(at, end, v, n int64, fn func(to, from, k int64)) {
+	o := int64(0)
+	for _, l := range w.lanes {
+		r := int64(0)
+		if d := at - o - l.run; d >= 0 {
+			r = d/w.period + 1
+		}
+		if d := v - l.start - l.run; d >= 0 {
+			r = max(r, d/l.stride+1)
+		}
+		for x, pos := l.start+r*l.stride, r*w.period+o; x < v+n && pos < end; x, pos = x+l.stride, pos+w.period {
+			lo, hi := max(x, v, x+at-pos), min(x+l.run, v+n, x+end-pos)
+			if lo < hi {
+				fn(pos+lo-x-at, lo-v, hi-lo)
+			}
+		}
+		o += l.run
+	}
+}
+
 // rows returns n rows of the pattern from row first on, without the sources they do not reach.
 func (w *ftWeave) rows(first, n int64) *ftWeave {
 	used := make([]bool, len(w.src))
@@ -203602,55 +203719,31 @@ func (s *Store) ftReadWoven(p []byte, at int64, w *ftWeave) error {
 // ftReadWovens fills patterns whose sources are the first ones of the first pattern's. Each source chunk is read and
 // proved once, whatever the number of runs and patterns it gives to.
 func (s *Store) ftReadWovens(reads []ftWovenRead) error {
-	type span struct{ first, last, at int64 } // the rows of a lane that p needs, and the lane's place in a row
 	src, ends := reads[0].w.src, reads[0].w.ends
 	used := make([]bool, len(src))
-	needs := make([][]span, len(reads))
 	for q := range reads {
 		w, at := reads[q].w, reads[q].at
-		end := at + int64(len(reads[q].p))
-		need := make([]span, len(w.lanes))
-		o := int64(0)
-		for i, l := range w.lanes {
-			x := span{at / w.period, (end - 1) / w.period, o}
-			if x.first*w.period+o+l.run <= at {
-				x.first++
+		end, o := at+int64(len(reads[q].p)), int64(0)
+		for _, l := range w.lanes { // the rows that p needs
+			first, last := at/w.period, (end-1)/w.period
+			if first*w.period+o+l.run <= at {
+				first++
 			}
-			if x.last*w.period+o >= end {
-				x.last--
+			if last*w.period+o >= end {
+				last--
 			}
-			if need[i] = x; x.first <= x.last {
-				for k := w.at(l.start + x.first*l.stride); k <= w.at(l.start+x.last*l.stride+l.run-1); k++ {
+			if first <= last {
+				for k := w.at(l.start + first*l.stride); k <= w.at(l.start+last*l.stride+l.run-1); k++ {
 					used[k] = true
 				}
 			}
 			o += l.run
 		}
-		needs[q] = need
 	}
 	put := func(v int64, b []byte) { // the bytes of S from v on
 		for q := range reads {
-			w, p, need := reads[q].w, reads[q].p, needs[q]
-			for i, l := range w.lanes {
-				r := need[i].first
-				if d := v - l.start - l.run; d >= 0 {
-					r = max(r, d/l.stride+1)
-				}
-				for ; r <= need[i].last; r++ {
-					x := l.start + r*l.stride
-					if x >= v+int64(len(b)) {
-						break
-					}
-					lo, hi := max(x, v), min(x+l.run, v+int64(len(b)))
-					to := r*w.period + need[i].at + lo - x - reads[q].at
-					if to < 0 {
-						lo, to = lo-to, 0
-					}
-					if lo < hi && to < int64(len(p)) {
-						copy(p[to:], b[lo-v:hi-v])
-					}
-				}
-			}
+			p, at := reads[q].p, reads[q].at
+			reads[q].w.runs(at, at+int64(len(p)), v, int64(len(b)), func(to, from, k int64) { copy(p[to:to+k], b[from:]) })
 		}
 	}
 	var sel []int
@@ -205588,97 +205681,262 @@ func (c *CheckpointReader) Tensors() (out []CheckpointTensor) {
 	return out
 }
 
-// Write writes the box [from, to) of a tensor in row-major order (nil: all of it).
-func (c *CheckpointReader) Write(w io.Writer, t *CheckpointTensor, from, to []int64) error {
+// CheckpointBox asks for a tensor or a box [From, To) of it (absent: all of it), under the name As (absent: its own).
+type CheckpointBox struct {
+	Name   string  `json:"name"`
+	Dir    string  `json:"dir,omitempty"`    // needed, like Format, if several tensors have the name
+	Format string  `json:"format,omitempty"` // as CheckpointTensor prints it
+	From   []int64 `json:"from,omitempty"`
+	To     []int64 `json:"to,omitempty"`
+	As     string  `json:"as,omitempty"`
+}
+
+// ckBox is a box of one tensor and where its bytes are.
+type ckBox struct {
+	name        string
+	dtype       string
+	elem, bytes int64
+	shape       []int64
+	segs        []ckSeg
+}
+
+// box plans the box [from, to) of a tensor in row-major order (nil: all of it).
+func (t *CheckpointTensor) box(from, to []int64) (b ckBox, err error) {
 	if t.Shape == nil {
-		return fmt.Errorf("checkpoint: %s: the files do not say how its %d parts fit together", t.Name, len(t.parts))
+		return b, fmt.Errorf("checkpoint: %s: the files do not say how its %d parts fit together", t.Name, len(t.parts))
 	}
-	if from == nil {
+	if from == nil && to == nil {
 		from, to = make([]int64, len(t.Shape)), t.Shape
 	}
-	size := make([]int64, len(from))
+	size := make([]int64, len(t.Shape))
+	bad := len(from) != len(size) || len(to) != len(size)
 	for i := range size {
-		if size[i] = to[i] - from[i]; from[i] < 0 || size[i] < 0 || to[i] > t.Shape[i] {
-			return fmt.Errorf("checkpoint: %s has the shape %v", t.Name, t.Shape)
+		if bad || from[i] < 0 || from[i] > to[i] || to[i] > t.Shape[i] {
+			return b, fmt.Errorf("checkpoint: %s has the shape %v", t.Name, t.Shape)
 		}
+		size[i] = to[i] - from[i]
 	}
-	elem := t.parts[0].elem
-	if ckBytes(size, elem) == 0 {
-		return nil
+	if bad {
+		return b, fmt.Errorf("checkpoint: %s has the shape %v", t.Name, t.Shape)
+	}
+	b = ckBox{name: t.Name, dtype: t.DType, elem: t.parts[0].elem, shape: size}
+	if b.bytes = ckBytes(size, b.elem); b.bytes <= 0 {
+		return b, nil
 	}
 	at, sizes, parts := [][]int64{from}, [][]int64{size}, []*ckPart{nil}
 	for i, p := range t.parts {
 		at, sizes, parts = append(at, t.place.at[i]), append(sizes, p.shape), append(parts, p)
 	}
-	grid, ok := ckGrid(t.Shape, elem, at, sizes, parts)
+	grid, ok := ckGrid(t.Shape, b.elem, at, sizes, parts)
 	if !ok {
-		return fmt.Errorf("checkpoint: %s: reading this box of parts cut along three axes is not supported", t.Name)
+		return b, fmt.Errorf("checkpoint: %s: reading this box of parts cut along three axes is not supported", t.Name)
 	}
 	segs, missing := ckSegments(grid[0], 0, grid[1:])
 	if missing > 0 {
-		return fmt.Errorf("%w: %s: %d bytes of it are in no file", errCheckpointIncomplete, t.Name, missing)
+		return b, fmt.Errorf("%w: %s: %d bytes of it are in no file", errCheckpointIncomplete, t.Name, missing)
 	}
-	var buf, in []byte
 	for _, g := range segs {
-		for _, g := range g.split(4<<20, 1<<20) {
-			p := g.period()
-			buf = slices.Grow(buf[:0], int(g.bytes()))[:g.bytes()]
-			o := int64(0)
-			for _, l := range g.lanes {
-				f, err := c.r.Open(l.part.file)
-				if err != nil {
-					return err
-				}
-				n := (g.rows-1)*l.stride + l.run
-				to := buf
-				if g.rows*l.run != g.bytes() || g.rows > 1 {
-					in = slices.Grow(in[:0], int(n))[:n]
-					to = in
-				}
-				if _, err := io.ReadFull(io.NewSectionReader(f, l.pos, n), to); err != nil {
-					return fmt.Errorf("checkpoint: %s: %w", t.Name, err)
-				}
-				if &to[0] != &buf[0] {
-					for r := range g.rows {
-						copy(buf[r*p+o:][:l.run], in[r*l.stride:])
+		b.segs = append(b.segs, g.split(4<<20, 1<<20)...)
+	}
+	return b, nil
+}
+
+// readSeg returns the bytes of a segment. in is scratch.
+func (c *CheckpointReader) readSeg(g *ckSeg, in *[]byte) ([]byte, error) {
+	buf := pieceBuf(g.bytes())
+	p, o := g.period(), int64(0)
+	for _, l := range g.lanes {
+		f, err := c.r.Open(l.part.file)
+		if err != nil {
+			return nil, err
+		}
+		if g.rows == 1 && len(g.lanes) == 1 {
+			_, err = io.ReadFull(io.NewSectionReader(f, l.pos, l.run), buf)
+		} else if n := (g.rows-1)*l.stride + l.run; l.stride > 16*max(l.run, 64<<10) { // sparse: row by row
+			for r := int64(0); r < g.rows && err == nil; r++ {
+				_, err = io.ReadFull(io.NewSectionReader(f, l.pos+r*l.stride, l.run), buf[r*p+o:][:l.run])
+			}
+		} else {
+			*in = slices.Grow((*in)[:0], int(min(n, 4<<20+l.stride)))
+			for r := int64(0); r < g.rows && err == nil; {
+				k := min(g.rows-r, max(1, (4<<20)/l.stride)) // a layout may spread the rows of a small box far apart
+				b := (*in)[:(k-1)*l.stride+l.run]
+				if _, err = io.ReadFull(io.NewSectionReader(f, l.pos+r*l.stride, int64(len(b))), b); err == nil {
+					for i := range k {
+						copy(buf[(r+i)*p+o:][:l.run], b[i*l.stride:])
 					}
 				}
-				o += l.run
+				r += k
 			}
-			if _, err := w.Write(buf); err != nil {
+		}
+		if err != nil {
+			return nil, fmt.Errorf("checkpoint: %s: %w", l.part.name, err)
+		}
+		o += l.run
+	}
+	return buf, nil
+}
+
+// writeBoxes writes the bytes of the boxes one after the other, reading some segments ahead.
+func (c *CheckpointReader) writeBoxes(w io.Writer, boxes []ckBox) error {
+	var segs []*ckSeg
+	for i := range boxes {
+		for k := range boxes[i].segs {
+			segs = append(segs, &boxes[i].segs[k])
+		}
+	}
+	return inOrder(len(segs), min(4, maintWorkers()), func(i int, in *[]byte) ([]byte, error) { return c.readSeg(segs[i], in) },
+		func(b []byte) error { _, err := w.Write(b); pieceDone(b); return err })
+}
+
+const pieceMax = 4 << 20
+
+var pieceBufs sync.Pool // of *[pieceMax]byte
+
+// pieceBuf returns a buffer for a piece on its way to a client; what is in it is of no meaning.
+func pieceBuf(n int64) []byte {
+	if n > pieceMax/8 && n <= pieceMax {
+		if b, _ := pieceBufs.Get().(*[pieceMax]byte); b != nil {
+			return b[:n]
+		}
+		return new([pieceMax]byte)[:n]
+	}
+	return make([]byte, n)
+}
+
+func pieceDone(b []byte) {
+	if cap(b) == pieceMax {
+		pieceBufs.Put((*[pieceMax]byte)(b[:pieceMax]))
+	}
+}
+
+// inOrder makes n pieces on some goroutines and passes them to use in order; at most two per goroutine are held.
+func inOrder(n, workers int, piece func(i int, scratch *[]byte) ([]byte, error), use func(b []byte) error) error {
+	type made struct {
+		b   []byte
+		err error
+	}
+	var in []byte
+	if workers = min(workers, n); workers < 2 {
+		for i := range n {
+			b, err := piece(i, &in)
+			if err == nil {
+				err = use(b)
+			}
+			if err != nil {
 				return err
 			}
 		}
+		return nil
+	}
+	out := make([]chan made, 2*workers) // piece i arrives at i modulo the length
+	for i := range out {
+		out[i] = make(chan made, 1)
+	}
+	room, stop := make(chan struct{}, len(out)), make(chan struct{})
+	var next atomic.Int64
+	var wg sync.WaitGroup
+	defer wg.Wait()
+	defer close(stop)
+	for range workers {
+		wg.Go(func() {
+			var in []byte
+			for {
+				select {
+				case room <- struct{}{}:
+				case <-stop:
+					return
+				}
+				i := int(next.Add(1)) - 1
+				if i >= n {
+					return
+				}
+				b, err := piece(i, &in)
+				out[i%len(out)] <- made{b, err}
+			}
+		})
+	}
+	for i := range n {
+		m := <-out[i%len(out)]
+		if m.err == nil {
+			m.err = use(m.b)
+		}
+		if m.err != nil {
+			return m.err
+		}
+		<-room
 	}
 	return nil
 }
 
-// Extract writes the tensors that match as one Safetensors file: whole tensors, whatever files they were in.
-func (c *CheckpointReader) Extract(w io.Writer, match func(t *CheckpointTensor) bool) (n int, err error) {
-	var want []CheckpointTensor
+// Write writes the box [from, to) of a tensor in row-major order (nil: all of it).
+func (c *CheckpointReader) Write(w io.Writer, t *CheckpointTensor, from, to []int64) error {
+	b, err := t.box(from, to)
+	if err != nil {
+		return err
+	}
+	return c.writeBoxes(w, []ckBox{b})
+}
+
+// Boxes finds the tensors that a request names.
+func (c *CheckpointReader) Boxes(want []CheckpointBox) ([]ckBox, error) {
+	by := map[string][]CheckpointTensor{}
+	for _, t := range c.Tensors() {
+		by[t.Name] = append(by[t.Name], t)
+	}
+	out := make([]ckBox, len(want))
+	for i, x := range want {
+		found := slices.DeleteFunc(slices.Clone(by[x.Name]), func(t CheckpointTensor) bool {
+			return x.Dir != "" && t.Dir != x.Dir || x.Format != "" && t.Format != x.Format
+		})
+		if len(found) != 1 {
+			return nil, fmt.Errorf("%w: %d tensors are named %q (a directory and a format choose one)", errCheckpointChoice, len(found), path.Join(x.Dir, x.Name))
+		}
+		b, err := found[0].box(x.From, x.To)
+		if err != nil {
+			return nil, err
+		}
+		b.name = cmp.Or(x.As, x.Name)
+		out[i] = b
+	}
+	return out, nil
+}
+
+var errCheckpointChoice = errors.New("checkpoint: no single tensor")
+
+// Match returns the tensors that match, whole.
+func (c *CheckpointReader) Match(match func(t *CheckpointTensor) bool) (out []ckBox, err error) {
 	for _, t := range c.Tensors() {
 		if match(&t) {
-			if t.Shape == nil {
-				return 0, fmt.Errorf("checkpoint: %s: the files do not say how its %d parts fit together", t.Name, t.Parts)
+			b, err := t.box(nil, nil)
+			if err != nil {
+				return nil, err
 			}
-			if len(want) > 0 && slices.ContainsFunc(want, func(o CheckpointTensor) bool { return o.Name == t.Name }) {
-				return 0, fmt.Errorf("checkpoint: %s is there in several directories or formats: choose with -match DIR/NAME or -format", t.Name)
-			}
-			want = append(want, t)
+			out = append(out, b)
 		}
 	}
-	slices.SortStableFunc(want, func(a, b CheckpointTensor) int { return cmp.Compare(b.parts[0].elem, a.parts[0].elem) }) // aligned
+	return out, nil
+}
+
+// WriteSafetensors writes the boxes as one Safetensors file whose size start is told first.
+func (c *CheckpointReader) WriteSafetensors(w io.Writer, boxes []ckBox, start func(size int64)) error {
+	boxes = slices.Clone(boxes)
+	slices.SortStableFunc(boxes, func(a, b ckBox) int { return cmp.Compare(b.elem, a.elem) }) // aligned
 	var h bytes.Buffer
-	at := int64(0)
-	for _, t := range want {
-		name, err := json.Marshal(t.Name)
-		if err != nil {
-			return 0, err
+	at, seen := int64(0), map[string]bool{}
+	for i := range boxes {
+		b := &boxes[i]
+		if seen[b.name] || b.name == "__metadata__" {
+			return fmt.Errorf("%w: %q is there in several directories or formats: choose one, or give names", errCheckpointChoice, b.name)
 		}
-		shape, _ := json.Marshal(t.Shape)
-		k := ckBytes(t.Shape, t.parts[0].elem)
-		fmt.Fprintf(&h, ",%s:{\"dtype\":%q,\"shape\":%s,\"data_offsets\":[%d,%d]}", name, t.DType, shape, at, at+k)
-		at += k
+		seen[b.name] = true
+		name, err := json.Marshal(b.name)
+		if err != nil {
+			return err
+		}
+		shape, _ := json.Marshal(b.shape)
+		fmt.Fprintf(&h, ",%s:{\"dtype\":%q,\"shape\":%s,\"data_offsets\":[%d,%d]}", name, b.dtype, shape, at, at+b.bytes)
+		at += b.bytes
 	}
 	head := []byte("{")
 	if h.Len() > 0 {
@@ -205687,22 +205945,30 @@ func (c *CheckpointReader) Extract(w io.Writer, match func(t *CheckpointTensor) 
 	for head = append(head, '}'); len(head)%8 != 0; {
 		head = append(head, ' ')
 	}
+	if start != nil {
+		start(8 + int64(len(head)) + at)
+	}
 	if _, err := w.Write(append(binary.LittleEndian.AppendUint64(nil, uint64(len(head))), head...)); err != nil {
+		return err
+	}
+	return c.writeBoxes(w, boxes)
+}
+
+// Extract writes the tensors that match as one Safetensors file: whole tensors, whatever files they were in.
+func (c *CheckpointReader) Extract(w io.Writer, match func(t *CheckpointTensor) bool) (n int, err error) {
+	boxes, err := c.Match(match)
+	if err != nil {
 		return 0, err
 	}
-	for i := range want {
-		if err := c.Write(w, &want[i], nil, nil); err != nil {
-			return i, err
-		}
-	}
-	return len(want), nil
+	return len(boxes), c.WriteSafetensors(w, boxes, nil)
 }
 
 // ---- CLI ----------------------------------------------------------------------
 
 const checkpointUsage = `usage: zeros3 checkpoint COMMAND [flags] [ARGUMENTS]
-Model checkpoints of many files as one generation of a file tree, on an offline store (-store DIR). Files are kept
-exactly; tensors that an earlier checkpoint holds in other files or split over other ranks are stored as references.
+Model checkpoints of many files as one generation of a file tree, in an offline store (-store DIR) or, all but save, on a
+running server (-endpoint URL). Files are kept exactly; tensors that an earlier checkpoint holds in other files or split
+over other ranks are stored as references.
   save DIR [TREE]              the directory as a new tree, or as the next generation of TREE; tensors are looked for in
                                TREE's head and in the trees named by -like TREE[@GEN]; refused if files are missing or
                                cut off, unless -partial; -expect GEN refuses another head; -checksum also reads files
@@ -205710,9 +205976,15 @@ exactly; tensors that an earlier checkpoint holds in other files or split over o
   status TREE                  formats, tensors, and what is missing
   tensors TREE                 one JSON object per line
   cat [-slice 0:10,:,5] TREE NAME       a tensor's bytes in row-major order, from any layout
-  extract -out FILE [-match REGEXP] TREE    tensors, whole, as one new Safetensors file
-  restore -out NEWDIR TREE     the files as they were; an incomplete group needs -partial
+  extract -out FILE [-match REGEXP | -boxes FILE] TREE    tensors as one new Safetensors file: whole, or the boxes of
+                               a JSON file: [{"name": "a.weight", "from": [0, 0], "to": [8, 64]}, ...]
+  restore -out DIR TREE        the files as they were; an incomplete group needs -partial
+    -have DIR[=TREE[@GEN]]     take what is equal from this directory too (repeatable), which holds that generation
+    -update                    DIR may exist: only what differs is read and written, and it is replaced at once;
+                               refused if it has files that the generation lacks, unless -delete
+    -files REGEXP              only the files whose path matches, as one host's ranks
 -gen N reads an older generation; -format chooses among several formats of one state. List, delete and retain generations, and move them, with 'zeros3 tree'.
+On a server the files are also objects: s3://tree-TREE-GEN/PATH, or s3://tree-TREE/PATH for the head, read-only.
 Understood: Safetensors with its index, PyTorch distributed checkpoints (.metadata), torch.save zip files. Pickles are
 read as data, nothing in them runs. Other files are stored as they are.`
 
@@ -205760,20 +206032,52 @@ func runCheckpoint(args []string) {
 	f := flag.NewFlagSet("checkpoint "+cmd, flag.ExitOnError)
 	f.Usage = func() { fmt.Fprintln(f.Output(), checkpointUsage) }
 	dir := f.String("store", "./zeros3-data", "path to an offline store")
-	gen := f.Uint64("gen", 0, "generation (0: the head)")
-	expect := f.Uint64("expect", 0, "save: refuse unless the head is this generation")
-	partial := f.Bool("partial", false, "save, restore: accept an incomplete group")
-	checksum := f.Bool("checksum", false, "save: read files whose size and time are unchanged too")
-	owners := f.Bool("owners", false, "restore: set owners (needs the privilege)")
-	out := f.String("out", "", "new output file or directory")
-	match := f.String("match", "", "extract: names (DIR/NAME), a regular expression")
-	format := f.String("format", "", "cat, extract: only tensors of this format, as 'tensors' prints it")
-	slice := f.String("slice", "", "cat: ranges per axis, as 0:10,:,5")
-	var like []string
-	f.Func("like", "save: TREE[@GEN] whose tensors may be referenced (repeatable)", func(v string) error { like = append(like, v); return nil })
+	var a checkpointArgs
+	f.Uint64Var(&a.gen, "gen", 0, "generation (0: the head)")
+	f.Uint64Var(&a.expect, "expect", 0, "save: refuse unless the head is this generation")
+	f.BoolVar(&a.partial, "partial", false, "save, restore: accept an incomplete group")
+	f.BoolVar(&a.checksum, "checksum", false, "save: read files whose size and time are unchanged too")
+	f.BoolVar(&a.owners, "owners", false, "restore: set owners (needs the privilege)")
+	f.StringVar(&a.out, "out", "", "output file or directory")
+	f.StringVar(&a.match, "match", "", "extract: names (DIR/NAME), a regular expression")
+	f.StringVar(&a.format, "format", "", "cat, extract: only tensors of this format, as 'tensors' prints it")
+	f.StringVar(&a.slice, "slice", "", "cat: ranges per axis, as 0:10,:,5")
+	f.StringVar(&a.boxes, "boxes", "", "extract: a JSON file of boxes")
+	f.StringVar(&a.files, "files", "", "restore: paths, a regular expression")
+	f.BoolVar(&a.update, "update", false, "restore: replace the output directory, reusing what is equal")
+	f.BoolVar(&a.remove, "delete", false, "restore -update: files that the generation lacks may go")
+	f.Func("like", "save: TREE[@GEN] whose tensors may be referenced (repeatable)", func(v string) error { a.like = append(a.like, v); return nil })
+	f.Func("have", "restore: DIR[=TREE[@GEN]] whose files may be reused (repeatable)", func(v string) error {
+		h := TreeHave{Dir: v}
+		if i := strings.LastIndexByte(v, '='); i >= 0 {
+			if id, gen, err := ckGeneration(v[i+1:]); validSnapshotUUID(id) {
+				if h = (TreeHave{v[:i], id, gen}); err != nil {
+					return err
+				}
+			}
+		}
+		a.have = append(a.have, h)
+		return nil
+	})
+	endpoint := f.String("endpoint", "", "ZeroS3 endpoint base URL, instead of -store")
+	accessKey := f.String("access-key", defaultAccessKeyID, "access key ID (default: AWS_ACCESS_KEY_ID)")
+	secretKey := f.String("secret-key", defaultSecretAccessKey, "secret access key (default: AWS_SECRET_ACCESS_KEY)")
+	region := f.String("region", defaultRegion, "SigV4 region (default: AWS_REGION)")
+	workers := f.Int("workers", defaultTransferWorkers, "restore -endpoint: concurrent requests (1..32)")
+	wireLink := f.Int("wire-link-mbit", 0, "restore -endpoint: measured link rate: chunks come compressed if that saves time (0: never)")
 	f.Parse(args[1:])
 	if f.NArg() < most[cmd][0] || f.NArg() > most[cmd][1] {
 		usage()
+	}
+	if *endpoint != "" {
+		applyCredentialEnvFallback(f, accessKey, secretKey, region)
+		if cmd == "save" {
+			fail(errors.New("save needs the store itself (-store)"))
+		}
+		fail(validateWorkers(*workers))
+		cfg := syncClientConfig{Endpoint: *endpoint, Region: *region, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}}
+		fail(remoteCheckpointCommand(cfg, cmd, f.Args(), a, *workers, *wireLink, os.Stdout))
+		return
 	}
 	if _, err := os.Stat(filepath.Join(*dir, "FORMAT.json")); err != nil && !(cmd == "save" && os.IsNotExist(err)) {
 		fail(err)
@@ -205787,38 +206091,199 @@ func runCheckpoint(args []string) {
 	}
 	s, err := open(*dir)
 	fail(err)
-	err = s.checkpointCommand(cmd, f.Args(), *gen, *expect, *partial, *checksum, *owners, *out, *match, *slice, *format, like, os.Stdout)
+	err = s.checkpointCommand(cmd, f.Args(), a, os.Stdout)
 	if cerr := s.Close(); err == nil {
 		err = cerr
 	}
 	fail(err)
 }
 
-func (s *Store) checkpointCommand(cmd string, args []string, gen, expect uint64, partial, checksum, owners bool, out, match, slice, format string, like []string, w io.Writer) error {
-	show := func(v any) error {
-		enc := json.NewEncoder(w)
-		enc.SetIndent("", "  ")
-		return enc.Encode(v)
+type checkpointArgs struct {
+	gen, expect                               uint64
+	partial, checksum, owners, update, remove bool
+	out, match, slice, format, boxes, files   string
+	like                                      []string
+	have                                      []TreeHave
+}
+
+func (a *checkpointArgs) request() (req CheckpointRequest, err error) {
+	req = CheckpointRequest{Match: a.match, Format: a.format}
+	if a.boxes != "" {
+		b, err := os.ReadFile(a.boxes)
+		if err == nil {
+			err = volJSON(b, &req.Tensors)
+		}
+		if err == nil && (len(req.Tensors) == 0 || a.match != "") {
+			err = errors.New("checkpoint: -boxes needs a list of at least one box, and no -match")
+		}
+		return req, err
 	}
+	return req, nil
+}
+
+// restore is what the flags ask of restoreTree.
+func (a *checkpointArgs) restore(src treeSource, tree string) (TreeRestoreResult, error) {
+	cfg := treeRestoreConfig{Source: src, Tree: tree, Gen: a.gen, Out: a.out, Have: a.have, Update: a.update, Delete: a.remove, Owners: a.owners}
+	if a.files != "" {
+		re, err := regexp.Compile(a.files)
+		if err != nil {
+			return TreeRestoreResult{}, err
+		}
+		cfg.Files = re.MatchString
+	} else if !a.partial {
+		cfg.Check = func(stage string) error {
+			files, err := ckHostFiles(stage)
+			if err != nil {
+				return err
+			}
+			l, err := ckScan(files)
+			if err == nil && len(l.problems) > 0 {
+				err = fmt.Errorf("%w: %s", errCheckpointIncomplete, strings.Join(l.problems, "; "))
+			}
+			return err
+		}
+	}
+	return restoreTree(context.Background(), cfg)
+}
+
+func ckShow(w io.Writer, v any) error {
+	enc := json.NewEncoder(w)
+	enc.SetIndent("", "  ")
+	return enc.Encode(v)
+}
+
+// ckNamed finds the tensor that cat names, as DIR/NAME or NAME.
+func ckNamed(ts []CheckpointTensor, name, format string) (*CheckpointTensor, error) {
+	found := slices.DeleteFunc(ts, func(t CheckpointTensor) bool {
+		return t.Name != name && (t.Dir == "" || t.Dir+"/"+t.Name != name) || format != "" && t.Format != format
+	})
+	if len(found) != 1 {
+		return nil, fmt.Errorf("checkpoint: %d tensors are named %q (DIR/NAME and -format choose one)", len(found), name)
+	}
+	return &found[0], nil
+}
+
+// remoteCheckpointCommand runs a command against a running server.
+func remoteCheckpointCommand(cfg syncClientConfig, cmd string, args []string, a checkpointArgs, workers, mbit int, w io.Writer) error {
+	switch cmd {
+	case "status":
+		d, err := describeCheckpoint(cfg, args[0], a.gen, false)
+		if err != nil {
+			return err
+		}
+		return ckShow(w, d)
+	case "tensors":
+		d, err := describeCheckpoint(cfg, args[0], a.gen, true)
+		if err != nil {
+			return err
+		}
+		enc := json.NewEncoder(w)
+		for _, t := range d.Tensors {
+			if err := enc.Encode(t); err != nil {
+				return err
+			}
+		}
+		return nil
+	case "cat":
+		d, err := describeCheckpoint(cfg, args[0], a.gen, true)
+		if err != nil {
+			return err
+		}
+		t, err := ckNamed(d.Tensors, args[1], a.format)
+		if err != nil {
+			return err
+		}
+		from, to, err := ckSlice(a.slice, t.Shape)
+		if err != nil {
+			return err
+		}
+		box := CheckpointBox{Name: t.Name, Dir: t.Dir, Format: t.Format, From: from, To: to}
+		return fetchCheckpoint(cfg, args[0], d.Generation, &CheckpointRequest{Tensors: []CheckpointBox{box}}, &ckBody{w: w})
+	case "extract":
+		req, err := a.request()
+		if err != nil {
+			return err
+		}
+		if a.out == "" {
+			return errors.New("checkpoint: extract needs -out")
+		}
+		if _, err := writeBundleAtomic(a.out, ".zs3ck-*.tmp", func(w io.Writer) (BundleStats, error) {
+			return BundleStats{}, fetchCheckpoint(cfg, args[0], a.gen, &req, w)
+		}); err != nil {
+			return err
+		}
+		return ckShow(w, map[string]any{"file": a.out})
+	case "restore":
+		if a.out == "" {
+			return errors.New("checkpoint: restore needs -out")
+		}
+		src := &treePeer{cfg: cfg, workers: workers, mbit: mbit}
+		defer src.close()
+		res, err := a.restore(src, args[0])
+		if err != nil {
+			return err
+		}
+		return ckShow(w, res)
+	}
+	return fmt.Errorf("checkpoint: unknown command %q", cmd)
+}
+
+// ckBody passes on what follows the header of a Safetensors file.
+type ckBody struct {
+	w    io.Writer
+	head []byte
+	skip int64 // bytes of the header to come, once its length is known
+}
+
+func (c *ckBody) Write(p []byte) (int, error) {
+	n := len(p)
+	if k := min(8-len(c.head), len(p)); k > 0 {
+		c.head, p = append(c.head, p[:k]...), p[k:]
+		if len(c.head) == 8 {
+			c.skip = int64(binary.LittleEndian.Uint64(c.head))
+		}
+	}
+	k := min(c.skip, int64(len(p)))
+	if c.skip, p = c.skip-k, p[k:]; len(p) > 0 {
+		if _, err := c.w.Write(p); err != nil {
+			return 0, err
+		}
+	}
+	return n, nil
+}
+
+func (s *Store) checkpointCommand(cmd string, args []string, a checkpointArgs, w io.Writer) error {
 	if cmd == "save" {
 		tree := ""
 		if len(args) > 1 {
 			tree = args[1]
 		}
-		res, err := s.CheckpointSave(args[0], tree, expect, like, partial, checksum)
+		res, err := s.CheckpointSave(args[0], tree, a.expect, a.like, a.partial, a.checksum)
 		if err != nil {
 			return err
 		}
-		return show(res)
+		return ckShow(w, res)
 	}
-	c, err := s.CheckpointOpen(args[0], gen)
+	if cmd == "restore" && (a.update || len(a.have) > 0 || a.files != "") {
+		if a.out == "" {
+			return errors.New("checkpoint: restore needs -out")
+		}
+		src := &treeStore{s: s}
+		defer src.close()
+		res, err := a.restore(src, args[0])
+		if err != nil {
+			return err
+		}
+		return ckShow(w, res)
+	}
+	c, err := s.CheckpointOpen(args[0], a.gen)
 	if err != nil {
 		return err
 	}
 	defer c.Close()
 	switch cmd {
 	case "status":
-		return show(map[string]any{"root": c.r.root, "status": c.Status()})
+		return ckShow(w, map[string]any{"root": c.r.root, "status": c.Status()})
 	case "tensors":
 		enc := json.NewEncoder(w)
 		for _, t := range c.Tensors() {
@@ -205828,50 +206293,52 @@ func (s *Store) checkpointCommand(cmd string, args []string, gen, expect uint64,
 		}
 		return nil
 	case "cat":
-		var found []CheckpointTensor
-		for _, t := range c.Tensors() {
-			if (t.Name == args[1] || t.Dir != "" && t.Dir+"/"+t.Name == args[1]) && (format == "" || t.Format == format) {
-				found = append(found, t)
-			}
-		}
-		if len(found) != 1 {
-			return fmt.Errorf("checkpoint: %d tensors are named %q (DIR/NAME and -format choose one)", len(found), args[1])
-		}
-		from, to, err := ckSlice(slice, found[0].Shape)
+		t, err := ckNamed(c.Tensors(), args[1], a.format)
 		if err != nil {
 			return err
 		}
-		return c.Write(w, &found[0], from, to)
+		from, to, err := ckSlice(a.slice, t.Shape)
+		if err != nil {
+			return err
+		}
+		return c.Write(w, t, from, to)
 	case "extract":
-		re, err := regexp.Compile(match)
+		req, err := a.request()
 		if err != nil {
 			return err
 		}
-		if out == "" {
+		if a.out == "" {
 			return errors.New("checkpoint: extract needs -out")
 		}
-		n := 0
-		if _, err := writeBundleAtomic(out, ".zs3ck-*.tmp", func(w io.Writer) (_ BundleStats, err error) {
-			n, err = c.Extract(w, func(t *CheckpointTensor) bool {
-				return re.MatchString(path.Join(t.Dir, t.Name)) && (format == "" || t.Format == format)
-			})
-			return BundleStats{}, err
+		boxes, err := []ckBox(nil), error(nil)
+		if len(req.Tensors) > 0 {
+			boxes, err = c.Boxes(req.Tensors)
+		} else if match, merr := ckMatch(a.match, a.format); merr != nil {
+			err = merr
+		} else {
+			boxes, err = c.Match(match)
+		}
+		if err != nil {
+			return err
+		}
+		if _, err := writeBundleAtomic(a.out, ".zs3ck-*.tmp", func(w io.Writer) (BundleStats, error) {
+			return BundleStats{}, c.WriteSafetensors(w, boxes, nil)
 		}); err != nil {
 			return err
 		}
-		return show(map[string]any{"tensors": n, "file": out})
+		return ckShow(w, map[string]any{"tensors": len(boxes), "file": a.out})
 	case "restore":
-		if out == "" {
+		if a.out == "" {
 			return errors.New("checkpoint: restore needs -out")
 		}
-		if st := c.Status(); !st.Complete && !partial {
+		if st := c.Status(); !st.Complete && !a.partial {
 			return fmt.Errorf("%w: %s", errCheckpointIncomplete, strings.Join(st.Problems, "; "))
 		}
-		res, err := c.r.Export("", out, owners)
+		res, err := c.r.Export("", a.out, a.owners)
 		if err != nil {
 			return err
 		}
-		return show(res)
+		return ckShow(w, res)
 	}
 	return fmt.Errorf("checkpoint: unknown command %q", cmd)
 }
@@ -207175,6 +207642,11 @@ type rootTransferConfig struct {
 	WireMbit     int // as replicate's
 }
 
+// keepRootHold renews the hold that q, the query of a root, has on its generation until the returned function gives it up.
+func keepRootHold(cfg syncClientConfig, q url.Values) func() {
+	return keepHeld(cfg, q.Get("hold"), func() { rootCall(cfg, http.MethodGet, q, nil, nil) })
+}
+
 // transferRoot brings one generation to the destination, sending only the chunks that it says it lacks.
 func transferRoot(cfg rootTransferConfig) (res RootTransferResult, err error) {
 	sd, err := discoverZeroS3Sync(cfg.Source)
@@ -207209,7 +207681,7 @@ func transferRoot(cfg rootTransferConfig) (res RootTransferResult, err error) {
 		return res, err
 	}
 	q.Set("generation", fmt.Sprint(r.gen))
-	defer keepHeld(cfg.Source, token, func() { rootCall(cfg.Source, http.MethodGet, q, nil, nil) })()
+	defer keepRootHold(cfg.Source, q)()
 
 	offer := url.Values{}
 	if cfg.AsNew {
@@ -215871,6 +216343,2034 @@ func runStream(args []string) {
 }
 
 // =============================================================================
+// 16zi. Generations read from afar: S3 names, tensors, incremental restores (DF178)
+//
+// A generation of a file tree, a checkpoint group among them, is used where it is not stored: by jobs on other hosts. Three
+// ways lead to it on a running server. What they return differs in kind and is kept apart.
+//
+// Files under S3 names. The bucket "tree-UUID-GENERATION" holds the files of that generation, "tree-UUID" those of the
+// head, under their paths, to ListObjectsV2, HEAD and GET with ranges and conditions. It is a name and not a bucket:
+// nothing is stored for it, ListBuckets leaves it out, writes are refused, and a real bucket of that name goes first. The
+// bytes are those of the files. A reader of a framework that knows S3 needs nothing else.
+//
+// Tensors by coordinates. zeros3CheckpointPath returns what the files of a group declare, and boxes of named tensors as one
+// new Safetensors file, out of any layout. That is derived content: a rank of a new topology receives its own part, not the
+// files or rows that contain it. The declarations are read once per generation and kept for a few.
+//
+// Restores. treeRestore makes a host directory that is a generation, out of what the host already has and what it lacks.
+// The client reads the generation's map as `transfer` does, node by node from its root, each proved by the digest its parent
+// names. So it knows the digest of every chunk of every file, and needs no word of the server about anything else.
+//
+//   - Directories given as have, the one that is to be replaced (update), and what an interrupted run left may hold
+//     chunks. Where they lie follows from a generation's map read the other way round: the file's extents say which bytes
+//     of which chunk they are. A woven extent holds a strided part of its sources; the parts in several ranks' files
+//     together are whole chunks. That is a guess like any other: a chunk counts as found once the bytes have its digest.
+//   - Chunks not found so are looked for by content: the files are cut as a store cuts them, a sample first.
+//   - The others are fetched as chunks. If only one of many ranks is missing, its woven extents need all chunks of whole
+//     matrices, though the file has a small part of each. Then the server sends the file's range, and the digests
+//     of the chunks prove it together with the other ranks. A selection of files that lacks the other parts cannot prove
+//     them so; it takes such ranges as an ordinary download does, and counts them (unproven_bytes).
+//   - The directory appears at once, by a rename or by an exchange with the one it replaces. Files that were found whole are linked
+//     from that one, so an update needs space for what differs. No file that existed before is ever written to. The
+//     staging directory of a run that was cut off is found by its name and serves the next run.
+// =============================================================================
+
+// ---- S3 names -----------------------------------------------------------------
+
+const treeBucketPrefix = "tree-"
+
+// treeBucket reads "tree-UUID" and "tree-UUID-GENERATION".
+func treeBucket(name string) (id string, gen uint64, ok bool) {
+	rest, ok := strings.CutPrefix(name, treeBucketPrefix)
+	if !ok || len(rest) < 36 || !validSnapshotUUID(rest[:36]) {
+		return "", 0, false
+	}
+	if id, rest = rest[:36], rest[36:]; rest == "" {
+		return id, 0, true
+	}
+	gen, err := strconv.ParseUint(rest[1:], 10, 64)
+	return id, gen, err == nil && gen > 0 && rest == fmt.Sprintf("-%d", gen)
+}
+
+func treeBucketName(id string, gen uint64) string {
+	return fmt.Sprintf("%s%s-%d", treeBucketPrefix, id, gen)
+}
+
+// treeETag names a file of a generation. The dash keeps clients from taking it for an MD5.
+func treeETag(r *FileTreeRoot, ino uint64) string {
+	h := sha256.Sum256(fmt.Appendf(nil, "%x/%d", r.commit, ino))
+	return hex.EncodeToString(h[:16]) + "-1"
+}
+
+// handleTreeBucket answers a request to a bucket that is a generation; false: it is not one.
+func (srv *Server) handleTreeBucket(w http.ResponseWriter, r *http.Request, bucket, key string, q url.Values, rawQuery string) bool {
+	id, gen, ok := treeBucket(bucket)
+	if !ok || srv.store.HeadBucket(bucket) == nil {
+		return false
+	}
+	res := "/" + bucket
+	if key != "" {
+		res += "/" + key
+	}
+	fail := func(code, msg string) {
+		if r.Method == http.MethodHead {
+			writeS3ErrorStatusOnly(w, code)
+		} else {
+			writeS3Error(w, code, msg, res)
+		}
+	}
+	rd, err := srv.store.FileTreeOpenReader(id, gen)
+	if errors.Is(err, errNoSuchFileTree) {
+		return false
+	} else if err != nil {
+		fail("InternalError", err.Error())
+		return true
+	}
+	defer rd.Close()
+	get := r.Method == http.MethodGet || r.Method == http.MethodHead
+	switch {
+	case !get:
+		fail("AccessDenied", "a generation of a file tree is read-only")
+	case q.Has("uploads") || q.Has("uploadId"):
+		fail("NotImplemented", "a generation of a file tree has no multipart uploads")
+	case key == "" && r.Method == http.MethodHead:
+		w.WriteHeader(http.StatusOK)
+	case key == "" && q.Has("location"):
+		srv.writeLocation(w)
+	case key == "":
+		srv.listTree(w, rd, bucket, rawQuery)
+	default:
+		srv.getTreeFile(w, r, rd, bucket, key, fail)
+	}
+	return true
+}
+
+func (srv *Server) getTreeFile(w http.ResponseWriter, r *http.Request, rd *FileTreeReader, bucket, key string, fail func(code, msg string)) {
+	info, err := rd.Stat(key)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) && !errors.Is(err, syscall.ENOTDIR) && !errors.Is(err, syscall.EINVAL) && !errors.Is(err, syscall.ENAMETOOLONG) {
+		fail("InternalError", err.Error())
+		return
+	}
+	if err != nil || info.Type != 0 || path.Clean(key) != key || key[0] == '/' {
+		fail("NoSuchKey", "the generation has no such file")
+		return
+	}
+	cond, err := parseGetCondition(r)
+	if err != nil {
+		fail("InvalidArgument", err.Error())
+		return
+	}
+	entry := &objectEntry{etag: treeETag(rd.root, info.Ino), size: info.Size, contentType: "application/octet-stream"}
+	outcome := evaluateGetCondition(cond, entry.etag)
+	if outcome == getConditionPreconditionFailed {
+		fail("PreconditionFailed", "At least one of the pre-conditions you specified did not hold")
+		return
+	}
+	head := manifestV1{CreatedAt: info.Mtime}
+	if outcome == getConditionNotModified || r.Method == http.MethodHead {
+		writeObjectHeaders(w, entry, head)
+		if outcome == getConditionNotModified {
+			w.WriteHeader(http.StatusNotModified)
+		}
+		return
+	}
+	rng, status := byteRange{start: 0, end: info.Size - 1}, http.StatusOK
+	if x := r.Header.Get("Range"); x != "" {
+		parsed, present, satisfiable := parseRangeSpec(x, info.Size)
+		if present && !satisfiable {
+			w.Header().Set("Content-Range", fmt.Sprintf("bytes */%d", info.Size))
+			fail("InvalidRange", "the requested range is not satisfiable")
+			return
+		}
+		if present {
+			rng, status = parsed, http.StatusPartialContent
+		}
+	}
+	begun := false
+	begin := func() { // once the first bytes are proved
+		if begun {
+			return
+		}
+		begun = true
+		writeObjectHeaders(w, entry, head)
+		if status == http.StatusPartialContent {
+			w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", rng.start, rng.end, info.Size))
+		}
+		w.Header().Set("Content-Length", strconv.FormatInt(rng.end-rng.start+1, 10))
+		w.WriteHeader(status)
+	}
+	f := &FileTreeFileReader{rd, info}
+	const window = ftReadWindow
+	first := rng.start / window
+	n := 0
+	if rng.end >= rng.start {
+		n = int(rng.end/window - first + 1)
+	}
+	gone := false
+	err = inOrder(n, min(3, maintWorkers()), func(i int, _ *[]byte) ([]byte, error) {
+		lo, hi := max(rng.start, (first+int64(i))*window), min(rng.end+1, (first+int64(i)+1)*window)
+		b := pieceBuf(hi - lo)
+		if k, err := f.ReadAt(b, lo); k < len(b) {
+			return nil, cmpErr(err, io.ErrUnexpectedEOF)
+		}
+		return b, nil
+	}, func(b []byte) error {
+		begin()
+		_, err := w.Write(b)
+		pieceDone(b)
+		gone = err != nil
+		return err
+	})
+	switch {
+	case err == nil:
+		begin()
+	case gone:
+	case !begun:
+		fail("InternalError", err.Error())
+	default:
+		log.Printf("zeros3: GET /%s/%s aborted mid-stream: %v", bucket, key, err)
+	}
+}
+
+func (srv *Server) listTree(w http.ResponseWriter, rd *FileTreeReader, bucket, rawQuery string) {
+	listType, prefix, delimiter, token, encoding, most, err := parseListObjectsV2Query(rawQuery)
+	after := ""
+	if err == nil && listType != "2" {
+		err = errors.New("only list-type=2 (ListObjectsV2) is supported")
+	}
+	if err == nil && token != "" {
+		if after, err = decodeContinuationToken(token); err != nil {
+			err = errors.New("invalid continuation token")
+		}
+	}
+	if err != nil {
+		writeS3Error(w, "InvalidArgument", err.Error(), "/"+bucket)
+		return
+	}
+	page, times, err := rd.listKeys(prefix, delimiter, after, most)
+	if err != nil {
+		writeInternalError(w, err, "/"+bucket)
+		return
+	}
+	writeListPage(w, bucket, prefix, delimiter, token, encoding, most, &page, func(i int) (time.Time, error) { return times[i], nil })
+}
+
+var errListed = errors.New("page is full")
+
+// listKeys is ListObjectsV2 over the paths of regular files: in the order of keys, which is not that of directories.
+func (r *FileTreeReader) listKeys(prefix, delimiter, after string, most int) (page listObjectsV2Page, times []time.Time, err error) {
+	defer r.st.s.beginRead()()
+	if most <= 0 {
+		return page, nil, nil
+	}
+	group := ""                       // the last common prefix
+	skip := func(under string) bool { // whether no key that starts so is wanted
+		return !strings.HasPrefix(under, prefix) && !strings.HasPrefix(prefix, under) || // elsewhere
+			under < after && !strings.HasPrefix(after, under) || // before
+			group != "" && strings.HasPrefix(under, group)
+	}
+	if g, ok := listGroup(after, prefix, delimiter); ok {
+		group = g
+	}
+	room := func() bool {
+		page.truncated = len(page.contents)+len(page.commonPrefixes) >= most
+		return !page.truncated
+	}
+	type entry struct {
+		name string
+		typ  uint8
+		ino  uint64
+	}
+	var down func(base string, dir uint64) error
+	down = func(base string, dir uint64) error {
+		var in []entry
+		if err := r.st.entries(dir, "", func(name string, typ uint8, ino uint64) error {
+			if typ == ftDir {
+				name += "/"
+			}
+			if typ != ftLink && !skip(base+name) {
+				in = append(in, entry{name, typ, ino})
+			}
+			return nil
+		}); err != nil {
+			return err
+		}
+		slices.SortFunc(in, func(a, b entry) int { return strings.Compare(a.name, b.name) })
+		for _, e := range in {
+			key := base + e.name
+			if e.typ == ftDir {
+				if !skip(key) {
+					if err := down(key, e.ino); err != nil {
+						return err
+					}
+				}
+				continue
+			}
+			if key <= after || !strings.HasPrefix(key, prefix) || group != "" && strings.HasPrefix(key, group) {
+				continue
+			}
+			if !room() {
+				return errListed
+			}
+			if g, ok := listGroup(key, prefix, delimiter); ok {
+				group = g
+				page.commonPrefixes = append(page.commonPrefixes, g)
+				page.lastConsumedKey = g
+				continue
+			}
+			n, err := r.st.inode(e.ino)
+			if err != nil {
+				return err
+			}
+			page.contents = append(page.contents, listedObject{key, &objectEntry{etag: treeETag(r.root, e.ino), size: n.size}})
+			times = append(times, ftInfo(key, e.ino, &n).Mtime)
+			page.lastConsumedKey = key
+		}
+		return nil
+	}
+	if err = down("", ftRootIno); err == errListed {
+		err = nil
+	}
+	return page, times, err
+}
+
+// ---- tensors ------------------------------------------------------------------
+
+// zeros3CheckpointPath: GET describes a generation (tree, generation; tensors=1 lists them), POST with a
+// CheckpointRequest returns the boxes it names as a Safetensors file.
+const (
+	zeros3CheckpointPath = "/_zeros3/v1/checkpoint"
+	ckMaxRequest         = 16 << 20
+	ckLayoutsKept        = 4
+	ckLayoutsMaxParts    = 1 << 18 // of one that is kept
+)
+
+// CheckpointRequest selects tensors: boxes, or else all whose DIR/NAME matches Match and whose format is Format, if set.
+type CheckpointRequest struct {
+	Tensors []CheckpointBox `json:"tensors,omitempty"`
+	Match   string          `json:"match,omitempty"`
+	Format  string          `json:"format,omitempty"`
+}
+
+// CheckpointDescription is the answer to a GET.
+type CheckpointDescription struct {
+	Tree       string             `json:"tree"`
+	Generation uint64             `json:"generation"`
+	Commitment string             `json:"commitment"`
+	Status     CheckpointStatus   `json:"status"`
+	Tensors    []CheckpointTensor `json:"tensors,omitempty"`
+}
+
+func (c *CheckpointReader) describe(tensors bool) CheckpointDescription {
+	d := CheckpointDescription{Tree: c.r.root.Tree, Generation: c.r.root.Gen, Commitment: hex.EncodeToString(c.r.root.commit[:]), Status: c.Status()}
+	if tensors {
+		d.Tensors = c.Tensors()
+	}
+	return d
+}
+
+// ckLayouts keeps what the files of a few generations declare: jobs ask for one generation many times.
+type ckLayouts struct {
+	mu   sync.Mutex
+	kept []*ckLayoutKept // least recently used first
+}
+
+type ckLayoutKept struct {
+	commit [32]byte
+	once   sync.Once
+	l      *ckLayout
+	groups map[ckKey]map[string][]*ckPart
+	err    error
+}
+
+// layout returns the declarations of r's generation. Those who ask at the same time read them once.
+func (k *ckLayouts) layout(r *FileTreeReader) (*ckLayout, map[ckKey]map[string][]*ckPart, error) {
+	k.mu.Lock()
+	i := slices.IndexFunc(k.kept, func(x *ckLayoutKept) bool { return x.commit == r.root.commit })
+	x := &ckLayoutKept{commit: r.root.commit}
+	if i >= 0 {
+		x = k.kept[i]
+		k.kept = slices.Delete(k.kept, i, i+1)
+	} else if len(k.kept) >= ckLayoutsKept {
+		k.kept = slices.Delete(k.kept, 0, 1)
+	}
+	k.kept = append(k.kept, x)
+	k.mu.Unlock()
+	x.once.Do(func() {
+		var files *ckFiles
+		if files, _, x.err = ckTreeFiles(r); x.err == nil {
+			if x.l, x.err = ckScan(files); x.err == nil {
+				x.groups = ckGroups(x.l.parts)
+			}
+		}
+	})
+	if x.err != nil || len(x.l.parts) > ckLayoutsMaxParts {
+		k.mu.Lock()
+		k.kept = slices.DeleteFunc(k.kept, func(y *ckLayoutKept) bool { return x == y })
+		k.mu.Unlock()
+	}
+	return x.l, x.groups, x.err
+}
+
+// handleCheckpoint serves zeros3CheckpointPath.
+func (srv *Server) handleCheckpoint(w http.ResponseWriter, r *http.Request, rawQuery string, check payloadCheck) {
+	s := srv.store
+	body, ok := readBufferedBodyLimit(w, r, zeros3CheckpointPath, check, ckMaxRequest)
+	if !ok {
+		return
+	}
+	q := parseVolQuery(rawQuery, "tree", "generation", "tensors")
+	gen, list := uint64(q.num("generation", false)), q.flag("tensors")
+	err := q.err
+	var req CheckpointRequest
+	switch {
+	case r.Method == http.MethodPost && err == nil:
+		err = volJSON(body, &req)
+	case r.Method != http.MethodGet && err == nil:
+		writeSyncError(w, http.StatusNotFound, "UnknownOperation", "unknown checkpoint operation or method")
+		return
+	}
+	var match func(*CheckpointTensor) bool
+	if err == nil {
+		if match, err = ckMatch(req.Match, req.Format); err != nil {
+			err = fmt.Errorf("%w: match: %v", errVolumeArgument, err)
+		}
+	}
+	if err != nil {
+		writeVolumeError(w, err)
+		return
+	}
+	rd, err := s.FileTreeOpenReader(q.q.Get("tree"), gen)
+	if err != nil {
+		writeVolumeError(w, err)
+		return
+	}
+	defer rd.Close()
+	c := &CheckpointReader{r: rd}
+	if c.l, c.groups, err = s.ckLayouts.layout(rd); err != nil {
+		writeVolumeError(w, err)
+		return
+	}
+	if r.Method == http.MethodGet {
+		writeSyncJSON(w, http.StatusOK, c.describe(list))
+		return
+	}
+	var boxes []ckBox
+	if len(req.Tensors) > 0 {
+		boxes, err = c.Boxes(req.Tensors)
+	} else {
+		boxes, err = c.Match(match)
+	}
+	begun := false
+	if err == nil {
+		err = c.WriteSafetensors(w, boxes, func(size int64) {
+			begun = true
+			h := w.Header()
+			h.Set("Content-Type", "application/octet-stream")
+			h.Set("Content-Length", strconv.FormatInt(size, 10))
+			h.Set("X-Zeros3-Generation", strconv.FormatUint(rd.root.Gen, 10))
+		})
+	}
+	switch {
+	case err == nil:
+	case begun: // the length that was promised tells the client
+		if r.Context().Err() == nil {
+			log.Printf("zeros3: tensors of %s aborted mid-stream: %v", volKeyOf(rd.root.Tree, rd.root.Gen), err)
+		}
+	default:
+		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", err.Error())
+	}
+}
+
+func ckMatch(match, format string) (func(*CheckpointTensor) bool, error) {
+	re, err := regexp.Compile(match)
+	return func(t *CheckpointTensor) bool {
+		return re.MatchString(path.Join(t.Dir, t.Name)) && (format == "" || t.Format == format)
+	}, err
+}
+
+func ckQuery(id string, gen uint64) string {
+	return zeros3CheckpointPath + "?" + url.Values{"tree": {id}, "generation": {fmt.Sprint(gen)}}.Encode()
+}
+
+// describeCheckpoint asks a server what a generation's files declare.
+func describeCheckpoint(cfg syncClientConfig, id string, gen uint64, tensors bool) (d CheckpointDescription, err error) {
+	p := ckQuery(id, gen)
+	if tensors {
+		p += "&tensors=1"
+	}
+	resp, err := cfg.signAndDoStream(context.Background(), http.MethodGet, p, nil, nil)
+	if err != nil {
+		return d, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		b, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+		return d, nativeError(resp, b)
+	}
+	return d, json.NewDecoder(resp.Body).Decode(&d)
+}
+
+// fetchCheckpoint writes the boxes that a server returns for req to w.
+func fetchCheckpoint(cfg syncClientConfig, id string, gen uint64, req *CheckpointRequest, w io.Writer) error {
+	body, err := json.Marshal(req)
+	if err != nil {
+		return err
+	}
+	resp, err := cfg.signAndDoStream(context.Background(), http.MethodPost, ckQuery(id, gen), body, map[string]string{"Content-Type": "application/json"})
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		b, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+		return nativeError(resp, b)
+	}
+	if n, err := io.Copy(w, resp.Body); err != nil {
+		return err
+	} else if n != resp.ContentLength {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+
+// ---- where a restore reads ------------------------------------------------------
+
+// treeSource gives generations and their content to a restore.
+type treeSource interface {
+	load(id string, gen uint64, hold bool) (*FileTreeReader, error)                        // its map; held until close
+	fetch(ctx context.Context, want []chunkSum, emit func(i int, data []byte) error) error // proved chunks, on several goroutines
+	render(ctx context.Context, r *FileTreeRoot, path string, off int64, p []byte) error   // a file's range as the source reads it
+	counts() (wire, index int64)
+	close()
+}
+
+// treeStore reads an open store.
+type treeStore struct {
+	s     *Store
+	open  []*FileTreeReader
+	bytes atomic.Int64
+}
+
+func (t *treeStore) load(id string, gen uint64, _ bool) (*FileTreeReader, error) {
+	r, err := t.s.FileTreeOpenReader(id, gen)
+	if err == nil {
+		t.open = append(t.open, r)
+	}
+	return r, err
+}
+
+func (t *treeStore) fetch(ctx context.Context, want []chunkSum, emit func(i int, data []byte) error) error {
+	var mu sync.Mutex
+	var first error
+	parallelForState(len(want), maintWorkers(), 16, func() *packHandles { return &packHandles{fds: &t.s.fds} }, (*packHandles).close, func(h *packHandles, i int) {
+		mu.Lock()
+		stop := first != nil
+		mu.Unlock()
+		if stop {
+			return
+		}
+		end := t.s.beginRead()
+		data, _, err := t.s.casReadOrVirtualH(want[i].sum, h)
+		if err == nil && int64(len(data)) != want[i].n {
+			err = fmt.Errorf("chunk %x has another length", want[i].sum)
+		}
+		if err == nil {
+			t.bytes.Add(want[i].n)
+			err = emit(i, data)
+		}
+		end()
+		if err != nil {
+			mu.Lock()
+			first = cmp.Or(first, err)
+			mu.Unlock()
+		}
+	})
+	return cmp.Or(first, ctx.Err())
+}
+
+func (t *treeStore) render(_ context.Context, r *FileTreeRoot, path string, off int64, p []byte) error {
+	for _, rd := range t.open {
+		if rd.root.commit == r.commit {
+			f, err := rd.Open(path)
+			if err == nil {
+				_, err = io.ReadFull(io.NewSectionReader(f, off, int64(len(p))), p)
+			}
+			return err
+		}
+	}
+	return errNoSuchFileTree
+}
+
+func (t *treeStore) counts() (int64, int64) { return 0, 0 }
+
+func (t *treeStore) close() {
+	for _, r := range t.open {
+		r.Close()
+	}
+}
+
+// treePeer reads a running server: roots over zeros3RootPath, nodes and chunks over the bulk transport, ranges under S3 names.
+type treePeer struct {
+	cfg         syncClientConfig
+	workers     int
+	mbit        int
+	wire, index atomic.Int64
+	release     []func()
+	stub        Store
+}
+
+func (t *treePeer) load(id string, gen uint64, hold bool) (*FileTreeReader, error) {
+	q := url.Values{"tree": {id}, "generation": {fmt.Sprint(gen)}}
+	if hold {
+		q.Set("hold", newUUIDv7())
+	}
+	raw, err := rootCall(t.cfg, http.MethodGet, q, nil, nil)
+	if err != nil {
+		return nil, err
+	}
+	root, err := parseFileTreeRoot(raw)
+	if err == nil && (root.Tree != id || gen != 0 && root.Gen != gen) {
+		err = errors.New("the server sent another generation")
+	}
+	if err != nil {
+		return nil, err
+	}
+	if q.Set("generation", fmt.Sprint(root.Gen)); hold {
+		t.release = append(t.release, keepRootHold(t.cfg, q))
+	}
+	nodes := map[volRef]*ftNode{}
+	for refs := root.refs(); len(refs) > 0; {
+		var want []chunkSum
+		var todo []volRef
+		for _, ref := range refs {
+			if _, ok := nodes[ref]; !ok {
+				nodes[ref] = nil
+				todo = append(todo, ref)
+				want = append(want, chunkSum{ref.sum, int64(ref.n)})
+				t.index.Add(int64(ref.n))
+			}
+		}
+		got := make([]*ftNode, len(todo))
+		if err := t.fetch(context.Background(), want, func(i int, data []byte) (err error) {
+			got[i], err = parseFTNode(bytes.Clone(data), todo[i].level)
+			return err
+		}); err != nil {
+			return nil, fmt.Errorf("reading the generation's map: %w", err)
+		}
+		refs = nil
+		for i, n := range got {
+			nodes[todo[i]] = n
+			refs = append(refs, n.kids...)
+		}
+	}
+	var rows []ftRow
+	var down func(ref volRef)
+	down = func(ref volRef) {
+		if n := nodes[ref]; n.vals != nil {
+			rows = append(rows, n.rows()...)
+		} else {
+			for _, k := range n.kids {
+				down(k)
+			}
+		}
+	}
+	if root.tree.n > 0 {
+		down(root.tree)
+	}
+	for _, run := range root.runs {
+		rows = ftMergeRows(rows, nodes[run].rows())
+	}
+	if !slices.IsSortedFunc(rows, func(a, b ftRow) int { return strings.Compare(a.key, b.key) }) {
+		return nil, fmt.Errorf("%w: key order", errFileTreeNode)
+	}
+	m := &ftRows{n: len(rows), bytes: ftRowsBytes(rows), blocks: slices.Collect(slices.Chunk(rows, ftRowBlock))}
+	r := &FileTreeReader{root: root, st: ftState{s: &t.stub, view: ftView{s: &t.stub, delta: m}}}
+	return r, r.Check()
+}
+
+var treeFetchBytes = int64(4 << 20) // of chunks in one request; a variable for tests
+
+func (t *treePeer) fetch(ctx context.Context, want []chunkSum, emit func(i int, data []byte) error) error {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	size := treeFetchBytes
+	if t.mbit > 0 { // so that a slow link has all its requests moving
+		size = min(size, 1<<20)
+	}
+	var cuts []int
+	n := int64(0)
+	for i := range want {
+		if i == 0 || n+want[i].n > size || i-cuts[len(cuts)-1] >= maxNativeStreamRecords {
+			cuts, n = append(cuts, i), 0
+		}
+		n += want[i].n
+	}
+	var once sync.Once
+	var first error
+	parallelFor(len(cuts), t.workers, 1, func(k int) {
+		at, end := cuts[k], len(want)
+		if k+1 < len(cuts) {
+			end = cuts[k+1]
+		}
+		descs := make([]syncChunkDescriptor, 0, end-at)
+		for _, c := range want[at:end] {
+			descs = append(descs, syncChunkDescriptor{hex.EncodeToString(c.sum[:]), c.n})
+		}
+		for attempt := 1; ctx.Err() == nil; attempt++ {
+			from := at
+			wire, err := fetchWireChunks(ctx, t.cfg, descs[len(descs)-(end-at):], t.mbit, func(i int, data []byte) error {
+				at = from + i + 1
+				return emit(from+i, data)
+			})
+			t.wire.Add(wire)
+			if err == nil || at == end {
+				return
+			}
+			if !peerCutShort(err) || attempt >= peerAttempts || !peerBackoff(ctx, attempt) {
+				once.Do(func() { first = err; cancel() })
+				return
+			}
+		}
+	})
+	return cmp.Or(first, ctx.Err())
+}
+
+func (t *treePeer) render(ctx context.Context, r *FileTreeRoot, path string, off int64, p []byte) error {
+	for attempt := 1; ; attempt++ {
+		err := func() error {
+			resp, err := t.cfg.signAndDoStream(ctx, http.MethodGet, syncObjectPath(treeBucketName(r.Tree, r.Gen), path), nil,
+				map[string]string{"Range": fmt.Sprintf("bytes=%d-%d", off, off+int64(len(p))-1)})
+			if err != nil {
+				return err
+			}
+			defer resp.Body.Close()
+			if resp.StatusCode != http.StatusPartialContent || resp.ContentLength >= 0 && resp.ContentLength != int64(len(p)) {
+				return bulkStatusError("range of "+path, resp)
+			}
+			n, err := io.ReadFull(resp.Body, p)
+			t.wire.Add(int64(n))
+			return err
+		}()
+		if err == nil || !peerCutShort(err) || attempt >= peerAttempts || !peerBackoff(ctx, attempt) {
+			return err
+		}
+	}
+}
+
+func (t *treePeer) counts() (int64, int64) { return t.wire.Load(), t.index.Load() }
+
+func (t *treePeer) close() {
+	for _, f := range t.release {
+		f()
+	}
+}
+
+// ---- restores -------------------------------------------------------------------
+
+// TreeHave is a host directory that may hold content of the generation. Tree and Gen, if set, name the generation it was
+// restored from or saved as.
+type TreeHave struct {
+	Dir  string
+	Tree string
+	Gen  uint64
+}
+
+type treeRestoreConfig struct {
+	Source treeSource
+	Tree   string
+	Gen    uint64 // 0: the head
+	Out    string
+	Have   []TreeHave
+	Update bool // Out may exist: it becomes the generation and serves as a TreeHave
+	Delete bool // with Update: what the generation lacks may go
+	Files  func(path string) bool
+	Owners bool
+	Check  func(stage string) error // of the complete files, before they are published
+}
+
+// TreeRestoreResult says where the content of a restored directory came from.
+type TreeRestoreResult struct {
+	Tree       string `json:"tree"`
+	Generation uint64 `json:"generation"`
+	Commitment string `json:"commitment"`
+	FileTreeExportResult
+	Unchanged      int64 `json:"files_unchanged"`          // found whole on the host
+	UnchangedBytes int64 `json:"bytes_unchanged"`          //
+	Local          int64 `json:"bytes_from_host"`          // of other files, proved and copied
+	Fetched        int64 `json:"bytes_fetched"`            // as chunks, proved
+	Ranges         int64 `json:"bytes_as_ranges"`          // as ranges of files
+	Unproven       int64 `json:"unproven_bytes,omitempty"` // of those, not covered by any digest
+	Wire           int64 `json:"wire_bytes"`
+	Index          int64 `json:"index_bytes"`
+	Resumed        bool  `json:"resumed,omitempty"`
+	Millis         struct {
+		Index int64 `json:"index"`
+		Host  int64 `json:"host"` // looking for content there
+		Fetch int64 `json:"fetch"`
+		Write int64 `json:"write"`
+	} `json:"milliseconds"`
+}
+
+// rsDir is a directory whose files may hold chunks, and the generation that says where.
+type rsDir struct {
+	dir    string
+	link   bool // files may be linked from it
+	files  map[string]fs.FileInfo
+	credit []int64 // of the wanted generation: bytes proved per file; far below zero once some are wrong
+}
+
+// rsPlace is a range of a host file that may hold bytes of a chunk: extent e, or its source src if it is woven.
+type rsPlace struct {
+	path string // of the host
+	e    *ftExt
+	src  int
+	file int // the wanted file at that path, if the directory is one of those: its bytes count for it; else -1
+	dir  int
+}
+
+// rsUse is a place in a wanted file that takes bytes of a chunk.
+type rsUse struct{ file, ext, src int32 }
+
+type rsChunk struct {
+	chunkSum
+	uses   []rsUse
+	places [][]rsPlace // by group: those of one directory and generation fit together
+	from   []rsPlace   // these have it
+	trust  bool        // its parts came as ranges nothing can prove
+	ranged bool        // from, if found, has ranges, which it proved
+	local  bool        // some of its uses are written already
+}
+
+type treeRestore struct {
+	cfg    *treeRestoreConfig
+	ctx    context.Context
+	stop   context.CancelCauseFunc
+	r      *FileTreeReader
+	l      *ftLayout
+	stage  string
+	ext    [][]ftExt // of the files of l
+	chunks map[[32]byte]*rsChunk
+	order  []*rsChunk // by first use
+	dirs   []*rsDir
+	groups int
+	out    []*rsOut
+	ranged map[rsUse]bool // woven extents (src 0) that came as ranges
+	res    TreeRestoreResult
+
+	written atomic.Int64
+}
+
+func (p *rsPlace) woven() bool { return p.e.flags == ftWoven }
+
+// whole reports whether the place has all of a chunk.
+func (p *rsPlace) whole() bool { return !p.woven() && p.e.off == 0 && p.e.n == p.e.clen }
+
+// read passes the bytes of the chunk that the place has to fn, which may stop it, with their place in the chunk.
+func (p *rsPlace) read(f io.ReaderAt, fn func(at int64, b []byte) bool) error {
+	e := p.e
+	if !p.woven() {
+		b := make([]byte, e.n)
+		if n, err := f.ReadAt(b, e.start()); n < len(b) {
+			return cmpErr(err, io.ErrUnexpectedEOF)
+		}
+		fn(e.off, b)
+		return nil
+	}
+	w := e.weave
+	x := &w.src[p.src]
+	stride := x.n
+	for _, l := range w.lanes {
+		stride = min(stride, l.stride)
+	}
+	span := min((x.n/stride+2)*w.period, 256<<10) // of the file, that the source reaches
+	var b []byte
+	at, bad, stop := int64(0), error(nil), false // b is the pattern from at on
+	w.runs(e.off, e.off+e.n, w.ends[p.src]-x.n, x.n, func(to, from, k int64) {
+		if bad != nil || stop {
+			return
+		}
+		if to < at || to+k > at+int64(len(b)) {
+			n := min(e.n-to, max(k, span))
+			b, at = slices.Grow(b[:0], int(n))[:n], to
+			if got, err := f.ReadAt(b, e.start()+to); got < len(b) {
+				bad = cmpErr(err, io.ErrUnexpectedEOF)
+				return
+			}
+		}
+		stop = !fn(x.off+from, b[to-at:to-at+k])
+	})
+	return bad
+}
+
+// rsJoin puts a chunk together.
+type rsJoin struct {
+	b    []byte
+	mask []byte // 1: that byte of b is known
+	n    int64
+}
+
+var rsKnown = bytes.Repeat([]byte{1}, 4<<10)
+
+func (j *rsJoin) reset(n int64) {
+	j.b, j.mask, j.n = slices.Grow(j.b[:0], int(n))[:n], slices.Grow(j.mask[:0], int(n))[:n], 0
+	clear(j.mask)
+}
+
+// put adds bytes; false: others were there.
+func (j *rsJoin) put(at int64, b []byte) bool {
+	for len(b) > 0 {
+		m := j.mask[at : at+int64(len(b))]
+		k := len(b)
+		if i := bytes.IndexByte(m, 1-m[0]); i >= 0 {
+			k = i
+		}
+		if m[0] == 0 {
+			copy(j.b[at:], b[:k])
+			for i := 0; i < k; {
+				i += copy(m[i:k], rsKnown)
+			}
+			j.n += int64(k)
+		} else if !bytes.Equal(j.b[at:at+int64(k)], b[:k]) {
+			return false
+		}
+		b, at = b[k:], at+int64(k)
+	}
+	return true
+}
+
+// join reads the places and reports whether they make up the chunk.
+func (c *rsChunk) join(j *rsJoin, places []rsPlace) bool {
+	if len(places) == 1 && places[0].whole() {
+		f, err := os.Open(places[0].path)
+		if err != nil {
+			return false
+		}
+		defer f.Close()
+		j.b = slices.Grow(j.b[:0], int(c.n))[:c.n]
+		n, _ := f.ReadAt(j.b, places[0].e.start())
+		return int64(n) == c.n && sha256.Sum256(j.b) == c.sum
+	}
+	j.reset(c.n)
+	for i := range places {
+		p := &places[i]
+		f, err := os.Open(p.path)
+		if err != nil {
+			return false
+		}
+		ok := true
+		err = p.read(f, func(at int64, b []byte) bool { ok = j.put(at, b); return ok })
+		f.Close()
+		if err != nil || !ok {
+			return false
+		}
+	}
+	return j.n == c.n && sha256.Sum256(j.b) == c.sum
+}
+
+// find looks for the chunk in its places and credits the wanted files' own with the bytes that proved right.
+func (t *treeRestore) find(c *rsChunk, j *rsJoin) {
+	var parts []rsPlace
+search:
+	for _, g := range c.places {
+		parts = parts[:0]
+		for i := range g {
+			if !g[i].whole() {
+				parts = append(parts, g[i])
+			} else if c.join(j, g[i:i+1]) {
+				c.from = g[i : i+1]
+				break search
+			} else if g[i].file >= 0 {
+				atomic.AddInt64(&t.dirs[g[i].dir].credit[g[i].file], rsWrong)
+			}
+		}
+		if len(parts) > 0 && c.join(j, parts) {
+			c.from = slices.Clone(parts)
+			break
+		}
+	}
+	if c.from == nil {
+		return
+	}
+	t.creditAll(c, j.b)
+	t.hand(c, j.b)
+}
+
+// hand writes a chunk that the host has into the files that will be written in any case. What other files need of it waits
+// until it is known whether they are whole.
+func (t *treeRestore) hand(c *rsChunk, data []byte) {
+	var now, later []rsUse
+	for _, u := range c.uses {
+		if t.maybe(u.file) {
+			later = append(later, u)
+		} else if !t.done(c, u) {
+			now = append(now, u)
+		}
+	}
+	if c.uses = later; len(now) == 0 {
+		return
+	}
+	c.local = true
+	atomic.AddInt64(&t.res.Local, c.n)
+	if err := t.put(c, now, data); err != nil {
+		t.stop(err)
+	}
+}
+
+const rsWrong = -1 << 60
+
+// creditAll compares what the wanted files' own places have of a chunk with its bytes, which are proved.
+func (t *treeRestore) creditAll(c *rsChunk, data []byte) {
+	for _, g := range c.places {
+		for i := range g {
+			p := &g[i]
+			if p.file < 0 || atomic.LoadInt64(&t.dirs[p.dir].credit[p.file]) < 0 {
+				continue
+			}
+			n, ok := int64(0), true
+			if len(c.from) == 1 && c.from[0].path == p.path && c.from[0].e == p.e {
+				n = p.e.n
+			} else if f, err := os.Open(p.path); err != nil {
+				continue
+			} else {
+				err = p.read(f, func(at int64, b []byte) bool {
+					ok = bytes.Equal(b, data[at:at+int64(len(b))])
+					n += int64(len(b))
+					return ok
+				})
+				ok = ok && err == nil
+				f.Close()
+			}
+			if !ok {
+				n = rsWrong
+			}
+			atomic.AddInt64(&t.dirs[p.dir].credit[p.file], n)
+		}
+	}
+}
+
+func (t *treeRestore) findAll(cs []*rsChunk) {
+	parallelForState(len(cs), maintWorkers(), 1, func() *rsJoin { return &rsJoin{} }, func(*rsJoin) {}, func(j *rsJoin, i int) {
+		if t.ctx.Err() == nil {
+			t.find(cs[i], j)
+		}
+	})
+}
+
+func (t *treeRestore) lost() (out []*rsChunk) {
+	for _, c := range t.order {
+		if c.from == nil && !c.trust {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// place adds the parts of wanted chunks that an extent at path has.
+func (t *treeRestore) place(group int, p rsPlace) {
+	add := func(sum [32]byte, n int64, src int) {
+		if c := t.chunks[sum]; c != nil && c.n == n {
+			for len(c.places) <= group {
+				c.places = append(c.places, nil)
+			}
+			p.src = src
+			c.places[group] = append(c.places[group], p)
+		}
+	}
+	if p.woven() {
+		for i := range p.e.weave.src {
+			add(p.e.weave.src[i].sum, p.e.weave.src[i].clen, i)
+		}
+	} else if p.e.flags != ftInline {
+		add(p.e.sum, p.e.clen, -1)
+	}
+}
+
+// addDir makes the files of a directory places, as the generations say that it may be: the wanted one, and one it is named for.
+func (t *treeRestore) addDir(h TreeHave, link bool) error {
+	d := &rsDir{dir: h.Dir, link: link, files: map[string]fs.FileInfo{}, credit: make([]int64, len(t.l.files))}
+	k := len(t.dirs)
+	if err := filepath.WalkDir(h.Dir, func(p string, e fs.DirEntry, err error) error {
+		if err != nil || !e.Type().IsRegular() {
+			return err
+		}
+		i, err := e.Info()
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(h.Dir, p)
+		d.files[rel] = i
+		return err
+	}); err != nil {
+		return err
+	}
+	t.dirs = append(t.dirs, d)
+	for f := range t.l.files {
+		if i := d.files[t.l.files[f].Path]; i != nil {
+			for x := range t.ext[f] {
+				if e := &t.ext[f][x]; e.end <= i.Size() {
+					t.place(t.groups, rsPlace{filepath.Join(h.Dir, t.l.files[f].Path), e, -1, f, k})
+				}
+			}
+		}
+	}
+	t.groups++
+	hint := h.Tree == ""
+	if hint {
+		b := make([]byte, 128)
+		n, _ := syscall.Getxattr(h.Dir, rsOrigin, b)
+		if h.Tree, h.Gen, _ = ckGeneration(string(b[:max(n, 0)])); !validSnapshotUUID(h.Tree) || h.Gen == 0 {
+			return nil
+		}
+	}
+	if h.Tree == t.r.root.Tree && h.Gen == t.r.root.Gen {
+		return nil
+	}
+	r, err := t.cfg.Source.load(h.Tree, h.Gen, true)
+	if hint && err != nil {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("%s: %w", volKeyOf(h.Tree, h.Gen), err)
+	}
+	err = r.Walk("", func(i FileTreeInfo) error {
+		have := d.files[i.Path]
+		if have == nil || i.Type != 0 {
+			return nil
+		}
+		ext, err := r.st.view.extents(i.Ino, 0, i.Size)
+		for x := range ext {
+			if ext[x].end <= have.Size() {
+				t.place(t.groups, rsPlace{filepath.Join(h.Dir, i.Path), &ext[x], -1, -1, k})
+			}
+		}
+		return err
+	})
+	t.groups++
+	return err
+}
+
+// rsOrigin is an attribute of a restored directory: the generation it is. It is a hint for the next restore, which proves
+// what it finds; without it only equal files and equal chunks are found.
+const rsOrigin = "user.zeros3.generation"
+
+// Bounds of the search by content.
+const (
+	rsScanPart   = 8 << 20
+	rsScanSample = 8 // one part of so many is looked at first
+)
+
+// scan looks for the chunks still lost in all files, cut as a store cuts them. A file whose sample has none is left.
+func (t *treeRestore) scan(lost []*rsChunk) {
+	if len(lost) == 0 {
+		return
+	}
+	want := make(map[[32]byte]*rsChunk, len(lost))
+	for _, c := range lost {
+		want[c.sum] = c
+	}
+	type part struct {
+		path string
+		at   int64
+		size int64
+		hits *atomic.Int64
+	}
+	var first, rest []part
+	for k, d := range t.dirs {
+		known := map[string]bool{}
+		for f := range t.l.files {
+			known[t.l.files[f].Path] = t.same(f, k)
+		}
+		for name, i := range d.files {
+			if known[name] {
+				continue
+			}
+			hits := new(atomic.Int64)
+			for n, at := 0, int64(0); at < i.Size(); n, at = n+1, at+rsScanPart {
+				if p := (part{filepath.Join(d.dir, name), at, i.Size(), hits}); n%rsScanSample == 0 {
+					first = append(first, p)
+				} else {
+					rest = append(rest, p)
+				}
+			}
+		}
+	}
+	var mu sync.Mutex
+	look := func(ps []part) {
+		parallelForState(len(ps), maintWorkers(), 1, func() []byte { return make([]byte, rsScanPart+cdcMaxChunkSize) }, func([]byte) {}, func(buf []byte, i int) {
+			p := ps[i]
+			f, err := os.Open(p.path)
+			if err != nil || t.ctx.Err() != nil {
+				return
+			}
+			defer f.Close()
+			n, _ := f.ReadAt(buf[:min(int64(len(buf)), p.size-p.at)], p.at)
+			for b, at := buf[:n], p.at; len(b) > 0 && at < p.at+rsScanPart; {
+				x := b[:min(len(b), cdcMaxChunkSize)]
+				if k, _, _ := cdcCut(x, 0, 0); k > 0 {
+					x = x[:k]
+				}
+				if sum := sha256.Sum256(x); want[sum] != nil {
+					p.hits.Add(1)
+					m := int64(len(x))
+					c := want[sum]
+					mu.Lock()
+					first := c.from == nil
+					if first {
+						c.from = []rsPlace{{p.path, &ftExt{end: at + m, n: m, flags: ftChunk, sum: sum, clen: m}, -1, -1, -1}}
+					}
+					mu.Unlock()
+					if first {
+						t.creditAll(c, x)
+						t.hand(c, x)
+					}
+				}
+				b, at = b[len(x):], at+int64(len(x))
+			}
+		})
+	}
+	look(first)
+	look(slices.DeleteFunc(rest, func(p part) bool { return p.hits.Load() == 0 }))
+}
+
+// same reports whether file f was found whole in directory k: every extent proved, holes empty, and as long as it should be.
+func (t *treeRestore) same(f, k int) bool {
+	i, d := &t.l.files[f], t.dirs[k]
+	have := d.files[i.Path]
+	if have == nil || have.Size() != i.Size {
+		return false
+	}
+	n, gaps := int64(0), int64(0)
+	at := int64(0)
+	for x := range t.ext[f] {
+		e := &t.ext[f][x]
+		if gaps += e.start() - at; e.flags != ftInline {
+			n += e.n
+		}
+		at = e.end
+	}
+	if gaps += i.Size - at; d.credit[f] != n {
+		return false
+	}
+	if gaps == 0 && n == i.Size {
+		return true
+	}
+	h, err := os.Open(filepath.Join(d.dir, i.Path))
+	if err != nil {
+		return false
+	}
+	defer h.Close()
+	buf := make([]byte, min(256<<10, i.Size))
+	zero := func(at, end int64) bool {
+		for ; at < end; at += int64(len(buf)) {
+			b := buf[:min(int64(len(buf)), end-at)]
+			if k, _ := h.ReadAt(b, at); k < len(b) || !volIsZero(b) {
+				return false
+			}
+		}
+		return true
+	}
+	at = 0
+	for x := range t.ext[f] {
+		e := &t.ext[f][x]
+		if !zero(at, e.start()) {
+			return false
+		}
+		if at = e.end; e.flags == ftInline {
+			b := make([]byte, e.n)
+			if k, _ := h.ReadAt(b, e.start()); k < len(b) || !bytes.Equal(b, e.data) {
+				return false
+			}
+		}
+	}
+	return zero(at, i.Size)
+}
+
+// ranges asks for woven extents as ranges of their files where that is much less than the chunks they need. All of a group are
+// extents that share chunks. lost chunks that the ranges and the host's files make up are proved; if they cannot be made
+// up at all, because the other ranks are neither here nor wanted, the ranges are taken as they come.
+func (t *treeRestore) ranges(lost []*rsChunk) error {
+	is := map[*rsChunk]bool{}
+	for _, c := range lost {
+		is[c] = true
+	}
+	type ext struct {
+		use rsUse
+		cs  []*rsChunk // the lost ones it needs
+	}
+	var exts []ext
+	parent := map[*rsChunk]*rsChunk{}
+	root := func(c *rsChunk) *rsChunk {
+		for parent[c] != nil && parent[c] != c {
+			c = parent[c]
+		}
+		return c
+	}
+	for f := range t.ext {
+	next:
+		for x := range t.ext[f] {
+			e := &t.ext[f][x]
+			if e.flags != ftWoven {
+				continue
+			}
+			for _, d := range t.dirs {
+				if i := d.files[t.l.files[f].Path]; i != nil && i.Size() >= e.end {
+					continue next // its bytes, right or wrong, are here
+				}
+			}
+			v := ext{use: rsUse{int32(f), int32(x), 0}}
+			for i := range e.weave.src {
+				if c := t.chunks[e.weave.src[i].sum]; is[c] && !slices.Contains(v.cs, c) {
+					v.cs = append(v.cs, c)
+					if a, b := root(v.cs[0]), root(c); a != b {
+						parent[b] = a
+					}
+				}
+			}
+			if len(v.cs) > 0 {
+				exts = append(exts, v)
+			}
+		}
+	}
+	type group struct {
+		exts                 []ext
+		cs                   map[*rsChunk]bool
+		ranges, chunks, rest int64 // bytes: of the ranges, of the chunks, of chunks the ranges leave open
+	}
+	groups := map[*rsChunk]*group{}
+	var order []*group
+	for _, v := range exts {
+		g := groups[root(v.cs[0])]
+		if g == nil {
+			g = &group{cs: map[*rsChunk]bool{}}
+			groups[root(v.cs[0])] = g
+			order = append(order, g)
+		}
+		g.exts = append(g.exts, v)
+		g.ranges += t.ext[v.use.file][v.use.ext].n
+		for _, c := range v.cs {
+			g.cs[c] = true
+		}
+	}
+	var todo []rsUse
+	var again []*rsChunk
+	j := &rsJoin{}
+	for _, g := range order {
+		var open []*rsChunk
+		for c := range g.cs {
+			g.chunks += c.n
+		}
+		if g.ranges*10 >= g.chunks*7 {
+			continue
+		}
+		for c := range g.cs {
+			if !t.covered(c, j) {
+				g.rest += c.n
+				open = append(open, c)
+			}
+		}
+		switch {
+		case (g.ranges+g.rest)*10 < g.chunks*7:
+		case g.ranges*2 < g.chunks:
+			for _, c := range open {
+				// The chunk is not fetched if ranges have every byte of it that is wanted.
+				c.trust = !slices.ContainsFunc(c.uses, func(u rsUse) bool {
+					return !slices.ContainsFunc(g.exts, func(v ext) bool { return v.use.file == u.file && v.use.ext == u.ext })
+				})
+			}
+		default:
+			continue
+		}
+		for _, v := range g.exts {
+			todo = append(todo, v.use)
+		}
+		for c := range g.cs {
+			if !c.trust {
+				again = append(again, c)
+			}
+		}
+	}
+	if len(todo) == 0 {
+		return nil
+	}
+	errs := make([]error, len(todo))
+	parallelFor(len(todo), defaultTransferWorkers, 1, func(i int) {
+		u := todo[i]
+		e := &t.ext[u.file][u.ext]
+		p, err := t.out[u.file].weave(e)
+		if err == nil {
+			err = t.cfg.Source.render(t.ctx, t.r.root, t.l.files[u.file].Path, e.start(), p)
+		}
+		errs[i] = err
+	})
+	if err := errors.Join(errs...); err != nil {
+		if t.ctx.Err() != nil {
+			return err
+		}
+		for _, c := range lost { // a server that has no such names: the chunks do it
+			c.trust = false
+		}
+		return nil
+	}
+	for _, u := range todo {
+		e := &t.ext[u.file][u.ext]
+		t.ranged[u] = true
+		t.res.Ranges += e.n
+		t.written.Add(e.n)
+		for i := range e.weave.src {
+			c := t.chunks[e.weave.src[i].sum]
+			if c.trust {
+				x := &e.weave.src[i]
+				e.weave.runs(e.off, e.off+e.n, e.weave.ends[i]-x.n, x.n, func(_, _, k int64) { t.res.Unproven += k })
+				continue
+			}
+			for len(c.places) == 0 {
+				c.places = append(c.places, nil)
+			}
+			for g := range c.places {
+				c.places[g] = append(c.places[g], rsPlace{t.out[u.file].path, e, i, -1, -1})
+			}
+		}
+	}
+	for _, c := range again {
+		c.ranged = true
+	}
+	t.findAll(again)
+	return context.Cause(t.ctx)
+}
+
+// covered reports whether the wanted files and those of the host have all bytes of the chunk among them, by their maps.
+func (t *treeRestore) covered(c *rsChunk, j *rsJoin) bool {
+	j.reset(c.n)
+	mark := func(e *ftExt, src int) {
+		if src < 0 {
+			for i := e.off; i < e.off+e.n; i++ {
+				j.mask[i] = 1
+			}
+			return
+		}
+		w := e.weave
+		x := &w.src[src]
+		w.runs(e.off, e.off+e.n, w.ends[src]-x.n, x.n, func(_, from, k int64) {
+			for i := x.off + from; i < x.off+from+k; i++ {
+				j.mask[i] = 1
+			}
+		})
+	}
+	for _, u := range c.uses {
+		mark(&t.ext[u.file][u.ext], int(u.src))
+	}
+	for _, g := range c.places {
+		for i := range g {
+			mark(g[i].e, g[i].src)
+		}
+	}
+	return bytes.IndexByte(j.mask, 0) < 0
+}
+
+// rsOut is a file being written. One with woven extents is mapped: its chunks arrive in any order, each with many short runs.
+type rsOut struct {
+	path string
+	size int64
+	ext  []ftExt
+	once sync.Once
+	err  error
+	mem  []byte
+	heap bool // mem is no mapping: the file system has none
+}
+
+var rsMap = func(f *os.File, n int64) ([]byte, error) { // a variable for tests
+	return syscall.Mmap(int(f.Fd()), 0, int(n), syscall.PROT_READ|syscall.PROT_WRITE, syscall.MAP_SHARED)
+}
+
+// open creates the file with its inline content.
+func (o *rsOut) open() error {
+	o.once.Do(func() {
+		f, err := os.OpenFile(o.path, os.O_CREATE|os.O_EXCL|os.O_RDWR, 0o600)
+		if err != nil {
+			o.err = err
+			return
+		}
+		defer func() { o.err = errors.Join(o.err, f.Close()) }()
+		if o.err = f.Truncate(o.size); o.err != nil {
+			return
+		}
+		woven := false
+		for i := range o.ext {
+			e := &o.ext[i]
+			if e.flags == ftInline {
+				_, o.err = f.WriteAt(e.data, e.start())
+			} else if e.flags == ftWoven {
+				// Space first: a mapping has no way to say that there is none.
+				woven = true
+				if o.err = syscall.Fallocate(int(f.Fd()), 0, e.start(), e.n); errors.Is(o.err, syscall.EOPNOTSUPP) {
+					_, o.err = io.Copy(io.NewOffsetWriter(f, e.start()), io.LimitReader(zeroReader{}, e.n))
+				}
+			}
+			if o.err != nil {
+				return
+			}
+		}
+		if woven && o.size <= math.MaxInt {
+			if o.mem, err = rsMap(f, o.size); err != nil {
+				o.mem, o.heap = make([]byte, o.size), true
+			}
+		}
+	})
+	return o.err
+}
+
+// weave returns where the bytes of a woven extent go.
+func (o *rsOut) weave(e *ftExt) ([]byte, error) {
+	if err := o.open(); err != nil {
+		return nil, err
+	}
+	return o.mem[e.start():e.end], nil
+}
+
+// put writes what extent e takes from a chunk, its source src.
+func (o *rsOut) put(e *ftExt, src int, data []byte) (int64, error) {
+	if err := o.open(); err != nil {
+		return 0, err
+	}
+	if src < 0 {
+		f, err := os.OpenFile(o.path, os.O_WRONLY, 0)
+		if err != nil {
+			return 0, err
+		}
+		_, err = f.WriteAt(data[e.off:e.off+e.n], e.start())
+		return e.n, errors.Join(err, f.Close())
+	}
+	n, w, p := int64(0), e.weave, o.mem[e.start():e.end]
+	x := &w.src[src]
+	w.runs(e.off, e.off+e.n, w.ends[src]-x.n, x.n, func(to, from, k int64) {
+		copy(p[to:to+k], data[x.off+from:])
+		n += k
+	})
+	return n, nil
+}
+
+// drop takes back a file that was begun, as one turned out to be on the host.
+func (o *rsOut) drop() error {
+	begun := true
+	o.once.Do(func() { begun = false })
+	if !begun {
+		return nil
+	}
+	return errors.Join(o.close(), os.Remove(o.path))
+}
+
+func (o *rsOut) close() (err error) {
+	if o.mem == nil {
+		return nil
+	}
+	if o.heap {
+		f, err := os.OpenFile(o.path, os.O_WRONLY, 0)
+		if err != nil {
+			return err
+		}
+		for i := range o.ext {
+			if e := &o.ext[i]; e.flags == ftWoven && err == nil {
+				_, err = f.WriteAt(o.mem[e.start():e.end], e.start())
+			}
+		}
+		o.mem = nil
+		return errors.Join(err, f.Close())
+	}
+	err = syscall.Munmap(o.mem)
+	o.mem = nil
+	return err
+}
+
+// maybe reports whether file f may still turn out to be whole in some directory.
+func (t *treeRestore) maybe(f int32) bool {
+	return slices.ContainsFunc(t.dirs, func(d *rsDir) bool {
+		i := d.files[t.l.files[f].Path]
+		return i != nil && i.Size() == t.l.files[f].Size && atomic.LoadInt64(&d.credit[f]) >= 0
+	})
+}
+
+// done reports whether a use needs no more: its extent came as a range, and the chunk proved it or cannot be had.
+func (t *treeRestore) done(c *rsChunk, u rsUse) bool {
+	return (c.trust || c.ranged && c.from != nil) && t.ranged[rsUse{u.file, u.ext, 0}]
+}
+
+func (t *treeRestore) put(c *rsChunk, uses []rsUse, data []byte) error {
+	for _, u := range uses {
+		n, err := t.out[u.file].put(&t.ext[u.file][u.ext], int(u.src), data)
+		if t.written.Add(n); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+const rsHeldMax = 64 << 20
+
+// rsHeld is a fetched chunk for files that may turn out to be here.
+type rsHeld struct {
+	c    *rsChunk
+	uses []rsUse
+	data []byte
+}
+
+// fetch gets the chunks that are not here. They also settle whether files are whole whose chunks reach beyond them: those at
+// the ends of a tensor hold bytes of other tensors' files. What such files need of them is kept until that is known.
+func (t *treeRestore) fetch(lost []*rsChunk) (held []rsHeld, err error) {
+	want := make([]chunkSum, 0, len(lost))
+	cs := lost[:0:0]
+	for _, c := range lost {
+		if slices.ContainsFunc(c.uses, func(u rsUse) bool { return !t.done(c, u) }) {
+			cs, want = append(cs, c), append(want, c.chunkSum)
+		}
+	}
+	var mu sync.Mutex
+	size := 0
+	err = t.cfg.Source.fetch(t.ctx, want, func(i int, data []byte) error {
+		c := cs[i]
+		atomic.AddInt64(&t.res.Fetched, int64(len(data)))
+		t.creditAll(c, data)
+		var now, later []rsUse
+		for _, u := range c.uses {
+			if t.maybe(u.file) {
+				later = append(later, u)
+			} else {
+				now = append(now, u)
+			}
+		}
+		if len(later) > 0 {
+			mu.Lock()
+			if size += len(data); size <= rsHeldMax {
+				held = append(held, rsHeld{c, later, bytes.Clone(data)})
+				later = nil
+			}
+			mu.Unlock()
+		}
+		return t.put(c, append(now, later...), data)
+	})
+	return held, err
+}
+
+// write fills every file that was not found whole.
+func (t *treeRestore) write(whole []bool, held []rsHeld) error {
+	need := func(c *rsChunk, uses []rsUse) []rsUse {
+		return slices.DeleteFunc(slices.Clone(uses), func(u rsUse) bool { return whole[u.file] || t.done(c, u) })
+	}
+	for _, h := range held {
+		if err := t.put(h.c, need(h.c, h.uses), h.data); err != nil {
+			return err
+		}
+	}
+	ctx, cancel := context.WithCancelCause(t.ctx)
+	defer cancel(nil)
+	parallelForState(len(t.order), maintWorkers(), 1, func() *rsJoin { return &rsJoin{} }, func(*rsJoin) {}, func(j *rsJoin, i int) {
+		c := t.order[i]
+		if c.from == nil || ctx.Err() != nil {
+			return
+		}
+		uses := need(c, c.uses)
+		if len(uses) == 0 {
+			return
+		}
+		if !c.join(j, c.from) {
+			cancel(fmt.Errorf("%s changed while it was read", c.from[0].path))
+			return
+		}
+		if !c.local {
+			atomic.AddInt64(&t.res.Local, c.n)
+		}
+		if err := t.put(c, uses, j.b); err != nil {
+			cancel(err)
+		}
+	})
+	return context.Cause(ctx)
+}
+
+// copyFile makes to a copy of from: by reference where the file system can, else in the kernel.
+func (t *treeRestore) copyFile(from string, was fs.FileInfo, o *rsOut) error {
+	src, err := os.Open(from)
+	if err != nil {
+		return err
+	}
+	defer src.Close()
+	dst, err := os.OpenFile(o.path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	if err != nil {
+		return err
+	}
+	const ficlone = 0x40049409
+	if _, _, no := syscall.Syscall(syscall.SYS_IOCTL, dst.Fd(), ficlone, src.Fd()); no != 0 {
+		err = dst.Truncate(o.size)
+		for i := 0; i < len(o.ext) && err == nil; { // holes stay holes
+			at, end := o.ext[i].start(), o.ext[i].end
+			for i++; i < len(o.ext) && o.ext[i].start() == end; i++ {
+				end = o.ext[i].end
+			}
+			_, err1 := src.Seek(at, io.SeekStart)
+			_, err2 := dst.Seek(at, io.SeekStart)
+			if err = cmp.Or(err1, err2); err == nil {
+				_, err = io.CopyN(dst, src, end-at)
+			}
+		}
+	}
+	now, serr := src.Stat()
+	if err == nil && serr == nil && (now.Size() != was.Size() || !now.ModTime().Equal(was.ModTime())) {
+		serr = fmt.Errorf("%s changed while it was read", from)
+	}
+	return errors.Join(err, serr, dst.Close())
+}
+
+const rsStagePrefix = ".zeros3-restore-"
+
+// rsStages finds what interrupted restores of out left. A live one holds the lock of its directory.
+func rsStages(out string) (dirs []string, locks []*os.File, err error) {
+	parent, prefix := filepath.Dir(out), rsStagePrefix+filepath.Base(out)+"-"
+	in, err := os.ReadDir(parent)
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, e := range in {
+		n, ok := strings.CutPrefix(e.Name(), prefix)
+		if _, perr := strconv.ParseUint(n, 10, 64); !ok || perr != nil || !e.IsDir() {
+			continue
+		}
+		if f, err := rsLock(filepath.Join(parent, e.Name())); err == nil {
+			dirs, locks = append(dirs, f.Name()), append(locks, f)
+		}
+	}
+	return dirs, locks, nil
+}
+
+func rsLock(dir string) (*os.File, error) {
+	f, err := os.Open(dir)
+	if err == nil {
+		if err = syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+			f.Close()
+		}
+	}
+	return f, err
+}
+
+var errRestoreExtra = errors.New("restore: the directory has files that the generation lacks")
+
+// restoreTree makes cfg.Out the directory that the generation describes.
+func restoreTree(ctx context.Context, cfg treeRestoreConfig) (res TreeRestoreResult, err error) {
+	out, err := filepath.Abs(cfg.Out)
+	if err != nil {
+		return res, err
+	}
+	old, err := os.Lstat(out)
+	switch {
+	case err == nil && !cfg.Update:
+		return res, ftErr("restore", out, fs.ErrExist)
+	case err == nil && !old.IsDir():
+		return res, ftErr("restore", out, syscall.ENOTDIR)
+	case err != nil && !errors.Is(err, fs.ErrNotExist):
+		return res, err
+	}
+	t := &treeRestore{cfg: &cfg, chunks: map[[32]byte]*rsChunk{}, ranged: map[rsUse]bool{}}
+	t.ctx, t.stop = context.WithCancelCause(ctx)
+	defer t.stop(nil)
+	t0 := time.Now()
+	lap := func() int64 { d := time.Since(t0); t0 = time.Now(); return d.Milliseconds() }
+	if t.r, err = cfg.Source.load(cfg.Tree, cfg.Gen, true); err != nil {
+		return res, err
+	}
+	left, locks, err := rsStages(out)
+	if err != nil {
+		return res, err
+	}
+	defer func() {
+		for _, f := range locks {
+			f.Close()
+		}
+	}()
+	if t.stage, err = os.MkdirTemp(filepath.Dir(out), rsStagePrefix+filepath.Base(out)+"-"); err != nil {
+		return res, err
+	}
+	lock, err := rsLock(t.stage)
+	if err != nil {
+		return res, errors.Join(err, os.Remove(t.stage))
+	}
+	defer lock.Close()
+	defer func() {
+		for _, o := range t.out {
+			err = errors.Join(err, o.close())
+		}
+		if err != nil && t.res.Fetched+t.res.Ranges < 256<<10 { // what cost nothing helps nobody
+			ftRemoveStage(t.stage)
+		}
+	}()
+	if t.l, err = t.r.layOut("", t.stage, cfg.Owners, false, cfg.Files); err != nil {
+		return res, err
+	}
+	if old != nil && !cfg.Delete {
+		if err := t.extra(out); err != nil {
+			return res, err
+		}
+	}
+	odd := false
+	for f := range t.l.files {
+		i := &t.l.files[f]
+		ext, err := t.r.st.view.extents(i.Ino, 0, i.Size)
+		if err != nil {
+			return res, err
+		}
+		t.ext = append(t.ext, ext)
+		t.out = append(t.out, &rsOut{path: filepath.Join(t.stage, i.Path), size: i.Size, ext: ext})
+		use := func(sum [32]byte, n int64, x, src int) {
+			c := t.chunks[sum]
+			if c == nil {
+				c = &rsChunk{chunkSum: chunkSum{sum, n}}
+				t.chunks[sum] = c
+				t.order = append(t.order, c)
+			}
+			c.uses = append(c.uses, rsUse{int32(f), int32(x), int32(src)})
+			odd = odd || c.n != n
+		}
+		for x := range ext {
+			if e := &ext[x]; e.flags == ftWoven {
+				for k := range e.weave.src {
+					use(e.weave.src[k].sum, e.weave.src[k].clen, x, k)
+				}
+			} else if e.flags != ftInline {
+				use(e.sum, e.clen, x, -1)
+			}
+		}
+	}
+	if odd {
+		return res, fmt.Errorf("%w: a chunk of two lengths", errFileTreeNode)
+	}
+	t.res.Millis.Index = lap()
+
+	for _, d := range left {
+		if err := t.addDir(TreeHave{Dir: d}, true); err != nil {
+			return res, err
+		}
+	}
+	replaced := -1 // the directory that will be, as one of t.dirs
+	if old != nil {
+		replaced = len(t.dirs)
+		if err := t.addDir(TreeHave{Dir: out}, true); err != nil {
+			return res, err
+		}
+	}
+	for _, h := range cfg.Have {
+		same := func(x *rsDir) bool { return x.dir == h.Dir }
+		if h.Dir, err = filepath.Abs(h.Dir); err != nil {
+			return res, err
+		}
+		if slices.ContainsFunc(t.dirs, same) && h.Tree == "" {
+			continue
+		}
+		if err := t.addDir(h, false); err != nil {
+			return res, err
+		}
+	}
+	t.findAll(t.order)
+	t.scan(t.lost())
+	if err := context.Cause(t.ctx); err != nil {
+		return res, err
+	}
+	t.res.Millis.Host = lap()
+	if err := t.ranges(t.lost()); err != nil {
+		return res, err
+	}
+	held, err := t.fetch(t.lost())
+	if err != nil {
+		return res, err
+	}
+	t.res.Millis.Fetch = lap()
+
+	// Files found whole: linked, or copied. An inode may go on if all its names are in directories that go away, and as
+	// one file: names it had in common may be files of their own now.
+	names, inUse := map[uint64]uint64{}, map[uint64]bool{}
+	node := func(i fs.FileInfo) *syscall.Stat_t { st, _ := i.Sys().(*syscall.Stat_t); return st }
+	for k, d := range t.dirs {
+		for _, i := range d.files {
+			if st := node(i); d.link && st != nil {
+				names[st.Ino]++
+				inUse[st.Ino] = inUse[st.Ino] || k == replaced
+			}
+		}
+	}
+	whole, shared := make([]bool, len(t.l.files)), make([]bool, len(t.l.files))
+	errs := make([]error, len(whole))
+	from := make([]int, len(whole)) // a directory with the file, less one
+	parallelFor(len(whole), maintWorkers(), 1, func(f int) {
+		for k := range t.dirs {
+			if t.same(f, k) {
+				from[f] = k + 1
+				errs[f] = t.out[f].drop()
+				return
+			}
+		}
+	})
+	if err := errors.Join(errs...); err != nil {
+		return res, err
+	}
+	taken := map[uint64]bool{}
+	link := make([]bool, len(whole))
+	for f, k := range from {
+		if k > 0 && t.dirs[k-1].link {
+			if st := node(t.dirs[k-1].files[t.l.files[f].Path]); st != nil && uint64(st.Nlink) == names[st.Ino] && !taken[st.Ino] {
+				taken[st.Ino], link[f], shared[f] = true, true, inUse[st.Ino]
+			}
+		}
+	}
+	parallelFor(len(whole), maintWorkers(), 1, func(f int) {
+		if from[f] == 0 {
+			return
+		}
+		d, i := t.dirs[from[f]-1], &t.l.files[f]
+		if p := filepath.Join(d.dir, i.Path); !link[f] || os.Link(p, t.out[f].path) != nil {
+			shared[f] = false
+			if errs[f] = t.copyFile(p, d.files[i.Path], t.out[f]); errs[f] != nil {
+				return
+			}
+			t.written.Add(i.Size)
+		}
+		whole[f] = true
+		atomic.AddInt64(&t.res.Unchanged, 1)
+		atomic.AddInt64(&t.res.UnchangedBytes, i.Size)
+	})
+	if err := errors.Join(errs...); err != nil {
+		return res, err
+	}
+	if err := t.write(whole, held); err != nil {
+		return res, err
+	}
+	parallelFor(len(whole), maintWorkers(), 1, func(f int) {
+		if !whole[f] {
+			errs[f] = errors.Join(t.out[f].open(), t.out[f].close())
+		}
+		if errs[f] == nil && !shared[f] {
+			errs[f] = t.l.settle(&t.l.files[f])
+		}
+	})
+	if err := errors.Join(errs...); err != nil {
+		return res, err
+	}
+	if cfg.Check != nil {
+		if err := cfg.Check(t.stage); err != nil {
+			return res, err
+		}
+	}
+	syscall.Setxattr(t.stage, rsOrigin, []byte(volKeyOf(t.r.root.Tree, t.r.root.Gen)), 0)
+	if err := t.l.finish(shared); err != nil {
+		return res, err
+	}
+	if err := ctx.Err(); err != nil {
+		return res, err
+	}
+	fireTestHook(hookRestoreReady)
+	gone := ""
+	if old == nil {
+		err = os.Rename(t.stage, out)
+	} else {
+		gone, err = exchangeDirs(t.stage, out)
+	}
+	if err != nil {
+		return res, err
+	}
+	fireTestHook(hookRestorePublished)
+	// Shared files take their attributes now: before, the directory that was replaced had them too.
+	for f := range shared {
+		if shared[f] {
+			p := filepath.Join(out, t.l.files[f].Path)
+			if err = errors.Join(err, t.l.attrs(out, &t.l.files[f])); t.l.files[f].Mode&0o400 != 0 {
+				err = errors.Join(err, syncDir(p))
+			}
+		}
+	}
+	err = errors.Join(err, syncDir(filepath.Dir(out)))
+	if gone != "" {
+		err = errors.Join(err, ftRemoveStage(gone))
+	}
+	for _, d := range left {
+		err = errors.Join(err, ftRemoveStage(d))
+	}
+	t.res.Millis.Write = lap()
+	t.res.Tree, t.res.Generation, t.res.Commitment = t.r.root.Tree, t.r.root.Gen, hex.EncodeToString(t.r.root.commit[:])
+	t.res.FileTreeExportResult = t.l.res
+	t.res.Written = t.written.Load()
+	t.res.Wire, t.res.Index = cfg.Source.counts()
+	t.res.Resumed = len(left) > 0
+	return t.res, err
+}
+
+const (
+	hookRestoreReady     = "restore-ready"
+	hookRestorePublished = "restore-published"
+)
+
+// extra refuses to replace a directory that has more than the generation.
+func (t *treeRestore) extra(out string) error {
+	want := map[string]bool{}
+	for _, l := range [][]FileTreeInfo{t.l.files, t.l.dirs, t.l.again} {
+		for i := range l {
+			want[l[i].Path] = true
+		}
+	}
+	var more []string
+	n := 0
+	err := filepath.WalkDir(out, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(out, p)
+		if err != nil || rel == "." || want[rel] {
+			return err
+		}
+		if _, err := os.Lstat(filepath.Join(t.stage, rel)); err == nil {
+			return nil // a symbolic link
+		}
+		if n++; len(more) < 5 {
+			more = append(more, rel)
+		}
+		if d.IsDir() {
+			return filepath.SkipDir
+		}
+		return nil
+	})
+	if err == nil && n > 0 {
+		err = fmt.Errorf("%w: %d, as %s", errRestoreExtra, n, strings.Join(more, ", "))
+	}
+	return err
+}
+
+// exchangeDirs puts a in b's place at once and returns where b then is. A file system that cannot exchange has a moment
+// without either.
+func exchangeDirs(a, b string) (string, error) {
+	nr := map[string]uintptr{"amd64": 316, "arm64": 276, "riscv64": 276, "loong64": 276}[runtime.GOARCH]
+	if nr != 0 {
+		p, err := syscall.BytePtrFromString(a)
+		q, err2 := syscall.BytePtrFromString(b)
+		if err := cmp.Or(err, err2); err != nil {
+			return "", err
+		}
+		const cwd = ^uintptr(99)                                                                                     // AT_FDCWD
+		_, _, no := syscall.Syscall6(nr, cwd, reflect.ValueOf(p).Pointer(), cwd, reflect.ValueOf(q).Pointer(), 2, 0) // RENAME_EXCHANGE
+		runtime.KeepAlive(p)
+		runtime.KeepAlive(q)
+		switch no {
+		case 0:
+			return a, nil
+		case syscall.ENOSYS, syscall.EINVAL:
+		default:
+			return "", &os.LinkError{Op: "exchange", Old: a, New: b, Err: no}
+		}
+	}
+	gone := a + ".old"
+	if err := os.Rename(b, gone); err != nil {
+		return "", err
+	}
+	if err := os.Rename(a, b); err != nil {
+		return "", errors.Join(err, os.Rename(gone, b))
+	}
+	return gone, nil
+}
+
+// =============================================================================
 // 16zj. Captures: the roots of one application at one instant (`zeros3 capture`, DF179)
 //
 // An application keeps its state in several places: a database on a volume, documents under a bucket's prefix, a
@@ -218175,6 +220675,8 @@ func main() {
 		runTransfer(args)
 	case "gocache":
 		runGocache(args)
+	case "stream":
+		runStream(args)
 	case "capture":
 		runCapture(args)
 	default:

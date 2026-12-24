@@ -1,0 +1,109 @@
+Host: 4 vCPU, 15 GiB, ext4, warm page cache. Pin = 6aa24f04 (engine f08b0fa8). Columns: received MB (relay's count) | wall s | CPU s of the source server, of everything on the host | MB written on the host.
+Every restored directory compared with its source, file by file. "pin": `transfer` into a store served on the host, then offline `checkpoint restore`; its starts and stops are not in the times.
+"to X" keeps the pin's store and the new engine's directory from the row before. Bounds: code/HOLDOUT.md.
+
+A. First engine e71387c4
+conv, 1000 Mbit/s, 3 rounds, medians
+  cold             new    102.6 |   0.89 |  0.17  0.30 |   102.5  bytes_fetched=102.5
+  cold             pin    102.6 |   1.07 |  0.16  0.87 |   205.2
+  to mp6           pin      1.5 |   0.22 |  0.01  0.36 |   147.3
+  to mp6           new      1.6 |   0.35 |  0.00  0.72 |   145.7  bytes_from_host=102.5 bytes_fetched=1.3
+  to dcp3          new      3.0 |   0.41 |  0.01  0.85 |   103.2  bytes_from_host=102.1 bytes_fetched=2.6
+  to dcp3          pin      1.1 |   0.22 |  0.01  0.33 |   104.3
+  to dcp4x2        pin      2.3 |   0.28 |  0.01  0.42 |   106.4
+  to dcp4x2        new      4.1 |   0.41 |  0.01  0.88 |   104.1  bytes_from_host=100.8 bytes_fetched=3.8
+  nothing changed  new      3.0 |   0.21 |  0.01  0.54 |     0.0  bytes_unchanged=104.0 bytes_fetched=2.8
+  one rank lost    new     20.7 |   0.45 |  0.10  0.75 |    24.4  (rank of 24.4) bytes_unchanged=121.3 bytes_from_host=8.3 bytes_fetched=12.8 bytes_as_ranges=7.6
+  one host's rank  new     28.6 |   0.27 |  0.09  0.10 |    24.4  bytes_fetched=20.7 bytes_as_ranges=7.6 unproven_bytes=7.6
+  after a cut      new     33.1 |   0.62 |  0.06  0.89 |   145.7  (cut after 73.6 of 102.5) bytes_unchanged=24.4 bytes_from_host=64.5 bytes_fetched=33.0
+qwen, 1000 Mbit/s, 1 round
+  cold             new    511.4 |   4.31 |  1.15  1.29 |   510.9  bytes_fetched=510.9
+  cold             pin    511.4 |   4.92 |  1.18  3.77 |  1022.6
+  to mp6           pin      0.8 |   0.50 |  0.01  0.87 |   511.9
+  to mp6           new      1.1 |   1.13 |  0.01  2.72 |   511.1  bytes_from_host=510.9 bytes_fetched=0.3
+  to dcp3          pin      0.9 |   0.56 |  0.00  0.96 |   512.2
+  to dcp3          new      5.4 |   1.24 |  0.02  2.95 |   511.3  bytes_from_host=506.9 bytes_fetched=4.5
+  to dcp4x2        pin      1.7 |   0.60 |  0.01  1.11 |   513.8
+  to dcp4x2        new      6.1 |   1.39 |  0.03  3.16 |   512.1  bytes_from_host=506.9 bytes_fetched=5.3
+  nothing changed  new      5.5 |   0.50 |  0.02  1.50 |     0.0  bytes_unchanged=512.1 bytes_fetched=5.0
+  one rank lost    new     93.5 |   1.32 |  0.27  1.78 |    85.4  (rank of 85.2) bytes_unchanged=425.9 bytes_fetched=79.2 bytes_as_ranges=13.8
+  one host's rank  new     90.3 |   0.81 |  0.26  0.28 |    85.3  bytes_fetched=76.0 bytes_as_ranges=13.8 unproven_bytes=13.8
+  after a cut      new    260.9 |   2.96 |  0.39  2.79 |   340.6  (cut after 256.1 of 511) bytes_unchanged=170.5 bytes_from_host=111.6 bytes_fetched=260.2
+qwen, no limit, 5 rounds
+  cold             pin    511.9 |   1.99 |  1.26  3.80 |  1023.3
+  cold             new    511.9 |   0.99 |  1.10  0.94 |   511.1
+neox, 1000 Mbit/s, 1 round (tuned: 56.7 MB differ)
+  cold             new    651.2 |   5.69 |  1.53  1.66 |   650.5
+  cold             pin    651.2 |   5.98 |  1.54  5.13 |  1302.1
+  next step        new    651.5 |   6.23 |  1.64  3.46 |   650.5  bytes_fetched=650.6
+  next step        pin    651.2 |   5.83 |  1.74  5.32 |  1302.1
+  frozen trunk     new     59.0 |   1.76 |  0.14  3.54 |   650.5  bytes_from_host=592.8 bytes_fetched=58.3
+  frozen trunk     pin      1.5 |   0.63 |  0.01  1.19 |   652.1  (its store has both steps)
+
+B. Final engine 9a333359. Second set: qwen8, neox7. qwen again, seen before.
+qwen8, 1000 Mbit/s, 3 rounds, medians
+  cold             new    238.9 |   2.04 |  0.36  0.65 |   238.6
+  cold             pin    238.9 |   2.30 |  0.39  1.94 |   477.6
+  to mp3           new      0.5 |   0.34 |  0.00  0.50 |   238.7  bytes_from_host=238.6 bytes_fetched=0.1
+  to mp3           pin      0.4 |   0.28 |  0.00  0.46 |   239.0
+  to dcp6          pin      1.3 |   0.34 |  0.00  0.53 |   240.8
+  to dcp6          new      4.7 |   0.45 |  0.01  0.69 |   239.5  bytes_from_host=235.4 bytes_fetched=4.1
+  to dcp2x3        pin      1.2 |   0.36 |  0.00  0.57 |   240.7
+  to dcp2x3        new      4.7 |   0.58 |  0.02  1.08 |   239.5  bytes_from_host=235.4 bytes_fetched=4.2
+  nothing changed  new      3.4 |   0.21 |  0.01  0.53 |     0.0  bytes_unchanged=239.5 bytes_fetched=3.2
+  one rank lost    new     87.2 |   1.02 |  0.22  0.81 |    79.9  (rank of 79.6) bytes_unchanged=159.1 bytes_fetched=59.4 bytes_as_ranges=27.5
+  one host's rank  new     84.3 |   0.76 |  0.19  0.24 |    79.6  bytes_fetched=56.5 bytes_as_ranges=27.5 unproven_bytes=27.5
+  after a cut      new      3.7 |   0.34 |  0.01  0.79 |    79.5  (three ranks: the cut came at the very end, no test of a half)
+qwen8, no limit, 5 rounds: cold new 0.49 s, 0.54 0.45 CPU s; pin 0.91 s, 0.59 1.76 CPU s
+neox7, 1000 Mbit/s, 3 rounds, medians
+  cold             new    282.2 |   2.41 |  0.73  0.79 |   281.9
+  cold             pin    282.2 |   2.62 |  0.65  2.21 |   564.3
+  next step        pin    282.2 |   2.59 |  0.69  2.23 |   564.2
+  next step        new    282.3 |   2.59 |  0.66  1.13 |   281.9
+  frozen trunk     new     13.4 |   0.49 |  0.03  0.85 |   281.9  bytes_from_host=268.9 bytes_fetched=13.1
+  frozen trunk     pin      0.6 |   0.28 |  0.00  0.46 |   282.4
+qwen, 1000 Mbit/s, 2 rounds
+  cold             new    511.4 |   4.43 |  1.30  1.46 |   510.9
+  cold             pin    511.4 |   5.02 |  1.29  4.15 |  1022.6
+  to mp6           new      1.1 |   0.80 |  0.01  1.15 |   511.1
+  to mp6           pin      0.8 |   0.55 |  0.00  0.93 |   511.9
+  to dcp3          new      5.4 |   0.83 |  0.03  1.28 |   511.3
+  to dcp3          pin      0.9 |   0.61 |  0.00  1.08 |   512.2
+  to dcp4x2        new      6.1 |   0.87 |  0.02  1.44 |   512.1
+  to dcp4x2        pin      1.7 |   0.62 |  0.00  1.01 |   513.8
+  nothing changed  new      5.5 |   0.32 |  0.02  0.91 |     0.0
+
+C. Consumers, final engine, one run each: code/dcp_job.py, real processes, stored in dcp3, no limit; loopback bytes include gloo's
+conv  s3torch  4    load   0.70 s  loopback    276.7 MB  shards 128.3 MB  wrong 0
+conv  fsspec   4    load   1.14 s  loopback    227.2 MB  shards 128.3 MB  wrong 0
+conv  boxes    4    load   0.48 s  loopback    129.5 MB  shards 128.3 MB  wrong 0
+conv  s3torch  2x2  load   0.77 s  loopback    346.1 MB  shards 111.1 MB  wrong 0
+conv  fsspec   2x2  load   1.16 s  loopback    258.7 MB  shards 111.1 MB  wrong 0
+conv  boxes    2x2  load   0.41 s  loopback    112.2 MB  shards 111.1 MB  wrong 0
+qwen  s3torch  4    load   1.50 s  loopback   1324.8 MB  shards 511.0 MB  wrong 0
+qwen  fsspec   4    load   1.26 s  loopback   1026.4 MB  shards 511.0 MB  wrong 0
+qwen  boxes    4    load   0.82 s  loopback    512.1 MB  shards 511.0 MB  wrong 0
+qwen  s3torch  2x2  load   1.38 s  loopback   1413.5 MB  shards 510.9 MB  wrong 0
+qwen  fsspec   2x2  load   1.33 s  loopback   1081.0 MB  shards 510.9 MB  wrong 0
+qwen  boxes    2x2  load   0.76 s  loopback    512.1 MB  shards 510.9 MB  wrong 0
+Run:ai streamer 0.18.1 on hf4 under S3 names: conv 320 tensors, qwen 98, none differ. From a plain bucket: pin "File access error" (403), new 320 tensors, none differ.
+
+D. Storage: the pin's `compose` of a generation's files into objects (code/storage.sh); under names nothing is stored
+conv mp6: 62169 KB of 145727, 941 ms; dcp3: 54439 of 103227, 717 ms; dcp4x2: 65097 of 104067, 892 ms
+qwen mp6: 105623 KB of 511111, 1967 ms; dcp3: 94556 of 511344, 1774 ms; dcp4x2: 113844 of 512114, 1967 ms
+
+E. First region, memory, space
+Engine blob 9a333359, qwen (511 MB), loopback without a limit; whole processes, start included
+box of 16 rows x 64 columns out of 8 ranks (dcp4x2), request 1 after the server's start
+   rc=0 0.101 s, CPU 0.01 s, peak RSS 14 MiB (mapped output included)
+box of 16 rows x 64 columns out of 8 ranks (dcp4x2), request 2 after the server's start
+   rc=0 0.010 s, CPU 0.01 s, peak RSS 14 MiB (mapped output included)
+box of 16 rows x 64 columns out of 8 ranks (dcp4x2), request 3 after the server's start
+   rc=0 0.007 s, CPU 0.01 s, peak RSS 14 MiB (mapped output included)
+cold restore of mp6
+   rc=0 0.739 s, CPU 0.90 s, peak RSS 120 MiB (mapped output included)
+to dcp4x2, -update -delete (peak space beside the directory: 489 MiB)
+   rc=0 0.857 s, CPU 1.31 s, peak RSS 146 MiB (mapped output included)
+one of 8 ranks (64 MB) lost, -update (peak space beyond the directory without it: 61 MiB)
+   rc=0 0.445 s, CPU 1.01 s, peak RSS 82 MiB (mapped output included)
+server peak VmHWM:	  118876 kB

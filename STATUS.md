@@ -38,6 +38,8 @@ deployment shape, and persistent-format versions. For usage, start with
   archives and restores them as a unit. The state is that of a crash; it is not application-consistent by itself.
 - **Ordered streams:** `zeros3 stream` (DF177) appends lines to segments, indexes them by event time and series, and reads
   selections or all of it in order, with pins and retention. Ordinary objects, one writer at a time; not a broker or a time-series database.
+- **Checkpoints and file trees on a server:** files of a generation under read-only S3 names, boxes of tensors as Safetensors, and restores
+  that prove and keep what a host already has (`zeros3 checkpoint ... -endpoint`, DF178).
 - **Experimental, default off:** optional structured representations
   (`zeros3 serve -representations shadow|prefer`) for tar, SQLite, CAR,
   Merkle snapshots, Git, Gzip/Zstd Safetensors/GGUF models, supported RocksDB/Pebble SST and Parquet pages, DEX and CLR assemblies. The ordinary CDC object stays authoritative; see

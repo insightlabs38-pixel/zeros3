@@ -98,9 +98,10 @@ ents = [
  ("Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)", "// 16zd. Composed objects"),
  ("Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)", "// 16ze. Views of scientific datasets"),
  ("Build caches as generations of a file tree (`zeros3 gocache`, DF175)", "// 16zf. Build caches"),
- ("Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)", "// 16zj. Captures"),
  ("Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)", "// 16zg. Disk image histories"),
- ("Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)", "// 16zg. Ordered streams"),
+ ("Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)", "// 16zh. Ordered streams"),
+ ("Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)", "// 16zi. Generations read from afar"),
+ ("Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)", "// 16zj. Captures"),
  ("CLI dispatch, HTTP server/startup, and main", "// 17. Lifecycle / main"),
  ("Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)", "// 18. Declared sources"),
 ]

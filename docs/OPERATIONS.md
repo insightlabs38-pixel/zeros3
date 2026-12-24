@@ -1559,6 +1559,43 @@ zeros3 checkpoint restore -store ./data -gen 1 -out ./step-1000 TREE
 - Generations are listed, deleted, bundled and archived with `zeros3 tree` and `zeros3 archive`, and moved between servers with `zeros3 transfer`. A
   `tree bundle-export -base GEN` of a new layout holds little more than its headers.
 
+### Checkpoints on a running server
+
+`status`, `tensors`, `cat`, `extract` and `restore` also take `-endpoint URL` instead of `-store`. What a job reads there is one of two
+things, and they are not mixed:
+
+- **The files themselves**, under S3 names: `s3://tree-TREE-GEN/PATH`, or `s3://tree-TREE/PATH` for the head. Readers that know
+  S3 need nothing else, such as PyTorch's `S3StorageReader` and `FsspecReader`, or the Run:ai model streamer. Any file tree can be read so. Name the
+  generation in a job: the head may move between two requests. The names are read-only and not in the list of buckets.
+- **Tensors by coordinates**, a new Safetensors file made for the request out of any layout. A rank gets its part and nothing else:
+
+```sh
+zeros3 checkpoint cat -endpoint "$URL" -slice :,512:1024 TREE model.layers.0.mlp.down_proj.weight > part.bin
+zeros3 checkpoint extract -endpoint "$URL" -boxes rank3.json -out rank3.safetensors TREE
+```
+
+`restore` reads and writes only what differs, if it knows where to look:
+
+```sh
+zeros3 checkpoint restore -endpoint "$URL" -gen 7 -update -out ./ckpt TREE          # ./ckpt becomes generation 7
+zeros3 checkpoint restore -endpoint "$URL" -have ./old -out ./new TREE              # ./old stays as it is
+zeros3 checkpoint restore -endpoint "$URL" -have ./run1=TREE1@9 -out ./new TREE     # say what ./run1 is, if it was not made by restore
+zeros3 checkpoint restore -endpoint "$URL" -files '^rank_0[0-3]' -out ./mine TREE   # one host's files
+```
+
+- Every byte taken from the host has been compared with a digest of the generation's map. A rank that is missing or damaged is replaced, the others
+  stay; a layout with other ranks is put together from the ranks that are there.
+- `-update` publishes the directory at once and needs space only for files that change. Those that do not are
+  hard links until the old directory is gone. Files the generation lacks make it refuse, unless `-delete` is given. Nothing else should
+  write to the directory meanwhile. Without `-update` the output must not exist.
+- An interrupted restore leaves `.zeros3-restore-NAME-NUMBER` beside the output. The next one for the same output uses and removes it; it may be deleted.
+- A restored directory has the attribute `user.zeros3.generation`, which tells the next restore where to look. It is a hint; without it, name the
+  generation with `-have DIR=TREE@GEN`, or only equal files and equal chunks are found.
+- With `-files`, parts of interleaved matrices may come as ranges of the files, since whole chunks would be many times larger. No digest
+  covers those (`unproven_bytes`); they are as good as any download from this server. A complete restore has none.
+- Chunks are fetched whole, so some 100 KB per tensor come along at the ends of tensors, even if nothing changed.
+- `-have`, `-update` and `-files` work with `-store` too.
+
 ## Composing objects and moving generations online
 
 `zeros3 compose` makes one object out of parts of what a running server holds, without downloading them:

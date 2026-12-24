@@ -63,8 +63,7 @@ Response JSON currently has this shape:
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
   "compose": 2, "root_transfer": ["volume", "tree", "snapshot"], "capture": 1,
-  "compose": 2, "root_transfer": ["volume", "tree"],
-  "ranges": 1,
+  "ranges": 1, "tree_objects": true,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
 }
@@ -1147,6 +1146,7 @@ The client chooses both UUIDs; an operation that was done answers with its captu
 `members` they are those of its last capture. The answer is the record, which is also the file `capture.json` of the series' generation:
 each member with `id`, `generation`, `commitment` (of a snapshot the SHA-256 of its descriptor), `made`, and `expected` if it has a list. `GET ?series=UUID[&generation=N][&check=1]`
 returns a record, with `check` and `missing` members; `GET` alone the last of each series; `POST ?series=UUID&prune=N` removes all but N.
+
 ## Many ranges of an object
 
 Discovery announces `"ranges": 1`.
@@ -1182,6 +1182,30 @@ Integers are unsigned varints unless noted, signed ones zigzag varints, times mi
 FNV-1a, then `h ^= h>>32; h *= 0xd6e8feb86659fd93; h ^= h>>32`) are mapped to `[0, size << low)` by the high half of the product and sorted; of each
 difference the quotient is written in ones and a zero, then the low bits. A segment's catalog row has the last link; a block may hold less than
 its entry says, never more.
+
+## Reading a generation of a file tree
+
+Discovery announces `"tree_objects": true`.
+
+**Files.** To `ListObjectsV2`, `HeadBucket`, `GetBucketLocation`, `HeadObject` and `GetObject` a generation is a bucket named
+`tree-UUID-GENERATION`, and `tree-UUID` is the head. Keys are the paths of regular files; directories and symbolic links have none. ETags
+name the file in its generation and are no digest of its bytes. Every other operation is refused with `AccessDenied`. A real bucket
+of that name goes first, and a name without a generation is `NoSuchBucket`.
+
+**Tensors.** `GET /_zeros3/v1/checkpoint?tree=UUID[&generation=N][&tensors=1]` returns the generation, whether the group is complete, and with
+`tensors=1` a list of `name`, `dir`, `format`, `dtype`, `shape` and `parts`. `shape` is absent if the files do not say how the parts fit.
+`POST` to the same path selects:
+
+```json
+{"tensors": [{"name": "h.0.weight", "from": [0, 512], "to": [4096, 1024], "as": "part"}, {"name": "h.0.bias"}]}
+```
+
+or `{"match": "^h\\.0\\.", "format": "safetensors"}` for whole tensors by `DIR/NAME`. `dir` and `format` in a box choose among tensors of one name.
+The answer is a Safetensors file with a `Content-Length`; a connection that ends short of it means an error. `X-Zeros3-Generation`
+says which generation it was made from. It is derived from what the files declare, and is no file of the generation. A tensor that does not
+exist or is not one, a box outside its shape and a name used twice are refused with 400.
+
+**Restores** use `/_zeros3/v1/root` with `hold`, the bulk transport for map nodes and chunks, and ranges of the files above.
 
 ## Reachability endpoint
 
