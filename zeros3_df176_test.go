@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"syscall"
 	"testing"
@@ -460,8 +461,15 @@ func TestDF176QemuImages(t *testing.T) {
 			vol, file string
 		}
 		var os2 []orig
-		for _, c := range []ImageCaptured{res.States[0], res.States[4]} {
-			os2 = append(os2, orig{c.Note.Original.Volume, c.Note.File})
+		for _, x := range res.Originals {
+			os2 = append(os2, orig{x.Volume, x.Note.File})
+		}
+		if len(os2) != 2 || os2[0].file != "base.qcow2" || os2[1].file != "over.qcow2" || res.Originals[0].Cloned < 50<<10 {
+			t.Fatalf("originals %+v", res.Originals)
+		}
+		if again, err := imgCapture(to, over, ImageCapture{Volume: res.Volume, Chain: true, Original: true}); err != nil || len(again.Originals) != 2 ||
+			!again.Originals[0].Present || again.Originals[1].Volume != os2[1].vol {
+			t.Fatalf("originals again: %+v, %v", again, err)
 		}
 		for _, f := range []string{"v2.qcow2", "zstd.qcow2"} {
 			r2, err := imgCapture(to, filepath.Join(dir, f), ImageCapture{Original: true, Verify: true})
@@ -469,11 +477,8 @@ func TestDF176QemuImages(t *testing.T) {
 			if df176Sum(df176Read(t, s, r2.Volume, r2.States[0].Generation)) != want[strings.TrimSuffix(f, ".qcow2")+":"] {
 				t.Errorf("%s differs from what qemu read", f)
 			}
-			os2 = append(os2, orig{r2.States[0].Note.Original.Volume, f})
+			os2 = append(os2, orig{r2.Originals[0].Volume, f})
 			mustOK(t, s.VolumeDelete(r2.Volume))
-		}
-		if res.States[0].Note.Original.Volume != res.States[2].Note.Original.Volume {
-			t.Error("one file was kept twice")
 		}
 		mustOK(t, s.VolumeDelete(res.Volume))
 		if _, ok := to.(imgLocal); ok {
@@ -1078,4 +1083,139 @@ func FuzzDF176Image(f *testing.F) {
 		file.packedClusters()
 		file.metadata()
 	})
+}
+
+// TestDF176Clone clones random ranges between generations, through the writer and through a session that other edits use
+// at the same time, against byte models.
+func TestDF176Clone(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	rng := rand.New(rand.NewPCG(176, 2))
+	const bs, blocks = 4096, 700
+	src := df176Cluster(6, blocks*bs-1000, 9)
+	r, err := s.VolumeImport(bytes.NewReader(src), int64(len(src)), VolumeGeometry{})
+	mustOK(t, err)
+	w, err := s.VolumeOpenWriter(r.Volume, 0)
+	mustOK(t, err)
+	mustOK(t, w.Discard(20*bs, 30*bs))
+	mustOK(t, w.WriteZeroes(100*bs, 9*bs))
+	_, err = w.Commit()
+	mustOK(t, err)
+	w.Close()
+	clear(src[20*bs : 50*bs])
+	clear(src[100*bs : 109*bs])
+	rd, err := s.VolumeOpenReader(r.Volume, 0)
+	mustOK(t, err)
+	defer rd.Close()
+
+	d, err := s.VolumeCreate(int64(len(src)), VolumeGeometry{})
+	mustOK(t, err)
+	model := make([]byte, len(src))
+	pick := func() (out []VolumeClone) {
+		for range 1 + rng.IntN(9) {
+			n := 1 + rng.IntN(90)
+			from, to := rng.IntN(blocks-n), rng.IntN(blocks-n)
+			out = append(out, VolumeClone{int64(from * bs), int64(to * bs), int64(n * bs)})
+		}
+		if rng.IntN(3) == 0 {
+			out = append(out, VolumeClone{int64((blocks - 3) * bs), int64((blocks - 3) * bs), int64(len(src) - (blocks-3)*bs)})
+		}
+		return out
+	}
+	apply := func(parts []VolumeClone) {
+		for _, p := range parts {
+			copy(model[p.Off:p.Off+p.Len], src[p.From:p.From+p.Len])
+		}
+	}
+	w, err = s.VolumeOpenWriter(d.Volume, 0)
+	mustOK(t, err)
+	for range 20 {
+		parts := pick()
+		mustOK(t, w.Clone(rd, parts))
+		apply(parts)
+		b := df150Bytes(rng, 5000)
+		off := rng.IntN(len(model) - len(b))
+		w.WriteAt(b, int64(off))
+		copy(model[off:], b)
+	}
+	for _, bad := range []VolumeClone{{1, 0, bs}, {0, 1, bs}, {0, 0, 5}, {0, 0, 0}, {-bs, 0, bs}, {0, int64(blocks * bs), bs}, {0, 0, 1 << 62}} {
+		if err := w.Clone(rd, []VolumeClone{bad}); err == nil {
+			t.Fatalf("%+v was cloned", bad)
+		}
+	}
+	root, err := w.Commit()
+	mustOK(t, err)
+	stored := w.LastCommit().BlockBytes
+	w.Close()
+	if !bytes.Equal(df176Read(t, s, d.Volume, root.Gen), model) || stored > 20*4*bs {
+		t.Fatalf("the clone differs, or stored %d bytes", stored)
+	}
+
+	// A session: others change parts of blocks meanwhile, each in a range of its own.
+	x, err := s.VolumeOpenSession(d.Volume, 0, [16]byte{7})
+	mustOK(t, err)
+	var wg sync.WaitGroup
+	const lanes = 3
+	for lane := range lanes {
+		seed := rng.Uint64()
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			rng := rand.New(rand.NewPCG(seed, 1))
+			for range 200 {
+				off := (blocks-10+lane)*bs + rng.IntN(bs-600)
+				b := df150Bytes(rng, 500)
+				x.WriteAt(b, int64(off))
+				copy(model[off:], b)
+			}
+		}()
+	}
+	for range 15 {
+		p := VolumeClone{int64(rng.IntN(300) * bs), int64(rng.IntN(300) * bs), 200 * bs}
+		_, err := x.Clone(rd, []VolumeClone{p})
+		mustOK(t, err)
+		apply([]VolumeClone{p})
+		got := make([]byte, 200*bs)
+		x.ReadAt(got, p.Off)
+		if !bytes.Equal(got, src[p.From:][:len(got)]) {
+			t.Fatal("a clone that returned does not read back")
+		}
+	}
+	wg.Wait()
+	// Parts of cloned blocks: the rest of each must be the clone's.
+	for k := range 40 {
+		p := VolumeClone{int64(k * bs), int64(k * bs), 3 * bs}
+		done := make(chan struct{})
+		b := df150Bytes(rng, 100)
+		go func() { x.WriteAt(b, p.Off+3*bs+50); close(done) }()
+		_, err := x.Clone(rd, []VolumeClone{p, {p.Off + 10*bs, p.Off + 3*bs, bs}})
+		mustOK(t, err)
+		<-done
+		apply([]VolumeClone{p, {p.Off + 10*bs, p.Off + 3*bs, bs}})
+		got := make([]byte, bs)
+		x.ReadAt(got, p.Off+3*bs)
+		if !bytes.Equal(got, model[p.Off+3*bs:][:bs]) { // the write came second
+			copy(model[p.Off+3*bs+50:], b)
+			if !bytes.Equal(got, model[p.Off+3*bs:][:bs]) {
+				t.Fatal("a partial write beside a clone kept old bytes")
+			}
+		}
+	}
+	mustOK(t, x.Close())
+	if !bytes.Equal(df176Read(t, s, d.Volume, 0), model) {
+		t.Fatal("the session's result differs")
+	}
+	// The source goes away; the clone does not need it.
+	rd.Close()
+	mustOK(t, s.VolumeDelete(r.Volume))
+	mustOK(t, s.Close())
+	_, err = gcCollect(s.root, true)
+	mustOK(t, err)
+	s = df163Open(t, s.root)
+	if !bytes.Equal(df176Read(t, s, d.Volume, 0), model) {
+		t.Fatal("the clone lost chunks with its source")
+	}
+	v, err := s.Verify(true)
+	if err != nil || !v.OK() {
+		t.Fatal(v.Issues, err)
+	}
 }
