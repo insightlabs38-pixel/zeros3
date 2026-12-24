@@ -51,7 +51,7 @@ after 512 clusters: Fedora's capture 30 to 12 CPU-s, 0 clusters rebuilt.
 - Refused: encryption, external data files, extended L2, VHD/VHDX/VMDK, devices. One host, loopback; no power loss, no guest was run. Histories are real file contents, but the writes were made by debugfs and qemu-io.
 
 ## Evidence
-raw/tests.txt (cases, modes, times, version fence), raw/defects.txt (21 planted defects), code/fixtures.sh (small qemu images in testdata/df176). Bugs found by the tests: paging of changes over a resize; an all-zero cluster cloned as a hole; the unpadded last snapshot entry of real qemu files.
+raw/tests.txt (cases, modes, times, version fence), raw/defects.txt (21 planted defects, all caught; three only after tests were added), code/fixtures.sh (small qemu images in testdata/df176). Bugs found by the tests: paging of changes over a resize; an all-zero cluster cloned as a hole; the unpadded last snapshot entry of real qemu files.
 
 ## For DF177, DF178 and DF179
 - **DF177:** `VolumeChanges(vol, from, gen, off, limit)`, `GET changes`; notes have names and times of states. **DF178:** `VolumeWriter.CommitNote`, `VolumeSession.PublishNote`, `publish?volume=&note=1` label a disk in use; a note is any JSON object, ours has `"kind"`.

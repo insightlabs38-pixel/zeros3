@@ -806,10 +806,29 @@ func TestDF176Histories(t *testing.T) {
 			}
 			gens, err := s.VolumeGenerations(vol)
 			mustOK(t, err)
+			last := uint64(0)
 			for _, g := range gens {
-				if data := want[g]; data != nil && !bytes.Equal(df176Read(t, s, vol, g), data) {
+				data := want[g]
+				if data == nil {
+					continue
+				}
+				if !bytes.Equal(df176Read(t, s, vol, g), data) {
 					t.Fatalf("generation %d changed", g)
 				}
+				if last > 0 { // only what changed, over the state before: also where it became a hole
+					back, out := filepath.Join(dir, fmt.Sprint("back", g)), filepath.Join(dir, fmt.Sprint("delta", g))
+					mustOK(t, os.WriteFile(back, want[last], 0o644))
+					_, err := imgRestore(to, vol, out, ImageRestore{Format: "qcow2", Gen: g, Base: last, Backing: back, Trust: g%2 == 0})
+					mustOK(t, err)
+					st, done, err := imgOpenStates(out, "", true, true)
+					mustOK(t, err)
+					got := make([]byte, st[1].size)
+					mustOK(t, st[1].fill(got, 0))
+					if done(); !bytes.Equal(got, data) {
+						t.Fatalf("generation %d as changes over %d differs", g, last)
+					}
+				}
+				last = g
 			}
 		}
 	})
@@ -1186,6 +1205,14 @@ func TestDF176Clone(t *testing.T) {
 	mustOK(t, err)
 	mustOK(t, w.Clone(rd2, []VolumeClone{{0, 0, 64 << 10}}))
 	copy(model, df176Cluster(1, 64<<10, 77))
+	rows, err := rd2.view.rows(0, 16)
+	mustOK(t, err)
+	live := s.captureVolumes(nil).blocks // what a collection now takes for live beside the committed generations
+	for _, r := range rows {
+		if r.kind != volData || !slices.Contains(live, chunkSum{r.sum, int64(r.clen)}) {
+			t.Fatalf("a cloned chunk of blocks [%d, %d) is not registered", r.start, r.end())
+		}
+	}
 	rd2.Close()
 	mustOK(t, s.VolumeDelete(src2.Volume))
 	for range 3 {
