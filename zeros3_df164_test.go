@@ -444,3 +444,44 @@ func TestDF164LocalHasNoPlanner(t *testing.T) {
 	}
 	p.close()
 }
+
+// What a request plans is not held beyond its use: a whole read returns its share of the window budget, and its group
+// keeps no page of a fill that is over.
+func TestDF164ReleasesWhatItHolds(t *testing.T) {
+	rs, o := df98Store(t, 4<<20)
+	size := int64(len(o.data))
+	g := &remoteGroup{}
+	for i := range int64(8) {
+		rs.prefetchAs(df98Key, size, [][2]int64{{i << 19, i<<19 + 100}}, i%2 == 0, g)
+	}
+	rs.fills.settle()
+	g.mu.Lock()
+	n := len(g.fills)
+	g.mu.Unlock()
+	if n != 0 {
+		t.Fatalf("%d finished fills are still held", n)
+	}
+	dir, bodies, _ := df164Store(t)
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	defer func() { s.Close(); closeRemoteStore(dir) }()
+	held := authLongHeld.Load()
+	for k, body := range bodies {
+		if got, err := df164Read(s, k, 0, int64(len(body))); err != nil || !bytes.Equal(got, body) {
+			t.Fatal(k, err)
+		}
+	}
+	c := s.newAuthCtx()
+	if !c.holdRun(1<<20) || authLongHeld.Load() != held+1<<20 {
+		t.Fatal("a run window was not charged")
+	}
+	c.holdRun(-1 << 30) // never more than it holds
+	c.holdRun(300)
+	if c.holdRun(authLongBudget) {
+		t.Fatal("a window beyond the budget was granted")
+	}
+	c.close()
+	if n := authLongHeld.Load(); n != held {
+		t.Fatalf("%d window bytes held, %d before", n, held)
+	}
+}

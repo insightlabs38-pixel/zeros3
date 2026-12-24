@@ -137,49 +137,49 @@ import (
 //    62823    Physical tiers: status and pack movement (`zeros3 tier`)
 //    63735    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
 //    65002    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    69472    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    72791    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    73996    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    74996    Delta sync client, credentials, and parallel transfer
-//    79844    Bulk logical-chunk transport (v2)
-//    80785    Recursive directory sync
-//    81750    Remote replication (`zeros3 replicate`)
-//    83132    Peer-assisted corruption repair (`zeros3 repair`)
-//    84118    Namespace (prefix/bucket) replication
-//    87049    Copy-on-write namespace fork (`zeros3 fork`)
-//    87257    Snapshots and restore
-//    89949    Structural diff and inspect (introspection)
-//    90517    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//    91217    Bundles read in place, tar streams, online export (DF151)
-//    92707    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//    98095    Portable snapshot bundles (`zeros3 bundle`)
-//   100077    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   100962    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   121050    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   135398    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   144260    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   145353    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   146468    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   147691    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   149128    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   150365    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   151820    Verified decoded-window cache (B9)
-//   154593    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   155938    Windowed and estimated similarity deltas (extracted dcore)
-//   158627    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   166818    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   173090    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   175706    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   177736    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   178859    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   183526    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   185898    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   187321    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   192169    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   193968    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   196453    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   197989    CLI dispatch, HTTP server/startup, and main
-//   218689    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//    69778    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    73097    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    74302    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    75315    Delta sync client, credentials, and parallel transfer
+//    80163    Bulk logical-chunk transport (v2)
+//    81104    Recursive directory sync
+//    82069    Remote replication (`zeros3 replicate`)
+//    83451    Peer-assisted corruption repair (`zeros3 repair`)
+//    84437    Namespace (prefix/bucket) replication
+//    87368    Copy-on-write namespace fork (`zeros3 fork`)
+//    87576    Snapshots and restore
+//    90268    Structural diff and inspect (introspection)
+//    90836    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//    91536    Bundles read in place, tar streams, online export (DF151)
+//    93026    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//    98414    Portable snapshot bundles (`zeros3 bundle`)
+//   100396    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   101281    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   121410    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   136289    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   145151    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   146244    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   147359    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   148582    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   150019    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   151256    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   152711    Verified decoded-window cache (B9)
+//   155484    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   156829    Windowed and estimated similarity deltas (extracted dcore)
+//   159518    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   167709    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   173981    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   176597    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   178627    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   179750    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   184417    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   186789    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   188212    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   193060    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   194859    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   197344    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   198880    CLI dispatch, HTTP server/startup, and main
+//   219580    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -66308,7 +66308,7 @@ var errRemoteDropped = errors.New("remote: the plan of this page was given up")
 // for, so that nobody pays for the rest (DF164).
 type remoteGroup struct {
 	mu    sync.Mutex
-	fills []remoteFill
+	fills map[*remoteFill]struct{} // under way
 	done  bool
 }
 
@@ -66320,10 +66320,6 @@ type remoteFill struct {
 }
 
 const remoteDropMin = 256 << 10
-
-func (f *remoteFill) over() bool {
-	return !slices.ContainsFunc(f.pages, func(p *remotePage) bool { return !closedChan(p.ready) })
-}
 
 func (f *remoteFill) stop() {
 	left := int64(0)
@@ -66340,20 +66336,24 @@ func (f *remoteFill) stop() {
 	}
 }
 
-func (g *remoteGroup) add(f remoteFill) {
-	if g == nil {
-		return
-	}
+func (g *remoteGroup) add(f *remoteFill) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	if g.done {
 		f.stop()
 		return
 	}
-	if len(g.fills) >= 64 {
-		g.fills = slices.DeleteFunc(g.fills, func(f remoteFill) bool { return f.over() })
+	if g.fills == nil {
+		g.fills = map[*remoteFill]struct{}{}
 	}
-	g.fills = append(g.fills, f)
+	g.fills[f] = struct{}{}
+}
+
+// forget takes out a fill that is over: its pages belong to the cache alone.
+func (g *remoteGroup) forget(f *remoteFill) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	delete(g.fills, f)
 }
 
 func (g *remoteGroup) drop() {
@@ -66363,8 +66363,8 @@ func (g *remoteGroup) drop() {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	g.done = true
-	for i := range g.fills {
-		g.fills[i].stop()
+	for f := range g.fills {
+		f.stop()
 	}
 	g.fills = nil
 }
@@ -66746,18 +66746,23 @@ func (r *remoteStore) prefetchAs(key string, size int64, ranges [][2]int64, dema
 			continue
 		}
 		ctx, cancel := context.WithCancelCause(ctx)
+		var f *remoteFill
 		if g != nil {
 			mine := make([]*remotePage, len(owned))
 			for i, idx := range owned {
 				mine[i] = pages[idx-first]
 			}
-			g.add(remoteFill{mine, cancel})
+			f = &remoteFill{mine, cancel}
+			g.add(f)
 		}
 		go func() {
 			defer r.fills.doneBG(e)
 			defer r.ahead.Add(-bytes)
 			defer cancel(nil)
 			r.fill(ctx, key, size, pages, owned, first, true)
+			if f != nil {
+				g.forget(f)
+			}
 		}()
 	}
 }
@@ -124266,6 +124271,8 @@ type authCtx struct {
 	remote *remoteStore
 	misses int64
 	warm   bool
+	// runHeld is what this context's run windows hold of authLongHeld (authLockedAt.readRun).
+	runHeld atomic.Int64
 }
 
 // authReadStats counts the reconstruction work of one context (pricing, tests and traces).
@@ -124320,6 +124327,7 @@ func (s *Store) newAuthBgCtx() *authCtx {
 // close waits for the context's prefetches, which may still be reading, and leaves the active count.
 func (c *authCtx) close() {
 	c.rp.close()
+	authLongHeld.Add(-c.runHeld.Swap(0))
 	if c.remote != nil {
 		c.s.auth.warm.note(&c.served, c.remote.stats.PageMisses.Load() != c.misses)
 		c.remote = nil
@@ -124927,7 +124935,10 @@ func (c *authCtx) planOpen(rec *authRecord, whole bool) {
 	p.start(ws, p.window(), !whole)
 }
 
-const authOpenRecords = 32 // records of a closure whose envelopes are planned at open
+const (
+	authOpenRecords = 32      // records of a closure whose envelopes are planned at open
+	authPlanPieces  = 1 << 17 // pieces a closurePlan lists (about 10 MB); those of records beyond are left to the windows' plans
+)
 
 // closurePlan is the read-ahead of a whole read of a rebuilt body: every piece of its closure, in the order in which a
 // base that resembles its target is used, by relative position in its own body. The programs of the top record are
@@ -124964,6 +124975,9 @@ func (c *authCtx) planClosure(rec *authRecord, own []chunkRef) *closurePlan {
 			return
 		}
 		seen[rec.SHA] = true
+		if len(ws)+len(rec.Pieces) > authPlanPieces {
+			return
+		}
 		var size, off int64
 		for _, x := range rec.Pieces {
 			size += x.Len
@@ -125158,6 +125172,19 @@ type authRun struct {
 	p   []byte
 }
 
+// holdRun charges n bytes of run windows (negative: returns them) to the budget all requests share.
+func (c *authCtx) holdRun(n int64) bool {
+	if n > 0 && !reserveBudget(&authLongHeld, n, authLongBudget) {
+		return false
+	}
+	if n < 0 {
+		n = max(n, -c.runHeld.Load())
+		authLongHeld.Add(n)
+	}
+	c.runHeld.Add(n)
+	return true
+}
+
 const authRuns = 4 // sequential readers told apart (repSeekRead's workers)
 
 // readRun serves a sequential reader of an offloaded body from windows that grow fourfold up to authLongFree. A window
@@ -125166,6 +125193,7 @@ func (l *authLockedAt) readRun(p []byte, off int64) (bool, error) {
 	i := slices.IndexFunc(l.runs, func(r authRun) bool { return off >= r.off && off <= r.off+int64(len(r.p)) })
 	if i < 0 { // a first read costs no more than it asks for
 		if len(l.runs) == authRuns {
+			l.x.c.holdRun(-int64(len(l.runs[0].p)))
 			l.runs = slices.Delete(l.runs, 0, 1)
 		}
 		l.runs = append(l.runs, authRun{off + int64(len(p)), nil})
@@ -125179,8 +125207,12 @@ func (l *authLockedAt) readRun(p []byte, off int64) (bool, error) {
 	}
 	at := off + int64(n)
 	win := min(max(4*int64(len(p)), 4*int64(len(r.p))), authLongFree)
-	q := make([]byte, min(max(win, int64(len(p)-n)), l.b.Size()-at))
+	l.x.c.holdRun(-int64(len(r.p)))
+	if !l.x.c.holdRun(win) {
+		win = int64(len(p) - n) // the windows of all requests are at their bound
+	}
 	l.runs[len(l.runs)-1] = authRun{at, nil}
+	q := make([]byte, min(max(win, int64(len(p)-n)), l.b.Size()-at))
 	if err := l.x.fill(l.b, []authLongExt{{at, q}}); err != nil {
 		return true, err
 	}
@@ -143276,7 +143308,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "322ff716da8b4b6ec7a750e510951c4963e1de7c57ac3843b4987b7015fbc323"
+const rgProducerSource = "502fc225e2e18235864ec2cd6ce7cc01fe7970417145ecc945497ab63fab56f1"
 
 // END rgProducerSource
 
