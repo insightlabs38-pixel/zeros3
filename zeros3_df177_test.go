@@ -510,11 +510,12 @@ func TestDF177Writers(t *testing.T) {
 	// A writer that stood still while its segment was filled, closed and dropped does not bring it back.
 	c := l.client("old")
 	data := df177Lines(rand.New(rand.NewSource(4)), 3000)
-	gate := make(chan struct{})
+	gate, stuck := make(chan struct{}), make(chan struct{})
 	first := true
 	c.cfg.HTTPClient = &http.Client{Transport: &df177Break{http.DefaultTransport, func(r *http.Request) bool {
 		if first && r.Method == http.MethodPut && strings.Contains(r.URL.RawQuery, "%2Flog%2F") {
 			first = false
+			close(stuck) // it has seen an empty segment, and is about to begin it
 			<-gate
 		}
 		return false
@@ -527,12 +528,7 @@ func TestDF177Writers(t *testing.T) {
 		_, err := c.append(ctx, strings.NewReader("5 s1 late\n"), run)
 		done <- err
 	}()
-	for {
-		if _, err := l.client("old").catalog(ctx); err == nil {
-			break
-		}
-		time.Sleep(time.Millisecond)
-	}
+	<-stuck
 	l.add("old", data, df177Config())
 	if _, err := l.client("old").retain(ctx, nil, 0, false); err != nil {
 		t.Fatal(err)
@@ -645,7 +641,7 @@ func TestDF177PinsRetention(t *testing.T) {
 	if err != nil || pin.Start > late.Base {
 		t.Fatalf("%+v, %v", pin, err)
 	}
-	if res, err = l.client("p").retain(ctx, &at, -1, false); err != nil || res.Segments == 0 || res.Start > pin.Start {
+	if res, err = l.client("p").retain(ctx, &at, -1, false); err != nil || res.Segments == 0 || res.Start > pin.Start || res.HeldBy != "" { // the pin begins where time stops retention
 		t.Fatalf("%+v, %v", res, err)
 	}
 	if got, _ := l.read("p", "", StreamQuery{Pin: "part"}); !bytes.Equal(got, data[pin.Start:]) {

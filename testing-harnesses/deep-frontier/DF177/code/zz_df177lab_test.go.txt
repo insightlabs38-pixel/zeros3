@@ -31,10 +31,11 @@ func TestDF177IndexLab(t *testing.T) {
 			t.Fatal(err)
 		}
 		type rec struct {
-			t int64
-			s string
-			n int
-			r int // record
+			t   int64
+			s   string
+			n   int
+			r   int // record
+			set bool
 		}
 		var recs []rec
 		var cur streamMark
@@ -46,22 +47,25 @@ func TestDF177IndexLab(t *testing.T) {
 				names[string(m.series)]++
 				n++
 			}
-			if cur.set {
-				recs = append(recs, rec{cur.time, string(cur.series), len(l), n})
-			}
+			recs = append(recs, rec{cur.time, string(cur.series), len(l), n, cur.set}) // with the undated ones, or offsets would shift
 		}
 		times := make([]int64, len(recs))
-		for i, r := range recs {
-			times[i] = r.t
+		times = times[:0]
+		for _, r := range recs {
+			if r.set {
+				times = append(times, r.t)
+			}
 		}
 		slices.Sort(times)
 		late := 0
 		hi := int64(-1 << 62)
 		for _, r := range recs {
-			if r.t < hi {
+			if r.set && r.t < hi {
 				late++
 			}
-			hi = max(hi, r.t)
+			if r.set {
+				hi = max(hi, r.t)
+			}
 		}
 		all := make([]string, 0, len(names))
 		for s := range names {
@@ -94,7 +98,7 @@ func TestDF177IndexLab(t *testing.T) {
 			rnd := rand.New(rand.NewSource(177))
 			span := times[len(times)-1] - times[0]
 			res := map[string][4]int64{}
-			for range 200 {
+			for range 40 {
 				at := times[rnd.Intn(len(times))]
 				s := all[rnd.Intn(len(all))]
 				for _, k := range []string{"time1pct", "time10pct", "series", "series10pct", "absent"} {
@@ -122,7 +126,7 @@ func TestDF177IndexLab(t *testing.T) {
 						at := b.off
 						for ; i < len(recs) && at < off; i++ {
 							at += int64(recs[i].n)
-							need = need || q.mark(streamMark{true, recs[i].t, []byte(recs[i].s)})
+							need = need || q.mark(streamMark{recs[i].set, recs[i].t, []byte(recs[i].s)})
 						}
 						in := len(q.Series) == 0 || b.any || b.set.has(streamHash([]byte(q.Series[0])))
 						if in && q.spans(b.spans) {

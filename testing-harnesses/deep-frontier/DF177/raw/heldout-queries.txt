@@ -1,0 +1,29 @@
+Engine 2e132e6b (frozen). code/score.py on 1414 runs of code/lab.py.
+1 exact 1414 of 1414
+
+link, auto: fetched % of the stream (KB), requests, ms (median of 6)
+stream | MB | time1pct | series | series10pct | absent | export ms: auto, raw, get, dense
+openstack | 61.4 | 0.73% (450), 8, 143 (answer 1549.0) | 0.46% (283), 6, 106 (answer 0.3) | 0.22% (136), 5, 110 (answer 0.0) | 0.45% (275), 6, 106 (answer 0.0) | 684, 5066, 5068, 5026
+zookeeper | 10.4 | 2.86% (298), 10, 172 (answer 3912.7) | 2.01% (209), 6, 147 (answer 11.1) | 0.96% (100), 6, 135 (answer 1.4) | 0.79% (82), 4, 85 (answer 0.0) | 179, 942, 960, 893
+health | 23.5 | 0.60% (141), 6, 137 (answer 316.2) | 7.40% (1741), 18, 319 (answer 379.6) | 0.66% (155), 6, 142 (answer 8.8) | 0.38% (90), 4, 82 (answer 0.0) | 373, 2003, 1997, 1930
+events | 120.0 | 0.35% (424), 8, 142 (answer 1220.3) | 0.32% (381), 9, 110 (answer 1.5) | 0.20% (241), 7, 116 (answer 0.5) | 0.30% (356), 8, 101 (answer 0.0) | 1730, 9742, 9753, 9834
+ghcn | 13.7 | 2.37% (326), 6, 152 (answer 145.9) | 20.71% (2839), 18, 425 (answer 12.1) | 4.07% (558), 7, 194 (answer 1.2) | 2.10% (288), 4, 102 (answer 0.0) | 347, 1225, 1240, 1148
+nabmix | 7.7 | 2.77% (215), 7, 146 (answer 1728.3) | 5.65% (437), 8, 196 (answer 370.5) | 2.94% (228), 8, 185 (answer 189.3) | 0.18% (14), 4, 76 (answer 0.0) | 189, 729, 732, 666
+shuffled | 10.4 | 13.80% (1429), 16, 467 (answer 1605.0) | 6.97% (722), 10, 302 (answer 39.4) | 5.81% (602), 10, 266 (answer 5.0) | 1.37% (142), 4, 90 (answer 0.0) | 219, 934, 958, 878
+
+sum of medians, ms, loopback {'auto': 2211, 'raw': 2254, 'deflate': 2702, 'get': 2340} without exports {'auto': 1468, 'raw': 1497, 'deflate': 1640, 'get': 1592}
+fetched MB in all {'auto': 674.9, 'raw': 674.9, 'deflate': 115.3, 'get': 675.0}
+
+sum of medians, ms, link {'auto': 8477, 'raw': 29582, 'deflate': 8480, 'get': 29580} without exports {'auto': 4755, 'raw': 8939, 'deflate': 4754, 'get': 8871}
+fetched MB in all {'auto': 115.3, 'raw': 674.9, 'deflate': 115.3, 'get': 675.0}
+
+loopback, ms: stream | time1pct series series10pct absent (auto) | export auto raw get dense | client CPU ms of export
+openstack | 18 13 10 13 | 187 188 198 98 | 174
+zookeeper | 32 41 16 11 | 44 44 44 15 | 50
+health | 14 147 15 9 | 75 74 72 16 | 79
+events | 18 17 13 14 | 307 316 306 176 | 309
+ghcn | 16 206 34 12 | 50 51 52 14 | 52
+nabmix | 21 104 60 9 | 35 41 35 8 | 40
+shuffled | 298 152 140 14 | 45 44 42 12 | 54
+
+shuffled, time1pct: fetched / stream {'auto': 1.002, 'raw': 1.002, 'get': 1.002}

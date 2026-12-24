@@ -183,8 +183,8 @@ import (
 //   207010    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
 //   208023    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
 //   210048    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   212347    CLI dispatch, HTTP server/startup, and main
-//   233055    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   212345    CLI dispatch, HTTP server/startup, and main
+//   233053    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -151110,7 +151110,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "d4279fa44ec50f04b43f00570a4b5338f1df9370824ccd4449fe231f6ccf0c4d"
+const rgProducerSource = "acfb11ced63e4ca429e29bc28d5919f57903fe8ae6e06347083b31819fb8c341"
 
 // END rgProducerSource
 
@@ -211595,10 +211595,8 @@ func (c *streamClient) read(ctx context.Context, w io.Writer, q StreamQuery) err
 			}
 		}
 	}, c.fetch, func(p streamPiece) error { return c.emit(out, p, &q) })
-	if err == nil {
-		err = <-planned
-	}
-	return cmp.Or(err, out.Flush())
+	cancel()
+	return cmp.Or(err, <-planned, out.Flush())
 }
 
 // plan sends the pieces a query needs, in order: those of the closed segments, then those of the open one.
@@ -211749,7 +211747,7 @@ func (c *streamClient) openPieces(ctx context.Context, cat *streamCatalog, pin *
 			rest.data = append(rest.data, b...)
 			at += int64(len(b))
 		}
-		if c.stats.End = base + at; !ok || at == size {
+		if atomic.StoreInt64(&c.stats.End, base+at); !ok || at == size {
 			break
 		}
 	}
@@ -211767,7 +211765,7 @@ func (c *streamClient) openPieces(ctx context.Context, cat *streamCatalog, pin *
 		}
 	}
 	if rest.size = int64(len(rest.data)); rest.size > 0 {
-		c.stats.Unindexed += rest.size
+		atomic.AddInt64(&c.stats.Unindexed, rest.size)
 		out = append(out, rest)
 	}
 	return out, found || done > 0, nil
@@ -211801,7 +211799,7 @@ func (c *streamClient) emit(w io.Writer, p streamPiece, q *StreamQuery) error {
 		if x.finish(); x.done != p.size || hex.EncodeToString(x.chain[:]) != p.whole.Index {
 			return fmt.Errorf("%w: segment %d", errStreamBytes, p.base)
 		}
-		c.stats.Unindexed += p.size
+		atomic.AddInt64(&c.stats.Unindexed, p.size)
 		return c.filter(w, cat.parser, p.data, cat.before(p.base), q)
 	}
 	if p.blocks == nil {

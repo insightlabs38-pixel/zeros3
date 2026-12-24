@@ -1,0 +1,21 @@
+Planted defects (code/mut.py), one build, one switched on at a time; the first test that failed. 'none' is the control.
+beginspan: caught by LongRecord: _test.go:698: 2760 bytes, want 84735
+begin: caught by LongRecord: _test.go:698: 2760 bytes, want 84735
+to: caught by StreamExact: _test.go:174: query 0 (raw) {From:0x2eded8374438 To:0x2eded8374460 Series:[] Pin: Digest: Warn
+link: caught by Damage: _test.go:805: query 0 (raw) {From:0x19f2dee30460 To:0x19f2dee30468 Series:[] Pin: Digest: Warn
+chain: caught by Damage: _test.go:818: read {From:<nil> To:<nil> Series:[] Pin: Digest: Warn:<nil>}: stream: segment 98
+blocksum: caught by Damage: _test.go:841: 109033 bytes, <nil>
+last: caught by LongRecord: _test.go:693: verify: {Segments:4 Bytes:84735 Indexed:57390 Repaired:0 Problems:[segment 49170
+whole: caught by Damage: _test.go:841: 109033 bytes, <nil>
+reach: caught by StreamExact: _test.go:174: query 0 (raw) {From:0xd896587c670 To:0xd896587c678 Series:[] Pin: Digest: Warn:<
+rangesum: caught by LongRecord: _test.go:697: read {From:0xb8c73963d50 To:0xb8c73963d58 Series:[s1] Pin: Digest: Warn:<nil>}: 
+undated: caught by StreamExact: _test.go:174: query 2 (get) {From:<nil> To:0x53d19ae3750 Series:[] Pin: Digest: Warn:<nil>}: a
+pinheld: caught by PinsRetention: _test.go:585: {Start:98395 Segments:4 Bytes:98395 HeldBy:}, <nil>
+compact: caught by PinsRetention: _test.go:651: read {From:<nil> To:<nil> Series:[] Pin:part Digest: Warn:<nil>}: stream: there 
+fresh: caught by Writers: _test.go:542: acknowledged up to 10: <nil>
+overtaken: caught by LongRecord: _test.go:726: a read lost its end silently: <nil>
+unixneg: caught by Rules: _test.go:238: "1700000000123456789" (unix_ns): true 2508-09-16T06:13:21.234567Z, want "2023-11
+delete: caught by LongRecord: _test.go:726: a read lost its end silently: <nil>
+pinrest: caught by Damage: _test.go:856: a changed end of a pin: <nil>
+retaintime: survived, then caught by PinsRetention after its assertion on HeldBy was added
+none: SURVIVED

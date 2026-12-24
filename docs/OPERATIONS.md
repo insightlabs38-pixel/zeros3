@@ -707,6 +707,9 @@ object instead of one per batch. To keep it cheap:
   version. The journal frame of a superseded append (about 75 bytes) goes when the
   journal history is folded.
 
+- **Builds from DF143 up to DF175 could store an appended chunk under a wrong digest** (fixed in DF177): when a body below 1 MiB ended a chunk that began in earlier
+  appends and was exactly as long as the body, as a full `-batch-bytes` of 256 KiB can be. Such an object cannot be read past that chunk, and a restart can cut
+  the segment off there, with later writes. Run `verify -deep` on stores that took appends with them. The bytes cut off are in `tmp/seg-torn-*` until maintenance removes them.
 - A producer that must survive its own restart passes `-operation-id` (one ID per run,
   the same input): run again, the command skips the batches that were applied.
 
