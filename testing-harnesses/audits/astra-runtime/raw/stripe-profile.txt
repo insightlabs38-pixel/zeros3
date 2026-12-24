@@ -1,0 +1,136 @@
+arm=AE HOLD=0 NOTRACE=1 AUTH=0 APART=0 set=profile
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+chunkHits=0 misses=918 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=1 gcPauseUS=1578
+periods=40 throttled=40 throttledUS=2478105
+case=bulk/8191/4/308 MBs=647.2 wallMS=3991.32 cpuUSop=25663.4 first50=8917 first95=39492 p50=48348 p95=86468 p99=123893 heapBop=141935 allocOp=209 rssKiB=97652 packBop=0 preads=0.00 syscr=44903 syscw=38328 diskR=0 diskW=0 scrub=0
+PASS
+File: stripe-AE
+Build ID: b4056294f8090e68da3c3e984f779e091bb6eba2
+Type: cpu
+Time: 2026-12-24 14:28:48 EST
+Duration: 4s, Total samples = 7.36s (184.23%)
+Showing nodes accounting for 6.96s, 94.57% of 7.36s total
+Dropped 122 nodes (cum <= 0.04s)
+Showing top 18 nodes out of 70
+      flat  flat%   sum%        cum   cum%
+     3.71s 50.41% 50.41%      3.71s 50.41%  crypto/internal/fips140/sha256.blockSHANI
+     2.49s 33.83% 84.24%      2.49s 33.83%  internal/runtime/syscall/linux.Syscall6
+     0.66s  8.97% 93.21%      0.66s  8.97%  memeqbody
+     0.02s  0.27% 93.48%      1.14s 15.49%  net/http.(*chunkWriter).Write
+     0.01s  0.14% 93.61%      1.15s 15.62%  bufio.(*Writer).Write
+     0.01s  0.14% 93.75%      3.72s 50.54%  crypto/internal/fips140/sha256.(*Digest).Write
+     0.01s  0.14% 93.89%      1.09s 14.81%  internal/poll.(*FD).Write
+     0.01s  0.14% 94.02%      1.10s 14.95%  net.(*netFD).Write
+     0.01s  0.14% 94.16%      0.77s 10.46%  net/http.(*persistConn).Read
+     0.01s  0.14% 94.29%      0.04s  0.54%  runtime.mallocgcSmallNoscan
+     0.01s  0.14% 94.43%      0.05s  0.68%  runtime.mcall
+     0.01s  0.14% 94.57%      4.48s 60.87%  zeros3.(*manifestReader).next
+         0     0% 94.57%      0.06s  0.82%  bufio.(*Reader).Peek
+         0     0% 94.57%      0.72s  9.78%  bufio.(*Reader).Read
+         0     0% 94.57%      0.06s  0.82%  bufio.(*Reader).fill
+         0     0% 94.57%      0.66s  8.97%  bytes.Equal
+         0     0% 94.57%      3.71s 50.41%  crypto/internal/fips140/sha256.block
+         0     0% 94.57%      3.72s 50.54%  crypto/sha256.Sum256
+File: stripe-AE
+Build ID: b4056294f8090e68da3c3e984f779e091bb6eba2
+Type: cpu
+Time: 2026-12-24 14:28:48 EST
+Duration: 4s, Total samples = 7.36s (184.23%)
+Active filters:
+   ignore=net/http|internal/poll
+Showing nodes accounting for 0.74s, 10.05% of 7.36s total
+Showing top 24 nodes out of 35
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      0.68s  9.24%  zeros3.TestAstraLab.func11
+         0     0%     0%      0.66s  8.97%  bytes.Equal (inline)
+     0.66s  8.97%  8.97%      0.66s  8.97%  memeqbody
+     0.01s  0.14%  9.10%      0.05s  0.68%  runtime.mcall
+         0     0%  9.10%      0.03s  0.41%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0%  9.10%      0.03s  0.41%  crypto/internal/fips140/sha256.block
+     0.03s  0.41%  9.51%      0.03s  0.41%  crypto/internal/fips140/sha256.blockSHANI
+         0     0%  9.51%      0.03s  0.41%  crypto/sha256.Sum256
+         0     0%  9.51%      0.03s  0.41%  zeros3.(*packRunReader).read
+         0     0%  9.51%      0.03s  0.41%  zeros3.(*packRunReader).record
+         0     0%  9.51%      0.03s  0.41%  zeros3.(*packRunReader).verified
+         0     0%  9.51%      0.03s  0.41%  zeros3.(*pipeReader).run
+         0     0%  9.51%      0.03s  0.41%  zeros3.(*pipeReader).work
+         0     0%  9.51%      0.03s  0.41%  zeros3.decodePackPayloadD
+     0.02s  0.27%  9.78%      0.02s  0.27%  runtime.casgstatus
+     0.01s  0.14%  9.92%      0.02s  0.27%  runtime.findRunnable
+         0     0%  9.92%      0.02s  0.27%  runtime.park_m
+         0     0%  9.92%      0.02s  0.27%  runtime.schedule
+         0     0%  9.92%      0.01s  0.14%  os.Getenv
+         0     0%  9.92%      0.01s  0.14%  runtime.(*timers).check
+     0.01s  0.14% 10.05%      0.01s  0.14%  runtime.(*timers).wakeTime (inline)
+         0     0% 10.05%      0.01s  0.14%  runtime.exitsyscallNoP
+         0     0% 10.05%      0.01s  0.14%  runtime.gdestroy
+         0     0% 10.05%      0.01s  0.14%  runtime.goexit0
+arm=XP HOLD=0 NOTRACE=1 AUTH=0 APART=0 set=profile
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+chunkHits=0 misses=912 admits=0 evictions=0 keptB=0 budgetB=33554432
+gcRuns=1 gcPauseUS=670
+periods=49 throttled=47 throttledUS=2979683
+case=bulk/8191/4/308 MBs=536.1 wallMS=4818.68 cpuUSop=31165.6 first50=13438 first95=51528 p50=57370 p95=116761 p99=160633 heapBop=157977 allocOp=204 rssKiB=101796 packBop=0 preads=0.00 syscr=44483 syscw=38383 diskR=0 diskW=0 scrub=0
+PASS
+File: stripe-XP
+Build ID: aa9b5bc7a10c6a522a86b1bf58a18d5e4b89df6d
+Type: cpu
+Time: 2026-12-24 14:28:53 EST
+Duration: 4.82s, Total samples = 8.98s (186.28%)
+Showing nodes accounting for 8.70s, 96.88% of 8.98s total
+Dropped 81 nodes (cum <= 0.04s)
+Showing top 18 nodes out of 60
+      flat  flat%   sum%        cum   cum%
+     4.88s 54.34% 54.34%      4.88s 54.34%  crypto/internal/fips140/sha256.blockSHANI
+     3.09s 34.41% 88.75%      3.09s 34.41%  internal/runtime/syscall/linux.Syscall6
+     0.54s  6.01% 94.77%      0.54s  6.01%  memeqbody
+     0.02s  0.22% 94.99%      4.90s 54.57%  crypto/internal/fips140/sha256.block
+     0.02s  0.22% 95.21%      1.21s 13.47%  net/http.checkConnErrorWriter.Write
+     0.02s  0.22% 95.43%      3.09s 34.41%  syscall.RawSyscall6
+     0.02s  0.22% 95.66%      5.90s 65.70%  zeros3.(*manifestReader).chunk
+     0.01s  0.11% 95.77%      1.24s 13.81%  bufio.(*Writer).Write
+     0.01s  0.11% 95.88%      4.91s 54.68%  crypto/sha256.Sum256
+     0.01s  0.11% 95.99%      1.21s 13.47%  net.(*conn).Write
+     0.01s  0.11% 96.10%      0.89s  9.91%  net/http.(*bodyEOFSignal).Read
+     0.01s  0.11% 96.21%      1.24s 13.81%  net/http.(*chunkWriter).Write
+     0.01s  0.11% 96.33%      0.92s 10.24%  net/http.(*persistConn).Read
+     0.01s  0.11% 96.44%      2.10s 23.39%  syscall.Syscall
+     0.01s  0.11% 96.55%      7.21s 80.29%  zeros3.(*Server).handleGetObject
+     0.01s  0.11% 96.66%      7.18s 79.96%  zeros3.(*Server).streamObject
+     0.01s  0.11% 96.77%      5.91s 65.81%  zeros3.(*manifestReader).next
+     0.01s  0.11% 96.88%      4.94s 55.01%  zeros3.decodePackPayloadD
+File: stripe-XP
+Build ID: aa9b5bc7a10c6a522a86b1bf58a18d5e4b89df6d
+Type: cpu
+Time: 2026-12-24 14:28:53 EST
+Duration: 4.82s, Total samples = 8.98s (186.28%)
+Active filters:
+   ignore=net/http|internal/poll
+Showing nodes accounting for 0.63s, 7.02% of 8.98s total
+Showing top 24 nodes out of 42
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      0.56s  6.24%  zeros3.TestAstraLab.func11
+         0     0%     0%      0.53s  5.90%  bytes.Equal (inline)
+     0.53s  5.90%  5.90%      0.53s  5.90%  memeqbody
+         0     0%  5.90%      0.08s  0.89%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0%  5.90%      0.08s  0.89%  crypto/internal/fips140/sha256.block
+     0.08s  0.89%  6.79%      0.08s  0.89%  crypto/internal/fips140/sha256.blockSHANI
+         0     0%  6.79%      0.08s  0.89%  crypto/sha256.Sum256
+         0     0%  6.79%      0.08s  0.89%  zeros3.(*packRunReader).read
+         0     0%  6.79%      0.08s  0.89%  zeros3.(*packRunReader).record
+         0     0%  6.79%      0.08s  0.89%  zeros3.(*pipeReader).run
+         0     0%  6.79%      0.08s  0.89%  zeros3.(*pipeReader).work
+         0     0%  6.79%      0.08s  0.89%  zeros3.decodePackPayloadD
+         0     0%  6.79%      0.05s  0.56%  runtime.mcall
+         0     0%  6.79%      0.04s  0.45%  runtime.findRunnable
+         0     0%  6.79%      0.04s  0.45%  runtime.schedule
+         0     0%  6.79%      0.03s  0.33%  runtime.park_m
+         0     0%  6.79%      0.02s  0.22%  internal/runtime/syscall/linux.EpollWait
+     0.02s  0.22%  7.02%      0.02s  0.22%  internal/runtime/syscall/linux.Syscall6
+         0     0%  7.02%      0.02s  0.22%  runtime.exitsyscallNoP
+         0     0%  7.02%      0.02s  0.22%  runtime.netpoll
+         0     0%  7.02%      0.02s  0.22%  zeros3.mustSignedRequest
+         0     0%  7.02%      0.02s  0.22%  zeros3.mustSignedRequestWithOpts
+         0     0%  7.02%      0.02s  0.22%  zeros3.signTestRequest
+         0     0%  7.02%      0.01s  0.11%  fmt.Sprintf
