@@ -44,6 +44,8 @@ var (
 	secretKey = envOr("F56_SK", "df125secretkey000000000000000000000000000")
 )
 
+var extraHeaders map[string]string
+
 func envOr(k, d string) string {
 	if v := os.Getenv(k); v != "" {
 		return v
@@ -108,6 +110,9 @@ func do(method, path string, q url.Values, body []byte, bodySum, rng string) (in
 	r.Header.Set("Authorization", "AWS4-HMAC-SHA256 Credential="+accessKey+"/"+scope+", SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature="+sig)
 	if rng != "" {
 		r.Header.Set("Range", rng)
+	}
+	for k, v := range extraHeaders { // f56: Accept-Encoding for index requests
+		r.Header.Set(k, v)
 	}
 	resp, err := hc.Do(r)
 	if err != nil {

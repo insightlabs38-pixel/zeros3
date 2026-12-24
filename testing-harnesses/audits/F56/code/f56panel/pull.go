@@ -177,8 +177,7 @@ func pullMain(args []string) {
 	var picks []pick
 	for _, l := range nl {
 		s0, t0 := srv.usage().cpu, time.Now()
-		c, b, err := do("GET", zeros3Decoded, decodedQ(l.key, "index", "tar"), nil, "", "")
-		must(err)
+		c, b, iw := doIndex(decodedQ(l.key, "index", "tar"))
 		if c != 200 {
 			must(fmt.Errorf("index %s: %d %.200s", l.key, c, b))
 		}
@@ -187,7 +186,7 @@ func pullMain(args []string) {
 			Entries []ent
 		}
 		must(json.Unmarshal(b, &idx))
-		emit(map[string]any{"phase": "index", "key": l.key, "entries": len(idx.Entries), "json": len(b), "wall_ms": float64(time.Since(t0).Microseconds()) / 1e3, "server_cpu": srv.usage().cpu - s0})
+		emit(map[string]any{"phase": "index", "key": l.key, "entries": len(idx.Entries), "json": len(b), "wire": iw, "wall_ms": float64(time.Since(t0).Microseconds()) / 1e3, "server_cpu": srv.usage().cpu - s0})
 		// the plaintext of the layer, from the blob in the layout, is the oracle
 		blob, err := os.ReadFile(l.file)
 		must(err)
@@ -229,6 +228,22 @@ func pullMain(args []string) {
 }
 
 const zeros3Decoded = "/_zeros3/v1/decoded"
+
+// doIndex GETs an index of the decoded view accepting gzip: the body as sent (wire) and decoded.
+func doIndex(q url.Values) (int, []byte, int64) {
+	extraHeaders = map[string]string{"Accept-Encoding": "gzip"}
+	c, b, err := do("GET", zeros3Decoded, q, nil, "", "")
+	extraHeaders = nil
+	must(err)
+	wire := int64(len(b))
+	if len(b) > 2 && b[0] == 0x1f && b[1] == 0x8b {
+		zr, err := gzip.NewReader(bytes.NewReader(b))
+		must(err)
+		b, err = io.ReadAll(zr)
+		must(err)
+	}
+	return c, b, wire
+}
 
 func copyTree(src, dst string) error {
 	os.RemoveAll(dst)

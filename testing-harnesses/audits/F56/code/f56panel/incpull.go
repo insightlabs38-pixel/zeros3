@@ -94,6 +94,7 @@ func incpullMain(args []string) {
 			for _, l := range imageLayers(cur, *keys) {
 				s0, c0, t0 := srv.usage().cpu, selfCPU(), time.Now()
 				var wire, reqs, fetched, model1, chunked int64
+				var gz1, gz6 [][]byte // bytes the models price, after the measured part
 				skipped := false
 				switch how {
 				case "gz":
@@ -121,27 +122,25 @@ func incpullMain(args []string) {
 						skipped = true
 						break
 					}
-					c, b, err := do("GET", zeros3Decoded, decodedQ(l.key, "index", "tar"), nil, "", "")
-					must(err)
+					c, b, iw := doIndex(decodedQ(l.key, "index", "tar"))
 					if c != 200 {
 						must(fmt.Errorf("index %s: %d %.200s", l.key, c, b))
 					}
 					reqs++
-					wire += int64(len(b))
+					wire += iw
 					var idx struct {
 						Size    int64
 						Entries []ixEntry
 					}
 					must(json.Unmarshal(b, &idx))
-					c, skel, err := do("GET", zeros3Decoded, decodedQ(l.key, "index", "skeleton"), nil, "", "")
-					must(err)
+					c, skel, sw := doIndex(decodedQ(l.key, "index", "skeleton"))
 					if c != 200 {
 						must(fmt.Errorf("skeleton %s: %d", l.key, c))
 					}
 					reqs++
-					wire += int64(len(skel))
-					model1 += gzSize(skel, 1) + gzSize(b, 1)
-					chunked += gzSize(b, 6) // a TOC of about the index's size
+					wire += sw
+					model1 += iw + sw // sent compressed already
+					gz6 = append(gz6, b) // a TOC of about the index's size
 					// missing files, joined into ranges when the gap between them is at most 4 KiB
 					var miss []ixEntry
 					for _, e := range idx.Entries {
@@ -166,11 +165,11 @@ func incpullMain(args []string) {
 						reqs++
 						wire += int64(len(b))
 						fetched += int64(len(b))
-						model1 += gzSize(b, 1)
+						gz1 = append(gz1, b)
 						for k := i; k <= j; k++ {
 							d := b[miss[k].Offset-a : miss[k].Offset-a+miss[k].Size]
 							got[miss[k].SHA256] = d
-							chunked += gzSize(d, 6)
+							gz6 = append(gz6, d)
 						}
 						i = j + 1
 					}
@@ -200,9 +199,16 @@ func incpullMain(args []string) {
 						must(fmt.Errorf("inc %s: rebuilt stream differs from the DiffID", l.key))
 					}
 				}
+				wall, scpu, ccpu := float64(time.Since(t0).Microseconds())/1e3, srv.usage().cpu-s0, selfCPU()-c0
+				for _, b := range gz1 {
+					model1 += gzSize(b, 1)
+				}
+				for _, b := range gz6 {
+					chunked += gzSize(b, 6)
+				}
 				emit(map[string]any{"phase": "incpull", "how": how, "rep": rep, "key": l.key, "gz": l.size, "skipped": skipped,
 					"wire": wire, "reqs": reqs, "fetched": fetched, "wire_gz1_model": model1, "chunked_model": chunked,
-					"wall_ms": float64(time.Since(t0).Microseconds()) / 1e3, "server_cpu": srv.usage().cpu - s0, "client_cpu": selfCPU() - c0})
+					"wall_ms": wall, "server_cpu": scpu, "client_cpu": ccpu})
 			}
 		}
 	}

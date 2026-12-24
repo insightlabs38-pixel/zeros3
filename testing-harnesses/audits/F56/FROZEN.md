@@ -41,3 +41,10 @@ offline arm now runs gc -apply, repack -apply -max-live-percent 100, gc -apply. 
 (-canonical -archive -profile archive: the strongest existing exact storage, no read-cost gates). The pull and incpull
 lanes run on pin, canon and archive. The development set is measured again with this procedure. Hypotheses unchanged;
 H4 is scored against "settled" as well as the online pin store.
+
+## Addendum 2, before the held-out inputs (candidate)
+The development CI caches showed the incremental pull spending 8.4 of 8.4 MB on the skeleton (tar headers and zero
+padding). 0002 now keeps the index compressed and sends the index and skeleton with Content-Encoding: gzip to clients
+that accept it; the pull and incpull clients accept it and count the compressed bytes. Candidate is now 0001 9de87e0aa
++ 0002 c2087ec70 (binary sha256 3d793a4e8d9d...). The development lanes are run again with it; held-out data is fetched
+after this commit.
