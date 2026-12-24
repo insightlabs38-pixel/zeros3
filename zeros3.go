@@ -198270,6 +198270,9 @@ type FileTree struct {
 	// What a capture must keep live, under s.vols.mu: published after a flush and by a commit.
 	capRefs []volRef
 	capSums []chunkSum
+	// own are the generations a mount made on its way, under s.vols.mu; nil: the writer's commits all stay. One gets in when
+	// it gets its name, so nothing else can be taken for one, and a capture takes out what it names.
+	own map[uint64]bool
 }
 
 // FileTreeCreate publishes generation 1 of a new tree: an empty root directory.
@@ -199774,7 +199777,11 @@ func (t *FileTree) commit() (r *FileTreeRoot, err error) {
 		os.Remove(tmp)
 		return nil, err
 	}
-	if err := s.publishStaged(fileTreeKind, r.Tree, r.Gen, tmp, terr, func() { t.capRefs, t.capSums = nil, lost }); err != nil {
+	if err := s.publishStaged(fileTreeKind, r.Tree, r.Gen, tmp, terr, func() {
+		if t.capRefs, t.capSums = nil, lost; t.own != nil {
+			t.own[r.Gen] = true
+		}
+	}); err != nil {
 		return nil, err
 	}
 	t.last, t.stats = t.stats, VolumeCommitStats{}
@@ -201879,9 +201886,8 @@ type Mount struct {
 	mu    sync.Mutex
 	dirs  map[uint64]*mountDir
 	files map[uint64]*FileTreeFile
-	last  uint64              // handle numbers
-	own   map[uint64]struct{} // generations this mount committed
-	bad   bool                // a failure of the store was logged
+	last  uint64 // handle numbers
+	bad   bool   // a failure of the store was logged
 
 	stores           chan struct{} // held while the kernel takes pages it did not ask for
 	kick, stop, done chan struct{}
@@ -202529,14 +202535,12 @@ func (m *Mount) readDir(r *fuseReq) (fuseOut, error) {
 // ---- committing ---------------------------------------------------------------
 
 func (m *Mount) commit() error {
-	r, err := m.w.Commit()
-	if err != nil {
+	if _, err := m.w.Commit(); err != nil {
 		return err
 	}
-	m.mu.Lock()
-	m.own[r.Gen] = struct{}{}
-	many := len(m.own) > mountOwnMax
-	m.mu.Unlock()
+	m.s.vols.mu.Lock()
+	many := len(m.w.own) > mountOwnMax
+	m.s.vols.mu.Unlock()
 	if many {
 		select {
 		case m.kick <- struct{}{}:
@@ -202548,38 +202552,41 @@ func (m *Mount) commit() error {
 
 // prune removes the generations this mount committed, except the head and those a reader holds.
 func (m *Mount) prune() error {
-	head := m.w.Head().Gen
-	var old []uint64
-	m.mu.Lock()
-	for g := range m.own {
-		if g != head {
-			old = append(old, g)
-		}
-	}
-	m.mu.Unlock()
-	if m.opt.History || len(old) == 0 {
+	if m.opt.History {
 		return nil
 	}
+	head := m.w.Head().Gen // a commit meanwhile makes a newer one: what lies before this is not the head
+	var old []uint64
+	m.s.vols.mu.Lock()
+	for g := range m.w.own {
+		if g < head {
+			old = append(old, g)
+			delete(m.w.own, g)
+		}
+	}
+	m.s.vols.mu.Unlock()
 	slices.Sort(old)
+	if len(old) == 0 {
+		return nil
+	}
 	tree := m.w.id
 	err := m.s.removeRoots(fileTreeKind, tree, old, false)
 	if errors.Is(err, errVolumeBusy) {
-		var gone []uint64
-		for _, g := range old {
-			if err = m.s.removeRoots(fileTreeKind, tree, []uint64{g}, false); err == nil {
-				gone = append(gone, g)
-			} else if !errors.Is(err, errVolumeBusy) {
+		var left []uint64
+		for i, g := range old {
+			if err = m.s.removeRoots(fileTreeKind, tree, []uint64{g}, false); errors.Is(err, errVolumeBusy) {
+				left, err = append(left, g), nil
+			} else if err != nil {
+				left = append(left, old[i:]...)
 				break
 			}
-			err = nil
 		}
-		old = gone
+		m.s.vols.mu.Lock()
+		for _, g := range left {
+			m.w.own[g] = true
+		}
+		m.s.vols.mu.Unlock()
 	}
-	m.mu.Lock()
-	for _, g := range old {
-		delete(m.own, g)
-	}
-	m.mu.Unlock()
 	return err
 }
 
@@ -202650,7 +202657,7 @@ func (s *Store) Mount(source, dir string, opt MountOptions) (*Mount, error) {
 }
 
 func (s *Store) newMount(source string, opt MountOptions) (*Mount, error) {
-	m := &Mount{Source: source, s: s, opt: opt, dirs: map[uint64]*mountDir{}, files: map[uint64]*FileTreeFile{}, own: map[uint64]struct{}{},
+	m := &Mount{Source: source, s: s, opt: opt, dirs: map[uint64]*mountDir{}, files: map[uint64]*FileTreeFile{},
 		kick: make(chan struct{}, 1), stop: make(chan struct{}), done: make(chan struct{})}
 	kind, id, _ := strings.Cut(source, ":")
 	switch kind {
@@ -202671,6 +202678,7 @@ func (s *Store) newMount(source string, opt MountOptions) (*Mount, error) {
 			if err != nil {
 				return nil, err
 			}
+			t.own = map[uint64]bool{}
 			m.w, m.fs = t, &mountTree{st: &t.st, view: t.read, w: t}
 			return m, nil
 		}
@@ -210587,6 +210595,7 @@ type captureCut struct {
 	views  []*nsView[*objectEntry] // by member; nil for others
 	free   []func()
 	frozen map[string]*volLayer // by volume: the state that is becoming a generation
+	taken  map[string]bool      // by tree: a mount's own generation, now the capture's
 	heads  map[string]*bundleRoot
 	sess   map[string]*VolumeSession
 }
@@ -210654,7 +210663,7 @@ func (s *Store) captureCut(ms []CaptureMember) (*captureCut, error) {
 }
 
 func (s *Store) captureTry(ms []CaptureMember) (_ *captureCut, err error) {
-	c := &captureCut{views: make([]*nsView[*objectEntry], len(ms)), frozen: map[string]*volLayer{}, sess: map[string]*VolumeSession{}}
+	c := &captureCut{views: make([]*nsView[*objectEntry], len(ms)), frozen: map[string]*volLayer{}, taken: map[string]bool{}, sess: map[string]*VolumeSession{}}
 	defer func() {
 		if err != nil {
 			c.release()
@@ -210709,6 +210718,12 @@ func (s *Store) captureTry(ms []CaptureMember) (_ *captureCut, err error) {
 			heads, err := s.captureHeads(ms, false)
 			if err == nil {
 				err = s.captureLook(ms, c)
+			}
+			for id, r := range heads {
+				if w := s.vols.trees[id]; err == nil && r.tree != nil && w != nil && w.own[r.gen] {
+					delete(w.own, r.gen) // the mount would remove it once it has a newer one
+					c.taken[id] = true
+				}
 			}
 			return heads, err
 		}()
@@ -210861,7 +210876,7 @@ func (s *Store) CaptureTake(req CaptureRequest, release func()) (res *CaptureRes
 			if err := syncDir(s.rootDir(r.kind, r.id)); err != nil { // it may have got its name just now
 				return nil, err
 			}
-			m.Generation, m.Commitment, m.Made = r.gen, hex.EncodeToString(r.commit[:]), c.frozen[m.ID] != nil
+			m.Generation, m.Commitment, m.Made = r.gen, hex.EncodeToString(r.commit[:]), c.frozen[m.ID] != nil || c.taken[m.ID]
 			if r.tree != nil {
 				m.Files, m.Bytes = r.tree.Counts.Files, r.tree.Counts.Bytes
 			} else {
@@ -210869,7 +210884,7 @@ func (s *Store) CaptureTake(req CaptureRequest, release func()) (res *CaptureRes
 			}
 			if m.Made {
 				made = append(made, *m)
-			} else if head != nil { // a volume that rested since the last capture: still this series' to remove
+			} else if head != nil { // a volume or tree that rested since the last capture: still this series' to remove
 				m.Made = slices.ContainsFunc(head.Members, func(o CaptureMember) bool { return o.Made && o.root() == m.root() })
 			}
 		}
@@ -210949,27 +210964,34 @@ func (s *Store) captureSnapshot(m *CaptureMember, c *captureCut, i int) error {
 	return nil
 }
 
-// captureUndo removes what was made for a capture that failed. A generation that is a volume's head stays.
+// captureUndo removes what was made for a capture that failed. A generation that is a head stays.
 func (s *Store) captureUndo(made []CaptureMember) {
 	for i := range made {
 		m := &made[i]
-		if m.Kind == "snapshot" {
-			s.deleteSnapshot(m.ID)
-		} else {
-			s.VolumeDeleteGeneration(m.ID, m.Generation)
-		}
+		s.captureDrop(m)
 	}
+}
+
+// captureDrop deletes a member that was made for a capture.
+func (s *Store) captureDrop(m *CaptureMember) error {
+	switch m.Kind {
+	case "snapshot":
+		return s.deleteSnapshot(m.ID)
+	case "volume":
+		return s.VolumeDeleteGeneration(m.ID, m.Generation)
+	}
+	return s.FileTreeDeleteGeneration(m.ID, m.Generation)
 }
 
 // CapturePruned reports what a prune removed.
 type CapturePruned struct {
 	Captures    int `json:"captures"`
 	Snapshots   int `json:"snapshots"`
-	Generations int `json:"generations"` // of volumes
+	Generations int `json:"generations"` // of volumes and trees
 	Kept        int `json:"in_use"`      // captures left because something reads them or a member
 }
 
-// CapturePrune removes the captures before the keep newest, and with each the snapshots and volume generations that
+// CapturePrune removes the captures before the keep newest, and with each the snapshots and generations that
 // were made for it, unless another capture names them. Generations an application published itself stay: they have
 // their own retention. Members go before the record, so an interrupted prune is finished by the next.
 func (s *Store) CapturePrune(series string, keep int) (res CapturePruned, err error) {
@@ -211022,24 +211044,21 @@ func (s *Store) CapturePrune(series string, keep int) (res CapturePruned, err er
 				continue
 			}
 			n := &res.Generations
-			var err error
 			if m.Kind == "snapshot" {
 				n = &res.Snapshots
-				err = s.deleteSnapshot(m.ID)
-			} else {
-				err = s.VolumeDeleteGeneration(m.ID, m.Generation)
 			}
+			err := s.captureDrop(m)
 			switch {
 			case err == nil:
 				*n++
 			case errors.Is(err, errSnapshotBusy) || errors.Is(err, errVolumeBusy):
-				if m.Kind == "volume" {
-					if h, herr := s.typedRoot(volumeKind, m.ID, 0); herr == nil && h.gen == m.Generation {
+				if m.Kind != "snapshot" {
+					if h, herr := s.typedRoot(m.rootKind(), m.ID, 0); herr == nil && h.gen == m.Generation {
 						continue // the head cannot go; it is replaced by the next generation, not by a prune
 					}
 				}
 				busy = true
-			case !errors.Is(err, errNoSuchSnapshot) && !errors.Is(err, errNoSuchVolume):
+			case !errors.Is(err, errNoSuchSnapshot) && !errors.Is(err, errNoSuchVolume) && !errors.Is(err, errNoSuchFileTree):
 				return res, fmt.Errorf("member %s of capture %d: %w", m.Name, r.Generation, err)
 			}
 		}
