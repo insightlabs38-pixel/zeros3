@@ -1,0 +1,11 @@
+TestAstraLiteralPieces
+TestDF125OverlappedReads
+TestDF42ServedReadsExact
+=== RUN   TestAstraLiteralPieces
+--- PASS: TestAstraLiteralPieces (0.19s)
+=== RUN   TestDF125OverlappedReads
+--- PASS: TestDF125OverlappedReads (12.91s)
+=== RUN   TestDF42ServedReadsExact
+    zeros3_df42_test.go:210: {Entries:268 Bytes:1921732 Budget:16777216 Hits:4489 First:534 Misses:535 Admits:535 Evictions:0 Waits:0}
+--- PASS: TestDF42ServedReadsExact (0.63s)
+PASS

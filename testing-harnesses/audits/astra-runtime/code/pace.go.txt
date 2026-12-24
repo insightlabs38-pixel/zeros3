@@ -1,0 +1,470 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"io"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/debug"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+// Lab only. HTTP includes client signing, transport and exact comparison on the same CPUs.
+func TestAstraLab(t *testing.T) {
+	useProductionLayout(t)
+	l := newAuthLab(t)
+	large, err := os.ReadFile(filepath.Join(runtime.GOROOT(), "bin/go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if os.Getenv("HOLD") != "" {
+		large, err = os.ReadFile(filepath.Join(runtime.GOROOT(), "pkg/tool/linux_amd64/compile"))
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	fmt.Printf("origin=%x bytes=%d procs=%d workers=%d\n", sha256.Sum256(large), len(large), runtime.GOMAXPROCS(0), pipeWorkers)
+	if n, _ := strconv.Atoi(os.Getenv("RUN_KIB")); n > 0 {
+		packRunMaxStored = n << 10
+	}
+	l.put("exe", large)
+	l.put("tiny", genRandomBytes(31, 4096))
+	l.put("medium", genRandomBytes(10, 1<<20))
+	l.put("bulk", genRandomBytes(35, 8<<20))
+	if root := os.Getenv("VERSIONS"); root != "" {
+		for i := range 5 {
+			body, err := os.ReadFile(filepath.Join(root, strconv.Itoa(i)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			fmt.Printf("version=%d bytes=%d sha=%x\n", i, len(body), sha256.Sum256(body))
+			l.put(fmt.Sprintf("rev%d", i), body)
+		}
+		l.reclaim()
+		rep := l.migrate(AuthPolicy{MaxDepth: 2, MinSaving: 0.05})
+		fmt.Printf("admitted=%d pinned=%d plans=%+v\n", rep.Admitted, rep.Pinned, rep.Plans)
+		l.reclaim()
+	} else if os.Getenv("AUTH") != "" {
+		seed, size := uint64(21), 3_000_000
+		if os.Getenv("HISTORY2") != "" {
+			seed, size = 871, 4_719_017
+		}
+		fmt.Printf("history=%d size=%d\n", seed, size)
+		for i, b := range authHistory(seed, 5, size) {
+			l.put(fmt.Sprintf("hist%d", i), b)
+		}
+		l.reclaim()
+		rep := l.migrate(AuthPolicy{MaxDepth: 2, MinSaving: 0.05})
+		if rep.Admitted < 4 {
+			t.Fatal(rep.Admitted)
+		}
+		fmt.Printf("admitted=%d pinned=%d plans=%+v\n", rep.Admitted, rep.Pinned, rep.Plans)
+		l.reclaim()
+	}
+	l.close()
+	l.open()
+	if os.Getenv("VERSIONS") != "" {
+		for i := range 5 {
+			sha := sha256.Sum256(l.want[fmt.Sprintf("rev%d", i)])
+			rec, err := l.s.authLoad(sha)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if rec == nil {
+				fmt.Printf("rev=%d CDC\n", i)
+				continue
+			}
+			fmt.Printf("rev=%d form=%d depth=%d pieces=%d bases=%d\n", i, rec.Form, rec.Depth, len(rec.Pieces), len(rec.Bases))
+		}
+	}
+	tr := new(packTrace)
+	// Payload traffic reported by the native record path. Excludes
+	// headers, counts a span as its decoded payload, and can overlap
+	// the separate sparse window fetches. Never add it to disk bytes.
+	type recordCost struct{ calls, stored, logical, readNS, decodeNS int64 }
+	var counts recordCost
+	var recordMu sync.Mutex
+	if os.Getenv("NOTRACE") == "" {
+		tr.OnRecord = func(_ *[32]byte, _ int32, _ int64, stored, logical uint32, _ byte, readNS, decodeNS int64) {
+			recordMu.Lock()
+			counts.calls++
+			counts.stored += int64(stored)
+			counts.logical += int64(logical)
+			counts.readNS += readNS
+			counts.decodeNS += decodeNS
+			recordMu.Unlock()
+		}
+	}
+	current := func() recordCost {
+		recordMu.Lock()
+		defer recordMu.Unlock()
+		return counts
+	}
+	if os.Getenv("NOTRACE") == "" {
+		l.s.packTrace = tr
+	}
+	srv, signer := newTestServerAndSignerFor(t, l.s)
+	ts := httptest.NewServer(srv)
+	defer ts.Close()
+	client := ts.Client()
+	cpu := func() (int64, int64) {
+		var u syscall.Rusage
+		if syscall.Getrusage(syscall.RUSAGE_SELF, &u) != nil {
+			panic("rusage")
+		}
+		return u.Utime.Nano() + u.Stime.Nano(), u.Maxrss
+	}
+	ioStats := func() (v [6]int64) {
+		b, err := os.ReadFile("/proc/self/io")
+		if err != nil {
+			panic(err)
+		}
+		s := strings.Fields(string(b))
+		for i := range v {
+			v[i], _ = strconv.ParseInt(s[2*i+1], 10, 64)
+		}
+		return
+	}
+	if p := os.Getenv("PROFILE"); p != "" {
+		f, err := os.Create(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer f.Close()
+		if err = pprof.StartCPUProfile(f); err != nil {
+			t.Fatal(err)
+		}
+		defer pprof.StopCPUProfile()
+	}
+	// Optional, untimed measurements at quiescence. The GC probes change
+	// pool behavior, so use separate processes for timing comparisons.
+	report := func(phase string) {
+		if os.Getenv("FOOTPRINT") == "" {
+			return
+		}
+		var m runtime.MemStats
+		stat := func(stage string) {
+			runtime.ReadMemStats(&m)
+			v, err := os.ReadFile("/proc/self/smaps_rollup")
+			if err != nil {
+				t.Fatal(err)
+			}
+			f := strings.Fields(string(v))
+			val := func(label string) string {
+				i := slices.Index(f, label+":")
+				if i < 0 || i+1 >= len(f) {
+					t.Fatal(label)
+				}
+				return f[i+1]
+			}
+			fmt.Printf("phase=%s stage=%s rssKiB=%s anonKiB=%s heapAllocB=%d heapB=%d idleB=%d releasedB=%d numGC=%d\n", phase, stage, val("Rss"), val("Anonymous"), m.HeapAlloc, m.HeapInuse, m.HeapIdle, m.HeapReleased, m.NumGC)
+		}
+		stat("beforeGC")
+		runtime.GC()
+		debug.FreeOSMemory()
+		stat("scavenged")
+	}
+	throttle := func() [3]int64 {
+		var r [3]int64
+		v, err := os.ReadFile("/sys/fs/cgroup/cpu.stat")
+		if err == nil {
+			f := strings.Fields(string(v))
+			for j, k := range []string{"nr_periods", "nr_throttled", "throttled_usec"} {
+				if i := slices.Index(f, k); i >= 0 && i+1 < len(f) {
+					r[j], _ = strconv.ParseInt(f[i+1], 10, 64)
+				}
+			}
+		}
+		return r
+	}
+	report("setup")
+	for _, spec := range strings.Fields(os.Getenv("CASES")) {
+		// key/response size KiB (0 whole)/clients/count [optional +scrub]
+		f := strings.Split(strings.TrimSuffix(spec, "+scrub"), "/")
+		key := f[0]
+		body := l.want[key]
+		size, _ := strconv.Atoi(f[1])
+		size *= 1024
+		c, _ := strconv.Atoi(f[2])
+		n, _ := strconv.Atoi(f[3])
+		if len(body) == 0 || size > len(body) || n < c || c < 1 {
+			t.Fatal(spec)
+		}
+		// Model a single costly prior completion, outside the measured
+		// interval. No cached blocks or changes to the measured reads.
+		if os.Getenv("PRIME_LONG") != "" {
+			_, sm, err := l.s.headServed("b", key)
+			if err != nil {
+				t.Fatal(err)
+			}
+			w := l.s.win.Load()
+			if w == nil || size != 0 || int64(len(body)) > w.budget/2 || len(body) <= spanMaxRequest {
+				t.Fatal("not a long read")
+			}
+			door, tag := w.doorOf(longKey(sm.sha, 0))
+			door.Store(tag)
+			fmt.Printf("prime=%s bytes=%d budget=%d\n", key, len(body), w.budget)
+		}
+		// Side clients issue signed ranges until the measured large
+		// transfers finish. Include their CPU and bytes in process totals.
+		mixed := strings.Fields(os.Getenv("SIDE"))
+		sideLat := make([][]int64, len(mixed))
+		periodUS, err := strconv.Atoi(os.Getenv("PERIOD_US"))
+		if err != nil || periodUS <= 0 {
+			t.Fatal("invalid period")
+		}
+		period := time.Duration(periodUS) * time.Microsecond
+		plannedLat := make([][]int64, len(mixed))
+		lat, first := make([]int64, n), make([]int64, n)
+		buf := make([][]byte, c)
+		for i := range buf {
+			buf[i] = make([]byte, 64<<10)
+		}
+		var wg sync.WaitGroup
+		var a, b runtime.MemStats
+		// Diagnostic processes only. Process HWM includes fixture creation,
+		// so sample live resident pages during service too. Polling misses
+		// short peaks. Keep these separate from timing-only runs.
+		var samples, maxBusy, maxHelp, maxFG, maxHold, maxRSS, baseRSS, sumHold int64
+		sample := func() {
+			raw, err := os.ReadFile("/proc/self/statm")
+			if err != nil {
+				panic(err)
+			}
+			pages, err := strconv.ParseInt(strings.Fields(string(raw))[1], 10, 64)
+			if err != nil {
+				panic(err)
+			}
+			rss := pages * int64(os.Getpagesize()) / 1024
+			if samples == 0 {
+				baseRSS = rss
+			}
+			samples++
+			maxRSS = max(maxRSS, rss)
+			h := authLongHeld.Load()
+			maxHold = max(maxHold, h)
+			sumHold += h
+			maxBusy = max(maxBusy, authLongBusy.Load())
+			maxHelp = max(maxHelp, int64(len(blockDecodeHelpers)))
+			maxFG = max(maxFG, int64(l.s.fg.n.Load()))
+		}
+		sampling := os.Getenv("SAMPLE_RSS") != ""
+		if sampling {
+			sample()
+		}
+		before := current()
+		cc0 := l.s.ccache.stats()
+		win0, winB0 := tr.WinReads.Load(), tr.WinBytes.Load()
+		cg := throttle()
+		pre := ioStats()
+		bytes0, reads0 := tr.StoredBytes.Load(), tr.ReadAts.Load()
+		runtime.ReadMemStats(&a)
+		u0, _ := cpu()
+		start := time.Now()
+		stop := make(chan struct{})
+		var bg sync.WaitGroup
+		if sampling {
+			bg.Add(1)
+			go func() {
+				defer bg.Done()
+				t := time.NewTicker(5 * time.Millisecond)
+				defer t.Stop()
+				for {
+					select {
+					case <-stop:
+						return
+					case <-t.C:
+						sample()
+					}
+				}
+			}()
+		}
+		var scanned int64
+		if strings.HasSuffix(spec, "+scrub") {
+			bg.Add(1)
+			go func() {
+				defer bg.Done()
+				for {
+					select {
+					case <-stop:
+						return
+					default:
+					}
+					r, err := scrubSealedPacks(l.dir, l.s.format.StoreFormatVersion, 0, 1, "")
+					if err != nil || r.IssueCount != 0 || r.AssignedBytes == 0 {
+						t.Errorf("scrub %+v %v", r, err)
+						return
+					}
+					scanned += r.AssignedBytes
+				}
+			}()
+		}
+		for id, short := range mixed {
+			width := 4096
+			if strings.HasPrefix(short, "long-") {
+				width = 2033 << 10
+				short = strings.TrimPrefix(short, "long-")
+			}
+			expected := l.want[short]
+			if len(expected) < width {
+				t.Fatal("short key", short)
+			}
+			bg.Add(1)
+			go func() {
+				defer bg.Done()
+				buf := make([]byte, width+1)
+				for k := 0; ; k++ {
+					select {
+					case <-stop:
+						return
+					default:
+					}
+					due := start.Add(time.Duration(k)*period + time.Duration(id)*period/time.Duration(len(mixed)))
+					if left := time.Until(due); left > 0 {
+						time.Sleep(left)
+						select {
+						case <-stop:
+							return
+						default:
+						}
+					}
+					lo := (k*87539 + 127) % (len(expected) - width + 1)
+					start := time.Now()
+					req := mustSignedRequest(t, signer, "GET", ts.URL+"/b/"+short, nil)
+					req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", lo, lo+width-1))
+					resp, err := client.Do(req)
+					if err != nil {
+						t.Error(err)
+						return
+					}
+					n, err := io.ReadFull(resp.Body, buf)
+					resp.Body.Close()
+					if n != width || err != io.ErrUnexpectedEOF || resp.StatusCode != 206 || resp.ContentLength != int64(width) || !bytes.Equal(buf[:width], expected[lo:lo+width]) {
+						t.Errorf("side %s %d %d %v", short, resp.StatusCode, n, err)
+						return
+					}
+					now := time.Now()
+					sideLat[id] = append(sideLat[id], now.Sub(start).Microseconds())
+					plannedLat[id] = append(plannedLat[id], now.Sub(due).Microseconds())
+				}
+			}()
+		}
+		for j := 0; j < c; j++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				for i := j; i < n; i += c {
+					want := body
+					status := 200
+					t0 := time.Now()
+					req := mustSignedRequest(t, signer, "GET", ts.URL+"/b/"+key, nil)
+					if size > 0 {
+						lo := (i*791969 + 313) % (len(body) - size + 1)
+						want = body[lo : lo+size]
+						status = 206
+						req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", lo, lo+size-1))
+					}
+					resp, err := client.Do(req)
+					if err != nil {
+						t.Error(err)
+						return
+					}
+					if resp.StatusCode != status || resp.ContentLength != int64(len(want)) {
+						resp.Body.Close()
+						t.Errorf("status %d len %d", resp.StatusCode, resp.ContentLength)
+						return
+					}
+					pos := 0
+					for {
+						nr, re := resp.Body.Read(buf[j])
+						if pos == 0 && nr > 0 {
+							first[i] = time.Since(t0).Microseconds()
+						}
+						if pos+nr > len(want) || !bytes.Equal(buf[j][:nr], want[pos:pos+nr]) {
+							resp.Body.Close()
+							t.Errorf("wrong bytes at %d", pos)
+							return
+						}
+						pos += nr
+						if re != nil {
+							if re != io.EOF || pos != len(want) {
+								t.Errorf("short %d %v", pos, re)
+							}
+							break
+						}
+					}
+					resp.Body.Close()
+					lat[i] = time.Since(t0).Microseconds()
+				}
+			}()
+		}
+		wg.Wait()
+		close(stop)
+		wall := time.Since(start)
+		u1, rss := cpu()
+		runtime.ReadMemStats(&b)
+		post := ioStats()
+		cg1 := throttle()
+		bg.Wait()
+		after := current()
+		cc1 := l.s.ccache.stats()
+		fmt.Printf("chunkHits=%d misses=%d admits=%d evictions=%d keptB=%d budgetB=%d\n", cc1.Hits-cc0.Hits, cc1.Misses-cc0.Misses, cc1.Admits-cc0.Admits, cc1.Evictions-cc0.Evictions, cc1.Bytes, cc1.Budget)
+		if tr.OnRecord != nil {
+			fmt.Printf("records=%d storedB=%d logicalB=%d recordReadNS=%d recordDecodeNS=%d winReads=%d winB=%d\n",
+				after.calls-before.calls, after.stored-before.stored, after.logical-before.logical, after.readNS-before.readNS, after.decodeNS-before.decodeNS, tr.WinReads.Load()-win0, tr.WinBytes.Load()-winB0)
+		}
+		fmt.Printf("gcRuns=%d gcPauseUS=%d\n", b.NumGC-a.NumGC, (b.PauseTotalNs-a.PauseTotalNs)/1000)
+		if sampling {
+			fmt.Printf("samples=%d startKiB=%d highKiB=%d heldMaxB=%d heldMeanB=%d busyMax=%d helpersMax=%d fgMax=%d\n", samples, baseRSS, maxRSS, maxHold, sumHold/samples, maxBusy, maxHelp, maxFG)
+		}
+		fmt.Printf("periods=%d throttled=%d throttledUS=%d\n", cg1[0]-cg[0], cg1[1]-cg[1], cg1[2]-cg[2])
+		for j, v := range sideLat {
+			slices.Sort(v)
+			n := len(v)
+			if n == 0 {
+				t.Fatal("side did not run")
+			}
+			planned := int((wall - time.Duration(j)*period/time.Duration(len(mixed)) + period - 1) / period)
+			lat := plannedLat[j]
+			slices.Sort(lat)
+			fmt.Printf("paced=%s periodUS=%d scheduled=%d completed=%d outstanding=%d p50=%d p95=%d p99=%d max=%d\n", mixed[j], periodUS, planned, n, max(planned-n, 0), lat[(n-1)/2], lat[(95*n-1)/100], lat[(99*n-1)/100], lat[n-1])
+			fmt.Printf("side=%s n=%d rps=%.1f p50=%d p95=%d p99=%d max=%d\n", mixed[j], n, float64(n)/wall.Seconds(), v[(n-1)/2], v[(95*n-1)/100], v[(99*n-1)/100], v[n-1])
+		}
+		if os.Getenv("OBSERVE_WIN") != "" {
+			fmt.Printf("cache=%+v\n", l.s.WindowCacheStats())
+		}
+		if os.Getenv("OBSERVE_XD") != "" {
+			fmt.Printf("programs=%+v\n", l.s.xdprogs.stats())
+		}
+		report(spec)
+		runtime.KeepAlive(l)
+		if t.Failed() {
+			t.FailNow()
+		}
+		if os.Getenv("OBSERVE_LONG") != "" {
+			w := l.s.win.Load()
+			_, sm, err := l.s.headServed("b", key)
+			if err != nil {
+				t.Fatal(err)
+			}
+			fmt.Printf("cumulative hits=%d kept=%d collecting=%d touched=%t\n", w.st.spanHits.Load(), w.st.spanKept.Load(), w.collecting.Load(), w.touched(longKey(sm.sha, 0)))
+		}
+		slices.Sort(lat)
+		slices.Sort(first)
+		if size == 0 {
+			size = len(body)
+		}
+		fmt.Printf("case=%s MBs=%.1f wallMS=%.2f cpuUSop=%.1f first50=%d first95=%d p50=%d p95=%d p99=%d heapBop=%d allocOp=%d rssKiB=%d packBop=%d preads=%.2f syscr=%d syscw=%d diskR=%d diskW=%d scrub=%d\n", spec, float64(n*size)/wall.Seconds()/1e6, wall.Seconds()*1000, float64(u1-u0)/1e3/float64(n), first[(n-1)/2], first[(95*n-1)/100], lat[(n-1)/2], lat[(95*n-1)/100], lat[(99*n-1)/100], (b.TotalAlloc-a.TotalAlloc)/uint64(n), (b.Mallocs-a.Mallocs)/uint64(n), rss, (tr.StoredBytes.Load()-bytes0)/int64(n), float64(tr.ReadAts.Load()-reads0)/float64(n), post[2]-pre[2], post[3]-pre[3], post[4]-pre[4], post[5]-pre[5], scanned)
+	}
+}
