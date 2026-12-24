@@ -1,0 +1,151 @@
+//go:build f52lab
+
+// F52 lab (outside routine discovery): chunk files with the engine's own chunker, with and without
+// Parquet page cuts, and report chunk counts, how many declared page starts are cuts, and the new bytes
+// a piece (a byte range of a source, chunked as its own object) needs against the source's chunks.
+//   F52_FILES=a.parquet,b.parquet F52_PIECES=pieces.json go test -tags f52lab -run TestF52Lab -v
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"strings"
+	"testing"
+)
+
+type f52chunk struct {
+	off, n int64
+	sum    [32]byte
+}
+
+func f52chunks(t *testing.T, r io.Reader) []f52chunk {
+	c := newCDCChunker(r)
+	defer c.release()
+	var out []f52chunk
+	var off int64
+	for {
+		d, err := c.nextView()
+		if err == io.EOF {
+			return out
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		out = append(out, f52chunk{off, int64(len(d)), sha256.Sum256(d)})
+		off += int64(len(d))
+	}
+}
+
+type f52piece struct {
+	Src   string    `json:"src"`
+	Name  string    `json:"name"`
+	Parts [][2]int64 `json:"parts"` // byte ranges of src, joined in order
+	Lit   []string  `json:"lit,omitempty"` // optional files whose bytes are appended (footers)
+}
+
+func TestF52Lab(t *testing.T) {
+	for _, mode := range []string{"nopagecut", ""} {
+		ingestAblate.noPageCut = mode == "nopagecut"
+		label := map[bool]string{true: "cdc", false: "pagecut"}[ingestAblate.noPageCut]
+		srcSet := map[string]map[[32]byte]bool{}
+		for _, f := range strings.Split(os.Getenv("F52_FILES"), ",") {
+			if f == "" {
+				continue
+			}
+			b, err := os.ReadFile(f)
+			if err != nil {
+				t.Fatal(err)
+			}
+			ch := f52chunks(t, strings.NewReader(string(b)))
+			set := map[[32]byte]bool{}
+			cuts := map[int64]bool{}
+			small := 0
+			for _, c := range ch {
+				set[c.sum] = true
+				cuts[c.off] = true
+				if c.n < cdcMinChunkSize {
+					small++
+				}
+			}
+			srcSet[f] = set
+			fmt.Printf("F52LAB mode=%s file=%s chunks=%d small=%d bytes=%d\n", label, f, len(ch), small, len(b))
+			if pf := os.Getenv("F52_PAGES"); pf != "" { // JSON list of page starts per file
+				var pages map[string][]int64
+				data, _ := os.ReadFile(pf)
+				json.Unmarshal(data, &pages)
+				hit, bad := 0, 0
+				var offs []int64
+				for _, c := range ch {
+					offs = append(offs, c.off)
+				}
+				for _, p := range pages[f] {
+					if cuts[p] {
+						hit++
+						continue
+					}
+					prev := int64(0) // the last cut before p must be within cdcFormatMinSegment
+					for _, o := range offs {
+						if o < p {
+							prev = o
+						}
+					}
+					if !ingestAblate.noPageCut && p-prev >= cdcFormatMinSegment {
+						bad++
+					}
+				}
+				if bad > 0 {
+					t.Errorf("%s: %d page starts at least %d bytes after the last cut are not cuts", f, bad, cdcFormatMinSegment)
+				}
+				fmt.Printf("F52LAB mode=%s file=%s page_starts=%d cut=%d\n", label, f, len(pages[f]), hit)
+			}
+		}
+		if pf := os.Getenv("F52_PIECES"); pf != "" {
+			var pieces []f52piece
+			data, err := os.ReadFile(pf)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := json.Unmarshal(data, &pieces); err != nil {
+				t.Fatal(err)
+			}
+			for _, p := range pieces {
+				src, err := os.ReadFile(p.Src)
+				if err != nil {
+					t.Fatal(err)
+				}
+				var buf []byte
+				for _, r := range p.Parts {
+					buf = append(buf, src[r[0]:r[0]+r[1]]...)
+				}
+				for _, l := range p.Lit {
+					lb, err := os.ReadFile(l)
+					if err != nil {
+						t.Fatal(err)
+					}
+					buf = append(buf, lb...)
+				}
+				set := srcSet[p.Src]
+				if set == nil {
+					t.Fatalf("source %s not chunked", p.Src)
+				}
+				var reused, fresh int64
+				ch := f52chunks(t, strings.NewReader(string(buf)))
+				for _, c := range ch {
+					if set[c.sum] {
+						reused += c.n
+					} else {
+						fresh += c.n
+					}
+					if p.Name == os.Getenv("F52_DEBUG") {
+						fmt.Printf("F52DBG mode=%s off=%d n=%d reused=%v\n", label, c.off, c.n, set[c.sum])
+					}
+				}
+				fmt.Printf("F52LAB mode=%s piece=%s bytes=%d chunks=%d reused=%d new=%d\n", label, p.Name, len(buf), len(ch), reused, fresh)
+			}
+		}
+	}
+	ingestAblate.noPageCut = false
+}

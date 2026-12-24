@@ -1,0 +1,828 @@
+From 97660344705d1b27f8407f6da60e55e22aec3fd1 Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Thu, 24 Dec 2026 10:45:55 +0000
+Subject: [PATCH] Cut Parquet streams at page boundaries
+
+The chunker follows a Parquet file's page chain and makes page starts, inline
+column metadata and the footer start cuts, so pages share chunks wherever they
+stand (projections, rewrites) and column reads stop at their own chunks. Every
+ingest route agrees; ZEROS3_INGEST_ABLATE=nopagecut restores plain CDC.
+---
+ zeros3.go          | 315 +++++++++++++++++++++++++++++++++-
+ zeros3_f52_test.go | 408 +++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 718 insertions(+), 5 deletions(-)
+ create mode 100644 zeros3_f52_test.go
+
+diff --git a/zeros3.go b/zeros3.go
+index ca04c184d..852ddef90 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -786,6 +786,302 @@ func cdcScan(p []byte, hash, mask uint64) (int, uint64) {
+ 	return -1, hash
+ }
+ 
++// =============================================================================
++// 3a. Format cuts: Parquet page boundaries (F52)
++//
++// A Parquet file is "PAR1", then its pages in order, each a Thrift compact
++// PageHeader followed by compressed_page_size bytes; some writers put a column
++// chunk's ColumnMetaData between chunks (ColumnChunk.file_offset); the footer
++// follows the last page. Readers fetch column chunks and pages, and new files
++// (projections, rewrites with a column added or dropped, row groups reordered)
++// carry the same page bytes at other offsets. Content-defined cuts resynchronize
++// about one chunk after a moved page starts, so a page that moves takes up to a
++// chunk of new bytes at each edge, and a read of one column decodes and checks
++// the neighbours' bytes in its edge chunks.
++//
++// pqWalk follows the page chain from the start of a stream and makes every page
++// start, every inline metadata start and the end of the chain a cut, where the
++// chunk before it holds at least cdcFormatMinSegment bytes; after such a cut the
++// content-defined search starts again. Which position is a cut depends only on
++// the bytes from the start of the stream to it, so equal files have equal chunks
++// and a page that appears in two files at any offset starts a chunk in both;
++// a cut never changes a byte, only where chunks end. A stream that does not start
++// with "PAR1", or a header that does not parse within cdcPQHeaderMax, ends the
++// walk: the rest is cut by content alone, as before. ZEROS3_INGEST_ABLATE=nopagecut
++// turns it off (research control).
++// =============================================================================
++
++const (
++	cdcFormatMinSegment = 1 << 10  // least chunk before a format cut is honoured
++	cdcPQHeaderMax      = 64 << 10 // longest PageHeader or inline ColumnMetaData followed
++	cdcPQPageMax        = 1 << 30  // a larger compressed_page_size ends the walk
++)
++
++// pqWalk is the page-chain state of one stream. The zero value is ready.
++type pqWalk struct {
++	state     int8   // 0: expect PAR1 at 0; 1: walking; 2: done
++	afterMeta bool   // next follows inline metadata: a cut whatever the segment before it
++	cuts      int64  // format cuts made
++	next      int64  // absolute offset of the next header
++	hdr       []byte // bytes of the header at next seen so far
++	have      int64  // absolute end of hdr
++}
++
++// limit returns how long the chunk starting at abs may be, given the bytes d at
++// abs (eof: no byte follows d): the distance to the next format cut within d, or
++// -1 for none.
++//
++// A page start is a cut where the chunk before it holds at least
++// cdcFormatMinSegment bytes; the first page always is (after "PAR1"). Inline
++// ColumnMetaData (ColumnChunk.file_offset) starts a cut the same way, and the
++// page after it always is one: a projection or rewrite that drops the metadata
++// then cuts where the source did on both sides of it. The end of the chain (the
++// footer, or the metadata before it) is a cut like a page start. Whether a
++// position is a cut never depends on the bytes at or after it, so no cut waits
++// for bytes beyond the chunk's window; the header there only says where the next
++// position is, and one that ends beyond d puts that position beyond d too.
++func (w *pqWalk) limit(abs int64, d []byte, eof bool) int {
++	if ingestAblate.noPageCut || w.state == 2 {
++		return -1
++	}
++	if w.state == 0 {
++		if abs != 0 || (len(d) < 4 && eof) || (len(d) >= 4 && string(d[:4]) != "PAR1") {
++			w.state = 2
++			return -1
++		}
++		if len(d) < 4 {
++			return -1
++		}
++		// The magic is a chunk of its own, so the first page starts a chunk
++		// as it does wherever it stands in another file.
++		w.state, w.next, w.have, w.hdr, w.afterMeta = 1, 4, 4, w.hdr[:0], true
++	}
++	end := abs + int64(len(d))
++	for {
++		if w.next > end {
++			return -1
++		}
++		// At most one format cut per cdcMinChunkSize of stream (plus a few), so a
++		// crafted file cannot make more chunks than content-defined cuts could.
++		if q := w.next - abs; q > 0 && (q >= cdcFormatMinSegment || w.afterMeta) && w.cuts < 8+w.next/cdcMinChunkSize {
++			return int(q)
++		}
++		// Not a cut: the header at next says where the next position is.
++		if lo, hi := w.have, min(end, w.next+cdcPQHeaderMax); lo < hi {
++			if lo < abs { // bytes never shown: cannot happen for a stream fed in order
++				w.state = 2
++				return -1
++			}
++			w.hdr = append(w.hdr, d[lo-abs:hi-abs]...)
++			w.have = hi
++		}
++		n, payload, ok, more := pqPageHeaderLen(w.hdr)
++		meta := false
++		if !ok && !more {
++			if m, ok2, more2 := tcStructLen(w.hdr, 0); ok2 {
++				_, _, ok3, more3 := pqPageHeaderLen(w.hdr[m:])
++				n, payload, ok, more, meta = m, 0, ok3, more3, true
++			} else {
++				more = more2
++			}
++		}
++		if !ok {
++			if more && !eof && len(w.hdr) < cdcPQHeaderMax {
++				return -1 // the header ends beyond d, so the next position does too
++			}
++			w.state = 2 // the end of the chain
++			return -1
++		}
++		w.next += int64(n) + payload
++		w.afterMeta = meta
++		w.hdr, w.have = w.hdr[:0], w.next
++	}
++}
++
++// passive reports that w makes no more cuts: content-defined cuts alone decide.
++func (w *pqWalk) passive() bool { return w.state == 2 || ingestAblate.noPageCut }
++
++// cdcCutLimited is cdcCut for a chunk at abs under the format cuts of w.
++func cdcCutLimited(w *pqWalk, abs int64, d []byte, i int, hash uint64, eof bool) (int, int, uint64) {
++	q := w.limit(abs, d, eof)
++	if q < 0 {
++		return cdcCut(d, i, hash)
++	}
++	if n, sc, h := cdcCut(d[:q], i, hash); n > 0 {
++		return n, sc, h
++	}
++	w.cuts++
++	return q, 0, 0
++}
++
++// pqPageHeaderLen parses a Thrift compact PageHeader at the start of b: its
++// length and compressed_page_size. more reports that b ends inside it.
++func pqPageHeaderLen(b []byte) (n int, payload int64, ok, more bool) {
++	var typ, unc, comp int64 = -1, -1, -1
++	i, last := 0, int16(0)
++	for {
++		if i >= len(b) {
++			return 0, 0, false, true
++		}
++		h := b[i]
++		i++
++		if h == 0 {
++			break
++		}
++		t, d := h&15, int16(h>>4)
++		id := last + d
++		if d == 0 {
++			v, k := tcVarint(b[i:])
++			if k <= 0 {
++				return 0, 0, false, k == 0
++			}
++			i += k
++			id = int16(int64(v>>1) ^ -int64(v&1))
++		}
++		last = id
++		if id >= 1 && id <= 3 && t == 5 {
++			v, k := tcVarint(b[i:])
++			if k <= 0 {
++				return 0, 0, false, k == 0
++			}
++			i += k
++			x := int64(v>>1) ^ -int64(v&1)
++			switch id {
++			case 1:
++				typ = x
++			case 2:
++				unc = x
++			case 3:
++				comp = x
++			}
++			continue
++		}
++		m, ok, more := tcSkip(b[i:], t, 0)
++		if !ok {
++			return 0, 0, false, more
++		}
++		i += m
++		if i > cdcPQHeaderMax {
++			return 0, 0, false, false
++		}
++	}
++	if typ < 0 || typ > 3 || unc < 0 || comp < 0 || comp > cdcPQPageMax {
++		return 0, 0, false, false
++	}
++	return i, comp, true, false
++}
++
++// tcVarint reads an unsigned varint: its value and length, 0 when b ends inside
++// it, -1 when it is longer than ten bytes.
++func tcVarint(b []byte) (uint64, int) {
++	var v uint64
++	for i := 0; i < len(b); i++ {
++		if i == 10 {
++			return 0, -1
++		}
++		v |= uint64(b[i]&0x7f) << (7 * i)
++		if b[i] < 0x80 {
++			return v, i + 1
++		}
++	}
++	return 0, 0
++}
++
++// tcStructLen is the length of the Thrift compact struct at the start of b.
++func tcStructLen(b []byte, depth int) (int, bool, bool) {
++	if depth > 16 {
++		return 0, false, false
++	}
++	i := 0
++	for {
++		if i >= len(b) {
++			return 0, false, true
++		}
++		h := b[i]
++		i++
++		if h == 0 {
++			return i, true, false
++		}
++		if h>>4 == 0 {
++			_, k := tcVarint(b[i:])
++			if k <= 0 {
++				return 0, false, k == 0
++			}
++			i += k
++		}
++		m, ok, more := tcSkip(b[i:], h&15, depth)
++		if !ok {
++			return 0, false, more
++		}
++		i += m
++		if i > cdcPQHeaderMax {
++			return 0, false, false
++		}
++	}
++}
++
++// tcSkip is the length of one Thrift compact value of type t at the start of b.
++func tcSkip(b []byte, t byte, depth int) (int, bool, bool) {
++	switch t {
++	case 1, 2: // booleans are in the field header
++		return 0, true, false
++	case 3:
++		if len(b) < 1 {
++			return 0, false, true
++		}
++		return 1, true, false
++	case 4, 5, 6:
++		_, k := tcVarint(b)
++		return max(k, 0), k > 0, k == 0
++	case 7:
++		if len(b) < 8 {
++			return 0, false, true
++		}
++		return 8, true, false
++	case 8:
++		v, k := tcVarint(b)
++		if k <= 0 {
++			return 0, false, k == 0
++		}
++		if v > cdcPQHeaderMax {
++			return 0, false, false
++		}
++		if uint64(len(b)-k) < v {
++			return 0, false, true
++		}
++		return k + int(v), true, false
++	case 9, 10:
++		if len(b) < 1 {
++			return 0, false, true
++		}
++		n, et, i := uint64(b[0]>>4), b[0]&15, 1
++		if n == 15 {
++			v, k := tcVarint(b[1:])
++			if k <= 0 {
++				return 0, false, k == 0
++			}
++			n, i = v, 1+k
++		}
++		if n > cdcPQHeaderMax || depth > 16 {
++			return 0, false, false
++		}
++		for range n {
++			m, ok, more := tcSkip(b[i:], et, depth+1)
++			if !ok {
++				return 0, false, more
++			}
++			i += m
++			if i > cdcPQHeaderMax {
++				return 0, false, false
++			}
++		}
++		return i, true, false
++	case 12:
++		return tcStructLen(b, depth+1)
++	}
++	return 0, false, false
++}
++
+ // cdcMaskLookback is how many trailing bytes can influence the low bits the
+ // cut masks test; both masks must fit in that many bits.
+ const cdcMaskLookback = 16
+@@ -810,6 +1106,8 @@ type cdcChunker struct {
+ 	owned      bool      // chunks are never overwritten: callers may keep them
+ 	pooled     *[]byte   // the first buffer; returned by release
+ 	more       []*[]byte // an owned chunker's further buffers
++	abs        int64     // stream offset of buf[start]
++	pq         pqWalk    // format cuts (section 3a)
+ }
+ 
+ // Byte buffers of the chunker and of pack verification are recycled by size
+@@ -895,7 +1193,7 @@ func (c *cdcChunker) release() {
+ func (c *cdcChunker) nextView() ([]byte, error) {
+ 	for empty := 0; ; {
+ 		d := c.buf[c.start:min(c.end, c.start+cdcMaxChunkSize)]
+-		n, scan, hash := cdcCut(d, c.scan, c.hash)
++		n, scan, hash := cdcCutLimited(&c.pq, c.abs, d, c.scan, c.hash, c.eof && c.end-c.start <= cdcMaxChunkSize)
+ 		if n == 0 && c.eof {
+ 			if len(d) == 0 {
+ 				return nil, io.EOF
+@@ -905,6 +1203,7 @@ func (c *cdcChunker) nextView() ([]byte, error) {
+ 		c.scan, c.hash = scan, hash
+ 		if n > 0 {
+ 			c.start += n
++			c.abs += int64(n)
+ 			return d[:n:n], nil
+ 		}
+ 		if c.end == len(c.buf) {
+@@ -2741,7 +3040,7 @@ const (
+ // (no background part digest)); production runs with none.
+ type ingestAblation struct {
+ 	noPipe, syncPublish, syncWrite, fullVerify, noEarlySync, noChunkPool bool
+-	noPartReuse, noAssemble, noPrefix                                    bool
++	noPartReuse, noAssemble, noPrefix, noPageCut                         bool
+ 	pipeMinMiB, pipeSlots                                                int
+ }
+ 
+@@ -2798,6 +3097,8 @@ func init() {
+ 			ingestAblate.noAssemble = true
+ 		case "noprefix":
+ 			ingestAblate.noPrefix = true
++		case "nopagecut":
++			ingestAblate.noPageCut = true
+ 		default:
+ 			if v, ok := strings.CutPrefix(strings.TrimSpace(f), "pipemin="); ok {
+ 				ingestAblate.pipeMinMiB, _ = strconv.Atoi(v)
+@@ -3026,6 +3327,7 @@ func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions,
+ 	var tail []byte // the unfinished chunk after the previous batch's last cut
+ 	var base int64  // stream offset of the next batch's first byte
+ 	scan, hash := 0, uint64(0)
++	var pq pqWalk
+ 	eof := false
+ 	for !eof || len(tail) > 0 {
+ 		b := p.get()
+@@ -3044,7 +3346,7 @@ func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions,
+ 		for off < filled {
+ 			d := b.buf[off:min(filled, off+cdcMaxChunkSize)]
+ 			var n int
+-			if n, scan, hash = cdcCut(d, scan, hash); n == 0 {
++			if n, scan, hash = cdcCutLimited(&pq, base+int64(off), d, scan, hash, eof && filled-off <= cdcMaxChunkSize); n == 0 {
+ 				if !eof {
+ 					break // resumed at scan in the next batch
+ 				}
+@@ -45008,6 +45310,7 @@ func (s *Store) assembleMultipart(parts []*multipartPart, total int64, extra has
+ 	defer putClassBuf(bp)
+ 	buf := *bp
+ 	start, end, scan, hash := 0, 0, 0, uint64(0)
++	var pq pqWalk
+ 	var whole *[32]byte
+ 	var wholeSum [32]byte
+ 	wholeLen := 0
+@@ -45021,7 +45324,9 @@ func (s *Store) assembleMultipart(parts []*multipartPart, total int64, extra has
+ 		p := &ring[consumed%assembleLookahead]
+ 		consumed++
+ 		last := !more && consumed == issued
+-		adopt := start == end && (p.cut || last) && !ingestAblate.noPartReuse
++		// A part chunk that began at a canonical cut and ended at its own content-defined
++		// cut is canonical too, unless format cuts (section 3a) may still fall inside it.
++		adopt := start == end && (p.cut || last) && !ingestAblate.noPartReuse && pq.passive()
+ 		if p.lazy && adopt {
+ 			// Hashed into the prefix when it was read and verified; reference it.
+ 			fireTestHook(hookBeforeChunkWrite)
+@@ -45071,7 +45376,7 @@ func (s *Store) assembleMultipart(parts []*multipartPart, total int64, extra has
+ 		end += copy(buf[end:], data)
+ 		for {
+ 			d := buf[start:min(end, start+cdcMaxChunkSize)]
+-			n, sc, h := cdcCut(d, scan, hash)
++			n, sc, h := cdcCutLimited(&pq, res.size, d, scan, hash, false)
+ 			if n == 0 {
+ 				scan, hash = sc, h
+ 				break
+diff --git a/zeros3_f52_test.go b/zeros3_f52_test.go
+new file mode 100644
+index 000000000..251147ae4
+--- /dev/null
++++ b/zeros3_f52_test.go
+@@ -0,0 +1,408 @@
++package main
++
++import (
++	"bytes"
++	"context"
++	"crypto/sha256"
++	"encoding/binary"
++	"io"
++	"math/rand/v2"
++	"os"
++	"path/filepath"
++	"slices"
++	"testing"
++	"testing/iotest"
++)
++
++// f52Varint appends a Thrift compact varint.
++func f52Varint(b []byte, v uint64) []byte {
++	for v >= 0x80 {
++		b = append(b, byte(v)|0x80)
++		v >>= 7
++	}
++	return append(b, byte(v))
++}
++
++// f52Page is a Thrift compact PageHeader (type, sizes, a data page header with
++// num_values) and its payload.
++func f52Page(r *rand.Rand, typ, size int) []byte {
++	zz := func(v int64) uint64 { return uint64(v<<1) ^ uint64(v>>63) }
++	h := []byte{0x15}
++	h = f52Varint(h, zz(int64(typ)))
++	h = append(h, 0x15)
++	h = f52Varint(h, zz(int64(size+size/3)))
++	h = append(h, 0x15)
++	h = f52Varint(h, zz(int64(size)))
++	h = append(h, 0x2c, 0x15) // field 5 (data_page_header): struct, its field 1 i32
++	h = f52Varint(h, zz(int64(size/4+1)))
++	h = append(h, 0x00, 0x00)
++	p := make([]byte, size)
++	for i := range p {
++		p[i] = byte(r.Uint32())
++	}
++	return append(h, p...)
++}
++
++// f52Meta is an inline ColumnMetaData-like struct: path and a few i64 fields.
++func f52Meta(r *rand.Rand) []byte {
++	m := []byte{0x15, 0x04, 0x19, 0x18, 0x03, 'c', 'o', 'l', 0x16}
++	m = f52Varint(m, uint64(r.IntN(1<<30)))
++	return append(m, 0x16, 0x02, 0x00)
++}
++
++// f52File is a synthetic Parquet byte layout: column chunks of a dictionary page
++// and data pages of mixed sizes, with inline metadata after every chunk when
++// meta is set, then a footer. It returns the bytes and each chunk's span.
++func f52File(seed uint64, rows, cols int, meta bool) ([]byte, [][2]int) {
++	r := rand.New(rand.NewPCG(seed, 52))
++	b := []byte("PAR1")
++	var spans [][2]int
++	for range rows {
++		for range cols {
++			start := len(b)
++			b = append(b, f52Page(r, 2, 16+r.IntN(4000))...)
++			for range 1 + r.IntN(4) {
++				b = append(b, f52Page(r, 0, 200+r.IntN(300<<10))...)
++			}
++			spans = append(spans, [2]int{start, len(b) - start})
++			if meta {
++				b = append(b, f52Meta(r)...)
++			}
++		}
++	}
++	foot := []byte{0x15, 0x02, 0x19, 0x1c, 0x00, 0x00} // version, an empty schema list, stop
++	b = append(b, foot...)
++	b = binary.LittleEndian.AppendUint32(b, uint32(len(foot)))
++	return append(b, "PAR1"...), spans
++}
++
++// f52Ref cuts data the plain way: page starts from a whole-buffer walk (the
++// rules of section 3a), content-defined cuts in between.
++func f52Ref(data []byte) []int {
++	var pos []int
++	if len(data) >= 4 && string(data[:4]) == "PAR1" && !ingestAblate.noPageCut {
++		at, after := 4, true
++		for {
++			pos = append(pos, at)
++			n, payload, ok, _ := pqPageHeaderLen(data[at:min(len(data), at+cdcPQHeaderMax)])
++			if !ok {
++				m, ok2, _ := tcStructLen(data[at:min(len(data), at+cdcPQHeaderMax)], 0)
++				if !ok2 {
++					break
++				}
++				if _, _, ok3, _ := pqPageHeaderLen(data[at+m : min(len(data), at+m+cdcPQHeaderMax)]); !ok3 {
++					break
++				}
++				n = m
++			}
++			_ = after
++			at += n + int(payload)
++			if at > len(data) {
++				break
++			}
++		}
++	}
++	// Decide cuts in order: the same rule as pqWalk.limit, but over positions known in advance.
++	var cuts []int
++	start, cutsMade, afterMeta := 0, 0, true
++	metaAt := map[int]bool{}
++	for i := 1; i < len(pos); i++ {
++		// pos[i] follows inline metadata when pos[i-1] was metadata
++		if _, _, ok, _ := pqPageHeaderLen(data[pos[i-1]:min(len(data), pos[i-1]+cdcPQHeaderMax)]); !ok {
++			metaAt[pos[i]] = true
++		}
++	}
++	pi := 0
++	for start < len(data) {
++		for pi < len(pos) && pos[pi] <= start {
++			pi++
++		}
++		d := data[start:min(len(data), start+cdcMaxChunkSize)]
++		n := 0
++		for k := pi; k < len(pos) && pos[k]-start <= len(d); k++ {
++			q := pos[k] - start
++			after := afterMeta && pos[k] == 4 || metaAt[pos[k]]
++			if (q >= cdcFormatMinSegment || after) && cutsMade < 8+pos[k]/cdcMinChunkSize {
++				if c, _, _ := cdcCut(d[:q], 0, 0); c > 0 {
++					n = c
++				} else {
++					n = q
++					cutsMade++
++				}
++				break
++			}
++		}
++		if n == 0 {
++			if c, _, _ := cdcCut(d, 0, 0); c > 0 {
++				n = c
++			} else {
++				n = len(d)
++			}
++		}
++		start += n
++		cuts = append(cuts, start)
++	}
++	return cuts
++}
++
++func f52Ends(t *testing.T, r io.Reader) []int {
++	t.Helper()
++	c := newCDCChunker(r)
++	defer c.release()
++	var ends []int
++	at := 0
++	for {
++		d, err := c.nextView()
++		if err == io.EOF {
++			return ends
++		}
++		mustOK(t, err)
++		at += len(d)
++		ends = append(ends, at)
++	}
++}
++
++func f52ManifestEnds(man manifestV1) []int {
++	var ends []int
++	at := 0
++	for _, c := range man.Chunks {
++		at += int(c.Length)
++		ends = append(ends, at)
++	}
++	return ends
++}
++
++// Every ingest route cuts a Parquet layout the same way, and the way of the
++// reference: the chunker however its source fragments, a PUT (pipelined above
++// 1 MiB), a multipart completion and a compose of the object; reads are exact.
++func TestF52PageCutsAgree(t *testing.T) {
++	data, spans := f52File(1, 3, 6, true)
++	want := f52Ref(data)
++	cuts := 0
++	for _, s := range spans {
++		if slices.Contains(want, s[0]) {
++			cuts++
++		}
++	}
++	if cuts != len(spans) {
++		t.Fatalf("%d of %d column chunk starts are cuts", cuts, len(spans))
++	}
++	for name, r := range map[string]io.Reader{
++		"whole": bytes.NewReader(data), "bytes": iotest.OneByteReader(bytes.NewReader(data)), "halves": iotest.HalfReader(bytes.NewReader(data)),
++	} {
++		if got := f52Ends(t, r); !slices.Equal(got, want) {
++			t.Fatalf("%s: chunker cuts differ from the reference (%d vs %d chunks)", name, len(got), len(want))
++		}
++	}
++	s := newTestStore(t)
++	mustOK(t, s.CreateBucket("b"))
++	_, err := s.PutObject("b", "put", data, "application/octet-stream", nil)
++	mustOK(t, err)
++	uid, err := s.CreateMultipartUpload("b", "mp", "application/octet-stream", nil)
++	mustOK(t, err)
++	var parts []completedPart
++	for i, off := 1, 0; off < len(data); i, off = i+1, off+5<<20 {
++		etag, err := s.UploadPart("b", "mp", uid, i, data[off:min(len(data), off+5<<20)])
++		mustOK(t, err)
++		parts = append(parts, completedPart{PartNumber: i, ETag: etag})
++	}
++	_, _, err = s.CompleteMultipartUpload("b", "mp", uid, parts)
++	mustOK(t, err)
++	src := 0
++	_, err = s.Compose(context.Background(), ComposeRequest{Bucket: "b", Key: "co", Sources: []ComposeSource{{Bucket: "b", Key: "put"}},
++		Ranges: []ComposeRange{{Source: &src}}})
++	mustOK(t, err)
++	for _, k := range []string{"put", "mp", "co"} {
++		_, man, err := s.HeadObject("b", k)
++		mustOK(t, err)
++		if got := f52ManifestEnds(man); !slices.Equal(got, want) {
++			t.Fatalf("%s: stored cuts differ from the reference (%d vs %d chunks)", k, len(got), len(want))
++		}
++		_, got, err := s.GetObject("b", k)
++		mustOK(t, err)
++		if !bytes.Equal(got, data) {
++			t.Fatalf("%s: read differs", k)
++		}
++	}
++}
++
++// A projection (the magic, some column chunks without the metadata between
++// them, a new footer) shares every chunk of its pages with the source.
++func TestF52PageCutsProjection(t *testing.T) {
++	data, spans := f52File(2, 4, 5, true)
++	s := newTestStore(t)
++	mustOK(t, s.CreateBucket("b"))
++	_, err := s.PutObject("b", "src", data, "", nil)
++	mustOK(t, err)
++	_, sman, err := s.HeadObject("b", "src")
++	mustOK(t, err)
++	have := map[string]bool{}
++	for _, c := range sman.Chunks {
++		have[c.SHA256] = true
++	}
++	src := 0
++	ranges := []ComposeRange{{Data: []byte("PAR1")}}
++	var page int64
++	for i, sp := range spans {
++		if i%5 == 1 || i%5 == 3 {
++			off, n := int64(sp[0]), int64(sp[1])
++			ranges = append(ranges, ComposeRange{Source: &src, Offset: off, Length: &n})
++			page += n
++		}
++	}
++	ranges = append(ranges, ComposeRange{Data: []byte{0x15, 0x02, 0x00, 3, 0, 0, 0, 'P', 'A', 'R', '1'}})
++	_, err = s.Compose(context.Background(), ComposeRequest{Bucket: "b", Key: "proj", Sources: []ComposeSource{{Bucket: "b", Key: "src"}}, Ranges: ranges})
++	mustOK(t, err)
++	_, pman, err := s.HeadObject("b", "proj")
++	mustOK(t, err)
++	var fresh int64
++	for _, c := range pman.Chunks {
++		if !have[c.SHA256] {
++			fresh += c.Length
++		}
++	}
++	if fresh > 4+11 { // the magic is a chunk of its own and shared; only the footer may be new
++		t.Fatalf("projection of %d page bytes stores %d new bytes", page, fresh)
++	}
++	ingestAblate.noPageCut = true
++	defer func() { ingestAblate.noPageCut = false }()
++	_, err = s.Compose(context.Background(), ComposeRequest{Bucket: "b", Key: "proj2", Sources: []ComposeSource{{Bucket: "b", Key: "src"}}, Ranges: ranges})
++	mustOK(t, err)
++	_, pman2, err := s.HeadObject("b", "proj2")
++	mustOK(t, err)
++	var fresh2 int64
++	for _, c := range pman2.Chunks {
++		if !have[c.SHA256] {
++			fresh2 += c.Length
++		}
++	}
++	t.Logf("projection of %d page bytes: %d new bytes with page cuts, %d with content cuts only (source cut with page cuts)", page, fresh, fresh2)
++}
++
++// Streams that are not Parquet, and Parquet with the cuts switched off, are cut
++// by content alone, exactly as before.
++func TestF52PageCutsOff(t *testing.T) {
++	plain := func(data []byte) []int {
++		var ends []int
++		for at := 0; at < len(data); {
++			n := findCDCBoundary(data[at:])
++			at += n
++			ends = append(ends, at)
++		}
++		return ends
++	}
++	r := rand.New(rand.NewPCG(3, 52))
++	rnd := make([]byte, 3<<20)
++	for i := range rnd {
++		rnd[i] = byte(r.Uint32())
++	}
++	pq, _ := f52File(4, 2, 4, true)
++	notPQ := append([]byte("PAR2"), pq[4:]...)
++	for name, data := range map[string][]byte{"random": rnd, "magic only at the end": append(slices.Clone(rnd), "PAR1"...), "not PAR1": notPQ, "empty": nil, "magic": []byte("PAR1")} {
++		if got, want := f52Ends(t, bytes.NewReader(data)), plain(data); !slices.Equal(got, want) {
++			t.Fatalf("%s: %d chunks, plain CDC %d", name, len(got), len(want))
++		}
++	}
++	ingestAblate.noPageCut = true
++	defer func() { ingestAblate.noPageCut = false }()
++	if got, want := f52Ends(t, bytes.NewReader(pq)), plain(pq); !slices.Equal(got, want) {
++		t.Fatal("nopagecut does not restore plain CDC")
++	}
++}
++
++// A crafted file of tiny metadata and empty pages cannot make more chunks than
++// one per cdcMinChunkSize (plus 8) beyond content-defined cuts; damaged,
++// truncated and real fixture files keep their bytes.
++func TestF52PageCutsBounded(t *testing.T) {
++	r := rand.New(rand.NewPCG(5, 52))
++	crafted := []byte("PAR1")
++	for len(crafted) < 2<<20 {
++		crafted = append(crafted, 0x00)                    // an empty struct: "metadata"
++		crafted = append(crafted, f52Page(r, 0, 0)[:13]...) // a page header of an empty page
++	}
++	ends := f52Ends(t, bytes.NewReader(crafted))
++	if limit := 8 + len(crafted)/cdcMinChunkSize + len(crafted)/cdcMinChunkSize + 1; len(ends) > limit {
++		t.Fatalf("%d chunks for %d crafted bytes (limit %d)", len(ends), len(crafted), limit)
++	}
++	s := newTestStore(t)
++	mustOK(t, s.CreateBucket("b"))
++	var bodies [][]byte
++	for _, dir := range []string{"df113", "p7"} {
++		names, _ := filepath.Glob(filepath.Join("testdata", dir, "*.parquet"))
++		for _, n := range names {
++			b, err := os.ReadFile(n)
++			mustOK(t, err)
++			bodies = append(bodies, b)
++		}
++	}
++	if len(bodies) == 0 {
++		t.Fatal("no Parquet fixtures")
++	}
++	big, _ := f52File(6, 2, 3, false)
++	bodies = append(bodies, big, crafted)
++	for i, b := range slices.Clone(bodies) {
++		for _, cut := range []int{len(b) / 3, len(b) - 9, 5} {
++			if cut > 0 && cut < len(b) {
++				bodies = append(bodies, b[:cut])
++			}
++		}
++		flip := slices.Clone(b)
++		flip[r.IntN(len(flip))] ^= 0x5a
++		bodies = append(bodies, flip)
++		_ = i
++	}
++	for i, b := range bodies {
++		k := string(rune('a'+i%26)) + string(rune('a'+i/26))
++		_, err := s.PutObject("b", k, b, "", nil)
++		mustOK(t, err)
++		_, got, err := s.GetObject("b", k)
++		mustOK(t, err)
++		if !bytes.Equal(got, b) {
++			t.Fatalf("body %d read differs", i)
++		}
++		_, man, err := s.HeadObject("b", k)
++		mustOK(t, err)
++		for _, c := range man.Chunks {
++			if c.Length <= 0 || c.Length > cdcMaxChunkSize {
++				t.Fatalf("body %d: chunk of %d bytes", i, c.Length)
++			}
++		}
++		if got := f52Ends(t, bytes.NewReader(b)); !slices.Equal(got, f52ManifestEnds(man)) {
++			t.Fatalf("body %d: stored cuts differ from the chunker's", i)
++		}
++	}
++}
++
++// Whatever the bytes and however they arrive, the cuts partition the stream,
++// respect the chunk bounds and do not depend on read sizes.
++func FuzzF52PageCuts(f *testing.F) {
++	pq, _ := f52File(7, 1, 3, true)
++	f.Add(pq[:min(len(pq), 1<<16)], uint8(7))
++	f.Add([]byte("PAR1\x15\x00\x15\x02\x15\x02\x00xx"), uint8(1))
++	f.Fuzz(func(t *testing.T, body []byte, step uint8) {
++		data := append([]byte("PAR1"), body...)
++		whole := f52Ends(t, bytes.NewReader(data))
++		if len(data) > 0 && (len(whole) == 0 || whole[len(whole)-1] != len(data)) {
++			t.Fatalf("cuts do not end at the stream end")
++		}
++		prev := 0
++		for _, e := range whole {
++			if e-prev <= 0 || e-prev > cdcMaxChunkSize {
++				t.Fatalf("chunk of %d bytes", e-prev)
++			}
++			prev = e
++		}
++		got := f52Ends(t, &f52Stepper{r: bytes.NewReader(data), n: int(step)%97 + 1})
++		if !slices.Equal(got, whole) {
++			t.Fatalf("cuts depend on read sizes")
++		}
++		_ = sha256.Sum256
++	})
++}
++
++type f52Stepper struct {
++	r io.Reader
++	n int
++}
++
++func (s *f52Stepper) Read(p []byte) (int, error) { return s.r.Read(p[:min(len(p), s.n)]) }
+-- 
+2.43.0
+
