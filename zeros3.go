@@ -210294,7 +210294,9 @@ func runGocache(args []string) {
 // the content: a compressed cluster that imgZlib rebuilds exactly is left out of the file part, and its content lies
 // at decoded + (table number * table span) + guest offset, where it shares the chunks of the states as well. The
 // file's own tables say where each cluster goes, so nothing else is recorded: a cluster is rebuilt if its content is
-// allocated there. The volume needs no other volume, and a restore ends with the SHA-256 of the file.
+// allocated there. What the states hold is cloned from them (VolumeWriter.Clone). The volume needs no other volume
+// afterwards, and a restore ends with the SHA-256 of the file. An original names the active state of its file and not the
+// other way round, so a capture that ends between the two leaves nothing that points nowhere.
 //
 // Not supported, and refused: encryption, external data files, subclusters (extended L2), images in use, and unknown
 // incompatible features. Backing files are followed only on request (-chain), since a name in an image is not a

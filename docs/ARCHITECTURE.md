@@ -687,6 +687,11 @@ from its bytes when one is wanted.
   deletion. Open readers pin their generation; blocks that a writer has stored
   but not committed are live until it commits or closes.
 
+A generation may carry a **note** (DF176): a small JSON object given when it is published, part of the root
+and of its commitment, so bundles, archives, transfers and forks keep it. `VolumeChanges` compares two generations
+by the map nodes they do not share, and `Clone` maps ranges of any generation into a volume being
+written; neither reads content. The first note adds the store feature `volnotes`.
+
 The first volume adds the store feature `volumes`, and the first generation with
 extents `volextents`; older binaries refuse both. Volumes written before extents
 stay as they are until their next commit, which may patch their nodes.
@@ -732,6 +737,20 @@ Snapshots, snapshot bundles, `replicate`, `sync` and `fork` work on object
 namespaces and do not include volumes. Store-directory copies, managed
 backups, `verify`, `gc`, `repack`, tiers and `repair` do; `volume
 bundle-export` carries single generations.
+
+### Disk images
+
+`zeros3 image` (section 16zg, DF176) reads qcow2 and raw images and publishes their states, backing files and internal
+snapshots included, as generations of one volume.
+
+- **A state is identified** by its image's tables and, where a file may be written in place, by size and time
+  of the file. The note of its generation says which state it is and how consistent somebody declared it.
+- **Only declared changes are read:** clusters that two tables of one file map alike are the same bytes, and what an overlay
+  does not allocate is its backing file's. What happened to the volume since the state was captured comes from `VolumeChanges`.
+- **The image file itself** can be kept beside its states, as a volume of its own that needs no other. It holds the file,
+  mostly cloned from the states, but not the compressed clusters that zlib with qemu's parameters makes again from their
+  content: these are left out, and their content lies behind the file, shared with the states. The file's own tables
+  say where, and its SHA-256 proves a restore.
 
 ## File trees
 
