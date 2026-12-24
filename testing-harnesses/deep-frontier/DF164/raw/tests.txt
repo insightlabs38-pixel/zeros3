@@ -7,6 +7,8 @@ retire-all: 66 pass, 1 fail, 138 s. TestDF164BundleExport asked for a third of t
 race:       13 pass, 175 s: TestDF127ServedLongReads TestDF164PlannedReads TestDF164DamagedPlan TestDF164EarlyClose TestDF164Drop TestDF164Coalesce TestDF164LocalHasNoPlanner TestDF164ReleasesWhatItHolds TestDF164RunWindows TestDF164BundleExport TestDF88SettleAndCloseConcurrent TestDF90ExportWriterFailureStopsWorkers TestDF98HedgeServesBuriedPage 
 Afterwards, tests file 64ba9e9fb4e3033841b9ac60114a3792422a30a3: all 9 DF164 tests twice in each mode, 18 of 18 and 18 of 18 pass.
 
+Added last: TestDF164PlanWindow, normal 0.24 s, retire-all 1.52 s, pass. Not run under race.
+
 New tests, seconds, for the cost file (normal, alone; retire-all; race beside the other lanes):
 TestDF164PlannedReads 2.60 4.94 43.50 
 TestDF164DamagedPlan 2.01 3.52 31.10 

@@ -1,0 +1,14 @@
+code/defects.py on engine e02f6312, one edit each; names of the tests that failed
+caught  a waited fill is given up: TestDF164Drop, TestDF164Drop/wanted
+caught  a dropped page fails its reader: TestDF164Drop, TestDF164Drop/lost_race
+caught  nothing is ever given up: TestDF164Drop, TestDF164Drop/unwanted
+caught  small remainders are given up: TestDF164Drop, TestDF164Drop/small
+caught  gaps are bridged while slots are free: TestDF164Coalesce
+caught  gaps have no limit: TestDF164Coalesce
+caught  finished fills stay in the group: TestDF164ReleasesWhatItHolds
+caught  run windows are not returned: TestDF164ReleasesWhatItHolds, TestDF164RunWindows
+caught  a run window is served one byte off: TestDF164RunWindows
+caught  run windows have no budget: TestDF164ReleasesWhatItHolds
+caught  plans are never made: TestDF164BundleExport, TestDF164PlannedReads, TestDF164RunWindows
+caught  a local store plans: TestDF164LocalHasNoPlanner
+caught  plans ignore their window: TestDF164PlanWindow (missed in the first run; the test was written for it)

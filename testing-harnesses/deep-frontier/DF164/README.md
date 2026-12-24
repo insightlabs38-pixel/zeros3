@@ -41,7 +41,7 @@ Means, pin -> new; the A/A copy is within 3% in time. `auth`: the serving optimi
 - **Load** (4 clients, one trace, caches filling, 3 rounds, raw/load.md): `auth` 1.42 -> 0.60 s and 322 -> 132 GETs at 20 ms, 4 KiB p99 85 -> 63 ms; `strong` at 80 ms 6.2 -> 4.2 s, p99 553 -> 427. Bytes +-2%.
 - **Price** (modeled from counted GETs and bytes at illustrative list prices, raw/fees.md): `auth` and `strong` reads cost 16-80% less under all three tariffs. Chunk lists: -7 to +18%.
 - **Memory, CPU:** peak RSS under load within 5%, CPU equal or lower. With page caches of 8 and 1 MiB (dev set) never slower on average than the pin (raw/small-cache.md).
-- **Warm pages** (raw/warm.txt): 4 KiB at new places 22-43 us at the pin, within its spread now; always going by level cost 43-99 us and was rejected.
+- **Local packs:** unchanged (24.7 -> 24.8 and 34.2 -> 35.1 us, six runs, ranges overlap; raw/warm.txt). **Warm pages:** 4 KiB at new places 22-43 us at the pin, within its spread now; always going by level cost 43-99 us and was rejected.
 
 **Expectations.** Met: 1, 4, and 2 and 5 for `auth` and `strong`. **Not met, or worse:**
 - 64 KiB reads of `strong` take 8% more bytes at 2 ms (339 -> 365 KB): small envelopes are read whole.
@@ -49,8 +49,8 @@ Means, pin -> new; the A/A copy is within 3% in time. `auth`: the serving optimi
 - `cdc` under load at 80 ms was 8% slower in the first three rounds in both copies. Ten fresh paired seeds: +1.3% wall, slower in 8 of 10, tails equal (raw/load-cdc-pairs.txt). Neither gaps nor dropping explains it.
 
 ## Proof
-- zeros3_df164_test.go, 9 tests: exact ranges with and without plans and at four cache sizes, damaged answers, readers that leave beside readers that stay, dropping and its lost race,
-  coalescing (table and property), run windows, bundles, bounds returned, no planner in local stores. 13 planted defects: raw/defects.txt.
+- zeros3_df164_test.go, 10 tests: exact ranges with and without plans and at four cache sizes, damaged answers, readers that leave beside readers that stay, dropping and its lost race,
+  coalescing (table and property), run windows, bundles, plan windows, bounds returned, no planner in local stores. 13 planted defects, all caught, one only after a test was added (raw/defects.txt).
 - raw/tests.txt: 67 selected tests normal and retire-all, race on the new ones. **`TestDF80Readahead/random` fails in normal mode, on the pin too**, every time: its fixed random offsets
   happen to form a run of three. The gates run it in retire-all only, where it passes. Not changed here.
 

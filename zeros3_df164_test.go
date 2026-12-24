@@ -626,3 +626,62 @@ func (w *df164Full) Write(p []byte) (int, error) {
 	}
 	return len(p), nil
 }
+
+// A plan covers its window and one want more at most, and a roll starts the next part only when its reader comes to the
+// middle of the last.
+func TestDF164PlanWindow(t *testing.T) {
+	r := newDF22Remote(t)
+	dir, _ := df22Store(t, 4, 2_500_000)
+	df22Init(t, dir, r, "")
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	defer func() { s.Close(); closeRemoteStore(dir) }()
+	opt := DefaultRemoteOffloadOptions()
+	opt.Apply = true
+	_, err = s.remoteOffload(opt)
+	mustOK(t, err)
+	var ws []remoteWant
+	st := s.packSnap()
+	most := int64(0) // pages of one want
+	for i := range st.packs {
+		if remoteBodyAt(st.packs[i].path) == nil {
+			continue
+		}
+		_, entries, err := loadPackFile(st.packs[i].path)
+		mustOK(t, err)
+		for _, e := range entries {
+			n := int64(e.logical)
+			ws = append(ws, remoteWant{sum: e.sha, len: n, hi: n})
+			most = max(most, (int64(e.stored)/remotePageBytes+2)*remotePageBytes)
+		}
+	}
+	if len(ws) < 20 {
+		t.Fatalf("%d chunks", len(ws))
+	}
+	rs, err := remoteStoreFor(dir)
+	mustOK(t, err)
+	p := s.newRemotePlanner(nil)
+	defer p.close()
+	const window = 512 << 10
+	fetched := func() int64 { rs.fills.settle(); return rs.stats.GetBytes.Load() }
+	base := fetched()
+	roll := p.rollOf(ws, window, false)
+	first, mid := fetched()-base, int(roll.mid.Load())
+	if first == 0 || first > window+most+remoteGapFloor*int64(cap(rs.bg)) || roll.next >= len(ws) || mid <= 0 || mid >= roll.next {
+		t.Fatalf("a window of %d fetched %d bytes, %d of %d wants, middle %d", window, first, roll.next, len(ws), mid)
+	}
+	next := roll.next
+	if roll.at(mid - 1); fetched()-base != first || roll.next != next {
+		t.Fatal("the next part began before the reader came to the middle")
+	}
+	if roll.at(mid); roll.next <= next {
+		t.Fatal("the next part did not begin at the middle")
+	}
+	for i := range ws {
+		roll.at(i)
+		rs.fills.settle()
+	}
+	if roll.next != len(ws) {
+		t.Fatalf("%d of %d wants planned", roll.next, len(ws))
+	}
+}
