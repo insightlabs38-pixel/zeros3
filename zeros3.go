@@ -79866,7 +79866,12 @@ func (srv *Server) handleNativeStream(w http.ResponseWriter, r *http.Request, ch
 			fail(err)
 			return
 		}
-		if err := batch.Put(record.sum, data); err != nil {
+		if packed, ok := batch.(*packSink); ok && record.codec == packCodecDeflate {
+			err = packed.putEncoded(record.sum, data, payload, record.codec) // it is stored as it came
+		} else {
+			err = batch.Put(record.sum, data)
+		}
+		if err != nil {
 			writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
 			return
 		}

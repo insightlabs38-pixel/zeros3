@@ -1,7 +1,9 @@
-// relay forwards TCP with a one-way delay and a shared rate limit per direction: relay LISTEN TARGET RTT_MS MBIT
+// relay forwards TCP with a one-way delay and a shared rate limit per direction: relay LISTEN TARGET RTT_MS MBIT COUNTS
+// COUNTS is a file that holds the bytes sent up and down so far.
 package main
 
 import (
+	"fmt"
 	"io"
 	"net"
 	"os"
@@ -14,6 +16,7 @@ type pipe struct { // one direction of the link, shared by all connections
 	mu   sync.Mutex
 	free time.Time
 	nsPB float64
+	n    int64
 }
 
 func (p *pipe) slot(n int) time.Time {
@@ -22,6 +25,7 @@ func (p *pipe) slot(n int) time.Time {
 	if now := time.Now(); p.free.Before(now) {
 		p.free = now
 	}
+	p.n += int64(n)
 	p.free = p.free.Add(time.Duration(float64(n) * p.nsPB))
 	return p.free
 }
@@ -65,6 +69,15 @@ func main() {
 		panic(err)
 	}
 	up, down := &pipe{nsPB: 8000 / mbit}, &pipe{nsPB: 8000 / mbit}
+	go func() {
+		for range time.Tick(50 * time.Millisecond) {
+			up.mu.Lock()
+			down.mu.Lock()
+			os.WriteFile(os.Args[5], fmt.Appendf(nil, "%d %d\n", up.n, down.n), 0o644)
+			down.mu.Unlock()
+			up.mu.Unlock()
+		}
+	}()
 	d := time.Duration(rtt / 2 * float64(time.Millisecond))
 	for {
 		c, err := l.Accept()
