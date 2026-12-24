@@ -808,6 +808,21 @@ Chunks that arrive as DEFLATE over the native stream are stored in packs as they
 came, and a client that says it is behind a slow link gets such records as
 they are stored. Each is decoded and compared with its digest on the way.
 
+### Ordered streams
+
+A stream (section 16zg, DF177) is a convention over ordinary objects, kept by its client: segments grown by appends, an
+index object beside each, and a catalog. No format or store feature is new. The order of the
+lines is the only identity; times and series are read out of them by a declared rule.
+
+- A segment is closed by its size alone. An append names the size it extends, so nobody can add to a closed one, and
+  its row in the catalog, itself an append at a known size, can only be written once.
+- The index follows the bytes. A crash leaves it short; readers scan the rest, the next writer continues it.
+- A block's entry holds its SHA-256, up to four time intervals and a compressed set of its series. Entries may only claim too
+  much, and lines are checked again, so a selection is exact. Frames are chained from the stream's rule and the segment's offset to the link
+  in the catalog, and a pin's digest covers the links: one digest proves any selection of bytes, though not that a writer indexed honestly
+  (`stream verify` does).
+- Retention commits the new start first, deletes objects next and rewrites the catalog last; each step can be repeated.
+
 ## Portable bundles
 
 Portable bundles contain logical storage state, never physical pack/tier state.

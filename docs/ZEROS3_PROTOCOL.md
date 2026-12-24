@@ -63,6 +63,7 @@ Response JSON currently has this shape:
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
   "compose": 2, "root_transfer": ["volume", "tree"],
+  "ranges": 1,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
 }
@@ -1114,6 +1115,42 @@ A commit's pieces are whole chunks. Chunks travel by the bulk protocol and the n
 **Compressed bulk fetch.** A bulk fetch of at most 512 chunks and 8 MiB with `X-Zeros3-Wire-Mbit: N` (1 to 199) may be answered with content type
 `application/x-zeros3-native-stream`: the frame of the native stream, whose records are raw or DEFLATE. A server that does
 not know the header answers with a plain frame.
+
+## Many ranges of an object
+
+Discovery announces `"ranges": 1`.
+
+```text
+GET /_zeros3/v1/ranges?bucket=B&key=K&r=OFFSET-LENGTH,OFFSET-LENGTH,...[&deflate=1]
+```
+
+answers 200 with the bytes of the ranges, one after the other, and the object's `ETag`. With `deflate=1` they are one raw
+DEFLATE stream (RFC 1951), made for the answer. Ranges ascend, do not overlap and lie inside the object: at most 1024, and 64 MiB
+in all; anything else is 400 `InvalidRanges`. All ranges are of one version of the object. An answer that breaks off is shorter than
+its `Content-Length`, or, compressed, has no end of stream. The server proves the bytes against its chunks; a client that needs its own
+proof brings digests, as streams do.
+
+### Ordered streams
+
+`zeros3 stream` keeps a stream as ordinary objects, so any S3 client can read one ([operations](./OPERATIONS.md#ordered-streams)):
+`log/<offset>` (20 digits) hold the lines, in name order; `catalog` is JSON lines; `idx/<offset>` is the block index of a segment, a
+sequence of frames:
+
+```text
+"ZSI1" | length of the rest (4 bytes, little-endian) | payload | 32-byte link
+payload: offset in the segment | number of blocks (1 byte) | blocks | mark after them
+block:   bytes | records | flags (1 byte) | mark | intervals | set size | set low bits (1 byte) | set bytes | set | SHA-256 of the bytes
+flags:   0-15 number of intervals (at most 4), 16 lines before the first record, 32 no set was kept
+mark:    0, or 1 | time | series length | series       (the record that the first line goes on with)
+interval: lowest time less the last one's end (signed) | highest less lowest
+link:    SHA-256(previous link | payload); the first is SHA-256("zeros3 stream index\n" header "\n" offset), header being the
+         catalog's first line without its newline
+```
+
+Integers are unsigned varints unless noted, signed ones zigzag varints, times microseconds since 1970. A set is Golomb-coded: hashes (64-bit
+FNV-1a, then `h ^= h>>32; h *= 0xd6e8feb86659fd93; h ^= h>>32`) are mapped to `[0, size << low)` by the high half of the product and sorted; of each
+difference the quotient is written in ones and a zero, then the low bits. A segment's catalog row has the last link; a block may hold less than
+its entry says, never more.
 
 ## Reachability endpoint
 

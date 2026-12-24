@@ -34,6 +34,8 @@ deployment shape, and persistent-format versions. For usage, start with
 - **Appends:** PutObject at `x-amz-write-offset-bytes`, a native path that older
   servers refuse, and `zeros3 append` (DF143). An append
   keeps no history version; see [S3_COMPAT.md](./S3_COMPAT.md) for the exact contract.
+- **Ordered streams:** `zeros3 stream` (DF177) appends lines to segments, indexes them by event time and series, and reads
+  selections or all of it in order, with pins and retention. Ordinary objects, one writer at a time; not a broker or a time-series database.
 - **Experimental, default off:** optional structured representations
   (`zeros3 serve -representations shadow|prefer`) for tar, SQLite, CAR,
   Merkle snapshots, Git, Gzip/Zstd Safetensors/GGUF models, supported RocksDB/Pebble SST and Parquet pages, DEX and CLR assemblies. The ordinary CDC object stays authoritative; see
