@@ -26910,6 +26910,7 @@ type Store struct {
 	protMeta      *protMetaState
 	protMetaFresh bool
 	volHandles    volHandleTable
+	rootHolds     rootHolds
 }
 
 // OpenStore opens the store rooted at root, initializing it (writing
@@ -39460,7 +39461,7 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// URL, so it needs neither path-style nor virtual-hosted-style
 	// resolution. Authentication above already covers it identically to
 	// every ordinary S3 request.
-	if strings.HasPrefix(rawPath, "/_zeros3/") && operationUnsupported(r, rawPath == zeros3AppendPath) {
+	if strings.HasPrefix(rawPath, "/_zeros3/") && operationUnsupported(r, rawPath == zeros3AppendPath || rawPath == zeros3ComposePath) {
 		writeS3Error(w, "NotImplemented", operationIDHeader+" is not supported for this operation", rawPath)
 		return
 	}
@@ -39485,6 +39486,14 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if strings.HasPrefix(rawPath, zeros3VolumePrefix) {
 		srv.handleVolume(w, r, rawPath, rawQuery, check)
+		return
+	}
+	if rawPath == zeros3ComposePath && r.Method == http.MethodPost {
+		srv.handleCompose(w, r, check)
+		return
+	}
+	if rawPath == zeros3RootPath {
+		srv.handleRoot(w, r, rawQuery, check)
 		return
 	}
 	if rawPath == zeros3AppendPath && r.Method == http.MethodPut {
@@ -75161,6 +75170,10 @@ type syncDiscoveryResponse struct {
 	Export []string `json:"export,omitempty"`
 	// Volumes (DF149) announces the online volume API and its limits (section 16z2).
 	Volumes *volAPICaps `json:"volume_api,omitempty"`
+	// Compose (DF163) is the version of compose requests zeros3ComposePath accepts; RootTransfer lists the kinds of
+	// generations zeros3RootPath sends and takes (section 16zb).
+	Compose      int      `json:"compose,omitempty"`
+	RootTransfer []string `json:"root_transfer,omitempty"`
 }
 
 // syncChunkDescriptor unambiguously identifies one expected chunk: its
@@ -76494,6 +76507,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
 	d.DeclaredSource = srcVersionAPI
 	d.SnapshotCreateID, d.Export = true, exportKinds
 	d.Volumes = volumeAPICaps()
+	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name()}
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	d.AppendWriteOffset, d.AppendWindow = true, appendWindow
 	d.OperationWindow = int(operationWindow / time.Second)
@@ -78968,6 +78982,7 @@ func peerReplaySafe(method, path string) bool {
 			nativeBatchDescribe, nativeBatchNegotiate:
 			return true
 		}
+		return strings.HasPrefix(path, zeros3RootPath+"?") // a generation published before answers "present"
 	}
 	return false
 }
@@ -182906,50 +182921,20 @@ func (s *Store) VolumeBundleImport(src io.Reader, asNew bool) (res VolumeBundleR
 		return res, errors.New("volume bundle: an incremental bundle cannot become a new volume")
 	}
 
-	// Hold the volume as a writer would: no commit, deletion or second import until the root is published.
-	w := &VolumeWriter{s: s, vol: r.Volume}
 	var base *VolumeRoot
 	if !asNew {
-		s.vols.mu.Lock()
-		if s.vols.writers[r.Volume] != nil {
-			err = fmt.Errorf("%w: %s has an open writer", errVolumeBusy, r.Volume)
-		} else {
-			if s.vols.writers == nil {
-				s.vols.writers = map[string]*VolumeWriter{}
-			}
-			s.vols.writers[r.Volume] = w
-			defer func() {
-				s.vols.mu.Lock()
-				delete(s.vols.writers, r.Volume)
-				s.vols.mu.Unlock()
-			}()
-			if have, herr := s.VolumeRootAt(r.Volume, r.Gen); herr == nil {
-				if have.commit != r.commit {
-					err = fmt.Errorf("%w: the store holds a different generation %s", errVolumeConflict, r.key())
-				} else {
-					res.Status = "present"
-				}
-			} else if !errors.Is(herr, errNoSuchVolume) {
-				err = herr
-			} else if head, herr := s.VolumeRootAt(r.Volume, 0); errors.Is(herr, errNoSuchVolume) {
-				if delta {
-					err = fmt.Errorf("volume bundle: %w: it needs base generation %d", errNoSuchVolume, baseGen)
-				}
-			} else if herr != nil {
-				err = herr
-			} else if !delta {
-				err = fmt.Errorf("%w: the store holds generation %d; send an incremental bundle, or import as a new volume", errVolumeConflict, head.Gen)
-			} else if head.Gen != baseGen || head.commit != rb.baseCommit {
-				err = fmt.Errorf("%w: the bundle's base is generation %d (%x), the store's head is %d (%x)", errVolumeConflict, baseGen, rb.baseCommit[:4], head.Gen, head.commit[:4])
-			} else if n, lerr := s.VolumeLog(r.Volume); lerr != nil || n.Records > 0 {
-				err = cmp.Or(lerr, fmt.Errorf("%w: the store holds flushed edits after generation %d", errVolumeConflict, head.Gen))
-			} else {
-				base = head
-			}
+		present, release, err := s.holdImport(volumeKind, r.Volume, r.Gen, r.commit, baseGen, rb.baseCommit)
+		if present {
+			res.Status = "present"
 		}
-		s.vols.mu.Unlock()
-		if err != nil || res.Status == "present" {
+		if err != nil || present {
 			return res, err
+		}
+		defer release()
+		if delta {
+			if base, err = s.VolumeRootAt(r.Volume, baseGen); err != nil {
+				return res, err
+			}
 		}
 	}
 
@@ -189942,44 +189927,19 @@ func (s *Store) FileTreeBundleImport(src io.Reader, asNew bool) (res FileTreeBun
 		return res, errors.New("tree bundle: an incremental bundle cannot become a new tree")
 	}
 	var base *FileTreeRoot
-	if !asNew { // hold the tree as a writer would until the root is published
-		s.vols.mu.Lock()
-		if s.vols.trees[r.Tree] != nil {
-			err = fmt.Errorf("%w: %s has an open writer", errVolumeBusy, r.Tree)
-		} else if have, herr := s.FileTreeRootAt(r.Tree, r.Gen); herr == nil {
+	if !asNew {
+		present, release, err := s.holdImport(fileTreeKind, r.Tree, r.Gen, r.commit, rb.baseGen, rb.baseCommit)
+		if present {
 			res.Status = "present"
-			if have.commit != r.commit {
-				err = fmt.Errorf("%w: the store holds a different generation %s", errVolumeConflict, volKey(r.Tree, r.Gen))
-			}
-		} else if !errors.Is(herr, errNoSuchFileTree) {
-			err = herr
-		} else if head, herr := s.FileTreeRootAt(r.Tree, 0); herr != nil && !errors.Is(herr, errNoSuchFileTree) {
-			err = herr
-		} else if herr != nil {
-			if delta {
-				err = fmt.Errorf("tree bundle: %w: it needs base generation %d", errNoSuchFileTree, rb.baseGen)
-			}
-		} else if !delta {
-			err = fmt.Errorf("%w: the store holds generation %d; send an incremental bundle, or import as a new tree", errVolumeConflict, head.Gen)
-		} else if head.Gen != rb.baseGen || head.commit != rb.baseCommit {
-			err = fmt.Errorf("%w: the bundle's base is generation %d (%x), the store's head is %d (%x)", errVolumeConflict, rb.baseGen, rb.baseCommit[:4], head.Gen, head.commit[:4])
-		} else {
-			base = head
 		}
-		if err == nil && res.Status != "present" {
-			if s.vols.trees == nil {
-				s.vols.trees = map[string]*FileTree{}
-			}
-			s.vols.trees[r.Tree] = &FileTree{id: r.Tree}
-			defer func() {
-				s.vols.mu.Lock()
-				delete(s.vols.trees, r.Tree)
-				s.vols.mu.Unlock()
-			}()
-		}
-		s.vols.mu.Unlock()
-		if err != nil || res.Status == "present" {
+		if err != nil || present {
 			return res, err
+		}
+		defer release()
+		if delta {
+			if base, err = s.FileTreeRootAt(r.Tree, rb.baseGen); err != nil {
+				return res, err
+			}
 		}
 	}
 	defer s.beginOp()() // everything stored below is unreferenced until the root is published
@@ -190499,6 +190459,1477 @@ func (s *Store) treeCommand(cmd string, args []string, a treeArgs, in io.Reader,
 }
 
 // =============================================================================
+// 16zb. Composed objects and transfer of typed roots between servers (DF163)
+//
+// POST /_zeros3/v1/compose makes one object out of byte ranges that the store already holds: of current objects and
+// retained versions, of objects in a snapshot, of volume generations and of files in tree generations, with literal
+// bytes and zeros between them; or out of the tar stream of a snapshot or a tree. No content passes through the client.
+//
+//   - Every source is resolved once, before the first byte is read, to an immutable version: a manifest, or a
+//     generation with its commitment. A condition the client states (etag, version, commitment) is checked against that
+//     version. The request is part of the maintenance epoch and holds a reader on every generation, so nothing it
+//     resolved can be collected or deleted under it.
+//   - The ranges are clipped, joined where they continue each other, and read through the verifying readers. The result
+//     goes through the ordinary ingest: the chunk list, the SHA-256 and the MD5 ETag are those of a PUT of the same
+//     bytes. A chunk of the result that is a whole chunk of a source is taken by its proven digest and not written.
+//   - The object is an ordinary one. It keeps no record of its sources and does not depend on them: it may outlive
+//     them, and a changed source does not change it. The reply names what the sources were resolved to.
+//   - The commit is a PUT's: the same preconditions and operation IDs, history for what it replaces. The bytes are
+//     checked against the client's size and SHA-256 first, when it states them.
+//
+// What this does not do: it never makes a volume or a tree out of ranges, and it shares chunks, not names. A range of a
+// volume is stored again in content-defined chunks, because a volume's own are blocks.
+//
+// /_zeros3/v1/root moves one generation of a volume or a file tree from one running server to another. GET returns the
+// root file, and with hold=TOKEN keeps the generation for a while. POST offers a root to the destination, which walks
+// it as far as it holds the map nodes and answers with the chunks it lacks. The client carries those over (section
+// 15b-ter) and offers the root again, until nothing is missing: each round reaches one level deeper. The destination
+// alone decides that the generation is complete, and publishes it in the request that found it so. What it holds for
+// another reason, an object with the same content or an older generation, is never sent. If it keeps that object in
+// another form than its chunks, it makes the chunks from that.
+//
+// The rules for what a generation may follow are those of bundles: a new volume or tree, a generation after the
+// destination's head when the client names that head's commitment, or, with as=UUID, generation 1 of a new one.
+// =============================================================================
+
+const (
+	zeros3ComposePath = "/_zeros3/v1/compose"
+	zeros3RootPath    = "/_zeros3/v1/root"
+
+	composeVersion    = 1
+	composeMaxBody    = 64 << 20 // the request, literals included
+	composeMaxSources = 100_000
+	composeMaxRanges  = 1_000_000
+
+	rootMissingMax = 64 << 10 // chunks one answer names
+	rootHoldTTL    = 2 * time.Minute
+	rootHoldsMax   = 256
+)
+
+var (
+	errCompose      = errors.New("compose: invalid request")
+	errComposeStale = errors.New("compose: a source is not what the request expects")
+	errComposeSum   = errors.New("compose: the result is not what the request expects")
+)
+
+// ComposeSource names one immutable source. Exactly one of Bucket (an object), Volume and Tree is set, or Snapshot,
+// alone or with Key.
+type ComposeSource struct {
+	Bucket   string `json:"bucket,omitempty"`
+	Key      string `json:"key,omitempty"`      // of an object, or of a snapshot's entry
+	Version  string `json:"version,omitempty"`  // a retained version, by either of its IDs ("": the current one)
+	ETag     string `json:"etag,omitempty"`     // object: refuse any other
+	Snapshot string `json:"snapshot,omitempty"` // snapshot ID
+
+	Volume     string `json:"volume,omitempty"`
+	Tree       string `json:"tree,omitempty"`
+	Generation uint64 `json:"generation,omitempty"` // 0: the head
+	Commitment string `json:"commitment,omitempty"` // refuse any other
+	Path       string `json:"path,omitempty"`       // tree: a file, or with Tar a directory
+
+	// Tar: the source is the tar stream of the whole snapshot (Prefix) or tree directory. It must then be the only one.
+	Tar    bool   `json:"tar,omitempty"`
+	Prefix string `json:"prefix,omitempty"`
+}
+
+// ComposeRange is one piece of the result: bytes of a source, literal bytes, or zeros.
+type ComposeRange struct {
+	Source *int   `json:"source,omitempty"` // index into Sources
+	Offset int64  `json:"offset,omitempty"`
+	Length *int64 `json:"length,omitempty"` // nil: to the end of the source
+	Data   []byte `json:"data,omitempty"`
+	Zeros  int64  `json:"zeros,omitempty"`
+}
+
+// ComposeRequest is the body of a compose request.
+type ComposeRequest struct {
+	Version     int               `json:"compose_version"`
+	Bucket      string            `json:"bucket"`
+	Key         string            `json:"key"`
+	Sources     []ComposeSource   `json:"sources"`
+	Ranges      []ComposeRange    `json:"ranges,omitempty"` // none: every source whole, in order
+	ContentType string            `json:"content_type,omitempty"`
+	Metadata    map[string]string `json:"metadata,omitempty"`
+	Size        *int64            `json:"size,omitempty"`          // refuse a result of another size
+	SHA256      string            `json:"object_sha256,omitempty"` // or with other bytes
+
+	cond putCondition
+	op   *operation
+}
+
+// ComposeResolved is what a source was when the object was made.
+type ComposeResolved struct {
+	Version    string `json:"version,omitempty"` // object: the version read, retained as long as the source's history
+	ETag       string `json:"etag,omitempty"`
+	SHA256     string `json:"sha256,omitempty"`
+	Generation uint64 `json:"generation,omitempty"`
+	Commitment string `json:"commitment,omitempty"`
+	Size       int64  `json:"size"`
+}
+
+// ComposeResult describes the new object. SHA256 names its bytes; nothing names the recipe.
+type ComposeResult struct {
+	Bucket    string            `json:"bucket"`
+	Key       string            `json:"key"`
+	VersionID string            `json:"version_id"`
+	ETag      string            `json:"etag"`
+	Size      int64             `json:"size"`
+	SHA256    string            `json:"object_sha256,omitempty"`
+	Sources   []ComposeResolved `json:"sources,omitempty"`
+	Pieces    int               `json:"pieces,omitempty"`    // ranges after joining
+	Reused    int64             `json:"reused_bytes"`        // in chunks taken whole from a source
+	Operation string            `json:"operation,omitempty"` // as X-Zeros3-Operation
+}
+
+// composeInput is an open source.
+type composeInput struct {
+	size  int64
+	open  func(off, n int64) io.ReadCloser
+	chunk func(off, n int64) ([32]byte, bool) // the proven digest of exactly these bytes, once they were read
+	tar   func(w io.Writer) error
+	hint  int64 // of a tar's size
+}
+
+// composePiece is a range of the result: in is nil for literal bytes (data) and zeros.
+type composePiece struct {
+	in     *composeInput
+	off, n int64
+	data   []byte
+	at     int64 // in the result
+}
+
+type nopReadCloser struct{ io.Reader }
+
+func (nopReadCloser) Close() error { return nil }
+
+type composeObjectReader struct {
+	objectReaderIO
+	stop func()
+}
+
+func (r *composeObjectReader) Close() error { r.stop(); return nil }
+
+// composeManifest is a source that has a manifest. Chunks are proven one by one only by the reader of the chunk list,
+// which is not used where another representation serves the content.
+func (s *Store) composeManifest(uuid string, sha [32]byte, size int64) *composeInput {
+	in := &composeInput{size: size}
+	var sm *servedManifest
+	listed := false
+	in.open = func(off, n int64) io.ReadCloser {
+		fail := func(err error) io.ReadCloser { return nopReadCloser{failedReader{err}} }
+		if sm == nil {
+			m, err := s.servedManifest(uuid, sha)
+			if err != nil {
+				return fail(err)
+			}
+			if m.man.TotalLength != size {
+				return fail(fmt.Errorf("compose: manifest %s holds %d bytes, its root says %d", uuid, m.man.TotalLength, size))
+			}
+			sm = m
+		}
+		rng := byteRange{off, off + n - 1}
+		var rd objectReader
+		if s.authMay() {
+			var err error
+			if rd, err = s.authOpenServedFor(sm.man, sm.sha, rng, false); err != nil {
+				rd = s.openServedReader(sm, rng) // which tries the chunk list too
+			}
+		}
+		if listed = rd == nil; listed {
+			rd = s.newStreamReaderFor(sm, rng, false)
+		}
+		return &composeObjectReader{objectReaderIO{rd: rd}, rd.close}
+	}
+	var view *servedManifest // the rows around the last query
+	in.chunk = func(off, n int64) (sum [32]byte, ok bool) {
+		if !listed {
+			return sum, false
+		}
+		if view == nil || off < view.start(0) || off >= view.start(view.chunkCount()) {
+			v, err := s.listView(sm, off, min(size, off+listWindow))
+			if err != nil {
+				return sum, false
+			}
+			view = v
+		}
+		if i := view.locate(off); i < view.chunkCount() && view.start(i) == off && view.length(i) == n {
+			return view.sum(i), true
+		}
+		return sum, false
+	}
+	return in
+}
+
+// failedReader fails with its error.
+type failedReader struct{ err error }
+
+func (r failedReader) Read([]byte) (int, error) { return 0, r.err }
+
+func composeSection(r io.ReaderAt, off, n int64) io.ReadCloser {
+	return nopReadCloser{bufio.NewReaderSize(io.NewSectionReader(r, off, n), int(min(1<<20, max(n, 4096))))}
+}
+
+func composeCommitment(want string, have [32]byte) error {
+	if want != "" && !strings.EqualFold(want, hex.EncodeToString(have[:])) {
+		return fmt.Errorf("%w: commitment %x", errComposeStale, have)
+	}
+	return nil
+}
+
+// composeHeld keeps what a request resolved until it ends. Sources that name one snapshot, volume or tree in the same
+// way share what the first of them resolved, so a head is one generation throughout.
+type composeHeld struct {
+	s     *Store
+	snaps map[string]*SnapshotView
+	vols  map[string]*VolumeReader
+	trees map[string]*FileTreeReader
+}
+
+func (h *composeHeld) close() {
+	for _, v := range h.snaps {
+		v.Close()
+	}
+	for _, v := range h.vols {
+		v.Close()
+	}
+	for _, v := range h.trees {
+		v.Close()
+	}
+}
+
+func composeHold[T any](m map[string]T, key string, open func() (T, error)) (T, error) {
+	v, ok := m[key]
+	if ok {
+		return v, nil
+	}
+	v, err := open()
+	if err == nil {
+		m[key] = v
+	}
+	return v, err
+}
+
+// open resolves src to one immutable version.
+func (h *composeHeld) open(src *ComposeSource) (in *composeInput, res ComposeResolved, err error) {
+	s := h.s
+	bad := func(why string) (*composeInput, ComposeResolved, error) {
+		return nil, res, fmt.Errorf("%w: %s", errCompose, why)
+	}
+	kinds := 0
+	for _, x := range []string{src.Bucket, src.Snapshot, src.Volume, src.Tree} {
+		if x != "" {
+			kinds++
+		}
+	}
+	object, root := src.Bucket != "", src.Volume != "" || src.Tree != ""
+	switch {
+	case kinds != 1:
+		return bad("a source names one of bucket, snapshot, volume and tree")
+	case !root && (src.Generation != 0 || src.Commitment != ""), !object && (src.Version != "" || src.ETag != ""):
+		return bad("a source has a condition of another kind")
+	case src.Tar && (object || src.Volume != "" || src.Key != ""), !src.Tar && src.Prefix != "", src.Prefix != "" && src.Snapshot == "":
+		return bad("tar is for a whole snapshot or a directory of a tree, prefix for a snapshot's tar")
+	case (object || src.Snapshot != "" && !src.Tar) != (src.Key != ""), src.Path != "" && src.Tree == "":
+		return bad("an object needs a key, and only a tree has a path")
+	}
+	switch {
+	case object:
+		var e *objectEntry
+		if src.Version == "" {
+			e, err = s.lookupObject(src.Bucket, src.Key)
+		} else if e, err = s.lookupObject(src.Bucket, src.Key); err != nil && !errors.Is(err, errNoSuchKey) {
+			return nil, res, err
+		} else if err != nil || e.manifestUUID != src.Version { // the current version may be named too
+			var h *historyVersionEntry
+			if h, err = s.findHistoryVersion(src.Bucket, src.Key, src.Version); errors.Is(err, errNoSuchVersion) {
+				var rows []*historyVersionEntry // history gives a version another ID than the reply to its PUT did
+				rows, _, err = s.ListVersions(src.Bucket, src.Key)
+				if i := slices.IndexFunc(rows, func(h *historyVersionEntry) bool { return h.manifestUUID == src.Version }); i >= 0 {
+					h = rows[i]
+				} else if err == nil {
+					err = errNoSuchVersion
+				}
+			}
+			if err == nil {
+				e = &objectEntry{manifestUUID: h.manifestUUID, manifestSHA256: h.manifestSHA256, size: h.size, etag: h.etag}
+			}
+		}
+		if err != nil {
+			return nil, res, err
+		}
+		if want := strings.Trim(src.ETag, `"`); want != "" && !strings.EqualFold(want, e.etag) {
+			return nil, res, fmt.Errorf("%w: ETag %q", errComposeStale, e.etag)
+		}
+		res.Version, res.ETag, res.Size = e.manifestUUID, e.etag, e.size
+		return s.composeManifest(e.manifestUUID, e.manifestSHA256, e.size), res, nil
+	case src.Snapshot != "":
+		v, err := composeHold(h.snaps, src.Snapshot, func() (*SnapshotView, error) { return s.SnapshotOpenView(src.Snapshot) })
+		if err != nil {
+			return nil, res, err
+		}
+		if src.Tar {
+			in = &composeInput{tar: func(w io.Writer) error {
+				_, err := s.SnapshotTar(src.Snapshot, SnapshotExportOptions{Prefix: src.Prefix}, w, nil)
+				return err
+			}}
+			for _, e := range v.d.Entries {
+				if strings.HasPrefix(e.Key, src.Prefix) {
+					in.hint += e.Size
+				}
+			}
+			return in, res, nil
+		}
+		i, ok := slices.BinarySearchFunc(v.d.Entries, src.Key, func(e snapshotEntryV1, k string) int { return strings.Compare(e.Key, k) })
+		if !ok {
+			return nil, res, errNoSuchKey
+		}
+		f, err := v.open(&v.d.Entries[i])
+		if err != nil {
+			return nil, res, err
+		}
+		man := &f.sm.man
+		res.Version, res.ETag, res.SHA256, res.Size = man.ManifestUUID, man.ETag, man.ObjectSHA256, f.Size
+		return s.composeManifest(man.ManifestUUID, f.sm.sha, f.Size), res, nil
+	case src.Volume != "":
+		rd, err := composeHold(h.vols, volKey(src.Volume, src.Generation), func() (*VolumeReader, error) { return s.VolumeOpenReader(src.Volume, src.Generation) })
+		if err == nil {
+			err = composeCommitment(src.Commitment, rd.root.commit)
+		}
+		if err != nil {
+			return nil, res, err
+		}
+		res.Generation, res.Commitment, res.Size = rd.root.Gen, hex.EncodeToString(rd.root.commit[:]), rd.root.Size
+		return &composeInput{size: rd.root.Size, open: func(off, n int64) io.ReadCloser { return composeSection(rd, off, n) }}, res, nil
+	}
+	rd, err := composeHold(h.trees, volKey(src.Tree, src.Generation), func() (*FileTreeReader, error) { return s.FileTreeOpenReader(src.Tree, src.Generation) })
+	if err == nil {
+		err = composeCommitment(src.Commitment, rd.root.commit)
+	}
+	if err != nil {
+		return nil, res, err
+	}
+	res.Generation, res.Commitment = rd.root.Gen, hex.EncodeToString(rd.root.commit[:])
+	if src.Tar {
+		if i, err := rd.Stat(src.Path); err != nil {
+			return nil, res, err
+		} else if !i.IsDir() {
+			return nil, res, ftErr("tar", src.Path, syscall.ENOTDIR)
+		}
+		return &composeInput{hint: int64(rd.root.Counts.Bytes), tar: func(w io.Writer) error { _, err := rd.Tar(src.Path, w); return err }}, res, nil
+	}
+	f, err := rd.Open(src.Path)
+	if err != nil {
+		return nil, res, err
+	}
+	res.Size = f.Info.Size
+	in = &composeInput{size: f.Info.Size, open: func(off, n int64) io.ReadCloser { return composeSection(f, off, n) }}
+	var ext []ftExt // of the window [from, to) of the last query
+	var from, to int64
+	in.chunk = func(off, n int64) (sum [32]byte, ok bool) {
+		if off < from || off >= to {
+			var err error
+			if ext, err = rd.st.view.extents(f.Info.Ino, off, off+ftReadWindow); err != nil {
+				return sum, false
+			}
+			from, to = off, off+ftReadWindow
+		}
+		i, ok := slices.BinarySearchFunc(ext, off, func(e ftExt, off int64) int { return cmp.Compare(e.start(), off) })
+		if !ok || ext[i].flags == ftInline || ext[i].off != 0 || ext[i].n != n || ext[i].clen != n {
+			return sum, false
+		}
+		return ext[i].sum, true
+	}
+	return in, res, nil
+}
+
+// composePlan clips the ranges and joins those that continue each other. It returns the size of the result.
+func composePlan(ranges []ComposeRange, in []*composeInput) (out []composePiece, total int64, err error) {
+	if ranges == nil {
+		for i := range in {
+			ranges = append(ranges, ComposeRange{Source: &i})
+		}
+	}
+	for i := range ranges {
+		r := &ranges[i]
+		bad := func(why string) ([]composePiece, int64, error) {
+			return nil, 0, fmt.Errorf("%w: range %d: %s", errCompose, i, why)
+		}
+		p := composePiece{n: int64(len(r.Data)), data: r.Data, at: total}
+		switch {
+		case r.Source != nil:
+			if *r.Source < 0 || *r.Source >= len(in) || r.Data != nil || r.Zeros != 0 {
+				return bad("no such source, or a source and literal bytes")
+			}
+			p.in, p.off = in[*r.Source], r.Offset
+			if p.off < 0 || p.off > p.in.size {
+				return bad("the offset is outside its source")
+			}
+			if p.n = p.in.size - p.off; r.Length != nil {
+				if *r.Length < 0 || *r.Length > p.n {
+					return bad("the range is outside its source")
+				}
+				p.n = *r.Length
+			}
+		case r.Offset != 0 || r.Length != nil || r.Zeros < 0 || r.Zeros > 0 && r.Data != nil:
+			return bad("literal bytes or zeros have no offset or length")
+		case r.Zeros > 0:
+			p.n = r.Zeros
+		}
+		if p.n == 0 {
+			continue
+		}
+		if p.n > maxStreamedBodySize-total {
+			return nil, 0, &http.MaxBytesError{Limit: maxStreamedBodySize}
+		}
+		total += p.n
+		if k := len(out) - 1; k >= 0 && p.data == nil && out[k].data == nil && out[k].in == p.in && (p.in == nil || out[k].off+out[k].n == p.off) {
+			out[k].n += p.n
+			continue
+		}
+		out = append(out, p)
+	}
+	return out, total, nil
+}
+
+// composeReader reads the pieces in order and answers ingestOptions.known.
+type composeReader struct {
+	ctx    context.Context
+	pieces []composePiece
+	i      int // the piece being read
+	cur    io.ReadCloser
+	left   int64
+	k      int // the piece known was last asked about
+	reused int64
+}
+
+func (r *composeReader) Read(p []byte) (int, error) {
+	for {
+		if r.cur == nil {
+			if r.i == len(r.pieces) {
+				return 0, io.EOF
+			}
+			if err := r.ctx.Err(); err != nil {
+				return 0, err
+			}
+			switch x := &r.pieces[r.i]; {
+			case x.in != nil:
+				r.cur = x.in.open(x.off, x.n)
+			case x.data != nil:
+				r.cur = nopReadCloser{bytes.NewReader(x.data)}
+			default:
+				r.cur = nopReadCloser{zeroReader{}}
+			}
+			r.left = r.pieces[r.i].n
+		}
+		if r.left == 0 {
+			r.cur.Close()
+			r.cur = nil
+			r.i++
+			continue
+		}
+		n, err := r.cur.Read(p[:min(int64(len(p)), r.left)])
+		if r.left -= int64(n); err == io.EOF {
+			if err = nil; r.left > 0 {
+				err = io.ErrUnexpectedEOF
+			}
+		}
+		if n > 0 || err != nil {
+			return n, err
+		}
+	}
+}
+
+func (r *composeReader) close() {
+	if r.cur != nil {
+		r.cur.Close()
+		r.cur = nil
+	}
+}
+
+func (r *composeReader) known(off, n int64) (sum [32]byte, ok bool) {
+	for r.k < len(r.pieces) && r.pieces[r.k].at+r.pieces[r.k].n <= off {
+		r.k++
+	}
+	if r.k == len(r.pieces) {
+		return sum, false
+	}
+	x := &r.pieces[r.k]
+	if x.in == nil || x.in.chunk == nil || off < x.at || off+n > x.at+x.n {
+		return sum, false
+	}
+	if sum, ok = x.in.chunk(off-x.at+x.off, n); ok {
+		r.reused += n
+	}
+	return sum, ok
+}
+
+// Compose makes one object out of ranges of what the store holds (comment of this section).
+func (s *Store) Compose(ctx context.Context, req ComposeRequest) (res ComposeResult, err error) {
+	var want [32]byte
+	if req.SHA256 != "" {
+		if want, err = decodeHexSHA256(req.SHA256); err != nil {
+			return res, fmt.Errorf("%w: object_sha256: %v", errCompose, err)
+		}
+	}
+	if len(req.Sources) > composeMaxSources || len(req.Ranges) > composeMaxRanges {
+		return res, fmt.Errorf("%w: more than %d sources or %d ranges", errCompose, composeMaxSources, composeMaxRanges)
+	}
+	if err := s.HeadBucket(req.Bucket); err != nil {
+		return res, err
+	}
+	defer s.beginOp()()
+	in := make([]*composeInput, len(req.Sources))
+	held := &composeHeld{s, map[string]*SnapshotView{}, map[string]*VolumeReader{}, map[string]*FileTreeReader{}}
+	defer held.close()
+	res.Sources = make([]ComposeResolved, len(in))
+	for i := range in {
+		if in[i], res.Sources[i], err = held.open(&req.Sources[i]); err != nil {
+			return res, fmt.Errorf("source %d: %w", i, err)
+		}
+	}
+	release, err := s.ingestSlots.acquire(ctx)
+	if err != nil {
+		return res, err
+	}
+	defer release()
+	var src io.Reader
+	rd := &composeReader{ctx: ctx}
+	defer rd.close()
+	opt := ingestOptions{overlapFlush: true}
+	if i := slices.IndexFunc(in, func(x *composeInput) bool { return x.tar != nil }); i >= 0 {
+		if len(in) != 1 || len(req.Ranges) != 0 {
+			return res, fmt.Errorf("%w: a tar source is used whole and alone", errCompose)
+		}
+		pr, pw := io.Pipe()
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			bw := bufio.NewWriterSize(pw, 256<<10)
+			pw.CloseWithError(cmp.Or(in[0].tar(bw), bw.Flush()))
+		}()
+		defer func() { pr.CloseWithError(context.Canceled); <-done }()
+		// Its size is known once it ends. A short one is ingested as a body of that size, a longer one into packs.
+		head := make([]byte, appendBufferedBytes)
+		n, rerr := io.ReadFull(pr, head)
+		if src, opt.size = bytes.NewReader(head[:n]), int64(n); rerr == nil {
+			src, opt.size = io.LimitReader(io.MultiReader(src, pr), maxStreamedBodySize+1), max(in[0].hint, int64(directPackTarget))
+		} else if rerr != io.EOF && rerr != io.ErrUnexpectedEOF {
+			return res, rerr
+		}
+	} else {
+		if rd.pieces, opt.size, err = composePlan(req.Ranges, in); err != nil {
+			return res, err
+		}
+		if req.Size != nil && *req.Size != opt.size {
+			return res, fmt.Errorf("%w: %d bytes", errComposeSum, opt.size)
+		}
+		res.Pieces, src, opt.known = len(rd.pieces), rd, rd.known
+	}
+	adm, err := s.space.admit(s.root, 0) // what is new is not known before it is read
+	if err != nil {
+		return res, err
+	}
+	defer adm.release()
+	ing, err := s.ingestStream(src, true, opt)
+	if err != nil {
+		return res, err
+	}
+	switch {
+	case ing.size > maxStreamedBodySize:
+		err = &http.MaxBytesError{Limit: maxStreamedBodySize}
+	case req.Size != nil && ing.size != *req.Size, req.SHA256 != "" && ing.objSHA256 != want:
+		err = fmt.Errorf("%w: %d bytes with SHA-256 %x", errComposeSum, ing.size, ing.objSHA256)
+	}
+	if err != nil {
+		ing.finishIngest() // join the running publication; its chunks stay unreachable
+		return res, err
+	}
+	fireTestHook(hookComposeStored)
+	e, err := s.commitIngestedOp(req.Bucket, req.Key, ing, cmp.Or(req.ContentType, "application/octet-stream"), req.Metadata, req.cond, req.op)
+	if err != nil {
+		return res, err
+	}
+	req.op.done(true)
+	res.Bucket, res.Key, res.VersionID, res.ETag, res.Size = req.Bucket, req.Key, e.manifestUUID, e.etag, e.size
+	res.SHA256, res.Reused = hex.EncodeToString(ing.objSHA256[:]), rd.reused
+	return res, nil
+}
+
+const hookComposeStored = "compose-stored"
+
+// handleCompose serves Compose; preconditions and the operation ID are the headers of a PUT.
+func (srv *Server) handleCompose(w http.ResponseWriter, r *http.Request, check payloadCheck) {
+	body, ok := readBufferedBodyLimit(w, r, zeros3ComposePath, check, composeMaxBody)
+	if !ok {
+		return
+	}
+	var req ComposeRequest
+	err := volJSON(body, &req) // a field this build does not know would change the bytes meant
+	if err != nil || req.Version != composeVersion || req.Bucket == "" || req.Key == "" {
+		writeSyncError(w, http.StatusBadRequest, "MalformedRequest", fmt.Sprintf("a compose request names compose_version %d, a bucket and a key: %v", composeVersion, err))
+		return
+	}
+	if req.cond, err = parsePutCondition(r); err != nil {
+		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", err.Error())
+		return
+	}
+	// One ID with another recipe is another operation.
+	recipe := sha256.Sum256(body)
+	req.op, err = srv.requestOperation(r, req.Bucket, req.Key, "compose\x00"+string(recipe[:]))
+	defer req.op.end()
+	var rec *operationReceipt
+	if err == nil {
+		rec, err = req.op.begin(-1)
+	}
+	var res ComposeResult
+	if err == nil && rec != nil {
+		res = ComposeResult{Bucket: req.Bucket, Key: req.Key, VersionID: rec.uuid, ETag: rec.etag, Size: rec.size}
+	} else if err == nil {
+		res, err = srv.store.Compose(r.Context(), req)
+	}
+	req.op.header(w, err)
+	if req.op != nil {
+		res.Operation = req.op.outcome
+	}
+	if err != nil {
+		writeComposeError(w, err)
+		return
+	}
+	writeSyncJSON(w, http.StatusOK, res)
+	fireTestHook(hookAfterAck)
+}
+
+func writeComposeError(w http.ResponseWriter, err error) {
+	var tooLarge *http.MaxBytesError
+	var ae *authError
+	switch {
+	case errors.Is(err, errPreconditionFailed):
+		writeSyncError(w, http.StatusPreconditionFailed, "PreconditionFailed", "the destination is not what the request expects")
+	case errors.Is(err, errComposeStale):
+		writeSyncError(w, http.StatusPreconditionFailed, "SourceChanged", err.Error())
+	case errors.Is(err, errComposeSum):
+		writeSyncError(w, http.StatusConflict, "ResultMismatch", err.Error())
+	case errors.Is(err, errCompose):
+		writeSyncError(w, http.StatusBadRequest, "InvalidArgument", err.Error())
+	case errors.Is(err, errSnapExportConflict):
+		writeSyncError(w, http.StatusConflict, "KeysAreNotFiles", err.Error())
+	case errors.Is(err, errNoSuchKey), errors.Is(err, errNoSuchVersion), errors.Is(err, errNoSuchSnapshot):
+		writeSyncError(w, http.StatusNotFound, "NoSuchSource", err.Error())
+	case errors.As(err, &tooLarge):
+		writeSyncError(w, http.StatusBadRequest, "EntityTooLarge", "the result exceeds the largest object")
+	case errors.As(err, &ae):
+		writeRequestError(w, err, zeros3ComposePath)
+	default:
+		writeVolumeError(w, err)
+	}
+}
+
+// ---- typed roots ----------------------------------------------------------------
+
+// typedRoot reads one generation's root (gen 0: the head).
+func (s *Store) typedRoot(k *rootKind, id string, gen uint64) (r *bundleRoot, err error) {
+	r = &bundleRoot{kind: k}
+	if k == volumeKind {
+		if r.vol, err = s.VolumeRootAt(id, gen); err == nil {
+			r.id, r.gen, r.commit = r.vol.Volume, r.vol.Gen, r.vol.commit
+		}
+	} else if r.tree, err = s.FileTreeRootAt(id, gen); err == nil {
+		r.id, r.gen, r.commit = r.tree.Tree, r.tree.Gen, r.tree.commit
+	}
+	return r, err
+}
+
+func parseTypedRoot(raw []byte) (*bundleRoot, error) {
+	if v, err := parseVolumeRoot(raw); err == nil {
+		return &bundleRoot{volumeKind, v.Volume, v.Gen, v.commit, v, nil}, nil
+	}
+	t, err := parseFileTreeRoot(raw)
+	if err != nil {
+		return nil, fmt.Errorf("%w: neither a volume's root nor a file tree's", errVolumeArgument)
+	}
+	return &bundleRoot{fileTreeKind, t.Tree, t.Gen, t.commit, nil, t}, nil
+}
+
+func (r *bundleRoot) raw() []byte {
+	if r.vol != nil {
+		return r.vol.raw
+	}
+	return r.tree.raw
+}
+
+func (r *bundleRoot) refs() volRootRefs {
+	if r.vol != nil {
+		return volRootRefs{refs: r.vol.refs(), geo: r.vol.geo}
+	}
+	return volRootRefs{refs: r.tree.refs()}
+}
+
+// origin is the generation r was made from under another ID.
+func (r *bundleRoot) origin() (id string, gen uint64, commit [32]byte) {
+	if r.vol != nil {
+		return r.vol.OriginVol, r.vol.OriginGen, r.vol.Origin
+	}
+	return r.tree.OriginID, r.tree.OriginGen, r.tree.Origin
+}
+
+func (k *rootKind) name() string {
+	if k == volumeKind {
+		return "volume"
+	}
+	return "tree"
+}
+
+// holdImport holds a volume or tree as a writer would, until release, for an import of its generation gen: no commit,
+// deletion or second import. base is the generation the import builds on, which must be the head (0: none, and there
+// must not be one). present: the store has that very generation, and nothing is held.
+func (s *Store) holdImport(k *rootKind, id string, gen uint64, commit [32]byte, base uint64, baseCommit [32]byte) (present bool, release func(), err error) {
+	what := k.name() + " bundle"
+	s.vols.mu.Lock()
+	defer s.vols.mu.Unlock()
+	if s.vols.writers[id] != nil || s.vols.trees[id] != nil {
+		return false, nil, fmt.Errorf("%w: %s has an open writer", errVolumeBusy, id)
+	}
+	if have, herr := s.typedRoot(k, id, gen); herr == nil {
+		if have.commit != commit {
+			return false, nil, fmt.Errorf("%w: the store holds a different generation %s", errVolumeConflict, volKey(id, gen))
+		}
+		return true, nil, nil
+	} else if !errors.Is(herr, k.none) {
+		return false, nil, herr
+	}
+	head, herr := s.typedRoot(k, id, 0)
+	switch {
+	case errors.Is(herr, k.none):
+		if base != 0 {
+			return false, nil, fmt.Errorf("%s: %w: it needs base generation %d", what, k.none, base)
+		}
+	case herr != nil:
+		return false, nil, herr
+	case base == 0:
+		return false, nil, fmt.Errorf("%w: the store holds generation %d; send an incremental bundle, or import as a new %s", errVolumeConflict, head.gen, k.name())
+	case head.gen != base || head.commit != baseCommit:
+		return false, nil, fmt.Errorf("%w: the bundle's base is generation %d (%x), the store's head is %d (%x)", errVolumeConflict, base, baseCommit[:4], head.gen, head.commit[:4])
+	case k == volumeKind:
+		if n, lerr := s.VolumeLog(id); lerr != nil || n.Records > 0 {
+			return false, nil, cmp.Or(lerr, fmt.Errorf("%w: the store holds flushed edits after generation %d", errVolumeConflict, head.gen))
+		}
+	}
+	if k == volumeKind {
+		if s.vols.writers == nil {
+			s.vols.writers = map[string]*VolumeWriter{}
+		}
+		s.vols.writers[id] = &VolumeWriter{s: s, vol: id}
+	} else {
+		if s.vols.trees == nil {
+			s.vols.trees = map[string]*FileTree{}
+		}
+		s.vols.trees[id] = &FileTree{id: id}
+	}
+	return false, func() {
+		s.vols.mu.Lock()
+		defer s.vols.mu.Unlock()
+		if k == volumeKind {
+			delete(s.vols.writers, id)
+		} else {
+			delete(s.vols.trees, id)
+		}
+	}, nil
+}
+
+// rootMissing walks r from its root as far as the store holds its map nodes and lists the chunks it does not hold, at
+// most about limit of them. Nodes that base, a complete generation, has too are complete and not walked; what the walk
+// finds present is pinned for the caller's operation.
+func (s *Store) rootMissing(r, base *bundleRoot, limit int) (out []chunkSum, err error) {
+	var mine, theirs [256]map[[32]byte]volRef
+	add := func(l *[256]map[[32]byte]volRef, refs []volRef) {
+		for _, ref := range refs {
+			if l[ref.level] == nil {
+				l[ref.level] = map[[32]byte]volRef{}
+			}
+			l[ref.level][ref.sum] = ref
+		}
+	}
+	root := r.refs()
+	add(&mine, root.refs)
+	if base != nil {
+		b := base.refs()
+		if b.geo != root.geo {
+			return nil, fmt.Errorf("%w: the base has another geometry", errVolumeArgument)
+		}
+		add(&theirs, b.refs)
+	}
+	seen := map[[32]byte]bool{}
+	var made []rootVirtual
+	missing := func(c chunkSum) bool {
+		if seen[c.sum] {
+			return false
+		}
+		seen[c.sum] = true
+		if s.knownPresent(c.sum, int(c.n)) {
+			return false
+		}
+		if s.authMay() {
+			if at, ok := s.authVirtualIndex()[c.sum]; ok && at.ln == c.n {
+				made = append(made, rootVirtual{c, at})
+				return false
+			}
+		}
+		out = append(out, c)
+		return true
+	}
+	below := func(level int) bool {
+		return slices.ContainsFunc(mine[:level], func(m map[[32]byte]volRef) bool { return len(m) > 0 })
+	}
+	for level := 255; level >= 0; level-- { // runs, then the tree from its top; only higher levels name these
+		var walk, old []volRef
+		for sum, ref := range mine[level] {
+			if theirs[level][sum] != ref {
+				walk = append(walk, ref)
+			}
+		}
+		for sum, ref := range theirs[level] {
+			if mine[level][sum] != ref && (len(walk) > 0 || below(level)) {
+				old = append(old, ref)
+			}
+		}
+		slices.SortFunc(walk, func(a, b volRef) int { return bytes.Compare(a.sum[:], b.sum[:]) }) // the same answer each time
+		load := func(refs []volRef, visit func(ref volRef, p volParsed, err error)) {
+			ps, errs := make([]volParsed, len(refs)), make([]error, len(refs))
+			parallelForState(len(refs), maintWorkers(), 16, func() *packHandles { return &packHandles{fds: &s.fds} }, (*packHandles).close,
+				func(h *packHandles, i int) { ps[i], errs[i] = s.volParse(refs[i], root.geo, h) })
+			for i := range refs {
+				visit(refs[i], ps[i], errs[i])
+			}
+		}
+		load(old, func(_ volRef, p volParsed, _ error) { add(&theirs, p.nodes) }) // an unreadable one only saves less
+		for lo := 0; lo < len(walk) && len(out) < limit; lo += volWalkBatch {
+			held := walk[lo:min(lo+volWalkBatch, len(walk))]
+			held = slices.DeleteFunc(held, func(ref volRef) bool {
+				return missing(chunkSum{ref.sum, int64(ref.n)}) || !s.knownPresent(ref.sum, int(ref.n))
+			})
+			load(held, func(ref volRef, p volParsed, perr error) {
+				add(&mine, p.nodes)
+				for _, c := range p.blocks {
+					missing(c)
+				}
+				var be *volBaseError
+				if errors.As(perr, &be) && !s.knownPresent(be.base.sum, int(be.base.n)) {
+					perr = nil // the patch is here, its base is not, and is listed
+				}
+				if perr != nil && err == nil {
+					err = fmt.Errorf("map node %x: %w", ref.sum, perr)
+				}
+			})
+			if err != nil {
+				return nil, err
+			}
+		}
+		mine[level], theirs[level] = nil, nil
+	}
+	left, err := s.rootMake(made)
+	if out = append(out, left...); err != nil || len(out) > 0 || len(made) == 0 {
+		return out, err
+	}
+	return s.rootMissing(r, base, limit) // what was made may be what a patch lies on: look below it too
+}
+
+// rootVirtual is a chunk that is stored only as a part of an object's authoritative body.
+type rootVirtual struct {
+	chunkSum
+	at authVLoc
+}
+
+// rootMake stores chunks that the store has in another form, body by body, and returns those it could not make.
+func (s *Store) rootMake(made []rootVirtual) (left []chunkSum, err error) {
+	if len(made) == 0 {
+		return nil, nil
+	}
+	slices.SortFunc(made, func(a, b rootVirtual) int {
+		return cmp.Or(bytes.Compare(a.at.sha[:], b.at.sha[:]), cmp.Compare(a.at.off, b.at.off))
+	})
+	var n int64
+	for _, c := range made {
+		n += c.n
+	}
+	var st VolumeCommitStats
+	k := s.newVolSink(n, &st)
+	defer k.abort()
+	var body io.ReaderAt
+	for i, c := range made {
+		if i == 0 || c.at.sha != made[i-1].at.sha {
+			body, _, err = s.newAuthCtx().body(c.at.sha, 0, 1)
+			if err != nil {
+				body = nil // the client sends these
+			}
+		}
+		b := make([]byte, c.n)
+		if body != nil {
+			if n, _ := body.ReadAt(b, c.at.off); n == len(b) && sha256.Sum256(b) == c.sum {
+				if err := k.put(c.sum, b, false); err != nil {
+					return nil, err
+				}
+				continue
+			}
+		}
+		left = append(left, c.chunkSum)
+	}
+	return left, k.flush()
+}
+
+// RootOffer is the destination's answer to a root.
+type RootOffer struct {
+	Status     string                `json:"status"` // missing, imported, or present
+	Kind       string                `json:"kind"`
+	ID         string                `json:"id"`
+	Generation uint64                `json:"generation"`
+	Commitment string                `json:"commitment"`
+	Missing    []syncChunkDescriptor `json:"missing,omitempty"`
+}
+
+// RootImport publishes r if the store holds all of it, and otherwise says what it lacks. as, when set, is the new ID
+// under which r becomes generation 1.
+func (s *Store) RootImport(raw []byte, base uint64, baseCommit [32]byte, as string) (res RootOffer, err error) {
+	if s.sharedOpen {
+		return res, errors.New("volume: the store is open read-only")
+	}
+	r, err := parseTypedRoot(raw)
+	if err != nil {
+		return res, err
+	}
+	id, gen, commit := r.id, r.gen, r.commit
+	if as != "" {
+		if base != 0 || !validSnapshotUUID(as) || as == id {
+			return res, fmt.Errorf("%w: a new %s has an ID of its own and no base", errVolumeArgument, r.kind.name())
+		}
+		id, gen = as, 1
+		if have, herr := s.typedRoot(r.kind, id, 1); herr == nil { // a repeated request
+			if oid, ogen, o := have.origin(); oid == r.id && ogen == r.gen && o == r.commit {
+				commit = have.commit
+			}
+		}
+	}
+	defer s.beginOp()()
+	defer s.maintTouch()
+	present, release, err := s.holdImport(r.kind, id, gen, commit, base, baseCommit)
+	if err != nil {
+		return res, err
+	}
+	res = RootOffer{Status: "present", Kind: r.kind.name(), ID: id, Generation: gen, Commitment: hex.EncodeToString(commit[:])}
+	if present {
+		return res, nil
+	}
+	defer release()
+	var br *bundleRoot
+	if base != 0 {
+		if br, err = s.typedRoot(r.kind, id, base); err != nil {
+			return res, err
+		}
+	}
+	miss, err := s.rootMissing(r, br, rootMissingMax)
+	if err != nil {
+		return res, err
+	}
+	if len(miss) > 0 {
+		res.Status = "missing"
+		for _, c := range miss {
+			res.Missing = append(res.Missing, syncChunkDescriptor{hex.EncodeToString(c.sum[:]), c.n})
+		}
+		return res, nil
+	}
+	fireTestHook(hookVolumeBlocksStored)
+	res.Status = "imported"
+	if r.vol != nil {
+		if _, err := s.volOpenView(r.vol); err != nil {
+			return res, err
+		}
+		v := *r.vol
+		if as != "" {
+			v.OriginVol, v.OriginGen, v.Origin = r.id, r.gen, r.commit
+			v.Volume, v.Gen, v.ParentGen, v.Parent, v.Created = as, 1, 0, [32]byte{}, time.Now().UTC()
+		}
+		err = s.volPublish(&v, nil)
+		commit = v.commit
+	} else {
+		rd := &FileTreeReader{root: r.tree, st: ftState{s: s}}
+		if rd.st.view, err = s.ftOpenView(r.tree); err == nil {
+			err = rd.Check()
+		}
+		if err != nil {
+			return res, err
+		}
+		t := *r.tree
+		if as != "" {
+			t = *r.tree.adopt()
+			t.Tree = as
+		}
+		err = s.ftPublish(&t, nil)
+		commit = t.commit
+	}
+	res.Commitment = hex.EncodeToString(commit[:])
+	return res, err
+}
+
+// rootHolds keeps generations that clients are reading chunk by chunk.
+type rootHolds struct {
+	mu sync.Mutex
+	m  map[string]*rootHold
+}
+
+type rootHold struct {
+	key   string
+	close func() error
+	timer *time.Timer
+}
+
+// hold opens a reader on the generation under token, or renews the one the token has.
+func (s *Store) holdRoot(r *bundleRoot, token string) error {
+	h := &s.rootHolds
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	key := volKey(r.id, r.gen)
+	if x := h.m[token]; x != nil && x.key == key && x.timer.Reset(rootHoldTTL) {
+		return nil
+	} else if x != nil {
+		return fmt.Errorf("%w: the token holds another generation, or expired", errVolumeConflict)
+	}
+	if len(h.m) >= rootHoldsMax {
+		return errVolumeHandles
+	}
+	x := &rootHold{key: key}
+	if r.vol != nil {
+		rd, err := s.VolumeOpenReader(r.id, r.gen)
+		if err != nil {
+			return err
+		}
+		x.close = rd.Close
+	} else {
+		rd, err := s.FileTreeOpenReader(r.id, r.gen)
+		if err != nil {
+			return err
+		}
+		x.close = rd.Close
+	}
+	if h.m == nil {
+		h.m = map[string]*rootHold{}
+	}
+	h.m[token] = x
+	x.timer = time.AfterFunc(rootHoldTTL, func() { h.release(token, x) })
+	return nil
+}
+
+func (h *rootHolds) release(token string, x *rootHold) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if y := h.m[token]; y != nil && (x == nil || x == y) {
+		y.timer.Stop()
+		y.close()
+		delete(h.m, token)
+	}
+}
+
+// handleRoot serves zeros3RootPath. The query names a volume or a tree (GET), or the base and as (POST).
+func (srv *Server) handleRoot(w http.ResponseWriter, r *http.Request, rawQuery string, check payloadCheck) {
+	s := srv.store
+	body, ok := readBufferedBodyLimit(w, r, zeros3RootPath, check, volRootMaxSize)
+	if !ok {
+		return
+	}
+	q := parseVolQuery(rawQuery, "volume", "tree", "generation", "hold", "base", "base_commitment", "as")
+	gen, base := uint64(q.num("generation", false)), uint64(q.num("base", false))
+	err := q.err
+	switch {
+	case err != nil:
+	case r.Method == http.MethodGet:
+		k, id := volumeKind, q.q.Get("volume")
+		if id == "" {
+			k, id = fileTreeKind, q.q.Get("tree")
+		}
+		var root *bundleRoot
+		if root, err = s.typedRoot(k, id, gen); err != nil {
+			break
+		}
+		if token := q.q.Get("hold"); token != "" {
+			if err = s.holdRoot(root, token); err != nil {
+				break
+			}
+		}
+		w.Header().Set("Content-Type", "application/octet-stream")
+		w.Header().Set("Content-Length", strconv.Itoa(len(root.raw())))
+		w.Write(root.raw())
+		return
+	case r.Method == http.MethodDelete:
+		s.rootHolds.release(q.q.Get("hold"), nil)
+		writeSyncJSON(w, http.StatusOK, struct{}{})
+		return
+	case r.Method == http.MethodPost:
+		var bc [32]byte
+		if base != 0 {
+			if bc, err = decodeHexSHA256(q.q.Get("base_commitment")); err != nil {
+				err = fmt.Errorf("%w: base_commitment: %v", errVolumeArgument, err)
+				break
+			}
+		}
+		var res RootOffer
+		if res, err = s.RootImport(body, base, bc, q.q.Get("as")); err == nil {
+			writeSyncJSON(w, http.StatusOK, res)
+			return
+		}
+	default:
+		writeSyncError(w, http.StatusNotFound, "UnknownOperation", "unknown root operation or method")
+		return
+	}
+	writeVolumeError(w, err)
+}
+
+// ---- clients --------------------------------------------------------------------
+
+// rootCall sends one request to zeros3RootPath.
+func rootCall(cfg syncClientConfig, method string, q url.Values, body []byte, out any) ([]byte, error) {
+	resp, data, err := cfg.signAndDo(context.Background(), method, zeros3RootPath+"?"+q.Encode(), body, nil)
+	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, nativeError(resp, data)
+	}
+	if out != nil {
+		err = json.Unmarshal(data, out)
+	}
+	return data, err
+}
+
+// nativeError is a native endpoint's refusal.
+func nativeError(resp *http.Response, data []byte) error {
+	var e syncErrorBody
+	if json.Unmarshal(data, &e) != nil || e.Code == "" {
+		return fmt.Errorf("%s: %s", resp.Status, bytes.TrimSpace(data[:min(len(data), 512)]))
+	}
+	return &peerRefusal{resp.StatusCode, e.Code, e.Message}
+}
+
+type peerRefusal struct {
+	status    int
+	code, msg string
+}
+
+func (e *peerRefusal) Error() string { return e.code + ": " + e.msg }
+
+// RootTransferResult reports one transfer.
+type RootTransferResult struct {
+	RootOffer
+	Base   uint64 `json:"base_generation,omitempty"` // the destination's head it was sent against
+	Rounds int    `json:"rounds"`
+	Chunks int    `json:"chunks_sent"`
+	Bytes  int64  `json:"bytes_sent"` // of chunks
+}
+
+type rootTransferConfig struct {
+	Source, Dest syncClientConfig
+	Kind         *rootKind
+	ID           string
+	Generation   uint64 // 0: the head
+	AsNew        bool
+	Workers      int
+}
+
+// transferRoot brings one generation to the destination, sending only the chunks that it says it lacks.
+func transferRoot(cfg rootTransferConfig) (res RootTransferResult, err error) {
+	sd, err := discoverZeroS3Sync(cfg.Source)
+	if err != nil {
+		return res, fmt.Errorf("source: %w", err)
+	}
+	dd, err := discoverZeroS3Sync(cfg.Dest)
+	if err != nil {
+		return res, fmt.Errorf("destination: %w", err)
+	}
+	if kind := cfg.Kind.name(); !slices.Contains(sd.RootTransfer, kind) || !slices.Contains(dd.RootTransfer, kind) {
+		return res, fmt.Errorf("both servers must offer the transfer of a %s; move it as a bundle", kind)
+	}
+	token := newUUIDv7()
+	q := url.Values{cfg.Kind.name(): {cfg.ID}, "generation": {fmt.Sprint(cfg.Generation)}, "hold": {token}}
+	raw, err := rootCall(cfg.Source, http.MethodGet, q, nil, nil)
+	if err != nil {
+		return res, fmt.Errorf("source: %w", err)
+	}
+	stop := make(chan struct{})
+	renewed := make(chan struct{})
+	r, err := parseTypedRoot(raw)
+	if err == nil && (r.kind != cfg.Kind || r.id != cfg.ID) {
+		err = errors.New("the source sent another root")
+	}
+	if err != nil {
+		return res, err
+	}
+	q.Set("generation", fmt.Sprint(r.gen))
+	go func() { // the hold lasts as long as this
+		defer close(renewed)
+		t := time.NewTicker(rootHoldTTL / 4)
+		defer t.Stop()
+		for {
+			select {
+			case <-t.C:
+				rootCall(cfg.Source, http.MethodGet, q, nil, nil)
+			case <-stop:
+				rootCall(cfg.Source, http.MethodDelete, url.Values{"hold": {token}}, nil, nil)
+				return
+			}
+		}
+	}()
+	defer func() { close(stop); <-renewed }()
+
+	offer := url.Values{}
+	if cfg.AsNew {
+		offer.Set("as", newUUIDv7())
+	} else {
+		head, herr := rootCall(cfg.Dest, http.MethodGet, url.Values{cfg.Kind.name(): {r.id}}, nil, nil)
+		var no *peerRefusal
+		if errors.As(herr, &no) && no.status == http.StatusNotFound {
+			herr = nil
+		} else if herr == nil {
+			var h *bundleRoot
+			if h, herr = parseTypedRoot(head); herr == nil && h.gen < r.gen {
+				// The destination's head must be a generation of this history, which the source shows.
+				mine, serr := rootCall(cfg.Source, http.MethodGet, url.Values{cfg.Kind.name(): {r.id}, "generation": {fmt.Sprint(h.gen)}}, nil, nil)
+				if errors.As(serr, &no) && no.status == http.StatusNotFound {
+					return res, fmt.Errorf("the source no longer has generation %d, the destination's head: keep it there, or transfer as a new %s", h.gen, cfg.Kind.name())
+				} else if serr != nil {
+					return res, fmt.Errorf("source: %w", serr)
+				}
+				if !bytes.Equal(mine, head) {
+					return res, fmt.Errorf("the destination's generation %d differs from the source's: transfer as a new %s", h.gen, cfg.Kind.name())
+				}
+				res.Base = h.gen
+				offer.Set("base", fmt.Sprint(h.gen))
+				offer.Set("base_commitment", hex.EncodeToString(h.commit[:]))
+			}
+		}
+		if herr != nil {
+			return res, fmt.Errorf("destination: %w", herr)
+		}
+	}
+	last, again := "", 0
+	for {
+		var o RootOffer // a new one: fields absent from an answer must not keep old values
+		if _, err := rootCall(cfg.Dest, http.MethodPost, offer, raw, &o); err != nil {
+			return res, fmt.Errorf("destination: %w", err)
+		}
+		res.RootOffer = o
+		if o.Status != "missing" {
+			return res, nil
+		}
+		if len(o.Missing) == 0 || again == 3 {
+			return res, fmt.Errorf("the destination still lacks %d chunks after round %d", len(o.Missing), res.Rounds)
+		}
+		if again++; o.Missing[0].SHA256 != last { // maintenance there may have collected what was sent
+			again, last = 0, o.Missing[0].SHA256
+		}
+		if err := relayMissingChunks(max(cfg.Workers, 1), cfg.Source, cfg.Dest, sd, dd, o.Missing, "transfer"); err != nil {
+			return res, err
+		}
+		res.Rounds++
+		for _, c := range o.Missing {
+			res.Chunks++
+			res.Bytes += c.Length
+		}
+		res.Missing = nil
+	}
+}
+
+func runTransfer(args []string) {
+	f := flag.NewFlagSet("transfer", flag.ExitOnError)
+	from := f.String("from", "http://127.0.0.1:9000", "source ZeroS3 endpoint base URL")
+	to := f.String("to", "http://127.0.0.1:9001", "destination ZeroS3 endpoint base URL")
+	fromAccessKey := f.String("from-access-key", defaultAccessKeyID, "source access key ID")
+	fromSecretKey := f.String("from-secret-key", defaultSecretAccessKey, "source secret access key")
+	toAccessKey := f.String("to-access-key", defaultAccessKeyID, "destination access key ID")
+	toSecretKey := f.String("to-secret-key", defaultSecretAccessKey, "destination secret access key")
+	region := f.String("region", defaultRegion, "SigV4 region (both endpoints; default: AWS_REGION)")
+	workers := f.Int("workers", defaultTransferWorkers, "maximum concurrent chunk transfers (1..32)")
+	volume, tree := f.String("volume", "", "volume UUID"), f.String("tree", "", "file tree UUID")
+	gen := f.Uint64("gen", 0, "generation (0: the head)")
+	asNew := f.Bool("as-new", false, "make it generation 1 of a new volume or tree at the destination")
+	f.Usage = func() {
+		fmt.Fprintln(f.Output(), "usage: zeros3 transfer [flags] {-volume UUID | -tree UUID}  (between two running servers; sends only what the destination lacks. Objects: zeros3 replicate)")
+		f.PrintDefaults()
+	}
+	f.Parse(args)
+	*region = envOverride(f, "region", envAWSRegion, *region)
+	if f.NArg() != 0 || (*volume == "") == (*tree == "") {
+		f.Usage()
+		os.Exit(2)
+	}
+	err := validateWorkers(*workers)
+	if err == nil {
+		cfg := rootTransferConfig{
+			Source: syncClientConfig{Endpoint: *from, Creds: Credentials{AccessKeyID: *fromAccessKey, SecretAccessKey: *fromSecretKey}, Region: *region},
+			Dest:   syncClientConfig{Endpoint: *to, Creds: Credentials{AccessKeyID: *toAccessKey, SecretAccessKey: *toSecretKey}, Region: *region},
+			Kind:   volumeKind, ID: *volume, Generation: *gen, AsNew: *asNew, Workers: *workers,
+		}
+		if *tree != "" {
+			cfg.Kind, cfg.ID = fileTreeKind, *tree
+		}
+		var res RootTransferResult
+		if res, err = transferRoot(cfg); err == nil {
+			volPrint(res)
+			return
+		}
+	}
+	fmt.Fprintf(os.Stderr, "zeros3: transfer: %v\n", err)
+	os.Exit(1)
+}
+
+// parseComposeSource reads a source as the command line names it, with an optional range at its end.
+func parseComposeSource(arg string) (src ComposeSource, rng ComposeRange, err error) {
+	bad := func() (ComposeSource, ComposeRange, error) {
+		return src, rng, fmt.Errorf("source %q is none of s3://BUCKET/KEY[@VERSION], snapshot:ID/KEY, volume:UUID[@GEN] and tree:UUID[@GEN]/PATH, with #OFFSET+LENGTH or #OFFSET- for a part", arg)
+	}
+	name := arg
+	if i := strings.LastIndexByte(arg, '#'); i >= 0 {
+		part := arg[i+1:]
+		off, n, whole := strings.Cut(part, "+")
+		if !whole {
+			if off, whole = strings.CutSuffix(part, "-"); !whole {
+				return bad() // a '#' in a key: use -recipe
+			}
+		} else {
+			v, err := strconv.ParseInt(n, 10, 64)
+			if err != nil {
+				return bad()
+			}
+			rng.Length = &v
+		}
+		if rng.Offset, err = strconv.ParseInt(off, 10, 64); err != nil {
+			return bad()
+		}
+		name = arg[:i]
+	}
+	gen := func(id string) (string, bool) {
+		id, g, ok := strings.Cut(id, "@")
+		if ok {
+			src.Generation, err = strconv.ParseUint(g, 10, 64)
+		}
+		return id, err == nil
+	}
+	ok := false
+	if rest, is := strings.CutPrefix(name, "snapshot:"); is {
+		src.Snapshot, src.Key, ok = strings.Cut(rest, "/")
+	} else if rest, is := strings.CutPrefix(name, "volume:"); is {
+		src.Volume, ok = gen(rest)
+	} else if rest, is := strings.CutPrefix(name, "tree:"); is {
+		id, path, _ := strings.Cut(rest, "/")
+		src.Path = path
+		src.Tree, ok = gen(id)
+	} else if src.Bucket, src.Key, err = parseS3URI(name); err == nil {
+		ok = true
+		if i := len(src.Key) - 37; i > 0 && src.Key[i] == '@' && validSnapshotUUID(src.Key[i+1:]) {
+			src.Key, src.Version = src.Key[:i], src.Key[i+1:]
+		}
+	}
+	if !ok {
+		return bad()
+	}
+	return src, rng, nil
+}
+
+func runCompose(args []string) {
+	f := flag.NewFlagSet("compose", flag.ExitOnError)
+	endpoint := f.String("endpoint", "http://127.0.0.1:9000", "ZeroS3 endpoint base URL")
+	accessKey := f.String("access-key", defaultAccessKeyID, "access key ID (default: AWS_ACCESS_KEY_ID)")
+	secretKey := f.String("secret-key", defaultSecretAccessKey, "secret access key (default: AWS_SECRET_ACCESS_KEY)")
+	region := f.String("region", defaultRegion, "SigV4 region (default: AWS_REGION)")
+	recipe := f.String("recipe", "", "JSON request (sources and ranges), or - for stdin, instead of SOURCE arguments")
+	tarOut := f.Bool("tar", false, "the one SOURCE is snapshot:ID[/PREFIX] or tree:UUID[@GEN][/DIR]: store its tar stream")
+	contentType := f.String("content-type", "", "content type of the new object")
+	sum := f.String("sha256", "", "refuse a result with another SHA-256")
+	ifMatch := f.String("if-match", "", "replace only an object with this ETag")
+	ifNone := f.Bool("if-none-match", false, "refuse to replace an object")
+	f.Usage = func() {
+		fmt.Fprintln(f.Output(), "usage: zeros3 compose [flags] {SOURCE... | -recipe FILE} s3://BUCKET/KEY  (one object out of ranges the server holds; no content passes through this client)")
+		f.PrintDefaults()
+	}
+	f.Parse(args)
+	applyCredentialEnvFallback(f, accessKey, secretKey, region)
+	n := f.NArg()
+	if n == 0 || (n == 1) != (*recipe != "") || *tarOut && n != 2 {
+		f.Usage()
+		os.Exit(2)
+	}
+	fail := func(err error) {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: compose: %v\n", err)
+			os.Exit(1)
+		}
+	}
+	var req ComposeRequest
+	if *recipe != "" {
+		in := io.Reader(os.Stdin)
+		if *recipe != "-" {
+			file, err := os.Open(*recipe)
+			fail(err)
+			defer file.Close()
+			in = file
+		}
+		b, err := readAllLimited(in, composeMaxBody)
+		fail(err)
+		fail(volJSON(b, &req))
+	}
+	for i, arg := range f.Args()[:n-1] {
+		if *tarOut {
+			if rest, ok := strings.CutPrefix(arg, "snapshot:"); ok {
+				id, prefix, _ := strings.Cut(rest, "/")
+				req.Sources = append(req.Sources, ComposeSource{Snapshot: id, Prefix: prefix, Tar: true})
+				continue
+			}
+		}
+		src, rng, err := parseComposeSource(arg)
+		fail(err)
+		if src.Tar = *tarOut; !src.Tar {
+			rng.Source = &i
+			req.Ranges = append(req.Ranges, rng)
+		}
+		req.Sources = append(req.Sources, src)
+	}
+	var err error
+	req.Version = composeVersion
+	req.Bucket, req.Key, err = parseS3URI(f.Arg(n - 1))
+	fail(err)
+	req.ContentType, req.SHA256 = cmp.Or(*contentType, req.ContentType), cmp.Or(*sum, req.SHA256)
+	h := map[string]string{"Content-Type": "application/json"}
+	if *ifMatch != "" {
+		h["If-Match"] = *ifMatch
+	}
+	if *ifNone {
+		h["If-None-Match"] = "*"
+	}
+	cfg := syncClientConfig{Endpoint: *endpoint, Region: *region, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}}
+	res, err := postCompose(cfg, &req, h)
+	fail(err)
+	volPrint(res)
+}
+
+func postCompose(cfg syncClientConfig, req *ComposeRequest, headers map[string]string) (res ComposeResult, err error) {
+	d, err := discoverZeroS3Sync(cfg)
+	if err != nil {
+		return res, err
+	}
+	if d.Compose < req.Version {
+		return res, errors.New("the server does not compose objects")
+	}
+	body, err := json.Marshal(req)
+	if err != nil {
+		return res, err
+	}
+	resp, data, err := cfg.signAndDo(context.Background(), http.MethodPost, zeros3ComposePath, body, headers)
+	if err != nil {
+		return res, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return res, nativeError(resp, data)
+	}
+	return res, json.Unmarshal(data, &res)
+}
+
+// =============================================================================
 // 17. Lifecycle / main
 // =============================================================================
 
@@ -190628,8 +192059,12 @@ func main() {
 		runAuthority(args)
 	case "source":
 		runSource(args)
+	case "compose":
+		runCompose(args)
+	case "transfer":
+		runTransfer(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, or source)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, or transfer)\n", cmd)
 		os.Exit(2)
 	}
 }
