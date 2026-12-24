@@ -18,6 +18,7 @@ package main
 
 import (
 	"archive/tar"
+	"archive/zip"
 	"bufio"
 	"bytes"
 	"cmp"
@@ -70,6 +71,7 @@ import (
 	"path"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"runtime"
 	"runtime/debug"
 	"runtime/metrics"
@@ -99,84 +101,85 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      664    Content-defined chunking (CDC)
-//      941    Content-addressed chunk storage (CAS)
-//     3113    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11970    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    13295    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    14347    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    15571    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18950    Small-object segments (inline manifests, store level 11)
-//    20678    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    21452    Manifests (immutable, JSON)
-//    22408    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    23981    Visibility journal (append-only, checksummed)
-//    26578    Store: format, namespace, and object CRUD
-//    27507    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    30417    Sealed journal history: compressed segments behind the durable log (DF40)
-//    31954    Folded journal history: runs of what a range still means (DF144)
-//    36036    Version history/restore, history pruning, ListObjectsV2
-//    36863    SigV4 authentication (header and presigned-URL)
-//    38138    Request payload checksums and S3-shaped XML error/response types
-//    38863    HTTP routing and S3 operation handlers
-//    39770    Conditional operations (PUT/GET/HEAD preconditions)
-//    39990    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    41151    Durable operation receipts (DF146)
-//    43354    CopyObject
-//    43667    Multipart upload
-//    45683    Stats and reachability scanning
-//    50499    Verify
-//    51383    Store locking and safe offline GC
-//    51733    Offline compaction (`zeros3 compact`)
-//    53510    Pack reclamation and repacking (`zeros3 repack`)
-//    56059    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    56519    Online maintenance: epochs, pins, live GC and repack (B4)
-//    62160    Optimization scheduling: dirty families, bounded slices (DF27)
-//    62819    Physical tiers: status and pack movement (`zeros3 tier`)
-//    63731    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    64998    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    69468    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    72787    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    73992    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    74992    Delta sync client, credentials, and parallel transfer
-//    79840    Bulk logical-chunk transport (v2)
-//    80781    Recursive directory sync
-//    81746    Remote replication (`zeros3 replicate`)
-//    83128    Peer-assisted corruption repair (`zeros3 repair`)
-//    84114    Namespace (prefix/bucket) replication
-//    87045    Copy-on-write namespace fork (`zeros3 fork`)
-//    87253    Snapshots and restore
-//    89945    Structural diff and inspect (introspection)
-//    90513    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//    91213    Bundles read in place, tar streams, online export (DF151)
-//    92703    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//    98047    Portable snapshot bundles (`zeros3 bundle`)
-//   100029    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   100914    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   121002    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   135350    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   144212    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   145305    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   146420    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   147643    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   149080    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   150317    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   151772    Verified decoded-window cache (B9)
-//   154545    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   155890    Windowed and estimated similarity deltas (extracted dcore)
-//   158579    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   166770    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   173042    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   175658    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   177688    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   178811    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   183478    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   185850    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   187273    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   192030    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   193828    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   195364    CLI dispatch, HTTP server/startup, and main
-//   216062    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      667    Content-defined chunking (CDC)
+//      944    Content-addressed chunk storage (CAS)
+//     3116    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    11973    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    13298    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    14350    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    15574    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18953    Small-object segments (inline manifests, store level 11)
+//    20681    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    21455    Manifests (immutable, JSON)
+//    22411    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    23984    Visibility journal (append-only, checksummed)
+//    26581    Store: format, namespace, and object CRUD
+//    27510    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    30420    Sealed journal history: compressed segments behind the durable log (DF40)
+//    31957    Folded journal history: runs of what a range still means (DF144)
+//    36039    Version history/restore, history pruning, ListObjectsV2
+//    36866    SigV4 authentication (header and presigned-URL)
+//    38141    Request payload checksums and S3-shaped XML error/response types
+//    38866    HTTP routing and S3 operation handlers
+//    39773    Conditional operations (PUT/GET/HEAD preconditions)
+//    39993    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    41154    Durable operation receipts (DF146)
+//    43357    CopyObject
+//    43670    Multipart upload
+//    45686    Stats and reachability scanning
+//    50502    Verify
+//    51386    Store locking and safe offline GC
+//    51736    Offline compaction (`zeros3 compact`)
+//    53513    Pack reclamation and repacking (`zeros3 repack`)
+//    56062    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    56522    Online maintenance: epochs, pins, live GC and repack (B4)
+//    62163    Optimization scheduling: dirty families, bounded slices (DF27)
+//    62822    Physical tiers: status and pack movement (`zeros3 tier`)
+//    63734    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    65001    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    69471    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    72790    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    73995    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    74995    Delta sync client, credentials, and parallel transfer
+//    79843    Bulk logical-chunk transport (v2)
+//    80784    Recursive directory sync
+//    81749    Remote replication (`zeros3 replicate`)
+//    83131    Peer-assisted corruption repair (`zeros3 repair`)
+//    84117    Namespace (prefix/bucket) replication
+//    87048    Copy-on-write namespace fork (`zeros3 fork`)
+//    87256    Snapshots and restore
+//    89948    Structural diff and inspect (introspection)
+//    90516    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//    91216    Bundles read in place, tar streams, online export (DF151)
+//    92706    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//    98094    Portable snapshot bundles (`zeros3 bundle`)
+//   100076    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   100961    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   121049    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   135397    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   144259    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   145352    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   146467    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   147690    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   149127    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   150364    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   151819    Verified decoded-window cache (B9)
+//   154592    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   155937    Windowed and estimated similarity deltas (extracted dcore)
+//   158626    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   166817    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   173089    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   175705    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   177735    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   178858    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   183525    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   185897    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   187320    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   192168    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   193967    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   196452    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   197988    CLI dispatch, HTTP server/startup, and main
+//   218688    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -93526,6 +93529,9 @@ func (p *archivePlanner) tree(r, base *FileTreeReader) error {
 		for k := range ext {
 			if e := &ext[k]; e.flags == ftInline {
 				l.Data = e.data
+			} else if e.flags == ftWoven {
+				p.at(e.start(), i.Size)
+				m.push(p.woven(e), false, 0)
 			} else {
 				p.at(e.start(), i.Size)
 				m.data(e.start(), e.n, p.ref(e.sum, uint32(e.clen)), e.off, e.off+e.n == e.clen)
@@ -93570,7 +93576,7 @@ func (p *archivePlanner) tree(r, base *FileTreeReader) error {
 				if err != nil {
 					return err
 				}
-				p.ref(e.sum, uint32(e.clen))
+				e.chunks(func(sum [32]byte, n int64) { p.ref(sum, uint32(n)) })
 			}
 		}
 		return nil
@@ -94488,7 +94494,7 @@ func openArchive(f io.ReaderAt, size int64, name string) (a *archiveFile, err er
 		return bad("archive.json is missing or not an archive's")
 	case h.Version != archiveVersion:
 		return bad("format version %d is not supported (this build reads %d)", h.Version, archiveVersion)
-	case len(h.Features) > 0:
+	case len(h.Features) > 0 && !slices.Equal(h.Features, []string{archiveWoven}):
 		return bad("it needs features this build does not know: %s", strings.Join(h.Features, ", "))
 	case h.Records > archiveMaxRecords || h.External > archiveMaxRecords || uint64(len(a.recs)) != (h.Records+h.External)*archiveRecSize || len(h.Bases) > 255:
 		return bad("the record list does not have its length")
@@ -95411,7 +95417,11 @@ UTF-8 text, one JSON object per line. The lines of all "file" objects come first
             of a path that is not UTF-8; "" is the top directory), "y" its type (d directory, f file, l symbolic
             link), "mode" (octal), "uid", "gid", "mtime" [seconds, nanoseconds], "ino" (paths of equal "ino" are hard links),
             "size", "to" or "to64" the link's target. A file's bytes are "data" (base64) and the rows "x", as in a volume;
-            the rest is zeros. With "base", the generation of that number comes first.
+            the rest is zeros. With "base", the generation of that number comes first. A row [offset, length, "w", at,
+            lanes, sources] (feature "woven") weaves runs: "sources" is [record, skip, bytes, record, skip, bytes, ...],
+            and these pieces joined are S. "lanes" is [[run, stride, start], ...]. The pattern's row i is, for each lane in
+            turn, "run" bytes of S from start + i * stride; the rows joined are the pattern. The file's bytes
+            are the pattern's from "at" on.
 A base snapshot or generation is in this archive before it, or in a base archive's catalog. File numbers count in
 their own archive.
 
@@ -95471,7 +95481,7 @@ class Archive:
                 self.head = json.loads(self.stored(r).decode())
             elif r[0] == RECORDS:
                 self.recs = self.stored(r)
-        if self.head["version"] != 1 or self.head["features"]:
+        if self.head["version"] != 1 or set(self.head["features"]) - {"woven"}:
             raise ValueError(name + ": made for a newer reader")
         self.blocks = sorted((r[3], r) for r in self.rows if r[0] == BLOCK)
         self.cache, self.places = collections.OrderedDict(), None
@@ -95619,8 +95629,45 @@ class Reader:
         if size != l["size"] or l.get("sha256", h.hexdigest()) != h.hexdigest():
             raise ValueError("an object does not have its digest")
 
+    def woven(self, a, row):
+        """The bytes of a woven row, about 1 MiB at a time, as (offset, bytes)."""
+        off, n, _, at, lanes, src = row
+        ends, total = [], 0
+        for i in range(0, len(src), 3):
+            total += src[i + 2]
+            ends.append(total)
+        period = sum(l[0] for l in lanes)
+
+        def piece(pos, k):
+            i = bisect.bisect_right(ends, pos)
+            while k > 0:
+                rec, skip, size = src[3 * i:3 * i + 3]
+                x, m = self.number(a, rec)
+                begin = pos - (ends[i] - size)
+                b = x.record(m)[skip + begin:skip + min(begin + k, size)]
+                yield b
+                pos, k, i = pos + len(b), k - len(b), i + 1
+        i, out, size, skip = at // period, [], 0, at % period
+        while n > 0:
+            for run, stride, start in lanes:
+                for b in piece(start + i * stride, run):
+                    b, skip = b[skip:], max(0, skip - len(b))
+                    b = b[:n]
+                    n -= len(b)
+                    size += len(b)
+                    out.append(b)
+            i += 1
+            if size >= 1 << 20 or n == 0:
+                yield off, b"".join(out)
+                off, out, size = off + size, [], 0
+
     def range(self, a, row, lo, hi):
         """The bytes of a data row that lie in [lo, hi) of the file, as (offset, bytes)."""
+        if row[2] == "w":
+            for at, b in self.woven(a, row):
+                if at < hi and at + len(b) > lo:
+                    yield max(at, lo), b[max(0, lo - at):hi - at]
+            return
         off, n, rec, skip = row
         hi = min(hi, off + n)
         while off < hi:
@@ -131313,7 +131360,7 @@ func (s *Store) authLowerFloor() (int, error) {
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
 			x != journalCompact2Feature && x != journalFoldFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
 			x != manifestPagesFeature && // and chunk list nodes (DF145)
-			x != volumeFeature && x != volExtFeature && x != volLogFeature && x != fileTreeFeature // so do volume and file tree roots and logs, which no body record concerns
+			x != volumeFeature && x != volExtFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature // so do volume and file tree roots and logs, which no body record concerns
 	})
 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
 	data, err := json.MarshalIndent(f, "", "  ")
@@ -142370,7 +142417,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "9da2375ace34c0d9b67595ce5ed3cb4640da842cce5a1d0bb5d0e7f2ef06ca6c"
+const rgProducerSource = "0eed32cc625845d69a5b370a724400aaa3addd2450cc0fbc6c05711e9ab26dbd"
 
 // END rgProducerSource
 
@@ -166574,7 +166621,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != volExtFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature {
 			return x
 		}
 	}
@@ -187345,7 +187392,7 @@ const (
 	fileTreeFeature = "filetrees"
 	ftRootExt       = ".zft"
 	ftRootMagic     = "ZS3FTREE"
-	ftRootVersion   = 1
+	ftRootVersion   = 2 // 1: no woven extents, and written so while a tree has none
 	ftNodeMagic     = "ZFN1"
 	ftNodeHeader    = 12
 	ftRootIno       = 1
@@ -187367,6 +187414,7 @@ const (
 	ftInline  = 0 // extent flags
 	ftChunk   = 1
 	ftChunkOp = 3 // the chunk ends where the written range ended, not at a content-defined cut
+	ftWoven   = 4 // strided runs of several chunks (section 16zc), in roots of version 2
 )
 
 // Bounds; variables so that tests and the lab can move them. Nodes and runs must fit a chunk.
@@ -187520,21 +187568,38 @@ type ftExt struct {
 	flags  uint8
 	sum    [32]byte
 	clen   int64
-	off    int64
+	off    int64  // woven: the place in the pattern
 	data   []byte // inline
+	weave  *ftWeave
 }
 
 func (e *ftExt) start() int64 { return e.end - e.n }
 
+// chunks calls fn for every chunk the extent names, a woven one's repeats included.
+func (e *ftExt) chunks(fn func(sum [32]byte, n int64)) {
+	switch e.flags {
+	case ftInline:
+	case ftWoven:
+		for i := range e.weave.src {
+			fn(e.weave.src[i].sum, e.weave.src[i].clen)
+		}
+	default:
+		fn(e.sum, e.clen)
+	}
+}
+
 // loose reports a whole chunk that a write next to it may take over: one no content-defined cut ended, or one
 // shorter than the least chunk.
 func (e *ftExt) loose() bool {
-	return e.flags != ftInline && e.n == e.clen && (e.flags == ftChunkOp || e.clen < cdcMinChunkSize)
+	return e.flags != ftInline && e.flags != ftWoven && e.n == e.clen && (e.flags == ftChunkOp || e.clen < cdcMinChunkSize)
 }
 
 func (e *ftExt) encode() []byte {
 	if e.flags == ftInline {
 		return append([]byte{ftInline}, e.data...)
+	}
+	if e.flags == ftWoven {
+		return e.weave.encode(e.n, e.off)
 	}
 	b := make([]byte, 0, 44)
 	b = append(b, e.flags)
@@ -187564,6 +187629,10 @@ func ftDecodeExtent(k string, v []byte) (e ftExt, err error) {
 		copy(e.sum[:], r.take(32))
 		e.n, e.clen, e.off = int64(r.uint(cdcMaxChunkSize)), int64(r.uint(cdcMaxChunkSize)), int64(r.uint(cdcMaxChunkSize))
 		if r.bad || len(r.b) != 0 || e.n == 0 || e.n > e.end || e.off+e.n > e.clen || e.flags == ftChunkOp && e.off+e.n != e.clen {
+			return bad()
+		}
+	case ftWoven:
+		if e.weave, e.n, e.off, err = ftDecodeWeave(v); err != nil || e.n > e.end {
 			return bad()
 		}
 	default:
@@ -187836,7 +187905,7 @@ func ftParseEdges(b []byte, level uint8) (p volParsed, err error) {
 			if err != nil {
 				return p, err
 			}
-			p.blocks = append(p.blocks, chunkSum{e.sum, int64(e.clen)})
+			e.chunks(func(sum [32]byte, n int64) { p.blocks = append(p.blocks, chunkSum{sum, n}) })
 		}
 	}
 	return p, nil
@@ -188326,6 +188395,7 @@ type FileTreeRoot struct {
 	Origin    [32]byte
 	Counts    FileTreeCounts
 
+	woven   bool // version 2: extents may be woven
 	nextIno uint64
 	dead    int64 // bytes of extents the runs replaced or deleted
 	tree    volRef
@@ -188371,7 +188441,11 @@ func (r *FileTreeRoot) seal() {
 	le := binary.LittleEndian
 	b := make([]byte, 0, 256+len(r.runs)*37)
 	b = append(b, ftRootMagic...)
-	b = append(le.AppendUint16(b, ftRootVersion), 0, 0, 0, 0, 0, 0)
+	version := uint16(1)
+	if r.woven {
+		version = ftRootVersion
+	}
+	b = append(le.AppendUint16(b, version), 0, 0, 0, 0, 0, 0)
 	u := volUUIDBytes(r.Tree)
 	b = append(b, u[:]...)
 	b = le.AppendUint64(b, r.Gen)
@@ -188407,8 +188481,9 @@ func parseFileTreeRoot(b []byte) (*FileTreeRoot, error) {
 	if crc32.Checksum(b[:len(b)-4], castagnoliTable) != le.Uint32(b[len(b)-4:]) {
 		return bad("checksum")
 	}
-	if v := le.Uint16(b[8:]); v != ftRootVersion {
-		return bad(fmt.Sprintf("version %d (this build reads %d)", v, ftRootVersion))
+	version := le.Uint16(b[8:])
+	if version < 1 || version > ftRootVersion {
+		return bad(fmt.Sprintf("version %d (this build reads up to %d)", version, ftRootVersion))
 	}
 	p := b[16 : len(b)-4]
 	take := func(n int) []byte { x := p[:n]; p = p[n:]; return x }
@@ -188419,7 +188494,7 @@ func parseFileTreeRoot(b []byte) (*FileTreeRoot, error) {
 		return f
 	}
 	id := func(u []byte) string { return string(nsAppendUUID(nil, u)) }
-	r := &FileTreeRoot{}
+	r := &FileTreeRoot{woven: version > 1}
 	r.Tree, r.Gen = id(take(16)), u64()
 	r.Created = time.Unix(0, int64(u64())).UTC()
 	r.ParentGen = u64()
@@ -188537,7 +188612,18 @@ func (r *FileTreeRoot) adopt() *FileTreeRoot {
 
 func (s *Store) ftPublish(r *FileTreeRoot, commit func()) error {
 	r.seal()
+	if err := s.ftFeatures(r); err != nil {
+		return err
+	}
 	return s.publishRoot(fileTreeKind, r.Tree, r.Gen, r.raw, commit)
+}
+
+// ftFeatures records what a root needs of its reader, before anything publishes it.
+func (s *Store) ftFeatures(r *FileTreeRoot) error {
+	if r.woven {
+		return s.ensureFeature(ftWeaveFeature)
+	}
+	return nil
 }
 
 // FileTreeDeleteGeneration removes one generation. The head and a generation with an open reader are refused.
@@ -188863,6 +188949,12 @@ func (s *Store) ftReadExtents(p []byte, off int64, ext []ftExt) error {
 			continue
 		}
 		in += e.off
+		if e.flags == ftWoven {
+			if err := s.ftReadWoven(p[lo:hi], in, e.weave); err != nil {
+				return fmt.Errorf("tree: reading file data: %w", err)
+			}
+			continue
+		}
 		if n := len(want); len(sm.ends) == 0 || e.sum != last || base+in < want[n-1].at+int64(len(want[n-1].dst)) {
 			base += clen
 			last, clen = e.sum, e.clen
@@ -189133,6 +189225,7 @@ type FileTree struct {
 	folded  bool          // view.tree is not the head's
 	counts  FileTreeCounts
 	nextIno uint64
+	woven   bool  // the head or a mapped range has woven extents: the next root says so
 	dead    int64 // bytes of extents replaced or deleted since the last fold
 	staged  int64 // bytes in the open files' segs
 	listed  int   // files listed after the last flush
@@ -189203,7 +189296,7 @@ func (s *Store) ftWriter(r *FileTreeRoot, expect uint64) (*FileTree, error) {
 	if err != nil {
 		return nil, err
 	}
-	t.head, t.refs, t.counts, t.nextIno, t.dead = r, slices.Clone(r.runs), r.Counts, r.nextIno, r.dead
+	t.head, t.refs, t.counts, t.nextIno, t.dead, t.woven = r, slices.Clone(r.runs), r.Counts, r.nextIno, r.dead, r.woven
 	t.st = ftState{s: s, open: map[uint64]*ftOpenFile{}}
 	if t.st.view, err = s.ftOpenView(r); err != nil {
 		t.Close()
@@ -190159,11 +190252,15 @@ func (t *FileTree) cut(f *ftOpenFile, off, end int64) ([]ftExt, error) {
 		} else {
 			r := e
 			r.off, r.n = e.off+end-e.start(), e.end-end
+			r.trim()
 			v.delta.set(ftExtentKey(f.ino, r.end), r.encode())
 		}
 		if e.start() < off {
 			l := e
-			l.end, l.n, l.flags = off, off-e.start(), ftChunk
+			if l.end, l.n = off, off-e.start(); l.flags != ftWoven {
+				l.flags = ftChunk
+			}
+			l.trim()
 			v.delta.set(ftExtentKey(f.ino, off), l.encode())
 		}
 	}
@@ -190276,7 +190373,7 @@ func (t *FileTree) mend(f *ftOpenFile, torn []ftExt) error {
 	done := map[[32]byte]bool{}
 	for i := range torn {
 		c := &torn[i]
-		if ftTornPart == 0 || done[c.sum] {
+		if ftTornPart == 0 || c.flags == ftWoven || done[c.sum] {
 			continue
 		}
 		done[c.sum] = true
@@ -190285,7 +190382,7 @@ func (t *FileTree) mend(f *ftOpenFile, torn []ftExt) error {
 			return err
 		}
 		left := int64(0)
-		ext = slices.DeleteFunc(ext, func(e ftExt) bool { return e.flags == ftInline || e.sum != c.sum })
+		ext = slices.DeleteFunc(ext, func(e ftExt) bool { return e.flags == ftInline || e.flags == ftWoven || e.sum != c.sum })
 		for j := range ext {
 			left += ext[j].n
 		}
@@ -190467,7 +190564,9 @@ func (t *FileTree) uncommitted(delta *ftRows) (out []chunkSum, err error) {
 				if r := &b[i]; len(r.val) > 0 && r.key[8] == ftKindExtent && r.val[0] != ftInline {
 					e, derr := ftDecodeExtent(r.key, r.val)
 					err = errors.Join(err, derr)
-					out = append(out, chunkSum{e.sum, e.clen})
+					if derr == nil {
+						e.chunks(func(sum [32]byte, n int64) { out = append(out, chunkSum{sum, n}) })
+					}
 				}
 			}
 		}
@@ -190622,7 +190721,7 @@ func (t *FileTree) commit() (r *FileTreeRoot, err error) {
 		}
 	}
 	folded := t.folded
-	r = &FileTreeRoot{Tree: t.id, Gen: t.head.Gen + 1, Created: ftNow().UTC(), Counts: t.counts, nextIno: t.nextIno, dead: t.dead, tree: v.tree, runs: t.refs,
+	r = &FileTreeRoot{Tree: t.id, Gen: t.head.Gen + 1, Created: ftNow().UTC(), Counts: t.counts, woven: t.woven, nextIno: t.nextIno, dead: t.dead, tree: v.tree, runs: t.refs,
 		OriginID: t.head.OriginID, OriginGen: t.head.OriginGen, Origin: t.head.Origin}
 	if t.head.Gen > 0 {
 		r.ParentGen, r.Parent = t.head.Gen, t.head.commit
@@ -190647,6 +190746,10 @@ func (t *FileTree) commit() (r *FileTreeRoot, err error) {
 		return nil, err
 	}
 	fireTestHook(hookVolumeBlocksStored)
+	if err := s.ftFeatures(r); err != nil {
+		os.Remove(tmp)
+		return nil, err
+	}
 	if err := s.publishStaged(fileTreeKind, r.Tree, r.Gen, tmp, terr, func() { t.capRefs, t.capSums = nil, lost }); err != nil {
 		return nil, err
 	}
@@ -190743,6 +190846,9 @@ func (r *FileTreeReader) Check() error {
 		e, err := ftDecodeExtent(it.key, it.val)
 		if err != nil {
 			return err
+		}
+		if e.flags == ftWoven && !r.root.woven {
+			return bad(ino, "a woven extent under a root of version 1")
 		}
 		if cur.typ != ftFile || e.start() < end || e.end > cur.size {
 			return bad(ino, "extent outside its file or over another")
@@ -190843,6 +190949,7 @@ type ftSync struct {
 	inos map[[2]uint64]uint64
 	host map[uint64][2]uint64
 	buf  []byte
+	ck   *ckSave // checkpoint save (section 16zc): stores what it can as references
 }
 
 // SyncDir makes the directory path of the tree equal to the host directory dir: names, types, bytes, holes, links,
@@ -190851,7 +190958,11 @@ type ftSync struct {
 // caller commits; after an error the working state holds a part of the change, and the caller closes the writer.
 
 func (t *FileTree) SyncDir(dir, path string, opt FileTreeSyncOptions) (FileTreeSyncResult, error) {
-	y := &ftSync{t: t, opt: opt, inos: map[[2]uint64]uint64{}, host: map[uint64][2]uint64{}, buf: make([]byte, 1<<20)}
+	return t.syncDir(dir, path, opt, nil)
+}
+
+func (t *FileTree) syncDir(dir, path string, opt FileTreeSyncOptions, ck *ckSave) (FileTreeSyncResult, error) {
+	y := &ftSync{t: t, opt: opt, ck: ck, inos: map[[2]uint64]uint64{}, host: map[uint64][2]uint64{}, buf: make([]byte, 1<<20)}
 	fi, err := os.Stat(dir)
 	if err == nil && !fi.IsDir() {
 		err = ftErr("sync", dir, syscall.ENOTDIR)
@@ -191123,7 +191234,15 @@ func (y *ftSync) copy(host, path string, f *FileTreeFile, had int64) (fs.FileInf
 		return nil
 	}
 	size := before.Size()
-	if st, ok := before.Sys().(*syscall.Stat_t); ok && st.Blocks*512 >= size {
+	if y.ck != nil {
+		if mapped, err := y.ck.file(y, path, src, f, size, had); err != nil {
+			return nil, err
+		} else if mapped {
+			at = size
+		}
+	}
+	if at == size {
+	} else if st, ok := before.Sys().(*syscall.Stat_t); ok && st.Blocks*512 >= size {
 		err = data(0, size)
 	} else if size > 0 {
 		err = volDataRegions(src, size, data)
@@ -191253,9 +191372,13 @@ func (r *FileTreeReader) Export(path, out string, owners bool) (res FileTreeExpo
 	if err != nil {
 		return res, err
 	}
+	done, err := r.exportWoven(files, stage)
+	if err != nil {
+		return res, err
+	}
 	written, errs := make([]int64, len(files)), make([]error, len(files))
 	parallelForState(len(files), maintWorkers(), 1, func() *[]byte { b := make([]byte, 0); return &b }, func(*[]byte) {}, func(buf *[]byte, k int) {
-		if written[k], errs[k] = r.exportFile(&files[k], filepath.Join(stage, files[k].Path), buf); errs[k] == nil {
+		if written[k], errs[k] = r.exportFile(&files[k], filepath.Join(stage, files[k].Path), done[k], buf); errs[k] == nil {
 			if files[k].Mode&0o400 != 0 {
 				errs[k] = attrs(&files[k])
 			} else if f, err := os.Open(filepath.Join(stage, files[k].Path)); err != nil {
@@ -191298,19 +191421,34 @@ func (r *FileTreeReader) Export(path, out string, owners bool) (res FileTreeExpo
 	return res, syncDir(filepath.Dir(filepath.Clean(out)))
 }
 
-func (r *FileTreeReader) exportFile(i *FileTreeInfo, path string, buf *[]byte) (written int64, err error) {
+// exportFile writes what done, the ranges already in the file, leaves; with nothing done it creates the file.
+func (r *FileTreeReader) exportFile(i *FileTreeInfo, path string, done []FileTreeExtent, buf *[]byte) (written int64, err error) {
 	src, err := r.openInfo(*i)
 	if err != nil {
 		return 0, err
 	}
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	flags := os.O_CREATE | os.O_EXCL | os.O_WRONLY
+	if done != nil {
+		flags = os.O_WRONLY
+	}
+	f, err := os.OpenFile(path, flags, 0o600)
 	if err != nil {
 		return 0, err
 	}
 	defer f.Close()
 	if err := src.Extents(func(e FileTreeExtent) error {
 		for e.Len > 0 {
+			for len(done) > 0 && done[0].Off+done[0].Len <= e.Off {
+				done = done[1:]
+			}
 			k := min(e.Len, ftReadWindow-e.Off%ftReadWindow)
+			if len(done) > 0 && done[0].Off <= e.Off {
+				k = min(e.Len, done[0].Off+done[0].Len-e.Off)
+				e.Off, e.Len, written = e.Off+k, e.Len-k, written+k
+				continue
+			} else if len(done) > 0 {
+				k = min(k, done[0].Off-e.Off)
+			}
 			if int64(len(*buf)) < k {
 				*buf = make([]byte, max(k, 256<<10))
 			}
@@ -191399,7 +191537,7 @@ func (s *Store) ftNeeds(r, base *FileTreeRoot) ([]bundleChunkDesc, error) {
 				if err != nil {
 					return err
 				}
-				fn(e.sum, uint32(e.clen))
+				e.chunks(func(sum [32]byte, n int64) { fn(sum, uint32(n)) })
 			}
 		}
 		return nil
@@ -192379,6 +192517,7 @@ func (t *FileTree) copyRange(dst, src *ftOpenFile, doff, soff, n int64) (int64, 
 			e.flags = ftChunk
 		}
 		e.off, e.n, e.end = e.off+lo-e.start(), hi-lo, hi-soff+doff
+		e.trim() // of a woven one
 		to.set(ftExtentKey(dst.ino, e.end), e.encode())
 	}
 	dst.in.touch()
@@ -193823,6 +193962,2491 @@ func (m *Mount) Abandon() {
 	syncFS(m.Dir)
 	m.failed("detaching", m.Unmount(true))
 	m.end()
+}
+
+// =============================================================================
+// 16zc. Woven extents and checkpoint groups (`zeros3 checkpoint`, DF162)
+//
+// A training or serving job writes one model state as many files, and the next job writes the same state in other
+// ones: other file sizes, another order, another number of ranks. Chunks cut by content find what moved whole.
+// They cannot find a matrix that was split by columns: each rank's file then holds a short run of every row, and no
+// chunk of it ever occurred before.
+//
+// Woven extents. An extent of a file tree may be a pattern over stored bytes instead of a range of one chunk. Its
+// sources are ranges of chunks; joined they are S. Row i of the pattern is, for each lane in turn, run bytes of S from
+// start + i*stride. The extent is n bytes of the rows joined, from off (< one row) on. One lane with a stride
+// longer than its run takes a rank's columns out of a whole matrix; a lane per rank puts them together again. The
+// row lists its sources itself, so to reachability, bundles, archives and repair a woven extent is an
+// extent that names several chunks, and everything about lifetime is as before. It depends on chunks, never on
+// another file or generation: deleting the generation it was derived from changes nothing.
+//
+//	4 | uvarint n | uvarint off | uvarint lanes | per lane: uvarint run, stride, start |
+//	uvarint sources | per source: chunk digest | uvarint chunk bytes, first byte, bytes
+//
+// Generations that may hold one have roots of version 2 and need the store feature "treeweave"; both appear with
+// the first woven extent, and trees without one are written as before.
+//
+// Groups. A checkpoint is a directory of files that mean something only together. `checkpoint save` stores the
+// directory as one generation of a file tree: every file exactly as it is, all visible at once or none. What the
+// files declare about themselves (Safetensors headers and indexes, the metadata of PyTorch's distributed
+// checkpoints, the pickles inside torch.save files) is used for two things only:
+//
+//   - Is the group whole? Files that an index, a .metadata file or numbered names call for, bytes a file is too
+//     short for, and tensors whose parts do not add up are reported, and an incomplete group is refused unless
+//     -partial says so. Nothing about this is stored: every reader derives it from the files again. What no
+//     file calls for cannot be missed: files of ranks without any index, and the last parts of tensors whose files give
+//     offsets but no whole shape (DCP's Safetensors writer).
+//   - Where might these bytes already be? Tensors of one name are compared with those of earlier generations and of
+//     directories saved before in the same run. Coordinates turn a part of one layout into runs of the other's
+//     parts. That is a guess about bytes, and no more: the candidate extents are read back
+//     through the ordinary reader and compared with the file, and only what is equal is stored as a reference. A
+//     wrong name, shape, dtype or order costs a comparison and changes no byte.
+//
+// A restore reads sources that several files weave once for all of them (exportWoven).
+//
+// What is not found this way is stored as any file is. Between tensors lie headers and padding; short pieces of
+// that are kept together in one chunk per file.
+//
+// Declared metadata is inert. Pickles are read by a decoder of opcodes that builds lists, maps and names. It has no
+// functions to call: a global is a string, a call is a record of its name and arguments. What is not understood is
+// an opaque file, stored exactly.
+//
+// Tensors can be read by name from any layout (`cat`, `extract`): the parts are put together by their coordinates. The
+// result is derived; the stored artifacts are the files.
+// =============================================================================
+
+const (
+	ftWeaveFeature = "treeweave"
+	ftMaxLanes     = 64
+	ftMaxSources   = 1024
+	ftMaxWoven     = int64(64 << 20) // bytes of one woven extent
+	ftMaxWeaveRow  = 24 << 10        // bytes of its row that a writer accepts
+	archiveWoven   = "woven"         // the archive feature
+)
+
+type ftLane struct{ run, stride, start int64 }
+
+type ftSource struct {
+	sum          [32]byte
+	clen, off, n int64
+}
+
+type ftWeave struct {
+	lanes  []ftLane
+	src    []ftSource
+	ends   []int64 // of the sources in S
+	period int64   // bytes of a row
+}
+
+func (w *ftWeave) seal() *ftWeave {
+	w.period, w.ends = 0, make([]int64, len(w.src))
+	for i := range w.lanes {
+		w.period += w.lanes[i].run
+	}
+	at := int64(0)
+	for i := range w.src {
+		at += w.src[i].n
+		w.ends[i] = at
+	}
+	return w
+}
+
+// at returns the source that holds byte x of S.
+func (w *ftWeave) at(x int64) int {
+	i, ok := slices.BinarySearch(w.ends, x)
+	if ok {
+		i++
+	}
+	return i
+}
+
+func (w *ftWeave) encode(n, off int64) []byte {
+	b := make([]byte, 0, 16+12*len(w.lanes)+42*len(w.src))
+	b = binary.AppendUvarint(append(b, ftWoven), uint64(n))
+	b = binary.AppendUvarint(b, uint64(off))
+	b = binary.AppendUvarint(b, uint64(len(w.lanes)))
+	for _, l := range w.lanes {
+		b = binary.AppendUvarint(b, uint64(l.run))
+		b = binary.AppendUvarint(b, uint64(l.stride))
+		b = binary.AppendUvarint(b, uint64(l.start))
+	}
+	b = binary.AppendUvarint(b, uint64(len(w.src)))
+	for i := range w.src {
+		x := &w.src[i]
+		b = append(b, x.sum[:]...)
+		b = binary.AppendUvarint(b, uint64(x.clen))
+		b = binary.AppendUvarint(b, uint64(x.off))
+		b = binary.AppendUvarint(b, uint64(x.n))
+	}
+	return b
+}
+
+// ftDecodeWeave validates what the reader relies on: every lane stays inside the sources in every row the extent uses.
+func ftDecodeWeave(v []byte) (w *ftWeave, n, off int64, err error) {
+	bad := func() (*ftWeave, int64, int64, error) {
+		return nil, 0, 0, fmt.Errorf("%w: woven extent", errFileTreeNode)
+	}
+	if len(v) < 2 || v[0] != ftWoven {
+		return bad()
+	}
+	r := ftReader{b: v[1:]}
+	n, off = int64(r.uint(uint64(ftMaxWoven))), int64(r.uint(uint64(ftMaxWoven)))
+	k := int(r.uint(ftMaxLanes))
+	const most = ftMaxSources * cdcMaxChunkSize
+	w = &ftWeave{lanes: make([]ftLane, k)}
+	for i := range w.lanes {
+		w.lanes[i] = ftLane{int64(r.uint(most)), int64(r.uint(most)), int64(r.uint(most))}
+		if w.lanes[i].run == 0 || w.lanes[i].stride == 0 {
+			return bad()
+		}
+	}
+	m := int(r.uint(ftMaxSources))
+	if r.bad || n == 0 || k == 0 || m == 0 || len(r.b) < 35*m {
+		return bad()
+	}
+	w.src = make([]ftSource, m)
+	for i := range w.src {
+		x := &w.src[i]
+		copy(x.sum[:], r.take(32))
+		x.clen, x.off, x.n = int64(r.uint(cdcMaxChunkSize)), int64(r.uint(cdcMaxChunkSize)), int64(r.uint(cdcMaxChunkSize))
+		if r.bad || x.n == 0 || x.off+x.n > x.clen {
+			return bad()
+		}
+	}
+	if w.seal(); len(r.b) != 0 || off >= w.period {
+		return bad()
+	}
+	last := (off + n - 1) / w.period
+	for _, l := range w.lanes {
+		if l.start+last*l.stride+l.run > w.ends[m-1] {
+			return bad()
+		}
+	}
+	return w, n, off, nil
+}
+
+// rows returns n rows of the pattern from row first on, without the sources they do not reach.
+func (w *ftWeave) rows(first, n int64) *ftWeave {
+	used := make([]bool, len(w.src))
+	out := &ftWeave{lanes: slices.Clone(w.lanes)}
+	for i := range out.lanes {
+		l := &out.lanes[i]
+		l.start += first * l.stride
+		for k := w.at(l.start); k <= w.at(l.start+(n-1)*l.stride+l.run-1); k++ {
+			used[k] = true
+		}
+	}
+	gone := make([]int64, len(w.src)) // bytes left out before each source
+	cut := int64(0)
+	for i := range w.src {
+		if gone[i] = cut; used[i] {
+			out.src = append(out.src, w.src[i])
+		} else {
+			cut += w.src[i].n
+		}
+	}
+	for i := range out.lanes {
+		out.lanes[i].start -= gone[w.at(out.lanes[i].start)]
+	}
+	return out.seal()
+}
+
+// trim drops the rows and sources that a cut left unused.
+func (e *ftExt) trim() {
+	if e.flags == ftWoven {
+		p := e.weave.period
+		first := e.off / p
+		e.weave = e.weave.rows(first, (e.off+e.n-1)/p-first+1)
+		e.off -= first * p
+	}
+}
+
+// ftWovenRead asks for the bytes of a pattern from at on.
+type ftWovenRead struct {
+	p  []byte
+	at int64
+	w  *ftWeave
+}
+
+func (s *Store) ftReadWoven(p []byte, at int64, w *ftWeave) error {
+	return s.ftReadWovens([]ftWovenRead{{p, at, w}})
+}
+
+// ftReadWovens fills patterns whose sources are the first ones of the first pattern's. Each source chunk is read and
+// proved once, whatever the number of runs and patterns it gives to.
+func (s *Store) ftReadWovens(reads []ftWovenRead) error {
+	type span struct{ first, last, at int64 } // the rows of a lane that p needs, and the lane's place in a row
+	src, ends := reads[0].w.src, reads[0].w.ends
+	used := make([]bool, len(src))
+	needs := make([][]span, len(reads))
+	for q := range reads {
+		w, at := reads[q].w, reads[q].at
+		end := at + int64(len(reads[q].p))
+		need := make([]span, len(w.lanes))
+		o := int64(0)
+		for i, l := range w.lanes {
+			x := span{at / w.period, (end - 1) / w.period, o}
+			if x.first*w.period+o+l.run <= at {
+				x.first++
+			}
+			if x.last*w.period+o >= end {
+				x.last--
+			}
+			if need[i] = x; x.first <= x.last {
+				for k := w.at(l.start + x.first*l.stride); k <= w.at(l.start+x.last*l.stride+l.run-1); k++ {
+					used[k] = true
+				}
+			}
+			o += l.run
+		}
+		needs[q] = need
+	}
+	put := func(v int64, b []byte) { // the bytes of S from v on
+		for q := range reads {
+			w, p, need := reads[q].w, reads[q].p, needs[q]
+			for i, l := range w.lanes {
+				r := need[i].first
+				if d := v - l.start - l.run; d >= 0 {
+					r = max(r, d/l.stride+1)
+				}
+				for ; r <= need[i].last; r++ {
+					x := l.start + r*l.stride
+					if x >= v+int64(len(b)) {
+						break
+					}
+					lo, hi := max(x, v), min(x+l.run, v+int64(len(b)))
+					to := r*w.period + need[i].at + lo - x - reads[q].at
+					if to < 0 {
+						lo, to = lo-to, 0
+					}
+					if lo < hi && to < int64(len(p)) {
+						copy(p[to:], b[lo-v:hi-v])
+					}
+				}
+			}
+		}
+	}
+	var sel []int
+	sm := &servedManifest{}
+	total := int64(0)
+	for i := range src {
+		if used[i] {
+			sel = append(sel, i)
+			total += src[i].clen
+			sm.sums, sm.ends = append(sm.sums, src[i].sum[:]...), append(sm.ends, total)
+		}
+	}
+	sm.man.TotalLength = total
+	tail := &src[sel[len(sel)-1]]
+	pos, stop := src[sel[0]].off, total-tail.clen+tail.off+tail.n
+	rd := s.newStreamReader(sm, byteRange{start: pos, end: stop - 1})
+	defer rd.close()
+	base := int64(0) // where the chunk of sel[0] begins
+	for pos < stop {
+		d, err := rd.next()
+		if err != nil {
+			if err == io.EOF {
+				err = io.ErrUnexpectedEOF
+			}
+			return err
+		}
+		for len(d) > 0 && len(sel) > 0 {
+			x := &src[sel[0]]
+			in := pos - base
+			k := min(int64(len(d)), x.clen-in)
+			if lo, hi := max(in, x.off), min(in+k, x.off+x.n); lo < hi {
+				put(ends[sel[0]]-x.n+lo-x.off, d[lo-in:hi-in])
+			}
+			d, pos = d[k:], pos+k
+			if in+k == x.clen {
+				base, sel = base+x.clen, sel[1:]
+			}
+		}
+	}
+	return nil
+}
+
+// exportWoven writes the woven extents that several files take from the same chunks, each group in one pass over them:
+// the ranks of one matrix would otherwise read it once each. done lists the ranges written per file; those files exist.
+func (r *FileTreeReader) exportWoven(files []FileTreeInfo, stage string) (done [][]FileTreeExtent, err error) {
+	done = make([][]FileTreeExtent, len(files))
+	if !r.root.woven {
+		return done, nil
+	}
+	defer r.st.s.beginRead()()
+	type piece struct {
+		file int
+		e    ftExt
+	}
+	const most = 16 // pieces read together
+	by := map[ftSource][]piece{}
+	var order []ftSource
+	for k := range files {
+		ext, err := r.st.view.extents(files[k].Ino, 0, files[k].Size)
+		if err != nil {
+			return nil, err
+		}
+		for _, e := range ext {
+			if e.flags == ftWoven && e.n <= ftReadWindow {
+				key := e.weave.src[0]
+				if by[key] == nil {
+					order = append(order, key)
+				}
+				by[key] = append(by[key], piece{k, e})
+			}
+		}
+	}
+	var groups [][]piece
+	for _, key := range order {
+		for rest := by[key]; len(rest) > 1; {
+			slices.SortStableFunc(rest, func(a, b piece) int { return cmp.Compare(len(b.e.weave.src), len(a.e.weave.src)) })
+			g, left := rest[:1:1], []piece(nil)
+			for _, x := range rest[1:] {
+				if src := x.e.weave.src; len(g) < most && slices.Equal(src, g[0].e.weave.src[:len(src)]) {
+					g = append(g, x)
+				} else {
+					left = append(left, x)
+				}
+			}
+			if rest = left; len(g) > 1 {
+				groups = append(groups, g)
+			}
+		}
+	}
+	for _, g := range groups {
+		for _, x := range g {
+			if done[x.file] == nil {
+				f, err := os.OpenFile(filepath.Join(stage, files[x.file].Path), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+				if err == nil {
+					err = f.Close()
+				}
+				if err != nil {
+					return nil, err
+				}
+			}
+			done[x.file] = append(done[x.file], FileTreeExtent{x.e.start(), x.e.n})
+		}
+	}
+	for k := range done {
+		slices.SortFunc(done[k], func(a, b FileTreeExtent) int { return cmp.Compare(a.Off, b.Off) })
+	}
+	errs := make([]error, len(groups))
+	parallelFor(len(groups), maintWorkers(), 1, func(i int) {
+		reads := make([]ftWovenRead, len(groups[i]))
+		for k, x := range groups[i] {
+			reads[k] = ftWovenRead{make([]byte, x.e.n), x.e.off, x.e.weave}
+		}
+		if errs[i] = r.st.s.ftReadWovens(reads); errs[i] != nil {
+			errs[i] = fmt.Errorf("%s: %w", files[groups[i][0].file].Path, errs[i])
+			return
+		}
+		for k, x := range groups[i] {
+			f, err := os.OpenFile(filepath.Join(stage, files[x.file].Path), os.O_WRONLY, 0)
+			if err == nil {
+				_, err = f.WriteAt(reads[k].p, x.e.start())
+				err = errors.Join(err, f.Close())
+			}
+			errs[i] = errors.Join(errs[i], err)
+		}
+	})
+	return done, errors.Join(errs...)
+}
+
+// woven is the catalog row of a woven extent (archiveReadme).
+func (p *archivePlanner) woven(e *ftExt) []any {
+	if !slices.Contains(p.hdr.Features, archiveWoven) {
+		p.hdr.Features = append(p.hdr.Features, archiveWoven)
+	}
+	lanes, src := make([][3]int64, len(e.weave.lanes)), make([]int64, 0, 3*len(e.weave.src))
+	for i, l := range e.weave.lanes {
+		lanes[i] = [3]int64{l.run, l.stride, l.start}
+	}
+	for i := range e.weave.src {
+		x := &e.weave.src[i]
+		src = append(src, p.ref(x.sum, uint32(x.clen)), x.off, x.n)
+	}
+	return []any{e.start(), e.n, "w", e.off, lanes, src}
+}
+
+// mapRange makes [off, end) of the file the given extents, whose chunks somebody keeps live until the commit (a
+// reader, or rows of this writer); what they leave out is a hole.
+func (h *FileTreeFile) mapRange(off, end int64, ext []ftExt) error {
+	return h.with(true, "write", func() error {
+		t, f := h.t, h.f
+		if err := t.punch(f, off, end); err != nil {
+			return err
+		}
+		for i := range ext {
+			t.woven = t.woven || ext[i].flags == ftWoven
+			t.rows(f).delta.set(ftExtentKey(f.ino, ext[i].end), ext[i].encode())
+		}
+		f.in.touch()
+		f.changed = true
+		return t.sized(f, max(end, f.in.size))
+	})
+}
+
+// writePool stores short ranges of the file together, as few chunks as they fit in, and flushes the writer.
+func (h *FileTreeFile) writePool(lits []ckLiteral) error {
+	return h.with(true, "write", func() error {
+		t, f := h.t, h.f
+		k := t.st.s.newVolSink(0, &t.stats)
+		defer k.abort()
+		for len(lits) > 0 {
+			var b []byte
+			n := 0
+			for ; n < len(lits) && len(b)+len(lits[n].b) <= cdcMaxChunkSize; n++ {
+				b = append(b, lits[n].b...)
+			}
+			if volIsZero(b) {
+				b = nil
+			}
+			sum, at := sha256.Sum256(b), int64(0)
+			for _, l := range lits[:n] {
+				end := l.off + int64(len(l.b))
+				if err := t.punch(f, l.off, end); err != nil {
+					return err
+				}
+				if b != nil {
+					e := ftExt{end: end, n: end - l.off, flags: ftChunk, sum: sum, clen: int64(len(b)), off: at}
+					t.rows(f).delta.set(ftExtentKey(f.ino, end), e.encode())
+					at += e.n
+				}
+				if err := t.sized(f, max(end, f.in.size)); err != nil {
+					return err
+				}
+			}
+			if b != nil {
+				t.stats.DataBlocks++
+				if err := k.put(sum, b, false); err != nil {
+					return err
+				}
+			}
+			lits = lits[n:]
+		}
+		f.in.touch()
+		f.changed = true
+		if err := k.flush(); err != nil {
+			return err
+		}
+		return t.flush(false)
+	})
+}
+
+// ---- pickles, inert -----------------------------------------------------------
+
+type (
+	ckGlobal string             // "module name"
+	ckList   struct{ v []any }  // a list, a set or, as a value, a tuple
+	ckMap    struct{ kv []any } // keys and values in turn
+	ckCall   struct {           // fn(args) or an instance of fn; nothing was called
+		fn    any
+		args  any
+		state any
+	}
+	ckPersID struct{ id any }
+	ckMark   struct{}
+)
+
+var errPickle = errors.New("checkpoint: unsupported pickle")
+
+// ckUnpickle decodes one pickle into the values above, nil, bool, int64, float64, string and []byte. Memory is bounded by
+// the input's length: every opcode makes at most one value.
+func ckUnpickle(b []byte) (val any, err error) {
+	var stack []any
+	memo := map[uint64]any{}
+	fail := func(why string) (any, error) { return nil, fmt.Errorf("%w: %s", errPickle, why) }
+	short := false
+	take := func(n uint64) []byte {
+		if n > uint64(len(b)) {
+			short, b = true, nil
+			return make([]byte, min(n, 8))
+		}
+		x := b[:n]
+		b = b[n:]
+		return x
+	}
+	le := binary.LittleEndian
+	line := func() string {
+		i := bytes.IndexByte(b, '\n')
+		if i < 0 {
+			short, b = true, nil
+			return ""
+		}
+		x := string(b[:i])
+		b = b[i+1:]
+		return x
+	}
+	push := func(v any) { stack = append(stack, v) }
+	pop := func() any {
+		if len(stack) == 0 {
+			short = true
+			return nil
+		}
+		v := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		return v
+	}
+	top := func() any {
+		if len(stack) == 0 {
+			short = true
+			return nil
+		}
+		return stack[len(stack)-1]
+	}
+	marked := func() []any {
+		for i := len(stack) - 1; i >= 0; i-- {
+			if _, ok := stack[i].(ckMark); ok {
+				v := slices.Clone(stack[i+1:])
+				stack = stack[:i]
+				return v
+			}
+		}
+		short = true
+		return nil
+	}
+	add := func(to any, v []any) bool {
+		switch c := to.(type) {
+		case *ckList:
+			c.v = append(c.v, v...)
+		case *ckMap:
+			if len(v)%2 != 0 {
+				return false
+			}
+			c.kv = append(c.kv, v...)
+		case *ckCall: // items of an instance: not looked at
+		default:
+			return false
+		}
+		return true
+	}
+	call := func(fn, args any) any {
+		if fn == ckGlobal("collections OrderedDict") {
+			return &ckMap{}
+		}
+		return &ckCall{fn: fn, args: args}
+	}
+	for !short {
+		op := take(1)[0]
+		if short {
+			break
+		}
+		switch op {
+		case 0x80: // PROTO
+			if v := take(1)[0]; v > 5 {
+				return fail("protocol")
+			}
+		case 0x95: // FRAME
+			take(8)
+		case '.':
+			if v := pop(); !short && len(stack) == 0 {
+				return v, nil
+			}
+			return fail("end")
+		case '(':
+			push(ckMark{})
+		case '0':
+			pop()
+		case '1':
+			marked()
+		case '2':
+			push(top())
+		case 'N':
+			push(nil)
+		case 0x88, 0x89:
+			push(op == 0x88)
+		case 'K':
+			push(int64(take(1)[0]))
+		case 'M':
+			push(int64(le.Uint16(take(2))))
+		case 'J':
+			push(int64(int32(le.Uint32(take(4)))))
+		case 0x8a: // LONG1
+			d := take(uint64(take(1)[0]))
+			if len(d) > 8 {
+				return fail("integer")
+			}
+			v := int64(0)
+			for i, c := range d {
+				v |= int64(c) << (8 * i)
+			}
+			if k := len(d); k > 0 && k < 8 && d[k-1]&0x80 != 0 {
+				v |= -1 << (8 * k)
+			}
+			push(v)
+		case 'G':
+			push(math.Float64frombits(binary.BigEndian.Uint64(take(8))))
+		case 'X':
+			push(string(take(uint64(le.Uint32(take(4))))))
+		case 0x8c:
+			push(string(take(uint64(take(1)[0]))))
+		case 0x8d:
+			push(string(take(le.Uint64(take(8)))))
+		case 'U', 'C':
+			push(take(uint64(take(1)[0])))
+		case 'T', 'B':
+			push(take(uint64(le.Uint32(take(4)))))
+		case 0x8e, 0x96:
+			push(take(le.Uint64(take(8))))
+		case '}':
+			push(&ckMap{})
+		case ']', 0x8f:
+			push(&ckList{})
+		case ')':
+			push(ckList{})
+		case 't', 0x91: // TUPLE, FROZENSET
+			push(ckList{marked()})
+		case 0x85, 0x86, 0x87:
+			k := int(op - 0x84)
+			if k > len(stack) {
+				return fail("stack")
+			}
+			v := slices.Clone(stack[len(stack)-k:])
+			stack = append(stack[:len(stack)-k], ckList{v})
+		case 'a':
+			v := pop()
+			if !add(top(), []any{v}) {
+				return fail("append")
+			}
+		case 's':
+			v, k := pop(), pop()
+			if !add(top(), []any{k, v}) {
+				return fail("item")
+			}
+		case 'e', 'u', 0x90:
+			v := marked()
+			if !add(top(), v) {
+				return fail("items")
+			}
+		case 'c':
+			m := line()
+			push(ckGlobal(m + " " + line()))
+		case 0x93:
+			n, _ := pop().(string)
+			m, _ := pop().(string)
+			push(ckGlobal(m + " " + n))
+		case 'R', 0x81:
+			args := pop()
+			push(call(pop(), args))
+		case 0x92:
+			pop()
+			args := pop()
+			push(call(pop(), args))
+		case 'b':
+			v := pop()
+			if c, ok := top().(*ckCall); ok {
+				c.state = v
+			}
+		case 'Q':
+			push(ckPersID{pop()})
+		case 'h':
+			push(memo[uint64(take(1)[0])])
+		case 'j':
+			push(memo[uint64(le.Uint32(take(4)))])
+		case 'q':
+			memo[uint64(take(1)[0])] = top()
+		case 'r':
+			memo[uint64(le.Uint32(take(4)))] = top()
+		case 0x94:
+			memo[uint64(len(memo))] = top()
+		default:
+			return fail(fmt.Sprintf("opcode %#x", op))
+		}
+	}
+	return fail("truncated")
+}
+
+func ckItems(v any) []any {
+	switch c := v.(type) {
+	case ckList:
+		return c.v
+	case *ckList:
+		return c.v
+	case *ckCall: // torch.Size((...)) and the like
+		if c.fn == ckGlobal("torch Size") {
+			if a := ckItems(c.args); len(a) == 1 {
+				if _, again := a[0].(*ckCall); !again {
+					return ckItems(a[0])
+				}
+			}
+		}
+	}
+	return nil
+}
+
+func ckInts(v any) ([]int64, bool) {
+	switch c := v.(type) {
+	case ckList, *ckList:
+	case *ckCall:
+		if c.fn != ckGlobal("torch Size") {
+			return nil, false
+		}
+	default:
+		return nil, false
+	}
+	items := ckItems(v)
+	if len(items) > 32 {
+		return nil, false
+	}
+	out := make([]int64, len(items))
+	for i, x := range items {
+		n, ok := x.(int64)
+		if !ok || n < 0 {
+			return nil, false
+		}
+		out[i] = n
+	}
+	return out, true
+}
+
+// ckField is an attribute of an instance, or an item of a map with a string key.
+func ckField(v any, name string) any {
+	if c, ok := v.(*ckCall); ok {
+		v = c.state
+	}
+	if m, ok := v.(*ckMap); ok {
+		for i := 0; i+1 < len(m.kv); i += 2 {
+			if m.kv[i] == any(name) {
+				return m.kv[i+1]
+			}
+		}
+	}
+	return nil
+}
+
+// ---- declared layouts ---------------------------------------------------------
+
+// ckPart is one stored tensor or a part of one: a box of the whole, in row-major order, at off in a file.
+type ckPart struct {
+	name   string
+	dtype  string // as Safetensors names it
+	elem   int64  // bytes
+	shape  []int64
+	at     []int64 // nil: the file does not say
+	whole  []int64 // the whole tensor's shape; nil: the file does not say
+	file   string
+	off, n int64
+	kind   uint8 // of the declaration: a directory may hold one state in several formats
+}
+
+const (
+	ckSafetensors uint8 = iota
+	ckDistributed
+	ckSaved
+)
+
+// ckKey names the parts that belong together: those of one directory and format.
+type ckKey struct {
+	dir  string // "" or ending in a slash
+	kind uint8
+}
+
+var ckFormats = [...]string{ckSafetensors: "safetensors", ckDistributed: "torch distributed", ckSaved: "torch"}
+
+func (p *ckPart) key() ckKey { return ckKey{ckDir(p.file), p.kind} }
+
+type ckFileReader interface {
+	io.ReaderAt
+	io.Closer
+}
+
+// ckFiles is a directory of files, on the host or in a generation.
+type ckFiles struct {
+	names []string // sorted
+	size  map[string]int64
+	open  func(name string) (ckFileReader, error)
+}
+
+// ckLayout is what a directory's files declare.
+type ckLayout struct {
+	parts    []*ckPart
+	formats  map[string]int
+	problems []string // why the group is not whole
+	more     int      // problems not listed
+}
+
+const (
+	ckMaxMetadata = 512 << 20
+	ckMaxProblems = 50
+)
+
+func (l *ckLayout) problem(format string, a ...any) {
+	if len(l.problems) == ckMaxProblems {
+		l.more++
+		return
+	}
+	l.problems = append(l.problems, fmt.Sprintf(format, a...))
+}
+
+var ckTorchTypes = map[string]string{
+	"float32": "F32", "float64": "F64", "float16": "F16", "bfloat16": "BF16", "int64": "I64", "int32": "I32", "int16": "I16", "int8": "I8", "uint8": "U8", "bool": "BOOL",
+	"uint16": "U16", "uint32": "U32", "uint64": "U64", "complex64": "C64", "float8_e4m3fn": "F8_E4M3", "float8_e5m2": "F8_E5M2",
+	"FloatStorage": "F32", "DoubleStorage": "F64", "HalfStorage": "F16", "BFloat16Storage": "BF16", "LongStorage": "I64", "IntStorage": "I32", "ShortStorage": "I16",
+	"CharStorage": "I8", "ByteStorage": "U8", "BoolStorage": "BOOL", "ComplexFloatStorage": "C64",
+}
+
+func ckDType(v any) string {
+	g, _ := v.(ckGlobal)
+	if name, ok := strings.CutPrefix(string(g), "torch "); ok {
+		return ckTorchTypes[name]
+	}
+	return ""
+}
+
+// ckBytes is the size of a tensor of the shape, or -1.
+func ckBytes(shape []int64, elem int64) int64 {
+	n := elem
+	for _, d := range shape {
+		if d < 0 || d > 0 && n > math.MaxInt64/2/d {
+			return -1
+		}
+		n *= d
+	}
+	return n
+}
+
+func ckDir(name string) string {
+	d, _ := path.Split(name)
+	return d
+}
+
+var ckNumbered = regexp.MustCompile(`^(.*)-(\d+)-of-(\d+)(\.[^/]*)$`)
+
+// ckScan reads the declarations of every file. An error is one of reading; a file that declares nothing readable is
+// opaque.
+func ckScan(fs *ckFiles) (*ckLayout, error) {
+	l := &ckLayout{formats: map[string]int{}}
+	read := func(name string, fn func(r io.ReaderAt, size int64) error) error {
+		f, err := fs.open(name)
+		if err != nil {
+			return err
+		}
+		defer f.Close()
+		return fn(f, fs.size[name])
+	}
+	all := func(name string) (b []byte, err error) {
+		err = read(name, func(r io.ReaderAt, size int64) error {
+			if size > ckMaxMetadata {
+				return nil
+			}
+			b, err = io.ReadAll(io.NewSectionReader(r, 0, size))
+			return err
+		})
+		return b, err
+	}
+	sets := map[string]map[int]bool{} // numbered files
+	for _, name := range fs.names {
+		base := path.Base(name)
+		ext := path.Ext(base)
+		if m := ckNumbered.FindStringSubmatch(name); m != nil {
+			i, err1 := strconv.Atoi(m[2])
+			n, err2 := strconv.Atoi(m[3])
+			if key := m[1] + "-*-of-" + m[3] + m[4]; err1 == nil && err2 == nil && n > 0 && n <= 1<<20 {
+				if sets[key] == nil {
+					sets[key] = map[int]bool{}
+				}
+				sets[key][i] = true
+			}
+		}
+		switch {
+		case ext == ".safetensors":
+			if err := read(name, func(r io.ReaderAt, size int64) error { return l.safetensors(name, r, size) }); err != nil {
+				return nil, err
+			}
+		case strings.HasSuffix(base, ".index.json"):
+			b, err := all(name)
+			if err != nil {
+				return nil, err
+			}
+			var idx struct {
+				Weights map[string]string `json:"weight_map"`
+			}
+			if json.Unmarshal(b, &idx) == nil {
+				missing := map[string]int{}
+				for _, f := range idx.Weights {
+					if _, ok := fs.size[ckDir(name)+f]; !ok {
+						missing[f]++
+					}
+				}
+				for _, f := range slices.Sorted(maps.Keys(missing)) {
+					l.problem("%s names %s, which is missing (%d tensors)", name, f, missing[f])
+				}
+			}
+		case base == ".metadata":
+			b, err := all(name)
+			if err == nil {
+				err = l.distributed(name, b, fs)
+			}
+			if err != nil {
+				return nil, err
+			}
+		case ext == ".distcp":
+			if _, ok := fs.size[ckDir(name)+".metadata"]; !ok {
+				l.problem("%s: no .metadata beside it: the save did not finish", name)
+			}
+		case ext == ".pt" || ext == ".pth" || ext == ".bin" || ext == ".ckpt":
+			if err := read(name, func(r io.ReaderAt, size int64) error {
+				t, whole, err := ckTorch(r, 0, size)
+				if err == nil && !whole {
+					l.problem("%s: the zip archive is cut off or damaged", name)
+				}
+				if len(t) > 0 {
+					l.formats[ckFormats[ckSaved]]++
+				}
+				for _, p := range t {
+					p.file, p.kind = name, ckSaved
+					l.parts = append(l.parts, p)
+				}
+				return err
+			}); err != nil {
+				return nil, err
+			}
+		}
+	}
+	for _, key := range slices.Sorted(maps.Keys(sets)) {
+		n, _ := strconv.Atoi(ckNumbered.FindStringSubmatch(strings.Replace(key, "-*-", "-0-", 1))[3])
+		from := 1
+		if sets[key][0] {
+			from = 0
+		}
+		for i := from; i < from+n; i++ {
+			if !sets[key][i] {
+				l.problem("%s: number %d of %d is missing", key, i, n)
+			}
+		}
+	}
+	l.covered()
+	return l, nil
+}
+
+// covered compares every tensor of declared coordinates with the parts there are.
+func (l *ckLayout) covered() {
+	type sum struct{ have, want int64 }
+	seen := map[string]*sum{}
+	for _, g := range ckGroups(l.parts) {
+		for name, parts := range g {
+			if parts[0].at == nil {
+				continue
+			}
+			whole := ckWhole(parts)
+			if whole == nil {
+				continue
+			}
+			x := &sum{want: ckBytes(whole, 1)}
+			boxes := map[string]bool{}
+			for _, p := range parts {
+				if k := fmt.Sprint(p.at, p.shape); !boxes[k] { // replicas
+					boxes[k] = true
+					x.have += ckBytes(p.shape, 1)
+				}
+			}
+			if x.have < x.want {
+				seen[ckDir(parts[0].file)+name] = x
+			}
+		}
+	}
+	for _, name := range slices.Sorted(maps.Keys(seen)) {
+		l.problem("tensor %s: its parts hold %d of %d elements", name, seen[name].have, seen[name].want)
+	}
+}
+
+func (l *ckLayout) safetensors(name string, r io.ReaderAt, size int64) error {
+	f, err := repSTParse(r, size, repSTOptions{AllowUnknownDType: true})
+	if err != nil {
+		if errors.Is(err, repSTErrMalformed) || errors.Is(err, repSTErrLimit) || errors.Is(err, repSTErrUnsupDType) || errors.Is(err, io.EOF) {
+			l.problem("%s: %v", name, err)
+			return nil
+		}
+		return err
+	}
+	l.formats[ckFormats[ckSafetensors]]++
+	var where map[string]struct {
+		Offsets []int64 `json:"saved_offsets"`
+	}
+	if v, ok := f.Metadata["DCP_SHARDING_INFO"]; ok {
+		if json.Unmarshal([]byte(v), &where) != nil {
+			where = nil
+		}
+	}
+	for i := range f.Tensors {
+		t := &f.Tensors[i]
+		if t.Bits < 8 {
+			continue
+		}
+		p := &ckPart{name: t.Name, dtype: t.DType, elem: int64(t.Bits / 8), shape: t.Shape, file: name, off: f.DataStart + t.Begin, n: t.Size()}
+		if w, ok := where[t.Name]; ok && len(w.Offsets) == len(t.Shape) && !slices.ContainsFunc(w.Offsets, func(x int64) bool { return x < 0 || x > 1<<48 }) {
+			p.at = w.Offsets
+		}
+		l.parts = append(l.parts, p)
+	}
+	return nil
+}
+
+// distributed reads the .metadata of a PyTorch distributed checkpoint: which box of which tensor lies where.
+func (l *ckLayout) distributed(name string, b []byte, fs *ckFiles) error {
+	v, err := ckUnpickle(b)
+	if err != nil {
+		l.problem("%s: %v", name, err)
+		return nil
+	}
+	stored, ok := ckField(v, "storage_data").(*ckMap)
+	tensors, ok2 := ckField(v, "state_dict_metadata").(*ckMap)
+	if !ok || !ok2 {
+		l.problem("%s: not the metadata of a distributed checkpoint", name)
+		return nil
+	}
+	l.formats[ckFormats[ckDistributed]]++
+	type tensor struct {
+		dtype string
+		whole []int64
+		boxes map[string][]int64
+	}
+	known := map[string]*tensor{}
+	for i := 0; i+1 < len(tensors.kv); i += 2 {
+		fqn, _ := tensors.kv[i].(string)
+		m := tensors.kv[i+1]
+		whole, ok := ckInts(ckField(m, "size"))
+		if !ok {
+			continue // not a tensor
+		}
+		props := ckField(m, "properties")
+		dt := ckField(props, "dtype")
+		if c, ok := props.(*ckCall); ok && dt == nil {
+			if st := ckItems(c.state); len(st) > 0 {
+				dt = st[0]
+			}
+		}
+		t := &tensor{dtype: ckDType(dt), whole: whole, boxes: map[string][]int64{}}
+		for _, c := range ckItems(ckField(m, "chunks")) {
+			at, ok1 := ckInts(ckField(c, "offsets"))
+			size, ok2 := ckInts(ckField(c, "sizes"))
+			if ok1 && ok2 && len(at) == len(whole) && len(size) == len(whole) {
+				t.boxes[fmt.Sprint(at)] = size
+			}
+		}
+		known[fqn] = t
+	}
+	open := map[string]ckFileReader{}
+	defer func() {
+		for _, f := range open {
+			f.Close()
+		}
+	}()
+	dir := ckDir(name)
+	gone := map[string]bool{}
+	for i := 0; i+1 < len(stored.kv); i += 2 {
+		file, _ := ckField(stored.kv[i+1], "relative_path").(string)
+		off, ok1 := ckField(stored.kv[i+1], "offset").(int64)
+		n, ok2 := ckField(stored.kv[i+1], "length").(int64)
+		if file == "" || !ok1 || !ok2 || off < 0 || n < 0 {
+			l.problem("%s: an entry without a place", name)
+			continue
+		}
+		file = dir + file
+		size, ok := fs.size[file]
+		if !ok {
+			if !gone[file] {
+				l.problem("%s names %s, which is missing", name, file)
+			}
+			gone[file] = true
+			continue
+		}
+		if off > size || n > size-off {
+			if !gone[file] {
+				l.problem("%s: %d bytes, but %s places an item at %d to %d", file, size, name, off, off+n)
+			}
+			gone[file] = true
+			continue
+		}
+		fqn, _ := ckField(stored.kv[i], "fqn").(string)
+		t := known[fqn]
+		if t == nil || strings.HasSuffix(file, ".safetensors") { // those say it themselves
+			continue
+		}
+		at, ok := ckInts(ckField(stored.kv[i], "offset"))
+		if !ok {
+			at = make([]int64, len(t.whole))
+		}
+		box, ok := t.boxes[fmt.Sprint(at)]
+		if !ok || ckField(stored.kv[i+1], "transform_descriptors") != nil {
+			continue
+		}
+		f := open[file]
+		if f == nil {
+			if f, err = fs.open(file); err != nil {
+				return err
+			}
+			open[file] = f
+		}
+		in, _, err := ckTorch(f, off, n)
+		if err != nil {
+			return err
+		}
+		if len(in) == 1 && slices.Equal(in[0].shape, box) && in[0].dtype == t.dtype {
+			p := in[0]
+			p.name, p.at, p.whole, p.file, p.kind = fqn, at, t.whole, file, ckDistributed
+			l.parts = append(l.parts, p)
+		}
+	}
+	return nil
+}
+
+// ckTorch lists the tensors of a torch.save archive in r[off:off+n] that lie in it as they are: uncompressed, little-endian,
+// row-major. whole is false if the bytes begin like a zip archive but are not one.
+func ckTorch(r io.ReaderAt, off, n int64) (out []*ckPart, whole bool, err error) {
+	sec := io.NewSectionReader(r, off, n)
+	var magic [4]byte
+	if k, err := sec.ReadAt(magic[:], 0); k < 4 {
+		if err == io.EOF {
+			err = nil
+		}
+		return nil, true, err
+	}
+	if string(magic[:]) != "PK\x03\x04" {
+		return nil, true, nil // the older format, or no torch file at all
+	}
+	z, err := zip.NewReader(sec, n)
+	if err != nil {
+		if errors.Is(err, zip.ErrFormat) || errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, io.EOF) {
+			return nil, false, nil
+		}
+		return nil, false, err
+	}
+	files := make(map[string]*zip.File, len(z.File))
+	root := ""
+	for _, f := range z.File {
+		files[f.Name] = f
+		if d, ok := strings.CutSuffix(f.Name, "data.pkl"); ok && (d == "" || strings.HasSuffix(d, "/")) {
+			root = d
+		}
+	}
+	read := func(name string) ([]byte, error) {
+		f := files[root+name]
+		if f == nil || f.UncompressedSize64 > ckMaxMetadata {
+			return nil, nil
+		}
+		rd, err := f.Open()
+		if err != nil {
+			return nil, nil
+		}
+		defer rd.Close()
+		b, err := io.ReadAll(io.LimitReader(rd, ckMaxMetadata))
+		if err != nil {
+			return nil, nil
+		}
+		return b, nil
+	}
+	if o, _ := read("byteorder"); o != nil && string(o) != "little" {
+		return nil, true, nil
+	}
+	b, _ := read("data.pkl")
+	v, err := ckUnpickle(b)
+	if err != nil {
+		return nil, true, nil
+	}
+	budget := 1 << 22 // values may be shared, so that a short pickle can spell a very large tree
+	var walk func(name string, v any, depth int)
+	walk = func(name string, v any, depth int) {
+		switch v.(type) {
+		case *ckMap, *ckList, ckList, *ckCall:
+		default:
+			budget--
+			return
+		}
+		if budget -= 4 + len(name); budget < 0 || depth > 24 {
+			return
+		}
+		join := func(k string) string {
+			if name == "" {
+				return k
+			}
+			return name + "." + k
+		}
+		switch c := v.(type) {
+		case *ckMap:
+			for i := 0; i+1 < len(c.kv) && budget > 0; i += 2 {
+				switch k := c.kv[i].(type) {
+				case string:
+					walk(join(k), c.kv[i+1], depth+1)
+				case int64:
+					walk(join(strconv.FormatInt(k, 10)), c.kv[i+1], depth+1)
+				}
+			}
+		case ckList, *ckList:
+			for i, x := range ckItems(c) {
+				if budget <= 0 {
+					break
+				}
+				walk(join(strconv.Itoa(i)), x, depth+1)
+			}
+		case *ckCall:
+			if p := ckTensor(c, func(key string) (int64, int64, bool) {
+				f := files[root+"data/"+key]
+				if f == nil || f.Method != zip.Store {
+					return 0, 0, false
+				}
+				at, err := f.DataOffset() // as the directory claims
+				if err != nil || at < 0 || at > n || f.UncompressedSize64 > uint64(n-at) {
+					return 0, 0, false
+				}
+				return off + at, int64(f.UncompressedSize64), true
+			}); p != nil {
+				p.name = name
+				out = append(out, p)
+			}
+		}
+	}
+	walk("", v, 0)
+	return out, true, nil
+}
+
+// ckTensor reads the record of a call that would build a tensor.
+func ckTensor(c *ckCall, storage func(key string) (off, n int64, ok bool)) *ckPart {
+	args := ckItems(c.args)
+	fn, _ := c.fn.(ckGlobal)
+	if fn == "torch._utils _rebuild_parameter" && len(args) > 0 {
+		in, ok := args[0].(*ckCall)
+		if !ok {
+			return nil
+		}
+		c = in
+		args = ckItems(c.args)
+		fn, _ = c.fn.(ckGlobal)
+	}
+	if !strings.HasPrefix(string(fn), "torch._utils _rebuild_tensor") || len(args) < 4 {
+		return nil
+	}
+	id, _ := args[0].(ckPersID)
+	st := ckItems(id.id)
+	first, ok := args[1].(int64)
+	shape, ok1 := ckInts(args[2])
+	stride, ok2 := ckInts(args[3])
+	if len(st) < 5 || !ok || !ok1 || !ok2 || len(shape) != len(stride) || first < 0 {
+		return nil
+	}
+	p := &ckPart{dtype: ckDType(st[1]), shape: shape}
+	if fn == "torch._utils _rebuild_tensor_v3" && len(args) > 6 {
+		p.dtype = ckDType(args[6])
+	}
+	p.elem = int64(repSTDTypeBits[p.dtype] / 8)
+	want := int64(1)
+	for i, d := range slices.Backward(shape) {
+		if d > 1 && stride[i] != want {
+			return nil // another order than row-major
+		}
+		if want = ckBytes([]int64{want, d}, 1); want < 0 {
+			return nil
+		}
+	}
+	key, _ := st[2].(string)
+	off, n, ok := storage(key)
+	if p.n = ckBytes(shape, p.elem); !ok || p.elem == 0 || p.n < 0 || first > n/p.elem || p.n > n-first*p.elem {
+		return nil
+	}
+	p.off = off + first*p.elem
+	return p
+}
+
+// ---- coordinates --------------------------------------------------------------
+
+// ckGroups collects the parts of each tensor of each directory and format, in the order of the files.
+func ckGroups(parts []*ckPart) map[ckKey]map[string][]*ckPart {
+	out := map[ckKey]map[string][]*ckPart{}
+	for _, p := range parts {
+		d := p.key()
+		if out[d] == nil {
+			out[d] = map[string][]*ckPart{}
+		}
+		out[d][p.name] = append(out[d][p.name], p)
+	}
+	return out
+}
+
+// ckPlaced is a way to put the parts of one tensor together.
+type ckPlaced struct {
+	whole []int64
+	at    [][]int64 // per part
+}
+
+// ckWhole is the shape of parts with declared coordinates, nil if they contradict each other.
+func ckWhole(parts []*ckPart) []int64 {
+	whole := slices.Clone(parts[0].whole)
+	declared := whole != nil
+	if !declared {
+		whole = make([]int64, len(parts[0].shape))
+	}
+	for _, p := range parts {
+		if len(p.at) != len(whole) || len(p.shape) != len(whole) || p.at == nil {
+			return nil
+		}
+		for i := range whole {
+			if end := p.at[i] + p.shape[i]; !declared {
+				whole[i] = max(whole[i], end)
+			} else if end > whole[i] {
+				return nil
+			}
+		}
+	}
+	return whole
+}
+
+// ckPlacements lists the ways the parts may fit together: the declared one; else all the same thing, or joined along any
+// one axis in the order of their files.
+func ckPlacements(parts []*ckPart) (out []ckPlaced) {
+	p0 := parts[0]
+	for _, p := range parts {
+		if p.elem != p0.elem || p.dtype != p0.dtype || len(p.shape) != len(p0.shape) || (p.at == nil) != (p0.at == nil) {
+			return nil
+		}
+	}
+	if p0.at != nil {
+		if w := ckWhole(parts); w != nil {
+			x := ckPlaced{whole: w}
+			for _, p := range parts {
+				x.at = append(x.at, p.at)
+			}
+			out = append(out, x)
+		}
+		return out
+	}
+	same := ckPlaced{whole: p0.shape}
+	for _, p := range parts {
+		if !slices.Equal(p.shape, p0.shape) {
+			same.whole = nil
+		}
+		same.at = append(same.at, make([]int64, len(p.shape)))
+	}
+	if same.whole != nil {
+		out = append(out, same)
+	}
+	if len(parts) == 1 {
+		return out
+	}
+axes:
+	for a := range p0.shape {
+		x := ckPlaced{whole: slices.Clone(p0.shape)}
+		x.whole[a] = 0
+		for _, p := range parts {
+			for i := range p.shape {
+				if i != a && p.shape[i] != p0.shape[i] {
+					continue axes
+				}
+			}
+			at := make([]int64, len(p.shape))
+			at[a] = x.whole[a]
+			x.whole[a] += p.shape[a]
+			x.at = append(x.at, at)
+		}
+		out = append(out, x)
+	}
+	return out
+}
+
+// ckRect is a part as rows and byte columns of a matrix that has the whole tensor's bytes in order.
+type ckRect struct {
+	r0, r1, c0, c1 int64
+	part           *ckPart
+}
+
+// ckGrid finds the matrix: its columns are the last axis that any box cuts and all after it. It fails for boxes whose
+// rows are then not consecutive.
+func ckGrid(whole []int64, elem int64, at, size [][]int64, parts []*ckPart) ([]ckRect, bool) {
+	q := 0
+	for i := range at {
+		for a := range whole {
+			if size[i][a] != whole[a] {
+				q = max(q, a)
+			}
+		}
+	}
+	inner := elem
+	for a := q + 1; a < len(whole); a++ {
+		inner *= whole[a]
+	}
+	out := make([]ckRect, len(at))
+	for i := range at {
+		r := ckRect{r1: 1, c1: inner, part: parts[i]}
+		if len(whole) > 0 {
+			r.c0, r.c1 = at[i][q]*inner, (at[i][q]+size[i][q])*inner
+		}
+		for a := range min(q, len(whole)) {
+			if r.r1 > 1 && size[i][a] != whole[a] {
+				return nil, false
+			}
+			r.r0 = r.r0*whole[a] + at[i][a]
+			r.r1 *= size[i][a]
+		}
+		r.r1 += r.r0
+		out[i] = r
+	}
+	return out, true
+}
+
+// ckRun is where one lane's bytes lie: run bytes at pos in a part's file, and again stride further on for every row.
+type ckRun struct {
+	part             *ckPart
+	pos, run, stride int64
+}
+
+// ckSeg is a range of the destination: rows of consecutive runs.
+type ckSeg struct {
+	off, rows int64
+	lanes     []ckRun
+}
+
+func (g *ckSeg) period() (n int64) {
+	for i := range g.lanes {
+		n += g.lanes[i].run
+	}
+	return n
+}
+
+func (g *ckSeg) bytes() int64 { return g.rows * g.period() }
+
+// ckSegments covers d, whose bytes begin at off, by the rects; gaps are left out and counted.
+func ckSegments(d ckRect, off int64, rects []ckRect) (out []ckSeg, missing int64) {
+	width := d.c1 - d.c0
+	for r := d.r0; r < d.r1 && width > 0; {
+		end := d.r1
+		g := ckSeg{off: off + (r-d.r0)*width}
+		gap := false
+		for c := d.c0; c < d.c1; {
+			var best *ckRect
+			for i := range rects {
+				if b := &rects[i]; b.c0 <= c && c < b.c1 {
+					if b.r0 <= r && r < b.r1 {
+						if best == nil || b.c1 > best.c1 {
+							best = b
+						}
+					} else if b.r0 > r {
+						end = min(end, b.r0)
+					}
+				}
+			}
+			if best == nil {
+				gap = true
+				break
+			}
+			end = min(end, best.r1)
+			w := best.c1 - best.c0
+			g.lanes = append(g.lanes, ckRun{best.part, best.part.off + (r-best.r0)*w + c - best.c0, min(best.c1, d.c1) - c, w})
+			c += g.lanes[len(g.lanes)-1].run
+		}
+		g.rows = end - r
+		r = end
+		if gap {
+			missing += g.rows * width
+			continue
+		}
+		if len(g.lanes) == 1 && g.lanes[0].run == g.lanes[0].stride { // whole rows
+			g.lanes[0].run *= g.rows
+			g.lanes[0].stride = g.lanes[0].run
+			g.rows = 1
+		}
+		out = append(out, g)
+	}
+	return out, missing
+}
+
+// split cuts a segment into pieces of about size bytes, whole rows each, and long runs into ranges of their own.
+func (g ckSeg) split(size, long int64) (out []ckSeg) {
+	short := slices.ContainsFunc(g.lanes, func(l ckRun) bool { return l.run < long })
+	if g.rows == 1 || !short {
+		at := g.off
+		for r := range g.rows {
+			for _, l := range g.lanes {
+				for p, n := l.pos+r*l.stride, l.run; n > 0; {
+					k := min(n, size)
+					out = append(out, ckSeg{at, 1, []ckRun{{l.part, p, k, k}}})
+					p, n, at = p+k, n-k, at+k
+				}
+			}
+		}
+		return out
+	}
+	per := max(1, size/g.period())
+	for r := int64(0); r < g.rows; r += per {
+		out = append(out, g.part(r, min(per, g.rows-r)))
+	}
+	return out
+}
+
+// part returns n rows of g from row r on.
+func (g *ckSeg) part(r, n int64) ckSeg {
+	x := ckSeg{g.off + r*g.period(), n, slices.Clone(g.lanes)}
+	for i := range x.lanes {
+		x.lanes[i].pos += r * x.lanes[i].stride
+	}
+	return x
+}
+
+// ---- saving -------------------------------------------------------------------
+
+// CheckpointStats says how a save stored the files it read.
+type CheckpointStats struct {
+	Tensors    int   `json:"tensors"`
+	Files      int   `json:"files_with_references"`
+	Referenced int64 `json:"referenced_bytes"` // found in stored chunks
+	Woven      int64 `json:"woven_bytes"`      // of those, as strided runs
+	Stored     int64 `json:"other_bytes"`      // of those files, stored as any file is
+	Compared   int64 `json:"compared_bytes"`   // read back and compared
+}
+
+type ckLiteral struct {
+	off int64
+	b   []byte
+}
+
+// ckBase is a directory whose stored tensors can be referenced: one of a generation held open, or of the writer.
+type ckBase struct {
+	read    func(fn func(v *ftView) error) error
+	s       *Store
+	ino     map[string]uint64
+	tensors map[string][]*ckPart
+	short   map[string]string // the ends of the names, from two components on; "": of several
+}
+
+func newCKBase(s *Store, parts map[string][]*ckPart) *ckBase {
+	b := &ckBase{s: s, ino: map[string]uint64{}, tensors: parts, short: map[string]string{}}
+	for name := range parts {
+		for x := name; ; {
+			_, rest, ok := strings.Cut(x, ".")
+			if x = rest; !ok || !strings.Contains(x, ".") {
+				break
+			}
+			if have, ok := b.short[x]; ok && have != name {
+				b.short[x] = ""
+			} else {
+				b.short[x] = name
+			}
+		}
+	}
+	return b
+}
+
+// lookup finds a tensor by its name, or by one name being the end of the other: wrappers put prefixes before names.
+func (b *ckBase) lookup(name string) []*ckPart {
+	if p, ok := b.tensors[name]; ok {
+		return p
+	}
+	if n := b.short[name]; n != "" {
+		return b.tensors[n]
+	}
+	for x := name; ; {
+		_, rest, ok := strings.Cut(x, ".")
+		if x = rest; !ok || !strings.Contains(x, ".") {
+			return nil
+		}
+		if p, ok := b.tensors[x]; ok {
+			return p
+		}
+	}
+}
+
+const (
+	ckMinPart  = 4 << 10  // smaller tensors go with what lies around them
+	ckMinFile  = 64 << 10 //
+	ckLongRun  = 32 << 10 // from here on a run is an extent of its own
+	ckPiece    = 1 << 20  // bytes compared and referenced at a time
+	ckMaxShort = 32 << 10 // what lies between references is pooled up to this size
+)
+
+// ckSave is the state of one save, driven by ftSync file by file.
+type ckSave struct {
+	t      *FileTree
+	files  map[string][]*ckPart           // of the host directory, by place in the file
+	groups map[ckKey]map[string][]*ckPart // by name
+	bases  []*ckBase                      // the nearest first
+	fixed  int                            // bases of other generations, at the end
+	now    ckKey                          // of the files being stored
+	placed map[*ckPart][]ckPlaced         // by a tensor's first part
+	begun  bool
+	stats  CheckpointStats
+}
+
+func newCKSave(t *FileTree, l *ckLayout, bases []*ckBase) *ckSave {
+	k := &ckSave{t: t, placed: map[*ckPart][]ckPlaced{}, files: map[string][]*ckPart{}, groups: ckGroups(l.parts), bases: bases, fixed: len(bases)}
+	for _, p := range l.parts {
+		k.files[p.file] = append(k.files[p.file], p)
+	}
+	for _, p := range k.files {
+		slices.SortFunc(p, func(a, b *ckPart) int { return cmp.Compare(a.off, b.off) })
+	}
+	return k
+}
+
+// enter makes the group that was just left a base for the ones that follow. That it may not be complete yet, or
+// change again, is harmless: whatever is referenced was compared.
+func (k *ckSave) enter(key ckKey) error {
+	if k.begun && key == k.now {
+		return nil
+	}
+	if g := k.groups[k.now]; k.begun && g != nil {
+		b := newCKBase(k.t.st.s, g)
+		b.read = func(fn func(v *ftView) error) error { return k.t.read(func() error { return fn(&k.t.st.view) }) }
+		for _, parts := range g {
+			for _, p := range parts {
+				if _, ok := b.ino[p.file]; !ok {
+					i, err := k.t.Stat(p.file)
+					if err != nil {
+						if errors.Is(err, fs.ErrNotExist) {
+							continue
+						}
+						return err
+					}
+					b.ino[p.file] = i.Ino
+				}
+			}
+		}
+		k.bases = slices.Insert(k.bases, 0, b)
+		k.bases = slices.Delete(k.bases, min(4, len(k.bases)-k.fixed), len(k.bases)-k.fixed) // the last four are enough
+	}
+	k.now, k.begun = key, true
+	return nil
+}
+
+type ckMapped struct {
+	off, end int64
+	ext      []ftExt
+}
+
+// file stores one host file; false: nothing of it was found, and the caller stores it as any other.
+func (k *ckSave) file(y *ftSync, name string, src *os.File, f *FileTreeFile, size, had int64) (bool, error) {
+	parts := k.files[name]
+	if len(parts) == 0 {
+		return false, nil
+	}
+	if err := k.enter(parts[0].key()); err != nil {
+		return false, err
+	}
+	k.stats.Tensors += len(parts)
+	if size < ckMinFile || len(k.bases) == 0 {
+		return false, nil
+	}
+	var found []ckMapped
+	at := int64(0)
+	for _, p := range parts {
+		if p.n < ckMinPart || p.off < at || p.off+p.n > size { // aliases of one storage: once
+			continue
+		}
+		m, err := k.find(p, src)
+		if err != nil {
+			return false, err
+		}
+		if len(m) > 0 {
+			found = append(found, m...)
+			at = p.off + p.n
+		}
+	}
+	if len(found) == 0 {
+		return false, nil
+	}
+	k.stats.Files++
+	if had > size {
+		if err := f.Truncate(size); err != nil {
+			return false, err
+		}
+	}
+	var pool []ckLiteral
+	plain := func(off, end int64) error {
+		k.stats.Stored += end - off
+		for off < end {
+			b := y.buf[:min(end-off, int64(len(y.buf)))]
+			if n, err := src.ReadAt(b, off); n < len(b) {
+				return fmt.Errorf("checkpoint: %s became shorter while it was read: %w", name, cmp.Or(err, io.ErrUnexpectedEOF))
+			}
+			y.res.BytesRead += int64(len(b))
+			if end-off <= ckMaxShort && len(b) == int(end-off) {
+				pool = append(pool, ckLiteral{off, slices.Clone(b)})
+			} else if _, err := f.WriteAt(b, off); err != nil {
+				return err
+			}
+			off += int64(len(b))
+		}
+		return nil
+	}
+	at = 0
+	for i := 0; i < len(found); {
+		m := found[i]
+		for i++; i < len(found) && found[i].off == m.end; i++ { // neighbours in one step, ranges of one chunk as one row
+			for _, e := range found[i].ext {
+				if n := len(m.ext); n > 0 && e.flags == ftChunk && m.ext[n-1].flags == ftChunk && m.ext[n-1].sum == e.sum && m.ext[n-1].end == e.start() && m.ext[n-1].off+m.ext[n-1].n == e.off {
+					m.ext[n-1].end, m.ext[n-1].n = e.end, m.ext[n-1].n+e.n
+				} else {
+					m.ext = append(m.ext, e)
+				}
+			}
+			m.end = found[i].end
+		}
+		if err := plain(at, m.off); err != nil {
+			return false, err
+		}
+		if err := f.mapRange(m.off, m.end, m.ext); err != nil {
+			return false, err
+		}
+		for j := range m.ext {
+			if m.ext[j].flags == ftWoven {
+				k.stats.Woven += m.ext[j].n
+			}
+		}
+		k.stats.Referenced += m.end - m.off
+		at = m.end
+	}
+	if err := plain(at, size); err != nil {
+		return false, err
+	}
+	return true, f.writePool(pool)
+}
+
+// places is ckPlacements, once per tensor and not once per rank.
+func (k *ckSave) places(parts []*ckPart) []ckPlaced {
+	x, ok := k.placed[parts[0]]
+	if !ok {
+		x = ckPlacements(parts)
+		k.placed[parts[0]] = x
+	}
+	return x
+}
+
+// find returns the ranges of p that some base has, proved, in order.
+func (k *ckSave) find(p *ckPart, src *os.File) ([]ckMapped, error) {
+	group := k.groups[p.key()][p.name]
+	self := slices.Index(group, p)
+	for _, b := range k.bases {
+		have := b.lookup(p.name)
+		if len(have) == 0 || have[0].elem != p.elem {
+			continue
+		}
+		mine, theirs := k.places(group), k.places(have)
+		if len(have) == 1 && have[0].at == nil && slices.Equal(have[0].shape, p.shape) { // the same tensor, whatever the others are
+			mine = []ckPlaced{{p.shape, make([][]int64, len(group))}}
+			mine[0].at[self] = make([]int64, len(p.shape))
+		}
+		for _, x := range mine {
+			for _, z := range theirs {
+				if !slices.Equal(x.whole, z.whole) {
+					continue
+				}
+				at, size, parts := [][]int64{x.at[self]}, [][]int64{p.shape}, []*ckPart{p}
+				for i, q := range have {
+					if _, ok := b.ino[q.file]; ok {
+						at, size, parts = append(at, z.at[i]), append(size, q.shape), append(parts, q)
+					}
+				}
+				grid, ok := ckGrid(x.whole, p.elem, at, size, parts)
+				if !ok || len(grid) == 1 {
+					continue
+				}
+				segs, _ := ckSegments(grid[0], p.off, grid[1:])
+				var todo []ckSeg
+				for _, g := range segs {
+					todo = append(todo, g.split(ckPiece, ckLongRun)...)
+				}
+				got, err := k.prove(b, src, todo)
+				if err != nil || len(got) > 0 {
+					return got, err
+				}
+			}
+		}
+	}
+	return nil, nil
+}
+
+// prove compares segments with the file and returns the equal ones as extents. A few places decide first whether that is
+// worth it.
+func (k *ckSave) prove(b *ckBase, src *os.File, todo []ckSeg) ([]ckMapped, error) {
+	const looks = 8
+	var compared atomic.Int64
+	try := func(g ckSeg, head int64) (out []ckMapped, err error) {
+		err = b.read(func(v *ftView) error {
+			var one func(g ckSeg) error
+			one = func(g ckSeg) error {
+				n := g.bytes()
+				if head > 0 {
+					n = min(n, head)
+				}
+				want := make([]byte, n)
+				if _, err := src.ReadAt(want, g.off); err != nil {
+					if err == io.EOF {
+						err = nil // shorter than it was: the plain path says so
+					}
+					return err
+				}
+				if head == 0 && volIsZero(want) {
+					out = append(out, ckMapped{g.off, g.off + n, nil})
+					return nil
+				}
+				ext, rows, err := b.extents(v, &g)
+				if err != nil {
+					return err
+				}
+				if rows < g.rows {
+					if rows == 0 {
+						return nil
+					}
+					if head > 0 {
+						g = g.part(0, rows)
+						return one(g)
+					}
+					if err := one(g.part(0, rows)); err != nil {
+						return err
+					}
+					return one(g.part(rows, g.rows-rows))
+				}
+				got := make([]byte, n)
+				compared.Add(n)
+				if err := b.s.ftReadExtents(got, g.off, slices.DeleteFunc(slices.Clone(ext), func(e ftExt) bool { return e.start() >= g.off+n })); err != nil {
+					return err
+				}
+				if bytes.Equal(want, got) {
+					out = append(out, ckMapped{g.off, g.off + n, ext})
+				}
+				return nil
+			}
+			return one(g)
+		})
+		return out, err
+	}
+	hit := false
+	for i := 0; i < looks && i < len(todo) && !hit; i++ {
+		got, err := try(todo[i*len(todo)/min(looks, len(todo))], 4<<10)
+		if err != nil {
+			return nil, err
+		}
+		hit = len(got) > 0
+	}
+	if !hit {
+		k.stats.Compared += compared.Load()
+		return nil, nil
+	}
+	res, errs := make([][]ckMapped, len(todo)), make([]error, len(todo))
+	parallelFor(len(todo), maintWorkers(), 1, func(i int) { res[i], errs[i] = try(todo[i], 0) })
+	k.stats.Compared += compared.Load()
+	return slices.Concat(res...), errors.Join(errs...)
+}
+
+// extents turns a segment into extents over the chunks the base's files have there. rows is how many of the segment's rows
+// they are for; fewer than all: the caller asks again for each side, and none: there is no short way to say it.
+func (b *ckBase) extents(v *ftView, g *ckSeg) (out []ftExt, rows int64, err error) {
+	if g.rows == 1 && len(g.lanes) == 1 {
+		l := &g.lanes[0]
+		have, err := v.extents(b.ino[l.part.file], l.pos, l.pos+l.run)
+		if err != nil {
+			return nil, 0, err
+		}
+		for _, e := range have {
+			if e.flags == ftInline {
+				return nil, 0, nil
+			}
+			lo, hi := max(e.start(), l.pos), min(e.end, l.pos+l.run)
+			e.off += lo - e.start()
+			e.n, e.end = hi-lo, g.off+hi-l.pos
+			if e.flags == ftChunkOp {
+				e.flags = ftChunk
+			}
+			e.trim()
+			out = append(out, e)
+		}
+		return out, 1, nil
+	}
+	w := &ftWeave{}
+	add := func(src []ftSource) (start int64) { // where src begins in S, there already or not
+	next:
+		for i := range w.src {
+			if w.src[i] == src[0] {
+				n := min(len(src), len(w.src)-i)
+				for j := range n {
+					if w.src[i+j] != src[j] {
+						continue next
+					}
+				}
+				if n == len(src) || i+n == len(w.src) {
+					w.src = append(w.src, src[n:]...)
+					return start
+				}
+			}
+			start += w.src[i].n
+		}
+		w.src = append(w.src, src...)
+		return start
+	}
+	for _, l := range g.lanes {
+		end := l.pos + (g.rows-1)*l.stride + l.run
+		have, err := v.extents(b.ino[l.part.file], l.pos, end)
+		if err != nil {
+			return nil, 0, err
+		}
+		if len(have) == 0 || have[0].flags == ftInline || have[0].start() > l.pos {
+			return nil, 0, nil
+		}
+		n := 1 // the extents that one lane can span
+		if have[0].flags != ftWoven {
+			for n < len(have) && (have[n].flags == ftChunk || have[n].flags == ftChunkOp) && have[n].start() == have[n-1].end {
+				n++
+			}
+		}
+		if have[n-1].end < end {
+			fit := have[n-1].end - l.pos - l.run
+			if fit < 0 {
+				return nil, 0, nil
+			}
+			return nil, fit/l.stride + 1, nil
+		}
+		e := &have[0]
+		if e.flags != ftWoven {
+			src := make([]ftSource, n)
+			for i := range src {
+				src[i] = ftSource{have[i].sum, have[i].clen, have[i].off, have[i].n}
+			}
+			w.lanes = append(w.lanes, ftLane{l.run, l.stride, add(src) + l.pos - e.start()})
+			continue
+		}
+		in := e.weave // a pattern of a pattern is one of the same sources if the rows agree
+		if l.stride%in.period != 0 {
+			return nil, 0, nil
+		}
+		start := add(in.src)
+		at := e.off + l.pos - e.start()
+		row, col := at/in.period, at%in.period
+		for need := l.run; need > 0; row, col = row+1, 0 {
+			for _, x := range in.lanes {
+				if col >= x.run {
+					col -= x.run
+					continue
+				}
+				if k := min(need, x.run-col); k > 0 {
+					w.lanes = append(w.lanes, ftLane{k, l.stride / in.period * x.stride, start + x.start + row*x.stride + col})
+					need -= k
+				}
+				col = 0
+			}
+			if len(w.lanes) > 4*ftMaxLanes {
+				return nil, 0, nil
+			}
+		}
+	}
+	lanes := w.lanes[:1]
+	for _, l := range w.lanes[1:] { // runs that follow each other in S are one
+		if p := &lanes[len(lanes)-1]; p.stride == l.stride && p.start+p.run == l.start {
+			p.run += l.run
+		} else {
+			lanes = append(lanes, l)
+		}
+	}
+	w.lanes = lanes
+	n := g.bytes()
+	w = w.seal().rows(0, g.rows)
+	if l := w.lanes[0]; len(w.lanes) == 1 && l.run == l.stride { // whole again: ranges of chunks
+		for at := l.start; at < l.start+n; {
+			i := w.at(at)
+			x := &w.src[i]
+			k := min(w.ends[i]-at, l.start+n-at)
+			out = append(out, ftExt{end: g.off + at + k - l.start, n: k, flags: ftChunk, sum: x.sum, clen: x.clen, off: x.off + x.n - (w.ends[i] - at)})
+			at += k
+		}
+		return out, g.rows, nil
+	}
+	e := ftExt{end: g.off + n, n: n, flags: ftWoven, weave: w}
+	switch size := len(e.encode()); {
+	case int64(size) > n/8 || len(w.lanes) > ftMaxLanes || n > ftMaxWoven:
+		return nil, 0, nil
+	case size > ftMaxWeaveRow || len(w.src) > ftMaxSources:
+		return nil, g.rows / 2, nil
+	}
+	return []ftExt{e}, g.rows, nil
+}
+
+// CheckpointResult reports a save.
+type CheckpointResult struct {
+	Root   *FileTreeRoot      `json:"root"`
+	Status CheckpointStatus   `json:"status"`
+	Sync   FileTreeSyncResult `json:"files"`
+	Stats  CheckpointStats    `json:"references"`
+	Commit VolumeCommitStats  `json:"stored"`
+}
+
+// CheckpointStatus says what a group's files declare and whether they are all there.
+type CheckpointStatus struct {
+	Complete bool           `json:"complete"`
+	Formats  map[string]int `json:"formats"`
+	Tensors  int            `json:"tensors"` // whole ones, those of each directory by themselves
+	Parts    int            `json:"parts"`
+	Problems []string       `json:"problems,omitempty"`
+	More     int            `json:"more_problems,omitempty"`
+}
+
+func (l *ckLayout) status() CheckpointStatus {
+	c := CheckpointStatus{Complete: len(l.problems) == 0, Formats: l.formats, Parts: len(l.parts), Problems: l.problems, More: l.more}
+	for _, g := range ckGroups(l.parts) {
+		c.Tensors += len(g)
+	}
+	return c
+}
+
+var errCheckpointIncomplete = errors.New("checkpoint: the group is not complete")
+
+func ckHostFiles(dir string) (*ckFiles, error) {
+	f := &ckFiles{size: map[string]int64{}, open: func(name string) (ckFileReader, error) { return os.Open(filepath.Join(dir, name)) }}
+	err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || !d.Type().IsRegular() {
+			return err
+		}
+		i, err := d.Info()
+		if err != nil {
+			return err
+		}
+		name, err := filepath.Rel(dir, p)
+		f.names = append(f.names, name)
+		f.size[name] = i.Size()
+		return err
+	})
+	slices.Sort(f.names)
+	return f, err
+}
+
+type ckTreeFile struct{ *FileTreeFileReader }
+
+func (ckTreeFile) Close() error { return nil }
+
+func ckTreeFiles(r *FileTreeReader) (f *ckFiles, ino map[string]uint64, err error) {
+	f, ino = &ckFiles{size: map[string]int64{}}, map[string]uint64{}
+	f.open = func(name string) (ckFileReader, error) {
+		x, err := r.Open(name)
+		return ckTreeFile{x}, err
+	}
+	err = r.Walk("", func(i FileTreeInfo) error {
+		if i.Type == 0 {
+			f.names = append(f.names, i.Path)
+			f.size[i.Path], ino[i.Path] = i.Size, i.Ino
+		}
+		return nil
+	})
+	slices.Sort(f.names)
+	return f, ino, err
+}
+
+// CheckpointSave stores a host directory as the next generation of a tree ("": a new one). like names generations
+// ("TREE" or "TREE@GEN") whose tensors may be referenced beside those of the tree's head. An incomplete group is refused
+// unless partial is set; so is one that changes while it is read. As in SyncDir, a file whose size and time are those in the
+// head is not read again unless checksum is set.
+func (s *Store) CheckpointSave(dir, tree string, expect uint64, like []string, partial, checksum bool) (res CheckpointResult, err error) {
+	host, err := ckHostFiles(dir)
+	if err != nil {
+		return res, err
+	}
+	l, err := ckScan(host)
+	if err != nil {
+		return res, err
+	}
+	if res.Status = l.status(); !res.Status.Complete && !partial {
+		return res, fmt.Errorf("%w: %s", errCheckpointIncomplete, strings.Join(l.problems, "; "))
+	}
+	var t *FileTree
+	if tree == "" {
+		t, err = s.fileTreeNew()
+	} else if t, err = s.FileTreeOpen(tree, expect); err == nil {
+		like = append([]string{volKeyOf(tree, t.Head().Gen)}, like...)
+	}
+	if err != nil {
+		return res, err
+	}
+	defer t.Close()
+	var bases []*ckBase
+	for _, name := range like {
+		id, gen, err := ckGeneration(name)
+		if err != nil {
+			return res, err
+		}
+		r, err := s.FileTreeOpenReader(id, gen)
+		if err != nil {
+			return res, fmt.Errorf("%s: %w", name, err)
+		}
+		defer r.Close() // after the commit: until then it keeps the referenced chunks
+		files, ino, err := ckTreeFiles(r)
+		if err != nil {
+			return res, err
+		}
+		have, err := ckScan(files)
+		if err != nil {
+			return res, err
+		}
+		for _, g := range ckGroups(have.parts) {
+			b := newCKBase(s, g)
+			b.ino = ino
+			b.read = func(fn func(v *ftView) error) error { defer s.beginRead()(); return fn(&r.st.view) }
+			bases = append(bases, b)
+		}
+	}
+	k := newCKSave(t, l, bases)
+	if res.Sync, err = t.syncDir(dir, "", FileTreeSyncOptions{Checksum: checksum}, k); err != nil {
+		return res, err
+	}
+	if len(res.Sync.Changing) > 0 {
+		return res, fmt.Errorf("checkpoint: files changed while they were read: %s", strings.Join(res.Sync.Changing, ", "))
+	}
+	res.Stats = k.stats
+	res.Root, err = t.Commit()
+	res.Commit = t.LastCommit()
+	return res, err
+}
+
+func volKeyOf(id string, gen uint64) string { return fmt.Sprintf("%s@%d", id, gen) }
+
+func ckGeneration(s string) (id string, gen uint64, err error) {
+	id, g, ok := strings.Cut(s, "@")
+	if ok {
+		if gen, err = strconv.ParseUint(g, 10, 64); err != nil {
+			err = fmt.Errorf("checkpoint: %q is not TREE@GENERATION", s)
+		}
+	}
+	return id, gen, err
+}
+
+// ---- reading tensors ----------------------------------------------------------
+
+// CheckpointReader reads one generation as a group.
+type CheckpointReader struct {
+	r      *FileTreeReader
+	l      *ckLayout
+	groups map[ckKey]map[string][]*ckPart
+}
+
+func (s *Store) CheckpointOpen(id string, gen uint64) (*CheckpointReader, error) {
+	r, err := s.FileTreeOpenReader(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	files, _, err := ckTreeFiles(r)
+	if err == nil {
+		var l *ckLayout
+		if l, err = ckScan(files); err == nil {
+			return &CheckpointReader{r, l, ckGroups(l.parts)}, nil
+		}
+	}
+	r.Close()
+	return nil, err
+}
+
+func (c *CheckpointReader) Close() error             { return c.r.Close() }
+func (c *CheckpointReader) Status() CheckpointStatus { return c.l.status() }
+
+// CheckpointTensor describes a tensor of a group, whole.
+type CheckpointTensor struct {
+	Name   string  `json:"name"`
+	Dir    string  `json:"dir,omitempty"`
+	Format string  `json:"format"`
+	DType  string  `json:"dtype"`
+	Shape  []int64 `json:"shape,omitempty"` // absent: the files do not say how the parts fit
+	Parts  int     `json:"parts"`
+	parts  []*ckPart
+	place  ckPlaced
+}
+
+// Tensors lists the tensors by directory and name.
+func (c *CheckpointReader) Tensors() (out []CheckpointTensor) {
+	for _, key := range slices.SortedFunc(maps.Keys(c.groups), func(a, b ckKey) int {
+		return cmp.Or(strings.Compare(a.dir, b.dir), cmp.Compare(a.kind, b.kind))
+	}) {
+		for _, name := range slices.Sorted(maps.Keys(c.groups[key])) {
+			p := c.groups[key][name]
+			t := CheckpointTensor{Name: name, Dir: strings.TrimSuffix(key.dir, "/"), Format: ckFormats[key.kind], DType: p[0].dtype, Parts: len(p), parts: p}
+			// The order of files is good enough for a guess that is checked, not for an answer.
+			if x := ckPlacements(p); len(x) == 1 && (len(p) == 1 || p[0].at != nil) {
+				t.place = x[0]
+				t.Shape = append([]int64{}, x[0].whole...)
+			}
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+// Write writes the box [from, to) of a tensor in row-major order (nil: all of it).
+func (c *CheckpointReader) Write(w io.Writer, t *CheckpointTensor, from, to []int64) error {
+	if t.Shape == nil {
+		return fmt.Errorf("checkpoint: %s: the files do not say how its %d parts fit together", t.Name, len(t.parts))
+	}
+	if from == nil {
+		from, to = make([]int64, len(t.Shape)), t.Shape
+	}
+	size := make([]int64, len(from))
+	for i := range size {
+		if size[i] = to[i] - from[i]; from[i] < 0 || size[i] < 0 || to[i] > t.Shape[i] {
+			return fmt.Errorf("checkpoint: %s has the shape %v", t.Name, t.Shape)
+		}
+	}
+	elem := t.parts[0].elem
+	if ckBytes(size, elem) == 0 {
+		return nil
+	}
+	at, sizes, parts := [][]int64{from}, [][]int64{size}, []*ckPart{nil}
+	for i, p := range t.parts {
+		at, sizes, parts = append(at, t.place.at[i]), append(sizes, p.shape), append(parts, p)
+	}
+	grid, ok := ckGrid(t.Shape, elem, at, sizes, parts)
+	if !ok {
+		return fmt.Errorf("checkpoint: %s: reading this box of parts cut along three axes is not supported", t.Name)
+	}
+	segs, missing := ckSegments(grid[0], 0, grid[1:])
+	if missing > 0 {
+		return fmt.Errorf("%w: %s: %d bytes of it are in no file", errCheckpointIncomplete, t.Name, missing)
+	}
+	var buf, in []byte
+	for _, g := range segs {
+		for _, g := range g.split(4<<20, 1<<20) {
+			p := g.period()
+			buf = slices.Grow(buf[:0], int(g.bytes()))[:g.bytes()]
+			o := int64(0)
+			for _, l := range g.lanes {
+				f, err := c.r.Open(l.part.file)
+				if err != nil {
+					return err
+				}
+				n := (g.rows-1)*l.stride + l.run
+				to := buf
+				if g.rows*l.run != g.bytes() || g.rows > 1 {
+					in = slices.Grow(in[:0], int(n))[:n]
+					to = in
+				}
+				if _, err := io.ReadFull(io.NewSectionReader(f, l.pos, n), to); err != nil {
+					return fmt.Errorf("checkpoint: %s: %w", t.Name, err)
+				}
+				if &to[0] != &buf[0] {
+					for r := range g.rows {
+						copy(buf[r*p+o:][:l.run], in[r*l.stride:])
+					}
+				}
+				o += l.run
+			}
+			if _, err := w.Write(buf); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// Extract writes the tensors that match as one Safetensors file: whole tensors, whatever files they were in.
+func (c *CheckpointReader) Extract(w io.Writer, match func(t *CheckpointTensor) bool) (n int, err error) {
+	var want []CheckpointTensor
+	for _, t := range c.Tensors() {
+		if match(&t) {
+			if t.Shape == nil {
+				return 0, fmt.Errorf("checkpoint: %s: the files do not say how its %d parts fit together", t.Name, t.Parts)
+			}
+			if len(want) > 0 && slices.ContainsFunc(want, func(o CheckpointTensor) bool { return o.Name == t.Name }) {
+				return 0, fmt.Errorf("checkpoint: %s is there in several directories or formats: choose with -match DIR/NAME or -format", t.Name)
+			}
+			want = append(want, t)
+		}
+	}
+	slices.SortStableFunc(want, func(a, b CheckpointTensor) int { return cmp.Compare(b.parts[0].elem, a.parts[0].elem) }) // aligned
+	var h bytes.Buffer
+	at := int64(0)
+	for _, t := range want {
+		name, err := json.Marshal(t.Name)
+		if err != nil {
+			return 0, err
+		}
+		shape, _ := json.Marshal(t.Shape)
+		k := ckBytes(t.Shape, t.parts[0].elem)
+		fmt.Fprintf(&h, ",%s:{\"dtype\":%q,\"shape\":%s,\"data_offsets\":[%d,%d]}", name, t.DType, shape, at, at+k)
+		at += k
+	}
+	head := []byte("{")
+	if h.Len() > 0 {
+		head = append(head, h.Bytes()[1:]...)
+	}
+	for head = append(head, '}'); len(head)%8 != 0; {
+		head = append(head, ' ')
+	}
+	if _, err := w.Write(append(binary.LittleEndian.AppendUint64(nil, uint64(len(head))), head...)); err != nil {
+		return 0, err
+	}
+	for i := range want {
+		if err := c.Write(w, &want[i], nil, nil); err != nil {
+			return i, err
+		}
+	}
+	return len(want), nil
+}
+
+// ---- CLI ----------------------------------------------------------------------
+
+const checkpointUsage = `usage: zeros3 checkpoint COMMAND [flags] [ARGUMENTS]
+Model checkpoints of many files as one generation of a file tree, on an offline store (-store DIR). Files are kept
+exactly; tensors that an earlier checkpoint holds in other files or split over other ranks are stored as references.
+  save DIR [TREE]              the directory as a new tree, or as the next generation of TREE; tensors are looked for in
+                               TREE's head and in the trees named by -like TREE[@GEN]; refused if files are missing or
+                               cut off, unless -partial; -expect GEN refuses another head; -checksum also reads files
+                               whose size and time are those in the head
+  status TREE                  formats, tensors, and what is missing
+  tensors TREE                 one JSON object per line
+  cat [-slice 0:10,:,5] TREE NAME       a tensor's bytes in row-major order, from any layout
+  extract -out FILE [-match REGEXP] TREE    tensors, whole, as one new Safetensors file
+  restore -out NEWDIR TREE     the files as they were; an incomplete group needs -partial
+-gen N reads an older generation; -format chooses among several formats of one state. List, delete and retain generations, and move them, with 'zeros3 tree'.
+Understood: Safetensors with its index, PyTorch distributed checkpoints (.metadata), torch.save zip files. Pickles are
+read as data, nothing in them runs. Other files are stored as they are.`
+
+// ckSlice reads "0:10,:,5" for a shape.
+func ckSlice(s string, shape []int64) (from, to []int64, err error) {
+	from, to = make([]int64, len(shape)), slices.Clone(shape)
+	if s == "" {
+		return from, to, nil
+	}
+	f := strings.Split(s, ",")
+	if len(f) > len(shape) {
+		return nil, nil, fmt.Errorf("checkpoint: slice %q has more axes than the shape %v", s, shape)
+	}
+	for i, x := range f {
+		a, b, ok := strings.Cut(strings.TrimSpace(x), ":")
+		if a != "" {
+			from[i], err = strconv.ParseInt(a, 10, 64)
+		}
+		if b != "" && err == nil {
+			to[i], err = strconv.ParseInt(b, 10, 64)
+		}
+		if !ok {
+			to[i] = from[i] + 1
+		}
+		if err != nil || !ok && a == "" || from[i] < 0 || from[i] > to[i] || to[i] > shape[i] {
+			return nil, nil, fmt.Errorf("checkpoint: slice %q does not fit the shape %v", s, shape)
+		}
+	}
+	return from, to, nil
+}
+
+func runCheckpoint(args []string) {
+	fail := func(err error) {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: checkpoint: %s\n", strings.TrimPrefix(err.Error(), "checkpoint: "))
+			os.Exit(1)
+		}
+	}
+	most := map[string][2]int{"save": {1, 2}, "status": {1, 1}, "tensors": {1, 1}, "cat": {2, 2}, "extract": {1, 1}, "restore": {1, 1}}
+	usage := func() { fmt.Fprintln(os.Stderr, checkpointUsage); os.Exit(2) }
+	if len(args) == 0 || most[args[0]] == [2]int{} {
+		usage()
+	}
+	cmd := args[0]
+	f := flag.NewFlagSet("checkpoint "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), checkpointUsage) }
+	dir := f.String("store", "./zeros3-data", "path to an offline store")
+	gen := f.Uint64("gen", 0, "generation (0: the head)")
+	expect := f.Uint64("expect", 0, "save: refuse unless the head is this generation")
+	partial := f.Bool("partial", false, "save, restore: accept an incomplete group")
+	checksum := f.Bool("checksum", false, "save: read files whose size and time are unchanged too")
+	owners := f.Bool("owners", false, "restore: set owners (needs the privilege)")
+	out := f.String("out", "", "new output file or directory")
+	match := f.String("match", "", "extract: names (DIR/NAME), a regular expression")
+	format := f.String("format", "", "cat, extract: only tensors of this format, as 'tensors' prints it")
+	slice := f.String("slice", "", "cat: ranges per axis, as 0:10,:,5")
+	var like []string
+	f.Func("like", "save: TREE[@GEN] whose tensors may be referenced (repeatable)", func(v string) error { like = append(like, v); return nil })
+	f.Parse(args[1:])
+	if f.NArg() < most[cmd][0] || f.NArg() > most[cmd][1] {
+		usage()
+	}
+	if _, err := os.Stat(filepath.Join(*dir, "FORMAT.json")); err != nil && !(cmd == "save" && os.IsNotExist(err)) {
+		fail(err)
+	}
+	lock, err := acquireStoreLock(*dir, cmd == "save")
+	fail(err)
+	defer lock.release()
+	open := OpenStoreShared
+	if cmd == "save" {
+		open = OpenStore
+	}
+	s, err := open(*dir)
+	fail(err)
+	err = s.checkpointCommand(cmd, f.Args(), *gen, *expect, *partial, *checksum, *owners, *out, *match, *slice, *format, like, os.Stdout)
+	if cerr := s.Close(); err == nil {
+		err = cerr
+	}
+	fail(err)
+}
+
+func (s *Store) checkpointCommand(cmd string, args []string, gen, expect uint64, partial, checksum, owners bool, out, match, slice, format string, like []string, w io.Writer) error {
+	show := func(v any) error {
+		enc := json.NewEncoder(w)
+		enc.SetIndent("", "  ")
+		return enc.Encode(v)
+	}
+	if cmd == "save" {
+		tree := ""
+		if len(args) > 1 {
+			tree = args[1]
+		}
+		res, err := s.CheckpointSave(args[0], tree, expect, like, partial, checksum)
+		if err != nil {
+			return err
+		}
+		return show(res)
+	}
+	c, err := s.CheckpointOpen(args[0], gen)
+	if err != nil {
+		return err
+	}
+	defer c.Close()
+	switch cmd {
+	case "status":
+		return show(map[string]any{"root": c.r.root, "status": c.Status()})
+	case "tensors":
+		enc := json.NewEncoder(w)
+		for _, t := range c.Tensors() {
+			if err := enc.Encode(t); err != nil {
+				return err
+			}
+		}
+		return nil
+	case "cat":
+		var found []CheckpointTensor
+		for _, t := range c.Tensors() {
+			if (t.Name == args[1] || t.Dir != "" && t.Dir+"/"+t.Name == args[1]) && (format == "" || t.Format == format) {
+				found = append(found, t)
+			}
+		}
+		if len(found) != 1 {
+			return fmt.Errorf("checkpoint: %d tensors are named %q (DIR/NAME and -format choose one)", len(found), args[1])
+		}
+		from, to, err := ckSlice(slice, found[0].Shape)
+		if err != nil {
+			return err
+		}
+		return c.Write(w, &found[0], from, to)
+	case "extract":
+		re, err := regexp.Compile(match)
+		if err != nil {
+			return err
+		}
+		if out == "" {
+			return errors.New("checkpoint: extract needs -out")
+		}
+		n := 0
+		if _, err := writeBundleAtomic(out, ".zs3ck-*.tmp", func(w io.Writer) (_ BundleStats, err error) {
+			n, err = c.Extract(w, func(t *CheckpointTensor) bool {
+				return re.MatchString(path.Join(t.Dir, t.Name)) && (format == "" || t.Format == format)
+			})
+			return BundleStats{}, err
+		}); err != nil {
+			return err
+		}
+		return show(map[string]any{"tensors": n, "file": out})
+	case "restore":
+		if out == "" {
+			return errors.New("checkpoint: restore needs -out")
+		}
+		if st := c.Status(); !st.Complete && !partial {
+			return fmt.Errorf("%w: %s", errCheckpointIncomplete, strings.Join(st.Problems, "; "))
+		}
+		res, err := c.r.Export("", out, owners)
+		if err != nil {
+			return err
+		}
+		return show(res)
+	}
+	return fmt.Errorf("checkpoint: unknown command %q", cmd)
 }
 
 // =============================================================================
@@ -195479,6 +198103,8 @@ func main() {
 		runTree(args)
 	case "mount":
 		runMount(args)
+	case "checkpoint":
+		runCheckpoint(args)
 	case "volume":
 		runVolume(args)
 	case "nbd":
@@ -195500,7 +198126,7 @@ func main() {
 	case "transfer":
 		runTransfer(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, transfer, or nbd)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, transfer, nbd, mount, or checkpoint)\n", cmd)
 		os.Exit(2)
 	}
 }

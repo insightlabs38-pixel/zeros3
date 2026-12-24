@@ -1,0 +1,25 @@
+Host: 4 vCPU, 15 GiB, ext4, Go 1.27.5, Python 3.13, PyTorch 2.16 CPU, 2026-12-24 UTC. Engine zeros3.go df17432d32be9090d9fe46f87fecf0affc89f3a1, zeros3_df162_test.go c1677a9729453b7b1fcdff4fddaf0223d9bf75a3.
+1. Own tests and those of what the change touches (file trees, bundles in place, online export, archives, metadata generations with trees), four processes at once:
+   own-normal exit 0  11 pass 0 fail 0 skip  6.250 s
+   own-retire exit 0  11 pass 0 fail 0 skip  6.181 s
+   near-normal exit 0  38 pass 0 fail 0 skip  59.68 s
+   near-retire exit 0  38 pass 0 fail 0 skip  65.33 s
+   near = ^(TestDF150.*|TestDF151(Trees|BundlesInPlace|BundleRefusals|GroupLifecycle|OnlineExport|SparseTar|ExportNames|CLI)|TestDF158(Archive|Bases|FromBundles|Damage|Rows|ImportConflicts)|TestDF159Group(sCoverMetadata|Recovery)|TestDF45ProducerIdentity|FuzzDF150Decoders|FuzzDF158Archive|FuzzDF162Declarations)$
+   Own, normal, seconds:
+     TestDF162Topologies (1.62s)
+     TestDF162Authentic (0.10s)
+     TestDF162WovenEdits (0.42s)
+     TestDF162WeavePattern (0.28s)
+     TestDF162FalseClaims (0.50s)
+     TestDF162Incomplete (0.31s)
+     TestDF162Crash (0.83s)
+     TestDF162Fences (1.26s)
+     TestDF162Maintained (0.83s)
+     TestDF162Damage (0.09s)
+     TestDF162PickleBomb (0.01s)
+   With DF162_OLD_ENGINE set to the pin's binary: it refuses a store with woven extents by the feature's name.
+2. go test -race, Topologies, WovenEdits, Crash, Fences, Maintained: pass, no race
+3. FuzzDF162Declarations: 45 s after its one finding (a zip directory that places an entry outside the file) was fixed; the input is in testdata/fuzz. Fuzzed on an engine without exportWoven.
+4. TestDF45ProducerIdentity: rgProducerSource regenerated, no producer sum changed. Source map: every entry at its line. go vet, gofmt clean.
+5. Protection domains, by hand: exact, rebuilt from two of three domains after the store was lost (woven layout, its source generation deleted)
+Not run, by assignment: scripts/validate.sh fast and authority, or any blanket suite.

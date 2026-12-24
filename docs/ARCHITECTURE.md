@@ -734,6 +734,25 @@ no other writer, so the kernel may cache names, attributes and pages without
 asking again. A short read of a pinned file also gives the kernel the rest of
 the chunks it had to prove. `fsync` is a commit of the tree.
 
+### Woven extents and checkpoint groups
+
+An extent of a tree can also be **woven** (section 16zc, DF162): strided runs of
+stored chunks. Its row lists source ranges, which joined are S, and lanes of
+(run, stride, start); row i of the pattern is, for each lane in turn, `run` bytes
+of S from `start + i * stride`. One lane takes a rank's columns out of a whole
+matrix, a lane per rank puts them together again. The row names chunks, never
+another file or generation, so roots, bundles, archives, gc and repair treat it as
+an extent with several chunks. The first one adds the store feature
+`treeweave` and gives the tree roots of version 2; trees without one are written
+as before. In an archive it is a `"w"` row and the archive feature `woven`.
+
+Only `zeros3 checkpoint save` makes woven extents. It stores a directory of model files
+as one generation, exactly. What the files declare (Safetensors headers and
+indexes, `.metadata` of PyTorch distributed checkpoints, the pickles in
+torch.save files, all read as data) tells whether the group is complete and where equal
+bytes might already be. Each candidate is read back and compared with the file
+before it becomes a reference, so a wrong declaration costs time and never a byte.
+
 ## Portable bundles
 
 Portable bundles contain logical storage state, never physical pack/tier state.

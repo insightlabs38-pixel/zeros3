@@ -1,0 +1,35 @@
+Second held-out set, engine df17432d32be9090d9fe46f87fecf0affc89f3a1 (final) against the pin.
+# qwen10 hf1,mp6: 5 rounds, medians; every generation of round 1 and the last of each round exact; verify -deep clean
+                                         pin      cand      pin2
+1 hf1               new_MB           149.365   149.365   149.365
+1 hf1               save_s             0.671     0.741     0.752
+1 hf1               save_cpu           1.078     1.186     1.221
+1 hf1               save_rss         188.723   189.824   188.988
+2 mp6               new_MB            66.949     0.389    66.949
+2 mp6               save_s             0.522     0.452     0.605
+2 mp6               save_cpu           0.905     0.599     0.931
+2 mp6               save_rss         134.316   137.461   136.613
+2 mp6               transfer_MB       52.681     0.311    52.681
+restore mp6         cold_s             0.188     0.229     0.184
+restore mp6         cold_cpu           0.285     0.338     0.297
+restore mp6         cold_rss          58.715    95.445    58.141
+restore mp6         warm_s             0.149     0.178     0.142
+restore mp6         warm_cpu           0.268     0.320     0.274
+restore mp6         warm_rss          62.793    90.801    59.164
+# qwen10 hf1,dcp6: 5 rounds, medians; every generation of round 1 and the last of each round exact; verify -deep clean
+                                         pin      cand      pin2
+1 hf1               new_MB           149.365   149.365   149.365
+1 hf1               save_s             0.756     0.799     0.782
+1 hf1               save_cpu           1.235     1.252     1.235
+1 hf1               save_rss         188.984   189.359   189.016
+2 dcp6              new_MB            67.002     0.811    67.002
+2 dcp6              save_s             0.610     0.490     0.545
+2 dcp6              save_cpu           1.020     0.644     0.948
+2 dcp6              save_rss         147.652   139.859   137.039
+2 dcp6              transfer_MB       52.898     0.274    52.898
+restore dcp6        cold_s             0.203     0.233     0.202
+restore dcp6        cold_cpu           0.315     0.350     0.316
+restore dcp6        cold_rss          59.805   101.758    61.238
+restore dcp6        warm_s             0.160     0.185     0.158
+restore dcp6        warm_cpu           0.284     0.331     0.294
+restore dcp6        warm_rss          61.098    96.340    59.625

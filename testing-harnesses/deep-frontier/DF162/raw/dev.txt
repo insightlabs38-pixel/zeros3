@@ -1,0 +1,71 @@
+# run a,b,c: 3 rounds, medians; every generation of round 1 and the last of each round exact; verify -deep clean
+                                         pin      cand      pin2
+1 a                 new_MB           169.566   164.049   169.566
+1 a                 save_s             1.125     1.064     1.132
+1 a                 save_cpu           1.830     1.744     1.767
+1 a                 save_rss         184.773   155.027   171.965
+2 b                 new_MB           174.072   168.415   174.072
+2 b                 save_s             1.028     1.225     1.223
+2 b                 save_cpu           1.603     1.717     1.922
+2 b                 save_rss         162.180   228.410   157.910
+2 b                 transfer_MB      112.378   107.338   112.378
+3 c                 new_MB            31.781     1.671    31.781
+3 c                 save_s             0.951     0.319     0.891
+3 c                 save_cpu           1.625     0.676     1.508
+3 c                 save_rss         179.766   138.453   175.934
+3 c                 transfer_MB       12.897     0.294    12.897
+restore c           cold_s             0.319     0.405     0.339
+restore c           cold_cpu           0.489     0.549     0.552
+restore c           cold_rss          98.180   110.066    93.195
+restore c           warm_s             0.254     0.356     0.286
+restore c           warm_cpu           0.426     0.515     0.520
+restore c           warm_rss          88.984   108.180    80.551
+# ssm hf1,mp4,dcp4,hf5: 3 rounds, medians; every generation of round 1 and the last of each round exact; verify -deep clean
+                                         pin      cand      pin2
+1 hf1               new_MB           141.877   141.877   141.877
+1 hf1               save_s             0.648     0.768     0.760
+1 hf1               save_cpu           0.992     1.111     1.172
+1 hf1               save_rss         179.105   178.078   177.715
+2 mp4               new_MB            48.316     0.229    48.316
+2 mp4               save_s             0.661     0.449     0.676
+2 mp4               save_cpu           1.063     0.553     1.009
+2 mp4               save_rss         169.664   122.133   168.879
+2 mp4               transfer_MB       37.865     0.195    37.865
+3 dcp4              new_MB            25.924     0.868    25.924
+3 dcp4              save_s             0.597     0.503     0.608
+3 dcp4              save_cpu           0.970     0.618     0.938
+3 dcp4              save_rss         168.758   121.277   167.906
+3 dcp4              transfer_MB       20.825     0.217    20.825
+4 hf5               new_MB             6.844     0.160     6.844
+4 hf5               save_s             0.586     0.234     0.542
+4 hf5               save_cpu           1.005     0.450     0.936
+4 hf5               save_rss         145.348   103.078   145.512
+4 hf5               transfer_MB       37.649     0.128    37.649
+restore hf5         cold_s             0.261     0.251     0.229
+restore hf5         cold_cpu           0.376     0.325     0.318
+restore hf5         cold_rss          63.875    66.559    63.984
+restore hf5         warm_s             0.190     0.184     0.247
+restore hf5         warm_cpu           0.308     0.299     0.284
+restore hf5         warm_rss          59.430    57.902    62.121
+# ft a,b,c: 2 rounds, medians; every generation of round 1 and the last of each round exact; verify -deep clean
+                                         pin      cand      pin2
+1 a                 new_MB           111.178   111.178   111.178
+1 a                 save_s             0.642     0.605     0.555
+1 a                 save_cpu           0.990     0.948     0.893
+1 a                 save_rss         158.188   160.604   159.484
+2 b                 new_MB            10.134     0.819    10.134
+2 b                 save_s             0.455     0.240     0.348
+2 b                 save_cpu           0.732     0.402     0.579
+2 b                 save_rss         123.422    76.760   123.607
+2 b                 transfer_MB        8.074     0.175     8.074
+3 c                 new_MB            85.934    82.637    85.934
+3 c                 save_s             0.545     0.541     0.453
+3 c                 save_cpu           0.822     0.899     0.763
+3 c                 save_rss         154.119   177.619   155.123
+3 c                 transfer_MB       82.323    80.149    82.323
+restore c           cold_s             0.165     0.171     0.155
+restore c           cold_cpu           0.255     0.258     0.231
+restore c           cold_rss          38.193    49.693    38.803
+restore c           warm_s             0.134     0.121     0.122
+restore c           warm_cpu           0.228     0.223     0.233
+restore c           warm_rss          38.574    49.014    39.520

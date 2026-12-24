@@ -1355,30 +1355,6 @@ zeros3 tree retain -store ./data -keep 30 TREE           # then gc and repack as
   tree use `transfer` between running servers, or `tree bundle-export` (with `-base GEN`) and `tree bundle-import`,
   which follow the rules of volume bundles.
 
-## Composing objects and moving generations online
-
-`zeros3 compose` makes one object out of parts of what a running server holds, without downloading them:
-
-```sh
-zeros3 compose s3://logs/a s3://logs/b s3://logs/day                 # parts of any size, joined
-zeros3 compose 's3://b/big#0+1048576' s3://b/patch 's3://b/big#1048576-' s3://b/big2   # an insertion
-zeros3 compose volume:UUID@3 s3://images/disk.raw
-zeros3 compose -tar tree:UUID@2/src s3://releases/src.tar            # or snapshot:ID/PREFIX
-zeros3 compose -recipe request.json s3://b/shard.tar                 # literal bytes, conditions: ZEROS3_PROTOCOL.md
-```
-
-The result is an ordinary object with its own history, and depends on none of its sources. It goes into S3 names only:
-volumes and trees are not written this way. What it stores is what is new to the store in content-defined chunks. Parts
-of large objects and tree files are shared; small objects inside a tar and volumes (which keep 4 KiB blocks) are
-mostly stored again until maintenance packs them together.
-
-`zeros3 transfer -from URL -to URL {-volume UUID | -tree UUID}` copies a generation between two running servers. The
-destination says which chunks it lacks, so content that it has from an older generation, a fork or an object is
-not sent. Use it for a destination that is online or already has related data. To a server that has nothing of it, a
-bundle or an archive is a half to two thirds smaller, because transfers send chunks as they are; `-wire-link-mbit`
-compresses them towards the destination. The rules are those of bundles: the destination's head
-must be a generation the source still has, or `-as-new` makes a new volume or tree.
-
 ## Mounting trees and snapshots
 
 On Linux (4.20 or later, with FUSE) a file tree or a snapshot can be used as
@@ -1425,6 +1401,65 @@ umount /mnt/t                                            # the command then ends
   needs `user_allow_other` in `/etc/fuse.conf`.
 - Creating many small files takes about 0.3 ms each, and an `fsync` about 1 ms
   more than on ext4. Load large directories with `tree import` or `tree sync`.
+
+## Model checkpoints
+
+`zeros3 checkpoint` keeps a checkpoint of many files as one generation of a file tree
+and stores it as references where an earlier one has the same tensors, even if the
+files, their order or the number of ranks differ.
+
+```sh
+zeros3 checkpoint save -store ./data ./ckpt/step-1000            # prints the tree's ID
+zeros3 checkpoint save -store ./data ./ckpt/step-2000 TREE       # the next generation, looked up in the head
+zeros3 checkpoint save -store ./data -like TREE@2 ./export-hf    # another tree that shares its tensors
+zeros3 checkpoint status -store ./data TREE                      # formats, tensors, what is missing
+zeros3 checkpoint tensors -store ./data TREE
+zeros3 checkpoint cat -store ./data -slice 0:10,: TREE model.embed_tokens.weight > rows.bin
+zeros3 checkpoint extract -store ./data -match '^model\.' -out model.safetensors TREE
+zeros3 checkpoint restore -store ./data -gen 1 -out ./step-1000 TREE
+```
+
+- **Files are kept exactly**, including headers, padding and files it does not
+  understand; `restore` gives them back byte for byte. `cat` and `extract` are derived:
+  they put a tensor together from its parts, whatever layout it was saved in.
+- **All or nothing.** The generation appears when every file is stored. A group that lacks a file
+  its index, `.metadata` or numbered names call for, or has a file cut short, is refused;
+  `-partial` stores it, and `status` and `restore` go on saying so. A directory that
+  changes while it is read is refused too. Not noticed: a missing rank when
+  no file tells how many there are (one Safetensors file per rank without an index).
+- **What is found again:** tensors equal in value and type, whole or split along any one axis, or two on a mesh.
+  Values that changed are stored as in any tree, so
+  consecutive training steps usually share nothing. Transposed, fused or converted tensors do not match.
+- Understood: Safetensors, PyTorch distributed checkpoints, zip files of `torch.save`.
+  Nothing in a pickle is executed. Loading a restored file with a program that does is at your own risk, as ever.
+- Save a directory with several copies of one state (a distributed checkpoint and an exported model) as
+  one group: the later copy refers to the earlier one.
+- Generations are listed, deleted, bundled and archived with `zeros3 tree` and `zeros3 archive`. A
+  `tree bundle-export -base GEN` of a new layout holds little more than its headers.
+
+## Composing objects and moving generations online
+
+`zeros3 compose` makes one object out of parts of what a running server holds, without downloading them:
+
+```sh
+zeros3 compose s3://logs/a s3://logs/b s3://logs/day                 # parts of any size, joined
+zeros3 compose 's3://b/big#0+1048576' s3://b/patch 's3://b/big#1048576-' s3://b/big2   # an insertion
+zeros3 compose volume:UUID@3 s3://images/disk.raw
+zeros3 compose -tar tree:UUID@2/src s3://releases/src.tar            # or snapshot:ID/PREFIX
+zeros3 compose -recipe request.json s3://b/shard.tar                 # literal bytes, conditions: ZEROS3_PROTOCOL.md
+```
+
+The result is an ordinary object with its own history, and depends on none of its sources. It goes into S3 names only:
+volumes and trees are not written this way. What it stores is what is new to the store in content-defined chunks. Parts
+of large objects and tree files are shared; small objects inside a tar and volumes (which keep 4 KiB blocks) are
+mostly stored again until maintenance packs them together.
+
+`zeros3 transfer -from URL -to URL {-volume UUID | -tree UUID}` copies a generation between two running servers. The
+destination says which chunks it lacks, so content that it has from an older generation, a fork or an object is
+not sent. Use it for a destination that is online or already has related data. To a server that has nothing of it, a
+bundle or an archive is a half to two thirds smaller, because transfers send chunks as they are; `-wire-link-mbit`
+compresses them towards the destination. The rules are those of bundles: the destination's head
+must be a generation the source still has, or `-as-new` makes a new volume or tree.
 
 ## Snapshots and multipart roots
 
