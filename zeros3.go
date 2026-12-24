@@ -172,9 +172,9 @@ import (
 //   178781    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
 //   183459    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
 //   185831    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   187245    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   191992    CLI dispatch, HTTP server/startup, and main
-//   212684    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   187254    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   192001    CLI dispatch, HTTP server/startup, and main
+//   212693    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -186081,6 +186081,19 @@ func (n *nbdServer) attach(t nbdTarget) (*nbdExport, error) {
 	}
 }
 
+// info is the backend's, except that a writer in use here is asked itself.
+func (n *nbdServer) info(t nbdTarget) (in VolumeDeviceInfo, err error) {
+	n.mu.Lock()
+	x := n.exports[t.name()]
+	n.mu.Unlock()
+	if x != nil && t.write {
+		if <-x.ready; x.err == nil {
+			return VolumeDeviceInfo{Volume: t.vol, Generation: x.gen, Size: x.size, Block: x.block}, nil
+		}
+	}
+	return n.back.info(t.vol, t.gen, t.write)
+}
+
 func (n *nbdServer) detach(x *nbdExport) {
 	n.mu.Lock()
 	if x.refs--; x.refs > 0 {
@@ -186098,17 +186111,17 @@ func (n *nbdServer) detach(x *nbdExport) {
 	close(x.gone)
 }
 
-// serve accepts clients until shutdown.
-func (n *nbdServer) serve(l net.Listener) error {
+// serve accepts clients until l is closed.
+func (n *nbdServer) serve(l net.Listener) {
 	for {
 		nc, err := l.Accept()
 		if err != nil {
-			n.mu.Lock()
-			defer n.mu.Unlock()
-			if n.down {
-				return nil
+			if errors.Is(err, net.ErrClosed) {
+				return
 			}
-			return err
+			log.Printf("zeros3: nbd: %v", err) // out of descriptors, for one: that passes
+			time.Sleep(100 * time.Millisecond)
+			continue
 		}
 		c := n.conn(nc)
 		n.mu.Lock()
@@ -186414,7 +186427,7 @@ func (c *nbdConn) infoOrGo(opt uint32, data []byte) {
 			in, t = VolumeDeviceInfo{Generation: x.gen, Size: x.size, Block: x.block}, x.nbdTarget
 		}
 	default:
-		if in, err = c.srv.back.info(t.vol, t.gen, t.write); !t.write {
+		if in, err = c.srv.info(t); !t.write {
 			t.gen = in.Generation
 		}
 	}
@@ -186469,7 +186482,7 @@ func (c *nbdConn) metaContext(opt uint32, data []byte) {
 	}
 	t, err := c.srv.target(name)
 	if err == nil {
-		_, err = c.srv.back.info(t.vol, t.gen, t.write)
+		_, err = c.srv.info(t)
 	}
 	if err != nil {
 		c.refuse(opt, err)
@@ -187154,7 +187167,7 @@ func nbdListen(path string) (net.Listener, error) {
 	tmp := filepath.Join(dir, "s")
 	l, err := net.Listen("unix", tmp)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("nbd: %w (a socket's path can have about 90 bytes)", err)
 	}
 	l.(*net.UnixListener).SetUnlinkOnClose(false)
 	if err = cmp.Or(os.Chmod(tmp, 0o600), os.Rename(tmp, path)); err != nil {
@@ -187188,11 +187201,7 @@ func (n *nbdServer) start(path string) (stop func(ctx context.Context), err erro
 	if err != nil {
 		return nil, err
 	}
-	go func() {
-		if err := n.serve(l); err != nil {
-			log.Printf("zeros3: nbd: %v", err)
-		}
-	}()
+	go n.serve(l)
 	log.Printf("zeros3: nbd: listening on %s (writable=%v)", path, n.write)
 	return func(ctx context.Context) {
 		n.mu.Lock()

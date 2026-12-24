@@ -680,6 +680,11 @@ func TestDF160Sharing(t *testing.T) {
 	}
 	l.refused("VolumeBusy", "POST", "open", "", map[string]any{"volume": vol, "mode": "write"})
 	l.refused("VolumeBusy", "DELETE", "delete", "volume="+vol, nil)
+	if k := df160Dial(t, sock); true { // INFO while the volume is in use
+		if k.export(k.want(1, 6, df160Go(vol))); k.size != 1<<20 {
+			t.Fatalf("INFO: %d bytes", k.size)
+		}
+	}
 	if g := gens(); len(g) != 1 {
 		t.Fatalf("generations %v before anything was published", g)
 	}
@@ -1011,6 +1016,7 @@ func FuzzDF160Connection(f *testing.F) {
 	in := slices.Concat(hello, opt(8, nil), opt(10, df160Meta(vol, "base:allocation")), opt(6, df160Go(vol, 1, 3)), opt(7, df160Go(vol, 3)))
 	f.Add(slices.Concat(in, req(1, 1, 5, 4, "data"), req(0, 0, 0, 9000, ""), req(8, 7, 0, 65536, ""), req(0, 4, 0, 8192, ""), req(2, 6, 1, 9000, ""), req(0, 3, 0, 0, ""), req(0, 2, 0, 0, "")))
 	f.Add(slices.Concat(hello, opt(3, nil), opt(1, []byte(vol)), req(0, 0, 65530, 6, ""), req(0, 1, 65530, 7, "too far"), req(9, 9, 1<<63, 1<<31, "")))
+	f.Add(slices.Concat(in, req(0, 1, 0, 9000, "the client dies here")))
 	f.Add(slices.Concat(hello, opt(2, nil)))
 	f.Fuzz(func(t *testing.T, in []byte) {
 		dev := &df160Mem{data: make([]byte, 65536)}
