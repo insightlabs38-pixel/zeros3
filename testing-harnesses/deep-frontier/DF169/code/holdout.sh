@@ -1,7 +1,9 @@
 #!/bin/bash
 # holdout.sh <set> <round> <out>: the plan of HOLDOUT.md on one set, arms interleaved phase by phase.
+# One run at a time: it takes a lock.
 # LAB holds pin.test and new.test (the lab test built in each tree); CORP the unpacked sets, <set>/a and <set>/b.
 LAB=${LAB:-/home/user/lab}; CORP=${CORP:-/home/user/corp}; S=$1; R=$2; OUT=$3
+exec 9> $LAB/lock; flock -n 9 || { echo "another run holds $LAB/lock"; exit 1; }
 arms=(pin aa new); for ((i = 0; i < R % 3; i++)); do arms=("${arms[@]:1}" "${arms[0]}"); done
 export LAB_A=$CORP/$S/a LAB_B=$CORP/$S/b LAB_SEED=$R; [ $S = scale ] && export LAB_SYNTH=${LAB_SYNTH:-1500000}
 phase() { # name, env...

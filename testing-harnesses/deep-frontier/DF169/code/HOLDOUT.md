@@ -27,3 +27,8 @@ Set 1 showed new above the pin in ingest CPU (`git` 1.08) and in peak memory of 
 pack's mapped index by binary search. Changed since: one sequential read of the index per pack, and scans read files instead of mappings.
 `linux2`: release tarballs 6.6 then 6.7, files up to 16 KiB, three rounds. `scale` again, two rounds, put and re-put (same generator, so a confirmation only).
 Expected: ingest CPU at most 1.03 and peak memory at most 1.05 of the pin; the other expectations as above. The open is timed six times a round.
+
+## Final engine (written after set 2)
+
+Set 2 left ingest CPU on `scale` at 1.10: spills rescanned levels of the open segment. After that change `git`, `linux2` and `scale` were run once more (raw/final.txt): data already seen, so a
+confirmation of the final engine, not a holdout. A first attempt was thrown away without a look at its numbers: two copies of the runner had overlapped. The runner takes a lock now.
