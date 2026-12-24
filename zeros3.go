@@ -63133,6 +63133,16 @@ func (r *maintRunner) optimizeDue(ctx context.Context) bool {
 		q.block(or.Blocked)
 	}
 	q.finish(scopes, whole, out, took, rep)
+	if out == optConverged && or.Applied+or.Retired > 0 {
+		// DF171: the pass that follows packs what was published, which prices it anew: a family is settled once a slice leaves it as it is.
+		seen := map[optScope]bool{}
+		for _, ch := range or.Changes {
+			if ch.scope != nil && !seen[*ch.scope] {
+				seen[*ch.scope] = true
+				q.noteScope(*ch.scope, 0)
+			}
+		}
+	}
 	line, _ := json.Marshal(rep)
 	log.Printf("zeros3: optimize slice: %s", line)
 	if rep.Pass && ctx.Err() == nil {
@@ -131674,6 +131684,7 @@ type AuthPolicy struct {
 	FrameAltProgram int64 `json:"frame_alt_program,omitempty"`
 	noResidual      bool  // DF25 ablation: exact copies only (residual copies are otherwise tried in every frame)
 	noJoint         bool  // ablation: no joint blocks (DF138)
+	noFamilyMemo    bool  // ablation: blocks are offered to settled families too (DF171)
 	noStack         bool  // ablation: no edit stacks (DF154)
 	noLZRCFrames    bool  // ablation: delta frames are published as planned, in DEFLATE (no DF29 or DF135 recoding)
 	noStaticFrames  bool  // ablation: no static frames; DF29 recoding as before DF135
@@ -138910,6 +138921,7 @@ type rgGraph struct {
 	joint       [][]rgJointIn          // DF138: the offers of this pass, each a member's option per entry
 	famSig      map[int32][32]byte     // DF171: by node, what its partition was before blocks were offered (signFamilies)
 	famOld      map[int32]bool         // of those, the partitions a search has left unchanged
+	famDone     [][32]byte             // signatures the search settled
 	famGap      bool                   // a content or block could not be read: this pass settles no family
 	stacks      map[[32]byte]*hsPart   // DF154: stored segments by first piece
 	stackEdges  map[rgPair]*hsPart     // the segments of tried pairs (nil: none worth keeping)
@@ -144254,13 +144266,14 @@ func (e *rgEval) state(name string, whole bool) OptimizeState {
 
 // OptimizeChange is one content's transition.
 type OptimizeChange struct {
-	SHA    string   `json:"sha256"`
-	Key    string   `json:"key,omitempty"`
-	From   string   `json:"from"`
-	To     string   `json:"to"`
-	Bases  []string `json:"bases,omitempty"`
-	Depth  int      `json:"depth"`
-	Status string   `json:"status,omitempty"`
+	SHA    string    `json:"sha256"`
+	Key    string    `json:"key,omitempty"`
+	From   string    `json:"from"`
+	To     string    `json:"to"`
+	Bases  []string  `json:"bases,omitempty"`
+	Depth  int       `json:"depth"`
+	Status string    `json:"status,omitempty"`
+	scope  *optScope // of a live content's key
 }
 
 // OptimizeReport is the plan (and, with Apply, what was published).
@@ -144551,7 +144564,7 @@ func (g *rgGraph) solve(alg string, readWeight float64) (*rgEval, int) {
 			if settled, memo = g.partSig(part); memo && g.pc.get('S', settled) != nil {
 				g.pc.st.SettledHits++
 				if signed {
-					g.pc.put('S', fam, []byte{1})
+					g.famDone = append(g.famDone, fam)
 				}
 				continue
 			}
@@ -144661,7 +144674,7 @@ func (g *rgGraph) solve(alg string, readWeight float64) (*rgEval, int) {
 		if memo && all(part, func(v int32) bool { return e.sel[v] == g.nodes[v].curOpt }) {
 			g.pc.put('S', settled, []byte{1})
 			if signed {
-				g.pc.put('S', fam, []byte{1})
+				g.famDone = append(g.famDone, fam)
 			}
 		}
 	}
@@ -145011,6 +145024,7 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 		rep.Local = loc.state("local", true)
 	}
 	e, oracled := g.solve(pol.Algorithm, pol.ReadWeight)
+	g.settleFamilies()
 	if !pol.lean {
 		rep.Planned = e.state(pol.Algorithm, true)
 	}
@@ -145048,6 +145062,8 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 		ch := OptimizeChange{SHA: hex.EncodeToString(nd.sha[:]), From: nd.opts[nd.curOpt].label, To: o.label, Depth: e.depth(v)}
 		if nd.obj != nil {
 			ch.Key = nd.obj.key
+			sc := optScopeOf(nsKey(nd.obj.bucket, nd.obj.key))
+			ch.scope = &sc
 		}
 		for _, b := range o.bases {
 			ch.Bases = append(ch.Bases, hex.EncodeToString(g.nodes[b].sha[:6]))
@@ -145232,6 +145248,7 @@ func (s *Store) optimizeWithMemo(ctx context.Context, pol OptimizePolicy) (Optim
 //	options    P(encoder, target, one base list)            the delta options, by component SHA-256
 //	edits      J(target, parent)                          the edits of one content over another (DF138)
 //	layout     L(the kept record's marshalled bytes)        units, COPY spans and header pieces
+//	settled    S(a partition as the search reads it), G(as it is before blocks are offered, DF171)
 //
 // Every key also binds rgPlanCacheVersion, the producer identity of its kind (below) and the
 // generation-relevant policy, so a stale entry is unreachable rather than detected.
@@ -145341,6 +145358,9 @@ type rgPlanDrafts struct{ by map[string][]optScope }
 const rgPlanDraftsMax = 1 << 16
 
 func (d *rgPlanDrafts) note(c *rgPlanCache) {
+	if len(c.scopes) == 0 {
+		return // an unfinished pass over the whole store: whose its entries are is not known
+	}
 	if d.by == nil {
 		d.by = map[string][]optScope{}
 	}
@@ -145354,7 +145374,7 @@ func (d *rgPlanDrafts) note(c *rgPlanCache) {
 // superseded removes and returns the entries a finished pass over scopes should have used and did not.
 func (d *rgPlanDrafts) superseded(c *rgPlanCache) (names []string) {
 	for name, by := range d.by {
-		if !c.used[name] && !slices.ContainsFunc(by, func(sc optScope) bool { return !slices.Contains(c.scopes, sc) && c.lives[sc] }) {
+		if !c.used[name] && !slices.ContainsFunc(by, func(sc optScope) bool { return !slices.Contains(c.scopes, sc) && (c.lives == nil || c.lives[sc]) }) {
 			names = append(names, name)
 			delete(d.by, name)
 		}
@@ -145517,19 +145537,20 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "1ffd5113364e62129d24c86779a200e134273bc776fa38e1c6e02fbd8d03d90d",
-	'D': "6ad5c75e5f23ced0d1a17465df52e90c30a1616743ddcf833d2178acafbff3d5",
-	'E': "6ad5c75e5f23ced0d1a17465df52e90c30a1616743ddcf833d2178acafbff3d5",
+	'C': "9cb903a21607b9a1f79412d7a00d261bbc5021d15d975b248d42f75721b10eef",
+	'D': "20bf58e0f58189cfc114f8fb75c9a8fbace13c5f2107e18e0e6858b64defcb22",
+	'E': "20bf58e0f58189cfc114f8fb75c9a8fbace13c5f2107e18e0e6858b64defcb22",
 	'F': "",
-	'H': "f3f4fe6387e21d128b7e475af2ae774a607e627da5cc5101d6a94cd40b2829b7",
-	'J': "4549b27152ce2fdc0bddb6472c3d74168e97a4deea6877404be68ff9474a3e1f",
+	'G': "",
+	'H': "eed42dbe0130f214a011c7a49e5d14377f0535bfb9f58c8a4e60b350d31cfeca",
+	'J': "1346d333ce82fbdf6eecd8993a58cbecf15848abea1c46ffac0933d9a5356490",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "572aa02f34d923350f24d7d65c31224860af98d27351f80ff191704b3f697399",
-	'P': "572aa02f34d923350f24d7d65c31224860af98d27351f80ff191704b3f697399",
-	'R': "dc2098364047beb84f42e2a8befb2c49578787c55ca3970ea76bab552faa188d",
-	'S': "cac331e56ececebed82e3560bf86d624cf935cea0a713264c069fc1f959f757c",
+	'O': "f2e1249798094a30f269aa73f206a49033e3ded5bde9c2fdd93d9ce17225b551",
+	'P': "f2e1249798094a30f269aa73f206a49033e3ded5bde9c2fdd93d9ce17225b551",
+	'R': "de774fd76b0cfd77cde45352d35e8e816f985531f9ff5296d7624ef069de31a7",
+	'S': "12e8ad2b411d7a3a8f92ff600a7c9d0bc97849db2afaafcee0628f1fdf55e181",
 	'Z': "",
 }
 
@@ -145539,7 +145560,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "5e32bf5d688c0210ab41e2327bc8eaf8cada8bf8586c5b13850644e2c662ea3c"
+const rgProducerSource = "4bbd758aa8638a97660bf2828261af29fc833f28ea3bbc3dec18b8bed2ad7f96"
 
 // END rgProducerSource
 
@@ -145789,7 +145810,7 @@ func (c *rgPlanCache) has(kind byte, k [32]byte) bool {
 // when the budget is full, an entry may displace unused entries of a lower rank. Unknown names rank lowest.
 func rgPlanCacheRank(kind byte) int {
 	switch kind {
-	case 'S':
+	case 'S', 'G':
 		return 6
 	case 'P', 'B':
 		return 5
@@ -148077,8 +148098,7 @@ func (g *rgGraph) jointOpts(ctx context.Context, m *authMigrator, eligible []int
 		if g.famOld[r] {
 			for _, v := range fams[r] { // the edits stay in the cache for the version that arrives next
 				for _, u := range near[v] {
-					a, b := g.nodes[v], g.nodes[u]
-					g.pc.keep('J', g.pc.key('J', rgSizeKey(a.sha, a.size), rgSizeKey(b.sha, b.size)))
+					g.keepEdit(v, u)
 				}
 			}
 			continue
@@ -148097,7 +148117,7 @@ func (g *rgGraph) jointOpts(ctx context.Context, m *authMigrator, eligible []int
 // enough for a stack, ZN7 containers, records outside the scope that hold a plan back. A new executable looks at everything again.
 func (g *rgGraph) signFamilies(fams map[int32][]int32, near map[int32][]int32) {
 	exe, err := rgExecSum()
-	if g.pc == nil || !g.pol.lean || g.pol.ReadWeight <= 0 || err != nil || len(fams) == 0 {
+	if g.pc == nil || g.pol.noFamilyMemo || !g.pol.lean || g.pol.ReadWeight <= 0 || err != nil || len(fams) == 0 {
 		return
 	}
 	g.partition()
@@ -148157,8 +148177,8 @@ func (g *rgGraph) signFamilies(fams map[int32][]int32, near map[int32][]int32) {
 		for _, v := range ages {
 			w.sha(g.nodes[v].sha)
 		}
-		sig = g.pc.key('S', w.b)
-		old := g.pc.get('S', sig) != nil
+		sig = g.pc.key('G', w.b)
+		old := g.pc.get('G', sig) != nil
 		for _, v := range part {
 			g.famSig[v] = sig
 			if old {
@@ -148172,6 +148192,12 @@ func (g *rgGraph) signFamilies(fams map[int32][]int32, near map[int32][]int32) {
 func (g *rgGraph) famSettled(part []int32) (sig [32]byte, signed, old bool) {
 	sig, signed = g.famSig[part[0]]
 	return sig, signed && !g.famGap && g.deferred == 0 && all(part, func(v int32) bool { return g.famSig[v] == sig }), g.famOld[part[0]]
+}
+
+// keepEdit marks jointEdit's entry used.
+func (g *rgGraph) keepEdit(child, parent int32) {
+	c, p := g.nodes[child], g.nodes[parent]
+	g.pc.keep('J', g.pc.key('J', rgSizeKey(c.sha, c.size), rgSizeKey(p.sha, p.size)))
 }
 
 // jointEdit is the program that makes child from parent, matched once and kept in the plan cache as a block of one.
@@ -148217,6 +148243,17 @@ func (g *rgGraph) jointEdit(m *authMigrator, child, parent int32) ([]dwDcoreOp, 
 		g.pc.put('J', k, b)
 	}
 	return ops, nil
+}
+
+// settleFamilies remembers the signatures of the partitions the search left unchanged (kind G: beside the solver's S, whose producers do
+// not include what makes the offers).
+func (g *rgGraph) settleFamilies() {
+	for _, sig := range g.famDone {
+		if !g.pc.has('G', sig) {
+			g.pc.put('G', sig, []byte{1})
+		}
+	}
+	g.famDone = nil
 }
 
 // jointFamily offers a family's blocks: over one base or over all it has now, large or small.

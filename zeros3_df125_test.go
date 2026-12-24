@@ -156,7 +156,7 @@ func TestDF125DraftEviction(t *testing.T) {
 	holds("one family again", 0, 1, 4, 5, 6, 8, 9, 11)
 	pass(true, nil, 0, 11)
 	holds("whole store", 0, 11)
-	if len(drafts.by) != 0 {
+	if len(drafts.by) != 1 { // 11, which the pass used: since DF171 a's next slice may still replace it
 		t.Fatalf("%d drafts after a whole pass", len(drafts.by))
 	}
 }
