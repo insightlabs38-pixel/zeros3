@@ -191610,14 +191610,15 @@ func (s *Store) volumeExportRaw(vol string, gen uint64, path string, resume bool
 		for n := min(e.Len, rd.root.Size-e.Off); n > 0; {
 			k := min(n, volReadWindow-e.Off%volReadWindow)
 			if old {
-				have, err := rd.wrote(f, buf[:k], e.Off)
+				have, left, err := rd.wrote(f, buf[:k], e.Off)
 				if err != nil {
 					return err
 				}
-				if have {
-					e.Off, n, kept = e.Off+k, n-k, kept+k
+				if kept += have; left == 0 {
+					e.Off, n = e.Off+have, n-have
 					continue
 				}
+				e.Off, n, k = e.Off+have, n-have, left
 			}
 			if _, err := rd.ReadAt(buf[:k], e.Off); err != nil {
 				return err
@@ -191638,29 +191639,31 @@ func (s *Store) volumeExportRaw(vol string, gen uint64, path string, resume bool
 	return rd.root, written, kept, err
 }
 
-// wrote reports whether f has the generation's bytes at off already, judged by the digests in the map: where a
-// chunk is used only in part it says no. buf is overwritten.
-func (r *VolumeReader) wrote(f *os.File, buf []byte, off int64) (bool, error) {
+// wrote compares what f has at off with the digests in the map. The first have bytes are the generation's, and the left
+// bytes after them are not, or cannot be told because a chunk is used only in part. At least one of the two is more
+// than nothing. buf is overwritten.
+func (r *VolumeReader) wrote(f *os.File, buf []byte, off int64) (have, left int64, err error) {
 	defer r.s.beginRead()()
 	g := r.root.geo
 	b0 := uint64(off) >> g.blockLog
 	rows, err := r.view.rows(b0, b0+g.blocks(int64(len(buf))))
 	if err != nil {
-		return false, err
+		return 0, 0, err
 	}
 	if _, err := f.ReadAt(buf, off); err != nil {
-		return false, err
+		return 0, 0, err
 	}
-	at := int64(0)
 	for i := range rows {
 		x := &rows[i]
 		p := int64(x.start)<<g.blockLog - off
-		if x.kind != volData || !x.whole() || p != at || p+int64(x.clen) > int64(len(buf)) || sha256.Sum256(buf[p:p+int64(x.clen)]) != x.sum {
-			return false, nil
+		end := p + int64(x.clen)
+		if x.kind == volData && x.whole() && p == have && end <= int64(len(buf)) && sha256.Sum256(buf[p:end]) == x.sum {
+			have = end
+		} else if x.kind == volData { // to be written up to the end of this row
+			return have, min(int64(x.end())<<g.blockLog-off, int64(len(buf))) - have, nil
 		}
-		at = p + int64(x.clen)
 	}
-	return at == int64(len(buf)), nil
+	return have, int64(len(buf)) - have, nil
 }
 
 // VolumeExportObject stores the bytes of generation gen as a new version of bucket/key through the ordinary ingest
@@ -210243,8 +210246,8 @@ func runGocache(args []string) {
 // last: where it is, the members were complete and durable.
 //
 // Instant. All members are of one server. Edits of the volumes in use wait while their layers are frozen, and in
-// that moment, under the namespace's lock, the objects are looked at; volumes without a writer and trees count with
-// their newest generation, and the attempt is repeated if one moved meanwhile. Therefore, if any write
+// that moment, under the namespace's lock and the one that roots are published under, the objects and the newest
+// generations of trees and of volumes without a writer are looked at. Therefore, if any write
 // was acknowledged before another one began, a capture never has the second without the first. What was acknowledged but
 // not flushed is in it as well. This is what a crash of the machine would leave (or better), so it is
 // enough for what recovers from crashes: databases with a log, journaling file systems. It is not more than that:
@@ -210681,53 +210684,46 @@ func (s *Store) captureTry(ms []CaptureMember) (_ *captureCut, err error) {
 		}
 		c.sess[vol], l.sess = h.sess, append(l.sess, h.sess)
 	}
-	if err := l.lock(); errors.Is(err, errVolumeClosed) {
-		return nil, errCaptureMoved
-	} else if err != nil {
-		return nil, err
+	for wait := 0; ; wait++ {
+		if err := l.lock(); errors.Is(err, errVolumeClosed) {
+			return nil, errCaptureMoved
+		} else if err != nil {
+			return nil, err
+		}
+		if wait == 5 {
+			s.vols.mu.Lock()
+		}
+		if wait == 5 || s.vols.mu.TryLock() {
+			break
+		}
+		l.unlock() // a scan of all roots may have it for long: no edit should wait for that
+		s.vols.mu.Lock()
+		s.vols.mu.Unlock()
 	}
 	from := time.Now()
 	err = func() error {
+		// No edit, no publication of a root and no change of the namespace from here on, each until it is unlocked.
 		defer l.unlock()
-		before, err := s.captureHeads(ms, false)
+		heads, err := func() (map[string]*bundleRoot, error) {
+			defer s.vols.mu.Unlock()
+			heads, err := s.captureHeads(ms, false)
+			if err == nil {
+				err = s.captureLook(ms, c)
+			}
+			return heads, err
+		}()
 		if err != nil {
 			return err
 		}
-		s.mu.Lock()
-		for i := range ms {
-			m := &ms[i]
-			if m.Kind != "snapshot" {
-				continue
-			}
-			if _, ok := s.buckets[m.Bucket]; !ok {
-				err = fmt.Errorf("member %s: %w", m.Name, errNoSuchBucket)
-				break
-			}
-			var done func()
-			if c.views[i], done, err = s.nsObjectView(nsKey(m.Bucket, m.listPrefix())); err != nil {
-				break
-			}
-			c.free = append(c.free, done)
+		if len(heads) != len(c.heads) {
+			return errCaptureMoved // a writer was opened or closed
 		}
-		c.at = time.Now().UTC()
-		s.mu.Unlock()
-		if err != nil {
-			return err
-		}
-		fireTestHook(hookCaptureLooked)
-		// The sessions stood still. What has none stood still if it is the same before and after.
-		after, err := s.captureHeads(ms, false)
-		if err != nil {
-			return err
-		}
-		if len(after) != len(before) || len(after) != len(c.heads) {
-			return errCaptureMoved
-		}
-		for id, r := range after {
-			if b := before[id]; b == nil || b.commit != r.commit || b.gen != r.gen || c.heads[id] == nil || c.heads[id].commit != r.commit {
+		for id, r := range heads {
+			if was := c.heads[id]; was == nil || r.vol != nil && was.commit != r.commit {
 				return errCaptureMoved
 			}
 		}
+		c.heads = heads
 		for _, vol := range slices.Sorted(maps.Keys(c.sess)) {
 			d := c.sess[vol]
 			if d.a.edited || slices.Contains(d.own, d.head.Gen) { // a checkpoint would go with the next one
@@ -210745,7 +210741,27 @@ func (s *Store) captureTry(ms []CaptureMember) (_ *captureCut, err error) {
 	return c, nil
 }
 
-const hookCaptureLooked = "capture-looked"
+// captureLook takes a view of every bucket among the members at one moment.
+func (s *Store) captureLook(ms []CaptureMember, c *captureCut) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	c.at = time.Now().UTC()
+	for i := range ms {
+		m := &ms[i]
+		if m.Kind != "snapshot" {
+			continue
+		}
+		if _, ok := s.buckets[m.Bucket]; !ok {
+			return fmt.Errorf("member %s: %w", m.Name, errNoSuchBucket)
+		}
+		v, done, err := s.nsObjectView(nsKey(m.Bucket, m.listPrefix()))
+		if err != nil {
+			return err
+		}
+		c.views[i], c.free = v, append(c.free, done)
+	}
+	return nil
+}
 
 func (m *CaptureMember) listPrefix() string {
 	if m.Prefix == "" {
@@ -210842,6 +210858,9 @@ func (s *Store) CaptureTake(req CaptureRequest, release func()) (res *CaptureRes
 			made = append(made, *m)
 		} else {
 			r := c.heads[m.ID]
+			if err := syncDir(s.rootDir(r.kind, r.id)); err != nil { // it may have got its name just now
+				return nil, err
+			}
 			m.Generation, m.Commitment, m.Made = r.gen, hex.EncodeToString(r.commit[:]), c.frozen[m.ID] != nil
 			if r.tree != nil {
 				m.Files, m.Bytes = r.tree.Counts.Files, r.tree.Counts.Bytes
