@@ -4,7 +4,7 @@ package main
 // each and run lab.sh. It uses only functions both have. One JSON line per measurement; every scenario ends with
 // a full comparison of the graph's live set and a full scan (df170Live).
 //
-//	DF170LAB=log|edits|long|indep|small DF170N=n DF170MB=size DF170DIR=tmp DF170FILES=a:b:c (edits: real versions)
+//	DF170LAB=log|edits|tree|long|indep|small DF170N=n DF170MB=size DF170DIR=tmp DF170FILES=a:b:c (log: a file; edits: versions; tree: directories)
 
 import (
 	"bytes"
@@ -12,9 +12,11 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"maps"
 	"math/rand/v2"
 	"os"
+	"path/filepath"
 	"runtime"
 	"runtime/pprof"
 	"strconv"
@@ -123,18 +125,32 @@ func TestDF170Lab(t *testing.T) {
 	rng := rand.New(rand.NewPCG(170, 1))
 	var change func(i int) // one small change
 	var retire func(i int) // drops one old root
+	last := map[string][32]byte{}
 	switch mode {
 	case "log": // one growing object, a snapshot of each state, forks of it
-		w := body(1, mb)
+		var w []byte
+		if f := os.Getenv("DF170FILES"); f != "" { // a real log, in equal appends
+			var err error
+			w, err = os.ReadFile(f)
+			mustOK(t, err)
+			w = w[:min(len(w), mb)]
+		} else {
+			w = body(1, mb)
+		}
 		off := int64(0)
 		app := func(b []byte) {
 			_, err := s.appendObject(appendRequest{bucket: "b", key: "log", off: off, size: int64(len(b))}, bytes.NewReader(b))
 			mustOK(t, err)
 			off += int64(len(b))
 		}
-		app(w)
 		var snaps []string
-		change = func(i int) { app(body(uint64(100+i), 200_000)); snaps = append(snaps, df140Snap(t, s, "b")) }
+		if os.Getenv("DF170FILES") != "" {
+			part := len(w) / (n + steps)
+			change = func(i int) { app(w[i*part : (i+1)*part]); snaps = append(snaps, df140Snap(t, s, "b")) }
+		} else {
+			app(w)
+			change = func(i int) { app(body(uint64(100+i), 200_000)); snaps = append(snaps, df140Snap(t, s, "b")) }
+		}
 		retire = func(int) { mustOK(t, s.deleteSnapshot(snaps[0])); snaps = snaps[1:] }
 		for i := range n {
 			change(i)
@@ -200,6 +216,38 @@ func TestDF170Lab(t *testing.T) {
 		retire = func(i int) {
 			prune(historyPruneOptions{Bucket: "b", Key: "long", KeepLast: pruneKeep(max(n+steps-2-i, 0))})
 		}
+		for i := range n {
+			change(i)
+		}
+	case "tree": // DF170FILES: releases of a source tree, each file an object, a snapshot after each release
+		dirs := strings.Split(os.Getenv("DF170FILES"), ":")
+		n = len(dirs) - steps
+		var snaps []string
+		change = func(i int) {
+			seen := map[string]bool{}
+			mustOK(t, filepath.WalkDir(dirs[i], func(p string, d fs.DirEntry, err error) error {
+				if err != nil || !d.Type().IsRegular() {
+					return err
+				}
+				b, err := os.ReadFile(p)
+				key := strings.TrimPrefix(p, dirs[i]+"/")
+				seen[key] = true
+				sum := sha256.Sum256(b)
+				if last[key] != sum {
+					last[key] = sum
+					put(key, b)
+				}
+				return err
+			}))
+			for k := range last {
+				if !seen[k] {
+					delete(last, k)
+					mustOK(t, s.DeleteObject("b", k))
+				}
+			}
+			snaps = append(snaps, df140Snap(t, s, "b"))
+		}
+		retire = func(int) { mustOK(t, s.deleteSnapshot(snaps[0])); snaps = snaps[1:] }
 		for i := range n {
 			change(i)
 		}
