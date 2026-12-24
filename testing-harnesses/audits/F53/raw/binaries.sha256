@@ -1,5 +1,11 @@
 7fda8f4050405ed2f684ed267cc029d5eef90558f36538267e2ee79ad47201af  zeros3-pin
+7fda8f4050405ed2f684ed267cc029d5eef90558f36538267e2ee79ad47201af  zeros3-pinAA
 dc2d02fd60f9f92728108b16b7039b667f36566afa28de7aff52e15275c9b591  zeros3-gf
 0b65e151f59508290a905edee8cea890535497c9c15a029f3f2e81acc748756d  zeros3-med
 48c27021ac752471886d130f1decb9086110832e4bff9e6bce25f9f818caefcd  lab-pin.test
 11f8c0ae06ddd8f2eb1143060e17069b236a4a6e48dcec8d7af071f98f25ed2b  lab-cand-gf.test
+3e609b3376418932fa36ab55bb1692cebd72d0e3238fe3f902364c52fcc7f5d1  f53prim
+b67a0a75d3af948c4251cdb1b0ff7a86deaf45f07d0563f774e075ac75061047  f53io
+3b5696fec951b87037ac2a1a5b553f2f69958abf7cc19fd2a9773fa0f7b27bea  f53gf
+# zeros3-pin, zeros3-pinAA: d1a28c22c (A/A copy); zeros3-gf: 0001 (f0fe393bd); zeros3-med: 0002 (84cffb876);
+# lab-*.test: go test -c -tags f53lab with code/zeros3_f53lab_test.go.txt on the pin and on 0001; f53*: code/prim, io, gf.
