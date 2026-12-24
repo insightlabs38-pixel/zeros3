@@ -542,9 +542,9 @@ func FuzzDF78Assemble(f *testing.F) {
 		}
 		want := df78Oracle(t, body)
 		for _, pre := range []int{0, int(seed % uint64(len(parts)+1))} {
-			var state []byte
+			var state *mpState
 			if pre > 0 {
-				state = states[pre-1]
+				state = &mpState{sha: states[pre-1]}
 			}
 			got, err := store.assembleMultipart(parts, int64(n), nil, pre, state)
 			if err != nil {
