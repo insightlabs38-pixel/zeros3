@@ -33,3 +33,12 @@ development data for CPU from here on. The coder does not change after this.
 - bin2: lidar AL_BlountCo_2010 root tile as LAS; TESS sector 1 light curve of the next target listed after 8195886
 - ctl2: jquery and typescript lib .js of npm as they come; a Debian or conda binary package's ELF library; the Android archive itself
 Expected: csv2 and log2 packs 25% smaller, controls equal; maintenance CPU of csv2, log2 at most 1.05 of the pin's, ctl2 1.10.
+
+# Third set, written 2026-12-24T17:32:33Z before its fetch
+
+The second set confirmed csv; log2 gained nothing and took 42% more CPU, because its packs keep a constructed reference (DF132), which shares more between
+records than tables save in one. On the development logs that choice was priced wrongly: records alone were counted at DEFLATE's length. Tables are priced now
+(commit after this file). The rest of the coder is as in the second freeze. The sets before count as development data for this decision.
+
+- log3: loghub BGL; NASA HTTP log of July 1995; six 1 MB slices, one MB apart, of loghub HPC past what the first set used
+Expected: packs no larger than those of the engine before the change (v2) and 15% smaller than the pin's.
