@@ -20,3 +20,10 @@ Expected of new against pin, for stores past 131072 records:
 4. allocated bytes: at most 0.2% more below the pin's own bound (the pin has no run files there), at least 5% less on `scale`;
 5. `small`: no run file, everything level within the A/A spread;
 6. every object exact in every arm.
+
+## Second set (written after set 1 was read, before this data was fetched)
+
+Set 1 showed new above the pin in ingest CPU (`git` 1.08) and in peak memory of the re-put (`scale` 1.16). A spill looked every record up in its
+pack's mapped index by binary search. Changed since: one sequential read of the index per pack, and scans read files instead of mappings.
+`linux2`: release tarballs 6.6 then 6.7, files up to 16 KiB, three rounds. `scale` again, two rounds, put and re-put (same generator, so a confirmation only).
+Expected: ingest CPU at most 1.03 and peak memory at most 1.05 of the pin; the other expectations as above. The open is timed six times a round.

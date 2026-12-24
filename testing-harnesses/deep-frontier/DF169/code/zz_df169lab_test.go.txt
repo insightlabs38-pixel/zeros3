@@ -5,14 +5,18 @@ package main
 // DF169 lab: what a store of many distinct contents costs to open, hold and ask.
 // Copy to the root of a tree as zz_df169lab_test.go; build with -tags df169lab -c. LAB_DIR names the store.
 //   DF169Fill: LAB_N objects of LAB_SIZE bytes, all different, through PutObject.
+//   DF169Look: lookups alone, warm or cold. DF169Real: the held-out plan (holdout.sh).
 //   DF169Open: opens the store as an owner (or LAB_RO=1), prints time, CPU, reads, heap, RSS, lookups.
 
 import (
+	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/binary"
 	"fmt"
 	"math/rand/v2"
 	"os"
+	"path/filepath"
 	"runtime"
 	"runtime/debug"
 	"runtime/pprof"
@@ -20,6 +24,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"testing"
 	"time"
@@ -217,4 +222,163 @@ func TestDF169Look(t *testing.T) {
 		slices.Sort(many)
 		fmt.Printf("look %s cold=%v best_ns=%.0f many_ns=%.0f read_b=%.0f\n", kind, cold, one[len(one)/2], many[len(many)/2], float64(rd)/float64(q*rounds))
 	}
+}
+
+// TestDF169Real runs one phase (LAB_PH) of the held-out plan on store LAB_DIR
+// with the trees LAB_A and LAB_B; code/holdout.sh orders the phases.
+func l169Files(root string) (keys []string) {
+	filepath.WalkDir(root, func(p string, d os.DirEntry, err error) error {
+		if err == nil && d.Type().IsRegular() {
+			keys = append(keys, p[len(root)+1:])
+		}
+		return nil
+	})
+	return keys
+}
+
+func l169Alloc(dir string) (n int64) {
+	filepath.Walk(dir, func(_ string, fi os.FileInfo, err error) error {
+		if err == nil {
+			n += fi.Sys().(*syscall.Stat_t).Blocks * 512
+		}
+		return nil
+	})
+	return n
+}
+
+func TestDF169Real(t *testing.T) {
+	dir, a, b, ph := os.Getenv("LAB_DIR"), os.Getenv("LAB_A"), os.Getenv("LAB_B"), os.Getenv("LAB_PH")
+	tree := a
+	if ph == "update" || os.Getenv("LAB_CUR") == "b" {
+		tree = b
+	}
+	synth := l169Env("LAB_SYNTH", 0) // that many synthetic objects instead of a tree
+	var keys []string
+	body := func(i int, buf []byte) []byte {
+		if synth > 0 {
+			return l169Body(buf[:cap(buf)], i+1<<40, 200)
+		}
+		d, err := os.ReadFile(filepath.Join(tree, keys[i]))
+		if err != nil {
+			t.Error(err)
+		}
+		return d
+	}
+	if synth > 0 {
+		keys = make([]string, synth)
+		for i := range keys {
+			keys[i] = fmt.Sprintf("s%03d/%08d", i%991, i)
+		}
+	} else {
+		keys = l169Files(tree)
+	}
+	if ph == "open" || ph == "cold" {
+		if ph == "cold" {
+			mustOK(t, os.WriteFile("/proc/sys/vm/drop_caches", []byte("3"), 0))
+		}
+	} else if ph == "put" || ph == "update" || ph == "reput" { // sources into the page cache
+		buf := make([]byte, 256)
+		for i := range keys {
+			body(i, buf)
+		}
+	}
+	runtime.GC()
+	c0, t0 := l169CPU(), time.Now()
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	open, ocpu := time.Since(t0), l169CPU()-c0
+	out := fmt.Sprintf("open_ms=%.1f open_cpu_ms=%.1f", open.Seconds()*1e3, ocpu.Seconds()*1e3)
+	c0, t0 = l169CPU(), time.Now()
+	switch ph {
+	case "put", "update", "reput":
+		if ph == "put" {
+			mustOK(t, s.CreateBucket("b"))
+		}
+		var wg sync.WaitGroup
+		for w := range 32 {
+			wg.Go(func() {
+				buf := make([]byte, 256)
+				for i := w; i < len(keys); i += 32 {
+					if _, err := s.PutObject("b", keys[i], body(i, buf), "", nil); err != nil {
+						t.Error(err)
+						return
+					}
+				}
+			})
+		}
+		wg.Wait()
+		out += fmt.Sprintf(" put_s=%.2f put_cpu_s=%.2f", time.Since(t0).Seconds(), (l169CPU() - c0).Seconds())
+		if ph == "update" {
+			c0, t0 = l169CPU(), time.Now()
+			s.maintPruneHistory(1)
+			opt := defaultMaintOptions()
+			opt.GC, opt.Repack = true, true
+			_, err := s.maintainOnline(context.Background(), opt)
+			mustOK(t, err)
+			out += fmt.Sprintf(" maint_s=%.2f maint_cpu_s=%.2f", time.Since(t0).Seconds(), (l169CPU() - c0).Seconds())
+		}
+		s.locMergeWait()
+		out += fmt.Sprintf(" hwm_mb=%.0f", float64(l169Proc("status", "VmHWM:"))/1024)
+	case "open", "cold":
+		s.locMergeWait()
+		runtime.GC()
+		var m runtime.MemStats
+		runtime.ReadMemStats(&m)
+		out += fmt.Sprintf(" heap_mb=%.1f rss_mb=%.1f", float64(m.HeapAlloc)/1e6, float64(l169Proc("status", "VmRSS:"))/1024)
+	case "get", "all":
+		n := 20000
+		if ph == "all" {
+			n = len(keys)
+		}
+		r := rand.New(rand.NewPCG(uint64(l169Env("LAB_SEED", 1)), 169))
+		order := make([]int, n)
+		for i := range order {
+			if order[i] = i; ph == "get" {
+				order[i] = r.IntN(len(keys))
+			}
+		}
+		lat := make([]float64, n)
+		var next, bad, total atomic.Int64
+		var wg sync.WaitGroup
+		workers := 1
+		if ph == "all" {
+			workers = 4
+		}
+		for range workers {
+			wg.Go(func() {
+				buf := make([]byte, 256)
+				for {
+					i := int(next.Add(1)) - 1
+					if i >= n {
+						return
+					}
+					t1 := time.Now()
+					got, err := l169Read(s, keys[order[i]])
+					lat[i] = float64(time.Since(t1).Nanoseconds()) / 1e3
+					total.Add(int64(len(got)))
+					if err != nil || !bytes.Equal(got, body(order[i], buf)) {
+						bad.Add(1)
+					}
+				}
+			})
+		}
+		wg.Wait()
+		slices.Sort(lat)
+		out += fmt.Sprintf(" gets=%d mb=%.0f wrong=%d p50_us=%.1f p99_us=%.1f", n, float64(total.Load())/1e6, bad.Load(), lat[n/2], lat[n*99/100])
+		if bad.Load() > 0 {
+			t.Error("wrong answers")
+		}
+	}
+	st := s.LocatorStats()
+	mustOK(t, s.Close())
+	fmt.Printf("real ph=%s %s runs=%d resident=%d run_rows=%d run_mb=%.2f alloc_mb=%.2f loc_alloc_mb=%.2f\n", ph, out, st.Runs, st.ResidentRecords, st.RunRows, float64(st.RunFileBytes)/1e6,
+		float64(l169Alloc(dir))/1e6, float64(l169Alloc(filepath.Join(dir, "locator")))/1e6)
+}
+
+func l169Read(s *Store, key string) ([]byte, error) {
+	_, man, err := s.HeadObject("b", key)
+	if err != nil || man.TotalLength == 0 {
+		return nil, err
+	}
+	return s.readManifestRange(man, byteRange{start: 0, end: man.TotalLength - 1})
 }

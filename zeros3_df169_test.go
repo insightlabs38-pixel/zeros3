@@ -231,6 +231,12 @@ func TestDF169ViewsEndWithTheirPack(t *testing.T) {
 		}
 	}
 	// Retired, the pack's rows are passed over; the rest is as before.
+	if a, b := st.distinct(), want.distinct(); a >= b || a < b-400 { // a scan of the older snapshot
+		t.Fatalf("the scan finds %d of %d digests", a, b)
+	}
+	if s.locRuns.stats.Fallbacks.Load() != 0 {
+		t.Fatal("a removed pack was taken for damage")
+	}
 	gone := st.withoutPacks([]int32{1})
 	k := slices.IndexFunc(want.packs, func(p packInfo) bool { return p.id == victim.id })
 	left := want.withoutPacks([]int32{int32(k)})

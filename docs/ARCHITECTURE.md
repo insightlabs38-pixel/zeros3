@@ -463,6 +463,19 @@ It can represent duplicate physical copies and tier identity. Correctness still
 comes from the logical digest check, so the locator is reconstructible
 performance metadata rather than a source of truth.
 
+A resident record costs about 55 bytes. Past 131072 of them (DF169) the oldest
+move to *runs*, derived files in `locator/`: per record an 8-byte reference to
+its entry in the pack's own index, where the full digest and the location are,
+and a 2-byte fingerprint. Only fingerprints, bucket bounds and pack
+descriptors, about 2.5 bytes a record, stay resident. A digest that matches no
+fingerprint is certainly absent; one that matches is compared with the entry in
+full, and the entry with the check the reference holds, so a run never decides
+an answer. Pack indexes are mapped, and unmapped when their pack is removed or
+replaced. An open reads the runs instead of every pack index. A missing,
+damaged or older run is derived again from the pack indexes. If a pack's index
+is damaged while a run covers it, its entries are restored from the record
+headers as far as the run's checks prove them, and online repair is told.
+
 Durably renamed packs are safe even if the process stops before the runtime
 locator is updated; the next open discovers them from the pack roots.
 
