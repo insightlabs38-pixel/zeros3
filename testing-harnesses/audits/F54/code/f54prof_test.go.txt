@@ -1,0 +1,61 @@
+//go:build f54lab
+
+package main
+
+import (
+	"bytes"
+	"os"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+)
+
+// TestF54Prof times the parts of a row record's search on the first records of each file.
+func TestF54Prof(t *testing.T) {
+	for _, f := range strings.Fields(os.Getenv("F54LAB_FILES")) {
+		data, _ := os.ReadFile(f)
+		ch := newCDCChunker(bytes.NewReader(data))
+		var ts, tf, tn, te time.Duration
+		k := 0
+		for ; k < 12; k++ {
+			c, err := ch.nextView()
+			if err != nil {
+				break
+			}
+			c = slices.Clone(c)
+			e := new(nxEncoder)
+			t0 := time.Now()
+			R, _ := rxStride(c, 1024)
+			ts += time.Since(t0)
+			if R == 0 {
+				continue
+			}
+			t1 := time.Now()
+			_, fields, _ := rxFields(e, c, R)
+			tf += time.Since(t1)
+			n := len(c)/R - 1
+			for _, fl := range fields {
+				col := make([]byte, 0, n*fl.w)
+				for i := range n {
+					col = append(col, c[i*R+fl.off:i*R+fl.off+fl.w]...)
+				}
+				t2 := time.Now()
+				var s nxShape
+				if rxNoRows {
+					s = rxRefine(e, col, nxShape{w: fl.w, be: fl.be, g: 1})
+				} else {
+					s = e.refine(col, nxShape{w: fl.w, be: fl.be, g: 1})
+				}
+				tn += time.Since(t2)
+				t3 := time.Now()
+				e.encode(nil, col, s)
+				te += time.Since(t3)
+			}
+		}
+		ch.release()
+		t.Logf("%-30s per record ms: stride %.2f fields %.2f refine %.2f encode %.2f", f[strings.LastIndex(f, "/")+1:], ms(ts, k), ms(tf, k), ms(tn, k), ms(te, k))
+	}
+}
+
+func ms(d time.Duration, k int) float64 { return d.Seconds() * 1e3 / float64(max(1, k)) }

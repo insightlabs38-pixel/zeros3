@@ -1,0 +1,558 @@
+//go:build f54lab
+
+// F54 lab: per-record prices of the incumbent pack coders against mixed-field row records.
+// Build inside a pin worktree: go test -tags f54lab -run TestF54Lab -count=1 . with F54LAB_FILES (space separated)
+// and F54LAB_OUT (a directory for per-record lines and record bytes).
+package main
+
+import (
+	"bytes"
+	"encoding/binary"
+	"fmt"
+	"math"
+	"math/bits"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+)
+
+// ---- candidate: row records (mixed fields) ----
+
+type rxField struct {
+	off, w int
+	be     bool
+}
+
+// rxStride finds the row length of p by the share of bytes equal to the byte one row before: every length on a
+// coarse sample, the best eight again on a finer one.
+func rxStride(p []byte, maxR int) (int, float64) {
+	n := len(p)
+	maxR = min(maxR, n/64)
+	if maxR < 2 {
+		return 0, 0
+	}
+	rate := func(r, pts int) float64 {
+		step := max(1, (n-maxR)/pts)
+		m, t := 0, 0
+		for i := maxR; i < n; i += step {
+			t++
+			if p[i] == p[i-r] {
+				m++
+			}
+		}
+		return float64(m) / float64(t)
+	}
+	type cand struct {
+		r int
+		s float64
+	}
+	var top [8]cand
+	for r := 2; r <= maxR; r++ {
+		if s := rate(r, 512); s > top[7].s {
+			top[7] = cand{r, s}
+			for j := 7; j > 0 && top[j].s > top[j-1].s; j-- {
+				top[j], top[j-1] = top[j-1], top[j]
+			}
+		}
+	}
+	best := 0.0
+	for i := range top {
+		if top[i].r > 0 {
+			top[i].s = rate(top[i].r, 4096)
+			best = max(best, top[i].s)
+		}
+	}
+	if best < 0.05 {
+		return 0, 0
+	}
+	r0 := 0
+	for _, c := range top { // the shortest row that explains nearly all of the best
+		if c.r > 0 && c.s >= best*0.97 && (r0 == 0 || c.r < r0) {
+			r0 = c.r
+		}
+	}
+	return r0, best
+}
+
+// rxCost estimates bits per row of a field from sampled rows, as nxCost does for arrays.
+func rxCost(e *nxEncoder, p []byte, R, rows int, f rxField) float64 {
+	e.x = e.x[:0]
+	runs := max(1, min(16, rows/32))
+	if R > 64 {
+		runs = max(1, min(6, rows/32))
+	}
+	step := rows / runs
+	for r := range runs {
+		for i := r * step; i < min(r*step+32, rows); i++ {
+			o := i*R + f.off
+			if o+f.w > len(p) {
+				break
+			}
+			e.x = append(e.x, nxGet(p[o:], f.w, f.be))
+		}
+	}
+	if len(e.x) < 32 {
+		return math.Inf(1)
+	}
+	s := nxShape{w: f.w, be: f.be, g: 1}
+	c := nxCost(e.x, &s, 512)
+	_ = c
+	s.pred, s.l = nxLag, 1
+	return min(c, nxCost(e.x, &s, 512))
+}
+
+// rxFields splits a row into fields by dynamic programming over estimated costs, over every rotation of the row.
+func rxFields(e *nxEncoder, p []byte, R int) (int, []rxField, float64) {
+	rows := len(p)/R - 1
+	type key struct{ off, wi int; be bool }
+	cost := map[key]float64{}
+	ws := []int{1, 2, 4, 8}
+	for o := 0; o < R; o++ {
+		for wi, w := range ws {
+			if w > R {
+				continue
+			}
+			for _, be := range []bool{false, true} {
+				if w == 1 && be {
+					continue
+				}
+				cost[key{o, wi, be}] = rxCost(e, p, R, rows, rxField{o, w, be})
+			}
+		}
+	}
+	bestPh, bestC := 0, math.Inf(1)
+	var bestF []rxField
+	dp := make([]float64, R+1)
+	from := make([]key, R+1)
+	for ph := 0; ph < R; ph++ {
+		dp[0] = 0
+		for j := 1; j <= R; j++ {
+			dp[j] = math.Inf(1)
+			for wi, w := range ws {
+				if w > j {
+					continue
+				}
+				for _, be := range []bool{false, true} {
+					c, ok := cost[key{(ph + j - w) % R, wi, be}]
+					if !ok {
+						continue
+					}
+					if t := dp[j-w] + c + 1; t < dp[j] { // a bit per field per row of table cost is a guess
+						dp[j], from[j] = t, key{(ph + j - w) % R, wi, be}
+					}
+				}
+			}
+		}
+		if dp[R] < bestC {
+			bestC, bestPh = dp[R], ph
+			bestF = bestF[:0]
+			for j := R; j > 0; j -= ws[from[j].wi] {
+				k := from[j]
+				bestF = append(bestF, rxField{(k.off - ph + R) % R, ws[k.wi], k.be})
+			}
+			slices.Reverse(bestF)
+		}
+	}
+	return bestPh, bestF, bestC
+}
+
+// rxEncode codes p as rows of fields, each field a column coded as a numeric record or raw.
+func rxEncode(dst, p []byte, below int, st *rxStats) ([]byte, bool) {
+	e := nxEncoders.Get().(*nxEncoder)
+	defer nxEncoders.Put(e)
+	R, _ := rxStride(p, 1024)
+	if R == 0 {
+		return dst, false
+	}
+	ph, fields, estC := rxFields(e, p, R)
+	if st != nil {
+		st.est = estC * float64(len(p)/R) / 8
+	}
+	if st != nil && st.first {
+		st.first = false
+		st.fields = fmt.Sprint("R=", R, " ph=", ph, " ", fields)
+	}
+	if len(fields) == 0 {
+		return dst, false
+	}
+	start := ph % R
+	n := (len(p) - start) / R
+	tail := len(p) - start - n*R
+	if n < 64 {
+		return dst, false
+	}
+	head := len(dst)
+	dst = binary.AppendUvarint(dst, uint64(R))
+	dst = binary.AppendUvarint(dst, uint64(start))
+	dst = binary.AppendUvarint(dst, uint64(len(fields)))
+	for _, f := range fields {
+		b := byte(bits.TrailingZeros(uint(f.w)))
+		if f.be {
+			b |= 4
+		}
+		dst = append(dst, b)
+	}
+	dst = append(dst, p[:start]...)
+	dst = append(dst, p[len(p)-tail:]...)
+	col := make([]byte, 0, n*8)
+	recs := make([][]byte, len(fields))
+	raws := make([]int, len(fields))
+	for fi, f := range fields {
+		col = col[:0]
+		for i := range n {
+			o := start + i*R + f.off
+			col = append(col, p[o:o+f.w]...)
+		}
+		raws[fi] = len(col)
+		if len(col) >= 256 {
+			s := nxShape{w: f.w, be: f.be, g: 1}
+			if rxNoRows {
+				s = rxRefine(e, col, s)
+			} else {
+				s = e.refine(col, s)
+			}
+			if !math.IsInf(s.est, 1) && s.est < 7.9 {
+				if rec := e.encode(nil, col, s); len(rec) < len(col) {
+					recs[fi] = rec
+					if st != nil {
+						st.shapes[fmt.Sprintf("w%d mp%d p%d", f.w, s.mp, s.pred)]++
+					}
+				}
+			}
+		}
+	}
+	// fields numbers do not describe well go to one block of byte planes, if that is shorter
+	inBlock := make([]bool, len(fields))
+	planes := func(delta bool) []byte {
+		var pl []byte
+		for fi, f := range fields {
+			if !inBlock[fi] {
+				continue
+			}
+			for j := range f.w {
+				prev := byte(0)
+				for i := range n {
+					v := p[start+i*R+f.off+j]
+					if delta {
+						pl = append(pl, v-prev)
+						prev = v
+					} else {
+						pl = append(pl, v)
+					}
+				}
+			}
+		}
+		return pl
+	}
+	var blk []byte
+	mode := byte(0)
+	if rxLeftover {
+		alone := 0
+		for fi := range fields {
+			if recs[fi] == nil || len(recs[fi]) > raws[fi]/2 {
+				inBlock[fi] = true
+				alone += raws[fi]
+				if recs[fi] != nil {
+					alone += len(recs[fi]) - raws[fi]
+				}
+			}
+		}
+		if alone > 0 {
+			sc := scEncoders.Get().(*scEncoder)
+			a := sc.block(nil, planes(false))
+			b := sc.block(nil, planes(true))
+			scEncoders.Put(sc)
+			mode, blk = 1, a
+			if len(b) < len(a) {
+				mode, blk = 2, b
+			}
+			if len(blk) >= alone {
+				clear(inBlock)
+				blk = nil
+			}
+		}
+	}
+	for fi := range fields {
+		switch {
+		case inBlock[fi]:
+			dst = binary.AppendUvarint(dst, 1)
+		case recs[fi] == nil:
+			dst = binary.AppendUvarint(dst, 0)
+			f := fields[fi]
+			for i := range n {
+				o := start + i*R + f.off
+				dst = append(dst, p[o:o+f.w]...)
+			}
+		default:
+			dst = append(binary.AppendUvarint(dst, uint64(len(recs[fi]))), recs[fi]...)
+		}
+	}
+	if blk != nil {
+		dst = append(dst, mode)
+		dst = append(dst, blk...)
+	}
+	return dst, len(dst)-head < below
+}
+
+var rxNoRows = os.Getenv("F54LAB_NOROWS") != ""
+
+// rxRefine is nxEncoder.refine without the search for a second dimension: a field's column has one.
+func rxRefine(e *nxEncoder, p []byte, base nxShape) nxShape {
+	e.load(p, &base)
+	maps := [3]int{nxInt, nxOrd, nxDec}
+	nm, dec := 1, 0
+	if base.w >= 2 {
+		nm = 2
+	}
+	if base.w >= 4 {
+		if d, ok := nxDecimals(e.x, base.w); ok {
+			maps[nm] = nxDec
+			dec, nm = d, nm+1
+		}
+	}
+	best := base
+	best.est = math.Inf(1)
+	for _, mp := range maps[:nm] {
+		s := base
+		s.mp, s.dec = mp, dec
+		e.remap(&s)
+		extra := float64(e.fix) / float64(len(e.y))
+		for _, pr := range [...][3]int{{nxNone, 0, 0}, {nxLag, 1, 0}, {nxGrad, 1, 1}, {nxCube, 1, 0}} {
+			t := s
+			t.pred, t.l, t.m = pr[0], pr[1], pr[2]
+			if t.est = (e.spread(e.y, &t) + extra) / float64(s.w); t.est < best.est*0.997 {
+				best = t
+			}
+		}
+	}
+	return best
+}
+
+var rxLeftover = os.Getenv("F54LAB_LEFT") != ""
+
+func rxDecode(out, b []byte) bool {
+	R, k := binary.Uvarint(b)
+	if k <= 0 || R < 2 {
+		return false
+	}
+	b = b[k:]
+	start, k := binary.Uvarint(b)
+	if k <= 0 || start >= R {
+		return false
+	}
+	b = b[k:]
+	nf, k := binary.Uvarint(b)
+	if k <= 0 || nf == 0 || nf > R || len(b[k:]) < int(nf) {
+		return false
+	}
+	b = b[k:]
+	fs := make([]rxField, nf)
+	off := 0
+	for i := range fs {
+		fs[i] = rxField{off, 1 << (b[i] & 3), b[i]&4 != 0}
+		off += fs[i].w
+	}
+	if off != int(R) {
+		return false
+	}
+	b = b[nf:]
+	n := (len(out) - int(start)) / int(R)
+	tail := len(out) - int(start) - n*int(R)
+	if len(b) < int(start)+tail {
+		return false
+	}
+	copy(out, b[:start])
+	copy(out[len(out)-tail:], b[start:int(start)+tail])
+	b = b[int(start)+tail:]
+	col := make([]byte, n*8)
+	var left []rxField
+	for _, f := range fs {
+		l, k := binary.Uvarint(b)
+		if k <= 0 {
+			return false
+		}
+		b = b[k:]
+		c := col[:n*f.w]
+		if l == 1 {
+			left = append(left, f)
+			continue
+		}
+		if l == 0 {
+			if len(b) < len(c) {
+				return false
+			}
+			copy(c, b)
+			b = b[len(c):]
+		} else {
+			if uint64(len(b)) < l || !nxDecode(c, b[:l]) {
+				return false
+			}
+			b = b[l:]
+		}
+		for i := range n {
+			copy(out[int(start)+i*int(R)+f.off:], c[i*f.w:(i+1)*f.w])
+		}
+	}
+	if len(left) > 0 {
+		if len(b) < 1 {
+			return false
+		}
+		mode := b[0]
+		b = b[1:]
+		tot := 0
+		for _, f := range left {
+			tot += f.w * n
+		}
+		pl := make([]byte, tot)
+		switch mode {
+		case 0:
+			if len(b) != tot {
+				return false
+			}
+			copy(pl, b)
+		default:
+			if !scDecode(pl, b) {
+				return false
+			}
+			if mode == 2 {
+				for k := range tot / n {
+					prev := byte(0)
+					for i := range n {
+						prev += pl[k*n+i]
+						pl[k*n+i] = prev
+					}
+				}
+			}
+		}
+		b = nil
+		q := 0
+		for _, f := range left {
+			for j := range f.w {
+				for i := range n {
+					out[int(start)+i*int(R)+f.off+j] = pl[q]
+					q++
+				}
+			}
+		}
+	}
+	return len(b) == 0
+}
+
+// shuffle: byte planes of rows of R (Blosc's shuffle), coded by the static coder; and the same after a byte delta of rows.
+func shuffle(p []byte, R int, delta bool) []byte {
+	n := len(p) / R
+	q := make([]byte, 0, len(p))
+	for j := range R {
+		prev := byte(0)
+		for i := range n {
+			v := p[i*R+j]
+			if delta {
+				q = append(q, v-prev)
+				prev = v
+			} else {
+				q = append(q, v)
+			}
+		}
+	}
+	return append(q, p[n*R:]...)
+}
+
+type rxStats struct {
+	shapes map[string]int
+	first  bool
+	est    float64
+	fields string
+}
+
+func TestF54Lab(t *testing.T) {
+	files := strings.Fields(os.Getenv("F54LAB_FILES"))
+	out := os.Getenv("F54LAB_OUT")
+	dump := os.Getenv("F54LAB_DUMP") != ""
+	if len(files) == 0 || out == "" {
+		t.Skip("F54LAB_FILES and F54LAB_OUT")
+	}
+	os.MkdirAll(out, 0o755)
+	lines, _ := os.Create(filepath.Join(out, "records.tsv"))
+	defer lines.Close()
+	fmt.Fprintln(lines, "file\trec\tlen\tdeflate\tincumbent\tcodec\tnx\tstatic\trow\tshuf\tshufd\tR\tnfields\trow_enc_ms\tinc_enc_ms\trow_dec_ms\tnx_dec_ms\trow_est")
+	comp := newPackCompressor()
+	comp.static, comp.num = true, true
+	sum := map[string][]float64{}
+	for _, f := range files {
+		data, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ch := newCDCChunker(bytes.NewReader(data))
+		st := &rxStats{shapes: map[string]int{}, first: true}
+		for idx := 0; ; idx++ {
+			c, err := ch.nextView()
+			if err != nil {
+				break
+			}
+			c = slices.Clone(c)
+			if dump {
+				os.WriteFile(filepath.Join(out, fmt.Sprintf("%s.%04d", filepath.Base(f), idx)), c, 0o644)
+			}
+			n := len(c)
+			d := packDeflateLen(c)
+			t0 := time.Now()
+			inc, codec := comp.encodeAlone(c)
+			incMs := time.Since(t0).Seconds() * 1e3
+			incN := len(inc)
+			nxN := n
+			if nb, ok := nxRecord(nil, c, n); ok {
+				nxN = len(nb)
+			}
+			sc := scEncoders.Get().(*scEncoder)
+			stN := len(sc.block(nil, c))
+			R, _ := rxStride(c, 1024)
+			shN, shdN := n, n
+			if R > 0 {
+				shN = len(sc.block(nil, shuffle(c, R, false)))
+				shdN = len(sc.block(nil, shuffle(c, R, true)))
+			}
+			scEncoders.Put(sc)
+			t1 := time.Now()
+			rw, ok := rxEncode(nil, c, n, st)
+			rowMs := time.Since(t1).Seconds() * 1e3
+			rowN, nf := n, 0
+			decMs, nxDecMs := 0.0, 0.0
+			if ok {
+				rowN = len(rw)
+				back := make([]byte, n)
+				t2 := time.Now()
+				if !rxDecode(back, rw) || !bytes.Equal(back, c) {
+					t.Fatalf("%s record %d: row record does not decode to its bytes", f, idx)
+				}
+				decMs = time.Since(t2).Seconds() * 1e3
+				nf = int(rw[2])
+			}
+			if codec == packCodecNum {
+				back := make([]byte, n)
+				t3 := time.Now()
+				nxDecode(back, inc)
+				nxDecMs = time.Since(t3).Seconds() * 1e3
+			}
+			fmt.Fprintf(lines, "%s\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%.2f\t%.2f\t%.3f\t%.3f\t%.0f\n", filepath.Base(f), idx, n, d, incN, codec, nxN, stN, rowN, shN, shdN, R, nf, rowMs, incMs, decMs, nxDecMs, st.est)
+			s := sum[f]
+			if s == nil {
+				s = make([]float64, 7)
+			}
+			s[0] += float64(n)
+			s[1] += float64(d)
+			s[2] += float64(incN)
+			s[3] += float64(min(rowN, incN))
+			s[4] += float64(min(shN, incN))
+			s[5] += float64(min(shdN, incN))
+			s[6] += float64(min(rowN, shN, shdN, incN))
+			sum[f] = s
+		}
+		ch.release()
+		s := sum[f]
+		t.Logf("%-28s %9.0f  defl %.3f  inc %.3f  +row %.3f  +shuf %.3f  +shufd %.3f  best %.3f  %v %s", filepath.Base(f), s[0], s[1]/s[0], s[2]/s[0], s[3]/s[0], s[4]/s[0], s[5]/s[0], s[6]/s[0], st.shapes, st.fields)
+	}
+}

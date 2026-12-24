@@ -1,0 +1,70 @@
+//go:build f54panel
+
+// F54 record panel: every CDC record of each file is stored by the pack writer of a hot pack (static, numeric and row
+// records allowed) and by the same writer without row records (the pin's choice); both are decoded and compared.
+// go test -tags f54panel -run TestF54Panel -count=1 . with F54PANEL_FILES and F54PANEL_OUT (a TSV).
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestF54Panel(t *testing.T) {
+	files := strings.Fields(os.Getenv("F54PANEL_FILES"))
+	if len(files) == 0 {
+		t.Skip("F54PANEL_FILES")
+	}
+	out, err := os.Create(os.Getenv("F54PANEL_OUT"))
+	mustOK(t, err)
+	defer out.Close()
+	fmt.Fprintln(out, "file\trec\tlen\tdeflate\tpin\tpin_codec\tcand\tcand_codec\tpin_enc_us\tcand_enc_us\tpin_price\tcand_price\tdec_us")
+	comp := newPackCompressor()
+	for _, f := range files {
+		data, err := os.ReadFile(f)
+		mustOK(t, err)
+		ch := newCDCChunker(bytes.NewReader(data))
+		var tot [3]int64
+		for idx := 0; ; idx++ {
+			c, err := ch.nextView()
+			if err != nil {
+				break
+			}
+			c = slices.Clone(c)
+			arm := func(rows bool) ([]byte, byte, time.Duration, int64) {
+				packRows = rows
+				comp.static, comp.num, comp.row = true, true, rows
+				t0 := time.Now()
+				z, codec := comp.encodeAlone(c)
+				d := time.Since(t0)
+				return slices.Clone(z), codec, d, packPriceLen(c)
+			}
+			pz, pc, pd, pp := arm(false)
+			cz, cc, cd, cp := arm(true)
+			var dec time.Duration
+			if cc == packCodecRow {
+				back := make([]byte, len(c))
+				t0 := time.Now()
+				ok := rxDecode(back, cz)
+				dec = time.Since(t0)
+				if !ok || !bytes.Equal(back, c) {
+					t.Fatalf("%s record %d does not come back", f, idx)
+				}
+			}
+			fmt.Fprintf(out, "%s\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n", filepath.Base(f), idx, len(c), packDeflateLen(c), len(pz), pc, len(cz), cc,
+				pd.Microseconds(), cd.Microseconds(), pp, cp, dec.Microseconds())
+			tot[0] += int64(len(c))
+			tot[1] += int64(len(pz))
+			tot[2] += int64(len(cz))
+		}
+		ch.release()
+		t.Logf("%-40s %10d pin %.3f cand %.3f", filepath.Base(f), tot[0], float64(tot[1])/float64(tot[0]), float64(tot[2])/float64(tot[0]))
+	}
+	packRows = true
+}
