@@ -110872,7 +110872,7 @@ func (b *repBuilder) encodeGzip(src io.ReaderAt, size int64) (*repObject, error)
 			return nil, err
 		}
 		sink = &repCodecSink{b: b, plain: f, max: min(int64(MaxGzipInflated), size*MaxGzipRatio+4096), digest: sha256.New()}
-		stats, _, err = repIREncodeStream(io.NewSectionReader(src, int64(len(header)), size-int64(len(header))), repIRStreamConfig{Target: 16 << 10, Profile: repIRAutoProfile, Mode: mode, ExplicitDynamic: explicit, RestartHeaders: b.seek && b.depth == 1, WorkPrice: int64(workPrice)}, sink)
+		stats, _, err = repIREncodeStream(io.NewSectionReader(src, int64(len(header)), size-int64(len(header))), repIRStreamConfig{Target: 16 << 10, Profile: repIRAutoProfile, Mode: mode, ExplicitDynamic: explicit, RestartHeaders: b.seek && b.depth == 1, WorkPrice: int64(workPrice), Exact: b.seek && dfxWrite}, sink)
 		if err == nil || !errors.Is(err, repIRErrLimit) {
 			break
 		}
@@ -110931,6 +110931,9 @@ func (b *repBuilder) encodeGzip(src io.ReaderAt, size int64) (*repObject, error)
 		}
 		if len(deltas) != stats.Units {
 			return nil, fmt.Errorf("%w: gzip unit offsets", errRepCorrupt)
+		}
+		if stats.Exact {
+			out.Recipe = append(out.Recipe, dfxRecipeTag)
 		}
 		out.Recipe = repSeekAppend(out.Recipe, deltas)
 	}
@@ -114939,6 +114942,7 @@ type repIRBlockMeta struct {
 	// the block's tokens by zlibBlock. AutoPad (stored): zero padding bits, so
 	// PadLen is implied by the bit position.
 	Pred, AutoPad bool
+	PredBy        uint8 // DF174: the builder of a predicted header, repIRhZlib unless it says otherwise
 }
 
 // Port source: zeros3-z3/ir/model.go
@@ -114971,6 +114975,7 @@ const (
 	repIRE1Flate repIRCodec = 2 // E1 bytes through compress/flate
 	repIRE2      repIRCodec = 3 // range-coded structural
 	repIRPred    repIRCodec = 4 // predictor + corrections (predict.go)
+	repIRExact   repIRCodec = 5 // DF174: a compressor's own matcher + exceptions; only as a unit's codec
 )
 
 // Port source: zeros3-z3/ir/model.go
@@ -114984,6 +114989,8 @@ func (c repIRCodec) String() string {
 		return "E2"
 	case repIRPred:
 		return "P"
+	case repIRExact:
+		return "X"
 	}
 	return fmt.Sprintf("codec%d", uint8(c))
 }
@@ -115379,9 +115386,16 @@ type repIRcarry struct {
 	f   *repIRlongChains
 	end int64 // plaintext offset where the last unit ended
 	at  int   // its position in f
+
+	x    *dfxChains // of the exact units (DF174), which ended at xend
+	xend int64
 }
 
 func (c *repIRcarry) release() {
+	if c.x != nil {
+		dfxPool.Put(c.x)
+		c.x = nil
+	}
 	if c.f != nil {
 		repIRlongPool.Put(c.f)
 		c.f = nil
@@ -115957,6 +115971,12 @@ func (p *repIRpredictor) decodeUnitMode(data []byte, start, plainLen int, bucket
 }
 
 func (p *repIRpredictor) decodeUnitCarry(data []byte, start, plainLen int, buckets bool, carry *repIRcarry, abs int64) ([]repIRRun, error) {
+	if start < 0 || plainLen < 0 || start+plainLen > len(p.plain) {
+		return nil, repIRcorrupt("unit outside plaintext")
+	}
+	if len(data) > 0 && repIRCodec(data[0]) == repIRExact {
+		return dfxDecode(data, p.plain[:start+plainLen], start, abs, carry)
+	}
 	if len(data) < 1 || repIRCodec(data[0]&15) != repIRPred {
 		return nil, repIRcorrupt("predictive unit header")
 	}
@@ -115964,9 +115984,6 @@ func (p *repIRpredictor) decodeUnitCarry(data []byte, start, plainLen int, bucke
 		return nil, repIRcorrupt("unknown predictor profile %d", data[0]>>4)
 	}
 	p.prof = &repIRProfiles[data[0]>>4] // units carry their profile
-	if start < 0 || start+plainLen > len(p.plain) {
-		return nil, repIRcorrupt("unit outside plaintext")
-	}
 	w, m := repIRnewWindowFor(p.plain, start, plainLen, p.prof, buckets, carry, abs), repIRnewPredModel(p.prof)
 	defer w.release()
 	io := &repIRrcio{dec: repIRnewDecoder(data[1:])}
@@ -116157,7 +116174,9 @@ func repIRMaterializeRange(skel []byte, ix *repIRRangeIndex, step int, unit func
 		}
 		need.UnitBytes += len(data)
 		need.UnitsDecoded++
-		runs, err := repIRnewPredictor(pl, 0).decodeUnit(data, int(startPos[k]-wbase), u.PlainLen)
+		var carry repIRcarry
+		runs, err := repIRnewPredictor(pl, 0).decodeUnitCarry(data, int(startPos[k]-wbase), u.PlainLen, false, &carry, startPos[k])
+		carry.release()
 		if err != nil {
 			return nil, fmt.Errorf("unit %d: %w", k, err)
 		}
@@ -116237,7 +116256,7 @@ func repIRMaterializeRange(skel []byte, ix *repIRRangeIndex, step int, unit func
 			for _, tk := range toks {
 				plainLen += repIRtokenPlain(tk)
 			}
-			kind, pm, ok := repIRzlibBlock(toks, plainLen)
+			kind, pm, ok := repIRpredictBlock(m.PredBy, toks, plainLen)
 			if !ok || kind != repDFDynamic {
 				return nil, need, repIRcorrupt("block %d: predicted header is not dynamic", bi)
 			}
@@ -116760,6 +116779,7 @@ const (
 	repIRhKindShft = 1
 	repIRhFlag3    = 8
 	repIRhFlag4    = 16
+	repIRhByShft   = 5 // DF174: who built a predicted dynamic header (two bits)
 )
 
 // Port source: zeros3-z3/ir/skeleton.go
@@ -116795,7 +116815,7 @@ func repIRencodeBlockMeta(dst []byte, m *repIRBlockMeta, prevN int) []byte {
 		}
 	case repDFDynamic:
 		if m.Pred {
-			h |= repIRhFlag3
+			h |= repIRhFlag3 | m.PredBy<<repIRhByShft
 		}
 		if m.NTokens == prevN {
 			h |= repIRhFlag4
@@ -116918,8 +116938,10 @@ func repIRParseSkeleton(b []byte, maxPlain int) (*repIRSkeleton, error) {
 		if r.err != nil {
 			return nil, r.err
 		}
-		if h > repIRhFlag4|repIRhFlag3|2<<repIRhKindShft|repIRhFinal {
-			return nil, repIRcorrupt("block %d header byte %#x", i, h)
+		by := h >> repIRhByShft
+		h &= 1<<repIRhByShft - 1
+		if h > repIRhFlag4|repIRhFlag3|2<<repIRhKindShft|repIRhFinal || by > repIRhMiniz || by != 0 && (h&repIRhFlag3 == 0 || repDFBlockKind(h>>repIRhKindShft&3) != repDFDynamic) {
+			return nil, repIRcorrupt("block %d header byte %#x", i, h|by<<repIRhByShft)
 		}
 		m := repIRBlockMeta{Final: h&repIRhFinal == 1, Kind: repDFBlockKind(h >> repIRhKindShft & 3)}
 		f3, f4 := h&repIRhFlag3 != 0, h&repIRhFlag4 != 0
@@ -116956,7 +116978,7 @@ func repIRParseSkeleton(b []byte, maxPlain int) (*repIRSkeleton, error) {
 			}
 			prevN = m.NTokens
 			if m.Kind == repDFDynamic {
-				m.Pred = f3
+				m.Pred, m.PredBy = f3, by
 				if m.Pred && m.NTokens > repIRmaxPredictTokens {
 					return nil, repIRcorrupt("block %d predicted header over %d tokens", i, repIRmaxPredictTokens)
 				}
@@ -117147,6 +117169,7 @@ type repIRStreamConfig struct {
 	// plaintext length with the declared one, keeps it raw.
 	PlainHint int64
 	WorkPrice int64 // predictor work allowed per byte saved (zero keeps size-only profile selection)
+	Exact     bool  // DF174: units and headers of a known compressor name it (readers need dfxFeature)
 	// Auto profile: units 0..ProbeFirst-1 and every ProbeEvery-th unit are
 	// encoded with every profile and the smallest wins until the next probe.
 	ProbeFirst, ProbeEvery int
@@ -117181,6 +117204,8 @@ type repIRStreamStats struct {
 	UnitBytes      int64
 	RingBytes      int
 	PredictedHdrs  int
+	ExactUnits     int    // DF174: units a named matcher explains
+	Exact          bool   // DF174: some unit or header needs dfxFeature
 	RangeIndexData []byte // delta-varint compressed bit offset at which each unit's first token is written
 	Pred           repIRPredStats
 }
@@ -117251,6 +117276,10 @@ type repIRstreamEnc struct {
 	workers    int
 	sem        chan struct{}
 	pending    []*repIRunitJob // units encoding or encoded but not yet handed to the sink, in order
+
+	exact  *dfxMatcher // DF174: explains the units so far
+	lead   uint32      // literals since the last match before the open unit
+	predBy uint8       // who built the last predicted header
 }
 
 // Port source: zeros3-z3/ir/stream.go
@@ -117368,6 +117397,7 @@ func (e *repIRstreamEnc) BeginBlock(b *repDFBlock) error {
 // Port source: zeros3-z3/ir/stream.go
 func (e *repIRstreamEnc) StoredData(p []byte) error {
 	e.stored = append(e.stored, p...)
+	e.lead = 0
 	e.gear(p)
 	e.pos += int64(len(p))
 	e.size, e.pend = 0, false
@@ -117446,9 +117476,15 @@ func (e *repIRstreamEnc) EndBlock(b *repDFBlock, tokens int) error {
 			if !e.cfg.NoHeaderPred && !e.cfg.ExplicitDynamic && !e.over && !(e.cfg.RestartHeaders && e.blkPlain > repIRrestartPredMax) {
 				blk := e.cur
 				blk.Tokens, blk.PlainLen = e.toks, e.blkPlain
-				if repIRblockPredicted(&blk) {
-					m.Pred = true
+				for i := range repIRhMiniz + 1 {
+					by := (e.predBy + i) % (repIRhMiniz + 1)
+					if by != repIRhZlib && !e.cfg.Exact || !repIRblockPredictedBy(by, &blk) {
+						continue
+					}
+					m.Pred, m.PredBy, e.predBy = true, by, by
 					e.stats.PredictedHdrs++
+					e.stats.Exact = e.stats.Exact || by != repIRhZlib
+					break
 				}
 			}
 		}
@@ -117485,10 +117521,59 @@ func (e *repIRstreamEnc) flushUnit() error {
 	k := e.nunits
 	probe := e.cfg.Profile == repIRAutoProfile && (e.cfg.WorkPrice > 0 || k < e.cfg.ProbeFirst || k%e.cfg.ProbeEvery == 0)
 	job := &repIRunitJob{k: k, plain: plain, rel: rel, plainLen: plainLen, runs: e.runs, done: make(chan struct{})}
-	if e.workers > 1 { // the ring is overwritten as the parse continues
+	exact := e.cfg.Exact && e.cfg.Profile == repIRAutoProfile && e.cfg.WorkPrice == 0
+	abs, lead := e.unitPos, int(e.lead)
+	switch last := len(e.runs) - 1; {
+	case e.runs[last].M != 0:
+		e.lead = 0
+	case last == 0:
+		e.lead += e.runs[last].Lits
+	default:
+		e.lead = e.runs[last].Lits
+	}
+	if exact && (probe || e.exact != nil) {
+		// The first matcher without an exception takes the unit; one with a few is kept beside the generic profiles.
+		if probe {
+			var clean bool
+			if job.data, e.exact, clean = dfxChoose(e.exact, plain, rel, abs, lead, e.runs); clean {
+				probe = false
+			}
+		}
+	}
+	if e.workers > 1 && (probe || job.data == nil) { // the ring is overwritten as the parse continues
 		job.plain, job.runs = repIRcloneBuf(plain), slices.Clone(e.runs)
 	}
 	switch {
+	case job.data != nil && !probe:
+		close(job.done)
+	case e.exact != nil && !probe:
+		x, prof := e.exact, e.curProf
+		run := func() {
+			data, _, clean := dfxChoose(x, job.plain, rel, abs, lead, job.runs)
+			if !clean {
+				p := repIRpredictor{plain: job.plain, prof: &repIRProfiles[prof]}
+				if d, err := p.encode(job.runs, rel, plainLen, nil); err == nil && (data == nil || len(d) < len(data)) {
+					data = d
+				}
+			}
+			if job.data = data; data == nil {
+				job.err = fmt.Errorf("ir: no profile could encode unit %d", k)
+			}
+		}
+		if e.workers > 1 {
+			go func() {
+				e.sem <- struct{}{}
+				defer func() { <-e.sem; close(job.done) }()
+				run()
+				repIRfreeBuf(job.plain)
+			}()
+			break
+		}
+		run()
+		if job.err != nil {
+			return job.err
+		}
+		close(job.done)
 	case probe:
 		// every profile on the same unit; the smallest wins (the first of equals) and rules the units up to the next probe
 		ids := repIRModeProfiles(e.cfg.Mode)
@@ -117529,6 +117614,9 @@ func (e *repIRstreamEnc) flushUnit() error {
 			repIRfreeBuf(job.plain)
 		}
 		best := int64(math.MaxInt64)
+		if job.data != nil { // an exact unit with exceptions
+			best = int64(len(job.data))
+		}
 		for n, r := range res {
 			if r.data == nil {
 				continue
@@ -117542,6 +117630,9 @@ func (e *repIRstreamEnc) flushUnit() error {
 		}
 		if job.data == nil {
 			return fmt.Errorf("ir: no profile could encode unit %d", k)
+		}
+		if repIRCodec(job.data[0]) != repIRExact {
+			e.exact = nil
 		}
 		close(job.done)
 	case e.workers > 1:
@@ -117587,6 +117678,10 @@ func (e *repIRstreamEnc) drain(keep int) error {
 			return err
 		}
 		e.stats.UnitBytes += int64(len(j.data))
+		if repIRCodec(j.data[0]) == repIRExact {
+			e.stats.ExactUnits++
+			e.stats.Exact = true
+		}
 		e.pr.Stats.add(j.pred)
 	}
 	return nil
@@ -117899,7 +117994,7 @@ func repIRReconstructStream(w io.Writer, skel []byte, unit func(i int) ([]byte, 
 				}
 				buf = append(buf, t)
 			}
-			kind, pm, ok := repIRzlibBlock(buf, int(pos-start))
+			kind, pm, ok := repIRpredictBlock(m.PredBy, buf, int(pos-start))
 			if !ok || kind != repDFDynamic {
 				return repIRcorrupt("block %d: predicted header is not dynamic", bi)
 			}
@@ -118644,18 +118739,748 @@ func repIRzlibBlock(toks []repDFToken, storedLen int) (kind repDFBlockKind, m re
 
 // Port source: zeros3-z3/ir/ztrees.go
 // blockPredicted reports whether zlibBlock reproduces the block's kind and header.
-func repIRblockPredicted(b *repDFBlock) bool {
+func repIRblockPredicted(b *repDFBlock) bool { return repIRblockPredictedBy(repIRhZlib, b) }
+
+// repIRblockPredictedBy is repIRblockPredicted for builder by.
+func repIRblockPredictedBy(by uint8, b *repDFBlock) bool {
 	if b.Kind == repDFStored {
 		return false
 	}
-	kind, m, ok := repIRzlibBlock(b.Tokens, b.PlainLen)
+	kind, m, ok := repIRpredictBlock(by, b.Tokens, b.PlainLen)
 	if !ok || kind != b.Kind {
 		return false
 	}
 	if kind == repDFFixed {
 		return true
 	}
-	return m.HLIT == b.HLIT && m.HDIST == b.HDIST && m.HCLEN == b.HCLEN && m.CLLens == b.CLLens && reflect.DeepEqual(m.CLSyms, b.CLSyms)
+	return m.HLIT == b.HLIT && m.HDIST == b.HDIST && m.HCLEN == b.HCLEN && m.CLLens == b.CLLens && slices.Equal(m.CLSyms, b.CLSyms)
+}
+
+// ---- exact DEFLATE matchers (DF174) -----------------------------------------------
+//
+// Most compressed artifacts were written by a handful of compressors whose parse is a function of the plaintext:
+// zlib's deflate_slow (levels 4-9; GNU gzip, CPython, Ruby and Java use the same matcher), the zlib of Chromium and
+// Node.js (another hash), Go's compress/flate up to Go 1.26, and miniz_oxide (flate2). A unit such a matcher
+// explains names it and lists only the tokens where the stream differs (codec repIRExact), instead of coding every
+// decision against a generic model. Like every unit it decodes from its plaintext and the 32 KiB before it: these
+// matchers insert every position into their chains, so the chains at a token boundary do not depend on the tokens
+// before it; the one bit of history that does, the length the lazy step has to beat, opens the unit.
+//
+//	unit = codec byte | matcher id | uvarint length to beat | exceptions
+//	exception = uvarint tokens as predicted before it | uvarint 0 (literal) or length, uvarint distance
+//
+// The ids are part of the format. A unit is cut at a token boundary, so no search has to look beyond its plaintext.
+
+const (
+	dfxZlib = byte(iota)
+	dfxChromium
+	dfxGo
+	dfxMiniz
+)
+
+type dfxMatcher struct {
+	id     uint8
+	family byte
+	// zlib and Go: the level's good, lazy, nice and chain lengths. miniz: probes below and from 32 matched bytes
+	// (good, lazy); chain 1 is its greedy parse.
+	good, lazy, nice, chain int
+}
+
+// dfxFeature is the store feature of recipes that use exact units or headers; builds without DF174 refuse the store.
+const dfxFeature = "dflexact"
+
+// dfxWrite is false only in tests that build recipes as before DF174.
+var dfxWrite = true
+
+// dfxRecipeTag precedes the seek index of a gzip recipe that needs dfxFeature.
+const dfxRecipeTag = 'X'
+
+// dfxMatchers in the order they are tried: a unit takes the first that explains it without an exception.
+var dfxMatchers = func() []dfxMatcher {
+	levels := map[int][4]int{4: {4, 4, 16, 16}, 5: {8, 16, 32, 32}, 6: {8, 16, 128, 128}, 7: {8, 32, 128, 256}, 8: {32, 128, 258, 1024}, 9: {32, 258, 258, 4096}}
+	var out []dfxMatcher
+	add := func(family byte, ls ...int) {
+		for _, l := range ls {
+			c := levels[l]
+			out = append(out, dfxMatcher{family*32 + uint8(l), family, c[0], c[1], c[2], c[3]})
+		}
+	}
+	miniz := func(ls ...int) {
+		for _, l := range ls {
+			n := [...]int{0, 1, 6, 32, 16, 32, 128, 256, 512, 768, 1500}[l]
+			greedy := 0
+			if l <= 3 {
+				greedy = 1
+			}
+			out = append(out, dfxMatcher{dfxMiniz*32 + uint8(l), dfxMiniz, 1 + (n+2)/3, 1 + (n>>2+2)/3, 0, greedy})
+		}
+	}
+	add(dfxZlib, 6, 9)
+	add(dfxChromium, 9, 6)
+	add(dfxGo, 6, 5, 9)
+	miniz(6, 9)
+	add(dfxZlib, 8, 7, 5, 4)
+	add(dfxChromium, 8, 7, 5, 4)
+	add(dfxGo, 8, 7, 4)
+	miniz(8, 7, 5, 4, 10, 3, 2)
+	return out
+}()
+
+var dfxByID = func() (t [256]*dfxMatcher) {
+	for i := range dfxMatchers {
+		t[dfxMatchers[i].id] = &dfxMatchers[i]
+	}
+	return
+}()
+
+const (
+	dfxWindow  = 32768
+	dfxMaxDist = dfxWindow - 262 // zlib's MAX_DIST
+	dfxMaxWork = 512             // chain steps per plaintext byte of a unit, plus 1 Mi: more is refused by writer and reader alike
+)
+
+// dfxChains holds the hash chains of a matcher over the last window; entries are positions counted from 1 at org.
+type dfxChains struct {
+	m    *dfxMatcher
+	org  int64 // plaintext offset of entry 1
+	next int   // the first entry not inserted
+	head [1 << 17]int32
+	prev [dfxWindow]int32
+}
+
+var dfxPool = sync.Pool{New: func() any { return new(dfxChains) }}
+
+// dfxRun predicts one unit: plain[start:end] with what precedes it, its first byte at stream offset abs.
+type dfxRun struct {
+	*dfxChains
+	p    []byte
+	k    int // entry = index into p + k
+	zero int // the entry of stream offset 0, which zlib never matches (0 when it is out of reach)
+	work int64
+	max  int64
+}
+
+func dfxStart(m *dfxMatcher, p []byte, start int, abs int64, carry *repIRcarry) *dfxRun {
+	c := carry.x
+	if c != nil && c.m == m && carry.xend == abs && abs-c.org < 1<<30 && int64(start) >= min(abs-c.org, dfxWindow) {
+		c = carry.x
+	} else {
+		if c == nil {
+			c = dfxPool.Get().(*dfxChains)
+		}
+		n := 1 << 15
+		if m.family == dfxGo {
+			n = 1 << 17
+		}
+		clear(c.head[:n])
+		base := max(0, start-dfxWindow)
+		c.m, c.org, c.next = m, abs-int64(start-base), 1
+		carry.x = c
+	}
+	r := &dfxRun{dfxChains: c, p: p, k: int(abs-c.org) - start + 1, max: int64(len(p)-start)*dfxMaxWork + 1<<20}
+	r.zero = int(max(1-c.org, 0))
+	carry.xend = abs + int64(len(p)-start)
+	r.insert(start)
+	return r
+}
+
+// insert enters every position before to that has enough bytes after it.
+func (r *dfxRun) insert(to int) {
+	p, i := r.p, r.next-r.k
+	head, prev := &r.head, &r.prev
+	switch r.m.family {
+	case dfxZlib, dfxMiniz:
+		for to = min(to, len(p)-2); i < to; i++ {
+			h := (uint32(p[i])<<10 ^ uint32(p[i+1])<<5 ^ uint32(p[i+2])) & 0x7fff
+			prev[(i+r.k)&(dfxWindow-1)] = head[h]
+			head[h] = int32(i + r.k)
+		}
+	case dfxChromium:
+		for to = min(to, len(p)-3); i < to; i++ {
+			h := (binary.LittleEndian.Uint32(p[i:])*66521 + 66521) >> 16 & 0x7fff
+			prev[(i+r.k)&(dfxWindow-1)] = head[h]
+			head[h] = int32(i + r.k)
+		}
+	case dfxGo:
+		for to = min(to, len(p)-3); i < to; i++ {
+			h := binary.BigEndian.Uint32(p[i:]) * 0x1e35a7bd >> 15
+			prev[(i+r.k)&(dfxWindow-1)] = head[h]
+			head[h] = int32(i + r.k)
+		}
+	}
+	r.next = max(r.next, i+r.k)
+}
+
+// find is the match the compressor holds at q when it already has one of length beat at q-1 (0: none): a length
+// over beat, or 0.
+func (r *dfxRun) find(q, beat int) (length, dist int) {
+	r.insert(q + 1)
+	p, m := r.p, r.m
+	look := min(258, len(p)-q)
+	at := q + r.k
+	if r.next <= at || look <= beat { // too close to the end to be hashed
+		return 0, 0
+	}
+	if m.family == dfxMiniz {
+		return r.findMiniz(q, beat, look)
+	}
+	if beat >= m.lazy {
+		return 0, 0
+	}
+	// zlib's chain head may lie at MAX_DIST itself, the rest only before it; Go matches the whole window.
+	best, chain, nice := max(beat, 2), m.chain, min(m.nice, look)
+	first := max(at-dfxMaxDist-1, r.zero)
+	limit := max(at-dfxMaxDist, r.zero)
+	if m.family == dfxGo { // it looks for its longest match whatever it has to beat
+		best, first = 3, max(at-dfxWindow-1, 0)
+		limit = first
+	} else if beat >= m.good {
+		chain >>= 2
+	}
+	if best >= look {
+		return 0, 0
+	}
+	cur := int(r.prev[at&(dfxWindow-1)])
+	if cur <= first {
+		r.work++
+		return 0, 0
+	}
+	steps := int64(0)
+	end := p[q : q+look]
+	if look >= 4 {
+		off, mask := best-3, ^uint32(0)
+		if best < 3 {
+			off, mask = 0, 0xffffff
+		}
+		tail := binary.LittleEndian.Uint32(end[off:]) & mask
+		for {
+			steps++
+			i := cur - r.k
+			if binary.LittleEndian.Uint32(p[i+off:])&mask == tail {
+				n := repIRmatchLen(p, i, q, look)
+				steps += int64(n >> 3)
+				if n > best && (m.family != dfxGo || n > 4 || q-i <= 4096) {
+					best, dist = n, q-i
+					if n >= nice {
+						break
+					}
+					off, mask = best-3, ^uint32(0)
+					tail = binary.LittleEndian.Uint32(end[off:])
+				}
+			}
+			cur = int(r.prev[cur&(dfxWindow-1)])
+			if chain--; chain == 0 || cur <= limit {
+				break
+			}
+		}
+	} else { // three bytes left
+		for {
+			steps++
+			if n := repIRmatchLen(p, cur-r.k, q, look); n > best {
+				best, dist = n, at-cur
+				break
+			}
+			cur = int(r.prev[cur&(dfxWindow-1)])
+			if chain--; chain == 0 || cur <= limit {
+				break
+			}
+		}
+	}
+	r.work += steps + 1
+	if dist == 0 || best <= beat || best == 3 && dist > 4096 {
+		return 0, 0
+	}
+	return best, dist
+}
+
+// findMiniz is miniz_oxide's find_match and the filters its lazy parse applies to the result.
+func (r *dfxRun) findMiniz(q, beat, look int) (length, dist int) {
+	p, at := r.p, q+r.k
+	best, probes := max(beat, 2), r.m.good
+	if best >= 32 {
+		probes = r.m.lazy
+	}
+	if look <= best {
+		return 0, 0
+	}
+	abs := r.org + int64(at) - 1
+	reach := int(min(abs, dfxWindow-258))
+	tail := binary.LittleEndian.Uint16(p[q+best-1:])
+	cur := at
+	steps := int64(0)
+probe:
+	for {
+		for {
+			if probes--; probes == 0 {
+				break probe
+			}
+			found := false
+			for range 3 {
+				steps++
+				cur = int(r.prev[cur&(dfxWindow-1)])
+				if cur <= 0 || at-cur > reach || (r.org+int64(cur)-1)&0xffff == 0 {
+					break probe
+				}
+				if binary.LittleEndian.Uint16(p[cur-r.k+best-1:]) == tail {
+					found = true
+					break
+				}
+			}
+			if found {
+				break
+			}
+		}
+		if n := repIRmatchLen(p, cur-r.k, q, look); n > best {
+			steps += int64(n >> 3)
+			best, dist = n, at-cur
+			if n == look {
+				break
+			}
+			tail = binary.LittleEndian.Uint16(p[q+best-1:])
+		}
+	}
+	r.work += steps + 1
+	if dist == 0 || best == 3 && dist >= 8<<10 || int(abs&(dfxWindow-1)) == dist {
+		return 0, 0
+	}
+	return best, dist
+}
+
+// settles reports whether a match of length n at q is taken without looking at q+1.
+func (m *dfxMatcher) settles(n int) bool { return m.family == dfxMiniz && (n >= 128 || m.chain == 1) }
+
+// dfxEncode describes the unit's tokens by matcher m. lits literals precede the unit since the last match: running
+// over them finds the length the match at its start has to beat. Over one exception in 64 tokens (and four), or an
+// exhausted work budget, it gives up. clean reports a unit without exceptions.
+func dfxEncode(m *dfxMatcher, p []byte, start int, abs int64, lits int, runs []repIRRun) (data []byte, clean bool) {
+	var carry repIRcarry
+	defer carry.release()
+	lits = min(lits, start, 258)
+	r := dfxStart(m, p, start-lits, abs-int64(lits), &carry)
+	beat := 0
+	for q := start - lits; q < start; q++ {
+		beat, _ = r.find(q, beat)
+	}
+	r.work, r.max = 0, int64(len(p)-start)*dfxMaxWork+1<<20
+	data = binary.AppendUvarint([]byte{byte(repIRExact), m.id}, uint64(beat))
+	q, n, seen, wrong := start, 0, 0, 0
+	l, d := r.find(q, beat)
+	for _, run := range runs {
+		for i := uint32(0); ; i++ {
+			lit := i < run.Lits
+			if !lit && run.M == 0 {
+				break
+			}
+			nl, nd := 0, 0
+			ahead := l == 0 || !m.settles(l)
+			if ahead && q+1 < len(p) {
+				nl, nd = r.find(q+1, l)
+			}
+			match := l > 0 && nl == 0
+			ok := match != lit
+			tl := 1
+			if !lit {
+				tl = run.M.Length()
+				ok = ok && tl == l && run.M.Distance() == d && repIRcanonical(run.M)
+			}
+			seen++
+			if ok {
+				n++
+			} else {
+				if wrong++; wrong > 4+seen/64 || !lit && !repIRcanonical(run.M) {
+					return nil, false
+				}
+				data = binary.AppendUvarint(data, uint64(n))
+				n = 0
+				if lit {
+					data = append(data, 0)
+				} else {
+					data = binary.AppendUvarint(binary.AppendUvarint(data, uint64(tl)), uint64(run.M.Distance()))
+				}
+			}
+			if r.work > r.max {
+				return nil, false
+			}
+			q += tl
+			if lit {
+				l, d = nl, nd
+				if !ahead && q < len(p) {
+					l, d = r.find(q, 0)
+				}
+				continue
+			}
+			l, d = 0, 0
+			if q < len(p) {
+				l, d = r.find(q, 0)
+			}
+			break
+		}
+	}
+	return data, wrong == 0
+}
+
+// dfxChoose describes a unit by the first matcher that needs no exception, hint before the others; without one, by
+// the matcher with the shortest list, or not at all.
+func dfxChoose(hint *dfxMatcher, p []byte, start int, abs int64, lits int, runs []repIRRun) (data []byte, m *dfxMatcher, clean bool) {
+	if hint != nil {
+		if data, clean = dfxEncode(hint, p, start, abs, lits, runs); clean {
+			return data, hint, true
+		}
+		if m = hint; data == nil {
+			m = nil
+		}
+	}
+	for i := range dfxMatchers {
+		x := &dfxMatchers[i]
+		if x == hint {
+			continue
+		}
+		d, clean := dfxEncode(x, p, start, abs, lits, runs)
+		if clean {
+			return d, x, true
+		}
+		if d != nil && (data == nil || len(d) < len(data)) {
+			data, m = d, x
+		}
+	}
+	return data, m, false
+}
+
+// dfxDecode rebuilds the unit's tokens.
+func dfxDecode(data []byte, p []byte, start int, abs int64, carry *repIRcarry) ([]repIRRun, error) {
+	bad := func(what string) error { return repIRcorrupt("exact unit: %s", what) }
+	if len(data) < 3 || data[0] != byte(repIRExact) || dfxByID[data[1]] == nil {
+		return nil, bad("matcher")
+	}
+	m := dfxByID[data[1]]
+	data = data[2:]
+	num := func(limit uint64) (int, bool) {
+		v, n := binary.Uvarint(data)
+		if n <= 0 || v > limit || n > 1 && data[n-1] == 0 {
+			return 0, false
+		}
+		data = data[n:]
+		return int(v), true
+	}
+	beat, ok := num(258)
+	if !ok {
+		return nil, bad("length to beat")
+	}
+	wait := -1 // tokens before the next exception
+	next := func() bool {
+		wait = -1
+		if len(data) == 0 {
+			return true
+		}
+		wait, ok = num(uint64(len(p)))
+		return ok
+	}
+	if !next() {
+		return nil, bad("exception position")
+	}
+	r := dfxStart(m, p, start, abs, carry)
+	var runs []repIRRun
+	lits := uint32(0)
+	q := start
+	l, d := r.find(q, beat)
+	for q < len(p) {
+		nl, nd := 0, 0
+		ahead := l == 0 || !m.settles(l)
+		if ahead && q+1 < len(p) {
+			nl, nd = r.find(q+1, l)
+		}
+		tl, td := l, d
+		if nl != 0 {
+			tl = 0
+		}
+		if wait == 0 {
+			if tl, ok = num(258); !ok || tl == 1 || tl == 2 || tl > len(p)-q {
+				return nil, bad("exception length")
+			}
+			if tl != 0 {
+				if td, ok = num(dfxWindow); !ok || td == 0 || int64(td) > abs+int64(q-start) {
+					return nil, bad("exception distance")
+				}
+			}
+			if !next() {
+				return nil, bad("exception position")
+			}
+		} else if wait > 0 {
+			wait--
+		}
+		if r.work > r.max {
+			return nil, fmt.Errorf("%w: exact matcher work", repIRErrLimit)
+		}
+		if tl == 0 {
+			lits++
+			q++
+			l, d = nl, nd
+			if !ahead && q < len(p) {
+				l, d = r.find(q, 0)
+			}
+			continue
+		}
+		sym, extra := repIRlengthCode(tl)
+		dc, de := repIRdistCodeOf(td)
+		runs = append(runs, repIRRun{Lits: lits, M: repDFMatch(sym, extra, dc, de)})
+		lits = 0
+		q += tl
+		l, d = 0, 0
+		if q < len(p) {
+			l, d = r.find(q, 0)
+		}
+	}
+	if len(data) != 0 || wait >= 0 {
+		return nil, bad("exception after the last token")
+	}
+	if lits > 0 {
+		runs = append(runs, repIRRun{Lits: lits})
+	}
+	return runs, nil
+}
+
+// ---- exact block headers: the Huffman code builders of Go and miniz_oxide (DF174) ----------
+
+// repIRPredictor numbers who built a predicted dynamic header; the skeleton's block byte names it.
+const (
+	repIRhZlib = uint8(iota)
+	repIRhGo
+	repIRhMiniz
+)
+
+// repIRpredictBlock is the block kind and dynamic header that builder by writes for a block of toks.
+func repIRpredictBlock(by uint8, toks []repDFToken, storedLen int) (kind repDFBlockKind, m repIRBlockMeta, ok bool) {
+	if by == repIRhZlib {
+		return repIRzlibBlock(toks, storedLen)
+	}
+	if len(toks) > repIRmaxPredictTokens {
+		return 0, m, false
+	}
+	var lit [286]uint32
+	var dist [30]uint32
+	lit[256] = 1
+	for _, t := range toks {
+		lit[t.Sym()]++
+		if !t.IsLiteral() {
+			dist[t.DistCode()]++
+		}
+	}
+	lengths := dfhGoLengths
+	if by == repIRhMiniz {
+		lengths = dfhMinizLengths
+	}
+	nl, nd := 286, 30
+	for lit[nl-1] == 0 {
+		nl--
+	}
+	for nd > 0 && dist[nd-1] == 0 {
+		nd--
+	}
+	if nd == 0 {
+		nd = 1
+		if by == repIRhGo {
+			dist[0] = 1
+		}
+	}
+	all := append(lengths(lit[:nl], 15), lengths(dist[:nd], 15)...)
+	m.Kind, m.HLIT, m.HDIST = repDFDynamic, uint8(nl-257), uint8(nd-1)
+	var freq [19]uint32
+	put := func(sym, extra int) {
+		m.CLSyms = append(m.CLSyms, repDFCLSym{Sym: uint8(sym), Extra: uint8(extra)})
+		freq[sym]++
+	}
+	for i := 0; i < len(all); {
+		v, n := all[i], 1
+		for i+n < len(all) && all[i+n] == v {
+			n++
+		}
+		i += n
+		if v == 0 {
+			for ; n >= 11; n -= min(n, 138) {
+				put(18, min(n, 138)-11)
+			}
+			if n >= 3 {
+				put(17, n-3)
+				n = 0
+			}
+		} else {
+			put(int(v), 0)
+			for n--; n >= 3; n -= min(n, 6) {
+				put(16, min(n, 6)-3)
+			}
+		}
+		for ; n > 0; n-- {
+			put(int(v), 0)
+		}
+	}
+	copy(m.CLLens[:], lengths(freq[:], 7))
+	n := 19
+	for n > 4 && m.CLLens[repIRclOrder[n-1]] == 0 {
+		n--
+	}
+	m.HCLEN = uint8(n - 4)
+	return repDFDynamic, m, true
+}
+
+type dfhSym struct {
+	freq uint32
+	sym  uint16
+}
+
+// dfhUsed lists the symbols in use by rising frequency, equals by symbol.
+func dfhUsed(freq []uint32) []dfhSym {
+	var out []dfhSym
+	for i, f := range freq {
+		if f != 0 {
+			out = append(out, dfhSym{f, uint16(i)})
+		}
+	}
+	slices.SortStableFunc(out, func(a, b dfhSym) int { return cmp.Compare(a.freq, b.freq) })
+	return out
+}
+
+// dfhAssign gives the most frequent symbols the shortest of the lengths counted.
+func dfhAssign(n int, used []dfhSym, count []int) []uint8 {
+	lens := make([]uint8, n)
+	last := len(used)
+	for l := 1; l < len(count); l++ {
+		for k := 0; k < count[l] && last > 0; k++ {
+			last--
+			lens[used[last].sym] = uint8(l)
+		}
+	}
+	return lens
+}
+
+// dfhGoLengths are the code lengths of compress/flate: an optimal length-limited code (package-merge), in which
+// a leaf that ties with a pair is taken after it.
+func dfhGoLengths(freq []uint32, limit int) []uint8 {
+	used := dfhUsed(freq)
+	n := len(used)
+	count := make([]int, limit+1)
+	if n <= 2 {
+		count[1] = n
+		return dfhAssign(len(freq), used, count)
+	}
+	limit = min(limit, n-1)
+	// rows[l] is the merged list of level l, as weights and whether each is a leaf.
+	type item struct {
+		w    uint64
+		leaf bool
+	}
+	rows := make([][]item, limit)
+	var prev []item
+	for l := range rows {
+		row := make([]item, 0, 2*n)
+		li, pi := 0, 0
+		for li < n || pi+1 < len(prev) {
+			if pi+1 >= len(prev) || li < n && uint64(used[li].freq) < prev[pi].w+prev[pi+1].w {
+				row = append(row, item{uint64(used[li].freq), true})
+				li++
+			} else {
+				row = append(row, item{prev[pi].w + prev[pi+1].w, false})
+				pi += 2
+			}
+		}
+		rows[l], prev = row, row
+	}
+	// the first 2n-2 items of the last row; each pair takes two of the row below
+	take := 2*n - 2
+	leaves := make([]int, limit+1) // leaves taken in the row of codes at least that long
+	for l := limit - 1; l >= 0; l-- {
+		k := 0
+		for _, it := range rows[l][:take] {
+			if it.leaf {
+				k++
+			}
+		}
+		leaves[limit-l] = k
+		take = 2 * (take - k)
+	}
+	for l := 1; l <= limit; l++ {
+		count[l] = leaves[l]
+		if l < limit {
+			count[l] -= leaves[l+1]
+		}
+	}
+	return dfhAssign(len(freq), used, count)
+}
+
+// dfhMinizLengths are those of miniz: an in-place Huffman construction (Moffat and Katajainen) on 16-bit counts,
+// cut to the limit by moving codes until the Kraft sum fits.
+func dfhMinizLengths(freq []uint32, limit int) []uint8 {
+	used := dfhUsed(freq)
+	n := len(used)
+	key := make([]uint16, n)
+	for i, u := range used {
+		key[i] = uint16(u.freq)
+	}
+	switch n {
+	case 0:
+		return make([]uint8, len(freq))
+	case 1:
+		key[0] = 1
+	default:
+		key[0] += key[1]
+		root, leaf := 0, 2
+		for next := 1; next < n-1; next++ {
+			if leaf >= n || key[root] < key[leaf] {
+				key[next] = key[root]
+				key[root] = uint16(next)
+				root++
+			} else {
+				key[next] = key[leaf]
+				leaf++
+			}
+			if leaf >= n || root < next && key[root] < key[leaf] {
+				key[next] += key[root]
+				key[root] = uint16(next)
+				root++
+			} else {
+				key[next] += key[leaf]
+				leaf++
+			}
+		}
+		key[n-2] = 0
+		for next := n - 3; next >= 0; next-- {
+			key[next] = key[key[next]] + 1
+		}
+		avail, inner, depth, root, next := 1, 0, uint16(0), n-2, n-1
+		for avail > 0 {
+			for root >= 0 && key[root] == depth {
+				inner++
+				root--
+			}
+			for avail > inner {
+				key[next] = depth
+				next--
+				avail--
+			}
+			avail, inner = 2*inner, 0
+			depth++
+		}
+	}
+	count := make([]int, limit+1)
+	for _, k := range key {
+		count[min(int(k), limit)]++
+	}
+	if n > 1 {
+		total := 0
+		for l := 1; l <= limit; l++ {
+			total += count[l] << (limit - l)
+		}
+		for ; total > 1<<limit; total-- {
+			count[limit]--
+			for l := limit - 1; l > 0; l-- {
+				if count[l] != 0 {
+					count[l]--
+					count[l+1] += 2
+					break
+				}
+			}
+		}
+	}
+	return dfhAssign(len(freq), used, count)
 }
 
 // Port source: zeros3-z3/zstdz3/bits.go
@@ -122084,6 +122909,7 @@ type gzRecipe struct {
 	header, trailer []byte
 	nTable          int
 	seek            []uint64 // per unit: bits from the previous unit's first token to this one's (nil: no seek index)
+	exact           bool     // DF174: needs dfxFeature
 }
 
 func gzipRecipe(rep *repObject) (*gzRecipe, error) {
@@ -122101,8 +122927,15 @@ func gzipRecipe(rep *repObject) (*gzRecipe, error) {
 	if gl, err := gzipHeaderLen(g.header); err != nil || gl != len(g.header) {
 		return nil, fmt.Errorf("%w: gzip header", errRepCorrupt)
 	}
+	r = r[n+int(hl)+8+k:]
+	if g.exact = len(r) > 0 && r[0] == dfxRecipeTag; g.exact {
+		r = r[1:]
+	}
 	var err error
-	g.seek, err = repSeekParse(r[n+int(hl)+8+k:], 1<<16)
+	g.seek, err = repSeekParse(r, 1<<16)
+	if err == nil && g.exact && g.seek == nil {
+		err = fmt.Errorf("%w: gzip recipe without a seek index", errRepCorrupt)
+	}
 	return g, err
 }
 
@@ -123111,7 +123944,7 @@ func (z *dfSeek) deflate(c *repCall, a, b int64, w io.Writer, pw *repPlainWin) e
 				buf = append(buf, x)
 				plainLen += repIRtokenPlain(x)
 			}
-			kind, pm, ok := repIRzlibBlock(buf, plainLen)
+			kind, pm, ok := repIRpredictBlock(m.PredBy, buf, plainLen)
 			if !ok || kind != repDFDynamic {
 				return repCorrupt("deflate block %d: predicted header is not dynamic", bi)
 			}
@@ -136645,7 +137478,7 @@ func (s *Store) AuthorityCaps() AuthCaps {
 	return AuthCaps{
 		Version: authXferVersion, StoreFormat: storeFormatVersionSupported, MaxDepth: authHardDepth,
 		Forms:    []string{"pin", "rep", "delta"},
-		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authXD5Feature, authJointFeature, authStackFeature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, authExePclnFeature, authManagedFeature, parquetExtFeature, sourceFeature},
+		Features: []string{authHardFeature, authStreamFeature, authZN7Feature, authIQ3Feature, authZW2Feature, authXD2Feature, authXD3Feature, authXD4Feature, authXD5Feature, authJointFeature, authStackFeature, authZW3Feature, authSeekFeature, authReachFeature, authCanonFeature, authExeFeature, spliceFeature, bitPatchFeature, deflateTranslateFeature, deflateTranslateRelativeFeature, zipSeekFeature, dfxFeature, authExePclnFeature, authManagedFeature, parquetExtFeature, sourceFeature},
 	}
 }
 
@@ -136850,6 +137683,9 @@ func (s *Store) authorityClosureFor(sha [32]byte, dst AuthCaps, destHas func([32
 			}
 			if need.zipSeek {
 				addFeature(zipSeekFeature)
+			}
+			if need.exact {
+				addFeature(dfxFeature)
 			}
 			if need.managed {
 				addFeature(authManagedFeature)
@@ -153279,6 +154115,7 @@ const (
 	// recipe carries zipSeekFeature: builds without DF107 refuse it.
 	zipSegDeflateIdx = 4
 	zipRecipeIndexed = 1         // recipe flag after the member count: segments may carry a seek index
+	zipRecipeExact   = 2         // and another: units or headers need dfxFeature (DF174)
 	zipSeekFeature   = "zipseek" // DF107: store feature of ZIP recipes with seek indexes
 	zipMaxEntries    = 1 << 20
 	zipMaxTable      = 256 << 20
@@ -153387,7 +154224,7 @@ func (b *repBuilder) encodeZip(src io.ReaderAt, size int64) (*repObject, error) 
 	var table []byte
 	var segs int64
 	var cur, plain int64
-	indexed, anyIndex := b.seek && zipWriteIndex, false
+	indexed, anyIndex, anyExact := b.seek && zipWriteIndex, false, false
 	raw := func(to int64) error {
 		if to <= cur {
 			return nil
@@ -153409,6 +154246,7 @@ func (b *repBuilder) encodeZip(src io.ReaderAt, size int64) (*repObject, error) 
 		skel       []byte
 		units      [][]byte
 		index      []byte // DF107: seek index (nil: none)
+		exact      bool   // DF174
 		ok, stored bool
 	}
 	var hdr [30]byte
@@ -153459,7 +154297,7 @@ func (b *repBuilder) encodeZip(src io.ReaderAt, size int64) (*repObject, error) 
 			go func(j *job, buf []byte) {
 				defer func() { <-sem; wg.Done() }()
 				sink := &zipPlainSink{}
-				st, _, err := repIREncodeStream(bytes.NewReader(buf), repIRStreamConfig{Target: 16 << 10, Profile: repIRAutoProfile, Workers: 1, RestartHeaders: indexed, PlainHint: j.z.usize}, sink)
+				st, _, err := repIREncodeStream(bytes.NewReader(buf), repIRStreamConfig{Target: 16 << 10, Profile: repIRAutoProfile, Workers: 1, RestartHeaders: indexed, PlainHint: j.z.usize, Exact: b.seek && dfxWrite}, sink)
 				if errors.Is(err, syscall.ENOSPC) {
 					emu.Lock()
 					rerr = err
@@ -153468,7 +154306,7 @@ func (b *repBuilder) encodeZip(src io.ReaderAt, size int64) (*repObject, error) 
 				if err != nil || st.StreamLen != j.z.csize || int64(len(sink.plain)) != j.z.usize || len(sink.units) != st.Units {
 					return // not exactly replayable: RAW
 				}
-				j.plain, j.skel, j.units, j.ok = sink.plain, st.Skeleton, sink.units, true
+				j.plain, j.skel, j.units, j.exact, j.ok = sink.plain, st.Skeleton, sink.units, st.Exact, true
 				if indexed && len(sink.units) > 1 {
 					j.index = st.RangeIndexData // DF107: restart points for ranges inside the entry
 				}
@@ -153488,6 +154326,7 @@ func (b *repBuilder) encodeZip(src io.ReaderAt, size int64) (*repObject, error) 
 			if _, err := pw.Write(j.plain); err != nil {
 				return nil, err
 			}
+			anyExact = anyExact || j.exact
 			if j.stored {
 				table = binary.AppendUvarint(append(table, zipSegStored), uint64(j.z.csize))
 			} else {
@@ -153535,26 +154374,32 @@ func (b *repBuilder) encodeZip(src io.ReaderAt, size int64) (*repObject, error) 
 	}
 	keep = true
 	recipe := binary.AppendUvarint(nil, uint64(len(members)))
-	if anyIndex {
-		recipe = append(recipe, zipRecipeIndexed)
+	if flags := byte(0); anyIndex || anyExact {
+		if anyIndex {
+			flags = zipRecipeIndexed
+		}
+		if anyExact {
+			flags |= zipRecipeExact
+		}
+		recipe = append(recipe, flags)
 	}
 	out := &repObject{Kind: repKindZip, Size: size, Members: append(members, body), Recipe: recipe}
 	return out, nil
 }
 
 // zipRecipeOf parses a ZIP recipe: the table member count and whether segments may carry a seek index.
-func zipRecipeOf(o *repObject) (nt uint64, indexed, ok bool) {
+func zipRecipeOf(o *repObject) (nt uint64, indexed, exact, ok bool) {
 	r := o.Recipe
 	nt, k := binary.Uvarint(r)
 	switch {
 	case k <= 0:
-		return 0, false, false
+		return 0, false, false, false
 	case k == len(r):
-		return nt, false, true
-	case k+1 == len(r) && r[k] == zipRecipeIndexed:
-		return nt, true, true
+		return nt, false, false, true
+	case k+1 == len(r) && r[k] != 0 && r[k] <= zipRecipeIndexed|zipRecipeExact:
+		return nt, r[k]&zipRecipeIndexed != 0, r[k]&zipRecipeExact != 0, true
 	}
-	return 0, false, false
+	return 0, false, false, false
 }
 
 // zipParse reads and checks a ZIP representation's table against the output and plaintext sizes.
@@ -153571,7 +154416,7 @@ func zipParseRejectedBacking(c *repCall, rejected *int) ([]zipSeg, error) {
 			return v, nil
 		}
 	}
-	nt, indexed, ok := zipRecipeOf(c.Rep)
+	nt, indexed, _, ok := zipRecipeOf(c.Rep)
 	if !ok || nt < 1 || nt+1 != uint64(len(c.Rep.Members)) || c.Rep.Members[nt].Role != repBody {
 		return nil, repCorrupt("zip recipe members")
 	}
@@ -171499,7 +172344,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature {
 			return x
 		}
 	}
@@ -171562,7 +172407,7 @@ func (s *Store) authRecordFeatures(rec *authRecord) ([]string, error) {
 		for _, f := range []struct {
 			on   bool
 			name string
-		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.zipSeek, zipSeekFeature}, {need.exePcln, authExePclnFeature}, {need.managed, authManagedFeature}, {need.pqExt, parquetExtFeature}, {need.source, sourceFeature}} {
+		}{{need.hard, authHardFeature}, {need.stream, authStreamFeature}, {need.seek, authSeekFeature}, {need.reach, authReachFeature}, {need.canon || len(rec.Bases) > 0, authCanonFeature}, {need.exe, authExeFeature}, {need.splice, spliceFeature}, {need.bitPatch, bitPatchFeature}, {need.translate, deflateTranslateFeature}, {need.translateRelative, deflateTranslateRelativeFeature}, {need.zipSeek, zipSeekFeature}, {need.exact, dfxFeature}, {need.exePcln, authExePclnFeature}, {need.managed, authManagedFeature}, {need.pqExt, parquetExtFeature}, {need.source, sourceFeature}} {
 			if f.on {
 				out = append(out, f.name)
 			}
@@ -205034,6 +205879,7 @@ type repReplayNeeds struct {
 	translate         bool // GF7: exact translated DEFLATE blocks
 	translateRelative bool // DF2: sparse arithmetic distance corrections
 	zipSeek           bool // DF107: ZIP DEFLATE entries carry seek indexes
+	exact             bool // DF174: exact DEFLATE matchers (dfxFeature)
 	exePcln           bool // DF109: a kind-15 table codes the Go function table
 	managed           bool // DF111: a DEX or CLR representation over a canonical stream
 	pqExt             bool // DF113: a Parquet recipe carries fragment directories or repeated levels
@@ -205078,8 +205924,8 @@ func (s *Store) repRootReplay(r *repRoot) (need repReplayNeeds, err error) {
 		need.translate = need.translate || obj.Kind == repKindDeflateTranslate
 		need.translateRelative = need.translateRelative || obj.Kind == repKindDeflateTranslate && len(obj.Recipe) >= 5 && obj.Recipe[4] == translateRelativeMode
 		if obj.Kind == repKindZip {
-			_, ix, _ := zipRecipeOf(obj)
-			need.zipSeek = need.zipSeek || ix
+			_, ix, x, _ := zipRecipeOf(obj)
+			need.zipSeek, need.exact = need.zipSeek || ix, need.exact || x
 		}
 		need.hard = need.hard || obj.Kind == repKindSplice && splNeedsHard(env, id, obj)
 		switch obj.Kind {
@@ -205089,6 +205935,7 @@ func (s *Store) repRootReplay(r *repRoot) (need repReplayNeeds, err error) {
 				return need, err
 			}
 			need.seek = need.seek || g.seek != nil
+			need.exact = need.exact || g.exact
 		case repKindZstd:
 			_, sizes, rt, err := zstdRecipeReach(obj)
 			if err != nil {

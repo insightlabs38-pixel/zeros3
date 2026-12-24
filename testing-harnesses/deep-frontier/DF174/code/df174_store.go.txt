@@ -1,0 +1,147 @@
+//go:build df174lab
+
+package main
+
+// Store lab: PUT every file of a family as versions of one key, optimize, online maintenance, exact read-back, verify -deep.
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"os"
+	"os/exec"
+	"runtime/pprof"
+	"slices"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func must(t testing.TB, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func labCPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+func labRead(s *Store, man manifestV1, a, b int64) ([]byte, error) {
+	rd := s.openObjectReader(man, byteRange{a, b})
+	defer rd.close()
+	out := make([]byte, 0, b-a+1)
+	for {
+		p, err := rd.next()
+		out = append(out, p...)
+		if err != nil {
+			if err.Error() == "EOF" {
+				return out, nil
+			}
+			return out, err
+		}
+	}
+}
+
+func labPolicy(name string) OptimizePolicy {
+	p := defaultServeOptimizePolicy()
+	switch name {
+	case "default":
+	case "canon":
+		p.Canonical = true
+	case "arc", "arccanon":
+		p.Profile, p.Order = "archive", "oldest"
+		p.Canonical = name == "arccanon"
+	case "strong":
+		p.Profile, p.Order = "archive", "oldest"
+		p.MaxDepth, p.MaxBases, p.Candidates, p.MinSaving = 4, 4, 8, 0.02
+		p.Canonical, p.Executables, p.Splice, p.HardCodecs = true, true, true, true
+	}
+	return p
+}
+
+func labDu(dir string) int64 {
+	out, _ := exec.Command("du", "-sB1", "--exclude=plan-cache", dir).Output()
+	var n int64
+	fmt.Sscan(string(out), &n)
+	return n
+}
+
+func TestLabStore(t *testing.T) {
+	fams, files := labFamilies(t, os.Getenv("CORPUS"))
+	for _, f := range fams {
+		if len(files[f]) < 2 {
+			continue
+		}
+		slices.Sort(files[f])
+		for _, pn := range strings.Split(os.Getenv("POL"), ",") {
+			dir := t.TempDir()
+			if k := os.Getenv("KEEP"); k != "" {
+				dir = k + "/" + f + "." + pn
+				os.RemoveAll(dir)
+			}
+			s, err := openStoreWith(dir, true, true, true)
+			must(t, err)
+			must(t, s.CreateBucket("b"))
+			var logical int64
+			for _, p := range files[f] {
+				b, _ := os.ReadFile(p)
+				logical += int64(len(b))
+				_, err = s.PutObject("b", f, b, "application/octet-stream", nil)
+				must(t, err)
+			}
+			c0, w0 := labCPU(), time.Now()
+			if pp := os.Getenv("PPROF"); pp != "" {
+				pf, _ := os.Create(pp)
+				pprof.StartCPUProfile(pf)
+			}
+			rep, err := s.AuthorityOptimize(t.Context(), labPolicy(pn))
+			if os.Getenv("PPROF") != "" {
+				pprof.StopCPUProfile()
+			}
+			must(t, err)
+			oc, ow := labCPU()-c0, time.Since(w0)
+			for range 4 {
+				_, err := s.maintainOnline(t.Context(), defaultMaintOptions())
+				must(t, err)
+			}
+			must(t, s.Close())
+			_, err = compactStore(dir, defaultCompactOptions())
+			must(t, err)
+			sz := labDu(dir)
+			s, err = openStoreWith(dir, true, true, true)
+			must(t, err)
+			old, _, err := s.ListVersions("b", f)
+			must(t, err)
+			c0 = labCPU()
+			r0 := time.Now()
+			for i, p := range files[f] {
+				b, _ := os.ReadFile(p)
+				var man manifestV1
+				if i == len(files[f])-1 {
+					_, man, err = s.HeadObject("b", f)
+				} else {
+					man, err = s.readVerifiedManifest(old[i].manifestUUID, old[i].manifestSHA256)
+				}
+				must(t, err)
+				g, err := labRead(s, man, 0, man.TotalLength-1)
+				must(t, err)
+				if !bytes.Equal(g, b) {
+					t.Fatalf("%s v%d differs", f, i)
+				}
+			}
+			rc, rw := labCPU()-c0, time.Since(r0)
+			v, err := s.Verify(true)
+			must(t, err)
+			if !v.OK() {
+				t.Fatalf("verify: %+v", v.Issues)
+			}
+			must(t, s.Close())
+			j, _ := json.Marshal(rep.Canon)
+			fmt.Printf("STORE %-16s %-8s logical %9d store %9d opt_cpu %6.2f wall %6.2f applied %d read_cpu %.2f wall %.2f canon %s\n", f, pn, logical, sz, oc.Seconds(), ow.Seconds(), rep.Applied, rc.Seconds(), rw.Seconds(), j)
+		}
+	}
+}

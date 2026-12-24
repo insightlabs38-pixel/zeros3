@@ -1,0 +1,164 @@
+//go:build df174lab
+
+package main
+
+import (
+	"archive/tar"
+	"archive/zip"
+	"bufio"
+	"bytes"
+	"encoding/binary"
+	"compress/gzip"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"testing"
+	"time"
+)
+
+type labSink struct {
+	plain []byte
+	units [][]byte
+}
+
+func (s *labSink) Plain(p []byte) error           { s.plain = append(s.plain, p...); return nil }
+func (s *labSink) Unit(i int, d []byte) error      { s.units = append(s.units, d); return nil }
+
+type defl struct {
+	name string
+	raw  []byte
+}
+
+// deflStreams lists the raw DEFLATE streams (with trailing bytes) of a container, one level of tar nesting deep.
+func deflStreams(name string, b []byte, out *[]defl) {
+	switch {
+	case bytes.HasPrefix(b, []byte("\x1f\x8b\x08")):
+		br := bufio.NewReader(bytes.NewReader(b))
+		off := 0
+		for m := 0; off < len(b) && bytes.HasPrefix(b[off:], []byte("\x1f\x8b\x08")); m++ {
+			h, err := repDFGzipHeader(bytes.NewReader(b[off:]))
+			if err != nil {
+				return
+			}
+			_ = br
+			*out = append(*out, defl{fmt.Sprintf("%s#%d", name, m), b[off+len(h):]})
+			zr, _ := gzip.NewReader(bytes.NewReader(b[off:]))
+			zr.Multistream(false)
+			cr := &countR{r: bytes.NewReader(b[off:])}
+			zr.Reset(cr)
+			zr.Multistream(false)
+			if _, err := io.Copy(io.Discard, zr); err != nil {
+				return
+			}
+			off += cr.n
+		}
+	case bytes.HasPrefix(b, []byte("PK\x03\x04")):
+		zr, err := zip.NewReader(bytes.NewReader(b), int64(len(b)))
+		if err != nil {
+			return
+		}
+		for _, f := range zr.File {
+			o, _ := f.DataOffset()
+			if f.Method == 8 && f.CompressedSize64 > 0 {
+				*out = append(*out, defl{name + "!" + f.Name, b[o : o+int64(f.CompressedSize64)]})
+			}
+		}
+	default:
+		tr := tar.NewReader(bytes.NewReader(b))
+		for {
+			h, err := tr.Next()
+			if err != nil {
+				return
+			}
+			d, _ := io.ReadAll(tr)
+			if bytes.HasPrefix(d, []byte("\x1f\x8b\x08")) {
+				deflStreams(name+"/"+h.Name, d, out)
+			}
+		}
+	}
+}
+
+type countR struct {
+	r *bytes.Reader
+	n int
+}
+
+func (c *countR) Read(p []byte) (int, error) { n, err := c.r.Read(p); c.n += n; return n, err }
+func (c *countR) ReadByte() (byte, error) {
+	b, err := c.r.ReadByte()
+	if err == nil {
+		c.n++
+	}
+	return b, err
+}
+
+func labFamilies(t *testing.T, dir string) (fams []string, files map[string][]string) {
+	files = map[string][]string{}
+	ms, _ := filepath.Glob(filepath.Join(dir, "*", "*"))
+	for _, m := range ms {
+		f := filepath.Base(filepath.Dir(m))
+		if w := os.Getenv("FAM"); w != "" && !strings.Contains(","+w+",", ","+f+",") {
+			continue
+		}
+		files[f] = append(files[f], m)
+	}
+	for f := range files {
+		fams = append(fams, f)
+	}
+	sort.Strings(fams)
+	return
+}
+
+func TestLabCensus(t *testing.T) {
+	fams, files := labFamilies(t, os.Getenv("CORPUS"))
+	fmt.Printf("%-18s %5s %9s %9s %8s %8s %6s %6s %6s %5s %6s %6s  %s\n", "family", "strms", "comp", "plain", "skel", "units", "res%", "hdr%", "blocks", "pred", "enc_s", "dec_s", "profiles")
+	for _, f := range fams {
+		var comp, plain, skel, units, un int64
+		var blocks, pred, strms int
+		var enc, dec time.Duration
+		prof := map[string]int{}
+		for _, p := range files[f] {
+			b, _ := os.ReadFile(p)
+			var ds []defl
+			deflStreams(filepath.Base(p), b, &ds)
+			for _, d := range ds {
+				sink := &labSink{}
+				t0 := time.Now()
+				st, _, err := repIREncodeStream(bytes.NewReader(d.raw), repIRStreamConfig{Profile: repIRAutoProfile, Workers: 1, Exact: os.Getenv("OLD") == "", RestartHeaders: os.Getenv("RH") != ""}, sink)
+				enc += time.Since(t0)
+				if err != nil {
+					fmt.Println("ERR", f, d.name, err)
+					continue
+				}
+				strms++
+				comp += st.StreamLen
+				plain += st.PlainLen
+				skel += int64(len(st.Skeleton))
+				units += st.UnitBytes
+				un += int64(st.Units)
+				blocks += st.Blocks
+				pred += st.PredictedHdrs
+				for _, u := range sink.units {
+					if repIRCodec(u[0]) == repIRExact { prof[fmt.Sprintf("x%d.%d", u[1]>>5, u[1]&31)]++; if len(u) > 4 { prof["x-exc"]++ } } else { prof[repIRProfiles[u[0]>>4].Name]++ }
+				}
+				var o bytes.Buffer
+				t0 = time.Now()
+				err = repIRReconstructStream(&o, st.Skeleton, func(i int) ([]byte, error) { return sink.units[i], nil }, bytes.NewReader(sink.plain), repIRStreamDecodeOptions{Workers: 1})
+				dec += time.Since(t0)
+				if err != nil || !bytes.Equal(o.Bytes(), d.raw[:st.StreamLen]) {
+					fmt.Println("BAD", d.name, err)
+				}
+			}
+		}
+		var pl []string
+		for k, n := range prof {
+			pl = append(pl, fmt.Sprintf("%s:%d", k, n))
+		}
+		sort.Strings(pl)
+		fmt.Printf("%-18s %5d %9d %9d %8d %8d %6.2f %6.2f %6d %5d %6.2f %6.2f  %s\n", f, strms, comp, plain, skel, units, 100*float64(skel+units)/float64(max(comp, 1)), 100*float64(skel)/float64(max(comp, 1)), blocks, pred, enc.Seconds(), dec.Seconds(), strings.Join(pl, " "))
+	}
+	_ = binary.LittleEndian
+}
