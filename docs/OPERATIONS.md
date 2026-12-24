@@ -1551,6 +1551,31 @@ must be a generation the source still has, or `-as-new` makes a new volume or tr
 | tree file, checkpoint file | `compose` | no | `tree batch` (`clone`), `cp` in a mount |
 | whole snapshot or tree | `compose -tar` | no | `tree fork` |
 
+## Build cache for the go command
+
+One cache on a running server, shared by developers and continuous integration:
+
+```bash
+ID=$(zeros3 gocache create -endpoint "$URL")          # or: zeros3 tree import ~/.cache/go-build (offline)
+export GOCACHEPROG="zeros3 gocache run -endpoint $URL -tree $ID -job lint"
+go vet ./...
+```
+
+- Every build that runs to its end, failed ones too, adds the results it used as one generation. An interrupted one adds nothing.
+  Parallel builds may use one cache. If the server cannot be reached, the build goes on with the local directory
+  (`-dir`), and the next one brings the results along.
+- `-job` names a kind of build. What its last run used is fetched ahead, in that order.
+- Results no build used for `-trim-days` (5) are dropped by the next commit; the time of use is kept to a day. `-keep N` deletes all but
+  the N newest generations, never one a client is using. **Without `-keep` every generation stays**, and with it everything it names;
+  space returns with `gc` and `repack`, as for any tree.
+- `-gen N` answers from exactly that generation and publishes nothing: a build that can be repeated. `-readonly` uses the head
+  and publishes nothing.
+- **Who may write is trusted.** The bytes of a result are proven, not that they are the right result of an action. Give untrusted
+  builds `-readonly`, or a cache of their own (`tree fork` makes one from any generation, offline). Credentials are the server's, from `AWS_*`.
+- Take a generation along as files: `zeros3 tree export -endpoint "$URL" -tar cache.tar $ID`, unpack it and point `GOCACHE` there.
+  Bundles, archives and `transfer` work as for any tree. `zeros3 gocache status -tree $ID` shows what a generation offers.
+- Downloads are compressed on links below 200 Mbit/s (measured; `-wire-link-mbit` sets it), results that are sent always.
+
 ## Snapshots and multipart roots
 
 Snapshots and active multipart uploads are reachability roots.

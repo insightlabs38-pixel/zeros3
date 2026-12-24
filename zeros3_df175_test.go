@@ -652,24 +652,8 @@ func TestDF175WireFetch(t *testing.T) {
 	if made > plain*3/4 {
 		t.Fatalf("%d bytes instead of %d", made, plain)
 	}
-	old := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { // a server that never heard of the header
-		r.Header.Del(wireMbitHeader)
-		body, _ := io.ReadAll(r.Body)
-		q, _ := http.NewRequest(r.Method, ca.Endpoint+r.URL.Path, bytes.NewReader(body))
-		q.Header, q.Host = r.Header, r.Host
-		resp, err := http.DefaultClient.Do(q)
-		if err != nil {
-			t.Error(err)
-			return
-		}
-		defer resp.Body.Close()
-		w.WriteHeader(resp.StatusCode)
-		io.Copy(w, resp.Body)
-	}))
-	defer old.Close()
-	co := ca
-	co.Endpoint = old.URL
-	if n := fetch(co, 50); n != plain {
+	old := df175Proxy(t, ca, func(r *http.Request) { r.Header.Del(wireMbitHeader) }, nil) // a server that never heard of the header
+	if n := fetch(old, 50); n != plain {
 		t.Fatalf("%d", n)
 	}
 
@@ -705,6 +689,72 @@ func TestDF175WireFetch(t *testing.T) {
 	fetch(cb, 0)
 	if res, err := b.Verify(true); err != nil || !res.OK() {
 		t.Fatalf("%v %+v", err, res)
+	}
+}
+
+// df175Proxy passes requests on, changed by in, and answers changed by out.
+func df175Proxy(t *testing.T, to syncClientConfig, in func(*http.Request), out func(*http.Request, []byte) []byte) syncClientConfig {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if in != nil {
+			in(r)
+		}
+		body, _ := io.ReadAll(r.Body)
+		q, _ := http.NewRequest(r.Method, to.Endpoint+r.URL.RequestURI(), bytes.NewReader(body))
+		q.Header, q.Host = r.Header, r.Host
+		resp, err := http.DefaultClient.Do(q)
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		defer resp.Body.Close()
+		data, _ := io.ReadAll(resp.Body)
+		if out != nil {
+			data = out(r, data)
+		}
+		w.WriteHeader(resp.StatusCode)
+		w.Write(data)
+	}))
+	t.Cleanup(srv.Close)
+	to.Endpoint = srv.URL
+	return to
+}
+
+// TestDF175WrongIndex: what an index says an output consists of is not believed: the bytes must have the output's digest.
+func TestDF175WrongIndex(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	peer := df145Serve(t, s)
+	tree := df175Cache(t, peer)
+	want := df175Bodies(rand.New(rand.NewPCG(175, 7)))
+	df175Store(t, s, want)
+	_, err := s.buildCommit(tree, "default", df175Set(want, time.Now()), 0, 0)
+	mustOK(t, err)
+	text, small := sha256.Sum256(want["text"]), sha256.Sum256(want["small"])
+	g := df175Start(t, gocacheConfig{Tree: tree, Peer: df175Proxy(t, peer, nil, func(r *http.Request, b []byte) []byte {
+		if r.Method != http.MethodGet || r.URL.Path != zeros3GocachePath {
+			return b
+		}
+		set, err := parseBuildSet(b)
+		if err != nil {
+			t.Error(err)
+			return b
+		}
+		for i := range set.outputs {
+			switch o := &set.outputs[i]; o.id {
+			case text:
+				o.pieces[0], o.pieces[1] = o.pieces[1], o.pieces[0]
+			case small:
+				o.data[5] ^= 1
+			}
+		}
+		return set.encode()
+	})})
+	g.get("text", nil)
+	g.get("small", nil)
+	g.get("opaque", want["opaque"])
+	g.put("text", want["text"]) // built again
+	g.put("small", want["small"])
+	if st := g.close(); st.Status != "unchanged" {
+		t.Fatalf("%+v", st)
 	}
 }
 

@@ -1081,6 +1081,37 @@ Other errors: 400 `MalformedRequest` (also for unknown fields), `InvalidArgument
 
 `zeros3 transfer` is this client. Objects and snapshots move with `replicate` and bundles.
 
+## Build cache endpoint
+
+Discovery announces `"gocache": 1`. `/_zeros3/v1/gocache` treats a file tree as a build cache in the go command's directory
+layout. `tree` is its UUID, `job` a name of up to 64 letters, digits, `.`, `_`, `-` (default `default`).
+
+- `POST ?create=1` makes an empty cache.
+- `GET ?tree=&generation=&job=&hold=TOKEN` returns the index of a generation (0: the head), and keeps the generation for two minutes;
+  `GET /_zeros3/v1/root?tree=&generation=&hold=TOKEN` renews that, `DELETE` with `hold` ends it.
+- `POST ?tree=&job=&trim=SECONDS&keep=N` merges the actions one build used into the head. The answer is `missing` with the chunks
+  (`missing`) and outputs (`unknown`) to send first, or `committed` or `unchanged` with the generation. A repeated commit changes nothing.
+
+Index and commit are one message; integers are unsigned varints in their shortest form unless noted:
+
+```text
+"ZSBC0001" | generation | 32-byte commitment
+outputs | per output: 32-byte SHA-256, how (1 byte), size, then
+    how 0: the bytes (at most 4096)
+    how 1: pieces | per piece: 32-byte chunk digest, length, chunk length, offset in the chunk
+                    a zero digest is a hole and has the length only
+    how 2: nothing: the receiver has it (commits)
+actions | used | per action: 32-byte ID, number of its output, time of creation (signed varint, Unix nanoseconds)
+32-byte SHA-256 of everything before
+```
+
+The first `used` actions of an index are those the job's last build used, in order; a commit lists all it used that way.
+A commit's pieces are whole chunks. Chunks travel by the bulk protocol and the native stream.
+
+**Compressed bulk fetch.** A bulk fetch of at most 512 chunks and 8 MiB with `X-Zeros3-Wire-Mbit: N` (1 to 199) may be answered with content type
+`application/x-zeros3-native-stream`: the frame of the native stream, whose records are raw or DEFLATE. A server that does
+not know the header answers with a plain frame.
+
 ## Reachability endpoint
 
 ```text

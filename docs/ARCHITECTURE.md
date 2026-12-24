@@ -774,6 +774,26 @@ torch.save files, all read as data) tells whether the group is complete and wher
 bytes might already be. Each candidate is read back and compared with the file
 before it becomes a reference, so a wrong declaration costs time and never a byte.
 
+### Build caches
+
+A build cache (section 16ze, DF175) is a tree laid out as the go command lays out
+its cache directory: `xx/<action>-a` names an output, `xx/<output>-d` holds it.
+Three identities stay apart. An **action** is the key of a build step, a claim of
+whoever ran it. An **output** is named by the SHA-256 of its bytes and proven by
+them. The **generation** is what makes the cache whole: it offers an action only
+if its output is there. No format and no store feature is new, so a generation
+exported or mounted is a cache for a go command without ZeroS3.
+
+`/_zeros3/v1/gocache` gives the index of one generation and merges what one build
+used into the head. A commit names outputs by chunk lists; the server answers with
+the chunks it lacks, reads every new output back, compares it with its ID and
+publishes one generation. Commits of concurrent builds are applied one after the
+other to whatever the head then is, so none is lost and none waits for a build.
+
+Chunks that arrive as DEFLATE over the native stream are stored in packs as they
+came, and a client that says it is behind a slow link gets such records as
+they are stored. Each is decoded and compared with its digest on the way.
+
 ## Portable bundles
 
 Portable bundles contain logical storage state, never physical pack/tier state.

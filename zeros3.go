@@ -79256,6 +79256,8 @@ type syncDiscoveryResponse struct {
 	// generations zeros3RootPath sends and takes (section 16zd).
 	Compose      int      `json:"compose,omitempty"`
 	RootTransfer []string `json:"root_transfer,omitempty"`
+	// Gocache (DF175) is the version of messages zeros3GocachePath speaks.
+	Gocache int `json:"gocache,omitempty"`
 }
 
 // syncChunkDescriptor unambiguously identifies one expected chunk: its
@@ -80599,6 +80601,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
 	d.SnapshotCreateID, d.Export = true, exportKinds
 	d.Volumes = volumeAPICaps()
 	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name()}
+	d.Gocache = 1
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	d.AppendWriteOffset, d.AppendWindow = true, appendWindow
 	d.OperationWindow = int(operationWindow / time.Second)
