@@ -1,0 +1,17 @@
+# F57 test receipts. Replay: git am patches/0001, 0002 on research/next d1a28c22c in a disposable worktree (scratch/rep).
+# 0001 alone: engine 59c6f64e; TestF57* (its five tests) pass. 0001+0002: engine ea55ae26250af042187684ec3ac4ea5884b35b84; gofmt and go vet clean.
+# go version go1.27.5 linux/amd64, 4 vCPU, 2026-12-24T18:16:17Z
+## go test -count=1 -v -run 'TestF57' .
+--- PASS: TestF57ColdReadLast (0.63s)
+--- PASS: TestF57ColdFallback (0.32s)
+--- PASS: TestF57RestoreCold (0.51s)
+--- PASS: TestF57CheckLeavesCold (0.32s)
+--- PASS: TestF57ClassConfig (0.24s)
+--- PASS: TestF57MetaWarm (2.02s)
+PASS
+ok  	zeros3	4.047s
+## go test -count=1 -run 'TestDF141|TestDF156|TestDF157|TestDF159' . (the protection suites the patches touch)
+ok  	zeros3	67.683s
+## go test -count=1 -race -run 'TestF57|TestDF157' . (0001 changes what the healer's check reads)
+ok  	zeros3	32.131s
+## not run: the final DF gates (fast, authority), authority-race, broad race, root-qualify, all/normal (audit rule)

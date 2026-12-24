@@ -1,0 +1,18 @@
+# Lifecycle CPU (whole lab process: ingest + maintenance + protection), clean reruns, interleaved pin/cand, nothing else running.
+tmux pin 1 rc=0 wall=48.933536754
+tmux cand 1 rc=0 wall=47.792195391
+zstd pin 1 rc=0 wall=111.875173717
+zstd cand 1 rc=0 wall=109.384289283
+tmux pin 2 rc=0 wall=58.831837035
+tmux cand 2 rc=0 wall=45.205405792
+zstd pin 2 rc=0 wall=102.175993374
+zstd cand 2 rc=0 wall=93.530001704
+t-tmux-cand-1.jsonl cpu_s 88.7
+t-tmux-cand-2.jsonl cpu_s 87.6
+t-tmux-pin-1.jsonl cpu_s 85.3
+t-tmux-pin-2.jsonl cpu_s 98.6
+t-zstd-cand-1.jsonl cpu_s 204.0
+t-zstd-cand-2.jsonl cpu_s 187.1
+t-zstd-pin-1.jsonl cpu_s 206.6
+t-zstd-pin-2.jsonl cpu_s 188.4
+medians: tmux pin 92.0 cand 88.2 (-4%); zstd pin 197.5 cand 195.6 (-1%). Pin A/A on tmux: 85.3 vs 98.6 (16%), which is where the first run's -16% came from.
