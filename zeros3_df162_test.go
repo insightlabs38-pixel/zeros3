@@ -745,7 +745,7 @@ func TestDF162Incomplete(t *testing.T) {
 				whole++
 			} else if errors.Is(err, errCheckpointIncomplete) {
 				refused++
-			} else if err == nil && x.kind == 5 && y.Shape[1] < state[i].shape[1] {
+			} else if err == nil && x.kind == 5 && y.Shape[1] < int64(state[i].shape[1]) {
 				t.Logf("%s: its last part is missing, and no file gives the whole shape", y.Name) // the format's limit
 			} else {
 				t.Fatalf("without %s: %s: %v", x.name, y.Name, err)
