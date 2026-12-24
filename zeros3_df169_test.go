@@ -454,6 +454,12 @@ func TestDF169MergesBesideOpenSegment(t *testing.T) {
 	if n := locFixedPrefix(s.packSnap().levels); n >= 2*locRunFanIn-1 || s.locRuns.stats.Merges.Load() == 0 {
 		t.Fatalf("%d runs are left unmerged", n)
 	}
+	s.segs.pause()() // seals the segment: now the level is spilled
+	for s.locRunOnce() {
+	}
+	if n := locResident(s.packSnap().levels); n > locResidentRecords {
+		t.Fatalf("%d records stay resident after the seal", n)
+	}
 	for i := range 8000 {
 		df21Same(t, want, s.packSnap(), df18Digest(i))
 	}

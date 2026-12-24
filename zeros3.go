@@ -7713,11 +7713,11 @@ type locRunSet struct {
 	damaged  map[string]error
 	stats    locRunStats
 	badPack  func(info *packInfo, path string, err error)
-	// noSpill is a resident level whose spill found only records of open
-	// segments, with the open-pack count then: it is not retried until a
-	// segment seals or opens (background goroutine only).
-	noSpill     *locIndex
-	noSpillOpen int
+	// noSpill is a resident level most of whose records are in open segments,
+	// with the count of sealed packs then: it is not retried until a segment
+	// seals (background goroutine only).
+	noSpill       *locIndex
+	noSpillSealed int
 }
 
 func newLocRunSet(root, storeID string, writable bool, fds *packFDCache) *locRunSet {
@@ -8160,9 +8160,9 @@ type locRunOp struct {
 // (a run's class is the number of times its rows exceed the spill size by
 // locRunFanIn); and while more than locRunMaxRuns runs exist, merge the
 // adjacent pair with the fewest rows.
-func planLocRuns(st *packState, nr int, frozen map[*locIndex]bool, noSpill *locIndex, noSpillOpen int) (locRunOp, bool) {
+func planLocRuns(st *packState, nr int, frozen map[*locIndex]bool, noSpill *locIndex, noSpillSealed int) (locRunOp, bool) {
 	if locResidentRecords > 0 && nr < len(st.levels) && locResident(st.levels) > locResidentRecords && !frozen[st.levels[nr]] &&
-		(st.levels[nr] != noSpill || st.openPacks() != noSpillOpen) {
+		(st.levels[nr] != noSpill || len(st.packs)-st.openPacks() != noSpillSealed) {
 		return locRunOp{"spill", nr, nr}, true
 	}
 	runs := st.levels[:nr]
@@ -8218,6 +8218,18 @@ func (st *packState) openPacks() int {
 	return n
 }
 
+// openRecords counts a resident level's records in segments still open.
+func (st *packState) openRecords(ix *locIndex) (n int) {
+	for _, recs := range [][]locRec{ix.recs, ix.dups} {
+		for i := range recs {
+			if st.packs[recs[i].packIdx()].open {
+				n++
+			}
+		}
+	}
+	return n
+}
+
 // runGone counts a run level's rows that no lookup can return: rows of
 // dropped packs and of packs retired in st.
 func (st *packState) runGone(lv *locRunLevel) int {
@@ -8263,7 +8275,7 @@ func (s *Store) locRunOnce() bool {
 	rs.mu.Lock()
 	consistent := slices.Equal(names, rs.man.Runs)
 	rs.mu.Unlock()
-	op, ok := planLocRuns(st, nr, m.frozen, rs.noSpill, rs.noSpillOpen)
+	op, ok := planLocRuns(st, nr, m.frozen, rs.noSpill, rs.noSpillSealed)
 	if !consistent || !ok {
 		s.packMu.Unlock()
 		return false
@@ -8282,6 +8294,12 @@ func (s *Store) locRunOnce() bool {
 	}
 	s.packMu.Unlock()
 
+	if op.kind == "spill" && 2*st.openRecords(rng[0]) > rng[0].size() {
+		// What stays behind would be read and indexed again for little: the runs
+		// may be due a merge meanwhile.
+		rs.noSpill, rs.noSpillSealed = rng[0], len(st.packs)-st.openPacks()
+		return true
+	}
 	t0 := time.Now()
 	out, err := s.writeLocRunOp(st, op, rng)
 	if err != nil {
@@ -8294,8 +8312,8 @@ func (s *Store) locRunOnce() bool {
 	s.loc.stats.MergeNS.Add(ns)
 	atomicMax(&s.loc.stats.MaxMergeNS, ns)
 	if op.kind == "spill" && (out == nil || out.run == nil) {
-		rs.noSpill, rs.noSpillOpen = rng[0], st.openPacks()
-		return true // nothing sealed to spill yet: runs may still be due a merge
+		rs.noSpill, rs.noSpillSealed = rng[0], len(st.packs)-st.openPacks()
+		return true // nothing to spill: runs may still be due a merge
 	}
 
 	rs.mu.Lock()
