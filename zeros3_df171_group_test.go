@@ -1,3 +1,5 @@
+//go:build linux
+
 package main
 
 // DF168-DF171 together.
@@ -17,12 +19,13 @@ import (
 
 // TestDF171GroupLifecycle takes one served store through a life: histories that become joint blocks, documents that share a reference, opaque blobs and versions of
 // one long chunk list (DF170) are written and settled; a snapshot holds them while most are deleted; the store restarts as after a crash and goes on with
-// what was pending (DF171), its locator read back from disk (DF169). As long as the snapshot lives nothing it names is reclaimed; when it goes, the whole store is
+// what was pending (DF171), its locator read back from runs that refer to the packs' own indexes (DF169). As long as the snapshot lives nothing it names is reclaimed; when it goes, the whole store is
 // looked at once, packs are trimmed (DF168), and the file system gets back what the deleted contents took. Marks by the graph equal scans that expand every
-// list, throughout, and every byte is compared with what was written.
+// list, the locator finds what the packs hold and nothing they lost, throughout, and every byte is compared with what was written.
 func TestDF171GroupLifecycle(t *testing.T) {
 	g1CDCSpecific(t, "layout")
 	useProductionLayout(t)
+	df21Resident(t, 1000) // the rest of the locator is in runs (DF169)
 	old := maintNow
 	t.Cleanup(func() { maintNow = old })
 	l := newDF171(t, defaultServeOptimizePolicy())
@@ -48,10 +51,32 @@ func TestDF171GroupLifecycle(t *testing.T) {
 		}
 		return
 	}
+	seen := map[[32]byte]bool{} // every digest a pack ever held
 	marks := func(stage string) {
 		t.Helper()
+		now := map[[32]byte]bool{}
+		st := l.s.packSnap()
+		for i, p := range st.packs {
+			if p.open || st.isGone(uint32(i)) {
+				continue
+			}
+			_, es, err := loadPackFile(p.path)
+			mustOK(t, err)
+			for _, e := range es {
+				now[e.sha], seen[e.sha] = true, true
+			}
+		}
+		for sum := range seen {
+			loc, ok := l.s.packLookup(sum)
+			if ok != now[sum] && !(ok && st.packs[loc.pack].open) {
+				t.Fatalf("%s: record %x in a pack: %v, found: %v", stage, sum[:6], now[sum], ok)
+			}
+		}
+		if l.s.locRuns == nil || len(l.s.locRuns.man.Runs) == 0 {
+			t.Fatalf("%s: the locator has no run", stage)
+		}
 		df170Same(t, l.s, stage)
-		l.r.passWith(t.Context(), true) // after a restart: the graph is built
+		l.r.passWith(t.Context(), true)  // after a restart: the graph is built
 		l.r.passWith(t.Context(), false) // the graph against the scan
 		if m := l.r.last; m.Error != "" || m.GraphMark != "audit" {
 			t.Fatalf("%s: explicit pass: graph %q, %s", stage, m.GraphMark, m.Error)
