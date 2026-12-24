@@ -1,0 +1,623 @@
+//go:build df163lab
+
+package main
+
+// Lab of DF163: composing and transferring through real server processes, against what a client had to do before. Copy
+// to the repository root as zeros3_df163lab_test.go; see run.sh. DF163_DIRS names releases of one project (directories),
+// DF163_RTT the round trip in ms. Every arm works on its own copy of the prepared store. One JSON line per run.
+
+import (
+	"archive/tar"
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"encoding/xml"
+	"fmt"
+	"io"
+	"io/fs"
+	"math/rand/v2"
+	"net"
+	"net/http"
+	"net/url"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func labOK(t testing.TB, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+// labWire is a TCP relay that counts bytes both ways and delays each by half a round trip.
+type labWire struct {
+	up, down atomic.Int64
+	addr     string
+}
+
+func labRelay(t testing.TB, to string, rtt time.Duration) *labWire {
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	labOK(t, err)
+	t.Cleanup(func() { l.Close() })
+	w := &labWire{addr: l.Addr().String()}
+	pipe := func(dst, src net.Conn, n *atomic.Int64) {
+		type part struct {
+			b  []byte
+			at time.Time
+		}
+		q := make(chan part, 1024)
+		go func() {
+			defer close(q)
+			for {
+				b := make([]byte, 64<<10)
+				k, err := src.Read(b)
+				if k > 0 {
+					n.Add(int64(k))
+					q <- part{b[:k], time.Now().Add(rtt / 2)}
+				}
+				if err != nil {
+					return
+				}
+			}
+		}()
+		for p := range q {
+			time.Sleep(time.Until(p.at))
+			if _, err := dst.Write(p.b); err != nil {
+				break
+			}
+		}
+		dst.(*net.TCPConn).CloseWrite()
+		for range q {
+		}
+	}
+	go func() {
+		for {
+			c, err := l.Accept()
+			if err != nil {
+				return
+			}
+			s, err := net.Dial("tcp", to)
+			if err != nil {
+				c.Close()
+				continue
+			}
+			go pipe(s, c, &w.up)
+			go func() { pipe(c, s, &w.down); c.Close(); s.Close() }()
+		}
+	}()
+	return w
+}
+
+type labServer struct {
+	cmd  *exec.Cmd
+	dir  string
+	cfg  syncClientConfig
+	wire *labWire
+}
+
+func labServe(t testing.TB, dir string, rtt time.Duration) *labServer {
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	labOK(t, err)
+	addr := l.Addr().String()
+	l.Close()
+	c := exec.Command(os.Getenv("DF163_BIN"), "serve", "-store", dir, "-addr", addr)
+	c.Env = append(os.Environ(), "AWS_ACCESS_KEY_ID=lab", "AWS_SECRET_ACCESS_KEY=labsecret")
+	log, err := os.Create(dir + ".log")
+	labOK(t, err)
+	c.Stdout, c.Stderr = log, log
+	labOK(t, c.Start())
+	s := &labServer{cmd: c, dir: dir, wire: labRelay(t, addr, rtt)}
+	s.cfg = syncClientConfig{Endpoint: "http://" + s.wire.addr, Region: "us-east-1", Creds: Credentials{AccessKeyID: "lab", SecretAccessKey: "labsecret"}}
+	for i := 0; ; i++ {
+		if n, err := net.Dial("tcp", addr); err == nil {
+			n.Close()
+			break
+		} else if i > 200 {
+			b, _ := os.ReadFile(dir + ".log")
+			t.Fatalf("no server: %s", b)
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	return s
+}
+
+func (s *labServer) stop() { s.cmd.Process.Signal(syscall.SIGTERM); s.cmd.Wait() }
+
+// cost is the server's CPU seconds and the bytes it caused to be written.
+func (s *labServer) cost() (cpu float64, wrote int64) {
+	b, _ := os.ReadFile(fmt.Sprintf("/proc/%d/stat", s.cmd.Process.Pid))
+	f := strings.Fields(string(b[bytes.LastIndexByte(b, ')')+2:]))
+	u, _ := strconv.ParseFloat(f[11], 64)
+	k, _ := strconv.ParseFloat(f[12], 64)
+	b, _ = os.ReadFile(fmt.Sprintf("/proc/%d/io", s.cmd.Process.Pid))
+	for _, l := range strings.Split(string(b), "\n") {
+		if v, ok := strings.CutPrefix(l, "write_bytes: "); ok {
+			wrote, _ = strconv.ParseInt(v, 10, 64)
+		}
+	}
+	return (u + k) / 100, wrote
+}
+
+func labPut(s *Store, key string, b []byte) error {
+	ing, err := s.ingestStream(bytes.NewReader(b), true, ingestOptions{size: int64(len(b))})
+	if err == nil {
+		_, err = s.commitIngested("b", key, ing, "", nil, putCondition{})
+	}
+	return err
+}
+
+func labDu(dir string) (n int64) {
+	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if fi, e := os.Lstat(p); e == nil {
+			n += fi.Sys().(*syscall.Stat_t).Blocks * 512
+		}
+		return nil
+	})
+	return n
+}
+
+func labCPU() float64 {
+	var r syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &r)
+	return float64(r.Utime.Nano()+r.Stime.Nano()) / 1e9
+}
+
+func (s *labServer) do(t testing.TB, method, path string, body []byte, h map[string]string) []byte {
+	t.Helper()
+	resp, b, err := s.cfg.signAndDoLimit(context.Background(), method, path, body, h, 1<<31)
+	labOK(t, err)
+	if resp.StatusCode/100 != 2 {
+		t.Fatalf("%s %s: %s %s", method, path[:min(len(path), 200)], resp.Status, b[:min(len(b), 500)])
+	}
+	return b
+}
+
+func labPath(bucket, key string) string { return "/" + bucket + "/" + strings.ReplaceAll(url.PathEscape(key), "%2F", "/") }
+
+type labKey struct {
+	Key  string `xml:"Key"`
+	Size int64  `xml:"Size"`
+}
+
+func (s *labServer) list(t testing.TB, bucket, prefix string) (out []labKey) {
+	token := ""
+	for {
+		q := url.Values{"list-type": {"2"}, "prefix": {prefix}}
+		if token != "" {
+			q.Set("continuation-token", token)
+		}
+		var r struct {
+			Contents []labKey `xml:"Contents"`
+			Next     string   `xml:"NextContinuationToken"`
+		}
+		labOK(t, xml.Unmarshal(s.do(t, "GET", "/"+bucket+"?"+q.Encode(), nil, nil), &r))
+		out = append(out, r.Contents...)
+		if token = r.Next; token == "" {
+			return out
+		}
+	}
+}
+
+func labCopy(t testing.TB, from, to string) {
+	b, err := exec.Command("cp", "-a", from, to).CombinedOutput()
+	if err != nil {
+		t.Fatalf("%v %s", err, b)
+	}
+	exec.Command("sync", "-f", to).Run()
+}
+
+func labHeader(name string, size int64) []byte {
+	var b bytes.Buffer
+	w := tar.NewWriter(&b)
+	w.WriteHeader(&tar.Header{Name: name, Mode: 0o644, Size: size, ModTime: time.Unix(1700000000, 0), Format: tar.FormatPAX})
+	return b.Bytes()
+}
+
+type labRow struct {
+	Case, Arm                    string
+	Round, RTT                   int
+	Wall, ServerCPU, ClientCPU   float64
+	WireMB, WroteMB, StoreMB, MB float64
+	Extra                        any `json:",omitempty"`
+}
+
+// TestDF163LabCompose: making an object out of what the server has.
+func TestDF163LabCompose(t *testing.T) {
+	dirs := strings.Fields(os.Getenv("DF163_DIRS"))
+	ms, _ := strconv.Atoi(os.Getenv("DF163_RTT"))
+	rounds, _ := strconv.Atoi(os.Getenv("DF163_ROUNDS"))
+	only := os.Getenv("DF163_CASE")
+	enc := json.NewEncoder(os.Stdout)
+	base := t.TempDir()
+	prep := filepath.Join(base, "prep")
+
+	// The store: every file of the last release under files/, each release as an uncompressed tar, and as a tree.
+	s, err := OpenStore(prep)
+	labOK(t, err)
+	labOK(t, s.CreateBucket("b"))
+	var last []byte
+	tree, err := s.FileTreeCreate()
+	labOK(t, err)
+	for i, d := range dirs {
+		b, err := exec.Command("tar", "--sort=name", "--owner=0", "--group=0", "--mtime=@1700000000", "-C", d, "-cf", "-", ".").Output()
+		labOK(t, err)
+		err = labPut(s, fmt.Sprintf("tar/%d", i), b)
+		labOK(t, err)
+		last = b
+		w, err := s.FileTreeOpen(tree.Tree, 0)
+		labOK(t, err)
+		_, err = w.SyncDir(d, "", FileTreeSyncOptions{})
+		labOK(t, err)
+		_, err = w.Commit()
+		labOK(t, err)
+		labOK(t, w.Close())
+	}
+	d := dirs[len(dirs)-1]
+	labOK(t, filepath.WalkDir(d, func(p string, e fs.DirEntry, err error) error {
+		if err != nil || !e.Type().IsRegular() {
+			return err
+		}
+		b, err := os.ReadFile(p)
+		if err == nil {
+			rel, _ := filepath.Rel(d, p)
+			err = labPut(s, "files/"+rel, b)
+		}
+		return err
+	}))
+	_, err = s.Verify(true)
+	labOK(t, err)
+	labOK(t, s.Close())
+
+	rng := rand.New(rand.NewPCG(1, 1))
+	patch := make([]byte, 100_000)
+	for i := range patch {
+		patch[i] = byte(rng.Uint32())
+	}
+	n := int64(len(last))
+	p1, p2, p3 := n*4/10, n*7/10, n*7/10+3_000_000 // new bytes at p1, and p2..p3 is dropped
+	edited := bytes.Join([][]byte{last[:p1], patch, last[p1:p2], last[p3:]}, nil)
+	zero := make([]byte, 1024)
+	tarKey := fmt.Sprintf("tar/%d", len(dirs)-1)
+	local := filepath.Join(base, "edited")
+	labOK(t, os.WriteFile(local, edited, 0o644))
+
+	get := func(s *labServer, key string) []byte { return s.do(t, "GET", labPath("b", key), nil, nil) }
+	shard := func(s *labServer, body func(k labKey, i int) []byte) (recipe ComposeRequest, out []byte) {
+		recipe = ComposeRequest{Version: 1, Bucket: "b", Key: "out"}
+		for i, k := range s.list(t, "b", "files/") {
+			h := labHeader(k.Key, k.Size)
+			pad := make([]byte, -k.Size&511)
+			if body != nil {
+				out = append(append(append(out, h...), body(k, i)...), pad...)
+				continue
+			}
+			recipe.Sources = append(recipe.Sources, ComposeSource{Bucket: "b", Key: k.Key})
+			recipe.Ranges = append(recipe.Ranges, ComposeRange{Data: h}, ComposeRange{Source: &i, Length: &k.Size}, ComposeRange{Zeros: int64(len(pad))})
+		}
+		recipe.Ranges = append(recipe.Ranges, ComposeRange{Data: zero})
+		return recipe, append(out, zero...)
+	}
+	compose := func(s *labServer, req ComposeRequest) any {
+		res, err := postCompose(s.cfg, &req, nil)
+		labOK(t, err)
+		return map[string]any{"pieces": res.Pieces, "reused_mb": float64(res.Reused) / 1e6}
+	}
+	parts := func(s *labServer, segs []any) { // S3 multipart: a part is a []byte, or a range {from, to} of the tar
+		var up struct{ UploadId string }
+		labOK(t, xml.Unmarshal(s.do(t, "POST", "/b/out?uploads", nil, nil), &up))
+		var sb strings.Builder
+		sb.WriteString("<CompleteMultipartUpload>")
+		for i, x := range segs {
+			path := fmt.Sprintf("/b/out?partNumber=%d&uploadId=%s", i+1, up.UploadId)
+			var etag string
+			if r, ok := x.([2]int64); ok {
+				var c struct{ ETag string }
+				labOK(t, xml.Unmarshal(s.do(t, "PUT", path, nil, map[string]string{"X-Amz-Copy-Source": "/b/" + tarKey, "X-Amz-Copy-Source-Range": fmt.Sprintf("bytes=%d-%d", r[0], r[1]-1)}), &c))
+				etag = c.ETag
+			} else {
+				resp, _, err := s.cfg.signAndDo(context.Background(), "PUT", path, x.([]byte), nil)
+				labOK(t, err)
+				etag = resp.Header.Get("ETag")
+			}
+			fmt.Fprintf(&sb, "<Part><PartNumber>%d</PartNumber><ETag>%s</ETag></Part>", i+1, etag)
+		}
+		sb.WriteString("</CompleteMultipartUpload>")
+		s.do(t, "POST", "/b/out?uploadId="+up.UploadId, []byte(sb.String()), nil)
+	}
+	const five = 5 << 20
+	rangeOf := func(s *labServer, a, b int64) []byte {
+		return s.do(t, "GET", "/b/"+tarKey, nil, map[string]string{"Range": fmt.Sprintf("bytes=%d-%d", a, b-1)})
+	}
+	type arm struct {
+		kase, name string
+		run        func(s *labServer) any
+	}
+	arms := []arm{
+		{"shard", "download", func(s *labServer) any {
+			keys := s.list(t, "b", "files/")
+			bodies := make([][]byte, len(keys))
+			var wg sync.WaitGroup
+			next := atomic.Int64{}
+			for range 16 {
+				wg.Add(1)
+				go func() {
+					defer wg.Done()
+					for i := int(next.Add(1)) - 1; i < len(keys); i = int(next.Add(1)) - 1 {
+						bodies[i] = get(s, keys[i].Key)
+					}
+				}()
+			}
+			wg.Wait()
+			_, out := shard(s, func(_ labKey, i int) []byte { return bodies[i] })
+			s.do(t, "PUT", "/b/out", out, nil)
+			return nil
+		}},
+		{"shard", "compose", func(s *labServer) any { r, _ := shard(s, nil); return compose(s, r) }},
+		{"edit", "download", func(s *labServer) any {
+			b := get(s, tarKey)
+			s.do(t, "PUT", "/b/out", bytes.Join([][]byte{b[:p1], patch, b[p1:p2], b[p3:]}, nil), nil)
+			return nil
+		}},
+		{"edit", "multipart copy", func(s *labServer) any {
+			mid := append(bytes.Clone(patch), rangeOf(s, p1, p1+five)...)
+			parts(s, []any{[2]int64{0, p1}, mid, [2]int64{p1 + five, p2}, [2]int64{p3, n}})
+			return nil
+		}},
+		{"edit", "sync of a local copy", func(s *labServer) any {
+			c := s.cfg
+			c.LocalPath, c.Bucket, c.Key, c.Workers, c.Out = local, "b", "out", 4, io.Discard
+			_, err := syncFile(c)
+			labOK(t, err)
+			return nil
+		}},
+		{"edit", "compose", func(s *labServer) any {
+			z := 0
+			l1, l2 := p1, p2-p1
+			return compose(s, ComposeRequest{Version: 1, Bucket: "b", Key: "out", Sources: []ComposeSource{{Bucket: "b", Key: tarKey}},
+				Ranges: []ComposeRange{{Source: &z, Length: &l1}, {Data: patch}, {Source: &z, Offset: p1, Length: &l2}, {Source: &z, Offset: p3}}})
+		}},
+		{"tree to tar", "export and PUT", func(s *labServer) any {
+			body, err := openExport(s.cfg, url.Values{"tree": {tree.Tree}, "format": {"tar"}})
+			labOK(t, err)
+			b, err := io.ReadAll(body)
+			labOK(t, err)
+			s.do(t, "PUT", "/b/out", b, nil)
+			return nil
+		}},
+		{"tree to tar", "compose", func(s *labServer) any {
+			return compose(s, ComposeRequest{Version: 1, Bucket: "b", Key: "out", Sources: []ComposeSource{{Tree: tree.Tree, Tar: true}}})
+		}},
+	}
+	want := map[string][32]byte{"edit": sha256.Sum256(edited)}
+	for round := range rounds {
+		for i := range arms {
+			a := arms[(i*5+round*3)%len(arms)] // another order each round
+			if only != "" && !strings.Contains(only, a.kase) {
+				continue
+			}
+			dir := filepath.Join(base, "run")
+			labCopy(t, prep, dir)
+			before := labDu(dir)
+			sv := labServe(t, dir, time.Duration(ms)*time.Millisecond)
+			sv.do(t, "GET", zeros3SyncInfoPath, nil, nil)
+			sv.wire.up.Store(0)
+			sv.wire.down.Store(0)
+			c0, w0 := sv.cost()
+			m0, t0 := labCPU(), time.Now()
+			extra := a.run(sv)
+			row := labRow{Case: a.kase, Arm: a.name, Round: round, RTT: ms, Wall: time.Since(t0).Seconds(), ClientCPU: labCPU() - m0, Extra: extra}
+			row.WireMB = float64(sv.wire.up.Load()+sv.wire.down.Load()) / 1e6
+			c1, w1 := sv.cost()
+			row.ServerCPU, row.WroteMB = c1-c0, float64(w1-w0)/1e6
+			got := get(sv, "out")
+			sum := sha256.Sum256(got)
+			if w, ok := want[a.kase]; ok && w != sum {
+				t.Fatalf("%s %s: %s", a.kase, a.name, hex.EncodeToString(sum[:]))
+			}
+			want[a.kase] = sum
+			sv.stop()
+			row.MB, row.StoreMB = float64(len(got))/1e6, float64(labDu(dir)-before)/1e6
+			enc.Encode(row)
+			labOK(t, os.RemoveAll(dir))
+		}
+	}
+}
+
+// TestDF163LabTransfer: a generation to a server that has nothing, an older generation, or only the objects.
+func TestDF163LabTransfer(t *testing.T) {
+	dirs := strings.Fields(os.Getenv("DF163_DIRS"))
+	ms, _ := strconv.Atoi(os.Getenv("DF163_RTT"))
+	rounds, _ := strconv.Atoi(os.Getenv("DF163_ROUNDS"))
+	enc := json.NewEncoder(os.Stdout)
+	base := t.TempDir()
+	prep := func(name string) *Store {
+		s, err := OpenStore(filepath.Join(base, name))
+		labOK(t, err)
+		return s
+	}
+	src, older, objects, empty := prep("src"), prep("older"), prep("objects"), prep("empty")
+	var vol string
+	tree, err := src.FileTreeCreate()
+	labOK(t, err)
+	labOK(t, objects.CreateBucket("b"))
+	gens := map[string][]uint64{}
+	for i, d := range dirs {
+		w, err := src.FileTreeOpen(tree.Tree, 0)
+		labOK(t, err)
+		_, err = w.SyncDir(d, "", FileTreeSyncOptions{})
+		labOK(t, err)
+		r, err := w.Commit()
+		labOK(t, err)
+		labOK(t, w.Close())
+		gens["tree"] = append(gens["tree"], r.Gen)
+		img := filepath.Join(base, "img")
+		os.Remove(img)
+		if b, err := exec.Command("mkfs.ext4", "-q", "-F", "-E", "hash_seed=00000000-0000-0000-0000-000000000001,root_owner=0:0", "-U", "00000000-0000-0000-0000-000000000002", "-d", d, img, "512M").CombinedOutput(); err != nil {
+			t.Fatalf("%v %s", err, b)
+		}
+		if i == 0 {
+			v, err := src.VolumeImportFile(img, VolumeGeometry{4096, 64})
+			labOK(t, err)
+			vol = v.Volume
+			gens["volume"] = append(gens["volume"], v.Gen)
+		} else {
+			w, err := src.VolumeOpenWriter(vol, 0)
+			labOK(t, err)
+			b, err := os.ReadFile(img)
+			labOK(t, err)
+			for off := 0; off < len(b); off += 1 << 20 {
+				_, err := w.WriteAt(b[off:off+1<<20], int64(off))
+				labOK(t, err)
+			}
+			v, err := w.Commit()
+			labOK(t, err)
+			labOK(t, w.Close())
+			gens["volume"] = append(gens["volume"], v.Gen)
+		}
+	}
+	d := dirs[len(dirs)-1]
+	labOK(t, filepath.WalkDir(d, func(p string, e fs.DirEntry, err error) error {
+		if err != nil || !e.Type().IsRegular() {
+			return err
+		}
+		b, err := os.ReadFile(p)
+		if err == nil {
+			rel, _ := filepath.Rel(d, p)
+			err = labPut(objects, rel, b)
+		}
+		return err
+	}))
+	ids := map[string]string{"tree": tree.Tree, "volume": vol}
+	kinds := map[string]*rootKind{"tree": fileTreeKind, "volume": volumeKind}
+	digest := func(s *Store, kind string, gen uint64) [32]byte {
+		if kind == "volume" {
+			h, _, err := s.VolumeDigest(vol, gen)
+			labOK(t, err)
+			return h
+		}
+		r, err := s.FileTreeOpenReader(tree.Tree, gen)
+		labOK(t, err)
+		defer r.Close()
+		h, err := r.Digest()
+		labOK(t, err)
+		return h
+	}
+	want := map[string][32]byte{}
+	head := map[string]uint64{}
+	imp := func(s *Store, kind, file string) {
+		f, err := os.Open(file)
+		labOK(t, err)
+		defer f.Close()
+		if kind == "volume" {
+			_, err = s.VolumeBundleImport(f, false)
+		} else {
+			_, err = s.FileTreeBundleImport(f, false)
+		}
+		labOK(t, err)
+	}
+	export := func(s *Store, kind string, gen, from uint64, file string) {
+		f, err := os.Create(file)
+		labOK(t, err)
+		defer f.Close()
+		if kind == "volume" {
+			_, err = s.VolumeBundleExport(vol, gen, from, f)
+		} else {
+			_, err = s.FileTreeBundleExport(tree.Tree, gen, from, f)
+		}
+		labOK(t, err)
+	}
+	for kind, g := range gens {
+		head[kind] = g[len(g)-1]
+		want[kind] = digest(src, kind, head[kind])
+		file := filepath.Join(base, "old.bundle")
+		export(src, kind, g[len(g)-2], 0, file)
+		imp(older, kind, file)
+	}
+	for _, s := range []*Store{src, older, objects, empty} {
+		labOK(t, s.Close())
+	}
+	for round := range rounds {
+		for _, kind := range []string{"tree", "volume"} {
+			for _, has := range []string{"empty", "older", "objects"} {
+				for _, arm := range []string{"transfer", "transfer -wire-link-mbit 100", "bundle"} {
+					if kind == "volume" && has == "objects" {
+						continue // files at block offsets share no chunk with objects
+					}
+					from, to := filepath.Join(base, "run-src"), filepath.Join(base, "run-dst")
+					labCopy(t, filepath.Join(base, "src"), from)
+					labCopy(t, filepath.Join(base, has), to)
+					before := labDu(to)
+					a := labServe(t, from, 0)
+					row := labRow{Case: kind + " to " + has, Arm: arm, Round: round, RTT: ms}
+					var b *labServer
+					if arm != "bundle" {
+						b = labServe(t, to, time.Duration(ms)*time.Millisecond)
+						wire := 0
+						if strings.Contains(arm, "wire") {
+							wire = 100
+						}
+						ca, wa := a.cost()
+						cb, wb := b.cost()
+						_, _ = wa, wb
+						m0, t0 := labCPU(), time.Now()
+						res, err := transferRoot(rootTransferConfig{Source: a.cfg, Dest: b.cfg, Kind: kinds[kind], ID: ids[kind], Workers: 4, WireMbit: wire})
+						labOK(t, err)
+						row.Wall, row.ClientCPU = time.Since(t0).Seconds(), labCPU()-m0
+						ca1, _ := a.cost()
+						cb1, wb1 := b.cost()
+						row.ServerCPU, row.WroteMB = ca1-ca+cb1-cb, float64(wb1-wb)/1e6
+						row.WireMB = float64(b.wire.up.Load()+b.wire.down.Load()) / 1e6
+						row.Extra = map[string]any{"rounds": res.Rounds, "chunks": res.Chunks}
+						b.stop()
+					} else { // exported online, imported by the command into the stopped destination
+						file := filepath.Join(base, "x.bundle")
+						g := uint64(0)
+						if has == "older" {
+							g = gens[kind][len(gens[kind])-2]
+						}
+						ca, _ := a.cost()
+						m0, t0 := labCPU(), time.Now()
+						labOK(t, fetchRoot(a.cfg, kind, ids[kind], 0, g, "", "bundle", file))
+						row.ClientCPU = labCPU() - m0
+						c := exec.Command(os.Getenv("DF163_BIN"), kind, "bundle-import", "-store", to, file)
+						out, err := c.CombinedOutput()
+						if err != nil {
+							t.Fatalf("%v %s", err, out)
+						}
+						row.Wall = time.Since(t0).Seconds()
+						ca1, _ := a.cost()
+						row.ServerCPU = ca1 - ca + (c.ProcessState.UserTime() + c.ProcessState.SystemTime()).Seconds()
+						fi, err := os.Stat(file)
+						labOK(t, err)
+						row.WireMB = float64(fi.Size()) / 1e6
+						os.Remove(file)
+					}
+					a.stop()
+					row.StoreMB = float64(labDu(to)-before) / 1e6
+					s, err := OpenStore(to)
+					labOK(t, err)
+					if digest(s, kind, head[kind]) != want[kind] {
+						t.Fatalf("%+v: another content", row)
+					}
+					labOK(t, s.Close())
+					enc.Encode(row)
+					labOK(t, os.RemoveAll(from))
+					labOK(t, os.RemoveAll(to))
+				}
+			}
+		}
+	}
+}
+
+var _ = http.MethodGet

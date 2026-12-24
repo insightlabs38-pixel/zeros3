@@ -725,3 +725,41 @@ func TestDF163TransferRefusals(t *testing.T) {
 		t.Fatalf("staging holds %v", left)
 	}
 }
+
+// Content that compresses to a fraction arrives over a compressing link: the receiver sizes what it stages by the
+// content, not by the request. Both the transfer and a namespace replication send such streams.
+func TestDF163CompressedStream(t *testing.T) {
+	probe := nativeWireProbe
+	nativeWireProbe = func(fn func()) time.Duration { fn(); return 0 }
+	t.Cleanup(func() { nativeWireProbe = probe })
+	a, b := OpenStoreT(t, t.TempDir()), OpenStoreT(t, t.TempDir())
+	ca, cb := df145Serve(t, a), df145Serve(t, b)
+	data := make([]byte, 24<<20)
+	for i := 0; i < len(data); i += 4096 { // every block another one, and all of them easy
+		copy(data[i:], strings.Repeat(fmt.Sprintf("block %08d ", i), 300)[:4096])
+	}
+	v, err := a.VolumeImport(bytes.NewReader(data), int64(len(data)), VolumeGeometry{4096, 64})
+	mustOK(t, err)
+	res, err := transferRoot(rootTransferConfig{Source: ca, Dest: cb, Kind: volumeKind, ID: v.Volume, Workers: 4, WireMbit: 10})
+	mustOK(t, err)
+	if res.Bytes < int64(len(data)) || res.Wire > res.Bytes/4 {
+		t.Fatalf("%+v", res)
+	}
+	if !bytes.Equal(df149Read(t, b, v.Volume, 1), data) {
+		t.Fatal("the volume differs")
+	}
+	mustOK(t, a.CreateBucket("b"))
+	mustOK(t, b.CreateBucket("b"))
+	_, err = a.PutObject("b", "p/text", bytes.ReplaceAll(data[:12<<20], []byte("block"), []byte("other")), "", nil)
+	mustOK(t, err)
+	out, err := replicateNamespace(namespaceReplicateConfig{Source: ca, Dest: cb, SourcePrefix: "p/", DestPrefix: "p/", Out: io.Discard, Workers: 4, NativeBatch: true, NativeWireMbit: 10})
+	mustOK(t, err)
+	if !out.OK() {
+		t.Fatalf("%+v", out)
+	}
+	got, err := df142Read(b, "b", "p/text")
+	mustOK(t, err)
+	if want, err := df142Read(a, "b", "p/text"); err != nil || !bytes.Equal(got, want) {
+		t.Fatal("the object differs")
+	}
+}

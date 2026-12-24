@@ -75756,7 +75756,11 @@ func (srv *Server) handleNativeStream(w http.ResponseWriter, r *http.Request, ch
 		return
 	}
 	defer finish()
-	batch := srv.store.newArrivalSink(r.ContentLength)
+	var size int64 // of the content: compressed records are shorter on the wire
+	for _, record := range records {
+		size += int64(record.logical)
+	}
+	batch := srv.store.newArrivalSink(size)
 	defer batch.Abort()
 	fail := func(err error) {
 		// Every staged record has already passed its signed transport
@@ -191621,6 +191625,7 @@ type RootTransferResult struct {
 	Rounds int    `json:"rounds"`
 	Chunks int    `json:"chunks_sent"`
 	Bytes  int64  `json:"bytes_sent"` // of chunks
+	Wire   int64  `json:"wire_bytes"` // of the same to the destination, compressed
 }
 
 type rootTransferConfig struct {
@@ -191630,6 +191635,7 @@ type rootTransferConfig struct {
 	Generation   uint64 // 0: the head
 	AsNew        bool
 	Workers      int
+	WireMbit     int // as replicate's
 }
 
 // transferRoot brings one generation to the destination, sending only the chunks that it says it lacks.
@@ -191723,7 +191729,15 @@ func transferRoot(cfg rootTransferConfig) (res RootTransferResult, err error) {
 		if again++; o.Missing[0].SHA256 != last { // maintenance there may have collected what was sent
 			again, last = 0, o.Missing[0].SHA256
 		}
-		if err := relayMissingChunks(max(cfg.Workers, 1), cfg.Source, cfg.Dest, sd, dd, o.Missing, "transfer"); err != nil {
+		if cfg.WireMbit > 0 && dd.NativeStream {
+			var n int64
+			n, err = relayNativeStreams(max(cfg.Workers, 1), cfg.Source, cfg.Dest, sd, o.Missing, cfg.WireMbit)
+			res.Wire += n
+		} else {
+			err = relayMissingChunks(max(cfg.Workers, 1), cfg.Source, cfg.Dest, sd, dd, o.Missing, "transfer")
+			res.Wire += bulkDescriptorBytes(o.Missing)
+		}
+		if err != nil {
 			return res, err
 		}
 		res.Rounds++
@@ -191748,6 +191762,7 @@ func runTransfer(args []string) {
 	volume, tree := f.String("volume", "", "volume UUID"), f.String("tree", "", "file tree UUID")
 	gen := f.Uint64("gen", 0, "generation (0: the head)")
 	asNew := f.Bool("as-new", false, "make it generation 1 of a new volume or tree at the destination")
+	wireLink := f.Int("wire-link-mbit", 0, "measured destination link rate: compress what is sent there if that saves time (0: never)")
 	f.Usage = func() {
 		fmt.Fprintln(f.Output(), "usage: zeros3 transfer [flags] {-volume UUID | -tree UUID}  (between two running servers; sends only what the destination lacks. Objects: zeros3 replicate)")
 		f.PrintDefaults()
@@ -191763,7 +191778,7 @@ func runTransfer(args []string) {
 		cfg := rootTransferConfig{
 			Source: syncClientConfig{Endpoint: *from, Creds: Credentials{AccessKeyID: *fromAccessKey, SecretAccessKey: *fromSecretKey}, Region: *region},
 			Dest:   syncClientConfig{Endpoint: *to, Creds: Credentials{AccessKeyID: *toAccessKey, SecretAccessKey: *toSecretKey}, Region: *region},
-			Kind:   volumeKind, ID: *volume, Generation: *gen, AsNew: *asNew, Workers: *workers,
+			Kind:   volumeKind, ID: *volume, Generation: *gen, AsNew: *asNew, Workers: *workers, WireMbit: *wireLink,
 		}
 		if *tree != "" {
 			cfg.Kind, cfg.ID = fileTreeKind, *tree
