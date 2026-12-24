@@ -2,7 +2,7 @@
 SEQ: layouts under CORPUS saved one after the other as generations of one tree, e.g. hf1,dcp4,dcp2x2
 Arms: pin (tree import/sync), cand (checkpoint save), pin2 (pin again: A/A). Every generation is restored and compared byte for byte.
 Per save: MB of new allocated files, bytes of the incremental bundle, wall, CPU, peak RSS; per restore of the last one: wall, CPU, warm and cold."""
-import filecmp, json, os, statistics as st, subprocess, sys, tempfile, time
+import filecmp, json, os, shutil, statistics as st, subprocess, sys, tempfile, time
 pin, cand, work, rounds, corpus, seq = sys.argv[1:7]; repack = "repack" in sys.argv[7:]
 seq = seq.split(","); rounds = int(rounds)
 
@@ -49,6 +49,7 @@ for r in range(rounds):
                 if i + 1 == len(seq): note("restore " + l, arm, **{mode + "_s": u["wall"], mode + "_cpu": u["cpu"], mode + "_rss": u["rss"]})
             if not same(f"{corpus}/{l}", f"{w}/o{i}warm"): sys.exit(f"{arm}: generation {i + 1} differs")
         run(z, "verify", "-deep", "-store", s)
+        shutil.rmtree(w)  # made by mkdtemp above
 print(f"# {os.path.basename(corpus)} {','.join(seq)}: {rounds} rounds, medians; every generation of round 1 and the last of each round exact; verify -deep clean")
 print(f"{'':34}{'pin':>10}{'cand':>10}{'pin2':>10}")
 for (k, m), v in rows.items(): print(f"{k:20}{m:14}" + "".join(f"{st.median(v[a]):10.3f}" for a in ("pin", "cand", "pin2") if a in v))

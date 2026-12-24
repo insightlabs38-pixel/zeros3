@@ -361,6 +361,23 @@ func df162Exact(t *testing.T, s *Store, id string, gen uint64, dir string) (wove
 	if seen != len(host.names) {
 		t.Fatalf("generation %d has %d files, the directory %d", gen, seen, len(host.names))
 	}
+	out := filepath.Join(t.TempDir(), "out")
+	res, err := r.Export("", out, false)
+	mustOK(t, err)
+	written := int64(0)
+	for _, n := range host.names {
+		a, err1 := os.ReadFile(filepath.Join(dir, n))
+		b, err2 := os.ReadFile(filepath.Join(out, n))
+		if err1 != nil || err2 != nil || !bytes.Equal(a, b) {
+			t.Fatalf("generation %d: %s as exported: %v %v", gen, n, err1, err2)
+		}
+		i, err := r.Stat(n)
+		mustOK(t, err)
+		mustOK(t, r.st.view.ranges(i.Ino, func(e FileTreeExtent) error { written += e.Len; return nil }))
+	}
+	if res.Written != written {
+		t.Fatalf("generation %d: %d bytes written, its extents have %d", gen, res.Written, written)
+	}
 	return woven
 }
 

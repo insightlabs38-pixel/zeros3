@@ -174,9 +174,9 @@ import (
 //   178805    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
 //   183482    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
 //   185802    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   190611    Woven extents and checkpoint groups: strided runs of chunks, declared layouts, tensors by coordinates (`zeros3 checkpoint`, DF162)
-//   192988    CLI dispatch, HTTP server/startup, and main
-//   213680    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   190630    Woven extents and checkpoint groups: strided runs of chunks, declared layouts, tensors by coordinates (`zeros3 checkpoint`, DF162)
+//   193115    CLI dispatch, HTTP server/startup, and main
+//   213807    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -142363,7 +142363,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "ce42b42fcfdb983940f9e8294dc7f1879fa1a13ec7d662eadde0fed764bf3341"
+const rgProducerSource = "3adfa185e4466206d6728e1604e3d45273fd55e2113dc1e06931b4915477c202"
 
 // END rgProducerSource
 
@@ -189808,9 +189808,13 @@ func (r *FileTreeReader) Export(path, out string, owners bool) (res FileTreeExpo
 	if err != nil {
 		return res, err
 	}
+	done, err := r.exportWoven(files, stage)
+	if err != nil {
+		return res, err
+	}
 	written, errs := make([]int64, len(files)), make([]error, len(files))
 	parallelForState(len(files), maintWorkers(), 1, func() *[]byte { b := make([]byte, 0); return &b }, func(*[]byte) {}, func(buf *[]byte, k int) {
-		if written[k], errs[k] = r.exportFile(&files[k], filepath.Join(stage, files[k].Path), buf); errs[k] == nil {
+		if written[k], errs[k] = r.exportFile(&files[k], filepath.Join(stage, files[k].Path), done[k], buf); errs[k] == nil {
 			if files[k].Mode&0o400 != 0 {
 				errs[k] = attrs(&files[k])
 			} else if f, err := os.Open(filepath.Join(stage, files[k].Path)); err != nil {
@@ -189853,19 +189857,34 @@ func (r *FileTreeReader) Export(path, out string, owners bool) (res FileTreeExpo
 	return res, syncDir(filepath.Dir(filepath.Clean(out)))
 }
 
-func (r *FileTreeReader) exportFile(i *FileTreeInfo, path string, buf *[]byte) (written int64, err error) {
+// exportFile writes what done, the ranges already in the file, leaves; with nothing done it creates the file.
+func (r *FileTreeReader) exportFile(i *FileTreeInfo, path string, done []FileTreeExtent, buf *[]byte) (written int64, err error) {
 	src, err := r.openInfo(*i)
 	if err != nil {
 		return 0, err
 	}
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	flags := os.O_CREATE | os.O_EXCL | os.O_WRONLY
+	if done != nil {
+		flags = os.O_WRONLY
+	}
+	f, err := os.OpenFile(path, flags, 0o600)
 	if err != nil {
 		return 0, err
 	}
 	defer f.Close()
 	if err := src.Extents(func(e FileTreeExtent) error {
 		for e.Len > 0 {
+			for len(done) > 0 && done[0].Off+done[0].Len <= e.Off {
+				done = done[1:]
+			}
 			k := min(e.Len, ftReadWindow-e.Off%ftReadWindow)
+			if len(done) > 0 && done[0].Off <= e.Off {
+				k = min(e.Len, done[0].Off+done[0].Len-e.Off)
+				e.Off, e.Len, written = e.Off+k, e.Len-k, written+k
+				continue
+			} else if len(done) > 0 {
+				k = min(k, done[0].Off-e.Off)
+			}
 			if int64(len(*buf)) < k {
 				*buf = make([]byte, max(k, 256<<10))
 			}
@@ -190645,6 +190664,8 @@ func (s *Store) treeCommand(cmd string, args []string, a treeArgs, in io.Reader,
 //     through the ordinary reader and compared with the file, and only what is equal is stored as a reference. A
 //     wrong name, shape, dtype or order costs a comparison and changes no byte.
 //
+// A restore reads sources that several files weave once for all of them (exportWoven).
+//
 // What is not found this way is stored as any file is. Between tensors lie headers and padding; short pieces of
 // that are kept together in one chunk per file.
 //
@@ -190802,47 +190823,67 @@ func (e *ftExt) trim() {
 	}
 }
 
-// ftReadWoven fills p with the pattern's bytes from at on. Each source chunk is read and proved once, whatever the
-// number of runs it gives.
+// ftWovenRead asks for the bytes of a pattern from at on.
+type ftWovenRead struct {
+	p  []byte
+	at int64
+	w  *ftWeave
+}
+
 func (s *Store) ftReadWoven(p []byte, at int64, w *ftWeave) error {
+	return s.ftReadWovens([]ftWovenRead{{p, at, w}})
+}
+
+// ftReadWovens fills patterns whose sources are the first ones of the first pattern's. Each source chunk is read and
+// proved once, whatever the number of runs and patterns it gives to.
+func (s *Store) ftReadWovens(reads []ftWovenRead) error {
 	type span struct{ first, last, at int64 } // the rows of a lane that p needs, and the lane's place in a row
-	end := at + int64(len(p))
-	need := make([]span, len(w.lanes))
-	used := make([]bool, len(w.src))
-	o := int64(0)
-	for i, l := range w.lanes {
-		x := span{at / w.period, (end - 1) / w.period, o}
-		if x.first*w.period+o+l.run <= at {
-			x.first++
-		}
-		if x.last*w.period+o >= end {
-			x.last--
-		}
-		if need[i] = x; x.first <= x.last {
-			for k := w.at(l.start + x.first*l.stride); k <= w.at(l.start+x.last*l.stride+l.run-1); k++ {
-				used[k] = true
+	src, ends := reads[0].w.src, reads[0].w.ends
+	used := make([]bool, len(src))
+	needs := make([][]span, len(reads))
+	for q := range reads {
+		w, at := reads[q].w, reads[q].at
+		end := at + int64(len(reads[q].p))
+		need := make([]span, len(w.lanes))
+		o := int64(0)
+		for i, l := range w.lanes {
+			x := span{at / w.period, (end - 1) / w.period, o}
+			if x.first*w.period+o+l.run <= at {
+				x.first++
 			}
+			if x.last*w.period+o >= end {
+				x.last--
+			}
+			if need[i] = x; x.first <= x.last {
+				for k := w.at(l.start + x.first*l.stride); k <= w.at(l.start+x.last*l.stride+l.run-1); k++ {
+					used[k] = true
+				}
+			}
+			o += l.run
 		}
-		o += l.run
+		needs[q] = need
 	}
 	put := func(v int64, b []byte) { // the bytes of S from v on
-		for i, l := range w.lanes {
-			r := need[i].first
-			if d := v - l.start - l.run; d >= 0 {
-				r = max(r, d/l.stride+1)
-			}
-			for ; r <= need[i].last; r++ {
-				x := l.start + r*l.stride
-				if x >= v+int64(len(b)) {
-					break
+		for q := range reads {
+			w, p, need := reads[q].w, reads[q].p, needs[q]
+			for i, l := range w.lanes {
+				r := need[i].first
+				if d := v - l.start - l.run; d >= 0 {
+					r = max(r, d/l.stride+1)
 				}
-				lo, hi := max(x, v), min(x+l.run, v+int64(len(b)))
-				to := r*w.period + need[i].at + lo - x - at
-				if to < 0 {
-					lo, to = lo-to, 0
-				}
-				if lo < hi && to < int64(len(p)) {
-					copy(p[to:], b[lo-v:hi-v])
+				for ; r <= need[i].last; r++ {
+					x := l.start + r*l.stride
+					if x >= v+int64(len(b)) {
+						break
+					}
+					lo, hi := max(x, v), min(x+l.run, v+int64(len(b)))
+					to := r*w.period + need[i].at + lo - x - reads[q].at
+					if to < 0 {
+						lo, to = lo-to, 0
+					}
+					if lo < hi && to < int64(len(p)) {
+						copy(p[to:], b[lo-v:hi-v])
+					}
 				}
 			}
 		}
@@ -190850,16 +190891,16 @@ func (s *Store) ftReadWoven(p []byte, at int64, w *ftWeave) error {
 	var sel []int
 	sm := &servedManifest{}
 	total := int64(0)
-	for i := range w.src {
+	for i := range src {
 		if used[i] {
 			sel = append(sel, i)
-			total += w.src[i].clen
-			sm.sums, sm.ends = append(sm.sums, w.src[i].sum[:]...), append(sm.ends, total)
+			total += src[i].clen
+			sm.sums, sm.ends = append(sm.sums, src[i].sum[:]...), append(sm.ends, total)
 		}
 	}
 	sm.man.TotalLength = total
-	tail := &w.src[sel[len(sel)-1]]
-	pos, stop := w.src[sel[0]].off, total-tail.clen+tail.off+tail.n
+	tail := &src[sel[len(sel)-1]]
+	pos, stop := src[sel[0]].off, total-tail.clen+tail.off+tail.n
 	rd := s.newStreamReader(sm, byteRange{start: pos, end: stop - 1})
 	defer rd.close()
 	base := int64(0) // where the chunk of sel[0] begins
@@ -190872,11 +190913,11 @@ func (s *Store) ftReadWoven(p []byte, at int64, w *ftWeave) error {
 			return err
 		}
 		for len(d) > 0 && len(sel) > 0 {
-			x := &w.src[sel[0]]
+			x := &src[sel[0]]
 			in := pos - base
 			k := min(int64(len(d)), x.clen-in)
 			if lo, hi := max(in, x.off), min(in+k, x.off+x.n); lo < hi {
-				put(w.ends[sel[0]]-x.n+lo-x.off, d[lo-in:hi-in])
+				put(ends[sel[0]]-x.n+lo-x.off, d[lo-in:hi-in])
 			}
 			d, pos = d[k:], pos+k
 			if in+k == x.clen {
@@ -190885,6 +190926,92 @@ func (s *Store) ftReadWoven(p []byte, at int64, w *ftWeave) error {
 		}
 	}
 	return nil
+}
+
+// exportWoven writes the woven extents that several files take from the same chunks, each group in one pass over them:
+// the ranks of one matrix would otherwise read it once each. done lists the ranges written per file; those files exist.
+func (r *FileTreeReader) exportWoven(files []FileTreeInfo, stage string) (done [][]FileTreeExtent, err error) {
+	done = make([][]FileTreeExtent, len(files))
+	if !r.root.woven {
+		return done, nil
+	}
+	defer r.st.s.beginRead()()
+	type piece struct {
+		file int
+		e    ftExt
+	}
+	const most = 16 // pieces read together
+	by := map[ftSource][]piece{}
+	var order []ftSource
+	for k := range files {
+		ext, err := r.st.view.extents(files[k].Ino, 0, files[k].Size)
+		if err != nil {
+			return nil, err
+		}
+		for _, e := range ext {
+			if e.flags == ftWoven && e.n <= ftReadWindow {
+				key := e.weave.src[0]
+				if by[key] == nil {
+					order = append(order, key)
+				}
+				by[key] = append(by[key], piece{k, e})
+			}
+		}
+	}
+	var groups [][]piece
+	for _, key := range order {
+		for rest := by[key]; len(rest) > 1; {
+			slices.SortStableFunc(rest, func(a, b piece) int { return cmp.Compare(len(b.e.weave.src), len(a.e.weave.src)) })
+			g, left := rest[:1:1], []piece(nil)
+			for _, x := range rest[1:] {
+				if src := x.e.weave.src; len(g) < most && slices.Equal(src, g[0].e.weave.src[:len(src)]) {
+					g = append(g, x)
+				} else {
+					left = append(left, x)
+				}
+			}
+			if rest = left; len(g) > 1 {
+				groups = append(groups, g)
+			}
+		}
+	}
+	for _, g := range groups {
+		for _, x := range g {
+			if done[x.file] == nil {
+				f, err := os.OpenFile(filepath.Join(stage, files[x.file].Path), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+				if err == nil {
+					err = f.Close()
+				}
+				if err != nil {
+					return nil, err
+				}
+			}
+			done[x.file] = append(done[x.file], FileTreeExtent{x.e.start(), x.e.n})
+		}
+	}
+	for k := range done {
+		slices.SortFunc(done[k], func(a, b FileTreeExtent) int { return cmp.Compare(a.Off, b.Off) })
+	}
+	errs := make([]error, len(groups))
+	parallelFor(len(groups), maintWorkers(), 1, func(i int) {
+		reads := make([]ftWovenRead, len(groups[i]))
+		for k, x := range groups[i] {
+			reads[k] = ftWovenRead{make([]byte, x.e.n), x.e.off, x.e.weave}
+		}
+		if errs[i] = r.st.s.ftReadWovens(reads); errs[i] != nil {
+			errs[i] = fmt.Errorf("%s: %w", files[groups[i][0].file].Path, errs[i])
+			return
+		}
+		for k, x := range groups[i] {
+			f, err := os.OpenFile(filepath.Join(stage, files[x.file].Path), os.O_WRONLY, 0)
+			if err == nil {
+				_, err = f.WriteAt(reads[k].p, x.e.start())
+				err = errors.Join(err, f.Close())
+			}
+			errs[i] = errors.Join(errs[i], err)
+		}
+	})
+	return done, errors.Join(errs...)
 }
 
 // woven is the catalog row of a woven extent (archiveReadme).

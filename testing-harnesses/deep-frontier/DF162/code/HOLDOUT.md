@@ -22,3 +22,10 @@ Expected, over the pin's `tree import` / `tree sync` on the same directories:
 - saving takes at most 1.2 times the pin's CPU, a warm restore at most 1.5 times its wall time;
 - on `steps`, the second generation costs what it costs the pin, within 1% of bytes and 10% of CPU;
 - every restored file is byte-identical, `verify -deep` is clean.
+
+## Second set (committed before it was generated)
+
+The first set missed one bound: a warm restore that ends in 8 tensor parallel ranks took 1.71 times the pin's time (0.256 to 0.150 s), since every rank's
+file read and proved the whole matrices again. `exportWoven` was added after that; the set above stays as measured on engine 5455714b.
+qwen layers 10-14 (`qwen10`), unused so far, in the unused layouts mp6 and dcp:6 (896 columns do not divide by 6): hf1,mp6 and hf1,dcp6, 5 rounds each.
+Expected: warm restore at most 1.25 times the pin's, and all bounds of the first set.

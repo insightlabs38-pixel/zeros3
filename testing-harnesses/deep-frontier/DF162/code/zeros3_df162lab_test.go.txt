@@ -1,0 +1,90 @@
+//go:build df162lab
+
+package main
+
+// Random reads of a rank's file: stored as ordinary extents, and as references of which part are woven. Copy into the root as
+// zeros3_df162lab_test.go. DF162_BASE and DF162_LAYOUT are two layouts of one state.
+//   go test -tags df162lab -run DF162LabReads -v .
+
+import (
+	"bytes"
+	"fmt"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+	"time"
+)
+
+func TestDF162LabReads(t *testing.T) {
+	base, layout := os.Getenv("DF162_BASE"), os.Getenv("DF162_LAYOUT")
+	s := OpenStoreT(t, t.TempDir())
+	res, err := s.CheckpointSave(base, "", 0, nil, false, false)
+	mustOK(t, err)
+	res, err = s.CheckpointSave(layout, res.Root.Tree, 0, nil, false, false)
+	mustOK(t, err)
+	p := OpenStoreT(t, t.TempDir())
+	w, err := p.fileTreeNew()
+	mustOK(t, err)
+	_, err = w.SyncDir(layout, "", FileTreeSyncOptions{})
+	mustOK(t, err)
+	r0, err := w.Commit()
+	mustOK(t, err)
+	mustOK(t, w.Close())
+	type arm struct {
+		name string
+		f    *FileTreeFileReader
+		in   [][2]int64 // the ranges to read from
+	}
+	host, err := ckHostFiles(layout)
+	mustOK(t, err)
+	name := host.names[slices.IndexFunc(host.names, func(n string) bool { return host.size[n] > 1<<20 })]
+	want, err := os.ReadFile(filepath.Join(layout, name))
+	mustOK(t, err)
+	open := func(s *Store, id string, gen uint64) *FileTreeFileReader {
+		r, err := s.FileTreeOpenReader(id, gen)
+		mustOK(t, err)
+		t.Cleanup(func() { r.Close() })
+		f, err := r.Open(name)
+		mustOK(t, err)
+		return f
+	}
+	a, b := open(p, r0.Tree, 1), open(s, res.Root.Tree, res.Root.Gen)
+	var woven, plain [][2]int64
+	ext, err := b.r.st.view.extents(b.Info.Ino, 0, b.Info.Size)
+	mustOK(t, err)
+	for _, e := range ext {
+		if e.flags == ftWoven {
+			woven = append(woven, [2]int64{e.start(), e.end})
+		} else if e.n >= 64<<10 {
+			plain = append(plain, [2]int64{e.start(), e.end})
+		}
+	}
+	arms := []arm{{"ordinary, same places", a, woven}, {"woven", b, woven}, {"ordinary, other places", a, plain}, {"references", b, plain}}
+	for _, size := range []int64{4 << 10, 64 << 10, 1 << 20} {
+		times := make([][]time.Duration, len(arms))
+		for i := range 1200 {
+			for k := range arms {
+				x := &arms[(i+k)%len(arms)]
+				rng := rand.New(rand.NewPCG(162, uint64(i)))
+				g := x.in[rng.IntN(len(x.in))]
+				off := min(g[0]+rng.Int64N(g[1]-g[0]), b.Info.Size-size)
+				buf := make([]byte, size)
+				at := time.Now()
+				_, err := x.f.ReadAt(buf, off)
+				d := time.Since(at)
+				mustOK(t, err)
+				if !bytes.Equal(buf, want[off:off+size]) {
+					t.Fatal("other bytes")
+				}
+				times[(i+k)%len(arms)] = append(times[(i+k)%len(arms)], d)
+			}
+		}
+		for k := range arms {
+			slices.Sort(times[k])
+			n := len(times[k])
+			fmt.Printf("%-24s %5d KiB  p50 %8.3f ms  p99 %8.3f ms\n", arms[k].name, size>>10, times[k][n/2].Seconds()*1e3, times[k][n*99/100].Seconds()*1e3)
+		}
+	}
+}
