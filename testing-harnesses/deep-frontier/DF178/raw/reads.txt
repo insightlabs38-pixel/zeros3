@@ -1,0 +1,23 @@
+Development store (SmolLM2-135M: 1 plain bucket, 2 generation 5 = 4 files, 3 generation 2 = a rank with interleaved matrices). Engine 9a333359, warm page cache, loopback, curl (whole) and Python (ranges).
+1 clients, whole files
+    1493 MB/s    1297 CPU-ms/GB     54.0 MB  /plain/model-00001-of-00004.safetensors
+    1436 MB/s    1356 CPU-ms/GB     55.3 MB  /plain/model-00002-of-00004.safetensors
+    1438 MB/s    1575 CPU-ms/GB     54.0 MB  /tree-ID-5/model-00001-of-00004.safetensors
+    1373 MB/s    1627 CPU-ms/GB     55.3 MB  /tree-ID-5/model-00002-of-00004.safetensors
+     566 MB/s    4152 CPU-ms/GB     33.7 MB  /tree-ID-2/mp_rank_03.safetensors
+4 clients, whole files
+    1964 MB/s    1204 CPU-ms/GB    215.9 MB  /plain/model-00001-of-00004.safetensors
+    2046 MB/s    1175 CPU-ms/GB    221.2 MB  /plain/model-00002-of-00004.safetensors
+    1937 MB/s    1343 CPU-ms/GB    215.9 MB  /tree-ID-5/model-00001-of-00004.safetensors
+    2015 MB/s    1356 CPU-ms/GB    221.2 MB  /tree-ID-5/model-00002-of-00004.safetensors
+     823 MB/s    3596 CPU-ms/GB    134.9 MB  /tree-ID-2/mp_rank_03.safetensors
+300 random ranges each, one connection
+range     4 KiB  p50   0.46 ms  p99   0.96 ms  /plain/model-00001-of-00004.safetensors
+range     4 KiB  p50   0.50 ms  p99   1.14 ms  /tree-ID-5/model-00001-of-00004.safetensors
+range     4 KiB  p50   0.55 ms  p99   1.28 ms  /tree-ID-2/mp_rank_03.safetensors
+range    64 KiB  p50   0.48 ms  p99   0.93 ms  /plain/model-00001-of-00004.safetensors
+range    64 KiB  p50   0.50 ms  p99   0.97 ms  /tree-ID-5/model-00001-of-00004.safetensors
+range    64 KiB  p50   0.85 ms  p99   1.54 ms  /tree-ID-2/mp_rank_03.safetensors
+range  1024 KiB  p50   1.51 ms  p99   3.12 ms  /plain/model-00001-of-00004.safetensors
+range  1024 KiB  p50   1.69 ms  p99   3.40 ms  /tree-ID-5/model-00001-of-00004.safetensors
+range  1024 KiB  p50   4.69 ms  p99   8.03 ms  /tree-ID-2/mp_rank_03.safetensors

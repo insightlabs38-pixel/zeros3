@@ -94,4 +94,3 @@ func main() {
 		go up.copy(s, c, false)
 	}
 }
-

@@ -809,6 +809,33 @@ func TestDF178Peers(t *testing.T) {
 		df178Alone(t, filepath.Dir(cfg.Out))
 	}
 
+	// Nor is a map whose digests are right and whose rows are not a tree.
+	root, err := s.FileTreeRootAt(id, 0)
+	mustOK(t, err)
+	odd := *root.adopt()
+	odd.Tree = newUUIDv7()
+	odd.Counts.Files++
+	mustOK(t, s.ftPublish(&odd, nil))
+	cfg = treeRestoreConfig{Tree: odd.Tree, Out: filepath.Join(t.TempDir(), "out")}
+	if _, err := (&df178Run{t, s, direct, true, 0, 0}).restore(cfg); !errors.Is(err, errFileTreeRoot) {
+		t.Errorf("a wrong map: %v", err)
+	}
+
+	// The generation cannot go while it is read.
+	tried := atomic.Int64{}
+	busy := df175Proxy(t, direct, func(r *http.Request) {
+		if strings.Contains(r.URL.Path, "fetch") && tried.Add(1) > 0 {
+			if err := s.FileTreeDeleteGeneration(id, 1); err == nil {
+				t.Error("a generation was deleted under a restore")
+			}
+		}
+	}, nil)
+	cfg = treeRestoreConfig{Tree: id, Gen: 1, Out: filepath.Join(t.TempDir(), "out")}
+	(&df178Run{t, s, busy, true, 0, 0}).ok(cfg)
+	if df178Same(t, cfg.Out, whole, nil); tried.Load() == 0 {
+		t.Error("nothing was tried")
+	}
+
 	// A file system without shared mappings.
 	mapped := rsMap
 	rsMap = func(*os.File, int64) ([]byte, error) { return nil, syscall.ENODEV }

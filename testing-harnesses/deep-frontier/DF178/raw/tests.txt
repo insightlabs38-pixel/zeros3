@@ -1,0 +1,18 @@
+Host: 4 vCPU, 15 GiB, ext4, Go 1.27.5, 2026-12-24 UTC. Engine zeros3.go blob 9a33335948b5323782fef604ca8dc74df2d9b8db.
+Selected by source search for callers of what changed: Export, CheckpointSave, woven reads, transferRoot, ListObjectsV2's page writer, raw request paths.
+1. Own tests, seconds, normal / retire-all, all pass: Runs 0.0/0.0, Names 0.6/1.1, AbsoluteForm 0.0/0.0, Boxes 0.2/0.2, Restore 1.8/1.7, Ordinary 0.7/0.5, Cuts 0.3/0.3, Peers 1.7/1.6, Commands 0.1/0.1
+2. Existing, on this engine but for the test file's last two additions, four processes at once:
+   near-normal 34 pass 0 fail 0 skip 43.9 s;  near-retire 34 pass 0 fail 0 skip 46.4 s;  TestDF150SyncAndExport pass 2.0 s (normal)
+   near = ^(TestDF162.*|TestDF163(Transfer|TransferRefusals|GroupLifecycle)|TestDF175GroupLifecycle|TestDF151Trees|TestDF68ListObjectsV2.*|TestListObjectsV2_.*|TestDF55UnsupportedSubresourcesRefused|
+     TestSigV4_(RawPathIsNotCleaned|ValidSignedRequestsAcrossRawPathShapes)|Test.*BucketLocation.*|TestHeadBucket_PresentMissing)$
+3. go test -race: Names, Boxes, Restore, Ordinary, Cuts, Peers, Commands: pass, no race in the engine. The first run found one in a counter of the test's own proxy; fixed.
+4. Found by these tests while they were written, in this work: names that had shared an inode stayed one file after an update.
+5. Compatibility by hand: restores of this build from the pin's server, a lost rank too (as whole chunks): exact. Stores served by either build: `verify -deep` OK by both. No format changed.
+6. TestDF45ProducerIdentity fails here by assignment: the source stamp is not regenerated. With ZEROS3_PRODUCER_UPDATE=1 only rgProducerSource changes, no producer's sum. go vet, gofmt clean.
+
+Planted defects (code/defects.py), TestDF178* on copies of the engine:
+   digest of a joined chunk, or of a whole one, not checked; names that shared an inode stay one file; a file's bytes count without comparison; holes not looked at; directories listed in their own order;
+   one ETag for all generations; extra files go without -delete; group not checked before publication: caught.
+   A peer's map not checked; no hold on the restored generation: missed at first, tests added, caught. The latter was reported as missed once more by one run of the script, for no reason found; 15 of 15 runs since caught it.
+   Ranges taken as unprovable although others could prove them: not caught, and harmless: the flag needs every use to be a range, so such chunks are proved all the same.
+Not run: scripts/validate.sh fast and authority, or any blanket suite (DF179).
