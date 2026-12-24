@@ -42974,6 +42974,17 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		srv.handleRoot(w, r, rawQuery, check)
 		return
 	}
+	if rawPath == zeros3RootSnapPath {
+		srv.handleRootSnapshot(w, r, rawQuery, check)
+		return
+	}
+	if rawPath == zeros3CapturePath {
+		srv.handleCapture(w, r, rawQuery, check, func() { // lists of files can take long to check
+			srv.store.ops.exit(op)
+			op = nil
+		})
+		return
+	}
 	if rawPath == zeros3GocachePath {
 		srv.handleGocache(w, r, rawQuery, check)
 		return
@@ -82133,6 +82144,8 @@ type syncDiscoveryResponse struct {
 	RootTransfer []string `json:"root_transfer,omitempty"`
 	// Gocache (DF175) is the version of messages zeros3GocachePath speaks.
 	Gocache int `json:"gocache,omitempty"`
+	// Capture (DF179) is the version of requests and records zeros3CapturePath speaks (section 16zj).
+	Capture int `json:"capture,omitempty"`
 }
 
 // syncChunkDescriptor unambiguously identifies one expected chunk: its
@@ -83475,7 +83488,8 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
 	d.DeclaredSource = srcVersionAPI
 	d.SnapshotCreateID, d.Export = true, exportKinds
 	d.Volumes = volumeAPICaps()
-	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name()}
+	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), "snapshot"}
+	d.Capture = captureVersion
 	d.Gocache = 1
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	d.AppendWriteOffset, d.AppendWindow = true, appendWindow
@@ -85952,6 +85966,8 @@ func peerReplaySafe(method, path string) bool {
 			return true
 		}
 		return strings.HasPrefix(path, zeros3RootPath+"?") || // a generation published before answers "present"
+			strings.HasPrefix(path, zeros3RootSnapPath+"?") || // so does a snapshot
+			strings.HasPrefix(path, zeros3CapturePath+"?") || // an operation done before answers with its capture
 			strings.HasPrefix(path, zeros3GocachePath+"?") && !strings.Contains(path, "create=") // the same actions again change nothing
 	}
 	return false
@@ -94785,6 +94801,12 @@ func (s *Store) captureSnapshotEntries(bucket, prefix string) ([]snapshotEntryV1
 		return nil, err
 	}
 	defer release()
+	return s.snapshotEntriesOf(v, bucket, listPrefix)
+}
+
+// snapshotEntriesOf reads the entries below bucket/listPrefix from a view of the namespace that starts there.
+func (s *Store) snapshotEntriesOf(v *nsView[*objectEntry], bucket, listPrefix string) ([]snapshotEntryV1, error) {
+	lo := nsKey(bucket, listPrefix)
 	var entries []snapshotEntryV1
 	for v.next() && bytes.HasPrefix(v.key, []byte(lo)) {
 		e, err := v.value()
@@ -97758,6 +97780,7 @@ type SnapshotExportResult struct {
 	Bytes      int64    `json:"bytes"`
 	Conflicts  []string `json:"conflicts,omitempty"`
 	CatalogRow int      `json:"catalog_rows"`
+	kept       int64    // of Bytes: found in the stage
 }
 
 // snapViewFold maps every rune to the least of its simple case-folding orbit.
@@ -97985,6 +98008,12 @@ func (p *snapViewPlanned) catalog(rows []snapViewRow) ([]byte, error) {
 
 // SnapshotExport writes snapshot id (keys under opt.Prefix) into dest, which must not exist.
 func (s *Store) SnapshotExport(id, dest string, opt SnapshotExportOptions) (SnapshotExportResult, error) {
+	return s.snapshotExport(id, dest, "", opt)
+}
+
+// snapshotExport builds the export in the directory stage, if one is named, and leaves it there when it fails. Files
+// that are already in it with the right digest are kept.
+func (s *Store) snapshotExport(id, dest, stage string, opt SnapshotExportOptions) (SnapshotExportResult, error) {
 	var res SnapshotExportResult
 	v, err := s.SnapshotOpenView(id)
 	if err != nil {
@@ -97999,11 +98028,21 @@ func (s *Store) SnapshotExport(id, dest string, opt SnapshotExportOptions) (Snap
 		return p.res, err
 	}
 	res = p.res
-	st, err := newExportStage(dest)
+	var st *exportStage
+	if stage == "" {
+		if st, err = newExportStage(dest); err == nil {
+			defer st.abort()
+		}
+	} else {
+		st = &exportStage{dest: filepath.Clean(dest), dir: stage, resume: true}
+		if err = os.Mkdir(stage, 0o700); errors.Is(err, fs.ErrExist) {
+			err = nil
+		}
+	}
 	if err != nil {
 		return res, err
 	}
-	defer st.abort()
+	var kept atomic.Int64
 	for _, d := range p.dirs {
 		if err := st.mkdir(d); err != nil {
 			return res, err
@@ -98021,7 +98060,10 @@ func (s *Store) SnapshotExport(id, dest string, opt SnapshotExportOptions) (Snap
 		f, err := v.open(it.ent)
 		if err == nil {
 			rows[i] = it.row(&f.sm.man)
-			if !it.dir {
+			if !it.dir && st.has(it.path, f, buf) {
+				kept.Add(f.Size)
+				err = st.keep(it.path, f.sm.man.CreatedAt)
+			} else if !it.dir {
 				err = st.file(it.path, f.sm.man.CreatedAt, func(w *os.File) error { return f.copyFile(w, buf) })
 			}
 		}
@@ -98055,6 +98097,7 @@ func (s *Store) SnapshotExport(id, dest string, opt SnapshotExportOptions) (Snap
 	if err != nil {
 		return res, err
 	}
+	res.kept = kept.Load()
 	return res, st.publish()
 }
 
@@ -98144,6 +98187,7 @@ func exportWorkers(n int, fn func(i int, buf []byte) error) error {
 // exportStage builds a directory tree beside its destination and publishes it whole.
 type exportStage struct {
 	dest, dir string
+	resume    bool // dir may hold files of an earlier attempt
 	mu        sync.Mutex
 	files     []string
 	dirs      []string
@@ -98161,12 +98205,47 @@ func (t *exportStage) at(rel string) string { return filepath.Join(t.dir, filepa
 // mkdir creates one directory; its parent exists.
 func (t *exportStage) mkdir(rel string) error {
 	t.dirs = append(t.dirs, rel)
-	return os.Mkdir(t.at(rel), 0o755)
+	err := os.Mkdir(t.at(rel), 0o755)
+	if fi, lerr := os.Lstat(t.at(rel)); t.resume && lerr == nil && fi.IsDir() {
+		return nil
+	}
+	return err
+}
+
+// has reports whether an earlier attempt wrote the whole object to rel.
+func (t *exportStage) has(rel string, f *SnapshotFile, buf []byte) bool {
+	if !t.resume {
+		return false
+	}
+	fi, err := os.Lstat(t.at(rel))
+	if err != nil || !fi.Mode().IsRegular() || fi.Size() != f.Size {
+		return false
+	}
+	r, err := os.Open(t.at(rel))
+	if err != nil {
+		return false
+	}
+	defer r.Close()
+	h := sha256.New()
+	_, err = io.CopyBuffer(struct{ io.Writer }{h}, struct{ io.Reader }{r}, buf)
+	return err == nil && hex.EncodeToString(h.Sum(nil)) == f.sm.man.ObjectSHA256
+}
+
+func (t *exportStage) keep(rel string, mod time.Time) error {
+	t.mu.Lock()
+	t.files = append(t.files, t.at(rel))
+	t.mu.Unlock()
+	return os.Chtimes(t.at(rel), mod, mod)
 }
 
 // file creates a new file, has fill write it and sets its modification time; publish makes it durable.
 func (t *exportStage) file(rel string, mod time.Time, fill func(*os.File) error) error {
 	name := t.at(rel)
+	if t.resume {
+		if err := os.Remove(name); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return err
+		}
+	}
 	f, err := os.OpenFile(name, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
 	if err != nil {
 		return err
@@ -191493,23 +191572,35 @@ func (s *Store) VolumeCompact(vol string, minLive int) (res VolumeCompaction, er
 // VolumeExportRaw writes generation gen (0: the head) to a new file at path: data blocks are written, explicit
 // zeros and holes stay holes of the file. Every block is verified as it is read. A failed export leaves no file.
 func (s *Store) VolumeExportRaw(vol string, gen uint64, path string) (root *VolumeRoot, written int64, err error) {
+	root, written, _, err = s.volumeExportRaw(vol, gen, path, false)
+	return root, written, err
+}
+
+// volumeExportRaw with resume goes on with a file that an earlier call for the same generation left: whole blocks of a
+// chunk that have its digest are kept. A failure then leaves the file for the next call.
+func (s *Store) volumeExportRaw(vol string, gen uint64, path string, resume bool) (root *VolumeRoot, written, kept int64, err error) {
 	rd, err := s.VolumeOpenReader(vol, gen)
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, 0, err
 	}
 	defer rd.Close()
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
+	flags := os.O_CREATE | os.O_EXCL | os.O_RDWR
+	old := false
+	if _, lerr := os.Lstat(path); resume && lerr == nil {
+		flags, old = os.O_RDWR|syscall.O_NOFOLLOW, true
+	}
+	f, err := os.OpenFile(path, flags, 0o644)
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, 0, err
 	}
 	defer func() {
 		f.Close()
-		if err != nil {
+		if err != nil && !resume {
 			os.Remove(path)
 		}
 	}()
 	if err := f.Truncate(rd.root.Size); err != nil {
-		return nil, 0, err
+		return nil, 0, 0, err
 	}
 	buf := make([]byte, volReadWindow)
 	err = rd.Extents(func(e VolumeExtent) error {
@@ -191518,6 +191609,16 @@ func (s *Store) VolumeExportRaw(vol string, gen uint64, path string) (root *Volu
 		}
 		for n := min(e.Len, rd.root.Size-e.Off); n > 0; {
 			k := min(n, volReadWindow-e.Off%volReadWindow)
+			if old {
+				have, err := rd.wrote(f, buf[:k], e.Off)
+				if err != nil {
+					return err
+				}
+				if have {
+					e.Off, n, kept = e.Off+k, n-k, kept+k
+					continue
+				}
+			}
 			if _, err := rd.ReadAt(buf[:k], e.Off); err != nil {
 				return err
 			}
@@ -191534,7 +191635,32 @@ func (s *Store) VolumeExportRaw(vol string, gen uint64, path string) (root *Volu
 	if err == nil {
 		err = syncDir(filepath.Dir(path))
 	}
-	return rd.root, written, err
+	return rd.root, written, kept, err
+}
+
+// wrote reports whether f has the generation's bytes at off already, judged by the digests in the map: where a
+// chunk is used only in part it says no. buf is overwritten.
+func (r *VolumeReader) wrote(f *os.File, buf []byte, off int64) (bool, error) {
+	defer r.s.beginRead()()
+	g := r.root.geo
+	b0 := uint64(off) >> g.blockLog
+	rows, err := r.view.rows(b0, b0+g.blocks(int64(len(buf))))
+	if err != nil {
+		return false, err
+	}
+	if _, err := f.ReadAt(buf, off); err != nil {
+		return false, err
+	}
+	at := int64(0)
+	for i := range rows {
+		x := &rows[i]
+		p := int64(x.start)<<g.blockLog - off
+		if x.kind != volData || !x.whole() || p != at || p+int64(x.clen) > int64(len(buf)) || sha256.Sum256(buf[p:p+int64(x.clen)]) != x.sum {
+			return false, nil
+		}
+		at = p + int64(x.clen)
+	}
+	return at == int64(len(buf)), nil
 }
 
 // VolumeExportObject stores the bytes of generation gen as a new version of bucket/key through the ordinary ingest
@@ -198154,16 +198280,7 @@ func (s *Store) FileTreeCreate() (*FileTreeRoot, error) {
 }
 
 // fileTreeNew opens a writer on a new tree whose first commit publishes generation 1.
-func (s *Store) fileTreeNew() (*FileTree, error) {
-	t, err := s.ftWriter(&FileTreeRoot{Tree: newUUIDv7(), nextIno: ftRootIno + 1, Counts: FileTreeCounts{Dirs: 1}}, 0)
-	if err != nil {
-		return nil, err
-	}
-	in := ftNew(ftDir, 0o755)
-	in.nlink, in.parent = 1, ftRootIno
-	t.st.view.delta.set(ftKey(ftRootIno, ftKindInode), in.encode())
-	return t, nil
-}
+func (s *Store) fileTreeNew() (*FileTree, error) { return s.fileTreeNewAs(newUUIDv7()) }
 
 // FileTreeOpen opens the tree's only writer on its head. expect, when not zero, is the generation the head must be.
 func (s *Store) FileTreeOpen(id string, expect uint64) (*FileTree, error) {
@@ -200197,12 +200314,19 @@ type FileTreeExportResult struct {
 	Dirs    int64 `json:"directories"`
 	Links   int64 `json:"symlinks"`
 	Written int64 `json:"bytes_written"` // holes are left out
+	kept    int64 // of Written: found in the stage
 }
 
 // Export writes the directory path of the generation as the new host directory out, with holes, links, modes and
 // times (not those of symbolic links), and with owners when asked to. Every chunk is verified as it is read. The files are written and synced in a
 // directory beside out that is renamed at the end, so out is complete or absent.
 func (r *FileTreeReader) Export(path, out string, owners bool) (res FileTreeExportResult, err error) {
+	return r.export(path, out, "", owners)
+}
+
+// export builds the copy in the directory stage, if one is named, and leaves it there when it fails. Of files that are
+// already in it, the chunks that have their digests are kept.
+func (r *FileTreeReader) export(path, out, stage string, owners bool) (res FileTreeExportResult, err error) {
 	if _, err := os.Lstat(out); err == nil {
 		return res, ftErr("export", out, fs.ErrExist)
 	}
@@ -200213,18 +200337,27 @@ func (r *FileTreeReader) Export(path, out string, owners bool) (res FileTreeExpo
 	if !top.IsDir() {
 		return res, ftErr("export", path, syscall.ENOTDIR)
 	}
-	stage, err := os.MkdirTemp(filepath.Dir(filepath.Clean(out)), ".zeros3-tree-*")
+	resume := stage != ""
+	writable := func() {
+		filepath.WalkDir(stage, func(p string, d fs.DirEntry, _ error) error { // directories may be unwritable by their modes
+			if d != nil && d.IsDir() {
+				os.Chmod(p, 0o700)
+			}
+			return nil
+		})
+	}
+	if !resume {
+		stage, err = os.MkdirTemp(filepath.Dir(filepath.Clean(out)), ".zeros3-tree-*")
+	} else if err = os.Mkdir(stage, 0o700); errors.Is(err, fs.ErrExist) {
+		writable()
+		err = nil
+	}
 	if err != nil {
 		return res, err
 	}
 	defer func() {
-		if err != nil {
-			filepath.WalkDir(stage, func(p string, d fs.DirEntry, _ error) error { // directories may be unwritable by their modes
-				if d != nil && d.IsDir() {
-					os.Chmod(p, 0o700)
-				}
-				return nil
-			})
+		if err != nil && !resume {
+			writable()
 			os.RemoveAll(stage)
 		}
 	}()
@@ -200254,9 +200387,16 @@ func (r *FileTreeReader) Export(path, out string, owners bool) (res FileTreeExpo
 			if i.Path == "" {
 				return nil
 			}
-			return os.Mkdir(p, 0o700)
+			err := os.Mkdir(p, 0o700)
+			if fi, lerr := os.Lstat(p); resume && lerr == nil && fi.IsDir() {
+				return nil
+			}
+			return err
 		case fs.ModeSymlink:
 			res.Links++
+			if resume {
+				os.Remove(p)
+			}
 			if err := os.Symlink(i.Target, p); err != nil {
 				return err
 			}
@@ -200265,7 +200405,9 @@ func (r *FileTreeReader) Export(path, out string, owners bool) (res FileTreeExpo
 		res.Files++
 		if i.Nlink > 1 {
 			if _, ok := first[i.Ino]; ok {
-				again = append(again, i)
+				if again = append(again, i); resume {
+					os.Remove(p)
+				}
 				return nil
 			}
 			first[i.Ino] = i.Path
@@ -200276,11 +200418,27 @@ func (r *FileTreeReader) Export(path, out string, owners bool) (res FileTreeExpo
 	if err != nil {
 		return res, err
 	}
+	written, errs := make([]int64, len(files)), make([]error, len(files))
+	left := make([][]FileTreeExtent, len(files))
+	kept := make([]int64, len(files))
+	if resume {
+		parallelForState(len(files), maintWorkers(), 1, func() *[]byte { return new([]byte) }, func(*[]byte) {}, func(buf *[]byte, k int) {
+			left[k], kept[k], errs[k] = r.exported(&files[k], filepath.Join(stage, files[k].Path), buf)
+		})
+		if err := errors.Join(errs...); err != nil {
+			return res, err
+		}
+	}
 	done, err := r.exportWoven(files, stage)
 	if err != nil {
 		return res, err
 	}
-	written, errs := make([]int64, len(files)), make([]error, len(files))
+	for k := range files {
+		if left[k] != nil {
+			done[k] = left[k]
+		}
+		res.kept += kept[k]
+	}
 	parallelForState(len(files), maintWorkers(), 1, func() *[]byte { b := make([]byte, 0); return &b }, func(*[]byte) {}, func(buf *[]byte, k int) {
 		if written[k], errs[k] = r.exportFile(&files[k], filepath.Join(stage, files[k].Path), done[k], buf); errs[k] == nil {
 			if files[k].Mode&0o400 != 0 {
@@ -200323,6 +200481,47 @@ func (r *FileTreeReader) Export(path, out string, owners bool) (res FileTreeExpo
 		return res, err
 	}
 	return res, syncDir(filepath.Dir(filepath.Clean(out)))
+}
+
+// exported returns the ranges of file i that an earlier attempt wrote to path, by the digests of their chunks: at
+// least an empty list if the file is there. A file with woven extents is written anew.
+func (r *FileTreeReader) exported(i *FileTreeInfo, path string, buf *[]byte) (done []FileTreeExtent, n int64, err error) {
+	fi, err := os.Lstat(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, 0, nil
+	} else if err != nil {
+		return nil, 0, err
+	}
+	defer r.st.s.beginRead()()
+	ext, err := r.st.view.extents(i.Ino, 0, i.Size)
+	if err != nil {
+		return nil, 0, err
+	}
+	if !fi.Mode().IsRegular() || slices.ContainsFunc(ext, func(e ftExt) bool { return e.flags == ftWoven }) {
+		return nil, 0, os.Remove(path)
+	}
+	if err := os.Chmod(path, 0o600); err != nil {
+		return nil, 0, err
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, 0, err
+	}
+	defer f.Close()
+	done = []FileTreeExtent{}
+	for k := range ext {
+		e := &ext[k]
+		if e.flags == ftInline || e.off != 0 || e.n != e.clen {
+			continue
+		}
+		if int64(len(*buf)) < e.n {
+			*buf = make([]byte, max(e.n, 256<<10))
+		}
+		if c, _ := f.ReadAt((*buf)[:e.n], e.start()); int64(c) == e.n && sha256.Sum256((*buf)[:e.n]) == e.sum {
+			done, n = append(done, FileTreeExtent{e.start(), e.n}), n+e.n
+		}
+	}
+	return done, n, nil
 }
 
 // exportFile writes what done, the ranges already in the file, leaves; with nothing done it creates the file.
@@ -206490,31 +206689,39 @@ type rootHold struct {
 
 // hold opens a reader on the generation under token, or renews the one the token has.
 func (s *Store) holdRoot(r *bundleRoot, token string) error {
+	return s.holdUnder(volKey(r.id, r.gen), token, func() (func() error, error) {
+		if r.vol != nil {
+			rd, err := s.VolumeOpenReader(r.id, r.gen)
+			if err != nil {
+				return nil, err
+			}
+			return rd.Close, nil
+		}
+		rd, err := s.FileTreeOpenReader(r.id, r.gen)
+		if err != nil {
+			return nil, err
+		}
+		return rd.Close, nil
+	})
+}
+
+// holdUnder keeps what open opens under token, or renews it if the token already has it.
+func (s *Store) holdUnder(key, token string, open func() (func() error, error)) error {
 	h := &s.rootHolds
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	key := volKey(r.id, r.gen)
 	if x := h.m[token]; x != nil && x.key == key && x.timer.Reset(rootHoldTTL) {
 		return nil
 	} else if x != nil {
-		return fmt.Errorf("%w: the token holds another generation, or expired", errVolumeConflict)
+		return fmt.Errorf("%w: the token holds something else, or expired", errVolumeConflict)
 	}
 	if len(h.m) >= rootHoldsMax {
 		return errVolumeHandles
 	}
 	x := &rootHold{key: key}
-	if r.vol != nil {
-		rd, err := s.VolumeOpenReader(r.id, r.gen)
-		if err != nil {
-			return err
-		}
-		x.close = rd.Close
-	} else {
-		rd, err := s.FileTreeOpenReader(r.id, r.gen)
-		if err != nil {
-			return err
-		}
-		x.close = rd.Close
+	var err error
+	if x.close, err = open(); err != nil {
+		return err
 	}
 	if h.m == nil {
 		h.m = map[string]*rootHold{}
@@ -206628,11 +206835,14 @@ type RootTransferResult struct {
 	Rounds int    `json:"rounds"`
 	Chunks int    `json:"chunks_sent"`
 	Bytes  int64  `json:"bytes_sent"` // of chunks
-	Wire   int64  `json:"wire_bytes"` // of the same to the destination, compressed
+	Wire   int64  `json:"wire_bytes"` // of the same to the destination, compressed; of a snapshot also its manifests
+	// Manifests counts those of a snapshot that were sent.
+	Manifests int `json:"manifests_sent,omitempty"`
 }
 
 type rootTransferConfig struct {
 	Source, Dest syncClientConfig
+	Snapshot     bool // ID is a snapshot; else a root of Kind
 	Kind         *rootKind
 	ID           string
 	Generation   uint64 // 0: the head
@@ -206651,8 +206861,15 @@ func transferRoot(cfg rootTransferConfig) (res RootTransferResult, err error) {
 	if err != nil {
 		return res, fmt.Errorf("destination: %w", err)
 	}
-	if kind := cfg.Kind.name(); !slices.Contains(sd.RootTransfer, kind) || !slices.Contains(dd.RootTransfer, kind) {
+	kind := "snapshot"
+	if !cfg.Snapshot {
+		kind = cfg.Kind.name()
+	}
+	if !slices.Contains(sd.RootTransfer, kind) || !slices.Contains(dd.RootTransfer, kind) {
 		return res, fmt.Errorf("both servers must offer the transfer of a %s; move it as a bundle", kind)
+	}
+	if cfg.Snapshot {
+		return transferSnapshot(cfg, sd, dd)
 	}
 	token := newUUIDv7()
 	q := url.Values{cfg.Kind.name(): {cfg.ID}, "generation": {fmt.Sprint(cfg.Generation)}, "hold": {token}}
@@ -206660,8 +206877,6 @@ func transferRoot(cfg rootTransferConfig) (res RootTransferResult, err error) {
 	if err != nil {
 		return res, fmt.Errorf("source: %w", err)
 	}
-	stop := make(chan struct{})
-	renewed := make(chan struct{})
 	r, err := parseTypedRoot(raw)
 	if err == nil && (r.kind != cfg.Kind || r.id != cfg.ID) {
 		err = errors.New("the source sent another root")
@@ -206670,21 +206885,7 @@ func transferRoot(cfg rootTransferConfig) (res RootTransferResult, err error) {
 		return res, err
 	}
 	q.Set("generation", fmt.Sprint(r.gen))
-	go func() { // the hold lasts as long as this
-		defer close(renewed)
-		t := time.NewTicker(rootHoldTTL / 4)
-		defer t.Stop()
-		for {
-			select {
-			case <-t.C:
-				rootCall(cfg.Source, http.MethodGet, q, nil, nil)
-			case <-stop:
-				rootCall(cfg.Source, http.MethodDelete, url.Values{"hold": {token}}, nil, nil)
-				return
-			}
-		}
-	}()
-	defer func() { close(stop); <-renewed }()
+	defer keepHeld(cfg.Source, token, func() { rootCall(cfg.Source, http.MethodGet, q, nil, nil) })()
 
 	offer := url.Values{}
 	if cfg.AsNew {
@@ -206735,24 +206936,52 @@ func transferRoot(cfg rootTransferConfig) (res RootTransferResult, err error) {
 		if again++; o.Missing[0].SHA256 != last { // maintenance there may have collected what was sent
 			again, last = 0, o.Missing[0].SHA256
 		}
-		if cfg.WireMbit > 0 && dd.NativeStream {
-			var n int64
-			n, err = relayNativeStreams(max(cfg.Workers, 1), cfg.Source, cfg.Dest, sd, o.Missing, cfg.WireMbit)
-			res.Wire += n
-		} else {
-			err = relayMissingChunks(max(cfg.Workers, 1), cfg.Source, cfg.Dest, sd, dd, o.Missing, "transfer")
-			res.Wire += bulkDescriptorBytes(o.Missing)
-		}
-		if err != nil {
+		if err := cfg.relay(sd, dd, o.Missing, &res); err != nil {
 			return res, err
 		}
 		res.Rounds++
-		for _, c := range o.Missing {
-			res.Chunks++
-			res.Bytes += c.Length
-		}
 		res.Missing, res.Next = nil, ""
 	}
+}
+
+// keepHeld renews a source's hold until the returned function gives it up.
+func keepHeld(source syncClientConfig, token string, renew func()) func() {
+	stop, done := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(done)
+		t := time.NewTicker(rootHoldTTL / 4)
+		defer t.Stop()
+		for {
+			select {
+			case <-t.C:
+				renew()
+			case <-stop:
+				rootCall(source, http.MethodDelete, url.Values{"hold": {token}}, nil, nil)
+				return
+			}
+		}
+	}()
+	return func() { close(stop); <-done }
+}
+
+// relay brings chunks from the source to the destination and counts them.
+func (cfg *rootTransferConfig) relay(sd, dd syncDiscoveryResponse, want []syncChunkDescriptor, res *RootTransferResult) (err error) {
+	if cfg.WireMbit > 0 && dd.NativeStream {
+		var n int64
+		n, err = relayNativeStreams(max(cfg.Workers, 1), cfg.Source, cfg.Dest, sd, want, cfg.WireMbit)
+		res.Wire += n
+	} else {
+		err = relayMissingChunks(max(cfg.Workers, 1), cfg.Source, cfg.Dest, sd, dd, want, "transfer")
+		res.Wire += bulkDescriptorBytes(want)
+	}
+	if err != nil {
+		return err
+	}
+	for _, c := range want {
+		res.Chunks++
+		res.Bytes += c.Length
+	}
+	return nil
 }
 
 func runTransfer(args []string) {
@@ -206766,16 +206995,17 @@ func runTransfer(args []string) {
 	region := f.String("region", defaultRegion, "SigV4 region (both endpoints; default: AWS_REGION)")
 	workers := f.Int("workers", defaultTransferWorkers, "maximum concurrent chunk transfers (1..32)")
 	volume, tree := f.String("volume", "", "volume UUID"), f.String("tree", "", "file tree UUID")
+	snap := f.String("snapshot", "", "snapshot ID")
 	gen := f.Uint64("gen", 0, "generation (0: the head)")
 	asNew := f.Bool("as-new", false, "make it generation 1 of a new volume or tree at the destination")
 	wireLink := f.Int("wire-link-mbit", 0, "measured destination link rate: compress what is sent there if that saves time (0: never)")
 	f.Usage = func() {
-		fmt.Fprintln(f.Output(), "usage: zeros3 transfer [flags] {-volume UUID | -tree UUID}  (between two running servers; sends only what the destination lacks. Objects: zeros3 replicate)")
+		fmt.Fprintln(f.Output(), "usage: zeros3 transfer [flags] {-volume UUID | -tree UUID | -snapshot ID}  (between two running servers; sends only what the destination lacks. Objects: zeros3 replicate)")
 		f.PrintDefaults()
 	}
 	f.Parse(args)
 	*region = envOverride(f, "region", envAWSRegion, *region)
-	if f.NArg() != 0 || (*volume == "") == (*tree == "") {
+	if f.NArg() != 0 || archiveSources(*volume != "", *tree != "", *snap != "") != 1 || *snap != "" && (*gen != 0 || *asNew) {
 		f.Usage()
 		os.Exit(2)
 	}
@@ -206788,6 +207018,8 @@ func runTransfer(args []string) {
 		}
 		if *tree != "" {
 			cfg.Kind, cfg.ID = fileTreeKind, *tree
+		} else if *snap != "" {
+			cfg.Snapshot, cfg.ID = true, *snap
 		}
 		var res RootTransferResult
 		if res, err = transferRoot(cfg); err == nil {
@@ -209997,6 +210229,2137 @@ func runGocache(args []string) {
 }
 
 // =============================================================================
+// 16zj. Captures: the roots of one application at one instant (`zeros3 capture`, DF179)
+//
+// An application keeps its state in several places: a database on a volume, documents under a bucket's prefix, a
+// file tree of configuration, a checkpoint group. Each has generations or snapshots of its own, but one taken
+// after the other they show states that never existed together: a row that names a document that is not there. A
+// capture is one instant of all of them, recorded, moved and restored as a unit.
+//
+// Record. A capture is one generation of a small file tree, the series, whose file capture.json names every member: a
+// snapshot, volume generation or tree generation with its commitment. The members stay ordinary roots with their own
+// IDs, readers and retention; the series is an ordinary tree (section 16za). So there is no new root format and
+// no store feature, and whatever keeps, moves, protects or archives trees does it with captures. The record is published
+// last: where it is, the members were complete and durable.
+//
+// Instant. All members are of one server. Edits of the volumes in use wait while their layers are frozen, and in
+// that moment, under the namespace's lock, the objects are looked at; volumes without a writer and trees count with
+// their newest generation, and the attempt is repeated if one moved meanwhile. Therefore, if any write
+// was acknowledged before another one began, a capture never has the second without the first. What was acknowledged but
+// not flushed is in it as well. This is what a crash of the machine would leave (or better), so it is
+// enough for what recovers from crashes: databases with a log, journaling file systems. It is not more than that:
+//   - What a client holds back (a guest's page cache, a mount's files before fsync) is not in it.
+//   - Uncommitted edits of a tree that is mounted for writing are not in it, as a crash would lose them.
+//   - Two servers have no common instant. An application across them must be stopped, or declare its own cut.
+// If an application was quiesced, the caller can say so (declared); that is recorded as the caller's word.
+//
+// Completeness. An application that knows what belongs to its state can say it in the state itself: a list of
+// files with their digests, as `sha256sum` writes it or as PostgreSQL's backup_manifest. With expect, a capture is
+// refused unless every listed file is in the captured member with that digest, and the restore checks the
+// restored files against the same list, read back from the disk.
+//
+//	POST /_zeros3/v1/capture                          take one (CaptureRequest), or with prune= remove old ones
+//	GET  /_zeros3/v1/capture?series=&generation=      the record; with check=1 whether the store still has all of it
+//	GET  /_zeros3/v1/capture                          the newest capture of every series
+//
+// Moving. `capture send` brings a capture to another running server: members first, each against what the
+// destination holds, the record last. Volumes and trees go as in section 16zd. Snapshots go the same way, new
+// here: the destination names the manifests it lacks, then the chunks these need; it publishes the descriptor, byte for
+// byte, once nothing is missing. After an interruption the same command goes on with what is still missing.
+//
+//	GET  /_zeros3/v1/root/snapshot?snapshot=&hold=    the descriptor
+//	POST /_zeros3/v1/root/snapshot?manifests=ID       some of its manifests, chosen by their place in UUID order
+//	POST /_zeros3/v1/root/snapshot?import=manifests   manifests for the destination, or which chunks it lacks for them
+//	POST /_zeros3/v1/root/snapshot?import=snapshot    the descriptor, or which manifests are missing
+//
+// Restoring. `capture restore` writes members, or parts of them, as files from a store or from archives, into a
+// directory beside the destination that is renamed at the end. An interrupted restore leaves that directory, and
+// a rerun keeps in it whatever has the right digest; there is no progress file that could be wrong.
+// =============================================================================
+
+const (
+	zeros3CapturePath  = "/_zeros3/v1/capture"
+	zeros3RootSnapPath = "/_zeros3/v1/root/snapshot"
+
+	captureFormat  = "zeros3-capture"
+	captureVersion = 1
+	captureFile    = "capture.json"
+	captureMax     = 8 << 20 // bytes of a record or a request
+	captureMembers = 256
+	captureTries   = 20
+)
+
+var errCaptureMoved = fmt.Errorf("%w: the members kept changing", errVolumeConflict)
+
+// CaptureMember names one root of an application and, in a record, what was captured of it.
+type CaptureMember struct {
+	Name   string `json:"name"`
+	Kind   string `json:"kind"` // snapshot, volume or tree
+	Bucket string `json:"bucket,omitempty"`
+	Prefix string `json:"prefix,omitempty"`
+	// ID is the volume or tree; in a record also the snapshot that was made.
+	ID string `json:"id,omitempty"`
+	// Expect is the path, in the member, of the application's own list of what must be there; Exact refuses other
+	// files beside the listed ones.
+	Expect string `json:"expect,omitempty"`
+	Exact  bool   `json:"exact,omitempty"`
+
+	Generation uint64 `json:"generation,omitempty"`
+	Commitment string `json:"commitment,omitempty"` // of the generation; of a snapshot the SHA-256 of its descriptor
+	Made       bool   `json:"made,omitempty"`       // the snapshot or generation was made for this capture
+	Files      int64  `json:"files,omitempty"`
+	Bytes      int64  `json:"bytes"`
+	// Expected is what the list said and what was found.
+	Expected *CaptureExpected `json:"expected,omitempty"`
+}
+
+// CaptureExpected is the result of a check against an application's list.
+type CaptureExpected struct {
+	List   string `json:"list_sha256"`
+	Files  int    `json:"files"`           // listed, all found with their digests
+	Others int    `json:"others"`          // beside or below the list, not listed
+	Weak   int    `json:"weak,omitempty"`  // listed without a cryptographic digest
+	First  string `json:"other,omitempty"` // one of the others
+}
+
+func (m *CaptureMember) root() archiveRoot {
+	return archiveRoot{Kind: m.Kind, ID: m.ID, Generation: m.Generation}
+}
+
+func (m *CaptureMember) rootKind() *rootKind {
+	return map[string]*rootKind{"volume": volumeKind, "tree": fileTreeKind}[m.Kind]
+}
+
+// CaptureRecord is capture.json.
+type CaptureRecord struct {
+	Format     string          `json:"format"`
+	Version    int             `json:"version"`
+	Name       string          `json:"name"`
+	Series     string          `json:"series"`
+	Generation uint64          `json:"generation"`
+	Operation  string          `json:"operation"`
+	Created    time.Time       `json:"created"`            // the instant, by the server's clock
+	Declared   string          `json:"declared,omitempty"` // the caller's word, not checked
+	Members    []CaptureMember `json:"members"`
+}
+
+// CaptureRequest asks for a capture. A new series needs a name and members and takes the caller's ID; further captures
+// of a series take its members over unless others are given.
+type CaptureRequest struct {
+	Version   int             `json:"version"`
+	Series    string          `json:"series"`
+	New       bool            `json:"new,omitempty"`
+	Operation string          `json:"operation"` // a UUID; a repeated request answers with the capture it made
+	Name      string          `json:"name,omitempty"`
+	Declared  string          `json:"declared,omitempty"`
+	Members   []CaptureMember `json:"members,omitempty"`
+}
+
+// CaptureResult is a record with what only the server knows.
+type CaptureResult struct {
+	CaptureRecord
+	Commitment string `json:"commitment"`         // of the series' generation
+	Present    bool   `json:"present,omitempty"`  // made by an earlier request with this operation
+	Pause      int64  `json:"pause_us,omitempty"` // for how long edits and commits waited
+	Tries      int    `json:"tries,omitempty"`
+	// Missing are the members that the store does not have as recorded, when asked for.
+	Missing []string `json:"missing,omitempty"`
+}
+
+func capErr(format string, a ...any) error {
+	return fmt.Errorf("%w: capture: "+format, append([]any{errVolumeArgument}, a...)...)
+}
+
+// captureCheckMembers checks a plan.
+func captureCheckMembers(ms []CaptureMember) error {
+	if len(ms) == 0 || len(ms) > captureMembers {
+		return capErr("needs 1 to %d members", captureMembers)
+	}
+	seen := map[string]bool{}
+	for i := range ms {
+		m := &ms[i]
+		low := strings.ToLower(m.Name)
+		if !validBuildJob(m.Name) || low == captureFile || strings.HasSuffix(low, ".img") || seen[low] {
+			return capErr("member name %q: want up to 64 letters, digits, '.', '_' or '-', once, not ending in .img", m.Name)
+		}
+		seen[low] = true
+		switch m.Kind {
+		case "snapshot":
+			if m.Bucket == "" || m.Generation != 0 {
+				return capErr("member %s needs a bucket", m.Name)
+			}
+			m.Prefix = strings.Trim(m.Prefix, "/")
+		case "volume", "tree":
+			if !validSnapshotUUID(m.ID) || m.Bucket != "" || m.Prefix != "" {
+				return capErr("member %s needs the ID of a %s", m.Name, m.Kind)
+			}
+			if m.Kind == "volume" && m.Expect != "" {
+				return capErr("member %s: a volume has no files to expect", m.Name)
+			}
+		default:
+			return capErr("member %s: unknown kind %q", m.Name, m.Kind)
+		}
+		if m.Expect != "" && (!fs.ValidPath(m.Expect) || m.Expect == ".") || m.Exact && m.Expect == "" {
+			return capErr("member %s: bad path of a list, %q", m.Name, m.Expect)
+		}
+	}
+	return nil
+}
+
+// plan is the member without what a capture found.
+func (m CaptureMember) plan() CaptureMember {
+	if m.Kind == "snapshot" {
+		m.ID = ""
+	}
+	m.Generation, m.Commitment, m.Made, m.Files, m.Bytes, m.Expected = 0, "", false, 0, 0, nil
+	return m
+}
+
+func parseCaptureRecord(b []byte) (*CaptureRecord, error) {
+	r := &CaptureRecord{}
+	if err := json.Unmarshal(b, r); err != nil || r.Format != captureFormat {
+		return nil, errors.New("capture: not a capture record")
+	}
+	if r.Version != captureVersion {
+		return nil, fmt.Errorf("capture: record version %d is not supported (this build reads %d)", r.Version, captureVersion)
+	}
+	plan := make([]CaptureMember, len(r.Members))
+	for i := range r.Members {
+		m := &r.Members[i]
+		plan[i] = m.plan()
+		if _, err := decodeHexSHA256(m.Commitment); err != nil || !validSnapshotUUID(m.ID) || (m.Kind != "snapshot") != (m.Generation > 0) {
+			return nil, fmt.Errorf("capture: the record of member %q is damaged", m.Name)
+		}
+	}
+	if err := captureCheckMembers(plan); err != nil {
+		return nil, err
+	}
+	return r, nil
+}
+
+// captureRecordOf reads the record of an open generation.
+func captureRecordOf(rd *FileTreeReader) (*CaptureRecord, error) {
+	f, err := rd.Open(captureFile)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, capErr("tree %s is not a series of captures", rd.root.Tree)
+	} else if err != nil {
+		return nil, err
+	}
+	if f.Info.Size > captureMax {
+		return nil, errors.New("capture: the record is too large")
+	}
+	b := make([]byte, f.Info.Size)
+	if _, err := f.ReadAt(b, 0); err != nil && err != io.EOF {
+		return nil, err
+	}
+	r, err := parseCaptureRecord(b)
+	if err == nil && (r.Series != rd.root.Tree || r.Generation != rd.root.Gen) {
+		err = fmt.Errorf("capture: the record in %s is of %s", volKey(rd.root.Tree, rd.root.Gen), volKey(r.Series, r.Generation))
+	}
+	return r, err
+}
+
+// CaptureAt reads the record of a series' generation (0: the newest). check looks whether the store has every member
+// as recorded, without reading content.
+func (s *Store) CaptureAt(series string, gen uint64, check bool) (*CaptureResult, error) {
+	rd, err := s.FileTreeOpenReader(series, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer rd.Close()
+	r, err := captureRecordOf(rd)
+	if err != nil {
+		return nil, err
+	}
+	res := &CaptureResult{CaptureRecord: *r, Commitment: hex.EncodeToString(rd.root.commit[:])}
+	if check {
+		for i := range r.Members {
+			if err := s.captureHas(&r.Members[i]); err != nil {
+				res.Missing = append(res.Missing, fmt.Sprintf("%s: %v", r.Members[i].Name, err))
+			}
+		}
+	}
+	return res, nil
+}
+
+// captureHas reports why the store does not have the member as recorded, or nil.
+func (s *Store) captureHas(m *CaptureMember) error {
+	var have [32]byte
+	if m.Kind == "snapshot" {
+		_, frame, err := s.readSnapshotFrame(m.ID)
+		if err != nil {
+			return err
+		}
+		have = sha256.Sum256(frame)
+	} else {
+		r, err := s.typedRoot(m.rootKind(), m.ID, m.Generation)
+		if err != nil {
+			return err
+		}
+		have = r.commit
+	}
+	if hex.EncodeToString(have[:]) != m.Commitment {
+		return fmt.Errorf("the store holds a different %s under this ID", m.Kind)
+	}
+	return nil
+}
+
+// Captures returns the newest record of every series.
+func (s *Store) Captures() ([]*CaptureResult, error) {
+	ids, err := s.rootIDs(fileTreeKind)
+	if err != nil {
+		return nil, err
+	}
+	out := []*CaptureResult{}
+	for _, id := range ids {
+		r, err := s.CaptureAt(id, 0, false)
+		if errors.Is(err, errVolumeArgument) || errors.Is(err, errNoSuchFileTree) {
+			continue // another tree, or one that has just gone
+		} else if err != nil {
+			return nil, fmt.Errorf("%s: %w", id, err)
+		}
+		out = append(out, r)
+	}
+	return out, nil
+}
+
+// ---- the instant ----------------------------------------------------------------
+
+// captureLock holds the volumes in use: no edit, flush or checkpoint of theirs begins until unlock.
+type captureLock struct{ sess []*VolumeSession }
+
+// lock takes the sessions' locks, in the order given, once no checkpoint is under way in any of them. It waits for
+// those without holding up edits, except when edits keep starting new ones.
+func (l *captureLock) lock() error {
+	for _, d := range l.sess {
+		d.flushMu.Lock()
+	}
+	for try := 0; ; try++ {
+		busy := -1
+		for i, d := range l.sess {
+			d.mu.Lock()
+			for try >= 3 && d.f != nil && d.err == nil {
+				d.cond.Wait()
+			}
+			if d.f != nil && d.err == nil {
+				busy = i
+				break
+			}
+		}
+		if busy < 0 {
+			break
+		}
+		for _, d := range l.sess[:busy] {
+			d.mu.Unlock()
+		}
+		d := l.sess[busy]
+		for d.f != nil && d.err == nil {
+			d.cond.Wait()
+		}
+		d.mu.Unlock()
+	}
+	for _, d := range l.sess {
+		if err := d.usable(); err != nil {
+			l.unlock()
+			return err
+		}
+	}
+	return nil
+}
+
+func (l *captureLock) unlock() {
+	for _, d := range l.sess {
+		d.mu.Unlock()
+	}
+	for _, d := range l.sess {
+		d.flushMu.Unlock()
+	}
+}
+
+// captureCut is what one instant shows, before it is stored.
+type captureCut struct {
+	at     time.Time
+	pause  time.Duration
+	tries  int
+	views  []*nsView[*objectEntry] // by member; nil for others
+	free   []func()
+	frozen map[string]*volLayer // by volume: the state that is becoming a generation
+	heads  map[string]*bundleRoot
+	sess   map[string]*VolumeSession
+}
+
+func (c *captureCut) release() {
+	for _, f := range c.free {
+		f()
+	}
+	c.free = nil
+}
+
+// captureHeads returns the newest generation of every volume and tree among the members that no session writes. A
+// volume with flushed edits after it, left by a crash, is recovered first: they were acknowledged.
+func (s *Store) captureHeads(ms []CaptureMember, recover bool) (map[string]*bundleRoot, error) {
+	out := map[string]*bundleRoot{}
+	for i := range ms {
+		m := &ms[i]
+		k := m.rootKind()
+		if k == nil || out[m.ID] != nil || k == volumeKind && s.volHandles.writerOf(m.ID) != "" {
+			continue
+		}
+		r, err := s.typedRoot(k, m.ID, 0)
+		if err != nil {
+			return nil, fmt.Errorf("member %s: %w", m.Name, err)
+		}
+		if k == volumeKind && recover {
+			h, info, err := s.volLogScan(m.ID, r.gen, r.vol.Parent, r.vol.geo, nil)
+			if err == nil && (info.Records > 0 || h != nil && slices.Contains(h.own, r.gen) || s.volLogAfter(r)) {
+				var d *VolumeSession
+				if d, err = s.VolumeOpenSession(m.ID, 0, [16]byte{}); err == nil {
+					_, _, err = d.Publish()
+					err = errors.Join(err, d.Close())
+				}
+				if err == nil {
+					r, err = s.typedRoot(k, m.ID, 0)
+				}
+			}
+			if err != nil {
+				return nil, fmt.Errorf("member %s: %w", m.Name, err)
+			}
+		}
+		out[m.ID] = r
+	}
+	return out, nil
+}
+
+// volLogAfter reports a second log: a crash interrupted a checkpoint of r's volume.
+func (s *Store) volLogAfter(r *bundleRoot) bool {
+	_, err := os.Lstat(s.volLogPath(r.id, r.gen+1))
+	return err == nil
+}
+
+// captureCut finds one instant of all members.
+func (s *Store) captureCut(ms []CaptureMember) (*captureCut, error) {
+	for try := 1; ; try++ {
+		c, err := s.captureTry(ms)
+		if c != nil {
+			c.tries = try
+		}
+		if err == nil || !errors.Is(err, errCaptureMoved) || try == captureTries {
+			return c, err
+		}
+		time.Sleep(time.Duration(try) * time.Millisecond)
+	}
+}
+
+func (s *Store) captureTry(ms []CaptureMember) (_ *captureCut, err error) {
+	c := &captureCut{views: make([]*nsView[*objectEntry], len(ms)), frozen: map[string]*volLayer{}, sess: map[string]*VolumeSession{}}
+	defer func() {
+		if err != nil {
+			c.release()
+		}
+	}()
+	if c.heads, err = s.captureHeads(ms, true); err != nil {
+		return nil, err
+	}
+	var l captureLock
+	var vols []string
+	for i := range ms {
+		if ms[i].Kind == "volume" && c.heads[ms[i].ID] == nil {
+			vols = append(vols, ms[i].ID)
+		}
+	}
+	slices.Sort(vols) // every capture locks in this order
+	for _, vol := range slices.Compact(vols) {
+		h, done, err := s.volHandles.use(s.volHandles.writerOf(vol))
+		if errors.Is(err, errVolumeNoHandle) {
+			return nil, errCaptureMoved // closed just now
+		} else if err != nil {
+			return nil, err
+		}
+		c.free = append(c.free, done)
+		if h.sess == nil {
+			return nil, errCaptureMoved
+		}
+		c.sess[vol], l.sess = h.sess, append(l.sess, h.sess)
+	}
+	if err := l.lock(); errors.Is(err, errVolumeClosed) {
+		return nil, errCaptureMoved
+	} else if err != nil {
+		return nil, err
+	}
+	from := time.Now()
+	err = func() error {
+		defer l.unlock()
+		before, err := s.captureHeads(ms, false)
+		if err != nil {
+			return err
+		}
+		s.mu.Lock()
+		for i := range ms {
+			m := &ms[i]
+			if m.Kind != "snapshot" {
+				continue
+			}
+			if _, ok := s.buckets[m.Bucket]; !ok {
+				err = fmt.Errorf("member %s: %w", m.Name, errNoSuchBucket)
+				break
+			}
+			var done func()
+			if c.views[i], done, err = s.nsObjectView(nsKey(m.Bucket, m.listPrefix())); err != nil {
+				break
+			}
+			c.free = append(c.free, done)
+		}
+		c.at = time.Now().UTC()
+		s.mu.Unlock()
+		if err != nil {
+			return err
+		}
+		fireTestHook(hookCaptureLooked)
+		// The sessions stood still. What has none stood still if it is the same before and after.
+		after, err := s.captureHeads(ms, false)
+		if err != nil {
+			return err
+		}
+		if len(after) != len(before) || len(after) != len(c.heads) {
+			return errCaptureMoved
+		}
+		for id, r := range after {
+			if b := before[id]; b == nil || b.commit != r.commit || b.gen != r.gen || c.heads[id] == nil || c.heads[id].commit != r.commit {
+				return errCaptureMoved
+			}
+		}
+		for _, vol := range slices.Sorted(maps.Keys(c.sess)) {
+			d := c.sess[vol]
+			if d.a.edited || slices.Contains(d.own, d.head.Gen) { // a checkpoint would go with the next one
+				c.frozen[vol] = d.freeze(false)
+			} else {
+				c.heads[vol] = &bundleRoot{kind: volumeKind, id: vol, gen: d.head.Gen, commit: d.head.commit, vol: d.head}
+			}
+		}
+		return nil
+	}()
+	c.pause = time.Since(from)
+	if err != nil {
+		return nil, err
+	}
+	return c, nil
+}
+
+const hookCaptureLooked = "capture-looked"
+
+func (m *CaptureMember) listPrefix() string {
+	if m.Prefix == "" {
+		return ""
+	}
+	return m.Prefix + "/"
+}
+
+// settle waits until the frozen states are generations.
+func (c *captureCut) settle() error {
+	for vol, f := range c.frozen {
+		d := c.sess[vol]
+		d.mu.Lock()
+		for !f.done {
+			d.cond.Wait()
+		}
+		root, err := f.root, d.err
+		d.mu.Unlock()
+		if root == nil {
+			return fmt.Errorf("%w: %w", errVolumeFailed, err)
+		}
+		c.heads[vol] = &bundleRoot{kind: volumeKind, id: vol, gen: root.Gen, commit: root.commit, vol: root}
+	}
+	return nil
+}
+
+// CaptureTake takes a capture. release, if any, is called once the members are held by readers of their own.
+func (s *Store) CaptureTake(req CaptureRequest, release func()) (res *CaptureResult, err error) {
+	if req.Version != captureVersion || !validSnapshotUUID(req.Series) || !validSnapshotUUID(req.Operation) || len(req.Declared) > 4096 {
+		return nil, capErr("needs version %d, the series' and the operation's UUIDs", captureVersion)
+	}
+	if s.sharedOpen {
+		return nil, errors.New("capture: the store is open read-only")
+	}
+	defer s.beginOp()()
+	head, err := s.CaptureAt(req.Series, 0, false)
+	if err == nil && head.Operation == req.Operation {
+		head.Present = true
+		return head, nil
+	}
+	rec := &CaptureRecord{Format: captureFormat, Version: captureVersion, Name: req.Name, Series: req.Series, Generation: 1,
+		Operation: req.Operation, Declared: req.Declared, Members: slices.Clone(req.Members)}
+	var t *FileTree
+	switch {
+	case err == nil && req.New:
+		return nil, fmt.Errorf("%w: series %s exists", errVolumeConflict, req.Series)
+	case err == nil:
+		rec.Name = cmp.Or(rec.Name, head.Name)
+		if rec.Generation = head.Generation + 1; len(rec.Members) == 0 {
+			rec.Members = slices.Clone(head.Members)
+		}
+		t, err = s.FileTreeOpen(req.Series, head.Generation)
+	case errors.Is(err, errNoSuchFileTree) && req.New:
+		if !validBuildJob(req.Name) {
+			return nil, capErr("a series needs a name of letters, digits, '.', '_' and '-'")
+		}
+		t, err = s.fileTreeNewAs(req.Series)
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer t.Close()
+	for i := range rec.Members {
+		rec.Members[i] = rec.Members[i].plan()
+	}
+	if err := captureCheckMembers(rec.Members); err != nil {
+		return nil, err
+	}
+	c, err := s.captureCut(rec.Members)
+	if err != nil {
+		return nil, err
+	}
+	defer c.release()
+	if err := c.settle(); err != nil {
+		return nil, err
+	}
+	rec.Created = c.at
+
+	// From here on, what was made is removed again if the capture is not published.
+	hold := newArchivePinned()
+	var made []CaptureMember
+	defer func() {
+		hold.close()
+		if err != nil {
+			s.captureUndo(made)
+		}
+	}()
+	for i := range rec.Members {
+		m := &rec.Members[i]
+		if m.Kind == "snapshot" {
+			if err := s.captureSnapshot(m, c, i); err != nil {
+				return nil, fmt.Errorf("member %s: %w", m.Name, err)
+			}
+			made = append(made, *m)
+		} else {
+			r := c.heads[m.ID]
+			m.Generation, m.Commitment, m.Made = r.gen, hex.EncodeToString(r.commit[:]), c.frozen[m.ID] != nil
+			if r.tree != nil {
+				m.Files, m.Bytes = r.tree.Counts.Files, r.tree.Counts.Bytes
+			} else {
+				m.Bytes = r.vol.Size
+			}
+			if m.Made {
+				made = append(made, *m)
+			} else if head != nil { // a volume that rested since the last capture: still this series' to remove
+				m.Made = slices.ContainsFunc(head.Members, func(o CaptureMember) bool { return o.Made && o.root() == m.root() })
+			}
+		}
+		root := m.root()
+		if _, err := hold.open(s, &root); err != nil {
+			return nil, fmt.Errorf("member %s: %w", m.Name, err)
+		}
+	}
+	c.release()
+	fireTestHook(hookCaptureMembers)
+	if release != nil {
+		release()
+	}
+	for i := range rec.Members {
+		m := &rec.Members[i]
+		if m.Expect == "" {
+			continue
+		}
+		if m.Expected, err = s.captureExpect(hold, m); err != nil {
+			return nil, fmt.Errorf("member %s: %w", m.Name, err)
+		}
+	}
+	b, err := json.MarshalIndent(rec, "", " ")
+	if err != nil {
+		return nil, err
+	}
+	if len(b) > captureMax {
+		return nil, capErr("the record is too large")
+	}
+	f, err := t.OpenFile(captureFile, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0o644)
+	if err != nil {
+		return nil, err
+	}
+	_, err = f.WriteAt(append(b, '\n'), 0)
+	if err = errors.Join(err, f.Close()); err != nil {
+		return nil, err
+	}
+	root, err := t.Commit()
+	if err != nil {
+		return nil, err
+	}
+	return &CaptureResult{CaptureRecord: *rec, Commitment: hex.EncodeToString(root.commit[:]), Pause: c.pause.Microseconds(), Tries: c.tries}, nil
+}
+
+const hookCaptureMembers = "capture-members-stored"
+
+// fileTreeNewAs opens a writer on a new tree with the caller's ID.
+func (s *Store) fileTreeNewAs(id string) (*FileTree, error) {
+	t, err := s.ftWriter(&FileTreeRoot{Tree: id, nextIno: ftRootIno + 1, Counts: FileTreeCounts{Dirs: 1}}, 0)
+	if err != nil {
+		return nil, err
+	}
+	in := ftNew(ftDir, 0o755)
+	in.nlink, in.parent = 1, ftRootIno
+	t.st.view.delta.set(ftKey(ftRootIno, ftKindInode), in.encode())
+	return t, nil
+}
+
+// captureSnapshot stores what the instant showed of a prefix as a snapshot.
+func (s *Store) captureSnapshot(m *CaptureMember, c *captureCut, i int) error {
+	entries, err := s.snapshotEntriesOf(c.views[i], m.Bucket, m.listPrefix())
+	if err != nil {
+		return err
+	}
+	d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(), CreatedAt: c.at,
+		SourceBucket: m.Bucket, SourcePrefix: m.Prefix, Entries: entries}
+	frame, err := encodeSnapshotDescriptor(d)
+	if err != nil {
+		return err
+	}
+	if err := s.publishSnapshot(d); err != nil {
+		return err
+	}
+	sum := sha256.Sum256(frame)
+	m.ID, m.Commitment, m.Made = d.SnapshotID, hex.EncodeToString(sum[:]), true
+	m.Files, m.Bytes = int64(len(entries)), summarizeSnapshot(d).LogicalBytes
+	return nil
+}
+
+// captureUndo removes what was made for a capture that failed. A generation that is a volume's head stays.
+func (s *Store) captureUndo(made []CaptureMember) {
+	for i := range made {
+		m := &made[i]
+		if m.Kind == "snapshot" {
+			s.deleteSnapshot(m.ID)
+		} else {
+			s.VolumeDeleteGeneration(m.ID, m.Generation)
+		}
+	}
+}
+
+// CapturePruned reports what a prune removed.
+type CapturePruned struct {
+	Captures    int `json:"captures"`
+	Snapshots   int `json:"snapshots"`
+	Generations int `json:"generations"` // of volumes
+	Kept        int `json:"in_use"`      // captures left because something reads them or a member
+}
+
+// CapturePrune removes the captures before the keep newest, and with each the snapshots and volume generations that
+// were made for it, unless another capture names them. Generations an application published itself stay: they have
+// their own retention. Members go before the record, so an interrupted prune is finished by the next.
+func (s *Store) CapturePrune(series string, keep int) (res CapturePruned, err error) {
+	if keep < 1 {
+		return res, capErr("keep at least one")
+	}
+	if _, err := s.CaptureAt(series, 0, false); err != nil {
+		return res, err
+	}
+	defer s.beginOp()()
+	t, err := s.FileTreeOpen(series, 0) // no capture of the series meanwhile
+	if err != nil {
+		return res, err
+	}
+	defer t.Close()
+	ids, err := s.rootIDs(fileTreeKind)
+	if err != nil {
+		return res, err
+	}
+	named := map[archiveRoot]int{} // how many captures name a root
+	var old []*CaptureResult
+	for _, id := range ids {
+		gens, err := s.FileTreeGenerations(id)
+		if err != nil && !errors.Is(err, errNoSuchFileTree) {
+			return res, err
+		}
+		for i, g := range gens {
+			r, err := s.CaptureAt(id, g, false)
+			if errors.Is(err, errVolumeArgument) || errors.Is(err, errNoSuchFileTree) {
+				if id == series {
+					continue // a generation from before the first capture, or gone
+				}
+				break // not a series
+			} else if err != nil {
+				return res, fmt.Errorf("%s: %w", volKey(id, g), err)
+			}
+			for k := range r.Members {
+				named[r.Members[k].root()]++
+			}
+			if id == series && i < len(gens)-keep {
+				old = append(old, r)
+			}
+		}
+	}
+	for _, r := range old {
+		busy := false
+		for i := range r.Members {
+			m := &r.Members[i]
+			if !m.Made || named[m.root()] > 1 {
+				continue
+			}
+			n := &res.Generations
+			var err error
+			if m.Kind == "snapshot" {
+				n = &res.Snapshots
+				err = s.deleteSnapshot(m.ID)
+			} else {
+				err = s.VolumeDeleteGeneration(m.ID, m.Generation)
+			}
+			switch {
+			case err == nil:
+				*n++
+			case errors.Is(err, errSnapshotBusy) || errors.Is(err, errVolumeBusy):
+				if m.Kind == "volume" {
+					if h, herr := s.typedRoot(volumeKind, m.ID, 0); herr == nil && h.gen == m.Generation {
+						continue // the head cannot go; it is replaced by the next generation, not by a prune
+					}
+				}
+				busy = true
+			case !errors.Is(err, errNoSuchSnapshot) && !errors.Is(err, errNoSuchVolume):
+				return res, fmt.Errorf("member %s of capture %d: %w", m.Name, r.Generation, err)
+			}
+		}
+		if busy {
+			res.Kept++
+			continue
+		}
+		for i := range r.Members {
+			named[r.Members[i].root()]--
+		}
+		if err := s.removeRoots(fileTreeKind, series, []uint64{r.Generation}, false); errors.Is(err, errVolumeBusy) {
+			res.Kept++
+		} else if err != nil {
+			return res, err
+		} else {
+			res.Captures++
+		}
+	}
+	return res, nil
+}
+
+// ---- what the application says must be there ------------------------------------------
+
+// captureListed is a file of an application's list.
+type captureListed struct {
+	path string
+	size int64  // -1: not said
+	algo string // "": no digest
+	sum  string // lower-case hex
+}
+
+// parseCaptureList reads the text of sha256sum, or PostgreSQL's backup_manifest (version 1 or 2). Paths are relative to
+// the list's directory.
+func parseCaptureList(b []byte) (out []captureListed, err error) {
+	bad := func(format string, a ...any) ([]captureListed, error) {
+		return nil, capErr("the list: "+format, a...)
+	}
+	if t := bytes.TrimLeft(b, " \r\n\t"); len(t) > 0 && t[0] == '{' {
+		var m struct {
+			Version int `json:"PostgreSQL-Backup-Manifest-Version"`
+			Files   []struct {
+				Path    *string `json:"Path"`
+				Encoded string  `json:"Encoded-Path"`
+				Size    int64   `json:"Size"`
+				Algo    string  `json:"Checksum-Algorithm"`
+				Sum     string  `json:"Checksum"`
+			} `json:"Files"`
+			Checksum string `json:"Manifest-Checksum"`
+		}
+		if err := json.Unmarshal(b, &m); err != nil || m.Version != 1 && m.Version != 2 {
+			return bad("neither lines of sha256sum nor a backup_manifest of version 1 or 2")
+		}
+		// The checksum is of all lines before its own.
+		at := bytes.LastIndexByte(bytes.TrimRight(b, "\n"), '\n') + 1
+		if sum := sha256.Sum256(b[:at]); m.Checksum != hex.EncodeToString(sum[:]) {
+			return bad("the backup_manifest does not have its own checksum")
+		}
+		for _, f := range m.Files {
+			l := captureListed{size: f.Size, algo: f.Algo, sum: strings.ToLower(f.Sum)}
+			if f.Path != nil {
+				l.path = *f.Path
+			} else if p, err := hex.DecodeString(f.Encoded); err == nil {
+				l.path = string(p)
+			}
+			if l.algo == "NONE" {
+				l.algo = ""
+			}
+			out = append(out, l)
+		}
+	} else {
+		for i, line := range strings.Split(string(b), "\n") {
+			line = strings.TrimSuffix(line, "\r")
+			if line == "" || line[0] == '#' {
+				continue
+			}
+			escaped := line[0] == '\\'
+			if escaped {
+				line = line[1:]
+			}
+			if len(line) < 67 || line[64] != ' ' || line[65] != ' ' && line[65] != '*' {
+				return bad("line %d is not one of sha256sum", i+1)
+			}
+			l := captureListed{path: strings.TrimPrefix(line[66:], "./"), size: -1, algo: "SHA256", sum: strings.ToLower(line[:64])}
+			if escaped {
+				l.path = strings.NewReplacer(`\\`, `\`, `\n`, "\n", `\r`, "\r").Replace(l.path)
+			}
+			out = append(out, l)
+		}
+	}
+	seen := make(map[string]bool, len(out))
+	for i := range out {
+		l := &out[i]
+		if h := captureHash(l.algo); h == nil && l.algo != "" {
+			return bad("%q has an unknown kind of checksum, %q", l.path, l.algo)
+		} else if h != nil && len(l.sum) != 2*h.Size() {
+			return bad("%q has a damaged checksum", l.path)
+		}
+		if l.path == "" || path.Clean(l.path) != l.path || !fs.ValidPath(strings.ToValidUTF8(l.path, "?")) || seen[l.path] {
+			return bad("path %q is not below it, or given twice", l.path)
+		}
+		seen[l.path] = true
+	}
+	if len(out) == 0 {
+		return bad("it names no file")
+	}
+	return out, nil
+}
+
+// captureCRC is CRC-32C as PostgreSQL writes it into a manifest: the bytes of the number as its machine stores them,
+// which is little-endian wherever this program runs.
+type captureCRC struct{ hash.Hash32 }
+
+func (c captureCRC) Sum(b []byte) []byte { return binary.LittleEndian.AppendUint32(b, c.Sum32()) }
+
+func captureHash(algo string) hash.Hash {
+	switch algo {
+	case "SHA256":
+		return sha256.New()
+	case "SHA224":
+		return sha256.New224()
+	case "SHA384":
+		return sha512.New384()
+	case "SHA512":
+		return sha512.New()
+	case "CRC32C":
+		return captureCRC{crc32.New(crc32.MakeTable(crc32.Castagnoli))}
+	}
+	return nil
+}
+
+// captureFiles is a set of files to check against a list: a member of a capture, or what a restore wrote.
+type captureFiles interface {
+	// open returns a file's size, its SHA-256 if that is known without reading it, and its bytes; an error that is
+	// fs.ErrNotExist if there is no such file.
+	open(path string) (size int64, sum string, r io.ReaderAt, done func(), err error)
+	// each calls fn for every file below dir, by its path from there.
+	each(dir string, fn func(path string) error) error
+}
+
+// checkCaptureList reads the list at name and compares the files with it. All that is wrong is one error, which names the first few.
+func checkCaptureList(fsys captureFiles, name string, exact bool) (*CaptureExpected, error) {
+	size, _, r, done, err := fsys.open(name)
+	if err != nil {
+		return nil, fmt.Errorf("the list %s: %w", name, err)
+	}
+	if size > 1<<30 {
+		done()
+		return nil, capErr("the list %s is larger than 1 GiB", name)
+	}
+	b := make([]byte, size)
+	_, err = r.ReadAt(b, 0)
+	if done(); err != nil && err != io.EOF {
+		return nil, fmt.Errorf("the list %s: %w", name, err)
+	}
+	want, err := parseCaptureList(b)
+	if err != nil {
+		return nil, err
+	}
+	sum := sha256.Sum256(b)
+	res := &CaptureExpected{List: hex.EncodeToString(sum[:]), Files: len(want)}
+	dir := strings.TrimPrefix(path.Dir(name)+"/", "./")
+	wrong := make([]string, len(want))
+	errs := make([]error, len(want))
+	parallelForState(len(want), maintWorkers(), 1, func() *[]byte { return new([]byte) }, func(*[]byte) {}, func(buf *[]byte, i int) {
+		l := &want[i]
+		size, sum, r, done, err := fsys.open(dir + l.path)
+		if errors.Is(err, fs.ErrNotExist) {
+			wrong[i] = "is missing"
+			return
+		} else if err != nil {
+			errs[i] = fmt.Errorf("%s: %w", l.path, err)
+			return
+		}
+		defer done()
+		if l.size >= 0 && size != l.size {
+			wrong[i] = fmt.Sprintf("has %d bytes, not %d", size, l.size)
+			return
+		}
+		h := captureHash(l.algo)
+		if h == nil {
+			return
+		}
+		if l.algo != "SHA256" || sum == "" {
+			if len(*buf) == 0 {
+				*buf = make([]byte, 1<<20)
+			}
+			if _, errs[i] = io.CopyBuffer(struct{ io.Writer }{h}, io.NewSectionReader(r, 0, size), *buf); errs[i] != nil {
+				return
+			}
+			sum = hex.EncodeToString(h.Sum(nil))
+		}
+		if sum != l.sum {
+			wrong[i] = "has another digest"
+		}
+	})
+	if err := errors.Join(errs...); err != nil {
+		return nil, err
+	}
+	n, first := 0, []string{}
+	for i, w := range wrong {
+		if want[i].algo == "" || want[i].algo == "CRC32C" {
+			res.Weak++
+		}
+		if w != "" {
+			if n++; n <= 3 {
+				first = append(first, fmt.Sprintf("%s %s", want[i].path, w))
+			}
+		}
+	}
+	if n > 0 {
+		return nil, fmt.Errorf("%w: %d of %d files that %s lists are not as it says: %s", errVolumeConflict, n, len(want), name, strings.Join(first, "; "))
+	}
+	listed := make(map[string]bool, len(want))
+	for i := range want {
+		listed[want[i].path] = true
+	}
+	err = fsys.each(strings.TrimSuffix(dir, "/"), func(p string) error {
+		if !listed[p] && dir+p != name {
+			if res.Others++; res.First == "" {
+				res.First = p
+			}
+		}
+		return nil
+	})
+	if err == nil && exact && res.Others > 0 {
+		err = fmt.Errorf("%w: %d files are not in the list %s, first %s", errVolumeConflict, res.Others, name, res.First)
+	}
+	return res, err
+}
+
+// captureExpect checks a captured member against its own list.
+func (s *Store) captureExpect(hold *archivePinned, m *CaptureMember) (*CaptureExpected, error) {
+	if m.Kind == "tree" {
+		return checkCaptureList(captureTreeFiles{hold.trees[volKey(m.ID, m.Generation)]}, m.Expect, m.Exact)
+	}
+	d, err := s.readSnapshot(m.ID)
+	if err != nil {
+		return nil, err
+	}
+	return checkCaptureList(captureSnapFiles{&SnapshotView{s: s, d: d}, m.listPrefix()}, m.Expect, m.Exact)
+}
+
+type captureTreeFiles struct{ r *FileTreeReader }
+
+func (c captureTreeFiles) open(p string) (int64, string, io.ReaderAt, func(), error) {
+	f, err := c.r.Open(p)
+	if err != nil {
+		return 0, "", nil, nil, err
+	}
+	return f.Info.Size, "", f, func() {}, nil
+}
+
+func (c captureTreeFiles) each(dir string, fn func(string) error) error {
+	return c.r.Walk(dir, func(i FileTreeInfo) error {
+		if i.Type != 0 {
+			return nil
+		}
+		return fn(i.Path)
+	})
+}
+
+type captureSnapFiles struct {
+	v      *SnapshotView
+	prefix string
+}
+
+func (c captureSnapFiles) open(p string) (int64, string, io.ReaderAt, func(), error) {
+	i, ok := slices.BinarySearchFunc(c.v.d.Entries, c.prefix+p, func(e snapshotEntryV1, k string) int { return strings.Compare(e.Key, k) })
+	if !ok {
+		return 0, "", nil, nil, fs.ErrNotExist
+	}
+	f, err := c.v.open(&c.v.d.Entries[i])
+	if err != nil {
+		return 0, "", nil, nil, err
+	}
+	return f.Size, f.sm.man.ObjectSHA256, f, func() {}, nil
+}
+
+func (c captureSnapFiles) each(dir string, fn func(string) error) error {
+	at := c.prefix
+	if dir != "" {
+		at += dir + "/"
+	}
+	for i := range c.v.d.Entries {
+		if e := &c.v.d.Entries[i]; strings.HasPrefix(e.Key, at) && !strings.HasSuffix(e.Key, "/") {
+			if err := fn(e.Key[len(at):]); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// captureDirFiles are files on this machine.
+type captureDirFiles string
+
+func (c captureDirFiles) open(p string) (int64, string, io.ReaderAt, func(), error) {
+	f, err := os.Open(filepath.Join(string(c), filepath.FromSlash(p)))
+	if err != nil {
+		return 0, "", nil, nil, err
+	}
+	fi, err := f.Stat()
+	if err == nil && !fi.Mode().IsRegular() {
+		err = fs.ErrNotExist
+	}
+	if err != nil {
+		f.Close()
+		return 0, "", nil, nil, err
+	}
+	return fi.Size(), "", f, func() { f.Close() }, nil
+}
+
+func (c captureDirFiles) each(dir string, fn func(string) error) error {
+	at := filepath.Join(string(c), filepath.FromSlash(dir))
+	return filepath.WalkDir(at, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || !d.Type().IsRegular() {
+			return err
+		}
+		rel, err := filepath.Rel(at, p)
+		if err != nil {
+			return err
+		}
+		return fn(filepath.ToSlash(rel))
+	})
+}
+
+// ---- snapshots between running servers ------------------------------------------------
+
+// snapshotOffer is the destination's answer to a snapshot or to some of its manifests.
+type snapshotOffer struct {
+	Status string `json:"status"` // manifests, missing, stored, present or imported
+	// Manifests are the places, in UUID order, of the descriptor's manifests that the store does not have complete:
+	// pairs of a first one and a count.
+	Manifests [][2]int              `json:"manifests,omitempty"`
+	Missing   []syncChunkDescriptor `json:"missing,omitempty"`
+}
+
+const snapManifestBatch = 8 << 20 // bytes of manifests in one message, or a single larger one
+
+// snapManifestMessage is a list of manifests: UUID (36) | SHA-256 | u32 length | the bundle's form of it.
+func appendSnapManifest(b []byte, r bundleManifestRef, data []byte) []byte {
+	b = append(append(b, r.uuid...), r.sha[:]...)
+	return append(binary.BigEndian.AppendUint32(b, uint32(len(data))), data...)
+}
+
+func parseSnapManifests(b []byte, fn func(r bundleManifestRef, data []byte) error) error {
+	for len(b) > 0 {
+		if len(b) < 72 || uint64(binary.BigEndian.Uint32(b[68:])) > uint64(len(b)-72) || !validSnapshotUUID(string(b[:36])) {
+			return capErr("malformed list of manifests")
+		}
+		n := 72 + int(binary.BigEndian.Uint32(b[68:]))
+		if err := fn(bundleManifestRef{string(b[:36]), [32]byte(b[36:68])}, b[72:n]); err != nil {
+			return err
+		}
+		b = b[n:]
+	}
+	return nil
+}
+
+// snapshotManifests returns manifests of snapshot id, as many of the wanted ones as fit in a message.
+func (s *Store) snapshotManifests(id string, runs [][2]int) ([]byte, error) {
+	d, err := s.readSnapshot(id)
+	if err != nil {
+		return nil, err
+	}
+	refs, err := bundleManifestRefs(d)
+	if err != nil {
+		return nil, err
+	}
+	var out []byte
+	for _, r := range runs {
+		if r[0] < 0 || r[1] < 0 || r[0] > len(refs) || r[1] > len(refs)-r[0] {
+			return nil, capErr("no such manifest")
+		}
+		for _, ref := range refs[r[0] : r[0]+r[1]] {
+			data, _, err := s.readBundleManifest(ref)
+			if err != nil {
+				return nil, err
+			}
+			if len(out) > 0 && len(out)+len(data) > snapManifestBatch {
+				return out, nil
+			}
+			out = appendSnapManifest(out, ref, data)
+		}
+	}
+	return out, nil
+}
+
+// contentMissing pins the chunks of a manifest and returns those the store does not have as chunks. If the content is kept in
+// an authoritative body instead, nothing is missing. add collects what can be made from other bodies.
+func (s *Store) contentMissing(m *manifestV1, seen map[[32]byte]bool, made *[]rootVirtual) (out []chunkSum, err error) {
+	whole := false // the store has a body for this very content
+	if s.authMay() {
+		if sha, err := decodeHexSHA256(m.ObjectSHA256); err == nil {
+			rec, err := s.authLoad(sha)
+			whole = err == nil && rec != nil && s.mpinAuthClosure(sha, nil) == nil
+		}
+	}
+	for _, c := range m.Chunks {
+		sum, err := decodeHexSHA256(c.SHA256)
+		if err != nil {
+			return nil, err
+		}
+		if seen[sum] || s.knownPresent(sum, int(c.Length)) || whole {
+			continue // what only the body holds is not marked: another manifest may need it as a chunk
+		}
+		seen[sum] = true
+		if made != nil && s.authMay() {
+			if at, ok := s.authVirtualIndex()[sum]; ok && at.ln == c.Length {
+				*made = append(*made, rootVirtual{chunkSum{sum, c.Length}, at})
+				continue
+			}
+		}
+		out = append(out, chunkSum{sum, c.Length})
+	}
+	return out, nil
+}
+
+// SnapshotImport publishes the snapshot whose descriptor is frame, if the store holds all of it. Otherwise it names the
+// manifests that it does not have with all their content.
+func (s *Store) SnapshotImport(frame []byte) (o snapshotOffer, err error) {
+	if s.sharedOpen {
+		return o, errors.New("snapshot import: the store is open read-only")
+	}
+	d, err := decodeSnapshotDescriptor(frame)
+	if err != nil {
+		return o, fmt.Errorf("%w: %v", errVolumeArgument, err)
+	}
+	refs, err := bundleManifestRefs(d)
+	if err != nil {
+		return o, fmt.Errorf("%w: %v", errVolumeArgument, err)
+	}
+	defer s.beginOp()()
+	_, have, err := s.readSnapshotFrame(d.SnapshotID)
+	switch {
+	case err == nil && bytes.Equal(have, frame):
+		return snapshotOffer{Status: "present"}, nil
+	case err == nil:
+		return o, fmt.Errorf("%w: the store has another snapshot %s", errVolumeConflict, d.SnapshotID)
+	case !errors.Is(err, errNoSuchSnapshot):
+		return o, err
+	}
+	// What the newest snapshot of the same prefix names is complete.
+	held := map[bundleManifestRef]bool{}
+	sums, err := s.listSnapshotSummaries()
+	if err != nil {
+		return o, err
+	}
+	near := -1
+	for i := range sums {
+		if sums[i].SourceBucket == d.SourceBucket && sums[i].SourcePrefix == d.SourcePrefix && (near < 0 || sums[i].CreatedAt.After(sums[near].CreatedAt)) {
+			near = i
+		}
+	}
+	if near >= 0 {
+		if v, err := s.SnapshotOpenView(sums[near].SnapshotID); err == nil {
+			defer v.Close()
+			if l, err := bundleManifestRefs(v.d); err == nil {
+				for _, r := range l {
+					held[r] = true
+				}
+			}
+		}
+	}
+	mans := make([]*manifestV1, len(refs))
+	errs := make([]error, len(refs))
+	parallelForState(len(refs), maintWorkers(), 16, func() map[[32]byte]bool { return map[[32]byte]bool{} }, func(map[[32]byte]bool) {}, func(seen map[[32]byte]bool, i int) {
+		if s.mpinManifest(refs[i].uuid, refs[i].sha, ""); !s.haveManifest(refs[i]) {
+			return
+		}
+		_, m, err := s.readBundleManifest(refs[i])
+		if err != nil {
+			return // sent again; an import replaces a copy that cannot be read
+		}
+		if !held[refs[i]] {
+			clear(seen)
+			miss, err := s.contentMissing(&m, seen, nil)
+			if errs[i] = err; len(miss) > 0 || err != nil {
+				return
+			}
+		}
+		m.Chunks = nil
+		mans[i] = &m
+	})
+	if err := errors.Join(errs...); err != nil {
+		return o, err
+	}
+	for i, m := range mans {
+		if n := len(o.Manifests); m != nil {
+			continue
+		} else if n > 0 && o.Manifests[n-1][0]+o.Manifests[n-1][1] == i {
+			o.Manifests[n-1][1]++
+		} else {
+			o.Manifests = append(o.Manifests, [2]int{i, 1})
+		}
+	}
+	if len(o.Manifests) > 0 {
+		o.Status = "manifests"
+		return o, nil
+	}
+	by := make(map[string]*manifestV1, len(refs))
+	for i := range refs {
+		by[refs[i].uuid] = mans[i]
+	}
+	for i := range d.Entries {
+		e := &d.Entries[i]
+		if m := by[e.ManifestUUID]; m.TotalLength != e.Size || m.ETag != e.ETag || m.ContentType != e.ContentType {
+			return o, fmt.Errorf("%w: key %q does not agree with its manifest", errVolumeArgument, e.Key)
+		}
+	}
+	defer s.maintTouch()
+	if s.writeSnapshotPages {
+		if frame, err = s.buildSnapshotPages(d, frame); err != nil {
+			return o, err
+		}
+	}
+	fireTestHook(hookBundleBeforeSnapshot)
+	return snapshotOffer{Status: "imported"}, s.publishImportedSnapshot(d.SnapshotID, frame)
+}
+
+// haveManifest reports whether the store has a copy of the manifest, without reading it.
+func (s *Store) haveManifest(r bundleManifestRef) bool {
+	if _, err := s.casStat(r.sha); err == nil {
+		return true
+	}
+	_, err := os.Lstat(filepath.Join(s.root, "manifests", r.uuid+".json"))
+	return err == nil
+}
+
+// SnapshotManifests stores manifests for a snapshot to come, or names the chunks that they need and the store lacks. A
+// manifest is never stored before its content. Nothing refers to it yet: if it is collected, the import names it again.
+func (s *Store) SnapshotManifests(body []byte) (o snapshotOffer, err error) {
+	if s.sharedOpen {
+		return o, errors.New("snapshot import: the store is open read-only")
+	}
+	defer s.beginOp()()
+	defer s.maintTouch()
+	seen := map[[32]byte]bool{}
+	var made []rootVirtual
+	var miss []chunkSum
+	if err := parseSnapManifests(body, func(r bundleManifestRef, data []byte) error {
+		m, err := parseBundleManifest(r.uuid, data, r.sha)
+		if err != nil {
+			return fmt.Errorf("%w: %v", errVolumeArgument, err)
+		}
+		s.mpinManifest(r.uuid, r.sha, "")
+		l, err := s.contentMissing(&m, seen, &made)
+		miss = append(miss, l...)
+		return err
+	}); err != nil {
+		return o, err
+	}
+	left, err := s.rootMake(made)
+	if err != nil {
+		return o, err
+	}
+	if miss = append(miss, left...); len(miss) > 0 {
+		o.Status = "missing"
+		for _, c := range miss {
+			o.Missing = append(o.Missing, syncChunkDescriptor{hex.EncodeToString(c.sum[:]), c.n})
+		}
+		return o, nil
+	}
+	im := s.newBundleImporter()
+	defer im.close()
+	im.verified = true // every manifest was checked above, and its content is here
+	if err := parseSnapManifests(body, func(r bundleManifestRef, data []byte) error { return im.manifest(r.uuid, data) }); err != nil {
+		return o, err
+	}
+	o.Status = "stored"
+	return o, im.settle()
+}
+
+// holdSnapshot keeps a snapshot for a client that is reading it by its chunks.
+func (s *Store) holdSnapshot(id, token string) error {
+	return s.holdUnder("snapshot "+id, token, func() (func() error, error) {
+		v, err := s.SnapshotOpenView(id)
+		if err != nil {
+			return nil, err
+		}
+		v.d.Entries = nil
+		return v.Close, nil
+	})
+}
+
+// handleRootSnapshot serves zeros3RootSnapPath.
+func (srv *Server) handleRootSnapshot(w http.ResponseWriter, r *http.Request, rawQuery string, check payloadCheck) {
+	s := srv.store
+	body, ok := readBufferedBodyLimit(w, r, zeros3RootSnapPath, check, maxBundleDescriptor)
+	if !ok {
+		return
+	}
+	q := parseVolQuery(rawQuery, "snapshot", "manifests", "import", "hold")
+	raw := func(b []byte) {
+		w.Header().Set("Content-Type", "application/octet-stream")
+		w.Header().Set("Content-Length", strconv.Itoa(len(b)))
+		w.Write(b)
+	}
+	err := q.err
+	switch id, from, what := q.q.Get("snapshot"), q.q.Get("manifests"), q.q.Get("import"); {
+	case err != nil:
+	case r.Method == http.MethodGet && validSnapshotID(id):
+		var frame []byte
+		if token := q.q.Get("hold"); token != "" {
+			err = s.holdSnapshot(id, token)
+		}
+		if err == nil {
+			if _, frame, err = s.readSnapshotFrame(id); err == nil {
+				raw(frame)
+				return
+			}
+		}
+	case r.Method == http.MethodPost && validSnapshotID(from):
+		var runs [][2]int
+		if err = volJSON(body, &runs); err == nil {
+			var b []byte
+			if b, err = s.snapshotManifests(from, runs); err == nil {
+				raw(b)
+				return
+			}
+		}
+	case r.Method == http.MethodPost && (what == "snapshot" || what == "manifests"):
+		var o snapshotOffer
+		if what == "snapshot" {
+			o, err = s.SnapshotImport(body)
+		} else {
+			o, err = s.SnapshotManifests(body)
+		}
+		if err == nil {
+			writeSyncJSON(w, http.StatusOK, o)
+			return
+		}
+	default:
+		writeSyncError(w, http.StatusNotFound, "UnknownOperation", "unknown snapshot operation or method")
+		return
+	}
+	if errors.Is(err, errNoSuchSnapshot) || errors.Is(err, errSnapshotCorrupt) {
+		writeSnapshotLookupError(w, err)
+		return
+	}
+	writeVolumeError(w, err)
+}
+
+func rootSnapCall(cfg syncClientConfig, method string, q url.Values, body []byte, out any) ([]byte, error) {
+	resp, data, err := cfg.signAndDo(context.Background(), method, zeros3RootSnapPath+"?"+q.Encode(), body, nil)
+	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, nativeError(resp, data)
+	}
+	if out != nil {
+		err = json.Unmarshal(data, out)
+	}
+	return data, err
+}
+
+// transferSnapshot brings a snapshot to another server under the same ID, sending the manifests and chunks it lacks.
+func transferSnapshot(cfg rootTransferConfig, sd, dd syncDiscoveryResponse) (res RootTransferResult, err error) {
+	token := newUUIDv7()
+	q := url.Values{"snapshot": {cfg.ID}, "hold": {token}}
+	frame, err := rootSnapCall(cfg.Source, http.MethodGet, q, nil, nil)
+	if err != nil {
+		return res, fmt.Errorf("source: %w", err)
+	}
+	defer keepHeld(cfg.Source, token, func() { rootSnapCall(cfg.Source, http.MethodGet, q, nil, nil) })()
+	d, err := decodeSnapshotDescriptor(frame)
+	if err == nil && d.SnapshotID != cfg.ID {
+		err = errors.New("the source sent another snapshot")
+	}
+	if err != nil {
+		return res, err
+	}
+	sum := sha256.Sum256(frame)
+	res.Kind, res.ID, res.Commitment = "snapshot", cfg.ID, hex.EncodeToString(sum[:])
+	last, again := 0, 0
+	for {
+		var o snapshotOffer
+		if _, err := rootSnapCall(cfg.Dest, http.MethodPost, url.Values{"import": {"snapshot"}}, frame, &o); err != nil {
+			return res, fmt.Errorf("destination: %w", err)
+		}
+		if o.Status != "manifests" {
+			res.Status = o.Status
+			return res, nil
+		}
+		need := 0
+		for _, r := range o.Manifests {
+			need += r[1]
+		}
+		if again++; need < last || last == 0 { // maintenance there may collect what nothing names yet
+			again, last = 0, need
+		}
+		if again == 3 || need == 0 {
+			return res, fmt.Errorf("the destination still lacks %d manifests after round %d", need, res.Rounds)
+		}
+		for runs := o.Manifests; len(runs) > 0; {
+			ask, err := json.Marshal(runs)
+			if err != nil {
+				return res, err
+			}
+			body, err := rootSnapCall(cfg.Source, http.MethodPost, url.Values{"manifests": {cfg.ID}}, ask, nil)
+			if err != nil {
+				return res, fmt.Errorf("source: %w", err)
+			}
+			got := 0
+			if err := parseSnapManifests(body, func(bundleManifestRef, []byte) error { got++; return nil }); err != nil || got == 0 {
+				return res, fmt.Errorf("source: no manifests: %w", cmpErr(err, io.ErrUnexpectedEOF))
+			}
+			if err := sendSnapManifests(&cfg, sd, dd, body, &res); err != nil {
+				return res, err
+			}
+			res.Manifests += got
+			for got > 0 {
+				k := min(got, runs[0][1])
+				if got -= k; k == runs[0][1] {
+					runs = runs[1:]
+				} else {
+					runs[0] = [2]int{runs[0][0] + k, runs[0][1] - k}
+				}
+			}
+		}
+		res.Rounds++
+	}
+}
+
+// sendSnapManifests gives the destination a message of manifests, after the chunks it lacks for them.
+func sendSnapManifests(cfg *rootTransferConfig, sd, dd syncDiscoveryResponse, body []byte, res *RootTransferResult) error {
+	for try := 0; ; try++ {
+		var o snapshotOffer
+		if _, err := rootSnapCall(cfg.Dest, http.MethodPost, url.Values{"import": {"manifests"}}, body, &o); err != nil {
+			return fmt.Errorf("destination: %w", err)
+		}
+		res.Wire += int64(len(body))
+		if o.Status == "stored" {
+			return nil
+		}
+		if len(o.Missing) == 0 || try == 3 {
+			return fmt.Errorf("the destination still lacks %d chunks", len(o.Missing))
+		}
+		if err := cfg.relay(sd, dd, o.Missing, res); err != nil {
+			return err
+		}
+	}
+}
+
+// ---- moving a capture -------------------------------------------------------------
+
+// CaptureSent reports a capture that was brought to another server.
+type CaptureSent struct {
+	Series     string               `json:"series"`
+	Generation uint64               `json:"generation"`
+	Status     string               `json:"status"` // imported, or present
+	Chunks     int                  `json:"chunks_sent"`
+	Bytes      int64                `json:"bytes_sent"`
+	Wire       int64                `json:"wire_bytes"`
+	Members    []RootTransferResult `json:"members"` // the last one is the record
+}
+
+// sendCapture brings the members and then the record of a capture to the destination.
+func sendCapture(cfg rootTransferConfig) (out CaptureSent, err error) {
+	c, err := captureGet(cfg.Source, cfg.ID, cfg.Generation, true)
+	if err != nil {
+		return out, fmt.Errorf("source: %w", err)
+	}
+	if len(c.Missing) > 0 {
+		return out, fmt.Errorf("the source no longer has all of capture %s: %s", volKey(c.Series, c.Generation), strings.Join(c.Missing, "; "))
+	}
+	out.Series, out.Generation = c.Series, c.Generation
+	step := func(kind string, id string, gen uint64) error {
+		cfg.Kind, cfg.Snapshot, cfg.ID, cfg.Generation = nil, kind == "snapshot", id, gen
+		if !cfg.Snapshot {
+			cfg.Kind = map[string]*rootKind{"volume": volumeKind, "tree": fileTreeKind}[kind]
+		}
+		r, err := transferRoot(cfg)
+		out.Members = append(out.Members, r)
+		out.Status, out.Chunks, out.Bytes, out.Wire = r.Status, out.Chunks+r.Chunks, out.Bytes+r.Bytes, out.Wire+r.Wire
+		return err
+	}
+	for i := range c.Members {
+		m := &c.Members[i]
+		if err := step(m.Kind, m.ID, m.Generation); err != nil {
+			return out, fmt.Errorf("member %s: %w", m.Name, err)
+		}
+		if got := out.Members[len(out.Members)-1].Commitment; got != m.Commitment {
+			return out, fmt.Errorf("member %s: the source sent %s, the record says %s", m.Name, got, m.Commitment)
+		}
+	}
+	if err := step("tree", c.Series, c.Generation); err != nil {
+		return out, fmt.Errorf("the record: %w", err)
+	}
+	return out, nil
+}
+
+func captureCall(cfg syncClientConfig, method string, q url.Values, req, out any) error {
+	d, err := discoverZeroS3Sync(cfg)
+	if err != nil {
+		return err
+	}
+	if d.Capture < captureVersion {
+		return errors.New("the server does not take captures")
+	}
+	var body []byte
+	if req != nil {
+		if body, err = json.Marshal(req); err != nil {
+			return err
+		}
+	}
+	resp, data, err := cfg.signAndDo(context.Background(), method, zeros3CapturePath+"?"+q.Encode(), body, nil)
+	if err != nil {
+		return err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nativeError(resp, data)
+	}
+	return json.Unmarshal(data, out)
+}
+
+func captureGet(cfg syncClientConfig, series string, gen uint64, check bool) (*CaptureResult, error) {
+	q := url.Values{"series": {series}, "generation": {fmt.Sprint(gen)}}
+	if check {
+		q.Set("check", "1")
+	}
+	r := &CaptureResult{}
+	return r, captureCall(cfg, http.MethodGet, q, nil, r)
+}
+
+// handleCapture serves zeros3CapturePath. release ends the request's part in the maintenance epoch.
+func (srv *Server) handleCapture(w http.ResponseWriter, r *http.Request, rawQuery string, check payloadCheck, release func()) {
+	s := srv.store
+	body, ok := readBufferedBodyLimit(w, r, zeros3CapturePath, check, captureMax)
+	if !ok {
+		return
+	}
+	q := parseVolQuery(rawQuery, "series", "generation", "check", "prune")
+	gen, keep, look := uint64(q.num("generation", false)), q.num("prune", false), q.flag("check")
+	series, err := q.q.Get("series"), q.err
+	var res any
+	switch {
+	case err != nil:
+	case r.Method == http.MethodGet && series == "":
+		res, err = s.Captures()
+	case r.Method == http.MethodGet:
+		res, err = s.CaptureAt(series, gen, look)
+	case r.Method == http.MethodPost && series != "":
+		if keep > 1<<31 {
+			keep = 0
+		}
+		res, err = s.CapturePrune(series, int(keep))
+	case r.Method == http.MethodPost:
+		var req CaptureRequest
+		if err = volJSON(body, &req); err == nil {
+			res, err = s.CaptureTake(req, release)
+		}
+	default:
+		writeSyncError(w, http.StatusNotFound, "UnknownOperation", "unknown capture operation or method")
+		return
+	}
+	if err == nil {
+		writeSyncJSON(w, http.StatusOK, res)
+	} else if errors.Is(err, errNoSuchSnapshot) {
+		writeSnapshotLookupError(w, err)
+	} else {
+		writeVolumeError(w, err)
+	}
+}
+
+// ---- restoring --------------------------------------------------------------------
+
+// CapturePart is a member to restore, or the part of it below Path.
+type CapturePart struct {
+	Member, Path string
+}
+
+// CaptureRestored reports what a restore wrote.
+type CaptureRestored struct {
+	Series     string                  `json:"series"`
+	Generation uint64                  `json:"generation"`
+	Out        string                  `json:"out"`
+	Members    []CaptureRestoredMember `json:"members"`
+	Written    int64                   `json:"bytes_written"`
+	Kept       int64                   `json:"bytes_kept"` // found right in what an interrupted restore had left
+}
+
+// CaptureRestoredMember is one member of it.
+type CaptureRestoredMember struct {
+	Name     string           `json:"name"`
+	Path     string           `json:"path,omitempty"`
+	File     string           `json:"file"` // in the destination
+	Status   string           `json:"status"`
+	Files    int64            `json:"files"`
+	Written  int64            `json:"bytes_written"`
+	Kept     int64            `json:"bytes_kept"`
+	Expected *CaptureExpected `json:"expected,omitempty"` // checked on the restored files
+}
+
+// CaptureRestore writes parts of a capture (none: every member) into the new directory out: a volume as the sparse file
+// NAME.img, anything else as the directory NAME. Everything is read through verifying readers, synced, and checked against
+// the application's lists where a member is restored whole. out appears when all of it is done. Until then the
+// work lies in a directory beside it whose name depends on the capture and the parts, where a rerun goes on.
+func (s *Store) CaptureRestore(series string, gen uint64, out string, parts []CapturePart, owners bool) (res CaptureRestored, err error) {
+	c, err := s.CaptureAt(series, gen, false)
+	if err != nil {
+		return res, err
+	}
+	res.Series, res.Generation, res.Out, res.Members = c.Series, c.Generation, out, []CaptureRestoredMember{}
+	if len(parts) == 0 {
+		for i := range c.Members {
+			parts = append(parts, CapturePart{Member: c.Members[i].Name})
+		}
+	}
+	type job struct {
+		m    *CaptureMember
+		path string
+	}
+	var jobs []job
+	seen := map[string]bool{}
+	id := sha256.New()
+	fmt.Fprintf(id, "%s %v\n", c.Commitment, owners)
+	for _, p := range parts {
+		i := slices.IndexFunc(c.Members, func(m CaptureMember) bool { return m.Name == p.Member })
+		if i < 0 {
+			return res, capErr("no member %q; it has %s", p.Member, strings.Join(captureNames(c.Members), ", "))
+		}
+		m := &c.Members[i]
+		p.Path = strings.Trim(p.Path, "/")
+		if seen[p.Member] || p.Path != "" && (m.Kind == "volume" || !fs.ValidPath(p.Path)) {
+			return res, capErr("member %s: give it once, and a path only for files or objects", p.Member)
+		}
+		seen[p.Member] = true
+		if err := s.captureHas(m); err != nil {
+			return res, fmt.Errorf("member %s: %w", m.Name, err)
+		}
+		jobs = append(jobs, job{m, p.Path})
+		fmt.Fprintf(id, "%q %q\n", p.Member, p.Path)
+	}
+	out = filepath.Clean(out)
+	if _, err := os.Lstat(out); err == nil {
+		return res, fmt.Errorf("capture restore: %s exists", out)
+	}
+	stage := fmt.Sprintf("%s.restoring-%x", out, id.Sum(nil)[:6])
+	if err := os.Mkdir(stage, 0o700); err != nil && !errors.Is(err, fs.ErrExist) {
+		return res, err
+	}
+	lock, err := os.Open(stage)
+	if err != nil {
+		return res, err
+	}
+	defer lock.Close()
+	if err := syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+		return res, fmt.Errorf("capture restore: another restore is writing %s", stage)
+	}
+	if _, err := os.Lstat(filepath.Join(stage, captureFile)); err == nil {
+		os.Remove(filepath.Join(stage, captureFile)) // it was about to be renamed
+	}
+	for _, j := range jobs {
+		r := CaptureRestoredMember{Name: j.m.Name, Path: j.path, File: j.m.Name, Status: "restored"}
+		if j.m.Kind == "volume" {
+			r.File += ".img"
+		}
+		dst, part := filepath.Join(stage, r.File), filepath.Join(stage, "."+r.File+".part")
+		if _, lerr := os.Lstat(dst); lerr == nil {
+			r.Status = "kept" // renamed once it was complete and synced
+		} else if err := s.captureRestoreMember(j.m, j.path, part, dst, owners, &r); err != nil {
+			return res, fmt.Errorf("member %s: %w (what is done stays in %s; run it again to go on)", j.m.Name, err, stage)
+		}
+		if j.m.Expected != nil && j.path == "" {
+			if r.Expected, err = checkCaptureList(captureDirFiles(dst), j.m.Expect, j.m.Exact); err != nil {
+				return res, fmt.Errorf("member %s, restored in %s: %w", j.m.Name, stage, err)
+			}
+			if r.Expected.List != j.m.Expected.List {
+				return res, fmt.Errorf("member %s, restored in %s: its list is not the one that was captured", j.m.Name, stage)
+			}
+		}
+		res.Members, res.Written, res.Kept = append(res.Members, r), res.Written+r.Written, res.Kept+r.Kept
+		fireTestHook(hookCaptureRestored)
+	}
+	b, err := json.MarshalIndent(&c.CaptureRecord, "", " ")
+	if err != nil {
+		return res, err
+	}
+	if err := writeFileDurable(stage, filepath.Join(stage, captureFile), append(b, '\n')); err != nil {
+		return res, err
+	}
+	if err := errors.Join(os.Chmod(stage, 0o755), syncDir(stage)); err != nil {
+		return res, err
+	}
+	if err := os.Rename(stage, out); err != nil {
+		return res, err
+	}
+	return res, syncDir(filepath.Dir(out))
+}
+
+const hookCaptureRestored = "capture-member-restored"
+
+func captureNames(ms []CaptureMember) (out []string) {
+	for i := range ms {
+		out = append(out, ms[i].Name)
+	}
+	return out
+}
+
+func (s *Store) captureRestoreMember(m *CaptureMember, path, part, dst string, owners bool, r *CaptureRestoredMember) error {
+	switch m.Kind {
+	case "volume":
+		_, n, kept, err := s.volumeExportRaw(m.ID, m.Generation, part, true)
+		if r.Files, r.Written, r.Kept = 1, n, kept; err != nil {
+			return err
+		}
+		return errors.Join(os.Rename(part, dst), syncDir(filepath.Dir(dst)))
+	case "tree":
+		rd, err := s.FileTreeOpenReader(m.ID, m.Generation)
+		if err != nil {
+			return err
+		}
+		defer rd.Close()
+		x, err := rd.export(path, dst, part, owners)
+		r.Files, r.Written, r.Kept = x.Files, x.Written-x.kept, x.kept
+		return err
+	}
+	opt := SnapshotExportOptions{Prefix: m.Prefix, Catalog: true}
+	if path != "" {
+		opt.Prefix = m.listPrefix() + path
+	}
+	x, err := s.snapshotExport(m.ID, dst, part, opt)
+	r.Files, r.Written, r.Kept = int64(x.Files), x.Bytes-x.kept, x.kept
+	return err
+}
+
+// CaptureVerify reads every byte of the capture's members and checks it. Without that, CaptureAt with check tells whether the
+// store has the members as recorded.
+func (s *Store) CaptureVerify(series string, gen uint64) (*CaptureResult, error) {
+	c, err := s.CaptureAt(series, gen, true)
+	if err != nil {
+		return nil, err
+	}
+	hold := newArchivePinned()
+	defer hold.close()
+	for i := range c.Members {
+		m := &c.Members[i]
+		if len(c.Missing) > 0 {
+			break
+		}
+		root := m.root()
+		_, err := hold.open(s, &root)
+		switch {
+		case err != nil:
+		case m.Kind == "volume":
+			_, _, err = s.VolumeDigest(m.ID, m.Generation)
+		case m.Kind == "tree":
+			_, err = hold.trees[volKey(m.ID, m.Generation)].Digest()
+		default:
+			var d snapshotDescriptorV1
+			if d, err = s.readSnapshot(m.ID); err != nil {
+				break
+			}
+			v := &SnapshotView{s: s, d: d}
+			err = exportWorkers(len(d.Entries), func(i int, buf []byte) error {
+				f, err := v.open(&d.Entries[i])
+				if err != nil {
+					return fmt.Errorf("%q: %w", d.Entries[i].Key, err)
+				}
+				h := sha256.New()
+				if _, err := io.CopyBuffer(struct{ io.Writer }{h}, io.NewSectionReader(f, 0, f.Size), buf); err != nil {
+					return fmt.Errorf("%q: %w", f.Key, err)
+				}
+				if hex.EncodeToString(h.Sum(nil)) != f.sm.man.ObjectSHA256 {
+					return fmt.Errorf("%q: content does not match the manifest digest", f.Key)
+				}
+				return nil
+			})
+		}
+		if err == nil && m.Expect != "" {
+			var x *CaptureExpected
+			if x, err = s.captureExpect(hold, m); err == nil && *x != *m.Expected {
+				err = errors.New("the application's list gives another result than when it was captured")
+			}
+		}
+		if err != nil {
+			return nil, fmt.Errorf("member %s: %w", m.Name, err)
+		}
+	}
+	return c, nil
+}
+
+// ---- CLI ----------------------------------------------------------------------------
+
+const captureUsage = `usage: zeros3 capture COMMAND [flags] ...
+The snapshots, volumes and file trees of one application, captured at one instant, moved and restored as a unit.
+  create -name NAME [flags] MEMBER=ROOT...   a new series and its first capture; prints the series' ID
+         ROOT: s3://BUCKET[/PREFIX], volume:UUID or tree:UUID
+         -expect MEMBER=PATH        refuse unless all files in this list, a file of the member, are there with
+         -expect-exact MEMBER=PATH  their digests (sha256sum's output, or a PostgreSQL backup_manifest); -exact: and no others
+  take SERIES                 the same members again, at a new instant
+         -declare TEXT        your word on how the application was prepared ("checkpointed and paused"); recorded, not checked
+  list                        the newest capture of every series
+  show SERIES[@N]             one record, and which of its members are gone
+  verify SERIES[@N]           read and check every byte (not with -endpoint)
+  prune -keep N SERIES        remove older captures and what was made for them
+  send -from URL -to URL [-wire-link-mbit N] SERIES[@N]   to another running server: only what it lacks, the record last
+  archive -out FILE [-base FILE]... [-compression lzma|gzip|off] SERIES[@N]...   as one file (see zeros3 archive)
+  restore -out DIR [-owners] SERIES[@N] [MEMBER[/PATH]...]   as files; the same command goes on after an interruption
+Where: -endpoint URL (a running server), -store DIR (stopped), or -from FILE, repeated: archives; these only for show, verify and restore.`
+
+func captureArg(x string) (series string, gen uint64, err error) {
+	series, g, ok := strings.Cut(x, "@")
+	if ok {
+		gen, err = strconv.ParseUint(g, 10, 64)
+		if gen == 0 {
+			err = errors.New("no generation")
+		}
+	}
+	if err != nil || !validSnapshotUUID(series) {
+		return "", 0, fmt.Errorf("%q is not SERIES or SERIES@N", x)
+	}
+	return series, gen, nil
+}
+
+func parseCaptureMember(x string) (m CaptureMember, err error) {
+	name, root, ok := strings.Cut(x, "=")
+	m.Name = name
+	if id, is := strings.CutPrefix(root, "volume:"); is {
+		m.Kind, m.ID = "volume", id
+	} else if id, is := strings.CutPrefix(root, "tree:"); is {
+		m.Kind, m.ID = "tree", id
+	} else if rest, is := strings.CutPrefix(root, "s3://"); is {
+		m.Kind = "snapshot"
+		m.Bucket, m.Prefix, _ = strings.Cut(rest, "/")
+	} else {
+		ok = false
+	}
+	if !ok {
+		return m, fmt.Errorf("%q is not MEMBER=s3://BUCKET[/PREFIX], MEMBER=volume:UUID or MEMBER=tree:UUID", x)
+	}
+	return m, nil
+}
+
+// captureOpen opens where a command reads or writes; one of dir and from is given.
+func captureOpen(dir string, from []string, write bool) (*Store, func() error, error) {
+	if len(from) > 0 {
+		s, err := openBundles(from, false)
+		if err != nil {
+			return nil, nil, err
+		}
+		return s, func() error { return closeBundles(s) }, nil
+	}
+	if _, err := os.Stat(filepath.Join(dir, "FORMAT.json")); err != nil {
+		return nil, nil, err
+	}
+	lock, err := acquireStoreLock(dir, write)
+	if err != nil {
+		return nil, nil, err
+	}
+	open := OpenStoreShared
+	if write {
+		open = OpenStore
+	}
+	s, err := open(dir)
+	if err != nil {
+		lock.release()
+		return nil, nil, err
+	}
+	return s, func() error { defer lock.release(); return s.Close() }, nil
+}
+
+func runCapture(args []string) {
+	usage := func() { fmt.Fprintln(os.Stderr, captureUsage); os.Exit(2) }
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	f := flag.NewFlagSet("capture "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), captureUsage) }
+	dir := f.String("store", "", "")
+	var from, base, expect, exact stringsFlag
+	f.Var(&from, "from", "")
+	f.Var(&base, "base", "")
+	f.Var(&expect, "expect", "")
+	f.Var(&exact, "expect-exact", "")
+	name, declared, out := f.String("name", "", ""), f.String("declare", "", ""), f.String("out", "", "")
+	keep, link, workers := f.Int("keep", 0, ""), f.Int("wire-link-mbit", 0, ""), f.Int("workers", defaultTransferWorkers, "")
+	to, owners, compression := f.String("to", "", ""), f.Bool("owners", false, ""), f.String("compression", "lzma", "")
+	toAccessKey, toSecretKey := f.String("to-access-key", "", ""), f.String("to-secret-key", "", "")
+	online := snapshotExportFlags(f)
+	f.Parse(args[1:])
+	cfg, remote := online()
+	res, err := func() (any, error) {
+		files := cmd == "show" || cmd == "verify" || cmd == "restore"
+		if cmd != "send" && archiveSources(*dir != "", remote, len(from) > 0) != 1 || cmd != "send" && len(from) > 0 && !files || remote && (cmd == "verify" || cmd == "restore") {
+			return nil, errors.New("give one of -store, -endpoint and -from (see zeros3 capture); a server's capture is restored from an archive of it, or with -store while it is stopped")
+		}
+		with := func(write bool, fn func(s *Store) (any, error)) (any, error) {
+			s, done, err := captureOpen(*dir, from, write)
+			if err != nil {
+				return nil, err
+			}
+			r, err := fn(s)
+			return r, errors.Join(err, done())
+		}
+		var series string
+		var gen uint64
+		if cmd != "create" && cmd != "list" {
+			if f.NArg() == 0 {
+				usage()
+			}
+			var err error
+			if series, gen, err = captureArg(f.Arg(0)); err != nil {
+				return nil, err
+			}
+			if f.NArg() > 1 && cmd != "restore" && cmd != "archive" || gen != 0 && (cmd == "take" || cmd == "prune") {
+				usage()
+			}
+		}
+		switch cmd {
+		case "create", "take":
+			req := CaptureRequest{Version: captureVersion, Series: series, Operation: newUUIDv7(), Name: *name, Declared: *declared}
+			if cmd == "create" {
+				req.Series, req.New = newUUIDv7(), true
+				for _, a := range f.Args() {
+					m, err := parseCaptureMember(a)
+					if err != nil {
+						return nil, err
+					}
+					req.Members = append(req.Members, m)
+				}
+			}
+			for i, l := range []stringsFlag{expect, exact} {
+				for _, x := range l {
+					n, p, _ := strings.Cut(x, "=")
+					k := slices.IndexFunc(req.Members, func(m CaptureMember) bool { return m.Name == n })
+					if k < 0 {
+						return nil, fmt.Errorf("-expect %q: no such member (lists are given when a series is created)", x)
+					}
+					req.Members[k].Expect, req.Members[k].Exact = p, i == 1
+				}
+			}
+			if !remote {
+				return with(true, func(s *Store) (any, error) { return s.CaptureTake(req, nil) })
+			}
+			r := &CaptureResult{}
+			return r, captureCall(cfg, http.MethodPost, url.Values{}, req, r)
+		case "list":
+			if remote {
+				l := []*CaptureResult{}
+				err := captureCall(cfg, http.MethodGet, url.Values{}, nil, &l)
+				return l, err
+			}
+			return with(false, func(s *Store) (any, error) { return s.Captures() })
+		case "show":
+			if remote {
+				return captureGet(cfg, series, gen, true)
+			}
+			return with(false, func(s *Store) (any, error) { return s.CaptureAt(series, gen, true) })
+		case "verify":
+			return with(false, func(s *Store) (any, error) {
+				c, err := s.CaptureVerify(series, gen)
+				if err == nil && len(c.Missing) > 0 {
+					err = fmt.Errorf("not all of the capture is here: %s", strings.Join(c.Missing, "; "))
+				}
+				return c, err
+			})
+		case "prune":
+			if remote {
+				var r CapturePruned
+				err := captureCall(cfg, http.MethodPost, url.Values{"series": {series}, "prune": {fmt.Sprint(*keep)}}, nil, &r)
+				return r, err
+			}
+			return with(true, func(s *Store) (any, error) { return s.CapturePrune(series, *keep) })
+		case "send":
+			if len(from) != 1 || *to == "" || *dir != "" || remote {
+				usage()
+			}
+			if err := validateWorkers(*workers); err != nil {
+				return nil, err
+			}
+			src, dst := cfg, cfg
+			src.Endpoint, dst.Endpoint = from[0], *to
+			dst.Creds = Credentials{AccessKeyID: cmp.Or(*toAccessKey, cfg.Creds.AccessKeyID), SecretAccessKey: cmp.Or(*toSecretKey, cfg.Creds.SecretAccessKey)}
+			return sendCapture(rootTransferConfig{Source: src, Dest: dst, ID: series, Generation: gen, Workers: *workers, WireMbit: *link})
+		case "archive":
+			codec, ok := archiveCodecs[*compression]
+			if !ok || *out == "" {
+				usage()
+			}
+			var roots []archiveRoot
+			for _, a := range f.Args() {
+				series, gen, err := captureArg(a)
+				if err != nil {
+					return nil, err
+				}
+				var c *CaptureResult
+				if remote {
+					c, err = captureGet(cfg, series, gen, true)
+				} else {
+					_, err = with(false, func(s *Store) (any, error) { c, err = s.CaptureAt(series, gen, true); return nil, err })
+				}
+				if err == nil && len(c.Missing) > 0 {
+					err = fmt.Errorf("not all of capture %s is there: %s", a, strings.Join(c.Missing, "; "))
+				}
+				if err != nil {
+					return nil, err
+				}
+				for i := range c.Members {
+					roots = append(roots, c.Members[i].root())
+				}
+				roots = append(roots, archiveRoot{Kind: "tree", ID: c.Series, Generation: c.Generation})
+			}
+			if !remote {
+				return createArchive(*dir, nil, base, false, roots, nil, *out, codec)
+			}
+			if len(base) > 0 {
+				return nil, errors.New("a running server writes no archives with bases")
+			}
+			q := url.Values{"compression": {*compression}}
+			for _, r := range roots {
+				q.Add(r.Kind, r.ID+map[bool]string{true: fmt.Sprintf("@%d", r.Generation)}[r.Generation > 0])
+			}
+			return fetchArchive(cfg, q, *out)
+		case "restore":
+			if *out == "" {
+				usage()
+			}
+			var parts []CapturePart
+			for _, a := range f.Args()[1:] {
+				m, p, _ := strings.Cut(a, "/")
+				parts = append(parts, CapturePart{m, p})
+			}
+			return with(false, func(s *Store) (any, error) { return s.CaptureRestore(series, gen, *out, parts, *owners) })
+		}
+		usage()
+		return nil, nil
+	}()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "zeros3: capture: %v\n", strings.TrimPrefix(err.Error(), "volume: "))
+		os.Exit(1)
+	}
+	volPrint(res)
+}
+
+// =============================================================================
 // 17. Lifecycle / main
 // =============================================================================
 
@@ -210140,8 +212503,10 @@ func main() {
 		runTransfer(args)
 	case "gocache":
 		runGocache(args)
+	case "capture":
+		runCapture(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, dataset, transfer, gocache, nbd, mount, or checkpoint)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, dataset, transfer, capture, gocache, nbd, mount, or checkpoint)\n", cmd)
 		os.Exit(2)
 	}
 }
