@@ -639,15 +639,18 @@ func TestDF177PinsRetention(t *testing.T) {
 	// By time: a segment goes when nothing in it is as new, so late lines keep theirs. The writer goes on.
 	late := now.segs[1]
 	at := late.Times[len(late.Times)-1][1]
-	if res, err = l.client("p").retain(ctx, &at, -1, false); err != nil || res.Start > late.Base {
-		t.Fatalf("%+v, %v", res, err)
-	}
 	pin, err = l.client("p").pin(ctx, "part", &at)
-	if err != nil || pin.Start < res.Start || pin.Start > late.Base {
+	if err != nil || pin.Start > late.Base {
 		t.Fatalf("%+v, %v", pin, err)
+	}
+	if res, err = l.client("p").retain(ctx, &at, -1, false); err != nil || res.Segments == 0 || res.Start > pin.Start {
+		t.Fatalf("%+v, %v", res, err)
 	}
 	if got, _ := l.read("p", "", StreamQuery{Pin: "part"}); !bytes.Equal(got, data[pin.Start:]) {
 		t.Fatal("a pin from a time")
+	}
+	if res, err = l.client("p").retain(ctx, nil, 0, false); err != nil || res.Start != pin.Start || pin.Start == 0 || res.HeldBy != "part" {
+		t.Fatalf("%+v, %v", res, err)
 	}
 	data = append(data, df177Lines(rnd, 1500)...)
 	l.add("p", data[pin.End:], cfg)
@@ -668,6 +671,58 @@ func TestDF177PinsRetention(t *testing.T) {
 	l.add("p", data[len(data)-(len(data)-int(l.end("p"))):], cfg)
 	left(StreamRetention{Start: res.Start})
 	l.verified("p", 0)
+}
+
+// A record of many lines: what retention leaves of it keeps its time and series. A read that retention overtakes says so.
+func TestDF177LongRecord(t *testing.T) {
+	l := newDF177Lab(t)
+	ctx := context.Background()
+	var b bytes.Buffer
+	b.WriteString("7000 s1 begins\n")
+	for i := range 9000 {
+		fmt.Fprintf(&b, "\tat frame %d\n", i)
+	}
+	data := b.Bytes()
+	l.add("r", data, df177Config())
+	res, err := l.client("r").retain(ctx, nil, 50<<10, false)
+	if err != nil || res.Segments < 2 {
+		t.Fatalf("%+v, %v", res, err)
+	}
+	l.verified("r", 0)
+	more := []byte("8000 s2 next\n\tand its frame\n")
+	l.add("r", more, df177Config())
+	from, to := int64(7000), int64(7001)
+	if got, _ := l.read("r", "", StreamQuery{From: &from, To: &to, Series: []string{"s1"}}); !bytes.Equal(got, data[res.Start:]) {
+		t.Fatalf("%d bytes, want %d", len(got), int64(len(data))-res.Start)
+	}
+	if got, _ := l.read("r", "", StreamQuery{Series: []string{"s2"}}); !bytes.Equal(got, more) {
+		t.Fatalf("%q", got)
+	}
+	if res, err = l.client("r").retain(ctx, nil, 0, false); err != nil {
+		t.Fatal(err)
+	}
+	l.verified("r", 0) // no closed segment is left; the mark is the start's
+	l.add("r", data, df177Config())
+	l.verified("r", 0)
+
+	cat, _ := l.client("r").catalog(ctx)
+	var once sync.Once
+	c := l.client("r")
+	c.cfg.HTTPClient = &http.Client{Transport: &df177Break{http.DefaultTransport, func(r *http.Request) bool {
+		if strings.HasSuffix(r.URL.Path, fmt.Sprintf("/idx/%020d", cat.end)) {
+			once.Do(func() {
+				l.add("r", data, df177Config())
+				if _, err := l.client("r").retain(ctx, nil, 0, false); err != nil {
+					t.Error(err)
+				}
+			})
+		}
+		return false
+	}, false}}
+	from = 1 << 40 // selects nothing in closed segments
+	if err := c.read(ctx, io.Discard, StreamQuery{From: &from}); err == nil || !strings.Contains(err.Error(), "retention") {
+		t.Fatalf("a read lost its end silently: %v", err)
+	}
 }
 
 func (l *df177Lab) end(name string) int64 {
@@ -739,6 +794,14 @@ func TestDF177Damage(t *testing.T) {
 			t.Fatalf("%s was made differently", k)
 		}
 	}
+	// An index that fits its segment and the chain, but was not the one that was closed: a reader that believed it would miss lines.
+	blind, _ := newStreamParser(streamRule{Match: "^(?P<time>\\d)(?P<series>)", TimeFormat: "unix"})
+	x := cat.indexer(blind, cat.segs[1].Base, streamMark{})
+	x.add(l.get(fmt.Sprintf("d/log/%020d", cat.segs[1].Base)))
+	x.finish()
+	put(keys[1], bytes.Join(x.frames, nil))
+	l.check("d", data, 10, 3000)
+	l.verified("d", 1)
 	// The same for the open segment, also where a pin ends in it.
 	open := fmt.Sprintf("idx/%020d", cat.end)
 	kept := l.get("d/" + open)
@@ -782,6 +845,15 @@ func TestDF177Damage(t *testing.T) {
 	}
 	put(key, good)
 	put(keys[1], was[1])
+	key = fmt.Sprintf("log/%020d", cat.end)
+	good = l.get("d/" + key)
+	bad = bytes.Clone(good)
+	bad[len(bad)-2] ^= 1 // where no frame reaches
+	put(key, bad)
+	if err := l.client("d").read(ctx, io.Discard, StreamQuery{Pin: "all"}); !errors.Is(err, errStreamBytes) {
+		t.Fatalf("a changed end of a pin: %v", err)
+	}
+	put(key, good)
 	// A catalog that was written anew passes every check of its own, but not that of a digest kept elsewhere.
 	raw := l.get("d/catalog")
 	now, _ := parseStreamCatalog(raw)

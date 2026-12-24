@@ -183,8 +183,8 @@ import (
 //   207008    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
 //   208021    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
 //   210046    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   212354    CLI dispatch, HTTP server/startup, and main
-//   233062    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   212345    CLI dispatch, HTTP server/startup, and main
+//   233053    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -151108,7 +151108,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "dc305bd4f09120a0974249ca3c30581dd03b6c97387692e8c9b3aaa940e23ee7"
+const rgProducerSource = "c3e20b9805a6ceadafba7a8316e84da7fb236d8a72a2184198cda3a91e20474e"
 
 // END rgProducerSource
 
@@ -211119,9 +211119,6 @@ func (c *streamClient) closeLog(ctx context.Context, cat *streamCatalog, o *stre
 	}
 	row := o.x.row(o.base)
 	return c.commit(ctx, func(now *streamCatalog) (*streamRow, error) {
-		if i := slices.IndexFunc(now.segs, func(s streamSegment) bool { return s.Base == o.base && s.Index == row.Index }); now.ID == cat.ID && i >= 0 {
-			return nil, nil // another process did
-		}
 		if now.ID != cat.ID || now.end != o.base {
 			return nil, fmt.Errorf("%w: segment %d is closed already", errStreamConflict, o.base)
 		}
@@ -211609,44 +211606,38 @@ func (c *streamClient) plan(ctx context.Context, cat *streamCatalog, pin *stream
 		found bool
 		err   error
 	}
-	for from := cat.start; ; {
-		open := make(chan opened, 1)
-		go func() {
-			ps, found, err := c.openPieces(ctx, cat, pin, q)
-			open <- opened{ps, found, err}
-		}()
-		err := streamOrder(ctx, streamAhead, func(yield func(streamSegment) bool) {
-			for _, s := range cat.live() {
-				if s.Base < from || pin != nil && (s.Base < pin.Start || s.Base+s.Size > pin.End) {
-					continue
-				}
-				if q.selects() && !slices.ContainsFunc(s.Times, func(t [2]int64) bool { return q.inTime(t[0], t[1]) }) {
-					continue
-				}
-				if !yield(s) {
-					return
-				}
+	open := make(chan opened, 1)
+	go func() {
+		ps, found, err := c.openPieces(ctx, cat, pin, q)
+		open <- opened{ps, found, err}
+	}()
+	err := streamOrder(ctx, streamAhead, func(yield func(streamSegment) bool) {
+		for _, s := range cat.live() {
+			if pin != nil && (s.Base < pin.Start || s.Base+s.Size > pin.End) {
+				continue
 			}
-		}, func(ctx context.Context, s streamSegment) ([]streamPiece, error) {
-			return c.segmentPieces(ctx, cat, s, q)
-		}, send)
-		if err != nil {
+			if q.selects() && !slices.ContainsFunc(s.Times, func(t [2]int64) bool { return q.inTime(t[0], t[1]) }) {
+				continue
+			}
+			if !yield(s) {
+				return
+			}
+		}
+	}, func(ctx context.Context, s streamSegment) ([]streamPiece, error) {
+		return c.segmentPieces(ctx, cat, s, q)
+	}, send)
+	if err != nil {
+		return err
+	}
+	o := <-open
+	if o.err == nil && !o.found { // there is none yet, or it was closed and dropped since the catalog was read
+		if now, err := c.catalog(ctx); err != nil {
 			return err
-		}
-		o := <-open
-		if o.err != nil || o.found || pin != nil {
-			return cmp.Or(o.err, send(o.ps))
-		}
-		// No open segment: there is none yet, or it was closed since the catalog was read, and may be dropped.
-		now, err := c.catalog(ctx)
-		if err != nil || now.end == cat.end {
-			return err
-		}
-		if now.start > cat.end {
+		} else if now.start > cat.end {
 			return fmt.Errorf("stream: retention dropped segment %d during this read", cat.end)
 		}
-		from, cat = cat.end, now
 	}
+	return cmp.Or(o.err, send(o.ps))
 }
 
 // pieces groups the blocks a query needs into ranged reads.
