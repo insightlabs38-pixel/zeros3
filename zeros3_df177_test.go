@@ -393,6 +393,8 @@ func (b *df177Break) RoundTrip(r *http.Request) (*http.Response, error) {
 func TestDF177Interrupted(t *testing.T) {
 	defer func(d time.Duration) { peerRetryDelay = d }(peerRetryDelay)
 	peerRetryDelay = time.Microsecond
+	defer func(d time.Duration) { appendAfterWait = d }(appendAfterWait)
+	appendAfterWait = 300 * time.Millisecond // appends behind one that was cut
 	l := newDF177Lab(t)
 	data := df177Lines(rand.New(rand.NewSource(3)), 2200)
 	cfg := df177Config()
@@ -868,6 +870,46 @@ func TestDF177Damage(t *testing.T) {
 		if _, err := parseStreamCatalog(b); !errors.Is(err, errStreamCatalog) {
 			t.Fatalf("a bad catalog: %v", err)
 		}
+	}
+}
+
+// An append whose body is as long as the chunk that it ends: the chunk begins in earlier pieces, so it is not the body, and
+// must not get the body's digest. The default batch of `zeros3 append` is as long as the longest chunk; before DF177 such an
+// object could not be read, and a restart cut the segment off there, with everything acknowledged after it.
+func TestDF177ChunkAsLongAsBody(t *testing.T) {
+	for _, first := range []int{1, 100, 70000, cdcMaxChunkSize - 1, cdcMaxChunkSize} {
+		dir := t.TempDir()
+		store, err := OpenStore(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		l := newDF143Lab(t, store)
+		data := append(bytes.Repeat([]byte("b"), first), bytes.Repeat([]byte("a"), 2*cdcMaxChunkSize)...) // no cut but the forced ones
+		for at := 0; at < len(data); {
+			n := cdcMaxChunkSize
+			if at == 0 {
+				n = first
+			}
+			n = min(n, len(data)-at)
+			if code, body, _ := l.appendAt("x", int64(at), data[at:at+n], nil); code != http.StatusOK {
+				t.Fatal(code, body)
+			}
+			at += n
+		}
+		if !bytes.Equal(l.get("x"), data) {
+			t.Fatalf("first %d: the object is not what was appended", first)
+		}
+		l.ts.Close()
+		if err := store.Close(); err != nil {
+			t.Fatal(err)
+		}
+		if store, err = OpenStore(dir); err != nil {
+			t.Fatal(err)
+		}
+		if vr, err := store.Verify(true); err != nil || !vr.OK() {
+			t.Errorf("first %d: %+v, %v", first, vr, err)
+		}
+		store.Close()
 	}
 }
 
