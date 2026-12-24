@@ -97166,7 +97166,13 @@ func runServe(args []string) {
 	snapshotPages := fs.Bool("snapshot-pages", false, "publish snapshots over immutable shared metadata pages (research)")
 	maxIngest := fs.Int("max-concurrent-uploads", 0, "PUT and UploadPart bodies ingested at once; more wait in order up to 30 s, then get 503 SlowDown (0: 4 per CPU, at least 8; -1: unbounded)")
 	reserveFree := fs.Int64("reserve-free-mib", -1, "refuse PUT and UploadPart bodies (507 InsufficientStorage) that could leave less than this much free space for deletes and collection; -1: 1% of the filesystem within 4-256 MiB, 0: off")
+	nbdPath := fs.String("nbd", "", "also serve the volumes to NBD clients (qemu, nbdcopy, nbd-client) on this unix socket, which only its owner can open")
+	nbdWrite := fs.Bool("nbd-write", false, "-nbd: allow clients to write; without it every export is read-only")
 	fs.Parse(args)
+	if *nbdWrite && *nbdPath == "" {
+		fmt.Fprintln(os.Stderr, "zeros3: serve: -nbd-write requires -nbd")
+		os.Exit(2)
+	}
 	switch *bgYield {
 	case "off", "adaptive", "fixed":
 	default:
@@ -97339,6 +97345,16 @@ func runServe(args []string) {
 
 	httpServer := newHardenedHTTPServer(*addr, srv)
 
+	stopNBD := func(context.Context) {}
+	if *nbdPath != "" {
+		if *nbdWrite && srv.readOnly != "" {
+			log.Fatalf("zeros3: serve: %s: -nbd-write needs the store's writer", srv.readOnly)
+		}
+		if stopNBD, err = newNBDServer(nbdStore{store}, *nbdWrite, nil).start(*nbdPath); err != nil {
+			log.Fatalf("zeros3: serve: %v", err)
+		}
+	}
+
 	// P1-B4/B5/B6: graceful shutdown on SIGINT/SIGTERM. sigCh is buffered
 	// so a second signal arriving before it's read is never dropped --
 	// it is what implements B6's "second signal forces immediate exit"
@@ -97393,7 +97409,13 @@ func runServe(args []string) {
 		defer cancel()
 
 		shutdownDone := make(chan error, 1)
-		go func() { shutdownDone <- httpServer.Shutdown(shutdownCtx) }()
+		go func() {
+			nbdDone := make(chan struct{})
+			go func() { stopNBD(shutdownCtx); close(nbdDone) }()
+			err := httpServer.Shutdown(shutdownCtx)
+			<-nbdDone
+			shutdownDone <- err
+		}()
 
 		select {
 		case err := <-shutdownDone:
@@ -183027,7 +183049,8 @@ Sparse volumes with immutable generations, on an offline store (-store DIR) or t
   write -offset N [-expect GEN] VOLUME                 stdin to the volume, as one new generation
   zero|discard -offset N -length N [-expect GEN] VOLUME
   resize -size N [-expect GEN] VOLUME
-  publish VOLUME                                       commit what a server had flushed when it stopped abnormally
+  publish VOLUME                                       commit what a server had flushed when it stopped abnormally;
+                                                       with -endpoint also the present state of a volume in use
   extents [-gen N] VOLUME                              allocated ranges, one JSON object per line
   digest [-gen N] VOLUME                               SHA-256 of the bytes (reads the whole volume)
   fork [-gen N] VOLUME                                 new volume that shares every block
@@ -183742,6 +183765,7 @@ type VolumeLogInfo struct {
 	Records  int    `json:"records"`
 	Bytes    int64  `json:"bytes"` // of the records
 	Sequence uint64 `json:"sequence"`
+	size     int64  // the volume's after the last record; 0: no record
 }
 
 // volLogScan reads the log over generation base and calls fn for each record. A missing log is not an error: head
@@ -183790,7 +183814,7 @@ func (s *Store) volLogScan(vol string, base uint64, prev [32]byte, geo volGeo, f
 			}
 		}
 		n = k
-		info.Records, info.Bytes, info.Sequence, h.session = info.Records+1, info.Bytes+int64(k), r.seq, r.session
+		info.Records, info.Bytes, info.Sequence, info.size, h.session = info.Records+1, info.Bytes+int64(k), r.seq, r.size, r.session
 	}
 	return &h, info, nil
 }
@@ -184846,6 +184870,7 @@ func (r volReadDevice) Extents(off, n int64, max int) ([]VolumeExtent, int64, er
 //	POST   /_zeros3/v1/volume/zero|discard?handle=&offset=&length=[&flush=1]
 //	POST   /_zeros3/v1/volume/resize?handle=&size=[&flush=1]
 //	POST   /_zeros3/v1/volume/flush|publish|close?handle=
+//	POST   /_zeros3/v1/volume/publish?volume=     the state of its writer, whoever that is
 //	POST   /_zeros3/v1/volume/fork                {"volume", "generation"}
 //	POST   /_zeros3/v1/volume/retain              {"volume", "keep"}
 //	POST   /_zeros3/v1/volume/export-object       {"volume", "generation", "bucket", "key"}
@@ -185062,6 +185087,18 @@ func (t *volHandleTable) use(id string) (h *volHandle, release func(), err error
 	}, nil
 }
 
+// writerOf returns the handle of the volume's writer, or "".
+func (t *volHandleTable) writerOf(vol string) string {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	for id, h := range t.m {
+		if h.req.Mode == "write" && h.req.Volume == vol {
+			return id
+		}
+	}
+	return ""
+}
+
 // expire closes a handle that no request has used for its time to live. A session publishes its state: its client
 // may be gone, and the edits it was told of are worth keeping.
 func (t *volHandleTable) expire(h *volHandle) {
@@ -185119,34 +185156,37 @@ func (t *volHandleTable) closeAll() {
 	wg.Wait()
 }
 
+// volErrorCodes are the API's errors; the first that matches counts.
+var volErrorCodes = []struct {
+	err    error
+	status int
+	code   string
+}{
+	{errVolumeNoHandle, http.StatusNotFound, "NoSuchHandle"},
+	{errVolumeClosed, http.StatusNotFound, "NoSuchHandle"},
+	{errNoSuchVolume, http.StatusNotFound, "NoSuchVolume"},
+	{errNoSuchFileTree, http.StatusNotFound, "NoSuchTree"},
+	{fs.ErrNotExist, http.StatusNotFound, "NoSuchPath"},
+	{syscall.ENOTDIR, http.StatusBadRequest, "NotADirectory"},
+	{errVolumeMode, http.StatusConflict, "ReadOnlyHandle"},
+	{errVolumeReadOnly, http.StatusConflict, "ReadOnlyHandle"},
+	{errVolumeBusy, http.StatusConflict, "VolumeBusy"},
+	{errVolumeConflict, http.StatusConflict, "VolumeConflict"},
+	{errVolumeRange, http.StatusRequestedRangeNotSatisfiable, "InvalidRange"},
+	{errVolumeHandles, http.StatusServiceUnavailable, "TooManyHandles"},
+	{errSlowDown, http.StatusServiceUnavailable, "SlowDown"},
+	{errStoreClosed, http.StatusServiceUnavailable, "ServiceUnavailable"},
+	{errSpaceFloor, http.StatusInsufficientStorage, "InsufficientStorage"},
+	{syscall.ENOSPC, http.StatusInsufficientStorage, "InsufficientStorage"},
+	{errVolumeFailed, http.StatusInternalServerError, "SessionFailed"},
+	{errVolumeLog, http.StatusInternalServerError, "VolumeLogDamaged"},
+	{errVolumeArgument, http.StatusBadRequest, "InvalidArgument"},
+	{errNoSuchBucket, http.StatusNotFound, "NoSuchBucket"},
+}
+
 func writeVolumeError(w http.ResponseWriter, err error) {
 	status, code := http.StatusInternalServerError, "InternalError"
-	for _, c := range []struct {
-		err    error
-		status int
-		code   string
-	}{
-		{errVolumeNoHandle, http.StatusNotFound, "NoSuchHandle"},
-		{errVolumeClosed, http.StatusNotFound, "NoSuchHandle"},
-		{errNoSuchVolume, http.StatusNotFound, "NoSuchVolume"},
-		{errNoSuchFileTree, http.StatusNotFound, "NoSuchTree"},
-		{fs.ErrNotExist, http.StatusNotFound, "NoSuchPath"},
-		{syscall.ENOTDIR, http.StatusBadRequest, "NotADirectory"},
-		{errVolumeMode, http.StatusConflict, "ReadOnlyHandle"},
-		{errVolumeReadOnly, http.StatusConflict, "ReadOnlyHandle"},
-		{errVolumeBusy, http.StatusConflict, "VolumeBusy"},
-		{errVolumeConflict, http.StatusConflict, "VolumeConflict"},
-		{errVolumeRange, http.StatusRequestedRangeNotSatisfiable, "InvalidRange"},
-		{errVolumeHandles, http.StatusServiceUnavailable, "TooManyHandles"},
-		{errSlowDown, http.StatusServiceUnavailable, "SlowDown"},
-		{errStoreClosed, http.StatusServiceUnavailable, "ServiceUnavailable"},
-		{errSpaceFloor, http.StatusInsufficientStorage, "InsufficientStorage"},
-		{syscall.ENOSPC, http.StatusInsufficientStorage, "InsufficientStorage"},
-		{errVolumeFailed, http.StatusInternalServerError, "SessionFailed"},
-		{errVolumeLog, http.StatusInternalServerError, "VolumeLogDamaged"},
-		{errVolumeArgument, http.StatusBadRequest, "InvalidArgument"},
-		{errNoSuchBucket, http.StatusNotFound, "NoSuchBucket"},
-	} {
+	for _, c := range volErrorCodes {
 		if errors.Is(err, c.err) {
 			status, code = c.status, c.code
 			break
@@ -185459,8 +185499,15 @@ func (srv *Server) volumeOp(w http.ResponseWriter, r *http.Request, op, rawQuery
 			seq, err := d.flush()
 			return map[string]uint64{"durable_sequence": seq}, err
 		})
-	case "POST publish":
-		return writer(query("handle"), func(d *VolumeSession) (any, error) { return commit(d.Publish()) })
+	case "POST publish": // volume=: whoever writes it, so that a disk in use can be snapshotted
+		q := query("handle", "volume")
+		if q.err == nil && q.q.Has("volume") {
+			if q.q.Has("handle") {
+				return nil, fmt.Errorf("%w: name a handle or a volume, not both", errVolumeArgument)
+			}
+			q.q.Set("handle", t.writerOf(q.q.Get("volume")))
+		}
+		return writer(q, func(d *VolumeSession) (any, error) { return commit(d.Publish()) })
 	case "POST close":
 		q := query("handle")
 		if q.err != nil {
@@ -185552,17 +185599,40 @@ func (c volClient) do(method, op string, q url.Values, body []byte, out any) ([]
 	if err != nil {
 		return nil, nil, err
 	}
-	if resp.StatusCode != http.StatusOK {
-		var e syncErrorBody
-		if json.Unmarshal(data, &e) != nil || e.Code == "" {
-			return nil, nil, fmt.Errorf("%s: %s", op, resp.Status)
-		}
-		return nil, nil, fmt.Errorf("%s: %s", e.Code, strings.TrimPrefix(e.Message, "volume: "))
+	if err := volReplyError(op, resp, data); err != nil {
+		return nil, nil, err
 	}
 	if out != nil {
 		err = json.Unmarshal(data, out)
 	}
 	return data, resp.Header, err
+}
+
+// volAPIError is an error answer; errors.Is finds the engine's errors with its code.
+type volAPIError struct{ code, message string }
+
+func (e *volAPIError) Error() string {
+	return e.code + ": " + strings.TrimPrefix(e.message, "volume: ")
+}
+
+func (e *volAPIError) Is(target error) bool {
+	for _, c := range volErrorCodes {
+		if c.code == e.code && c.err == target {
+			return true
+		}
+	}
+	return false
+}
+
+func volReplyError(op string, resp *http.Response, data []byte) error {
+	if resp.StatusCode == http.StatusOK {
+		return nil
+	}
+	var e syncErrorBody
+	if json.Unmarshal(data, &e) != nil || e.Code == "" {
+		return fmt.Errorf("%s: %s", op, resp.Status)
+	}
+	return &volAPIError{e.Code, e.Message}
 }
 
 func (c volClient) post(op string, req, out any) error {
@@ -185641,7 +185711,12 @@ func (c volClient) command(cmd, arg string, a volArgs) error {
 		_, _, err := c.do(http.MethodDelete, "delete", q, nil, nil)
 		return err
 	case "publish":
-		return edit(func(string) error { return nil })
+		err := edit(func(string) error { return nil })
+		if errors.Is(err, errVolumeBusy) && a.expect == 0 {
+			_, _, err = c.do(http.MethodPost, "publish", volValues("volume", arg), nil, &out)
+			return show(err)
+		}
+		return err
 	case "zero", "discard":
 		return edit(func(h string) error {
 			_, _, err := c.do(http.MethodPost, cmd, volValues("handle", h, "offset", a.off, "length", a.length), nil, nil)
@@ -185749,6 +185824,1394 @@ func (c volClient) command(cmd, arg string, a volArgs) error {
 		return nil
 	}
 	return fmt.Errorf("%s works on an offline store only (-store)", cmd)
+}
+
+// =============================================================================
+// 16z3. Volumes for block clients: the NBD protocol over a unix socket (DF160)
+//
+// An adapter between VolumeDevice (section 16z2) and the Network Block Device
+// protocol (https://github.com/NetworkBlockDevice/nbd/blob/master/doc/proto.md),
+// so that qemu, libnbd's tools, fio or a kernel client use a volume as a disk. The
+// engine knows nothing of it. It runs inside a server (`serve -nbd PATH`) or as a
+// process of its own over the signed native API (`zeros3 nbd -endpoint URL`).
+//
+// Exports. VOLUME is the volume itself where writing was allowed, otherwise the same
+// as VOLUME@head: the newest generation when the client attaches, read-only.
+// VOLUME@N is generation N, read-only. An empty name is the one volume that
+// `zeros3 nbd` was given. Unflushed or unpublished edits of a writer show under
+// VOLUME only.
+//
+// Ownership. Connections to one writable volume share one session, the volume's only
+// writer; everybody else, native clients too, is told that it is busy. The session
+// ends with the last connection, however that ended, and publishes a generation if
+// anything was edited. A client that disconnects in order sees end of file after that.
+//
+// What is promised. A reply to a write means visible to every connection, as always
+// with a volatile cache. FLUSH covers every write that was answered before it, from
+// any connection, and FUA the write itself; both survive a crash. That is what
+// CAN_MULTI_CONN asks for. VOLUME@head is not shared between connections, each has
+// its own generation, so it does not claim that flag. A session that failed answers
+// everything with an error until all its clients have left: a new client could not
+// know that acknowledged edits are gone.
+//
+// TRIM frees the whole blocks of its range and leaves partial ones alone.
+// WRITE_ZEROES makes holes, or with NO_HOLE explicit zeros. "Allocated" is a statement
+// about the map: a store that never overwrites needs new space for every write, so
+// ENOSPC is possible anywhere. BLOCK_STATUS answers base:allocation from the map.
+// Not offered: TLS, CACHE, RESIZE, extended headers.
+//
+// Access. NBD has no authentication, so there is no TCP listener: the socket belongs
+// to its owner (mode 0600), and ssh can forward it.
+//
+// Bounds. Payloads are handled in pieces of at most 1 MiB, whatever the request's
+// length, and a connection stops reading requests while 8 MiB of them are in work.
+// =============================================================================
+
+const (
+	nbdOptMagic   = 0x49484156454F5054 // "IHAVEOPT"
+	nbdRepMagic   = 0x3e889045565a9
+	nbdReqMagic   = 0x25609513
+	nbdReplyMagic = 0x67446698
+	nbdChunkMagic = 0x668e33ef
+
+	nbdOptExportName = 1
+	nbdOptAbort      = 2
+	nbdOptList       = 3
+	nbdOptInfo       = 6
+	nbdOptGo         = 7
+	nbdOptStructured = 8
+	nbdOptListMeta   = 9
+	nbdOptSetMeta    = 10
+
+	nbdRepAck      = 1
+	nbdRepServer   = 2
+	nbdRepInfo     = 3
+	nbdRepMeta     = 4
+	nbdErrUnsup    = 1<<31 + 1
+	nbdErrPolicy   = 1<<31 + 2
+	nbdErrInvalid  = 1<<31 + 3
+	nbdErrUnknown  = 1<<31 + 6
+	nbdErrShutdown = 1<<31 + 7
+	nbdErrTooBig   = 1<<31 + 9
+
+	nbdInfoExport      = 0
+	nbdInfoName        = 1
+	nbdInfoDescription = 2
+	nbdInfoBlockSize   = 3
+
+	nbdHasFlags   = 1 << 0
+	nbdReadOnly   = 1 << 1
+	nbdSendFlush  = 1 << 2
+	nbdSendFUA    = 1 << 3
+	nbdSendTrim   = 1 << 5
+	nbdSendZeroes = 1 << 6
+	nbdSendDF     = 1 << 7
+	nbdMultiConn  = 1 << 8
+	nbdFastZero   = 1 << 11
+
+	nbdCmdRead   = 0
+	nbdCmdWrite  = 1
+	nbdCmdDisc   = 2
+	nbdCmdFlush  = 3
+	nbdCmdTrim   = 4
+	nbdCmdZeroes = 6
+	nbdCmdStatus = 7
+
+	nbdFlagFUA    = 1 << 0
+	nbdFlagNoHole = 1 << 1
+	nbdFlagDF     = 1 << 2
+	nbdFlagReqOne = 1 << 3
+	nbdFlagFast   = 1 << 4
+
+	nbdChunkNone   = 0
+	nbdChunkData   = 1
+	nbdChunkHole   = 2
+	nbdChunkStatus = 5
+	nbdChunkError  = 1<<15 + 1
+
+	nbdStateHole = 1
+	nbdStateZero = 2
+
+	nbdAllocation = "base:allocation"
+	nbdMetaID     = 1
+	nbdMaxPayload = 32 << 20 // what a client may ask for without negotiating it
+	nbdMaxOption  = 64 << 10
+	nbdMaxName    = 4096
+	nbdPiece      = 1 << 20
+)
+
+// Bounds; variables for tests.
+var (
+	nbdMaxConns  = 64
+	nbdConnBytes = int64(8 << 20) // request payloads in work per connection
+	nbdOptWait   = time.Minute    // for each step of the handshake
+	nbdCallWait  = time.Minute    // for one request to a remote server
+)
+
+var (
+	errNBDProtocol = errors.New("nbd: the client broke the protocol")
+	errNBDExport   = errors.New("nbd: no such export")
+	errNBDDown     = errors.New("nbd: the server is shutting down")
+)
+
+// nbdBackend is where the volumes are: a store in this process, or a server's native API.
+type nbdBackend interface {
+	volumes() ([]VolumeDeviceInfo, error)
+	// info describes a generation (0: the head), or the state a writer would find, without opening either.
+	info(vol string, gen uint64, write bool) (VolumeDeviceInfo, error)
+	open(vol string, gen uint64, write bool) (VolumeDevice, error)
+}
+
+// nbdServer serves the volumes of a backend.
+type nbdServer struct {
+	back  nbdBackend
+	write bool
+	only  []string // when not empty, the volumes that exist for clients
+
+	mu      sync.Mutex
+	exports map[string]*nbdExport // those that connections share
+	conns   map[*nbdConn]struct{}
+	down    bool
+	wg      sync.WaitGroup
+}
+
+func newNBDServer(back nbdBackend, write bool, only []string) *nbdServer {
+	return &nbdServer{back: back, write: write, only: only, exports: map[string]*nbdExport{}, conns: map[*nbdConn]struct{}{}}
+}
+
+// nbdTarget is what an export name means.
+type nbdTarget struct {
+	vol   string
+	gen   uint64
+	write bool
+}
+
+func (t nbdTarget) name() string {
+	switch {
+	case t.write:
+		return t.vol
+	case t.gen == 0:
+		return t.vol + "@head"
+	}
+	return fmt.Sprintf("%s@%d", t.vol, t.gen)
+}
+
+func (n *nbdServer) target(name string) (t nbdTarget, err error) {
+	vol, at, pinned := strings.Cut(name, "@")
+	if name == "" && len(n.only) == 1 {
+		vol = n.only[0]
+	}
+	t = nbdTarget{vol: vol, write: n.write && !pinned}
+	if pinned && at != "head" {
+		if t.gen, err = strconv.ParseUint(at, 10, 64); err != nil || t.gen == 0 {
+			return t, fmt.Errorf("%w: %q (VOLUME, VOLUME@head or VOLUME@GENERATION)", errNBDExport, name)
+		}
+	}
+	if vol == "" || len(n.only) > 0 && !slices.Contains(n.only, vol) {
+		return t, fmt.Errorf("%w: %q", errNBDExport, name)
+	}
+	return t, nil
+}
+
+// nbdExport is an open device and the connections that use it.
+type nbdExport struct {
+	nbdTarget        // gen: the one that is open
+	key       string // in the server's table; "" for one that is not shared
+	dev       VolumeDevice
+	size      int64
+	block     int64
+	failed    atomic.Bool
+
+	refs    int           // under the server's mu
+	closing bool          // likewise
+	ready   chan struct{} // closed when the open finished; err is its error
+	gone    chan struct{} // closed when the device is
+	err     error
+}
+
+// attach returns the export for one more connection.
+func (n *nbdServer) attach(t nbdTarget) (*nbdExport, error) {
+	key := t.name()
+	if !t.write && t.gen == 0 { // the head moves: each connection has its own
+		key = ""
+	}
+	for {
+		n.mu.Lock()
+		if n.down {
+			n.mu.Unlock()
+			return nil, errNBDDown
+		}
+		x := n.exports[key]
+		if x != nil && x.closing {
+			n.mu.Unlock()
+			<-x.gone
+			continue
+		}
+		if x != nil {
+			x.refs++
+			n.mu.Unlock()
+			if <-x.ready; x.err != nil {
+				return nil, x.err
+			}
+			if x.failed.Load() {
+				n.detach(x)
+				return nil, fmt.Errorf("%w; its clients must disconnect first", errVolumeFailed)
+			}
+			return x, nil
+		}
+		x = &nbdExport{nbdTarget: t, key: key, refs: 1, ready: make(chan struct{}), gone: make(chan struct{})}
+		if key != "" {
+			n.exports[key] = x
+		}
+		n.mu.Unlock()
+		if x.dev, x.err = n.back.open(t.vol, t.gen, t.write); x.err == nil {
+			in := x.dev.Info()
+			x.size, x.block, x.gen = in.Size, in.Block, in.Generation
+		} else {
+			n.mu.Lock()
+			delete(n.exports, key)
+			n.mu.Unlock()
+		}
+		close(x.ready)
+		if x.err != nil {
+			return nil, x.err
+		}
+		return x, nil
+	}
+}
+
+func (n *nbdServer) detach(x *nbdExport) {
+	n.mu.Lock()
+	if x.refs--; x.refs > 0 {
+		n.mu.Unlock()
+		return
+	}
+	x.closing = true
+	n.mu.Unlock()
+	if err := x.dev.Close(); err != nil {
+		log.Printf("zeros3: nbd: closing volume %s: %v (flushed edits are kept)", x.vol, err)
+	}
+	n.mu.Lock()
+	delete(n.exports, x.key)
+	n.mu.Unlock()
+	close(x.gone)
+}
+
+// serve accepts clients until shutdown.
+func (n *nbdServer) serve(l net.Listener) error {
+	for {
+		nc, err := l.Accept()
+		if err != nil {
+			n.mu.Lock()
+			defer n.mu.Unlock()
+			if n.down {
+				return nil
+			}
+			return err
+		}
+		c := &nbdConn{srv: n, c: nc, r: bufio.NewReaderSize(nc, 64<<10), w: bufio.NewWriterSize(nc, 64<<10), left: nbdConnBytes}
+		c.room = sync.NewCond(&c.mu)
+		n.mu.Lock()
+		if n.down || len(n.conns) >= nbdMaxConns {
+			n.mu.Unlock()
+			nc.Close()
+			continue
+		}
+		n.conns[c] = struct{}{}
+		n.wg.Add(1)
+		n.mu.Unlock()
+		go func() {
+			defer n.wg.Done()
+			c.run()
+			n.mu.Lock()
+			delete(n.conns, c)
+			n.mu.Unlock()
+		}()
+	}
+}
+
+// shutdown refuses new clients and requests, answers those that were read, and releases every volume, so that
+// writers publish. When ctx ends first, clients that do not take their answers are cut off.
+func (n *nbdServer) shutdown(ctx context.Context) {
+	n.mu.Lock()
+	n.down = true
+	for c := range n.conns {
+		c.c.SetReadDeadline(time.Unix(1, 0))
+	}
+	n.mu.Unlock()
+	done := make(chan struct{})
+	go func() { n.wg.Wait(); close(done) }()
+	select {
+	case <-done:
+		return
+	case <-ctx.Done():
+	}
+	n.mu.Lock()
+	for c := range n.conns {
+		c.c.Close()
+	}
+	n.mu.Unlock()
+	<-done
+}
+
+// ---- one connection ----------------------------------------------------------------
+
+type nbdConn struct {
+	srv *nbdServer
+	c   net.Conn
+	r   *bufio.Reader
+	x   *nbdExport
+
+	structured bool
+	noZeroes   bool
+	meta       string // the export name whose allocation the client may ask for
+	metaSet    bool
+
+	ops  sync.WaitGroup // requests in work
+	mu   sync.Mutex
+	room *sync.Cond
+	left int64 // of nbdConnBytes
+
+	wmu     sync.Mutex // below: replies
+	w       *bufio.Writer
+	waiting atomic.Int32 // replies that wait for wmu; the last one flushes for all
+	werr    error
+}
+
+func (c *nbdConn) run() {
+	defer c.c.Close()
+	err := c.negotiate()
+	if err == nil && c.x != nil {
+		c.wait(0)
+		err = c.transmit()
+	}
+	c.ops.Wait()
+	if c.x != nil {
+		c.srv.detach(c.x) // before the socket closes: at end of file the volume is free and published
+	}
+	if errors.Is(err, errNBDProtocol) {
+		log.Printf("zeros3: %v", err)
+	}
+}
+
+// wait limits how long the next read may take (0: not at all), unless the server is going down.
+func (c *nbdConn) wait(d time.Duration) {
+	c.srv.mu.Lock()
+	defer c.srv.mu.Unlock()
+	if !c.srv.down {
+		var t time.Time
+		if d > 0 {
+			t = time.Now().Add(d)
+		}
+		c.c.SetReadDeadline(t)
+	}
+}
+
+// send writes one message. A reply that finds others waiting leaves the flush to them.
+func (c *nbdConn) send(parts ...[]byte) {
+	c.waiting.Add(1)
+	c.wmu.Lock()
+	defer c.wmu.Unlock()
+	c.waiting.Add(-1)
+	for _, p := range parts {
+		c.put(p)
+	}
+	c.flush()
+}
+
+// put and flush are under wmu. A client that cannot be answered is cut off, which ends the reader too.
+func (c *nbdConn) put(p []byte) {
+	if c.werr == nil {
+		if _, c.werr = c.w.Write(p); c.werr != nil {
+			c.c.Close()
+		}
+	}
+}
+
+func (c *nbdConn) flush() {
+	if c.werr == nil && c.waiting.Load() == 0 {
+		if c.werr = c.w.Flush(); c.werr != nil {
+			c.c.Close()
+		}
+	}
+}
+
+// ---- handshake ---------------------------------------------------------------------
+
+func (c *nbdConn) option(opt, typ uint32, data ...[]byte) {
+	b := binary.BigEndian.AppendUint64(nil, nbdRepMagic)
+	b = binary.BigEndian.AppendUint32(b, opt)
+	b = binary.BigEndian.AppendUint32(b, typ)
+	d := slices.Concat(data...)
+	c.send(append(binary.BigEndian.AppendUint32(b, uint32(len(d))), d...))
+}
+
+func nbdOptionError(err error) uint32 {
+	switch {
+	case errors.Is(err, errNBDExport), errors.Is(err, errNoSuchVolume):
+		return nbdErrUnknown
+	case errors.Is(err, errNBDDown), errors.Is(err, errStoreClosed):
+		return nbdErrShutdown
+	}
+	return nbdErrPolicy // busy, too many open, failed, damaged: the message says which
+}
+
+func (c *nbdConn) refuse(opt uint32, err error) {
+	msg := err.Error()
+	c.option(opt, nbdOptionError(err), []byte(msg[:min(len(msg), nbdMaxName)]))
+}
+
+// flags describes the export that the client named, not the one that is open: the head's number does not pin it.
+func (c *nbdConn) flags(t nbdTarget) uint16 {
+	f := uint16(nbdHasFlags | nbdSendFlush | nbdSendFUA)
+	if t.write {
+		f |= nbdSendTrim | nbdSendZeroes | nbdFastZero | nbdMultiConn
+	} else {
+		f |= nbdReadOnly
+		if t.gen > 0 {
+			f |= nbdMultiConn
+		}
+	}
+	if c.structured {
+		f |= nbdSendDF
+	}
+	return f
+}
+
+// nbdString cuts a length-prefixed string from b.
+func nbdString(b []byte) (s string, rest []byte, ok bool) {
+	if len(b) < 4 {
+		return "", nil, false
+	}
+	n := uint64(binary.BigEndian.Uint32(b))
+	if b = b[4:]; n > nbdMaxName || n > uint64(len(b)) {
+		return "", nil, false
+	}
+	return string(b[:n]), b[n:], true
+}
+
+// negotiate returns with c.x set when the client entered transmission; without it the client left.
+func (c *nbdConn) negotiate() error {
+	c.wait(nbdOptWait)
+	c.send([]byte("NBDMAGIC"), binary.BigEndian.AppendUint64(nil, nbdOptMagic), []byte{0, 3}) // fixed newstyle, no zeroes
+	var h [16]byte
+	if _, err := io.ReadFull(c.r, h[:4]); err != nil {
+		return err
+	}
+	cf := binary.BigEndian.Uint32(h[:])
+	if cf&^3 != 0 {
+		return fmt.Errorf("%w: client flags %#x", errNBDProtocol, cf)
+	}
+	c.noZeroes = cf&2 != 0
+	for {
+		c.wait(nbdOptWait)
+		if _, err := io.ReadFull(c.r, h[:]); err != nil {
+			return err
+		}
+		opt, n := binary.BigEndian.Uint32(h[8:]), binary.BigEndian.Uint32(h[12:])
+		if binary.BigEndian.Uint64(h[:]) != nbdOptMagic {
+			return fmt.Errorf("%w: option magic", errNBDProtocol)
+		}
+		if n > nbdMaxOption {
+			if opt == nbdOptExportName || n > nbdMaxPayload {
+				return fmt.Errorf("%w: option %d with %d bytes", errNBDProtocol, opt, n)
+			}
+			if _, err := io.CopyN(io.Discard, c.r, int64(n)); err != nil {
+				return err
+			}
+			c.option(opt, nbdErrTooBig)
+			continue
+		}
+		data := make([]byte, n)
+		if _, err := io.ReadFull(c.r, data); err != nil {
+			return err
+		}
+		switch opt {
+		case nbdOptExportName: // cannot be answered with an error
+			t, err := c.srv.target(string(data)) // t stays as named
+			if err == nil {
+				c.x, err = c.srv.attach(t)
+			}
+			if err != nil {
+				log.Printf("zeros3: nbd: export %q refused: %v", string(data[:min(n, nbdMaxName)]), err)
+				return nil
+			}
+			c.metaSet = c.metaSet && c.meta == string(data)
+			b := binary.BigEndian.AppendUint16(binary.BigEndian.AppendUint64(nil, uint64(c.x.size)), c.flags(t))
+			if !c.noZeroes {
+				b = append(b, make([]byte, 124)...)
+			}
+			c.send(b)
+			return nil
+		case nbdOptAbort:
+			c.option(opt, nbdRepAck)
+			return nil
+		case nbdOptList:
+			c.list(opt, n)
+		case nbdOptStructured:
+			if n != 0 {
+				c.option(opt, nbdErrInvalid)
+				continue
+			}
+			c.structured = true
+			c.option(opt, nbdRepAck)
+		case nbdOptInfo, nbdOptGo:
+			if c.infoOrGo(opt, data); c.x != nil {
+				return nil
+			}
+		case nbdOptListMeta, nbdOptSetMeta:
+			c.metaContext(opt, data)
+		default: // STARTTLS, extended headers and what is not known yet
+			c.option(opt, nbdErrUnsup)
+		}
+	}
+}
+
+func (c *nbdConn) list(opt, n uint32) {
+	if n != 0 {
+		c.option(opt, nbdErrInvalid)
+		return
+	}
+	vols, err := c.srv.back.volumes()
+	if err != nil {
+		c.refuse(opt, err)
+		return
+	}
+	for _, v := range vols {
+		if len(c.srv.only) == 0 || slices.Contains(c.srv.only, v.Volume) {
+			c.option(opt, nbdRepServer, binary.BigEndian.AppendUint32(nil, uint32(len(v.Volume))), []byte(v.Volume))
+		}
+	}
+	c.option(opt, nbdRepAck)
+}
+
+func (c *nbdConn) infoOrGo(opt uint32, data []byte) {
+	name, rest, ok := nbdString(data)
+	if !ok || len(rest) < 2 || len(rest) != 2+2*int(binary.BigEndian.Uint16(rest)) {
+		c.option(opt, nbdErrInvalid)
+		return
+	}
+	want := map[uint16]bool{}
+	for rest = rest[2:]; len(rest) > 0; rest = rest[2:] {
+		want[binary.BigEndian.Uint16(rest)] = true
+	}
+	t, err := c.srv.target(name)
+	flags := c.flags(t)
+	var in VolumeDeviceInfo
+	var x *nbdExport
+	switch {
+	case err != nil:
+	case opt == nbdOptGo:
+		if x, err = c.srv.attach(t); err == nil {
+			in, t = VolumeDeviceInfo{Generation: x.gen, Size: x.size, Block: x.block}, x.nbdTarget
+		}
+	default:
+		if in, err = c.srv.back.info(t.vol, t.gen, t.write); !t.write {
+			t.gen = in.Generation
+		}
+	}
+	if err != nil {
+		c.refuse(opt, err)
+		return
+	}
+	be := binary.BigEndian
+	c.option(opt, nbdRepInfo, []byte{0, nbdInfoExport}, be.AppendUint64(nil, uint64(in.Size)), be.AppendUint16(nil, flags))
+	if want[nbdInfoName] {
+		c.option(opt, nbdRepInfo, []byte{0, nbdInfoName}, []byte(t.name()))
+	}
+	if want[nbdInfoDescription] {
+		d := fmt.Sprintf("ZeroS3 volume, generation %d", in.Generation)
+		if t.write {
+			d = "ZeroS3 volume, writable"
+		}
+		c.option(opt, nbdRepInfo, []byte{0, nbdInfoDescription}, []byte(d))
+	}
+	if want[nbdInfoBlockSize] {
+		b := be.AppendUint32([]byte{0, nbdInfoBlockSize}, 1)
+		c.option(opt, nbdRepInfo, be.AppendUint32(be.AppendUint32(b, uint32(in.Block)), nbdMaxPayload))
+	}
+	c.metaSet = c.metaSet && (opt != nbdOptGo || c.meta == name)
+	c.x = x
+	c.option(opt, nbdRepAck)
+}
+
+func (c *nbdConn) metaContext(opt uint32, data []byte) {
+	if opt == nbdOptSetMeta {
+		c.metaSet = false
+	}
+	name, rest, ok := nbdString(data)
+	if !ok || len(rest) < 4 || !c.structured {
+		c.option(opt, nbdErrInvalid)
+		return
+	}
+	n := binary.BigEndian.Uint32(rest)
+	rest = rest[4:]
+	hit := n == 0 && opt == nbdOptListMeta
+	for ; n > 0; n-- {
+		var q string
+		if q, rest, ok = nbdString(rest); !ok {
+			c.option(opt, nbdErrInvalid)
+			return
+		}
+		hit = hit || q == nbdAllocation || q == "base:" && opt == nbdOptListMeta
+	}
+	if len(rest) > 0 {
+		c.option(opt, nbdErrInvalid)
+		return
+	}
+	t, err := c.srv.target(name)
+	if err == nil {
+		_, err = c.srv.back.info(t.vol, t.gen, t.write)
+	}
+	if err != nil {
+		c.refuse(opt, err)
+		return
+	}
+	if hit {
+		id := uint32(0)
+		if opt == nbdOptSetMeta {
+			id, c.meta, c.metaSet = nbdMetaID, name, true
+		}
+		c.option(opt, nbdRepMeta, binary.BigEndian.AppendUint32(nil, id), []byte(nbdAllocation))
+	}
+	c.option(opt, nbdRepAck)
+}
+
+// ---- transmission ------------------------------------------------------------------
+
+type nbdOp struct {
+	cookie   uint64
+	off      int64
+	n        int64
+	typ, flg uint16
+
+	left atomic.Int32 // pieces
+	mu   sync.Mutex
+	err  error // the first
+}
+
+func (o *nbdOp) fail(err error) {
+	if err != nil {
+		o.mu.Lock()
+		o.err = cmp.Or(o.err, err)
+		o.mu.Unlock()
+	}
+}
+
+func (o *nbdOp) failed() error {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	return o.err
+}
+
+func nbdErrno(err error) uint32 {
+	var no nbdError
+	switch {
+	case errors.As(err, &no):
+		return uint32(no)
+	case errors.Is(err, errVolumeFailed):
+		return 5
+	case errors.Is(err, errVolumeReadOnly), errors.Is(err, errVolumeMode):
+		return 1
+	case errors.Is(err, errVolumeRange):
+		return 22
+	case errors.Is(err, syscall.ENOSPC), errors.Is(err, syscall.EDQUOT):
+		return 28
+	case errors.Is(err, errVolumeClosed), errors.Is(err, errVolumeNoHandle), errors.Is(err, errStoreClosed):
+		return 108
+	}
+	return 5
+}
+
+// nbdError is one of the protocol's error values.
+type nbdError uint32
+
+const (
+	nbdEPERM     = nbdError(1)
+	nbdEINVAL    = nbdError(22)
+	nbdENOSPC    = nbdError(28)
+	nbdEOVERFLOW = nbdError(75)
+)
+
+func (e nbdError) Error() string { return "nbd: " + syscall.Errno(e).Error() }
+
+// check returns what the protocol says about a request that the volume must not see.
+func (c *nbdConn) check(o *nbdOp, off uint64) error {
+	allowed := uint16(nbdFlagFUA)
+	edit := false
+	beyond := nbdEINVAL
+	switch o.typ {
+	case nbdCmdRead:
+		if c.structured {
+			allowed |= nbdFlagDF
+		}
+	case nbdCmdWrite:
+		edit, beyond = true, nbdENOSPC
+	case nbdCmdTrim:
+		edit = true
+	case nbdCmdZeroes:
+		edit, beyond, allowed = true, nbdENOSPC, allowed|nbdFlagNoHole|nbdFlagFast
+	case nbdCmdStatus:
+		allowed |= nbdFlagReqOne
+		if !c.metaSet || o.n == 0 {
+			return nbdEINVAL
+		}
+	case nbdCmdFlush:
+		if off != 0 || o.n != 0 {
+			return nbdEINVAL
+		}
+	default:
+		return nbdEINVAL
+	}
+	switch {
+	case edit && !c.x.write:
+		return nbdEPERM
+	case o.flg&^allowed != 0:
+		return nbdEINVAL
+	case off > uint64(c.x.size) || uint64(o.n) > uint64(c.x.size)-off:
+		return beyond
+	case (o.typ == nbdCmdWrite || o.typ == nbdCmdRead) && o.n > nbdMaxPayload:
+		return nbdEINVAL
+	case o.flg&nbdFlagDF != 0 && o.typ == nbdCmdRead && o.n > nbdPiece:
+		return nbdEOVERFLOW
+	}
+	return nil
+}
+
+// take reserves room for n bytes in work; give returns it.
+func (c *nbdConn) take(n int64) int64 {
+	n = max(n, 32<<10) // also bounds how many requests there are
+	c.mu.Lock()
+	for c.left < n {
+		c.room.Wait()
+	}
+	c.left -= n
+	c.mu.Unlock()
+	return n
+}
+
+func (c *nbdConn) give(n int64) {
+	c.mu.Lock()
+	c.left += n
+	c.mu.Unlock()
+	c.room.Signal()
+}
+
+var nbdBufs = sync.Pool{New: func() any { return new([nbdPiece]byte) }}
+
+// start runs fn with a buffer of n bytes beside the reader; fill, when set, fills it first.
+func (c *nbdConn) start(n int64, fill io.Reader, fn func(b []byte)) error {
+	room := c.take(n)
+	var b []byte
+	var big *[nbdPiece]byte
+	if n > 64<<10 {
+		big = nbdBufs.Get().(*[nbdPiece]byte)
+		b = big[:n]
+	} else if n > 0 {
+		b = make([]byte, n)
+	}
+	free := func() {
+		if big != nil {
+			nbdBufs.Put(big)
+		}
+		c.give(room)
+	}
+	if fill != nil {
+		if _, err := io.ReadFull(fill, b); err != nil {
+			free()
+			return err
+		}
+	}
+	c.ops.Add(1)
+	go func() {
+		defer c.ops.Done()
+		defer free()
+		fn(b)
+	}()
+	return nil
+}
+
+func (c *nbdConn) transmit() error {
+	var h [28]byte
+	for {
+		if _, err := io.ReadFull(c.r, h[:]); err != nil {
+			return err
+		}
+		if m := binary.BigEndian.Uint32(h[:]); m != nbdReqMagic {
+			return fmt.Errorf("%w: request magic %#x", errNBDProtocol, m)
+		}
+		off := binary.BigEndian.Uint64(h[16:])
+		o := &nbdOp{flg: binary.BigEndian.Uint16(h[4:]), typ: binary.BigEndian.Uint16(h[6:]), cookie: binary.BigEndian.Uint64(h[8:]),
+			off: int64(off), n: int64(binary.BigEndian.Uint32(h[24:]))}
+		if o.typ == nbdCmdDisc {
+			return nil
+		}
+		if err := c.check(o, off); err != nil {
+			if o.typ == nbdCmdWrite {
+				if _, err := io.CopyN(io.Discard, c.r, o.n); err != nil {
+					return err
+				}
+			}
+			c.answer(o, err)
+			continue
+		}
+		var err error
+		switch {
+		case o.n == 0 && o.typ != nbdCmdFlush:
+			c.answer(o, nil)
+		case o.typ == nbdCmdWrite:
+			err = c.pieces(o, true, c.r, func(b []byte, at int64) {
+				_, err := c.x.dev.WriteAt(b, at)
+				if o.fail(err); o.left.Add(-1) == 0 {
+					c.finish(o)
+				}
+			})
+		case o.typ == nbdCmdRead && c.structured:
+			err = c.pieces(o, o.flg&nbdFlagDF == 0, nil, func(b []byte, at int64) { c.readPiece(o, b, at) })
+		case o.typ == nbdCmdRead:
+			err = c.start(min(o.n, nbdPiece), nil, func(b []byte) { c.readSimple(o, b) })
+		default:
+			err = c.start(0, nil, func([]byte) { c.other(o) })
+		}
+		if err != nil {
+			return err
+		}
+	}
+}
+
+// pieces starts fn for each part of the request's range. Cuts lie at multiples of nbdPiece, so never in a block.
+func (c *nbdConn) pieces(o *nbdOp, cut bool, fill io.Reader, fn func(b []byte, at int64)) error {
+	end := o.off + o.n
+	next := func(at int64) int64 { return min(end, at-at%nbdPiece+nbdPiece) }
+	if !cut {
+		next = func(int64) int64 { return end }
+	}
+	n := int32(0)
+	for at := o.off; at < end; at = next(at) {
+		n++
+	}
+	o.left.Store(n)
+	for at := o.off; at < end; at = next(at) {
+		if err := c.start(next(at)-at, fill, func(b []byte) { fn(b, at) }); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// finish answers an edit whose parts are done.
+func (c *nbdConn) finish(o *nbdOp) {
+	if o.failed() == nil && o.flg&nbdFlagFUA != 0 {
+		o.fail(c.x.dev.Flush())
+	}
+	c.answer(o, o.failed())
+}
+
+// other runs a request without a payload.
+func (c *nbdConn) other(o *nbdOp) {
+	d := c.x.dev
+	switch o.typ {
+	case nbdCmdFlush:
+		o.flg = nbdFlagFUA
+	case nbdCmdTrim:
+		off, end := (o.off+c.x.block-1)&-c.x.block, o.off+o.n
+		if end < c.x.size {
+			end &= -c.x.block
+		}
+		if off < end {
+			o.fail(d.Discard(off, end-off))
+		}
+	case nbdCmdZeroes:
+		if o.flg&nbdFlagNoHole != 0 {
+			o.fail(d.WriteZeroes(o.off, o.n))
+		} else {
+			o.fail(d.Discard(o.off, o.n))
+		}
+	case nbdCmdStatus:
+		limit := volMaxExtents
+		if o.flg&nbdFlagReqOne != 0 {
+			limit = 1
+		}
+		ext, next, err := d.Extents(o.off, o.n, limit)
+		if err != nil {
+			c.answer(o, err)
+			return
+		}
+		p := nbdDescriptors(ext, o.off, next, limit == 1)
+		c.send(nbdChunk(o, nbdChunkStatus, true, 4+len(p)), []byte{0, 0, 0, nbdMetaID}, p)
+		return
+	}
+	c.finish(o)
+}
+
+// nbdDescriptors states [off, next) as allocation descriptors; the ranges between the extents are holes.
+func nbdDescriptors(ext []VolumeExtent, off, next int64, one bool) (p []byte) {
+	add := func(n int64, state uint32) {
+		if n > 0 && (!one || p == nil) {
+			p = binary.BigEndian.AppendUint32(binary.BigEndian.AppendUint32(p, uint32(n)), state)
+		}
+	}
+	for _, e := range ext {
+		add(e.Off-off, nbdStateHole|nbdStateZero)
+		if e.Zero {
+			add(e.Len, nbdStateZero)
+		} else {
+			add(e.Len, 0)
+		}
+		off = e.Off + e.Len
+	}
+	add(next-off, nbdStateHole|nbdStateZero)
+	return p
+}
+
+// note marks the export when its session is over, so that no new client joins it.
+func (c *nbdConn) note(err error) {
+	if errors.Is(err, errVolumeFailed) || errors.Is(err, errVolumeClosed) || errors.Is(err, errVolumeNoHandle) {
+		c.x.failed.Store(true)
+	}
+}
+
+func nbdChunk(o *nbdOp, typ uint16, done bool, n int) []byte {
+	b := binary.BigEndian.AppendUint32(make([]byte, 0, 20), nbdChunkMagic)
+	flags := uint16(0)
+	if done {
+		flags = 1
+	}
+	b = binary.BigEndian.AppendUint16(binary.BigEndian.AppendUint16(b, flags), typ)
+	return binary.BigEndian.AppendUint32(binary.BigEndian.AppendUint64(b, o.cookie), uint32(n))
+}
+
+func nbdSimple(o *nbdOp, no uint32) []byte {
+	b := binary.BigEndian.AppendUint32(make([]byte, 0, 16), nbdReplyMagic)
+	return binary.BigEndian.AppendUint64(binary.BigEndian.AppendUint32(b, no), o.cookie)
+}
+
+// verdict is the reply to a request that carries no data (any more).
+func (c *nbdConn) verdict(o *nbdOp, err error) []byte {
+	c.note(err)
+	switch {
+	case err == nil && (!c.structured || o.typ != nbdCmdRead):
+		return nbdSimple(o, 0)
+	case err == nil:
+		return nbdChunk(o, nbdChunkNone, true, 0)
+	case !c.structured:
+		return nbdSimple(o, nbdErrno(err))
+	}
+	msg := err.Error()
+	msg = msg[:min(len(msg), nbdMaxName)]
+	b := binary.BigEndian.AppendUint32(nbdChunk(o, nbdChunkError, true, 6+len(msg)), nbdErrno(err))
+	return append(binary.BigEndian.AppendUint16(b, uint16(len(msg))), msg...)
+}
+
+func (c *nbdConn) answer(o *nbdOp, err error) { c.send(c.verdict(o, err)) }
+
+// readPiece reads one part of a structured read and sends it; the part sent last ends the reply. A part of zeros
+// travels as a hole.
+func (c *nbdConn) readPiece(o *nbdOp, b []byte, at int64) {
+	if o.failed() == nil {
+		_, err := c.x.dev.ReadAt(b, at)
+		o.fail(err)
+	}
+	off := binary.BigEndian.AppendUint64(nil, uint64(at))
+	hole := volIsZeroAny(b)
+	c.waiting.Add(1)
+	c.wmu.Lock()
+	defer c.wmu.Unlock()
+	c.waiting.Add(-1)
+	last := o.left.Add(-1) == 0
+	switch err := o.failed(); {
+	case err != nil:
+		if last {
+			c.put(c.verdict(o, err))
+		}
+	case hole:
+		c.put(nbdChunk(o, nbdChunkHole, last, 12))
+		c.put(binary.BigEndian.AppendUint32(off, uint32(len(b))))
+	default:
+		c.put(nbdChunk(o, nbdChunkData, last, 8+len(b)))
+		c.put(off)
+		c.put(b)
+	}
+	c.flush()
+}
+
+// readSimple answers a read of a client without structured replies: once the header is out, an error can only end
+// the connection.
+func (c *nbdConn) readSimple(o *nbdOp, b []byte) {
+	if _, err := c.x.dev.ReadAt(b, o.off); err != nil {
+		c.answer(o, err)
+		return
+	}
+	c.waiting.Add(1)
+	c.wmu.Lock()
+	defer c.wmu.Unlock()
+	c.waiting.Add(-1)
+	c.put(nbdSimple(o, 0))
+	c.put(b)
+	for done := int64(len(b)); done < o.n; done += int64(len(b)) {
+		b = b[:min(int64(len(b)), o.n-done)]
+		if _, err := c.x.dev.ReadAt(b, o.off+done); err != nil {
+			c.note(err)
+			log.Printf("zeros3: nbd: read of volume %s at %d: %v", c.x.vol, o.off+done, err)
+			c.werr = err
+			c.c.Close()
+			return
+		}
+		c.put(b)
+	}
+	c.flush()
+}
+
+// ---- a store in this process ----------------------------------------------------------
+
+type nbdStore struct{ s *Store }
+
+func (b nbdStore) volumes() ([]VolumeDeviceInfo, error) {
+	rows, err := b.s.volumeHeads()
+	out := make([]VolumeDeviceInfo, len(rows))
+	for i, r := range rows {
+		out[i] = VolumeDeviceInfo{Volume: r.Volume, Generation: r.Gen, Size: r.Size, Block: int64(r.Block)}
+	}
+	return out, err
+}
+
+func (b nbdStore) info(vol string, gen uint64, write bool) (in VolumeDeviceInfo, err error) {
+	r, err := b.s.VolumeRootAt(vol, gen)
+	if err != nil {
+		return in, err
+	}
+	in = VolumeDeviceInfo{Volume: vol, Generation: r.Gen, Size: r.Size, Block: int64(r.Block)}
+	if write { // what a crashed writer flushed may have another size
+		var log VolumeLogInfo
+		log, err = b.s.VolumeLog(vol)
+		in.Size = cmp.Or(log.size, in.Size)
+	}
+	return in, err
+}
+
+// open takes a handle, so that the bounds, the one writer and the store's shutdown are those of native clients.
+func (b nbdStore) open(vol string, gen uint64, write bool) (VolumeDevice, error) {
+	req := volOpenRequest{Volume: vol, Mode: "read", Generation: gen}
+	if write {
+		req.Mode = "write"
+	}
+	h, err := b.s.volHandleOpen(req)
+	if err != nil {
+		return nil, err
+	}
+	_, release, err := b.s.volHandles.use(h.id) // the connection keeps it, not requests
+	if err != nil {
+		return nil, err
+	}
+	return &nbdLocal{h.dev, b.s, h, release}, nil
+}
+
+type nbdLocal struct {
+	VolumeDevice
+	s       *Store
+	h       *volHandle
+	release func()
+}
+
+func (d *nbdLocal) ReadAt(p []byte, off int64) (int, error) {
+	d.s.fg.enter()
+	defer d.s.fg.exit()
+	return d.VolumeDevice.ReadAt(p, off)
+}
+
+func (d *nbdLocal) edit(n int64, fn func() error) error {
+	d.s.fg.enter()
+	defer d.s.fg.exit()
+	adm, err := d.s.space.admit(d.s.root, n)
+	if err != nil {
+		return err
+	}
+	defer adm.release()
+	return fn()
+}
+
+func (d *nbdLocal) WriteAt(p []byte, off int64) (n int, err error) {
+	err = d.edit(int64(len(p)), func() error { n, err = d.VolumeDevice.WriteAt(p, off); return err })
+	return n, err
+}
+
+func (d *nbdLocal) WriteZeroes(off, n int64) error {
+	return d.edit(0, func() error { return d.VolumeDevice.WriteZeroes(off, n) })
+}
+
+func (d *nbdLocal) Discard(off, n int64) error {
+	return d.edit(0, func() error { return d.VolumeDevice.Discard(off, n) })
+}
+
+func (d *nbdLocal) Close() error {
+	defer d.release()
+	if _, _, err := d.s.volHandles.close(d.h); !errors.Is(err, errVolumeNoHandle) { // taken over, or the store closed it
+		return err
+	}
+	return nil
+}
+
+// ---- a server's native API --------------------------------------------------------------
+
+type nbdRemote struct{ c volClient }
+
+func (b nbdRemote) volumes() ([]VolumeDeviceInfo, error) {
+	var res struct {
+		Volumes []VolumeDeviceInfo `json:"volumes"`
+	}
+	_, _, err := b.c.do(http.MethodGet, "list", nil, nil, &res)
+	return res.Volumes, err
+}
+
+func (b nbdRemote) info(vol string, gen uint64, _ bool) (in VolumeDeviceInfo, err error) {
+	_, _, err = b.c.do(http.MethodGet, "show", volValues("volume", vol, "generation", gen), nil, &in)
+	return in, err
+}
+
+func (b nbdRemote) open(vol string, gen uint64, write bool) (VolumeDevice, error) {
+	d := &nbdRemoteDevice{c: b.c, stop: make(chan struct{})}
+	req := volOpenRequest{Volume: vol, Mode: "read", Generation: gen, TTL: int(volDefaultTTL / time.Second)}
+	if write {
+		req.Mode = "write"
+	}
+	var res volOpenResponse
+	if err := b.c.post("open", req, &res); err != nil {
+		return nil, err
+	}
+	d.handle, d.VolumeDeviceInfo = res.Handle, res.VolumeDeviceInfo
+	go d.keep()
+	return d, nil
+}
+
+// nbdRemoteDevice is a volume held open through a server. An edit without an answer may have been applied, may never
+// be, or may be yet, over a later one: so nothing is sent twice, and the device ends there with errVolumeFailed.
+type nbdRemoteDevice struct {
+	c      volClient
+	handle string
+	VolumeDeviceInfo
+	stop chan struct{}
+
+	mu  sync.Mutex
+	err error
+}
+
+func (d *nbdRemoteDevice) Info() VolumeDeviceInfo { return d.VolumeDeviceInfo }
+
+// call sends one request. The body may be used again when it returns.
+func (d *nbdRemoteDevice) call(method, op string, q url.Values, body []byte, out any) ([]byte, error) {
+	d.mu.Lock()
+	err := d.err
+	d.mu.Unlock()
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", errVolumeFailed, err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), nbdCallWait)
+	defer cancel()
+	q.Set("handle", d.handle)
+	resp, wait, err := d.c.cfg.signAndDoBody(ctx, method, zeros3VolumePrefix+op+"?"+q.Encode(), body, nil)
+	var data []byte
+	if err == nil {
+		data, err = readPeerBody(resp, volMaxIO+1<<20)
+		resp.Body.Close()
+	}
+	wait()
+	if err == nil {
+		err = volReplyError(op, resp, data)
+	} else if method != http.MethodGet {
+		err = fmt.Errorf("%w: %w", errVolumeFailed, err)
+	}
+	if err == nil && out != nil {
+		err = json.Unmarshal(data, out)
+	}
+	if errors.Is(err, errVolumeFailed) || errors.Is(err, errVolumeNoHandle) {
+		d.mu.Lock()
+		d.err = cmp.Or(d.err, err)
+		d.mu.Unlock()
+	}
+	return data, err
+}
+
+// keep holds the handle while the client is idle.
+func (d *nbdRemoteDevice) keep() {
+	t := time.NewTicker(volDefaultTTL / 4)
+	defer t.Stop()
+	for {
+		select {
+		case <-d.stop:
+			return
+		case <-t.C:
+			d.call(http.MethodGet, "status", url.Values{}, nil, nil)
+		}
+	}
+}
+
+func (d *nbdRemoteDevice) ReadAt(p []byte, off int64) (int, error) {
+	b, err := d.call(http.MethodGet, "read", volValues("offset", off, "length", len(p)), nil, nil)
+	if err == nil && len(b) != len(p) {
+		err = io.ErrUnexpectedEOF
+	}
+	if err != nil {
+		return 0, err
+	}
+	return copy(p, b), nil
+}
+
+func (d *nbdRemoteDevice) WriteAt(p []byte, off int64) (int, error) {
+	if _, err := d.call(http.MethodPut, "write", volValues("offset", off), p, nil); err != nil {
+		return 0, err
+	}
+	return len(p), nil
+}
+
+func (d *nbdRemoteDevice) WriteZeroes(off, n int64) error {
+	_, err := d.call(http.MethodPost, "zero", volValues("offset", off, "length", n), nil, nil)
+	return err
+}
+
+func (d *nbdRemoteDevice) Discard(off, n int64) error {
+	_, err := d.call(http.MethodPost, "discard", volValues("offset", off, "length", n), nil, nil)
+	return err
+}
+
+func (d *nbdRemoteDevice) Flush() error {
+	if d.ReadOnly {
+		return nil
+	}
+	_, err := d.call(http.MethodPost, "flush", url.Values{}, nil, nil)
+	return err
+}
+
+func (d *nbdRemoteDevice) Extents(off, n int64, max int) ([]VolumeExtent, int64, error) {
+	var res struct {
+		Extents []VolumeExtent `json:"extents"`
+		Next    int64          `json:"next_offset"`
+	}
+	_, err := d.call(http.MethodGet, "extents", volValues("offset", off, "length", n), nil, &res)
+	if len(res.Extents) > max {
+		res.Next, res.Extents = res.Extents[max].Off, res.Extents[:max]
+	}
+	return res.Extents, res.Next, err
+}
+
+// Close ends the handle even after an error: what the server got is then published.
+func (d *nbdRemoteDevice) Close() error {
+	close(d.stop)
+	d.mu.Lock()
+	failed := d.err
+	d.mu.Unlock()
+	if errors.Is(failed, errVolumeNoHandle) {
+		return failed
+	}
+	return cmp.Or(d.c.close(d.handle, nil), failed)
+}
+
+// ---- the socket and the command --------------------------------------------------------
+
+// nbdListen makes a socket that only its owner can open. One that nobody listens on any more is replaced.
+func nbdListen(path string) (net.Listener, error) {
+	if fi, err := os.Lstat(path); err == nil {
+		if fi.Mode()&os.ModeSocket == 0 {
+			return nil, fmt.Errorf("nbd: %s exists and is not a socket", path)
+		}
+		if c, err := net.Dial("unix", path); err == nil {
+			c.Close()
+			return nil, fmt.Errorf("nbd: %s is in use", path)
+		}
+	}
+	// It appears under its name only when its mode is set.
+	dir, err := os.MkdirTemp(filepath.Dir(path), ".nbd-")
+	if err != nil {
+		return nil, err
+	}
+	defer os.RemoveAll(dir)
+	tmp := filepath.Join(dir, "s")
+	l, err := net.Listen("unix", tmp)
+	if err != nil {
+		return nil, err
+	}
+	l.(*net.UnixListener).SetUnlinkOnClose(false)
+	if err = cmp.Or(os.Chmod(tmp, 0o600), os.Rename(tmp, path)); err != nil {
+		l.Close()
+		return nil, err
+	}
+	fi, err := os.Lstat(path)
+	if err != nil {
+		l.Close()
+		return nil, err
+	}
+	return &nbdListener{l, path, fi}, nil
+}
+
+type nbdListener struct {
+	net.Listener
+	path string
+	fi   os.FileInfo
+}
+
+func (l *nbdListener) Close() error {
+	if fi, err := os.Lstat(l.path); err == nil && os.SameFile(fi, l.fi) {
+		os.Remove(l.path)
+	}
+	return l.Listener.Close()
+}
+
+// start serves the socket at path; stop ends that within the grace period of ctx.
+func (n *nbdServer) start(path string) (stop func(ctx context.Context), err error) {
+	l, err := nbdListen(path)
+	if err != nil {
+		return nil, err
+	}
+	go func() {
+		if err := n.serve(l); err != nil {
+			log.Printf("zeros3: nbd: %v", err)
+		}
+	}()
+	log.Printf("zeros3: nbd: listening on %s (writable=%v)", path, n.write)
+	return func(ctx context.Context) {
+		n.mu.Lock()
+		n.down = true
+		n.mu.Unlock()
+		l.Close()
+		n.shutdown(ctx)
+	}, nil
+}
+
+const nbdUsage = `usage: zeros3 nbd -endpoint URL -listen SOCKET [-write] VOLUME...
+Serves volumes of a running server to NBD clients (qemu, nbdcopy, nbd-client) on a local unix socket.
+Export names: VOLUME (writable with -write), VOLUME@head, VOLUME@GENERATION; "" when one volume is given.
+A server serves its own volumes without this process: zeros3 serve -nbd SOCKET [-nbd-write].`
+
+func runNBD(args []string) {
+	f := flag.NewFlagSet("nbd", flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), nbdUsage); f.PrintDefaults() }
+	listen := f.String("listen", "", "path of the unix socket")
+	write := f.Bool("write", false, "allow clients to write; without it every export is read-only")
+	endpoint := f.String("endpoint", "", "URL of the server")
+	accessKey := f.String("access-key", defaultAccessKeyID, "access key ID (default: AWS_ACCESS_KEY_ID)")
+	secretKey := f.String("secret-key", defaultSecretAccessKey, "secret access key (default: AWS_SECRET_ACCESS_KEY)")
+	region := f.String("region", defaultRegion, "SigV4 region (default: AWS_REGION)")
+	f.Parse(args)
+	if *endpoint == "" || *listen == "" || f.NArg() == 0 {
+		fmt.Fprintln(os.Stderr, nbdUsage)
+		os.Exit(2)
+	}
+	applyCredentialEnvFallback(f, accessKey, secretKey, region)
+	back := nbdRemote{volClient{syncClientConfig{Endpoint: *endpoint, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}, Region: *region}}}
+	for _, v := range f.Args() {
+		if _, err := back.info(v, 0, false); err != nil {
+			log.Fatalf("zeros3: nbd: volume %s: %v", v, err)
+		}
+	}
+	sig := make(chan os.Signal, 2)
+	signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM)
+	stop, err := newNBDServer(back, *write, f.Args()).start(*listen)
+	if err != nil {
+		log.Fatalf("zeros3: %v", err)
+	}
+	log.Printf("zeros3: nbd: %s received, closing", <-sig)
+	ctx, cancel := context.WithTimeout(context.Background(), serveShutdownGrace)
+	defer cancel()
+	stop(ctx)
 }
 
 // =============================================================================
@@ -190616,6 +192079,8 @@ func main() {
 		runTree(args)
 	case "volume":
 		runVolume(args)
+	case "nbd":
+		runNBD(args)
 	case "diff":
 		runDiff(args)
 	case "inspect":
@@ -190629,7 +192094,7 @@ func main() {
 	case "source":
 		runSource(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, or source)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, nbd, tree, bundle, archive, diff, inspect, authority, or source)\n", cmd)
 		os.Exit(2)
 	}
 }
