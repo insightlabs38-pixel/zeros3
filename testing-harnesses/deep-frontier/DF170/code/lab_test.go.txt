@@ -1,0 +1,273 @@
+package main
+
+// DF170 lab. Copy to zeros3_df170lab_test.go in a worktree of the pin and of the candidate, build a test binary of
+// each and run lab.sh. It uses only functions both have. One JSON line per measurement; every scenario ends with
+// a full comparison of the graph's live set and a full scan (df170Live).
+//
+//	DF170LAB=log|edits|long|indep|small DF170N=n DF170MB=size DF170DIR=tmp DF170FILES=a:b:c (edits: real versions)
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"maps"
+	"math/rand/v2"
+	"os"
+	"runtime"
+	"runtime/pprof"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type labUse struct {
+	at        time.Time
+	cpu       time.Duration
+	rd, alloc int64
+}
+
+func labNow() labUse {
+	var ru syscall.Rusage
+	syscall.Getrusage(0, &ru)
+	u := labUse{cpu: time.Duration(ru.Utime.Nano() + ru.Stime.Nano())}
+	b, _ := os.ReadFile("/proc/self/io")
+	for _, l := range strings.Split(string(b), "\n") {
+		if v, ok := strings.CutPrefix(l, "rchar: "); ok {
+			u.rd, _ = strconv.ParseInt(v, 10, 64)
+		}
+	}
+	var m runtime.MemStats
+	runtime.ReadMemStats(&m)
+	u.alloc, u.at = int64(m.TotalAlloc), time.Now()
+	return u
+}
+
+// labRun measures f after a collection, so one measurement does not pay for the garbage of another.
+func labRun(name string, f func() map[string]any) {
+	runtime.GC()
+	a := labNow()
+	extra := f()
+	b := labNow()
+	m := map[string]any{"m": name, "ms": float64(b.at.Sub(a.at).Microseconds()) / 1000, "cpu": float64((b.cpu - a.cpu).Microseconds()) / 1000,
+		"rd_kb": (b.rd - a.rd) / 1000, "alloc_kb": (b.alloc - a.alloc) / 1000}
+	maps.Copy(m, extra)
+	out, _ := json.Marshal(m)
+	fmt.Println(string(out))
+}
+
+func labMark(t *testing.T, s *Store, name, want string) {
+	labRun(name, func() map[string]any {
+		rr, rep := df49Mark(t, s, want != "audit")
+		if !rr.OK() || !strings.HasPrefix(rep.GraphMark, want) {
+			t.Fatalf("%s: mark %q, want %q: %+v", name, rep.GraphMark, want, rr.Issues)
+		}
+		return map[string]any{"reads": rep.GraphReads, "checks": rep.GraphChecks, "graph_kb": rep.GraphBytes / 1000}
+	})
+}
+
+// df170Live holds the graph's live set to an expanded full scan.
+func df170Live(t *testing.T, s *Store) {
+	rr, rep := df49Mark(t, s, true)
+	got, mans := df49Sets(rr)
+	full, err := s.reachabilityScanOpts(reachOpts{deep: false, keepManifests: true})
+	mustOK(t, err)
+	if !full.OK() || len(got) != full.tbl.len() || len(mans) != full.manTbl.len() {
+		t.Fatalf("%s: live %d/%d chunks, %d/%d manifests", rep.GraphMark, len(got), full.tbl.len(), len(mans), full.manTbl.len())
+	}
+	for i, k := range full.tbl.keys {
+		if n, ok := got[k]; !ok || n != full.tbl.lens[i] {
+			t.Fatalf("chunk %x: %d, want %d", k[:4], n, full.tbl.lens[i])
+		}
+	}
+}
+
+func labEnv(k string, d int) int {
+	if n, err := strconv.Atoi(os.Getenv(k)); err == nil {
+		return n
+	}
+	return d
+}
+
+func TestDF170Lab(t *testing.T) {
+	mode := os.Getenv("DF170LAB")
+	if mode == "" {
+		t.Skip("set DF170LAB")
+	}
+	dir, err := os.MkdirTemp(os.Getenv("DF170DIR"), "df170")
+	mustOK(t, err)
+	defer os.RemoveAll(dir)
+	s := b4OpenMaint(t, dir)
+	mustOK(t, s.CreateBucket("b"))
+	put := func(key string, b []byte) {
+		_, err := s.PutObject("b", key, b, "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	body := func(seed uint64, n int) []byte {
+		b := make([]byte, n)
+		c := rand.NewChaCha8([32]byte{byte(seed), byte(seed >> 8), 170})
+		c.Read(b)
+		return b
+	}
+	prune := func(o historyPruneOptions) {
+		res, err := s.PlanHistoryPrune(o)
+		mustOK(t, err)
+		mustOK(t, s.ApplyHistoryPrune(&res))
+	}
+	mb := labEnv("DF170MB", 256) << 20 // bytes of the big object (rows/1000 for long)
+	n := labEnv("DF170N", 32)
+	steps := labEnv("DF170STEPS", 6)
+	rng := rand.New(rand.NewPCG(170, 1))
+	var change func(i int) // one small change
+	var retire func(i int) // drops one old root
+	switch mode {
+	case "log": // one growing object, a snapshot of each state, forks of it
+		w := body(1, mb)
+		off := int64(0)
+		app := func(b []byte) {
+			_, err := s.appendObject(appendRequest{bucket: "b", key: "log", off: off, size: int64(len(b))}, bytes.NewReader(b))
+			mustOK(t, err)
+			off += int64(len(b))
+		}
+		app(w)
+		var snaps []string
+		change = func(i int) { app(body(uint64(100+i), 200_000)); snaps = append(snaps, df140Snap(t, s, "b")) }
+		retire = func(int) { mustOK(t, s.deleteSnapshot(snaps[0])); snaps = snaps[1:] }
+		for i := range n {
+			change(i)
+		}
+	case "edits": // versions of one file, kept as history
+		var next func(i int) []byte
+		if f := os.Getenv("DF170FILES"); f != "" {
+			files := strings.Split(f, ":")
+			n = len(files) - steps
+			next = func(i int) []byte { b, err := os.ReadFile(files[i]); mustOK(t, err); return b }
+		} else {
+			w := body(1, mb)
+			next = func(i int) []byte {
+				for range 4 {
+					at := rng.IntN(len(w))
+					w = append(w[:at:at], append(body(uint64(1000+i), 100), w[at:]...)...)
+				}
+				return w
+			}
+		}
+		change = func(i int) { put("file", next(i)) }
+		retire = func(i int) {
+			prune(historyPruneOptions{Bucket: "b", Key: "file", KeepLast: pruneKeep(max(n+steps-2-i, 0))})
+		}
+		for i := range n {
+			change(i)
+		}
+	case "long": // DF170MB thousand rows of tiny chunks (synthetic: only the lists are long), n versions of it
+		rows, bodies := []chunkRef{}, map[string][]byte{}
+		fresh := func(k int) []chunkRef {
+			out, recs := make([]chunkRef, k), make([]segRecord, k)
+			for i := range out {
+				b := body(rng.Uint64(), 24+rng.IntN(40))
+				copy(b, fmt.Sprintf("%016x", rng.Uint64()))
+				recs[i] = segRecord{sum: sha256.Sum256(b), data: b}
+				out[i] = chunkRef{SHA256: hex.EncodeToString(recs[i].sum[:]), Length: int64(len(b))}
+				bodies[out[i].SHA256] = b
+			}
+			for ; len(recs) > 0; recs = recs[min(4096, len(recs)):] {
+				mustOK(t, s.segs.commit(recs[:min(4096, len(recs))]))
+			}
+			return out
+		}
+		rows = fresh(labEnv("DF170MB", 100) * 1000)
+		change = func(i int) {
+			for range 3 {
+				at := rng.IntN(len(rows))
+				rows = append(rows[:at:at], append(fresh(2), rows[at:]...)...)
+			}
+			var all []byte
+			for _, r := range rows {
+				all = append(all, bodies[r.SHA256]...)
+			}
+			sum := sha256.Sum256(all)
+			m := manifestV1{ManifestFormatVersion: manifestFormatVersion, ManifestUUID: newUUIDv7(), CDCFormatVersion: cdcFormatVersion,
+				HashAlgorithm: "sha256", Chunks: rows, ContentType: "x/y", CreatedAt: time.Now().UTC(), TotalLength: int64(len(all)),
+				ObjectSHA256: hex.EncodeToString(sum[:]), ETag: hex.EncodeToString(sum[:16])}
+			id, sha, err := s.publishManifest(m)
+			mustOK(t, err)
+			_, err = s.commitObjectRoot("b", "long", id, sha, m)
+			mustOK(t, err)
+		}
+		retire = func(i int) {
+			prune(historyPruneOptions{Bucket: "b", Key: "long", KeepLast: pruneKeep(max(n+steps-2-i, 0))})
+		}
+		for i := range n {
+			change(i)
+		}
+	case "indep": // objects that share nothing
+		change = func(i int) { put(fmt.Sprintf("o%04d", i), body(uint64(i+1), mb)) }
+		retire = func(i int) {
+			mustOK(t, s.DeleteObject("b", fmt.Sprintf("o%04d", i)))
+			prune(historyPruneOptions{Bucket: "b", Key: fmt.Sprintf("o%04d", i), KeepLast: pruneKeep(0)})
+		}
+		for i := range n {
+			change(i)
+		}
+	case "small": // DF170SNAPS snapshots of n objects, 1% of them replaced between two
+		parallelFor(n, 4, 64, func(i int) { put(fmt.Sprintf("k%07d", i), body(uint64(i), 400+i%700)) })
+		for k := range labEnv("DF170SNAPS", 0) {
+			df140Snap(t, s, "b")
+			parallelFor(n/100, 4, 64, func(i int) { put(fmt.Sprintf("k%07d", rand.IntN(n)), body(uint64(k*n+i), 500)) })
+		}
+		change = func(i int) { put(fmt.Sprintf("k%07d", i*37), body(uint64(i+7), 555)) }
+		retire = func(i int) {
+			prune(historyPruneOptions{Bucket: "b", Key: fmt.Sprintf("k%07d", (n+i)*37), KeepLast: pruneKeep(0)})
+		}
+	}
+	s.sealSegments()
+	labMark(t, s, "rebuild", "rebuild")
+	labMark(t, s, "idle", "delta")
+	prof := os.Getenv("DF170CPU")
+	if prof != "" {
+		f, err := os.Create(prof)
+		mustOK(t, err)
+		mustOK(t, pprof.StartCPUProfile(f))
+	}
+	for i := range steps {
+		change(n + i)
+		labMark(t, s, "change", "delta")
+	}
+	for i := range steps {
+		retire(i)
+		labMark(t, s, "retire", "delta")
+	}
+	if prof != "" {
+		pprof.StopCPUProfile()
+	}
+	labMark(t, s, "audit", "audit")
+	labRun("verify", func() map[string]any {
+		res, err := s.Verify(false)
+		if err != nil || !res.OK() {
+			t.Fatal(err, res.Issues)
+		}
+		return nil
+	})
+	df170Live(t, s)
+	mustOK(t, s.Close())
+	s = b4OpenMaint(t, dir)
+	labMark(t, s, "reopen", "rebuild")
+	runtime.GC()
+	var m runtime.MemStats
+	runtime.ReadMemStats(&m)
+	fmt.Printf("{\"m\":\"heap\",\"kb\":%d}\n", m.HeapAlloc/1000)
+	if mode == "log" || mode == "edits" {
+		labRun("verify-deep", func() map[string]any {
+			res, err := s.Verify(true)
+			if err != nil || !res.OK() {
+				t.Fatal(err, res.Issues)
+			}
+			return nil
+		})
+	}
+	mustOK(t, s.Close())
+	labRun("gc", func() map[string]any { _, err := gcCollect(dir, true); mustOK(t, err); return nil })
+}

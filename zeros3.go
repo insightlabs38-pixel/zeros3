@@ -46235,9 +46235,28 @@ type reachManifest struct {
 	objSHA string
 	sums   []byte  // 32 bytes per chunk, in manifest order
 	ends   []int64 // cumulative logical end of each chunk
-	// The nodes of a paged list (section 5a), one entry per place in the tree. They are live with the manifest
-	// itself, also when a body serves its object. When ok is false they are the unreadable ones.
-	nodes []graphRef
+	// tree is the root of a paged list (section 5a; n 0: a flat list). An expanded verdict holds the tree's rows in
+	// sums and ends, before the record's own, and its nodes, one entry per place in the tree. They are live with
+	// the manifest itself, also when a body serves its object. When ok is false they are the unreadable ones. A
+	// verdict that is not expanded holds the record's own rows only, and says nothing about the tree (DF170).
+	tree     listRef
+	nodes    []graphRef
+	expanded bool
+}
+
+// eachOwn calls f for the rows the record itself holds, not those of its tree, until f returns false.
+func (m *reachManifest) eachOwn(f func(sum [32]byte, n int64) bool) bool {
+	i, prev := 0, int64(0)
+	if m.expanded && m.tree.n > 0 {
+		i, prev = int(m.tree.rows), m.tree.bytes
+	}
+	for ; i < len(m.ends); i++ {
+		if !f([32]byte(m.sums[i*32:i*32+32]), m.ends[i]-prev) {
+			return false
+		}
+		prev = m.ends[i]
+	}
+	return true
 }
 
 func (m *reachManifest) chunkCount() int { return len(m.ends) }
@@ -46381,8 +46400,9 @@ func (s *Store) markMemoForget(versions []historyPruneVersion) {
 //     views (overlay snapshot blocks, the frozen overlay, a generation held by reference). The log is bound to its
 //     capture by a sequence number: a missed capture, an overflow (graphLogCap keys) or a mark without a graph
 //     means the graph is rebuilt.
-//   - Snapshots are read and parsed as by the full scan, every mark; a new snapshot adds its entries, a dropped or
-//     changed one forces a rebuild (their entries are not kept).
+//   - Snapshots are listed every mark; a new or replaced file is read and parsed as by the full scan, one the graph
+//     counts is read again in its turn (DF170). A new snapshot adds its entries, a dropped one takes them away
+//     again while they are kept (else a rebuild), a changed one forces a rebuild.
 //   - A manifest whose count leaves or reaches zero is read from storage and must hash to its key; its closure is
 //     then added or subtracted. A manifest's closure is a pure function of its bytes, so a subtraction removes
 //     exactly what the addition added. Any read failure, underflow, overflow or conflicting chunk length abandons
@@ -46390,11 +46410,12 @@ func (s *Store) markMemoForget(versions []historyPruneVersion) {
 //   - Roots that are not yet in the captured namespace (frames reconciled after T0) and multipart parts are added
 //     for this mark only (a transient set).
 //
-// What stays fresh every mark: the journal is validated, snapshots are read, every newly live chunk and every live
+// What stays fresh every mark: the journal is validated, snapshots are listed, every newly live chunk and every live
 // chunk outside the pack locator is checked, all live chunks are checked again after any pack left the locator, and
 // the DF48 rotation re-reads one slice of the live manifests (and of the namespace generation's pages) per mark, a
-// read that must also find every chunk of each closure counted in the graph. So damage is found within the same
-// bound as with the DF48 memo, and an undamaged closure stays protected meanwhile.
+// read that must also find every chunk of each closure counted in the graph. So damage is found within a turn of
+// marks (graphTurn: the DF48 bound in small stores, at most eight times it), and an undamaged closure stays
+// protected meanwhile.
 //
 // Admission: scheduled passes of a store with no authority bodies, no representation roots and no placement
 // observer. Every other mark (explicit passes, verify, repair, offline GC) runs the full scan; an admitted full
@@ -46763,6 +46784,8 @@ type liveGraph struct {
 	// live node counts itself and its blocks once in chunks. Only marks use them.
 	vroots map[string]volRootRefs
 	vnodes map[[32]byte]volCount
+	// DF170: every live node of the paged chunk lists of live manifests. Only marks use it.
+	lists map[[32]byte]listCount
 }
 
 // graphRep is the representation root of a live manifest UUID: the object it represents and its closure.
@@ -46983,7 +47006,7 @@ func (g *liveGraph) bytes() int64 {
 	if g.tiers != nil {
 		n += int64(len(g.tiers.uuidT))*40 + int64(len(g.tiers.oddT))*96
 	}
-	n += int64(len(g.vroots))*256 + int64(len(g.vnodes))*160
+	n += int64(len(g.vroots))*256 + int64(len(g.vnodes))*160 + int64(len(g.lists))*240
 	return n + int64(len(g.repZero))*64
 }
 
@@ -47012,6 +47035,7 @@ func (s *Store) graphAdmitted() bool {
 // roots, so that deleting it subtracts exactly what it added (without kept roots, deleting it rebuilds the graph).
 type graphSnap struct {
 	fp    [32]byte
+	n     int // entries
 	kept  bool
 	roots []graphSnapRoot
 }
@@ -47035,7 +47059,7 @@ var graphSnapRootCap = 1 << 18
 
 // newGraphSnap fingerprints sn and keeps its roots when used+len(entries) stays within the cap.
 func newGraphSnap(sn *snapshotDescriptorV1, used int) graphSnap {
-	gs := graphSnap{fp: graphSnapPrint(sn)}
+	gs := graphSnap{fp: graphSnapPrint(sn), n: len(sn.Entries)}
 	if used+len(sn.Entries) > graphSnapRootCap {
 		return gs
 	}
@@ -47062,7 +47086,7 @@ func newGraphSnap(sn *snapshotDescriptorV1, used int) graphSnap {
 // newGraphSnapRoots is newGraphSnap for a snapshot given as its fingerprint and validated root table
 // (DF104): the same roots, in entry order, as newGraphSnap builds from the descriptor itself.
 func newGraphSnapRoots(fp [32]byte, roots []snapshotRoot, used int) graphSnap {
-	gs := graphSnap{fp: fp}
+	gs := graphSnap{fp: fp, n: len(roots)}
 	if used+len(roots) > graphSnapRootCap {
 		return gs
 	}
@@ -47124,6 +47148,7 @@ type graphBuilder struct {
 	// DF117 (a tracked graph): the object each body-served manifest is counted on, so the record's in-edges take
 	// the manifest's final tier at install.
 	servedBy map[[32]byte][32]byte
+	trees    map[[32]byte]listRef // DF170: the paged manifests' lists, counted by addLists
 }
 
 // trackTiers makes the graph under construction keep the tier projection of policy pol.
@@ -47246,11 +47271,8 @@ func (b *graphBuilder) root(sha [32]byte, id string, v *reachManifest, handled b
 				return c >= 0 && g.chunks.shareAdd(c, was, -1) && g.chunks.shareAdd(c, now, 1)
 			}
 			ok := true
-			for i := range v.nodes { // section 5a: on either side
-				ok = ok && move(v.nodes[i].sum)
-			}
-			for i := 0; ok && g.mans.aux[p]&1 == 0 && i < len(v.ends); i++ {
-				ok = move([32]byte(v.sums[i*32 : i*32+32]))
+			if g.mans.aux[p]&1 == 0 { // the list's tree is counted by addLists, at the final tier
+				ok = v.eachOwn(func(sum [32]byte, _ int64) bool { return move(sum) })
 			}
 			if !ok {
 				b.bad = "tier share"
@@ -47284,10 +47306,11 @@ func (b *graphBuilder) root(sha [32]byte, id string, v *reachManifest, handled b
 		}
 		return true
 	}
-	for _, n := range v.nodes {
-		if !count(n.sum, n.n) {
-			return
+	if v.tree.n > 0 {
+		if b.trees == nil {
+			b.trees = map[[32]byte]listRef{}
 		}
+		b.trees[sha] = v.tree
 	}
 	if handled {
 		if b.served == nil {
@@ -47299,13 +47322,7 @@ func (b *graphBuilder) root(sha [32]byte, id string, v *reachManifest, handled b
 		}
 		return
 	}
-	var prev int64
-	for i := range v.ends {
-		if !count([32]byte(v.sums[i*32:i*32+32]), v.ends[i]-prev) {
-			return
-		}
-		prev = v.ends[i]
-	}
+	v.eachOwn(count)
 }
 
 // graphPackSet is the set of packs in the locator.
@@ -47517,7 +47534,20 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	}
 	// DF89: a snapshot the graph already counts is read and proved identical to bytes a full decode
 	// accepted (snapshotMemo); only snapshots new to the graph are decoded for their entries.
-	snaps, issues := s.scanSnapshotCatalog(func(id string) bool { _, had := g.snaps[id]; return !had }, nil)
+	// DF170: its file is read again only when the file changed or its turn has come; until then its roots stay
+	// counted, so nothing they reach is lost. An explicit pass's scan has just read every file.
+	entries := 0
+	for _, gs := range g.snaps {
+		entries += gs.n
+	}
+	snapTurn := graphTurn(entries, graphAuditEntries)
+	snaps, issues := s.scanSnapshotCatalogOpts(snapScanOpts{
+		full: func(id string) bool { _, had := g.snaps[id]; return !had },
+		keep: func(id string) bool {
+			_, had := g.snaps[id]
+			return had && (scan != nil || uint64(crc32.ChecksumIEEE([]byte(id)))%snapTurn != (s.markPass+1)%snapTurn)
+		},
+		kept: &rep.GraphSnapshotsKept})
 	if len(issues) > 0 {
 		return res, "snapshot issue"
 	}
@@ -47701,7 +47731,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	nc := len(changes)
 	changes = append(changes, flips...)
 	parallelForState(len(changes), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
-		func(h *packHandles, k int) { changes[k].v = s.analyzeManifest(changes[k].id, changes[k].sha, h) })
+		func(h *packHandles, k int) { changes[k].v = s.analyzeManifest(changes[k].id, changes[k].sha, h, false) })
 	rep.GraphReads += len(changes)
 	changes, flips = changes[:nc], changes[nc:]
 	type chunkDelta struct {
@@ -47722,24 +47752,18 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		e.dt[t] += sign
 		return true
 	}
-	cdc := func(v *reachManifest, sign int64, t tier) bool {
-		var prev int64
-		for i := range v.ends {
-			if !addChunk([32]byte(v.sums[i*32:i*32+32]), v.ends[i]-prev, sign, t) {
-				return false
-			}
-			prev = v.ends[i]
+	// A manifest's list: the rows of its record, and the tree of a paged one by an edge to its root (DF170). A
+	// served manifest (section 16's records) keeps its nodes live, not what they name.
+	ls := &listAdvance{s: s, tiers: g.tiers != nil, cur: g.lists, add: addChunk}
+	list := func(v *reachManifest, sign int64, st listState) bool {
+		if v.tree.n > 0 {
+			ls.edge(&v.tree, st, sign)
 		}
-		return true
+		return st.rows == listNone || v.eachOwn(func(sum [32]byte, n int64) bool { return addChunk(sum, n, sign, st.rows) })
 	}
-	nodes := func(v *reachManifest, sign int64, t tier) bool { // section 5a: they follow the manifest, not its side
-		for _, n := range v.nodes {
-			if !addChunk(n.sum, n.n, sign, t) {
-				return false
-			}
-		}
-		return true
-	}
+	served := func(t tier) listState { return listState{own: t, rows: listNone} }
+	whole := func(t tier) listState { return listState{own: t, rows: t} }
+	rowsOnly := func(t tier) listState { return listState{own: listNone, rows: t} }
 	ga := &graphAuth{s: s, g: g, dirty: dirty, recs: map[[32]byte]*authRecord{}, pend: map[[32]byte]*graphPend{},
 		nodes: map[[32]byte]*graphBody{}, aux: map[[32]byte]uint64{}, zero: map[[32]byte]bool{}, queue: map[[32]byte]bool{},
 		add: addChunk}
@@ -47747,9 +47771,6 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		v := ch.v
 		if !v.loaded || !v.ok || v.sha != ch.sha || len(v.issues) > 0 {
 			return res, "manifest read"
-		}
-		if (ch.retier || !ch.add) && !nodes(v, -1, ch.from) || (ch.retier || ch.add) && !nodes(v, 1, ch.to) {
-			return res, "chunk length"
 		}
 		obj, objErr := decodeHexSHA256(v.objSHA)
 		if ch.retier { // on the side it is counted on; a flip below moves it at its new tier
@@ -47759,7 +47780,9 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 				}
 				ga.serve(obj, v.total, -1, ch.from)
 				ga.serve(obj, v.total, 1, ch.to)
-			} else if !cdc(v, -1, ch.from) || !cdc(v, 1, ch.to) {
+				list(v, -1, served(ch.from))
+				list(v, 1, served(ch.to))
+			} else if !list(v, -1, whole(ch.from)) || !list(v, 1, whole(ch.to)) {
 				return res, "chunk length"
 			}
 			continue
@@ -47770,17 +47793,19 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 					return res, "manifest side"
 				}
 				ga.serve(obj, v.total, -1, ch.from)
-			} else if !cdc(v, -1, ch.from) {
+				list(v, -1, served(ch.from))
+			} else if !list(v, -1, whole(ch.from)) {
 				return res, "chunk length"
 			}
 			continue
 		}
 		if objErr == nil && ga.present(obj) {
 			ga.serve(obj, v.total, 1, ch.to)
+			list(v, 1, served(ch.to))
 			ga.aux[ch.sha] = graphObjKey(obj, true)
 			continue
 		}
-		if !cdc(v, 1, ch.to) {
+		if !list(v, 1, whole(ch.to)) {
 			return res, "chunk length"
 		}
 		ga.aux[ch.sha] = graphObjKey(obj, false)
@@ -47799,12 +47824,12 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		switch {
 		case body && !now:
 			ga.serve(obj, v.total, -1, t)
-			if !cdc(v, 1, t) {
+			if !list(v, 1, rowsOnly(t)) {
 				return res, "chunk length"
 			}
 		case !body && now:
 			ga.serve(obj, v.total, 1, t)
-			if !cdc(v, -1, t) {
+			if !list(v, -1, rowsOnly(t)) {
 				return res, "chunk length"
 			}
 		default:
@@ -47826,6 +47851,11 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		return res, why
 	}
 	rep.GraphRecordReads += gr.reads
+	why = ls.run()
+	rep.GraphListReads += ls.reads
+	if why != "" {
+		return res, why
+	}
 	// DF140: volumes, from the scan's capture or, for a delta mark, from the roots new to the graph.
 	vols := mk.vols
 	if scan == nil {
@@ -47914,6 +47944,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	ga.apply()
 	gr.apply(g)
 	gv.apply(g)
+	ls.apply(&g.lists)
 	g.roots += d.roots
 	for _, id := range dropped {
 		g.sroots -= len(g.snaps[id].roots)
@@ -47981,9 +48012,16 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		ga.trNodes = map[[32]byte]*graphBody{}
 	}
 	parallelForState(len(jr), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
-		func(h *packHandles, k int) { jr[k].v = s.analyzeManifest(jr[k].id, jr[k].sha, h) })
+		func(h *packHandles, k int) { jr[k].v = s.analyzeManifest(jr[k].id, jr[k].sha, h, false) })
 	rep.GraphReads += len(jr)
 	trBodies := map[[32]byte]bool{}
+	var trLists listEdges
+	trChunk := func(sum [32]byte, n int64, t tier) {
+		tr.chunks.put(sum, n)
+		if trT != nil {
+			foldT(sum, t)
+		}
+	}
 	for _, r := range jr {
 		v := r.v
 		if !v.loaded || !v.ok || v.sha != r.sha || len(v.issues) > 0 {
@@ -47991,12 +48029,6 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		}
 		tr.manifests.put(r.sha, 0)
 		trIDs[r.id] = true
-		for _, n := range v.nodes {
-			tr.chunks.put(n.sum, n.n)
-			if trT != nil {
-				foldT(n.sum, r.t)
-			}
-		}
 		if obj, err := decodeHexSHA256(v.objSHA); err == nil && ga.present(obj) {
 			if !ga.transient(obj, v.total, authHardDepth+1, tr, trBodies) {
 				return res, "journal root record"
@@ -48004,19 +48036,25 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			if trT != nil {
 				foldBody(obj, r.t, map[[32]byte]bool{})
 			}
+			trLists.add(&v.tree, served(r.t))
 			continue
 		}
 		if ga.why != "" {
 			return res, ga.why
 		}
-		var prev int64
-		for i := range v.ends {
-			tr.chunks.put([32]byte(v.sums[i*32:i*32+32]), v.ends[i]-prev)
-			if trT != nil {
-				foldT([32]byte(v.sums[i*32:i*32+32]), r.t)
-			}
-			prev = v.ends[i]
+		trLists.add(&v.tree, whole(r.t))
+		v.eachOwn(func(sum [32]byte, n int64) bool { trChunk(sum, n, r.t); return true })
+	}
+	// What the graph counts at least as hot is live and checked without the transient root.
+	n, err := s.listVisit(&trLists, g.listLive, func(ref *listRef, st listState, rows []byte) {
+		trChunk(ref.sum, int64(ref.n), st.own)
+		if ref.level == 0 && st.rows != listNone {
+			listRowsEach(rows, func(sum [32]byte, n int64) bool { trChunk(sum, n, st.rows); return true })
 		}
+	})
+	rep.GraphListReads += n
+	if err != nil {
+		return res, "journal root chunk list"
 	}
 	trReps := map[string]bool{}         // DF82: roots of UUIDs only this mark's transient roots name
 	trRepOwn := map[string][]graphRef{} // DF117: their closures
@@ -48163,18 +48201,27 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			return res, "audit: representation roots"
 		} else if why := s.graphAuditVolumes(g, vols); why != "" {
 			return res, why
+		} else if why := s.graphAuditLists(g, mk.trees); why != "" {
+			return res, why
 		}
 		res.graphLive = tr
 		res.graphRefs = func(id string) bool { return trIDs[id] || g.refUUID(id) }
 		return res, ""
 	}
 
-	// The rotation (DF48 bound): one slice of the live manifests is read again; each must still hash to its key
-	// and every chunk of its closure must be counted with its length. One slice of the generation's pages too.
-	// Only delta marks advance it, so every slice comes round within markMemoRotation of them.
+	// The rotation (DF48): one slice of the live manifests is read again; each must still hash to its key, and
+	// every chunk of its record and the root of its list must be counted. One slice of the generation's pages too.
+	// Only delta marks advance it. DF170: what is read again is immutable and named by digest, and damage loses
+	// nothing meanwhile, since what a counted manifest or node names stays live; so the slices of a large store are
+	// smaller and its turn longer, but never past graphTurnMax times markMemoRotation (graphTurn).
 	rot := max(markMemoRotation, 1)
 	s.markPass++
-	slice := byte(s.markPass % uint64(rot))
+	pass := s.markPass
+	slice := pass % uint64(rot)
+	g.mu.RLock()
+	turn := graphTurn(g.mans.live, graphAuditRecords)
+	bodyTurn := graphTurn(len(g.bodies)+len(g.reps), graphAuditRecords)
+	g.mu.RUnlock()
 	type audit struct {
 		sha [32]byte
 		id  string
@@ -48183,13 +48230,13 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	var aud []audit
 	g.mu.RLock()
 	for i := range g.mans.keys {
-		if g.mans.cnt[i] > 0 && int(g.mans.keys[i][0])%rot == int(slice) {
+		if g.mans.cnt[i] > 0 && graphSlice(&g.mans.keys[i])%turn == pass%turn {
 			aud = append(aud, audit{sha: g.mans.keys[i], id: g.manifestID(i)})
 		}
 	}
 	g.mu.RUnlock()
 	parallelForState(len(aud), maintWorkers(), 64, func() *packHandles { return &packHandles{} }, (*packHandles).close,
-		func(h *packHandles, k int) { aud[k].v = s.analyzeManifest(aud[k].id, aud[k].sha, h) })
+		func(h *packHandles, k int) { aud[k].v = s.analyzeManifest(aud[k].id, aud[k].sha, h, false) })
 	rep.GraphReads += len(aud)
 	res.ManifestsChecked = len(changes) + len(jr) + len(aud)
 	g.mu.RLock()
@@ -48200,14 +48247,15 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			g.mu.RUnlock()
 			return res, "rotation read"
 		}
-		for _, ref := range v.nodes {
-			if cnt, n := g.chunks.count(ref.sum); cnt == 0 || n != ref.n {
+		k := g.mans.aux[g.mans.find(a.sha)]
+		if v.tree.n > 0 {
+			if c := g.lists[v.tree.sum]; c.ref != v.tree || c.own == 0 || k&1 == 0 && c.rows == 0 {
 				g.mu.RUnlock()
-				log.Printf("zeros3: live graph: manifest %x has a list node the graph does not count; rebuilding", a.sha[:6])
+				log.Printf("zeros3: live graph: manifest %x has a list the graph does not count; rebuilding", a.sha[:6])
 				return res, "rotation audit"
 			}
 		}
-		if k := g.mans.aux[g.mans.find(a.sha)]; k&1 == 1 {
+		if k&1 == 1 {
 			// Served by its object's record (DF82): that record must be counted; its CDC list is not live.
 			obj, err := decodeHexSHA256(v.objSHA)
 			if gb := g.bodies[obj]; err != nil || graphObjKey(obj, true) != k || gb == nil || gb.size != v.total {
@@ -48217,27 +48265,22 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			}
 			continue
 		}
-		var prev int64
-		for i := range v.ends {
-			cnt, n := g.chunks.count([32]byte(v.sums[i*32 : i*32+32]))
-			if cnt == 0 || n != v.ends[i]-prev {
-				g.mu.RUnlock()
-				log.Printf("zeros3: live graph: manifest %x has a chunk the graph does not count; rebuilding", a.sha[:6])
-				return res, "rotation audit"
-			}
-			prev = v.ends[i]
+		if !v.eachOwn(g.countsChunk) {
+			g.mu.RUnlock()
+			log.Printf("zeros3: live graph: manifest %x has a chunk the graph does not count; rebuilding", a.sha[:6])
+			return res, "rotation audit"
 		}
 	}
 	// DF82: the same slice of the live records is read again and must give the edges they are counted by.
 	var bodyAud [][32]byte
 	for sha := range g.bodies {
-		if int(sha[0])%rot == int(slice) {
+		if graphSlice(&sha)%bodyTurn == pass%bodyTurn {
 			bodyAud = append(bodyAud, sha)
 		}
 	}
 	var repAud []string
 	for u := range g.reps {
-		if int(crc32.ChecksumIEEE([]byte(u)))%rot == int(slice) {
+		if uint64(crc32.ChecksumIEEE([]byte(u)))%bodyTurn == pass%bodyTurn {
 			repAud = append(repAud, u)
 		}
 	}
@@ -48270,11 +48313,16 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			return res, "rotation record audit"
 		}
 	}
-	if err := s.graphPageSlice(c, rot, int(slice)); err != nil {
+	if err := s.graphPageSlice(c, pass); err != nil {
 		s.nsFailed(err)
 		return res, "namespace page"
 	}
-	n, why := s.graphVolumeSlice(g, rot, int(slice), s.markPass)
+	n, why = s.graphListSlice(g, pass)
+	rep.GraphListReads += n
+	if why != "" {
+		return res, why
+	}
+	n, why = s.graphVolumeSlice(g, rot, int(slice), pass)
 	rep.GraphVolumeReads += n
 	if why != "" {
 		return res, why
@@ -48761,7 +48809,7 @@ func (s *Store) graphRepsAdvance(g *liveGraph, d *graphDelta, logged map[string]
 		}
 	}
 	parallelForState(len(ws), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
-		func(h *packHandles, k int) { ws[k].v = s.analyzeManifest(ws[k].id, ws[k].sha, h) })
+		func(h *packHandles, k int) { ws[k].v = s.analyzeManifest(ws[k].id, ws[k].sha, h, false) })
 	gr.reads += len(ws)
 	for _, w := range ws {
 		read[w.sha] = w.v
@@ -48919,13 +48967,14 @@ func graphFlip(m map[[32]byte]bool, sum [32]byte) {
 }
 
 // graphPageSlice reads and validates, bypassing the page cache, the generation pages of one rotation slice.
-func (s *Store) graphPageSlice(c *nsCapture, rot, slice int) error {
+func (s *Store) graphPageSlice(c *nsCapture, pass uint64) error {
 	var buf, scratch []byte
 	for _, t := range []*nsTable{c.obj, c.hist} {
 		if t == nil {
 			continue
 		}
-		for i := slice; i < t.pages(); i += rot {
+		turn := graphTurn(t.pages(), graphAuditPages)
+		for i := int(pass % turn); i < t.pages(); i += int(turn) {
 			b, err := t.readPage(i, buf)
 			if err != nil {
 				return err
@@ -48937,6 +48986,442 @@ func (s *Store) graphPageSlice(c *nsCapture, rot, slice int) error {
 		}
 	}
 	return nil
+}
+
+// ---- shared chunk lists in marks and scans (DF170) ------------------------------------------------------------
+//
+// The nodes of paged chunk lists (section 5a) are immutable, named by digest and shared: versions, snapshots,
+// copies and forks of an object differ in one path of them. Marks and scans used to expand the whole list of every
+// manifest they met, so a small append to a long object cost its length twice, and a full scan the sum of the lengths
+// of all versions. Now a list is an edge to its tree's root, and a node is read when it matters:
+//
+//   - The live graph counts references per node (listCount), as DF140 does for volume maps: a node is read when it
+//     becomes live or stops being live (or its tier changes), and adds what it added. A live node counts itself, each
+//     child reference and each row once, however many lists hold it.
+//   - Two counts per node, because an authoritative body may serve an object: the manifest then keeps its nodes
+//     live, but not the chunks its leaves name. own counts every reference, rows those through which the rows
+//     are live too. Each has its tier shares (DF117).
+//   - A reference states level, rows, bytes and length of its node, and a node is checked against all of it when it
+//     is read, so equal references need one check. Two different references to one digest cannot both be right;
+//     they abandon the graph, or the shared scan, for the full one.
+//   - A full scan visits each distinct node once. When any node cannot be used it starts again and expands every
+//     list by itself, so what it reports about damage, and for which root, is what it always was.
+//
+// Validity: a count stands while its node's bytes are what the digest names. That is proved when they are read; a
+// rotation reads every live node again within one turn of marks (graphListSlice). A node damaged since is found
+// then, by the next explicit pass, or by verify; until then its counts keep everything it names live. Presence
+// and payload of chunks are checked as before: a count is liveness, never evidence that bytes are intact.
+
+// listShareOn lets scans share list nodes; false makes every scan expand (tests and labs compare the two).
+var listShareOn = true
+
+// What one delta mark reads again of the records, namespace pages (16 KiB) and snapshot entries it already counts,
+// while that is at least one full turn in graphTurnMax*markMemoRotation marks.
+var (
+	graphAuditRecords = 2048
+	graphAuditPages   = 128
+	graphAuditEntries = 16384
+	graphTurnMax      = uint64(8)
+)
+
+// graphTurn is the number of delta marks over which n immutable items are all read again: markMemoRotation, doubled
+// (so that growth repeats no slice early) until a mark reads about perMark of them, at most graphTurnMax times.
+func graphTurn(n, perMark int) uint64 {
+	rot := uint64(max(markMemoRotation, 1))
+	turn := rot
+	for turn < rot*graphTurnMax && turn*uint64(max(perMark, 1)) < uint64(n) {
+		turn *= 2
+	}
+	return turn
+}
+
+// graphSlice spreads digests over turns.
+func graphSlice(sum *[32]byte) uint64 { return uint64(binary.LittleEndian.Uint32(sum[:])) }
+
+// countsChunk reports that the graph counts a chunk with this length (held: g.mu).
+func (g *liveGraph) countsChunk(sum [32]byte, n int64) bool {
+	cnt, have := g.chunks.count(sum)
+	return cnt > 0 && have == n
+}
+
+// listNone: not live. It sorts after every tier, so min gives the hotter of two states.
+const listNone = numTiers
+
+// listState is how a list node is live: itself, and what its rows name.
+type listState struct{ own, rows tier }
+
+// listCount is a live node in the live graph.
+type listCount struct {
+	ref       listRef
+	own, rows uint32
+	ownT      tierHW
+	rowsT     tierHW
+}
+
+func (c *listCount) state() listState {
+	st := listState{listNone, listNone}
+	if c.own > 0 {
+		st.own = c.ownT.at()
+	}
+	if c.rows > 0 {
+		st.rows = c.rowsT.at()
+	}
+	return st
+}
+
+// listLive is how the graph counts the node ref names.
+func (g *liveGraph) listLive(ref *listRef) listState {
+	if c, ok := g.lists[ref.sum]; ok && c.ref == *ref {
+		return c.state()
+	}
+	return listState{listNone, listNone}
+}
+
+// listRowsEach calls f for each row of a leaf until f returns false.
+func listRowsEach(rows []byte, f func(sum [32]byte, n int64) bool) bool {
+	for ; len(rows) > 0; rows = rows[manifestBinChunk:] {
+		if !f([32]byte(rows), int64(binary.LittleEndian.Uint32(rows[32:]))) {
+			return false
+		}
+	}
+	return true
+}
+
+// listReadBatch bounds the nodes (12 KiB at most) held at once.
+const listReadBatch = 2048
+
+// listReadAll reads and validates the nodes refs name, in physical order and in bounded batches, and calls f for each.
+// It stops at the first node that cannot be used, or when f returns false.
+func (s *Store) listReadAll(refs []listRef, f func(ref *listRef, rows []byte) bool) error {
+	type pos struct {
+		pack int32
+		off  uint64
+	}
+	st := s.packSnap()
+	at := make(map[[32]byte]pos, len(refs))
+	for i := range refs {
+		if loc, ok := st.lookup(refs[i].sum); ok {
+			at[refs[i].sum] = pos{loc.pack, loc.off}
+		} else {
+			at[refs[i].sum] = pos{-1, 0}
+		}
+	}
+	slices.SortFunc(refs, func(a, b listRef) int {
+		x, y := at[a.sum], at[b.sum]
+		return cmp.Or(cmp.Compare(x.pack, y.pack), cmp.Compare(x.off, y.off), bytes.Compare(a.sum[:], b.sum[:]))
+	})
+	for len(refs) > 0 {
+		batch := refs[:min(listReadBatch, len(refs))]
+		refs = refs[len(batch):]
+		rows, errs := make([][]byte, len(batch)), make([]error, len(batch))
+		parallelForState(len(batch), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+			func(h *packHandles, i int) {
+				data, err := s.casReadH(batch[i].sum, nil, h)
+				if err == nil {
+					data, err = parseListNode(&batch[i], data)
+				}
+				rows[i], errs[i] = data, err
+			})
+		for i := range batch {
+			if errs[i] != nil {
+				return fmt.Errorf("chunk list node %x: %w", batch[i].sum, errs[i])
+			}
+			if !f(&batch[i], rows[i]) {
+				return nil
+			}
+		}
+	}
+	return nil
+}
+
+// listAdvance settles changed references to list nodes, from the highest level down: only higher levels name a node,
+// so its counts are final when its level is reached.
+type listAdvance struct {
+	s     *Store
+	tiers bool // the graph tracks tiers; otherwise every reference counts as cold
+	cur   map[[32]byte]listCount
+	add   func(sum [32]byte, n, sign int64, t tier) bool
+	pend  [listMaxLevel + 1]map[[32]byte]*listDelta
+	next  map[[32]byte]listCount // the changed nodes' counts (own 0: no longer live)
+	node  func(ref *listRef, st listState, rows []byte)
+	reads int
+	why   string
+}
+
+type listDelta struct {
+	ref       listRef
+	own, rows tierDelta
+}
+
+// edge adds (sign 1) or removes (-1) one reference. An aspect of st that is listNone does not change.
+func (a *listAdvance) edge(ref *listRef, st listState, sign int64) {
+	m := a.pend[ref.level]
+	if m == nil {
+		m = map[[32]byte]*listDelta{}
+		a.pend[ref.level] = m
+	}
+	e := m[ref.sum]
+	if e == nil {
+		e = &listDelta{ref: *ref}
+		m[ref.sum] = e
+	} else if e.ref != *ref {
+		a.why = "chunk list reference"
+		return
+	}
+	at := func(t tier) tier {
+		if a.tiers {
+			return t
+		}
+		return tierCold // the tiers an untracked graph's changes carry mean nothing
+	}
+	if st.own != listNone {
+		e.own[at(st.own)] += sign
+	}
+	if st.rows != listNone {
+		e.rows[at(st.rows)] += sign
+	}
+}
+
+// run settles every pending reference; a reason means the counts could not be advanced.
+func (a *listAdvance) run() string {
+	a.next = map[[32]byte]listCount{}
+	for level := listMaxLevel; level >= 0 && a.why == ""; level-- {
+		var cross []listRef
+		for sum, e := range a.pend[level] {
+			if e.own == (tierDelta{}) && e.rows == (tierDelta{}) {
+				continue
+			}
+			c, ok := a.cur[sum]
+			if _, twice := a.next[sum]; twice || ok && c.ref != e.ref {
+				return "chunk list reference"
+			}
+			old := c.state()
+			ownT, ok1 := c.ownT.add(c.own, e.own)
+			rowsT, ok2 := c.rowsT.add(c.rows, e.rows)
+			if !ok1 || !ok2 {
+				log.Printf("zeros3: live graph: list node %x count out of range; rebuilding", sum[:6])
+				return "chunk list count"
+			}
+			c = listCount{ref: e.ref, own: uint32(int64(c.own) + e.own.net()), rows: uint32(int64(c.rows) + e.rows.net()), ownT: ownT, rowsT: rowsT}
+			if c.rows > c.own {
+				return "chunk list count"
+			}
+			a.next[sum] = c
+			if c.state() != old {
+				cross = append(cross, e.ref)
+			}
+		}
+		a.pend[level] = nil
+		a.reads += len(cross)
+		err := a.s.listReadAll(cross, func(ref *listRef, rows []byte) bool {
+			c, n := a.cur[ref.sum], a.next[ref.sum]
+			a.move(ref, c.state(), n.state(), rows)
+			return a.why == ""
+		})
+		if err != nil {
+			a.why = "chunk list node"
+		}
+	}
+	return a.why
+}
+
+// move replaces what a node counts in one state by what it counts in another.
+func (a *listAdvance) move(ref *listRef, from, to listState, rows []byte) {
+	put := func(sum [32]byte, n int64, from, to tier) bool {
+		return from == to || (from == listNone || a.add(sum, n, -1, from)) && (to == listNone || a.add(sum, n, 1, to))
+	}
+	ok := put(ref.sum, int64(ref.n), from.own, to.own)
+	if ref.level == 0 {
+		if from.rows != to.rows {
+			ok = ok && listRowsEach(rows, func(sum [32]byte, n int64) bool { return put(sum, n, from.rows, to.rows) })
+		}
+	} else {
+		for p := rows; len(p) > 0; p = p[listChildRow:] {
+			c := listChild(p, ref.level-1)
+			a.edge(&c, from, -1)
+			a.edge(&c, to, 1)
+		}
+	}
+	if !ok && a.why == "" {
+		a.why = "chunk length"
+	}
+	if a.node != nil {
+		a.node(ref, to, rows)
+	}
+}
+
+// apply installs the settled counts (under g.mu).
+func (a *listAdvance) apply(lists *map[[32]byte]listCount) {
+	if *lists == nil {
+		*lists = make(map[[32]byte]listCount, len(a.next))
+	}
+	for sum, c := range a.next {
+		if c.own == 0 {
+			delete(*lists, sum)
+		} else {
+			(*lists)[sum] = c
+		}
+	}
+}
+
+// addLists counts the lists of the persistent roots' manifests, each once, on its final side and tier; node hears about
+// every node. b.bad is set when they cannot be counted.
+func (b *graphBuilder) addLists(s *Store, node func(ref *listRef, st listState, rows []byte)) {
+	g := b.g
+	a := &listAdvance{s: s, tiers: g.tiers != nil, node: node, add: func(sum [32]byte, n, _ int64, t tier) bool {
+		p := g.chunks.slot(sum)
+		if g.chunks.cnt[p] > 0 && g.chunks.lens[p] != n || !g.chunks.add(p, 1) {
+			return false
+		}
+		g.chunks.lens[p] = n
+		return g.tiers == nil || g.chunks.shareAdd(p, t, 1)
+	}}
+	a.manifests(g, b.trees)
+	if why := a.run(); why != "" {
+		b.bad = why
+		return
+	}
+	a.apply(&g.lists)
+}
+
+// manifests adds one reference per live manifest of trees, on the side and at the tier the graph counts it.
+func (a *listAdvance) manifests(g *liveGraph, trees map[[32]byte]listRef) {
+	for sha, tree := range trees {
+		p := g.mans.find(sha)
+		if p < 0 || g.mans.cnt[p] == 0 {
+			a.why = "chunk list manifest"
+			return
+		}
+		t := tierCold
+		if g.tiers != nil {
+			t = g.mans.tierAt(p)
+		}
+		st := listState{own: t, rows: t}
+		if g.mans.aux[p]&1 == 1 {
+			st.rows = listNone
+		}
+		a.edge(&tree, st, 1)
+	}
+}
+
+// listEdges are lists to visit, by the digest of their root and the hottest state asked for.
+type listEdges struct {
+	m   map[[32]byte]*listEdge
+	bad bool // two references to one digest differ
+}
+
+type listEdge struct {
+	ref listRef
+	st  listState
+}
+
+// add asks for the list ref names; a flat manifest's (n 0) is none.
+func (l *listEdges) add(ref *listRef, st listState) {
+	if ref.n == 0 {
+		return
+	}
+	if l.m == nil {
+		l.m = map[[32]byte]*listEdge{}
+	}
+	e := l.m[ref.sum]
+	if e == nil {
+		l.m[ref.sum] = &listEdge{*ref, st}
+		return
+	}
+	l.bad = l.bad || e.ref != *ref
+	e.st = listState{min(e.st.own, st.own), min(e.st.rows, st.rows)}
+}
+
+// listVisit visits every distinct node the lists reach, once, in the hottest state any of them asks for. A node that
+// counted already gives at least as much of is left out with all below it. It fails on the first node that cannot be used.
+func (s *Store) listVisit(lists *listEdges, counted func(*listRef) listState, node func(ref *listRef, st listState, rows []byte)) (reads int, err error) {
+	var levels [listMaxLevel + 1]listEdges
+	for _, e := range lists.m {
+		levels[e.ref.level].add(&e.ref, e.st)
+	}
+	if lists.bad {
+		return 0, errors.New("chunk list: differing references to a node")
+	}
+	for level := listMaxLevel; level >= 0; level-- {
+		l := &levels[level]
+		if l.bad {
+			return reads, errors.New("chunk list: differing references to a node")
+		}
+		refs := make([]listRef, 0, len(l.m))
+		for _, e := range l.m {
+			if counted != nil {
+				if have := counted(&e.ref); have.own <= e.st.own && have.rows <= e.st.rows {
+					continue
+				}
+			}
+			refs = append(refs, e.ref)
+		}
+		reads += len(refs)
+		err := s.listReadAll(refs, func(ref *listRef, rows []byte) bool {
+			st := l.m[ref.sum].st
+			node(ref, st, rows)
+			for p := rows; level > 0 && len(p) > 0; p = p[listChildRow:] {
+				c := listChild(p, ref.level-1)
+				levels[level-1].add(&c, st)
+			}
+			return true
+		})
+		if err != nil {
+			return reads, err
+		}
+		l.m = nil
+	}
+	return reads, nil
+}
+
+// graphListSlice reads one rotation slice of the live list nodes again: each must be the node it is counted as, and all
+// it names must be counted.
+func (s *Store) graphListSlice(g *liveGraph, pass uint64) (reads int, why string) {
+	turn := graphTurn(len(g.lists), volAuditNodes)
+	var refs []listRef
+	for sum, c := range g.lists {
+		if graphSlice(&sum)%turn == pass%turn {
+			refs = append(refs, c.ref)
+		}
+	}
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+	bad := false
+	err := s.listReadAll(refs, func(ref *listRef, rows []byte) bool {
+		c := g.lists[ref.sum]
+		ok := c.own > 0 && g.countsChunk(ref.sum, int64(ref.n))
+		if ref.level == 0 {
+			ok = ok && (c.rows == 0 || listRowsEach(rows, g.countsChunk))
+		} else {
+			for p := rows; ok && len(p) > 0; p = p[listChildRow:] {
+				r := listChild(p, ref.level-1)
+				k := g.lists[r.sum]
+				ok = k.ref == r && k.own > 0 && (c.rows == 0 || k.rows > 0)
+			}
+		}
+		if !ok {
+			log.Printf("zeros3: live graph: list node %x is not counted exactly; rebuilding", ref.sum[:6])
+			bad = true
+		}
+		return ok
+	})
+	if err != nil {
+		return len(refs), "rotation list node"
+	}
+	if bad {
+		return len(refs), "rotation list audit"
+	}
+	return len(refs), ""
+}
+
+// graphAuditLists compares the graph's list counts with a fresh count of the lists an explicit pass's scan found.
+func (s *Store) graphAuditLists(g *liveGraph, trees map[[32]byte]listRef) string {
+	a := &listAdvance{s: s, tiers: g.tiers != nil, add: func([32]byte, int64, int64, tier) bool { return true }}
+	a.manifests(g, trees)
+	if a.run() != "" || !maps.Equal(a.next, g.lists) {
+		return "audit: chunk lists"
+	}
+	return ""
 }
 
 func (m *reachManifest) chunkRefs() []chunkRef {
@@ -48951,8 +49436,11 @@ func (m *reachManifest) chunkRefs() []chunkRef {
 
 // analyzeManifest reads manifest uuid (whose journal-recorded digest is sha) from
 // storage and judges it. The subject of each issue is supplied by the merge.
-func (s *Store) analyzeManifest(uuid string, sha [32]byte, h *packHandles) *reachManifest {
-	m := &reachManifest{}
+//
+// Without expand a paged list's tree is not read: the caller settles it with every other tree it meets, so a node
+// that several of them share is read once (DF170).
+func (s *Store) analyzeManifest(uuid string, sha [32]byte, h *packHandles, expand bool) *reachManifest {
+	m := &reachManifest{expanded: expand}
 	data, verified, rerr := s.loadManifestBytesV(uuid, sha, h)
 	if rerr != nil {
 		kind, detail := "invalid", rerr.Error()
@@ -48979,14 +49467,26 @@ func (s *Store) analyzeManifest(uuid string, sha [32]byte, h *packHandles) *reac
 		// field is materialized; the object digest is the only one the scan keeps.
 		var obj []byte
 		var lost []graphRef
-		bm, rows, err := expandManifest(data, false, false, &obj, s.listNodeStored(h), func(r *listRef, _ []byte, err error) {
-			ref := graphRef{sum: r.sum, n: int64(r.n)}
-			m.nodes = append(m.nodes, ref)
-			if err != nil {
-				lost = append(lost, ref)
-				bad(fmt.Sprintf("chunk list node %x: %v", r.sum, err))
+		var bm manifestV1
+		var rows []byte
+		var err error
+		if !expand && isPagedManifest(data) {
+			if bm, rows, err = decodePagedManifest(data, false, false, &obj); err == nil {
+				m.tree, bm.pages = bm.pages.list, nil
 			}
-		})
+		} else {
+			bm, rows, err = expandManifest(data, false, false, &obj, s.listNodeStored(h), func(r *listRef, _ []byte, err error) {
+				if m.tree.n == 0 { // parents first: the root of the tree
+					m.tree = *r
+				}
+				ref := graphRef{sum: r.sum, n: int64(r.n)}
+				m.nodes = append(m.nodes, ref)
+				if err != nil {
+					lost = append(lost, ref)
+					bad(fmt.Sprintf("chunk list node %x: %v", r.sum, err))
+				}
+			})
+		}
 		if len(lost) > 0 {
 			m.nodes = lost
 			return m
@@ -49041,6 +49541,9 @@ func (s *Store) analyzeManifest(uuid string, sha [32]byte, h *packHandles) *reac
 	if fast {
 		if n := len(m.ends); n > 0 {
 			sum = m.ends[n-1]
+		}
+		if !expand {
+			sum += m.tree.bytes
 		}
 	} else {
 		valid := true
@@ -49138,6 +49641,10 @@ type reachOpts struct {
 	// fullSnapshots decodes every snapshot in full for its roots instead of taking them from the validated
 	// root tables of scanSnapshotRoots (DF93, DF104): the independent oracle of the tests.
 	fullSnapshots bool
+	// expand reads every manifest's whole chunk list by itself, as a scan did before DF170. A scan that hands
+	// lists out (obs, cur, keepManifests, memo) or checks payloads (deep) does so; the others read each distinct
+	// node of the paged lists once, and start again with expand when one cannot be used, for the exact issues.
+	expand bool
 }
 
 // maintMark is the root set of an online pass (section 13d2).
@@ -49146,6 +49653,8 @@ type maintMark struct {
 	mans  []journalRoot
 	parts []reachUpload
 	jEnd  int64 // the journal is validated up to here: later frames may be in flight
+	// trees: the lists of the paged manifests a full scan of this mark found under persistent roots (DF170).
+	trees map[[32]byte]listRef
 	// vols: the volume roots a full scan of this mark read, taken after the writer grace period (DF140).
 	vols *volCapture
 }
@@ -49312,6 +49821,33 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	}
 	histObjs = nil
 
+	// DF170: a scan that shares list nodes starts again from these roots when a node cannot be used, expanding
+	// every list by itself. The roots are not enumerated twice: a mark's views of the namespace can be read once.
+	if o.expand || deep || obs != nil || o.cur != nil || o.keepManifests || o.memo != nil || !listShareOn {
+		out, _ := s.reachabilitySettle(o, res, steps, ups, issues, true)
+		return out, nil
+	}
+	base := res
+	base.Issues = slices.Clip(res.Issues)
+	out, ok := s.reachabilitySettle(o, res, steps, ups, issues, false)
+	if !ok {
+		if o.graph != nil {
+			o.graph.bad, o.graph = "chunk list", nil
+		}
+		if o.mark != nil {
+			o.mark.trees = nil
+		}
+		out, _ = s.reachabilitySettle(o, base, steps, ups, issues, true)
+	}
+	return out, nil
+}
+
+// reachabilitySettle is a scan from its enumerated roots on: stages 2 and 3 and the chunk pass. It fails, only without
+// expand, when a node of a paged list cannot be used.
+func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []reachStep, ups []reachUpload, issues []VerifyIssue, expand bool) (reachabilityResult, bool) {
+	deep, obs := o.deep, o.obs
+	var lists listEdges
+
 	// Stage 2: analyse each distinct manifest UUID once, a block at a time. The
 	// digest the journal recorded for the first root that names a UUID is the one
 	// used to find it (two roots may legally share a UUID; each root's own claim is
@@ -49373,7 +49909,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 			func(h *packHandles, k int) {
 				i := visit[k]
 				st := &steps[uniq[i]]
-				verdicts[i] = s.analyzeManifest(st.uuid, st.sha, h)
+				verdicts[i] = s.analyzeManifest(st.uuid, st.sha, h, expand)
 			})
 	}
 
@@ -49521,6 +50057,21 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 				if !handled {
 					want(st.scope, st.bucket, st.key, v, nil, true)
 				}
+				if v.tree.n > 0 {
+					if o.mark != nil && !st.jr {
+						if o.mark.trees == nil {
+							o.mark.trees = map[[32]byte]listRef{}
+						}
+						o.mark.trees[st.sha] = v.tree
+					}
+					if !expand {
+						e := listState{own: tierCold, rows: tierCold}
+						if handled {
+							e.rows = listNone
+						}
+						lists.add(&v.tree, e)
+					}
+				}
 				if len(v.nodes) > 0 {
 					want(st.scope, st.bucket, st.key, nil, nodeRefs(v), true)
 					if res.listNodes == nil {
@@ -49558,6 +50109,39 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 		si = end
 	}
 	mergeSteps(si, len(steps))
+	// DF170: the paged lists. A graph under construction counts their nodes; what it does not count (a list only
+	// this mark's transient roots name, every list without a graph) is visited once.
+	node := func(ref *listRef, st listState, rows []byte) {
+		if expand {
+			return // the merge has taken every list whole
+		}
+		put := func(sum [32]byte, n int64) bool {
+			tbl.put(sum, n)
+			if res.directChunks != nil {
+				res.directChunks.put(sum, n)
+			}
+			return true
+		}
+		put(ref.sum, int64(ref.n))
+		if res.listNodes == nil {
+			res.listNodes = newDigestTable(1024)
+		}
+		res.listNodes.put(ref.sum, int64(ref.n))
+		if ref.level == 0 && st.rows != listNone {
+			listRowsEach(rows, put)
+		}
+	}
+	var counted func(*listRef) listState
+	if o.graph != nil && o.graph.bad == "" {
+		if o.graph.addLists(s, node); o.graph.bad == "" {
+			counted = o.graph.g.listLive
+		}
+	}
+	if !expand {
+		if _, err := s.listVisit(&lists, counted, node); err != nil {
+			return reachabilityResult{}, false
+		}
+	}
 	vols := s.captureVolumes(nil)
 	if o.mark != nil {
 		o.mark.vols = vols
@@ -49598,7 +50182,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	for _, sha := range res.ManifestSHA {
 		res.manTbl.put(sha, 0)
 	}
-	return res, nil
+	return res, true
 }
 
 // chunkFailure is one referenced digest that failed its existence or integrity check.
@@ -57648,12 +58232,15 @@ type MaintReport struct {
 	GraphBytes  int64  `json:"graph_bytes,omitempty"`
 	// DF82: authority records the graph read (changed, newly live, transient and the rotation slice), and live
 	// manifests that moved between their CDC list and their object's record.
-	GraphRecordReads int    `json:"graph_record_reads,omitempty"`
-	GraphFlips       int    `json:"graph_side_moves,omitempty"`
-	GraphVolumeReads int    `json:"graph_volume_reads,omitempty"` // DF140: volume roots and map nodes read
-	GraphAudit       string `json:"graph_audit,omitempty"`        // an explicit pass's audit that could not compare (why)
-	YieldMicros      int64  `json:"yield_us,omitempty"`
-	PaceMicros       int64  `json:"pace_us,omitempty"`
+	GraphRecordReads int `json:"graph_record_reads,omitempty"`
+	GraphFlips       int `json:"graph_side_moves,omitempty"`
+	GraphVolumeReads int `json:"graph_volume_reads,omitempty"` // DF140: volume roots and map nodes read
+	GraphListReads   int `json:"graph_list_reads,omitempty"`   // DF170: nodes of paged chunk lists read
+	// DF170: snapshots the graph counts whose unchanged files this mark did not read again
+	GraphSnapshotsKept int    `json:"graph_snapshots_kept,omitempty"`
+	GraphAudit         string `json:"graph_audit,omitempty"` // an explicit pass's audit that could not compare (why)
+	YieldMicros        int64  `json:"yield_us,omitempty"`
+	PaceMicros         int64  `json:"pace_us,omitempty"`
 
 	CandidatePacks      int   `json:"candidate_packs"`
 	RewriteSourceBytes  int64 `json:"rewrite_source_bytes,omitempty"`
@@ -90485,6 +91072,7 @@ func (s *Store) scanSnapshotsWithPages(notePage func([32]byte)) (valid []snapsho
 // to disk; a fresh process decodes each snapshot once.
 type snapshotMemo struct {
 	frame   [32]byte
+	file    fileStamp  // of the file before its bytes were read (zero: unknown)
 	pages   [][32]byte // paged layout: every page of the tree; nil for a legacy frame
 	fp      [32]byte   // graphSnapPrint of the decoded descriptor
 	summary snapshotSummary
@@ -90492,6 +91080,26 @@ type snapshotMemo struct {
 	// the reachability query after it decoded these very bytes; nil until then or beyond the budget.
 	roots     []snapshotRoot
 	rootBytes int64
+}
+
+// fileStamp identifies the content of a file that is only ever replaced: any later write or rename to its path
+// changes the stamp. It says nothing about damage below the file system.
+type fileStamp struct {
+	dev, ino     uint64
+	size         int64
+	mtime, ctime int64
+}
+
+// fileStampOf is the stamp of the regular file at path, zero when it cannot be had.
+func fileStampOf(path string) (st fileStamp) {
+	fi, err := os.Lstat(path)
+	if err != nil || !fi.Mode().IsRegular() {
+		return st
+	}
+	if sys, ok := fi.Sys().(*syscall.Stat_t); ok {
+		st = fileStamp{uint64(sys.Dev), sys.Ino, sys.Size, sys.Mtim.Nano(), sys.Ctim.Nano()}
+	}
+	return st
 }
 
 // snapshotRoot is one snapshot entry as a GC root: its key and the manifest it names.
@@ -90525,6 +91133,22 @@ func (s *Store) scanSnapshotCatalog(full func(id string) bool, notePage func([32
 }
 
 func (s *Store) scanSnapshotCatalogWithPageReuse(full func(id string) bool, notePage func([32]byte), reuse bool) (valid []snapshotCatalogEntry, issues []VerifyIssue) {
+	return s.scanSnapshotCatalogOpts(snapScanOpts{full: full, notePage: notePage, reuse: reuse})
+}
+
+// snapScanOpts are the choices of scanSnapshotCatalog and its variants.
+type snapScanOpts struct {
+	full     func(id string) bool
+	notePage func([32]byte)
+	reuse    bool
+	// keep (DF170) lets a snapshot be answered from its memo without reading its file or pages when the file's
+	// stamp is the one it had when its bytes were last proved; kept counts them.
+	keep func(id string) bool
+	kept *int
+}
+
+func (s *Store) scanSnapshotCatalogOpts(o snapScanOpts) (valid []snapshotCatalogEntry, issues []VerifyIssue) {
+	full, notePage, reuse := o.full, o.notePage, o.reuse
 	dir := filepath.Join(s.root, "snapshots")
 	ents, err := os.ReadDir(dir)
 	if err != nil {
@@ -90554,6 +91178,13 @@ func (s *Store) scanSnapshotCatalogWithPageReuse(full func(id string) bool, note
 			continue
 		}
 		present[id] = true
+		if o.keep != nil && o.keep(id) {
+			if m := s.snapMemoGet(id); m != nil && m.file != (fileStamp{}) && m.file == fileStampOf(filepath.Join(dir, name)) {
+				*o.kept++
+				valid = append(valid, snapshotCatalogEntry{id: id, memo: m})
+				continue
+			}
+		}
 		entry, detail, rerr, derr := s.readSnapshotCatalogEntry(id, filepath.Join(dir, name), full == nil || full(id), notePage, checked, slot, &scratch)
 		if rerr != nil {
 			issues = append(issues, VerifyIssue{Kind: "missing", Subject: "snapshot:" + id, Detail: rerr.Error()})
@@ -90577,6 +91208,7 @@ func (s *Store) scanSnapshotCatalogWithPageReuse(full func(id string) bool, note
 // validation failure, with detail the issue text the full scan reports for it.
 func (s *Store) readSnapshotCatalogEntry(id, path string, full bool, notePage func([32]byte), checked map[[32]byte]bool, slot **decodedCatalogPages, scratch *[]byte) (e snapshotCatalogEntry, detail string, rerr, derr error) {
 	const limit = maxSnapshotPayload + snapshotHeaderSize + 4
+	stamp := fileStampOf(path)
 	if m := s.snapMemoGet(id); !full && m != nil {
 		var buf []byte
 		if scratch != nil {
@@ -90590,7 +91222,7 @@ func (s *Store) readSnapshotCatalogEntry(id, path string, full bool, notePage fu
 			return e, "", err, nil
 		}
 		if m.frame == frame && s.snapshotPagesIntact(m, notePage, checked, buf) {
-			return snapshotCatalogEntry{id: id, memo: m}, "", nil, nil
+			return snapshotCatalogEntry{id: id, memo: s.snapMemoStamp(id, m, stamp)}, "", nil, nil
 		}
 	}
 	data, err := readBoundedFile(path, limit)
@@ -90607,7 +91239,23 @@ func (s *Store) readSnapshotCatalogEntry(id, path string, full bool, notePage fu
 		}
 	}
 	e, detail, derr = s.decodeSnapshotCatalogEntryWithPages(id, data, notePage, pages)
+	if derr == nil {
+		e.memo = s.snapMemoStamp(id, e.memo, stamp)
+	}
 	return e, detail, nil, derr
+}
+
+// snapMemoStamp records the stamp of the file whose bytes m describes. The memo is replaced, never changed in place.
+func (s *Store) snapMemoStamp(id string, m *snapshotMemo, st fileStamp) *snapshotMemo {
+	s.snapMemoMu.Lock()
+	defer s.snapMemoMu.Unlock()
+	if m.file == st || s.snapMemo[id] != m {
+		return m
+	}
+	c := *m
+	c.file = st
+	s.snapMemo[id] = &c
+	return &c
 }
 
 // decodeSnapshotCatalogEntry fully validates one stored snapshot's bytes and records their memo.
