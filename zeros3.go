@@ -63448,8 +63448,8 @@ func (q *optSched) resume(end projectionCursor) error {
 	}
 	keys := map[string]bool{} // and whether versions were pruned
 	if from != end {
-		if m := l.st.Load().lastRun(); end.offset-from.offset > optProgressTail || m != nil && m.End > from.offset {
-			return errors.New("too much of the journal is new, or folded")
+		if end.offset-from.offset > optProgressTail {
+			return errors.New("too much of the journal is new")
 		}
 		last, seq, n, appErr, err := replayJournalRange(l, from.offset, end.offset, from.seq, false, func(rec journalRecord) error {
 			if rec.recType == recordTypePruneHistory {
@@ -63467,8 +63467,9 @@ func (q *optSched) resume(end projectionCursor) error {
 			}
 			return err
 		})
+		// Folded history holds fewer records than sequence numbers, or rows that are no frames.
 		if err != nil || appErr != nil || last != end.offset || seq != end.seq || uint64(n) != end.seq-from.seq {
-			return errors.Join(errors.New("the journal after the settled position cannot be read"), err, appErr)
+			return errors.Join(errors.New("the journal after the settled position is folded or cannot be read"), err, appErr)
 		}
 	}
 	q.mu.Lock()
