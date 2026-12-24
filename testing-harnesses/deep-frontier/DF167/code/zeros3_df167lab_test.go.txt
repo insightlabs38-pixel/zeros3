@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"math/rand/v2"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -394,4 +395,59 @@ func TestDF167LabMove(t *testing.T) {
 		srv.Close()
 		os.RemoveAll(dir)
 	}
+}
+
+// TestDF167LabForeground: one reader of random 4 KiB of the packs already offloaded, alone (idle) and beside an online
+// offload of the others. The caches are kept too small to help.
+func TestDF167LabForeground(t *testing.T) {
+	t.Setenv("ZEROS3_REMOTE_ACCESS_KEY_ID", labCreds.AccessKeyID)
+	t.Setenv("ZEROS3_REMOTE_SECRET_ACCESS_KEY", labCreds.SecretAccessKey)
+	var rtt, mbit int
+	fmt.Sscanf(os.Getenv("DF167_NET"), "%d:%d", &rtt, &mbit)
+	remoteCacheBytes, remoteDiskCacheBytes = 1<<20, 0
+	dir := labCopy(t, filepath.Join(os.Getenv("DF167_TPL"), "large"))
+	n := &labNet{upstream: labEndpoint(t), rtt: time.Duration(rtt) * time.Millisecond, bps: int64(mbit) * 125000,
+		client: &http.Client{Transport: &http.Transport{MaxIdleConnsPerHost: 64}}}
+	srv := httptest.NewServer(n)
+	defer srv.Close()
+	labOK(t, RemoteInit(dir, remoteConfig{Endpoint: srv.URL, Bucket: "remote-packs", Prefix: "fg", Region: "us-east-1"}))
+	s, err := OpenStore(dir)
+	labOK(t, err)
+	defer s.Close()
+	opt := DefaultRemoteOffloadOptions()
+	opt.Apply = true
+	rs, err := remoteStoreFor(dir)
+	labOK(t, err)
+	var body *remoteBody
+	for _, p := range s.packSnap().packs { // a pack of live manifests stays local: take the next
+		if body == nil && p.tier == tierCold && p.size > 5<<20 {
+			opt.IDs = []string{p.id}
+			_, err = s.remoteOffload(opt)
+			labOK(t, err)
+			body = remoteBodyAt(p.path)
+		}
+	}
+	s.reloadPacks()
+	rng, buf := rand.New(rand.NewPCG(167, 1)), make([]byte, 4096)
+	reads := func(until func() bool) (ms []float64) {
+		for !until() {
+			t0 := time.Now()
+			labOK(t, rs.readAt(body.side.Key, body.side.ObjectSize, buf, rng.Int64N(body.side.ObjectSize-4096), true))
+			ms = append(ms, float64(time.Since(t0).Microseconds())/1000)
+		}
+		sort.Float64s(ms)
+		return
+	}
+	q := func(ms []float64, p float64) float64 { return ms[int(p*float64(len(ms)-1))] }
+	left := 150
+	idle := reads(func() bool { left--; return left < 0 })
+	opt.IDs, opt.online, opt.ctx = nil, true, context.Background()
+	m := n.mark()
+	done := make(chan error, 1)
+	var end atomic.Bool
+	go func() { _, err := s.remoteOffload(opt); end.Store(true); done <- err }()
+	busy := reads(end.Load)
+	labOK(t, <-done)
+	labRow(t, n, m, map[string]any{"shape": "large", "step": "foreground", "mb": 0.0, "reads": len(busy),
+		"idle_p50": q(idle, .5), "idle_p99": q(idle, .99), "busy_p50": q(busy, .5), "busy_p90": q(busy, .9), "busy_p99": q(busy, .99)})
 }

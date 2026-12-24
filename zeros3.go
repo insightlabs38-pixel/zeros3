@@ -69428,13 +69428,14 @@ func (o *offloadRun) upload(ctx context.Context, key string, src func() io.Reade
 	})
 	if id := o.uploads[key]; id != "" {
 		have, err := rs.listParts(ctx, key, id)
+		sent := 0
 		if err == nil {
-			err = o.uploadParts(ctx, key, id, have, src(), size)
+			sent, err = o.uploadParts(ctx, key, id, have, src(), size)
 		}
-		if err == nil || ctx.Err() != nil || errors.As(err, new(remoteRetryable)) {
-			return err
+		if err == nil || sent > 0 || ctx.Err() != nil {
+			return err // or the next run goes on from here
 		}
-		// Completed, aborted or refused meanwhile: start over.
+		// Unlisted, completed, aborted or refused meanwhile: start over.
 	}
 	var created struct {
 		UploadID string `xml:"UploadId"`
@@ -69445,7 +69446,8 @@ func (o *offloadRun) upload(ctx context.Context, key string, src func() io.Reade
 	if created.UploadID == "" {
 		return errors.New("remote: multipart upload returned no id")
 	}
-	return o.uploadParts(ctx, key, created.UploadID, nil, src(), size)
+	_, err := o.uploadParts(ctx, key, created.UploadID, nil, src(), size)
+	return err
 }
 
 type remotePart struct {
@@ -69489,11 +69491,12 @@ func (rs *remoteStore) listParts(ctx context.Context, key, id string) (map[int]r
 }
 
 // uploadParts sends the parts of r that have does not hold (the same size and
-// MD5; the object is read back whole in any case) and completes the upload. A
+// MD5; the object is read back whole in any case) and completes the upload. It
+// returns how many parts it sent. A
 // failed upload is aborted, unless the link or the caller ended it and a
 // collector exists: then the next offload of this object goes on with it, or
 // collect aborts it after its grace.
-func (o *offloadRun) uploadParts(ctx context.Context, key, id string, have map[int]remotePart, r io.Reader, size int64) error {
+func (o *offloadRun) uploadParts(ctx context.Context, key, id string, have map[int]remotePart, r io.Reader, size int64) (int, error) {
 	rs, qid := o.rs, url.QueryEscape(id)
 	nparts := int((size + remotePartBytes - 1) / remotePartBytes)
 	parts := make([]remotePart, nparts)
@@ -69503,7 +69506,8 @@ func (o *offloadRun) uploadParts(ctx context.Context, key, id string, have map[i
 		wg     sync.WaitGroup
 		mu     sync.Mutex
 		first  error
-		stored atomic.Int64
+		stored atomic.Int64 // parts the upload holds
+		sent   atomic.Int64 // of those, sent now
 	)
 	fail := func(err error) {
 		mu.Lock()
@@ -69546,6 +69550,7 @@ func (o *offloadRun) uploadParts(ctx context.Context, key, id string, have map[i
 			}
 			parts[i] = remotePart{Number: i + 1, ETag: etag}
 			stored.Add(1)
+			sent.Add(1)
 		}()
 	}
 	wg.Wait()
@@ -69562,17 +69567,17 @@ func (o *offloadRun) uploadParts(ctx context.Context, key, id string, have map[i
 			err = rs.post(context.WithoutCancel(ctx), key, "uploadId="+qid, body, &done)
 		}
 		if err == nil {
-			return nil
+			return int(sent.Load()), nil
 		}
 		first = err
 	}
 	if o.keep && stored.Load() > 0 && (errors.Is(first, context.Canceled) || errors.As(first, new(remoteRetryable))) {
-		return first
+		return int(sent.Load()), first
 	}
 	if err := rs.del(context.Background(), key, "uploadId="+qid); err != nil {
 		log.Printf("zeros3: aborting multipart upload of %s: %v", key, err)
 	}
-	return first
+	return 0, first
 }
 
 // RemoteRecallReport describes one recall.
@@ -69687,7 +69692,6 @@ func (s *Store) recallPack(p packInfo) error {
 	if err != nil {
 		return fmt.Errorf("remote: recalling %s: %w", p.id, err)
 	}
-	fireTestHook(hookRemoteRecalled)
 	if err := s.fds.unlinked(func() error { return os.Rename(stage, p.path) }, p.path); err != nil {
 		os.Remove(stage)
 		return err
@@ -70103,7 +70107,6 @@ const (
 	hookRemoteVerified       = "remote-verified"
 	hookRemoteAfterSidecar   = "remote-after-sidecar"
 	hookRemoteAfterStub      = "remote-after-stub"
-	hookRemoteRecalled       = "remote-recalled" // a recalled pack staged, its stub still in place
 )
 
 // runRemote is `zeros3 remote init|offload|recall|collect|status`. Every
