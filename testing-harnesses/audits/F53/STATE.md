@@ -1,12 +1,13 @@
 # F53 state
 
-Status: active (closing)
+Status: complete (F53_COMPLETE)
 Owner token: 07f6b05e909fc1ee70fddbc0fbb9aac4
-Lease: see the last renewal; released at closure.
+Lease: released 2026-12-24T13:04:23Z by the owner token; renewer stopped at 2026-12-24T13:04:23Z.
 Branch: audit/f53-hardware-aware, directory testing-harnesses/audits/F53 only. Branch base 71678f1da (audit base used by F31-F52).
 Engine pin: research/next d1a28c22c (DF164-DF167 COMPLETE and INTEGRATED; tested tree 5eca37281, engine blob
 ca04c184dc20f8353691dccc71b1bb361f26540d; fast and authority gates pass per DF167 raw/gate.txt). DF168-DF171 were active and
-unintegrated on the same pin: not read for changes, not depended on.
+unintegrated on the same pin: not depended on. Read at closure: DF168 (copy pricing of dead records), DF169 (locator spills
+and index scans), DF170, DF171 touch none of the functions 0001 and 0002 change; research/next was still d1a28c22c.
 Predecessor: F52_COMPLETE 7b0be7666 (lease released 2026-12-24T11:24:54Z, identity clean), verified at claim.
 Parallel: the user authorized two audits at once (timeline 2026-12-24T10:00:24Z); F51 ran alongside, untouched.
 
