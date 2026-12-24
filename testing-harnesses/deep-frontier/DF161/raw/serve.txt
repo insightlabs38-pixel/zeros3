@@ -1,0 +1,17 @@
+2026/12/24 02:30:01 zeros3: online maintenance all every 1s
+2026/12/24 02:30:01 zeros3: tree:01a2a5e2-4e45-7475-9719-688b5b7b07f7 mounted on m1
+2026/12/24 02:30:01 zeros3: listening on 127.0.0.1:9191 (store=ss, tls=false)
+2026/12/24 02:30:04 zeros3: terminated received, draining active requests (grace=30s)
+2026/12/24 02:30:04 zeros3: shutdown complete
+2026/12/24 02:30:04 zeros3: unmounting m1: device or resource busy
+cat: -: Transport endpoint is not connected
+0
+exit 0
+  "files": 301,
+tree:01a2a5e2-4e45-7475-9719-688b5b7b07f7 mounted on m2
+Only in devsrc/src/net: http
+x
+2026/12/24 02:30:06 zeros3: unmounting m2: device or resource busy
+2026/12/24 02:30:06 zeros3: m2 stays mounted; another signal ends it all the same
+exit 0
+ls: cannot open directory '.': Transport endpoint is not connected

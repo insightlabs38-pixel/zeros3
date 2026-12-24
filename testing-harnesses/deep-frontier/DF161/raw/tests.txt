@@ -1,0 +1,30 @@
+Engine zeros3.go e24f843358e77da58a3a88d65813808b3a718cbc, tests zeros3_df161_test.go 0ffe84240631e55b64f653a2e58416e253883431. code/t.sh, 3 min 21 s with two builds; retire = ZEROS3_G1_RETIRE_ALL=1.
+Existing tests chosen: all of DF150 (operations split, commit changed), volume cases that publish or lose roots, group cases that serve trees.
+== own: data races 0, not tested 0
+PASS: TestDF161Directories (0.49s) PASS: TestDF161Refusals (0.03s) PASS: TestDF161Hello (0.02s) PASS: TestDF161CopyRange (0.60s) PASS: TestDF161Snapshot (0.11s) PASS: 
+TestDF161OwnGenerations (0.07s) PASS: TestDF161FailedPublish (0.02s) PASS: TestDF161KernelScript (0.88s) PASS: TestDF161KernelCrash (0.83s) PASS: TestDF161KernelTogether 
+(0.37s) PASS: TestDF161KernelPinned (0.29s) PASS: TestDF161Helper (0.00s) PASS: FuzzDF161Requests (0.05s) 
+== df150: data races 0, not tested 0
+PASS: TestDF150GraphFollowsTrees (0.37s) PASS: TestDF150SharedBytesSeparateNames (0.04s) PASS: TestDF150Transports (0.92s) PASS: TestDF150CLI (23.84s) PASS: 
+TestDF150BesideOptimizer (0.78s) PASS: TestDF150FailedChangeIsNeverCommitted (0.07s) PASS: TestDF150Differential (3.14s) PASS: TestDF150TreeCanonical (0.63s) PASS: 
+TestDF150ChunksAreObjectChunks (0.69s) PASS: TestDF150MendExact (0.06s) PASS: TestDF150UnlinkedOpenFile (0.04s) PASS: TestDF150CrashCuts (0.20s) PASS: 
+TestDF150DamageFailsClosed (0.23s) PASS: TestDF150Fences (0.02s) PASS: TestDF150Bundle (0.22s) PASS: TestDF150CheckFindsBrokenMaps (0.13s) PASS: TestDF150SyncAndExport 
+(2.50s) PASS: TestDF150SharedHandles (0.19s) PASS: FuzzDF150Decoders (0.00s) 
+== near: data races 0, not tested 0
+PASS: TestDF140VolumeLifetimeRules (0.02s) PASS: TestDF140VolumeCrashCuts (0.26s) PASS: TestDF140GraphFollowsVolumes (0.35s) PASS: TestDF140OnlineMaintenance (5.06s) 
+PASS: TestDF149CrashCuts (0.00s) PASS: TestDF149GenerationsAndMaintenance (0.22s) PASS: TestDF151GroupLifecycle (0.81s) PASS: TestDF155GroupLifecycle (23.69s) 
+== retire-own: data races 0, not tested 0
+PASS: TestDF161Directories (0.38s) PASS: TestDF161Refusals (0.03s) PASS: TestDF161Hello (0.01s) PASS: TestDF161CopyRange (0.51s) PASS: TestDF161Snapshot (0.17s) PASS: 
+TestDF161OwnGenerations (0.02s) PASS: TestDF161FailedPublish (0.01s) PASS: TestDF161KernelScript (0.91s) PASS: TestDF161KernelCrash (0.60s) PASS: TestDF161KernelTogether 
+(0.27s) PASS: TestDF161KernelPinned (0.28s) PASS: TestDF161Helper (0.00s) PASS: FuzzDF161Requests (0.03s) 
+== retire-near: data races 0, not tested 0
+PASS: TestDF150Transports (1.71s) PASS: TestDF150BesideOptimizer (1.49s) PASS: TestDF150Differential (3.11s) PASS: TestDF150CrashCuts (0.17s) PASS: 
+TestDF151GroupLifecycle (1.98s) 
+== race: data races 0, not tested 0
+PASS: TestDF150CrashCuts (0.47s) PASS: TestDF150SharedHandles (0.83s) PASS: TestDF161OwnGenerations (0.04s) PASS: TestDF161FailedPublish (0.02s) PASS: 
+TestDF161KernelScript (2.77s) PASS: TestDF161KernelTogether (1.69s) PASS: TestDF161KernelPinned (2.74s) 
+== fuzz (FuzzDF161Requests, 45 s, minimizing off)
+fuzz: elapsed: 45s, execs: 37944 (0/sec), new interesting: 172 (total: 176)
+PASS
+exit 0
+Scripts: code/user.sh (raw/unprivileged.txt), code/sv.sh (raw/serve.txt: a server's mount, its shutdown under an open file, a second signal). GOARCH=arm64 builds.
