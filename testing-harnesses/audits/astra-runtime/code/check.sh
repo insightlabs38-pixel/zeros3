@@ -3,6 +3,9 @@
 set -eu
 bin=$1
 case "$2" in
+ independent) sel='^(TestAstraPieceSteps|TestAstraFrameRun|TestDF106RawFramesMalformed|TestDF106RawFramesCorruptPiece|TestDF127ServedLongReads)$'; n=5;;
+ independent-retired) sel='^(TestAstraPieceSteps|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ independent-race) sel='^(TestAstraPieceSteps|TestDF125OverlappedReads)$'; n=2;;
  serialbatch) sel='^(TestAstraRawBatch|TestAstraSerialWindow|TestPackRun_HTTPCorruptionNeverReachesClient|TestPackRun_ConcurrentReadersAndHTTP|TestPackRun_BadPackStopsFurtherRuns|TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics|TestDF23RemoteSpanBlocked)$'; n=7;;
  serialbatch-retired) sel='^(TestAstraRawBatch|TestAstraSerialWindow)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  serialbatch-race) sel='^(TestAstraRawBatch|TestPackRun_ConcurrentReadersAndHTTP)$'; n=2;;
