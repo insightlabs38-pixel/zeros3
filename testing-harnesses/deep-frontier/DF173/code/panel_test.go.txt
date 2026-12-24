@@ -1,0 +1,83 @@
+//go:build df173lab
+
+// DF173 record panel (after F54's): every CDC chunk of each file through the pack writer of a hot pack, without table records (the
+// pin's choice) and with them; each is decoded and compared. DF173_FILES, DF173_OUT (a TSV).
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestDF173Panel(t *testing.T) {
+	files := strings.Fields(os.Getenv("DF173_FILES"))
+	if len(files) == 0 {
+		t.Skip("DF173_FILES")
+	}
+	out, err := os.Create(os.Getenv("DF173_OUT"))
+	mustOK(t, err)
+	defer out.Close()
+	fmt.Fprintln(out, "file\trec\tlen\tdeflate\tpin\tpin_codec\tnew\tnew_codec\tpin_enc_us\tnew_enc_us\tpin_dec_us\tnew_dec_us")
+	comp := newPackCompressor()
+	for _, f := range files {
+		data, err := os.ReadFile(f)
+		mustOK(t, err)
+		ch := newCDCChunker(bytes.NewReader(data))
+		var tot [3]int
+		var enc, dec [2]time.Duration
+		n, tabs := 0, 0
+		for ; ; n++ {
+			c, err := ch.nextView()
+			if err != nil {
+				break
+			}
+			c = slices.Clone(c)
+			var z [2][]byte
+			var codec [2]byte
+			var te, td [2]time.Duration
+			for a := range 2 {
+				comp.static, comp.num, comp.tab = true, true, a == 1
+				tbMade.m, tbMade.order, tbMade.bytes = nil, nil, 0
+				te[a], td[a] = time.Hour, time.Hour
+				for range 2 {
+					tbMade.m, tbMade.order, tbMade.bytes = nil, nil, 0
+					t0 := time.Now()
+					p, k := comp.encodeAlone(c)
+					te[a] = min(te[a], time.Since(t0))
+					z[a], codec[a] = slices.Clone(p), k
+				}
+				back := make([]byte, len(c))
+				for range 3 {
+					t0 := time.Now()
+					got, err := decodePackPayloadD(codec[a], z[a], uint32(len(c)), sha256.Sum256(c), back, nil, false)
+					td[a] = min(td[a], time.Since(t0))
+					if err != nil || !bytes.Equal(got, c) {
+						t.Fatalf("%s record %d arm %d: %v", f, n, a, err)
+					}
+				}
+			}
+			if codec[1] == packCodecTable {
+				tabs++
+			}
+			fmt.Fprintf(out, "%s\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n", filepath.Base(f), n, len(c), packDeflateLen(c), len(z[0]), codec[0], len(z[1]), codec[1],
+				te[0].Microseconds(), te[1].Microseconds(), td[0].Microseconds(), td[1].Microseconds())
+			tot[0] += len(c)
+			for a := range 2 {
+				tot[a+1] += len(z[a])
+				enc[a] += te[a]
+				dec[a] += td[a]
+			}
+		}
+		ch.release()
+		mb := float64(tot[0]) / 1e6
+		t.Logf("%-28s %9d pin %.4f new %.4f %+6.1f%%  tables %3d/%3d  enc ms/MB %5.0f %5.0f  dec MB/s %5.0f %5.0f", filepath.Base(f), tot[0], float64(tot[1])/float64(tot[0]), float64(tot[2])/float64(tot[0]),
+			100*(float64(tot[2])/float64(tot[1])-1), tabs, n, enc[0].Seconds()*1e3/mb, enc[1].Seconds()*1e3/mb, mb/dec[0].Seconds(), mb/dec[1].Seconds())
+	}
+}
