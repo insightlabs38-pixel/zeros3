@@ -18,7 +18,7 @@ try:
     for name, (a, b) in D.items():
         assert src.count(a) == 1, (name, src.count(a))
         open(p, "w").write(src.replace(a, b))
-        r = subprocess.run(["go", "test", "-run", "^TestDF170", "."], cwd=sys.argv[1], capture_output=True, text=True)
+        r = subprocess.run(["go", "test", "-vet=off", "-run", "^TestDF170", "."], cwd=sys.argv[1], capture_output=True, text=True)
         out = r.stdout + r.stderr
         hit = [l.split()[2] for l in out.splitlines() if l.startswith("--- FAIL")]
         print(f"{'caught' if hit else 'BUILD' if 'build failed' in out else 'MISSED'}: {name}: {' '.join(hit)}", flush=True)

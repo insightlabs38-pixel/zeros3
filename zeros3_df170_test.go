@@ -288,6 +288,21 @@ func TestDF170ServedLists(t *testing.T) {
 		}
 	})
 	step("a new version of a served object", func() { df170Object(t, s, "k3", version(9), bodies) })
+	step("published while its object is served", func() { df170Object(t, s, "k5", version(3), bodies) })
+	step("served ones left", func() {
+		zero := 0
+		mustOK(t, s.DeleteObject("b", "k5"))
+		mustOK(t, s.DeleteObject("b", "k2"))
+		res, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &zero})
+		mustOK(t, err)
+		mustOK(t, s.ApplyHistoryPrune(&res))
+	})
+	during := func() { df170Object(t, s, "k6", version(1), bodies) } // served, after the mark began
+	if rr, rep := df49MarkDuring(t, s, true, during); !rr.OK() || rep.GraphMark != "delta" {
+		t.Fatalf("a served transient root: %q %+v", rep.GraphMark, rr.Issues)
+	} else if got, _ := df49Sets(rr); len(got) != func() int { shared, _ := df170Same(t, s, "transient"); return shared.tbl.len() }() {
+		t.Fatalf("a served transient root: %d chunks live", len(got))
+	}
 	step("given back", func() { mustOK(t, s.authRetire(served)) })
 	step("deleted", func() { mustOK(t, s.DeleteObject("b", "k1")) })
 }
@@ -358,6 +373,18 @@ func TestDF170Tiers(t *testing.T) {
 	df170Object(t, s, "cold", rows[:10], bodies)
 	mark("the cold list is only history", true, "delta", nil)
 	mark("audited at last", false, "audit", nil)
+	var base, body []byte
+	for i, r := range rows[:3500] {
+		body = append(body, bodies[r.SHA256]...)
+		if i != 700 {
+			base = append(base, bodies[r.SHA256]...)
+		}
+	}
+	df82Delta(t, s, base, body)
+	mark("warm is served", true, "delta", nil)
+	df170Object(t, s, "warm", rows[:600], bodies)
+	mark("its served version is history", true, "delta", nil)
+	mark("audited while served", false, "audit", nil)
 }
 
 // TestDF170AuditTurns: a store with more than a mark reads again gets a longer turn, never past its limit, and
