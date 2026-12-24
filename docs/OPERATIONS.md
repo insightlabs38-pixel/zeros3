@@ -997,11 +997,19 @@ others alone.
 
 Smaller savings wait until they have paid (`rent_paid`, `rent_gain_bytes`): a
 sealed hot or warm pack whose rewrite would free at least a sixteenth of it, by
-coding raw records, by storing repeated content once or by dropping dead records, is
+coding raw records or by storing repeated content once, is
 rewritten when the bytes held back times the days they were held reach two days of the pack's size:
 after ten days for a fifth, a month for a sixteenth. What requests read of a raw
 pack counts against it, so a pack read whole several times a day stays raw. The
-idle runner wakes for the next such pack (`rent_due`). `-maintenance-recompress-raw=false`
+idle runner wakes for the next such pack (`rent_due`).
+
+Dead records alone do not cause records to be coded again. Their pack is trimmed (`trimmed_packs`): the
+stored records that live are copied as they are, proven while they are copied, behind
+the reference they were coded with. A copy costs a tenth of a rewrite or less and is due sooner:
+a pack a fifth dead after three days if its content does not compress, after
+six if it compresses six times. Below `-maintenance-max-live-percent` it is due at once. The
+part of a reference that served only dead records stays with the pack; it is counted
+as space a rewrite would free, and when that rewrite turns out larger than the copy, the copy is kept. `-maintenance-recompress-raw=false`
 turns this off with the rest of raw compression.
 
 What passes learn about packs (sampled savings, sketches of repeated segments, rent) is kept in

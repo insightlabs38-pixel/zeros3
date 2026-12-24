@@ -1,0 +1,17 @@
+set	family	source	package	members	n
+dev	vue	npm	vue	^package/dist/.*\.js$	12
+dev	k8sapi	gomod	k8s.io/api	/testdata/HEAD/(apps|batch|core)\.[^/]*\.(json|yaml)$	8
+dev	charset	pypiraw	charset-normalizer	*manylinux*x86_64.whl	8
+dev	orjson	pypiraw	orjson	*manylinux*x86_64.whl	12
+dev	cldr	npm	cldr-dates-full	^package/main/[a-e][a-z-]*/(ca-gregorian|dateFields)\.json$	5
+dev	inter	npm	@fontsource/inter	^package/files/.*\.woff2$	8
+dev	promop	gomod	github.com/prometheus-operator/prometheus-operator	/example/prometheus-operator-crd/[^/]*\.yaml$	12
+dev	lodash	npm	lodash	^package/.*\.js$	8
+hold	svelte	npm	svelte	^package/compiler/.*\.js$	8
+hold	dayjs	npm	dayjs	^package/(esm/)?locale/.*\.js$	6
+hold	istiocrd	gomod	istio.io/api	/kubernetes/[^/]*\.yaml$	8
+hold	rpds	pypiraw	rpds-py	*manylinux*x86_64.whl	10
+hold	msgpack	pypiraw	msgpack	*manylinux*x86_64.whl	6
+hold	ruff	pypiraw	ruff	*manylinux*x86_64.whl	3
+hold	opensans	npm	@fontsource/open-sans	^package/files/.*\.woff2$	8
+hold	mathjs	npm	mathjs	^package/lib/browser/.*\.js$	7

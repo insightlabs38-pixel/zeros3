@@ -1,0 +1,20 @@
+Engine blob 48335666, tests zeros3_df168_test.go cb755c2b. normal and retire (ZEROS3_G1_RETIRE_ALL=1), side by side; offline: the carry offline repack uses
+offline exit 0 7 s: 5 pass, 0 skip, 0 fail
+offline-retire exit 0 10 s: 5 pass, 0 skip, 0 fail
+retire exit 0 81 s: 62 pass, 1 skip, 0 fail
+normal exit 0 83 s: 62 pass, 1 skip, 0 fail
+selection: ^(TestDF168.*|TestDF155.*|TestDF159(Join|NoSetsNoJoin|JoinDamage|JoinCuts|JoinedPackHeals|GroupRecovery)|TestDF152(RelatedRecords|RepeatLimits|SketchCounts|FamilyPacks)|TestDF137(BaselineStore|Placement|ContextDamage|RepeatGroup|MergesRepeatingPacks|UncompressedRewrite)|TestDF132(OnlineReplacement|TransferAndOffload)|TestDF117(PlacementLifecycle|PlacementDamageFailsClosed|MisplacedShareDefers)|TestDF118(EconomicCleaner|OnlineBundleHold)|TestDF79.*|TestDF72(DefaultPassCompressesRawPacks|IncompressibleSampledOnce|OptOutAndBudgets|CompressCrashCuts|CompressNearFullDisk)|TestDF83(OptionalFanoutPolicy|CompressOnlyPassYieldsToForeground)|TestDF85(SmallPackMerge|MergeRunSelection|CrashCuts)|TestFB03_Maint(IsolatesCorruptRecord|ProceedsAroundMissingLeaf|Model|CrashDuringIsolatedPass)|TestFB05(RewriteBudgetRetiresDeadSeparately|StageCheckpointCancelsLargePack|RawCompressionAdmission))$
+offline: ^(TestDF20Repack.*|TestDF122.*|TestDF72RepackRawMinBenefit)$
+skip: TestDF72CompressNearFullDisk (needs a small file system)
+race (blob 83e120d6): TestDF168(Trim|Carry|Damage), TestDF72CompressWhileServing, TestDF83CompressOnlyPassYieldsToForeground: 5 pass, 142 s, clean
+fuzz (same): FuzzDF155Ledger 20 s, no finding. Pin d1a28c22: verify -deep of a store this engine wrote (ages, h1): OK
+Found by these tests and fixed: the guard that keeps a copy ran in offline repack too (TestDF137UncompressedRewrite failed closed; then TestDF122SealedCarryMatchesGate)
+seconds of the new tests, normal:
+--- PASS: TestDF168Trim (1.17s)
+--- PASS: TestDF168AtOnce (1.00s)
+--- PASS: TestDF168DeadDoNotJoin (0.12s)
+--- PASS: TestDF168Carry (0.92s)
+--- PASS: TestDF168Damage (0.85s)
+--- PASS: TestDF168Cuts (1.44s)
+--- PASS: TestDF168OldLedger (0.00s)
+--- PASS: TestDF168OfflineRepack (1.80s)

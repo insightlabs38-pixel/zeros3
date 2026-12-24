@@ -1,0 +1,37 @@
+# Development mixes (mixes-dev.txt), 3-4 runs side by side: sizes, not times. Trim price in byte-days per stored byte: new 0.2, n0.5, n1, n2; these engines did not yet charge a stale reference
+mix     arm       n   logKB    end   mean  dead retired delay d   peak  cpu s wroteMB packs  rd s  kind: passes, read MB, written MB, CPU s
+opaque  base      1    8665   8548  10665   908   19475    5.60  16728   28.7    92.4   6.0  0.01  raw 6, 0.0, 1.4, 1.0; rent 23, 0.0, 31.7, 11.5; repeat 8, 0.0, 26.2, 15.2
+opaque  new       1    8665   8303  10195   397   19910    2.39  17220   15.9   127.1  10.0  0.01  raw 3, 0.0, 1.3, 0.7; rent 4, 0.0, 6.2, 2.5; repeat 1, 0.0, 1.9, 1.2; small 3, 0.0, 11.2, 4.8; trim 52, 0.0, 72.9, 6.1
+opaque  n2        1    8665   8339  10677   938   19406    5.80  18239   13.5    87.4   7.0  0.01  raw 7, 0.0, 2.4, 1.1; rent 6, 0.0, 10.6, 3.9; repeat 1, 0.0, 4.0, 1.1; small 3, 0.0, 9.1, 4.0; trim 24, 0.0, 28.4, 2.7
+opaque  n0.5      1    8665   8045  10344   562   19618    3.44  17510   15.6   115.6   5.0  0.01  raw 5, 0.0, 2.7, 1.5; rent 7, 0.0, 6.1, 2.4; repeat 1, 0.0, 3.0, 1.0; small 3, 0.0, 10.4, 4.7; trim 36, 0.0, 60.3, 5.4
+opaque  n1        1    8665   8155  10548   726   19533    4.46  18350   14.9   102.7  10.0  0.02  raw 5, 0.0, 2.5, 1.3; rent 10, 0.0, 8.9, 3.8; repeat 1, 0.0, 1.9, 1.0; small 3, 0.0, 12.3, 5.1; trim 34, 0.0, 44.1, 3.0
+pin     base      1   13615   4739  11380   202   31631    0.77  19149   62.1   196.8  11.0  0.03  raw 18, 0.0, 5.1, 5.2; rent 14, 0.0, 6.5, 7.8; repeat 32, 0.0, 36.4, 48.2
+pin     new       1   13615   4862  11473   213   31840    0.80  19153   53.1   198.3  10.0  0.03  raw 16, 0.0, 3.2, 4.0; rent 11, 0.0, 4.9, 5.4; repeat 31, 0.0, 38.4, 42.5; trim 6, 0.0, 3.1, 0.5
+tail    base      1   39718   9519  11994  1027   31023    3.97  19546   84.1   253.9  10.0  0.08  raw 10, 0.0, 3.2, 3.0; rent 20, 0.0, 19.1, 12.5; repeat 36, 0.0, 81.0, 67.4
+tail    new       1   39718   9769  12042   633   31996    2.37  18956   59.5   288.7  13.0  0.07  raw 9, 0.0, 2.2, 2.9; rent 5, 0.0, 1.8, 2.0; repeat 32, 0.0, 72.7, 46.0; small 2, 0.0, 5.4, 3.0; trim 39, 0.0, 55.7, 4.8
+tail    n2        1   39718  10097  12287  1199   30724    4.68  19587   59.1   238.8  13.0  0.06  raw 12, 0.0, 4.1, 3.2; rent 9, 0.0, 3.6, 3.2; repeat 31, 0.0, 44.1, 43.3; small 3, 0.0, 11.2, 4.4; trim 21, 0.0, 26.3, 4.1
+tail    n1        1   39718   9589  11993   969   30943    3.76  19415   61.9   251.1  13.0  0.07  raw 9, 0.0, 5.1, 3.9; rent 12, 0.0, 5.5, 5.1; repeat 32, 0.0, 53.8, 46.7; small 2, 0.0, 5.5, 2.5; trim 26, 0.0, 31.3, 2.9
+tail    n0.5      1   39718  10019  11979   775   31626    2.94  18346   62.2   271.9  16.0  0.06  raw 11, 0.0, 6.4, 4.8; rent 11, 0.0, 5.3, 4.5; repeat 30, 0.0, 61.4, 46.6; small 2, 0.0, 8.3, 2.7; trim 28, 0.0, 40.8, 2.7
+win     base      1       0   1569   8128   215   37011    0.70  16200   55.0   199.9   0.0  0.00  raw 17, 0.0, 4.6, 4.0; rent 10, 0.0, 4.8, 4.3; repeat 34, 0.0, 41.4, 46.1
+win     new       1       0   1569   8047   121   37184    0.39  16323   45.3   198.5   0.0  0.00  other 1, 0.0, 0.2, 0.5; raw 10, 0.0, 1.7, 3.1; rent 4, 0.0, 2.3, 1.9; repeat 32, 0.0, 34.2, 38.1; small 1, 0.0, 1.2, 0.5; trim 16, 0.0, 10.2, 0.7
+## other lifetime draws
+mix     arm       n   logKB    end   mean  dead retired delay d   peak  cpu s wroteMB packs  rd s  kind: passes, read MB, written MB, CPU s
+opaque  base      2    6074   6691  10224   953   22132    5.17  16941   27.9    91.3   5.0  0.01  raw 6, 0.0, 3.9, 2.4; rent 21, 0.0, 28.0, 12.2; repeat 8, 0.0, 25.4, 10.7
+opaque  n0.2      2    6074   5923   9838   433   22708    2.29  16228   16.4   139.1   5.0  0.01  raw 8, 0.0, 5.5, 3.2; rent 3, 0.0, 3.4, 1.8; small 4, 0.0, 21.4, 5.0; trim 45, 0.0, 79.3, 5.0
+opaque  n0.5      2    6074   5890   9895   601   22336    3.23  16749   15.9   119.7   7.0  0.01  raw 7, 0.0, 4.7, 3.0; rent 7, 0.0, 8.5, 5.0; small 2, 0.0, 9.1, 3.7; trim 39, 0.0, 64.5, 4.6
+opaque  n1        2    6074   5900  10121   810   22300    4.36  17125   16.2   103.0   7.5  0.01  raw 10, 0.0, 7.9, 5.3; rent 5, 0.0, 6.9, 4.4; small 2, 0.0, 8.3, 3.8; trim 35, 0.0, 50.9, 3.5
+tail    n0.2      2   40334   7434  11227   627   33171    2.27  18455   62.3   284.3  12.5  0.07  raw 7, 0.0, 1.1, 2.0; rent 8, 0.0, 2.4, 3.5; repeat 31, 0.0, 57.9, 44.7; small 3, 0.0, 9.9, 3.6; trim 42, 0.0, 58.5, 7.5
+tail    base      2   40334   8292  11503  1063   32588    3.91  18911   77.8   249.8  11.0  0.07  raw 7, 0.0, 0.9, 1.9; rent 19, 0.0, 18.3, 10.2; repeat 36, 0.0, 83.8, 62.0
+tail    n0.5      2   40334   8088  11475   807   33231    2.92  18625   61.4   268.0  12.5  0.07  raw 9, 0.0, 2.7, 3.3; rent 11, 0.0, 6.0, 6.0; repeat 30, 0.0, 49.2, 42.0; small 3, 0.0, 10.9, 3.1; trim 38, 0.0, 47.1, 4.4
+tail    n1        2   40334   8452  11604   981   32638    3.61  18944   62.1   247.7  12.5  0.07  raw 8, 0.0, 2.3, 2.4; rent 9, 0.0, 2.3, 4.1; repeat 33, 0.0, 55.1, 52.0; small 3, 0.0, 12.2, 4.3; trim 21, 0.0, 24.5, 2.2
+## with the stale reference charged; instr is the same engine counting
+mix     arm       n   logKB    end   mean  dead retired delay d   peak  cpu s wroteMB packs  rd s  kind: passes, read MB, written MB, CPU s
+opaque  instr     1    8665   8106  10392   541   19653    3.30  16794   15.8   109.0   7.0  0.01  raw 4, 0.0, 2.6, 1.4; rent 7, 0.0, 9.1, 4.2; repeat 1, 0.0, 3.4, 1.3; small 3, 0.0, 9.2, 4.2; trim 35, 0.0, 51.4, 4.1
+pin     instr     1   13615   4678  11397   175   31715    0.66  19177   52.1   197.3  11.0  0.03  raw 15, 0.0, 3.2, 4.0; rent 12, 0.0, 5.6, 5.8; repeat 32, 0.0, 35.3, 40.8; trim 9, 0.0, 4.5, 0.8
+tail    new       1   39718   9892  11823   802   31203    3.08  18563   60.2   267.1  12.0  0.07  raw 9, 0.0, 5.1, 3.7; rent 10, 0.0, 6.3, 4.8; repeat 32, 0.0, 56.7, 45.7; small 2, 0.0, 4.9, 2.7; trim 31, 0.0, 44.1, 2.7
+tail    instr     1   39718  10031  12035   802   31741    3.03  18391   57.2   265.6  13.0  0.06  raw 9, 0.0, 4.0, 3.8; rent 9, 0.0, 4.2, 3.8; repeat 30, 0.0, 55.6, 42.4; small 2, 0.0, 5.6, 1.8; trim 34, 0.0, 45.9, 4.8
+win     new       1       0   1565   8100   202   36829    0.66  16331   42.2   201.2   0.0  0.00  other 2, 0.0, 0.2, 0.4; raw 9, 0.0, 1.6, 2.7; rent 4, 0.0, 2.3, 1.5; repeat 32, 0.0, 37.9, 36.0; trim 16, 0.0, 10.6, 0.9
+## one rewrite of a settled pack, 30% of its objects deleted, one core: ms of CPU per stored MB (TestDF168Price)
+vue 1274 to 67; charset 455 to 8; orjson 458 to 8; cldr 602 and 1219 to 46 and 82; lodash 564 to 86; k8sapi 1570 to 1505 (coded again: too little to trim)
+## packs coded again against copies of their live records, three mixes
+one pack at a time: 62, of which 13 not smaller (134 KB of 54.6 MB lost, one 15%); groups: 82, of which 2 (2 KB)
