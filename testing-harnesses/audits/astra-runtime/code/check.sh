@@ -3,6 +3,12 @@
 set -eu
 bin=$1
 case "$2" in
+ serialbatch) sel='^(TestAstraRawBatch|TestAstraSerialWindow|TestPackRun_HTTPCorruptionNeverReachesClient|TestPackRun_ConcurrentReadersAndHTTP|TestPackRun_BadPackStopsFurtherRuns|TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics|TestDF23RemoteSpanBlocked)$'; n=7;;
+ serialbatch-retired) sel='^(TestAstraRawBatch|TestAstraSerialWindow)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ serialbatch-race) sel='^(TestAstraRawBatch|TestPackRun_ConcurrentReadersAndHTTP)$'; n=2;;
+ response) sel='^(TestAstraResponseBatch|TestAstraPipeBudget|TestPackRun_HTTPCorruptionNeverReachesClient|TestPackRun_ConcurrentReadersAndHTTP|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestDF23RemoteSpanBlocked)$'; n=7;;
+ response-retired) sel='^(TestAstraResponseBatch|TestAstraPipeBudget)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ response-race) sel='^(TestAstraResponseBatch|TestPackRun_ConcurrentReadersAndHTTP|TestP2_PipelinedStreamsFailSafeAndLeakNothing)$'; n=3;;
  ghost) sel='^(TestAstraProgramHistory|TestDF42Admission|TestDF42Flight|TestDF42KeyIdentity|TestDF42ScanAdmission|TestDF42VerifyIgnoresProgramCache|TestDF42ServedReadsExact)$'; n=7;;
  ghost-retired) sel='^(TestAstraProgramHistory|TestAstraFrameRun)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  ghost-race) sel='^(TestAstraProgramHistory|TestDF42Flight)$'; n=2;;
