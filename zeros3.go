@@ -187869,6 +187869,9 @@ func (t *FileTree) free(op, path string) (dir uint64, name string, err error) {
 	return dir, name, err
 }
 
+// The methods ending in At and Ino do the work once a path is resolved; section 16zb calls them with the inode
+// numbers a kernel holds. They run inside write.
+
 func (t *FileTree) Mkdir(path string, mode uint32) error {
 	return t.write(func() error {
 		dir, name, err := t.free("mkdir", path)
@@ -187941,20 +187944,25 @@ func (t *FileTree) Link(old, path string) error {
 		if typ == ftDir {
 			return ftErr("link", old, syscall.EPERM)
 		}
-		in, err := t.st.inode(ino)
-		if err != nil {
-			return err
-		}
-		if in.nlink++; in.nlink == 0 {
-			return ftErr("link", path, syscall.EMLINK)
-		}
-		if err := t.touch(dir); err != nil {
-			return err
-		}
-		t.put(ino, &in)
-		t.st.view.delta.set(ftEntryKey(dir, name), ftEncodeEntry(typ, ino))
-		return nil
+		return t.linkAt(path, ino, dir, name)
 	})
+}
+
+// linkAt gives an inode that is not a directory a further, free name.
+func (t *FileTree) linkAt(path string, ino, dir uint64, name string) error {
+	in, err := t.st.inode(ino)
+	if err != nil {
+		return err
+	}
+	if in.nlink++; in.nlink == 0 {
+		return ftErr("link", path, syscall.EMLINK)
+	}
+	if err := t.touch(dir); err != nil {
+		return err
+	}
+	t.put(ino, &in)
+	t.st.view.delta.set(ftEntryKey(dir, name), ftEncodeEntry(in.typ, ino))
+	return nil
 }
 
 func (t *FileTree) emptyDir(ino uint64) (bool, error) {
@@ -188049,6 +188057,10 @@ func (t *FileTree) remove(path string, all bool) error {
 	if err != nil {
 		return err
 	}
+	return t.removeAt(path, dir, name, all)
+}
+
+func (t *FileTree) removeAt(path string, dir uint64, name string, all bool) error {
 	typ, ino, ok, err := t.st.entry(dir, name)
 	if err != nil {
 		return err
@@ -188106,61 +188118,65 @@ func (t *FileTree) Rename(old, path string) error {
 		if err != nil {
 			return err
 		}
-		typ, ino, ok, err := t.st.entry(dir0, name0)
-		if err != nil {
-			return err
-		}
-		if !ok {
-			return ftErr("rename", old, fs.ErrNotExist)
-		}
-		if typ == ftDir { // not into itself
-			for at := dir1; at != ftRootIno; {
-				if at == ino {
-					return ftErr("rename", path, syscall.EINVAL)
-				}
-				in, err := t.st.inode(at)
-				if err != nil {
-					return err
-				}
-				at = in.parent
+		return t.renameAt(old, path, dir0, name0, dir1, name1)
+	})
+}
+
+func (t *FileTree) renameAt(old, path string, dir0 uint64, name0 string, dir1 uint64, name1 string) error {
+	typ, ino, ok, err := t.st.entry(dir0, name0)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return ftErr("rename", old, fs.ErrNotExist)
+	}
+	if typ == ftDir { // not into itself
+		for at := dir1; at != ftRootIno; {
+			if at == ino {
+				return ftErr("rename", path, syscall.EINVAL)
 			}
-		}
-		typ1, ino1, ok, err := t.st.entry(dir1, name1)
-		if err != nil {
-			return err
-		}
-		if ok && ino1 == ino {
-			return nil
-		}
-		if ok {
-			switch {
-			case typ == ftDir && typ1 != ftDir:
-				return ftErr("rename", path, syscall.ENOTDIR)
-			case typ != ftDir && typ1 == ftDir:
-				return ftErr("rename", path, syscall.EISDIR)
-			case typ1 == ftDir:
-				if empty, err := t.emptyDir(ino1); err != nil {
-					return err
-				} else if !empty {
-					return ftErr("rename", path, syscall.ENOTEMPTY)
-				}
-			}
-			if err := t.drop(ino1); err != nil {
-				return err
-			}
-		}
-		if typ == ftDir && dir0 != dir1 {
-			in, err := t.st.inode(ino)
+			in, err := t.st.inode(at)
 			if err != nil {
 				return err
 			}
-			in.parent = dir1
-			t.put(ino, &in)
+			at = in.parent
 		}
-		t.st.view.delta.set(ftEntryKey(dir0, name0), nil)
-		t.st.view.delta.set(ftEntryKey(dir1, name1), ftEncodeEntry(typ, ino))
-		return errors.Join(t.touch(dir0), t.touch(dir1))
-	})
+	}
+	typ1, ino1, ok, err := t.st.entry(dir1, name1)
+	if err != nil {
+		return err
+	}
+	if ok && ino1 == ino {
+		return nil
+	}
+	if ok {
+		switch {
+		case typ == ftDir && typ1 != ftDir:
+			return ftErr("rename", path, syscall.ENOTDIR)
+		case typ != ftDir && typ1 == ftDir:
+			return ftErr("rename", path, syscall.EISDIR)
+		case typ1 == ftDir:
+			if empty, err := t.emptyDir(ino1); err != nil {
+				return err
+			} else if !empty {
+				return ftErr("rename", path, syscall.ENOTEMPTY)
+			}
+		}
+		if err := t.drop(ino1); err != nil {
+			return err
+		}
+	}
+	if typ == ftDir && dir0 != dir1 {
+		in, err := t.st.inode(ino)
+		if err != nil {
+			return err
+		}
+		in.parent = dir1
+		t.put(ino, &in)
+	}
+	t.st.view.delta.set(ftEntryKey(dir0, name0), nil)
+	t.st.view.delta.set(ftEntryKey(dir1, name1), ftEncodeEntry(typ, ino))
+	return errors.Join(t.touch(dir0), t.touch(dir1))
 }
 
 // FileTreeAttr names the attributes SetAttr changes; nil leaves one as it is.
@@ -188285,19 +188301,25 @@ func (t *FileTree) OpenFile(path string, flag int, mode uint32) (h *FileTreeFile
 		case ftLink:
 			return ftErr("open", path, syscall.ELOOP)
 		}
-		f, err := t.list(ino)
-		if err != nil {
-			return err
-		}
-		f.handles++
-		h = &FileTreeFile{t: t, f: f, name: path, flag: flag}
-		if flag&os.O_TRUNC != 0 && f.in.size > 0 {
-			return t.resize(f, 0)
-		}
-		return nil
+		h, err = t.openIno(ino, path, flag)
+		return err
 	})
 	if err != nil {
 		return nil, err
+	}
+	return h, nil
+}
+
+// openIno gives a regular file a further handle.
+func (t *FileTree) openIno(ino uint64, name string, flag int) (*FileTreeFile, error) {
+	f, err := t.list(ino)
+	if err != nil {
+		return nil, err
+	}
+	f.handles++
+	h := &FileTreeFile{t: t, f: f, name: name, flag: flag}
+	if flag&os.O_TRUNC != 0 && f.in.size > 0 {
+		return h, t.resize(f, 0)
 	}
 	return h, nil
 }
@@ -190499,6 +190521,1613 @@ func (s *Store) treeCommand(cmd string, args []string, a treeArgs, in io.Reader,
 }
 
 // =============================================================================
+// 16zb. Mounts: file trees and snapshots as Linux file systems over FUSE (DF161)
+//
+// A mount answers the kernel's FUSE protocol (7.28 and later, Linux 4.20) from a
+// file tree generation, from the one writer of a file tree, or from a snapshot of
+// objects. Any program then uses the files with ordinary system calls. Nothing is
+// stored for a mount: a file is the extents or the manifest the store already has,
+// and every byte is proven by its chunk's digest before the kernel gets it.
+//
+// Identity. The kernel's node numbers are a tree's inode numbers. They belong to
+// the file, not to its path, stay the same through renames, commits and later
+// mounts, and are not used twice in the life of a mount, so the adapter keeps no
+// table of nodes and FORGET is nothing to it. A snapshot has no inodes; its files
+// are numbered in the order of their paths, the same in each mount of it.
+//
+// Pinned mounts. A generation or a snapshot cannot change, and cannot be deleted
+// while it is mounted, so the kernel may keep names, attributes, listings and
+// bytes for as long as it likes, and need not announce opens.
+//
+// Writable mounts. The mount holds the tree's writer, so nothing else can change
+// the tree and the kernel may cache as much. Written pages wait in the page cache
+// and arrive joined; close hands them over. Three states differ:
+//
+//   - Visible to every process at once, as in any local file system.
+//   - Durable by fsync or fdatasync of any file or directory. Each commits the
+//     whole tree, so it covers everything the kernel had handed over before, in
+//     order. Without one the working state is committed every Commit interval.
+//     sync(2) and syncfs(2) write pages back but Linux does not tell a FUSE server
+//     about them, so they wait for the interval.
+//   - After a crash the mount shows its last commit, never a mixture.
+//
+// Generations that a mount commits on the way are its own and go when a later one
+// replaces them, unless a reader holds them or History keeps them; the last one
+// stays. A crash can leave up to mountOwnMax and one interval of them.
+//
+// Copies. copy_file_range (cp, and cat on some systems) shares the source's chunks
+// with an extent row per chunk, whatever the length.
+//
+// Permission. The kernel checks modes and owners (default_permissions), and only
+// the mounting user may enter unless AllowOther is set. Set-id bits and devices
+// have no effect in a mount.
+//
+// Not there: devices, FIFOs and sockets (EPERM), extended attributes and ACLs
+// (EOPNOTSUPP), preallocation (EOPNOTSUPP; the C library then writes zeros),
+// exchange and whiteout renames (EINVAL), O_TMPFILE. Access times are not kept;
+// the change time shown is the modification time once the kernel has forgotten its
+// own. st_blocks follows from the size, holes included. Locks hold between the
+// processes of this machine. A writable mount does not report holes (SEEK_HOLE),
+// because the kernel may hold pages the adapter has not seen. Snapshots are always
+// read-only, and a key that cannot be a file refuses the mount or, with Catalog,
+// is under .zeros3/ as section 15l writes it.
+//
+// Privilege. mount(2) needs CAP_SYS_ADMIN. Without it the system's own set-uid
+// helper fusermount3 is asked; that is the only program the engine ever starts.
+// =============================================================================
+
+const (
+	fuseLookup, fuseForget, fuseGetattr, fuseSetattr, fuseReadlink = 1, 2, 3, 4, 5
+	fuseSymlink, fuseMknod, fuseMkdir, fuseUnlink, fuseRmdir       = 6, 8, 9, 10, 11
+	fuseRename, fuseLink, fuseOpen, fuseRead, fuseWrite            = 12, 13, 14, 15, 16
+	fuseStatfs, fuseRelease, fuseFsync, fuseInit, fuseOpendir      = 17, 18, 20, 26, 27
+	fuseReaddir, fuseReleasedir, fuseFsyncdir, fuseCreate          = 28, 29, 30, 35
+	fuseDestroy, fuseIoctl, fuseBatchForget, fuseFallocate         = 38, 39, 42, 43
+	fuseReaddirplus, fuseRename2, fuseLseek, fuseCopyRange         = 44, 45, 46, 47
+
+	fuseInHeader  = 40
+	fuseOutHeader = 16
+	fuseMinor     = 31 // the revision answered; 28 is the least accepted
+	fuseMaxIO     = 1 << 20
+
+	// INIT flags
+	fuseAsyncRead     = 1 << 0
+	fuseAtomicTrunc   = 1 << 3
+	fuseBigWrites     = 1 << 5
+	fusePlus          = 1 << 13
+	fusePlusAuto      = 1 << 14
+	fuseAsyncDIO      = 1 << 15
+	fuseWriteback     = 1 << 16
+	fuseNoOpen        = 1 << 17
+	fuseParallelDirs  = 1 << 18
+	fuseMaxPages      = 1 << 22
+	fuseCacheSymlinks = 1 << 23
+
+	fuseKeepCache = 1 << 1 // open flags
+	fuseCacheDir  = 1 << 3
+
+	mountForever = 1 << 30 // seconds the kernel may keep names and attributes
+)
+
+// mountCommitEvery is how long ext4 waits, too.
+const mountCommitEvery = 5 * time.Second
+
+// mountOwnMax is how many of its own replaced generations a writable mount lets gather before it removes them.
+var mountOwnMax = 256
+
+// fuseLeast is the length of each request's fixed part.
+var fuseLeast = map[uint32]int{fuseSetattr: 88, fuseMknod: 16, fuseMkdir: 8, fuseRename: 8, fuseLink: 8, fuseOpen: 8, fuseRead: 40,
+	fuseWrite: 40, fuseRelease: 24, fuseInit: 16, fuseReaddir: 40, fuseReleasedir: 24, fuseCreate: 16, fuseFallocate: 32, fuseReaddirplus: 40,
+	fuseRename2: 16, fuseLseek: 24, fuseCopyRange: 56}
+
+// mountFS is what a mount shows: inodes by number (1 is the root directory), as records of section 16za.
+type mountFS interface {
+	attr(ino uint64) (ftInode, error)
+	lookup(dir uint64, name string) (uint64, ftInode, error) // number 0: no such name
+	// entries calls fn in name order from the first name after `after`; in is nil unless full is set.
+	entries(dir uint64, after string, full bool, fn func(name string, typ uint8, ino uint64, in *ftInode) error) error
+	read(ino uint64, p []byte, off int64) (int, error)
+	seek(ino uint64, off int64, hole bool) (int64, error)
+	files() int64
+	close() error
+}
+
+// ---- a tree as inodes ---------------------------------------------------------
+
+// alive returns an inode, or ESTALE if the tree does not have it: a kernel can hold one that is gone.
+func (t *ftState) alive(ino uint64) (ftInode, error) {
+	if f := t.open[ino]; f != nil {
+		in := f.in
+		if f.lost != nil {
+			in.nlink = 0
+		}
+		return in, nil
+	}
+	v, ok, err := t.view.get(ftKey(ino, ftKindInode))
+	if err != nil {
+		return ftInode{}, err
+	}
+	if !ok {
+		return ftInode{}, syscall.ESTALE
+	}
+	return ftDecodeInode(v)
+}
+
+// mountTree serves one generation (r) or a writer's working state (w).
+type mountTree struct {
+	st   *ftState
+	view func(func() error) error
+	r    *FileTreeReader
+	w    *FileTree
+}
+
+func (m *mountTree) attr(ino uint64) (in ftInode, err error) {
+	err = m.view(func() error { in, err = m.st.alive(ino); return err })
+	return in, err
+}
+
+func (m *mountTree) lookup(dir uint64, name string) (ino uint64, in ftInode, err error) {
+	err = m.view(func() error {
+		var ok bool
+		if _, ino, ok, err = m.st.entry(dir, name); err == nil && ok {
+			in, err = m.st.inode(ino)
+		}
+		return err
+	})
+	return ino, in, err
+}
+
+func (m *mountTree) entries(dir uint64, after string, full bool, fn func(string, uint8, uint64, *ftInode) error) error {
+	return m.view(func() error {
+		return m.st.entries(dir, after, func(name string, typ uint8, ino uint64) error {
+			if !full {
+				return fn(name, typ, ino, nil)
+			}
+			in, err := m.st.inode(ino)
+			if err != nil {
+				return err
+			}
+			return fn(name, typ, ino, &in)
+		})
+	})
+}
+
+func (m *mountTree) read(ino uint64, p []byte, off int64) (n int, err error) {
+	err = m.view(func() error {
+		in, err := m.st.alive(ino)
+		if err != nil {
+			return err
+		}
+		if in.typ != ftFile {
+			return syscall.EINVAL
+		}
+		p, _ := ftClampRead(p, off, in.size)
+		n = len(p)
+		return m.st.view.readAt(ino, p, off)
+	})
+	return n, err
+}
+
+func (m *mountTree) seek(ino uint64, off int64, hole bool) (at int64, err error) {
+	if m.w != nil {
+		return 0, syscall.ENOSYS
+	}
+	err = m.view(func() error {
+		in, err := m.st.alive(ino)
+		if err != nil {
+			return err
+		}
+		if off < 0 || off >= in.size {
+			return syscall.ENXIO
+		}
+		prefix := ftKey(ino, ftKindExtent)
+		it := m.st.view.iter(ftExtentKey(ino, off+1))
+		for at = off; it.next() && strings.HasPrefix(it.key, prefix); {
+			e, err := ftDecodeExtent(it.key, it.val)
+			if err != nil {
+				return err
+			}
+			if !hole {
+				at = max(off, e.start())
+				return nil
+			}
+			if e.start() > at {
+				return nil
+			}
+			at = e.end
+		}
+		if err := it.err(); err != nil {
+			return err
+		}
+		if !hole {
+			return syscall.ENXIO
+		}
+		at = min(at, in.size)
+		return nil
+	})
+	return at, err
+}
+
+func (m *mountTree) files() (n int64) {
+	count := func(c *FileTreeCounts) int64 { return int64(c.Files + c.Dirs + c.Links) }
+	if m.r != nil {
+		return count(&m.r.root.Counts)
+	}
+	m.view(func() error { n = count(&m.w.counts); return nil })
+	return n
+}
+
+func (m *mountTree) close() error {
+	if m.r != nil {
+		return m.r.Close()
+	}
+	return m.w.Close()
+}
+
+// dirAlive returns a directory that can take an entry called name.
+func (t *FileTree) dirAlive(dir uint64, name string) (ftInode, error) {
+	in, err := t.st.alive(dir)
+	switch {
+	case err != nil:
+		return in, err
+	case in.typ != ftDir:
+		return in, syscall.ENOTDIR
+	case len(name) > ftMaxName:
+		return in, syscall.ENAMETOOLONG
+	case !ftNameOK(name):
+		return in, syscall.EINVAL
+	}
+	return in, nil
+}
+
+// makeAt creates an inode under a free name. In a directory with the set-group-ID bit it gets the directory's group.
+func (t *FileTree) makeAt(dir uint64, name string, in *ftInode) (uint64, error) {
+	up, err := t.dirAlive(dir, name)
+	if err != nil {
+		return 0, err
+	}
+	if _, _, ok, err := t.st.entry(dir, name); err != nil {
+		return 0, err
+	} else if ok {
+		return 0, syscall.EEXIST
+	}
+	if up.mode&syscall.S_ISGID != 0 {
+		in.gid = up.gid
+		if in.typ == ftDir {
+			in.mode |= syscall.S_ISGID
+		}
+	}
+	in.nlink = 1
+	in.touch()
+	return t.add(dir, name, *in)
+}
+
+// copyRange makes n bytes of dst from doff on equal to those of src from soff and returns how many there were. Whole
+// or in part, src's chunks are named again; only short ranges are read and written.
+func (t *FileTree) copyRange(dst, src *ftOpenFile, doff, soff, n int64) (int64, error) {
+	if soff < 0 || doff < 0 || n < 0 {
+		return 0, syscall.EINVAL
+	}
+	n = min(n, src.in.size-soff)
+	if n <= 0 {
+		return 0, nil
+	}
+	if doff > ftMaxFile-n {
+		return 0, syscall.EFBIG
+	}
+	if dst == src && doff < soff+n && soff < doff+n {
+		return 0, syscall.EINVAL
+	}
+	if n < cdcMinChunkSize {
+		b := make([]byte, n)
+		if err := t.readFile(src, b, soff); err != nil {
+			return 0, err
+		}
+		k, err := t.writeFile(dst, b, doff)
+		return int64(k), err
+	}
+	if dst.lost == nil && doff+n-dst.in.size > ftMaxBytes-t.counts.Bytes {
+		return 0, syscall.ENOSPC
+	}
+	if err := t.loadInline(src); err != nil {
+		return 0, err
+	}
+	if len(src.segs) > 0 {
+		if err := t.flush(true); err != nil {
+			return 0, err
+		}
+	}
+	ext, err := t.rows(src).extents(src.ino, soff, soff+n)
+	if err != nil {
+		return 0, err
+	}
+	if err := t.punch(dst, doff, doff+n); err != nil {
+		return 0, err
+	}
+	to := t.rows(dst).delta
+	for _, e := range ext {
+		lo, hi := max(e.start(), soff), min(e.end, soff+n)
+		if hi < e.end && e.flags == ftChunkOp {
+			e.flags = ftChunk
+		}
+		e.off, e.n, e.end = e.off+lo-e.start(), hi-lo, hi-soff+doff
+		to.set(ftExtentKey(dst.ino, e.end), e.encode())
+	}
+	dst.in.touch()
+	dst.changed = true
+	return n, t.sized(dst, max(dst.in.size, doff+n))
+}
+
+// ---- a snapshot as inodes -----------------------------------------------------
+
+type mountSnapNode struct {
+	name  string
+	up    uint32
+	item  int32 // the planned item, or -1: a directory or the catalog
+	dir   bool
+	mtime atomic.Int64 // of a file, in nanoseconds; 0: not read yet
+	kids  []uint32     // in name order
+}
+
+// mountSnap serves a snapshot's keys as the files `snapshot export` would make of them.
+type mountSnap struct {
+	p        *snapViewPlanned
+	nodes    []mountSnapNode // node i is inode i+1
+	catalog  []byte
+	uid, gid uint32
+
+	mu   sync.Mutex
+	open map[uint64]*SnapshotFile // manifests read lately
+}
+
+const mountSnapOpen = 256
+
+func newMountSnap(v *SnapshotView, opt SnapshotExportOptions) (*mountSnap, error) {
+	p, err := v.planExport(opt)
+	if err != nil {
+		return nil, err
+	}
+	m := &mountSnap{p: p, open: map[uint64]*SnapshotFile{}, uid: uint32(os.Geteuid()), gid: uint32(os.Getegid())}
+	type place struct {
+		path string
+		item int32
+		dir  bool
+	}
+	places := []place{{"", -1, true}}
+	for _, d := range p.dirs {
+		if d != snapViewMeta || opt.Catalog {
+			places = append(places, place{d, -1, true})
+		}
+	}
+	for i := range p.items {
+		if it := &p.items[i]; !it.dir {
+			places = append(places, place{it.path, int32(i), false})
+		}
+	}
+	if opt.Catalog {
+		rows := make([]snapViewRow, len(p.items))
+		for i := range p.items {
+			f, err := v.open(p.items[i].ent)
+			if err != nil {
+				return nil, fmt.Errorf("%q: %w", p.items[i].ent.Key, err)
+			}
+			rows[i] = p.items[i].row(&f.sm.man)
+		}
+		if m.catalog, err = p.catalog(rows); err != nil {
+			return nil, err
+		}
+		places = append(places, place{snapViewMeta + "/" + snapViewCatalogName, -1, false})
+	}
+	slices.SortFunc(places, func(a, b place) int { return strings.Compare(a.path, b.path) })
+	m.nodes = make([]mountSnapNode, len(places))
+	at := make(map[string]uint32, len(places))
+	for i, x := range places {
+		n := &m.nodes[i]
+		n.item, n.dir = x.item, x.dir
+		if at[x.path] = uint32(i); i == 0 {
+			continue
+		}
+		dir := path.Dir(x.path) // sorts before what is in it
+		if dir == "." {
+			dir = ""
+		}
+		n.name, n.up = path.Base(x.path), at[dir]
+		m.nodes[n.up].kids = append(m.nodes[n.up].kids, uint32(i))
+	}
+	for i := range m.nodes {
+		slices.SortFunc(m.nodes[i].kids, func(a, b uint32) int { return strings.Compare(m.nodes[a].name, m.nodes[b].name) })
+	}
+	return m, nil
+}
+
+func (m *mountSnap) node(ino uint64) (*mountSnapNode, error) {
+	if ino == 0 || ino > uint64(len(m.nodes)) {
+		return nil, syscall.ESTALE
+	}
+	return &m.nodes[ino-1], nil
+}
+
+func (m *mountSnap) file(ino uint64, n *mountSnapNode) (*SnapshotFile, error) {
+	m.mu.Lock()
+	f := m.open[ino]
+	m.mu.Unlock()
+	if f != nil {
+		return f, nil
+	}
+	f, err := m.p.v.open(m.p.items[n.item].ent)
+	if err != nil {
+		return nil, err
+	}
+	m.mu.Lock()
+	for k := range m.open {
+		if len(m.open) < mountSnapOpen {
+			break
+		}
+		delete(m.open, k)
+	}
+	m.open[ino] = f
+	m.mu.Unlock()
+	return f, nil
+}
+
+func (m *mountSnap) attr(ino uint64) (in ftInode, err error) {
+	n, err := m.node(ino)
+	if err != nil {
+		return in, err
+	}
+	at := m.p.v.d.CreatedAt.UnixNano()
+	in = ftInode{typ: ftFile, mode: 0o644, nlink: 1, uid: m.uid, gid: m.gid, size: int64(len(m.catalog))}
+	if n.dir {
+		in.typ, in.mode, in.size, in.parent = ftDir, 0o755, 0, uint64(n.up)+1
+	} else if n.item >= 0 {
+		in.size = m.p.items[n.item].ent.Size
+		if at = n.mtime.Load(); at == 0 {
+			f, err := m.file(ino, n)
+			if err != nil {
+				return in, err
+			}
+			at = f.sm.man.CreatedAt.UnixNano()
+			n.mtime.Store(at)
+		}
+	}
+	t := time.Unix(0, at)
+	in.sec, in.nsec = t.Unix(), uint32(t.Nanosecond())
+	return in, nil
+}
+
+func (m *mountSnap) lookup(dir uint64, name string) (uint64, ftInode, error) {
+	n, err := m.node(dir)
+	if err != nil {
+		return 0, ftInode{}, err
+	}
+	i, ok := slices.BinarySearchFunc(n.kids, name, func(k uint32, s string) int { return strings.Compare(m.nodes[k].name, s) })
+	if !ok {
+		return 0, ftInode{}, nil
+	}
+	ino := uint64(n.kids[i]) + 1
+	in, err := m.attr(ino)
+	return ino, in, err
+}
+
+func (m *mountSnap) entries(dir uint64, after string, full bool, fn func(string, uint8, uint64, *ftInode) error) error {
+	n, err := m.node(dir)
+	if err != nil {
+		return err
+	}
+	i, ok := slices.BinarySearchFunc(n.kids, after, func(k uint32, s string) int { return strings.Compare(m.nodes[k].name, s) })
+	if ok {
+		i++
+	}
+	for _, k := range n.kids[i:] {
+		x, ino := &m.nodes[k], uint64(k)+1
+		typ, in := uint8(ftFile), (*ftInode)(nil)
+		if x.dir {
+			typ = ftDir
+		}
+		if full {
+			a, err := m.attr(ino)
+			if err != nil {
+				return err
+			}
+			in = &a
+		}
+		if err := fn(x.name, typ, ino, in); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (m *mountSnap) read(ino uint64, p []byte, off int64) (int, error) {
+	n, err := m.node(ino)
+	if err != nil {
+		return 0, err
+	}
+	if n.item < 0 {
+		return copy(p, m.catalog[min(off, int64(len(m.catalog))):]), nil
+	}
+	f, err := m.file(ino, n)
+	if err != nil {
+		return 0, err
+	}
+	k, err := f.ReadAt(p, off)
+	if err == io.EOF {
+		err = nil
+	}
+	return k, err
+}
+
+func (m *mountSnap) seek(uint64, int64, bool) (int64, error) { return 0, syscall.ENOSYS }
+func (m *mountSnap) files() int64                            { return int64(len(m.nodes)) }
+func (m *mountSnap) close() error                            { return m.p.v.Close() }
+
+// ---- requests -----------------------------------------------------------------
+
+// MountOptions says how a source is mounted.
+type MountOptions struct {
+	Writable   bool          // a tree only: its writer, not a pinned generation
+	Commit     time.Duration // writable: the longest time between commits without an fsync (0: only at the end)
+	History    bool          // writable: keep every generation the mount commits
+	AllowOther bool          // let users other than the mounting one in, as far as modes allow
+	Catalog    bool          // a snapshot: keys that cannot be files go to .zeros3/ instead of refusing the mount
+}
+
+// Mount is a mounted file system. Wait returns when it is unmounted, by whomever, and everything is committed.
+type Mount struct {
+	Dir    string
+	Source string
+
+	s      *Store
+	fs     mountFS
+	w      *FileTree // nil: read-only
+	opt    MountOptions
+	fd     int
+	helper string // unmounts with this program
+	noOpen bool
+
+	mu    sync.Mutex
+	dirs  map[uint64]*mountDir
+	files map[uint64]*FileTreeFile
+	last  uint64              // handle numbers
+	own   map[uint64]struct{} // generations this mount committed
+	bad   bool                // a failure of the store was logged
+
+	kick, stop, done chan struct{}
+	err              error
+}
+
+// mountDir is an open directory. Position 1 is after ".", 2 after "..", 2+k after the k-th name; the names given so
+// far are kept, so that a position stays good while entries come and go around it.
+type mountDir struct {
+	mu    sync.Mutex
+	up    uint64
+	names []byte
+	ends  []int
+}
+
+type fuseReq struct {
+	op, uid, gid uint32
+	node         uint64
+	b            []byte // what follows the header
+	buf          []byte // the worker's buffer, which b is in; an answer may overwrite it
+}
+
+func (r *fuseReq) u32(at int) uint32 { return binary.NativeEndian.Uint32(r.b[at:]) }
+func (r *fuseReq) u64(at int) uint64 { return binary.NativeEndian.Uint64(r.b[at:]) }
+
+// names returns the zero-terminated strings from at on.
+func (r *fuseReq) names(at, n int) ([]string, error) {
+	p := strings.Split(string(r.b[at:]), "\x00")
+	if len(p) <= n {
+		return nil, syscall.EIO
+	}
+	return p[:n], nil
+}
+
+// fuseOut builds an answer behind room for its header.
+type fuseOut []byte
+
+func (o *fuseOut) u16(v ...uint16) {
+	for _, x := range v {
+		*o = binary.NativeEndian.AppendUint16(*o, x)
+	}
+}
+
+func (o *fuseOut) u32(v ...uint32) {
+	for _, x := range v {
+		*o = binary.NativeEndian.AppendUint32(*o, x)
+	}
+}
+
+func (o *fuseOut) u64(v ...uint64) {
+	for _, x := range v {
+		*o = binary.NativeEndian.AppendUint64(*o, x)
+	}
+}
+
+func (o *fuseOut) attr(ino uint64, in *ftInode) {
+	mode := in.mode | map[uint8]uint32{ftFile: syscall.S_IFREG, ftDir: syscall.S_IFDIR, ftLink: syscall.S_IFLNK}[in.typ]
+	sec := uint64(in.sec)
+	o.u64(ino, uint64(in.size), uint64(in.size+511)/512, sec, sec, sec)
+	o.u32(in.nsec, in.nsec, in.nsec, mode, in.nlink, in.uid, in.gid, 0, 64<<10, 0)
+}
+
+func (o *fuseOut) attrs(ino uint64, in *ftInode) {
+	o.u64(mountForever, 0)
+	o.attr(ino, in)
+}
+
+// entry answers a lookup; number 0 is a name the kernel may remember as missing.
+func (o *fuseOut) entry(ino uint64, in *ftInode) {
+	o.u64(ino, 0, mountForever, mountForever, 0)
+	o.attr(ino, in)
+}
+
+func mountErrno(err error) syscall.Errno {
+	var no syscall.Errno
+	switch {
+	case errors.As(err, &no):
+		return no
+	case errors.Is(err, fs.ErrNotExist):
+		return syscall.ENOENT
+	case errors.Is(err, fs.ErrExist):
+		return syscall.EEXIST
+	case errors.Is(err, fs.ErrClosed):
+		return syscall.EBADF
+	}
+	return syscall.EIO
+}
+
+// answer performs one request. The first fuseOutHeader bytes of what it returns are left for the header.
+func (m *Mount) answer(r *fuseReq) (out fuseOut, err error) {
+	if len(r.b) < fuseLeast[r.op] {
+		return nil, syscall.EIO
+	}
+	switch r.op { // reading
+	case fuseLookup:
+		n, err := r.names(0, 1)
+		if err != nil {
+			return nil, err
+		}
+		if len(n[0]) > ftMaxName {
+			return nil, syscall.ENAMETOOLONG
+		}
+		ino, in, err := m.fs.lookup(r.node, n[0])
+		out = make(fuseOut, fuseOutHeader, fuseOutHeader+128)
+		out.entry(ino, &in)
+		return out, err
+	case fuseGetattr:
+		in, err := m.fs.attr(r.node)
+		out = make(fuseOut, fuseOutHeader, fuseOutHeader+104)
+		out.attrs(r.node, &in)
+		return out, err
+	case fuseReadlink:
+		in, err := m.fs.attr(r.node)
+		if err == nil && in.typ != ftLink {
+			err = syscall.EINVAL
+		}
+		return append(make(fuseOut, fuseOutHeader), in.target...), err
+	case fuseRead:
+		off, n := int64(r.u64(8)), min(int(r.u32(16)), fuseMaxIO)
+		p := r.buf[fuseOutHeader : fuseOutHeader+n]
+		if m.w != nil {
+			h, err := m.file(r.u64(0))
+			if err != nil {
+				return nil, err
+			}
+			if n, err = h.ReadAt(p, off); err != nil && err != io.EOF {
+				return nil, err
+			}
+		} else if n, err = m.fs.read(r.node, p, off); err != nil {
+			return nil, err
+		}
+		return r.buf[:fuseOutHeader+n], nil
+	case fuseOpendir:
+		in, err := m.fs.attr(r.node)
+		if err != nil {
+			return nil, err
+		}
+		if in.typ != ftDir {
+			return nil, syscall.ENOTDIR
+		}
+		flags := uint32(0)
+		if m.w == nil { // positions are the same for every handle, so the kernel may share a listing between them
+			flags = fuseKeepCache | fuseCacheDir
+		}
+		m.mu.Lock()
+		m.last++
+		m.dirs[m.last] = &mountDir{up: in.parent}
+		out = make(fuseOut, fuseOutHeader)
+		out.u64(m.last)
+		m.mu.Unlock()
+		out.u32(flags, 0)
+		return out, nil
+	case fuseReaddir, fuseReaddirplus:
+		return m.readDir(r)
+	case fuseReleasedir:
+		m.mu.Lock()
+		delete(m.dirs, r.u64(0))
+		m.mu.Unlock()
+		return nil, nil
+	case fuseLseek:
+		whence := r.u32(16)
+		if whence != 3 && whence != 4 { // SEEK_DATA, SEEK_HOLE
+			return nil, syscall.EINVAL
+		}
+		at, err := m.fs.seek(r.node, int64(r.u64(8)), whence == 4)
+		out = make(fuseOut, fuseOutHeader)
+		out.u64(uint64(at))
+		return out, err
+	case fuseStatfs:
+		var h syscall.Statfs_t
+		if err := syscall.Statfs(m.s.root, &h); err != nil {
+			return nil, err
+		}
+		out = make(fuseOut, fuseOutHeader, fuseOutHeader+80)
+		out.u64(h.Blocks, h.Bfree, h.Bavail, uint64(m.fs.files())+h.Ffree, h.Ffree)
+		out.u32(uint32(h.Bsize), ftMaxName, uint32(h.Bsize), 0, 0, 0, 0, 0, 0, 0)
+		return out, nil
+	case fuseIoctl:
+		return nil, syscall.ENOTTY
+	case fuseOpen:
+		if m.w == nil {
+			if m.noOpen {
+				return nil, syscall.ENOSYS // the kernel opens and closes by itself from now on
+			}
+			out = make(fuseOut, fuseOutHeader)
+			out.u64(0)
+			out.u32(fuseKeepCache, 0)
+			return out, nil
+		}
+	case fuseRelease, fuseDestroy:
+		if m.w == nil {
+			return nil, nil
+		}
+	case fuseSetattr, fuseMknod, fuseMkdir, fuseSymlink, fuseUnlink, fuseRmdir, fuseRename, fuseRename2, fuseLink, fuseCreate, fuseWrite,
+		fuseFallocate, fuseCopyRange, fuseFsync, fuseFsyncdir:
+		if m.w == nil {
+			return nil, syscall.EROFS
+		}
+	default:
+		return nil, syscall.ENOSYS // the kernel does not ask again
+	}
+	return m.change(r)
+}
+
+func (m *Mount) file(fh uint64) (*FileTreeFile, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if h := m.files[fh]; h != nil {
+		return h, nil
+	}
+	return nil, syscall.EBADF
+}
+
+// keep registers a file handle and appends the answer to its open.
+func (m *Mount) keep(h *FileTreeFile, out fuseOut) fuseOut {
+	m.mu.Lock()
+	m.last++
+	m.files[m.last] = h
+	out.u64(m.last)
+	m.mu.Unlock()
+	out.u32(fuseKeepCache, 0)
+	return out
+}
+
+// change performs a request on the writer.
+func (m *Mount) change(r *fuseReq) (out fuseOut, err error) {
+	t := m.w
+	make1 := func(name string, in ftInode) (fuseOut, error) {
+		in.uid, in.gid = r.uid, r.gid
+		var ino uint64
+		err := t.write(func() error { ino, err = t.makeAt(r.node, name, &in); return err })
+		out := make(fuseOut, fuseOutHeader, fuseOutHeader+144)
+		out.entry(ino, &in)
+		return out, err
+	}
+	switch r.op {
+	case fuseMkdir:
+		n, err := r.names(8, 1)
+		if err != nil {
+			return nil, err
+		}
+		return make1(n[0], ftInode{typ: ftDir, mode: r.u32(0) & 0o7777})
+	case fuseMknod:
+		n, err := r.names(16, 1)
+		if err != nil {
+			return nil, err
+		}
+		if typ := r.u32(0) & syscall.S_IFMT; typ != 0 && typ != syscall.S_IFREG {
+			return nil, syscall.EPERM
+		}
+		return make1(n[0], ftInode{typ: ftFile, mode: r.u32(0) & 0o7777})
+	case fuseSymlink:
+		n, err := r.names(0, 2)
+		if err != nil {
+			return nil, err
+		}
+		if n[1] == "" || len(n[1]) > ftMaxTarget {
+			return nil, syscall.ENAMETOOLONG
+		}
+		return make1(n[0], ftInode{typ: ftLink, mode: 0o777, size: int64(len(n[1])), target: n[1]})
+	case fuseCreate:
+		n, err := r.names(16, 1)
+		if err != nil {
+			return nil, err
+		}
+		in := ftInode{typ: ftFile, mode: r.u32(4) & 0o7777, uid: r.uid, gid: r.gid}
+		var ino uint64
+		var h *FileTreeFile
+		err = t.write(func() error {
+			var err error
+			if ino, err = t.makeAt(r.node, n[0], &in); err == nil {
+				h, err = t.openIno(ino, n[0], os.O_RDWR)
+			}
+			return err
+		})
+		if err != nil {
+			return nil, err
+		}
+		out = make(fuseOut, fuseOutHeader, fuseOutHeader+144)
+		out.entry(ino, &in)
+		return m.keep(h, out), nil
+	case fuseOpen:
+		var h *FileTreeFile
+		if err := t.write(func() error {
+			in, err := t.st.alive(r.node)
+			if err == nil && in.typ != ftFile {
+				err = syscall.EINVAL
+			}
+			if err == nil {
+				h, err = t.openIno(r.node, "", os.O_RDWR|int(r.u32(0))&os.O_TRUNC)
+			}
+			return err
+		}); err != nil {
+			return nil, err
+		}
+		return m.keep(h, make(fuseOut, fuseOutHeader)), nil
+	case fuseRelease:
+		m.mu.Lock()
+		h := m.files[r.u64(0)]
+		delete(m.files, r.u64(0))
+		m.mu.Unlock()
+		if h == nil {
+			return nil, syscall.EBADF
+		}
+		return nil, h.Close()
+	case fuseWrite:
+		h, err := m.file(r.u64(0))
+		if err != nil {
+			return nil, err
+		}
+		off, p, n := int64(r.u64(8)), r.b[40:], 0
+		if int(r.u32(16)) != len(p) {
+			return nil, syscall.EIO
+		}
+		cached := r.u32(20)&1 != 0
+		err = h.with(true, "write", func() error {
+			sec, nsec := h.f.in.sec, h.f.in.nsec
+			n, err = t.writeFile(h.f, p, off)
+			if cached { // written earlier: the kernel has the time and sends it
+				h.f.in.sec, h.f.in.nsec, h.f.changed = sec, nsec, true
+			}
+			return err
+		})
+		out = make(fuseOut, fuseOutHeader)
+		out.u32(uint32(n), 0)
+		return out, err
+	case fuseSetattr:
+		return m.setAttr(r)
+	case fuseUnlink, fuseRmdir:
+		n, err := r.names(0, 1)
+		if err != nil {
+			return nil, err
+		}
+		return nil, t.write(func() error {
+			if _, err := t.dirAlive(r.node, n[0]); err != nil {
+				return err
+			}
+			typ, _, ok, err := t.st.entry(r.node, n[0])
+			switch {
+			case err != nil:
+				return err
+			case ok && typ == ftDir && r.op == fuseUnlink:
+				return syscall.EISDIR
+			case ok && typ != ftDir && r.op == fuseRmdir:
+				return syscall.ENOTDIR
+			}
+			return t.removeAt(n[0], r.node, n[0], false)
+		})
+	case fuseRename, fuseRename2:
+		at, flags := 8, uint32(0)
+		if r.op == fuseRename2 {
+			at, flags = 16, r.u32(8)
+		}
+		n, err := r.names(at, 2)
+		if err != nil {
+			return nil, err
+		}
+		if flags > 1 { // RENAME_NOREPLACE
+			return nil, syscall.EINVAL
+		}
+		to := r.u64(0)
+		return nil, t.write(func() error {
+			if _, err := t.dirAlive(r.node, n[0]); err != nil {
+				return err
+			}
+			if _, err := t.dirAlive(to, n[1]); err != nil {
+				return err
+			}
+			if flags != 0 {
+				if _, _, ok, err := t.st.entry(to, n[1]); err != nil {
+					return err
+				} else if ok {
+					return syscall.EEXIST
+				}
+			}
+			return t.renameAt(n[0], n[1], r.node, n[0], to, n[1])
+		})
+	case fuseLink:
+		n, err := r.names(8, 1)
+		if err != nil {
+			return nil, err
+		}
+		ino := r.u64(0)
+		var in ftInode
+		err = t.write(func() error {
+			if _, err := t.dirAlive(r.node, n[0]); err != nil {
+				return err
+			}
+			was, err := t.st.alive(ino)
+			if err != nil {
+				return err
+			}
+			if was.typ == ftDir {
+				return syscall.EPERM
+			}
+			if was.nlink == 0 {
+				return syscall.ENOENT
+			}
+			if _, _, ok, err := t.st.entry(r.node, n[0]); err != nil {
+				return err
+			} else if ok {
+				return syscall.EEXIST
+			}
+			if err := t.linkAt(n[0], ino, r.node, n[0]); err != nil {
+				return err
+			}
+			in, err = t.st.inode(ino)
+			return err
+		})
+		out = make(fuseOut, fuseOutHeader, fuseOutHeader+128)
+		out.entry(ino, &in)
+		return out, err
+	case fuseFallocate:
+		h, err := m.file(r.u64(0))
+		if err != nil {
+			return nil, err
+		}
+		off, n, mode := int64(r.u64(8)), int64(r.u64(16)), r.u32(24)
+		const keepSize, punch, zero = 1, 2, 16
+		if mode != punch|keepSize && mode&^keepSize != zero {
+			return nil, syscall.EOPNOTSUPP
+		}
+		if off < 0 || n <= 0 || off > ftMaxFile-n {
+			return nil, syscall.EFBIG
+		}
+		if err := h.Punch(off, n); err != nil {
+			return nil, err
+		}
+		if i, err := h.Stat(); err != nil || mode != zero || i.Size >= off+n {
+			return nil, err
+		}
+		return nil, h.Truncate(off + n)
+	case fuseCopyRange:
+		src, err := m.file(r.u64(0))
+		if err != nil {
+			return nil, err
+		}
+		dst, err := m.file(r.u64(24))
+		if err != nil {
+			return nil, err
+		}
+		if r.u64(48) != 0 {
+			return nil, syscall.EINVAL
+		}
+		var n int64
+		err = dst.with(true, "copy", func() error {
+			n, err = t.copyRange(dst.f, src.f, int64(r.u64(32)), int64(r.u64(8)), int64(min(r.u64(40), 1<<32-1<<20))) // the answer has 32 bits
+			return err
+		})
+		out = make(fuseOut, fuseOutHeader)
+		out.u32(uint32(n), 0)
+		return out, err
+	case fuseFsync, fuseFsyncdir:
+		return nil, m.commit()
+	}
+	return nil, nil
+}
+
+func (m *Mount) setAttr(r *fuseReq) (fuseOut, error) {
+	const mode, uid, gid, size, mtime, mtimeNow = 1, 2, 4, 8, 32, 256
+	t, valid := m.w, r.u32(0)
+	var in ftInode
+	err := t.write(func() error {
+		was, err := t.st.alive(r.node)
+		if err != nil {
+			return err
+		}
+		if valid&size != 0 {
+			n := int64(r.u64(16))
+			if was.typ != ftFile {
+				return syscall.EINVAL
+			}
+			if n < 0 || n > ftMaxFile {
+				return syscall.EFBIG
+			}
+			f, err := t.list(r.node)
+			if err != nil {
+				return err
+			}
+			if err := t.resize(f, n); err != nil {
+				return err
+			}
+		}
+		var a FileTreeAttr
+		if valid&mode != 0 {
+			a.Mode = new(r.u32(68))
+		}
+		if valid&uid != 0 {
+			a.UID = new(r.u32(76))
+		}
+		if valid&gid != 0 {
+			a.GID = new(r.u32(80))
+		}
+		if valid&mtimeNow != 0 {
+			a.Mtime = new(ftNow())
+		} else if valid&mtime != 0 {
+			a.Mtime = new(time.Unix(int64(r.u64(40)), int64(r.u32(60))))
+		}
+		if a != (FileTreeAttr{}) {
+			if err := t.setAttr(r.node, a); err != nil {
+				return err
+			}
+		}
+		in, err = t.st.alive(r.node)
+		return err
+	})
+	out := make(fuseOut, fuseOutHeader, fuseOutHeader+104)
+	out.attrs(r.node, &in)
+	return out, err
+}
+
+func (m *Mount) readDir(r *fuseReq) (fuseOut, error) {
+	fh, pos, room, plus := r.u64(0), r.u64(8), fuseOutHeader+min(int(r.u32(16)), fuseMaxIO), r.op == fuseReaddirplus
+	m.mu.Lock()
+	d := m.dirs[fh]
+	m.mu.Unlock()
+	if d == nil {
+		return nil, syscall.EBADF
+	}
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	out := fuseOut(r.buf[:fuseOutHeader])
+	// add appends one entry, or returns io.EOF when the answer is full.
+	add := func(name string, typ uint8, ino, next uint64, in *ftInode) error {
+		n := 24 + (len(name)+7)&^7
+		if plus {
+			n += 128
+		}
+		if len(out)+n > room {
+			return io.EOF
+		}
+		if plus {
+			if in != nil {
+				out.entry(ino, in)
+			} else {
+				out = append(out, make([]byte, 128)...) // no lookup
+			}
+		}
+		out.u64(ino, next)
+		out.u32(uint32(len(name)), map[uint8]uint32{ftFile: 8, ftDir: 4, ftLink: 10}[typ])
+		out = append(out, name...)
+		out = append(out, make([]byte, -len(name)&7)...)
+		return nil
+	}
+	for i, name := range []string{".", ".."} {
+		if pos == uint64(i) {
+			if add(name, ftDir, []uint64{r.node, d.up}[i], pos+1, nil) != nil {
+				return out, nil
+			}
+			pos++
+		}
+	}
+	at := int(min(pos-2, uint64(len(d.ends)))) // names before the position; what followed it is listed again
+	d.ends = d.ends[:at]
+	after := ""
+	if at > 0 {
+		from := 0
+		if at > 1 {
+			from = d.ends[at-2]
+		}
+		after, d.names = string(d.names[from:d.ends[at-1]]), d.names[:d.ends[at-1]]
+	} else {
+		d.names = d.names[:0]
+	}
+	err := m.fs.entries(r.node, after, plus, func(name string, typ uint8, ino uint64, in *ftInode) error {
+		if k := uint64(len(d.ends)) + 2; k >= pos { // else a position from another handle on a pinned directory
+			if err := add(name, typ, ino, k+1, in); err != nil {
+				return err
+			}
+		}
+		d.names = append(d.names, name...)
+		d.ends = append(d.ends, len(d.names))
+		return nil
+	})
+	if err == io.EOF {
+		err = nil
+	}
+	return out, err
+}
+
+// ---- committing ---------------------------------------------------------------
+
+func (m *Mount) commit() error {
+	r, err := m.w.Commit()
+	if err != nil {
+		return err
+	}
+	m.mu.Lock()
+	m.own[r.Gen] = struct{}{}
+	many := len(m.own) > mountOwnMax
+	m.mu.Unlock()
+	if many {
+		select {
+		case m.kick <- struct{}{}:
+		default:
+		}
+	}
+	return nil
+}
+
+// prune removes the generations this mount committed, except the head and those a reader holds.
+func (m *Mount) prune() error {
+	head := m.w.Head().Gen
+	var old []uint64
+	m.mu.Lock()
+	for g := range m.own {
+		if g != head {
+			old = append(old, g)
+		}
+	}
+	m.mu.Unlock()
+	if m.opt.History || len(old) == 0 {
+		return nil
+	}
+	slices.Sort(old)
+	tree := m.w.id
+	err := m.s.removeRoots(fileTreeKind, tree, old, false)
+	if errors.Is(err, errVolumeBusy) {
+		var gone []uint64
+		for _, g := range old {
+			if err = m.s.removeRoots(fileTreeKind, tree, []uint64{g}, false); err == nil {
+				gone = append(gone, g)
+			} else if !errors.Is(err, errVolumeBusy) {
+				break
+			}
+			err = nil
+		}
+		old = gone
+	}
+	m.mu.Lock()
+	for _, g := range old {
+		delete(m.own, g)
+	}
+	m.mu.Unlock()
+	return err
+}
+
+// tend commits by the clock and removes replaced generations until the mount ends.
+func (m *Mount) tend() {
+	var tick <-chan time.Time
+	if m.opt.Commit > 0 {
+		t := time.NewTicker(m.opt.Commit)
+		defer t.Stop()
+		tick = t.C
+	}
+	for {
+		select {
+		case <-m.stop:
+			return
+		case <-tick:
+			m.failed("commit", m.commit())
+		case <-m.kick:
+		}
+		m.failed("removing replaced generations", m.prune())
+	}
+}
+
+// failed logs the first failure of the store under the mount; after one on the writer every request answers EIO.
+func (m *Mount) failed(what string, err error) {
+	if err == nil {
+		return
+	}
+	m.mu.Lock()
+	was := m.bad
+	m.bad = true
+	m.mu.Unlock()
+	if !was {
+		log.Printf("zeros3: mount %s: %s: %v", m.Dir, what, err)
+	}
+}
+
+// ---- mounting -----------------------------------------------------------------
+
+// Mount mounts source, "tree:ID", "tree:ID@GENERATION" or "snapshot:ID[/PREFIX]", on the directory dir.
+func (s *Store) Mount(source, dir string, opt MountOptions) (*Mount, error) {
+	m, err := s.newMount(source, opt)
+	if err != nil {
+		return nil, fmt.Errorf("mount: %w", err)
+	}
+	if m.Dir, err = filepath.Abs(dir); err == nil {
+		err = m.attach()
+	}
+	if err == nil {
+		if err = m.hello(); err != nil {
+			m.Unmount(true)
+			syscall.Close(m.fd)
+		}
+	}
+	if err != nil {
+		m.fs.close()
+		return nil, fmt.Errorf("mount: %w", err)
+	}
+	m.start()
+	return m, nil
+}
+
+func (s *Store) newMount(source string, opt MountOptions) (*Mount, error) {
+	m := &Mount{Source: source, s: s, opt: opt, dirs: map[uint64]*mountDir{}, files: map[uint64]*FileTreeFile{}, own: map[uint64]struct{}{},
+		kick: make(chan struct{}, 1), stop: make(chan struct{}), done: make(chan struct{})}
+	kind, id, _ := strings.Cut(source, ":")
+	switch kind {
+	case "tree":
+		id, g, pinned := strings.Cut(id, "@")
+		var gen uint64
+		if pinned {
+			var err error
+			if gen, err = strconv.ParseUint(g, 10, 64); err != nil || gen == 0 {
+				return nil, fmt.Errorf("%q is not a generation", g)
+			}
+		}
+		if opt.Writable {
+			if pinned {
+				return nil, errors.New("a pinned generation cannot be written; fork it, or name the tree alone")
+			}
+			t, err := s.FileTreeOpen(id, 0)
+			if err != nil {
+				return nil, err
+			}
+			m.w, m.fs = t, &mountTree{st: &t.st, view: t.read, w: t}
+			return m, nil
+		}
+		r, err := s.FileTreeOpenReader(id, gen)
+		if err != nil {
+			return nil, err
+		}
+		m.fs = &mountTree{st: &r.st, r: r, view: func(fn func() error) error { defer s.beginRead()(); return fn() }}
+	case "snapshot":
+		id, prefix, _ := strings.Cut(id, "/")
+		if opt.Writable {
+			return nil, errors.New("a snapshot cannot be written")
+		}
+		v, err := s.SnapshotOpenView(id)
+		if err != nil {
+			return nil, err
+		}
+		if m.fs, err = newMountSnap(v, SnapshotExportOptions{Prefix: prefix, Catalog: opt.Catalog}); err != nil {
+			v.Close()
+			return nil, err
+		}
+	default:
+		return nil, fmt.Errorf("%q is neither tree:ID[@GENERATION] nor snapshot:ID[/PREFIX]", source)
+	}
+	return m, nil
+}
+
+// attach makes the mount and leaves its device in fd.
+func (m *Mount) attach() error {
+	fi, err := os.Stat(m.Dir)
+	if err != nil {
+		return err
+	}
+	if !fi.IsDir() {
+		return ftErr("mount", m.Dir, syscall.ENOTDIR)
+	}
+	const noatime = 1024
+	flags, opts := uintptr(syscall.MS_NOSUID|syscall.MS_NODEV|noatime), "default_permissions"
+	if m.w == nil {
+		flags |= syscall.MS_RDONLY
+	}
+	if m.opt.AllowOther {
+		opts += ",allow_other"
+	}
+	fd, err := syscall.Open("/dev/fuse", syscall.O_RDWR|syscall.O_CLOEXEC, 0)
+	if err == nil {
+		err = syscall.Mount("zeros3", m.Dir, "fuse.zeros3", flags, fmt.Sprintf("fd=%d,rootmode=40000,user_id=%d,group_id=%d,%s", fd, os.Geteuid(), os.Getegid(), opts))
+		if err == nil {
+			m.fd = fd
+			return nil
+		}
+		syscall.Close(fd)
+	}
+	if err != syscall.EPERM && err != syscall.EACCES {
+		return fmt.Errorf("mounting on %s: %w", m.Dir, err)
+	}
+	for _, name := range []string{"fusermount3", "fusermount"} {
+		for _, d := range append(filepath.SplitList(os.Getenv("PATH")), "/usr/bin", "/bin") {
+			if fi, serr := os.Stat(filepath.Join(d, name)); filepath.IsAbs(d) && m.helper == "" && serr == nil && fi.Mode().IsRegular() && fi.Mode()&0o111 != 0 {
+				m.helper = filepath.Join(d, name)
+			}
+		}
+	}
+	if m.helper == "" {
+		return fmt.Errorf("mounting on %s: %w, and there is no fusermount3 to ask", m.Dir, err)
+	}
+	pair, err := syscall.Socketpair(syscall.AF_UNIX, syscall.SOCK_STREAM|syscall.SOCK_CLOEXEC, 0)
+	if err != nil {
+		return err
+	}
+	theirs := os.NewFile(uintptr(pair[1]), "fusermount")
+	defer syscall.Close(pair[0])
+	opts += ",nosuid,nodev,noatime,fsname=zeros3,subtype=zeros3"
+	if m.w == nil {
+		opts += ",ro"
+	}
+	err = m.help([]string{"-o", opts, "--", m.Dir}, theirs)
+	theirs.Close()
+	if err != nil {
+		return err
+	}
+	oob := make([]byte, syscall.CmsgSpace(4))
+	_, n, _, _, err := syscall.Recvmsg(pair[0], make([]byte, 1), oob, syscall.MSG_CMSG_CLOEXEC)
+	if err != nil {
+		return err
+	}
+	msgs, err := syscall.ParseSocketControlMessage(oob[:n])
+	if err != nil || len(msgs) != 1 {
+		return errors.New("fusermount3 sent no device")
+	}
+	fds, err := syscall.ParseUnixRights(&msgs[0])
+	if err != nil || len(fds) != 1 {
+		return errors.New("fusermount3 sent no device")
+	}
+	m.fd = fds[0]
+	return nil
+}
+
+func (m *Mount) help(args []string, sock *os.File) error {
+	attr := &os.ProcAttr{Env: append(os.Environ(), "_FUSE_COMMFD=3"), Files: []*os.File{nil, os.Stderr, os.Stderr}}
+	if sock != nil {
+		attr.Files = append(attr.Files, sock)
+	}
+	p, err := os.StartProcess(m.helper, append([]string{m.helper}, args...), attr)
+	if err != nil {
+		return err
+	}
+	st, err := p.Wait()
+	if err == nil && !st.Success() {
+		err = fmt.Errorf("%s: %s", m.helper, st)
+	}
+	return err
+}
+
+// Unmount ends the mount. While files are open in it that is refused with EBUSY, unless detach is set: then the
+// directory is free at once, and the mount ends when the last file closes.
+func (m *Mount) Unmount(detach bool) error {
+	if m.helper != "" {
+		args := []string{"-u"}
+		if detach {
+			args = append(args, "-z")
+		}
+		return m.help(append(args, "--", m.Dir), nil)
+	}
+	flags := 0
+	if detach {
+		flags = syscall.MNT_DETACH
+	}
+	return syscall.Unmount(m.Dir, flags)
+}
+
+// hello answers the kernel's first request, which settles the protocol.
+func (m *Mount) hello() error {
+	buf := make([]byte, fuseMaxIO+4096)
+	r, unique, err := m.next(buf)
+	if err != nil {
+		return fmt.Errorf("the kernel's first request: %w", err)
+	}
+	if r.op != fuseInit || len(r.b) < fuseLeast[fuseInit] {
+		return errors.New("the kernel did not begin with INIT")
+	}
+	if r.u32(0) != 7 || r.u32(4) < 28 {
+		m.reply(unique, nil, syscall.EPROTO)
+		return fmt.Errorf("the kernel speaks FUSE %d.%d; 7.28 (Linux 4.20) is the least", r.u32(0), r.u32(4))
+	}
+	want := uint32(fuseAsyncRead | fuseBigWrites | fusePlus | fusePlusAuto | fuseAsyncDIO | fuseParallelDirs | fuseMaxPages | fuseCacheSymlinks)
+	if m.w != nil {
+		want |= fuseAtomicTrunc | fuseWriteback
+	} else {
+		want |= fuseNoOpen
+	}
+	have := r.u32(12)
+	if m.w != nil && have&(fuseAtomicTrunc|fuseWriteback) != fuseAtomicTrunc|fuseWriteback {
+		m.reply(unique, nil, syscall.EPROTO)
+		return errors.New("the kernel has no write-back cache for FUSE")
+	}
+	m.noOpen = have&fuseNoOpen != 0
+	out := make(fuseOut, fuseOutHeader)
+	out.u32(7, min(r.u32(4), fuseMinor), r.u32(8), want&have)
+	out.u16(64, 48) // requests in the background, and how many of them are too many
+	out.u32(fuseMaxIO, 1)
+	out.u16(fuseMaxIO/4096, 0)
+	out = append(out, make([]byte, 32)...)
+	return m.reply(unique, out, nil)
+}
+
+// next reads a request into buf.
+func (m *Mount) next(buf []byte) (r fuseReq, unique uint64, err error) {
+	for {
+		n, err := syscall.Read(m.fd, buf)
+		switch {
+		case err == syscall.EINTR || err == syscall.EAGAIN || err == syscall.ENOENT: // ENOENT: it was withdrawn
+			continue
+		case err != nil:
+			return r, 0, err
+		case n < fuseInHeader || binary.NativeEndian.Uint32(buf) != uint32(n):
+			return r, 0, io.ErrUnexpectedEOF
+		}
+		h := fuseReq{b: buf[:n]}
+		r = fuseReq{op: h.u32(4), node: h.u64(16), uid: h.u32(24), gid: h.u32(28), b: buf[fuseInHeader:n], buf: buf}
+		return r, h.u64(8), nil
+	}
+}
+
+func (m *Mount) reply(unique uint64, out fuseOut, err error) error {
+	no := syscall.Errno(0)
+	if err != nil {
+		if no = mountErrno(err); no == syscall.EIO {
+			m.failed("answering EIO", err)
+		}
+		out = nil
+	}
+	if out == nil {
+		out = make(fuseOut, fuseOutHeader)
+	}
+	binary.NativeEndian.PutUint32(out, uint32(len(out)))
+	binary.NativeEndian.PutUint32(out[4:], uint32(-int32(no)))
+	binary.NativeEndian.PutUint64(out[8:], unique)
+	for {
+		if _, err := syscall.Write(m.fd, out); err != syscall.EINTR {
+			return err
+		}
+	}
+}
+
+// start serves the device with a few workers, each of which answers what it reads.
+func (m *Mount) start() {
+	var workers sync.WaitGroup
+	for range min(max(2*runtime.GOMAXPROCS(0), 4), 16) {
+		workers.Go(func() {
+			buf := make([]byte, fuseMaxIO+4096)
+			for {
+				r, unique, err := m.next(buf)
+				if err != nil {
+					return // ENODEV: unmounted
+				}
+				if r.op == fuseForget || r.op == fuseBatchForget {
+					continue // no answer
+				}
+				out, err := m.answer(&r)
+				m.reply(unique, out, err)
+			}
+		})
+	}
+	var tend sync.WaitGroup
+	if m.w != nil {
+		tend.Go(m.tend)
+	}
+	go func() {
+		defer close(m.done)
+		workers.Wait()
+		close(m.stop)
+		tend.Wait()
+		syscall.Close(m.fd)
+		if m.w != nil {
+			if m.err = m.commit(); m.err == nil {
+				m.err = m.prune()
+			}
+		}
+		m.err = errors.Join(m.err, m.fs.close())
+	}()
+}
+
+// Wait returns when the mount has ended; an error means that what was not committed before is lost.
+func (m *Mount) Wait() error { <-m.done; return m.err }
+
+const mountUsage = `usage: zeros3 mount [flags] SOURCE DIR
+Shows a file tree or a snapshot of a store as a file system on DIR (Linux). It runs until DIR is unmounted (umount,
+fusermount3 -u) or it gets SIGINT or SIGTERM. SOURCE is
+  tree:ID            a file tree: its last generation, or with -rw its working state
+  tree:ID@GEN        an older generation
+  snapshot:ID        the objects of a snapshot, as snapshot export writes them
+  snapshot:ID/PREFIX only the keys below PREFIX
+A read-only mount can run beside a server on the same store, but keeps that server from deleting files; use
+serve -mount for a long one. -rw needs the store for itself.`
+
+func runMount(args []string) {
+	f := flag.NewFlagSet("mount", flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), mountUsage); f.PrintDefaults() }
+	dir := f.String("store", "./zeros3-data", "path to the store")
+	var opt MountOptions
+	f.BoolVar(&opt.Writable, "rw", false, "a tree: allow changes, committed as new generations")
+	f.DurationVar(&opt.Commit, "commit", mountCommitEvery, "-rw: longest time between commits without an fsync (0: only fsync and the end commit)")
+	f.BoolVar(&opt.History, "history", false, "-rw: keep every committed generation, not only the last")
+	f.BoolVar(&opt.AllowOther, "allow-other", false, "let other users in, as far as the files' modes allow")
+	f.BoolVar(&opt.Catalog, "catalog", false, "a snapshot: put keys that cannot be files into .zeros3/ instead of refusing")
+	f.Parse(args)
+	fail := func(err error) {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: %v\n", err)
+			os.Exit(1)
+		}
+	}
+	if f.NArg() != 2 || opt.Commit < 0 {
+		f.Usage()
+		os.Exit(2)
+	}
+	_, err := os.Stat(filepath.Join(*dir, "FORMAT.json"))
+	fail(err)
+	lock, err := acquireStoreLock(*dir, opt.Writable)
+	fail(err)
+	open := OpenStoreShared
+	if opt.Writable {
+		open = OpenStore
+	}
+	s, err := open(*dir)
+	fail(err)
+	sig := make(chan os.Signal, 2)
+	signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM)
+	m, err := s.Mount(f.Arg(0), f.Arg(1), opt)
+	if err == nil {
+		fmt.Printf("%s mounted on %s\n", m.Source, m.Dir)
+		go func() {
+			for n := 0; ; n++ {
+				<-sig
+				m.Shutdown(n > 0)
+			}
+		}()
+		err = m.Wait()
+	}
+	err = errors.Join(err, s.Close())
+	lock.release()
+	fail(err)
+}
+
+// Shutdown writes back and commits what the mount holds and unmounts it. If files are still open in it the mount
+// stays, unless detach is set.
+func (m *Mount) Shutdown(detach bool) error {
+	syncFS(m.Dir)
+	if m.w != nil {
+		m.failed("commit", m.commit())
+	}
+	err := m.Unmount(detach)
+	if err != nil {
+		log.Printf("zeros3: %s stays mounted: %v (a second signal detaches it)", m.Dir, err)
+	}
+	return err
+}
+
+// =============================================================================
 // 17. Lifecycle / main
 // =============================================================================
 
@@ -190614,6 +192243,8 @@ func main() {
 		runSnapshot(args)
 	case "tree":
 		runTree(args)
+	case "mount":
+		runMount(args)
 	case "volume":
 		runVolume(args)
 	case "diff":
