@@ -9,10 +9,11 @@ engine blob ca04c184dc20f8353691dccc71b1bb361f26540d; fast and authority gates p
 Predecessor: F50_COMPLETE fc6aa78da on audit/f50-distributed-authority, lease released 2026-12-23T06:46:50Z,
 author/committer insightlabs38-pixel, no trailers; verified 2026-12-24T10:01:02Z.
 
-## Checkpoint (dev done, held-out not started)
-- FROZEN.md pushed before any held-out input is fetched. Candidate: local branch f51-cand a3596133f on the pin
-  (patches/0001-0003, `git am` checked on a fresh worktree: engine blob 3740d65a, author and committer insightlabs38-pixel).
-- Dev receipts in raw/dev (churn, retire, fair); code in code/ (lab client, drivers, lab-only cap edit).
+## Results (held-out and fresh done)
+- FROZEN.md (and its addendum) pushed before held-out and fresh inputs were fetched.
+- Final candidate: local branch f51-final e15922dfd on the pin = patches/0001-0005 (`git am` on d1a28c22c checked on a
+  fresh worktree: engine blob e52efe2a, author and committer insightlabs38-pixel, no trailers). Binaries in raw/binaries.sha256.
+- Receipts: raw/dev, raw/ho, raw/fresh, raw/tests; code in code/; verdicts in README.md; new leads in IDEAS.md.
 
 ## Remaining obligations
-Held-out inputs and runs per FROZEN.md (churn, retire/isolation, fairness 3 rounds), cost timing, README, IDEAS, closure.
+Closure only (stop renewal, release lease, F51_COMPLETE marker).

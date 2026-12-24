@@ -1,7 +1,7 @@
-From 51fbdfcaa5c835a81e6a5befba29953055d61f8f Mon Sep 17 00:00:00 2001
+From 9bcc5fb1abf76820971212f76ed53e89fb59097e Mon Sep 17 00:00:00 2001
 From: insightlabs38-pixel <insightlabs38@gmail.com>
-Date: Thu, 24 Dec 2026 10:53:37 +0000
-Subject: [PATCH 1/3] Report every owner's live roots in one scan (stats
+Date: Thu, 24 Dec 2026 11:08:08 +0000
+Subject: [PATCH 1/5] Report every owner's live roots in one scan (stats
  -by-owner)
 
 An owner is a bucket, or the buckets an -owners file groups. One reachability scan
@@ -11,13 +11,13 @@ and amortized (shared content split equally; columns sum to the live totals), in
 bytes, stored record bytes and split pack overhead. Per-bucket stats count only
 current objects. No stored format change; a damaged store is refused.
 ---
- zeros3.go                 | 481 ++++++++++++++++++++++++++++++++++++++
- zeros3_f51_owners_test.go | 415 ++++++++++++++++++++++++++++++++
- 2 files changed, 896 insertions(+)
+ zeros3.go                 | 486 ++++++++++++++++++++++++++++++++++++++
+ zeros3_f51_owners_test.go | 432 +++++++++++++++++++++++++++++++++
+ 2 files changed, 918 insertions(+)
  create mode 100644 zeros3_f51_owners_test.go
 
 diff --git a/zeros3.go b/zeros3.go
-index ca04c184d..b1f3cc68f 100644
+index ca04c184d..af12dc8a2 100644
 --- a/zeros3.go
 +++ b/zeros3.go
 @@ -49138,6 +49138,9 @@ type reachOpts struct {
@@ -40,7 +40,7 @@ index ca04c184d..b1f3cc68f 100644
  				if o.cur != nil && st.scope == scopeCurrent {
  					o.cur(st.bucket, st.key, st.size, v, "")
  				}
-@@ -50508,6 +50514,427 @@ func (s *Store) computeStats(sel statsScope) (StatsResult, error) {
+@@ -50508,6 +50514,430 @@ func (s *Store) computeStats(sel statsScope) (StatsResult, error) {
  	return res, nil
  }
  
@@ -161,7 +161,10 @@ index ca04c184d..b1f3cc68f 100644
 +	PackOverheadBytes int64 `json:"pack_overhead_bytes"`
 +	DeadRecordBytes   int64 `json:"dead_record_bytes"`
 +
-+	// Store overhead, measured, not attributed to owners.
++	// Store overhead, measured, not attributed to owners. UnattributedChunkStoreBytes is what the chunk store
++	// holds beyond live records, pack overhead and dead records: loose copies of packed chunks and an open
++	// segment's header and records (an open segment is not split, so while one is open this can be a little
++	// negative); zero in a settled store.
 +	ChunkStoreFileBytes         int64 `json:"chunk_store_file_bytes"`
 +	UnattributedChunkStoreBytes int64 `json:"unattributed_chunk_store_bytes"`
 +	JournalFileBytes            int64 `json:"journal_file_bytes"`
@@ -441,7 +444,7 @@ index ca04c184d..b1f3cc68f 100644
 +	var ps PackSummary = summarizePacks(usages)
 +	s.fillSegmentSummary(&ps)
 +	res.ChunkStoreFileBytes = chunkScan.totalBytes + ps.PackFileBytes + ps.OpenSegmentBytes
-+	res.UnattributedChunkStoreBytes = res.ChunkStoreFileBytes - res.LiveStoredChunkBytes - inlineManStored - res.PackOverheadBytes
++	res.UnattributedChunkStoreBytes = res.ChunkStoreFileBytes - res.LiveStoredChunkBytes - inlineManStored - res.PackOverheadBytes - res.DeadRecordBytes
 +	if st := s.journal.log.st.Load(); st != nil {
 +		res.JournalFileBytes = allocatedBytes(filepath.Join(s.root, "journal", "visibility.log")) + allocatedSize(filepath.Join(s.root, "journal", journalSealDesc))
 +		for _, m := range st.desc.Segs {
@@ -468,7 +471,7 @@ index ca04c184d..b1f3cc68f 100644
  // =============================================================================
  // 13. Verify
  //
-@@ -98097,6 +98524,20 @@ if __name__ == "__main__":
+@@ -98097,6 +98527,22 @@ if __name__ == "__main__":
  // and an explicit one (`zeros3 serve -store DIR -addr ADDR`).
  // =============================================================================
  
@@ -478,18 +481,20 @@ index ca04c184d..b1f3cc68f 100644
 +	fmt.Fprintf(w, "%-24s %9s %9s %11s %11s %11s %11s %11s\n", "owner", "objects", "versions", "standalone", "exclusive", "amortized", "stored-amt", "manifests")
 +	for _, u := range r.Owners {
 +		fmt.Fprintf(w, "%-24s %9d %9d %11s %11s %11s %11s %11s\n", u.Owner, u.CurrentObjects, u.CurrentObjects+u.HistoricalVersions,
-+			mib(u.StandaloneChunkBytes), mib(u.ExclusiveChunkBytes), mib(u.AmortizedChunkBytes), mib(u.AmortizedStoredBytes), mib(u.AmortizedManifestStoredBytes))
++			mib(u.StandaloneChunkBytes), mib(u.ExclusiveChunkBytes), mib(u.AmortizedChunkBytes), mib(u.AmortizedStoredBytes+u.AmortizedPackOverheadBytes), mib(u.AmortizedManifestStoredBytes))
 +	}
 +	fmt.Fprintf(w, "live chunks %s MiB (stored %s MiB), shared %s MiB; separate stores would hold %s MiB\n",
 +		mib(r.LiveChunkBytes), mib(r.LiveStoredChunkBytes), mib(r.SharedChunkBytes), mib(r.StandaloneChunkBytesSum))
-+	fmt.Fprintf(w, "manifests %s MiB; unattributed: chunk store %s MiB, journal %s MiB, authority records %s MiB; store total %s MiB\n",
-+		mib(r.LiveManifestStoredBytes), mib(r.UnattributedChunkStoreBytes), mib(r.JournalFileBytes), mib(r.AuthorityRecordFileBytes), mib(r.ActualStoreFileBytes))
++	fmt.Fprintf(w, "manifests %s MiB, pack overhead %s MiB (in stored-amt), dead records %s MiB\n",
++		mib(r.LiveManifestStoredBytes), mib(r.PackOverheadBytes), mib(r.DeadRecordBytes))
++	fmt.Fprintf(w, "not attributed: chunk store %s MiB, journal %s MiB, authority records %s MiB; store total %s MiB\n",
++		mib(r.UnattributedChunkStoreBytes), mib(r.JournalFileBytes), mib(r.AuthorityRecordFileBytes), mib(r.ActualStoreFileBytes))
 +}
 +
  func printStatsHuman(w io.Writer, r StatsResult) {
  	scope := "(whole store)"
  	switch {
-@@ -99768,8 +100209,48 @@ func runStats(args []string) {
+@@ -99768,8 +100214,48 @@ func runStats(args []string) {
  	prefix := fs.String("prefix", "", "limit to keys under this prefix (requires -bucket)")
  	key := fs.String("key", "", "limit to one exact object key (requires -bucket)")
  	asJSON := fs.Bool("json", false, "emit JSON instead of human-readable text")
@@ -540,10 +545,10 @@ index ca04c184d..b1f3cc68f 100644
  		os.Exit(2)
 diff --git a/zeros3_f51_owners_test.go b/zeros3_f51_owners_test.go
 new file mode 100644
-index 000000000..1c1177e75
+index 000000000..3370c5c00
 --- /dev/null
 +++ b/zeros3_f51_owners_test.go
-@@ -0,0 +1,415 @@
+@@ -0,0 +1,432 @@
 +package main
 +
 +import (
@@ -582,12 +587,25 @@ index 000000000..1c1177e75
 +	for i, v := range base {
 +		mustPutObject(t, s, "team-a", "k"+string(rune('0'+i)), v, "", nil)
 +	}
++	mustPutObject(t, s, "team-a", "snaponly", f51Blob(11, 120_000), "", nil)
 +	entries, err := s.captureSnapshotEntries("team-a", "")
 +	if err != nil {
 +		t.Fatal(err)
 +	}
 +	if err := s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: newUUIDv7(),
 +		CreatedAt: time.Now().UTC(), SourceBucket: "team-a", Entries: entries}); err != nil {
++		t.Fatal(err)
++	}
++	// Only the snapshot keeps "snaponly": the key is deleted and its history pruned.
++	if err := s.DeleteObject("team-a", "snaponly"); err != nil {
++		t.Fatal(err)
++	}
++	zero := 0
++	plan, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "team-a", Key: "snaponly", KeepLast: &zero})
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := s.ApplyHistoryPrune(&plan); err != nil {
 +		t.Fatal(err)
 +	}
 +	// New versions: k0 replaced (history keeps the old one), k1 extended.
@@ -644,7 +662,7 @@ index 000000000..1c1177e75
 +		t.Fatalf("columns do not sum: amortized %d/%d stored %d/%d manifests %d/%d standalone %d/%d", amt, r.LiveChunkBytes,
 +			amtStored, r.LiveStoredChunkBytes, amtMan, r.LiveManifestStoredBytes, sa, r.StandaloneChunkBytesSum)
 +	}
-+	if amtPack != r.PackOverheadBytes || r.UnattributedChunkStoreBytes < 0 || r.PackOverheadBytes < 0 || r.DeadRecordBytes < 0 {
++	if amtPack != r.PackOverheadBytes || r.PackOverheadBytes < 0 || r.DeadRecordBytes < 0 {
 +		t.Fatalf("pack overhead: owners %d total %d; unattributed %d dead %d", amtPack, r.PackOverheadBytes, r.UnattributedChunkStoreBytes, r.DeadRecordBytes)
 +	}
 +	st, err := s.computeStats(statsScope{})
@@ -723,10 +741,12 @@ index 000000000..1c1177e75
 +	}
 +	f51CheckSums(t, s, before)
 +	a, b, c := f51Row(t, before, "team-a"), f51Row(t, before, "team-b"), f51Row(t, before, "team-c")
-+	if a.HistoricalVersions != 2 || a.SnapshotEntries != 3 || b.MultipartParts != 2 || c.HistoricalVersions != 1 || len(c.Buckets) != 2 {
++	if a.HistoricalVersions != 2 || a.SnapshotEntries != 4 || b.MultipartParts != 2 || c.HistoricalVersions != 1 || len(c.Buckets) != 2 {
 +		t.Fatalf("root categories: a %+v b %+v c %+v", a, b, c)
 +	}
-+	if a.SharedChunkBytes == 0 || b.SharedChunkBytes == 0 || c.SharedChunkBytes != 0 || c.StandaloneChunkBytes != 700_000 {
++	// Lengths are of chunks, which depend on the representation (ZEROS3_G1_RETIRE_ALL serves objects from
++	// bodies): compare owners with each other, not with object sizes.
++	if a.SharedChunkBytes == 0 || b.SharedChunkBytes == 0 || c.SharedChunkBytes != 0 || c.StandaloneChunkBytes < 700_000 {
 +		t.Fatalf("sharing: a %d b %d c %d/%d", a.SharedChunkBytes, b.SharedChunkBytes, c.SharedChunkBytes, c.StandaloneChunkBytes)
 +	}
 +	// Per-bucket stats see only current objects: a's exclusive bytes there leave out history and the snapshot.
@@ -871,7 +891,9 @@ index 000000000..1c1177e75
 +		t.Fatal(err)
 +	}
 +	c, c2, g := f51Row(t, split, "team-c"), f51Row(t, split, "team-c2"), f51Row(t, grouped, "team-c")
-+	if g.StandaloneChunkBytes != 700_000 || c.StandaloneChunkBytes+c2.StandaloneChunkBytes != 1_050_000 || c2.ExclusiveChunkBytes != 0 ||
++	// team-c2's one object is team-c's newest version: the group holds team-c's chunks, once.
++	if g.StandaloneChunkBytes != c.StandaloneChunkBytes || c2.StandaloneChunkBytes == 0 || c2.ExclusiveChunkBytes != 0 ||
++		g.ExclusiveChunkBytes != g.StandaloneChunkBytes || c.SharedChunkBytes != c2.StandaloneChunkBytes ||
 +		g.CurrentObjects != c.CurrentObjects+c2.CurrentObjects || len(grouped.Owners) != len(split.Owners)-1 {
 +		t.Fatalf("grouping: c %+v c2 %+v group %+v", c, c2, g)
 +	}

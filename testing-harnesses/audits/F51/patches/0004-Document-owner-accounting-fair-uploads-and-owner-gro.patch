@@ -1,0 +1,70 @@
+From a6eb6da326d5450382377163de50b07238282e60 Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Thu, 24 Dec 2026 11:54:08 +0000
+Subject: [PATCH 4/5] Document owner accounting, fair uploads and owner-grouped
+ repack
+
+OPERATIONS.md: what an owner is (accounting among owners you run, not isolation),
+the standalone, exclusive and amortized columns of stats -by-owner and which to
+charge by, serve -owners, and how to retire an owner with repack -owner-groups.
+---
+ docs/OPERATIONS.md | 36 ++++++++++++++++++++++++++++++++++--
+ 1 file changed, 34 insertions(+), 2 deletions(-)
+
+diff --git a/docs/OPERATIONS.md b/docs/OPERATIONS.md
+index 71aa8c03d..4ef098fb8 100644
+--- a/docs/OPERATIONS.md
++++ b/docs/OPERATIONS.md
+@@ -192,6 +192,36 @@ For storage accounting:
+ ./zeros3 stats -store /srv/zeros3
+ ```
+ 
++### Owners: accounting, fair uploads and retirement
++
++ZeroS3 has one credential; an *owner* is a bucket, or a set of buckets that a JSON file groups
++(`{"team-a": ["a-builds", "a-data"], "team-b": ["b"]}`; unnamed buckets are their own owners). This
++is accounting and resource policy among owners you run, not isolation between untrusted tenants.
++
++`stats -by-owner [-owners FILE] [-json]` scans once and reports every owner over all its live
++roots (current objects, retained history, snapshots of its buckets, open multipart uploads):
++
++- `standalone_*`: what the owner's roots reach, as if no other owner existed. It never changes
++  when another owner writes or deletes, so it is the basis to charge an owner or set its quota.
++- `exclusive_*`: what no other owner reaches: retiring the owner frees exactly these chunks and
++  manifests (after `versions prune` of its history, deleting its snapshots and a `gc`).
++- `amortized_*`: shared content split equally among the owners that reach it; summed over owners
++  it is the store's live total (`amortized_pack_overhead_bytes` splits pack headers, index and
++  dictionaries). It moves whenever another owner adds or drops a copy.
++
++Per-bucket `stats -bucket` counts current objects only and misses history and snapshots.
++
++`serve -owners FILE` (the same file) makes upload admission fair across owners: when every
++upload slot is taken, a freed slot goes to the waiting owner holding the fewest, first come
++first served within an owner.
++
++To retire an owner: delete its keys and buckets, `versions prune -bucket B -keep-last 0 -apply`
++for each bucket, delete its snapshots, then `gc -apply`. Settled packs normally mix owners, so
++gc frees little of it until a repack rewrites those packs; `repack -apply -owner-groups
++[-owners FILE]` beforehand (once, offline) rewrites every pack whose records belong to several
++owners so that each owner's records sit in packs of their own, and the later gc then drops the
++retired owner's packs whole.
++
+ Machine-readable JSON forms are available where documented by the CLI.
+ 
+ ## Online and offline operations
+@@ -678,8 +708,10 @@ writes again (a failed journal `fsync`, unlike `ENOSPC` on write, still
+ requires a restart).
+ 
+ Memory for uploads follows `-max-concurrent-uploads` (default 4 per CPU, at
+-least 8): further `PutObject`/`UploadPart` bodies wait their turn, in order,
+-for up to 30 s and then get `503 SlowDown`, which SDKs retry with backoff.
++least 8): further `PutObject`/`UploadPart` bodies wait their turn, in order
++within each owner (bucket, or `-owners` group; a freed slot goes to the waiting
++owner holding the fewest), for up to 30 s and then get `503 SlowDown`, which
++SDKs retry with backoff.
+ Each running upload holds a few MiB of chunking, digest and pack buffers.
+ GET memory is not bounded by this setting.
+ 
+-- 
+2.43.0
+

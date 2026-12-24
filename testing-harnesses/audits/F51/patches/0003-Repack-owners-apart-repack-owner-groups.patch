@@ -1,0 +1,381 @@
+From 9a8af3c319f843117939210c84d588e0647fbdd7 Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Thu, 24 Dec 2026 11:53:46 +0000
+Subject: [PATCH 3/5] Repack owners apart (repack -owner-groups)
+
+In a shared store a settled pack holds records of every owner, so retiring one owner
+frees almost nothing until a full repack rewrites the other owners' records too.
+With -owner-groups (and -owners FILE), repack also selects every pack whose live
+records belong to several owners and writes the records only one owner reaches into
+packs of their own, shared records together. Retiring an owner afterwards leaves
+whole packs dead for gc. No stored format change; bytes and record order within an
+owner are unchanged. Online maintenance does not group.
+---
+ zeros3.go                 | 125 ++++++++++++++++++++++++++++++-
+ zeros3_f51_owners_test.go | 154 ++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 277 insertions(+), 2 deletions(-)
+
+diff --git a/zeros3.go b/zeros3.go
+index efe4799b2..eacabafec 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -51003,6 +51003,77 @@ func (s *Store) computeOwnerUsage(om ownerMap) (OwnerUsageResult, error) {
+ 	return res, nil
+ }
+ 
++// ownerSharedGroup is the owner group of records several owners reach.
++const ownerSharedGroup = int32(-1)
++
++// ownerGroups maps every live chunk and manifest digest to the owner that alone reaches it, or to
++// ownerSharedGroup, in one observed scan (the roots computeOwnerUsage counts). n counts the groups seen.
++func (s *Store) ownerGroups(om ownerMap) (map[[32]byte]int32, int, error) {
++	idx := map[string]int32{}
++	g := map[[32]byte]int32{}
++	note := func(sum [32]byte, bucket string) {
++		name := om.of(bucket)
++		o, ok := idx[name]
++		if !ok {
++			o = int32(len(idx))
++			idx[name] = o
++		}
++		if prev, seen := g[sum]; !seen {
++			g[sum] = o
++		} else if prev != o {
++			g[sum] = ownerSharedGroup
++		}
++	}
++	rr, err := s.reachabilityScanOpts(reachOpts{
++		obs: func(_ rootScope, bucket, _ string, refs []chunkRef) {
++			for _, c := range refs {
++				if sum, err := decodeHexSHA256(c.SHA256); err == nil {
++					note(sum, bucket)
++				}
++			}
++		},
++		owned: func(_ rootScope, bucket, _, _ string, man [32]byte, _ int64) { note(man, bucket) },
++	})
++	if err != nil {
++		return nil, 0, err
++	}
++	if !rr.OK() {
++		return nil, 0, fmt.Errorf("the store has %d integrity issues (run verify)", len(rr.Issues))
++	}
++	n := len(idx)
++	for _, o := range g {
++		if o == ownerSharedGroup {
++			n++
++			break
++		}
++	}
++	return g, n, nil
++}
++
++// splitOwnerGroups splits every carry group by owner group, keeping the record order within each part;
++// parts follow in the order their first record had. A record no owner reaches (not live) goes with the
++// shared ones.
++func splitOwnerGroups(groups [][]compactCandidate, groupOf map[[32]byte]int32) [][]compactCandidate {
++	var out [][]compactCandidate
++	for _, grp := range groups {
++		at := map[int32]int{}
++		for _, c := range grp {
++			o, ok := groupOf[c.sum]
++			if !ok {
++				o = ownerSharedGroup
++			}
++			i, seen := at[o]
++			if !seen {
++				i = len(out)
++				at[o] = i
++				out = append(out, nil)
++			}
++			out[i] = append(out[i], c)
++		}
++	}
++	return out
++}
++
+ // =============================================================================
+ // 13. Verify
+ //
+@@ -54058,6 +54129,9 @@ type packEncoding struct {
+ 	verifiedRaw   bool  // raw bytes are authenticated by the sealed replacement before publication
+ 	// order, when set, reorders the records carried into tier t (default: their source physical order).
+ 	order func(t tier, cands []compactCandidate)
++	// groupOf (repack -owner-groups, F51), when set, keeps owners apart: each replacement pack holds the
++	// records of one owner group (the owner that alone reaches a record, or the group of shared records).
++	groupOf map[[32]byte]int32
+ 	// checkpoint runs before staging a replacement batch, outside publication locks.
+ 	checkpoint func() error
+ 	// isolate: a live record no copy of which reads back takes the packs holding
+@@ -54134,7 +54208,11 @@ type repackOptions struct {
+ 	sealProof     bool       // exclusive offline command (packEncoding.sealProof)
+ 	BlockLog      uint8      // restartable records in replacements (0: none)
+ 	Layout        packLayout // layoutRecon reorders carried records by reconstruction co-access
+-	Prefix        []byte
++	// OwnerGroups (F51) writes each owner's records into packs of their own (Owners groups buckets; a record
++	// several owners reach goes with the other shared ones), so retiring an owner later leaves whole packs dead.
++	OwnerGroups bool
++	Owners      ownerMap
++	Prefix      []byte
+ 	// MinBenefit (0: off) keeps a selected live pack only when its rewrite is
+ 	// expected to free at least this fraction of its source bytes: its dead
+ 	// bytes plus the probed DEFLATE saving of its live raw records. Without it
+@@ -54176,6 +54254,10 @@ func (o repackOptions) encoding() packEncoding {
+ // RepackResult reports one repack pass. In a dry run the write figures are
+ // estimates of what an apply would do.
+ type RepackResult struct {
++	// OwnerGroups is the number of owner groups -owner-groups kept apart (owners plus the shared group).
++	OwnerGroups int `json:"owner_groups,omitempty"`
++	// OwnerMixedPacks counts the packs -owner-groups selected because their live records had several owners.
++	OwnerMixedPacks        int   `json:"owner_mixed_packs,omitempty"`
+ 	RawCarryWriterSHABytes int64 `json:"raw_carry_writer_sha_bytes,omitempty"`
+ 	RawCarrySealSHABytes   int64 `json:"raw_carry_seal_sha_bytes,omitempty"`
+ 	// RecordsSealProven counts carried records whose final reread the sealed
+@@ -55913,6 +55995,9 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
+ 				return nil, err
+ 			}
+ 		}
++		if enc.groupOf != nil {
++			groups = splitOwnerGroups(groups, enc.groupOf)
++		}
+ 		var batches [][]compactCandidate
+ 		for _, g := range groups {
+ 			b, tail := planPackBatches(g, target, target/packMinFraction)
+@@ -56361,6 +56446,31 @@ func (s *Store) repack(rr *reachabilityResult, opt repackOptions) (RepackResult,
+ 		sel = plan.selectPacks(us, sel)
+ 		enc.order = plan.order
+ 	}
++	if opt.OwnerGroups {
++		g, n, err := s.ownerGroups(opt.Owners)
++		if err != nil {
++			return res, fmt.Errorf("repack: owner groups: %w", err)
++		}
++		enc.groupOf, res.OwnerGroups = g, n
++		// Packs whose live records belong to more than one owner group are rewritten too, whatever their liveness.
++		pst := s.packSnap()
++		first, mixed := map[int32]int32{}, map[int32]bool{}
++		for sum, o := range g {
++			if loc, ok := pst.lookup(sum); ok {
++				if f, seen := first[loc.pack]; !seen {
++					first[loc.pack] = o
++				} else if f != o {
++					mixed[loc.pack] = true
++				}
++			}
++		}
++		for _, u := range us {
++			if mixed[u.idx] && !pst.packs[u.idx].open && !slices.ContainsFunc(sel, func(v packUsage) bool { return v.idx == u.idx }) {
++				sel = append(sel, u)
++				res.OwnerMixedPacks++
++			}
++		}
++	}
+ 	if opt.Tier != "" && opt.Tier != "all" {
+ 		sel = slices.DeleteFunc(sel, func(u packUsage) bool { return u.Tier != opt.Tier })
+ 	}
+@@ -56504,6 +56614,8 @@ func runRepack(args []string) {
+ 	blocksFlag := fs.String("record-blocks", "off", "restartable compressed records in rewritten packs: off, or the block size in KiB (research)")
+ 	presetFile := fs.String("preset-dictionary", "", "optional file of up to 32 KiB of authorized context for compressing small pack records (research)")
+ 	layoutName := fs.String("layout", "locality", "record order of rewritten packs: locality (keep the physical order) or recon (also relayout authority families by reconstruction co-access; research)")
++	ownerGroups := fs.Bool("owner-groups", false, "keep owners apart: also rewrite every pack whose live records belong to several owners (a bucket, or the buckets -owners groups), writing the records only one owner reaches into packs of their own and shared records together, so retiring an owner leaves whole packs for gc")
++	ownersFile := fs.String("owners", "", "-owner-groups: JSON file {\"owner\": [\"bucket\", ...]} as for stats -by-owner")
+ 	packFormat := fs.Int("pack-format", 0, "2: migrate the store to pack format 2 (16-byte record headers; older builds then refuse the store) and rewrite every format 1 pack; 3: also name new raw packs by their index (builds before DF130 then refuse the store; existing format 2 packs stay as they are); 0 keeps the format")
+ 	fs.Parse(args)
+ 
+@@ -56531,6 +56643,15 @@ func runRepack(args []string) {
+ 			}
+ 		}
+ 	}
++	om := ownerMap{}
++	if err == nil && *ownersFile != "" {
++		var data []byte
++		if !*ownerGroups {
++			err = errors.New("-owners needs -owner-groups")
++		} else if data, err = os.ReadFile(*ownersFile); err == nil {
++			om, err = parseOwnerMap(data)
++		}
++	}
+ 	if err != nil {
+ 		fmt.Fprintf(os.Stderr, "zeros3: repack: %v\n", err)
+ 		os.Exit(2)
+@@ -56542,7 +56663,7 @@ func runRepack(args []string) {
+ 		fmt.Fprintf(os.Stderr, "zeros3: repack: %v\n", err)
+ 		os.Exit(2)
+ 	}
+-	res, err := repackStore(*storeDir, repackOptions{Tier: *tierName, TargetBytes: *sizeMiB << 20, MaxLivePercent: *maxLive, MaxSourcePacks: *maxSourcePacks, DryRun: !*apply, Compress: compress, Recompress: *recompress, KeepUnchanged: *keepUnchanged, VerifiedRaw: *verifiedRaw, BlockLog: blockLog, Layout: layout, Prefix: prefix, PackFormat: *packFormat, RawMinBenefit: *rawBenefit})
++	res, err := repackStore(*storeDir, repackOptions{Tier: *tierName, TargetBytes: *sizeMiB << 20, MaxLivePercent: *maxLive, MaxSourcePacks: *maxSourcePacks, DryRun: !*apply, Compress: compress, Recompress: *recompress, KeepUnchanged: *keepUnchanged, VerifiedRaw: *verifiedRaw, BlockLog: blockLog, Layout: layout, Prefix: prefix, PackFormat: *packFormat, RawMinBenefit: *rawBenefit, OwnerGroups: *ownerGroups, Owners: om})
+ 	if err != nil {
+ 		switch {
+ 		case errors.Is(err, errGCStoreInUse):
+diff --git a/zeros3_f51_owners_test.go b/zeros3_f51_owners_test.go
+index 773e6ed17..ac1871858 100644
+--- a/zeros3_f51_owners_test.go
++++ b/zeros3_f51_owners_test.go
+@@ -7,6 +7,7 @@ import (
+ 	"errors"
+ 	"os"
+ 	"path/filepath"
++	"strings"
+ 	"testing"
+ 	"time"
+ )
+@@ -531,3 +532,156 @@ func TestF51OwnerUsagePackedStore(t *testing.T) {
+ 		t.Fatalf("owners hold %d + manifests %d + dead %d of %d", whole, inline, r.DeadRecordBytes, r.ChunkStoreFileBytes)
+ 	}
+ }
++
++// f51Interleaved writes two unrelated owners' objects alternately (so arrival mixes them in segments),
++// plus one object both share. It returns every object's bytes by bucket/key.
++func f51Interleaved(t *testing.T, s *Store) map[string][]byte {
++	t.Helper()
++	want := map[string][]byte{}
++	for _, b := range []string{"team-x", "team-y"} {
++		mustOK(t, s.CreateBucket(b))
++	}
++	put := func(b, k string, v []byte) {
++		mustPutObject(t, s, b, k, v, "", nil)
++		want[b+"/"+k] = v
++	}
++	for i := range 12 {
++		for j, b := range []string{"team-x", "team-y"} {
++			text := bytes.Repeat([]byte(b+" record "+string(rune('a'+i))+"\n"), 2000+97*i)
++			put(b, "k"+string(rune('a'+i)), append(text, f51Blob(uint64(100*j+i), 20_000)...))
++		}
++	}
++	both := f51Blob(999, 150_000)
++	put("team-x", "shared", both)
++	put("team-y", "shared", both)
++	return want
++}
++
++// f51PackOwners: for each sealed pack holding live records, the owner groups of its records.
++func f51PackOwners(t *testing.T, s *Store) map[int32]map[int32]bool {
++	t.Helper()
++	g, _, err := s.ownerGroups(nil)
++	mustOK(t, err)
++	pst := s.packSnap()
++	out := map[int32]map[int32]bool{}
++	for sum, o := range g {
++		loc, ok := pst.lookup(sum)
++		if !ok || pst.packs[loc.pack].open {
++			continue
++		}
++		if out[loc.pack] == nil {
++			out[loc.pack] = map[int32]bool{}
++		}
++		out[loc.pack][o] = true
++	}
++	return out
++}
++
++// repack -owner-groups writes every replacement pack with the records of one owner group, keeps every
++// byte, and afterwards retiring an owner leaves whole packs dead: gc alone frees what it owned, where the
++// same retirement in a mixed layout frees nothing until a repack rewrites the shared packs.
++func TestF51RepackOwnerGroups(t *testing.T) {
++	retire := func(t *testing.T, grouped bool) (freed int64, exclusive OwnerUsage, mixedBefore int) {
++		dir := t.TempDir()
++		s, err := OpenStore(dir)
++		mustOK(t, err)
++		want := f51Interleaved(t, s)
++		s.Close()
++		_, err = repackStore(dir, repackOptions{TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100, Compress: true, Recompress: true})
++		mustOK(t, err)
++		s, err = OpenStore(dir)
++		mustOK(t, err)
++		for _, owners := range f51PackOwners(t, s) {
++			if len(owners) > 1 {
++				mixedBefore++
++			}
++		}
++		s.Close()
++		if grouped {
++			res, err := repackStore(dir, repackOptions{TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100, Compress: true, OwnerGroups: true})
++			mustOK(t, err)
++			if res.OwnerGroups != 3 || res.PacksWritten < 1 {
++				t.Fatalf("grouped repack: %d groups, %d packs written", res.OwnerGroups, res.PacksWritten)
++			}
++		}
++		s, err = OpenStore(dir)
++		mustOK(t, err)
++		defer s.Close()
++		if grouped {
++			for p, owners := range f51PackOwners(t, s) {
++				if len(owners) != 1 {
++					t.Fatalf("pack %d holds records of owner groups %v", p, owners)
++				}
++			}
++		}
++		for bk, v := range want {
++			b, k, _ := strings.Cut(bk, "/")
++			_, got, err := s.GetObject(b, k)
++			if err != nil || !bytes.Equal(got, v) {
++				t.Fatalf("%s after repack: %v", bk, err)
++			}
++		}
++		if r, err := s.computeReachability(true); err != nil || !r.OK() {
++			t.Fatalf("deep verify: %v %v", err, r.Issues)
++		}
++		before, err := s.computeOwnerUsage(nil)
++		mustOK(t, err)
++		f51CheckSums(t, s, before)
++		exclusive = f51Row(t, before, "team-x")
++		f51Retire(t, s, "team-x")
++		st0, err := s.computeStats(statsScope{})
++		mustOK(t, err)
++		s.Close()
++		_, err = gcCollect(dir, true)
++		mustOK(t, err)
++		s2, err := OpenStore(dir)
++		mustOK(t, err)
++		defer s2.Close()
++		st1, err := s2.computeStats(statsScope{})
++		mustOK(t, err)
++		for bk, v := range want {
++			b, k, _ := strings.Cut(bk, "/")
++			if b != "team-y" {
++				continue
++			}
++			if _, got, err := s2.GetObject(b, k); err != nil || !bytes.Equal(got, v) {
++				t.Fatalf("%s after retiring team-x: %v", bk, err)
++			}
++		}
++		return st0.ChunkStoreFileBytes - st1.ChunkStoreFileBytes, exclusive, mixedBefore
++	}
++	mixedFreed, _, mixed := retire(t, false)
++	groupedFreed, x, _ := retire(t, true)
++	if mixed == 0 {
++		t.Fatal("the fixture's settled packs are not mixed: it no longer tests anything")
++	}
++	if groupedFreed < x.ExclusiveStoredBytes {
++		t.Fatalf("gc after retiring team-x freed %d grouped, less than its exclusive stored %d", groupedFreed, x.ExclusiveStoredBytes)
++	}
++	// Where the mixed layout pins the retired owner's records in shared packs (CDC records; with every object
++	// retired onto authority bodies those live in record files gc removes one by one), grouping must free more.
++	pinned := mixedFreed < x.ExclusiveStoredBytes/2
++	if pinned && groupedFreed <= 2*mixedFreed || !pinned && os.Getenv("ZEROS3_G1_RETIRE_ALL") == "" {
++		t.Fatalf("gc after retiring team-x freed %d grouped (exclusive stored %d), %d mixed", groupedFreed, x.ExclusiveStoredBytes, mixedFreed)
++	}
++	t.Logf("gc after retiring team-x: grouped %d bytes (exclusive stored %d + pack overhead %d), mixed %d; mixed packs before %d",
++		groupedFreed, x.ExclusiveStoredBytes, x.AmortizedPackOverheadBytes, mixedFreed, mixed)
++}
++
++// The groups split each carry group by owner, in first-record order, keeping record order within a part.
++func TestF51SplitOwnerGroups(t *testing.T) {
++	c := func(b byte) compactCandidate { return compactCandidate{sum: [32]byte{b}} }
++	groupOf := map[[32]byte]int32{{1}: 0, {2}: 1, {3}: 0, {4}: ownerSharedGroup}
++	got := splitOwnerGroups([][]compactCandidate{{c(1), c(2), c(3), c(4), c(5)}, {c(2)}}, groupOf)
++	want := [][]byte{{1, 3}, {2}, {4, 5}, {2}}
++	if len(got) != len(want) {
++		t.Fatalf("%d parts, want %d", len(got), len(want))
++	}
++	for i, part := range got {
++		for j, cc := range part {
++			if cc.sum[0] != want[i][j] {
++				t.Fatalf("part %d: %v", i, part)
++			}
++		}
++	}
++}
+-- 
+2.43.0
+

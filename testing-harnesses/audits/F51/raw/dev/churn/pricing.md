@@ -16,3 +16,9 @@ Charge moved by other owners only (owner absent from the step's actors); |relati
   5-d-mirrors-a team-a: logical +0.0%, standalone +0.0%, exclusive -28.8%, amortized -14.4%, scoped-cur +0.0%
   5-d-mirrors-a team-c: logical +0.0%, standalone +0.0%, exclusive +0.0%, amortized +0.0%, scoped-cur +0.0%
 max |change| by others: logical 0.0%, standalone 0.0%, exclusive 91.4%, amortized 28.8%, scoped-cur 0.0%
+
+Quota decisions flipped by other owners (quota = 1.05x the charge at each possible setting step):
+  logical: 0 []
+  standalone: 0 []
+  exclusive: 3 ['set@2-b-ingests:3-b-prunes-history:team-a->over', 'set@3-b-prunes-history:4-b-retires:team-a->over', 'set@3-b-prunes-history:5-d-mirrors-a:team-a->under']
+  amortized: 3 ['set@2-b-ingests:3-b-prunes-history:team-a->over', 'set@3-b-prunes-history:4-b-retires:team-a->over', 'set@3-b-prunes-history:5-d-mirrors-a:team-a->under']

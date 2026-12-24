@@ -1,0 +1,69 @@
+# LAB-ONLY precursor of patch 0003 (F51_OWNER_LAYOUT=1), on the first candidate f723100c9 (engine as 305ff3c6). Produced raw/ho/layout/lab-*.jsonl.
+diff --git a/zeros3.go b/zeros3.go
+index 305ff3c67..728a36b6c 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -55914,6 +55914,28 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
+ 				return nil, err
+ 			}
+ 		}
++		if f51LabOwnerOf != nil {
++			var split [][]compactCandidate
++			for _, g := range groups {
++				by := map[string][]compactCandidate{}
++				var keys []string
++				for _, c := range g {
++					k, ok := f51LabOwnerOf[c.sum]
++					if !ok {
++						k = "~none"
++					}
++					if _, seen := by[k]; !seen {
++						keys = append(keys, k)
++					}
++					by[k] = append(by[k], c)
++				}
++				sort.Strings(keys)
++				for _, k := range keys {
++					split = append(split, by[k])
++				}
++			}
++			groups = split
++		}
+ 		var batches [][]compactCandidate
+ 		for _, g := range groups {
+ 			b, tail := planPackBatches(g, target, target/packMinFraction)
+@@ -56283,7 +56305,34 @@ func closeOfflineMaintenance(store *Store, what string, err *error) {
+ // as pointers to that dead stack object and rescans its stale maps: a mark of
+ // already freed objects and a fatal heap fault (Q60-1; go.dev/issue/82394,
+ // go.dev/issue/82917, fixed for go1.28). TestQ60PanicFrameStackObject pins it.
++// f51LabOwnerOf (LAB-ONLY): the owner group of each live digest when F51_OWNER_LAYOUT is set: its bucket when one
++// bucket reaches it, "~shared" otherwise.
++var f51LabOwnerOf map[[32]byte]string
++
++func (s *Store) f51LabOwners() {
++	if os.Getenv("F51_OWNER_LAYOUT") == "" {
++		return
++	}
++	m := map[[32]byte]string{}
++	note := func(sum [32]byte, b string) {
++		if o, ok := m[sum]; ok && o != b {
++			m[sum] = "~shared"
++		} else if !ok {
++			m[sum] = b
++		}
++	}
++	s.reachabilityScanOpts(reachOpts{obs: func(sc rootScope, b, k string, refs []chunkRef) {
++		for _, c := range refs {
++			if d, err := decodeHexSHA256(c.SHA256); err == nil {
++				note(d, b)
++			}
++		}
++	}, owned: func(sc rootScope, b, k, uuid string, man [32]byte, total int64) { note(man, b) }})
++	f51LabOwnerOf = m
++}
++
+ func (s *Store) repack(rr *reachabilityResult, opt repackOptions) (RepackResult, error) {
++	s.f51LabOwners()
+ 	defer s.purgeServingCaches()
+ 	s.sealSegments() // pack maintenance sees sealed packs only (section 4d)
+ 	res := RepackResult{DryRun: opt.DryRun, LiveSetOK: rr.OK(), Issues: rr.Issues}

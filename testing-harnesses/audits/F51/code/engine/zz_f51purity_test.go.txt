@@ -1,0 +1,78 @@
+package main
+
+// F51 LAB-ONLY (not a patch): per-pack owner shares of live stored bytes in a store (F51_PURITY_STORE).
+
+import (
+	"encoding/hex"
+	"fmt"
+	"os"
+	"sort"
+	"testing"
+)
+
+func TestF51LabPackPurity(t *testing.T) {
+	dir := os.Getenv("F51_PURITY_STORE")
+	if dir == "" {
+		t.Skip()
+	}
+	s, err := OpenStoreSharedPrefix(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	own := map[[32]byte]map[string]bool{}
+	_, err = s.reachabilityScanOpts(reachOpts{obs: func(sc rootScope, b, k string, refs []chunkRef) {
+		for _, c := range refs {
+			d, _ := hex.DecodeString(c.SHA256)
+			sum := [32]byte(d)
+			if own[sum] == nil {
+				own[sum] = map[string]bool{}
+			}
+			own[sum][b] = true
+		}
+	}, owned: func(sc rootScope, b, k, uuid string, man [32]byte, total int64) {
+		if own[man] == nil {
+			own[man] = map[string]bool{}
+		}
+		own[man][b] = true
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	pst := s.packSnap()
+	per := map[int32]map[string]float64{}
+	for sum, owners := range own {
+		loc, ok := pst.lookup(sum)
+		if !ok {
+			continue
+		}
+		v := float64(loc.stored) / float64(len(owners))
+		if per[loc.pack] == nil {
+			per[loc.pack] = map[string]float64{}
+		}
+		for o := range owners {
+			per[loc.pack][o] += v
+		}
+	}
+	var packs []int32
+	for p := range per {
+		packs = append(packs, p)
+	}
+	sort.Slice(packs, func(i, j int) bool { return packs[i] < packs[j] })
+	for _, p := range packs {
+		var tot float64
+		line := ""
+		var names []string
+		for o := range per[p] {
+			names = append(names, o)
+		}
+		sort.Strings(names)
+		for _, o := range names {
+			tot += per[p][o]
+		}
+		for _, o := range names {
+			line += fmt.Sprintf(" %s=%.3f", o, per[p][o]/tot)
+		}
+		t.Logf("PURITY pack %d size %d live-stored %.0f%s", p, pst.packs[p].size, tot, line)
+	}
+}

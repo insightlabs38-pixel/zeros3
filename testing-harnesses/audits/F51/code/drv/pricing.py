@@ -54,3 +54,23 @@ for i in range(1, len(steps)):
             line.append(f'{m} {d:+.1%}')
         print(f'  {b} {o}: ' + ', '.join(line))
 print('max |change| by others: ' + ', '.join(f'{m} {max(v) if v else 0:.1%}' for m, v in tot.items()))
+# Quota decisions: an owner's quota is set to 1.05x its charge at some step s (every s with a charge is tried);
+# count the later steps where the owner did not act but its over/under decision changed: decided by another owner.
+print()
+print('Quota decisions flipped by other owners (quota = 1.05x the charge at each possible setting step):')
+for m in [k for k in M if k != 'scoped-cur']:
+    flips = []
+    for o in owners:
+        for i0, s0 in enumerate(steps):
+            v0 = rows.get((s0, o, m), 0)
+            if v0 <= 0:
+                continue
+            q, prev = 1.05 * v0, False
+            for st in steps[i0 + 1:]:
+                if rows.get((st, o, 'standalone'), 0) == 0:
+                    break
+                over = rows.get((st, o, m), 0) > q
+                if over != prev and o not in actors.get(st, set()):
+                    flips.append(f'set@{s0}:{st}:{o}->{"over" if over else "under"}')
+                prev = over
+    print(f'  {m}: {len(flips)} {flips}')
