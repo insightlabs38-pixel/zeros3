@@ -4,6 +4,13 @@
 set -euo pipefail
 pin=f668c49236441474132e17cf0bc7d65d3a42db9d
 case ${1:-cache} in
+ frame-run)
+   patches=(0017-frame-run)
+   testfile=zeros3_astra_run_test.go
+   rev=a01035700db418403e37bb943ac8881dd43ffffc
+   map=-146,21
+   region='/^type authFrameRun struct {/,/^func (x \*authLong) fillDelta(/p; /^func (x \*authLong) fillDelta(/,/^}/p'
+   ;;
  literal)
    patches=(0016-literal)
    testfile=zeros3_astra_literal_test.go
