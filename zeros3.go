@@ -173,6 +173,7 @@ import (
 //   183478    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
 //   185850    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
 //   187273    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   192030    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
 //   193828    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
 //   195364    CLI dispatch, HTTP server/startup, and main
 //   216062    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
