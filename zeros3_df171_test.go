@@ -265,9 +265,11 @@ func TestDF171Resume(t *testing.T) {
 	if !l.q.pruned {
 		t.Fatal("the prune is forgotten")
 	}
-	if l.settle() != 0 {
-		t.Fatal("the whole store was taken")
+	l.c.add(time.Hour)
+	if l.r.optimizeDue(t.Context()); l.q.st.Last == nil || l.q.st.Last.Whole || l.q.st.Last.Families != 5 {
+		t.Fatalf("the first slice after the crash: %+v", l.q.st.Last)
 	}
+	l.settle()
 	if f := df41Form(t, l.s, vs[4]); f.Form != authFormDelta {
 		t.Fatalf("the arrival after the save was not planned: form %d", f.Form)
 	}
@@ -342,7 +344,7 @@ func TestDF171ResumeRefused(t *testing.T) {
 }
 
 // TestDF171SweepPays: the whole store is due for its dead cache entries when their bytes times the time they were held equal the price
-// of looking at it, at once when they are half of the cache or a snapshot went, and never when nothing was removed.
+// of looking at it, at once when they are a quarter of the cache or a snapshot went, and never when nothing was removed.
 func TestDF171SweepPays(t *testing.T) {
 	const day, snap = 24 * time.Hour, "01710171-0171-4171-8171-017101710171"
 	l := newDF171(t, OptimizePolicy{})
@@ -364,23 +366,23 @@ func TestDF171SweepPays(t *testing.T) {
 		q.finish(nil, false, optConverged, time.Second, &OptSliceReport{Reuse: &PlanReuse{Bytes: cache}})
 	}
 	converge(7*time.Second, 40e6) // 7 s are worth 100 MB for a day
-	q.removed(&MaintReport{manifests: 1000})
+	q.removed(&MaintReport{LiveSetOK: true, manifests: 1000})
 	slice(50e6)
-	q.removed(&MaintReport{manifests: 1000})
+	q.removed(&MaintReport{LiveSetOK: true, manifests: 1000})
 	if c.add(1000 * day); due() {
 		t.Fatal("due though nothing was removed")
 	}
 	if _, ok := q.nextDue(); ok {
 		t.Fatal("a wake-up without a reason")
 	}
-	q.removed(&MaintReport{manifests: 1000, ManifestsDeleted: 5}) // 10 MB more than 1000 contents took: 10 days
+	q.removed(&MaintReport{LiveSetOK: true, manifests: 1000, ManifestsDeleted: 5}) // 10 MB more than 1000 contents took: 10 days
 	if st := q.status(); st.DeadCacheBytes != 10e6 || st.SweepDue == nil {
 		t.Fatalf("%+v", st)
 	}
 	c.add(4 * day)
-	slice(55e6)
-	q.removed(&MaintReport{manifests: 1000}) // 40 MB-days are paid; 15 MB pay the other 60 in 4
-	for _, d := range []time.Duration{4*day - time.Hour, 2 * time.Hour} {
+	slice(52e6)
+	q.removed(&MaintReport{LiveSetOK: true, manifests: 1000}) // 40 MB-days are paid; 12 MB pay the other 60 in 5
+	for _, d := range []time.Duration{5*day - time.Hour, 2 * time.Hour} {
 		if c.add(d); due() != (d == 2*time.Hour) {
 			t.Fatalf("due at the wrong time (%v)", d)
 		}
@@ -389,21 +391,26 @@ func TestDF171SweepPays(t *testing.T) {
 	if q.price != 14 || q.held != 0 || q.rent != 0 || q.pruned {
 		t.Fatalf("after a slice: price %v held %v rent %v", q.price, q.held, q.rent)
 	}
-	q.removed(&MaintReport{manifests: 1000})
-	q.removed(&MaintReport{manifests: 400, ManifestsDeleted: 600}) // most of the store is gone
+	q.removed(&MaintReport{LiveSetOK: true, manifests: 1000})
+	q.removed(&MaintReport{LiveSetOK: true, manifests: 740, ManifestsDeleted: 260}) // a quarter of the store is gone
 	if !due() {
-		t.Fatal("not due with more than half of the cache dead")
+		t.Fatal("not due with a quarter of the cache dead")
+	}
+	converge(14*time.Second, 41e6)
+	q.removed(&MaintReport{LiveSetOK: true, ManifestsDeleted: 1000})
+	if !due() {
+		t.Fatal("not due with nothing left")
 	}
 	converge(time.Second, 16e6)
 	// a snapshot that goes frees versions no commit names
 	l.put("s/x", []byte("x"))
 	mustOK(t, l.s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: snap, CreatedAt: time.Now().UTC(), SourceBucket: "b"}))
-	q.removed(&MaintReport{manifests: 1})
+	q.removed(&MaintReport{LiveSetOK: true, manifests: 1})
 	if due() {
 		t.Fatal("due for a new snapshot")
 	}
 	mustOK(t, l.s.deleteSnapshot(snap))
-	q.removed(&MaintReport{manifests: 1})
+	q.removed(&MaintReport{LiveSetOK: true, manifests: 1})
 	if c.add(time.Hour); !due() {
 		t.Fatal("not due after a snapshot went")
 	}
@@ -525,5 +532,40 @@ func TestDF171SignatureInputs(t *testing.T) {
 	g.famGap, a.extDep = false, 1
 	if g.signFamilies(map[int32][]int32{fam[0]: fam}, near); len(g.famSig) != 0 {
 		t.Error("a family held back from outside is signed")
+	}
+}
+
+// TestDF171ComposedLiterals: edits composed from many short pieces are the program that applying the edits one after the other gives, with no
+// literal after another.
+func TestDF171ComposedLiterals(t *testing.T) {
+	for seed := range uint64(6) {
+		vs, blob := jhTestBlock(t, 1710+seed, 20)
+		h, err := jhOpen(blob)
+		mustOK(t, err)
+		all := &jhBlock{bases: h.bases}
+		for i := range h.m {
+			ops, err := h.program(i)
+			mustOK(t, err)
+			all.add([32]byte{byte(i)}, h.m[i].size, h.m[i].parent, ops)
+		}
+		for i := range all.m {
+			ops, err := all.ops(i, true)
+			mustOK(t, err)
+			var out []byte
+			lit := false
+			for _, o := range ops {
+				if o.TPos != int64(len(out)) || o.Base < 0 && (lit || int64(len(o.Lit)) != o.N) {
+					t.Fatalf("seed %d member %d: op at %d, output at %d, literal after literal %v", seed, i, o.TPos, len(out), lit)
+				}
+				if lit = o.Base < 0; lit {
+					out = append(out, o.Lit...)
+				} else {
+					out = append(out, vs[0][o.Off:o.Off+o.N]...)
+				}
+			}
+			if string(out) != string(vs[i+1]) {
+				t.Fatalf("seed %d member %d differs", seed, i)
+			}
+		}
 	}
 }

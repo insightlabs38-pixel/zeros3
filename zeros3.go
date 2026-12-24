@@ -62246,10 +62246,11 @@ func (s *Store) remoteCollectDue(now time.Time) bool {
 // position and continues. Without a usable record -- none, another executable or policy, a position in folded history, more change than the
 // table holds -- the whole store is due once, as it was after every start, so no change is lost and unchanged contents keep their records.
 //
-// A slice over the whole store plans nothing that the slices of the changed families did not; what it alone does is drop the cached
-// analysis of contents that are gone. DF54 ran one after every pass that removed something, which on a store of 18500 objects was nine
-// tenths of all maintenance. Now those bytes pay for it as a pack's held space pays for its rewrite (DF155): the slice is due once the
-// estimated dead bytes, times the time they were held, equal its price, or at once when they reach half of the cache.
+// A slice over the whole store drops the cached analysis of contents that are gone, and may match contents of different families; on
+// release histories the latter stored nothing smaller, even where the packages share code. DF54 ran one after every pass that removed
+// something, which on a store of 18500 objects was nine tenths of all maintenance. Now the dead entries pay for it as a pack's held space
+// pays for its rewrite (DF155): the slice is due once their estimated bytes, times the time they were held, equal its price, or at once
+// when they reach a quarter of the cache.
 // =============================================================================
 
 // optScope is a family: a bucket and a key prefix ending in '/' (or "" for the
@@ -62590,6 +62591,7 @@ const (
 	optProgressFile  = "progress"
 	optProgressMagic = "ZOP1"
 	optProgressTail  = 64 << 20   // journal bytes a start reads; a store that changed more is looked at whole
+	optSweepShare    = 4          // a quarter of the cache is swept whatever it costs: the price is learned from slices that did other work too
 	optSweepRate     = 1e6 / 0.07 // byte-days a second of CPU is worth (DF155: a MB held for a day costs as much as 70 ms)
 )
 
@@ -62639,7 +62641,9 @@ func (q *optSched) resume(end projectionCursor) error {
 			}
 			bucket, key, ok, err := journalRootKey(rec)
 			if ok && err == nil {
-				keys[nsKey(bucket, key)] = keys[nsKey(bucket, key)]
+				if k := nsKey(bucket, key); !keys[k] {
+					keys[k] = false
+				}
 			}
 			return err
 		})
@@ -62660,9 +62664,8 @@ func (q *optSched) resume(end projectionCursor) error {
 		q.st.Blocked = len(q.blocked)
 	}
 	q.snaps, q.cache, q.base, q.held, q.rent, q.heldAt, q.price = p.Snaps, p.Cache, p.Base, p.Held, p.Rent, p.HeldAt, p.Price
-	q.st.Resumed = true
+	q.st.Resumed, q.pruned = true, p.Pruned
 	q.mu.Unlock()
-	q.pruned = p.Pruned
 	for _, k := range slices.Sorted(maps.Keys(keys)) {
 		if q.note(k, 0); keys[k] {
 			q.notePrune(k)
@@ -62738,11 +62741,11 @@ func (q *optSched) removed(rep *MaintReport) {
 		q.sweepNow()
 		return
 	}
-	if rep.manifests == 0 { // a mark that did not count them
+	if !rep.LiveSetOK { // a mark that did not count them
 		return
 	}
 	if q.base == 0 {
-		q.base = float64(q.cache) / float64(rep.manifests)
+		q.base = float64(q.cache) / float64(max(rep.manifests, 1))
 	}
 	q.accrue()
 	if q.held = 0; q.pruned && q.all == nil {
@@ -62765,7 +62768,7 @@ func (q *optSched) sweepAt() (time.Time, bool) {
 	if q.held <= 0 {
 		return time.Time{}, false
 	}
-	if 2*q.held >= float64(q.cache) {
+	if optSweepShare*q.held >= float64(q.cache) {
 		return q.heldAt, true
 	}
 	return q.heldAt.Add(rentTime(max(q.price*optSweepRate-q.rent, 0) / q.held)), true
@@ -145537,20 +145540,20 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "9cb903a21607b9a1f79412d7a00d261bbc5021d15d975b248d42f75721b10eef",
-	'D': "20bf58e0f58189cfc114f8fb75c9a8fbace13c5f2107e18e0e6858b64defcb22",
-	'E': "20bf58e0f58189cfc114f8fb75c9a8fbace13c5f2107e18e0e6858b64defcb22",
+	'C': "784f594e1178575e34db51e220335fabd1b153116ce4b14ec75ca8fd82478107",
+	'D': "2449f628b03788a82226de9f11dacf5ae48c39d8dde9bfd8fd10d23260b41ee0",
+	'E': "2449f628b03788a82226de9f11dacf5ae48c39d8dde9bfd8fd10d23260b41ee0",
 	'F': "",
 	'G': "",
-	'H': "eed42dbe0130f214a011c7a49e5d14377f0535bfb9f58c8a4e60b350d31cfeca",
-	'J': "1346d333ce82fbdf6eecd8993a58cbecf15848abea1c46ffac0933d9a5356490",
+	'H': "bdbdf4a2c5f4bcb341cad250fc2a8efea4b09cbef8872cc48a355bed45f0ee50",
+	'J': "0bfc651d89ab56a5a3a256f624adef018913e11f055f3328b256e26a0b616267",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "f2e1249798094a30f269aa73f206a49033e3ded5bde9c2fdd93d9ce17225b551",
-	'P': "f2e1249798094a30f269aa73f206a49033e3ded5bde9c2fdd93d9ce17225b551",
-	'R': "de774fd76b0cfd77cde45352d35e8e816f985531f9ff5296d7624ef069de31a7",
-	'S': "12e8ad2b411d7a3a8f92ff600a7c9d0bc97849db2afaafcee0628f1fdf55e181",
+	'O': "1e200fe12396712b15914ec89b73b3654c9a3973235c870bb9acdeab08e373a8",
+	'P': "1e200fe12396712b15914ec89b73b3654c9a3973235c870bb9acdeab08e373a8",
+	'R': "e75e1862a0a10758bf6d1a4a7fd52cf20013d69fa011d8514ea0ee649c9341cd",
+	'S': "4c4cd155bde30719b3c66fd71f231e83a2867d25e3a655569359cc076200dcc3",
 	'Z': "",
 }
 
@@ -145560,7 +145563,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "4bbd758aa8638a97660bf2828261af29fc833f28ea3bbc3dec18b8bed2ad7f96"
+const rgProducerSource = "eb85460528f09d892facd787b490407c0345b1fda098415773d54c3f62eafffe"
 
 // END rgProducerSource
 
@@ -148451,11 +148454,15 @@ func (h *jhBlock) ops(i int, composed bool) (out []dwDcoreOp, err error) {
 		defer func() { h.flat[i] = out }()
 	}
 	var at int64
+	own := -1 // the op whose literal has a buffer of its own: composed edits meet in many short pieces
 	emit := func(off, n int64) {
 		k := len(out) - 1
 		switch {
 		case off < 0 && k >= 0 && out[k].Base < 0:
-			out[k].Lit, out[k].N = append(slices.Clip(out[k].Lit), h.col[2][^off:^off+n]...), out[k].N+n
+			if own != k {
+				out[k].Lit, own = slices.Concat(out[k].Lit, make([]byte, 0, n)), k
+			}
+			out[k].Lit, out[k].N = append(out[k].Lit, h.col[2][^off:^off+n]...), out[k].N+n
 		case off < 0:
 			out = append(out, dwDcoreOp{TPos: at, N: n, Base: -1, Lit: h.col[2][^off : ^off+n]})
 		case k >= 0 && out[k].Base == 0 && out[k].Off+out[k].N == off:

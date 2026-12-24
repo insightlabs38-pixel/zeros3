@@ -1008,6 +1008,18 @@ What passes learn about packs (sampled savings, sketches of repeated segments, r
 `plan-cache/packs`, so a restart reads nothing again. The file is disposable:
 without it packs are looked at once more and raw savings are counted from the pack's file time.
 
+With `-maintenance optimize`, each change makes its key family (the directory of the key) due for one
+slice of the optimizer, and a family counts as settled once a slice leaves it as it is. What is settled is kept in
+`plan-cache/progress` with the journal position it holds for. A restart continues from there (`resumed` in the
+`optimize` part of `GET /_zeros3/v1/maintenance`): it adds the families the journal names after that position, also
+after a crash, and looks at nothing else. Without a usable file (deleted, another build or policy, more than 64 MiB of new
+journal, history folded past the position) the whole store is due once. The file holds no data and may be deleted.
+
+A slice over the whole store otherwise only drops the cached analysis of removed contents. It runs when those
+bytes (`dead_cache_bytes`) have been held for as long as the slice costs (`sweep_due`; a MB held for a day pays for 70 ms),
+at once when they are half of the plan cache, and after a snapshot was deleted. Until then the plan cache is larger
+than it has to be; it never counts as data and gives way when space is short.
+
 Direct-ingest packs are raw by default; adaptive compression is available when
 creating or rewriting packs, but current `repack` only rewrites selected
 partly-dead packs. It is not a general command for recompressing every healthy

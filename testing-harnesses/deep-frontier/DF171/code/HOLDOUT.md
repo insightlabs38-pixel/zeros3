@@ -8,3 +8,9 @@ Expected, new against pin (means of the rounds):
 1. A: CPU of the arrivals at most 0.35. 2. B: at most 0.8. 3. C: at most 1.15 (a changed family is looked at once more).
 4. Mean store without the cache within 2% in A, B and C. 5. Store and cache together at most +15%. 6. CPU of a restart without a change at most 0.1.
 7. Every object exact, deep verify clean, in every run.
+
+# Second plan, fixed before its fetch
+The first set missed 1, 2 and 5 (raw/holdout1.txt) and is development data now. It led to: composed literals no longer copied for each piece, a sweep at a quarter instead of half of the cache, a sweep of an emptied store.
+Engine: zeros3.go blob b974b2c9f04cd8c9919b7b6484e5c3fa7f982f2c. Sets `conf` and `confx`, same lab, two rounds (pin new new pin).
+- D broad: conf, 22 packages, 6 releases, 3 loaded, 12 arrivals, 3 kept. E shared code: confx (Angular), 7 releases, 2 loaded, 16 arrivals, 3 kept.
+Expected: arrival CPU at most 0.35 (D) and 0.6 (E); mean store without the cache within 2%; store and cache together at most +8%; restart at most 0.1; all exact.
