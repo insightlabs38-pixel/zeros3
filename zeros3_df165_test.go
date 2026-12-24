@@ -204,6 +204,39 @@ func TestDF165SecondOpenerReadsOnly(t *testing.T) {
 	}
 }
 
+// The first readers of a store arrive together: they get one client, and it owns the disk cache.
+func TestDF165FirstReadersShareOneClient(t *testing.T) {
+	old := remoteDiskCacheBytes
+	remoteDiskCacheBytes = 1 << 20
+	t.Cleanup(func() { remoteDiskCacheBytes = old })
+	for range 20 {
+		dir := t.TempDir()
+		cfg := `{"format_version":1,"store_id":"df165","endpoint":"http://127.0.0.1:1","bucket":"bucket","region":"us-east-1"}`
+		if err := os.WriteFile(filepath.Join(dir, remoteConfigName), []byte(cfg), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		got := make([]*remoteStore, 8)
+		start := make(chan struct{})
+		var wg sync.WaitGroup
+		for i := range got {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				<-start
+				got[i], _ = remoteStoreFor(dir)
+			}()
+		}
+		close(start)
+		wg.Wait()
+		for _, rs := range got {
+			if rs == nil || rs != got[0] || rs.disk == nil || rs.disk.shared {
+				t.Fatal("the first readers did not share one client that owns the disk cache")
+			}
+		}
+		closeRemoteStore(dir)
+	}
+}
+
 // Files of older builds and strays go, a smaller bound is honoured at open, another page size starts over, and a
 // filesystem that cannot free part of a file keeps the bound too.
 func TestDF165OpenCases(t *testing.T) {

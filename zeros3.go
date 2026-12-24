@@ -65575,7 +65575,10 @@ type remoteRun struct {
 	arrived atomic.Int64 // bytes published so far
 }
 
-var remoteStores sync.Map // filepath.Clean(store root) -> *remoteStore
+var (
+	remoteStores   sync.Map   // filepath.Clean(store root) -> *remoteStore
+	remoteStoresMu sync.Mutex // held while remoteStoreFor builds one
+)
 
 func newRemoteStore(cfg remoteConfig) *remoteStore {
 	r := &remoteStore{
@@ -65600,6 +65603,13 @@ func remoteStoreFor(root string) (*remoteStore, error) {
 	if v, ok := remoteStores.Load(root); ok {
 		return v.(*remoteStore), nil
 	}
+	// One reader builds it: a second client opened beside it would find the
+	// disk cache owned and, registered first, leave the store without one (DF165).
+	remoteStoresMu.Lock()
+	defer remoteStoresMu.Unlock()
+	if v, ok := remoteStores.Load(root); ok {
+		return v.(*remoteStore), nil
+	}
 	cfg, err := readRemoteConfig(root)
 	if err != nil {
 		return nil, fmt.Errorf("remote: store %s has no usable %s: %w", root, remoteConfigName, err)
@@ -65608,11 +65618,8 @@ func remoteStoreFor(root string) (*remoteStore, error) {
 	if remoteDiskCacheBytes > 0 {
 		rs.disk = openRemoteDiskCache(filepath.Join(root, remoteDiskCacheDir), remoteDiskCacheBytes, &rs.stats)
 	}
-	v, loaded := remoteStores.LoadOrStore(root, rs)
-	if loaded {
-		rs.close()
-	}
-	return v.(*remoteStore), nil
+	remoteStores.Store(root, rs)
+	return rs, nil
 }
 
 // closeRemoteStore closes the store root's remote client, then forgets it,
@@ -67192,10 +67199,16 @@ func (c *remoteDiskCache) reserve(k remoteDiskKey, bit uint8, cost float32) (uin
 	if ok && c.ext[i].mask&bit != 0 {
 		return 0, nil, false
 	}
-	// A new extent may need another block of the index; count it as grown.
+	// A new extent may need another block of the index: count 4 KiB more. It is
+	// judged by whether it fits whole, since its first page often fits in what
+	// the last eviction freed and the others then push extents out.
+	if !ok && c.size()+c.extentBytes()+4096 > c.limit {
+		if _, low, found := c.victim(k); found && cost/c.horizon() < 2*low {
+			return 0, nil, false
+		}
+	}
 	for c.size()+remotePageBytes+4096 > c.limit || !ok && len(c.free) == 0 && len(c.ext) >= remoteDiskSlotMax {
-		v, low, found := c.victim(k)
-		if !found || !ok && cost/c.horizon() < 2*low || !c.evict(v) {
+		if !c.evictOne(k) {
 			return 0, nil, false
 		}
 		i, ok = c.at[k] // evict may have started over

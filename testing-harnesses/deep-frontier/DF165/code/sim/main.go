@@ -523,6 +523,7 @@ type paid struct {
 	gq     [][2]int
 	gw     float64
 	reqLen int
+	whole  bool    // the gate applies unless a full extent fits
 	gate   float64 // >0: a page of a new extent worth less than gate times the victim is not written
 }
 type pent struct {
@@ -568,7 +569,7 @@ func (c *paid) put(p, run int) bool {
 	k := c.key(p)
 	i, ok := c.pos[k]
 	if !ok {
-		if c.gate > 0 && c.used >= c.n {
+		if c.gate > 0 && (c.used >= c.n || c.whole && c.used+c.e > c.n) {
 			low := math.Inf(1)
 			for range c.smp {
 				low = min(low, c.val(&c.x[c.rng.IntN(len(c.x))]))
@@ -724,11 +725,11 @@ func main() {
 			for _, e := range []int{1, 2, 4, 8, 16, 32} {
 				arms = append(arms, arm{fmt.Sprintf("paid%d", e), newPaid(t, n, e, 61, 1, 0, false)})
 			}
-			for _, k := range []float64{1, 1.5} {
-				for _, g := range []float64{0, 1, 2, 3} {
-					p := newPaid(t, n, 8, 61, k, 0, false)
-					p.gate = g
-					arms = append(arms, arm{fmt.Sprintf("paid8 k%g gate%g", k, g), p})
+			for _, w := range []bool{false, true} {
+				for _, g := range []float64{1, 1.5, 2, 3} {
+					p := newPaid(t, n, 8, 61, 1, 0, false)
+					p.gate, p.whole = g, w
+					arms = append(arms, arm{fmt.Sprintf("paid8 gate%g %v", g, w), p})
 				}
 			}
 			arms = append(arms, arm{"paid8+hints", newPaid(t, n, 8, 61, 1, 0, true)}, arm{"paid8+ghost", newPaid(t, n, 8, 61, 1, .5, false)})
