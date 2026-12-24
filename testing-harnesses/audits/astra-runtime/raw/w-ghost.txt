@@ -1,0 +1,24 @@
+TestAstraProgramHistory
+TestDF42ServedReadsExact
+TestDF42Admission
+TestDF42Flight
+TestDF42KeyIdentity
+TestDF42VerifyIgnoresProgramCache
+TestDF42ScanAdmission
+=== RUN   TestAstraProgramHistory
+--- PASS: TestAstraProgramHistory (0.06s)
+=== RUN   TestDF42ServedReadsExact
+    zeros3_df42_test.go:210: {Entries:13 Bytes:64350 Budget:16777216 Hits:910 First:26 Misses:26 Admits:26 Evictions:0 Waits:0}
+--- PASS: TestDF42ServedReadsExact (1.25s)
+=== RUN   TestDF42Admission
+--- PASS: TestDF42Admission (0.00s)
+=== RUN   TestDF42Flight
+--- PASS: TestDF42Flight (0.00s)
+=== RUN   TestDF42KeyIdentity
+--- PASS: TestDF42KeyIdentity (0.00s)
+=== RUN   TestDF42VerifyIgnoresProgramCache
+2026/12/24 07:39:57 zeros3: authoritative body of manifest 01a2a810-b1bc-7546-9aff-aa9c461d0694 unreadable, trying its CDC chunk list: cas: chunk 62c0a27ee04061236cdeb22f3ea92a93fc8e3744c16e2987a75d7455a642bbca is corrupt (content hash mismatch)
+--- PASS: TestDF42VerifyIgnoresProgramCache (1.38s)
+=== RUN   TestDF42ScanAdmission
+--- PASS: TestDF42ScanAdmission (0.00s)
+PASS

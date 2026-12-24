@@ -3,6 +3,12 @@
 set -eu
 bin=$1
 case "$2" in
+ ghost) sel='^(TestAstraProgramHistory|TestDF42Admission|TestDF42Flight|TestDF42KeyIdentity|TestDF42ScanAdmission|TestDF42VerifyIgnoresProgramCache|TestDF42ServedReadsExact)$'; n=7;;
+ ghost-retired) sel='^(TestAstraProgramHistory|TestAstraFrameRun)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ ghost-race) sel='^(TestAstraProgramHistory|TestDF42Flight)$'; n=2;;
+ direct) sel='^(TestAstraPieceSteps|TestAstraFrameRun|TestDF42ServedReadsExact|TestDF106RawFramesMalformed|TestDF106RawFramesCorruptPiece|TestDF127ApplyResidual|TestDF127ServedLongReads)$'; n=7;;
+ direct-retired) sel='^(TestAstraPieceSteps|TestAstraLiteralPieces|TestAstraSerialWindow)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
+ direct-race) sel='^(TestAstraPieceSteps|TestAstraFrameRun)$'; n=2;;
  frame-run) sel='^(TestAstraFrameRun|TestAstraLiteralPieces|TestDF127ServedLongReads|TestDF125OverlappedReads|TestDF127ApplyResidual|TestDF127SparseUnits)$'; n=6;;
  frame-run-retired) sel='^(TestAstraFrameRun|TestAstraSerialWindow)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  frame-run-race) sel='^(TestAstraFrameRun|TestDF125OverlappedReads)$'; n=2;;
