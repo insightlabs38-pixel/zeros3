@@ -60,7 +60,14 @@ section number or route was taken by the group. Derived files: locator runs `ZSL
 deleted, two versions arrive, the process dies. The restart continues with the families concerned; 20 days reclaim nothing the snapshot names and all of it reads exactly. When the snapshot goes, 3 packs are trimmed and the store
 goes from 8.4 to 5.5 MB (2.5 MB of dead blobs in it). At four points marks equal scans that expand every list, and the locator finds what the packs hold and nothing they lost.
 
-**Combined engine on the confirmation sets** (raw/integration.txt): arrival CPU D 16.4 and 15.9 (pin 29.3, 35.8), E 49.3 (78.3, 83.4); restarts 0.10-0.24 s. Store on E level; on D the mean is 2-3% larger than the pin's (10.67,
+**Combined engine on the confirmation sets** (raw/integration.txt; the published one differs in one field of a report): arrival CPU D 16.4 and 16.6 (pin 29.3, 35.8), E 49.3 (78.3, 83.4); restarts 0.10-0.24 s. Store on E level; on D the mean is 2-3% larger than the pin's (10.67,
 10.77 against 10.38, 10.50 MB): one consolidation of 4 MB comes a few releases earlier or later from run to run.
 
 ## Gates (raw/gate.txt)
+Published engine 2a7608a9, commit 7e3d6e14; the commit after it holds only this report.
+- **`authority`, once: exit 1**, 1030 s; 2898 pass, 282 skip, 1 fail, and natively 114 pass, 11 skip, 0 fail. The failure was a defect of this part: a change report held a pointer, so equal reports printed differently
+  (TestDF32ParallelApplyExact). Plans and records were equal. The engine was corrected, not the test. Afterwards all tests of the 38 files that name a change report or the scheduler, in the strict
+  retired-everything lane: 172 pass, 31 skip, 0 fail. **`authority` was not run again as a whole: this is a failed gate with a focused correction, not a clean authority run.**
+- `fast` on the published engine: exit 0, 2555 pass, 292 skip, 0 fail. Two earlier starts failed: nine tests because the log directory was too deep for a socket's path, and TestDF165KeepsWhatCostsMost, whose
+  bound a correct cache passed 7% of the time (2 of 40 on the pin). It now holds the mean of eight caches to the same bound.
+- Measured costs of the group's 29 new tests were added: 305 of 3306 (9.2%) have none; the limit is 10%. Not run: race lanes beyond the named tests, root-qualify, qualify.
