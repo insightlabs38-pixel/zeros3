@@ -94,7 +94,7 @@ func TestDF130RootedPack(t *testing.T) {
 		if !proof(body, 7919) || !proof(body, 1<<20) || proof(body[:len(body)-1], 1<<20) || proof(append(slices.Clone(body), 0), 1<<20) || proof(body[:0], 1) {
 			t.Fatal("the body proof must accept exactly the body")
 		}
-		if _, err := buildRemoteReadIndex(bytes.NewReader(whole), int64(len(whole)), info.id, 0); err != nil {
+		if _, err := df130ReadIndex(whole, info.id); err != nil {
 			t.Fatal(err)
 		}
 		last := entries[len(entries)-1]
@@ -111,7 +111,7 @@ func TestDF130RootedPack(t *testing.T) {
 			if at < len(body) && proof(b[:len(body)], 4096) {
 				t.Fatalf("a body with byte %d flipped is proven", at)
 			}
-			if _, err := buildRemoteReadIndex(bytes.NewReader(b), int64(len(b)), info.id, 0); err == nil {
+			if _, err := df130ReadIndex(b, info.id); err == nil {
 				t.Fatalf("a read index was built from a pack with byte %d flipped", at)
 			}
 		}
@@ -469,4 +469,16 @@ func TestDF130KnownChunkRehashed(t *testing.T) {
 		verifyDeepOK(t, s)
 		mustOK(t, s.Close())
 	}
+}
+
+// df130ReadIndex proves a pack by its id and builds its read index, as an offload does.
+func df130ReadIndex(pack []byte, id string) ([]byte, error) {
+	proof, entries, err := newPackStreamProof(bytes.NewReader(pack), int64(len(pack)), id)
+	if err != nil {
+		return nil, err
+	}
+	if proof.Write(pack); !proof.ok() {
+		return nil, fmt.Errorf("pack %s does not hash to its id", id)
+	}
+	return buildRemoteReadIndex(bytes.NewReader(pack), id, entries, 0)
 }

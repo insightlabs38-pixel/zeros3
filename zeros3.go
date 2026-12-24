@@ -65747,7 +65747,9 @@ func (r *remoteStore) do(ctx context.Context, op, method, rawURL string, body []
 }
 
 func (r *remoteStore) once(ctx context.Context, method, rawURL string, body []byte, payload string, hdr map[string]string, handle func(*http.Response) error) error {
-	ctx, cancel := context.WithTimeout(ctx, remoteAttemptTimeout)
+	// A body gets the time it needs on a slow link besides (DF167): four 16 MiB
+	// parts at once need 9 Mbit/s to pass within the fixed deadline alone.
+	ctx, cancel := context.WithTimeout(ctx, remoteAttemptTimeout+time.Duration(len(body))*time.Second/remoteSlowestLink)
 	defer cancel()
 	var rd io.Reader = http.NoBody
 	if len(body) > 0 {
@@ -65874,37 +65876,71 @@ func (r *remoteStore) getInto(ctx context.Context, key string, size, off int64, 
 	return err
 }
 
-// stream reads a whole object through w with one GET; a failed attempt
-// restarts w via reset.
+// stream reads a whole object through the writer reset returns, with one GET. A
+// body cut short is continued by a ranged GET where it stopped, and as long as
+// attempts bring remoteStreamProgress bytes the retry budget starts afresh, so
+// a slow or broken link costs what it lost, not the object again (DF167). Only
+// an answer that starts over (a 200 to the ranged GET) calls reset again. The
+// caller checks the digest of all bytes, whichever answers they came from.
 func (r *remoteStore) stream(ctx context.Context, key string, size int64, reset func() io.Writer) error {
-	err := r.do(ctx, "get "+key, http.MethodGet, r.objectURL(key, ""), nil, nil, func(resp *http.Response) error {
-		if resp.StatusCode != http.StatusOK {
-			return remoteStatusError(resp)
+	var w io.Writer
+	var got int64
+	hdr := map[string]string{} // the next attempt's; do signs what it holds then
+	for {
+		from := got
+		err := r.do(ctx, "get "+key, http.MethodGet, r.objectURL(key, ""), nil, hdr, func(resp *http.Response) error {
+			switch {
+			case resp.StatusCode == http.StatusOK:
+				w, got = reset(), 0
+			case resp.StatusCode == http.StatusPartialContent && got > 0:
+				if err := checkContentRange(resp.Header.Get("Content-Range"), got, size-got, size); err != nil {
+					return err
+				}
+			default:
+				return remoteStatusError(resp)
+			}
+			if resp.ContentLength >= 0 && resp.ContentLength != size-got {
+				return fmt.Errorf("object is %d bytes, recorded %d", got+resp.ContentLength, size)
+			}
+			n, err := io.Copy(w, io.LimitReader(resp.Body, size-got))
+			if got += n; got > 0 && got < size {
+				hdr["Range"] = fmt.Sprintf("bytes=%d-%d", got, size-1)
+			}
+			if err != nil {
+				return remoteRetryable{err}
+			}
+			if got != size {
+				return remoteRetryable{fmt.Errorf("object body ended after %d of %d bytes", got, size)}
+			}
+			if extra, _ := io.Copy(io.Discard, io.LimitReader(resp.Body, 1)); extra != 0 {
+				return fmt.Errorf("object is longer than its recorded %d bytes", size)
+			}
+			return nil
+		})
+		if err == nil {
+			r.stats.Gets.Add(1)
+			r.stats.GetBytes.Add(size)
+			return nil
 		}
-		if resp.ContentLength >= 0 && resp.ContentLength != size {
-			return fmt.Errorf("object is %d bytes, recorded %d", resp.ContentLength, size)
+		if ctx.Err() != nil || !errors.As(err, new(remoteRetryable)) || got-from < remoteStreamProgress {
+			return err
 		}
-		n, err := io.Copy(reset(), io.LimitReader(resp.Body, size+1))
-		if err != nil {
-			return remoteRetryable{err}
-		}
-		if n != size {
-			return remoteRetryable{fmt.Errorf("object body is %d bytes, recorded %d", n, size)}
-		}
-		return nil
-	})
-	if err == nil {
-		r.stats.Gets.Add(1)
-		r.stats.GetBytes.Add(size)
 	}
-	return err
 }
+
+// remoteSlowestLink is the rate, in bytes per second, at which a request body extends its attempt's deadline.
+const remoteSlowestLink = 64 << 10
+
+// remoteStreamProgress is what a round of attempts must bring for stream to go on after it.
+const remoteStreamProgress = 1 << 20
 
 func (r *remoteStore) head(ctx context.Context, key string) (int64, error) {
 	var size int64
+	missing := false // an answer, not a failure: offloads ask before they send
 	err := r.do(ctx, "head "+key, http.MethodHead, r.objectURL(key, ""), nil, nil, func(resp *http.Response) error {
 		if resp.StatusCode == http.StatusNotFound {
-			return errRemoteMissing
+			missing = true
+			return nil
 		}
 		if resp.StatusCode != http.StatusOK || resp.ContentLength < 0 {
 			return fmt.Errorf("status %d, length %d", resp.StatusCode, resp.ContentLength)
@@ -65913,6 +65949,9 @@ func (r *remoteStore) head(ctx context.Context, key string) (int64, error) {
 		return nil
 	})
 	r.stats.Heads.Add(1)
+	if missing {
+		err = fmt.Errorf("remote head %s: %w", key, errRemoteMissing)
+	}
 	return size, err
 }
 
@@ -66063,6 +66102,47 @@ var remoteBackgroundCtx = context.WithValue(context.Background(), remoteBackgrou
 // calls as each remoteProgressBytes slice of its range arrives (scan windows).
 type remoteProgressKey struct{}
 
+// remoteHaveKey carries packFile.have to the uncached reads of a scan window.
+type remoteHaveKey struct{}
+
+// fromCache fills p, the bytes at off of key, from the pages the memory and
+// disk caches hold and returns the runs [lo, hi) of p still to fetch. A cached
+// stretch shorter than gapBytes between two runs is fetched with them: a
+// request costs more than its bytes. The caller proves the bytes as if fetched.
+func (r *remoteStore) fromCache(key string, size int64, p []byte, off int64) (runs [][2]int64) {
+	name := r.diskName(key)
+	if name != "" {
+		if f, _ := r.disk.file(name, false); f == nil {
+			name = ""
+		}
+	}
+	gap, end := r.gapBytes(), off+int64(len(p))
+	for at := off; at < end; {
+		idx := at / remotePageBytes
+		start := idx * remotePageBytes
+		stop := min(start+remotePageBytes, size)
+		next := min(stop, end)
+		r.mu.Lock()
+		var data []byte
+		if pg := r.pages[remotePageKey{key, idx}]; pg != nil && pg.prev != nil {
+			data = pg.data
+		}
+		r.mu.Unlock()
+		if data == nil && name != "" {
+			data, _ = r.disk.get(name, idx, int(stop-start))
+		}
+		if int64(len(data)) == stop-start {
+			copy(p[at-off:next-off], data[at-start:])
+		} else if k := len(runs) - 1; k >= 0 && at-off-runs[k][1] < gap {
+			runs[k][1] = next - off
+		} else {
+			runs = append(runs, [2]int64{at - off, next - off})
+		}
+		at = next
+	}
+	return runs
+}
+
 const remoteProgressBytes = 256 << 10
 
 // seed offers bytes just fetched at off of key to the page caches: every
@@ -66210,6 +66290,17 @@ func (r *remoteStore) readAtCtx(ctx context.Context, key string, size int64, p [
 	}
 	if off < 0 || off+int64(len(p)) > size {
 		return fmt.Errorf("remote: read %d+%d outside %s", off, len(p), key)
+	}
+	if have, _ := ctx.Value(remoteHaveKey{}).(*atomic.Bool); have != nil && !cached {
+		if runs := r.fromCache(key, size, p, off); len(runs) != 1 || runs[0] != [2]int64{0, int64(len(p))} {
+			have.Store(true)
+			for _, g := range runs {
+				if err := r.getInto(ctx, key, size, off+g[0], [][]byte{p[g[0]:g[1]]}, nil); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
 	}
 	if !cached || remoteCacheBytes <= 0 {
 		prog, _ := ctx.Value(remoteProgressKey{}).(func(done, total int64))
@@ -67277,7 +67368,10 @@ type packFile struct {
 	seq  int     // windows read to their end since the last seek (a sequential streak)
 	rate float64 // bytes per second the scan's last finished window arrived at (0: unknown)
 	seed bool    // windows offer their pages to the page cache (deep verify)
-	slow bool    // the reader, not the link, bounds the scan: hold DF55's two windows
+	// have, when set, lets windows take what the page caches hold and becomes
+	// true once they did (recall, whose bytes are proven whole; DF167).
+	have *atomic.Bool
+	slow bool // the reader, not the link, bounds the scan: hold DF55's two windows
 }
 
 // remoteScanWindow is the window of a sequential whole-pack scan (recall,
@@ -67393,6 +67487,9 @@ func (f *packFile) startWindow(off, limit int64) *scanWindow {
 	ctx, cancel := context.WithCancel(remoteBackgroundCtx)
 	if f.seed {
 		ctx = context.WithValue(ctx, remoteSeedKey{}, true)
+	}
+	if f.have != nil {
+		ctx = context.WithValue(ctx, remoteHaveKey{}, f.have)
 	}
 	w := &scanWindow{charge: win, off: off, data: (*buf)[:size], buf: buf, done: make(chan struct{}), near: make(chan struct{}), cancel: cancel}
 	if st, err := remoteStoreFor(f.body.root); err == nil {
@@ -67822,21 +67919,55 @@ func (ri *remoteReadIndex) find(off uint64) (remoteReadEntry, bool) {
 // isBlockedCodec reports a restartable record layout (block header and table first).
 func isBlockedCodec(codec byte) bool { return codec == packCodecBlocked || codec == packCodecNative }
 
-// buildRemoteReadIndex proves that f (size bytes) is the pack id by hashing its
-// body, and derives the pack's read index from those verified bytes; nil when
-// no record is longer than one read block.
-func buildRemoteReadIndex(f io.ReaderAt, size int64, id string, objectOffset int64) ([]byte, error) {
-	entries, bodySHA, err := readPackLayout(f, size)
+// packStreamProof proves a pack by its id from the bytes written to it, all of
+// them, in order: the body by packBodyProof, the footer against the pack's.
+type packStreamProof struct {
+	body *packBodyProof
+	left int64 // body bytes still to come
+	foot [packFooterSize]byte
+	n    int  // footer bytes seen
+	bad  bool // a footer byte differs, or bytes past it
+}
+
+// newPackStreamProof makes the proof of pack id of size bytes, whose index and
+// footer f holds (the pack itself or its stub).
+func newPackStreamProof(f io.ReaderAt, size int64, id string) (*packStreamProof, []packEntry, error) {
+	entries, sum, err := readPackLayout(f, size)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	body := newPackBodyProof(id, entries)
-	if _, err := io.Copy(body, io.NewSectionReader(f, 0, size-packFooterSize)); err != nil {
-		return nil, err
+	if hex.EncodeToString(sum[:]) != id {
+		return nil, nil, fmt.Errorf("pack %s names itself %x", id, sum[:6])
 	}
-	if !body.ok() || hex.EncodeToString(bodySHA[:]) != id {
-		return nil, fmt.Errorf("remote: pack %s does not hash to its id; nothing was published", id)
+	p := &packStreamProof{body: newPackBodyProof(id, entries), left: size - packFooterSize}
+	if _, err := f.ReadAt(p.foot[:], p.left); err != nil && err != io.EOF {
+		return nil, nil, err
 	}
+	return p, entries, nil
+}
+
+func (p *packStreamProof) Write(b []byte) (int, error) {
+	n := int(min(int64(len(b)), p.left))
+	p.body.Write(b[:n])
+	p.left -= int64(n)
+	if rest := b[n:]; len(rest) > 0 {
+		if len(rest) > len(p.foot)-p.n || !bytes.Equal(rest, p.foot[p.n:p.n+len(rest)]) {
+			p.bad = true
+		} else {
+			p.n += len(rest)
+		}
+	}
+	return len(b), nil
+}
+
+func (p *packStreamProof) ok() bool {
+	return !p.bad && p.left == 0 && p.n == len(p.foot) && p.body.ok()
+}
+
+// buildRemoteReadIndex derives the read index of the pack f, whose bytes the
+// caller has proven by its id (packStreamProof), from those bytes; nil when no
+// record is longer than one read block.
+func buildRemoteReadIndex(f io.ReaderAt, id string, entries []packEntry, objectOffset int64) ([]byte, error) {
 	rawLog := remoteRawBlockLog
 	bs := uint32(1) << rawLog
 	align := (-objectOffset) & int64(bs-1) // pack offsets on the object's page grid
@@ -68199,6 +68330,11 @@ type RemoteOffloadReport struct {
 	StubBytes    int64 `json:"stub_allocated_bytes"`
 	PendingPacks int   `json:"pending_packs,omitempty"` // planned, left for a later offload
 	PendingBytes int64 `json:"pending_bytes,omitempty"`
+	// Objects the remote already held whole and that were read back instead of
+	// sent again, and bytes of multipart uploads continued from an earlier run (DF167).
+	ReusedObjects int   `json:"reused_objects,omitempty"`
+	ReusedBytes   int64 `json:"reused_object_bytes,omitempty"`
+	ResumedBytes  int64 `json:"resumed_upload_bytes,omitempty"`
 	// HeldPacks are small packs an online offload keeps local until enough
 	// arrive to fill a bundle or the oldest has waited remoteBundleHold (DF118).
 	HeldPacks int                 `json:"held_small_packs,omitempty"`
@@ -68211,6 +68347,7 @@ type offloadMember struct {
 	info   packInfo
 	mod    time.Time
 	cohort string
+	held   *remoteSidecar // its place in a bundle the remote still holds (heldBundles)
 }
 
 // remoteCohortKeys bounds the owning roots tracked per pack; a pack reached
@@ -68481,9 +68618,16 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 		}
 		opt.BundleSpan = max(opt.BundleSpan, remoteBundleHold)
 	}
+	returning, cands := s.heldBundles(st, cands)
 	groups := planRemoteObjects(cands, opt)
 	if opt.online && remoteBundleHold > 0 {
 		groups = s.holdSmallGroups(groups, opt, maintNow(), &rep)
+	}
+	for _, g := range returning {
+		if opt.online && s.holdReturning(g, opt, maintNow(), &rep) {
+			continue
+		}
+		groups = append(groups, g)
 	}
 	var planned int64
 	for i, g := range groups {
@@ -68519,28 +68663,18 @@ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, er
 	if err := s.prepareTier(tierCold); err != nil {
 		return rep, err
 	}
-	for _, g := range groups {
-		if err := ctx.Err(); err != nil {
-			return rep, err
-		}
-		if opt.online {
-			// Uploading is pointless while a shared opener would block the stub.
-			l := s.tryReaderLease()
-			if l == nil {
-				return rep, errOffloadShared
-			}
-			l.release()
-		}
-		size, verified, stubs, err := s.offloadObject(ctx, rs, g, opt.online, fence)
-		rep.ObjectBytes += size
-		rep.VerifyBytes += verified
-		rep.StubBytes += stubs
-		rep.Remote = remoteStatsDelta(rs.snapshot(), before)
-		if err != nil {
-			return rep, err
+	// Only one offload runs on a store: staged stubs found now are a crashed one's.
+	if stale, _ := filepath.Glob(filepath.Join(tierTmpDir(s.root, tierCold), "stub-*.tmp")); len(stale) > 0 {
+		for _, p := range stale {
+			os.Remove(p)
 		}
 	}
-	return rep, nil
+	managed, _ := readRemoteManaged(s.root)
+	run := &offloadRun{s: s, rs: rs, online: opt.online, keep: managed != nil, parts: make(chan struct{}, remoteUploadParts)}
+	err = run.offload(ctx, groups, fence, &rep)
+	rep.ReusedObjects, rep.ReusedBytes, rep.ResumedBytes = int(run.reused.Load()), run.reusedBytes.Load(), run.resumed.Load()
+	rep.Remote = remoteStatsDelta(rs.snapshot(), before)
+	return rep, err
 }
 
 // errOffloadShared defers an online offload while another process holds the
@@ -68558,100 +68692,420 @@ func remoteStatsDelta(a, b RemoteStatsSnapshot) RemoteStatsSnapshot {
 		Hedges: a.Hedges - b.Hedges, HedgeWins: a.HedgeWins - b.HedgeWins}
 }
 
-// offloadObject uploads one group as one object, verifies it, and publishes
-// each member's sidecar and stub.
-// fence runs after the verified read-back and before the first local change:
-// an error leaves every member pack local (the object is an orphan, collected
-// after its grace).
-func (s *Store) offloadObject(ctx context.Context, rs *remoteStore, g []offloadMember, online bool, fence func() error) (size, verified, stubs int64, err error) {
-	var readers []io.Reader
-	var files []*os.File
-	defer func() {
-		for _, f := range files {
-			f.Close()
+// ---- the staged handoff (DF167) ------------------------------------------------
+//
+// A pack leaves the local tier in steps: its object is sent or found, read back
+// whole and compared with the local bytes, its sidecar and stub are staged and
+// proven, the owner fence is read, and the pack is replaced. remoteOffloadObjects
+// objects are staged at once, so one object's read-back shares the time of
+// another's upload and a round trip delays only its own object. Only the
+// caller's goroutine publishes, and one fence read covers every object that was
+// staged when it was sent.
+//
+// Objects are named by content, so the remote itself records the steps done. An
+// offload asks for the object before it sends it: one that an interrupted run,
+// a recalled pack or a protected backup left there is read back like a fresh
+// upload, never believed, and sent again when it differs. A multipart upload cut
+// short goes on with the parts whose size and MD5 the endpoint lists. A bundle
+// returns whole to its old object when every pack in it is back or still there
+// (heldBundles); otherwise its packs are bundled anew.
+
+// remoteOffloadObjects bounds the objects one offload stages at once (1: one
+// after the other, a control). Their upload buffers are bounded together, to
+// remoteUploadParts parts.
+var remoteOffloadObjects = 4
+
+// offloadRun is one offload's shared state.
+type offloadRun struct {
+	s      *Store
+	rs     *remoteStore
+	online bool
+	keep   bool          // a collector exists that aborts what no later run continues
+	parts  chan struct{} // one per upload buffer in use
+	probed atomic.Bool   // one stub read a record through the overlay
+
+	listed  sync.Once
+	uploads map[string]string // object key -> an open upload's id
+
+	reused, reusedBytes, resumed atomic.Int64
+}
+
+// offloadObject is one group on its way.
+type offloadObject struct {
+	members        []offloadMember
+	files          []*os.File
+	bodies         []*remoteBody
+	sides, stubs   []string // staged files; "" once published
+	size, verified int64
+	err            error
+	panicked       any
+}
+
+// close releases the object's files and, unless a crash is simulated, its staging.
+func (ob *offloadObject) close(discard bool) {
+	for _, f := range ob.files {
+		f.Close()
+	}
+	for _, p := range slices.Concat(ob.sides, ob.stubs) {
+		if discard && p != "" {
+			os.Remove(p)
+		}
+	}
+}
+
+// offload stages the groups and publishes them as they become ready. After an
+// error no further group starts; those under way finish and are published, so
+// their transfers count. A failed fence or a cancelled ctx publishes nothing more.
+func (o *offloadRun) offload(ctx context.Context, groups [][]offloadMember, fence func() error, rep *RemoteOffloadReport) (first error) {
+	ctx, cancel := context.WithCancel(ctx)
+	work := ctx
+	if o.online {
+		work = context.WithValue(ctx, remoteBackgroundKey{}, true) // demand reads keep their slots
+	}
+	limit := min(len(groups), max(1, remoteOffloadObjects))
+	done := make(chan *offloadObject, limit)
+	next, running := 0, 0
+	defer func() { // also when a publication panics (a simulated crash)
+		cancel()
+		for ; running > 0; running-- {
+			ob := <-done
+			ob.close(ob.panicked == nil)
 		}
 	}()
+	refused := false
+	for {
+		for first == nil && running < limit && next < len(groups) {
+			if first = ctx.Err(); first != nil {
+				break
+			}
+			if o.online {
+				// Uploading is pointless while a shared opener would block the stub.
+				l := o.s.tryReaderLease()
+				if l == nil {
+					first = errOffloadShared
+					break
+				}
+				l.release()
+			}
+			g := groups[next]
+			next, running = next+1, running+1
+			go func() { done <- o.stage(work, g) }()
+		}
+		if running == 0 {
+			return first
+		}
+		batch := []*offloadObject{<-done}
+		for more := true; more; {
+			select {
+			case ob := <-done:
+				batch = append(batch, ob)
+			default:
+				more = false
+			}
+		}
+		running -= len(batch)
+		var ready []*offloadObject
+		for _, ob := range batch {
+			rep.ObjectBytes += ob.size
+			rep.VerifyBytes += ob.verified
+			if ob.panicked != nil {
+				ob.close(false)
+				panic(ob.panicked)
+			}
+			if ob.err != nil {
+				first = cmp.Or(first, ob.err)
+				ob.close(true)
+			} else {
+				ready = append(ready, ob)
+			}
+		}
+		if len(ready) > 0 {
+			err := ctx.Err()
+			if err == nil && !refused {
+				err = o.publish(ready, fence, rep)
+			}
+			if err != nil {
+				refused, first = true, cmp.Or(first, err)
+				cancel()
+			}
+			for _, ob := range ready {
+				ob.close(true)
+			}
+		}
+	}
+}
+
+// offloadProof hashes an object's local bytes as they pass and proves each
+// member pack by its id. For packs that return to a bundle it sees only them:
+// the bundle's other bytes are not here.
+type offloadProof struct {
+	h     hash.Hash
+	packs []*packStreamProof
+	ends  []int64 // object offset where each pack ends
+	at    int64
+}
+
+func (p *offloadProof) Write(b []byte) (int, error) {
+	p.h.Write(b)
+	for rest := b; len(rest) > 0; {
+		i := sort.Search(len(p.ends), func(i int) bool { return p.at < p.ends[i] })
+		if i == len(p.ends) { // the trailer
+			p.at += int64(len(rest))
+			break
+		}
+		n := min(int64(len(rest)), p.ends[i]-p.at)
+		p.packs[i].Write(rest[:n])
+		rest, p.at = rest[n:], p.at+n
+	}
+	return len(b), nil
+}
+
+// offloadReadBack receives the object as the remote returns it.
+type offloadReadBack struct {
+	h     hash.Hash
+	at    int64
+	cuts  [][2]int64  // object ranges to look at
+	keep  [][]byte    // per cut: its bytes (each member's first record)
+	parts []hash.Hash // per cut after those: its hash (each returning pack)
+}
+
+func (r *offloadReadBack) Write(b []byte) (int, error) {
+	r.h.Write(b)
+	for i, c := range r.cuts {
+		lo, hi := max(c[0], r.at), min(c[1], r.at+int64(len(b)))
+		if lo >= hi {
+			continue
+		}
+		if seg := b[lo-r.at : hi-r.at]; i < len(r.keep) {
+			r.keep[i] = append(r.keep[i], seg...)
+		} else {
+			r.parts[i-len(r.keep)].Write(seg)
+		}
+	}
+	r.at += int64(len(b))
+	return len(b), nil
+}
+
+// stage brings one group to where only its publication is missing.
+func (o *offloadRun) stage(ctx context.Context, g []offloadMember) *offloadObject {
+	ob := &offloadObject{members: g}
+	func() {
+		defer func() { ob.panicked = recover() }()
+		ob.err = o.stageObject(ctx, ob)
+	}()
+	if ob.err != nil && ob.panicked == nil && g[0].held != nil && ctx.Err() == nil && !errors.As(ob.err, new(remoteRetryable)) {
+		// The old bundle does not serve: these packs go into a new one.
+		log.Printf("zeros3: remote offload: %s is not used again: %v", g[0].held.Key, ob.err)
+		ob.close(true)
+		fresh := slices.Clone(g)
+		for i := range fresh {
+			fresh[i].held = nil
+		}
+		return o.stage(ctx, fresh)
+	}
+	return ob
+}
+
+func (o *offloadRun) stageObject(ctx context.Context, ob *offloadObject) error {
+	g, rs := ob.members, o.rs
+	held := g[0].held
 	members := make([]remoteBundleMember, len(g))
+	entries := make([][]packEntry, len(g))
+	var parts []io.ReaderAt
+	var sizes []int64
 	for i, m := range g {
 		f, err := os.Open(m.info.path)
 		if err != nil {
-			return 0, 0, 0, err
+			return err
 		}
-		files = append(files, f)
-		readers = append(readers, io.NewSectionReader(f, 0, m.info.size))
-		members[i] = remoteBundleMember{ID: m.info.id, Offset: size, Size: m.info.size}
-		size += m.info.size
+		ob.files = append(ob.files, f)
+		members[i] = remoteBundleMember{ID: m.info.id, Offset: ob.size, Size: m.info.size}
+		if held != nil {
+			members[i].Offset = m.held.Offset
+		}
+		parts, sizes = append(parts, f), append(sizes, m.info.size)
+		ob.size += m.info.size
 	}
-	if len(g) > 1 {
-		trailer, err := json.Marshal(remoteBundleTrailer{Members: members})
+	if len(g) > 1 && held == nil {
+		trailer, err := marshalBundleTrailer(members)
 		if err != nil {
-			return 0, 0, 0, err
+			return err
 		}
-		trailer = binary.LittleEndian.AppendUint64(trailer, uint64(len(trailer)))
-		trailer = append(trailer, remoteBundleMagic...)
-		readers = append(readers, bytes.NewReader(trailer))
-		size += int64(len(trailer))
+		parts, sizes = append(parts, bytes.NewReader(trailer)), append(sizes, int64(len(trailer)))
+		ob.size += int64(len(trailer))
 	}
-	// The object's SHA-256 names a bundle; a single pack keeps its id.
-	h := sha256.New()
-	if _, err := io.Copy(h, io.MultiReader(readers...)); err != nil {
-		return size, 0, 0, err
+	local := ob.size
+	newProof := func() (*offloadProof, error) {
+		p := &offloadProof{h: sha256.New()}
+		end := int64(0)
+		for i, m := range g {
+			sp, es, err := newPackStreamProof(ob.files[i], m.info.size, m.info.id)
+			if err != nil {
+				return nil, err
+			}
+			end += m.info.size
+			p.packs, p.ends, entries[i] = append(p.packs, sp), append(p.ends, end), es
+		}
+		return p, nil
 	}
-	sum := hex.EncodeToString(h.Sum(nil))
-	key := "packs/" + g[0].info.id + packFileSuffix
-	if len(g) > 1 {
+	whole := func() io.Reader {
+		rs := make([]io.Reader, len(parts))
+		for i := range parts {
+			rs[i] = io.NewSectionReader(parts[i], 0, sizes[i])
+		}
+		return io.MultiReader(rs...)
+	}
+	proof, err := newProof()
+	if err != nil {
+		return err
+	}
+	var sum string
+	prove := func() error { // the local bytes: their digest, and that they are the packs named
+		if sum != "" {
+			return nil
+		}
+		if proof.at != local {
+			if proof.at != 0 { // an upload that began again passed only part of them
+				if proof, err = newProof(); err != nil {
+					return err
+				}
+			}
+			if _, err := io.Copy(proof, whole()); err != nil {
+				return err
+			}
+		}
+		for i, p := range proof.packs {
+			if !p.ok() {
+				return fmt.Errorf("remote: pack %s does not hash to its id; nothing was published", g[i].info.id)
+			}
+		}
+		sum = hex.EncodeToString(proof.h.Sum(nil))
+		return nil
+	}
+	key := "packs/" + g[0].info.id + packFileSuffix // a single pack keeps its id; a bundle is named by its SHA-256
+	if held != nil {
+		key, ob.size = held.Key, held.ObjectSize
+	} else if len(g) > 1 {
+		if err := prove(); err != nil {
+			return err
+		}
 		key = "bundles/" + sum + remoteBundleSuffix
 	}
-	for _, r := range readers {
-		r.(io.Seeker).Seek(0, io.SeekStart)
-	}
-	fireTestHook(hookRemoteBeforeUpload)
-	if err := rs.upload(ctx, key, io.MultiReader(readers...), size); err != nil {
-		return size, 0, 0, err
-	}
-	fireTestHook(hookRemoteAfterUpload)
+
 	// Verification reads the stored object back; neither the ETag nor the
 	// endpoint's own checksum stands in for it.
-	if got, err := rs.head(ctx, key); err != nil || got != size {
-		return size, 0, 0, fmt.Errorf("remote: %s is %d bytes after upload, want %d (%v)", key, got, size, err)
+	var back *offloadReadBack
+	readBack := func() error {
+		if err := prove(); err != nil {
+			return err
+		}
+		err := rs.stream(ctx, key, ob.size, func() io.Writer {
+			back = &offloadReadBack{h: sha256.New(), keep: make([][]byte, len(g))}
+			for i, m := range members {
+				var cut [2]int64
+				if len(entries[i]) > 0 {
+					e := entries[i][0]
+					cut = [2]int64{m.Offset + int64(e.off) - e.recHdr(), m.Offset + int64(e.off) + int64(e.stored)}
+				}
+				back.cuts = append(back.cuts, cut)
+			}
+			for _, m := range members {
+				if held != nil {
+					back.cuts, back.parts = append(back.cuts, [2]int64{m.Offset, m.Offset + m.Size}), append(back.parts, sha256.New())
+				}
+			}
+			return back
+		})
+		if err != nil {
+			return err
+		}
+		ob.verified += ob.size
+		want := sum
+		if held != nil {
+			want = held.ObjectSHA256
+			for i := range g {
+				h := sha256.New()
+				if _, err := io.Copy(h, io.NewSectionReader(ob.files[i], 0, g[i].info.size)); err != nil {
+					return err
+				}
+				if !bytes.Equal(h.Sum(nil), back.parts[i].Sum(nil)) {
+					return fmt.Errorf("remote: %s does not hold pack %s where its sidecar says", key, g[i].info.id)
+				}
+			}
+		}
+		if hex.EncodeToString(back.h.Sum(nil)) != want {
+			return fmt.Errorf("remote: %s read back with a different SHA-256; nothing was published", key)
+		}
+		return nil
 	}
-	var vh hash.Hash
-	if err := rs.stream(ctx, key, size, func() io.Writer { vh = sha256.New(); return vh }); err != nil {
-		return size, size, 0, err
+	n, err := rs.head(ctx, key)
+	if err != nil && (ctx.Err() != nil || errors.As(err, new(remoteRetryable))) {
+		return err
 	}
-	if hex.EncodeToString(vh.Sum(nil)) != sum {
-		return size, size, 0, fmt.Errorf("remote: %s read back with a different SHA-256; nothing was published", key)
+	there := err == nil && n == ob.size
+	if there {
+		if err := readBack(); err == nil {
+			o.reused.Add(1)
+			o.reusedBytes.Add(ob.size)
+		} else if sum == "" || held != nil || ctx.Err() != nil || errors.As(err, new(remoteRetryable)) {
+			return err
+		} else {
+			log.Printf("zeros3: remote offload: sending %s again: %v", key, err)
+			there = false
+		}
+	} else if held != nil {
+		return cmp.Or(err, fmt.Errorf("remote: %s is %d bytes, recorded %d", key, n, ob.size))
+	}
+	if !there {
+		fireTestHook(hookRemoteBeforeUpload)
+		if err := o.upload(ctx, key, func() io.Reader {
+			if proof.at == 0 {
+				return io.TeeReader(whole(), proof) // one local read proves and sends
+			}
+			return whole()
+		}, ob.size); err != nil {
+			return err
+		}
+		fireTestHook(hookRemoteAfterUpload)
+		if err := readBack(); err != nil {
+			return err
+		}
 	}
 	fireTestHook(hookRemoteVerified)
-	if err := fence(); err != nil {
-		return size, size, 0, err
+	return o.stageStubs(ob, key, sum, members, entries, back)
+}
+
+// marshalBundleTrailer is the trailer of a bundle of members.
+func marshalBundleTrailer(members []remoteBundleMember) ([]byte, error) {
+	trailer, err := json.Marshal(remoteBundleTrailer{Members: members})
+	if err != nil {
+		return nil, err
 	}
-	if online {
-		lease := s.tryReaderLease()
-		if lease == nil {
-			return size, size, 0, errOffloadShared // the object is collected after its grace
-		}
-		defer lease.release()
-	}
-	if err := s.ensureFeature(remotePackFeature); err != nil {
-		return size, size, 0, err
-	}
-	dir := tierPackDir(s.root, tierCold)
-	for i, m := range g {
-		id, err := readPackIndexIdentity(files[i], m.info.size)
+	trailer = binary.LittleEndian.AppendUint64(trailer, uint64(len(trailer)))
+	return append(trailer, remoteBundleMagic...), nil
+}
+
+// stageStubs stages each member's sidecar and stub, durable and proven.
+func (o *offloadRun) stageStubs(ob *offloadObject, key, sum string, members []remoteBundleMember, entries [][]packEntry, back *offloadReadBack) error {
+	tmp := tierTmpDir(o.s.root, tierCold)
+	for i, m := range ob.members {
+		id, err := readPackIndexIdentity(ob.files[i], m.info.size)
 		if err != nil {
-			return size, size, stubs, err
+			return err
 		}
-		// The read index comes from the local bytes, which must hash to the pack's id.
-		ri, err := buildRemoteReadIndex(files[i], m.info.size, m.info.id, members[i].Offset)
+		// The read index comes from the local bytes, proven to hash to the pack's id.
+		ri, err := buildRemoteReadIndex(ob.files[i], m.info.id, entries[i], members[i].Offset)
 		if err != nil {
-			return size, size, stubs, err
+			return err
 		}
 		if !remoteReadIndexBuild {
 			ri = nil
 		}
 		side := remoteSidecar{Version: remoteSidecarVersion, ID: m.info.id, Key: key, Offset: members[i].Offset, Size: m.info.size,
-			IndexOffset: int64(id.offset), ObjectSize: size, ObjectSHA256: sum}
+			IndexOffset: int64(id.offset), ObjectSize: ob.size, ObjectSHA256: sum}
+		if m.held != nil {
+			side.ObjectSHA256 = m.held.ObjectSHA256
+		}
 		if len(ri) > 0 && int64(len(ri)) <= side.IndexOffset-packHeaderSize {
 			risum := sha256.Sum256(ri)
 			side.ReadIndexBytes, side.ReadIndexSHA256 = int64(len(ri)), hex.EncodeToString(risum[:])
@@ -68660,39 +69114,174 @@ func (s *Store) offloadObject(ctx context.Context, rs *remoteStore, g []offloadM
 		}
 		data, err := json.Marshal(side)
 		if err != nil {
-			return size, size, stubs, err
+			return err
 		}
-		if err := writeFileDurable(tierTmpDir(s.root, tierCold), remoteSidecarPath(m.info.path), data); err != nil {
-			return size, size, stubs, err
-		}
-		fireTestHook(hookRemoteAfterSidecar)
-		stub, err := writeRemoteStub(tierTmpDir(s.root, tierCold), files[i], side, ri)
+		staged, err := stageDurable(tmp, "stub-*.tmp", data)
 		if err != nil {
-			return size, size, stubs, err
+			return err
 		}
-		body := &remoteBody{root: s.root, side: side}
-		if err := checkRemoteStub(stub, body, id); err != nil {
-			os.Remove(stub)
-			return size, size, stubs, err
-		}
-		// The body is registered first: whichever file an open finds, the pack
-		// or its stub, reads as the pack (registerRemoteDir keeps it).
-		remotePublishing.Store(m.info.path, true)
-		registerRemoteBody(m.info.path, body)
-		err = s.fds.unlinked(func() error { return os.Rename(stub, m.info.path) }, m.info.path)
-		remotePublishing.Delete(m.info.path)
+		ob.sides = append(ob.sides, staged)
+		stub, err := writeRemoteStub(tmp, ob.files[i], side, ri)
 		if err != nil {
-			unregisterRemoteBody(m.info.path)
-			os.Remove(stub)
-			return size, size, stubs, err
+			return err
 		}
-		fireTestHook(hookRemoteAfterStub)
-		if err := syncDir(dir); err != nil {
-			return size, size, stubs, err
+		ob.stubs = append(ob.stubs, stub)
+		body := &remoteBody{root: o.s.root, side: side}
+		// The read-back delivered every byte the overlay will ask for; one stub
+		// a run also asks through it, which proves that ranges are served.
+		first := back.keep[i]
+		if len(entries[i]) > 0 && o.probed.CompareAndSwap(false, true) {
+			first = nil
 		}
-		stubs += allocatedBytes(m.info.path)
+		if err := checkRemoteStub(stub, body, id, first); err != nil {
+			return err
+		}
+		ob.bodies = append(ob.bodies, body)
 	}
-	return size, size, stubs, nil
+	return nil
+}
+
+// stageDurable writes data to a new synced file in dir.
+func stageDurable(dir, pattern string, data []byte) (string, error) {
+	f, err := os.CreateTemp(dir, pattern)
+	if err != nil {
+		return "", err
+	}
+	_, err = f.Write(data)
+	if err == nil {
+		err = f.Sync()
+	}
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		os.Remove(f.Name())
+		return "", err
+	}
+	return f.Name(), nil
+}
+
+// publish replaces the packs of the staged objects by their stubs. fence runs
+// after the verified read-backs and before the first local change: an error
+// leaves every member pack local (the objects are found again by the next
+// offload, or collected after their grace).
+func (o *offloadRun) publish(ready []*offloadObject, fence func() error, rep *RemoteOffloadReport) error {
+	s := o.s
+	if err := fence(); err != nil {
+		return err
+	}
+	if o.online {
+		lease := s.tryReaderLease()
+		if lease == nil {
+			return errOffloadShared
+		}
+		defer lease.release()
+	}
+	if err := s.ensureFeature(remotePackFeature); err != nil {
+		return err
+	}
+	dir := tierPackDir(s.root, tierCold)
+	for _, ob := range ready {
+		for i, m := range ob.members {
+			if err := os.Rename(ob.sides[i], remoteSidecarPath(m.info.path)); err != nil {
+				return err
+			}
+			ob.sides[i] = ""
+			fireTestHook(hookRemoteAfterSidecar)
+			// The body is registered first: whichever file an open finds, the pack
+			// or its stub, reads as the pack (registerRemoteDir keeps it).
+			remotePublishing.Store(m.info.path, true)
+			registerRemoteBody(m.info.path, ob.bodies[i])
+			err := s.fds.unlinked(func() error { return os.Rename(ob.stubs[i], m.info.path) }, m.info.path)
+			remotePublishing.Delete(m.info.path)
+			if err != nil {
+				unregisterRemoteBody(m.info.path)
+				return err
+			}
+			ob.stubs[i] = ""
+			fireTestHook(hookRemoteAfterStub)
+			if err := syncDir(dir); err != nil {
+				return err
+			}
+			rep.StubBytes += allocatedBytes(m.info.path)
+		}
+	}
+	return nil
+}
+
+// heldBundles takes from cands the packs that came back from a bundle the
+// remote may still hold, when each pack of that bundle is among them or still
+// offloaded in it: they return to their places, and the object is neither sent
+// again nor stored twice beside a protected backup's. A bundle with a pack that
+// is gone is left to be collected. Groups are ordered by key, packs by place.
+func (s *Store) heldBundles(st *packState, cands []offloadMember) (groups [][]offloadMember, rest []offloadMember) {
+	back := map[string][]offloadMember{}
+	for _, c := range cands {
+		side, err := readRemoteSidecar(strings.TrimSuffix(c.info.path, packFileSuffix) + remoteRetiredSuffix)
+		if err != nil || side.ID != c.info.id || side.Size != c.info.size || !strings.HasPrefix(side.Key, "bundles/") {
+			rest = append(rest, c)
+			continue
+		}
+		c.held = &side
+		back[side.Key] = append(back[side.Key], c)
+	}
+	if len(back) == 0 {
+		return nil, cands
+	}
+	places := map[string][]remoteBundleMember{}
+	for _, p := range st.packs {
+		if b := remoteBodyAt(p.path); b != nil && back[b.side.Key] != nil {
+			places[b.side.Key] = append(places[b.side.Key], remoteBundleMember{ID: b.side.ID, Offset: b.side.Offset, Size: b.side.Size})
+		}
+	}
+	for _, key := range slices.Sorted(maps.Keys(back)) {
+		g, all := back[key], places[key]
+		for _, c := range g {
+			all = append(all, remoteBundleMember{ID: c.held.ID, Offset: c.held.Offset, Size: c.held.Size})
+		}
+		byPlace := func(a, b remoteBundleMember) int { return cmp.Compare(a.Offset, b.Offset) }
+		slices.SortFunc(all, byPlace)
+		at := int64(0)
+		for _, m := range all {
+			if m.Offset != at {
+				at = -1
+				break
+			}
+			at += m.Size
+		}
+		if trailer, err := marshalBundleTrailer(all); at < 0 || err != nil || at+int64(len(trailer)) != g[0].held.ObjectSize {
+			for _, c := range g {
+				c.held = nil
+				rest = append(rest, c)
+			}
+			continue
+		}
+		slices.SortFunc(g, func(a, b offloadMember) int { return cmp.Compare(a.held.Offset, b.held.Offset) })
+		groups = append(groups, g)
+	}
+	return groups, rest
+}
+
+// holdReturning is holdSmallGroups for a group that returns to its bundle: an
+// online offload leaves recalled small packs local as long as it would new ones.
+func (s *Store) holdReturning(g []offloadMember, opt RemoteOffloadOptions, now time.Time, rep *RemoteOffloadReport) bool {
+	var bytes int64
+	oldest := now
+	for _, m := range g {
+		bytes += m.info.size
+		if m.mod.Before(oldest) {
+			oldest = m.mod
+		}
+	}
+	if rep.HeldBytes+bytes >= opt.BundleTarget || now.Sub(oldest) >= remoteBundleHold || s.space.spare(tierPackDir(s.root, tierCold), 2*(rep.HeldBytes+bytes), 1) != nil {
+		return false
+	}
+	rep.HeldPacks += len(g)
+	rep.HeldBytes += bytes
+	if due := oldest.Add(remoteBundleHold); rep.heldDue.IsZero() || due.Before(rep.heldDue) {
+		rep.heldDue = due
+	}
+	return true
 }
 
 // writeRemoteStub stages the sparse stub of the pack open as src: the stub
@@ -68741,7 +69330,9 @@ func writeRemoteStub(tmpDir string, src *os.File, side remoteSidecar, ri []byte)
 
 // checkRemoteStub proves a staged stub reads, through the overlay, as the
 // pack it replaces: the same identity, and its first record from the object.
-func checkRemoteStub(path string, body *remoteBody, want packIndexIdentity) error {
+// first holds that record's bytes as the object's read-back delivered them at
+// the place the sidecar gives; nil fetches them through the overlay.
+func checkRemoteStub(path string, body *remoteBody, want packIndexIdentity, first []byte) error {
 	f, err := os.Open(path)
 	if err != nil {
 		return err
@@ -68770,9 +69361,14 @@ func checkRemoteStub(path string, body *remoteBody, want packIndexIdentity) erro
 	}
 	if len(entries) > 0 {
 		e := entries[0]
-		buf := make([]byte, e.recHdr()+int64(e.stored))
-		if _, err := pf.ReadAt(buf, int64(e.off)-e.recHdr()); err != nil {
-			return err
+		buf := first
+		if buf == nil {
+			buf = make([]byte, e.recHdr()+int64(e.stored))
+			if _, err := pf.ReadAt(buf, int64(e.off)-e.recHdr()); err != nil {
+				return err
+			}
+		} else if int64(len(buf)) != e.recHdr()+int64(e.stored) {
+			return fmt.Errorf("remote: stub of %s names another first record", body.side.ID)
 		}
 		if _, err := decodePackPayload(e.codec, buf[e.recHdr():], e.logical, e.sha, nil); err != nil && e.codec != packCodecDict && e.codec != packCodecPreset {
 			return fmt.Errorf("remote: first record of %s does not verify through the object: %w", body.side.ID, err)
@@ -68802,17 +69398,43 @@ func allocatedBytes(path string) int64 {
 	return 0
 }
 
-// upload stores r (size bytes) under key: one PUT up to remotePartBytes, a
-// multipart upload above, with remoteUploadParts parts in flight. A failed
-// multipart upload is aborted; one abandoned by a crash is aborted by collect.
-func (rs *remoteStore) upload(ctx context.Context, key string, r io.Reader, size int64) error {
+// upload stores what src reads (size bytes) under key: one PUT up to
+// remotePartBytes, a multipart upload above, with remoteUploadParts buffers in
+// use over the whole run. A multipart upload an earlier run left open is
+// continued. src may be called again; each reader starts at the first byte.
+func (o *offloadRun) upload(ctx context.Context, key string, src func() io.Reader, size int64) error {
+	rs := o.rs
 	if size <= remotePartBytes {
+		select {
+		case o.parts <- struct{}{}:
+			defer func() { <-o.parts }()
+		case <-ctx.Done():
+			return ctx.Err()
+		}
 		data := make([]byte, size)
-		if _, err := io.ReadFull(r, data); err != nil {
+		if _, err := io.ReadFull(src(), data); err != nil {
 			return err
 		}
 		_, err := rs.put(ctx, key, "", data)
 		return err
+	}
+	o.listed.Do(func() {
+		o.uploads = map[string]string{}
+		ups, _ := rs.openUploads(ctx) // unknown: every upload starts at its first part
+		slices.SortFunc(ups, func(a, b remoteUpload) int { return a.started.Compare(b.started) })
+		for _, up := range ups {
+			o.uploads[up.key] = up.id
+		}
+	})
+	if id := o.uploads[key]; id != "" {
+		have, err := rs.listParts(ctx, key, id)
+		if err == nil {
+			err = o.uploadParts(ctx, key, id, have, src(), size)
+		}
+		if err == nil || ctx.Err() != nil || errors.As(err, new(remoteRetryable)) {
+			return err
+		}
+		// Completed, aborted or refused meanwhile: start over.
 	}
 	var created struct {
 		UploadID string `xml:"UploadId"`
@@ -68823,20 +69445,65 @@ func (rs *remoteStore) upload(ctx context.Context, key string, r io.Reader, size
 	if created.UploadID == "" {
 		return errors.New("remote: multipart upload returned no id")
 	}
-	id := url.QueryEscape(created.UploadID)
-	type part struct {
-		Number int    `xml:"PartNumber"`
-		ETag   string `xml:"ETag"`
+	return o.uploadParts(ctx, key, created.UploadID, nil, src(), size)
+}
+
+type remotePart struct {
+	Number int    `xml:"PartNumber"`
+	ETag   string `xml:"ETag"`
+	Size   int64  `xml:"Size,omitempty"`
+}
+
+// listParts returns the parts an open multipart upload holds, by number.
+func (rs *remoteStore) listParts(ctx context.Context, key, id string) (map[int]remotePart, error) {
+	have := map[int]remotePart{}
+	for marker := 0; ; {
+		var page struct {
+			Parts     []remotePart `xml:"Part"`
+			Truncated bool         `xml:"IsTruncated"`
+			Next      int          `xml:"NextPartNumberMarker"`
+		}
+		q := fmt.Sprintf("part-number-marker=%d&uploadId=%s", marker, url.QueryEscape(id))
+		err := rs.do(ctx, "list parts "+key, http.MethodGet, rs.objectURL(key, q), nil, nil, func(resp *http.Response) error {
+			data, err := readPeerBody(resp, 16<<20)
+			if err != nil {
+				return remoteRetryable{err}
+			}
+			if resp.StatusCode != http.StatusOK {
+				return fmt.Errorf("status %d", resp.StatusCode)
+			}
+			return xml.Unmarshal(data, &page)
+		})
+		rs.stats.Lists.Add(1)
+		if err != nil {
+			return nil, err
+		}
+		for _, p := range page.Parts {
+			have[p.Number] = p
+		}
+		if !page.Truncated || page.Next <= marker {
+			return have, nil
+		}
+		marker = page.Next
 	}
+}
+
+// uploadParts sends the parts of r that have does not hold (the same size and
+// MD5; the object is read back whole in any case) and completes the upload. A
+// failed upload is aborted, unless the link or the caller ended it and a
+// collector exists: then the next offload of this object goes on with it, or
+// collect aborts it after its grace.
+func (o *offloadRun) uploadParts(ctx context.Context, key, id string, have map[int]remotePart, r io.Reader, size int64) error {
+	rs, qid := o.rs, url.QueryEscape(id)
 	nparts := int((size + remotePartBytes - 1) / remotePartBytes)
-	parts := make([]part, nparts)
+	parts := make([]remotePart, nparts)
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	var (
-		wg    sync.WaitGroup
-		mu    sync.Mutex
-		first error
-		slots = make(chan struct{}, remoteUploadParts)
+		wg     sync.WaitGroup
+		mu     sync.Mutex
+		first  error
+		stored atomic.Int64
 	)
 	fail := func(err error) {
 		mu.Lock()
@@ -68847,47 +69514,62 @@ func (rs *remoteStore) upload(ctx context.Context, key string, r io.Reader, size
 		mu.Unlock()
 	}
 	for i := range nparts {
-		slots <- struct{}{}
+		select {
+		case o.parts <- struct{}{}:
+		case <-ctx.Done():
+		}
 		if ctx.Err() != nil {
-			<-slots
+			fail(ctx.Err())
 			break
 		}
 		buf := make([]byte, min(remotePartBytes, size-int64(i)*remotePartBytes))
 		if _, err := io.ReadFull(r, buf); err != nil {
-			<-slots
+			<-o.parts
 			fail(err)
 			break
 		}
 		wg.Add(1)
 		go func() {
-			defer func() { <-slots; wg.Done() }()
-			etag, err := rs.put(ctx, key, fmt.Sprintf("partNumber=%d&uploadId=%s", i+1, id), buf)
+			defer func() { <-o.parts; wg.Done() }()
+			if p, ok := have[i+1]; ok && p.Size == int64(len(buf)) {
+				if sum := md5.Sum(buf); strings.Trim(p.ETag, `"`) == hex.EncodeToString(sum[:]) {
+					parts[i] = remotePart{Number: i + 1, ETag: p.ETag}
+					stored.Add(1)
+					o.resumed.Add(int64(len(buf)))
+					return
+				}
+			}
+			etag, err := rs.put(ctx, key, fmt.Sprintf("partNumber=%d&uploadId=%s", i+1, qid), buf)
 			if err != nil {
 				fail(err)
 				return
 			}
-			parts[i] = part{Number: i + 1, ETag: etag}
+			parts[i] = remotePart{Number: i + 1, ETag: etag}
+			stored.Add(1)
 		}()
 	}
 	wg.Wait()
 	if first == nil {
 		fireTestHook(hookRemoteBeforeComplete)
 		body, err := xml.Marshal(struct {
-			XMLName xml.Name `xml:"CompleteMultipartUpload"`
-			Parts   []part   `xml:"Part"`
+			XMLName xml.Name     `xml:"CompleteMultipartUpload"`
+			Parts   []remotePart `xml:"Part"`
 		}{Parts: parts})
 		if err == nil {
 			var done struct {
 				Key string `xml:"Key"`
 			}
-			err = rs.post(context.Background(), key, "uploadId="+id, body, &done)
+			err = rs.post(context.WithoutCancel(ctx), key, "uploadId="+qid, body, &done)
 		}
 		if err == nil {
 			return nil
 		}
 		first = err
 	}
-	if err := rs.del(context.Background(), key, "uploadId="+id); err != nil {
+	if o.keep && stored.Load() > 0 && (errors.Is(first, context.Canceled) || errors.As(first, new(remoteRetryable))) {
+		return first
+	}
+	if err := rs.del(context.Background(), key, "uploadId="+qid); err != nil {
 		log.Printf("zeros3: aborting multipart upload of %s: %v", key, err)
 	}
 	return first
@@ -68938,7 +69620,11 @@ func (s *Store) remoteRecall(ids []string, apply bool) (RemoteRecallReport, erro
 				return
 			}
 			p := todo[next]
-			err := s.space.spare(filepath.Dir(p.path), pending+p.size, 1)
+			need := p.size
+			if fi, err := os.Stat(s.recallStaging(p)); err == nil {
+				need -= min(need, fi.Size()) // an interrupted recall's bytes are there already
+			}
+			err := s.space.spare(filepath.Dir(p.path), pending+need, 1)
 			if err != nil && pending > 0 {
 				// Room for this pack only once the ones in flight land: leave
 				// it to a worker that finishes one (this one stops), so the
@@ -68952,11 +69638,11 @@ func (s *Store) remoteRecall(ids []string, apply bool) (RemoteRecallReport, erro
 				mu.Unlock()
 				return
 			}
-			pending += p.size
+			pending += need
 			mu.Unlock()
 			err = s.recallPack(p)
 			mu.Lock()
-			pending -= p.size
+			pending -= need
 			if err != nil && first == nil {
 				first = err
 			}
@@ -68979,40 +69665,100 @@ func (s *Store) remoteRecall(ids []string, apply bool) (RemoteRecallReport, erro
 // the serial pre-DF80 recall, a control).
 var remoteRecallPacks = 4
 
-// recallPack recalls one offloaded pack (remoteRecall).
+// recallStaging is the file a recall of p builds the pack in.
+func (s *Store) recallStaging(p packInfo) string {
+	return filepath.Join(tierTmpDir(s.root, p.tier), "recall-"+p.id+".tmp")
+}
+
+var errRecallProof = errors.New("the bytes do not hash to the pack's id")
+
+// recallPack recalls one offloaded pack (remoteRecall). The pack's id proves
+// the bytes while they are written, so none is read again or decoded: they are
+// the bytes that were sealed. The stage of a recall whose link broke stays, up
+// to the sweep of old staging; the next recall hashes it and goes on behind it.
+// Pages the caches hold are taken too. If the proof fails after either, a torn
+// stage or a bad page may be why: one more attempt starts empty and fetches all.
 func (s *Store) recallPack(p packInfo) error {
-	in, err := openPackScan(p.path)
-	if err != nil {
-		return err
-	}
-	out, err := os.CreateTemp(tierTmpDir(s.root, p.tier), "recall-*.tmp")
-	if err == nil {
-		_, err = io.Copy(out, in)
-		if err == nil {
-			err = out.Sync()
-		}
-		if cerr := out.Close(); err == nil {
-			err = cerr
-		}
-	}
-	in.Close()
-	if err == nil {
-		var info packInfo
-		if info, _, err = verifyPackFile(out.Name()); err == nil && info.id != p.id {
-			err = fmt.Errorf("recalled pack names %s", info.id)
-		}
+	stage := s.recallStaging(p)
+	reused, err := s.recallInto(p, stage, true)
+	if reused && errors.Is(err, errRecallProof) {
+		_, err = s.recallInto(p, stage, false)
 	}
 	if err != nil {
-		if out != nil {
-			os.Remove(out.Name())
-		}
 		return fmt.Errorf("remote: recalling %s: %w", p.id, err)
 	}
-	if err := s.fds.unlinked(func() error { return os.Rename(out.Name(), p.path) }, p.path); err != nil {
-		os.Remove(out.Name())
+	fireTestHook(hookRemoteRecalled)
+	if err := s.fds.unlinked(func() error { return os.Rename(stage, p.path) }, p.path); err != nil {
+		os.Remove(stage)
 		return err
 	}
 	return syncDir(filepath.Dir(p.path))
+}
+
+// recallInto leaves the whole pack p, proven and durable, in stage. have goes on
+// with what stage and the page caches hold, and reused tells that it did;
+// otherwise every byte is fetched.
+func (s *Store) recallInto(p packInfo, stage string, have bool) (reused bool, err error) {
+	in, err := openPackScan(p.path)
+	if err != nil {
+		return false, err
+	}
+	defer in.Close()
+	proof, _, err := newPackStreamProof(in, p.size, p.id) // from the local index
+	if err != nil {
+		return false, err
+	}
+	out, err := os.OpenFile(stage, os.O_RDWR|os.O_CREATE, 0o600)
+	if err != nil {
+		return false, err
+	}
+	fetching := false
+	defer func() {
+		if cerr := out.Close(); err == nil {
+			err = cerr
+		}
+		if err != nil && !fetching {
+			os.Remove(stage)
+		}
+	}()
+	var at int64
+	if fi, err := out.Stat(); err != nil {
+		return false, err
+	} else if have && fi.Size() <= p.size {
+		if at, err = io.Copy(proof, io.NewSectionReader(out, 0, fi.Size())); err != nil {
+			return false, err
+		}
+	} else if err := out.Truncate(0); err != nil {
+		return false, err
+	}
+	at0, cached := at, new(atomic.Bool)
+	if have {
+		in.have = cached
+	} else {
+		in.invalidate(0, p.size)
+	}
+	if _, err := in.Seek(at, io.SeekStart); err != nil {
+		return false, err
+	}
+	buf := make([]byte, 32<<10)
+	for at < p.size {
+		n, rerr := in.Read(buf[:min(int64(len(buf)), p.size-at)])
+		if n > 0 {
+			proof.Write(buf[:n])
+			if _, err := out.WriteAt(buf[:n], at); err != nil {
+				return false, err
+			}
+			at += int64(n)
+		}
+		if rerr != nil && at < p.size {
+			fetching = at > 0 // what arrived is worth keeping
+			return false, rerr
+		}
+	}
+	if !proof.ok() {
+		return at0 > 0 || cached.Load(), errRecallProof
+	}
+	return false, out.Sync()
 }
 
 // RemoteCollectReport describes one collection.
@@ -69227,9 +69973,15 @@ func (s *Store) remoteCollect(grace time.Duration, apply bool) (RemoteCollectRep
 	return rep, err
 }
 
-// abortStaleUploads aborts multipart uploads under the prefix older than
-// grace. An endpoint without ListMultipartUploads is left alone.
-func (rs *remoteStore) abortStaleUploads(grace time.Duration, apply bool) (int, error) {
+// remoteUpload is one multipart upload left open under the store's prefix.
+type remoteUpload struct {
+	key, id string
+	started time.Time
+}
+
+// openUploads lists the store's open multipart uploads (the first page). An
+// endpoint without ListMultipartUploads has none to tell.
+func (rs *remoteStore) openUploads(ctx context.Context) ([]remoteUpload, error) {
 	var out struct {
 		Uploads []struct {
 			Key       string `xml:"Key"`
@@ -69239,31 +69991,41 @@ func (rs *remoteStore) abortStaleUploads(grace time.Duration, apply bool) (int, 
 	}
 	q := url.Values{"uploads": {""}, "prefix": {rs.fullKey("")}}
 	u := strings.TrimRight(rs.cfg.Endpoint, "/") + "/" + rs.cfg.Bucket + "?" + q.Encode()
-	supported := true
-	err := rs.do(context.Background(), "list uploads", http.MethodGet, u, nil, nil, func(resp *http.Response) error {
+	err := rs.do(ctx, "list uploads", http.MethodGet, u, nil, nil, func(resp *http.Response) error {
 		data, err := readPeerBody(resp, 16<<20)
 		if err != nil {
 			return remoteRetryable{err}
 		}
 		if resp.StatusCode != http.StatusOK {
-			supported = false
 			return nil
 		}
 		return xml.Unmarshal(data, &out)
 	})
-	if err != nil || !supported {
+	var ups []remoteUpload
+	for _, up := range out.Uploads {
+		t, terr := time.Parse(time.RFC3339, up.Initiated)
+		if key, mine := strings.CutPrefix(up.Key, rs.keyRoot()); terr == nil && mine && remoteObjectKeyOK(key) {
+			ups = append(ups, remoteUpload{key: key, id: up.UploadID, started: t})
+		}
+	}
+	return ups, err
+}
+
+// abortStaleUploads aborts multipart uploads under the prefix older than
+// grace. An endpoint without ListMultipartUploads is left alone.
+func (rs *remoteStore) abortStaleUploads(grace time.Duration, apply bool) (int, error) {
+	ups, err := rs.openUploads(context.Background())
+	if err != nil {
 		return 0, err
 	}
 	n := 0
-	for _, up := range out.Uploads {
-		t, err := time.Parse(time.RFC3339, up.Initiated)
-		key, mine := strings.CutPrefix(up.Key, rs.keyRoot())
-		if err != nil || !mine || time.Since(t) < grace || !remoteObjectKeyOK(key) {
+	for _, up := range ups {
+		if time.Since(up.started) < grace {
 			continue
 		}
 		n++
 		if apply {
-			if err := rs.del(context.Background(), key, "uploadId="+url.QueryEscape(up.UploadID)); err != nil {
+			if err := rs.del(context.Background(), up.key, "uploadId="+url.QueryEscape(up.id)); err != nil {
 				return n, err
 			}
 		}
@@ -69341,6 +70103,7 @@ const (
 	hookRemoteVerified       = "remote-verified"
 	hookRemoteAfterSidecar   = "remote-after-sidecar"
 	hookRemoteAfterStub      = "remote-after-stub"
+	hookRemoteRecalled       = "remote-recalled" // a recalled pack staged, its stub still in place
 )
 
 // runRemote is `zeros3 remote init|offload|recall|collect|status`. Every

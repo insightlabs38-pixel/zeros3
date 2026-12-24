@@ -399,6 +399,7 @@ func df22Crash(t *testing.T, point string, count int, fn func()) {
 }
 
 func TestDF22RemoteOffloadCrashes(t *testing.T) {
+	df167OneObject(t) // the counts below are those of the object the cut hits
 	r := newDF22Remote(t)
 	for _, c := range []struct {
 		point          string
@@ -504,6 +505,7 @@ func TestDF22RemoteRetireThroughGC(t *testing.T) {
 }
 
 func TestDF22RemoteMultipartAndCredentials(t *testing.T) {
+	df167OneObject(t) // one upload is interrupted, the others never start
 	r := newDF22Remote(t)
 	old := remotePartBytes
 	remotePartBytes = 5 << 20
@@ -522,7 +524,8 @@ func TestDF22RemoteMultipartAndCredentials(t *testing.T) {
 		t.Fatalf("stale upload not found: %+v %v", n, err)
 	}
 	rep, err := s.remoteOffload(opt)
-	if err != nil || rep.Remote.Posts < 2 {
+	// The rerun completes the interrupted upload from the parts it holds (DF167).
+	if err != nil || rep.Remote.Posts != 1 || rep.ResumedBytes <= remotePartBytes {
 		t.Fatalf("multipart offload: %+v %v", rep, err)
 	}
 	df22ReadAll(t, s, bodies)

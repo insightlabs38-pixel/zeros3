@@ -1,0 +1,397 @@
+//go:build df167lab
+
+package main
+
+// Lab of DF167: moving cold packs to a remote and back, over a shaped link. Copy to the repository root as
+// zeros3_df167lab_test.go; see run.sh. The endpoint is a process of its own, so CPU is the mover's (plus the relay's
+// copying). The same prepared stores serve every engine. One JSON line per step.
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"io/fs"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sort"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func labOK(t testing.TB, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+var labCreds = Credentials{AccessKeyID: "AKIADF167REMOTEACCESS", SecretAccessKey: "DF167RemoteSecretKeyForZeroS3Tests01234"}
+
+// TestDF167LabEndpoint is the endpoint process.
+func TestDF167LabEndpoint(t *testing.T) {
+	dir := os.Getenv("DF167_ENDPOINT")
+	if dir == "" {
+		t.Skip()
+	}
+	s, err := OpenStore(dir)
+	labOK(t, err)
+	defer s.Close()
+	labOK(t, s.CreateBucket("remote-packs"))
+	ts := httptest.NewServer(NewServer(s, labCreds, "us-east-1"))
+	fmt.Println("URL", ts.URL)
+	io.Copy(io.Discard, os.Stdin)
+}
+
+func labEndpoint(t *testing.T) string {
+	cmd := exec.Command(os.Args[0], "-test.run=^TestDF167LabEndpoint$")
+	cmd.Env = append(os.Environ(), "DF167_ENDPOINT="+t.TempDir())
+	in, err := cmd.StdinPipe()
+	labOK(t, err)
+	out, err := cmd.StdoutPipe()
+	labOK(t, err)
+	labOK(t, cmd.Start())
+	t.Cleanup(func() { in.Close(); cmd.Wait() })
+	sc := bufio.NewScanner(out)
+	for sc.Scan() {
+		if u, ok := strings.CutPrefix(sc.Text(), "URL "); ok {
+			go io.Copy(io.Discard, out)
+			return u
+		}
+	}
+	t.Fatal("no endpoint")
+	return ""
+}
+
+// labNet delays every request by one round trip and passes bodies through one token bucket per direction. cut > 0
+// ends the link once so many body bytes have passed: every later request fails, as when a laptop is closed.
+type labNet struct {
+	upstream string
+	rtt      time.Duration
+	bps      int64
+	mu       [2]sync.Mutex
+	next     [2]time.Time
+	n        [2]atomic.Int64
+	reqs     sync.Map
+	count    atomic.Int64
+	cut      atomic.Int64
+	client   *http.Client
+}
+
+func (n *labNet) wait(dir, k int) bool {
+	n.n[dir].Add(int64(k))
+	if c := n.cut.Load(); c > 0 && n.n[0].Load()+n.n[1].Load() > c {
+		return false
+	}
+	if n.bps > 0 {
+		n.mu[dir].Lock()
+		now := time.Now()
+		if n.next[dir].Before(now) {
+			n.next[dir] = now
+		}
+		n.next[dir] = n.next[dir].Add(time.Duration(float64(k) / float64(n.bps) * float64(time.Second)))
+		until := n.next[dir]
+		n.mu[dir].Unlock()
+		time.Sleep(time.Until(until))
+	}
+	return true
+}
+
+func (n *labNet) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	n.count.Add(1)
+	c, _ := n.reqs.LoadOrStore(r.Method, new(atomic.Int64))
+	c.(*atomic.Int64).Add(1)
+	var body bytes.Buffer
+	buf := make([]byte, 32<<10)
+	for {
+		k, err := r.Body.Read(buf)
+		body.Write(buf[:k])
+		if !n.wait(0, k) {
+			panic(http.ErrAbortHandler)
+		}
+		if err != nil {
+			break
+		}
+	}
+	time.Sleep(n.rtt)
+	out, _ := http.NewRequestWithContext(r.Context(), r.Method, n.upstream+r.URL.RequestURI(), bytes.NewReader(body.Bytes()))
+	out.Header, out.Host = r.Header.Clone(), r.Host
+	resp, err := n.client.Do(out)
+	if err != nil {
+		panic(http.ErrAbortHandler)
+	}
+	defer resp.Body.Close()
+	for k, v := range resp.Header {
+		w.Header()[k] = v
+	}
+	w.WriteHeader(resp.StatusCode)
+	for {
+		k, err := resp.Body.Read(buf)
+		if k > 0 {
+			if !n.wait(1, k) {
+				panic(http.ErrAbortHandler)
+			}
+			if _, err := w.Write(buf[:k]); err != nil {
+				return
+			}
+		}
+		if err != nil {
+			return
+		}
+	}
+}
+
+type labMark struct {
+	t        time.Time
+	cpu      time.Duration
+	up, down int64
+	reqs     int64
+}
+
+func labCPU() time.Duration {
+	var u syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &u)
+	return time.Duration(u.Utime.Nano() + u.Stime.Nano())
+}
+
+func (n *labNet) mark() labMark {
+	return labMark{time.Now(), labCPU(), n.n[0].Load(), n.n[1].Load(), n.count.Load()}
+}
+
+func labRow(t *testing.T, n *labNet, m labMark, row map[string]any) {
+	row["ms"] = time.Since(m.t).Milliseconds()
+	row["cpu_ms"] = (labCPU() - m.cpu).Milliseconds()
+	row["up_mb"] = float64(n.n[0].Load()-m.up) / 1e6
+	row["down_mb"] = float64(n.n[1].Load()-m.down) / 1e6
+	row["reqs"] = n.count.Load() - m.reqs
+	row["arm"], row["net"], row["round"] = os.Getenv("DF167_ARM"), os.Getenv("DF167_NET"), os.Getenv("DF167_ROUND")
+	b, _ := json.Marshal(row)
+	fmt.Println(string(b))
+}
+
+func labFiles(t *testing.T, dir string) (names []string) {
+	labOK(t, filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && d.Type().IsRegular() {
+			names = append(names, p)
+		}
+		return nil
+	}))
+	sort.Strings(names)
+	return
+}
+
+// TestDF167LabPrepare builds the stores under DF167_TPL. Each is one shape of a cold tier:
+// small: every package of a tree as one object, packs as they arrive; large: whole releases compacted into full packs;
+// mixed: releases as versions of the same keys, history recoded into cold packs by the tier policy.
+func TestDF167LabPrepare(t *testing.T) {
+	tpl := os.Getenv("DF167_TPL")
+	dirs := strings.Fields(os.Getenv("DF167_DIRS"))
+	var last *Store // small reopens its store
+	put := func(s *Store, key string, data []byte) {
+		_, err := s.PutObject("b", key, data, "application/octet-stream", nil)
+		labOK(t, err)
+	}
+	build := func(name string, fill func(s *Store), after func(dir string)) {
+		dir := filepath.Join(tpl, name)
+		labOK(t, os.MkdirAll(dir, 0o755))
+		s, err := OpenStore(dir)
+		labOK(t, err)
+		labOK(t, s.CreateBucket("b"))
+		fill(s)
+		if last != nil {
+			s, last = last, nil
+		}
+		labOK(t, s.Close())
+		after(dir)
+		s, err = OpenStore(dir)
+		labOK(t, err)
+		var sizes []int64
+		for _, p := range s.packSnap().packs {
+			if p.tier == tierCold {
+				sizes = append(sizes, p.size>>10)
+			}
+		}
+		s.Close()
+		fmt.Println("prepared", name, len(sizes), "cold packs, KiB:", sizes)
+	}
+	allCold := func(dir string) {
+		_, err := tierMove(dir, tierMoveOptions{From: tierHot, To: tierCold, All: true, Apply: true})
+		labOK(t, err)
+	}
+	build("small", func(s *Store) {
+		pkgs := map[string]*bytes.Buffer{}
+		for _, p := range labFiles(t, dirs[0]) {
+			rel, _ := filepath.Rel(dirs[0], p)
+			part := strings.Split(rel, "/")
+			top := strings.Join(part[:max(1, min(2, len(part)-1))], "/")
+			if pkgs[top] == nil {
+				pkgs[top] = new(bytes.Buffer)
+			}
+			b, _ := os.ReadFile(p)
+			pkgs[top].Write(b)
+		}
+		// One pass of a quiet server at a time: a new object, sealed and moved on its own.
+		var names []string
+		for name, b := range pkgs {
+			if b.Len() > 100<<10 {
+				names = append(names, name)
+			}
+		}
+		sort.Strings(names)
+		for _, name := range names {
+			put(s, name, pkgs[name].Bytes()[:min(pkgs[name].Len(), 6<<20)])
+			labOK(t, s.Close())
+			allCold(s.root)
+			var err error
+			s, err = OpenStore(s.root)
+			labOK(t, err)
+		}
+		last = s
+	}, allCold)
+	build("large", func(s *Store) {
+		for i, d := range dirs {
+			for _, p := range labFiles(t, d) {
+				b, _ := os.ReadFile(p)
+				if len(b) > 0 {
+					put(s, fmt.Sprintf("%d/%s", i, p), b)
+				}
+			}
+		}
+	}, func(dir string) {
+		opt := defaultCompactOptions()
+		opt.PackSmall = true
+		opt.Compress = os.Getenv("DF167_RAW") == ""
+		_, err := compactStore(dir, opt)
+		labOK(t, err)
+		allCold(dir)
+	})
+	build("mixed", func(s *Store) {
+		for _, d := range dirs {
+			for _, p := range labFiles(t, d) {
+				rel, _ := filepath.Rel(d, p)
+				if b, _ := os.ReadFile(p); len(b) > 0 {
+					put(s, rel, b)
+				}
+			}
+		}
+	}, func(dir string) {
+		_, err := tierRebalance(dir, rebalanceOptions{TargetBytes: defaultPackTargetBytes, Compress: true, Apply: true})
+		labOK(t, err)
+	})
+}
+
+func labCopy(t *testing.T, from string) string {
+	to := filepath.Join(t.TempDir(), "s")
+	out, err := exec.Command("cp", "-r", from, to).CombinedOutput()
+	if err != nil {
+		t.Fatalf("%v %s", err, out)
+	}
+	return to
+}
+
+func labCold(s *Store) (local, remote int, bytes int64) {
+	for _, p := range s.packSnap().packs {
+		if p.tier == tierCold {
+			if remoteBodyAt(p.path) != nil {
+				remote++
+				bytes += p.size
+			} else {
+				local++
+			}
+		}
+	}
+	return
+}
+
+// TestDF167LabMove: offload, recall, offload again (what a working copy that returns to the tier costs), then an
+// offload and a recall each cut by a dead link at half of their bytes and run again.
+func TestDF167LabMove(t *testing.T) {
+	t.Setenv("ZEROS3_REMOTE_ACCESS_KEY_ID", labCreds.AccessKeyID)
+	t.Setenv("ZEROS3_REMOTE_SECRET_ACCESS_KEY", labCreds.SecretAccessKey)
+	var rtt, mbit int
+	fmt.Sscanf(os.Getenv("DF167_NET"), "%d:%d", &rtt, &mbit)
+	up := labEndpoint(t)
+	for _, name := range strings.Fields(os.Getenv("DF167_SHAPES")) {
+		dir := labCopy(t, filepath.Join(os.Getenv("DF167_TPL"), name))
+		n := &labNet{upstream: up, rtt: time.Duration(rtt) * time.Millisecond, bps: int64(mbit) * 125000,
+			client: &http.Client{Transport: &http.Transport{MaxIdleConnsPerHost: 64}}}
+		srv := httptest.NewServer(n)
+		s, err := OpenStore(dir)
+		labOK(t, err)
+		prefix := fmt.Sprint("p", time.Now().UnixNano())
+		start := func(p string) *remoteStore {
+			closeRemoteStore(dir)
+			s.Close()
+			labOK(t, RemoteInit(dir, remoteConfig{Endpoint: srv.URL, Bucket: "remote-packs", Prefix: p, Region: "us-east-1"}))
+			s, err = OpenStore(dir)
+			labOK(t, err)
+			rs, err := remoteStoreFor(dir)
+			labOK(t, err)
+			return rs
+		}
+		start(prefix)
+		ctx := context.Background()
+		offload := func(step string, fails bool) {
+			opt := DefaultRemoteOffloadOptions()
+			opt.Apply, opt.ctx = true, ctx
+			m := n.mark()
+			rep, err := s.remoteOffload(opt)
+			if (err != nil) != fails {
+				t.Fatalf("%s: %+v %v", step, rep, err)
+			}
+			s.reloadPacks()
+			l, r, b := labCold(s)
+			labRow(t, n, m, map[string]any{"shape": name, "step": step, "local": l, "remote": r, "mb": float64(b) / 1e6, "objects": rep.Objects})
+		}
+		recall := func(step string, fails bool) {
+			m := n.mark()
+			if _, err := s.remoteRecall(nil, true); (err != nil) != fails {
+				t.Fatalf("%s: %v", step, err)
+			}
+			s.reloadPacks()
+			l, r, b := labCold(s)
+			labRow(t, n, m, map[string]any{"shape": name, "step": step, "local": l, "remote": r, "mb": float64(b) / 1e6})
+		}
+		offload("offload", false)
+		recall("recall", false)
+		offload("offload-again", false)
+		recall("recall-again", false)
+		start(prefix + "x")
+		_, _, _ = labCold(s)
+		var total int64
+		for _, p := range s.packSnap().packs {
+			if p.tier == tierCold {
+				total += p.size
+			}
+		}
+		if os.Getenv("DF167_CUT") != "" {
+			// Bytes both ways are twice the packs' for an offload and once for a recall.
+			n.cut.Store(n.n[0].Load() + n.n[1].Load() + total)
+			offload("offload-cut", true)
+			n.cut.Store(0)
+			start(prefix + "x")
+			offload("offload-rerun", false)
+			n.cut.Store(n.n[0].Load() + n.n[1].Load() + total/2)
+			recall("recall-cut", true)
+			n.cut.Store(0)
+			start(prefix + "x")
+			recall("recall-rerun", false)
+		}
+		if res, err := s.Verify(true); err != nil || !res.OK() {
+			t.Fatalf("verify: %+v %v", res, err)
+		}
+		s.Close()
+		closeRemoteStore(dir)
+		srv.Close()
+		os.RemoveAll(dir)
+	}
+}
