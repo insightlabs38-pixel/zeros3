@@ -36694,7 +36694,7 @@ func (s *Store) commitPruneFrame(res *HistoryPruneResult, p journalPruneHistoryP
 	// DF41: a prune removes dependents; the family's plan may now be held back by nothing.
 	if q := s.optQ.Load(); q != nil && removed > 0 {
 		for _, e := range p.Entries {
-			q.note(nsKey(e.Bucket, e.Key), 0)
+			q.notePrune(nsKey(e.Bucket, e.Key))
 		}
 	}
 	return nil
@@ -57613,6 +57613,7 @@ type MaintReport struct {
 	// live is the pass's live set (an undamaged mark only), kept only until
 	// maintRotateQuiet has priced the active segment with it (DF85).
 	live           *liveSet
+	manifests      int           // live ones at the mark
 	ExpiredUploads int           `json:"expired_multipart_uploads,omitempty"`
 	RecordGroups   *AGReport     `json:"record_groups,omitempty"`
 	Pass           uint64        `json:"pass"`
@@ -58314,6 +58315,9 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 	ep.live.Store(live.publish())
 	if rr.OK() {
 		rep.live = live
+		if rep.manifests = len(live.manifests.keys); live.g != nil {
+			rep.manifests += live.g.mans.live
+		}
 	}
 	if err := ctx.Err(); err != nil {
 		return rep, err
@@ -61494,6 +61498,7 @@ func (s *Store) stopMaintenance() {
 		r.cancel()
 		<-r.done
 		if r.sched != nil {
+			r.sched.save()
 			s.optQ.Store(nil)
 		}
 	}
@@ -61605,9 +61610,7 @@ func (r *maintRunner) passWith(ctx context.Context, scheduled bool) {
 	opt.reuse = scheduled
 	rep, err := r.s.maintainOnline(ctx, opt)
 	if q := r.sched; q != nil && err == nil {
-		if rep.ManifestsDeleted > 0 || rep.AuthBodiesDeleted > 0 {
-			q.sweepDue()
-		}
+		q.removed(&rep)
 		q.release(func(sha [32]byte) (bool, error) {
 			rec, err := r.s.authLoad(sha)
 			return rec == nil && err == nil, err
@@ -61619,6 +61622,9 @@ func (r *maintRunner) passWith(ctx context.Context, scheduled bool) {
 		} else if sr.NewSegments > 0 || sr.Punched {
 			rep.JournalSeal = &sr
 		}
+	}
+	if r.sched != nil {
+		r.sched.save() // after the seal: a position in folded history could not be continued from
 	}
 	r.mu.Lock()
 	r.running = false
@@ -62233,9 +62239,17 @@ func (s *Store) remoteCollectDue(now time.Time) bool {
 // passes is therefore in the next pass's mark, and a reader still holding the
 // record it replaced is drained by that pass's grace periods before anything
 // it reads is unlinked. A slice that applied changes is followed by a pass that
-// reclaims what they freed. Nothing here is persisted: after a restart the
-// whole store is due once (a converged store re-checks from the plan cache),
-// so no dirty change is lost and unchanged contents keep their records.
+// reclaims what they freed.
+//
+// What is settled survives a restart (DF171). After a slice, a pass and at shutdown the runner writes the pending families, with the journal
+// position they are complete up to, beside the plan cache (optProgress); the next process adds the families the journal names after that
+// position and continues. Without a usable record -- none, another executable or policy, a position in folded history, more change than the
+// table holds -- the whole store is due once, as it was after every start, so no change is lost and unchanged contents keep their records.
+//
+// A slice over the whole store plans nothing that the slices of the changed families did not; what it alone does is drop the cached
+// analysis of contents that are gone. DF54 ran one after every pass that removed something, which on a store of 18500 objects was nine
+// tenths of all maintenance. Now those bytes pay for it as a pack's held space pays for its rewrite (DF155): the slice is due once the
+// estimated dead bytes, times the time they were held, equal its price, or at once when they reach half of the cache.
 // =============================================================================
 
 // optScope is a family: a bucket and a key prefix ending in '/' (or "" for the
@@ -62420,6 +62434,17 @@ type optSched struct {
 	// DF41: outside records that held back a slice's plan, with the families they held back. A pass
 	// that collects one makes its families due again (release).
 	blocked map[[32]byte][]optScope
+
+	// DF171: what the next whole-store slice would free, and what it would cost.
+	cache  int64   // bytes of the plan cache after the last slice
+	base   float64 // of it by live manifest, after the last whole-store slice
+	held   float64 // bytes beyond that: dead, once something has been removed
+	rent   float64 // byte-days they were held up to heldAt
+	heldAt time.Time
+	price  float64  // seconds of the last whole-store slice with nothing to analyse; 0: unknown
+	pruned bool     // contents may have gone since the last whole-store slice
+	snaps  []string // snapshots at the last pass
+	saved  []byte   // the progress written last
 }
 
 // OptSchedStatus is the "optimize" member of GET /_zeros3/v1/maintenance.
@@ -62443,6 +62468,9 @@ type OptSchedStatus struct {
 	Blocked        int             `json:"blocked,omitempty"`  // DF41: outside records holding back a plan
 	Released       uint64          `json:"released,omitempty"` // DF41: families made due again when collection removed them
 	MaxWaited      float64         `json:"max_waited_seconds"`
+	Resumed        bool            `json:"resumed,omitempty"`          // DF171: this process continued from what an earlier one had settled
+	DeadCacheBytes int64           `json:"dead_cache_bytes,omitempty"` // DF171: estimated plan-cache bytes beyond what the live contents need
+	SweepDue       *time.Time      `json:"sweep_due,omitempty"`        // DF171: when they will have paid for a whole-store slice
 	Last           *OptSliceReport `json:"last,omitempty"`
 }
 
@@ -62476,9 +62504,15 @@ func newOptSched(pol OptimizePolicy, settle, maxDelay time.Duration, duty int) *
 // bodies). Family slices are scoped and never evict another family's plan-cache entries (D54-D2), so the
 // entries of removed contents are evicted by the next complete pass: this whole-store slice, which looks up
 // every live content's analysis (cheap when warm) and evicts the entries it did not use.
+// Since DF171 the runner does this at once only when it cannot price it (removed); else the dead entries pay first.
 func (q *optSched) sweepDue() {
 	q.mu.Lock()
 	defer q.mu.Unlock()
+	q.sweepNow()
+}
+
+// sweepNow is sweepDue. Held: mu.
+func (q *optSched) sweepNow() {
 	if q.all == nil {
 		now := q.now()
 		q.all = &optFamily{first: now, last: now}
@@ -62501,15 +62535,240 @@ func defaultServeOptimizePolicy() OptimizePolicy {
 		Discovery: "region", AnchorBytes: 8, Locality: []int{rgDefaultLocality}}
 }
 
-// attach starts recording commits; until a first slice covers it, the whole
-// store is due (pending work is not persisted across restarts).
+// attach starts recording commits and continues from the progress an earlier process left; without one the
+// whole store is due.
 func (q *optSched) attach(s *Store) {
 	q.mu.Lock()
 	q.s = s
 	now := q.now()
 	q.all = &optFamily{first: now, last: now}
 	q.mu.Unlock()
+	if s.root == "" || s.journal == nil {
+		s.optQ.Store(q)
+		return
+	}
+	// Commits are held off while the journal is read: what it holds is taken here, what follows by note.
+	s.commitMu.Lock()
+	defer s.commitMu.Unlock()
+	if err := q.resume(projectionCursor{s.journal.writeOffset, s.journal.nextSeq - 1}); err != nil {
+		log.Printf("zeros3: optimizer: the whole store is due: %v", err)
+	}
 	s.optQ.Store(q)
+}
+
+// optProgress is what the scheduler knows, as of a position of the journal. The file (plan-cache/progress) is disposable: it decides
+// only what is analysed, never what a record holds or whether it is kept.
+type optProgress struct {
+	Ident    string // executable, policy
+	Offset   int64
+	Seq      uint64
+	Anchor   [32]byte           // of the journal's bytes before Offset
+	Families []optProgressFam   `json:",omitempty"`
+	Blocked  []optProgressBlock `json:",omitempty"`
+	Snaps    []string           `json:",omitempty"`
+	Pruned   bool               `json:",omitempty"`
+	Cache    int64
+	Base     float64
+	Held     float64
+	Rent     float64
+	HeldAt   time.Time
+	Price    float64
+}
+
+type optProgressFam struct {
+	Scope       optScope
+	First, Last time.Time
+	Bytes       int64
+}
+
+type optProgressBlock struct {
+	SHA    [32]byte
+	Scopes []optScope
+}
+
+const (
+	optProgressFile  = "progress"
+	optProgressMagic = "ZOP1"
+	optProgressTail  = 64 << 20   // journal bytes a start reads; a store that changed more is looked at whole
+	optSweepRate     = 1e6 / 0.07 // byte-days a second of CPU is worth (DF155: a MB held for a day costs as much as 70 ms)
+)
+
+func (q *optSched) ident() (string, error) {
+	exe, err := rgExecSum()
+	if err != nil {
+		return "", err
+	}
+	pol, err := json.Marshal(q.pol)
+	return fmt.Sprintf("%x %x", exe, sha256.Sum256(pol)), err
+}
+
+// resume takes over the progress file if it still describes the journal, which ends at end. Held: commitMu.
+func (q *optSched) resume(end projectionCursor) error {
+	path := filepath.Join(q.s.root, rgPlanCacheDir, optProgressFile)
+	b, err := os.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil // a new store, or one without an optimizer so far
+	} else if err != nil {
+		return err
+	}
+	var p optProgress
+	if n := len(optProgressMagic) + 4; len(b) < n || string(b[:4]) != optProgressMagic || crc32.Checksum(b[n:], castagnoliTable) != binary.LittleEndian.Uint32(b[4:]) {
+		return errors.New("the record of settled work is damaged")
+	} else if err := json.Unmarshal(b[n:], &p); err != nil {
+		return err
+	}
+	if id, err := q.ident(); err != nil || id != p.Ident {
+		return cmp.Or(err, errors.New("another build or policy settled it"))
+	}
+	from, l := projectionCursor{p.Offset, p.Seq}, q.s.journal.log
+	if a, err := projectionCursorAnchor(l, from); err != nil || a != p.Anchor || from.offset > end.offset || from.seq > end.seq {
+		return cmp.Or(err, errors.New("another journal"))
+	}
+	keys := map[string]bool{} // and whether versions were pruned
+	if from != end {
+		if m := l.st.Load().lastRun(); end.offset-from.offset > optProgressTail || m != nil && m.End > from.offset {
+			return errors.New("too much of the journal is new, or folded")
+		}
+		last, seq, n, appErr, err := replayJournalRange(l, from.offset, end.offset, from.seq, false, func(rec journalRecord) error {
+			if rec.recType == recordTypePruneHistory {
+				p, err := parsePruneHistoryPayload(rec.payload)
+				for _, e := range p.Entries {
+					keys[nsKey(e.Bucket, e.Key)] = true
+				}
+				return err
+			}
+			bucket, key, ok, err := journalRootKey(rec)
+			if ok && err == nil {
+				keys[nsKey(bucket, key)] = keys[nsKey(bucket, key)]
+			}
+			return err
+		})
+		if err != nil || appErr != nil || last != end.offset || seq != end.seq || uint64(n) != end.seq-from.seq {
+			return errors.Join(errors.New("the journal after the settled position cannot be read"), err, appErr)
+		}
+	}
+	q.mu.Lock()
+	q.all = nil
+	for _, f := range p.Families {
+		q.fams[f.Scope] = &optFamily{first: f.First, last: f.Last, bytes: f.Bytes}
+	}
+	if len(p.Blocked) > 0 {
+		q.blocked = map[[32]byte][]optScope{}
+		for _, b := range p.Blocked {
+			q.blocked[b.SHA] = b.Scopes
+		}
+		q.st.Blocked = len(q.blocked)
+	}
+	q.snaps, q.cache, q.base, q.held, q.rent, q.heldAt, q.price = p.Snaps, p.Cache, p.Base, p.Held, p.Rent, p.HeldAt, p.Price
+	q.st.Resumed = true
+	q.mu.Unlock()
+	q.pruned = p.Pruned
+	for _, k := range slices.Sorted(maps.Keys(keys)) {
+		if q.note(k, 0); keys[k] {
+			q.notePrune(k)
+		}
+	}
+	return nil
+}
+
+// save writes the progress. The runner calls it between slices; while the whole store is due there is none, and a restart finds that out
+// by itself. Failures cost one whole-store slice after the next start.
+func (q *optSched) save() {
+	s := q.s
+	if s == nil || s.journal == nil || s.root == "" {
+		return
+	}
+	path := filepath.Join(s.root, rgPlanCacheDir, optProgressFile)
+	id, err := q.ident()
+	s.commitMu.Lock()
+	s.mu.Lock() // the journal's end and the families of all commits up to it
+	q.mu.Lock()
+	p := optProgress{Ident: id, Offset: s.journal.writeOffset, Seq: s.journal.nextSeq - 1, Snaps: q.snaps, Pruned: q.pruned, Cache: q.cache, Base: q.base, Held: q.held, Rent: q.rent, HeldAt: q.heldAt, Price: q.price}
+	for sc, f := range q.fams {
+		p.Families = append(p.Families, optProgressFam{sc, f.first, f.last, f.bytes})
+	}
+	for sha, scs := range q.blocked {
+		p.Blocked = append(p.Blocked, optProgressBlock{sha, slices.Clone(scs)})
+	}
+	whole := q.all != nil
+	q.mu.Unlock()
+	s.mu.Unlock()
+	s.commitMu.Unlock()
+	if err == nil && !whole {
+		p.Anchor, err = projectionCursorAnchor(s.journal.log, projectionCursor{p.Offset, p.Seq})
+	}
+	if whole || err != nil {
+		if q.saved = nil; !os.IsNotExist(os.Remove(path)) && err != nil {
+			log.Printf("zeros3: optimizer: progress not kept: %v", err)
+		}
+		return
+	}
+	slices.SortFunc(p.Families, func(a, b optProgressFam) int {
+		return cmp.Or(cmp.Compare(a.Scope.Bucket, b.Scope.Bucket), cmp.Compare(a.Scope.Prefix, b.Scope.Prefix))
+	})
+	slices.SortFunc(p.Blocked, func(a, b optProgressBlock) int { return bytes.Compare(a.SHA[:], b.SHA[:]) })
+	js, err := json.Marshal(p)
+	if err != nil || bytes.Equal(js, q.saved) || !cacheSpare(s.root, int64(len(js))) {
+		return
+	}
+	b := binary.LittleEndian.AppendUint32([]byte(optProgressMagic), crc32.Checksum(js, castagnoliTable))
+	if (&rgPlanCache{dir: filepath.Dir(path)}).writeFile(path, append(b, js...)) == nil {
+		q.saved = js
+	}
+}
+
+// notePrune is note for a prune.
+func (q *optSched) notePrune(ck string) {
+	q.note(ck, 0)
+	q.mu.Lock()
+	q.pruned = true
+	q.mu.Unlock()
+}
+
+// removed takes note of what a pass and the prunes before it removed.
+func (q *optSched) removed(rep *MaintReport) {
+	names, _ := filepath.Glob(filepath.Join(q.s.root, "snapshots", "*"))
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	gone := slices.ContainsFunc(q.snaps, func(n string) bool { return !slices.Contains(names, n) })
+	q.snaps = names
+	files := rep.ManifestsDeleted + rep.AuthBodiesDeleted
+	q.pruned = q.pruned || files > 0
+	if gone || files > 0 && q.price == 0 {
+		q.sweepNow()
+		return
+	}
+	if rep.manifests == 0 { // a mark that did not count them
+		return
+	}
+	if q.base == 0 {
+		q.base = float64(q.cache) / float64(rep.manifests)
+	}
+	q.accrue()
+	if q.held = 0; q.pruned && q.all == nil {
+		q.held = max(float64(q.cache)-q.base*float64(rep.manifests), 0)
+		q.wake()
+	}
+}
+
+// accrue closes the period since the last look at what the cache holds for nothing. Held: mu.
+func (q *optSched) accrue() {
+	now := q.now()
+	if !q.heldAt.IsZero() {
+		q.rent += q.held * max(now.Sub(q.heldAt).Hours(), 0) / 24
+	}
+	q.heldAt = now
+}
+
+// sweepAt is when the dead bytes will have paid for a whole-store slice. Held: mu.
+func (q *optSched) sweepAt() (time.Time, bool) {
+	if q.held <= 0 {
+		return time.Time{}, false
+	}
+	if 2*q.held >= float64(q.cache) {
+		return q.heldAt, true
+	}
+	return q.heldAt.Add(rentTime(max(q.price*optSweepRate-q.rent, 0) / q.held)), true
 }
 
 func (q *optSched) note(ck string, n int64) {
@@ -62641,6 +62900,9 @@ func (q *optSched) nextDue() (time.Time, bool) {
 	for _, f := range q.fams {
 		consider(f)
 	}
+	if t, ok := q.sweepAt(); ok && q.all == nil && (!found || t.Before(at)) {
+		at, found = t, true
+	}
 	if found && at.Before(q.notBefore) {
 		at = q.notBefore
 	}
@@ -62656,6 +62918,10 @@ func (q *optSched) take() (scopes []optScope, whole bool, oldest time.Time, ok b
 	now := q.now()
 	if q.running || now.Before(q.notBefore) {
 		return nil, false, time.Time{}, false
+	}
+	if at, ok := q.sweepAt(); ok && q.all == nil && !now.Before(at) {
+		q.all = &optFamily{first: at, last: at.Add(-q.settle)}
+		q.st.Sweeps++
 	}
 	if q.all != nil && q.all.due(now, q.settle, q.maxDelay) {
 		whole, oldest = true, q.all.first
@@ -62714,6 +62980,9 @@ func (q *optSched) finish(scopes []optScope, whole bool, out optOutcome, took ti
 	q.running = false
 	q.st.Slices++
 	q.st.Last = rep
+	if rep.Reuse != nil {
+		q.cache = rep.Reuse.Bytes
+	}
 	if out == optDeferred {
 		q.deferrals++
 	} else {
@@ -62746,6 +63015,11 @@ func (q *optSched) finish(scopes []optScope, whole bool, out optOutcome, took ti
 		}
 		q.backoff = 0
 		if whole {
+			if q.held, q.rent, q.heldAt, q.base, q.pruned = 0, 0, now, 0, false; rep.WorkBytes == 0 || q.price == 0 {
+				q.price = took.Seconds()
+			} else {
+				q.price = min(q.price, took.Seconds()) // most of it was analysis
+			}
 			if q.all != nil && !q.all.since.IsZero() {
 				q.all.first, q.all.bytes = q.all.since, q.all.sinceBytes
 			} else {
@@ -62787,6 +63061,10 @@ func (q *optSched) status() OptSchedStatus {
 		}
 	}
 	st.PendingFams, st.OldestPending = len(q.fams), now.Sub(oldest).Seconds()
+	st.DeadCacheBytes = int64(q.held)
+	if at, ok := q.sweepAt(); ok {
+		st.SweepDue = &at
+	}
 	return st
 }
 
@@ -62859,6 +63137,8 @@ func (r *maintRunner) optimizeDue(ctx context.Context) bool {
 	log.Printf("zeros3: optimize slice: %s", line)
 	if rep.Pass && ctx.Err() == nil {
 		r.pass(ctx)
+	} else {
+		q.save()
 	}
 	return true
 }
@@ -86819,6 +87099,33 @@ func projectionCursorAnchor(f io.ReaderAt, c projectionCursor) ([32]byte, error)
 	return sha256.Sum256(tail[:n]), nil
 }
 
+// journalRootKey is the key whose current root a frame sets or removes; false for a frame that does neither.
+func journalRootKey(rec journalRecord) (bucket, key string, ok bool, err error) {
+	switch rec.recType {
+	case recordTypePutObjectRootV2:
+		if journalIsBinPut(rec.payload) {
+			var p journalPutPayloadV2
+			_, err := decodeJournalBinPut(rec.payload, &p)
+			return p.Bucket, p.Key, true, err
+		}
+	case recordTypeDeleteObjectRootV2:
+		if bytes.HasPrefix(rec.payload, []byte(journalBinDelete)) {
+			p, err := decodeJournalBinDelete(rec.payload)
+			return p.Bucket, p.Key, true, err
+		}
+	case recordTypePutObjectRoot, recordTypeDeleteObjectRoot,
+		recordTypeCompleteMultipartUpload, recordTypeCompleteMultipartUploadV2:
+	case recordTypeCreateBucket, recordTypeDeleteBucket, recordTypeCreateMultipartUpload, recordTypeUploadPart,
+		recordTypeAbortMultipartUpload, recordTypePruneHistory:
+		return "", "", false, nil // none removes a current key without a root mutation
+	default:
+		return "", "", false, errProjectionStale
+	}
+	var p struct{ Bucket, Key string }
+	err = json.Unmarshal(rec.payload, &p)
+	return p.Bucket, p.Key, true, err
+}
+
 func projectionChangedKeys(f io.ReaderAt, scope projectionScope, from, to projectionCursor) ([]string, error) {
 	if from == to {
 		return nil, nil
@@ -86838,38 +87145,11 @@ func projectionChangedKeys(f io.ReaderAt, scope projectionScope, from, to projec
 		return nil
 	}
 	end, seq, n, appErr, err := replayJournalRange(f, from.offset, to.offset, from.seq, false, func(rec journalRecord) error {
-		switch rec.recType {
-		case recordTypePutObjectRootV2:
-			if journalIsBinPut(rec.payload) {
-				var p journalPutPayloadV2
-				if _, err := decodeJournalBinPut(rec.payload, &p); err != nil {
-					return err
-				}
-				return add(p.Bucket, p.Key)
-			}
-			fallthrough
-		case recordTypeDeleteObjectRootV2:
-			if bytes.HasPrefix(rec.payload, []byte(journalBinDelete)) {
-				p, err := decodeJournalBinDelete(rec.payload)
-				if err != nil {
-					return err
-				}
-				return add(p.Bucket, p.Key)
-			}
-			fallthrough
-		case recordTypePutObjectRoot, recordTypeDeleteObjectRoot,
-			recordTypeCompleteMultipartUpload, recordTypeCompleteMultipartUploadV2:
-			var p struct{ Bucket, Key string }
-			if err := json.Unmarshal(rec.payload, &p); err != nil {
-				return err
-			}
-			return add(p.Bucket, p.Key)
-		case recordTypeCreateBucket, recordTypeDeleteBucket, recordTypeCreateMultipartUpload, recordTypeUploadPart,
-			recordTypeAbortMultipartUpload, recordTypePruneHistory:
-			return nil // none removes a current key without a root mutation
-		default:
-			return errProjectionStale
+		bucket, key, ok, err := journalRootKey(rec)
+		if err != nil || !ok {
+			return err
 		}
+		return add(bucket, key)
 	})
 	if err != nil || appErr != nil || end != to.offset || seq != to.seq || uint64(n) != to.seq-from.seq {
 		return nil, errors.Join(errProjectionStale, err, appErr)
@@ -140038,9 +140318,19 @@ func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, erro
 	if len(pol.scopes) > 0 {
 		siblings = newOptSiblings(pol.scopes)
 	}
+	if g.pc != nil && g.pc.drafts != nil && scoped {
+		g.pc.lives = map[optScope]bool{}
+	}
 	admit := func(lm liveMan) error {
 		if err := ctx.Err(); err != nil {
 			return err
+		}
+		if g.pc != nil && g.pc.lives != nil {
+			for sc := optScopeOf(nsKey(lm.bucket, lm.key)); !g.pc.lives[sc]; {
+				if g.pc.lives[sc] = true; sc.Prefix != "" {
+					sc.Prefix = sc.Prefix[:strings.LastIndexByte(sc.Prefix[:len(sc.Prefix)-1], '/')+1]
+				}
+			}
 		}
 		sha, err := decodeHexSHA256(lm.man.ObjectSHA256)
 		if err != nil || lm.man.TotalLength < 1 {
@@ -145032,7 +145322,8 @@ type rgPlanCache struct {
 	freshBytes int64
 	drafts     *rgPlanDrafts
 	scopes     []optScope
-	settled    bool // the pass finished its scopes
+	lives      map[optScope]bool // the directories with live keys (DF171: a deleted one no longer holds an entry a slice used with it)
+	settled    bool              // the pass finished its scopes
 }
 
 type rgSmallEnt struct {
@@ -145063,7 +145354,7 @@ func (d *rgPlanDrafts) note(c *rgPlanCache) {
 // superseded removes and returns the entries a finished pass over scopes should have used and did not.
 func (d *rgPlanDrafts) superseded(c *rgPlanCache) (names []string) {
 	for name, by := range d.by {
-		if !c.used[name] && !slices.ContainsFunc(by, func(sc optScope) bool { return !slices.Contains(c.scopes, sc) }) {
+		if !c.used[name] && !slices.ContainsFunc(by, func(sc optScope) bool { return !slices.Contains(c.scopes, sc) && c.lives[sc] }) {
 			names = append(names, name)
 			delete(d.by, name)
 		}
@@ -145670,7 +145961,7 @@ func (c *rgPlanCache) scan() {
 			}
 			continue
 		}
-		if e.Name() == packFactsFile { // bounded and rewritten by maintenance (DF155)
+		if e.Name() == packFactsFile || e.Name() == optProgressFile { // bounded and rewritten by maintenance (DF155, DF171)
 			continue
 		}
 		n := info.Size()
@@ -145757,7 +146048,7 @@ func (c *rgPlanCache) finish(complete bool) {
 	}
 	if d := c.drafts; d != nil {
 		if complete {
-			d.by = nil
+			maps.DeleteFunc(d.by, func(name string, _ []optScope) bool { return !c.used[name] })
 		} else {
 			d.note(c)
 			if c.settled {
