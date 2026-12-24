@@ -788,6 +788,13 @@ torch.save files, all read as data) tells whether the group is complete and wher
 bytes might already be. Each candidate is read back and compared with the file
 before it becomes a reference, so a wrong declaration costs time and never a byte.
 
+A generation is read from afar in three ways (section 16zg, DF178). Under the bucket name `tree-UUID-GENERATION` the S3 handlers
+serve its files. `/_zeros3/v1/checkpoint` cuts boxes out of its tensors. `restoreTree` makes a host directory: the client
+walks the map from the root, as a transfer does, and so has the digest of every chunk. It then reads maps
+backwards. The extents of files the host has say which bytes of which chunk lie where, woven ones included, so the ranks of
+one layout together give back whole chunks, whose digests prove them. What is found so is not fetched, and a file whose extents are
+all proved is linked. None of this has a format, a store feature or stored state.
+
 ### Build caches
 
 A build cache (section 16zf, DF175) is a tree laid out as the go command lays out

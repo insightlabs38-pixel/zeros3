@@ -359,6 +359,9 @@ Always available:
 http://host:port/bucket/key
 ```
 
+A request line may hold the whole URL (`GET http://host/bucket/key`, RFC 9112 3.2.2), as the native client of the AWS
+CRT sends it to a custom endpoint. The signature covers its path.
+
 ### Virtual-hosted style
 
 Optional with:
@@ -378,6 +381,12 @@ unmodified Host value. Requests outside the configured suffix continue through
 path-style parsing.
 
 ZeroS3 does not automate DNS or wildcard TLS configuration.
+
+## Generations of file trees
+
+`tree-UUID-GENERATION` and `tree-UUID` are read-only names for file trees in the store, such as model checkpoints
+([protocol](./docs/ZEROS3_PROTOCOL.md#reading-a-generation-of-a-file-tree)). They are not listed as buckets. A real bucket with such a
+name hides the tree, and one cannot be created while the tree exists.
 
 ## Multipart semantics
 

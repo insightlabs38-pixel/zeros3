@@ -34,6 +34,8 @@ deployment shape, and persistent-format versions. For usage, start with
 - **Appends:** PutObject at `x-amz-write-offset-bytes`, a native path that older
   servers refuse, and `zeros3 append` (DF143). An append
   keeps no history version; see [S3_COMPAT.md](./S3_COMPAT.md) for the exact contract.
+- **Checkpoints and file trees on a server:** files of a generation under read-only S3 names, boxes of tensors as Safetensors, and restores
+  that prove and keep what a host already has (`zeros3 checkpoint ... -endpoint`, DF178).
 - **Experimental, default off:** optional structured representations
   (`zeros3 serve -representations shadow|prefer`) for tar, SQLite, CAR,
   Merkle snapshots, Git, Gzip/Zstd Safetensors/GGUF models, supported RocksDB/Pebble SST and Parquet pages, DEX and CLR assemblies. The ordinary CDC object stays authoritative; see

@@ -1115,6 +1115,30 @@ A commit's pieces are whole chunks. Chunks travel by the bulk protocol and the n
 `application/x-zeros3-native-stream`: the frame of the native stream, whose records are raw or DEFLATE. A server that does
 not know the header answers with a plain frame.
 
+## Reading a generation of a file tree
+
+Discovery announces `"tree_objects": true`.
+
+**Files.** To `ListObjectsV2`, `HeadBucket`, `GetBucketLocation`, `HeadObject` and `GetObject` a generation is a bucket named
+`tree-UUID-GENERATION`, and `tree-UUID` is the head. Keys are the paths of regular files; directories and symbolic links have none. ETags
+name the file in its generation and are no digest of its bytes. Every other operation is refused with `AccessDenied`. A real bucket
+of that name goes first, and a name without a generation is `NoSuchBucket`.
+
+**Tensors.** `GET /_zeros3/v1/checkpoint?tree=UUID[&generation=N][&tensors=1]` returns the generation, whether the group is complete, and with
+`tensors=1` a list of `name`, `dir`, `format`, `dtype`, `shape` and `parts`. `shape` is absent if the files do not say how the parts fit.
+`POST` to the same path selects:
+
+```json
+{"tensors": [{"name": "h.0.weight", "from": [0, 512], "to": [4096, 1024], "as": "part"}, {"name": "h.0.bias"}]}
+```
+
+or `{"match": "^h\\.0\\.", "format": "safetensors"}` for whole tensors by `DIR/NAME`. `dir` and `format` in a box choose among tensors of one name.
+The answer is a Safetensors file with a `Content-Length`; a connection that ends short of it means an error. `X-Zeros3-Generation`
+says which generation it was made from. It is derived from what the files declare, and is no file of the generation. A tensor that does not
+exist or is not one, a box outside its shape and a name used twice are refused with 400.
+
+**Restores** use `/_zeros3/v1/root` with `hold`, the bulk transport for map nodes and chunks, and ranges of the files above.
+
 ## Reachability endpoint
 
 ```text
