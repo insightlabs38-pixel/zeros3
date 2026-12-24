@@ -1,0 +1,156 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"math/rand"
+	"os"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// Index design lab: DF177_FILES="name|rule-kind|a|b|format|path;..." Blocks read by F49's query mix with one interval or up
+// to four, exact against a scan, and what the index costs.
+func TestDF177IndexLab(t *testing.T) {
+	spec := os.Getenv("DF177_FILES")
+	if spec == "" {
+		t.Skip("lab")
+	}
+	for _, one := range strings.Split(spec, ";") {
+		f := strings.Split(one, "\t")
+		rule := streamRule{Match: f[1], Time: f[2], Series: f[3], TimeFormat: f[4]}
+		data, err := os.ReadFile(f[5])
+		if err != nil {
+			t.Fatal(err)
+		}
+		data = data[:min(len(data), 48<<20)]
+		data = data[:bytes.LastIndexByte(data, '\n')+1]
+		p, err := newStreamParser(rule)
+		if err != nil {
+			t.Fatal(err)
+		}
+		type rec struct {
+			t   int64
+			s   string
+			n   int
+			r   int // record
+			set bool
+		}
+		var recs []rec
+		var cur streamMark
+		names := map[string]int{}
+		n := 0
+		for l := range bytes.Lines(data) {
+			if m, ok := p.line(bytes.TrimSuffix(l, []byte("\n"))); ok {
+				cur = streamMark{true, m.time, bytes.Clone(m.series)}
+				names[string(m.series)]++
+				n++
+			}
+			recs = append(recs, rec{cur.time, string(cur.series), len(l), n, cur.set}) // with the undated ones, or offsets would shift
+		}
+		times := make([]int64, len(recs))
+		times = times[:0]
+		for _, r := range recs {
+			if r.set {
+				times = append(times, r.t)
+			}
+		}
+		slices.Sort(times)
+		late := 0
+		hi := int64(-1 << 62)
+		for _, r := range recs {
+			if r.set && r.t < hi {
+				late++
+			}
+			if r.set {
+				hi = max(hi, r.t)
+			}
+		}
+		all := make([]string, 0, len(names))
+		for s := range names {
+			all = append(all, s)
+		}
+		slices.Sort(all)
+		fmt.Printf("%s bytes=%d records=%d series=%d late=%.1f%%\n", f[0], len(data), n, len(names), 100*float64(late)/float64(len(recs)))
+		for _, bs := range []int64{16 << 10, 64 << 10, 256 << 10} {
+			h := &streamHeader{Block: bs}
+			x := h.indexer(p, 0, streamMark{})
+			var blocks []streamBlock
+			idx := 0
+			for l := range bytes.Lines(data) {
+				x.add(l)
+				if len(x.frames) > 0 {
+					idx += len(x.frames[0])
+					x.frames = nil
+				}
+			}
+			x.finish()
+			_ = blocks
+			y := h.indexer(p, 0, streamMark{})
+			y.add(data)
+			y.finish()
+			blocks, _, _, _, _, err = streamFrames(bytes.Join(y.frames, nil), h.chain(0), -1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			idx = len(bytes.Join(y.frames, nil))
+			rnd := rand.New(rand.NewSource(177))
+			span := times[len(times)-1] - times[0]
+			res := map[string][4]int64{}
+			for range 40 {
+				at := times[rnd.Intn(len(times))]
+				s := all[rnd.Intn(len(all))]
+				for _, k := range []string{"time1pct", "time10pct", "series", "series10pct", "absent"} {
+					var q StreamQuery
+					to := at + span/100
+					switch k {
+					case "time1pct":
+						q = StreamQuery{From: &at, To: &to}
+					case "time10pct":
+						to = at + span/10
+						q = StreamQuery{From: &at, To: &to}
+					case "series":
+						q = StreamQuery{Series: []string{s}}
+					case "series10pct":
+						to = at + span/10
+						q = StreamQuery{From: &at, To: &to, Series: []string{s}}
+					case "absent":
+						q = StreamQuery{Series: []string{s + "?"}}
+					}
+					a := res[k]
+					off, i := int64(0), 0
+					for _, b := range blocks {
+						off = b.off + b.size
+						need := false
+						at := b.off
+						for ; i < len(recs) && at < off; i++ {
+							at += int64(recs[i].n)
+							need = need || q.mark(streamMark{recs[i].set, recs[i].t, []byte(recs[i].s)})
+						}
+						in := len(q.Series) == 0 || b.any || b.set.has(streamHash([]byte(q.Series[0])))
+						if in && q.spans(b.spans) {
+							a[0] += b.size
+						} else if need {
+							t.Fatalf("%s: block at %d left out", k, b.off)
+						}
+						if in && len(b.spans) > 0 && q.inTime(b.spans[0].lo, b.spans[len(b.spans)-1].hi) {
+							a[1] += b.size
+						}
+						if need {
+							a[2] += b.size
+						}
+						a[3] += b.size
+					}
+					res[k] = a
+				}
+			}
+			fmt.Printf("  block %4dK index %.3f%%", bs>>10, 100*float64(idx)/float64(len(data)))
+			for _, k := range []string{"time1pct", "time10pct", "series", "series10pct", "absent"} {
+				a := res[k]
+				fmt.Printf(" | %s %.2f%% one-span %.2f%% needed %.2f%%", k, 100*float64(a[0])/float64(a[3]), 100*float64(a[1])/float64(a[3]), 100*float64(a[2])/float64(a[3]))
+			}
+			fmt.Println()
+		}
+	}
+}

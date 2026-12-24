@@ -1,0 +1,66 @@
+zeros3.go a342db94b4a7f39e2cbfccb214b1ff55a3a3329e, zeros3_df177_test.go 3218466f37de2658635e8a4d09626ff257d1eb81, go1.27.5, 4 CPU. One process per test, all of a lane at once (times are longer than alone).
+Selection: this section's tests, and those of what it touches: the append path and its digests, the append client, operation receipts of clients, discovery, producer identity. No gate, no blanket suite.
+
+## normal
+--- PASS: TestDF177StreamExact (3.74s)
+--- PASS: TestDF177Rules (0.00s)
+--- PASS: TestDF177Index (4.47s)
+--- PASS: TestDF177Interrupted (8.26s)
+--- PASS: TestDF177Writers (2.80s)
+--- PASS: TestDF177PinsRetention (3.65s)
+--- PASS: TestDF177LongRecord (1.12s)
+--- PASS: TestDF177Damage (6.01s)
+--- PASS: TestDF177ChunkAsLongAsBody (1.08s)
+--- PASS: TestDF177Ranges (1.07s)
+--- PASS: TestDF177Lifecycle (4.31s)
+--- PASS: FuzzDF177Frames (0.01s)
+--- PASS: TestDF143AppendExactness (5.39s)
+--- PASS: TestDF143AppendRaceOneWinner (0.36s)
+--- PASS: TestDF143AppendSnapshotMaintenanceReopen (1.86s)
+--- PASS: TestDF143AppendKilled (0.57s)
+--- PASS: TestDF143AppendClient (0.37s)
+--- PASS: TestDF143AppendForeignBases (3.63s)
+--- PASS: TestDF143AppendBodyModes (0.95s)
+--- PASS: TestDF143AppendRetiredBase (2.60s)
+--- PASS: TestDF143AppendDuringMaintenance (1.65s)
+--- PASS: TestDF143NativePath (0.17s)
+--- PASS: TestDF146Clients (0.39s)
+--- PASS: TestDF147AppendRun (0.38s)
+--- PASS: TestDF147AppendLaneMix (0.43s)
+--- PASS: TestDF147AppendStreamClient (0.93s)
+--- PASS: TestDF147AppendWindowKilled (0.90s)
+--- PASS: TestSync_Discovery_Supported (0.07s)
+wall 9 s
+TestDF45ProducerIdentity: PASS
+
+## retire-all (ZEROS3_G1_RETIRE_ALL=1)
+--- PASS: TestDF177StreamExact (3.23s)
+--- PASS: TestDF177Rules (0.01s)
+--- PASS: TestDF177Index (3.88s)
+--- PASS: TestDF177Interrupted (7.89s)
+--- PASS: TestDF177Writers (2.58s)
+--- PASS: TestDF177PinsRetention (2.79s)
+--- PASS: TestDF177LongRecord (0.84s)
+--- PASS: TestDF177Damage (5.41s)
+--- PASS: TestDF177ChunkAsLongAsBody (0.53s)
+--- PASS: TestDF177Ranges (0.93s)
+--- PASS: TestDF177Lifecycle (3.85s)
+--- PASS: FuzzDF177Frames (0.00s)
+--- PASS: TestDF143AppendExactness (4.82s)
+--- PASS: TestDF143AppendClient (0.17s)
+--- PASS: TestDF143AppendRetiredBase (2.73s)
+--- PASS: TestDF147AppendStreamClient (0.62s)
+wall 8 s
+
+## race (go test -race)
+--- PASS: TestDF177StreamExact (22.89s)
+--- PASS: TestDF177Writers (11.19s)
+--- PASS: TestDF177PinsRetention (23.87s)
+--- PASS: TestDF177LongRecord (3.66s)
+--- PASS: TestDF177Damage (49.04s)
+--- PASS: TestDF177Ranges (3.54s)
+--- PASS: TestDF177Lifecycle (35.17s)
+--- PASS: TestDF147AppendStreamClient (1.33s)
+wall 51 s
+
+Fuzz: FuzzDF177Frames 25 s, 5.7 M executions, clean (on the frozen engine 2e132e6b; the decoder is the same).

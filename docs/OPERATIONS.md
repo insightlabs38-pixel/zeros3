@@ -707,6 +707,9 @@ object instead of one per batch. To keep it cheap:
   version. The journal frame of a superseded append (about 75 bytes) goes when the
   journal history is folded.
 
+- **Builds from DF143 up to DF175 could store an appended chunk under a wrong digest** (fixed in DF177): when a body below 1 MiB ended a chunk that began in earlier
+  appends and was exactly as long as the body, as a full `-batch-bytes` of 256 KiB can be. Such an object cannot be read past that chunk, and a restart can cut
+  the segment off there, with later writes. Run `verify -deep` on stores that took appends with them. The bytes cut off are in `tmp/seg-torn-*` until maintenance removes them.
 - A producer that must survive its own restart passes `-operation-id` (one ID per run,
   the same input): run again, the command skips the batches that were applied.
 
@@ -1680,6 +1683,37 @@ go vet ./...
 - Take a generation along as files: `zeros3 tree export -endpoint "$URL" -tar cache.tar $ID`, unpack it and point `GOCACHE` there.
   Bundles, archives and `transfer` work as for any tree. `zeros3 gocache status -tree $ID` shows what a generation offers.
 - Downloads are compressed on links below 200 Mbit/s (measured; `-wire-link-mbit` sets it), results that are sent always.
+
+## Ordered streams
+
+Logs and telemetry that are appended, kept in their order, and read by time or series (`zeros3 append` alone writes one object and keeps no index):
+
+```bash
+tail -F app.log | zeros3 stream append -match '^(?P<time>\S+ \S+) \S+ (?P<series>\S+)' - s3://logs/app
+zeros3 stream append -time created_at -series repo.name events.json s3://logs/events        # JSON lines
+zeros3 stream read -from 2026-12-01T10:00:00Z -to 2026-12-01T10:05:00Z -series api s3://logs/app
+zeros3 stream read s3://logs/app > app.log                                                  # every byte, in order
+```
+
+- **Order is the order of appending.** Times and series only select. Late and repeated lines stay where they came; a selection has
+  them in that order. Times have microseconds; a time without a zone is UTC. Formats without a year (syslog) put December after the
+  next January: use a source that writes years, or a stream per year.
+- A line that the rule does not match goes on with the record before it (a stack trace). Lines before the first record are in the
+  export only. A rule that matches nothing makes a stream without an index, and no error: look at `stream status`.
+- The rule and sizes belong to the stream and are given once. `-segment-bytes` (32 MiB) is what retention drops at a time;
+  `-block-bytes` (64 KiB) is what a selection reads at least. Smaller blocks read less and make a larger index.
+- **One writer at a time.** A second one is refused, and nothing that was refused is in the stream. After a crash, `stream status`
+  gives the end of what is durable; go on from there with `-at END`, which refuses if that is not the end. `-acks` prints it as it moves.
+  A last line without its newline is not sent.
+- `stream pin NAME` keeps what there is now, and prints a digest. Kept elsewhere, it proves every byte that `read -pin NAME -digest D` gives,
+  also after the stream grew. Without a digest, blocks are proven against the catalog, and the catalog is trusted.
+- `stream retain -before T | -keep-bytes N` drops whole closed segments from the front, never one that a pin holds. By time a segment goes when
+  *every* time in it is older, so one line from the future keeps it. The segment that takes appends stays. Space returns with `gc` and `repack`,
+  and history kept by versions with `prune`. A read that meets a dropped segment fails and can be started again.
+- `stream verify` reads everything and compares; `-repair` makes lost or damaged indexes again (stop the writer first). Reads go on without them, at
+  the price of whole segments.
+- Reading needs only ranged GETs. A ZeroS3 server also takes many ranges in one request and compresses them for a reader that is far away or gets
+  them slowly (`-wire`).
 
 ## Snapshots and multipart roots
 

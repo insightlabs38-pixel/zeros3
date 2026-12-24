@@ -36,6 +36,8 @@ deployment shape, and persistent-format versions. For usage, start with
   keeps no history version; see [S3_COMPAT.md](./S3_COMPAT.md) for the exact contract.
 - **Captures:** `zeros3 capture` (DF179) records buckets, volumes and trees of one application at one instant of one server, and sends,
   archives and restores them as a unit. The state is that of a crash; it is not application-consistent by itself.
+- **Ordered streams:** `zeros3 stream` (DF177) appends lines to segments, indexes them by event time and series, and reads
+  selections or all of it in order, with pins and retention. Ordinary objects, one writer at a time; not a broker or a time-series database.
 - **Experimental, default off:** optional structured representations
   (`zeros3 serve -representations shadow|prefer`) for tar, SQLite, CAR,
   Merkle snapshots, Git, Gzip/Zstd Safetensors/GGUF models, supported RocksDB/Pebble SST and Parquet pages, DEX and CLR assemblies. The ordinary CDC object stays authoritative; see

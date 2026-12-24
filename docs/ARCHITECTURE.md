@@ -833,6 +833,20 @@ A capture (section 16zj, DF179) names roots of several kinds that were seen at o
 use hold still while their layers are frozen, and under the locks for the publication of roots and for the namespace the heads and the buckets are read. Storing comes after. The record
 is `capture.json` in a generation of a small file tree, so there is no format, feature or root kind for it. It is published last and names its
 members by commitment. Members keep their own lifetimes; a generation that a mount or a session made for itself is taken over when a capture names it.
+### Ordered streams
+
+A stream (section 16zg, DF177) is a convention over ordinary objects, kept by its client: segments grown by appends, an
+index object beside each, and a catalog. No format or store feature is new. The order of the
+lines is the only identity; times and series are read out of them by a declared rule.
+
+- A segment is closed by its size alone. An append names the size it extends, so nobody can add to a closed one, and
+  its row in the catalog, itself an append at a known size, can only be written once.
+- The index follows the bytes. A crash leaves it short; readers scan the rest, the next writer continues it.
+- A block's entry holds its SHA-256, up to four time intervals and a compressed set of its series. Entries may only claim too
+  much, and lines are checked again, so a selection is exact. Frames are chained from the stream's rule and the segment's offset to the link
+  in the catalog, and a pin's digest covers the links: one digest proves any selection of bytes, though not that a writer indexed honestly
+  (`stream verify` does).
+- Retention commits the new start first, deletes objects next and rewrites the catalog last; each step can be repeated.
 
 ## Portable bundles
 
