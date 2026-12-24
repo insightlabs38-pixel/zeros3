@@ -33,3 +33,11 @@ Every fetched byte is compared with the layout (blob digest, DiffID, file bytes)
   <= 0.6x of the serving-default store where >= 50% of file bytes repeat.
 Models, labelled as such: inc wire if responses were gzip -1; per-file gzip -6 of the fetched files (what a
 zstd:chunked or eStargz pull of re-encoded blobs with other digests would fetch); SOCI-style spans (code/soci_model.py).
+
+## Addendum, before the held-out inputs (harness correction found on the development set)
+`zeros3 repack` without -apply is a dry run, so the first development canonical stores kept partly dead packs. Every
+offline arm now runs gc -apply, repack -apply -max-live-percent 100, gc -apply. Two arms are added, same procedure:
+"settled" (the pin store fully repacked, nothing else: the fair byte baseline for the offline arms) and "archive"
+(-canonical -archive -profile archive: the strongest existing exact storage, no read-cost gates). The pull and incpull
+lanes run on pin, canon and archive. The development set is measured again with this procedure. Hypotheses unchanged;
+H4 is scored against "settled" as well as the online pin store.
