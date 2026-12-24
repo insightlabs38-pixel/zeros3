@@ -99,83 +99,83 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      663    Content-defined chunking (CDC)
-//      940    Content-addressed chunk storage (CAS)
-//     3112    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11969    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    13294    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    14346    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    15570    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18949    Small-object segments (inline manifests, store level 11)
-//    20677    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    21451    Manifests (immutable, JSON)
-//    22407    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    23980    Visibility journal (append-only, checksummed)
-//    26577    Store: format, namespace, and object CRUD
-//    27506    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    30416    Sealed journal history: compressed segments behind the durable log (DF40)
-//    31953    Folded journal history: runs of what a range still means (DF144)
-//    36035    Version history/restore, history pruning, ListObjectsV2
-//    36862    SigV4 authentication (header and presigned-URL)
-//    38137    Request payload checksums and S3-shaped XML error/response types
-//    38862    HTTP routing and S3 operation handlers
-//    39769    Conditional operations (PUT/GET/HEAD preconditions)
-//    39989    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    41150    Durable operation receipts (DF146)
-//    43353    CopyObject
-//    43666    Multipart upload
-//    45682    Stats and reachability scanning
-//    50498    Verify
-//    51382    Store locking and safe offline GC
-//    51732    Offline compaction (`zeros3 compact`)
-//    53509    Pack reclamation and repacking (`zeros3 repack`)
-//    56058    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    56518    Online maintenance: epochs, pins, live GC and repack (B4)
-//    62159    Optimization scheduling: dirty families, bounded slices (DF27)
-//    62818    Physical tiers: status and pack movement (`zeros3 tier`)
-//    63730    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    64997    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    69467    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    72786    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    73991    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    74991    Delta sync client, credentials, and parallel transfer
-//    79839    Bulk logical-chunk transport (v2)
-//    80780    Recursive directory sync
-//    81745    Remote replication (`zeros3 replicate`)
-//    83127    Peer-assisted corruption repair (`zeros3 repair`)
-//    84113    Namespace (prefix/bucket) replication
-//    87044    Copy-on-write namespace fork (`zeros3 fork`)
-//    87252    Snapshots and restore
-//    89944    Structural diff and inspect (introspection)
-//    90512    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//    91212    Bundles read in place, tar streams, online export (DF151)
-//    92702    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//    98036    Portable snapshot bundles (`zeros3 bundle`)
-//   100018    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   100903    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   120991    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   135339    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   144201    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   145294    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   146409    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   147632    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   149069    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   150306    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   151761    Verified decoded-window cache (B9)
-//   154534    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   155879    Windowed and estimated similarity deltas (extracted dcore)
-//   158568    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   166759    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   173031    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   175647    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   177677    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   178800    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   183448    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   185820    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   187243    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   191965    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   193444    CLI dispatch, HTTP server/startup, and main
-//   214140    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      664    Content-defined chunking (CDC)
+//      941    Content-addressed chunk storage (CAS)
+//     3113    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    11970    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    13295    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    14347    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    15571    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18950    Small-object segments (inline manifests, store level 11)
+//    20678    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    21452    Manifests (immutable, JSON)
+//    22408    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    23981    Visibility journal (append-only, checksummed)
+//    26578    Store: format, namespace, and object CRUD
+//    27507    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    30417    Sealed journal history: compressed segments behind the durable log (DF40)
+//    31954    Folded journal history: runs of what a range still means (DF144)
+//    36036    Version history/restore, history pruning, ListObjectsV2
+//    36863    SigV4 authentication (header and presigned-URL)
+//    38138    Request payload checksums and S3-shaped XML error/response types
+//    38863    HTTP routing and S3 operation handlers
+//    39770    Conditional operations (PUT/GET/HEAD preconditions)
+//    39990    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    41151    Durable operation receipts (DF146)
+//    43354    CopyObject
+//    43667    Multipart upload
+//    45683    Stats and reachability scanning
+//    50499    Verify
+//    51383    Store locking and safe offline GC
+//    51733    Offline compaction (`zeros3 compact`)
+//    53510    Pack reclamation and repacking (`zeros3 repack`)
+//    56059    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    56519    Online maintenance: epochs, pins, live GC and repack (B4)
+//    62160    Optimization scheduling: dirty families, bounded slices (DF27)
+//    62819    Physical tiers: status and pack movement (`zeros3 tier`)
+//    63731    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    64998    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    69468    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    72787    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    73992    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    74992    Delta sync client, credentials, and parallel transfer
+//    79840    Bulk logical-chunk transport (v2)
+//    80781    Recursive directory sync
+//    81746    Remote replication (`zeros3 replicate`)
+//    83128    Peer-assisted corruption repair (`zeros3 repair`)
+//    84114    Namespace (prefix/bucket) replication
+//    87045    Copy-on-write namespace fork (`zeros3 fork`)
+//    87253    Snapshots and restore
+//    89945    Structural diff and inspect (introspection)
+//    90513    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//    91213    Bundles read in place, tar streams, online export (DF151)
+//    92703    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//    98037    Portable snapshot bundles (`zeros3 bundle`)
+//   100019    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   100904    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   120992    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   135340    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   144202    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   145295    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   146410    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   147633    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   149070    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   150307    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   151762    Verified decoded-window cache (B9)
+//   154535    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   155880    Windowed and estimated similarity deltas (extracted dcore)
+//   158569    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   166760    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   173032    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   175648    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   177678    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   178801    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   183449    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   185821    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   187244    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   191966    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   193502    CLI dispatch, HTTP server/startup, and main
+//   214198    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -192005,10 +192005,11 @@ const (
 	composeMaxSources = 100_000
 	composeMaxRanges  = 1_000_000
 
-	rootMissingMax = 64 << 10 // chunks one answer names
-	rootHoldTTL    = 2 * time.Minute
-	rootHoldsMax   = 256
+	rootHoldTTL  = 2 * time.Minute
+	rootHoldsMax = 256
 )
+
+var rootMissingMax = 64 << 10 // chunks after which an answer is cut; a variable for tests
 
 var (
 	errCompose      = errors.New("compose: invalid request")
@@ -192740,10 +192741,37 @@ func (s *Store) holdImport(k *rootKind, id string, gen uint64, commit [32]byte, 
 	}, nil
 }
 
-// rootMissing walks r from its root as far as the store holds its map nodes and lists the chunks it does not hold, at
-// most about limit of them. Nodes that base, a complete generation, has too are complete and not walked; what the walk
-// finds present is pinned for the caller's operation.
-func (s *Store) rootMissing(r, base *bundleRoot, limit int) (out []chunkSum, err error) {
+// rootCursor is where a cut answer stopped: the nodes of the levels above, and of this one up to sum, were looked at.
+type rootCursor struct {
+	level int
+	sum   [32]byte
+}
+
+func (c *rootCursor) String() string {
+	if c == nil {
+		return ""
+	}
+	return fmt.Sprintf("%d-%x", c.level, c.sum)
+}
+
+func parseRootCursor(x string) (*rootCursor, error) {
+	if x == "" {
+		return nil, nil
+	}
+	l, h, _ := strings.Cut(x, "-")
+	level, err := strconv.ParseUint(l, 10, 8)
+	sum, herr := decodeHexSHA256(h)
+	if err != nil || herr != nil {
+		return nil, fmt.Errorf("%w: from=%q", errVolumeArgument, x)
+	}
+	return &rootCursor{int(level), sum}, nil
+}
+
+// rootMissing walks r from its root as far as the store holds its map nodes and lists the chunks it does not hold. Past
+// rootMissingMax of them it stops and says where. Nodes that base, a complete generation, has too are complete and
+// not walked; what the walk finds present is pinned for the caller's operation. What lies before from is not looked
+// at again, so only a walk without from that finds nothing says that the generation is complete.
+func (s *Store) rootMissing(r, base *bundleRoot, from *rootCursor) (out []chunkSum, next *rootCursor, err error) {
 	var mine, theirs [256]map[[32]byte]volRef
 	add := func(l *[256]map[[32]byte]volRef, refs []volRef) {
 		for _, ref := range refs {
@@ -192758,7 +192786,7 @@ func (s *Store) rootMissing(r, base *bundleRoot, limit int) (out []chunkSum, err
 	if base != nil {
 		b := base.refs()
 		if b.geo != root.geo {
-			return nil, fmt.Errorf("%w: the base has another geometry", errVolumeArgument)
+			return nil, nil, fmt.Errorf("%w: the base has another geometry", errVolumeArgument)
 		}
 		add(&theirs, b.refs)
 	}
@@ -192804,14 +192832,30 @@ func (s *Store) rootMissing(r, base *bundleRoot, limit int) (out []chunkSum, err
 			}
 		}
 		load(old, func(_ volRef, p volParsed, _ error) { add(&theirs, p.nodes) }) // an unreadable one only saves less
-		for lo := 0; lo < len(walk) && len(out) < limit; lo += volWalkBatch {
-			held := walk[lo:min(lo+volWalkBatch, len(walk))]
+		done := func(ref volRef) bool {
+			return from != nil && (level > from.level || level == from.level && bytes.Compare(ref.sum[:], from.sum[:]) <= 0)
+		}
+		if level == 0 {
+			walk = slices.DeleteFunc(walk, done) // nothing lies below these
+		}
+		batch := min(volWalkBatch, rootMissingMax)
+		for lo := 0; lo < len(walk); lo += batch {
+			if len(out) >= rootMissingMax {
+				if next = (&rootCursor{level: level}); lo > 0 {
+					next.sum = walk[lo-1].sum
+				}
+				break
+			}
+			held := slices.Clone(walk[lo:min(lo+batch, len(walk))])
 			held = slices.DeleteFunc(held, func(ref volRef) bool {
 				missing(chunkSum{ref.sum, int64(ref.n)}, true)
 				return !s.knownPresent(ref.sum, int(ref.n))
 			})
 			load(held, func(ref volRef, p volParsed, perr error) {
 				add(&mine, p.nodes)
+				if perr == nil && done(ref) {
+					return
+				}
 				var be *volBaseError
 				if errors.As(perr, &be) && !s.knownPresent(be.base.sum, int(be.base.n)) {
 					perr = nil // the patch is here, its base is not
@@ -192825,13 +192869,15 @@ func (s *Store) rootMissing(r, base *bundleRoot, limit int) (out []chunkSum, err
 				}
 			})
 			if err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 		}
-		mine[level], theirs[level] = nil, nil
+		if mine[level], theirs[level] = nil, nil; next != nil {
+			break
+		}
 	}
 	left, err := s.rootMake(made)
-	return append(out, left...), err
+	return append(out, left...), next, err
 }
 
 // rootVirtual is a chunk that is stored only as a part of an object's authoritative body.
@@ -192885,15 +192931,20 @@ type RootOffer struct {
 	Generation uint64                `json:"generation"`
 	Commitment string                `json:"commitment"`
 	Missing    []syncChunkDescriptor `json:"missing,omitempty"`
+	Next       string                `json:"next,omitempty"` // the answer was cut: send this as "from" to go on there
 }
 
 // RootImport publishes r if the store holds all of it, and otherwise says what it lacks. as, when set, is the new ID
-// under which r becomes generation 1.
-func (s *Store) RootImport(raw []byte, base uint64, baseCommit [32]byte, as string) (res RootOffer, err error) {
+// under which r becomes generation 1, and from the Next of the answer before.
+func (s *Store) RootImport(raw []byte, base uint64, baseCommit [32]byte, as, from string) (res RootOffer, err error) {
 	if s.sharedOpen {
 		return res, errors.New("volume: the store is open read-only")
 	}
 	r, err := parseTypedRoot(raw)
+	if err != nil {
+		return res, err
+	}
+	at, err := parseRootCursor(from)
 	if err != nil {
 		return res, err
 	}
@@ -192926,12 +192977,15 @@ func (s *Store) RootImport(raw []byte, base uint64, baseCommit [32]byte, as stri
 			return res, err
 		}
 	}
-	miss, err := s.rootMissing(r, br, rootMissingMax)
+	miss, next, err := s.rootMissing(r, br, at)
+	if err == nil && len(miss) == 0 && (at != nil || next != nil) {
+		miss, next, err = s.rootMissing(r, br, nil)
+	}
 	if err != nil {
 		return res, err
 	}
 	if len(miss) > 0 {
-		res.Status = "missing"
+		res.Status, res.Next = "missing", next.String()
 		for _, c := range miss {
 			res.Missing = append(res.Missing, syncChunkDescriptor{hex.EncodeToString(c.sum[:]), c.n})
 		}
@@ -193035,7 +193089,7 @@ func (srv *Server) handleRoot(w http.ResponseWriter, r *http.Request, rawQuery s
 	if !ok {
 		return
 	}
-	q := parseVolQuery(rawQuery, "volume", "tree", "generation", "hold", "base", "base_commitment", "as")
+	q := parseVolQuery(rawQuery, "volume", "tree", "generation", "hold", "base", "base_commitment", "as", "from")
 	gen, base := uint64(q.num("generation", false)), uint64(q.num("base", false))
 	err := q.err
 	switch {
@@ -193071,7 +193125,7 @@ func (srv *Server) handleRoot(w http.ResponseWriter, r *http.Request, rawQuery s
 			}
 		}
 		var res RootOffer
-		if res, err = s.RootImport(body, base, bc, q.q.Get("as")); err == nil {
+		if res, err = s.RootImport(body, base, bc, q.q.Get("as"), q.q.Get("from")); err == nil {
 			writeSyncJSON(w, http.StatusOK, res)
 			return
 		}
@@ -193223,6 +193277,9 @@ func transferRoot(cfg rootTransferConfig) (res RootTransferResult, err error) {
 		if len(o.Missing) == 0 || again == 3 {
 			return res, fmt.Errorf("the destination still lacks %d chunks after round %d", len(o.Missing), res.Rounds)
 		}
+		if offer.Del("from"); o.Next != "" {
+			offer.Set("from", o.Next)
+		}
 		if again++; o.Missing[0].SHA256 != last { // maintenance there may have collected what was sent
 			again, last = 0, o.Missing[0].SHA256
 		}
@@ -193242,7 +193299,7 @@ func transferRoot(cfg rootTransferConfig) (res RootTransferResult, err error) {
 			res.Chunks++
 			res.Bytes += c.Length
 		}
-		res.Missing = nil
+		res.Missing, res.Next = nil, ""
 	}
 }
 

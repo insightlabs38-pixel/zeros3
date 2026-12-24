@@ -1,0 +1,7 @@
+Transfer of a volume of scattered 4 KiB blocks to an empty server, in process, one run each (s). "cap" is rootMissingMax, with nodes looked at 512 at a time;
+the uncapped rows are the floor. Before: every answer looked at everything again. cursor: the answer says where it stopped.
+blocks   uncapped before/cursor   cap 512 before (rounds)   cap 512 cursor (rounds)
+20000    0.14 / 0.17              0.19 (6)                  0.16 (6)
+40000    0.29 / 0.27              0.35 (8)                  0.30 (8)
+80000    0.60 / 0.52              0.82 (14)                 0.60 (14)
+A walk over 80000 held blocks takes about 20 ms. By that (a model) 100 GB of scattered blocks, 190 answers of 131,000, had cost some 10 minutes of walking, and now about 12 s.

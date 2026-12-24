@@ -489,6 +489,9 @@ func TestDF163Transfer(t *testing.T) {
 				df140Small(t, 64, 64<<10, 32)
 				df148Small(t, 8, 2, 4)
 				df150Small(t, 4<<10, 64<<10, 1<<10)
+				most := rootMissingMax
+				rootMissingMax = 8 // answers are cut at every place
+				t.Cleanup(func() { rootMissingMax = most })
 			}
 			rng := rand.New(rand.NewPCG(163, 5))
 			a, b := df163Open(t, t.TempDir()), df163Open(t, t.TempDir())
@@ -704,7 +707,7 @@ func TestDF163TransferRefusals(t *testing.T) {
 	bad := bytes.Clone(r.raw)
 	bad[60] ^= 1
 	for _, body := range [][]byte{bad, nil, r.raw[:20], []byte(ftRootMagic)} {
-		if _, err := b.RootImport(body, 0, [32]byte{}, ""); !errors.Is(err, errVolumeArgument) {
+		if _, err := b.RootImport(body, 0, [32]byte{}, "", ""); !errors.Is(err, errVolumeArgument) {
 			t.Fatalf("a damaged root: %v", err)
 		}
 	}
@@ -716,15 +719,15 @@ func TestDF163TransferRefusals(t *testing.T) {
 	mustOK(t, err)
 	df140Damage(t, b, d.refs()[0].sum)
 	b.vols.cache = volCache{}
-	if _, err := b.RootImport(d.raw, 0, [32]byte{}, newUUIDv7()); err == nil {
+	if _, err := b.RootImport(d.raw, 0, [32]byte{}, newUUIDv7(), ""); err == nil {
 		t.Fatal("a root over a damaged node was published")
 	}
 	// A repeated request for a new ID finds its own work.
 	as := newUUIDv7()
-	one, err := a.RootImport(r.raw, 0, [32]byte{}, as)
+	one, err := a.RootImport(r.raw, 0, [32]byte{}, as, "")
 	mustOK(t, err)
 	time.Sleep(time.Millisecond)
-	two, err := a.RootImport(r.raw, 0, [32]byte{}, as)
+	two, err := a.RootImport(r.raw, 0, [32]byte{}, as, "")
 	mustOK(t, err)
 	if one.Status != "imported" || two.Status != "present" || one.Commitment != two.Commitment {
 		t.Fatalf("%+v then %+v", one, two)

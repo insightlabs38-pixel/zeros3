@@ -1072,6 +1072,8 @@ Other errors: 400 `MalformedRequest` (also for unknown fields), `InvalidArgument
   about 65,536 chunks that the server lacks, or publishes the generation: `imported`, or `present` when it had it. The client
   sends the chunks (bulk transport, or a native stream) and repeats the same POST. Every answer goes one level deeper into the map,
   so what lies below a node that is still missing is not listed yet.
+- An answer with `"next"` was cut. Repeating the POST with `from=<next>` goes on there instead of looking at everything again. That is
+  only a matter of speed: the server publishes after a walk from the start, whatever `from` said.
 - The server derives what a generation needs from the root alone, checks a tree as a whole, and publishes only what is
   complete. Chunks sent before that are garbage until then: maintenance may collect them, and the next answer names them again.
 - `base=<N>&base_commitment=<hex>` must name the head when the server has the volume or tree already. `as=<UUID>` makes the content
