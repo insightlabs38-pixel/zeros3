@@ -729,7 +729,7 @@ func (t *treePeer) render(ctx context.Context, r *FileTreeRoot, path string, off
 				return err
 			}
 			defer resp.Body.Close()
-			if resp.StatusCode != http.StatusPartialContent || resp.ContentLength != int64(len(p)) {
+			if resp.StatusCode != http.StatusPartialContent || resp.ContentLength >= 0 && resp.ContentLength != int64(len(p)) {
 				return bulkStatusError("range of "+path, resp)
 			}
 			n, err := io.ReadFull(resp.Body, p)
@@ -861,6 +861,11 @@ func (p *rsPlace) read(f io.ReaderAt, fn func(at int64, b []byte) bool) error {
 	}
 	w := e.weave
 	x := &w.src[p.src]
+	stride := x.n
+	for _, l := range w.lanes {
+		stride = min(stride, l.stride)
+	}
+	span := min((x.n/stride+2)*w.period, 256<<10) // of the file, that the source reaches
 	var b []byte
 	at, bad, stop := int64(0), error(nil), false // b is the pattern from at on
 	w.runs(e.off, e.off+e.n, w.ends[p.src]-x.n, x.n, func(to, from, k int64) {
@@ -868,7 +873,7 @@ func (p *rsPlace) read(f io.ReaderAt, fn func(at int64, b []byte) bool) error {
 			return
 		}
 		if to < at || to+k > at+int64(len(b)) {
-			n := min(e.n-to, max(k, 256<<10))
+			n := min(e.n-to, max(k, span))
 			b, at = slices.Grow(b[:0], int(n))[:n], to
 			if got, err := f.ReadAt(b, e.start()+to); got < len(b) {
 				bad = cmpErr(err, io.ErrUnexpectedEOF)
@@ -1729,7 +1734,7 @@ func restoreTree(ctx context.Context, cfg treeRestoreConfig) (res TreeRestoreRes
 		for _, o := range t.out {
 			err = errors.Join(err, o.close())
 		}
-		if err != nil && t.res.Fetched+t.res.Ranges < 1<<20 { // what cost nothing helps nobody
+		if err != nil && t.res.Fetched+t.res.Ranges < 256<<10 { // what cost nothing helps nobody
 			ftRemoveStage(t.stage)
 		}
 	}()
@@ -1806,32 +1811,57 @@ func restoreTree(ctx context.Context, cfg treeRestoreConfig) (res TreeRestoreRes
 	}
 	t.res.Millis.Fetch = lap()
 
-	// Files found whole: linked, or copied.
+	// Files found whole: linked, or copied. An inode may go on if all its names are in directories that go away, and as
+	// one file: names it had in common may be files of their own now.
+	names, inUse := map[uint64]uint64{}, map[uint64]bool{}
+	node := func(i fs.FileInfo) *syscall.Stat_t { st, _ := i.Sys().(*syscall.Stat_t); return st }
+	for k, d := range t.dirs {
+		for _, i := range d.files {
+			if st := node(i); d.link && st != nil {
+				names[st.Ino]++
+				inUse[st.Ino] = inUse[st.Ino] || k == replaced
+			}
+		}
+	}
 	whole, shared := make([]bool, len(t.l.files)), make([]bool, len(t.l.files))
 	errs := make([]error, len(whole))
+	from := make([]int, len(whole)) // a directory with the file, less one
 	parallelFor(len(whole), maintWorkers(), 1, func(f int) {
-		for k, d := range t.dirs {
-			i := &t.l.files[f]
-			if !t.same(f, k) {
-				continue
-			}
-			from := filepath.Join(d.dir, i.Path)
-			if errs[f] = t.out[f].drop(); errs[f] != nil {
+		for k := range t.dirs {
+			if t.same(f, k) {
+				from[f] = k + 1
+				errs[f] = t.out[f].drop()
 				return
 			}
-			if d.link && os.Link(from, t.out[f].path) == nil {
-				st, ok := d.files[i.Path].Sys().(*syscall.Stat_t)
-				shared[f] = k == replaced || !ok || st.Nlink > 1 // a directory in use has the file too
-			} else if errs[f] = t.copyFile(from, d.files[i.Path], t.out[f]); errs[f] != nil {
-				return
-			} else {
-				t.written.Add(i.Size)
+		}
+	})
+	if err := errors.Join(errs...); err != nil {
+		return res, err
+	}
+	taken := map[uint64]bool{}
+	link := make([]bool, len(whole))
+	for f, k := range from {
+		if k > 0 && t.dirs[k-1].link {
+			if st := node(t.dirs[k-1].files[t.l.files[f].Path]); st != nil && uint64(st.Nlink) == names[st.Ino] && !taken[st.Ino] {
+				taken[st.Ino], link[f], shared[f] = true, true, inUse[st.Ino]
 			}
-			whole[f] = true
-			atomic.AddInt64(&t.res.Unchanged, 1)
-			atomic.AddInt64(&t.res.UnchangedBytes, i.Size)
+		}
+	}
+	parallelFor(len(whole), maintWorkers(), 1, func(f int) {
+		if from[f] == 0 {
 			return
 		}
+		d, i := t.dirs[from[f]-1], &t.l.files[f]
+		if p := filepath.Join(d.dir, i.Path); !link[f] || os.Link(p, t.out[f].path) != nil {
+			shared[f] = false
+			if errs[f] = t.copyFile(p, d.files[i.Path], t.out[f]); errs[f] != nil {
+				return
+			}
+			t.written.Add(i.Size)
+		}
+		whole[f] = true
+		atomic.AddInt64(&t.res.Unchanged, 1)
+		atomic.AddInt64(&t.res.UnchangedBytes, i.Size)
 	})
 	if err := errors.Join(errs...); err != nil {
 		return res, err
