@@ -1,0 +1,9 @@
+set	family	source	package	member	kind	n
+dev	esbuild-elf	npm	@esbuild/linux-x64	package/bin/esbuild	hist	5
+dev	vue-js	npm	vue	package/dist/vue.global.js	hist	8
+dev	mdnbcd-json	npm	@mdn/browser-compat-data	package/data.json	hist	4
+dev	echarts-tgz	npm	echarts	*	opaque	3
+hold	lightningcss-node	npm	lightningcss-linux-x64-gnu	package/lightningcss.linux-x64-gnu.node	hist	6
+hold	typescript-js	npm	typescript	package/lib/typescript.js	hist	6
+hold	phicons-json	npm	@iconify-json/ph	package/icons.json	hist	6
+hold	lxml-whl	pypi	lxml	cp312-cp312-manylinux*x86_64.whl	opaque	4

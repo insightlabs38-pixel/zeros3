@@ -5,4 +5,4 @@
 - Baseline pin: research/next 0ab0dc7fa6a5f21f1a4523e0207c39d30c2da0b4 (DF160_COMPLETE DF161_COMPLETE DF162_COMPLETE
   DF163_COMPLETE DF160_DF161_DF162_DF163_INTEGRATED, all leases released), engine blob 24ce0cc20ce24b858abfdddd02d7885196651f6f.
 - Predecessor slot DF160: READY 55ca3522, lease released, merged in the pin. No recovery was needed.
-- Next: trace the remote range path in the current source, measure its remaining cost, choose the mechanism.
+- Checkpoint: engine in progress (section 13g planned dependencies). Lab: code/zeros3_df164lab_test.go.txt (tag df164lab, copied to the root).
