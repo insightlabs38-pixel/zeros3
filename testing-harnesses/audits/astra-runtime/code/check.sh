@@ -3,6 +3,9 @@
 set -eu
 bin=$1
 case "$2" in
+ frame-run) sel='^(TestAstraFrameRun|TestAstraLiteralPieces|TestDF127ServedLongReads|TestDF125OverlappedReads|TestDF127ApplyResidual|TestDF127SparseUnits)$'; n=6;;
+ frame-run-retired) sel='^(TestAstraFrameRun|TestAstraSerialWindow)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ frame-run-race) sel='^(TestAstraFrameRun|TestDF125OverlappedReads)$'; n=2;;
  literal) sel='^(TestAstraLiteralPieces|TestDF106RawFramesExecutedInPlace|TestDF106RawFramesMalformed|TestDF106RawFramesCorruptPiece|TestDF127ServedLongReads|TestDF127SparseUnits)$'; n=6;;
  literal-retired) sel='^(TestAstraLiteralPieces|TestAstraSerialWindow)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  literal-race) sel='^(TestAstraLiteralPieces|TestDF127ServedLongReads)$'; n=2;;

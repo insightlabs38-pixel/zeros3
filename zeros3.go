@@ -146,21 +146,21 @@ import (
 //    88704    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    89584    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //   109669    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   123962    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   132548    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   133645    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   134784    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   136221    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   137458    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   138913    Verified decoded-window cache (B9)
-//   141862    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   143207    Windowed and estimated similarity deltas (extracted dcore)
-//   145887    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   154073    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   160345    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   162566    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   166232    CLI dispatch, HTTP server/startup, and main
-//   186916    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   124001    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   132587    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   133684    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   134823    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   136260    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   137497    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   138952    Verified decoded-window cache (B9)
+//   141901    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   143246    Windowed and estimated similarity deltas (extracted dcore)
+//   145926    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   154112    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   160384    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   162605    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   166271    CLI dispatch, HTTP server/startup, and main
+//   186955    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -115675,34 +115675,73 @@ func (x *authLong) readAt(b authBody, p []byte, off int64) error {
 	return nil
 }
 
+// A single extent over an XD body intersects consecutive frames.
+// Keep their original table as the work queue. Building a second list
+// of units (including empty window-segment descriptors) can consume
+// several times the size of a small-frame object.
+type authFrameRun struct {
+	frames []xdFrame
+	first  int
+}
+
+func frameRun(fs []xdFrame, e authLongExt) authFrameRun {
+	first := sort.Search(len(fs), func(i int) bool { return fs[i].tpos+fs[i].span > e.off })
+	last := sort.Search(len(fs), func(i int) bool { return fs[i].tpos >= e.off+int64(len(e.p)) })
+	return authFrameRun{fs[first:last], first}
+}
+func (r authFrameRun) unit(i int) authLongUnit {
+	f := r.frames[i]
+	return authLongUnit{frame: int32(r.first + i), tpos: f.tpos, tlen: f.span, last: i == len(r.frames)-1}
+}
+
 // fillDelta produces exts of the delta body d over bases.
 func (x *authLong) fillDelta(d authBody, bases []authBody, exts []authLongExt) error {
 	in := x.basesOf(d, bases)
-	us, err := x.units(d, exts)
-	if err != nil {
-		return err
+	var run authFrameRun
+	var us []authLongUnit
+	if b, ok := d.(*authDeltaBody); ok && len(exts) == 1 {
+		run = frameRun(b.hdr.frames, exts[0])
+	} else {
+		var err error
+		us, err = x.units(d, exts)
+		if err != nil {
+			return err
+		}
+	}
+	length := func(i int) int64 {
+		if us != nil {
+			return us[i].tlen
+		}
+		return run.frames[i].span
 	}
 	var held [][]authLongCopy
 	n := 0
-	for len(us) > 0 {
-		k, span := 1, us[0].tlen
-		for k < len(us) && span+us[k].tlen <= authLongDecode {
-			span += us[k].tlen
+	count := len(us) + len(run.frames)
+	for base := 0; base < count; {
+		k, span := 1, length(base)
+		for base+k < count && span+length(base+k) <= authLongDecode {
+			span += length(base + k)
 			k++
 		}
 		cs := make([][]authLongCopy, k)
 		if err := x.each(k, func(i int, _ *packHandles) (err error) {
-			cs[i], err = x.step(d, in, us[i], exts)
+			var u authLongUnit
+			if us != nil {
+				u = us[base+i]
+			} else {
+				u = run.unit(base + i)
+			}
+			cs[i], err = x.step(d, in, u, exts)
 			return err
 		}); err != nil {
 			return err
 		}
-		us = us[k:]
+		base += k
 		for _, c := range cs {
 			n += len(c)
 		}
 		held = append(held, cs...)
-		if n >= authLongCopies || len(us) == 0 {
+		if n >= authLongCopies || base == count {
 			if err := x.scatter(in, held, n, exts); err != nil {
 				return err
 			}
