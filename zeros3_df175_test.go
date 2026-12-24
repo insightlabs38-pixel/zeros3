@@ -252,6 +252,9 @@ func TestDF175GoCommand(t *testing.T) {
 	s := df163Open(t, t.TempDir())
 	peer := df145Serve(t, s)
 	tree := df175Cache(t, peer)
+	conf := t.TempDir() // without it a first run of the go command starts a process of its own for telemetry
+	mustOK(t, os.MkdirAll(filepath.Join(conf, "go", "telemetry"), 0o755))
+	mustOK(t, os.WriteFile(filepath.Join(conf, "go", "telemetry", "mode"), []byte("off"), 0o644))
 	src := t.TempDir()
 	mustOK(t, os.WriteFile(filepath.Join(src, "go.mod"), []byte("module m\n"), 0o644))
 	for _, p := range []string{"a", "b"} { // no imports: nothing of the standard library is built
@@ -263,7 +266,7 @@ func TestDF175GoCommand(t *testing.T) {
 		cmd := exec.Command(gobin, "build", "-x", "./...")
 		cmd.Dir = src
 		cmd.Env = append(slices.DeleteFunc(os.Environ(), func(e string) bool { return strings.HasPrefix(e, "GOCACHE") || strings.HasPrefix(e, "GOFLAGS") }),
-			append(env, "GOTOOLCHAIN=local", "GOWORK=off", "CGO_ENABLED=0")...)
+			append(env, "GOTOOLCHAIN=local", "GOWORK=off", "CGO_ENABLED=0", "XDG_CONFIG_HOME="+conf)...)
 		out, err := cmd.CombinedOutput()
 		if err != nil {
 			t.Fatalf("go build: %v\n%s", err, out)
