@@ -1,0 +1,750 @@
+From a83061b37fb659ef067fc2ba478ff25e1c91d520 Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Thu, 24 Dec 2026 17:01:13 +0000
+Subject: [PATCH 1/2] Read cold protection domains last and leave them to
+ protect check
+
+A domain declared with -cold-domain counts towards every promise, but its
+columns are read only where the other domains do not give k proven columns
+of a slice row, and the online check leaves its files to protect check.
+Repair and restore reports count the bytes read from cold domains.
+---
+ zeros3.go          | 142 +++++++++++++++++-----
+ zeros3_f57_test.go | 292 +++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 402 insertions(+), 32 deletions(-)
+ create mode 100644 zeros3_f57_test.go
+
+diff --git a/zeros3.go b/zeros3.go
+index ca04c184..59c6f64e 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -175947,6 +175947,7 @@ func hcLz4z3XXH32(b []byte, seed uint32) uint32 {
+ 
+ const (
+ 	protConfigName = "PROTECT.json"
++	protClassCold  = "cold"
+ 	protLocalDir   = "protect"
+ 	protDomainSub  = "zeros3-protect"
+ 	protDomainFile = "DOMAIN"
+@@ -176182,8 +176183,14 @@ type protDomainConf struct {
+ 	// Group names what takes this domain and others of the same group down together: a host, an enclosure, an account.
+ 	// The operator declares it; a directory shows nothing of the kind. A domain without one is a group of its own.
+ 	Group string `json:"group,omitempty"`
++	// Class "cold" (F57): a medium that is cheap to keep and dear or slow to read (an archive class, a drive that is
++	// mounted on demand). Its columns count towards every promise as any other; they are read only where the other
++	// domains cannot give a slice row, and the online check leaves them to `protect check`. "" is every other domain.
++	Class string `json:"class,omitempty"`
+ }
+ 
++func (d protDomainConf) cold() bool { return d.Class == protClassCold }
++
+ func (d protDomainConf) group() string { return cmp.Or(d.Group, "\x00"+d.ID) }
+ 
+ // protTolerates is how many groups may be lost with any m columns, given the columns in each.
+@@ -176244,6 +176251,9 @@ func (c *protectConfig) validate() error {
+ 	}
+ 	seen := map[string]bool{}
+ 	for _, d := range c.Domains {
++		if d.Class != "" && d.Class != protClassCold {
++			return fmt.Errorf("protect: domain %q has the unknown class %q", d.Path, d.Class)
++		}
+ 		if !filepath.IsAbs(d.Path) || seen[d.Path] || seen[d.ID] || len(d.ID) != 32 {
+ 			return fmt.Errorf("protect: domain %q must be one absolute path and one identity, named once", d.Path)
+ 		}
+@@ -176322,7 +176332,8 @@ func protSharedDevices(paths []string) (shared []string, err error) {
+ type protInitOptions struct {
+ 	K, M         int // M < 0: chosen
+ 	Domains      []string
+-	Adopt        bool // take existing sets over from the directory that owns them
++	Cold         []string // domains of class cold, as Domains; they follow those in the configuration
++	Adopt        bool     // take existing sets over from the directory that owns them
+ 	SharedDevice bool
+ }
+ 
+@@ -176337,7 +176348,7 @@ func protectInit(root string, o protInitOptions) error {
+ 		return err
+ 	}
+ 	c := protectConfig{FormatVersion: 1, K: o.K, M: o.M, Slice: protDefaultSlice, Column: protDefaultColumn, SharedDevice: o.SharedDevice}
+-	n := len(o.Domains)
++	n := len(o.Domains) + len(o.Cold)
+ 	if c.M < 0 {
+ 		c.M = 2
+ 		if n > 0 && n < 4 {
+@@ -176371,8 +176382,11 @@ func protectInit(root string, o protInitOptions) error {
+ 			}
+ 		}
+ 		paths := []string{root}
+-		for _, p := range o.Domains {
+-			group := ""
++		for i, p := range slices.Concat(o.Domains, o.Cold) {
++			group, class := "", ""
++			if i >= len(o.Domains) {
++				class = protClassCold
++			}
+ 			if g, path, ok := strings.Cut(p, "="); ok && g != "" && !strings.ContainsRune(g, filepath.Separator) {
+ 				group, p = g, path
+ 			}
+@@ -176388,7 +176402,7 @@ func protectInit(root string, o protInitOptions) error {
+ 			if err != nil {
+ 				return err
+ 			}
+-			c.Domains = append(c.Domains, protDomainConf{Path: p, ID: id, Group: group})
++			c.Domains = append(c.Domains, protDomainConf{Path: p, ID: id, Group: group, Class: class})
+ 			paths = append(paths, base)
+ 		}
+ 		if err := c.validate(); err != nil {
+@@ -176499,6 +176513,7 @@ type protPlace struct {
+ 	dir   string
+ 	group string
+ 	local bool
++	cold  bool // read last, checked only by `protect check` (protDomainConf.Class)
+ 	lock  *storeLock
+ }
+ 
+@@ -176535,7 +176550,7 @@ func openProtPlaces(root string, c *protectConfig, write bool) (*protPlaces, err
+ 		if err == nil && id != d.ID {
+ 			err = errors.New("another domain is mounted there")
+ 		}
+-		pl := protPlace{dir: filepath.Join(base, c.Set), group: d.group()}
++		pl := protPlace{dir: filepath.Join(base, c.Set), group: d.group(), cold: d.cold()}
+ 		if err == nil {
+ 			_, err = os.Stat(pl.dir)
+ 		}
+@@ -177132,8 +177147,9 @@ func protEncodePack(path, id string, g protGeom, local bool, p *protPlaces, ps *
+ // ---- reading sets ----------------------------------------------------------------------------------------------------
+ 
+ type protSource struct {
+-	f   *os.File
+-	off int64 // of the column in f
++	f    *os.File
++	off  int64 // of the column in f
++	cold bool  // in a domain of class cold
+ }
+ 
+ // protReader reads a set's columns from its files, and from the pack where one is given. Every slice it returns
+@@ -177147,6 +177163,10 @@ type protReader struct {
+ 	cache map[[2]int][]byte // ReadAt; at most protReadCache slices
+ 	pace  func() error      // nil, or run between the rows of a rebuild
+ 	read  int64             // slice bytes read
++	// order is the columns, those with a source outside cold domains first (F57): a column only cold domains hold is
++	// read where the others do not give k proven columns of a row, and decoded from them otherwise.
++	order    []int
++	coldRead int64 // of read, the bytes from cold domains
+ 	// rebuilt counts the bytes protWritePack took from the set.
+ 	rebuilt int64
+ 	bad     int // slices refused
+@@ -177194,7 +177214,7 @@ func openProtSet(ps *protSet, p *protPlaces, pack string) (*protReader, error) {
+ 		}
+ 		off := m.g.metaLen(m.first, m.count, m.all)
+ 		for j := m.first; j < m.first+m.count; j++ {
+-			r.src[j] = append(r.src[j], protSource{f, off})
++			r.src[j] = append(r.src[j], protSource{f, off, p.all[pf.place].cold})
+ 			off += m.g.colBytes(j)
+ 		}
+ 	}
+@@ -177209,12 +177229,23 @@ func openProtSet(ps *protSet, p *protPlaces, pack string) (*protReader, error) {
+ 		}
+ 		r.files = append(r.files, f)
+ 		for j := range r.g.k {
+-			r.src[j] = append(r.src[j], protSource{f, int64(j) * r.g.colLen()})
++			r.src[j] = append(r.src[j], protSource{f, int64(j) * r.g.colLen(), false})
+ 		}
+ 	}
++	r.order = make([]int, len(r.src))
++	for j := range r.src {
++		slices.SortStableFunc(r.src[j], func(a, b protSource) int { return cmp.Compare(b2i(a.cold), b2i(b.cold)) })
++		r.order[j] = j
++	}
++	slices.SortStableFunc(r.order, func(a, b int) int { return cmp.Compare(b2i(r.dear(a)), b2i(r.dear(b))) })
+ 	return r, nil
+ }
+ 
++// dear is a column whose every source is in a cold domain.
++func (r *protReader) dear(j int) bool {
++	return r.g.colBytes(j) > 0 && len(r.src[j]) > 0 && r.src[j][0].cold
++}
++
+ // slice returns slice s of column j from any source that proves itself, or nil.
+ func (r *protReader) slice(j, s int) []byte {
+ 	lo, hi := r.g.span(j, s)
+@@ -177225,6 +177256,9 @@ func (r *protReader) slice(j, s int) []byte {
+ 	for _, src := range r.src[j] {
+ 		if _, err := src.f.ReadAt(b, src.off+lo); err == nil {
+ 			r.read += int64(len(b))
++			if src.cold {
++				r.coldRead += int64(len(b))
++			}
+ 			if sha256.Sum256(b) == r.sums[j][s] {
+ 				return b
+ 			}
+@@ -177235,14 +177269,21 @@ func (r *protReader) slice(j, s int) []byte {
+ }
+ 
+ // row returns the data slices need of row s: read where a source proves itself, decoded from k proven columns
+-// otherwise. Columns that end before the row are zeros and count as proven.
++// otherwise. Columns that end before the row are zeros and count as proven. Helpers are taken in r.order, so a
++// column only cold domains hold is read where the others do not give k proven columns of the row.
+ func (r *protReader) row(s int, need []int) (map[int][]byte, error) {
+ 	out := map[int][]byte{}
+ 	var lost []int
++	tried := map[int]bool{}
+ 	for _, j := range need {
+ 		if lo, hi := r.g.span(j, s); lo == hi {
+ 			continue
+ 		}
++		if r.dear(j) {
++			lost = append(lost, j)
++			continue
++		}
++		tried[j] = true
+ 		if b := r.slice(j, s); b != nil {
+ 			out[j] = b
+ 		} else {
+@@ -177254,19 +177295,29 @@ func (r *protReader) row(s int, need []int) (map[int][]byte, error) {
+ 	}
+ 	var use []int
+ 	got := make([][]byte, 0, r.g.k)
+-	for j := 0; j < r.g.k+r.g.m && len(use) < r.g.k; j++ {
++	for _, j := range r.order {
++		if len(use) >= r.g.k {
++			break
++		}
+ 		b, ok := out[j]
+ 		if lo, hi := r.g.span(j, s); lo == hi {
+ 			ok = true
+ 		}
+-		if !ok && !slices.Contains(lost, j) {
++		if !ok && !tried[j] {
++			tried[j] = true
+ 			b = r.slice(j, s)
+-			ok = b != nil
++			if ok = b != nil; ok && slices.Contains(lost, j) {
++				out[j] = b
++				lost = slices.DeleteFunc(lost, func(i int) bool { return i == j })
++			}
+ 		}
+ 		if ok {
+ 			use, got = append(use, j), append(got, b)
+ 		}
+ 	}
++	if len(lost) == 0 {
++		return out, nil
++	}
+ 	if len(use) < r.g.k {
+ 		return nil, fmt.Errorf("protect: %d of %d needed columns are intact in slice row %d", len(use), r.g.k, s)
+ 	}
+@@ -177806,7 +177857,8 @@ type protRepairReport struct {
+ 	RebuiltPacks  []string `json:"rebuilt_lost_packs,omitempty"` // in the order they came back
+ 	FirstMs       float64  `json:"first_rebuilt_ms,omitempty"`
+ 	HelperBytes   int64    `json:"helper_bytes_read"`
+-	Refused       int      `json:"slices_refused"` // read, but not what the set commits to
++	ColdBytes     int64    `json:"cold_bytes_read,omitempty"` // of helper_bytes_read, from domains of class cold
++	Refused       int      `json:"slices_refused"`            // read, but not what the set commits to
+ 	Unrecoverable []string `json:"unrecoverable,omitempty"`
+ 	Missing       []string `json:"missing_domains,omitempty"`
+ 	// Meta is the state of the newest metadata generation (section 16j2) as found. MetaRewritten: a repair published it anew.
+@@ -177816,9 +177868,10 @@ type protRepairReport struct {
+ 
+ func (r *protRepairReport) used(rd *protReader) {
+ 	r.HelperBytes += rd.read
++	r.ColdBytes += rd.coldRead
+ 	r.Refused += rd.bad
+ 	r.RebuiltBytes += rd.rebuilt
+-	rd.read, rd.bad, rd.rebuilt = 0, 0, 0
++	rd.read, rd.coldRead, rd.bad, rd.rebuilt = 0, 0, 0, 0
+ }
+ 
+ // protPackSound proves a pack file to be the pack its name says, without decoding records.
+@@ -177929,7 +177982,7 @@ func protectRepairFiles(ctx context.Context, root string, only map[string]bool,
+ 			}
+ 		}
+ 		for _, ps := range sets[id] {
+-			ok, bad := ps.sound(p)
++			ok, bad := ps.sound(p, false)
+ 			rep.DamagedFiles = append(rep.DamagedFiles, bad...)
+ 			if len(ok) == len(ps.files) || !apply || !owner || damage != nil || len(p.missing) > 0 {
+ 				continue
+@@ -177950,9 +178003,14 @@ func protectRepairFiles(ctx context.Context, root string, only map[string]bool,
+ }
+ 
+ // sound returns the files of the set that prove themselves and lists the others that are there.
+-func (ps *protSet) sound(p *protPlaces) (ok []protFile, bad []string) {
++// sound reads the set's files; with warm, files in cold domains are taken as they are, unread.
++func (ps *protSet) sound(p *protPlaces, warm bool) (ok []protFile, bad []string) {
+ 	for _, pf := range ps.files {
+ 		path := filepath.Join(p.all[pf.place].dir, pf.name)
++		if warm && p.all[pf.place].cold {
++			ok = append(ok, pf)
++			continue
++		}
+ 		if err := protFileSound(path, pf); err != nil && protExists(path) {
+ 			bad = append(bad, path+": "+err.Error())
+ 		} else {
+@@ -178283,6 +178341,7 @@ type protStatus struct {
+ 	Metadata *protMetaStatus `json:"metadata_generation,omitempty"`
+ 
+ 	Domains        int      `json:"domains,omitempty"`
++	ColdDomains    int      `json:"cold_domains,omitempty"` // of domains: read last, checked by protect check alone
+ 	MissingDomains []string `json:"missing_domains,omitempty"`
+ 	SharedDevice   []string `json:"domains_on_a_shared_device,omitempty"`
+ 	Owner          bool     `json:"owner"`
+@@ -178302,6 +178361,9 @@ func protectStatus(root string) (st protStatus, err error) {
+ 	}
+ 	defer p.close()
+ 	st.K, st.M, st.Domains, st.MissingDomains = cfg.K, cfg.M, len(cfg.Domains), p.missing
++	for _, d := range cfg.Domains {
++		st.ColdDomains += b2i(d.cold())
++	}
+ 	st.Limits = "everything under outside_bytes: use a managed backup or a peer for it"
+ 	st.Mode, st.Owner = "local", true
+ 	declared := false
+@@ -178444,8 +178506,9 @@ func runProtect(args []string) {
+ 	m := flags.Int("m", -1, "init: parity columns per pack, the losses survived (-1: 2; 1 with two or three domains, 0 with one)")
+ 	adopt := flags.Bool("adopt", false, "init: take the sets over from the store directory that owned them")
+ 	shared := flags.Bool("allow-shared-device", false, "init: accept domains on one device (tests, or devices the kernel does not tell apart)")
+-	var domains, packs packIDList
++	var domains, cold, packs packIDList
+ 	flags.Var(&domains, "domain", "init: a directory in a failure domain, or GROUP=directory, where domains of one group fail together (repeatable; none: parity beside the store)")
++	flags.Var(&cold, "cold-domain", "init: a domain as -domain on a medium dear or slow to read: read only where the others do not suffice, checked by protect check alone (repeatable)")
+ 	flags.Var(&packs, "pack", "check, repair: only this pack id (repeatable; a scrub's tier/id is accepted)")
+ 	flags.Parse(args[1:])
+ 	if *root == "" || flags.NArg() != 0 {
+@@ -178491,7 +178554,7 @@ func runProtect(args []string) {
+ 	defer lock.release()
+ 	switch args[0] {
+ 	case "init":
+-		fail(protectInit(*root, protInitOptions{K: *k, M: *m, Domains: domains, Adopt: *adopt, SharedDevice: *shared}))
++		fail(protectInit(*root, protInitOptions{K: *k, M: *m, Domains: domains, Cold: cold, Adopt: *adopt, SharedDevice: *shared}))
+ 		st, err := protectStatus(*root)
+ 		fail(err)
+ 		print(st)
+@@ -178895,7 +178958,7 @@ func readProtGen(path string, seq uint64) (*protGeneration, error) {
+ func protMetaPlaces(p *protPlaces, create bool) (*protPlaces, error) {
+ 	mp := &protPlaces{missing: p.missing}
+ 	for _, d := range p.all {
+-		m := protPlace{dir: filepath.Join(d.dir, protMetaDir), group: d.group, local: d.local}
++		m := protPlace{dir: filepath.Join(d.dir, protMetaDir), group: d.group, local: d.local, cold: d.cold}
+ 		if !d.local && create {
+ 			if err := os.MkdirAll(filepath.Join(m.dir, "tmp"), 0o755); err != nil {
+ 				return nil, err
+@@ -180142,6 +180205,7 @@ type protRestoreReport struct {
+ 	Packs       int                      `json:"packs"`
+ 	Bytes       int64                    `json:"bytes_written"`
+ 	HelperBytes int64                    `json:"helper_bytes_read"`
++	ColdBytes   int64                    `json:"cold_bytes_read,omitempty"` // of helper_bytes_read, from -cold-domain directories
+ 	Refused     int                      `json:"slices_refused"`
+ 	LeftOut     map[string]string        `json:"left_out,omitempty"`
+ 	// Unrecoverable names each part that too few domains hold; nothing is installed then.
+@@ -180155,10 +180219,11 @@ type protRestoreReport struct {
+ var errProtRestore = errors.New("protect restore: the domains do not hold enough to rebuild the store; nothing was written to the destination")
+ 
+ // protRestorePlaces opens the directories of one store's set in the given domains, without any file of the store.
+-func protRestorePlaces(domains []string, set string) (*protPlaces, string, error) {
++func protRestorePlaces(domains, cold []string, set string) (*protPlaces, string, error) {
+ 	found := map[string][]string{} // set -> directories
+ 	var absent []string
+-	for _, d := range domains {
++	coldDir := map[string]bool{}
++	for _, d := range slices.Concat(domains, cold) {
+ 		base := filepath.Join(d, protDomainSub)
+ 		ents, err := os.ReadDir(base)
+ 		if err != nil {
+@@ -180168,6 +180233,9 @@ func protRestorePlaces(domains []string, set string) (*protPlaces, string, error
+ 		for _, e := range ents {
+ 			if e.IsDir() && isLowerHex(e.Name(), 32) && (set == "" || set == e.Name()) {
+ 				found[e.Name()] = append(found[e.Name()], filepath.Join(base, e.Name()))
++				if slices.Contains(cold, d) {
++					coldDir[filepath.Join(base, e.Name())] = true
++				}
+ 			}
+ 		}
+ 	}
+@@ -180182,7 +180250,7 @@ func protRestorePlaces(domains []string, set string) (*protPlaces, string, error
+ 		slices.Sort(dirs)
+ 		p := &protPlaces{all: []protPlace{{local: true}}, missing: absent}
+ 		for _, dir := range slices.Compact(dirs) {
+-			pl := protPlace{dir: dir}
++			pl := protPlace{dir: dir, cold: coldDir[dir]}
+ 			// A shared lock keeps the owner's maintenance from retiring what is read. A domain without the file is read as it is.
+ 			if f, err := os.Open(filepath.Join(dir, protOwnerFile)); err == nil {
+ 				if err := syscall.Flock(int(f.Fd()), syscall.LOCK_SH|syscall.LOCK_NB); err != nil {
+@@ -180201,7 +180269,7 @@ func protRestorePlaces(domains []string, set string) (*protPlaces, string, error
+ 
+ // protectRestore builds the store of the newest generation in the domains at dest, which must not exist. It works in
+ // a directory beside dest and renames it only after the rebuilt store passed the deep verification.
+-func protectRestore(ctx context.Context, domains []string, set, dest string) (rep protRestoreReport, vr VerifyResult, err error) {
++func protectRestore(ctx context.Context, domains []string, set, dest string, cold ...string) (rep protRestoreReport, vr VerifyResult, err error) {
+ 	start := time.Now()
+ 	defer func() { rep.Ms = msSince(start) }()
+ 	if dest, err = filepath.Abs(dest); err != nil {
+@@ -180210,7 +180278,7 @@ func protectRestore(ctx context.Context, domains []string, set, dest string) (re
+ 	if _, err := os.Lstat(dest); !os.IsNotExist(err) {
+ 		return rep, vr, fmt.Errorf("protect restore: %s exists", dest)
+ 	}
+-	p, set, err := protRestorePlaces(domains, set)
++	p, set, err := protRestorePlaces(domains, cold, set)
+ 	if err != nil {
+ 		return rep, vr, err
+ 	}
+@@ -180293,7 +180361,7 @@ func protectRestore(ctx context.Context, domains []string, set, dest string) (re
+ 			}
+ 			_, err = protWritePack(r, work, nil, func(staged string, _ packInfo, _ []packEntry) error { return os.Rename(staged, to) })
+ 			mu.Lock()
+-			rep.HelperBytes, rep.Refused = rep.HelperBytes+r.read, rep.Refused+r.bad
++			rep.HelperBytes, rep.Refused, rep.ColdBytes = rep.HelperBytes+r.read, rep.Refused+r.bad, rep.ColdBytes+r.coldRead
+ 			mu.Unlock()
+ 			r.close()
+ 			if err == nil {
+@@ -180530,13 +180598,14 @@ func protectMetaStatus(root string, p *protPlaces) (*protMetaStatus, error) {
+ func runProtectRestore(args []string) {
+ 	flags := flag.NewFlagSet("protect restore", flag.ExitOnError)
+ 	set := flags.String("set", "", "the store's set, when the domains serve several stores (the names are listed)")
+-	var domains packIDList
++	var domains, cold packIDList
+ 	flags.Var(&domains, "domain", "a domain of the lost store (repeatable; all but as many as it had parity columns)")
++	flags.Var(&cold, "cold-domain", "a domain read only where the others do not suffice (repeatable)")
+ 	flags.Parse(args)
+-	if len(domains) == 0 || flags.NArg() != 1 {
++	if len(domains)+len(cold) == 0 || flags.NArg() != 1 {
+ 		log.Fatal("zeros3: protect restore requires -domain DIR (repeated) and a destination directory")
+ 	}
+-	rep, vr, err := protectRestore(context.Background(), domains, *set, flags.Arg(0))
++	rep, vr, err := protectRestore(context.Background(), domains, *set, flags.Arg(0), cold...)
+ 	enc := json.NewEncoder(os.Stdout)
+ 	enc.SetIndent("", "  ")
+ 	if rep.Seq != 0 {
+@@ -180668,6 +180737,8 @@ type HealStatus struct {
+ 	PacksChecked   int64         `json:"packs_checked"`
+ 	BytesChecked   int64         `json:"bytes_checked"`
+ 	Recent         []healOutcome `json:"recent,omitempty"`
++	// ColdLeft counts set files in cold domains that the check left unread: `protect check` reads them (F57).
++	ColdLeft int64 `json:"cold_set_files_left_to_protect_check,omitempty"`
+ }
+ 
+ type healCheck struct {
+@@ -181527,7 +181598,14 @@ func (h *healer) checkSet(info packInfo) error {
+ 			h.sets = nil // a domain went away
+ 			return nil
+ 		}
+-		_, bad := ps.sound(p)
++		for _, f := range ps.files {
++			if p.all[f.place].cold {
++				h.mu.Lock()
++				h.st.ColdLeft++
++				h.mu.Unlock()
++			}
++		}
++		_, bad := ps.sound(p, true)
+ 		if len(bad) == 0 {
+ 			continue
+ 		}
+@@ -181560,7 +181638,7 @@ func (h *healer) rewriteSet(info packInfo, old *protSet) error {
+ 		if ps.k != old.k || ps.m != old.m || ps.slice != old.slice {
+ 			continue
+ 		}
+-		ok, bad := ps.sound(p)
++		ok, bad := ps.sound(p, true)
+ 		if len(bad) == 0 {
+ 			return nil
+ 		}
+diff --git a/zeros3_f57_test.go b/zeros3_f57_test.go
+new file mode 100644
+index 00000000..3c88d8a7
+--- /dev/null
++++ b/zeros3_f57_test.go
+@@ -0,0 +1,292 @@
++package main
++
++// F57: protection domains of class cold. Directories of one disk: these test which columns are read and what
++// comes back, not availability.
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"fmt"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++	"testing"
++)
++
++// newF57Lab is DF141's fixture over warm domains d0.. and cold domains c0..
++func newF57Lab(t *testing.T, warm, cold, k, m int) (l *df141Lab, colds []string) {
++	t.Helper()
++	l = &df141Lab{df120Lab: newDF120Lab(t, 48, true)}
++	base := t.TempDir()
++	for i := range warm {
++		l.doms = append(l.doms, filepath.Join(base, fmt.Sprintf("d%d", i)))
++	}
++	for i := range cold {
++		colds = append(colds, filepath.Join(base, fmt.Sprintf("c%d", i)))
++	}
++	l.init(t, protInitOptions{K: k, M: m, Domains: l.doms, Cold: colds, SharedDevice: true})
++	if rep := l.sync(t); rep.Encoded.Packs < 3 || rep.Uncovered != 0 || len(rep.Bad) != 0 {
++		t.Fatalf("first sync: %+v", rep)
++	}
++	return l, colds
++}
++
++func f57Away(t *testing.T, dirs ...string) (back func()) {
++	t.Helper()
++	away := t.TempDir()
++	for i, d := range dirs {
++		mustOK(t, os.Rename(d, filepath.Join(away, fmt.Sprint(i))))
++	}
++	return func() {
++		for i, d := range dirs {
++			mustOK(t, os.Rename(filepath.Join(away, fmt.Sprint(i)), d))
++		}
++	}
++}
++
++// TestF57ColdReadLast: every pack of the store is lost. With the four warm domains a repair reads nothing from the two
++// cold ones; with one warm domain away it reads at most one column a row from them; with two away it needs both and
++// still repairs; with three away it is refused. Every repair ends exact.
++func TestF57ColdReadLast(t *testing.T) {
++	g1CDCSpecific(t, "layout")
++	l, colds := newF57Lab(t, 4, 2, 4, 2)
++	if st := l.status(t); st.ColdDomains != 2 || st.Domains != 6 || st.Covered != st.Packs {
++		t.Fatalf("status: %+v", st)
++	}
++	packs := l.packs(t)
++	orig, sizes := map[string][]byte{}, map[string]int64{}
++	for _, p := range packs {
++		orig[p] = df141Read(t, p)
++		sizes[strings.TrimSuffix(filepath.Base(p), packFileSuffix)] = int64(len(orig[p]))
++	}
++	lose := func() {
++		for _, p := range packs {
++			mustOK(t, os.Remove(p))
++		}
++	}
++	same := func(what string) {
++		for p, want := range orig {
++			if !bytes.Equal(df141Read(t, p), want) {
++				t.Fatalf("%s: %s came back with other bytes", what, p)
++			}
++		}
++		l.exact(t)
++	}
++	lose()
++	rep, ok := l.repair(t)
++	if !ok || len(rep.RebuiltPacks) != len(packs) || rep.HelperBytes == 0 || rep.ColdBytes != 0 {
++		t.Fatalf("all warm domains there: %+v", rep)
++	}
++	same("all warm")
++	warmOnly := rep.HelperBytes
++	for _, d := range []int{0, 3} {
++		lose()
++		back := f57Away(t, l.doms[d])
++		bound := f57ColdBound(t, l, sizes)
++		rep, ok := l.repair(t)
++		if !ok || len(rep.RebuiltPacks) != len(packs) || rep.ColdBytes == 0 || rep.ColdBytes > bound || rep.HelperBytes > warmOnly*5/4 {
++			t.Fatalf("warm domain %d away: %+v (helper bytes with all warm: %d)", d, rep, warmOnly)
++		}
++		same("one warm away")
++		back()
++	}
++	lose()
++	back := f57Away(t, l.doms[1], l.doms[2])
++	rep, ok = l.repair(t)
++	if !ok || len(rep.Unrecoverable) != 0 || rep.ColdBytes == 0 {
++		t.Fatalf("two warm away: %+v", rep)
++	}
++	same("two warm away")
++	back()
++	lose()
++	back = f57Away(t, l.doms[1], l.doms[2], colds[0])
++	if rep, ok := l.repair(t); ok || len(rep.RebuiltPacks) != 0 {
++		t.Fatalf("three of six away must be refused: %+v", rep)
++	}
++	back()
++}
++
++// TestF57ColdFallback: a warm column that fails its digests is replaced by a cold one in the rows it damages, and only
++// there.
++func TestF57ColdFallback(t *testing.T) {
++	g1CDCSpecific(t, "layout")
++	l, colds := newF57Lab(t, 4, 2, 4, 2)
++	pack := l.packs(t)[0]
++	orig := df141Read(t, pack)
++	var warm []string
++	for _, f := range l.setFiles(t, pack) {
++		if !strings.HasPrefix(f, filepath.Dir(colds[0])+"/c") {
++			warm = append(warm, f)
++		}
++	}
++	if len(warm) != 4 {
++		t.Fatalf("%d warm set files", len(warm))
++	}
++	df141Overwrite(t, warm[0], allocatedSize(warm[0])/2, bytes.Repeat([]byte{0x5a}, 2048))
++	mustOK(t, os.Remove(pack))
++	rep, ok := l.repair(t)
++	if !ok || rep.Refused == 0 || rep.ColdBytes == 0 || !bytes.Equal(df141Read(t, pack), orig) {
++		t.Fatalf("damaged warm column: %+v", rep)
++	}
++	if rep.ColdBytes > 2*4096 { // the damage spans at most two 4 KiB slice rows
++		t.Fatalf("read %d cold bytes for a damage of two slice rows: %+v", rep.ColdBytes, rep)
++	}
++	l.exact(t)
++}
++
++// TestF57RestoreCold: a store rebuilt from its domains alone reads the cold ones only for what the warm ones lack.
++func TestF57RestoreCold(t *testing.T) {
++	g1CDCSpecific(t, "layout")
++	l, colds := newF57Lab(t, 4, 2, 4, 2)
++	s, err := OpenStore(l.dir)
++	mustOK(t, err)
++	want := df156State(t, s)
++	mustOK(t, s.Close())
++	restore := func(warm []string) protRestoreReport {
++		dest := filepath.Join(t.TempDir(), "restored")
++		rep, vr, err := protectRestore(context.Background(), warm, "", dest, colds...)
++		if err != nil || !vr.OK() {
++			t.Fatalf("restore: %v %+v %+v", err, vr.Issues, rep)
++		}
++		r, err := OpenStore(dest)
++		mustOK(t, err)
++		defer r.Close()
++		got := df156State(t, r)
++		for k, v := range want {
++			if got[k] != v {
++				t.Fatalf("restored %s differs", k)
++			}
++		}
++		return rep
++	}
++	if rep := restore(l.doms); rep.ColdBytes != 0 || rep.Domains != 6 {
++		t.Fatalf("all warm: %+v", rep)
++	}
++	if rep := restore(l.doms[1:]); rep.ColdBytes == 0 || rep.ColdBytes*2 > rep.HelperBytes {
++		t.Fatalf("one warm away: %+v", rep)
++	}
++	if rep := restore(l.doms[2:]); rep.ColdBytes == 0 {
++		t.Fatalf("two warm away: %+v", rep)
++	}
++}
++
++// TestF57CheckLeavesCold: the online check takes a cold domain's files unread; `protect check` reads them.
++func TestF57CheckLeavesCold(t *testing.T) {
++	g1CDCSpecific(t, "layout")
++	l, colds := newF57Lab(t, 4, 2, 4, 2)
++	pack := l.packs(t)[0]
++	var cold string
++	for _, f := range f57SetFiles(t, l, colds, pack) {
++		if strings.HasPrefix(f, colds[1]) {
++			cold = f
++		}
++	}
++	if cold == "" {
++		t.Fatal("no cold set file")
++	}
++	df141Overwrite(t, cold, allocatedSize(cold)/2, []byte("damaged cold column"))
++	cfg, err := readProtectConfig(l.dir)
++	mustOK(t, err)
++	p, err := openProtPlaces(l.dir, cfg, false)
++	mustOK(t, err)
++	defer p.close()
++	sets, err := scanProtSets(p)
++	mustOK(t, err)
++	id := strings.TrimSuffix(filepath.Base(pack), packFileSuffix)
++	for _, ps := range sets[id] {
++		if _, bad := ps.sound(p, true); len(bad) != 0 {
++			t.Fatalf("the online check read a cold file: %v", bad)
++		}
++		if _, bad := ps.sound(p, false); len(bad) != 1 {
++			t.Fatalf("a full check: %v", bad)
++		}
++	}
++	if rep := l.check(t); len(rep.DamagedFiles) != 1 {
++		t.Fatalf("protect check: %+v", rep)
++	}
++	if rep, ok := l.repair(t); !ok || rep.RepairedFiles != 1 {
++		t.Fatalf("protect repair of the cold file: %+v", rep)
++	}
++}
++
++// TestF57ClassConfig: an unknown class is refused; a configuration without classes reads as before; one with them
++// keeps them through JSON, and a build that does not know the field reads the domains as warm ones.
++func TestF57ClassConfig(t *testing.T) {
++	l, _ := newF57Lab(t, 2, 2, 2, 2)
++	c, err := readProtectConfig(l.dir)
++	mustOK(t, err)
++	if c.Domains[0].cold() || !c.Domains[2].cold() || !c.Domains[3].cold() {
++		t.Fatalf("classes: %+v", c.Domains)
++	}
++	bad := *c
++	bad.Domains = append([]protDomainConf(nil), c.Domains...)
++	bad.Domains[0].Class = "hot"
++	if bad.validate() == nil {
++		t.Fatal("unknown class accepted")
++	}
++	b, err := json.Marshal(c)
++	mustOK(t, err)
++	var old struct {
++		Domains []struct {
++			Path, ID, Group string
++		} `json:"domains"`
++	}
++	mustOK(t, json.Unmarshal(b, &old)) // what a build without classes reads
++	if len(old.Domains) != 4 || old.Domains[2].ID != c.Domains[2].ID {
++		t.Fatalf("old reading: %+v", old)
++	}
++	plain := bytes.ReplaceAll(df141Read(t, filepath.Join(l.dir, protConfigName)), []byte(`"class": "cold"`), []byte(`"group": ""`))
++	var c2 protectConfig
++	mustOK(t, json.Unmarshal(plain, &c2))
++	mustOK(t, c2.validate())
++	for _, d := range c2.Domains {
++		if d.cold() {
++			t.Fatal("a configuration without classes has a cold domain")
++		}
++	}
++}
++
++// f57SetFiles is setFiles over the warm and the cold domains.
++func f57SetFiles(t *testing.T, l *df141Lab, colds []string, pack string) []string {
++	t.Helper()
++	doms := l.doms
++	l.doms = append(slices.Clone(doms), colds...)
++	defer func() { l.doms = doms }()
++	return l.setFiles(t, pack)
++}
++
++// f57ColdBound is what a repair of every pack must read from cold domains at least and may at most: per set, the
++// columns that the present warm domains lack of k, each a whole column long, in every row.
++func f57ColdBound(t *testing.T, l *df141Lab, sizes map[string]int64) (n int64) {
++	t.Helper()
++	cfg, err := readProtectConfig(l.dir)
++	mustOK(t, err)
++	p, err := openProtPlaces(l.dir, cfg, false)
++	mustOK(t, err)
++	defer p.close()
++	sets, err := scanProtSets(p)
++	mustOK(t, err)
++	for id, ps := range sets {
++		for _, s := range ps {
++			if sizes[id] == 0 {
++				continue
++			}
++			g := protGeom{k: s.k, m: s.m, slice: s.slice, size: sizes[id]}
++			warm, cold := 0, 0
++			for j := range g.k + g.m {
++				warm += b2i(g.colBytes(j) == 0)
++			}
++			for _, f := range s.files {
++				if p.all[f.place].cold {
++					cold++
++				} else {
++					warm++
++				}
++			}
++			n += int64(min(cold, max(0, g.k-warm))) * g.colLen()
++		}
++	}
++	return n
++}
+-- 
+2.43.0
+

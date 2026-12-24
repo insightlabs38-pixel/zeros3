@@ -1,0 +1,280 @@
+From 76fb4dbe478d3dd209b0131c43c3fa8ba55a37d1 Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Thu, 24 Dec 2026 17:13:22 +0000
+Subject: [PATCH 2/2] Keep metadata generations on the warm domains where they
+ suffice
+
+Where the domains that are not cold keep the promise alone, generation roots
+and metadata packs are written there only and removed from the cold ones; a
+restore reads the cold domains for them only when the others lack the newest
+generation.
+---
+ zeros3.go          | 90 +++++++++++++++++++++++++++++++++++++++++++---
+ zeros3_f57_test.go | 86 ++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 171 insertions(+), 5 deletions(-)
+
+diff --git a/zeros3.go b/zeros3.go
+index 59c6f64e..ea55ae26 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -176227,6 +176227,24 @@ func (c *protectConfig) tolerates(g protGeom) int {
+ 
+ func (c *protectConfig) local() bool { return len(c.Domains) == 0 }
+ 
++// meta is the configuration metadata generations are kept by (F57). Where the domains that are not cold keep the
++// promise alone, the generations live there only, so the cold ones hold pack sets alone: a root a pass and the
++// metadata packs, small and short-lived, would cost a cold medium most per byte. Otherwise c.
++func (c *protectConfig) meta() *protectConfig {
++	if c.local() {
++		return c
++	}
++	w := *c
++	w.Domains = slices.DeleteFunc(slices.Clone(c.Domains), protDomainConf.cold)
++	if len(w.Domains) == len(c.Domains) {
++		return c
++	}
++	if w.K = min(c.K, len(w.Domains)-c.M); w.K < 1 || w.validate() != nil {
++		return c
++	}
++	return &w
++}
++
+ func (c *protectConfig) validate() error {
+ 	if c.FormatVersion != 1 && c.FormatVersion != 2 {
+ 		return fmt.Errorf("protect: unsupported configuration version %d", c.FormatVersion)
+@@ -176520,6 +176538,8 @@ type protPlace struct {
+ type protPlaces struct {
+ 	all     []protPlace
+ 	missing []string // configured domains that are not there, with the reason
++	// metaWarm: metadata generations live in the domains that are not cold (protectConfig.meta).
++	metaWarm bool
+ }
+ 
+ func (p *protPlaces) close() {
+@@ -176533,7 +176553,7 @@ func (p *protPlaces) close() {
+ // openProtPlaces finds the configured places. An absent domain, or another one mounted in its place, is listed as
+ // missing. With write, every domain found must record this configuration's owner and stays locked until close.
+ func openProtPlaces(root string, c *protectConfig, write bool) (*protPlaces, error) {
+-	p := &protPlaces{all: []protPlace{{dir: filepath.Join(root, protLocalDir), local: true}}}
++	p := &protPlaces{all: []protPlace{{dir: filepath.Join(root, protLocalDir), local: true}}, metaWarm: c.meta() != c}
+ 	if write {
+ 		if _, ino, err := protStat(filepath.Join(root, protConfigName)); err != nil {
+ 			return nil, err
+@@ -177563,7 +177583,7 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
+ 	}
+ 	if cfg.FormatVersion >= 2 {
+ 		var merr error
+-		rep.Meta, pins, pinsKnown, merr = s.protectMeta(ctx, cfg, p, s.protMetaFresh, func() (bool, error) {
++		rep.Meta, pins, pinsKnown, merr = s.protectMeta(ctx, cfg.meta(), p, s.protMetaFresh, func() (bool, error) {
+ 			live, err := mark()
+ 			return live != nil, err
+ 		}, func() (files []packInventoryFile, missing int, err error) {
+@@ -177620,7 +177640,7 @@ func (s *Store) protectSync(ctx context.Context, maxBytes int64, mark func() (*l
+ 			if err != nil {
+ 				return rep, err
+ 			}
+-			if err := protRespread(ctx, cfg, msets, mp, func(id string) (int64, bool) { return protSetSize(msets[id], mp) }, maxBytes, pace, &rep); err != nil {
++			if err := protRespread(ctx, cfg.meta(), msets, mp, func(id string) (int64, bool) { return protSetSize(msets[id], mp) }, maxBytes, pace, &rep); err != nil {
+ 				return rep, err
+ 			}
+ 		}
+@@ -178396,7 +178416,7 @@ func protectStatus(root string) (st protStatus, err error) {
+ 				return st, err
+ 			}
+ 			if declared {
+-				if st.Crowded, err = protMetaCrowded(cfg, p); err != nil {
++				if st.Crowded, err = protMetaCrowded(cfg.meta(), p); err != nil {
+ 					return st, err
+ 				}
+ 			}
+@@ -178956,8 +178976,11 @@ func readProtGen(path string, seq uint64) (*protGeneration, error) {
+ // protMetaPlaces are the metadata directories of the domains in p, under the same locks. The place of the store itself
+ // keeps its index and is empty.
+ func protMetaPlaces(p *protPlaces, create bool) (*protPlaces, error) {
+-	mp := &protPlaces{missing: p.missing}
++	mp := &protPlaces{missing: p.missing, metaWarm: p.metaWarm}
+ 	for _, d := range p.all {
++		if p.metaWarm && d.cold {
++			continue
++		}
+ 		m := protPlace{dir: filepath.Join(d.dir, protMetaDir), group: d.group, local: d.local, cold: d.cold}
+ 		if !d.local && create {
+ 			if err := os.MkdirAll(filepath.Join(m.dir, "tmp"), 0o755); err != nil {
+@@ -180057,9 +180080,54 @@ func (s *Store) protectMeta(ctx context.Context, cfg *protectConfig, p *protPlac
+ 	describe(now)
+ 	fireTestHook(hookProtMetaPublished)
+ 	rep.Dropped, err = protMetaPrune(gen, gens, mp)
++	if err == nil && p.metaWarm { // what earlier generations left in cold domains; the newest is in every other one
++		err = protMetaClearCold(p)
++	}
+ 	return rep, pinsOf(now), true, err
+ }
+ 
++// protGenDecodable reports that g is there and each of its metadata packs has a set mp can decode.
++func protGenDecodable(g *protGeneration, mp *protPlaces) bool {
++	if g == nil {
++		return false
++	}
++	sets, err := scanProtSets(mp)
++	return err == nil && !slices.ContainsFunc(g.Packs, func(m protGenPack) bool {
++		return !slices.ContainsFunc(sets[m.ID], func(ps *protSet) bool { return ps.decodable(mp) })
++	})
++}
++
++// protMetaClearCold removes generation roots and metadata set files from the cold domains of p.
++func protMetaClearCold(p *protPlaces) error {
++	for _, d := range p.all {
++		if !d.cold {
++			continue
++		}
++		dir := filepath.Join(d.dir, protMetaDir)
++		ents, err := os.ReadDir(dir)
++		if os.IsNotExist(err) {
++			continue
++		} else if err != nil {
++			return err
++		}
++		n := 0
++		for _, e := range ents {
++			if _, ok := parseProtGenName(e.Name()); ok || strings.HasSuffix(e.Name(), protFileExt) {
++				if err := os.Remove(filepath.Join(dir, e.Name())); err != nil && !os.IsNotExist(err) {
++					return err
++				}
++				n++
++			}
++		}
++		if n > 0 {
++			if err := syncDir(dir); err != nil {
++				return err
++			}
++		}
++	}
++	return nil
++}
++
+ // protMetaWhole reports that every metadata pack of g has all columns in the configured shape.
+ func protMetaWhole(g *protGeneration, cfg *protectConfig, sets map[string][]*protSet, mp *protPlaces) bool {
+ 	return !slices.ContainsFunc(g.Packs, func(p protGenPack) bool {
+@@ -180283,6 +180351,9 @@ func protectRestore(ctx context.Context, domains []string, set, dest string, col
+ 		return rep, vr, err
+ 	}
+ 	defer p.close()
++	// Generations of a store with cold domains are in the others (protectConfig.meta); the cold ones are read for
++	// them only where those do not give the newest one whole.
++	p.metaWarm = len(cold) > 0
+ 	mp, err := protMetaPlaces(p, false)
+ 	if err != nil {
+ 		return rep, vr, err
+@@ -180291,6 +180362,15 @@ func protectRestore(ctx context.Context, domains []string, set, dest string, col
+ 	if err != nil {
+ 		return rep, vr, err
+ 	}
++	if p.metaWarm && !protGenDecodable(gens.newest, mp) {
++		p.metaWarm = false
++		if mp, err = protMetaPlaces(p, false); err != nil {
++			return rep, vr, err
++		}
++		if gens, err = scanProtGens(mp); err != nil {
++			return rep, vr, err
++		}
++	}
+ 	g := gens.newest
+ 	if g == nil {
+ 		return rep, vr, fmt.Errorf("protect restore: set %s has no intact metadata generation: its pack sets can repair a store that still has its own metadata, not replace one (%d damaged roots)", set, len(gens.bad))
+diff --git a/zeros3_f57_test.go b/zeros3_f57_test.go
+index 3c88d8a7..d326b397 100644
+--- a/zeros3_f57_test.go
++++ b/zeros3_f57_test.go
+@@ -290,3 +290,89 @@ func f57ColdBound(t *testing.T, l *df141Lab, sizes map[string]int64) (n int64) {
+ 	}
+ 	return n
+ }
++
++// f57MetaFiles counts the generation roots and metadata set files in a domain.
++func f57MetaFiles(t *testing.T, dom string) (n int) {
++	t.Helper()
++	filepath.WalkDir(dom, func(p string, d os.DirEntry, err error) error {
++		if err == nil && !d.IsDir() && strings.Contains(p, "/"+protMetaDir+"/") && !strings.Contains(p, "/"+protMetaDir+"/tmp/") {
++			n++
++		}
++		return nil
++	})
++	return n
++}
++
++// TestF57MetaWarm: with four warm and two cold domains the generations live in the warm ones, and a store comes back
++// exact with any two of the six away. A store that declares its cold domains later loses their metadata at the
++// next generation; with too few warm domains generations stay everywhere.
++func TestF57MetaWarm(t *testing.T) {
++	g1CDCSpecific(t, "layout")
++	l, colds := newF57Lab(t, 4, 2, 4, 2)
++	for _, c := range colds {
++		if n := f57MetaFiles(t, c); n != 0 {
++			t.Fatalf("%d metadata files in cold domain %s", n, c)
++		}
++	}
++	for _, d := range l.doms {
++		if f57MetaFiles(t, d) == 0 {
++			t.Fatalf("no metadata in warm domain %s", d)
++		}
++	}
++	s, err := OpenStore(l.dir)
++	mustOK(t, err)
++	want := df156State(t, s)
++	mustOK(t, s.Close())
++	all := slices.Concat(l.doms, colds)
++	for a := range all {
++		for b := a + 1; b < len(all); b++ {
++			var warm, cold []string
++			for i, d := range all {
++				if i == a || i == b {
++					continue
++				}
++				if i < len(l.doms) {
++					warm = append(warm, d)
++				} else {
++					cold = append(cold, d)
++				}
++			}
++			dest := filepath.Join(t.TempDir(), "restored")
++			rep, vr, err := protectRestore(context.Background(), warm, "", dest, cold...)
++			if err != nil || !vr.OK() {
++				t.Fatalf("restore without domains %d and %d: %v %+v %+v", a, b, err, vr.Issues, rep)
++			}
++			r, err := OpenStore(dest)
++			mustOK(t, err)
++			got := df156State(t, r)
++			mustOK(t, r.Close())
++			for k, v := range want {
++				if got[k] != v {
++					t.Fatalf("without domains %d and %d: %s differs", a, b, k)
++				}
++			}
++		}
++	}
++
++	// Declared later: the six were plain domains, two become cold.
++	l2 := newDF141Lab(t, 6, 4, 2)
++	if n := f57MetaFiles(t, l2.doms[5]); n == 0 {
++		t.Fatal("plain domains hold no generation")
++	}
++	l2.init(t, protInitOptions{K: 4, M: 2, Domains: l2.doms[:4], Cold: l2.doms[4:], SharedDevice: true})
++	if rep := l2.sync(t); rep.Meta == nil || !rep.Meta.Published || len(rep.Bad) != 0 {
++		t.Fatalf("sync after the declaration: %+v", rep)
++	}
++	if n := f57MetaFiles(t, l2.doms[4]) + f57MetaFiles(t, l2.doms[5]); n != 0 {
++		t.Fatalf("%d metadata files left in the cold domains", n)
++	}
++	if c := l2.check(t); len(c.DamagedPacks)+len(c.DamagedFiles)+len(c.Missing) > 0 || c.Meta == nil || len(c.Meta.Damaged)+len(c.Meta.Unavailable) > 0 {
++		t.Fatalf("check after the declaration: %+v %+v", c, c.Meta)
++	}
++
++	// Two warm domains cannot keep m = 2 alone: the generations stay in all four.
++	l3, colds3 := newF57Lab(t, 2, 2, 2, 2)
++	if f57MetaFiles(t, colds3[0]) == 0 || f57MetaFiles(t, l3.doms[0]) == 0 {
++		t.Fatal("with two warm domains the generations must be everywhere")
++	}
++}
+-- 
+2.43.0
+

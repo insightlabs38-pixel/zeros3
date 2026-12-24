@@ -1,0 +1,20 @@
+{
+  "version": "F57 2026-12-24",
+  "notes": [
+    "Cloudflare R2: read 2026-12-24 from developers.cloudflare.com/r2/pricing (Standard $0.0185/GB-month for new pay-as-you-go from 2027-01-01, IA $0.01, IA 30-day minimum, IA retrieval $0.01/GB, Class A $4.50 and $9.00 per million). Classes of one account are NOT independent failure domains: the prices stand for a cheap and a dear medium.",
+    "AWS S3: minimum durations (Glacier IR 90 d, Deep Archive 180 d), 128 KB minimum object for IR, 40 KB per archived object (8 KB at Standard, 32 KB at the archive rate) read 2026-12-24 from aws.amazon.com/s3/pricing; the dollar tables did not render there, so the dollar figures below are ASSUMED (us-east-1 list as last known) and only their ratios are used, with the bands of the sensitivity run.",
+    "check: a domain's set files are read once per period by the online check (21 days at the pin); cold_check_days is the explicit protect check period under the cold class."
+  ],
+  "classes": {
+    "r2-std":   {"gb_month": 0.0185, "put_per_1k": 0.0045, "read_gb": 0.0},
+    "r2-ia":    {"gb_month": 0.010,  "put_per_1k": 0.009,  "read_gb": 0.01, "min_days": 30},
+    "s3-std":   {"gb_month": 0.023,  "put_per_1k": 0.005,  "read_gb": 0.0},
+    "s3-gir":   {"gb_month": 0.004,  "put_per_1k": 0.02,   "read_gb": 0.03, "min_days": 90, "min_object": 131072},
+    "s3-gda":   {"gb_month": 0.00099,"put_per_1k": 0.05,   "read_gb": 0.02, "min_days": 180, "object_overhead": 32768, "warm_overhead": 8192}
+  },
+  "scenarios": {
+    "R2":       {"warm": "r2-std", "cold": "r2-ia",  "cold_check_days": 365},
+    "S3-GIR":   {"warm": "s3-std", "cold": "s3-gir", "cold_check_days": 365},
+    "S3-GDA":   {"warm": "s3-std", "cold": "s3-gda", "cold_check_days": 365}
+  }
+}

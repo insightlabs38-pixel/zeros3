@@ -1,0 +1,369 @@
+//go:build f57lab
+
+package main
+
+// F57 lab. bld.sh copies it beside one engine source as zeros3_f57lab_test.go and builds with -tags f57lab.
+// Adapted from DF159's lifecycle lab (testing-harnesses/deep-frontier/DF159/code): one served store, the real maintenance
+// runner, a moved clock. Releases arrive at the gaps of their real tag dates (dates.tsv, gaps capped at LAB_GAPMAX days).
+// Domains are directories of one disk: sizes, file lifetimes, bytes written and exactness carry over, availability does not.
+//
+// TestF57Life  LAB_TARS (NNN-tag.tar + dates.tsv), LAB_OUT (rows), LAB_EVENTS (domain file births and deaths),
+//              LAB_PROTECT k+m (one column per domain), LAB_KEEP n (keep the last n releases; 0 all), LAB_QUIET days,
+//              LAB_SAVE dir (copy of the final store, domains and the oracle for the recovery lab).
+// TestF57Compare LAB_STORE, LAB_ORACLE: every key of the oracle reads back with its SHA-256; deep verify clean.
+
+import (
+	"archive/tar"
+	"bufio"
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"io/fs"
+	"log"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func labEnv(k, d string) string {
+	if v := os.Getenv(k); v != "" {
+		return v
+	}
+	return d
+}
+
+func labInt(k, d string) int { n, _ := strconv.Atoi(labEnv(k, d)); return n }
+
+func labCPU() float64 {
+	var u syscall.Rusage
+	syscall.Getrusage(0, &u)
+	return float64(u.Utime.Nano()+u.Stime.Nano()) / 1e9
+}
+
+func labBlocks(p string) int64 {
+	fi, err := os.Stat(p)
+	if err != nil {
+		return 0
+	}
+	return fi.Sys().(*syscall.Stat_t).Blocks * 512
+}
+
+func labTar(t *testing.T, path string) map[string][]byte {
+	f, err := os.Open(path)
+	mustOK(t, err)
+	defer f.Close()
+	m := map[string][]byte{}
+	for r := tar.NewReader(f); ; {
+		h, err := r.Next()
+		if err == io.EOF {
+			return m
+		}
+		mustOK(t, err)
+		if h.Typeflag == tar.TypeReg {
+			b, err := io.ReadAll(r)
+			mustOK(t, err)
+			m[h.Name] = b
+		}
+	}
+}
+
+type labRel struct {
+	tar, tag string
+	at       int64
+}
+
+func labReleases(t *testing.T, dir string) []labRel {
+	f, err := os.Open(filepath.Join(dir, "dates.tsv"))
+	mustOK(t, err)
+	defer f.Close()
+	var rs []labRel
+	for sc := bufio.NewScanner(f); sc.Scan(); {
+		c := strings.Split(sc.Text(), "\t")
+		at, _ := strconv.ParseInt(c[2], 10, 64)
+		rs = append(rs, labRel{filepath.Join(dir, c[0]), c[1], at})
+	}
+	return rs
+}
+
+// labInventory lists every regular file under each domain: path relative to the domain, allocated bytes.
+func labInventory(doms []string) []map[string]int64 {
+	out := make([]map[string]int64, len(doms))
+	for i, d := range doms {
+		out[i] = map[string]int64{}
+		filepath.WalkDir(d, func(p string, e fs.DirEntry, err error) error {
+			if err == nil && e.Type().IsRegular() {
+				rel, _ := filepath.Rel(d, p)
+				if !strings.Contains(rel, "/tmp/") && !strings.HasSuffix(rel, "OWNER") {
+					out[i][rel] = labBlocks(p)
+				}
+			}
+			return nil
+		})
+	}
+	return out
+}
+
+func TestF57Life(t *testing.T) {
+	dir := os.Getenv("LAB_TARS")
+	if dir == "" {
+		t.Skip("LAB_TARS")
+	}
+	log.SetOutput(io.Discard)
+	keep, quiet, gapMax := labInt("LAB_KEEP", "0"), labInt("LAB_QUIET", "365"), labInt("LAB_GAPMAX", "60")
+	root := filepath.Join(t.TempDir(), "store")
+	out, err := os.OpenFile(labEnv("LAB_OUT", "/dev/stdout"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+	mustOK(t, err)
+	defer out.Close()
+	evs, err := os.Create(labEnv("LAB_EVENTS", os.DevNull))
+	mustOK(t, err)
+	defer evs.Close()
+	ew := bufio.NewWriter(evs)
+	defer ew.Flush()
+	rels := labReleases(t, dir)
+	now := time.Unix(rels[0].at, 0)
+	defer func(f func() time.Time) { maintNow = f }(maintNow)
+	maintNow = func() time.Time { return now }
+	ctx := context.Background()
+	s, err := openStoreWith(root, true, true, true)
+	mustOK(t, err)
+	r := &maintRunner{s: s, opt: defaultMaintOptions(), keepLast: 0, kick: make(chan struct{}, 1), done: make(chan struct{})}
+	mustOK(t, s.CreateBucket("b"))
+	var k, m int
+	_, err = fmt.Sscanf(labEnv("LAB_PROTECT", "4+2"), "%d+%d", &k, &m)
+	mustOK(t, err)
+	var doms []string
+	for i := range k + m {
+		doms = append(doms, filepath.Join(root+"-domains", strconv.Itoa(i)))
+		mustOK(t, os.MkdirAll(doms[i], 0o755))
+	}
+	mustOK(t, protectInit(root, protInitOptions{K: k, M: m, Domains: doms, SharedDevice: true}))
+	prev := labInventory(append([]string{root}, doms...))[1:]
+	prevPacks := map[string]int64{}
+	storePacks := func() map[string]int64 {
+		m := map[string]int64{}
+		filepath.WalkDir(root, func(p string, e fs.DirEntry, err error) error {
+			if err == nil && e.Type().IsRegular() && strings.HasSuffix(p, ".pack") {
+				fi, _ := e.Info()
+				m[strings.TrimPrefix(p, root+"/")] = fi.Size()
+			}
+			return nil
+		})
+		return m
+	}
+	stamped := map[string]int64{}
+	stamp := func() { // packs carry the lab's clock, as in DF159
+		for _, g := range []string{"packs/*.pack", "segments/*"} {
+			ps, _ := filepath.Glob(filepath.Join(root, g))
+			for _, p := range ps {
+				if fi, err := os.Stat(p); err == nil && !fi.IsDir() && stamped[p] != fi.ModTime().UnixNano() {
+					mustOK(t, os.Chtimes(p, now, now))
+					stamped[p] = now.UnixNano()
+				}
+			}
+		}
+	}
+	var passes int
+	var setWritten, metaWritten int64
+	diff := func() {
+		cur := labInventory(doms)
+		for i := range doms {
+			for p, n := range cur[i] {
+				if o, ok := prev[i][p]; !ok || o != n {
+					b, _ := json.Marshal(map[string]any{"t": now.Unix(), "ev": "born", "dom": i, "path": p, "bytes": n})
+					ew.Write(append(b, '\n'))
+				}
+			}
+			for p, n := range prev[i] {
+				if _, ok := cur[i][p]; !ok {
+					b, _ := json.Marshal(map[string]any{"t": now.Unix(), "ev": "died", "dom": i, "path": p, "bytes": n})
+					ew.Write(append(b, '\n'))
+				}
+			}
+		}
+		prev = cur
+		cp := storePacks()
+		for p, n := range cp {
+			if _, ok := prevPacks[p]; !ok {
+				b, _ := json.Marshal(map[string]any{"t": now.Unix(), "ev": "born", "dom": -1, "path": p, "bytes": n})
+				ew.Write(append(b, '\n'))
+			}
+		}
+		for p, n := range prevPacks {
+			if _, ok := cp[p]; !ok {
+				b, _ := json.Marshal(map[string]any{"t": now.Unix(), "ev": "died", "dom": -1, "path": p, "bytes": n})
+				ew.Write(append(b, '\n'))
+			}
+		}
+		prevPacks = cp
+	}
+	pass := func() {
+		stamp()
+		r.passWith(ctx, true)
+		stamp()
+		passes++
+		if l := r.last; l != nil && l.Protect != nil {
+			setWritten += l.Protect.Encoded.Written
+			if l.Protect.Meta != nil {
+				b, _ := json.Marshal(l.Protect.Meta)
+				var j struct {
+					W int64 `json:"bytes_written"`
+				}
+				json.Unmarshal(b, &j)
+				metaWritten += j.W
+			}
+			if len(l.Protect.Bad) > 0 {
+				t.Logf("protect: %v", l.Protect.Bad)
+			}
+		}
+		diff()
+	}
+	settle := func() {
+		for range 40 {
+			pass()
+			if !r.last.continuation() {
+				return
+			}
+		}
+	}
+	// advance moves the clock to the target in steps of at most five days, with a settled pass after each.
+	advance := func(to time.Time) {
+		for now.Before(to) {
+			now = now.Add(min(to.Sub(now), 5*24*time.Hour))
+			settle()
+		}
+	}
+	want := map[string][32]byte{}
+	cpu0 := labCPU()
+	row := func(name string) {
+		inv := labInventory(doms)
+		var files, bytes int64
+		for _, d := range inv {
+			for _, n := range d {
+				files++
+				bytes += n
+			}
+		}
+		var store int64
+		filepath.WalkDir(root, func(p string, e fs.DirEntry, err error) error {
+			if err == nil && e.Type().IsRegular() && !strings.Contains(p, "/plan-cache") {
+				store += labBlocks(p)
+			}
+			return nil
+		})
+		b, _ := json.Marshal(map[string]any{"step": name, "t": now.Unix(), "store": store, "dom_files": files, "dom_bytes": bytes,
+			"set_written": setWritten, "meta_written": metaWritten, "passes": passes, "cpu": labCPU() - cpu0, "keys": len(want)})
+		fmt.Fprintln(out, string(b))
+	}
+	for i, rel := range rels {
+		if i > 0 {
+			to := time.Unix(rel.at, 0)
+			if lim := now.Add(time.Duration(gapMax) * 24 * time.Hour); to.After(lim) {
+				to = lim
+			}
+			advance(to)
+		}
+		all := labTar(t, rel.tar)
+		for p, b := range all {
+			key := rel.tag + "/" + p
+			_, err := s.PutObject("b", key, b, "application/octet-stream", nil)
+			mustOK(t, err)
+			want[key] = sha256.Sum256(b)
+		}
+		if keep > 0 && i >= keep {
+			old := rels[i-keep].tag + "/"
+			for key := range want {
+				if strings.HasPrefix(key, old) {
+					mustOK(t, s.DeleteObject("b", key))
+					delete(want, key)
+				}
+			}
+		}
+		s.sealSegments()
+		now = now.Add(time.Hour)
+		settle()
+		row(rel.tag)
+	}
+	advance(now.Add(time.Duration(quiet) * 24 * time.Hour))
+	row("quiet")
+	res, err := s.Verify(true)
+	mustOK(t, err)
+	if len(res.Issues) > 0 {
+		t.Fatalf("verify: %+v", res.Issues[0])
+	}
+	mustOK(t, s.Close())
+	if save := os.Getenv("LAB_SAVE"); save != "" {
+		mustOK(t, os.MkdirAll(save, 0o755))
+		mustOK(t, exec.Command("cp", "-a", root, filepath.Join(save, "store")).Run())
+		mustOK(t, exec.Command("cp", "-a", root+"-domains", filepath.Join(save, "domains")).Run())
+		o := map[string]string{}
+		for k, v := range want {
+			o[k] = hex.EncodeToString(v[:])
+		}
+		b, _ := json.Marshal(o)
+		mustOK(t, os.WriteFile(filepath.Join(save, "oracle.json"), b, 0o644))
+	}
+}
+
+// TestF57Compare reads every key of the oracle from LAB_STORE and compares its SHA-256, then runs a deep verify.
+func TestF57Compare(t *testing.T) {
+	root := os.Getenv("LAB_STORE")
+	if root == "" {
+		t.Skip("LAB_STORE")
+	}
+	log.SetOutput(io.Discard)
+	b, err := os.ReadFile(os.Getenv("LAB_ORACLE"))
+	mustOK(t, err)
+	var o map[string]string
+	mustOK(t, json.Unmarshal(b, &o))
+	s, err := openStoreWith(root, true, true, false)
+	mustOK(t, err)
+	defer s.Close()
+	bad := 0
+	for _, k := range slices.Sorted(func(y func(string) bool) {
+		for k := range o {
+			if !y(k) {
+				return
+			}
+		}
+	}) {
+		_, mf, err := s.HeadObject("b", k)
+		if err != nil {
+			bad++
+			continue
+		}
+		h := sha256.New()
+		rd := s.openObjectReader(mf, byteRange{0, mf.TotalLength - 1})
+		for mf.TotalLength > 0 {
+			c, err := rd.next()
+			if err == io.EOF {
+				break
+			}
+			if err != nil {
+				bad++
+				break
+			}
+			h.Write(c)
+		}
+		rd.close()
+		if hex.EncodeToString(h.Sum(nil)) != o[k] {
+			bad++
+		}
+	}
+	res, err := s.Verify(true)
+	mustOK(t, err)
+	fmt.Printf("COMPARE keys %d differ %d verify_issues %d\n", len(o), bad, len(res.Issues))
+	if bad > 0 || len(res.Issues) > 0 {
+		t.Fail()
+	}
+	_ = bytes.Equal
+}
