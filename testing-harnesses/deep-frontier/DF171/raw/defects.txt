@@ -1,0 +1,22 @@
+caught: a deferred whole pass claims entries: TestDF171DraftsOfDeletedDirectories
+caught: a memo never written: TestDF171SettledFamilies
+caught: a snapshot's end unnoticed: TestDF171SweepPays
+caught: ages not signed: TestDF171SignatureInputs
+caught: checksum not compared: TestDF171ResumeRefused
+caught: deleted directories hold drafts: TestDF171DraftsOfDeletedDirectories
+caught: every signed family counts as settled: TestDF171Resume TestDF171SettledFamilies
+caught: families settled by an incomplete pass: TestDF171SignatureInputs
+caught: journal after the save not read: TestDF171Resume
+caught: memo ignores the edges: TestDF171SignatureInputs
+caught: memo without the options' signature: TestDF171SignatureInputs
+caught: pending families not kept: TestDF171Resume
+caught: policy not compared: TestDF171ResumeRefused
+caught: progress written while all is due: TestDF171ResumeRefused
+caught: prunes after the save not read: TestDF171Resume
+caught: rent forgets the time before a change: TestDF171SweepPays
+caught: sweeps without a removal: TestDF171SweepPays
+caught: deletes after the save not read: TestDF171Resume
+caught: the journal's anchor not compared: TestDF171ResumeRefused
+caught: a quarter of a dead cache waits: TestDF171SweepPays
+not planted any more: accepting folded history. Two guards refuse it (rows that are no frames, fewer records than sequence numbers); removing one leaves the other. An explicit third check was removed.
+20 of 20 caught. Missed at first: the anchor (a shorter journal was refused for its length; the test now uses a twin with a journal of the same length) and the signature's inputs (TestDF171SignatureInputs was added).

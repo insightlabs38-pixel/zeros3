@@ -16,7 +16,6 @@ D = [
  ("prunes after the save not read", "			if rec.recType == recordTypePruneHistory {\n				p, err := parsePrune", "			if false {\n				p, err := parsePrune"),
  ("pending families not kept", "	for _, f := range p.Families {\n", "	for _, f := range p.Families[:0] {\n"),
  ("the journal's anchor not compared", "err != nil || a != p.Anchor ||", "err != nil || a == p.Anchor && false ||"),
- ("folded history accepted", "last != end.offset || seq != end.seq || uint64(n) != end.seq-from.seq {\n			return errors.Join(errors.New(\"the journal after", "last != end.offset || seq != end.seq {\n			return errors.Join(errors.New(\"the journal after"),
  ("checksum not compared", "crc32.Checksum(b[n:], castagnoliTable) != binary.LittleEndian.Uint32(b[4:])", "false"),
  ("policy not compared", "err != nil || id != p.Ident", "err != nil || id == \"\""),
  ("progress written while all is due", "	whole := q.all != nil\n	q.mu.Unlock()\n	s.mu.Unlock()", "	whole := false\n	q.mu.Unlock()\n	s.mu.Unlock()"),

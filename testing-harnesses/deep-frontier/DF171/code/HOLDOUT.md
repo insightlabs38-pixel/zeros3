@@ -14,3 +14,5 @@ The first set missed 1, 2 and 5 (raw/holdout1.txt) and is development data now. 
 Engine: zeros3.go blob b974b2c9f04cd8c9919b7b6484e5c3fa7f982f2c. Sets `conf` and `confx`, same lab, two rounds (pin new new pin).
 - D broad: conf, 22 packages, 6 releases, 3 loaded, 12 arrivals, 3 kept. E shared code: confx (Angular), 7 releases, 2 loaded, 16 arrivals, 3 kept.
 Expected: arrival CPU at most 0.35 (D) and 0.6 (E); mean store without the cache within 2%; store and cache together at most +8%; restart at most 0.1; all exact.
+
+After the second set the engine changed in comments and in one redundant check at start (folded history is refused by two others). Its measured paths are those of the frozen blob.

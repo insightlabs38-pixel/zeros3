@@ -1,0 +1,17 @@
+Focused tests, engine of the merge DF168+DF170+DF171 (blob 7fa9658f5608242917c0ac65bbc71b9eba45f0f9); go1.27.5; one build, both storage modes side by side
+-test.run 'TestDF171|TestDF54|TestDF27(SchedulerRules|OnlineOptimizeChurn|ShutdownDuringSlice|KeptRecordDepth)$|TestDF41|TestDF24|TestDF125(PlanSegments|DraftEviction|AnalysisSlices|SiblingDirectories|OnlineWorkers)|TestDF128(OutsideComponents|KeptPrices)|TestDF129|TestDF138|TestDF155(GroupLifecycle|LedgerFile)|TestDF154|TestDF45(ProducerIdentity|UpgradeKeepsProducerKinds|ProducerChangeInvalidates|ModifiedBuildFallsBack|PolicyDefaults|ValueAdmission)|Projection(Cache|Changed|Incremental|Delta)|TestDF168|TestDF170'
+mode normal: 72 pass, 1 skip (TestDF24Scale, opt-in), 0 fail, sum 107.37 s
+mode ZEROS3_G1_RETIRE_ALL=1: 72 pass, 1 skip (TestDF24Scale, opt-in), 0 fail, sum 139.03 s
+Race detector: TestDF171*, TestDF27(OnlineOptimizeChurn|ShutdownDuringSlice), TestDF41(ReleaseAfterCollection|PruneNotes): no race; the two DF41 tests failed there on their fixture (below), and pass since.
+TestDF27OnlineOptimizeChurn, native, repeated: pin 3 of 6 failed; without the second look 5 of 6; final 0 of 8, 0 of 3 later.
+Fixtures: TestDF125DraftEviction expects the entries a whole pass used to stay attributed (was: none). df41Due runs a second virtual hour: a family that changed is looked at once more. No other assertion changed.
+
+New tests, seconds, normal mode
+--- PASS: TestDF171GroupLifecycle (5.33s)
+--- PASS: TestDF171SettledFamilies (2.48s)
+--- PASS: TestDF171Resume (0.47s)
+--- PASS: TestDF171ResumeRefused (0.18s)
+--- PASS: TestDF171SweepPays (0.01s)
+--- PASS: TestDF171DraftsOfDeletedDirectories (0.00s)
+--- PASS: TestDF171SignatureInputs (0.21s)
+--- PASS: TestDF171ComposedLiterals (0.23s)

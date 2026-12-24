@@ -51,8 +51,10 @@ func df41Store(t *testing.T) (*Store, *optSched, *df27Clock, *maintRunner) {
 
 func df41Due(t *testing.T, r *maintRunner, c *df27Clock) {
 	t.Helper()
-	c.add(time.Hour)
-	for r.optimizeDue(t.Context()) {
+	for range 2 { // what the first hour published is looked at once more (DF171)
+		c.add(time.Hour)
+		for r.optimizeDue(t.Context()) {
+		}
 	}
 }
 
