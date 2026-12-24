@@ -26,3 +26,10 @@ ABBA (pin, cand, cand, pin), 3 rounds, nothing else of ours running; medians rep
 - Whole `protect repair` (ends with verify -deep): reported, no claim.
 
 A result outside these is reported as it is; nothing is retuned after the held-out run.
+
+## Amendment, before any held-out measurement
+The recompressed held-out store holds only 29.7 MB of packs (38 packs; typescript versions share most chunks and
+compress 10x), so its timings are dominated by process start. Every cell therefore also runs on **H-raw**: the same
+ingest without `repack -recompress`, 44 raw packs, 302.6 MB (the state before maintenance compresses them; scrub of raw
+packs is bound by hashing, not inflating). Hypotheses and bars are unchanged; cost bars are judged on H-raw, proof and
+exactness bars on both.
