@@ -65506,7 +65506,7 @@ type remoteStore struct {
 	stats    remoteStats
 	link     remoteLink
 	disk     *remoteDiskCache // nil: memory cache only
-	names    sync.Map         // object key -> disk cache file name (remoteDiskName)
+	names    sync.Map         // object key -> remoteObjID in the disk cache (noteObject)
 
 	mu    sync.Mutex
 	pages map[remotePageKey]*remotePage
@@ -66089,17 +66089,18 @@ func (r *remoteStore) seed(key string, size, off int64, data []byte) {
 	}
 	defer r.fills.doneDemand()
 	pages, owned := r.acquire(key, first, last)
-	name := r.diskName(key)
+	id, disk := r.diskID(key)
+	cost := r.pageCost(len(owned))
 	var done []*remotePage
 	for _, idx := range owned {
 		p := pages[idx-first]
 		start := idx * remotePageBytes
 		p.data = append([]byte(nil), data[start-off:min(start+remotePageBytes, end)-off]...)
-		if name != "" {
+		if disk {
 			// Like fill: a deep verify's whole-object pass, which follows the
 			// stream of every pack, reads these pages again; the memory cache
 			// alone holds less than one large store's offloaded packs.
-			r.disk.put(name, idx, p.data)
+			r.disk.put(id, idx, p.data, cost)
 		}
 		done = append(done, p)
 	}
@@ -66138,16 +66139,16 @@ func (r *remoteStore) settle(pages []*remotePage, err error) {
 func (r *remoteStore) fill(ctx context.Context, key string, size int64, pages []*remotePage, owned []int64, first int64, disk bool) {
 	var wg sync.WaitGroup
 	maxPages := max(1, r.pieceBytes()/remotePageBytes)
-	name := ""
+	var id remoteObjID
 	if disk {
-		name = r.diskName(key)
+		id, disk = r.diskID(key)
 	}
-	if name != "" {
+	if disk {
 		// Pages the disk cache holds intact are published without a request.
-		kept := owned[:0]
+		kept, cost := owned[:0], r.pageCost(len(owned))
 		for _, idx := range owned {
 			p := pages[idx-first]
-			if data, ok := r.disk.get(name, idx, int(min(remotePageBytes, size-idx*remotePageBytes))); ok {
+			if data, ok := r.disk.get(id, idx, int(min(remotePageBytes, size-idx*remotePageBytes)), cost); ok {
 				p.data = data
 				r.settle([]*remotePage{p}, nil)
 				continue
@@ -66176,10 +66177,11 @@ func (r *remoteStore) fill(ctx context.Context, key string, size int64, pages []
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
+			cost := r.pageCost(len(run))
 			done := 0 // pages are published as they arrive, so a reader need not wait for the whole GET
 			err := r.getInto(ctx, key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
-				if name != "" {
-					r.disk.put(name, run[i].k.idx, run[i].data)
+				if disk {
+					r.disk.put(id, run[i].k.idx, run[i].data, cost)
 				}
 				if i == 0 {
 					rr.firstAt.Store(time.Now().UnixNano())
@@ -66562,8 +66564,8 @@ func (r *remoteStore) invalidate(key string, off, n int64) {
 			r.used -= int64(len(p.data))
 			r.stats.Invalidated.Add(1)
 		}
-		if name := r.diskName(key); name != "" {
-			r.disk.drop(name, i)
+		if id, ok := r.diskID(key); ok {
+			r.disk.drop(id, i)
 		}
 	}
 }
@@ -66621,20 +66623,44 @@ func (r *remoteStore) prefetch(key string, size int64, ranges [][2]int64) {
 	}
 }
 
-// ---- persistent page cache (DF23 D2) ------------------------------------------
+// ---- persistent page cache (DF23 D2, DF165) -----------------------------------
 //
 // remote-cache/ in the store root keeps fetched pages across restarts. It is
 // disposable performance state: nothing is fsynced, eviction never touches a
 // pack, a stub or a sidecar, and every byte it returns is still verified by
 // its reader (record SHA-256 or read-index block digest); a page that fails
-// that check is dropped here too (remoteStore.invalidate). One file per remote
-// object, named by the SHA-256 of the store's remote root, the object key, the
-// object's recorded SHA-256 and the page size, so objects, stores, bundles and
-// configurations never share a file. Page i occupies slot i of size
-// pageBytes+8: the page's bytes, then "ZRCP"[:4] and the CRC-32C of the page
-// index and bytes, written with one pwrite; a torn, stale or foreign slot fails
-// the check and reads as a miss. Fills are deduplicated by the memory cache's
-// pending pages, so one missing page is fetched once.
+// that check is dropped here too (remoteStore.invalidate). A page belongs to
+// one immutable remote object, identified by the SHA-256 of the store's remote
+// root, the object key, the object's recorded SHA-256 and the page size, so
+// objects, stores, bundles and configurations never share one. Fills are
+// deduplicated by the memory cache's pending pages, so one missing page is
+// fetched once.
+//
+// The unit of retention is an extent: remoteDiskExtent neighbouring pages of
+// one object. Extent slot i owns bytes [i*extent, (i+1)*extent) of the sparse
+// file "pages", where only cached pages are allocated, and record i+1 of
+// "index". An evicted extent's bytes are punched out, so the space the cache
+// holds is its pages and its index, never more than its bound.
+//
+//	index  = header | record*, 64 bytes each, little-endian
+//	header = "ZRC2" | page bytes u32 | extent pages u32 | clock u32 | 0 (44) | CRC-32C u32
+//	record = object [12] | extent number u32 | credit f32 | since u32 |
+//	         page mask u8 | 0 [3] | CRC-32C u32 of the record without it | page CRC-32C [8]u32
+//
+// A page's CRC covers its object, its number and its bytes, and a record is
+// written after the page it adds. So a torn, lost, stale or foreign page or
+// record reads as a miss, after a kill and after a power loss alike.
+//
+// What stays is decided by the work its reads would have cost without it
+// (DF165). Each request that touches a page, the fill that brought it
+// included, credits the extent with the page's transfer plus its share of a
+// round trip (remoteStore.pageCost): a page fetched alone is worth dozens of
+// the pages of a long scan. The extent with the least credit per page and unit
+// of time among remoteDiskSample random ones leaves whole, since a request
+// that finds half of its pages still pays the round trip. Time is counted in
+// pages asked for. A new extent worth less than twice the one it would push
+// out is not written at all. The records survive a restart, so its order does
+// as well.
 
 var (
 	// remoteDiskCacheBytes bounds the disk cache (ZEROS3_REMOTE_DISK_CACHE_MIB,
@@ -66649,20 +66675,50 @@ func init() {
 	}
 }
 
-const remoteDiskMagic = "ZRCP"
+const (
+	remoteDiskMagic   = "ZRC2"
+	remoteDiskPages   = "pages"
+	remoteDiskIndex   = "index"
+	remoteDiskExtent  = 8  // pages of an extent (the mask is one byte)
+	remoteDiskRecord  = 64 // bytes of an index record
+	remoteDiskSample  = 32 // extents compared for an eviction
+	remoteDiskSlotMax = 1 << 25
+)
+
+// remoteObjID identifies a remote object's pages in the disk cache; zero: none.
+type remoteObjID [12]byte
+
+type remoteDiskKey struct {
+	obj remoteObjID
+	ext uint32
+}
+
+type remoteDiskExt struct {
+	remoteDiskKey
+	credit float32 // cost its reads would have had without it, in page transfers (halved with age)
+	since  uint32  // clock from which credit was earned
+	crc    [remoteDiskExtent]uint32
+	mask   uint8  // pages present
+	busy   uint16 // page writes in flight: not evicted meanwhile
+}
 
 type remoteDiskCache struct {
 	dir   string
 	limit int64
 	stats *remoteStats
 
-	mu     sync.Mutex
-	files  map[string]*remoteDiskFile
-	used   int64
-	clock  int64
-	closed bool           // no file is opened after close
-	lru    remoteDiskFile // sentinel of the open-handle list: lru.next is the most recently used
-	open   int            // handles on that list
+	mu          sync.Mutex
+	data, index *os.File // nil after close
+	// shared: another process holds this cache, so this one reads the pages it
+	// found at open and writes nothing.
+	shared bool
+	// noPunch: the filesystem cannot free part of a file; a full cache starts over.
+	noPunch bool
+	ext     []remoteDiskExt // by slot; mask and busy 0: free
+	at      map[remoteDiskKey]uint32
+	free    []uint32
+	pages   int64 // pages present or being written
+	clock   uint32
 	// spare is the filesystem room the last statfs granted page writes, and
 	// spareAt when; put spends it before asking again (DF98).
 	spare   int64
@@ -66702,35 +66758,171 @@ func (c *remoteDiskCache) takeSpare(n int64) bool {
 	return true
 }
 
-// remoteDiskOpenFiles bounds the cache files held open at once: one remote
-// object is one file, and the byte bound alone allows tens of thousands. The
-// least recently used handle is closed first and reopened on its next use.
-var remoteDiskOpenFiles = 256
-
-type remoteDiskFile struct {
-	f          *os.File       // nil while closed to stay under remoteDiskOpenFiles
-	slots      map[int64]bool // slots this process wrote or found intact (counted in used)
-	base       int64          // bytes found allocated at open, counted in used
-	last       int64
-	prev, next *remoteDiskFile // open-handle list
-}
-
 func openRemoteDiskCache(dir string, limit int64, stats *remoteStats) *remoteDiskCache {
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	c := &remoteDiskCache{dir: dir, limit: limit, stats: stats, at: map[remoteDiskKey]uint32{}}
+	if err := c.open(); err != nil {
 		log.Printf("zeros3: remote disk cache %s: %v; memory cache only", dir, err)
+		if c.index != nil {
+			c.index.Close()
+		}
 		return nil
 	}
-	c := &remoteDiskCache{dir: dir, limit: limit, stats: stats, files: map[string]*remoteDiskFile{}}
-	c.lru.next, c.lru.prev = &c.lru, &c.lru
-	ents, _ := os.ReadDir(dir)
-	for _, e := range ents {
-		if !strings.HasSuffix(e.Name(), ".rpc") {
-			os.Remove(filepath.Join(dir, e.Name()))
+	return c
+}
+
+func (c *remoteDiskCache) open() (err error) {
+	if err := os.MkdirAll(c.dir, 0o755); err != nil {
+		return err
+	}
+	index, pages := filepath.Join(c.dir, remoteDiskIndex), filepath.Join(c.dir, remoteDiskPages)
+	if c.index, err = os.OpenFile(index, os.O_RDWR|os.O_CREATE, 0o644); err != nil {
+		return err
+	}
+	// One process writes the cache. Another one beside it (a read-only command
+	// next to a server) uses what it finds: a slot reused meanwhile fails the
+	// page's CRC, which names its object.
+	if err := syscall.Flock(int(c.index.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+		if err != syscall.EWOULDBLOCK {
+			return err
+		}
+		c.shared = true
+		if c.data, err = os.Open(pages); err != nil {
+			return err
+		}
+		c.load()
+		return nil
+	}
+	if c.data, err = os.OpenFile(pages, os.O_RDWR|os.O_CREATE, 0o644); err != nil {
+		return err
+	}
+	ents, _ := os.ReadDir(c.dir)
+	for _, e := range ents { // debris, and the per-object files of builds before DF165
+		if n := e.Name(); n != remoteDiskIndex && n != remoteDiskPages {
+			os.Remove(filepath.Join(c.dir, n))
+		}
+	}
+	c.noPunch = punchHole(c.data, remoteDiskSlotMax*c.extentBytes(), 4096) != nil
+	if !c.load() {
+		c.reset()
+		return nil
+	}
+	c.reclaim()
+	for c.size() > c.limit && c.evictOne(remoteDiskKey{}) {
+	}
+	return nil
+}
+
+func (c *remoteDiskCache) extentBytes() int64 { return remoteDiskExtent * remotePageBytes }
+
+// load reads the index; false when it is not this format's or too large.
+func (c *remoteDiskCache) load() bool {
+	fi, err := c.index.Stat()
+	if err != nil || fi.Size() < remoteDiskRecord || fi.Size() > (remoteDiskSlotMax+1)*remoteDiskRecord {
+		return false
+	}
+	b := make([]byte, fi.Size()/remoteDiskRecord*remoteDiskRecord)
+	if n, err := c.index.ReadAt(b, 0); n < len(b) && err != nil {
+		return false
+	}
+	h := b[:remoteDiskRecord]
+	if string(h[:4]) != remoteDiskMagic || int64(binary.LittleEndian.Uint32(h[4:])) != remotePageBytes ||
+		binary.LittleEndian.Uint32(h[8:]) != remoteDiskExtent || crc32.Checksum(h[:60], packCRC) != binary.LittleEndian.Uint32(h[60:]) {
+		return false
+	}
+	c.clock = binary.LittleEndian.Uint32(h[12:])
+	c.ext = make([]remoteDiskExt, len(b)/remoteDiskRecord-1)
+	for i := range c.ext {
+		e, ok := parseRemoteDiskExt(b[(i+1)*remoteDiskRecord:][:remoteDiskRecord])
+		if _, dup := c.at[e.remoteDiskKey]; !ok || dup {
+			c.free = append(c.free, uint32(i))
 			continue
 		}
-		c.used += allocatedBytes(filepath.Join(dir, e.Name()))
+		c.ext[i], c.at[e.remoteDiskKey] = e, uint32(i)
+		c.pages += int64(bits.OnesCount8(e.mask))
+		if int32(e.since-c.clock) > 0 { // the header is written now and then
+			c.clock = e.since
+		}
 	}
-	return c
+	return true
+}
+
+// reclaim frees page bytes no record names, which a crash between a page and
+// its record leaves behind. c is not shared with other goroutines yet.
+func (c *remoteDiskCache) reclaim() {
+	if c.noPunch || allocatedBytes(c.data.Name()) <= c.pages*remotePageBytes*65/64+256<<10 {
+		return
+	}
+	for i := range c.ext {
+		for p := range int64(remoteDiskExtent) {
+			if c.ext[i].mask&(1<<p) == 0 {
+				punchHole(c.data, int64(i)*c.extentBytes()+p*remotePageBytes, remotePageBytes)
+			}
+		}
+	}
+	c.data.Truncate(int64(len(c.ext)) * c.extentBytes())
+}
+
+// reset empties the cache; c.mu is held or c is not shared yet.
+func (c *remoteDiskCache) reset() {
+	c.data.Truncate(0)
+	c.index.Truncate(0)
+	c.ext, c.free, c.pages = nil, nil, 0
+	clear(c.at)
+	c.writeHeader()
+}
+
+func (c *remoteDiskCache) header() []byte {
+	h := make([]byte, remoteDiskRecord)
+	copy(h, remoteDiskMagic)
+	binary.LittleEndian.PutUint32(h[4:], uint32(remotePageBytes))
+	binary.LittleEndian.PutUint32(h[8:], remoteDiskExtent)
+	binary.LittleEndian.PutUint32(h[12:], c.clock)
+	binary.LittleEndian.PutUint32(h[60:], crc32.Checksum(h[:60], packCRC))
+	return h
+}
+
+func (c *remoteDiskCache) writeHeader() { c.index.WriteAt(c.header(), 0) }
+
+// append adds e's index record to b (zeros for a free slot).
+func (e *remoteDiskExt) append(b []byte) []byte {
+	var r [remoteDiskRecord]byte
+	if e.mask != 0 {
+		copy(r[:12], e.obj[:])
+		binary.LittleEndian.PutUint32(r[12:], e.ext)
+		binary.LittleEndian.PutUint32(r[16:], math.Float32bits(e.credit))
+		binary.LittleEndian.PutUint32(r[20:], e.since)
+		r[24] = e.mask
+		for i, x := range e.crc {
+			binary.LittleEndian.PutUint32(r[32+4*i:], x)
+		}
+		binary.LittleEndian.PutUint32(r[28:], remoteDiskRecordCRC(r[:]))
+	}
+	return append(b, r[:]...)
+}
+
+func remoteDiskRecordCRC(r []byte) uint32 {
+	return crc32.Update(crc32.Checksum(r[:28], packCRC), packCRC, r[32:])
+}
+
+func parseRemoteDiskExt(r []byte) (e remoteDiskExt, ok bool) {
+	copy(e.obj[:], r)
+	e.ext = binary.LittleEndian.Uint32(r[12:])
+	e.credit = math.Float32frombits(binary.LittleEndian.Uint32(r[16:]))
+	e.since = binary.LittleEndian.Uint32(r[20:])
+	e.mask = r[24]
+	for i := range e.crc {
+		e.crc[i] = binary.LittleEndian.Uint32(r[32+4*i:])
+	}
+	return e, e.mask != 0 && e.credit >= 0 && !math.IsInf(float64(e.credit), 0) && binary.LittleEndian.Uint32(r[28:]) == remoteDiskRecordCRC(r)
+}
+
+func (c *remoteDiskCache) writeRecord(i uint32) {
+	c.index.WriteAt(c.ext[i].append(nil), (int64(i)+1)*remoteDiskRecord)
+}
+
+// size is the bytes the cache holds: its pages and its index. c.mu is held.
+func (c *remoteDiskCache) size() int64 {
+	return c.pages*remotePageBytes + (int64(len(c.ext)+1)*remoteDiskRecord+4095)&^4095
 }
 
 func (c *remoteDiskCache) bytes() int64 {
@@ -66739,255 +66931,332 @@ func (c *remoteDiskCache) bytes() int64 {
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return c.used
+	return c.size()
 }
 
+// close writes the credits earned since each record was last written and
+// releases the files.
 func (c *remoteDiskCache) close() {
 	if c == nil {
 		return
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	for _, f := range c.files {
-		c.closeHandle(f)
-	}
-	c.files = map[string]*remoteDiskFile{}
-	c.closed = true
-}
-
-// closeHandle closes f's handle and takes it off the open-handle list; c.mu is held.
-func (c *remoteDiskCache) closeHandle(f *remoteDiskFile) {
-	if f.f == nil {
+	if c.data == nil {
 		return
 	}
-	f.f.Close()
-	f.f = nil
-	f.prev.next, f.next.prev = f.next, f.prev
-	f.prev, f.next = nil, nil
-	c.open--
+	if !c.shared {
+		b := c.header()
+		for i := range c.ext {
+			b = c.ext[i].append(b)
+		}
+		c.index.WriteAt(b, 0)
+	}
+	c.data.Close()
+	c.index.Close()
+	c.data, c.index, c.ext, c.free, c.pages = nil, nil, nil, nil, 0
+	clear(c.at)
 }
 
-// remoteDiskName names an object's cache file (see the section comment).
-func remoteDiskName(root, key, objectSHA string) string {
+// remoteDiskID names an object's pages (see the section comment).
+func remoteDiskID(root, key, objectSHA string) (id remoteObjID) {
 	h := sha256.Sum256([]byte(fmt.Sprintf("%s\x00%s\x00%s\x00%d", root, key, objectSHA, remotePageBytes)))
-	return hex.EncodeToString(h[:16]) + ".rpc"
+	copy(id[:], h[:])
+	return id
+}
+
+func (r *remoteStore) sideDiskID(side remoteSidecar) remoteObjID {
+	return remoteDiskID(r.cfg.Endpoint+"/"+r.cfg.Bucket+"/"+r.keyRoot(), side.Key, side.ObjectSHA256)
 }
 
 // noteObject records the immutable identity of an object a reader is about
-// to touch, which names its disk cache file.
+// to touch, which names its pages in the disk cache.
 func (r *remoteStore) noteObject(side remoteSidecar) {
 	if r.disk == nil {
 		return
 	}
 	if _, ok := r.names.Load(side.Key); !ok {
-		r.names.Store(side.Key, remoteDiskName(r.cfg.Endpoint+"/"+r.cfg.Bucket+"/"+r.keyRoot(), side.Key, side.ObjectSHA256))
+		r.names.Store(side.Key, r.sideDiskID(side))
 	}
 }
 
-func (r *remoteStore) diskName(key string) string {
+// diskID is the identity noteObject recorded for key; false: no disk cache.
+func (r *remoteStore) diskID(key string) (remoteObjID, bool) {
 	if r.disk == nil {
-		return ""
+		return remoteObjID{}, false
 	}
-	if v, ok := r.names.Load(key); ok {
-		return v.(string)
+	v, ok := r.names.Load(key)
+	if !ok {
+		return remoteObjID{}, false
 	}
-	return ""
+	return v.(remoteObjID), true
 }
 
-// file returns name's entry and an open handle to it. The handle may be
-// closed by a later call to stay under remoteDiskOpenFiles; a read or write
-// on it then fails and counts as a miss.
-func (c *remoteDiskCache) file(name string, create bool) (*remoteDiskFile, *os.File) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if c.closed {
-		return nil, nil
+// pageCost is what fetching one page of a GET of run pages costs, in page
+// transfers: its own and its share of the round trip. An unmeasured link
+// counts as a mebibyte per round trip. Which extents stay hardly depends on
+// the exact value (DF165: 8 to 500 pages per round trip, within 3%).
+func (r *remoteStore) pageCost(run int) float32 {
+	b := r.link.bdp() / float64(remotePageBytes)
+	if b == 0 {
+		b = 64
 	}
-	c.clock++
-	f := c.files[name]
-	if f != nil {
-		f.last = c.clock
-		if f.f != nil {
-			f.prev.next, f.next.prev = f.next, f.prev
-			f.next, f.prev = c.lru.next, &c.lru
-			c.lru.next.prev, c.lru.next = f, f
-			return f, f.f
-		}
-	}
-	for c.open >= max(1, remoteDiskOpenFiles) && c.lru.prev != &c.lru {
-		c.closeHandle(c.lru.prev)
-	}
-	path := filepath.Join(c.dir, name)
-	flags := os.O_RDWR
-	if create {
-		flags |= os.O_CREATE
-	}
-	fh, err := os.OpenFile(path, flags, 0o644)
-	if err != nil {
-		return nil, nil
-	}
-	if f == nil {
-		f = &remoteDiskFile{slots: map[int64]bool{}, base: allocatedBytes(path), last: c.clock}
-		c.files[name] = f
-	}
-	f.f = fh
-	f.next, f.prev = c.lru.next, &c.lru
-	c.lru.next.prev, c.lru.next = f, f
-	c.open++
-	return f, fh
+	return float32(1 + min(max(b, 1), 4096)/float64(max(run, 1)))
 }
 
-func (c *remoteDiskCache) slot() int64 { return remotePageBytes + 8 }
-
-func remoteDiskCRC(idx int64, data []byte) uint32 {
-	var b [8]byte
-	binary.LittleEndian.PutUint64(b[:], uint64(idx))
+func remoteDiskCRC(id remoteObjID, idx int64, data []byte) uint32 {
+	var b [20]byte
+	copy(b[:], id[:])
+	binary.LittleEndian.PutUint64(b[12:], uint64(idx))
 	return crc32.Update(crc32.Checksum(b[:], packCRC), packCRC, data)
 }
 
-// get returns page idx (n bytes) of the object cached as name, if intact.
-func (c *remoteDiskCache) get(name string, idx int64, n int) ([]byte, bool) {
-	f, fh := c.file(name, false)
-	if f == nil {
-		c.stats.DiskMisses.Add(1)
-		return nil, false
-	}
-	buf := make([]byte, n+8)
-	if _, err := fh.ReadAt(buf, idx*c.slot()); err != nil {
-		c.stats.DiskMisses.Add(1)
-		return nil, false
-	}
-	t := buf[n:]
-	if string(t[:4]) != remoteDiskMagic {
-		c.stats.DiskMisses.Add(1)
-		return nil, false
-	}
-	if binary.LittleEndian.Uint32(t[4:]) != remoteDiskCRC(idx, buf[:n]) {
-		c.stats.DiskCorrupt.Add(1)
-		c.drop(name, idx)
-		return nil, false
-	}
-	c.stats.DiskHits.Add(1)
-	return buf[:n:n], true
+func remoteDiskAt(id remoteObjID, idx int64) (k remoteDiskKey, page int64, bit uint8) {
+	page = idx % remoteDiskExtent
+	return remoteDiskKey{id, uint32(idx / remoteDiskExtent)}, page, 1 << page
 }
 
-// put stores page idx of the object cached as name (best effort).
-func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
-	f, fh := c.file(name, true)
-	if f == nil {
+// horizon is the clock span of one turnover: the cache's size in pages.
+func (c *remoteDiskCache) horizon() float32 { return float32(max(c.limit/remotePageBytes, 1)) }
+
+// earn credits extent e with cost. Credit older than four turnovers is halved
+// with its age, so what was popular long ago gives way.
+func (c *remoteDiskCache) earn(e *remoteDiskExt, cost float32) {
+	e.credit += cost
+	if age := c.clock - e.since; float32(age) > 4*c.horizon() {
+		e.credit, e.since = e.credit/2, c.clock-age/2
+	}
+}
+
+// worth is e's credit per page and unit of time. The turnover added to its age
+// keeps a new extent from ranking by its first moments.
+func (c *remoteDiskCache) worth(e *remoteDiskExt) float32 {
+	return e.credit / float32(max(bits.OnesCount8(e.mask), 1)) / (float32(c.clock-e.since) + c.horizon())
+}
+
+// victim samples the extents and returns the least worth one, never keep's or
+// one being written. c.mu is held.
+func (c *remoteDiskCache) victim(keep remoteDiskKey) (v uint32, low float32, ok bool) {
+	try := func(i int) {
+		if e := &c.ext[i]; e.mask != 0 && e.busy == 0 && e.remoteDiskKey != keep {
+			if w := c.worth(e); !ok || w < low {
+				v, low, ok = uint32(i), w, true
+			}
+		}
+	}
+	if n := len(c.ext); n <= remoteDiskSample {
+		for i := range n {
+			try(i)
+		}
+	} else {
+		for range remoteDiskSample {
+			try(rand.IntN(n))
+		}
+		for i := 0; !ok && i < n; i++ { // mostly free or busy slots
+			try(i)
+		}
+	}
+	return v, low, ok
+}
+
+func (c *remoteDiskCache) evictOne(keep remoteDiskKey) bool {
+	v, _, ok := c.victim(keep)
+	return ok && c.evict(v)
+}
+
+// evict frees extent slot i. Without hole punching the whole cache starts
+// over, unless a page is being written. c.mu is held.
+func (c *remoteDiskCache) evict(i uint32) bool {
+	if c.noPunch {
+		for j := range c.ext {
+			if c.ext[j].busy > 0 {
+				return false
+			}
+		}
+		c.stats.DiskEvictions.Add(int64(len(c.at)))
+		c.reset()
+		return true
+	}
+	c.stats.DiskEvictions.Add(1)
+	c.clearPages(i, c.ext[i].mask)
+	return true
+}
+
+// clearPages drops the pages in mask of slot i, and the extent once it holds
+// none. c.mu is held.
+func (c *remoteDiskCache) clearPages(i uint32, mask uint8) {
+	e := &c.ext[i]
+	mask &= e.mask
+	e.mask &^= mask
+	c.pages -= int64(bits.OnesCount8(mask))
+	if e.mask == 0 && e.busy == 0 {
+		delete(c.at, e.remoteDiskKey)
+		*e = remoteDiskExt{}
+		c.free = append(c.free, i)
+	}
+	c.writeRecord(i)
+	base := int64(i) * c.extentBytes()
+	if lo, n := bits.TrailingZeros8(mask), bits.OnesCount8(mask); mask != 0 && !c.noPunch {
+		if hi := 8 - bits.LeadingZeros8(mask); hi-lo == n { // one run, the usual case
+			punchHole(c.data, base+int64(lo)*remotePageBytes, int64(n)*remotePageBytes)
+			return
+		}
+		for p := range int64(remoteDiskExtent) {
+			if mask&(1<<p) != 0 {
+				punchHole(c.data, base+p*remotePageBytes, remotePageBytes)
+			}
+		}
+	}
+}
+
+// get returns page idx (n bytes) of object id if it is cached intact; cost is
+// what fetching it would have been (pageCost).
+func (c *remoteDiskCache) get(id remoteObjID, idx int64, n int, cost float32) ([]byte, bool) {
+	k, page, bit := remoteDiskAt(id, idx)
+	c.mu.Lock()
+	c.clock++
+	i, ok := c.at[k]
+	if !ok || c.ext[i].mask&bit == 0 {
+		c.mu.Unlock()
+		c.stats.DiskMisses.Add(1)
+		return nil, false
+	}
+	e, f := &c.ext[i], c.data
+	want := e.crc[page]
+	c.earn(e, cost)
+	if !c.shared && c.clock%8 == 0 { // some hits reach the index before close does
+		c.writeRecord(i)
+	}
+	c.mu.Unlock()
+	buf := make([]byte, n)
+	if _, err := f.ReadAt(buf, int64(i)*c.extentBytes()+page*remotePageBytes); err == nil && remoteDiskCRC(id, idx, buf) == want {
+		c.stats.DiskHits.Add(1)
+		return buf, true
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if j, ok := c.at[k]; ok && j == i && c.ext[i].mask&bit != 0 && c.ext[i].crc[page] == want && !c.shared {
+		c.stats.DiskCorrupt.Add(1)
+		c.clearPages(i, bit)
+	} else {
+		c.stats.DiskMisses.Add(1) // evicted, or replaced by the cache's owner, since the lookup
+	}
+	return nil, false
+}
+
+// put stores page idx of object id (best effort), fetched at cost.
+func (c *remoteDiskCache) put(id remoteObjID, idx int64, data []byte, cost float32) {
+	if idx/remoteDiskExtent > math.MaxUint32 {
 		return
 	}
-	// The slot is reserved before the write, so concurrent fills cannot each
-	// pass the bound and overshoot it together (DF80: read-ahead added fills).
+	k, page, bit := remoteDiskAt(id, idx)
+	sum := remoteDiskCRC(id, idx, data)
 	c.mu.Lock()
-	if c.used+c.slot() > c.limit {
-		c.evictTo(name, c.limit*9/10)
-	}
-	if c.used+c.slot() > c.limit {
-		c.mu.Unlock()
-		return // nothing else left to evict: the bound wins over this page
-	}
-	c.used += c.slot()
+	i, f, ok := c.reserve(k, bit, cost)
 	c.mu.Unlock()
-	written := false
-	defer func() {
-		c.mu.Lock()
-		if written && !f.slots[idx] && c.files[name] == f {
-			f.slots[idx] = true
-		} else {
-			c.used -= c.slot() // already counted, evicted meanwhile, or not written
-		}
-		c.mu.Unlock()
-	}()
-	c.mu.Lock()
-	ok := c.takeSpare(c.slot())
 	if !ok {
+		return
+	}
+	_, err := f.WriteAt(data, int64(i)*c.extentBytes()+page*remotePageBytes)
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.data == nil {
+		return // closed meanwhile: the bytes have no record
+	}
+	e := &c.ext[i]
+	e.busy--
+	switch {
+	case err != nil || e.mask&bit != 0: // not written, or written twice at once
+		c.pages--
+		if e.mask == 0 && e.busy == 0 {
+			delete(c.at, k)
+			*e = remoteDiskExt{}
+			c.free = append(c.free, i)
+		}
+	default:
+		e.mask |= bit
+		e.crc[page] = sum
+		c.stats.DiskWrites.Add(1)
+		c.writeRecord(i)
+	}
+}
+
+// reserve makes room for one page of extent k and returns its slot, marked
+// busy, and the page file. The page is counted before it is written, so
+// concurrent fills cannot pass the bound together (DF80). c.mu is held.
+func (c *remoteDiskCache) reserve(k remoteDiskKey, bit uint8, cost float32) (uint32, *os.File, bool) {
+	if c.data == nil || c.shared {
+		return 0, nil, false
+	}
+	i, ok := c.at[k]
+	if ok && c.ext[i].mask&bit != 0 {
+		return 0, nil, false
+	}
+	// A new extent may need another block of the index; count it as grown.
+	for c.size()+remotePageBytes+4096 > c.limit || !ok && len(c.free) == 0 && len(c.ext) >= remoteDiskSlotMax {
+		v, low, found := c.victim(k)
+		if !found || !ok && cost/c.horizon() < 2*low || !c.evict(v) {
+			return 0, nil, false
+		}
+		i, ok = c.at[k] // evict may have started over
+	}
+	if !c.takeSpare(remotePageBytes) {
 		// The filesystem is short of space: give back half of the cache and
 		// skip the page unless that made room.
-		c.evictTo(name, c.used/2)
-		ok = c.takeSpare(c.slot())
+		for half := c.pages / 2; c.pages > half && c.evictOne(k); {
+		}
+		if !c.takeSpare(remotePageBytes) {
+			c.stats.DiskSkips.Add(1)
+			return 0, nil, false
+		}
+		i, ok = c.at[k]
 	}
-	c.mu.Unlock()
 	if !ok {
-		c.stats.DiskSkips.Add(1)
-		return
+		if n := len(c.free); n > 0 {
+			i, c.free = c.free[n-1], c.free[:n-1]
+		} else {
+			i = uint32(len(c.ext))
+			c.ext = append(c.ext, remoteDiskExt{})
+			if i%64 == 0 {
+				c.writeHeader()
+			}
+		}
+		c.ext[i] = remoteDiskExt{remoteDiskKey: k, since: c.clock}
+		c.at[k] = i
 	}
-	buf := make([]byte, len(data)+8)
-	copy(buf, data)
-	copy(buf[len(data):], remoteDiskMagic)
-	binary.LittleEndian.PutUint32(buf[len(data)+4:], remoteDiskCRC(idx, data))
-	if _, err := fh.WriteAt(buf, idx*c.slot()); err != nil {
-		return
-	}
-	c.stats.DiskWrites.Add(1)
-	written = true
+	e := &c.ext[i]
+	e.busy++
+	c.pages++
+	c.earn(e, cost)
+	return i, c.data, true
 }
 
-// drop clears page idx of name so it reads as a miss.
-func (c *remoteDiskCache) drop(name string, idx int64) {
-	if f, fh := c.file(name, false); f != nil {
-		fh.WriteAt(make([]byte, 8), idx*c.slot()+remotePageBytes)
-		c.mu.Lock()
-		if f.slots[idx] {
-			delete(f.slots, idx)
-			c.used -= c.slot()
+// drop removes page idx of object id.
+func (c *remoteDiskCache) drop(id remoteObjID, idx int64) {
+	k, _, bit := remoteDiskAt(id, idx)
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if i, ok := c.at[k]; ok && c.ext[i].mask&bit != 0 {
+		if c.shared {
+			c.ext[i].mask &^= bit // this process does not ask for it again
+			return
 		}
-		c.mu.Unlock()
-	}
-}
-
-// evictTo removes least recently used object files (never keep) until the
-// cache holds at most target bytes or nothing else is left. c.mu is held.
-func (c *remoteDiskCache) evictTo(keep string, target int64) {
-	for c.used > target {
-		victim, oldest := "", int64(math.MaxInt64)
-		for n, f := range c.files {
-			if n != keep && f.last < oldest {
-				victim, oldest = n, f.last
-			}
-		}
-		if victim == "" {
-			// Files from earlier processes are not open: evict those first.
-			ents, _ := os.ReadDir(c.dir)
-			for _, e := range ents {
-				if n := e.Name(); n != keep && c.files[n] == nil && strings.HasSuffix(n, ".rpc") {
-					c.used -= allocatedBytes(filepath.Join(c.dir, n))
-					os.Remove(filepath.Join(c.dir, n))
-					c.stats.DiskEvictions.Add(1)
-					victim = n
-					break
-				}
-			}
-			if victim == "" {
-				return
-			}
-			continue
-		}
-		f := c.files[victim]
-		c.closeHandle(f)
-		os.Remove(filepath.Join(c.dir, victim))
-		c.used -= f.base + int64(len(f.slots))*c.slot()
-		delete(c.files, victim)
-		c.stats.DiskEvictions.Add(1)
+		c.clearPages(i, bit)
 	}
 }
 
-// forget deletes the cache file of an object that no longer exists remotely.
-func (c *remoteDiskCache) forget(name string) {
+// forget drops every page of an object that no longer exists remotely.
+func (c *remoteDiskCache) forget(id remoteObjID) {
 	if c == nil {
 		return
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	path := filepath.Join(c.dir, name)
-	if f := c.files[name]; f != nil {
-		c.closeHandle(f)
-		c.used -= f.base + int64(len(f.slots))*c.slot()
-		delete(c.files, name)
-	} else {
-		c.used -= allocatedBytes(path)
+	for i := range c.ext {
+		if e := &c.ext[i]; !c.shared && e.mask != 0 && e.obj == id {
+			c.clearPages(uint32(i), e.mask)
+		}
 	}
-	os.Remove(path)
 }
 
 // ---- remote bodies and the pack overlay --------------------------------------
@@ -69200,7 +69469,7 @@ func (s *Store) remoteCollect(grace time.Duration, apply bool) (RemoteCollectRep
 		}
 		for _, f := range retiredFiles {
 			if side, err := readRemoteSidecar(f); err == nil && deleted[side.Key] {
-				rs.disk.forget(remoteDiskName(rs.cfg.Endpoint+"/"+rs.cfg.Bucket+"/"+rs.keyRoot(), side.Key, side.ObjectSHA256))
+				rs.disk.forget(rs.sideDiskID(side))
 			}
 		}
 	}

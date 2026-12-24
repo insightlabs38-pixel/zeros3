@@ -2,7 +2,6 @@ package main
 
 import (
 	"bytes"
-	"encoding/binary"
 	"errors"
 	"fmt"
 	"io"
@@ -526,29 +525,31 @@ func TestDF23DiskCacheCorruption(t *testing.T) {
 	s, _ := df23Restart(t, dir)
 	df22ReadAll(t, s, bodies)
 	s.Close()
-	files, _ := filepath.Glob(filepath.Join(dir, remoteDiskCacheDir, "*.rpc"))
-	if len(files) == 0 {
-		t.Fatal("no cache files")
+	var stats remoteStats
+	c := openRemoteDiskCache(filepath.Join(dir, remoteDiskCacheDir), 64<<20, &stats)
+	if c == nil || len(c.at) == 0 {
+		t.Fatal("no cached pages")
 	}
-	slot := remotePageBytes + 8
-	for i, path := range files {
-		f, err := os.OpenFile(path, os.O_RDWR, 0)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for idx := int64(1); idx < 40; idx += 3 {
-			page := make([]byte, remotePageBytes+8)
-			if _, err := f.ReadAt(page, idx*slot); err != nil || string(page[remotePageBytes:remotePageBytes+4]) != remoteDiskMagic {
+	n := 0
+	for i := range c.ext {
+		e := &c.ext[i]
+		for p := range int64(remoteDiskExtent) {
+			if n++; e.mask&(1<<p) == 0 || n%3 != 0 {
 				continue
 			}
-			page[100] ^= 0x55
-			if i%2 == 1 { // forged: the CRC agrees with the wrong bytes
-				binary.LittleEndian.PutUint32(page[remotePageBytes+4:], remoteDiskCRC(idx, page[:remotePageBytes]))
+			page, at := make([]byte, remotePageBytes), int64(i)*c.extentBytes()+p*remotePageBytes
+			k, err := c.data.ReadAt(page, at)
+			if err != nil && err != io.EOF {
+				t.Fatal(err)
 			}
-			f.WriteAt(page, idx*slot)
+			page[100] ^= 0x55
+			if n%2 == 1 && k == len(page) { // forged: the CRC agrees with the wrong bytes
+				e.crc[p] = remoteDiskCRC(e.obj, int64(e.ext)*remoteDiskExtent+p, page)
+			}
+			c.data.WriteAt(page, at)
 		}
-		f.Close()
 	}
+	c.close() // writes the forged records
 	s, rs := df23Restart(t, dir)
 	defer s.Close()
 	df22ReadAll(t, s, bodies)
@@ -560,7 +561,7 @@ func TestDF23DiskCacheCorruption(t *testing.T) {
 }
 
 // TestDF23DiskCacheEviction: a bound far below the data keeps the cache under
-// it by evicting whole object files; reads stay exact.
+// it by evicting; reads stay exact.
 func TestDF23DiskCacheEviction(t *testing.T) {
 	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	dir, bodies, _ := df23DiskStore(t, 1<<20)
@@ -638,10 +639,13 @@ func TestDF23DiskCacheTorn(t *testing.T) {
 	s, _ := df23Restart(t, dir)
 	df22ReadAll(t, s, bodies)
 	s.Close()
-	files, _ := filepath.Glob(filepath.Join(dir, remoteDiskCacheDir, "*.rpc"))
-	for _, path := range files {
-		fi, _ := os.Stat(path)
-		os.Truncate(path, fi.Size()/2+1234)
+	for _, name := range []string{remoteDiskPages, remoteDiskIndex} {
+		path := filepath.Join(dir, remoteDiskCacheDir, name)
+		fi, err := os.Stat(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		os.Truncate(path, fi.Size()*2/3+1234)
 	}
 	os.WriteFile(filepath.Join(dir, remoteDiskCacheDir, "stray.tmp"), []byte("x"), 0o644)
 	s, rs := df23Restart(t, dir)

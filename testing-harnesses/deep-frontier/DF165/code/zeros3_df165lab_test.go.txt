@@ -1,0 +1,328 @@
+//go:build df165lab
+
+package main
+
+// DF165 lab: copy to the root as zeros3_df165lab_test.go. TestDF165Build stores a corpus; TestDF165Run
+// replays one phase of a named trace against an offloaded store and prints one JSON line. See run.sh.
+
+import (
+	"bufio"
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"math"
+	"io"
+	"math/rand/v2"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type labObj struct {
+	key  string
+	size int64
+	file string
+}
+
+func labManifest(t testing.TB, src string) (out []labObj) {
+	f, err := os.Open(filepath.Join(src, "manifest.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	sc := bufio.NewScanner(f)
+	for sc.Scan() {
+		p := strings.Split(sc.Text(), "\t")
+		n, _ := strconv.ParseInt(p[1], 10, 64)
+		out = append(out, labObj{p[0], n, filepath.Join(src, "files", p[2])})
+	}
+	return out
+}
+
+func labInt(name string, def int64) int64 {
+	if v, err := strconv.ParseInt(os.Getenv(name), 10, 64); err == nil {
+		return v
+	}
+	return def
+}
+
+func TestDF165Build(t *testing.T) {
+	dir := os.Getenv("L_STORE")
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CreateBucket("b"); err != nil {
+		t.Fatal(err)
+	}
+	for _, o := range labManifest(t, os.Getenv("L_SRC")) {
+		b, err := os.ReadFile(o.file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.PutObject("b", o.key, b, "application/octet-stream", nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tierPolicySet(dir, tierPolicyRule{Scope: "current", Bucket: "b", Tier: "cold"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tierRebalance(dir, rebalanceOptions{Apply: true, TargetBytes: labInt("L_PACK_KIB", 65536) << 10, Compress: true}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+type labOp struct {
+	class    string
+	o        *labObj
+	off, len int64
+}
+
+// labPlaces are the 4 KiB..64 KiB ranges small reads choose from: objects weighted by size, any 4 KiB step.
+func labPlaces(objs []labObj, n int, rng *rand.Rand) []labOp {
+	var cum []int64
+	var sum int64
+	for _, o := range objs {
+		sum += o.size
+		cum = append(cum, sum)
+	}
+	out := make([]labOp, n)
+	for i := range out {
+		x := rng.Int64N(sum)
+		k, _ := slices.BinarySearch(cum, x+1)
+		o := &objs[k]
+		ln := int64(4096) << rng.IntN(5)
+		off := rng.Int64N(o.size) &^ 4095
+		out[i] = labOp{"small", o, off, min(ln, o.size-off)}
+	}
+	return out
+}
+
+func labZipf(n int, a float64, rng *rand.Rand) func() int {
+	cum := make([]float64, n)
+	s := 0.0
+	for i := range cum {
+		s += 1 / math.Pow(float64(i+1), a)
+		cum[i] = s
+	}
+	return func() int { k, _ := slices.BinarySearch(cum, rng.Float64()*s); return min(k, n-1) }
+}
+
+func labReleases(objs []labObj) [][]*labObj {
+	idx := map[string]int{}
+	var out [][]*labObj
+	for i := range objs {
+		p := strings.SplitN(objs[i].key, "/", 3)
+		if len(p) < 3 {
+			continue
+		}
+		r := p[0] + "/" + p[1]
+		k, ok := idx[r]
+		if !ok {
+			k = len(out)
+			idx[r] = k
+			out = append(out, nil)
+		}
+		out[k] = append(out[k], &objs[i])
+	}
+	return out
+}
+
+// labTrace is phase ph (the process restarts between phases) of a trace. The popularity of a trace is the same in
+// all its phases unless it says otherwise; the draws differ.
+func labTrace(name string, objs []labObj, ph int, seed uint64) (ops []labOp) {
+	pop := rand.New(rand.NewPCG(seed, 1))
+	rng := rand.New(rand.NewPCG(seed, 100+uint64(ph)))
+	places := labPlaces(objs, 20000, pop)
+	hot := labZipf(len(places), 1.0, rng)
+	whole := func(c string, o *labObj) labOp { return labOp{c, o, 0, o.size} }
+	rel := labReleases(objs)
+	pop.Shuffle(len(rel), func(i, j int) { rel[i], rel[j] = rel[j], rel[i] })
+	switch name {
+	case "hot":
+		for range 4000 {
+			ops = append(ops, places[hot()])
+		}
+	case "shift": // the popular places change three times a phase
+		for i := range 4000 {
+			ops = append(ops, places[(hot()+(ph*4+i/1000)*3371)%len(places)])
+		}
+	case "mix": // hot small reads while releases are read whole, one after the other
+		var scan []*labObj
+		for k := range 3 {
+			scan = append(scan, rel[(ph*3+k)%len(rel)]...)
+		}
+		for i := range 3000 {
+			ops = append(ops, places[hot()])
+			for j := i * len(scan) / 3000; j < (i+1)*len(scan)/3000; j++ {
+				ops = append(ops, whole("scan", scan[j]))
+			}
+		}
+	case "once": // no place twice
+		for i := range 3000 {
+			ops = append(ops, places[ph*3000+i])
+		}
+	case "loop": // the same two releases read whole twice a phase
+		for range 2 {
+			for _, r := range rel[:2] {
+				for _, o := range r {
+					ops = append(ops, whole("scan", o))
+				}
+			}
+		}
+	case "move": // one release read whole four times, then the next: adverse to a cache that holds on to the old one
+		for k := range 2 {
+			for range 4 {
+				for _, o := range rel[(ph*2+k)%len(rel)] {
+					ops = append(ops, whole("scan", o))
+				}
+			}
+		}
+	case "rel": // releases read whole by popularity
+		z := labZipf(len(rel), 1.0, rng)
+		for range 6 {
+			for _, o := range rel[z()] {
+				ops = append(ops, whole("scan", o))
+			}
+		}
+	default:
+		panic(name)
+	}
+	return ops
+}
+
+func labCPU() float64 {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return float64(ru.Utime.Sec+ru.Stime.Sec) + float64(ru.Utime.Usec+ru.Stime.Usec)/1e6
+}
+
+func labAlloc(dir string) (n int64) {
+	filepath.Walk(dir, func(p string, fi os.FileInfo, err error) error {
+		if err == nil {
+			n += fi.Sys().(*syscall.Stat_t).Blocks * 512
+		}
+		return nil
+	})
+	return n
+}
+
+func TestDF165Run(t *testing.T) {
+	t0 := time.Now()
+	dir := os.Getenv("L_STORE")
+	objs := labManifest(t, os.Getenv("L_SRC"))
+	remoteCacheBytes = labInt("L_MEM_KIB", 4096) << 10
+	remoteDiskCacheBytes = labInt("L_DISK_KIB", 32768) << 10
+	ph := int(labInt("L_PHASE", 0))
+	ops := labTrace(os.Getenv("L_TRACE"), objs, ph, uint64(labInt("L_SEED", 1)))
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	rs, err := remoteStoreFor(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cacheDir := filepath.Join(dir, remoteDiskCacheDir)
+	lat := map[string][]float64{}
+	gets := map[string]int64{}
+	var first float64
+	var bad int
+	var peak, read int64
+	files := map[string][]byte{}
+	cpu0 := labCPU()
+	loop0 := time.Now()
+	for i, op := range ops {
+		want := files[op.o.file]
+		if want == nil {
+			if want, err = os.ReadFile(op.o.file); err != nil {
+				t.Fatal(err)
+			}
+			if len(files) > 64 {
+				clear(files)
+			}
+			files[op.o.file] = want
+		}
+		g0 := rs.stats.Gets.Load()
+		t1 := time.Now()
+		_, sm, err := s.headServed("b", op.o.key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rd := s.openServedReader(sm, byteRange{op.off, op.off + op.len - 1})
+		var got []byte
+		for {
+			d, err := rd.next()
+			if err == io.EOF {
+				break
+			}
+			if err != nil {
+				t.Fatalf("%s: %v", op.o.key, err)
+			}
+			got = append(got, d...)
+		}
+		rd.close()
+		ms := float64(time.Since(t1).Microseconds()) / 1000
+		if i == 0 {
+			first = ms
+		}
+		if !bytes.Equal(got, want[op.off:op.off+op.len]) {
+			bad++
+		}
+		read += op.len
+		lat[op.class] = append(lat[op.class], ms)
+		gets[op.class] += rs.stats.Gets.Load() - g0
+		if i%200 == 0 {
+			peak = max(peak, labAlloc(cacheDir))
+		}
+	}
+	wall := time.Since(loop0).Seconds()
+	rs.fills.settle()
+	cpu := labCPU() - cpu0
+	st := rs.snapshot()
+	peak = max(peak, labAlloc(cacheDir))
+	tc := time.Now()
+	s.Close()
+	closeRemoteStore(dir)
+	closeMs := float64(time.Since(tc).Microseconds()) / 1000
+	out := map[string]any{"arm": os.Getenv("L_ARM"), "trace": os.Getenv("L_TRACE"), "phase": ph, "seed": labInt("L_SEED", 1), "disk_kib": remoteDiskCacheBytes >> 10,
+		"ops": len(ops), "bad": bad, "gets": st.Gets, "get_mb": float64(st.GetBytes) / 1e6, "read_mb": float64(read) / 1e6, "disk_hits": st.DiskHits, "disk_writes": st.DiskWrites,
+		"disk_corrupt": st.DiskCorrupt, "evictions": st.DiskEvictions, "mem_hits": st.PageHits, "alloc_peak_mb": float64(peak) / 1e6, "alloc_end_mb": float64(labAlloc(cacheDir)) / 1e6,
+		"wall_s": wall, "cpu_s": cpu, "first_ms": first, "open_ms": float64(loop0.Sub(t0).Microseconds()) / 1000, "close_ms": closeMs, "hedges": st.Hedges}
+	for c, l := range lat {
+		slices.Sort(l)
+		sum := 0.0
+		for _, x := range l {
+			sum += x
+		}
+		q := func(f float64) float64 { return l[min(len(l)-1, int(f*float64(len(l))))] }
+		out[c+"_n"], out[c+"_mean"], out[c+"_p50"], out[c+"_p95"], out[c+"_p99"], out[c+"_gets"] = len(l), sum/float64(len(l)), q(.5), q(.95), q(.99), gets[c]
+	}
+	b, _ := os.ReadFile("/proc/self/status")
+	for _, l := range strings.Split(string(b), "\n") {
+		if strings.HasPrefix(l, "VmHWM:") {
+			out["hwm_kb"], _ = strconv.Atoi(strings.Fields(l)[1])
+		}
+	}
+	b, _ = os.ReadFile("/proc/self/io")
+	for _, l := range strings.Split(string(b), "\n") {
+		if v, ok := strings.CutPrefix(l, "write_bytes: "); ok {
+			n, _ := strconv.ParseInt(v, 10, 64)
+			out["io_write_mb"] = float64(n) / 1e6
+		}
+	}
+	j, _ := json.Marshal(out)
+	fmt.Printf("LAB %s\n", j)
+	if bad > 0 {
+		t.Fatalf("%d reads differ", bad)
+	}
+}
