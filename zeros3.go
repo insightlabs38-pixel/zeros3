@@ -68111,6 +68111,24 @@ type appendClient struct {
 	receipts bool
 	replayed int64
 	last     *appendPart // the append that made the object what size and etag say, if one of this run did
+	// lines: stream cuts appends at line ends only. acked sees the bytes of each that is settled, in order (section 16zg).
+	lines bool
+	acked func([]byte) error
+}
+
+// cut is how much of b, from its start, one append of at most batch bytes takes; 0 while a line has no end yet.
+func (c *appendClient) cut(b []byte, batch int) int {
+	n := min(batch, len(b))
+	if !c.lines {
+		return n
+	}
+	if i := bytes.LastIndexByte(b[:n], '\n'); i >= 0 {
+		return i + 1
+	}
+	if i := bytes.IndexByte(b[n:], '\n'); i >= 0 {
+		return n + i + 1
+	}
+	return 0
 }
 
 // appendPart is one append of a run.
@@ -68292,10 +68310,21 @@ func (c *appendClient) stream(ctx context.Context, in io.Reader, batch int) erro
 			if err := c.resolve(ctx, out); err != nil {
 				return err
 			}
+			if c.acked != nil {
+				for _, p := range out {
+					if err := c.acked(p.b); err != nil {
+						return err
+					}
+				}
+			}
 			out, failed = nil, false
 		}
+		short := false // buf holds only the beginning of a line
 		for !failed && busy < window && len(buf) > 0 && (len(buf) >= batch || busy == 0) {
-			n := min(batch, len(buf))
+			n := c.cut(buf, batch)
+			if short = n == 0; short {
+				break
+			}
 			prev := c.last
 			if len(out) > 0 {
 				prev = out[len(out)-1]
@@ -68312,11 +68341,17 @@ func (c *appendClient) stream(ctx context.Context, in io.Reader, batch int) erro
 			out, busy = append(out, p), busy+1
 			go func() { c.post(ctx, p); acks <- p }()
 		}
-		if end && busy == 0 && len(buf) == 0 && !failed {
+		if short && len(buf) > streamMaxLine {
+			return fmt.Errorf("a line is longer than %d bytes: it was not sent", streamMaxLine)
+		}
+		if end && busy == 0 && !failed && (len(buf) == 0 || short) {
+			if short && srcErr == nil {
+				srcErr = fmt.Errorf("the input does not end with a line: its last %d bytes were not sent", len(buf))
+			}
 			return srcErr
 		}
 		in := reads
-		if end || len(buf) >= batch {
+		if end || len(buf) >= batch && !short {
 			in = nil
 		}
 		select {
@@ -68337,6 +68372,11 @@ func (c *appendClient) stream(ctx context.Context, in io.Reader, batch int) erro
 			failed = failed || p.err != nil
 			for len(out) > 0 && out[0].done && out[0].err == nil {
 				c.settled(out[0])
+				if c.acked != nil {
+					if err := c.acked(out[0].b); err != nil {
+						return err
+					}
+				}
 				out = out[1:]
 			}
 		}
@@ -210140,8 +210180,10 @@ func main() {
 		runTransfer(args)
 	case "gocache":
 		runGocache(args)
+	case "stream":
+		runStream(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, dataset, transfer, gocache, nbd, mount, or checkpoint)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, dataset, transfer, gocache, stream, nbd, mount, or checkpoint)\n", cmd)
 		os.Exit(2)
 	}
 }
