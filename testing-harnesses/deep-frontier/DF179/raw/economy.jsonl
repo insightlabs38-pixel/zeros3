@@ -1,0 +1,28 @@
+{"state": 0, "step": "capture", "s": 0.017, "pause_us": 681, "files": [2382, null, 994], "logical_MB": [14.7, 536.9, 266.6]}
+{"state": 0, "step": "send", "s": 1.09, "sent_MB": 296.07, "wire_MB": 296.82, "members": [14.42, 25.94, 255.7, 0.0], "again_s": 0.032, "again_chunks": 0}
+{"state": 0, "step": "send with -wire-link-mbit 100 to a third server", "s": 1.47, "wire_MB": 34.8}
+{"state": 1, "step": "capture", "s": 0.048, "pause_us": 141, "files": [2382, null, 997], "logical_MB": [14.7, 536.9, 284.1]}
+{"state": 1, "step": "send", "s": 0.39, "sent_MB": 67.46, "wire_MB": 68.21, "members": [0.04, 7.82, 59.59, 0.0], "store_grew_MB": 68.8}
+{"state": 1, "step": "send with -wire-link-mbit 100 to a third server", "s": 0.59, "wire_MB": 8.44}
+{"state": 0, "step": "restore from the first store", "s": 0.43, "MB": 304.6}
+{"state": 0, "step": "archive gzip", "s": 0.65, "MB": 25.65}
+{"state": 0, "step": "archive lzma", "s": 12.0, "MB": 10.35}
+{"state": 0, "step": "tar.xz -1 and sha256sum of the files", "s": 2.01, "MB": 12.14}
+{"state": 1, "step": "restore from the first store", "s": 0.57, "MB": 330.7}
+{"state": 1, "step": "archive gzip", "s": 0.31, "MB": 5.28}
+{"state": 1, "step": "archive lzma", "s": 2.69, "MB": 3.34}
+{"state": 1, "step": "tar.xz -1 and sha256sum of the files", "s": 2.19, "MB": 13.21}
+{"state": 0, "step": "restore all from the second store", "s": 0.44, "equal": true, "peak_over_result": 1.0}
+{"state": 0, "step": "restore all from gzip archives", "s": 0.72, "equal": true, "peak_over_result": 1.0}
+{"state": 0, "step": "restore all from lzma archives", "s": 0.96, "equal": true, "peak_over_result": 1.0}
+{"state": 0, "step": "unpack tar.xz, sha256sum -c, sync", "s": 2.08}
+{"state": 1, "step": "restore all from the second store", "s": 0.59, "equal": true, "peak_over_result": 1.0}
+{"state": 1, "step": "restore all from gzip archives", "s": 0.99, "equal": true, "peak_over_result": 1.0}
+{"state": 1, "step": "restore all from lzma archives", "s": 1.25, "equal": true, "peak_over_result": 1.0}
+{"state": 1, "step": "unpack tar.xz, sha256sum -c, sync", "s": 2.47}
+{"step": "restore docs/informers from the second store", "s": 0.04, "files": 209}
+{"step": "restore docs/informers from lzma archives", "s": 0.1, "files": 209}
+{"step": "restore killed 3 times, from the second store", "uninterrupted_s": 0.58, "attempts_s": 0.75, "last_s": 0.42, "kept_MB": 161.8, "written_MB": 117.5, "equal": true}
+{"step": "restore killed 3 times, from lzma archives", "uninterrupted_s": 1.27, "attempts_s": 1.64, "last_s": 0.63, "kept_MB": 163.8, "written_MB": 115.5, "equal": true}
+{"step": "verify every byte", "s": 1.0}
+every restored file has the right digest

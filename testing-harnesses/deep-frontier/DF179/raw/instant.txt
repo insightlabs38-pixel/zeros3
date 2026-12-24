@@ -1,0 +1,6 @@
+changes while a capture runs: 250, p50 6.7, p90 8.9, max 135.0 ms
+changes otherwise: 1546, p50 5.5, p90 7.0, max 88.4 ms
+1796 changes by the application, median 5.6 ms each
+{"arm": "capture", "taken": 20, "inconsistent": 0, "examples": [], "seconds_p50": 0.0118, "seconds_max": 0.0138, "pause_us_p50": 116, "pause_us_max": 246, "tries": 1}
+{"arm": "docs first", "taken": 20, "inconsistent": 20, "examples": [["3 rows without their document", "volume at 182, database at 184"], ["2 rows without their document", "volume at 327, database at 329"], ["3 rows without their document", "volume at 419, database at 421"]], "seconds_p50": 0.0286, "seconds_max": 0.0336, "pause_us_p50": 9, "pause_us_max": 245, "tries": 1}
+{"arm": "docs last", "taken": 20, "inconsistent": 20, "examples": [["3 rows without their document", "volume at 211, database at 209"], ["3 rows without their document", "volume at 295, database at 294"], ["3 rows without their document", "volume at 386, database at 385"]], "seconds_p50": 0.029, "seconds_max": 0.0559, "pause_us_p50": 10, "pause_us_max": 174, "tries": 1}

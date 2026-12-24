@@ -956,7 +956,7 @@ func TestDF179Crash(t *testing.T) {
 			}
 			for _, m := range o.Missing {
 				sum, _ := decodeHexSHA256(m.SHA256)
-				b, err := s.casRead(sum)
+				b, _, err := s.casReadOrVirtual(sum) // as a server hands out chunks
 				if err == nil {
 					_, err = d.casWrite(b)
 				}

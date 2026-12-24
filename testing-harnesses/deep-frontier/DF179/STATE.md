@@ -8,4 +8,5 @@
 - Built (zeros3.go 16zj; tests zeros3_df179*_test.go; docs/OPERATIONS.md "Captures"): `capture`, /_zeros3/v1/capture, /_zeros3/v1/root/snapshot,
   `transfer -snapshot`, resumable exports; a mount no longer deletes the generation it began with (defect of the pin).
 - Section number 16zj is this part's; no store feature, format or pack codec was taken.
-- Remaining: planted defects (code/defects.py), held-out runs (code/HOLDOUT.md) on an idle host, README; then merge DF176-DF178 when READY, gates, publish.
+- Own part done and tested (engine 07111ea1; raw/). Remaining: merge DF176-DF178 when READY (section numbers: theirs may collide with each other), group fixture, source map, rgProducerSource,
+  costs of new tests, gates once each, publish.

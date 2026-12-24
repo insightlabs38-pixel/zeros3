@@ -103,6 +103,7 @@ os.chmod(image[0], 0o644)
 vol = json.loads(offline(z, "volume", "import", "-store", store, image[0]))["volume"]
 A = Server(z, store, 9179, [(mnt, "tree:" + tree)])
 B = Server(z, own(work + "/bs") + "/b", 9180)
+C = Server(z, own(work + "/cs") + "/c", 9181)
 s3 = A.client()
 s3.call("PUT", "/app")
 data = mnt + "/pg"
@@ -129,9 +130,9 @@ def state(i):
         return n
 
 
-def send(series, kill=()):
+def send(series, kill=(), extra=()):
     """capture send; kill: seconds after which an attempt is killed. Wire bytes are only known of the last attempt."""
-    cmd = [z, "capture", "send", "-from", A.url, "-to", B.url, series]
+    cmd = [z, "capture", "send", "-from", A.url, "-to", B.url, *extra, series]
     for s in kill:
         p = subprocess.Popen(cmd, env=A.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(s)
@@ -153,13 +154,18 @@ for i in (0, 1):
     if i == 0:
         r, t = send(series)
         again, t2 = send(series)
-        say(state=i, step="send", s=round(t, 2), sent_MB=round(r["bytes_sent"] / 1e6, 2), wire_MB=round(r["wire_bytes"] / 1e6, 2), again_s=round(t2, 3), again_chunks=again["chunks_sent"])
+        say(state=i, step="send", s=round(t, 2), sent_MB=round(r["bytes_sent"] / 1e6, 2), wire_MB=round(r["wire_bytes"] / 1e6, 2), members=[round(m["bytes_sent"] / 1e6, 2) for m in r["members"]], again_s=round(t2, 3), again_chunks=again["chunks_sent"])
     else:
         r, t = send(series)
         say(state=i, step="send", s=round(t, 2), sent_MB=round(r["bytes_sent"] / 1e6, 2), wire_MB=round(r["wire_bytes"] / 1e6, 2), members=[round(m["bytes_sent"] / 1e6, 2) for m in r["members"]],
             store_grew_MB=round((size(work + "/bs") - was) / 1e6, 1))
+    B0, B = B, C
+    r, t = send(series, extra=("-wire-link-mbit", "100"))
+    say(state=i, step="send with -wire-link-mbit 100 to a third server", s=round(t, 2), wire_MB=round(r["wire_bytes"] / 1e6, 2))
+    B = B0
 pg_stop(data)
 A.stop()
+C.stop()
 
 for i in (0, 1):
     ref = f"{work}/ref{i}"
@@ -212,7 +218,7 @@ for what, src in (("the second store", ["-store", bstore]), ("lzma archives", ["
     rng, spent = random.Random(5), 0
     for k in range(3):
         p = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        x = whole * (0.35 + 0.25 * rng.random())
+        x = whole * (0.25 + 0.25 * rng.random())
         time.sleep(x)
         p.kill()
         p.wait()
