@@ -1,0 +1,26 @@
+## pin verify -deep on a candidate store (row records)
+2026/12/24 14:08:00 zeros3: failed to open store: store: the store requires the "packrow" feature, which this build does not support
+exit 0
+## pin stats on it
+2026/12/24 14:08:00 zeros3: failed to open store: store: the store requires the "packrow" feature, which this build does not support
+## candidate verify -deep on a pin store
+packs            2 checked
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+## candidate verify -deep on its own store
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+## features
+pin store ['packhdr2', 'seghdr2', 'packroot1', 'txnpub', 'manifestbin4', 'journalcompact2', 'packstatic']
+cand store ['packhdr2', 'seghdr2', 'packroot1', 'txnpub', 'manifestbin4', 'journalcompact2', 'packstatic', 'packrow']
+    zeros3_f54compat_test.go:31: after candidate repack: 4 objects exact, codecs map[0:4 10:261], features [packhdr2 seghdr2 packroot1 txnpub manifestbin4 journalcompact2 packstatic]
+    zeros3_f54compat_test.go:42: no packrow after the rewrite
+--- FAIL: TestF54Compat (0.36s)
+FAIL
+FAIL	zeros3	0.368s
+FAIL
+    zeros3_f54compat_test.go:29: after candidate repack -recompress: 4 objects exact, verify -deep clean, codecs map[0:4 10:261], features [packhdr2 seghdr2 packroot1 txnpub manifestbin4 journalcompact2 packstatic]
+--- PASS: TestF54Compat (0.41s)
+PASS
+ok  	zeros3	0.416s

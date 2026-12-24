@@ -8,3 +8,12 @@ Focused tests on f54-cand 3043a7f3c (engine 1610e3d7), go1.27.5, this host:
   validate.sh runs TestAuthority* natively (authority lane), where it passes on both (1.4-1.7 s pin, 1.6-1.7 s candidate after the array gate).
 - TestDF45ProducerIdentity regenerated (rgProducerSums/rgProducerSource) and passes; toc_check passes for zeros3.go and zeros3_test.go.
 - No final DF gate was run (audit rule).
+
+Final stack (f54-cand3 9a129dd37, engine 0cea4caf, = patches 0001-0003 replayed on d1a28c22c):
+- selection-final.txt (125 tests and fuzz seeds, the list above plus the text-table tests): normal lane pass (final-selection-normal.log),
+  retire-all lane without ^TestAuthority pass (final-selection-retire.log); TestAuthority* pass natively.
+- go test -race -run ^TestF54 pass, 156 s (final-race-f54.log). FuzzF54RowDecode and FuzzF54TextDecode 60 s each, clean.
+- toc_check pass (82 entries); TestDF45ProducerIdentity pass after regeneration.
+- 0003 first broke TestDF135StaticRecords, TestDF135ColdCoder, TestDF135WithReference, TestDF141CurrentPacks and TestDF157RecordForms
+  (b5Text lines ending in ';' were taken as a one-column table); fixed in the engine gate, the tests are unchanged.
+- No final DF gate (fast or authority), authority race, broad race, full root/qualify or blanket selector was run.

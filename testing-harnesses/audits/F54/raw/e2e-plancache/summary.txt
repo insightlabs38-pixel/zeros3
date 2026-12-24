@@ -1,0 +1,163 @@
+## cand = 0001 alone
+== dev-las: 4 objects, logical 19.25 MB; verify -deep pin [True, True] cand [True, True]
+  alloc after quiet MB       pin     7.469 [7.426, 7.512]  cand     4.440 [4.44, 4.44]  cand/pin 0.594
+  alloc converged MB         pin    13.765 [20.107, 7.422]  cand     4.350 [4.35, 4.35]  cand/pin 0.316
+  packs after quiet MB       pin     6.496 [6.496, 6.496]  cand     3.424 [3.424, 3.424]  cand/pin 0.527
+  maintenance CPU s          pin     3.015 [1.71, 4.32]  cand     4.875 [4.77, 4.98]  cand/pin 1.617
+  put CPU s                  pin     0.120 [0.12, 0.12]  cand     0.115 [0.12, 0.11]  cand/pin 0.958
+  server peak RSS MB         pin    73.842 [73.004, 74.68]  cand    80.904 [79.746, 82.062]  cand/pin 1.096
+  first whole reads CPU s    pin     0.095 [0.1, 0.09]  cand     0.095 [0.1, 0.09]  cand/pin 1.000
+  first whole p50 ms         pin    21.743 [24.194, 19.293]  cand    24.370 [24.495, 24.246]  cand/pin 1.121
+  first whole p95 ms         pin    25.498 [28.153, 22.844]  cand    29.524 [29.079, 29.97]  cand/pin 1.158
+  warm whole reads CPU s     pin     0.085 [0.09, 0.08]  cand     0.090 [0.08, 0.1]  cand/pin 1.059
+  4 KiB p50 ms               pin     0.383 [0.406, 0.36]  cand     0.376 [0.376, 0.375]  cand/pin 0.980
+  4 KiB p95 ms               pin     1.148 [1.263, 1.033]  cand     1.143 [1.167, 1.119]  cand/pin 0.996
+  4 KiB p99 ms               pin     1.595 [1.859, 1.332]  cand     1.538 [1.679, 1.398]  cand/pin 0.964
+  1 MiB p50 ms               pin     1.427 [1.508, 1.347]  cand     1.464 [1.523, 1.405]  cand/pin 1.026
+  1 MiB p95 ms               pin     5.651 [6.127, 5.174]  cand     5.037 [5.442, 4.631]  cand/pin 0.891
+== dev-sbet: 1 objects, logical 14.96 MB; verify -deep pin [True, True] cand [True, True]
+  alloc after quiet MB       pin     1.688 [1.688, 1.688]  cand     1.536 [1.536, 1.536]  cand/pin 0.910
+  alloc converged MB         pin     1.663 [1.663, 1.663]  cand     1.511 [1.511, 1.511]  cand/pin 0.909
+  packs after quiet MB       pin     1.446 [1.446, 1.446]  cand     1.294 [1.294, 1.294]  cand/pin 0.895
+  maintenance CPU s          pin     1.920 [1.91, 1.93]  cand     2.755 [2.88, 2.63]  cand/pin 1.435
+  put CPU s                  pin     0.075 [0.08, 0.07]  cand     0.080 [0.08, 0.08]  cand/pin 1.067
+  server peak RSS MB         pin    74.666 [74.715, 74.617]  cand    75.930 [74.316, 77.543]  cand/pin 1.017
+  first whole reads CPU s    pin     0.040 [0.04, 0.04]  cand     0.050 [0.05, 0.05]  cand/pin 1.250
+  first whole p50 ms         pin    29.791 [30.23, 29.351]  cand    33.965 [31.129, 36.802]  cand/pin 1.140
+  first whole p95 ms         pin    29.791 [30.23, 29.351]  cand    33.965 [31.129, 36.802]  cand/pin 1.140
+  warm whole reads CPU s     pin     0.035 [0.04, 0.03]  cand     0.040 [0.04, 0.04]  cand/pin 1.143
+  4 KiB p50 ms               pin     0.361 [0.382, 0.339]  cand     0.367 [0.372, 0.363]  cand/pin 1.019
+  4 KiB p95 ms               pin     0.881 [0.929, 0.834]  cand     1.043 [1.033, 1.054]  cand/pin 1.184
+  4 KiB p99 ms               pin     1.427 [1.772, 1.083]  cand     1.271 [1.264, 1.278]  cand/pin 0.890
+  1 MiB p50 ms               pin     0.966 [1.01, 0.921]  cand     0.875 [0.892, 0.857]  cand/pin 0.906
+  1 MiB p95 ms               pin     3.274 [3.472, 3.075]  cand     3.470 [3.625, 3.314]  cand/pin 1.060
+== ho-ctl: 9 objects, logical 20.33 MB; verify -deep pin [True, True] cand [True, True]
+  alloc after quiet MB       pin    14.266 [14.266, 14.266]  cand    14.266 [14.266, 14.266]  cand/pin 1.000
+  alloc converged MB         pin    15.184 [15.184, 15.184]  cand    15.184 [15.184, 15.184]  cand/pin 1.000
+  packs after quiet MB       pin    13.189 [13.189, 13.189]  cand    13.189 [13.189, 13.189]  cand/pin 1.000
+  maintenance CPU s          pin     5.040 [5.21, 4.87]  cand     5.355 [5.38, 5.33]  cand/pin 1.062
+  put CPU s                  pin     0.120 [0.12, 0.12]  cand     0.120 [0.12, 0.12]  cand/pin 1.000
+  server peak RSS MB         pin   115.496 [124.734, 106.258]  cand   106.760 [109.137, 104.383]  cand/pin 0.924
+  first whole reads CPU s    pin     0.110 [0.1, 0.12]  cand     0.095 [0.09, 0.1]  cand/pin 0.864
+  first whole p50 ms         pin     3.292 [3.113, 3.472]  cand     2.893 [2.722, 3.064]  cand/pin 0.879
+  first whole p95 ms         pin    32.552 [32.061, 33.042]  cand    26.403 [26.446, 26.36]  cand/pin 0.811
+  warm whole reads CPU s     pin     0.100 [0.09, 0.11]  cand     0.085 [0.1, 0.07]  cand/pin 0.850
+  4 KiB p50 ms               pin     0.310 [0.29, 0.33]  cand     0.322 [0.318, 0.325]  cand/pin 1.037
+  4 KiB p95 ms               pin     1.013 [0.958, 1.068]  cand     1.050 [0.999, 1.101]  cand/pin 1.037
+  4 KiB p99 ms               pin     1.353 [1.29, 1.416]  cand     1.458 [1.469, 1.446]  cand/pin 1.077
+  1 MiB p50 ms               pin     0.586 [0.594, 0.578]  cand     0.590 [0.58, 0.6]  cand/pin 1.007
+  1 MiB p95 ms               pin     5.189 [4.534, 5.845]  cand     5.488 [5.545, 5.431]  cand/pin 1.058
+== ho-fits: 3 objects, logical 19.50 MB; verify -deep pin [True, True] cand [True, True]
+  alloc after quiet MB       pin     8.909 [8.909, 8.909]  cand     8.298 [8.298, 8.298]  cand/pin 0.931
+  alloc converged MB         pin     8.819 [8.819, 8.819]  cand     8.208 [8.208, 8.208]  cand/pin 0.931
+  packs after quiet MB       pin     8.057 [8.057, 8.057]  cand     7.447 [7.447, 7.447]  cand/pin 0.924
+  maintenance CPU s          pin     5.000 [5.08, 4.92]  cand     8.825 [9.05, 8.6]  cand/pin 1.765
+  put CPU s                  pin     0.130 [0.14, 0.12]  cand     0.110 [0.11, 0.11]  cand/pin 0.846
+  server peak RSS MB         pin   123.910 [131.129, 116.691]  cand   120.494 [123.969, 117.02]  cand/pin 0.972
+  first whole reads CPU s    pin     0.100 [0.1, 0.1]  cand     0.095 [0.09, 0.1]  cand/pin 0.950
+  first whole p50 ms         pin     9.201 [9.43, 8.972]  cand     7.966 [8.02, 7.913]  cand/pin 0.866
+  first whole p95 ms         pin    40.440 [40.638, 40.242]  cand    44.370 [41.761, 46.98]  cand/pin 1.097
+  warm whole reads CPU s     pin     0.080 [0.07, 0.09]  cand     0.095 [0.09, 0.1]  cand/pin 1.188
+  4 KiB p50 ms               pin     0.325 [0.334, 0.315]  cand     0.345 [0.331, 0.358]  cand/pin 1.062
+  4 KiB p95 ms               pin     1.200 [1.222, 1.179]  cand     1.334 [1.26, 1.408]  cand/pin 1.111
+  4 KiB p99 ms               pin     1.730 [1.791, 1.67]  cand     1.707 [1.628, 1.786]  cand/pin 0.986
+  1 MiB p50 ms               pin     0.821 [0.807, 0.835]  cand     0.925 [0.839, 1.012]  cand/pin 1.127
+  1 MiB p95 ms               pin     5.771 [6.067, 5.476]  cand     6.421 [5.6, 7.243]  cand/pin 1.113
+
+## cand2 = 0001+0002
+== dev-las-final: 4 objects, logical 19.25 MB; verify -deep pin [True, True] cand [True, True]
+  alloc after quiet MB       pin     7.512 [7.512, 7.512]  cand     4.440 [4.44, 4.44]  cand/pin 0.591
+  alloc converged MB         pin     7.422 [7.422, 7.422]  cand     4.350 [4.35, 4.35]  cand/pin 0.586
+  packs after quiet MB       pin     6.496 [6.496, 6.496]  cand     3.424 [3.424, 3.424]  cand/pin 0.527
+  maintenance CPU s          pin     3.915 [3.9, 3.93]  cand     4.155 [4.09, 4.22]  cand/pin 1.061
+  put CPU s                  pin     0.115 [0.12, 0.11]  cand     0.110 [0.11, 0.11]  cand/pin 0.957
+  server peak RSS MB         pin    75.123 [78.426, 71.82]  cand    81.680 [77.793, 85.566]  cand/pin 1.087
+  first whole reads CPU s    pin     0.095 [0.1, 0.09]  cand     0.100 [0.1, 0.1]  cand/pin 1.053
+  first whole p50 ms         pin    20.148 [20.753, 19.543]  cand    24.669 [27.5, 21.838]  cand/pin 1.224
+  first whole p95 ms         pin    24.345 [22.403, 26.287]  cand    30.762 [32.24, 29.283]  cand/pin 1.264
+  warm whole reads CPU s     pin     0.085 [0.09, 0.08]  cand     0.090 [0.09, 0.09]  cand/pin 1.059
+  4 KiB p50 ms               pin     0.359 [0.361, 0.358]  cand     0.397 [0.421, 0.374]  cand/pin 1.106
+  4 KiB p95 ms               pin     1.027 [1.036, 1.018]  cand     1.153 [1.228, 1.078]  cand/pin 1.123
+  4 KiB p99 ms               pin     1.440 [1.585, 1.294]  cand     1.855 [2.117, 1.593]  cand/pin 1.289
+  1 MiB p50 ms               pin     1.184 [1.16, 1.208]  cand     1.623 [1.647, 1.598]  cand/pin 1.370
+  1 MiB p95 ms               pin     5.390 [5.738, 5.042]  cand     5.369 [5.448, 5.29]  cand/pin 0.996
+== dev-las: 4 objects, logical 19.25 MB; verify -deep pin [True, True] cand [True, True]
+  alloc after quiet MB       pin     7.469 [7.426, 7.512]  cand     4.440 [4.44, 4.44]  cand/pin 0.594
+  alloc converged MB         pin    13.765 [20.107, 7.422]  cand     4.350 [4.35, 4.35]  cand/pin 0.316
+  packs after quiet MB       pin     6.496 [6.496, 6.496]  cand     3.424 [3.424, 3.424]  cand/pin 0.527
+  maintenance CPU s          pin     3.015 [1.71, 4.32]  cand     4.190 [4.47, 3.91]  cand/pin 1.390
+  put CPU s                  pin     0.120 [0.12, 0.12]  cand     0.110 [0.11, 0.11]  cand/pin 0.917
+  server peak RSS MB         pin    73.842 [73.004, 74.68]  cand    80.635 [76.738, 84.531]  cand/pin 1.092
+  first whole reads CPU s    pin     0.095 [0.1, 0.09]  cand     0.085 [0.09, 0.08]  cand/pin 0.895
+  first whole p50 ms         pin    21.743 [24.194, 19.293]  cand    21.655 [21.744, 21.566]  cand/pin 0.996
+  first whole p95 ms         pin    25.498 [28.153, 22.844]  cand    33.040 [38.287, 27.792]  cand/pin 1.296
+  warm whole reads CPU s     pin     0.085 [0.09, 0.08]  cand     0.075 [0.07, 0.08]  cand/pin 0.882
+  4 KiB p50 ms               pin     0.383 [0.406, 0.36]  cand     0.339 [0.339, 0.339]  cand/pin 0.885
+  4 KiB p95 ms               pin     1.148 [1.263, 1.033]  cand     0.999 [1.058, 0.94]  cand/pin 0.870
+  4 KiB p99 ms               pin     1.595 [1.859, 1.332]  cand     1.337 [1.439, 1.236]  cand/pin 0.838
+  1 MiB p50 ms               pin     1.427 [1.508, 1.347]  cand     1.313 [1.537, 1.089]  cand/pin 0.920
+  1 MiB p95 ms               pin     5.651 [6.127, 5.174]  cand     4.989 [5.179, 4.799]  cand/pin 0.883
+== dev-sbet: 1 objects, logical 14.96 MB; verify -deep pin [True, True] cand [True, True]
+  alloc after quiet MB       pin     1.688 [1.688, 1.688]  cand     1.536 [1.536, 1.536]  cand/pin 0.910
+  alloc converged MB         pin     1.663 [1.663, 1.663]  cand     1.511 [1.511, 1.511]  cand/pin 0.909
+  packs after quiet MB       pin     1.446 [1.446, 1.446]  cand     1.294 [1.294, 1.294]  cand/pin 0.895
+  maintenance CPU s          pin     1.920 [1.91, 1.93]  cand     2.150 [2.13, 2.17]  cand/pin 1.120
+  put CPU s                  pin     0.075 [0.08, 0.07]  cand     0.085 [0.09, 0.08]  cand/pin 1.133
+  server peak RSS MB         pin    74.666 [74.715, 74.617]  cand    78.189 [78.531, 77.848]  cand/pin 1.047
+  first whole reads CPU s    pin     0.040 [0.04, 0.04]  cand     0.045 [0.05, 0.04]  cand/pin 1.125
+  first whole p50 ms         pin    29.791 [30.23, 29.351]  cand    37.033 [40.406, 33.66]  cand/pin 1.243
+  first whole p95 ms         pin    29.791 [30.23, 29.351]  cand    37.033 [40.406, 33.66]  cand/pin 1.243
+  warm whole reads CPU s     pin     0.035 [0.04, 0.03]  cand     0.040 [0.04, 0.04]  cand/pin 1.143
+  4 KiB p50 ms               pin     0.361 [0.382, 0.339]  cand     0.386 [0.368, 0.404]  cand/pin 1.071
+  4 KiB p95 ms               pin     0.881 [0.929, 0.834]  cand     1.055 [1.05, 1.061]  cand/pin 1.197
+  4 KiB p99 ms               pin     1.427 [1.772, 1.083]  cand     1.264 [1.25, 1.278]  cand/pin 0.885
+  1 MiB p50 ms               pin     0.966 [1.01, 0.921]  cand     0.889 [0.886, 0.891]  cand/pin 0.920
+  1 MiB p95 ms               pin     3.274 [3.472, 3.075]  cand     3.675 [3.479, 3.87]  cand/pin 1.122
+== ho-ctl: 9 objects, logical 20.33 MB; verify -deep pin [True, True] cand [True, True]
+  alloc after quiet MB       pin    14.266 [14.266, 14.266]  cand    14.266 [14.266, 14.266]  cand/pin 1.000
+  alloc converged MB         pin    15.184 [15.184, 15.184]  cand    15.184 [15.184, 15.184]  cand/pin 1.000
+  packs after quiet MB       pin    13.189 [13.189, 13.189]  cand    13.189 [13.189, 13.189]  cand/pin 1.000
+  maintenance CPU s          pin     5.040 [5.21, 4.87]  cand     5.330 [5.14, 5.52]  cand/pin 1.058
+  put CPU s                  pin     0.120 [0.12, 0.12]  cand     0.135 [0.14, 0.13]  cand/pin 1.125
+  server peak RSS MB         pin   115.496 [124.734, 106.258]  cand   106.721 [103.359, 110.082]  cand/pin 0.924
+  first whole reads CPU s    pin     0.110 [0.1, 0.12]  cand     0.115 [0.11, 0.12]  cand/pin 1.045
+  first whole p50 ms         pin     3.292 [3.113, 3.472]  cand     2.851 [2.883, 2.818]  cand/pin 0.866
+  first whole p95 ms         pin    32.552 [32.061, 33.042]  cand    26.026 [24.196, 27.857]  cand/pin 0.800
+  warm whole reads CPU s     pin     0.100 [0.09, 0.11]  cand     0.085 [0.08, 0.09]  cand/pin 0.850
+  4 KiB p50 ms               pin     0.310 [0.29, 0.33]  cand     0.323 [0.317, 0.329]  cand/pin 1.042
+  4 KiB p95 ms               pin     1.013 [0.958, 1.068]  cand     1.058 [1.045, 1.071]  cand/pin 1.044
+  4 KiB p99 ms               pin     1.353 [1.29, 1.416]  cand     1.349 [1.331, 1.368]  cand/pin 0.997
+  1 MiB p50 ms               pin     0.586 [0.594, 0.578]  cand     0.578 [0.579, 0.577]  cand/pin 0.986
+  1 MiB p95 ms               pin     5.189 [4.534, 5.845]  cand     5.107 [4.984, 5.229]  cand/pin 0.984
+== ho-fits-final: 3 objects, logical 19.50 MB; verify -deep pin [True, True] cand [True, True]
+  alloc after quiet MB       pin     8.909 [8.909, 8.909]  cand     8.298 [8.298, 8.298]  cand/pin 0.931
+  alloc converged MB         pin     8.819 [8.819, 8.819]  cand     8.208 [8.208, 8.208]  cand/pin 0.931
+  packs after quiet MB       pin     8.057 [8.057, 8.057]  cand     7.447 [7.447, 7.447]  cand/pin 0.924
+  maintenance CPU s          pin     5.005 [4.93, 5.08]  cand     7.945 [7.71, 8.18]  cand/pin 1.587
+  put CPU s                  pin     0.115 [0.12, 0.11]  cand     0.105 [0.11, 0.1]  cand/pin 0.913
+  server peak RSS MB         pin   135.189 [128.484, 141.895]  cand   116.340 [118.168, 114.512]  cand/pin 0.861
+  first whole reads CPU s    pin     0.105 [0.11, 0.1]  cand     0.105 [0.11, 0.1]  cand/pin 1.000
+  first whole p50 ms         pin    11.148 [12.189, 10.106]  cand    10.589 [10.43, 10.748]  cand/pin 0.950
+  first whole p95 ms         pin    43.344 [45.061, 41.628]  cand    41.753 [39.44, 44.066]  cand/pin 0.963
+  warm whole reads CPU s     pin     0.095 [0.09, 0.1]  cand     0.090 [0.1, 0.08]  cand/pin 0.947
+  4 KiB p50 ms               pin     0.348 [0.355, 0.34]  cand     0.342 [0.33, 0.353]  cand/pin 0.983
+  4 KiB p95 ms               pin     1.302 [1.332, 1.272]  cand     1.312 [1.209, 1.416]  cand/pin 1.008
+  4 KiB p99 ms               pin     1.851 [1.865, 1.837]  cand     1.701 [1.506, 1.896]  cand/pin 0.919
+  1 MiB p50 ms               pin     0.886 [0.883, 0.889]  cand     0.957 [0.855, 1.058]  cand/pin 1.080
+  1 MiB p95 ms               pin     6.032 [5.941, 6.124]  cand     5.771 [5.801, 5.741]  cand/pin 0.957
+== ho-fits: 3 objects, logical 19.50 MB; verify -deep pin [True, True] cand [True, True]
+  alloc after quiet MB       pin     8.909 [8.909, 8.909]  cand     8.298 [8.298, 8.298]  cand/pin 0.931
+  alloc converged MB         pin     8.819 [8.819, 8.819]  cand     8.208 [8.208, 8.208]  cand/pin 0.931
+  packs after quiet MB       pin     8.057 [8.057, 8.057]  cand     7.447 [7.447, 7.447]  cand/pin 0.924
+  maintenance CPU s          pin     5.000 [5.08, 4.92]  cand     7.510 [7.31, 7.71]  cand/pin 1.502
+  put CPU s                  pin     0.130 [0.14, 0.12]  cand     0.110 [0.11, 0.11]  cand/pin 0.846
+  server peak RSS MB         pin   123.910 [131.129, 116.691]  cand   121.527 [127.148, 115.906]  cand/pin 0.981
+  first whole reads CPU s    pin     0.100 [0.1, 0.1]  cand     0.100 [0.1, 0.1]  cand/pin 1.000
+  first whole p50 ms         pin     9.201 [9.43, 8.972]  cand    24.939 [10.031, 39.848]  cand/pin 2.711
+  first whole p95 ms         pin    40.440 [40.638, 40.242]  cand    43.541 [41.685, 45.396]  cand/pin 1.077
+  warm whole reads CPU s     pin     0.080 [0.07, 0.09]  cand     0.090 [0.08, 0.1]  cand/pin 1.125
+  4 KiB p50 ms               pin     0.325 [0.334, 0.315]  cand     0.374 [0.368, 0.38]  cand/pin 1.153
+  4 KiB p95 ms               pin     1.200 [1.222, 1.179]  cand     1.404 [1.383, 1.425]  cand/pin 1.170
+  4 KiB p99 ms               pin     1.730 [1.791, 1.67]  cand     1.772 [1.692, 1.852]  cand/pin 1.024
+  1 MiB p50 ms               pin     0.821 [0.807, 0.835]  cand     0.910 [0.852, 0.968]  cand/pin 1.108
+  1 MiB p95 ms               pin     5.771 [6.067, 5.476]  cand     6.269 [5.572, 6.967]  cand/pin 1.086

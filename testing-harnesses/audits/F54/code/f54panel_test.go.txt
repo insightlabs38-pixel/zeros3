@@ -38,8 +38,8 @@ func TestF54Panel(t *testing.T) {
 			}
 			c = slices.Clone(c)
 			arm := func(rows bool) ([]byte, byte, time.Duration, int64) {
-				packRows = rows
-				comp.static, comp.num, comp.row = true, true, rows
+				packRows, packTexts = rows, rows
+				comp.static, comp.num, comp.row, comp.text = true, true, rows, rows
 				t0 := time.Now()
 				z, codec := comp.encodeAlone(c)
 				d := time.Since(t0)
@@ -48,10 +48,15 @@ func TestF54Panel(t *testing.T) {
 			pz, pc, pd, pp := arm(false)
 			cz, cc, cd, cp := arm(true)
 			var dec time.Duration
-			if cc == packCodecRow {
+			if cc == packCodecRow || cc == packCodecText {
 				back := make([]byte, len(c))
 				t0 := time.Now()
-				ok := rxDecode(back, cz)
+				ok := false
+				if cc == packCodecRow {
+					ok = rxDecode(back, cz)
+				} else {
+					ok = txDecode(back, cz)
+				}
 				dec = time.Since(t0)
 				if !ok || !bytes.Equal(back, c) {
 					t.Fatalf("%s record %d does not come back", f, idx)
@@ -66,5 +71,5 @@ func TestF54Panel(t *testing.T) {
 		ch.release()
 		t.Logf("%-40s %10d pin %.3f cand %.3f", filepath.Base(f), tot[0], float64(tot[1])/float64(tot[0]), float64(tot[2])/float64(tot[0]))
 	}
-	packRows = true
+	packRows, packTexts = true, true
 }

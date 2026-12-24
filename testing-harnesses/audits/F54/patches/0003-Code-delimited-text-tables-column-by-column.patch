@@ -1,0 +1,845 @@
+From 9a129dd37ffee507b1df46432faaa767d03aa132 Mon Sep 17 00:00:00 2001
+From: insightlabs38-pixel <insightlabs38@gmail.com>
+Date: Thu, 24 Dec 2026 14:24:55 +0000
+Subject: [PATCH] Code delimited text tables column by column
+
+Pack codec 16 (feature packtext): lines with the record's usual number of delimiters (comma,
+tab, semicolon, bar) are moved into columns and the result, as long as the record, is a static
+block. Tried where static records are; kept when it saves a 32nd of the static record. A single
+delimiter that ends most lines ends statements and is not taken.
+---
+ zeros3.go          | 478 +++++++++++++++++++++++++++++++++++----------
+ zeros3_f54_test.go | 168 ++++++++++++++++
+ 2 files changed, 544 insertions(+), 102 deletions(-)
+
+diff --git a/zeros3.go b/zeros3.go
+index 8c5068f16..0cea4caff 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101,86 +101,87 @@ import (
+ //   Lines    Subsystem
+ //   -----    ---------
+ //        1    Package overview, imports, constants, and shared utilities
+-//      669    Content-defined chunking (CDC)
+-//      946    Content-addressed chunk storage (CAS)
+-//     3118    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+-//    11983    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+-//    13308    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+-//    14360    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+-//    15584    Numeric records: arrays of integers and floats coded by value (DF139)
+-//    16882    Row records: tables whose fields have mixed widths, each column coded by value (F54)
+-//    19403    Small-object segments (inline manifests, store level 11)
+-//    21131    Unified publication units: one-barrier commit groups, journal redo (DF56)
+-//    21905    Manifests (immutable, JSON)
+-//    22861    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+-//    24434    Visibility journal (append-only, checksummed)
+-//    27031    Store: format, namespace, and object CRUD
+-//    27969    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    30879    Sealed journal history: compressed segments behind the durable log (DF40)
+-//    32416    Folded journal history: runs of what a range still means (DF144)
+-//    36498    Version history/restore, history pruning, ListObjectsV2
+-//    37325    SigV4 authentication (header and presigned-URL)
+-//    38600    Request payload checksums and S3-shaped XML error/response types
+-//    39325    HTTP routing and S3 operation handlers
+-//    40232    Conditional operations (PUT/GET/HEAD preconditions)
+-//    40452    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+-//    41613    Durable operation receipts (DF146)
+-//    43816    CopyObject
+-//    44129    Multipart upload
+-//    46145    Stats and reachability scanning
+-//    50961    Verify
+-//    51845    Store locking and safe offline GC
+-//    52195    Offline compaction (`zeros3 compact`)
+-//    53979    Pack reclamation and repacking (`zeros3 repack`)
+-//    56532    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    56992    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    62666    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    63325    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    64237    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    65504    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+-//    71768    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    75465    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+-//    76670    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    77683    Delta sync client, credentials, and parallel transfer
+-//    82531    Bulk logical-chunk transport (v2)
+-//    83472    Recursive directory sync
+-//    84437    Remote replication (`zeros3 replicate`)
+-//    85819    Peer-assisted corruption repair (`zeros3 repair`)
+-//    86805    Namespace (prefix/bucket) replication
+-//    89736    Copy-on-write namespace fork (`zeros3 fork`)
+-//    89944    Snapshots and restore
+-//    92636    Structural diff and inspect (introspection)
+-//    93204    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+-//    93904    Bundles read in place, tar streams, online export (DF151)
+-//    95394    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+-//   100782    Portable snapshot bundles (`zeros3 bundle`)
+-//   102778    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//   103663    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   123792    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   138671    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   147533    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   148626    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+-//   149741    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   150964    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   152401    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   153638    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   155093    Verified decoded-window cache (B9)
+-//   157866    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   159211    Windowed and estimated similarity deltas (extracted dcore)
+-//   161900    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   170091    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   176363    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   178979    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+-//   181009    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+-//   182132    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+-//   186799    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+-//   189171    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+-//   190594    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+-//   195442    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+-//   197241    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+-//   199726    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+-//   201262    CLI dispatch, HTTP server/startup, and main
+-//   221962    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//      670    Content-defined chunking (CDC)
++//      947    Content-addressed chunk storage (CAS)
++//     3119    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
++//    11993    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
++//    13318    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
++//    14370    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
++//    15594    Numeric records: arrays of integers and floats coded by value (DF139)
++//    16892    Row records: tables whose fields have mixed widths, each column coded by value (F54)
++//    17321    Text table records: delimited lines coded column by column (F54)
++//    19673    Small-object segments (inline manifests, store level 11)
++//    21401    Unified publication units: one-barrier commit groups, journal redo (DF56)
++//    22175    Manifests (immutable, JSON)
++//    23131    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
++//    24704    Visibility journal (append-only, checksummed)
++//    27301    Store: format, namespace, and object CRUD
++//    28239    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
++//    31149    Sealed journal history: compressed segments behind the durable log (DF40)
++//    32686    Folded journal history: runs of what a range still means (DF144)
++//    36768    Version history/restore, history pruning, ListObjectsV2
++//    37595    SigV4 authentication (header and presigned-URL)
++//    38870    Request payload checksums and S3-shaped XML error/response types
++//    39595    HTTP routing and S3 operation handlers
++//    40502    Conditional operations (PUT/GET/HEAD preconditions)
++//    40722    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
++//    41883    Durable operation receipts (DF146)
++//    44086    CopyObject
++//    44399    Multipart upload
++//    46415    Stats and reachability scanning
++//    51231    Verify
++//    52115    Store locking and safe offline GC
++//    52465    Offline compaction (`zeros3 compact`)
++//    54252    Pack reclamation and repacking (`zeros3 repack`)
++//    56806    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    57266    Online maintenance: epochs, pins, live GC and repack (B4)
++//    62940    Optimization scheduling: dirty families, bounded slices (DF27)
++//    63599    Physical tiers: status and pack movement (`zeros3 tier`)
++//    64511    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    65778    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
++//    72042    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    75739    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
++//    76944    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    77957    Delta sync client, credentials, and parallel transfer
++//    82805    Bulk logical-chunk transport (v2)
++//    83746    Recursive directory sync
++//    84711    Remote replication (`zeros3 replicate`)
++//    86093    Peer-assisted corruption repair (`zeros3 repair`)
++//    87079    Namespace (prefix/bucket) replication
++//    90010    Copy-on-write namespace fork (`zeros3 fork`)
++//    90218    Snapshots and restore
++//    92910    Structural diff and inspect (introspection)
++//    93478    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
++//    94178    Bundles read in place, tar streams, online export (DF151)
++//    95668    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
++//   101056    Portable snapshot bundles (`zeros3 bundle`)
++//   103052    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//   103937    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   124066    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   138945    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   147807    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   148900    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
++//   150015    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   151238    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   152675    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   153912    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   155367    Verified decoded-window cache (B9)
++//   158140    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   159485    Windowed and estimated similarity deltas (extracted dcore)
++//   162174    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   170365    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   176637    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   179253    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
++//   181283    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
++//   182406    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
++//   187073    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
++//   189445    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
++//   190868    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
++//   195716    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
++//   197515    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
++//   200000    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
++//   201536    CLI dispatch, HTTP server/startup, and main
++//   222236    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -3532,7 +3533,7 @@ func checkPackLengths(codec byte, stored, logical uint32) error {
+ 		ok = stored == logical
+ 	case packCodecDict, packCodecPresetDict:
+ 		ok = stored == logical && logical <= packDictMaxBytes+uint32(len(packDictCopyMagic))
+-	case packCodecDeflate, packCodecBlocked, packCodecNative, packCodecStatic, packCodecRel, packCodecRel2, packCodecNum, packCodecRow:
++	case packCodecDeflate, packCodecBlocked, packCodecNative, packCodecStatic, packCodecRel, packCodecRel2, packCodecNum, packCodecRow, packCodecText:
+ 		ok = stored > 0 && stored < logical
+ 	case packCodecRefPage:
+ 		ok = stored > 0 && stored <= logical && logical <= refPageSize
+@@ -8274,7 +8275,8 @@ func (s *Store) repairScrubPack(ctx context.Context, file packInventoryFile, req
+ 						compressor = newBlockCompressor(true, 0)
+ 					}
+ 					var codec byte
+-					compressor.static, compressor.num, compressor.row = e.codec == packCodecStatic, e.codec == packCodecNum, e.codec == packCodecRow
++					compressor.static, compressor.num, compressor.row = e.codec == packCodecStatic || e.codec == packCodecText, e.codec == packCodecNum, e.codec == packCodecRow
++					compressor.text = e.codec == packCodecText
+ 					stored, codec = compressor.encodeAlone(verified)
+ 					if codec != e.codec || len(stored) != int(e.stored) {
+ 						return errors.New("record could not be recoded with its original representation")
+@@ -10518,6 +10520,14 @@ func decodePackPayloadD(codec byte, stored []byte, logical uint32, sum [32]byte,
+ 		if !nxDecode(data, stored) {
+ 			return nil, fmt.Errorf("chunk %x: numeric payload is malformed or does not end at the declared length (%w)", sum, errChunkCorrupt)
+ 		}
++	} else if codec == packCodecText {
++		if cap(dst) < int(logical) {
++			dst = make([]byte, logical)
++		}
++		data = dst[:logical]
++		if !txDecode(data, stored) {
++			return nil, fmt.Errorf("chunk %x: text table payload is malformed or does not end at the declared length (%w)", sum, errChunkCorrupt)
++		}
+ 	} else if codec == packCodecRow {
+ 		if cap(dst) < int(logical) {
+ 			dst = make([]byte, logical)
+@@ -15623,7 +15633,7 @@ var packNumeric = true
+ 
+ // packSelfCoded reports the codecs of compressed records that decode from their own payload alone, as a whole.
+ func packSelfCoded(codec byte) bool {
+-	return codec == packCodecDeflate || codec == packCodecStatic || codec == packCodecNum || codec == packCodecRow
++	return codec == packCodecDeflate || codec == packCodecStatic || codec == packCodecNum || codec == packCodecRow || codec == packCodecText
+ }
+ 
+ var nxEncoders = sync.Pool{New: func() any { return new(nxEncoder) }}
+@@ -17307,6 +17317,257 @@ func rxDecode(out, b []byte) bool {
+ 	return len(b) == 0
+ }
+ 
++// =============================================================================
++// 4b7. Text table records: delimited lines coded column by column (F54)
++//
++// CSV and other delimited text keep the values of a column apart, one per line, and an LZ coder finds the repeats of a
++// column (digits of a date, a slowly changing reading) only between the other columns of each line. A text table record
++// moves the fields of every line that has the record's usual number of delimiters into columns, and codes the result
++// with the static coder (4b3). Nothing is parsed beyond the delimiter: a field is the bytes between two of them.
++//
++//	record    = delimiter | uvarint fields-1 | uvarint pieces | uvarint runs | runs | block
++//	pieces    = the parts of the record between newlines; the first and the last are never moved
++//	runs      = lengths of alternating runs of pieces 1..pieces-2 that stay and that are moved, starting with ones that stay
++//	block     = a static block (4b3) of T, as long as the record:
++//	T         = for each column, the field of every moved line and a newline; then the pieces that stay, joined by newlines
++//
++// T has exactly the record's length: a moved line gives up its delimiters and its newline for one newline per field.
++// =============================================================================
++
++const (
++	packCodecText   = byte(16) // text table record
++	packTextFeature = "packtext"
++
++	txMinLines  = 16 // moved lines a record needs
++	txMaxFields = 64 // columns of a record
++)
++
++// packTexts lets pack writers code text tables where static records are allowed (tests and ablations vary it).
++var packTexts = true
++
++var txDelims = [...]byte{',', '\t', ';', '|'}
++
++type txEncoder struct {
++	t, b []byte
++	runs []uint64
++}
++
++var txEncoders = sync.Pool{New: func() any { return new(txEncoder) }}
++
++// txRecord appends the text table record of p to dst if it is shorter than below bytes.
++func txRecord(dst, p []byte, below int) ([]byte, bool) {
++	if !packTexts || len(p) < nxMinRecord {
++		return dst, false
++	}
++	delim, k, pieces, ok := txPlan(p)
++	if !ok {
++		return dst, false
++	}
++	e := txEncoders.Get().(*txEncoder)
++	defer txEncoders.Put(e)
++	e.transpose(p, delim, k)
++	n := len(dst)
++	dst = append(dst, delim)
++	dst = binary.AppendUvarint(dst, uint64(k))
++	dst = binary.AppendUvarint(dst, uint64(pieces))
++	dst = binary.AppendUvarint(dst, uint64(len(e.runs)))
++	for _, r := range e.runs {
++		dst = binary.AppendUvarint(dst, r)
++	}
++	sc := scEncoders.Get().(*scEncoder)
++	dst = sc.block(dst, e.t)
++	scEncoders.Put(sc)
++	return dst, len(dst)-n < below
++}
++
++// txPlan finds the delimiter and the number of them a line usually has: the pair that moves the most fields, if at least
++// three lines in four (and txMinLines) have it. A single delimiter that ends most lines (the semicolon of code) ends
++// statements: it does not separate fields.
++func txPlan(p []byte) (delim byte, k, pieces int, ok bool) {
++	pieces = bytes.Count(p, []byte{'\n'}) + 1
++	if pieces < txMinLines+2 {
++		return 0, 0, 0, false
++	}
++	best := 0
++	var cnt [txMaxFields + 1]int32
++	for _, d := range txDelims {
++		clear(cnt[:])
++		ends := 0
++		rest := p[bytes.IndexByte(p, '\n')+1:]
++		for i := 1; i < pieces-1; i++ {
++			end := bytes.IndexByte(rest, '\n')
++			line := bytes.TrimSuffix(rest[:end], []byte{'\r'})
++			if c := bytes.Count(line, []byte{d}); c <= txMaxFields {
++				cnt[c]++
++			}
++			if len(line) > 0 && line[len(line)-1] == d {
++				ends++
++			}
++			rest = rest[end+1:]
++		}
++		for c := 1; c < len(cnt); c++ {
++			if c == 1 && 2*ends > pieces-2 { // one delimiter, at the end of the line
++				continue
++			}
++			if m := int(cnt[c]); m >= txMinLines && 4*m >= 3*(pieces-2) && m*c > best {
++				best, delim, k = m*c, d, c
++			}
++		}
++	}
++	return delim, k, pieces, best > 0
++}
++
++// transpose fills t with T and runs with the runs of moved lines.
++func (e *txEncoder) transpose(p []byte, delim byte, k int) {
++	e.t, e.runs = slices.Grow(e.t[:0], len(p)), e.runs[:0]
++	first := bytes.IndexByte(p, '\n')
++	last := bytes.LastIndexByte(p, '\n')
++	moved := func(line []byte) bool { return bytes.Count(line, []byte{delim}) == k }
++	run, state := uint64(0), false // runs start with pieces that stay
++	for rest := p[first+1 : last+1]; len(rest) > 0; {
++		end := bytes.IndexByte(rest, '\n')
++		if m := moved(rest[:end]); m != state {
++			e.runs, run, state = append(e.runs, run), 0, m
++		}
++		run++
++		rest = rest[end+1:]
++	}
++	e.runs = append(e.runs, run)
++	for col := 0; col <= k; col++ {
++		for rest := p[first+1 : last+1]; len(rest) > 0; {
++			end := bytes.IndexByte(rest, '\n')
++			if line := rest[:end]; moved(line) {
++				f := line
++				for range col {
++					f = f[bytes.IndexByte(f, delim)+1:]
++				}
++				if j := bytes.IndexByte(f, delim); j >= 0 {
++					f = f[:j]
++				}
++				e.t = append(append(e.t, f...), '\n')
++			}
++			rest = rest[end+1:]
++		}
++	}
++	e.t = append(e.t, p[:first]...)
++	for rest := p[first+1 : last+1]; len(rest) > 0; {
++		end := bytes.IndexByte(rest, '\n')
++		if line := rest[:end]; !moved(line) {
++			e.t = append(append(e.t, '\n'), line...)
++		}
++		rest = rest[end+1:]
++	}
++	e.t = append(append(e.t, '\n'), p[last+1:]...)
++}
++
++var txBufs = sync.Pool{New: func() any { return new([]byte) }}
++
++// txDecode fills out with the record b, or reports that b is not a text table record of len(out) bytes.
++func txDecode(out, b []byte) bool {
++	if len(b) < 2 || !slices.Contains(txDelims[:], b[0]) {
++		return false
++	}
++	delim := b[0]
++	b = b[1:]
++	var u [3]uint64
++	for i := range u {
++		v, n := binary.Uvarint(b)
++		if n <= 0 {
++			return false
++		}
++		u[i], b = v, b[n:]
++	}
++	k, pieces, nruns := u[0], u[1], u[2]
++	if k == 0 || k > txMaxFields || pieces < 2 || pieces > uint64(len(out))+1 || nruns > pieces {
++		return false
++	}
++	runs := make([]uint64, nruns)
++	tot, m := uint64(0), uint64(0)
++	for i := range runs {
++		v, n := binary.Uvarint(b)
++		if n <= 0 || v > pieces {
++			return false
++		}
++		runs[i], b, tot = v, b[n:], tot+v
++		if i%2 == 1 {
++			m += v
++		}
++	}
++	if tot != pieces-2 {
++		return false
++	}
++	tp := txBufs.Get().(*[]byte)
++	defer txBufs.Put(tp)
++	*tp = slices.Grow((*tp)[:0], len(out))[:len(out)]
++	t := *tp
++	if !scDecode(t, b) {
++		return false
++	}
++	// the start of each column, then of the pieces that stay: after m newlines each
++	cur := make([]int, k+2)
++	at := 0
++	for c := 1; c <= int(k)+1; c++ {
++		for range m {
++			j := bytes.IndexByte(t[at:], '\n')
++			if j < 0 {
++				return false
++			}
++			at += j + 1
++		}
++		cur[c] = at
++	}
++	stay := func() ([]byte, bool) { // the next piece that stays: up to a newline, or the end of T
++		if cur[k+1] > len(t) {
++			return nil, false
++		}
++		s := t[cur[k+1]:]
++		if j := bytes.IndexByte(s, '\n'); j >= 0 {
++			cur[k+1] += j + 1
++			return s[:j], true
++		}
++		cur[k+1] = len(t) + 1
++		return s, true
++	}
++	o := 0
++	put := func(s []byte) bool {
++		if o+len(s) > len(out) {
++			return false
++		}
++		o += copy(out[o:], s)
++		return true
++	}
++	first, ok := stay()
++	if !ok || !put(first) {
++		return false
++	}
++	for i, r := range runs {
++		for range r {
++			if !put([]byte{'\n'}) {
++				return false
++			}
++			if i%2 == 0 {
++				s, ok := stay()
++				if !ok || !put(s) {
++					return false
++				}
++				continue
++			}
++			for c := 0; c <= int(k); c++ {
++				j := bytes.IndexByte(t[cur[c]:], '\n')
++				if j < 0 || c > 0 && !put([]byte{delim}) || !put(t[cur[c]:cur[c]+j]) {
++					return false
++				}
++				cur[c] += j + 1
++			}
++		}
++	}
++	if !put([]byte{'\n'}) {
++		return false
++	}
++	last, ok := stay()
++	return ok && put(last) && o == len(out) && cur[k+1] == len(t)+1
++}
++
+ // =============================================================================
+ // 4c. Coalesced packed reads
+ //
+@@ -17872,6 +18133,9 @@ type packCompressor struct {
+ 	// row does the same for row records (F54), wherever num does.
+ 	row  bool
+ 	rbuf []byte
++	// text lets a record coded alone take codec 16, a text table, where static allows codec 10 and that is smaller (F54).
++	text bool
++	tbuf []byte
+ 	// ref is the constructed reference of the pack being staged (DF132); its records are coded relative to it.
+ 	ref *packRefEnc
+ 	rel relCoder
+@@ -18018,10 +18282,16 @@ func (c *packCompressor) encodeAlone(data []byte) ([]byte, byte) {
+ 	e := scEncoders.Get().(*scEncoder)
+ 	c.sbuf = e.block(c.sbuf[:0], data)
+ 	scEncoders.Put(e)
+-	if len(c.sbuf) >= len(out) {
+-		return out, codec
++	if len(c.sbuf) < len(out) {
++		out, codec = c.sbuf, packCodecStatic
+ 	}
+-	return c.sbuf, packCodecStatic
++	if c.text { // a text table decodes at about a third of a static block's speed: it has to save a 32nd
++		var ok bool
++		if c.tbuf, ok = txRecord(c.tbuf[:0], data, len(out)-len(out)/32); ok {
++			return c.tbuf, packCodecText
++		}
++	}
++	return out, codec
+ }
+ 
+ // encodeNum returns data's numeric record if num allows it, or its row record if row does and that is shorter,
+@@ -53172,7 +53442,7 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
+ 	}
+ 	if comp != nil {
+ 		// Cold packs bound for a remote get restartable LZRC records (DF23): the strongest coder, read by block.
+-		saved, savedLog, savedStatic, savedNum, savedRow := comp.native, comp.blockLog, comp.static, comp.num, comp.row
++		saved, savedLog, savedStatic, savedNum, savedRow, savedText := comp.native, comp.blockLog, comp.static, comp.num, comp.row, comp.text
+ 		comp.native = t == tierCold && len(comp.prefix) == 0 && (s.denseCold() || nativeColdRecords && comp.carry.mostlyNative(batch))
+ 		if comp.native && comp.blockLog == 0 {
+ 			comp.blockLog = nativeBlockLog
+@@ -53180,8 +53450,9 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
+ 		comp.static = packStaticRecords && !comp.native && comp.blockLog == 0
+ 		comp.num = packNumeric && (comp.native || comp.blockLog == 0)
+ 		comp.row = packRows && (comp.native || comp.blockLog == 0)
++		comp.text = packTexts && comp.static
+ 		defer func() {
+-			comp.native, comp.blockLog, comp.static, comp.num, comp.row = saved, savedLog, savedStatic, savedNum, savedRow
++			comp.native, comp.blockLog, comp.static, comp.num, comp.row, comp.text = saved, savedLog, savedStatic, savedNum, savedRow, savedText
+ 		}()
+ 		comp.blk, comp.preset = nil, false
+ 		if comp.native {
+@@ -53593,12 +53864,12 @@ func (s *Store) stageRecordsParallel(b *packBuilder, batch []compactCandidate, r
+ 				c = newPackCompressor()
+ 			}
+ 			c.blockLog, c.blk, c.preset, c.native, c.carry, c.static, c.num, c.ref = tmpl.blockLog, tmpl.blk, tmpl.preset, tmpl.native, tmpl.carry, tmpl.static, tmpl.num, tmpl.ref
+-			c.row = tmpl.row
++			c.row, c.text = tmpl.row, tmpl.text
+ 			return c
+ 		}, func(c *packCompressor) {
+ 			if c != nil {
+ 				c.blk, c.dfor, c.preset, c.native, c.carry, c.static, c.num, c.ref = nil, nil, false, false, nil, false, false, nil
+-				c.row = false
++				c.row, c.text = false, false
+ 				stageCompressors.Put(c)
+ 			}
+ 		}, func(comp *packCompressor, k int) {
+@@ -53733,7 +54004,7 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
+ 	// One pass finds the store format version and the features the records
+ 	// need; the features are then recorded in a fixed order.
+ 	need := storeFormatVersionPacked
+-	var v2, native, bigDict, blocked, preset, static, ref, ref2, num, row bool
++	var v2, native, bigDict, blocked, preset, static, ref, ref2, num, row, text bool
+ 	var refs refLayout
+ 	root, rooted := packRootOf(entries)
+ 	rooted = rooted && info.id == hex.EncodeToString(root[:])
+@@ -53762,6 +54033,8 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
+ 			num = true
+ 		case packCodecRow:
+ 			row = true
++		case packCodecText:
++			text = true
+ 		}
+ 		need = storeFormatVersionCompressed
+ 	}
+@@ -53775,7 +54048,7 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
+ 	for _, f := range []struct {
+ 		on   bool
+ 		name string
+-	}{{v2, packHeaderV2Feature}, {rooted, packRootFeature}, {native, packNativeFeature}, {bigDict, nativeDictFeature}, {blocked, packBlockedFeature}, {preset, packPresetFeature}, {static, packStaticFeature}, {ref, packRefFeature}, {ref2, packRef2Feature}, {num, packNumFeature}, {row, packRowFeature}, {refs.parts > 0, packJoinFeature}} {
++	}{{v2, packHeaderV2Feature}, {rooted, packRootFeature}, {native, packNativeFeature}, {bigDict, nativeDictFeature}, {blocked, packBlockedFeature}, {preset, packPresetFeature}, {static, packStaticFeature}, {ref, packRefFeature}, {ref2, packRef2Feature}, {num, packNumFeature}, {row, packRowFeature}, {text, packTextFeature}, {refs.parts > 0, packJoinFeature}} {
+ 		if !f.on {
+ 			continue
+ 		}
+@@ -54674,7 +54947,7 @@ func (cc *coldCarry) priorAlone(sum [32]byte, comp *packCompressor) ([]byte, byt
+ 		return nil, 0
+ 	}
+ 	r, ok := cc.plain[sum]
+-	if !ok || !comp.static || r.e.codec != packCodecStatic && !(r.e.codec == packCodecNum && comp.num) && !(r.e.codec == packCodecRow && comp.row) && (r.e.codec != packCodecDeflate || r.e.logical > packPresetMaxRecord) {
++	if !ok || !comp.static || r.e.codec != packCodecStatic && !(r.e.codec == packCodecNum && comp.num) && !(r.e.codec == packCodecRow && comp.row) && !(r.e.codec == packCodecText && comp.text) && (r.e.codec != packCodecDeflate || r.e.logical > packPresetMaxRecord) {
+ 		return nil, 0
+ 	}
+ 	payload, _, err := cc.readCarry(r)
+@@ -55968,7 +56241,8 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
+ 			if !match {
+ 				continue
+ 			}
+-			comp.static = slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecStatic })
++			comp.static = slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecStatic || e.codec == packCodecText })
++			comp.text = slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecText })
+ 			comp.num = slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecNum })
+ 			comp.row = slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecRow })
+ 			info, _, err := verifyPackFileWhile(paths[u.idx], func(e packEntry, data, stored []byte) bool {
+@@ -134629,7 +134903,7 @@ func (s *Store) authLowerFloor() (int, error) {
+ 	// Journal-shape features (DF40) describe journal frames and history files, which a
+ 	// revert never rewrites: they stay too.
+ 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
+-		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != packStaticFeature && x != packNumFeature && x != packRowFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
++		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != packStaticFeature && x != packNumFeature && x != packRowFeature && x != packTextFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
+ 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
+ 			x != journalCompact2Feature && x != journalFoldFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
+ 			x != manifestPagesFeature && // and chunk list nodes (DF145)
+@@ -134664,7 +134938,7 @@ func (s *Store) newMaterialSink(size int64) *packSink {
+ 	if p.comp == nil {
+ 		p.comp = newPackCompressor()
+ 	}
+-	p.comp.static, p.comp.num, p.comp.row = packStaticRecords, packNumeric, packRows
++	p.comp.static, p.comp.num, p.comp.row, p.comp.text = packStaticRecords, packNumeric, packRows, packStaticRecords && packTexts
+ 	return p
+ }
+ 
+@@ -145668,17 +145942,17 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
+ //
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+-	'C': "2d18eb80052cf7011131236f74d862003c031931c6f55957fc43e68be6a4c74b",
++	'C': "db3d2a561371b6af216b2ffb8ec01b0b37d17c3e244206ae7c010166e9323b31",
+ 	'D': "6ad5c75e5f23ced0d1a17465df52e90c30a1616743ddcf833d2178acafbff3d5",
+ 	'E': "6ad5c75e5f23ced0d1a17465df52e90c30a1616743ddcf833d2178acafbff3d5",
+ 	'F': "",
+ 	'H': "f3f4fe6387e21d128b7e475af2ae774a607e627da5cc5101d6a94cd40b2829b7",
+-	'J': "7ae89fc524d8f3b7a071c2eb7598d59393f825066deeaef7636cc524bc2e1bab",
++	'J': "fe31abe67d44e27573c4f614e39be98aca7638ad3228bca330ec5760685a5aeb",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "4f211baf98bede1ab66365eb4ef5e590d6faf3c2cedb5054304fa91adc7fe992",
+-	'P': "4f211baf98bede1ab66365eb4ef5e590d6faf3c2cedb5054304fa91adc7fe992",
++	'O': "66616727456444b0d407038a67ec9c23f13ed7412efdcdcc8994945c4a388d8b",
++	'P': "66616727456444b0d407038a67ec9c23f13ed7412efdcdcc8994945c4a388d8b",
+ 	'R': "dc2098364047beb84f42e2a8befb2c49578787c55ca3970ea76bab552faa188d",
+ 	'S': "cac331e56ececebed82e3560bf86d624cf935cea0a713264c069fc1f959f757c",
+ 	'Z': "",
+@@ -145690,7 +145964,7 @@ var rgProducerSums = map[byte]string{
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1807e9d606d5cc9bdd7503dbe0f89157fd395799416b8d28920417a1ad2076b2"
++const rgProducerSource = "18fa069fd940467c191413af522ef0e8f23b985d6fb108baf0c176fb1d9a7572"
+ 
+ // END rgProducerSource
+ 
+@@ -169894,7 +170168,7 @@ func pieceTotal(ps []authPiece) (n int64) {
+ // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
+ func (f storeFormat) unknownFeature() string {
+ 	for _, x := range f.Features {
+-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packRowFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature {
++		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packRowFeature && x != packTextFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature {
+ 			return x
+ 		}
+ 	}
+diff --git a/zeros3_f54_test.go b/zeros3_f54_test.go
+index 9ea713c2b..51ff800fd 100644
+--- a/zeros3_f54_test.go
++++ b/zeros3_f54_test.go
+@@ -4,9 +4,11 @@ import (
+ 	"bytes"
+ 	"context"
+ 	"encoding/binary"
++	"fmt"
+ 	"math"
+ 	"math/rand/v2"
+ 	"slices"
++	"strconv"
+ 	"testing"
+ )
+ 
+@@ -322,3 +324,169 @@ func TestF54PlanCache(t *testing.T) {
+ 		t.Fatal("after eviction")
+ 	}
+ }
++
++// f54CSV is n lines of a delimited table: a date, readings that drift, a category, a quoted field that may hold the
++// delimiter, and now and then a line of another shape; it starts and ends inside a line.
++func f54CSV(seed uint64, n int, delim byte) []byte {
++	r := rand.New(rand.NewPCG(seed, 154))
++	d := string(delim)
++	var b bytes.Buffer
++	b.WriteString("7.25" + d + "x\nstation" + d + "date" + d + "temp" + d + "flow" + d + "kind" + d + "note\n")
++	temp, flow := 12.5, 300.0
++	for i := range n {
++		temp += r.NormFloat64() * 0.3
++		flow += r.NormFloat64() * 4
++		switch r.IntN(40) {
++		case 0:
++			b.WriteString("# recalibrated\n")
++		case 1:
++			b.WriteString("\n")
++		}
++		note := ""
++		if r.IntN(10) == 0 {
++			note = "\"late" + d + " checked\""
++		}
++		end := "\n"
++		if r.IntN(15) == 0 {
++			end = "\r\n"
++		}
++		fmt.Fprintf(&b, "ST%02d%s2026-%02d-%02dT%02d:00%s%.2f%s%.1f%s%s%s%s%s", 7, d, 1+i/720%12, 1+i/24%28, i%24, d, temp, d, flow, d, []string{"a", "b", "rain", ""}[r.IntN(4)], d, note, end)
++	}
++	b.WriteString("ST07" + d + "2026")
++	return b.Bytes()
++}
++
++func f54TextExact(t *testing.T, p, z []byte) {
++	t.Helper()
++	out := bytes.Repeat([]byte{0xa5}, len(p)+8)
++	if !txDecode(out[:len(p):len(p)], z) || !bytes.Equal(out[:len(p)], p) {
++		t.Fatalf("%d bytes do not come back", len(p))
++	}
++	if !bytes.Equal(out[len(p):], bytes.Repeat([]byte{0xa5}, 8)) {
++		t.Fatal("wrote past the end")
++	}
++}
++
++// TestF54TextTables: delimited tables of every delimiter, with odd lines, empty fields, quoted delimiters and line ends
++// of both kinds, come back exactly and smaller than a static block; prose, noise and too few lines are left alone.
++func TestF54TextTables(t *testing.T) {
++	sc := new(scEncoder)
++	for i, d := range txDelims {
++		for _, n := range []int{300, 3000} {
++			p := f54CSV(uint64(i*10+n), n, d)
++			z, ok := txRecord(nil, p, len(p))
++			if !ok {
++				t.Fatalf("delimiter %q, %d lines: not a text table", d, n)
++			}
++			f54TextExact(t, p, z)
++			if s := len(sc.block(nil, p)); len(z) >= s {
++				t.Fatalf("delimiter %q, %d lines: %d bytes against a static block of %d", d, n, len(z), s)
++			}
++		}
++	}
++	r := rand.New(rand.NewPCG(3, 154))
++	for range 300 { // random tables, cut anywhere
++		var b []byte
++		for range 20 + r.IntN(400) {
++			for f := range r.IntN(6) {
++				if f > 0 {
++					b = append(b, ",;\t|"[r.IntN(4)])
++				}
++				b = append(b, strconv.Itoa(r.IntN(1000))...)
++			}
++			b = append(b, '\n')
++		}
++		b = b[r.IntN(10) : len(b)-r.IntN(10)]
++		if z, ok := txRecord(nil, b, len(b)+100); ok {
++			f54TextExact(t, b, z)
++		}
++	}
++	if prose := b5Text(54, 64<<10); true { // prose may look like a table; it is coded so only when that is smaller
++		if z, ok := txRecord(nil, prose, len(sc.block(nil, prose))); ok {
++			f54TextExact(t, prose, z)
++		}
++	}
++	if _, ok := txRecord(nil, genRandomBytes(54, 64<<10), 64<<10); ok {
++		t.Fatal("noise coded as a table")
++	}
++	c := newPackCompressor()
++	c.static, c.text = true, true
++	p := f54CSV(9, 2000, ',')
++	if _, codec := c.encodeAlone(p); codec != packCodecText {
++		t.Fatalf("the pack writer stores codec %d", codec)
++	}
++}
++
++func FuzzF54TextDecode(f *testing.F) {
++	for i, d := range txDelims {
++		p := f54CSV(uint64(i), 200, d)
++		if z, ok := txRecord(nil, p, len(p)+100); ok {
++			f.Add(z, uint16(len(p)))
++		}
++	}
++	f.Fuzz(func(t *testing.T, b []byte, n uint16) {
++		out := bytes.Repeat([]byte{0xa5}, int(n)+8)
++		txDecode(out[:n:n], b)
++		for _, c := range out[n:] {
++			if c != 0xa5 {
++				t.Fatal("wrote past the end")
++			}
++		}
++	})
++}
++
++// TestF54TextLifecycle: maintenance codes text tables as codec 16 behind their feature; reads, reopen, verify, damage and
++// repair, repack and tiers stay exact.
++func TestF54TextLifecycle(t *testing.T) {
++	g1CDCSpecific(t, "layout")
++	objs := map[string][]byte{"log.csv": f54CSV(1, 30000, ','), "log.tsv": f54CSV(2, 10000, '\t'), "text": b5Text(54, 200<<10)}
++	dir := t.TempDir()
++	s, err := OpenStore(dir)
++	mustOK(t, err)
++	b5PutAll(t, s, objs)
++	s.Close()
++	b5Repack(t, dir, repackOptions{})
++	open := func() {
++		t.Helper()
++		s, err = OpenStore(dir)
++		mustOK(t, err)
++		b5CheckAll(t, s, objs)
++		if vr, err := s.Verify(true); err != nil || len(vr.Issues) != 0 {
++			t.Fatalf("verify -deep: %v %+v", err, vr.Issues)
++		}
++	}
++	open()
++	if c := df23Codecs(s); c[packCodecText] < 3 || !slices.Contains(s.formatSnapshot().Features, packTextFeature) {
++		t.Fatalf("codecs %v, features %v", c, s.formatSnapshot().Features)
++	}
++	st := s.packSnap()
++	var path string
++	var e packEntry
++	var content []byte
++	for sum, loc := range st.primaries() {
++		if loc.codec == packCodecText {
++			data, err := s.casRead(*sum)
++			mustOK(t, err)
++			path, e, content = st.packs[loc.pack].path, st.locEntry(*sum, loc), data
++		}
++	}
++	fb07FlipPackByte(t, path, int64(e.off)+int64(e.stored)/2)
++	plan, err := scrubSealedPacks(dir, s.formatSnapshot().StoreFormatVersion, 0, 2, "")
++	mustOK(t, err)
++	report, err := s.repairScrubReport(t.Context(), plan, func(context.Context, string) ([]byte, error) { return content, nil })
++	mustOK(t, err)
++	if report.RecordsRepaired != 1 || len(report.Unresolved) != 0 {
++		t.Fatalf("repair of a text table record: %+v", report)
++	}
++	s.Close()
++	open()
++	s.Close()
++	b5Repack(t, dir, repackOptions{})
++	open()
++	s.Close()
++	if _, err := tierMove(dir, tierMoveOptions{From: tierHot, To: tierCold, All: true, Apply: true}); err != nil {
++		t.Fatal(err)
++	}
++	open()
++	s.Close()
++}
+-- 
+2.43.0
+
