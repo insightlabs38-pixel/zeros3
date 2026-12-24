@@ -190635,7 +190635,9 @@ func (s *Store) treeCommand(cmd string, args []string, a treeArgs, in io.Reader,
 //
 //   - Is the group whole? Files that an index, a .metadata file or numbered names call for, bytes a file is too
 //     short for, and tensors whose parts do not add up are reported, and an incomplete group is refused unless
-//     -partial says so. Nothing about this is stored: every reader derives it from the files again.
+//     -partial says so. Nothing about this is stored: every reader derives it from the files again. What no
+//     file calls for cannot be missed: files of ranks without any index, and the last parts of tensors whose files give
+//     offsets but no whole shape (DCP's Safetensors writer).
 //   - Where might these bytes already be? Tensors of one name are compared with those of earlier generations and of
 //     directories saved before in the same run. Coordinates turn a part of one layout into runs of the other's
 //     parts. That is a guess about bytes, and no more: the candidate extents are read back
@@ -191258,7 +191260,24 @@ type ckPart struct {
 	whole  []int64 // the whole tensor's shape; nil: the file does not say
 	file   string
 	off, n int64
+	kind   uint8 // of the declaration: a directory may hold one state in several formats
 }
+
+const (
+	ckSafetensors uint8 = iota
+	ckDistributed
+	ckSaved
+)
+
+// ckKey names the parts that belong together: those of one directory and format.
+type ckKey struct {
+	dir  string // "" or ending in a slash
+	kind uint8
+}
+
+var ckFormats = [...]string{ckSafetensors: "safetensors", ckDistributed: "torch distributed", ckSaved: "torch"}
+
+func (p *ckPart) key() ckKey { return ckKey{ckDir(p.file), p.kind} }
 
 type ckFileReader interface {
 	io.ReaderAt
@@ -191406,10 +191425,10 @@ func ckScan(fs *ckFiles) (*ckLayout, error) {
 					l.problem("%s: the zip archive is cut off or damaged", name)
 				}
 				if len(t) > 0 {
-					l.formats["torch"]++
+					l.formats[ckFormats[ckSaved]]++
 				}
 				for _, p := range t {
-					p.file = name
+					p.file, p.kind = name, ckSaved
 					l.parts = append(l.parts, p)
 				}
 				return err
@@ -191474,7 +191493,7 @@ func (l *ckLayout) safetensors(name string, r io.ReaderAt, size int64) error {
 		}
 		return err
 	}
-	l.formats["safetensors"]++
+	l.formats[ckFormats[ckSafetensors]]++
 	var where map[string]struct {
 		Offsets []int64 `json:"saved_offsets"`
 	}
@@ -191510,7 +191529,7 @@ func (l *ckLayout) distributed(name string, b []byte, fs *ckFiles) error {
 		l.problem("%s: not the metadata of a distributed checkpoint", name)
 		return nil
 	}
-	l.formats["torch distributed"]++
+	l.formats[ckFormats[ckDistributed]]++
 	type tensor struct {
 		dtype string
 		whole []int64
@@ -191599,7 +191618,7 @@ func (l *ckLayout) distributed(name string, b []byte, fs *ckFiles) error {
 		}
 		if len(in) == 1 && slices.Equal(in[0].shape, box) && in[0].dtype == t.dtype {
 			p := in[0]
-			p.name, p.at, p.whole, p.file = fqn, at, t.whole, file
+			p.name, p.at, p.whole, p.file, p.kind = fqn, at, t.whole, file, ckDistributed
 			l.parts = append(l.parts, p)
 		}
 	}
@@ -191752,11 +191771,11 @@ func ckTensor(c *ckCall, storage func(key string) (off, n int64, ok bool)) *ckPa
 
 // ---- coordinates --------------------------------------------------------------
 
-// ckGroups collects the parts of each tensor of each directory, in the order of the files.
-func ckGroups(parts []*ckPart) map[string]map[string][]*ckPart {
-	out := map[string]map[string][]*ckPart{}
+// ckGroups collects the parts of each tensor of each directory and format, in the order of the files.
+func ckGroups(parts []*ckPart) map[ckKey]map[string][]*ckPart {
+	out := map[ckKey]map[string][]*ckPart{}
 	for _, p := range parts {
-		d := ckDir(p.file)
+		d := p.key()
 		if out[d] == nil {
 			out[d] = map[string][]*ckPart{}
 		}
@@ -191989,8 +192008,8 @@ func (g *ckSeg) part(r, n int64) ckSeg {
 type CheckpointStats struct {
 	Tensors    int   `json:"tensors"`
 	Files      int   `json:"files_with_references"`
-	Referenced int64 `json:"referenced_bytes"` // ranges of stored chunks
-	Woven      int64 `json:"woven_bytes"`      // strided runs of stored chunks
+	Referenced int64 `json:"referenced_bytes"` // found in stored chunks
+	Woven      int64 `json:"woven_bytes"`      // of those, as strided runs
 	Stored     int64 `json:"other_bytes"`      // of those files, stored as any file is
 	Compared   int64 `json:"compared_bytes"`   // read back and compared
 }
@@ -192057,11 +192076,11 @@ const (
 // ckSave is the state of one save, driven by ftSync file by file.
 type ckSave struct {
 	t      *FileTree
-	files  map[string][]*ckPart            // of the host directory, by place in the file
-	groups map[string]map[string][]*ckPart // by directory and name
-	bases  []*ckBase                       // the nearest first
-	fixed  int                             // bases of other generations, at the end
-	dir    string
+	files  map[string][]*ckPart           // of the host directory, by place in the file
+	groups map[ckKey]map[string][]*ckPart // by name
+	bases  []*ckBase                      // the nearest first
+	fixed  int                            // bases of other generations, at the end
+	now    ckKey                          // of the files being stored
 	begun  bool
 	stats  CheckpointStats
 }
@@ -192077,13 +192096,13 @@ func newCKSave(t *FileTree, l *ckLayout, bases []*ckBase) *ckSave {
 	return k
 }
 
-// enter makes the directory that was just left a base for the ones that follow. That it may not be complete yet, or
+// enter makes the group that was just left a base for the ones that follow. That it may not be complete yet, or
 // change again, is harmless: whatever is referenced was compared.
-func (k *ckSave) enter(dir string) error {
-	if k.begun && dir == k.dir {
+func (k *ckSave) enter(key ckKey) error {
+	if k.begun && key == k.now {
 		return nil
 	}
-	if g := k.groups[k.dir]; k.begun && g != nil {
+	if g := k.groups[k.now]; k.begun && g != nil {
 		b := newCKBase(k.t.st.s, g)
 		b.read = func(fn func(v *ftView) error) error { return k.t.read(func() error { return fn(&k.t.st.view) }) }
 		for _, parts := range g {
@@ -192103,7 +192122,7 @@ func (k *ckSave) enter(dir string) error {
 		k.bases = slices.Insert(k.bases, 0, b)
 		k.bases = slices.Delete(k.bases, min(4, len(k.bases)-k.fixed), len(k.bases)-k.fixed) // the last four are enough
 	}
-	k.dir, k.begun = dir, true
+	k.now, k.begun = key, true
 	return nil
 }
 
@@ -192114,10 +192133,13 @@ type ckMapped struct {
 
 // file stores one host file; false: nothing of it was found, and the caller stores it as any other.
 func (k *ckSave) file(y *ftSync, name string, src *os.File, f *FileTreeFile, size, had int64) (bool, error) {
-	if err := k.enter(ckDir(name)); err != nil {
+	parts := k.files[name]
+	if len(parts) == 0 {
+		return false, nil
+	}
+	if err := k.enter(parts[0].key()); err != nil {
 		return false, err
 	}
-	parts := k.files[name]
 	k.stats.Tensors += len(parts)
 	if size < ckMinFile || len(k.bases) == 0 {
 		return false, nil
@@ -192199,7 +192221,7 @@ func (k *ckSave) file(y *ftSync, name string, src *os.File, f *FileTreeFile, siz
 
 // find returns the ranges of p that some base has, proved, in order.
 func (k *ckSave) find(p *ckPart, src *os.File) ([]ckMapped, error) {
-	group := k.groups[ckDir(p.file)][p.name]
+	group := k.groups[p.key()][p.name]
 	self := slices.Index(group, p)
 	for _, b := range k.bases {
 		have := b.lookup(p.name)
@@ -192596,7 +192618,7 @@ func ckGeneration(s string) (id string, gen uint64, err error) {
 type CheckpointReader struct {
 	r      *FileTreeReader
 	l      *ckLayout
-	groups map[string]map[string][]*ckPart
+	groups map[ckKey]map[string][]*ckPart
 }
 
 func (s *Store) CheckpointOpen(id string, gen uint64) (*CheckpointReader, error) {
@@ -192620,22 +192642,26 @@ func (c *CheckpointReader) Status() CheckpointStatus { return c.l.status() }
 
 // CheckpointTensor describes a tensor of a group, whole.
 type CheckpointTensor struct {
-	Name  string  `json:"name"`
-	Dir   string  `json:"dir,omitempty"`
-	DType string  `json:"dtype"`
-	Shape []int64 `json:"shape,omitempty"` // absent: the files do not say how the parts fit
-	Parts int     `json:"parts"`
-	parts []*ckPart
-	place ckPlaced
+	Name   string  `json:"name"`
+	Dir    string  `json:"dir,omitempty"`
+	Format string  `json:"format"`
+	DType  string  `json:"dtype"`
+	Shape  []int64 `json:"shape,omitempty"` // absent: the files do not say how the parts fit
+	Parts  int     `json:"parts"`
+	parts  []*ckPart
+	place  ckPlaced
 }
 
 // Tensors lists the tensors by directory and name.
 func (c *CheckpointReader) Tensors() (out []CheckpointTensor) {
-	for _, dir := range slices.Sorted(maps.Keys(c.groups)) {
-		for _, name := range slices.Sorted(maps.Keys(c.groups[dir])) {
-			p := c.groups[dir][name]
-			t := CheckpointTensor{Name: name, Dir: strings.TrimSuffix(dir, "/"), DType: p[0].dtype, Parts: len(p), parts: p}
-			if x := ckPlacements(p); len(x) == 1 {
+	for _, key := range slices.SortedFunc(maps.Keys(c.groups), func(a, b ckKey) int {
+		return cmp.Or(strings.Compare(a.dir, b.dir), cmp.Compare(a.kind, b.kind))
+	}) {
+		for _, name := range slices.Sorted(maps.Keys(c.groups[key])) {
+			p := c.groups[key][name]
+			t := CheckpointTensor{Name: name, Dir: strings.TrimSuffix(key.dir, "/"), Format: ckFormats[key.kind], DType: p[0].dtype, Parts: len(p), parts: p}
+			// The order of files is good enough for a guess that is checked, not for an answer.
+			if x := ckPlacements(p); len(x) == 1 && (len(p) == 1 || p[0].at != nil) {
 				t.place = x[0]
 				t.Shape = append([]int64{}, x[0].whole...)
 			}
@@ -192711,15 +192737,15 @@ func (c *CheckpointReader) Write(w io.Writer, t *CheckpointTensor, from, to []in
 }
 
 // Extract writes the tensors that match as one Safetensors file: whole tensors, whatever files they were in.
-func (c *CheckpointReader) Extract(w io.Writer, match func(name string) bool) (n int, err error) {
+func (c *CheckpointReader) Extract(w io.Writer, match func(t *CheckpointTensor) bool) (n int, err error) {
 	var want []CheckpointTensor
 	for _, t := range c.Tensors() {
-		if match(t.Name) {
+		if match(&t) {
 			if t.Shape == nil {
 				return 0, fmt.Errorf("checkpoint: %s: the files do not say how its %d parts fit together", t.Name, t.Parts)
 			}
 			if len(want) > 0 && slices.ContainsFunc(want, func(o CheckpointTensor) bool { return o.Name == t.Name }) {
-				return 0, fmt.Errorf("checkpoint: %s is in %s and in another directory: choose one", t.Name, cmp.Or(t.Dir, "."))
+				return 0, fmt.Errorf("checkpoint: %s is there in several directories or formats: choose with -match DIR/NAME or -format", t.Name)
 			}
 			want = append(want, t)
 		}
@@ -192768,7 +192794,7 @@ exactly; tensors that an earlier checkpoint holds in other files or split over o
   cat [-slice 0:10,:,5] TREE NAME       a tensor's bytes in row-major order, from any layout
   extract -out FILE [-match REGEXP] TREE    tensors, whole, as one new Safetensors file
   restore -out NEWDIR TREE     the files as they were; an incomplete group needs -partial
--gen N reads an older generation. List, delete and retain generations, and move them, with 'zeros3 tree'.
+-gen N reads an older generation; -format chooses among several formats of one state. List, delete and retain generations, and move them, with 'zeros3 tree'.
 Understood: Safetensors with its index, PyTorch distributed checkpoints (.metadata), torch.save zip files. Pickles are
 read as data, nothing in them runs. Other files are stored as they are.`
 
@@ -192821,7 +192847,8 @@ func runCheckpoint(args []string) {
 	partial := f.Bool("partial", false, "save, restore: accept an incomplete group")
 	owners := f.Bool("owners", false, "restore: set owners (needs the privilege)")
 	out := f.String("out", "", "new output file or directory")
-	match := f.String("match", "", "extract: names, a regular expression")
+	match := f.String("match", "", "extract: names (DIR/NAME), a regular expression")
+	format := f.String("format", "", "cat, extract: only tensors of this format, as 'tensors' prints it")
 	slice := f.String("slice", "", "cat: ranges per axis, as 0:10,:,5")
 	var like []string
 	f.Func("like", "save: TREE[@GEN] whose tensors may be referenced (repeatable)", func(v string) error { like = append(like, v); return nil })
@@ -192841,14 +192868,14 @@ func runCheckpoint(args []string) {
 	}
 	s, err := open(*dir)
 	fail(err)
-	err = s.checkpointCommand(cmd, f.Args(), *gen, *expect, *partial, *owners, *out, *match, *slice, like, os.Stdout)
+	err = s.checkpointCommand(cmd, f.Args(), *gen, *expect, *partial, *owners, *out, *match, *slice, *format, like, os.Stdout)
 	if cerr := s.Close(); err == nil {
 		err = cerr
 	}
 	fail(err)
 }
 
-func (s *Store) checkpointCommand(cmd string, args []string, gen, expect uint64, partial, owners bool, out, match, slice string, like []string, w io.Writer) error {
+func (s *Store) checkpointCommand(cmd string, args []string, gen, expect uint64, partial, owners bool, out, match, slice, format string, like []string, w io.Writer) error {
 	show := func(v any) error {
 		enc := json.NewEncoder(w)
 		enc.SetIndent("", "  ")
@@ -192884,12 +192911,12 @@ func (s *Store) checkpointCommand(cmd string, args []string, gen, expect uint64,
 	case "cat":
 		var found []CheckpointTensor
 		for _, t := range c.Tensors() {
-			if t.Name == args[1] || t.Dir != "" && t.Dir+"/"+t.Name == args[1] {
+			if (t.Name == args[1] || t.Dir != "" && t.Dir+"/"+t.Name == args[1]) && (format == "" || t.Format == format) {
 				found = append(found, t)
 			}
 		}
 		if len(found) != 1 {
-			return fmt.Errorf("checkpoint: %d tensors are named %q (DIR/NAME chooses one)", len(found), args[1])
+			return fmt.Errorf("checkpoint: %d tensors are named %q (DIR/NAME and -format choose one)", len(found), args[1])
 		}
 		from, to, err := ckSlice(slice, found[0].Shape)
 		if err != nil {
@@ -192906,7 +192933,9 @@ func (s *Store) checkpointCommand(cmd string, args []string, gen, expect uint64,
 		}
 		n := 0
 		if _, err := writeBundleAtomic(out, ".zs3ck-*.tmp", func(w io.Writer) (_ BundleStats, err error) {
-			n, err = c.Extract(w, re.MatchString)
+			n, err = c.Extract(w, func(t *CheckpointTensor) bool {
+				return re.MatchString(path.Join(t.Dir, t.Name)) && (format == "" || t.Format == format)
+			})
 			return BundleStats{}, err
 		}); err != nil {
 			return err

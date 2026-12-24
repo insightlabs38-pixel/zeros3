@@ -22,7 +22,7 @@ def load(p):
 def part(t, dim, n, r):
     return t.chunk(n, dim)[r].contiguous().clone()
 
-def rank(r, n, m, state, out, hf, port):
+def _rank(r, n, m, state, out, hf, port):
     os.environ.update(MASTER_ADDR="127.0.0.1", MASTER_PORT=str(port), RANK=str(r), WORLD_SIZE=str(n * m))
     dist.init_process_group("gloo")
     import torch.distributed.checkpoint as dcp
@@ -55,7 +55,7 @@ if __name__ == "__main__":
         os.makedirs(out, exist_ok=True)
         if l.startswith("dcp"):
             kind, g = l.split(":"); n, _, m = g.partition("x"); n, m = int(n), int(m or 1)
-            mp.spawn(rank, (n, m, state, out, kind == "dcphf", 29500 + os.getpid() % 2000 + i), nprocs=n * m)
+            mp.spawn(_rank, (n, m, state, out, kind == "dcphf", 29500 + os.getpid() % 2000 + i), nprocs=n * m)
             continue
         sd = load(state)
         if l == "hf1": save_file(sd, f"{out}/model.safetensors", {"format": "pt"})
