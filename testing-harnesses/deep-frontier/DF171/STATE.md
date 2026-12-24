@@ -1,0 +1,8 @@
+# DF171 state
+
+- Status: ACTIVE. Integrator/publisher of DF168-DF171.
+- Owner token: df171-. Lease expires 2026-12-24T14:21:16Z (renewed before expiry).
+- Baseline pin: research/next d1a28c22cf0b015fd092b84dac042dd77a237f44 (DF164_COMPLETE DF165_COMPLETE DF166_COMPLETE DF167_COMPLETE DF164_DF165_DF166_DF167_INTEGRATED,
+  all leases released), engine blob ca04c184dc20f8353691dccc71b1bb361f26540d.
+- Predecessor slot DF167: COMPLETE, released, published at the pin. No recovery needed.
+- Outstanding: own scoped work (persistent maintenance progress); then DF168, DF169, DF170 READY on this pin; integrate; gates once each; publish.
