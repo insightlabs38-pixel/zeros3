@@ -83,6 +83,11 @@ func TestDF169Fill(t *testing.T) {
 	}
 	wg.Wait()
 	d := time.Since(t0)
+	cpu := l169CPU()
+	s.locMergeWait()
+	st := s.LocatorStats()
+	fmt.Printf("ingest n=%d s=%.2f cpu_s=%.2f hwm_mb=%.0f runs=%d resident=%d spills=%d merges=%d run_write_mb=%.1f level_merges=%d merged_in=%d\n", n, d.Seconds(), cpu.Seconds(), float64(l169Proc("status", "VmHWM:"))/1024,
+		st.Runs, st.ResidentRecords, st.Spills, st.Merges, float64(st.BytesWritten)/1e6, s.loc.stats.Merges.Load(), s.loc.stats.RecordsIn.Load())
 	if err := s.Close(); err != nil {
 		t.Fatal(err)
 	}

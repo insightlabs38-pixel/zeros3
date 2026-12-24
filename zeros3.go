@@ -6256,11 +6256,10 @@ func (s *Store) locMergeOnce() bool {
 // record in digest order, then one 16-bit fingerprint per reference, a bucket
 // table and a pack table. A reference (DF169) names an entry of a pack's own
 // index, which holds the digest and the location, so a run repeats neither; it
-// adds 16 further digest bits and a 16-bit check of the entry's location
-// fields. Only the fingerprints, the bucket table and the pack descriptors
+// adds 16 further digest bits and a 16-bit check of the whole entry. Only the fingerprints, the bucket table and the pack descriptors
 // stay resident: about 2.3 bytes per row. A lookup that matches a fingerprint
-// reads the entry the reference names, checks its position, its location check
-// and its pack's bounds, and compares all 32 digest bytes, so a fingerprint
+// reads the entry the reference names, checks it, its position and its pack's
+// bounds, and compares all 32 digest bytes, so a fingerprint
 // costs a read at most and never decides an answer. A digest whose fingerprint
 // matches no row of its bucket is certainly absent from the run.
 //
@@ -6272,7 +6271,9 @@ func (s *Store) locMergeOnce() bool {
 // dropped from their bindings and indexed from its own pack index instead; a
 // run that fails to open, one of an older format included, is ignored and
 // derived again; a row that fails a check makes its run answer from a level
-// rebuilt from its packs' indexes, entry by entry where an index is damaged. A
+// rebuilt from its packs' indexes. Where a pack's index is itself damaged its
+// entries are restored from the pack's record headers, each proven by the run's
+// row, and the run is kept: it is what tells a sound entry from a damaged one. A
 // run can therefore never authorize a deduplication or name a location the
 // pack indexes would not, and losing every run costs only a rebuild.
 //
@@ -6298,19 +6299,21 @@ const (
 	locRunDirName      = "locator"
 	locRunManifestName = "runs.json"
 	locRunSuffix       = ".zlr"
-	locRunFanIn        = 8  // runs of one size class merged together
+	locRunFanIn        = 4  // runs of one size class merged together
 	locRunMaxRuns      = 16 // beyond this, the smallest adjacent pair is merged
 	locRunDropped      = math.MaxUint32
 )
 
 // locResidentRecords bounds the records the resident levels hold before the
-// oldest is spilled into a run. ZEROS3_LOCATOR_RESIDENT overrides it (records;
-// 0 keeps every level resident, the pre-DF21 behaviour, for A/B comparison).
+// oldest is spilled into a run: about 7 MB. A resident record costs 55 bytes
+// of memory and an index read and a sort at every open, a run's row 2.5 bytes
+// and 8 on disk. ZEROS3_LOCATOR_RESIDENT overrides it (records; 0 keeps every
+// level resident, the pre-DF21 behaviour, for A/B comparison).
 var locResidentRecords = func() int {
 	if v, err := strconv.Atoi(os.Getenv("ZEROS3_LOCATOR_RESIDENT")); err == nil && v >= 0 {
 		return v
 	}
-	return 1 << 20
+	return 1 << 17
 }()
 
 // locBuildRecords bounds the batch an open derives a run from, which is held
@@ -6330,10 +6333,10 @@ func locRunSplit(sum *[32]byte, nb uint) (uint32, uint16) {
 	return uint32(x >> (64 - nb)), uint16(x << nb >> 48)
 }
 
-// locRunCheck is a row's check of the location fields of the pack index entry
-// it names (all but the digest, which every use of the entry proves itself).
+// locRunCheck is a row's check of the pack index entry it names: an entry
+// changed since it was indexed is damage, not another digest or place.
 func locRunCheck(entry []byte) uint16 {
-	c := crc32.Checksum(entry[32:packIndexEntrySize], castagnoliTable)
+	c := crc32.Checksum(entry[:packIndexEntrySize], castagnoliTable)
 	return uint16(c ^ c>>16)
 }
 
@@ -6797,7 +6800,7 @@ func (r *locRun) spanIn(lo, end uint32, fp uint16) (uint32, uint32) {
 }
 
 // locRunRef is one row: entry of pack k, the digest bits after its
-// fingerprint, and the check of the entry's location fields.
+// fingerprint, and the check of the entry.
 type locRunRef struct {
 	k, entry uint32
 	ext      uint16
@@ -6855,8 +6858,8 @@ func (r *locRun) prove() error {
 
 // checkEntry decodes into rec (in run numbering) the index entry that row i's
 // reference names, checking that its digest has the bits the row's position,
-// fingerprint and reference give, its location fields the row's check, and
-// that it lies within its pack.
+// fingerprint and reference give, the entry the row's check, and that it lies
+// within its pack.
 func (r *locRun) checkEntry(i uint32, ref locRunRef, entry []byte, rec *locRec) error {
 	x := binary.BigEndian.Uint64(entry[:8])
 	b := uint32(x >> 1 >> (63 - r.nb))
@@ -6892,6 +6895,10 @@ type locRunLevel struct {
 	fallback atomic.Pointer[locIndex]
 	once     sync.Once
 	damage   func(*locRun, error)
+	// salvaged are the run packs whose own index is damaged (set before
+	// fallback); badPack is told of each.
+	salvaged []uint32
+	badPack  func(info *packInfo, path string, err error)
 }
 
 func (lv *locRunLevel) boundRows() int { return lv.run.count - lv.dropped }
@@ -6990,18 +6997,13 @@ func (lv *locRunLevel) entryAt(k uint32, rec *locRec) (uint32, uint16, error) {
 var errLocRunEntry = errors.New("locator run: a pack's index does not hold the record located in it")
 
 // rebuild indexes the bound packs of the run from their own pack indexes:
-// the answer of a run whose rows can no longer be trusted. Where a pack's
-// index is itself damaged, the rows that still agree with their entries are
-// kept, so that only the damaged entries are lost.
+// the answer of a run whose rows can no longer be trusted. Of a pack whose
+// index is itself damaged, the records the run's rows prove are kept.
 func (lv *locRunLevel) rebuild(err error) *locIndex {
 	lv.once.Do(func() {
 		lv.run.stats.Fallbacks.Add(1)
-		if lv.damage != nil {
-			lv.damage(lv.run, err)
-		}
 		var w packIndexWorker
 		var recs []locRec
-		salvage := map[uint32]bool{}
 		for k, p := range lv.run.packs {
 			if lv.bind[k] == locRunDropped {
 				continue
@@ -7011,22 +7013,100 @@ func (lv *locRunLevel) rebuild(err error) *locIndex {
 			_, lo, hi, err := w.load(lv.paths[k], recs[start:], lv.bind[k], p.info.tier)
 			if err != nil {
 				recs = recs[:start]
-				salvage[uint32(k)] = !errors.Is(err, fs.ErrNotExist)
+				if !errors.Is(err, fs.ErrNotExist) {
+					lv.salvaged = append(lv.salvaged, uint32(k))
+					recs = lv.salvage(uint32(k), recs)
+					if lv.badPack != nil {
+						lv.badPack(&lv.run.packs[k].info, lv.paths[k], err)
+					}
+				}
 				continue
 			}
 			recs = recs[:start+copy(recs[start:], recs[start+lo:start+hi])]
 		}
-		if len(salvage) > 0 {
-			for i := range uint32(lv.run.count) {
-				var rec locRec
-				if ref, err := lv.run.readRef(i); err == nil && salvage[ref.k] && lv.resolve(i, ref, &rec) == nil {
-					recs = append(recs, rec)
-				}
-			}
+		if lv.damage != nil && len(lv.salvaged) == 0 {
+			lv.damage(lv.run, err)
 		}
 		lv.fallback.Store(buildLocIndexF(recs, func(_, _ *locRec) {}, true))
 	})
 	return lv.fallback.Load()
+}
+
+// salvage appends the records of run pack k, whose index is damaged, that the
+// run's rows prove: entries as the index has them, or as the headers in front
+// of the pack's records restore them. A format 2 header holds 8 bytes of the
+// digest; the rest is taken from the index or, for a raw record, its payload.
+func (lv *locRunLevel) salvage(k uint32, recs []locRec) []locRec {
+	info := &lv.run.packs[k].info
+	f, err := openPack(lv.paths[k])
+	if err != nil {
+		return recs
+	}
+	defer f.Close()
+	rows := make([]int64, info.records) // entry -> row of the run + 1
+	refs := make([]locRunRef, info.records)
+	for i := range uint32(lv.run.count) {
+		if ref, err := lv.run.readRef(i); err == nil && ref.k == k {
+			rows[ref.entry], refs[ref.entry] = int64(i)+1, ref
+		}
+	}
+	index := uint64(info.size - packFooterSize - int64(info.records)*packIndexEntrySize)
+	table := make([]byte, info.records*packIndexEntrySize)
+	if _, err := f.ReadAt(table, int64(index)); err != nil {
+		return recs
+	}
+	rh := uint64(info.recHdr())
+	next := uint64(packHeaderSize) // where the record's header starts; 0: unknown
+	for e := range info.records {
+		row := table[e*packIndexEntrySize:][:packIndexEntrySize]
+		var rec locRec
+		proven := func() bool {
+			return rows[e] != 0 && lv.run.checkEntry(uint32(rows[e]-1), refs[e], row, &rec) == nil
+		}
+		ok := proven()
+		if !ok && next != 0 && next+rh <= index {
+			var hdr [packRecordHeaderSize]byte
+			if _, err := f.ReadAt(hdr[:rh], int64(next)); err != nil {
+				return recs
+			}
+			h := packEntry{off: next + rh, v2: info.v2}
+			if info.v2 {
+				h.logical, h.stored, h.codec = getU24(hdr[8:]), getU24(hdr[11:]), hdr[14]
+				copy(h.sha[:8], hdr[:8])
+				copy(h.sha[8:], row[8:32])
+			} else {
+				h.logical, h.stored, h.codec = binary.LittleEndian.Uint32(hdr[32:]), binary.LittleEndian.Uint32(hdr[36:]), hdr[40]
+				copy(h.sha[:], hdr[:32])
+			}
+			if checkPackLengths(h.codec, h.stored, h.logical) != nil || h.off+uint64(h.stored) > index {
+				next = 0
+				continue
+			}
+			next = h.off + uint64(h.stored)
+			putPackIndexEntry(row, h)
+			if ok = proven(); !ok && rows[e] != 0 && h.codec == packCodecRaw {
+				data := make([]byte, h.stored)
+				if _, err := f.ReadAt(data, int64(h.off)); err == nil {
+					h.sha = sha256.Sum256(data)
+					putPackIndexEntry(row, h)
+					ok = proven()
+				}
+			}
+		} else if ok {
+			next = rec.off() + uint64(rec.stored)
+		}
+		if ok {
+			rec.pack = uint32(info.tier)<<packIdxBits | lv.bind[k]
+			recs = append(recs, rec)
+		}
+	}
+	return recs
+}
+
+// keeps reports that the run still has to vouch for the entries of a pack in
+// use whose index is damaged: it is then neither merged nor rewritten.
+func (lv *locRunLevel) keeps(st *packState) bool {
+	return lv.fallback.Load() != nil && slices.ContainsFunc(lv.salvaged, func(k uint32) bool { return !st.isGone(lv.bind[k]) })
 }
 
 // rows appends the bound rows of sum to dst in preference order (pack, then
@@ -7082,10 +7162,10 @@ search:
 				break
 			}
 		}
-		if c := bytes.Compare(rec.sum[:], sum[:]); c < 0 {
+		if bytes.Compare(rec.sum[:], sum[:]) < 0 {
 			lo = m + 1
-		} else if hi = lo + (hi-lo)/2; c == 0 {
-			hi++ // the midpoint may be the first match
+		} else {
+			hi = lo + (hi-lo)/2 // the rows from there on are read below in any case
 		}
 	}
 	for i := lo; i < end; i++ {
@@ -7602,6 +7682,7 @@ type locRunSet struct {
 	ident    map[locPackKey]packIndexIdentity
 	damaged  map[string]error
 	stats    locRunStats
+	badPack  func(info *packInfo, path string, err error)
 	// noSpill is a resident level whose spill found only records of open
 	// segments, with the open-pack count then: it is not retried until a
 	// segment seals or opens (background goroutine only).
@@ -7889,6 +7970,7 @@ func (rs *locRunSet) bind(files []packInventoryFile) (*packState, []packInventor
 	num := map[locPackKey]uint32{}
 	for _, r := range runs {
 		lv := newLocRunLevel(r, rs.fds, rs.onDamage)
+		lv.badPack = rs.badPack
 		for k := range r.packs {
 			p := &r.packs[k]
 			key := locPackKey{p.info.tier, p.info.id}
@@ -7959,7 +8041,7 @@ func (rs *locRunSet) build(files []packInventoryFile, batch int) error {
 			for i := lo; i < hi; i++ {
 				r := recs[w+i]
 				var b [packIndexEntrySize]byte
-				putPackIndexEntry(b[:], packEntry{off: r.off(), stored: r.stored, logical: r.logical(), codec: byte(r.lc >> 24)})
+				putPackIndexEntry(b[:], packEntry{sha: r.sum, off: r.off(), stored: r.stored, logical: r.logical(), codec: byte(r.lc >> 24)})
 				r.offLo, r.offHi = uint32(i), uint32(locRunCheck(b[:]))
 				recs[w+k] = r
 				k++
@@ -8057,12 +8139,12 @@ func planLocRuns(st *packState, nr int, frozen map[*locIndex]bool, noSpill *locI
 	}
 	runs := st.levels[:nr]
 	for k, ix := range runs {
-		if ix.run.fallback.Load() != nil {
+		if ix.run.fallback.Load() != nil && !ix.run.keeps(st) {
 			return locRunOp{"repair", k, k}, true
 		}
 	}
 	for k, ix := range runs {
-		if n := ix.run.run.count; n >= min(locPurgeMinRec, locResidentRecords/2) && 4*st.runGone(ix.run) >= n {
+		if n := ix.run.run.count; n >= min(locPurgeMinRec, locResidentRecords/2) && 4*st.runGone(ix.run) >= n && !ix.run.keeps(st) {
 			return locRunOp{"purge", k, k}, true
 		}
 	}
@@ -8076,21 +8158,24 @@ func planLocRuns(st *packState, nr int, frozen map[*locIndex]bool, noSpill *locI
 	}
 	for k := 0; k+locRunFanIn <= len(runs); k++ {
 		c, same := class(runs[k]), true
-		for _, ix := range runs[k+1 : k+locRunFanIn] {
-			same = same && class(ix) == c
+		for _, ix := range runs[k : k+locRunFanIn] {
+			same = same && class(ix) == c && !ix.run.keeps(st)
 		}
 		if same {
 			return locRunOp{"merge", k, k + locRunFanIn - 1}, true
 		}
 	}
 	if len(runs) > locRunMaxRuns {
-		best := 1
-		for k := 2; k < len(runs); k++ {
-			if runs[k].run.run.count+runs[k-1].run.run.count < runs[best].run.run.count+runs[best-1].run.run.count {
+		best := 0
+		for k := 1; k < len(runs); k++ {
+			if !runs[k].run.keeps(st) && !runs[k-1].run.keeps(st) &&
+				(best == 0 || runs[k].run.run.count+runs[k-1].run.run.count < runs[best].run.run.count+runs[best-1].run.run.count) {
 				best = k
 			}
 		}
-		return locRunOp{"merge", best - 1, best}, true
+		if best > 0 {
+			return locRunOp{"merge", best - 1, best}, true
+		}
 	}
 	return locRunOp{}, false
 }
@@ -8182,7 +8267,7 @@ func (s *Store) locRunOnce() bool {
 	atomicMax(&s.loc.stats.MaxMergeNS, ns)
 	if op.kind == "spill" && (out == nil || out.run == nil) {
 		rs.noSpill, rs.noSpillOpen = rng[0], st.openPacks()
-		return false // nothing sealed to spill yet
+		return true // nothing sealed to spill yet: runs may still be due a merge
 	}
 
 	rs.mu.Lock()
@@ -8230,7 +8315,7 @@ func (s *Store) locRunOnce() bool {
 	}
 	var repl []*locIndex
 	if out != nil && out.run != nil {
-		out.level.damage = rs.onDamage
+		out.level.damage, out.level.badPack = rs.onDamage, rs.badPack
 		repl = append(repl, &locIndex{run: out.level})
 	}
 	if out != nil && out.rest != nil {
@@ -8461,6 +8546,31 @@ var (
 	errLocRunClosing = errors.New("the store is closing")
 	errLocRunSkip    = errors.New("the row is not written")
 )
+
+// locBadPack is told by a run that a pack's index is damaged. Online repair
+// restores the pack where it can; locHealed then binds the run afresh.
+func (s *Store) locBadPack(info *packInfo, path string, err error) {
+	log.Printf("zeros3: the index of pack %s is damaged; its records are located through the locator run: %v", info.label(), err)
+	if h := s.heal.Load(); h != nil && remoteBodyAt(path) == nil {
+		h.add(healKey{info.tier, info.id}, "index: "+err.Error(), false)
+	}
+}
+
+// locHealed rebuilds the locator if a run answers from its rebuilt level
+// because of the pack just restored.
+func (s *Store) locHealed(k healKey) error {
+	for _, ix := range s.packSnap().levels {
+		if ix.run == nil || ix.run.fallback.Load() == nil {
+			continue
+		}
+		for _, p := range ix.run.salvaged {
+			if info := &ix.run.run.packs[p].info; info.id == k.id && info.tier == k.t {
+				return s.reloadPacks()
+			}
+		}
+	}
+	return nil
+}
 
 // loadPackStateRuns is loadPackState through the store's runs.
 func (s *Store) loadPackStateRuns() (*packState, error) {
@@ -27805,6 +27915,7 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
 		return nil, err
 	}
 	s.locRuns = newLocRunSet(root, format.StoreID, ownSegments, &s.fds)
+	s.locRuns.badPack = s.locBadPack
 	if !ownSegments {
 		s.segs = newSegMgr(s)
 		s.segs.readOnly = true
@@ -181529,6 +181640,9 @@ func (h *healer) repair(it *healItem) {
 		h.dropSource(k)
 		h.setLoss(k, healLoss{})
 		h.s.quar.release(k.t, k.id)
+		if lerr := h.s.locHealed(k); lerr != nil {
+			log.Printf("zeros3: online repair: %v", lerr)
+		}
 	} else {
 		h.setLoss(k, loss)
 	}

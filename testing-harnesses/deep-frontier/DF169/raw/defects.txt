@@ -1,0 +1,14 @@
+Planted defects, one binary with a switch (MUT=n), tests TestDF169* and TestDF21LocatorRunsHostilePrefixes. 2026-12-24.
+0  none                                                              8 pass
+1  a row's check covers only the location fields of the entry       caught: DamagedPackIndex, HealedPackIndex
+2  a damaged pack index is not restored from the record headers      caught: DamagedPackIndex, HealedPackIndex
+3  a run that vouches for a damaged pack index is rewritten           caught: DamagedPackIndex
+4  a fruitless spill ends the run work (as on the pin)               caught: MergesBesideOpenSegment
+5  a pack's mapping survives its removal or replacement              caught: ViewsEndWithTheirPack
+6  a merge does not see that a pack was retired meanwhile            caught: MergeAcrossRetirement
+7  rows with equal known digest bits are not told apart              caught: MergeOfNearDigests
+8  the locator is not rebuilt after online repair restored a pack    caught: HealedPackIndex
+9  rows of retired packs are resolved, then filtered                  no difference in answers (they are filtered again); costs a read
+11 levels are merged by the longest instead of the shortest keys     caught: MergeOfNearDigests
+12 a run of another version is refused as a bad header               no difference but the message
+(10 removed a line that proved to have no effect; the line is gone.)
