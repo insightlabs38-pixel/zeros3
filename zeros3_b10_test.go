@@ -800,7 +800,7 @@ func b10SpliceDamage(t *testing.T) {
 func TestB10SpliceRefusals(t *testing.T) {
 	l := newAuthLab(t)
 	bomb := b10Gzip(t, make([]byte, 64<<20), 9) // 64 MiB of zeros in ~64 KiB: above the expansion bound
-	var multi []byte                            // two gzip members: refused by the canonical gzip builder
+	var multi []byte                            // two gzip members: decoded since DF174
 	multi = append(b10Gzip(t, b5Text(1, 50_000), 6), b10Gzip(t, b5Text(2, 50_000), 6)...)
 	trunc := b10Gzip(t, b5Text(3, 80_000), 6)
 	trunc = trunc[:len(trunc)-9]
@@ -808,10 +808,10 @@ func TestB10SpliceRefusals(t *testing.T) {
 	zipBad[len(zipBad)-10] ^= 0xff // central directory damaged
 	arch := b10Tar(t, "bomb.gz", bomb, "multi.gz", multi, "trunc.gz", trunc, "bad.zip", zipBad, "ok.gz", b10Gzip(t, b5Text(6, 60_000), 6))
 	_, root, canon, st := b10SpliceEnv(t, l, "arch", arch, false)
-	if st.Children != 1 || st.Refused != 4 {
+	if st.Children != 2 || st.Refused != 3 { // multi.gz and ok.gz; the bomb, the cut one and the bad ZIP stay
 		t.Fatalf("children %d refused %d", st.Children, st.Refused)
 	}
-	if canon.Size > int64(len(arch))+70_000 {
+	if canon.Size > int64(len(arch))+170_000 {
 		t.Fatalf("deep stream of %d bytes for %d", canon.Size, len(arch))
 	}
 	_ = root

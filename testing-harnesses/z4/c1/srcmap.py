@@ -71,6 +71,7 @@ ents = [
  ("Portable snapshot bundles (`zeros3 bundle`)", "// 16b. Portable snapshot bundles"),
  ("Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)", "// 16c. Delta (thin) snapshot bundles"),
  ("Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)", "// 16d. Structured representations"),
+ ("Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)", "// 16d2. Exact DEFLATE matchers"),
  ("Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)", "// 16e. Representation-authoritative bodies"),
  ("Global representation-graph optimization: closure cost, search, transitions (B6)", "// 16e1. Global representation-graph"),
  ("Joint edit histories: one block of edits for a family, composed on read (DF138)", "// 16e1b. Joint edit histories"),
