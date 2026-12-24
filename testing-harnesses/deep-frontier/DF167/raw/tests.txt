@@ -1,0 +1,13 @@
+No gate, no blanket selection. Host 4 vCPU, Go 1.27.5.
+Own part (engine 2b690cba and after): zeros3_df167_test.go, 11 tests, normal and retire-all pass; race (with TestDF31OffloadCuts, TestDF80RecallConcurrentAndSpace) pass.
+Combined engine (zeros3.go ca04c184), one run per mode, together under 7 minutes:
+- normal and ZEROS3_G1_RETIRE_ALL=1: ^Test(DF22Remote|DF23Remote|DF23Disk|DF23RebalanceRecodeOffload|DF31OffloadCuts|DF31RemoteCompaction|DF38 but its two economics tests|DF118|DF119|
+  DF132TransferAndOffload|DF142, DF145 offload and remote|DF55 scans|DF80|DF26RemoteLowDisk|DF88Close|DF97Whole|DF98|F12 remote|F14Remote|F8Remote|DF33RemoteIndex|DF117QuietPlacement|
+  Consolidation|DF141RemoteAndBackup|DF164|DF165|DF166|DF167|DF45Producer): retire-all all pass; normal all pass but TestDF80Readahead/random,
+  which fails on the pin in the same way every time (its fixed offsets form a run of three). The gates run it in retire-all, where it passes. Not changed.
+- race: ^Test(DF164|DF165|DF166|DF167|DF31OffloadCuts): pass.
+Changed fixtures: TestDF22RemoteOffloadCrashes, TestDF22RemoteMultipartAndCredentials, TestDF142TakeoverDuringOffload stage one object at a time, since they count
+  the objects one cut leaves; TestDF167CutsKeepFinishedSteps and FenceCoversTheBatch do the same with several. The multipart one now expects the rerun to complete the broken
+  upload instead of starting another. TestDF130StagedDamage proves through the stream proof. TestDF23DiskCacheEviction (DF165's cache) failed in 4 of 60 runs on a loaded host,
+  as nothing dear enough came to displace a page; dear pages are now put in.
+Costs of the group's 35 new names: t1run -mode normal -fresh -tests -add-costs, 48 s, 35 pass; without a cost 305 of 3277 (9.3%).

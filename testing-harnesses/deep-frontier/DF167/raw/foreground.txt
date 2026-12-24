@@ -1,0 +1,17 @@
+TestDF167LabForeground on development data, engine before the held-out run: random 4 KiB reads (caches 1 MiB, no disk) alone and beside an online offload of 77 MB; nK: K objects at once
+20:1000 n2 ms=3485.0 idle_p50=23.9 idle_p99=24.6 busy_p50=23.5 busy_p90=24.6 busy_p99=25.6
+20:1000 n2 ms=3391.0 idle_p50=23.8 idle_p99=25.0 busy_p50=23.3 busy_p90=24.7 busy_p99=25.5
+20:1000 n4 ms=2410.0 idle_p50=23.7 idle_p99=24.7 busy_p50=23.7 busy_p90=24.7 busy_p99=28.2
+20:1000 n4 ms=2287.0 idle_p50=23.7 idle_p99=24.5 busy_p50=23.8 busy_p90=24.9 busy_p99=26.1
+20:1000 n8 ms=1595.0 idle_p50=24.0 idle_p99=24.5 busy_p50=24.1 busy_p90=25.7 busy_p99=27.0
+20:1000 n8 ms=1629.0 idle_p50=23.9 idle_p99=24.4 busy_p50=23.8 busy_p90=25.3 busy_p99=26.3
+20:1000 pin ms=6027.0 idle_p50=23.9 idle_p99=24.4 busy_p50=23.3 busy_p90=24.5 busy_p99=25.7
+20:1000 pin ms=6095.0 idle_p50=24.0 idle_p99=24.7 busy_p50=23.3 busy_p90=24.5 busy_p99=25.5
+50:200 n2 ms=6822.0 idle_p50=54.2 idle_p99=55.9 busy_p50=55.3 busy_p90=56.8 busy_p99=58.0
+50:200 n2 ms=6612.0 idle_p50=54.1 idle_p99=55.5 busy_p50=55.4 busy_p90=57.1 busy_p99=58.8
+50:200 n4 ms=6071.0 idle_p50=54.2 idle_p99=55.7 busy_p50=57.6 busy_p90=61.2 busy_p99=63.1
+50:200 n4 ms=5948.0 idle_p50=54.3 idle_p99=55.7 busy_p50=57.6 busy_p90=61.0 busy_p99=62.5
+50:200 n8 ms=4665.0 idle_p50=54.3 idle_p99=55.7 busy_p50=59.4 busy_p90=63.4 busy_p99=65.4
+50:200 n8 ms=4791.0 idle_p50=54.3 idle_p99=55.7 busy_p50=59.4 busy_p90=64.6 busy_p99=65.8
+50:200 pin ms=11693.0 idle_p50=54.2 idle_p99=55.8 busy_p50=54.9 busy_p90=56.3 busy_p99=57.5
+50:200 pin ms=11873.0 idle_p50=54.3 idle_p99=55.7 busy_p50=54.8 busy_p90=56.1 busy_p99=57.1
