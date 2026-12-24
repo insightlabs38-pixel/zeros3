@@ -4,11 +4,14 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"compress/flate"
 	"encoding/binary"
 	"fmt"
 	"io"
+	"math/rand/v2"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -69,4 +72,58 @@ func TestF55ZlibExactEngine(t *testing.T) {
 		}
 		fmt.Printf("{\"img\":%q,\"clusters\":%d,\"exact\":%d,\"stream_bytes\":%d,\"plain_mib_per_s\":%.1f}\n", img, len(cl), exact, streamBytes, float64(len(cl))*64/1024/enc.Seconds())
 	}
+}
+
+// TestF55Reads: random 4 KiB reads of one generation (F55_STORE, F55_VOL, F55_GEN) within its data extents, warm:
+// open-to-first-byte, p50/p95/p99 over F55_N reads, and the store's open time.
+func TestF55Reads(t *testing.T) {
+	var gen uint64
+	n := 2000
+	fmt.Sscan(os.Getenv("F55_GEN"), &gen)
+	fmt.Sscan(cmp.Or(os.Getenv("F55_N"), "2000"), &n)
+	t0 := time.Now()
+	s, err := OpenStoreShared(os.Getenv("F55_STORE"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	open := time.Since(t0)
+	t1 := time.Now()
+	rd, err := s.VolumeOpenReader(os.Getenv("F55_VOL"), gen)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rd.Close()
+	var ext []VolumeExtent
+	if err := rd.Extents(func(e VolumeExtent) error {
+		if !e.Zero {
+			ext = append(ext, e)
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	buf := make([]byte, 4096)
+	rng := rand.New(rand.NewPCG(55, gen))
+	pick := func() int64 {
+		e := ext[rng.IntN(len(ext))]
+		return (e.Off + rng.Int64N(max(1, e.Len-4096))) &^ 4095
+	}
+	if _, err := rd.ReadAt(buf, pick()); err != nil && err != io.EOF {
+		t.Fatal(err)
+	}
+	first := time.Since(t1)
+	lat := make([]time.Duration, n)
+	for i := range lat {
+		at := pick()
+		t2 := time.Now()
+		if _, err := rd.ReadAt(buf, at); err != nil && err != io.EOF {
+			t.Fatal(err)
+		}
+		lat[i] = time.Since(t2)
+	}
+	slices.Sort(lat)
+	q := func(p float64) float64 { return float64(lat[int(p*float64(n-1))].Microseconds()) }
+	fmt.Printf("{\"store_open_ms\":%.1f,\"first_read_ms\":%.2f,\"extents\":%d,\"p50_us\":%.0f,\"p95_us\":%.0f,\"p99_us\":%.0f}\n",
+		float64(open.Microseconds())/1000, float64(first.Microseconds())/1000, len(ext), q(.5), q(.95), q(.99))
 }
