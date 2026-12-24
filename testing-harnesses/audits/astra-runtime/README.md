@@ -14,6 +14,7 @@ Here a stale hint can trigger a 16 MiB copy each time. With one injected slow ma
 from 8.88 to 0.30 MB allocated, the held-out linker from 7.92 to 0.23. Unprimed bulk used ~36 KB both.
 Three-client primed delta reads lost hits and fell from 467 to 345 MB/s. D remains experimental.
 0012 extends 0003 to complete blocks inside expensive unaligned delta ranges. 5107 KiB rose from 144 to 368 MB/s.
+0015 stores exact fragments after an expensive repeat. Retired ELF .text 121→400 MB/s. Held vet text faster but scan slower (p-elf).
 With 8 MiB, the 3111 KiB trial evicted 17.5k blocks for 11.5 hits. Final forced-GC RSS rose 91 to 117 MiB. See m-hits, m-side, m-memory.
 ## Reconstruction
 D allocated 710 MiB producing bases and 428 MiB preparing output over 240 cache-off GETs (delta-profile-d). Go 1.27 sync.Pool.Get can return the small window just released during growth. [Perf book §8.3](https://github.com/dendibakh/perf-book/tree/c880e397229b990c2683947a4fb1306c8afcb3a2/chapters)
@@ -30,21 +31,20 @@ Separate timings lost 7% throughput there. Peak varied and includes setup and bo
 Four clients on 8 MiB bulk reached first byte in 12.8 vs 23.9 ms. Default three-client executable
 ranges regressed at 2 MiB throughput and 8 MiB p99. Both held-out 3077 KiB cells favored H
 on p99. I (alternative after H) throttled speculation on CPU pressure. Mixed GETs lost throughput.
-0014 checks the whole run before sending it to workers. See n-compare. Both 2 MiB compiler cells lost throughput.
+0014 checks bytes before worker dispatch. Both 2 MiB compiler cells lost throughput. O shared slots hurt held tails (o-compare). Keep I and O outside the series.
 ## Delta tables
 0009 sizes frame tables after validating large inputs. H vs J retired 3111 KiB, 19.77 to 16.45 MB
 allocated per GET. Held-out cover lost throughput on all three cells. See frames.sh H J and table.py.
 0011 caps initial DEFLATE output at one literal, preserving decoder growth and limits. Retired 3111 KiB fell from 16.44 to 9.01 MB and rose from 182 to 225 MB/s. Bulk lost 17% throughput.
-All five source-history comparisons slowed, including the pin control. See l-compare and l-versions.
+All five source-history comparisons slowed, even the pin. 0016 streams oversized raw literals. At 3467 KiB warm bulk allocated 7.51→0.23 MB. Cache-off 1537 KiB slower (q-compare).
 ## Reproduction and integration
-Set D=testing-harnesses/audits/astra-runtime and TMPDIR to private scratch. Use Go 1.27.0.
-From root use bash on scripts in code/. Build via pinned-lab.sh REV BINARY or build.sh BINARY on HEAD.
+Set D=testing-harnesses/audits/astra-runtime and TMPDIR to private scratch. Use Go 1.27.0. From root use bash on scripts in code/. Build via pinned-lab.sh REV BINARY or build.sh BINARY on HEAD.
 Use prefix.sh A B C, long.sh C D, buffers.sh D E GROUP, fit.sh D E F GROUP, loan.sh D F G GROUP.
 See STATE for revisions, groups and receipts. Feed comparisons to `python3 "$D/code/summary.py" FILE`.
 Signed GETs check every byte. Medians include clients. Key / KiB (0 whole) / clients / requests, µs.
 Pack counters require tracing. Trace-off zeros are unmeasured. Scrub includes the last pass.
 Closed loop on a shared host. Store reopened, OS cache warm. No physical media or WAN inference.
-Run `bash "$D/code/check-series.sh"` here for private index parity. Apply patches 0001–0014 (include 0010a) to the pin in order via `gzip -dc "$p" | git apply --index`. 0004 and 0013 add eight measured test costs.
-Independent diffs via `bash "$D/code/long-only.sh" UNIT` for cache, loans, serial, frames, lifetime, inflate, interior or budget.
+Run `bash "$D/code/check-series.sh"` here for private index parity. Apply patches 0001–0016 (include 0010a) to the pin in order via `gzip -dc "$p" | git apply --index`. 0004 and 0013 add eight measured test costs.
+Independent diffs via `bash "$D/code/long-only.sh" UNIT` for cache, loans, serial, frames, lifetime, inflate, interior, budget, edges or literal.
 Redirect stdout to a diff. The script repoints the source map and checks application to the pin.
 Tests ran on the combined candidate. On newer trees merge cost metadata separately, regenerate the map and review DF145 paged lists, DF147 cache invalidation and DF151 export readers.

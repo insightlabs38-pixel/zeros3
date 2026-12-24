@@ -5,6 +5,7 @@ set -euo pipefail
 ref=$(git rev-parse --verify "$1^{commit}")
 case ${3:-serve} in
  serve) sel='^TestAstraLab$';;
+ upload) sel='^TestAstraUpload$';;
  access) sel='^(TestAstraAccess|TestAstraShape)$';;
  *) exit 2 ;;
 esac

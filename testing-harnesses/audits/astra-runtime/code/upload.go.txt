@@ -1,0 +1,278 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+// Pre-sign requests outside each interval. Includes the local client and
+// validation of ETags. Reopen and check all object bytes outside timing.
+func TestAstraUpload(t *testing.T) {
+	useProductionLayout(t)
+	var mib, clients, count int
+	if n, err := fmt.Sscanf(os.Getenv("UPLOAD"), "%d/%d/%d", &mib, &clients, &count); err != nil || n != 3 || mib < 1 || clients < 1 || clients > count || count*mib > 192 {
+		t.Fatal("invalid cell")
+	}
+	mode := os.Getenv("PAYLOAD")
+	size := mib << 20
+	var all []byte
+	switch mode {
+	case "fresh", "mixed":
+		all = genRandomBytes(7681, count*size)
+	case "repeat":
+		all = genRandomBytes(7683, size)
+	case "source":
+		b, err := os.ReadFile(filepath.Join(runtime.GOROOT(), "pkg/tool/linux_amd64/compile"))
+		if err != nil || len(b) < size {
+			t.Fatal("source", err)
+		}
+		all = b
+	default:
+		t.Fatal("payload")
+	}
+	lab := newAuthLab(t)
+	// Independent large reader with an identical fixture for every arm.
+	var exe []byte
+	if mode == "mixed" {
+		var err error
+		exe, err = os.ReadFile(filepath.Join(runtime.GOROOT(), "bin/go"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		lab.put("reader", exe)
+	}
+	fmt.Printf("source=%x bytes=%d mode=%s cpus=%d switch=%s\n", sha256.Sum256(all), len(all), mode, runtime.GOMAXPROCS(0), os.Getenv("ZEROS3_INGEST_ABLATE"))
+	s, signer := newTestServerAndSignerFor(t, lab.s)
+	ts := httptest.NewServer(s)
+	t.Cleanup(ts.Close)
+	cl := ts.Client()
+	keys, etags := make([]string, count), make([]string, count)
+	reqs := make([]*http.Request, count)
+	payload := func(i int) []byte {
+		at := i * size
+		if mode == "repeat" {
+			at = 0
+		}
+		if mode == "source" {
+			at = (i * 334717) % (len(all) - size + 1)
+		}
+		return all[at : at+size]
+	}
+	for i := range count {
+		keys[i] = fmt.Sprintf("upload-%06d", i)
+		b := payload(i)
+		etags[i] = fmt.Sprintf("\"%x\"", md5Sum(b))
+		reqs[i] = mustSignedRequest(t, signer, "PUT", ts.URL+"/b/"+keys[i], b)
+	}
+	proc := func() (int64, int64, uint64, uint64, uint64) {
+		var u syscall.Rusage
+		if err := syscall.Getrusage(syscall.RUSAGE_SELF, &u); err != nil {
+			t.Fatal(err)
+		}
+		b, err := os.ReadFile("/proc/self/io")
+		if err != nil {
+			t.Fatal(err)
+		}
+		v := strings.Fields(string(b))
+		get := func(label string) uint64 {
+			i := slices.Index(v, label+":")
+			if i < 0 {
+				t.Fatal(label)
+			}
+			x, e := strconv.ParseUint(v[i+1], 10, 64)
+			if e != nil {
+				t.Fatal(e)
+			}
+			return x
+		}
+		return u.Utime.Nano() + u.Stime.Nano(), u.Maxrss, get("write_bytes"), get("syscw"), get("read_bytes")
+	}
+	var wg, readers sync.WaitGroup
+	stop := make(chan struct{})
+	lat := make([]int64, count)
+	var sides []int64
+	var buf []byte
+	if mode == "mixed" {
+		buf = make([]byte, len(exe)+1)
+	}
+	var a, b runtime.MemStats
+	runtime.GC()
+	if path := os.Getenv("PROFILE"); path != "" {
+		f, err := os.Create(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer f.Close()
+		if err = pprof.StartCPUProfile(f); err != nil {
+			t.Fatal(err)
+		}
+	}
+	runtime.ReadMemStats(&a)
+	cpu0, _, w0, sw0, r0 := proc()
+	start := time.Now()
+	if mode == "mixed" {
+		readers.Go(func() {
+			for {
+				select {
+				case <-stop:
+					return
+				default:
+				}
+				at := time.Now()
+				resp, err := cl.Do(mustSignedRequest(t, signer, "GET", ts.URL+"/b/reader", nil))
+				if err != nil {
+					t.Error(err)
+					return
+				}
+				n, e := io.ReadFull(resp.Body, buf)
+				resp.Body.Close()
+				if resp.StatusCode != 200 || e != io.ErrUnexpectedEOF || n != len(exe) || !bytes.Equal(buf[:n], exe) {
+					t.Error("reader", n, e)
+					return
+				}
+				sides = append(sides, time.Since(at).Microseconds())
+			}
+		})
+	}
+	for k := range clients {
+		wg.Go(func() {
+			for i := k; i < count; i += clients {
+				at := time.Now()
+				resp, err := cl.Do(reqs[i])
+				if err != nil {
+					t.Error(err)
+					return
+				}
+				_, err = io.Copy(io.Discard, resp.Body)
+				resp.Body.Close()
+				if err != nil || resp.StatusCode != 200 || resp.Header.Get("ETag") != etags[i] {
+					t.Errorf("put %d: %d %v etag %q", i, resp.StatusCode, err, resp.Header.Get("ETag"))
+					return
+				}
+				lat[i] = time.Since(at).Microseconds()
+			}
+		})
+	}
+	wg.Wait()
+	dur := time.Since(start)
+	close(stop)
+	readers.Wait()
+	cpu, rss, w, sw, r := proc()
+	runtime.ReadMemStats(&b)
+	if os.Getenv("PROFILE") != "" {
+		pprof.StopCPUProfile()
+	}
+	if mode == "mixed" && len(sides) == 0 {
+		t.Fatal("no side reads")
+	}
+	if t.Failed() {
+		t.FailNow()
+	}
+	slices.Sort(lat)
+	if len(sides) > 0 {
+		slices.Sort(sides)
+		fmt.Printf("side=exe n=%d p50=%d p95=%d\n", len(sides), sides[(len(sides)-1)/2], sides[(95*len(sides)-1)/100])
+	}
+	fmt.Printf("upload=%s mode=%s MBs=%.1f wallMS=%.2f cpuUSop=%d p50=%d p95=%d p99=%d max=%d heapBop=%d allocOp=%d rssKiB=%d diskR=%d diskW=%d writes=%d\n", os.Getenv("UPLOAD"), mode, float64(size*count)/dur.Seconds()/1e6, dur.Seconds()*1000, (cpu-cpu0)/1000/int64(count), lat[(count-1)/2], lat[(95*count-1)/100], lat[(99*count-1)/100], lat[count-1], (b.TotalAlloc-a.TotalAlloc)/uint64(count), (b.Mallocs-a.Mallocs)/uint64(count), rss, r-r0, w-w0, sw-sw0)
+	ts.Close()
+	lab.close()
+	lab.open()
+	for i, key := range keys {
+		if !bytes.Equal(lab.read(key, byteRange{0, int64(size) - 1}), payload(i)) {
+			t.Fatal("reopen", key)
+		}
+	}
+}
+
+// Diagnostic only. Charge, operation and coverage distribution for real
+// served delta bodies, with no decode timing in this process.
+func TestAstraProgramPopulation(t *testing.T) {
+	useProductionLayout(t)
+	lab := newAuthLab(t)
+	for _, key := range []string{"bin/go", "pkg/tool/linux_amd64/compile"} {
+		data, e := os.ReadFile(filepath.Join(runtime.GOROOT(), key))
+		mustOK(t, e)
+		lab.put(filepath.Base(key), data)
+	}
+	lab.close()
+	lab.open()
+	for _, key := range []string{"go", "compile"} {
+		body := lab.want[key]
+		c := lab.s.newAuthBgCtx()
+		defer c.close()
+		obj, _, err := c.body(sha256.Sum256(body), int64(len(body)), 1)
+		mustOK(t, err)
+		d, ok := obj.(*authDeltaBody)
+		if !ok {
+			t.Fatalf("%T", obj)
+		}
+		fmt.Printf("key=%s sha=%x bytes=%d frames=%d pieces=%d hdr=%d\n", key, sha256.Sum256(body), len(body), len(d.hdr.frames), len(d.blob.pieces), d.hdr.hdrLen)
+		type summary struct{ count, ops, span, literal, residual, copied, stored, charge, peak int64 }
+		stats := map[string]*summary{}
+		var order []string
+		for i, f := range d.hdr.frames {
+			p, err := d.decodeFrame(i)
+			mustOK(t, err)
+			k := "many"
+			if len(p.rel) == 1 {
+				_, _, base, _, v := p.op(0)
+				switch {
+				case base < 0:
+					k = "literal"
+				case v != nil:
+					k = "residual"
+				default:
+					k = "copy"
+				}
+			}
+			k = fmt.Sprintf("%s-mode%02x", k, f.mode)
+			if p.size() > lab.s.xdprogs.budget/8 {
+				k += "-over"
+			}
+			if stats[k] == nil {
+				stats[k] = new(summary)
+				order = append(order, k)
+			}
+			row := stats[k]
+			row.count++
+			row.ops += int64(len(p.rel))
+			row.span += f.span
+			row.stored += f.plen
+			row.charge += p.size()
+			row.peak = max(row.peak, p.size())
+			for j := range p.rel {
+				_, n, base, _, v := p.op(j)
+				switch {
+				case base < 0:
+					row.literal += n
+				case v != nil:
+					row.residual += n
+				default:
+					row.copied += n
+				}
+			}
+		}
+		slices.Sort(order)
+		for _, k := range order {
+			fmt.Printf("class=%s %+v\n", k, *stats[k])
+		}
+		if got := lab.read(key, byteRange{0, int64(len(body)) - 1}); !bytes.Equal(got, body) {
+			t.Fatal("reopen", key)
+		}
+	}
+}

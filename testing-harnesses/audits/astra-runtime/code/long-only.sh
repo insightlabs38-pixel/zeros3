@@ -4,6 +4,13 @@
 set -euo pipefail
 pin=f668c49236441474132e17cf0bc7d65d3a42db9d
 case ${1:-cache} in
+ literal)
+   patches=(0016-literal)
+   testfile=zeros3_astra_literal_test.go
+   rev=a44cfbfad77c7741f902d969c16b5944b84092ab
+   map=-146,21
+   region='/^func (x \*authLong) literal(/,/^func (x \*authLong) scatter(/p'
+   ;;
  edges)
    patches=(0003-long-trial 0012-interior 0015-edges)
    testfile=zeros3_astra_edge_test.go
