@@ -153,14 +153,14 @@ import (
 //   136161    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
 //   137398    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
 //   138853    Verified decoded-window cache (B9)
-//   141742    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   143087    Windowed and estimated similarity deltas (extracted dcore)
-//   145767    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   153953    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   160225    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   162446    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   166112    CLI dispatch, HTTP server/startup, and main
-//   186796    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   141802    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   143147    Windowed and estimated similarity deltas (extracted dcore)
+//   145827    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   154013    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   160285    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   162506    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   166172    CLI dispatch, HTTP server/startup, and main
+//   186856    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -139461,16 +139461,45 @@ func overlapKey(sha [32]byte, off int64) winKey {
 	return winKey{sha, math.MinInt64/2 + off/winMaxRequest}
 }
 
+// A range repeated with identical edges can never supply the full
+// blocks at those edges. Keep their exact fragments only on a repeat.
+// For nonnegative signed offsets spanKey occupies [-2^51,-1]. These
+// two bands below it cover the authority size limit, one index per
+// byte. The same offset cannot name both a prefix and a suffix.
+func edgeKey(sha [32]byte, off int64, suffix bool) winKey {
+	idx := int64(math.MinInt64/4) + off
+	if suffix {
+		idx += authMaxContent
+	}
+	return winKey{sha, idx}
+}
+
 // covered returns a complete, unaligned range or nothing. A failed
 // lookup always runs the exact original request, including both edges.
 func (c *winCache) covered(sha [32]byte, rng byteRange) *longHit {
 	b0, b1 := rng.start/spanSize, rng.end/spanSize
 	var blocks [][]byte
+	skip := int(rng.start % spanSize)
 	for i := b0; i <= b1; i++ {
 		b, _ := c.span(spanKey(sha, i))
 		want := min(int64(spanSize), rng.end+1-i*spanSize)
 		if int64(len(b)) < want {
-			return nil
+			if b0 == b1 || rng.start < 0 || rng.end >= authMaxContent {
+				return nil
+			}
+			switch {
+			case i == b0 && skip != 0:
+				b, _ = c.checkedSpan(edgeKey(sha, rng.start, true), false)
+				want -= int64(skip)
+				skip = 0
+			case i == b1 && want != spanSize:
+				b, _ = c.checkedSpan(edgeKey(sha, rng.end, false), false)
+			default:
+				return nil
+			}
+			if int64(len(b)) != want {
+				return nil
+			}
 		}
 		if blocks == nil {
 			blocks = make([][]byte, 0, b1-b0+1)
@@ -139478,7 +139507,7 @@ func (c *winCache) covered(sha [32]byte, rng byteRange) *longHit {
 		blocks = append(blocks, b)
 	}
 	c.st.spanHits.Add(1)
-	return &longHit{blocks: blocks, skip: int(rng.start % spanSize), left: rng.end - rng.start + 1}
+	return &longHit{blocks: blocks, skip: skip, left: rng.end - rng.start + 1}
 }
 
 // openOverlap uses only ranges whose edges exclude a whole-object hit.
@@ -139516,6 +139545,14 @@ func (r *longReader) tryInterior(seen bool) {
 	n := r.rng.end - r.rng.start + 1
 	if seen && r.waited >= spanMinCost*time.Duration((n+spanSize-1)/spanSize) && reserveBudget(&r.c.collecting, n, r.c.budget) {
 		r.again, r.held = true, n
+		if r.rng.start >= 0 && r.rng.end < authMaxContent {
+			// Door collisions can at most cause a speculative copy.
+			// Actual admission still requires a successful checked EOF.
+			if m := r.rng.start % spanSize; m != 0 && r.c.touched(edgeKey(r.sm.sha, r.rng.start, true)) {
+				r.leading = make([]byte, 0, spanSize-m)
+			}
+			r.trailing = r.c.touched(edgeKey(r.sm.sha, r.rng.end, false))
+		}
 	}
 }
 
@@ -139524,10 +139561,22 @@ func (r *longReader) finishInterior() {
 		return
 	}
 	first := (r.rng.start + spanSize - 1) / spanSize
+	if r.rng.start >= 0 && r.rng.end < authMaxContent {
+		for _, key := range []winKey{edgeKey(r.sm.sha, r.rng.start, true), edgeKey(r.sm.sha, r.rng.end, false)} {
+			door, h := r.c.doorOf(key)
+			door.Store(h)
+		}
+		if r.leading != nil && int64(len(r.leading)) == first*spanSize-r.rng.start {
+			r.c.keepSpan(edgeKey(r.sm.sha, r.rng.start, true), r.leading, false)
+		}
+	}
+	r.leading = nil
 	for k, b := range r.blocks {
 		i := first + int64(k)
 		if int64(len(b)) == min(int64(spanSize), r.sm.man.TotalLength-i*spanSize) {
 			r.c.keepSpan(spanKey(r.sm.sha, i), b, false)
+		} else if r.trailing && int64(len(b)) == r.rng.end+1-i*spanSize {
+			r.c.keepSpan(edgeKey(r.sm.sha, r.rng.end, false), b, false)
 		}
 	}
 	r.blocks = nil
@@ -139547,8 +139596,10 @@ type longReader struct {
 	off      int64
 	waited   time.Duration // in rd: what a slow client takes does not count
 	again    bool
-	interior bool  // unaligned range, publish only complete blocks
-	held     int64 // taken from winCache.collecting
+	interior bool   // unaligned range
+	leading  []byte // suffix of first block
+	trailing bool   // allow prefix of last block
+	held     int64  // taken from winCache.collecting
 	blocks   [][]byte
 	done     bool
 }
@@ -139571,6 +139622,9 @@ func (r *longReader) next() ([]byte, error) {
 	for p, at := data, r.off; r.again && len(p) > 0; {
 		if at < base {
 			n := min(int64(len(p)), base-at)
+			if r.leading != nil {
+				r.leading = append(r.leading, p[:n]...)
+			}
 			p, at = p[n:], at+n
 			continue
 		}
@@ -139609,7 +139663,7 @@ func (r *longReader) close() {
 	if r.held != 0 {
 		r.c.collecting.Add(-r.held)
 		r.held = 0
-		r.blocks = nil
+		r.blocks, r.leading = nil, nil
 		if !r.done && !r.interior {
 			// A failed or abandoned read tells us nothing about cost.
 			// Restore only our own hint, never a different tag.
@@ -139665,6 +139719,12 @@ func (c *winCache) span(k winKey) (data []byte, seen bool) {
 	if seen = door.Load() == h; !seen {
 		door.Store(h)
 	}
+	return c.checkedSpan(k, seen)
+}
+
+// A fragment probe must not mark its own edge as a repeat. Only a
+// previous complete read may supply that hint.
+func (c *winCache) checkedSpan(k winKey, seen bool) ([]byte, bool) {
 	sh := c.shard(k)
 	sh.mu.Lock()
 	defer sh.mu.Unlock()

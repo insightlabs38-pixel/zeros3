@@ -1,0 +1,40 @@
+arm=control set=native
+source=bin/go sha=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 size=17142188 procs=3
+functions=16154
+access=symbols initialUS=32988 ranges=[0+16 0+64 64+336 400+1152 17142012+176 8446752+5559550]
+access=symbols passes=36 requests=216 bytes=200206584 MBs=291.8 p50=17659 p95=27630 worst=60556 cpuUSop=27042 heapBop=11234749 rssKiB=97624 preads=253 spanHits=179 kept=1 evicted=0 endCharge=5036
+access=text initialUS=16365 ranges=[0+16 0+64 64+336 400+1152 17142012+176 4096+7871985]
+access=text passes=36 requests=216 bytes=283454244 MBs=484.5 p50=15514 p95=28861 worst=29192 cpuUSop=26731 heapBop=8125525 rssKiB=110848 preads=324 spanHits=180 kept=0 evicted=0 endCharge=5036
+access=scan initialUS=45114 ranges=[0+1819648 1819648+1819648 3639296+1819648 5458944+1819648 7278592+1819648 9098240+1819648 10917888+1819648 12737536+1819648 14557184+1819648 16376832+765356]
+access=scan passes=36 requests=360 bytes=617118768 MBs=485.0 p50=33644 p95=50997 worst=56338 cpuUSop=41348 heapBop=2367553 rssKiB=119368 preads=255 spanHits=0 kept=0 evicted=0 endCharge=5036
+PASS
+arm=trial set=native
+source=bin/go sha=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 size=17142188 procs=3
+functions=16154
+access=symbols initialUS=23375 ranges=[0+16 0+64 64+336 400+1152 17142012+176 8446752+5559550]
+access=symbols passes=36 requests=216 bytes=200206584 MBs=255.7 p50=19819 p95=39667 worst=48224 cpuUSop=29964 heapBop=11197605 rssKiB=97928 preads=253 spanHits=179 kept=1 evicted=0 endCharge=5036
+access=text initialUS=15621 ranges=[0+16 0+64 64+336 400+1152 17142012+176 4096+7871985]
+access=text passes=36 requests=216 bytes=283454244 MBs=477.8 p50=15243 p95=22659 worst=23285 cpuUSop=27781 heapBop=8126380 rssKiB=102748 preads=324 spanHits=180 kept=0 evicted=0 endCharge=5036
+access=scan initialUS=62220 ranges=[0+1819648 1819648+1819648 3639296+1819648 5458944+1819648 7278592+1819648 9098240+1819648 10917888+1819648 12737536+1819648 14557184+1819648 16376832+765356]
+access=scan passes=36 requests=360 bytes=617118768 MBs=499.1 p50=31494 p95=51806 worst=63389 cpuUSop=40485 heapBop=2367541 rssKiB=115200 preads=255 spanHits=0 kept=0 evicted=0 endCharge=5036
+PASS
+arm=trial set=native
+source=bin/go sha=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 size=17142188 procs=3
+functions=16154
+access=symbols initialUS=25802 ranges=[0+16 0+64 64+336 400+1152 17142012+176 8446752+5559550]
+access=symbols passes=36 requests=216 bytes=200206584 MBs=324.0 p50=17050 p95=22121 worst=24618 cpuUSop=23965 heapBop=11197780 rssKiB=98724 preads=253 spanHits=179 kept=1 evicted=0 endCharge=5036
+access=text initialUS=13811 ranges=[0+16 0+64 64+336 400+1152 17142012+176 4096+7871985]
+access=text passes=36 requests=216 bytes=283454244 MBs=519.2 p50=15352 p95=18626 worst=19510 cpuUSop=26058 heapBop=8088865 rssKiB=99692 preads=324 spanHits=180 kept=0 evicted=0 endCharge=5036
+access=scan initialUS=45927 ranges=[0+1819648 1819648+1819648 3639296+1819648 5458944+1819648 7278592+1819648 9098240+1819648 10917888+1819648 12737536+1819648 14557184+1819648 16376832+765356]
+access=scan passes=36 requests=360 bytes=617118768 MBs=408.1 p50=38722 p95=69359 worst=81611 cpuUSop=48622 heapBop=2367532 rssKiB=119252 preads=255 spanHits=0 kept=0 evicted=0 endCharge=5036
+PASS
+arm=control set=native
+source=bin/go sha=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 size=17142188 procs=3
+functions=16154
+access=symbols initialUS=288885 ranges=[0+16 0+64 64+336 400+1152 17142012+176 8446752+5559550]
+access=symbols passes=36 requests=216 bytes=200206584 MBs=190.1 p50=25659 p95=65034 worst=72925 cpuUSop=39397 heapBop=11237701 rssKiB=97556 preads=253 spanHits=179 kept=1 evicted=0 endCharge=5036
+access=text initialUS=17365 ranges=[0+16 0+64 64+336 400+1152 17142012+176 4096+7871985]
+access=text passes=36 requests=216 bytes=283454244 MBs=342.3 p50=19748 p95=43938 worst=48398 cpuUSop=37933 heapBop=8125522 rssKiB=118164 preads=324 spanHits=180 kept=0 evicted=0 endCharge=5036
+access=scan initialUS=68815 ranges=[0+1819648 1819648+1819648 3639296+1819648 5458944+1819648 7278592+1819648 9098240+1819648 10917888+1819648 12737536+1819648 14557184+1819648 16376832+765356]
+access=scan passes=36 requests=360 bytes=617118768 MBs=258.6 p50=59903 p95=115096 worst=133257 cpuUSop=73204 heapBop=2367592 rssKiB=119272 preads=255 spanHits=0 kept=0 evicted=0 endCharge=5036
+PASS
