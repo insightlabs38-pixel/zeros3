@@ -67440,6 +67440,7 @@ type scanWindow struct {
 	nearOn sync.Once
 	timer  *time.Timer   // closes near when the scan's known rate says so (nil: none)
 	rate   atomic.Uint64 // math.Float64bits of the measured arrival rate
+	got    atomic.Int64  // bytes that arrived, from the window's first (in slices)
 	cancel context.CancelFunc
 }
 
@@ -67510,6 +67511,7 @@ func (f *packFile) startWindow(off, limit int64) *scanWindow {
 		var t1 time.Time
 		var b1 int64
 		ctx = context.WithValue(ctx, remoteProgressKey{}, func(done, total int64) {
+			w.got.Store(done)
 			now := time.Now()
 			if t1.IsZero() {
 				t1, b1 = now, done
@@ -67663,6 +67665,11 @@ wait:
 		}
 	}
 	if w.err != nil {
+		if at := f.pos - w.off; f.have != nil && at < w.got.Load() {
+			n := copy(p, w.data[at:w.got.Load()]) // a recall keeps what arrived before the link broke
+			f.pos += int64(n)
+			return n, nil
+		}
 		err := w.err
 		f.dropWindows()
 		return 0, err

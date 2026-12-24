@@ -1040,6 +1040,15 @@ pass defers. Work left over is reported in the pass's `placement` section and
 continued by the next pass. A malformed policy or missing credentials only
 disable placement or the remote step, and are reported there.
 
+**Interrupted and repeated transfers.** `remote offload` and `remote recall` can be stopped at any time and run again. An
+offload finds the objects that the remote already holds (from the interrupted run, from before a recall, or for a backup),
+reads them back whole and does not send them again (`reused_objects`); a large upload goes on where it broke
+(`resumed_upload_bytes`; in an unmanaged repository only if the process or the link died, since nothing there collects what
+a clean failure would leave). A recall keeps the part that arrived in `tiers/cold/tmp/recall-*.tmp` for the next one;
+maintenance removes it after ten minutes. Recalled packs stay local only until the next offload; what
+`remote collect` deleted meanwhile has to be sent again. An offload holds up to 64 MiB of upload buffers and, for each of four
+objects at once, a stub in `tiers/cold/tmp`.
+
 The remote page cache lives in `remote-cache/` (1 GiB by default;
 `ZEROS3_REMOTE_DISK_CACHE_MIB`, 0 turns it off). It is disposable: deleting the
 directory while the store is stopped loses nothing.

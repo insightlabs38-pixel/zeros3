@@ -247,6 +247,52 @@ func TestDF167FoundObjectsAreProven(t *testing.T) {
 	df167Exact(t, s, bodies)
 }
 
+// A pack with a damaged record stays local, whether its object has to be sent or
+// is there from before, and the others leave.
+func TestDF167DamagedPackStaysLocal(t *testing.T) {
+	for _, there := range []bool{false, true} {
+		dir, _, _, _ := df167Store(t, 8, 1_200_000, true)
+		s := df167Open(t, dir)
+		opt := df167Opt()
+		if there {
+			_, err := s.remoteOffload(opt)
+			mustOK(t, err)
+			mustOK(t, s.reloadPacks())
+			_, err = s.remoteRecall(nil, true)
+			mustOK(t, err)
+			mustOK(t, s.reloadPacks())
+		}
+		all, err := s.remoteOffload(func() RemoteOffloadOptions { o := opt; o.Apply = false; return o }())
+		mustOK(t, err)
+		var bad packInfo
+		for _, p := range s.packSnap().packs {
+			if p.tier == tierCold && p.size > bad.size {
+				one := opt
+				one.Apply, one.IDs = false, []string{p.id}
+				if rep, err := s.remoteOffload(one); err == nil && rep.Packs == 1 {
+					bad = p
+				}
+			}
+		}
+		f, err := os.OpenFile(bad.path, os.O_RDWR, 0)
+		mustOK(t, err)
+		var b [1]byte
+		_, err = f.ReadAt(b[:], bad.size/2)
+		mustOK(t, err)
+		b[0] ^= 1
+		_, err = f.WriteAt(b[:], bad.size/2)
+		mustOK(t, err)
+		f.Close()
+		_, err = s.remoteOffload(opt)
+		if err == nil || !strings.Contains(err.Error(), "does not hash to its id") || remoteBodyAt(bad.path) != nil || isRemoteStub(bad.path) {
+			t.Fatalf("there %v: a damaged pack of %d left: %v", there, all.Packs, err)
+		}
+		if left := df167Staging(t, dir); len(left) != 0 {
+			t.Fatalf("staging left: %v", left)
+		}
+	}
+}
+
 // A cut at any step of an offload with several objects under way loses nothing,
 // and the next run sends only what the remote does not hold.
 func TestDF167CutsKeepFinishedSteps(t *testing.T) {

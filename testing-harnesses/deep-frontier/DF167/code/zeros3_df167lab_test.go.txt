@@ -363,18 +363,12 @@ func TestDF167LabMove(t *testing.T) {
 			labRow(t, n, m, map[string]any{"shape": name, "step": step, "local": l, "remote": r, "mb": float64(b) / 1e6})
 		}
 		offload("offload", false)
+		_, moved, total := labCold(s)
 		recall("recall", false)
 		offload("offload-again", false)
 		recall("recall-again", false)
 		start(prefix + "x")
-		_, _, _ = labCold(s)
-		var total int64
-		for _, p := range s.packSnap().packs {
-			if p.tier == tierCold {
-				total += p.size
-			}
-		}
-		if os.Getenv("DF167_CUT") != "" {
+		if os.Getenv("DF167_CUT") != "" && moved > 0 { // packs with live manifests stay local: a shape may have no other
 			// Bytes both ways are twice the packs' for an offload and once for a recall.
 			n.cut.Store(n.n[0].Load() + n.n[1].Load() + total)
 			offload("offload-cut", true)

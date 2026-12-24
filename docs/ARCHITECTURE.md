@@ -828,6 +828,18 @@ restartable records and the dictionary records. A partial read takes block
 metadata only from that local index and fetches only the covered blocks, so
 remote bytes are never trusted for metadata. Read-ahead and gap merging follow
 the measured bandwidth-delay product and split into parallel GETs on fast links.
+The handoff is staged (DF167). Four objects are under way at once, with one
+shared bound on upload buffers; each is asked for, sent if it is not there, read
+back whole, and gets its sidecar and stub staged. One goroutine then reads the
+owner fence, once for all that are ready, and publishes. Object names are
+content, so the remote is the record of finished steps: an object left by an
+interrupted run, a recall or a backup is read back and used, never believed; a
+broken multipart upload goes on with the parts whose size and MD5 the endpoint
+lists; a broken read-back goes on where it stopped. Recalled members of a bundle
+return to it while every pack of it is back or still there. A recall proves the
+pack by its id as the bytes arrive, instead of decoding each record, takes what
+the page caches hold, and keeps its staged part when the link breaks.
+
 `remote-cache/` keeps fetched pages across restarts (CRC-checked, bounded,
 disposable). An applied `tier rebalance` recodes packs moving whole into cold as
 LZRC and, when the store has a remote, continues with the ordinary offload.
