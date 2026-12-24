@@ -1,0 +1,12 @@
+Warm 4 KiB reads at new places of offloaded stores, pages in memory, ns/op, three runs (BenchmarkDF164LabWarm, DF164_FRESH=1), dev set.
+pin = labbase, final = lab11 (the candidate's read path), always-by-level = lab9 (rejected: adaptive since)
+auth esbuild/03    pin 36840 37020 37905   final 37506 37705 45074   always 43137 43884 45135
+auth mdnbcd/04     pin 22368 22373 22484   final 22718 23105 24179   always 48206 50498 51758
+strong esbuild/05  pin 35845 35889 36158   final 36579 37192 37683   always 54437 56533 56879
+strong mdnbcd/01   pin 41939 42831 43523   final 41408 46579 53216   always 91595 92445 99207
+Recalled to local packs, nothing offloaded, final engine, quiet host, six interleaved runs each, ns/op sorted:
+auth esbuild-elf/03 pin  24306 24673 25945 26462 26635 26688
+auth esbuild-elf/03 final  24556 24684 24746 24824 26306 26346
+strong mdnbcd-json/01 pin  33263 33937 34229 34232 34896 39190
+strong mdnbcd-json/01 final  31446 32805 35040 35132 35205 35650
+Repeated places are served by the window cache: about 1000 ns in both.

@@ -569,6 +569,11 @@ func TestDF23DiskCacheEviction(t *testing.T) {
 	defer s.Close()
 	df22ReadAll(t, s, bodies)
 	df22ReadAll(t, s, bodies)
+	// What the reads cost decides whether a page displaces another (DF165), and on a loaded host none may: these are dear.
+	for i := range int64(2 << 20 / remotePageBytes) {
+		rs.disk.put(remoteObjID{23}, i, make([]byte, remotePageBytes), 1e9)
+	}
+	df22ReadAll(t, s, bodies)
 	st := rs.snapshot()
 	if st.DiskEvictions == 0 || st.DiskBytes > 1<<20+2*(remotePageBytes+8) {
 		t.Fatalf("eviction: %+v", st)
