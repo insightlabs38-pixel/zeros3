@@ -240,6 +240,13 @@ func TestDF161Refusals(t *testing.T) {
 		k.refused(c.want, c.op, c.node, c.args...)
 	}
 	// A file that lost its last name while open: no links, no new name, its bytes stay, and it goes with its handle.
+	for n, owner := range map[uint64]uint32{1: uint32(os.Geteuid()), d: uint32(os.Geteuid()), f: uint32(os.Geteuid()), l: uint32(os.Geteuid()),
+		df161U64(k.must(fuseMkdir, d, uint32(0o755), uint32(0), "x"), 0): 7} { // made by this process, and by a caller of the mount
+		if b := k.must(fuseGetattr, n, make([]byte, 16)); binary.NativeEndian.Uint32(b[16+68:]) != owner {
+			t.Fatalf("inode %d belongs to %d, want %d", n, binary.NativeEndian.Uint32(b[16+68:]), owner)
+		}
+	}
+	k.must(fuseRmdir, d, "x")
 	fh := df161U64(k.must(fuseOpen, f, uint32(os.O_RDWR), uint32(0)), 0)
 	k.must(fuseUnlink, 1, "f")
 	if b := k.must(fuseGetattr, f, make([]byte, 16)); binary.NativeEndian.Uint32(b[16+64:]) != 0 || df161U64(b, 24) != 5 {

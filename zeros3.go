@@ -172,9 +172,9 @@ import (
 //   178769    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
 //   183465    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
 //   185785    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   190566    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   192364    CLI dispatch, HTTP server/startup, and main
-//   213056    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   190567    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   192365    CLI dispatch, HTTP server/startup, and main
+//   213057    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -187669,12 +187669,12 @@ func (s *Store) FileTreeCreate() (*FileTreeRoot, error) {
 
 // fileTreeNew opens a writer on a new tree whose first commit publishes generation 1.
 func (s *Store) fileTreeNew() (*FileTree, error) {
-	now := ftNow()
 	t, err := s.ftWriter(&FileTreeRoot{Tree: newUUIDv7(), nextIno: ftRootIno + 1, Counts: FileTreeCounts{Dirs: 1}}, 0)
 	if err != nil {
 		return nil, err
 	}
-	in := ftInode{typ: ftDir, mode: 0o755, nlink: 1, parent: ftRootIno, sec: now.Unix(), nsec: uint32(now.Nanosecond())}
+	in := ftNew(ftDir, 0o755)
+	in.nlink, in.parent = 1, ftRootIno
 	t.st.view.delta.set(ftKey(ftRootIno, ftKindInode), in.encode())
 	return t, nil
 }
@@ -187825,6 +187825,13 @@ func (t *FileTree) put(ino uint64, in *ftInode) {
 	t.st.view.delta.set(ftKey(ino, ftKindInode), in.encode())
 }
 
+// ftNew is a new inode. It belongs to the user the process runs as, who could not change it in a mount otherwise.
+func ftNew(typ uint8, mode uint32) ftInode {
+	in := ftInode{typ: typ, mode: mode & 0o7777, uid: uint32(os.Geteuid()), gid: uint32(os.Getegid())}
+	in.touch()
+	return in
+}
+
 func (in *ftInode) touch() {
 	now := ftNow()
 	in.sec, in.nsec = now.Unix(), uint32(now.Nanosecond())
@@ -187908,9 +187915,7 @@ func (t *FileTree) Mkdir(path string, mode uint32) error {
 		if err != nil {
 			return err
 		}
-		in := ftInode{typ: ftDir, mode: mode & 0o7777}
-		in.touch()
-		_, err = t.add(dir, name, in)
+		_, err = t.add(dir, name, ftNew(ftDir, mode))
 		return err
 	})
 }
@@ -187932,9 +187937,7 @@ func (t *FileTree) MkdirAll(path string, mode uint32) error {
 				return ftErr("mkdir", path, syscall.ENOTDIR)
 			}
 			if !ok {
-				in := ftInode{typ: ftDir, mode: mode & 0o7777}
-				in.touch()
-				if ino, err = t.add(at, n, in); err != nil {
+				if ino, err = t.add(at, n, ftNew(ftDir, mode)); err != nil {
 					return err
 				}
 			}
@@ -187953,8 +187956,8 @@ func (t *FileTree) Symlink(target, path string) error {
 		if err != nil {
 			return err
 		}
-		in := ftInode{typ: ftLink, mode: 0o777, size: int64(len(target)), target: target}
-		in.touch()
+		in := ftNew(ftLink, 0o777)
+		in.size, in.target = int64(len(target)), target
 		_, err = t.add(dir, name, in)
 		return err
 	})
@@ -188314,9 +188317,7 @@ func (t *FileTree) OpenFile(path string, flag int, mode uint32) (h *FileTreeFile
 			if err != nil {
 				return err
 			}
-			in := ftInode{typ: ftFile, mode: mode & 0o7777}
-			in.touch()
-			if ino, err = t.add(dir, name, in); err != nil {
+			if ino, err = t.add(dir, name, ftNew(ftFile, mode)); err != nil {
 				return err
 			}
 			typ = ftFile

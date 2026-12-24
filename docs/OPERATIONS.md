@@ -1349,7 +1349,8 @@ umount /mnt/t                                            # the command then ends
   `tree retain`.
 - `cp` within one mount shares the chunks and copies no data.
 - Modes and owners are enforced as in any file system, for the owners the tree
-  records. Only the user who mounted may enter; `-allow-other` lets others in.
+  records. A tree made before DF161 with `tree create`, `mkdir` or `write` by a user
+  other than root records owner 0; `tree setattr -uid N TREE PATH` changes that. Only the user who mounted may enter; `-allow-other` lets others in.
   Set-id bits have no effect.
 - Not supported: devices, FIFOs and sockets, extended attributes and ACLs,
   preallocation, `O_TMPFILE`, renames that exchange. Access times are not kept.
