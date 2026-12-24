@@ -47,6 +47,9 @@ type f52piece struct {
 }
 
 func TestF52Lab(t *testing.T) {
+	if v := os.Getenv("F52_PAGESEG"); v != "" { // policy exploration on dev data only
+		fmt.Sscan(v, &cdcPageSegment)
+	}
 	for _, mode := range []string{"nopagecut", ""} {
 		ingestAblate.noPageCut = mode == "nopagecut"
 		label := map[bool]string{true: "cdc", false: "pagecut"}[ingestAblate.noPageCut]
@@ -89,28 +92,11 @@ func TestF52Lab(t *testing.T) {
 				var pages map[string][]int64
 				data, _ := os.ReadFile(pf)
 				json.Unmarshal(data, &pages)
-				hit, bad := 0, 0
-				var offs []int64
-				for _, c := range ch {
-					offs = append(offs, c.off)
-				}
+				hit := 0 // which page starts are cuts follows the rules of section 3a (TestF52PageCutsAgree checks them)
 				for _, p := range pages[f] {
 					if cuts[p] {
 						hit++
-						continue
 					}
-					prev := int64(0) // the last cut before p must be within cdcFormatMinSegment
-					for _, o := range offs {
-						if o < p {
-							prev = o
-						}
-					}
-					if !ingestAblate.noPageCut && p-prev >= cdcFormatMinSegment {
-						bad++
-					}
-				}
-				if bad > 0 {
-					t.Errorf("%s: %d page starts at least %d bytes after the last cut are not cuts", f, bad, cdcFormatMinSegment)
 				}
 				fmt.Printf("F52LAB mode=%s file=%s page_starts=%d cut=%d\n", label, f, len(pages[f]), hit)
 			}

@@ -11,14 +11,18 @@ you have permission to run 2 in parallel"), so F52 does not wait for F51_COMPLET
 Closed predecessor evidence: F50_COMPLETE fc6aa78da on audit/f50-distributed-authority, lease released 2026-12-23T06:46:50Z,
 author/committer insightlabs38-pixel, no trailers; verified 2026-12-24T10:02:21Z. F51 claimed at 3771f79e7 (active, parallel).
 
-## Checkpoint (2026-12-24 ~11:35Z)
-- Candidate: local branch f52-cand 7353e4567 on d1a28c22c (worktree /home/user/work/cand) = patches/0001. Cuts: dictionary
-  pages, inline ColumnMetaData (and the page after it), the end of the page chain, data pages 64 KiB past the last cut; budget
-  8 + offset/16 KiB; multipart completion adopts part chunks only once the walk has ended.
-- Tests TestF52PageCuts{Agree,Projection,Off,Bounded} pass; FuzzF52PageCuts 60 s; 169 neighbouring tests pass (normal mode).
-- Dev results: E1 projections new bytes pin 35.37 MB, cand 0.77 MB (63/63 equal); E2 rewrites (raw/e2); E3 reads within A/A
-  (raw/e3); multipart completion +30-40% server CPU and dead part chunks until repack (raw/e2/devmp-*); compat both ways (raw/compat).
+## What exists
+- patches/0001: `git am` on d1a28c22c gives engine blob 786fb6b4 (checked in a fresh worktree: applies, builds, author and
+  committer insightlabs38-pixel, no trailers). Local branch f52-cand 7353e4567 (disposable worktree, not pushed).
+  Binaries in raw/binaries.sha256; every candidate measurement used the binary built from that tree.
+- FROZEN.md (bc0f6bb79, before held-out), README.md (verdict, results, path), IDEAS.md.
+- code/: pqproject.py (exact column projection via compose), e1-e5 drivers and summaries, gen_rewrites.py, gen_h5.py,
+  pq_pages.py (independent page-chain oracle), zs.py, proxy/ (counting proxy), lab/ (engine-chunker lab, .txt).
+- raw/: inputs.txt (all input and generated file digests and sources), e1 (projections, lab, threshold sweep), e2
+  (rewrite series, multipart), e3 (read rounds, proxy traces, chunk-end dumps), e5 (HDF5 control), compat, tests.
+- Inputs are not in the repo: TLC Parquet from huggingface.co/datasets vmozzon/yellow_tripdata (dev) and
+  koorukuroo/yellow_tripdata (held-out), ERA5 msl from nmasi/era5; generated files are reproducible with the scripts.
 
 ## Remaining obligations
-1. Held-out families per FROZEN.md (ho-tlc, ho-writers incl. DuckDB and pyarrow page index, ho-array control), same E1/E2/E3.
-2. README, IDEAS, lab rerun with the final policy; release lease; F52_COMPLETE.
+None for F52. Follow-up is the staged path in README (DF scope for 0001: gates, multipart walk carried across parts);
+IDEAS.md is not held work.

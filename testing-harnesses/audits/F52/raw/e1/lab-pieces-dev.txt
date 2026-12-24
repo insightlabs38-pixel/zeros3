@@ -1,6 +1,9 @@
 F52LAB mode=cdc file=/home/user/work/data/dev-tlc/yellow_tripdata_2024-04.parquet chunks=873 small=0 bytes=59133625
+F52LAB mode=cdc file=/home/user/work/data/dev-tlc/yellow_tripdata_2024-04.parquet page_starts=293 cut=0
 F52LAB mode=cdc file=/home/user/work/data/dev-tlc/yellow_tripdata_2024-05.parquet chunks=944 small=0 bytes=62553128
+F52LAB mode=cdc file=/home/user/work/data/dev-tlc/yellow_tripdata_2024-05.parquet page_starts=295 cut=0
 F52LAB mode=cdc file=/home/user/work/data/dev-tlc/yellow_tripdata_2024-06.parquet chunks=877 small=0 bytes=59859922
+F52LAB mode=cdc file=/home/user/work/data/dev-tlc/yellow_tripdata_2024-06.parquet page_starts=293 cut=0
 F52LAB mode=cdc piece=04-c0-rg0 bytes=124572 chunks=2 reused=0 new=124572
 F52LAB mode=cdc piece=04-c0-rg1 bytes=120607 chunks=2 reused=0 new=120607
 F52LAB mode=cdc piece=04-c0-rg2 bytes=131226 chunks=2 reused=0 new=131226
@@ -134,34 +137,37 @@ F52LAB mode=cdc piece=06-col15 bytes=117650 chunks=2 reused=0 new=117650
 F52LAB mode=cdc piece=06-col16 bytes=5968066 chunks=84 reused=5485956 new=482110
 F52LAB mode=cdc piece=06-col17 bytes=312809 chunks=6 reused=154326 new=158483
 F52LAB mode=cdc piece=06-col18 bytes=271273 chunks=2 reused=0 new=271273
-F52LAB mode=pagecut file=/home/user/work/data/dev-tlc/yellow_tripdata_2024-04.parquet chunks=1058 small=134 bytes=59133625
-F52LAB mode=pagecut file=/home/user/work/data/dev-tlc/yellow_tripdata_2024-05.parquet chunks=1135 small=133 bytes=62553128
-F52LAB mode=pagecut file=/home/user/work/data/dev-tlc/yellow_tripdata_2024-06.parquet chunks=1056 small=123 bytes=59859922
+F52LAB mode=pagecut file=/home/user/work/data/dev-tlc/yellow_tripdata_2024-04.parquet chunks=1006 small=96 bytes=59133625
+F52LAB mode=pagecut file=/home/user/work/data/dev-tlc/yellow_tripdata_2024-04.parquet page_starts=293 cut=162
+F52LAB mode=pagecut file=/home/user/work/data/dev-tlc/yellow_tripdata_2024-05.parquet chunks=1084 small=105 bytes=62553128
+F52LAB mode=pagecut file=/home/user/work/data/dev-tlc/yellow_tripdata_2024-05.parquet page_starts=295 cut=172
+F52LAB mode=pagecut file=/home/user/work/data/dev-tlc/yellow_tripdata_2024-06.parquet chunks=1005 small=95 bytes=59859922
+F52LAB mode=pagecut file=/home/user/work/data/dev-tlc/yellow_tripdata_2024-06.parquet page_starts=293 cut=156
 F52LAB mode=pagecut piece=04-c0-rg0 bytes=124572 chunks=2 reused=124572 new=0
 F52LAB mode=pagecut piece=04-c0-rg1 bytes=120607 chunks=2 reused=120607 new=0
 F52LAB mode=pagecut piece=04-c0-rg2 bytes=131226 chunks=2 reused=131226 new=0
 F52LAB mode=pagecut piece=04-c0-rg3 bytes=45496 chunks=2 reused=45496 new=0
 F52LAB mode=pagecut piece=04-col0 bytes=421905 chunks=9 reused=421905 new=0
-F52LAB mode=pagecut piece=04-c1-rg0 bytes=4367654 chunks=63 reused=3436230 new=931424
-F52LAB mode=pagecut piece=04-c1-rg1 bytes=4330105 chunks=61 reused=3319121 new=1010984
-F52LAB mode=pagecut piece=04-c1-rg2 bytes=4427358 chunks=69 reused=3479617 new=947741
-F52LAB mode=pagecut piece=04-c1-rg3 bytes=2103831 chunks=27 reused=1579367 new=524464
-F52LAB mode=pagecut piece=04-col1 bytes=15228952 chunks=234 reused=15228952 new=0
-F52LAB mode=pagecut piece=04-c2-rg0 bytes=4451943 chunks=61 reused=3512695 new=939248
-F52LAB mode=pagecut piece=04-c2-rg1 bytes=4409840 chunks=62 reused=3550467 new=859373
-F52LAB mode=pagecut piece=04-c2-rg2 bytes=4517666 chunks=69 reused=3739583 new=778083
-F52LAB mode=pagecut piece=04-c2-rg3 bytes=2110294 chunks=35 reused=1670624 new=439670
-F52LAB mode=pagecut piece=04-col2 bytes=15489747 chunks=245 reused=15489747 new=0
+F52LAB mode=pagecut piece=04-c1-rg0 bytes=4367654 chunks=63 reused=3891675 new=475979
+F52LAB mode=pagecut piece=04-c1-rg1 bytes=4330105 chunks=61 reused=3747767 new=582338
+F52LAB mode=pagecut piece=04-c1-rg2 bytes=4427358 chunks=69 reused=3960655 new=466703
+F52LAB mode=pagecut piece=04-c1-rg3 bytes=2103831 chunks=27 reused=1811765 new=292066
+F52LAB mode=pagecut piece=04-col1 bytes=15228952 chunks=223 reused=15228952 new=0
+F52LAB mode=pagecut piece=04-c2-rg0 bytes=4451943 chunks=61 reused=4356103 new=95840
+F52LAB mode=pagecut piece=04-c2-rg1 bytes=4409840 chunks=62 reused=4086910 new=322930
+F52LAB mode=pagecut piece=04-c2-rg2 bytes=4517666 chunks=69 reused=4273932 new=243734
+F52LAB mode=pagecut piece=04-c2-rg3 bytes=2110294 chunks=35 reused=2110294 new=0
+F52LAB mode=pagecut piece=04-col2 bytes=15489747 chunks=230 reused=15489747 new=0
 F52LAB mode=pagecut piece=04-c3-rg0 bytes=198169 chunks=2 reused=198169 new=0
 F52LAB mode=pagecut piece=04-c3-rg1 bytes=193854 chunks=4 reused=193854 new=0
 F52LAB mode=pagecut piece=04-c3-rg2 bytes=188725 chunks=2 reused=188725 new=0
 F52LAB mode=pagecut piece=04-c3-rg3 bytes=62 chunks=1 reused=0 new=62
 F52LAB mode=pagecut piece=04-col3 bytes=580814 chunks=10 reused=580752 new=62
-F52LAB mode=pagecut piece=04-c4-rg0 bytes=1480228 chunks=21 reused=1276784 new=203444
-F52LAB mode=pagecut piece=04-c4-rg1 bytes=1441425 chunks=19 reused=1300777 new=140648
-F52LAB mode=pagecut piece=04-c4-rg2 bytes=1431232 chunks=24 reused=1184658 new=246574
-F52LAB mode=pagecut piece=04-c4-rg3 bytes=516509 chunks=8 reused=470642 new=45867
-F52LAB mode=pagecut piece=04-col4 bytes=4869398 chunks=77 reused=4869398 new=0
+F52LAB mode=pagecut piece=04-c4-rg0 bytes=1480228 chunks=21 reused=1317885 new=162343
+F52LAB mode=pagecut piece=04-c4-rg1 bytes=1441425 chunks=19 reused=1441425 new=0
+F52LAB mode=pagecut piece=04-c4-rg2 bytes=1431232 chunks=24 reused=1431232 new=0
+F52LAB mode=pagecut piece=04-c4-rg3 bytes=516509 chunks=8 reused=516509 new=0
+F52LAB mode=pagecut piece=04-col4 bytes=4869398 chunks=73 reused=4869398 new=0
 F52LAB mode=pagecut piece=04-c5-rg0 bytes=90090 chunks=3 reused=90090 new=0
 F52LAB mode=pagecut piece=04-c5-rg1 bytes=86914 chunks=2 reused=86914 new=0
 F52LAB mode=pagecut piece=04-c5-rg2 bytes=88223 chunks=3 reused=88223 new=0
@@ -172,26 +178,26 @@ F52LAB mode=pagecut piece=04-c6-rg1 bytes=6784 chunks=1 reused=6784 new=0
 F52LAB mode=pagecut piece=04-c6-rg2 bytes=6170 chunks=1 reused=6170 new=0
 F52LAB mode=pagecut piece=04-c6-rg3 bytes=62 chunks=1 reused=0 new=62
 F52LAB mode=pagecut piece=04-col6 bytes=20724 chunks=5 reused=20662 new=62
-F52LAB mode=pagecut piece=04-c7-rg0 bytes=743519 chunks=9 reused=668857 new=74662
-F52LAB mode=pagecut piece=04-c7-rg1 bytes=745316 chunks=13 reused=680122 new=65194
-F52LAB mode=pagecut piece=04-c7-rg2 bytes=749764 chunks=13 reused=698746 new=51018
+F52LAB mode=pagecut piece=04-c7-rg0 bytes=743519 chunks=9 reused=743519 new=0
+F52LAB mode=pagecut piece=04-c7-rg1 bytes=745316 chunks=13 reused=745316 new=0
+F52LAB mode=pagecut piece=04-c7-rg2 bytes=749764 chunks=13 reused=749764 new=0
 F52LAB mode=pagecut piece=04-c7-rg3 bytes=287831 chunks=6 reused=287831 new=0
-F52LAB mode=pagecut piece=04-col7 bytes=2526434 chunks=45 reused=2526434 new=0
-F52LAB mode=pagecut piece=04-c8-rg0 bytes=1050079 chunks=16 reused=928912 new=121167
-F52LAB mode=pagecut piece=04-c8-rg1 bytes=1044157 chunks=18 reused=865439 new=178718
-F52LAB mode=pagecut piece=04-c8-rg2 bytes=1028028 chunks=19 reused=893463 new=134565
+F52LAB mode=pagecut piece=04-col7 bytes=2526434 chunks=42 reused=2526434 new=0
+F52LAB mode=pagecut piece=04-c8-rg0 bytes=1050079 chunks=16 reused=1050079 new=0
+F52LAB mode=pagecut piece=04-c8-rg1 bytes=1044157 chunks=18 reused=1044157 new=0
+F52LAB mode=pagecut piece=04-c8-rg2 bytes=1028028 chunks=19 reused=1028028 new=0
 F52LAB mode=pagecut piece=04-c8-rg3 bytes=289264 chunks=4 reused=289264 new=0
-F52LAB mode=pagecut piece=04-col8 bytes=3411532 chunks=59 reused=3411532 new=0
+F52LAB mode=pagecut piece=04-col8 bytes=3411532 chunks=58 reused=3411532 new=0
 F52LAB mode=pagecut piece=04-c9-rg0 bytes=158637 chunks=4 reused=158637 new=0
 F52LAB mode=pagecut piece=04-c9-rg1 bytes=175282 chunks=2 reused=175282 new=0
 F52LAB mode=pagecut piece=04-c9-rg2 bytes=155878 chunks=4 reused=155606 new=272
 F52LAB mode=pagecut piece=04-c9-rg3 bytes=74 chunks=1 reused=0 new=74
 F52LAB mode=pagecut piece=04-col9 bytes=489875 chunks=11 reused=489529 new=346
-F52LAB mode=pagecut piece=04-c10-rg0 bytes=1119055 chunks=16 reused=1011786 new=107269
-F52LAB mode=pagecut piece=04-c10-rg1 bytes=1076169 chunks=18 reused=906681 new=169488
-F52LAB mode=pagecut piece=04-c10-rg2 bytes=1144540 chunks=18 reused=1021140 new=123400
-F52LAB mode=pagecut piece=04-c10-rg3 bytes=656736 chunks=12 reused=563345 new=93391
-F52LAB mode=pagecut piece=04-col10 bytes=3996504 chunks=69 reused=3996504 new=0
+F52LAB mode=pagecut piece=04-c10-rg0 bytes=1119055 chunks=16 reused=1119055 new=0
+F52LAB mode=pagecut piece=04-c10-rg1 bytes=1076169 chunks=18 reused=1076169 new=0
+F52LAB mode=pagecut piece=04-c10-rg2 bytes=1144540 chunks=18 reused=1144540 new=0
+F52LAB mode=pagecut piece=04-c10-rg3 bytes=656736 chunks=12 reused=656736 new=0
+F52LAB mode=pagecut piece=04-col10 bytes=3996504 chunks=65 reused=3996504 new=0
 F52LAB mode=pagecut piece=04-c11-rg0 bytes=314605 chunks=4 reused=314605 new=0
 F52LAB mode=pagecut piece=04-c11-rg1 bytes=294935 chunks=7 reused=294935 new=0
 F52LAB mode=pagecut piece=04-c11-rg2 bytes=294212 chunks=6 reused=294212 new=0
@@ -202,26 +208,26 @@ F52LAB mode=pagecut piece=04-c12-rg1 bytes=41250 chunks=1 reused=41250 new=0
 F52LAB mode=pagecut piece=04-c12-rg2 bytes=42248 chunks=2 reused=42248 new=0
 F52LAB mode=pagecut piece=04-c12-rg3 bytes=2158 chunks=1 reused=2158 new=0
 F52LAB mode=pagecut piece=04-col12 bytes=126680 chunks=6 reused=126680 new=0
-F52LAB mode=pagecut piece=04-c13-rg0 bytes=1257098 chunks=22 reused=1091531 new=165567
-F52LAB mode=pagecut piece=04-c13-rg1 bytes=1183924 chunks=18 reused=1025075 new=158849
-F52LAB mode=pagecut piece=04-c13-rg2 bytes=1198565 chunks=20 reused=1003798 new=194767
-F52LAB mode=pagecut piece=04-c13-rg3 bytes=139771 chunks=4 reused=95197 new=44574
-F52LAB mode=pagecut piece=04-col13 bytes=3779362 chunks=70 reused=3779362 new=0
-F52LAB mode=pagecut piece=04-c14-rg0 bytes=154475 chunks=4 reused=29578 new=124897
-F52LAB mode=pagecut piece=04-c14-rg1 bytes=151738 chunks=4 reused=62188 new=89550
-F52LAB mode=pagecut piece=04-c14-rg2 bytes=153857 chunks=4 reused=23356 new=130501
+F52LAB mode=pagecut piece=04-c13-rg0 bytes=1257098 chunks=22 reused=1257098 new=0
+F52LAB mode=pagecut piece=04-c13-rg1 bytes=1183924 chunks=18 reused=1183924 new=0
+F52LAB mode=pagecut piece=04-c13-rg2 bytes=1198565 chunks=20 reused=1198565 new=0
+F52LAB mode=pagecut piece=04-c13-rg3 bytes=139771 chunks=4 reused=139771 new=0
+F52LAB mode=pagecut piece=04-col13 bytes=3779362 chunks=65 reused=3779362 new=0
+F52LAB mode=pagecut piece=04-c14-rg0 bytes=154475 chunks=4 reused=154475 new=0
+F52LAB mode=pagecut piece=04-c14-rg1 bytes=151738 chunks=4 reused=151738 new=0
+F52LAB mode=pagecut piece=04-c14-rg2 bytes=153857 chunks=4 reused=153857 new=0
 F52LAB mode=pagecut piece=04-c14-rg3 bytes=18550 chunks=1 reused=18550 new=0
-F52LAB mode=pagecut piece=04-col14 bytes=478624 chunks=19 reused=478624 new=0
+F52LAB mode=pagecut piece=04-col14 bytes=478624 chunks=14 reused=478624 new=0
 F52LAB mode=pagecut piece=04-c15-rg0 bytes=25365 chunks=1 reused=25365 new=0
 F52LAB mode=pagecut piece=04-c15-rg1 bytes=25535 chunks=1 reused=25535 new=0
 F52LAB mode=pagecut piece=04-c15-rg2 bytes=26265 chunks=1 reused=26265 new=0
 F52LAB mode=pagecut piece=04-c15-rg3 bytes=1188 chunks=1 reused=1188 new=0
 F52LAB mode=pagecut piece=04-col15 bytes=78357 chunks=5 reused=78357 new=0
-F52LAB mode=pagecut piece=04-c16-rg0 bytes=1756147 chunks=25 reused=1530080 new=226067
-F52LAB mode=pagecut piece=04-c16-rg1 bytes=1704405 chunks=30 reused=1574496 new=129909
-F52LAB mode=pagecut piece=04-c16-rg2 bytes=1761773 chunks=29 reused=1552140 new=209633
-F52LAB mode=pagecut piece=04-c16-rg3 bytes=660610 chunks=8 reused=510758 new=149852
-F52LAB mode=pagecut piece=04-col16 bytes=5882939 chunks=98 reused=5882939 new=0
+F52LAB mode=pagecut piece=04-c16-rg0 bytes=1756147 chunks=25 reused=1604463 new=151684
+F52LAB mode=pagecut piece=04-c16-rg1 bytes=1704405 chunks=30 reused=1704405 new=0
+F52LAB mode=pagecut piece=04-c16-rg2 bytes=1761773 chunks=29 reused=1591840 new=169933
+F52LAB mode=pagecut piece=04-c16-rg3 bytes=660610 chunks=8 reused=660610 new=0
+F52LAB mode=pagecut piece=04-col16 bytes=5882939 chunks=94 reused=5882939 new=0
 F52LAB mode=pagecut piece=04-c17-rg0 bytes=104772 chunks=2 reused=104772 new=0
 F52LAB mode=pagecut piece=04-c17-rg1 bytes=91494 chunks=2 reused=91494 new=0
 F52LAB mode=pagecut piece=04-c17-rg2 bytes=93838 chunks=2 reused=93838 new=0
@@ -233,41 +239,41 @@ F52LAB mode=pagecut piece=04-c18-rg2 bytes=87960 chunks=2 reused=87960 new=0
 F52LAB mode=pagecut piece=04-c18-rg3 bytes=62 chunks=1 reused=0 new=62
 F52LAB mode=pagecut piece=04-col18 bytes=260995 chunks=7 reused=260933 new=62
 F52LAB mode=pagecut piece=05-col0 bytes=440456 chunks=10 reused=440456 new=0
-F52LAB mode=pagecut piece=05-col1 bytes=15957897 chunks=271 reused=15957897 new=0
-F52LAB mode=pagecut piece=05-col2 bytes=16298196 chunks=269 reused=16298196 new=0
+F52LAB mode=pagecut piece=05-col1 bytes=15957897 chunks=259 reused=15957897 new=0
+F52LAB mode=pagecut piece=05-col2 bytes=16298196 chunks=256 reused=16298196 new=0
 F52LAB mode=pagecut piece=05-col3 bytes=608298 chunks=15 reused=608298 new=0
-F52LAB mode=pagecut piece=05-col4 bytes=5171403 chunks=80 reused=5171403 new=0
+F52LAB mode=pagecut piece=05-col4 bytes=5171403 chunks=78 reused=5171403 new=0
 F52LAB mode=pagecut piece=05-col5 bytes=292357 chunks=8 reused=292357 new=0
 F52LAB mode=pagecut piece=05-col6 bytes=30378 chunks=5 reused=30378 new=0
-F52LAB mode=pagecut piece=05-col7 bytes=2680030 chunks=40 reused=2680030 new=0
-F52LAB mode=pagecut piece=05-col8 bytes=3682116 chunks=61 reused=3682116 new=0
+F52LAB mode=pagecut piece=05-col7 bytes=2680030 chunks=38 reused=2680030 new=0
+F52LAB mode=pagecut piece=05-col8 bytes=3682116 chunks=60 reused=3682116 new=0
 F52LAB mode=pagecut piece=05-col9 bytes=428638 chunks=11 reused=428638 new=0
-F52LAB mode=pagecut piece=05-col10 bytes=4236029 chunks=71 reused=4236029 new=0
+F52LAB mode=pagecut piece=05-col10 bytes=4236029 chunks=65 reused=4236029 new=0
 F52LAB mode=pagecut piece=05-col11 bytes=999971 chunks=24 reused=999971 new=0
 F52LAB mode=pagecut piece=05-col12 bytes=152571 chunks=5 reused=152571 new=0
-F52LAB mode=pagecut piece=05-col13 bytes=4121454 chunks=67 reused=4121454 new=0
-F52LAB mode=pagecut piece=05-col14 bytes=527184 chunks=18 reused=527184 new=0
+F52LAB mode=pagecut piece=05-col13 bytes=4121454 chunks=62 reused=4121454 new=0
+F52LAB mode=pagecut piece=05-col14 bytes=527184 chunks=13 reused=527184 new=0
 F52LAB mode=pagecut piece=05-col15 bytes=123179 chunks=6 reused=123179 new=0
-F52LAB mode=pagecut piece=05-col16 bytes=6199101 chunks=100 reused=6199101 new=0
+F52LAB mode=pagecut piece=05-col16 bytes=6199101 chunks=95 reused=6199101 new=0
 F52LAB mode=pagecut piece=05-col17 bytes=304965 chunks=8 reused=304965 new=0
 F52LAB mode=pagecut piece=05-col18 bytes=285638 chunks=8 reused=285638 new=0
 F52LAB mode=pagecut piece=06-col0 bytes=418458 chunks=10 reused=418458 new=0
-F52LAB mode=pagecut piece=06-col1 bytes=15365535 chunks=261 reused=15365535 new=0
-F52LAB mode=pagecut piece=06-col2 bytes=15685397 chunks=258 reused=15685397 new=0
+F52LAB mode=pagecut piece=06-col1 bytes=15365535 chunks=245 reused=15365535 new=0
+F52LAB mode=pagecut piece=06-col2 bytes=15685397 chunks=246 reused=15685397 new=0
 F52LAB mode=pagecut piece=06-col3 bytes=585122 chunks=12 reused=497143 new=87979
-F52LAB mode=pagecut piece=06-col4 bytes=4876821 chunks=71 reused=4876821 new=0
+F52LAB mode=pagecut piece=06-col4 bytes=4876821 chunks=68 reused=4876821 new=0
 F52LAB mode=pagecut piece=06-col5 bytes=271987 chunks=6 reused=271925 new=62
 F52LAB mode=pagecut piece=06-col6 bytes=19432 chunks=5 reused=19370 new=62
-F52LAB mode=pagecut piece=06-col7 bytes=2554539 chunks=38 reused=2529754 new=24785
+F52LAB mode=pagecut piece=06-col7 bytes=2554539 chunks=36 reused=2529754 new=24785
 F52LAB mode=pagecut piece=06-col8 bytes=3459713 chunks=55 reused=3459713 new=0
 F52LAB mode=pagecut piece=06-col9 bytes=426323 chunks=12 reused=426249 new=74
-F52LAB mode=pagecut piece=06-col10 bytes=4031549 chunks=65 reused=4031549 new=0
+F52LAB mode=pagecut piece=06-col10 bytes=4031549 chunks=62 reused=4031549 new=0
 F52LAB mode=pagecut piece=06-col11 bytes=936366 chunks=17 reused=936366 new=0
 F52LAB mode=pagecut piece=06-col12 bytes=145233 chunks=6 reused=145233 new=0
-F52LAB mode=pagecut piece=06-col13 bytes=3909294 chunks=64 reused=3909294 new=0
-F52LAB mode=pagecut piece=06-col14 bytes=491142 chunks=14 reused=491142 new=0
+F52LAB mode=pagecut piece=06-col13 bytes=3909294 chunks=57 reused=3909294 new=0
+F52LAB mode=pagecut piece=06-col14 bytes=491142 chunks=10 reused=491142 new=0
 F52LAB mode=pagecut piece=06-col15 bytes=117650 chunks=5 reused=116981 new=669
-F52LAB mode=pagecut piece=06-col16 bytes=5968066 chunks=91 reused=5968066 new=0
+F52LAB mode=pagecut piece=06-col16 bytes=5968066 chunks=87 reused=5968066 new=0
 F52LAB mode=pagecut piece=06-col17 bytes=312809 chunks=9 reused=312747 new=62
 F52LAB mode=pagecut piece=06-col18 bytes=271273 chunks=6 reused=271211 new=62
-ok  	zeros3	7.886s
+ok  	zeros3	8.013s
