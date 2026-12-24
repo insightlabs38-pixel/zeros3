@@ -750,16 +750,16 @@ func TestDF163CompressedStream(t *testing.T) {
 	}
 	mustOK(t, a.CreateBucket("b"))
 	mustOK(t, b.CreateBucket("b"))
-	_, err = a.PutObject("b", "p/text", bytes.ReplaceAll(data[:12<<20], []byte("block"), []byte("other")), "", nil)
+	_, err = a.PutObject("b", "text", bytes.ReplaceAll(data[:12<<20], []byte("block"), []byte("other")), "", nil)
 	mustOK(t, err)
-	out, err := replicateNamespace(namespaceReplicateConfig{Source: ca, Dest: cb, SourcePrefix: "p/", DestPrefix: "p/", Out: io.Discard, Workers: 4, NativeBatch: true, NativeWireMbit: 10})
+	out, err := replicateNamespace(namespaceReplicateConfig{Source: ca, Dest: cb, Out: io.Discard, Workers: 4, NativeBatch: true, NativeWireMbit: 10})
 	mustOK(t, err)
-	if !out.OK() {
+	if !out.OK() || out.Replicated != 1 || out.NativeWireBytes == 0 {
 		t.Fatalf("%+v", out)
 	}
-	got, err := df142Read(b, "b", "p/text")
+	got, err := df142Read(b, "b", "text")
 	mustOK(t, err)
-	if want, err := df142Read(a, "b", "p/text"); err != nil || !bytes.Equal(got, want) {
+	if want, err := df142Read(a, "b", "text"); err != nil || !bytes.Equal(got, want) {
 		t.Fatal("the object differs")
 	}
 }
