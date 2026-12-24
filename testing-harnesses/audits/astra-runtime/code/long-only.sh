@@ -4,6 +4,13 @@
 set -euo pipefail
 pin=f668c49236441474132e17cf0bc7d65d3a42db9d
 case ${1:-cache} in
+ budget)
+   patches=(0001-ordered-workers 0002-local-prefix 0008-serial-window 0014-byte-window)
+   testfile=zeros3_astra_budget_test.go
+   rev=094e20cfa9b617fdb9e4d0398c4d4b8a24853f46
+   map=-132,35
+   region='/^type pipeTask struct {/,/^func (p \*pipeReader) close()/p; /^type manifestReader struct {/,/^func (m \*manifestReader) fetchRun(/p; /^func (m \*manifestReader) fetchRun(/,/^}/p'
+   ;;
  interior)
    patches=(0003-long-trial 0012-interior)
    testfile=zeros3_astra_interior_test.go
@@ -70,12 +77,17 @@ for patch in "${patches[@]}"; do
   gzip -dc "$base/testing-harnesses/audits/astra-runtime/patches/$patch.patch.gz" > full.patch
   grep -Fx 'From: insightlabs38-pixel <insightlabs38@gmail.com>' full.patch >&2
   omit=$map
+  case "$patch" in
+    0001-*|0002-*) omit=-131,35 ;;
+    0008-*) omit=-103,63 ;;
+  esac
   if [[ "$patch" == 0003-long-trial ]]; then omit=-152,14; fi
   if [[ "$patch" == 0010-scratch-lifetime ]]; then omit=-95,70; fi
   awk -v map="$omit" '/^@@ / {omit=($2==map)} !omit {print}' full.patch > body.patch
   git apply --cached body.patch
 done
 tests=("$testfile")
+if [[ ${1:-cache} == budget ]]; then tests+=(zeros3_astra_test.go zeros3_astra_serial_test.go); fi
 if [[ ${1:-cache} == interior ]]; then tests+=(zeros3_astra_long_test.go); fi
 git checkout-index -- zeros3.go "${tests[@]}"
 python3 "$base/testing-harnesses/z4/c1/srcmap.py" zeros3.go

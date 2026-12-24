@@ -30,6 +30,7 @@ Separate timings lost 7% throughput there. Peak varied and includes setup and bo
 Four clients on 8 MiB bulk reached first byte in 12.8 vs 23.9 ms. Default three-client executable
 ranges regressed at 2 MiB throughput and 8 MiB p99. Both held-out 3077 KiB cells favored H
 on p99. I (alternative after H) throttled speculation on CPU pressure. Mixed GETs lost throughput.
+0014 checks the whole run before sending it to workers. See n-compare. Both 2 MiB compiler cells lost throughput.
 ## Delta tables
 0009 sizes frame tables after validating large inputs. H vs J retired 3111 KiB, 19.77 to 16.45 MB
 allocated per GET. Held-out cover lost throughput on all three cells. See frames.sh H J and table.py.
@@ -44,7 +45,6 @@ Signed GETs check every byte. Medians include clients. Key / KiB (0 whole) / cli
 Pack counters require tracing. Trace-off zeros are unmeasured. Scrub includes the last pass.
 Closed loop on a shared host. Store reopened, OS cache warm. No physical media or WAN inference.
 Run `bash "$D/code/check-series.sh"` here for private index parity. Apply patches 0001–0014 (include 0010a) to the pin in order via `gzip -dc "$p" | git apply --index`. 0004 and 0013 add eight measured test costs.
-Independent diffs via `bash "$D/code/long-only.sh" UNIT` for cache, loans, serial, frames, lifetime, inflate or interior.
+Independent diffs via `bash "$D/code/long-only.sh" UNIT` for cache, loans, serial, frames, lifetime, inflate, interior or budget.
 Redirect stdout to a diff. The script repoints the source map and checks application to the pin.
-Tests ran on the combined candidate. On newer trees merge cost metadata separately, regenerate
-the map and review DF145 paged lists, DF147 cache invalidation and DF151 export readers.
+Tests ran on the combined candidate. On newer trees merge cost metadata separately, regenerate the map and review DF145 paged lists, DF147 cache invalidation and DF151 export readers.

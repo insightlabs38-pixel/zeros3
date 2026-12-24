@@ -14,6 +14,12 @@ case "$2" in
  retain) sel='^(TestAstraScratchLifetime|TestAstraLongScratch|TestDF127ServedLongReads|TestDF125OverlappedReads|TestDF127SparseUnits)$'; n=5;;
  retain-race) sel='^(TestAstraScratchLifetime|TestAstraLongScratch|TestDF127ServedLongReads)$'; n=3;;
  retain-retired) sel='^TestAstraSerialWindow$'; n=1; export ZEROS3_G1_RETIRE_ALL=1;;
+ edge) sel='^(TestAstraRepeatedEdges|TestAstraInteriorSpans|TestDF134Spans|TestDF134Long|TestDF134SpanAdmission|TestDF134PurgePoints)$'; n=6;;
+ edge-race) sel='^(TestAstraRepeatedEdges|TestAstraInteriorSpans|TestDF134Spans)$'; n=3;;
+ edge-retired) sel='^(TestAstraRepeatedEdges|TestAstraInteriorSpans)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ helpers) sel='^(TestAstraPipeHelpers|TestAstraPipeBudget|TestAstraPipeWindow|TestDF29ParallelBlockDecode|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestDF23RemoteSpanBlocked)$'; n=7;;
+ helpers-race) sel='^(TestAstraPipeHelpers|TestDF29ParallelBlockDecode|TestP2_PipelinedStreamsFailSafeAndLeakNothing)$'; n=3;;
+ helpers-retired) sel='^TestAstraPipeHelpers$'; n=1; export ZEROS3_G1_RETIRE_ALL=1;;
  budget) sel='^(TestAstraPipeBudget|TestAstraPipeWindow|TestP2_PipeReaderCloseSemantics|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeliningIsAdaptiveToActiveStreams|TestP2_RangeReadsMatchReferenceOnEveryLayout|TestDF23RemoteSpanBlocked)$'; n=7;;
  budget-race) sel='^(TestAstraPipeBudget|TestP2_PipelinedStreamsFailSafeAndLeakNothing)$'; n=2;;
  budget-retired) sel='^TestAstraPipeBudget$'; n=1; export ZEROS3_G1_RETIRE_ALL=1;;
