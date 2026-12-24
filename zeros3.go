@@ -101,85 +101,86 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      668    Content-defined chunking (CDC)
-//      945    Content-addressed chunk storage (CAS)
-//     3117    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    12578    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    13903    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    14955    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    16179    Numeric records: arrays of integers and floats coded by value (DF139)
-//    19683    Small-object segments (inline manifests, store level 11)
-//    21411    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    22185    Manifests (immutable, JSON)
-//    23141    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    24714    Visibility journal (append-only, checksummed)
-//    27311    Store: format, namespace, and object CRUD
-//    28250    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    31160    Sealed journal history: compressed segments behind the durable log (DF40)
-//    32697    Folded journal history: runs of what a range still means (DF144)
-//    36779    Version history/restore, history pruning, ListObjectsV2
-//    37606    SigV4 authentication (header and presigned-URL)
-//    38881    Request payload checksums and S3-shaped XML error/response types
-//    39606    HTTP routing and S3 operation handlers
-//    40513    Conditional operations (PUT/GET/HEAD preconditions)
-//    40733    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    41894    Durable operation receipts (DF146)
-//    44097    CopyObject
-//    44410    Multipart upload
-//    46426    Stats and reachability scanning
-//    51852    Verify
-//    52736    Store locking and safe offline GC
-//    53086    Offline compaction (`zeros3 compact`)
-//    54863    Pack reclamation and repacking (`zeros3 repack`)
-//    57479    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    57939    Online maintenance: epochs, pins, live GC and repack (B4)
-//    63763    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
-//    64710    Physical tiers: status and pack movement (`zeros3 tier`)
-//    65622    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    66889    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
-//    73153    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    76850    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    78055    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    79068    Delta sync client, credentials, and parallel transfer
-//    83916    Bulk logical-chunk transport (v2)
-//    84857    Recursive directory sync
-//    85822    Remote replication (`zeros3 replicate`)
-//    87204    Peer-assisted corruption repair (`zeros3 repair`)
-//    88190    Namespace (prefix/bucket) replication
-//    91121    Copy-on-write namespace fork (`zeros3 fork`)
-//    91329    Snapshots and restore
-//    94082    Structural diff and inspect (introspection)
-//    94650    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//    95350    Bundles read in place, tar streams, online export (DF151)
-//    96840    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//   102228    Portable snapshot bundles (`zeros3 bundle`)
-//   104224    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   105109    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   125238    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   140118    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   149023    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   150231    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   151346    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   152569    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   154006    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   155243    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   156698    Verified decoded-window cache (B9)
-//   159471    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   160816    Windowed and estimated similarity deltas (extracted dcore)
-//   163505    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   171696    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   177968    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   180584    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   182614    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   183740    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   188407    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   190779    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   192202    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   197050    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   198849    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   201334    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   202870    CLI dispatch, HTTP server/startup, and main
-//   223570    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      669    Content-defined chunking (CDC)
+//      946    Content-addressed chunk storage (CAS)
+//     3118    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    12589    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    13914    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    14966    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    16196    Numeric records: arrays of integers and floats coded by value (DF139)
+//    17494    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
+//    21879    Small-object segments (inline manifests, store level 11)
+//    23607    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    24381    Manifests (immutable, JSON)
+//    25337    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    26910    Visibility journal (append-only, checksummed)
+//    29507    Store: format, namespace, and object CRUD
+//    30446    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    33356    Sealed journal history: compressed segments behind the durable log (DF40)
+//    34893    Folded journal history: runs of what a range still means (DF144)
+//    38975    Version history/restore, history pruning, ListObjectsV2
+//    39802    SigV4 authentication (header and presigned-URL)
+//    41077    Request payload checksums and S3-shaped XML error/response types
+//    41802    HTTP routing and S3 operation handlers
+//    42709    Conditional operations (PUT/GET/HEAD preconditions)
+//    42929    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    44090    Durable operation receipts (DF146)
+//    46293    CopyObject
+//    46606    Multipart upload
+//    48622    Stats and reachability scanning
+//    54048    Verify
+//    54932    Store locking and safe offline GC
+//    55282    Offline compaction (`zeros3 compact`)
+//    57066    Pack reclamation and repacking (`zeros3 repack`)
+//    59748    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    60208    Online maintenance: epochs, pins, live GC and repack (B4)
+//    66032    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
+//    66979    Physical tiers: status and pack movement (`zeros3 tier`)
+//    67891    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    69158    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+//    75422    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    79119    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    80324    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    81337    Delta sync client, credentials, and parallel transfer
+//    86185    Bulk logical-chunk transport (v2)
+//    87126    Recursive directory sync
+//    88091    Remote replication (`zeros3 replicate`)
+//    89473    Peer-assisted corruption repair (`zeros3 repair`)
+//    90459    Namespace (prefix/bucket) replication
+//    93390    Copy-on-write namespace fork (`zeros3 fork`)
+//    93598    Snapshots and restore
+//    96351    Structural diff and inspect (introspection)
+//    96919    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//    97619    Bundles read in place, tar streams, online export (DF151)
+//    99109    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//   104497    Portable snapshot bundles (`zeros3 bundle`)
+//   106493    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   107378    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   127507    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   142387    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   151292    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   152500    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   153615    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   154838    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   156275    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   157512    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   158967    Verified decoded-window cache (B9)
+//   161740    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   163085    Windowed and estimated similarity deltas (extracted dcore)
+//   165774    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   173965    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   180237    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   182853    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   184883    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   186009    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   190676    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   193048    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   194471    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   199319    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   201118    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   203603    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   205139    CLI dispatch, HTTP server/startup, and main
+//   225839    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -3711,6 +3712,8 @@ func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions, 
 //	                  bytes; 0 < stored_len < logical_len
 //	codec 11 numeric  payload is one numeric record (DF139, section 4b5, store
 //	                  feature "packnum"); same length rules
+//	codec 15 table    payload is one table record (DF173, section 4b6, store
+//	                  feature "packtable"); same length rules
 //
 // Any other codec is rejected, never interpreted. Records tile
 // the file exactly: the first payload follows the header and its record
@@ -4063,7 +4066,7 @@ func checkPackLengths(codec byte, stored, logical uint32) error {
 		ok = stored == logical
 	case packCodecDict, packCodecPresetDict:
 		ok = stored == logical && logical <= packDictMaxBytes+uint32(len(packDictCopyMagic))
-	case packCodecDeflate, packCodecBlocked, packCodecNative, packCodecStatic, packCodecRel, packCodecRel2, packCodecNum:
+	case packCodecDeflate, packCodecBlocked, packCodecNative, packCodecStatic, packCodecRel, packCodecRel2, packCodecNum, packCodecTable:
 		ok = stored > 0 && stored < logical
 	case packCodecRefPage:
 		ok = stored > 0 && stored <= logical && logical <= refPageSize
@@ -9408,7 +9411,7 @@ func (s *Store) repairScrubPack(ctx context.Context, file packInventoryFile, req
 						compressor = newBlockCompressor(true, 0)
 					}
 					var codec byte
-					compressor.static, compressor.num = e.codec == packCodecStatic, e.codec == packCodecNum
+					compressor.static, compressor.num, compressor.tab = e.codec == packCodecStatic, e.codec == packCodecNum, e.codec == packCodecTable
 					stored, codec = compressor.encodeAlone(verified)
 					if codec != e.codec || len(stored) != int(e.stored) {
 						return errors.New("record could not be recoded with its original representation")
@@ -11652,6 +11655,14 @@ func decodePackPayloadD(codec byte, stored []byte, logical uint32, sum [32]byte,
 		data = dst[:logical]
 		if !nxDecode(data, stored) {
 			return nil, fmt.Errorf("chunk %x: numeric payload is malformed or does not end at the declared length (%w)", sum, errChunkCorrupt)
+		}
+	} else if codec == packCodecTable {
+		if cap(dst) < int(logical) {
+			dst = make([]byte, logical)
+		}
+		data = dst[:logical]
+		if !tbDecode(data, stored) {
+			return nil, fmt.Errorf("chunk %x: table payload is malformed or does not end at the declared length (%w)", sum, errChunkCorrupt)
 		}
 	} else if codec == packCodecDeflate || codec == packCodecPreset {
 		if cap(dst) < int(logical) {
@@ -16557,8 +16568,14 @@ func choosePackReference(batch []compactCandidate, read func([32]byte) ([]byte, 
 	}
 	coders(func(c *packCompressor, _ *relCoder, k int) {
 		if k&1 == 1 {
-			z, _ := c.encode(held[batch[sample[k]].sum])
+			data := held[batch[sample[k]].sum]
+			z, _ := c.encode(data)
 			alone[k] = len(z)
+			if comp.tab { // at DEFLATE's prices, which no static coder takes a part off here
+				if t := tbRecord(data, len(z)); t != nil {
+					alone[k] = min(alone[k], len(t)+len(t)/8)
+				}
+			}
 		}
 	})
 	var plain int64
@@ -16750,7 +16767,7 @@ var packNumeric = true
 
 // packSelfCoded reports the codecs of compressed records that decode from their own payload alone, as a whole.
 func packSelfCoded(codec byte) bool {
-	return codec == packCodecDeflate || codec == packCodecStatic || codec == packCodecNum
+	return codec == packCodecDeflate || codec == packCodecStatic || codec == packCodecNum || codec == packCodecTable
 }
 
 var nxEncoders = sync.Pool{New: func() any { return new(nxEncoder) }}
@@ -18006,6 +18023,2160 @@ func nxStore[T nxWord](out []byte, x []T, be bool) {
 func nxWidth[T nxWord](T) uint { return uint(bits.Len64(uint64(^T(0)))) }
 
 // =============================================================================
+// 4b6. Table records: rows whose fields differ in type, as bytes or as text (F54, DF173)
+//
+// A numeric record (4b5) reads its bytes as one array of one width. Many files are tables instead: rows whose fields differ
+// in width, type and byte order (lidar points, instrument records, FITS tables), or lines of numbers, names and
+// dates (CSV, logs). There a value resembles those of its own column, not its neighbours. A table record finds the
+// fields from the bytes alone (no format is parsed), and codes each column by what it holds. Whatever does not
+// fit is kept as it is, so a misread table still comes back bit for bit.
+//
+//	record  = 0 | rows of one length, or 1 | lines of text
+//
+// Rows of one length (F54):
+//
+//	rows    = uvarint R | uvarint start | uvarint fields | per field a byte, log2 of its width | start bytes | tail bytes | columns
+//	column  = uvarint 0 and the field's bytes of every row; or uvarint L and a numeric record (4b5) of L bytes of them
+//
+// Rows begin start bytes into the record and are R bytes long; fields fill a row in order; the tail is what follows
+// the last whole row. The row length is the shortest that makes nearly as many bytes equal to the byte one row before
+// as the best one; where elements of 2, 4 or 8 bytes repeat bytes as often, the bytes are an array. Fields are cut by dynamic
+// programming over the estimated cost of each width (1, 2, 4 or 8) and byte order at each place of the row; a cut
+// need only be tried from eight rotations, since fields are at most 8 bytes wide.
+//
+// Lines of text (DF173). A row is a line cut into fields with the same text after each field in every row; the numbers in a
+// date or an address are fields of their own.
+//
+//	lines   = uvarint rows | uvarint fields | uvarint runs | runs | strings | small | group of the fields
+//	runs      = uvarint lengths of alternating runs of lines that are not rows, first, and of rows
+//	strings   = uvarint bytes and, if any, uvarint length and a static block (4b3) of them: every string the record names, each ended
+//	          by a newline, in the order it is needed. First the lines that are not rows, the unfinished last line, the
+//	          text before the first field and the text after each (the last without its newline)
+//	small     = the same for the bytes of small columns
+//	group   = for each field: kind(2) | masked(1) | way(2), then for ways 1 and 2 the number of an earlier field, then
+//	          kind 0, numbers: decimals(5) | trim(3) | pad | if masked a column: 0 a number, 1 empty, 2 a string | a column
+//	          kind 1, few strings: uvarint distinct | those | a column of their numbers
+//	          kind 2: a string for every row
+//	column  = uvarint lowest value, zigzag | log2 of the width(2) | how(6): 0 among the small, plane by plane; 1 uvarint length and a
+//	          static block; 2 uvarint length and a numeric record; 3 among the small, as differences
+//	strings of a field = 0 | those; or 1 | uvarint templates | those, a mark (byte 1) for each hole | a column, the template of every
+//	          string | for each template with holes and 24 strings or more, a group of its holes | the other holes
+//
+// A number is an integer scaled by 10^decimals. trim cuts zeros off the end (1: all, 2: all but one decimal), pad is the least
+// digits before the point or, from 64, the least length filled with spaces. The encoder prints every number it reads
+// and keeps those that differ as strings (+1, 007, -0). The value of a number may be taken less that of an earlier field in the row
+// (way 1) or less that of the last row with the same value of that field (way 2); a string's number is then 0 if it is
+// that row's, else one more. Tables that repeat keys, and columns that follow from another, cost little so.
+//
+// Every search is the encoder's, deterministic but not part of the format. Counts follow from the logical length, a
+// decoder's memory is bounded by it, and integrity is the record's SHA-256.
+// =============================================================================
+
+const (
+	packCodecTable   = byte(15)
+	packTableFeature = "packtable"
+
+	tbRows  = 0 // rows of one length
+	tbLines = 1 // lines of text
+)
+
+// packTables lets pack writers, samples and prices use table records (tests and ablations vary it).
+var packTables = true
+
+// tbText reports whether p looks like text: no control bytes among 512 of it.
+func tbText(p []byte) bool {
+	for i := 0; i < 512; i++ {
+		if c := p[i*(len(p)-1)/511]; c < ' ' && c != '\n' && c != '\r' && c != '\t' {
+			return false
+		}
+	}
+	return true
+}
+
+// tbRecord returns the table record of p, or nil if p is no table or one that estimates say comes hardly below deflated,
+// the length DEFLATE gives p. The result is shared: it must not be changed.
+func tbRecord(p []byte, deflated int) []byte {
+	if !packTables || len(p) < nxMinRecord || len(p) > ttMaxRecord {
+		return nil
+	}
+	sum := sha256.Sum256(p)
+	if z, ok := tbMade.get(sum); ok {
+		return z
+	}
+	var z []byte
+	if tbText(p) {
+		e := ttEncoders.Get().(*ttEncoder)
+		if b, ok := e.encode([]byte{tbLines}, p, deflated); ok && len(b) < len(p) {
+			z = b
+		}
+		e.f = nil
+		ttEncoders.Put(e)
+	} else {
+		e := rxEncoders.Get().(*rxEncoder)
+		if r, start, est, ok := e.plan(p); ok && est < 1.03*float64(deflated) {
+			if b := e.encode([]byte{tbRows}, p, r, start); len(b) < len(p) {
+				z = b
+			}
+		}
+		rxEncoders.Put(e)
+	}
+	z = slices.Clip(z)
+	tbMade.put(sum, z)
+	return z
+}
+
+// tbDecode fills out with the record b, or reports that b is not a table record of len(out) bytes.
+func tbDecode(out, b []byte) bool {
+	if len(b) == 0 {
+		return false
+	}
+	switch b[0] {
+	case tbRows:
+		return rxDecode(out, b[1:])
+	case tbLines:
+		return ttDecode(out, b[1:])
+	}
+	return false
+}
+
+// Planners price a chunk and the pack writer then codes it, usually in one maintenance pass. A record is a pure function
+// of the bytes, so the last ones made are kept by digest, misses included.
+const (
+	tbMadeBytes = 8 << 20
+	tbMadeCost  = 128 // of an entry beside its record
+)
+
+type tbCache struct {
+	mu    sync.Mutex
+	m     map[[32]byte][]byte
+	order [][32]byte
+	bytes int
+}
+
+var tbMade tbCache
+
+func (c *tbCache) get(sum [32]byte) ([]byte, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	z, ok := c.m[sum]
+	return z, ok
+}
+
+func (c *tbCache) put(sum [32]byte, z []byte) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if _, ok := c.m[sum]; ok {
+		return
+	}
+	if c.m == nil {
+		c.m = map[[32]byte][]byte{}
+	}
+	c.m[sum], c.order, c.bytes = z, append(c.order, sum), c.bytes+len(z)+tbMadeCost
+	for c.bytes > tbMadeBytes {
+		c.bytes -= len(c.m[c.order[0]]) + tbMadeCost
+		delete(c.m, c.order[0])
+		c.order = c.order[1:]
+	}
+}
+
+// ---- rows of one length ----
+
+const (
+	rxMaxRow    = 512 // longest row searched
+	rxMinRows   = 64  // whole rows a record needs
+	rxMaxFields = 64  // more columns are rows of an array (a matrix, an image), which a numeric record codes
+	rxKinds     = 7   // widths 1, 2, 4, 8, the wider ones in either byte order
+)
+
+type rxField struct {
+	off, w int
+	be     bool
+}
+
+type rxEncoder struct {
+	nx     nxEncoder
+	cost   []float64 // estimated bits per row, by place and kind
+	fields []rxField
+	shapes []nxShape
+	col    []byte
+	rec    []byte
+}
+
+var rxEncoders = sync.Pool{New: func() any { return new(rxEncoder) }}
+
+// rxStride returns the row length of p, or 0: the shortest length whose rows repeat nearly as many bytes as the best.
+func rxStride(p []byte) int {
+	n := len(p)
+	maxR := min(rxMaxRow, n/rxMinRows)
+	if maxR < 2 {
+		return 0
+	}
+	rate := func(r, pts int) float64 {
+		step := max(1, (n-maxR)/pts)
+		m, t := 0, 0
+		for i := maxR; i < n; i += step {
+			t++
+			if p[i] == p[i-r] {
+				m++
+			}
+		}
+		return float64(m) / float64(t)
+	}
+	type cand struct {
+		r int
+		s float64
+	}
+	var top [8]cand
+	for r := 2; r <= maxR; r++ {
+		if s := rate(r, 512); s > top[7].s {
+			top[7] = cand{r, s}
+			for j := 7; j > 0 && top[j].s > top[j-1].s; j-- {
+				top[j], top[j-1] = top[j-1], top[j]
+			}
+		}
+	}
+	best := 0.0
+	for i := range top {
+		if top[i].r > 0 {
+			top[i].s = rate(top[i].r, 4096)
+			best = max(best, top[i].s)
+		}
+	}
+	if best < 0.05 { // no row repeats a byte one in twenty times
+		return 0
+	}
+	if max(rate(2, 4096), rate(4, 4096), rate(8, 4096)) >= best*0.9 { // an array: elements repeat bytes as often as rows do
+		return 0
+	}
+	r0 := 0
+	for _, c := range top {
+		if c.r > 0 && c.s >= best*0.97 && (r0 == 0 || c.r < r0) {
+			r0 = c.r
+		}
+	}
+	return r0
+}
+
+func rxKind(k int) (w int, be bool) {
+	if k == 0 {
+		return 1, false
+	}
+	return 1 << ((k + 1) / 2), k%2 == 0
+}
+
+// fieldCost estimates the bits per row of field f from rows sampled in runs of 32, as nxCost does for arrays.
+func (e *rxEncoder) fieldCost(p []byte, r, rows int, f rxField) float64 {
+	x := e.nx.x[:0]
+	runs := max(1, min(16, rows/32))
+	step := rows / runs
+	for k := range runs {
+		for i := k * step; i < min(k*step+32, rows); i++ {
+			x = append(x, nxGet(p[i*r+f.off:], f.w, f.be))
+		}
+	}
+	e.nx.x = x
+	s := nxShape{w: f.w, be: f.be, g: 1}
+	c := nxCost(x, &s, 512)
+	s.pred, s.l = nxLag, 1
+	return min(c, nxCost(x, &s, 512))
+}
+
+// plan finds the row length, where rows start and the fields of p, and the shape of each field's column; est is the
+// expected record length in bytes.
+func (e *rxEncoder) plan(p []byte) (r, start int, est float64, ok bool) {
+	if r = rxStride(p); r == 0 {
+		return 0, 0, 0, false
+	}
+	rows := len(p)/r - 1 // a field may run into the next row: the last row is left out of the estimates
+	e.cost = slices.Grow(e.cost[:0], r*rxKinds)[:r*rxKinds]
+	for o := range r {
+		for k := range rxKinds {
+			w, be := rxKind(k)
+			e.cost[o*rxKinds+k] = math.Inf(1)
+			if w <= r {
+				e.cost[o*rxKinds+k] = e.fieldCost(p, r, rows, rxField{o, w, be}) + 1 // a bit a row for each field's tables
+			}
+		}
+	}
+	// a field is at most 8 wide, so a best cut of the row into fields has a cut among any 8 places in a row
+	var dp [rxMaxRow + 1]float64
+	var from [rxMaxRow + 1]int8
+	bestC := math.Inf(1)
+	for ph := range min(8, r) {
+		for j := 1; j <= r; j++ {
+			dp[j] = math.Inf(1)
+			for k := range rxKinds {
+				if w, _ := rxKind(k); w <= j {
+					if t := dp[j-w] + e.cost[(ph+j-w)%r*rxKinds+k]; t < dp[j] {
+						dp[j], from[j] = t, int8(k)
+					}
+				}
+			}
+		}
+		if dp[r] < bestC {
+			bestC, start = dp[r], ph
+			e.fields = e.fields[:0]
+			for j := r; j > 0; {
+				w, be := rxKind(int(from[j]))
+				j -= w
+				e.fields = append(e.fields, rxField{j, w, be})
+			}
+			slices.Reverse(e.fields)
+		}
+	}
+	if len(e.fields) < 2 || len(e.fields) > rxMaxFields { // one field: an array, which a numeric record codes
+		return 0, 0, 0, false
+	}
+	if !slices.ContainsFunc(e.fields, func(f rxField) bool { return f.w != e.fields[0].w || f.be != e.fields[0].be }) {
+		return 0, 0, 0, false // fields of one kind: an array
+	}
+	n := (len(p) - start) / r
+	if n < rxMinRows {
+		return 0, 0, 0, false
+	}
+	e.shapes = e.shapes[:0]
+	est = 8 + float64(len(e.fields)) + float64(len(p)-n*r)
+	for _, f := range e.fields {
+		e.column(p, r, start, n, f)
+		s := e.refine(f)
+		e.shapes = append(e.shapes, s)
+		est += min(float64(len(e.col)), s.est*float64(len(e.col))/8+32)
+	}
+	return r, start, est, true
+}
+
+// column gathers field f of n rows of r bytes from start into col.
+func (e *rxEncoder) column(p []byte, r, start, n int, f rxField) {
+	e.col = slices.Grow(e.col[:0], n*f.w)[:n*f.w]
+	for i := range n {
+		copy(e.col[i*f.w:(i+1)*f.w], p[start+i*r+f.off:])
+	}
+}
+
+// refine chooses the map and the predictor of the column in col, as nxEncoder.refine does for an array; est is in bits
+// per byte. A column has one dimension, so rows of it are not searched.
+func (e *rxEncoder) refine(f rxField) nxShape {
+	x := &e.nx
+	base := nxShape{w: f.w, be: f.be, g: 1}
+	x.load(e.col, &base)
+	maps := [3]int{nxInt, nxOrd, nxDec}
+	nm, dec := 1, 0
+	if f.w >= 2 {
+		nm = 2
+	}
+	if f.w >= 4 {
+		if d, ok := nxDecimals(x.x, f.w); ok {
+			maps[nm] = nxDec
+			dec, nm = d, nm+1
+		}
+	}
+	best := base
+	best.est = math.Inf(1)
+	for _, mp := range maps[:nm] {
+		s := base
+		s.mp, s.dec = mp, dec
+		x.remap(&s)
+		extra := float64(x.fix) / float64(len(x.y))
+		for _, pr := range [...][3]int{{nxNone, 0, 0}, {nxLag, 1, 0}, {nxGrad, 1, 1}, {nxCube, 1, 0}} {
+			t := s
+			t.pred, t.l, t.m = pr[0], pr[1], pr[2]
+			if t.est = (x.spread(x.y, &t) + extra) / float64(f.w); t.est < best.est*0.997 {
+				best = t
+			}
+		}
+	}
+	return best
+}
+
+// encode appends the record of p planned by plan.
+func (e *rxEncoder) encode(dst, p []byte, r, start int) []byte {
+	n := (len(p) - start) / r
+	dst = binary.AppendUvarint(dst, uint64(r))
+	dst = binary.AppendUvarint(dst, uint64(start))
+	dst = binary.AppendUvarint(dst, uint64(len(e.fields)))
+	for _, f := range e.fields {
+		dst = append(dst, byte(bits.TrailingZeros(uint(f.w))))
+	}
+	dst = append(dst, p[:start]...)
+	dst = append(dst, p[start+n*r:]...)
+	for i, f := range e.fields {
+		e.column(p, r, start, n, f)
+		e.rec = e.rec[:0]
+		if s := e.shapes[i]; s.est < 7.9 {
+			e.rec = e.nx.encode(e.rec, e.col, s)
+		}
+		if len(e.rec) == 0 || len(e.rec) >= len(e.col) {
+			dst = append(binary.AppendUvarint(dst, 0), e.col...)
+			continue
+		}
+		dst = append(binary.AppendUvarint(dst, uint64(len(e.rec))), e.rec...)
+	}
+	return dst
+}
+
+var rxColumns = sync.Pool{New: func() any { return new([]byte) }}
+
+// rxDecode fills out with the record b, or reports that b is not a row record of len(out) bytes.
+func rxDecode(out, b []byte) bool {
+	var u [3]uint64
+	for i := range u {
+		v, k := binary.Uvarint(b)
+		if k <= 0 {
+			return false
+		}
+		u[i], b = v, b[k:]
+	}
+	r, start, nf := u[0], u[1], u[2]
+	if r < 2 || r > uint64(len(out)) || start >= r || nf == 0 || nf > r || uint64(len(b)) < nf {
+		return false
+	}
+	n := (len(out) - int(start)) / int(r)
+	if n < 1 {
+		return false
+	}
+	ws := b[:nf]
+	b = b[nf:]
+	at := 0
+	for _, c := range ws {
+		if c > 3 {
+			return false
+		}
+		at += 1 << c
+	}
+	if at != int(r) {
+		return false
+	}
+	tail := len(out) - int(start) - n*int(r)
+	if len(b) < int(start)+tail {
+		return false
+	}
+	copy(out, b[:start])
+	copy(out[len(out)-tail:], b[start:int(start)+tail])
+	b = b[int(start)+tail:]
+	cp := rxColumns.Get().(*[]byte)
+	defer rxColumns.Put(cp)
+	at = 0
+	for _, c := range ws {
+		w := 1 << c
+		l, k := binary.Uvarint(b)
+		if k <= 0 {
+			return false
+		}
+		b = b[k:]
+		var col []byte
+		if l == 0 {
+			if len(b) < n*w {
+				return false
+			}
+			col, b = b[:n*w], b[n*w:]
+		} else {
+			if l > uint64(len(b)) {
+				return false
+			}
+			*cp = slices.Grow((*cp)[:0], n*w)[:n*w]
+			if col = *cp; !nxDecode(col, b[:l]) {
+				return false
+			}
+			b = b[l:]
+		}
+		o := out[int(start)+at:]
+		switch w {
+		case 1:
+			for i := range n {
+				o[i*int(r)] = col[i]
+			}
+		case 2:
+			for i := range n {
+				copy(o[i*int(r):i*int(r)+2], col[2*i:])
+			}
+		case 4:
+			for i := range n {
+				copy(o[i*int(r):i*int(r)+4], col[4*i:])
+			}
+		default:
+			for i := range n {
+				copy(o[i*int(r):i*int(r)+8], col[8*i:])
+			}
+		}
+		at += w
+	}
+	return len(b) == 0
+}
+
+// ---- lines of text ----
+
+const (
+	ttMinRows   = 16
+	ttMaxFields = 255
+	ttMaxWords  = 24
+	ttMaxDict   = 1 << 15
+	ttOwnRows   = 24 // rows a template needs for columns of its own
+	ttMaxRecord = 1 << 20
+
+	ttNum  = 0 // numbers
+	ttDict = 1 // codes of the distinct strings
+	ttStr  = 2 // strings one after another
+
+	ttOwn = 0 // a value alone
+	ttRef = 1 // less an earlier field's value in the row
+	ttKey = 2 // less (numbers) or as (codes) the value in the last row that had this row's value of an earlier field
+
+	ttSmall = 0 // bytes among the small columns
+	ttBlock = 1 // a static block
+	ttNx    = 2 // a numeric record
+	ttDelta = 3 // small, as differences
+
+	ttHeap = 0 // strings in the shared block
+	ttTmpl = 1 // templates and what fills their holes
+
+	ttHole   = 1  // marks a hole in the text of a template
+	ttWord   = 2  // the same for a word, in the encoder only
+	ttSpaces = 64 // pad byte: numbers filled with spaces to the length above it
+)
+
+type ttField struct {
+	cell    [][]byte // of every row
+	sep     []byte   // the text after the field
+	kind    int
+	dec     int  // decimals
+	trim    int  // 0 always dec decimals; 1+m zeros cut, down to m decimals
+	pad     int  // least digits before the point, or ttSpaces + least length
+	masked  bool // some rows are empty or strings
+	how, by int
+	v       []int64 // value or code of every row
+	mask    []byte  // 0 a number, 1 empty, 2 a string
+	dict    [][]byte
+	link    []int32
+}
+
+type ttEncoder struct {
+	nx          nxEncoder
+	lines       []int32 // start of each line, and the end of the last
+	isRow       []bool
+	f           []*ttField
+	prefix      []byte
+	heap, small []byte
+	y, q        []int64
+	col, blk    []byte
+	tab         []int32
+	nums        []ttNumber
+	most        int // bytes DEFLATE takes; 0 once the columns look like more
+}
+
+var ttEncoders = sync.Pool{New: func() any { return new(ttEncoder) }}
+
+// ---- numbers as text ----
+
+type ttNumber struct {
+	v           int64
+	digits, dec int  // digits before the point, decimals
+	sp          int  // leading spaces
+	ok, zero    bool // zero: has zeros in front
+}
+
+var ttP10 = func() (t [19]int64) {
+	t[0] = 1
+	for i := 1; i < len(t); i++ {
+		t[i] = t[i-1] * 10
+	}
+	return
+}()
+
+// ttParse reads a decimal number that is the whole of c, but for leading spaces.
+func ttParse(c []byte) (n ttNumber) {
+	for len(c) > 0 && c[0] == ' ' {
+		c = c[1:]
+		n.sp++
+	}
+	neg := len(c) > 0 && c[0] == '-'
+	if neg {
+		c = c[1:]
+	}
+	if len(c) == 0 || len(c) > 18 || !ttDigit(c[0]) {
+		return
+	}
+	dot := -1
+	for i, b := range c {
+		if b == '.' && dot < 0 && i < len(c)-1 {
+			dot = i
+			continue
+		}
+		if !ttDigit(b) {
+			return
+		}
+		n.v = n.v*10 + int64(b-'0')
+	}
+	n.digits = len(c)
+	if dot >= 0 {
+		n.digits, n.dec = dot, len(c)-dot-1
+	}
+	if neg {
+		n.v = -n.v
+	}
+	n.zero = n.digits > 1 && c[0] == '0'
+	n.ok = !neg || n.v != 0
+	return
+}
+
+const ttMaxNumber = ttSpaces + 24 // bytes a printed number takes at most
+
+var ttPairs = func() (t [100]uint16) {
+	for i := range t {
+		t[i] = uint16('0'+i/10) | uint16('0'+i%10)<<8
+	}
+	return
+}()
+
+func ttLen(u uint64) int {
+	u |= 1 // as long, and 0 has a digit
+	n := bits.Len64(u)*1233>>12 + 1
+	if n < 20 && u < uint64(ttP10[n-1]) || n == 20 && u < 1e19 {
+		n--
+	}
+	return n
+}
+
+// ttDigits fills b with the last digits of u.
+func ttDigits(b []byte, u uint64) {
+	i := len(b)
+	for i >= 2 {
+		q := u / 100
+		i -= 2
+		binary.LittleEndian.PutUint16(b[i:], ttPairs[u-100*q])
+		u = q
+	}
+	if i > 0 {
+		b[0] = byte('0' + u%10)
+	}
+}
+
+// ttPut writes v to b, of ttMaxNumber bytes or more, as a field with these parameters does, and returns the length.
+func ttPut(b []byte, v int64, dec, trim, pad int) int {
+	u := uint64(v)
+	n := 0
+	if v < 0 {
+		u = -u
+		n = 1
+	}
+	width := 0
+	if pad >= ttSpaces {
+		width, pad = pad-ttSpaces, 1
+	}
+	frac := uint64(0)
+	if dec > 0 {
+		if trim > 0 {
+			for dec > trim-1 {
+				q := u / 10
+				if u != 10*q {
+					break
+				}
+				u = q
+				dec--
+			}
+		}
+		if dec > 0 {
+			q := u / uint64(ttP10[dec])
+			frac = u - q*uint64(ttP10[dec])
+			u = q
+			n += dec + 1
+		}
+	}
+	whole := max(pad, ttLen(u))
+	n += whole
+	i := 0
+	for ; n < width; n++ {
+		b[i] = ' '
+		i++
+	}
+	if v < 0 {
+		b[i] = '-'
+		i++
+	}
+	ttDigits(b[i:i+whole], u)
+	if dec > 0 {
+		i += whole
+		b[i] = '.'
+		ttDigits(b[i+1:i+1+dec], frac)
+	}
+	return n
+}
+
+func ttDigit(c byte) bool { return c-'0' < 10 }
+func ttAlpha(c byte) bool { return c|32-'a' < 26 || c == '_' || c >= 128 }
+
+// ---- words and templates ----
+
+type ttTok struct {
+	a, b int
+	kind byte // 0 text, ttHole a number, ttWord a word that mixes letters and digits
+}
+
+// ttTokens cuts c into text, numbers and identifiers.
+func ttTokens(dst []ttTok, c []byte) []ttTok {
+	lit := 0
+	hole := func(a, b int, k byte) {
+		if lit < a {
+			dst = append(dst, ttTok{lit, a, 0})
+		}
+		dst = append(dst, ttTok{a, b, k})
+		lit = b
+	}
+	for i := 0; i < len(c); {
+		if !ttDigit(c[i]) && !ttAlpha(c[i]) {
+			i++
+			continue
+		}
+		a, first, mixed := i, -1, false // a word: letters, digits and single dashes between them
+		for ; i < len(c); i++ {
+			if ttDigit(c[i]) {
+				if first < 0 {
+					first = i
+				}
+			} else if ttAlpha(c[i]) {
+				if c[i] == 'T' && first == a && !mixed && i-a == 10 && i+1 < len(c) && ttDigit(c[i+1]) { // a date and a time
+					break
+				}
+				mixed = mixed || first >= 0
+			} else if c[i] != '-' || i+1 == len(c) || !ttDigit(c[i+1]) && !ttAlpha(c[i+1]) {
+				break
+			}
+		}
+		if first < 0 {
+			continue
+		}
+		if mixed {
+			u := first
+			for ttDigit(c[u]) {
+				u++
+			}
+			if a == first && c[u] != '-' && u-a <= 2 && i-u <= 2 { // a number and its unit
+				hole(a, u, ttHole)
+			} else {
+				hole(a, i, ttWord)
+			}
+			continue
+		}
+		for j := first; j < i; { // digits and dashes; a point may lead on
+			if c[j] == '-' {
+				j++
+				continue
+			}
+			s, dots := j, 0
+			for j < len(c) && (ttDigit(c[j]) || c[j] == '.' && j+1 < len(c) && ttDigit(c[j+1])) {
+				if c[j] == '.' {
+					dots++
+				}
+				j++
+			}
+			if dots > 1 {
+				j = s + bytes.IndexByte(c[s:j], '.')
+			}
+			if s > 0 && c[s-1] == '-' && (s == 1 || !ttDigit(c[s-2]) && !ttAlpha(c[s-2])) {
+				s--
+			}
+			k := byte(ttHole)
+			if j-s > 18 {
+				k = ttWord
+			}
+			hole(s, j, k)
+			i = max(i, j)
+		}
+	}
+	if lit < len(c) {
+		dst = append(dst, ttTok{lit, len(c), 0})
+	}
+	return dst
+}
+
+// ttTemplate appends to s the text of c with a mark for every hole, and the holes to h.
+func ttTemplate(s []byte, h [][]byte, c []byte) ([]byte, [][]byte) {
+	var tk [32]ttTok
+	for _, t := range ttTokens(tk[:0], c) {
+		if t.kind == 0 {
+			s = append(s, c[t.a:t.b]...)
+		} else {
+			s, h = append(s, t.kind), append(h, c[t.a:t.b])
+		}
+	}
+	return s, h
+}
+
+// ttCells appends the cells of line, cut at d, outside double quotes if q.
+func ttCells(dst [][]byte, line []byte, d byte, q bool) [][]byte {
+	in, at := false, 0
+	for i, c := range line {
+		if c == d && !in {
+			dst = append(dst, line[at:i])
+			at = i + 1
+		} else if q && c == '"' {
+			in = !in
+		}
+	}
+	return append(dst, line[at:])
+}
+
+func ttCount(line []byte, d byte, q bool) int {
+	if !q {
+		return bytes.Count(line, []byte{d})
+	}
+	in, n := false, 0
+	for _, c := range line {
+		if c == '"' {
+			in = !in
+		} else if c == d && !in {
+			n++
+		}
+	}
+	return n
+}
+
+// ttWords cuts line at the first k single spaces that follow a word; more spaces lead the next cell.
+func ttWords(dst [][]byte, line []byte, k int) [][]byte {
+	at := 0
+	for i := 1; i < len(line) && k > 0; i++ {
+		if line[i] == ' ' && i > at && line[i-1] != ' ' {
+			dst = append(dst, line[at:i])
+			at = i + 1
+			k--
+		}
+	}
+	return append(dst, line[at:])
+}
+
+func ttSame(c [][]byte) bool {
+	for _, x := range c {
+		if !bytes.Equal(x, c[0]) {
+			return false
+		}
+	}
+	return true
+}
+
+func (e *ttEncoder) line(p []byte, i int) []byte { return p[e.lines[i] : e.lines[i+1]-1] }
+
+// layout finds how lines divide into fields, and fills f with the cells of the lines that do.
+func (e *ttEncoder) layout(p []byte) bool {
+	n := bytes.Count(p, []byte{'\n'})
+	if n < ttMinRows+1 || len(p)/n < 4 {
+		return false
+	}
+	e.lines = append(e.lines[:0], 0)
+	for i := 0; len(e.lines) <= n; {
+		i += bytes.IndexByte(p[i:], '\n') + 1
+		e.lines = append(e.lines, int32(i))
+	}
+	// the delimiter that most lines have equally often, and that cuts most
+	quotes := bytes.IndexByte(p, '"') >= 0
+	best, bd, bq, bc := 0, byte(' '), false, 0
+	var cnt [ttMaxFields]int32
+	step := max(1, n/200)
+	for _, d := range [...]byte{',', '\t', ';', '|'} {
+		for _, q := range [2]bool{false, true} {
+			if q && !quotes {
+				continue
+			}
+			clear(cnt[:])
+			t, ends := 0, 0
+			for i := 1; i < n; i += step {
+				t++
+				l := bytes.TrimSuffix(e.line(p, i), []byte{'\r'})
+				if c := ttCount(l, d, q); c < len(cnt) {
+					cnt[c]++
+				}
+				if len(l) > 0 && l[len(l)-1] == d {
+					ends++
+				}
+			}
+			for c := 1; c < len(cnt); c++ {
+				if c == 1 && 2*ends > t { // it ends statements
+					continue
+				}
+				if m := int(cnt[c]); 4*m >= 3*t && m*c > best {
+					best, bd, bq, bc = m*c, d, q, c
+				}
+			}
+		}
+	}
+	words := best == 0
+	if words {
+		if bc = e.words(p, n, step); bc == 0 {
+			return false
+		}
+	}
+	end := []byte{'\n'}
+	if bytes.HasSuffix(e.line(p, n-1), []byte{'\r'}) {
+		end = []byte{'\r', '\n'}
+	}
+	e.isRow = slices.Grow(e.isRow[:0], n)[:n]
+	cols := make([][][]byte, bc+1)
+	for j := range cols {
+		cols[j] = make([][]byte, 0, n)
+	}
+	var cells [][]byte
+	for i := range n {
+		e.isRow[i] = false
+		l, ok := bytes.CutSuffix(p[e.lines[i]:e.lines[i+1]], end)
+		if !ok {
+			continue
+		}
+		if words {
+			cells = ttWords(cells[:0], l, bc)
+		} else {
+			cells = ttCells(cells[:0], l, bd, bq)
+		}
+		if len(cells) != bc+1 {
+			continue
+		}
+		e.isRow[i] = true
+		for j, c := range cells {
+			cols[j] = append(cols[j], c)
+		}
+	}
+	if len(cols[0]) < ttMinRows {
+		return false
+	}
+	e.f, e.prefix = e.f[:0], nil
+	for j, c := range cols {
+		f := &ttField{cell: c, sep: []byte{bd}}
+		if j == bc {
+			f.sep = end
+		}
+		e.f = append(e.f, f)
+	}
+	return true
+}
+
+// words finds how many first words of a line are fields: up to the last that has few values or one template in most lines.
+func (e *ttEncoder) words(p []byte, n, step int) int {
+	var w [][][]byte
+	for i := 1; i < n; i += step {
+		w = append(w, ttWords(nil, bytes.TrimSuffix(e.line(p, i), []byte{'\r'}), ttMaxWords))
+	}
+	k, good := 0, 0
+	seen, tmpl := map[string]int{}, map[string]int{}
+	var s []byte
+	for j := range ttMaxWords {
+		clear(seen)
+		clear(tmpl)
+		t, top := 0, 0
+		for _, c := range w {
+			if len(c) > j+1 {
+				t++
+				seen[string(c[j])]++
+				s, _ = ttTemplate(s[:0], nil, bytes.TrimLeft(c[j], " "))
+				tmpl[string(s)]++
+				top = max(top, tmpl[string(s)])
+			}
+		}
+		if t*8 < len(w)*7 {
+			break
+		}
+		if len(seen)*8 <= t || top*8 >= t*7 {
+			if good++; good*2 > j {
+				k = j + 1
+			}
+		}
+	}
+	return k
+}
+
+// split cuts a field whose cells follow one template into its numbers; what is the same in every row becomes text
+// between fields. A few rows that do not follow are lines apart.
+func (e *ttEncoder) split() {
+	n := len(e.f[0].cell)
+	bad := make([]bool, n)
+	nbad := 0
+	toks := make([][]ttTok, len(e.f))
+	model := make([][]byte, len(e.f))
+	var tk []ttTok
+	for j, f := range e.f {
+		num := 0
+		for i := 0; i < n; i += 1 + n/256 {
+			if len(f.cell[i]) == 0 || ttParse(f.cell[i]).ok {
+				num++
+			}
+		}
+		if num*(1+n/256) >= n*7/8 || ttSame(f.cell) {
+			continue
+		}
+		for _, at := range [...]int{n / 2, n / 5, n - 1} {
+			m, c0 := ttTokens(nil, f.cell[at]), f.cell[at]
+			nums := 0
+			for _, t := range m {
+				if t.kind == ttWord {
+					nums = 99
+				} else if t.kind != 0 {
+					nums++
+				}
+			}
+			if nums == 0 || nums > 16 {
+				continue
+			}
+			match := func(c []byte) bool {
+				tk = ttTokens(tk[:0], c)
+				if len(tk) != len(m) {
+					return false
+				}
+				for i, t := range tk {
+					if t.kind != m[i].kind || t.kind == 0 && !bytes.Equal(c[t.a:t.b], c0[m[i].a:m[i].b]) {
+						return false
+					}
+				}
+				return true
+			}
+			var miss []int
+			for i, c := range f.cell {
+				if !bad[i] && !match(c) {
+					if miss = append(miss, i); len(miss) > n/64 {
+						break
+					}
+				}
+			}
+			if len(miss) > n/64 || len(miss)+nbad > n/32 {
+				continue
+			}
+			for _, i := range miss {
+				bad[i] = true
+				nbad++
+			}
+			toks[j], model[j] = m, c0
+			break
+		}
+	}
+	if nbad > 0 {
+		j := 0
+		for i, r := range e.isRow {
+			if r {
+				e.isRow[i] = !bad[j]
+				j++
+			}
+		}
+		for _, f := range e.f {
+			w := 0
+			for i, c := range f.cell {
+				if !bad[i] {
+					f.cell[w] = c
+					w++
+				}
+			}
+			f.cell = f.cell[:w]
+		}
+		n -= nbad
+	}
+	old := e.f
+	e.f = nil
+	text := func(b []byte) {
+		if len(e.f) == 0 {
+			e.prefix = append(e.prefix, b...)
+		} else {
+			l := e.f[len(e.f)-1]
+			l.sep = append(l.sep, b...)
+		}
+	}
+	add := func(f *ttField) {
+		if ttSame(f.cell) {
+			text(f.cell[0])
+		} else {
+			e.f = append(e.f, f)
+		}
+	}
+	for j, f := range old {
+		sep := f.sep
+		f.sep = nil
+		if toks[j] == nil {
+			add(f)
+			text(sep)
+			continue
+		}
+		subs := make([]*ttField, len(toks[j]))
+		for i, t := range toks[j] {
+			if t.kind != 0 {
+				subs[i] = &ttField{cell: make([][]byte, n)}
+			}
+		}
+		for r, x := range f.cell {
+			tk = ttTokens(tk[:0], x)
+			for i, t := range tk {
+				if t.kind != 0 {
+					subs[i].cell[r] = x[t.a:t.b]
+				}
+			}
+		}
+		for i, s := range subs {
+			if t := toks[j][i]; s == nil {
+				text(model[j][t.a:t.b])
+			} else {
+				add(s)
+			}
+		}
+		text(sep)
+	}
+}
+
+// ---- columns ----
+
+// classify chooses how a field's cells are kept and fills v, mask and dict.
+func (e *ttEncoder) classify(f *ttField) {
+	n := len(f.cell)
+	f.v = make([]int64, n)
+	e.nums = slices.Grow(e.nums[:0], n)[:n]
+	good, wide := 0, 0
+	minDec, maxDec, minDig, zero, point0 := 99, 0, 99, false, false
+	for i, c := range f.cell {
+		x := ttParse(c)
+		e.nums[i] = x
+		if !x.ok {
+			continue
+		}
+		good++
+		minDec, maxDec, minDig = min(minDec, x.dec), max(maxDec, x.dec), min(minDig, x.digits)
+		zero = zero || x.zero
+		if x.sp > 0 {
+			wide = max(wide, len(c))
+		}
+		point0 = point0 || x.dec == 1 && c[len(c)-1] == '0'
+	}
+	if good*2 >= n && wide < ttSpaces {
+		f.kind, f.dec, f.pad = ttNum, maxDec, 1
+		if zero {
+			f.pad = minDig // the shortest number shows the width
+		}
+		if wide > 0 {
+			f.pad = ttSpaces + wide
+		}
+		if minDec != maxDec {
+			f.trim = 1
+			if point0 {
+				f.trim = 2
+			}
+		}
+		f.mask = make([]byte, n)
+		bad, last := 0, int64(0)
+		for i, c := range f.cell {
+			x := e.nums[i]
+			ok := x.ok && (x.digits == f.pad || x.digits > f.pad && !x.zero) && x.sp == 0
+			if wide > 0 {
+				ok = x.ok && !x.zero && (len(c) == wide || len(c) > wide && x.sp == 0)
+			}
+			if ok && x.dec != f.dec {
+				if ok = x.digits+f.dec <= 18 && x.dec >= f.trim-1; ok {
+					x.v *= ttP10[f.dec-x.dec]
+				}
+			}
+			if ok && f.trim > 0 && x.dec > f.trim-1 && c[len(c)-1] == '0' {
+				ok = false
+			}
+			switch {
+			case ok:
+				last = x.v
+			case len(c) == 0:
+				f.mask[i], f.masked = 1, true
+			default:
+				f.mask[i], f.masked = 2, true
+				bad++
+			}
+			f.v[i] = last
+		}
+		if bad <= n/8 {
+			return
+		}
+		f.masked = false
+	}
+	f.kind, f.dec, f.pad, f.trim, f.mask = ttDict, 0, 0, 0, nil
+	m := make(map[string]int64, 64)
+	for i, c := range f.cell {
+		k, ok := m[string(c)]
+		if !ok {
+			k = int64(len(f.dict))
+			m[string(c)] = k
+			f.dict = append(f.dict, c)
+		}
+		f.v[i] = k
+	}
+	if len(f.dict) > n*3/4 || len(f.dict) > ttMaxDict {
+		f.kind, f.dict = ttStr, nil
+	}
+}
+
+// ttLinker finds, row by row, the last earlier row with the same value.
+type ttLinker struct {
+	tab []int32
+	sh  uint
+}
+
+func ttNewLinker(tab []int32, n int) ttLinker {
+	lg := max(4, bits.Len(uint(n))+1)
+	tab = slices.Grow(tab[:0], 1<<lg)[:1<<lg]
+	clear(tab)
+	return ttLinker{tab, uint(64 - lg)}
+}
+
+func (l *ttLinker) next(v []int64, i int) int {
+	x := v[i]
+	for h := uint64(x) * 0x9e3779b97f4a7c15 >> l.sh; ; h = (h + 1) & uint64(len(l.tab)-1) {
+		if t := l.tab[h]; t == 0 || v[t-1] == x {
+			l.tab[h] = int32(i + 1)
+			return int(t) - 1
+		}
+	}
+}
+
+func (e *ttEncoder) links(f *ttField) []int32 {
+	if f.link == nil {
+		f.link = make([]int32, len(f.v))
+		l := ttNewLinker(e.tab, len(f.v))
+		for i := range f.link {
+			f.link[i] = int32(l.next(f.v, i))
+		}
+		e.tab = l.tab
+	}
+	return f.link
+}
+
+// resid is row i of f under a way of prediction; codes give 0 for a hit, else code+1.
+func (e *ttEncoder) resid(f, by *ttField, how, i int) int64 {
+	v := f.v[i]
+	switch how {
+	case ttRef:
+		v -= by.v[i]
+	case ttKey:
+		j := by.link[i]
+		if f.kind == ttNum {
+			if j >= 0 {
+				v -= f.v[j]
+			}
+		} else if j >= 0 && f.v[j] == v {
+			v = 0
+		} else {
+			v++
+		}
+	}
+	return v
+}
+
+func (e *ttEncoder) residuals(f, by *ttField, how int) []int64 {
+	e.y = e.y[:0]
+	for i := range f.v {
+		if !f.masked || f.mask[i] == 0 {
+			e.y = append(e.y, e.resid(f, by, how, i))
+		}
+	}
+	return e.y
+}
+
+// rough estimates the bits per row of f under a way of prediction, from runs of 16 rows: with the previous value or without.
+func (e *ttEncoder) rough(f, by *ttField, how int) float64 {
+	n := len(f.v)
+	runs := max(1, min(32, n/16))
+	var h, hd [66]int32
+	cnt, raw, rawd := 0, 0, 0
+	for r := range runs {
+		a := r * n / runs
+		last := int64(0)
+		for i := a; i < min(a+16, n); i++ {
+			if f.masked && f.mask[i] != 0 {
+				continue
+			}
+			v := e.resid(f, by, how, i)
+			k := bits.Len64(uint64(v ^ v>>63))
+			h[k]++
+			raw += k
+			d := v - last
+			k = bits.Len64(uint64(d ^ d>>63))
+			hd[k]++
+			rawd += k
+			cnt++
+			last = v
+		}
+	}
+	if cnt == 0 {
+		return 0
+	}
+	s, sd := float64(nxLog[cnt])+float64(raw), float64(nxLog[cnt])+float64(rawd)
+	for i := range h {
+		s, sd = s-float64(nxLog[h[i]]), sd-float64(nxLog[hd[i]])
+	}
+	return min(s, sd) / float64(cnt)
+}
+
+func ttWidth(y []int64) (lo int64, w int) {
+	lo, hi := y[0], y[0]
+	for _, v := range y {
+		lo, hi = min(lo, v), max(hi, v)
+	}
+	switch r := uint64(hi) - uint64(lo); {
+	case r < 1<<8:
+		return lo, 1
+	case r < 1<<16:
+		return lo, 2
+	case r < 1<<32:
+		return lo, 4
+	}
+	return lo, 8
+}
+
+// shape finds the predictor along the column y, and its expected bytes.
+func (e *ttEncoder) shape(y []int64, codes bool) (best nxShape, lo int64, est float64) {
+	lo, w := ttWidth(y)
+	x := slices.Grow(e.nx.x[:0], len(y))[:len(y)]
+	for i, v := range y {
+		x[i] = uint64(v - lo)
+	}
+	e.nx.x = x
+	best = nxShape{w: w, g: 1}
+	if len(x) < 64 {
+		return best, lo, float64(w * len(x))
+	}
+	s0 := best
+	e.nx.remap(&s0)
+	best.est = math.Inf(1)
+	for i, pr := range [...][3]int{{nxNone, 0, 0}, {nxLag, 1, 0}, {nxGrad, 1, 1}, {nxCube, 1, 0}} {
+		if codes && i > 1 {
+			break
+		}
+		t := s0
+		t.pred, t.l, t.m = pr[0], pr[1], pr[2]
+		if t.est = e.nx.spread(e.nx.y, &t); t.est < best.est*0.99 {
+			best = t
+		}
+	}
+	return best, lo, best.est * float64(len(y)) / 8
+}
+
+// repeats reports whether runs of three values come again often enough for an LZ coder.
+func (e *ttEncoder) repeats(y []int64) bool {
+	n := len(y)
+	if n < 64 {
+		return false
+	}
+	e.q = slices.Grow(e.q[:0], n)[:n]
+	e.q[0], e.q[1] = 0, 1
+	for i := 2; i < n; i++ {
+		e.q[i] = (y[i]*0x5851f42d4c957f2d+y[i-1])*0x5851f42d4c957f2d + y[i-2]
+	}
+	l := ttNewLinker(e.tab, n)
+	hit := 0
+	for i := range e.q {
+		if l.next(e.q, i) >= 0 {
+			hit++
+		}
+	}
+	e.tab = l.tab
+	return hit > n/3
+}
+
+func ttZig(v int64) uint64 { return uint64(v<<1) ^ uint64(v>>63) }
+
+// column appends y coded.
+func (e *ttEncoder) column(dst []byte, y []int64, codes bool) []byte {
+	if len(y) == 0 {
+		return dst
+	}
+	s, lo, est := e.shape(y, codes)
+	head := func(how byte) []byte {
+		return append(binary.AppendUvarint(dst, ttZig(lo)), how<<2|byte(bits.TrailingZeros(uint(s.w))))
+	}
+	if est >= 24 && len(y) >= 64 {
+		e.col = slices.Grow(e.col[:0], len(y)*s.w)[:0]
+		for _, v := range y {
+			u := uint64(v - lo)
+			for range s.w {
+				e.col = append(e.col, byte(u))
+				u >>= 8
+			}
+		}
+		how := byte(ttNx)
+		e.blk = e.nx.encode(e.blk[:0], e.col, s)
+		if e.repeats(y) {
+			sc := scEncoders.Get().(*scEncoder)
+			n := len(e.blk)
+			e.blk = sc.block(e.blk, e.col)
+			scEncoders.Put(sc)
+			if len(e.blk)-n < n {
+				e.blk, how = append(e.blk[:0], e.blk[n:]...), ttBlock
+			} else {
+				e.blk = e.blk[:n]
+			}
+		}
+		if len(e.blk) < len(e.col) {
+			return append(binary.AppendUvarint(head(how), uint64(len(e.blk))), e.blk...)
+		}
+	}
+	how := byte(ttSmall)
+	if s.pred != nxNone {
+		how = ttDelta
+		for i := len(y) - 1; i > 0; i-- {
+			y[i] -= y[i-1]
+		}
+		lo, s.w = ttWidth(y)
+	}
+	for k := range s.w { // plane by plane
+		for _, v := range y {
+			e.small = append(e.small, byte(uint64(v-lo)>>(8*k)))
+		}
+	}
+	return head(how)
+}
+
+func (e *ttEncoder) text(c []byte) { e.heap = append(append(e.heap, c...), '\n') }
+
+// strs appends strings, as templates if deep allows and they pay.
+func (e *ttEncoder) strs(dst []byte, s [][]byte, deep bool) []byte {
+	if len(s) == 0 {
+		return dst
+	}
+	if deep && len(s) >= 32 {
+		if out, ok := e.templates(dst, s); ok {
+			return out
+		}
+	}
+	for _, c := range s {
+		e.text(c)
+	}
+	return append(dst, ttHeap)
+}
+
+func (e *ttEncoder) templates(dst []byte, s [][]byte) ([]byte, bool) {
+	type tmpl struct {
+		text  []byte
+		holes int
+		rows  []int32
+	}
+	var ks []tmpl
+	ids := map[string]int{}
+	code := make([]int64, len(s))
+	hs := make([][]byte, 0, 4*len(s))
+	at := make([]int32, len(s)+1)
+	var sk []byte
+	text, size := 0, 0
+	for i, c := range s {
+		if bytes.IndexByte(c, ttHole) >= 0 || bytes.IndexByte(c, ttWord) >= 0 {
+			return dst, false
+		}
+		size += len(c) + 1
+		sk, hs = ttTemplate(sk[:0], hs, c)
+		at[i+1] = int32(len(hs))
+		id, ok := ids[string(sk)]
+		if !ok {
+			id = len(ks)
+			ids[string(sk)] = id
+			ks = append(ks, tmpl{text: slices.Clone(sk), holes: int(at[i+1] - at[i])})
+			if text += len(sk) + 1; len(ks) > len(s)/4+8 {
+				return dst, false
+			}
+		}
+		ks[id].rows = append(ks[id].rows, int32(i))
+		code[i] = int64(id)
+	}
+	if text > size*2/3 {
+		return dst, false
+	}
+	var groups [][]*ttField
+	texts := make([][]byte, len(ks))
+	for id := range ks {
+		k := &ks[id]
+		if len(k.rows) == 1 { // the string itself
+			texts[id], k.holes = s[k.rows[0]], 0
+			continue
+		}
+		var g []*ttField
+		b := make([]byte, 0, len(k.text))
+		h := 0
+		for _, c := range k.text {
+			if c != ttHole && c != ttWord {
+				b = append(b, c)
+				continue
+			}
+			h++
+			if len(k.rows) >= ttOwnRows {
+				f := &ttField{cell: make([][]byte, len(k.rows))}
+				for j, r := range k.rows {
+					f.cell[j] = hs[int(at[r])+h-1]
+				}
+				if ttSame(f.cell) {
+					b = append(b, f.cell[0]...)
+					continue
+				}
+				g = append(g, f)
+			}
+			b = append(b, ttHole)
+		}
+		if texts[id] = b; len(g) > 0 {
+			groups = append(groups, g)
+		}
+	}
+	if len(groups) > 0 && slices.ContainsFunc(groups, func(g []*ttField) bool { return len(g) > ttMaxFields }) {
+		return dst, false
+	}
+	var rest [][]byte
+	for i, c := range code {
+		if k := &ks[c]; k.holes > 0 && len(k.rows) < ttOwnRows {
+			rest = append(rest, hs[at[i]:at[i+1]]...)
+		}
+	}
+	dst = binary.AppendUvarint(append(dst, ttTmpl), uint64(len(ks)))
+	for _, t := range texts {
+		e.text(t)
+	}
+	dst = e.column(dst, code, true)
+	for _, g := range groups {
+		dst = e.group(dst, g, false)
+	}
+	for _, c := range rest {
+		e.text(c)
+	}
+	return dst, true
+}
+
+// group appends the columns of fields with the same rows.
+func (e *ttEncoder) group(dst []byte, fs []*ttField, deep bool) []byte {
+	rough := 0.0
+	for _, f := range fs {
+		if e.classify(f); f.kind != ttStr {
+			rough += e.rough(f, nil, ttOwn) * float64(len(f.v)) / 8
+		}
+	}
+	if deep && rough > float64(e.most)*3/4 { // columns that cost this much alone never gained enough from one another
+		e.most = 0
+		return dst
+	}
+	for j, f := range fs {
+		if f.kind == ttStr {
+			dst = e.strs(append(dst, ttStr), f.cell, deep)
+			continue
+		}
+		codes := f.kind == ttDict
+		if len(f.v) >= 64 {
+			own := e.rough(f, nil, ttOwn)
+			if own*float64(len(f.v)) > 24*8 {
+				type way struct {
+					how, by int
+					c       float64
+				}
+				var ws []way
+				for k, g := range fs[:j] {
+					if g.kind == ttStr {
+						continue
+					}
+					if !codes && g.kind == ttNum {
+						ws = append(ws, way{ttRef, k, e.rough(f, g, ttRef)})
+					}
+					e.links(g)
+					ws = append(ws, way{ttKey, k, e.rough(f, g, ttKey)})
+				}
+				slices.SortStableFunc(ws, func(a, b way) int { return cmp.Compare(a.c, b.c) })
+				_, _, c0 := e.shape(e.residuals(f, nil, ttOwn), codes)
+				for _, w := range ws[:min(3, len(ws))] {
+					if w.c < own*0.97 {
+						if _, _, c := e.shape(e.residuals(f, fs[w.by], w.how), codes); c+4 < c0*0.97 {
+							c0, f.how, f.by = c, w.how, w.by
+						}
+					}
+				}
+			}
+		}
+		b := byte(f.kind) | byte(f.how)<<3
+		if f.masked {
+			b |= 4
+		}
+		dst = append(dst, b)
+		if f.how != ttOwn {
+			dst = append(dst, byte(f.by))
+		}
+		if codes {
+			dst = binary.AppendUvarint(dst, uint64(len(f.dict)))
+			dst = e.strs(dst, f.dict, deep)
+		} else {
+			dst = append(dst, byte(f.dec)|byte(f.trim)<<5, byte(f.pad))
+			if f.masked {
+				y := e.y[:0]
+				for i, m := range f.mask {
+					if y = append(y, int64(m)); m == 2 {
+						e.text(f.cell[i])
+					}
+				}
+				e.y = y
+				dst = e.column(dst, y, true)
+			}
+		}
+		dst = e.column(dst, e.residuals(f, fs[f.by], f.how), codes)
+	}
+	return dst
+}
+
+// encode appends the lines of p coded, or reports that they are no table or one unlikely to come below what DEFLATE makes of them.
+func (e *ttEncoder) encode(dst, p []byte, deflated int) ([]byte, bool) {
+	if len(p) > ttMaxRecord || !e.layout(p) {
+		return dst, false
+	}
+	e.split()
+	if len(e.f) == 0 || len(e.f) > ttMaxFields {
+		return dst, false
+	}
+	n := len(e.f[0].cell)
+	e.heap, e.small = e.heap[:0], e.small[:0]
+	dst = binary.AppendUvarint(dst, uint64(n))
+	dst = binary.AppendUvarint(dst, uint64(len(e.f)))
+	var runs []uint64
+	run, state := uint64(0), false
+	for i, r := range e.isRow {
+		if r != state {
+			runs, run, state = append(runs, run), 0, r
+		}
+		run++
+		if !r {
+			e.heap = append(e.heap, p[e.lines[i]:e.lines[i+1]]...)
+		}
+	}
+	runs = append(runs, run)
+	dst = binary.AppendUvarint(dst, uint64(len(runs)))
+	for _, r := range runs {
+		dst = binary.AppendUvarint(dst, r)
+	}
+	e.text(p[e.lines[len(e.lines)-1]:])
+	e.text(e.prefix)
+	for i, f := range e.f {
+		s := f.sep
+		if i == len(e.f)-1 {
+			s = s[:len(s)-1]
+		}
+		e.text(s)
+	}
+	e.most = deflated
+	body := e.group(nil, e.f, true)
+	if e.most == 0 || len(body) >= e.most || len(e.heap) > ttHeapLimit(len(p)) || len(e.small) > ttHeapLimit(len(p)) || n*len(e.f) > len(p) {
+		return dst, false
+	}
+	sc := scEncoders.Get().(*scEncoder)
+	defer scEncoders.Put(sc)
+	for _, h := range [2][]byte{e.heap, e.small} {
+		dst = binary.AppendUvarint(dst, uint64(len(h)))
+		if len(h) > 0 {
+			e.blk = sc.block(e.blk[:0], h)
+			dst = append(binary.AppendUvarint(dst, uint64(len(e.blk))), e.blk...)
+		}
+	}
+	return append(dst, body...), true
+}
+
+// ttHeapLimit bounds the shared blocks of a record of n bytes.
+func ttHeapLimit(n int) int { return 2*n + 4096 }
+
+// ---- decoder ----
+
+type ttSpan struct{ at, n uint32 } // a string of buf
+
+type ttCol struct {
+	sep            ttSpan
+	kind           int
+	dec, trim, pad int
+	masked         bool
+	v              []int64
+	mask           []byte
+	str            []ttSpan // distinct strings, those of the rows, or those among numbers
+	at             int
+}
+
+// ttDecoder holds the state of one record. buf begins with the shared strings; strings made from templates follow them.
+type ttDecoder struct {
+	b     []byte // what is left of the record
+	bad   bool
+	limit int // most bytes of buf
+	cells int // rows times fields still allowed
+
+	buf            []byte
+	heapAt, heapN  int
+	small          []byte
+	smallAt        int
+	top            []ttCol
+	sub            []ttCol
+	runs           []int
+	tmpl, rest     []ttSpan
+	codes, y       []int64
+	col            []byte
+	tab            []int32
+	first, cnt, cu []int32
+	num            [ttMaxNumber]byte // a number being printed
+}
+
+var ttDecoders = sync.Pool{New: func() any { return new(ttDecoder) }}
+
+func (d *ttDecoder) uint(most int) int {
+	v, k := binary.Uvarint(d.b)
+	if k <= 0 || v > uint64(most) {
+		d.bad = true
+		return 0
+	}
+	d.b = d.b[k:]
+	return int(v)
+}
+
+func (d *ttDecoder) byte() int {
+	if len(d.b) == 0 {
+		d.bad = true
+		return 0
+	}
+	c := d.b[0]
+	d.b = d.b[1:]
+	return int(c)
+}
+
+func (d *ttDecoder) take(n int) []byte {
+	if n > len(d.b) {
+		d.bad = true
+		return nil
+	}
+	s := d.b[:n]
+	d.b = d.b[n:]
+	return s
+}
+
+// text is the next string of the shared block.
+func (d *ttDecoder) text() ttSpan {
+	j := bytes.IndexByte(d.buf[d.heapAt:d.heapN], '\n')
+	if j < 0 {
+		d.bad = true
+		return ttSpan{}
+	}
+	s := ttSpan{uint32(d.heapAt), uint32(j)}
+	d.heapAt += j + 1
+	return s
+}
+
+func (d *ttDecoder) texts(dst []ttSpan, n int) []ttSpan {
+	for ; n > 0 && !d.bad; n-- {
+		dst = append(dst, d.text())
+	}
+	return dst
+}
+
+// column reads len(v) integers.
+func (d *ttDecoder) column(v []int64) {
+	if len(v) == 0 || d.bad {
+		return
+	}
+	z, k := binary.Uvarint(d.b)
+	if k <= 0 {
+		d.bad = true
+		return
+	}
+	d.b = d.b[k:]
+	lo := int64(z>>1) ^ -int64(z&1)
+	h := d.byte()
+	w := 1 << (h & 3)
+	n := len(v)
+	switch h >> 2 {
+	case ttSmall, ttDelta:
+		if n > (len(d.small)-d.smallAt)/w {
+			d.bad = true
+			return
+		}
+		c := d.small[d.smallAt : d.smallAt+n*w]
+		d.smallAt += n * w
+		for i, x := range c[:n] {
+			v[i] = int64(x)
+		}
+		for k := 1; k < w; k++ {
+			for i, x := range c[k*n : (k+1)*n] {
+				v[i] |= int64(x) << (8 * k)
+			}
+		}
+		if h>>2 == ttSmall {
+			for i := range v {
+				v[i] += lo
+			}
+			return
+		}
+		last := int64(0)
+		for i := range v {
+			last += v[i] + lo
+			v[i] = last
+		}
+		return
+	case ttBlock, ttNx:
+	default:
+		d.bad = true
+		return
+	}
+	s := d.take(d.uint(len(d.b)))
+	if d.bad {
+		return
+	}
+	d.col = slices.Grow(d.col[:0], n*w)[:n*w]
+	c := d.col
+	if h>>2 == ttBlock && !scDecode(c, s) || h>>2 == ttNx && !nxDecode(c, s) {
+		d.bad = true
+		return
+	}
+	switch w {
+	case 1:
+		for i := range v {
+			v[i] = lo + int64(c[i])
+		}
+	case 2:
+		for i := range v {
+			v[i] = lo + int64(binary.LittleEndian.Uint16(c[2*i:]))
+		}
+	case 4:
+		for i := range v {
+			v[i] = lo + int64(binary.LittleEndian.Uint32(c[4*i:]))
+		}
+	default:
+		for i := range v {
+			v[i] = lo + int64(binary.LittleEndian.Uint64(c[8*i:]))
+		}
+	}
+}
+
+// strs appends n strings to dst.
+func (d *ttDecoder) strs(dst []ttSpan, n int, deep bool) []ttSpan {
+	if n == 0 || d.bad {
+		return dst
+	}
+	switch h := d.byte(); {
+	case h == ttHeap:
+		return d.texts(dst, n)
+	case h != ttTmpl || !deep:
+		d.bad = true
+		return dst
+	}
+	nk := d.uint(n)
+	d.tmpl = d.texts(d.tmpl[:0], nk)
+	d.codes = slices.Grow(d.codes[:0], n)[:n]
+	d.column(d.codes)
+	if d.bad {
+		return dst
+	}
+	d.cnt, d.first, d.cu = slices.Grow(d.cnt[:0], nk), slices.Grow(d.first[:0], nk), slices.Grow(d.cu[:0], nk)
+	cnt, first, cu := d.cnt[:nk], d.first[:nk], d.cu[:nk]
+	clear(cnt)
+	clear(cu)
+	for _, c := range d.codes {
+		if uint64(c) >= uint64(nk) {
+			d.bad = true
+			return dst
+		}
+		cnt[c]++
+	}
+	nf, rest := 0, 0
+	for k, t := range d.tmpl {
+		holes := bytes.Count(d.span(t), []byte{ttHole})
+		first[k] = int32(nf)
+		if holes == 0 {
+			continue
+		}
+		if cnt[k] < ttOwnRows {
+			rest += holes * int(cnt[k])
+			continue
+		}
+		if holes > ttMaxFields {
+			d.bad = true
+			return dst
+		}
+		for len(d.sub) < nf+holes {
+			d.sub = append(d.sub, ttCol{})
+		}
+		d.group(d.sub[nf:nf+holes], int(cnt[k]), false)
+		if nf += holes; d.bad {
+			return dst
+		}
+	}
+	if d.cells -= rest; d.cells < 0 {
+		d.bad = true
+		return dst
+	}
+	d.rest = d.texts(d.rest[:0], rest)
+	at := 0
+	for _, k := range d.codes {
+		t := d.tmpl[k]
+		s0 := len(d.buf)
+		f := int(first[k])
+		for {
+			s := d.span(t)
+			j := bytes.IndexByte(s, ttHole)
+			if j < 0 {
+				d.buf = append(d.buf, s...)
+				break
+			}
+			if d.buf = append(d.buf, s[:j]...); d.bad || len(d.buf) > d.limit { // of a record no encoder made
+				d.bad = true
+				return dst
+			}
+			t.at, t.n = t.at+uint32(j)+1, t.n-uint32(j)-1
+			if cnt[k] < ttOwnRows {
+				d.buf = append(d.buf, d.span(d.rest[at])...)
+				at++
+				continue
+			}
+			c := &d.sub[f]
+			f++
+			d.buf = d.cell(d.buf, c, int(cu[k]))
+		}
+		cu[k]++
+		dst = append(dst, ttSpan{uint32(s0), uint32(len(d.buf) - s0)})
+	}
+	return dst
+}
+
+func (d *ttDecoder) span(s ttSpan) []byte { return d.buf[s.at : s.at+s.n] }
+
+// cell appends row r of c.
+func (d *ttDecoder) cell(dst []byte, c *ttCol, r int) []byte {
+	switch {
+	case c.kind == ttStr:
+		return append(dst, d.span(c.str[r])...)
+	case c.kind == ttDict:
+		return append(dst, d.span(c.str[c.v[r]])...)
+	case !c.masked || c.mask[r] == 0:
+		return append(dst, d.num[:ttPut(d.num[:], c.v[r], c.dec, c.trim, c.pad)]...)
+	case c.mask[r] == 2:
+		c.at++
+		return append(dst, d.span(c.str[c.at-1])...)
+	}
+	return dst
+}
+
+// group reads the columns of fields of n rows.
+func (d *ttDecoder) group(f []ttCol, n int, deep bool) {
+	if d.cells -= n * len(f); d.cells < 0 {
+		d.bad = true
+	}
+	for i := range f {
+		c := &f[i]
+		h := d.byte()
+		c.kind, c.masked, c.at, c.str = h&3, h&4 != 0, 0, c.str[:0]
+		how, by := h>>3, 0
+		if how != ttOwn {
+			by = d.byte()
+		}
+		if d.bad || c.kind > ttStr || how > ttKey || c.kind == ttStr && h != ttStr || how != ttOwn && (by >= i || f[by].kind == ttStr) || c.kind == ttDict && (c.masked || how == ttRef) {
+			d.bad = true
+			return
+		}
+		if c.kind == ttStr {
+			c.str = d.strs(c.str, n, deep)
+			continue
+		}
+		c.v = slices.Grow(c.v[:0], n)[:n]
+		m := n
+		if c.kind == ttDict {
+			c.str = d.strs(c.str, d.uint(n), deep)
+		} else {
+			x := d.byte()
+			c.dec, c.trim, c.pad = x&31, x>>5, d.byte()
+			if c.dec > 18 || c.trim > 2 || c.pad == 0 || c.pad > 18 && c.pad < ttSpaces || c.pad >= 2*ttSpaces {
+				d.bad = true
+				return
+			}
+			if c.masked {
+				d.column(c.v)
+				if d.bad {
+					return
+				}
+				c.mask = scGrow(c.mask, n)[:n]
+				m = 0
+				ex := 0
+				for r, x := range c.v {
+					if uint64(x) > 2 {
+						d.bad = true
+						return
+					}
+					c.mask[r] = byte(x)
+					if x == 0 {
+						m++
+					} else if x == 2 {
+						ex++
+					}
+				}
+				c.str = d.texts(c.str, ex)
+			}
+		}
+		d.y = slices.Grow(d.y[:0], m)[:m]
+		d.column(d.y)
+		if d.bad {
+			return
+		}
+		var ref []int64
+		if how != ttOwn {
+			ref = f[by].v
+		}
+		d.restore(c, ref, how)
+		if c.kind == ttDict {
+			for _, x := range c.v {
+				if uint64(x) >= uint64(len(c.str)) {
+					d.bad = true
+					return
+				}
+			}
+		}
+	}
+}
+
+// restore fills c.v from the residuals y.
+func (d *ttDecoder) restore(c *ttCol, ref []int64, how int) {
+	y, v := d.y, c.v
+	if !c.masked && how != ttKey {
+		copy(v, y)
+		if how == ttRef {
+			for i := range v {
+				v[i] += ref[i]
+			}
+		}
+		return
+	}
+	var l ttLinker
+	if how == ttKey {
+		l = ttNewLinker(d.tab, len(v))
+		d.tab = l.tab
+	}
+	last, k := int64(0), 0
+	for i := range v {
+		j := -1
+		if how == ttKey {
+			j = l.next(ref, i)
+		}
+		if !c.masked || c.mask[i] == 0 {
+			x := y[k]
+			k++
+			switch {
+			case how == ttRef:
+				x += ref[i]
+			case how == ttOwn:
+			case c.kind == ttNum:
+				if j >= 0 {
+					x += v[j]
+				}
+			case x != 0:
+				x--
+			case j < 0:
+				d.bad = true
+				return
+			default:
+				x = v[j]
+			}
+			last = x
+		}
+		v[i] = last
+	}
+}
+
+// ttDecode fills out with the record b, or reports that b is not a text table of len(out) bytes.
+func ttDecode(out, b []byte) bool {
+	d := ttDecoders.Get().(*ttDecoder)
+	defer ttDecoders.Put(d)
+	*d = ttDecoder{b: b, limit: 2 * ttHeapLimit(len(out)), cells: 2*len(out) + 4096, buf: d.buf[:0], small: d.small[:0], top: d.top, sub: d.sub, runs: d.runs[:0],
+		tmpl: d.tmpl, rest: d.rest, codes: d.codes, y: d.y, col: d.col, tab: d.tab, first: d.first, cnt: d.cnt, cu: d.cu}
+	n, nf := d.uint(len(out)), d.uint(ttMaxFields)
+	rows, others := 0, 0
+	for i := d.uint(2*n + 1); i > 0 && !d.bad; i-- {
+		r := d.uint(len(out))
+		if len(d.runs)%2 == 1 {
+			rows += r
+		} else {
+			others += r
+		}
+		d.runs = append(d.runs, r)
+	}
+	if d.bad || n == 0 || nf == 0 || rows != n || others > len(out) {
+		return false
+	}
+	for _, h := range [2]*[]byte{&d.buf, &d.small} {
+		if l := d.uint(ttHeapLimit(len(out))); l > 0 {
+			*h = slices.Grow(*h, l)[:l]
+			if s := d.take(d.uint(len(d.b))); d.bad || !scDecode(*h, s) {
+				return false
+			}
+		}
+	}
+	d.heapN = len(d.buf)
+	for range others { // lines that are not rows
+		d.text()
+	}
+	tail, prefix := d.text(), d.text()
+	for len(d.top) < nf {
+		d.top = append(d.top, ttCol{})
+	}
+	f := d.top[:nf]
+	for i := range f {
+		f[i].sep = d.text()
+	}
+	d.group(f, n, true)
+	if d.bad || len(d.b) != 0 || d.heapAt != d.heapN || d.smallAt != len(d.small) {
+		return false
+	}
+	d.buf = append(d.buf, d.num[:16]...) // short strings are copied by 16 bytes
+	o, r, other := 0, 0, 0
+	put := func(s []byte) bool {
+		if len(s) > len(out)-o {
+			return false
+		}
+		o += copy(out[o:], s)
+		return true
+	}
+	pre := d.span(prefix)
+	for i, k := range d.runs {
+		if i%2 == 0 {
+			for range k {
+				j := bytes.IndexByte(d.buf[other:], '\n') + 1
+				if !put(d.buf[other : other+j]) {
+					return false
+				}
+				other += j
+			}
+			continue
+		}
+		for ; k > 0; k-- {
+			if !put(pre) {
+				return false
+			}
+			for i := range f {
+				c := &f[i]
+				s := ttSpan{}
+				switch {
+				case c.kind == ttStr:
+					s = c.str[r]
+				case c.kind == ttDict:
+					s = c.str[c.v[r]]
+				case !c.masked || c.mask[r] == 0:
+					if len(out)-o >= ttMaxNumber {
+						o += ttPut(out[o:], c.v[r], c.dec, c.trim, c.pad)
+					} else if !put(d.num[:ttPut(d.num[:], c.v[r], c.dec, c.trim, c.pad)]) {
+						return false
+					}
+				case c.mask[r] == 2:
+					s = c.str[c.at]
+					c.at++
+				}
+				if s.n > 0 {
+					if len(out)-o >= 16 && s.n <= 16 {
+						t, q := d.buf[s.at:][:16], out[o:][:16]
+						x, y := binary.LittleEndian.Uint64(t), binary.LittleEndian.Uint64(t[8:])
+						binary.LittleEndian.PutUint64(q, x)
+						binary.LittleEndian.PutUint64(q[8:], y)
+						o += int(s.n)
+					} else if !put(d.span(s)) {
+						return false
+					}
+				}
+				if c.sep.n == 1 && o < len(out) {
+					out[o] = d.buf[c.sep.at]
+					o++
+				} else if !put(d.span(c.sep)) {
+					return false
+				}
+			}
+			if o == len(out) {
+				return false
+			}
+			out[o] = '\n'
+			o++
+			r++
+		}
+	}
+	return put(d.span(tail)) && o == len(out)
+}
+
+// =============================================================================
 // 4c. Coalesced packed reads
 //
 // A sequential GET walks an object's chunks in manifest order. With a
@@ -18599,7 +20770,11 @@ const packPriceLevel = 6
 // save on it (scPrice). Without that a chunk already stored would look a tenth cheaper than the delta to replace it.
 func packPriceLen(data []byte) int64 {
 	d := packDeflateLen(data)
-	if n := nxPrice(data, d); n < d-d/8 && n <= int64(len(data)-len(data)/16) {
+	n := nxPrice(data, d)
+	if z := tbRecord(data, int(d)); z != nil {
+		n = min(n, int64(len(z)))
+	}
+	if n < d-d/8 && n <= int64(len(data)-len(data)/16) {
 		return n
 	}
 	if packStaticRecords && len(data) > packPresetMaxRecord && float64(d) < dwDcore_entropyRatio(data)*float64(len(data))*7/8 {
@@ -18692,6 +20867,8 @@ type packCompressor struct {
 	// num does the same for numeric records (DF139); samples set it too, since nothing else sees what those save.
 	num  bool
 	nbuf []byte
+	// tab does the same for table records (4b6), wherever num does.
+	tab bool
 	// ref is the constructed reference of the pack being staged (DF132); its records are coded relative to it.
 	ref *packRefEnc
 	rel relCoder
@@ -18777,8 +20954,8 @@ func (c *packCompressor) encode(data []byte) ([]byte, byte) {
 			return d, codec
 		}
 		// A numeric record is read whole, where LZRC restarts by block: it has to be worth that.
-		if num := c.encodeNum(data, len(out)-len(out)/8); num != nil {
-			return num, packCodecNum
+		if num, codec := c.encodeNum(data, len(out)-len(out)/8, len(out)+len(out)/7); num != nil {
+			return num, codec
 		}
 		return out, packCodecNative
 	}
@@ -18791,6 +20968,10 @@ func (c *packCompressor) encode(data []byte) ([]byte, byte) {
 		if n := c.rel.copied; len(out) > len(data)/12 && (n < len(data)/2 || n < 32*len(c.rel.c)) {
 			if d, codec := c.encodeAlone(data); codec != packCodecRaw && len(d)-len(d)/16 < len(out) { // reading pages must save something
 				return d, codec
+			}
+		} else if c.tab && len(out) > len(data)/50 { // tables do
+			if z := tbRecord(data, 2*len(out)); z != nil && len(z)-len(z)/16 < len(out) {
+				return z, packCodecTable
 			}
 		}
 		return out, packCodecRel2
@@ -18823,14 +21004,18 @@ func (c *packCompressor) encodeAlone(data []byte) ([]byte, byte) {
 		return c.prior, c.priorCodec
 	}
 	out, codec := c.encodeIndependent(data)
-	if len(data) <= packPresetMaxRecord || !c.static && !c.num {
+	if len(data) <= packPresetMaxRecord || !c.static && !c.num && !c.tab {
 		return out, codec
 	}
-	if num := c.encodeNum(data, min(len(out), len(data)-len(data)/16+1)); num != nil {
-		if len(num) < len(out)-len(out)/8 { // no static block gets that far on numbers
-			return num, packCodecNum
+	if num, ncodec := c.encodeNum(data, min(len(out), len(data)-len(data)/16+1), len(out)); num != nil {
+		far := len(out) / 8 // no static block gets that far on numbers
+		if ncodec == packCodecTable && num[0] == tbLines {
+			far = len(out) * 3 / 8 // nor this far on lines
 		}
-		out, codec = num, packCodecNum
+		if len(num) < len(out)-far {
+			return num, ncodec
+		}
+		out, codec = num, ncodec
 	}
 	if !c.static || codec == packCodecRaw {
 		return out, codec
@@ -18838,22 +21023,33 @@ func (c *packCompressor) encodeAlone(data []byte) ([]byte, byte) {
 	e := scEncoders.Get().(*scEncoder)
 	c.sbuf = e.block(c.sbuf[:0], data)
 	scEncoders.Put(e)
-	if len(c.sbuf) >= len(out) {
+	n := len(c.sbuf)
+	if codec == packCodecTable && out[0] == tbLines { // lines take twice as long to read: they have to save a sixteenth
+		n -= n / 16
+	}
+	if n >= len(out) {
 		return out, codec
 	}
 	return c.sbuf, packCodecStatic
 }
 
-// encodeNum returns data's numeric record if num allows it and it is shorter than below bytes.
-func (c *packCompressor) encodeNum(data []byte, below int) []byte {
-	if !c.num {
-		return nil
+// encodeNum returns data's numeric record if num allows it, or its table record if tab does and that is shorter,
+// and the codec, if one is shorter than below bytes. DEFLATE takes about deflated.
+func (c *packCompressor) encodeNum(data []byte, below, deflated int) ([]byte, byte) {
+	var out []byte
+	var codec byte
+	if c.num {
+		var ok bool
+		if c.nbuf, ok = nxRecord(c.nbuf[:0], data, below); ok {
+			out, codec, below = c.nbuf, packCodecNum, len(c.nbuf)
+		}
 	}
-	var ok bool
-	if c.nbuf, ok = nxRecord(c.nbuf[:0], data, below); !ok {
-		return nil
+	if c.tab {
+		if z := tbRecord(data, deflated); z != nil && len(z) < below {
+			return z, packCodecTable
+		}
 	}
-	return c.nbuf
+	return out, codec
 }
 
 func (c *packCompressor) encodeIndependent(data []byte) ([]byte, byte) {
@@ -54670,14 +56866,17 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
 	}
 	if comp != nil {
 		// Cold packs bound for a remote get restartable LZRC records (DF23): the strongest coder, read by block.
-		saved, savedLog, savedStatic, savedNum := comp.native, comp.blockLog, comp.static, comp.num
+		saved, savedLog, savedStatic, savedNum, savedTab := comp.native, comp.blockLog, comp.static, comp.num, comp.tab
 		comp.native = t == tierCold && len(comp.prefix) == 0 && (s.denseCold() || nativeColdRecords && comp.carry.mostlyNative(batch))
 		if comp.native && comp.blockLog == 0 {
 			comp.blockLog = nativeBlockLog
 		}
 		comp.static = packStaticRecords && !comp.native && comp.blockLog == 0
 		comp.num = packNumeric && (comp.native || comp.blockLog == 0)
-		defer func() { comp.native, comp.blockLog, comp.static, comp.num = saved, savedLog, savedStatic, savedNum }()
+		comp.tab = packTables && (comp.native || comp.blockLog == 0)
+		defer func() {
+			comp.native, comp.blockLog, comp.static, comp.num, comp.tab = saved, savedLog, savedStatic, savedNum, savedTab
+		}()
 		comp.blk, comp.preset = nil, false
 		if comp.native {
 			if d, ok := comp.carry.keepDict(batch, read); ok {
@@ -55088,10 +57287,12 @@ func (s *Store) stageRecordsParallel(b *packBuilder, batch []compactCandidate, r
 				c = newPackCompressor()
 			}
 			c.blockLog, c.blk, c.preset, c.native, c.carry, c.static, c.num, c.ref = tmpl.blockLog, tmpl.blk, tmpl.preset, tmpl.native, tmpl.carry, tmpl.static, tmpl.num, tmpl.ref
+			c.tab = tmpl.tab
 			return c
 		}, func(c *packCompressor) {
 			if c != nil {
 				c.blk, c.dfor, c.preset, c.native, c.carry, c.static, c.num, c.ref = nil, nil, false, false, nil, false, false, nil
+				c.tab = false
 				stageCompressors.Put(c)
 			}
 		}, func(comp *packCompressor, k int) {
@@ -55226,7 +57427,7 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 	// One pass finds the store format version and the features the records
 	// need; the features are then recorded in a fixed order.
 	need := storeFormatVersionPacked
-	var v2, native, bigDict, blocked, preset, static, ref, ref2, num bool
+	var v2, native, bigDict, blocked, preset, static, ref, ref2, num, tab bool
 	var refs refLayout
 	root, rooted := packRootOf(entries)
 	rooted = rooted && info.id == hex.EncodeToString(root[:])
@@ -55253,6 +57454,8 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 			ref2 = true
 		case packCodecNum:
 			num = true
+		case packCodecTable:
+			tab = true
 		}
 		need = storeFormatVersionCompressed
 	}
@@ -55266,7 +57469,7 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 	for _, f := range []struct {
 		on   bool
 		name string
-	}{{v2, packHeaderV2Feature}, {rooted, packRootFeature}, {native, packNativeFeature}, {bigDict, nativeDictFeature}, {blocked, packBlockedFeature}, {preset, packPresetFeature}, {static, packStaticFeature}, {ref, packRefFeature}, {ref2, packRef2Feature}, {num, packNumFeature}, {refs.parts > 0, packJoinFeature}} {
+	}{{v2, packHeaderV2Feature}, {rooted, packRootFeature}, {native, packNativeFeature}, {bigDict, nativeDictFeature}, {blocked, packBlockedFeature}, {preset, packPresetFeature}, {static, packStaticFeature}, {ref, packRefFeature}, {ref2, packRef2Feature}, {num, packNumFeature}, {tab, packTableFeature}, {refs.parts > 0, packJoinFeature}} {
 		if !f.on {
 			continue
 		}
@@ -55645,6 +57848,7 @@ type RepackResult struct {
 	// RawMinBenefit: fully raw live packs screened and selected (DF72).
 	RawCandidates int `json:"raw_candidate_packs,omitempty"`
 	RawSelected   int `json:"raw_selected_packs,omitempty"`
+	TableSelected int `json:"table_selected_packs,omitempty"` // coded packs that shrink as table records (-recompress)
 	// Small-pack consolidation: live packs added only for their size.
 	ConsolidatedPacks int   `json:"consolidated_packs,omitempty"`
 	ConsolidatedBytes int64 `json:"consolidated_bytes,omitempty"`
@@ -55822,6 +58026,7 @@ type rawSampler struct {
 func newRawSampler(st *packState, live *liveSet, blockLog uint8) *rawSampler {
 	r := &rawSampler{st: st, live: live, comp: newBlockCompressor(true, blockLog)}
 	r.comp.num = packNumeric && blockLog == 0
+	r.comp.tab = packTables && blockLog == 0
 	return r
 }
 
@@ -56001,6 +58206,61 @@ func (s *Store) selectRawGain(us, sel []packUsage, live *liveSet, minBenefit flo
 	return sel
 }
 
+// selectTableGain adds to sel the live packs whose coded records shrink by minBenefit as table records (4b6): packs of
+// builds that did not know them, which nothing else would code again. A few records of each pack tell.
+func (s *Store) selectTableGain(us, sel []packUsage, live *liveSet, minBenefit float64, res *RepackResult) []packUsage {
+	chosen := map[int32]bool{}
+	for _, u := range sel {
+		chosen[u.idx] = true
+	}
+	st := s.packSnap()
+	r := newRawSampler(st, live, 0)
+	defer r.close()
+	for _, u := range us {
+		if chosen[u.idx] || u.LiveRecords == 0 || u.CompressedRecs == 0 || remoteBodyAt(st.packs[u.idx].path) != nil {
+			continue
+		}
+		stored, coded, err := r.asTables(u)
+		if err != nil {
+			continue // unreadable: left to verify and repair
+		}
+		if u.gain = u.gainOf(float64(stored-coded) / float64(max(1, u.LiveLogicalBytes))); stored > 0 && float64(stored-coded) >= minBenefit*float64(stored) {
+			sel = append(sel, u)
+			res.TableSelected++
+		}
+	}
+	res.BenefitProbeBytes += r.read
+	return sel
+}
+
+// asTables gives the stored bytes of a sample of u's live records that decode alone, and their bytes as table records where
+// those are shorter.
+func (r *rawSampler) asTables(u packUsage) (stored, coded int64, err error) {
+	defer remoteQuietPack(r.st.packs[u.idx].path)()
+	_, es, err := loadPackFile(r.st.packs[u.idx].path)
+	if err != nil {
+		return 0, 0, err
+	}
+	es = slices.DeleteFunc(es, func(e packEntry) bool {
+		return !packSelfCoded(e.codec) && e.codec != packCodecNative || e.logical < nxMinRecord || !r.live.has(e.sha)
+	})
+	for k := range min(rawSampleStrata, len(es)) {
+		e := es[k*len(es)/min(rawSampleStrata, len(es))]
+		data, err := r.st.readPackedH(e.sha, packLoc{pack: u.idx, tier: u.tier, codec: e.codec, logical: e.logical, stored: e.stored, off: e.off}, &r.handles)
+		if err != nil {
+			return 0, 0, err
+		}
+		r.read += int64(e.stored)
+		n := int64(e.stored)
+		stored += n
+		if z := tbRecord(data, len(data)); z != nil {
+			n = min(n, int64(len(z)))
+		}
+		coded += n
+	}
+	return stored, coded, nil
+}
+
 // replacePacks removes the doomed packs after republishing every live chunk
 // that lacks a verified copy elsewhere. See the section comment for the
 // order; doomed must come from packUsages on this store.
@@ -56177,15 +58437,21 @@ func (cc *coldCarry) priorAlone(sum [32]byte, comp *packCompressor) ([]byte, byt
 		return nil, 0
 	}
 	r, ok := cc.plain[sum]
-	if !ok || !comp.static || r.e.codec != packCodecStatic && !(r.e.codec == packCodecNum && comp.num) && (r.e.codec != packCodecDeflate || r.e.logical > packPresetMaxRecord) {
+	if !ok || !comp.static || r.e.codec != packCodecStatic && !(r.e.codec == packCodecNum && comp.num) && !(r.e.codec == packCodecTable && comp.tab) && (r.e.codec != packCodecDeflate || r.e.logical > packPresetMaxRecord) {
 		return nil, 0
 	}
 	payload, _, err := cc.readCarry(r)
 	if err != nil {
 		return nil, 0
 	}
-	if _, err := cc.decodeCarried(r, payload, packDictValue{}); err != nil {
+	data, err := cc.decodeCarried(r, payload, packDictValue{})
+	if err != nil {
 		return nil, 0
+	}
+	if comp.tab && r.e.codec != packCodecTable { // a build before table records may have coded it
+		if z := tbRecord(data, len(payload)+len(payload)/6); z != nil && len(z) < len(payload)-len(payload)/16 {
+			return nil, 0
+		}
 	}
 	return payload, r.e.codec
 }
@@ -57491,6 +59757,7 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 			}
 			comp.static = slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecStatic })
 			comp.num = slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecNum })
+			comp.tab = slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecTable })
 			info, _, err := verifyPackFileWhile(paths[u.idx], func(e packEntry, data, stored []byte) bool {
 				res.PreflightReadBytes += int64(len(data))
 				encoded, codec := comp.encode(data)
@@ -57858,6 +60125,8 @@ func (s *Store) repack(rr *reachabilityResult, opt repackOptions) (RepackResult,
 		sel = slices.Clone(us)
 	} else if opt.Compress && opt.Recompress && opt.BlockLog > 0 {
 		sel = s.selectReblockable(us, sel, live, opt.BlockLog)
+	} else if opt.Compress && opt.Recompress && packTables {
+		sel = s.selectTableGain(us, sel, live, cmp.Or(opt.RawMinBenefit, archiveMinBenefit), &res)
 	}
 	if opt.MinBenefit > 0 {
 		sel = s.screenRepackBenefit(sel, live, opt, &res)
@@ -58014,7 +60283,7 @@ func runRepack(args []string) {
 	compression := fs.String("compression", "auto", "record compression for rewritten packs: auto (DEFLATE when it saves space) or off (raw records)")
 	asJSON := fs.Bool("json", false, "emit JSON instead of human-readable text")
 	tierName := fs.String("tier", "all", "only repack packs in this tier: hot, warm, cold, or all (replacements always stay in their tier)")
-	recompress := fs.Bool("recompress", false, "also rewrite every live pack that holds raw records, whatever it saves (needs -compression auto)")
+	recompress := fs.Bool("recompress", false, "also rewrite every live pack that holds raw records, whatever it saves, and packs of older builds that table records shrink by -raw-min-benefit (needs -compression auto)")
 	rawBenefit := fs.Float64("raw-min-benefit", archiveMinBenefit, "with -compression auto, also rewrite fully raw live packs (segments, direct ingest) whose dead bytes plus sampled compression saving reach this fraction of the pack (0: off)")
 	keepUnchanged := fs.Bool("keep-unchanged", false, "prove and retain identical replacement packs during recompress (research)")
 	verifiedRaw := fs.Bool("verified-raw-carry", false, "authenticate raw carried bytes in the sealed replacement before publication (research, needs -compression off)")
@@ -136704,7 +138973,7 @@ func (s *Store) authLowerFloor() (int, error) {
 	// Journal-shape features (DF40) describe journal frames and history files, which a
 	// revert never rewrites: they stay too.
 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
-		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != packStaticFeature && x != packNumFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
+		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
 			x != journalCompact2Feature && x != journalFoldFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
 			x != manifestPagesFeature && // and chunk list nodes (DF145)
@@ -136739,7 +139008,7 @@ func (s *Store) newMaterialSink(size int64) *packSink {
 	if p.comp == nil {
 		p.comp = newPackCompressor()
 	}
-	p.comp.static, p.comp.num = packStaticRecords, packNumeric
+	p.comp.static, p.comp.num, p.comp.tab = packStaticRecords, packNumeric, packTables
 	return p
 }
 
@@ -147778,18 +150047,18 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "f6467a71ac96ffd8175239a8b3cf8e557d17cdae01b78f23fde71cebfeccbb97",
+	'C': "11e54f04a1270ee0bd5288c05d785dd10d5588b1bc4256ef2a78eb635c021a1b",
 	'D': "c3e57dd27be008b2754d46c50a00166790e9346d371d490fc4ccb1f9e0efd06b",
 	'E': "c3e57dd27be008b2754d46c50a00166790e9346d371d490fc4ccb1f9e0efd06b",
 	'F': "",
 	'G': "",
 	'H': "6547203ad09306ab2e9ce36504e0f66623024b3a96e885d3b21ec2877e63f1a4",
-	'J': "6538d2f8c592b6ee4d74e71699541c22b2e82f420361f85591534efc2511be9b",
+	'J': "50a4819dd3839db00203a4adbcb2e961994008ed8fdbbf1729a4a7130d62caab",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "088a05861765cb581c34f1ce174dac7a6e9525869e4cce6c28d40e7488367c31",
-	'P': "088a05861765cb581c34f1ce174dac7a6e9525869e4cce6c28d40e7488367c31",
+	'O': "91aa583b2cb17f7b2782be67a5ab80ac3b498869ee2f5a34de7d597f813ad695",
+	'P': "91aa583b2cb17f7b2782be67a5ab80ac3b498869ee2f5a34de7d597f813ad695",
 	'R': "2ec2207d2aae76e0c455e8835f15b60a6c242363d86df0041d8231a6e26d2e5e",
 	'S': "cf2990e2edba1b774212df339da6b90489a593a9b51482c27d7ed149a780fdf1",
 	'Z': "",
@@ -147801,7 +150070,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "40b9109dadb102a9d675c9b2af9ca4ba5ebd20ffec5e20ea4bf6e2419a6a4622"
+const rgProducerSource = "3c06ebe51e358f2361cf3a6b928453b04fe8de993bfb70139c9d359e637147fe"
 
 // END rgProducerSource
 
@@ -172127,7 +174396,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature {
 			return x
 		}
 	}
