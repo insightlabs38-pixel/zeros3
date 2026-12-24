@@ -1,0 +1,19 @@
+# code/defects.py: 17 planted, 14 caught by the first tests. The three others (a build error of the plant once, then not noticed) led to more cases in the tests; second run of those:
+caught  edits go on between the namespace and the volumes: TestDF179OneInstant
+caught  the captured state is a checkpoint of the engine's own: TestDF179OneInstant TestDF179KeepsGenerations TestDF179Series
+caught  a checkpoint at rest is not kept: TestDF179KeepsGenerations
+caught  trees are looked at before the lock: TestDF179OneInstant
+caught  a mount's generation is not taken from it: TestDF179MountKeeps
+caught  a mount owns what it finds: TestDF179MountKeeps
+caught  manifests are stored before their content: TestDF179Send TestDF179SnapshotOfBodies TestDF179Crash
+caught  the descriptor is not compared with its manifests: TestDF179SnapshotOfBodies
+caught  a resumed file is kept by its size: TestDF179Restore
+caught  a resumed block is kept unread: TestDF179Restore
+caught  a refused capture leaves its snapshot: TestDF179Expected
+caught  prune removes what another capture names: TestDF179Series
+caught  other files are not refused: TestDF179Expected
+caught  a volume at rest is nobody's to remove: TestDF179KeepsGenerations
+# after the tests were extended
+caught  a chunk kept only in a body counts for other manifests: TestDF179SnapshotOfBodies
+caught  flushed edits after a crash are ignored: TestDF179KeepsGenerations
+caught  a resumed chunk is kept unread: TestDF179Restore

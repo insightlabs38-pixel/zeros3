@@ -206,6 +206,22 @@ func TestDF179KeepsGenerations(t *testing.T) {
 	write(d, "end")
 	mustOK(t, d.Close())
 	mustOK(t, s2.captureHas(&c2.Members[0]))
+
+	// The same over a head that is not a checkpoint.
+	d, err = s2.VolumeOpenSession(vol, 0, [16]byte{2})
+	mustOK(t, err)
+	write(d, "log")
+	mustOK(t, d.Flush())
+	mustOK(t, os.CopyFS(filepath.Join(copyDir, "s3"), os.DirFS(filepath.Join(copyDir, "s"))))
+	mustOK(t, d.Close())
+	s3 := df163Open(t, filepath.Join(copyDir, "s3"))
+	rd, err := s3.VolumeOpenReader(vol, df179Take(t, s3, c.Series).Members[0].Generation)
+	mustOK(t, err)
+	defer rd.Close()
+	p := make([]byte, 3)
+	if _, err = rd.ReadAt(p, 100); err != nil || string(p) != "log" {
+		t.Fatalf("%q %v", p, err)
+	}
 }
 
 // df179App is an application with all kinds of members, and what its files are.
@@ -470,15 +486,21 @@ func TestDF179SnapshotOfBodies(t *testing.T) {
 	}
 	_, err = a.PutObject("b", "again", next, "", nil)
 	mustOK(t, err)
-	_, err = a.PutObject("b", "third", third, "", nil)
-	mustOK(t, err)
+	mixed := slices.Concat(old, df150Bytes(rng, 1000)) // needs chunks of the older object that only its body holds
+	for _, x := range []struct {
+		k string
+		b []byte
+	}{{"third", third}, {"older", old}, {"mixed", mixed}} {
+		_, err = a.PutObject("b", x.k, x.b, "", nil)
+		mustOK(t, err)
+	}
 	id := df140Snap(t, a, "b")
 	res, err := transferRoot(rootTransferConfig{Source: ca, Dest: cb, Snapshot: true, ID: id, Workers: 2, WireMbit: 100})
 	mustOK(t, err)
-	if res.Bytes > 300_000 || res.Manifests != 2 {
+	if res.Bytes > 400_000 || res.Manifests != 4 {
 		t.Fatalf("%+v", res)
 	}
-	for k, v := range map[string][]byte{"k": next, "again": next, "third": third} {
+	for k, v := range map[string][]byte{"k": next, "again": next, "third": third, "older": old, "mixed": mixed} {
 		f, err := b.SnapshotOpenFile(id, k)
 		mustOK(t, err)
 		p := make([]byte, f.Size)
@@ -609,6 +631,11 @@ func TestDF179Restore(t *testing.T) {
 		return err
 	}))
 	mustOK(t, os.Truncate(at(".conf.part/etc/ro"), 100_000))
+	ro, err := os.ReadFile(at(".conf.part/etc/ro"))
+	mustOK(t, err)
+	mustOK(t, os.Chmod(at(".conf.part/etc/ro"), 0o600))
+	ro[10] ^= 1
+	mustOK(t, os.WriteFile(at(".conf.part/etc/ro"), ro, 0))
 	mustOK(t, os.Remove(at(".conf.part/link")))
 	if big == "" {
 		t.Fatal("no file was left")

@@ -210811,7 +210811,8 @@ func (s *Store) CaptureTake(req CaptureRequest, release func()) (res *CaptureRes
 	if s.sharedOpen {
 		return nil, errors.New("capture: the store is open read-only")
 	}
-	defer s.beginOp()()
+	end := sync.OnceFunc(s.beginOp())
+	defer end()
 	head, err := s.CaptureAt(req.Series, 0, false)
 	if err == nil && head.Operation == req.Operation {
 		head.Present = true
@@ -210895,7 +210896,7 @@ func (s *Store) CaptureTake(req CaptureRequest, release func()) (res *CaptureRes
 	}
 	c.release()
 	fireTestHook(hookCaptureMembers)
-	if release != nil {
+	if end(); release != nil { // readers hold the members: maintenance need not wait for the lists to be read
 		release()
 	}
 	for i := range rec.Members {

@@ -3,13 +3,13 @@ import concurrent.futures, os, shutil, subprocess, sys
 
 repo, work = sys.argv[1], sys.argv[2]
 D = [  # what, old, new (first occurrence after the marker), marker
-    ("edits go on while the namespace is looked at", "		defer l.unlock()\n		heads, err", "		l.unlock()\n		defer l.lock()\n		heads, err", "func (s *Store) captureTry"),
+    ("edits go on between the namespace and the volumes", "		c.heads = heads\n", "		c.heads = heads\n		l.unlock()\n		time.Sleep(3 * time.Millisecond)\n		l.lock()\n", "func (s *Store) captureTry"),
     ("the captured state is a checkpoint of the engine's own", "c.frozen[vol] = d.freeze(false)", "c.frozen[vol] = d.freeze(true)", "func (s *Store) captureTry"),
     ("a checkpoint at rest is not kept", " || slices.Contains(d.own, d.head.Gen)", "", "func (s *Store) captureTry"),
     ("trees are looked at before the lock", "		c.heads = heads\n", "		for id, r := range heads {\n			if r.tree == nil {\n				c.heads[id] = r\n			}\n		}\n", "func (s *Store) captureTry"),
     ("a mount's generation is not taken from it", "delete(w.own, r.gen)", "_ = w", "func (s *Store) captureTry"),
     ("a mount owns what it finds", "t.own = map[uint64]bool{}", "t.own = map[uint64]bool{t.head.Gen: true}", "func (s *Store) newMount"),
-    ("flushed edits after a crash are ignored", "info.Records > 0 ||", "false ||", "func (s *Store) captureHeads"),
+    ("flushed edits after a crash are ignored", "info.Records > 0 ||", "info.Records < 0 ||", "func (s *Store) captureHeads"),
     ("a chunk kept only in a body counts for other manifests", "seen[sum] || s.knownPresent(sum, int(c.Length)) || whole {", "seen[sum] || s.knownPresent(sum, int(c.Length)) || whole {\n			seen[sum] = true", "func (s *Store) contentMissing"),
     ("manifests are stored before their content", "len(miss) > 0 {\n		o.Status", "false {\n		o.Status", "func (s *Store) SnapshotManifests"),
     ("the descriptor is not compared with its manifests", "m.TotalLength != e.Size ||", "false &&", "func (s *Store) SnapshotImport"),
@@ -35,7 +35,7 @@ def run(i):
             if f != "zeros3.go":
                 os.symlink(f"{repo}/{f}", f"{d}/{f}")
     open(d + "/zeros3.go", "w").write(src[:at] + new + src[at + len(old):])
-    r = subprocess.run(["go", "test", "-count=1", "-run", "TestDF179", "."], cwd=d, capture_output=True, text=True)
+    r = subprocess.run(["go", "test", "-count=1", "-vet=off", "-timeout", "90s", "-run", "TestDF179", "."], cwd=d, capture_output=True, text=True)
     lines = [l for l in r.stdout.splitlines() if l.startswith("--- FAIL") or l.startswith("panic")]
     shutil.rmtree(d)
     if r.returncode and not lines:
@@ -43,6 +43,6 @@ def run(i):
     return f"{'caught ' if r.returncode else 'MISSED '} {what}: {' '.join(l.split()[2] if l.startswith('---') else l for l in lines)}"
 
 
-with concurrent.futures.ThreadPoolExecutor(3) as ex:
-    for l in ex.map(run, range(len(D))):
+with concurrent.futures.ThreadPoolExecutor(2) as ex:
+    for l in ex.map(run, [int(x) for x in sys.argv[3:]] or range(len(D))):
         print(l, flush=True)
