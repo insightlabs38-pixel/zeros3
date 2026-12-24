@@ -19,3 +19,16 @@ Files longer than 6 MB are cut to 6 MB from their middle third (text) or start (
 Expected, reported as they come: (1) csv packs 25% smaller or more, log and json 10%, bin 10%; (2) controls within 0.5% in bytes and 15% in maintenance CPU;
 (3) maintenance CPU over csv, log and json no higher than the pin's; (4) every object read back exactly, verify -deep clean; (5) whole and ranged
 reads of csv cost up to twice the pin's CPU. Two interleaved runs per arm (pin new new pin), nothing else running.
+
+# Second held-out set, written 2026-12-24T17:20:51Z before its fetch
+
+The first set (blob 28bb6431's) read back exactly but maintenance took 16% more CPU on csv and 47% on ver: tables were coded in full before they lost to
+the static block. The candidate now estimates first (zeros3.go blob 350865d46d04b5ca2ec2b8a9b619af41731e36ef); no stored record of the first set changed. It is
+development data for CPU from here on. The coder does not change after this.
+
+- csv2: UCI 851 Steel_industry_data.csv; UCI 2 adult.data; Divvy 202401 trips; USGS all_month.csv earthquakes; NOAA GSOD 2019/72565003017.csv; UCI 501 one Beijing
+  multi-site air quality station
+- log2: loghub Hadoop (largest container logs, one file), Android_v1
+- bin2: lidar AL_BlountCo_2010 root tile as LAS; TESS sector 1 light curve of the next target listed after 8195886
+- ctl2: jquery and typescript lib .js of npm as they come; a Debian or conda binary package's ELF library; the Android archive itself
+Expected: csv2 and log2 packs 25% smaller, controls equal; maintenance CPU of csv2, log2 at most 1.05 of the pin's, ctl2 1.10.

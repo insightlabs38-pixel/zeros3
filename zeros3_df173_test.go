@@ -131,7 +131,7 @@ func TestDF173RowsExact(t *testing.T) {
 func TestDF173RowsSearch(t *testing.T) {
 	for _, head := range []int{0, 7, 33} {
 		p := df173Points(3, 2000, head)
-		z := tbRecord(p)
+		z := tbRecord(p, len(p))
 		if z == nil {
 			t.Fatalf("head %d: no row record", head)
 		}
@@ -148,7 +148,7 @@ func TestDF173RowsSearch(t *testing.T) {
 	if _, _, _, ok := new(rxEncoder).plan(grid); ok {
 		t.Fatal("an array of one width planned as rows")
 	}
-	if tbRecord(genRandomBytes(54, 64<<10)) != nil {
+	if tbRecord(genRandomBytes(54, 64<<10), 64<<10) != nil {
 		t.Fatal("noise coded as a table")
 	}
 	c := newPackCompressor()
@@ -235,7 +235,7 @@ func df173Lines(seed uint64, kind string, n int) []byte {
 var df173Kinds = []string{"csv", "crlf", "odd", "keyed", "json", "padded", "log"}
 
 func df173EncodeLines(p []byte) ([]byte, bool) {
-	return new(ttEncoder).encode([]byte{tbLines}, p)
+	return new(ttEncoder).encode([]byte{tbLines}, p, 2*len(p))
 }
 
 // TestDF173LinesExact: tables of every kind, cut anywhere, come back bit for bit.
@@ -391,8 +391,8 @@ func TestDF173Cache(t *testing.T) {
 			ok := true
 			for j := range 40 {
 				q := df173Points(uint64(100*i+j), 200, i)
-				df173Exact(t, q, tbRecord(q))
-				ok = ok && bytes.Equal(tbRecord(p), want)
+				df173Exact(t, q, tbRecord(q, len(q)))
+				ok = ok && bytes.Equal(tbRecord(p, len(p)), want)
 			}
 			done <- ok
 		}()
