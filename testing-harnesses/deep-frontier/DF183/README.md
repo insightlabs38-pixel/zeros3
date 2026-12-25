@@ -41,3 +41,4 @@ Host: 4 vCPU, 15 GiB, ext4, Go 1.27.5. "Atlas" is in no branch; DF142, 143, 167,
 - Under the pause a file proven by the same command is trusted by inode, size and times. Media damage in those seconds is not seen; `move` without `-endpoint` still reads everything.
 - A write that outlasts `-wait` makes the move give up. Volume sessions end as at a restart. `-nbd` and mounts must be stopped. Stores with a remote are refused, as before.
 - The service's `-store` must be changed by hand; a restart on the old directory serves old data, read-only.
+- Tests: raw/tests.txt. Planted defects, all 10 caught at the end, one of them after a test was added: raw/defects.txt.

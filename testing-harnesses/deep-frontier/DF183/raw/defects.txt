@@ -1,0 +1,13 @@
+change time ignored | caught by TestDF183SeenTrustsNothingThatChanged
+grown file's prefix not compared | caught by TestDF183SeenTrustsNothingThatChanged
+writes in progress not awaited | caught by TestDF183FailuresKeepOneWriter
+instance not compared | caught by TestDF183Authority
+seal kept after a failure | caught by TestDF183FailuresKeepOneWriter
+writer reopened after the commit | caught by TestDF183FailuresKeepOneWriter
+other commands' lock ignored | caught by TestDF183FailuresKeepOneWriter
+fresh file trusted by its times | caught by TestDF183SeenTrustsNothingThatChanged
+writes not held | caught by TestDF183MoveUnderClients, TestDF183FailuresKeepOneWriter
+old store closed under its readers | caught by TestDF183FailuresKeepOneWriter
+
+First run: "writes not held" was no real change (a second look at the gate held them), "old store closed under its readers" was MISSED; the test was added.
+"fresh file trusted by its times" did not build. All three were run again.
