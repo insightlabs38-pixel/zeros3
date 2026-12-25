@@ -1,0 +1,178 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -149,22 +149,22 @@
+ //    91760    Portable snapshot bundles (`zeros3 bundle`)
+ //    93699    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+ //    94579    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   114667    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   128773    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   137359    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   138456    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   139595    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   141032    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   142269    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   143724    Verified decoded-window cache (B9)
+-//   146497    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   147842    Windowed and estimated similarity deltas (extracted dcore)
+-//   150522    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   158709    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   164981    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   167202    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   170868    CLI dispatch, HTTP server/startup, and main
+-//   191554    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   114738    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   128844    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   137430    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   138527    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   139666    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   141103    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   142340    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   143795    Verified decoded-window cache (B9)
++//   146568    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   147913    Windowed and estimated similarity deltas (extracted dcore)
++//   150593    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   158780    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   165052    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   167273    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
++//   170939    CLI dispatch, HTTP server/startup, and main
++//   191625    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -95302,8 +95302,13 @@
+ 	order      []repCacheKey // insertion order: oldest first
+ 	rootTicket uint64
+ 	frontDebt  int
+-	hits       atomic.Int64
+-	misses     atomic.Int64
++	// One exclusive, idle Zstd restart workspace, charged to this same
++	// cache budget. It is the first entry dropped under pressure.
++	zsScratch      *repZSmatchModel
++	zsScratchCost  int64
++	zsScratchEpoch uint64
++	hits           atomic.Int64
++	misses         atomic.Int64
+ }
+ 
+ type repCacheKey struct {
+@@ -95501,9 +95506,15 @@
+ 	c.reps, c.derived, c.roots, c.order, c.cost = map[[32]byte]repCacheRep{}, map[[32]byte]repCacheDerived{}, map[string]repCacheRoot{}, nil, 0
+ 	c.rootTicket = 0
+ 	c.frontDebt = 0
++	c.zsScratch, c.zsScratchCost = nil, 0
++	c.zsScratchEpoch++
+ }
+ 
+ func (c *repReadCache) evictLocked() {
++	if c.cost > c.max && c.zsScratch != nil {
++		c.cost -= c.zsScratchCost
++		c.zsScratch, c.zsScratchCost = nil, 0
++	}
+ 	for c.cost > c.max && len(c.order) > 0 {
+ 		k := c.order[0]
+ 		c.order[0] = repCacheKey{}
+@@ -112943,6 +112954,8 @@
+ 	var pw *repPlainWin
+ 	var rf *repZSreplayFrame
+ 	var units *bufio.Reader
++	loan := zsScratchLoan{cache: c.env.Cache}
++	defer loan.release()
+ 	for ; i < len(z.segs) && clip.pos < end; i++ {
+ 		sg := z.segs[i]
+ 		f := &z.s.Frames[sg.frame]
+@@ -112966,7 +112979,7 @@
+ 				}
+ 			}
+ 			if rf == nil {
+-				if rf, err = z.enter(c, pw, sg, i, last); err != nil {
++				if rf, err = z.enter(c, pw, sg, i, last, &loan); err != nil {
+ 					return err
+ 				}
+ 				units = bufio.NewReaderSize(&unitReader{c: c, units: z.units, next: sg.unit, tr: tr}, 1<<12)
+@@ -113006,9 +113019,67 @@
+ 	return err
+ }
+ 
++// A restart workspace contains only scratch positions, not cached object
++// bytes. A loan has exclusive ownership until the replay returns. Cache
++// purge advances an epoch, so an outstanding borrower cannot repopulate it.
++type zsScratchLoan struct {
++	cache *repReadCache
++	model *repZSmatchModel
++	epoch uint64
++}
++
++func (l *zsScratchLoan) release() {
++	m := l.model
++	l.model = nil
++	c := l.cache
++	if m == nil || c == nil || m.sparse != nil {
++		return
++	}
++	cost := int64(cap(m.head)+cap(m.prev))*4 + 128
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	// Never evict immutable parsed objects to admit disposable scratch.
++	if l.epoch != c.zsScratchEpoch || cost > c.max/3 || c.cost-c.zsScratchCost+cost > c.max {
++		return
++	}
++	c.cost += cost - c.zsScratchCost
++	c.zsScratch, c.zsScratchCost = m, cost
++}
++
++func (l *zsScratchLoan) acquire(window, span int64) *repZSmatchModel {
++	l.release()
++	if window <= 0 || window > repZSmodelMaxWindow {
++		return nil
++	}
++	size := uint32(1)
++	slots := min(window, max(span, 0)) + 2*repZSmaxBlock
++	for int64(size) < slots {
++		size <<= 1
++	}
++	if c := l.cache; c != nil {
++		c.mu.Lock()
++		l.epoch = c.zsScratchEpoch
++		if m := c.zsScratch; m != nil && m.window == window && len(m.prev) == int(size) {
++			l.model = m
++			c.cost -= c.zsScratchCost
++			c.zsScratch, c.zsScratchCost = nil, 0
++		}
++		c.mu.Unlock()
++		if m := l.model; m != nil {
++			// Reconstruct exactly the fresh model state, outside the cache lock.
++			clear(m.head)
++			clear(m.prev)
++			m.ins, m.lo = 0, math.MaxInt64
++			return m
++		}
++	}
++	l.model = repZSnewMatchModelSpan(window, span)
++	return l.model
++}
++
+ // enter prepares the replay of a frame from block sg: the inherited entropy tables and, when the frame's later
+ // blocks are model-coded, the window of plaintext before it.
+-func (z *zsSeek) enter(c *repCall, pw *repPlainWin, sg zsSeg, at, last int) (*repZSreplayFrame, error) {
++func (z *zsSeek) enter(c *repCall, pw *repPlainWin, sg zsSeg, at, last int, loan *zsScratchLoan) (*repZSreplayFrame, error) {
+ 	f, fh := &z.s.Frames[sg.frame], z.hdrs[sg.frame]
+ 	rf := &repZSreplayFrame{bmax: min(fh.blockMax(), repZSmaxBlock), hist: repZShistory{window: fh.window}}
+ 	fplain := z.segs[z.first[sg.frame]].plain
+@@ -113042,7 +113113,7 @@
+ 	// position ring need only span those (same hash width: identical chains); a frame-window ring cost a 64 MiB
+ 	// zeroed allocation per restart of an 8 MiB-window frame
+ 	lastSeg := z.segs[min(last, len(z.segs))-1]
+-	rf.model = repZSnewMatchModelSpan(fh.window, lastSeg.plain+repZSsegPlain(z.s, lastSeg)-from)
++	rf.model = loan.acquire(fh.window, lastSeg.plain+repZSsegPlain(z.s, lastSeg)-from)
+ 	return rf, nil
+ }
+ 
+@@ -135530,7 +135601,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3ee5712825b8d61e630cb94645ebc09d6cef3566e8b11da6d6c320196553f8dd"
++const rgProducerSource = "7bf5d5f1ea29f9676d6b3b28e8f272694e5b05aa51a83bb51e3e3edca65d0e57"
+ 
+ // END rgProducerSource
+ 
