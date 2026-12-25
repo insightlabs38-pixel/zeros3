@@ -68347,6 +68347,7 @@ type OptSliceReport struct {
 	Failed    int        `json:"failed"`
 	WorkBytes int64      `json:"work_bytes"`
 	Deferred  int        `json:"deferred"`
+	Nominated int        `json:"nominated,omitempty"`        // DF192: contents of other families planned with them
 	Pass      bool       `json:"maintenance_pass,omitempty"` // a reclaiming pass followed
 	Error     string     `json:"error,omitempty"`            // the slice's error, or its first failed publication
 	Reuse     *PlanReuse `json:"reuse,omitempty"`
@@ -68976,7 +68977,7 @@ func (r *maintRunner) optimizeDue(ctx context.Context) bool {
 	took := time.Since(t0)
 	rep.Seconds = took.Seconds()
 	rep.Nodes, rep.Changes, rep.Applied, rep.Retired, rep.Failed = or.Nodes, len(or.Changes), or.Applied, or.Retired, or.Failed
-	rep.WorkBytes, rep.Deferred, rep.Reuse = or.WorkBytes, or.Deferred, or.Reuse
+	rep.WorkBytes, rep.Deferred, rep.Nominated, rep.Reuse = or.WorkBytes, or.Deferred, or.Nominated, or.Reuse
 	if err != nil {
 		rep.Error = err.Error()
 	} else if i := slices.IndexFunc(or.Changes, func(c OptimizeChange) bool { return strings.HasPrefix(c.Status, "failed") }); i >= 0 {
@@ -140616,6 +140617,7 @@ type AuthPolicy struct {
 	FrameAltProgram int64 `json:"frame_alt_program,omitempty"`
 	noResidual      bool  // DF25 ablation: exact copies only (residual copies are otherwise tried in every frame)
 	noJoint         bool  // ablation: no joint blocks (DF138)
+	noKin           bool  // control: no nominations from other families (DF192)
 	noFamilyMemo    bool  // ablation: blocks are offered to settled families too (DF171)
 	noStack         bool  // ablation: no edit stacks (DF154)
 	noLZRCFrames    bool  // ablation: delta frames are published as planned, in DEFLATE (no DF29 or DF135 recoding)
@@ -147846,6 +147848,7 @@ type rgGraph struct {
 	bestPlan    map[[32]byte][32]byte // smallest retained envelope of each target
 	planTight   bool
 	chunkRefs   map[[32]byte]int32     // eligible contents holding each CDC chunk (B7 share discount)
+	nominated   int                    // DF192: contents of other families in the graph
 	canonSt     CanonStats             // B8 canonical analysis
 	splSt       SpliceStats            // B10 deep-stream analysis
 	splShared   map[[32]byte]bool      // B10: nested containers several objects hold byte for byte
@@ -149263,7 +149266,7 @@ func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, erro
 		}
 		return (pol.Bucket == "" || bucket == pol.Bucket) && strings.HasPrefix(key, pol.Prefix)
 	}
-	var outside []manifestV1
+	var outside []liveMan
 	newestT := map[string]time.Time{}
 	latest := map[string]int32{}
 	versions := map[string]map[int32]bool{}
@@ -149274,6 +149277,7 @@ func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, erro
 	if g.pc != nil && g.pc.drafts != nil && scoped {
 		g.pc.lives = map[optScope]bool{}
 	}
+	named := map[string]bool{} // DF192: nominated manifests outside the scopes
 	admit := func(lm liveMan) error {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -149289,9 +149293,9 @@ func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, erro
 		if err != nil || lm.man.TotalLength < 1 {
 			return nil
 		}
-		if scoped && !inScope(lm.bucket, lm.key) {
+		if scoped && !inScope(lm.bucket, lm.key) && !named[lm.man.ManifestUUID] {
 			if !siblings.add(lm) {
-				outside = append(outside, lm.man)
+				outside = append(outside, lm)
 			}
 			return nil
 		}
@@ -149322,9 +149326,7 @@ func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, erro
 	}
 	near, far := siblings.pick()
 	siblings = nil
-	for _, lm := range far {
-		outside = append(outside, lm.man)
-	}
+	outside = append(outside, far...)
 	pol.scopes = slices.Clone(pol.scopes)
 	for _, d := range near {
 		pol.scopes = append(pol.scopes, d.scope)
@@ -149339,12 +149341,34 @@ func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, erro
 	if g.pol.scopes = pol.scopes; g.pc != nil {
 		g.pc.scopes = pol.scopes
 	}
+	kin, err := g.nominate(ctx, outside)
+	if err != nil {
+		return nil, err
+	}
+	histories := map[string]time.Time{} // of nominated contents' keys: the newest version the slice does not model
+	for _, lm := range kin {
+		named[lm.man.ManifestUUID], histories[nsKey(lm.bucket, lm.key)] = true, time.Time{}
+		if err := admit(lm); err != nil {
+			return nil, err
+		}
+	}
+	if len(kin) > 0 {
+		for _, lm := range outside {
+			k := nsKey(lm.bucket, lm.key)
+			if t, ok := histories[k]; ok && lm.man.CreatedAt.After(t) && !named[lm.man.ManifestUUID] {
+				histories[k] = lm.man.CreatedAt
+			}
+		}
+	}
 	// The newest version of each history (a key with several contents) keeps CDC under the default order.
 	// Every key's newest version survives a prune (DF17's horizon refines this per family later).
 	g.survives = make([]bool, len(g.nodes))
 	for k, i := range latest {
+		if histories[k].After(newestT[k]) {
+			continue
+		}
 		g.survives[i] = true
-		if pol.Order == "newest" && len(versions[k]) > 1 {
+		if pol.Order == "newest" && (len(versions[k]) > 1 || !histories[k].IsZero()) {
 			g.nodes[i].newest = true
 		}
 	}
@@ -149413,7 +149437,8 @@ func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, erro
 			return nil, err
 		}
 	}
-	for _, man := range outside {
+	for _, lm := range outside {
+		man := lm.man
 		sha, _ := decodeHexSHA256(man.ObjectSHA256)
 		if _, ok := g.idx[sha]; ok {
 			continue
@@ -150183,6 +150208,8 @@ func (g *rgGraph) generate(ctx context.Context) error {
 	s, pol := g.s, g.pol
 	if g.wc == nil {
 		g.wc = newAuthWinCache(g.planSourceBudget())
+	} else {
+		g.wc.budget = max(g.wc.budget, g.planSourceBudget()) // DF192: made for the arrivals alone
 	}
 	m := &authMigrator{ctx: ctx, s: s, pol: pol.AuthPolicy, wc: g.wc, refs: map[[32]byte]int{}, phys: map[[32]byte]int64{},
 		objs: map[[32]byte]*authObj{}, depth: map[int]int{}, repC: map[int]*authRepCand{}, groups: map[int]*AuthGroup{}, byKey: map[string][]int{}, index: map[uint64][]int{}, sketch: map[int][]uint64{}}
@@ -150275,52 +150302,19 @@ func (g *rgGraph) generate(ctx context.Context) error {
 			}
 		} else if fe != nil || !g.spend(m, nd.size) {
 			continue
-		} else if nd.size <= authWindowMin {
-			b, err := m.source(nd.obj.man)
-			if err != nil {
-				continue
-			}
-			data = b
-			if sparseIndex != nil && nd.live {
-				sparsePages[v] = xdSparseFeatures(b)
-			}
-			nd.sk = authFeatures(b, 16)
-			if region {
-				feats[v], lvls[v] = pol.Region.features(b)
-			}
-			if cacheable {
-				fe := rgFeatEntry{sk: nd.sk, region: region, hasSp: sparseIndex != nil && nd.live}
-				if fe.hasSp {
-					fe.sparse = sparsePages[v]
-				}
-				if region {
-					fe.feats, fe.lvl = feats[v], lvls[v]
-				}
-				if nd.cur != nil {
-					fe.prices = g.chunkPrices(nd, data)
-					prices = fe.prices
-				}
-				g.pc.put('F', fk, fe.encode())
-			}
 		} else {
-			r := s.newAuthObjAtC(nd.obj.man, g.wc)
-			var sk []uint64
 			var err error
-			if region {
-				sk, feats[v], lvls[v], err = pol.Region.sketchFeaturesAt(r, nd.size, 16)
-			} else {
-				sk, err = authSketchAt(r, nd.size, 16)
-			}
-			r.close()
-			if err != nil {
+			if fe, data, err = g.extract(m, nd, region, sparseIndex != nil && nd.live, cacheable); err != nil {
 				continue
 			}
-			nd.sk = sk
+			nd.sk, prices = fe.sk, fe.prices
+			if region {
+				feats[v], lvls[v] = fe.feats, fe.lvl
+			}
+			if fe.hasSp {
+				sparsePages[v] = fe.sparse
+			}
 			if cacheable {
-				fe := rgFeatEntry{sk: sk}
-				if region {
-					fe.region, fe.feats, fe.lvl = true, feats[v], lvls[v]
-				}
 				g.pc.put('F', fk, fe.encode())
 			}
 		}
@@ -150501,6 +150495,34 @@ func (g *rgGraph) generate(ctx context.Context) error {
 		}
 	}
 	return g.zn7Settle(ctx, m)
+}
+
+// extract reads a content and analyses it; data is a content held in memory. price asks for the chunk prices of a content with a record.
+func (g *rgGraph) extract(m *authMigrator, nd *rgNode, region, sparse, price bool) (fe *rgFeatEntry, data []byte, err error) {
+	fe = &rgFeatEntry{region: region}
+	if nd.size > authWindowMin {
+		r := g.s.newAuthObjAtC(nd.obj.man, g.wc)
+		defer r.close()
+		if region {
+			fe.sk, fe.feats, fe.lvl, err = g.pol.Region.sketchFeaturesAt(r, nd.size, 16)
+		} else {
+			fe.sk, err = authSketchAt(r, nd.size, 16)
+		}
+		return fe, nil, err
+	}
+	if data, err = m.source(nd.obj.man); err != nil {
+		return nil, nil, err
+	}
+	if fe.sk = authFeatures(data, 16); region {
+		fe.feats, fe.lvl = g.pol.Region.features(data)
+	}
+	if fe.hasSp = sparse; sparse {
+		fe.sparse = xdSparseFeatures(data)
+	}
+	if price && nd.cur != nil {
+		fe.prices = g.chunkPrices(nd, data)
+	}
+	return fe, data, nil
 }
 
 // compiledOpts supplements discovery with a bounded bucket-local history search
@@ -153271,10 +153293,11 @@ type OptimizeReport struct {
 	HeapMiB          int              `json:"heap_mib"`
 	Seconds          float64          `json:"seconds"`
 	Finalization     *archiveFinish   `json:"finalization,omitempty"`
-	Reuse            *PlanReuse       `json:"reuse,omitempty"`    // DF24 plan cache
-	WorkBytes        int64            `json:"work_bytes"`         // DF24: content bytes analysed afresh
-	Deferred         int              `json:"deferred,omitempty"` // DF24: analysis units the work budget deferred
-	Blocked          []OptimizeBlock  `json:"blocked,omitempty"`  // DF41: partitions records outside the model hold back
+	Reuse            *PlanReuse       `json:"reuse,omitempty"`     // DF24 plan cache
+	WorkBytes        int64            `json:"work_bytes"`          // DF24: content bytes analysed afresh
+	Deferred         int              `json:"deferred,omitempty"`  // DF24: analysis units the work budget deferred
+	Nominated        int              `json:"nominated,omitempty"` // DF192: contents of other families a slice planned with its own
+	Blocked          []OptimizeBlock  `json:"blocked,omitempty"`   // DF41: partitions records outside the model hold back
 }
 
 // OptimizeBlock is a partition whose plan records outside the model constrain (DF41): a record no root
@@ -153920,7 +153943,7 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 	rep.CandidateSeconds = time.Since(t0).Seconds()
 	rep.Encodes, rep.EncodeSeconds = g.encs, float64(g.encNS)/1e9
 	rep.SkippedTargets = g.skipped
-	rep.WorkBytes, rep.Deferred = g.work, g.deferred
+	rep.WorkBytes, rep.Deferred, rep.Nominated = g.work, g.deferred, g.nominated
 	if pol.analyze && g.deferred > 0 && g.pc != nil && g.pc.st.Written > 0 && g.pc.st.Skipped == 0 {
 		// The finished analysis is cached, so the continuation reads it back and only the complete plan is solved
 		// and published: a partial plan costs a solve, and records the next slice replaces.
@@ -154022,6 +154045,7 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 		}
 	}
 	if g.pc != nil {
+		g.keepKin()
 		g.saveReadTab()
 		g.pc.settled = g.pol.MaxTargets == 0 && g.deferred == 0 && g.pc.st.Skipped == 0
 		// DF54 (D54-D2): a family-scoped slice (pol.scopes, DF27) is scoped like Bucket/Prefix: it cannot tell
@@ -154279,6 +154303,7 @@ type rgPlanCache struct {
 	freshBytes int64
 	drafts     *rgPlanDrafts
 	scopes     []optScope
+	near       []optScope        // DF192: families only nominated contents of which this pass models
 	lives      map[optScope]bool // the directories with live keys (DF171: a deleted one no longer holds an entry a slice used with it)
 	settled    bool              // the pass finished its scopes
 }
@@ -154304,9 +154329,10 @@ func (d *rgPlanDrafts) note(c *rgPlanCache) {
 	if d.by == nil {
 		d.by = map[string][]optScope{}
 	}
+	saw := slices.Concat(c.scopes, c.near)
 	for name := range c.used {
 		if _, ok := d.by[name]; ok || c.wrote[name] && len(d.by) < rgPlanDraftsMax {
-			d.by[name] = c.scopes
+			d.by[name] = saw
 		}
 	}
 }
@@ -154922,7 +154948,7 @@ func (c *rgPlanCache) scan() {
 			}
 			continue
 		}
-		if e.Name() == packFactsFile || e.Name() == optProgressFile { // bounded and rewritten by maintenance (DF155, DF171)
+		if e.Name() == packFactsFile || e.Name() == optProgressFile || e.Name() == kinFile { // bounded and rewritten by maintenance (DF155, DF171, DF192)
 			continue
 		}
 		n := info.Size()
@@ -159890,6 +159916,341 @@ func (g *rgGraph) verifyShortlist(m *authMigrator, v int32, cands []rsCand) rgCa
 	}
 	ds.Multi += len(cs.multi)
 	return cs
+}
+
+// =============================================================================
+// 16e2b. Nominations: similar contents of other families for a scheduled slice (DF192)
+//
+// A slice of the scheduler (13d4) models the families that changed and the numbered directories next to them. Releases named otherwise (by
+// digest, branch, tenant or code name) each make a family that never meets the others: matches between them waited for a slice over the whole
+// store, which a store that removes nothing does not run. Nominations find them when a content arrives. Every content of kinMin bytes and
+// more that a slice has analysed leaves a sketch, the coarsest kinFeats of its region fingerprints: levels nest, so two sketches compare at
+// the coarser of their levels whatever the sizes. Sketches lie in one file beside the plan cache; a slice with contents it holds no sketch
+// of joins them against the file in one sequential read, without an index to keep in memory. Up to kinBases outside contents per
+// arrival enter the slice's graph, with the live bases of their records, if they cover clearly more of it than anything the slice models
+// already: where names lead to the relatives nothing is added. From there they are candidates like any other. An arrival is
+// matched against the store once: its sketch is written when a slice has finished it, and later arrivals find that.
+// The file is disposable: a lost or damaged one costs candidates until the next slice over the whole store writes it anew.
+// =============================================================================
+
+const (
+	kinFile   = "kin"
+	kinMagic  = "ZKN1"
+	kinMin    = 32 << 10 // smaller contents share through their packs' references
+	kinFeats  = 32
+	kinShared = 3 // fingerprints that two contents share by more than chance and boilerplate
+	kinBases  = 4
+	kinPosts  = 64 // arrivals one fingerprint leads to
+)
+
+var kinBytes int64 = 64 << 20 // of the file: some 350,000 contents; past it the oldest go
+
+// kinSketch is a content's coarsest fingerprints: 42 bits each, above 6 bits of the window's level.
+type kinSketch struct {
+	sha [32]byte
+	lvl uint8
+	fps []uint64
+}
+
+func newKinSketch(sha [32]byte, fs []rsFeat, lvl uint8) kinSketch {
+	var by [64]int
+	n := 0
+	for _, f := range fs {
+		if f.lvl >= lvl {
+			by[min(f.lvl, 63)]++
+			n++
+		}
+	}
+	for ; n > kinFeats && lvl < 63; lvl++ {
+		n -= by[lvl]
+	}
+	k := kinSketch{sha: sha, lvl: min(lvl, 63)}
+	for _, f := range fs {
+		if min(f.lvl, 63) >= lvl && len(k.fps) < kinFeats {
+			k.fps = append(k.fps, f.h&(1<<42-1)<<6|uint64(min(f.lvl, 63)))
+		}
+	}
+	return k
+}
+
+func (k kinSketch) append(b []byte) []byte {
+	b = append(append(b, k.sha[:]...), k.lvl, byte(len(k.fps)))
+	for _, f := range k.fps {
+		b = binary.LittleEndian.AppendUint32(b, uint32(f))
+		b = binary.LittleEndian.AppendUint16(b, uint16(f>>32))
+	}
+	return b
+}
+
+// kinFrame seals sketches written together: length, CRC-32C, sketches.
+func kinFrame(b, sketches []byte) []byte {
+	b = binary.LittleEndian.AppendUint32(b, uint32(len(sketches)))
+	b = binary.LittleEndian.AppendUint32(b, crc32.Checksum(sketches, castagnoliTable))
+	return append(b, sketches...)
+}
+
+// kinEach calls fn for each sketch of a file (fn must not keep fps) and stops at the first frame that is not whole; false: there is one.
+func kinEach(b []byte, fn func(k kinSketch, raw []byte)) bool {
+	if len(b) < len(kinMagic) || string(b[:len(kinMagic)]) != kinMagic {
+		return false
+	}
+	var fps [255]uint64
+	for b = b[len(kinMagic):]; len(b) > 0; {
+		if len(b) < 8 || uint64(binary.LittleEndian.Uint32(b)) > uint64(len(b)-8) {
+			return false
+		}
+		p := b[8 : 8+int(binary.LittleEndian.Uint32(b))]
+		if crc32.Checksum(p, castagnoliTable) != binary.LittleEndian.Uint32(b[4:]) {
+			return false
+		}
+		for b = b[8+len(p):]; len(p) > 0; {
+			if len(p) < 34 || len(p) < 34+6*int(p[33]) {
+				return false
+			}
+			k, n := kinSketch{sha: [32]byte(p), lvl: p[32]}, int(p[33])
+			for i := range n {
+				q := p[34+6*i:]
+				fps[i] = uint64(binary.LittleEndian.Uint32(q)) | uint64(binary.LittleEndian.Uint16(q[4:]))<<32
+			}
+			k.fps = fps[:n]
+			fn(k, p[:34+6*n])
+			p = p[34+6*n:]
+		}
+	}
+	return true
+}
+
+// kinJoin counts what sketches share with a set of arrivals.
+type kinJoin struct {
+	at   []kinSketch
+	post map[uint64][]int32
+	n    []int32
+	hit  []int32
+}
+
+func newKinJoin(at []kinSketch) *kinJoin {
+	j := &kinJoin{at: at, post: map[uint64][]int32{}, n: make([]int32, len(at))}
+	for i, k := range at {
+		for _, f := range k.fps {
+			if len(j.post[f]) < kinPosts {
+				j.post[f] = append(j.post[f], int32(i))
+			}
+		}
+	}
+	return j
+}
+
+// cover calls fn with the bytes of each arrival that k's fingerprints stand for.
+func (j *kinJoin) cover(k kinSketch, fn func(a int32, cov int64)) {
+	for _, f := range k.fps {
+		for _, a := range j.post[f] {
+			if uint8(f&63) >= max(k.lvl, j.at[a].lvl) {
+				if j.n[a] == 0 {
+					j.hit = append(j.hit, a)
+				}
+				j.n[a]++
+			}
+		}
+	}
+	for _, a := range j.hit {
+		if j.n[a] >= kinShared {
+			fn(a, int64(j.n[a])<<min(max(k.lvl, j.at[a].lvl), 48))
+		}
+		j.n[a] = 0
+	}
+	j.hit = j.hit[:0]
+}
+
+// nominate returns the manifests of outside contents that the slice's arrivals resemble more than anything it models.
+func (g *rgGraph) nominate(ctx context.Context, outside []liveMan) ([]liveMan, error) {
+	pol := g.pol
+	if g.pc == nil || len(pol.scopes) == 0 || pol.Discovery != "region" || !pol.AllowDelta || pol.SparseFiles || pol.MaxTargets > 0 || pol.noKin {
+		return nil, nil
+	}
+	mine := map[[32]byte]bool{} // by content: whether the file holds its sketch
+	for _, nd := range g.nodes {
+		if nd.size >= kinMin {
+			mine[nd.sha] = false
+		}
+	}
+	outs := map[[32]byte]int32{}
+	for i, lm := range outside {
+		if lm.man.TotalLength >= kinMin {
+			if sha, err := decodeHexSHA256(lm.man.ObjectSHA256); err == nil {
+				if _, ok := mine[sha]; !ok {
+					outs[sha] = int32(i)
+				}
+			}
+		}
+	}
+	if len(mine) == 0 || len(outs) == 0 {
+		return nil, nil
+	}
+	b, err := os.ReadFile(filepath.Join(g.pc.dir, kinFile))
+	if err != nil {
+		return nil, nil
+	}
+	kinEach(b, func(k kinSketch, _ []byte) {
+		if _, ok := mine[k.sha]; ok {
+			mine[k.sha] = true
+		}
+	})
+	var at []kinSketch
+	var size []int64
+	m := &authMigrator{ctx: ctx, s: g.s, pol: pol.AuthPolicy}
+	for _, nd := range g.nodes {
+		if nd.size < kinMin || mine[nd.sha] {
+			continue
+		}
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		if g.wc == nil {
+			g.wc = newAuthWinCache(g.planSourceBudget())
+		}
+		m.wc = g.wc
+		fk := g.pc.key('F', rgSizeKey(nd.sha, nd.size))
+		fe, _ := g.cachedFeatures(nd, fk, true, true, false)
+		if fe == nil {
+			if !g.spend(m, nd.size) {
+				break // the next slice reads back what this one analysed and goes on
+			}
+			if fe, _, err = g.extract(m, nd, true, false, false); err != nil {
+				continue
+			}
+			g.pc.put('F', fk, fe.encode())
+		}
+		at, size = append(at, newKinSketch(nd.sha, fe.feats, fe.lvl)), append(size, nd.size)
+	}
+	if len(at) == 0 {
+		return nil, nil
+	}
+	type cand struct {
+		i   int32
+		cov int64
+	}
+	j, best, found := newKinJoin(at), make([]int64, len(at)), make([][]cand, len(at))
+	for i, k := range at {
+		j.cover(k, func(a int32, cov int64) {
+			if a != int32(i) {
+				best[a] = max(best[a], cov)
+			}
+		})
+	}
+	kinEach(b, func(k kinSketch, _ []byte) {
+		i, out := outs[k.sha]
+		if !out && !mine[k.sha] {
+			return // gone
+		}
+		j.cover(k, func(a int32, cov int64) {
+			if !out {
+				best[a] = max(best[a], cov)
+				return
+			}
+			at, _ := slices.BinarySearchFunc(found[a], cand{i, cov}, func(x, y cand) int {
+				return cmp.Or(cmp.Compare(y.cov, x.cov), outside[y.i].man.CreatedAt.Compare(outside[x.i].man.CreatedAt), cmp.Compare(x.i, y.i))
+			})
+			if at < kinBases {
+				found[a] = slices.Insert(found[a], at, cand{i, cov})
+				found[a] = found[a][:min(len(found[a]), kinBases)]
+			}
+		})
+	})
+	var out []liveMan
+	var bytes int64
+	taken := map[int32]bool{}
+	var take func(i int32)
+	take = func(i int32) {
+		lm := outside[i]
+		if taken[i] || bytes+lm.man.TotalLength > optSiblingBytes {
+			return
+		}
+		taken[i] = true
+		bytes += lm.man.TotalLength
+		out = append(out, lm)
+		sha, _ := decodeHexSHA256(lm.man.ObjectSHA256)
+		if r, err := g.s.authLoad(sha); err == nil && r != nil {
+			for _, b := range r.Bases {
+				if i, ok := outs[b.SHA]; ok {
+					take(i)
+				}
+			}
+		}
+	}
+	for a := range at {
+		for _, c := range found[a] {
+			if c.cov >= size[a]/16 && c.cov > best[a]+best[a]/4 {
+				take(c.i)
+			}
+		}
+	}
+	for _, lm := range out {
+		if sc := optScopeOf(nsKey(lm.bucket, lm.key)); !slices.Contains(g.pc.near, sc) {
+			g.pc.near = append(g.pc.near, sc)
+		}
+	}
+	g.nominated = len(out)
+	return out, nil
+}
+
+// keepKin writes the sketches of what a finished slice analysed; one over the whole store leaves only those.
+func (g *rgGraph) keepKin() {
+	pol := g.pol
+	whole := pol.Bucket == "" && pol.Prefix == "" && len(pol.scopes) == 0
+	if g.rs == nil || g.deferred > 0 || pol.MaxTargets > 0 || pol.noKin || !whole && len(pol.scopes) == 0 {
+		return
+	}
+	mine := map[[32]byte]int32{}
+	for v, nd := range g.nodes[:len(g.rs.feats)] {
+		if nd.live && nd.canon == nil && !nd.deep && nd.size >= kinMin && len(g.rs.feats[v]) > 0 {
+			mine[nd.sha] = int32(v)
+		}
+	}
+	if len(mine) == 0 && !whole {
+		return
+	}
+	path := filepath.Join(g.pc.dir, kinFile)
+	old, err := os.ReadFile(path)
+	if err != nil && whole && len(mine) == 0 {
+		return
+	}
+	var keep []byte
+	gone := false
+	ok := kinEach(old, func(k kinSketch, raw []byte) {
+		if _, live := mine[k.sha]; whole && !live {
+			gone = true
+			return
+		}
+		delete(mine, k.sha)
+		keep = append(keep, raw...)
+	})
+	if len(mine) == 0 && ok && !gone {
+		return
+	}
+	var add []byte
+	for _, sha := range slices.SortedFunc(maps.Keys(mine), func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) }) {
+		v := mine[sha]
+		add = newKinSketch(sha, g.rs.feats[v], g.rs.lvl[v]).append(add)
+	}
+	if !cacheSpare(g.s.root, int64(len(old)+len(add))) {
+		return
+	}
+	if frame := kinFrame(nil, add); ok && !whole && int64(len(old)+len(frame)) <= kinBytes {
+		if f, err := os.OpenFile(path, os.O_WRONLY|os.O_APPEND, 0); err == nil {
+			_, err = f.Write(frame)
+			if cerr := f.Close(); err == nil && cerr == nil {
+				return
+			}
+		}
+	}
+	keep = append(keep, add...)
+	if over := int64(len(keep)) - kinBytes*3/4; int64(len(keep)) > kinBytes-1024 {
+		for over > 0 {
+			n := 34 + 6*int(keep[33])
+			keep, over = keep[n:], over-int64(n)
+		}
+	}
+	g.pc.writeFile(path, kinFrame([]byte(kinMagic), keep))
 }
 
 // =============================================================================
