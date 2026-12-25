@@ -1,0 +1,14 @@
+STATS 0 ingested roots 12 36 family 12 36 chunks 7531047 manifest 8296 journal 6300 authrecords 0 repmetadata 0 temp 0 named_actual 7546080 physical_length 7550928 physical_alloc 7577600
+STATS 0 after-plan roots 12 36 family 12 36 chunks 7531047 manifest 8296 journal 6300 authrecords 0 repmetadata 0 temp 0 named_actual 7546080 physical_length 7550928 physical_alloc 7577600
+STATS 0 after-apply roots 12 36 family 12 36 chunks 7659161 manifest 8296 journal 6300 authrecords 7497 repmetadata 0 temp 0 named_actual 7681753 physical_length 7686617 physical_alloc 7757824
+STATS 0 after-gc roots 12 36 family 12 36 chunks 7667977 manifest 8280 journal 6300 authrecords 7497 repmetadata 0 temp 0 named_actual 7690553 physical_length 7695417 physical_alloc 7766016
+STATS 256 ingested roots 268 292 family 12 36 chunks 8645183 manifest 34152 journal 34740 authrecords 0 repmetadata 0 temp 0 named_actual 8714512 physical_length 8719360 physical_alloc 8744960
+STATS 256 after-plan roots 268 292 family 12 36 chunks 8645183 manifest 34152 journal 34740 authrecords 0 repmetadata 0 temp 0 named_actual 8714512 physical_length 8719360 physical_alloc 8744960
+STATS 256 after-apply roots 268 292 family 12 36 chunks 8773297 manifest 34152 journal 34740 authrecords 7497 repmetadata 0 temp 0 named_actual 8850185 physical_length 8855049 physical_alloc 8925184
+STATS 256 after-gc roots 268 292 family 12 36 chunks 8822049 manifest 34136 journal 34740 authrecords 7497 repmetadata 0 temp 0 named_actual 8898921 physical_length 8903785 physical_alloc 8974336
+PLAN 0 planned nodes/options/applied/retired 32 75 0 0 [('Current', 1145456, 0, 1145456), ('Planned', 1049863, 8713, 1041150), ('CDCOnly', 1145456, 0, 1145456)]
+PLAN 0 applied nodes/options/applied/retired 32 75 20 0 [('Current', 1145456, 0, 1145456), ('Planned', 1049863, 8713, 1041150), ('CDCOnly', 1145456, 0, 1145456)]
+PLAN 0 after-gc-plan nodes/options/applied/retired 32 107 0 0 [('Current', 1048998, 8713, 1040285), ('Planned', 1048998, 8713, 1040285), ('CDCOnly', 1145456, 0, 1145456)]
+PLAN 256 planned nodes/options/applied/retired 32 75 0 0 [('Current', 1589487, 0, 1589487), ('Planned', 1493894, 8713, 1485181), ('CDCOnly', 1589487, 0, 1589487)]
+PLAN 256 applied nodes/options/applied/retired 32 75 20 0 [('Current', 1589487, 0, 1589487), ('Planned', 1493894, 8713, 1485181), ('CDCOnly', 1589487, 0, 1589487)]
+PLAN 256 after-gc-plan nodes/options/applied/retired 32 107 0 0 [('Current', 1493029, 8713, 1484316), ('Planned', 1493029, 8713, 1484316), ('CDCOnly', 1589487, 0, 1589487)]

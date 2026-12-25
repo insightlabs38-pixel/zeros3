@@ -1,0 +1,39 @@
+=== RUN   TestBacklogRemoteSeed1156
+=== RUN   TestBacklogRemoteSeed1156/real/limit=4194304/mode=0
+    zeros3_remoteseed1156_test.go:173: remoteseed1156 kind=real limit=4194304 mode=0 physical=16791320 hot_warm_gets=0 hot_warm_diskhits=0 verify_gets=194 verify_bytes=32392056 verify_diskwrites=846 verify_evictions=81 verify_ns=424609296 hot_post_gets=4 hot_post_bytes=65536 hot_post_diskhits=4
+=== RUN   TestBacklogRemoteSeed1156/real/limit=4194304/mode=1
+    zeros3_remoteseed1156_test.go:173: remoteseed1156 kind=real limit=4194304 mode=1 physical=16791320 hot_warm_gets=0 hot_warm_diskhits=0 verify_gets=178 verify_bytes=30917496 verify_diskwrites=427 verify_evictions=25 verify_ns=397965061 hot_post_gets=4 hot_post_bytes=65536 hot_post_diskhits=4
+=== RUN   TestBacklogRemoteSeed1156/real/limit=4194304/mode=2
+    zeros3_remoteseed1156_test.go:173: remoteseed1156 kind=real limit=4194304 mode=2 physical=16791320 hot_warm_gets=0 hot_warm_diskhits=0 verify_gets=210 verify_bytes=33620856 verify_diskwrites=689 verify_evictions=64 verify_ns=447456757 hot_post_gets=5 hot_post_bytes=81920 hot_post_diskhits=3
+=== RUN   TestBacklogRemoteSeed1156/real/limit=25165824/mode=0
+    zeros3_remoteseed1156_test.go:173: remoteseed1156 kind=real limit=25165824 mode=0 physical=16791320 hot_warm_gets=0 hot_warm_diskhits=0 verify_gets=24 verify_bytes=16925560 verify_diskwrites=1024 verify_evictions=0 verify_ns=105097845 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=8
+=== RUN   TestBacklogRemoteSeed1156/real/limit=25165824/mode=1
+    zeros3_remoteseed1156_test.go:173: remoteseed1156 kind=real limit=25165824 mode=1 physical=16791320 hot_warm_gets=0 hot_warm_diskhits=0 verify_gets=24 verify_bytes=16925560 verify_diskwrites=1024 verify_evictions=0 verify_ns=102601416 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=8
+=== RUN   TestBacklogRemoteSeed1156/real/limit=25165824/mode=2
+    zeros3_remoteseed1156_test.go:173: remoteseed1156 kind=real limit=25165824 mode=2 physical=16791320 hot_warm_gets=0 hot_warm_diskhits=0 verify_gets=210 verify_bytes=33440632 verify_diskwrites=1024 verify_evictions=0 verify_ns=421709694 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=8
+=== RUN   TestBacklogRemoteSeed1156/controlled/limit=4194304/mode=0
+    zeros3_remoteseed1156_test.go:173: remoteseed1156 kind=controlled limit=4194304 mode=0 physical=16795128 hot_warm_gets=0 hot_warm_diskhits=0 verify_gets=255 verify_bytes=32921048 verify_diskwrites=843 verify_evictions=78 verify_ns=1080674105 hot_post_gets=8 hot_post_bytes=131072 hot_post_diskhits=0
+=== RUN   TestBacklogRemoteSeed1156/controlled/limit=4194304/mode=1
+    zeros3_remoteseed1156_test.go:173: remoteseed1156 kind=controlled limit=4194304 mode=1 physical=16795128 hot_warm_gets=0 hot_warm_diskhits=0 verify_gets=230 verify_bytes=31659480 verify_diskwrites=483 verify_evictions=33 verify_ns=772125624 hot_post_gets=8 hot_post_bytes=131072 hot_post_diskhits=0
+=== RUN   TestBacklogRemoteSeed1156/controlled/limit=4194304/mode=2
+    zeros3_remoteseed1156_test.go:173: remoteseed1156 kind=controlled limit=4194304 mode=2 physical=16795128 hot_warm_gets=0 hot_warm_diskhits=0 verify_gets=267 verify_bytes=33674712 verify_diskwrites=759 verify_evictions=67 verify_ns=544773916 hot_post_gets=8 hot_post_bytes=131072 hot_post_diskhits=0
+=== RUN   TestBacklogRemoteSeed1156/controlled/limit=25165824/mode=0
+    zeros3_remoteseed1156_test.go:173: remoteseed1156 kind=controlled limit=25165824 mode=0 physical=16795128 hot_warm_gets=0 hot_warm_diskhits=0 verify_gets=24 verify_bytes=16930264 verify_diskwrites=1024 verify_evictions=0 verify_ns=377377843 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=8
+=== RUN   TestBacklogRemoteSeed1156/controlled/limit=25165824/mode=1
+    zeros3_remoteseed1156_test.go:173: remoteseed1156 kind=controlled limit=25165824 mode=1 physical=16795128 hot_warm_gets=0 hot_warm_diskhits=0 verify_gets=24 verify_bytes=16930264 verify_diskwrites=1024 verify_evictions=0 verify_ns=107949354 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=8
+=== RUN   TestBacklogRemoteSeed1156/controlled/limit=25165824/mode=2
+    zeros3_remoteseed1156_test.go:173: remoteseed1156 kind=controlled limit=25165824 mode=2 physical=16795128 hot_warm_gets=0 hot_warm_diskhits=0 verify_gets=267 verify_bytes=33445336 verify_diskwrites=1024 verify_evictions=0 verify_ns=538154154 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=8
+--- PASS: TestBacklogRemoteSeed1156 (17.52s)
+    --- PASS: TestBacklogRemoteSeed1156/real/limit=4194304/mode=0 (2.20s)
+    --- PASS: TestBacklogRemoteSeed1156/real/limit=4194304/mode=1 (2.01s)
+    --- PASS: TestBacklogRemoteSeed1156/real/limit=4194304/mode=2 (1.06s)
+    --- PASS: TestBacklogRemoteSeed1156/real/limit=25165824/mode=0 (0.51s)
+    --- PASS: TestBacklogRemoteSeed1156/real/limit=25165824/mode=1 (1.65s)
+    --- PASS: TestBacklogRemoteSeed1156/real/limit=25165824/mode=2 (0.85s)
+    --- PASS: TestBacklogRemoteSeed1156/controlled/limit=4194304/mode=0 (1.63s)
+    --- PASS: TestBacklogRemoteSeed1156/controlled/limit=4194304/mode=1 (2.29s)
+    --- PASS: TestBacklogRemoteSeed1156/controlled/limit=4194304/mode=2 (1.19s)
+    --- PASS: TestBacklogRemoteSeed1156/controlled/limit=25165824/mode=0 (1.47s)
+    --- PASS: TestBacklogRemoteSeed1156/controlled/limit=25165824/mode=1 (0.72s)
+    --- PASS: TestBacklogRemoteSeed1156/controlled/limit=25165824/mode=2 (1.86s)
+PASS
