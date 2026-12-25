@@ -1,0 +1,29 @@
+=== RUN   TestBacklogArbor491
+    zeros3_backlog_arbor491_test.go:25: source=wholetrace47/corpus/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt sha=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68 bytes=5513744
+    zeros3_backlog_arbor491_test.go:25: source=wholetrace47/corpus/410606201f1b97f87b007ecedd0cd6629031b185.go.txt sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e bytes=5574809
+    zeros3_backlog_arbor491_test.go:25: source=wholetrace47/corpus/acf2bf82de896654b4f975ba9620f85de9106e7e.go.txt sha=fbbb96f71046b11e01d81134257bb0abead33dd1b59a99dd5d1a737e61d2316c bytes=5599275
+    zeros3_backlog_arbor491_test.go:25: source=wholetrace47/corpus/6a8f18084021014b79f5b379c56c77554baa746e.go.txt sha=d99faaf941f7eba01e49c92c492ff841d600969bf257c5dcc057abae0d9af92a bytes=5825365
+    zeros3_backlog_arbor491_test.go:25: source=wholetrace47/corpus/8ac0aa78d7a14b41367e2120a29530ae62e2fdc3.go.txt sha=ac075a856bbfe0e90761579a3a24b75cf796012e32b411b8603e64f869d4a741 bytes=5574439
+    zeros3_backlog_arbor491_test.go:25: source=elf116-corpus/rg-14.1.1.elf sha=f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7 bytes=6597984
+    zeros3_backlog_arbor491_test.go:25: source=elf116-corpus/rg-15.0.0.elf sha=0ba0eb29936b942e281d2745cd0cfff2c7e1eca84c165f01ee2666f238e56399 bytes=5441416
+    zeros3_backlog_arbor491_test.go:25: source=elf116-corpus/rg-15.1.0.elf sha=ebeaf56f8a25e102e9419933423738b3a2a613a444fd749d695e15eba53f71f2 bytes=5445512
+    zeros3_backlog_arbor491_test.go:25: source=dex111-corpus/calendar-23.dex sha=5c009729c5e6bbb6f0261f01747861dc30199d12d4b87393d55ce2489391c12a bytes=5117616
+    zeros3_backlog_arbor491_test.go:25: source=dex111-corpus/calendar-24.dex sha=68a67225009f7cd91c4b9643ba91c020d1e24e59501852cc8d927deec95a42fd bytes=5116432
+    zeros3_backlog_arbor491_test.go:25: source=dex111-corpus/calendar-25.dex sha=476bec7e7dc25f8dd105d808e0e54681c721ee5fe6e1fc9826e3c083a73d41ce bytes=5116428
+    zeros3_backlog_arbor491_test.go:82: rep=0 call=0 n=6 edges=47 levels=4 scanned=149 chosen=5 ns=9825
+    zeros3_backlog_arbor491_test.go:82: rep=0 call=1 n=6 edges=45 levels=4 scanned=145 chosen=5 ns=7361
+    zeros3_backlog_arbor491_test.go:82: rep=0 call=2 n=4 edges=15 levels=2 scanned=29 chosen=3 ns=11327
+    zeros3_backlog_arbor491_test.go:82: rep=0 call=3 n=4 edges=15 levels=2 scanned=29 chosen=3 ns=3425
+    zeros3_backlog_arbor491_test.go:84: rep=0 calls=4 max_n=6 max_edges=47 max_levels=4 scans=352 chosen=16 total_solver_ns=31938 search_seconds=0.022114 candidate_seconds=10.680972 wall=10.717240985s partitions=3 largest=5 planned=9432333 options=77
+    zeros3_backlog_arbor491_test.go:82: rep=1 call=0 n=6 edges=47 levels=4 scanned=149 chosen=5 ns=8403
+    zeros3_backlog_arbor491_test.go:82: rep=1 call=1 n=6 edges=45 levels=4 scanned=145 chosen=5 ns=4727
+    zeros3_backlog_arbor491_test.go:82: rep=1 call=2 n=4 edges=15 levels=2 scanned=29 chosen=3 ns=3655
+    zeros3_backlog_arbor491_test.go:82: rep=1 call=3 n=4 edges=15 levels=2 scanned=29 chosen=3 ns=6360
+    zeros3_backlog_arbor491_test.go:84: rep=1 calls=4 max_n=6 max_edges=47 max_levels=4 scans=352 chosen=16 total_solver_ns=23145 search_seconds=0.013282 candidate_seconds=0.168345 wall=189.752572ms partitions=3 largest=5 planned=9432333 options=77
+    zeros3_backlog_arbor491_test.go:82: rep=2 call=0 n=6 edges=47 levels=4 scanned=149 chosen=5 ns=10957
+    zeros3_backlog_arbor491_test.go:82: rep=2 call=1 n=6 edges=45 levels=4 scanned=145 chosen=5 ns=5008
+    zeros3_backlog_arbor491_test.go:82: rep=2 call=2 n=4 edges=15 levels=2 scanned=29 chosen=3 ns=5078
+    zeros3_backlog_arbor491_test.go:82: rep=2 call=3 n=4 edges=15 levels=2 scanned=29 chosen=3 ns=6910
+    zeros3_backlog_arbor491_test.go:84: rep=2 calls=4 max_n=6 max_edges=47 max_levels=4 scans=352 chosen=16 total_solver_ns=27953 search_seconds=0.015744 candidate_seconds=0.726201 wall=747.18113ms partitions=3 largest=5 planned=9432333 options=77
+--- PASS: TestBacklogArbor491 (37.67s)
+PASS

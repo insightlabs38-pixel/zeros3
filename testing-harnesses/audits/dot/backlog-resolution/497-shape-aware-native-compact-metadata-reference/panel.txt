@@ -1,0 +1,121 @@
+=== RUN   TestBacklogMetaShape497
+=== RUN   TestBacklogMetaShape497/fixed-Go
+    zeros3_backlog_metashape497_test.go:246: source=wholetrace47/corpus/6a8f18084021014b79f5b379c56c77554baa746e.go.txt sha=d99faaf941f7eba01e49c92c492ff841d600969bf257c5dcc057abae0d9af92a
+    zeros3_backlog_metashape497_test.go:362: native_packed_manifest_matches=768/768 actual_record_index_charge=108696
+    zeros3_backlog_metashape497_test.go:364: native_manifest_bytes=65280 rows=768 uuid_delta_eligible=768 delta_or_raw_bytes=2299 raw_timestamp_bytes=6144
+    zeros3_backlog_metashape497_test.go:388: group=16 level=1 rep=0 mode=0 priced=60544 decoded_raw=66096 encode=14.908535ms decode=2.970672ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=1 rep=0 mode=1 priced=59780 decoded_raw=66096 encode=11.802387ms decode=2.24128ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=1 rep=0 mode=2 priced=60585 decoded_raw=0 encode=12.316076ms decode=2.002463ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=1 rep=1 mode=1 priced=59780 decoded_raw=66096 encode=11.681892ms decode=2.006098ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=1 rep=1 mode=2 priced=60585 decoded_raw=0 encode=18.494482ms decode=1.526177ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=1 rep=1 mode=0 priced=60544 decoded_raw=66096 encode=14.479592ms decode=2.970547ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=1 rep=2 mode=2 priced=60585 decoded_raw=0 encode=13.776458ms decode=2.629193ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=1 rep=2 mode=0 priced=60544 decoded_raw=66096 encode=12.715967ms decode=2.610023ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=1 rep=2 mode=1 priced=59780 decoded_raw=66096 encode=14.849027ms decode=2.37047ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=6 rep=0 mode=0 priced=59390 decoded_raw=66096 encode=19.33644ms decode=2.720106ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=6 rep=0 mode=1 priced=58874 decoded_raw=66096 encode=21.91427ms decode=2.560424ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=6 rep=0 mode=2 priced=59707 decoded_raw=0 encode=21.7894ms decode=2.468282ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=6 rep=1 mode=1 priced=58874 decoded_raw=66096 encode=15.910645ms decode=1.770552ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=6 rep=1 mode=2 priced=59707 decoded_raw=0 encode=17.145914ms decode=2.241276ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=6 rep=1 mode=0 priced=59390 decoded_raw=66096 encode=17.819356ms decode=2.174183ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=6 rep=2 mode=2 priced=59707 decoded_raw=0 encode=17.115347ms decode=2.333257ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=6 rep=2 mode=0 priced=59390 decoded_raw=66096 encode=15.144192ms decode=2.01361ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=6 rep=2 mode=1 priced=58874 decoded_raw=66096 encode=16.406966ms decode=2.018508ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=1 rep=0 mode=0 priced=55098 decoded_raw=66060 encode=5.913804ms decode=1.225589ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=1 rep=0 mode=1 priced=52384 decoded_raw=66060 encode=4.009223ms decode=1.045218ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=1 rep=0 mode=2 priced=53148 decoded_raw=0 encode=4.354229ms decode=1.538031ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=1 rep=1 mode=1 priced=52384 decoded_raw=66060 encode=3.916819ms decode=1.309685ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=1 rep=1 mode=2 priced=53148 decoded_raw=0 encode=4.513091ms decode=1.241014ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=1 rep=1 mode=0 priced=55098 decoded_raw=66060 encode=4.162755ms decode=973.862µs
+    zeros3_backlog_metashape497_test.go:388: group=64 level=1 rep=2 mode=2 priced=53148 decoded_raw=0 encode=4.340237ms decode=1.166876ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=1 rep=2 mode=0 priced=55098 decoded_raw=66060 encode=3.44594ms decode=1.458177ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=1 rep=2 mode=1 priced=52384 decoded_raw=66060 encode=4.65746ms decode=1.370293ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=6 rep=0 mode=0 priced=54243 decoded_raw=66060 encode=7.62733ms decode=1.710562ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=6 rep=0 mode=1 priced=52346 decoded_raw=66060 encode=5.438456ms decode=1.137823ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=6 rep=0 mode=2 priced=53108 decoded_raw=0 encode=5.797001ms decode=1.634784ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=6 rep=1 mode=1 priced=52346 decoded_raw=66060 encode=4.243048ms decode=1.384498ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=6 rep=1 mode=2 priced=53108 decoded_raw=0 encode=5.036257ms decode=1.025347ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=6 rep=1 mode=0 priced=54243 decoded_raw=66060 encode=4.981223ms decode=1.337714ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=6 rep=2 mode=2 priced=53108 decoded_raw=0 encode=5.369828ms decode=1.436763ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=6 rep=2 mode=0 priced=54243 decoded_raw=66060 encode=8.063633ms decode=1.071721ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=6 rep=2 mode=1 priced=52346 decoded_raw=66060 encode=5.345374ms decode=1.721804ms
+    zeros3_backlog_metashape497_test.go:388: group=256 level=1 rep=0 mode=0 priced=54020 decoded_raw=66054 encode=1.643407ms decode=1.073446ms
+    zeros3_backlog_metashape497_test.go:388: group=256 level=1 rep=0 mode=1 priced=50477 decoded_raw=66054 encode=1.218506ms decode=807.269µs
+    zeros3_backlog_metashape497_test.go:388: group=256 level=1 rep=0 mode=2 priced=51586 decoded_raw=0 encode=1.029194ms decode=1.029926ms
+    zeros3_backlog_metashape497_test.go:388: group=256 level=1 rep=1 mode=1 priced=50477 decoded_raw=66054 encode=865.793µs decode=804.555µs
+    zeros3_backlog_metashape497_test.go:388: group=256 level=1 rep=1 mode=2 priced=51586 decoded_raw=0 encode=1.559375ms decode=1.010852ms
+    zeros3_backlog_metashape497_test.go:388: group=256 level=1 rep=1 mode=0 priced=54020 decoded_raw=66054 encode=1.848707ms decode=581.988µs
+    zeros3_backlog_metashape497_test.go:388: group=256 level=1 rep=2 mode=2 priced=51586 decoded_raw=0 encode=1.503035ms decode=1.007015ms
+    zeros3_backlog_metashape497_test.go:388: group=256 level=1 rep=2 mode=0 priced=54020 decoded_raw=66054 encode=2.077166ms decode=673.017µs
+    zeros3_backlog_metashape497_test.go:388: group=256 level=1 rep=2 mode=1 priced=50477 decoded_raw=66054 encode=1.6617ms decode=830.736µs
+    zeros3_backlog_metashape497_test.go:388: group=256 level=6 rep=0 mode=0 priced=53317 decoded_raw=66054 encode=2.90746ms decode=651.185µs
+    zeros3_backlog_metashape497_test.go:388: group=256 level=6 rep=0 mode=1 priced=50289 decoded_raw=66054 encode=1.822253ms decode=1.114273ms
+    zeros3_backlog_metashape497_test.go:388: group=256 level=6 rep=0 mode=2 priced=51419 decoded_raw=0 encode=2.358444ms decode=750.944µs
+    zeros3_backlog_metashape497_test.go:388: group=256 level=6 rep=1 mode=1 priced=50289 decoded_raw=66054 encode=1.75413ms decode=987.085µs
+    zeros3_backlog_metashape497_test.go:388: group=256 level=6 rep=1 mode=2 priced=51419 decoded_raw=0 encode=2.078439ms decode=1.083512ms
+    zeros3_backlog_metashape497_test.go:388: group=256 level=6 rep=1 mode=0 priced=53317 decoded_raw=66054 encode=1.737157ms decode=624.293µs
+    zeros3_backlog_metashape497_test.go:388: group=256 level=6 rep=2 mode=2 priced=51419 decoded_raw=0 encode=2.014657ms decode=686.276µs
+    zeros3_backlog_metashape497_test.go:388: group=256 level=6 rep=2 mode=0 priced=53317 decoded_raw=66054 encode=1.567126ms decode=550.722µs
+    zeros3_backlog_metashape497_test.go:388: group=256 level=6 rep=2 mode=1 priced=50289 decoded_raw=66054 encode=1.812447ms decode=602.42µs
+=== RUN   TestBacklogMetaShape497/mixed-CLDR
+    zeros3_backlog_metashape497_test.go:246: source=ingest84/corpus/real-cldr-crd-concat sha=fc7efaec23fc7d6d3c9edfb76da30f76590d42af2a6314ad40b57ed461ed8cec
+    zeros3_backlog_metashape497_test.go:362: native_packed_manifest_matches=768/768 actual_record_index_charge=111599
+    zeros3_backlog_metashape497_test.go:364: native_manifest_bytes=75032 rows=768 uuid_delta_eligible=768 delta_or_raw_bytes=2296 raw_timestamp_bytes=6144
+    zeros3_backlog_metashape497_test.go:388: group=16 level=1 rep=0 mode=0 priced=69189 decoded_raw=75929 encode=12.794015ms decode=2.469261ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=1 rep=0 mode=1 priced=70936 decoded_raw=75929 encode=11.394104ms decode=1.964284ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=1 rep=0 mode=2 priced=74663 decoded_raw=0 encode=14.433858ms decode=3.115148ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=1 rep=1 mode=1 priced=70936 decoded_raw=75929 encode=12.525011ms decode=2.564469ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=1 rep=1 mode=2 priced=74663 decoded_raw=0 encode=8.401572ms decode=2.292083ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=1 rep=1 mode=0 priced=69189 decoded_raw=75929 encode=9.142891ms decode=2.020135ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=1 rep=2 mode=2 priced=74663 decoded_raw=0 encode=7.59204ms decode=2.056811ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=1 rep=2 mode=0 priced=69189 decoded_raw=75929 encode=11.531216ms decode=2.675276ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=1 rep=2 mode=1 priced=70936 decoded_raw=75929 encode=10.554549ms decode=3.086274ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=6 rep=0 mode=0 priced=67692 decoded_raw=75929 encode=14.044586ms decode=2.052052ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=6 rep=0 mode=1 priced=70756 decoded_raw=75929 encode=11.95867ms decode=2.011934ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=6 rep=0 mode=2 priced=72025 decoded_raw=0 encode=586.875603ms decode=70.894925ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=6 rep=1 mode=1 priced=70756 decoded_raw=75929 encode=42.28083ms decode=4.79661ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=6 rep=1 mode=2 priced=72025 decoded_raw=0 encode=37.321059ms decode=4.859111ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=6 rep=1 mode=0 priced=67692 decoded_raw=75929 encode=29.031177ms decode=3.236563ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=6 rep=2 mode=2 priced=72025 decoded_raw=0 encode=19.856444ms decode=2.275564ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=6 rep=2 mode=0 priced=67692 decoded_raw=75929 encode=29.068264ms decode=2.991707ms
+    zeros3_backlog_metashape497_test.go:388: group=16 level=6 rep=2 mode=1 priced=70756 decoded_raw=75929 encode=13.809365ms decode=2.724434ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=1 rep=0 mode=0 priced=61278 decoded_raw=75893 encode=18.430681ms decode=2.120113ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=1 rep=0 mode=1 priced=64435 decoded_raw=75893 encode=5.214589ms decode=1.539587ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=1 rep=0 mode=2 priced=62252 decoded_raw=0 encode=8.385595ms decode=1.150884ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=1 rep=1 mode=1 priced=64435 decoded_raw=75893 encode=6.510182ms decode=1.332031ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=1 rep=1 mode=2 priced=62252 decoded_raw=0 encode=6.711209ms decode=1.233377ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=1 rep=1 mode=0 priced=61278 decoded_raw=75893 encode=6.188486ms decode=999.691µs
+    zeros3_backlog_metashape497_test.go:388: group=64 level=1 rep=2 mode=2 priced=62252 decoded_raw=0 encode=5.816791ms decode=1.393903ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=1 rep=2 mode=0 priced=61278 decoded_raw=75893 encode=6.385299ms decode=1.156631ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=1 rep=2 mode=1 priced=64435 decoded_raw=75893 encode=2.815432ms decode=2.167778ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=6 rep=0 mode=0 priced=59572 decoded_raw=75893 encode=8.205316ms decode=993.57µs
+    zeros3_backlog_metashape497_test.go:388: group=64 level=6 rep=0 mode=1 priced=64360 decoded_raw=75893 encode=5.979209ms decode=2.23063ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=6 rep=0 mode=2 priced=60818 decoded_raw=0 encode=7.729697ms decode=1.448268ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=6 rep=1 mode=1 priced=64360 decoded_raw=75893 encode=4.013493ms decode=1.60934ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=6 rep=1 mode=2 priced=60818 decoded_raw=0 encode=3.60992ms decode=1.870484ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=6 rep=1 mode=0 priced=59572 decoded_raw=75893 encode=5.593639ms decode=1.327462ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=6 rep=2 mode=2 priced=60818 decoded_raw=0 encode=5.090538ms decode=1.693378ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=6 rep=2 mode=0 priced=59572 decoded_raw=75893 encode=3.701732ms decode=2.553656ms
+    zeros3_backlog_metashape497_test.go:388: group=64 level=6 rep=2 mode=1 priced=64360 decoded_raw=75893 encode=7.962276ms decode=1.299323ms
+    zeros3_backlog_metashape497_test.go:388: group=256 level=1 rep=0 mode=0 priced=58986 decoded_raw=75887 encode=2.103308ms decode=789.762µs
+    zeros3_backlog_metashape497_test.go:388: group=256 level=1 rep=0 mode=1 priced=62444 decoded_raw=75887 encode=2.531092ms decode=4.670538ms
+    zeros3_backlog_metashape497_test.go:388: group=256 level=1 rep=0 mode=2 priced=57299 decoded_raw=0 encode=1.383023ms decode=1.009735ms
+    zeros3_backlog_metashape497_test.go:388: group=256 level=1 rep=1 mode=1 priced=62444 decoded_raw=75887 encode=1.819128ms decode=1.221448ms
+    zeros3_backlog_metashape497_test.go:388: group=256 level=1 rep=1 mode=2 priced=57299 decoded_raw=0 encode=1.663328ms decode=823.755µs
+    zeros3_backlog_metashape497_test.go:388: group=256 level=1 rep=1 mode=0 priced=58986 decoded_raw=75887 encode=2.003906ms decode=910.835µs
+    zeros3_backlog_metashape497_test.go:388: group=256 level=1 rep=2 mode=2 priced=57299 decoded_raw=0 encode=913.255µs decode=1.156235ms
+    zeros3_backlog_metashape497_test.go:388: group=256 level=1 rep=2 mode=0 priced=58986 decoded_raw=75887 encode=988.642µs decode=1.142966ms
+    zeros3_backlog_metashape497_test.go:388: group=256 level=1 rep=2 mode=1 priced=62444 decoded_raw=75887 encode=1.895383ms decode=1.094704ms
+    zeros3_backlog_metashape497_test.go:388: group=256 level=6 rep=0 mode=0 priced=57293 decoded_raw=75887 encode=3.565373ms decode=963.966µs
+    zeros3_backlog_metashape497_test.go:388: group=256 level=6 rep=0 mode=1 priced=62380 decoded_raw=75887 encode=2.113702ms decode=965.018µs
+    zeros3_backlog_metashape497_test.go:388: group=256 level=6 rep=0 mode=2 priced=56286 decoded_raw=0 encode=1.652276ms decode=744.164µs
+    zeros3_backlog_metashape497_test.go:388: group=256 level=6 rep=1 mode=1 priced=62380 decoded_raw=75887 encode=4.219081ms decode=17.616671ms
+    zeros3_backlog_metashape497_test.go:388: group=256 level=6 rep=1 mode=2 priced=56286 decoded_raw=0 encode=1.974501ms decode=1.179751ms
+    zeros3_backlog_metashape497_test.go:388: group=256 level=6 rep=1 mode=0 priced=57293 decoded_raw=75887 encode=1.943796ms decode=743.763µs
+    zeros3_backlog_metashape497_test.go:388: group=256 level=6 rep=2 mode=2 priced=56286 decoded_raw=0 encode=1.594968ms decode=646.557µs
+    zeros3_backlog_metashape497_test.go:388: group=256 level=6 rep=2 mode=0 priced=57293 decoded_raw=75887 encode=1.960922ms decode=567.747µs
+    zeros3_backlog_metashape497_test.go:388: group=256 level=6 rep=2 mode=1 priced=62380 decoded_raw=75887 encode=1.578501ms decode=841.101µs
+--- PASS: TestBacklogMetaShape497 (2.34s)
+    --- PASS: TestBacklogMetaShape497/fixed-Go (0.65s)
+    --- PASS: TestBacklogMetaShape497/mixed-CLDR (1.69s)
+PASS

@@ -1,0 +1,5 @@
+# 491: current native arborescence actual geometry (held negative/measurement)
+
+Unit491 MA61 current native arborescence geometry on eleven authentic Go/ELF/DEX release objects, same immutable native state, three dry optimizations and ordinary valid apply/full/deep PASS. Exact repeated plan77 options, 9,432,333B, 3 native partitions largest5. Each dry solve4 Edmonds calls, max vertices6 incl root, max edges47, max contraction levels4; total edge scans352, chosen16. Instrumented solver total31.9/23.1/28.0us vs complete search22.1/13.3/15.7ms (~.14-.18%), candidate10.68/.168/.726s. Existing native graph small and solver genuinely negligible in this actual cohort; no asymptotic rewrite or artificial worst-case-based default. Scope source/history cohort only, larger graph distributions remain possible, preserve exact ordering/tie behavior for future work. No production change. 128 independently qualified/81 published.
+
+Exact DF151 owner source 41fabe8c60e7769a411d3dde0321347790e42840; test-only observational source patch plus exact native test receipts.

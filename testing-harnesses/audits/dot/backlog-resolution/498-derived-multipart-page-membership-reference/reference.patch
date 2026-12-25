@@ -1,0 +1,142 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -26554,14 +26554,77 @@
+ // reachable via ordinary GET/HEAD, and Store.uploads is a completely
+ // separate map from Store.buckets[*].objects for exactly that reason.
+ type multipartUpload struct {
+-	uploadID    string
+-	bucket      string
+-	key         string
+-	contentType string
+-	metadata    map[string]string
+-	createdAt   time.Time
+-	parts       map[int]*multipartPart
+-	prefix      *mpPrefix // DF78 in-memory digest of the leading parts, under Store.mu
++	uploadID            string
++	bucket              string
++	key                 string
++	contentType         string
++	metadata            map[string]string
++	createdAt           time.Time
++	parts               map[int]*multipartPart
++	prefix              *mpPrefix                     // DF78 in-memory digest of the leading parts, under Store.mu
++	pageBits498         *[maxPartNumber/64 + 1]uint64 // test-only derived membership, under Store.mu
++	pageBitsDisabled498 bool
++}
++
++// Test-only derived membership: the authoritative map is always written first.
++var backlogPartMemo498 bool
++
++func (u *multipartUpload) setPart498(n int, p *multipartPart) {
++	u.parts[n] = p
++	if u.pageBits498 != nil {
++		if n < 1 || n > maxPartNumber || p == nil || p.partNumber != n {
++			u.pageBits498 = nil
++			u.pageBitsDisabled498 = true
++			return
++		}
++		u.pageBits498[n/64] |= uint64(1) << uint(n%64)
++	}
++}
++func (u *multipartUpload) memoPage498(marker, limit int) (listPartsPage, bool) {
++	if u.pageBitsDisabled498 {
++		return listPartsPage{}, false
++	}
++	if u.pageBits498 == nil {
++		p := new([maxPartNumber/64 + 1]uint64)
++		for n, part := range u.parts {
++			if n < 1 || n > maxPartNumber || part == nil || part.partNumber != n {
++				u.pageBitsDisabled498 = true
++				return listPartsPage{}, false
++			}
++			p[n/64] |= uint64(1) << uint(n%64)
++		}
++		u.pageBits498 = p
++	}
++	var page listPartsPage
++	if marker >= maxPartNumber {
++		page.parts = make([]*multipartPart, 0)
++		return page, true
++	}
++	page.parts = make([]*multipartPart, 0, min(limit, len(u.parts)))
++	start := max(1, marker+1)
++	for word := start / 64; word < len(*u.pageBits498); word++ {
++		m := u.pageBits498[word]
++		if word == start/64 {
++			m &= ^uint64(0) << uint(start%64)
++		}
++		for m != 0 {
++			n := word*64 + bits.TrailingZeros64(m)
++			v := u.parts[n]
++			if v == nil || v.partNumber != n {
++				u.pageBits498 = nil
++				u.pageBitsDisabled498 = true
++				return listPartsPage{}, false
++			}
++			if len(page.parts) == limit {
++				page.truncated = true
++				page.nextPartNumberMarker = page.parts[len(page.parts)-1].partNumber
++				return page, true
++			}
++			page.parts = append(page.parts, v)
++			m &= m - 1
++		}
++	}
++	return page, true
+ }
+ 
+ type Store struct {
+@@ -33473,7 +33536,7 @@
+ 			if err := s.validateMultipartProof(p.Number, p.Proof); err != nil {
+ 				return fmt.Errorf("%w: %v", errCheckpointBody, err)
+ 			}
+-			u.parts[p.Number] = &multipartPart{partNumber: p.Number, size: p.Size, etag: p.ETag, chunks: refs, pages: p.Pages, proof: p.Proof, uploadedAt: p.Uploaded}
++			u.setPart498(p.Number, &multipartPart{partNumber: p.Number, size: p.Size, etag: p.ETag, chunks: refs, pages: p.Pages, proof: p.Proof, uploadedAt: p.Uploaded})
+ 		}
+ 		uploads[r.ID] = u
+ 	}
+@@ -33765,9 +33828,9 @@
+ 			if part.Number < 1 || part.Number > 10000 || part.Size < 0 || u.parts[part.Number] != nil {
+ 				return errors.New("checkpoint: invalid multipart part")
+ 			}
+-			u.parts[part.Number] = &multipartPart{
++			u.setPart498(part.Number, &multipartPart{
+ 				partNumber: part.Number, size: part.Size, etag: part.ETag, chunks: part.Chunks, uploadedAt: part.Uploaded,
+-			}
++			})
+ 		}
+ 		s.uploads[row.ID] = u
+ 	}
+@@ -34368,9 +34431,9 @@
+ 		if err := s.validateMultipartProof(p.PartNumber, p.Proof); err != nil {
+ 			return fmt.Errorf("seq %d: %w", rec.seq, err)
+ 		}
+-		up.parts[p.PartNumber] = &multipartPart{
++		up.setPart498(p.PartNumber, &multipartPart{
+ 			partNumber: p.PartNumber, size: p.Size, etag: p.ETag, chunks: refs, pages: p.Pages, proof: p.Proof, uploadedAt: p.UploadedAt,
+-		}
++		})
+ 	case recordTypeAbortMultipartUpload:
+ 		var p journalAbortMultipartPayload
+ 		if err := json.Unmarshal(rec.payload, &p); err != nil {
+@@ -44127,7 +44190,7 @@
+ 	if _, err := s.appendMutationFrameLocked(recordTypeUploadPart, payload); err != nil {
+ 		return err
+ 	}
+-	up.parts[part.partNumber] = part
++	up.setPart498(part.partNumber, part)
+ 	if pf := up.prefix; pf != nil && part.partNumber <= len(pf.parts) {
+ 		// A hashed part was replaced: the chain continues from its predecessor.
+ 		pf.parts, pf.states = pf.parts[:part.partNumber-1], pf.states[:part.partNumber-1]
+@@ -44184,6 +44247,11 @@
+ 	if maxParts <= 0 {
+ 		return listPartsPage{}, nil
+ 	}
++	if backlogPartMemo498 && len(up.parts) >= 1024 {
++		if page, ok := up.memoPage498(partNumberMarker, maxParts); ok {
++			return page, nil
++		}
++	}
+ 	nums := make([]int, 0, len(up.parts))
+ 	for n := range up.parts {
+ 		if n > partNumberMarker {

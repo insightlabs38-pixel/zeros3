@@ -1,0 +1,5 @@
+# 492: normal loose CAS stage descriptor retention (held negative/conditional)
+
+Unit492 DF59-L actual normal native loose CAS stage/flush with bounded retained descriptor reference 0/16/64, 32/128 distinct 4KiB authentic ELF chunks, actual tmpfs1021994 and workspace extfs ef53, 4 rotated repetitions per arm all exact full CAS read and reopen PASS. Staging+flush median ms stock/16/64 tmpfs32 1.608/2.923/1.208, tmpfs128 3.880/4.215/4.205; extfs32 85.96/101.61/92.47, extfs128 633.08/1036.11/1250.03. Allocation modest decrease (~2% max128), extremely wide actual extfs timing distributions (cap64 167–2591ms). Descriptor retention reduces intended reopen operations for retained files but no consistent normal-path performance benefit, actual directory sync dominates. No process/power-cut or general ingest claims, keep native close/reopen policy. No extra production resource or new durability lifecycle. 128 independently qualified/81 published.
+
+Exact DF151 owner 41fabe8c60e7769a411d3dde0321347790e42840; test-only local valid files, exact receipts.
