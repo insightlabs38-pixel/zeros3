@@ -1,0 +1,68 @@
+=== RUN   TestBacklogVolLog844
+=== RUN   TestBacklogVolLog844/[4096_16]
+    zeros3_backlog_vollog844_test.go:117: vollog844 native healthy fast=false geom=4096 records=16
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=16 rep=0 mode=0 bytes=66560 allocated_file=1052836 alloc=1060376 cpu=2.228ms wall=2.229477ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=16 rep=0 mode=1 bytes=66560 allocated_file=1052836 alloc=1060672 cpu=3.645ms wall=2.834642ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=16 rep=1 mode=1 bytes=66560 allocated_file=1052836 alloc=1060864 cpu=2.959ms wall=2.425243ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=16 rep=1 mode=0 bytes=66560 allocated_file=1052836 alloc=1060376 cpu=2.458ms wall=2.117188ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=16 rep=2 mode=0 bytes=66560 allocated_file=1052836 alloc=1060184 cpu=5.216ms wall=3.489962ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=16 rep=2 mode=1 bytes=66560 allocated_file=1052836 alloc=1060896 cpu=2.121ms wall=2.076126ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=16 rep=3 mode=1 bytes=66560 allocated_file=1052836 alloc=1060864 cpu=4.551ms wall=4.512628ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=16 rep=3 mode=0 bytes=66560 allocated_file=1052836 alloc=1060184 cpu=6.219ms wall=6.217612ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=16 rep=4 mode=0 bytes=66560 allocated_file=1052836 alloc=1060376 cpu=3.471ms wall=3.426897ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=16 rep=4 mode=1 bytes=66560 allocated_file=1052836 alloc=1060864 cpu=3.558ms wall=3.550533ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=16 rep=5 mode=1 bytes=66560 allocated_file=1052836 alloc=1060864 cpu=2.556ms wall=2.554138ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=16 rep=5 mode=0 bytes=66560 allocated_file=1052836 alloc=1060184 cpu=3.194ms wall=3.122988ms
+=== RUN   TestBacklogVolLog844/[4096_512]
+    zeros3_backlog_vollog844_test.go:117: vollog844 native healthy fast=true geom=4096 records=512
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=512 rep=0 mode=0 bytes=2129920 allocated_file=3157796 alloc=3229208 cpu=13.339ms wall=12.216792ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=512 rep=0 mode=1 bytes=2129920 allocated_file=3157796 alloc=113304 cpu=11.756ms wall=10.985899ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=512 rep=1 mode=1 bytes=2129920 allocated_file=3157796 alloc=113496 cpu=6.902ms wall=6.865868ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=512 rep=1 mode=0 bytes=2129920 allocated_file=3157796 alloc=3229208 cpu=15.861ms wall=14.645244ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=512 rep=2 mode=0 bytes=2129920 allocated_file=3157796 alloc=3229016 cpu=11.102ms wall=10.765571ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=512 rep=2 mode=1 bytes=2129920 allocated_file=3157796 alloc=113496 cpu=7.864ms wall=7.567181ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=512 rep=3 mode=1 bytes=2129920 allocated_file=3157796 alloc=113304 cpu=9.584ms wall=8.521717ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=512 rep=3 mode=0 bytes=2129920 allocated_file=3157796 alloc=3229208 cpu=6.969ms wall=6.898096ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=512 rep=4 mode=0 bytes=2129920 allocated_file=3157796 alloc=3229208 cpu=6.977ms wall=6.971332ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=512 rep=4 mode=1 bytes=2129920 allocated_file=3157796 alloc=113304 cpu=7.356ms wall=7.30506ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=512 rep=5 mode=1 bytes=2129920 allocated_file=3157796 alloc=113304 cpu=9.435ms wall=8.4237ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=4096 records=512 rep=5 mode=0 bytes=2129920 allocated_file=3157796 alloc=3229016 cpu=7.189ms wall=7.12582ms
+=== RUN   TestBacklogVolLog844/[65536_128]
+    zeros3_backlog_vollog844_test.go:117: vollog844 native healthy fast=true geom=65536 records=128
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=128 rep=0 mode=0 bytes=8396800 allocated_file=8461476 alloc=8480088 cpu=26.817ms wall=22.917876ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=128 rep=0 mode=1 bytes=8396800 allocated_file=8461476 alloc=176216 cpu=27.974ms wall=27.889384ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=128 rep=1 mode=1 bytes=8396800 allocated_file=8461476 alloc=176024 cpu=19.656ms wall=18.428622ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=128 rep=1 mode=0 bytes=8396800 allocated_file=8461476 alloc=8480088 cpu=21.23ms wall=19.938893ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=128 rep=2 mode=0 bytes=8396800 allocated_file=8461476 alloc=8480280 cpu=18.593ms wall=17.903894ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=128 rep=2 mode=1 bytes=8396800 allocated_file=8461476 alloc=176024 cpu=26.34ms wall=26.058804ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=128 rep=3 mode=1 bytes=8396800 allocated_file=8461476 alloc=176024 cpu=19.745ms wall=18.054721ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=128 rep=3 mode=0 bytes=8396800 allocated_file=8461476 alloc=8480088 cpu=30.845ms wall=30.320179ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=128 rep=4 mode=0 bytes=8396800 allocated_file=8461476 alloc=8480280 cpu=19.823ms wall=18.74822ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=128 rep=4 mode=1 bytes=8396800 allocated_file=8461476 alloc=176024 cpu=20.337ms wall=20.043941ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=128 rep=5 mode=1 bytes=8396800 allocated_file=8461476 alloc=176024 cpu=27.328ms wall=26.148114ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=128 rep=5 mode=0 bytes=8396800 allocated_file=8461476 alloc=8480088 cpu=26.911ms wall=25.661309ms
+=== RUN   TestBacklogVolLog844/[65536_512]
+    zeros3_backlog_vollog844_test.go:117: vollog844 native healthy fast=true geom=65536 records=512
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=512 rep=0 mode=0 bytes=33587200 allocated_file=33651876 alloc=33719640 cpu=75.346ms wall=72.910675ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=512 rep=0 mode=1 bytes=33587200 allocated_file=33651876 alloc=182360 cpu=73.01ms wall=72.644203ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=512 rep=1 mode=1 bytes=33587200 allocated_file=33651876 alloc=182168 cpu=111.325ms wall=96.594958ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=512 rep=1 mode=0 bytes=33587200 allocated_file=33651876 alloc=33719640 cpu=141.315ms wall=139.385692ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=512 rep=2 mode=0 bytes=33587200 allocated_file=33651876 alloc=33719640 cpu=67.682ms wall=65.883729ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=512 rep=2 mode=1 bytes=33587200 allocated_file=33651876 alloc=182360 cpu=76.895ms wall=73.068553ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=512 rep=3 mode=1 bytes=33587200 allocated_file=33651876 alloc=182360 cpu=77.057ms wall=75.519138ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=512 rep=3 mode=0 bytes=33587200 allocated_file=33651876 alloc=33719640 cpu=86.044ms wall=82.256864ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=512 rep=4 mode=0 bytes=33587200 allocated_file=33651876 alloc=33719640 cpu=77.683ms wall=73.585079ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=512 rep=4 mode=1 bytes=33587200 allocated_file=33651876 alloc=182168 cpu=67.178ms wall=65.784168ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=512 rep=5 mode=1 bytes=33587200 allocated_file=33651876 alloc=182168 cpu=70.003ms wall=68.383774ms
+    zeros3_backlog_vollog844_test.go:144: vollog844 geom=65536 records=512 rep=5 mode=0 bytes=33587200 allocated_file=33651876 alloc=33719640 cpu=132.3ms wall=125.772025ms
+--- PASS: TestBacklogVolLog844 (8.20s)
+    --- PASS: TestBacklogVolLog844/[4096_16] (1.09s)
+    --- PASS: TestBacklogVolLog844/[4096_512] (0.68s)
+    --- PASS: TestBacklogVolLog844/[65536_128] (0.67s)
+    --- PASS: TestBacklogVolLog844/[65536_512] (5.72s)
+=== RUN   TestBacklogVolLog844LiveAndRecycled
+    zeros3_backlog_vollog844_test.go:233: vollog844 live stable records=1 sequence=65 fast=false
+    zeros3_backlog_vollog844_test.go:275: vollog844 live stable records=65 sequence=129 fast=true
+    zeros3_backlog_vollog844_test.go:290: vollog844 concurrent inspection scans=7
+--- PASS: TestBacklogVolLog844LiveAndRecycled (0.46s)
+PASS

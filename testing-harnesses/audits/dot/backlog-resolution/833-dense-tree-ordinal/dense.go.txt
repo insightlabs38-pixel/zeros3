@@ -1,0 +1,38 @@
+func (r *FileTreeReader) digestDense833() (sum [32]byte, err error) {
+	h := sha256.New()
+	var first map[uint64]int
+	var dense []int
+	c:=r.root.Counts
+	if c.Files>=0&&c.Dirs>=0&&c.Links>=0&&r.root.nextIno>=128&&r.root.nextIno<=65536&&uint64(c.Files)+uint64(c.Dirs)+uint64(c.Links)>=r.root.nextIno/2 {
+		dense=make([]int,r.root.nextIno)
+	}
+	buf := make([]byte, 1<<20)
+	n := 0
+	err = r.Walk("", func(i FileTreeInfo) error {
+		var data [32]byte
+		if i.Type == 0 {
+			f, err := r.openInfo(i)
+			if err != nil {
+				return err
+			}
+			d := sha256.New()
+			if _, err := io.CopyBuffer(d, io.NewSectionReader(f, 0, i.Size), buf); err != nil {
+				return fmt.Errorf("%s: %w", i.Path, err)
+			}
+			d.Sum(data[:0])
+		}
+		var same int
+		if i.Ino < uint64(len(dense)) && n < int(^uint(0)>>1) {
+			if ord:=dense[i.Ino];ord!=0{same=ord-1}else{dense[i.Ino],same=n+1,n}
+		} else {
+			if first==nil {first=map[uint64]int{}}
+			var ok bool
+			if same,ok=first[i.Ino];!ok{first[i.Ino],same=n,n}
+		}
+		n++
+		fmt.Fprintf(h, "%q %d %o %d %d %d %d.%09d %q %x %d\n", i.Path, uint32(i.Type), i.Mode, i.UID, i.GID, i.Size, i.Mtime.Unix(), i.Mtime.Nanosecond(), i.Target, data, same)
+		return nil
+	})
+	h.Sum(sum[:0])
+	return sum, err
+}

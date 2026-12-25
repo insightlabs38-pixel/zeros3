@@ -1,0 +1,95 @@
+=== RUN   TestBacklogVolBundle841
+=== RUN   TestBacklogVolBundle841/0-4096
+=== RUN   TestBacklogVolBundle841/0-4096/relocate
+    zeros3_backlog_volbundle841_test.go:196: vol841 family=0 geom=4096 mode=relocate stock=25 stock_bytes=1049537 missing=2 missing_bytes=62401 shared=23 shared_bytes=987136
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=4096 mode=relocate rep=0 variant=0 wire=342823 enc_cpu=31.582ms enc_wall=16.782674ms dec_cpu=15.358ms dec_wall=32.979527ms target=b37ccdb65458a06596a2d4bd9bbe5298d7b80aa3bb108be86156cc0a5361ea97
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=4096 mode=relocate rep=0 variant=1 wire=20152 enc_cpu=5.819ms enc_wall=5.105147ms dec_cpu=6.858ms dec_wall=26.782414ms target=b37ccdb65458a06596a2d4bd9bbe5298d7b80aa3bb108be86156cc0a5361ea97
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=4096 mode=relocate rep=1 variant=1 wire=20152 enc_cpu=3.487ms enc_wall=1.887745ms dec_cpu=4.088ms dec_wall=12.128666ms target=b37ccdb65458a06596a2d4bd9bbe5298d7b80aa3bb108be86156cc0a5361ea97
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=4096 mode=relocate rep=1 variant=0 wire=342823 enc_cpu=21.628ms enc_wall=11.11389ms dec_cpu=8.186ms dec_wall=15.599941ms target=b37ccdb65458a06596a2d4bd9bbe5298d7b80aa3bb108be86156cc0a5361ea97
+=== RUN   TestBacklogVolBundle841/0-4096/fresh
+    zeros3_backlog_volbundle841_test.go:196: vol841 family=0 geom=4096 mode=fresh stock=123 stock_bytes=1055758 missing=123 missing_bytes=1055758 shared=0 shared_bytes=0
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=4096 mode=fresh rep=0 variant=0 wire=384860 enc_cpu=24.635ms enc_wall=12.482169ms dec_cpu=19.118ms dec_wall=33.13938ms target=f97d8f11341193c11512a8e5a5745ad43708bd5691599cb5aa55609a31e70358
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=4096 mode=fresh rep=0 variant=1 wire=384860 enc_cpu=26.601ms enc_wall=13.442067ms dec_cpu=11.067ms dec_wall=21.995971ms target=f97d8f11341193c11512a8e5a5745ad43708bd5691599cb5aa55609a31e70358
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=4096 mode=fresh rep=1 variant=1 wire=384860 enc_cpu=24.134ms enc_wall=12.29803ms dec_cpu=10.04ms dec_wall=20.106051ms target=f97d8f11341193c11512a8e5a5745ad43708bd5691599cb5aa55609a31e70358
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=4096 mode=fresh rep=1 variant=0 wire=384860 enc_cpu=28.079ms enc_wall=14.345518ms dec_cpu=21.216ms dec_wall=28.064198ms target=f97d8f11341193c11512a8e5a5745ad43708bd5691599cb5aa55609a31e70358
+=== RUN   TestBacklogVolBundle841/0-4096/mixed
+    zeros3_backlog_volbundle841_test.go:196: vol841 family=0 geom=4096 mode=mixed stock=105 stock_bytes=1055142 missing=91 missing_bytes=534950 shared=14 shared_bytes=520192
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=4096 mode=mixed rep=0 variant=0 wire=340211 enc_cpu=27.147ms enc_wall=14.624315ms dec_cpu=675.292ms dec_wall=586.047675ms target=b31559f3ae83f729752508ec22d19e571b7510a9f1bae42add73c635b3a16646
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=4096 mode=mixed rep=0 variant=1 wire=164033 enc_cpu=26.432ms enc_wall=13.379146ms dec_cpu=31.966ms dec_wall=35.933751ms target=b31559f3ae83f729752508ec22d19e571b7510a9f1bae42add73c635b3a16646
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=4096 mode=mixed rep=1 variant=1 wire=164033 enc_cpu=15.749ms enc_wall=8.010967ms dec_cpu=8.81ms dec_wall=13.093921ms target=b31559f3ae83f729752508ec22d19e571b7510a9f1bae42add73c635b3a16646
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=4096 mode=mixed rep=1 variant=0 wire=340211 enc_cpu=20.17ms enc_wall=10.487539ms dec_cpu=7.259ms dec_wall=16.384086ms target=b31559f3ae83f729752508ec22d19e571b7510a9f1bae42add73c635b3a16646
+=== RUN   TestBacklogVolBundle841/0-65536
+=== RUN   TestBacklogVolBundle841/0-65536/relocate
+    zeros3_backlog_volbundle841_test.go:196: vol841 family=0 geom=65536 mode=relocate stock=17 stock_bytes=1050764 missing=1 missing_bytes=2188 shared=16 shared_bytes=1048576
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=65536 mode=relocate rep=0 variant=0 wire=335463 enc_cpu=26.679ms enc_wall=13.975279ms dec_cpu=18.668ms dec_wall=27.708741ms target=3d62597d50ed70ca6cc540e32f5b132f4a461fd5fe2c96678966ff45f2965f5d
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=65536 mode=relocate rep=0 variant=1 wire=2073 enc_cpu=699µs enc_wall=457.252µs dec_cpu=5.198ms dec_wall=21.455147ms target=3d62597d50ed70ca6cc540e32f5b132f4a461fd5fe2c96678966ff45f2965f5d
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=65536 mode=relocate rep=1 variant=1 wire=2073 enc_cpu=414µs enc_wall=319.303µs dec_cpu=9.456ms dec_wall=25.702536ms target=3d62597d50ed70ca6cc540e32f5b132f4a461fd5fe2c96678966ff45f2965f5d
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=65536 mode=relocate rep=1 variant=0 wire=335463 enc_cpu=26.252ms enc_wall=14.039034ms dec_cpu=9.456ms dec_wall=21.267428ms target=3d62597d50ed70ca6cc540e32f5b132f4a461fd5fe2c96678966ff45f2965f5d
+=== RUN   TestBacklogVolBundle841/0-65536/fresh
+    zeros3_backlog_volbundle841_test.go:196: vol841 family=0 geom=65536 mode=fresh stock=17 stock_bytes=1050762 missing=17 missing_bytes=1050762 shared=0 shared_bytes=0
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=65536 mode=fresh rep=0 variant=0 wire=344393 enc_cpu=19.418ms enc_wall=9.961026ms dec_cpu=7.224ms dec_wall=15.278861ms target=d1bac0deb030f34db864083e2fe39e2777f551cfdc25b0251c35e2f9afa8401b
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=65536 mode=fresh rep=0 variant=1 wire=344393 enc_cpu=14.202ms enc_wall=7.614513ms dec_cpu=6.82ms dec_wall=13.923759ms target=d1bac0deb030f34db864083e2fe39e2777f551cfdc25b0251c35e2f9afa8401b
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=65536 mode=fresh rep=1 variant=1 wire=344393 enc_cpu=21.573ms enc_wall=11.977446ms dec_cpu=7.599ms dec_wall=15.360343ms target=d1bac0deb030f34db864083e2fe39e2777f551cfdc25b0251c35e2f9afa8401b
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=65536 mode=fresh rep=1 variant=0 wire=344393 enc_cpu=17.865ms enc_wall=9.275655ms dec_cpu=13.93ms dec_wall=23.372437ms target=d1bac0deb030f34db864083e2fe39e2777f551cfdc25b0251c35e2f9afa8401b
+=== RUN   TestBacklogVolBundle841/0-65536/mixed
+    zeros3_backlog_volbundle841_test.go:196: vol841 family=0 geom=65536 mode=mixed stock=17 stock_bytes=1050757 missing=9 missing_bytes=526469 shared=8 shared_bytes=524288
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=65536 mode=mixed rep=0 variant=0 wire=315169 enc_cpu=16.677ms enc_wall=8.64467ms dec_cpu=6.148ms dec_wall=12.114653ms target=7ace2054b0de4f8ba768a1fcdc1d8c2a76339e564af18f66eb0d760fcd072d21
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=65536 mode=mixed rep=0 variant=1 wire=143932 enc_cpu=9.125ms enc_wall=4.490983ms dec_cpu=6.533ms dec_wall=14.37295ms target=7ace2054b0de4f8ba768a1fcdc1d8c2a76339e564af18f66eb0d760fcd072d21
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=65536 mode=mixed rep=1 variant=1 wire=143932 enc_cpu=7.359ms enc_wall=4.087273ms dec_cpu=6.531ms dec_wall=14.302152ms target=7ace2054b0de4f8ba768a1fcdc1d8c2a76339e564af18f66eb0d760fcd072d21
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=0 geom=65536 mode=mixed rep=1 variant=0 wire=315169 enc_cpu=15.306ms enc_wall=7.864351ms dec_cpu=6.731ms dec_wall=13.612924ms target=7ace2054b0de4f8ba768a1fcdc1d8c2a76339e564af18f66eb0d760fcd072d21
+=== RUN   TestBacklogVolBundle841/1-4096
+=== RUN   TestBacklogVolBundle841/1-4096/relocate
+    zeros3_backlog_volbundle841_test.go:196: vol841 family=1 geom=4096 mode=relocate stock=127 stock_bytes=1053502 missing=3 missing_bytes=9624 shared=124 shared_bytes=1043878
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=4096 mode=relocate rep=0 variant=0 wire=382848 enc_cpu=20.514ms enc_wall=10.408803ms dec_cpu=10.546ms dec_wall=18.534701ms target=ebb0d9087b710cfc32e032cf4c3086a423f4a62cd76995bd7da3d0503e4c0c22
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=4096 mode=relocate rep=0 variant=1 wire=6152 enc_cpu=1.379ms enc_wall=1.099092ms dec_cpu=5.991ms dec_wall=17.227504ms target=ebb0d9087b710cfc32e032cf4c3086a423f4a62cd76995bd7da3d0503e4c0c22
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=4096 mode=relocate rep=1 variant=1 wire=6152 enc_cpu=1.017ms enc_wall=781.532µs dec_cpu=8.856ms dec_wall=15.156222ms target=ebb0d9087b710cfc32e032cf4c3086a423f4a62cd76995bd7da3d0503e4c0c22
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=4096 mode=relocate rep=1 variant=0 wire=382848 enc_cpu=26.333ms enc_wall=13.494155ms dec_cpu=7.999ms dec_wall=14.198795ms target=ebb0d9087b710cfc32e032cf4c3086a423f4a62cd76995bd7da3d0503e4c0c22
+=== RUN   TestBacklogVolBundle841/1-4096/fresh
+    zeros3_backlog_volbundle841_test.go:196: vol841 family=1 geom=4096 mode=fresh stock=29 stock_bytes=1050399 missing=29 missing_bytes=1050399 shared=0 shared_bytes=0
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=4096 mode=fresh rep=0 variant=0 wire=343680 enc_cpu=16.699ms enc_wall=8.843021ms dec_cpu=8.649ms dec_wall=17.186097ms target=e79eb310907415f864c674ebd55c19b9eaf6d574af7251b42a7de62c5a8d54cd
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=4096 mode=fresh rep=0 variant=1 wire=343680 enc_cpu=19.872ms enc_wall=10.556912ms dec_cpu=10.186ms dec_wall=16.777134ms target=e79eb310907415f864c674ebd55c19b9eaf6d574af7251b42a7de62c5a8d54cd
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=4096 mode=fresh rep=1 variant=1 wire=343680 enc_cpu=24.392ms enc_wall=13.478652ms dec_cpu=9.835ms dec_wall=19.174459ms target=e79eb310907415f864c674ebd55c19b9eaf6d574af7251b42a7de62c5a8d54cd
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=4096 mode=fresh rep=1 variant=0 wire=343680 enc_cpu=21.34ms enc_wall=11.531136ms dec_cpu=10.223ms dec_wall=17.493272ms target=e79eb310907415f864c674ebd55c19b9eaf6d574af7251b42a7de62c5a8d54cd
+=== RUN   TestBacklogVolBundle841/1-4096/mixed
+    zeros3_backlog_volbundle841_test.go:196: vol841 family=1 geom=4096 mode=mixed stock=109 stock_bytes=1052844 missing=19 missing_bytes=538929 shared=90 shared_bytes=513915
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=4096 mode=mixed rep=0 variant=0 wire=339371 enc_cpu=19.114ms enc_wall=9.679136ms dec_cpu=8.739ms dec_wall=17.030978ms target=5b7805c009bf9a71076b41a00ca6fe3077ee3db0ebc37e69d7878f35a9442401
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=4096 mode=mixed rep=0 variant=1 wire=186340 enc_cpu=11.777ms enc_wall=6.035847ms dec_cpu=6.899ms dec_wall=12.870937ms target=5b7805c009bf9a71076b41a00ca6fe3077ee3db0ebc37e69d7878f35a9442401
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=4096 mode=mixed rep=1 variant=1 wire=186340 enc_cpu=8.775ms enc_wall=4.792993ms dec_cpu=8.137ms dec_wall=14.461231ms target=5b7805c009bf9a71076b41a00ca6fe3077ee3db0ebc37e69d7878f35a9442401
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=4096 mode=mixed rep=1 variant=0 wire=339371 enc_cpu=390.144ms enc_wall=196.343732ms dec_cpu=196ms dec_wall=196.692464ms target=5b7805c009bf9a71076b41a00ca6fe3077ee3db0ebc37e69d7878f35a9442401
+=== RUN   TestBacklogVolBundle841/1-65536
+=== RUN   TestBacklogVolBundle841/1-65536/relocate
+    zeros3_backlog_volbundle841_test.go:196: vol841 family=1 geom=65536 mode=relocate stock=17 stock_bytes=1050794 missing=1 missing_bytes=2248 shared=16 shared_bytes=1048546
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=65536 mode=relocate rep=0 variant=0 wire=343887 enc_cpu=21.039ms enc_wall=10.922106ms dec_cpu=6.881ms dec_wall=12.906025ms target=1811fccc017c7eee7a46c163d96a6ff9ba303042c5058a4a8f1e8920d6e92ff9
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=65536 mode=relocate rep=0 variant=1 wire=2100 enc_cpu=438µs enc_wall=345.092µs dec_cpu=7.23ms dec_wall=15.82215ms target=1811fccc017c7eee7a46c163d96a6ff9ba303042c5058a4a8f1e8920d6e92ff9
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=65536 mode=relocate rep=1 variant=1 wire=2100 enc_cpu=425µs enc_wall=307.541µs dec_cpu=7.029ms dec_wall=15.67689ms target=1811fccc017c7eee7a46c163d96a6ff9ba303042c5058a4a8f1e8920d6e92ff9
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=65536 mode=relocate rep=1 variant=0 wire=343887 enc_cpu=17.243ms enc_wall=8.993299ms dec_cpu=13.719ms dec_wall=25.525838ms target=1811fccc017c7eee7a46c163d96a6ff9ba303042c5058a4a8f1e8920d6e92ff9
+=== RUN   TestBacklogVolBundle841/1-65536/fresh
+    zeros3_backlog_volbundle841_test.go:196: vol841 family=1 geom=65536 mode=fresh stock=17 stock_bytes=1050796 missing=17 missing_bytes=1050796 shared=0 shared_bytes=0
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=65536 mode=fresh rep=0 variant=0 wire=336000 enc_cpu=18.13ms enc_wall=9.184633ms dec_cpu=9.13ms dec_wall=15.869732ms target=79171b95b88343a3b84f90c2abf0a20ff2c06103950450f3a714852cfe5f88a2
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=65536 mode=fresh rep=0 variant=1 wire=336000 enc_cpu=19.826ms enc_wall=10.017512ms dec_cpu=17.704ms dec_wall=21.475993ms target=79171b95b88343a3b84f90c2abf0a20ff2c06103950450f3a714852cfe5f88a2
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=65536 mode=fresh rep=1 variant=1 wire=336000 enc_cpu=15.807ms enc_wall=8.38309ms dec_cpu=9.293ms dec_wall=15.030117ms target=79171b95b88343a3b84f90c2abf0a20ff2c06103950450f3a714852cfe5f88a2
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=65536 mode=fresh rep=1 variant=0 wire=336000 enc_cpu=17.072ms enc_wall=8.692158ms dec_cpu=7.559ms dec_wall=13.412676ms target=79171b95b88343a3b84f90c2abf0a20ff2c06103950450f3a714852cfe5f88a2
+=== RUN   TestBacklogVolBundle841/1-65536/mixed
+    zeros3_backlog_volbundle841_test.go:196: vol841 family=1 geom=65536 mode=mixed stock=17 stock_bytes=1050789 missing=9 missing_bytes=526528 shared=8 shared_bytes=524261
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=65536 mode=mixed rep=0 variant=0 wire=315182 enc_cpu=15.417ms enc_wall=7.623437ms dec_cpu=5.872ms dec_wall=12.329707ms target=032b9177659f72bf90e6bc961c3446ba44ec12f76ff9f28a3405bbe7258f8895
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=65536 mode=mixed rep=0 variant=1 wire=173601 enc_cpu=8.62ms enc_wall=4.632084ms dec_cpu=4.738ms dec_wall=13.882307ms target=032b9177659f72bf90e6bc961c3446ba44ec12f76ff9f28a3405bbe7258f8895
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=65536 mode=mixed rep=1 variant=1 wire=173601 enc_cpu=11.563ms enc_wall=6.224273ms dec_cpu=6.031ms dec_wall=16.319071ms target=032b9177659f72bf90e6bc961c3446ba44ec12f76ff9f28a3405bbe7258f8895
+    zeros3_backlog_volbundle841_test.go:272: vol841 timing family=1 geom=65536 mode=mixed rep=1 variant=0 wire=315182 enc_cpu=16.902ms enc_wall=8.745544ms dec_cpu=7.291ms dec_wall=13.486017ms target=032b9177659f72bf90e6bc961c3446ba44ec12f76ff9f28a3405bbe7258f8895
+--- PASS: TestBacklogVolBundle841 (5.10s)
+    --- PASS: TestBacklogVolBundle841/0-4096 (1.77s)
+        --- PASS: TestBacklogVolBundle841/0-4096/relocate (0.30s)
+        --- PASS: TestBacklogVolBundle841/0-4096/fresh (0.36s)
+        --- PASS: TestBacklogVolBundle841/0-4096/mixed (1.04s)
+    --- PASS: TestBacklogVolBundle841/0-65536 (0.83s)
+        --- PASS: TestBacklogVolBundle841/0-65536/relocate (0.31s)
+        --- PASS: TestBacklogVolBundle841/0-65536/fresh (0.26s)
+        --- PASS: TestBacklogVolBundle841/0-65536/mixed (0.23s)
+    --- PASS: TestBacklogVolBundle841/1-4096 (1.67s)
+        --- PASS: TestBacklogVolBundle841/1-4096/relocate (0.25s)
+        --- PASS: TestBacklogVolBundle841/1-4096/fresh (0.29s)
+        --- PASS: TestBacklogVolBundle841/1-4096/mixed (1.09s)
+    --- PASS: TestBacklogVolBundle841/1-65536 (0.80s)
+        --- PASS: TestBacklogVolBundle841/1-65536/relocate (0.26s)
+        --- PASS: TestBacklogVolBundle841/1-65536/fresh (0.24s)
+        --- PASS: TestBacklogVolBundle841/1-65536/mixed (0.23s)
+PASS

@@ -1,0 +1,49 @@
+=== RUN   TestBacklogTreeBundle838
+=== RUN   TestBacklogTreeBundle838/64
+=== RUN   TestBacklogTreeBundle838/64/clone
+    zeros3_backlog_treebundle838_test.go:246: tree838 n=64 mode=clone edits=8 base_descs=103 stock=14 stock_bytes=525251 missing=1 missing_bytes=963 shared=13 shared_bytes=524288 target_descs=104
+    zeros3_backlog_treebundle838_test.go:269: tree838 wire n=64 mode=clone variant=0 bytes=173853 encode_cpu=12.153ms encode_wall=6.593237ms
+    zeros3_backlog_treebundle838_test.go:269: tree838 wire n=64 mode=clone variant=1 bytes=1197 encode_cpu=325µs encode_wall=235.355µs
+    zeros3_backlog_treebundle838_test.go:325: tree838 receive n=64 mode=clone variant=0 bytes=173853 decode_cpu=7.119ms decode_wall=15.675824ms target=95309a3d35d57a9648324771b8970ea248624d88f40cae2874749cf60fe0908d
+    zeros3_backlog_treebundle838_test.go:325: tree838 receive n=64 mode=clone variant=1 bytes=1197 decode_cpu=3.065ms decode_wall=8.906295ms target=95309a3d35d57a9648324771b8970ea248624d88f40cae2874749cf60fe0908d
+=== RUN   TestBacklogTreeBundle838/64/fresh
+    zeros3_backlog_treebundle838_test.go:246: tree838 n=64 mode=fresh edits=8 base_descs=103 stock=15 stock_bytes=525297 missing=14 missing_bytes=500781 shared=1 shared_bytes=24516 target_descs=117
+    zeros3_backlog_treebundle838_test.go:269: tree838 wire n=64 mode=fresh variant=0 bytes=172172 encode_cpu=108.511ms encode_wall=68.89723ms
+    zeros3_backlog_treebundle838_test.go:269: tree838 wire n=64 mode=fresh variant=1 bytes=163522 encode_cpu=37.059ms encode_wall=19.790954ms
+    zeros3_backlog_treebundle838_test.go:325: tree838 receive n=64 mode=fresh variant=0 bytes=172172 decode_cpu=27.419ms decode_wall=32.083929ms target=ac722c5d8e5b6f09a92e2035154cef22c81a6e6cd61ad140cf4e5a05d4fb29e0
+    zeros3_backlog_treebundle838_test.go:325: tree838 receive n=64 mode=fresh variant=1 bytes=163522 decode_cpu=29.267ms decode_wall=32.79ms target=ac722c5d8e5b6f09a92e2035154cef22c81a6e6cd61ad140cf4e5a05d4fb29e0
+=== RUN   TestBacklogTreeBundle838/64/mixed
+    zeros3_backlog_treebundle838_test.go:246: tree838 n=64 mode=mixed edits=8 base_descs=103 stock=16 stock_bytes=525343 missing=8 missing_bytes=263199 shared=8 shared_bytes=262144 target_descs=111
+    zeros3_backlog_treebundle838_test.go:269: tree838 wire n=64 mode=mixed variant=0 bytes=172369 encode_cpu=12.275ms encode_wall=7.341387ms
+    zeros3_backlog_treebundle838_test.go:269: tree838 wire n=64 mode=mixed variant=1 bytes=85629 encode_cpu=18.558ms encode_wall=9.746179ms
+    zeros3_backlog_treebundle838_test.go:325: tree838 receive n=64 mode=mixed variant=0 bytes=172369 decode_cpu=15.08ms decode_wall=49.829639ms target=3447458ad543d7a3afedae844fa231965a86bc1ac6efd169019b7d9d80acd005
+    zeros3_backlog_treebundle838_test.go:325: tree838 receive n=64 mode=mixed variant=1 bytes=85629 decode_cpu=8.881ms decode_wall=17.478556ms target=3447458ad543d7a3afedae844fa231965a86bc1ac6efd169019b7d9d80acd005
+=== RUN   TestBacklogTreeBundle838/512
+=== RUN   TestBacklogTreeBundle838/512/clone
+    zeros3_backlog_treebundle838_test.go:246: tree838 n=512 mode=clone edits=64 base_descs=684 stock=89 stock_bytes=4200900 missing=1 missing_bytes=6596 shared=88 shared_bytes=4194304 target_descs=685
+    zeros3_backlog_treebundle838_test.go:269: tree838 wire n=512 mode=clone variant=0 bytes=1365723 encode_cpu=71.298ms encode_wall=37.67708ms
+    zeros3_backlog_treebundle838_test.go:269: tree838 wire n=512 mode=clone variant=1 bytes=4759 encode_cpu=623µs encode_wall=523.901µs
+    zeros3_backlog_treebundle838_test.go:325: tree838 receive n=512 mode=clone variant=0 bytes=1365723 decode_cpu=25.683ms decode_wall=23.887917ms target=14102fadaa3d0f2e4a97562067c9f97df14f91a80d807721f0512b1709136760
+    zeros3_backlog_treebundle838_test.go:325: tree838 receive n=512 mode=clone variant=1 bytes=4759 decode_cpu=11.8ms decode_wall=18.850414ms target=14102fadaa3d0f2e4a97562067c9f97df14f91a80d807721f0512b1709136760
+=== RUN   TestBacklogTreeBundle838/512/fresh
+    zeros3_backlog_treebundle838_test.go:246: tree838 n=512 mode=fresh edits=64 base_descs=684 stock=102 stock_bytes=4201546 missing=99 missing_bytes=4129730 shared=3 shared_bytes=71816 target_descs=783
+    zeros3_backlog_treebundle838_test.go:269: tree838 wire n=512 mode=fresh variant=0 bytes=1368890 encode_cpu=489.4ms encode_wall=297.535629ms
+    zeros3_backlog_treebundle838_test.go:269: tree838 wire n=512 mode=fresh variant=1 bytes=1344857 encode_cpu=120.791ms encode_wall=65.829962ms
+    zeros3_backlog_treebundle838_test.go:325: tree838 receive n=512 mode=fresh variant=0 bytes=1368890 decode_cpu=58.825ms decode_wall=39.686816ms target=290a669d28e5c1b6c32b62fa61bfc0f6b7e4776d9c61b51b8770bb52bc4d4070
+    zeros3_backlog_treebundle838_test.go:325: tree838 receive n=512 mode=fresh variant=1 bytes=1344857 decode_cpu=73.888ms decode_wall=63.188548ms target=290a669d28e5c1b6c32b62fa61bfc0f6b7e4776d9c61b51b8770bb52bc4d4070
+=== RUN   TestBacklogTreeBundle838/512/mixed
+    zeros3_backlog_treebundle838_test.go:246: tree838 n=512 mode=mixed edits=64 base_descs=684 stock=99 stock_bytes=4201375 missing=51 missing_bytes=2074967 shared=48 shared_bytes=2126408 target_descs=735
+    zeros3_backlog_treebundle838_test.go:269: tree838 wire n=512 mode=mixed variant=0 bytes=1382941 encode_cpu=118.616ms encode_wall=59.757176ms
+    zeros3_backlog_treebundle838_test.go:269: tree838 wire n=512 mode=mixed variant=1 bytes=676738 encode_cpu=52.385ms encode_wall=25.938929ms
+    zeros3_backlog_treebundle838_test.go:325: tree838 receive n=512 mode=mixed variant=0 bytes=1382941 decode_cpu=32.188ms decode_wall=24.706563ms target=c5ddd1de4e4374415739cddf78bd7c7ccc119def94feff8342e24130ecbcf91e
+    zeros3_backlog_treebundle838_test.go:325: tree838 receive n=512 mode=mixed variant=1 bytes=676738 decode_cpu=47.804ms decode_wall=48.558249ms target=c5ddd1de4e4374415739cddf78bd7c7ccc119def94feff8342e24130ecbcf91e
+--- PASS: TestBacklogTreeBundle838 (5.96s)
+    --- PASS: TestBacklogTreeBundle838/64 (1.60s)
+        --- PASS: TestBacklogTreeBundle838/64/clone (0.20s)
+        --- PASS: TestBacklogTreeBundle838/64/fresh (1.07s)
+        --- PASS: TestBacklogTreeBundle838/64/mixed (0.26s)
+    --- PASS: TestBacklogTreeBundle838/512 (4.35s)
+        --- PASS: TestBacklogTreeBundle838/512/clone (0.75s)
+        --- PASS: TestBacklogTreeBundle838/512/fresh (2.04s)
+        --- PASS: TestBacklogTreeBundle838/512/mixed (1.06s)
+PASS

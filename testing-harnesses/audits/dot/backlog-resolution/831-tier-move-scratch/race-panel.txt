@@ -1,0 +1,15 @@
+=== RUN   TestBacklogTierCopy831
+=== RUN   TestBacklogTierCopy831/[128_1]
+    zeros3_backlog_tiercopy831_test.go:245: tier831 packs=16 records=1 rep=0 mode=0 bytes=133440 scratch=0 alloc=18111336 allocs=2695 cpu=32.177ms wall=24.967324ms
+    zeros3_backlog_tiercopy831_test.go:245: tier831 packs=16 records=1 rep=0 mode=1 bytes=133440 scratch=8340 alloc=1310768 allocs=2666 cpu=6.639ms wall=6.619767ms
+=== RUN   TestBacklogTierCopy831/[16_8]
+    zeros3_backlog_tiercopy831_test.go:245: tier831 packs=16 records=8 rep=0 mode=0 bytes=1058560 scratch=0 alloc=23441808 allocs=2769 cpu=42.118ms wall=30.409673ms
+    zeros3_backlog_tiercopy831_test.go:245: tier831 packs=16 records=8 rep=0 mode=1 bytes=1058560 scratch=66160 alloc=6728248 allocs=2738 cpu=23.886ms wall=20.14837ms
+=== RUN   TestBacklogTierCopy831/[8_64]
+    zeros3_backlog_tiercopy831_test.go:245: tier831 packs=8 records=64 rep=0 mode=0 bytes=4229760 scratch=0 alloc=15963784 allocs=1512 cpu=76.017ms wall=55.865198ms
+    zeros3_backlog_tiercopy831_test.go:245: tier831 packs=8 records=64 rep=0 mode=1 bytes=4229760 scratch=528720 alloc=8079240 allocs=1479 cpu=43.564ms wall=38.948294ms
+--- PASS: TestBacklogTierCopy831 (0.85s)
+    --- PASS: TestBacklogTierCopy831/[128_1] (0.14s)
+    --- PASS: TestBacklogTierCopy831/[16_8] (0.17s)
+    --- PASS: TestBacklogTierCopy831/[8_64] (0.33s)
+PASS

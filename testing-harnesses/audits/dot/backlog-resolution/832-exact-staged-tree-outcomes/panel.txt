@@ -1,0 +1,9 @@
+=== RUN   TestBacklogTreeOutcome832
+=== RUN   TestBacklogTreeOutcome832/false
+    zeros3_backlog_treeoutcome832_test.go:317: tree832 transient=false ops=8 rows=24 row_bytes=933 chunks=7 new_payloads=3 payload_bytes=99328 offered_inline=98304 serialized_bytes=134960 exact_root=true target=578e1c15e701bd0dd636147af5a6c603b2d345e09a6eaba01950889fdc8e9e50 actual=578e1c15e701bd0dd636147af5a6c603b2d345e09a6eaba01950889fdc8e9e50
+=== RUN   TestBacklogTreeOutcome832/true
+    zeros3_backlog_treeoutcome832_test.go:317: tree832 transient=true ops=12 rows=27 row_bytes=972 chunks=7 new_payloads=3 payload_bytes=99328 offered_inline=102400 serialized_bytes=135091 exact_root=true target=1815bcf6da9847edb9180fc34953d2a27d666e1dd7b78d496b556f6a575f591a actual=1815bcf6da9847edb9180fc34953d2a27d666e1dd7b78d496b556f6a575f591a
+--- PASS: TestBacklogTreeOutcome832 (0.05s)
+    --- PASS: TestBacklogTreeOutcome832/false (0.02s)
+    --- PASS: TestBacklogTreeOutcome832/true (0.02s)
+PASS

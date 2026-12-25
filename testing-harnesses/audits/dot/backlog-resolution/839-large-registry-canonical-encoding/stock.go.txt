@@ -1,0 +1,6 @@
+func (g *remoteRegistry) encode() ([]byte, error) {
+	if err := g.validate(); err != nil {
+		return nil, err
+	}
+	return sealJSON(g, &g.Sum)
+}

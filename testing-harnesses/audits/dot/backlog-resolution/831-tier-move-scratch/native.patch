@@ -1,0 +1,76 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -63020,6 +63020,12 @@
+ // left listing the removed source (reads fall back to the target copy); the
+ // caller reloads it once after the whole batch rather than once per pack.
+ func (s *Store) movePack(id string, from, to tier) error {
++	var scratch []byte
++	return s.movePackScratch(id, from, to, &scratch)
++}
++
++// movePackScratch owns one copy buffer for a sequential group of moves.
++func (s *Store) movePackScratch(id string, from, to tier, scratch *[]byte) error {
+ 	var src *packInfo
+ 	st := s.packSnap()
+ 	for i := range st.packs {
+@@ -63052,7 +63058,7 @@
+ 	} else if !os.IsNotExist(err) {
+ 		return err
+ 	} else {
+-		staged, err := s.copyPackToTier(src.path, to)
++		staged, err := s.copyPackToTierScratch(src.path, to, src.size, scratch)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -63105,6 +63111,11 @@
+ // copyPackToTier streams src into a staging file inside tier t's own root
+ // and fsyncs it.
+ func (s *Store) copyPackToTier(src string, t tier) (string, error) {
++	var scratch []byte
++	return s.copyPackToTierScratch(src, t, 0, &scratch)
++}
++
++func (s *Store) copyPackToTierScratch(src string, t tier, size int64, scratch *[]byte) (string, error) {
+ 	in, err := openPackScan(src)
+ 	if err != nil {
+ 		return "", err
+@@ -63119,7 +63130,15 @@
+ 		os.Remove(out.Name())
+ 		return "", err
+ 	}
+-	buf := make([]byte, 1<<20)
++	// Size is an immutable expected pack hint, not a read limit.
++	n := 1 << 20
++	if size > 0 && size < int64(n) {
++		n = int(size)
++	}
++	if cap(*scratch) < n {
++		*scratch = make([]byte, n)
++	}
++	buf := (*scratch)[:n]
+ 	for {
+ 		n, rerr := in.Read(buf)
+ 		if n > 0 {
+@@ -63170,11 +63189,12 @@
+ 	}
+ 	s.removeStalePackStaging()
+ 	defer s.reloadPacks()
++	var scratch []byte
+ 	for _, it := range items {
+ 		if it.Action == "already-moved" {
+ 			continue
+ 		}
+-		if err := s.movePack(it.ID, opt.From, opt.To); err != nil {
++		if err := s.movePackScratch(it.ID, opt.From, opt.To, &scratch); err != nil {
+ 			return res, fmt.Errorf("tier move: %w", err)
+ 		}
+ 		res.PacksMoved++
+@@ -145232,7 +145252,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5e32bf5d688c0210ab41e2327bc8eaf8cada8bf8586c5b13850644e2c662ea3c"
++const rgProducerSource = "75975b426a1bc967bf5511d87cd4585caed52847dc24645c63f757ca689cb33d"
+ 
+ // END rgProducerSource
+ 

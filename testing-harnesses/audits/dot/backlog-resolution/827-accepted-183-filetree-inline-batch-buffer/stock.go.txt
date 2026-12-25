@@ -1,0 +1,100 @@
+func (t *FileTree) stockApply827(op *FileTreeOp) error {
+	mode, a := uint32(0), FileTreeAttr{UID: op.UID, GID: op.GID}
+	if op.Mode != "" {
+		m, err := strconv.ParseUint(op.Mode, 8, 12)
+		if err != nil {
+			return ftErr(op.Op, op.Path, fmt.Errorf("mode %q is not octal", op.Mode))
+		}
+		mode = uint32(m)
+		a.Mode = &mode
+	}
+	if op.Mtime != "" {
+		m, err := time.Parse(time.RFC3339Nano, op.Mtime)
+		if err != nil {
+			return ftErr(op.Op, op.Path, err)
+		}
+		a.Mtime = &m
+	}
+	or := func(d uint32) uint32 {
+		if a.Mode != nil {
+			return mode
+		}
+		return d
+	}
+	edit := func(flag int, fn func(f *FileTreeFile) error) error {
+		f, err := t.OpenFile(op.Path, flag, or(0o644))
+		if err != nil {
+			return err
+		}
+		return errors.Join(fn(f), f.Close())
+	}
+	switch op.Op {
+	case "mkdir":
+		if op.All {
+			return t.MkdirAll(op.Path, or(0o755))
+		}
+		return t.Mkdir(op.Path, or(0o755))
+	case "write", "append":
+		src := op.src
+		switch {
+		case src != nil:
+		case op.File != "":
+			f, err := os.Open(op.File)
+			if err != nil {
+				return err
+			}
+			defer f.Close()
+			src = f
+		case op.Text != nil:
+			src = strings.NewReader(*op.Text)
+		default:
+			src = bytes.NewReader(op.Data)
+		}
+		return edit(os.O_RDWR|os.O_CREATE, func(f *FileTreeFile) error {
+			buf, at := make([]byte, 1<<20), op.Offset
+			if op.Op == "append" {
+				i, err := f.Stat()
+				if err != nil {
+					return err
+				}
+				at = i.Size
+			}
+			for {
+				n, err := io.ReadFull(src, buf)
+				if _, werr := f.WriteAt(buf[:n], at); werr != nil {
+					return werr
+				}
+				at += int64(n)
+				if err == io.EOF || err == io.ErrUnexpectedEOF {
+					return nil
+				}
+				if err != nil {
+					return err
+				}
+			}
+		})
+	case "truncate":
+		if op.Size == nil {
+			return ftErr("truncate", op.Path, errors.New("needs a size"))
+		}
+		return edit(os.O_RDWR|os.O_CREATE, func(f *FileTreeFile) error { return f.Truncate(*op.Size) })
+	case "punch":
+		return edit(os.O_RDWR, func(f *FileTreeFile) error { return f.Punch(op.Offset, op.Length) })
+	case "rename":
+		return t.Rename(op.Path, op.To)
+	case "remove":
+		if op.All {
+			return t.RemoveAll(op.Path)
+		}
+		return t.Remove(op.Path)
+	case "link":
+		return t.Link(op.Path, op.To)
+	case "symlink":
+		return t.Symlink(op.Target, op.Path)
+	case "clone":
+		return t.Clone(op.Path, op.To)
+	case "setattr":
+		return t.SetAttr(op.Path, a)
+	}
+	return fmt.Errorf("tree: unknown operation %q", op.Op)
+}

@@ -1,0 +1,49 @@
+func (s *Store) volLogScanStock844(vol string, base uint64, prev [32]byte, geo volGeo, fn func(r *volLogRec) error) (head *volLogHead, info VolumeLogInfo, err error) {
+	path := s.volLogPath(vol, base)
+	b, err := os.ReadFile(path)
+	if os.IsNotExist(err) {
+		return nil, info, nil
+	}
+	if err != nil {
+		return nil, info, err
+	}
+	wrap := func(err error) error { return fmt.Errorf("%s/%s: %w", vol, filepath.Base(path), err) }
+	h, n, seed, err := parseVolLogHead(b, vol, geo)
+	if err != nil {
+		return nil, info, wrap(err)
+	}
+	if h.base != base || h.prev != prev {
+		return nil, info, wrap(fmt.Errorf("%w: it belongs to another generation", errVolumeLog))
+	}
+	info.Sequence = h.seq
+	for b = b[n:]; len(b) > 0; b = b[n:] {
+		r, k, ok := parseVolLogRec(b, seed, geo)
+		if !ok {
+			// The end: space not used yet, an older log's records or a record that was never finished. If a later
+			// flush follows, though, this one was acknowledged.
+			for at := 1; ; at++ {
+				i := bytes.Index(b[at:], []byte(volLogRecMagic))
+				if i < 0 {
+					break
+				}
+				at += i
+				if x, _, ok := parseVolLogRec(b[at:], seed, geo); ok && x.prev >= info.Sequence {
+					return nil, info, wrap(fmt.Errorf("%w: a record after sequence %d is unreadable and later ones follow", errVolumeLog, info.Sequence))
+				}
+			}
+			break
+		}
+		if r.prev != info.Sequence {
+			return nil, info, wrap(fmt.Errorf("%w: a record follows sequence %d, not %d", errVolumeLog, r.prev, info.Sequence))
+		}
+		if fn != nil {
+			if err := fn(&r); err != nil {
+				return nil, info, err
+			}
+		}
+		n = k
+		info.Records, info.Bytes, info.Sequence, info.size, h.session = info.Records+1, info.Bytes+int64(k), r.seq, r.size, r.session
+	}
+	return &h, info, nil
+}
+

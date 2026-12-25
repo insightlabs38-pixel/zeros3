@@ -1,0 +1,63 @@
+=== RUN   TestBacklogTreeOrdinal833
+=== RUN   TestBacklogTreeOrdinal833/[128_128_1]
+    zeros3_backlog_treeordinal833_test.go:135: tree833 shape=[128 128 1] files=128 dirs=2 links=1 next_ino=132 digest=4cc9b21f478b0d407a93af0e897659d1fc969a898c0d6be8256ac19cfdebd5bc
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=128 retained=128 size=1 rep=0 mode=0 alloc=4871912 allocs=11088 cpu=4.793ms wall=4.73778ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=128 retained=128 size=1 rep=0 mode=1 alloc=4839112 allocs=11048 cpu=3.482ms wall=3.423691ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=128 retained=128 size=1 rep=1 mode=1 alloc=4839704 allocs=11053 cpu=2.122ms wall=2.117948ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=128 retained=128 size=1 rep=1 mode=0 alloc=4872504 allocs=11093 cpu=1.725ms wall=1.721199ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=128 retained=128 size=1 rep=2 mode=0 alloc=4872568 allocs=11094 cpu=1.763ms wall=1.760669ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=128 retained=128 size=1 rep=2 mode=1 alloc=4839016 allocs=11046 cpu=2.318ms wall=2.157643ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=128 retained=128 size=1 rep=3 mode=1 alloc=4839016 allocs=11046 cpu=1.778ms wall=1.775321ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=128 retained=128 size=1 rep=3 mode=0 alloc=4872504 allocs=11093 cpu=1.638ms wall=1.634959ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=128 retained=128 size=1 rep=4 mode=0 alloc=4871816 allocs=11086 cpu=1.593ms wall=1.590151ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=128 retained=128 size=1 rep=4 mode=1 alloc=4839016 allocs=11046 cpu=1.538ms wall=1.535158ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=128 retained=128 size=1 rep=5 mode=1 alloc=4839704 allocs=11053 cpu=1.486ms wall=1.438503ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=128 retained=128 size=1 rep=5 mode=0 alloc=4872504 allocs=11093 cpu=1.339ms wall=1.336458ms
+=== RUN   TestBacklogTreeOrdinal833/[4096_4096_16]
+    zeros3_backlog_treeordinal833_test.go:135: tree833 shape=[4096 4096 16] files=4096 dirs=2 links=1 next_ino=4100 digest=c961043705abad3f74d46994f201dc29bafee918ddf8720029399955212c2f7c
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=16 rep=0 mode=0 alloc=24316568 allocs=344704 cpu=58.376ms wall=51.067749ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=16 rep=0 mode=1 alloc=23295920 allocs=344518 cpu=50.515ms wall=44.643281ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=16 rep=1 mode=1 alloc=23295920 allocs=344518 cpu=67.217ms wall=60.943663ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=16 rep=1 mode=0 alloc=24315792 allocs=344698 cpu=63.979ms wall=58.556083ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=16 rep=2 mode=0 alloc=24316464 allocs=344704 cpu=69.513ms wall=63.3058ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=16 rep=2 mode=1 alloc=23295920 allocs=344518 cpu=53.791ms wall=47.87013ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=16 rep=3 mode=1 alloc=23295776 allocs=344518 cpu=74.152ms wall=66.491661ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=16 rep=3 mode=0 alloc=24315712 allocs=344700 cpu=88.198ms wall=80.286132ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=16 rep=4 mode=0 alloc=24315376 allocs=344693 cpu=55.389ms wall=52.012001ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=16 rep=4 mode=1 alloc=23296512 allocs=344526 cpu=67.998ms wall=62.002462ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=16 rep=5 mode=1 alloc=23296176 allocs=344519 cpu=74.527ms wall=67.723226ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=16 rep=5 mode=0 alloc=24315808 allocs=344698 cpu=58.445ms wall=53.679092ms
+=== RUN   TestBacklogTreeOrdinal833/[4096_64_16]
+    zeros3_backlog_treeordinal833_test.go:135: tree833 shape=[4096 64 16] files=64 dirs=2 links=1 next_ino=4100 digest=0a7b1cfaf1dc0c4f4a084c07daecd28133bbf961bcec7c3f3a2ebb176da5418d
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=64 size=16 rep=0 mode=0 alloc=4569608 allocs=6214 cpu=2.956ms wall=1.910074ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=64 size=16 rep=0 mode=1 alloc=4570376 allocs=6222 cpu=1.497ms wall=1.39704ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=64 size=16 rep=1 mode=1 alloc=4570376 allocs=6222 cpu=997µs wall=993.38µs
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=64 size=16 rep=1 mode=0 alloc=4569608 allocs=6214 cpu=941µs wall=936.003µs
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=64 size=16 rep=2 mode=0 alloc=4569608 allocs=6214 cpu=793µs wall=789.041µs
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=64 size=16 rep=2 mode=1 alloc=4571064 allocs=6229 cpu=1.437ms wall=1.382077ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=64 size=16 rep=3 mode=1 alloc=4570376 allocs=6222 cpu=999µs wall=996.505µs
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=64 size=16 rep=3 mode=0 alloc=4569608 allocs=6214 cpu=970µs wall=967.481µs
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=64 size=16 rep=4 mode=0 alloc=4570296 allocs=6221 cpu=799µs wall=796.593µs
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=64 size=16 rep=4 mode=1 alloc=4571064 allocs=6229 cpu=837µs wall=834.26µs
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=64 size=16 rep=5 mode=1 alloc=4571064 allocs=6229 cpu=973µs wall=970.125µs
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=64 size=16 rep=5 mode=0 alloc=4569608 allocs=6214 cpu=768µs wall=765.005µs
+=== RUN   TestBacklogTreeOrdinal833/[4096_4096_0]
+    zeros3_backlog_treeordinal833_test.go:135: tree833 shape=[4096 4096 0] files=4096 dirs=2 links=1 next_ino=4100 digest=94702e6b0645e6bd9803bc0fe6e156654f9933208da3edc16e57fb5a5bf75873
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=0 rep=0 mode=0 alloc=12472280 allocs=229554 cpu=53.84ms wall=48.189246ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=0 rep=0 mode=1 alloc=11452144 allocs=229372 cpu=36.634ms wall=34.190692ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=0 rep=1 mode=1 alloc=11453248 allocs=229384 cpu=35.949ms wall=34.154947ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=0 rep=1 mode=0 alloc=12472672 allocs=229558 cpu=44.195ms wall=41.323179ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=0 rep=2 mode=0 alloc=12472688 allocs=229558 cpu=35.783ms wall=34.062223ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=0 rep=2 mode=1 alloc=11452176 allocs=229372 cpu=32.871ms wall=29.961731ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=0 rep=3 mode=1 alloc=11452160 allocs=229372 cpu=35.506ms wall=33.779006ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=0 rep=3 mode=0 alloc=12472688 allocs=229558 cpu=44.47ms wall=42.624573ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=0 rep=4 mode=0 alloc=12472016 allocs=229552 cpu=78.383ms wall=72.280544ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=0 rep=4 mode=1 alloc=11452848 allocs=229379 cpu=37.833ms wall=35.783323ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=0 rep=5 mode=1 alloc=11452160 allocs=229372 cpu=53.645ms wall=50.308461ms
+    zeros3_backlog_treeordinal833_test.go:157: tree833 initial=4096 retained=4096 size=0 rep=5 mode=0 alloc=12473376 allocs=229565 cpu=61.564ms wall=59.21644ms
+--- PASS: TestBacklogTreeOrdinal833 (1.49s)
+    --- PASS: TestBacklogTreeOrdinal833/[128_128_1] (0.04s)
+    --- PASS: TestBacklogTreeOrdinal833/[4096_4096_16] (0.78s)
+    --- PASS: TestBacklogTreeOrdinal833/[4096_64_16] (0.07s)
+    --- PASS: TestBacklogTreeOrdinal833/[4096_4096_0] (0.59s)
+PASS

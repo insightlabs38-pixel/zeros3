@@ -1,0 +1,13 @@
+=== RUN   TestBacklogTarSplice828
+=== RUN   TestBacklogTarSplice828/128
+    zeros3_backlog_tarsplice828_test.go:152: splice828 entries=128 rep=0 mode=0 archive=214016 children=2 plain=393622 table=23 pack_calls=0 pack_chunks=0 pack_stored=0 alloc=31861640 cpu=2.013935s wall=1.210304109s
+    zeros3_backlog_tarsplice828_test.go:152: splice828 entries=128 rep=0 mode=1 archive=214016 children=2 plain=393622 table=23 pack_calls=0 pack_chunks=0 pack_stored=0 alloc=20951056 cpu=2.100253s wall=1.2610428s
+=== RUN   TestBacklogTarSplice828/512
+    zeros3_backlog_tarsplice828_test.go:152: splice828 entries=512 rep=0 mode=0 archive=650240 children=3 plain=917790 table=31 pack_calls=0 pack_chunks=0 pack_stored=0 alloc=77822200 cpu=6.384462s wall=4.380169033s
+    zeros3_backlog_tarsplice828_test.go:152: splice828 entries=512 rep=0 mode=1 archive=650240 children=3 plain=917790 table=31 pack_calls=0 pack_chunks=0 pack_stored=0 alloc=33015440 cpu=5.224977s wall=3.171488405s
+--- PASS: TestBacklogTarSplice828 (13.37s)
+    --- PASS: TestBacklogTarSplice828/128 (3.91s)
+    --- PASS: TestBacklogTarSplice828/512 (9.45s)
+=== RUN   TestBacklogTarUnitFallback828
+--- PASS: TestBacklogTarUnitFallback828 (0.00s)
+PASS

@@ -1,0 +1,12 @@
+=== RUN   TestBacklogTreeWitness829
+=== RUN   TestBacklogTreeWitness829/before-intent
+    zeros3_backlog_treewitness829_test.go:353: tree829 cut=before-intent replay=9 base=8117ed479c192d9e42048b7f84b81bcd2d048ac4801cca14851206f3afa8de81 target=19a204a3e9b8815a487baed93391447c03f7b8a3a9b7172c5f154df25971791b log=6425 exact metadata and native deep
+=== RUN   TestBacklogTreeWitness829/intent-before-root
+    zeros3_backlog_treewitness829_test.go:353: tree829 cut=intent-before-root replay=9 base=8117ed479c192d9e42048b7f84b81bcd2d048ac4801cca14851206f3afa8de81 target=19a204a3e9b8815a487baed93391447c03f7b8a3a9b7172c5f154df25971791b log=6425 exact metadata and native deep
+=== RUN   TestBacklogTreeWitness829/published-with-log
+    zeros3_backlog_treewitness829_test.go:353: tree829 cut=published-with-log replay=0 base=8117ed479c192d9e42048b7f84b81bcd2d048ac4801cca14851206f3afa8de81 target=19a204a3e9b8815a487baed93391447c03f7b8a3a9b7172c5f154df25971791b log=6425 exact metadata and native deep
+--- PASS: TestBacklogTreeWitness829 (0.04s)
+    --- PASS: TestBacklogTreeWitness829/before-intent (0.01s)
+    --- PASS: TestBacklogTreeWitness829/intent-before-root (0.01s)
+    --- PASS: TestBacklogTreeWitness829/published-with-log (0.01s)
+PASS

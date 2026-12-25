@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -145232,7 +145232,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5e32bf5d688c0210ab41e2327bc8eaf8cada8bf8586c5b13850644e2c662ea3c"
++const rgProducerSource = "5c5ba1289bd9e655185a0604fba46044c5554b4cc8cd64f759b7062f9ef7dd03"
+ 
+ // END rgProducerSource
+ 
+@@ -194555,6 +194555,7 @@
+ 		return t.Mkdir(op.Path, or(0o755))
+ 	case "write", "append":
+ 		src := op.src
++		bufBytes := 1 << 20
+ 		switch {
+ 		case src != nil:
+ 		case op.File != "":
+@@ -194566,11 +194567,18 @@
+ 			src = f
+ 		case op.Text != nil:
+ 			src = strings.NewReader(*op.Text)
++			if len(*op.Text) < bufBytes {
++				bufBytes = len(*op.Text) + 1
++			}
+ 		default:
+ 			src = bytes.NewReader(op.Data)
++			if len(op.Data) < bufBytes {
++				bufBytes = len(op.Data) + 1
++			}
+ 		}
+ 		return edit(os.O_RDWR|os.O_CREATE, func(f *FileTreeFile) error {
+-			buf, at := make([]byte, 1<<20), op.Offset
++			// One extra byte keeps the same first ReadFull short/EOF decision.
++			buf, at := make([]byte, bufBytes), op.Offset
+ 			if op.Op == "append" {
+ 				i, err := f.Stat()
+ 				if err != nil {

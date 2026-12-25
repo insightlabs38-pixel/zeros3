@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -71685,7 +71685,24 @@
+ 	if err := g.validate(); err != nil {
+ 		return nil, err
+ 	}
+-	return sealJSON(g, &g.Sum)
++	if len(g.Roots)+len(g.Released) < 1024 {
++		return sealJSON(g, &g.Sum)
++	}
++	// The fixed registry's digest is its final field. Hash the same
++	// ordinary marshal with an empty digest, then fill that exact field
++	// instead of serializing the entire large registry a second time.
++	g.Sum = ""
++	data, err := json.Marshal(g)
++	if err != nil {
++		return nil, err
++	}
++	if !bytes.HasSuffix(data, []byte(`"sha256":""}`)) {
++		return sealJSON(g, &g.Sum)
++	}
++	sum := sha256.Sum256(data)
++	g.Sum = hex.EncodeToString(sum[:])
++	data = append(data[:len(data)-2], g.Sum...)
++	return append(data, '"', '}'), nil
+ }
+ 
+ func (g *remoteRegistry) root(id string) (remoteRootRef, bool) {
+@@ -145232,7 +145249,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5e32bf5d688c0210ab41e2327bc8eaf8cada8bf8586c5b13850644e2c662ea3c"
++const rgProducerSource = "120bdb939135a9dea00b5632df29979393c8257a39f228d4afaa54ac5febee59"
+ 
+ // END rgProducerSource
+ 

@@ -1,0 +1,9 @@
+=== RUN   TestBacklogTreeRow830
+=== RUN   TestBacklogTreeRow830/false
+    zeros3_backlog_treerow830_test.go:267: tree830 transient=false ops=6 base_rows=8 target_rows=18 precommit_delta=14 outcome_delta=14 log_bytes=1280 exact_root=true target=17ca29514b32125ed11284ae45a55cce5264f2857eac42d491429b3368945f15 actual=17ca29514b32125ed11284ae45a55cce5264f2857eac42d491429b3368945f15
+=== RUN   TestBacklogTreeRow830/true
+    zeros3_backlog_treerow830_test.go:267: tree830 transient=true ops=10 base_rows=8 target_rows=18 precommit_delta=17 outcome_delta=14 log_bytes=1275 exact_root=false target=0108183059e11c3abe59e61b40bba7a146b72fdc6caea3700c6657360bd8f157 actual=ddc80359415bec49eae89c6d3576cb1e599dacd7025dee704fb4faa1facd800e
+--- PASS: TestBacklogTreeRow830 (0.04s)
+    --- PASS: TestBacklogTreeRow830/false (0.01s)
+    --- PASS: TestBacklogTreeRow830/true (0.03s)
+PASS

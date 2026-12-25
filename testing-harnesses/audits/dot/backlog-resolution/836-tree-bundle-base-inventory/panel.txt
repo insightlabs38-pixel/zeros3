@@ -1,0 +1,85 @@
+=== RUN   TestBacklogTreeBundle836
+=== RUN   TestBacklogTreeBundle836/64
+=== RUN   TestBacklogTreeBundle836/64/clone
+    zeros3_backlog_treebundle836_test.go:175: tree836 n=64 mode=clone edits=8 base_descs=103 stock=14 stock_bytes=525242 missing=1 missing_bytes=954 shared=13 shared_bytes=524288 target_descs=104
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=clone rep=0 variant=0 alloc=1312 cpu=13µs wall=16.645µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=clone rep=0 variant=1 alloc=12000 cpu=67µs wall=68.674µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=clone rep=1 variant=1 alloc=12000 cpu=40µs wall=39.399µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=clone rep=1 variant=0 alloc=1312 cpu=10µs wall=11.477µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=clone rep=2 variant=0 alloc=1312 cpu=12µs wall=11.687µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=clone rep=2 variant=1 alloc=12000 cpu=73µs wall=47.732µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=clone rep=3 variant=1 alloc=12000 cpu=61µs wall=61.043µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=clone rep=3 variant=0 alloc=1312 cpu=11µs wall=10.135µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=clone rep=4 variant=0 alloc=1312 cpu=11µs wall=9.725µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=clone rep=4 variant=1 alloc=12000 cpu=35µs wall=34.021µs
+=== RUN   TestBacklogTreeBundle836/64/fresh
+    zeros3_backlog_treebundle836_test.go:175: tree836 n=64 mode=fresh edits=8 base_descs=103 stock=15 stock_bytes=525288 missing=14 missing_bytes=500772 shared=1 shared_bytes=24516 target_descs=117
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=fresh rep=0 variant=0 alloc=1312 cpu=16µs wall=16.105µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=fresh rep=0 variant=1 alloc=12000 cpu=97µs wall=97.027µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=fresh rep=1 variant=1 alloc=12000 cpu=53µs wall=54.373µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=fresh rep=1 variant=0 alloc=1312 cpu=13µs wall=14.231µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=fresh rep=2 variant=0 alloc=1312 cpu=11µs wall=9.705µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=fresh rep=2 variant=1 alloc=12000 cpu=42µs wall=40.561µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=fresh rep=3 variant=1 alloc=12000 cpu=36µs wall=34.022µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=fresh rep=3 variant=0 alloc=1312 cpu=11µs wall=10.296µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=fresh rep=4 variant=0 alloc=1312 cpu=12µs wall=10.185µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=fresh rep=4 variant=1 alloc=12000 cpu=36µs wall=33.861µs
+=== RUN   TestBacklogTreeBundle836/64/mixed
+    zeros3_backlog_treebundle836_test.go:175: tree836 n=64 mode=mixed edits=8 base_descs=103 stock=16 stock_bytes=525334 missing=8 missing_bytes=263190 shared=8 shared_bytes=262144 target_descs=111
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=mixed rep=0 variant=0 alloc=1312 cpu=13µs wall=15.173µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=mixed rep=0 variant=1 alloc=11936 cpu=38µs wall=36.635µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=mixed rep=1 variant=1 alloc=11936 cpu=38µs wall=36.976µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=mixed rep=1 variant=0 alloc=1312 cpu=11µs wall=10.657µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=mixed rep=2 variant=0 alloc=1312 cpu=13µs wall=10.736µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=mixed rep=2 variant=1 alloc=11936 cpu=39µs wall=36.946µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=mixed rep=3 variant=1 alloc=11936 cpu=34µs wall=32.018µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=mixed rep=3 variant=0 alloc=1312 cpu=10µs wall=9.425µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=mixed rep=4 variant=0 alloc=1312 cpu=11µs wall=8.263µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=64 mode=mixed rep=4 variant=1 alloc=11936 cpu=34µs wall=32.679µs
+=== RUN   TestBacklogTreeBundle836/512
+=== RUN   TestBacklogTreeBundle836/512/clone
+    zeros3_backlog_treebundle836_test.go:175: tree836 n=512 mode=clone edits=64 base_descs=684 stock=89 stock_bytes=4200909 missing=1 missing_bytes=6605 shared=88 shared_bytes=4194304 target_descs=685
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=clone rep=0 variant=0 alloc=9632 cpu=51µs wall=52.67µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=clone rep=0 variant=1 alloc=90208 cpu=278µs wall=277.248µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=clone rep=1 variant=1 alloc=90208 cpu=227µs wall=229.506µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=clone rep=1 variant=0 alloc=9632 cpu=58µs wall=56.425µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=clone rep=2 variant=0 alloc=9632 cpu=40µs wall=40.261µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=clone rep=2 variant=1 alloc=90208 cpu=267µs wall=241.355µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=clone rep=3 variant=1 alloc=90208 cpu=356µs wall=281.435µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=clone rep=3 variant=0 alloc=9632 cpu=60µs wall=61.824µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=clone rep=4 variant=0 alloc=9632 cpu=49µs wall=50.907µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=clone rep=4 variant=1 alloc=90208 cpu=289µs wall=288.115µs
+=== RUN   TestBacklogTreeBundle836/512/fresh
+    zeros3_backlog_treebundle836_test.go:175: tree836 n=512 mode=fresh edits=64 base_descs=684 stock=102 stock_bytes=4201546 missing=99 missing_bytes=4129730 shared=3 shared_bytes=71816 target_descs=783
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=fresh rep=0 variant=0 alloc=9632 cpu=40µs wall=42.524µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=fresh rep=0 variant=1 alloc=90432 cpu=312µs wall=311.48µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=fresh rep=1 variant=1 alloc=90432 cpu=267µs wall=266.472µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=fresh rep=1 variant=0 alloc=9632 cpu=36µs wall=35.614µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=fresh rep=2 variant=0 alloc=9632 cpu=36µs wall=33.571µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=fresh rep=2 variant=1 alloc=90432 cpu=212µs wall=208.595µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=fresh rep=3 variant=1 alloc=90432 cpu=571µs wall=569.14µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=fresh rep=3 variant=0 alloc=9632 cpu=37µs wall=36.666µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=fresh rep=4 variant=0 alloc=9632 cpu=36µs wall=38.308µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=fresh rep=4 variant=1 alloc=90432 cpu=242µs wall=240.153µs
+=== RUN   TestBacklogTreeBundle836/512/mixed
+    zeros3_backlog_treebundle836_test.go:175: tree836 n=512 mode=mixed edits=64 base_descs=684 stock=99 stock_bytes=4201378 missing=51 missing_bytes=2074970 shared=48 shared_bytes=2126408 target_descs=735
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=mixed rep=0 variant=0 alloc=9632 cpu=42µs wall=46.41µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=mixed rep=0 variant=1 alloc=89888 cpu=335µs wall=334.205µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=mixed rep=1 variant=1 alloc=89888 cpu=206µs wall=205.04µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=mixed rep=1 variant=0 alloc=9632 cpu=35µs wall=34.192µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=mixed rep=2 variant=0 alloc=9632 cpu=32µs wall=30.195µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=mixed rep=2 variant=1 alloc=89888 cpu=202µs wall=201.103µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=mixed rep=3 variant=1 alloc=89888 cpu=400µs wall=396.82µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=mixed rep=3 variant=0 alloc=9632 cpu=29µs wall=28.143µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=mixed rep=4 variant=0 alloc=9632 cpu=27µs wall=25.879µs
+    zeros3_backlog_treebundle836_test.go:209: tree836 timing n=512 mode=mixed rep=4 variant=1 alloc=89888 cpu=366µs wall=331.491µs
+--- PASS: TestBacklogTreeBundle836 (0.60s)
+    --- PASS: TestBacklogTreeBundle836/64 (0.10s)
+        --- PASS: TestBacklogTreeBundle836/64/clone (0.02s)
+        --- PASS: TestBacklogTreeBundle836/64/fresh (0.02s)
+        --- PASS: TestBacklogTreeBundle836/64/mixed (0.02s)
+    --- PASS: TestBacklogTreeBundle836/512 (0.48s)
+        --- PASS: TestBacklogTreeBundle836/512/clone (0.08s)
+        --- PASS: TestBacklogTreeBundle836/512/fresh (0.10s)
+        --- PASS: TestBacklogTreeBundle836/512/mixed (0.09s)
+PASS

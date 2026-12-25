@@ -1,0 +1,106 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -186651,10 +186651,103 @@
+ 	size     int64  // the volume's after the last record; 0: no record
+ }
+ 
++// volLogInspectBounded handles only a stable, fully parsed ordinary large log
++// or a missing log. A record, tail or file identity that is uncertain leaves
++// the unchanged full scanner authoritative. It never calls replay callbacks.
++func (s *Store) volLogInspectBounded(path, vol string, base uint64, prev [32]byte, geo volGeo) (head *volLogHead, info VolumeLogInfo, ok bool) {
++	f, err := os.Open(path)
++	if os.IsNotExist(err) {
++		return nil, info, true
++	}
++	if err != nil {
++		return nil, info, false
++	}
++	defer f.Close()
++	st, err := f.Stat()
++	if err != nil || st.Size() < 2<<20 {
++		return nil, info, false
++	}
++	fail := func() (*volLogHead, VolumeLogInfo, bool) { return nil, VolumeLogInfo{}, false }
++	br := bufio.NewReaderSize(f, 64<<10)
++	p, err := br.Peek(volLogHeader + 8*volMaxOwn + 4)
++	if err != nil {
++		return fail()
++	}
++	h, n, seed, err := parseVolLogHead(p, vol, geo)
++	if err != nil || h.base != base || h.prev != prev {
++		return fail()
++	}
++	if _, err = br.Discard(n); err != nil {
++		return fail()
++	}
++	pos := int64(n)
++	info.Sequence = h.seq
++	var scratch []byte
++	for pos < st.Size() {
++		p, err := br.Peek(volRecHeader)
++		if err != nil && err != io.EOF {
++			return fail()
++		}
++		if err == io.EOF || string(p[:4]) != volLogRecMagic {
++			// Unused zero space is a common end. Keep the exact stock
++			// later-record scan for every other kind of tail.
++			var buf, zero [32 << 10]byte
++			for {
++				k, e := br.Read(buf[:])
++				if !bytes.Equal(buf[:k], zero[:k]) {
++					return fail()
++				}
++				pos += int64(k)
++				if e == io.EOF {
++					break
++				}
++				if e != nil {
++					return fail()
++				}
++			}
++			break
++		}
++		rows, blocks := uint64(binary.LittleEndian.Uint32(p[48:])), uint64(binary.LittleEndian.Uint32(p[52:]))
++		total := uint64(volRecHeader) + 16*rows + blocks*(8+uint64(geo.block()))
++		// A bounded scratch fast path; greater records still use the
++		// original scanner rather than gaining a new acceptance limit.
++		if total > uint64(st.Size()-pos) || total > 64<<20 {
++			return fail()
++		}
++		if cap(scratch) < int(total) {
++			scratch = make([]byte, int(total))
++		}
++		scratch = scratch[:total]
++		if _, err = io.ReadFull(br, scratch); err != nil {
++			return fail()
++		}
++		rec, k, parsed := parseVolLogRec(scratch, seed, geo)
++		if !parsed || k != int(total) || rec.prev != info.Sequence {
++			return fail()
++		}
++		pos += int64(k)
++		info.Records, info.Bytes, info.Sequence, info.size, h.session = info.Records+1, info.Bytes+int64(k), rec.seq, rec.size, rec.session
++	}
++	end, err := f.Stat()
++	if err != nil || pos != st.Size() || end.Size() != st.Size() || !end.ModTime().Equal(st.ModTime()) {
++		return fail()
++	}
++	now, err := os.Stat(path)
++	if err != nil || !os.SameFile(st, now) || now.Size() != st.Size() || !now.ModTime().Equal(st.ModTime()) {
++		return fail()
++	}
++	return &h, info, true
++}
++
+ // volLogScan reads the log over generation base and calls fn for each record. A missing log is not an error: head
+ // is nil. prev is the commitment of base's parent.
+ func (s *Store) volLogScan(vol string, base uint64, prev [32]byte, geo volGeo, fn func(r *volLogRec) error) (head *volLogHead, info VolumeLogInfo, err error) {
+ 	path := s.volLogPath(vol, base)
++	if fn == nil {
++		if head, info, ok := s.volLogInspectBounded(path, vol, base, prev, geo); ok {
++			return head, info, nil
++		}
++	}
+ 	b, err := os.ReadFile(path)
+ 	if os.IsNotExist(err) {
+ 		return nil, info, nil

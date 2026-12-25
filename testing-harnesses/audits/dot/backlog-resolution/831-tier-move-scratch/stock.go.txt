@@ -1,0 +1,124 @@
+func (s *Store) stockMovePack831(id string, from, to tier) error {
+	var src *packInfo
+	st := s.packSnap()
+	for i := range st.packs {
+		if st.packs[i].tier == from && st.packs[i].id == id {
+			src = &st.packs[i]
+		}
+	}
+	if src == nil {
+		return fmt.Errorf("pack %s is not in the %s tier", id, from)
+	}
+	if err := s.prepareTier(to); err != nil {
+		return err
+	}
+	fireTestHook(hookMoveStart)
+	dstDir := tierPackDir(s.root, to)
+	if _, err := os.Stat(dstDir); os.IsNotExist(err) { // e.g. a store that only ever used cold
+		if err := os.MkdirAll(dstDir, 0o755); err != nil {
+			return err
+		}
+		if err := syncDir(filepath.Dir(dstDir)); err != nil {
+			return err
+		}
+	}
+	dst := filepath.Join(dstDir, id+packFileSuffix)
+	if _, err := os.Stat(dst); err == nil {
+		// A published target is adopted only if it is the same valid pack.
+		if info, _, err := verifyPackFile(dst); err != nil || info.id != id {
+			return fmt.Errorf("%s tier holds an invalid %s (%v); source left intact", to, filepath.Base(dst), err)
+		}
+	} else if !os.IsNotExist(err) {
+		return err
+	} else {
+		staged, err := s.stockCopyPack831(src.path, to)
+		if err != nil {
+			return err
+		}
+		if info, _, err := verifyPackFile(staged); err != nil || info.id != id {
+			os.Remove(staged)
+			return fmt.Errorf("staged copy of %s failed validation (%v); source left intact", id, err)
+		}
+		fireTestHook(hookMoveValidated)
+		if to != tierHot {
+			if err := s.ensureStoreFormat(storeFormatVersionTiers); err != nil {
+				os.Remove(staged)
+				return fmt.Errorf("upgrading store format: %w", err)
+			}
+		}
+		fireTestHook(hookMoveAfterFormat)
+		fireTestHook(hookMoveBeforeRename)
+		if err := os.Rename(staged, dst); err != nil {
+			os.Remove(staged)
+			return fmt.Errorf("publishing %s into %s tier: %w", id, to, err)
+		}
+		fireTestHook(hookMoveAfterRename)
+		if err := syncDir(dstDir); err != nil {
+			return fmt.Errorf("syncing %s packs dir: %w", to, err)
+		}
+	}
+	fireTestHook(hookMoveAfterDirSync)
+	// The target must load as the same pack before the source may go.
+	pub, entries, err := loadPackFile(dst)
+	if err == nil {
+		err = checkPackRecords(dst)
+	}
+	if err != nil || pub.id != id || len(entries) != src.records {
+		return fmt.Errorf("%s copy of %s is not readable (%v); source left intact", to, id, err)
+	}
+	pub.tier = to
+	if err := s.addPack(pub, entries); err != nil {
+		return err
+	}
+	fireTestHook(hookMoveBeforeDelete)
+	if err := s.fds.unlinked(func() error { return os.Remove(src.path) }, src.path); err != nil && !os.IsNotExist(err) {
+		return fmt.Errorf("removing source pack: %w", err)
+	}
+	fireTestHook(hookMoveAfterDelete)
+	if err := syncDir(filepath.Dir(src.path)); err != nil {
+		return fmt.Errorf("syncing %s packs dir: %w", from, err)
+	}
+	return nil
+}
+func (s *Store) stockCopyPack831(src string, t tier) (string, error) {
+	in, err := openPackScan(src)
+	if err != nil {
+		return "", err
+	}
+	defer in.Close()
+	out, err := os.CreateTemp(tierTmpDir(s.root, t), "pack-*.tmp")
+	if err != nil {
+		return "", err
+	}
+	fail := func(err error) (string, error) {
+		out.Close()
+		os.Remove(out.Name())
+		return "", err
+	}
+	buf := make([]byte, 1<<20)
+	for {
+		n, rerr := in.Read(buf)
+		if n > 0 {
+			if _, err := out.Write(buf[:n]); err != nil {
+				return fail(err)
+			}
+			fireTestHook(hookMoveCopy)
+		}
+		if rerr == io.EOF {
+			break
+		}
+		if rerr != nil {
+			return fail(rerr)
+		}
+	}
+	fireTestHook(hookMoveBeforeSync)
+	if err := out.Sync(); err != nil {
+		return fail(err)
+	}
+	fireTestHook(hookMoveAfterSync)
+	if err := out.Close(); err != nil {
+		os.Remove(out.Name())
+		return "", err
+	}
+	return out.Name(), nil
+}

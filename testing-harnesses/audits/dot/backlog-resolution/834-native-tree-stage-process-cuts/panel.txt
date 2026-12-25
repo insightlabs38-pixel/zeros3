@@ -1,0 +1,13 @@
+=== RUN   TestBacklogTreeOutcome834
+=== RUN   TestBacklogTreeOutcome834/false
+    zeros3_backlog_treecut834_test.go:384: tree834 transient=false cut=intent-before-payload replay=true ops=8 rows=24 row_bytes=933 payload_bytes=99328 inline_bytes=98304 intent_bytes=135164 target=1732573b759741fbb6f37acb73ae5e8319ef282adf457ecc259704bd7bd0b3c7
+    zeros3_backlog_treecut834_test.go:384: tree834 transient=false cut=staged-before-root replay=true ops=8 rows=24 row_bytes=933 payload_bytes=99328 inline_bytes=98304 intent_bytes=135164 target=1732573b759741fbb6f37acb73ae5e8319ef282adf457ecc259704bd7bd0b3c7
+    zeros3_backlog_treecut834_test.go:384: tree834 transient=false cut=after-root replay=false ops=8 rows=24 row_bytes=933 payload_bytes=99328 inline_bytes=98304 intent_bytes=135164 target=1732573b759741fbb6f37acb73ae5e8319ef282adf457ecc259704bd7bd0b3c7
+=== RUN   TestBacklogTreeOutcome834/true
+    zeros3_backlog_treecut834_test.go:384: tree834 transient=true cut=intent-before-payload replay=true ops=12 rows=27 row_bytes=972 payload_bytes=99328 inline_bytes=102400 intent_bytes=135285 target=e68e06582558fd66d7cb5555bef09b79f33e6da27433a02980e8be2b33fa1450
+    zeros3_backlog_treecut834_test.go:384: tree834 transient=true cut=staged-before-root replay=true ops=12 rows=27 row_bytes=972 payload_bytes=99328 inline_bytes=102400 intent_bytes=135285 target=e68e06582558fd66d7cb5555bef09b79f33e6da27433a02980e8be2b33fa1450
+    zeros3_backlog_treecut834_test.go:384: tree834 transient=true cut=after-root replay=false ops=12 rows=27 row_bytes=972 payload_bytes=99328 inline_bytes=102400 intent_bytes=135285 target=e68e06582558fd66d7cb5555bef09b79f33e6da27433a02980e8be2b33fa1450
+--- PASS: TestBacklogTreeOutcome834 (0.11s)
+    --- PASS: TestBacklogTreeOutcome834/false (0.05s)
+    --- PASS: TestBacklogTreeOutcome834/true (0.05s)
+PASS
