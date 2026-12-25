@@ -1,0 +1,68 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -145232,7 +145232,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5e32bf5d688c0210ab41e2327bc8eaf8cada8bf8586c5b13850644e2c662ea3c"
++const rgProducerSource = "c173210485f29cbda9d45c494a14e7f0154dcd03686bffc2c350d55d4e8c8d86"
+ 
+ // END rgProducerSource
+ 
+@@ -190647,6 +190647,12 @@
+ 
+ // parseFTNode validates every property readers rely on. The node keeps b.
+ func parseFTNode(b []byte, level uint8) (*ftNode, error) {
++	return parseFTNodeEdges(b, level, nil)
++}
++
++// parseFTNodeEdges can collect the exact extent edges while performing the
++// same row validation. The ordinary decoded-node path is unchanged.
++func parseFTNodeEdges(b []byte, level uint8, edges *volParsed) (*ftNode, error) {
+ 	bad := func(why string) (*ftNode, error) { return nil, fmt.Errorf("%w: %s", errFileTreeNode, why) }
+ 	if len(b) < ftNodeHeader || len(b) > cdcMaxChunkSize || string(b[:4]) != ftNodeMagic || b[4] != level || b[5]|b[6]|b[7] != 0 {
+ 		return bad("header")
+@@ -190697,31 +190703,29 @@
+ 		if r.bad {
+ 			return bad("value")
+ 		}
+-		if err := ftCheckRow(prev, n.vals[i]); err != nil {
++		if edges != nil && len(prev) >= 9 && ftKeyIno(prev) >= ftRootIno && prev[8] == ftKindExtent {
++			e, err := ftDecodeExtent(prev, n.vals[i])
++			if err != nil {
++				return nil, err
++			}
++			e.chunks(func(sum [32]byte, n int64) { edges.blocks = append(edges.blocks, chunkSum{sum, n}) })
++		} else if err := ftCheckRow(prev, n.vals[i]); err != nil {
+ 			return nil, err
+ 		}
+ 	}
+ 	if len(r.b) != 0 || r.bad {
+ 		return bad("trailing bytes")
+ 	}
++	if edges != nil {
++		edges.nodes = n.kids
++	}
+ 	return n.charge(), nil
+ }
+ 
+ // ftParseEdges lists what a node names, for reachability.
+ func ftParseEdges(b []byte, level uint8) (p volParsed, err error) {
+-	n, err := parseFTNode(b, level)
+-	if err != nil {
+-		return p, err
+-	}
+-	p.nodes = n.kids
+-	for i, v := range n.vals {
+-		if k := n.keys[i]; len(v) > 0 && k[8] == ftKindExtent && v[0] != ftInline {
+-			e, err := ftDecodeExtent(k, v)
+-			if err != nil {
+-				return p, err
+-			}
+-			e.chunks(func(sum [32]byte, n int64) { p.blocks = append(p.blocks, chunkSum{sum, n}) })
+-		}
++	if _, err := parseFTNodeEdges(b, level, &p); err != nil {
++		return volParsed{}, err
+ 	}
+ 	return p, nil
+ }

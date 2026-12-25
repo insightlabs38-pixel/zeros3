@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -140456,11 +140456,35 @@
+ // authRecordBlob reads a delta record's envelope.
+ func (s *Store) authRecordBlob(r *authRecord) ([]byte, error) {
+ 	var out []byte
++	var h *packHandles
++	if len(r.Pieces) > 1 {
++		// Piece lengths are only a bounded capacity hint; the actual
++		// native read still supplies each piece and its exact bytes.
++		var n int64
++		for _, p := range r.Pieces {
++			if p.Len < 0 || p.Len > (64<<20)-n {
++				n = 0
++				break
++			}
++			n += p.Len
++		}
++		if n > 0 {
++			out = make([]byte, 0, int(n))
++		}
++		h = &packHandles{scratch: true}
++		defer h.close()
++	}
+ 	for _, p := range r.Pieces {
+-		b, err := s.casRead(p.SHA)
++		b, err := s.casReadH(p.SHA, nil, h)
++		if err != nil && h != nil {
++			// Preserve the ordinary per-piece read/healing fallback.
++			b, err = s.casRead(p.SHA)
++		}
+ 		if err != nil {
+ 			return nil, err
+ 		}
++		// Copy now: the private pack scratch is borrowed until the
++		// next read, whereas the returned envelope is caller-owned.
+ 		out = append(out, b...)
+ 	}
+ 	return out, nil
+@@ -145232,7 +145256,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5e32bf5d688c0210ab41e2327bc8eaf8cada8bf8586c5b13850644e2c662ea3c"
++const rgProducerSource = "edb0aca7738d2a45e754c24222d12dd0b4254031f349bc3329ad857920eb67f6"
+ 
+ // END rgProducerSource
+ 

@@ -1,0 +1,71 @@
+=== RUN   TestBacklogFTStream860
+    zeros3_backlog_ftstream860_test.go:313: edges860 fixture=Qwen-base nodes=1 bytes=7661 block_edges=165 woven_rows=0
+    zeros3_backlog_ftstream860_test.go:313: edges860 timing fixture=Qwen-base rep=0 mode=0 loops=26 rows=4290 alloc=853008 cpu=671µs wall=754.559µs
+    zeros3_backlog_ftstream860_test.go:313: edges860 timing fixture=Qwen-base rep=0 mode=1 loops=26 rows=4290 alloc=559536 cpu=570µs wall=473.575µs
+    zeros3_backlog_ftstream860_test.go:313: edges860 timing fixture=Qwen-base rep=1 mode=1 loops=26 rows=4290 alloc=559520 cpu=769µs wall=441.527µs
+    zeros3_backlog_ftstream860_test.go:313: edges860 timing fixture=Qwen-base rep=1 mode=0 loops=26 rows=4290 alloc=853008 cpu=1.347ms wall=767.469µs
+    zeros3_backlog_ftstream860_test.go:313: edges860 timing fixture=Qwen-base rep=2 mode=0 loops=26 rows=4290 alloc=853008 cpu=5.222ms wall=2.850906ms
+    zeros3_backlog_ftstream860_test.go:313: edges860 timing fixture=Qwen-base rep=2 mode=1 loops=26 rows=4290 alloc=559520 cpu=352µs wall=355.347µs
+    zeros3_backlog_ftstream860_test.go:313: edges860 timing fixture=Qwen-base rep=3 mode=1 loops=26 rows=4290 alloc=559520 cpu=639µs wall=638.504µs
+    zeros3_backlog_ftstream860_test.go:313: edges860 timing fixture=Qwen-base rep=3 mode=0 loops=26 rows=4290 alloc=853008 cpu=793µs wall=793.498µs
+    zeros3_backlog_ftstream860_test.go:313: edges860 timing fixture=Qwen-base rep=4 mode=0 loops=26 rows=4290 alloc=853008 cpu=681µs wall=681.729µs
+    zeros3_backlog_ftstream860_test.go:313: edges860 timing fixture=Qwen-base rep=4 mode=1 loops=26 rows=4290 alloc=559520 cpu=819µs wall=463.19µs
+    zeros3_backlog_ftstream860_test.go:313: edges860 timing fixture=Qwen-base rep=5 mode=1 loops=26 rows=4290 alloc=559520 cpu=561µs wall=414.566µs
+    zeros3_backlog_ftstream860_test.go:313: edges860 timing fixture=Qwen-base rep=5 mode=0 loops=26 rows=4290 alloc=853008 cpu=1.062ms wall=1.048534ms
+    zeros3_backlog_ftstream860_test.go:313: edges860 timing fixture=Qwen-base rep=6 mode=0 loops=26 rows=4290 alloc=853008 cpu=1.406ms wall=912.898µs
+    zeros3_backlog_ftstream860_test.go:313: edges860 timing fixture=Qwen-base rep=6 mode=1 loops=26 rows=4290 alloc=559520 cpu=663µs wall=580.837µs
+    zeros3_backlog_ftstream860_test.go:313: edges860 timing fixture=Qwen-base rep=7 mode=1 loops=26 rows=4290 alloc=559520 cpu=915µs wall=731.385µs
+    zeros3_backlog_ftstream860_test.go:313: edges860 timing fixture=Qwen-base rep=7 mode=0 loops=26 rows=4290 alloc=853008 cpu=709µs wall=710.133µs
+    zeros3_backlog_ftstream860_test.go:321: edges860 fixture=Qwen-rank8 nodes=4 bytes=54545 block_edges=1360 woven_rows=40
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank8 rep=0 mode=0 loops=20 rows=27260 alloc=6768320 cpu=2.59ms wall=2.595971ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank8 rep=0 mode=1 loops=20 rows=27260 alloc=4827840 cpu=2.094ms wall=2.09846ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank8 rep=1 mode=1 loops=20 rows=27260 alloc=4827840 cpu=2.322ms wall=2.322964ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank8 rep=1 mode=0 loops=20 rows=27260 alloc=6768320 cpu=13.589ms wall=12.355995ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank8 rep=2 mode=0 loops=20 rows=27260 alloc=6768320 cpu=3.423ms wall=3.431753ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank8 rep=2 mode=1 loops=20 rows=27260 alloc=4827840 cpu=2.027ms wall=2.028934ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank8 rep=3 mode=1 loops=20 rows=27260 alloc=4827840 cpu=3.449ms wall=2.262307ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank8 rep=3 mode=0 loops=20 rows=27260 alloc=6768320 cpu=3.263ms wall=3.266583ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank8 rep=4 mode=0 loops=20 rows=27260 alloc=6768320 cpu=3.282ms wall=3.283168ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank8 rep=4 mode=1 loops=20 rows=27260 alloc=4827840 cpu=1.813ms wall=1.813378ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank8 rep=5 mode=1 loops=20 rows=27260 alloc=4827840 cpu=1.516ms wall=1.520236ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank8 rep=5 mode=0 loops=20 rows=27260 alloc=6768320 cpu=3.154ms wall=3.155476ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank8 rep=6 mode=0 loops=20 rows=27260 alloc=6768320 cpu=3.599ms wall=3.547618ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank8 rep=6 mode=1 loops=20 rows=27260 alloc=4827840 cpu=1.568ms wall=1.567116ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank8 rep=7 mode=1 loops=20 rows=27260 alloc=4827840 cpu=1.744ms wall=1.745656ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank8 rep=7 mode=0 loops=20 rows=27260 alloc=6768320 cpu=8.438ms wall=8.387437ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 fixture=Qwen-rank16 nodes=13 bytes=109365 block_edges=2719 woven_rows=80
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank16 rep=0 mode=0 loops=20 rows=54620 alloc=13949120 cpu=8.914ms wall=8.889625ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank16 rep=0 mode=1 loops=20 rows=54620 alloc=10058080 cpu=4.405ms wall=4.402749ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank16 rep=1 mode=1 loops=20 rows=54620 alloc=10058080 cpu=5.673ms wall=4.616993ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank16 rep=1 mode=0 loops=20 rows=54620 alloc=13949120 cpu=9.817ms wall=8.629923ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank16 rep=2 mode=0 loops=20 rows=54620 alloc=13949120 cpu=9.497ms wall=8.199293ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank16 rep=2 mode=1 loops=20 rows=54620 alloc=10058080 cpu=6.055ms wall=5.996792ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank16 rep=3 mode=1 loops=20 rows=54620 alloc=10058080 cpu=4.139ms wall=4.144409ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank16 rep=3 mode=0 loops=20 rows=54620 alloc=13949120 cpu=6.231ms wall=6.233955ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank16 rep=4 mode=0 loops=20 rows=54620 alloc=13949120 cpu=11.613ms wall=11.549218ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank16 rep=4 mode=1 loops=20 rows=54620 alloc=10058080 cpu=8.014ms wall=8.016866ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank16 rep=5 mode=1 loops=20 rows=54620 alloc=10058080 cpu=3.888ms wall=3.885097ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank16 rep=5 mode=0 loops=20 rows=54620 alloc=13949120 cpu=6.159ms wall=6.099943ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank16 rep=6 mode=0 loops=20 rows=54620 alloc=13949120 cpu=9.5ms wall=9.415071ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank16 rep=6 mode=1 loops=20 rows=54620 alloc=10058080 cpu=8.235ms wall=8.094725ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank16 rep=7 mode=1 loops=20 rows=54620 alloc=10058080 cpu=4.782ms wall=4.789553ms
+    zeros3_backlog_ftstream860_test.go:321: edges860 timing fixture=Qwen-rank16 rep=7 mode=0 loops=20 rows=54620 alloc=13949120 cpu=9.716ms wall=9.671286ms
+    zeros3_backlog_ftstream860_test.go:349: edges860 fixture=real-ELF-mixed-small-files nodes=4 bytes=36480 block_edges=307 woven_rows=0
+    zeros3_backlog_ftstream860_test.go:349: edges860 timing fixture=real-ELF-mixed-small-files rep=0 mode=0 loops=20 rows=6200 alloc=2143680 cpu=3.289ms wall=3.256213ms
+    zeros3_backlog_ftstream860_test.go:349: edges860 timing fixture=real-ELF-mixed-small-files rep=0 mode=1 loops=20 rows=6200 alloc=697600 cpu=2.765ms wall=2.768231ms
+    zeros3_backlog_ftstream860_test.go:349: edges860 timing fixture=real-ELF-mixed-small-files rep=1 mode=1 loops=20 rows=6200 alloc=697600 cpu=3.59ms wall=3.597538ms
+    zeros3_backlog_ftstream860_test.go:349: edges860 timing fixture=real-ELF-mixed-small-files rep=1 mode=0 loops=20 rows=6200 alloc=2143680 cpu=4.991ms wall=4.994163ms
+    zeros3_backlog_ftstream860_test.go:349: edges860 timing fixture=real-ELF-mixed-small-files rep=2 mode=0 loops=20 rows=6200 alloc=2143680 cpu=3.793ms wall=3.336579ms
+    zeros3_backlog_ftstream860_test.go:349: edges860 timing fixture=real-ELF-mixed-small-files rep=2 mode=1 loops=20 rows=6200 alloc=697600 cpu=2.089ms wall=2.089625ms
+    zeros3_backlog_ftstream860_test.go:349: edges860 timing fixture=real-ELF-mixed-small-files rep=3 mode=1 loops=20 rows=6200 alloc=697600 cpu=1.532ms wall=1.533236ms
+    zeros3_backlog_ftstream860_test.go:349: edges860 timing fixture=real-ELF-mixed-small-files rep=3 mode=0 loops=20 rows=6200 alloc=2143680 cpu=3.681ms wall=3.552345ms
+    zeros3_backlog_ftstream860_test.go:349: edges860 timing fixture=real-ELF-mixed-small-files rep=4 mode=0 loops=20 rows=6200 alloc=2143680 cpu=3.559ms wall=3.561709ms
+    zeros3_backlog_ftstream860_test.go:349: edges860 timing fixture=real-ELF-mixed-small-files rep=4 mode=1 loops=20 rows=6200 alloc=697600 cpu=1.509ms wall=1.510791ms
+    zeros3_backlog_ftstream860_test.go:349: edges860 timing fixture=real-ELF-mixed-small-files rep=5 mode=1 loops=20 rows=6200 alloc=697600 cpu=1.905ms wall=1.746498ms
+    zeros3_backlog_ftstream860_test.go:349: edges860 timing fixture=real-ELF-mixed-small-files rep=5 mode=0 loops=20 rows=6200 alloc=2143680 cpu=3.343ms wall=3.344782ms
+    zeros3_backlog_ftstream860_test.go:349: edges860 timing fixture=real-ELF-mixed-small-files rep=6 mode=0 loops=20 rows=6200 alloc=2143680 cpu=7.327ms wall=7.113207ms
+    zeros3_backlog_ftstream860_test.go:349: edges860 timing fixture=real-ELF-mixed-small-files rep=6 mode=1 loops=20 rows=6200 alloc=697600 cpu=4.809ms wall=4.819128ms
+    zeros3_backlog_ftstream860_test.go:349: edges860 timing fixture=real-ELF-mixed-small-files rep=7 mode=1 loops=20 rows=6200 alloc=697600 cpu=1.729ms wall=1.730804ms
+    zeros3_backlog_ftstream860_test.go:349: edges860 timing fixture=real-ELF-mixed-small-files rep=7 mode=0 loops=20 rows=6200 alloc=2143680 cpu=113.414ms wall=94.132183ms
+--- PASS: TestBacklogFTStream860 (2.16s)
+PASS

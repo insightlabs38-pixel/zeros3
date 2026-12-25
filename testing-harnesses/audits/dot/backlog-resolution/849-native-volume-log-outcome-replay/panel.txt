@@ -1,0 +1,53 @@
+=== RUN   TestBacklogVolReplay849
+=== RUN   TestBacklogVolReplay849/[4096_512_16]
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=512 working=16 rep=0 mode=0 eligible=false writes=512 log_bytes=2129920 alloc=3655232 replay_cpu=5.412ms replay_wall=5.37079ms total_cpu=8.848ms total_wall=25.066368ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=512 working=16 rep=0 mode=1 eligible=true writes=16 log_bytes=2129920 alloc=3637528 replay_cpu=1.863ms replay_wall=1.805305ms total_cpu=3.906ms total_wall=13.270632ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=512 working=16 rep=1 mode=1 eligible=true writes=16 log_bytes=2129920 alloc=3639832 replay_cpu=2.158ms replay_wall=1.847067ms total_cpu=4.092ms total_wall=12.291685ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=512 working=16 rep=1 mode=0 eligible=false writes=512 log_bytes=2129920 alloc=3654560 replay_cpu=1.69ms replay_wall=1.687327ms total_cpu=3.45ms total_wall=13.091212ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=512 working=16 rep=2 mode=0 eligible=false writes=512 log_bytes=2129920 alloc=3652752 replay_cpu=1.985ms replay_wall=1.950773ms total_cpu=4.126ms total_wall=14.319324ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=512 working=16 rep=2 mode=1 eligible=true writes=16 log_bytes=2129920 alloc=3638376 replay_cpu=1.253ms replay_wall=1.250226ms total_cpu=3.187ms total_wall=13.153069ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=512 working=16 rep=3 mode=1 eligible=true writes=16 log_bytes=2129920 alloc=3639752 replay_cpu=2.4ms replay_wall=2.356957ms total_cpu=5.33ms total_wall=15.745491ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=512 working=16 rep=3 mode=0 eligible=false writes=512 log_bytes=2129920 alloc=3651392 replay_cpu=1.747ms replay_wall=1.708869ms total_cpu=4.157ms total_wall=15.50276ms
+=== RUN   TestBacklogVolReplay849/[65536_512_16]
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=65536 records=512 working=16 rep=0 mode=0 eligible=false writes=512 log_bytes=33587200 alloc=35929296 replay_cpu=48.53ms replay_wall=41.431744ms total_cpu=57.075ms total_wall=61.136943ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=65536 records=512 working=16 rep=0 mode=1 eligible=true writes=16 log_bytes=33587200 alloc=35913624 replay_cpu=22.251ms replay_wall=19.989435ms total_cpu=29.122ms total_wall=52.267422ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=65536 records=512 working=16 rep=1 mode=1 eligible=true writes=16 log_bytes=33587200 alloc=35915176 replay_cpu=25.547ms replay_wall=22.735713ms total_cpu=29.956ms total_wall=41.19107ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=65536 records=512 working=16 rep=1 mode=0 eligible=false writes=512 log_bytes=33587200 alloc=35929504 replay_cpu=26.045ms replay_wall=24.320867ms total_cpu=31.043ms total_wall=51.841046ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=65536 records=512 working=16 rep=2 mode=0 eligible=false writes=512 log_bytes=33587200 alloc=35929328 replay_cpu=22.179ms replay_wall=20.485664ms total_cpu=27.167ms total_wall=48.503095ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=65536 records=512 working=16 rep=2 mode=1 eligible=true writes=16 log_bytes=33587200 alloc=35915160 replay_cpu=18.906ms replay_wall=14.947979ms total_cpu=23.105ms total_wall=30.458869ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=65536 records=512 working=16 rep=3 mode=1 eligible=true writes=16 log_bytes=33587200 alloc=35913624 replay_cpu=17.067ms replay_wall=14.905876ms total_cpu=21.478ms total_wall=30.720139ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=65536 records=512 working=16 rep=3 mode=0 eligible=false writes=512 log_bytes=33587200 alloc=35929520 replay_cpu=17.147ms replay_wall=16.077481ms total_cpu=21.374ms total_wall=31.167991ms
+=== RUN   TestBacklogVolReplay849/[4096_512_512]
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=512 working=512 rep=0 mode=0 eligible=false writes=512 log_bytes=2129920 alloc=11249856 replay_cpu=4.86ms replay_wall=3.976296ms total_cpu=24.813ms total_wall=140.680484ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=512 working=512 rep=0 mode=1 eligible=true writes=512 log_bytes=2129920 alloc=11322536 replay_cpu=5.098ms replay_wall=3.450482ms total_cpu=20.612ms total_wall=61.93953ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=512 working=512 rep=1 mode=1 eligible=true writes=512 log_bytes=2129920 alloc=11319384 replay_cpu=3.806ms replay_wall=2.753059ms total_cpu=14.7ms total_wall=32.175291ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=512 working=512 rep=1 mode=0 eligible=false writes=512 log_bytes=2129920 alloc=11250448 replay_cpu=2.353ms replay_wall=2.3505ms total_cpu=13.418ms total_wall=28.274509ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=512 working=512 rep=2 mode=0 eligible=false writes=512 log_bytes=2129920 alloc=11250192 replay_cpu=2.111ms replay_wall=2.108615ms total_cpu=9.995ms total_wall=18.869118ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=512 working=512 rep=2 mode=1 eligible=true writes=512 log_bytes=2129920 alloc=11321368 replay_cpu=64.894ms replay_wall=62.30916ms total_cpu=167.243ms total_wall=176.276591ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=512 working=512 rep=3 mode=1 eligible=true writes=512 log_bytes=2129920 alloc=11321224 replay_cpu=69.752ms replay_wall=59.735085ms total_cpu=107.22ms total_wall=109.80602ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=512 working=512 rep=3 mode=0 eligible=false writes=512 log_bytes=2129920 alloc=11249904 replay_cpu=2.937ms replay_wall=2.937117ms total_cpu=14.901ms total_wall=23.339811ms
+=== RUN   TestBacklogVolReplay849/[65536_64_64]
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=65536 records=64 working=64 rep=0 mode=0 eligible=false writes=64 log_bytes=4198400 alloc=11449584 replay_cpu=8.995ms replay_wall=7.553691ms total_cpu=39.951ms total_wall=35.52708ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=65536 records=64 working=64 rep=0 mode=1 eligible=true writes=64 log_bytes=4198400 alloc=10407448 replay_cpu=2.528ms replay_wall=2.525635ms total_cpu=12.942ms total_wall=16.833647ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=65536 records=64 working=64 rep=1 mode=1 eligible=true writes=64 log_bytes=4198400 alloc=10146040 replay_cpu=7.781ms replay_wall=6.401564ms total_cpu=24.501ms total_wall=28.97671ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=65536 records=64 working=64 rep=1 mode=0 eligible=false writes=64 log_bytes=4198400 alloc=9022496 replay_cpu=2.072ms replay_wall=2.072029ms total_cpu=10.829ms total_wall=15.887788ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=65536 records=64 working=64 rep=2 mode=0 eligible=false writes=64 log_bytes=4198400 alloc=9284144 replay_cpu=2.862ms replay_wall=2.85932ms total_cpu=12.684ms total_wall=18.436304ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=65536 records=64 working=64 rep=2 mode=1 eligible=true writes=64 log_bytes=4198400 alloc=9063040 replay_cpu=2.556ms replay_wall=2.550532ms total_cpu=26.334ms total_wall=38.973274ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=65536 records=64 working=64 rep=3 mode=1 eligible=true writes=64 log_bytes=4198400 alloc=8768616 replay_cpu=3.49ms replay_wall=3.146352ms total_cpu=16.339ms total_wall=24.075607ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=65536 records=64 working=64 rep=3 mode=0 eligible=false writes=64 log_bytes=4198400 alloc=8760576 replay_cpu=2.097ms replay_wall=2.093122ms total_cpu=13.21ms total_wall=30.914097ms
+=== RUN   TestBacklogVolReplay849/[4096_128_0]
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=128 working=0 rep=0 mode=0 eligible=false writes=109 log_bytes=454808 alloc=1478752 replay_cpu=858µs replay_wall=857.704µs total_cpu=4.673ms total_wall=15.457448ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=128 working=0 rep=0 mode=1 eligible=false writes=109 log_bytes=454808 alloc=2552864 replay_cpu=742µs replay_wall=641.529µs total_cpu=3.943ms total_wall=12.067893ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=128 working=0 rep=1 mode=1 eligible=false writes=109 log_bytes=454808 alloc=2554096 replay_cpu=702µs replay_wall=701.188µs total_cpu=3.03ms total_wall=11.887194ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=128 working=0 rep=1 mode=0 eligible=false writes=109 log_bytes=454808 alloc=1478640 replay_cpu=319µs replay_wall=321.415µs total_cpu=1.921ms total_wall=9.231312ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=128 working=0 rep=2 mode=0 eligible=false writes=109 log_bytes=454808 alloc=1479568 replay_cpu=305µs replay_wall=305.631µs total_cpu=2.306ms total_wall=12.150467ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=128 working=0 rep=2 mode=1 eligible=false writes=109 log_bytes=454808 alloc=2552752 replay_cpu=869µs replay_wall=867.66µs total_cpu=2.8ms total_wall=11.274682ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=128 working=0 rep=3 mode=1 eligible=false writes=109 log_bytes=454808 alloc=2551456 replay_cpu=527µs replay_wall=530.06µs total_cpu=2.815ms total_wall=13.254849ms
+    zeros3_backlog_volreplay849_test.go:193: replay849 geom=4096 records=128 working=0 rep=3 mode=0 eligible=false writes=109 log_bytes=454808 alloc=1477104 replay_cpu=326µs replay_wall=325.361µs total_cpu=2.322ms total_wall=11.705827ms
+--- PASS: TestBacklogVolReplay849 (5.76s)
+    --- PASS: TestBacklogVolReplay849/[4096_512_16] (0.51s)
+    --- PASS: TestBacklogVolReplay849/[65536_512_16] (2.23s)
+    --- PASS: TestBacklogVolReplay849/[4096_512_512] (2.03s)
+    --- PASS: TestBacklogVolReplay849/[65536_64_64] (0.62s)
+    --- PASS: TestBacklogVolReplay849/[4096_128_0] (0.36s)
+PASS

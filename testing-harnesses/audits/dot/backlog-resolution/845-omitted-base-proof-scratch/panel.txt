@@ -1,0 +1,51 @@
+=== RUN   TestBacklogVolProof845
+=== RUN   TestBacklogVolProof845/4096
+=== RUN   TestBacklogVolProof845/4096/imageB
+    zeros3_backlog_volproof845_test.go:168: image845 geom=4096 target=imageB changed_blocks=15471 stock=3621 stock_bytes=61680748 missing=3202 missing_bytes=50766409 shared=419 shared_bytes=10914339
+    zeros3_backlog_volproof845_test.go:188: proof845 geom=4096 descriptors=419 packed=419 packs=2 bytes=10914339
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=4096 rep=0 mode=0 count=419 bytes=10914339 alloc=12248208 cpu=86.35ms wall=82.128948ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=4096 rep=0 mode=1 count=419 bytes=10914339 alloc=210712 cpu=35.152ms wall=33.728957ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=4096 rep=0 mode=2 count=419 bytes=10914339 alloc=180760 cpu=36.178ms wall=34.216963ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=4096 rep=1 mode=1 count=419 bytes=10914339 alloc=210712 cpu=36.083ms wall=35.272264ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=4096 rep=1 mode=2 count=419 bytes=10914339 alloc=180760 cpu=37.246ms wall=35.471849ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=4096 rep=1 mode=0 count=419 bytes=10914339 alloc=12248208 cpu=35.056ms wall=31.026235ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=4096 rep=2 mode=2 count=419 bytes=10914339 alloc=180760 cpu=29.194ms wall=27.844867ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=4096 rep=2 mode=0 count=419 bytes=10914339 alloc=12248208 cpu=42.322ms wall=37.412455ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=4096 rep=2 mode=1 count=419 bytes=10914339 alloc=210712 cpu=24.682ms wall=23.498411ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=4096 rep=3 mode=0 count=419 bytes=10914339 alloc=12248208 cpu=47.249ms wall=42.204668ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=4096 rep=3 mode=1 count=419 bytes=10914339 alloc=210712 cpu=32.438ms wall=30.768837ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=4096 rep=3 mode=2 count=419 bytes=10914339 alloc=180760 cpu=38.924ms wall=37.531435ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=4096 rep=4 mode=1 count=419 bytes=10914339 alloc=210712 cpu=36.926ms wall=36.637456ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=4096 rep=4 mode=2 count=419 bytes=10914339 alloc=180760 cpu=30.274ms wall=29.40071ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=4096 rep=4 mode=0 count=419 bytes=10914339 alloc=12248208 cpu=53.491ms wall=49.774202ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=4096 rep=5 mode=2 count=419 bytes=10914339 alloc=180760 cpu=48.935ms wall=45.843614ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=4096 rep=5 mode=0 count=419 bytes=10914339 alloc=12248208 cpu=74.971ms wall=67.364268ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=4096 rep=5 mode=1 count=419 bytes=10914339 alloc=210712 cpu=34.169ms wall=32.956836ms
+=== RUN   TestBacklogVolProof845/65536
+=== RUN   TestBacklogVolProof845/65536/imageB
+    zeros3_backlog_volproof845_test.go:168: image845 geom=65536 target=imageB changed_blocks=970 stock=981 stock_bytes=63021276 missing=897 missing_bytes=57516252 shared=84 shared_bytes=5505024
+    zeros3_backlog_volproof845_test.go:188: proof845 geom=65536 descriptors=84 packed=84 packs=2 bytes=5505024
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=65536 rep=0 mode=0 count=84 bytes=5505024 alloc=6233672 cpu=16.821ms wall=13.130175ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=65536 rep=0 mode=1 count=84 bytes=5505024 alloc=82104 cpu=12.535ms wall=11.397594ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=65536 rep=0 mode=2 count=84 bytes=5505024 alloc=90040 cpu=10.427ms wall=9.191712ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=65536 rep=1 mode=1 count=84 bytes=5505024 alloc=82104 cpu=10.879ms wall=9.813722ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=65536 rep=1 mode=2 count=84 bytes=5505024 alloc=90040 cpu=10.324ms wall=9.207135ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=65536 rep=1 mode=0 count=84 bytes=5505024 alloc=6233672 cpu=13.862ms wall=11.104677ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=65536 rep=2 mode=2 count=84 bytes=5505024 alloc=90040 cpu=19.028ms wall=16.500622ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=65536 rep=2 mode=0 count=84 bytes=5505024 alloc=6233672 cpu=107.148ms wall=83.570015ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=65536 rep=2 mode=1 count=84 bytes=5505024 alloc=82104 cpu=21.893ms wall=19.661289ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=65536 rep=3 mode=0 count=84 bytes=5505024 alloc=6233672 cpu=651.639ms wall=539.560677ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=65536 rep=3 mode=1 count=84 bytes=5505024 alloc=82104 cpu=16.448ms wall=15.848235ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=65536 rep=3 mode=2 count=84 bytes=5505024 alloc=90040 cpu=15.033ms wall=13.497865ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=65536 rep=4 mode=1 count=84 bytes=5505024 alloc=82104 cpu=13.668ms wall=13.453689ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=65536 rep=4 mode=2 count=84 bytes=5505024 alloc=90040 cpu=12.074ms wall=10.77328ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=65536 rep=4 mode=0 count=84 bytes=5505024 alloc=6233672 cpu=33.395ms wall=30.688458ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=65536 rep=5 mode=2 count=84 bytes=5505024 alloc=90040 cpu=10.256ms wall=9.873151ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=65536 rep=5 mode=0 count=84 bytes=5505024 alloc=6233672 cpu=35.165ms wall=32.140151ms
+    zeros3_backlog_volproof845_test.go:277: proof845 timing geom=65536 rep=5 mode=1 count=84 bytes=5505024 alloc=82104 cpu=8.588ms wall=8.504434ms
+--- PASS: TestBacklogVolProof845 (11.72s)
+    --- PASS: TestBacklogVolProof845/4096 (7.32s)
+        --- PASS: TestBacklogVolProof845/4096/imageB (5.38s)
+    --- PASS: TestBacklogVolProof845/65536 (4.40s)
+        --- PASS: TestBacklogVolProof845/65536/imageB (2.74s)
+PASS

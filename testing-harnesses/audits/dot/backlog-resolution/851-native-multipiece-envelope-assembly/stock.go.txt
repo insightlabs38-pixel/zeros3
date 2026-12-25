@@ -1,0 +1,11 @@
+func (s *Store) authRecordBlob(r *authRecord) ([]byte, error) {
+	var out []byte
+	for _, p := range r.Pieces {
+		b, err := s.casRead(p.SHA)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, b...)
+	}
+	return out, nil
+}

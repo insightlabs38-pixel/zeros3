@@ -1,0 +1,43 @@
+=== RUN   TestBacklogVolLogPad846
+=== RUN   TestBacklogVolLogPad846/[4096_16]
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=4096 records=16 rep=0 mode=0 grows=1 bytes=1052836 alloc=1048576 cpu=5.042ms wall=9.991294ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=4096 records=16 rep=0 mode=1 grows=1 bytes=1052836 alloc=0 cpu=1.233ms wall=5.105641ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=4096 records=16 rep=1 mode=1 grows=1 bytes=1052836 alloc=0 cpu=1.644ms wall=5.978422ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=4096 records=16 rep=1 mode=0 grows=1 bytes=1052836 alloc=1048576 cpu=3.629ms wall=8.130701ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=4096 records=16 rep=2 mode=0 grows=1 bytes=1052836 alloc=1048576 cpu=5.575ms wall=18.634953ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=4096 records=16 rep=2 mode=1 grows=1 bytes=1052836 alloc=0 cpu=3.691ms wall=7.695433ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=4096 records=16 rep=3 mode=1 grows=1 bytes=1052836 alloc=0 cpu=1.856ms wall=7.061474ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=4096 records=16 rep=3 mode=0 grows=1 bytes=1052836 alloc=1048576 cpu=5.198ms wall=8.585115ms
+=== RUN   TestBacklogVolLogPad846/[4096_512]
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=4096 records=512 rep=0 mode=0 grows=3 bytes=3157796 alloc=3145728 cpu=47.605ms wall=183.553867ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=4096 records=512 rep=0 mode=1 grows=3 bytes=3157796 alloc=0 cpu=46.451ms wall=250.155721ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=4096 records=512 rep=1 mode=1 grows=3 bytes=3157796 alloc=0 cpu=804.717ms wall=914.28139ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=4096 records=512 rep=1 mode=0 grows=3 bytes=3157796 alloc=3145728 cpu=42.365ms wall=182.16123ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=4096 records=512 rep=2 mode=0 grows=3 bytes=3157796 alloc=3145728 cpu=46.753ms wall=184.537465ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=4096 records=512 rep=2 mode=1 grows=3 bytes=3157796 alloc=0 cpu=38.225ms wall=183.924306ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=4096 records=512 rep=3 mode=1 grows=3 bytes=3157796 alloc=0 cpu=50.26ms wall=263.136753ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=4096 records=512 rep=3 mode=0 grows=3 bytes=3157796 alloc=3145728 cpu=74.036ms wall=300.289636ms
+=== RUN   TestBacklogVolLogPad846/[65536_128]
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=65536 records=128 rep=0 mode=0 grows=8 bytes=8461476 alloc=8388608 cpu=1.677799s wall=1.765308789s
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=65536 records=128 rep=0 mode=1 grows=8 bytes=8461476 alloc=0 cpu=56.387ms wall=127.570616ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=65536 records=128 rep=1 mode=1 grows=8 bytes=8461476 alloc=0 cpu=51.092ms wall=152.871216ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=65536 records=128 rep=1 mode=0 grows=8 bytes=8461476 alloc=8388608 cpu=73.667ms wall=163.982252ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=65536 records=128 rep=2 mode=0 grows=8 bytes=8461476 alloc=8388608 cpu=187.568ms wall=264.596561ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=65536 records=128 rep=2 mode=1 grows=8 bytes=8461476 alloc=0 cpu=61.276ms wall=131.602589ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=65536 records=128 rep=3 mode=1 grows=8 bytes=8461476 alloc=0 cpu=57.879ms wall=148.797307ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=65536 records=128 rep=3 mode=0 grows=8 bytes=8461476 alloc=8388608 cpu=71.587ms wall=162.389165ms
+=== RUN   TestBacklogVolLogPad846/[65536_512]
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=65536 records=512 rep=0 mode=0 grows=32 bytes=33651876 alloc=33554432 cpu=1.044057s wall=1.287631169s
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=65536 records=512 rep=0 mode=1 grows=32 bytes=33651876 alloc=0 cpu=206.745ms wall=595.203157ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=65536 records=512 rep=1 mode=1 grows=32 bytes=33651876 alloc=0 cpu=236.754ms wall=559.966896ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=65536 records=512 rep=1 mode=0 grows=32 bytes=33651876 alloc=33554432 cpu=1.331955s wall=2.151038751s
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=65536 records=512 rep=2 mode=0 grows=32 bytes=33651876 alloc=33554432 cpu=236.259ms wall=446.398865ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=65536 records=512 rep=2 mode=1 grows=32 bytes=33651876 alloc=0 cpu=564.414ms wall=962.19037ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=65536 records=512 rep=3 mode=1 grows=32 bytes=33651876 alloc=0 cpu=353.796ms wall=844.237791ms
+    zeros3_backlog_vollogpad846_test.go:208: pad846 geom=65536 records=512 rep=3 mode=0 grows=32 bytes=33651876 alloc=33554432 cpu=277.336ms wall=558.979878ms
+--- PASS: TestBacklogVolLogPad846 (28.18s)
+    --- PASS: TestBacklogVolLogPad846/[4096_16] (0.50s)
+    --- PASS: TestBacklogVolLogPad846/[4096_512] (4.45s)
+    --- PASS: TestBacklogVolLogPad846/[65536_128] (7.22s)
+    --- PASS: TestBacklogVolLogPad846/[65536_512] (15.98s)
+PASS

@@ -1,0 +1,6 @@
+# Independent 854: one validated decode for native FileTree edge enumeration
+DF167 exact owner. Test-only copy of native parser collects already validated extent edges during normal validation; original parser and all key, value, order, extent, and child checks kept, no format or verification contract change. Exact ordered native edges on actual persisted Qwen tensor base, 8/16-rank woven checkpoints and 384 real ELF-derived files (inline/regular mix), complete original file bodies and native deep. Eight paired timings per fixture, no default unless worthwhile and native qualification.
+
+## Result
+# 854 exact native FileTree edge reference
+PASS all four actual persisted root families: Qwen base, 8/16-rank woven, ELF-derived mixed ordinary small files. Exact ordered block and node edges; full original file reads and deep verification. Eight balanced paired samples each. Median allocated bytes and CPU for stock -> one validated extent decode: Qwen-base 853,008 -> 853,008, 1.034 -> .879 ms; rank8 6,768,320 -> 4,923,840, 3.162 -> 1.793 ms; rank16 13,949,120 -> 10,260,160, 6.797 -> 4.598 ms; ordinary ELF 2,143,680 -> same, 2.939 -> 2.858 ms. Strong woven signal, ordinary near parity; no native change in reference. Native isolated successor 856 tests ordinary decoder too.

@@ -1,0 +1,63 @@
+=== RUN   TestBacklogEnvelope851
+=== RUN   TestBacklogEnvelope851/0
+    zeros3_backlog_envelope851_test.go:135: envelope851 family=0 pieces=1 packed=1 packs=1 bytes=512 native_bases=1
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=0 rep=0 mode=0 pieces=1 bytes=512 alloc=1632 cpu=60µs wall=64.497µs
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=0 rep=0 mode=1 pieces=1 bytes=512 alloc=1488 cpu=58µs wall=56.836µs
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=0 rep=1 mode=1 pieces=1 bytes=512 alloc=1488 cpu=48µs wall=38.919µs
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=0 rep=1 mode=0 pieces=1 bytes=512 alloc=1488 cpu=32µs wall=31.027µs
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=0 rep=2 mode=0 pieces=1 bytes=512 alloc=1488 cpu=41µs wall=40.491µs
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=0 rep=2 mode=1 pieces=1 bytes=512 alloc=1488 cpu=32µs wall=31.157µs
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=0 rep=3 mode=1 pieces=1 bytes=512 alloc=1488 cpu=35µs wall=34.192µs
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=0 rep=3 mode=0 pieces=1 bytes=512 alloc=1488 cpu=45µs wall=43.586µs
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=0 rep=4 mode=0 pieces=1 bytes=512 alloc=1488 cpu=38µs wall=37.216µs
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=0 rep=4 mode=1 pieces=1 bytes=512 alloc=1488 cpu=42µs wall=39.169µs
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=0 rep=5 mode=1 pieces=1 bytes=512 alloc=1488 cpu=48µs wall=46.37µs
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=0 rep=5 mode=0 pieces=1 bytes=512 alloc=1488 cpu=58µs wall=57.818µs
+=== RUN   TestBacklogEnvelope851/1
+    zeros3_backlog_envelope851_test.go:135: envelope851 family=1 pieces=5 packed=5 packs=1 bytes=36838 native_bases=1
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=1 rep=0 mode=0 pieces=5 bytes=36838 alloc=152800 cpu=395µs wall=394.295µs
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=1 rep=0 mode=1 pieces=5 bytes=36838 alloc=73200 cpu=257µs wall=174.113µs
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=1 rep=1 mode=1 pieces=5 bytes=36838 alloc=73200 cpu=395µs wall=226.883µs
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=1 rep=1 mode=0 pieces=5 bytes=36838 alloc=152656 cpu=980µs wall=516.34µs
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=1 rep=2 mode=0 pieces=5 bytes=36838 alloc=152656 cpu=232µs wall=231.51µs
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=1 rep=2 mode=1 pieces=5 bytes=36838 alloc=73200 cpu=179µs wall=176.547µs
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=1 rep=3 mode=1 pieces=5 bytes=36838 alloc=73200 cpu=205µs wall=204.459µs
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=1 rep=3 mode=0 pieces=5 bytes=36838 alloc=152656 cpu=213µs wall=210.218µs
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=1 rep=4 mode=0 pieces=5 bytes=36838 alloc=152656 cpu=221µs wall=239.983µs
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=1 rep=4 mode=1 pieces=5 bytes=36838 alloc=73200 cpu=196µs wall=196.577µs
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=1 rep=5 mode=1 pieces=5 bytes=36838 alloc=73200 cpu=199µs wall=198.58µs
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=1 rep=5 mode=0 pieces=5 bytes=36838 alloc=152656 cpu=226µs wall=223.287µs
+=== RUN   TestBacklogEnvelope851/2
+    zeros3_backlog_envelope851_test.go:135: envelope851 family=2 pieces=110 packed=110 packs=1 bytes=2265933 native_bases=1
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=2 rep=0 mode=0 pieces=110 bytes=2265933 alloc=13877944 cpu=53.218ms wall=38.8437ms
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=2 rep=0 mode=1 pieces=110 bytes=2265933 alloc=2348080 cpu=19.109ms wall=17.475761ms
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=2 rep=1 mode=1 pieces=110 bytes=2265933 alloc=2348080 cpu=18.753ms wall=17.73012ms
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=2 rep=1 mode=0 pieces=110 bytes=2265933 alloc=13877800 cpu=63.282ms wall=57.481525ms
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=2 rep=2 mode=0 pieces=110 bytes=2265933 alloc=13877800 cpu=77.828ms wall=72.549174ms
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=2 rep=2 mode=1 pieces=110 bytes=2265933 alloc=2348080 cpu=11.565ms wall=10.446786ms
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=2 rep=3 mode=1 pieces=110 bytes=2265933 alloc=2348080 cpu=11.155ms wall=10.294025ms
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=2 rep=3 mode=0 pieces=110 bytes=2265933 alloc=13877800 cpu=47.898ms wall=57.511836ms
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=2 rep=4 mode=0 pieces=110 bytes=2265933 alloc=13877800 cpu=28.864ms wall=25.234433ms
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=2 rep=4 mode=1 pieces=110 bytes=2265933 alloc=2348080 cpu=14.064ms wall=12.922244ms
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=2 rep=5 mode=1 pieces=110 bytes=2265933 alloc=2348080 cpu=21.751ms wall=20.508101ms
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=2 rep=5 mode=0 pieces=110 bytes=2265933 alloc=13877800 cpu=34.345ms wall=32.241363ms
+=== RUN   TestBacklogEnvelope851/3
+    zeros3_backlog_envelope851_test.go:135: envelope851 family=3 pieces=83 packed=83 packs=1 bytes=2300130 native_bases=1
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=3 rep=0 mode=0 pieces=83 bytes=2300130 alloc=14008416 cpu=54.415ms wall=38.709516ms
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=3 rep=0 mode=1 pieces=83 bytes=2300130 alloc=2379184 cpu=13.615ms wall=12.315208ms
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=3 rep=1 mode=1 pieces=83 bytes=2300130 alloc=2379184 cpu=11.936ms wall=10.915755ms
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=3 rep=1 mode=0 pieces=83 bytes=2300130 alloc=14008272 cpu=43.877ms wall=35.953475ms
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=3 rep=2 mode=0 pieces=83 bytes=2300130 alloc=14008272 cpu=40.32ms wall=33.243483ms
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=3 rep=2 mode=1 pieces=83 bytes=2300130 alloc=2379184 cpu=11.259ms wall=10.196218ms
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=3 rep=3 mode=1 pieces=83 bytes=2300130 alloc=2379184 cpu=17.6ms wall=15.36306ms
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=3 rep=3 mode=0 pieces=83 bytes=2300130 alloc=14008272 cpu=46.043ms wall=37.794986ms
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=3 rep=4 mode=0 pieces=83 bytes=2300130 alloc=14008272 cpu=35.4ms wall=30.027186ms
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=3 rep=4 mode=1 pieces=83 bytes=2300130 alloc=2379184 cpu=19.843ms wall=18.850898ms
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=3 rep=5 mode=1 pieces=83 bytes=2300130 alloc=2379184 cpu=22.078ms wall=21.776836ms
+    zeros3_backlog_envelope851_test.go:158: envelope851 timing family=3 rep=5 mode=0 pieces=83 bytes=2300130 alloc=14008272 cpu=51.668ms wall=43.873875ms
+--- PASS: TestBacklogEnvelope851 (18.60s)
+    --- PASS: TestBacklogEnvelope851/0 (2.33s)
+    --- PASS: TestBacklogEnvelope851/1 (2.92s)
+    --- PASS: TestBacklogEnvelope851/2 (9.62s)
+    --- PASS: TestBacklogEnvelope851/3 (3.72s)
+PASS

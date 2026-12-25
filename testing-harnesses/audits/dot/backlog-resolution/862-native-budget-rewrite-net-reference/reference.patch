@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -60512,6 +60512,11 @@
+ // The byte mode prices the whole source for each rewrite. A dead source
+ // needs no initial carry, but still goes through pinning and retirement.
+ func selectMaintRewriteBytes(packs []packUsage, budget int64, rep *MaintReport) []packUsage {
++	if backlogBudget862 {
++		if selected, ok := selectBudget862(packs, budget, rep); ok {
++			return selected
++		}
++	}
+ 	slices.SortStableFunc(packs, func(a, b packUsage) int {
+ 		if n := cmp.Compare(btoi(b.fullyDead()), btoi(a.fullyDead())); n != 0 {
+ 			return n

@@ -1,0 +1,87 @@
+=== RUN   TestBacklogClosure852
+=== RUN   TestBacklogClosure852/0
+    zeros3_backlog_closure852_test.go:204: closure852 family=0 thin=false records=2 chunks=65 packed=65 packs=2 bytes=5555303
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=false rep=0 mode=0 bytes=5555303 alloc=5812072 cpu=15.265ms wall=15.214902ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=false rep=0 mode=1 bytes=5555303 alloc=750288 cpu=13.83ms wall=12.721815ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=false rep=1 mode=1 bytes=5555303 alloc=750288 cpu=16.054ms wall=14.903196ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=false rep=1 mode=0 bytes=5555303 alloc=5812104 cpu=21.243ms wall=19.842857ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=false rep=2 mode=0 bytes=5555303 alloc=5812072 cpu=15.929ms wall=15.76681ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=false rep=2 mode=1 bytes=5555303 alloc=750288 cpu=18.884ms wall=18.725894ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=false rep=3 mode=1 bytes=5555303 alloc=750288 cpu=14.918ms wall=13.818372ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=false rep=3 mode=0 bytes=5555303 alloc=5812072 cpu=14.208ms wall=14.014468ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=false rep=4 mode=0 bytes=5555303 alloc=5812072 cpu=12.898ms wall=12.712442ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=false rep=4 mode=1 bytes=5555303 alloc=750288 cpu=12.628ms wall=12.556556ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=false rep=5 mode=1 bytes=5555303 alloc=750288 cpu=15.426ms wall=15.016152ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=false rep=5 mode=0 bytes=5555303 alloc=5812072 cpu=13.825ms wall=13.098926ms
+    zeros3_backlog_closure852_test.go:204: closure852 family=0 thin=true records=1 chunks=5 packed=5 packs=1 bytes=37306
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=true rep=0 mode=0 bytes=37306 alloc=41960 cpu=268µs wall=268.796µs
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=true rep=0 mode=1 bytes=37306 alloc=23464 cpu=216µs wall=218.7µs
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=true rep=1 mode=1 bytes=37306 alloc=23464 cpu=184µs wall=181.815µs
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=true rep=1 mode=0 bytes=37306 alloc=41960 cpu=231µs wall=231.29µs
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=true rep=2 mode=0 bytes=37306 alloc=41960 cpu=100µs wall=97.938µs
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=true rep=2 mode=1 bytes=37306 alloc=23464 cpu=104µs wall=101.062µs
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=true rep=3 mode=1 bytes=37306 alloc=23464 cpu=178µs wall=178.68µs
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=true rep=3 mode=0 bytes=37306 alloc=41960 cpu=117µs wall=114.163µs
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=true rep=4 mode=0 bytes=37306 alloc=41960 cpu=553µs wall=281.616µs
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=true rep=4 mode=1 bytes=37306 alloc=23464 cpu=170µs wall=171.459µs
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=true rep=5 mode=1 bytes=37306 alloc=23464 cpu=125µs wall=128.384µs
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=0 thin=true rep=5 mode=0 bytes=37306 alloc=41960 cpu=118µs wall=118.819µs
+=== RUN   TestBacklogClosure852/1
+    zeros3_backlog_closure852_test.go:204: closure852 family=1 thin=false records=2 chunks=181 packed=181 packs=2 bytes=7396319
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=false rep=0 mode=0 bytes=7396319 alloc=8191096 cpu=20.192ms wall=19.016133ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=false rep=0 mode=1 bytes=7396319 alloc=759952 cpu=18.715ms wall=17.623449ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=false rep=1 mode=1 bytes=7396319 alloc=759952 cpu=19.506ms wall=17.771508ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=false rep=1 mode=0 bytes=7396319 alloc=8191096 cpu=21.958ms wall=20.366533ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=false rep=2 mode=0 bytes=7396319 alloc=8191096 cpu=17.77ms wall=17.608217ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=false rep=2 mode=1 bytes=7396319 alloc=759952 cpu=16.797ms wall=16.670048ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=false rep=3 mode=1 bytes=7396319 alloc=759952 cpu=23.515ms wall=22.360384ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=false rep=3 mode=0 bytes=7396319 alloc=8191096 cpu=19.406ms wall=17.8622ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=false rep=4 mode=0 bytes=7396319 alloc=8191096 cpu=17.081ms wall=16.93509ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=false rep=4 mode=1 bytes=7396319 alloc=759952 cpu=16.507ms wall=16.390417ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=false rep=5 mode=1 bytes=7396319 alloc=759952 cpu=18.444ms wall=17.175112ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=false rep=5 mode=0 bytes=7396319 alloc=8191096 cpu=21.726ms wall=21.511378ms
+    zeros3_backlog_closure852_test.go:204: closure852 family=1 thin=true records=1 chunks=110 packed=110 packs=1 bytes=2273681
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=true rep=0 mode=0 bytes=2273681 alloc=2742880 cpu=6.737ms wall=5.677388ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=true rep=0 mode=1 bytes=2273681 alloc=60456 cpu=7.477ms wall=6.300365ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=true rep=1 mode=1 bytes=2273681 alloc=60456 cpu=10.344ms wall=8.911118ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=true rep=1 mode=0 bytes=2273681 alloc=2742880 cpu=9.709ms wall=8.467237ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=true rep=2 mode=0 bytes=2273681 alloc=2742880 cpu=9.45ms wall=8.31016ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=true rep=2 mode=1 bytes=2273681 alloc=60456 cpu=10.194ms wall=9.135386ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=true rep=3 mode=1 bytes=2273681 alloc=60456 cpu=10.033ms wall=8.750154ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=true rep=3 mode=0 bytes=2273681 alloc=2742880 cpu=7.227ms wall=6.101224ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=true rep=4 mode=0 bytes=2273681 alloc=2742880 cpu=7.433ms wall=6.285202ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=true rep=4 mode=1 bytes=2273681 alloc=60456 cpu=6.309ms wall=5.202266ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=true rep=5 mode=1 bytes=2273681 alloc=60456 cpu=11.1ms wall=9.31672ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=1 thin=true rep=5 mode=0 bytes=2273681 alloc=2742880 cpu=9.687ms wall=9.680319ms
+=== RUN   TestBacklogClosure852/2
+    zeros3_backlog_closure852_test.go:204: closure852 family=2 thin=false records=2 chunks=130 packed=130 packs=2 bytes=4716261
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=false rep=0 mode=0 bytes=4716261 alloc=5465952 cpu=15.091ms wall=13.893021ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=false rep=0 mode=1 bytes=4716261 alloc=287056 cpu=10.695ms wall=10.208096ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=false rep=1 mode=1 bytes=4716261 alloc=287056 cpu=13.411ms wall=12.314497ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=false rep=1 mode=0 bytes=4716261 alloc=5465952 cpu=14.779ms wall=13.926763ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=false rep=2 mode=0 bytes=4716261 alloc=5465952 cpu=21.542ms wall=21.673011ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=false rep=2 mode=1 bytes=4716261 alloc=287056 cpu=11.645ms wall=11.587244ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=false rep=3 mode=1 bytes=4716261 alloc=287056 cpu=11.131ms wall=9.977017ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=false rep=3 mode=0 bytes=4716261 alloc=5466000 cpu=13.39ms wall=13.320247ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=false rep=4 mode=0 bytes=4716261 alloc=5465952 cpu=12.699ms wall=12.632297ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=false rep=4 mode=1 bytes=4716261 alloc=287056 cpu=10.633ms wall=10.637715ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=false rep=5 mode=1 bytes=4716261 alloc=287056 cpu=15.733ms wall=14.636509ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=false rep=5 mode=0 bytes=4716261 alloc=5465952 cpu=16.302ms wall=16.217131ms
+    zeros3_backlog_closure852_test.go:204: closure852 family=2 thin=true records=1 chunks=83 packed=83 packs=1 bytes=2306042
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=true rep=0 mode=0 bytes=2306042 alloc=2872840 cpu=6.088ms wall=5.915474ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=true rep=0 mode=1 bytes=2306042 alloc=58328 cpu=5.89ms wall=5.835864ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=true rep=1 mode=1 bytes=2306042 alloc=58328 cpu=6.478ms wall=6.431833ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=true rep=1 mode=0 bytes=2306042 alloc=2872840 cpu=8.45ms wall=7.360345ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=true rep=2 mode=0 bytes=2306042 alloc=2872840 cpu=7.677ms wall=6.599737ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=true rep=2 mode=1 bytes=2306042 alloc=58328 cpu=5.076ms wall=4.963075ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=true rep=3 mode=1 bytes=2306042 alloc=58328 cpu=6.935ms wall=5.836254ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=true rep=3 mode=0 bytes=2306042 alloc=2872840 cpu=6.243ms wall=6.130528ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=true rep=4 mode=0 bytes=2306042 alloc=2872840 cpu=4.936ms wall=4.937918ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=true rep=4 mode=1 bytes=2306042 alloc=58328 cpu=7.321ms wall=7.281977ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=true rep=5 mode=1 bytes=2306042 alloc=58328 cpu=4.676ms wall=4.678406ms
+    zeros3_backlog_closure852_test.go:225: closure852 timing family=2 thin=true rep=5 mode=0 bytes=2306042 alloc=2872840 cpu=5.668ms wall=5.663569ms
+--- PASS: TestBacklogClosure852 (8.84s)
+    --- PASS: TestBacklogClosure852/0 (2.48s)
+    --- PASS: TestBacklogClosure852/1 (4.13s)
+    --- PASS: TestBacklogClosure852/2 (2.23s)
+PASS

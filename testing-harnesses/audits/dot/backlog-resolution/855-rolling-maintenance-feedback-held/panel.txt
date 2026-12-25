@@ -1,0 +1,185 @@
+=== RUN   TestBacklogMaintFeedback855
+2026/12/24 07:57:38 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_maintfeedback855_test.go:132: fixture native partial=16 debt=4200764 logical=8388608 pruned=64
+=== RUN   TestBacklogMaintFeedback855/readers8-arm0
+    zeros3_backlog_maintfeedback855_test.go:234: baseline readers=8 arm=0 keys=64 logical=8388608 pruned=64 whole_n=1762 range_n=5291 whole_p99=4.262537ms range_p99=4.206803ms
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=74 range=222 p99=18.147417ms/12.483954ms ratio=4.257422
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=0 pass=1 duty=50 wall=116.632411ms whole_n=74 range_n=222 whole_p99=18.147417ms range_p99=12.483954ms ratio=4.2574 candidates=16 deferred=14 retired=2 written=1 reclaimed=1050708 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=2267 range=6808 p99=2.99285ms/2.575329ms ratio=0.702129
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=0 pass=2 duty=40 wall=14.063839ms whole_n=21 range_n=70 whole_p99=3.608519ms range_p99=6.035194ms ratio=0.7021 candidates=14 deferred=12 retired=2 written=1 reclaimed=1050708 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=375 range=1118 p99=112.218174ms/71.698635ms ratio=26.326616
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=0 pass=3 duty=45 wall=1.012975967s whole_n=376 range_n=1130 whole_p99=112.600682ms range_p99=156.751679ms ratio=26.3266 candidates=12 deferred=10 retired=2 written=1 reclaimed=1050640 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=44 range=135 p99=213.954488ms/211.980087ms ratio=0.000000
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=0 pass=4 duty=35 wall=958.095336ms whole_n=100 range_n=299 whole_p99=213.954488ms range_p99=210.273149ms ratio=0.0000 candidates=10 deferred=8 retired=2 written=1 reclaimed=1050640 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=1927 range=5781 p99=4.718446ms/4.233364ms ratio=1.106957
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=0 pass=5 duty=35 wall=22.521758ms whole_n=25 range_n=78 whole_p99=5.304351ms range_p99=5.372183ms ratio=1.1070 candidates=8 deferred=6 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=947 range=2835 p99=13.974269ms/14.706139ms ratio=3.495799
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=0 pass=6 duty=40 wall=651.173822ms whole_n=940 range_n=2813 whole_p99=12.624064ms range_p99=10.650695ms ratio=3.4958 candidates=6 deferred=4 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=99 range=296 p99=164.880355ms/187.003807ms ratio=44.452713
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=0 pass=7 duty=30 wall=1.371704502s whole_n=182 range_n=540 whole_p99=255.321843ms range_p99=187.003807ms ratio=44.4527 candidates=4 deferred=2 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:307: summary readers=8 arm=0 drained=false passes=7 wall=12.35126239s retired=14 written=7 reclaimed=7353188 whole_n=22294 range_n=66885 whole_p99=8.824847ms range_p99=6.613988ms
+    zeros3_backlog_maintfeedback855_test.go:340: physical lane readers=8 arm=0 before=8403624 after=12080388 net=-3676764 pending=2
+=== RUN   TestBacklogMaintFeedback855/readers8-arm75
+    zeros3_backlog_maintfeedback855_test.go:234: baseline readers=8 arm=75 keys=64 logical=8388608 pruned=64 whole_n=3451 range_n=10359 whole_p99=4.240434ms range_p99=3.496366ms
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=28 range=93 p99=3.270569ms/3.489385ms ratio=0.000000
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=75 pass=1 duty=75 wall=18.55379ms whole_n=28 range_n=93 whole_p99=3.270569ms range_p99=3.489385ms ratio=0.0000 candidates=16 deferred=14 retired=2 written=1 reclaimed=1050708 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=239 range=725 p99=269.736639ms/320.128678ms ratio=91.560402
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=75 pass=2 duty=75 wall=620.179137ms whole_n=238 range_n=723 whole_p99=31.344848ms range_p99=209.053683ms ratio=91.5604 candidates=14 deferred=12 retired=2 written=1 reclaimed=1050708 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=1997 range=6001 p99=3.667138ms/3.511593ms ratio=1.004355
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=75 pass=3 duty=75 wall=20.217384ms whole_n=23 range_n=82 whole_p99=3.174073ms range_p99=7.272103ms ratio=1.0044 candidates=12 deferred=10 retired=2 written=1 reclaimed=1050640 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=10 range=27 p99=198.523581ms/427.441841ms ratio=0.000000
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=75 pass=4 duty=75 wall=743.283262ms whole_n=32 range_n=89 whole_p99=198.523581ms range_p99=427.441841ms ratio=0.0000 candidates=10 deferred=8 retired=2 written=1 reclaimed=1050640 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=1977 range=5934 p99=4.230399ms/3.221024ms ratio=0.997633
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=75 pass=5 duty=75 wall=52.553358ms whole_n=18 range_n=53 whole_p99=39.151693ms range_p99=29.262513ms ratio=0.9976 candidates=8 deferred=6 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=920 range=2755 p99=11.333966ms/11.671673ms ratio=3.338230
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=75 pass=6 duty=75 wall=295.124423ms whole_n=19 range_n=59 whole_p99=228.733448ms range_p99=17.392136ms ratio=3.3382 candidates=6 deferred=4 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=1383 range=4152 p99=7.689332ms/6.739097ms ratio=1.927458
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=75 pass=7 duty=75 wall=25.159318ms whole_n=32 range_n=96 whole_p99=5.399595ms range_p99=13.492988ms ratio=1.9275 candidates=4 deferred=2 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=2047 range=6141 p99=3.047253ms/3.132272ms ratio=0.895865
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=75 pass=8 duty=75 wall=16.353604ms whole_n=31 range_n=90 whole_p99=3.535981ms range_p99=2.772893ms ratio=0.8959 candidates=2 deferred=0 retired=2 written=1 reclaimed=1050436 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=2016 range=6044 p99=3.060802ms/3.141444ms ratio=0.898488
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=75 pass=9 duty=75 wall=4.219508ms whole_n=1 range_n=1 whole_p99=3.39368ms range_p99=1.00985ms ratio=0.8985 candidates=0 deferred=0 retired=0 written=0 reclaimed=0 reason=""
+    zeros3_backlog_maintfeedback855_test.go:307: summary readers=8 arm=75 drained=true passes=9 wall=9.074092297s retired=16 written=8 reclaimed=8403624 whole_n=16211 range_n=48633 whole_p99=5.508739ms range_p99=4.862754ms
+    zeros3_backlog_maintfeedback855_test.go:340: physical lane readers=8 arm=75 before=8403624 after=12605844 net=-4202220 pending=0
+=== RUN   TestBacklogMaintFeedback855/readers8-arm50
+    zeros3_backlog_maintfeedback855_test.go:234: baseline readers=8 arm=50 keys=64 logical=8388608 pruned=64 whole_n=1243 range_n=3727 whole_p99=10.44838ms range_p99=5.313204ms
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=519 range=1552 p99=28.98414ms/59.233479ms ratio=11.148354
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=50 pass=1 duty=50 wall=528.727887ms whole_n=519 range_n=1552 whole_p99=28.98414ms range_p99=59.233479ms ratio=11.1484 candidates=16 deferred=14 retired=2 written=1 reclaimed=1050708 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=2335 range=7009 p99=2.755241ms/2.665035ms ratio=0.501587
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=50 pass=2 duty=50 wall=18.08335ms whole_n=40 range_n=121 whole_p99=4.480867ms range_p99=5.793088ms ratio=0.5016 candidates=14 deferred=12 retired=2 written=1 reclaimed=1050708 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=123 range=370 p99=137.693548ms/170.603399ms ratio=32.109326
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=50 pass=3 duty=50 wall=526.100674ms whole_n=65 range_n=198 whole_p99=207.111826ms range_p99=183.273714ms ratio=32.1093 candidates=12 deferred=10 retired=2 written=1 reclaimed=1050640 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=1930 range=5799 p99=4.863746ms/3.612316ms ratio=0.679875
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=50 pass=4 duty=50 wall=44.934386ms whole_n=74 range_n=225 whole_p99=13.452161ms range_p99=7.99829ms ratio=0.6799 candidates=10 deferred=8 retired=2 written=1 reclaimed=1050640 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=1812 range=5445 p99=5.135431ms/4.120348ms ratio=0.775492
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=50 pass=5 duty=50 wall=34.113519ms whole_n=24 range_n=76 whole_p99=8.438084ms range_p99=8.755322ms ratio=0.7755 candidates=8 deferred=6 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=1919 range=5753 p99=6.179258ms/4.453025ms ratio=0.838105
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=50 pass=6 duty=50 wall=28.115244ms whole_n=50 range_n=144 whole_p99=6.438445ms range_p99=5.143855ms ratio=0.8381 candidates=6 deferred=4 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=2557 range=7678 p99=2.718992ms/2.123017ms ratio=0.399574
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=50 pass=7 duty=50 wall=15.012094ms whole_n=36 range_n=114 whole_p99=7.855755ms range_p99=1.495048ms ratio=0.3996 candidates=4 deferred=2 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=356 range=1065 p99=51.837008ms/72.462187ms ratio=13.638134
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=50 pass=8 duty=50 wall=324.177726ms whole_n=330 range_n=989 whole_p99=34.854015ms range_p99=49.106547ms ratio=13.6381 candidates=2 deferred=0 retired=2 written=1 reclaimed=1050436 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=349 range=1057 p99=51.837008ms/72.462187ms ratio=13.638134
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=50 pass=9 duty=50 wall=6.325038ms whole_n=2 range_n=5 whole_p99=5.282324ms range_p99=5.012456ms ratio=13.6381 candidates=0 deferred=0 retired=0 written=0 reclaimed=0 reason=""
+    zeros3_backlog_maintfeedback855_test.go:307: summary readers=8 arm=50 drained=true passes=9 wall=8.555871052s retired=16 written=8 reclaimed=8403624 whole_n=19695 range_n=59080 whole_p99=5.712308ms range_p99=4.683123ms
+    zeros3_backlog_maintfeedback855_test.go:340: physical lane readers=8 arm=50 before=8403624 after=12605844 net=-4202220 pending=0
+=== RUN   TestBacklogMaintFeedback855/readers8-arm25
+    zeros3_backlog_maintfeedback855_test.go:234: baseline readers=8 arm=25 keys=64 logical=8388608 pruned=64 whole_n=4486 range_n=13460 whole_p99=2.750925ms range_p99=2.608164ms
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=52 range=154 p99=1.947417ms/2.220208ms ratio=0.000000
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=25 pass=1 duty=25 wall=17.586605ms whole_n=52 range_n=154 whole_p99=1.947417ms range_p99=2.220208ms ratio=0.0000 candidates=16 deferred=14 retired=2 written=1 reclaimed=1050708 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=809 range=2434 p99=14.248287ms/14.263125ms ratio=5.468646
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=25 pass=2 duty=25 wall=90.220322ms whole_n=218 range_n=665 whole_p99=4.42994ms range_p99=4.626697ms ratio=5.4686 candidates=14 deferred=12 retired=2 written=1 reclaimed=1050708 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=2740 range=8222 p99=2.217339ms/2.242667ms ratio=0.859864
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=25 pass=3 duty=25 wall=17.265375ms whole_n=65 range_n=188 whole_p99=2.460266ms range_p99=2.426225ms ratio=0.8599 candidates=12 deferred=10 retired=2 written=1 reclaimed=1050640 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=795 range=2383 p99=46.862018ms/42.529508ms ratio=17.035004
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=25 pass=4 duty=25 wall=765.661437ms whole_n=796 range_n=2394 whole_p99=46.862018ms range_p99=44.949327ms ratio=17.0350 candidates=10 deferred=8 retired=2 written=1 reclaimed=1050640 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=436 range=1308 p99=61.728082ms/58.732617ms ratio=22.518759
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=25 pass=5 duty=25 wall=194.059836ms whole_n=322 range_n=968 whole_p99=7.31294ms range_p99=8.647451ms ratio=22.5188 candidates=8 deferred=6 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=2665 range=7994 p99=1.903414ms/1.820264ms ratio=0.697910
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=25 pass=6 duty=25 wall=19.360062ms whole_n=44 range_n=131 whole_p99=10.057579ms range_p99=9.013187ms ratio=0.6979 candidates=6 deferred=4 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=2081 range=6244 p99=3.998529ms/3.512415ms ratio=1.453522
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=25 pass=7 duty=25 wall=18.042547ms whole_n=50 range_n=147 whole_p99=4.083772ms range_p99=4.066141ms ratio=1.4535 candidates=4 deferred=2 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=2392 range=7175 p99=3.240093ms/2.793118ms ratio=1.177819
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=25 pass=8 duty=25 wall=27.998604ms whole_n=47 range_n=140 whole_p99=7.684065ms range_p99=6.724155ms ratio=1.1778 candidates=2 deferred=0 retired=2 written=1 reclaimed=1050436 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=2374 range=7124 p99=3.240093ms/2.816343ms ratio=1.177819
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=8 arm=25 pass=9 duty=25 wall=1.756463ms whole_n=1 range_n=6 whole_p99=1.353795ms range_p99=1.413735ms ratio=1.1778 candidates=0 deferred=0 retired=0 written=0 reclaimed=0 reason=""
+    zeros3_backlog_maintfeedback855_test.go:307: summary readers=8 arm=25 drained=true passes=9 wall=9.449059145s retired=16 written=8 reclaimed=8403624 whole_n=27697 range_n=83087 whole_p99=4.057809ms range_p99=3.291976ms
+    zeros3_backlog_maintfeedback855_test.go:340: physical lane readers=8 arm=25 before=8403624 after=12605844 net=-4202220 pending=0
+=== RUN   TestBacklogMaintFeedback855/readers2-arm0
+    zeros3_backlog_maintfeedback855_test.go:234: baseline readers=2 arm=0 keys=64 logical=8388608 pruned=64 whole_n=2514 range_n=7539 whole_p99=3.149366ms range_p99=1.982354ms
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=45 range=137 p99=17.601472ms/3.414892ms ratio=0.000000
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=0 pass=1 duty=50 wall=51.219082ms whole_n=45 range_n=137 whole_p99=17.601472ms range_p99=3.414892ms ratio=0.0000 candidates=16 deferred=14 retired=2 written=1 reclaimed=1050708 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=2217 range=6647 p99=1.548985ms/821.671µs ratio=0.491840
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=0 pass=2 duty=50 wall=13.430065ms whole_n=37 range_n=106 whole_p99=1.619006ms range_p99=484.166µs ratio=0.4918 candidates=14 deferred=12 retired=2 written=1 reclaimed=1050708 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=2458 range=7371 p99=1.399834ms/700.739µs ratio=0.444481
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=0 pass=3 duty=55 wall=11.345897ms whole_n=34 range_n=99 whole_p99=2.152201ms range_p99=3.033662ms ratio=0.4445 candidates=12 deferred=10 retired=2 written=1 reclaimed=1050640 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=2464 range=7390 p99=1.21859ms/676.172µs ratio=0.386932
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=0 pass=4 duty=60 wall=14.112096ms whole_n=25 range_n=73 whole_p99=3.249909ms range_p99=1.758616ms ratio=0.3869 candidates=10 deferred=8 retired=2 written=1 reclaimed=1050640 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=2219 range=6656 p99=2.243333ms/785.947µs ratio=0.712313
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=0 pass=5 duty=65 wall=18.031693ms whole_n=30 range_n=85 whole_p99=4.007857ms range_p99=765.055µs ratio=0.7123 candidates=8 deferred=6 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=2108 range=6327 p99=1.866058ms/925.368µs ratio=0.592519
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=0 pass=6 duty=70 wall=11.540789ms whole_n=13 range_n=45 whole_p99=755.591µs range_p99=5.063492ms ratio=0.5925 candidates=6 deferred=4 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=2168 range=6501 p99=1.723793ms/679.155µs ratio=0.547346
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=0 pass=7 duty=75 wall=18.541277ms whole_n=26 range_n=75 whole_p99=1.777204ms range_p99=3.231274ms ratio=0.5473 candidates=4 deferred=2 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=2092 range=6276 p99=1.633061ms/794.19µs ratio=0.518536
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=0 pass=8 duty=75 wall=44.153228ms whole_n=64 range_n=193 whole_p99=2.218371ms range_p99=3.167444ms ratio=0.5185 candidates=2 deferred=0 retired=2 written=1 reclaimed=1050436 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=2088 range=6264 p99=1.632757ms/794.19µs ratio=0.518440
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=0 pass=9 duty=75 wall=1.500271ms whole_n=3 range_n=7 whole_p99=473.425µs range_p99=841.997µs ratio=0.5184 candidates=0 deferred=0 retired=0 written=0 reclaimed=0 reason=""
+    zeros3_backlog_maintfeedback855_test.go:307: summary readers=2 arm=0 drained=true passes=9 wall=7.209639458s retired=16 written=8 reclaimed=8403624 whole_n=22448 range_n=67347 whole_p99=1.723793ms range_p99=812.548µs
+    zeros3_backlog_maintfeedback855_test.go:340: physical lane readers=2 arm=0 before=8403624 after=12605844 net=-4202220 pending=0
+=== RUN   TestBacklogMaintFeedback855/readers2-arm75
+    zeros3_backlog_maintfeedback855_test.go:234: baseline readers=2 arm=75 keys=64 logical=8388608 pruned=64 whole_n=2651 range_n=7953 whole_p99=2.344646ms range_p99=1.793268ms
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=29 range=89 p99=2.439464ms/5.332043ms ratio=0.000000
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=75 pass=1 duty=75 wall=19.967396ms whole_n=29 range_n=89 whole_p99=2.439464ms range_p99=5.332043ms ratio=0.0000 candidates=16 deferred=14 retired=2 written=1 reclaimed=1050708 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=1445 range=4333 p99=2.958178ms/1.561935ms ratio=1.261674
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=75 pass=2 duty=75 wall=25.409035ms whole_n=33 range_n=102 whole_p99=5.91288ms range_p99=3.114324ms ratio=1.2617 candidates=14 deferred=12 retired=2 written=1 reclaimed=1050708 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=947 range=2843 p99=4.222057ms/2.987733ms ratio=1.800723
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=75 pass=3 duty=75 wall=50.025007ms whole_n=37 range_n=112 whole_p99=4.17115ms range_p99=6.114425ms ratio=1.8007 candidates=12 deferred=10 retired=2 written=1 reclaimed=1050640 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=923 range=2771 p99=3.988003ms/2.458032ms ratio=1.700898
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=75 pass=4 duty=75 wall=27.047264ms whole_n=23 range_n=72 whole_p99=1.583081ms range_p99=6.064859ms ratio=1.7009 candidates=10 deferred=8 retired=2 written=1 reclaimed=1050640 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=1050 range=3154 p99=3.845618ms/2.450751ms ratio=1.640170
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=75 pass=5 duty=75 wall=19.227529ms whole_n=21 range_n=66 whole_p99=1.545144ms range_p99=3.649361ms ratio=1.6402 candidates=8 deferred=6 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=1215 range=3642 p99=2.690058ms/1.594027ms ratio=1.147319
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=75 pass=6 duty=75 wall=20.916349ms whole_n=18 range_n=53 whole_p99=3.558904ms range_p99=4.633588ms ratio=1.1473 candidates=6 deferred=4 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=1066 range=3194 p99=3.063958ms/2.458164ms ratio=1.370773
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=75 pass=7 duty=75 wall=56.567201ms whole_n=76 range_n=224 whole_p99=4.57547ms range_p99=3.981588ms ratio=1.3708 candidates=4 deferred=2 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=1695 range=5086 p99=2.103317ms/1.445303ms ratio=0.897072
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=75 pass=8 duty=75 wall=13.937204ms whole_n=29 range_n=89 whole_p99=1.788231ms range_p99=3.05248ms ratio=0.8971 candidates=2 deferred=0 retired=2 written=1 reclaimed=1050436 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=1677 range=5028 p99=2.103317ms/1.445303ms ratio=0.897072
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=75 pass=9 duty=75 wall=9.370588ms whole_n=0 range_n=2 whole_p99=0s range_p99=2.919309ms ratio=0.8971 candidates=0 deferred=0 retired=0 written=0 reclaimed=0 reason=""
+    zeros3_backlog_maintfeedback855_test.go:307: summary readers=2 arm=75 drained=true passes=9 wall=7.261198525s retired=16 written=8 reclaimed=8403624 whole_n=12184 range_n=36552 whole_p99=3.352774ms range_p99=2.13903ms
+    zeros3_backlog_maintfeedback855_test.go:340: physical lane readers=2 arm=75 before=8403624 after=12605844 net=-4202220 pending=0
+=== RUN   TestBacklogMaintFeedback855/readers2-arm50
+    zeros3_backlog_maintfeedback855_test.go:234: baseline readers=2 arm=50 keys=64 logical=8388608 pruned=64 whole_n=2885 range_n=8653 whole_p99=2.428628ms range_p99=1.568524ms
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=35 range=106 p99=2.36456ms/7.034814ms ratio=0.000000
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=50 pass=1 duty=50 wall=33.722912ms whole_n=35 range_n=106 whole_p99=2.36456ms range_p99=7.034814ms ratio=0.0000 candidates=16 deferred=14 retired=2 written=1 reclaimed=1050708 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=1090 range=3272 p99=4.642331ms/2.205751ms ratio=1.911504
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=50 pass=2 duty=50 wall=22.926921ms whole_n=51 range_n=155 whole_p99=3.294125ms range_p99=853.209µs ratio=1.9115 candidates=14 deferred=12 retired=2 written=1 reclaimed=1050708 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=1758 range=5272 p99=1.806509ms/1.09215ms ratio=0.743839
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=50 pass=3 duty=50 wall=36.755047ms whole_n=53 range_n=158 whole_p99=3.345743ms range_p99=3.711084ms ratio=0.7438 candidates=12 deferred=10 retired=2 written=1 reclaimed=1050640 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=580 range=1739 p99=5.708802ms/4.151239ms ratio=2.646589
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=50 pass=4 duty=50 wall=207.620201ms whole_n=55 range_n=165 whole_p99=16.795977ms range_p99=26.834368ms ratio=2.6466 candidates=10 deferred=8 retired=2 written=1 reclaimed=1050640 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=2243 range=6725 p99=1.805527ms/812.527µs ratio=0.743435
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=50 pass=5 duty=50 wall=19.346149ms whole_n=41 range_n=121 whole_p99=3.592976ms range_p99=1.188254ms ratio=0.7434 candidates=8 deferred=6 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=2446 range=7338 p99=1.203908ms/764.905µs ratio=0.495715
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=50 pass=6 duty=50 wall=27.314908ms whole_n=68 range_n=204 whole_p99=14.580656ms range_p99=1.350514ms ratio=0.4957 candidates=6 deferred=4 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=1934 range=5798 p99=1.739601ms/1.162005ms ratio=0.740827
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=50 pass=7 duty=50 wall=14.305339ms whole_n=34 range_n=97 whole_p99=4.008994ms range_p99=645.304µs ratio=0.7408 candidates=4 deferred=2 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=2242 range=6727 p99=1.477217ms/782.942µs ratio=0.608252
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=50 pass=8 duty=50 wall=37.346663ms whole_n=34 range_n=107 whole_p99=6.025471ms range_p99=4.386571ms ratio=0.6083 candidates=2 deferred=0 retired=2 written=1 reclaimed=1050436 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=1745 range=5232 p99=1.651835ms/924.967µs ratio=0.680152
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=50 pass=9 duty=50 wall=32.425576ms whole_n=4 range_n=10 whole_p99=10.811738ms range_p99=32.016519ms ratio=0.6802 candidates=0 deferred=0 retired=0 written=0 reclaimed=0 reason=""
+    zeros3_backlog_maintfeedback855_test.go:307: summary readers=2 arm=50 drained=true passes=9 wall=7.55485555s retired=16 written=8 reclaimed=8403624 whole_n=19007 range_n=57023 whole_p99=2.102195ms range_p99=1.261686ms
+    zeros3_backlog_maintfeedback855_test.go:340: physical lane readers=2 arm=50 before=8403624 after=12605844 net=-4202220 pending=0
+=== RUN   TestBacklogMaintFeedback855/readers2-arm25
+    zeros3_backlog_maintfeedback855_test.go:234: baseline readers=2 arm=25 keys=64 logical=8388608 pruned=64 whole_n=1898 range_n=5693 whole_p99=4.169518ms range_p99=2.775733ms
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=32 range=95 p99=5.170664ms/5.751457ms ratio=0.000000
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=25 pass=1 duty=25 wall=31.440794ms whole_n=32 range_n=95 whole_p99=5.170664ms range_p99=5.751457ms ratio=0.0000 candidates=16 deferred=14 retired=2 written=1 reclaimed=1050708 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=565 range=1690 p99=10.986744ms/4.598385ms ratio=2.635015
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=25 pass=2 duty=25 wall=78.26585ms whole_n=52 range_n=153 whole_p99=21.055922ms range_p99=11.367969ms ratio=2.6350 candidates=14 deferred=12 retired=2 written=1 reclaimed=1050708 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=1124 range=3376 p99=2.803504ms/2.440757ms ratio=0.879320
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=25 pass=3 duty=25 wall=38.389038ms whole_n=24 range_n=73 whole_p99=5.837516ms range_p99=5.672287ms ratio=0.8793 candidates=12 deferred=10 retired=2 written=1 reclaimed=1050640 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=999 range=3000 p99=3.813759ms/2.638956ms ratio=0.950724
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=25 pass=4 duty=25 wall=37.272833ms whole_n=36 range_n=112 whole_p99=4.007052ms range_p99=4.930812ms ratio=0.9507 candidates=10 deferred=8 retired=2 written=1 reclaimed=1050640 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=1418 range=4254 p99=2.713278ms/1.634629ms ratio=0.650741
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=25 pass=5 duty=25 wall=19.973401ms whole_n=25 range_n=78 whole_p99=2.501388ms range_p99=2.060993ms ratio=0.6507 candidates=8 deferred=6 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=1596 range=4789 p99=2.43659ms/1.442543ms ratio=0.584382
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=25 pass=6 duty=25 wall=48.940656ms whole_n=57 range_n=170 whole_p99=3.16779ms range_p99=3.07912ms ratio=0.5844 candidates=6 deferred=4 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=1653 range=4953 p99=1.863805ms/1.183027ms ratio=0.447007
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=25 pass=7 duty=25 wall=16.994182ms whole_n=52 range_n=155 whole_p99=1.557312ms range_p99=1.1752ms ratio=0.4470 candidates=4 deferred=2 retired=2 written=1 reclaimed=1050164 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=621 range=1862 p99=8.165822ms/4.895914ms ratio=1.958457
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=25 pass=8 duty=25 wall=341.171907ms whole_n=57 range_n=174 whole_p99=41.874081ms range_p99=55.777791ms ratio=1.9585 candidates=2 deferred=0 retired=2 written=1 reclaimed=1050436 reason=""
+    zeros3_backlog_maintfeedback855_test.go:272: controller samples whole=612 range=1833 p99=8.165822ms/5.022717ms ratio=1.958457
+    zeros3_backlog_maintfeedback855_test.go:273: pass readers=2 arm=25 pass=9 duty=25 wall=6.381287ms whole_n=4 range_n=11 whole_p99=2.375839ms range_p99=5.022717ms ratio=1.9585 candidates=0 deferred=0 retired=0 written=0 reclaimed=0 reason=""
+    zeros3_backlog_maintfeedback855_test.go:307: summary readers=2 arm=25 drained=true passes=9 wall=7.637154991s retired=16 written=8 reclaimed=8403624 whole_n=12947 range_n=38841 whole_p99=3.322488ms range_p99=2.166192ms
+    zeros3_backlog_maintfeedback855_test.go:340: physical lane readers=2 arm=25 before=8403624 after=12605844 net=-4202220 pending=0
+--- PASS: TestBacklogMaintFeedback855 (83.08s)
+    --- PASS: TestBacklogMaintFeedback855/readers8-arm0 (14.20s)
+    --- PASS: TestBacklogMaintFeedback855/readers8-arm75 (10.39s)
+    --- PASS: TestBacklogMaintFeedback855/readers8-arm50 (9.94s)
+    --- PASS: TestBacklogMaintFeedback855/readers8-arm25 (10.75s)
+    --- PASS: TestBacklogMaintFeedback855/readers2-arm0 (8.49s)
+    --- PASS: TestBacklogMaintFeedback855/readers2-arm75 (8.59s)
+    --- PASS: TestBacklogMaintFeedback855/readers2-arm50 (8.95s)
+    --- PASS: TestBacklogMaintFeedback855/readers2-arm25 (8.99s)
+PASS

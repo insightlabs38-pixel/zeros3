@@ -1,0 +1,71 @@
+=== RUN   TestBacklogFTOrdinary861
+    zeros3_backlog_ftordinary861_test.go:327: edges861 fixture=Qwen-base nodes=1 bytes=7659 block_edges=165 woven_rows=0
+    zeros3_backlog_ftordinary861_test.go:327: ordinary861 timing fixture=Qwen-base rep=0 mode=0 loops=2089 rows=350952 alloc=23680904 cpu=29.385ms wall=28.197855ms
+    zeros3_backlog_ftordinary861_test.go:327: ordinary861 timing fixture=Qwen-base rep=0 mode=1 loops=2089 rows=350952 alloc=23680904 cpu=29.785ms wall=28.144957ms
+    zeros3_backlog_ftordinary861_test.go:327: ordinary861 timing fixture=Qwen-base rep=1 mode=1 loops=2089 rows=350952 alloc=23680904 cpu=28.136ms wall=26.934286ms
+    zeros3_backlog_ftordinary861_test.go:327: ordinary861 timing fixture=Qwen-base rep=1 mode=0 loops=2089 rows=350952 alloc=23680904 cpu=30.125ms wall=28.940908ms
+    zeros3_backlog_ftordinary861_test.go:327: ordinary861 timing fixture=Qwen-base rep=2 mode=0 loops=2089 rows=350952 alloc=23680904 cpu=35.481ms wall=33.281603ms
+    zeros3_backlog_ftordinary861_test.go:327: ordinary861 timing fixture=Qwen-base rep=2 mode=1 loops=2089 rows=350952 alloc=23680904 cpu=37.243ms wall=36.961801ms
+    zeros3_backlog_ftordinary861_test.go:327: ordinary861 timing fixture=Qwen-base rep=3 mode=1 loops=2089 rows=350952 alloc=23680904 cpu=28.211ms wall=28.040123ms
+    zeros3_backlog_ftordinary861_test.go:327: ordinary861 timing fixture=Qwen-base rep=3 mode=0 loops=2089 rows=350952 alloc=23680904 cpu=28.185ms wall=28.007569ms
+    zeros3_backlog_ftordinary861_test.go:327: ordinary861 timing fixture=Qwen-base rep=4 mode=0 loops=2089 rows=350952 alloc=23680904 cpu=30.974ms wall=29.63118ms
+    zeros3_backlog_ftordinary861_test.go:327: ordinary861 timing fixture=Qwen-base rep=4 mode=1 loops=2089 rows=350952 alloc=23680904 cpu=26.607ms wall=26.437688ms
+    zeros3_backlog_ftordinary861_test.go:327: ordinary861 timing fixture=Qwen-base rep=5 mode=1 loops=2089 rows=350952 alloc=23680904 cpu=25.027ms wall=24.879834ms
+    zeros3_backlog_ftordinary861_test.go:327: ordinary861 timing fixture=Qwen-base rep=5 mode=0 loops=2089 rows=350952 alloc=23680904 cpu=24.307ms wall=24.146967ms
+    zeros3_backlog_ftordinary861_test.go:327: ordinary861 timing fixture=Qwen-base rep=6 mode=0 loops=2089 rows=350952 alloc=23680904 cpu=29.294ms wall=29.117755ms
+    zeros3_backlog_ftordinary861_test.go:327: ordinary861 timing fixture=Qwen-base rep=6 mode=1 loops=2089 rows=350952 alloc=23680904 cpu=30.629ms wall=29.996632ms
+    zeros3_backlog_ftordinary861_test.go:327: ordinary861 timing fixture=Qwen-base rep=7 mode=1 loops=2089 rows=350952 alloc=23680904 cpu=30.126ms wall=29.982431ms
+    zeros3_backlog_ftordinary861_test.go:327: ordinary861 timing fixture=Qwen-base rep=7 mode=0 loops=2089 rows=350952 alloc=23680904 cpu=28.549ms wall=27.884222ms
+    zeros3_backlog_ftordinary861_test.go:335: edges861 fixture=Qwen-rank8 nodes=4 bytes=54545 block_edges=1360 woven_rows=40
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank8 rep=0 mode=0 loops=300 rows=20400 alloc=29188800 cpu=20.211ms wall=16.888226ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank8 rep=0 mode=1 loops=300 rows=20400 alloc=29188800 cpu=27.967ms wall=24.114445ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank8 rep=1 mode=1 loops=300 rows=20400 alloc=29188800 cpu=22.814ms wall=19.651769ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank8 rep=1 mode=0 loops=300 rows=20400 alloc=29188800 cpu=19.949ms wall=18.170092ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank8 rep=2 mode=0 loops=300 rows=20400 alloc=29188800 cpu=21.758ms wall=19.97734ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank8 rep=2 mode=1 loops=300 rows=20400 alloc=29188800 cpu=19.545ms wall=17.992854ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank8 rep=3 mode=1 loops=300 rows=20400 alloc=29188800 cpu=21.218ms wall=19.676596ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank8 rep=3 mode=0 loops=300 rows=20400 alloc=29188800 cpu=24.376ms wall=22.540812ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank8 rep=4 mode=0 loops=300 rows=20400 alloc=29188800 cpu=26.326ms wall=24.729998ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank8 rep=4 mode=1 loops=300 rows=20400 alloc=29188800 cpu=27.517ms wall=24.850676ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank8 rep=5 mode=1 loops=300 rows=20400 alloc=29188800 cpu=21.933ms wall=20.360685ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank8 rep=5 mode=0 loops=300 rows=20400 alloc=29188800 cpu=23.94ms wall=20.001788ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank8 rep=6 mode=0 loops=300 rows=20400 alloc=29188800 cpu=19.112ms wall=17.818315ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank8 rep=6 mode=1 loops=300 rows=20400 alloc=29188800 cpu=22.884ms wall=20.435613ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank8 rep=7 mode=1 loops=300 rows=20400 alloc=29188800 cpu=21.295ms wall=19.513559ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank8 rep=7 mode=0 loops=300 rows=20400 alloc=29188800 cpu=23.025ms wall=21.160187ms
+    zeros3_backlog_ftordinary861_test.go:335: edges861 fixture=Qwen-rank16 nodes=13 bytes=109360 block_edges=2719 woven_rows=80
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank16 rep=0 mode=0 loops=300 rows=42300 alloc=58632000 cpu=45.632ms wall=40.269692ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank16 rep=0 mode=1 loops=300 rows=42300 alloc=58632000 cpu=43.943ms wall=39.352272ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank16 rep=1 mode=1 loops=300 rows=42300 alloc=58632000 cpu=63.642ms wall=59.299797ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank16 rep=1 mode=0 loops=300 rows=42300 alloc=58632000 cpu=53.109ms wall=47.310816ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank16 rep=2 mode=0 loops=300 rows=42300 alloc=58632000 cpu=41.468ms wall=37.588888ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank16 rep=2 mode=1 loops=300 rows=42300 alloc=58632000 cpu=46.737ms wall=43.396008ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank16 rep=3 mode=1 loops=300 rows=42300 alloc=58632000 cpu=45.28ms wall=40.497146ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank16 rep=3 mode=0 loops=300 rows=42300 alloc=58632000 cpu=49.42ms wall=44.818597ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank16 rep=4 mode=0 loops=300 rows=42300 alloc=58632000 cpu=49.095ms wall=43.692221ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank16 rep=4 mode=1 loops=300 rows=42300 alloc=58632112 cpu=68.29ms wall=61.437707ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank16 rep=5 mode=1 loops=300 rows=42300 alloc=58632000 cpu=62.735ms wall=58.228775ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank16 rep=5 mode=0 loops=300 rows=42300 alloc=58632000 cpu=46.954ms wall=40.403814ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank16 rep=6 mode=0 loops=300 rows=42300 alloc=58632000 cpu=63.21ms wall=56.421451ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank16 rep=6 mode=1 loops=300 rows=42300 alloc=58632000 cpu=68.93ms wall=61.741846ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank16 rep=7 mode=1 loops=300 rows=42300 alloc=58632000 cpu=58.194ms wall=53.598272ms
+    zeros3_backlog_ftordinary861_test.go:335: ordinary861 timing fixture=Qwen-rank16 rep=7 mode=0 loops=300 rows=42300 alloc=58632000 cpu=45.988ms wall=42.386614ms
+    zeros3_backlog_ftordinary861_test.go:363: edges861 fixture=real-ELF-mixed-small-files nodes=4 bytes=36480 block_edges=307 woven_rows=0
+    zeros3_backlog_ftordinary861_test.go:363: ordinary861 timing fixture=real-ELF-mixed-small-files rep=0 mode=0 loops=438 rows=506328 alloc=31795296 cpu=96.824ms wall=87.204119ms
+    zeros3_backlog_ftordinary861_test.go:363: ordinary861 timing fixture=real-ELF-mixed-small-files rep=0 mode=1 loops=438 rows=506328 alloc=31795296 cpu=76.814ms wall=68.951364ms
+    zeros3_backlog_ftordinary861_test.go:363: ordinary861 timing fixture=real-ELF-mixed-small-files rep=1 mode=1 loops=438 rows=506328 alloc=31795296 cpu=79.637ms wall=72.845735ms
+    zeros3_backlog_ftordinary861_test.go:363: ordinary861 timing fixture=real-ELF-mixed-small-files rep=1 mode=0 loops=438 rows=506328 alloc=31795296 cpu=661.15ms wall=456.44259ms
+    zeros3_backlog_ftordinary861_test.go:363: ordinary861 timing fixture=real-ELF-mixed-small-files rep=2 mode=0 loops=438 rows=506328 alloc=31795296 cpu=117.681ms wall=109.830191ms
+    zeros3_backlog_ftordinary861_test.go:363: ordinary861 timing fixture=real-ELF-mixed-small-files rep=2 mode=1 loops=438 rows=506328 alloc=31795296 cpu=62.737ms wall=57.789757ms
+    zeros3_backlog_ftordinary861_test.go:363: ordinary861 timing fixture=real-ELF-mixed-small-files rep=3 mode=1 loops=438 rows=506328 alloc=31795296 cpu=80.408ms wall=74.461996ms
+    zeros3_backlog_ftordinary861_test.go:363: ordinary861 timing fixture=real-ELF-mixed-small-files rep=3 mode=0 loops=438 rows=506328 alloc=31795296 cpu=69.895ms wall=64.375843ms
+    zeros3_backlog_ftordinary861_test.go:363: ordinary861 timing fixture=real-ELF-mixed-small-files rep=4 mode=0 loops=438 rows=506328 alloc=31795296 cpu=55.146ms wall=50.283691ms
+    zeros3_backlog_ftordinary861_test.go:363: ordinary861 timing fixture=real-ELF-mixed-small-files rep=4 mode=1 loops=438 rows=506328 alloc=31795296 cpu=57.417ms wall=50.834281ms
+    zeros3_backlog_ftordinary861_test.go:363: ordinary861 timing fixture=real-ELF-mixed-small-files rep=5 mode=1 loops=438 rows=506328 alloc=31795296 cpu=73.453ms wall=67.739023ms
+    zeros3_backlog_ftordinary861_test.go:363: ordinary861 timing fixture=real-ELF-mixed-small-files rep=5 mode=0 loops=438 rows=506328 alloc=31795296 cpu=52.004ms wall=47.867256ms
+    zeros3_backlog_ftordinary861_test.go:363: ordinary861 timing fixture=real-ELF-mixed-small-files rep=6 mode=0 loops=438 rows=506328 alloc=31795296 cpu=49.759ms wall=44.818943ms
+    zeros3_backlog_ftordinary861_test.go:363: ordinary861 timing fixture=real-ELF-mixed-small-files rep=6 mode=1 loops=438 rows=506328 alloc=31795296 cpu=49.024ms wall=43.619056ms
+    zeros3_backlog_ftordinary861_test.go:363: ordinary861 timing fixture=real-ELF-mixed-small-files rep=7 mode=1 loops=438 rows=506328 alloc=31795296 cpu=59.905ms wall=53.989698ms
+    zeros3_backlog_ftordinary861_test.go:363: ordinary861 timing fixture=real-ELF-mixed-small-files rep=7 mode=0 loops=438 rows=506328 alloc=31795296 cpu=50.032ms wall=44.779408ms
+--- PASS: TestBacklogFTOrdinary861 (5.04s)
+PASS

@@ -1,0 +1,147 @@
+=== RUN   TestBacklogMaintKnapsack857
+=== RUN   TestBacklogMaintKnapsack857/0
+2026/12/24 08:04:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=0 size=273459 benefit=89655 live=6 dead=2
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=0 size=1088497 benefit=541722 live=16 dead=15
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=0 size=480988 benefit=74648 live=8 dead=4
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=0 size=541986 benefit=270919 live=4 dead=3
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=0 size=537993 benefit=180685 live=8 dead=3
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=0 size=561613 benefit=187800 live=10 dead=3
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=0 size=2152540 benefit=1071433 live=21 dead=16
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=0 size=535469 benefit=178463 live=4 dead=2
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=0 size=1065279 benefit=399668 live=12 dead=11
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=0 size=283789 benefit=44835 live=8 dead=1
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=0 size=290981 benefit=50888 live=6 dead=1
+    zeros3_backlog_maintknapsack857_test.go:158: fixture857 variant=0 partial=11 dead=0 partial_bytes=7812594 pruned=28
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=325524 stock_cost=273459 stock_gain=89655 optimal_cost=273459 optimal_gain=89655 peak=2 stock_wall=2.834µs dp_wall=2.684µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=651049 stock_cost=541986 stock_gain=270919 optimal_cost=541986 optimal_gain=270919 peak=5 stock_wall=1.092µs dp_wall=2.744µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=976574 stock_cost=815445 stock_gain=360574 optimal_cost=815445 optimal_gain=360574 peak=6 stock_wall=1.242µs dp_wall=2.203µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=1302099 stock_cost=1079979 stock_gain=451604 optimal_cost=1088497 optimal_gain=541722 peak=10 stock_wall=1.031µs dp_wall=5.389µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=1627623 stock_cost=1607265 stock_gain=670587 optimal_cost=1626490 optimal_gain=722407 peak=14 stock_wall=981ns dp_wall=6.079µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=1953148 stock_cost=1903942 stock_gain=902296 optimal_cost=1903942 optimal_gain=902296 peak=16 stock_wall=1.002µs dp_wall=8.132µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=2278673 stock_cost=2168476 stock_gain=993326 optimal_cost=2152540 optimal_gain=1071433 peak=17 stock_wall=1.101µs dp_wall=10.035µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=2604198 stock_cost=2441935 stock_gain=1082981 optimal_cost=2425999 optimal_gain=1161088 peak=18 stock_wall=981ns dp_wall=8.573µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=2929722 stock_cost=2694526 stock_gain=1342352 optimal_cost=2694526 optimal_gain=1342352 peak=21 stock_wall=1.372µs dp_wall=11.778µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=3255247 stock_cost=3232519 stock_gain=1523037 optimal_cost=3241037 optimal_gain=1613155 peak=26 stock_wall=1.072µs dp_wall=18.388µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=3580772 stock_cost=3505978 stock_gain=1612692 optimal_cost=3514496 optimal_gain=1702810 peak=27 stock_wall=1.281µs dp_wall=59.089µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=3906297 stock_cost=3783023 stock_gain=1884074 optimal_cost=3783023 optimal_gain=1884074 peak=31 stock_wall=1.031µs dp_wall=14.101µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=4231821 stock_cost=4056482 stock_gain=1973729 optimal_cost=4056482 optimal_gain=1973729 peak=32 stock_wall=991ns dp_wall=14.712µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=4557346 stock_cost=4321016 stock_gain=2064759 optimal_cost=4344636 optimal_gain=2071874 peak=36 stock_wall=1.082µs dp_wall=17.366µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=4882871 stock_cost=4848302 stock_gain=2283742 optimal_cost=4848302 optimal_gain=2283742 peak=43 stock_wall=1.022µs dp_wall=23.325µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=5208396 stock_cost=5121761 stock_gain=2373397 optimal_cost=5121761 optimal_gain=2373397 peak=44 stock_wall=1.503µs dp_wall=23.535µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=5533920 stock_cost=5386295 stock_gain=2464427 optimal_cost=5409915 optimal_gain=2471542 peak=47 stock_wall=1.242µs dp_wall=29.385µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=5859445 stock_cost=5659754 stock_gain=2554082 optimal_cost=5683374 optimal_gain=2561197 peak=50 stock_wall=1.112µs dp_wall=33.891µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=6184970 stock_cost=5947908 stock_gain=2652227 optimal_cost=5947908 optimal_gain=2652227 peak=53 stock_wall=1.021µs dp_wall=26.951µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=6510495 stock_cost=6483377 stock_gain=2830690 optimal_cost=6483377 optimal_gain=2830690 peak=58 stock_wall=971ns dp_wall=52.87µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=6836019 stock_cost=6756836 stock_gain=2920345 optimal_cost=6756836 optimal_gain=2920345 peak=59 stock_wall=1.232µs dp_wall=36.665µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=7161544 stock_cost=7047817 stock_gain=2971233 optimal_cost=7047817 optimal_gain=2971233 peak=61 stock_wall=1.382µs dp_wall=30.396µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=7487069 stock_cost=7331606 stock_gain=3016068 optimal_cost=7331606 optimal_gain=3016068 peak=63 stock_wall=1.142µs dp_wall=29.855µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=0 budget=7812594 stock_cost=7812594 stock_gain=3090716 optimal_cost=7812594 optimal_gain=3090716 peak=66 stock_wall=1.583µs dp_wall=34.422µs
+=== RUN   TestBacklogMaintKnapsack857/1
+2026/12/24 08:04:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:38 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:38 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:38 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:38 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=1 size=187471 benefit=69121 live=3 dead=3
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=1 size=542462 benefit=271259 live=6 dead=8
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=1 size=299195 benefit=99773 live=5 dead=4
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=1 size=1082368 benefit=539752 live=6 dead=7
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=1 size=2152948 benefit=1073039 live=19 dead=24
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=1 size=535945 benefit=178735 live=7 dead=6
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=1 size=1069980 benefit=267543 live=14 dead=6
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=1 size=273527 benefit=43826 live=7 dead=2
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=1 size=542054 benefit=272345 live=5 dead=3
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=1 size=538390 benefit=114830 live=12 dead=4
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=1 size=273444 benefit=45556 live=6 dead=1
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=1 size=536226 benefit=163194 live=9 dead=4
+    zeros3_backlog_maintknapsack857_test.go:158: fixture857 variant=1 partial=12 dead=0 partial_bytes=8034010 pruned=28
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=334750 stock_cost=187471 stock_gain=69121 optimal_cost=299195 optimal_gain=99773 peak=3 stock_wall=4.687µs dp_wall=4.567µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=669500 stock_cost=542054 stock_gain=272345 optimal_cost=542054 optimal_gain=272345 peak=7 stock_wall=1.462µs dp_wall=5.128µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=1004251 stock_cost=1002969 stock_gain=387022 optimal_cost=1002969 optimal_gain=387022 peak=10 stock_wall=1.352µs dp_wall=9.975µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=1339001 stock_cost=1271987 stock_gain=612725 optimal_cost=1271987 optimal_gain=612725 peak=16 stock_wall=1.202µs dp_wall=11.537µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=1673752 stock_cost=1571182 stock_gain=712498 optimal_cost=1624422 optimal_gain=812097 peak=25 stock_wall=1.582µs dp_wall=23.004µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=2008502 stock_cost=1807932 stock_gain=791460 optimal_cost=1923617 optimal_gain=911870 peak=27 stock_wall=1.332µs dp_wall=28.232µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=2343252 stock_cost=2166884 stock_gain=1083356 optimal_cost=2340419 optimal_gain=1142160 peak=32 stock_wall=1.182µs dp_wall=31.478µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=2678003 stock_cost=2653550 stock_gain=1252250 optimal_cost=2653550 optimal_gain=1252250 peak=39 stock_wall=1.232µs dp_wall=47.602µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=3012753 stock_cost=2890300 stock_gain=1331212 optimal_cost=2994197 optimal_gain=1445157 peak=42 stock_wall=1.212µs dp_wall=39.84µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=3347504 stock_cost=3189495 stock_gain=1430985 optimal_cost=3237464 optimal_gain=1616643 peak=47 stock_wall=1.252µs dp_wall=54.823µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=3682254 stock_cost=3462939 stock_gain=1476541 optimal_cost=3536659 optimal_gain=1716416 peak=51 stock_wall=2.324µs dp_wall=54.833µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=4017005 stock_cost=3999165 stock_gain=1639735 optimal_cost=3964841 optimal_gain=1954257 peak=59 stock_wall=1.863µs dp_wall=60.141µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=4351755 stock_cost=4319832 stock_gain=2156395 optimal_cost=4319832 optimal_gain=2156395 peak=64 stock_wall=1.001µs dp_wall=44.567µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=4686505 stock_cost=4507303 stock_gain=2225516 optimal_cost=4619027 optimal_gain=2256168 peak=66 stock_wall=1.012µs dp_wall=42.514µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=5021256 stock_cost=4806498 stock_gain=2325289 optimal_cost=4855777 optimal_gain=2335130 peak=69 stock_wall=2.193µs dp_wall=55.324µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=5356006 stock_cost=5342443 stock_gain=2504024 optimal_cost=5342443 optimal_gain=2504024 peak=73 stock_wall=1.412µs dp_wall=267.184µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=5690757 stock_cost=5615887 stock_gain=2549580 optimal_cost=5579474 optimal_gain=2567445 peak=75 stock_wall=1.583µs dp_wall=67.462µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=6025507 stock_cost=5878669 stock_gain=2667218 optimal_cost=5878669 optimal_gain=2667218 peak=79 stock_wall=1.382µs dp_wall=52.99µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=6360257 stock_cost=6152113 stock_gain=2712774 optimal_cost=6229588 optimal_gain=2712927 peak=81 stock_wall=1.813µs dp_wall=56.185µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=6695008 stock_cost=6690503 stock_gain=2827604 optimal_cost=6649454 optimal_gain=2834988 peak=86 stock_wall=1.122µs dp_wall=53.932µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=7029758 stock_cost=6948649 stock_gain=2934761 optimal_cost=6948649 optimal_gain=2934761 peak=89 stock_wall=1.292µs dp_wall=57.026µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=7364509 stock_cost=7222093 stock_gain=2980317 optimal_cost=7299568 optimal_gain=2980470 peak=92 stock_wall=1.162µs dp_wall=56.275µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=7699259 stock_cost=7487039 stock_gain=3049591 optimal_cost=7487039 optimal_gain=3049591 peak=94 stock_wall=1.703µs dp_wall=59.941µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=1 budget=8034010 stock_cost=8034010 stock_gain=3138973 optimal_cost=8034010 optimal_gain=3138973 peak=96 stock_wall=1.272µs dp_wall=318.642µs
+=== RUN   TestBacklogMaintKnapsack857/2
+2026/12/24 08:04:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 08:04:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=2 size=561477 benefit=188513 live=8 dead=3
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=2 size=575141 benefit=304006 live=5 dead=7
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=2 size=273527 benefit=46678 live=7 dead=2
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=2 size=537789 benefit=89952 live=7 dead=1
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=2 size=110843 benefit=13114 live=4 dead=1
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=2 size=287547 benefit=80257 live=8 dead=3
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=2 size=536013 benefit=179312 live=10 dead=4
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=2 size=568708 benefit=406260 live=5 dead=8
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=2 size=1070184 benefit=403233 live=12 dead=11
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=2 size=185043 benefit=92091 live=2 dead=1
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=2 size=274517 benefit=48749 live=9 dead=1
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=2 size=1050097 benefit=370297 live=12 dead=9
+    zeros3_backlog_maintknapsack857_test.go:153: pack857 variant=2 size=2126226 benefit=944896 live=17 dead=20
+    zeros3_backlog_maintknapsack857_test.go:158: fixture857 variant=2 partial=13 dead=0 partial_bytes=8157112 pruned=28
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=339879 stock_cost=295886 stock_gain=105205 optimal_cost=295886 optimal_gain=105205 peak=4 stock_wall=4.187µs dp_wall=7.04µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=679759 stock_cost=679551 stock_gain=419374 optimal_cost=679551 optimal_gain=419374 peak=11 stock_wall=2.063µs dp_wall=10.176µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=1019639 stock_cost=864594 stock_gain=511465 optimal_cost=864594 optimal_gain=511465 peak=13 stock_wall=2.444µs dp_wall=9.965µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=1359518 stock_cost=1328892 stock_gain=802357 optimal_cost=1328892 optimal_gain=802357 peak=21 stock_wall=1.913µs dp_wall=12.719µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=1699398 stock_cost=1616439 stock_gain=882614 optimal_cost=1679862 optimal_gain=889578 peak=26 stock_wall=2.704µs dp_wall=20.21µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=2039278 stock_cost=2001212 stock_gain=1003984 optimal_cost=2001212 optimal_gain=1003984 peak=33 stock_wall=2.063µs dp_wall=315.056µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=2379157 stock_cost=2378989 stock_gain=1172654 optimal_cost=2378989 optimal_gain=1172654 peak=41 stock_wall=2.283µs dp_wall=56.675µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=2719037 stock_cost=2686623 stock_gain=1285847 optimal_cost=2694934 optimal_gain=1351156 peak=49 stock_wall=2.644µs dp_wall=538.222µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=3058917 stock_cost=2960553 stock_gain=1394103 optimal_cost=2990820 optimal_gain=1456361 peak=56 stock_wall=2.784µs dp_wall=36.234µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=3398796 stock_cost=3358943 stock_gain=1487474 optimal_cost=3380918 optimal_gain=1668276 peak=64 stock_wall=2.063µs dp_wall=285.331µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=3738676 stock_cost=3729635 stock_gain=1796002 optimal_cost=3729635 optimal_gain=1796002 peak=69 stock_wall=2.164µs dp_wall=272.992µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=4078556 stock_cost=4016595 stock_gain=1935766 optimal_cost=4016595 optimal_gain=1935766 peak=75 stock_wall=2.725µs dp_wall=174.904µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=4418435 stock_cost=4414985 stock_gain=2029137 optimal_cost=4340259 optimal_gain=2058395 peak=83 stock_wall=1.923µs dp_wall=180.062µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=4758315 stock_cost=4636145 stock_gain=2163600 optimal_cost=4636145 optimal_gain=2163600 peak=87 stock_wall=2.293µs dp_wall=502.819µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=5098195 stock_cost=5086779 stock_gain=2338999 optimal_cost=5086779 optimal_gain=2338999 peak=94 stock_wall=2.404µs dp_wall=407.295µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=5438074 stock_cost=5374326 stock_gain=2419256 optimal_cost=5390356 optimal_gain=2428692 peak=101 stock_wall=2.323µs dp_wall=314.705µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=5777954 stock_cost=5686242 stock_gain=2533897 optimal_cost=5686242 optimal_gain=2533897 peak=105 stock_wall=2.394µs dp_wall=60.982µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=6117834 stock_cost=6111412 stock_gain=2700095 optimal_cost=6111412 optimal_gain=2700095 peak=113 stock_wall=1.953µs dp_wall=260.193µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=6457713 stock_cost=6424423 stock_gain=2789553 optimal_cost=6424423 optimal_gain=2789553 peak=120 stock_wall=2.043µs dp_wall=274.715µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=6797593 stock_cost=6783732 stock_gain=2901722 optimal_cost=6783732 optimal_gain=2901722 peak=126 stock_wall=3.054µs dp_wall=64.287µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=7137473 stock_cost=7071279 stock_gain=2981979 optimal_cost=7071279 optimal_gain=2981979 peak=130 stock_wall=2.253µs dp_wall=169.957µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=7477352 stock_cost=7345796 stock_gain=3030728 optimal_cost=7345796 optimal_gain=3030728 peak=135 stock_wall=2.293µs dp_wall=169.997µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=7817232 stock_cost=7619323 stock_gain=3077406 optimal_cost=7772742 optimal_gain=3107566 peak=141 stock_wall=2.725µs dp_wall=163.817µs
+    zeros3_backlog_maintknapsack857_test.go:208: selection857 variant=2 budget=8157112 stock_cost=8157112 stock_gain=3167358 optimal_cost=8157112 optimal_gain=3167358 peak=145 stock_wall=2.294µs dp_wall=172.441µs
+--- PASS: TestBacklogMaintKnapsack857 (5.45s)
+    --- PASS: TestBacklogMaintKnapsack857/0 (1.29s)
+    --- PASS: TestBacklogMaintKnapsack857/1 (2.44s)
+    --- PASS: TestBacklogMaintKnapsack857/2 (1.69s)
+PASS

@@ -1,0 +1,30 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -145232,7 +145232,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5e32bf5d688c0210ab41e2327bc8eaf8cada8bf8586c5b13850644e2c662ea3c"
++const rgProducerSource = "5b776a445d45376a40d130ca13c0d6d1919321df67ac080c2b4cd7e4d24d7833"
+ 
+ // END rgProducerSource
+ 
+@@ -186480,6 +186480,9 @@
+ 	volLogStep  = 1 << 20
+ )
+ 
++// Immutable zero-fill shared by log growth writes. File.WriteAt does not modify its input.
++var volLogZeroStep [volLogStep]byte
++
+ func (s *Store) volLogPath(vol string, base uint64) string {
+ 	return filepath.Join(s.volDir(vol), fmt.Sprintf("%016x", base)+volLogExt)
+ }
+@@ -186550,7 +186553,7 @@
+ 		return err
+ 	}
+ 	if end := off + int64(len(rec)); end > l.room {
+-		if _, err := l.f.WriteAt(make([]byte, volLogStep), end); err != nil {
++		if _, err := l.f.WriteAt(volLogZeroStep[:], end); err != nil {
+ 			return err
+ 		}
+ 		l.room = end + volLogStep
