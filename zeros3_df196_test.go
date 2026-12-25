@@ -866,3 +866,114 @@ func TestDF196Seams(t *testing.T) {
 		t.Fatal(b)
 	}
 }
+
+// Listing as clients do that know neither ListObjectsV2 nor its tokens, and from a key of their choice: every combination against a
+// scan of the names, on a bucket and on a file tree.
+func TestDF196ListObjects(t *testing.T) {
+	s := df188Open(t, t.TempDir())
+	l := newDF196Lab(t, s)
+	mustOK(t, s.CreateBucket("b"))
+	keys := []string{"a", "a/", "a/1", "a/2/x", "a/2/y", "a0", "b/c", "b/d", "c", "ü/1", "ü/2"}
+	w := df150New(t, s)
+	for _, k := range keys {
+		l.put("/b/"+(&url.URL{Path: k}).EscapedPath(), k)
+	}
+	files := []string{"a0", "b/c", "b/d", "b/e/f", "c", "ü/1", "ü/2"}
+	for _, k := range files {
+		mustOK(t, w.MkdirAll(filepath.Dir(k), 0o755))
+		df150Put(t, w, k, []byte(k))
+	}
+	tree := df150Commit(t, w)
+	type result struct {
+		XMLName               xml.Name `xml:"ListBucketResult"`
+		Marker, StartAfter    *string
+		NextMarker            string
+		NextContinuationToken string
+		KeyCount              *int
+		IsTruncated           bool
+		Contents              []struct{ Key string }
+		CommonPrefixes        []struct{ Prefix string }
+	}
+	walk := func(bucket string, v1 bool, prefix, delimiter, after string, most int) (out []string) {
+		t.Helper()
+		q := url.Values{"prefix": {prefix}, "delimiter": {delimiter}, "max-keys": {fmt.Sprint(most)}}
+		name := "marker"
+		if !v1 {
+			name = "start-after"
+			q.Set("list-type", "2")
+		}
+		if after != "" {
+			q.Set(name, after)
+		}
+		for range 40 {
+			var x result
+			_, b := l.want(200, "GET", "/"+bucket+"?"+strings.ReplaceAll(q.Encode(), "+", "%20"), "")
+			mustOK(t, xml.Unmarshal([]byte(b), &x))
+			if v1 != (x.Marker != nil) || v1 != (x.KeyCount == nil) || !v1 && (after != "") != (x.StartAfter != nil) || v1 && x.NextContinuationToken != "" {
+				t.Fatal(b)
+			}
+			var page []string
+			for _, c := range x.Contents {
+				page = append(page, c.Key)
+			}
+			for _, c := range x.CommonPrefixes {
+				page = append(page, c.Prefix)
+			}
+			slices.Sort(page)
+			if out = append(out, page...); !x.IsTruncated {
+				return out
+			}
+			if v1 {
+				q.Set("marker", x.NextMarker)
+			} else {
+				q.Set("continuation-token", x.NextContinuationToken)
+			}
+		}
+		t.Fatal("the listing does not end")
+		return nil
+	}
+	for _, x := range []struct {
+		bucket string
+		names  []string
+	}{{"b", keys}, {"tree-" + tree.Tree, files}} {
+		for _, prefix := range []string{"", "a", "a/", "b/", "ü"} {
+			for _, delimiter := range []string{"", "/"} {
+				for _, after := range []string{"", "a", "a/", "a/1", "a/2/x", "b/c", "b/", "bb", "ü/1", "zz"} {
+					var want []string
+					for _, k := range x.names {
+						if !strings.HasPrefix(k, prefix) || k <= after {
+							continue
+						}
+						if g, ok := listGroup(k, prefix, delimiter); ok {
+							if k = g; g == after || slices.Contains(want, g) {
+								continue
+							}
+						}
+						want = append(want, k)
+					}
+					slices.Sort(want)
+					for _, v1 := range []bool{true, false} {
+						for _, most := range []int{1, 2, 1000} {
+							if got := walk(x.bucket, v1, prefix, delimiter, after, most); !slices.Equal(got, want) {
+								t.Fatalf("%s v1=%v prefix %q delimiter %q after %q by %d: %q, want %q", x.bucket, v1, prefix, delimiter, after, most, got, want)
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	// Names as they were given, in answers that SDKs hand on as they come.
+	req := mustSignedRequest(t, l.signer, "PUT", l.ts.URL+"/b/meta", nil)
+	req.Header.Set("x-amz-meta-run-id", "7")
+	rec := httptest.NewRecorder()
+	req.RequestURI = req.URL.RequestURI()
+	l.h.ServeHTTP(rec, req)
+	get := mustSignedRequest(t, l.signer, "GET", l.ts.URL+"/b/meta", nil)
+	get.RequestURI = get.URL.RequestURI()
+	rec = httptest.NewRecorder()
+	l.h.ServeHTTP(rec, get)
+	if v := rec.Header()["x-amz-meta-run-id"]; len(v) != 1 || v[0] != "7" {
+		t.Fatal(rec.Header())
+	}
+}

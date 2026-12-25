@@ -324,7 +324,7 @@ func TestDF68ListObjectsV2MatchesIncumbent(t *testing.T) {
 		"list-type=2&delimiter=/", "list-type=2&delimiter=/&encoding-type=url", "list-type=2&prefix=a/&delimiter=/",
 		"list-type=2&prefix=" + url.QueryEscape("x<&>/") + "&delimiter=" + url.QueryEscape("&"),
 		"list-type=2&delimiter=" + url.QueryEscape("日"), "list-type=2&prefix=nomatch", "list-type=2&max-keys=-1",
-		"list-type=2&encoding-type=gzip", "list-type=1", "", "list-type=2&continuation-token=%%%",
+		"list-type=2&encoding-type=gzip", "list-type=1", "list-type=", "list-type=2&continuation-token=%%%",
 		"list-type=2&continuation-token=bm90LWEtdG9rZW4", "list-type=2&max-keys=7&continuation-token=" + encodeContinuationToken(keys[0])}
 	for _, q := range queries {
 		df68Compare(t, srv, "bkt", q)

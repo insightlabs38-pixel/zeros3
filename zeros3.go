@@ -42579,6 +42579,12 @@ type listObjectsV2Page struct {
 // ordered by plain Go string comparison, which is exactly UTF-8 byte
 // lexical order since Go strings are byte sequences.
 func (s *Store) ListObjectsV2(bucket, prefix, delimiter, startAfterKey string, maxKeys int) (listObjectsV2Page, error) {
+	return s.listObjects(bucket, prefix, delimiter, startAfterKey, maxKeys, false)
+}
+
+// listObjects is ListObjectsV2. byKey: startAfterKey is a key that a client chose, not a cursor: the group it lies in is passed over
+// only if it names the group itself, since keys of it may follow.
+func (s *Store) listObjects(bucket, prefix, delimiter, startAfterKey string, maxKeys int, byKey bool) (listObjectsV2Page, error) {
 	var page listObjectsV2Page
 	lo := nsKey(bucket, prefix)
 	from := lo
@@ -42587,7 +42593,7 @@ func (s *Store) ListObjectsV2(bucket, prefix, delimiter, startAfterKey string, m
 		// A cursor inside a delimiter group resumes after the whole group: a
 		// page that emitted a common prefix ends its cursor on it (older
 		// cursors name the group's last key, which this equally passes).
-		if group, ok := listGroup(startAfterKey, prefix, delimiter); ok {
+		if group, ok := listGroup(startAfterKey, prefix, delimiter); ok && (!byKey || group == startAfterKey) {
 			end := nsPrefixEnd(group)
 			if end == "" {
 				return page, nil
@@ -44580,8 +44586,11 @@ func (r deleteResultXML) appendXML(b []byte) []byte {
 		if d.VersionID != "" {
 			b = xmlAppendElem(b, "VersionId", d.VersionID)
 		}
+		if d.IsMarker {
+			b = xmlAppendBool(b, "DeleteMarker", true)
+		}
 		if d.Marker != "" {
-			b = xmlAppendElem(xmlAppendBool(b, "DeleteMarker", true), "DeleteMarkerVersionId", d.Marker)
+			b = xmlAppendElem(b, "DeleteMarkerVersionId", d.Marker)
 		}
 		b = append(b, "</Deleted>"...)
 	}
@@ -48113,7 +48122,8 @@ func writeObjectHeaders(w http.ResponseWriter, entry *objectEntry, man manifestV
 	}
 	h["Etag"], h["Content-Length"], h["Last-Modified"], h["Accept-Ranges"] = v[1:2:2], v[2:3:3], v[3:4:4], v[4:5:5]
 	for _, kv := range man.Metadata {
-		h.Set("x-amz-meta-"+kv.Key, kv.Value)
+		// Not Header.Set, whose X-Amz-Meta-Name boto3 and others hand on as "Name": S3 sends the names in lower case.
+		h["x-amz-meta-"+strings.ToLower(kv.Key)] = []string{kv.Value}
 	}
 }
 
@@ -49131,8 +49141,9 @@ func xmlCharOK(r rune) bool {
 
 type deletedXML struct {
 	Key       string `xml:"Key"`
-	VersionID string `xml:"VersionId"`             // the one that was named
-	Marker    string `xml:"DeleteMarkerVersionId"` // the marker that was made, or deleted
+	VersionID string `xml:"VersionId,omitempty"`             // the one that was named
+	IsMarker  bool   `xml:"DeleteMarker,omitempty"`          // a marker was made, or deleted:
+	Marker    string `xml:"DeleteMarkerVersionId,omitempty"` // this one
 }
 
 type deleteErrorXML struct {
@@ -49233,9 +49244,9 @@ func (srv *Server) handleDeleteObjects(w http.ResponseWriter, bucket string, bod
 		if !req.Quiet {
 			d := deletedXML{Key: key, VersionID: m.version}
 			if m.gone {
-				d.Marker = m.version
+				d.IsMarker, d.Marker = true, m.version
 			} else if m.marker != nil {
-				d.Marker = m.marker.manifestUUID
+				d.IsMarker, d.Marker = true, m.marker.manifestUUID
 			}
 			out.Deleted = append(out.Deleted, d)
 		}
@@ -49365,24 +49376,13 @@ func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket, rawQuery s
 		writeS3Error(w, "InvalidArgument", err.Error(), "/"+bucket)
 		return
 	}
-	// ZeroS3 implements only the V2 listing API; the legacy V1 GET-bucket
-	// listing shape (no list-type param) is rejected explicitly rather
-	// than silently misinterpreted as V2.
-	if listType != "2" {
-		writeS3Error(w, "InvalidArgument", "only list-type=2 (ListObjectsV2) is supported", "/"+bucket)
+	first, continuationToken, startAfterKey, err := parseListFirst(rawQuery, listType, continuationToken)
+	if err != nil {
+		writeS3Error(w, "InvalidArgument", err.Error(), "/"+bucket)
 		return
 	}
 
-	var startAfterKey string
-	if continuationToken != "" {
-		startAfterKey, err = decodeContinuationToken(continuationToken)
-		if err != nil {
-			writeS3Error(w, "InvalidArgument", "invalid continuation token", "/"+bucket)
-			return
-		}
-	}
-
-	page, err := srv.store.ListObjectsV2(bucket, prefix, delimiter, startAfterKey, maxKeys)
+	page, err := srv.store.listObjects(bucket, prefix, delimiter, startAfterKey, maxKeys, continuationToken == "")
 	if err != nil {
 		writeBucketOrInternalError(w, err, "/"+bucket)
 		return
@@ -49394,7 +49394,7 @@ func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket, rawQuery s
 		h.close()
 		h.buf, h.out = nil, nil
 	}()
-	writeListPage(w, bucket, prefix, delimiter, continuationToken, encodingType, maxKeys, &page, func(i int) (time.Time, error) {
+	writeListPage(w, bucket, prefix, delimiter, continuationToken, encodingType, maxKeys, &page, first, func(i int) (time.Time, error) {
 		at, err := srv.store.manifestCreatedAt(page.contents[i].entry, h)
 		if cap(h.buf)+cap(h.out) > 256<<10 {
 			h.buf, h.out = nil, nil
@@ -49403,8 +49403,36 @@ func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket, rawQuery s
 	})
 }
 
-// writeListPage answers ListObjectsV2 with a page; created gives the time of its i-th object.
-func writeListPage(w http.ResponseWriter, bucket, prefix, delimiter, continuationToken, encodingType string, maxKeys int, page *listObjectsV2Page, created func(i int) (time.Time, error)) {
+// listFirst is where a listing began at the client's word, and which of the two operations it is.
+type listFirst struct {
+	v1    bool
+	after string // marker, or start-after
+}
+
+// parseListFirst tells the two operations apart and gives the key behind which the page begins. Without a list-type it is ListObjects,
+// which differs only in how a client goes on: from a key (rclone asks that way unless it knows the provider, DF196).
+func parseListFirst(rawQuery, listType, token string) (first listFirst, _, after string, err error) {
+	q, _ := url.ParseQuery(rawQuery)
+	first.v1 = !q.Has("list-type")
+	switch {
+	case first.v1:
+		first.after = q.Get("marker")
+		return first, "", first.after, nil
+	case listType != "2":
+		return first, "", "", errors.New("only list-type=2 (ListObjectsV2) is supported")
+	}
+	first.after = q.Get("start-after")
+	if token == "" {
+		return first, "", first.after, nil
+	}
+	if after, err = decodeContinuationToken(token); err != nil {
+		err = errors.New("invalid continuation token")
+	}
+	return first, token, after, err
+}
+
+// writeListPage answers ListObjects or ListObjectsV2 with a page; created gives the time of its i-th object.
+func writeListPage(w http.ResponseWriter, bucket, prefix, delimiter, continuationToken, encodingType string, maxKeys int, page *listObjectsV2Page, first listFirst, created func(i int) (time.Time, error)) {
 	// The body is the ListBucketResult schema above, appended directly; a
 	// manifest error discards it before any status is written.
 	urlKeys := encodingType == "url"
@@ -49427,12 +49455,21 @@ func writeListPage(w http.ResponseWriter, bucket, prefix, delimiter, continuatio
 	if encodingType != "" {
 		b = xmlAppendElem(b, "EncodingType", encodingType)
 	}
-	b = xmlAppendInt(b, "KeyCount", int64(len(page.contents)+len(page.commonPrefixes)))
+	if first.v1 {
+		b = xmlAppendListKey(b, "Marker", first.after, urlKeys)
+	} else {
+		b = xmlAppendInt(b, "KeyCount", int64(len(page.contents)+len(page.commonPrefixes)))
+	}
 	b = xmlAppendBool(b, "IsTruncated", page.truncated)
 	if continuationToken != "" {
 		b = xmlAppendElem(b, "ContinuationToken", continuationToken)
 	}
-	if page.truncated {
+	if !first.v1 && first.after != "" {
+		b = xmlAppendListKey(b, "StartAfter", first.after, urlKeys)
+	}
+	if page.truncated && first.v1 {
+		b = xmlAppendListKey(b, "NextMarker", page.lastConsumedKey, urlKeys)
+	} else if page.truncated {
 		b = xmlAppendElem(b, "NextContinuationToken", encodeContinuationToken(page.lastConsumedKey))
 	}
 	for i, obj := range page.contents {
@@ -222724,30 +222761,26 @@ func (srv *Server) getTreeFile(w http.ResponseWriter, r *http.Request, rd *FileT
 func (srv *Server) listTree(w http.ResponseWriter, rd *FileTreeReader, bucket, rawQuery string) {
 	listType, prefix, delimiter, token, encoding, most, err := parseListObjectsV2Query(rawQuery)
 	after := ""
-	if err == nil && listType != "2" {
-		err = errors.New("only list-type=2 (ListObjectsV2) is supported")
-	}
-	if err == nil && token != "" {
-		if after, err = decodeContinuationToken(token); err != nil {
-			err = errors.New("invalid continuation token")
-		}
+	var first listFirst
+	if err == nil {
+		first, token, after, err = parseListFirst(rawQuery, listType, token)
 	}
 	if err != nil {
 		writeS3Error(w, "InvalidArgument", err.Error(), "/"+bucket)
 		return
 	}
-	page, times, err := rd.listKeys(prefix, delimiter, after, most)
+	page, times, err := rd.listKeys(prefix, delimiter, after, most, token == "")
 	if err != nil {
 		writeInternalError(w, err, "/"+bucket)
 		return
 	}
-	writeListPage(w, bucket, prefix, delimiter, token, encoding, most, &page, func(i int) (time.Time, error) { return times[i], nil })
+	writeListPage(w, bucket, prefix, delimiter, token, encoding, most, &page, first, func(i int) (time.Time, error) { return times[i], nil })
 }
 
 var errListed = errors.New("page is full")
 
 // listKeys is ListObjectsV2 over the paths of regular files: in the order of keys, which is not that of directories.
-func (r *FileTreeReader) listKeys(prefix, delimiter, after string, most int) (page listObjectsV2Page, times []time.Time, err error) {
+func (r *FileTreeReader) listKeys(prefix, delimiter, after string, most int, byKey bool) (page listObjectsV2Page, times []time.Time, err error) {
 	defer r.st.s.beginRead()()
 	if most <= 0 {
 		return page, nil, nil
@@ -222758,7 +222791,7 @@ func (r *FileTreeReader) listKeys(prefix, delimiter, after string, most int) (pa
 			under < after && !strings.HasPrefix(after, under) || // before
 			group != "" && strings.HasPrefix(under, group)
 	}
-	if g, ok := listGroup(after, prefix, delimiter); ok {
+	if g, ok := listGroup(after, prefix, delimiter); ok && (!byKey || g == after) { // as in Store.listObjects
 		group = g
 	}
 	room := func() bool {
