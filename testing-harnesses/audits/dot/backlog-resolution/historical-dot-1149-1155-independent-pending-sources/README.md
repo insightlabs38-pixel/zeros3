@@ -1,0 +1,5 @@
+# Independent pending source checkpoints, Dec 25 UTC
+Exact owner DF179 source blob 63c6aa212c9b0c1e1787db09a326f83eff832246, owner source commit 5f21f0edb063fc5b709ddac337f527a8a7f55560. Every native-preidentity patch is against that exact owner separately. No combined source or cumulative patch. 1149 post-producer patch is also included; its focused race is underway. 1150 shared JSON ancestors, 1151 test-only stdlib selective JSON reference, 1152 Golomb encoder, 1153 scalar cover, 1154 Golomb member reader, 1155 multi-series merge are pending independent normal evidence. These are not accepted patches; source/test scaffolds are preserved so an interrupted environment can reconstruct exact work. Do not publish to other branches or mark accepted before qualification. Existing verified publication approval remains pending.
+
+
+Exact original historical artifact sha256: b9c40ba6d03e41bb3bfe795b8d4bb422991f9dafab4e97790448702cd3ecd972. Independent study or checkpoint; not a cumulative patch.

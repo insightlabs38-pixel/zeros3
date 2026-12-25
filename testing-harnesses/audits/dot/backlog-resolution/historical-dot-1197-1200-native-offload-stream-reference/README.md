@@ -1,0 +1,8 @@
+# Recovered independent fresh native offload streaming experiments (1197, 1200)
+
+Test-only exact DF179 native path in a single comparison binary. Fresh single pack uses the existing full local pack proof before direct bounded immutable descriptor stream, therefore an extra source pass; fresh bundle has already passed this complete proof to name its remote object, thus no extra pass from replacing materialized upload with direct stream. Preserve native authenticated signing, retries, traffic slots, timeouts, independent whole remote readback and publication. All sources and TLS recipients are owned local fixtures. Test requires actual single/multi-member native pack geometry, exact source bytes, and independent native sender and receiver deep verification. Reconstructed source uses authentic DF179 code and older pinned local real ELF rather than unavailable previous source corpus. No production or default changes until separate evidence.
+
+Initial healthy single-object fixture ran one actual fresh native pack, exact upload/whole readback, but did not satisfy the desired multiple-pack geometry. Current ordinary repack skips fully live packs without a specific selection policy. The retry uses native explicit existing consolidate-below 16 MiB/minimum 1 on this local fixture to select fully live source packs, holding the chosen target size; all native proof and production logic remain unchanged. Initial receipt retained.
+
+
+Exact original historical artifact sha256: 12604dd5f9e564bf309ffbd4ebf47ab51e4d8f9c3c522708dc96c47c2a408666. Independent study or checkpoint; not a cumulative patch.

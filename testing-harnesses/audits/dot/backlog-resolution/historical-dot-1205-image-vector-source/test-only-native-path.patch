@@ -1,0 +1,19 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -212457,7 +212457,15 @@
+ 			_, err := w.WriteAt(reqs[i][0].b, reqs[i][0].off)
+ 			return err
+ 		}
+-		b := binary.BigEndian.AppendUint32(nil, uint32(len(reqs[i])))
++		var backing []byte
++		if imageVector1205 {
++			n := 4 + 12*len(reqs[i])
++			for _, x := range reqs[i] {
++				n += len(x.b)
++			}
++			backing = make([]byte, 0, n)
++		}
++		b := binary.BigEndian.AppendUint32(backing, uint32(len(reqs[i])))
+ 		for _, x := range reqs[i] {
+ 			b = binary.BigEndian.AppendUint64(b, uint64(x.off))
+ 			b = binary.BigEndian.AppendUint32(b, uint32(len(x.b)))

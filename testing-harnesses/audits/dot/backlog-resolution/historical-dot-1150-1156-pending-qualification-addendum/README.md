@@ -1,0 +1,4 @@
+Independent pending qualification addendum, exact untouched DF179 owner blob 63c6aa212c9b0c1e1787db09a326f83eff832246. Individual native patches never combined; test-only remote seed and Go jsontext selective references not production. Normal results preserved separately; qualifying candidates are not accepted until producer, repeat native and focused race exact receipts. No cumulative patch. 1150 final replay candidate 754100dac243821e7731830bb25f7aa9856ad1c2; other identity refresh pending. This preserves newer qualifier scripts with correctness-only race flags (ordinary full benchmark still run) and broad remote source reference.
+
+
+Exact original historical artifact sha256: cbd3c3c943837fbea96b85196aae4b84070ce74f8cd82ecf51a06f96a004d4bb. Independent study or checkpoint; not a cumulative patch.

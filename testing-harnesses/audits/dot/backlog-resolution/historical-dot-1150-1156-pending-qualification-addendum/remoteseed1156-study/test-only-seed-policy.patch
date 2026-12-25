@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -71062,6 +71062,8 @@
+ // exactly like fetched ones (record header and digest; a failure invalidates
+ // and refetches), so a seeded page is trusted no more than a fetched one. The
+ // disk cache is written as by fill, within its bound and the space floor.
++var remoteSeedMode1156 atomic.Int32 // test-only healthy-reference choice
++
+ func (r *remoteStore) seed(key string, size, off int64, data []byte) {
+ 	if remoteCacheBytes <= 0 || len(data) == 0 {
+ 		return
+@@ -71082,6 +71084,12 @@
+ 	pages, owned := r.acquire(key, first, last)
+ 	id, disk := r.diskID(key)
+ 	cost := r.pageCost(len(owned))
++	switch remoteSeedMode1156.Load() {
++	case 1:
++		cost = min(cost, 1)
++	case 2:
++		disk = false
++	}
+ 	var done []*remotePage
+ 	for _, idx := range owned {
+ 		p := pages[idx-first]

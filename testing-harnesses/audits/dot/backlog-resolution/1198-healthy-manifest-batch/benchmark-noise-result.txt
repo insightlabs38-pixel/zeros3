@@ -1,0 +1,36 @@
+1182 same-binary exact owner comparison control (stock/stock source) cells 10 pairs 120
+ cell newtonsoft.json-13.0.2.dll memory n 12 median 0.979 wins 7
+ cell newtonsoft.json-13.0.2.dll source n 12 median 1.089 wins 5
+ cell newtonsoft.json-13.0.3.dll memory n 12 median 0.995 wins 6
+ cell newtonsoft.json-13.0.3.dll source n 12 median 1.025 wins 3
+ cell newtonsoft.json-13.0.4.dll memory n 12 median 0.987 wins 6
+ cell newtonsoft.json-13.0.4.dll source n 12 median 0.953 wins 7
+ cell system.text.json-8.0.5.dll memory n 12 median 1.011 wins 4
+ cell system.text.json-8.0.5.dll source n 12 median 1.035 wins 3
+ cell system.text.json-8.0.6.dll memory n 12 median 0.93 wins 7
+ cell system.text.json-8.0.6.dll source n 12 median 1.04 wins 4
+ group-median 1.003 bootstrap-sensitivity 0.955 1.054
+1182 actual candidate direct phase cells 10 pairs 120
+ cell newtonsoft.json-13.0.2.dll memory n 12 median 0.773 wins 11
+ cell newtonsoft.json-13.0.2.dll source n 12 median 0.813 wins 7
+ cell newtonsoft.json-13.0.3.dll memory n 12 median 0.834 wins 11
+ cell newtonsoft.json-13.0.3.dll source n 12 median 0.786 wins 12
+ cell newtonsoft.json-13.0.4.dll memory n 12 median 0.848 wins 9
+ cell newtonsoft.json-13.0.4.dll source n 12 median 0.773 wins 10
+ cell system.text.json-8.0.5.dll memory n 12 median 0.822 wins 8
+ cell system.text.json-8.0.5.dll source n 12 median 0.705 wins 11
+ cell system.text.json-8.0.6.dll memory n 12 median 0.826 wins 9
+ cell system.text.json-8.0.6.dll source n 12 median 0.784 wins 7
+ group-median 0.799 bootstrap-sensitivity 0.738 0.859
+1196 actual signed local no injected delay cells 4 pairs 12
+ cell 2048 n 3 median 1.073 wins 1
+ cell 256 n 3 median 0.897 wins 2
+ cell 4096 n 3 median 0.947 wins 2
+ cell 512 n 3 median 1.058 wins 0
+ group-median 1.001 bootstrap-sensitivity 0.813 1.167
+1196 actual signed local 16ms injected delay cells 4 pairs 12
+ cell 2048 n 3 median 0.89 wins 3
+ cell 256 n 3 median 0.875 wins 2
+ cell 4096 n 3 median 0.892 wins 3
+ cell 512 n 3 median 0.872 wins 3
+ group-median 0.882 bootstrap-sensitivity 0.866 0.964

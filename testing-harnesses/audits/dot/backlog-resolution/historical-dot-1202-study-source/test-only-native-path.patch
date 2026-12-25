@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -90619,6 +90619,31 @@
+ // peer that keeps the manifest as a file rather than a digest-named record can serve it, and the response is
+ // bounded by the manifest format's own limit instead of the chunk size. The digest is re-verified as for
+ // chunks: the peer is a source of candidate bytes only.
++// Test-only receive allocation experiment. The native size/status/proof checks below the call remain authoritative.
++func readHealthyManifest1202(resp *http.Response) ([]byte, error) {
++	const first = 64 << 10
++	n := resp.ContentLength
++	if !manifestReceive1202 || resp.StatusCode != http.StatusOK || n < 2*first || n > 4<<20 {
++		return io.ReadAll(io.LimitReader(resp.Body, maxManifestBin+1))
++	}
++	prefix := make([]byte, first)
++	if _, err := io.ReadFull(resp.Body, prefix); err != nil {
++		return nil, err
++	}
++	b := make([]byte, int(n))
++	copy(b, prefix)
++	if _, err := io.ReadFull(resp.Body, b[first:]); err != nil {
++		return nil, err
++	}
++	// The remaining read must finish cleanly. For real HTTP Content-Length,
++	// the transport provides the exact framing; retain a bounded fallback.
++	tail, err := io.ReadAll(io.LimitReader(resp.Body, int64(maxManifestBin)+1-n))
++	if err != nil {
++		return nil, err
++	}
++	return append(b, tail...), nil
++}
++
+ func fetchRepairManifest(ctx context.Context, cfg syncClientConfig, uuid string, sha [32]byte) ([]byte, error) {
+ 	hexDigest := hex.EncodeToString(sha[:])
+ 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(cfg.Endpoint, "/")+zeros3SyncChunksPrefix+hexDigest+"?manifest="+url.QueryEscape(uuid), nil)
+@@ -90634,7 +90659,7 @@
+ 		return nil, fmt.Errorf("repair: peer manifest fetch failed: %w", err)
+ 	}
+ 	defer resp.Body.Close()
+-	body, err := io.ReadAll(io.LimitReader(resp.Body, maxManifestBin+1))
++	body, err := readHealthyManifest1202(resp)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("repair: reading peer manifest response: %w", err)
+ 	}

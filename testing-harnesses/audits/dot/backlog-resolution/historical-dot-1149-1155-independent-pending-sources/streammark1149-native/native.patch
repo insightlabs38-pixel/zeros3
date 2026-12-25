@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -151227,7 +151227,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "aa621b4678c63e78e14aa83cd225965b05de67497a6226cbc9092609bc35f566"
++const rgProducerSource = "656c3450cb419b9756b61cf9a3a4465ce19a25e5765d45933c2fc76ab890dc20"
+ 
+ // END rgProducerSource
+ 
+@@ -214389,6 +214389,7 @@
+ 	records   int64
+ 	spans     []streamSpan // of the frames' blocks, for the catalog
+ 	undated   bool
++	markOwned bool // the current nonempty series came from an immutable owned clone
+ }
+ 
+ // streamChain is the chain's start for a segment: a frame belongs to one rule, stream and offset.
+@@ -214420,7 +214421,12 @@
+ 		m, ok := x.p.line(bytes.TrimSuffix(line, []byte("\n")))
+ 		switch {
+ 		case ok:
+-			m.series = bytes.Clone(m.series)
++			if x.markOwned && len(m.series) != 0 && bytes.Equal(x.mark.series, m.series) {
++				m.series = x.mark.series
++			} else {
++				m.series = bytes.Clone(m.series)
++			}
++			x.markOwned = true
+ 			x.mark = m
+ 			x.cur.records++
+ 			x.note(m)

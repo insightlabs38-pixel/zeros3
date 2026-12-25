@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -31759,9 +31759,16 @@
+ 		v.err = v.base.err
+ 		return
+ 	}
+-	v.base.t.resetIter(v.base, k)
++	// next has already validated its active row and advanced each source.
++	// Preserve a source that is already at the first row at or beyond this
++	// forward destination; only reposition a source still below it.
++	if !v.base.ok || nsCmpBS(v.base.key, k) < 0 {
++		v.base.t.resetIter(v.base, k)
++	}
+ 	for _, l := range v.layers {
+-		l.seek(k)
++		if !l.valid() || l.cur().k < k {
++			l.seek(k)
++		}
+ 	}
+ }
+ 

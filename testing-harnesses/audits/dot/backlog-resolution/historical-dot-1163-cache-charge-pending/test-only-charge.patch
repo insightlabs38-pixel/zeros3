@@ -1,0 +1,82 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -72219,6 +72219,7 @@
+ // over, unless a page is being written. c.mu is held.
+ func (c *remoteDiskCache) evict(i uint32) bool {
+ 	if c.noPunch {
++		charge1163Event(6)
+ 		for j := range c.ext {
+ 			if c.ext[j].busy > 0 {
+ 				return false
+@@ -72265,6 +72266,7 @@
+ func (c *remoteDiskCache) get(id remoteObjID, idx int64, n int, cost float32) ([]byte, bool) {
+ 	k, page, bit := remoteDiskAt(id, idx)
+ 	c.mu.Lock()
++	charge1163Observe(k, bit, c.size(), 0)
+ 	quiet := c.quiet[id] > 0
+ 	if !quiet {
+ 		c.clock++
+@@ -72340,7 +72342,35 @@
+ // reserve makes room for one page of extent k and returns its slot, marked
+ // busy, and the page file. The page is counted before it is written, so
+ // concurrent fills cannot pass the bound together (DF80). c.mu is held.
++// Test-only healthy cache charging telemetry. No native policy changes.
++var charge1163 struct {
++	mu     sync.Mutex
++	active bool
++	seen   map[remoteDiskKey]uint8
++	counts [7]int64
++	max    int64
++}
++
++func charge1163Observe(k remoteDiskKey, bit uint8, size int64, kind int) {
++	charge1163.mu.Lock()
++	defer charge1163.mu.Unlock()
++	if !charge1163.active {
++		return
++	}
++	charge1163.seen[k] |= bit
++	charge1163.counts[kind]++
++	charge1163.max = max(charge1163.max, size)
++}
++func charge1163Event(kind int) {
++	charge1163.mu.Lock()
++	defer charge1163.mu.Unlock()
++	if charge1163.active {
++		charge1163.counts[kind]++
++	}
++}
++
+ func (c *remoteDiskCache) reserve(k remoteDiskKey, bit uint8, cost float32) (uint32, *os.File, bool) {
++	charge1163Observe(k, bit, c.size(), 1)
+ 	if c.data == nil || c.shared {
+ 		return 0, nil, false
+ 	}
+@@ -72356,16 +72386,19 @@
+ 	// the last eviction freed and the others then push extents out.
+ 	if !ok && c.size()+c.extentBytes()+4096 > c.limit {
+ 		if _, low, found := c.victim(k); found && cost/c.horizon() < 2*low {
++			charge1163Event(2)
+ 			return 0, nil, false
+ 		}
+ 	}
+ 	for c.size()+remotePageBytes+4096 > c.limit || !ok && len(c.free) == 0 && len(c.ext) >= remoteDiskSlotMax {
++		charge1163Event(3)
+ 		if !c.evictOne(k) {
+ 			return 0, nil, false
+ 		}
+ 		i, ok = c.at[k] // evict may have started over
+ 	}
+ 	if !c.takeSpare(remotePageBytes) {
++		charge1163Event(4)
+ 		// The filesystem is short of space: give back half of the cache and
+ 		// skip the page unless that made room.
+ 		for half := c.pages / 2; c.pages > half && c.evictOne(k); {
+@@ -72392,6 +72425,7 @@
+ 	e := &c.ext[i]
+ 	e.busy++
+ 	c.pages++
++	charge1163Observe(k, bit, c.size(), 5)
+ 	c.earn(e, cost)
+ 	return i, c.data, true
+ }

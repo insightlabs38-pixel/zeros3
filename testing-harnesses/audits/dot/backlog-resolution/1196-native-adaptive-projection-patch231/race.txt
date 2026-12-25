@@ -1,0 +1,111 @@
+=== RUN   TestBacklogProjectionAdaptive1196Dense
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=65536 changes=1 strict=false arm=0 rounds=8 body_bytes=2066
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=65536 changes=1 strict=false arm=1 rounds=8 body_bytes=2066
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=65536 changes=1 strict=true arm=0 rounds=8 body_bytes=5874
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=65536 changes=1 strict=true arm=1 rounds=8 body_bytes=5874
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=65536 changes=128 strict=false arm=0 rounds=8 body_bytes=50711
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=65536 changes=128 strict=false arm=1 rounds=8 body_bytes=50711
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=65536 changes=128 strict=true arm=0 rounds=8 body_bytes=280087
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=65536 changes=128 strict=true arm=1 rounds=8 body_bytes=280087
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=65536 changes=1024 strict=false arm=0 rounds=8 body_bytes=298947
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=65536 changes=1024 strict=false arm=1 rounds=8 body_bytes=298947
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=65536 changes=1024 strict=true arm=0 rounds=8 body_bytes=1470411
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=65536 changes=1024 strict=true arm=1 rounds=8 body_bytes=1470411
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=131072 changes=1 strict=false arm=0 rounds=8 body_bytes=2074
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=131072 changes=1 strict=false arm=1 rounds=8 body_bytes=2074
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=131072 changes=1 strict=true arm=0 rounds=8 body_bytes=5938
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=131072 changes=1 strict=true arm=1 rounds=8 body_bytes=5938
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=131072 changes=128 strict=false arm=0 rounds=8 body_bytes=51839
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=131072 changes=128 strict=false arm=1 rounds=8 body_bytes=51839
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=131072 changes=128 strict=true arm=0 rounds=8 body_bytes=289111
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=131072 changes=128 strict=true arm=1 rounds=8 body_bytes=289111
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=131072 changes=1024 strict=false arm=0 rounds=8 body_bytes=306809
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=131072 changes=1024 strict=false arm=1 rounds=8 body_bytes=306809
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=131072 changes=1024 strict=true arm=0 rounds=8 body_bytes=1533209
+    zeros3_backlog_projadapt1196_dense_test.go:71: dense1196 rows=131072 changes=1024 strict=true arm=1 rounds=8 body_bytes=1533209
+--- PASS: TestBacklogProjectionAdaptive1196Dense (9.09s)
+=== RUN   TestBacklogProjectionAdaptive1196
+=== RUN   TestBacklogProjectionAdaptive1196/256
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=256 delay_ms=0 rot=0 arm=0 rounds=8 calls=15 req=746 resp=2067 wall_ns=6350748
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=256 delay_ms=0 rot=0 arm=1 rounds=8 calls=15 req=746 resp=2067 wall_ns=11289311
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=256 delay_ms=0 rot=1 arm=1 rounds=8 calls=15 req=746 resp=2067 wall_ns=5808789
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=256 delay_ms=0 rot=1 arm=0 rounds=8 calls=15 req=746 resp=2067 wall_ns=8631605
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=256 delay_ms=0 rot=2 arm=0 rounds=8 calls=15 req=746 resp=2067 wall_ns=8152410
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=256 delay_ms=0 rot=2 arm=1 rounds=8 calls=15 req=746 resp=2067 wall_ns=6808370
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=256 delay_ms=4 rot=0 arm=0 rounds=8 calls=15 req=746 resp=2067 wall_ns=45216045
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=256 delay_ms=4 rot=0 arm=1 rounds=7 calls=13 req=948 resp=1709 wall_ns=60655528
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=256 delay_ms=4 rot=1 arm=1 rounds=7 calls=13 req=948 resp=1709 wall_ns=46915893
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=256 delay_ms=4 rot=1 arm=0 rounds=8 calls=15 req=746 resp=2067 wall_ns=51060107
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=256 delay_ms=4 rot=2 arm=0 rounds=8 calls=15 req=746 resp=2067 wall_ns=53640603
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=256 delay_ms=4 rot=2 arm=1 rounds=7 calls=13 req=948 resp=1709 wall_ns=48319570
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=256 delay_ms=16 rot=0 arm=0 rounds=8 calls=15 req=746 resp=2067 wall_ns=493077204
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=256 delay_ms=16 rot=0 arm=1 rounds=7 calls=13 req=948 resp=1709 wall_ns=159684085
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=256 delay_ms=16 rot=1 arm=1 rounds=7 calls=13 req=948 resp=1709 wall_ns=138583663
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=256 delay_ms=16 rot=1 arm=0 rounds=8 calls=15 req=746 resp=2067 wall_ns=151076202
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=256 delay_ms=16 rot=2 arm=0 rounds=8 calls=15 req=746 resp=2067 wall_ns=144903862
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=256 delay_ms=16 rot=2 arm=1 rounds=7 calls=13 req=948 resp=1709 wall_ns=127611383
+=== RUN   TestBacklogProjectionAdaptive1196/512
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=512 delay_ms=0 rot=0 arm=0 rounds=8 calls=15 req=5398 resp=25398 wall_ns=7002192
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=512 delay_ms=0 rot=0 arm=1 rounds=8 calls=15 req=5398 resp=25398 wall_ns=10697520
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=512 delay_ms=0 rot=1 arm=1 rounds=8 calls=15 req=5398 resp=25398 wall_ns=7042036
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=512 delay_ms=0 rot=1 arm=0 rounds=8 calls=15 req=5398 resp=25398 wall_ns=12162499
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=512 delay_ms=0 rot=2 arm=0 rounds=8 calls=15 req=5398 resp=25398 wall_ns=9461301
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=512 delay_ms=0 rot=2 arm=1 rounds=8 calls=15 req=5398 resp=25398 wall_ns=6960764
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=512 delay_ms=4 rot=0 arm=0 rounds=8 calls=15 req=5398 resp=25398 wall_ns=45153862
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=512 delay_ms=4 rot=0 arm=1 rounds=7 calls=13 req=11118 resp=18138 wall_ns=38976968
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=512 delay_ms=4 rot=1 arm=1 rounds=8 calls=15 req=5398 resp=25398 wall_ns=44354944
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=512 delay_ms=4 rot=1 arm=0 rounds=8 calls=15 req=5398 resp=25398 wall_ns=45931532
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=512 delay_ms=4 rot=2 arm=0 rounds=8 calls=15 req=5398 resp=25398 wall_ns=44669951
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=512 delay_ms=4 rot=2 arm=1 rounds=7 calls=13 req=11118 resp=18138 wall_ns=38217101
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=512 delay_ms=16 rot=0 arm=0 rounds=8 calls=15 req=5398 resp=25398 wall_ns=145614767
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=512 delay_ms=16 rot=0 arm=1 rounds=7 calls=13 req=11118 resp=18138 wall_ns=123914212
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=512 delay_ms=16 rot=1 arm=1 rounds=7 calls=13 req=11118 resp=18138 wall_ns=123045228
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=512 delay_ms=16 rot=1 arm=0 rounds=8 calls=15 req=5398 resp=25398 wall_ns=140122093
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=512 delay_ms=16 rot=2 arm=0 rounds=8 calls=15 req=5398 resp=25398 wall_ns=368213241
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=512 delay_ms=16 rot=2 arm=1 rounds=7 calls=13 req=11118 resp=18138 wall_ns=250696492
+=== RUN   TestBacklogProjectionAdaptive1196/2048
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=2048 delay_ms=0 rot=0 arm=0 rounds=8 calls=15 req=1684 resp=7265 wall_ns=8323107
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=2048 delay_ms=0 rot=0 arm=1 rounds=8 calls=15 req=1684 resp=7265 wall_ns=8527817
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=2048 delay_ms=0 rot=1 arm=1 rounds=8 calls=15 req=1684 resp=7265 wall_ns=5921297
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=2048 delay_ms=0 rot=1 arm=0 rounds=8 calls=15 req=1684 resp=7265 wall_ns=7596915
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=2048 delay_ms=0 rot=2 arm=0 rounds=8 calls=15 req=1684 resp=7265 wall_ns=13775922
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=2048 delay_ms=0 rot=2 arm=1 rounds=8 calls=15 req=1684 resp=7265 wall_ns=9844878
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=2048 delay_ms=4 rot=0 arm=0 rounds=8 calls=15 req=1684 resp=7265 wall_ns=42495144
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=2048 delay_ms=4 rot=0 arm=1 rounds=7 calls=13 req=3002 resp=5591 wall_ns=37783865
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=2048 delay_ms=4 rot=1 arm=1 rounds=7 calls=13 req=3002 resp=5591 wall_ns=38015661
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=2048 delay_ms=4 rot=1 arm=0 rounds=8 calls=15 req=1684 resp=7265 wall_ns=42081033
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=2048 delay_ms=4 rot=2 arm=0 rounds=8 calls=15 req=1684 resp=7265 wall_ns=44224958
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=2048 delay_ms=4 rot=2 arm=1 rounds=7 calls=13 req=3002 resp=5591 wall_ns=38624601
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=2048 delay_ms=16 rot=0 arm=0 rounds=8 calls=15 req=1684 resp=7265 wall_ns=142041654
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=2048 delay_ms=16 rot=0 arm=1 rounds=7 calls=13 req=3002 resp=5591 wall_ns=123245260
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=2048 delay_ms=16 rot=1 arm=1 rounds=7 calls=13 req=3002 resp=5591 wall_ns=123715311
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=2048 delay_ms=16 rot=1 arm=0 rounds=8 calls=15 req=1684 resp=7265 wall_ns=139015586
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=2048 delay_ms=16 rot=2 arm=0 rounds=8 calls=15 req=1684 resp=7265 wall_ns=141159836
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=2048 delay_ms=16 rot=2 arm=1 rounds=7 calls=13 req=3002 resp=5591 wall_ns=376517560
+=== RUN   TestBacklogProjectionAdaptive1196/4096
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=4096 delay_ms=0 rot=0 arm=0 rounds=8 calls=15 req=2740 resp=12873 wall_ns=7075884
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=4096 delay_ms=0 rot=0 arm=1 rounds=8 calls=15 req=2740 resp=12873 wall_ns=7552574
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=4096 delay_ms=0 rot=1 arm=1 rounds=8 calls=15 req=2740 resp=12873 wall_ns=7402758
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=4096 delay_ms=0 rot=1 arm=0 rounds=8 calls=15 req=2740 resp=12873 wall_ns=6639784
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=4096 delay_ms=0 rot=2 arm=0 rounds=8 calls=15 req=2740 resp=12873 wall_ns=7137927
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=4096 delay_ms=0 rot=2 arm=1 rounds=8 calls=15 req=2740 resp=12873 wall_ns=9482821
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=4096 delay_ms=4 rot=0 arm=0 rounds=8 calls=15 req=2740 resp=12873 wall_ns=43390505
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=4096 delay_ms=4 rot=0 arm=1 rounds=7 calls=13 req=5284 resp=9839 wall_ns=50800172
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=4096 delay_ms=4 rot=1 arm=1 rounds=7 calls=13 req=5284 resp=9839 wall_ns=38472602
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=4096 delay_ms=4 rot=1 arm=0 rounds=8 calls=15 req=2740 resp=12873 wall_ns=44314711
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=4096 delay_ms=4 rot=2 arm=0 rounds=8 calls=15 req=2740 resp=12873 wall_ns=42928056
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=4096 delay_ms=4 rot=2 arm=1 rounds=8 calls=15 req=2740 resp=12873 wall_ns=53368062
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=4096 delay_ms=16 rot=0 arm=0 rounds=8 calls=15 req=2740 resp=12873 wall_ns=142165585
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=4096 delay_ms=16 rot=0 arm=1 rounds=7 calls=13 req=5284 resp=9839 wall_ns=126199985
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=4096 delay_ms=16 rot=1 arm=1 rounds=7 calls=13 req=5284 resp=9839 wall_ns=131073867
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=4096 delay_ms=16 rot=1 arm=0 rounds=8 calls=15 req=2740 resp=12873 wall_ns=144264223
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=4096 delay_ms=16 rot=2 arm=0 rounds=8 calls=15 req=2740 resp=12873 wall_ns=145188805
+    zeros3_backlog_projadapt1196_test.go:135: adapt1196 rows=4096 delay_ms=16 rot=2 arm=1 rounds=7 calls=13 req=5284 resp=9839 wall_ns=123885146
+--- PASS: TestBacklogProjectionAdaptive1196 (10.29s)
+    --- PASS: TestBacklogProjectionAdaptive1196/256 (1.78s)
+    --- PASS: TestBacklogProjectionAdaptive1196/512 (1.85s)
+    --- PASS: TestBacklogProjectionAdaptive1196/2048 (2.44s)
+    --- PASS: TestBacklogProjectionAdaptive1196/4096 (4.20s)
+=== RUN   TestFB16ProjectionRandomized
+--- PASS: TestFB16ProjectionRandomized (2.17s)
+PASS

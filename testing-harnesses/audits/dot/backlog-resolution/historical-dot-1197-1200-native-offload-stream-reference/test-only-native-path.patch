@@ -1,0 +1,126 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -70589,14 +70589,18 @@
+ // that is not a throttle or server error; it returns remoteRetryable to try
+ // again. Each attempt holds one fan-out slot and has its own deadline.
+ func (r *remoteStore) do(ctx context.Context, op, method, rawURL string, body []byte, hdr map[string]string, handle func(*http.Response) error) error {
+-	if r.creds.AccessKeyID == "" || r.creds.SecretAccessKey == "" {
+-		return fmt.Errorf("remote %s: ZEROS3_REMOTE_ACCESS_KEY_ID and ZEROS3_REMOTE_SECRET_ACCESS_KEY are not set", op)
+-	}
+ 	payload := emptySHA256Hex
+ 	if len(body) > 0 {
+ 		sum := sha256.Sum256(body)
+ 		payload = hex.EncodeToString(sum[:])
+ 	}
++	return r.requestAttempts1197(ctx, op, func() error { return r.once(ctx, method, rawURL, body, payload, hdr, handle) })
++}
++
++func (r *remoteStore) requestAttempts1197(ctx context.Context, op string, attemptRequest func() error) error {
++	if r.creds.AccessKeyID == "" || r.creds.SecretAccessKey == "" {
++		return fmt.Errorf("remote %s: ZEROS3_REMOTE_ACCESS_KEY_ID and ZEROS3_REMOTE_SECRET_ACCESS_KEY are not set", op)
++	}
+ 	var last error
+ 	for attempt := range remoteAttempts {
+ 		if attempt > 0 {
+@@ -70625,7 +70629,7 @@
+ 			}
+ 			return ctx.Err()
+ 		}
+-		err := r.once(ctx, method, rawURL, body, payload, hdr, handle)
++		err := attemptRequest()
+ 		<-r.sem
+ 		if bg {
+ 			<-r.bg
+@@ -70664,13 +70668,17 @@
+ 	if err := signSigV4Request(req, r.creds, r.cfg.Region, payload, time.Now()); err != nil {
+ 		return err
+ 	}
++	return r.send1197(req, handle)
++}
++
++func (r *remoteStore) send1197(req *http.Request, handle func(*http.Response) error) error {
+ 	sent := time.Now()
+ 	resp, err := r.http.Do(req)
+ 	if err != nil {
+ 		return remoteRetryable{err}
+ 	}
+ 	defer resp.Body.Close()
+-	if method == http.MethodGet {
++	if req.Method == http.MethodGet {
+ 		r.link.sampleRTT(time.Since(sent))
+ 	}
+ 	if resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= 500 {
+@@ -70680,6 +70688,49 @@
+ 	return handle(resp)
+ }
+ 
++// Test-only independent experiment. The caller holds the immutable pack descriptors
++// until every transport-owned body is closed.
++type offloadBody1197 struct {
++	io.Reader
++	done func()
++	once sync.Once
++}
++
++func (b *offloadBody1197) Close() error { b.once.Do(b.done); return nil }
++func (r *remoteStore) putProven1197(ctx context.Context, key string, size int64, payload string, src func() io.Reader) error {
++	err := r.requestAttempts1197(ctx, "put "+key, func() error {
++		attempt, cancel := context.WithTimeout(ctx, remoteAttemptTimeout+time.Duration(size)*time.Second/remoteSlowestLink)
++		var active sync.WaitGroup
++		defer func() { cancel(); active.Wait() }()
++		create := func() (io.ReadCloser, error) {
++			active.Add(1)
++			return &offloadBody1197{Reader: src(), done: active.Done}, nil
++		}
++		body, _ := create()
++		req, err := http.NewRequestWithContext(attempt, http.MethodPut, r.objectURL(key, ""), body)
++		if err != nil {
++			body.Close()
++			return err
++		}
++		req.ContentLength = size
++		req.GetBody = create
++		if err = signSigV4Request(req, r.creds, r.cfg.Region, payload, time.Now()); err != nil {
++			body.Close()
++			return err
++		}
++		return r.send1197(req, func(resp *http.Response) error {
++			if resp.StatusCode != http.StatusOK {
++				return remoteStatusError(resp)
++			}
++			return nil
++		})
++	})
++	if err == nil {
++		r.stats.Puts.Add(1)
++		r.stats.PutBytes.Add(size)
++	}
++	return err
++}
+ func remoteStatusError(resp *http.Response) error {
+ 	msg, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
+ 	if resp.StatusCode == http.StatusNotFound {
+@@ -74769,7 +74820,22 @@
+ 	}
+ 	if !there {
+ 		fireTestHook(hookRemoteBeforeUpload)
+-		if err := o.upload(ctx, key, func() io.Reader {
++		if held == nil && ob.size <= remotePartBytes && ((offloadMode1197 == "single" && len(g) == 1) || (offloadMode1197 == "bundle" && len(g) > 1)) {
++			if err := prove(); err != nil {
++				return err
++			}
++			select {
++			case o.parts <- struct{}{}:
++			case <-ctx.Done():
++				return ctx.Err()
++			}
++			err := rs.putProven1197(ctx, key, ob.size, sum, whole)
++			<-o.parts
++			if err != nil {
++				return err
++			}
++			offloadCount1197.Add(1)
++		} else if err := o.upload(ctx, key, func() io.Reader {
+ 			if proof.at == 0 {
+ 				return io.TeeReader(whole(), proof) // one local read proves and sends
+ 			}

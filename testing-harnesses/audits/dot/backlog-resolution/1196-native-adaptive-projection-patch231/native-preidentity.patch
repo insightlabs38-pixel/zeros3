@@ -1,0 +1,54 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92386,9 +92386,17 @@
+ 		lw, bw = 32, 32
+ 	}
+ 	ids := []int{0}
++	slowSmallRound := false
+ 	for level := 0; level < namespaceProjectionDepth && len(ids) > 0; level++ {
+ 		request := projectionAppendIDs([]byte{byte(level), byte(bw)}, ids)
++		var started time.Time
++		if !strict && level == 0 {
++			started = time.Now()
++		}
+ 		left, right, err := projectionPair(dest, source, projectionBranchesRequest, request, request)
++		if !started.IsZero() {
++			slowSmallRound = time.Since(started) >= 5*time.Millisecond
++		}
+ 		if err != nil {
+ 			return p, err
+ 		}
+@@ -92408,6 +92416,33 @@
+ 		}
+ 		ids = next
+ 		p.rounds++
++		// On a slow small round and a sparse penultimate branch, ask for
++		// real hints from every descendant of the differing parents. This
++		// saves the last branch round; the occupancy sample is only a price
++		// signal, never an assertion of equality or emptiness. Keep the
++		// additional query bounded and leave the strict proof retry unchanged.
++		if slowSmallRound && level == namespaceProjectionDepth-2 &&
++			len(ids) > 0 && len(ids) <= 4096/namespaceProjectionWidth {
++			nonzero := 0
++			for i := 0; i < len(left); i += bw {
++				if binary.LittleEndian.Uint32(left[i:]) != 0 {
++					nonzero++
++				}
++				if binary.LittleEndian.Uint32(right[i:]) != 0 {
++					nonzero++
++				}
++			}
++			if 4*nonzero*bw <= 3*(len(left)+len(right)) {
++				expanded := make([]int, 0, len(ids)*namespaceProjectionWidth)
++				for _, id := range ids {
++					for i := range namespaceProjectionWidth {
++						expanded = append(expanded, id*namespaceProjectionWidth+i)
++					}
++				}
++				ids = expanded
++				break
++			}
++		}
+ 	}
+ 	var absent, present []projectionPosition
+ 	leafBatch := namespaceProjectionBatch

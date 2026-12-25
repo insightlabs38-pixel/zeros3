@@ -1,0 +1,38 @@
+=== RUN   TestBacklogUploadFile1194
+    zeros3_backlog_uploadfile1194_test.go:256: child1194 rot=0 mode=bytes
+        === RUN   TestBacklogUploadClient1194
+            zeros3_backlog_uploadfile1194_test.go:200: upload1194 mode=bytes bytes=34046939 digest=e6cee5d7efb0844c3174cc7dcbaa978ab127849cb68101b01a07b5363cfb3117 alloc=34220392 cpu_ns=171324000 wall_ns=198307565 prior_peak=14581760 peak=49315840
+        --- PASS: TestBacklogUploadClient1194 (0.34s)
+        PASS
+    zeros3_backlog_uploadfile1194_test.go:256: child1194 rot=0 mode=file
+        === RUN   TestBacklogUploadClient1194
+            zeros3_backlog_uploadfile1194_test.go:200: upload1194 mode=file bytes=34046939 digest=e6cee5d7efb0844c3174cc7dcbaa978ab127849cb68101b01a07b5363cfb3117 alloc=159120 cpu_ns=67629000 wall_ns=90850571 prior_peak=14581760 peak=14712832
+        --- PASS: TestBacklogUploadClient1194 (0.19s)
+        PASS
+    zeros3_backlog_uploadfile1194_test.go:256: child1194 rot=1 mode=file
+        === RUN   TestBacklogUploadClient1194
+            zeros3_backlog_uploadfile1194_test.go:200: upload1194 mode=file bytes=34046939 digest=e6cee5d7efb0844c3174cc7dcbaa978ab127849cb68101b01a07b5363cfb3117 alloc=159016 cpu_ns=51330000 wall_ns=75831051 prior_peak=14319616 peak=14581760
+        --- PASS: TestBacklogUploadClient1194 (0.16s)
+        PASS
+    zeros3_backlog_uploadfile1194_test.go:256: child1194 rot=1 mode=bytes
+        === RUN   TestBacklogUploadClient1194
+            zeros3_backlog_uploadfile1194_test.go:200: upload1194 mode=bytes bytes=34046939 digest=e6cee5d7efb0844c3174cc7dcbaa978ab127849cb68101b01a07b5363cfb3117 alloc=34233240 cpu_ns=74031000 wall_ns=101604336 prior_peak=14581760 peak=49315840
+        --- PASS: TestBacklogUploadClient1194 (0.19s)
+        PASS
+    zeros3_backlog_uploadfile1194_test.go:256: child1194 rot=2 mode=bytes
+        === RUN   TestBacklogUploadClient1194
+            zeros3_backlog_uploadfile1194_test.go:200: upload1194 mode=bytes bytes=34046939 digest=e6cee5d7efb0844c3174cc7dcbaa978ab127849cb68101b01a07b5363cfb3117 alloc=34220392 cpu_ns=76571000 wall_ns=98672168 prior_peak=14319616 peak=49184768
+        --- PASS: TestBacklogUploadClient1194 (0.19s)
+        PASS
+    zeros3_backlog_uploadfile1194_test.go:256: child1194 rot=2 mode=file
+        === RUN   TestBacklogUploadClient1194
+            zeros3_backlog_uploadfile1194_test.go:200: upload1194 mode=file bytes=34046939 digest=e6cee5d7efb0844c3174cc7dcbaa978ab127849cb68101b01a07b5363cfb3117 alloc=159120 cpu_ns=31994000 wall_ns=75126943 prior_peak=14450688 peak=14712832
+        --- PASS: TestBacklogUploadClient1194 (0.17s)
+        PASS
+    zeros3_backlog_uploadfile1194_test.go:267: actual server shutdown/deep verification
+        === RUN   TestBacklogUploadServer1194
+        READY1194
+        --- PASS: TestBacklogUploadServer1194 (1.45s)
+        PASS
+--- PASS: TestBacklogUploadFile1194 (1.48s)
+PASS

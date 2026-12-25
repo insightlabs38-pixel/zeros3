@@ -1,0 +1,39 @@
+=== RUN   TestBacklogRemoteSlots1195
+=== RUN   TestBacklogRemoteSlots1195/elf/rot=0/slots=0
+    zeros3_backlog_slots1195_test.go:228: slots1195 family=elf rot=0 reserved=0 overlap=14 foreground=48 p95_ns=247830683 p99_ns=316744811 sojourn95_ns=2233435162 bulk_ns=1899714821 bulk_bytes=12582912 gets=102 origin_bytes=13639396 avail=277229568 floor=104514026
+=== RUN   TestBacklogRemoteSlots1195/elf/rot=0/slots=2
+    zeros3_backlog_slots1195_test.go:228: slots1195 family=elf rot=0 reserved=2 overlap=32 foreground=48 p95_ns=106348910 p99_ns=111562460 sojourn95_ns=1606105936 bulk_ns=2159324477 bulk_bytes=12582912 gets=104 origin_bytes=13668064 avail=277229568 floor=104514026
+=== RUN   TestBacklogRemoteSlots1195/elf/rot=1/slots=2
+    zeros3_backlog_slots1195_test.go:228: slots1195 family=elf rot=1 reserved=2 overlap=32 foreground=48 p95_ns=117167478 p99_ns=219979885 sojourn95_ns=1798511169 bulk_ns=2350643571 bulk_bytes=12582912 gets=104 origin_bytes=13672160 avail=277229568 floor=104514026
+=== RUN   TestBacklogRemoteSlots1195/elf/rot=1/slots=0
+    zeros3_backlog_slots1195_test.go:228: slots1195 family=elf rot=1 reserved=0 overlap=21 foreground=48 p95_ns=252350047 p99_ns=323508259 sojourn95_ns=2124732185 bulk_ns=2414061311 bulk_bytes=12582912 gets=99 origin_bytes=13582336 avail=277229568 floor=104514026
+=== RUN   TestBacklogRemoteSlots1195/elf/rot=2/slots=0
+    zeros3_backlog_slots1195_test.go:228: slots1195 family=elf rot=2 reserved=0 overlap=19 foreground=48 p95_ns=196695392 p99_ns=242342967 sojourn95_ns=2236071227 bulk_ns=1992560575 bulk_bytes=12582912 gets=100 origin_bytes=13615104 avail=277196800 floor=104514026
+=== RUN   TestBacklogRemoteSlots1195/elf/rot=2/slots=2
+    zeros3_backlog_slots1195_test.go:228: slots1195 family=elf rot=2 reserved=2 overlap=33 foreground=48 p95_ns=105055611 p99_ns=181580606 sojourn95_ns=1905955208 bulk_ns=2474243800 bulk_bytes=12582912 gets=103 origin_bytes=13651680 avail=277196800 floor=104514026
+=== RUN   TestBacklogRemoteSlots1195/dex/rot=0/slots=0
+    zeros3_backlog_slots1195_test.go:228: slots1195 family=dex rot=0 reserved=0 overlap=20 foreground=48 p95_ns=210000426 p99_ns=278837943 sojourn95_ns=1887416176 bulk_ns=2147709196 bulk_bytes=12582912 gets=100 origin_bytes=13610722 avail=277229568 floor=104514026
+=== RUN   TestBacklogRemoteSlots1195/dex/rot=0/slots=2
+    zeros3_backlog_slots1195_test.go:228: slots1195 family=dex rot=0 reserved=2 overlap=33 foreground=48 p95_ns=126341410 p99_ns=196301900 sojourn95_ns=1760284461 bulk_ns=2333311910 bulk_bytes=12582912 gets=104 origin_bytes=13668064 avail=277229568 floor=104514026
+=== RUN   TestBacklogRemoteSlots1195/dex/rot=1/slots=2
+    zeros3_backlog_slots1195_test.go:228: slots1195 family=dex rot=1 reserved=2 overlap=34 foreground=48 p95_ns=135606922 p99_ns=187086837 sojourn95_ns=1758860719 bulk_ns=2350424013 bulk_bytes=12582912 gets=103 origin_bytes=13655778 avail=277229568 floor=104514026
+=== RUN   TestBacklogRemoteSlots1195/dex/rot=1/slots=0
+    zeros3_backlog_slots1195_test.go:228: slots1195 family=dex rot=1 reserved=0 overlap=24 foreground=48 p95_ns=121924131 p99_ns=137166253 sojourn95_ns=1889068223 bulk_ns=1868762591 bulk_bytes=12582912 gets=101 origin_bytes=13601952 avail=277229568 floor=104514026
+=== RUN   TestBacklogRemoteSlots1195/dex/rot=2/slots=0
+    zeros3_backlog_slots1195_test.go:228: slots1195 family=dex rot=2 reserved=0 overlap=22 foreground=48 p95_ns=146685299 p99_ns=274415424 sojourn95_ns=1789583816 bulk_ns=2079490265 bulk_bytes=12582912 gets=100 origin_bytes=13606626 avail=277229568 floor=104514026
+=== RUN   TestBacklogRemoteSlots1195/dex/rot=2/slots=2
+    zeros3_backlog_slots1195_test.go:228: slots1195 family=dex rot=2 reserved=2 overlap=35 foreground=48 p95_ns=99254251 p99_ns=107169490 sojourn95_ns=1479393689 bulk_ns=2104509394 bulk_bytes=12582912 gets=104 origin_bytes=13672160 avail=277229568 floor=104514026
+--- PASS: TestBacklogRemoteSlots1195 (39.63s)
+    --- PASS: TestBacklogRemoteSlots1195/elf/rot=0/slots=0 (4.54s)
+    --- PASS: TestBacklogRemoteSlots1195/elf/rot=0/slots=2 (2.79s)
+    --- PASS: TestBacklogRemoteSlots1195/elf/rot=1/slots=2 (2.99s)
+    --- PASS: TestBacklogRemoteSlots1195/elf/rot=1/slots=0 (3.28s)
+    --- PASS: TestBacklogRemoteSlots1195/elf/rot=2/slots=0 (4.40s)
+    --- PASS: TestBacklogRemoteSlots1195/elf/rot=2/slots=2 (3.17s)
+    --- PASS: TestBacklogRemoteSlots1195/dex/rot=0/slots=0 (3.10s)
+    --- PASS: TestBacklogRemoteSlots1195/dex/rot=0/slots=2 (2.94s)
+    --- PASS: TestBacklogRemoteSlots1195/dex/rot=1/slots=2 (2.94s)
+    --- PASS: TestBacklogRemoteSlots1195/dex/rot=1/slots=0 (3.79s)
+    --- PASS: TestBacklogRemoteSlots1195/dex/rot=2/slots=0 (2.97s)
+    --- PASS: TestBacklogRemoteSlots1195/dex/rot=2/slots=2 (2.66s)
+PASS

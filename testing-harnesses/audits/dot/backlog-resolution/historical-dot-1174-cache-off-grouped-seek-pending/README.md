@@ -1,0 +1,5 @@
+# Dot302/306 distinct native cache-off same-destination reference
+Exact DF179 same test-only forward active-cursor skip as1172, no threshold or proof change. Existing user-configured namespace page cache disabled explicitly in both arms, require actual native cache.limit=0; this is a diagnostic, not new default or cache/freshness bypass. Native actual grouped and mixed overlay fixture identical, then full native nsConsolidate before reopening for a genuinely persisted second phase. Exact independent group/page/token and signed own local XML responses; full source/deep. Native actual nsGen.reads page read counts and seek resets, 32 calls per measured arm, 4 rotated pairs. OS page cache may still be warm, count underlying native page-read operations not cold physical-device bytes. Compare prior warm 1172 separately; if savings only cache-off, conditional benefit rather than general CPU gain.
+
+
+Exact original historical artifact sha256: b9d88464dd0be81cfe9c1d73e56b14683ae9bc353f940cff032bdec33e51d451. Independent study or checkpoint; not a cumulative patch.

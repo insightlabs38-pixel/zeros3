@@ -1,0 +1,11 @@
+=== RUN   TestBacklogManifestBatch1198
+    zeros3_backlog_manifestbatch1198_test.go:128: manifest1198 geometry records=517 raw=46761 max_record=1953 paged=4
+    zeros3_backlog_manifestbatch1198_test.go:175: manifest1198 workers=8 delay_ms=0 calls=517 uri_bytes=66693 body_bytes=46761 elapsed_ns=18494624
+    zeros3_backlog_manifestbatch1198_test.go:175: manifest1198 workers=8 delay_ms=8 calls=517 uri_bytes=66693 body_bytes=46761 elapsed_ns=1056181204
+    zeros3_backlog_manifestbatch1198_test.go:175: manifest1198 workers=16 delay_ms=0 calls=517 uri_bytes=66693 body_bytes=46761 elapsed_ns=73675031
+    zeros3_backlog_manifestbatch1198_test.go:175: manifest1198 workers=16 delay_ms=8 calls=517 uri_bytes=66693 body_bytes=46761 elapsed_ns=311129148
+    zeros3_backlog_manifestbatch1198_test.go:255: manifest1198 batch_cap=16 batches=33 raw=46761 framed=82956 modeled_bound=92257 peak_body=1953 local_io_ns=4303486
+    zeros3_backlog_manifestbatch1198_test.go:255: manifest1198 batch_cap=64 batches=9 raw=46761 framed=82956 modeled_bound=92257 peak_body=1953 local_io_ns=8406159
+    zeros3_backlog_manifestbatch1198_test.go:255: manifest1198 batch_cap=256 batches=3 raw=46761 framed=82956 modeled_bound=92257 peak_body=1953 local_io_ns=1813017
+--- PASS: TestBacklogManifestBatch1198 (1.73s)
+PASS

@@ -1,0 +1,5 @@
+# DF34 I5 matched physical settlement successor
+Exact DF179, no engine change. Same three genuine source revisions and 12 versioned windows, 0/256 independent small control keys; four owned temporary stores, paired baseline analysis-only vs actual authority publication. Both receive ordinary native fixture-only collection and exactly same existing offline repack (4MiB target, 90 live percent, compression/recompress, KeepUnchanged and 1% benefit). Require actual publication in candidate, all current/history exact SHA and native deep after each stage/reopen. Report actual repack result and whole/family named stats, overall physical length/regular-file allocated blocks; compare settled baseline/candidate without conflating candidate-only compression with optimizer benefit. Retired is obsolete authority pin removal, not CDC chunk retirement. Post-settlement model price is separately labeled and may change with stored geometry. No default, raw physical outcome only, no I/O speed claim.
+
+
+Exact original historical artifact sha256: 8c20b057684990e890ab653acea7757b5bda58f8392b697c04a1c7e15d262794. Independent study or checkpoint; not a cumulative patch.

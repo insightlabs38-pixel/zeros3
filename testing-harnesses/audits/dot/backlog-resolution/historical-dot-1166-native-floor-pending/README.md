@@ -1,0 +1,5 @@
+# DF80 actual native filesystem admission diagnostic
+Small one-arm follow-up to floor-confounded reference1163; exact DF179 plus test-only telemetry, unchanged actual floor/cost/proofs. One actual ELF holdout at 20MiB with ordinary native owned signed loopback and 15ms GET delay. Record native statfs actual available,total, twice floor before/after warm and before/after Verify. Instrument actual takeSpare refusal inside the existing native check, record count and min/max available and total during verification; do not add a new admission branch or override floor/headroom. Existing charge telemetry and warm/post native reopen probes retained, exact full/partial and deep required. If floor blocks again, report actual observed resource constraint and do not retry until materially more headroom. If cache populates, compare actual cause counters to nonconfounded baseline, not timing. No production change or data beyond fixture.
+
+
+Exact original historical artifact sha256: 4aaa28b5b252d499e209bcc7562eb82d139e3f6d2c65611e437d916c97a1b75c. Independent study or checkpoint; not a cumulative patch.

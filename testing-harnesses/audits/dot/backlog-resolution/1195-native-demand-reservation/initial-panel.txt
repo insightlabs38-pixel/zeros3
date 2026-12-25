@@ -1,0 +1,39 @@
+=== RUN   TestBacklogRemoteSlots1195
+=== RUN   TestBacklogRemoteSlots1195/elf/rot=0/slots=0
+    zeros3_backlog_slots1195_test.go:205: exact foreground 1 <nil>
+=== RUN   TestBacklogRemoteSlots1195/elf/rot=0/slots=2
+    zeros3_backlog_slots1195_test.go:205: exact foreground 1 <nil>
+=== RUN   TestBacklogRemoteSlots1195/elf/rot=1/slots=2
+    zeros3_backlog_slots1195_test.go:205: exact foreground 1 <nil>
+=== RUN   TestBacklogRemoteSlots1195/elf/rot=1/slots=0
+    zeros3_backlog_slots1195_test.go:205: exact foreground 1 <nil>
+=== RUN   TestBacklogRemoteSlots1195/elf/rot=2/slots=0
+    zeros3_backlog_slots1195_test.go:205: exact foreground 1 <nil>
+=== RUN   TestBacklogRemoteSlots1195/elf/rot=2/slots=2
+    zeros3_backlog_slots1195_test.go:205: exact foreground 1 <nil>
+=== RUN   TestBacklogRemoteSlots1195/dex/rot=0/slots=0
+    zeros3_backlog_slots1195_test.go:205: exact foreground 1 <nil>
+=== RUN   TestBacklogRemoteSlots1195/dex/rot=0/slots=2
+    zeros3_backlog_slots1195_test.go:205: exact foreground 1 <nil>
+=== RUN   TestBacklogRemoteSlots1195/dex/rot=1/slots=2
+    zeros3_backlog_slots1195_test.go:205: exact foreground 1 <nil>
+=== RUN   TestBacklogRemoteSlots1195/dex/rot=1/slots=0
+    zeros3_backlog_slots1195_test.go:205: exact foreground 1 <nil>
+=== RUN   TestBacklogRemoteSlots1195/dex/rot=2/slots=0
+    zeros3_backlog_slots1195_test.go:205: exact foreground 1 <nil>
+=== RUN   TestBacklogRemoteSlots1195/dex/rot=2/slots=2
+    zeros3_backlog_slots1195_test.go:205: exact foreground 1 <nil>
+--- FAIL: TestBacklogRemoteSlots1195 (10.14s)
+    --- FAIL: TestBacklogRemoteSlots1195/elf/rot=0/slots=0 (0.79s)
+    --- FAIL: TestBacklogRemoteSlots1195/elf/rot=0/slots=2 (0.76s)
+    --- FAIL: TestBacklogRemoteSlots1195/elf/rot=1/slots=2 (1.59s)
+    --- FAIL: TestBacklogRemoteSlots1195/elf/rot=1/slots=0 (0.69s)
+    --- FAIL: TestBacklogRemoteSlots1195/elf/rot=2/slots=0 (0.94s)
+    --- FAIL: TestBacklogRemoteSlots1195/elf/rot=2/slots=2 (1.07s)
+    --- FAIL: TestBacklogRemoteSlots1195/dex/rot=0/slots=0 (0.46s)
+    --- FAIL: TestBacklogRemoteSlots1195/dex/rot=0/slots=2 (0.46s)
+    --- FAIL: TestBacklogRemoteSlots1195/dex/rot=1/slots=2 (0.97s)
+    --- FAIL: TestBacklogRemoteSlots1195/dex/rot=1/slots=0 (0.89s)
+    --- FAIL: TestBacklogRemoteSlots1195/dex/rot=2/slots=0 (0.79s)
+    --- FAIL: TestBacklogRemoteSlots1195/dex/rot=2/slots=2 (0.58s)
+FAIL
