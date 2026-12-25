@@ -1,0 +1,16 @@
+=== RUN   TestBacklogOutside945
+    zeros3_backlog_outside945_test.go:174: projection945 keys=4096 roots=4238 distinct_bodies=512 distinct_chunks=630 edges=5737 build=31.394724ms alloc=5554416
+    zeros3_backlog_outside945_test.go:229: scope945 family=0 modeled=66 interest=93 outside_only=537 subkeys=93 countsum=463 scan=25.608044ms scanalloc=5273032 projected=67.943µs projectedalloc=9608
+    zeros3_backlog_outside945_test.go:229: scope945 family=3 modeled=65 interest=75 outside_only=555 subkeys=75 countsum=462 scan=26.720564ms scanalloc=5273032 projected=53.461µs projectedalloc=9608
+    zeros3_backlog_outside945_test.go:229: scope945 family=7 modeled=65 interest=74 outside_only=556 subkeys=74 countsum=463 scan=26.976647ms scanalloc=5273032 projected=47.141µs projectedalloc=9608
+    zeros3_backlog_outside945_test.go:229: scope945 family=8 modeled=65 interest=93 outside_only=537 subkeys=93 countsum=463 scan=31.847877ms scanalloc=5273032 projected=55.023µs projectedalloc=9608
+    zeros3_backlog_outside945_test.go:229: scope945 family=15 modeled=65 interest=74 outside_only=556 subkeys=74 countsum=463 scan=25.323781ms scanalloc=5273032 projected=54.032µs projectedalloc=9608
+    zeros3_backlog_outside945_test.go:229: scope945 family=17 modeled=65 interest=82 outside_only=548 subkeys=82 countsum=455 scan=25.457247ms scanalloc=5273032 projected=51.197µs projectedalloc=9608
+    zeros3_backlog_outside945_test.go:229: scope945 family=23 modeled=65 interest=73 outside_only=557 subkeys=73 countsum=463 scan=27.626723ms scanalloc=5273032 projected=47.111µs projectedalloc=9608
+    zeros3_backlog_outside945_test.go:229: scope945 family=30 modeled=65 interest=81 outside_only=549 subkeys=81 countsum=463 scan=33.628842ms scanalloc=5273032 projected=393.414µs projectedalloc=9608
+    zeros3_backlog_outside945_test.go:229: scope945 family=39 modeled=66 interest=75 outside_only=555 subkeys=75 countsum=454 scan=25.918032ms scanalloc=5273032 projected=66.551µs projectedalloc=9608
+    zeros3_backlog_outside945_test.go:229: scope945 family=48 modeled=66 interest=93 outside_only=537 subkeys=93 countsum=463 scan=23.887741ms scanalloc=5273032 projected=85.359µs projectedalloc=9608
+    zeros3_backlog_outside945_test.go:229: scope945 family=56 modeled=65 interest=93 outside_only=537 subkeys=93 countsum=463 scan=26.879074ms scanalloc=5273032 projected=60.702µs projectedalloc=9608
+    zeros3_backlog_outside945_test.go:229: scope945 family=63 modeled=66 interest=75 outside_only=555 subkeys=75 countsum=463 scan=25.624228ms scanalloc=5273032 projected=120.603µs projectedalloc=9608
+--- PASS: TestBacklogOutside945 (16.93s)
+PASS

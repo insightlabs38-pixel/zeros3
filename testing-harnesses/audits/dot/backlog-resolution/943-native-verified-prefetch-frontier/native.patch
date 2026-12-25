@@ -1,0 +1,80 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -107780,7 +107780,7 @@
+ 			ents = append(ents, repPrefetchEnt{sum, loc})
+ 		}
+ 	}
+-	src.prefetchEnts(ents)
++	src.prefetchEnts(ents, lens != nil && len(src.mem) == 0 && src.missing == nil)
+ }
+ 
+ // PrefetchSet fetches a whole set of components whose consumption order the
+@@ -107808,7 +107808,7 @@
+ 		}
+ 		return ents[i].loc.off < ents[j].loc.off
+ 	})
+-	src.prefetchEnts(ents)
++	src.prefetchEnts(ents, false)
+ }
+ 
+ // plan starts the reads of offloaded chunks among sums (lens: their lengths, nil unknown). src.mu is held.
+@@ -107832,8 +107832,10 @@
+ 
+ // prefetchEnts reads the entries in the order given, coalescing runs of
+ // physically adjacent records of one pack into single reads.
+-func (src *storeRepSource) prefetchEnts(ents []repPrefetchEnt) {
+-	if len(ents) > 0 && src.s.hasRemoteBodies() {
++func (src *storeRepSource) prefetchEnts(ents []repPrefetchEnt, frontier bool) {
++	remote := src.s.hasRemoteBodies()
++	frontier = frontier && !remote
++	if len(ents) > 0 && remote {
+ 		sums := make([][32]byte, len(ents))
+ 		for i := range ents {
+ 			sums[i] = ents[i].sum
+@@ -107841,7 +107843,36 @@
+ 		src.plan(sums, nil)
+ 	}
+ 	if src.preB > repPrefetchCap/2 {
+-		src.pre, src.preB = nil, 0
++		if !frontier {
++			src.pre, src.preB = nil, 0
++		} else {
++			// Keep verified records still in the next ordered descriptor window.
++			// Generic hints have no such frontier and retain their old policy.
++			var next map[[32]byte][]byte
++			cost := 0
++			for _, e := range ents {
++				if v, ok := src.pre[e.sum]; ok && len(v) == int(e.loc.logical) {
++					if next == nil {
++						next = make(map[[32]byte][]byte)
++					}
++					if _, seen := next[e.sum]; !seen {
++						next[e.sum] = v
++						cost += len(v)
++					}
++				}
++			}
++			src.pre, src.preB = next, cost
++		}
++	}
++	if frontier {
++		remaining := ents[:0]
++		for _, e := range ents {
++			if v, ok := src.pre[e.sum]; ok && len(v) == int(e.loc.logical) {
++				continue
++			}
++			remaining = append(remaining, e)
++		}
++		ents = remaining
+ 	}
+ 	for i := 0; i < len(ents) && src.preB < repPrefetchCap; {
+ 		first := ents[i].loc
+@@ -147173,7 +147204,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "40b9109dadb102a9d675c9b2af9ca4ba5ebd20ffec5e20ea4bf6e2419a6a4622"
++const rgProducerSource = "33440dab7553ba7452d1e4d315bf21a00a35ded9096cf4a9f2b8c2d2513adfbe"
+ 
+ // END rgProducerSource
+ 

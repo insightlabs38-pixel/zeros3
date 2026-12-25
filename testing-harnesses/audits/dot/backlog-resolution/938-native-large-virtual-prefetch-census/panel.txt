@@ -1,0 +1,17 @@
+=== RUN   TestBacklogRepPrefetch938
+=== RUN   TestBacklogRepPrefetch938/0
+    zeros3_backlog_repprefetch938_test.go:200: prefetch938 file=0 mode=seq4k req=8192 refs=216 demand=215 fetched=215 events=215 repeat=0 repeatB=0 unused=0 unusedB=0 fetchedB=33507884 peak=15134170 shrinks=2 stored=1211363 calls=33 cpu=606.79ms wall=561.577241ms alloc=55425952
+    zeros3_backlog_repprefetch938_test.go:200: prefetch938 file=0 mode=seq64k req=512 refs=216 demand=215 fetched=215 events=215 repeat=0 repeatB=0 unused=0 unusedB=0 fetchedB=33507884 peak=15134170 shrinks=2 stored=1211363 calls=33 cpu=119.506ms wall=105.586839ms alloc=54904304
+    zeros3_backlog_repprefetch938_test.go:200: prefetch938 file=0 mode=seq1m req=32 refs=216 demand=215 fetched=215 events=215 repeat=0 repeatB=0 unused=0 unusedB=0 fetchedB=33507884 peak=10003232 shrinks=2 stored=1211363 calls=29 cpu=78.863ms wall=77.068176ms alloc=63689424
+    zeros3_backlog_repprefetch938_test.go:200: prefetch938 file=0 mode=scattered4k req=512 refs=216 demand=215 fetched=215 events=512 repeat=297 repeatB=46417873 unused=0 unusedB=0 fetchedB=79925757 peak=0 shrinks=0 stored=2899283 calls=512 cpu=183.31ms wall=176.355973ms alloc=130053480
+    zeros3_backlog_repprefetch938_test.go:200: prefetch938 file=0 mode=shifted4k req=512 refs=216 demand=32 fetched=32 events=512 repeat=480 repeatB=97971195 unused=0 unusedB=0 fetchedB=104502608 peak=0 shrinks=0 stored=3966736 calls=512 cpu=249.397ms wall=244.407301ms alloc=174194640
+=== RUN   TestBacklogRepPrefetch938/1
+    zeros3_backlog_repprefetch938_test.go:200: prefetch938 file=1 mode=seq4k req=8192 refs=383 demand=383 fetched=383 events=835 repeat=452 repeatB=41130219 unused=0 unusedB=0 fetchedB=74684651 peak=12213476 shrinks=4 stored=35609011 calls=137 cpu=408.45ms wall=383.759421ms alloc=122850056
+    zeros3_backlog_repprefetch938_test.go:200: prefetch938 file=1 mode=seq64k req=512 refs=383 demand=383 fetched=383 events=840 repeat=457 repeatB=41447738 unused=0 unusedB=0 fetchedB=75002170 peak=12213476 shrinks=4 stored=35724970 calls=141 cpu=1.336139s wall=1.118165164s alloc=90772472
+    zeros3_backlog_repprefetch938_test.go:200: prefetch938 file=1 mode=seq1m req=32 refs=383 demand=383 fetched=383 events=854 repeat=471 repeatB=41879908 unused=0 unusedB=0 fetchedB=75434340 peak=9084267 shrinks=4 stored=35992681 calls=151 cpu=334.082ms wall=328.078757ms alloc=82254816
+    zeros3_backlog_repprefetch938_test.go:200: prefetch938 file=1 mode=scattered4k req=512 refs=383 demand=383 fetched=383 events=512 repeat=129 repeatB=10959614 unused=0 unusedB=0 fetchedB=44514046 peak=0 shrinks=0 stored=21840701 calls=512 cpu=243.823ms wall=229.246225ms alloc=49143128
+    zeros3_backlog_repprefetch938_test.go:200: prefetch938 file=1 mode=shifted4k req=512 refs=383 demand=32 fetched=32 events=512 repeat=480 repeatB=41979570 unused=0 unusedB=0 fetchedB=44778208 peak=0 shrinks=0 stored=17192448 calls=512 cpu=280.984ms wall=262.489811ms alloc=49317384
+--- PASS: TestBacklogRepPrefetch938 (17.54s)
+    --- PASS: TestBacklogRepPrefetch938/0 (6.90s)
+    --- PASS: TestBacklogRepPrefetch938/1 (10.64s)
+PASS
