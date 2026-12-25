@@ -146,21 +146,21 @@ import (
 //    88856    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    89736    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //   109821    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   124345    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   132931    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   134028    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   135167    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   136604    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   137841    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   139296    Verified decoded-window cache (B9)
-//   142245    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   143590    Windowed and estimated similarity deltas (extracted dcore)
-//   146270    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   154456    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   160728    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   162949    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   166615    CLI dispatch, HTTP server/startup, and main
-//   187299    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   124420    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   133006    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   134103    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   135242    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   136679    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   137916    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   139371    Verified decoded-window cache (B9)
+//   142320    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   143665    Windowed and estimated similarity deltas (extracted dcore)
+//   146345    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   154531    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   160803    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   163024    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   166690    CLI dispatch, HTTP server/startup, and main
+//   187374    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -115817,7 +115817,7 @@ func (x *authLong) readAt(b authBody, p []byte, off int64) error {
 	}
 	at := authLongStarts(b)
 	for i := authLongFind(at, off); len(p) > 0; i++ {
-		us, err := x.produce(b, at, []int{i}, nil)
+		us, err := x.produce(b, at, []int{i}, nil, nil)
 		if err != nil {
 			return err
 		}
@@ -116285,6 +116285,10 @@ func (x *authLong) scatter(in *authLongBases, held [][]authLongCopy, n int, exts
 			continue
 		}
 		own := authLongBody(b)
+		var route *authProjection
+		if len(need) > 0 && x.canProject(b) {
+			route = &authProjection{copies: of, first: first, dst: exts}
+		}
 		for len(need) > 0 {
 			var parts []*authLongPart
 			size, k := int64(0), 0
@@ -116301,11 +116305,14 @@ func (x *authLong) scatter(in *authLongBases, held [][]authLongCopy, n int, exts
 				}
 				size, parts = size+n, append(parts, part)
 			}
-			us, err := x.produce(b, at, need[:k], parts)
+			us, err := x.produce(b, at, need[:k], parts, route)
 			if err != nil {
 				return err
 			}
 			if err := x.each(k, func(i int, _ *packHandles) error {
+				if us[i] == nil {
+					return nil
+				} // completed in place
 				cs := of(first + need[i])
 				if p := parts[i]; p != nil {
 					for j := range cs {
@@ -116376,9 +116383,65 @@ func authLongPartOf(cs []authLongCopy, n int64) *authLongPart {
 	return p
 }
 
+// A parent can ask a base delta to produce its bytes directly in
+// their final destinations. The existing stepper owns the destination
+// partition: plain copies address disjoint slices, residuals need the
+// ordinary scatter. No consumer may publish a window before fill joins.
+// Borrow neither programs nor destinations across that boundary.
+type authProjection struct {
+	copies func(int) []authLongCopy
+	first  int
+	dst    []authLongExt
+}
+
+// Use only independently checked deltas over pins. In particular,
+// do not turn a complete Win frame into a set of partial frame reads,
+// or replace any joint, planning or proof work.
+func (x *authLong) canProject(b authBody) bool {
+	d, ok := b.(*authDeltaBody)
+	if !ok || d.joint != nil || x.c.probeOnly || !x.c.ranged || x.c.sparse || x.c.trace != nil || x.c.fp != nil || x.c.vp != nil {
+		return false
+	}
+	for _, base := range d.bases {
+		if _, ok := base.(*authPinBody); !ok {
+			return false
+		}
+	}
+	return true
+}
+
+// Output in ascending source order with gaps. A given base byte can
+// route to one destination only. If a unit needs fanout, residuals or
+// reordering, materialize that unit through the existing bounded path.
+func (r *authProjection) appendUnit(exts []authLongExt, i int, at []int64, size int64) ([]authLongExt, bool) {
+	cs := r.copies(r.first + i)
+	// Each extra extent occupies up to 32 bytes before slice growth.
+	// Limit their total nominal size to 1/4 of the saved unit.
+	if len(cs) == 0 || int64(len(cs)) > size/128 {
+		return exts, false
+	}
+	var end int64
+	for _, c := range cs {
+		if c.n == 0 || c.n&authLongRes != 0 || int64(c.src) < end {
+			return exts, false
+		}
+		end = int64(c.src) + int64(c.n)
+		if end > at[i+1]-at[i] {
+			return exts, false
+		}
+	}
+	for _, c := range cs {
+		p := r.dst[c.ext].p
+		end := c.dst + c.n
+		exts = append(exts, authLongExt{at[i] + int64(c.src), p[c.dst:end:end]})
+	}
+	return exts, true
+}
+
 // produce returns the units need of the base b, whose unit starts are at: kept ones, those with a part only in that
 // part (nil in parts afterwards: the unit was kept whole), and the others whole.
-func (x *authLong) produce(b authBody, at []int64, need []int, parts []*authLongPart) ([][]byte, error) {
+// A nil output marks a unit routed into the parent's disjoint destination slices.
+func (x *authLong) produce(b authBody, at []int64, need []int, parts []*authLongPart, route *authProjection) ([][]byte, error) {
 	out := make([][]byte, len(need))
 	own := authLongBody(b)
 	var exts []authLongExt
@@ -116390,6 +116453,18 @@ func (x *authLong) produce(b authBody, at []int64, need []int, parts []*authLong
 			}
 			k++
 			continue
+		}
+		if route != nil {
+			i := need[k]
+			size := at[i+1] - at[i]
+			if parts[k] != nil {
+				size = parts[k].size
+			}
+			var projected bool
+			if exts, projected = route.appendUnit(exts, i, at, size); projected {
+				k++
+				continue
+			}
 		}
 		if k < len(parts) && parts[k] != nil {
 			p := make([]byte, parts[k].size)
@@ -116434,7 +116509,7 @@ func (x *authLong) produce(b authBody, at []int64, need []int, parts []*authLong
 	}
 	for k, i := range need {
 		key := authLongKey{b, int32(i), 0}
-		if x.kept[key] != nil || k < len(parts) && parts[k] != nil {
+		if out[k] == nil || x.kept[key] != nil || k < len(parts) && parts[k] != nil {
 			continue
 		}
 		x.kept[key] = out[k]
