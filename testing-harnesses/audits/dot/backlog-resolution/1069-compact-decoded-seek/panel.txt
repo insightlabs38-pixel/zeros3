@@ -1,0 +1,7 @@
+=== RUN   TestBacklogGzipIndex1069
+    zeros3_backlog_gzipindex1069_test.go:218: gzipindex1069 span=1048576 dedup=false rows=256 unique=256 json=4893944 binary=3677200 table=15476 verified_open_and_rows_ns=4909364
+    zeros3_backlog_gzipindex1069_test.go:218: gzipindex1069 span=1048576 dedup=true rows=256 unique=256 json=4893944 binary=3677200 table=15476 verified_open_and_rows_ns=7708070
+    zeros3_backlog_gzipindex1069_test.go:218: gzipindex1069 span=4194304 dedup=false rows=66 unique=66 json=1246026 binary=936246 table=4076 verified_open_and_rows_ns=1351872
+    zeros3_backlog_gzipindex1069_test.go:218: gzipindex1069 span=4194304 dedup=true rows=66 unique=66 json=1246026 binary=936246 table=4076 verified_open_and_rows_ns=1399383
+--- PASS: TestBacklogGzipIndex1069 (21.27s)
+PASS

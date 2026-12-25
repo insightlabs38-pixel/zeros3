@@ -1,0 +1,22 @@
+=== RUN   TestBacklogScrubNative1071
+2026/12/24 17:01:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:01:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:01:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_scrubnative1071_test.go:201: scrubnative1071 epoch=1 inventory=48 total=200640 budget=66880 spent=66880 packs=16 records=16 unverified=32 max_age=0
+    zeros3_backlog_scrubnative1071_test.go:201: scrubnative1071 epoch=2 inventory=48 total=200640 budget=66880 spent=62784 packs=16 records=16 unverified=16 max_age=1
+    zeros3_backlog_scrubnative1071_test.go:201: scrubnative1071 epoch=3 inventory=48 total=200640 budget=66880 spent=65708 packs=15 records=15 unverified=1 max_age=2
+    zeros3_backlog_scrubnative1071_test.go:201: scrubnative1071 epoch=4 inventory=48 total=200640 budget=66880 spent=66732 packs=15 records=15 unverified=0 max_age=3
+    zeros3_backlog_scrubnative1071_test.go:201: scrubnative1071 epoch=5 inventory=48 total=200640 budget=66880 spent=62932 packs=17 records=17 unverified=0 max_age=3
+2026/12/24 17:01:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:01:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:01:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 17:01:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_scrubnative1071_test.go:201: scrubnative1071 epoch=6 inventory=64 total=269568 budget=89856 spent=88100 packs=21 records=21 unverified=0 max_age=3
+    zeros3_backlog_scrubnative1071_test.go:201: scrubnative1071 epoch=7 inventory=64 total=269568 budget=89856 spent=86928 packs=20 records=20 unverified=0 max_age=3
+    zeros3_backlog_scrubnative1071_test.go:201: scrubnative1071 epoch=8 inventory=64 total=269568 budget=89856 spent=88100 packs=21 records=21 unverified=0 max_age=3
+    zeros3_backlog_scrubnative1071_test.go:201: scrubnative1071 epoch=9 inventory=64 total=269568 budget=89856 spent=88248 packs=22 records=22 unverified=0 max_age=3
+    zeros3_backlog_scrubnative1071_test.go:201: scrubnative1071 epoch=10 inventory=64 total=269568 budget=89856 spent=86928 packs=20 records=20 unverified=0 max_age=3
+    zeros3_backlog_scrubnative1071_test.go:201: scrubnative1071 epoch=11 inventory=64 total=269568 budget=89856 spent=89124 packs=21 records=21 unverified=0 max_age=3
+    zeros3_backlog_scrubnative1071_test.go:201: scrubnative1071 epoch=12 inventory=64 total=269568 budget=89856 spent=88100 packs=21 records=21 unverified=0 max_age=3
+--- PASS: TestBacklogScrubNative1071 (0.07s)
+PASS
