@@ -1,0 +1,27 @@
+=== RUN   TestBacklogDictionaryPool431
+=== RUN   TestBacklogDictionaryPool431/Go
+    zeros3_backlog_dictionarypool431_test.go:182: family=Go release=0 shared=false actual_records=32 pack_bytes=590887 dict_bytes=25036 repeated_dict_bytes=0 wall=2.433403833s
+    zeros3_backlog_dictionarypool431_test.go:182: family=Go release=0 shared=true actual_records=32 pack_bytes=587128 dict_bytes=25864 repeated_dict_bytes=0 wall=1.347622007s
+    zeros3_backlog_dictionarypool431_test.go:182: family=Go release=1 shared=false actual_records=32 pack_bytes=589497 dict_bytes=24784 repeated_dict_bytes=0 wall=1.271646279s
+    zeros3_backlog_dictionarypool431_test.go:182: family=Go release=1 shared=true actual_records=32 pack_bytes=585892 dict_bytes=25864 repeated_dict_bytes=25864 wall=1.699247913s
+    zeros3_backlog_dictionarypool431_test.go:182: family=Go release=2 shared=false actual_records=32 pack_bytes=589403 dict_bytes=24784 repeated_dict_bytes=24784 wall=1.972960907s
+    zeros3_backlog_dictionarypool431_test.go:182: family=Go release=2 shared=true actual_records=32 pack_bytes=585766 dict_bytes=25864 repeated_dict_bytes=25864 wall=966.650981ms
+    zeros3_backlog_dictionarypool431_test.go:182: family=Go release=3 shared=false actual_records=32 pack_bytes=593701 dict_bytes=24846 repeated_dict_bytes=0 wall=2.571460324s
+    zeros3_backlog_dictionarypool431_test.go:182: family=Go release=3 shared=true actual_records=32 pack_bytes=590230 dict_bytes=25864 repeated_dict_bytes=25864 wall=2.007132397s
+    zeros3_backlog_dictionarypool431_test.go:193: family=Go baseline=2363488 baseline_pool_lower=2338704 forced=2349016 forced_pool_lower=2271424 prospective_repeated_context_saving=77592
+=== RUN   TestBacklogDictionaryPool431/Gateway
+    zeros3_backlog_dictionarypool431_test.go:182: family=Gateway release=0 shared=false actual_records=24 pack_bytes=129540 dict_bytes=39274 repeated_dict_bytes=0 wall=617.739963ms
+    zeros3_backlog_dictionarypool431_test.go:182: family=Gateway release=0 shared=true actual_records=24 pack_bytes=162124 dict_bytes=17204 repeated_dict_bytes=0 wall=1.081326573s
+    zeros3_backlog_dictionarypool431_test.go:182: family=Gateway release=1 shared=false actual_records=28 pack_bytes=148323 dict_bytes=45398 repeated_dict_bytes=0 wall=561.559087ms
+    zeros3_backlog_dictionarypool431_test.go:182: family=Gateway release=1 shared=true actual_records=28 pack_bytes=187756 dict_bytes=17204 repeated_dict_bytes=17204 wall=420.298824ms
+    zeros3_backlog_dictionarypool431_test.go:182: family=Gateway release=2 shared=false actual_records=32 pack_bytes=164152 dict_bytes=50742 repeated_dict_bytes=0 wall=591.967913ms
+    zeros3_backlog_dictionarypool431_test.go:182: family=Gateway release=2 shared=true actual_records=32 pack_bytes=223402 dict_bytes=17204 repeated_dict_bytes=17204 wall=907.240025ms
+    zeros3_backlog_dictionarypool431_test.go:182: family=Gateway release=3 shared=false actual_records=32 pack_bytes=163989 dict_bytes=51038 repeated_dict_bytes=0 wall=666.199724ms
+    zeros3_backlog_dictionarypool431_test.go:182: family=Gateway release=3 shared=true actual_records=32 pack_bytes=222465 dict_bytes=17204 repeated_dict_bytes=17204 wall=418.916589ms
+    zeros3_backlog_dictionarypool431_test.go:182: family=Gateway release=4 shared=false actual_records=32 pack_bytes=171933 dict_bytes=53264 repeated_dict_bytes=0 wall=1.128575743s
+    zeros3_backlog_dictionarypool431_test.go:182: family=Gateway release=4 shared=true actual_records=32 pack_bytes=228932 dict_bytes=17204 repeated_dict_bytes=17204 wall=478.050548ms
+    zeros3_backlog_dictionarypool431_test.go:193: family=Gateway baseline=777937 baseline_pool_lower=777937 forced=1024679 forced_pool_lower=955863 prospective_repeated_context_saving=68816
+--- PASS: TestBacklogDictionaryPool431 (23.35s)
+    --- PASS: TestBacklogDictionaryPool431/Go (15.61s)
+    --- PASS: TestBacklogDictionaryPool431/Gateway (7.63s)
+PASS

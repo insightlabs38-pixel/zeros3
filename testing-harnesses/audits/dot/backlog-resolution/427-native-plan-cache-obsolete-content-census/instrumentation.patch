@@ -1,0 +1,10 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137464,6 +137464,7 @@
+ 	}
+ 	var k [32]byte
+ 	copy(k[:], h.Sum(nil))
++	backlogCache427Observe(kind, k, parts)
+ 	return k
+ }
+ 

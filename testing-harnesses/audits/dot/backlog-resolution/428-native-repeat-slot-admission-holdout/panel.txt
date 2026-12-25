@@ -1,0 +1,243 @@
+=== RUN   TestBacklogVolumeAdmit428
+=== RUN   TestBacklogVolumeAdmit428/Go-holdout/periodic
+    zeros3_backlog_volumeadmit428_test.go:97: family=Go-holdout mode=periodic lane=initial actual_rows=96 whole_rows=96 adjacent_whole_duplicates=0 packed_rows=96 whole_repeats=90 admitted=true
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=periodic lane=initial candidate=false rep=0 wall=5.427736ms alloc=273792
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=periodic lane=initial candidate=true rep=0 wall=5.692901ms alloc=116112
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=periodic lane=initial candidate=true rep=1 wall=7.75476ms alloc=116096
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=periodic lane=initial candidate=false rep=1 wall=5.848371ms alloc=273792
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=periodic lane=initial candidate=false rep=2 wall=5.217848ms alloc=273792
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=periodic lane=initial candidate=true rep=2 wall=7.559234ms alloc=116096
+    zeros3_backlog_volumeadmit428_test.go:97: family=Go-holdout mode=periodic lane=packed actual_rows=96 whole_rows=96 adjacent_whole_duplicates=0 packed_rows=96 whole_repeats=90 admitted=true
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=periodic lane=packed candidate=false rep=0 wall=4.731304ms alloc=273792
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=periodic lane=packed candidate=true rep=0 wall=4.955973ms alloc=116096
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=periodic lane=packed candidate=true rep=1 wall=5.111598ms alloc=116096
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=periodic lane=packed candidate=false rep=1 wall=4.873509ms alloc=273792
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=periodic lane=packed candidate=false rep=2 wall=4.186862ms alloc=273792
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=periodic lane=packed candidate=true rep=2 wall=4.460665ms alloc=116096
+=== RUN   TestBacklogVolumeAdmit428/Go-holdout/real
+    zeros3_backlog_volumeadmit428_test.go:97: family=Go-holdout mode=real lane=initial actual_rows=104 whole_rows=104 adjacent_whole_duplicates=0 packed_rows=104 whole_repeats=0 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=real lane=initial candidate=false rep=0 wall=48.057173ms alloc=4736888
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=real lane=initial candidate=true rep=0 wall=50.011615ms alloc=625280
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=real lane=initial candidate=true rep=1 wall=52.761748ms alloc=625280
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=real lane=initial candidate=false rep=1 wall=52.361974ms alloc=625280
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=real lane=initial candidate=false rep=2 wall=50.745593ms alloc=625280
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=real lane=initial candidate=true rep=2 wall=69.382329ms alloc=625296
+    zeros3_backlog_volumeadmit428_test.go:97: family=Go-holdout mode=real lane=packed actual_rows=104 whole_rows=104 adjacent_whole_duplicates=0 packed_rows=104 whole_repeats=0 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=real lane=packed candidate=false rep=0 wall=195.687252ms alloc=4736992
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=real lane=packed candidate=true rep=0 wall=1.381771374s alloc=10472832
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=real lane=packed candidate=true rep=1 wall=467.346888ms alloc=625680
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=real lane=packed candidate=false rep=1 wall=361.688229ms alloc=625664
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=real lane=packed candidate=false rep=2 wall=406.318045ms alloc=625680
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=real lane=packed candidate=true rep=2 wall=267.660479ms alloc=625664
+=== RUN   TestBacklogVolumeAdmit428/Go-holdout/mixed
+    zeros3_backlog_volumeadmit428_test.go:97: family=Go-holdout mode=mixed lane=initial actual_rows=94 whole_rows=94 adjacent_whole_duplicates=0 packed_rows=94 whole_repeats=62 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=mixed lane=initial candidate=false rep=0 wall=440.248539ms alloc=2733784
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=mixed lane=initial candidate=true rep=0 wall=23.995988ms alloc=293008
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=mixed lane=initial candidate=true rep=1 wall=19.178966ms alloc=293008
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=mixed lane=initial candidate=false rep=1 wall=17.53227ms alloc=292992
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=mixed lane=initial candidate=false rep=2 wall=17.883861ms alloc=292992
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=mixed lane=initial candidate=true rep=2 wall=18.080828ms alloc=292992
+    zeros3_backlog_volumeadmit428_test.go:97: family=Go-holdout mode=mixed lane=packed actual_rows=94 whole_rows=94 adjacent_whole_duplicates=0 packed_rows=94 whole_repeats=62 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=mixed lane=packed candidate=false rep=0 wall=45.452714ms alloc=3023704
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=mixed lane=packed candidate=true rep=0 wall=35.514299ms alloc=1681160
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=mixed lane=packed candidate=true rep=1 wall=25.478507ms alloc=1679744
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=mixed lane=packed candidate=false rep=1 wall=31.403172ms alloc=1679744
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=mixed lane=packed candidate=false rep=2 wall=52.130491ms alloc=1679744
+    zeros3_backlog_volumeadmit428_test.go:116: family=Go-holdout mode=mixed lane=packed candidate=true rep=2 wall=41.346529ms alloc=2326224
+=== RUN   TestBacklogVolumeAdmit428/ELF-holdout/periodic
+    zeros3_backlog_volumeadmit428_test.go:97: family=ELF-holdout mode=periodic lane=initial actual_rows=84 whole_rows=84 adjacent_whole_duplicates=0 packed_rows=84 whole_repeats=62 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=periodic lane=initial candidate=false rep=0 wall=2.253613ms alloc=278408
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=periodic lane=initial candidate=true rep=0 wall=2.989173ms alloc=273792
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=periodic lane=initial candidate=true rep=1 wall=2.180151ms alloc=273792
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=periodic lane=initial candidate=false rep=1 wall=2.402167ms alloc=273792
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=periodic lane=initial candidate=false rep=2 wall=1.698905ms alloc=273792
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=periodic lane=initial candidate=true rep=2 wall=3.387715ms alloc=273792
+    zeros3_backlog_volumeadmit428_test.go:97: family=ELF-holdout mode=periodic lane=packed actual_rows=84 whole_rows=84 adjacent_whole_duplicates=0 packed_rows=84 whole_repeats=62 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=periodic lane=packed candidate=false rep=0 wall=2.001332ms alloc=278432
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=periodic lane=packed candidate=true rep=0 wall=1.951417ms alloc=273792
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=periodic lane=packed candidate=true rep=1 wall=2.92086ms alloc=273792
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=periodic lane=packed candidate=false rep=1 wall=1.473434ms alloc=273792
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=periodic lane=packed candidate=false rep=2 wall=1.346042ms alloc=273792
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=periodic lane=packed candidate=true rep=2 wall=1.129795ms alloc=273792
+=== RUN   TestBacklogVolumeAdmit428/ELF-holdout/real
+    zeros3_backlog_volumeadmit428_test.go:97: family=ELF-holdout mode=real lane=initial actual_rows=78 whole_rows=78 adjacent_whole_duplicates=0 packed_rows=78 whole_repeats=0 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=real lane=initial candidate=false rep=0 wall=22.478543ms alloc=1560192
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=real lane=initial candidate=true rep=0 wall=42.820374ms alloc=558464
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=real lane=initial candidate=true rep=1 wall=1.023971652s alloc=558464
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=real lane=initial candidate=false rep=1 wall=178.161524ms alloc=3180184
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=real lane=initial candidate=false rep=2 wall=50.878816ms alloc=558464
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=real lane=initial candidate=true rep=2 wall=28.871879ms alloc=558464
+    zeros3_backlog_volumeadmit428_test.go:97: family=ELF-holdout mode=real lane=packed actual_rows=78 whole_rows=78 adjacent_whole_duplicates=0 packed_rows=78 whole_repeats=0 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=real lane=packed candidate=false rep=0 wall=129.192403ms alloc=1727872
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=real lane=packed candidate=true rep=0 wall=134.045458ms alloc=559024
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=real lane=packed candidate=true rep=1 wall=143.602288ms alloc=558848
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=real lane=packed candidate=false rep=1 wall=229.78885ms alloc=559040
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=real lane=packed candidate=false rep=2 wall=199.664565ms alloc=558848
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=real lane=packed candidate=true rep=2 wall=101.081826ms alloc=559024
+=== RUN   TestBacklogVolumeAdmit428/ELF-holdout/mixed
+    zeros3_backlog_volumeadmit428_test.go:97: family=ELF-holdout mode=mixed lane=initial actual_rows=88 whole_rows=88 adjacent_whole_duplicates=0 packed_rows=88 whole_repeats=42 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=mixed lane=initial candidate=false rep=0 wall=5.478402ms alloc=544480
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=mixed lane=initial candidate=true rep=0 wall=3.974792ms alloc=273792
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=mixed lane=initial candidate=true rep=1 wall=1.98046ms alloc=273792
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=mixed lane=initial candidate=false rep=1 wall=4.204327ms alloc=273792
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=mixed lane=initial candidate=false rep=2 wall=1.684222ms alloc=273792
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=mixed lane=initial candidate=true rep=2 wall=2.07921ms alloc=273792
+    zeros3_backlog_volumeadmit428_test.go:97: family=ELF-holdout mode=mixed lane=packed actual_rows=88 whole_rows=88 adjacent_whole_duplicates=0 packed_rows=88 whole_repeats=42 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=mixed lane=packed candidate=false rep=0 wall=852.359582ms alloc=1101544
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=mixed lane=packed candidate=true rep=0 wall=11.602577ms alloc=273792
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=mixed lane=packed candidate=true rep=1 wall=7.984944ms alloc=273808
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=mixed lane=packed candidate=false rep=1 wall=19.090554ms alloc=273792
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=mixed lane=packed candidate=false rep=2 wall=19.303172ms alloc=273792
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF-holdout mode=mixed lane=packed candidate=true rep=2 wall=12.974268ms alloc=273792
+=== RUN   TestBacklogVolumeAdmit428/CLDR/periodic
+    zeros3_backlog_volumeadmit428_test.go:97: family=CLDR mode=periodic lane=initial actual_rows=97 whole_rows=97 adjacent_whole_duplicates=0 packed_rows=97 whole_repeats=89 admitted=true
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=periodic lane=initial candidate=false rep=0 wall=10.742509ms alloc=374848
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=periodic lane=initial candidate=true rep=0 wall=9.15347ms alloc=116096
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=periodic lane=initial candidate=true rep=1 wall=14.26803ms alloc=116096
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=periodic lane=initial candidate=false rep=1 wall=18.704559ms alloc=339328
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=periodic lane=initial candidate=false rep=2 wall=8.548946ms alloc=339328
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=periodic lane=initial candidate=true rep=2 wall=17.923326ms alloc=116096
+    zeros3_backlog_volumeadmit428_test.go:97: family=CLDR mode=periodic lane=packed actual_rows=97 whole_rows=97 adjacent_whole_duplicates=0 packed_rows=97 whole_repeats=89 admitted=true
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=periodic lane=packed candidate=false rep=0 wall=34.736223ms alloc=589976
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=periodic lane=packed candidate=true rep=0 wall=19.01625ms alloc=116096
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=periodic lane=packed candidate=true rep=1 wall=16.380681ms alloc=116096
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=periodic lane=packed candidate=false rep=1 wall=11.760725ms alloc=339328
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=periodic lane=packed candidate=false rep=2 wall=9.317468ms alloc=339328
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=periodic lane=packed candidate=true rep=2 wall=13.891463ms alloc=116096
+=== RUN   TestBacklogVolumeAdmit428/CLDR/real
+    zeros3_backlog_volumeadmit428_test.go:97: family=CLDR mode=real lane=initial actual_rows=112 whole_rows=112 adjacent_whole_duplicates=0 packed_rows=112 whole_repeats=0 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=real lane=initial candidate=false rep=0 wall=168.418708ms alloc=8833384
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=real lane=initial candidate=true rep=0 wall=188.227423ms alloc=654720
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=real lane=initial candidate=true rep=1 wall=193.316357ms alloc=654720
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=real lane=initial candidate=false rep=1 wall=178.394719ms alloc=654720
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=real lane=initial candidate=false rep=2 wall=145.313098ms alloc=654736
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=real lane=initial candidate=true rep=2 wall=1.582875267s alloc=654736
+    zeros3_backlog_volumeadmit428_test.go:97: family=CLDR mode=real lane=packed actual_rows=112 whole_rows=112 adjacent_whole_duplicates=0 packed_rows=112 whole_repeats=0 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=real lane=packed candidate=false rep=0 wall=301.349056ms alloc=66313472
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=real lane=packed candidate=true rep=0 wall=319.387229ms alloc=62250496
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=real lane=packed candidate=true rep=1 wall=1.271304804s alloc=62282184
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=real lane=packed candidate=false rep=1 wall=273.781659ms alloc=62249400
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=real lane=packed candidate=false rep=2 wall=320.579485ms alloc=62249416
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=real lane=packed candidate=true rep=2 wall=316.806007ms alloc=62249400
+=== RUN   TestBacklogVolumeAdmit428/CLDR/mixed
+    zeros3_backlog_volumeadmit428_test.go:97: family=CLDR mode=mixed lane=initial actual_rows=100 whole_rows=100 adjacent_whole_duplicates=0 packed_rows=100 whole_repeats=62 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=mixed lane=initial candidate=false rep=0 wall=23.769245ms alloc=1553080
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=mixed lane=initial candidate=true rep=0 wall=5.988682ms alloc=339328
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=mixed lane=initial candidate=true rep=1 wall=5.418611ms alloc=339328
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=mixed lane=initial candidate=false rep=1 wall=5.427464ms alloc=339328
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=mixed lane=initial candidate=false rep=2 wall=17.755697ms alloc=339328
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=mixed lane=initial candidate=true rep=2 wall=4.748249ms alloc=339328
+    zeros3_backlog_volumeadmit428_test.go:97: family=CLDR mode=mixed lane=packed actual_rows=100 whole_rows=100 adjacent_whole_duplicates=0 packed_rows=100 whole_repeats=62 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=mixed lane=packed candidate=false rep=0 wall=13.730425ms alloc=2713616
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=mixed lane=packed candidate=true rep=0 wall=4.377549ms alloc=339328
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=mixed lane=packed candidate=true rep=1 wall=4.211288ms alloc=339328
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=mixed lane=packed candidate=false rep=1 wall=4.1263ms alloc=339328
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=mixed lane=packed candidate=false rep=2 wall=4.599879ms alloc=339328
+    zeros3_backlog_volumeadmit428_test.go:116: family=CLDR mode=mixed lane=packed candidate=true rep=2 wall=5.134062ms alloc=339328
+=== RUN   TestBacklogVolumeAdmit428/DEX/periodic
+    zeros3_backlog_volumeadmit428_test.go:97: family=DEX mode=periodic lane=initial actual_rows=1024 whole_rows=1024 adjacent_whole_duplicates=0 packed_rows=1024 whole_repeats=960 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=periodic lane=initial candidate=false rep=0 wall=17.878242ms alloc=4126080
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=periodic lane=initial candidate=true rep=0 wall=30.230922ms alloc=4126080
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=periodic lane=initial candidate=true rep=1 wall=8.688707ms alloc=4126080
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=periodic lane=initial candidate=false rep=1 wall=10.319249ms alloc=4126080
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=periodic lane=initial candidate=false rep=2 wall=8.394299ms alloc=4126096
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=periodic lane=initial candidate=true rep=2 wall=10.292849ms alloc=4126080
+    zeros3_backlog_volumeadmit428_test.go:97: family=DEX mode=periodic lane=packed actual_rows=1024 whole_rows=1024 adjacent_whole_duplicates=0 packed_rows=1024 whole_repeats=960 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=periodic lane=packed candidate=false rep=0 wall=7.304318ms alloc=4126080
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=periodic lane=packed candidate=true rep=0 wall=6.042193ms alloc=4126080
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=periodic lane=packed candidate=true rep=1 wall=6.248654ms alloc=4126080
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=periodic lane=packed candidate=false rep=1 wall=7.274252ms alloc=4126080
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=periodic lane=packed candidate=false rep=2 wall=7.24609ms alloc=4126080
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=periodic lane=packed candidate=true rep=2 wall=18.65196ms alloc=4126096
+=== RUN   TestBacklogVolumeAdmit428/DEX/real
+    zeros3_backlog_volumeadmit428_test.go:97: family=DEX mode=real lane=initial actual_rows=658 whole_rows=658 adjacent_whole_duplicates=0 packed_rows=658 whole_repeats=0 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=real lane=initial candidate=false rep=0 wall=400.225478ms alloc=7399904
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=real lane=initial candidate=true rep=0 wall=98.343543ms alloc=3032448
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=real lane=initial candidate=true rep=1 wall=109.081008ms alloc=3032448
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=real lane=initial candidate=false rep=1 wall=98.733076ms alloc=3032728
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=real lane=initial candidate=false rep=2 wall=105.100859ms alloc=3032464
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=real lane=initial candidate=true rep=2 wall=98.29881ms alloc=3032448
+    zeros3_backlog_volumeadmit428_test.go:97: family=DEX mode=real lane=packed actual_rows=658 whole_rows=658 adjacent_whole_duplicates=0 packed_rows=658 whole_repeats=0 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=real lane=packed candidate=false rep=0 wall=407.103064ms alloc=6216720
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=real lane=packed candidate=true rep=0 wall=1.149103647s alloc=3032848
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=real lane=packed candidate=true rep=1 wall=410.126673ms alloc=3032848
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=real lane=packed candidate=false rep=1 wall=413.124408ms alloc=3033024
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=real lane=packed candidate=false rep=2 wall=391.35377ms alloc=3033008
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=real lane=packed candidate=true rep=2 wall=387.202282ms alloc=3034104
+=== RUN   TestBacklogVolumeAdmit428/DEX/mixed
+    zeros3_backlog_volumeadmit428_test.go:97: family=DEX mode=mixed lane=initial actual_rows=931 whole_rows=931 adjacent_whole_duplicates=0 packed_rows=931 whole_repeats=702 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=mixed lane=initial candidate=false rep=0 wall=45.341336ms alloc=5444208
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=mixed lane=initial candidate=true rep=0 wall=35.868654ms alloc=4461952
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=mixed lane=initial candidate=true rep=1 wall=1.033502476s alloc=4461952
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=mixed lane=initial candidate=false rep=1 wall=85.050127ms alloc=4462232
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=mixed lane=initial candidate=false rep=2 wall=60.079127ms alloc=4461952
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=mixed lane=initial candidate=true rep=2 wall=114.574202ms alloc=4732288
+    zeros3_backlog_volumeadmit428_test.go:97: family=DEX mode=mixed lane=packed actual_rows=931 whole_rows=931 adjacent_whole_duplicates=0 packed_rows=931 whole_repeats=702 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=mixed lane=packed candidate=false rep=0 wall=132.377542ms alloc=5445864
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=mixed lane=packed candidate=true rep=0 wall=95.400144ms alloc=4462352
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=mixed lane=packed candidate=true rep=1 wall=123.840662ms alloc=4462336
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=mixed lane=packed candidate=false rep=1 wall=111.310775ms alloc=4462336
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=mixed lane=packed candidate=false rep=2 wall=127.975294ms alloc=5003536
+    zeros3_backlog_volumeadmit428_test.go:116: family=DEX mode=mixed lane=packed candidate=true rep=2 wall=123.747677ms alloc=4463432
+=== RUN   TestBacklogVolumeAdmit428/ELF/periodic
+    zeros3_backlog_volumeadmit428_test.go:97: family=ELF mode=periodic lane=initial actual_rows=273 whole_rows=273 adjacent_whole_duplicates=0 packed_rows=273 whole_repeats=254 admitted=true
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=periodic lane=initial candidate=false rep=0 wall=9.793786ms alloc=1119928
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=periodic lane=initial candidate=true rep=0 wall=4.693406ms alloc=503168
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=periodic lane=initial candidate=true rep=1 wall=5.419382ms alloc=503168
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=periodic lane=initial candidate=false rep=1 wall=5.702499ms alloc=1080704
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=periodic lane=initial candidate=false rep=2 wall=5.377949ms alloc=1080704
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=periodic lane=initial candidate=true rep=2 wall=43.542029ms alloc=503168
+    zeros3_backlog_volumeadmit428_test.go:97: family=ELF mode=periodic lane=packed actual_rows=273 whole_rows=273 adjacent_whole_duplicates=0 packed_rows=273 whole_repeats=254 admitted=true
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=periodic lane=packed candidate=false rep=0 wall=30.197161ms alloc=1119952
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=periodic lane=packed candidate=true rep=0 wall=7.073779ms alloc=503168
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=periodic lane=packed candidate=true rep=1 wall=6.889091ms alloc=503168
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=periodic lane=packed candidate=false rep=1 wall=6.580606ms alloc=1080704
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=periodic lane=packed candidate=false rep=2 wall=5.170326ms alloc=1080704
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=periodic lane=packed candidate=true rep=2 wall=4.038146ms alloc=503168
+=== RUN   TestBacklogVolumeAdmit428/ELF/real
+    zeros3_backlog_volumeadmit428_test.go:97: family=ELF mode=real lane=initial actual_rows=250 whole_rows=250 adjacent_whole_duplicates=0 packed_rows=250 whole_repeats=0 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=real lane=initial candidate=false rep=0 wall=142.565023ms alloc=4895648
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=real lane=initial candidate=true rep=0 wall=936.072227ms alloc=1210256
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=real lane=initial candidate=true rep=1 wall=103.762876ms alloc=1210240
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=real lane=initial candidate=false rep=1 wall=111.39291ms alloc=1210240
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=real lane=initial candidate=false rep=2 wall=115.272919ms alloc=1210240
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=real lane=initial candidate=true rep=2 wall=83.873151ms alloc=1210240
+    zeros3_backlog_volumeadmit428_test.go:97: family=ELF mode=real lane=packed actual_rows=250 whole_rows=250 adjacent_whole_duplicates=0 packed_rows=250 whole_repeats=0 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=real lane=packed candidate=false rep=0 wall=343.588548ms alloc=4944080
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=real lane=packed candidate=true rep=0 wall=1.142315763s alloc=3832592
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=real lane=packed candidate=true rep=1 wall=429.192904ms alloc=1210800
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=real lane=packed candidate=false rep=1 wall=391.876388ms alloc=1210640
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=real lane=packed candidate=false rep=2 wall=408.9261ms alloc=1210624
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=real lane=packed candidate=true rep=2 wall=493.191979ms alloc=1211896
+=== RUN   TestBacklogVolumeAdmit428/ELF/mixed
+    zeros3_backlog_volumeadmit428_test.go:97: family=ELF mode=mixed lane=initial actual_rows=261 whole_rows=261 adjacent_whole_duplicates=0 packed_rows=261 whole_repeats=184 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=mixed lane=initial candidate=false rep=0 wall=29.762215ms alloc=2290984
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=mixed lane=initial candidate=true rep=0 wall=12.474043ms alloc=1080704
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=mixed lane=initial candidate=true rep=1 wall=15.17418ms alloc=1080704
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=mixed lane=initial candidate=false rep=1 wall=16.031945ms alloc=1080704
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=mixed lane=initial candidate=false rep=2 wall=16.050713ms alloc=1080704
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=mixed lane=initial candidate=true rep=2 wall=25.492298ms alloc=1080704
+    zeros3_backlog_volumeadmit428_test.go:97: family=ELF mode=mixed lane=packed actual_rows=261 whole_rows=261 adjacent_whole_duplicates=0 packed_rows=261 whole_repeats=184 admitted=false
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=mixed lane=packed candidate=false rep=0 wall=31.418376ms alloc=2568416
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=mixed lane=packed candidate=true rep=0 wall=23.822127ms alloc=1080704
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=mixed lane=packed candidate=true rep=1 wall=9.075723ms alloc=1080704
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=mixed lane=packed candidate=false rep=1 wall=6.878375ms alloc=1080704
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=mixed lane=packed candidate=false rep=2 wall=5.975792ms alloc=1080704
+    zeros3_backlog_volumeadmit428_test.go:116: family=ELF mode=mixed lane=packed candidate=true rep=2 wall=5.744723ms alloc=1080720
+--- PASS: TestBacklogVolumeAdmit428 (35.34s)
+    --- PASS: TestBacklogVolumeAdmit428/Go-holdout/periodic (0.16s)
+    --- PASS: TestBacklogVolumeAdmit428/Go-holdout/real (4.37s)
+    --- PASS: TestBacklogVolumeAdmit428/Go-holdout/mixed (2.97s)
+    --- PASS: TestBacklogVolumeAdmit428/ELF-holdout/periodic (0.16s)
+    --- PASS: TestBacklogVolumeAdmit428/ELF-holdout/real (2.83s)
+    --- PASS: TestBacklogVolumeAdmit428/ELF-holdout/mixed (1.68s)
+    --- PASS: TestBacklogVolumeAdmit428/CLDR/periodic (0.44s)
+    --- PASS: TestBacklogVolumeAdmit428/CLDR/real (6.19s)
+    --- PASS: TestBacklogVolumeAdmit428/CLDR/mixed (0.35s)
+    --- PASS: TestBacklogVolumeAdmit428/DEX/periodic (0.19s)
+    --- PASS: TestBacklogVolumeAdmit428/DEX/real (5.24s)
+    --- PASS: TestBacklogVolumeAdmit428/DEX/mixed (2.37s)
+    --- PASS: TestBacklogVolumeAdmit428/ELF/periodic (0.33s)
+    --- PASS: TestBacklogVolumeAdmit428/ELF/real (5.40s)
+    --- PASS: TestBacklogVolumeAdmit428/ELF/mixed (2.23s)
+PASS

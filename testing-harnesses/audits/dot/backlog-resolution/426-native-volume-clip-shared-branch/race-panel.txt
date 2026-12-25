@@ -1,0 +1,432 @@
+=== RUN   TestDF45ProducerIdentity
+    zeros3_backlog_identity_test.go:148: L: 4907 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Close interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Extents interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Info interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.ReadAt interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: E: 192 declarations, digest 8775707594f3334b, escapes []
+    zeros3_backlog_identity_test.go:148: N: 4920 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Close interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Extents interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Info interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.ReadAt interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: C: 335 declarations, digest 890df524ccaf18a6, escapes []
+    zeros3_backlog_identity_test.go:148: F: 5822 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Close interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Extents interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Info interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.ReadAt interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: J: 373 declarations, digest 663dfb863afb9405, escapes []
+    zeros3_backlog_identity_test.go:148: P: 784 declarations, digest a04ee90d596b1e3f, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_backlog_identity_test.go:148: O: 813 declarations, digest a04ee90d596b1e3f, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_backlog_identity_test.go:148: Z: 532 declarations, digest , escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: H: 79 declarations, digest 9829d82c6f0de33f, escapes []
+    zeros3_backlog_identity_test.go:148: S: 192 declarations, digest ab67fc4e9a555f95, escapes []
+    zeros3_backlog_identity_test.go:148: D: 192 declarations, digest 8775707594f3334b, escapes []
+    zeros3_backlog_identity_test.go:148: R: 86 declarations, digest 548b1393e10f48eb, escapes []
+    zeros3_backlog_identity_test.go:148: K: 4907 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Close interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Extents interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Info interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.ReadAt interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (60.32s)
+=== RUN   TestBacklogVolumeClip426
+=== RUN   TestBacklogVolumeClip426/dense
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=64 rep=0 candidate=false reads=256 wall=539.092892ms alloc=38943488
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=64 rep=0 candidate=true reads=256 wall=461.736922ms alloc=39623736
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=64 rep=1 candidate=true reads=256 wall=73.211497ms alloc=3329256
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=64 rep=1 candidate=false reads=256 wall=57.073487ms alloc=6419608
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=64 rep=2 candidate=false reads=256 wall=59.001057ms alloc=3825512
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=64 rep=2 candidate=true reads=256 wall=53.636263ms alloc=2923176
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=4096 rep=0 candidate=false reads=256 wall=639.72701ms alloc=20824920
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=4096 rep=0 candidate=true reads=256 wall=317.273007ms alloc=14385080
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=4096 rep=1 candidate=true reads=256 wall=63.351996ms alloc=4801432
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=4096 rep=1 candidate=false reads=256 wall=61.039035ms alloc=4905384
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=4096 rep=2 candidate=false reads=256 wall=55.791472ms alloc=6220792
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=4096 rep=2 candidate=true reads=256 wall=51.437218ms alloc=3488000
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=65537 rep=0 candidate=false reads=32 wall=126.067542ms alloc=7855672
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=65537 rep=0 candidate=true reads=32 wall=129.939201ms alloc=4512760
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=65537 rep=1 candidate=true reads=32 wall=36.084423ms alloc=1250224
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=65537 rep=1 candidate=false reads=32 wall=31.815714ms alloc=2884456
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=65537 rep=2 candidate=false reads=32 wall=35.176609ms alloc=3333080
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=65537 rep=2 candidate=true reads=32 wall=26.635614ms alloc=435464
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=1048576 rep=0 candidate=false reads=32 wall=1.740655379s alloc=53017192
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=1048576 rep=0 candidate=true reads=32 wall=545.367704ms alloc=11142792
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=1048576 rep=1 candidate=true reads=32 wall=425.025682ms alloc=6272208
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=1048576 rep=1 candidate=false reads=32 wall=1.018043395s alloc=44424984
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=1048576 rep=2 candidate=false reads=32 wall=578.312875ms alloc=43991104
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=1 size=1048576 rep=2 candidate=true reads=32 wall=481.68188ms alloc=4810768
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=4096 gen=1 rep=0 candidate=false reads=32 wall=2.656291192s alloc=32281488
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=4096 gen=1 rep=0 candidate=true reads=32 wall=1.900695867s alloc=22555752
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=4096 gen=1 rep=1 candidate=true reads=32 wall=1.698535701s alloc=26786976
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=4096 gen=1 rep=1 candidate=false reads=32 wall=1.832330297s alloc=27804568
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=4096 gen=1 rep=2 candidate=false reads=32 wall=1.291913247s alloc=25698384
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=4096 gen=1 rep=2 candidate=true reads=32 wall=1.80376008s alloc=23146392
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=64 rep=0 candidate=false reads=256 wall=19.33376ms alloc=1699248
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=64 rep=0 candidate=true reads=256 wall=12.225358ms alloc=585040
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=64 rep=1 candidate=true reads=256 wall=2.577081ms alloc=220032
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=64 rep=1 candidate=false reads=256 wall=4.787388ms alloc=1283872
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=64 rep=2 candidate=false reads=256 wall=4.460614ms alloc=1283872
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=64 rep=2 candidate=true reads=256 wall=3.634467ms alloc=220032
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=4096 rep=0 candidate=false reads=256 wall=10.913517ms alloc=2620976
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=4096 rep=0 candidate=true reads=256 wall=11.202814ms alloc=263568
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=4096 rep=1 candidate=true reads=256 wall=9.516117ms alloc=255008
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=4096 rep=1 candidate=false reads=256 wall=12.13429ms alloc=2891072
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=4096 rep=2 candidate=false reads=256 wall=12.367191ms alloc=2923840
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=4096 rep=2 candidate=true reads=256 wall=8.856993ms alloc=255008
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=65537 rep=0 candidate=false reads=32 wall=16.958554ms alloc=2870040
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=65537 rep=0 candidate=true reads=32 wall=25.488312ms alloc=396632
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=65537 rep=1 candidate=true reads=32 wall=12.738553ms alloc=80128
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=65537 rep=1 candidate=false reads=32 wall=13.463922ms alloc=2439264
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=65537 rep=2 candidate=false reads=32 wall=19.2999ms alloc=2439264
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=65537 rep=2 candidate=true reads=32 wall=10.009131ms alloc=80128
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=1048576 rep=0 candidate=false reads=32 wall=239.517644ms alloc=34648224
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=1048576 rep=0 candidate=true reads=32 wall=129.751018ms alloc=831808
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=1048576 rep=1 candidate=true reads=32 wall=128.602895ms alloc=831808
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=1048576 rep=1 candidate=false reads=32 wall=773.182803ms alloc=34648224
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=1048576 rep=2 candidate=false reads=32 wall=245.746924ms alloc=34648224
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=4096 gen=2 size=1048576 rep=2 candidate=true reads=32 wall=142.844896ms alloc=831808
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=4096 gen=2 rep=0 candidate=false reads=32 wall=462.051022ms alloc=8617584
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=4096 gen=2 rep=0 candidate=true reads=32 wall=506.012855ms alloc=9583776
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=4096 gen=2 rep=1 candidate=true reads=32 wall=1.026707947s alloc=9794048
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=4096 gen=2 rep=1 candidate=false reads=32 wall=492.359444ms alloc=11509200
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=4096 gen=2 rep=2 candidate=false reads=32 wall=496.878523ms alloc=11008168
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=4096 gen=2 rep=2 candidate=true reads=32 wall=872.755014ms alloc=10799424
+=== RUN   TestBacklogVolumeClip426/sparse
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=64 rep=0 candidate=false reads=256 wall=429.790326ms alloc=17416544
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=64 rep=0 candidate=true reads=256 wall=654.232802ms alloc=15285320
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=64 rep=1 candidate=true reads=256 wall=48.771964ms alloc=415080
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=64 rep=1 candidate=false reads=256 wall=59.47334ms alloc=2019304
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=64 rep=2 candidate=false reads=256 wall=53.706755ms alloc=1839832
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=64 rep=2 candidate=true reads=256 wall=10.845244ms alloc=684648
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=4096 rep=0 candidate=false reads=256 wall=138.326476ms alloc=6373864
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=4096 rep=0 candidate=true reads=256 wall=55.388052ms alloc=3985880
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=4096 rep=1 candidate=true reads=256 wall=12.499562ms alloc=497880
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=4096 rep=1 candidate=false reads=256 wall=16.629966ms alloc=2599944
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=4096 rep=2 candidate=false reads=256 wall=21.843343ms alloc=2261928
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=4096 rep=2 candidate=true reads=256 wall=25.348495ms alloc=436072
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=65537 rep=0 candidate=false reads=32 wall=98.723474ms alloc=3667824
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=65537 rep=0 candidate=true reads=32 wall=75.080819ms alloc=1645456
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=65537 rep=1 candidate=true reads=32 wall=19.560181ms alloc=386856
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=65537 rep=1 candidate=false reads=32 wall=21.56658ms alloc=2399624
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=65537 rep=2 candidate=false reads=32 wall=25.48787ms alloc=2702728
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=65537 rep=2 candidate=true reads=32 wall=17.953735ms alloc=513416
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=1048576 rep=0 candidate=false reads=32 wall=726.396307ms alloc=47401664
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=1048576 rep=0 candidate=true reads=32 wall=878.132332ms alloc=9343744
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=1048576 rep=1 candidate=true reads=32 wall=439.060413ms alloc=5270416
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=1048576 rep=1 candidate=false reads=32 wall=544.429404ms alloc=40239032
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=1048576 rep=2 candidate=false reads=32 wall=599.452791ms alloc=43086432
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=1 size=1048576 rep=2 candidate=true reads=32 wall=492.928024ms alloc=6392616
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=4096 gen=1 rep=0 candidate=false reads=32 wall=467.241999ms alloc=10385960
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=4096 gen=1 rep=0 candidate=true reads=32 wall=564.402544ms alloc=11685400
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=4096 gen=1 rep=1 candidate=true reads=32 wall=671.341276ms alloc=8511640
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=4096 gen=1 rep=1 candidate=false reads=32 wall=463.994576ms alloc=6425960
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=4096 gen=1 rep=2 candidate=false reads=32 wall=591.531542ms alloc=4434248
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=4096 gen=1 rep=2 candidate=true reads=32 wall=445.978266ms alloc=7225016
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=64 rep=0 candidate=false reads=256 wall=12.526772ms alloc=1524888
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=64 rep=0 candidate=true reads=256 wall=4.512693ms alloc=170312
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=64 rep=1 candidate=true reads=256 wall=1.319021ms alloc=143720
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=64 rep=1 candidate=false reads=256 wall=2.401075ms alloc=1208040
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=64 rep=2 candidate=false reads=256 wall=3.53269ms alloc=1208040
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=64 rep=2 candidate=true reads=256 wall=1.771334ms alloc=143720
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=4096 rep=0 candidate=false reads=256 wall=6.602147ms alloc=2261864
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=4096 rep=0 candidate=true reads=256 wall=3.856112ms alloc=165672
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=4096 rep=1 candidate=true reads=256 wall=4.235616ms alloc=165672
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=4096 rep=1 candidate=false reads=256 wall=5.422677ms alloc=2261864
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=4096 rep=2 candidate=false reads=256 wall=6.695409ms alloc=2261864
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=4096 rep=2 candidate=true reads=256 wall=4.412802ms alloc=165672
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=65537 rep=0 candidate=false reads=32 wall=15.786184ms alloc=3117272
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=65537 rep=0 candidate=true reads=32 wall=13.685061ms alloc=165920
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=65537 rep=1 candidate=true reads=32 wall=4.630751ms alloc=39520
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=65537 rep=1 candidate=false reads=32 wall=12.426831ms alloc=2398816
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=65537 rep=2 candidate=false reads=32 wall=8.851234ms alloc=2398816
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=65537 rep=2 candidate=true reads=32 wall=3.99444ms alloc=39520
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=1048576 rep=0 candidate=false reads=32 wall=152.722064ms alloc=34119104
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=1048576 rep=0 candidate=true reads=32 wall=81.61525ms alloc=303648
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=1048576 rep=1 candidate=true reads=32 wall=77.697861ms alloc=303648
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=1048576 rep=1 candidate=false reads=32 wall=120.235111ms alloc=34119104
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=1048576 rep=2 candidate=false reads=32 wall=137.435115ms alloc=34119104
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=4096 gen=2 size=1048576 rep=2 candidate=true reads=32 wall=94.185909ms alloc=303648
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=4096 gen=2 rep=0 candidate=false reads=32 wall=97.682618ms alloc=193096
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=4096 gen=2 rep=0 candidate=true reads=32 wall=79.699047ms alloc=193096
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=4096 gen=2 rep=1 candidate=true reads=32 wall=95.92713ms alloc=193096
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=4096 gen=2 rep=1 candidate=false reads=32 wall=70.687682ms alloc=193096
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=4096 gen=2 rep=2 candidate=false reads=32 wall=92.480925ms alloc=193096
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=4096 gen=2 rep=2 candidate=true reads=32 wall=75.270105ms alloc=193096
+=== RUN   TestBacklogVolumeClip426/dense#01
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=64 rep=0 candidate=false reads=256 wall=1.420940668s alloc=67149192
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=64 rep=0 candidate=true reads=256 wall=222.071791ms alloc=5412504
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=64 rep=1 candidate=true reads=256 wall=57.634244ms alloc=3274208
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=64 rep=1 candidate=false reads=256 wall=96.495775ms alloc=17430912
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=64 rep=2 candidate=false reads=256 wall=82.069836ms alloc=18629904
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=64 rep=2 candidate=true reads=256 wall=44.470039ms alloc=1921072
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=4096 rep=0 candidate=false reads=256 wall=72.739826ms alloc=19569112
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=4096 rep=0 candidate=true reads=256 wall=25.067425ms alloc=1190688
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=4096 rep=1 candidate=true reads=256 wall=27.345285ms alloc=449808
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=4096 rep=1 candidate=false reads=256 wall=55.135887ms alloc=18952256
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=4096 rep=2 candidate=false reads=256 wall=49.785705ms alloc=19223416
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=4096 rep=2 candidate=true reads=256 wall=22.775676ms alloc=1035712
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=65537 rep=0 candidate=false reads=32 wall=16.442524ms alloc=4495504
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=65537 rep=0 candidate=true reads=32 wall=11.216464ms alloc=235120
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=65537 rep=1 candidate=true reads=32 wall=5.826918ms alloc=35584
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=65537 rep=1 candidate=false reads=32 wall=12.24021ms alloc=4224768
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=65537 rep=2 candidate=false reads=32 wall=12.547935ms alloc=4224768
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=65537 rep=2 candidate=true reads=32 wall=5.455095ms alloc=35584
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=1048576 rep=0 candidate=false reads=32 wall=244.59103ms alloc=36615816
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=1048576 rep=0 candidate=true reads=32 wall=120.906009ms alloc=613488
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=1048576 rep=1 candidate=true reads=32 wall=113.974033ms alloc=277248
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=1048576 rep=1 candidate=false reads=32 wall=198.156496ms alloc=35923712
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=1048576 rep=2 candidate=false reads=32 wall=249.82501ms alloc=35923712
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=1 size=1048576 rep=2 candidate=true reads=32 wall=103.858992ms alloc=277248
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=65536 gen=1 rep=0 candidate=false reads=32 wall=115.656353ms alloc=145152
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=65536 gen=1 rep=0 candidate=true reads=32 wall=98.09793ms alloc=145152
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=65536 gen=1 rep=1 candidate=true reads=32 wall=132.771477ms alloc=145152
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=65536 gen=1 rep=1 candidate=false reads=32 wall=103.256237ms alloc=145152
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=65536 gen=1 rep=2 candidate=false reads=32 wall=112.321388ms alloc=145152
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=65536 gen=1 rep=2 candidate=true reads=32 wall=99.496195ms alloc=145152
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=64 rep=0 candidate=false reads=256 wall=40.593731ms alloc=17847440
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=64 rep=0 candidate=true reads=256 wall=3.612915ms alloc=219136
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=64 rep=1 candidate=true reads=256 wall=3.531471ms alloc=219136
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=64 rep=1 candidate=false reads=256 wall=29.659448ms alloc=16955392
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=64 rep=2 candidate=false reads=256 wall=22.658423ms alloc=16955392
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=64 rep=2 candidate=true reads=256 wall=2.417499ms alloc=219136
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=4096 rep=0 candidate=false reads=256 wall=29.957467ms alloc=18139648
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=4096 rep=0 candidate=true reads=256 wall=8.464413ms alloc=223744
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=4096 rep=1 candidate=true reads=256 wall=6.527024ms alloc=223744
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=4096 rep=1 candidate=false reads=256 wall=32.498103ms alloc=18139648
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=4096 rep=2 candidate=false reads=256 wall=45.459395ms alloc=18139648
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=4096 rep=2 candidate=true reads=256 wall=6.023343ms alloc=223744
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=65537 rep=0 candidate=false reads=32 wall=14.376415ms alloc=4225152
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=65537 rep=0 candidate=true reads=32 wall=5.535257ms alloc=35968
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=65537 rep=1 candidate=true reads=32 wall=5.863622ms alloc=35968
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=65537 rep=1 candidate=false reads=32 wall=15.489485ms alloc=4225152
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=65537 rep=2 candidate=false reads=32 wall=16.079605ms alloc=4225152
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=65537 rep=2 candidate=true reads=32 wall=8.165517ms alloc=35968
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=1048576 rep=0 candidate=false reads=32 wall=149.829916ms alloc=35937536
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=1048576 rep=0 candidate=true reads=32 wall=95.378695ms alloc=291072
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=1048576 rep=1 candidate=true reads=32 wall=93.18937ms alloc=291072
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=1048576 rep=1 candidate=false reads=32 wall=190.061729ms alloc=35937536
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=1048576 rep=2 candidate=false reads=32 wall=201.904559ms alloc=35937536
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=65536 gen=2 size=1048576 rep=2 candidate=true reads=32 wall=119.647769ms alloc=291072
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=65536 gen=2 rep=0 candidate=false reads=32 wall=99.893375ms alloc=150912
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=65536 gen=2 rep=0 candidate=true reads=32 wall=125.460555ms alloc=150912
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=65536 gen=2 rep=1 candidate=true reads=32 wall=94.303351ms alloc=150912
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=65536 gen=2 rep=1 candidate=false reads=32 wall=107.038698ms alloc=150912
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=65536 gen=2 rep=2 candidate=false reads=32 wall=88.436334ms alloc=150912
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=65536 gen=2 rep=2 candidate=true reads=32 wall=92.601291ms alloc=150912
+=== RUN   TestBacklogVolumeClip426/sparse#01
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=64 rep=0 candidate=false reads=256 wall=546.058067ms alloc=33359256
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=64 rep=0 candidate=true reads=256 wall=54.576295ms alloc=2567648
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=64 rep=1 candidate=true reads=256 wall=26.478055ms alloc=1450080
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=64 rep=1 candidate=false reads=256 wall=59.373076ms alloc=17943384
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=64 rep=2 candidate=false reads=256 wall=500.856736ms alloc=17867664
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=64 rep=2 candidate=true reads=256 wall=26.715183ms alloc=573712
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=4096 rep=0 candidate=false reads=256 wall=52.640702ms alloc=18393968
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=4096 rep=0 candidate=true reads=256 wall=26.991179ms alloc=1407536
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=4096 rep=1 candidate=true reads=256 wall=36.229666ms alloc=687168
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=4096 rep=1 candidate=false reads=256 wall=55.05993ms alloc=18855384
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=4096 rep=2 candidate=false reads=256 wall=73.830797ms alloc=18629456
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=4096 rep=2 candidate=true reads=256 wall=30.569807ms alloc=416656
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=65537 rep=0 candidate=false reads=32 wall=16.452609ms alloc=4214584
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=65537 rep=0 candidate=true reads=32 wall=15.235713ms alloc=629088
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=65537 rep=1 candidate=true reads=32 wall=4.969223ms alloc=21640
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=65537 rep=1 candidate=false reads=32 wall=13.442289ms alloc=4214184
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=65537 rep=2 candidate=false reads=32 wall=9.904087ms alloc=4214184
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=65537 rep=2 candidate=true reads=32 wall=7.497248ms alloc=21640
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=1048576 rep=0 candidate=false reads=32 wall=138.945479ms alloc=36434008
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=1048576 rep=0 candidate=true reads=32 wall=97.379075ms alloc=159592
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=1048576 rep=1 candidate=true reads=32 wall=91.743191ms alloc=93688
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=1048576 rep=1 candidate=false reads=32 wall=178.214478ms alloc=35741912
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=1048576 rep=2 candidate=false reads=32 wall=186.182113ms alloc=35741912
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=1 size=1048576 rep=2 candidate=true reads=32 wall=81.295317ms alloc=93688
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=65536 gen=1 rep=0 candidate=false reads=32 wall=93.353802ms alloc=55216
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=65536 gen=1 rep=0 candidate=true reads=32 wall=75.360393ms alloc=55216
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=65536 gen=1 rep=1 candidate=true reads=32 wall=83.348127ms alloc=55216
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=65536 gen=1 rep=1 candidate=false reads=32 wall=80.335103ms alloc=55216
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=65536 gen=1 rep=2 candidate=false reads=32 wall=77.099299ms alloc=55216
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=65536 gen=1 rep=2 candidate=true reads=32 wall=327.842229ms alloc=55216
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=64 rep=0 candidate=false reads=256 wall=195.969914ms alloc=17481224
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=64 rep=0 candidate=true reads=256 wall=1.491281ms alloc=143144
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=64 rep=1 candidate=true reads=256 wall=2.210732ms alloc=143144
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=64 rep=1 candidate=false reads=256 wall=37.179422ms alloc=16905784
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=64 rep=2 candidate=false reads=256 wall=32.790739ms alloc=16905784
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=64 rep=2 candidate=true reads=256 wall=2.295886ms alloc=143144
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=4096 rep=0 candidate=false reads=256 wall=27.542715ms alloc=18087808
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=4096 rep=0 candidate=true reads=256 wall=5.071902ms alloc=145832
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=4096 rep=1 candidate=true reads=256 wall=3.883962ms alloc=145832
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=4096 rep=1 candidate=false reads=256 wall=23.973183ms alloc=18087808
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=4096 rep=2 candidate=false reads=256 wall=20.682175ms alloc=18087808
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=4096 rep=2 candidate=true reads=256 wall=5.123113ms alloc=145832
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=65537 rep=0 candidate=false reads=32 wall=11.519529ms alloc=4215064
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=65537 rep=0 candidate=true reads=32 wall=4.79019ms alloc=22368
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=65537 rep=1 candidate=true reads=32 wall=5.80958ms alloc=22368
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=65537 rep=1 candidate=false reads=32 wall=8.788246ms alloc=4215064
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=65537 rep=2 candidate=false reads=32 wall=8.669406ms alloc=4215064
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=65537 rep=2 candidate=true reads=32 wall=4.351339ms alloc=22368
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=1048576 rep=0 candidate=false reads=32 wall=133.366566ms alloc=35749632
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=1048576 rep=0 candidate=true reads=32 wall=83.663789ms alloc=101280
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=1048576 rep=1 candidate=true reads=32 wall=59.689631ms alloc=101280
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=1048576 rep=1 candidate=false reads=32 wall=146.719812ms alloc=35749632
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=1048576 rep=2 candidate=false reads=32 wall=131.785609ms alloc=35749632
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=65536 gen=2 size=1048576 rep=2 candidate=true reads=32 wall=73.50176ms alloc=101280
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=65536 gen=2 rep=0 candidate=false reads=32 wall=59.579715ms alloc=57416
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=65536 gen=2 rep=0 candidate=true reads=32 wall=55.699258ms alloc=57416
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=65536 gen=2 rep=1 candidate=true reads=32 wall=71.509662ms alloc=57416
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=65536 gen=2 rep=1 candidate=false reads=32 wall=124.397767ms alloc=57416
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=65536 gen=2 rep=2 candidate=false reads=32 wall=67.543957ms alloc=57416
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=65536 gen=2 rep=2 candidate=true reads=32 wall=217.714278ms alloc=57416
+=== RUN   TestBacklogVolumeClip426/dense#02
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=64 rep=0 candidate=false reads=256 wall=1.696609813s alloc=95144232
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=64 rep=0 candidate=true reads=256 wall=1.992969ms alloc=219136
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=64 rep=1 candidate=true reads=256 wall=1.604843ms alloc=219136
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=64 rep=1 candidate=false reads=256 wall=162.072421ms alloc=67287040
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=64 rep=2 candidate=false reads=256 wall=171.9903ms alloc=67287040
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=64 rep=2 candidate=true reads=256 wall=4.29822ms alloc=219136
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=4096 rep=0 candidate=false reads=256 wall=280.7808ms alloc=68599040
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=4096 rep=0 candidate=true reads=256 wall=24.795028ms alloc=220416
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=4096 rep=1 candidate=true reads=256 wall=5.610982ms alloc=220416
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=4096 rep=1 candidate=false reads=256 wall=266.868329ms alloc=68599040
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=4096 rep=2 candidate=false reads=256 wall=260.92942ms alloc=68599040
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=4096 rep=2 candidate=true reads=256 wall=5.532914ms alloc=220416
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=65537 rep=0 candidate=false reads=32 wall=31.813976ms alloc=9985280
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=65537 rep=0 candidate=true reads=32 wall=4.901982ms alloc=28928
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=65537 rep=1 candidate=true reads=32 wall=5.077135ms alloc=28928
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=65537 rep=1 candidate=false reads=32 wall=36.176092ms alloc=9985280
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=65537 rep=2 candidate=false reads=32 wall=31.751452ms alloc=9985280
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=65537 rep=2 candidate=true reads=32 wall=6.943474ms alloc=28928
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=1048576 rep=0 candidate=false reads=32 wall=396.90385ms alloc=42022768
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=1048576 rep=0 candidate=true reads=32 wall=133.455285ms alloc=84736
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=1048576 rep=1 candidate=true reads=32 wall=127.702099ms alloc=84736
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=1048576 rep=1 candidate=false reads=32 wall=178.832282ms alloc=42022656
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=1048576 rep=2 candidate=false reads=32 wall=183.435411ms alloc=42022656
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=1 size=1048576 rep=2 candidate=true reads=32 wall=112.769668ms alloc=84736
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=262144 gen=1 rep=0 candidate=false reads=32 wall=84.791488ms alloc=46848
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=262144 gen=1 rep=0 candidate=true reads=32 wall=95.03888ms alloc=46848
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=262144 gen=1 rep=1 candidate=true reads=32 wall=86.141911ms alloc=46848
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=262144 gen=1 rep=1 candidate=false reads=32 wall=83.894424ms alloc=46848
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=262144 gen=1 rep=2 candidate=false reads=32 wall=87.972621ms alloc=46848
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=262144 gen=1 rep=2 candidate=true reads=32 wall=94.707675ms alloc=46848
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=64 rep=0 candidate=false reads=256 wall=234.559079ms alloc=68574416
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=64 rep=0 candidate=true reads=256 wall=3.011387ms alloc=219136
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=64 rep=1 candidate=true reads=256 wall=3.553105ms alloc=219136
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=64 rep=1 candidate=false reads=256 wall=246.211523ms alloc=67287040
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=64 rep=2 candidate=false reads=256 wall=193.431484ms alloc=67287040
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=64 rep=2 candidate=true reads=256 wall=2.573886ms alloc=219136
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=4096 rep=0 candidate=false reads=256 wall=194.36554ms alloc=68599040
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=4096 rep=0 candidate=true reads=256 wall=5.144067ms alloc=220416
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=4096 rep=1 candidate=true reads=256 wall=5.495397ms alloc=220416
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=4096 rep=1 candidate=false reads=256 wall=265.613558ms alloc=68599040
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=4096 rep=2 candidate=false reads=256 wall=199.444318ms alloc=68599040
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=4096 rep=2 candidate=true reads=256 wall=5.784253ms alloc=220416
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=65537 rep=0 candidate=false reads=32 wall=31.162438ms alloc=9985664
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=65537 rep=0 candidate=true reads=32 wall=9.756467ms alloc=29312
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=65537 rep=1 candidate=true reads=32 wall=6.925296ms alloc=29312
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=65537 rep=1 candidate=false reads=32 wall=32.567133ms alloc=9985664
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=65537 rep=2 candidate=false reads=32 wall=42.777556ms alloc=9985664
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=65537 rep=2 candidate=true reads=32 wall=5.952948ms alloc=29312
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=1048576 rep=0 candidate=false reads=32 wall=250.400898ms alloc=42028032
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=1048576 rep=0 candidate=true reads=32 wall=98.960945ms alloc=90112
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=1048576 rep=1 candidate=true reads=32 wall=98.52502ms alloc=90112
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=1048576 rep=1 candidate=false reads=32 wall=252.168979ms alloc=42028032
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=1048576 rep=2 candidate=false reads=32 wall=186.659598ms alloc=42028032
+    zeros3_backlog_volumeclip426_test.go:94: mode=dense geometry=262144 gen=2 size=1048576 rep=2 candidate=true reads=32 wall=84.459651ms alloc=90112
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=262144 gen=2 rep=0 candidate=false reads=32 wall=85.242107ms alloc=48448
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=262144 gen=2 rep=0 candidate=true reads=32 wall=87.536831ms alloc=48448
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=262144 gen=2 rep=1 candidate=true reads=32 wall=101.199802ms alloc=48448
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=262144 gen=2 rep=1 candidate=false reads=32 wall=90.203125ms alloc=48448
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=262144 gen=2 rep=2 candidate=false reads=32 wall=92.215495ms alloc=48448
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=dense geometry=262144 gen=2 rep=2 candidate=true reads=32 wall=97.706603ms alloc=48448
+=== RUN   TestBacklogVolumeClip426/sparse#02
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=64 rep=0 candidate=false reads=256 wall=666.019235ms alloc=78068832
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=64 rep=0 candidate=true reads=256 wall=1.465172ms alloc=142672
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=64 rep=1 candidate=true reads=256 wall=1.259092ms alloc=142672
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=64 rep=1 candidate=false reads=256 wall=98.904606ms alloc=67236496
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=64 rep=2 candidate=false reads=256 wall=86.923313ms alloc=67236496
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=64 rep=2 candidate=true reads=256 wall=1.430461ms alloc=142672
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=4096 rep=0 candidate=false reads=256 wall=115.112113ms alloc=68547920
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=4096 rep=0 candidate=true reads=256 wall=6.452204ms alloc=143376
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=4096 rep=1 candidate=true reads=256 wall=3.194354ms alloc=143376
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=4096 rep=1 candidate=false reads=256 wall=90.518291ms alloc=68547920
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=4096 rep=2 candidate=false reads=256 wall=295.503046ms alloc=68547920
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=4096 rep=2 candidate=true reads=256 wall=4.17822ms alloc=143376
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=65537 rep=0 candidate=false reads=32 wall=14.735874ms alloc=9977960
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=65537 rep=0 candidate=true reads=32 wall=3.051909ms alloc=18248
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=65537 rep=1 candidate=true reads=32 wall=3.439264ms alloc=18248
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=65537 rep=1 candidate=false reads=32 wall=16.150472ms alloc=9977960
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=65537 rep=2 candidate=false reads=32 wall=13.298493ms alloc=9977960
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=65537 rep=2 candidate=true reads=32 wall=3.252812ms alloc=18248
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=1048576 rep=0 candidate=false reads=32 wall=120.125448ms alloc=41981528
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=1048576 rep=0 candidate=true reads=32 wall=71.21471ms alloc=41848
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=1048576 rep=1 candidate=true reads=32 wall=71.459428ms alloc=41848
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=1048576 rep=1 candidate=false reads=32 wall=149.801391ms alloc=41981528
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=1048576 rep=2 candidate=false reads=32 wall=151.599357ms alloc=41981528
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=1 size=1048576 rep=2 candidate=true reads=32 wall=57.658527ms alloc=41848
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=262144 gen=1 rep=0 candidate=false reads=32 wall=58.896446ms alloc=24496
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=262144 gen=1 rep=0 candidate=true reads=32 wall=53.009255ms alloc=24496
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=262144 gen=1 rep=1 candidate=true reads=32 wall=54.128225ms alloc=24496
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=262144 gen=1 rep=1 candidate=false reads=32 wall=58.289199ms alloc=24496
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=262144 gen=1 rep=2 candidate=false reads=32 wall=58.560418ms alloc=24496
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=262144 gen=1 rep=2 candidate=true reads=32 wall=56.620908ms alloc=24496
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=64 rep=0 candidate=false reads=256 wall=77.860525ms alloc=67814696
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=64 rep=0 candidate=true reads=256 wall=1.333283ms alloc=143144
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=64 rep=1 candidate=true reads=256 wall=885.527µs alloc=143144
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=64 rep=1 candidate=false reads=256 wall=77.397471ms alloc=67239304
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=64 rep=2 candidate=false reads=256 wall=68.510544ms alloc=67239304
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=64 rep=2 candidate=true reads=256 wall=1.11209ms alloc=143144
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=4096 rep=0 candidate=false reads=256 wall=104.769012ms alloc=68550416
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=4096 rep=0 candidate=true reads=256 wall=5.486055ms alloc=143848
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=4096 rep=1 candidate=true reads=256 wall=3.841046ms alloc=143848
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=4096 rep=1 candidate=false reads=256 wall=98.624404ms alloc=68550416
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=4096 rep=2 candidate=false reads=256 wall=98.155635ms alloc=68550416
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=4096 rep=2 candidate=true reads=256 wall=5.275016ms alloc=143848
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=65537 rep=0 candidate=false reads=32 wall=21.266436ms alloc=9979464
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=65537 rep=0 candidate=true reads=32 wall=4.640619ms alloc=18976
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=65537 rep=1 candidate=true reads=32 wall=5.048716ms alloc=18976
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=65537 rep=1 candidate=false reads=32 wall=17.148304ms alloc=9979464
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=65537 rep=2 candidate=false reads=32 wall=12.957323ms alloc=9979464
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=65537 rep=2 candidate=true reads=32 wall=3.767896ms alloc=18976
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=1048576 rep=0 candidate=false reads=32 wall=103.072777ms alloc=41989376
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=1048576 rep=0 candidate=true reads=32 wall=51.560045ms alloc=49312
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=1048576 rep=1 candidate=true reads=32 wall=51.512903ms alloc=49312
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=1048576 rep=1 candidate=false reads=32 wall=245.948058ms alloc=41989376
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=1048576 rep=2 candidate=false reads=32 wall=120.74006ms alloc=41989376
+    zeros3_backlog_volumeclip426_test.go:94: mode=sparse geometry=262144 gen=2 size=1048576 rep=2 candidate=true reads=32 wall=52.56998ms alloc=49312
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=262144 gen=2 rep=0 candidate=false reads=32 wall=57.195337ms alloc=26696
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=262144 gen=2 rep=0 candidate=true reads=32 wall=58.182268ms alloc=26696
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=262144 gen=2 rep=1 candidate=true reads=32 wall=56.407286ms alloc=26696
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=262144 gen=2 rep=1 candidate=false reads=32 wall=56.456161ms alloc=26696
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=262144 gen=2 rep=2 candidate=false reads=32 wall=57.97767ms alloc=26696
+    zeros3_backlog_volumeclip426_test.go:120: aligned_control mode=sparse geometry=262144 gen=2 rep=2 candidate=true reads=32 wall=56.487216ms alloc=26696
+--- PASS: TestBacklogVolumeClip426 (154.00s)
+    --- PASS: TestBacklogVolumeClip426/dense (43.05s)
+    --- PASS: TestBacklogVolumeClip426/sparse (17.39s)
+    --- PASS: TestBacklogVolumeClip426/dense#01 (22.96s)
+    --- PASS: TestBacklogVolumeClip426/sparse#01 (14.47s)
+    --- PASS: TestBacklogVolumeClip426/dense#02 (40.09s)
+    --- PASS: TestBacklogVolumeClip426/sparse#02 (15.66s)
+=== RUN   TestDF148ExtentsDifferential
+=== RUN   TestDF148ExtentsDifferential/0
+    zeros3_df148_test.go:123: node forms 1111, 4541 blocks in larger chunks, 117 unchanged, 2 stored again
+=== RUN   TestDF148ExtentsDifferential/1
+    zeros3_df148_test.go:123: node forms 1111, 2835 blocks in larger chunks, 202 unchanged, 60 stored again
+=== RUN   TestDF148ExtentsDifferential/2
+    zeros3_df148_test.go:123: node forms 1111, 3603 blocks in larger chunks, 197 unchanged, 30 stored again
+=== RUN   TestDF148ExtentsDifferential/3
+    zeros3_df148_test.go:123: node forms 0101, 6449 blocks in larger chunks, 273 unchanged, 0 stored again
+--- PASS: TestDF148ExtentsDifferential (50.36s)
+    --- PASS: TestDF148ExtentsDifferential/0 (8.44s)
+    --- PASS: TestDF148ExtentsDifferential/1 (23.84s)
+    --- PASS: TestDF148ExtentsDifferential/2 (10.33s)
+    --- PASS: TestDF148ExtentsDifferential/3 (7.75s)
+=== RUN   TestDF148ReadsFirstFormat
+--- PASS: TestDF148ReadsFirstFormat (3.12s)
+=== RUN   TestDF148WriteOverDamage
+--- PASS: TestDF148WriteOverDamage (0.04s)
+=== RUN   TestDF148GraphAndDamage
+2026/12/23 11:09:10 zeros3: live graph: volume node bbe8ddd913e9 is damaged or not counted exactly; rebuilding
+    zeros3_narrow_owner_24_test.go:42: pack usages: 254 incremental, verified against the full walk
+--- PASS: TestDF148GraphAndDamage (5.44s)
+=== RUN   TestDF148ImportObject
+    zeros3_df148_test.go:639: block 4096: 100 of 100 object chunks present; 339968 bytes stored again, 961 zero blocks
+    zeros3_df148_test.go:639: block 16384: 100 of 100 object chunks present; 1359872 bytes stored again, 241 zero blocks
+--- PASS: TestDF148ImportObject (2.22s)
+=== RUN   TestDF148Compact
+    zeros3_df148_test.go:727: 8550253 of 14785047 bytes left; {Root:0xc008ac4420 Extents:228 Bytes:8376416 Stored:2089059 InUse:0 Unmapped:6291452}
+--- PASS: TestDF148Compact (3.56s)
+=== RUN   TestDF149SessionDifferential
+=== RUN   TestDF149SessionDifferential/4096
+    zeros3_df149_test.go:252: 97 checkpoints, 103 log records, 34 generations kept
+=== RUN   TestDF149SessionDifferential/16384
+    zeros3_df149_test.go:252: 44 checkpoints, 108 log records, 36 generations kept
+--- PASS: TestDF149SessionDifferential (10.67s)
+    --- PASS: TestDF149SessionDifferential/4096 (3.37s)
+    --- PASS: TestDF149SessionDifferential/16384 (7.30s)
+=== RUN   TestDF149TailRules
+--- PASS: TestDF149TailRules (0.12s)
+=== RUN   TestDF149GenerationsAndMaintenance
+--- PASS: TestDF149GenerationsAndMaintenance (0.81s)
+PASS

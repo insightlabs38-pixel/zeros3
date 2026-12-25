@@ -1,0 +1,35 @@
+=== RUN   TestBacklogSurvivorOld430
+    zeros3_backlog_survivorold430_test.go:97: family=Go input=f6020da0439d4ae0cfb017bd66b943afba88cefd bytes=5513744 sha=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68
+    zeros3_backlog_survivorold430_test.go:97: family=Go input=410606201f1b97f87b007ecedd0cd6629031b185 bytes=5574809 sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e
+    zeros3_backlog_survivorold430_test.go:97: family=Go input=acf2bf82de896654b4f975ba9620f85de9106e7e bytes=5599275 sha=fbbb96f71046b11e01d81134257bb0abead33dd1b59a99dd5d1a737e61d2316c
+    zeros3_backlog_survivorold430_test.go:97: family=Go input=6a8f18084021014b79f5b379c56c77554baa746e bytes=5825365 sha=d99faaf941f7eba01e49c92c492ff841d600969bf257c5dcc057abae0d9af92a
+=== RUN   TestBacklogSurvivorOld430/Go/weight0
+    zeros3_backlog_survivorold430_test.go:134: plan weight=0 wall=2.085491978s bytes=1731472 survivors=2 survivor_bytes=1717171 pins=0 deltas=3 written=27418
+    zeros3_backlog_survivorold430_test.go:167: retention weight=0 before_logical=2342392 before_allocated=2412544 after_logical=2325554 after_allocated=2387968 maintenance=89.527157ms
+=== RUN   TestBacklogSurvivorOld430/Go/weight1
+    zeros3_backlog_survivorold430_test.go:134: plan weight=1 wall=791.556471ms bytes=1731472 survivors=2 survivor_bytes=1717171 pins=0 deltas=3 written=27418
+    zeros3_backlog_survivorold430_test.go:167: retention weight=1 before_logical=2342392 before_allocated=2412544 after_logical=2325554 after_allocated=2387968 maintenance=119.902636ms
+=== RUN   TestBacklogSurvivorOld430/Go/weight4
+    zeros3_backlog_survivorold430_test.go:134: plan weight=4 wall=1.19516799s bytes=1731472 survivors=2 survivor_bytes=1717171 pins=0 deltas=3 written=27418
+    zeros3_backlog_survivorold430_test.go:167: retention weight=4 before_logical=2342392 before_allocated=2412544 after_logical=2325554 after_allocated=2387968 maintenance=490.510972ms
+=== NAME  TestBacklogSurvivorOld430
+    zeros3_backlog_survivorold430_test.go:97: family=ELF input=f6020da0439d4ae0cfb017bd66b943afba88cefd bytes=8388608 sha=aecc9f9eda181b2ce30aa38c7527c8ff6cb4516a9cf9e15372fd0dab4034868b
+    zeros3_backlog_survivorold430_test.go:97: family=ELF input=410606201f1b97f87b007ecedd0cd6629031b185 bytes=8388608 sha=1806a1e1aa195876e071bc326b13d8eb6ac6dbb94c06f305439fe38b56576339
+    zeros3_backlog_survivorold430_test.go:97: family=ELF input=6a8f18084021014b79f5b379c56c77554baa746e bytes=8388608 sha=47dc5b0dce0fd5b31ff0ea10c55eb37aca6a6256cc8aebf9b9ec29e7d60f3b05
+=== RUN   TestBacklogSurvivorOld430/ELF/weight0
+    zeros3_backlog_survivorold430_test.go:134: plan weight=0 wall=7.961411334s bytes=5129020 survivors=2 survivor_bytes=4475309 pins=0 deltas=2 written=1381162
+    zeros3_backlog_survivorold430_test.go:167: retention weight=0 before_logical=6666505 before_allocated=6721536 after_logical=6075619 after_allocated=6127616 maintenance=202.814988ms
+=== RUN   TestBacklogSurvivorOld430/ELF/weight1
+    zeros3_backlog_survivorold430_test.go:134: plan weight=1 wall=7.231020062s bytes=5129020 survivors=2 survivor_bytes=4475309 pins=0 deltas=2 written=1381162
+    zeros3_backlog_survivorold430_test.go:167: retention weight=1 before_logical=6666505 before_allocated=6721536 after_logical=6075618 after_allocated=6127616 maintenance=627.779466ms
+=== RUN   TestBacklogSurvivorOld430/ELF/weight4
+    zeros3_backlog_survivorold430_test.go:134: plan weight=4 wall=7.483876594s bytes=5129020 survivors=2 survivor_bytes=4475309 pins=0 deltas=2 written=1381162
+    zeros3_backlog_survivorold430_test.go:167: retention weight=4 before_logical=6666505 before_allocated=6721536 after_logical=6075619 after_allocated=6127616 maintenance=233.5051ms
+--- PASS: TestBacklogSurvivorOld430 (49.11s)
+    --- PASS: TestBacklogSurvivorOld430/Go/weight0 (4.95s)
+    --- PASS: TestBacklogSurvivorOld430/Go/weight1 (4.70s)
+    --- PASS: TestBacklogSurvivorOld430/Go/weight4 (5.02s)
+    --- PASS: TestBacklogSurvivorOld430/ELF/weight0 (11.40s)
+    --- PASS: TestBacklogSurvivorOld430/ELF/weight1 (10.92s)
+    --- PASS: TestBacklogSurvivorOld430/ELF/weight4 (11.86s)
+PASS

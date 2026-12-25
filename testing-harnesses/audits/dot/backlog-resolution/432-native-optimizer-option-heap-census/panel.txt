@@ -1,0 +1,30 @@
+=== RUN   TestBacklogOptionHeap432
+    zeros3_backlog_optionheap432_test.go:167: family=Go field=bases actual_arrays=16 rows=20 summed_capacity=128 distinct_backings=128 exact_duplicate_backings=64
+    zeros3_backlog_optionheap432_test.go:167: family=Go field=comps actual_arrays=20 rows=308 summed_capacity=1336 distinct_backings=1336 exact_duplicate_backings=0
+    zeros3_backlog_optionheap432_test.go:167: family=Go field=copies actual_arrays=16 rows=12472 summed_capacity=499456 distinct_backings=499456 exact_duplicate_backings=0
+    zeros3_backlog_optionheap432_test.go:167: family=Go field=enc actual_arrays=16 rows=20 summed_capacity=80 distinct_backings=80 exact_duplicate_backings=32
+    zeros3_backlog_optionheap432_test.go:167: family=Go field=hdr actual_arrays=16 rows=16 summed_capacity=128 distinct_backings=128 exact_duplicate_backings=0
+    zeros3_backlog_optionheap432_test.go:167: family=Go field=pieces actual_arrays=20 rows=308 summed_capacity=1336 distinct_backings=1336 exact_duplicate_backings=0
+    zeros3_backlog_optionheap432_test.go:167: family=Go field=prog actual_arrays=16 rows=26479 summed_capacity=423664 distinct_backings=423664 exact_duplicate_backings=0
+    zeros3_backlog_optionheap432_test.go:167: family=Go field=units actual_arrays=20 rows=609 summed_capacity=17664 distinct_backings=17664 exact_duplicate_backings=960
+    zeros3_backlog_optionheap432_test.go:169: family=Go native_nodes=4 nonlive=0 options=20 option_struct_bytes=10080 selected_arrays=943792 exact_duplicate_arrays=1056 heap_before=141212856 heap_after=191829128 actual_plan_bytes=1744063
+    zeros3_backlog_optionheap432_test.go:167: family=ELF-window field=bases actual_arrays=9 rows=12 summed_capacity=72 distinct_backings=72 exact_duplicate_backings=24
+    zeros3_backlog_optionheap432_test.go:167: family=ELF-window field=comps actual_arrays=12 rows=812 summed_capacity=3840 distinct_backings=3840 exact_duplicate_backings=0
+    zeros3_backlog_optionheap432_test.go:167: family=ELF-window field=copies actual_arrays=9 rows=915930 summed_capacity=31760384 distinct_backings=31760384 exact_duplicate_backings=0
+    zeros3_backlog_optionheap432_test.go:167: family=ELF-window field=enc actual_arrays=9 rows=12 summed_capacity=48 distinct_backings=48 exact_duplicate_backings=12
+    zeros3_backlog_optionheap432_test.go:167: family=ELF-window field=hdr actual_arrays=9 rows=9 summed_capacity=72 distinct_backings=72 exact_duplicate_backings=0
+    zeros3_backlog_optionheap432_test.go:167: family=ELF-window field=pieces actual_arrays=12 rows=812 summed_capacity=3840 distinct_backings=3840 exact_duplicate_backings=0
+    zeros3_backlog_optionheap432_test.go:167: family=ELF-window field=prog actual_arrays=9 rows=1839312 summed_capacity=29428992 distinct_backings=29428992 exact_duplicate_backings=0
+    zeros3_backlog_optionheap432_test.go:167: family=ELF-window field=units actual_arrays=12 rows=871 summed_capacity=23040 distinct_backings=23040 exact_duplicate_backings=0
+    zeros3_backlog_optionheap432_test.go:169: family=ELF-window native_nodes=3 nonlive=0 options=12 option_struct_bytes=6048 selected_arrays=61220288 exact_duplicate_arrays=36 heap_before=124619904 heap_after=232226896 actual_plan_bytes=5151435
+    zeros3_backlog_optionheap432_test.go:167: family=Gateway field=bases actual_arrays=9 rows=12 summed_capacity=72 distinct_backings=72 exact_duplicate_backings=24
+    zeros3_backlog_optionheap432_test.go:167: family=Gateway field=comps actual_arrays=12 rows=95 summed_capacity=536 distinct_backings=536 exact_duplicate_backings=0
+    zeros3_backlog_optionheap432_test.go:167: family=Gateway field=copies actual_arrays=9 rows=31336 summed_capacity=1212416 distinct_backings=1212416 exact_duplicate_backings=0
+    zeros3_backlog_optionheap432_test.go:167: family=Gateway field=enc actual_arrays=9 rows=12 summed_capacity=48 distinct_backings=48 exact_duplicate_backings=12
+    zeros3_backlog_optionheap432_test.go:167: family=Gateway field=hdr actual_arrays=9 rows=9 summed_capacity=72 distinct_backings=72 exact_duplicate_backings=0
+    zeros3_backlog_optionheap432_test.go:167: family=Gateway field=pieces actual_arrays=12 rows=106 summed_capacity=600 distinct_backings=600 exact_duplicate_backings=0
+    zeros3_backlog_optionheap432_test.go:167: family=Gateway field=prog actual_arrays=9 rows=50928 summed_capacity=814848 distinct_backings=814848 exact_duplicate_backings=0
+    zeros3_backlog_optionheap432_test.go:167: family=Gateway field=units actual_arrays=12 rows=220 summed_capacity=8064 distinct_backings=8064 exact_duplicate_backings=1152
+    zeros3_backlog_optionheap432_test.go:169: family=Gateway native_nodes=3 nonlive=0 options=12 option_struct_bytes=6048 selected_arrays=2036656 exact_duplicate_arrays=1188 heap_before=18147400 heap_after=50639816 actual_plan_bytes=325683
+--- PASS: TestBacklogOptionHeap432 (13.07s)
+PASS
