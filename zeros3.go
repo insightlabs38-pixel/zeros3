@@ -3740,6 +3740,8 @@ func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions, 
 //	                  feature "packnum"); same length rules
 //	codec 15 table    payload is one table record (DF173, section 4b6, store
 //	                  feature "packtable"); same length rules
+//	codec 17 code     payload is one code record (DF193, section 4b7, store
+//	                  feature "packcode"); same length rules
 //
 // Any other codec is rejected, never interpreted. Records tile
 // the file exactly: the first payload follows the header and its record
@@ -4092,7 +4094,7 @@ func checkPackLengths(codec byte, stored, logical uint32) error {
 		ok = stored == logical
 	case packCodecDict, packCodecPresetDict:
 		ok = stored == logical && logical <= packDictMaxBytes+uint32(len(packDictCopyMagic))
-	case packCodecDeflate, packCodecBlocked, packCodecNative, packCodecStatic, packCodecRel, packCodecRel2, packCodecNum, packCodecTable:
+	case packCodecDeflate, packCodecBlocked, packCodecNative, packCodecStatic, packCodecRel, packCodecRel2, packCodecNum, packCodecTable, packCodecCode:
 		ok = stored > 0 && stored < logical
 	case packCodecRefPage:
 		ok = stored > 0 && stored <= logical && logical <= refPageSize
@@ -9437,7 +9439,7 @@ func (s *Store) repairScrubPack(ctx context.Context, file packInventoryFile, req
 						compressor = newBlockCompressor(true, 0)
 					}
 					var codec byte
-					compressor.static, compressor.num, compressor.tab = e.codec == packCodecStatic, e.codec == packCodecNum, e.codec == packCodecTable
+					compressor.static, compressor.num, compressor.tab, compressor.code = e.codec == packCodecStatic, e.codec == packCodecNum, e.codec == packCodecTable, e.codec == packCodecCode
 					stored, codec = compressor.encodeAlone(verified)
 					if codec != e.codec || len(stored) != int(e.stored) {
 						return errors.New("record could not be recoded with its original representation")
@@ -11690,6 +11692,14 @@ func decodePackPayloadD(codec byte, stored []byte, logical uint32, sum [32]byte,
 		data = dst[:logical]
 		if !tbDecode(data, stored) {
 			return nil, fmt.Errorf("chunk %x: table payload is malformed or does not end at the declared length (%w)", sum, errChunkCorrupt)
+		}
+	} else if codec == packCodecCode {
+		if cap(dst) < int(logical) {
+			dst = make([]byte, logical)
+		}
+		data = dst[:logical]
+		if !mcDecode(data, stored) {
+			return nil, fmt.Errorf("chunk %x: code payload is malformed or does not end at the declared length (%w)", sum, errChunkCorrupt)
 		}
 	} else if codec == packCodecDeflate || codec == packCodecPreset {
 		if cap(dst) < int(logical) {
@@ -14766,6 +14776,7 @@ type scEncoder struct {
 	lits, tok, off, lls, mls   []byte
 	x                          [3]scWriter // raw bits of the last three columns
 	litP, tokP, offP, llP, mlP [256]int32
+	at                         []int32 // if set, the price of a literal by position, in place of litP (4b7)
 }
 
 var scEncoders = sync.Pool{New: func() any { return new(scEncoder) }}
@@ -14961,7 +14972,11 @@ func scPrices(p *[256]int32, a []byte) {
 	for _, b := range a {
 		f[b]++
 	}
-	l := math.Log2(float64(len(a)) + 8)
+	scPricesOf(p, &f, len(a))
+}
+
+func scPricesOf(p, f *[256]int32, n int) {
+	l := math.Log2(float64(n) + 8)
 	for i, v := range f {
 		p[i] = int32(scUnit * max(1, min(l-math.Log2(float64(v)+0.25), 12)))
 	}
@@ -15009,7 +15024,12 @@ func (e *scEncoder) parse(p []byte) {
 			x := &nd[i]
 			pos := at + i
 			src := p[pos:min(pos+reach, len(p))]
-			c := x.cost + e.litP[src[0]]
+			c := x.cost
+			if e.at != nil {
+				c += e.at[pos]
+			} else {
+				c += e.litP[src[0]]
+			}
 			if x.lit == 2 {
 				c += e.llP[0]
 			} else if x.lit > 17 && x.lit&3 == 2 {
@@ -15102,17 +15122,22 @@ func (e *scEncoder) parse(p []byte) {
 		at += z
 		e.columns()
 		if at < len(p) { // the next segment is priced by what the ones before it used
-			scPrices(&e.litP, e.lits)
-			scPrices(&e.tokP, e.tok)
-			for i := range e.tokP {
-				e.tokP[i] += scSeqCost
-			}
-			scPrices(&e.offP, e.off)
-			scPrices(&e.llP, e.lls)
-			scPrices(&e.mlP, e.mls)
+			e.reprice()
 			tail()
 		}
 	}
+}
+
+// reprice sets prices by what the columns hold.
+func (e *scEncoder) reprice() {
+	scPrices(&e.litP, e.lits)
+	scPrices(&e.tokP, e.tok)
+	for i := range e.tokP {
+		e.tokP[i] += scSeqCost
+	}
+	scPrices(&e.offP, e.off)
+	scPrices(&e.llP, e.lls)
+	scPrices(&e.mlP, e.mls)
 }
 
 func (e *scEncoder) columns() {
@@ -15139,15 +15164,7 @@ func (e *scEncoder) columns() {
 // block appends the LZ block of p.
 func (e *scEncoder) block(dst, p []byte) []byte {
 	e.matches(p)
-	scPrices(&e.litP, p)
-	kp, lp := [4]float64{1.8, 4.3, 5.5, 0.65}, [4]float64{1.6, 1.7, 2.4, 2.4}
-	mp := [16]float64{3.6, 2.4, 2.4, 2.9, 3.4, 3.8, 4.5, 5.2, 5.5, 5.8, 6.2, 6.6, 6.8, 7, 7.2, 4}
-	for i := range 256 {
-		e.tokP[i] = scSeqCost + int32(scUnit*(kp[i>>6]+lp[i>>4&3]+mp[i&15]))
-		e.offP[i] = 5 * scUnit
-		e.llP[i] = int32(scUnit * min(2.5+float64(i)/8, 9))
-		e.mlP[i] = e.llP[i]
-	}
+	e.start(p)
 	e.parse(p)
 	dst = binary.AppendUvarint(dst, uint64(len(e.lits)))
 	dst = binary.AppendUvarint(dst, uint64(len(e.tok)))
@@ -15158,6 +15175,19 @@ func (e *scEncoder) block(dst, p []byte) []byte {
 		dst = append(dst, e.x[i].flush()...)
 	}
 	return dst
+}
+
+// start sets the prices the first segment is parsed with.
+func (e *scEncoder) start(p []byte) {
+	scPrices(&e.litP, p)
+	kp, lp := [4]float64{1.8, 4.3, 5.5, 0.65}, [4]float64{1.6, 1.7, 2.4, 2.4}
+	mp := [16]float64{3.6, 2.4, 2.4, 2.9, 3.4, 3.8, 4.5, 5.2, 5.5, 5.8, 6.2, 6.6, 6.8, 7, 7.2, 4}
+	for i := range 256 {
+		e.tokP[i] = scSeqCost + int32(scUnit*(kp[i>>6]+lp[i>>4&3]+mp[i&15]))
+		e.offP[i] = 5 * scUnit
+		e.llP[i] = int32(scUnit * min(2.5+float64(i)/8, 9))
+		e.mlP[i] = e.llP[i]
+	}
 }
 
 // ---- decoder ----
@@ -15370,6 +15400,13 @@ func (d *scDecoder) lz(out, b []byte) bool {
 	if b, ok = d.arr(tok, b); !ok {
 		return false
 	}
+	lls, mls, b, ok := d.sequences(tok, b, int(nl), len(out))
+	return ok && len(b) == 0 && scCopy(out, d.lits, int(nl), tok, d.dist, lls, mls)
+}
+
+// sequences decodes the columns behind the tokens and leaves the distances in d.dist. The lengths it returns, each with room for
+// one more, add up to size bytes of output with the nl literals.
+func (d *scDecoder) sequences(tok, b []byte, nl, size int) (lls, mls []uint32, rest []byte, ok bool) {
 	// What the tokens add up to fixes the size of the other columns, and checks every length at once.
 	var fields, bytes uint64
 	for _, t := range tok {
@@ -15381,7 +15418,7 @@ func (d *scDecoder) lz(out, b []byte) bool {
 	for i, n := range ns1 {
 		d.cls[i] = scGrow(d.cls[i], n)[:n]
 		if b, ok = d.arr(d.cls[i], b); !ok {
-			return false
+			return nil, nil, nil, false
 		}
 	}
 	// New distances go to the end of dist, where resolving the repeated ones in place never overtakes them.
@@ -15389,13 +15426,13 @@ func (d *scDecoder) lz(out, b []byte) bool {
 	d.lls, d.mls = slices.Grow(d.lls[:0], ns1[1]+1)[:ns1[1]], slices.Grow(d.mls[:0], ns1[2]+1)[:ns1[2]]
 	fresh := d.dist[len(tok)-ns1[0]:]
 	if b, ok = scValues(fresh, d.cls[0], &scDistTab, 2, b); !ok {
-		return false
+		return nil, nil, nil, false
 	}
 	if b, ok = scValues(d.lls, d.cls[1], &scLenTab, 0, b); !ok {
-		return false
+		return nil, nil, nil, false
 	}
-	if b, ok = scValues(d.mls, d.cls[2], &scLenTab, 0, b); !ok || len(b) > 0 {
-		return false
+	if b, ok = scValues(d.mls, d.cls[2], &scLenTab, 0, b); !ok {
+		return nil, nil, nil, false
 	}
 	for _, v := range d.lls {
 		lit += int(v)
@@ -15403,11 +15440,11 @@ func (d *scDecoder) lz(out, b []byte) bool {
 	for _, v := range d.mls {
 		sum += int(v)
 	}
-	if lit > int(nl) || lit+sum > len(out) || int(nl)-lit != len(out)-lit-sum {
-		return false
+	if lit > nl || lit+sum > size || nl-lit != size-lit-sum {
+		return nil, nil, nil, false
 	}
 	scRepeats(d.dist, fresh, tok)
-	return scCopy(out, d.lits, int(nl), tok, d.dist, d.lls[:len(d.lls)+1], d.mls[:len(d.mls)+1])
+	return d.lls[:len(d.lls)+1], d.mls[:len(d.mls)+1], b, true
 }
 
 // scValues expands a column of classes and its raw bits, which start b, to values; shift is where the raw bits go. It
@@ -16800,7 +16837,7 @@ var packNumeric = true
 
 // packSelfCoded reports the codecs of compressed records that decode from their own payload alone, as a whole.
 func packSelfCoded(codec byte) bool {
-	return codec == packCodecDeflate || codec == packCodecStatic || codec == packCodecNum || codec == packCodecTable
+	return codec == packCodecDeflate || codec == packCodecStatic || codec == packCodecNum || codec == packCodecTable || codec == packCodecCode
 }
 
 var nxEncoders = sync.Pool{New: func() any { return new(nxEncoder) }}
@@ -20210,6 +20247,1130 @@ func ttDecode(out, b []byte) bool {
 }
 
 // =============================================================================
+// 4b7. Code records: machine code by the fields of its instructions (DF193)
+//
+// To a byte coder machine code is nearly noise: opcodes, registers, displacements and addresses follow one another, each with
+// its own statistics, and the target of a call is another number at every place that calls it. A code record tells the
+// fields apart and makes targets absolute. No container is parsed and no byte is taken for more than it seems: where
+// the bytes are no code, or begin in the middle of an instruction, the fields are wrong but come back as they were.
+//
+//	record  = form, 0-3 | context block        AArch64; form is where the first word begins
+//	record  = 4 | runs | lengths | columns | context block of the first column        x86-64
+//
+// A context block is a static block (4b3) whose literals have several codes, chosen by what precedes a literal: the byte before it and,
+// for AArch64, its place in the word.
+//
+//	block   = uvarint(literals) | uvarint(sequences) | tables(1) | column(table of every context) | uvarint(literals) of each
+//	          table | column(literals) of each | the rest as in 4b3
+//
+// AArch64: the words stay as they are, except that BL and ADRP get the word or page they refer to, counted from the record's first
+// word, in place of the distance. Its fields are not worth columns: repeats are of whole words.
+//
+// x86-64: runs of data and of code alternate, data first. The instructions of a run are taken apart up to mcMargin bytes before its
+// end, by the tables below, which know lengths and nothing else.
+//
+//	runs    = uvarint(count) | uvarint(bytes) of each
+//	lengths = uvarint(bytes) of each column
+//	columns = opcodes with prefixes, ModRM and SIB, in order, go last; displacements, immediates and jump distances of 8 bits; then
+//	          of 32 bits: displacements, addresses relative to RIP (absolute), targets of calls (absolute), of other jumps
+//	          (zigzag), immediates; then all other bytes
+//	column  = 0 | column of 4b3, or 1 | uvarint(bytes) | static block. One of 32 bits has a byte before it: 0 if values
+//	          follow each other, highest byte first, 1 if it is four such columns, one for each byte
+//
+// The columns hold each byte of the record once, and a decoder checks that they are used up. Which bytes are code, and which
+// contexts share a table, is the encoder's choice: deterministic, but not part of the format. Integrity is the record's SHA-256.
+// =============================================================================
+
+const (
+	packCodecCode   = byte(17)
+	packCodeFeature = "packcode"
+
+	mcA64 = 0 // AArch64 words; the low two bits are the offset of the first
+	mcX86 = 4 // x86-64 instructions by field
+
+	mcMinRecord = 4 << 10
+	mcMargin    = 24 // an instruction is taken apart only where this many bytes follow its start: none is longer
+	mcTables    = 8  // literal tables of a block at most
+)
+
+// packCode lets pack writers use code records (tests and ablations vary it).
+var packCode = true
+
+// ---- blocks whose literals have contexts ----
+
+// mcPar is what a context block needs to know of its contexts: lanes 3 also tells apart the four bytes of a word, and lane 0 is
+// where the block has position shift.
+type mcPar struct{ lanes, shift int }
+
+func (c mcPar) contexts() int { return (c.lanes + 1) << 8 }
+
+type mcHist struct {
+	n [256]int32
+	t int32
+	c float32 // bits, with the table
+}
+
+var mcLog = func() (t [1 << 13]float32) { // n log2 n
+	for i := 2; i < len(t); i++ {
+		t[i] = float32(float64(i) * math.Log2(float64(i)))
+	}
+	return
+}()
+
+func mcNLog(n int32) float32 {
+	if int(n) < len(mcLog) {
+		return mcLog[n]
+	}
+	return float32(float64(n) * math.Log2(float64(n)))
+}
+
+// price sets the bits of the literals counted in h plus g under one code, and of the code itself.
+func mcCost(h, g *mcHist) float32 {
+	c, used := mcNLog(h.t+g.t), 0
+	for i, n := range &h.n {
+		if n += g.n[i]; n > 0 {
+			c -= mcNLog(n)
+			used++
+		}
+	}
+	return c + 40 + 5*float32(used)
+}
+
+var mcNone mcHist
+
+type mcEncoder struct {
+	sc    scEncoder
+	price []int32
+	hist  []mcHist
+	ctx   []uint16 // of each literal
+	runs  []int    // ends of data and code in turn (x86-64)
+	dense []uint8
+	s     mcSplit
+	buf   []byte
+	plane []byte
+}
+
+var mcEncoders = sync.Pool{New: func() any { return new(mcEncoder) }}
+
+func (e *mcEncoder) contexts(p []byte, c mcPar) {
+	e.ctx = e.ctx[:0]
+	pos := 0
+	run := func(n int) {
+		for ; n > 0; n-- {
+			x := ((pos + c.shift) & c.lanes) << 8
+			if pos > 0 {
+				x |= int(p[pos-1])
+			}
+			e.ctx = append(e.ctx, uint16(x))
+			pos++
+		}
+	}
+	for _, q := range e.sc.seqs {
+		run(int(q.ll))
+		pos += int(q.ml)
+	}
+	run(len(p) - pos)
+}
+
+// cluster gives each context one of at most mcTables tables, by joining those that lose least.
+func (e *mcEncoder) cluster(c mcPar) (tables []mcHist, of []uint8) {
+	const most, least = 48, 48
+	n := c.contexts()
+	cnt := make([]int32, n)
+	for _, x := range e.ctx {
+		cnt[x]++
+	}
+	big := make([]int, 0, 64)
+	for x, k := range cnt {
+		if k >= least {
+			big = append(big, x)
+		}
+	}
+	slices.SortStableFunc(big, func(a, b int) int { return int(cnt[b] - cnt[a]) })
+	big = big[:min(len(big), most)]
+	rest := c.lanes + 1 // the first tables take the contexts not in big, by lane
+	h := slices.Grow(e.hist[:0], rest+most)[:rest+len(big)]
+	e.hist = h
+	clear(h)
+	of = make([]uint8, n)
+	for x := range of {
+		of[x] = uint8(x >> 8)
+	}
+	for i, x := range big {
+		of[x] = uint8(rest + i)
+	}
+	for i, x := range e.ctx {
+		t := &h[of[x]]
+		t.n[e.sc.lits[i]]++
+		t.t++
+	}
+	to := make([]uint8, len(h))
+	alive := make([]int, 0, len(h))
+	for i := range h {
+		to[i] = uint8(i)
+		if h[i].t > 0 || i == 0 {
+			h[i].c = mcCost(&h[i], &mcNone)
+			alive = append(alive, i)
+		} else {
+			to[i] = 0
+		}
+	}
+	pair := make([]float32, len(h)*len(h))
+	for a, i := range alive {
+		for _, j := range alive[:a] {
+			pair[i*len(h)+j] = mcCost(&h[i], &h[j])
+		}
+	}
+	for len(alive) > 1 {
+		var bi, bj int
+		best := float32(math.Inf(1))
+		for a, i := range alive {
+			for _, j := range alive[:a] {
+				if d := pair[i*len(h)+j] - h[i].c - h[j].c; d < best {
+					bi, bj, best = i, j, d
+				}
+			}
+		}
+		if best >= 0 && len(alive) <= mcTables {
+			break
+		}
+		for k, v := range &h[bi].n {
+			h[bj].n[k] += v
+		}
+		h[bj].t += h[bi].t
+		h[bj].c = pair[bi*len(h)+bj]
+		for i := range to {
+			if to[i] == uint8(bi) {
+				to[i] = uint8(bj)
+			}
+		}
+		alive = slices.DeleteFunc(alive, func(i int) bool { return i == bi })
+		for _, k := range alive {
+			if k != bj {
+				pair[max(k, bj)*len(h)+min(k, bj)] = mcCost(&h[k], &h[bj])
+			}
+		}
+	}
+	var name [256]uint8
+	for i, k := range alive {
+		name[k] = uint8(i)
+		tables = append(tables, h[k])
+	}
+	for x := range of {
+		of[x] = name[to[of[x]]]
+	}
+	return
+}
+
+// block appends the context block of p.
+func (e *mcEncoder) block(dst, p []byte, c mcPar) []byte {
+	s := &e.sc
+	s.matches(p)
+	s.start(p)
+	s.parse(p)
+	e.contexts(p, c)
+	tables, of := e.cluster(c)
+	// Once more, now that every literal has the price its context gives it.
+	e.price = slices.Grow(e.price[:0], len(p))[:len(p)]
+	pr := make([][256]int32, len(tables))
+	for i := range tables {
+		scPricesOf(&pr[i], &tables[i].n, int(tables[i].t))
+	}
+	x := (c.shift & c.lanes) << 8
+	for i, b := range p {
+		e.price[i] = pr[of[x]][b]
+		x = ((i+1+c.shift)&c.lanes)<<8 | int(b)
+	}
+	s.reprice()
+	s.at = e.price
+	s.parse(p)
+	s.at = nil
+	e.contexts(p, c)
+
+	dst = binary.AppendUvarint(dst, uint64(len(s.lits)))
+	dst = binary.AppendUvarint(dst, uint64(len(s.tok)))
+	dst = append(dst, byte(len(tables)))
+	dst = s.arr(dst, of)
+	col := make([][]byte, len(tables))
+	for i, x := range e.ctx {
+		t := of[x]
+		col[t] = append(col[t], s.lits[i])
+	}
+	for _, a := range col {
+		dst = binary.AppendUvarint(dst, uint64(len(a)))
+	}
+	for _, a := range col {
+		dst = s.arr(dst, a)
+	}
+	for _, a := range [][]byte{s.tok, s.off, s.lls, s.mls} {
+		dst = s.arr(dst, a)
+	}
+	for i := range s.x {
+		dst = append(dst, s.x[i].flush()...)
+	}
+	return dst
+}
+
+type mcDecoder struct {
+	sc   scDecoder
+	of   [1024]byte
+	lits []byte
+	col  [mcCols][]byte
+	val  []uint32
+	runs []int
+	at   [16]uint32 // what join has used
+	ops  int
+	rest []byte
+}
+
+var mcDecoders = sync.Pool{New: func() any { return new(mcDecoder) }}
+
+// block decodes the context block b, which ends where b ends, into out.
+func (d *mcDecoder) block(out, b []byte, c mcPar) bool {
+	var hd [2]int
+	for i := range hd {
+		v, w := binary.Uvarint(b)
+		if w <= 0 || v > uint64(len(out)) || v >= 1<<21 && i == 1 {
+			return false
+		}
+		hd[i], b = int(v), b[w:]
+	}
+	nl, ns := hd[0], hd[1]
+	if len(b) == 0 || b[0] == 0 || b[0] > mcTables {
+		return false
+	}
+	nt := int(b[0])
+	of := d.of[:c.contexts()]
+	b, ok := d.sc.arr(of, b[1:])
+	if !ok {
+		return false
+	}
+	var at, end [mcTables]int
+	sum := 0
+	for i := range nt {
+		v, w := binary.Uvarint(b)
+		if w <= 0 || v > uint64(nl-sum) {
+			return false
+		}
+		b, at[i] = b[w:], sum
+		sum += int(v)
+		end[i] = sum
+	}
+	if sum != nl {
+		return false
+	}
+	// A cursor moves at most nl from where it starts, so none leaves twice nl, whatever the contexts say.
+	d.lits = slices.Grow(d.lits[:0], 2*nl+1)[:2*nl+1]
+	for i := range nt {
+		if b, ok = d.sc.arr(d.lits[at[i]:end[i]], b); !ok {
+			return false
+		}
+	}
+	for i := range of {
+		if int(of[i]) >= nt {
+			return false
+		}
+	}
+	d.sc.tok = scGrow(d.sc.tok, ns)
+	tok := d.sc.tok[:ns]
+	if b, ok = d.sc.arr(tok, b); !ok {
+		return false
+	}
+	lls, mls, b, ok := d.sc.sequences(tok, b, nl, len(out))
+	if !ok || len(b) > 0 {
+		return false
+	}
+	op, li, mi, x := 0, 0, 0, (c.shift&c.lanes)<<8
+	lits, dist := d.lits, d.sc.dist[:ns]
+	for i := 0; ; i++ {
+		ll := len(out) - op // the literals behind the last sequence
+		var ml, dd int
+		if i < ns {
+			t := tok[i]
+			ll, ml, dd = int(t>>4&3), int(t&15)+2, int(dist[i])
+			if ll == 3 {
+				ll += int(lls[li])
+				li++
+			}
+			if ml == 17 {
+				ml += int(mls[mi])
+				mi++
+			}
+		}
+		if c.lanes == 0 {
+			q := out[op : op+ll]
+			for k := range q {
+				t := d.of[x&255] & (mcTables - 1)
+				v := lits[at[t]]
+				at[t]++
+				q[k] = v
+				x = int(v)
+			}
+			op += ll
+		} else {
+			for q := out[op : op+ll]; len(q) > 0; q = q[1:] {
+				t := d.of[x&1023] & (mcTables - 1)
+				v := lits[at[t]]
+				at[t]++
+				q[0] = v
+				op++
+				x = ((op+c.shift)&3)<<8 | int(v)
+			}
+		}
+		if i >= ns {
+			break
+		}
+		if dd > op || dd <= 0 {
+			return false
+		}
+		if dd >= 16 && len(out)-op-ml >= scPad {
+			for k := 0; k < ml; k += 16 {
+				*(*[16]byte)(out[op+k:]) = *(*[16]byte)(out[op-dd+k:])
+			}
+		} else {
+			q, s := out[op:op+ml], out[op-dd:]
+			for i := range q {
+				q[i] = s[i]
+			}
+		}
+		op += ml
+		x = ((op+c.shift)&c.lanes)<<8 | int(out[op-1])
+	}
+	return at == end
+}
+
+// ---- AArch64 ----
+
+// mcWords makes the targets of BL and ADRP absolute in p, or relative again. Words begin at from.
+func mcWords(p []byte, from int, undo bool) {
+	for i := from; i+4 <= len(p); i += 4 {
+		w := binary.LittleEndian.Uint32(p[i:])
+		pc := uint32(i-from) >> 2
+		switch {
+		case w>>26 == 0x25:
+			if undo {
+				pc = -pc
+			}
+			w = w&^0x3ffffff | (w+pc)&0x3ffffff
+		case w>>24&0x9f == 0x90:
+			pc >>= 10
+			if undo {
+				pc = -pc
+			}
+			v := (w>>5&0x7ffff)<<2 | w>>29&3
+			v += pc
+			w = w&0x9f00001f | v&3<<29 | v>>2&0x7ffff<<5
+		default:
+			continue
+		}
+		binary.LittleEndian.PutUint32(p[i:], w)
+	}
+}
+
+// ---- x86-64 ----
+
+// The columns of an instruction's fields.
+const (
+	mcOps   = iota // prefixes, opcode, ModRM, SIB
+	mcDisp8        // displacements of 8 bits
+	mcImm8
+	mcRel8
+	mcDisp32
+	mcAddr // of [rip+disp32]: absolute
+	mcCall // absolute
+	mcJump // of jcc and jmp: relative, sign in the lowest bit
+	mcImm32
+	mcRest // everything else, in order
+	mcCols
+
+	mcWide = mcDisp32 // the first column of four bytes a value, up to mcImm32
+)
+
+// What follows an opcode.
+const (
+	mcModRM = 1 << iota
+	mcIb
+	mcIz    // 4 bytes, 2 after a 66 prefix
+	mcIv    // the same, 8 with REX.W
+	mcIgrp  // an immediate only if ModRM.reg is 0 or 1
+	mcJb    // rel8
+	mcJcall // rel32
+	mcJz    // rel32
+)
+
+// mcOpcodes is by map (one byte, 0F, 0F38, 0F3A) and opcode.
+var mcOpcodes = func() (t [4][256]uint8) {
+	set := func(m, lo, hi int, f uint8) {
+		for i := lo; i <= hi; i++ {
+			t[m][i] = f
+		}
+	}
+	for i := 0; i < 0x40; i += 8 {
+		set(0, i, i+3, mcModRM)
+		t[0][i+4], t[0][i+5] = mcIb, mcIz
+	}
+	t[0][0x63], t[0][0x69], t[0][0x6b] = mcModRM, mcModRM|mcIz, mcModRM|mcIb
+	t[0][0x68], t[0][0x6a] = mcIz, mcIb
+	set(0, 0x70, 0x7f, mcJb)
+	set(0, 0x84, 0x8f, mcModRM)
+	t[0][0x80], t[0][0x81], t[0][0x83] = mcModRM|mcIb, mcModRM|mcIz, mcModRM|mcIb
+	t[0][0xa8], t[0][0xa9] = mcIb, mcIz
+	set(0, 0xb0, 0xb7, mcIb)
+	set(0, 0xb8, 0xbf, mcIv)
+	t[0][0xc0], t[0][0xc1], t[0][0xc6], t[0][0xc7] = mcModRM|mcIb, mcModRM|mcIb, mcModRM|mcIb, mcModRM|mcIz
+	t[0][0xcd] = mcIb
+	set(0, 0xd0, 0xd3, mcModRM)
+	set(0, 0xd8, 0xdf, mcModRM)
+	set(0, 0xe0, 0xe3, mcJb)
+	set(0, 0xe4, 0xe7, mcIb)
+	t[0][0xe8], t[0][0xe9], t[0][0xeb] = mcJcall, mcJz, mcJb
+	t[0][0xf6], t[0][0xf7] = mcModRM|mcIgrp|mcIb, mcModRM|mcIgrp|mcIz
+	t[0][0xfe], t[0][0xff] = mcModRM, mcModRM
+	set(1, 0, 255, mcModRM)
+	set(1, 0x05, 0x09, 0)
+	t[1][0x0b] = 0
+	set(1, 0x30, 0x37, 0)
+	set(1, 0x70, 0x73, mcModRM|mcIb)
+	t[1][0x77] = 0
+	set(1, 0x80, 0x8f, mcJz)
+	set(1, 0xa0, 0xa2, 0)
+	set(1, 0xa8, 0xaa, 0)
+	set(1, 0xc8, 0xcf, 0)
+	for _, i := range []int{0xa4, 0xac, 0xba, 0xc2, 0xc4, 0xc5, 0xc6} {
+		t[1][i] = mcModRM | mcIb
+	}
+	set(2, 0, 255, mcModRM)
+	set(3, 0, 255, mcModRM|mcIb)
+	return
+}()
+
+// mcPrefix marks the legacy prefixes.
+var mcPrefix = func() (t [256]bool) {
+	for _, b := range []byte{0x26, 0x2e, 0x36, 0x3e, 0x64, 0x65, 0x66, 0xf0, 0xf2, 0xf3} {
+		t[b] = true
+	}
+	return
+}()
+
+type mcSplit struct {
+	col [mcCols][]byte
+}
+
+// split takes the instructions of p apart, whose runs, by their ends, are data and code in turn.
+func (s *mcSplit) split(p []byte, runs []int) {
+	for i := range s.col {
+		s.col[i] = s.col[i][:0]
+	}
+	i := 0
+	for k, end := range runs {
+		if k&1 == 1 {
+			i = s.code(p[:end], i)
+		}
+		s.col[mcRest] = append(s.col[mcRest], p[i:end]...)
+		i = end
+	}
+}
+
+// code takes the instructions from p[i:] on apart, as far as the margin, and returns where it ends.
+func (s *mcSplit) code(p []byte, i int) int {
+	word := func(c int, v uint32) { s.col[c] = binary.BigEndian.AppendUint32(s.col[c], v) }
+	for len(p)-i >= mcMargin {
+		from := i
+		small, wide := false, false
+		for k := 0; k < 4 && mcPrefix[p[i]]; k++ {
+			small = small || p[i] == 0x66
+			i++
+		}
+		if p[i]&0xf0 == 0x40 {
+			wide = p[i]&8 != 0
+			i++
+		}
+		op, m := p[i], 0
+		i++
+		switch op {
+		case 0x0f:
+			m, op = 1, p[i]
+			i++
+			if op == 0x38 || op == 0x3a {
+				m = 2 + int(op>>1&1)
+				op = p[i]
+				i++
+			}
+		case 0xc5:
+			m, op = 1, p[i+1]
+			i += 2
+		case 0xc4:
+			m, op = max(1, int(p[i]&3)), p[i+2]
+			i += 3
+		case 0x62:
+			m, op = max(1, int(p[i]&3)), p[i+3]
+			i += 4
+		}
+		f := mcOpcodes[m][op]
+		disp, col := 0, 0
+		if f&mcModRM != 0 {
+			r := p[i]
+			i++
+			if f&mcIgrp != 0 && r>>3&7 > 1 {
+				f = 0
+			}
+			if r < 0xc0 {
+				base := r & 7
+				if base == 4 {
+					base = p[i] & 7
+					i++
+					if r < 0x40 && base == 5 {
+						disp, col = 4, mcDisp32
+					}
+				} else if r < 0x40 && base == 5 {
+					disp, col = 4, mcAddr
+				}
+				if r >= 0x80 {
+					disp, col = 4, mcDisp32
+				} else if r >= 0x40 {
+					disp, col = 1, mcDisp8
+				}
+			}
+		}
+		s.col[mcOps] = append(s.col[mcOps], p[from:i]...)
+		if disp == 1 {
+			s.col[mcDisp8] = append(s.col[mcDisp8], p[i])
+			i++
+		} else if disp == 4 {
+			v := binary.LittleEndian.Uint32(p[i:])
+			i += 4
+			if col == mcAddr {
+				v += uint32(i)
+			}
+			word(col, v)
+		}
+		switch {
+		case f&^mcModRM == 0:
+		case f&mcIb != 0:
+			s.col[mcImm8] = append(s.col[mcImm8], p[i])
+			i++
+		case f&mcJb != 0:
+			s.col[mcRel8] = append(s.col[mcRel8], p[i])
+			i++
+		case f&mcJcall != 0:
+			i += 4
+			word(mcCall, binary.LittleEndian.Uint32(p[i-4:])+uint32(i))
+		case f&mcJz != 0:
+			i += 4
+			v := binary.LittleEndian.Uint32(p[i-4:])
+			word(mcJump, v<<1^uint32(int32(v)>>31))
+		case small: // immediates from here on
+			s.col[mcRest] = append(s.col[mcRest], p[i:i+2]...)
+			i += 2
+		case wide && f&mcIv != 0:
+			s.col[mcRest] = append(s.col[mcRest], p[i:i+8]...)
+			i += 8
+		default:
+			word(mcImm32, binary.LittleEndian.Uint32(p[i:]))
+			i += 4
+		}
+	}
+	return i
+}
+
+// The kinds of a value behind the opcode bytes, in the order of their columns; 0 is none.
+const (
+	mcVNone = iota
+	mcVDisp8
+	mcVImm8
+	mcVRel8
+	mcVDisp32
+	mcVAddr
+	mcVCall
+	mcVJump
+	mcVImm32
+	mcVals
+)
+
+// By kind: bytes, and a mask of the position to take off.
+var (
+	mcVSize = [16]uint8{mcVDisp8: 1, mcVImm8: 1, mcVRel8: 1, mcVDisp32: 4, mcVAddr: 4, mcVCall: 4, mcVJump: 4, mcVImm32: 4}
+	mcVFrom = [16]uint32{mcVAddr: ^uint32(0), mcVCall: ^uint32(0)}
+)
+
+// mcLead tells REX prefixes (1) and legacy ones (2) from opcodes (0).
+var mcLead = func() (t [256]uint8) {
+	for i := range t {
+		if mcPrefix[i] {
+			t[i] = 2
+		} else if i>>4 == 4 {
+			t[i] = 1
+		}
+	}
+	return
+}()
+
+// mcMem is by ModRM: the kind of displacement, 16 if a SIB byte follows, 32 if a SIB byte without a base has one of 32 bits.
+var mcMem = func() (t [256]uint8) {
+	for r := range 0xc0 {
+		switch {
+		case r >= 0x80:
+			t[r] = mcVDisp32
+		case r >= 0x40:
+			t[r] = mcVDisp8
+		case r&7 == 5:
+			t[r] = mcVAddr
+		}
+		if r&7 == 4 {
+			t[r] |= 16
+			if r < 0x40 {
+				t[r] |= 32
+			}
+		}
+	}
+	return
+}()
+
+// mcJoin is by opcode: the kind of the value that comes last (low four bits), 16 with ModRM, 32 if ModRM.reg decides, 64 if
+// a prefix does.
+var mcJoin = func() (t [4 << 8]uint8) {
+	for i := range t {
+		f := mcOpcodes[i>>8][i&255]
+		k := uint8(0)
+		switch {
+		case f&mcIb != 0:
+			k = mcVImm8
+		case f&mcJb != 0:
+			k = mcVRel8
+		case f&mcJcall != 0:
+			k = mcVCall
+		case f&mcJz != 0:
+			k = mcVJump
+		case f&(mcIz|mcIv) != 0:
+			k = mcVImm32 | 64
+		}
+		if f&mcModRM != 0 {
+			k |= 16
+		}
+		if f&mcIgrp != 0 {
+			k |= 32
+		}
+		t[i] = k
+	}
+	return
+}()
+
+// join is split backwards: out from its columns, each of which it has to use up. d.val holds the values of all kinds, and at
+// says where those of each begin and end.
+func (d *mcDecoder) join(out []byte, runs []int, at, end [16]uint32) bool {
+	d.at, d.ops, d.rest = at, 0, d.col[mcRest]
+	i := 0
+	for k, e := range runs {
+		if k&1 == 1 {
+			if i = d.code(out[:e], i); i < 0 {
+				return false
+			}
+		}
+		if len(d.rest) < e-i {
+			return false
+		}
+		copy(out[i:e], d.rest)
+		d.rest = d.rest[e-i:]
+		i = e
+	}
+	return d.ops == len(d.col[mcOps])-mcMargin && d.at == end && len(d.rest) == 0
+}
+
+// code puts the instructions of out[i:] together, as far as the margin, and returns where it ends, or -1.
+func (d *mcDecoder) code(out []byte, i int) int {
+	ops, rest, val, p := d.col[mcOps], d.rest, d.val, d.ops
+	at := d.at
+	for len(out)-i >= mcMargin {
+		if len(ops)-p < mcMargin { // the padding of ops is that long
+			return -1
+		}
+		o := (*[mcMargin]byte)(ops[p:])
+		n := uint(0)
+		small := false
+		lead := mcLead[o[0]]
+		for lead == 2 {
+			small = small || o[n] == 0x66
+			if n++; n == 4 {
+				lead = mcLead[o[4]] & 1
+				break
+			}
+			lead = mcLead[o[n]]
+		}
+		rex := o[n]
+		n += uint(lead)
+		op := uint(o[n])
+		n++
+		if op == 0x0f {
+			op = 1<<8 | uint(o[n])
+			n++
+			if op&^2 == 0x138 {
+				op = (2+op>>1&1)<<8 | uint(o[n])
+				n++
+			}
+		} else if op == 0xc5 {
+			op = 1<<8 | uint(o[n+1])
+			n += 2
+		} else if op == 0xc4 {
+			op = uint(max(1, o[n]&3))<<8 | uint(o[n+2])
+			n += 3
+		} else if op == 0x62 {
+			op = uint(max(1, o[n]&3))<<8 | uint(o[n+3])
+			n += 4
+		}
+		f := mcJoin[op&1023]
+		*(*[16]byte)(out[i:]) = *(*[16]byte)(o[:]) // n is at most 14, and what follows overwrites the rest
+		if f&16 != 0 {
+			r := o[n&15]
+			n++
+			if f&32 != 0 && r>>3&7 > 1 {
+				f = 0
+			}
+			k := mcMem[r]
+			if k&16 != 0 {
+				if k&32 != 0 && o[n&15]&7 == 5 {
+					k = mcVDisp32
+				}
+				n++
+			}
+			i += int(n)
+			k &= 15
+			c := at[k]
+			if uint(c) >= uint(len(val)) {
+				return -1
+			}
+			binary.LittleEndian.PutUint32(out[i:], val[c]-uint32(i+4)&mcVFrom[k])
+			w := mcVSize[k]
+			i += int(w)
+			at[k] = c + uint32(w+3)>>2
+		} else {
+			i += int(n)
+		}
+		p += int(n)
+		k := f & 15
+		if f&64 != 0 && (small || lead&(rex>>3) != 0 && op&^7 == 0xb8) {
+			w := 8
+			if small {
+				w = 2
+			}
+			if len(rest) < w {
+				return -1
+			}
+			copy(out[i:i+w], rest)
+			rest = rest[w:]
+			i += w
+			continue
+		}
+		c := at[k]
+		if uint(c) >= uint(len(val)) {
+			return -1
+		}
+		binary.LittleEndian.PutUint32(out[i:], val[c]-uint32(i+4)&mcVFrom[k])
+		w := mcVSize[k]
+		i += int(w)
+		at[k] = c + uint32(w+3)>>2
+	}
+	d.at, d.ops, d.rest = at, p, rest
+	return i
+}
+
+// A column is stored as it codes shortest: under one code, or as a static block of uvarint bytes.
+func (e *mcEncoder) column(dst, a []byte) []byte {
+	n := len(dst)
+	dst = e.sc.arr(append(dst, 0), a)
+	if len(a) < 64 {
+		return dst
+	}
+	e.buf = e.sc.block(e.buf[:0], a)
+	if len(e.buf)+3 < len(dst)-n {
+		dst = binary.AppendUvarint(append(dst[:n], 1), uint64(len(e.buf)))
+		dst = append(dst, e.buf...)
+	}
+	return dst
+}
+
+func (d *mcDecoder) column(out, b []byte) ([]byte, bool) {
+	if len(out) == 0 && len(b) > 0 && b[0] == 0 {
+		return b[1:], true
+	}
+	if len(b) == 0 || b[0] > 1 {
+		return nil, false
+	}
+	if b[0] == 0 {
+		return d.sc.arr(out, b[1:])
+	}
+	n, w := binary.Uvarint(b[1:])
+	if w <= 0 || n > uint64(len(b)-1-w) {
+		return nil, false
+	}
+	b = b[1+w:]
+	return b[n:], d.sc.lz(out, b[:n])
+}
+
+// By pairs of a REX prefix and a common opcode, and by the highest byte of a word, code is told from anything else: nearly
+// all machine code has over 3% and 60% of them, other data hardly ever 1.5% and 30%.
+var mcPair, mcTop = func() (x, a [256]uint8) {
+	for _, b := range []byte("\x01\x03\x0f\x29\x31\x33\x39\x3b\x63\x81\x83\x85\x89\x8b\x8d\xc7\xff") {
+		x[b] = 1
+	}
+	for _, b := range []byte("\x0b\x11\x12\x14\x17\x1a\x2a\x34\x35\x36\x37\x38\x39\x51\x52\x54\x6b\x71\x72\x8b\x90\x91\x92\x94\x97\x9a\xa8\xa9\xaa\xb0\xb4\xb5\xb8\xb9\xcb\xd0\xd1\xd6\xeb\xf0\xf1\xf8\xf9") {
+		a[b] = 1
+	}
+	return
+}()
+
+const mcWindow = 1 << 10
+
+// find looks for code in p: its form and, for x86-64, e.runs. sure means that no other coding of p comes near.
+func (e *mcEncoder) find(p []byte) (form byte, ok, sure bool) {
+	var words [4]int
+	e.dense = e.dense[:0]
+	pairs, code := 0, 0
+	for at := 0; at < len(p); at += mcWindow {
+		q := p[at:min(at+mcWindow, len(p))]
+		n := 0
+		for i := 1; i < len(q); i++ {
+			if q[i-1]>>4 == 4 {
+				n += int(mcPair[q[i]])
+			}
+		}
+		for i, b := range q {
+			words[(at+i)&3] += int(mcTop[b])
+		}
+		pairs += n
+		d := uint8(0)
+		if n*64 >= len(q) {
+			d = 1
+			code += len(q)
+		}
+		e.dense = append(e.dense, d)
+	}
+	best := 0
+	for i, n := range words {
+		if n > words[best] {
+			best = i
+		}
+	}
+	if n := words[best] * 4; n >= len(p)*3/10 && pairs*50 < len(p) {
+		// The bytes of a word's lanes differ in code; in text and other data all four look alike.
+		if other := (words[0] + words[1] + words[2] + words[3] - words[best]) * 4 / 3; n < other*3/2 {
+			return 0, false, false
+		}
+		return byte(best+1) & 3, true, n >= len(p)*6/10
+	}
+	if code < len(p)/8 {
+		return 0, false, false
+	}
+	// Runs of at least two windows, without gaps of one.
+	e.runs = e.runs[:0]
+	d := e.dense
+	for i := 1; i+1 < len(d); i++ {
+		if d[i-1] == d[i+1] {
+			d[i] = d[i-1]
+		}
+	}
+	state := uint8(0)
+	for i, v := range d {
+		if v != state {
+			e.runs = append(e.runs, i*mcWindow)
+			state = v
+		}
+	}
+	e.runs = append(e.runs, len(p))
+	return mcX86, true, pairs*100 >= 3*len(p)
+}
+
+// encode appends the code record of p in the given form.
+func (e *mcEncoder) encode(dst, p []byte, form byte) []byte {
+	dst = append(dst, form)
+	if form < mcX86 {
+		e.plane = append(e.plane[:0], p...)
+		mcWords(e.plane, int(form), false)
+		return e.block(dst, e.plane, mcPar{3, 4 - int(form)})
+	}
+	e.s.split(p, e.runs)
+	dst = binary.AppendUvarint(dst, uint64(len(e.runs)))
+	from := 0
+	for _, x := range e.runs {
+		dst = binary.AppendUvarint(dst, uint64(x-from))
+		from = x
+	}
+	for _, a := range e.s.col {
+		dst = binary.AppendUvarint(dst, uint64(len(a)))
+	}
+	for i, a := range e.s.col {
+		if i == mcOps {
+			continue
+		}
+		if i < mcWide || i > mcImm32 {
+			dst = e.column(dst, a)
+			continue
+		}
+		n := len(dst)
+		dst = e.column(append(dst, 0), a) // whole
+		m := len(dst)
+		// Four planes, if they come near by their codes alone; then with their repeats.
+		q := len(a) / 4
+		e.plane = slices.Grow(e.plane[:0], len(a))[:len(a)]
+		for j := range q {
+			e.plane[j], e.plane[q+j], e.plane[2*q+j], e.plane[3*q+j] = a[4*j], a[4*j+1], a[4*j+2], a[4*j+3]
+		}
+		dst = append(dst, 1)
+		for k := range 4 {
+			dst = e.sc.arr(append(dst, 0), e.plane[k*q:(k+1)*q])
+		}
+		if (len(dst)-m)*8 > (m-n)*10 {
+			dst = dst[:m]
+			continue
+		}
+		dst = dst[:m+1]
+		for k := range 4 {
+			dst = e.column(dst, e.plane[k*q:(k+1)*q])
+		}
+		if len(dst)-m < m-n {
+			dst = append(dst[:n], dst[m:]...)
+		} else {
+			dst = dst[:m]
+		}
+	}
+	return e.block(dst, e.s.col[mcOps], mcPar{})
+}
+
+// mcDecode fills out with the record b, or reports that b is not a code record of len(out) bytes.
+func mcDecode(out, b []byte) bool {
+	if len(b) == 0 || b[0] > mcX86 {
+		return false
+	}
+	d := mcDecoders.Get().(*mcDecoder)
+	defer mcDecoders.Put(d)
+	form := b[0]
+	b = b[1:]
+	if form < mcX86 {
+		if len(out) < 4 || !d.block(out, b, mcPar{3, 4 - int(form)}) {
+			return false
+		}
+		mcWords(out, int(form), true)
+		return true
+	}
+	k, w := binary.Uvarint(b)
+	if w <= 0 || k > uint64(len(b)) {
+		return false
+	}
+	b = b[w:]
+	d.runs = d.runs[:0]
+	last := 0
+	for range k {
+		v, w := binary.Uvarint(b)
+		if w <= 0 || v > uint64(len(out)-last) {
+			return false
+		}
+		last += int(v)
+		d.runs, b = append(d.runs, last), b[w:]
+	}
+	if last != len(out) {
+		return false
+	}
+	var n [mcCols]int
+	sum := 0
+	for i := range n {
+		v, w := binary.Uvarint(b)
+		if w <= 0 || v > uint64(len(out)-sum) || i >= mcWide && i <= mcImm32 && v&3 != 0 {
+			return false
+		}
+		n[i], b = int(v), b[w:]
+		sum += int(v)
+	}
+	if sum != len(out) { // every byte is in one column
+		return false
+	}
+	ok := true
+	d.val = append(d.val[:0], 0) // of kind 0
+	var at, end [16]uint32
+	for i, k := range n {
+		if i == mcOps {
+			continue
+		}
+		a := slices.Grow(d.col[i][:0], k+scPad)[:k]
+		d.col[i] = a
+		wide, planes := i >= mcWide && i <= mcImm32, false
+		if wide {
+			if len(b) == 0 || b[0] > 1 {
+				return false
+			}
+			planes, b = b[0] == 1, b[1:]
+		}
+		q := k / 4
+		if planes {
+			for j := range 4 {
+				if b, ok = d.column(a[j*q:(j+1)*q], b); !ok {
+					return false
+				}
+			}
+		} else if b, ok = d.column(a, b); !ok {
+			return false
+		}
+		if i == mcRest {
+			break
+		}
+		if !wide {
+			q = k
+		}
+		at[i] = uint32(len(d.val))
+		d.val = slices.Grow(d.val, q)[:len(d.val)+q]
+		end[i] = uint32(len(d.val))
+		v := d.val[at[i]:]
+		switch {
+		case planes:
+			a0, a1, a2, a3 := a[:q], a[q:2*q], a[2*q:3*q], a[3*q:]
+			for j := range v {
+				v[j] = uint32(a0[j])<<24 | uint32(a1[j])<<16 | uint32(a2[j])<<8 | uint32(a3[j])
+			}
+		case wide:
+			for j := range v {
+				v[j] = binary.BigEndian.Uint32(a[4*j:])
+			}
+		default:
+			for j := range v {
+				v[j] = uint32(a[j])
+			}
+		}
+		if i == mcJump {
+			for j, x := range v {
+				v[j] = x>>1 ^ -(x & 1)
+			}
+		}
+	}
+	m := n[mcOps]
+	d.col[mcOps] = slices.Grow(d.col[mcOps][:0], m+mcMargin)[:m+mcMargin]
+	clear(d.col[mcOps][m:])
+	return d.block(d.col[mcOps][:m], b, mcPar{}) && d.join(out, d.runs, at, end)
+}
+
+// mcRecord appends the code record of p to dst, or returns nil if p has no code. With sure no other coding comes near it.
+func mcRecord(dst, p []byte) (z []byte, sure bool) {
+	if !packCode || len(p) <= mcMinRecord || len(p) > scMaxBlock {
+		return nil, false
+	}
+	e := mcEncoders.Get().(*mcEncoder)
+	defer mcEncoders.Put(e)
+	form, ok, sure := e.find(p)
+	if !ok {
+		return nil, false
+	}
+	return e.encode(dst, p, form), sure
+}
+
+// mcSure reports whether p is code for certain.
+func mcSure(p []byte) bool {
+	if !packCode || len(p) <= mcMinRecord || len(p) > scMaxBlock {
+		return false
+	}
+	e := mcEncoders.Get().(*mcEncoder)
+	defer mcEncoders.Put(e)
+	_, _, sure := e.find(p)
+	return sure
+}
+
+// =============================================================================
 // 4c. Coalesced packed reads
 //
 // A sequential GET walks an object's chunks in manifest order. With a
@@ -20803,6 +21964,9 @@ const packPriceLevel = 6
 // save on it (scPrice). Without that a chunk already stored would look a tenth cheaper than the delta to replace it.
 func packPriceLen(data []byte) int64 {
 	d := packDeflateLen(data)
+	if mcSure(data) {
+		return d - d/4 // code records took 0.59 to 0.74 of it on DF193's development set
+	}
 	n := nxPrice(data, d)
 	if z := tbRecord(data, int(d)); z != nil {
 		n = min(n, int64(len(z)))
@@ -20900,8 +22064,9 @@ type packCompressor struct {
 	// num does the same for numeric records (DF139); samples set it too, since nothing else sees what those save.
 	num  bool
 	nbuf []byte
-	// tab does the same for table records (4b6), wherever num does.
-	tab bool
+	// tab does the same for table records (4b6) and code for code records (4b7), wherever num does.
+	tab, code bool
+	cbuf      []byte
 	// ref is the constructed reference of the pack being staged (DF132); its records are coded relative to it.
 	ref *packRefEnc
 	rel relCoder
@@ -20990,6 +22155,9 @@ func (c *packCompressor) encode(data []byte) ([]byte, byte) {
 		if num, codec := c.encodeNum(data, len(out)-len(out)/8, len(out)+len(out)/7); num != nil {
 			return num, codec
 		}
+		if z, _ := c.encodeCode(data); z != nil && len(z) < len(out)-len(out)/8 { // so has a code record
+			return z, packCodecCode
+		}
 		return out, packCodecNative
 	}
 	if c.ref != nil {
@@ -21037,9 +22205,37 @@ func (c *packCompressor) encodeAlone(data []byte) ([]byte, byte) {
 		return c.prior, c.priorCodec
 	}
 	out, codec := c.encodeIndependent(data)
-	if len(data) <= packPresetMaxRecord || !c.static && !c.num && !c.tab {
+	if len(data) <= packPresetMaxRecord || !c.static && !c.num && !c.tab && !c.code {
 		return out, codec
 	}
+	if codec == packCodecRaw {
+		return c.encodeTyped(data, out, codec)
+	}
+	z, sure := c.encodeCode(data)
+	if sure && len(z) < len(out) { // nothing else comes near
+		return z, packCodecCode
+	}
+	out, codec = c.encodeTyped(data, out, codec)
+	if z != nil && len(z) < len(out)-len(out)/16 { // it takes three times as long to read as a static block
+		return z, packCodecCode
+	}
+	return out, codec
+}
+
+// encodeCode returns data's code record, or nil if code is not set or finds none in it.
+func (c *packCompressor) encodeCode(data []byte) (z []byte, sure bool) {
+	if !c.code {
+		return nil, false
+	}
+	z, sure = mcRecord(c.cbuf[:0], data)
+	if z != nil {
+		c.cbuf = z
+	}
+	return z, sure
+}
+
+// encodeTyped returns the shortest of out, the DEFLATE coding of data, and the numeric, table and static records allowed.
+func (c *packCompressor) encodeTyped(data, out []byte, codec byte) ([]byte, byte) {
 	if num, ncodec := c.encodeNum(data, min(len(out), len(data)-len(data)/16+1), len(out)); num != nil {
 		far := len(out) / 8 // no static block gets that far on numbers
 		if ncodec == packCodecTable && num[0] == tbLines {
@@ -58096,7 +59292,7 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
 	}
 	if comp != nil {
 		// Cold packs bound for a remote get restartable LZRC records (DF23): the strongest coder, read by block.
-		saved, savedLog, savedStatic, savedNum, savedTab := comp.native, comp.blockLog, comp.static, comp.num, comp.tab
+		saved, savedLog, savedStatic, savedNum, savedTab, savedCode := comp.native, comp.blockLog, comp.static, comp.num, comp.tab, comp.code
 		comp.native = t == tierCold && len(comp.prefix) == 0 && (s.denseCold() || nativeColdRecords && comp.carry.mostlyNative(batch))
 		if comp.native && comp.blockLog == 0 {
 			comp.blockLog = nativeBlockLog
@@ -58104,8 +59300,9 @@ func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]
 		comp.static = packStaticRecords && !comp.native && comp.blockLog == 0
 		comp.num = packNumeric && (comp.native || comp.blockLog == 0)
 		comp.tab = packTables && (comp.native || comp.blockLog == 0)
+		comp.code = packCode && (comp.native || comp.blockLog == 0)
 		defer func() {
-			comp.native, comp.blockLog, comp.static, comp.num, comp.tab = saved, savedLog, savedStatic, savedNum, savedTab
+			comp.native, comp.blockLog, comp.static, comp.num, comp.tab, comp.code = saved, savedLog, savedStatic, savedNum, savedTab, savedCode
 		}()
 		comp.blk, comp.preset = nil, false
 		if comp.native {
@@ -58520,12 +59717,12 @@ func (s *Store) stageRecordsParallel(b *packBuilder, batch []compactCandidate, r
 				c = newPackCompressor()
 			}
 			c.blockLog, c.blk, c.preset, c.native, c.carry, c.static, c.num, c.ref = tmpl.blockLog, tmpl.blk, tmpl.preset, tmpl.native, tmpl.carry, tmpl.static, tmpl.num, tmpl.ref
-			c.tab = tmpl.tab
+			c.tab, c.code = tmpl.tab, tmpl.code
 			return c
 		}, func(c *packCompressor) {
 			if c != nil {
 				c.blk, c.dfor, c.preset, c.native, c.carry, c.static, c.num, c.ref = nil, nil, false, false, nil, false, false, nil
-				c.tab = false
+				c.tab, c.code = false, false
 				stageCompressors.Put(c)
 			}
 		}, func(comp *packCompressor, k int) {
@@ -58660,7 +59857,7 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 	// One pass finds the store format version and the features the records
 	// need; the features are then recorded in a fixed order.
 	need := storeFormatVersionPacked
-	var v2, native, bigDict, blocked, preset, static, ref, ref2, num, tab bool
+	var v2, native, bigDict, blocked, preset, static, ref, ref2, num, tab, code bool
 	var refs refLayout
 	root, rooted := packRootOf(entries)
 	rooted = rooted && info.id == hex.EncodeToString(root[:])
@@ -58689,6 +59886,8 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 			num = true
 		case packCodecTable:
 			tab = true
+		case packCodecCode:
+			code = true
 		}
 		need = storeFormatVersionCompressed
 	}
@@ -58702,7 +59901,7 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 	for _, f := range []struct {
 		on   bool
 		name string
-	}{{v2, packHeaderV2Feature}, {rooted, packRootFeature}, {native, packNativeFeature}, {bigDict, nativeDictFeature}, {blocked, packBlockedFeature}, {preset, packPresetFeature}, {static, packStaticFeature}, {ref, packRefFeature}, {ref2, packRef2Feature}, {num, packNumFeature}, {tab, packTableFeature}, {refs.parts > 0, packJoinFeature}} {
+	}{{v2, packHeaderV2Feature}, {rooted, packRootFeature}, {native, packNativeFeature}, {bigDict, nativeDictFeature}, {blocked, packBlockedFeature}, {preset, packPresetFeature}, {static, packStaticFeature}, {ref, packRefFeature}, {ref2, packRef2Feature}, {num, packNumFeature}, {tab, packTableFeature}, {code, packCodeFeature}, {refs.parts > 0, packJoinFeature}} {
 		if !f.on {
 			continue
 		}
@@ -59333,6 +60532,7 @@ func newRawSampler(st *packState, live *liveSet, blockLog uint8) *rawSampler {
 	r := &rawSampler{st: st, live: live, comp: newBlockCompressor(true, blockLog)}
 	r.comp.num = packNumeric && blockLog == 0
 	r.comp.tab = packTables && blockLog == 0
+	r.comp.code = packCode && blockLog == 0
 	return r
 }
 
@@ -59541,7 +60741,7 @@ func (s *Store) selectRawGain(us, sel []packUsage, live *liveSet, minBenefit flo
 	return sel
 }
 
-// selectTableGain adds to sel the live packs whose coded records shrink by minBenefit as table records (4b6): packs of
+// selectTableGain adds to sel the live packs whose coded records shrink by minBenefit as table or code records (4b6, 4b7): packs of
 // builds that did not know them, which nothing else would code again. A few records of each pack tell.
 func (s *Store) selectTableGain(us, sel []packUsage, live *liveSet, minBenefit float64, res *RepackResult) []packUsage {
 	chosen := map[int32]bool{}
@@ -59568,7 +60768,7 @@ func (s *Store) selectTableGain(us, sel []packUsage, live *liveSet, minBenefit f
 	return sel
 }
 
-// asTables gives the stored bytes of a sample of u's live records that decode alone, and their bytes as table records where
+// asTables gives the stored bytes of a sample of u's live records that decode alone, and their bytes as table or code records where
 // those are shorter.
 func (r *rawSampler) asTables(u packUsage) (stored, coded int64, err error) {
 	defer remoteQuietPack(r.st.packs[u.idx].path)()
@@ -59590,6 +60790,11 @@ func (r *rawSampler) asTables(u packUsage) (stored, coded int64, err error) {
 		stored += n
 		if z := tbRecord(data, len(data)); z != nil {
 			n = min(n, int64(len(z)))
+		}
+		if packCode {
+			if z, _ := mcRecord(nil, data); z != nil {
+				n = min(n, int64(len(z)))
+			}
 		}
 		coded += n
 	}
@@ -59772,7 +60977,7 @@ func (cc *coldCarry) priorAlone(sum [32]byte, comp *packCompressor) ([]byte, byt
 		return nil, 0
 	}
 	r, ok := cc.plain[sum]
-	if !ok || !comp.static || r.e.codec != packCodecStatic && !(r.e.codec == packCodecNum && comp.num) && !(r.e.codec == packCodecTable && comp.tab) && (r.e.codec != packCodecDeflate || r.e.logical > packPresetMaxRecord) {
+	if !ok || !comp.static || r.e.codec != packCodecStatic && !(r.e.codec == packCodecNum && comp.num) && !(r.e.codec == packCodecTable && comp.tab) && !(r.e.codec == packCodecCode && comp.code) && (r.e.codec != packCodecDeflate || r.e.logical > packPresetMaxRecord) {
 		return nil, 0
 	}
 	payload, _, err := cc.readCarry(r)
@@ -59787,6 +60992,9 @@ func (cc *coldCarry) priorAlone(sum [32]byte, comp *packCompressor) ([]byte, byt
 		if z := tbRecord(data, len(payload)+len(payload)/6); z != nil && len(z) < len(payload)-len(payload)/16 {
 			return nil, 0
 		}
+	}
+	if comp.code && r.e.codec != packCodecCode && mcSure(data) { // or before code records
+		return nil, 0
 	}
 	return payload, r.e.codec
 }
@@ -61095,6 +62303,7 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 			comp.static = slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecStatic })
 			comp.num = slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecNum })
 			comp.tab = slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecTable })
+			comp.code = slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecCode })
 			info, _, err := verifyPackFileWhile(paths[u.idx], func(e packEntry, data, stored []byte) bool {
 				res.PreflightReadBytes += int64(len(data))
 				encoded, codec := comp.encode(data)
@@ -61462,7 +62671,7 @@ func (s *Store) repack(rr *reachabilityResult, opt repackOptions) (RepackResult,
 		sel = slices.Clone(us)
 	} else if opt.Compress && opt.Recompress && opt.BlockLog > 0 {
 		sel = s.selectReblockable(us, sel, live, opt.BlockLog)
-	} else if opt.Compress && opt.Recompress && packTables {
+	} else if opt.Compress && opt.Recompress && (packTables || packCode) {
 		sel = s.selectTableGain(us, sel, live, cmp.Or(opt.RawMinBenefit, archiveMinBenefit), &res)
 	}
 	if opt.MinBenefit > 0 {
@@ -143394,7 +144603,7 @@ func (s *Store) authLowerFloor() (int, error) {
 	// Journal-shape features (DF40) describe journal frames and history files, which a
 	// revert never rewrites: they stay too.
 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
-		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
+		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
 			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
 			x != manifestPagesFeature && x != snapCatFeature && // and chunk list nodes (DF145) and snapshots (DF182)
@@ -143429,7 +144638,7 @@ func (s *Store) newMaterialSink(size int64) *packSink {
 	if p.comp == nil {
 		p.comp = newPackCompressor()
 	}
-	p.comp.static, p.comp.num, p.comp.tab = packStaticRecords, packNumeric, packTables
+	p.comp.static, p.comp.num, p.comp.tab, p.comp.code = packStaticRecords, packNumeric, packTables, packCode
 	return p
 }
 
@@ -178960,7 +180169,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature {
 			return x
 		}
 	}
