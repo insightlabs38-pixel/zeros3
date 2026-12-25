@@ -6,3 +6,7 @@ Race detector: TestDF195*, TestDF101LoosePackConcurrentIO, TestDF27ShutdownDurin
 The refusal of TestDF152ArchivePlan: DF191's code/seed152_test.go.txt, seeds 0 to 119, retire-all: pin 3 failed (5, 46, 85), new 0.
 Fixtures: six tests of what follows a delta plan (DF27 OnlineOptimizeChurn, ShutdownDuringSlice; DF155 and DF171 GroupLifecycle; DF171 SettledFamilies, Resume) use small text families, which slices now leave to
 packs: they call planEveryFamily, no assertion changed. TestDF126LooseProbeMemo counts probes and assumed that opaque files stay loose: it switches their packing off, no assertion changed.
+
+Integrated tree (DF192, DF193, DF194 merged), before the gates: 186 named tests, both modes side by side, 223 s:
+normal 186 pass, 0 fail; retire-all 186 pass, 0 fail. TestDF192* to TestDF195* with their fuzz seeds, and the files of what two or more parts touch: df27, 41, 45, 71, 101, 126, 132, 135, 137, 139, 152, 155, 157, 159, 168, 171,
+173, 175 (group), 190. Race detector: TestDF195GroupLifecycle, TestDF192OtherFamilies, TestDF194Joined, TestDF193OldPacks: no report.

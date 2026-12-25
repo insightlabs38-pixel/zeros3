@@ -163,6 +163,24 @@
   "s": 0,
   "rss_mib": 21
  },
+ "FuzzDF192File": {
+  "s": 0,
+  "rss_mib": 21
+ },
+ "FuzzDF193Decode": {
+  "s": 0.04,
+  "cpu": 0.04,
+  "rss_mib": 23
+ },
+ "FuzzDF193Exact": {
+  "s": 0,
+  "rss_mib": 21
+ },
+ "FuzzDF194Units": {
+  "s": 0.06,
+  "cpu": 0.06,
+  "rss_mib": 25
+ },
  "FuzzDF19Inflate": {
   "s": 0.05,
   "cpu": 0.03,
@@ -6374,6 +6392,129 @@
   "s": 3.79,
   "cpu": 3.85,
   "rss_mib": 147
+ },
+ "TestDF192File": {
+  "s": 0.63,
+  "cpu": 0.6,
+  "rss_mib": 66
+ },
+ "TestDF192Newest": {
+  "s": 0.64,
+  "cpu": 0.59,
+  "rss_mib": 69
+ },
+ "TestDF192OtherFamilies": {
+  "s": 0.93,
+  "cpu": 0.89,
+  "rss_mib": 72
+ },
+ "TestDF192Sketch": {
+  "s": 0.04,
+  "cpu": 0.04,
+  "rss_mib": 26
+ },
+ "TestDF193Columns": {
+  "s": 0.16,
+  "cpu": 0.16,
+  "rss_mib": 22
+ },
+ "TestDF193Damage": {
+  "s": 0.57,
+  "cpu": 0.5,
+  "rss_mib": 26
+ },
+ "TestDF193Exact": {
+  "s": 0.53,
+  "cpu": 0.5,
+  "rss_mib": 133
+ },
+ "TestDF193Find": {
+  "s": 0.25,
+  "cpu": 0.26,
+  "rss_mib": 47
+ },
+ "TestDF193Golden": {
+  "s": 0,
+  "rss_mib": 21
+ },
+ "TestDF193Instructions": {
+  "s": 0.33,
+  "cpu": 0.32,
+  "rss_mib": 38
+ },
+ "TestDF193Lifecycle": {
+  "s": 5.87,
+  "cpu": 6.06,
+  "rss_mib": 76
+ },
+ "TestDF193OldPacks": {
+  "s": 0.81,
+  "cpu": 0.74,
+  "rss_mib": 56
+ },
+ "TestDF193Tables": {
+  "s": 1.23,
+  "cpu": 1.14,
+  "rss_mib": 24
+ },
+ "TestDF194Damage": {
+  "s": 1.09,
+  "cpu": 1.11,
+  "rss_mib": 72
+ },
+ "TestDF194Joined": {
+  "s": 1.65,
+  "cpu": 1.6,
+  "rss_mib": 79
+ },
+ "TestDF194Layout": {
+  "s": 0,
+  "rss_mib": 21
+ },
+ "TestDF194Lifecycle": {
+  "s": 3.4,
+  "cpu": 3.24,
+  "rss_mib": 75
+ },
+ "TestDF194PageCache": {
+  "s": 0.03,
+  "cpu": 0.04,
+  "rss_mib": 56
+ },
+ "TestDF194PoorUnits": {
+  "s": 0.01,
+  "cpu": 0.02,
+  "rss_mib": 22
+ },
+ "TestDF194UnitDamage": {
+  "s": 1.28,
+  "cpu": 1.11,
+  "rss_mib": 47
+ },
+ "TestDF194Units": {
+  "s": 0.33,
+  "cpu": 0.29,
+  "rss_mib": 31
+ },
+ "TestDF195GroupLifecycle": {
+  "s": 11.18,
+  "cpu": 13.4,
+  "rss_mib": 216
+ },
+ "TestDF195OpaqueLoosePacked": {
+  "s": 0.3,
+  "cpu": 0.17,
+  "rss_mib": 42
+ },
+ "TestDF195PackHeld": {
+  "s": 2.76,
+  "cpu": 2.51,
+  "rss_mib": 137
+ },
+ "TestDF195Waits": {
+  "s": 2.37,
+  "cpu": 2.5,
+  "rss_mib": 83
  },
  "TestDF19Build": {
   "s": 0,
