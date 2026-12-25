@@ -1,0 +1,115 @@
+=== RUN   TestBacklogMTCursor996
+--- PASS: TestBacklogMTCursor996 (40.92s)
+=== RUN   TestBacklogMTStored996
+--- PASS: TestBacklogMTStored996 (1.98s)
+=== RUN   TestDF133Producers
+=== RUN   TestDF133Producers/numpy-philox-carry-f8
+=== PAUSE TestDF133Producers/numpy-philox-carry-f8
+=== RUN   TestDF133Producers/py-mt-stream-r2
+=== PAUSE TestDF133Producers/py-mt-stream-r2
+=== RUN   TestDF133Producers/arange-neg-i4
+=== PAUSE TestDF133Producers/arange-neg-i4
+=== RUN   TestDF133Producers/linspace-f4
+=== PAUSE TestDF133Producers/linspace-f4
+=== RUN   TestDF133Producers/mesh-xyz-f8
+=== PAUSE TestDF133Producers/mesh-xyz-f8
+=== RUN   TestDF133Producers/cells-struct
+=== PAUSE TestDF133Producers/cells-struct
+=== RUN   TestDF133Producers/pattern
+=== PAUSE TestDF133Producers/pattern
+=== RUN   TestDF133Producers/numpy-pcg64-u1
+=== PAUSE TestDF133Producers/numpy-pcg64-u1
+=== RUN   TestDF133Producers/numpy-dxsm-bytes
+=== PAUSE TestDF133Producers/numpy-dxsm-bytes
+=== RUN   TestDF133Producers/py-mt-randbytes
+=== PAUSE TestDF133Producers/py-mt-randbytes
+=== RUN   TestDF133Producers/ramp-be-u2
+=== PAUSE TestDF133Producers/ramp-be-u2
+=== RUN   TestDF133Producers/arange-f8
+=== PAUSE TestDF133Producers/arange-f8
+=== RUN   TestDF133Producers/mesh-x-only-f8
+=== PAUSE TestDF133Producers/mesh-x-only-f8
+=== RUN   TestDF133Producers/numpy-pcg64-f8
+=== PAUSE TestDF133Producers/numpy-pcg64-f8
+=== RUN   TestDF133Producers/numpy-pcg64-f4
+=== PAUSE TestDF133Producers/numpy-pcg64-f4
+=== RUN   TestDF133Producers/numpy-pcg64-uniform
+=== PAUSE TestDF133Producers/numpy-pcg64-uniform
+=== RUN   TestDF133Producers/numpy-philox-bytes
+=== PAUSE TestDF133Producers/numpy-philox-bytes
+=== RUN   TestDF133Producers/py-mt-random-f8
+=== PAUSE TestDF133Producers/py-mt-random-f8
+=== RUN   TestDF133Producers/arange-i8
+=== PAUSE TestDF133Producers/arange-i8
+=== RUN   TestDF133Producers/arange-f4
+=== PAUSE TestDF133Producers/arange-f4
+=== RUN   TestDF133Producers/linspace-f8
+=== PAUSE TestDF133Producers/linspace-f8
+=== RUN   TestDF133Producers/numpy-pcg64-bytes
+=== PAUSE TestDF133Producers/numpy-pcg64-bytes
+=== RUN   TestDF133Producers/dump-mixed
+=== PAUSE TestDF133Producers/dump-mixed
+=== RUN   TestDF133Producers/numpy-mt-f8
+=== PAUSE TestDF133Producers/numpy-mt-f8
+=== RUN   TestDF133Producers/java-splittable
+=== PAUSE TestDF133Producers/java-splittable
+=== RUN   TestDF133Producers/linspace-f4be
+=== PAUSE TestDF133Producers/linspace-f4be
+=== CONT  TestDF133Producers/py-mt-stream-r2
+=== CONT  TestDF133Producers/mesh-x-only-f8
+=== CONT  TestDF133Producers/arange-f8
+=== CONT  TestDF133Producers/ramp-be-u2
+=== CONT  TestDF133Producers/py-mt-randbytes
+=== CONT  TestDF133Producers/numpy-pcg64-f4
+=== CONT  TestDF133Producers/numpy-dxsm-bytes
+=== CONT  TestDF133Producers/pattern
+=== CONT  TestDF133Producers/numpy-pcg64-u1
+=== CONT  TestDF133Producers/cells-struct
+=== CONT  TestDF133Producers/mesh-xyz-f8
+=== CONT  TestDF133Producers/arange-neg-i4
+=== CONT  TestDF133Producers/linspace-f4
+=== CONT  TestDF133Producers/numpy-philox-carry-f8
+=== CONT  TestDF133Producers/linspace-f4be
+=== CONT  TestDF133Producers/dump-mixed
+=== CONT  TestDF133Producers/java-splittable
+=== CONT  TestDF133Producers/linspace-f8
+=== CONT  TestDF133Producers/arange-f4
+=== CONT  TestDF133Producers/arange-i8
+=== CONT  TestDF133Producers/numpy-pcg64-bytes
+=== CONT  TestDF133Producers/numpy-philox-bytes
+=== CONT  TestDF133Producers/py-mt-random-f8
+=== CONT  TestDF133Producers/numpy-pcg64-uniform
+=== CONT  TestDF133Producers/numpy-pcg64-f8
+=== CONT  TestDF133Producers/numpy-mt-f8
+--- PASS: TestDF133Producers (0.01s)
+    --- PASS: TestDF133Producers/mesh-x-only-f8 (0.03s)
+    --- PASS: TestDF133Producers/arange-f8 (0.07s)
+    --- PASS: TestDF133Producers/ramp-be-u2 (0.10s)
+    --- PASS: TestDF133Producers/py-mt-stream-r2 (0.53s)
+    --- PASS: TestDF133Producers/numpy-pcg64-f4 (0.14s)
+    --- PASS: TestDF133Producers/py-mt-randbytes (0.52s)
+    --- PASS: TestDF133Producers/pattern (0.03s)
+    --- PASS: TestDF133Producers/numpy-dxsm-bytes (0.10s)
+    --- PASS: TestDF133Producers/numpy-pcg64-u1 (0.10s)
+    --- PASS: TestDF133Producers/cells-struct (0.22s)
+    --- PASS: TestDF133Producers/mesh-xyz-f8 (0.21s)
+    --- PASS: TestDF133Producers/arange-neg-i4 (0.09s)
+    --- PASS: TestDF133Producers/linspace-f4 (0.11s)
+    --- PASS: TestDF133Producers/numpy-philox-carry-f8 (0.17s)
+    --- PASS: TestDF133Producers/linspace-f4be (0.15s)
+    --- PASS: TestDF133Producers/dump-mixed (0.28s)
+    --- PASS: TestDF133Producers/java-splittable (0.23s)
+    --- PASS: TestDF133Producers/linspace-f8 (0.10s)
+    --- PASS: TestDF133Producers/arange-f4 (0.14s)
+    --- PASS: TestDF133Producers/arange-i8 (0.10s)
+    --- PASS: TestDF133Producers/numpy-pcg64-bytes (0.08s)
+    --- PASS: TestDF133Producers/numpy-philox-bytes (0.09s)
+    --- PASS: TestDF133Producers/numpy-pcg64-uniform (0.15s)
+    --- PASS: TestDF133Producers/numpy-pcg64-f8 (0.19s)
+    --- PASS: TestDF133Producers/py-mt-random-f8 (0.63s)
+    --- PASS: TestDF133Producers/numpy-mt-f8 (0.45s)
+=== RUN   TestDF133KnownAnswers
+--- PASS: TestDF133KnownAnswers (0.00s)
+=== RUN   TestDF133Tables
+--- PASS: TestDF133Tables (0.73s)
+PASS

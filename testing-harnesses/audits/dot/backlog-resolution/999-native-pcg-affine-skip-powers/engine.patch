@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -224122,8 +224122,45 @@
+ 	return hi * (lo | 1)
+ }
+ 
++// srcPCGPower is the affine effect of 2^k steps with unit increment.
++// Precompute the powers of the two fixed, public simulation multipliers.
++// Each segment's actual increment and state still enter exactly, modulo
++// 2^128, so no per-source state or format needs to change.
++type srcPCGPower struct{ mh, ml, sh, sl uint64 }
++
++func srcPCGPowers(mh, ml uint64) (p [64]srcPCGPower) {
++	sh, sl := uint64(0), uint64(1)
++	for i := range p {
++		p[i] = srcPCGPower{mh, ml, sh, sl}
++		th, tl := srcAdd128(mh, ml, 0, 1)
++		sh, sl = srcMul128(th, tl, sh, sl)
++		mh, ml = srcMul128(mh, ml, mh, ml)
++	}
++	return p
++}
++
++var srcPCGStandardPowers = srcPCGPowers(srcPCGMulHi, srcPCGMulLo)
++var srcPCGCheapPowers = srcPCGPowers(0, srcPCGCheap)
++
++func srcPCGJumpTable(hi, lo, ih, il, n uint64, powers *[64]srcPCGPower) (uint64, uint64) {
++	for n != 0 {
++		p := powers[bits.TrailingZeros64(n)]
++		hi, lo = srcMul128(hi, lo, p.mh, p.ml)
++		ah, al := srcMul128(ih, il, p.sh, p.sl)
++		hi, lo = srcAdd128(hi, lo, ah, al)
++		n &= n - 1
++	}
++	return hi, lo
++}
++
+ // srcPCGJump advances an LCG by n steps in O(log n) (Brown, "Random number generation with arbitrary strides", 1994).
+ func srcPCGJump(hi, lo, mh, ml, ih, il, n uint64) (uint64, uint64) {
++	if mh == srcPCGMulHi && ml == srcPCGMulLo {
++		return srcPCGJumpTable(hi, lo, ih, il, n, &srcPCGStandardPowers)
++	}
++	if mh == 0 && ml == srcPCGCheap {
++		return srcPCGJumpTable(hi, lo, ih, il, n, &srcPCGCheapPowers)
++	}
+ 	ah, al, ph, pl := uint64(0), uint64(1), uint64(0), uint64(0)
+ 	for ; n > 0; n >>= 1 {
+ 		if n&1 != 0 {
