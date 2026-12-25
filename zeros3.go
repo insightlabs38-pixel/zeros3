@@ -146,21 +146,21 @@ import (
 //    88856    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    89736    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //   109821    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   124420    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   133006    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   134103    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   135242    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   136679    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   137916    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   139371    Verified decoded-window cache (B9)
-//   142320    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   143665    Windowed and estimated similarity deltas (extracted dcore)
-//   146345    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   154531    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   160803    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   163024    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   166690    CLI dispatch, HTTP server/startup, and main
-//   187374    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   124490    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   133076    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   134173    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   135312    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   136749    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   137986    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   139441    Verified decoded-window cache (B9)
+//   142390    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   143735    Windowed and estimated similarity deltas (extracted dcore)
+//   146415    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   154601    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   160873    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   163094    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   166760    CLI dispatch, HTTP server/startup, and main
+//   187444    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -113484,20 +113484,69 @@ func (b *authRepBody) ReadAt(p []byte, off int64) (int, error) {
 	return n, nil
 }
 
+// A served reader may borrow another reader's immutable parse of the
+// exact same serialized directory. Every lookup still reads and verifies
+// the current pieces first. Only the bytes consumed by the parser matter.
+// The store holds weak references, never request state or input pieces.
+type xdDirectory struct {
+	raw []byte
+	hdr xdHeader
+	pf  []int
+}
+
+func (c *authCtx) shareDirectory(size int) bool {
+	return size >= 64<<10 && c.pc != nil && int64(size) <= c.pc.budget/16 && c.ranged &&
+		!c.probeOnly && c.tag != ([32]byte{}) && c.overlay == nil && c.vp == nil && c.fp == nil && c.trace == nil
+}
+
+func (c *authCtx) directory(sum [32]byte, buf []byte) *xdDirectory {
+	pc := c.pc
+	pc.mu.Lock()
+	if c.pcGen != pc.gen {
+		pc.mu.Unlock()
+		return nil
+	}
+	w := pc.directories[sum[0]%byte(len(pc.directories))]
+	pc.mu.Unlock()
+	dir := w.Value()
+	if dir != nil && dir.hdr.sha == sum && bytes.HasPrefix(buf, dir.raw) {
+		return dir
+	}
+	return nil
+}
+
+// Publish after the record, bases, depth and closure checks, and only
+// under this reader's generation. A collision just drops a reuse hint.
+func (c *authCtx) rememberDirectory(d *authDeltaBody, raw []byte) {
+	pc := c.pc
+	if pc.retired.has(c.tag) {
+		return
+	}
+	dir := &xdDirectory{raw: bytes.Clone(raw), hdr: d.hdr, pf: d.pf}
+	d.directory = dir
+	w := weak.Make(dir)
+	pc.mu.Lock()
+	if c.pcGen == pc.gen {
+		pc.directories[dir.hdr.sha[0]%byte(len(pc.directories))] = w
+	}
+	pc.mu.Unlock()
+}
+
 type authDeltaBody struct {
-	c      *authCtx
-	rec    *authRecord
-	hdr    xdHeader
-	blob   *pieceSeq
-	joint  *jhBody // the envelope is a joint block: frames are composed (DF138)
-	bases  []authBody
-	frames map[int]*xdProg // FIFO of lowered frames (range reads revisit neighbours, nested reads their bases)
-	order  []int
-	held   int64 // bytes the kept frames hold
-	x      authExecState
-	pkey   [32]byte
-	pkeyOK bool
-	own    []bool // served reads (c.pc set): frames this request decodes itself (their first sighting)
+	directory *xdDirectory
+	c         *authCtx
+	rec       *authRecord
+	hdr       xdHeader
+	blob      *pieceSeq
+	joint     *jhBody // the envelope is a joint block: frames are composed (DF138)
+	bases     []authBody
+	frames    map[int]*xdProg // FIFO of lowered frames (range reads revisit neighbours, nested reads their bases)
+	order     []int
+	held      int64 // bytes the kept frames hold
+	x         authExecState
+	pkey      [32]byte
+	pkeyOK    bool
+	own       []bool // served reads (c.pc set): frames this request decodes itself (their first sighting)
 	// pf lists, in order, the frames prefetchFrames may decode off the reader (LZRC without a dictionary).
 	pf []int
 	// raw is where execRaw stopped: an operation of frame raw.fi at envelope offset raw.pos and target
@@ -113672,16 +113721,17 @@ type xdProgFlight struct {
 
 // xdProgCache is a byte-bounded LRU of compiled frames shared by the served reads of one store.
 type xdProgCache struct {
-	retired    *retireLog // DF50: admissions tagged with a retired manifest are refused
-	mu         sync.Mutex
-	budget     int64
-	bytes      int64
-	m          map[xdProgKey]*xdProgEnt
-	head, tail *xdProgEnt // most recently used first
-	flight     map[xdProgKey]*xdProgFlight
-	ghost      map[xdProgKey]struct{} // keys decoded once and not admitted (bounded FIFO)
-	gq         []xdProgKey
-	gi         int
+	directories [16]weak.Pointer[xdDirectory]
+	retired     *retireLog // DF50: admissions tagged with a retired manifest are refused
+	mu          sync.Mutex
+	budget      int64
+	bytes       int64
+	m           map[xdProgKey]*xdProgEnt
+	head, tail  *xdProgEnt // most recently used first
+	flight      map[xdProgKey]*xdProgFlight
+	ghost       map[xdProgKey]struct{} // keys decoded once and not admitted (bounded FIFO)
+	gq          []xdProgKey
+	gi          int
 	// next holds where recent served ranges of a content ended (bounded FIFO; DF134: one per span, so that several
 	// readers of one content do not hide each other): a request that continues one is part of a sequential scan and
 	// admits the units it decodes on their first sighting.
@@ -113786,6 +113836,7 @@ func (c *xdProgCache) purge() {
 		return
 	}
 	c.mu.Lock()
+	clear(c.directories[:])
 	c.gen++
 	c.m, c.head, c.tail, c.bytes = map[xdProgKey]*xdProgEnt{}, nil, nil, 0
 	c.ghost, c.gi = map[xdProgKey]struct{}{}, 0
@@ -113824,6 +113875,7 @@ func (c *xdProgCache) dropTagged(set map[[32]byte]struct{}, agen uint64) {
 		}
 		e = next
 	}
+	clear(c.directories[:])
 	c.gen++
 	c.ghost, c.gi = map[xdProgKey]struct{}{}, 0
 	clear(c.gq)
@@ -113996,6 +114048,8 @@ func (c *authCtx) newDelta(rec *authRecord, depth int) (authBody, error) {
 		}
 	}
 	var hdr xdHeader
+	var dir *xdDirectory
+	var raw []byte
 	want := 4096
 	if len(rec.Pieces) > 0 && rec.Pieces[0].Len >= 64 {
 		want = int(min(rec.Pieces[0].Len, 4096)) // an aligned header is its own piece
@@ -114006,12 +114060,21 @@ func (c *authCtx) newDelta(rec *authRecord, depth int) (authBody, error) {
 		if _, err := blob.ReadAt(buf, 0); err != nil && err != io.EOF {
 			return nil, err
 		}
+		if c.shareDirectory(n) {
+			if dir = c.directory(rec.SHA, buf); dir != nil {
+				hdr = dir.hdr
+				break
+			}
+		}
 		h, more, err := xdParseHeader(buf)
 		if err != nil {
 			return nil, err
 		}
 		if !more {
 			hdr = h
+			if c.shareDirectory(n) && h.hdrLen >= 64<<10 {
+				raw = buf[:h.hdrLen]
+			}
 			break
 		}
 		if int64(n) == blob.size {
@@ -114022,9 +114085,13 @@ func (c *authCtx) newDelta(rec *authRecord, depth int) (authBody, error) {
 		return nil, fmt.Errorf("%w: envelope does not match its record", errAuthCorrupt)
 	}
 	d := &authDeltaBody{c: c, rec: rec, hdr: hdr, blob: blob, frames: map[int]*xdProg{}}
-	for i, f := range hdr.frames {
-		if f.mode&xdModeLZRC != 0 && f.mode&xdModeDict == 0 {
-			d.pf = append(d.pf, i)
+	if dir != nil {
+		d.directory, d.pf = dir, dir.pf
+	} else {
+		for i, f := range hdr.frames {
+			if f.mode&xdModeLZRC != 0 && f.mode&xdModeDict == 0 {
+				d.pf = append(d.pf, i)
+			}
 		}
 	}
 	maxDepth := 0
@@ -114041,6 +114108,9 @@ func (c *authCtx) newDelta(rec *authRecord, depth int) (authBody, error) {
 	}
 	if int(rec.Depth) < maxDepth+1 {
 		return nil, fmt.Errorf("%w: recorded depth %d below the bases' %d", errAuthCorrupt, rec.Depth, maxDepth+1)
+	}
+	if raw != nil {
+		c.rememberDirectory(d, raw)
 	}
 	return d, nil
 }
