@@ -973,7 +973,11 @@ func TestDF182Portable(t *testing.T) {
 		dst := b4OpenMaint(t, t.TempDir())
 		defer dst.Close()
 		dst.writeSnapCatalogs = on
-		_, err := dst.importBundle(bytes.NewReader(out.Bytes()))
+		// A store in use: an import leaves one that was never written to at its level, and so without catalogs (DF130).
+		mustOK(t, dst.CreateBucket("x"))
+		_, err := dst.PutObject("x", "k", []byte("k"), "", nil)
+		mustOK(t, err)
+		_, err = dst.importBundle(bytes.NewReader(out.Bytes()))
 		mustOK(t, err)
 		if (df182Raw(t, dst, id) != nil) != on || !maps.Equal(df182Have(t, dst, id), want) {
 			t.Fatalf("imported (catalogs %v): another snapshot or form", on)
