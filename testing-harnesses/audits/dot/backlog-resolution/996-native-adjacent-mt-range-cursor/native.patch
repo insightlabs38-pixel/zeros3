@@ -1,0 +1,101 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -147173,7 +147173,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "40b9109dadb102a9d675c9b2af9ca4ba5ebd20ffec5e20ea4bf6e2419a6a4622"
++const rgProducerSource = "14bb1c7848a130a4363aae6b147c098a8360542a3e892730f0499cf2761176f6"
+ 
+ // END rgProducerSource
+ 
+@@ -223937,6 +223937,11 @@
+ 
+ // read fills p with the segment's stream from pos.
+ func (g *srcSeg) read(p []byte, pos int64, states srcStates) error {
++	// Only MT's unaligned multi-unit reads otherwise replay the same checkpoint
++	// for multiple adjacent fills. Keep the single-fill/common paths untouched.
++	if g.kind == srcRandom && g.gen == srcMT19937 && (pos%8 != 0 || len(p)%8 != 0) && pos%8+int64(len(p)) > 8 {
++		return g.readMTAdjacent(p, pos, states)
++	}
+ 	if g.kind == srcLiteral {
+ 		copy(p, g.lit[pos:])
+ 		return nil
+@@ -223989,6 +223994,77 @@
+ 	}
+ 	return nil
+ }
++
++// readMTAdjacent keeps the previous exact sequential twist state across
++// the at most three adjacent fills of one unaligned read. Each fill still
++// obtains the same checkpoint as the independent original twister call;
++// changed checkpoint identity/content or a discontinuity restarts the
++// original recurrence. In particular, errors and checkpoint-part reads
++// are not suppressed.
++func (g *srcSeg) readMTAdjacent(p []byte, pos int64, states srcStates) error {
++	var m, priorSeed [srcMTWords]uint32
++	var priorK, next int64
++	var at int
++	valid := false
++	fill := func(p []byte, i int64) error {
++		word := int64(g.mtPos) + 2*i
++		twist, start := word/srcMTWords, int(word%srcMTWords)
++		k := twist / srcMTEvery
++		var seed [srcMTWords]uint32
++		if k == 0 {
++			seed = *g.mt
++		} else if err := states(g.mtPart, k-1, &seed); err != nil {
++			return err
++		}
++		if !valid || k != priorK || seed != priorSeed || i != next {
++			m, at = seed, start
++			for range twist - k*srcMTEvery {
++				srcTwist(&m)
++			}
++		}
++		valid, priorK, priorSeed = true, k, seed
++		next = i + int64(len(p))/8
++		raw := p
++		for len(p) > 0 {
++			if at == srcMTWords {
++				srcTwist(&m)
++				at = 0
++			}
++			n := min(srcMTWords-at, len(p)/4)
++			for j, y := range m[at : at+n] {
++				y ^= y >> 11
++				y ^= y << 7 & 0x9d2c5680
++				y ^= y << 15 & 0xefc60000
++				binary.LittleEndian.PutUint32(p[4*j:], y^y>>18)
++			}
++			p, at = p[4*n:], at+n
++		}
++		g.shape(raw)
++		return nil
++	}
++	i, skip := pos/8, pos%8
++	var edge [8]byte
++	if skip != 0 {
++		if err := fill(edge[:], i); err != nil {
++			return err
++		}
++		n := copy(p, edge[skip:])
++		p, i = p[n:], i+1
++	}
++	whole := len(p) / 8 * 8
++	if whole > 0 {
++		if err := fill(p[:whole], i); err != nil {
++			return err
++		}
++	}
++	if p = p[whole:]; len(p) > 0 {
++		if err := fill(edge[:], i+int64(whole)/8); err != nil {
++			return err
++		}
++		copy(p, edge[:])
++	}
++	return nil
++}
+ 
+ // bits is the field's element at index q (already divided and wrapped) as the little-endian integer to store.
+ func (f *srcField) bits(q uint64) (v uint64) {

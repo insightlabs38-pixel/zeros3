@@ -1,0 +1,15 @@
+=== RUN   TestBacklogListDisk993
+    zeros3_backlog_listdisk993_test.go:198: listdisk993 size=4096 trial=0 arm=0 workers=2 reads=32 cpu_ns=91814000 wall_ns=77576766 alloc=45113320 probes=14 p50_ns=4157038 p95_ns=11396901 p99_ns=11396901 sampled_heap_objects_peak=17474000 before_heap=8990344
+    zeros3_backlog_listdisk993_test.go:198: listdisk993 size=4096 trial=0 arm=1 workers=2 reads=32 cpu_ns=117142000 wall_ns=60678821 alloc=45105520 probes=27 p50_ns=851 p95_ns=5819 p99_ns=17727 sampled_heap_objects_peak=22883144 before_heap=9002560
+    zeros3_backlog_listdisk993_test.go:198: listdisk993 size=4096 trial=1 arm=1 workers=2 reads=32 cpu_ns=108418000 wall_ns=54732476 alloc=45119712 probes=84 p50_ns=771 p95_ns=3656 p99_ns=13460 sampled_heap_objects_peak=26634928 before_heap=9003072
+    zeros3_backlog_listdisk993_test.go:198: listdisk993 size=4096 trial=1 arm=0 workers=2 reads=32 cpu_ns=71825000 wall_ns=53267704 alloc=45102864 probes=14 p50_ns=3829177 p95_ns=5562045 p99_ns=5562045 sampled_heap_objects_peak=17338520 before_heap=9003072
+    zeros3_backlog_listdisk993_test.go:198: listdisk993 size=4096 trial=2 arm=0 workers=2 reads=32 cpu_ns=114057000 wall_ns=95956607 alloc=45101248 probes=12 p50_ns=7565461 p95_ns=10095005 p99_ns=10095005 sampled_heap_objects_peak=18714280 before_heap=9004192
+    zeros3_backlog_listdisk993_test.go:198: listdisk993 size=4096 trial=2 arm=1 workers=2 reads=32 cpu_ns=114450000 wall_ns=64283835 alloc=45111744 probes=54 p50_ns=721 p95_ns=11578 p99_ns=8216689 sampled_heap_objects_peak=23251616 before_heap=9004192
+    zeros3_backlog_listdisk993_test.go:198: listdisk993 size=4096 trial=3 arm=1 workers=2 reads=32 cpu_ns=548496000 wall_ns=332999372 alloc=45140864 probes=161 p50_ns=4206 p95_ns=910525 p99_ns=3687358 sampled_heap_objects_peak=30091784 before_heap=9004192
+    zeros3_backlog_listdisk993_test.go:198: listdisk993 size=4096 trial=3 arm=0 workers=2 reads=32 cpu_ns=985809000 wall_ns=814144552 alloc=45101360 probes=12 p50_ns=13562362 p95_ns=136952524 p99_ns=136952524 sampled_heap_objects_peak=20210344 before_heap=9005280
+    zeros3_backlog_listdisk993_test.go:198: listdisk993 size=4096 trial=4 arm=0 workers=2 reads=32 cpu_ns=104641000 wall_ns=89065917 alloc=45101456 probes=13 p50_ns=6868362 p95_ns=10590504 p99_ns=10590504 sampled_heap_objects_peak=16556224 before_heap=9005392
+    zeros3_backlog_listdisk993_test.go:198: listdisk993 size=4096 trial=4 arm=1 workers=2 reads=32 cpu_ns=76941000 wall_ns=39289755 alloc=45105424 probes=29 p50_ns=942 p95_ns=93361 p99_ns=148664 sampled_heap_objects_peak=20647264 before_heap=9005392
+    zeros3_backlog_listdisk993_test.go:198: listdisk993 size=4096 trial=5 arm=1 workers=2 reads=32 cpu_ns=85649000 wall_ns=44359641 alloc=45105904 probes=31 p50_ns=651 p95_ns=4657 p99_ns=4988 sampled_heap_objects_peak=22666200 before_heap=9005392
+    zeros3_backlog_listdisk993_test.go:198: listdisk993 size=4096 trial=5 arm=0 workers=2 reads=32 cpu_ns=80877000 wall_ns=59365137 alloc=45101488 probes=13 p50_ns=4930641 p95_ns=6707004 p99_ns=6707004 sampled_heap_objects_peak=20105824 before_heap=9005392
+--- PASS: TestBacklogListDisk993 (14.54s)
+PASS
