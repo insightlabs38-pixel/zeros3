@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -152564,7 +152564,6 @@
+ 		}
+ 		return i
+ 	}
+-	alone := map[uint64]bool{} // fingerprints of one content only
+ 	pairs := map[[2]int32]int{}
+ 	for i := 0; i < len(x.hs); {
+ 		j := i + 1
+@@ -152573,9 +152572,6 @@
+ 				pairs[[2]int32{a, b}]++
+ 			}
+ 		}
+-		if x.nodes[i] == x.nodes[j-1] { // sorted by content
+-			alone[x.hs[i]] = true
+-		}
+ 		i = j
+ 	}
+ 	for q, n := range pairs { // the rule of shareLinks
+@@ -152605,7 +152601,8 @@
+ 			if i := rgFirstUnit(o.units, int64(f.pos)<<rsPosShift); i < len(o.pieces) {
+ 				t := by[o.pieces[i]]
+ 				t.n++
+-				t.own += float64(btoi(alone[f.h]))
++				ns := x.postings(f.h)
++				t.own += float64(btoi(len(ns) > 0 && ns[0] == ns[len(ns)-1]))
+ 				by[o.pieces[i]] = t
+ 			}
+ 		}
+@@ -156672,7 +156669,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b7615aeb44534047b87305e394932f89a0a6bb4066bd9af619f7e30072cc906a"
++const rgProducerSource = "f027ada57066a693251189123416fd5a52cbf17cd9168224f98fd1fa72a18067"
+ 
+ // END rgProducerSource
+ 

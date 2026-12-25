@@ -1,0 +1,174 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -96785,25 +96785,105 @@
+ 			if i > 0 {
+ 				b = append(b, ',')
+ 			}
+-			b = append(b, `{"key":`...)
+-			b = appendSnapJSONString(b, e.Key)
+-			b = append(b, `,"manifest_uuid":`...)
+-			b = appendSnapJSONString(b, e.ManifestUUID)
+-			b = append(b, `,"manifest_sha256":`...)
+-			b = appendSnapJSONString(b, e.ManifestSHA256)
+-			b = append(b, `,"size":`...)
+-			b = strconv.AppendInt(b, e.Size, 10)
+-			b = append(b, `,"etag":`...)
+-			b = appendSnapJSONString(b, e.ETag)
+-			b = append(b, `,"content_type":`...)
+-			b = appendSnapJSONString(b, e.ContentType)
+-			b = append(b, '}')
++			b = appendSnapshotEntryJSON(b, e)
+ 		}
+ 		b = append(b, ']')
+ 	}
+ 	return append(b, '}'), nil
+ }
+ 
++// appendSnapshotEntryJSON is shared by the contiguous and bounded portable
++// frame encoders; the latter retains no complete legacy payload.
++func appendSnapshotEntryJSON(b []byte, e *snapshotEntryV1) []byte {
++	b = append(b, `{"key":`...)
++	b = appendSnapJSONString(b, e.Key)
++	b = append(b, `,"manifest_uuid":`...)
++	b = appendSnapJSONString(b, e.ManifestUUID)
++	b = append(b, `,"manifest_sha256":`...)
++	b = appendSnapJSONString(b, e.ManifestSHA256)
++	b = append(b, `,"size":`...)
++	b = strconv.AppendInt(b, e.Size, 10)
++	b = append(b, `,"etag":`...)
++	b = appendSnapJSONString(b, e.ETag)
++	b = append(b, `,"content_type":`...)
++	b = appendSnapJSONString(b, e.ContentType)
++	b = append(b, '}')
++	return b
++}
++
++// Plain strings need no temporary encoding to determine their wire size.
++// For every other string retain the standard library's exact spelling.
++func snapshotJSONStringLen(s string) int {
++	for i := range len(s) {
++		c := s[i]
++		if c < 0x20 || c > 0x7e || c == '"' || c == '\\' || c == '<' || c == '>' || c == '&' {
++			q, _ := json.Marshal(s)
++			return len(q)
++		}
++	}
++	return len(s) + 2
++}
++func snapshotEntryJSONLen(e *snapshotEntryV1) int64 {
++	var num [32]byte
++	const fixed = len(`{"key":`) + len(`,"manifest_uuid":`) + len(`,"manifest_sha256":`) + len(`,"size":`) + len(`,"etag":`) + len(`,"content_type":`) + 1
++	return int64(fixed + snapshotJSONStringLen(e.Key) + snapshotJSONStringLen(e.ManifestUUID) + snapshotJSONStringLen(e.ManifestSHA256) + len(strconv.AppendInt(num[:0], e.Size, 10)) + snapshotJSONStringLen(e.ETag) + snapshotJSONStringLen(e.ContentType))
++}
++
++// snapshotPortableDigest hashes exactly the original portable header,
++// canonical JSON payload and CRC, with a bounded serialization buffer.
++// Only callers that discard the portable frame use this path.
++func snapshotPortableDigest(d snapshotDescriptorV1) ([32]byte, error) {
++	if len(d.Entries) == 0 {
++		frame, err := encodeSnapshotDescriptor(d)
++		return sha256.Sum256(frame), err
++	}
++	rows := d.Entries
++	d.Entries = []snapshotEntryV1{}
++	head, err := appendSnapshotJSON(nil, d)
++	if err != nil {
++		return [32]byte{}, err
++	}
++	head = head[:len(head)-2] // retain opening bracket, replace closing ]}.
++	n := int64(len(head)+2) + int64(len(rows)-1)
++	for i := range rows {
++		n += snapshotEntryJSONLen(&rows[i])
++	}
++	if n > maxSnapshotPayload {
++		return [32]byte{}, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", n, maxSnapshotPayload)
++	}
++	var hdr [snapshotHeaderSize]byte
++	copy(hdr[:4], snapshotMagic)
++	binary.BigEndian.PutUint16(hdr[4:6], snapshotFormatVersion)
++	binary.BigEndian.PutUint32(hdr[6:10], uint32(n))
++	h, crc := sha256.New(), crc32.New(castagnoliTable)
++	write := func(b []byte) { h.Write(b); crc.Write(b) }
++	write(hdr[:])
++	write(head)
++	written := int64(len(head))
++	buf := make([]byte, 0, 64<<10)
++	for i := range rows {
++		if i > 0 {
++			buf = append(buf, ',')
++		}
++		buf = appendSnapshotEntryJSON(buf, &rows[i])
++		if len(buf) >= 64<<10 {
++			write(buf)
++			written += int64(len(buf))
++			buf = buf[:0]
++		}
++	}
++	buf = append(buf, ']', '}')
++	write(buf)
++	written += int64(len(buf))
++	if written != n {
++		return [32]byte{}, errors.New("snapshot descriptor length disagrees with canonical serialization")
++	}
++	var tail [4]byte
++	binary.BigEndian.PutUint32(tail[:], crc.Sum32())
++	h.Write(tail[:])
++	return [32]byte(h.Sum(nil)), nil
++}
++
+ // snapJSONReader is parseSnapshotJSON's cursor; ok turns false at the first byte outside the form.
+ type snapJSONReader struct {
+ 	p  []byte
+@@ -97314,6 +97394,10 @@
+ }
+ 
+ func (s *Store) decodeStoredSnapshotWithPages(data []byte, notePage func([32]byte), pc *decodedCatalogPages) (snapshotDescriptorV1, []byte, error) {
++	return s.decodeStoredSnapshotAs(data, notePage, pc, true)
++}
++
++func (s *Store) decodeStoredSnapshotAs(data []byte, notePage func([32]byte), pc *decodedCatalogPages, wantPortable bool) (snapshotDescriptorV1, []byte, error) {
+ 	if isSnapCatalog(data) { // DF182: no portable frame here, see readSnapshotFrameStatWithRows
+ 		c, err := s.snapCatalogOf("", data)
+ 		if err != nil {
+@@ -97359,6 +97443,15 @@
+ 	if err != nil || rows != i.rows {
+ 		return d, nil, fmt.Errorf("%w: invalid snapshot page tree: %v", errSnapshotCorrupt, err)
+ 	}
++	// Larger legacy page scans avoid retaining a complete portable frame.
++	// Small descriptors keep the original single-pass path.
++	if !wantPortable && len(d.Entries) >= 16384 {
++		sum, err := snapshotPortableDigest(d)
++		if err != nil || sum != i.legacy {
++			return d, nil, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
++		}
++		return d, nil, nil
++	}
+ 	legacy, err := encodeSnapshotDescriptor(d)
+ 	if err != nil || sha256.Sum256(legacy) != i.legacy {
+ 		return d, nil, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
+@@ -97712,14 +97805,14 @@
+ 	frame := sha256.Sum256(data)
+ 	paged := bytes.HasPrefix(data, []byte(snapshotPagesMagic))
+ 	var pages [][32]byte
+-	d, _, err := s.decodeStoredSnapshotWithPages(data, func(sum [32]byte) {
++	d, _, err := s.decodeStoredSnapshotAs(data, func(sum [32]byte) {
+ 		if paged {
+ 			pages = append(pages, sum)
+ 		}
+ 		if notePage != nil {
+ 			notePage(sum)
+ 		}
+-	}, pc)
++	}, pc, false)
+ 	if err != nil {
+ 		return snapshotCatalogEntry{}, err.Error(), err
+ 	}
+@@ -154500,7 +154593,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "fd655a7d8d26a34f800eb0030a0e17a0f9a73557ba5b643516925bae9749732d"
++const rgProducerSource = "9fce872316d30a7f90511b286536be187cbfcdecbcc3be3bb31ed57bbc58a46a"
+ 
+ // END rgProducerSource
+ 

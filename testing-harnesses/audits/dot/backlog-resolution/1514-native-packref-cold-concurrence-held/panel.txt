@@ -1,0 +1,35 @@
+=== RUN   TestBacklogNativePackRefFlight1514
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=1 mixed=false rep=0 opens=1 anchor_loads=1 wall_us=1623 p95_us=1530 alloc=394344
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=1 mixed=false rep=1 opens=1 anchor_loads=1 wall_us=1462 p95_us=1444 alloc=348952
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=1 mixed=false rep=2 opens=1 anchor_loads=1 wall_us=5217 p95_us=5210 alloc=349776
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=1 mixed=false rep=3 opens=1 anchor_loads=1 wall_us=5165 p95_us=3761 alloc=349720
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=1 mixed=true rep=0 opens=1 anchor_loads=1 wall_us=2676 p95_us=2578 alloc=348952
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=1 mixed=true rep=1 opens=1 anchor_loads=1 wall_us=1720 p95_us=1704 alloc=348952
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=1 mixed=true rep=2 opens=1 anchor_loads=1 wall_us=6690 p95_us=6565 alloc=349776
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=1 mixed=true rep=3 opens=1 anchor_loads=1 wall_us=1698 p95_us=1685 alloc=349640
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=8 mixed=false rep=0 opens=1 anchor_loads=1 wall_us=5027 p95_us=3280 alloc=885672
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=8 mixed=false rep=1 opens=2 anchor_loads=2 wall_us=3071 p95_us=1831 alloc=908504
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=8 mixed=false rep=2 opens=1 anchor_loads=1 wall_us=3804 p95_us=2122 alloc=864736
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=8 mixed=false rep=3 opens=2 anchor_loads=2 wall_us=5972 p95_us=5566 alloc=1219208
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=8 mixed=true rep=0 opens=1 anchor_loads=2 wall_us=6476 p95_us=4763 alloc=1137592
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=8 mixed=true rep=1 opens=1 anchor_loads=1 wall_us=3819 p95_us=2135 alloc=972584
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=8 mixed=true rep=2 opens=1 anchor_loads=1 wall_us=18011 p95_us=11555 alloc=997288
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=8 mixed=true rep=3 opens=4 anchor_loads=2 wall_us=74848 p95_us=47651 alloc=1097224
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=32 mixed=false rep=0 opens=2 anchor_loads=2 wall_us=93759 p95_us=82587 alloc=2311456
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=32 mixed=false rep=1 opens=1 anchor_loads=2 wall_us=6101 p95_us=4614 alloc=1881656
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=32 mixed=false rep=2 opens=1 anchor_loads=2 wall_us=4664 p95_us=2632 alloc=1736376
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=32 mixed=false rep=3 opens=2 anchor_loads=2 wall_us=147031 p95_us=133834 alloc=2033592
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=32 mixed=true rep=0 opens=2 anchor_loads=2 wall_us=18732 p95_us=8106 alloc=1773760
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=32 mixed=true rep=1 opens=1 anchor_loads=2 wall_us=6325 p95_us=4428 alloc=1770400
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=32 mixed=true rep=2 opens=1 anchor_loads=1 wall_us=13194 p95_us=10295 alloc=2763912
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=32 mixed=true rep=3 opens=1 anchor_loads=2 wall_us=6418 p95_us=2663 alloc=1722960
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=64 mixed=false rep=0 opens=1 anchor_loads=1 wall_us=5902 p95_us=2918 alloc=2745552
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=64 mixed=false rep=1 opens=3 anchor_loads=2 wall_us=13251 p95_us=10519 alloc=3295112
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=64 mixed=false rep=2 opens=2 anchor_loads=2 wall_us=12015 p95_us=9615 alloc=3435552
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=64 mixed=false rep=3 opens=2 anchor_loads=2 wall_us=9121 p95_us=5996 alloc=3299720
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=64 mixed=true rep=0 opens=2 anchor_loads=2 wall_us=7072 p95_us=2263 alloc=2799776
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=64 mixed=true rep=1 opens=1 anchor_loads=2 wall_us=5464 p95_us=3354 alloc=3038240
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=64 mixed=true rep=2 opens=2 anchor_loads=2 wall_us=4481 p95_us=2093 alloc=3058680
+    zeros3_backlog_packrefflight1514_test.go:146: ref1514 workers=64 mixed=true rep=3 opens=1 anchor_loads=2 wall_us=4212 p95_us=1668 alloc=2767912
+--- PASS: TestBacklogNativePackRefFlight1514 (1.51s)
+PASS

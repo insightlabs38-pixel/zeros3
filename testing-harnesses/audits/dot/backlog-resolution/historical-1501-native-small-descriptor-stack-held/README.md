@@ -1,0 +1,4 @@
+HELD independent candidate 1501, exact DF191. Both AB/BA native panels passed full actual source range/content comparison and exact logical/chunk geometry for 160 validated native descriptors. Retained offset bytes 11584→5832; descriptor open allocation median 4515840→4219008 (-6.6%), open wall 3.688→3.622ms. Small random 81.764→78.862ms; small sequential 5.855→5.546ms; wide random 91.722→108.428ms (one candidate 745ms host outlier); wide sequential 4.958→6.602ms. Wide data path remains stock but noisy/negative controls and tiny total working-set gain do not justify promotion. Retain replayable alternative, no race/producer-qualified adoption or general serving improvement claim.
+
+
+Exact original historical artifact sha256: fb7728253f71bbb9a2dceb70f07554d73d4f7216e128d6256dd31c7411086f23. Independent study or checkpoint; not a cumulative patch.

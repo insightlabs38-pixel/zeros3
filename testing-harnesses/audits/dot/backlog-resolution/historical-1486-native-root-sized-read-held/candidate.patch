@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -113704,6 +113704,30 @@
+ 	return d, over
+ }
+ 
++// repReadRootBytes uses a bounded capacity hint for ordinary immutable root
++// files. It still reads to EOF (or the original limit plus one), so the
++// stat is not an integrity claim and a changed length is not silently accepted.
++func repReadRootBytes(r io.Reader, size int64) ([]byte, error) {
++	r = io.LimitReader(r, repMaxRootSize+1)
++	if size < 4<<10 || size > 8<<20 {
++		return io.ReadAll(r)
++	}
++	b := make([]byte, 0, int(size)+1)
++	for {
++		if len(b) == cap(b) {
++			b = append(b, 0)[:len(b)]
++		}
++		n, err := r.Read(b[len(b):cap(b)])
++		b = b[:len(b)+n]
++		if err == io.EOF {
++			return b, nil
++		}
++		if err != nil {
++			return nil, err
++		}
++	}
++}
++
+ // loadRepRoot reads and parses the root attached to a manifest. A missing root
+ // is an os.IsNotExist error; any other failure means a root exists but cannot
+ // be trusted. The root must name the manifest it is filed under.
+@@ -113721,7 +113745,7 @@
+ 		return nil, fmt.Errorf("%w: root length %d", errRepDescriptor, info.Size())
+ 	}
+ 	// Bound the read too: a damaged file may grow after Stat.
+-	data, err := io.ReadAll(io.LimitReader(f, repMaxRootSize+1))
++	data, err := repReadRootBytes(f, info.Size())
+ 	if err != nil {
+ 		return nil, err
+ 	}

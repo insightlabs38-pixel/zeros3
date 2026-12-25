@@ -1,0 +1,19 @@
+package main
+import("math/rand/v2";"fmt")
+func df152Pool(seed uint64, n int) map[string][]byte {
+	r := rand.New(rand.NewPCG(seed, 152))
+	pool := make([][]byte, 48)
+	for i := range pool {
+		pool[i] = b5Text(seed*977+uint64(i), 1000)
+	}
+	objs := map[string][]byte{}
+	for i := range n {
+		var b []byte
+		for _, k := range r.Perm(len(pool))[:12] {
+			b = append(b, pool[k]...)
+			b = fmt.Appendf(b, "%x\n", r.Uint64())
+		}
+		objs[fmt.Sprintf("pool/%03d", i)] = b
+	}
+	return objs
+}

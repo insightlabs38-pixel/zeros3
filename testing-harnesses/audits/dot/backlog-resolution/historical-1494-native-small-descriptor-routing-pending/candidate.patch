@@ -1,0 +1,74 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -113287,7 +113287,7 @@
+ 		return fmt.Errorf("%w: virtual component of %d bytes", errRepDescriptor, d.Size)
+ 	}
+ 	defer func() {
+-		if d.offs == nil { // computed once, before the descriptor is shared
++		if d.offs == nil && len(d.Refs) > 8 { // wide descriptors retain their immutable routing table
+ 			d.offs = d.computeOffsets()
+ 		}
+ 	}()
+@@ -113383,6 +113383,25 @@
+ 	return d.computeOffsets()
+ }
+ 
++// locate returns the first covering ref and its exact start. Small
++// validated descriptors need no separately allocated routing slice.
++func (d *repDesc) locate(off int64) (int, int64) {
++	if len(d.Refs) <= 8 {
++		var at int64
++		for i, r := range d.Refs {
++			if end := at + int64(r.Len); end > off {
++				return i, at
++			} else {
++				at = end
++			}
++		}
++		return len(d.Refs), at
++	}
++	offs := d.offsets()
++	i := sort.Search(len(d.Refs), func(k int) bool { return offs[k+1] > off })
++	return i, offs[i]
++}
++
+ // repRoot is the optional metadata that attaches a representation to one
+ // immutable manifest. It carries the descriptors of every virtual component in
+ // the representation's closure, so it is independently readable.
+@@ -114241,8 +114260,7 @@
+ 	if off >= d.Size {
+ 		return 0, io.EOF
+ 	}
+-	offs := d.offsets()
+-	i := sort.Search(len(d.Refs), func(k int) bool { return offs[k+1] > off })
++	i, pieceAt := d.locate(off)
+ 	// Read ahead as far as the sequential run so far reaches: a scan coalesces whole pack runs, a random read
+ 	// fetches the chunks it covers.
+ 	span := int64(len(p))
+@@ -114254,13 +114272,13 @@
+ 	src.seqID, src.seqRun = id, src.seqRun+int64(len(p))
+ 	n := 0
+ 	defer func() { src.seqEnd = off + int64(n) }()
+-	for ; n < len(p) && i < len(d.Refs); i++ {
++	for ; n < len(p) && i < len(d.Refs); i, pieceAt = i+1, pieceAt+int64(d.Refs[i].Len) {
+ 		ref := d.Refs[i]
+ 		if _, cached := src.pre[ref.SHA]; !cached && !(src.lastD != nil && src.last == ref.SHA) {
+ 			// Fetch ahead along the descriptor: one coalesced read for several chunks.
+ 			var sums [][32]byte
+ 			var lens []int64
+-			for k := i; k < len(d.Refs) && k < i+packRunMaxRecords && offs[k] < off+int64(n)+span; k++ {
++			for k, at := i, pieceAt; k < len(d.Refs) && k < i+packRunMaxRecords && at < off+int64(n)+span; k, at = k+1, at+int64(d.Refs[k].Len) {
+ 				sums, lens = append(sums, d.Refs[k].SHA), append(lens, int64(d.Refs[k].Len))
+ 			}
+ 			src.prefetchSums(sums, lens)
+@@ -114270,8 +114288,8 @@
+ 			return n, err
+ 		}
+ 		from := int64(0)
+-		if off+int64(n) > offs[i] {
+-			from = off + int64(n) - offs[i]
++		if off+int64(n) > pieceAt {
++			from = off + int64(n) - pieceAt
+ 		}
+ 		n += copy(p[n:], data[from:])
+ 	}

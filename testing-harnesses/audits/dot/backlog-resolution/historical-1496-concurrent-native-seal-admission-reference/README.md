@@ -1,0 +1,4 @@
+PASS four actual native concurrent ingest/maintenance arms exact survivors/deep/reopen. Physical source cap2MiB; target1MiB workers8 max1,872,036 B, all12 original retired, net13,758,702 B; workers32 max3,759,418 B,2/10 original oversized/retained, net7,789,929 B. Target2MiB both workers8/32 six originals retained, max2,563,906/3,441,404B, net998,087/507,604B. This contradicts assuming soft target below cap guarantees eligibility under concurrent group commits; a single ordinary batch can exceed small target. No new default/config advice; exact source occupancy and native admission must be measured. 1504 targeted adaptive batch candidate tests existing configured soft target and no indivisible request rejection.
+
+
+Exact original historical artifact sha256: fc01fd7d90972c76eb28caaf533e270a09b1ba576a536d707de8a89ecc0faa8d. Independent study or checkpoint; not a cumulative patch.

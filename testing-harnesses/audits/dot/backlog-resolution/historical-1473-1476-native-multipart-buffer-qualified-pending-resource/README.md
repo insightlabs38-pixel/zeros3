@@ -1,0 +1,4 @@
+Native correctness QUALIFIED, performance adoption awaiting client-only RSS/tail holdout1493. Actual source-derived41MiB native local signed multipart with explicit transient503 retry, 3 paired runs, exact whole receiver/deep. Median226.799→198.272ms, whole process allocation96.614→75.126MB (includes receiver), current run pool4×5MiB buffers. Native lease ownership, late transport/read/GetBody, TLS cancellation+reuse (corrected fixture; original timeout receipt retained), full retry focused race, producer identity/zero-fuzz replay PASS. Separate original LR13 acceptance intent is RSS and tail, not same-process allocations. Native pool retains buffers through run, so measure peak and idle retained bytes and tail under independent client/recipient processes before default. No stacking with1485.
+
+
+Exact original historical artifact sha256: ce8c86889ada37408faba65ba5169c1144587c720145722f53a5e668283470a5. Independent study or checkpoint; not a cumulative patch.

@@ -1,0 +1,4 @@
+PASS native component descriptor reference, not a fully published DAG. At1024 actual descriptors, charged wire+offsets218368 vs eager owned payload lower bound276956 (excludes native map); exact complete original root parse/open .403→.1625ms and494424→234192B, sparse decode .015→.041ms and0→16104B, dense .1705→.495ms and0→303280B. First-byte routing 1028B additional, 1024 four-arm median .227→.186ms; 64 regresses and no default. Known-size bounded file read + original eager full parse at1024 .454→.3375ms,960632→707808B; at256 .1755→.177ms,250512→177912B;64 .142→.091ms,58168→43936B. Independent native read-buffer trial warranted; lazy layout requires workload reuse/retained cache evidence, no format change.
+
+
+Exact original historical artifact sha256: 36a7820e4a5ad46f0f2a86d8bff2df311202d2934e68fb60c84d4768fc49a860. Independent study or checkpoint; not a cumulative patch.

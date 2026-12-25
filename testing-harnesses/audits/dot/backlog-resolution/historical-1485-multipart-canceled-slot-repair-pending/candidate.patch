@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -76613,11 +76613,18 @@
+ 		mu.Unlock()
+ 	}
+ 	for i := range nparts {
++		acquired := false
+ 		select {
+ 		case o.parts <- struct{}{}:
++			acquired = true
+ 		case <-ctx.Done():
+ 		}
+ 		if ctx.Err() != nil {
++			// Both select arms may be ready. Return a successfully
++			// acquired slot before leaving without starting its worker.
++			if acquired {
++				<-o.parts
++			}
+ 			fail(ctx.Err())
+ 			break
+ 		}

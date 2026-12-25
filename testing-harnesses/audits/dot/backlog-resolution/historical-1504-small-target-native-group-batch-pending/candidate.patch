@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -22759,11 +22759,19 @@
+ 	return m.lead(r)
+ }
+ 
++// Keep ordinary group batching within a deliberately small segment target.
++// The first indivisible request still proceeds at its original size.
++var segTargetBatchLimit = true // owned test ablation
++
+ // lead runs one batch (a bounded prefix of the queue that starts with self),
+ // releases its members and hands leadership to the oldest remaining request.
+ func (m *segMgr) lead(self *segReq) (err error) {
+ 	m.mu.Lock()
+ 	n, bytes := 0, 0
++	batchLimit := segMaxBatchBytes
++	if segTargetBatchLimit && segTargetBytes > 0 && segTargetBytes < int64(batchLimit) {
++		batchLimit = int(segTargetBytes)
++	}
+ 	for n < len(m.queue) && n < segMaxBatchReqs {
+ 		if m.queue[n].rotate != nil {
+ 			// a rotation runs alone, between two batches
+@@ -22776,7 +22784,7 @@
+ 		for _, rec := range m.queue[n].recs {
+ 			b += packRecordHeaderSize + len(rec.data)
+ 		}
+-		if n > 0 && bytes+b > segMaxBatchBytes {
++		if n > 0 && bytes+b > batchLimit {
+ 			break
+ 		}
+ 		bytes += b

@@ -1,0 +1,4 @@
+PASS all four independent stock/candidate native binary runs, 160 genuine native source-derived descriptors,126 small <=8 refs, frame50961 B exactly, all random/sequential selected reads and full component/EOF and native deep exact. 48 frame opens median3.437→3.314ms, allocation4,515,840→4,219,008B, retained offset bytes11,584→5,832. Actual small-random78.552→80.500ms, small-sequential6.373→5.602, wide-random121.029→95.546, wide-sequential7.341→5.642, host variability and no stable large whole-service claim. HELD pending independent narrower stack-offset alternative1501 because initial rolling-offset loop changes wide as well. No default yet.
+
+
+Exact original historical artifact sha256: 5d0ff89f2c58a45b0b0d18b7800babb915aede0be806d5a01ae07985da4af613. Independent study or checkpoint; not a cumulative patch.

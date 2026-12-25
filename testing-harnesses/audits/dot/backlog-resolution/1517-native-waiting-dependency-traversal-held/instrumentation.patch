@@ -1,0 +1,15 @@
+--- stock
++++ instrumented
+@@ -1,7 +1,11 @@
+ func (g *rgGraph) deadBlockers(e *rgEval) func(v int32, deps map[[32]byte]map[[32]byte]bool, recs map[[32]byte]*authRecord, depth int) [][32]byte {
+ 	return func(v int32, deps map[[32]byte]map[[32]byte]bool, recs map[[32]byte]*authRecord, depth int) (on [][32]byte) {
+-		var dead func(sha [32]byte, guard int) bool
++		type visitKey struct { sha [32]byte; guard int }
++        visited:=map[visitKey]bool{}; visits:=0
++        defer func(){if probeDeadBlockers1517!=nil{probeDeadBlockers1517(visits,len(visited),len(on))}}()
++        var dead func(sha [32]byte, guard int) bool
+ 		dead = func(sha [32]byte, guard int) bool {
++			visits++;visited[visitKey{sha,guard}]=true
+ 			i, ok := g.idx[sha]
+ 			if !ok || guard > authHardDepth || g.nodes[i].live || e.req[i] > 0 {
+ 				return false

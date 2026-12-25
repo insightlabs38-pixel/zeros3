@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3001,10 +3001,27 @@
+ 	return err
+ }
+ 
+-// reap waits for the oldest job. A panic raised inside it is re-raised here,
+-// on the request goroutine.
++// reap releases a completed successful later pack when the oldest is
++// still running. A later failure or panic never overtakes the oldest.
+ func (p *packSink) reap() error {
+ 	j := p.jobs[0]
++	if len(p.jobs) == 2 {
++		later := p.jobs[1]
++		select {
++		case <-j.done:
++		default:
++			select {
++			case <-j.done:
++			case <-later.done:
++				if later.err == nil && later.panic == nil {
++					p.jobs[1] = nil
++					p.jobs = p.jobs[:1]
++					return nil
++				}
++			}
++		}
++	}
++	p.jobs[0] = nil
+ 	p.jobs = p.jobs[1:]
+ 	<-j.done
+ 	if j.panic != nil {

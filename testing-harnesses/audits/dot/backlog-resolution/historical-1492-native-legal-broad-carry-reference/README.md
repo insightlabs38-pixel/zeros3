@@ -1,0 +1,4 @@
+PASS actual same healthy native source, direct legal broad32MiB/3MiB cap vs pre-stage two ordinary bounded alternate copies then same pass. Direct retires original15,123,909B, writes509,964B; staged native pass retires original AND both alternates (gross18,830,870B), writes503,200B plus3,706,961B earlier staged bytes. Thus total staged writes4,210,161B vs509,964B direct (~8.26×); no native retirement advantage, ordinary compression dominates raw pre-stage. Exact current bodies/deep, no authority/policy change. Broad completion is legal when original source fits configured cap, but preparation via duplicate publication is a poor substitute for native staged relocation. Strong negative result; preserve.
+
+
+Exact original historical artifact sha256: 3c04aee17ca0500ea55f934907306c81685866220c9799fc2476d4dc8393c609. Independent study or checkpoint; not a cumulative patch.

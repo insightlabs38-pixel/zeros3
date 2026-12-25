@@ -1,0 +1,240 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -71970,6 +71970,10 @@
+ // that is not a throttle or server error; it returns remoteRetryable to try
+ // again. Each attempt holds one fan-out slot and has its own deadline.
+ func (r *remoteStore) do(ctx context.Context, op, method, rawURL string, body []byte, hdr map[string]string, handle func(*http.Response) error) error {
++	return r.doBody(ctx, op, method, rawURL, body, hdr, handle, false)
++}
++
++func (r *remoteStore) doBody(ctx context.Context, op, method, rawURL string, body []byte, hdr map[string]string, handle func(*http.Response) error, borrow bool) error {
+ 	if r.creds.AccessKeyID == "" || r.creds.SecretAccessKey == "" {
+ 		return fmt.Errorf("remote %s: ZEROS3_REMOTE_ACCESS_KEY_ID and ZEROS3_REMOTE_SECRET_ACCESS_KEY are not set", op)
+ 	}
+@@ -72006,7 +72010,7 @@
+ 			}
+ 			return ctx.Err()
+ 		}
+-		err := r.once(ctx, method, rawURL, body, payload, hdr, handle)
++		err := r.onceBody(ctx, method, rawURL, body, payload, hdr, handle, borrow)
+ 		<-r.sem
+ 		if bg {
+ 			<-r.bg
+@@ -72027,18 +72031,79 @@
+ }
+ 
+ func (r *remoteStore) once(ctx context.Context, method, rawURL string, body []byte, payload string, hdr map[string]string, handle func(*http.Response) error) error {
++	return r.onceBody(ctx, method, rawURL, body, payload, hdr, handle, false)
++}
++
++// remotePartLease is a revocable memory-only body source. Every retry or
++// redirect reader shares its lifetime; a retained transport reader cannot
++// access the recycled bytes after the attempt has returned.
++type remotePartLease struct {
++	mu   sync.Mutex
++	data []byte
++}
++type remotePartReader struct {
++	lease  *remotePartLease
++	off    int
++	closed bool
++}
++
++func (l *remotePartLease) reader() (io.ReadCloser, error) {
++	l.mu.Lock()
++	defer l.mu.Unlock()
++	if l.data == nil {
++		return nil, os.ErrClosed
++	}
++	return &remotePartReader{lease: l}, nil
++}
++func (l *remotePartLease) release() {
++	l.mu.Lock()
++	l.data = nil
++	l.mu.Unlock()
++}
++func (r *remotePartReader) Read(p []byte) (int, error) {
++	l := r.lease
++	l.mu.Lock()
++	defer l.mu.Unlock()
++	if r.closed || l.data == nil {
++		return 0, os.ErrClosed
++	}
++	if r.off == len(l.data) {
++		return 0, io.EOF
++	}
++	n := copy(p, l.data[r.off:])
++	r.off += n
++	return n, nil
++}
++func (r *remotePartReader) Close() error {
++	r.lease.mu.Lock()
++	r.closed = true
++	r.lease.mu.Unlock()
++	return nil
++}
++func (r *remoteStore) onceBody(ctx context.Context, method, rawURL string, body []byte, payload string, hdr map[string]string, handle func(*http.Response) error, borrow bool) error {
+ 	// A body gets the time it needs on a slow link besides (DF167): four 16 MiB
+ 	// parts at once need 9 Mbit/s to pass within the fixed deadline alone.
+ 	ctx, cancel := context.WithTimeout(ctx, remoteAttemptTimeout+time.Duration(len(body))*time.Second/remoteSlowestLink)
+ 	defer cancel()
+ 	var rd io.Reader = http.NoBody
++	var lease *remotePartLease
+ 	if len(body) > 0 {
+-		rd = bytes.NewReader(body)
++		if borrow {
++			lease = &remotePartLease{data: body}
++			defer lease.release()
++			rd, _ = lease.reader()
++		} else {
++			rd = bytes.NewReader(body)
++		}
+ 	}
+ 	req, err := http.NewRequestWithContext(ctx, method, rawURL, rd)
+ 	if err != nil {
+ 		return err
+ 	}
++	if lease != nil {
++		req.ContentLength = int64(len(body))
++		req.GetBody = lease.reader
++	}
+ 	for k, v := range hdr {
+ 		req.Header.Set(k, v)
+ 	}
+@@ -72263,14 +72328,17 @@
+ }
+ 
+ func (r *remoteStore) put(ctx context.Context, key, query string, data []byte) (string, error) {
++	return r.putBody(ctx, key, query, data, false)
++}
++func (r *remoteStore) putBody(ctx context.Context, key, query string, data []byte, borrow bool) (string, error) {
+ 	var etag string
+-	err := r.do(ctx, "put "+key, http.MethodPut, r.objectURL(key, query), data, nil, func(resp *http.Response) error {
++	err := r.doBody(ctx, "put "+key, http.MethodPut, r.objectURL(key, query), data, nil, func(resp *http.Response) error {
+ 		if resp.StatusCode != http.StatusOK {
+ 			return remoteStatusError(resp)
+ 		}
+ 		etag = resp.Header.Get("Etag")
+ 		return nil
+-	})
++	}, borrow)
+ 	if err == nil {
+ 		r.stats.Puts.Add(1)
+ 		r.stats.PutBytes.Add(int64(len(data)))
+@@ -75797,12 +75865,14 @@
+ 
+ // offloadRun is one offload's shared state.
+ type offloadRun struct {
+-	s      *Store
+-	rs     *remoteStore
+-	online bool
+-	keep   bool          // a collector exists that aborts what no later run continues
+-	parts  chan struct{} // one per upload buffer in use
+-	probed atomic.Bool   // one stub read a record through the overlay
++	s               *Store
++	rs              *remoteStore
++	online          bool
++	keep            bool          // a collector exists that aborts what no later run continues
++	parts           chan struct{} // one per upload buffer in use
++	partScratchOnce sync.Once
++	partScratch     chan []byte // returned full-size buffers; same run and slot bound
++	probed          atomic.Bool // one stub read a record through the overlay
+ 
+ 	listed  sync.Once
+ 	uploads map[string]string // object key -> an open upload's id
+@@ -76585,6 +76655,42 @@
+ 	}
+ }
+ 
++// Reuse only full-size multipart part buffers, all charged under the
++// existing run-wide slots. Short final parts retain the original allocation.
++var remoteReuseParts = true // focused owned fixture ablation
++func (o *offloadRun) takePartBuf(n int64) ([]byte, bool) {
++	if !remoteReuseParts || n != remotePartBytes {
++		return make([]byte, n), false
++	}
++	o.partScratchOnce.Do(func() { o.partScratch = make(chan []byte, cap(o.parts)) })
++	select {
++	case buf := <-o.partScratch:
++		return buf[:n], true
++	default:
++		return make([]byte, n), true
++	}
++}
++func (o *offloadRun) releasePartBuf(buf []byte) {
++	o.partScratch <- buf
++}
++
++// trimPartBufs drops only buffers already returned by workers. A concurrent
++// multipart can still take or return its own buffer; the last joined upload
++// will drain any remaining idle buffers. No channel is closed or replaced.
++func (o *offloadRun) trimPartBufs() {
++	if !remoteReuseParts {
++		return
++	}
++	o.partScratchOnce.Do(func() { o.partScratch = make(chan []byte, cap(o.parts)) })
++	for i := 0; i < cap(o.partScratch); i++ {
++		select {
++		case <-o.partScratch:
++		default:
++			return
++		}
++	}
++}
++
+ // uploadParts sends the parts of r that have does not hold (the same size and
+ // MD5; the object is read back whole in any case) and completes the upload. It
+ // returns how many parts it sent. A
+@@ -76621,15 +76727,24 @@
+ 			fail(ctx.Err())
+ 			break
+ 		}
+-		buf := make([]byte, min(remotePartBytes, size-int64(i)*remotePartBytes))
++		buf, reuse := o.takePartBuf(min(remotePartBytes, size-int64(i)*remotePartBytes))
+ 		if _, err := io.ReadFull(r, buf); err != nil {
++			if reuse {
++				o.releasePartBuf(buf)
++			}
+ 			<-o.parts
+ 			fail(err)
+ 			break
+ 		}
+ 		wg.Add(1)
+ 		go func() {
+-			defer func() { <-o.parts; wg.Done() }()
++			defer func() {
++				if reuse {
++					o.releasePartBuf(buf)
++				}
++				<-o.parts
++				wg.Done()
++			}()
+ 			if p, ok := have[i+1]; ok && p.Size == int64(len(buf)) {
+ 				if sum := md5.Sum(buf); strings.Trim(p.ETag, `"`) == hex.EncodeToString(sum[:]) {
+ 					parts[i] = remotePart{Number: i + 1, ETag: p.ETag}
+@@ -76638,7 +76753,7 @@
+ 					return
+ 				}
+ 			}
+-			etag, err := rs.put(ctx, key, fmt.Sprintf("partNumber=%d&uploadId=%s", i+1, qid), buf)
++			etag, err := rs.putBody(ctx, key, fmt.Sprintf("partNumber=%d&uploadId=%s", i+1, qid), buf, reuse)
+ 			if err != nil {
+ 				fail(err)
+ 				return
+@@ -76649,6 +76764,7 @@
+ 		}()
+ 	}
+ 	wg.Wait()
++	o.trimPartBufs()
+ 	if first == nil {
+ 		fireTestHook(hookRemoteBeforeComplete)
+ 		body, err := xml.Marshal(struct {
+@@ -154500,7 +154616,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "fd655a7d8d26a34f800eb0030a0e17a0f9a73557ba5b643516925bae9749732d"
++const rgProducerSource = "f68fba384754f781bb84e8bbdb4f096034192337db0bc45d2a24aca5260ca1e7"
+ 
+ // END rgProducerSource
+ 

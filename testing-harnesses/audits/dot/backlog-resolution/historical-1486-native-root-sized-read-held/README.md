@@ -1,0 +1,4 @@
+HELD despite correct native normal controls and reproducible allocation reduction. Actual durable namespace/concat roots with 1/64/256/512/1024 real source-derived virtual components, exact full original frame and native reconstruction, deep and reopen. 64 frame12,940 B load med .127→.118ms, allocation58,448→44,240B;256 frame51,780 .2865→.3005ms,250,688→178,112B. Actual wide ext4 512 frame102,955 .385→.8765ms,465,776→352,240B;1024 frame204,256 .455→.611ms,951,760→698,960B. Host timing variable, candidate wide medians unfavorable; 1482 test-only file reference favorable but not sufficient to justify default. Preserve exact bounded read and native controls, no further producer/race work on held path. Future revisit only on stable paired host and actual repeated root open pressure.
+
+
+Exact original historical artifact sha256: 72a8981593ff383a9f194c0273da53257cebfd4c28e9ae7d2546c8821e9c0682. Independent study or checkpoint; not a cumulative patch.
