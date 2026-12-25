@@ -221524,11 +221524,27 @@ func (p *poolClient) open(endpoint, id string) error {
 		if from == "" {
 			break
 		}
-		if round == 5 {
-			return poolErr("the catalog keeps changing")
+		// The home has it too, unless it lost it; there the version belongs to an ETag to go on from.
+		var st poolStamp
+		var next *PoolCatalog
+		if _, ok := p.stamps[best.home]; ok {
+			st, next, err = poolFetch(p.cfg(best.home), id, false)
 		}
-		if _, cat, err = poolFetch(p.cfg(from), id, false); err != nil || cat == nil {
+		if err == nil && (next == nil || st.older(best)) {
+			_, next, err = poolFetch(p.cfg(from), id, false)
+		} else {
+			p.stamps[best.home] = st
+		}
+		if err != nil || next == nil {
 			return cmp.Or(err, errPoolStale)
+		}
+		same := next.Home == cat.Home && slices.Equal(next.Members, cat.Members)
+		if cat = next; same { // later changes by others are met by the condition on the next one
+			p.cat = cat
+			break
+		}
+		if round == 20 {
+			return poolErr("the members keep changing")
 		}
 	}
 	p.etag = ""
@@ -221576,9 +221592,10 @@ func (p *poolClient) change(fn func(c *PoolCatalog) error) error {
 			p.stamps[home] = poolStamp{next.Epoch, next.Seq, next.Home, etag}
 			break
 		}
-		if !errors.Is(err, errPoolStale) || try == 20 {
+		if !errors.Is(err, errPoolStale) || try == 100 {
 			return fmt.Errorf("home %s: %w", home, err)
 		}
+		time.Sleep(time.Duration(rand.Int64N(int64(min(try+1, 10)) * int64(5*time.Millisecond))))
 		st, cat, err := poolFetch(p.cfg(home), p.cat.ID, false)
 		if err != nil || cat == nil {
 			return cmp.Or(err, errPoolStale)
