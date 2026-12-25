@@ -1,0 +1,15 @@
+Engine blob f928343522e1e1dddef0447031b396927e70df0b, zeros3_df183_test.go, 4 vCPU, 2026-12-25.
+
+Named tests, compiled once with `go test -c`, lanes side by side:
+  normal      -run '^Test(DF142|DF183)'   20 pass, 0 fail, 8 s     (every handoff test: records, crash points, refusals, proofs; and the new ones)
+  retire-all  -run '^Test(DF142|DF183)'   20 pass, 0 fail, 19 s
+  normal      11 pass, 0 fail, 19 s       (Store.Close was split and the maintenance runner can be held:)
+    TestB4OnlineReclaimsDeadData TestB4ServeMaintenanceWorkflow TestDF157DamagedPackServesAndHeals TestDF157ShutdownAndCrash
+    TestDF27SchedulerRules TestDF27OnlineOptimizeChurn TestDF27ShutdownDuringSlice TestDF37RunnerContinuesBacklog TestDF37ContinuationRule
+    TestP4DeferredShutdownAbandonsWorkWithoutLeaks TestP4DeferredCrashImagesAtEveryPhase
+  race        TestDF183MoveUnderClients, FailuresKeepOneWriter, Authority: pass, no report. TestDF183Crash: pass, on the engine before the serve change.
+              A first race run reported the test's own hook variable, set while a server ran; the test was changed.
+
+SIGKILL of the serving process at random times of a live move under clients (code/kill.py, store "small", 3 lanes, about 35 s):
+{"rounds": 36, "killed_when": {"source handed-off, recovered live": 1, "source handed-off, recovered stopped": 1, "source none, recovered live": 11, "source none, recovered stopped": 10, "source sealed, recovered live": 6, "source sealed, recovered stopped": 7}, "acknowledged_writes": 13773, "failed_rounds": []}
+A run of 9 rounds before it failed 2: a server with -maintenance refused to start on a sealed store. Fixed, see README.

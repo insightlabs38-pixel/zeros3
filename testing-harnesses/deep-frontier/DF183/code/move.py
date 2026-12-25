@@ -34,7 +34,7 @@ def run(mode, r):
     subprocess.check_call(["sync", "-f", S])
     srv = serve(S)
     time.sleep(0.8)
-    w = subprocess.Popen([PROBE, "watch", "-addr", f"127.0.0.1:{PORT}", "-n", N, "-size", SIZE, "-long", "150000000"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    w = subprocess.Popen([PROBE, "watch", "-addr", f"127.0.0.1:{PORT}", "-n", N, "-size", SIZE, "-long", os.environ.get("LONG", "150000000")], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
     time.sleep(1.5)
     steps, t0 = {}, time.monotonic()
 
