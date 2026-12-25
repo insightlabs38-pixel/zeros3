@@ -1,0 +1,94 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -133,38 +133,38 @@
+ //    61478    Physical tiers: status and pack movement (`zeros3 tier`)
+ //    62390    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+ //    63654    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    68124    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    71443    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+-//    72648    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    73648    Delta sync client, credentials, and parallel transfer
+-//    78463    Bulk logical-chunk transport (v2)
+-//    79404    Recursive directory sync
+-//    80369    Remote replication (`zeros3 replicate`)
+-//    81751    Peer-assisted corruption repair (`zeros3 repair`)
+-//    82737    Namespace (prefix/bucket) replication
+-//    85668    Copy-on-write namespace fork (`zeros3 fork`)
+-//    85876    Snapshots and restore
+-//    88555    Structural diff and inspect (introspection)
+-//    89123    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+-//    91760    Portable snapshot bundles (`zeros3 bundle`)
+-//    93699    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    94579    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   114667    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   128773    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   137359    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   138456    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   139595    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   141032    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   142269    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   143724    Verified decoded-window cache (B9)
+-//   146497    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   147842    Windowed and estimated similarity deltas (extracted dcore)
+-//   150522    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   158709    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   164981    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   167202    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   170868    CLI dispatch, HTTP server/startup, and main
+-//   191554    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    68129    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    71448    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
++//    72653    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    73653    Delta sync client, credentials, and parallel transfer
++//    78468    Bulk logical-chunk transport (v2)
++//    79409    Recursive directory sync
++//    80374    Remote replication (`zeros3 replicate`)
++//    81756    Peer-assisted corruption repair (`zeros3 repair`)
++//    82742    Namespace (prefix/bucket) replication
++//    85673    Copy-on-write namespace fork (`zeros3 fork`)
++//    85881    Snapshots and restore
++//    88560    Structural diff and inspect (introspection)
++//    89128    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
++//    91765    Portable snapshot bundles (`zeros3 bundle`)
++//    93704    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    94584    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   114672    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   128778    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   137364    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   138461    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   139600    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   141037    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   142274    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   143729    Verified decoded-window cache (B9)
++//   146502    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   147847    Windowed and estimated similarity deltas (extracted dcore)
++//   150527    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   158714    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   164986    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   167207    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
++//   170873    CLI dispatch, HTTP server/startup, and main
++//   191559    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -66623,6 +66623,11 @@
+ 	c := &remoteReadIndexes
+ 	c.Lock()
+ 	if ri := c.m[k]; ri != nil {
++		// Consecutive page/record reads of the same body are already most recent.
++		if n := len(c.order); n > 0 && c.order[n-1] == k {
++			c.Unlock()
++			return ri
++		}
+ 		if i := slices.Index(c.order, k); i >= 0 {
+ 			c.order = append(slices.Delete(c.order, i, i+1), k)
+ 		}
+@@ -135530,7 +135535,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3ee5712825b8d61e630cb94645ebc09d6cef3566e8b11da6d6c320196553f8dd"
++const rgProducerSource = "e125cbd270ec628ca5abeb3d95f4a25e6c2306c1d4ddfd49fd242db93349350a"
+ 
+ // END rgProducerSource
+ 
