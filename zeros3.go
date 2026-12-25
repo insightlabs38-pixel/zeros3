@@ -49883,7 +49883,7 @@ func fileSizeOrZero(path string) (int64, error) {
 // as a fourth enumeration loop without touching any consumer.
 //
 // Two related but distinct sets come out of this: mans and
-// ReferencedChunks (everything ANY live root points to, whether or not
+// ReferencedChunks or tbl (everything ANY live root points to, whether or not
 // that specific manifest/chunk file is actually intact -- this is the
 // set that must never be deleted, so a corrupt-but-still-referenced chunk
 // file is protected exactly like a healthy one) and ValidChunks (the
@@ -54037,8 +54037,8 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, roots *r
 	own.begin(roots)
 	mans := &roots.mans
 	left := slices.Clone(roots.refs)   // how many roots yet to be merged name each manifest
-	verdicts := []*reachManifest{}     // of the block from first on
-	first := 0                         //
+	first := 0                         // the block's first manifest
+	verdicts := []*reachManifest{}     // of the block
 	held := map[int32]*reachManifest{} // of earlier manifests that more roots name
 	usable, seenManifest := make([]bool, mans.len()), make([]bool, mans.len())
 	claimed := map[int32][32]byte{} // the digest that a sound root records, when the UUID's first root records another

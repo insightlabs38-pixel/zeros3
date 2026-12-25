@@ -538,6 +538,15 @@ Current root categories include:
 The common reachability scan is reused by verification, GC, packed live/dead
 accounting, tier policy, rebalance, and structural inspection.
 
+A scan holds little for each root (DF189). It first writes the roots to a log in memory,
+each as what its key differs in from the key before it, and reads the log again to judge
+them, when an issue needs its subject. Each distinct manifest is entered once, with UUID
+and digest, and each live digest once with its length. The live graph of scheduled
+maintenance is these same tables with a count beside every entry, so building it copies
+nothing; a manifest UUID has a count of its own only where it differs from its manifest's.
+What was written while the graph was built is live for that pass and counted by the next.
+All of it is process memory: nothing about liveness is stored, and a restart scans again.
+
 `usage` (DF185) runs the same scan with a set of owners in place of the mark: a
 manifest, map node, list node or body passes its owners on to what it names, and
 each is still visited once. Sets are interned, so a record costs four bytes and
