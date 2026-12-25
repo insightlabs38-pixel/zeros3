@@ -63,7 +63,7 @@ Response JSON currently has this shape:
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
   "compose": 2, "transaction": 1, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 1, "pool": 1, "owners": 1,
-  "ranges": 1, "tree_objects": true,
+  "ranges": 1, "tree_objects": true, "images": 1,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
 }
@@ -1158,6 +1158,44 @@ A commit's pieces are whole chunks. Chunks travel by the bulk protocol and the n
 **Compressed bulk fetch.** A bulk fetch of at most 512 chunks and 8 MiB with `X-Zeros3-Wire-Mbit: N` (1 to 199) may be answered with content type
 `application/x-zeros3-native-stream`: the frame of the native stream, whose records are raw or DEFLATE. A server that does
 not know the header answers with a plain frame.
+
+## Image endpoint
+
+Discovery announces `"images": 1`. `/_zeros3/v1/images` reads and changes the file tree of a registry; it knows files and digests, not images.
+The parameter `tree` is its UUID.
+
+- `POST ?create=1` makes an empty tree.
+- `GET ?tree=&generation=&hold=TOKEN&path=P&path=...` describes up to 1024 files of a generation (0: the head). With `head=N` it gives only the first N
+  bytes of each. `hold` keeps the generation as for build caches.
+- `POST ?tree=&keep=N` replaces, adds and removes files as one generation. The message names the generation it was made from. The answer is
+  `missing` with the chunks to send first, `moved` if another generation is the head by now (nothing changed; read it and try again), or `committed`.
+
+Both use one message; integers are unsigned varints in their shortest form unless noted, strings and bytes follow their length:
+
+```text
+"ZSIM0001" | generation | 32-byte commitment
+paths to remove | per path: string
+files | per file: path, how (1 byte), 32-byte SHA-256 (commits; zero in answers), size, then
+    how 0: nothing: there is no such file (answers)
+    how 1: the bytes (at most 8 MiB in a commit)
+    how 2: chunks | per chunk: 32-byte digest, length
+           pieces | per piece: number of its chunk plus one, length, and the offset in the chunk as a signed varint
+                    relative to where the last piece of that chunk ended; number 0 is a hole and has the length only
+    how 3: the first bytes (answers with head)
+32-byte SHA-256 of everything before
+```
+
+The server compares the content of every file with its SHA-256, and with the digest in its name for `blobs/sha256/HEX` and `zeros3/layers/HEX.tar`.
+Files up to 1 MiB are answered with their bytes. Chunks travel by the bulk protocol and the native stream.
+
+A recipe, `zeros3/replay/HEX`, is
+
+```text
+"ZSGZ0001" | 32-byte SHA-256 of the layer | its size | size of the blob | members
+per gzip member: bytes of the layer in it, header, 8 bytes of trailer, skeleton, units | per unit: its bytes
+```
+
+with skeleton and units as in the store's gzip recipes. It is a claim: whoever rebuilds a blob compares its digest.
 
 ## Snapshots between servers, and captures
 

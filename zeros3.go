@@ -239341,7 +239341,9 @@ func parseOCISet(b []byte) (*ociSet, error) {
 	str := func() string { return string(r.take(int(r.uint(ociMaxPath)))) }
 	m := &ociSet{gen: r.uint(math.MaxInt64)}
 	copy(m.commit[:], r.take(32))
-	m.remove = make([]string, count(1))
+	if m.remove = make([]string, min(count(1), 1<<20+1)); len(m.remove) > 1<<20 {
+		return nil, errOCISet
+	}
 	for i := range m.remove {
 		m.remove[i] = str()
 	}
@@ -239370,7 +239372,9 @@ func parseOCISet(b []byte) (*ociSet, error) {
 					return nil, errOCISet
 				}
 			}
-			f.pieces = make([]ociPiece, count(2))
+			if f.pieces = make([]ociPiece, min(count(2), 1<<22+1)); len(f.pieces) > 1<<22 {
+				return nil, errOCISet
+			}
 			next, left := make([]int64, len(f.chunks)), f.size
 			for j := range f.pieces {
 				p := &f.pieces[j]
@@ -241200,7 +241204,7 @@ func (ix *ociIndex) find(repo, ref string) *ociDesc {
 
 // set gives a repository a manifest, under a tag unless ref is its digest.
 func (ix *ociIndex) set(repo, ref string, d ociDesc, now time.Time) (replaced string) {
-	d.Annotations = map[string]string{ociRepoName: repo, ociPushed: now.UTC().Format(time.RFC3339Nano)}
+	d.Annotations = map[string]string{ociRepoName: repo, ociPushed: now.UTC().Format("2006-01-02T15:04:05.000000000Z")} // sorts as text
 	if ref != d.Digest {
 		d.Annotations[ociRefName] = ref
 	}
