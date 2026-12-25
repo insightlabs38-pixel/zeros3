@@ -57,7 +57,11 @@ func df82Oracle(t *testing.T, s *Store) (df82Counts, reachabilityResult) {
 	if len(issues) > 0 {
 		t.Fatalf("oracle snapshots: %+v", issues)
 	}
+	nodes := map[[32]byte]bool{}
 	for _, sn := range snaps {
+		if df182Closure(t, s, sn.SnapshotID, nodes, root, func(sum [32]byte, n int64) { c.chunks[sum]++; c.lens[sum] = n }) {
+			continue // a catalog: each of its nodes once, however many snapshots share it
+		}
 		for _, e := range sn.Entries {
 			sha, err := decodeHexSHA256(e.ManifestSHA256)
 			mustOK(t, err)

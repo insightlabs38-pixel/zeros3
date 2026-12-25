@@ -1131,6 +1131,18 @@ POST ?import=manifests           body: manifests. {"status": "stored"}, or "miss
 POST ?import=snapshot            body: the descriptor. "imported", "present", or "manifests" with the runs that are missing
 ```
 
+`"catalog"` in `root_transfer` announces snapshots as catalogs (ARCHITECTURE, "Scope catalogs"):
+
+```text
+GET  ?snapshot=ID&form=catalog   the root if the snapshot is a catalog, magic ZSCR; else the descriptor
+POST ?import=catalog             body: the root. "imported", "present"; "missing" with map nodes to send as chunks, one level of the map after the other;
+                                 "manifests" with "refs" (base64 of UUID, 16 bytes, and SHA-256, 32, of each); or "frame": send the descriptor
+POST ?refs=ID                    body: such a list, not encoded. These manifests, as many as fit in 8 MiB, in the order asked for
+```
+
+The destination checks the nodes and that every row it did not have agrees with its manifest, then publishes the same root. In the answers of
+`snapshot/create`, `list` and `show`, a catalog has `commitment`, the root's SHA-256, and `content`, the digest of its map.
+
 A manifest travels as UUID (36 bytes), SHA-256 (32), length (4, big-endian) and the bytes a bundle has for it. The destination stores none
 before its content, and publishes the descriptor when every manifest and its content is there and agrees with it.
 What nothing names yet may be collected; the next answer asks for it again.

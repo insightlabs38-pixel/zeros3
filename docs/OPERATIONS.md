@@ -239,6 +239,12 @@ Create and list snapshots:
 ./zeros3 snapshot list   -endpoint http://127.0.0.1:9000
 ```
 
+In a store created by this version a snapshot of 32 or more objects shares what did not change with those before it, so
+frequent snapshots of a large bucket cost what changed (docs/ARCHITECTURE.md, "Scope catalogs"). The first such snapshot makes builds before
+DF182 refuse the store. `ZEROS3_SNAPSHOT_CATALOGS=off` when the store is created, or at any later start, keeps the older form for new snapshots;
+`on` starts catalogs in an older store. A store that has the marker keeps it: to go back to an older build, export bundles and import them there.
+Nothing shares with a deleted snapshot: keep the newest one of a bucket until the next is taken.
+
 Export a full bundle:
 
 ```sh
@@ -1676,6 +1682,9 @@ bundle or an archive is a half to two thirds smaller, because transfers send chu
 compresses them towards the destination. The rules are those of bundles: the destination's head
 must be a generation the source still has, or `-as-new` makes a new volume or tree.
 
+- A snapshot stored as a catalog goes as one if both servers can (`"catalog": true` in the result, whose `commitment` is then the one that `snapshot show` prints):
+  its root, the map nodes the destination lacks, and the manifests and chunks of new rows. The more it shares with the destination's newest
+  snapshot of the same bucket and prefix, the less is sent.
 - A checkpoint group is a generation of a tree: `transfer -tree` moves it whole, and another layout of the same tensors after it
   for little more than its headers.
 - Only generations are moved and composed. For a disk in use (NBD) run `volume publish -endpoint` first; a mounted

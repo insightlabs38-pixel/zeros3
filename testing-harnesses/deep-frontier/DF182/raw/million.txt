@@ -1,0 +1,20 @@
+== pin
+{"alloc_kb":3529012,"cpu":17599.519,"graph_kb":218473,"how":"rebuild: no graph","m":"mark-first","ms":11367.291,"rd_kb":574348.747,"wr_kb":0.112}
+--- FAIL: TestDF182Lab (91.61s)
+    zeros3_df182lab_test.go:104: snapshot: 500 {"code":"InternalError","message":"snapshot descriptor payload of 294800189 bytes exceeds max 268435456"}
+FAIL
+== cand
+{"alloc_kb":3524614,"cpu":22325.228,"graph_kb":218473,"how":"rebuild: no graph","m":"mark-first","ms":14520.584,"rd_kb":574401.695,"wr_kb":0.152}
+{"alloc_kb":1138984,"cpu":3388.782,"gen":0,"keys":1100000,"m":"snapshot","ms":2756.548,"rd_kb":180485.367,"wr_kb":108007.647}
+{"alloc_kb":1456694,"cpu":11749.162,"graph_kb":229039,"how":"delta","m":"mark","ms":9197.43,"rd_kb":398390.723,"wr_kb":0.048}
+{"alloc_kb":33184,"cpu":90.765,"gen":1,"keys":1100000,"m":"snapshot","ms":92.596,"rd_kb":2530.271,"wr_kb":4498.188}
+{"alloc_kb":122767,"cpu":1329.24,"graph_kb":229403,"how":"delta","m":"mark","ms":1132.047,"rd_kb":170072.843,"wr_kb":0.344}
+{"alloc_kb":40689,"cpu":95.848,"gen":2,"keys":1100000,"m":"snapshot","ms":96.978,"rd_kb":1801.095,"wr_kb":4402.489}
+{"alloc_kb":102350,"cpu":555.818,"graph_kb":229766,"how":"delta","m":"mark","ms":404.85,"rd_kb":170327.765,"wr_kb":0.112}
+{"m":"disk","kb":118362,"heap_kb":823621}
+{"alloc_kb":4,"cpu":0.253,"m":"show-cold","ms":0.119,"rd_kb":0.237,"wr_kb":0}
+{"alloc_kb":265,"cpu":0.313,"m":"show","ms":0.196,"rd_kb":0.237,"wr_kb":0}
+{"alloc_kb":828521,"cpu":2331.051,"m":"read","ms":1600.738,"rd_kb":104573.444,"wr_kb":0.376}
+{"alloc_kb":5922498,"cpu":30080.234,"graph_kb":229766,"how":"rebuild: no graph","m":"mark-restart","ms":18802.713,"rd_kb":819229.023,"wr_kb":0.584}
+{"alloc_kb":5015649,"cpu":24514.905,"m":"verify","ms":15283.617,"rd_kb":571874.332,"wr_kb":0.968}
+{"alloc_kb":164831,"cpu":2284.936,"graph_kb":229447,"how":"delta","m":"mark-deleted","ms":2047.568,"rd_kb":299423.916,"wr_kb":0.616}

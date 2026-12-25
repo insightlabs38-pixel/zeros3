@@ -56,6 +56,7 @@ ents = [
  ("Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)", "// 13g. Remote pack bodies"),
  ("Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)", "// 13g2. Managed remote repository"),
  ("Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)", "// 13g3. Store handoff"),
+ ("Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)", "// 13g4. A handoff inside"),
  ("Streaming object reads (full and ranged GET), verified chunk cache, pipelining", "// 14. Streaming object reads"),
  ("Delta sync client, credentials, and parallel transfer", "// 15. Optional ZeroS3 Delta Sync"),
  ("Bulk logical-chunk transport (v2)", "// 15b-ter. Bulk logical-chunk"),
@@ -104,6 +105,7 @@ ents = [
  ("Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)", "// 16zj. Captures"),
  ("Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)", "// 16zk. Pools"),
  ("Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)", "// 16zl. Replicas"),
+ ("Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)", "// 16zm. Scope catalogs"),
  ("CLI dispatch, HTTP server/startup, and main", "// 17. Lifecycle / main"),
  ("Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)", "// 18. Declared sources"),
 ]

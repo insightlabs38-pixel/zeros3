@@ -30089,6 +30089,9 @@ type storeFormat struct {
 	// ManifestPages "auto" (DF145, new stores): long chunk lists are paged (section 5a); the manifestpages feature
 	// fences the first such manifest. Older builds ignore the marker.
 	ManifestPages string `json:"manifest_pages,omitempty"`
+	// SnapshotCatalogs "auto" (DF182, new stores): snapshots are catalogs over shared nodes (section 16zm); the
+	// snapcatalogs feature fences the first one. Older builds ignore the marker.
+	SnapshotCatalogs string `json:"snapshot_catalogs,omitempty"`
 	// Publication "txn" (DF75, new J1 stores): object-root commits are
 	// published through units (section 4e); the txnpub feature fences the
 	// store at its first owner open. Older builds ignore the marker.
@@ -30189,6 +30192,9 @@ type Store struct {
 	writeMultipartPages   bool
 	writeMultipartAdopt   bool
 	writeSnapshotPages    bool
+	writeSnapCatalogs     bool         // DF182: snapshots of snapCatMin objects or more are catalogs (section 16zm)
+	snapScopes            snapScopes   // the changes since their last ones; mu
+	snapBaseMu            sync.RWMutex // read: a snapshot is being made of another; write: one is deleted. Before snapshotMu
 
 	// Section 4e (DF56): the publication-unit key and store tag when this owner
 	// writes units, units written, and units this open redid into the journal.
@@ -30578,6 +30584,9 @@ func openStoreWithFeatures(root string, ownSegments, useCheckpoint, maintain, lo
 		mode := os.Getenv("ZEROS3_MANIFEST_PAGES")
 		s.writeManifestPages = s.writeCompactManifests && mode != "off" &&
 			(mode == "on" || f.ManifestPages == journalSealAuto || slices.Contains(f.Features, manifestPagesFeature))
+		// DF182: and snapshots as catalogs.
+		mode = os.Getenv("ZEROS3_SNAPSHOT_CATALOGS")
+		s.writeSnapCatalogs = mode != "off" && (mode == "on" || f.SnapshotCatalogs == journalSealAuto || slices.Contains(f.Features, snapCatFeature))
 	}
 	if research.binary {
 		if err := s.ensureFeature(journalBinFeature); err != nil {
@@ -33378,6 +33387,9 @@ func (s *Store) objSetCK(bucket, ck string, e *objectEntry, existed bool) {
 	}
 	s.ns.objMut.set(ck, e)
 	s.ns.noteDirty(&s.ns.dirtyObj, ck)
+	if len(s.snapScopes.by) > 0 {
+		s.snapScopes.note(ck)
+	}
 	s.nsMaybeConsolidate()
 	if q := s.optQ.Load(); q != nil {
 		var n int64
@@ -37505,6 +37517,9 @@ func loadOrInitFormat(root, formatPath string) (storeFormat, error) {
 		format.ManifestBinary = manifestCompactMarker
 		if os.Getenv("ZEROS3_MANIFEST_PAGES") != "off" { // "off": a store the DF71-DF144 builds can always open
 			format.ManifestPages = journalSealAuto
+			if os.Getenv("ZEROS3_SNAPSHOT_CATALOGS") != "off" { // "off": a store the builds before DF182 can always open
+				format.SnapshotCatalogs = journalSealAuto
+			}
 		}
 	}
 	if !packWriteV1() {
@@ -50404,6 +50419,9 @@ type liveGraph struct {
 	// live node counts itself and its blocks once in chunks. Only marks use them.
 	vroots map[string]volRootRefs
 	vnodes map[[32]byte]volCount
+	// DF182: the manifests that a snapshot's catalog names are counted once for each of its live leaves. Otherwise (a
+	// tracked graph) every snapshot is in snaps and counts its entries.
+	leaves bool
 	// DF170: every live node of the paged chunk lists of live manifests. Only marks use it.
 	lists map[[32]byte]listCount
 }
@@ -51163,8 +51181,12 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	snapTurn := graphTurn(entries, graphAuditEntries)
 	snaps, issues := s.scanSnapshotCatalogOpts(snapScanOpts{
 		full: func(id string) bool { _, had := g.snaps[id]; return !had },
+		cats: g.leaves,
 		keep: func(id string) bool {
 			_, had := g.snaps[id]
+			if g.leaves && !had {
+				_, had = g.vroots[volKey(id, snapCatGen)]
+			}
 			return had && (scan != nil || uint64(crc32.ChecksumIEEE([]byte(id)))%snapTurn != (s.markPass+1)%snapTurn)
 		},
 		kept: &rep.GraphSnapshotsKept})
@@ -51177,6 +51199,9 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	for i := range snaps {
 		ce := &snaps[i]
 		res.SnapshotRootCount += ce.memo.summary.ObjectCount
+		if g.leaves && ce.memo.cat != nil {
+			continue // counted with the volumes' roots, below
+		}
 		seen[ce.id] = true
 		if old, had := g.snaps[ce.id]; had {
 			if old.fp != ce.memo.fp {
@@ -51186,6 +51211,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		}
 		sn := ce.desc
 		gs := newGraphSnap(sn, sroots)
+		gs.fp = ce.memo.fp
 		g.snapTiers(&gs, sn.SourceBucket, func(i int) string { return sn.Entries[i].Key })
 		sroots += len(gs.roots)
 		newSnaps[sn.SnapshotID] = gs
@@ -51262,6 +51288,40 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		s.nsFailed(err)
 		return res, "namespace read"
 	}
+
+	type chunkDelta struct {
+		net int64
+		n   int64
+		dt  tierDelta
+	}
+	cd := map[[32]byte]*chunkDelta{}
+	addChunk := func(sum [32]byte, n, sign int64, t tier) bool {
+		e := cd[sum]
+		if e == nil {
+			e = &chunkDelta{n: n}
+			cd[sum] = e
+		} else if e.n != n {
+			return false
+		}
+		e.net += sign
+		e.dt[t] += sign
+		return true
+	}
+	// DF140: volumes, from the scan's capture or, for a delta mark, from the roots new to the graph; the
+	// leaves of catalogs (DF182) change what names a manifest, so this comes before the manifests are settled.
+	vols := mk.vols
+	if scan == nil {
+		vols = s.captureVolumes(g.vroots)
+	} else if vols == nil {
+		return res, "volume capture"
+	}
+	gv, why := s.graphVolumes(g, vols, addChunk, func(m snapManifest, sign int64) { d.root(m.sha, m.id, sign, tierCold) })
+	if why != "" {
+		return res, why
+	}
+	rep.GraphVolumeReads += gv.reads
+	res.VolumeNodes = gv.reads
+	res.VolumeRootCount, res.FileTreeRootCount = vols.rootCounts()
 
 	// Manifests whose count reaches or leaves zero are read and verified; their closures move.
 	type change = graphChange
@@ -51354,24 +51414,6 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		func(h *packHandles, k int) { changes[k].v = s.analyzeManifest(changes[k].id, changes[k].sha, h, false) })
 	rep.GraphReads += len(changes)
 	changes, flips = changes[:nc], changes[nc:]
-	type chunkDelta struct {
-		net int64
-		n   int64
-		dt  tierDelta
-	}
-	cd := map[[32]byte]*chunkDelta{}
-	addChunk := func(sum [32]byte, n, sign int64, t tier) bool {
-		e := cd[sum]
-		if e == nil {
-			e = &chunkDelta{n: n}
-			cd[sum] = e
-		} else if e.n != n {
-			return false
-		}
-		e.net += sign
-		e.dt[t] += sign
-		return true
-	}
 	// A manifest's list: the rows of its record, and the tree of a paged one by an edge to its root (DF170). A
 	// served manifest (section 16's records) keeps its nodes live, not what they name.
 	lh := &packHandles{}
@@ -51478,20 +51520,6 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	if why != "" {
 		return res, why
 	}
-	// DF140: volumes, from the scan's capture or, for a delta mark, from the roots new to the graph.
-	vols := mk.vols
-	if scan == nil {
-		vols = s.captureVolumes(g.vroots)
-	} else if vols == nil {
-		return res, "volume capture"
-	}
-	gv, why := s.graphVolumes(g, vols, addChunk)
-	if why != "" {
-		return res, why
-	}
-	rep.GraphVolumeReads += gv.reads
-	res.VolumeNodes = gv.reads
-	res.VolumeRootCount, res.FileTreeRootCount = vols.rootCounts()
 	for sum, e := range cd {
 		cnt, n := g.chunks.count(sum)
 		if cnt > 0 && n != e.n {
@@ -53394,6 +53422,14 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	var snapSets []snapshotRootSet
 	var validSnaps []snapshotDescriptorV1
 	var snapIssues []VerifyIssue
+	// The volumes' roots are captured here, as the catalogs among them name manifests (DF182): the graph under construction must
+	// count the same ones by their nodes. Of a leaf that several catalogs share the rows are taken once, unless
+	// the caller is told each root or counts them by snapshot.
+	vols := s.captureVolumes(nil)
+	each := obs != nil || o.graph != nil && o.graph.g.tiers != nil
+	if o.graph != nil {
+		o.graph.g.leaves = !each
+	}
 	if o.fullSnapshots {
 		validSnaps, snapIssues = s.scanSnapshots()
 	} else {
@@ -53426,7 +53462,38 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 		issues = append(issues, iss)
 		steps = append(steps, reachStep{kind: stepIssue, aux: int32(len(issues) - 1)})
 	}
+	// The catalogs, from the capture. A graph that follows tiers counts them as the other snapshots.
+	byID := map[string][]snapshotRoot{}
+	catRoots, bad := s.snapScanLeaves(vols, each, func(c *snapCatalog, key string, r *snapRow) {
+		id := r.uuid()
+		steps = append(steps, reachStep{kind: stepManifest, scope: scopeSnapshot, bucket: c.bucket, key: key, key2: c.id, uuid: id, sha: r.sha})
+		if o.graph != nil && each {
+			byID[c.id] = append(byID[c.id], snapshotRoot{key, id, r.sha})
+		}
+	})
+	res.SnapshotRootCount += catRoots
+	for _, iss := range bad {
+		issues = append(issues, iss)
+		steps = append(steps, reachStep{kind: stepIssue, aux: int32(len(issues) - 1)})
+	}
+	isCat := map[string]bool{}
+	for i := range vols.roots {
+		c := vols.roots[i].snap
+		if c == nil {
+			continue
+		}
+		if isCat[c.id] = true; o.graph != nil && each {
+			roots := byID[c.id]
+			gs := newGraphSnapRoots(c.commit, roots, o.graph.g.sroots)
+			o.graph.g.snapTiers(&gs, c.bucket, func(i int) string { return roots[i].key })
+			o.graph.g.snaps[c.id] = gs
+			o.graph.g.sroots += len(gs.roots)
+		}
+	}
 	for _, sn := range snapSets {
+		if sn.cat != nil {
+			continue
+		}
 		if o.graph != nil {
 			gs := newGraphSnapRoots(sn.fp, sn.roots, o.graph.g.sroots)
 			o.graph.g.snapTiers(&gs, sn.bucket, func(i int) string { return sn.roots[i].key })
@@ -53440,6 +53507,9 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	}
 	snapSets = nil
 	for _, snap := range validSnaps {
+		if isCat[snap.SnapshotID] {
+			continue
+		}
 		if o.graph != nil {
 			gs := newGraphSnap(&snap, o.graph.g.sroots)
 			o.graph.g.snapTiers(&gs, snap.SourceBucket, func(i int) string { return snap.Entries[i].Key })
@@ -53467,12 +53537,12 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	// DF170: a scan that shares list nodes starts again from these roots when a node cannot be used, expanding
 	// every list by itself. The roots are not enumerated twice: a mark's views of the namespace can be read once.
 	if o.expand || deep || obs != nil || o.cur != nil || o.keepManifests || o.memo != nil || !listShareOn {
-		out, _ := s.reachabilitySettle(o, res, steps, ups, issues, true)
+		out, _ := s.reachabilitySettle(o, res, steps, ups, issues, vols, true)
 		return out, nil
 	}
 	base := res
 	base.Issues = slices.Clip(res.Issues)
-	out, ok := s.reachabilitySettle(o, res, steps, ups, issues, false)
+	out, ok := s.reachabilitySettle(o, res, steps, ups, issues, vols, false)
 	if !ok {
 		if o.graph != nil {
 			o.graph.bad, o.graph = "chunk list", nil
@@ -53480,14 +53550,14 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 		if o.mark != nil {
 			o.mark.trees = nil
 		}
-		out, _ = s.reachabilitySettle(o, base, steps, ups, issues, true)
+		out, _ = s.reachabilitySettle(o, base, steps, ups, issues, vols, true)
 	}
 	return out, nil
 }
 
 // reachabilitySettle is a scan from its enumerated roots on: stages 2 and 3 and the chunk pass. It fails, only without
 // expand, when a node of a paged list cannot be used.
-func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []reachStep, ups []reachUpload, issues []VerifyIssue, expand bool) (reachabilityResult, bool) {
+func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []reachStep, ups []reachUpload, issues []VerifyIssue, vols *volCapture, expand bool) (reachabilityResult, bool) {
 	deep, obs := o.deep, o.obs
 	var lists listEdges
 
@@ -53788,7 +53858,6 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 			return reachabilityResult{}, false
 		}
 	}
-	vols := s.captureVolumes(nil)
 	if o.mark != nil {
 		o.mark.vols = vols
 	}
@@ -84093,6 +84162,12 @@ func (s *Store) chunkRootMembership(own func(rootRef) bool, q []string) (counts 
 		for _, se := range sn.roots {
 			roots = append(roots, memberRoot{kind: 3, man: manOf(se.uuid, se.sha), key: se.key, extra: sn.id})
 		}
+		if sn.cat != nil { // what cannot be read contributes nothing
+			s.snapRows(sn.cat, func(key string, r *snapRow) error {
+				roots = append(roots, memberRoot{kind: 3, man: manOf(r.uuid(), r.sha), key: key, extra: sn.id})
+				return nil
+			})
+		}
 	}
 
 	// Each distinct manifest once: the distinct q positions it names, or
@@ -84391,7 +84466,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
 	d.DeclaredSource = srcVersionAPI
 	d.SnapshotCreateID, d.Export = true, exportKinds
 	d.Volumes = volumeAPICaps()
-	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), "snapshot"}
+	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), "snapshot", "catalog"}
 	d.Capture, d.Pool, d.Replica = captureVersion, poolVersion, replicaVersion
 	d.Gocache, d.TreeObjects = 1, true
 	d.Ranges = 1
@@ -85906,7 +85981,13 @@ func (srv *Server) handleSnapshotCreate(w http.ResponseWriter, body []byte) {
 	}
 	prefix := strings.Trim(req.Prefix, "/")
 
-	entries, err := srv.store.captureSnapshotEntries(req.Bucket, prefix)
+	sum, err := srv.store.createSnapshot(snapshotDescriptorV1{
+		SnapshotFormatVersion: snapshotFormatVersion,
+		SnapshotID:            newUUIDv7(),
+		CreatedAt:             time.Now().UTC(),
+		SourceBucket:          req.Bucket,
+		SourcePrefix:          prefix,
+	}, srv.store.publishSnapshotData)
 	if err != nil {
 		if errors.Is(err, errNoSuchBucket) {
 			writeSyncError(w, http.StatusNotFound, "NoSuchBucket", "the specified bucket does not exist")
@@ -85915,19 +85996,7 @@ func (srv *Server) handleSnapshotCreate(w http.ResponseWriter, body []byte) {
 		}
 		return
 	}
-	desc := snapshotDescriptorV1{
-		SnapshotFormatVersion: snapshotFormatVersion,
-		SnapshotID:            newUUIDv7(),
-		CreatedAt:             time.Now().UTC(),
-		SourceBucket:          req.Bucket,
-		SourcePrefix:          prefix,
-		Entries:               entries,
-	}
-	if err := srv.store.publishSnapshot(desc); err != nil {
-		writeSyncError(w, http.StatusInternalServerError, "InternalError", err.Error())
-		return
-	}
-	writeSyncJSON(w, http.StatusOK, summarizeSnapshot(desc))
+	writeSyncJSON(w, http.StatusOK, sum)
 }
 
 // Snapshot creation retries have a separate endpoint. Old servers cannot
@@ -85974,12 +86043,8 @@ func (srv *Server) handleSnapshotCreateID(w http.ResponseWriter, body []byte) {
 		return
 	}
 	if errors.Is(err, errNoSuchSnapshot) {
-		// Capture the namespace outside snapshotMu, preserving existing lock ordering.
-		var entries []snapshotEntryV1
-		if entries, err = srv.store.captureSnapshotEntries(req.Bucket, prefix); err == nil {
-			sum, err = srv.store.publishSnapshotRetry(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion,
-				SnapshotID: req.SnapshotID, CreatedAt: time.Now().UTC(), SourceBucket: req.Bucket, SourcePrefix: prefix, Entries: entries})
-		}
+		sum, err = srv.store.publishSnapshotRetry(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion,
+			SnapshotID: req.SnapshotID, CreatedAt: time.Now().UTC(), SourceBucket: req.Bucket, SourcePrefix: prefix})
 	}
 	switch {
 	case err == nil:
@@ -86031,6 +86096,9 @@ func (srv *Server) handleSnapshotShow(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	summary := summarizeSnapshot(d)
+	if m := srv.store.snapMemoGet(id); m != nil {
+		summary.Commitment, summary.Content = m.summary.Commitment, m.summary.Content
+	}
 	if len(d.Entries) >= snapshotShowBoundedRows {
 		head, err := json.Marshal(snapshotShowResponse{snapshotSummary: summary})
 		if err != nil {
@@ -86114,27 +86182,21 @@ func (srv *Server) handleSnapshotDescribeObject(w http.ResponseWriter, r *http.R
 		}
 		bucket, manUUID, sum = ix.bucket, ix.mans[i], ix.sums[i]
 	} else {
-		d, err := srv.store.readSnapshot(id)
+		from, entry, err := srv.store.snapshotLookup(id, key)
+		if errors.Is(err, errNoSuchKey) {
+			writeSyncError(w, http.StatusNotFound, "NoSuchKey", "the specified key is not present in this snapshot")
+			return
+		}
 		if err != nil {
 			writeSnapshotLookupError(w, err)
 			return
 		}
-		// Entries are strictly ascending by Key (decodeSnapshotDescriptor
-		// already proved this), so an ordinary sort.Search binary lookup
-		// finds the entry in O(log n) without a linear scan or a second,
-		// map-shaped copy of the descriptor.
-		i := sort.Search(len(d.Entries), func(i int) bool { return d.Entries[i].Key >= key })
-		if i >= len(d.Entries) || d.Entries[i].Key != key {
-			writeSyncError(w, http.StatusNotFound, "NoSuchKey", "the specified key is not present in this snapshot")
-			return
-		}
-		entry := d.Entries[i]
 		sum, err = decodeHexSHA256(entry.ManifestSHA256)
 		if err != nil {
 			writeSyncError(w, http.StatusInternalServerError, "SnapshotCorrupt", "snapshot entry has a malformed manifest_sha256")
 			return
 		}
-		bucket, manUUID = d.SourceBucket, entry.ManifestUUID
+		bucket, manUUID = from, entry.ManifestUUID
 	}
 	man, err := srv.store.readVerifiedManifest(manUUID, sum)
 	if err != nil {
@@ -95724,16 +95786,20 @@ func (s *Store) snapshotEntriesOf(v *nsView[*objectEntry], bucket, listPrefix st
 		if err != nil {
 			return nil, s.nsFailed(err)
 		}
-		entries = append(entries, snapshotEntryV1{
-			Key:            string(v.key[len(bucket)+1:]),
-			ManifestUUID:   e.manifestUUID,
-			ManifestSHA256: hex.EncodeToString(e.manifestSHA256[:]),
-			Size:           e.size,
-			ETag:           e.etag,
-			ContentType:    e.contentType,
-		})
+		entries = append(entries, snapshotEntryOf(string(v.key[len(bucket)+1:]), e))
 	}
 	return entries, s.nsFailed(v.err)
+}
+
+func snapshotEntryOf(key string, e *objectEntry) snapshotEntryV1 {
+	return snapshotEntryV1{
+		Key:            key,
+		ManifestUUID:   e.manifestUUID,
+		ManifestSHA256: hex.EncodeToString(e.manifestSHA256[:]),
+		Size:           e.size,
+		ETag:           e.etag,
+		ContentType:    e.contentType,
+	}
 }
 
 // publishSnapshot durably writes d's encoding to store/snapshots/, using
@@ -95987,6 +96053,14 @@ func (pc *decodedCatalogPages) decode(sum [32]byte, fresh []byte) (uint8, []meta
 }
 
 func (s *Store) decodeStoredSnapshotWithPages(data []byte, notePage func([32]byte), pc *decodedCatalogPages) (snapshotDescriptorV1, []byte, error) {
+	if isSnapCatalog(data) { // DF182: no portable frame here, see readSnapshotFrameStatWithRows
+		c, err := s.snapCatalogOf("", data)
+		if err != nil {
+			return snapshotDescriptorV1{}, nil, err
+		}
+		d, err := s.snapDescriptor(c)
+		return d, nil, err
+	}
 	if !bytes.HasPrefix(data, []byte(snapshotPagesMagic)) {
 		d, err := decodeSnapshotDescriptor(data)
 		return d, data, err
@@ -96032,19 +96106,18 @@ func (s *Store) decodeStoredSnapshotWithPages(data []byte, notePage func([32]byt
 }
 
 func (s *Store) publishSnapshot(d snapshotDescriptorV1) error {
-	data, err := encodeSnapshotDescriptor(d)
+	defer s.beginOp()()
+	data, _, err := s.snapshotForm(d, nil)
 	if err != nil {
 		return err
 	}
-	if s.writeSnapshotPages {
-		data, err = s.buildSnapshotPages(d, data)
-		if err != nil {
-			return err
-		}
-	}
+	return s.publishSnapshotData(d.SnapshotID, data)
+}
+
+func (s *Store) publishSnapshotData(id string, data []byte) error {
 	s.snapshotMu.Lock()
 	defer s.snapshotMu.Unlock()
-	return s.publishSnapshotFrame(d.SnapshotID, data)
+	return s.publishSnapshotFrame(id, data)
 }
 
 // A retry acknowledges a live descriptor only after its directory has
@@ -96078,37 +96151,34 @@ func (s *Store) publishSnapshotRetry(d snapshotDescriptorV1) (snapshotSummary, e
 	if !validSnapshotRetryID(d.SnapshotID) {
 		return snapshotSummary{}, errInvalidSnapshot
 	}
-	data, err := encodeSnapshotDescriptor(d)
-	if err != nil {
-		return snapshotSummary{}, err
-	}
-	if s.writeSnapshotPages {
-		data, err = s.buildSnapshotPages(d, data)
-		if err != nil {
-			return snapshotSummary{}, err
+	var won *snapshotSummary
+	sum, err := s.createSnapshot(d, func(id string, data []byte) error {
+		s.snapshotMu.Lock()
+		defer s.snapshotMu.Unlock()
+		existing, err := s.readSnapshotSummaryLocked(id)
+		if err == nil {
+			sum, err := snapshotRetryScope(existing, d.SourceBucket, d.SourcePrefix)
+			if err != nil {
+				return err
+			}
+			if err = syncDir(filepath.Join(s.root, "snapshots")); err != nil {
+				return err
+			}
+			won = &sum
+			return errSnapshotWon
 		}
-	}
-	s.snapshotMu.Lock()
-	defer s.snapshotMu.Unlock()
-	existing, err := s.readSnapshotSummaryLocked(d.SnapshotID)
-	if err == nil {
-		sum, err := snapshotRetryScope(existing, d.SourceBucket, d.SourcePrefix)
-		if err != nil {
-			return snapshotSummary{}, err
+		if !errors.Is(err, errNoSuchSnapshot) {
+			return err
 		}
-		if err = syncDir(filepath.Join(s.root, "snapshots")); err != nil {
-			return snapshotSummary{}, err
-		}
-		return sum, nil
+		return s.publishSnapshotFrame(id, data)
+	})
+	if errors.Is(err, errSnapshotWon) {
+		return *won, nil
 	}
-	if !errors.Is(err, errNoSuchSnapshot) {
-		return snapshotSummary{}, err
-	}
-	if err = s.publishSnapshotFrame(d.SnapshotID, data); err != nil {
-		return snapshotSummary{}, err
-	}
-	return summarizeSnapshot(d), nil
+	return sum, err
 }
+
+var errSnapshotWon = errors.New("snapshot: another request published it")
 
 // publishSnapshotFrame is publishSnapshot for an already-encoded, already-
 // validated descriptor frame (bundle import preserves the exact bytes).
@@ -96169,6 +96239,7 @@ type snapshotMemo struct {
 	// the reachability query after it decoded these very bytes; nil until then or beyond the budget.
 	roots     []snapshotRoot
 	rootBytes int64
+	cat       *snapCatalog // DF182: the root of a catalog. Its nodes were not read for this memo; fp is its commitment
 }
 
 // fileStamp identifies the content of a file that is only ever replaced: any later write or rename to its path
@@ -96234,6 +96305,7 @@ type snapScanOpts struct {
 	// stamp is the one it had when its bytes were last proved; kept counts them.
 	keep func(id string) bool
 	kept *int
+	cats bool // DF182: a catalog is answered from its root, for full too; its nodes are checked where the volumes' roots are
 }
 
 func (s *Store) scanSnapshotCatalogOpts(o snapScanOpts) (valid []snapshotCatalogEntry, issues []VerifyIssue) {
@@ -96274,7 +96346,7 @@ func (s *Store) scanSnapshotCatalogOpts(o snapScanOpts) (valid []snapshotCatalog
 				continue
 			}
 		}
-		entry, detail, rerr, derr := s.readSnapshotCatalogEntry(id, filepath.Join(dir, name), full == nil || full(id), notePage, checked, slot, &scratch)
+		entry, detail, rerr, derr := s.readSnapshotCatalogEntryAs(id, filepath.Join(dir, name), full == nil || full(id), o.cats, notePage, checked, slot, &scratch)
 		if rerr != nil {
 			issues = append(issues, VerifyIssue{Kind: "missing", Subject: "snapshot:" + id, Detail: rerr.Error()})
 			continue
@@ -96296,9 +96368,14 @@ func (s *Store) scanSnapshotCatalogOpts(o snapScanOpts) (valid []snapshotCatalog
 // file is then hashed through a fixed buffer, not held. rerr is a read failure of the descriptor; derr a
 // validation failure, with detail the issue text the full scan reports for it.
 func (s *Store) readSnapshotCatalogEntry(id, path string, full bool, notePage func([32]byte), checked map[[32]byte]bool, slot **decodedCatalogPages, scratch *[]byte) (e snapshotCatalogEntry, detail string, rerr, derr error) {
+	return s.readSnapshotCatalogEntryAs(id, path, full, !full, notePage, checked, slot, scratch)
+}
+
+// readSnapshotCatalogEntryAs answers a catalog from its root alone when cats is set.
+func (s *Store) readSnapshotCatalogEntryAs(id, path string, full, cats bool, notePage func([32]byte), checked map[[32]byte]bool, slot **decodedCatalogPages, scratch *[]byte) (e snapshotCatalogEntry, detail string, rerr, derr error) {
 	const limit = maxSnapshotPayload + snapshotHeaderSize + 4
 	stamp := fileStampOf(path)
-	if m := s.snapMemoGet(id); !full && m != nil {
+	if m := s.snapMemoGet(id); m != nil && (!full || cats && m.cat != nil) {
 		var buf []byte
 		if scratch != nil {
 			if *scratch == nil {
@@ -96318,6 +96395,15 @@ func (s *Store) readSnapshotCatalogEntry(id, path string, full bool, notePage fu
 	if err != nil {
 		return e, "", err, nil
 	}
+	if cats && isSnapCatalog(data) {
+		c, err := s.snapCatalogOf(id, data)
+		if err != nil {
+			return e, err.Error(), nil, err
+		}
+		m := &snapshotMemo{frame: c.commit, fp: c.commit, summary: c.summary(), cat: c}
+		s.snapMemoPut(id, m)
+		return snapshotCatalogEntry{id: id, memo: s.snapMemoStamp(id, m, stamp)}, "", nil, nil
+	}
 	var pages *decodedCatalogPages
 	if slot != nil && bytes.HasPrefix(data, []byte(snapshotPagesMagic)) {
 		if *slot == nil {
@@ -96332,6 +96418,14 @@ func (s *Store) readSnapshotCatalogEntry(id, path string, full bool, notePage fu
 		e.memo = s.snapMemoStamp(id, e.memo, stamp)
 	}
 	return e, detail, nil, derr
+}
+
+// newSnapshotMemo is the memo of a snapshot whose stored bytes data were decoded to d.
+func (s *Store) newSnapshotMemo(id string, frame [32]byte, data []byte, pages [][32]byte, d *snapshotDescriptorV1) *snapshotMemo {
+	if c, _ := s.snapCatalogOf(id, data); c != nil {
+		return &snapshotMemo{frame: frame, fp: c.commit, summary: c.summary(), cat: c}
+	}
+	return &snapshotMemo{frame: frame, pages: pages, fp: graphSnapPrint(d), summary: summarizeSnapshot(*d)}
 }
 
 // snapMemoStamp records the stamp of the file whose bytes m describes. The memo is replaced, never changed in place.
@@ -96371,7 +96465,7 @@ func (s *Store) decodeSnapshotCatalogEntryWithPages(id string, data []byte, note
 	if d.SnapshotID != id {
 		return snapshotCatalogEntry{}, "descriptor's snapshot_id does not match its own file name", errSnapshotCorrupt
 	}
-	m := &snapshotMemo{frame: frame, pages: pages, fp: graphSnapPrint(&d), summary: summarizeSnapshot(d)}
+	m := s.newSnapshotMemo(id, frame, data, pages, &d)
 	s.snapMemoPut(id, m)
 	return snapshotCatalogEntry{id: id, memo: m, desc: &d}, "", nil
 }
@@ -96496,6 +96590,7 @@ type snapshotRootSet struct {
 	id, bucket string
 	fp         [32]byte // graphSnapPrint of the descriptor
 	roots      []snapshotRoot
+	cat        *snapCatalog // a catalog: roots is nil (DF182)
 }
 
 // scanSnapshotRoots is scanSnapshots for a reader that needs each valid snapshot only as roots (the
@@ -96507,24 +96602,29 @@ func (s *Store) scanSnapshotRoots() ([]snapshotRootSet, []VerifyIssue) {
 		m := s.snapMemoGet(id)
 		return m == nil || m.roots == nil
 	}
-	entries, issues := s.scanSnapshotCatalog(full, nil)
+	entries, issues := s.scanSnapshotCatalogOpts(snapScanOpts{full: full, cats: true})
 	for _, e := range entries {
-		if e.desc == nil && e.memo.roots == nil { // the memo was replaced between the two looks
+		if e.desc == nil && e.memo.roots == nil && e.memo.cat == nil { // the memo was replaced between the two looks
 			valid, issues := s.scanSnapshots()
 			out := make([]snapshotRootSet, len(valid))
 			for i := range valid {
-				out[i] = snapshotRootSet{valid[i].SnapshotID, valid[i].SourceBucket, graphSnapPrint(&valid[i]), snapshotRootsOf(&valid[i])}
+				out[i] = snapshotRootSet{id: valid[i].SnapshotID, bucket: valid[i].SourceBucket, fp: graphSnapPrint(&valid[i]), roots: snapshotRootsOf(&valid[i])}
+				if m := s.snapMemoGet(out[i].id); m != nil && m.cat != nil {
+					out[i] = snapshotRootSet{id: out[i].id, bucket: out[i].bucket, fp: m.fp, cat: m.cat}
+				}
 			}
 			return out, issues
 		}
 	}
 	out := make([]snapshotRootSet, len(entries))
 	for i, e := range entries {
-		if e.desc != nil {
-			out[i] = snapshotRootSet{e.id, e.desc.SourceBucket, e.memo.fp, snapshotRootsOf(e.desc)}
+		if e.memo.cat != nil {
+			out[i] = snapshotRootSet{id: e.id, bucket: e.memo.cat.bucket, fp: e.memo.fp, cat: e.memo.cat}
+		} else if e.desc != nil {
+			out[i] = snapshotRootSet{id: e.id, bucket: e.desc.SourceBucket, fp: e.memo.fp, roots: snapshotRootsOf(e.desc)}
 			s.snapMemoAttachRoots(e.id, e.memo, out[i].roots, len(e.desc.Entries))
 		} else {
-			out[i] = snapshotRootSet{e.id, e.memo.summary.SourceBucket, e.memo.fp, e.memo.roots}
+			out[i] = snapshotRootSet{id: e.id, bucket: e.memo.summary.SourceBucket, fp: e.memo.fp, roots: e.memo.roots}
 		}
 	}
 	return out, issues
@@ -96743,6 +96843,9 @@ func (s *Store) readSnapshotStat(id string) (snapshotDescriptorV1, os.FileInfo, 
 // stored frame bytes (what a portable bundle carries verbatim).
 func (s *Store) readSnapshotFrame(id string) (snapshotDescriptorV1, []byte, error) {
 	d, data, _, err := s.readSnapshotFrameStat(id)
+	if err == nil && data == nil { // a catalog: its portable form is made here, for those who want it
+		data, err = encodeSnapshotDescriptor(d)
+	}
 	return d, data, err
 }
 
@@ -96816,6 +96919,7 @@ func (s *Store) readSnapshotFrameStatWithRows(id string, showRows *[]byte) (snap
 		}
 		return sn.d, sn.frame, nil, nil
 	}
+	defer s.beginRead()()
 	s.snapshotMu.RLock()
 	defer s.snapshotMu.RUnlock()
 	path := s.snapshotPath(id)
@@ -96844,7 +96948,7 @@ func (s *Store) readSnapshotFrameStatWithRows(id string, showRows *[]byte) (snap
 		return snapshotDescriptorV1{}, nil, nil, fmt.Errorf("%w: descriptor's snapshot_id does not match its own file name", errSnapshotCorrupt)
 	}
 	if s.snapMemoGet(id) == nil { // DF89: a full read also records what it proved, for later summary reads
-		s.snapMemoPut(id, &snapshotMemo{frame: sha256.Sum256(data), pages: pages, fp: graphSnapPrint(&d), summary: summarizeSnapshot(d)})
+		s.snapMemoPut(id, s.newSnapshotMemo(id, sha256.Sum256(data), data, pages, &d))
 	}
 	fireTestHook(hookSnapshotDecoded)
 	if showRows != nil && paged && len(d.Entries) >= snapshotShowBoundedRows {
@@ -96870,6 +96974,8 @@ func (s *Store) deleteSnapshot(id string) error {
 	if !validSnapshotID(id) {
 		return fmt.Errorf("%w: %q", errInvalidSnapshot, id)
 	}
+	s.snapBaseMu.Lock()
+	defer s.snapBaseMu.Unlock()
 	s.snapshotMu.Lock()
 	defer s.snapshotMu.Unlock()
 	path := s.snapshotPath(id)
@@ -96882,7 +96988,14 @@ func (s *Store) deleteSnapshot(id string) error {
 	if s.snapPins[id] > 0 {
 		return errSnapshotBusy
 	}
-	if err := os.Remove(path); err != nil {
+	s.vols.mu.Lock() // the live graph must not take a snapshot that comes back under this ID for the one it counted
+	if s.vols.removed == nil {
+		s.vols.removed = map[string]bool{}
+	}
+	s.vols.removed[volKey(id, snapCatGen)] = true
+	err := os.Remove(path)
+	s.vols.mu.Unlock()
+	if err != nil {
 		if os.IsNotExist(err) {
 			return errNoSuchSnapshot
 		}
@@ -96907,6 +97020,10 @@ type snapshotSummary struct {
 	SourcePrefix string    `json:"source_prefix"`
 	ObjectCount  int       `json:"object_count"`
 	LogicalBytes int64     `json:"logical_bytes"`
+	// Of a snapshot stored as a catalog (section 16zm): the SHA-256 of its root, and the digest of its map, which is the
+	// same for every catalog of the same objects.
+	Commitment string `json:"commitment,omitempty"`
+	Content    string `json:"content,omitempty"`
 }
 
 func summarizeSnapshot(d snapshotDescriptorV1) snapshotSummary {
@@ -97109,6 +97226,10 @@ func printSnapshotSummary(w io.Writer, s snapshotSummary) {
 	fmt.Fprintf(w, "Source:             %s/%s\n", s.SourceBucket, s.SourcePrefix)
 	fmt.Fprintf(w, "Objects:            %d\n", s.ObjectCount)
 	fmt.Fprintf(w, "Logical bytes:      %s\n", humanBytes(s.LogicalBytes))
+	if s.Commitment != "" {
+		fmt.Fprintf(w, "Commitment:         %s\n", s.Commitment)
+		fmt.Fprintf(w, "Content:            %s\n", s.Content)
+	}
 }
 
 func printSnapshotList(w io.Writer, list []snapshotSummary) {
@@ -98544,24 +98665,41 @@ func (s *Store) SnapshotOpenFile(id, key string) (*SnapshotFile, error) {
 	if !validSnapshotID(id) {
 		return nil, errNoSuchSnapshot
 	}
-	d, err := s.readSnapshot(id)
+	_, e, err := s.snapshotLookup(id, key)
 	if err != nil {
 		return nil, err
 	}
-	i, ok := slices.BinarySearchFunc(d.Entries, key, func(e snapshotEntryV1, k string) int { return strings.Compare(e.Key, k) })
-	if !ok {
-		return nil, errNoSuchKey
-	}
-	return (&SnapshotView{s: s, d: d}).open(&d.Entries[i])
+	return (&SnapshotView{s: s}).open(&e)
 }
 
 var errSnapshotBusy = errors.New("snapshot: in use by an open view or export")
 
 // SnapshotView is a snapshot that cannot be deleted while the view is open.
 type SnapshotView struct {
-	s    *Store
-	d    snapshotDescriptorV1
-	once sync.Once
+	s *Store
+	d snapshotDescriptorV1
+
+	once  sync.Once
+	unpin func()
+}
+
+// snapPin keeps snapshot id from being deleted until the returned function is called.
+func (s *Store) snapPin(id string) (unpin func()) {
+	s.snapshotMu.Lock()
+	defer s.snapshotMu.Unlock()
+	if s.snapPins == nil {
+		s.snapPins = map[string]int{}
+	}
+	s.snapPins[id]++
+	return func() {
+		s.snapshotMu.Lock()
+		defer s.snapshotMu.Unlock()
+		if s.snapPins[id] > 1 {
+			s.snapPins[id]--
+		} else {
+			delete(s.snapPins, id)
+		}
+	}
 }
 
 // SnapshotOpenView opens snapshot id; the caller closes the view.
@@ -98569,13 +98707,7 @@ func (s *Store) SnapshotOpenView(id string) (*SnapshotView, error) {
 	if !validSnapshotID(id) {
 		return nil, errNoSuchSnapshot
 	}
-	s.snapshotMu.Lock()
-	if s.snapPins == nil {
-		s.snapPins = map[string]int{}
-	}
-	s.snapPins[id]++
-	s.snapshotMu.Unlock()
-	v := &SnapshotView{s: s, d: snapshotDescriptorV1{SnapshotID: id}}
+	v := &SnapshotView{s: s, unpin: s.snapPin(id)}
 	d, err := s.readSnapshot(id)
 	if err != nil {
 		v.Close()
@@ -98587,15 +98719,7 @@ func (s *Store) SnapshotOpenView(id string) (*SnapshotView, error) {
 
 // Close lets the snapshot be deleted again.
 func (v *SnapshotView) Close() error {
-	v.once.Do(func() {
-		v.s.snapshotMu.Lock()
-		defer v.s.snapshotMu.Unlock()
-		if id := v.d.SnapshotID; v.s.snapPins[id] > 1 {
-			v.s.snapPins[id]--
-		} else {
-			delete(v.s.snapPins, id)
-		}
-	})
+	v.once.Do(v.unpin)
 	return nil
 }
 
@@ -107396,9 +107520,7 @@ func (im *bundleImporter) close() {
 
 func (im *bundleImporter) descriptor(d snapshotDescriptorV1, f []byte) error {
 	im.frame = append([]byte(nil), f...)
-	if im.s.writeSnapshotPages {
-		im.descriptorForPages = d
-	}
+	im.descriptorForPages = d
 	im.res.SnapshotID, im.res.Objects = d.SnapshotID, len(d.Entries)
 	if im.s.repMode() != repModeOff {
 		seen := make(map[string]bool)
@@ -107805,12 +107927,9 @@ func (im *bundleImporter) publish() (BundleImportResult, error) {
 			res.SnapshotReused = true
 		} else {
 			frame := im.frame
-			if s.writeSnapshotPages {
-				var err error
-				frame, err = s.buildSnapshotPages(im.descriptorForPages, im.frame)
-				if err != nil {
-					return err
-				}
+			var err error
+			if frame, _, err = s.snapshotForm(im.descriptorForPages, im.frame); err != nil {
+				return err
 			}
 			if err := s.publishImportedSnapshot(res.SnapshotID, frame); err != nil {
 				return err
@@ -140985,7 +141104,7 @@ func (s *Store) authLowerFloor() (int, error) {
 		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
 			x != journalCompact2Feature && x != journalFoldFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
-			x != manifestPagesFeature && // and chunk list nodes (DF145)
+			x != manifestPagesFeature && x != snapCatFeature && // and chunk list nodes (DF145) and snapshots (DF182)
 			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature // so do volume and file tree roots and logs, which no body record concerns
 	})
 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
@@ -176542,7 +176661,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature {
 			return x
 		}
 	}
@@ -176677,10 +176796,10 @@ func (s *Store) clearNativeJournalMarkers() error {
 	defer s.formatMu.Unlock()
 	if slices.Contains(s.format.Features, journalCompactFeature) || slices.Contains(s.format.Features, journalSealFeature) ||
 		slices.Contains(s.format.Features, journalCompact2Feature) || slices.Contains(s.format.Features, manifestBinFeature) || slices.Contains(s.format.Features, manifestCompactFeature) ||
-		slices.Contains(s.format.Features, manifestPagesFeature) {
+		slices.Contains(s.format.Features, manifestPagesFeature) || slices.Contains(s.format.Features, snapCatFeature) {
 		return errors.New("store: DF40 record forms are already in use")
 	}
-	s.writeCompactJournal, s.writeCompact2, s.writeBinaryManifests, s.writeCompactManifests, s.writeManifestPages = false, false, false, false, false
+	s.writeCompactJournal, s.writeCompact2, s.writeBinaryManifests, s.writeCompactManifests, s.writeManifestPages, s.writeSnapCatalogs = false, false, false, false, false, false
 	// A store without packs or segments may still drop the pack format 2 fences
 	// (DF52, DF61): the legacy copy writes only format 1 packs from here on.
 	dropPackV2 := slices.Contains(s.format.Features, packHeaderV2Feature) && len(s.packSnap().packs) == 0
@@ -176689,11 +176808,11 @@ func (s *Store) clearNativeJournalMarkers() error {
 		dropPackV2 = m.active == nil // an empty active segment already has its format
 		m.mu.Unlock()
 	}
-	if s.format.JournalCompact == "" && s.format.JournalSeal == "" && s.format.ManifestBinary == "" && s.format.ManifestPages == "" && !dropPackV2 {
+	if s.format.JournalCompact == "" && s.format.JournalSeal == "" && s.format.ManifestBinary == "" && s.format.ManifestPages == "" && s.format.SnapshotCatalogs == "" && !dropPackV2 {
 		return nil
 	}
 	f := s.format
-	f.JournalCompact, f.JournalSeal, f.JournalFold, f.ManifestBinary, f.ManifestPages = "", "", "", "", ""
+	f.JournalCompact, f.JournalSeal, f.JournalFold, f.ManifestBinary, f.ManifestPages, f.SnapshotCatalogs = "", "", "", "", "", ""
 	if dropPackV2 {
 		f.Features = slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
 			return x == packHeaderV2Feature || x == segHeaderV2Feature || x == packRootFeature
@@ -191797,15 +191916,19 @@ type volCapture struct {
 type volRootRefs struct {
 	key  string // "<volume>/<generation>", or "<volume>/uncommitted"
 	refs []volRef
-	geo  volGeo // zero: the roots and nodes of a file tree (section 16za)
+	geo  volGeo       // zero: the roots and nodes of a file tree (section 16za); snapGeo: of a snapshot's catalog (16zm)
+	snap *snapCatalog // the catalog
 }
 
 // kind is the root's category in reports: "volume" or "filetree".
 func (r *volRootRefs) kind() string { return r.geo.kind() }
 
 func (g volGeo) kind() string {
-	if g == (volGeo{}) {
+	switch g {
+	case volGeo{}:
 		return "filetree"
+	case snapGeo:
+		return "snapshot"
 	}
 	return "volume"
 }
@@ -191813,7 +191936,7 @@ func (g volGeo) kind() string {
 // rootCounts counts the committed roots of each kind.
 func (c *volCapture) rootCounts() (volumes, trees int) {
 	for i := range c.roots {
-		if r := &c.roots[i]; strings.HasSuffix(r.key, "/uncommitted") {
+		if r := &c.roots[i]; strings.HasSuffix(r.key, "/uncommitted") || r.geo == snapGeo {
 			continue
 		} else if r.kind() == "volume" {
 			volumes++
@@ -191890,6 +192013,7 @@ func (s *Store) captureVolumes(known map[string]volRootRefs) *volCapture {
 		c.blocks = append(c.blocks, w.capSums...)
 	}
 	s.captureFileTrees(c, known, removed)
+	s.captureSnapCatalogs(c, known, removed)
 	slices.SortFunc(c.roots, func(a, b volRootRefs) int { return cmp.Compare(a.key, b.key) })
 	return c
 }
@@ -191899,6 +192023,7 @@ func (s *Store) captureVolumes(known map[string]volRootRefs) *volCapture {
 type volParsed struct {
 	nodes  []volRef
 	blocks []chunkSum
+	mans   []snapManifest // a catalog's leaf: the manifests it names
 }
 
 // volBaseError is a patch whose base cannot be read or used.
@@ -191917,6 +192042,9 @@ func (s *Store) volParse(ref volRef, geo volGeo, h *packHandles) (p volParsed, e
 	}
 	if geo == (volGeo{}) {
 		return ftParseEdges(b, ref.level)
+	}
+	if geo == snapGeo {
+		return snapParseEdges(b, ref.level)
 	}
 	rows := []volRow(nil)
 	if ref.level == volRunLevel {
@@ -192038,6 +192166,9 @@ func (s *Store) volMembership(bin *digestTable, found func(kind, key string, got
 	}
 	for _, r := range c.roots {
 		if got := under(r.refs, nil); len(got) > 0 {
+			if r.geo == snapGeo {
+				r.key, _, _ = strings.Cut(r.key, "/")
+			}
 			found(r.kind(), r.key, got)
 		}
 	}
@@ -192085,6 +192216,12 @@ func (s *Store) scanVolumes(c *volCapture, o *reachOpts, res *reachabilityResult
 	s.volWalk(c.roots, func(n *volWalkNode, p volParsed, err error) {
 		res.VolumeNodes++
 		count(n.ref.sum, int64(n.ref.n))
+		if n.geo == snapGeo { // read to answer for any object, like the nodes of chunk lists: they stay near
+			if res.listNodes == nil {
+				res.listNodes = newDigestTable(1024)
+			}
+			res.listNodes.put(n.ref.sum, int64(n.ref.n))
+		}
 		if err != nil {
 			kind := "corrupt"
 			if os.IsNotExist(err) || errors.Is(err, fs.ErrNotExist) {
@@ -192144,7 +192281,9 @@ type graphVolDelta struct {
 // level down (only higher levels name a node, so its count is final when its level is reached), and a node is read
 // only when its count reaches or leaves zero: its bytes are named by its digest, so what it added when it became
 // live is exactly what it takes away. add counts chunks as the namespace part of the mark does.
-func (s *Store) graphVolumes(g *liveGraph, c *volCapture, add func(sum [32]byte, n, sign int64, t tier) bool) (*graphVolDelta, string) {
+//
+// man counts the manifests that the leaves of catalogs name, if the graph counts them so.
+func (s *Store) graphVolumes(g *liveGraph, c *volCapture, add func(sum [32]byte, n, sign int64, t tier) bool, man func(m snapManifest, sign int64)) (*graphVolDelta, string) {
 	if len(c.issues) > 0 {
 		return nil, "volume root"
 	}
@@ -192218,6 +192357,11 @@ func (s *Store) graphVolumes(g *liveGraph, c *volCapture, add func(sum [32]byte,
 				return nil, "chunk length"
 			}
 			root(volRootRefs{refs: ps[i].nodes, geo: e.geo}, sign)
+			if g.leaves {
+				for _, m := range ps[i].mans {
+					man(m, sign)
+				}
+			}
 			for _, c := range ps[i].blocks {
 				if !add(c.sum, c.n, sign, t) {
 					return nil, "chunk length"
@@ -192244,6 +192388,16 @@ func (d *graphVolDelta) apply(g *liveGraph) {
 
 // volRootRefsAt reads one committed root again, a volume's or (geo zero) a file tree's.
 func (s *Store) volRootRefsAt(id string, gen uint64, geo volGeo) (volRootRefs, error) {
+	if geo == snapGeo {
+		c, err := s.snapCatalogAt(id)
+		if os.IsNotExist(err) {
+			err = errNoSuchSnapshot
+		}
+		if err != nil || c == nil {
+			return volRootRefs{}, cmpErr(err, errSnapshotCorrupt)
+		}
+		return c.refs(), nil
+	}
 	if geo == (volGeo{}) {
 		r, err := s.FileTreeRootAt(id, gen)
 		if err != nil {
@@ -192271,7 +192425,7 @@ func (s *Store) graphVolumeSlice(g *liveGraph, rot, slice int, pass uint64) (rea
 		}
 		n, _ := strconv.ParseUint(gen, 16, 64)
 		cur, err := s.volRootRefsAt(vol, n, r.geo)
-		if errors.Is(err, errNoSuchVolume) || errors.Is(err, errNoSuchFileTree) {
+		if errors.Is(err, errNoSuchVolume) || errors.Is(err, errNoSuchFileTree) || errors.Is(err, errNoSuchSnapshot) {
 			continue // deleted since the capture
 		}
 		if reads++; err != nil || !r.same(cur) {
@@ -192302,6 +192456,9 @@ func (s *Store) graphVolumeSlice(g *liveGraph, rot, slice int, pass uint64) (rea
 			cnt, n := g.chunks.count(c.sum)
 			ok = ok && cnt > 0 && n == c.n
 		}
+		for _, m := range ps[i].mans {
+			ok = ok && (!g.leaves || g.mans.has(m.sha))
+		}
 		if !ok {
 			log.Printf("zeros3: live graph: volume node %x is damaged or not counted exactly; rebuilding", aud[i].ref.sum[:6])
 			return reads + len(aud), "rotation volume node"
@@ -192330,7 +192487,7 @@ func (s *Store) graphAuditVolumes(g *liveGraph, c *volCapture) string {
 func (s *Store) repairLevels(cfg repairConfig, ctx context.Context, st *repairStats) error {
 	vols, err := s.Volumes()
 	trees, terr := s.FileTrees()
-	if (err != nil || len(vols) == 0) && (terr != nil || len(trees) == 0) && !slices.Contains(s.formatSnapshot().Features, manifestPagesFeature) {
+	if (err != nil || len(vols) == 0) && (terr != nil || len(trees) == 0) && !slices.Contains(s.formatSnapshot().Features, manifestPagesFeature) && !slices.Contains(s.formatSnapshot().Features, snapCatFeature) {
 		return nil // an unreadable listing fails the verify that follows
 	}
 	for range 2 + 64/4 {
@@ -197998,6 +198155,16 @@ func ftRowsBytes(rows []ftRow) (n int64) {
 
 // ---- nodes --------------------------------------------------------------------
 
+// ftMapKind is a kind of ordered map kept in such nodes: file trees, and the catalogs of snapshots (section 16zm).
+type ftMapKind struct {
+	magic            string
+	keyMin, keyMax   int
+	min, target, max *int
+	check            func(k string, v []byte) error // one row by itself
+}
+
+var ftTreeMap = &ftMapKind{ftNodeMagic, 9, 9 + ftMaxName, &ftNodeMin, &ftNodeTarget, &ftNodeMax, ftCheckRow}
+
 // ftNode is a decoded node or overlay run. Its bytes:
 //
 //	"ZFN1" | u8 level (volRunLevel: a run) | 3 zero bytes | u32 entries, little-endian
@@ -198007,6 +198174,7 @@ func ftRowsBytes(rows []ftRow) (n int64) {
 //
 // Keys ascend strictly, the shared part is as long as it can be, and integers have their shortest form.
 type ftNode struct {
+	kind  *ftMapKind // nil: a file tree's
 	level int
 	keys  []string
 	vals  [][]byte // level 0 and runs
@@ -198035,9 +198203,18 @@ func (n *ftNode) rows() []ftRow {
 	return out
 }
 
+func (n *ftNode) of() *ftMapKind { return cmp.Or(n.kind, ftTreeMap) }
+
 func (n *ftNode) encode() []byte {
-	b := make([]byte, ftNodeHeader, 16<<10)
-	copy(b, ftNodeMagic)
+	size := ftNodeHeader + 40*len(n.kids)
+	for i := range n.keys {
+		size += len(n.keys[i]) + 6
+	}
+	for i := range n.vals {
+		size += len(n.vals[i])
+	}
+	b := make([]byte, ftNodeHeader, size)
+	copy(b, n.of().magic)
 	b[4] = byte(n.level)
 	binary.LittleEndian.PutUint32(b[8:], uint32(len(n.keys)))
 	prev := ""
@@ -198064,9 +198241,11 @@ func (n *ftNode) encode() []byte {
 }
 
 // parseFTNode validates every property readers rely on. The node keeps b.
-func parseFTNode(b []byte, level uint8) (*ftNode, error) {
+func parseFTNode(b []byte, level uint8) (*ftNode, error) { return ftTreeMap.parse(b, level) }
+
+func (kind *ftMapKind) parse(b []byte, level uint8) (*ftNode, error) {
 	bad := func(why string) (*ftNode, error) { return nil, fmt.Errorf("%w: %s", errFileTreeNode, why) }
-	if len(b) < ftNodeHeader || len(b) > cdcMaxChunkSize || string(b[:4]) != ftNodeMagic || b[4] != level || b[5]|b[6]|b[7] != 0 {
+	if len(b) < ftNodeHeader || len(b) > cdcMaxChunkSize || string(b[:4]) != kind.magic || b[4] != level || b[5]|b[6]|b[7] != 0 {
 		return bad("header")
 	}
 	count := int(binary.LittleEndian.Uint32(b[8:]))
@@ -198075,7 +198254,7 @@ func parseFTNode(b []byte, level uint8) (*ftNode, error) {
 	if count == 0 || count > len(r.b)/3 {
 		return bad("entry count")
 	}
-	n := &ftNode{level: int(level), keys: make([]string, count)}
+	n := &ftNode{kind: kind, level: int(level), keys: make([]string, count)}
 	if inner {
 		n.kids = make([]volRef, count)
 	} else {
@@ -198085,7 +198264,7 @@ func parseFTNode(b []byte, level uint8) (*ftNode, error) {
 	prev := ""
 	for i := range count {
 		s := int(r.uint(uint64(len(prev))))
-		f := r.take(int(r.uint(9 + ftMaxName)))
+		f := r.take(int(r.uint(uint64(kind.keyMax))))
 		if r.bad || len(f) == 0 || s < len(prev) && f[0] <= prev[s] {
 			return bad("key order") // the first differing byte must be greater; equal would share more
 		}
@@ -198096,14 +198275,14 @@ func parseFTNode(b []byte, level uint8) (*ftNode, error) {
 			c := &n.kids[i]
 			copy(c.sum[:], r.take(32))
 			c.n, c.level = uint32(r.uint(cdcMaxChunkSize)), level-1
-			if r.bad || c.n <= ftNodeHeader || len(prev) < 9 {
+			if r.bad || c.n <= ftNodeHeader || len(prev) < kind.keyMin {
 				return bad("child")
 			}
 			continue
 		}
 		v := r.uint(cdcMaxChunkSize)
 		if v == 0 && level == volRunLevel && !r.bad {
-			if len(prev) < 9 {
+			if len(prev) < kind.keyMin {
 				return bad("deleted key")
 			}
 			continue
@@ -198115,7 +198294,7 @@ func parseFTNode(b []byte, level uint8) (*ftNode, error) {
 		if r.bad {
 			return bad("value")
 		}
-		if err := ftCheckRow(prev, n.vals[i]); err != nil {
+		if err := kind.check(prev, n.vals[i]); err != nil {
 			return nil, err
 		}
 	}
@@ -198144,9 +198323,11 @@ func ftParseEdges(b []byte, level uint8) (p volParsed, err error) {
 	return p, nil
 }
 
-func (s *Store) ftNode(ref volRef) (*ftNode, error) {
+func (s *Store) ftNode(ref volRef) (*ftNode, error) { return s.mapNode(ftTreeMap, ref) }
+
+func (s *Store) mapNode(kind *ftMapKind, ref volRef) (*ftNode, error) {
 	if v, ok := s.vols.cache.get(ref.sum); ok && v.ft != nil {
-		if v.ft.level != int(ref.level) {
+		if v.ft.level != int(ref.level) || v.ft.of() != kind {
 			return nil, fmt.Errorf("%w: level", errFileTreeNode)
 		}
 		return v.ft, nil
@@ -198155,7 +198336,7 @@ func (s *Store) ftNode(ref volRef) (*ftNode, error) {
 	if err != nil {
 		return nil, err
 	}
-	n, err := parseFTNode(b, ref.level)
+	n, err := kind.parse(b, ref.level)
 	if err == nil {
 		s.vols.cache.put(ref.sum, volCached{ft: n})
 	}
@@ -198167,6 +198348,7 @@ func (s *Store) ftNode(ref volRef) (*ftNode, error) {
 // ftCursor walks the entries of the tree's nodes of one level (0: the rows) in key order.
 type ftCursor struct {
 	s     *Store
+	kind  *ftMapKind // nil: a file tree's
 	root  volRef
 	level int
 	stack []ftFrame // from the top; the last frame is at level
@@ -198206,7 +198388,7 @@ func (c *ftCursor) seek(key string) {
 		return
 	}
 	for {
-		n, err := c.s.ftNode(ref)
+		n, err := c.s.mapNode(cmp.Or(c.kind, ftTreeMap), ref)
 		if err != nil {
 			c.err = err
 			return
@@ -198242,7 +198424,7 @@ func (c *ftCursor) settle() {
 		}
 	}
 	for len(c.stack) > 0 && c.top().n.level > c.level {
-		n, err := c.s.ftNode(c.kid())
+		n, err := c.s.mapNode(cmp.Or(c.kind, ftTreeMap), c.kid())
 		if err != nil {
 			c.err = err
 			return
@@ -198254,6 +198436,7 @@ func (c *ftCursor) settle() {
 // ftView is a map: uncommitted rows over runs (oldest first) over a tree.
 type ftView struct {
 	s     *Store
+	kind  *ftMapKind // nil: a file tree's
 	tree  volRef
 	runs  []*ftNode
 	delta *ftRows // nil: none
@@ -198271,7 +198454,7 @@ func (v *ftView) get(key string) ([]byte, bool, error) {
 		}
 	}
 	for ref := v.tree; ref.n > 0; {
-		n, err := v.s.ftNode(ref)
+		n, err := v.s.mapNode(cmp.Or(v.kind, ftTreeMap), ref)
 		if err != nil {
 			return nil, false, err
 		}
@@ -198374,6 +198557,7 @@ func (e *ftEnt) dead() bool { return e.val == nil && e.kid.n == 0 }
 // ftBuilder cuts a sequence of entries into the nodes of one level.
 type ftBuilder struct {
 	s     *Store
+	kind  *ftMapKind
 	sink  *volSink
 	level int
 	cur   *ftNode
@@ -198391,12 +198575,12 @@ func (b *ftBuilder) ends(key string, weight int) bool {
 	h ^= h >> 32
 	h *= 0xd6e8feb86659fd93
 	h ^= h >> 32
-	return h>>32 < uint64(weight)<<32/uint64(ftNodeTarget-ftNodeMin)
+	return h>>32 < uint64(weight)<<32/uint64(*b.kind.target-*b.kind.min)
 }
 
 func (b *ftBuilder) add(e ftEnt) error {
 	if b.cur == nil {
-		b.cur, b.size = &ftNode{level: b.level}, 0
+		b.cur, b.size = &ftNode{kind: b.kind, level: b.level}, 0
 	}
 	n := b.cur
 	n.keys = append(n.keys, e.key)
@@ -198408,7 +198592,7 @@ func (b *ftBuilder) add(e ftEnt) error {
 		n.vals = append(n.vals, e.val)
 	}
 	b.size += w
-	if b.size >= ftNodeMax || b.size >= ftNodeMin && (b.level == 0 || len(n.keys) > 1) && b.ends(e.key, w) {
+	if b.size >= *b.kind.max || b.size >= *b.kind.min && (b.level == 0 || len(n.keys) > 1) && b.ends(e.key, w) {
 		return b.flush()
 	}
 	return nil
@@ -198437,6 +198621,10 @@ func (b *ftBuilder) flush() error {
 // entries alone, so each level is cut again from the start of a touched node until a cut meets an old one; the
 // nodes from there on are the old ones.
 func ftEditTree(s *Store, sink *volSink, root volRef, rows []ftRow) (volRef, error) {
+	return ftTreeMap.edit(s, sink, root, rows)
+}
+
+func (kind *ftMapKind) edit(s *Store, sink *volSink, root volRef, rows []ftRow) (volRef, error) {
 	if len(rows) == 0 {
 		return root, nil
 	}
@@ -198446,7 +198634,7 @@ func ftEditTree(s *Store, sink *volSink, root volRef, rows []ftRow) (volRef, err
 	}
 	live := func(e []ftEnt) []ftEnt { return slices.DeleteFunc(e, func(x ftEnt) bool { return x.dead() }) }
 	build := func(level int, ents []ftEnt) ([]ftEnt, error) {
-		b := ftBuilder{s: s, sink: sink, level: level}
+		b := ftBuilder{s: s, kind: kind, sink: sink, level: level}
 		for _, e := range ents {
 			if err := b.add(e); err != nil {
 				return nil, err
@@ -198458,7 +198646,7 @@ func ftEditTree(s *Store, sink *volSink, root volRef, rows []ftRow) (volRef, err
 	var err error
 	level := 0
 	if root.n == 0 {
-		b := ftBuilder{s: s, sink: sink}
+		b := ftBuilder{s: s, kind: kind, sink: sink}
 		for _, e := range live(ch) {
 			if err := b.add(e); err != nil {
 				return root, err
@@ -198470,7 +198658,7 @@ func ftEditTree(s *Store, sink *volSink, root volRef, rows []ftRow) (volRef, err
 		ch = b.out
 	} else {
 		for ; ; level++ {
-			if ch, err = ftEditLevel(s, sink, root, level, ch); err != nil {
+			if ch, err = kind.editLevel(s, sink, root, level, ch); err != nil {
 				return root, err
 			}
 			if level == int(root.level) {
@@ -198493,7 +198681,7 @@ func ftEditTree(s *Store, sink *volSink, root volRef, rows []ftRow) (volRef, err
 	}
 	top := ch[0].kid
 	for top.level > 0 { // nodes with one child are not part of a tree's top
-		n, err := s.ftNode(top)
+		n, err := s.mapNode(kind, top)
 		if err != nil {
 			return root, err
 		}
@@ -198508,11 +198696,11 @@ func ftEditTree(s *Store, sink *volSink, root volRef, rows []ftRow) (volRef, err
 	return top, nil
 }
 
-// ftEditLevel applies the sorted changes to one level and returns the changes of the level above. At the root's own
+// editLevel applies the sorted changes to one level and returns the changes of the level above. At the root's own
 // level the result holds every node of the level.
-func ftEditLevel(s *Store, sink *volSink, root volRef, level int, ch []ftEnt) ([]ftEnt, error) {
-	cur := ftCursor{s: s, root: root, level: level + 1}
-	b := ftBuilder{s: s, sink: sink, level: level}
+func (kind *ftMapKind) editLevel(s *Store, sink *volSink, root volRef, level int, ch []ftEnt) ([]ftEnt, error) {
+	cur := ftCursor{s: s, kind: kind, root: root, level: level + 1}
+	b := ftBuilder{s: s, kind: kind, sink: sink, level: level}
 	var gone []ftEnt // the nodes read, as they were
 	for len(ch) > 0 {
 		cur.seek(ch[0].key)
@@ -198522,7 +198710,7 @@ func ftEditLevel(s *Store, sink *volSink, root volRef, level int, ch []ftEnt) ([
 			}
 			old := ftEnt{key: cur.key(), kid: cur.kid()}
 			gone = append(gone, old)
-			n, err := s.ftNode(old.kid)
+			n, err := s.mapNode(kind, old.kid)
 			if err != nil {
 				return nil, err
 			}
@@ -208486,6 +208674,8 @@ type RootTransferResult struct {
 	Manifests int `json:"manifests_sent,omitempty"`
 	// Since is the snapshot that a snapshot was sent as a difference to.
 	Since string `json:"since,omitempty"`
+	// Catalog: the snapshot went as its catalog (section 16zm), whose root Commitment then names; else it names the descriptor.
+	Catalog bool `json:"catalog,omitempty"`
 }
 
 type rootTransferConfig struct {
@@ -220396,6 +220586,7 @@ type snapshotOffer struct {
 	// pairs of a first one and a count.
 	Manifests [][2]int              `json:"manifests,omitempty"`
 	Missing   []syncChunkDescriptor `json:"missing,omitempty"`
+	Refs      []byte                `json:"refs,omitempty"` // of a catalog, instead of Manifests: UUID (16 bytes) and SHA-256 of each (section 16zm)
 }
 
 var snapManifestBatch = 8 << 20 // bytes of manifests in one message, or a single larger one; tests lower it
@@ -220537,31 +220728,8 @@ func (s *Store) snapshotImport(d snapshotDescriptorV1, frame []byte, since *Snap
 			}
 		}
 	}
-	mans := make([]*manifestV1, len(refs))
-	errs := make([]error, len(refs))
-	parallelForState(len(refs), maintWorkers(), 16, func() map[[32]byte]bool { return map[[32]byte]bool{} }, func(map[[32]byte]bool) {}, func(seen map[[32]byte]bool, i int) {
-		if s.mpinManifest(refs[i].uuid, refs[i].sha, ""); agreed[refs[i].uuid] {
-			mans[i] = &manifestV1{}
-			return
-		}
-		if !s.haveManifest(refs[i]) {
-			return
-		}
-		_, m, err := s.readBundleManifest(refs[i])
-		if err != nil {
-			return // sent again; an import replaces a copy that cannot be read
-		}
-		if !held[refs[i]] {
-			clear(seen)
-			miss, err := s.contentMissing(&m, seen, nil)
-			if errs[i] = err; len(miss) > 0 || err != nil {
-				return
-			}
-		}
-		m.Chunks = nil
-		mans[i] = &m
-	})
-	if err := errors.Join(errs...); err != nil {
+	mans, err := s.snapshotComplete(refs, held, agreed)
+	if err != nil {
 		return o, err
 	}
 	for i, m := range mans {
@@ -220591,13 +220759,42 @@ func (s *Store) snapshotImport(d snapshotDescriptorV1, frame []byte, since *Snap
 		}
 	}
 	defer s.maintTouch()
-	if s.writeSnapshotPages {
-		if frame, err = s.buildSnapshotPages(d, frame); err != nil {
-			return o, err
-		}
+	if frame, _, err = s.snapshotForm(d, frame); err != nil {
+		return o, err
 	}
 	fireTestHook(hookBundleBeforeSnapshot)
 	return snapshotOffer{Status: "imported"}, s.publishImportedSnapshot(d.SnapshotID, frame)
+}
+
+// snapshotComplete pins manifests with their content and returns those that the store has whole, without their chunk lists;
+// the others are nil. Those in held need no look at their content, and those in agreed, by UUID, are not read at all: an
+// open snapshot has the same rows.
+func (s *Store) snapshotComplete(refs []bundleManifestRef, held map[bundleManifestRef]bool, agreed map[string]bool) ([]*manifestV1, error) {
+	mans := make([]*manifestV1, len(refs))
+	errs := make([]error, len(refs))
+	parallelForState(len(refs), maintWorkers(), 16, func() map[[32]byte]bool { return map[[32]byte]bool{} }, func(map[[32]byte]bool) {}, func(seen map[[32]byte]bool, i int) {
+		if s.mpinManifest(refs[i].uuid, refs[i].sha, ""); agreed[refs[i].uuid] {
+			mans[i] = &manifestV1{}
+			return
+		}
+		if !s.haveManifest(refs[i]) {
+			return
+		}
+		_, m, err := s.readBundleManifest(refs[i])
+		if err != nil {
+			return // sent again; an import replaces a copy that cannot be read
+		}
+		if !held[refs[i]] {
+			clear(seen)
+			miss, err := s.contentMissing(&m, seen, nil)
+			if errs[i] = err; len(miss) > 0 || err != nil {
+				return
+			}
+		}
+		m.Chunks = nil
+		mans[i] = &m
+	})
+	return mans, errors.Join(errs...)
 }
 
 // haveManifest reports whether the store has a copy of the manifest, without reading it.
@@ -220675,7 +220872,7 @@ func (srv *Server) handleRootSnapshot(w http.ResponseWriter, r *http.Request, ra
 	if !ok {
 		return
 	}
-	q := parseVolQuery(rawQuery, "snapshot", "manifests", "import", "hold", "since", "from")
+	q := parseVolQuery(rawQuery, "snapshot", "manifests", "import", "hold", "since", "from", "form", "refs")
 	since, at := q.q.Get("since"), int(q.num("from", false))
 	raw := func(b []byte) {
 		w.Header().Set("Content-Type", "application/octet-stream")
@@ -220689,6 +220886,20 @@ func (srv *Server) handleRootSnapshot(w http.ResponseWriter, r *http.Request, ra
 		var frame []byte
 		if token := q.q.Get("hold"); token != "" {
 			err = s.holdSnapshot(id, token)
+		}
+		if form := q.q.Get("form"); err == nil && (form == "catalog" || form == "root") {
+			// The root of its catalog. If it has none: with catalog the descriptor, with root nothing.
+			var c *snapCatalog
+			if c, err = s.snapCatalogAt(id); c != nil || err == nil && form == "root" {
+				if c != nil {
+					frame = c.raw
+				}
+				raw(frame)
+				return
+			}
+			if os.IsNotExist(err) {
+				err = errNoSuchSnapshot
+			}
 		}
 		if err == nil && since != "" {
 			frame, err = s.snapshotDiff(id, since)
@@ -220714,10 +220925,18 @@ func (srv *Server) handleRootSnapshot(w http.ResponseWriter, r *http.Request, ra
 				return
 			}
 		}
-	case r.Method == http.MethodPost && (what == "snapshot" || what == "manifests"):
+	case r.Method == http.MethodPost && validSnapshotID(q.q.Get("refs")):
+		var b []byte
+		if b, err = s.snapCatalogManifests(q.q.Get("refs"), body); err == nil {
+			raw(b)
+			return
+		}
+	case r.Method == http.MethodPost && (what == "snapshot" || what == "manifests" || what == "catalog"):
 		var o snapshotOffer
 		if since != "" {
 			o, err = s.snapshotImportDiff(what, since, body)
+		} else if what == "catalog" {
+			o, err = s.SnapshotImportCatalog(body)
 		} else if what == "snapshot" {
 			o, err = s.SnapshotImport(body)
 		} else {
@@ -220754,10 +220973,24 @@ func rootSnapCall(cfg syncClientConfig, method string, q url.Values, body []byte
 
 // transferSnapshot brings a snapshot to another server under the same ID, sending the manifests and chunks it lacks.
 func transferSnapshot(cfg rootTransferConfig, sd, dd syncDiscoveryResponse) (res RootTransferResult, err error) {
+	// By its catalog if both know them (section 16zm), else as a difference to one that both have (16zl), else whole.
+	token := newUUIDv7()
+	if slices.Contains(sd.RootTransfer, "catalog") && slices.Contains(dd.RootTransfer, "catalog") {
+		q := url.Values{"snapshot": {cfg.ID}, "hold": {token}, "form": {"root"}}
+		root, err := rootSnapCall(cfg.Source, http.MethodGet, q, nil, nil)
+		if err != nil {
+			return res, fmt.Errorf("source: %w", err)
+		}
+		if isSnapCatalog(root) {
+			defer keepHeld(cfg.Source, token, func() { rootSnapCall(cfg.Source, http.MethodGet, q, nil, nil) })()
+			if done, err := transferCatalog(cfg, sd, dd, root, &res); done || err != nil {
+				return res, err
+			}
+		}
+	}
 	if done, err := transferSnapDiff(cfg, sd, dd, &res); done || err != nil {
 		return res, err
 	}
-	token := newUUIDv7()
 	q := url.Values{"snapshot": {cfg.ID}, "hold": {token}}
 	frame, err := rootSnapCall(cfg.Source, http.MethodGet, q, nil, nil)
 	if err != nil {
@@ -220913,7 +221146,8 @@ func sendCapture(cfg rootTransferConfig) (out CaptureSent, err error) {
 		if err := step(m.Kind, m.ID, m.Generation); err != nil {
 			return out, fmt.Errorf("member %s: %w", m.Name, err)
 		}
-		if got := out.Members[len(out.Members)-1].Commitment; got != m.Commitment {
+		// The record names a snapshot by its descriptor. The source has just checked that against what it has (captureGet).
+		if got := out.Members[len(out.Members)-1].Commitment; got != m.Commitment && !out.Members[len(out.Members)-1].Catalog {
 			return out, fmt.Errorf("member %s: the source sent %s, the record says %s", m.Name, got, m.Commitment)
 		}
 	}
@@ -221734,6 +221968,21 @@ func (s *Store) poolVerify(parts, bases []PoolPart, from int, res *PoolReply) er
 			chunks = append(chunks, l...)
 			continue
 		}
+		if c, err := s.snapCatalogAt(p.ID); err != nil {
+			return err
+		} else if c != nil { // the nodes of its catalog are read as chunks (section 16zm)
+			held := map[[32]byte]bool{}
+			if base != nil {
+				if b, err := s.snapCatalogAt(base.ID); err == nil && b != nil {
+					if err := s.snapInner(b.tree, held); err != nil {
+						held = map[[32]byte]bool{} // it only saves less
+					}
+				}
+			}
+			if chunks, err = s.poolNodes(chunks, c.tree, held); err != nil {
+				return fmt.Errorf("%s: %w", p, err)
+			}
+		}
 		seen, have := map[string]bool{}, map[string]bool{}
 		if base != nil {
 			d, err := s.readSnapshot(base.ID)
@@ -221829,6 +222078,23 @@ func (s *Store) poolVerify(parts, bases []PoolPart, from int, res *PoolReply) er
 	}
 	res.Bytes = read.Load()
 	return nil
+}
+
+// poolNodes adds the nodes of a catalog's tree that are not in held.
+func (s *Store) poolNodes(l []bundleChunkDesc, ref volRef, held map[[32]byte]bool) ([]bundleChunkDesc, error) {
+	if ref.n == 0 || held[ref.sum] {
+		return l, nil
+	}
+	held[ref.sum] = true
+	l = append(l, bundleChunkDesc{sha: ref.sum, length: ref.n})
+	if ref.level == 0 {
+		return l, nil
+	}
+	n, err := s.mapNode(snapMap, ref)
+	for i := 0; err == nil && i < len(n.kids); i++ {
+		l, err = s.poolNodes(l, n.kids[i], held)
+	}
+	return l, err
 }
 
 // poolContent names what a manifest's object is made of: its digest and its chunks.
@@ -224333,6 +224599,58 @@ func (s *Store) snapshotImportDiff(what, since string, body []byte) (o snapshotO
 	return s.SnapshotManifests(full)
 }
 
+// snapSince names the newest snapshot of the same scope that both servers have, "" if there is none or the destination
+// has this one already.
+func snapSince(cfg *rootTransferConfig) (since string) {
+	mine, err := listSnapshotsRemote(cfg.Source)
+	if err != nil {
+		return ""
+	}
+	theirs, err := listSnapshotsRemote(cfg.Dest)
+	if err != nil {
+		return ""
+	}
+	have := map[string]bool{}
+	for i := range theirs {
+		if have[theirs[i].SnapshotID] = true; theirs[i].SnapshotID == cfg.ID {
+			return "" // one request says whether it is the same
+		}
+	}
+	scope := slices.IndexFunc(mine, func(x snapshotSummary) bool { return x.SnapshotID == cfg.ID })
+	var at time.Time
+	for i := range mine {
+		if x := &mine[i]; scope >= 0 && have[x.SnapshotID] && x.SourceBucket == mine[scope].SourceBucket && x.SourcePrefix == mine[scope].SourcePrefix && x.CreatedAt.After(at) {
+			since, at = x.SnapshotID, x.CreatedAt
+		}
+	}
+	return since
+}
+
+// sendSnapEdits sends the manifests that the snapshot has and since does not, as edits of those they replace. If it reports
+// false they go whole, whatever it is about; what was sent is found again.
+func sendSnapEdits(cfg *rootTransferConfig, sd, dd syncDiscoveryResponse, since string, res *RootTransferResult) bool {
+	for from := uint64(0); ; {
+		body, err := rootSnapCall(cfg.Source, http.MethodPost, url.Values{"manifests": {cfg.ID}, "since": {since}, "from": {fmt.Sprint(from)}}, nil, nil)
+		if err != nil || !bytes.HasPrefix(body, []byte(snapManMagic)) {
+			return false
+		}
+		r := binaryManifestReader{rest: body[len(snapManMagic):]}
+		next, count := r.uvarint(maxSnapshotEntries), r.count(maxSnapshotEntries)
+		if r.err != nil || next != 0 && next <= from {
+			return false
+		}
+		if count > 0 {
+			if err := sendSnapManifests(cfg, sd, dd, body, since, res); err != nil {
+				return false
+			}
+			res.Manifests += count
+		}
+		if from = next; next == 0 {
+			return true
+		}
+	}
+}
+
 // transferSnapDiff moves a snapshot as its difference to one that both servers have. done: it is there. Otherwise nothing
 // was published, and it goes whole; what was sent is found again.
 func transferSnapDiff(cfg rootTransferConfig, sd, dd syncDiscoveryResponse, res *RootTransferResult) (done bool, err error) {
@@ -224341,27 +224659,7 @@ func transferSnapDiff(cfg rootTransferConfig, sd, dd syncDiscoveryResponse, res 
 	}
 	since := cfg.Since
 	if since == "" {
-		mine, err := listSnapshotsRemote(cfg.Source)
-		if err != nil {
-			return false, nil
-		}
-		theirs, err := listSnapshotsRemote(cfg.Dest)
-		if err != nil {
-			return false, nil
-		}
-		have := map[string]bool{}
-		for i := range theirs {
-			if have[theirs[i].SnapshotID] = true; theirs[i].SnapshotID == cfg.ID {
-				return false, nil // one request says whether it is the same
-			}
-		}
-		scope := slices.IndexFunc(mine, func(x snapshotSummary) bool { return x.SnapshotID == cfg.ID })
-		var at time.Time
-		for i := range mine {
-			if x := &mine[i]; scope >= 0 && have[x.SnapshotID] && x.SourceBucket == mine[scope].SourceBucket && x.SourcePrefix == mine[scope].SourcePrefix && x.CreatedAt.After(at) {
-				since, at = x.SnapshotID, x.CreatedAt
-			}
-		}
+		since = snapSince(&cfg)
 	}
 	if since == "" || since == cfg.ID {
 		return false, nil
@@ -224379,25 +224677,8 @@ func transferSnapDiff(cfg rootTransferConfig, sd, dd syncDiscoveryResponse, res 
 	defer keepHeld(cfg.Source, token, func() { // a difference to the snapshot itself is nothing, but renews
 		rootSnapCall(cfg.Source, http.MethodGet, url.Values{"snapshot": {cfg.ID}, "since": {cfg.ID}, "hold": {token}}, nil, nil)
 	})()
-	for from := uint64(0); ; {
-		body, err := rootSnapCall(cfg.Source, http.MethodPost, url.Values{"manifests": {cfg.ID}, "since": {since}, "from": {fmt.Sprint(from)}}, nil, nil)
-		if err != nil || !bytes.HasPrefix(body, []byte(snapManMagic)) {
-			return false, nil
-		}
-		r := binaryManifestReader{rest: body[len(snapManMagic):]}
-		next, count := r.uvarint(maxSnapshotEntries), r.count(maxSnapshotEntries)
-		if r.err != nil || next != 0 && next <= from {
-			return false, nil
-		}
-		if count > 0 {
-			if err := sendSnapManifests(&cfg, sd, dd, body, since, res); err != nil {
-				return false, nil // whatever it is about, the whole snapshot finds it or does without
-			}
-			res.Manifests += count
-		}
-		if from = next; next == 0 {
-			break
-		}
+	if !sendSnapEdits(&cfg, sd, dd, since, res) {
+		return false, nil
 	}
 	var o snapshotOffer
 	if _, err := rootSnapCall(cfg.Dest, http.MethodPost, url.Values{"import": {"snapshot"}, "since": {since}}, diff, &o); err != nil || o.Status == "manifests" {
@@ -224452,7 +224733,7 @@ type RootCheck struct {
 	Kind       string `json:"kind"`
 	ID         string `json:"id"`
 	Generation uint64 `json:"generation,omitempty"`
-	Commitment string `json:"commitment"`
+	Commitment string `json:"commitment"`      // of a snapshot empty if its catalog is damaged
 	Since      string `json:"since,omitempty"` // only what this older generation or snapshot does not have was read
 	// Nodes are map nodes or manifests. Chunks and Bytes count all that was read and hashed, nodes included.
 	Nodes  int64 `json:"nodes"`
@@ -224472,9 +224753,9 @@ func (c *RootCheck) damaged(l ...chunkSum) {
 	}
 }
 
-// rootNeeds reads the map nodes that r has and base, a complete generation or nil, does not, and lists the chunks
+// rootNeeds reads the map nodes that root has and base, a complete generation or nil, does not, and lists the chunks
 // that the rows of these name and those of the nodes they replace do not.
-func (s *Store) rootNeeds(r, base *bundleRoot, res *RootCheck) (need []chunkSum) {
+func (s *Store) rootNeeds(root, base *volRootRefs, res *RootCheck) (need []chunkSum) {
 	var mine, theirs [256]map[[32]byte]volRef
 	add := func(l *[256]map[[32]byte]volRef, refs []volRef) {
 		for _, ref := range refs {
@@ -224484,12 +224765,9 @@ func (s *Store) rootNeeds(r, base *bundleRoot, res *RootCheck) (need []chunkSum)
 			l[ref.level][ref.sum] = ref
 		}
 	}
-	root := r.refs()
 	add(&mine, root.refs)
-	if base != nil {
-		if b := base.refs(); b.geo == root.geo {
-			add(&theirs, b.refs)
-		}
+	if base != nil && base.geo == root.geo {
+		add(&theirs, base.refs)
 	}
 	wants, have := map[[32]byte]int64{}, map[[32]byte]bool{}
 	for level := 255; level >= 0; level-- {
@@ -224749,6 +225027,23 @@ func (v *SnapshotView) proves(e *snapshotEntryV1) bool {
 func (s *Store) CheckRoot(ctx context.Context, root, since archiveRoot, read *atomic.Int64) (*RootCheck, error) {
 	res := &RootCheck{StoreID: s.formatSnapshot().StoreID, Kind: root.Kind, ID: root.ID}
 	if root.Kind == "snapshot" {
+		defer s.snapPin(root.ID)()
+		if since.ID != "" {
+			defer s.snapPin(since.ID)()
+			res.Since = since.ID
+		}
+		// The nodes of a catalog (section 16zm). Damage there hides the rows below and with them the commitment.
+		if c, _ := s.snapCatalogAt(root.ID); c != nil {
+			var base *volRootRefs
+			if since.ID != "" {
+				if b, _ := s.snapCatalogAt(since.ID); b != nil {
+					base = new(b.refs())
+				}
+			}
+			if s.rootNeeds(new(c.refs()), base, res); res.Damage > 0 {
+				return res, nil
+			}
+		}
 		v, err := s.SnapshotOpenView(root.ID)
 		if err != nil {
 			return nil, err
@@ -224766,7 +225061,6 @@ func (s *Store) CheckRoot(ctx context.Context, root, since archiveRoot, read *at
 				return nil, fmt.Errorf("since: %w", err)
 			}
 			defer old.Close()
-			res.Since = since.ID
 		}
 		err = s.checkSnapshot(ctx, v, old, res, read)
 		res.Bytes += read.Load()
@@ -224806,16 +225100,16 @@ func (s *Store) CheckRoot(ctx context.Context, root, since archiveRoot, read *at
 	}
 	defer done()
 	res.Generation, res.Commitment = r.gen, hex.EncodeToString(r.commit[:])
-	var base *bundleRoot
+	var base *volRootRefs
 	if since.Generation > 0 {
 		b, done, err := open(since.Generation)
 		if err != nil {
 			return nil, fmt.Errorf("since: %w", err)
 		}
 		defer done()
-		base, res.Since = b, fmt.Sprint(b.gen)
+		base, res.Since = new(b.refs()), fmt.Sprint(b.gen)
 	}
-	need := s.rootNeeds(r, base, res)
+	need := s.rootNeeds(new(r.refs()), base, res)
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -225324,7 +225618,7 @@ func (c *replicaConfig) checkCaptureAt(gen, since uint64) (out ReplicaCheck, err
 			if err != nil {
 				return fmt.Errorf("%s: %w", name, err)
 			}
-			if r.Commitment != commitment {
+			if r.Commitment != commitment && (r.Damage == 0 || r.Commitment != "") {
 				return fmt.Errorf("%s: the replica holds %s, the record says %s", name, r.Commitment, commitment)
 			}
 			if r.Damage > 0 && c.Mend && try < 64 { // what lies below a damaged node shows only once that is mended
@@ -225612,6 +225906,1163 @@ func runReplica(args []string) {
 		fail(rec.write(c.Record))
 	default:
 		usage()
+	}
+}
+
+// =============================================================================
+// 16zm. Scope catalogs: snapshots as committed maps with shared nodes (DF182)
+//
+// A bucket or prefix is a scope. Its live names are rows of the one namespace
+// (section 7), ordered by the one journal; a snapshot (section 15h) is the
+// scope's committed state, a root of its own. That root used to be a flat file
+// that names every object, so each generation of a scope cost what the whole
+// scope costs, however little had changed. Now a snapshot of at least
+// snapCatMin objects is a catalog: a small root file over a map that lies in
+// the CAS.
+//
+// Map. The nodes are those of file trees (section 16za) with other rows: the
+// object's key, and as value its manifest (UUID and SHA-256), size, ETag and
+// content type. Which row ends a node follows from the keys alone, so equal
+// scopes have equal trees, whatever their history was and whichever store
+// holds them: the tree reference commits to the scope's content, and two
+// generations, or two stores, differ only below nodes that differ. There are
+// no overlay runs: a run would keep what it replaces reachable.
+//
+// Root. snapshots/<id>.snap, under the same names as before, holds either the
+// descriptor of section 15h or
+//
+//	"ZSCR" | u16 version | u16 zero | snapshot UUID | i64 created (Unix ns) | u64 objects | u64 bytes of the objects |
+//	tree reference (digest, u32 bytes, u8 level) | u16 bytes of the bucket's name | it | u16 bytes of the prefix | it |
+//	CRC32C of everything before it
+//
+// with integers little-endian. Its SHA-256 is the commitment. It is written
+// once, by the rename that publishes the snapshot, after everything it names
+// is durable. The descriptor remains the portable form (bundles, archives,
+// `transfer` to an older server): it is a function of the root and the rows,
+// and is made when asked for. What cannot be expressed in a catalog and
+// restored to the same descriptor is stored as the descriptor.
+//
+// Publication. The store remembers, for scopes it has a catalog of, the keys
+// set since (snapScope). The next snapshot of such a scope looks those up in one
+// view of the namespace and rewrites the paths they are on; the others build the
+// map from the scope's rows, which stores only nodes that are new. One snapshot
+// at a time takes a scope's log; one that meets another builds the map.
+//
+// Reachability. A node is counted as the nodes of volumes and file trees are.
+// The live graph counts the manifests of a leaf once per live leaf, not per
+// snapshot, and so a mark reads and counts what differs between generations.
+// (A graph that follows tiers counts by snapshot, as a leaf has no bucket.)
+//
+// The store feature "snapcatalogs" is recorded before the first root, so builds
+// that would not see the nodes refuse the store.
+// =============================================================================
+
+const (
+	snapCatFeature = "snapcatalogs"
+	snapCatMagic   = "ZSCR"
+	snapCatVersion = 1
+	snapCatFixed   = 4 + 2 + 2 + 16 + 8 + 8 + 8 + 37 + 2 + 2 + 4
+	snapCatNameMax = 4096 // bytes of a bucket's name, a prefix or a key
+	snapCatRootMax = snapCatFixed + 2*snapCatNameMax
+	snapCatRowMax  = 8 << 10 // key and value of a row; others are left to the descriptor
+	snapCatGen     = 1       // the generation number under which reachability names a snapshot
+	snapEtagHex    = 1       // row flag: the ETag is the hexadecimal form of 16 bytes
+	snapScopeMax   = 4096    // scopes whose changes are logged
+)
+
+// Bounds; variables so that tests and the lab can move them.
+var (
+	snapCatMin     = 32       // fewer objects are stored as the descriptor
+	snapNodeMin    = 512      // key and value bytes from which a node may end
+	snapNodeTarget = 2 << 10  // expected size
+	snapNodeMax    = 16 << 10 // a node ends here at the latest
+	snapScopeKeys  = 4096     // changed keys logged for a scope, or a quarter of its objects if that is more
+)
+
+var snapMap = &ftMapKind{"ZSN1", 1, snapCatNameMax, &snapNodeMin, &snapNodeTarget, &snapNodeMax, snapCheckRow}
+
+// snapGeo marks the roots and nodes of catalogs among those of volumes and (zero) file trees.
+var snapGeo = volGeo{fanLog: 0xff}
+
+// ---- rows ---------------------------------------------------------------------
+
+// snapRow is what a catalog says of one object.
+type snapRow struct {
+	man         [16]byte // the manifest's UUID
+	sha         [32]byte // its SHA-256
+	size        int64
+	etag, ctype string
+}
+
+// encode returns the row's value: flags | manifest UUID | manifest SHA-256 | uvarint size | ETag (16 bytes with
+// snapEtagHex, else uvarint length and text) | content type.
+func (r *snapRow) encode() []byte { return r.append(make([]byte, 0, 80+len(r.ctype))) }
+
+func (r *snapRow) append(b []byte) []byte {
+	at := len(b)
+	b = append(b, 0)
+	b = append(b, r.man[:]...)
+	b = append(b, r.sha[:]...)
+	b = binary.AppendUvarint(b, uint64(r.size))
+	if e, ok := snapEtag16(r.etag); ok {
+		b[at] = snapEtagHex
+		b = append(b, e[:]...)
+	} else {
+		b = binary.AppendUvarint(b, uint64(len(r.etag)))
+		b = append(b, r.etag...)
+	}
+	return append(b, r.ctype...)
+}
+
+func snapEtag16(e string) (b [16]byte, ok bool) {
+	if len(e) != 32 {
+		return b, false
+	}
+	for i := range len(e) {
+		if c := e[i]; (c < '0' || c > '9') && (c < 'a' || c > 'f') {
+			return b, false
+		}
+	}
+	_, err := hex.Decode(b[:], []byte(e))
+	return b, err == nil
+}
+
+func snapDecodeRow(v []byte) (r snapRow, err error) {
+	if len(v) < 50 || v[0]&^snapEtagHex != 0 {
+		return r, fmt.Errorf("%w: catalog row", errSnapshotCorrupt)
+	}
+	copy(r.man[:], v[1:])
+	copy(r.sha[:], v[17:])
+	in := ftReader{b: v[49:]}
+	r.size = int64(in.uint(math.MaxInt64))
+	if v[0] == snapEtagHex {
+		r.etag = hex.EncodeToString(in.take(16))
+	} else {
+		r.etag = string(in.take(int(in.uint(snapCatRowMax))))
+		if _, ok := snapEtag16(r.etag); ok {
+			in.bad = true // it has a shorter form
+		}
+	}
+	if r.ctype = string(in.b); in.bad || !utf8.ValidString(r.etag) || !utf8.ValidString(r.ctype) {
+		return r, fmt.Errorf("%w: catalog row", errSnapshotCorrupt)
+	}
+	return r, nil
+}
+
+// snapRowSize is the object size a valid row records.
+func snapRowSize(v []byte) int64 {
+	n, _ := binary.Uvarint(v[49:])
+	return int64(n)
+}
+
+func snapCheckRow(k string, v []byte) error {
+	if !snapKeyOK(k) {
+		return fmt.Errorf("%w: catalog key", errSnapshotCorrupt)
+	}
+	_, err := snapDecodeRow(v)
+	return err
+}
+
+func snapKeyOK(k string) bool { return k != "" && len(k) <= snapCatNameMax && utf8.ValidString(k) }
+
+func (r *snapRow) uuid() string { return string(nsAppendUUID(nil, r.man[:])) }
+
+func (r *snapRow) entry(key string) snapshotEntryV1 {
+	return snapshotEntryV1{Key: key, ManifestUUID: r.uuid(), ManifestSHA256: hex.EncodeToString(r.sha[:]), Size: r.size, ETag: r.etag, ContentType: r.ctype}
+}
+
+// snapRowOf is the row of an object, its value appended to *buf; ok is false if a catalog cannot hold it exactly.
+func snapRowOf(buf *[]byte, key, uuid string, sha [32]byte, size int64, etag, ctype string) (row ftRow, ok bool) {
+	r := snapRow{sha: sha, size: size, etag: etag, ctype: ctype}
+	if r.man, ok = nsParseUUID(uuid); !ok || size < 0 || !snapKeyOK(key) || !utf8.ValidString(etag) || !utf8.ValidString(ctype) {
+		return row, false
+	}
+	if cap(*buf)-len(*buf) < 80+len(etag)+len(ctype) { // the values of many rows share an allocation
+		*buf = make([]byte, 0, max(32<<10, 80+len(etag)+len(ctype)))
+	}
+	at := len(*buf)
+	*buf = r.append(*buf)
+	row = ftRow{key, (*buf)[at:len(*buf):len(*buf)]}
+	return row, len(key)+len(row.val) <= snapCatRowMax
+}
+
+// ---- the root -----------------------------------------------------------------
+
+// snapCatalog is a catalog's root. It is immutable.
+type snapCatalog struct {
+	id             string
+	created        time.Time
+	bucket, prefix string
+	objects, bytes int64
+	tree           volRef
+	raw            []byte
+	commit         [32]byte
+}
+
+func (c *snapCatalog) seal() {
+	le := binary.LittleEndian
+	b := make([]byte, 0, snapCatFixed+len(c.bucket)+len(c.prefix))
+	b = append(b, snapCatMagic...)
+	b = le.AppendUint16(b, snapCatVersion)
+	b = le.AppendUint16(b, 0)
+	u := volUUIDBytes(c.id)
+	b = append(b, u[:]...)
+	b = le.AppendUint64(b, uint64(c.created.UnixNano()))
+	b = le.AppendUint64(b, uint64(c.objects))
+	b = le.AppendUint64(b, uint64(c.bytes))
+	b = c.tree.append(b)
+	b = append(le.AppendUint16(b, uint16(len(c.bucket))), c.bucket...)
+	b = append(le.AppendUint16(b, uint16(len(c.prefix))), c.prefix...)
+	c.raw = le.AppendUint32(b, crc32.Checksum(b, castagnoliTable))
+	c.commit = sha256.Sum256(c.raw)
+}
+
+func isSnapCatalog(b []byte) bool { return bytes.HasPrefix(b, []byte(snapCatMagic)) }
+
+func parseSnapCatalog(b []byte) (*snapCatalog, error) {
+	bad := func(why string) (*snapCatalog, error) {
+		return nil, fmt.Errorf("%w: catalog root: %s", errSnapshotCorrupt, why)
+	}
+	le := binary.LittleEndian
+	if len(b) < snapCatFixed || len(b) > snapCatRootMax || !isSnapCatalog(b) {
+		return bad("header")
+	}
+	if crc32.Checksum(b[:len(b)-4], castagnoliTable) != le.Uint32(b[len(b)-4:]) {
+		return bad("checksum")
+	}
+	if v := le.Uint16(b[4:]); v != snapCatVersion {
+		return bad(fmt.Sprintf("version %d (this build reads %d)", v, snapCatVersion))
+	}
+	c := &snapCatalog{id: string(nsAppendUUID(nil, b[8:24])), created: time.Unix(0, int64(le.Uint64(b[24:]))).UTC(),
+		objects: int64(le.Uint64(b[32:])), bytes: int64(le.Uint64(b[40:]))}
+	copy(c.tree.sum[:], b[48:])
+	c.tree.n, c.tree.level = le.Uint32(b[80:]), b[84]
+	p := b[85 : len(b)-4]
+	name := func() string {
+		if len(p) < 2 || len(p)-2 < int(le.Uint16(p)) {
+			p = nil
+			return ""
+		}
+		n := 2 + int(le.Uint16(p))
+		x := string(p[2:n])
+		p = p[n:]
+		return x
+	}
+	c.bucket = name()
+	c.prefix = name()
+	switch {
+	case c.objects < 0 || c.objects > maxSnapshotEntries || c.bytes < 0 || (c.objects == 0) != (c.tree.n == 0) || c.objects == 0 && c.bytes != 0:
+		return bad("counts")
+	case c.tree.n == 0 && c.tree != volRef{}, c.tree.n > cdcMaxChunkSize || c.tree.level > ftMaxLevel || c.tree.n > 0 && c.tree.n <= ftNodeHeader:
+		return bad("tree reference")
+	case c.bucket == "" || !utf8.ValidString(c.bucket) || !utf8.ValidString(c.prefix):
+		return bad("scope")
+	}
+	if c.seal(); !bytes.Equal(b, c.raw) {
+		return bad("not canonical")
+	}
+	return c, nil
+}
+
+func (c *snapCatalog) refs() volRootRefs {
+	r := volRootRefs{key: volKey(c.id, snapCatGen), geo: snapGeo, snap: c}
+	if c.tree.n > 0 {
+		r.refs = []volRef{c.tree}
+	}
+	return r
+}
+
+func (c *snapCatalog) summary() snapshotSummary {
+	return snapshotSummary{SnapshotID: c.id, CreatedAt: c.created, SourceBucket: c.bucket, SourcePrefix: c.prefix, ObjectCount: int(c.objects),
+		LogicalBytes: c.bytes, Commitment: hex.EncodeToString(c.commit[:]), Content: hex.EncodeToString(c.tree.sum[:])}
+}
+
+// head is the descriptor without its entries.
+func (c *snapCatalog) head() snapshotDescriptorV1 {
+	return snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: c.id, CreatedAt: c.created, SourceBucket: c.bucket, SourcePrefix: c.prefix}
+}
+
+// snapCatalogOf parses a stored snapshot's bytes if they are a catalog's; nil: they are not.
+func (s *Store) snapCatalogOf(id string, data []byte) (*snapCatalog, error) {
+	if !isSnapCatalog(data) {
+		return nil, nil
+	}
+	if !slices.Contains(s.formatSnapshot().Features, snapCatFeature) {
+		return nil, fmt.Errorf("%w: missing catalog format marker", errSnapshotCorrupt)
+	}
+	c, err := parseSnapCatalog(data)
+	if err == nil && id != "" && c.id != id {
+		return nil, fmt.Errorf("%w: descriptor's snapshot_id does not match its own file name", errSnapshotCorrupt)
+	}
+	return c, err
+}
+
+// snapCatalogAt reads the root of snapshot id; nil: it is stored as a descriptor.
+func (s *Store) snapCatalogAt(id string) (*snapCatalog, error) {
+	f, err := os.Open(s.snapshotPath(id))
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	b := make([]byte, snapCatRootMax+1)
+	n, err := io.ReadFull(f, b)
+	if err != nil && err != io.EOF && err != io.ErrUnexpectedEOF {
+		return nil, err
+	}
+	return s.snapCatalogOf(id, b[:n])
+}
+
+// ---- reading ------------------------------------------------------------------
+
+// snapWalk calls leaf for the leaves below ref in key order and proves that every node holds the keys its parent gives
+// it. Nodes for which skip is true are left out with all below them. It returns the objects and bytes of the leaves seen.
+type snapWalk struct {
+	s    *Store
+	skip func(ref volRef) bool
+	leaf func(ref volRef, n *ftNode) error
+}
+
+func (w *snapWalk) run(ref volRef) error {
+	if ref.n == 0 {
+		return nil
+	}
+	_, _, err := w.node(ref)
+	return err
+}
+
+func (w *snapWalk) node(ref volRef) (first, last string, err error) {
+	n, err := w.s.mapNode(snapMap, ref)
+	if err != nil {
+		return "", "", err
+	}
+	first, last = n.keys[0], n.keys[len(n.keys)-1]
+	if ref.level == 0 {
+		return first, last, w.leaf(ref, n)
+	}
+	for i, k := range n.kids {
+		if w.skip != nil && w.skip(k) {
+			continue
+		}
+		a, b, err := w.node(k)
+		if err != nil {
+			return "", "", err
+		}
+		if a != n.keys[i] || i+1 < len(n.keys) && b >= n.keys[i+1] {
+			return "", "", fmt.Errorf("%w: catalog node %x holds keys of another", errSnapshotCorrupt, k.sum)
+		}
+		last = b
+	}
+	return first, last, nil
+}
+
+// snapRows calls fn for every row of the catalog, in key order, and proves the root's counts.
+func (s *Store) snapRows(c *snapCatalog, fn func(key string, r *snapRow) error) error {
+	var objects, size int64
+	w := snapWalk{s: s, leaf: func(_ volRef, n *ftNode) error {
+		for i, k := range n.keys {
+			r, err := snapDecodeRow(n.vals[i])
+			if err != nil {
+				return err
+			}
+			objects++
+			size += r.size
+			if err := fn(k, &r); err != nil {
+				return err
+			}
+		}
+		return nil
+	}}
+	if err := w.run(c.tree); err != nil {
+		return err
+	}
+	if objects != c.objects || size != c.bytes {
+		return fmt.Errorf("%w: the catalog has %d objects of %d bytes, its root says %d of %d", errSnapshotCorrupt, objects, size, c.objects, c.bytes)
+	}
+	return nil
+}
+
+// snapDescriptor is the catalog as a descriptor.
+func (s *Store) snapDescriptor(c *snapCatalog) (snapshotDescriptorV1, error) {
+	d := c.head()
+	d.Entries = make([]snapshotEntryV1, 0, c.objects)
+	err := s.snapRows(c, func(k string, r *snapRow) error { d.Entries = append(d.Entries, r.entry(k)); return nil })
+	if err != nil && !errors.Is(err, errSnapshotCorrupt) {
+		err = fmt.Errorf("%w: %w", errSnapshotCorrupt, err)
+	}
+	return d, err
+}
+
+// snapshotLookup returns the entry of one key. In a catalog it reads the nodes on the key's path.
+func (s *Store) snapshotLookup(id, key string) (bucket string, e snapshotEntryV1, err error) {
+	if !validSnapshotID(id) {
+		return "", e, fmt.Errorf("%w: %q", errInvalidSnapshot, id)
+	}
+	defer s.beginRead()()
+	if s.bundles == nil {
+		s.snapshotMu.RLock()
+		c, err := s.snapCatalogAt(id)
+		if c != nil {
+			defer s.snapshotMu.RUnlock()
+			v := ftView{s: s, kind: snapMap, tree: c.tree}
+			val, ok, err := v.get(key)
+			if err != nil {
+				return "", e, fmt.Errorf("%w: %w", errSnapshotCorrupt, err)
+			}
+			if !ok {
+				return c.bucket, e, errNoSuchKey
+			}
+			r, err := snapDecodeRow(val)
+			return c.bucket, r.entry(key), err
+		}
+		s.snapshotMu.RUnlock()
+		if os.IsNotExist(err) {
+			err = errNoSuchSnapshot
+		}
+		if err != nil {
+			return "", e, err
+		}
+	}
+	d, err := s.readSnapshot(id)
+	if err != nil {
+		return "", e, err
+	}
+	i, ok := slices.BinarySearchFunc(d.Entries, key, func(e snapshotEntryV1, k string) int { return strings.Compare(e.Key, k) })
+	if !ok {
+		return d.SourceBucket, e, errNoSuchKey
+	}
+	return d.SourceBucket, d.Entries[i], nil
+}
+
+// ---- the change log of a scope ------------------------------------------------
+
+// snapScope is a scope whose last catalog the store knows, and the keys set in it since. Store.mu guards it.
+type snapScope struct {
+	lo   string // the namespace key every object of the scope starts with
+	base *snapCatalog
+	keys map[string]struct{} // namespace keys
+	over bool                // more than were worth keeping
+	busy bool                // a snapshot that will be the next base is being made
+	used uint64
+}
+
+// snapScopes are the logs, by lo. As lo ends with the NUL after the bucket's name or with a slash, a key's scopes are found
+// by its own prefixes, however many scopes there are.
+type snapScopes struct {
+	by    map[string]*snapScope
+	clock uint64
+}
+
+// note logs a key set in the namespace. Held: mu.
+func (t *snapScopes) note(ck string) {
+	for i := strings.IndexByte(ck, 0); i >= 0 && i < len(ck); i++ {
+		if ck[i] != 0 && ck[i] != '/' {
+			continue
+		}
+		sc := t.by[ck[:i+1]]
+		if sc == nil || sc.over {
+			continue
+		}
+		if sc.keys[ck] = struct{}{}; len(sc.keys) > snapScopeKeys && (sc.base == nil || int64(len(sc.keys)) > sc.base.objects/4) {
+			sc.over, sc.keys = true, nil
+		}
+	}
+}
+
+// begin starts a new log for the scope and hands over the finished one: the base and the changed keys, or nil if there is none
+// that is complete. mine is the log's owner, who calls end; nil while another snapshot of the scope is being made. Held: mu.
+func (t *snapScopes) begin(lo string) (mine *snapScope, base *snapCatalog, keys map[string]struct{}) {
+	sc := t.by[lo]
+	if sc != nil && sc.busy {
+		return nil, nil, nil
+	}
+	if sc == nil {
+		if t.by == nil {
+			t.by = map[string]*snapScope{}
+		}
+		sc = &snapScope{lo: lo, over: true}
+		t.by[lo] = sc
+	}
+	if !sc.over {
+		base, keys = sc.base, sc.keys
+	}
+	t.clock++
+	sc.busy, sc.over, sc.keys, sc.used = true, false, map[string]struct{}{}, t.clock
+	return sc, base, keys
+}
+
+// end gives a log its base, or ends it: without a catalog there is nothing to compare with. Only a log that stays takes the
+// place of the one used longest ago. Held: mu.
+func (t *snapScopes) end(sc *snapScope, c *snapCatalog) {
+	if sc.busy, sc.base = false, c; c == nil {
+		delete(t.by, sc.lo)
+		return
+	}
+	for len(t.by) > snapScopeMax {
+		var old *snapScope
+		for _, x := range t.by {
+			if !x.busy && (old == nil || x.used < old.used) {
+				old = x
+			}
+		}
+		delete(t.by, old.lo) // there is one: sc is not busy
+	}
+}
+
+// snapScopeEnd gives the log its base, or ends it: without a catalog there is nothing to compare with.
+func (s *Store) snapScopeEnd(sc *snapScope, c *snapCatalog) {
+	if sc == nil {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.snapScopes.end(sc, c)
+}
+
+// ---- publication --------------------------------------------------------------
+
+// snapBase keeps the base of a new snapshot from being deleted until release is called: what the new one takes over, nodes and
+// manifests, is thus always named by one of the two. It fails if the base is gone already.
+func (s *Store) snapBase(base *snapCatalog) (release func(), ok bool) {
+	s.snapBaseMu.RLock()
+	if c, err := s.snapCatalogAt(base.id); err != nil || c == nil || c.commit != base.commit {
+		s.snapBaseMu.RUnlock()
+		return nil, false
+	}
+	return s.snapBaseMu.RUnlock, true
+}
+
+// snapCommit stores the nodes of base with rows laid over it (nil base: of the rows alone) and returns the sealed root. The nodes
+// are durable; nothing names them yet.
+func (s *Store) snapCommit(d snapshotDescriptorV1, base *snapCatalog, rows []ftRow) (*snapCatalog, error) {
+	c := &snapCatalog{id: d.SnapshotID, created: d.CreatedAt, bucket: d.SourceBucket, prefix: d.SourcePrefix}
+	var size int64
+	if base != nil {
+		c.objects, c.bytes, c.tree = base.objects, base.bytes, base.tree
+		v := ftView{s: s, kind: snapMap, tree: base.tree}
+		var err error
+		rows = slices.DeleteFunc(rows, func(r ftRow) bool {
+			old, had, e := v.get(r.key)
+			if err = cmpErr(err, e); err != nil || !had && r.val == nil || had && r.val != nil && bytes.Equal(old, r.val) {
+				return true
+			}
+			if had {
+				c.objects--
+				c.bytes -= snapRowSize(old)
+			}
+			return false
+		})
+		if err != nil {
+			return nil, err
+		}
+	}
+	for _, r := range rows {
+		if size += int64(len(r.key) + len(r.val)); r.val != nil {
+			c.objects++
+			c.bytes += snapRowSize(r.val)
+		}
+	}
+	if c.objects > maxSnapshotEntries {
+		return nil, fmt.Errorf("snapshot: %d objects, the limit is %d", c.objects, maxSnapshotEntries)
+	}
+	var st VolumeCommitStats
+	k := s.newVolSink(size, &st)
+	defer k.abort()
+	var err error
+	if c.tree, err = snapMap.edit(s, k, c.tree, rows); err != nil {
+		return nil, err
+	}
+	if err := k.flush(); err != nil {
+		return nil, err
+	}
+	c.seal()
+	fireTestHook(hookSnapCatalogNodes)
+	return c, s.ensureFeature(snapCatFeature)
+}
+
+const hookSnapCatalogNodes = "snapshot-catalog-nodes"
+
+// snapshotForm returns the bytes to store for a snapshot: a catalog's root, whose nodes are then durable, the pages of the older
+// experiment, or frame itself. frame (nil: not made yet) is kept whenever a catalog would not give back the same bytes.
+func (s *Store) snapshotForm(d snapshotDescriptorV1, frame []byte) (data []byte, c *snapCatalog, err error) {
+	given := frame != nil
+	asFrame := func() ([]byte, *snapCatalog, error) {
+		if !given {
+			frame, err = encodeSnapshotDescriptor(d)
+		}
+		return frame, nil, err
+	}
+	if s.writeSnapshotPages {
+		if _, _, err := asFrame(); err != nil {
+			return nil, nil, err
+		}
+		data, err = s.buildSnapshotPages(d, frame)
+		return data, nil, err
+	}
+	if !s.snapCatalogsHead(d) || len(d.Entries) < snapCatMin {
+		return asFrame()
+	}
+	rows := make([]ftRow, len(d.Entries))
+	var buf []byte
+	for i := range d.Entries {
+		e := &d.Entries[i]
+		sum, err := decodeHexSHA256(e.ManifestSHA256)
+		row, ok := snapRowOf(&buf, e.Key, e.ManifestUUID, sum, e.Size, e.ETag, e.ContentType)
+		if err != nil || !ok || e.ManifestSHA256 != hex.EncodeToString(sum[:]) {
+			return asFrame()
+		}
+		rows[i] = row
+	}
+	if given { // the same content may be written otherwise
+		if again, err := encodeSnapshotDescriptor(d); err != nil || !bytes.Equal(again, frame) {
+			return frame, nil, nil
+		}
+	}
+	if c, err = s.snapCommit(d, nil, rows); err != nil {
+		return nil, nil, err
+	}
+	return c.raw, c, nil
+}
+
+// snapCatalogsHead reports whether a snapshot may be stored as a catalog, its objects permitting: the store writes them, and the
+// root can say what the descriptor's head says.
+func (s *Store) snapCatalogsHead(d snapshotDescriptorV1) bool {
+	at, err1 := time.Unix(0, d.CreatedAt.UnixNano()).UTC().MarshalJSON()
+	want, err2 := d.CreatedAt.MarshalJSON()
+	return s.writeSnapCatalogs && s.segmentsEnabled() && err1 == nil && err2 == nil && bytes.Equal(at, want) && d.SourceBucket != "" && len(d.SourceBucket) <= snapCatNameMax && len(d.SourcePrefix) <= snapCatNameMax &&
+		utf8.ValidString(d.SourceBucket) && utf8.ValidString(d.SourcePrefix)
+}
+
+// createSnapshot captures the scope d names as it is at one moment and publishes it with publish.
+func (s *Store) createSnapshot(d snapshotDescriptorV1, publish func(id string, data []byte) error) (snapshotSummary, error) {
+	defer s.beginOp()()
+	if s.writeSnapshotPages || !s.snapCatalogsHead(d) {
+		var err error
+		if d.Entries, err = s.captureSnapshotEntries(d.SourceBucket, d.SourcePrefix); err != nil {
+			return snapshotSummary{}, err
+		}
+		data, _, err := s.snapshotForm(d, nil)
+		if err == nil {
+			err = publish(d.SnapshotID, data)
+		}
+		return summarizeSnapshot(d), err
+	}
+	listPrefix := d.SourcePrefix
+	if listPrefix != "" {
+		listPrefix += "/"
+	}
+	lo := nsKey(d.SourceBucket, listPrefix)
+	s.mu.Lock()
+	if _, ok := s.buckets[d.SourceBucket]; !ok {
+		s.mu.Unlock()
+		return snapshotSummary{}, errNoSuchBucket
+	}
+	v, release, err := s.nsObjectView(lo)
+	if err != nil {
+		s.mu.Unlock()
+		return snapshotSummary{}, err
+	}
+	sc, base, changed := s.snapScopes.begin(lo)
+	s.mu.Unlock()
+	var c *snapCatalog
+	defer func() { s.snapScopeEnd(sc, c) }()
+	defer release()
+	made, sum, err := func() (*snapCatalog, snapshotSummary, error) {
+		if base != nil {
+			if done, ok := s.snapBase(base); ok {
+				defer done()
+				if rows, ok, err := s.snapChanged(v, len(d.SourceBucket)+1, changed); err != nil {
+					return nil, snapshotSummary{}, err
+				} else if ok {
+					made, err := s.snapCommit(d, base, rows)
+					if err != nil {
+						return nil, snapshotSummary{}, err
+					}
+					return made, made.summary(), publish(d.SnapshotID, made.raw)
+				}
+			}
+		}
+		rows, objs, err := s.snapScopeRows(v, lo, len(d.SourceBucket)+1)
+		if err != nil {
+			return nil, snapshotSummary{}, err
+		}
+		if rows != nil {
+			made, err := s.snapCommit(d, nil, rows)
+			if err != nil {
+				return nil, snapshotSummary{}, err
+			}
+			return made, made.summary(), publish(d.SnapshotID, made.raw)
+		}
+		for _, o := range objs {
+			d.Entries = append(d.Entries, snapshotEntryOf(o.k, o.v))
+		}
+		data, made, err := s.snapshotForm(d, nil)
+		if err != nil {
+			return nil, snapshotSummary{}, err
+		}
+		sum := summarizeSnapshot(d)
+		if made != nil {
+			sum = made.summary()
+		}
+		return made, sum, publish(d.SnapshotID, data)
+	}()
+	if err != nil {
+		return snapshotSummary{}, err
+	}
+	c = made
+	return sum, nil
+}
+
+// snapScopeRows reads the objects of a scope from the view, and makes them rows if they are to be a catalog: rows is nil if they
+// are too few or one of them cannot be a row. The names of the namespace start with skip bytes of the bucket's name.
+func (s *Store) snapScopeRows(v *nsView[*objectEntry], lo string, skip int) (rows []ftRow, objs []nsKV[*objectEntry], err error) {
+	for v.next() && bytes.HasPrefix(v.key, []byte(lo)) {
+		e, err := v.value()
+		if err != nil {
+			return nil, nil, s.nsFailed(err)
+		}
+		objs = append(objs, nsKV[*objectEntry]{string(v.key[skip:]), e})
+	}
+	if err := s.nsFailed(v.err); err != nil || len(objs) < snapCatMin {
+		return nil, objs, err
+	}
+	rows = make([]ftRow, len(objs))
+	var buf []byte
+	for i, o := range objs {
+		row, ok := snapRowOf(&buf, o.k, o.v.manifestUUID, o.v.manifestSHA256, o.v.size, o.v.etag, o.v.contentType)
+		if !ok {
+			return nil, objs, nil
+		}
+		rows[i] = row
+	}
+	return rows, objs, nil
+}
+
+// snapChanged looks the changed keys up in the view, whose keys start with skip bytes of the bucket's name. It is not ok if a
+// catalog cannot hold one of the objects.
+func (s *Store) snapChanged(v *nsView[*objectEntry], skip int, changed map[string]struct{}) (rows []ftRow, ok bool, err error) {
+	at := nsCapture{obj: v.base.t}
+	for _, l := range v.layers {
+		at.objLayers = append(at.objLayers, l.blocks)
+	}
+	var buf []byte
+	for _, ck := range slices.Sorted(maps.Keys(changed)) {
+		e, err := at.object(ck)
+		if err != nil {
+			return nil, false, s.nsFailed(err)
+		}
+		row := ftRow{key: ck[skip:]}
+		if e != nil {
+			if row, ok = snapRowOf(&buf, row.key, e.manifestUUID, e.manifestSHA256, e.size, e.etag, e.contentType); !ok {
+				return nil, false, nil
+			}
+		} else if !snapKeyOK(row.key) {
+			return nil, false, nil
+		}
+		rows = append(rows, row)
+	}
+	return rows, true, nil
+}
+
+// ---- reachability -------------------------------------------------------------
+
+// snapManifest is a leaf's edge to a manifest.
+type snapManifest struct {
+	sha [32]byte
+	id  string
+}
+
+func snapParseEdges(b []byte, level uint8) (p volParsed, err error) {
+	n, err := snapMap.parse(b, level)
+	if err != nil {
+		return p, err
+	}
+	p.nodes = n.kids
+	for _, v := range n.vals {
+		r, err := snapDecodeRow(v)
+		if err != nil {
+			return p, err
+		}
+		p.mans = append(p.mans, snapManifest{r.sha, r.uuid()})
+	}
+	return p, nil
+}
+
+// captureSnapCatalogs adds every catalog to a capture. Held: vols.mu, under which snapshots are deleted.
+func (s *Store) captureSnapCatalogs(c *volCapture, known map[string]volRootRefs, removed map[string]bool) {
+	if s.bundles != nil || !slices.Contains(s.formatSnapshot().Features, snapCatFeature) {
+		return
+	}
+	dir := filepath.Join(s.root, "snapshots")
+	ents, err := os.ReadDir(dir)
+	if err != nil {
+		if !os.IsNotExist(err) {
+			c.issues = append(c.issues, VerifyIssue{Kind: "invalid", Subject: "snapshots/", Detail: err.Error()})
+		}
+		return
+	}
+	for _, e := range ents {
+		id, ok := strings.CutSuffix(e.Name(), ".snap")
+		if !ok || !validSnapshotID(id) {
+			continue // the scan of the snapshots reports it
+		}
+		key := volKey(id, snapCatGen)
+		if k, ok := known[key]; ok && !removed[key] {
+			c.roots = append(c.roots, k)
+			continue
+		}
+		if m := s.snapMemoGet(id); m != nil && m.cat == nil && m.file != (fileStamp{}) && m.file == fileStampOf(filepath.Join(dir, e.Name())) {
+			continue // a descriptor
+		}
+		cat, err := s.snapCatalogAt(id)
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil {
+			c.issues = append(c.issues, VerifyIssue{Kind: "corrupt", Subject: "snapshot:" + id, Detail: err.Error()})
+		} else if cat != nil {
+			c.roots = append(c.roots, cat.refs())
+		}
+	}
+}
+
+// snapScanLeaves calls row for the rows of every catalog of a capture, those of a leaf that several name once (each: for every
+// catalog), and reports catalogs that do not hold what their roots say. Nodes that cannot be read are reported where the capture
+// is walked (scanVolumes).
+func (s *Store) snapScanLeaves(c *volCapture, each bool, row func(cat *snapCatalog, key string, r *snapRow)) (objects int, issues []VerifyIssue) {
+	type count struct {
+		objects, bytes int64
+		first, last    string
+	}
+	seen := map[[32]byte]*count{}
+	for i := range c.roots {
+		cat := c.roots[i].snap
+		if cat == nil {
+			continue
+		}
+		objects += int(cat.objects)
+		var walk func(ref volRef) (*count, error)
+		walk = func(ref volRef) (*count, error) {
+			if n := seen[ref.sum]; n != nil && !each {
+				return n, nil
+			}
+			n, err := s.mapNode(snapMap, ref)
+			if err != nil {
+				return nil, err
+			}
+			x := &count{first: n.keys[0], last: n.keys[len(n.keys)-1]}
+			for i, k := range n.kids {
+				y, err := walk(k)
+				if err != nil {
+					return nil, err
+				}
+				if y.first != n.keys[i] || i+1 < len(n.keys) && y.last >= n.keys[i+1] {
+					return nil, fmt.Errorf("%w: catalog node %x holds keys of another", errSnapshotCorrupt, k.sum)
+				}
+				x.objects += y.objects
+				x.bytes += y.bytes
+				x.last = y.last
+			}
+			for i, v := range n.vals {
+				r, err := snapDecodeRow(v)
+				if err != nil {
+					return nil, err
+				}
+				x.objects++
+				x.bytes += r.size
+				row(cat, n.keys[i], &r)
+			}
+			seen[ref.sum] = x
+			return x, nil
+		}
+		got := &count{}
+		var err error
+		if cat.tree.n > 0 {
+			got, err = walk(cat.tree)
+		}
+		if err == nil && (got.objects != cat.objects || got.bytes != cat.bytes) {
+			err = fmt.Errorf("%w: the catalog has %d objects of %d bytes, its root says %d of %d", errSnapshotCorrupt, got.objects, got.bytes, cat.objects, cat.bytes)
+		}
+		if err != nil {
+			issues = append(issues, VerifyIssue{Kind: "corrupt", Subject: "snapshot:" + cat.id, Detail: err.Error()})
+		}
+	}
+	return objects, issues
+}
+
+// ---- moving a catalog to another server ---------------------------------------
+//
+// The destination is given the root. It asks for the nodes it lacks, a level at a time, then for the manifests that rows new to
+// it name, and publishes the same root. What an own catalog of the same scope holds is complete and is not looked at.
+
+const (
+	snapWantNodes = 1 << 14 // nodes named in one answer
+	snapWantRefs  = 1 << 15 // and manifests
+)
+
+// snapEditsMin is how many manifests are worth reading two whole snapshots at each server, to send edits instead. A variable for tests.
+var snapEditsMin = 256
+
+// snapInner returns the nodes of a catalog's tree. It reads those above the leaves.
+func (s *Store) snapInner(ref volRef, out map[[32]byte]bool) error {
+	if ref.n == 0 || out[ref.sum] {
+		return nil
+	}
+	if out[ref.sum] = true; ref.level == 0 {
+		return nil
+	}
+	n, err := s.mapNode(snapMap, ref)
+	if err != nil {
+		return err
+	}
+	for _, k := range n.kids {
+		if err := s.snapInner(k, out); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// snapNearest returns the newest other catalog of a scope, or nil.
+func (s *Store) snapNearest(c *snapCatalog) *snapCatalog {
+	sums, err := s.listSnapshotSummaries()
+	if err != nil {
+		return nil
+	}
+	near := -1
+	for i := range sums {
+		if x := &sums[i]; x.Commitment != "" && x.SnapshotID != c.id && x.SourceBucket == c.bucket && x.SourcePrefix == c.prefix && (near < 0 || x.CreatedAt.After(sums[near].CreatedAt)) {
+			near = i
+		}
+	}
+	if near < 0 {
+		return nil
+	}
+	got, _ := s.snapCatalogAt(sums[near].SnapshotID)
+	return got
+}
+
+// SnapshotImportCatalog publishes the snapshot whose catalog root is raw, if the store holds all of it. Otherwise it names nodes,
+// or manifests, that it lacks. A store that writes no catalogs answers "frame".
+func (s *Store) SnapshotImportCatalog(raw []byte) (o snapshotOffer, err error) {
+	if s.sharedOpen {
+		return o, errors.New("snapshot import: the store is open read-only")
+	}
+	c, err := parseSnapCatalog(raw)
+	if err != nil {
+		return o, fmt.Errorf("%w: %v", errVolumeArgument, err)
+	}
+	defer s.beginOp()()
+	s.snapshotMu.RLock()
+	have, err := s.snapCatalogAt(c.id)
+	s.snapshotMu.RUnlock()
+	switch {
+	case err == nil && have != nil && have.commit == c.commit:
+		return snapshotOffer{Status: "present"}, nil
+	case err == nil && have == nil:
+		return snapshotOffer{Status: "frame"}, nil // the store has it as a descriptor, which decides whether it is the same
+	case err == nil:
+		return o, fmt.Errorf("%w: the store has another snapshot %s", errVolumeConflict, c.id)
+	case !os.IsNotExist(err):
+		return o, err
+	}
+	if !s.writeSnapCatalogs || !s.segmentsEnabled() {
+		return snapshotOffer{Status: "frame"}, nil
+	}
+	held := map[[32]byte]bool{}
+	if base := s.snapNearest(c); base != nil {
+		if release, ok := s.snapBase(base); ok {
+			defer release()
+			if s.snapInner(base.tree, held) != nil {
+				clear(held) // it only saves work
+			}
+		}
+	}
+	// Nodes, from the top. A node is asked for once; the levels below it follow in the next round.
+	var lack []volRef
+	asked := map[[32]byte]bool{}
+	var leaves []volRef
+	level := []volRef{c.tree}
+	if c.tree.n == 0 {
+		level = nil
+	}
+	for len(level) > 0 {
+		var below []volRef
+		for _, ref := range level {
+			if held[ref.sum] || asked[ref.sum] {
+				continue
+			}
+			asked[ref.sum] = true
+			if !s.knownPresent(ref.sum, int(ref.n)) {
+				lack = append(lack, ref)
+				continue
+			}
+			if ref.level == 0 {
+				leaves = append(leaves, ref)
+				continue
+			}
+			n, err := s.mapNode(snapMap, ref)
+			if err != nil {
+				return o, fmt.Errorf("%w: %v", errVolumeArgument, err)
+			}
+			below = append(below, n.kids...)
+		}
+		level = below
+	}
+	if len(lack) > 0 {
+		o.Status = "missing"
+		for _, ref := range lack[:min(len(lack), snapWantNodes)] {
+			o.Missing = append(o.Missing, syncChunkDescriptor{hex.EncodeToString(ref.sum[:]), int64(ref.n)})
+		}
+		return o, nil
+	}
+	// Manifests of the rows that the base does not have.
+	type named struct {
+		ref bundleManifestRef
+		row snapRow
+	}
+	var rows []named
+	for _, ref := range leaves {
+		n, err := s.mapNode(snapMap, ref)
+		if err != nil {
+			return o, fmt.Errorf("%w: %v", errVolumeArgument, err)
+		}
+		for _, v := range n.vals {
+			r, err := snapDecodeRow(v)
+			if err != nil {
+				return o, err
+			}
+			rows = append(rows, named{bundleManifestRef{r.uuid(), r.sha}, r})
+		}
+	}
+	at := map[bundleManifestRef]int{}
+	var refs []bundleManifestRef
+	for i := range rows {
+		if _, ok := at[rows[i].ref]; !ok {
+			at[rows[i].ref] = len(refs)
+			refs = append(refs, rows[i].ref)
+		}
+	}
+	mans, err := s.snapshotComplete(refs, nil, nil)
+	if err != nil {
+		return o, err
+	}
+	for i, m := range mans {
+		if m == nil && len(o.Refs) < 48*snapWantRefs {
+			u, _ := nsParseUUID(refs[i].uuid)
+			o.Refs = append(append(o.Refs, u[:]...), refs[i].sha[:]...)
+		}
+	}
+	if len(o.Refs) > 0 {
+		o.Status = "manifests"
+		return o, nil
+	}
+	for i := range rows {
+		if r, m := &rows[i].row, mans[at[rows[i].ref]]; m.TotalLength != r.size || m.ETag != r.etag || m.ContentType != r.ctype {
+			return o, fmt.Errorf("%w: manifest %s does not agree with the catalog", errVolumeArgument, rows[i].ref.uuid)
+		}
+	}
+	// The order of the keys and the counts are the whole tree's.
+	if err := s.snapRows(c, func(string, *snapRow) error { return nil }); err != nil {
+		return o, fmt.Errorf("%w: %v", errVolumeArgument, err)
+	}
+	if err := s.ensureFeature(snapCatFeature); err != nil {
+		return o, err
+	}
+	defer s.maintTouch()
+	fireTestHook(hookBundleBeforeSnapshot)
+	return snapshotOffer{Status: "imported"}, s.publishImportedSnapshot(c.id, c.raw)
+}
+
+// snapCatalogManifests returns manifests that an import asked for (snapshotOffer.Refs), as many as fit in a message. id is held.
+func (s *Store) snapCatalogManifests(id string, want []byte) (out []byte, err error) {
+	if len(want)%48 != 0 {
+		return nil, capErr("malformed list of manifests")
+	}
+	for ; len(want) > 0; want = want[48:] {
+		ref := bundleManifestRef{string(nsAppendUUID(nil, want[:16])), [32]byte(want[16:48])}
+		data, _, err := s.readBundleManifest(ref)
+		if err != nil {
+			return nil, err
+		}
+		if len(out) > 0 && len(out)+len(data) > snapManifestBatch {
+			break
+		}
+		out = appendSnapManifest(out, ref, data)
+	}
+	return out, nil
+}
+
+// transferCatalog brings a snapshot over by its catalog. done is false if the destination wants the descriptor.
+func transferCatalog(cfg rootTransferConfig, sd, dd syncDiscoveryResponse, raw []byte, res *RootTransferResult) (done bool, err error) {
+	c, err := parseSnapCatalog(raw)
+	if err == nil && c.id != cfg.ID {
+		err = errors.New("the source sent another snapshot")
+	}
+	if err != nil {
+		return false, err
+	}
+	res.Kind, res.ID, res.Commitment, res.Catalog = "snapshot", cfg.ID, hex.EncodeToString(c.commit[:]), true
+	last, again, edits := "", 0, false
+	for {
+		var o snapshotOffer
+		if _, err := rootSnapCall(cfg.Dest, http.MethodPost, url.Values{"import": {"catalog"}}, raw, &o); err != nil {
+			return false, fmt.Errorf("destination: %w", err)
+		}
+		res.Wire += int64(len(raw))
+		first := ""
+		switch {
+		case o.Status == "frame":
+			res.Catalog = false
+			return false, nil
+		case o.Status == "missing" && len(o.Missing) > 0:
+			first = o.Missing[0].SHA256
+			err = cfg.relay(sd, dd, o.Missing, res)
+		case o.Status == "manifests" && len(o.Refs) > 0:
+			first = hex.EncodeToString(o.Refs[:min(48, len(o.Refs))])
+			if !edits && len(o.Refs) >= 48*snapEditsMin && sd.Replica >= 1 && dd.Replica >= 1 {
+				// Many: as edits of those they replace (section 16zl). What that leaves is asked for in the next round.
+				edits = true
+				since := cfg.Since
+				if since == "" {
+					since = snapSince(&cfg)
+				}
+				if since != "" && since != cfg.ID && sendSnapEdits(&cfg, sd, dd, since, res) {
+					res.Since = since
+					break
+				}
+			}
+			for want := o.Refs; len(want) > 0 && err == nil; {
+				var body []byte
+				if body, err = rootSnapCall(cfg.Source, http.MethodPost, url.Values{"refs": {cfg.ID}}, want, nil); err != nil {
+					err = fmt.Errorf("source: %w", err)
+					break
+				}
+				got := 0
+				if err = parseSnapManifests(body, func(bundleManifestRef, []byte) error { got++; return nil }); err == nil && (got == 0 || 48*got > len(want)) {
+					err = errors.New("source: not the manifests asked for")
+				}
+				if err == nil {
+					err = sendSnapManifests(&cfg, sd, dd, body, "", res)
+				}
+				res.Manifests += got
+				want = want[min(48*got, len(want)):]
+			}
+		case o.Status == "imported" || o.Status == "present":
+			res.Status = o.Status
+			return true, nil
+		default:
+			err = fmt.Errorf("destination: unexpected answer %q", o.Status)
+		}
+		if err != nil {
+			return false, err
+		}
+		if again++; first != last { // maintenance there may collect what nothing names yet
+			again, last = 0, first
+		}
+		if again == 3 {
+			return false, fmt.Errorf("the destination still lacks %d nodes and %d manifests after round %d", len(o.Missing), len(o.Refs)/48, res.Rounds)
+		}
+		res.Rounds++
 	}
 }
 

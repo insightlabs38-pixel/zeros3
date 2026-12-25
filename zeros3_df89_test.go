@@ -57,6 +57,7 @@ func df89Summaries(t *testing.T, s *Store) []snapshotSummary {
 	out := make([]snapshotSummary, len(descs))
 	for i, d := range descs {
 		out[i] = summarizeSnapshot(d)
+		out[i].Commitment, out[i].Content = df182Digests(t, s, d.SnapshotID)
 	}
 	return out
 }
@@ -86,6 +87,7 @@ func TestDF89SnapshotMemoFollowsStoredBytes(t *testing.T) {
 	for _, paged := range []bool{false, true} {
 		t.Run(fmt.Sprintf("paged=%v", paged), func(t *testing.T) {
 			s, dir := df89Store(t, paged)
+			s.writeSnapCatalogs = false // memos of descriptors; those of catalogs: TestDF182Damage
 			df89Put(t, s, 300, "a")
 			a := df89Snap(t, s, "b", "p")
 			df89Put(t, s, 40, "b")
@@ -192,6 +194,7 @@ func TestDF89GraphMarkUsesMemo(t *testing.T) {
 		t.Run(fmt.Sprintf("paged=%v", paged), func(t *testing.T) {
 			s, _ := df48Store(t)
 			defer s.Close()
+			s.writeSnapCatalogs = false // decodes of descriptors; a catalog is not decoded at all: TestDF182Model
 			if paged {
 				mustOK(t, s.enableSnapshotPages())
 			}

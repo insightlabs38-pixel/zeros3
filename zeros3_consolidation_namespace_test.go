@@ -334,7 +334,11 @@ func TestConsolidationGuardedSnapshotShow(t *testing.T) {
 				}
 				d, err := s.readSnapshot(id)
 				mustOK(t, err)
-				expected, err := json.Marshal(snapshotShowResponse{snapshotSummary: summarizeSnapshot(d), Entries: d.Entries})
+				expected, err := json.Marshal(snapshotShowResponse{snapshotSummary: func() snapshotSummary {
+					sum := summarizeSnapshot(d)
+					sum.Commitment, sum.Content = df182Digests(t, s, id)
+					return sum
+				}(), Entries: d.Entries})
 				mustOK(t, err)
 				path := zeros3SnapshotShowPath + "?" + (url.Values{"id": {id}, "entries": {"1"}}).Encode()
 				local := httptest.NewRequest(http.MethodGet, path, nil)

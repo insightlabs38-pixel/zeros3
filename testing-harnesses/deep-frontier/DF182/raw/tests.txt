@@ -1,0 +1,23 @@
+Host: 4 vCPU, 15 GiB, ext4, Go 1.27.5, 2026-12-25 UTC. Engine zeros3.go blob f4830a8980b0144213dd4df4e7ab3f25234097e8, final.
+Selected by source search for users of what changed: snapshot files and their readers, the live graph, scans, file trees' map code, transfers of snapshots, captures.
+1. Own tests, seconds, normal: Model 1.8, SameID 0.1, Base 0.2, Tiers 0.1, Concurrent 0.5, Cuts 0.2, Damage 0.2, Forms 0.1, Log 0.0, Transfer 0.7, Portable 0.3; all pass, under retire-all too.
+2. Neighbours, normal: 165 selected, 164 pass, 1 skip, 0 fail, 42 s in four processes. Retire-all: 70 selected (own ones included), 70 pass, 17 s.
+   normal = ^Test(CLI_Snapshot_CreateListShowDelete|Snapshot.*|FB02_Snapshot.*|FB11Snapshot.*|DF89.*|DF93.*|DF92DF93.*|DF100(Snapshot|Paged|Restore).*|DF104ScanSnapshotTables|DF121.*|DF146SnapshotCreateID|DF49.*|DF170.*|
+     DF179(Send|SnapshotOfBodies|Restore|Expected|Crash|OneInstant|GroupLifecycle|Series)|DF163(Transfer.*|GroupLifecycle|ComposeDifferential)|DF140(GraphFollowsVolumes|SnapshotViewExport|RepairVolumeFromPeer|DamageFailsClosed|
+     OnlineMaintenance|TreeCanonical)|DF156(RestoreFromDomainsAlone|LooseAndBodies)|DF161Snapshot|DF144SnapshotBackupHandoff|DF143AppendSnapshotMaintenanceReopen|Bundle_Corrupt...|BundleDelta_Semantics...|Inspect_Snapshot.*|
+     RepSnapshot.*|Prune_Snapshot.*|DF117.*|DF82.*|ConsolidationGuardedSnapshotShow)$
+   TestCLI_Snapshot_GC_PinsAcrossRestart passed in the first run only (47 s, it builds the program). ^TestDF150.*$, the other user of the map code: 18 of 18 pass, 5 s.
+3. go test -race: the 11 own tests, no race. FuzzDF182Catalog 26 s, nothing found.
+4. Every snapshot forced to be a catalog, on engine de3e7c69 (snapCatMin 1, small nodes; the 165 of 2): 159 pass, 5 fail as they must: four count decodes or chunks of the descriptor form (fewer or, for one, the new
+   nodes), and DF117's own oracle does not know nodes; TestDF182Tiers holds the same graph to the observed scan.
+5. Changed tests: the oracles of DF49 and DF82 count a catalog's nodes by an independent decoder (df182Closure); DF89's compares both digests; two DF89 tests and DF49GraphSnapshotDelete keep to descriptors, whose memos and
+   kept roots they are about; FB02's cost and the show test take the descriptor or the new fields. No assertion was dropped.
+6. Not introduced here: TestDF179GroupLifecycle fails under load, "segment N: its index is missing": in 8 processes at once 16 of 112 runs on the pin, 3 of 24 here. A capture can fall between a stream's new segment and its index.
+7. TestDF45ProducerIdentity was not run: the source stamp is not regenerated, by assignment. go vet, gofmt clean.
+Not run: scripts/validate.sh fast and authority, or any blanket suite (DF183).
+
+Compatibility by hand (P the pin's build, N this one):
+  a store made by N opens in P until its first catalog, and P's snapshot there is read by N; after it P refuses: "requires the "snapcatalogs" feature"; N: verify -deep OK
+  a bundle of a catalog imports into a store of P, verify -deep OK; that store in N keeps writing descriptors; ZEROS3_SNAPSHOT_CATALOGS=off keeps N to descriptors in a store that has catalogs
+
+Planted defects (code/defects.py, raw/defects.txt): all 19 caught. Two were missed at first (a base that is gone, a base deleted meanwhile): TestDF182Base was added for them.

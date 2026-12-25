@@ -267,6 +267,27 @@ local. Lists under 512 chunks (32 MiB at the target chunk size, often 50 to 85) 
 so do appended objects under 64 final chunks (4 to 11 MiB); their records are byte for
 byte what they were.
 
+### Scope catalogs
+
+A bucket or a prefix is a scope: its live names are rows of the one namespace, under the one journal, and a snapshot is its committed root.
+A snapshot of 32 or more objects is a catalog (section 16zm, DF182): a root file of some 150 bytes, `snapshots/<id>.snap` with magic `ZSCR`, over an
+ordered map from key to manifest, size, ETag and content type.
+
+- The map's nodes (`ZSN1`, about 2 KB) are ordinary CAS records, built like those of file trees. A hash of the keys decides where a node ends, so
+  equal scopes have equal maps whatever their history was, in any store: `content` in a snapshot's summary is the digest of the map, `commitment` that
+  of the root. A generation shares every node below which nothing changed.
+- The store logs which keys of a scope were set since its last catalog (in memory, up to 4096 or a quarter of the scope, 4096 scopes). The next snapshot
+  looks those up in one view of the namespace and rewrites the paths they are on. Without a log, as after a restart, the map is
+  built from all rows and only its new nodes are written. The nodes are durable before the root's rename publishes the snapshot.
+- Nodes are live with the snapshots that name them. The live graph counts a leaf's manifests once per live leaf, so a scheduled pass
+  reads what differs between generations; a graph that follows a tier policy counts by snapshot, since a rule may name the bucket. Packs with live nodes are
+  not offloaded. A damaged root or node, or counts that the map does not have, are reference damage: deletion stops, and peer repair restores nodes.
+- The descriptor stays the portable form. Bundles, archives and captures carry it; it is made from the map and is byte for byte what a store without
+  catalogs has. Smaller scopes, and what a catalog could not give back exactly, are stored as the descriptor.
+
+The journal is not divided. Eight stores of one bucket each took 1.7 times the CPU of one store with eight for the same commits and a third more space, and share
+nothing; what grew with a scope was its root, not its place in the common order. A state of several scopes at one moment is a capture.
+
 ### Appends
 
 An append (PutObject at `x-amz-write-offset-bytes`, DF143) publishes a new root
