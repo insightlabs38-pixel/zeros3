@@ -295,6 +295,40 @@ func TestDF193Damage(t *testing.T) {
 	}
 }
 
+// TestDF193Columns: a record whose columns hold as many bytes as its output, but not those its instructions take, is refused.
+func TestDF193Columns(t *testing.T) {
+	p := df193X86(11, 5000)
+	e := new(mcEncoder)
+	make1 := func(change func(c *[mcCols][]byte)) []byte {
+		e.s.split(p, []int{0, len(p)})
+		change(&e.s.col)
+		z := binary.AppendUvarint([]byte{mcX86, 2, 0}, uint64(len(p)))
+		return bytes.Clone(e.fields(z))
+	}
+	out := make([]byte, len(p))
+	if !mcDecode(out, make1(func(*[mcCols][]byte) {})) || !bytes.Equal(out, p) {
+		t.Fatal("the record itself")
+	}
+	move := func(from, to, n int) func(c *[mcCols][]byte) {
+		return func(c *[mcCols][]byte) {
+			k := len(c[from]) - n
+			c[to] = append(c[to], c[from][k:]...)
+			c[from] = c[from][:k]
+		}
+	}
+	for from := range mcCols {
+		for to := range mcCols {
+			n := 1
+			if from >= mcWide && from <= mcImm32 || to >= mcWide && to <= mcImm32 {
+				n = 4
+			}
+			if from != to && mcDecode(out, make1(move(from, to, n))) {
+				t.Errorf("%d bytes of column %d in column %d decode", n, from, to)
+			}
+		}
+	}
+}
+
 func FuzzDF193Decode(f *testing.F) {
 	for i := range uint64(6) {
 		for _, p := range [][]byte{df193X86(i, 4200), df193A64(i, 4200), slices.Concat(b5Text(i, 3000), df193X86(i, 5000))} {

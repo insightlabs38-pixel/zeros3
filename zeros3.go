@@ -111,95 +111,95 @@ import (
 //    16810    Numeric records: arrays of integers and floats coded by value (DF139)
 //    18108    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
 //    20262    Code records: machine code by the fields of its instructions (DF193)
-//    23665    Small-object segments (inline manifests, store level 11)
-//    25393    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    26223    Manifests (immutable, JSON)
-//    27185    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    28758    Visibility journal (append-only, checksummed)
-//    31355    Store: format, namespace, and object CRUD
-//    32315    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    35242    Sealed journal history: compressed segments behind the durable log (DF40)
-//    36782    Folded journal history: runs of what a range still means (DF144)
-//    40995    Version history/restore, history pruning, ListObjectsV2
-//    41825    SigV4 authentication (header and presigned-URL)
-//    43100    Request payload checksums and S3-shaped XML error/response types
-//    43825    HTTP routing and S3 operation handlers
-//    44951    Conditional operations (PUT/GET/HEAD preconditions)
-//    45172    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    46346    Durable operation receipts (DF146)
-//    48570    CopyObject
-//    48883    Multipart upload
-//    51013    Stats and reachability scanning
-//    57105    Verify
-//    57989    Store locking and safe offline GC
-//    58339    Offline compaction (`zeros3 compact`)
-//    60130    Pack reclamation and repacking (`zeros3 repack`)
-//    62927    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    63387    Online maintenance: epochs, pins, live GC and repack (B4)
-//    69306    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
-//    70254    Physical tiers: status and pack movement (`zeros3 tier`)
-//    71206    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    72473    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
-//    78737    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    82434    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    83724    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
-//    84371    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    85384    Delta sync client, credentials, and parallel transfer
-//    90290    Bulk logical-chunk transport (v2)
-//    91240    Recursive directory sync
-//    92205    Remote replication (`zeros3 replicate`)
-//    93587    Peer-assisted corruption repair (`zeros3 repair`)
-//    94573    Namespace (prefix/bucket) replication
-//    97505    Copy-on-write namespace fork (`zeros3 fork`)
-//    97713    Snapshots and restore
-//   100540    Structural diff and inspect (introspection)
-//   101108    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//   101868    Bundles read in place, tar streams, online export (DF151)
-//   103378    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//   106755    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
-//   109768    Portable snapshot bundles (`zeros3 bundle`)
-//   111786    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   112671    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   132916    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
-//   133790    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   148679    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   157584    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   158792    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   159907    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   161130    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   162701    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   163938    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   165393    Verified decoded-window cache (B9)
-//   168166    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   169511    Windowed and estimated similarity deltas (extracted dcore)
-//   172200    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   180391    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   186663    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   189279    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   191309    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   192435    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   197343    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   199864    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   201287    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   206319    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   208119    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   210976    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   212646    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   213659    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   215684    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   218705    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   221010    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   223038    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   225325    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   227652    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   229540    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   230717    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   233091    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   234376    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   235616    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   237023    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   237848    CLI dispatch, HTTP server/startup, and main
-//   258574    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//    23670    Small-object segments (inline manifests, store level 11)
+//    25398    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    26228    Manifests (immutable, JSON)
+//    27190    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    28763    Visibility journal (append-only, checksummed)
+//    31360    Store: format, namespace, and object CRUD
+//    32320    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    35247    Sealed journal history: compressed segments behind the durable log (DF40)
+//    36787    Folded journal history: runs of what a range still means (DF144)
+//    41000    Version history/restore, history pruning, ListObjectsV2
+//    41830    SigV4 authentication (header and presigned-URL)
+//    43105    Request payload checksums and S3-shaped XML error/response types
+//    43830    HTTP routing and S3 operation handlers
+//    44956    Conditional operations (PUT/GET/HEAD preconditions)
+//    45177    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    46351    Durable operation receipts (DF146)
+//    48575    CopyObject
+//    48888    Multipart upload
+//    51018    Stats and reachability scanning
+//    57110    Verify
+//    57994    Store locking and safe offline GC
+//    58344    Offline compaction (`zeros3 compact`)
+//    60135    Pack reclamation and repacking (`zeros3 repack`)
+//    62932    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    63392    Online maintenance: epochs, pins, live GC and repack (B4)
+//    69311    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
+//    70259    Physical tiers: status and pack movement (`zeros3 tier`)
+//    71211    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    72478    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+//    78742    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    82439    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    83729    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
+//    84376    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    85389    Delta sync client, credentials, and parallel transfer
+//    90295    Bulk logical-chunk transport (v2)
+//    91245    Recursive directory sync
+//    92210    Remote replication (`zeros3 replicate`)
+//    93592    Peer-assisted corruption repair (`zeros3 repair`)
+//    94578    Namespace (prefix/bucket) replication
+//    97510    Copy-on-write namespace fork (`zeros3 fork`)
+//    97718    Snapshots and restore
+//   100545    Structural diff and inspect (introspection)
+//   101113    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//   101873    Bundles read in place, tar streams, online export (DF151)
+//   103383    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//   106760    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
+//   109773    Portable snapshot bundles (`zeros3 bundle`)
+//   111791    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   112676    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   132921    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
+//   133795    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   148684    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   157589    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   158797    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   159912    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   161135    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   162706    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   163943    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   165398    Verified decoded-window cache (B9)
+//   168171    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   169516    Windowed and estimated similarity deltas (extracted dcore)
+//   172205    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   180396    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   186668    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   189284    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   191314    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   192440    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   197348    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   199869    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   201292    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   206324    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   208124    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   210981    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   212651    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   213664    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   215689    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   218710    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   221015    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   223043    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   225330    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   227657    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   229545    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   230722    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   233096    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   234381    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   235621    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   237028    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   237853    CLI dispatch, HTTP server/startup, and main
+//   258579    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -21219,6 +21219,11 @@ func (e *mcEncoder) encode(dst, p []byte, form byte) []byte {
 		dst = binary.AppendUvarint(dst, uint64(x-from))
 		from = x
 	}
+	return e.fields(dst)
+}
+
+// fields appends the lengths and the columns of e.s.
+func (e *mcEncoder) fields(dst []byte) []byte {
 	for _, a := range e.s.col {
 		dst = binary.AppendUvarint(dst, uint64(len(a)))
 	}
@@ -155711,7 +155716,7 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "f50e6b18022d6d19681042e04a7c6e82928ad6faf073fb437b02642a7ecdfc84",
+	'C': "4f0432a6567c0ea19dff8ed4b5790e53752a61580eba18485d6a4a2554e6e79d",
 	'D': "c3e57dd27be008b2754d46c50a00166790e9346d371d490fc4ccb1f9e0efd06b",
 	'E': "c3e57dd27be008b2754d46c50a00166790e9346d371d490fc4ccb1f9e0efd06b",
 	'F': "",
@@ -155721,8 +155726,8 @@ var rgProducerSums = map[byte]string{
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "529acc26743b8166fe67e6be6ddf786e30604c001abb8f345e4647589f44b146",
-	'P': "529acc26743b8166fe67e6be6ddf786e30604c001abb8f345e4647589f44b146",
+	'O': "253eb879f480c60234246e3ce6bd27cbc7793ef911267d35c88e113bd572d663",
+	'P': "253eb879f480c60234246e3ce6bd27cbc7793ef911267d35c88e113bd572d663",
 	'R': "2ec2207d2aae76e0c455e8835f15b60a6c242363d86df0041d8231a6e26d2e5e",
 	'S': "a11a4c87412eb17cced0bbbbcea508034f75d9ebd1c5f16db5b1988846e8546f",
 	'Z': "",
@@ -155734,7 +155739,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "7d73a9350f1be7ed08b6863732fed89b00649747e0a6b43938adea18dcb36f99"
+const rgProducerSource = "d7b5743bfad769e7d50891d17423eb4a5c6a3bbb333f96caa1b73537de40049d"
 
 // END rgProducerSource
 
