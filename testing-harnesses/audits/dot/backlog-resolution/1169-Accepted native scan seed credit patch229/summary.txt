@@ -1,0 +1,16 @@
+('elf-holdout', 4194304, 0) valid True traffic 34000040 31526056 get 277 242 traffic/get ratio 0.927 0.874 post+follow 1310720 1310720 writes 806 365 warm 21 21
+('elf-holdout', 4194304, 1) valid True traffic 33901736 31411368 get 275 237 traffic/get ratio 0.927 0.862 post+follow 1310720 1261568 writes 759 396 warm 21 21
+('elf-holdout', 12582912, 0) valid True traffic 25119912 22236328 get 150 96 traffic/get ratio 0.885 0.64 post+follow 573440 425984 writes 1156 829 warm 21 21
+('elf-holdout', 12582912, 1) valid True traffic 23497896 22498472 get 105 99 traffic/get ratio 0.957 0.943 post+follow 409600 425984 writes 1048 831 warm 21 21
+('elf-holdout', 20971520, 0) valid True traffic 16927912 16927912 get 24 24 traffic/get ratio 1.0 1.0 post+follow 0 0 writes 1011 1011 warm 21 21
+('elf-holdout', 20971520, 1) valid True traffic 16927912 16927912 get 24 24 traffic/get ratio 1.0 1.0 post+follow 0 0 writes 1011 1011 warm 21 21
+('mixed-holdout', 4194304, 0) valid True traffic 34785464 33179832 get 272 261 traffic/get ratio 0.954 0.96 post+follow 1540096 1589248 writes 670 467 warm 23 23
+('mixed-holdout', 4194304, 1) valid True traffic 32983224 32508088 get 256 248 traffic/get ratio 0.986 0.969 post+follow 1507328 1540096 writes 554 385 warm 23 23
+('mixed-holdout', 12582912, 0) valid True traffic 24447160 22022328 get 125 101 traffic/get ratio 0.901 0.808 post+follow 229376 458752 writes 1119 799 warm 23 23
+('mixed-holdout', 12582912, 1) valid True traffic 28231864 22251704 get 175 105 traffic/get ratio 0.788 0.6 post+follow 114688 491520 writes 1405 812 warm 23 23
+('mixed-holdout', 20971520, 0) valid True traffic 16910520 16910520 get 23 23 traffic/get ratio 1.0 1.0 post+follow 0 0 writes 1009 1009 warm 23 23
+('mixed-holdout', 20971520, 1) valid True traffic 16910520 16910520 get 23 23 traffic/get ratio 1.0 1.0 post+follow 0 0 writes 1009 1009 warm 23 23
+budget 4194304 valid 4 traffic med/min/max 0.941 0.927 0.986 GET median 0.917
+budget 12582912 valid 4 traffic med/min/max 0.893 0.788 0.957 GET median 0.724
+budget 20971520 valid 4 traffic med/min/max 1.0 1.0 1.0 GET median 1.0
+phase minima 150187542 fs totals [5225701376]

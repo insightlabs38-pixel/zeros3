@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -31751,6 +31751,9 @@
+ 	}
+ }
+ 
++var groupSeek1174 bool
++var groupSeek1174Stats [5]atomic.Int64
++
+ // seek repositions the view at the first live row >= k (k beyond the current row).
+ func (v *nsView[V]) seek(k string) {
+ 	// next can return its current row after the table's one-row advance
+@@ -31759,9 +31762,28 @@
+ 		v.err = v.base.err
+ 		return
+ 	}
+-	v.base.t.resetIter(v.base, k)
++	groupSeek1174Stats[0].Add(1)
++	// Test-only reference: an already validated active source at or beyond
++	// the same forward target does not need to be repositioned.
++	if v.base.ok && nsCmpBS(v.base.key, k) >= 0 {
++		groupSeek1174Stats[1].Add(1)
++		if !groupSeek1174 {
++			v.base.t.resetIter(v.base, k)
++			groupSeek1174Stats[2].Add(1)
++		}
++	} else {
++		v.base.t.resetIter(v.base, k)
++		groupSeek1174Stats[2].Add(1)
++	}
+ 	for _, l := range v.layers {
++		if l.valid() && l.cur().k >= k {
++			groupSeek1174Stats[3].Add(1)
++			if groupSeek1174 {
++				continue
++			}
++		}
+ 		l.seek(k)
++		groupSeek1174Stats[4].Add(1)
+ 	}
+ }
+ 

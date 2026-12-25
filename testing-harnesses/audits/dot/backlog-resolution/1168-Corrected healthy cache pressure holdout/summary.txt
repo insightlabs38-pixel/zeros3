@@ -1,0 +1,16 @@
+apk-holdout 4194304 0 True bytes 33278304 31836512 ratio 0.957 warm [16, 16] post [5, 4] writes [864, 505]
+apk-holdout 4194304 1 True bytes 33327456 31197536 ratio 0.936 warm [16, 16] post [4, 4] writes [827, 517]
+apk-holdout 12582912 0 True bytes 26249568 22628704 ratio 0.862 warm [16, 16] post [0, 0] writes [1233, 1027]
+apk-holdout 12582912 1 True bytes 24316256 23480672 ratio 0.966 warm [16, 16] post [0, 3] writes [1193, 989]
+apk-holdout 20971520 0 True bytes 16927072 16927072 ratio 1.0 warm [16, 16] post [0, 0] writes [1016, 1016]
+apk-holdout 20971520 1 True bytes 16927072 16927072 ratio 1.0 warm [16, 16] post [0, 0] writes [1016, 1016]
+elf-holdout 4194304 0 True bytes 31542440 30067880 ratio 0.953 warm [21, 21] post [1, 1] writes [690, 354]
+elf-holdout 4194304 1 True bytes 33049768 30166184 ratio 0.913 warm [21, 21] post [6, 5] writes [814, 369]
+elf-holdout 12582912 0 True bytes 26873000 21466280 ratio 0.799 warm [21, 21] post [0, 1] writes [1355, 789]
+elf-holdout 12582912 1 True bytes 27053224 21531816 ratio 0.796 warm [21, 21] post [0, 4] writes [1289, 821]
+elf-holdout 20971520 0 True bytes 16927912 16927912 ratio 1.0 warm [21, 21] post [0, 0] writes [1011, 1011]
+elf-holdout 20971520 1 True bytes 16927912 16927912 ratio 1.0 warm [21, 21] post [0, 0] writes [1011, 1011]
+budget 4194304 valid 4 median/min/max 0.945 0.913 0.957
+budget 12582912 valid 4 median/min/max 0.83 0.796 0.966
+budget 20971520 valid 4 median/min/max 1.0 1.0 1.0
+min actual room above twice floor 161791510 actual fs totals [5225701376]

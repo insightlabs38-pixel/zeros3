@@ -1,0 +1,59 @@
+exhaustive 2 0 {'schedules': 1, 'naive_inconsistent': 0, 'accepted': 1, 'false_accept': 0, 'conservative_reject': 0}
+exhaustive 2 1 {'schedules': 10, 'naive_inconsistent': 0, 'accepted': 6, 'false_accept': 0, 'conservative_reject': 4}
+exhaustive 2 2 {'schedules': 60, 'naive_inconsistent': 1, 'accepted': 23, 'false_accept': 0, 'conservative_reject': 36}
+exhaustive 2 3 {'schedules': 280, 'naive_inconsistent': 12, 'accepted': 72, 'false_accept': 0, 'conservative_reject': 196}
+exhaustive 2 4 {'schedules': 1120, 'naive_inconsistent': 83, 'accepted': 201, 'false_accept': 0, 'conservative_reject': 836}
+exhaustive 2 5 {'schedules': 4032, 'naive_inconsistent': 434, 'accepted': 522, 'false_accept': 0, 'conservative_reject': 3076}
+exhaustive 3 0 {'schedules': 1, 'naive_inconsistent': 0, 'accepted': 1, 'false_accept': 0, 'conservative_reject': 0}
+exhaustive 3 1 {'schedules': 21, 'naive_inconsistent': 0, 'accepted': 12, 'false_accept': 0, 'conservative_reject': 9}
+exhaustive 3 2 {'schedules': 252, 'naive_inconsistent': 5, 'accepted': 86, 'false_accept': 0, 'conservative_reject': 161}
+exhaustive 3 3 {'schedules': 2268, 'naive_inconsistent': 117, 'accepted': 480, 'false_accept': 0, 'conservative_reject': 1671}
+exhaustive 3 4 {'schedules': 17010, 'naive_inconsistent': 1532, 'accepted': 2307, 'false_accept': 0, 'conservative_reject': 13171}
+model n=2 cap_ms=5 check_ms=1 rate=0.1 one=0.999200 success4=1.000000 expected4=1.000000 attempts=1.000 max_window_ms=6
+model n=2 cap_ms=5 check_ms=1 rate=1 one=0.992032 success4=1.000000 expected4=1.000000 attempts=1.009 max_window_ms=6
+model n=2 cap_ms=5 check_ms=1 rate=10 one=0.923116 success4=1.000000 expected4=0.999965 attempts=1.080 max_window_ms=6
+model n=2 cap_ms=5 check_ms=1 rate=100 one=0.449329 success4=0.907850 expected4=0.908046 attempts=2.018 max_window_ms=6
+model n=2 cap_ms=25 check_ms=5 rate=0.1 one=0.996008 success4=1.000000 expected4=1.000000 attempts=1.004 max_window_ms=30
+model n=2 cap_ms=25 check_ms=5 rate=1 one=0.960789 success4=1.000000 expected4=0.999998 attempts=1.041 max_window_ms=30
+model n=2 cap_ms=25 check_ms=5 rate=10 one=0.670320 success4=0.988100 expected4=0.988187 attempts=1.475 max_window_ms=30
+model n=2 cap_ms=25 check_ms=5 rate=100 one=0.018316 success4=0.069750 expected4=0.071274 attempts=3.890 max_window_ms=30
+model n=2 cap_ms=100 check_ms=10 rate=0.1 one=0.987084 success4=1.000000 expected4=1.000000 attempts=1.013 max_window_ms=110
+model n=2 cap_ms=100 check_ms=10 rate=1 one=0.878095 success4=0.999750 expected4=0.999779 attempts=1.139 max_window_ms=110
+model n=2 cap_ms=100 check_ms=10 rate=10 one=0.272532 success4=0.718150 expected4=0.719937 attempts=2.642 max_window_ms=110
+model n=2 cap_ms=100 check_ms=10 rate=100 one=0.000002 success4=0.000000 expected4=0.000009 attempts=4.000 max_window_ms=110
+model n=4 cap_ms=5 check_ms=1 rate=0.1 one=0.996008 success4=1.000000 expected4=1.000000 attempts=1.004 max_window_ms=16
+model n=4 cap_ms=5 check_ms=1 rate=1 one=0.960789 success4=1.000000 expected4=0.999998 attempts=1.040 max_window_ms=16
+model n=4 cap_ms=5 check_ms=1 rate=10 one=0.670320 success4=0.988850 expected4=0.988187 attempts=1.471 max_window_ms=16
+model n=4 cap_ms=5 check_ms=1 rate=100 one=0.018316 success4=0.071100 expected4=0.071274 attempts=3.894 max_window_ms=16
+model n=4 cap_ms=25 check_ms=5 rate=0.1 one=0.980199 success4=1.000000 expected4=1.000000 attempts=1.022 max_window_ms=80
+model n=4 cap_ms=25 check_ms=5 rate=1 one=0.818731 success4=0.998800 expected4=0.998920 attempts=1.220 max_window_ms=80
+model n=4 cap_ms=25 check_ms=5 rate=10 one=0.135335 success4=0.442450 expected4=0.441027 attempts=3.259 max_window_ms=80
+model n=4 cap_ms=25 check_ms=5 rate=100 one=0.000000 success4=0.000000 expected4=0.000000 attempts=4.000 max_window_ms=80
+model n=4 cap_ms=100 check_ms=10 rate=0.1 one=0.932394 success4=0.999850 expected4=0.999979 attempts=1.071 max_window_ms=310
+model n=4 cap_ms=100 check_ms=10 rate=1 one=0.496585 success4=0.937450 expected4=0.935775 attempts=1.881 max_window_ms=310
+model n=4 cap_ms=100 check_ms=10 rate=10 one=0.000912 success4=0.004000 expected4=0.003643 attempts=3.995 max_window_ms=310
+model n=4 cap_ms=100 check_ms=10 rate=100 one=0.000000 success4=0.000000 expected4=0.000000 attempts=4.000 max_window_ms=310
+model n=8 cap_ms=5 check_ms=1 rate=0.1 one=0.982554 success4=1.000000 expected4=1.000000 attempts=1.017 max_window_ms=36
+model n=8 cap_ms=5 check_ms=1 rate=1 one=0.838618 success4=0.999250 expected4=0.999322 attempts=1.190 max_window_ms=36
+model n=8 cap_ms=5 check_ms=1 rate=10 one=0.172045 success4=0.523700 expected4=0.530076 attempts=3.077 max_window_ms=36
+model n=8 cap_ms=5 check_ms=1 rate=100 one=0.000000 success4=0.000000 expected4=0.000000 attempts=4.000 max_window_ms=36
+model n=8 cap_ms=25 check_ms=5 rate=0.1 one=0.915761 success4=1.000000 expected4=0.999950 attempts=1.091 max_window_ms=180
+model n=8 cap_ms=25 check_ms=5 rate=1 one=0.414783 success4=0.885150 expected4=0.882708 attempts=2.108 max_window_ms=180
+model n=8 cap_ms=25 check_ms=5 rate=10 one=0.000151 success4=0.000600 expected4=0.000603 attempts=3.999 max_window_ms=180
+model n=8 cap_ms=25 check_ms=5 rate=100 one=0.000000 success4=0.000000 expected4=0.000000 attempts=4.000 max_window_ms=180
+model n=8 cap_ms=100 check_ms=10 rate=0.1 one=0.729059 success4=0.994900 expected4=0.994611 attempts=1.367 max_window_ms=710
+model n=8 cap_ms=100 check_ms=10 rate=1 one=0.042426 success4=0.162400 expected4=0.159206 attempts=3.755 max_window_ms=710
+model n=8 cap_ms=100 check_ms=10 rate=10 one=0.000000 success4=0.000000 expected4=0.000000 attempts=4.000 max_window_ms=710
+model n=8 cap_ms=100 check_ms=10 rate=100 one=0.000000 success4=0.000000 expected4=0.000000 attempts=4.000 max_window_ms=710
+model n=16 cap_ms=5 check_ms=1 rate=0.1 one=0.929043 success4=1.000000 expected4=0.999975 attempts=1.073 max_window_ms=76
+model n=16 cap_ms=5 check_ms=1 rate=1 one=0.479026 success4=0.926100 expected4=0.926335 attempts=1.939 max_window_ms=76
+model n=16 cap_ms=5 check_ms=1 rate=10 one=0.000636 success4=0.002350 expected4=0.002542 attempts=3.996 max_window_ms=76
+model n=16 cap_ms=5 check_ms=1 rate=100 one=0.000000 success4=0.000000 expected4=0.000000 attempts=4.000 max_window_ms=76
+model n=16 cap_ms=25 check_ms=5 rate=0.1 one=0.692117 success4=0.991600 expected4=0.991015 attempts=1.426 max_window_ms=380
+model n=16 cap_ms=25 check_ms=5 rate=1 one=0.025223 success4=0.096250 expected4=0.097138 attempts=3.851 max_window_ms=380
+model n=16 cap_ms=25 check_ms=5 rate=10 one=0.000000 success4=0.000000 expected4=0.000000 attempts=4.000 max_window_ms=380
+model n=16 cap_ms=25 check_ms=5 rate=100 one=0.000000 success4=0.000000 expected4=0.000000 attempts=4.000 max_window_ms=380
+model n=16 cap_ms=100 check_ms=10 rate=0.1 one=0.262895 success4=0.708450 expected4=0.704800 attempts=2.683 max_window_ms=1510
+model n=16 cap_ms=100 check_ms=10 rate=1 one=0.000002 success4=0.000000 expected4=0.000006 attempts=4.000 max_window_ms=1510
+model n=16 cap_ms=100 check_ms=10 rate=10 one=0.000000 success4=0.000000 expected4=0.000000 attempts=4.000 max_window_ms=1510
+model n=16 cap_ms=100 check_ms=10 rate=100 one=0.000000 success4=0.000000 expected4=0.000000 attempts=4.000 max_window_ms=1510

@@ -1,0 +1,147 @@
+=== RUN   TestBacklogRemoteSeed1168
+=== RUN   TestBacklogRemoteSeed1168/elf-holdout/limit=4194304/rot=0/mode=0
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=4194304 rot=0 mode=0 phase=pre-warm avail=283123712 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=4194304 rot=0 mode=0 phase=before-verify avail=282779648 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=4194304 rot=0 mode=0 phase=after-verify avail=279023616 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=elf-holdout limit=4194304 rot=0 mode=0 physical=16793224 hot_warm_gets=0 hot_warm_diskhits=21 verify_gets=213 verify_bytes=31526056 verify_diskwrites=690 verify_evictions=62 verify_ns=2364013793 hot_post_gets=1 hot_post_bytes=16384 hot_post_diskhits=20 verify_skips=0 warm_skips=0 post_skips=0
+=== RUN   TestBacklogRemoteSeed1168/elf-holdout/limit=4194304/rot=0/mode=1
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=4194304 rot=0 mode=1 phase=pre-warm avail=283123712 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=4194304 rot=0 mode=1 phase=before-verify avail=282779648 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=4194304 rot=0 mode=1 phase=after-verify avail=278982656 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=elf-holdout limit=4194304 rot=0 mode=1 physical=16793224 hot_warm_gets=0 hot_warm_diskhits=21 verify_gets=187 verify_bytes=30051496 verify_diskwrites=354 verify_evictions=17 verify_ns=2048810549 hot_post_gets=1 hot_post_bytes=16384 hot_post_diskhits=20 verify_skips=0 warm_skips=0 post_skips=0
+=== RUN   TestBacklogRemoteSeed1168/elf-holdout/limit=4194304/rot=1/mode=1
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=4194304 rot=1 mode=1 phase=pre-warm avail=283123712 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=4194304 rot=1 mode=1 phase=before-verify avail=282779648 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=4194304 rot=1 mode=1 phase=after-verify avail=279080960 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=elf-holdout limit=4194304 rot=1 mode=1 physical=16793224 hot_warm_gets=0 hot_warm_diskhits=21 verify_gets=188 verify_bytes=30002344 verify_diskwrites=369 verify_evictions=18 verify_ns=2050837863 hot_post_gets=5 hot_post_bytes=163840 hot_post_diskhits=11 verify_skips=0 warm_skips=0 post_skips=0
+=== RUN   TestBacklogRemoteSeed1168/elf-holdout/limit=4194304/rot=1/mode=0
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=4194304 rot=1 mode=0 phase=pre-warm avail=283123712 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=4194304 rot=1 mode=0 phase=before-verify avail=282779648 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=4194304 rot=1 mode=0 phase=after-verify avail=279015424 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=elf-holdout limit=4194304 rot=1 mode=0 physical=16793224 hot_warm_gets=0 hot_warm_diskhits=21 verify_gets=225 verify_bytes=32820392 verify_diskwrites=814 verify_evictions=79 verify_ns=2873510164 hot_post_gets=6 hot_post_bytes=229376 hot_post_diskhits=7 verify_skips=0 warm_skips=0 post_skips=0
+=== RUN   TestBacklogRemoteSeed1168/elf-holdout/limit=12582912/rot=0/mode=0
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=12582912 rot=0 mode=0 phase=pre-warm avail=283123712 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=12582912 rot=0 mode=0 phase=before-verify avail=282779648 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=12582912 rot=0 mode=0 phase=after-verify avail=270655488 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=elf-holdout limit=12582912 rot=0 mode=0 physical=16793224 hot_warm_gets=0 hot_warm_diskhits=21 verify_gets=146 verify_bytes=26873000 verify_diskwrites=1355 verify_evictions=81 verify_ns=1252444889 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=21 verify_skips=0 warm_skips=0 post_skips=0
+=== RUN   TestBacklogRemoteSeed1168/elf-holdout/limit=12582912/rot=0/mode=1
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=12582912 rot=0 mode=1 phase=pre-warm avail=283123712 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=12582912 rot=0 mode=1 phase=before-verify avail=282779648 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=12582912 rot=0 mode=1 phase=after-verify avail=270708736 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=elf-holdout limit=12582912 rot=0 mode=1 physical=16793224 hot_warm_gets=0 hot_warm_diskhits=21 verify_gets=74 verify_bytes=21449896 verify_diskwrites=789 verify_evictions=6 verify_ns=686513310 hot_post_gets=1 hot_post_bytes=16384 hot_post_diskhits=20 verify_skips=0 warm_skips=0 post_skips=0
+=== RUN   TestBacklogRemoteSeed1168/elf-holdout/limit=12582912/rot=1/mode=1
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=12582912 rot=1 mode=1 phase=pre-warm avail=283123712 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=12582912 rot=1 mode=1 phase=before-verify avail=282779648 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=12582912 rot=1 mode=1 phase=after-verify avail=270708736 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=elf-holdout limit=12582912 rot=1 mode=1 physical=16793224 hot_warm_gets=0 hot_warm_diskhits=21 verify_gets=75 verify_bytes=21384360 verify_diskwrites=821 verify_evictions=10 verify_ns=1476508797 hot_post_gets=4 hot_post_bytes=147456 hot_post_diskhits=12 verify_skips=0 warm_skips=0 post_skips=0
+=== RUN   TestBacklogRemoteSeed1168/elf-holdout/limit=12582912/rot=1/mode=0
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=12582912 rot=1 mode=0 phase=pre-warm avail=283123712 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=12582912 rot=1 mode=0 phase=before-verify avail=282779648 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=12582912 rot=1 mode=0 phase=after-verify avail=270655488 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=elf-holdout limit=12582912 rot=1 mode=0 physical=16793224 hot_warm_gets=0 hot_warm_diskhits=21 verify_gets=166 verify_bytes=27053224 verify_diskwrites=1289 verify_evictions=70 verify_ns=1940707620 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=21 verify_skips=0 warm_skips=0 post_skips=0
+=== RUN   TestBacklogRemoteSeed1168/elf-holdout/limit=20971520/rot=0/mode=0
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=20971520 rot=0 mode=0 phase=pre-warm avail=283123712 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=20971520 rot=0 mode=0 phase=before-verify avail=282779648 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=20971520 rot=0 mode=0 phase=after-verify avail=266305536 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=elf-holdout limit=20971520 rot=0 mode=0 physical=16793224 hot_warm_gets=0 hot_warm_diskhits=21 verify_gets=24 verify_bytes=16927912 verify_diskwrites=1011 verify_evictions=0 verify_ns=295210632 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=21 verify_skips=0 warm_skips=0 post_skips=0
+=== RUN   TestBacklogRemoteSeed1168/elf-holdout/limit=20971520/rot=0/mode=1
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=20971520 rot=0 mode=1 phase=pre-warm avail=283123712 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=20971520 rot=0 mode=1 phase=before-verify avail=282779648 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=20971520 rot=0 mode=1 phase=after-verify avail=266305536 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=elf-holdout limit=20971520 rot=0 mode=1 physical=16793224 hot_warm_gets=0 hot_warm_diskhits=21 verify_gets=24 verify_bytes=16927912 verify_diskwrites=1011 verify_evictions=0 verify_ns=1023263989 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=21 verify_skips=0 warm_skips=0 post_skips=0
+=== RUN   TestBacklogRemoteSeed1168/elf-holdout/limit=20971520/rot=1/mode=1
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=20971520 rot=1 mode=1 phase=pre-warm avail=283123712 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=20971520 rot=1 mode=1 phase=before-verify avail=282779648 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=20971520 rot=1 mode=1 phase=after-verify avail=266305536 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=elf-holdout limit=20971520 rot=1 mode=1 physical=16793224 hot_warm_gets=0 hot_warm_diskhits=21 verify_gets=24 verify_bytes=16927912 verify_diskwrites=1011 verify_evictions=0 verify_ns=266438733 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=21 verify_skips=0 warm_skips=0 post_skips=0
+=== RUN   TestBacklogRemoteSeed1168/elf-holdout/limit=20971520/rot=1/mode=0
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=20971520 rot=1 mode=0 phase=pre-warm avail=283123712 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=20971520 rot=1 mode=0 phase=before-verify avail=282779648 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=elf-holdout limit=20971520 rot=1 mode=0 phase=after-verify avail=266305536 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=elf-holdout limit=20971520 rot=1 mode=0 physical=16793224 hot_warm_gets=0 hot_warm_diskhits=21 verify_gets=24 verify_bytes=16927912 verify_diskwrites=1011 verify_evictions=0 verify_ns=261892281 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=21 verify_skips=0 warm_skips=0 post_skips=0
+=== RUN   TestBacklogRemoteSeed1168/apk-holdout/limit=4194304/rot=0/mode=0
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=4194304 rot=0 mode=0 phase=pre-warm avail=283127808 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=4194304 rot=0 mode=0 phase=before-verify avail=282865664 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=4194304 rot=0 mode=0 phase=after-verify avail=278990848 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=apk-holdout limit=4194304 rot=0 mode=0 physical=16792544 hot_warm_gets=0 hot_warm_diskhits=16 verify_gets=220 verify_bytes=33196384 verify_diskwrites=864 verify_evictions=83 verify_ns=1998214626 hot_post_gets=5 hot_post_bytes=81920 hot_post_diskhits=12 verify_skips=0 warm_skips=0 post_skips=0
+=== RUN   TestBacklogRemoteSeed1168/apk-holdout/limit=4194304/rot=0/mode=1
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=4194304 rot=0 mode=1 phase=pre-warm avail=283127808 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=4194304 rot=0 mode=1 phase=before-verify avail=282865664 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=4194304 rot=0 mode=1 phase=after-verify avail=278986752 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=apk-holdout limit=4194304 rot=0 mode=1 physical=16792544 hot_warm_gets=0 hot_warm_diskhits=16 verify_gets=204 verify_bytes=31770976 verify_diskwrites=505 verify_evictions=35 verify_ns=2212330840 hot_post_gets=4 hot_post_bytes=65536 hot_post_diskhits=12 verify_skips=0 warm_skips=0 post_skips=0
+=== RUN   TestBacklogRemoteSeed1168/apk-holdout/limit=4194304/rot=1/mode=1
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=4194304 rot=1 mode=1 phase=pre-warm avail=283127808 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=4194304 rot=1 mode=1 phase=before-verify avail=282865664 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=4194304 rot=1 mode=1 phase=after-verify avail=278986752 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=apk-holdout limit=4194304 rot=1 mode=1 physical=16792544 hot_warm_gets=0 hot_warm_diskhits=16 verify_gets=202 verify_bytes=31132000 verify_diskwrites=517 verify_evictions=38 verify_ns=2088729346 hot_post_gets=4 hot_post_bytes=65536 hot_post_diskhits=12 verify_skips=0 warm_skips=0 post_skips=0
+=== RUN   TestBacklogRemoteSeed1168/apk-holdout/limit=4194304/rot=1/mode=0
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=4194304 rot=1 mode=0 phase=pre-warm avail=283127808 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=4194304 rot=1 mode=0 phase=before-verify avail=282865664 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=4194304 rot=1 mode=0 phase=after-verify avail=278990848 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=apk-holdout limit=4194304 rot=1 mode=0 physical=16792544 hot_warm_gets=0 hot_warm_diskhits=16 verify_gets=220 verify_bytes=33261920 verify_diskwrites=827 verify_evictions=80 verify_ns=2068736341 hot_post_gets=4 hot_post_bytes=65536 hot_post_diskhits=12 verify_skips=0 warm_skips=0 post_skips=0
+=== RUN   TestBacklogRemoteSeed1168/apk-holdout/limit=12582912/rot=0/mode=0
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=12582912 rot=0 mode=0 phase=pre-warm avail=283127808 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=12582912 rot=0 mode=0 phase=before-verify avail=282865664 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=12582912 rot=0 mode=0 phase=after-verify avail=270663680 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=apk-holdout limit=12582912 rot=0 mode=0 physical=16792544 hot_warm_gets=0 hot_warm_diskhits=16 verify_gets=145 verify_bytes=26249568 verify_diskwrites=1233 verify_evictions=62 verify_ns=1275969255 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=16 verify_skips=0 warm_skips=0 post_skips=0
+=== RUN   TestBacklogRemoteSeed1168/apk-holdout/limit=12582912/rot=0/mode=1
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=12582912 rot=0 mode=1 phase=pre-warm avail=283127808 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=12582912 rot=0 mode=1 phase=before-verify avail=282865664 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=12582912 rot=0 mode=1 phase=after-verify avail=270680064 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=apk-holdout limit=12582912 rot=0 mode=1 physical=16792544 hot_warm_gets=0 hot_warm_diskhits=16 verify_gets=102 verify_bytes=22628704 verify_diskwrites=1027 verify_evictions=35 verify_ns=1004842252 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=16 verify_skips=0 warm_skips=0 post_skips=0
+=== RUN   TestBacklogRemoteSeed1168/apk-holdout/limit=12582912/rot=1/mode=1
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=12582912 rot=1 mode=1 phase=pre-warm avail=283127808 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=12582912 rot=1 mode=1 phase=before-verify avail=282865664 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=12582912 rot=1 mode=1 phase=after-verify avail=270630912 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=apk-holdout limit=12582912 rot=1 mode=1 physical=16792544 hot_warm_gets=0 hot_warm_diskhits=16 verify_gets=113 verify_bytes=23431520 verify_diskwrites=989 verify_evictions=30 verify_ns=1070454061 hot_post_gets=3 hot_post_bytes=49152 hot_post_diskhits=13 verify_skips=0 warm_skips=0 post_skips=0
+=== RUN   TestBacklogRemoteSeed1168/apk-holdout/limit=12582912/rot=1/mode=0
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=12582912 rot=1 mode=0 phase=pre-warm avail=283127808 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=12582912 rot=1 mode=0 phase=before-verify avail=282865664 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=12582912 rot=1 mode=0 phase=after-verify avail=270651392 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=apk-holdout limit=12582912 rot=1 mode=0 physical=16792544 hot_warm_gets=0 hot_warm_diskhits=16 verify_gets=116 verify_bytes=24316256 verify_diskwrites=1193 verify_evictions=56 verify_ns=1098006799 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=16 verify_skips=0 warm_skips=0 post_skips=0
+=== RUN   TestBacklogRemoteSeed1168/apk-holdout/limit=20971520/rot=0/mode=0
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=20971520 rot=0 mode=0 phase=pre-warm avail=283127808 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=20971520 rot=0 mode=0 phase=before-verify avail=282865664 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=20971520 rot=0 mode=0 phase=after-verify avail=266309632 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=apk-holdout limit=20971520 rot=0 mode=0 physical=16792544 hot_warm_gets=0 hot_warm_diskhits=16 verify_gets=24 verify_bytes=16927072 verify_diskwrites=1016 verify_evictions=0 verify_ns=274166487 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=16 verify_skips=0 warm_skips=0 post_skips=0
+=== RUN   TestBacklogRemoteSeed1168/apk-holdout/limit=20971520/rot=0/mode=1
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=20971520 rot=0 mode=1 phase=pre-warm avail=283127808 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=20971520 rot=0 mode=1 phase=before-verify avail=282865664 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=20971520 rot=0 mode=1 phase=after-verify avail=266309632 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=apk-holdout limit=20971520 rot=0 mode=1 physical=16792544 hot_warm_gets=0 hot_warm_diskhits=16 verify_gets=24 verify_bytes=16927072 verify_diskwrites=1016 verify_evictions=0 verify_ns=389518892 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=16 verify_skips=0 warm_skips=0 post_skips=0
+=== RUN   TestBacklogRemoteSeed1168/apk-holdout/limit=20971520/rot=1/mode=1
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=20971520 rot=1 mode=1 phase=pre-warm avail=283127808 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=20971520 rot=1 mode=1 phase=before-verify avail=282865664 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=20971520 rot=1 mode=1 phase=after-verify avail=266309632 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=apk-holdout limit=20971520 rot=1 mode=1 physical=16792544 hot_warm_gets=0 hot_warm_diskhits=16 verify_gets=24 verify_bytes=16927072 verify_diskwrites=1016 verify_evictions=0 verify_ns=268228043 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=16 verify_skips=0 warm_skips=0 post_skips=0
+=== RUN   TestBacklogRemoteSeed1168/apk-holdout/limit=20971520/rot=1/mode=0
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=20971520 rot=1 mode=0 phase=pre-warm avail=283127808 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=20971520 rot=1 mode=0 phase=before-verify avail=282865664 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:159: seedspace1168 kind=apk-holdout limit=20971520 rot=1 mode=0 phase=after-verify avail=266309632 total=5225701376 floor=104514026
+    zeros3_remoteseed1168_test.go:207: remoteseed1168 kind=apk-holdout limit=20971520 rot=1 mode=0 physical=16792544 hot_warm_gets=0 hot_warm_diskhits=16 verify_gets=24 verify_bytes=16927072 verify_diskwrites=1016 verify_evictions=0 verify_ns=260572491 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=16 verify_skips=0 warm_skips=0 post_skips=0
+--- PASS: TestBacklogRemoteSeed1168 (48.13s)
+    --- PASS: TestBacklogRemoteSeed1168/elf-holdout/limit=4194304/rot=0/mode=0 (2.98s)
+    --- PASS: TestBacklogRemoteSeed1168/elf-holdout/limit=4194304/rot=0/mode=1 (2.69s)
+    --- PASS: TestBacklogRemoteSeed1168/elf-holdout/limit=4194304/rot=1/mode=1 (2.74s)
+    --- PASS: TestBacklogRemoteSeed1168/elf-holdout/limit=4194304/rot=1/mode=0 (4.50s)
+    --- PASS: TestBacklogRemoteSeed1168/elf-holdout/limit=12582912/rot=0/mode=0 (2.71s)
+    --- PASS: TestBacklogRemoteSeed1168/elf-holdout/limit=12582912/rot=0/mode=1 (1.22s)
+    --- PASS: TestBacklogRemoteSeed1168/elf-holdout/limit=12582912/rot=1/mode=1 (2.12s)
+    --- PASS: TestBacklogRemoteSeed1168/elf-holdout/limit=12582912/rot=1/mode=0 (2.54s)
+    --- PASS: TestBacklogRemoteSeed1168/elf-holdout/limit=20971520/rot=0/mode=0 (0.83s)
+    --- PASS: TestBacklogRemoteSeed1168/elf-holdout/limit=20971520/rot=0/mode=1 (1.51s)
+    --- PASS: TestBacklogRemoteSeed1168/elf-holdout/limit=20971520/rot=1/mode=1 (0.71s)
+    --- PASS: TestBacklogRemoteSeed1168/elf-holdout/limit=20971520/rot=1/mode=0 (0.69s)
+    --- PASS: TestBacklogRemoteSeed1168/apk-holdout/limit=4194304/rot=0/mode=0 (3.61s)
+    --- PASS: TestBacklogRemoteSeed1168/apk-holdout/limit=4194304/rot=0/mode=1 (2.97s)
+    --- PASS: TestBacklogRemoteSeed1168/apk-holdout/limit=4194304/rot=1/mode=1 (2.76s)
+    --- PASS: TestBacklogRemoteSeed1168/apk-holdout/limit=4194304/rot=1/mode=0 (2.74s)
+    --- PASS: TestBacklogRemoteSeed1168/apk-holdout/limit=12582912/rot=0/mode=0 (2.31s)
+    --- PASS: TestBacklogRemoteSeed1168/apk-holdout/limit=12582912/rot=0/mode=1 (1.89s)
+    --- PASS: TestBacklogRemoteSeed1168/apk-holdout/limit=12582912/rot=1/mode=1 (1.68s)
+    --- PASS: TestBacklogRemoteSeed1168/apk-holdout/limit=12582912/rot=1/mode=0 (1.71s)
+    --- PASS: TestBacklogRemoteSeed1168/apk-holdout/limit=20971520/rot=0/mode=0 (0.80s)
+    --- PASS: TestBacklogRemoteSeed1168/apk-holdout/limit=20971520/rot=0/mode=1 (0.92s)
+    --- PASS: TestBacklogRemoteSeed1168/apk-holdout/limit=20971520/rot=1/mode=1 (0.76s)
+    --- PASS: TestBacklogRemoteSeed1168/apk-holdout/limit=20971520/rot=1/mode=0 (0.70s)
+PASS

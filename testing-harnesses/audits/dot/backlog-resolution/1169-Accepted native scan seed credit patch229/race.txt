@@ -1,0 +1,39 @@
+=== RUN   TestBacklogRemoteSeed1169
+=== RUN   TestBacklogRemoteSeed1169/elf-holdout/limit=4194304/rot=0
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=4194304 rot=0 variant=candidate phase=pre-warm avail=270831616 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=4194304 rot=0 variant=candidate phase=before-verify avail=270487552 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=4194304 rot=0 variant=candidate phase=after-verify avail=266756096 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:247: remoteseed1169 kind=elf-holdout limit=4194304 rot=0 variant=candidate physical=16793224 hot_warm_gets=0 hot_warm_diskhits=21 verify_gets=188 verify_bytes=29871272 verify_diskwrites=491 verify_evictions=38 verify_ns=2575720860 hot_post_gets=1 hot_post_bytes=16384 hot_post_diskhits=20 verify_skips=0 warm_skips=0 post_skips=0 follow_gets=54 follow_bytes=1294336 follow_diskhits=19 follow_skips=0
+=== RUN   TestBacklogRemoteSeed1169/elf-holdout/limit=12582912/rot=0
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=12582912 rot=0 variant=candidate phase=pre-warm avail=270831616 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=12582912 rot=0 variant=candidate phase=before-verify avail=270487552 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=12582912 rot=0 variant=candidate phase=after-verify avail=258347008 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:247: remoteseed1169 kind=elf-holdout limit=12582912 rot=0 variant=candidate physical=16793224 hot_warm_gets=0 hot_warm_diskhits=21 verify_gets=73 verify_bytes=21351592 verify_diskwrites=834 verify_evictions=11 verify_ns=1816717110 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=21 verify_skips=0 warm_skips=0 post_skips=0 follow_gets=6 follow_bytes=262144 follow_diskhits=82 follow_skips=0
+=== RUN   TestBacklogRemoteSeed1169/elf-holdout/limit=20971520/rot=0
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=20971520 rot=0 variant=candidate phase=pre-warm avail=270831616 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=20971520 rot=0 variant=candidate phase=before-verify avail=270487552 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=20971520 rot=0 variant=candidate phase=after-verify avail=254013440 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:247: remoteseed1169 kind=elf-holdout limit=20971520 rot=0 variant=candidate physical=16793224 hot_warm_gets=0 hot_warm_diskhits=21 verify_gets=24 verify_bytes=16927912 verify_diskwrites=1011 verify_evictions=0 verify_ns=1539112546 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=21 verify_skips=0 warm_skips=0 post_skips=0 follow_gets=0 follow_bytes=0 follow_diskhits=98 follow_skips=0
+=== RUN   TestBacklogRemoteSeed1169/mixed-holdout/limit=4194304/rot=0
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=4194304 rot=0 variant=candidate phase=pre-warm avail=270831616 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=4194304 rot=0 variant=candidate phase=before-verify avail=270454784 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=4194304 rot=0 variant=candidate phase=after-verify avail=266772480 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:247: remoteseed1169 kind=mixed-holdout limit=4194304 rot=0 variant=candidate physical=16792408 hot_warm_gets=0 hot_warm_diskhits=23 verify_gets=189 verify_bytes=30918840 verify_diskwrites=462 verify_evictions=34 verify_ns=2548014641 hot_post_gets=8 hot_post_bytes=327680 hot_post_diskhits=3 verify_skips=0 warm_skips=0 post_skips=0 follow_gets=49 follow_bytes=1196032 follow_diskhits=18 follow_skips=0
+=== RUN   TestBacklogRemoteSeed1169/mixed-holdout/limit=12582912/rot=0
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=12582912 rot=0 variant=candidate phase=pre-warm avail=270831616 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=12582912 rot=0 variant=candidate phase=before-verify avail=270454784 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=12582912 rot=0 variant=candidate phase=after-verify avail=258412544 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:247: remoteseed1169 kind=mixed-holdout limit=12582912 rot=0 variant=candidate physical=16792408 hot_warm_gets=0 hot_warm_diskhits=23 verify_gets=85 verify_bytes=21350584 verify_diskwrites=883 verify_evictions=18 verify_ns=1709336509 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=23 verify_skips=0 warm_skips=0 post_skips=0 follow_gets=14 follow_bytes=393216 follow_diskhits=67 follow_skips=0
+=== RUN   TestBacklogRemoteSeed1169/mixed-holdout/limit=20971520/rot=0
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=20971520 rot=0 variant=candidate phase=pre-warm avail=270831616 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=20971520 rot=0 variant=candidate phase=before-verify avail=270454784 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=20971520 rot=0 variant=candidate phase=after-verify avail=254013440 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:247: remoteseed1169 kind=mixed-holdout limit=20971520 rot=0 variant=candidate physical=16792408 hot_warm_gets=0 hot_warm_diskhits=23 verify_gets=23 verify_bytes=16910520 verify_diskwrites=1009 verify_evictions=0 verify_ns=620054613 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=23 verify_skips=0 warm_skips=0 post_skips=0 follow_gets=0 follow_bytes=0 follow_diskhits=91 follow_skips=0
+--- PASS: TestBacklogRemoteSeed1169 (37.12s)
+    --- PASS: TestBacklogRemoteSeed1169/elf-holdout/limit=4194304/rot=0 (8.97s)
+    --- PASS: TestBacklogRemoteSeed1169/elf-holdout/limit=12582912/rot=0 (5.44s)
+    --- PASS: TestBacklogRemoteSeed1169/elf-holdout/limit=20971520/rot=0 (4.54s)
+    --- PASS: TestBacklogRemoteSeed1169/mixed-holdout/limit=4194304/rot=0 (9.39s)
+    --- PASS: TestBacklogRemoteSeed1169/mixed-holdout/limit=12582912/rot=0 (5.53s)
+    --- PASS: TestBacklogRemoteSeed1169/mixed-holdout/limit=20971520/rot=0 (3.13s)
+PASS

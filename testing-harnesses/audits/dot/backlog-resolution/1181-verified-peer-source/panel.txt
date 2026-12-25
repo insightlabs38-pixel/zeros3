@@ -1,0 +1,79 @@
+=== RUN   TestBacklogPeerRestore1181
+=== RUN   TestBacklogPeerRestore1181/base
+=== RUN   TestBacklogPeerRestore1181/base/all/cache=0
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=all cap=0 host=0 origin=7641850 peer=0 ranges=0 fetched=7641850 peak=0 wall_ns=12179579
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=all cap=0 host=1 origin=7641850 peer=0 ranges=0 fetched=7641850 peak=0 wall_ns=13620130
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=all cap=0 host=2 origin=7641850 peer=0 ranges=0 fetched=7641850 peak=0 wall_ns=21553628
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=all cap=0 host=3 origin=7641850 peer=0 ranges=0 fetched=7641850 peak=0 wall_ns=13363783
+=== RUN   TestBacklogPeerRestore1181/base/all/cache=524288
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=all cap=524288 host=0 origin=7641850 peer=0 ranges=0 fetched=7641850 peak=522865 wall_ns=19418516
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=all cap=524288 host=1 origin=7141174 peer=500676 ranges=0 fetched=7641850 peak=522929 wall_ns=14568287
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=all cap=524288 host=2 origin=6750868 peer=890982 ranges=0 fetched=7641850 peak=522064 wall_ns=13026269
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=all cap=524288 host=3 origin=6344100 peer=1297750 ranges=0 fetched=7641850 peak=524268 wall_ns=20452465
+=== RUN   TestBacklogPeerRestore1181/base/all/cache=4194304
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=all cap=4194304 host=0 origin=7641850 peer=0 ranges=0 fetched=7641850 peak=4192072 wall_ns=18955348
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=all cap=4194304 host=1 origin=3450370 peer=4191480 ranges=0 fetched=7641850 peak=4192626 wall_ns=21023802
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=all cap=4194304 host=2 origin=0 peer=7641850 ranges=0 fetched=7641850 peak=4193560 wall_ns=23733342
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=all cap=4194304 host=3 origin=0 peer=7641850 ranges=0 fetched=7641850 peak=4193560 wall_ns=19245060
+=== RUN   TestBacklogPeerRestore1181/base/selected-first/cache=0
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=selected-first cap=0 host=0 origin=5575386 peer=0 ranges=516096 fetched=5575386 peak=0 wall_ns=11143343
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=selected-first cap=0 host=1 origin=5575392 peer=0 ranges=516096 fetched=5575392 peak=0 wall_ns=11600438
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=selected-first cap=0 host=2 origin=7641850 peer=0 ranges=0 fetched=7641850 peak=0 wall_ns=13099323
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=selected-first cap=0 host=3 origin=7641850 peer=0 ranges=0 fetched=7641850 peak=0 wall_ns=13817869
+=== RUN   TestBacklogPeerRestore1181/base/selected-first/cache=524288
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=selected-first cap=524288 host=0 origin=5575386 peer=0 ranges=516096 fetched=5575386 peak=523246 wall_ns=14068397
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=selected-first cap=524288 host=1 origin=5113058 peer=462334 ranges=516096 fetched=5575392 peak=523706 wall_ns=12349510
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=selected-first cap=524288 host=2 origin=6820956 peer=820894 ranges=0 fetched=7641850 peak=524278 wall_ns=12154885
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=selected-first cap=524288 host=3 origin=6380564 peer=1261286 ranges=0 fetched=7641850 peak=523227 wall_ns=12941480
+=== RUN   TestBacklogPeerRestore1181/base/selected-first/cache=4194304
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=selected-first cap=4194304 host=0 origin=5575386 peer=0 ranges=516096 fetched=5575386 peak=4192706 wall_ns=11782443
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=selected-first cap=4194304 host=1 origin=1391267 peer=4184125 ranges=516096 fetched=5575392 peak=4194177 wall_ns=12581786
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=selected-first cap=4194304 host=2 origin=2066458 peer=5575392 ranges=0 fetched=7641850 peak=4192420 wall_ns=18440849
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=base mix=selected-first cap=4194304 host=3 origin=0 peer=7641850 ranges=0 fetched=7641850 peak=4193560 wall_ns=16528403
+=== RUN   TestBacklogPeerRestore1181/instruct
+=== RUN   TestBacklogPeerRestore1181/instruct/all/cache=0
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=all cap=0 host=0 origin=7641850 peer=0 ranges=0 fetched=7641850 peak=0 wall_ns=11569601
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=all cap=0 host=1 origin=7641850 peer=0 ranges=0 fetched=7641850 peak=0 wall_ns=13128718
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=all cap=0 host=2 origin=7641850 peer=0 ranges=0 fetched=7641850 peak=0 wall_ns=13410394
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=all cap=0 host=3 origin=7641850 peer=0 ranges=0 fetched=7641850 peak=0 wall_ns=14358322
+=== RUN   TestBacklogPeerRestore1181/instruct/all/cache=524288
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=all cap=524288 host=0 origin=7641850 peer=0 ranges=0 fetched=7641850 peak=522249 wall_ns=16384806
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=all cap=524288 host=1 origin=7141174 peer=500676 ranges=0 fetched=7641850 peak=524227 wall_ns=12831939
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=all cap=524288 host=2 origin=6619798 peer=1022052 ranges=0 fetched=7641850 peak=521376 wall_ns=13153561
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=all cap=524288 host=3 origin=6305061 peer=1336789 ranges=0 fetched=7641850 peak=523243 wall_ns=12307871
+=== RUN   TestBacklogPeerRestore1181/instruct/all/cache=4194304
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=all cap=4194304 host=0 origin=7641850 peer=0 ranges=0 fetched=7641850 peak=4191284 wall_ns=12632714
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=all cap=4194304 host=1 origin=3465313 peer=4176537 ranges=0 fetched=7641850 peak=4191024 wall_ns=16179912
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=all cap=4194304 host=2 origin=0 peer=7641850 ranges=0 fetched=7641850 peak=4192469 wall_ns=930491093
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=all cap=4194304 host=3 origin=0 peer=7641850 ranges=0 fetched=7641850 peak=4192469 wall_ns=24098192
+=== RUN   TestBacklogPeerRestore1181/instruct/selected-first/cache=0
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=selected-first cap=0 host=0 origin=5575386 peer=0 ranges=516096 fetched=5575386 peak=0 wall_ns=9318348
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=selected-first cap=0 host=1 origin=5575392 peer=0 ranges=516096 fetched=5575392 peak=0 wall_ns=10463769
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=selected-first cap=0 host=2 origin=7641850 peer=0 ranges=0 fetched=7641850 peak=0 wall_ns=12696135
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=selected-first cap=0 host=3 origin=7641850 peer=0 ranges=0 fetched=7641850 peak=0 wall_ns=13201619
+=== RUN   TestBacklogPeerRestore1181/instruct/selected-first/cache=524288
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=selected-first cap=524288 host=0 origin=5575386 peer=0 ranges=516096 fetched=5575386 peak=518935 wall_ns=12367025
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=selected-first cap=524288 host=1 origin=5222189 peer=353203 ranges=516096 fetched=5575392 peak=518788 wall_ns=15187280
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=selected-first cap=524288 host=2 origin=6900637 peer=741213 ranges=0 fetched=7641850 peak=523293 wall_ns=14468820
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=selected-first cap=524288 host=3 origin=6491020 peer=1150830 ranges=0 fetched=7641850 peak=521453 wall_ns=14292102
+=== RUN   TestBacklogPeerRestore1181/instruct/selected-first/cache=4194304
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=selected-first cap=4194304 host=0 origin=5575386 peer=0 ranges=516096 fetched=5575386 peak=4184436 wall_ns=15735749
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=selected-first cap=4194304 host=1 origin=1535664 peer=4039728 ranges=516096 fetched=5575392 peak=4188293 wall_ns=13001605
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=selected-first cap=4194304 host=2 origin=2066458 peer=5575392 ranges=0 fetched=7641850 peak=4191197 wall_ns=18565077
+    zeros3_backlog_peerrestore1181_test.go:204: peer1181 model=instruct mix=selected-first cap=4194304 host=3 origin=0 peer=7641850 ranges=0 fetched=7641850 peak=4192469 wall_ns=19363995
+--- PASS: TestBacklogPeerRestore1181 (2.09s)
+    --- PASS: TestBacklogPeerRestore1181/base (0.59s)
+        --- PASS: TestBacklogPeerRestore1181/base/all/cache=0 (0.09s)
+        --- PASS: TestBacklogPeerRestore1181/base/all/cache=524288 (0.09s)
+        --- PASS: TestBacklogPeerRestore1181/base/all/cache=4194304 (0.10s)
+        --- PASS: TestBacklogPeerRestore1181/base/selected-first/cache=0 (0.07s)
+        --- PASS: TestBacklogPeerRestore1181/base/selected-first/cache=524288 (0.07s)
+        --- PASS: TestBacklogPeerRestore1181/base/selected-first/cache=4194304 (0.07s)
+    --- PASS: TestBacklogPeerRestore1181/instruct (1.50s)
+        --- PASS: TestBacklogPeerRestore1181/instruct/all/cache=0 (0.07s)
+        --- PASS: TestBacklogPeerRestore1181/instruct/all/cache=524288 (0.08s)
+        --- PASS: TestBacklogPeerRestore1181/instruct/all/cache=4194304 (1.05s)
+        --- PASS: TestBacklogPeerRestore1181/instruct/selected-first/cache=0 (0.06s)
+        --- PASS: TestBacklogPeerRestore1181/instruct/selected-first/cache=524288 (0.08s)
+        --- PASS: TestBacklogPeerRestore1181/instruct/selected-first/cache=4194304 (0.09s)
+PASS

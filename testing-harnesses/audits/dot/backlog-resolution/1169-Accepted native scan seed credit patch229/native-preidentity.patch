@@ -1,0 +1,14 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -71081,7 +71081,10 @@
+ 	defer r.fills.doneDemand()
+ 	pages, owned := r.acquire(key, first, last)
+ 	id, disk := r.diskID(key)
+-	cost := r.pageCost(len(owned))
++	// The proof scan already fetched this data. Credit a byte transfer,
++	// not an independent demand GET's round trip, when seeding the disk.
++	// Ordinary demand fills/hits retain their existing cost model.
++	cost := float32(1)
+ 	var done []*remotePage
+ 	for _, idx := range owned {
+ 		p := pages[idx-first]

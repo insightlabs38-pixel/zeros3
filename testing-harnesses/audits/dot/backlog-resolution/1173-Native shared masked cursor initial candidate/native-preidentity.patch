@@ -1,0 +1,92 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -233176,6 +233176,22 @@
+ 
+ // Port source: zeros3-z3/idxref/window.go
+ func (v *repIXWindowView) ReadAt(b []byte, off int64) (int, error) {
++	return v.readAt(b, off, nil)
++}
++
++// repIXHashCursor is private to one sequential hash traversal of an
++// immutable window. Nonadjacent reads use the same search as ReadAt.
++type repIXHashCursor struct {
++	v                   *repIXWindowView
++	payloadEnd, fileEnd int64
++	si, pi              int
++	valid               bool
++}
++
++func (c *repIXHashCursor) ReadAt(b []byte, off int64) (int, error) {
++	return c.v.readAt(b, off, c)
++}
++func (v *repIXWindowView) readAt(b []byte, off int64, c *repIXHashCursor) (int, error) {
+ 	if off < 0 {
+ 		return 0, fmt.Errorf("negative payload offset")
+ 	}
+@@ -233187,7 +233203,15 @@
+ 	}
+ 	n := 0
+ 	for n < len(b) && off < v.size {
+-		i := sort.Search(len(v.spans), func(i int) bool { return v.spans[i].payload+v.spans[i].n > off })
++		var i int
++		if c != nil && c.valid && off == c.payloadEnd {
++			i = c.si
++			if v.spans[i].payload+v.spans[i].n <= off {
++				i++
++			}
++		} else {
++			i = sort.Search(len(v.spans), func(i int) bool { return v.spans[i].payload+v.spans[i].n > off })
++		}
+ 		s := v.spans[i]
+ 		file := s.file + off - s.payload
+ 		take := int64(len(b) - n)
+@@ -233202,7 +233226,13 @@
+ 		if got != len(dst) {
+ 			return n + got, io.ErrUnexpectedEOF
+ 		}
+-		j := sort.Search(len(v.patches), func(j int) bool { return v.patches[j].Off+int64(v.patches[j].Len) > file })
++		var j int
++		if c != nil && c.valid && file == c.fileEnd {
++			j = c.pi
++		} else {
++			j = sort.Search(len(v.patches), func(j int) bool { return v.patches[j].Off+int64(v.patches[j].Len) > file })
++		}
++		startJ := j
+ 		for ; j < len(v.patches) && v.patches[j].Off < file+take; j++ {
+ 			p := &v.patches[j]
+ 			a, z := p.Off, p.Off+int64(p.Len)
+@@ -233216,6 +233246,17 @@
+ 		}
+ 		n += int(take)
+ 		off += take
++		if c != nil {
++			// A patch crossing the window end still applies to the next read.
++			if j > startJ && v.patches[j-1].Off+int64(v.patches[j-1].Len) > file+take {
++				j--
++			}
++			c.valid = true
++			c.payloadEnd = off
++			c.fileEnd = file + take
++			c.si = i
++			c.pi = j
++		}
+ 	}
+ 	if n < len(b) {
+ 		return n, io.EOF
+@@ -234732,6 +234773,7 @@
+ 	if readErr != nil && readErr != io.EOF {
+ 		return nil, readErr
+ 	}
++	hashSource := &repIXHashCursor{v: payload}
+ 	for si := range secs {
+ 		sc := &secs[si]
+ 		sc.Hash = make([]uint64, len(sc.Items))
+@@ -234740,7 +234782,7 @@
+ 			if i+1 < len(sc.Items) {
+ 				end = sc.Items[i+1]
+ 			}
+-			h, err := repIXFNVRange(payload, int64(st), int64(end), scratch)
++			h, err := repIXFNVRange(hashSource, int64(st), int64(end), scratch)
+ 			if err != nil {
+ 				return nil, err
+ 			}

@@ -1,0 +1,47 @@
+=== RUN   TestBacklogMaskedCursor1177Direct
+--- PASS: TestBacklogMaskedCursor1177Direct (0.00s)
+=== RUN   TestBacklogMaskedCursor1177Native
+=== RUN   TestBacklogMaskedCursor1177Native/kiss-228.dex
+    zeros3_backlog_maskedcursor1177_test.go:88: fixture kiss-228.dex 1408232 706c511f2dd925ac5c0d8dc42d6adbee12e6a64292c4b35794bfe11b9051b429
+    zeros3_backlog_maskedcursor1177_test.go:159: masked1177 native_receipt name=kiss-228.dex canonical=7575653f5ab390b37b6e8d65a457725694fb1d0422bf7147f0498199bb72004f source_calls=79429 source_bytes=34299769 source_order=9ba67099589c8bc90b143f07152656bbaeaabc56799ba3dde310c591e5741c85
+    zeros3_backlog_maskedcursor1177_test.go:162: masked1177 name=kiss-228.dex variant=candidate rot=0 cpu=206650000 wall=197014429 hash_cpu=34393000 hash_wall=32843973 alloc=32417456
+    zeros3_backlog_maskedcursor1177_test.go:162: masked1177 name=kiss-228.dex variant=candidate rot=1 cpu=153833000 wall=142015490 hash_cpu=34699000 hash_wall=30497835 alloc=32417456
+    zeros3_backlog_maskedcursor1177_test.go:162: masked1177 name=kiss-228.dex variant=candidate rot=2 cpu=175462000 wall=163242249 hash_cpu=38936000 hash_wall=36420099 alloc=32417568
+=== RUN   TestBacklogMaskedCursor1177Native/kiss-229.dex
+    zeros3_backlog_maskedcursor1177_test.go:88: fixture kiss-229.dex 1410932 59ff9e6ab0814d23f1de0d59abead538c5c831f464d64e6729b7ac82f0beafb4
+    zeros3_backlog_maskedcursor1177_test.go:159: masked1177 native_receipt name=kiss-229.dex canonical=02c5d0f9cc69daf30725a68df41b8231a69085f6d2dd165e739bdfe4258b97a8 source_calls=79671 source_bytes=39626480 source_order=b246c6cbdbf58b11c5b514fef307e57e4f14bb89004a3e1601ce26e5d8b35166
+    zeros3_backlog_maskedcursor1177_test.go:162: masked1177 name=kiss-229.dex variant=candidate rot=0 cpu=300936000 wall=284335485 hash_cpu=30245000 hash_wall=29245821 alloc=32514704
+    zeros3_backlog_maskedcursor1177_test.go:162: masked1177 name=kiss-229.dex variant=candidate rot=1 cpu=165226000 wall=152858079 hash_cpu=24227000 hash_wall=24136645 alloc=32514704
+    zeros3_backlog_maskedcursor1177_test.go:162: masked1177 name=kiss-229.dex variant=candidate rot=2 cpu=173745000 wall=161495023 hash_cpu=29728000 hash_wall=27602679 alloc=32514704
+=== RUN   TestBacklogMaskedCursor1177Native/calendar-23.dex
+    zeros3_backlog_maskedcursor1177_test.go:88: fixture calendar-23.dex 5117616 5c009729c5e6bbb6f0261f01747861dc30199d12d4b87393d55ce2489391c12a
+    zeros3_backlog_maskedcursor1177_test.go:159: masked1177 native_receipt name=calendar-23.dex canonical=cb0fb1ee8086be9020018a7820209e952a57195485127af2c00c735635786d7a source_calls=232621 source_bytes=60386932 source_order=a4987591c027f375d8b97ef0e4847987e838a14dece76f9f5466904e3f12c1eb
+    zeros3_backlog_maskedcursor1177_test.go:162: masked1177 name=calendar-23.dex variant=candidate rot=0 cpu=1202967000 wall=1146862129 hash_cpu=81099000 hash_wall=80791656 alloc=118718568
+    zeros3_backlog_maskedcursor1177_test.go:162: masked1177 name=calendar-23.dex variant=candidate rot=1 cpu=457891000 wall=438113069 hash_cpu=84783000 hash_wall=76881715 alloc=118718552
+    zeros3_backlog_maskedcursor1177_test.go:162: masked1177 name=calendar-23.dex variant=candidate rot=2 cpu=398076000 wall=379185984 hash_cpu=70715000 hash_wall=69756114 alloc=118718568
+=== RUN   TestBacklogMaskedCursor1177Native/calendar-25.dex
+    zeros3_backlog_maskedcursor1177_test.go:88: fixture calendar-25.dex 5116428 476bec7e7dc25f8dd105d808e0e54681c721ee5fe6e1fc9826e3c083a73d41ce
+    zeros3_backlog_maskedcursor1177_test.go:159: masked1177 native_receipt name=calendar-25.dex canonical=7ee2b13e38020593d2416001db750656bcbc54a0e0e92ef98adabad8eb7e357e source_calls=232585 source_bytes=59133642 source_order=952cfcaf9991da12d8fd955ae51eceb3999472e34a9d668c84049d4325a4078a
+    zeros3_backlog_maskedcursor1177_test.go:162: masked1177 name=calendar-25.dex variant=candidate rot=0 cpu=395869000 wall=382355852 hash_cpu=67576000 hash_wall=65300871 alloc=118609920
+    zeros3_backlog_maskedcursor1177_test.go:162: masked1177 name=calendar-25.dex variant=candidate rot=1 cpu=412189000 wall=391099670 hash_cpu=98112000 hash_wall=92763612 alloc=118609952
+    zeros3_backlog_maskedcursor1177_test.go:162: masked1177 name=calendar-25.dex variant=candidate rot=2 cpu=831093000 wall=755467126 hash_cpu=75593000 hash_wall=71124167 alloc=118609968
+=== RUN   TestBacklogMaskedCursor1177Native/loop-20300.dex
+    zeros3_backlog_maskedcursor1177_test.go:88: fixture loop-20300.dex 7853232 c8117f99012494ffab8151df3ef866e86e9fd14c774cb87d41c82968125e9e6e
+    zeros3_backlog_maskedcursor1177_test.go:159: masked1177 native_receipt name=loop-20300.dex canonical=886e1041284b5370c48f5d964cf99ac418536b4d473c097c230ff3eb0d6f763e source_calls=477182 source_bytes=166119142 source_order=f277ad28ffa1f24c4898facce9836fb3ef97daee1c649d27c6df7a04b31895c2
+    zeros3_backlog_maskedcursor1177_test.go:162: masked1177 name=loop-20300.dex variant=candidate rot=0 cpu=1279217000 wall=1216417491 hash_cpu=111246000 hash_wall=110296982 alloc=193692904
+    zeros3_backlog_maskedcursor1177_test.go:162: masked1177 name=loop-20300.dex variant=candidate rot=1 cpu=619980000 wall=594791051 hash_cpu=119242000 hash_wall=116174068 alloc=193692904
+    zeros3_backlog_maskedcursor1177_test.go:162: masked1177 name=loop-20300.dex variant=candidate rot=2 cpu=1943936000 wall=1765886646 hash_cpu=144518000 hash_wall=141511470 alloc=193692888
+=== RUN   TestBacklogMaskedCursor1177Native/loop-20302.dex
+    zeros3_backlog_maskedcursor1177_test.go:88: fixture loop-20302.dex 7857284 300b9bfca43691ddfef33bc0dc21f871b148f11195b3010320df73bf6bb22c03
+    zeros3_backlog_maskedcursor1177_test.go:159: masked1177 native_receipt name=loop-20302.dex canonical=6515966abbef3cf8ec957beadb743c3feeb4e12aba73841ee8e4b6187f28ccdb source_calls=477595 source_bytes=178467775 source_order=7bdcee3c09ddf6a4de9d2b5200849312fa5c4be613499b8ab7d94544ff915b38
+    zeros3_backlog_maskedcursor1177_test.go:162: masked1177 name=loop-20302.dex variant=candidate rot=0 cpu=645621000 wall=624896008 hash_cpu=139887000 hash_wall=139769932 alloc=193752560
+    zeros3_backlog_maskedcursor1177_test.go:162: masked1177 name=loop-20302.dex variant=candidate rot=1 cpu=1696098000 wall=1593499771 hash_cpu=122840000 hash_wall=121007076 alloc=193752688
+    zeros3_backlog_maskedcursor1177_test.go:162: masked1177 name=loop-20302.dex variant=candidate rot=2 cpu=752846000 wall=720426837 hash_cpu=138894000 hash_wall=135407624 alloc=193752560
+--- PASS: TestBacklogMaskedCursor1177Native (21.98s)
+    --- PASS: TestBacklogMaskedCursor1177Native/kiss-228.dex (1.02s)
+    --- PASS: TestBacklogMaskedCursor1177Native/kiss-229.dex (1.78s)
+    --- PASS: TestBacklogMaskedCursor1177Native/calendar-23.dex (3.51s)
+    --- PASS: TestBacklogMaskedCursor1177Native/calendar-25.dex (3.91s)
+    --- PASS: TestBacklogMaskedCursor1177Native/loop-20300.dex (5.88s)
+    --- PASS: TestBacklogMaskedCursor1177Native/loop-20302.dex (5.88s)
+PASS

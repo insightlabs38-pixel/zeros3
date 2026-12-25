@@ -1,0 +1,102 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -233223,6 +233223,79 @@
+ 	return n, nil
+ }
+ 
++// Test-only private cursor for the exact native DEX hash phase.
++var maskedCursor1171 bool
++
++type repIXCursor1171 struct {
++	v                   *repIXWindowView
++	payloadEnd, fileEnd int64
++	si, pi              int
++	valid               bool
++}
++
++func (c *repIXCursor1171) ReadAt(b []byte, off int64) (int, error) {
++	v := c.v
++	if off < 0 {
++		return 0, fmt.Errorf("negative payload offset")
++	}
++	if len(b) == 0 {
++		return 0, nil
++	}
++	if off >= v.size {
++		return 0, io.EOF
++	}
++	n := 0
++	for n < len(b) && off < v.size {
++		i := 0
++		if c.valid && off == c.payloadEnd {
++			i = c.si
++			if v.spans[i].payload+v.spans[i].n <= off {
++				i++
++			}
++		} else {
++			i = sort.Search(len(v.spans), func(i int) bool { return v.spans[i].payload+v.spans[i].n > off })
++		}
++		span := v.spans[i]
++		file := span.file + off - span.payload
++		take := min(int64(len(b)-n), span.n-(off-span.payload))
++		dst := b[n : n+int(take)]
++		got, err := v.r.ReadAt(dst, file)
++		if err != nil && err != io.EOF {
++			return n + got, err
++		}
++		if got != len(dst) {
++			return n + got, io.ErrUnexpectedEOF
++		}
++		j := 0
++		if c.valid && file == c.fileEnd {
++			j = c.pi
++		} else {
++			j = sort.Search(len(v.patches), func(j int) bool { return v.patches[j].Off+int64(v.patches[j].Len) > file })
++		}
++		startJ := j
++		for ; j < len(v.patches) && v.patches[j].Off < file+take; j++ {
++			p := &v.patches[j]
++			a, z := max(p.Off, file), min(p.Off+int64(p.Len), file+take)
++			copy(dst[a-file:z-file], p.Bytes[a-p.Off:z-p.Off])
++		}
++		// A patch can straddle consecutive read windows. Keep it for the next one.
++		if j > startJ && v.patches[j-1].Off+int64(v.patches[j-1].Len) > file+take {
++			j--
++		}
++		n += int(take)
++		off += take
++		c.valid = true
++		c.payloadEnd = off
++		c.fileEnd = file + take
++		c.si = i
++		c.pi = j
++	}
++	if n < len(b) {
++		return n, io.EOF
++	}
++	return n, nil
++}
++
+ // Port source: zeros3-z3/idxref/window.go
+ // FNVRange hashes a range in bounded windows, identical to FNV64 over its bytes.
+ func repIXFNVRange(r io.ReaderAt, start, end int64, scratch []byte) (uint64, error) {
+@@ -234732,6 +234805,10 @@
+ 	if readErr != nil && readErr != io.EOF {
+ 		return nil, readErr
+ 	}
++	var hashSource io.ReaderAt = payload
++	if maskedCursor1171 {
++		hashSource = &repIXCursor1171{v: payload}
++	}
+ 	for si := range secs {
+ 		sc := &secs[si]
+ 		sc.Hash = make([]uint64, len(sc.Items))
+@@ -234740,7 +234817,7 @@
+ 			if i+1 < len(sc.Items) {
+ 				end = sc.Items[i+1]
+ 			}
+-			h, err := repIXFNVRange(payload, int64(st), int64(end), scratch)
++			h, err := repIXFNVRange(hashSource, int64(st), int64(end), scratch)
+ 			if err != nil {
+ 				return nil, err
+ 			}

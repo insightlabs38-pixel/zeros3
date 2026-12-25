@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -238410,8 +238410,11 @@
+ 	spread := func(parent, list, child int) ([]uint32, error) {
+ 		out := make([]uint32, f.Rows(child))
+ 		np := f.Rows(parent)
++		var lo uint32
++		if np != 0 {
++			lo = c.col(parent, 1, list)
++		}
+ 		for p := uint32(1); p <= np; p++ {
+-			lo := c.col(parent, p, list)
+ 			hi := uint32(f.Rows(child)) + 1
+ 			if p < np {
+ 				hi = c.col(parent, p+1, list)
+@@ -238422,6 +238425,8 @@
+ 			for x := lo; x < hi; x++ {
+ 				out[x-1] = p
+ 			}
++			// The next row start was just read as this row's exclusive end.
++			lo = hi
+ 		}
+ 		return out, nil
+ 	}

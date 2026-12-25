@@ -1,0 +1,75 @@
+=== RUN   TestBacklogRemoteSeed1169
+=== RUN   TestBacklogRemoteSeed1169/elf-holdout/limit=4194304/rot=0
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=4194304 rot=0 variant=stock phase=pre-warm avail=275345408 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=4194304 rot=0 variant=stock phase=before-verify avail=275001344 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=4194304 rot=0 variant=stock phase=after-verify avail=271249408 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:247: remoteseed1169 kind=elf-holdout limit=4194304 rot=0 variant=stock physical=16793224 hot_warm_gets=0 hot_warm_diskhits=21 verify_gets=222 verify_bytes=32689320 verify_diskwrites=806 verify_evictions=76 verify_ns=2424649541 hot_post_gets=1 hot_post_bytes=16384 hot_post_diskhits=20 verify_skips=0 warm_skips=0 post_skips=0 follow_gets=54 follow_bytes=1294336 follow_diskhits=37 follow_skips=0
+=== RUN   TestBacklogRemoteSeed1169/elf-holdout/limit=4194304/rot=1
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=4194304 rot=1 variant=stock phase=pre-warm avail=275345408 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=4194304 rot=1 variant=stock phase=before-verify avail=275001344 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=4194304 rot=1 variant=stock phase=after-verify avail=271282176 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:247: remoteseed1169 kind=elf-holdout limit=4194304 rot=1 variant=stock physical=16793224 hot_warm_gets=0 hot_warm_diskhits=21 verify_gets=219 verify_bytes=32591016 verify_diskwrites=759 verify_evictions=72 verify_ns=2244218603 hot_post_gets=1 hot_post_bytes=16384 hot_post_diskhits=20 verify_skips=0 warm_skips=0 post_skips=0 follow_gets=55 follow_bytes=1294336 follow_diskhits=20 follow_skips=0
+=== RUN   TestBacklogRemoteSeed1169/elf-holdout/limit=12582912/rot=0
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=12582912 rot=0 variant=stock phase=pre-warm avail=275345408 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=12582912 rot=0 variant=stock phase=before-verify avail=275001344 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=12582912 rot=0 variant=stock phase=after-verify avail=262975488 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:247: remoteseed1169 kind=elf-holdout limit=12582912 rot=0 variant=stock physical=16793224 hot_warm_gets=0 hot_warm_diskhits=21 verify_gets=132 verify_bytes=24546472 verify_diskwrites=1156 verify_evictions=53 verify_ns=1155909766 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=21 verify_skips=0 warm_skips=0 post_skips=0 follow_gets=18 follow_bytes=573440 follow_diskhits=63 follow_skips=0
+=== RUN   TestBacklogRemoteSeed1169/elf-holdout/limit=12582912/rot=1
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=12582912 rot=1 variant=stock phase=pre-warm avail=275345408 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=12582912 rot=1 variant=stock phase=before-verify avail=275001344 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=12582912 rot=1 variant=stock phase=after-verify avail=262930432 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:247: remoteseed1169 kind=elf-holdout limit=12582912 rot=1 variant=stock physical=16793224 hot_warm_gets=0 hot_warm_diskhits=21 verify_gets=91 verify_bytes=23088296 verify_diskwrites=1048 verify_evictions=41 verify_ns=1038772994 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=21 verify_skips=0 warm_skips=0 post_skips=0 follow_gets=14 follow_bytes=409600 follow_diskhits=73 follow_skips=0
+=== RUN   TestBacklogRemoteSeed1169/elf-holdout/limit=20971520/rot=0
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=20971520 rot=0 variant=stock phase=pre-warm avail=275345408 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=20971520 rot=0 variant=stock phase=before-verify avail=275001344 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=20971520 rot=0 variant=stock phase=after-verify avail=258527232 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:247: remoteseed1169 kind=elf-holdout limit=20971520 rot=0 variant=stock physical=16793224 hot_warm_gets=0 hot_warm_diskhits=21 verify_gets=24 verify_bytes=16927912 verify_diskwrites=1011 verify_evictions=0 verify_ns=261941361 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=21 verify_skips=0 warm_skips=0 post_skips=0 follow_gets=0 follow_bytes=0 follow_diskhits=109 follow_skips=0
+=== RUN   TestBacklogRemoteSeed1169/elf-holdout/limit=20971520/rot=1
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=20971520 rot=1 variant=stock phase=pre-warm avail=275345408 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=20971520 rot=1 variant=stock phase=before-verify avail=274984960 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=elf-holdout limit=20971520 rot=1 variant=stock phase=after-verify avail=254910464 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:247: remoteseed1169 kind=elf-holdout limit=20971520 rot=1 variant=stock physical=16793224 hot_warm_gets=0 hot_warm_diskhits=21 verify_gets=24 verify_bytes=16927912 verify_diskwrites=1011 verify_evictions=0 verify_ns=266354114 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=21 verify_skips=0 warm_skips=0 post_skips=0 follow_gets=0 follow_bytes=0 follow_diskhits=98 follow_skips=0
+=== RUN   TestBacklogRemoteSeed1169/mixed-holdout/limit=4194304/rot=0
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=4194304 rot=0 variant=stock phase=pre-warm avail=271728640 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=4194304 rot=0 variant=stock phase=before-verify avail=271351808 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=4194304 rot=0 variant=stock phase=after-verify avail=267624448 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:247: remoteseed1169 kind=mixed-holdout limit=4194304 rot=0 variant=stock physical=16792408 hot_warm_gets=0 hot_warm_diskhits=23 verify_gets=215 verify_bytes=33245368 verify_diskwrites=670 verify_evictions=58 verify_ns=2229049864 hot_post_gets=7 hot_post_bytes=311296 hot_post_diskhits=4 verify_skips=0 warm_skips=0 post_skips=0 follow_gets=50 follow_bytes=1228800 follow_diskhits=16 follow_skips=0
+=== RUN   TestBacklogRemoteSeed1169/mixed-holdout/limit=4194304/rot=1
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=4194304 rot=1 variant=stock phase=pre-warm avail=271728640 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=4194304 rot=1 variant=stock phase=before-verify avail=271351808 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=4194304 rot=1 variant=stock phase=after-verify avail=267640832 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:247: remoteseed1169 kind=mixed-holdout limit=4194304 rot=1 variant=stock physical=16792408 hot_warm_gets=0 hot_warm_diskhits=23 verify_gets=200 verify_bytes=31475896 verify_diskwrites=554 verify_evictions=43 verify_ns=1968309443 hot_post_gets=7 hot_post_bytes=311296 hot_post_diskhits=4 verify_skips=0 warm_skips=0 post_skips=0 follow_gets=49 follow_bytes=1196032 follow_diskhits=18 follow_skips=0
+=== RUN   TestBacklogRemoteSeed1169/mixed-holdout/limit=12582912/rot=0
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=12582912 rot=0 variant=stock phase=pre-warm avail=271720448 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=12582912 rot=0 variant=stock phase=before-verify avail=271343616 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=12582912 rot=0 variant=stock phase=after-verify avail=259211264 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:247: remoteseed1169 kind=mixed-holdout limit=12582912 rot=0 variant=stock physical=16792408 hot_warm_gets=0 hot_warm_diskhits=23 verify_gets=115 verify_bytes=24217784 verify_diskwrites=1119 verify_evictions=49 verify_ns=1235853654 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=23 verify_skips=0 warm_skips=0 post_skips=0 follow_gets=10 follow_bytes=229376 follow_diskhits=77 follow_skips=0
+=== RUN   TestBacklogRemoteSeed1169/mixed-holdout/limit=12582912/rot=1
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=12582912 rot=1 variant=stock phase=pre-warm avail=271720448 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=12582912 rot=1 variant=stock phase=before-verify avail=271343616 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=12582912 rot=1 variant=stock phase=after-verify avail=259293184 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:247: remoteseed1169 kind=mixed-holdout limit=12582912 rot=1 variant=stock physical=16792408 hot_warm_gets=0 hot_warm_diskhits=23 verify_gets=171 verify_bytes=28117176 verify_diskwrites=1405 verify_evictions=86 verify_ns=1453403735 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=23 verify_skips=0 warm_skips=0 post_skips=0 follow_gets=4 follow_bytes=114688 follow_diskhits=84 follow_skips=0
+=== RUN   TestBacklogRemoteSeed1169/mixed-holdout/limit=20971520/rot=0
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=20971520 rot=0 variant=stock phase=pre-warm avail=271720448 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=20971520 rot=0 variant=stock phase=before-verify avail=271343616 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=20971520 rot=0 variant=stock phase=after-verify avail=254902272 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:247: remoteseed1169 kind=mixed-holdout limit=20971520 rot=0 variant=stock physical=16792408 hot_warm_gets=0 hot_warm_diskhits=23 verify_gets=23 verify_bytes=16910520 verify_diskwrites=1009 verify_evictions=0 verify_ns=498047232 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=23 verify_skips=0 warm_skips=0 post_skips=0 follow_gets=0 follow_bytes=0 follow_diskhits=91 follow_skips=0
+=== RUN   TestBacklogRemoteSeed1169/mixed-holdout/limit=20971520/rot=1
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=20971520 rot=1 variant=stock phase=pre-warm avail=271720448 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=20971520 rot=1 variant=stock phase=before-verify avail=271343616 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:166: seedspace1169 kind=mixed-holdout limit=20971520 rot=1 variant=stock phase=after-verify avail=254902272 total=5225701376 floor=104514026
+    zeros3_seedcost1169_test.go:247: remoteseed1169 kind=mixed-holdout limit=20971520 rot=1 variant=stock physical=16792408 hot_warm_gets=0 hot_warm_diskhits=23 verify_gets=23 verify_bytes=16910520 verify_diskwrites=1009 verify_evictions=0 verify_ns=269381842 hot_post_gets=0 hot_post_bytes=0 hot_post_diskhits=23 verify_skips=0 warm_skips=0 post_skips=0 follow_gets=0 follow_bytes=0 follow_diskhits=99 follow_skips=0
+--- PASS: TestBacklogRemoteSeed1169 (39.91s)
+    --- PASS: TestBacklogRemoteSeed1169/elf-holdout/limit=4194304/rot=0 (5.75s)
+    --- PASS: TestBacklogRemoteSeed1169/elf-holdout/limit=4194304/rot=1 (6.24s)
+    --- PASS: TestBacklogRemoteSeed1169/elf-holdout/limit=12582912/rot=0 (3.71s)
+    --- PASS: TestBacklogRemoteSeed1169/elf-holdout/limit=12582912/rot=1 (2.45s)
+    --- PASS: TestBacklogRemoteSeed1169/elf-holdout/limit=20971520/rot=0 (0.80s)
+    --- PASS: TestBacklogRemoteSeed1169/elf-holdout/limit=20971520/rot=1 (1.59s)
+    --- PASS: TestBacklogRemoteSeed1169/mixed-holdout/limit=4194304/rot=0 (5.42s)
+    --- PASS: TestBacklogRemoteSeed1169/mixed-holdout/limit=4194304/rot=1 (5.01s)
+    --- PASS: TestBacklogRemoteSeed1169/mixed-holdout/limit=12582912/rot=0 (3.05s)
+    --- PASS: TestBacklogRemoteSeed1169/mixed-holdout/limit=12582912/rot=1 (3.85s)
+    --- PASS: TestBacklogRemoteSeed1169/mixed-holdout/limit=20971520/rot=0 (1.11s)
+    --- PASS: TestBacklogRemoteSeed1169/mixed-holdout/limit=20971520/rot=1 (0.89s)
+PASS
