@@ -3,6 +3,9 @@
 set -eu
 bin=$1
 case "$2" in
+ attach) sel='^(TestAstraVerifiedDirectory|TestAstraNestedDestinations|TestDF42ServedReadsExact|TestDF106RawFramesCorruptPiece|TestDF127ServedLongReads|TestDF134PurgePoints)$'; n=6;;
+ attach-retired) sel='^(TestAstraVerifiedDirectory|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ attach-race) sel='^(TestAstraVerifiedDirectory|TestDF125OverlappedReads|TestDF134PurgePoints)$'; n=3;;
  unify) sel='^(TestAstraSpareAdmission|TestAstraOutputCredit|TestAstraServedOutput|TestDF134Spans|TestDF134SpanAdmission|TestDF134PurgePoints|TestDF125OverlappedReads)$'; n=7;;
  unify-retired) sel='^(TestAstraServedOutput|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  unify-race) sel='^(TestAstraOutputCredit|TestAstraSpareAdmission|TestAstraServedOutput|TestDF125OverlappedReads)$'; n=4; export ZEROS3_G1_RETIRE_ALL=1;;

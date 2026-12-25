@@ -13,7 +13,7 @@ for path in sys.argv[1:]:
         if line.startswith('arm='):
             assert arm is None
             label=x['arm']
-            arm={'CX':'CN','AX':'AP','MX':'AM','SX':'AS'}.get(label,label)
+            arm={'CX':'CN','AX':'AP','MX':'AM','SX':'AS','TX':'AT'}.get(label,label)
             group=x['set']
             fields={}
         if line.startswith('periods='):
