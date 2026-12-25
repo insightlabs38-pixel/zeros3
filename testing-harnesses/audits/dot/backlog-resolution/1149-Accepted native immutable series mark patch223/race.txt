@@ -1,0 +1,165 @@
+=== RUN   TestBacklogStreamMark1149Native
+=== RUN   TestBacklogStreamMark1149Native/HDFS
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=1024 candidate=false round=0 reps=6 alloc=115488064 ns=1481007426 cpu=1622679000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=1024 candidate=true round=0 reps=6 alloc=117043976 ns=867407189 cpu=944827000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=1024 candidate=true round=1 reps=6 alloc=114665352 ns=1458360672 cpu=1609013000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=1024 candidate=false round=1 reps=6 alloc=114219752 ns=731555078 cpu=799090000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=1024 candidate=false round=2 reps=6 alloc=117265784 ns=1581069295 cpu=1778880000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=1024 candidate=true round=2 reps=6 alloc=116226056 ns=822109754 cpu=891023000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=1024 candidate=true round=3 reps=6 alloc=113848856 ns=1705924068 cpu=2017466000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=1024 candidate=false round=3 reps=6 alloc=115967568 ns=1038215217 cpu=1132030000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=16384 candidate=false round=0 reps=6 alloc=111464768 ns=1831892800 cpu=2082418000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=16384 candidate=true round=0 reps=6 alloc=113173624 ns=836452143 cpu=921951000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=16384 candidate=true round=1 reps=6 alloc=116032944 ns=1404924451 cpu=1621917000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=16384 candidate=false round=1 reps=6 alloc=114919120 ns=814347515 cpu=883702000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=16384 candidate=false round=2 reps=6 alloc=116368560 ns=1517569146 cpu=1716587000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=16384 candidate=true round=2 reps=6 alloc=115661768 ns=829987557 cpu=899363000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=16384 candidate=true round=3 reps=6 alloc=114064712 ns=765678280 cpu=831609000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=16384 candidate=false round=3 reps=6 alloc=115885776 ns=1409645939 cpu=1603887000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=65536 candidate=false round=0 reps=6 alloc=111384064 ns=776559844 cpu=845846000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=65536 candidate=true round=0 reps=6 alloc=111942440 ns=1475501684 cpu=1694399000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=65536 candidate=true round=1 reps=6 alloc=116139952 ns=893086640 cpu=979601000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=65536 candidate=false round=1 reps=6 alloc=112946448 ns=1685596072 cpu=1993852000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=65536 candidate=false round=2 reps=6 alloc=115695248 ns=831514650 cpu=914969000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=65536 candidate=true round=2 reps=6 alloc=116363048 ns=1674924385 cpu=1925400000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=65536 candidate=true round=3 reps=6 alloc=118481056 ns=921886044 cpu=1018542000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=HDFS block=65536 candidate=false round=3 reps=6 alloc=114914448 ns=1663797681 cpu=2015158000 records=12000
+=== RUN   TestBacklogStreamMark1149Native/BGL
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=1024 candidate=false round=0 reps=6 alloc=115185000 ns=479608081 cpu=567367000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=1024 candidate=true round=0 reps=6 alloc=116652472 ns=471323536 cpu=562102000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=1024 candidate=true round=1 reps=6 alloc=116430096 ns=1524291723 cpu=1867150000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=1024 candidate=false round=1 reps=6 alloc=118045744 ns=428795007 cpu=512686000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=1024 candidate=false round=2 reps=6 alloc=115705504 ns=388593672 cpu=464128000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=1024 candidate=true round=2 reps=6 alloc=116429832 ns=512942160 cpu=609612000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=1024 candidate=true round=3 reps=6 alloc=116170304 ns=1120627377 cpu=1380616000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=1024 candidate=false round=3 reps=6 alloc=114070016 ns=538464396 cpu=633826000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=16384 candidate=false round=0 reps=6 alloc=115318200 ns=388885533 cpu=461763000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=16384 candidate=true round=0 reps=6 alloc=118422208 ns=454450022 cpu=541530000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=16384 candidate=true round=1 reps=6 alloc=117456360 ns=1067714371 cpu=1281440000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=16384 candidate=false round=1 reps=6 alloc=115207920 ns=395912841 cpu=473574000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=16384 candidate=false round=2 reps=6 alloc=111939608 ns=357413942 cpu=428197000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=16384 candidate=true round=2 reps=6 alloc=114446728 ns=449248551 cpu=531666000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=16384 candidate=true round=3 reps=6 alloc=112479016 ns=810760724 cpu=996801000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=16384 candidate=false round=3 reps=6 alloc=118069136 ns=370887671 cpu=438120000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=65536 candidate=false round=0 reps=6 alloc=117309184 ns=319890559 cpu=375218000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=65536 candidate=true round=0 reps=6 alloc=115508736 ns=328403551 cpu=386757000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=65536 candidate=true round=1 reps=6 alloc=118889224 ns=308784824 cpu=369742000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=65536 candidate=false round=1 reps=6 alloc=113483880 ns=287990978 cpu=346249000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=65536 candidate=false round=2 reps=6 alloc=115749024 ns=296968268 cpu=350485000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=65536 candidate=true round=2 reps=6 alloc=115062904 ns=342796637 cpu=398216000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=65536 candidate=true round=3 reps=6 alloc=114319560 ns=312485363 cpu=370369000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=BGL block=65536 candidate=false round=3 reps=6 alloc=119871768 ns=404361509 cpu=478243000 records=12000
+=== RUN   TestBacklogStreamMark1149Native/Spark
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=1024 candidate=false round=0 reps=6 alloc=114764456 ns=441606941 cpu=535575000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=1024 candidate=true round=0 reps=6 alloc=113323160 ns=295338572 cpu=350024000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=1024 candidate=true round=1 reps=6 alloc=112468344 ns=314304667 cpu=368364000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=1024 candidate=false round=1 reps=6 alloc=116027592 ns=280306553 cpu=331571000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=1024 candidate=false round=2 reps=6 alloc=110603464 ns=304977879 cpu=358342000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=1024 candidate=true round=2 reps=6 alloc=112468256 ns=291923278 cpu=340808000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=1024 candidate=true round=3 reps=6 alloc=112209456 ns=350532663 cpu=412578000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=1024 candidate=false round=3 reps=6 alloc=117661520 ns=328390519 cpu=385102000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=16384 candidate=false round=0 reps=6 alloc=115183544 ns=260531362 cpu=313462000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=16384 candidate=true round=0 reps=6 alloc=114745624 ns=307032251 cpu=364250000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=16384 candidate=true round=1 reps=6 alloc=115897376 ns=307077709 cpu=364949000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=16384 candidate=false round=1 reps=6 alloc=112249288 ns=346607931 cpu=414781000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=16384 candidate=false round=2 reps=6 alloc=112546344 ns=312786041 cpu=374084000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=16384 candidate=true round=2 reps=6 alloc=116156104 ns=326166653 cpu=389843000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=16384 candidate=true round=3 reps=6 alloc=108096272 ns=349401930 cpu=423531000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=16384 candidate=false round=3 reps=6 alloc=111246688 ns=312722295 cpu=386808000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=65536 candidate=false round=0 reps=6 alloc=112082192 ns=424689137 cpu=531444000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=65536 candidate=true round=0 reps=6 alloc=115468776 ns=419603487 cpu=563112000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=65536 candidate=true round=1 reps=6 alloc=110974864 ns=419561013 cpu=525347000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=65536 candidate=false round=1 reps=6 alloc=112898576 ns=455148507 cpu=539638000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=65536 candidate=false round=2 reps=6 alloc=114273104 ns=359119375 cpu=428618000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=65536 candidate=true round=2 reps=6 alloc=115395280 ns=333088416 cpu=403635000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=65536 candidate=true round=3 reps=6 alloc=113723544 ns=306795358 cpu=374820000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Spark block=65536 candidate=false round=3 reps=6 alloc=114346688 ns=328571260 cpu=403323000 records=12000
+=== RUN   TestBacklogStreamMark1149Native/Hadoop
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=1024 candidate=false round=0 reps=6 alloc=116393352 ns=879407275 cpu=983408000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=1024 candidate=true round=0 reps=6 alloc=117375216 ns=814275613 cpu=920544000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=1024 candidate=true round=1 reps=6 alloc=113846808 ns=725974122 cpu=820197000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=1024 candidate=false round=1 reps=6 alloc=116058240 ns=664389976 cpu=753690000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=1024 candidate=false round=2 reps=6 alloc=112567392 ns=667562692 cpu=754100000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=1024 candidate=true round=2 reps=6 alloc=112286352 ns=550151840 cpu=623843000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=1024 candidate=true round=3 reps=6 alloc=116594464 ns=563378508 cpu=648723000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=1024 candidate=false round=3 reps=6 alloc=113606096 ns=736135242 cpu=825782000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=16384 candidate=false round=0 reps=6 alloc=116110360 ns=599607741 cpu=682877000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=16384 candidate=true round=0 reps=6 alloc=113786360 ns=657890894 cpu=742047000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=16384 candidate=true round=1 reps=6 alloc=114416944 ns=708287004 cpu=803370000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=16384 candidate=false round=1 reps=6 alloc=114549768 ns=759738719 cpu=862071000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=16384 candidate=false round=2 reps=6 alloc=114809352 ns=784467035 cpu=884014000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=16384 candidate=true round=2 reps=6 alloc=115977600 ns=595953342 cpu=675213000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=16384 candidate=true round=3 reps=6 alloc=112968376 ns=658751588 cpu=753728000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=16384 candidate=false round=3 reps=6 alloc=112989248 ns=659524766 cpu=764599000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=65536 candidate=false round=0 reps=6 alloc=114001296 ns=548517126 cpu=627737000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=65536 candidate=true round=0 reps=6 alloc=114499712 ns=561570114 cpu=639213000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=65536 candidate=true round=1 reps=6 alloc=117174208 ns=530918329 cpu=610174000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=65536 candidate=false round=1 reps=6 alloc=112478280 ns=496094771 cpu=565922000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=65536 candidate=false round=2 reps=6 alloc=111363448 ns=594212100 cpu=675075000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=65536 candidate=true round=2 reps=6 alloc=113682768 ns=688105150 cpu=787405000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=65536 candidate=true round=3 reps=6 alloc=112568072 ns=632060610 cpu=722224000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Hadoop block=65536 candidate=false round=3 reps=6 alloc=117641048 ns=884485845 cpu=1015561000 records=12000
+=== RUN   TestBacklogStreamMark1149Native/Zookeeper
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=1024 candidate=false round=0 reps=6 alloc=118668672 ns=536599500 cpu=628115000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=1024 candidate=true round=0 reps=6 alloc=119094120 ns=491570907 cpu=575717000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=1024 candidate=true round=1 reps=6 alloc=113634528 ns=651529152 cpu=730936000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=1024 candidate=false round=1 reps=6 alloc=114136392 ns=605652287 cpu=692777000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=1024 candidate=false round=2 reps=6 alloc=113692368 ns=533834109 cpu=616558000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=1024 candidate=true round=2 reps=6 alloc=114340008 ns=530842386 cpu=618452000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=1024 candidate=true round=3 reps=6 alloc=119317304 ns=547975586 cpu=637215000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=1024 candidate=false round=3 reps=6 alloc=117665824 ns=635524444 cpu=721004000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=16384 candidate=false round=0 reps=6 alloc=112200128 ns=504844602 cpu=580014000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=16384 candidate=true round=0 reps=6 alloc=114444712 ns=551741569 cpu=638169000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=16384 candidate=true round=1 reps=6 alloc=113702712 ns=509121718 cpu=587721000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=16384 candidate=false round=1 reps=6 alloc=114502912 ns=457653698 cpu=523634000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=16384 candidate=false round=2 reps=6 alloc=114242768 ns=598668464 cpu=694118000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=16384 candidate=true round=2 reps=6 alloc=115708056 ns=602200839 cpu=685948000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=16384 candidate=true round=3 reps=6 alloc=112997040 ns=533202295 cpu=606773000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=16384 candidate=false round=3 reps=6 alloc=111754320 ns=492400680 cpu=563707000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=65536 candidate=false round=0 reps=6 alloc=115813840 ns=648985899 cpu=741342000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=65536 candidate=true round=0 reps=6 alloc=116722056 ns=555045273 cpu=636201000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=65536 candidate=true round=1 reps=6 alloc=116276720 ns=452560236 cpu=521146000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=65536 candidate=false round=1 reps=6 alloc=113659160 ns=476708126 cpu=549074000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=65536 candidate=false round=2 reps=6 alloc=114179600 ns=705194276 cpu=821856000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=65536 candidate=true round=2 reps=6 alloc=115867336 ns=443434901 cpu=507469000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=65536 candidate=true round=3 reps=6 alloc=117761424 ns=450617131 cpu=518650000 records=12000
+    zeros3_streammark1149_test.go:96: streammark1149 native=Zookeeper block=65536 candidate=false round=3 reps=6 alloc=116593344 ns=402857370 cpu=460583000 records=12000
+--- PASS: TestBacklogStreamMark1149Native (84.75s)
+    --- PASS: TestBacklogStreamMark1149Native/HDFS (31.11s)
+    --- PASS: TestBacklogStreamMark1149Native/BGL (13.35s)
+    --- PASS: TestBacklogStreamMark1149Native/Spark (8.92s)
+    --- PASS: TestBacklogStreamMark1149Native/Hadoop (17.31s)
+    --- PASS: TestBacklogStreamMark1149Native/Zookeeper (14.04s)
+=== RUN   TestBacklogStreamMark1149Controlled
+=== RUN   TestBacklogStreamMark1149Controlled/grouped
+    zeros3_streammark1149_test.go:156: streammark1149 control=grouped candidate=false round=0 reps=3 alloc=846209544 ns=1601338539 cpu=1964746000
+    zeros3_streammark1149_test.go:156: streammark1149 control=grouped candidate=true round=0 reps=3 alloc=843583408 ns=1717709701 cpu=2092775000
+    zeros3_streammark1149_test.go:156: streammark1149 control=grouped candidate=true round=1 reps=3 alloc=851681520 ns=1762467714 cpu=2153144000
+    zeros3_streammark1149_test.go:156: streammark1149 control=grouped candidate=false round=1 reps=3 alloc=849365488 ns=1796489700 cpu=2199736000
+    zeros3_streammark1149_test.go:156: streammark1149 control=grouped candidate=false round=2 reps=3 alloc=845281848 ns=1829630717 cpu=2196508000
+    zeros3_streammark1149_test.go:156: streammark1149 control=grouped candidate=true round=2 reps=3 alloc=845554608 ns=1720753458 cpu=2104701000
+    zeros3_streammark1149_test.go:156: streammark1149 control=grouped candidate=true round=3 reps=3 alloc=841838632 ns=1879179804 cpu=2274534000
+    zeros3_streammark1149_test.go:156: streammark1149 control=grouped candidate=false round=3 reps=3 alloc=860363560 ns=1741602061 cpu=2127132000
+=== RUN   TestBacklogStreamMark1149Controlled/alternate
+    zeros3_streammark1149_test.go:156: streammark1149 control=alternate candidate=false round=0 reps=3 alloc=854569000 ns=1740681742 cpu=2122284000
+    zeros3_streammark1149_test.go:156: streammark1149 control=alternate candidate=true round=0 reps=3 alloc=853227800 ns=1737919143 cpu=2136606000
+    zeros3_streammark1149_test.go:156: streammark1149 control=alternate candidate=true round=1 reps=3 alloc=847771704 ns=1450279552 cpu=1792196000
+    zeros3_streammark1149_test.go:156: streammark1149 control=alternate candidate=false round=1 reps=3 alloc=851111376 ns=1735224417 cpu=2149257000
+    zeros3_streammark1149_test.go:156: streammark1149 control=alternate candidate=false round=2 reps=3 alloc=842271000 ns=1773992128 cpu=2173287000
+    zeros3_streammark1149_test.go:156: streammark1149 control=alternate candidate=true round=2 reps=3 alloc=844687840 ns=1861020026 cpu=2270141000
+    zeros3_streammark1149_test.go:156: streammark1149 control=alternate candidate=true round=3 reps=3 alloc=844800448 ns=1692746096 cpu=2077051000
+    zeros3_streammark1149_test.go:156: streammark1149 control=alternate candidate=false round=3 reps=3 alloc=847508936 ns=1707619144 cpu=2097414000
+=== RUN   TestBacklogStreamMark1149Controlled/unique
+    zeros3_streammark1149_test.go:156: streammark1149 control=unique candidate=false round=0 reps=3 alloc=853759360 ns=1801980956 cpu=2193071000
+    zeros3_streammark1149_test.go:156: streammark1149 control=unique candidate=true round=0 reps=3 alloc=853162104 ns=1934531806 cpu=2322579000
+    zeros3_streammark1149_test.go:156: streammark1149 control=unique candidate=true round=1 reps=3 alloc=844879368 ns=2110383273 cpu=2548021000
+    zeros3_streammark1149_test.go:156: streammark1149 control=unique candidate=false round=1 reps=3 alloc=853833904 ns=1962823380 cpu=2344758000
+    zeros3_streammark1149_test.go:156: streammark1149 control=unique candidate=false round=2 reps=3 alloc=841465480 ns=1813346362 cpu=2204844000
+    zeros3_streammark1149_test.go:156: streammark1149 control=unique candidate=true round=2 reps=3 alloc=858287688 ns=1598534898 cpu=1963538000
+    zeros3_streammark1149_test.go:156: streammark1149 control=unique candidate=true round=3 reps=3 alloc=853979544 ns=1615657608 cpu=1968846000
+    zeros3_streammark1149_test.go:156: streammark1149 control=unique candidate=false round=3 reps=3 alloc=845843216 ns=1735449980 cpu=2125032000
+--- PASS: TestBacklogStreamMark1149Controlled (46.09s)
+    --- PASS: TestBacklogStreamMark1149Controlled/grouped (15.31s)
+    --- PASS: TestBacklogStreamMark1149Controlled/alternate (15.08s)
+    --- PASS: TestBacklogStreamMark1149Controlled/unique (15.70s)
+PASS

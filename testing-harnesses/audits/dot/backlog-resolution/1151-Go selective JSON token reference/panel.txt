@@ -1,0 +1,71 @@
+=== RUN   TestBacklogStreamJSON1151Pair
+--- PASS: TestBacklogStreamJSON1151Pair (0.00s)
+=== RUN   TestBacklogStreamJSON1151Native
+=== RUN   TestBacklogStreamJSON1151Native/actual-tenant/nested=false
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-tenant nested=false mode=0 round=0 records=7288 reps=3 alloc=28398648 ns=115225133 cpu=125228000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-tenant nested=false mode=1 round=0 records=7288 reps=3 alloc=15210328 ns=51506137 cpu=56328000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-tenant nested=false mode=2 round=0 records=7288 reps=3 alloc=16704064 ns=32516493 cpu=36307000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-tenant nested=false mode=1 round=1 records=7288 reps=3 alloc=15210712 ns=45024312 cpu=49239000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-tenant nested=false mode=2 round=1 records=7288 reps=3 alloc=16704512 ns=33935806 cpu=37909000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-tenant nested=false mode=0 round=1 records=7288 reps=3 alloc=28388192 ns=76623891 cpu=82781000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-tenant nested=false mode=2 round=2 records=7288 reps=3 alloc=16698512 ns=36862186 cpu=40371000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-tenant nested=false mode=0 round=2 records=7288 reps=3 alloc=28387768 ns=80199345 cpu=86105000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-tenant nested=false mode=1 round=2 records=7288 reps=3 alloc=15221064 ns=55702570 cpu=59829000
+=== RUN   TestBacklogStreamJSON1151Native/actual-tenant/nested=true
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-tenant nested=true mode=0 round=0 records=7288 reps=3 alloc=55196752 ns=151094665 cpu=170391000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-tenant nested=true mode=1 round=0 records=7288 reps=3 alloc=28617200 ns=96045782 cpu=105346000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-tenant nested=true mode=2 round=0 records=7288 reps=3 alloc=17071008 ns=47205236 cpu=53154000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-tenant nested=true mode=1 round=1 records=7288 reps=3 alloc=28621872 ns=78403013 cpu=86777000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-tenant nested=true mode=2 round=1 records=7288 reps=3 alloc=17076448 ns=52647386 cpu=58228000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-tenant nested=true mode=0 round=1 records=7288 reps=3 alloc=55201592 ns=854175164 cpu=1160034000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-tenant nested=true mode=2 round=2 records=7288 reps=3 alloc=17065696 ns=90789514 cpu=95720000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-tenant nested=true mode=0 round=2 records=7288 reps=3 alloc=55191608 ns=229090031 cpu=263964000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-tenant nested=true mode=1 round=2 records=7288 reps=3 alloc=28611808 ns=113745538 cpu=128164000
+=== RUN   TestBacklogStreamJSON1151Native/actual-branch/nested=false
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-branch nested=false mode=0 round=0 records=10844 reps=3 alloc=43433808 ns=164564267 cpu=180761000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-branch nested=false mode=1 round=0 records=10844 reps=3 alloc=23052504 ns=111832109 cpu=120420000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-branch nested=false mode=2 round=0 records=10844 reps=3 alloc=25124696 ns=71207771 cpu=79319000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-branch nested=false mode=1 round=1 records=10844 reps=3 alloc=23058200 ns=111685637 cpu=121420000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-branch nested=false mode=2 round=1 records=10844 reps=3 alloc=25129488 ns=85217244 cpu=96486000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-branch nested=false mode=0 round=1 records=10844 reps=3 alloc=43444896 ns=215334847 cpu=238343000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-branch nested=false mode=2 round=2 records=10844 reps=3 alloc=25124536 ns=75254728 cpu=83863000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-branch nested=false mode=0 round=2 records=10844 reps=3 alloc=43428136 ns=941115991 cpu=1160730000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-branch nested=false mode=1 round=2 records=10844 reps=3 alloc=23057480 ns=432324801 cpu=534679000
+=== RUN   TestBacklogStreamJSON1151Native/actual-branch/nested=true
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-branch nested=true mode=0 round=0 records=10844 reps=3 alloc=84591880 ns=259435180 cpu=288169000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-branch nested=true mode=1 round=0 records=10844 reps=3 alloc=43642784 ns=138596650 cpu=152905000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-branch nested=true mode=2 round=0 records=10844 reps=3 alloc=25687768 ns=82978174 cpu=90097000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-branch nested=true mode=1 round=1 records=10844 reps=3 alloc=43626640 ns=149506614 cpu=164573000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-branch nested=true mode=2 round=1 records=10844 reps=3 alloc=25682536 ns=77403884 cpu=85734000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-branch nested=true mode=0 round=1 records=10844 reps=3 alloc=84575960 ns=251336819 cpu=278687000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-branch nested=true mode=2 round=2 records=10844 reps=3 alloc=25686720 ns=73554761 cpu=81235000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-branch nested=true mode=0 round=2 records=10844 reps=3 alloc=84591400 ns=252833710 cpu=281939000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-branch nested=true mode=1 round=2 records=10844 reps=3 alloc=43643336 ns=1001742124 cpu=1272241000
+=== RUN   TestBacklogStreamJSON1151Native/actual-lifetime/nested=false
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-lifetime nested=false mode=0 round=0 records=48 reps=3 alloc=9847384 ns=44468402 cpu=49498000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-lifetime nested=false mode=1 round=0 records=48 reps=3 alloc=5609352 ns=16468663 cpu=19410000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-lifetime nested=false mode=2 round=0 records=48 reps=3 alloc=2627544 ns=9790617 cpu=10415000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-lifetime nested=false mode=1 round=1 records=48 reps=3 alloc=5602800 ns=16156321 cpu=18429000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-lifetime nested=false mode=2 round=1 records=48 reps=3 alloc=2621168 ns=13092134 cpu=14959000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-lifetime nested=false mode=0 round=1 records=48 reps=3 alloc=9845936 ns=42918190 cpu=48846000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-lifetime nested=false mode=2 round=2 records=48 reps=3 alloc=2627560 ns=15673531 cpu=16823000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-lifetime nested=false mode=0 round=2 records=48 reps=3 alloc=9840736 ns=35675867 cpu=38852000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-lifetime nested=false mode=1 round=2 records=48 reps=3 alloc=5602096 ns=28450996 cpu=30574000
+=== RUN   TestBacklogStreamJSON1151Native/actual-lifetime/nested=true
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-lifetime nested=true mode=0 round=0 records=48 reps=3 alloc=18605960 ns=55593640 cpu=62223000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-lifetime nested=true mode=1 round=0 records=48 reps=3 alloc=9992512 ns=38975836 cpu=46367000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-lifetime nested=true mode=2 round=0 records=48 reps=3 alloc=2637976 ns=11928036 cpu=14519000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-lifetime nested=true mode=1 round=1 records=48 reps=3 alloc=9996664 ns=29606701 cpu=35078000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-lifetime nested=true mode=2 round=1 records=48 reps=3 alloc=2637976 ns=17501909 cpu=18735000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-lifetime nested=true mode=0 round=1 records=48 reps=3 alloc=18599552 ns=59066619 cpu=69576000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-lifetime nested=true mode=2 round=2 records=48 reps=3 alloc=2638792 ns=19220684 cpu=22007000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-lifetime nested=true mode=0 round=2 records=48 reps=3 alloc=18604864 ns=58178223 cpu=65987000
+    zeros3_streamjson1151_test.go:282: streamjson1151 native=actual-lifetime nested=true mode=1 round=2 records=48 reps=3 alloc=10003056 ns=27562453 cpu=32400000
+--- PASS: TestBacklogStreamJSON1151Native (8.68s)
+    --- PASS: TestBacklogStreamJSON1151Native/actual-tenant/nested=false (0.65s)
+    --- PASS: TestBacklogStreamJSON1151Native/actual-tenant/nested=true (1.95s)
+    --- PASS: TestBacklogStreamJSON1151Native/actual-branch/nested=false (2.58s)
+    --- PASS: TestBacklogStreamJSON1151Native/actual-branch/nested=true (2.74s)
+    --- PASS: TestBacklogStreamJSON1151Native/actual-lifetime/nested=false (0.30s)
+    --- PASS: TestBacklogStreamJSON1151Native/actual-lifetime/nested=true (0.45s)
+PASS

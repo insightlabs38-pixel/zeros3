@@ -1,0 +1,67 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -151227,7 +151227,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "aa621b4678c63e78e14aa83cd225965b05de67497a6226cbc9092609bc35f566"
++const rgProducerSource = "823cadc9ad6e309587796e20bd1696e14be61276ed2d51a4fb98fb6c4bab29bb"
+ 
+ // END rgProducerSource
+ 
+@@ -214290,16 +214290,38 @@
+ func newStreamSet(hashes []uint64, limit int) (s streamSet, ok bool) {
+ 	n := uint64(len(hashes))
+ 	for p := uint(10); p >= 3; p-- {
+-		if n*uint64(p+1)/8 > uint64(limit) {
++		base := n * uint64(p+1)
++		if base/8 > uint64(limit) {
+ 			continue
+ 		}
++		// The sum of unary quotients is at most n. Only ambiguous sizes
++		// need an exact counting pass; do not allocate rejected bitstreams.
++		price := base + n
++		if (price+7)/8 > uint64(limit) {
++			price = base
++			last := uint64(0)
++			for _, h := range hashes {
++				v, _ := bits.Mul64(h, n<<p)
++				price += (v - last) >> p
++				last = v
++			}
++			if (price+7)/8 > uint64(limit) {
++				continue
++			}
++		}
+ 		var out []byte
++		if price != 0 {
++			out = make([]byte, 0, int((price+7)/8))
++		}
+ 		var acc uint64
+ 		var have uint
+ 		put := func(v uint64, k uint) {
+-			for ; k > 0; k-- {
+-				acc = acc<<1 | v>>(k-1)&1
+-				if have++; have == 8 {
++			for k > 0 {
++				take := min(k, 8-have)
++				acc = acc<<take | (v>>(k-take))&((uint64(1)<<take)-1)
++				have += take
++				k -= take
++				if have == 8 {
+ 					out, acc, have = append(out, byte(acc)), 0, 0
+ 				}
+ 			}
+@@ -214309,8 +214331,10 @@
+ 			v, _ := bits.Mul64(h, n<<p)
+ 			d := v - last
+ 			last = v
+-			for q := d >> p; q > 0; q-- {
+-				put(1, 1)
++			for q := d >> p; q > 0; {
++				k := min(q, 64)
++				put(^uint64(0), uint(k))
++				q -= k
+ 			}
+ 			put(0, 1)
+ 			put(d, p)

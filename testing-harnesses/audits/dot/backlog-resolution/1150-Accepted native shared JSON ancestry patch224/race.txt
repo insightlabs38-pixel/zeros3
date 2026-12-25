@@ -1,0 +1,17 @@
+=== RUN   TestBacklogStreamJSON1150Pair
+--- PASS: TestBacklogStreamJSON1150Pair (0.06s)
+=== RUN   TestBacklogStreamJSON1150Native
+=== RUN   TestBacklogStreamJSON1150Native/actual-tenant-chunk-metadata/nested=false
+=== RUN   TestBacklogStreamJSON1150Native/actual-tenant-chunk-metadata/nested=true
+=== RUN   TestBacklogStreamJSON1150Native/actual-branch-chunk-metadata/nested=false
+=== RUN   TestBacklogStreamJSON1150Native/actual-branch-chunk-metadata/nested=true
+=== RUN   TestBacklogStreamJSON1150Native/actual-lifetime-trace/nested=false
+=== RUN   TestBacklogStreamJSON1150Native/actual-lifetime-trace/nested=true
+--- PASS: TestBacklogStreamJSON1150Native (21.83s)
+    --- PASS: TestBacklogStreamJSON1150Native/actual-tenant-chunk-metadata/nested=false (2.73s)
+    --- PASS: TestBacklogStreamJSON1150Native/actual-tenant-chunk-metadata/nested=true (5.67s)
+    --- PASS: TestBacklogStreamJSON1150Native/actual-branch-chunk-metadata/nested=false (4.57s)
+    --- PASS: TestBacklogStreamJSON1150Native/actual-branch-chunk-metadata/nested=true (6.44s)
+    --- PASS: TestBacklogStreamJSON1150Native/actual-lifetime-trace/nested=false (0.97s)
+    --- PASS: TestBacklogStreamJSON1150Native/actual-lifetime-trace/nested=true (1.40s)
+PASS

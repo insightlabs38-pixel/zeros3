@@ -1,0 +1,56 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -214155,11 +214155,13 @@
+ 			m.series = b[at[2*p.series]:at[2*p.series+1]]
+ 		}
+ 	} else {
+-		if ts = streamJSON(b, p.tpath); ts == nil {
+-			return m, false
++		if p.spath == nil {
++			ts = streamJSON(b, p.tpath)
++		} else {
++			ts, m.series = streamJSONPair(b, p.tpath, p.spath)
+ 		}
+-		if p.spath != nil {
+-			m.series = streamJSON(b, p.spath)
++		if ts == nil {
++			return streamMark{}, false
+ 		}
+ 	}
+ 	m.series = m.series[:min(len(m.series), streamMaxSeries)]
+@@ -214191,6 +214193,35 @@
+ 	return b
+ }
+ 
++// streamJSONPair decodes shared object ancestors once for the time and
++// series paths. The existing single-path extraction handles each suffix and
++// the leaf's exact textual semantics; an absent time still ends the record.
++func streamJSONPair(b []byte, tpath, spath []string) ([]byte, []byte) {
++	for len(tpath) > 0 && len(spath) > 0 {
++		var o map[string]json.RawMessage
++		if json.Unmarshal(b, &o) != nil {
++			return nil, nil
++		}
++		if tpath[0] != spath[0] {
++			ts := streamJSON(o[tpath[0]], tpath[1:])
++			if ts == nil {
++				return nil, nil
++			}
++			return ts, streamJSON(o[spath[0]], spath[1:])
++		}
++		b = o[tpath[0]]
++		if b == nil {
++			return nil, nil
++		}
++		tpath, spath = tpath[1:], spath[1:]
++	}
++	ts := streamJSON(b, tpath)
++	if ts == nil {
++		return nil, nil
++	}
++	return ts, streamJSON(b, spath)
++}
++
+ func streamTime(b []byte, format string) (int64, bool) {
+ 	s := string(b)
+ 	unit := 0.0

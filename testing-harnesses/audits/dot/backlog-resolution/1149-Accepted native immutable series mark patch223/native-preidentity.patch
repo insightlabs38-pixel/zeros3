@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -214389,6 +214389,7 @@
+ 	records   int64
+ 	spans     []streamSpan // of the frames' blocks, for the catalog
+ 	undated   bool
++	markOwned bool // the current nonempty series came from an immutable owned clone
+ }
+ 
+ // streamChain is the chain's start for a segment: a frame belongs to one rule, stream and offset.
+@@ -214420,7 +214421,12 @@
+ 		m, ok := x.p.line(bytes.TrimSuffix(line, []byte("\n")))
+ 		switch {
+ 		case ok:
+-			m.series = bytes.Clone(m.series)
++			if x.markOwned && len(m.series) != 0 && bytes.Equal(x.mark.series, m.series) {
++				m.series = x.mark.series
++			} else {
++				m.series = bytes.Clone(m.series)
++			}
++			x.markOwned = true
+ 			x.mark = m
+ 			x.cur.records++
+ 			x.note(m)
