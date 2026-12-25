@@ -1,0 +1,12 @@
+=== RUN   TestBacklogPQ258NativeCache
+=== RUN   TestBacklogPQ258NativeCache/wide-1024-stats.parquet
+    zeros3_backlog_pq258_cache_test.go:129: family=wide-1024-stats.parquet compact_rows=4098 native_cache_cost=1681367
+=== RUN   TestBacklogPQ258NativeCache/wide-1024-nostats.parquet
+    zeros3_backlog_pq258_cache_test.go:129: family=wide-1024-nostats.parquet compact_rows=4098 native_cache_cost=1564631
+--- PASS: TestBacklogPQ258NativeCache (4.40s)
+    --- PASS: TestBacklogPQ258NativeCache/wide-1024-stats.parquet (2.18s)
+    --- PASS: TestBacklogPQ258NativeCache/wide-1024-nostats.parquet (2.22s)
+=== RUN   TestBacklogPQ304Preview
+    zeros3_backlog_pq304_test.go:77: exact admission cases=1600 predicted_saves=1366 no_saving=234 conservative_missed=0
+--- PASS: TestBacklogPQ304Preview (0.28s)
+PASS

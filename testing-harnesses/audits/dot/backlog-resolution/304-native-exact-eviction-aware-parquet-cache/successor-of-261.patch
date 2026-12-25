@@ -1,0 +1,79 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -164,7 +164,7 @@
+ //   164981    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+ //   167202    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+ //   170868    CLI dispatch, HTTP server/startup, and main
+-//   191716    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   191764    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -135530,7 +135530,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ecfc94e9094844cd030ccf1f83e0eeaf2515e0a886655310ea1a65f3bc0bac1d"
++const rgProducerSource = "423ccecc6e937c1515b3dc341b0b6e42a277148b3a2dc6f76d679d31a40d3fc4"
+ 
+ // END rgProducerSource
+ 
+@@ -179631,8 +179631,56 @@
+ 	if stock > cache.max/4 {
+ 		return true
+ 	}
+-	spare := cache.max - cache.cost
+-	return stock > spare && projected <= spare
++	return cache.compactSavesEvictionLocked(stock, projected)
++}
++
++// compactSavesEvictionLocked previews a bounded prefix of the existing FIFO.
++// It is advisory: actual insertion still owns admission and eviction. Choose
++// a more compact layout only when it avoids eviction of at least one currently
++// live entry, even if both representations would require some eviction.
++func (c *repReadCache) compactSavesEvictionLocked(wide, compact int64) bool {
++	spare := c.max - c.cost
++	needWide, needCompact := wide-spare, compact-spare
++	if needWide <= 0 || compact >= wide {
++		return false
++	}
++	if needCompact <= 0 {
++		return true
++	}
++	const most = 32
++	var seen [most]repCacheKey
++	var n int
++	var freed int64
++	for _, k := range c.order[:min(most, len(c.order))] {
++		if slices.Contains(seen[:n], k) {
++			continue
++		}
++		seen[n] = k
++		n++
++		var cost int64
++		if k.uuid != "" {
++			if e, ok := c.roots[k.uuid]; ok && e.ticket == binary.LittleEndian.Uint64(k.id[:8]) {
++				cost = e.cost
++			}
++		} else if k.derived {
++			if e, ok := c.derived[k.id]; ok {
++				cost = e.cost
++			}
++		} else if e, ok := c.reps[k.id]; ok {
++			cost = e.cost
++		}
++		if cost <= 0 {
++			continue
++		}
++		if freed >= needCompact {
++			return true // the wider admission would remove this live entry
++		}
++		freed += cost
++		if freed >= needWide {
++			return false // both admissions remove the same prefix
++		}
++	}
++	return false // larger or stale prefix: preserve existing wide layout
+ }
+ 
+ func (r *repPQRecipe) compactForCache() {

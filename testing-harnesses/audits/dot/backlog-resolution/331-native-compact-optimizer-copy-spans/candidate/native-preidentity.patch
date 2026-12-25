@@ -1,0 +1,264 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -151,20 +151,20 @@
+ //    94579    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //   114667    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+ //   128773    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   137359    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   138456    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   139595    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   141032    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   142269    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   143724    Verified decoded-window cache (B9)
+-//   146497    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   147842    Windowed and estimated similarity deltas (extracted dcore)
+-//   150522    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   158709    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   164981    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   167202    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   170868    CLI dispatch, HTTP server/startup, and main
+-//   191554    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   137443    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   138543    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   139682    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   141119    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   142356    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   143811    Verified decoded-window cache (B9)
++//   146584    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   147929    Windowed and estimated similarity deltas (extracted dcore)
++//   150609    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   158796    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   165068    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   167289    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
++//   170955    CLI dispatch, HTTP server/startup, and main
++//   191641    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -128938,6 +128938,13 @@
+ 	base         int32
+ }
+ 
++// rgCopy32 stores the exact same span when every scalar fits. Read-model
++// arithmetic widens before adding lengths or offsets.
++type rgCopy32 struct {
++	tpos, n, off uint32
++	base         int32
++}
++
+ type rgOpt struct {
+ 	kind        byte
+ 	label       string
+@@ -128948,15 +128955,16 @@
+ 	hdr         []int32 // own pieces every read fetches (envelope header, frame table)
+ 	units       []rgUnit
+ 	copies      []rgCopy
+-	dicts       []rgCopy // DF16 primed frames: frame span [tpos, tpos+n) reads base slot base at off ...
+-	dictN       []int64  // ... for dictN bytes, whatever part of the frame is read
+-	meta        int64    // allocated bytes of the record file (CDC: of a pin, charged while it has dependents)
+-	write       int64    // bytes a transition to the option writes
+-	depth       int      // recorded depth of a kept delta (dependents' bases must stay below it)
+-	loc         int      // locality slack of the encoder
+-	win         bool     // windowed codec
+-	sparse      bool     // XD chosen from the sparse extent matcher
+-	union       bool     // multi-base program matched over the union of its bases (B7), else refined base by base
++	copies32    []rgCopy32 // exact compact COPY spans, mutually exclusive with copies
++	dicts       []rgCopy   // DF16 primed frames: frame span [tpos, tpos+n) reads base slot base at off ...
++	dictN       []int64    // ... for dictN bytes, whatever part of the frame is read
++	meta        int64      // allocated bytes of the record file (CDC: of a pin, charged while it has dependents)
++	write       int64      // bytes a transition to the option writes
++	depth       int        // recorded depth of a kept delta (dependents' bases must stay below it)
++	loc         int        // locality slack of the encoder
++	win         bool       // windowed codec
++	sparse      bool       // XD chosen from the sparse extent matcher
++	union       bool       // multi-base program matched over the union of its bases (B7), else refined base by base
+ 	sum         [32]byte
+ 	rep         *authRepCand
+ 	compiled    *compiledAuthCandidate
+@@ -128978,6 +128986,34 @@
+ 	csegs       []rgSeg    // DF114: a concat representation's nested gzip/zstd spans (a read replays those it overlaps)
+ }
+ 
++func (o *rgOpt) compactCopies() {
++	if len(o.copies) < 8 {
++		return
++	}
++	for _, c := range o.copies {
++		if c.tpos < 0 || c.n < 0 || c.off < 0 || c.tpos > math.MaxUint32 || c.n > math.MaxUint32 || c.off > math.MaxUint32 {
++			return
++		}
++	}
++	cs := make([]rgCopy32, len(o.copies))
++	for i, c := range o.copies {
++		cs[i] = rgCopy32{uint32(c.tpos), uint32(c.n), uint32(c.off), c.base}
++	}
++	o.copies32, o.copies = cs, nil
++}
++
++func (o *rgOpt) copyCount() int {
++	return len(o.copies) + len(o.copies32)
++}
++
++func (o *rgOpt) copyAt(i int) rgCopy {
++	if o.copies32 == nil {
++		return o.copies[i]
++	}
++	c := o.copies32[i]
++	return rgCopy{int64(c.tpos), int64(c.n), int64(c.off), c.base}
++}
++
+ // pin reports a kept pin. Publishing a content's CDC option while something depends on it writes that same pin, so the two
+ // must read alike: charging the record of only the kept one made a hot plan replace a pin by itself in every pass (DF129).
+ func (o *rgOpt) pin() bool { return o.kind == rgKeep && o.chunky && len(o.bases) == 0 }
+@@ -130257,12 +130293,23 @@
+ 	at := t.hints(v)
+ 	at[0] = int32(rgFirstUnitFrom(o.units, a, int(at[0])))
+ 	g.touchUnits(o, a, b, t, depth, int(at[0]))
+-	c := rgFirstCopyFrom(o.copies, a, int(at[1]))
+-	at[1] = int32(c)
+-	for ; c < len(o.copies) && o.copies[c].tpos < b; c++ {
+-		cp := &o.copies[c]
+-		lo, hi := max(a, cp.tpos), min(b, cp.tpos+cp.n)
+-		g.touch(e, o.bases[cp.base], cp.off+lo-cp.tpos, cp.off+hi-cp.tpos, t, depth+1)
++	if cs := o.copies32; cs != nil {
++		c := rgFirstCopy32From(cs, a, int(at[1]))
++		at[1] = int32(c)
++		for ; c < len(cs) && int64(cs[c].tpos) < b; c++ {
++			cp := cs[c]
++			pos, off := int64(cp.tpos), int64(cp.off)
++			lo, hi := max(a, pos), min(b, pos+int64(cp.n))
++			g.touch(e, o.bases[cp.base], off+lo-pos, off+hi-pos, t, depth+1)
++		}
++	} else {
++		c := rgFirstCopyFrom(o.copies, a, int(at[1]))
++		at[1] = int32(c)
++		for ; c < len(o.copies) && o.copies[c].tpos < b; c++ {
++			cp := &o.copies[c]
++			lo, hi := max(a, cp.tpos), min(b, cp.tpos+cp.n)
++			g.touch(e, o.bases[cp.base], cp.off+lo-cp.tpos, cp.off+hi-cp.tpos, t, depth+1)
++		}
+ 	}
+ 	if len(o.dicts) == 0 {
+ 		return
+@@ -130336,6 +130383,31 @@
+ 	return lo
+ }
+ 
++func rgFirstCopy32From(cs []rgCopy32, a int64, h int) int {
++	if h > len(cs) || h > 0 && int64(cs[h-1].tpos)+int64(cs[h-1].n) > a {
++		return rgFirstCopy32(cs, a)
++	}
++	for k := h; k < min(h+8, len(cs)); k++ {
++		if int64(cs[k].tpos)+int64(cs[k].n) > a {
++			return k
++		}
++	}
++	return h + rgFirstCopy32(cs[h:], a)
++}
++
++func rgFirstCopy32(cs []rgCopy32, a int64) int {
++	lo, hi := 0, len(cs)
++	for lo < hi {
++		m := int(uint(lo+hi) >> 1)
++		if int64(cs[m].tpos)+int64(cs[m].n) <= a {
++			lo = m + 1
++		} else {
++			hi = m
++		}
++	}
++	return lo
++}
++
+ // touchUnits marks the own pieces of o's units that output [a, b) overlaps; k is the first (rgFirstUnit).
+ func (g *rgGraph) touchUnits(o *rgOpt, a, b int64, t *rgTouch, depth, k int) {
+ 	for ; k < len(o.units) && o.units[k].tpos < b; k++ {
+@@ -130855,7 +130927,7 @@
+ 					g.pc.st.LayoutHits++
+ 					break
+ 				}
+-				o.hdr, o.units, o.copies, o.dicts, o.dictN = nil, nil, nil, nil, nil
++				o.hdr, o.units, o.copies, o.copies32, o.dicts, o.dictN = nil, nil, nil, nil, nil, nil
+ 				g.pc.st.Corrupt++
+ 			}
+ 			g.pc.st.LayoutMisses++
+@@ -131122,6 +131194,7 @@
+ 		}
+ 	}
+ 	slices.SortFunc(o.copies, func(a, b rgCopy) int { return cmp.Compare(a.tpos, b.tpos) })
++	o.compactCopies()
+ 	slices.SortFunc(o.units, func(a, b rgUnit) int { return cmp.Compare(a.tpos, b.tpos) })
+ 	return nil
+ }
+@@ -136512,16 +136585,24 @@
+ 		w.u(uint64(u.p1 - u.p0))
+ 		end, p1 = u.tend, int64(u.p1)
+ 	}
+-	for _, cs := range [][]rgCopy{o.copies, o.dicts} {
+-		w.u(uint64(len(cs)))
+-		var end, off int64
+-		for _, c := range cs {
+-			w.i(c.tpos - end)
+-			w.i(c.n)
+-			w.i(c.off - off)
+-			w.u(uint64(c.base))
+-			end, off = c.tpos+c.n, c.off+c.n
+-		}
++	w.u(uint64(o.copyCount()))
++	var copyEnd, copyOff int64
++	for i := 0; i < o.copyCount(); i++ {
++		c := o.copyAt(i)
++		w.i(c.tpos - copyEnd)
++		w.i(c.n)
++		w.i(c.off - copyOff)
++		w.u(uint64(c.base))
++		copyEnd, copyOff = c.tpos+c.n, c.off+c.n
++	}
++	w.u(uint64(len(o.dicts)))
++	copyEnd, copyOff = 0, 0
++	for _, c := range o.dicts {
++		w.i(c.tpos - copyEnd)
++		w.i(c.n)
++		w.i(c.off - copyOff)
++		w.u(uint64(c.base))
++		copyEnd, copyOff = c.tpos+c.n, c.off+c.n
+ 	}
+ 	w.u(uint64(len(o.dictN)))
+ 	for _, n := range o.dictN {
+@@ -136583,6 +136664,9 @@
+ 	for range r.n(1) {
+ 		o.dictN = append(o.dictN, r.i())
+ 	}
++	if !r.bad {
++		o.compactCopies()
++	}
+ 	return !r.bad
+ }
+ 
+@@ -137896,7 +137980,7 @@
+ }
+ 
+ func (o *rgOpt) plainDelta() bool {
+-	return (o.kind == rgDelta || o.kind == rgKeep) && len(o.bases) == 1 && len(o.copies) > 0 && !o.zn7 && !o.win && !o.canon && !o.splice && o.rep == nil &&
++	return (o.kind == rgDelta || o.kind == rgKeep) && len(o.bases) == 1 && o.copyCount() > 0 && !o.zn7 && !o.win && !o.canon && !o.splice && o.rep == nil &&
+ 		o.compiled == nil && o.replay == rgReplayNone && !o.structured
+ }
+ 
+@@ -138368,7 +138452,7 @@
+ 		if err := g.layoutJoint(o, h, i, nd.size); err != nil {
+ 			return nil, err
+ 		}
+-		*budget -= len(o.copies)
++		*budget -= o.copyCount()
+ 		if g.pc != nil {
+ 			o.id = g.pc.key('O', []byte("joint"), sum[:], nd.sha[:])
+ 		}
+@@ -138385,6 +138469,9 @@
+ 		g.cprog[c] = rgProgJoint
+ 	}
+ 	o.copies, err = h.copies(i)
++	if err == nil {
++		o.compactCopies()
++	}
+ 	return err
+ }
+ 

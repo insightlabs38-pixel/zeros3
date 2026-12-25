@@ -1,0 +1,11 @@
+=== RUN   TestBacklogRank319Exact
+--- PASS: TestBacklogRank319Exact (12.01s)
+=== RUN   TestBacklogRank319Native
+=== RUN   TestBacklogRank319Native/32
+    zeros3_backlog_rank319_test.go:178: count=32 ranked=45c8a7494cb9b405fe0d2283d0e3f3876788a85dc84223ab33047238b476e57f changes=71827dbb69239402acb8514d3c1c6b7c0812d2aeb6367c16e4d097524457945e calls=32 dense_state_calls=0 nodes=32 options=158 components=99 applied=31 planned=6071 logical=13107 meta=9309 writes=15224 rank_seconds=0.000321296 wall=69.693534ms alloc=34511752
+=== RUN   TestBacklogRank319Native/288
+    zeros3_backlog_rank319_test.go:178: count=288 ranked=69d7b47eefe8396a3a25f00101c94307f04014311a6ed494acd8ed6325b41811 changes=f361f990ead3ab8b6a926442bc740451dfbc71a714bae3036fd0fad6f4fb8ec8 calls=288 dense_state_calls=0 nodes=288 options=1398 components=887 applied=282 planned=35655 logical=69313 meta=84267 writes=118957 rank_seconds=0.029307072 wall=592.40141ms alloc=438493600
+--- PASS: TestBacklogRank319Native (0.99s)
+    --- PASS: TestBacklogRank319Native/32 (0.17s)
+    --- PASS: TestBacklogRank319Native/288 (0.82s)
+PASS

@@ -1,0 +1,14 @@
+=== RUN   TestBacklogResume322PathCodec
+--- PASS: TestBacklogResume322PathCodec (0.10s)
+=== RUN   TestBacklogResume322Native
+=== RUN   TestBacklogResume322Native/32
+    zeros3_backlog_resume322_test.go:186: objects=32 paths=114 inventory=6733 files=40 reused=38 copied=2 logical=27941 wall=1.156416ms alloc=227320 mallocs=1560
+=== RUN   TestBacklogResume322Native/4096
+    zeros3_backlog_resume322_test.go:186: objects=4096 paths=8347 inventory=682675 files=4104 reused=4102 copied=2 logical=3892317 wall=63.167964ms alloc=10988120 mallocs=97740
+=== RUN   TestBacklogResume322Native/16384
+    zeros3_backlog_resume322_test.go:186: objects=16384 paths=31161 inventory=2689006 files=16392 reused=16390 copied=2 logical=15572541 wall=1.072798682s alloc=36330576 mallocs=357875
+--- PASS: TestBacklogResume322Native (11.65s)
+    --- PASS: TestBacklogResume322Native/32 (0.02s)
+    --- PASS: TestBacklogResume322Native/4096 (2.68s)
+    --- PASS: TestBacklogResume322Native/16384 (8.92s)
+PASS

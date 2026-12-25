@@ -1,0 +1,21 @@
+=== RUN   TestBacklogGraph313SharedLeaves
+=== RUN   TestBacklogGraph313SharedLeaves/real-cldr-crd-concat-16-true
+    zeros3_backlog_graph313_test.go:216: family=real-cldr-crd-concat keys=16 track=true epoch=0 pruned=0 graph_reads=38 counts=0e89f2f2e21c43df65af42c0025738a17879befffbb30e9191411974fe8edd7d wall=6.609268ms cpu=6.69ms alloc=1027832 objects=2510
+    zeros3_backlog_graph313_test.go:216: family=real-cldr-crd-concat keys=16 track=true epoch=1 pruned=0 graph_reads=34 counts=a7ed232cecab5077ae79944fe2edc440c0e9b11bfbafb8b93f3361b383c4c4a7 wall=6.863759ms cpu=6.953ms alloc=965008 objects=2442
+    zeros3_backlog_graph313_test.go:216: family=real-cldr-crd-concat keys=16 track=true epoch=2 pruned=0 graph_reads=33 counts=9564cad24733758e27552176a5c99ec6f90a412f67564c28c4da5c5ddd9fa477 wall=6.15928ms cpu=6.2ms alloc=1009288 objects=2482
+    zeros3_backlog_graph313_test.go:216: family=real-cldr-crd-concat keys=16 track=true epoch=3 pruned=0 graph_reads=35 counts=0770be24e8ec09e94f28cfbce26d976f255d00e96e1d2ae1eaddea3434cd0d7f wall=7.611121ms cpu=7.995ms alloc=1010312 objects=2553
+=== RUN   TestBacklogGraph313SharedLeaves/zeros3-24-false
+    zeros3_backlog_graph313_test.go:216: family=zeros3 keys=24 track=false epoch=0 pruned=0 graph_reads=52 counts=2fbe99536f82d2996171f4317894b1de40a347a4589ad5dfe2133c478aaf4dd2 wall=29.661349ms cpu=42.804ms alloc=7895912 objects=4440
+    zeros3_backlog_graph313_test.go:216: family=zeros3 keys=24 track=false epoch=1 pruned=0 graph_reads=50 counts=b9b2f91fbcbbc361c7a9124860388ff66768eb60115edb75bad86e1ec05c87d5 wall=30.429128ms cpu=41.562ms alloc=7613568 objects=4402
+    zeros3_backlog_graph313_test.go:216: family=zeros3 keys=24 track=false epoch=2 pruned=0 graph_reads=51 counts=036c079e14ece516e7da761bb8df9b6646d23b2056a95dad554fff9a465e3ab3 wall=22.104143ms cpu=32.569ms alloc=7752048 objects=4484
+    zeros3_backlog_graph313_test.go:216: family=zeros3 keys=24 track=false epoch=3 pruned=0 graph_reads=51 counts=ccb7b3f3e2dcc44bad3a254e9112abdfe4e4fc523f092b1c451a2febefe46001 wall=28.483144ms cpu=39.387ms alloc=7812584 objects=4537
+=== RUN   TestBacklogGraph313SharedLeaves/zeros3-24-true
+    zeros3_backlog_graph313_test.go:216: family=zeros3 keys=24 track=true epoch=0 pruned=0 graph_reads=48 counts=b6b5b28c1519fb08ca0ce7c5e8ee5610cfad10d0cf8275d20a59a0f1380f3601 wall=39.0186ms cpu=65.515ms alloc=7314336 objects=4313
+    zeros3_backlog_graph313_test.go:216: family=zeros3 keys=24 track=true epoch=1 pruned=0 graph_reads=48 counts=7562749f874acbdab7d2092e50b740c4881655b68f85504faf315fbfd94ff1cb wall=23.548344ms cpu=34.321ms alloc=7318592 objects=4358
+    zeros3_backlog_graph313_test.go:216: family=zeros3 keys=24 track=true epoch=2 pruned=0 graph_reads=50 counts=3e54b34ca3ac6e72da7aed991af42d93de370b609fd12f2deed7b8ecbc225097 wall=24.445328ms cpu=33.033ms alloc=7633152 objects=4513
+    zeros3_backlog_graph313_test.go:216: family=zeros3 keys=24 track=true epoch=3 pruned=0 graph_reads=52 counts=ef70bf61ff8ab12c957e1f5e944c34ccbf76b924dd03bffbd1658fa0c6b5384e wall=26.438382ms cpu=33.725ms alloc=7982352 objects=4667
+--- PASS: TestBacklogGraph313SharedLeaves (20.17s)
+    --- PASS: TestBacklogGraph313SharedLeaves/real-cldr-crd-concat-16-true (3.05s)
+    --- PASS: TestBacklogGraph313SharedLeaves/zeros3-24-false (8.38s)
+    --- PASS: TestBacklogGraph313SharedLeaves/zeros3-24-true (8.74s)
+PASS
