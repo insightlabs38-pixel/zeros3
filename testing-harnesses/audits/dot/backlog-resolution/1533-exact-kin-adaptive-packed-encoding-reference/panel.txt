@@ -1,0 +1,23 @@
+=== RUN   TestBacklogKinAdaptivePosting1533
+=== RUN   TestBacklogKinAdaptivePosting1533/uniform
+    zeros3_backlog_kin1533_test.go:51: kin1533 cohort=uniform arm=grouped bytes=63951406 build_ms=1435 build_alloc=70438176 read=7022998 pages_upper=2187
+    zeros3_backlog_kin1533_test.go:54: kin1533 cohort=uniform arm=adaptive bytes=53095397 build_ms=690 build_alloc=70568192 read=5750612 unique_pages=1824 packed_buckets=4096 scores=8
+    zeros3_backlog_kin1533_test.go:55: kin1533 timing cohort=uniform adaptive=false rep=0 ns=24694682 alloc=267056
+    zeros3_backlog_kin1533_test.go:55: kin1533 timing cohort=uniform adaptive=true rep=0 ns=24860152 alloc=310952
+    zeros3_backlog_kin1533_test.go:55: kin1533 timing cohort=uniform adaptive=true rep=1 ns=22265113 alloc=335528
+    zeros3_backlog_kin1533_test.go:55: kin1533 timing cohort=uniform adaptive=false rep=1 ns=23977630 alloc=250672
+    zeros3_backlog_kin1533_test.go:55: kin1533 timing cohort=uniform adaptive=false rep=2 ns=26913257 alloc=250672
+    zeros3_backlog_kin1533_test.go:55: kin1533 timing cohort=uniform adaptive=true rep=2 ns=21924920 alloc=376232
+=== RUN   TestBacklogKinAdaptivePosting1533/clustered
+    zeros3_backlog_kin1533_test.go:51: kin1533 cohort=clustered arm=grouped bytes=33572725 build_ms=1414 build_alloc=70438144 read=3441035 pages_upper=1317
+    zeros3_backlog_kin1533_test.go:54: kin1533 cohort=clustered arm=adaptive bytes=29742657 build_ms=736 build_alloc=70510832 read=2996374 unique_pages=1157 packed_buckets=4096 scores=128
+    zeros3_backlog_kin1533_test.go:55: kin1533 timing cohort=clustered adaptive=false rep=0 ns=25741583 alloc=209616
+    zeros3_backlog_kin1533_test.go:55: kin1533 timing cohort=clustered adaptive=true rep=0 ns=29554015 alloc=263144
+    zeros3_backlog_kin1533_test.go:55: kin1533 timing cohort=clustered adaptive=true rep=1 ns=18159253 alloc=279272
+    zeros3_backlog_kin1533_test.go:55: kin1533 timing cohort=clustered adaptive=false rep=1 ns=12755462 alloc=209616
+    zeros3_backlog_kin1533_test.go:55: kin1533 timing cohort=clustered adaptive=false rep=2 ns=13890906 alloc=200016
+    zeros3_backlog_kin1533_test.go:55: kin1533 timing cohort=clustered adaptive=true rep=2 ns=31387743 alloc=261736
+--- PASS: TestBacklogKinAdaptivePosting1533 (5.05s)
+    --- PASS: TestBacklogKinAdaptivePosting1533/uniform (2.56s)
+    --- PASS: TestBacklogKinAdaptivePosting1533/clustered (2.49s)
+PASS

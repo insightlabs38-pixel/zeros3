@@ -1,0 +1,57 @@
+=== RUN   TestBacklogKinPrefix1532
+=== RUN   TestBacklogKinPrefix1532/real
+    zeros3_backlog_kin1532_test.go:19: kin1532 cohort=real prefix=0 records=48 forward=16338 inverted=17686 directory=16 build_ms=0 build_alloc=1072624 bytes_read=16086 unique_pages=5 scores=10
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=real prefix=0 rep=0 ns=347585 alloc=58008
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=real prefix=0 rep=1 ns=152350 alloc=58008
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=real prefix=0 rep=2 ns=306203 alloc=58008
+    zeros3_backlog_kin1532_test.go:19: kin1532 cohort=real prefix=4 records=48 forward=16338 inverted=17805 directory=136 build_ms=0 build_alloc=1073600 bytes_read=16085 unique_pages=5 scores=10
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=real prefix=4 rep=0 ns=380695 alloc=48064
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=real prefix=4 rep=1 ns=391451 alloc=48064
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=real prefix=4 rep=2 ns=198189 alloc=46016
+    zeros3_backlog_kin1532_test.go:19: kin1532 cohort=real prefix=8 records=48 forward=16338 inverted=19670 directory=2056 build_ms=0 build_alloc=1089936 bytes_read=13083 unique_pages=5 scores=10
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=real prefix=8 rep=0 ns=494236 alloc=51456
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=real prefix=8 rep=1 ns=431751 alloc=51568
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=real prefix=8 rep=2 ns=499114 alloc=51520
+    zeros3_backlog_kin1532_test.go:19: kin1532 cohort=real prefix=12 records=48 forward=16338 inverted=49629 directory=32776 build_ms=0 build_alloc=1382544 bytes_read=4272 unique_pages=5 scores=10
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=real prefix=12 rep=0 ns=489469 alloc=60656
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=real prefix=12 rep=1 ns=523080 alloc=60608
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=real prefix=12 rep=2 ns=222677 alloc=60696
+=== RUN   TestBacklogKinPrefix1532/uniform
+    zeros3_backlog_kin1532_test.go:19: kin1532 cohort=uniform prefix=10 records=120000 forward=50160012 inverted=63926989 directory=8200 build_ms=802 build_alloc=70239888 bytes_read=23655247 unique_pages=6022 scores=8
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=uniform prefix=10 rep=0 ns=84496698 alloc=659208
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=uniform prefix=10 rep=1 ns=96090662 alloc=724744
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=uniform prefix=10 rep=2 ns=87694962 alloc=724744
+    zeros3_backlog_kin1532_test.go:19: kin1532 cohort=uniform prefix=12 records=120000 forward=50160012 inverted=63951406 directory=32776 build_ms=1697 build_alloc=70478992 bytes_read=7022998 unique_pages=2125 scores=8
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=uniform prefix=12 rep=0 ns=34331067 alloc=464360
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=uniform prefix=12 rep=1 ns=33157761 alloc=413160
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=uniform prefix=12 rep=2 ns=41615451 alloc=380392
+    zeros3_backlog_kin1532_test.go:19: kin1532 cohort=uniform prefix=14 records=120000 forward=50160012 inverted=64048973 directory=131080 build_ms=1570 build_alloc=71404688 bytes_read=1847380 unique_pages=950 scores=8
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=uniform prefix=14 rep=0 ns=6874509 alloc=219208
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=uniform prefix=14 rep=1 ns=7661947 alloc=211016
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=uniform prefix=14 rep=2 ns=6104126 alloc=223304
+    zeros3_backlog_kin1532_test.go:19: kin1532 cohort=uniform prefix=16 records=120000 forward=50160012 inverted=64439249 directory=524296 build_ms=717 build_alloc=74828944 bytes_read=469084 unique_pages=616 scores=8
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=uniform prefix=16 rep=0 ns=1879838 alloc=160376
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=uniform prefix=16 rep=1 ns=1852537 alloc=164728
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=uniform prefix=16 rep=2 ns=2518482 alloc=160504
+=== RUN   TestBacklogKinPrefix1532/clustered
+    zeros3_backlog_kin1532_test.go:19: kin1532 cohort=clustered prefix=10 records=120000 forward=50160012 inverted=33548668 directory=8200 build_ms=1234 build_alloc=70239888 bytes_read=11541360 unique_pages=3049 scores=128
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=clustered prefix=10 rep=0 ns=78468945 alloc=486760
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=clustered prefix=10 rep=1 ns=60202778 alloc=429416
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=clustered prefix=10 rep=2 ns=51138374 alloc=458088
+    zeros3_backlog_kin1532_test.go:19: kin1532 cohort=clustered prefix=12 records=120000 forward=50160012 inverted=33572725 directory=32776 build_ms=705 build_alloc=70478992 bytes_read=3441035 unique_pages=1265 scores=128
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=clustered prefix=12 rep=0 ns=12862479 alloc=267496
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=clustered prefix=12 rep=1 ns=12874527 alloc=267496
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=clustered prefix=12 rep=2 ns=14193282 alloc=267496
+    zeros3_backlog_kin1532_test.go:19: kin1532 cohort=clustered prefix=14 records=120000 forward=50160012 inverted=33668967 directory=131080 build_ms=1321 build_alloc=71404688 bytes_read=912717 unique_pages=702 scores=128
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=clustered prefix=14 rep=0 ns=5890103 alloc=188440
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=clustered prefix=14 rep=1 ns=4982713 alloc=182552
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=clustered prefix=14 rep=2 ns=4862951 alloc=199960
+    zeros3_backlog_kin1532_test.go:19: kin1532 cohort=clustered prefix=16 records=120000 forward=50160012 inverted=34053954 directory=524296 build_ms=583 build_alloc=74828944 bytes_read=239295 unique_pages=539 scores=128
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=clustered prefix=16 rep=0 ns=2787908 alloc=176792
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=clustered prefix=16 rep=1 ns=2431772 alloc=176760
+    zeros3_backlog_kin1532_test.go:20: kin1532 timing cohort=clustered prefix=16 rep=2 ns=1785395 alloc=175768
+--- PASS: TestBacklogKinPrefix1532 (11.92s)
+    --- PASS: TestBacklogKinPrefix1532/real (0.02s)
+    --- PASS: TestBacklogKinPrefix1532/uniform (6.77s)
+    --- PASS: TestBacklogKinPrefix1532/clustered (4.87s)
+PASS
