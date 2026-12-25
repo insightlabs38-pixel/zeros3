@@ -180,8 +180,12 @@ func TestDF193Find(t *testing.T) {
 			t.Errorf("%s: %d bytes in codec %d, %d in codec %d without code records", v.name, n, codec, m, other)
 		}
 	}
+	digits := make([]byte, 60000) // UTF-16: every second byte could be the highest of a word
+	for i := 1; i < len(digits); i += 2 {
+		digits[i] = '4' + byte(i*i%31%6)
+	}
 	for name, p := range map[string][]byte{
-		"text": text, "noise": genRandomBytes(7, 60000), "zeros": make([]byte, 60000), "csv": df173Lines(3, "csv", 1500), "log": df173Lines(4, "log", 900),
+		"digits": digits, "text": text, "noise": genRandomBytes(7, 60000), "zeros": make([]byte, 60000), "csv": df173Lines(3, "csv", 1500), "log": df173Lines(4, "log", 900),
 		"points": df173Points(5, 2000, 3), "grid": df139Array(30000, 2, 0, true, df139Terrain(30000, 1201)), "short": x[:mcMinRecord],
 	} {
 		if z, sure := mcRecord(nil, p); z != nil || sure || mcSure(p) {
@@ -448,5 +452,38 @@ func TestDF193Lifecycle(t *testing.T) {
 	b5Repack(t, dir, repackOptions{Tier: "cold", Recompress: true})
 	if n := count(); n != 0 {
 		t.Fatalf("%d code records rewritten without code", n)
+	}
+}
+
+// TestDF193OldPacks: a pack in which every record is coded already, by a build without code records, is found by a sample.
+func TestDF193OldPacks(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts the physical codec of CDC chunks
+	objs := map[string][]byte{"x86": df193X86(30, 700<<10)}
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	b5PutAll(t, s, objs)
+	s.Close()
+	packCode = false
+	defer func() { packCode = true }()
+	b5Repack(t, dir, repackOptions{Recompress: true})
+	packCode = true
+	selected := func() int { // by the sample alone: other rules take a pack for a raw manifest in it
+		t.Helper()
+		s, err := OpenStore(dir)
+		mustOK(t, err)
+		defer s.Close()
+		b5CheckAll(t, s, objs)
+		rr, err := s.reachabilityScan(false, nil)
+		mustOK(t, err)
+		var res RepackResult
+		return len(s.selectTableGain(s.packUsagesLive(rr.liveSet()), nil, rr.liveSet(), archiveMinBenefit, &res))
+	}
+	if n := selected(); n != 1 {
+		t.Fatalf("%d packs of static code selected", n)
+	}
+	b5Repack(t, dir, repackOptions{Recompress: true})
+	if n := selected(); n != 0 {
+		t.Fatalf("%d packs of code records selected", n)
 	}
 }
