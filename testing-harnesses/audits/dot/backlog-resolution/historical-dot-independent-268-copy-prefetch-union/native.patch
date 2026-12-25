@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137106,10 +137106,24 @@
+ 	if len(cs) > 1 || len(cs) == 1 && cs[0].n > 2*xdPieceSize { // DF125: or one COPY over several pieces
+ 		slices.SortFunc(cs, func(a, b authCopy) int { return cmp.Or(cmp.Compare(a.base, b.base), cmp.Compare(a.src, b.src)) })
+ 		// The pin pieces behind these intervals are independent reads: start them together.
+-		for _, c := range cs {
++		for j := 0; j < len(cs); {
++			c := cs[j]
++			hi, k := c.src+c.n, j+1
++			// Join only overlapping or touching prefetch intervals, and
++			// only within the original per-call prefetch budget. No gaps
++			// or new source bytes are prefetched by this optimization.
++			for k < len(cs) && cs[k].base == c.base && cs[k].src <= hi {
++				end := max(hi, cs[k].src+cs[k].n)
++				if end-c.src > authPrefetchBytes {
++					break
++				}
++				hi = end
++				k++
++			}
+ 			if pf, ok := bases[c.base].(authPrefetcher); ok {
+-				pf.prefetch(c.src, c.n)
++				pf.prefetch(c.src, hi-c.src)
+ 			}
++			j = k
+ 		}
+ 	}
+ 	for j := 0; j < len(cs); {
+@@ -153536,7 +153550,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "90193ee594c00947d85425134fd01f73a09fe680356411f675832c1352985be1"
++const rgProducerSource = "207051f9a41e03d0bc64df372b2637a339be5b5d2781c09b98fec27ad17f8b2b"
+ 
+ // END rgProducerSource
+ 

@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -53579,6 +53579,9 @@
+ 	// content, when set, hears about the chunks of every sound root's content, by the list in its manifest or part:
+ 	// not about list nodes, and not about the bodies and bases that serve the content (section 16zp).
+ 	content func(bucket, key string, sum [32]byte, n int64)
++	// Test-only exact native logical root witness for budget delta economics.
++	logicalRoot1357 func(st *reachStep, v *reachManifest)
++	logicalPart1357 func(bucket, key, upload string, number int, refs []chunkRef)
+ 	// keepManifests retains the decoded manifest of every live root in the result
+ 	// (deep verification checks whole objects from them).
+ 	keepManifests bool
+@@ -53996,6 +53999,9 @@
+ 								o.content(up.bucket, up.key, d, c.Length)
+ 							}
+ 						}
++						if o.logicalPart1357 != nil {
++							o.logicalPart1357(up.bucket, up.key, up.uploadID, p.partNumber, valid)
++						}
+ 						own.part(up.bucket, up.key, p.size)
+ 						want(scopeMultipart, up.bucket, up.key, nil, valid, true)
+ 					}
+@@ -54061,6 +54067,9 @@
+ 				if o.cur != nil && st.scope == scopeCurrent {
+ 					o.cur(st.bucket, st.key, st.size, v, "")
+ 				}
++				if o.logicalRoot1357 != nil {
++					o.logicalRoot1357(st, v)
++				}
+ 				if o.content != nil {
+ 					prev := int64(0)
+ 					for i, end := range v.ends {

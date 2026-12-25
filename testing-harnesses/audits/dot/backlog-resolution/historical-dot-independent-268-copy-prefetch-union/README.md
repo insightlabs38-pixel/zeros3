@@ -1,0 +1,6 @@
+# Independent native patch #268: coalesce exact overlapping authenticated COPY prefetch requests
+Exact DF187. After existing sort, merge only overlapping/touching intervals of the same base and only within original per-call prefetch budget. No gaps, no additional source bytes or changed ordinary read extent; existing exact pin/proof and read behavior unchanged. 
+Three pinned authentic Go SSA 1.26/1.27 source release pairs, exact whole and selected native bytes, including cold sparse-range. Whole prefetch calls 16,895→4,588 / 2,766→643 / 2,702→948 (65–77% fewer) and whole allocations approx 7.21→6.65 / 2.06→1.89 / 2.49→2.40 MB. Sparse range calls 13,911→4,759 / 5,414→880 / 11,683→4,026 (66–84% fewer). Physical bytes exactly equal across all stock/candidate arms: whole 1,953,426 / 614,192 / 858,532; range and sparse range 16,461,078 / 9,052,933 / 23,056,745. Wall time mixed; no broad throughput or network savings claim. Native normal/race, producer identity and exact no-fuzz patch replay passed. Independent from #267 and other patches.
+
+
+Exact original historical artifact sha256: c63eacab2b465d3e99b096b10e52d1df554ac876e54e3e52c397b83741c24532. Independent study or checkpoint; not a cumulative patch.

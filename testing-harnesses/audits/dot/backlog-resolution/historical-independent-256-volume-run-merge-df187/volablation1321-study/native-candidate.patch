@@ -1,0 +1,95 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -191694,10 +191694,90 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	// Only multi-run intersections need the combined sweep. Keep the
++	// ordinary merge for the common zero/one intersection and preserve
++	// immutable authenticated tree/run loads on every path.
++	if len(v.runs) < 2 {
++		for _, run := range v.runs {
++			out = volMerge(out, volClip(run, b0, b1))
++		}
++		return out, nil
++	}
++	var layers [volMaxRuns + 1][]volRow
++	layers[0] = out
++	n := 1
+ 	for _, run := range v.runs {
+-		out = volMerge(out, volClip(run, b0, b1))
++		i, _ := slices.BinarySearchFunc(run, b0, func(x volRow, b uint64) int {
++			if x.end() <= b {
++				return -1
++			}
++			return 1
++		})
++		if i < len(run) && run[i].start < b1 {
++			layers[n] = run[i:]
++			n++
++		}
++	}
++	if n == 1 {
++		return out, nil
++	}
++	if n == 2 {
++		return volMerge(out, volClip(layers[1], b0, b1)), nil
++	}
++	return volMergeRuns(layers[:n], b0, b1), nil
++}
++
++// volMergeRuns emits each visible range once. The latest active run wins;
++// a lower run's interior boundaries cannot split it. Cursors jump over
++// covered rows without allocating intermediate merged arrays.
++func volMergeRuns(layers [][]volRow, b0, b1 uint64) []volRow {
++	var curs [volMaxRuns + 1]int
++	idx := curs[:len(layers)]
++	out := make([]volRow, 0, len(layers[0]))
++	for pos := b0; pos < b1; {
++		winner := -1
++		future := b1
++		for k, rows := range layers {
++			i := idx[k]
++			if i < len(rows) && rows[i].end() <= pos {
++				if i+1 < len(rows) && rows[i+1].end() <= pos {
++					j, _ := slices.BinarySearchFunc(rows[i+1:], pos, func(r volRow, p uint64) int {
++						if r.end() <= p {
++							return -1
++						}
++						return 1
++					})
++					i += j + 1
++				} else {
++					i++
++				}
++				idx[k] = i
++			}
++			if i == len(rows) {
++				continue
++			}
++			r := rows[i]
++			if r.start <= pos {
++				winner = k
++			} else {
++				future = min(future, r.start)
++			}
++		}
++		if winner < 0 {
++			pos = future
++			continue
++		}
++		r := layers[winner][idx[winner]]
++		end := min(r.end(), b1)
++		for k := winner + 1; k < len(layers); k++ {
++			if i := idx[k]; i < len(layers[k]) {
++				end = min(end, layers[k][i].start)
++			}
++		}
++		out = volAppendRow(out, r.part(pos, end))
++		pos = end
+ 	}
+-	return out, nil
++	return out
+ }
+ 
+ // next returns the first block at or after b that a tree entry or a run row may allocate.

@@ -1,0 +1,306 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102780,8 +102780,12 @@
+ 		return nil, err
+ 	}
+ 	defer closeBundles(s)
++	return verifyOpenArchives(s, len(names))
++}
++
++func verifyOpenArchives(s *Store, count int) ([]ArchiveStats, error) {
+ 	all := s.bundles.archives
+-	if len(all) != len(names) {
++	if len(all) != count {
+ 		return nil, errors.New("archive: not an archive among the files; use `zeros3 bundle inspect -verify` for bundles")
+ 	}
+ 	var out []ArchiveStats
+@@ -152209,7 +152213,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "eca58aec22754d7664b7aba9e82226dbad22c464b51751617c87565496ed5084"
++const rgProducerSource = "a7c93c9bf78488fdaa222e5c2ebfe1ba5d5615103ae1e298f9488fb8d9dc455b"
+ 
+ // END rgProducerSource
+ 
+@@ -222268,15 +222272,198 @@
+ 	Verified time.Time `json:"verified,omitzero"`
+ }
+ 
++// PoolMediaReceipt records the last full successful local readback of a
++// complete archive set for an exact catalog root. Domains are operator claims;
++// these receipts never participate in online placement, repair or promises.
++type PoolMediaArchive struct {
++	ID     string   `json:"archive"`
++	Domain string   `json:"domain"`
++	Bytes  int64    `json:"bytes"`
++	Bases  []string `json:"bases,omitempty"` // exact native archive dependencies within this verified set
++}
++type PoolMediaReceipt struct {
++	Name     string             `json:"name"`
++	ReadBack time.Time          `json:"read_back"`
++	Parts    string             `json:"parts_sha256"`
++	Archives []PoolMediaArchive `json:"archives"`
++}
++type PoolMediaStatus struct {
++	Root  string             `json:"root"`
++	Media []PoolMediaReceipt `json:"media"`
++}
++type poolMediaPath struct{ domain, path string }
++
++func poolPartsDigest(parts []PoolPart) string {
++	b, _ := json.Marshal(parts)
++	sum := sha256.Sum256(b)
++	return hex.EncodeToString(sum[:])
++}
++func (r *PoolMediaReceipt) valid(parts []PoolPart) bool {
++	if !validBuildJob(r.Name) || r.ReadBack.IsZero() || r.Parts != poolPartsDigest(parts) || len(r.Archives) == 0 {
++		return false
++	}
++	byID := make(map[string]int, len(r.Archives))
++	for i, a := range r.Archives {
++		if _, e := decodeHexSHA256(a.ID); e != nil || a.Domain == "" || a.Bytes <= 0 {
++			return false
++		}
++		if _, ok := byID[a.ID]; ok {
++			return false
++		}
++		byID[a.ID] = i
++	}
++	// The receipt is one complete historical recovery set. Every exact native
++	// dependency must be present and the archive graph must be acyclic.
++	remaining := make([]int, len(r.Archives))
++	dependents := make([][]int, len(r.Archives))
++	var ready []int
++	for i, a := range r.Archives {
++		seen := map[int]bool{}
++		for _, base := range a.Bases {
++			j, ok := byID[base]
++			if !ok || i == j || seen[j] {
++				return false
++			}
++			seen[j] = true
++			remaining[i]++
++			dependents[j] = append(dependents[j], i)
++		}
++		if remaining[i] == 0 {
++			ready = append(ready, i)
++		}
++	}
++	for at := 0; at < len(ready); at++ {
++		for _, i := range dependents[ready[at]] {
++			remaining[i]--
++			if remaining[i] == 0 {
++				ready = append(ready, i)
++			}
++		}
++	}
++	return len(ready) == len(r.Archives)
++}
++
++// poolReadMedia reads and verifies the very archive handles used for exact
++// root comparisons. Paths are deliberately omitted from the durable catalog;
++// archive identities and declared domains describe the complete supplied set.
++func poolReadMedia(name string, files []poolMediaPath, parts []PoolPart) (PoolMediaReceipt, error) {
++	var out PoolMediaReceipt
++	if !validBuildJob(name) || len(files) == 0 || len(parts) == 0 {
++		return out, poolErr("media name, archive paths and exact root required")
++	}
++	domains := map[string]string{}
++	var paths []string
++	for _, f := range files {
++		path, e := filepath.Abs(f.path)
++		if e != nil || f.domain == "" || f.path == "" || domains[path] != "" {
++			return out, poolErr("media archive names and domains must be distinct paths")
++		}
++		domains[path] = f.domain
++		paths = append(paths, path)
++	}
++	s, e := openBundles(paths, false)
++	if e != nil {
++		return out, e
++	}
++	defer closeBundles(s)
++	st, e := verifyOpenArchives(s, len(paths))
++	if e != nil {
++		return out, e
++	}
++	for _, p := range parts {
++		state, e := s.poolLook(&p)
++		if e != nil || state != "held" {
++			return out, poolErr("archive set does not hold exact %s: %s %v", p.String(), state, e)
++		}
++	}
++	for _, a := range s.bundles.archives {
++		domain := domains[a.name]
++		if domain == "" {
++			return out, poolErr("archive path identity differs")
++		}
++		out.Archives = append(out.Archives, PoolMediaArchive{ID: hex.EncodeToString(a.id[:]), Domain: domain, Bytes: a.size, Bases: slices.Clone(a.hdr.Bases)})
++	}
++	if len(st) != len(out.Archives) {
++		return out, poolErr("archive verification count")
++	}
++	slices.SortFunc(out.Archives, func(a, b PoolMediaArchive) int { return strings.Compare(a.ID, b.ID) })
++	out.Name, out.Parts, out.ReadBack = name, poolPartsDigest(parts), time.Now().UTC()
++	if !out.valid(parts) {
++		return PoolMediaReceipt{}, poolErr("invalid complete media receipt")
++	}
++	return out, nil
++}
++func (c *PoolCatalog) mediaRoot(name string) *PoolRoot {
++	for i := range c.Lineages {
++		if r := c.Lineages[i].root(name); r != nil && !r.Drop {
++			return r
++		}
++	}
++	return nil
++}
++func (p *poolClient) mediaAdd(root, name string, files []poolMediaPath) (PoolMediaStatus, error) {
++	st := PoolMediaStatus{Root: root}
++	r := p.cat.mediaRoot(root)
++	if r == nil {
++		return st, poolErr("no current pool root %q", root)
++	}
++	parts := slices.Clone(r.Parts)
++	receipt, e := poolReadMedia(name, files, parts)
++	if e != nil {
++		return st, e
++	}
++	e = p.change(func(c *PoolCatalog) error {
++		n := c.mediaRoot(root)
++		if n == nil || !slices.Equal(n.Parts, parts) {
++			return poolErr("pool root changed during local media readback")
++		}
++		for i, m := range n.Media {
++			if m.Name == name {
++				n.Media[i] = receipt
++				return nil
++			}
++		}
++		n.Media = append(n.Media, receipt)
++		return nil
++	})
++	if e == nil {
++		st.Media = p.cat.mediaRoot(root).Media
++	}
++	return st, e
++}
++func (p *poolClient) mediaRemove(root, name string) (PoolMediaStatus, error) {
++	st := PoolMediaStatus{Root: root}
++	if !validBuildJob(name) {
++		return st, poolErr("media name is required")
++	}
++	e := p.change(func(c *PoolCatalog) error {
++		r := c.mediaRoot(root)
++		if r == nil {
++			return poolErr("no current pool root %q", root)
++		}
++		i := slices.IndexFunc(r.Media, func(m PoolMediaReceipt) bool { return m.Name == name })
++		if i < 0 {
++			return poolErr("no offline media %q", name)
++		}
++		r.Media = append(r.Media[:i], r.Media[i+1:]...)
++		return nil
++	})
++	if e == nil {
++		st.Media = p.cat.mediaRoot(root).Media
++	}
++	return st, e
++}
++
+ // PoolRoot is one root and where it is. A capture's parts are its members and then its record.
+ type PoolRoot struct {
+-	Name   string     `json:"name"` // snapshot:ID, volume:ID@N, tree:ID@N or capture:ID@N
+-	Parts  []PoolPart `json:"parts"`
+-	Chunks int64      `json:"chunks"`
+-	Bytes  int64      `json:"bytes"`
+-	Added  time.Time  `json:"added"`
+-	Drop   bool       `json:"drop,omitempty"` // to be forgotten; stays until every member has dropped it
+-	Copies []PoolCopy `json:"copies,omitempty"`
++	Name   string             `json:"name"` // snapshot:ID, volume:ID@N, tree:ID@N or capture:ID@N
++	Parts  []PoolPart         `json:"parts"`
++	Chunks int64              `json:"chunks"`
++	Bytes  int64              `json:"bytes"`
++	Added  time.Time          `json:"added"`
++	Drop   bool               `json:"drop,omitempty"` // to be forgotten; stays until every member has dropped it
++	Copies []PoolCopy         `json:"copies,omitempty"`
++	Media  []PoolMediaReceipt `json:"offline_media,omitempty"` // historical readback only, not a live copy
+ }
+ 
+ func (r *PoolRoot) copyAt(member string) *PoolCopy {
+@@ -222412,6 +222599,14 @@
+ 					return bad("root %s: part %d", r.Name, k)
+ 				}
+ 			}
++			mediaNames := map[string]bool{}
++			for i := range r.Media {
++				m := &r.Media[i]
++				if mediaNames[m.Name] || !m.valid(r.Parts) {
++					return bad("root %s: invalid offline media %q", r.Name, m.Name)
++				}
++				mediaNames[m.Name] = true
++			}
+ 			for _, x := range r.Copies {
+ 				if !names[x.Member] || slices.ContainsFunc(x.Made, func(k int) bool { return k < 0 || k >= len(r.Parts) }) {
+ 					return bad("root %s: copy at %q", r.Name, x.Member)
+@@ -223466,6 +223661,7 @@
+ 	Skew    float64            `json:"skew"`  // the fullest member's use over the average
+ 	Short   []PoolShort        `json:"short,omitempty"`
+ 	Notes   []string           `json:"notes,omitempty"`
++	Offline []PoolMediaStatus  `json:"offline_media,omitempty"` // historical verified sets; not part of Whole/Short
+ }
+ 
+ type PoolMemberStatus struct {
+@@ -223494,6 +223690,13 @@
+ func (p *poolClient) status(deep bool) (st PoolStatus, err error) {
+ 	c := p.cat
+ 	st = PoolStatus{Pool: c.ID, Name: c.Name, Home: c.Home, Epoch: c.Epoch, Seq: c.Seq, Copies: c.Copies, Members: make([]PoolMemberStatus, len(c.Members))}
++	for _, l := range c.Lineages {
++		for _, r := range l.Roots {
++			if !r.Drop && len(r.Media) > 0 {
++				st.Offline = append(st.Offline, PoolMediaStatus{Root: r.Name, Media: r.Media})
++			}
++		}
++	}
+ 	type copyOf struct {
+ 		r *PoolRoot
+ 		l *PoolLineage
+@@ -223796,6 +223999,8 @@
+          ROOT: snapshot:ID, volume:ID[@N], tree:ID[@N] or capture:ID[@N]
+          -dry-run             only say where it would go and why
+   status [-deep]              ask the members for every copy; -deep: they read every byte. Exits 1 if copies are missing
++  media-add -name NAME -archive DOMAIN=FILE... ROOT   verify a complete local archive set; record historical readback
++  media-remove -name NAME ROOT   forget the historical receipt, never delete media files
+   where ROOT                  the members that have it now, with their endpoints
+   get -to URL [ROOT|LINEAGE]...  bring roots (none named: all) to a store from whichever members have them, and verify them there
+   repair [LINEAGE]...         finish what was interrupted, replace members that are lost or drained
+@@ -223875,6 +224080,8 @@
+ 	region := f.String("region", defaultRegion, "")
+ 	name, copies, slack := f.String("name", "", ""), f.Int("copies", 2, ""), f.Int("slack", poolSlack, "")
+ 	from, to := f.String("from", "", ""), f.String("to", "", "")
++	var mediaFiles stringsFlag
++	f.Var(&mediaFiles, "archive", "")
+ 	shared, dry, deep, unreachable := f.Bool("allow-shared-device", false, ""), f.Bool("dry-run", false, ""), f.Bool("deep", false, ""), f.Bool("unreachable", false, "")
+ 	workers, link := f.Int("workers", defaultTransferWorkers, ""), f.Int("wire-link-mbit", 0, "")
+ 	f.Parse(args[1:])
+@@ -223958,6 +224165,19 @@
+ 				}
+ 			}
+ 			return out, errors.Join(errs...)
++		case "media-add":
++			n := one()
++			var paths []poolMediaPath
++			for _, arg := range mediaFiles {
++				domain, path, ok := strings.Cut(arg, "=")
++				if !ok || domain == "" || path == "" {
++					return nil, poolErr("-archive must be DOMAIN=FILE")
++				}
++				paths = append(paths, poolMediaPath{domain, path})
++			}
++			return p.mediaAdd(n, *name, paths)
++		case "media-remove":
++			return p.mediaRemove(one(), *name)
+ 		case "status":
+ 			return p.status(*deep)
+ 		case "where":

@@ -1,0 +1,111 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -95877,25 +95877,82 @@
+ 			if i > 0 {
+ 				b = append(b, ',')
+ 			}
+-			b = append(b, `{"key":`...)
+-			b = appendSnapJSONString(b, e.Key)
+-			b = append(b, `,"manifest_uuid":`...)
+-			b = appendSnapJSONString(b, e.ManifestUUID)
+-			b = append(b, `,"manifest_sha256":`...)
+-			b = appendSnapJSONString(b, e.ManifestSHA256)
+-			b = append(b, `,"size":`...)
+-			b = strconv.AppendInt(b, e.Size, 10)
+-			b = append(b, `,"etag":`...)
+-			b = appendSnapJSONString(b, e.ETag)
+-			b = append(b, `,"content_type":`...)
+-			b = appendSnapJSONString(b, e.ContentType)
+-			b = append(b, '}')
++			b = appendSnapshotRowJSON(b, e)
+ 		}
+ 		b = append(b, ']')
+ 	}
+ 	return append(b, '}'), nil
+ }
+ 
++// appendSnapshotRowJSON emits exactly one row using the canonical snapshot JSON encoder.
++func appendSnapshotRowJSON(b []byte, e *snapshotEntryV1) []byte {
++	b = append(b, `{"key":`...)
++	b = appendSnapJSONString(b, e.Key)
++	b = append(b, `,"manifest_uuid":`...)
++	b = appendSnapJSONString(b, e.ManifestUUID)
++	b = append(b, `,"manifest_sha256":`...)
++	b = appendSnapJSONString(b, e.ManifestSHA256)
++	b = append(b, `,"size":`...)
++	b = strconv.AppendInt(b, e.Size, 10)
++	b = append(b, `,"etag":`...)
++	b = appendSnapJSONString(b, e.ETag)
++	b = append(b, `,"content_type":`...)
++	b = appendSnapJSONString(b, e.ContentType)
++	b = append(b, '}')
++	return b
++}
++
++// hashSimilaritySnapshots preserves the old json.Encoder byte stream,
++// including nil versus empty entries and a newline per descriptor. The
++// private scratch retains at most a normal 64 KiB batch between descriptors;
++// the encoder handles escaping exactly as the durable descriptor writer does.
++func hashSimilaritySnapshots(h hash.Hash, snapshots []snapshotDescriptorV1) error {
++	var buf []byte
++	for _, snap := range snapshots {
++		if snap.Entries == nil {
++			var err error
++			buf, err = appendSnapshotJSON(buf[:0], snap)
++			if err != nil {
++				return err
++			}
++			buf = append(buf, '\n')
++			h.Write(buf)
++			if cap(buf) > 256<<10 {
++				buf = nil
++			}
++			continue
++		}
++		rows := snap.Entries
++		snap.Entries = nil
++		var err error
++		buf, err = appendSnapshotJSON(buf[:0], snap)
++		if err != nil {
++			return err
++		}
++		buf = append(buf[:len(buf)-len("null}")], '[')
++		for i := range rows {
++			if i > 0 {
++				buf = append(buf, ',')
++			}
++			buf = appendSnapshotRowJSON(buf, &rows[i])
++			if len(buf) >= 64<<10 {
++				h.Write(buf)
++				if cap(buf) > 256<<10 {
++					buf = nil
++				} else {
++					buf = buf[:0]
++				}
++			}
++		}
++		buf = append(buf, ']', '}', '\n')
++		h.Write(buf)
++		if cap(buf) > 256<<10 {
++			buf = nil
++		}
++	}
++	return nil
++}
++
+ // snapJSONReader is parseSnapshotJSON's cursor; ok turns false at the first byte outside the form.
+ type snapJSONReader struct {
+ 	p  []byte
+@@ -144921,10 +144978,8 @@
+ 		return report, nil, fmt.Errorf("%s: %s", issues[0].Subject, issues[0].Detail)
+ 	}
+ 	snapshotHash := sha256.New()
+-	for _, snap := range snapshots {
+-		if err := json.NewEncoder(snapshotHash).Encode(snap); err != nil {
+-			return report, nil, err
+-		}
++	if err := hashSimilaritySnapshots(snapshotHash, snapshots); err != nil {
++		return report, nil, err
+ 	}
+ 	report.SnapshotSHA = hex.EncodeToString(snapshotHash.Sum(nil))
+ 	return report, snapshots, nil

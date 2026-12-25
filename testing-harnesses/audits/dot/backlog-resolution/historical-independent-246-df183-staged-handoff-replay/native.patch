@@ -1,0 +1,308 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -30512,6 +30512,10 @@
+ }
+ 
+ func openStoreWithFeatures(root string, ownSegments, useCheckpoint, maintain, locatorCache, locatorTags bool, research storeResearch) (*Store, error) {
++	return openStoreWithReplay(root, ownSegments, useCheckpoint, maintain, locatorCache, locatorTags, research, nil)
++}
++func openStoreWithReplay(root string, ownSegments, useCheckpoint, maintain, locatorCache, locatorTags bool, research storeResearch, ticket *handoffReplay) (*Store, error) {
++
+ 	activateJournal := research.binary || research.multipartPages || research.multipartAdopt
+ 	activateFormat := activateJournal || research.snapshotPages
+ 	if activateFormat && !ownSegments {
+@@ -30558,7 +30562,7 @@
+ 		}
+ 	}
+ 	if err == nil {
+-		s, err = openStoreLocked(root, ownSegments, useCheckpoint, locatorCache, locatorTags, research.locatorOrdinals)
++		s, err = openStoreLockedWithReplay(root, ownSegments, useCheckpoint, locatorCache, locatorTags, research.locatorOrdinals, ticket)
+ 	}
+ 	if err != nil {
+ 		role()
+@@ -30623,6 +30627,143 @@
+ }
+ 
+ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, locatorTags, locatorOrdinals bool) (*Store, error) {
++	return openStoreLockedWithReplay(root, ownSegments, useCheckpoint, locatorCache, locatorTags, locatorOrdinals, nil)
++}
++
++// Semantic reuse ticket, restricted to an isolated clean unsealed
++// J1 view with no published namespace checkpoint. Every
++// owner lock/recovery/watermark/segment step remains the native owner's path.
++type handoffReplay struct {
++	off                                                            int64
++	seq                                                            uint64
++	crc                                                            uint32
++	format                                                         [32]byte
++	blocks                                                         [][32]byte
++	buckets                                                        map[string]*bucketEntry
++	obj                                                            *nsOverlay[*objectEntry]
++	hist                                                           *nsOverlay[[]*historyVersionEntry]
++	supOrder                                                       []supersededRoot
++	supIndex                                                       map[[8]byte]int
++	supFloor                                                       int64
++	supFirst                                                       int
++	supReach                                                       int64
++	supScans                                                       int
++	uploads                                                        map[string]*multipartUpload
++	retiredSet                                                     map[[32]byte]struct{}
++	retiredRing                                                    [][32]byte
++	retiredHead, retiredPending                                    int
++	retiredOver                                                    bool
++	retiredN                                                       int64
++	retiredPrecise, retiredWholesale, retiredCount, retiredRefused int64
++
++	used bool
++}
++
++func handoffReplayNoCheckpoint(root string) bool {
++	for _, n := range []string{namespaceCheckpointName, namespaceCompactCheckpointName, nsGenName} {
++		if _, e := os.Stat(filepath.Join(root, "journal", n)); !errors.Is(e, fs.ErrNotExist) {
++			return false
++		}
++	}
++	return true
++}
++func captureHandoffReplay(s *Store) (*handoffReplay, error) {
++	if !s.sharedOpen || s.Degraded() != nil || s.journal.tail != nil || s.journal.group != nil || s.journal.log.sealedEnd() != 0 || s.txnPending != 0 || s.ns.gen != nil || !handoffReplayNoCheckpoint(s.root) || s.ns.overlayLen() < nsPublishFloor {
++		return nil, errors.New("ineligible replay ticket")
++	}
++	f, _, e := handoffFormat(s.root, false)
++	if e != nil {
++		return nil, e
++	}
++	off, seq := s.journal.writeOffset, s.journal.nextSeq-1
++	if off < 2<<20 {
++		return nil, errors.New("small replay; ordinary open is cheaper")
++	}
++	for _, u := range s.uploads {
++		if u.prefix != nil {
++			return nil, errors.New("active multipart prefix")
++		}
++		for _, part := range u.parts {
++			if part.pages != "" || part.proof != nil {
++				return nil, errors.New("multipart replay depends on a separate page or frontier")
++			}
++		}
++	}
++	blocks, e := journalBlockHashes(s.journal.log, off, nil, 0)
++	if e != nil {
++		return nil, e
++	}
++	crc, e := journalLastCRC(s.journal.log, off)
++	if e != nil {
++		return nil, e
++	}
++	// The preflight has a single private lifetime; consume its logical state,
++	// not a live reader's. No sorting or duplicate overlay/map construction.
++	t := &handoffReplay{off: off, seq: seq, crc: crc, format: sha256.Sum256(f), blocks: blocks, buckets: s.buckets, obj: s.ns.objMut, hist: s.ns.histMut, uploads: s.uploads}
++	s.buckets = map[string]*bucketEntry{}
++	s.uploads = map[string]*multipartUpload{}
++	s.ns.objMut = &nsOverlay[*objectEntry]{}
++	s.ns.histMut = &nsOverlay[[]*historyVersionEntry]{}
++	s.superseded.mu.Lock()
++	t.supOrder, t.supIndex = s.superseded.order, s.superseded.index
++	t.supFloor, t.supFirst, t.supReach, t.supScans = s.superseded.floor, s.superseded.first, s.superseded.reach, s.superseded.scans
++	s.superseded.order, s.superseded.index = nil, nil
++	s.superseded.mu.Unlock()
++	r := &s.retired
++	r.mu.Lock()
++	t.retiredSet, t.retiredRing = r.set, r.ring
++	t.retiredHead, t.retiredPending, t.retiredOver = r.head, r.pending, r.over
++	t.retiredN = r.n.Load()
++	t.retiredPrecise, t.retiredWholesale, t.retiredCount, t.retiredRefused = r.st.precise.Load(), r.st.wholesale.Load(), r.st.retired.Load(), r.st.refused.Load()
++	r.set, r.ring = nil, nil
++	r.head, r.pending = 0, 0
++	r.over = false
++	r.n.Store(0)
++	r.mu.Unlock()
++	return t, nil
++}
++func (t *handoffReplay) adopt(s *Store, j journalReader) bool {
++	if t.used || !handoffReplayNoCheckpoint(s.root) {
++		return false
++	}
++	log, ok := j.(*journalLog)
++	if !ok || log.sealedEnd() != 0 {
++		return false
++	}
++	st, e := j.Stat()
++	if e != nil || st.Size() != t.off {
++		return false
++	}
++	f, e := os.ReadFile(filepath.Join(s.root, "FORMAT.json"))
++	if e != nil || sha256.Sum256(f) != t.format {
++		return false
++	}
++	blocks, e := journalBlockHashes(j, t.off, nil, 0)
++	if e != nil || !slices.Equal(blocks, t.blocks) {
++		return false
++	}
++	crc, e := journalLastCRC(j, t.off)
++	if e != nil || crc != t.crc {
++		return false
++	}
++	s.buckets = t.buckets
++	s.uploads = t.uploads
++	s.ns.objMut, s.ns.histMut = t.obj, t.hist
++	s.superseded.order, s.superseded.index = t.supOrder, t.supIndex
++	s.superseded.floor, s.superseded.first, s.superseded.reach, s.superseded.scans = t.supFloor, t.supFirst, t.supReach, t.supScans
++	r := &s.retired
++	r.set, r.ring = t.retiredSet, t.retiredRing
++	r.head, r.pending, r.over = t.retiredHead, t.retiredPending, t.retiredOver
++	r.n.Store(t.retiredN)
++	r.st.precise.Store(t.retiredPrecise)
++	r.st.wholesale.Store(t.retiredWholesale)
++	r.st.retired.Store(t.retiredCount)
++	r.st.refused.Store(t.retiredRefused)
++	t.used = true
++	return true
++}
++func openStoreLockedWithReplay(root string, ownSegments, useCheckpoint, locatorCache, locatorTags, locatorOrdinals bool, ticket *handoffReplay) (*Store, error) {
++
+ 	for _, sub := range []string{"", "journal", "chunks", "manifests", "tmp", "snapshots"} {
+ 		if err := os.MkdirAll(filepath.Join(root, sub), 0o755); err != nil {
+ 			return nil, fmt.Errorf("store: failed to create %s: %w", sub, err)
+@@ -30689,6 +30830,11 @@
+ 		storeID: format.StoreID, grouped: slices.Contains(format.Features, journalGroupFeature)}
+ 	if useCheckpoint {
+ 		opts.checkpoint = func(j journalReader) (int64, uint64, error) {
++			// A failed ticket is never treated as
++			// an adopted checkpoint; ordinary native authority checks/replay continue.
++			if ownSegments && ticket != nil && ticket.adopt(s, j) {
++				return ticket.off, ticket.seq, nil
++			}
+ 			off, seq, err := s.loadNamespaceCheckpoint(j)
+ 			if err == nil && off > 0 {
+ 				s.superseded.floor = time.Now().UnixMilli() // replay does not see the roots before off
+@@ -80939,6 +81085,10 @@
+ // by h, proves the copy, commits and publishes it. Files that seen vouches for
+ // are not read again.
+ func handoffCommit(src, dest, stage string, st, h *handoffRecord, seen *handoffSeen) (rep HandoffReport, err error) {
++	return handoffCommitWithReplay(src, dest, stage, st, h, seen, nil)
++}
++func handoffCommitWithReplay(src, dest, stage string, st, h *handoffRecord, seen *handoffSeen, ticket **handoffReplay) (rep HandoffReport, err error) {
++
+ 	rep.from(h)
+ 	rep.Dest = dest
+ 	fail := func(err error) (HandoffReport, error) {
+@@ -81000,7 +81150,7 @@
+ 	if err := syncTree(stage); err != nil {
+ 		return fail(err)
+ 	}
+-	if err := handoffOpens(stage, h.StoreID); err != nil {
++	if err := handoffOpensWithReplay(stage, h.StoreID, ticket); err != nil {
+ 		return fail(err)
+ 	}
+ 	files[fi].sum, files[fi].size = sha256.Sum256(published), int64(len(published)) // as published
+@@ -81187,6 +81337,10 @@
+ // handoffOpens opens the staged copy read-only: this build understands it, its
+ // journal replays completely, and it is the source's store.
+ func handoffOpens(stage, storeID string) error {
++	return handoffOpensWithReplay(stage, storeID, nil)
++}
++func handoffOpensWithReplay(stage, storeID string, ticket **handoffReplay) error {
++
+ 	s, err := openStoreLocked(stage, false, nsCheckpointDefault(), false, false, false)
+ 	if err != nil {
+ 		return fmt.Errorf("the staged copy does not open: %w", err)
+@@ -81198,6 +81352,9 @@
+ 	if got := s.formatSnapshot().StoreID; got != storeID {
+ 		return fmt.Errorf("the staged copy is store %s, not %s", got, storeID)
+ 	}
++	if ticket != nil {
++		*ticket, _ = captureHandoffReplay(s)
++	}
+ 	return nil
+ }
+ 
+@@ -81487,8 +81644,9 @@
+ // serveFront is the handler of `zeros3 serve`. It sends each request to the
+ // store served now, and lets a live handoff hold writes and change that store.
+ type serveFront struct {
+-	open func(dir string) (*served, error)
+-	busy string // why this server cannot change its store ("" if it can)
++	open       func(dir string) (*served, error)
++	openReplay func(dir string, ticket *handoffReplay) (*served, error) // optional, normal writer activation with proven private preflight state
++	busy       string                                                   // why this server cannot change its store ("" if it can)
+ 
+ 	cur     atomic.Pointer[served]
+ 	gate    atomic.Pointer[frontGate] // set: writes wait
+@@ -81730,10 +81888,15 @@
+ 		}
+ 	}
+ 	rounds := rep.Rounds
++	var prepared *handoffReplay
+ 	if h.State == handoffMoved {
+ 		rep, err = handoffFinish(h, dest, stage, true)
+ 	} else {
+-		rep, err = handoffCommit(src, dest, stage, st, h, seen)
++		if f.openReplay != nil {
++			rep, err = handoffCommitWithReplay(src, dest, stage, st, h, seen, &prepared)
++		} else {
++			rep, err = handoffCommit(src, dest, stage, st, h, seen)
++		}
+ 	}
+ 	rep.Rounds = rounds
+ 	if err != nil {
+@@ -81743,7 +81906,12 @@
+ 		return rep, f.goBack(old, src, h, resume, err)
+ 	}
+ 	start := time.Now()
+-	v, err := f.open(dest)
++	var v *served
++	if prepared != nil && f.openReplay != nil {
++		v, err = f.openReplay(dest, prepared)
++	} else {
++		v, err = f.open(dest)
++	}
+ 	if err != nil {
+ 		return rep, f.goBack(old, src, h, resume, fmt.Errorf("the store was handed off to %s but could not be opened there: %w", dest, err))
+ 	}
+@@ -105476,7 +105644,7 @@
+ 		os.Exit(2)
+ 	}
+ 
+-	open := func(dir string) (_ *served, err error) {
++	openReplay := func(dir string, ticket *handoffReplay) (_ *served, err error) {
+ 		// A running server holds a SHARED advisory lock on the store for its
+ 		// whole lifetime -- see section 13b -- so that destructive `gc -apply`
+ 		// (which requires EXCLUSIVE ownership) refuses safely instead of
+@@ -105506,8 +105674,8 @@
+ 			log.Printf("zeros3: serve: online maintenance, -representations and -reserve-free-mib 0 are off: they need the store's writer")
+ 			maintMode, repSel, reserveFree = "off", repModeOff, -1
+ 		}
+-		if store, err = openStoreWithFeatures(dir, sealed == "", *checkpoint, maintMode != "off", *locatorCache, *locatorTags,
+-			storeResearch{binary: *binaryJournal, multipartPages: *multipartPages, multipartAdopt: *multipartAdopt, snapshotPages: *snapshotPages, locatorOrdinals: *locatorOrdinals}); err != nil {
++		if store, err = openStoreWithReplay(dir, sealed == "", *checkpoint, maintMode != "off", *locatorCache, *locatorTags,
++			storeResearch{binary: *binaryJournal, multipartPages: *multipartPages, multipartAdopt: *multipartAdopt, snapshotPages: *snapshotPages, locatorOrdinals: *locatorOrdinals}, ticket); err != nil {
+ 			return nil, fmt.Errorf("failed to open store: %w", err)
+ 		}
+ 		if sealed != "" {
+@@ -105580,12 +105748,16 @@
+ 		}
+ 		return &served{store: store, srv: srv, release: lock.release}, nil
+ 	}
++	open := func(dir string) (*served, error) { return openReplay(dir, nil) }
+ 	first, err := open(*storeDir)
+ 	if err != nil {
+ 		log.Fatalf("zeros3: %v", err)
+ 	}
+ 	store, srv := first.store, first.srv // those of the start: NBD clients and mounts keep the store in place
+ 	front := newServeFront(first, open)
++	if *checkpoint {
++		front.openReplay = openReplay
++	}
+ 	defer front.close()
+ 	if *nbdPath != "" || len(mounts.specs) > 0 {
+ 		front.busy = "-nbd, -mount and -mount-rw"
+@@ -152209,7 +152381,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "eca58aec22754d7664b7aba9e82226dbad22c464b51751617c87565496ed5084"
++const rgProducerSource = "99cff67dd733f4110c467c1a409b03d160937380f36df4b6b3db125e63d03a45"
+ 
+ // END rgProducerSource
+ 

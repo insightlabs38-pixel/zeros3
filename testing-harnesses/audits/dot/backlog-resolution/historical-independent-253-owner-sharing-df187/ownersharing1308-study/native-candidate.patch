@@ -1,0 +1,206 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -231515,6 +231515,9 @@
+ 	Owner func(UsageRoot) string
+ 	// Separate charges owners only for what they alone reach.
+ 	Separate bool
++	// SharingLimit requests the largest disjoint exact owner combinations
++	// in the global operator report. Zero leaves existing usage output alone.
++	SharingLimit int
+ }
+ 
+ // UsageBytes is an amount in five measures. Local and Coding add up; the others are not to be added.
+@@ -231574,6 +231577,122 @@
+ 	Disposable bool   `json:"disposable,omitempty"`
+ }
+ 
++// UsageSharingGroup describes one exact set of owners. It is an operator
++// report: it deliberately does not appear in the single-owner view.
++type UsageSharingGroup struct {
++	Owners []string   `json:"owners"`
++	Bytes  UsageBytes `json:"bytes"`
++}
++
++// UsageSharing is a bounded view of an exact census, ranked by unique bytes
++// then local bytes (including coding), remote and protection. Each group
++// is a disjoint combination; Total and Other count each shared record once.
++type UsageSharing struct {
++	Combinations int                 `json:"combinations"`
++	Total        UsageBytes          `json:"total"`
++	Other        UsageBytes          `json:"other"`
++	Top          []UsageSharingGroup `json:"top"`
++}
++
++type usageSharingNode struct{ parent, owner, depth uint32 }
++type usageSharingHeap struct {
++	nodes []usageSharingNode
++	names []string
++	sums  []UsageBytes
++	ids   []uint32
++	a, b  []string // comparison scratch for exact stable tie order
++}
++
++func (h *usageSharingHeap) namesOf(out []string, id uint32) []string {
++	out = out[:0]
++	for id != 0 {
++		n := h.nodes[id]
++		out = append(out, h.names[n.owner])
++		id = n.parent
++	}
++	slices.Sort(out)
++	return out
++}
++func (h *usageSharingHeap) rank(a, b uint32) int {
++	x, y := h.sums[a], h.sums[b]
++	if c := cmp.Compare(x.Unique, y.Unique); c != 0 {
++		return c
++	}
++	if c := cmp.Compare(x.Local+x.Coding, y.Local+y.Coding); c != 0 {
++		return c
++	}
++	if c := cmp.Compare(x.Remote, y.Remote); c != 0 {
++		return c
++	}
++	if c := cmp.Compare(x.Protection, y.Protection); c != 0 {
++		return c
++	}
++	h.a, h.b = h.namesOf(h.a, a), h.namesOf(h.b, b)
++	return -slices.Compare(h.a, h.b)
++}
++func (h *usageSharingHeap) Len() int           { return len(h.ids) }
++func (h *usageSharingHeap) Less(i, j int) bool { return h.rank(h.ids[i], h.ids[j]) < 0 }
++func (h *usageSharingHeap) Swap(i, j int)      { h.ids[i], h.ids[j] = h.ids[j], h.ids[i] }
++func (h *usageSharingHeap) Push(v any)         { h.ids = append(h.ids, v.(uint32)) }
++func (h *usageSharingHeap) Pop() any           { i := len(h.ids) - 1; v := h.ids[i]; h.ids = h.ids[:i]; return v }
++
++func usageSharingSubtract(a *UsageBytes, b UsageBytes) {
++	a.Unique -= b.Unique
++	a.Local -= b.Local
++	a.Coding -= b.Coding
++	a.Remote -= b.Remote
++	a.Protection -= b.Protection
++}
++
++func (u *ownerMarks) sharing(limit int) *UsageSharing {
++	r := &UsageSharing{Top: []UsageSharingGroup{}}
++	ids := make([]uint32, len(u.sets.nodes))
++	nodes := make([]usageSharingNode, 1)
++	sums := make([]UsageBytes, 1)
++	by := map[uint64]uint32{}
++	// Owner set nodes are parent-before-child with ordered owner numbers.
++	// Erase the reason class, but not the owner: identical canonical
++	// parent and owner identify an exact group regardless of reason.
++	for i := 1; i < len(ids); i++ {
++		n := u.sets.nodes[i]
++		parent := ids[n.parent]
++		key := uint64(parent)<<32 | uint64(n.owner)
++		id, ok := by[key]
++		if !ok {
++			id = uint32(len(nodes))
++			by[key] = id
++			nodes = append(nodes, usageSharingNode{parent, n.owner, n.depth})
++			sums = append(sums, UsageBytes{})
++		}
++		ids[i] = id
++		if n.depth >= 2 && i < len(u.amounts) {
++			sums[id].add(u.amounts[i].bytes())
++		}
++	}
++	h := &usageSharingHeap{nodes: nodes, names: u.owners, sums: sums}
++	for i := 1; i < len(nodes); i++ {
++		if nodes[i].depth < 2 || sums[i] == (UsageBytes{}) {
++			continue
++		}
++		r.Combinations++
++		r.Total.add(sums[i])
++		id := uint32(i)
++		if h.Len() < limit {
++			heap.Push(h, id)
++		} else if h.rank(id, h.ids[0]) > 0 {
++			h.ids[0] = id
++			heap.Fix(h, 0)
++		}
++	}
++	r.Other = r.Total
++	slices.SortFunc(h.ids, func(a, b uint32) int { return -h.rank(a, b) })
++	for _, id := range h.ids {
++		r.Top = append(r.Top, UsageSharingGroup{h.namesOf(nil, id), sums[id]})
++		usageSharingSubtract(&r.Other, sums[id])
++	}
++	return r
++}
++
+ // UsageReport is what a store takes and for whom.
+ type UsageReport struct {
+ 	StoreID string    `json:"store_id"`
+@@ -231586,8 +231705,9 @@
+ 	Changed int64        `json:"changed_meanwhile_bytes,omitempty"`
+ 	Owners  []UsageOwner `json:"owners"`
+ 	// Records is every live record and root once: what the owners are charged and Shared.
+-	Records UsageBytes `json:"records"`
+-	Shared  UsageBytes `json:"shared_uncharged"` // policy separate only
++	Records UsageBytes    `json:"records"`
++	Shared  UsageBytes    `json:"shared_uncharged"`  // policy separate only
++	Sharing *UsageSharing `json:"sharing,omitempty"` // global operator census, independent of charge policy
+ 	// The directory: Allocated = Records.Local + Records.Coding + every line.
+ 	Allocated int64       `json:"allocated_bytes"`
+ 	Lines     []UsageLine `json:"lines"`
+@@ -231601,6 +231721,9 @@
+ // Usage reports what the store holds for each owner. It reads the store as `stats` does and writes nothing. It may run beside
+ // writers; a maintenance pass waits for it before it removes anything.
+ func (s *Store) Usage(opt UsageOptions) (*UsageReport, error) {
++	if opt.SharingLimit < 0 {
++		return nil, errors.New("usage: sharing limit must be non-negative")
++	}
+ 	defer s.beginRead()()
+ 	u := &ownerMarks{name: opt.Owner, inline: func(sha [32]byte) bool { _, ok := s.packLookup(sha); return ok }}
+ 	rr, err := s.reachabilityScanOpts(reachOpts{owners: u})
+@@ -231651,6 +231774,9 @@
+ 		r.Owners = append(r.Owners, o)
+ 	}
+ 	slices.SortFunc(r.Owners, func(a, b UsageOwner) int { return cmp.Compare(a.Owner, b.Owner) })
++	if opt.SharingLimit > 0 {
++		r.Sharing = u.sharing(opt.SharingLimit)
++	}
+ 	return r, nil
+ }
+ 
+@@ -232044,6 +232170,18 @@
+ 	}
+ 	fmt.Fprintf(t, "allocated\t%d\t\n", r.Allocated)
+ 	t.Flush()
++	if r.Sharing != nil {
++		fmt.Fprintf(w, "\nShared records: %d owner combinations (ranked by unique bytes)\n", r.Sharing.Combinations)
++		t.Init(w, 0, 0, 2, ' ', tabwriter.AlignRight)
++		fmt.Fprintln(t, "owners\tunique\tlocal\tcoding\tremote\tprotection\t")
++		for _, g := range r.Sharing.Top {
++			names, _ := json.Marshal(g.Owners)
++			fmt.Fprintf(t, "%s\t%d\t%d\t%d\t%d\t%d\t\n", names, g.Bytes.Unique, g.Bytes.Local, g.Bytes.Coding, g.Bytes.Remote, g.Bytes.Protection)
++		}
++		other := r.Sharing.Other
++		fmt.Fprintf(t, "(other combinations)\t%d\t%d\t%d\t%d\t%d\t\n", other.Unique, other.Local, other.Coding, other.Remote, other.Protection)
++		t.Flush()
++	}
+ 	if r.Domains > 0 || len(r.MissingDomains) > 0 {
+ 		fmt.Fprintf(w, "\nprotection domains, allocated: %d (%d missing)\n", r.Domains, len(r.MissingDomains))
+ 	}
+@@ -232066,15 +232204,16 @@
+ 	storeDir := fs.String("store", "./zeros3-data", "path to the store directory")
+ 	owners := fs.String("owners", "", "JSON file that names owners: {\"owners\": {\"NAME\": [\"bucket:B\", \"bucket:B/PREFIX\", \"volume:ID\", \"tree:ID\", \"*\"]}} (default: the owners recorded in the store, as owner:NAME, and every other bucket, volume and tree by itself)")
+ 	shared := fs.String("shared", "equal", "who is charged for records of several owners: equal (all, equally) or separate (nobody)")
++	sharing := fs.Int("sharing", 0, "global operator report: largest N disjoint combinations of owners sharing records, ranked by unique bytes (not with -owner)")
+ 	only := fs.String("owner", "", "report only this owner, and only what does not depend on what others store")
+ 	charges := fs.Bool("charges", false, "with -owner: also what the owner has alone and is charged, from which it can tell whether others store the same content")
+ 	asJSON := fs.Bool("json", false, "emit JSON instead of human-readable text")
+ 	fs.Parse(args)
+-	if fs.NArg() > 0 || *shared != "equal" && *shared != "separate" || *charges && *only == "" {
+-		fmt.Fprintln(os.Stderr, "zeros3: usage takes no arguments, -shared equal|separate, and -charges only with -owner")
++	if fs.NArg() > 0 || *shared != "equal" && *shared != "separate" || *charges && *only == "" || *sharing < 0 || *sharing > 0 && *only != "" {
++		fmt.Fprintln(os.Stderr, "zeros3: usage takes no arguments, -shared equal|separate, -charges only with -owner, and non-negative -sharing only without -owner")
+ 		os.Exit(2)
+ 	}
+-	opt := UsageOptions{Separate: *shared == "separate"}
++	opt := UsageOptions{Separate: *shared == "separate", SharingLimit: *sharing}
+ 	fail := func(err error) {
+ 		if err != nil {
+ 			fmt.Fprintf(os.Stderr, "zeros3: %v\n", err)

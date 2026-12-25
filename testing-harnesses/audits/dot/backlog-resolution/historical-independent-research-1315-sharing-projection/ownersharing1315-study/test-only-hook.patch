@@ -1,0 +1,10 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -231779,6 +231779,7 @@
+ 	slices.SortFunc(r.Owners, func(a, b UsageOwner) int { return cmp.Compare(a.Owner, b.Owner) })
+ 	if opt.SharingLimit > 0 {
+ 		r.Sharing = u.sharing(opt.SharingLimit)
++		if hookSharing1315 != nil { hookSharing1315(u, opt.SharingLimit, r.Sharing) }
+ 	}
+ 	return r, nil
+ }

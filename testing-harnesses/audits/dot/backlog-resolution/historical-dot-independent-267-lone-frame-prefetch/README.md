@@ -1,0 +1,6 @@
+# Independent native patch #267: avoid speculative lone delta-frame payload read
+Exact DF187. Existing frame prefetch already descends synchronously for a lone eligible frame; defer its speculative payload read until a second independent eligible frame exists. Multi-frame read order, eight-job cap, dictionary/cache/proof filtering, failed-read fallback and synchronous exact proof retained. No read semantics or format change.
+Three exact pinned Go 1.26/1.27 SSA source release pairs, 35/8/10 naturally eligible frames, full body/selected ranges exact. Warm 128 isolated requests: allocation 6.282→6.139 MB, 4.629→4.461 MB, 3.931→3.816 MB. Cold final 128 requests 66.40→66.26 MB, 52.23→52.06 MB, 76.75→76.63 MB; exact same physical fetch counts and all bodies. Multi-frame allocations unchanged, wall time mixed across both regimes. Actual mixed dictionary lane (3 eligible + 7 dict frames), shared program cache concurrent test, full targeted race and producer identity passed. Exact no-fuzz replay. This is a small direct removal of redundant work, not a claim of improved physical bandwidth or whole-service latency.
+
+
+Exact original historical artifact sha256: 0ec3b4d78d522a789573f23322b8b7e512c5ad26a87748c690abae5bb5dab7d8. Independent study or checkpoint; not a cumulative patch.

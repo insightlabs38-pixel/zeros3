@@ -1,0 +1,68 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -68243,7 +68243,47 @@
+ 		}
+ 		return nil
+ 	}
++	// For a large selection, bind only requested IDs in one pass over
++	// the immutable pack snapshot. Preserve first-match semantics for
++	// every tier; applying each move still resolves and verifies its
++	// current source separately.
++	if len(ids) >= 128 && len(st.packs) >= 256 {
++		type pair struct{ src, dst *packInfo }
++		by := make(map[string]int, len(ids))
++		for i, id := range ids {
++			by[id] = i
++		}
++		pairs := make([]pair, len(ids))
++		for i := range st.packs {
++			p := &st.packs[i]
++			if p.tier != opt.From && p.tier != opt.To {
++				continue
++			}
++			if j, ok := by[p.id]; ok {
++				e := &pairs[j]
++				if p.tier == opt.From && e.src == nil {
++					e.src = p
++				}
++				if p.tier == opt.To && e.dst == nil {
++					e.dst = p
++				}
++			}
++		}
++		find = func(t tier, id string) *packInfo {
++			if i, ok := by[id]; ok {
++				if t == opt.From {
++					return pairs[i].src
++				}
++				return pairs[i].dst
++			}
++			return nil
++		}
++	}
+ 	var items []TierMoveItem
++	if len(ids) > 0 {
++		items = make([]TierMoveItem, 0, len(ids))
++	}
++	dstDir := tierPackDir(s.root, opt.To)
+ 	for _, id := range ids {
+ 		if !isPackFileName(id + packFileSuffix) {
+ 			return nil, fmt.Errorf("tier move: %q is not a pack id", id)
+@@ -68257,7 +68297,7 @@
+ 			return nil, fmt.Errorf("tier move: pack %s is not in the %s tier", id, opt.From)
+ 		}
+ 		action := "move"
+-		if _, err := os.Stat(filepath.Join(tierPackDir(s.root, opt.To), id+packFileSuffix)); err == nil {
++		if _, err := os.Stat(filepath.Join(dstDir, id+packFileSuffix)); err == nil {
+ 			action = "adopt-target"
+ 		}
+ 		items = append(items, TierMoveItem{ID: id, Size: src.size, Records: src.records, Action: action})
+@@ -153536,7 +153576,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "90193ee594c00947d85425134fd01f73a09fe680356411f675832c1352985be1"
++const rgProducerSource = "ab3d0f329bf9d40bb06b44995863a3af07fb436d064af47375e8ed35bfabcd81"
+ 
+ // END rgProducerSource
+ 

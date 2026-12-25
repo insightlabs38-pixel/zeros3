@@ -1,0 +1,41 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47758,9 +47758,13 @@
+ 		return sum, writeFileDurable(filepath.Join(s.root, "tmp"), path, body)
+ 	}
+ 	total := int64(0)
+-	index := journalPartPage(journalPartPageIndex, len(refs))
++	index := make([]byte, 0, journalPartPageHeader+(len(refs)+journalPartPageRows-1)/journalPartPageRows*sha256.Size)
++	index = append(index, journalPartPageIndex...)
++	index = binary.LittleEndian.AppendUint32(index, uint32(len(refs)))
++	leaf := make([]byte, 0, journalPartPageHeader+min(len(refs), journalPartPageRows)*journalPartPageRow)
+ 	for page := range slices.Chunk(refs, journalPartPageRows) {
+-		leaf := journalPartPage(journalPartPageLeaf, len(page))
++		leaf = append(leaf[:0], journalPartPageLeaf...)
++		leaf = binary.LittleEndian.AppendUint32(leaf, uint32(len(page)))
+ 		for _, ref := range page {
+ 			sum, err := decodeHexSHA256(ref.SHA256)
+ 			if err != nil || ref.Length < 1 || ref.Length > cdcMaxChunkSize {
+@@ -47834,10 +47838,21 @@
+ 		if n != min(count-len(refs), journalPartPageRows) {
+ 			return nil, errors.New("multipart page leaf disagrees with index count")
+ 		}
++		// All rows of this authenticated leaf have the same lifetime in the
++		// returned part. Keep their hex strings in one immutable backing
++		// allocation rather than allocating one per digest.
++		var names strings.Builder
++		names.Grow(n * sha256.Size * 2)
++		var buf [sha256.Size * 2]byte
+ 		for row := range slices.Chunk(body, journalPartPageRow) {
++			hex.Encode(buf[:], row[:sha256.Size])
++			names.Write(buf[:])
++		}
++		hexNames := names.String()
++		for i, row := 0, body; len(row) != 0; i, row = i+sha256.Size*2, row[journalPartPageRow:] {
+ 			length := int64(binary.LittleEndian.Uint32(row[sha256.Size:]))
+ 			total += length
+-			refs = append(refs, chunkRef{SHA256: hex.EncodeToString(row[:sha256.Size]), Length: length})
++			refs = append(refs, chunkRef{SHA256: hexNames[i : i+sha256.Size*2], Length: length})
+ 		}
+ 	}
+ 	if len(refs) != count || total != size {

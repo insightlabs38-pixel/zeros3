@@ -1,0 +1,285 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -81487,8 +81487,9 @@
+ // serveFront is the handler of `zeros3 serve`. It sends each request to the
+ // store served now, and lets a live handoff hold writes and change that store.
+ type serveFront struct {
+-	open func(dir string) (*served, error)
+-	busy string // why this server cannot change its store ("" if it can)
++	open       func(dir string) (*served, error)
++	beforeSeal func(*Store) error // optional checked local device barrier while the write gate is closed
++	busy       string             // why this server cannot change its store ("" if it can)
+ 
+ 	cur     atomic.Pointer[served]
+ 	gate    atomic.Pointer[frontGate] // set: writes wait
+@@ -81721,6 +81722,12 @@
+ 			return rep, fmt.Errorf("%w; nothing changed", err)
+ 		}
+ 		fireTestHook(hookHandoffPaused)
++		if f.beforeSeal != nil {
++			if err = f.beforeSeal(old.store); err != nil {
++				resume()
++				return rep, fmt.Errorf("pre-seal device barrier: %w; nothing handed off", err)
++			}
++		}
+ 		if h, err = f.seal(old, src, h); err != nil {
+ 			return rep, f.goBack(old, src, nil, resume, err)
+ 		}
+@@ -105587,8 +105594,8 @@
+ 	store, srv := first.store, first.srv // those of the start: NBD clients and mounts keep the store in place
+ 	front := newServeFront(first, open)
+ 	defer front.close()
+-	if (*nbdPath != "" && *nbdWrite) || len(mounts.specs) > 0 {
+-		front.busy = "writable -nbd, -mount and -mount-rw"
++	if len(mounts.specs) > 0 {
++		front.busy = "-mount and -mount-rw"
+ 	}
+ 
+ 	httpServer := newHardenedHTTPServer(*addr, front)
+@@ -105600,7 +105607,7 @@
+ 		}
+ 		var backend nbdBackend = frontNBD{front}
+ 		if *nbdWrite {
+-			backend = nbdStore{store}
++			backend = newFrontNBDWriter(front)
+ 		}
+ 		if stopNBD, err = newNBDServer(backend, *nbdWrite, nil).start(*nbdPath); err != nil {
+ 			log.Fatalf("zeros3: serve: %v", err)
+@@ -197416,6 +197423,237 @@
+ }
+ func (d *frontNBDDevice) Close() error { defer d.release(); return d.VolumeDevice.Close() }
+ 
++// frontNBDWriter keeps negotiated mutable NBD devices stable across a
++// planned handoff. Each operation (including reads of a mutable session)
++// joins the front's write epoch. The existing native close publishes the
++// acknowledged edits; no NBD request is retried or replayed by this layer.
++type frontNBDWriter struct {
++	f     *serveFront
++	mu    sync.RWMutex
++	store *Store
++	live  map[*frontNBDWriterDevice]struct{}
++}
++type frontNBDWriterDevice struct {
++	b        *frontNBDWriter
++	dev      VolumeDevice
++	in       VolumeDeviceInfo // negotiated geometry; unchanged across a planned move
++	expected *VolumeRoot      // exact published head when suspended
++}
++
++func newFrontNBDWriter(f *serveFront) *frontNBDWriter {
++	b := &frontNBDWriter{f: f, store: f.cur.Load().store, live: map[*frontNBDWriterDevice]struct{}{}}
++	open := f.open
++	f.beforeSeal = b.suspend
++	f.open = func(dir string) (*served, error) {
++		v, e := open(dir)
++		if e != nil {
++			return nil, e
++		}
++		if e = b.rebind(v.store); e != nil {
++			v.close()
++			return nil, e
++		}
++		return v, nil
++	}
++	return b
++}
++func (b *frontNBDWriter) enter() (func(), error) {
++	e, ok := b.f.enterWrite(b.f.ctx)
++	if !ok {
++		return nil, errVolumeFailed
++	}
++	return func() { b.f.writes.exit(e) }, nil
++}
++func (b *frontNBDWriter) volumes() ([]VolumeDeviceInfo, error) { return (frontNBD{b.f}).volumes() }
++func (b *frontNBDWriter) info(id string, gen uint64, write bool) (VolumeDeviceInfo, error) {
++	if !write {
++		return (frontNBD{b.f}).info(id, gen, false)
++	}
++	end, e := b.enter()
++	if e != nil {
++		return VolumeDeviceInfo{}, e
++	}
++	defer end()
++	b.mu.RLock()
++	defer b.mu.RUnlock()
++	return (nbdStore{b.store}).info(id, gen, true)
++}
++func (b *frontNBDWriter) open(id string, gen uint64, write bool) (VolumeDevice, error) {
++	if !write {
++		return (frontNBD{b.f}).open(id, gen, false)
++	}
++	end, e := b.enter()
++	if e != nil {
++		return nil, e
++	}
++	defer end()
++	b.mu.Lock()
++	defer b.mu.Unlock()
++	dev, e := (nbdStore{b.store}).open(id, gen, true)
++	if e != nil {
++		return nil, e
++	}
++	d := &frontNBDWriterDevice{b: b, dev: dev, in: dev.Info()}
++	b.live[d] = struct{}{}
++	return d, nil
++}
++
++// reopen is intentionally exact. A failed native close is uncertain and has
++// no expected head; it must not be silently turned into an apparently healthy
++// device. A successful close can be restored or transferred.
++func (d *frontNBDWriterDevice) reopen(s *Store) (VolumeDevice, error) {
++	r, e := s.VolumeRootAt(d.in.Volume, 0)
++	if e != nil {
++		return nil, e
++	}
++	if d.expected == nil || r.Gen != d.expected.Gen || r.commit != d.expected.commit {
++		return nil, fmt.Errorf("%w: the published NBD writer head differs", errVolumeFailed)
++	}
++	v, e := (nbdStore{s}).open(d.in.Volume, r.Gen, true)
++	if e != nil {
++		return nil, e
++	}
++	in := v.Info()
++	if in.Volume != d.in.Volume || in.Size != d.in.Size || in.Block != d.in.Block || in.ReadOnly {
++		v.Close()
++		return nil, fmt.Errorf("%w: the NBD export geometry changed", errVolumeFailed)
++	}
++	return v, nil
++}
++
++// restoreClosed is used only before the source has relinquished its ownership.
++func (b *frontNBDWriter) restoreClosed(s *Store) error {
++	var err error
++	for d := range b.live {
++		if d.dev != nil || d.expected == nil {
++			continue
++		}
++		v, e := d.reopen(s)
++		if e != nil {
++			err = errors.Join(err, e)
++			continue
++		}
++		d.dev, d.expected = v, nil
++	}
++	return err
++}
++
++// suspend is called only after the existing front has drained the write epoch.
++// Flush all devices before closing any, then close and capture each exact
++// durable native head. If a close fails, restore previously closed healthy
++// devices on the still-owning source; the uncertain one fails closed.
++func (b *frontNBDWriter) suspend(s *Store) error {
++	b.mu.Lock()
++	defer b.mu.Unlock()
++	if b.store != s {
++		return errVolumeFailed
++	}
++	for d := range b.live {
++		if d.dev == nil {
++			return errVolumeFailed
++		}
++		if e := d.dev.Flush(); e != nil {
++			return e
++		}
++	}
++	for d := range b.live {
++		e := d.dev.Close()
++		d.dev = nil
++		if e != nil {
++			return errors.Join(e, b.restoreClosed(s))
++		}
++		d.expected, e = s.VolumeRootAt(d.in.Volume, 0)
++		if e != nil {
++			return errors.Join(e, b.restoreClosed(s))
++		}
++	}
++	return nil
++}
++
++// rebind is inside the paused transition (also on a pre-commit rollback).
++// Do not publish a partially reopened registry. Retain the exact expected
++// heads on error, so a committed move can be completed without replay.
++func (b *frontNBDWriter) rebind(s *Store) error {
++	b.mu.Lock()
++	defer b.mu.Unlock()
++	next := map[*frontNBDWriterDevice]VolumeDevice{}
++	for d := range b.live {
++		v, e := d.reopen(s)
++		if e != nil {
++			for _, x := range next {
++				x.Close()
++			}
++			return e
++		}
++		next[d] = v
++	}
++	for d, v := range next {
++		d.dev, d.expected = v, nil
++	}
++	b.store = s
++	return nil
++}
++func (d *frontNBDWriterDevice) use(fn func(VolumeDevice) error) error {
++	end, e := d.b.enter()
++	if e != nil {
++		return e
++	}
++	defer end()
++	d.b.mu.RLock()
++	defer d.b.mu.RUnlock()
++	if d.dev == nil {
++		return errVolumeFailed
++	}
++	return fn(d.dev)
++}
++func (d *frontNBDWriterDevice) Info() VolumeDeviceInfo { return d.in }
++func (d *frontNBDWriterDevice) ReadAt(p []byte, off int64) (n int, e error) {
++	e = d.use(func(v VolumeDevice) error { var x error; n, x = v.ReadAt(p, off); return x })
++	return
++}
++func (d *frontNBDWriterDevice) WriteAt(p []byte, off int64) (n int, e error) {
++	e = d.use(func(v VolumeDevice) error { var x error; n, x = v.WriteAt(p, off); return x })
++	return
++}
++func (d *frontNBDWriterDevice) Flush() error {
++	return d.use(func(v VolumeDevice) error { return v.Flush() })
++}
++func (d *frontNBDWriterDevice) WriteZeroes(o, n int64) error {
++	return d.use(func(v VolumeDevice) error { return v.WriteZeroes(o, n) })
++}
++func (d *frontNBDWriterDevice) Discard(o, n int64) error {
++	return d.use(func(v VolumeDevice) error { return v.Discard(o, n) })
++}
++func (d *frontNBDWriterDevice) Extents(o, n int64, m int) (ext []VolumeExtent, next int64, e error) {
++	e = d.use(func(v VolumeDevice) error { var x error; ext, next, x = v.Extents(o, n, m); return x })
++	return
++}
++func (d *frontNBDWriterDevice) Close() error {
++	// Unlike an I/O request, disconnect must retire the registry entry even
++	// if a long move outlasts one normal hold allowance.
++	var end func()
++	var e error
++	for {
++		end, e = d.b.enter()
++		if e == nil {
++			break
++		}
++		if d.b.f.ctx.Err() != nil {
++			return e
++		}
++	}
++	defer end()
++	d.b.mu.Lock()
++	defer d.b.mu.Unlock()
++	delete(d.b.live, d)
++	if d.dev == nil {
++		return nil
++	}
++	e = d.dev.Close()
++	d.dev = nil
++	return e
++}
++
+ type nbdStore struct{ s *Store }
+ 
+ func (b nbdStore) volumes() ([]VolumeDeviceInfo, error) {

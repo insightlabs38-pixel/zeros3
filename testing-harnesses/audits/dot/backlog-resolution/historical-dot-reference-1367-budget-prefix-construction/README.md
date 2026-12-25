@@ -1,0 +1,6 @@
+# Supplemental 1367 measured construction/residency cost of accepted #269
+Exact #269 native engine fceffd1dd4445e25297a9e1a2d66134295028475; compare actual stock DF187 policy constructor (copied exactly) to native indexed implementation, exact lookups/partitions with owner/default and fixed/nested byte prefixes. 32 live tables per arm, paired GC/heap readings, three alternating rounds. 
+4,096 fixed rules median per-table construction0.4335→0.8052ms, allocation356,040→575,009 B, retained HeapAlloc delta116,371→335,331 B (extra ~219KiB decimal). 1,024 nested prefix median0.0672→0.2734ms, allocated61,128→141,456B, retained28,947→94,307B. 64 declared fixed rules plus an owner-derived empty prefix crosses the native >64 compiled threshold: 4.6→8.3µs, retained3,475→7,499 B. Original and candidate scope lookup identities exact. This bounded additional policy-generation index memory is not whole-store RSS; on the measured 4,096 root workload it costs less than one ordinary full-scan saving. No new patch/default or broad construction benchmark claim.
+
+
+Exact original historical artifact sha256: 8fc147653e3c1637768598a08f93923b3bb50dcd00f84b6770abdb68624b9939. Independent study or checkpoint; not a cumulative patch.

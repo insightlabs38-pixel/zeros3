@@ -1,0 +1,67 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -233060,14 +233060,64 @@
+ 
+ // uniqueBytes sums, for each scope, the distinct chunks its roots reach. Every root there is when it begins is
+ // seen, also one that moves meanwhile: visible objects are listed before retained versions.
++// budgetScopeDigests holds the common few-record scope without a separate
++// table allocation. Promotion retains exact full digests and lengths.
++type budgetScopeDigests struct {
++	sums  [4][32]byte
++	lens  [4]int64
++	n     int
++	large *digestTable
++}
++
++func (d *budgetScopeDigests) add(sum [32]byte, length int64) bool {
++	if d.large != nil {
++		_, fresh := d.large.add(sum, length)
++		return fresh
++	}
++	for i := 0; i < d.n; i++ {
++		if d.sums[i] == sum {
++			return false
++		}
++	}
++	if d.n < len(d.sums) {
++		d.sums[d.n], d.lens[d.n] = sum, length
++		d.n++
++		return true
++	}
++	d.large = newDigestTable(64)
++	for i := range d.n {
++		d.large.add(d.sums[i], d.lens[i])
++	}
++	_, fresh := d.large.add(sum, length)
++	return fresh
++}
++
+ func (s *Store) uniqueBytes(t *budgetTable) (map[*budgetScopeUse]int64, error) {
+ 	defer s.beginRead()() // maintenance keeps what the listed roots need
+ 	tables, sums := map[*budgetScopeUse]*digestTable{}, map[*budgetScopeUse]int64{}
++	// With many scopes, avoid reserving a 1,024-entry table for every
++	// separately measured tiny scope. A few large scopes retain their
++	// original preallocation.
++	var small map[*budgetScopeUse]*budgetScopeDigests
++	if len(t.scopes) > 64 {
++		small = make(map[*budgetScopeUse]*budgetScopeDigests)
++	}
+ 	rr, err := s.reachabilityScanOpts(reachOpts{content: func(bucket, key string, sum [32]byte, n int64) {
+ 		sc := t.of(bucket, key)
+ 		if sc == nil {
+ 			return
+ 		}
++		if small != nil {
++			d := small[sc]
++			if d == nil {
++				d = &budgetScopeDigests{}
++				small[sc] = d
++			}
++			if d.add(sum, n) {
++				sums[sc] += n
++			}
++			return
++		}
+ 		tbl := tables[sc]
+ 		if tbl == nil {
+ 			tbl = newDigestTable(1024)

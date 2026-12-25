@@ -1,0 +1,78 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -153536,7 +153536,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "90193ee594c00947d85425134fd01f73a09fe680356411f675832c1352985be1"
++const rgProducerSource = "a3efb99903f9651d4f0775b336bae413934d194553da1336d9f8bfbf77ae8878"
+ 
+ // END rgProducerSource
+ 
+@@ -232435,10 +232435,19 @@
+ 
+ // budgetTable is an attached policy.
+ type budgetTable struct {
+-	scopes []*budgetScopeUse
+-	rules  map[string][]budgetRule // by bucket, longest prefix first
+-	rest   *budgetScopeUse
+-	unique bool
++	scopes      []*budgetScopeUse
++	rules       map[string][]budgetRule      // by bucket, longest prefix first
++	prefixIndex map[string]budgetPrefixIndex // only large immutable bucket rule groups
++	rest        *budgetScopeUse
++	unique      bool
++}
++
++// Keep the original ordered rules for policy partition comparison. A
++// large bucket can resolve longest exact byte prefix without visiting
++// all unrelated prefixes; equal selectors retain the first sorted rule.
++type budgetPrefixIndex struct {
++	exact   map[string]*budgetScopeUse
++	lengths []int // descending, distinct byte lengths
+ }
+ 
+ // newBudgetTable divides the namespace. An owner's buckets are those of its record now; one that a scope names itself is that scope's.
+@@ -232472,8 +232481,25 @@
+ 			}
+ 		}
+ 	}
+-	for _, r := range t.rules {
++	for bucket, r := range t.rules {
+ 		slices.SortFunc(r, func(a, b budgetRule) int { return cmp.Compare(len(b.prefix), len(a.prefix)) })
++		if len(r) > 64 {
++			if t.prefixIndex == nil {
++				t.prefixIndex = make(map[string]budgetPrefixIndex)
++			}
++			idx := budgetPrefixIndex{exact: make(map[string]*budgetScopeUse, len(r))}
++			for _, rule := range r {
++				if _, ok := idx.exact[rule.prefix]; ok {
++					continue
++				}
++				idx.exact[rule.prefix] = rule.sc
++				n := len(rule.prefix)
++				if len(idx.lengths) == 0 || idx.lengths[len(idx.lengths)-1] != n {
++					idx.lengths = append(idx.lengths, n)
++				}
++			}
++			t.prefixIndex[bucket] = idx
++		}
+ 	}
+ 	return t
+ }
+@@ -232482,6 +232508,15 @@
+ 	if t == nil {
+ 		return nil
+ 	}
++	if idx, ok := t.prefixIndex[bucket]; ok {
++		at := sort.Search(len(idx.lengths), func(i int) bool { return idx.lengths[i] <= len(key) })
++		for _, n := range idx.lengths[at:] {
++			if sc, ok := idx.exact[key[:n]]; ok {
++				return sc
++			}
++		}
++		return t.rest
++	}
+ 	for _, r := range t.rules[bucket] {
+ 		if strings.HasPrefix(key, r.prefix) {
+ 			return r.sc

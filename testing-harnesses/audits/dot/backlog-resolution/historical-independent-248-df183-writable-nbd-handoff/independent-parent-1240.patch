@@ -1,0 +1,100 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -105587,8 +105587,8 @@
+ 	store, srv := first.store, first.srv // those of the start: NBD clients and mounts keep the store in place
+ 	front := newServeFront(first, open)
+ 	defer front.close()
+-	if *nbdPath != "" || len(mounts.specs) > 0 {
+-		front.busy = "-nbd, -mount and -mount-rw"
++	if (*nbdPath != "" && *nbdWrite) || len(mounts.specs) > 0 {
++		front.busy = "writable -nbd, -mount and -mount-rw"
+ 	}
+ 
+ 	httpServer := newHardenedHTTPServer(*addr, front)
+@@ -105598,7 +105598,11 @@
+ 		if *nbdWrite && srv.readOnly != "" {
+ 			log.Fatalf("zeros3: serve: %s: -nbd-write needs the store's writer", srv.readOnly)
+ 		}
+-		if stopNBD, err = newNBDServer(nbdStore{store}, *nbdWrite, nil).start(*nbdPath); err != nil {
++		var backend nbdBackend = frontNBD{front}
++		if *nbdWrite {
++			backend = nbdStore{store}
++		}
++		if stopNBD, err = newNBDServer(backend, *nbdWrite, nil).start(*nbdPath); err != nil {
+ 			log.Fatalf("zeros3: serve: %v", err)
+ 		}
+ 	}
+@@ -152209,7 +152213,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "eca58aec22754d7664b7aba9e82226dbad22c464b51751617c87565496ed5084"
++const rgProducerSource = "051f9272d6b03b811c3dbdfb1e4d38ef6e52d8dcdc7f92a36f017c90bc122853"
+ 
+ // END rgProducerSource
+ 
+@@ -197365,6 +197369,53 @@
+ 
+ // ---- a store in this process ----------------------------------------------------------
+ 
++// frontNBD serves read-only immutable generations through the same
++// lifetime gate as HTTP. Existing NBD clients retain their original reader
++// across a planned live move; new head clients open the current store. These
++// readers are deliberately independent of the volume session table closed
++// during seal. The retired source files must remain while clients use them.
++type frontNBD struct{ f *serveFront }
++
++func (b frontNBD) volumes() ([]VolumeDeviceInfo, error) {
++	e := b.f.all.enter()
++	defer b.f.all.exit(e)
++	return (nbdStore{b.f.cur.Load().store}).volumes()
++}
++func (b frontNBD) info(v string, g uint64, w bool) (VolumeDeviceInfo, error) {
++	if w {
++		return VolumeDeviceInfo{}, errVolumeReadOnly
++	}
++	e := b.f.all.enter()
++	defer b.f.all.exit(e)
++	return (nbdStore{b.f.cur.Load().store}).info(v, g, false)
++}
++func (b frontNBD) open(v string, g uint64, w bool) (VolumeDevice, error) {
++	if w {
++		return nil, errVolumeReadOnly
++	}
++	e := b.f.all.enter()
++	s := b.f.cur.Load().store
++	r, err := s.VolumeOpenReader(v, g)
++	if err != nil {
++		b.f.all.exit(e)
++		return nil, err
++	}
++	return &frontNBDDevice{VolumeDevice: r.Device(), s: s, release: sync.OnceFunc(func() { b.f.all.exit(e) })}, nil
++}
++
++type frontNBDDevice struct {
++	VolumeDevice
++	s       *Store
++	release func()
++}
++
++func (d *frontNBDDevice) ReadAt(p []byte, o int64) (int, error) {
++	d.s.fg.enter()
++	defer d.s.fg.exit()
++	return d.VolumeDevice.ReadAt(p, o)
++}
++func (d *frontNBDDevice) Close() error { defer d.release(); return d.VolumeDevice.Close() }
++
+ type nbdStore struct{ s *Store }
+ 
+ func (b nbdStore) volumes() ([]VolumeDeviceInfo, error) {
+@@ -197680,7 +197731,9 @@
+ const nbdUsage = `usage: zeros3 nbd -endpoint URL -listen SOCKET [-write] VOLUME...
+ Serves volumes of a running server to NBD clients (qemu, nbdcopy, nbd-client) on a local unix socket.
+ Export names: VOLUME (writable with -write), VOLUME@head, VOLUME@GENERATION; "" when one volume is given.
+-A server serves its own volumes without this process: zeros3 serve -nbd SOCKET [-nbd-write].`
++A server serves its own volumes without this process: zeros3 serve -nbd SOCKET [-nbd-write].
++Read-only local NBD clients retain their opened generation across a planned live handoff;
++keep the old directory until those clients disconnect. Writable NBD and mounts must stop first.`
+ 
+ func runNBD(args []string) {
+ 	f := flag.NewFlagSet("nbd", flag.ExitOnError)

@@ -1,0 +1,111 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -45910,17 +45910,21 @@
+ // express contradictory admission rules): RFC 7232's evaluation order
+ // applies -- If-Match first (a failure short-circuits to 412 without ever
+ // consulting If-None-Match), then If-None-Match.
++// Date preconditions use manifest creation / file mtime at HTTP second
++// precision; If-Match and If-None-Match override corresponding dates.
+ // =============================================================================
+ 
+ // getCondition is parseGetCondition's parsed GET/HEAD read precondition.
+ // The zero value means "no condition".
+ type getCondition struct {
+-	ifMatchETag     string
+-	ifNoneMatchETag string
++	ifMatchETag                    string
++	ifNoneMatchETag                string
++	ifModified, ifUnmodified       time.Time
++	ifModifiedSet, ifUnmodifiedSet bool
+ }
+ 
+ func (cond getCondition) isZero() bool {
+-	return cond.ifMatchETag == "" && cond.ifNoneMatchETag == ""
++	return cond.ifMatchETag == "" && cond.ifNoneMatchETag == "" && !cond.ifModifiedSet && !cond.ifUnmodifiedSet
+ }
+ 
+ // getConditionOutcome is evaluateGetCondition's result.
+@@ -45946,6 +45950,41 @@
+ 	return getConditionProceed
+ }
+ 
++// evaluateGetConditionAt uses the same Last-Modified seconds that the
++// response exposes. A corresponding entity-tag condition takes precedence
++// over a date, and a failed unmodified precondition precedes a cache hit.
++func evaluateGetConditionAt(cond getCondition, etag string, created time.Time) getConditionOutcome {
++	if cond.ifMatchETag != "" && !strings.EqualFold(etag, cond.ifMatchETag) {
++		return getConditionPreconditionFailed
++	}
++	modified := created.UTC().Truncate(time.Second)
++	if cond.ifMatchETag == "" && cond.ifUnmodifiedSet && modified.After(cond.ifUnmodified) {
++		return getConditionPreconditionFailed
++	}
++	if cond.ifNoneMatchETag != "" {
++		if strings.EqualFold(etag, cond.ifNoneMatchETag) {
++			return getConditionNotModified
++		}
++	} else if cond.ifModifiedSet && !modified.After(cond.ifModified) {
++		return getConditionNotModified
++	}
++	return getConditionProceed
++}
++
++// Invalid or repeated HTTP-date conditions are ignored per HTTP
++// conditional request semantics, not treated as matching dates.
++func readConditionDate(h http.Header, name string) (time.Time, bool) {
++	values := h.Values(name)
++	if len(values) != 1 {
++		return time.Time{}, false
++	}
++	t, err := http.ParseTime(strings.TrimSpace(values[0]))
++	if err != nil {
++		return time.Time{}, false
++	}
++	return t.UTC(), true
++}
++
+ // parseGetCondition parses GetObject/HeadObject's M8F-B conditional-read
+ // headers, reusing parseSingleETag's exact validator syntax (10a): a
+ // single quoted or unquoted ETag, never "*", a weak (W/) validator, or a
+@@ -45966,6 +46005,8 @@
+ 		}
+ 		cond.ifNoneMatchETag = etag
+ 	}
++	cond.ifModified, cond.ifModifiedSet = readConditionDate(r.Header, "If-Modified-Since")
++	cond.ifUnmodified, cond.ifUnmodifiedSet = readConditionDate(r.Header, "If-Unmodified-Since")
+ 	return cond, nil
+ }
+ 
+@@ -46447,6 +46488,11 @@
+ 		writeGetObjectError(w, bucket, key, err)
+ 		return
+ 	}
++	outcome = evaluateGetConditionAt(cond, entry.etag, man.man.CreatedAt)
++	if outcome == getConditionPreconditionFailed {
++		writeS3Error(w, "PreconditionFailed", "At least one of the pre-conditions you specified did not hold", "/"+bucket+"/"+key)
++		return
++	}
+ 	if outcome == getConditionNotModified {
+ 		writeObjectHeaders(w, entry, man.man)
+ 		w.WriteHeader(http.StatusNotModified)
+@@ -46532,6 +46578,11 @@
+ 		}
+ 		var man *servedManifest
+ 		if man, err = srv.store.servedManifest(entry.manifestUUID, entry.manifestSHA256); err == nil {
++			outcome = evaluateGetConditionAt(cond, entry.etag, man.man.CreatedAt)
++			if outcome == getConditionPreconditionFailed {
++				writeS3ErrorStatusOnly(w, "PreconditionFailed")
++				return
++			}
+ 			writeObjectHeaders(w, entry, man.man)
+ 			if outcome == getConditionNotModified {
+ 				w.WriteHeader(http.StatusNotModified)
+@@ -218921,7 +218972,7 @@
+ 		return
+ 	}
+ 	entry := &objectEntry{etag: treeETag(rd.root, info.Ino), size: info.Size, contentType: "application/octet-stream"}
+-	outcome := evaluateGetCondition(cond, entry.etag)
++	outcome := evaluateGetConditionAt(cond, entry.etag, info.Mtime)
+ 	if outcome == getConditionPreconditionFailed {
+ 		fail("PreconditionFailed", "At least one of the pre-conditions you specified did not hold")
+ 		return

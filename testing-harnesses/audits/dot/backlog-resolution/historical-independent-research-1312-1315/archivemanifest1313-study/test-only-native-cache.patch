@@ -1,0 +1,102 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101587,28 +101587,38 @@
+ 
+ // archivePlanner turns roots into numbered records, catalog lines and coded metadata. Reading the same roots from
+ // the store or from an archive of them gives the same plan, which is how an archive is verified.
++// Test-only capacity and counters for an immutable verified manifest cache.
++var archiveManifestCache1313 int64
++var archiveManifestReceipt1313 func(hits, reads, bytes int64)
++
++type cachedArchiveManifest1313 struct {
++	sha  [32]byte
++	data []byte
++}
+ type archivePlanner struct {
+ 	s       *Store
+ 	bases   *Store  // the base archives, opened together; nil: none
+ 	baseNum []uint8 // of each open base archive: 1 + its place in the header
+ 	hdr     archiveHeader
+ 
+-	data    []archiveRec
+-	places  []archivePlace // of data, in the first of two passes; then nil
+-	now     archivePlace   // where refs come from
+-	groups  map[string]uint32
+-	meta    []archiveRec
+-	ext     []archiveRec
+-	num     map[[32]byte]int64 // data records and external ones as the catalog names them
+-	metaNum map[[32]byte]uint32
+-	records *archiveSpool // meta records
+-	catalog *archiveSpool
+-	lines   int64
+-	quiet   bool                      // the first pass: no lines, no metadata kept
+-	files   map[string]archiveFileRef // by manifest UUID
+-	names   map[string]string
+-	virtual map[[32]byte]authVLoc // where the content lies in objects, if the store may have it only there
+-	err     error
++	data                                                        []archiveRec
++	places                                                      []archivePlace // of data, in the first of two passes; then nil
++	now                                                         archivePlace   // where refs come from
++	groups                                                      map[string]uint32
++	meta                                                        []archiveRec
++	ext                                                         []archiveRec
++	num                                                         map[[32]byte]int64 // data records and external ones as the catalog names them
++	metaNum                                                     map[[32]byte]uint32
++	records                                                     *archiveSpool // meta records
++	catalog                                                     *archiveSpool
++	lines                                                       int64
++	quiet                                                       bool                      // the first pass: no lines, no metadata kept
++	files                                                       map[string]archiveFileRef // by manifest UUID
++	names                                                       map[string]string
++	virtual                                                     map[[32]byte]authVLoc // where the content lies in objects, if the store may have it only there
++	err                                                         error
++	manifestCache1313                                           map[string]cachedArchiveManifest1313
++	manifestCacheBytes1313, manifestHits1313, manifestReads1313 int64
+ }
+ 
+ type archiveFileRef struct {
+@@ -101770,7 +101780,33 @@
+ 		}
+ 		return nil
+ 	}
+-	data, m, err := p.s.readBundleManifest(bundleManifestRef{e.ManifestUUID, sha})
++	var data []byte
++	var m manifestV1
++	if cached, ok := p.manifestCache1313[e.ManifestUUID]; ok && !p.quiet {
++		if cached.sha != sha {
++			return archErr("manifest %s has two contents", e.ManifestUUID)
++		}
++		// A private owned verified frame, never an alias of a cache or a
++		// mutable source file. Independently re-parse/re-hash it here just
++		// as readBundleManifest would, retaining the exact logical proof.
++		data = cached.data
++		m, err = parseBundleManifest(e.ManifestUUID, data, sha)
++		delete(p.manifestCache1313, e.ManifestUUID)
++		p.manifestHits1313++
++	} else {
++		data, m, err = p.s.readBundleManifest(bundleManifestRef{e.ManifestUUID, sha})
++		p.manifestReads1313++
++		if err == nil && p.quiet && archiveManifestCache1313 > 0 {
++			charge := int64(len(data) + len(e.ManifestUUID) + 128)
++			if charge <= archiveManifestCache1313-p.manifestCacheBytes1313 {
++				if p.manifestCache1313 == nil {
++					p.manifestCache1313 = map[string]cachedArchiveManifest1313{}
++				}
++				p.manifestCache1313[strings.Clone(e.ManifestUUID)] = cachedArchiveManifest1313{sha, bytes.Clone(data)}
++				p.manifestCacheBytes1313 += charge
++			}
++		}
++	}
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -102334,6 +102370,9 @@
+ 			p.hdr.Bytes += int64(l[i].n)
+ 		}
+ 	}
++	if probe := archiveManifestReceipt1313; probe != nil {
++		probe(p.manifestHits1313, p.manifestReads1313, p.manifestCacheBytes1313)
++	}
+ 	return p, nil
+ }
+ 

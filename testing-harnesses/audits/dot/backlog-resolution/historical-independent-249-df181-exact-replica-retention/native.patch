@@ -1,0 +1,446 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -30255,11 +30255,12 @@
+ 	// for M8E. DF89: every read is still a fresh read of the stored bytes;
+ 	// snapMemo only lets a reader skip re-decoding bytes it proves identical
+ 	// to bytes it already validated in full (snapshotMemo).
+-	snapshotMu    sync.RWMutex
+-	snapMemoMu    sync.Mutex
+-	snapMemo      map[string]*snapshotMemo
+-	snapMemoPages int   // page digests held by snapMemo
+-	snapRootBytes int64 // estimated bytes of the root tables memos hold (DF93)
++	snapshotMu         sync.RWMutex
++	captureRetentionMu sync.Mutex // serializes durable policy across capture series
++	snapMemoMu         sync.Mutex
++	snapMemo           map[string]*snapshotMemo
++	snapMemoPages      int   // page digests held by snapMemo
++	snapRootBytes      int64 // estimated bytes of the root tables memos hold (DF93)
+ 
+ 	// packSt is the pack locator snapshot (section 4b). It is an
+ 	// acceleration structure rebuilt from the immutable packs at open and
+@@ -80187,7 +80188,7 @@
+ 	"FORMAT.json", "journal", "chunks", "manifests", "tmp", "snapshots", snapshotPagesDir,
+ 	"packs", "tiers", tierPolicyFileName, segDirName, "segments.lock", "bodies", "representations", "similarity-index",
+ 	rgPlanCacheDir, locRunDirName, locatorGenerationName, locatorOrdinalName, spaceBallastName,
+-	volumesDir, fileTreesDir, // roots; their nodes and blocks are chunks (sections 16z, 16za)
++	volumesDir, fileTreesDir, captureRetentionName, // roots and durable source-owned capture retention
+ 	protConfigName, protLocalDir, // parity beside the packs; sets in domains are refused below (section 16j)
+ }
+ 
+@@ -141112,7 +141113,7 @@
+ 		return x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature &&
+ 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
+ 			x != journalCompact2Feature && x != journalFoldFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
+-			x != manifestPagesFeature && x != snapCatFeature && // and chunk list nodes (DF145) and snapshots (DF182)
++			x != manifestPagesFeature && x != snapCatFeature && x != captureRetentionFeature && // chunk lists, snapshots and capture retention policies
+ 			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature // so do volume and file tree roots and logs, which no body record concerns
+ 	})
+ 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
+@@ -152209,7 +152210,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "eca58aec22754d7664b7aba9e82226dbad22c464b51751617c87565496ed5084"
++const rgProducerSource = "8ccc011168ac4499b6a9fd73c9133c8cd16dc134c0231a2f6262f22bca942905"
+ 
+ // END rgProducerSource
+ 
+@@ -176669,7 +176670,7 @@
+ // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
+ func (f storeFormat) unknownFeature() string {
+ 	for _, x := range f.Features {
+-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature {
++		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != captureRetentionFeature {
+ 			return x
+ 		}
+ 	}
+@@ -220183,12 +220184,318 @@
+ 	return s.FileTreeDeleteGeneration(m.ID, m.Generation)
+ }
+ 
++// Capture retention is a source-admin policy, not a remote claim. It
++// constrains CapturePrune (local and existing signed server path). A local
++// record produced by replica update/verify can supply full-check receipts;
++// that file and expiry are administrative inputs, not a guarantee of future
++// physical residency. Generic explicit root deletion remains administrative.
++const (
++	captureRetentionName    = "capture-retention.json"
++	captureRetentionFeature = "captureretention"
++	captureRetentionLimit   = 64 << 20 // bounds administrative policy decoding
++)
++
++type CaptureRetentionLease struct {
++	Owner       string         `json:"owner"`
++	Replica     string         `json:"replica_store"`
++	Expires     time.Time      `json:"expires"`
++	MaxProofAge time.Duration  `json:"max_proof_age_ns"`
++	Proofs      []ReplicaProof `json:"full_proofs,omitempty"`
++}
++type captureRetentionRegistry struct {
++	Version int                                `json:"version"`
++	Store   string                             `json:"source_store"`
++	Series  map[string][]CaptureRetentionLease `json:"series"`
++}
++type captureRetentionEnvelope struct {
++	Payload json.RawMessage `json:"payload"`
++	SHA256  string          `json:"sha256"`
++}
++type CaptureRetentionLeaseStatus struct {
++	Owner          string        `json:"owner"`
++	Replica        string        `json:"replica_store"`
++	Expires        time.Time     `json:"expires"`
++	Active         bool          `json:"active"`
++	MaxProofAge    time.Duration `json:"max_proof_age_ns"`
++	FullProofs     int           `json:"full_proofs"`
++	LastGeneration uint64        `json:"last_generation,omitempty"`
++}
++type CaptureRetentionStatus struct {
++	Series string                        `json:"series"`
++	Store  string                        `json:"source_store"`
++	Leases []CaptureRetentionLeaseStatus `json:"leases"`
++}
++
++func (p *captureRetentionRegistry) validate(store string) error {
++	if p.Version != 1 || p.Store != store || p.Series == nil {
++		return capErr("capture retention registry identity")
++	}
++	for series, leases := range p.Series {
++		if !validSnapshotUUID(series) {
++			return capErr("capture retention series identity")
++		}
++		seen := map[string]bool{}
++		for _, l := range leases {
++			if !validBuildJob(l.Owner) || seen[l.Owner] || !validSnapshotUUID(l.Replica) || l.Replica == store || l.Expires.IsZero() || l.MaxProofAge <= 0 {
++				return capErr("invalid capture retention lease")
++			}
++			seen[l.Owner] = true
++			var prev uint64
++			for _, proof := range l.Proofs {
++				if proof.Generation <= prev || proof.Since != 0 || proof.At.IsZero() || !proof.OldestRead.Equal(proof.At) {
++					return capErr("invalid full capture retention proof")
++				}
++				if _, e := decodeHexSHA256(proof.Commitment); e != nil {
++					return capErr("invalid capture retention commitment")
++				}
++				prev = proof.Generation
++			}
++		}
++	}
++	return nil
++}
++func (s *Store) readCaptureRetention(required bool) (captureRetentionRegistry, error) {
++	id := s.formatSnapshot().StoreID
++	p := captureRetentionRegistry{Version: 1, Store: id, Series: map[string][]CaptureRetentionLease{}}
++	f, e := os.Open(filepath.Join(s.root, captureRetentionName))
++	if errors.Is(e, fs.ErrNotExist) && !required {
++		return p, nil
++	}
++	if e != nil {
++		return p, e
++	}
++	defer f.Close()
++	raw, e := io.ReadAll(io.LimitReader(f, captureRetentionLimit+1))
++	if e != nil {
++		return p, e
++	}
++	if len(raw) > captureRetentionLimit {
++		return p, capErr("capture retention registry exceeds its resource budget")
++	}
++	var env captureRetentionEnvelope
++	if e = json.Unmarshal(raw, &env); e != nil {
++		return p, e
++	}
++	sum := sha256.Sum256(env.Payload)
++	if hex.EncodeToString(sum[:]) != env.SHA256 {
++		return p, capErr("capture retention registry checksum")
++	}
++	var parsed captureRetentionRegistry
++	if e = json.Unmarshal(env.Payload, &parsed); e != nil {
++		return p, e
++	}
++	return parsed, parsed.validate(id)
++}
++func (s *Store) writeCaptureRetention(p captureRetentionRegistry) error {
++	if e := p.validate(s.formatSnapshot().StoreID); e != nil {
++		return e
++	}
++	b, e := json.Marshal(p)
++	if e != nil {
++		return e
++	}
++	sum := sha256.Sum256(b)
++	raw, e := json.Marshal(captureRetentionEnvelope{Payload: b, SHA256: hex.EncodeToString(sum[:])})
++	if e != nil {
++		return e
++	}
++	if len(raw) > captureRetentionLimit {
++		return capErr("capture retention registry exceeds its resource budget")
++	}
++	if e = writeFileDurable(filepath.Join(s.root, "tmp"), filepath.Join(s.root, captureRetentionName), raw); e != nil {
++		return e
++	}
++	return syncDir(s.root)
++}
++func (s *Store) captureRetentionStatus(series string) (CaptureRetentionStatus, error) {
++	s.captureRetentionMu.Lock()
++	defer s.captureRetentionMu.Unlock()
++	p, e := s.readCaptureRetention(slices.Contains(s.formatSnapshot().Features, captureRetentionFeature))
++	out := CaptureRetentionStatus{Series: series, Store: p.Store, Leases: []CaptureRetentionLeaseStatus{}}
++	if e != nil {
++		return out, e
++	}
++	now := time.Now().UTC()
++	for _, l := range p.Series[series] {
++		st := CaptureRetentionLeaseStatus{Owner: l.Owner, Replica: l.Replica, Expires: l.Expires, Active: now.Before(l.Expires), MaxProofAge: l.MaxProofAge, FullProofs: len(l.Proofs)}
++		if n := len(l.Proofs); n > 0 {
++			st.LastGeneration = l.Proofs[n-1].Generation
++		}
++		out.Leases = append(out.Leases, st)
++	}
++	return out, nil
++}
++
++// captureRetentionSet is an offline source administrator operation. A lease
++// can be created before replication. The optional local replica record must
++// describe this source, series and replica. Incremental checks are deliberately
++// not treated as full-read acknowledgements.
++func (s *Store) captureRetentionSet(series, owner, replica string, ttl, age time.Duration, rec *replicaRecord) error {
++	if s.sharedOpen || !validSnapshotUUID(series) || !validBuildJob(owner) || ttl <= 0 || age <= 0 {
++		return capErr("retention requires a writable source, owner, positive ttl and proof age")
++	}
++	end := s.beginOp()
++	defer end()
++	t, e := s.FileTreeOpen(series, 0)
++	if e != nil {
++		return e
++	}
++	defer t.Close()
++	hist, e := s.CaptureHistory(series)
++	if e != nil {
++		return e
++	}
++	if len(hist.Generations) == 0 {
++		return capErr("not a capture series")
++	}
++	id := s.formatSnapshot().StoreID
++	now := time.Now().UTC()
++	l := CaptureRetentionLease{Owner: owner, Replica: replica, Expires: now.Add(ttl), MaxProofAge: age}
++	if rec != nil {
++		if rec.Source != id || rec.Series != series || rec.Replica == id || !validSnapshotUUID(rec.Replica) || replica != "" && replica != rec.Replica {
++			return capErr("replica record does not identify this source, series and replica")
++		}
++		l.Replica = rec.Replica
++		for _, r := range rec.Proofs {
++			if r.Since != 0 || r.At.IsZero() || !r.OldestRead.Equal(r.At) || r.At.After(now) {
++				continue
++			}
++			g := hist.at(r.Generation)
++			if g == nil {
++				continue
++			}
++			if g.Commitment != r.Commitment {
++				return capErr("replica record commitment differs at generation %d", r.Generation)
++			}
++			l.Proofs = append(l.Proofs, r)
++		}
++		slices.SortFunc(l.Proofs, func(a, b ReplicaProof) int { return cmp.Compare(a.Generation, b.Generation) })
++	}
++	if !validSnapshotUUID(l.Replica) || l.Replica == id {
++		return capErr("retention requires a different replica store identity")
++	}
++	if e := (&captureRetentionRegistry{Version: 1, Store: id, Series: map[string][]CaptureRetentionLease{series: {l}}}).validate(id); e != nil {
++		return e
++	}
++	s.captureRetentionMu.Lock()
++	defer s.captureRetentionMu.Unlock()
++	required := slices.Contains(s.formatSnapshot().Features, captureRetentionFeature)
++	p, e := s.readCaptureRetention(required)
++	if e != nil {
++		return e
++	}
++	// Publish an empty registry first, then fence old binaries, then publish the
++	// first active lease. A crash before the fence cannot leave a live lease.
++	if !required {
++		if len(p.Series) != 0 {
++			return capErr("active retention registry has no store feature fence")
++		}
++		if e = s.writeCaptureRetention(p); e != nil {
++			return e
++		}
++		if e = s.ensureFeature(captureRetentionFeature); e != nil {
++			return e
++		}
++	}
++	leases := p.Series[series]
++	for i, old := range leases {
++		if old.Owner == owner {
++			if old.Replica != l.Replica {
++				return capErr("remove the prior owner lease before changing its replica")
++			}
++			leases[i] = l
++			p.Series[series] = leases
++			return s.writeCaptureRetention(p)
++		}
++	}
++	p.Series[series] = append(leases, l)
++	return s.writeCaptureRetention(p)
++}
++func (s *Store) captureRetentionRemove(series, owner string) error {
++	if s.sharedOpen || !validSnapshotUUID(series) || !validBuildJob(owner) {
++		return capErr("retention removal requires a writable source and owner")
++	}
++	end := s.beginOp()
++	defer end()
++	t, e := s.FileTreeOpen(series, 0)
++	if e != nil {
++		return e
++	}
++	defer t.Close()
++	s.captureRetentionMu.Lock()
++	defer s.captureRetentionMu.Unlock()
++	p, e := s.readCaptureRetention(slices.Contains(s.formatSnapshot().Features, captureRetentionFeature))
++	if e != nil {
++		return e
++	}
++	leases := p.Series[series]
++	i := slices.IndexFunc(leases, func(l CaptureRetentionLease) bool { return l.Owner == owner })
++	if i < 0 {
++		return capErr("no such retention lease owner")
++	}
++	leases = append(leases[:i], leases[i+1:]...)
++	if len(leases) == 0 {
++		delete(p.Series, series)
++	} else {
++		p.Series[series] = leases
++	}
++	return s.writeCaptureRetention(p)
++}
++
++// captureRetentionEligible runs under the series writer lock already held by
++// CapturePrune. Select exact independently acknowledged generations, retaining
++// holes for lagging replicas without preventing reclamation of later confirmed
++// generations. Missing or corrupt fenced policy fails the whole prune before
++// removing members.
++func (s *Store) captureRetentionEligible(series string, old []*CaptureResult, now time.Time) (eligible []*CaptureResult, protected int, first uint64, err error) {
++	if !slices.Contains(s.formatSnapshot().Features, captureRetentionFeature) {
++		return old, 0, 0, nil
++	}
++	s.captureRetentionMu.Lock()
++	defer s.captureRetentionMu.Unlock()
++	p, e := s.readCaptureRetention(true)
++	if e != nil {
++		return nil, 0, 0, e
++	}
++	var active []CaptureRetentionLease
++	for _, l := range p.Series[series] {
++		if now.Before(l.Expires) {
++			active = append(active, l)
++		}
++	}
++	if len(active) == 0 {
++		return old, 0, 0, nil
++	}
++	eligible = old[:0]
++	for _, g := range old {
++		ok := true
++		for _, l := range active {
++			j, have := slices.BinarySearchFunc(l.Proofs, g.Generation, func(p ReplicaProof, n uint64) int { return cmp.Compare(p.Generation, n) })
++			if !have || l.Proofs[j].Commitment != g.Commitment || l.Proofs[j].At.After(now) || now.Sub(l.Proofs[j].At) > l.MaxProofAge {
++				ok = false
++				break
++			}
++		}
++		if ok {
++			eligible = append(eligible, g)
++		} else {
++			protected++
++			if first == 0 {
++				first = g.Generation
++			}
++		}
++	}
++	return eligible, protected, first, nil
++}
++
+ // CapturePruned reports what a prune removed.
+ type CapturePruned struct {
+-	Captures    int `json:"captures"`
+-	Snapshots   int `json:"snapshots"`
+-	Generations int `json:"generations"` // of volumes and trees
+-	Kept        int `json:"in_use"`      // captures left because something reads them or a member
++	Captures      int    `json:"captures"`
++	Snapshots     int    `json:"snapshots"`
++	Generations   int    `json:"generations"`                     // of volumes and trees
++	Kept          int    `json:"in_use"`                          // captures left because something reads them or a member
++	Protected     int    `json:"protected_by_replicas,omitempty"` // older candidates individually unconfirmed by active leases
++	ProtectedFrom uint64 `json:"protected_from,omitempty"`
+ }
+ 
+ // CapturePrune removes the captures before the keep newest, and with each the snapshots and generations that
+@@ -220236,6 +220543,12 @@
+ 			}
+ 		}
+ 	}
++	if eligible, protected, first, err := s.captureRetentionEligible(series, old, time.Now().UTC()); err != nil {
++		return res, err
++	} else {
++		res.Protected, res.ProtectedFrom = protected, first
++		old = eligible
++	}
+ 	for _, r := range old {
+ 		busy := false
+ 		for i := range r.Members {
+@@ -221463,6 +221776,10 @@
+   show SERIES[@N]             one record, and which of its members are gone
+   verify SERIES[@N]           read and check every byte (not with -endpoint)
+   prune -keep N SERIES        remove older captures and what was made for them
++  retention-set -store DIR -owner NAME -replica-store UUID -ttl D [-proof-age D] [-record FILE] SERIES
++         source-owned lease; record is an optional locally trusted replica proof file
++  retention-status -store DIR SERIES   inspect source leases and expiry
++  retention-remove -store DIR -owner NAME SERIES   explicitly release an owner lease
+   send -from URL -to URL [-wire-link-mbit N] SERIES[@N]   to another running server: only what it lacks, the record last
+   archive -out FILE [-base FILE]... [-compression lzma|gzip|off] SERIES[@N]...   as one file (see zeros3 archive)
+   restore -out DIR [-owners] SERIES[@N] [MEMBER[/PATH]...]   as files; the same command goes on after an interruption
+@@ -221545,6 +221862,8 @@
+ 	f.Var(&exact, "expect-exact", "")
+ 	name, declared, out := f.String("name", "", ""), f.String("declare", "", ""), f.String("out", "", "")
+ 	keep, link, workers := f.Int("keep", 0, ""), f.Int("wire-link-mbit", 0, ""), f.Int("workers", defaultTransferWorkers, "")
++	retentionOwner, retentionReplica, retentionRecord := f.String("owner", "", ""), f.String("replica-store", "", ""), f.String("record", "", "")
++	retentionTTL, retentionAge := f.Duration("ttl", 0, ""), f.Duration("proof-age", 24*time.Hour, "")
+ 	to, owners, compression := f.String("to", "", ""), f.Bool("owners", false, ""), f.String("compression", "lzma", "")
+ 	toAccessKey, toSecretKey := f.String("to-access-key", "", ""), f.String("to-secret-key", "", "")
+ 	online := snapshotExportFlags(f)
+@@ -221625,6 +221944,33 @@
+ 				}
+ 				return c, err
+ 			})
++		case "retention-set", "retention-remove", "retention-status":
++			if remote || *dir == "" || gen != 0 {
++				return nil, capErr("retention administration uses a stopped source store")
++			}
++			if cmd == "retention-status" {
++				return with(false, func(s *Store) (any, error) { return s.captureRetentionStatus(series) })
++			}
++			return with(true, func(s *Store) (any, error) {
++				if cmd == "retention-remove" {
++					if e := s.captureRetentionRemove(series, *retentionOwner); e != nil {
++						return nil, e
++					}
++				} else {
++					var r *replicaRecord
++					if *retentionRecord != "" {
++						var e error
++						r, e = readReplicaRecord(*retentionRecord, series)
++						if e != nil {
++							return nil, e
++						}
++					}
++					if e := s.captureRetentionSet(series, *retentionOwner, *retentionReplica, *retentionTTL, *retentionAge, r); e != nil {
++						return nil, e
++					}
++				}
++				return s.captureRetentionStatus(series)
++			})
+ 		case "prune":
+ 			if remote {
+ 				var r CapturePruned

@@ -1,0 +1,148 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -84509,8 +84509,16 @@
+ 
+ 	// Each distinct manifest once: the distinct q positions it names, or
+ 	// unreadable (that manifest's roots contribute nothing, as before).
+-	hits := make([][]int32, len(manList))
+-	readable := make([]bool, len(manList))
++	small := len(q) <= 64
++	var hits [][]int32
++	var readable []bool
++	var hitMasks []uint64
++	if small {
++		hitMasks = make([]uint64, len(manList))
++	} else {
++		hits = make([][]int32, len(manList))
++		readable = make([]bool, len(manList))
++	}
+ 	parallelForState(len(manList), min(maintWorkers(), 4), 16,
+ 		func() *packHandles { return &packHandles{scratch: true} }, (*packHandles).close,
+ 		func(h *packHandles, i int) {
+@@ -84519,18 +84527,33 @@
+ 			if err != nil {
+ 				return
+ 			}
+-			readable[i] = true
++			if !small {
++				readable[i] = true
++			}
+ 			var got []int32
++			var mask uint64
+ 			for r := 0; r+manifestBinChunk <= len(rows); r += manifestBinChunk {
+ 				if p := bin.find([32]byte(rows[r : r+32])); p >= 0 {
+-					got = append(got, int32(bin.lens[p]))
++					if small {
++						mask |= uint64(1) << uint(bin.lens[p])
++					} else {
++						got = append(got, int32(bin.lens[p]))
++					}
+ 				}
+ 			}
+ 			for _, c := range chunks {
+ 				if j := probe(c.SHA256); j >= 0 {
+-					got = append(got, j)
++					if small {
++						mask |= uint64(1) << uint(j)
++					} else {
++						got = append(got, j)
++					}
+ 				}
+ 			}
++			if small {
++				hitMasks[i] = mask
++				return
++			}
+ 			if len(got) > 1 {
+ 				slices.Sort(got)
+ 				got = slices.Compact(got)
+@@ -84542,22 +84565,35 @@
+ 	ids := map[rootRef]int32{}
+ 	type pair struct{ q, root int32 }
+ 	var pairs []pair
++	var rootMasks map[rootRef]uint64
++	if small {
++		rootMasks = make(map[rootRef]uint64)
++	}
+ 	for i := range roots {
+ 		r := &roots[i]
+ 		var got []int32
++		var mask uint64
+ 		if r.man >= 0 {
+-			if !readable[r.man] {
+-				continue
++			if small {
++				mask = hitMasks[r.man]
++			} else {
++				if !readable[r.man] {
++					continue
++				}
++				got = hits[r.man]
+ 			}
+-			got = hits[r.man]
+ 		} else {
+ 			for _, c := range r.part.chunks {
+ 				if j := probe(c.SHA256); j >= 0 {
+-					got = append(got, j)
++					if small {
++						mask |= uint64(1) << uint(j)
++					} else {
++						got = append(got, j)
++					}
+ 				}
+ 			}
+ 		}
+-		if len(got) == 0 {
++		if len(got) == 0 && mask == 0 {
+ 			continue
+ 		}
+ 		var ref rootRef
+@@ -84571,6 +84607,10 @@
+ 		default:
+ 			ref = rootRef{"snapshot", r.extra + ":" + r.key}
+ 		}
++		if small {
++			rootMasks[ref] |= mask
++			continue
++		}
+ 		id, ok := ids[ref]
+ 		if !ok {
+ 			id = int32(len(ids))
+@@ -84582,6 +84622,16 @@
+ 	}
+ 	s.volMembership(bin, func(kind, key string, got []int32) {
+ 		ref := rootRef{kind, key}
++		if small {
++			var mask uint64
++			for _, j := range got {
++				mask |= uint64(1) << uint(j)
++			}
++			if mask != 0 {
++				rootMasks[ref] |= mask
++			}
++			return
++		}
+ 		id, ok := ids[ref]
+ 		if !ok {
+ 			id = int32(len(ids))
+@@ -84591,6 +84641,20 @@
+ 			pairs = append(pairs, pair{j, id})
+ 		}
+ 	})
++	if small {
++		for ref, mask := range rootMasks {
++			isMine := own(ref)
++			for mask != 0 {
++				j := bits.TrailingZeros64(mask)
++				mask &= mask - 1
++				counts[j]++
++				if !isMine {
++					elsewhere[j] = true
++				}
++			}
++		}
++		return counts, elsewhere, nil
++	}
+ 	mine := make([]bool, len(ids))
+ 	for ref, id := range ids {
+ 		mine[id] = own(ref)

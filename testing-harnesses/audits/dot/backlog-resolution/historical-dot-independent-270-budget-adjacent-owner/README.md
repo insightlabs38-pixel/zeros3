@@ -1,0 +1,6 @@
+# Independent native patch #270: reuse one exact scoped owner resolution within a verified scan
+Exact DF187. The immutable policy table is used only within a single native uniqueBytes scan. Cache just the most recent exact (bucket,key) pair and associated scope, including absence. Verified consecutive content rows of a multi-chunk manifest avoid repeated prefix rule lookup; no heap cache, cross-scan state or skipped digest/content proof.
+Actual native 512 aliases per each 4KiB/512KiB/8MiB body class plus history/snapshot/pending multipart, 97,057 content rows and 1,543 consecutive distinct key runs. Exact per-scope unique sums for 8/256/4096 rule policies. Initial 4,096-rule median1,024.80→54.44ms, final normal905.86→30.86ms; 256-rule initial115.05→20.07ms, final124.89→24.07ms. Final 8-rule median52.09→15.55ms noisy, initial19.74→13.21ms. Full allocation essentially unchanged, source deep and all exact. Native normal/race/producer identity, exact no-fuzz patch replay passed. This independent alternative overlaps #269 and pending per-manifest scope projection; do not multiply their gains.
+
+
+Exact original historical artifact sha256: 7f1423f5b206de58ec47f56bad1061e96ab6c4ae174472d04267064d94e5be3d. Independent study or checkpoint; not a cumulative patch.
