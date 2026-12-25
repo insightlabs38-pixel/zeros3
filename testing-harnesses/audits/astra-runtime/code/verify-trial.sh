@@ -10,6 +10,7 @@ case "$1" in
  W) patch=W-history; name=ghost; stamp=w; base=a01035700db418403e37bb943ac8881dd43ffffc ;;
  AQ) patch=AQ-directory; name=directory; stamp=aq; base=87d7e2ad817131c98c979eddb7e35c546ece125f ;;
  AN) patch=AN-fused; name=fused; stamp=an; base=87d7e2ad817131c98c979eddb7e35c546ece125f ;;
+ AJc) patch=AJ-quota; name=quota; stamp=ajc; base=87d7e2ad817131c98c979eddb7e35c546ece125f ;;
  AJ) patch=AJ-quota; name=quota; stamp=aj; base=87d7e2ad817131c98c979eddb7e35c546ece125f ;;
  AM) patch=AM-spare; name=verified; stamp=am; base=87d7e2ad817131c98c979eddb7e35c546ece125f ;;
  AL) patch=AL-output; name=output; stamp=al; base=87d7e2ad817131c98c979eddb7e35c546ece125f ;;
@@ -27,6 +28,12 @@ gzip -dc "$D/patches/alternatives/$patch.patch.gz" > "$tmp/patch"
 grep -Fx 'From: insightlabs38-pixel <insightlabs38@gmail.com>' "$tmp/patch"
 git apply --cached --check "$tmp/patch"
 git apply --cached "$tmp/patch"
+if [[ $1 == AJc ]];then
+ gzip -dc "$D/patches/alternatives/AJc-compact.patch.gz" > "$tmp/fixture"
+ grep -Fx 'From: insightlabs38-pixel <insightlabs38@gmail.com>' "$tmp/fixture"
+ git apply --cached --check "$tmp/fixture"
+ git apply --cached "$tmp/fixture"
+fi
 file=zeros3_astra_${name}_test.go
 files=(zeros3.go "$file")
 if [[ $1 == AD ]];then files+=(zeros3_astra_buffers_test.go);fi

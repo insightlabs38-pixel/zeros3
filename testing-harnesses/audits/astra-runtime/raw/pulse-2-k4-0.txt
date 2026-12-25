@@ -1,0 +1,12 @@
+arm=CN procs=2 work=k4 clients=0
+history=c571903edee2bba615da55b60d78fc3c04833575353b45ef985fb6c5beafad7d form=3 depth=2 procs=2
+periods=30 throttled=0 throttledUS=0 cpuUS=317184 maxRSSKiB=177836
+slots=750 missed=39
+phase=scheduled count=711 p50=951 p95=1787 p99=8176 max=50888
+phase=startLag count=711 p50=600 p95=1045 p99=1146 max=3599
+phase=roundtrip count=711 p50=297 p95=996 p99=8018 max=49804
+phase=overhead count=711 p50=225 p95=803 p99=5500 max=27990
+phase=handler count=711 p50=63 p95=205 p99=1990 max=21814
+clients=0 wallMS=3003 MBs=0.0
+PASS
+process utime=1.4979689999999999 stime=0.409014 maxrss=178092 minflt=49451 majflt=0 inblock=0 oublock=46144 nvcsw=16051 nivcsw=682

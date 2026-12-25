@@ -1,0 +1,136 @@
+arm=CN procs=3 work=k4 clients=4
+history=c571903edee2bba615da55b60d78fc3c04833575353b45ef985fb6c5beafad7d form=3 depth=2 procs=3
+periods=31 throttled=30 throttledUS=2289223 cpuUS=5921709 maxRSSKiB=215656
+slots=750 missed=514
+phase=scheduled count=236 p50=7148 p95=39128 p99=72291 max=87332
+phase=startLag count=236 p50=647 p95=3265 p99=31047 max=31136
+phase=roundtrip count=236 p50=5930 p95=36094 p99=71665 max=86634
+phase=overhead count=236 p50=5560 p95=35630 p99=68456 max=86579
+phase=handler count=236 p50=103 p95=614 p99=7270 max=24928
+worker=0 key=k4 count=102
+worker=1 key=k4 count=96
+worker=2 key=k4 count=89
+worker=3 key=k4 count=92
+phase=large count=379 p50=24925 p95=62909 p99=109128 max=148703
+clients=4 wallMS=3049 MBs=586.7
+PASS
+process utime=5.610431 stime=1.9824519999999999 maxrss=215656 minflt=73443 majflt=0 inblock=0 oublock=45792 nvcsw=12691 nivcsw=8845
+arm=AP procs=3 work=k4 clients=4
+history=c571903edee2bba615da55b60d78fc3c04833575353b45ef985fb6c5beafad7d form=3 depth=2 procs=3
+periods=30 throttled=30 throttledUS=1918971 cpuUS=5911047 maxRSSKiB=217804
+slots=750 missed=519
+phase=scheduled count=231 p50=7324 p95=34321 p99=47359 max=123569
+phase=startLag count=231 p50=738 p95=3818 p99=26262 max=31312
+phase=roundtrip count=231 p50=6401 p95=30966 p99=45360 max=122507
+phase=overhead count=231 p50=5914 p95=30242 p99=45281 max=121453
+phase=handler count=231 p50=98 p95=3416 p99=6430 max=31757
+worker=0 key=k4 count=99
+worker=1 key=k4 count=104
+worker=2 key=k4 count=100
+worker=3 key=k4 count=94
+phase=large count=397 p50=24141 p95=58115 p99=140281 max=155289
+clients=4 wallMS=3030 MBs=618.4
+PASS
+process utime=5.774473 stime=2.208839 maxrss=217804 minflt=64358 majflt=0 inblock=0 oublock=45768 nvcsw=15930 nivcsw=11390
+arm=AP procs=3 work=k4 clients=4
+history=c571903edee2bba615da55b60d78fc3c04833575353b45ef985fb6c5beafad7d form=3 depth=2 procs=3
+periods=31 throttled=30 throttledUS=2287006 cpuUS=6034648 maxRSSKiB=201280
+slots=750 missed=538
+phase=scheduled count=212 p50=7918 p95=39116 p99=56187 max=88131
+phase=startLag count=212 p50=741 p95=4945 p99=27118 max=31284
+phase=roundtrip count=212 p50=6784 p95=36516 p99=55900 max=83441
+phase=overhead count=212 p50=6506 p95=34594 p99=45526 max=80730
+phase=handler count=212 p50=97 p95=1594 p99=5326 max=33832
+worker=0 key=k4 count=92
+worker=1 key=k4 count=91
+worker=2 key=k4 count=97
+worker=3 key=k4 count=102
+phase=large count=382 p50=26090 p95=60636 p99=157563 max=177694
+clients=4 wallMS=3079 MBs=585.7
+PASS
+process utime=6.274601 stime=2.357612 maxrss=201280 minflt=68906 majflt=0 inblock=0 oublock=45832 nvcsw=10968 nivcsw=7397
+arm=CN procs=3 work=k4 clients=4
+history=c571903edee2bba615da55b60d78fc3c04833575353b45ef985fb6c5beafad7d form=3 depth=2 procs=3
+periods=32 throttled=32 throttledUS=2342889 cpuUS=6082775 maxRSSKiB=220316
+slots=750 missed=545
+phase=scheduled count=205 p50=7826 p95=42371 p99=52706 max=77435
+phase=startLag count=205 p50=710 p95=4505 p99=28401 max=32442
+phase=roundtrip count=205 p50=6995 p95=40017 p99=52139 max=70636
+phase=overhead count=205 p50=6483 p95=36220 p99=47894 max=68398
+phase=handler count=205 p50=107 p95=3177 p99=30465 max=55110
+worker=0 key=k4 count=91
+worker=1 key=k4 count=88
+worker=2 key=k4 count=89
+worker=3 key=k4 count=86
+phase=large count=354 p50=26669 p95=63483 p99=142723 max=183967
+clients=4 wallMS=3200 MBs=522.2
+PASS
+process utime=5.725514 stime=2.00289 maxrss=220316 minflt=69202 majflt=0 inblock=0 oublock=45792 nvcsw=12054 nivcsw=8733
+arm=AP procs=3 work=k4 clients=4
+history=c571903edee2bba615da55b60d78fc3c04833575353b45ef985fb6c5beafad7d form=3 depth=2 procs=3
+periods=31 throttled=30 throttledUS=2280163 cpuUS=5843833 maxRSSKiB=215236
+slots=750 missed=521
+phase=scheduled count=229 p50=7114 p95=41118 p99=68714 max=92148
+phase=startLag count=229 p50=760 p95=22873 p99=34860 max=34880
+phase=roundtrip count=229 p50=6000 p95=36935 p99=63375 max=69810
+phase=overhead count=229 p50=5693 p95=36736 p99=46652 max=69178
+phase=handler count=229 p50=102 p95=700 p99=8873 max=21053
+worker=0 key=k4 count=95
+worker=1 key=k4 count=97
+worker=2 key=k4 count=96
+worker=3 key=k4 count=104
+phase=large count=392 p50=22295 p95=68689 p99=151339 max=175094
+clients=4 wallMS=3044 MBs=607.9
+PASS
+process utime=5.459435 stime=1.954664 maxrss=215236 minflt=65679 majflt=0 inblock=0 oublock=45808 nvcsw=10582 nivcsw=7309
+arm=CN procs=3 work=k4 clients=4
+history=c571903edee2bba615da55b60d78fc3c04833575353b45ef985fb6c5beafad7d form=3 depth=2 procs=3
+periods=31 throttled=30 throttledUS=2247226 cpuUS=5924737 maxRSSKiB=215020
+slots=750 missed=527
+phase=scheduled count=223 p50=7569 p95=39353 p99=51999 max=65592
+phase=startLag count=223 p50=746 p95=4635 p99=31755 max=37813
+phase=roundtrip count=223 p50=6517 p95=32114 p99=42870 max=64517
+phase=overhead count=223 p50=6381 p95=30996 p99=39756 max=64383
+phase=handler count=223 p50=104 p95=1064 p99=5600 max=29134
+worker=0 key=k4 count=91
+worker=1 key=k4 count=88
+worker=2 key=k4 count=98
+worker=3 key=k4 count=89
+phase=large count=366 p50=25875 p95=71000 p99=98958 max=108435
+clients=4 wallMS=3045 MBs=567.4
+PASS
+process utime=5.823603 stime=1.8377629999999998 maxrss=215020 minflt=71614 majflt=0 inblock=0 oublock=45744 nvcsw=11962 nivcsw=8152
+arm=CN procs=3 work=k4 clients=4
+history=c571903edee2bba615da55b60d78fc3c04833575353b45ef985fb6c5beafad7d form=3 depth=2 procs=3
+periods=31 throttled=30 throttledUS=2107833 cpuUS=5932605 maxRSSKiB=226924
+slots=750 missed=503
+phase=scheduled count=247 p50=6515 p95=35733 p99=45586 max=49563
+phase=startLag count=247 p50=665 p95=4034 p99=31759 max=32024
+phase=roundtrip count=247 p50=5387 p95=31677 p99=40205 max=47297
+phase=overhead count=247 p50=5211 p95=26998 p99=38901 max=47205
+phase=handler count=247 p50=99 p95=769 p99=19831 max=32970
+worker=0 key=k4 count=106
+worker=1 key=k4 count=101
+worker=2 key=k4 count=102
+worker=3 key=k4 count=107
+phase=large count=416 p50=23057 p95=58887 p99=65899 max=99951
+clients=4 wallMS=3049 MBs=644.0
+PASS
+process utime=5.356671 stime=1.835543 maxrss=226924 minflt=77108 majflt=0 inblock=0 oublock=45736 nvcsw=12896 nivcsw=9010
+arm=AP procs=3 work=k4 clients=4
+history=c571903edee2bba615da55b60d78fc3c04833575353b45ef985fb6c5beafad7d form=3 depth=2 procs=3
+periods=30 throttled=30 throttledUS=2224105 cpuUS=5911824 maxRSSKiB=225212
+slots=750 missed=499
+phase=scheduled count=251 p50=6389 p95=34032 p99=48600 max=93713
+phase=startLag count=251 p50=677 p95=6127 p99=32672 max=36713
+phase=roundtrip count=251 p50=5355 p95=32043 p99=47416 max=69975
+phase=overhead count=251 p50=4877 p95=31873 p99=47157 max=69826
+phase=handler count=251 p50=98 p95=3018 p99=18339 max=24287
+worker=0 key=k4 count=114
+worker=1 key=k4 count=110
+worker=2 key=k4 count=115
+worker=3 key=k4 count=111
+phase=large count=450 p50=20495 p95=55166 p99=76461 max=112143
+clients=4 wallMS=3035 MBs=699.9
+PASS
+process utime=5.397116 stime=2.076226 maxrss=225212 minflt=71430 majflt=0 inblock=0 oublock=45744 nvcsw=13446 nivcsw=9644
