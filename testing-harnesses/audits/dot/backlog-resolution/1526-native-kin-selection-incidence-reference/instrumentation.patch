@@ -1,0 +1,24 @@
+--- stock
++++ instrumented
+@@ -73,11 +73,14 @@
+ 			}
+ 		})
+ 	}
++	var scanned,selected int
+ 	kinEach(b, func(k kinSketch, _ []byte) {
++		scanned++
+ 		i, out := outs[k.sha]
+ 		if !out && !mine[k.sha] {
+ 			return // gone
+ 		}
++		selected++
+ 		j.cover(k, func(a int32, cov int64) {
+ 			if !out {
+ 				best[a] = max(best[a], cov)
+@@ -126,5 +129,6 @@
+ 		}
+ 	}
+ 	g.nominated = len(out)
++	if probeKinNominate1526!=nil {probeKinNominate1526(len(b),scanned,selected,len(out))}
+ 	return out, nil
+ }

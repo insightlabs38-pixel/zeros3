@@ -1,0 +1,11 @@
+=== RUN   TestBacklogKinIncidence1526
+=== RUN   TestBacklogKinIncidence1526/stale-false
+    zeros3_backlog_kin1526_test.go:25: kin1526 stale=false bytes=10068 scanned=33 selected=33 gone=0 nominated=1
+    zeros3_backlog_kin1526_test.go:28: kin1526 actual report stale=false initial-sketches=33 nominated=1 changes=1
+=== RUN   TestBacklogKinIncidence1526/stale-true
+    zeros3_backlog_kin1526_test.go:25: kin1526 stale=true bytes=10068 scanned=33 selected=8 gone=25 nominated=1
+    zeros3_backlog_kin1526_test.go:28: kin1526 actual report stale=true initial-sketches=33 nominated=1 changes=1
+--- PASS: TestBacklogKinIncidence1526 (2.54s)
+    --- PASS: TestBacklogKinIncidence1526/stale-false (0.89s)
+    --- PASS: TestBacklogKinIncidence1526/stale-true (1.64s)
+PASS

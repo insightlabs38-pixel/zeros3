@@ -1,0 +1,30 @@
+=== RUN   TestBacklogKinPostings1527
+=== RUN   TestBacklogKinPostings1527/real
+    zeros3_backlog_kin1527_test.go:74: kin1527 cohort=real records=48 forward=16338 inverted=49629 meta=34360 build_ms=0 build_alloc=299632 scores=10 bucket_bytes=4272 page_upper=402
+    zeros3_backlog_kin1527_test.go:75: kin1527 timing cohort=real arm=forward rep=0 ns=295135 alloc=60152
+    zeros3_backlog_kin1527_test.go:75: kin1527 timing cohort=real arm=inverted rep=0 ns=212511 alloc=60672
+    zeros3_backlog_kin1527_test.go:75: kin1527 timing cohort=real arm=inverted rep=1 ns=480927 alloc=60632
+    zeros3_backlog_kin1527_test.go:75: kin1527 timing cohort=real arm=forward rep=1 ns=341195 alloc=60152
+    zeros3_backlog_kin1527_test.go:75: kin1527 timing cohort=real arm=forward rep=2 ns=142886 alloc=60152
+    zeros3_backlog_kin1527_test.go:75: kin1527 timing cohort=real arm=inverted rep=2 ns=520897 alloc=60640
+=== RUN   TestBacklogKinPostings1527/uniform
+    zeros3_backlog_kin1527_test.go:74: kin1527 cohort=uniform records=120000 forward=50160012 inverted=63951406 meta=3992776 build_ms=1429 build_alloc=458659696 scores=8 bucket_bytes=7022998 page_upper=2187
+    zeros3_backlog_kin1527_test.go:75: kin1527 timing cohort=uniform arm=forward rep=0 ns=137424207 alloc=50252912
+    zeros3_backlog_kin1527_test.go:75: kin1527 timing cohort=uniform arm=inverted rep=0 ns=25244728 alloc=201520
+    zeros3_backlog_kin1527_test.go:75: kin1527 timing cohort=uniform arm=inverted rep=1 ns=26033951 alloc=250672
+    zeros3_backlog_kin1527_test.go:75: kin1527 timing cohort=uniform arm=forward rep=1 ns=114899627 alloc=50252912
+    zeros3_backlog_kin1527_test.go:75: kin1527 timing cohort=uniform arm=forward rep=2 ns=127027756 alloc=50252912
+    zeros3_backlog_kin1527_test.go:75: kin1527 timing cohort=uniform arm=inverted rep=2 ns=28742461 alloc=246576
+=== RUN   TestBacklogKinPostings1527/clustered
+    zeros3_backlog_kin1527_test.go:74: kin1527 cohort=clustered records=120000 forward=50160012 inverted=33572725 meta=3992776 build_ms=2326 build_alloc=304773024 scores=128 bucket_bytes=3441035 page_upper=1317
+    zeros3_backlog_kin1527_test.go:75: kin1527 timing cohort=clustered arm=forward rep=0 ns=123150404 alloc=50262280
+    zeros3_backlog_kin1527_test.go:75: kin1527 timing cohort=clustered arm=inverted rep=0 ns=14288831 alloc=217808
+    zeros3_backlog_kin1527_test.go:75: kin1527 timing cohort=clustered arm=inverted rep=1 ns=12470124 alloc=217808
+    zeros3_backlog_kin1527_test.go:75: kin1527 timing cohort=clustered arm=forward rep=1 ns=129275420 alloc=50262280
+    zeros3_backlog_kin1527_test.go:75: kin1527 timing cohort=clustered arm=forward rep=2 ns=123170284 alloc=50262280
+    zeros3_backlog_kin1527_test.go:75: kin1527 timing cohort=clustered arm=inverted rep=2 ns=15924141 alloc=176848
+--- PASS: TestBacklogKinPostings1527 (7.29s)
+    --- PASS: TestBacklogKinPostings1527/real (0.01s)
+    --- PASS: TestBacklogKinPostings1527/uniform (3.96s)
+    --- PASS: TestBacklogKinPostings1527/clustered (3.10s)
+PASS
