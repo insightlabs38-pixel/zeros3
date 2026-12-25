@@ -1,0 +1,9 @@
+=== RUN   TestBacklogNativeTreeCompose743
+=== RUN   TestBacklogNativeTreeCompose743/direct=false
+    zeros3_backlog_treecompose743_test.go:377: treecompose743 direct=false files=1212 aliases=2 dirs=599 links=2 mapped=0 copied=166362696 physical_checked=0 alloc=718093040 disk_delta=733184 wall=1.399999566s digest=1b1fc87d67f503973274fa18d3320830e124c1183aaf92054211d028b9b289a1
+=== RUN   TestBacklogNativeTreeCompose743/direct=true
+    zeros3_backlog_treecompose743_test.go:377: treecompose743 direct=true files=1212 aliases=2 dirs=599 links=2 mapped=166362696 copied=0 physical_checked=95012165 alloc=7191720 disk_delta=204800 wall=592.94032ms digest=1b1fc87d67f503973274fa18d3320830e124c1183aaf92054211d028b9b289a1
+--- PASS: TestBacklogNativeTreeCompose743 (5.81s)
+    --- PASS: TestBacklogNativeTreeCompose743/direct=false (3.93s)
+    --- PASS: TestBacklogNativeTreeCompose743/direct=true (1.88s)
+PASS

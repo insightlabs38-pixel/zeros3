@@ -1,0 +1,65 @@
+=== RUN   TestBacklogNativeCompactIndex744
+=== RUN   TestBacklogNativeCompactIndex744/A/tiny
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=tiny rows=26532 pack=7377577 native=1379664 fixed39=1034771 variable=928642 group=876824 round=0 mode=0 encode=17.913502ms decode=9.492601ms alloc=55554480
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=tiny rows=26532 pack=7377577 native=1379664 fixed39=1034771 variable=928642 group=876824 round=0 mode=1 encode=16.964658ms decode=7.936445ms alloc=55554480
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=tiny rows=26532 pack=7377577 native=1379664 fixed39=1034771 variable=928642 group=876824 round=0 mode=2 encode=14.07834ms decode=9.003226ms alloc=47040016
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=tiny rows=26532 pack=7377577 native=1379664 fixed39=1034771 variable=928642 group=876824 round=1 mode=1 encode=9.791787ms decode=10.547278ms alloc=55554480
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=tiny rows=26532 pack=7377577 native=1379664 fixed39=1034771 variable=928642 group=876824 round=1 mode=2 encode=11.266986ms decode=10.87305ms alloc=47040000
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=tiny rows=26532 pack=7377577 native=1379664 fixed39=1034771 variable=928642 group=876824 round=1 mode=0 encode=14.216508ms decode=10.192292ms alloc=55554480
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=tiny rows=26532 pack=7377577 native=1379664 fixed39=1034771 variable=928642 group=876824 round=2 mode=2 encode=19.317483ms decode=9.082947ms alloc=47040000
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=tiny rows=26532 pack=7377577 native=1379664 fixed39=1034771 variable=928642 group=876824 round=2 mode=0 encode=11.071229ms decode=5.977757ms alloc=55554480
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=tiny rows=26532 pack=7377577 native=1379664 fixed39=1034771 variable=928642 group=876824 round=2 mode=1 encode=10.370982ms decode=6.809904ms alloc=55554480
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=tiny rows=26532 pack=7377577 native=1379664 fixed39=1034771 variable=928642 group=876824 round=3 mode=0 encode=12.36294ms decode=5.773579ms alloc=55554480
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=tiny rows=26532 pack=7377577 native=1379664 fixed39=1034771 variable=928642 group=876824 round=3 mode=1 encode=10.608411ms decode=6.47011ms alloc=55554480
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=tiny rows=26532 pack=7377577 native=1379664 fixed39=1034771 variable=928642 group=876824 round=3 mode=2 encode=9.801732ms decode=7.943877ms alloc=47040000
+=== RUN   TestBacklogNativeCompactIndex744/A/cdc-raw
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=cdc-raw rows=408 pack=34382344 native=21216 fixed39=15935 variable=14711 group=14058 round=0 mode=0 encode=193.672µs decode=119.331µs alloc=715888
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=cdc-raw rows=408 pack=34382344 native=21216 fixed39=15935 variable=14711 group=14058 round=0 mode=1 encode=245.1µs decode=104.939µs alloc=715888
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=cdc-raw rows=408 pack=34382344 native=21216 fixed39=15935 variable=14711 group=14058 round=0 mode=2 encode=183.066µs decode=125.82µs alloc=741056
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=cdc-raw rows=408 pack=34382344 native=21216 fixed39=15935 variable=14711 group=14058 round=1 mode=1 encode=330.719µs decode=127.653µs alloc=715888
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=cdc-raw rows=408 pack=34382344 native=21216 fixed39=15935 variable=14711 group=14058 round=1 mode=2 encode=437.581µs decode=127.423µs alloc=741056
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=cdc-raw rows=408 pack=34382344 native=21216 fixed39=15935 variable=14711 group=14058 round=1 mode=0 encode=245.661µs decode=193.702µs alloc=715888
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=cdc-raw rows=408 pack=34382344 native=21216 fixed39=15935 variable=14711 group=14058 round=2 mode=2 encode=328.246µs decode=318.06µs alloc=741056
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=cdc-raw rows=408 pack=34382344 native=21216 fixed39=15935 variable=14711 group=14058 round=2 mode=0 encode=211.279µs decode=221.364µs alloc=715888
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=cdc-raw rows=408 pack=34382344 native=21216 fixed39=15935 variable=14711 group=14058 round=2 mode=1 encode=159.902µs decode=272.181µs alloc=715888
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=cdc-raw rows=408 pack=34382344 native=21216 fixed39=15935 variable=14711 group=14058 round=3 mode=0 encode=126.15µs decode=174.553µs alloc=715888
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=cdc-raw rows=408 pack=34382344 native=21216 fixed39=15935 variable=14711 group=14058 round=3 mode=1 encode=326.844µs decode=277.049µs alloc=715888
+    zeros3_backlog_index744_test.go:399: index744 family=A profile=cdc-raw rows=408 pack=34382344 native=21216 fixed39=15935 variable=14711 group=14058 round=3 mode=2 encode=384.551µs decode=394.816µs alloc=741056
+=== RUN   TestBacklogNativeCompactIndex744/A/cdc-compressed
+    zeros3_backlog_index744_test.go:330: <nil> 410 408
+=== RUN   TestBacklogNativeCompactIndex744/B/tiny
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=tiny rows=27749 pack=7710659 native=1442948 fixed39=1082234 variable=971237 group=917042 round=0 mode=0 encode=13.336529ms decode=7.002465ms alloc=56078768
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=tiny rows=27749 pack=7710659 native=1442948 fixed39=1082234 variable=971237 group=917042 round=0 mode=1 encode=10.602372ms decode=7.327315ms alloc=56078768
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=tiny rows=27749 pack=7710659 native=1442948 fixed39=1082234 variable=971237 group=917042 round=0 mode=2 encode=12.287797ms decode=8.065791ms alloc=56495440
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=tiny rows=27749 pack=7710659 native=1442948 fixed39=1082234 variable=971237 group=917042 round=1 mode=1 encode=10.248898ms decode=9.169787ms alloc=56078768
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=tiny rows=27749 pack=7710659 native=1442948 fixed39=1082234 variable=971237 group=917042 round=1 mode=2 encode=13.039932ms decode=10.630503ms alloc=56495424
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=tiny rows=27749 pack=7710659 native=1442948 fixed39=1082234 variable=971237 group=917042 round=1 mode=0 encode=47.345974ms decode=6.693038ms alloc=56078784
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=tiny rows=27749 pack=7710659 native=1442948 fixed39=1082234 variable=971237 group=917042 round=2 mode=2 encode=16.455902ms decode=11.726348ms alloc=56495440
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=tiny rows=27749 pack=7710659 native=1442948 fixed39=1082234 variable=971237 group=917042 round=2 mode=0 encode=16.287407ms decode=7.236768ms alloc=56078768
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=tiny rows=27749 pack=7710659 native=1442948 fixed39=1082234 variable=971237 group=917042 round=2 mode=1 encode=10.956112ms decode=8.575485ms alloc=56078768
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=tiny rows=27749 pack=7710659 native=1442948 fixed39=1082234 variable=971237 group=917042 round=3 mode=0 encode=13.806308ms decode=6.653368ms alloc=56078768
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=tiny rows=27749 pack=7710659 native=1442948 fixed39=1082234 variable=971237 group=917042 round=3 mode=1 encode=11.230175ms decode=8.38341ms alloc=56078768
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=tiny rows=27749 pack=7710659 native=1442948 fixed39=1082234 variable=971237 group=917042 round=3 mode=2 encode=15.361623ms decode=9.513788ms alloc=56495440
+=== RUN   TestBacklogNativeCompactIndex744/B/cdc-raw
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=cdc-raw rows=403 pack=35398108 native=20956 fixed39=15740 variable=14531 group=13887 round=0 mode=0 encode=390.6µs decode=155.475µs alloc=715888
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=cdc-raw rows=403 pack=35398108 native=20956 fixed39=15740 variable=14531 group=13887 round=0 mode=1 encode=253.462µs decode=199.18µs alloc=715888
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=cdc-raw rows=403 pack=35398108 native=20956 fixed39=15740 variable=14531 group=13887 round=0 mode=2 encode=160.312µs decode=138.088µs alloc=741056
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=cdc-raw rows=403 pack=35398108 native=20956 fixed39=15740 variable=14531 group=13887 round=1 mode=1 encode=193.872µs decode=168.204µs alloc=715888
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=cdc-raw rows=403 pack=35398108 native=20956 fixed39=15740 variable=14531 group=13887 round=1 mode=2 encode=371.06µs decode=120.492µs alloc=741056
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=cdc-raw rows=403 pack=35398108 native=20956 fixed39=15740 variable=14531 group=13887 round=1 mode=0 encode=121.484µs decode=79.049µs alloc=715888
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=cdc-raw rows=403 pack=35398108 native=20956 fixed39=15740 variable=14531 group=13887 round=2 mode=2 encode=332.482µs decode=184.528µs alloc=741056
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=cdc-raw rows=403 pack=35398108 native=20956 fixed39=15740 variable=14531 group=13887 round=2 mode=0 encode=362.367µs decode=160.852µs alloc=715888
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=cdc-raw rows=403 pack=35398108 native=20956 fixed39=15740 variable=14531 group=13887 round=2 mode=1 encode=156.717µs decode=130.978µs alloc=715888
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=cdc-raw rows=403 pack=35398108 native=20956 fixed39=15740 variable=14531 group=13887 round=3 mode=0 encode=237.459µs decode=145.179µs alloc=715888
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=cdc-raw rows=403 pack=35398108 native=20956 fixed39=15740 variable=14531 group=13887 round=3 mode=1 encode=426.604µs decode=342.347µs alloc=715888
+    zeros3_backlog_index744_test.go:399: index744 family=B profile=cdc-raw rows=403 pack=35398108 native=20956 fixed39=15740 variable=14531 group=13887 round=3 mode=2 encode=286.993µs decode=230.268µs alloc=741056
+=== RUN   TestBacklogNativeCompactIndex744/B/cdc-compressed
+    zeros3_backlog_index744_test.go:330: <nil> 405 403
+--- FAIL: TestBacklogNativeCompactIndex744 (5.25s)
+    --- PASS: TestBacklogNativeCompactIndex744/A/tiny (0.35s)
+    --- PASS: TestBacklogNativeCompactIndex744/A/cdc-raw (0.13s)
+    --- FAIL: TestBacklogNativeCompactIndex744/A/cdc-compressed (2.07s)
+    --- PASS: TestBacklogNativeCompactIndex744/B/tiny (0.37s)
+    --- PASS: TestBacklogNativeCompactIndex744/B/cdc-raw (0.17s)
+    --- FAIL: TestBacklogNativeCompactIndex744/B/cdc-compressed (2.03s)
+FAIL

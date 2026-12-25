@@ -1,0 +1,177 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -142417,7 +142417,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "621550878f907c4038f1cb8e1acef4a8038ac4d644fd8f959a656570b55306f6"
++const rgProducerSource = "4e78164c8ff6df84ef10bb69a6d75a669c693785b76f73f03e1aedbe4fc9b387"
+ 
+ // END rgProducerSource
+ 
+@@ -191860,6 +191860,113 @@
+ 	return rows, sum, true, nil
+ }
+ 
++// treeImportPagedRows walks the complete paged list and ordinary tail in
++// logical order without materializing a flat list of all its digests.
++// The visitor can stop physical proof or staged row work on its first error.
++func (s *Store) treeImportPagedRows(ctx context.Context, sm *servedManifest, size int64, visit func(ftExt) error) error {
++	if sm.list == nil || sm.base != sm.list.bytes || sm.man.TotalLength != size || sm.start(sm.chunkCount()) != size {
++		return errors.New("tree object-import: incomplete paged list")
++	}
++	var at int64
++	var first error
++	emit := func(n int64, id [32]byte) {
++		if first != nil {
++			return
++		}
++		if e := ctx.Err(); e != nil {
++			first = e
++			return
++		}
++		if n <= 0 || n > cdcMaxChunkSize || at > size-n {
++			first = errors.New("tree object-import: invalid source row")
++			return
++		}
++		at += n
++		flag := uint8(ftChunk)
++		if at == size {
++			flag = ftChunkOp
++		}
++		first = visit(ftExt{end: at, n: n, flags: flag, sum: id, clen: n})
++	}
++	err := listWalk(sm.list, 0, 0, sm.base, func(r *listRef) ([]byte, error) {
++		if first != nil {
++			return nil, first
++		}
++		if e := ctx.Err(); e != nil {
++			return nil, e
++		}
++		return s.listNodeServed(r)
++	}, func(ref *listRef, _, rows []byte, pos int64, e error) {
++		if first != nil {
++			return
++		}
++		if e != nil {
++			first = e
++			return
++		}
++		if ref.level != 0 {
++			return
++		}
++		if pos != at || len(rows)%manifestBinChunk != 0 {
++			first = errors.New("tree object-import: invalid paged source offset")
++			return
++		}
++		for ; len(rows) > 0 && first == nil; rows = rows[manifestBinChunk:] {
++			var id [32]byte
++			copy(id[:], rows[:32])
++			emit(int64(binary.LittleEndian.Uint32(rows[32:])), id)
++		}
++	})
++	if first != nil {
++		return first
++	}
++	if err != nil {
++		return err
++	}
++	if at != sm.base {
++		return errors.New("tree object-import: incomplete paged prefix")
++	}
++	for i := range sm.chunkCount() {
++		emit(sm.length(i), sm.sum(i))
++	}
++	if first != nil {
++		return first
++	}
++	if at != size {
++		return errors.New("tree object-import: incomplete paged source")
++	}
++	return nil
++}
++
++// treeImportPagedProof proves and pins actual physical records before any
++// destination path is staged. The second traversal reads only immutable row
++// metadata and can flush unpublished native tree rows in bounded batches.
++func (s *Store) treeImportPagedProof(ctx context.Context, sm *servedManifest, handles *packHandles, size int64) (sum [32]byte, ok bool, err error) {
++	h := sha256.New()
++	e := s.treeImportPagedRows(ctx, sm, size, func(row ftExt) error {
++		if !s.knownPresent(row.sum, int(row.n)) {
++			return errors.New("tree object-import: physical row unavailable")
++		}
++		b, e := s.casReadH(row.sum, nil, handles)
++		if e != nil {
++			return e
++		}
++		if int64(len(b)) != row.n {
++			return errors.New("tree object-import: physical row length")
++		}
++		h.Write(b)
++		return nil
++	})
++	if e != nil {
++		if e = ctx.Err(); e != nil {
++			return sum, false, e
++		}
++		return sum, false, nil // ordinary verified source reader decides availability
++	}
++	h.Sum(sum[:0])
++	return sum, true, nil
++}
++
+ func treeImportMatch(want string, have [32]byte) error {
+ 	if want == "" {
+ 		return nil
+@@ -191954,7 +192061,15 @@
+ 		if e.Mode != nil {
+ 			mode = *e.Mode
+ 		}
+-		rows, sum, ok, e2 := s.treeImportRows(ctx, sm, handles, in.size)
++		var rows []ftExt
++		var sum [32]byte
++		var ok bool
++		paged := sm.list != nil && in.size > ftInlineMax
++		if paged {
++			sum, ok, e2 = s.treeImportPagedProof(ctx, sm, handles, in.size)
++		} else {
++			rows, sum, ok, e2 = s.treeImportRows(ctx, sm, handles, in.size)
++		}
+ 		if e2 != nil {
+ 			return res, e2
+ 		}
+@@ -191979,12 +192094,21 @@
+ 				if e2 != nil {
+ 					return e2
+ 				}
+-				for _, row := range rows {
++				w.counts.Bytes += in.size
++				emit := func(row ftExt) error {
+ 					w.st.view.delta.set(ftExtentKey(ino, row.end), row.encode())
++					if w.st.view.delta.bytes > ftDeltaBytes {
++						return w.flush(false)
++					}
++					return nil
+ 				}
+-				w.counts.Bytes += in.size
+-				if w.st.view.delta.bytes > ftDeltaBytes {
+-					return w.flush(false)
++				if paged {
++					return s.treeImportPagedRows(ctx, sm, in.size, emit)
++				}
++				for _, row := range rows {
++					if e := emit(row); e != nil {
++						return e
++					}
+ 				}
+ 				return nil
+ 			}); err != nil {
+@@ -191993,7 +192117,7 @@
+ 			res.Mapped += in.size
+ 		} else {
+ 			// Existing writer/reader path, including authenticated alternative bodies,
+-			// inline files, paged manifests and zero-length objects.
++			// inline files, unavailable physical rows and zero-length objects.
+ 			f, e2 := w.OpenFile(e.Path, os.O_CREATE|os.O_EXCL|os.O_RDWR, mode)
+ 			if e2 != nil {
+ 				return res, e2
