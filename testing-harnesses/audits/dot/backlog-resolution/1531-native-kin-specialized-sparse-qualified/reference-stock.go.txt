@@ -1,0 +1,45 @@
+package main
+import("encoding/binary";"hash/crc32")
+func kinEachStock1531(b []byte, fn func(k kinSketch, raw []byte)) bool {
+	return kinEachSpansStock1531(b, fn, nil)
+}
+
+// kinEachSpansStock1531 additionally exposes each validated raw frame payload, or
+// its valid record prefix if a CRC-valid frame has a malformed tail. Spans
+// refer to the immutable input and do not include frame headers.
+func kinEachSpansStock1531(b []byte, fn func(k kinSketch, raw []byte), span func([]byte)) bool {
+	if len(b) < len(kinMagic) || string(b[:len(kinMagic)]) != kinMagic {
+		return false
+	}
+	var fps [255]uint64
+	for b = b[len(kinMagic):]; len(b) > 0; {
+		if len(b) < 8 || uint64(binary.LittleEndian.Uint32(b)) > uint64(len(b)-8) {
+			return false
+		}
+		p := b[8 : 8+int(binary.LittleEndian.Uint32(b))]
+		if crc32.Checksum(p, castagnoliTable) != binary.LittleEndian.Uint32(b[4:]) {
+			return false
+		}
+		frame := p
+		for b = b[8+len(p):]; len(p) > 0; {
+			if len(p) < 34 || len(p) < 34+6*int(p[33]) {
+				if span != nil && len(p) < len(frame) {
+					span(frame[:len(frame)-len(p)])
+				}
+				return false
+			}
+			k, n := kinSketch{sha: [32]byte(p), lvl: p[32]}, int(p[33])
+			for i := range n {
+				q := p[34+6*i:]
+				fps[i] = uint64(binary.LittleEndian.Uint32(q)) | uint64(binary.LittleEndian.Uint16(q[4:]))<<32
+			}
+			k.fps = fps[:n]
+			fn(k, p[:34+6*n])
+			p = p[34+6*n:]
+		}
+		if span != nil && len(frame) != 0 {
+			span(frame)
+		}
+	}
+	return true
+}

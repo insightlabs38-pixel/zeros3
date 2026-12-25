@@ -1,0 +1,84 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -162248,6 +162248,41 @@
+ 	return true
+ }
+ 
++// kinEachSelected is the sparse nomination scan. The dense path retains
++// kinEachSpans unchanged; differential tests ensure identical frame/record
++// validation and ordered selected records, including malformed prefixes.
++func kinEachSelected(b []byte, fn func(k kinSketch, raw []byte), pred func(kinSketch) bool) bool {
++	if len(b) < len(kinMagic) || string(b[:len(kinMagic)]) != kinMagic {
++		return false
++	}
++	var fps [255]uint64
++	for b = b[len(kinMagic):]; len(b) > 0; {
++		if len(b) < 8 || uint64(binary.LittleEndian.Uint32(b)) > uint64(len(b)-8) {
++			return false
++		}
++		p := b[8 : 8+int(binary.LittleEndian.Uint32(b))]
++		if crc32.Checksum(p, castagnoliTable) != binary.LittleEndian.Uint32(b[4:]) {
++			return false
++		}
++		for b = b[8+len(p):]; len(p) > 0; {
++			if len(p) < 34 || len(p) < 34+6*int(p[33]) {
++				return false
++			}
++			k, n := kinSketch{sha: [32]byte(p), lvl: p[32]}, int(p[33])
++			if pred(k) {
++				for i := range n {
++					q := p[34+6*i:]
++					fps[i] = uint64(binary.LittleEndian.Uint32(q)) | uint64(binary.LittleEndian.Uint16(q[4:]))<<32
++				}
++				k.fps = fps[:n]
++				fn(k, p[:34+6*n])
++			}
++			p = p[34+6*n:]
++		}
++	}
++	return true
++}
++
+ // kinJoin counts what sketches share with a set of arrivals.
+ type kinJoin struct {
+ 	at   []kinSketch
+@@ -162316,7 +162351,9 @@
+ 	if err != nil {
+ 		return nil, nil
+ 	}
++	catalogRows := 0
+ 	kinEach(b, func(k kinSketch, _ []byte) {
++		catalogRows++
+ 		if _, ok := mine[k.sha]; ok {
+ 			mine[k.sha] = true
+ 		}
+@@ -162363,7 +162400,7 @@
+ 			}
+ 		})
+ 	}
+-	kinEach(b, func(k kinSketch, _ []byte) {
++	consume := func(k kinSketch, _ []byte) {
+ 		i, out := outs[k.sha]
+ 		if !out && !mine[k.sha] {
+ 			return // gone
+@@ -162381,7 +162418,19 @@
+ 				found[a] = found[a][:min(len(found[a]), kinBases)]
+ 			}
+ 		})
+-	})
++	}
++	// A dense catalog is cheaper to decode in its normal streaming path.
++	// The number of distinct live/outside plus modeled contents is a
++	// conservative admission hint for sparse selection. Both paths validate
++	// every frame and count exactly the same current candidate fingerprints.
++	if catalogRows > 0 && len(outs)+len(mine) <= catalogRows/2 {
++		kinEachSelected(b, consume, func(k kinSketch) bool {
++			_, out := outs[k.sha]
++			return out || mine[k.sha]
++		})
++	} else {
++		kinEach(b, consume)
++	}
+ 	var out []liveMan
+ 	var bytes int64
+ 	taken := map[int32]bool{}
