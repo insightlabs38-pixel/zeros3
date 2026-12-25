@@ -18,7 +18,7 @@ func TestAstraLongScratch(t *testing.T) {
 		if busy {
 			authLongHeld.Add(authLongBudget)
 		}
-		b := windows.output(r, 1200<<10)
+		b := windows.output(r, 1200<<10, 1536<<10)
 		if busy {
 			authLongHeld.Add(-authLongBudget)
 			if len(b) != 1200<<10 || r.held != 0 {
@@ -28,7 +28,7 @@ func TestAstraLongScratch(t *testing.T) {
 			if len(b) != 1536<<10 || r.held != 1<<20 || authLongHeld.Load() != r.held {
 				t.Fatal("loan not charged")
 			}
-			if !r.coverWindows(2<<20) || r.held != 2<<20 || authLongHeld.Load() != r.held {
+			if !r.coverWindows(2<<20, 2<<20) || r.held != 2<<20 || authLongHeld.Load() != r.held {
 				t.Fatal("growth double charged")
 			}
 		}

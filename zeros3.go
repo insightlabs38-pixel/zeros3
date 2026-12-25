@@ -146,21 +146,21 @@ import (
 //    88704    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    89584    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //   109669    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   124143    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   132729    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   133826    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   134965    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   136402    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   137639    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   139094    Verified decoded-window cache (B9)
-//   142043    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   143388    Windowed and estimated similarity deltas (extracted dcore)
-//   146068    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   154254    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   160526    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   162747    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
-//   166413    CLI dispatch, HTTP server/startup, and main
-//   187097    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   124193    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   132779    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   133876    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   135015    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   136452    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   137689    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   139144    Verified decoded-window cache (B9)
+//   142093    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   143438    Windowed and estimated similarity deltas (extracted dcore)
+//   146118    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   154304    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   160576    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   162797    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+//   166463    CLI dispatch, HTTP server/startup, and main
+//   187147    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -114997,8 +114997,8 @@ func (c *authCountWriter) Write(p []byte) (int, error) { c.n += int64(len(p)); r
 // against its own digest before any of its bytes leave; and a whole read still ends with the object digest.
 // Nothing here is shared between requests except what those paths already share (chunk and program caches).
 //
-// Bounds. A request holds at most two windows, one being sent and hashed and one being produced; windows above
-// authLongFree are taken from a process-wide budget. Copy records are executed as soon as authLongCopies are held,
+// Bounds. A request holds at most two windows, one being sent and hashed and one being produced; growth above
+// authLongFree uses a process-wide budget, except the minimum single authenticated frame needed for progress. Copy records are executed as soon as authLongCopies are held,
 // base units of a delta are produced authLongBatch at a time, and helpers come from the process-wide block decode
 // slots and are never waited for: a loaded server runs a read on its own goroutine.
 // Bodies this executor does not take apart (representations, ZN7) are read through ReadAt, one caller at a time.
@@ -116351,6 +116351,7 @@ type authObjReader struct {
 	x    *authLong
 	win  int64 // the last window's length
 	held int64 // window bytes this read took from authLongHeld
+	solo bool  // one mandatory large authenticated frame, no spare
 }
 
 const (
@@ -116400,77 +116401,126 @@ func (r *authObjReader) nextOverlapped() ([]byte, error) {
 			close(hashed)
 		}()
 	}
-	if r.off <= r.end && (r.x == nil || authLongIdle(r.x.c.s)) {
-		ahead, off := make(chan error, 1), r.off
-		r.aheadN = r.piece(&r.spare, off)
-		next := r.spare[:r.aheadN]
-		r.ahead = ahead
-		go func() { ahead <- r.fill(next, off) }()
+	if r.off <= r.end && (r.x == nil || !r.solo && authLongIdle(r.x.c.s)) {
+		off := r.off
+		if n := r.piece(&r.spare, off); n != 0 {
+			next := r.spare[:n]
+			ahead := make(chan error, 1)
+			r.ahead, r.aheadN = ahead, n
+			go func() { ahead <- r.fill(next, off) }()
+		}
+	}
+	if r.x != nil && r.ahead == nil && r.spare != nil {
+		// No consumer left for the previous window. Return its
+		// capacity even if this response is stalled on a slow writer.
+		r.x.pool.put(r.spare)
+		r.spare = nil
+		r.coverWindows(int64(len(r.buf)), 0)
 	}
 	return buf, nil
 }
 
-// piece returns how many bytes the piece at off has and makes *buf at least that long.
+// piece assigns capacity to the side actually being filled. Only the
+// caller moves the two slots, after settle. Zero declines read-ahead,
+// leaving the next demand on the calling goroutine.
 func (r *authObjReader) piece(buf *[]byte, off int64) int {
-	n := int64(authReadPiece)
-	if r.x != nil {
-		n = r.window(off)
-	} else if r.overlap && off > 0 {
-		n = authOverlapPiece
-	}
-	n = min(n, r.end-off+1)
-	if int64(len(*buf)) < n {
-		// n only shrinks after the longest piece, so a short range allocates what it returns, not a whole piece
-		if r.x == nil {
-			*buf = make([]byte, n)
-			return int(n)
+	left := r.end - off + 1
+	if r.x == nil {
+		n := int64(authReadPiece)
+		if r.overlap && off > 0 {
+			n = authOverlapPiece
 		}
+		n = min(n, left)
+		if int64(len(*buf)) < n {
+			*buf = make([]byte, n)
+		}
+		return int(n)
+	}
+	ahead := buf == &r.spare
+	peer := int64(0)
+	if ahead {
+		peer = int64(len(r.buf))
+	} else if r.solo {
+		// This was the one indivisible frame needed for progress.
+		// It is never retained as capacity for ordinary windows.
+		r.x.pool.put(r.buf)
+		r.buf = nil
+		r.solo = false
+	}
+
+	want := min(max(r.win*4, authReadPiece), authLongWindow)
+	if r.win == 0 && left <= authLongFree {
+		want = left
+	}
+	n := min(left, r.x.end(r.body, off, want)-off)
+	old := int64(len(*buf))
+	if n > old && !r.coverWindows(n, peer) {
+		// No growth credit. Give back an unused spare. Demand can
+		// still reuse its own bytes, or progress within the allowance.
+		if ahead {
+			return 0
+		}
+		limit := max(authLongFree, old)
+		want = min(want, limit)
+		n = limit
+		if b, ok := r.body.(*authWinBody); ok {
+			// Stop before a frame we cannot afford. Never split an
+			// authenticated frame just to satisfy a memory estimate.
+			i := b.wr.frameAt(off + limit - 1)
+			end := b.wr.tstart[i] + b.wr.frames[i].tlen
+			if end > off+limit {
+				if b.wr.tstart[i] > off {
+					n = b.wr.tstart[i] - off
+				} else {
+					n = min(end-off, left)
+					if !r.coverWindows(n, 0) {
+						// Legacy records may require one frame larger
+						// than the free allowance (<=authWinMaxWindow).
+						// Only this mandatory extent, no loan or lookahead.
+						r.x.pool.put(*buf)
+						r.coverWindows(0, 0)
+						*buf = make([]byte, n)
+						r.solo = true
+						r.win = want
+						return int(n)
+					}
+				}
+			}
+		}
+	}
+	if n > old {
 		r.x.pool.put(*buf)
 		*buf = nil
-		*buf = r.x.pool.output(r, n)
+		*buf = r.x.pool.output(r, n, peer)
 	}
+	r.win = want
 	return int(n)
 }
 
-// A partial frame can reach past the nominal window. Reuse the
-// smallest fit up to twice the requested bytes, charging any extra
-// capacity above the free allowance before assigning it to the reader.
-// Exact allocations still work when all additional budget is busy.
-func (p *authScratch) output(r *authObjReader, n int64) []byte {
+// Demand already reserved n. Decline an oversized loan when its
+// additional capacity would displace another reader or a kept program.
+func (p *authScratch) output(r *authObjReader, n, peer int64) []byte {
 	b := p.borrow(n, 2*n)
-	if size := int64(len(b)); size > n && !r.coverWindows(size) {
+	if size := int64(len(b)); size > n && !r.coverWindows(size, peer) {
 		p.put(b)
 		return make([]byte, n)
 	}
 	return b
 }
 
-// coverWindows reserves both sides of the reader's double buffer. A
-// later growth step credits capacity already reserved for an earlier loan.
-func (r *authObjReader) coverWindows(size int64) bool {
-	k := 2*(size-authLongFree) - r.held
-	if k <= 0 {
-		return true
-	}
-	if !reserveBudget(&authLongHeld, k, authLongBudget) {
+// Reserve only the actual excess above each slot's free allowance.
+// Reuse the old charge while growing, and release exactly once when
+// reducing the pair. The caller does not wait for other readers.
+func (r *authObjReader) coverWindows(size, peer int64) bool {
+	k := max(int64(0), size-authLongFree) + max(int64(0), peer-authLongFree) - r.held
+	if k > 0 && !reserveBudget(&authLongHeld, k, authLongBudget) {
 		return false
+	}
+	if k < 0 {
+		authLongHeld.Add(k)
 	}
 	r.held += k
 	return true
-}
-
-// window is the length of the window at off. Windows start small, for the first byte, and grow while the budget
-// lasts.
-func (r *authObjReader) window(off int64) int64 {
-	next := min(max(r.win*4, authReadPiece), authLongWindow)
-	if r.win == 0 && r.end-off < authLongFree { // a short range: base programs its parts share are decoded once
-		next = r.end - off + 1
-	}
-	if next > r.win && !r.coverWindows(next) {
-		next = r.win
-	}
-	r.win = next
-	return r.x.end(r.body, off, next) - off
 }
 
 // fill reconstructs one piece.

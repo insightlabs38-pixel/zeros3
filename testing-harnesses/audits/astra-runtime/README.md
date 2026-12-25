@@ -4,8 +4,7 @@
 DF19 and DF125 §7 motivated retesting GET after DF127/130/131/134. The pin can launch 16 goroutines to compete for 2 worker slots here. Later runs can delay the one the client needs. Profile A attributed
 53% of CPU to SHA-256 and 32% to syscalls. Keep verification exact. 0001 orders work and bounds dispatch.
 0002 returns a verified local prefix before speculation. Fixed 256 KiB runs tripled allocations (controls.txt).
-Held-out vet first byte fell from 7.55 to 1.28 ms, p99 completion rose from 77 to 93 ms, throughput
-fell from 428 to 400 MB/s. Trace-off pairs favored C. One more pack read. C remains experimental.
+Held-out vet first byte fell from 7.55 to 1.28 ms, p99 completion rose from 77 to 93 ms, throughput fell from 428 to 400 MB/s. Trace-off pairs favored C. One more pack read. C remains experimental.
 [Pai et al., Flash](https://www.usenix.org/legacy/publications/library/proceedings/usenix99/full_papers/pai/pai_html/index.html) informed dispatch, Dot MA2883 motivated counting reads and Duet F31 showed governor overhead.
 ## Cache admission
 0003 lets one slow read trigger one collection. Restore after abandonment, renew on measured cost.
@@ -26,6 +25,7 @@ On seed 871, G vs D cut allocation across all seven cells (loans.txt). The 1537 
 937 to 772 MB/s and p99 rose from 38 to 63 ms. Median lifetime peak rose from 298 to 319 MiB.
 0010 (K) lets Go reclaim the idle bank. Post-scavenge RSS fell 96 to 84 MiB vs J on 3473 KiB.
 Separate timings lost 7% throughput there. Peak varied and includes setup and both endpoints.
+0020 reserves both actual window sizes. Mandatory oversized Win frames run alone. Ten concurrent retired compiler reads saw sampled peaks 497→442 MiB and scavenged RSS 98→97. Source throughput mixed (ad-revision).
 ## Serial pack windows
 0008 decodes one checked record on demand after a coalesced read. See serial.sh G H GROUP.
 Four clients on 8 MiB bulk reached first byte in 12.8 vs 23.9 ms. Default three-client executable
@@ -44,7 +44,7 @@ Use prefix.sh A B C, long.sh C D, buffers.sh D E GROUP, fit.sh D E F GROUP, loan
 See STATE for revisions, groups and receipts. Feed comparisons to `python3 "$D/code/summary.py" FILE`.
 Signed GETs check every byte. Medians include clients. Key / KiB (0 whole) / clients / requests, µs. Pack counters require tracing. Trace-off zeros are unmeasured. Scrub includes the last pass.
 Closed loop on a shared host. Store reopened, OS cache warm. No physical media or WAN inference.
-Run `bash "$D/code/check-series.sh"` here for private index parity. Apply patches 0001–0019 (include 0010a) to the pin in order via `gzip -dc "$p" | git apply --index`. 0004, 0013 and 0019 add thirteen measured test costs.
+Run `bash "$D/code/check-series.sh"` here for private index parity. Apply patches 0001–0020 (include 0010a) to the pin in order via `gzip -dc "$p" | git apply --index`. 0004, 0013 and 0019 add thirteen measured test costs.
 Independent diffs via `bash "$D/code/long-only.sh" UNIT` for cache, loans, serial, frames, lifetime, inflate, interior, budget, edges, literal, frame-run or pieces.
 Redirect stdout to a diff. The script repoints the source map and checks application to the pin.
 Tests ran on the combined candidate. On newer trees merge cost metadata separately, regenerate the map and review DF145 paged lists, DF147 cache invalidation and DF151 export readers.
