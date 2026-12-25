@@ -1,0 +1,56 @@
+arm=off HOLD=1 NOTRACE=0 AUTH=0 set=active
+probe=before zlib=1.3.2 MiB=96 cpuMS=256.457 wallMS=256.470
+origin=28d760ce44468fe3d4103227a3a5bc7d152423f5d1bb5c19fe5fd90498da755b bytes=28238898 procs=2 workers=1
+directory=false probes=0 hits=0 frames=0 parsed=144 large=144 saved=0
+chunkHits=13894 misses=1164 admits=511 evictions=0 keptB=10879330 budgetB=33554432
+records=1 storedB=9946 logicalB=9946 recordReadNS=6385 recordDecodeNS=9688 winReads=0 winB=0
+gcRuns=25 gcPauseUS=45972
+periods=51 throttled=10 throttledUS=41232
+programs={Entries:3144 Bytes:9550704 Budget:16777216 Hits:55681 First:3211 Misses:3208 Admits:3144 Evictions:0 Waits:56}
+case=exe/3833/3/144 MBs=109.6 wallMS=5156.05 cpuUSop=69351.4 first50=71411 first95=142469 p50=98964 p95=203303 p99=251938 heapBop=14497101 allocOp=2529 rssKiB=267616 packBop=0 preads=0.00 syscr=12171 syscw=720 diskR=0 diskW=0 scrub=0
+PASS
+process utime=12.163964 stime=4.738685 maxrss=267616 minflt=109386 majflt=0 inblock=0 oublock=119280 nvcsw=22088 nivcsw=3958
+guestCPUs=3 endCPUs=3 ticks=3707 stealTicks=1143
+probe=after zlib=1.3.2 MiB=96 cpuMS=227.813 wallMS=227.875
+arm=on HOLD=1 NOTRACE=0 AUTH=0 set=active
+probe=before zlib=1.3.2 MiB=96 cpuMS=171.083 wallMS=171.239
+origin=28d760ce44468fe3d4103227a3a5bc7d152423f5d1bb5c19fe5fd90498da755b bytes=28238898 procs=2 workers=1
+directory=true probes=432 hits=142 frames=17535580 parsed=2 large=2 saved=2
+chunkHits=14726 misses=1132 admits=513 evictions=0 keptB=10945122 budgetB=33554432
+records=1 storedB=9946 logicalB=9946 recordReadNS=5702 recordDecodeNS=9359 winReads=0 winB=0
+gcRuns=17 gcPauseUS=33376
+periods=36 throttled=6 throttledUS=12161
+programs={Entries:3144 Bytes:9550704 Budget:16777216 Hits:55661 First:3219 Misses:3216 Admits:3144 Evictions:0 Waits:60}
+case=exe/3833/3/144 MBs=158.2 wallMS=3572.07 cpuUSop=47747.7 first50=46028 first95=96450 p50=71763 p95=130048 p99=166078 heapBop=10090195 allocOp=2547 rssKiB=251072 packBop=0 preads=0.00 syscr=12105 syscw=720 diskR=0 diskW=0 scrub=0
+PASS
+process utime=8.583881 stime=2.6771659999999997 maxrss=251072 minflt=92997 majflt=0 inblock=0 oublock=125384 nvcsw=20284 nivcsw=3816
+guestCPUs=3 endCPUs=3 ticks=2466 stealTicks=626
+probe=after zlib=1.3.2 MiB=96 cpuMS=266.411 wallMS=266.740
+arm=on HOLD=1 NOTRACE=0 AUTH=0 set=active
+probe=before zlib=1.3.2 MiB=96 cpuMS=293.078 wallMS=293.179
+origin=28d760ce44468fe3d4103227a3a5bc7d152423f5d1bb5c19fe5fd90498da755b bytes=28238898 procs=2 workers=1
+directory=true probes=432 hits=142 frames=17535580 parsed=2 large=2 saved=2
+chunkHits=14603 misses=1108 admits=513 evictions=0 keptB=10945122 budgetB=33554432
+records=1 storedB=9946 logicalB=9946 recordReadNS=8870 recordDecodeNS=79089 winReads=0 winB=0
+gcRuns=18 gcPauseUS=14371
+periods=31 throttled=5 throttledUS=16889
+programs={Entries:3144 Bytes:9550704 Budget:16777216 Hits:55677 First:3217 Misses:3215 Admits:3144 Evictions:0 Waits:47}
+case=exe/3833/3/144 MBs=180.7 wallMS=3127.45 cpuUSop=41240.4 first50=36985 first95=81400 p50=60301 p95=111594 p99=135401 heapBop=10029942 allocOp=2543 rssKiB=264972 packBop=0 preads=0.00 syscr=12040 syscw=721 diskR=0 diskW=0 scrub=0
+PASS
+process utime=8.074134 stime=2.8358689999999998 maxrss=264972 minflt=104551 majflt=0 inblock=0 oublock=117072 nvcsw=20771 nivcsw=4196
+guestCPUs=3 endCPUs=3 ticks=2515 stealTicks=591
+probe=after zlib=1.3.2 MiB=96 cpuMS=229.957 wallMS=230.418
+arm=off HOLD=1 NOTRACE=0 AUTH=0 set=active
+probe=before zlib=1.3.2 MiB=96 cpuMS=193.964 wallMS=193.974
+origin=28d760ce44468fe3d4103227a3a5bc7d152423f5d1bb5c19fe5fd90498da755b bytes=28238898 procs=2 workers=1
+directory=false probes=0 hits=0 frames=0 parsed=144 large=144 saved=0
+chunkHits=14233 misses=1184 admits=513 evictions=0 keptB=10945122 budgetB=33554432
+records=1 storedB=9946 logicalB=9946 recordReadNS=7346 recordDecodeNS=12555 winReads=0 winB=0
+gcRuns=25 gcPauseUS=68015
+periods=56 throttled=7 throttledUS=31841
+programs={Entries:3144 Bytes:9550704 Budget:16777216 Hits:55686 First:3214 Misses:3211 Admits:3144 Evictions:0 Waits:45}
+case=exe/3833/3/144 MBs=101.2 wallMS=5585.00 cpuUSop=74741.6 first50=70386 first95=175840 p50=109744 p95=219419 p99=283270 heapBop=14493068 allocOp=2541 rssKiB=249692 packBop=0 preads=0.00 syscr=12220 syscw=721 diskR=0 diskW=0 scrub=0
+PASS
+process utime=11.852087 stime=3.876989 maxrss=249692 minflt=112230 majflt=0 inblock=0 oublock=115672 nvcsw=20895 nivcsw=4191
+guestCPUs=3 endCPUs=3 ticks=3243 stealTicks=1042
+probe=after zlib=1.3.2 MiB=96 cpuMS=176.055 wallMS=176.201
