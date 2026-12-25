@@ -1,0 +1,27 @@
+# Gates of DF187. Each was started once, one after the other, on commit ab76a5b77fc1c0747b1f549db0696255cc4de039, engine 3ffafc0f1eff5536af3eed923a7f96b7bd604fae.
+
+## scripts/validate.sh fast
+start 2026-12-25T09:26:52Z
+== fast: running (log /tmp/zeros3-validate/fast.log)
+== fast: PASS (260s)
+== summary
+  PASS  260s  fast
+== all requested stages passed
+exit 0
+end 2026-12-25T09:31:12Z
+t1run: 305 of 2962 selected tests have no recorded cost in /home/user/df187/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, non-strict): 2962 selected of 3471, 2931 fresh, 31 reused: 2670 pass, 292 skip; 0 unexpected skips, 0 failing; build 0.1s wall 256.4s (test wall 1007s, cpu 885s = 86% of 4 jobs, idle slots 0s, peak rss 2314 MiB, scratch 564 MiB) bin=5f23e8b4044c id=68104c14 run=20261225T092656Z-37e425e9bbd9
+
+## scripts/validate.sh authority
+start 2026-12-25T09:33:59Z
+== authority: running (log /tmp/zeros3-validate/authority.log)
+== authority: PASS (1121s)
+== summary
+  PASS  1121s  authority
+== all requested stages passed
+exit 0
+end 2026-12-25T09:52:41Z
+t1run: 300 of 3346 selected tests have no recorded cost in /home/user/df187/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run authority (subset, strict): 3346 selected of 3471, 3346 fresh, 0 reused: 3064 pass, 282 skip; 0 unexpected skips, 0 failing; build 2.8s wall 1057.8s (test wall 7423s, cpu 3901s = 92% of 4 jobs, idle slots 0s, peak rss 3412 MiB, scratch 1221 MiB) bin=5f23e8b4044c id=e504c9d0 run=20261225T093400Z-5070a12d0766
+t1run: 5 of 125 selected tests have no recorded cost in /home/user/df187/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, strict): 125 selected of 3471, 49 fresh, 76 reused: 114 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 63.5s (test wall 442s, cpu 225s = 89% of 4 jobs, idle slots 0s, peak rss 1931 MiB, scratch 221 MiB) bin=5f23e8b4044c id=68104c14 run=20261225T095138Z-7054f02d24a4

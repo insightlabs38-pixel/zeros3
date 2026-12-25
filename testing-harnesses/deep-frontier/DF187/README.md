@@ -68,3 +68,9 @@ accounting has these, its volume and its tree, with the shared 300 kB not exclus
 
 Not supported: online restore, versions of a detached owner, budgets for volumes and trees, a budget per owner beyond its buckets. One credential reaches all of it: none of this is access control.
 On the integrated engine Jinja2 and Django gave the same bytes and times within a tenth (raw/held_integrated.jsonl, one round).
+
+## Gates (raw/gate.txt)
+Commit ab76a5b7, engine 3ffafc0f; the commit after it holds only this report. Each gate was started once, one after the other, and both are clean.
+- **`scripts/validate.sh fast`: exit 0, 260 s**; 2962 selected, 2670 pass, 292 skip, 0 failing.
+- **`scripts/validate.sh authority`: exit 0, 1121 s**; 3346 selected, 3064 pass, 282 skip, and natively 125 selected, 114 pass, 11 skip; 0 failing, 0 unexpected skips.
+- 305 of 3471 tests have no recorded cost (8.8%); the limit is 10%. Not run: race lanes beyond the named tests, root-qualify, qualify.
