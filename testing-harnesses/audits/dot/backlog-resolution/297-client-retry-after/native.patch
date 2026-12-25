@@ -1,0 +1,162 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137,34 +137,34 @@
+ //    71443    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+ //    72648    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+ //    73648    Delta sync client, credentials, and parallel transfer
+-//    78463    Bulk logical-chunk transport (v2)
+-//    79404    Recursive directory sync
+-//    80369    Remote replication (`zeros3 replicate`)
+-//    81751    Peer-assisted corruption repair (`zeros3 repair`)
+-//    82737    Namespace (prefix/bucket) replication
+-//    85668    Copy-on-write namespace fork (`zeros3 fork`)
+-//    85876    Snapshots and restore
+-//    88555    Structural diff and inspect (introspection)
+-//    89123    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+-//    91760    Portable snapshot bundles (`zeros3 bundle`)
+-//    93699    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    94579    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   114667    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   128773    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   137359    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   138456    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   139595    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   141032    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   142269    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   143724    Verified decoded-window cache (B9)
+-//   146497    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   147842    Windowed and estimated similarity deltas (extracted dcore)
+-//   150522    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   158709    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   164981    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   167202    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   170868    CLI dispatch, HTTP server/startup, and main
+-//   191554    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    78514    Bulk logical-chunk transport (v2)
++//    79455    Recursive directory sync
++//    80420    Remote replication (`zeros3 replicate`)
++//    81802    Peer-assisted corruption repair (`zeros3 repair`)
++//    82788    Namespace (prefix/bucket) replication
++//    85719    Copy-on-write namespace fork (`zeros3 fork`)
++//    85927    Snapshots and restore
++//    88606    Structural diff and inspect (introspection)
++//    89174    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
++//    91811    Portable snapshot bundles (`zeros3 bundle`)
++//    93750    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    94630    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   114718    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   128824    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   137410    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   138507    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   139646    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   141083    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   142320    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   143775    Verified decoded-window cache (B9)
++//   146548    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   147893    Windowed and estimated similarity deltas (extracted dcore)
++//   150573    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   158760    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   165032    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   167253    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
++//   170919    CLI dispatch, HTTP server/startup, and main
++//   191605    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -77579,7 +77579,8 @@
+ 				return resp, respBody, nil
+ 			}
+ 		}
+-		if !safe || attempt >= peerAttempts || errors.Is(err, errPeerResponseTooLarge) || !peerBackoff(ctx, attempt) {
++		minimum, retry := peerRetryMinimum(resp, time.Now())
++		if !safe || attempt >= peerAttempts || errors.Is(err, errPeerResponseTooLarge) || !retry || !peerBackoff(ctx, attempt, minimum) {
+ 			if err != nil {
+ 				return nil, nil, err
+ 			}
+@@ -77638,9 +77639,58 @@
+ // peerRetryDelay is the backoff unit; tests shorten it.
+ var peerRetryDelay = 100 * time.Millisecond
+ 
++// RFC 9110 section 10.2.3: respect a peer's requested minimum delay for
++// 429/503, without adding attempts or retrying non-replay-safe operations.
++// A hint past the automatic wait budget returns the response to the caller
++// instead of retrying earlier than requested. Malformed hints use jitter.
++const peerRetryHintMax = 30 * time.Second
++
++func peerRetryMinimum(resp *http.Response, now time.Time) (time.Duration, bool) {
++	if resp == nil || resp.StatusCode != http.StatusTooManyRequests && resp.StatusCode != http.StatusServiceUnavailable {
++		return 0, true
++	}
++	values := resp.Header.Values("Retry-After")
++	if len(values) != 1 {
++		return 0, true
++	}
++	v := strings.TrimSpace(values[0])
++	if v == "" {
++		return 0, true
++	}
++	digits := true
++	for i := range len(v) {
++		if v[i] < '0' || v[i] > '9' {
++			digits = false
++			break
++		}
++	}
++	if digits {
++		var n int64
++		for i := range len(v) {
++			n = n*10 + int64(v[i]-'0')
++			if n > int64(peerRetryHintMax/time.Second) {
++				return 0, false
++			}
++		}
++		return time.Duration(n) * time.Second, true
++	}
++	at, err := http.ParseTime(v)
++	if err != nil {
++		return 0, true
++	}
++	delay := max(time.Duration(0), at.Sub(now))
++	if delay > peerRetryHintMax {
++		return 0, false
++	}
++	return delay, true
++}
++
+ // peerBackoff waits before attempt+1 and reports whether to make it.
+-func peerBackoff(ctx context.Context, attempt int) bool {
++func peerBackoff(ctx context.Context, attempt int, minimum ...time.Duration) bool {
+ 	d := time.Duration(rand.Int64N(int64(peerRetryDelay)<<(attempt-1)) + 1)
++	if len(minimum) != 0 {
++		d = max(d, minimum[0])
++	}
+ 	t := time.NewTimer(d)
+ 	defer t.Stop()
+ 	select {
+@@ -77732,14 +77782,15 @@
+ 	for attempt := 1; ; attempt++ {
+ 		resp, wait, err := cfg.signAndDoOnce(ctx, method, path, body, headers, safe, &bodyDigest)
+ 		waits = append(waits, wait)
+-		if !safe || attempt >= peerAttempts || (err == nil && !peerStatusRetryable(resp.StatusCode)) {
++		minimum, retry := peerRetryMinimum(resp, time.Now())
++		if !safe || attempt >= peerAttempts || !retry || (err == nil && !peerStatusRetryable(resp.StatusCode)) {
+ 			return resp, waitAll, err
+ 		}
+ 		if err == nil {
+ 			io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
+ 			resp.Body.Close()
+ 		}
+-		if !peerBackoff(ctx, attempt) {
++		if !peerBackoff(ctx, attempt, minimum) {
+ 			if err == nil {
+ 				err = ctx.Err()
+ 			}
+@@ -135530,7 +135581,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3ee5712825b8d61e630cb94645ebc09d6cef3566e8b11da6d6c320196553f8dd"
++const rgProducerSource = "1f84d872a80502d6eea7028feb54fa8a729220724ccbf2bc36e3795de62cf0ef"
+ 
+ // END rgProducerSource
+ 
