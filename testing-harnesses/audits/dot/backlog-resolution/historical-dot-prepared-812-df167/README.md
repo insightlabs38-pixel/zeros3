@@ -1,0 +1,5 @@
+# MA3814 dense TAR physical-read reversal follow-up
+Exact DF167 native read-only reference, no production changes. Two actual valid TAR archives built from genuine Go/CLDR/ELF fragments, real SQLite database nested members (ordinary/overflow). Native representation mode builds actual concat/derived roots, exact full/root identity. Compare native selected range path vs full native reconstruct with clip writer (full verifies entire original, the range retains its existing proof contract); scopes small/dense ordinary, small/large derived, cross-member and full, cold/warmed bounded 8MiB derived cache. Fresh native source each request, physical chunk/stored/logical/packs counters and local wall, exact selected original bytes, native whole and deep. Clarify that generated archive access geometry is controlled, not a user or provider trace. Identify if native dense range charges exceed whole native streaming and what geometry causes it; no proof changes.
+
+
+Exact original historical artifact sha256: a438cf55775b26e3e687cc73255e121ccbbb048a436ce0bd1c5a168b07908374. Independent study or checkpoint; not a cumulative patch.

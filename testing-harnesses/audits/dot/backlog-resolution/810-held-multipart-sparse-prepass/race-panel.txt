@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNSUpload810
+=== RUN   TestBacklogNSUpload810/[4_4_128]
+    zeros3_backlog_nsupload810_test.go:211: nsupload810 same_generation_bytes=68830 reopened_sessions=3 exact late replacement and abort
+=== RUN   TestBacklogNSUpload810/[128_128_2]
+    zeros3_backlog_nsupload810_test.go:211: nsupload810 same_generation_bytes=48666 reopened_sessions=127 exact late replacement and abort
+=== RUN   TestBacklogNSUpload810/[128_8_2]
+    zeros3_backlog_nsupload810_test.go:211: nsupload810 same_generation_bytes=16985 reopened_sessions=127 exact late replacement and abort
+=== RUN   TestBacklogNSUpload810/[128_128_2]#01
+    zeros3_backlog_nsupload810_test.go:211: nsupload810 same_generation_bytes=48665 reopened_sessions=127 exact late replacement and abort
+--- PASS: TestBacklogNSUpload810 (0.44s)
+    --- PASS: TestBacklogNSUpload810/[4_4_128] (0.17s)
+    --- PASS: TestBacklogNSUpload810/[128_128_2] (0.09s)
+    --- PASS: TestBacklogNSUpload810/[128_8_2] (0.04s)
+    --- PASS: TestBacklogNSUpload810/[128_128_2]#01 (0.13s)
+PASS

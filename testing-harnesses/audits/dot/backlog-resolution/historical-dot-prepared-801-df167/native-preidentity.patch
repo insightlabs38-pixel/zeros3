@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -57109,6 +57109,25 @@
+ 	return cmp.Compare(a[0], b[0])
+ }
+ 
++// retireReadyKeys gathers only entries whose locator swap is complete.
++// Small retirement batches use caller-owned scratch; when a small map
++// actually exceeds eight ready entries, size its next buffer once.
++// Never reserve the size of a large, potentially mostly unswapped map.
++func retireReadyKeys(m map[[2]string]*retireEnt, ready [][2]string) [][2]string {
++	for k, e := range m {
++		if !e.swapped {
++			continue
++		}
++		if len(ready) == 8 && cap(ready) == 8 && len(m) <= 128 {
++			next := make([][2]string, len(ready), len(m))
++			copy(next, ready)
++			ready = next
++		}
++		ready = append(ready, k)
++	}
++	return ready
++}
++
+ // unlinkSwapped removes every retired pack file that left the locator. The
+ // caller holds the reader lease and has drained the operations that could
+ // still name them.
+@@ -57117,12 +57136,8 @@
+ 	defer r.mu.Unlock()
+ 	dirs := map[string]bool{}
+ 	// Hold retire.mu across readiness, order and unlinks, as before.
+-	var ready [][2]string
+-	for k, e := range r.m {
+-		if e.swapped {
+-			ready = append(ready, k)
+-		}
+-	}
++	var small [8][2]string
++	ready := retireReadyKeys(r.m, small[:0])
+ 	slices.SortFunc(ready, compareRetirePathKeys)
+ 	for _, k := range ready {
+ 		e := r.m[k]

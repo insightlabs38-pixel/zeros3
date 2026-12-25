@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -107692,11 +107692,27 @@
+ 		if err != nil {
+ 			return err
+ 		}
+-		buf = binary.AppendUvarint(buf[:0], uint64(rep.cidLen(r))+uint64(len(d)))
+-		buf = append(rep.appendCID(buf, r), d...)
+-		if err := emit(buf); err != nil {
+-			return err
++		// The verified block is already privately owned by this read.
++		// Write a body-only span directly, or assemble the prefix and
++		// only the requested payload prefix when the span crosses it.
++		// Keep exactly one write for each touched archive section.
++		prefixLen := secLen - r.length
++		lo, hi := max(off, pos)-pos, min(end, pos+secLen)-pos
++		if lo >= prefixLen {
++			if _, err := w.Write(d[lo-prefixLen : hi-prefixLen]); err != nil {
++				return err
++			}
++		} else {
++			buf = binary.AppendUvarint(buf[:0], uint64(rep.cidLen(r))+uint64(len(d)))
++			buf = rep.appendCID(buf, r)
++			if hi > prefixLen {
++				buf = append(buf, d[:hi-prefixLen]...)
++			}
++			if _, err := w.Write(buf[lo:hi]); err != nil {
++				return err
++			}
+ 		}
++		pos += secLen
+ 		if pos >= end {
+ 			break
+ 		}

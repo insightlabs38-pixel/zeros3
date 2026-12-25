@@ -1,0 +1,7 @@
+# Native canonical ZIP pure-copy batches
+Exact DF167 independent candidate. Existing native range planner covers the batch's canonical plaintext window and launches replay workers with per-entry buffers/channels even when every segment is RAW or STORED (no DEFLATE production). Track whether a batch actually needs codec replay; only pure-copy batches serially write through the identical existing segment function after the same cover. Mixed or compressed batch path unchanged, same byte/decode-work guards and body proof; no format or authenticity change. Actual native canonical root construction/staging/proof with generated valid stored/mixed ZIP archives of genuine Go/ELF fragments and actual APK holdout; compare exact copied stock vs native full/range bytes, fresh owned canonical-body reader byte/call geometry, normal/race/identity/replay and allocation/time. Test proves only native local body, not provider throughput. If native top kind or actual pure-copy batch absent, cannot claim coverage. No changes to 808/CAR.
+
+Native DEFLATE batches retain the existing concurrent replay and may naturally vary canonical-body fetch geometry with worker scheduling/cache warmth. Require exact read call/byte equality for pure-copy selected spans; mixed spans retain exact output/error proof and report measured geometry without treating scheduler variability as candidate corruption.
+
+
+Exact original historical artifact sha256: 963003396312b32871ecd82c0e2e0ab46b8b16e4239b13aa432662411a9387fd. Independent study or checkpoint; not a cumulative patch.

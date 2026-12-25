@@ -1,0 +1,105 @@
+=== RUN   TestBacklogTarConcat812
+=== RUN   TestBacklogTarConcat812/false
+    zeros3_backlog_tarconcat812_test.go:158: tarconcat812 archive_bytes=5091328 parts=101 derived=2 ordinary_runs=420864
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=stored-small mode=0 rep=0 n=4096 chunks=484 stored=5115311 logical=5107567 packs=3 wall=18.983676ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=stored-small mode=1 rep=0 n=4096 chunks=4 stored=8827 logical=8763 packs=1 wall=33.18µs
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=stored-small mode=1 rep=1 n=4096 chunks=4 stored=8827 logical=8763 packs=1 wall=15.774µs
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=stored-small mode=0 rep=1 n=4096 chunks=484 stored=5115311 logical=5107567 packs=3 wall=20.299133ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=stored-dense mode=0 rep=0 n=420864 chunks=484 stored=5115311 logical=5107567 packs=3 wall=21.159492ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=stored-dense mode=1 rep=0 n=420864 chunks=34 stored=425051 logical=424507 packs=1 wall=711.153µs
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=stored-dense mode=1 rep=1 n=420864 chunks=34 stored=425051 logical=424507 packs=1 wall=828.331µs
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=stored-dense mode=0 rep=1 n=420864 chunks=484 stored=5115311 logical=5107567 packs=3 wall=18.015044ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=derived-small mode=0 rep=0 n=4096 chunks=484 stored=5115311 logical=5107567 packs=3 wall=20.435208ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=derived-small mode=1 rep=0 n=4096 chunks=5 stored=14214 logical=14134 packs=2 wall=51.598µs
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=derived-small mode=1 rep=1 n=4096 chunks=5 stored=14214 logical=14134 packs=2 wall=17.636µs
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=derived-small mode=0 rep=1 n=4096 chunks=484 stored=5115311 logical=5107567 packs=3 wall=18.204265ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=cross-derived mode=0 rep=0 n=897024 chunks=484 stored=5115311 logical=5107567 packs=3 wall=19.586717ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=cross-derived mode=1 rep=0 n=897024 chunks=202 stored=949620 logical=946388 packs=3 wall=2.496039ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=cross-derived mode=1 rep=1 n=897024 chunks=202 stored=949620 logical=946388 packs=3 wall=2.110798ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=cross-derived mode=0 rep=1 n=897024 chunks=484 stored=5115311 logical=5107567 packs=3 wall=19.217881ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=dense-mixed mode=0 rep=0 n=4194304 chunks=484 stored=5115311 logical=5107567 packs=3 wall=27.364041ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=dense-mixed mode=1 rep=0 n=4194304 chunks=420 stored=4217379 logical=4210659 packs=3 wall=13.982254ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=dense-mixed mode=1 rep=1 n=4194304 chunks=420 stored=4217379 logical=4210659 packs=3 wall=10.956645ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=dense-mixed mode=0 rep=1 n=4194304 chunks=484 stored=5115311 logical=5107567 packs=3 wall=21.386766ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=whole mode=0 rep=0 n=5091328 chunks=484 stored=5115311 logical=5107567 packs=3 wall=23.901072ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=whole mode=1 rep=0 n=5091328 chunks=482 stored=5114255 logical=5106543 packs=3 wall=13.213733ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=whole mode=1 rep=1 n=5091328 chunks=482 stored=5114255 logical=5106543 packs=3 wall=11.48338ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=false scope=whole mode=0 rep=1 n=5091328 chunks=484 stored=5115311 logical=5107567 packs=3 wall=19.115266ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=stored-small mode=0 rep=0 n=4096 chunks=484 stored=5115311 logical=5107567 packs=3 wall=17.220143ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=stored-small mode=1 rep=0 n=4096 chunks=3 stored=5168 logical=5120 packs=1 wall=48.303µs
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=stored-small mode=1 rep=1 n=4096 chunks=3 stored=5168 logical=5120 packs=1 wall=15.614µs
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=stored-small mode=0 rep=1 n=4096 chunks=481 stored=5111363 logical=5103667 packs=3 wall=19.259033ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=stored-dense mode=0 rep=0 n=420864 chunks=481 stored=5111363 logical=5103667 packs=3 wall=23.066001ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=stored-dense mode=1 rep=0 n=420864 chunks=33 stored=421392 logical=420864 packs=1 wall=1.227564ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=stored-dense mode=1 rep=1 n=420864 chunks=33 stored=421392 logical=420864 packs=1 wall=642.43µs
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=stored-dense mode=0 rep=1 n=420864 chunks=481 stored=5111363 logical=5103667 packs=3 wall=18.692047ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=derived-small mode=0 rep=0 n=4096 chunks=481 stored=5111363 logical=5103667 packs=3 wall=19.452494ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=derived-small mode=1 rep=0 n=4096 chunks=3 stored=10412 logical=10364 packs=1 wall=104.919µs
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=derived-small mode=1 rep=1 n=4096 chunks=3 stored=10412 logical=10364 packs=1 wall=41.473µs
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=derived-small mode=0 rep=1 n=4096 chunks=481 stored=5111363 logical=5103667 packs=3 wall=18.441959ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=cross-derived mode=0 rep=0 n=897024 chunks=481 stored=5111363 logical=5103667 packs=3 wall=25.767662ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=cross-derived mode=1 rep=0 n=897024 chunks=200 stored=945818 logical=942618 packs=2 wall=2.226342ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=cross-derived mode=1 rep=1 n=897024 chunks=200 stored=945818 logical=942618 packs=2 wall=2.091478ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=cross-derived mode=0 rep=1 n=897024 chunks=481 stored=5111363 logical=5103667 packs=3 wall=18.424983ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=dense-mixed mode=0 rep=0 n=4194304 chunks=481 stored=5111363 logical=5103667 packs=3 wall=26.0453ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=dense-mixed mode=1 rep=0 n=4194304 chunks=417 stored=4213431 logical=4206759 packs=2 wall=11.286683ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=dense-mixed mode=1 rep=1 n=4194304 chunks=417 stored=4213431 logical=4206759 packs=2 wall=14.203208ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=dense-mixed mode=0 rep=1 n=4194304 chunks=481 stored=5111363 logical=5103667 packs=3 wall=22.132932ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=whole mode=0 rep=0 n=5091328 chunks=481 stored=5111363 logical=5103667 packs=3 wall=22.072712ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=whole mode=1 rep=0 n=5091328 chunks=479 stored=5110307 logical=5102643 packs=3 wall=30.043989ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=whole mode=1 rep=1 n=5091328 chunks=479 stored=5110307 logical=5102643 packs=3 wall=10.465043ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=false warm=true scope=whole mode=0 rep=1 n=5091328 chunks=481 stored=5111363 logical=5103667 packs=3 wall=20.008945ms
+=== RUN   TestBacklogTarConcat812/true
+    zeros3_backlog_tarconcat812_test.go:158: tarconcat812 archive_bytes=7307264 parts=101 derived=2 ordinary_runs=420864
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=stored-small mode=0 rep=0 n=4096 chunks=1034 stored=7358732 logical=7342188 packs=3 wall=31.604956ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=stored-small mode=1 rep=0 n=4096 chunks=4 stored=8828 logical=8764 packs=1 wall=23.616µs
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=stored-small mode=1 rep=1 n=4096 chunks=4 stored=8828 logical=8764 packs=1 wall=12.549µs
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=stored-small mode=0 rep=1 n=4096 chunks=1034 stored=7358732 logical=7342188 packs=3 wall=35.102467ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=stored-dense mode=0 rep=0 n=420864 chunks=1034 stored=7358732 logical=7342188 packs=3 wall=29.234542ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=stored-dense mode=1 rep=0 n=420864 chunks=34 stored=425052 logical=424508 packs=1 wall=2.909918ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=stored-dense mode=1 rep=1 n=420864 chunks=34 stored=425052 logical=424508 packs=1 wall=1.037677ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=stored-dense mode=0 rep=1 n=420864 chunks=1034 stored=7358732 logical=7342188 packs=3 wall=38.81899ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=derived-small mode=0 rep=0 n=4096 chunks=1034 stored=7358732 logical=7342188 packs=3 wall=29.384182ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=derived-small mode=1 rep=0 n=4096 chunks=5 stored=14472 logical=14392 packs=2 wall=55.234µs
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=derived-small mode=1 rep=1 n=4096 chunks=5 stored=14472 logical=14392 packs=2 wall=22.494µs
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=derived-small mode=0 rep=1 n=4096 chunks=1034 stored=7358732 logical=7342188 packs=3 wall=27.551756ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=cross-derived mode=0 rep=0 n=3112960 chunks=1034 stored=7358732 logical=7342188 packs=3 wall=29.976237ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=cross-derived mode=1 rep=0 n=3112960 chunks=752 stored=3193040 logical=3181008 packs=3 wall=6.475448ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=cross-derived mode=1 rep=1 n=3112960 chunks=752 stored=3193040 logical=3181008 packs=3 wall=6.752727ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=cross-derived mode=0 rep=1 n=3112960 chunks=1034 stored=7358732 logical=7342188 packs=3 wall=33.990297ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=dense-mixed mode=0 rep=0 n=4194304 chunks=1034 stored=7358732 logical=7342188 packs=3 wall=173.556409ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=dense-mixed mode=1 rep=0 n=4194304 chunks=833 stored=4243082 logical=4229754 packs=3 wall=552.919124ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=dense-mixed mode=1 rep=1 n=4194304 chunks=833 stored=4243082 logical=4229754 packs=3 wall=29.453221ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=dense-mixed mode=0 rep=1 n=4194304 chunks=1034 stored=7358732 logical=7342188 packs=3 wall=38.017544ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=whole mode=0 rep=0 n=7307264 chunks=1034 stored=7358732 logical=7342188 packs=3 wall=40.832886ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=whole mode=1 rep=0 n=7307264 chunks=1032 stored=7357676 logical=7341164 packs=3 wall=40.171632ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=whole mode=1 rep=1 n=7307264 chunks=1032 stored=7357676 logical=7341164 packs=3 wall=52.365174ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=false scope=whole mode=0 rep=1 n=7307264 chunks=1034 stored=7358732 logical=7342188 packs=3 wall=51.959093ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=stored-small mode=0 rep=0 n=4096 chunks=1034 stored=7358732 logical=7342188 packs=3 wall=25.772788ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=stored-small mode=1 rep=0 n=4096 chunks=3 stored=5168 logical=5120 packs=1 wall=51.067µs
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=stored-small mode=1 rep=1 n=4096 chunks=3 stored=5168 logical=5120 packs=1 wall=15.223µs
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=stored-small mode=0 rep=1 n=4096 chunks=1031 stored=7354466 logical=7337970 packs=3 wall=27.727069ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=stored-dense mode=0 rep=0 n=420864 chunks=1031 stored=7354466 logical=7337970 packs=3 wall=27.631321ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=stored-dense mode=1 rep=0 n=420864 chunks=33 stored=421392 logical=420864 packs=1 wall=615.678µs
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=stored-dense mode=1 rep=1 n=420864 chunks=33 stored=421392 logical=420864 packs=1 wall=580.194µs
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=stored-dense mode=0 rep=1 n=420864 chunks=1031 stored=7354466 logical=7337970 packs=3 wall=25.393923ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=derived-small mode=0 rep=0 n=4096 chunks=1031 stored=7354466 logical=7337970 packs=3 wall=25.422215ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=derived-small mode=1 rep=0 n=4096 chunks=3 stored=10352 logical=10304 packs=1 wall=76.856µs
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=derived-small mode=1 rep=1 n=4096 chunks=3 stored=10352 logical=10304 packs=1 wall=138.098µs
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=derived-small mode=0 rep=1 n=4096 chunks=1031 stored=7354466 logical=7337970 packs=3 wall=31.795526ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=cross-derived mode=0 rep=0 n=3112960 chunks=1031 stored=7354466 logical=7337970 packs=3 wall=35.237071ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=cross-derived mode=1 rep=0 n=3112960 chunks=750 stored=3188920 logical=3176920 packs=2 wall=5.777773ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=cross-derived mode=1 rep=1 n=3112960 chunks=750 stored=3188920 logical=3176920 packs=2 wall=6.52826ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=cross-derived mode=0 rep=1 n=3112960 chunks=1031 stored=7354466 logical=7337970 packs=3 wall=28.274247ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=dense-mixed mode=0 rep=0 n=4194304 chunks=1031 stored=7354466 logical=7337970 packs=3 wall=30.911814ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=dense-mixed mode=1 rep=0 n=4194304 chunks=830 stored=4238816 logical=4225536 packs=2 wall=9.620947ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=dense-mixed mode=1 rep=1 n=4194304 chunks=830 stored=4238816 logical=4225536 packs=2 wall=9.733417ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=dense-mixed mode=0 rep=1 n=4194304 chunks=1031 stored=7354466 logical=7337970 packs=3 wall=32.995746ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=whole mode=0 rep=0 n=7307264 chunks=1031 stored=7354466 logical=7337970 packs=3 wall=43.314763ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=whole mode=1 rep=0 n=7307264 chunks=1029 stored=7353410 logical=7336946 packs=3 wall=24.91776ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=whole mode=1 rep=1 n=7307264 chunks=1029 stored=7353410 logical=7336946 packs=3 wall=29.61281ms
+    zeros3_backlog_tarconcat812_test.go:206: tarconcat812 fixture=true warm=true scope=whole mode=0 rep=1 n=7307264 chunks=1031 stored=7354466 logical=7337970 packs=3 wall=55.08754ms
+--- PASS: TestBacklogTarConcat812 (3.23s)
+    --- PASS: TestBacklogTarConcat812/false (0.90s)
+    --- PASS: TestBacklogTarConcat812/true (2.33s)
+PASS

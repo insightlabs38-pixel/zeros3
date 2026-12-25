@@ -1,0 +1,7 @@
+# MA4390 shared native SQLite range/whole page-buffer ownership
+Independent exact DF167 candidate, does not build on 800. Factor an internal whole-component read-with-private-scratch that preserves the existing size/cap/complete read/digest/direct-verified source logic byte-for-byte; existing repReadObject passes nil. Native SQLite whole decoder and only ranges spanning multiple actual pages reuse one private page buffer, writing each verified span synchronously before reuse (io.Writer does not retain or mutate input). Split body reads into page[4:], exact original prefix synthesized only after identical body and head checks. Single-page range remains exact old path. No parser, representation format, authorization, missing bytes or reduced digest proof.
+
+Two earlier true SQLite ordinary fixtures and two real SQLite overflow/freelist fixtures from 800 (generator+SHA receipts), each complete native direct encode/decode and actual native store representation read, whole/multi-page and narrow controls, scope/node crossing/tail, faulty local component and prefix validation/short write controls. Paired full native decoder allocation and wall, dense range and unchanged single-page; focused race, producer identity, exact replay. Preserve full-source impact and no claim of remote performance.
+
+
+Exact original historical artifact sha256: ceed9c0eff7115adbef6f40b4123a861a8130a663e1f28a314671bc9fab6cc44. Independent study or checkpoint; not a cumulative patch.

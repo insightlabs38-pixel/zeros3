@@ -1,0 +1,5 @@
+# DF83 context-aware raw pack screening
+Test-only exact DF163 owner. Prior work addressed sampling geometry and context reuse separately; this checks bounded disjoint digest train/hold context proxy against actual immutable raw native pack sampler and fully encoded native independent/context pack files, all records exact through production verify. Eight genuine LogHub files, 1/2 KiB records, mixed with true Pythia F32 data as controlled 50/75% content-mixture holdouts. Actual pack includes dictionary copies and index metadata; proxy charges context bytes, native margin, 128 KiB total train/hold reads. Comparison stock estimate vs proxy and verified full packed ratio near 25% decision threshold; note logical sampling and packed savings denominators differ. No change to admission or pack format. Full context trained with native candidate policy; sample proxy only.
+
+
+Exact original historical artifact sha256: e509bd25adf9255a700058d80b14bd0cd8edd640de3ebc0d65782d5214c4da5a. Independent study or checkpoint; not a cumulative patch.

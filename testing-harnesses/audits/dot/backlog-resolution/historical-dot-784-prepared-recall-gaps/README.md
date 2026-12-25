@@ -1,0 +1,5 @@
+# DF167 staged return/DF165 cache-gap recall reference
+Exact DF167, no production change. Native fromCache already coalesces short cached intervals but readAtCtx fetches disconnected remaining runs serially. Test same disjoint runs with bounded 2/4 concurrent getInto under existing shared native semaphore; unchanged range checks/retry, cancellation and complete native pack ID proof, no extra GETs or transfer bytes. Two genuinely sourced 4MiB native raw pack fixtures (Go/ELF slices), signed isolated local ZeroS3 endpoint and controlled 2/20 ms GET delay, initial link model 50 MB/s (not actually bandwidth-limited); memory page seed geometry none/contiguous/multiple substantial islands/fine merged gaps. Three rotated pairs, exact every whole pack, owned timeout check. Local scan-window reference, not actual full recall lifecycle or native patch; no external endpoints.
+
+
+Exact original historical artifact sha256: 03b6b40a02ba441f852193a13d3bfdb8436017faa92dbc0d3a7904f930a75277. Independent study or checkpoint; not a cumulative patch.

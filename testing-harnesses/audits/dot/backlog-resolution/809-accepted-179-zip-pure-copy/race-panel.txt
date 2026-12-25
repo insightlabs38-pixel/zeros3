@@ -1,0 +1,12 @@
+=== RUN   TestBacklogZipCopy809
+=== RUN   TestBacklogZipCopy809/stored
+    zeros3_backlog_zipcopy809_test.go:327: zipcopy809 fixture=stored segs=193 heavy=0 pure_span=193 archive_bytes=3419414 canonical=3407872
+=== RUN   TestBacklogZipCopy809/mixed
+    zeros3_backlog_zipcopy809_test.go:327: zipcopy809 fixture=mixed segs=193 heavy=10 pure_span=101 archive_bytes=3188782 canonical=3407872
+=== RUN   TestBacklogZipCopy809/actual-apk
+    zeros3_backlog_zipcopy809_test.go:327: zipcopy809 fixture=actual-apk segs=1667 heavy=675 pure_span=9 archive_bytes=2924358 canonical=4233948
+--- PASS: TestBacklogZipCopy809 (57.10s)
+    --- PASS: TestBacklogZipCopy809/stored (2.64s)
+    --- PASS: TestBacklogZipCopy809/mixed (13.03s)
+    --- PASS: TestBacklogZipCopy809/actual-apk (40.82s)
+PASS

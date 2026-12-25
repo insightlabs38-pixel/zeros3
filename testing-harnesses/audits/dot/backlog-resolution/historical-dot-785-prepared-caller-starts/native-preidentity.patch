@@ -1,0 +1,80 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -166102,8 +166102,8 @@
+ 		raw = append(raw, byte(acc))
+ 	}
+ 	f := ncNumcore_normFreqs(cnt)
+-	tab, err := ncNumcore_newTab(f)
+-	if err != nil {
++	var starts [256]uint16
++	if ncNumcore_encodeStarts(f, starts[:len(f)]) != nil {
+ 		return nil, false
+ 	}
+ 	out := ncNumcore_appendFreqs(nil, f)
+@@ -166111,7 +166111,7 @@
+ 	enc := ncNumcore_newRansEnc()
+ 	for i := n - 1; i >= 0; i-- {
+ 		s := int(syms[i])
+-		enc.put(i&1, uint32(tab.freq[s]), uint32(tab.start[s]))
++		enc.put(i&1, uint32(f[s]), uint32(starts[s]))
+ 	}
+ 	out = append(out, enc.finish()...)
+ 	return append(out, raw...), true
+@@ -166324,12 +166324,16 @@
+ 			rawBits += s - 1
+ 		}
+ 	}
+-	tabs := make([]*ncNumcore_ransTab, c.nc)
++	var freqs [4][]uint16
++	var starts [4][ncNumcoreNRCSyms]uint16
+ 	hdr := []byte{c.byte(), byte(eb)}
+ 	for i := range cnt {
+ 		f := ncNumcore_normFreqs(cnt[i])
+ 		hdr = ncNumcore_appendFreqs(hdr, f)
+-		tabs[i], _ = ncNumcore_newTab(f)
++		if ncNumcore_encodeStarts(f, starts[i][:]) != nil {
++			return nil
++		}
++		freqs[i] = f
+ 	}
+ 	raw := make([]byte, 0, (rawBits+7)/8)
+ 	var acc uint64
+@@ -166352,9 +166356,9 @@
+ 	}
+ 	enc := ncNumcore_newRansEnc()
+ 	for i := n - 1; i >= 0; i-- {
+-		t := tabs[ctxAt[i]]
++		ctx := ctxAt[i]
+ 		sy := int(syms[i])
+-		enc.put(i&1, uint32(t.freq[sy]), uint32(t.start[sy]))
++		enc.put(i&1, uint32(freqs[ctx][sy]), uint32(starts[ctx][sy]))
+ 	}
+ 	out := hdr
+ 	out = binary.AppendUvarint(out, uint64(len(raw)))
+@@ -167291,6 +167295,26 @@
+ 	return f
+ }
+ 
++// ncNumcore_encodeStarts writes cumulative frequencies into caller-owned
++// storage. Encoders do not need a decoder slot table or table object.
++func ncNumcore_encodeStarts(freq, starts []uint16) error {
++	if len(starts) < len(freq) {
++		return ncNumcoreErrCorrupt
++	}
++	total := 0
++	for i, f := range freq {
++		starts[i] = uint16(total)
++		total += int(f)
++		if total > ncNumcore_ransM {
++			return ncNumcoreErrCorrupt
++		}
++	}
++	if total != ncNumcore_ransM && total != 0 {
++		return ncNumcoreErrCorrupt
++	}
++	return nil
++}
++
+ func ncNumcore_newTab(freq []uint16) (*ncNumcore_ransTab, error) {
+ 	t := &ncNumcore_ransTab{freq: freq, start: make([]uint16, len(freq)+1), dec: make([]uint16, ncNumcore_ransM)}
+ 	s := 0

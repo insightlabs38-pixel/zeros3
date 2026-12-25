@@ -1,0 +1,5 @@
+# DF86 cold projection set reconciliation reference
+Exact DF163. Native projectionCompare against real Go toolchain file content and paths, plus deliberately synthesized 100K path copies of genuine identities (label as synthetic expansion). Controlled identity/move differences, no live target access, no actual network transfer or deletion. Reference classic three-stripe IBLT (seeded fixed sizes doubled), 32-byte portable entry digest, 64-bit checksum, complete zero table, exact native edit and final root proof. Compare native serialized application bodies+tag vs approximate reference both endpoint table bodies, ID and row lookup, and native verify. Reference CPU charges full independent table generation every retry, tree build still needed for native proof; reports separate inventory cost. No new endpoint, policy or persisted format; no rateless claim.
+
+
+Exact original historical artifact sha256: b28eb28b72fc714b33f5c24998959c88b6c7a65f150b160603da4abfa386f74e. Independent study or checkpoint; not a cumulative patch.

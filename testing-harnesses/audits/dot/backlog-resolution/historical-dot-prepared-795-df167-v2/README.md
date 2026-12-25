@@ -1,0 +1,7 @@
+# DF164 I2 incremental dependency layer pricing reference
+Test-only exact DF167 source instrumentation, no product behavior or format change: native sparse probe traversal already records own versus COPY-reached units; capture deepest actual touched data component, price one additional layer at 0, 2, 20 and 80ms assuming all touched layers cold. This is a pessimistic sensitivity proxy, not actual network RTT: in DF164 the planner can parallelize, a base may remain local or cached, and placement may differ. Whole cost unchanged because closure lookahead overlaps layers. Disable persistent plan cache to prevent pricing reuses across test policy; exact baseline zero control repeated. Use complete native TS version members (not truncated), plan-only, verify live original native bodies afterward. Distinguish changed plans/bytes/depth from actual clock savings. No new default, no publication or migration.
+
+Predeclared disjoint release panels: 2.0.9/2.0.10/2.1.1/2.1.4 and 3.9.10/4.0.8/4.3.2/4.3.3. Up to 24 lexicographic complete declaration members present in at least three releases, 8–512 KiB; these are real but not broad corpus coverage. A missing/too-small early family is a fixture limitation, not an optimization failure. After planning, verify current and every historical body plus native deep proof.
+
+
+Exact original historical artifact sha256: b8e666940a3d32702d41887fa7b1ffc612d641f6a702aa746847a187ac186730. Independent study or checkpoint; not a cumulative patch.

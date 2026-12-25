@@ -1,0 +1,147 @@
+=== RUN   TestBacklogFDTrim811
+=== RUN   TestBacklogFDTrim811/1024/false/recent/0
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=false hot=recent mode=0 initial=1024 mid=1024 idle_final=256 after_next=256 next_opens=0 policy_visits=0 release_wall=775.261µs next_wall=1.333404ms
+=== RUN   TestBacklogFDTrim811/1024/false/recent/1
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=false hot=recent mode=1 initial=1024 mid=256 idle_final=256 after_next=256 next_opens=0 policy_visits=768 release_wall=802.432µs next_wall=904.166µs
+=== RUN   TestBacklogFDTrim811/1024/false/recent/2
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=false hot=recent mode=2 initial=1024 mid=767 idle_final=256 after_next=256 next_opens=0 policy_visits=257 release_wall=586.766µs next_wall=1.532294ms
+=== RUN   TestBacklogFDTrim811/1024/false/recent/3
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=false hot=recent mode=3 initial=1024 mid=1024 idle_final=256 after_next=256 next_opens=0 policy_visits=0 release_wall=561.057µs next_wall=1.947872ms
+=== RUN   TestBacklogFDTrim811/1024/false/old/0
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=false hot=old mode=0 initial=1024 mid=1024 idle_final=256 after_next=256 next_opens=256 policy_visits=0 release_wall=489.349µs next_wall=2.009676ms
+=== RUN   TestBacklogFDTrim811/1024/false/old/1
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=false hot=old mode=1 initial=1024 mid=256 idle_final=256 after_next=256 next_opens=256 policy_visits=768 release_wall=379.613µs next_wall=1.467727ms
+=== RUN   TestBacklogFDTrim811/1024/false/old/2
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=false hot=old mode=2 initial=1024 mid=767 idle_final=256 after_next=256 next_opens=256 policy_visits=257 release_wall=887.351µs next_wall=2.194244ms
+=== RUN   TestBacklogFDTrim811/1024/false/old/3
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=false hot=old mode=3 initial=1024 mid=1024 idle_final=256 after_next=256 next_opens=256 policy_visits=0 release_wall=633.847µs next_wall=2.171821ms
+=== RUN   TestBacklogFDTrim811/1024/false/mixed/0
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=false hot=mixed mode=0 initial=1024 mid=1024 idle_final=256 after_next=256 next_opens=479 policy_visits=0 release_wall=747.529µs next_wall=2.332894ms
+=== RUN   TestBacklogFDTrim811/1024/false/mixed/1
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=false hot=mixed mode=1 initial=1024 mid=256 idle_final=256 after_next=256 next_opens=479 policy_visits=768 release_wall=435.958µs next_wall=2.646167ms
+=== RUN   TestBacklogFDTrim811/1024/false/mixed/2
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=false hot=mixed mode=2 initial=1024 mid=767 idle_final=256 after_next=256 next_opens=479 policy_visits=257 release_wall=385.031µs next_wall=2.543892ms
+=== RUN   TestBacklogFDTrim811/1024/false/mixed/3
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=false hot=mixed mode=3 initial=1024 mid=1024 idle_final=256 after_next=256 next_opens=479 policy_visits=0 release_wall=1.155311ms next_wall=2.47567ms
+=== RUN   TestBacklogFDTrim811/1024/true/recent/0
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=true hot=recent mode=0 initial=1024 mid=1024 idle_final=256 after_next=256 next_opens=256 policy_visits=0 release_wall=513.335µs next_wall=2.684976ms
+=== RUN   TestBacklogFDTrim811/1024/true/recent/1
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=true hot=recent mode=1 initial=1024 mid=256 idle_final=256 after_next=256 next_opens=256 policy_visits=491904 release_wall=1.820861ms next_wall=2.450731ms
+=== RUN   TestBacklogFDTrim811/1024/true/recent/2
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=true hot=recent mode=2 initial=1024 mid=767 idle_final=256 after_next=256 next_opens=256 policy_visits=768 release_wall=497.491µs next_wall=2.048184ms
+=== RUN   TestBacklogFDTrim811/1024/true/recent/3
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=true hot=recent mode=3 initial=1024 mid=1024 idle_final=256 after_next=256 next_opens=256 policy_visits=0 release_wall=666.897µs next_wall=1.590853ms
+=== RUN   TestBacklogFDTrim811/1024/true/old/0
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=true hot=old mode=0 initial=1024 mid=1024 idle_final=256 after_next=256 next_opens=0 policy_visits=0 release_wall=420.274µs next_wall=1.286112ms
+=== RUN   TestBacklogFDTrim811/1024/true/old/1
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=true hot=old mode=1 initial=1024 mid=256 idle_final=256 after_next=256 next_opens=0 policy_visits=491904 release_wall=2.034573ms next_wall=2.09189ms
+=== RUN   TestBacklogFDTrim811/1024/true/old/2
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=true hot=old mode=2 initial=1024 mid=767 idle_final=256 after_next=256 next_opens=0 policy_visits=768 release_wall=464.201µs next_wall=1.130458ms
+=== RUN   TestBacklogFDTrim811/1024/true/old/3
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=true hot=old mode=3 initial=1024 mid=1024 idle_final=256 after_next=256 next_opens=0 policy_visits=0 release_wall=460.065µs next_wall=1.057337ms
+=== RUN   TestBacklogFDTrim811/1024/true/mixed/0
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=true hot=mixed mode=0 initial=1024 mid=1024 idle_final=256 after_next=256 next_opens=477 policy_visits=0 release_wall=514.146µs next_wall=5.487739ms
+=== RUN   TestBacklogFDTrim811/1024/true/mixed/1
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=true hot=mixed mode=1 initial=1024 mid=256 idle_final=256 after_next=256 next_opens=477 policy_visits=491904 release_wall=1.989385ms next_wall=2.654129ms
+=== RUN   TestBacklogFDTrim811/1024/true/mixed/2
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=true hot=mixed mode=2 initial=1024 mid=767 idle_final=256 after_next=256 next_opens=477 policy_visits=768 release_wall=658.345µs next_wall=3.239423ms
+=== RUN   TestBacklogFDTrim811/1024/true/mixed/3
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=1024 reverse=true hot=mixed mode=3 initial=1024 mid=1024 idle_final=256 after_next=256 next_opens=477 policy_visits=0 release_wall=542.099µs next_wall=3.463592ms
+=== RUN   TestBacklogFDTrim811/4096/false/recent/0
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=false hot=recent mode=0 initial=4096 mid=4096 idle_final=1024 after_next=1024 next_opens=0 policy_visits=0 release_wall=2.662001ms next_wall=1.225351ms
+=== RUN   TestBacklogFDTrim811/4096/false/recent/1
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=false hot=recent mode=1 initial=4096 mid=1024 idle_final=256 after_next=256 next_opens=1 policy_visits=4863 release_wall=3.355769ms next_wall=1.393454ms
+=== RUN   TestBacklogFDTrim811/4096/false/recent/2
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=false hot=recent mode=2 initial=4096 mid=1526 idle_final=256 after_next=256 next_opens=0 policy_visits=3338 release_wall=3.132692ms next_wall=1.262677ms
+=== RUN   TestBacklogFDTrim811/4096/false/recent/3
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=false hot=recent mode=3 initial=4096 mid=4096 idle_final=256 after_next=256 next_opens=0 policy_visits=768 release_wall=3.778688ms next_wall=949.354µs
+=== RUN   TestBacklogFDTrim811/4096/false/old/0
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=false hot=old mode=0 initial=4096 mid=4096 idle_final=1024 after_next=256 next_opens=256 policy_visits=0 release_wall=2.454047ms next_wall=3.180834ms
+=== RUN   TestBacklogFDTrim811/4096/false/old/1
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=false hot=old mode=1 initial=4096 mid=1024 idle_final=256 after_next=256 next_opens=256 policy_visits=4863 release_wall=3.115556ms next_wall=8.515091ms
+=== RUN   TestBacklogFDTrim811/4096/false/old/2
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=false hot=old mode=2 initial=4096 mid=1526 idle_final=256 after_next=256 next_opens=256 policy_visits=3338 release_wall=3.05241ms next_wall=2.42327ms
+=== RUN   TestBacklogFDTrim811/4096/false/old/3
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=false hot=old mode=3 initial=4096 mid=4096 idle_final=256 after_next=256 next_opens=256 policy_visits=768 release_wall=9.487766ms next_wall=2.606998ms
+=== RUN   TestBacklogFDTrim811/4096/false/mixed/0
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=false hot=mixed mode=0 initial=4096 mid=4096 idle_final=1024 after_next=256 next_opens=504 policy_visits=0 release_wall=2.521118ms next_wall=9.430024ms
+=== RUN   TestBacklogFDTrim811/4096/false/mixed/1
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=false hot=mixed mode=1 initial=4096 mid=1024 idle_final=256 after_next=256 next_opens=504 policy_visits=4863 release_wall=3.129377ms next_wall=3.243159ms
+=== RUN   TestBacklogFDTrim811/4096/false/mixed/2
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=false hot=mixed mode=2 initial=4096 mid=1526 idle_final=256 after_next=256 next_opens=504 policy_visits=3338 release_wall=5.629023ms next_wall=5.290861ms
+=== RUN   TestBacklogFDTrim811/4096/false/mixed/3
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=false hot=mixed mode=3 initial=4096 mid=4096 idle_final=256 after_next=256 next_opens=504 policy_visits=768 release_wall=2.882514ms next_wall=3.049397ms
+=== RUN   TestBacklogFDTrim811/4096/true/recent/0
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=true hot=recent mode=0 initial=4096 mid=4096 idle_final=1024 after_next=256 next_opens=256 policy_visits=0 release_wall=3.374537ms next_wall=3.081634ms
+=== RUN   TestBacklogFDTrim811/4096/true/recent/1
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=true hot=recent mode=1 initial=4096 mid=1024 idle_final=256 after_next=256 next_opens=256 policy_visits=8357760 release_wall=23.806188ms next_wall=2.087874ms
+=== RUN   TestBacklogFDTrim811/4096/true/recent/2
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=true hot=recent mode=2 initial=4096 mid=1526 idle_final=256 after_next=256 next_opens=256 policy_visits=28368 release_wall=3.968825ms next_wall=2.201585ms
+=== RUN   TestBacklogFDTrim811/4096/true/recent/3
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=true hot=recent mode=3 initial=4096 mid=4096 idle_final=256 after_next=256 next_opens=256 policy_visits=768 release_wall=3.185221ms next_wall=2.167564ms
+=== RUN   TestBacklogFDTrim811/4096/true/old/0
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=true hot=old mode=0 initial=4096 mid=4096 idle_final=1024 after_next=1024 next_opens=0 policy_visits=0 release_wall=2.291211ms next_wall=3.206423ms
+=== RUN   TestBacklogFDTrim811/4096/true/old/1
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=true hot=old mode=1 initial=4096 mid=1024 idle_final=256 after_next=256 next_opens=256 policy_visits=8357760 release_wall=22.885498ms next_wall=2.511774ms
+=== RUN   TestBacklogFDTrim811/4096/true/old/2
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=true hot=old mode=2 initial=4096 mid=1526 idle_final=256 after_next=256 next_opens=255 policy_visits=28368 release_wall=7.793357ms next_wall=2.925099ms
+=== RUN   TestBacklogFDTrim811/4096/true/old/3
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=true hot=old mode=3 initial=4096 mid=4096 idle_final=256 after_next=256 next_opens=255 policy_visits=768 release_wall=3.148075ms next_wall=3.355158ms
+=== RUN   TestBacklogFDTrim811/4096/true/mixed/0
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=true hot=mixed mode=0 initial=4096 mid=4096 idle_final=1024 after_next=256 next_opens=499 policy_visits=0 release_wall=2.274255ms next_wall=5.484565ms
+=== RUN   TestBacklogFDTrim811/4096/true/mixed/1
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=true hot=mixed mode=1 initial=4096 mid=1024 idle_final=256 after_next=256 next_opens=503 policy_visits=8357760 release_wall=19.498572ms next_wall=3.938058ms
+=== RUN   TestBacklogFDTrim811/4096/true/mixed/2
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=true hot=mixed mode=2 initial=4096 mid=1526 idle_final=256 after_next=256 next_opens=503 policy_visits=28368 release_wall=3.650434ms next_wall=3.075244ms
+=== RUN   TestBacklogFDTrim811/4096/true/mixed/3
+    zeros3_backlog_fdtrim811_test.go:164: fdtrim811 n=4096 reverse=true hot=mixed mode=3 initial=4096 mid=4096 idle_final=256 after_next=256 next_opens=503 policy_visits=768 release_wall=4.566077ms next_wall=3.218671ms
+--- PASS: TestBacklogFDTrim811 (2.74s)
+    --- PASS: TestBacklogFDTrim811/1024/false/recent/0 (0.08s)
+    --- PASS: TestBacklogFDTrim811/1024/false/recent/1 (0.01s)
+    --- PASS: TestBacklogFDTrim811/1024/false/recent/2 (0.01s)
+    --- PASS: TestBacklogFDTrim811/1024/false/recent/3 (0.01s)
+    --- PASS: TestBacklogFDTrim811/1024/false/old/0 (0.01s)
+    --- PASS: TestBacklogFDTrim811/1024/false/old/1 (0.01s)
+    --- PASS: TestBacklogFDTrim811/1024/false/old/2 (0.01s)
+    --- PASS: TestBacklogFDTrim811/1024/false/old/3 (0.01s)
+    --- PASS: TestBacklogFDTrim811/1024/false/mixed/0 (0.01s)
+    --- PASS: TestBacklogFDTrim811/1024/false/mixed/1 (0.01s)
+    --- PASS: TestBacklogFDTrim811/1024/false/mixed/2 (0.01s)
+    --- PASS: TestBacklogFDTrim811/1024/false/mixed/3 (0.01s)
+    --- PASS: TestBacklogFDTrim811/1024/true/recent/0 (0.01s)
+    --- PASS: TestBacklogFDTrim811/1024/true/recent/1 (0.01s)
+    --- PASS: TestBacklogFDTrim811/1024/true/recent/2 (0.01s)
+    --- PASS: TestBacklogFDTrim811/1024/true/recent/3 (0.01s)
+    --- PASS: TestBacklogFDTrim811/1024/true/old/0 (0.01s)
+    --- PASS: TestBacklogFDTrim811/1024/true/old/1 (0.01s)
+    --- PASS: TestBacklogFDTrim811/1024/true/old/2 (0.01s)
+    --- PASS: TestBacklogFDTrim811/1024/true/old/3 (0.01s)
+    --- PASS: TestBacklogFDTrim811/1024/true/mixed/0 (0.01s)
+    --- PASS: TestBacklogFDTrim811/1024/true/mixed/1 (0.01s)
+    --- PASS: TestBacklogFDTrim811/1024/true/mixed/2 (0.01s)
+    --- PASS: TestBacklogFDTrim811/1024/true/mixed/3 (0.01s)
+    --- PASS: TestBacklogFDTrim811/4096/false/recent/0 (0.07s)
+    --- PASS: TestBacklogFDTrim811/4096/false/recent/1 (0.03s)
+    --- PASS: TestBacklogFDTrim811/4096/false/recent/2 (0.03s)
+    --- PASS: TestBacklogFDTrim811/4096/false/recent/3 (0.03s)
+    --- PASS: TestBacklogFDTrim811/4096/false/old/0 (0.03s)
+    --- PASS: TestBacklogFDTrim811/4096/false/old/1 (0.04s)
+    --- PASS: TestBacklogFDTrim811/4096/false/old/2 (0.03s)
+    --- PASS: TestBacklogFDTrim811/4096/false/old/3 (0.04s)
+    --- PASS: TestBacklogFDTrim811/4096/false/mixed/0 (0.05s)
+    --- PASS: TestBacklogFDTrim811/4096/false/mixed/1 (0.04s)
+    --- PASS: TestBacklogFDTrim811/4096/false/mixed/2 (0.04s)
+    --- PASS: TestBacklogFDTrim811/4096/false/mixed/3 (0.03s)
+    --- PASS: TestBacklogFDTrim811/4096/true/recent/0 (0.04s)
+    --- PASS: TestBacklogFDTrim811/4096/true/recent/1 (0.06s)
+    --- PASS: TestBacklogFDTrim811/4096/true/recent/2 (0.04s)
+    --- PASS: TestBacklogFDTrim811/4096/true/recent/3 (0.04s)
+    --- PASS: TestBacklogFDTrim811/4096/true/old/0 (0.03s)
+    --- PASS: TestBacklogFDTrim811/4096/true/old/1 (0.05s)
+    --- PASS: TestBacklogFDTrim811/4096/true/old/2 (0.03s)
+    --- PASS: TestBacklogFDTrim811/4096/true/old/3 (0.04s)
+    --- PASS: TestBacklogFDTrim811/4096/true/mixed/0 (0.03s)
+    --- PASS: TestBacklogFDTrim811/4096/true/mixed/1 (0.05s)
+    --- PASS: TestBacklogFDTrim811/4096/true/mixed/2 (0.04s)
+    --- PASS: TestBacklogFDTrim811/4096/true/mixed/3 (0.03s)
+PASS

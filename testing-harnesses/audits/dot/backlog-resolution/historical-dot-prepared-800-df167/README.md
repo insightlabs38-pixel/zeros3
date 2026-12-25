@@ -1,0 +1,5 @@
+# MA4390 narrow SQLite split-page range allocation
+Exact DF167 native candidate: when an already verified SQLite split-page read intersects its synthesized four-byte prefix, allocate exactly the caller's requested range rather than rebuilding a whole page. Preserve full-body component verification, original prefix arithmetic validation, body-only borrowed slice and complete page byte identity. No on-disk layout, cross-object access, parser, permission or proof changes. Actual SQLite database fixtures from earlier local corpus, direct production native encode/decode range vs copied exact stock and original bytes; whole decode, page/node/tail boundaries, local digest/length/prefix validation controls, actual native SQLite representation store reads and deep verification. Paired complete range decoder allocation/CPU; normal and narrowed race, producer identity and exact replay. If real corpus has no split pages or integrated read allocation/CPU is mixed, retain only supported scope.
+
+
+Exact original historical artifact sha256: 39205efd7b7544b21fb3c38fcb75c8e9053e9394839184962918d8651406dbd5. Independent study or checkpoint; not a cumulative patch.

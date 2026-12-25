@@ -1,0 +1,5 @@
+# DF83 progressive byte strata additional natural-pack holdout
+Use frozen 793 reference policy, no new fit/tuning. Six independent natural source/ELF/generated SQLite DB/real compressed package/codec byte streams, five evenly spaced non-mixed 512KiB windows; equal 1KiB and variable 512–4096B exact contiguous records, deduplicate and controlled dead rows. Do not synthesize near-threshold mixtures; report natural decision distribution and any explicit low-unique-record skips. Native raw pack plus actual native compressed pack physical comparison, stock initial strata exact and verified; full extra 64 strides, fixed ±.05 selective and descriptive one/two widths. Record decision precision/recall and additional read overhead; a uniform/compressible workload with no threshold errors gives no case for new policy. Native format and default unchanged.
+
+
+Exact original historical artifact sha256: 1762666bc11e27baa30dd2007536920e71a66d555687d4fd14f362e1708bf8a2. Independent study or checkpoint; not a cumulative patch.

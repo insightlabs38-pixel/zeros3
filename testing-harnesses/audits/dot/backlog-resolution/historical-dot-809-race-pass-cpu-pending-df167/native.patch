@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -145232,7 +145232,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5e32bf5d688c0210ab41e2327bc8eaf8cada8bf8586c5b13850644e2c662ea3c"
++const rgProducerSource = "110db8ed78acc16fcd0ae4aef7a995fe4ea48821942da8d6915d4ac1bcb5a2b0"
+ 
+ // END rgProducerSource
+ 
+@@ -151873,9 +151873,14 @@
+ 	// several entries: replayed concurrently in bounded batches, written in order
+ 	for lo := i; lo < j; {
+ 		hi, batch := lo, int64(0)
++		replay := false
+ 		pa, pb := int64(-1), int64(0) // the batch's plaintext span
+ 		for hi < j && (hi == lo || batch+segs[hi].plainLen < zipAheadBytes && hi-lo < 256) {
+-			if sg := &segs[hi]; sg.kind != zipSegRaw && sg.plainLen > 0 {
++			sg := &segs[hi]
++			if sg.kind != zipSegRaw && sg.kind != zipSegStored {
++				replay = true
++			}
++			if sg.kind != zipSegRaw && sg.plainLen > 0 {
+ 				if pa < 0 || sg.plain < pa {
+ 					pa = sg.plain
+ 				}
+@@ -151889,6 +151894,18 @@
+ 				return err
+ 			}
+ 		}
++		// A batch of literal and STORED segments performs no codec replay.
++		// Its plaintext span was covered exactly as for the parallel
++		// route above; avoid duplicate entry buffers and worker channels.
++		if !replay {
++			for k := lo; k < hi; k++ {
++				if err := clip(c, k, w); err != nil {
++					return err
++				}
++			}
++			lo = hi
++			continue
++		}
+ 		// each entry leaves as soon as those before it have
+ 		type entry struct {
+ 			buf  bytes.Buffer

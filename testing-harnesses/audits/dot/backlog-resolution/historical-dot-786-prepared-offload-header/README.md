@@ -1,0 +1,5 @@
+# DF164 envelope metadata actual local offload cold-reference
+Exact DF167, successor to 781. Real Go-XD and ELF-windowed depth-two native authority histories, verified complete header piece carrier pre-offload. Run actual native tier move, recompression and owned loopback S3 offload; only seed carrier pieces whose current physical locator is an actual stub, report local exclusions (no eligible pieces is a real negative). Fresh source reopen per arm with disk cache off, production native planned open and authoritative body read, same 4KiB exact ranges, four rotated pairs on controlled 2/20ms GET delays. Charge per-read full carrier SHA validation. Record native GETs/bytes/open/total time; final native remote deep proof, no remote provider or bandwidth-shaping claim, no persistent format, no production cache changes. Carrier only whole immutable digest-verified pieces.
+
+
+Exact original historical artifact sha256: 6fb3c920dc0fe003cf5afa7965caa89a299e6512b2d45cbde9206f4001a1b193. Independent study or checkpoint; not a cumulative patch.

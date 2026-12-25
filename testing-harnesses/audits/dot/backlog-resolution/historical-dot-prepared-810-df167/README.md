@@ -1,0 +1,5 @@
+# Narrow multipart checkpoint capture following 806
+Independent exact DF167 candidate. Original 806 dense many-narrow capture removed 99.6% allocation calls but its extra full session-count traversal regressed the sparse 512/8 lock-hold fixture. Before a full count, stop early on observed sparse (after ≥32 visited, ≤25% nonempty, at an empty item) and retain precise stock capture. This is only an optimization selection rule, no new limit or metadata omission. Dense if selected still uses disjoint cap-clipped private backing. Normal actual few-wide, many-narrow, many-empty and new mixed fixture, canonical generation exact, paused-freeze replacement/abort, reopened suffix/deep, paired allocation and lock wall, producer/race/exact replay. Accept only if dense gain survives and sparse overhead is materially removed. Preserve original 806 independent evidence.
+
+
+Exact original historical artifact sha256: 9cb37c04fac28acb177f89b2ccc6de23934e1c2a240a2598691ae37b5adc4e99. Independent study or checkpoint; not a cumulative patch.

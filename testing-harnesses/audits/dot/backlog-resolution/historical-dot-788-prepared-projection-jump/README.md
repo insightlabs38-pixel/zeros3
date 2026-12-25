@@ -1,0 +1,5 @@
+# DF86 skip native projection branch rounds
+Exact DF167, reference-only alternative after held row/leaf IBLTs. The current native branch query already accepts arbitrary level/parent IDs, so start at levels 1/2/3 rather than 0 (enumerate all parents at that level), then perform identical hint compare, row identity fetch and native exact root verification. No new endpoint or key exposure beyond existing projection scope, separate local peers. Compare actual native application application wire bytes+tag and logical rounds on genuine Go file identities and 100K controlled synthetic copies, equal and sparse-to-medium differences; every edit and status identical, omission of differing leaves refused, strict native proof fallback. Model bandwidth/RTT crossover from measured bytes/rounds (no network performance claim). Test-only, no default or deletion action.
+
+
+Exact original historical artifact sha256: a50ae4ea2b92e03b15ca613c8499ffa68ada9ed4facdb8780e4d48b177c13e64. Independent study or checkpoint; not a cumulative patch.

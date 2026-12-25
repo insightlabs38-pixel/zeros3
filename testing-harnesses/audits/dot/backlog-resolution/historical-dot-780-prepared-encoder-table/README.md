@@ -1,0 +1,5 @@
+# DF110/FPE/NRC encoder-only rANS table
+Independent exact DF167 (prepared on DF163) native change (not combined with 775). Both native encoders build a complete 4,096-slot decoder table but consume only normalized frequencies and cumulative starts. Split encoder-only table setup, same total/symbol validation and exact starts, no decoder or format change. Copied stock FPE and NRC configuration methods into test under new names, use unchanged stock estimator for reference. Compare all native output bytes/reconstruction, legal/invalid table geometries, empty and special/random data, all actual selected tensors from five real model pairs at 4K and 64K windows, rotated paired timing/allocations. Focused race samples first and last actual windows; no full owner retire-all. Only accept if exact replay/identity/gates and stable meaningful gains with no material regressions.
+
+
+Exact original historical artifact sha256: b918c9f5bd0308aa09dd043c1ab9ce29a6e1e0a3528fb71113607c45cbc305f4. Independent study or checkpoint; not a cumulative patch.

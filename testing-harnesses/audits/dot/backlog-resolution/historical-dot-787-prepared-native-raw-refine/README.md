@@ -1,0 +1,5 @@
+# DF83 native-index selective larger plain raw sampling
+Exact DF167, reference-only successor to 782. Prespecified margin ±0.05 around physical 25% threshold based on previous dev panel; independent real Go, CLDR and extracted TypeScript JS, mixed with genuine different compressed TS tar. Equal 1KiB and variable 512/1024/2048/4096B records, full-live and controlled ~11% dead. Actual raw native pack index, live set, native digest-verified readPackedH and native compressor. Group by hash parity, evenly spaced actual index entries, 64KiB each and total 128KiB hard sampling budget, weighted by each group's actual logical bytes; no context training. Compare stock physical gainOf, independently exact full native rewritten pack price, refined estimate and selective decision. Explicit too-small-budget refusal before any reads; later pass budget/fact-admission integration requires separate native work if evidence supports. No change to production.
+
+
+Exact original historical artifact sha256: e395db0ae20c8cab7c8080d165dc2b88fcf9b1b7155c50ec845db8b242dd03e9. Independent study or checkpoint; not a cumulative patch.
