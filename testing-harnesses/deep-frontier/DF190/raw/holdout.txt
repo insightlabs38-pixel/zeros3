@@ -1,0 +1,51 @@
+# Held out, engine e07a3f76 against pin 3ffafc0f. Lab (mix.sh, J=1; h-kept and h-win are means of 2 runs for four arms)
+mix     arm       n   logKB    end   mean  dead retired delay d   peak  cpu s wroteMB packs  rd s  kind: passes, read MB, written MB, CPU s
+h-first pin+w     1   23732  16019  15435     2       0289226.00  16019    2.1    35.8  11.0  0.08  other 1, 0.0, 0.0, 0.0; raw 3, 0.0, 0.3, 0.6; small 1, 0.0, 0.9, 1.1
+h-first new+w     1   23732  14967  14596     0       035650.00  16052    5.3    45.9   9.0  0.08  raw 4, 0.0, 0.3, 0.7; rent 4, 0.0, 9.5, 2.4; small 1, 0.0, 1.2, 1.6
+h-first new+h     1   23732  14954  14566     2       0289226.00  16007    4.3    47.0  10.0  0.07  raw 4, 0.0, 0.9, 1.9; rent 3, 0.0, 9.3, 1.9
+h-first pin+h     1   23732  16024  15425     2       0289226.00  16024    2.0    37.6  13.0  0.08  raw 4, 0.0, 0.9, 1.6
+h-first pin       1   23732  14967  14618     2       0289226.00  17715    3.7    35.4   7.0  0.06  raw 4, 0.0, 0.9, 1.7; rent 1, 0.0, 9.3, 1.7
+h-first new       1   23732  14967  14618     2       0289226.00  17715    3.8    35.4   7.0  0.07  raw 4, 0.0, 0.9, 1.7; rent 1, 0.0, 9.3, 1.7
+h-kept  pin+w     2   74902  30755  27580    11       01303514.00  31220   12.7    87.3  23.0  0.16  other 1, 0.0, 0.0, 0.0; raw 14, 0.0, 1.0, 1.1; rent 2, 0.0, 1.8, 2.4; repeat 6, 0.0, 4.4, 6.8; small 2, 0.0, 1.6, 1.6
+h-kept  new+w     2   74902  29854  26744    11       01270900.00  29854   15.4    94.9  20.0  0.15  raw 12, 0.0, 0.9, 1.3; rent 5, 0.0, 9.4, 2.4; repeat 11, 0.0, 4.3, 8.7; small 2, 0.0, 1.6, 1.7
+h-kept  new+h     1   74902  29716  26574    26       03096144.00  29716   14.1   102.4  18.0  0.15  raw 6, 0.0, 1.2, 2.0; rent 2, 0.0, 7.7, 1.6; repeat 11, 0.0, 6.7, 9.4; trim 1, 0.0, 4.9, 0.3
+h-kept  pin+h     1   74902  30773  27422    26       03096144.00  30773   11.8    93.2  21.0  0.16  raw 6, 0.0, 1.2, 1.8; repeat 11, 0.0, 6.7, 9.3; trim 1, 0.0, 3.3, 0.0
+h-kept  pin       2   74902  30351  27139   246       029494258.00  30351   15.7    86.1  11.0  0.15  raw 6, 0.0, 1.2, 2.1; repeat 11, 0.0, 19.6, 11.6
+h-kept  new       2   74902  30347  27136   246       029494258.00  30347   16.2    86.1  11.0  0.16  raw 6, 0.0, 1.2, 1.9; repeat 11, 0.0, 19.6, 11.9
+h-opaquepin+w     1   21308  19747  17630    14       01734992.00  19833    0.6    44.4   9.0  0.02  raw 2, 0.0, 0.0, 0.1; small 1, 0.0, 3.0, 0.2
+h-opaquenew+w     1   21308  19747  17629    14       01734992.00  19833    0.6    44.4   9.0  0.02  raw 2, 0.0, 0.0, 0.0; small 1, 0.0, 3.0, 0.2
+h-opaquenew+h     1   21308  19821  17678    57       06896810.00  19821    0.5    30.8  13.0  0.02  raw 2, 0.0, 0.0, 0.1
+h-opaquepin+h     1   21308  19821  17678    57       06896810.00  19821    0.5    30.8  13.0  0.02  raw 2, 0.0, 0.0, 0.1
+h-opaquepin       1   21308  19812  17671    57       06896810.00  19812    0.5    20.0   8.0  0.02  raw 2, 0.0, 0.0, 0.1
+h-opaquenew       1   21308  19821  17679    57       06896810.00  19821    0.4    20.0   8.0  0.02  raw 2, 0.0, 0.0, 0.1
+h-win   pin+w     2       0    999   5054    48   22315    0.26  15929   13.2    70.7   0.0  0.00  other 1, 0.0, 0.0, 0.0; raw 11, 0.0, 1.0, 1.2; rent 3, 0.0, 0.8, 1.5; repeat 10, 0.0, 4.3, 8.8; small 1, 0.0, 0.9, 1.3; trim 3, 0.0, 0.5, 0.1
+h-win   new+w     2       0    995   5066    56   22679    0.30  15981   14.4    73.1   0.0  0.00  other 1, 0.0, 0.0, 0.0; raw 9, 0.0, 0.6, 1.1; rent 6, 0.0, 1.6, 3.6; repeat 11, 0.0, 3.3, 6.9; small 2, 0.0, 2.5, 2.3; trim 6, 0.0, 2.0, 0.4
+h-win   new+h     1       0    995   4962    60   22284    0.32  15528   12.6    78.8   0.0  0.00  raw 8, 0.0, 1.3, 2.5; rent 2, 0.0, 0.7, 1.3; repeat 11, 0.0, 6.3, 8.2; trim 4, 0.0, 3.6, 0.1
+h-win   pin+h     1       0    995   4962    60   22286    0.32  15524   13.9    78.8   0.0  0.00  raw 8, 0.0, 1.3, 2.6; rent 2, 0.0, 0.7, 1.4; repeat 11, 0.0, 6.3, 9.3; trim 4, 0.0, 3.6, 0.2
+h-win   pin       2       0    999   5027   106   22449    0.57  15962   13.0    71.2   0.0  0.00  other 1, 0.0, 0.1, 0.1; raw 7, 0.0, 1.2, 2.3; rent 2, 0.0, 0.8, 1.3; repeat 11, 0.0, 9.5, 9.7; trim 3, 0.0, 0.4, 0.1
+h-win   new       2       0    999   4972    92   22106    0.50  15647   13.4    70.8   0.0  0.00  other 1, 0.0, 0.1, 0.1; raw 7, 0.0, 1.2, 2.3; rent 2, 0.0, 0.7, 1.4; repeat 11, 0.0, 9.5, 9.7; trim 3, 0.0, 0.4, 0.1
+# cli.sh, KB of packs (replicate chooses by timing; four families ran side by side)
+chartjs raw arrived 1233 | pin 193 again 193 cpu 0.404 recompress 193 | new 193 again 193 cpu 0.446 recompress 193
+chartjs wire arrived 918 | pin 922 again 922 cpu 0.01 recompress 193 | new 193 again 193 cpu 0.487 recompress 193
+chartjs bun arrived 308 | pin 312 again 312 cpu 0.006 recompress 312 | new 197 again 197 cpu 0.475 recompress 197
+gwapi raw arrived 1450 | pin 74 again 74 cpu 0.236 recompress 74 | new 74 again 74 cpu 0.23 recompress 74
+gwapi wire arrived 324 | pin 328 again 328 cpu 0.009 recompress 74 | new 74 again 74 cpu 0.272 recompress 74
+gwapi bun arrived 246 | pin 250 again 250 cpu 0.007 recompress 250 | new 70 again 70 cpu 0.272 recompress 70
+datefns raw arrived 1246 | pin 361 again 361 cpu 0.439 recompress 361 | new 361 again 361 cpu 0.417 recompress 361
+datefns wire arrived 1016 | pin 1233 again 1233 cpu 0.307 recompress 361 | new 361 again 361 cpu 0.413 recompress 361
+datefns bun arrived 611 | pin 844 again 844 cpu 0.024 recompress 816 | new 480 again 480 cpu 0.458 recompress 451
+tslib raw arrived 2515 | pin 308 again 308 cpu 0.533 recompress 308 | new 308 again 308 cpu 0.533 recompress 308
+tslib wire arrived 517 | pin 533 again 533 cpu 0.023 recompress 308 | new 308 again 308 cpu 0.587 recompress 308
+tslib bun arrived 418 | pin 447 again 447 cpu 0.008 recompress 443 | new 324 again 324 cpu 0.589 recompress 320
+pyyaml raw arrived 4535 | pin 4539 again 4539 cpu 0.014 recompress 4539 | new 4539 again 4539 cpu 0.014 recompress 4539
+pyyaml wire arrived 4535 | pin 4539 again 4539 cpu 0.014 recompress 4539 | new 4539 again 4539 cpu 0.014 recompress 4539
+pyyaml bun arrived 4535 | pin 4539 again 4539 cpu 0.016 recompress 4539 | new 4539 again 4539 cpu 0.014 recompress 4539
+pythia raw arrived 12022 | pin 12030 again 12030 cpu 0.034 recompress 9274 | new 12030 again 12030 cpu 0.044 recompress 9274
+pythia wire arrived 11998 | pin 12006 again 12006 cpu 0.026 recompress 9274 | new 12006 again 12006 cpu 0.076 recompress 9274
+pythia bun arrived 10286 | pin 10294 again 10294 cpu 0.012 recompress 10294 | new 10294 again 10294 cpu 0.129 recompress 10294
+# gocache.sh client_golang v1.22.0 v1.23.0 (go vet reports an undefined name in a test file of the module, in both)
+arrived 57910 | pin 58598 | new 44340
+# TestDF168Ranges on kept stores of h-kept, read by the new engine, two rounds: p50, p99 in us
+4 KiB: pin+w 13 213, 12 207; new+w 12 243, 13 253; raw 12 204, 12 213
+64 KiB: pin+w 12 183, 12 184; new+w 13 200, 12 191; raw 12 230, 11 239
+1 MiB: pin+w 12 480, 11 451; new+w 12 535, 12 507; raw 11 545, 11 577

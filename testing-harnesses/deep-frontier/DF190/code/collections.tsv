@@ -1,0 +1,8 @@
+set	family	source	package	members	n
+hold	chartjs	npm	chart.js	^package/dist/.*\.(js|cjs)$	6
+hold	gwapi	gomod	sigs.k8s.io/gateway-api	/config/crd/(standard|experimental)/[^/]*\.yaml$	6
+hold	datefns	npm	date-fns	^package/locale/[^/]+/_lib/[^/]*\.(js|cjs)$	4
+hold	tslib	npm	typescript	^package/lib/lib\..*\.d\.ts$	6
+hold	pyyaml	pypiraw	pyyaml	*manylinux*x86_64.whl	3
+hold	lora	npm	@fontsource/lora	^package/files/.*\.woff2$	5
+hold	pythia	rng	https://huggingface.co/EleutherAI/pythia-160m/resolve/main/model.safetensors	0-11999999	1
