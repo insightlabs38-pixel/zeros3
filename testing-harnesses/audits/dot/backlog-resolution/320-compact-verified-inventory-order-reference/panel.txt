@@ -1,0 +1,39 @@
+=== RUN   TestBacklogResume320
+=== RUN   TestBacklogResume320/32
+    zeros3_backlog_resume320_test.go:256: objects=32 actual_files=40 paths=114 decisions=118 arena_bytes=3388 offsets_bytes=456 inventory=6733 sha=65ac7aae74ba97a963bf3137fd3e71af06ca02a3440ff75d9b4b38e7dffeaaa5
+    zeros3_backlog_resume320_test.go:342: objects=32 round=0 arm=0 build=70.106µs query16=45.739µs actual_walk=250.078µs alloc=83248 live_delta=-1101896 representation_bytes=0 capacity=0
+    zeros3_backlog_resume320_test.go:342: objects=32 round=0 arm=1 build=57.416µs query16=31.688µs actual_walk=250.047µs alloc=79656 live_delta=-3432 representation_bytes=3844 capacity=5760
+    zeros3_backlog_resume320_test.go:342: objects=32 round=0 arm=2 build=60.09µs query16=55.513µs actual_walk=586.079µs alloc=75416 live_delta=-6056 representation_bytes=2598 capacity=3072
+    zeros3_backlog_resume320_test.go:342: objects=32 round=1 arm=1 build=47.181µs query16=16.084µs actual_walk=272.992µs alloc=79656 live_delta=-3432 representation_bytes=3844 capacity=5760
+    zeros3_backlog_resume320_test.go:342: objects=32 round=1 arm=2 build=55.815µs query16=30.956µs actual_walk=262.426µs alloc=75416 live_delta=-6056 representation_bytes=2598 capacity=3072
+    zeros3_backlog_resume320_test.go:342: objects=32 round=1 arm=0 build=49.705µs query16=25.819µs actual_walk=222.015µs alloc=83248 live_delta=1232 representation_bytes=0 capacity=0
+    zeros3_backlog_resume320_test.go:342: objects=32 round=2 arm=2 build=42.624µs query16=30.937µs actual_walk=273.583µs alloc=75416 live_delta=-6056 representation_bytes=2598 capacity=3072
+    zeros3_backlog_resume320_test.go:342: objects=32 round=2 arm=0 build=55.033µs query16=47.472µs actual_walk=295.937µs alloc=83248 live_delta=1232 representation_bytes=0 capacity=0
+    zeros3_backlog_resume320_test.go:342: objects=32 round=2 arm=1 build=45.99µs query16=37.036µs actual_walk=229.878µs alloc=79656 live_delta=-3432 representation_bytes=3844 capacity=5760
+=== RUN   TestBacklogResume320/4096
+    zeros3_backlog_resume320_test.go:256: objects=4096 actual_files=4104 paths=8347 decisions=8351 arena_bytes=365663 offsets_bytes=33388 inventory=682675 sha=709f656c0e1c6cbfa5e707c693fdc6b09c9f39b0946db4f8d35ceccbaf922e1f
+    zeros3_backlog_resume320_test.go:342: objects=4096 round=0 arm=0 build=7.877363ms query16=6.376327ms actual_walk=29.32225ms alloc=1335104 live_delta=814704 representation_bytes=0 capacity=0
+    zeros3_backlog_resume320_test.go:342: objects=4096 round=0 arm=1 build=2.190958ms query16=2.061051ms actual_walk=25.608553ms alloc=1289208 live_delta=474136 representation_bytes=399051 capacity=476840
+    zeros3_backlog_resume320_test.go:342: objects=4096 round=0 arm=2 build=2.739496ms query16=3.078057ms actual_walk=39.216358ms alloc=1338408 live_delta=351320 representation_bytes=289540 capacity=360448
+    zeros3_backlog_resume320_test.go:342: objects=4096 round=1 arm=1 build=1.895202ms query16=1.260383ms actual_walk=29.893032ms alloc=1289208 live_delta=474136 representation_bytes=399051 capacity=476840
+    zeros3_backlog_resume320_test.go:342: objects=4096 round=1 arm=2 build=3.032499ms query16=4.292631ms actual_walk=35.06492ms alloc=1338408 live_delta=343088 representation_bytes=289540 capacity=360448
+    zeros3_backlog_resume320_test.go:342: objects=4096 round=1 arm=0 build=2.696471ms query16=14.091335ms actual_walk=29.607051ms alloc=1335088 live_delta=823352 representation_bytes=0 capacity=0
+    zeros3_backlog_resume320_test.go:342: objects=4096 round=2 arm=2 build=3.001861ms query16=2.452353ms actual_walk=23.375141ms alloc=1338408 live_delta=351320 representation_bytes=289540 capacity=360448
+    zeros3_backlog_resume320_test.go:342: objects=4096 round=2 arm=0 build=5.479854ms query16=5.231288ms actual_walk=32.09058ms alloc=1335088 live_delta=823352 representation_bytes=0 capacity=0
+    zeros3_backlog_resume320_test.go:342: objects=4096 round=2 arm=1 build=2.069174ms query16=1.689901ms actual_walk=29.429673ms alloc=1289208 live_delta=474136 representation_bytes=399051 capacity=476840
+=== RUN   TestBacklogResume320/16384
+    zeros3_backlog_resume320_test.go:256: objects=16384 actual_files=16392 paths=31161 decisions=31165 arena_bytes=1438151 offsets_bytes=124644 inventory=2689006 sha=ac21934a1d8554fdc2b277cb79e8a27925fe5cef64d0f0fb7a5847527e68fe63
+    zeros3_backlog_resume320_test.go:342: objects=16384 round=0 arm=0 build=23.291581ms query16=41.152382ms actual_walk=99.699076ms alloc=5107728 live_delta=3277168 representation_bytes=0 capacity=0
+    zeros3_backlog_resume320_test.go:342: objects=16384 round=0 arm=1 build=8.834679ms query16=5.911065ms actual_walk=77.128637ms alloc=4824536 live_delta=1842160 representation_bytes=1562795 capacity=1855612
+    zeros3_backlog_resume320_test.go:342: objects=16384 round=0 arm=2 build=7.641578ms query16=10.745202ms actual_walk=81.810372ms alloc=5045768 live_delta=1399896 representation_bytes=1136927 capacity=1409024
+    zeros3_backlog_resume320_test.go:342: objects=16384 round=1 arm=1 build=12.606913ms query16=10.376967ms actual_walk=100.833638ms alloc=4824536 live_delta=1850392 representation_bytes=1562795 capacity=1855612
+    zeros3_backlog_resume320_test.go:342: objects=16384 round=1 arm=2 build=8.772945ms query16=13.11792ms actual_walk=88.304577ms alloc=5045768 live_delta=1399896 representation_bytes=1136927 capacity=1409024
+    zeros3_backlog_resume320_test.go:342: objects=16384 round=1 arm=0 build=26.565218ms query16=29.963774ms actual_walk=133.304692ms alloc=5107728 live_delta=3285400 representation_bytes=0 capacity=0
+    zeros3_backlog_resume320_test.go:342: objects=16384 round=2 arm=2 build=17.748046ms query16=17.426666ms actual_walk=119.869574ms alloc=5045768 live_delta=1391664 representation_bytes=1136927 capacity=1409024
+    zeros3_backlog_resume320_test.go:342: objects=16384 round=2 arm=0 build=17.190855ms query16=91.036571ms actual_walk=219.547181ms alloc=5053136 live_delta=3249696 representation_bytes=0 capacity=0
+    zeros3_backlog_resume320_test.go:342: objects=16384 round=2 arm=1 build=71.875452ms query16=98.110091ms actual_walk=1.009861118s alloc=4824536 live_delta=1842160 representation_bytes=1562795 capacity=1855612
+--- PASS: TestBacklogResume320 (15.55s)
+    --- PASS: TestBacklogResume320/32 (0.02s)
+    --- PASS: TestBacklogResume320/4096 (2.39s)
+    --- PASS: TestBacklogResume320/16384 (13.09s)
+PASS
