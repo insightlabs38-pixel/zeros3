@@ -1,0 +1,15 @@
+# 369: In-process generation following for native volume readers
+Independent accepted DF149 backlog implementation on latest DF151, exact source blob 41fabe8c60e7769a411d3dde0321347790e42840, candidate 023670f0d0309418f8a50d69c1a5242471b22f4b. No on-disk format or ordinary reader/writer behavior changes. VolumeWaitReader(ctx, vol, after) waits for the latest visible generation strictly newer than after and returns an ordinary verified, pinned VolumeReader. It is deliberately **not** a durable commit acknowledgment (native rename visibility can precede directory sync), does not promise every intermediate generation, and only watches this writable Store, not another process or immutable bundle. A missing head, close and cancellation terminate the wait.
+
+The head check, pin and one-publication subscription are synchronized with the same mutex as publication/removal; one channel per actively followed volume, no polling and no read epoch while sleeping. Publication of distinct volumes and no-op commits do not release unrelated followers. Cancellation removes its own registration; close wakes idle subscriptions before draining handles.
+
+Actual native ELF-backed volume test: 32 simultaneous followers, exact full returned bytes and root commitment after native write/commit, direct latest and skipped generations, pin prevents old generation deletion until close, deletion and Store.Close release waiters, independent volume does not wake them, no-op commit does not wake, cancellation removes one and 100 successive idle subscriptions, actual maintenance opGate drains despite idle follower, shared-open follow refused. Native deep verification passed. All unchanged DF149 session/differential, concurrent, process cuts, log damage, tail rules, generation/maintenance, failed session, API/handle lifecycle and CLI tests passed normally and under race. Initial CLI lanes skipped due host Go stub; separately rerun unchanged with exact actual Go 1.27 on PATH and both passed. Compiled producer identity, exact zero-fuzz replay and candidate byte comparison passed. Initial owner helper compile failure retained. Future cross-process and durable-publication watching are distinct contracts; not claimed here.
+
+Reproduce on exact owner source with native.patch and both backlog tests, owner DF149 tests, Go 1.27 on PATH. ELF fixture path in test is relative to ZEROS3_BACKLOG_251_ROOT. Narrow helper extracts only needed for isolated test compilation, not with full owner test directory.
+
+
+## Complete independent evidence
+
+The numbered evidence-*.b64 files in this directory are consecutive parts of one base64 stream. Concatenate them in lexical order, decode using a standard base64 decoder, verify SHA-256 5843c5b2f13d58c906dbb14bbe4b35c9b471df2f21f047a15d26c5f3ae10a55a, and unzip. The ZIP holds the exact original per-study files (source/tests, patches, raw receipts and fixture instructions). Use the recorded owner pin. This is not consolidated code.
+
+The standalone native.patch is the same exact original patch as native.patch in the evidence archive.
