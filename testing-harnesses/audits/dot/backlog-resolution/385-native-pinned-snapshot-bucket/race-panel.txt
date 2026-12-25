@@ -1,0 +1,17 @@
+=== RUN   TestBacklogSnapshotBucket385
+    zeros3_backlog_snapshotbucket385_test.go:246: snapshot=01a2a34d-0b07-72e7-a602-72a47620ddda exact_projected_objects=4 scratch_physical=12288 native_source_bundle_files=2 no_payload_restore=true
+    zeros3_backlog_snapshotbucket385_test.go:246: snapshot=01a2a34d-0b32-745b-8500-928bd21841e2 exact_projected_objects=4 scratch_physical=12288 native_source_bundle_files=2 no_payload_restore=true
+--- PASS: TestBacklogSnapshotBucket385 (1.92s)
+=== RUN   TestDF151BundlesInPlace
+--- PASS: TestDF151BundlesInPlace (20.44s)
+=== RUN   TestDF151BundleRefusals
+--- PASS: TestDF151BundleRefusals (3.81s)
+=== RUN   TestDF151ExportNames
+--- PASS: TestDF151ExportNames (0.34s)
+=== RUN   TestDF151SparseTar
+--- PASS: TestDF151SparseTar (0.02s)
+=== RUN   TestDF151OnlineExport
+--- PASS: TestDF151OnlineExport (26.58s)
+=== RUN   TestDF151CLI
+--- PASS: TestDF151CLI (1.59s)
+PASS

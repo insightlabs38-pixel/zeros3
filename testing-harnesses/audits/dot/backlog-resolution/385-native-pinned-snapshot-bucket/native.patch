@@ -1,0 +1,217 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -119,57 +119,57 @@
+ //    36734    SigV4 authentication (header and presigned-URL)
+ //    38009    Request payload checksums and S3-shaped XML error/response types
+ //    38734    HTTP routing and S3 operation handlers
+-//    39633    Conditional operations (PUT/GET/HEAD preconditions)
+-//    39853    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+-//    41014    Durable operation receipts (DF146)
+-//    43217    CopyObject
+-//    43530    Multipart upload
+-//    45546    Stats and reachability scanning
+-//    50362    Verify
+-//    51246    Store locking and safe offline GC
+-//    51596    Offline compaction (`zeros3 compact`)
+-//    53371    Pack reclamation and repacking (`zeros3 repack`)
+-//    55735    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    56195    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    60851    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    61510    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    62422    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    63689    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    68159    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    71478    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+-//    72683    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    73683    Delta sync client, credentials, and parallel transfer
+-//    78513    Bulk logical-chunk transport (v2)
+-//    79454    Recursive directory sync
+-//    80419    Remote replication (`zeros3 replicate`)
+-//    81801    Peer-assisted corruption repair (`zeros3 repair`)
+-//    82787    Namespace (prefix/bucket) replication
+-//    85718    Copy-on-write namespace fork (`zeros3 fork`)
+-//    85926    Snapshots and restore
+-//    88615    Structural diff and inspect (introspection)
+-//    89183    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+-//    89883    Bundles read in place, tar streams, online export (DF151)
+-//    93464    Portable snapshot bundles (`zeros3 bundle`)
+-//    95427    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    96307    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   116395    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   130501    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   139087    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   140184    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   141323    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   142760    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   143997    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   145452    Verified decoded-window cache (B9)
+-//   148225    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   149570    Windowed and estimated similarity deltas (extracted dcore)
+-//   152250    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   160437    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   166709    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   168930    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+-//   173607    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+-//   175927    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+-//   180674    CLI dispatch, HTTP server/startup, and main
+-//   201362    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    39641    Conditional operations (PUT/GET/HEAD preconditions)
++//    39861    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
++//    41022    Durable operation receipts (DF146)
++//    43225    CopyObject
++//    43538    Multipart upload
++//    45554    Stats and reachability scanning
++//    50370    Verify
++//    51254    Store locking and safe offline GC
++//    51604    Offline compaction (`zeros3 compact`)
++//    53379    Pack reclamation and repacking (`zeros3 repack`)
++//    55743    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    56203    Online maintenance: epochs, pins, live GC and repack (B4)
++//    60859    Optimization scheduling: dirty families, bounded slices (DF27)
++//    61518    Physical tiers: status and pack movement (`zeros3 tier`)
++//    62430    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    63697    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    68167    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    71486    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
++//    72691    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    73691    Delta sync client, credentials, and parallel transfer
++//    78521    Bulk logical-chunk transport (v2)
++//    79462    Recursive directory sync
++//    80427    Remote replication (`zeros3 replicate`)
++//    81809    Peer-assisted corruption repair (`zeros3 repair`)
++//    82795    Namespace (prefix/bucket) replication
++//    85726    Copy-on-write namespace fork (`zeros3 fork`)
++//    85934    Snapshots and restore
++//    88623    Structural diff and inspect (introspection)
++//    89191    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
++//    89891    Bundles read in place, tar streams, online export (DF151)
++//    93525    Portable snapshot bundles (`zeros3 bundle`)
++//    95488    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    96368    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   116456    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   130562    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   139148    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   140245    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   141384    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   142821    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   144058    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   145513    Verified decoded-window cache (B9)
++//   148286    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   149631    Windowed and estimated similarity deltas (extracted dcore)
++//   152311    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   160498    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   166770    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   168991    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
++//   173668    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
++//   175988    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
++//   180735    CLI dispatch, HTTP server/startup, and main
++//   201423    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -38749,10 +38749,11 @@
+ 
+ type Server struct {
+ 	// readOnly, when set, refuses every request but GET and HEAD (DF38).
+-	readOnly         string
+-	nativeStreams    nativeStreamFlights
+-	projections      *projectionCache
+-	projectionMirror bool
++	readOnly           string
++	snapshotBucketOnly bool // expose only ordinary S3 operations for one immutable projection
++	nativeStreams      nativeStreamFlights
++	projections        *projectionCache
++	projectionMirror   bool
+ 
+ 	// Experimental whole-read scheduling is installed only by research
+ 	// harnesses before serving. Authorization and object selection precede it.
+@@ -38782,6 +38783,9 @@
+ 	srv := &Server{store: store, creds: creds, region: region, snapSessions: newSnapshotSessionTable()}
+ 	if store != nil {
+ 		srv.readOnly = cmp.Or(handoffReadOnlyReason(store.root), remoteReadOnlyReason(store.root))
++		if store.bundles != nil {
++			srv.readOnly = cmp.Or(srv.readOnly, "immutable bundle view")
++		}
+ 	}
+ 	return srv
+ }
+@@ -39317,6 +39321,10 @@
+ 		writeS3Error(w, "AccessDenied", srv.readOnly+": the store is read-only", rawPath)
+ 		return
+ 	}
++	if srv.snapshotBucketOnly && strings.HasPrefix(rawPath, "/_zeros3/") {
++		writeS3Error(w, "NotImplemented", "this snapshot view exposes ordinary S3 reads only", rawPath)
++		return
++	}
+ 
+ 	check, err := parsePayloadCheck(r, payload.sha256)
+ 	if err == nil {
+@@ -90117,6 +90125,59 @@
+ 	return s, nil
+ }
+ 
++// OpenBundleSnapshotServer exposes one explicitly selected immutable
++// snapshot as one ordinary S3 bucket without importing or materializing its
++// objects. The caller owns the listener and must stop requests before calling
++// the returned close function. Only ordinary authenticated GET/HEAD operations
++// are available; native extensions cannot read other roots in the input set.
++// Namespace metadata is projected once from the checked snapshot and exact
++// manifests. Object bytes are served through the existing verified native
++// bundle view, not a second copy of the object store.
++func OpenBundleSnapshotServer(names []string, snapshotID, bucket string, creds Credentials, region string) (srv *Server, close func() error, err error) {
++	if bucket == "" || bucket == "_zeros3" || strings.ContainsAny(bucket, "/\x00") {
++		return nil, nil, errors.New("snapshot bucket: invalid bucket alias")
++	}
++	s, err := openBundles(names, true)
++	if err != nil {
++		return nil, nil, err
++	}
++	defer func() {
++		if err != nil {
++			_ = closeBundles(s)
++		}
++	}()
++	d, err := s.readSnapshot(snapshotID)
++	if err != nil {
++		return nil, nil, err
++	}
++	overlay := newBulkOverlay[*objectEntry]()
++	for _, e := range d.Entries {
++		sum, x := decodeHexSHA256(e.ManifestSHA256)
++		if x != nil {
++			return nil, nil, x
++		}
++		man, x := s.readVerifiedManifest(e.ManifestUUID, sum)
++		if x != nil {
++			return nil, nil, x
++		}
++		if man.ManifestUUID != e.ManifestUUID || man.TotalLength != e.Size || man.ETag != e.ETag || man.ContentType != e.ContentType {
++			return nil, nil, fmt.Errorf("%w: snapshot object metadata disagreement", errSnapshotCorrupt)
++		}
++		overlay.set(nsKey(bucket, e.Key), &objectEntry{manifestUUID: e.ManifestUUID, manifestSHA256: sum, size: e.Size, etag: e.ETag, contentType: e.ContentType})
++	}
++	overlay.seal()
++	s.mu.Lock()
++	s.buckets[bucket] = &bucketEntry{name: bucket, createdAt: d.CreatedAt, count: len(d.Entries)}
++	s.ns.objMut = overlay
++	s.mu.Unlock()
++	srv = NewServer(s, creds, region)
++	srv.snapshotBucketOnly = true
++	var once sync.Once
++	var closeErr error
++	close = func() error { once.Do(func() { closeErr = closeBundles(s) }); return closeErr }
++	return srv, close, nil
++}
++
+ func closeBundles(s *Store) error { return errors.Join(s.Close(), s.bundles.close()) }
+ 
+ var errBundleBase = errors.New("the base of a delta bundle is not among the files")
+@@ -137258,7 +137319,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9abb43b181d30ba99a6df37f88751bb5928866ff5944096f8fafc4484367249a"
++const rgProducerSource = "017f10b5a613db032d64d47cbea12549f1b7c41bd7946173252e4d354592714d"
+ 
+ // END rgProducerSource
+ 

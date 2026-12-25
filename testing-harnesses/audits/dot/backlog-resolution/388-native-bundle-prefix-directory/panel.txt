@@ -1,0 +1,9 @@
+=== RUN   TestBacklogBundlePrefix388
+    zeros3_backlog_bundleprefix388_test.go:147: native_actual_4KiB_ranges=1024 linear_median=1.393924ms route_median=824.555µs
+    zeros3_backlog_bundleprefix388_test.go:214: actual_bundle_files=8 actual_records=38 queries=120000 route_bytes=0 route_candidates_mean=0.00 build=210ns linear_median=21.498485ms route_median=20.491965ms sink=8227741120
+    zeros3_backlog_bundleprefix388_test.go:214: actual_bundle_files=16 actual_records=71 queries=120000 route_bytes=0 route_candidates_mean=0.00 build=150ns linear_median=36.165571ms route_median=35.450667ms sink=5767839120
+    zeros3_backlog_bundleprefix388_test.go:214: actual_bundle_files=32 actual_records=139 queries=120000 route_bytes=0 route_candidates_mean=0.00 build=3.605µs linear_median=72.253536ms route_median=64.992244ms sink=4541285200
+    zeros3_backlog_bundleprefix388_test.go:214: actual_bundle_files=65 actual_records=271 queries=120000 route_bytes=1566 route_candidates_mean=1.68 build=285.47µs linear_median=147.929463ms route_median=11.548063ms sink=3723876640
+    zeros3_backlog_bundleprefix388_test.go:214: actual_bundle_files=130 actual_records=528 queries=120000 route_bytes=2078 route_candidates_mean=2.74 build=9.244µs linear_median=354.324716ms route_median=22.198967ms sink=3687677080
+--- PASS: TestBacklogBundlePrefix388 (5.44s)
+PASS

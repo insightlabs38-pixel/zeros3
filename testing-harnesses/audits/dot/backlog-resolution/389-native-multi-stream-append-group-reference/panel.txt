@@ -1,0 +1,15 @@
+=== RUN   TestBacklogAppendVector389
+    zeros3_backlog_appendvector389_test.go:203: streams=4 rep=0 explicit_group=false appends=96 native_groups=48 wall=48.355294ms allocated=1495736 txn=true
+    zeros3_backlog_appendvector389_test.go:203: streams=4 rep=0 explicit_group=true appends=96 native_groups=24 wall=31.309887ms allocated=1199032 txn=true
+    zeros3_backlog_appendvector389_test.go:203: streams=4 rep=1 explicit_group=true appends=96 native_groups=24 wall=37.766443ms allocated=1202600 txn=true
+    zeros3_backlog_appendvector389_test.go:203: streams=4 rep=1 explicit_group=false appends=96 native_groups=48 wall=48.940903ms allocated=1477016 txn=true
+    zeros3_backlog_appendvector389_test.go:203: streams=16 rep=0 explicit_group=false appends=384 native_groups=50 wall=56.845916ms allocated=5167072 txn=true
+    zeros3_backlog_appendvector389_test.go:203: streams=16 rep=0 explicit_group=true appends=384 native_groups=24 wall=46.801659ms allocated=4216152 txn=true
+    zeros3_backlog_appendvector389_test.go:203: streams=16 rep=1 explicit_group=true appends=384 native_groups=24 wall=553.722322ms allocated=4214408 txn=true
+    zeros3_backlog_appendvector389_test.go:203: streams=16 rep=1 explicit_group=false appends=384 native_groups=48 wall=99.205806ms allocated=5144792 txn=true
+    zeros3_backlog_appendvector389_test.go:203: streams=32 rep=0 explicit_group=false appends=768 native_groups=52 wall=272.307741ms allocated=10180104 txn=true
+    zeros3_backlog_appendvector389_test.go:203: streams=32 rep=0 explicit_group=true appends=768 native_groups=24 wall=364.989799ms allocated=8601792 txn=true
+    zeros3_backlog_appendvector389_test.go:203: streams=32 rep=1 explicit_group=true appends=768 native_groups=24 wall=223.131578ms allocated=8602552 txn=true
+    zeros3_backlog_appendvector389_test.go:203: streams=32 rep=1 explicit_group=false appends=768 native_groups=56 wall=132.987034ms allocated=10071088 txn=true
+--- PASS: TestBacklogAppendVector389 (2.53s)
+PASS

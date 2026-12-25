@@ -1,0 +1,195 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -149,27 +149,27 @@
+ //    88615    Structural diff and inspect (introspection)
+ //    89183    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+ //    89883    Bundles read in place, tar streams, online export (DF151)
+-//    93464    Portable snapshot bundles (`zeros3 bundle`)
+-//    95427    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    96307    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   116395    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   130501    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   139087    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   140184    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   141323    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   142760    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   143997    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   145452    Verified decoded-window cache (B9)
+-//   148225    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   149570    Windowed and estimated similarity deltas (extracted dcore)
+-//   152250    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   160437    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   166709    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   168930    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+-//   173607    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+-//   175927    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+-//   180674    CLI dispatch, HTTP server/startup, and main
+-//   201362    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    93541    Portable snapshot bundles (`zeros3 bundle`)
++//    95504    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    96384    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   116472    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   130578    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   139164    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   140261    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   141400    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   142837    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   144074    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   145529    Verified decoded-window cache (B9)
++//   148302    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   149647    Windowed and estimated similarity deltas (extracted dcore)
++//   152327    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   160514    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   166786    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   169007    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
++//   173684    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
++//   176004    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
++//   180751    CLI dispatch, HTTP server/startup, and main
++//   201439    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -89968,13 +89968,91 @@
+ 
+ // bundleView is the content of an open set of bundles. It is immutable once open.
+ type bundleView struct {
+-	files   []*bundleFile
+-	snaps   map[string]*bundleSnap
+-	mans    map[string]bundleSpan                  // by manifest UUID
+-	nodes   map[[32]byte][]byte                    // chunk list nodes of paged manifests (section 5a)
+-	roots   map[*rootKind]map[string][]*bundleRoot // volume and file tree generations by ID, ascending
+-	last    any                                    // the *bundleSnap or *bundleRoot of the last file named
+-	scratch string
++	files      []*bundleFile
++	snaps      map[string]*bundleSnap
++	mans       map[string]bundleSpan                  // by manifest UUID
++	nodes      map[[32]byte][]byte                    // chunk list nodes of paged manifests (section 5a)
++	roots      map[*rootKind]map[string][]*bundleRoot // volume and file tree generations by ID, ascending
++	last       any                                    // the *bundleSnap or *bundleRoot of the last file named
++	scratch    string
++	chunkRoute *bundleChunkRoute // optional immutable digest-prefix source directory
++}
++
++// bundleChunkRoute restricts a lookup to files containing the digest prefix.
++// Full digest lookup and payload verification are unchanged. Candidate files
++// remain in caller order, including when more than one file has a digest.
++type bundleChunkRoute struct {
++	bits    uint
++	offsets []uint32
++	files   []uint16
++}
++
++func bundlePrefix(sum *[32]byte, bits uint) int {
++	return int(binary.BigEndian.Uint16(sum[:2]) >> (16 - bits))
++}
++
++func (v *bundleView) buildChunkRoute() {
++	if len(v.files) < 16 || len(v.files) > 65535 {
++		return
++	}
++	var records uint64
++	for _, f := range v.files {
++		records += uint64(len(f.sums))
++	}
++	if records < 128 {
++		return
++	}
++	bits := uint(8)
++	if records >= 4096 {
++		bits = 12
++	}
++	buckets := 1 << bits
++	off := make([]uint32, buckets+1)
++	visit := func(fn func(int, int)) {
++		for i, f := range v.files {
++			last := -1
++			for j := range f.sums {
++				p := bundlePrefix(&f.sums[j], bits)
++				if p != last {
++					fn(i, p)
++					last = p
++				}
++			}
++		}
++	}
++	// A second pass writes the source IDs in original file order. Bound
++	// directory memory by native index size and omit dense directories.
++	var entries uint64
++	visit(func(_, p int) { off[p+1]++; entries++ })
++	if entries*2+uint64(len(off))*4 > records*8 || entries*2 >= uint64(buckets)*uint64(len(v.files)) {
++		return
++	}
++	for i := 1; i < len(off); i++ {
++		off[i] += off[i-1]
++	}
++	ids := make([]uint16, int(entries))
++	next := slices.Clone(off[:buckets])
++	visit(func(i, p int) { ids[next[p]] = uint16(i); next[p]++ })
++	v.chunkRoute = &bundleChunkRoute{bits: bits, offsets: off, files: ids}
++}
++
++func (v *bundleView) chunkFile(sum *[32]byte) (*bundleFile, *bundleRec) {
++	if r := v.chunkRoute; r != nil {
++		p := bundlePrefix(sum, r.bits)
++		for _, i := range r.files[r.offsets[p]:r.offsets[p+1]] {
++			b := v.files[i]
++			if rec, ok := b.find(sum); ok {
++				return b, rec
++			}
++		}
++	} else {
++		for _, b := range v.files {
++			if rec, ok := b.find(sum); ok {
++				return b, rec
++			}
++		}
++	}
++	return nil, nil
+ }
+ 
+ // chunk returns the verified bytes of one chunk.
+@@ -89982,18 +90060,16 @@
+ 	if b := v.nodes[sum]; b != nil {
+ 		return b, nil
+ 	}
+-	for _, b := range v.files {
+-		if r, ok := b.find(&sum); ok {
+-			p := make([]byte, r.stored)
+-			if _, err := b.f.ReadAt(p, r.off); err != nil {
+-				return nil, fmt.Errorf("%s: %w", b.name, err)
+-			}
+-			data, err := decodePackPayload(r.codec, p, r.logical, sum, nil)
+-			if err != nil {
+-				return nil, bundleErr("%s: %v", b.name, err)
+-			}
+-			return data, nil
++	if b, r := v.chunkFile(&sum); b != nil {
++		p := make([]byte, r.stored)
++		if _, err := b.f.ReadAt(p, r.off); err != nil {
++			return nil, fmt.Errorf("%s: %w", b.name, err)
++		}
++		data, err := decodePackPayload(r.codec, p, r.logical, sum, nil)
++		if err != nil {
++			return nil, bundleErr("%s: %v", b.name, err)
+ 		}
++		return data, nil
+ 	}
+ 	return nil, &fs.PathError{Op: "open", Path: fmt.Sprintf("chunk %x in the bundles", sum), Err: fs.ErrNotExist}
+ }
+@@ -90106,6 +90182,7 @@
+ 		return nil, errors.New("no bundle files given")
+ 	}
+ 	v.last = all[len(all)-1].root
++	v.buildChunkRoute()
+ 	if v.scratch, err = os.MkdirTemp("", "zeros3-bundles-*"); err != nil {
+ 		return nil, err
+ 	}
+@@ -137258,7 +137335,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9abb43b181d30ba99a6df37f88751bb5928866ff5944096f8fafc4484367249a"
++const rgProducerSource = "24ee5b106aefcfcf89da9111c181e2e615f1339264199ae047fd463b857fde1f"
+ 
+ // END rgProducerSource
+ 

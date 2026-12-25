@@ -1,0 +1,6 @@
+# 385: Native pinned snapshot bucket projection
+Independent F48:3:10 accepted improvement. Exact DF151 owner engine 41fabe8c60e7769a411d3dde0321347790e42840; candidate f40b5392720362467c9d656c95ed6947646a272c.
+
+OpenBundleSnapshotServer supplies an explicit, read-only authenticated S3 view of a single immutable snapshot through an opened native full/delta bundle chain without restoring its payload. The ordinary native read path supplies object bytes. Test fixtures use locally owned stores and signed loopback requests; no cloud account or remote access required. Two pinned generations, full/delta chain, exact object bytes, list prefix/delimiter/pagination, empty and Unicode keys, concurrent whole/HEAD/range readers, non-read operations refused by the projection. Original bundle input hashes unchanged. Native projection scratch physical 12,288 bytes per generation, not a general claim for arbitrary snapshot sizes.
+
+All unchanged owner DF151 ordinary and race tests plus candidate tests pass, compiled producer identity and zero-fuzz exact replay pass. Explicit snapshot view, not mutable bucket restoration, cross-process follower, or new archive format. Run with exact owner source and tests and patched engine; isolated owner helper files are unchanged declarations extracted for constrained runner compilation. No cumulative qualification.
