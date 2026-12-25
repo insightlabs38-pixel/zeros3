@@ -1,0 +1,259 @@
+=== RUN   TestBacklogPCGJump999
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=0 size=8 unaligned=false trial=0 arm=0 requests=32 cpu_ns=30000 wall_ns=27802 alloc=0 hash=486c2cdb418a74a5d123b35e38b637d93ffc1a41066e8b1ddd9bac1899b451e3
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=0 size=8 unaligned=false trial=0 arm=1 requests=32 cpu_ns=42000 wall_ns=38748 alloc=0 hash=486c2cdb418a74a5d123b35e38b637d93ffc1a41066e8b1ddd9bac1899b451e3
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=0 size=8 unaligned=true trial=0 arm=0 requests=32 cpu_ns=28000 wall_ns=27761 alloc=0 hash=496bccdfdc6fb6dbac1ef5f47fe72c6a42e77fbb735da5c2408710b2a9fc0eeb
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=0 size=8 unaligned=true trial=0 arm=1 requests=32 cpu_ns=34000 wall_ns=29795 alloc=0 hash=496bccdfdc6fb6dbac1ef5f47fe72c6a42e77fbb735da5c2408710b2a9fc0eeb
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=0 size=64 unaligned=false trial=0 arm=0 requests=32 cpu_ns=48000 wall_ns=44808 alloc=0 hash=653b373200f8621149c9f9166a77939307e977e1acb4c42e9cc78bd52f2aa06e
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=0 size=64 unaligned=false trial=0 arm=1 requests=32 cpu_ns=51000 wall_ns=49294 alloc=0 hash=653b373200f8621149c9f9166a77939307e977e1acb4c42e9cc78bd52f2aa06e
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=0 size=64 unaligned=true trial=0 arm=0 requests=32 cpu_ns=75000 wall_ns=72109 alloc=0 hash=5d52d95397381a1e4edd06141ad3b512d520b60dc0bf0feed804d2c9105cc3ba
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=0 size=64 unaligned=true trial=0 arm=1 requests=32 cpu_ns=102000 wall_ns=97978 alloc=0 hash=5d52d95397381a1e4edd06141ad3b512d520b60dc0bf0feed804d2c9105cc3ba
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=0 size=4096 unaligned=false trial=0 arm=0 requests=32 cpu_ns=1161000 wall_ns=1157209 alloc=0 hash=d848d15301d6c4c8831afa1dbcf14a209b7b7c8c5793a3db46e8b126f528f891
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=0 size=4096 unaligned=false trial=0 arm=1 requests=32 cpu_ns=1202000 wall_ns=1199132 alloc=0 hash=d848d15301d6c4c8831afa1dbcf14a209b7b7c8c5793a3db46e8b126f528f891
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=0 size=4096 unaligned=true trial=0 arm=0 requests=32 cpu_ns=1718000 wall_ns=1715613 alloc=0 hash=57c8047247c9cb08f2ccd575fa8abb836dcff421eaddf8c248d825c827a9635d
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=0 size=4096 unaligned=true trial=0 arm=1 requests=32 cpu_ns=1108000 wall_ns=1105110 alloc=0 hash=57c8047247c9cb08f2ccd575fa8abb836dcff421eaddf8c248d825c827a9635d
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=0 size=65536 unaligned=false trial=0 arm=0 requests=32 cpu_ns=25928000 wall_ns=25740223 alloc=0 hash=c8fdd91aa8b4aa39f2167342ca4c9037f47c394e597b949525b74f98521b449e
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=0 size=65536 unaligned=false trial=0 arm=1 requests=32 cpu_ns=18219000 wall_ns=18015668 alloc=0 hash=c8fdd91aa8b4aa39f2167342ca4c9037f47c394e597b949525b74f98521b449e
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=0 size=65536 unaligned=true trial=0 arm=0 requests=32 cpu_ns=17618000 wall_ns=17298013 alloc=0 hash=0b3d9bc1046e33c340814345e7ebc3a7c1e09eac7b3fa6d54aba5a8c52c38b31
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=0 size=65536 unaligned=true trial=0 arm=1 requests=32 cpu_ns=18387000 wall_ns=18180667 alloc=0 hash=0b3d9bc1046e33c340814345e7ebc3a7c1e09eac7b3fa6d54aba5a8c52c38b31
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=2 size=8 unaligned=false trial=0 arm=0 requests=32 cpu_ns=54000 wall_ns=49325 alloc=0 hash=2bf4d3464b84b3beba1bc07baf336bf3f88e21f1018d0ce33af17822ca027477
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=2 size=8 unaligned=false trial=0 arm=1 requests=32 cpu_ns=130000 wall_ns=106020 alloc=0 hash=2bf4d3464b84b3beba1bc07baf336bf3f88e21f1018d0ce33af17822ca027477
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=2 size=8 unaligned=true trial=0 arm=0 requests=32 cpu_ns=41000 wall_ns=37867 alloc=0 hash=ba779f3df663efe03aac670882e1a4f80358d1c58313577bf1879e182afaeba3
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=2 size=8 unaligned=true trial=0 arm=1 requests=32 cpu_ns=104000 wall_ns=102135 alloc=0 hash=ba779f3df663efe03aac670882e1a4f80358d1c58313577bf1879e182afaeba3
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=2 size=64 unaligned=false trial=0 arm=0 requests=32 cpu_ns=106000 wall_ns=101994 alloc=0 hash=a904e1434b5b00bb3ad347509cee8ad93626e79c690bdf34be096871935669e6
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=2 size=64 unaligned=false trial=0 arm=1 requests=32 cpu_ns=128000 wall_ns=125399 alloc=0 hash=a904e1434b5b00bb3ad347509cee8ad93626e79c690bdf34be096871935669e6
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=2 size=64 unaligned=true trial=0 arm=0 requests=32 cpu_ns=144000 wall_ns=141093 alloc=0 hash=a5d421c0ef6b218ec456dbccbc2bd8d718b653fc437751eccb92825e9bdfca58
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=2 size=64 unaligned=true trial=0 arm=1 requests=32 cpu_ns=154000 wall_ns=150788 alloc=0 hash=a5d421c0ef6b218ec456dbccbc2bd8d718b653fc437751eccb92825e9bdfca58
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=2 size=4096 unaligned=false trial=0 arm=0 requests=32 cpu_ns=3503000 wall_ns=3421321 alloc=0 hash=d53a8fdbf588c0cdf050e9f5c81e2902c905bc79e70d2cbf4bfb5f4ea1ca2874
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=2 size=4096 unaligned=false trial=0 arm=1 requests=32 cpu_ns=3375000 wall_ns=3373108 alloc=0 hash=d53a8fdbf588c0cdf050e9f5c81e2902c905bc79e70d2cbf4bfb5f4ea1ca2874
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=2 size=4096 unaligned=true trial=0 arm=0 requests=32 cpu_ns=3752000 wall_ns=3749958 alloc=0 hash=72e9a60e14bcc5da25c530155401331fce2bbadf3ebe9c8878c96369f74d5832
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=2 size=4096 unaligned=true trial=0 arm=1 requests=32 cpu_ns=3665000 wall_ns=3700282 alloc=0 hash=72e9a60e14bcc5da25c530155401331fce2bbadf3ebe9c8878c96369f74d5832
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=2 size=65536 unaligned=false trial=0 arm=0 requests=32 cpu_ns=86929000 wall_ns=86040458 alloc=0 hash=04759b9c46423be497e48bd186ae0cd472eab342a5bea53dbc0e0bf25529af7c
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=2 size=65536 unaligned=false trial=0 arm=1 requests=32 cpu_ns=55371000 wall_ns=55277875 alloc=0 hash=04759b9c46423be497e48bd186ae0cd472eab342a5bea53dbc0e0bf25529af7c
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=2 size=65536 unaligned=true trial=0 arm=0 requests=32 cpu_ns=99554000 wall_ns=93218967 alloc=0 hash=78da498f50f06d162b8915ab42a1488aea257e803e02ca0c7ab6453ff70a2694
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=2 size=65536 unaligned=true trial=0 arm=1 requests=32 cpu_ns=136162000 wall_ns=126339965 alloc=0 hash=78da498f50f06d162b8915ab42a1488aea257e803e02ca0c7ab6453ff70a2694
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=1 size=8 unaligned=false trial=0 arm=0 requests=32 cpu_ns=404000 wall_ns=478934 alloc=0 hash=f3c74e1506fef1348e5ae63c86635ead69ad6353e02ad390d74e6929a4f6bca0
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=1 size=8 unaligned=false trial=0 arm=1 requests=32 cpu_ns=241000 wall_ns=238931 alloc=0 hash=f3c74e1506fef1348e5ae63c86635ead69ad6353e02ad390d74e6929a4f6bca0
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=1 size=8 unaligned=true trial=0 arm=0 requests=32 cpu_ns=40000 wall_ns=36255 alloc=0 hash=cde10c26640b61cae50a54135fa1f047240f69d43dfeb98bf203d878cdb0772f
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=1 size=8 unaligned=true trial=0 arm=1 requests=32 cpu_ns=42000 wall_ns=38479 alloc=0 hash=cde10c26640b61cae50a54135fa1f047240f69d43dfeb98bf203d878cdb0772f
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=1 size=64 unaligned=false trial=0 arm=0 requests=32 cpu_ns=63000 wall_ns=60091 alloc=0 hash=99e1fbf57f8dd2a1fbb8a9db6b20c0515d1b2f45b0a33d6c4385687704521877
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=1 size=64 unaligned=false trial=0 arm=1 requests=32 cpu_ns=148000 wall_ns=87843 alloc=0 hash=99e1fbf57f8dd2a1fbb8a9db6b20c0515d1b2f45b0a33d6c4385687704521877
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=1 size=64 unaligned=true trial=0 arm=0 requests=32 cpu_ns=88000 wall_ns=85219 alloc=0 hash=26fec680bd2d9bc0145b4c6c156ecf0499d7bcfae51c8e0329bb6ffc61c2b29e
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=1 size=64 unaligned=true trial=0 arm=1 requests=32 cpu_ns=125000 wall_ns=123156 alloc=0 hash=26fec680bd2d9bc0145b4c6c156ecf0499d7bcfae51c8e0329bb6ffc61c2b29e
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=1 size=4096 unaligned=false trial=0 arm=0 requests=32 cpu_ns=4639000 wall_ns=4604830 alloc=0 hash=f39d5ce9a2b6fe92fdf171c41ca0e32308481910bbb84cc0ec3fd3049a229fff
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=1 size=4096 unaligned=false trial=0 arm=1 requests=32 cpu_ns=4550000 wall_ns=4549666 alloc=0 hash=f39d5ce9a2b6fe92fdf171c41ca0e32308481910bbb84cc0ec3fd3049a229fff
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=1 size=4096 unaligned=true trial=0 arm=0 requests=32 cpu_ns=4266000 wall_ns=4265126 alloc=0 hash=491e40ce1f6bbcec790fb97bbca56f4eb597ce3d3e8b35e67d7f6b6949072cf5
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=1 size=4096 unaligned=true trial=0 arm=1 requests=32 cpu_ns=3347000 wall_ns=3255160 alloc=0 hash=491e40ce1f6bbcec790fb97bbca56f4eb597ce3d3e8b35e67d7f6b6949072cf5
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=1 size=65536 unaligned=false trial=0 arm=0 requests=32 cpu_ns=52253000 wall_ns=52081844 alloc=0 hash=96623d1eeec28fdf8fa89eb814f70320be07e6a7d6969dba9643b79b0e66801c
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=1 size=65536 unaligned=false trial=0 arm=1 requests=32 cpu_ns=48132000 wall_ns=47875187 alloc=0 hash=96623d1eeec28fdf8fa89eb814f70320be07e6a7d6969dba9643b79b0e66801c
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=1 size=65536 unaligned=true trial=0 arm=0 requests=32 cpu_ns=57973000 wall_ns=57691543 alloc=0 hash=84bf2444858685931936d0b7512782996eb6e17189c6b2106074d4e876238798
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=1 out=1 size=65536 unaligned=true trial=0 arm=1 requests=32 cpu_ns=55705000 wall_ns=55220012 alloc=0 hash=84bf2444858685931936d0b7512782996eb6e17189c6b2106074d4e876238798
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=0 size=8 unaligned=false trial=0 arm=0 requests=32 cpu_ns=20000 wall_ns=19199 alloc=0 hash=fa551720b3a45ddee62c8705cd9946ba96077fbffd15921b97e2dae05b666457
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=0 size=8 unaligned=false trial=0 arm=1 requests=32 cpu_ns=21000 wall_ns=18568 alloc=0 hash=fa551720b3a45ddee62c8705cd9946ba96077fbffd15921b97e2dae05b666457
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=0 size=8 unaligned=true trial=0 arm=0 requests=32 cpu_ns=43000 wall_ns=39961 alloc=0 hash=cf51f4330b58b01f0b3e8e644941cf4e91fb778e318905df4e32456c76ef5ea6
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=0 size=8 unaligned=true trial=0 arm=1 requests=32 cpu_ns=49000 wall_ns=46561 alloc=0 hash=cf51f4330b58b01f0b3e8e644941cf4e91fb778e318905df4e32456c76ef5ea6
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=0 size=64 unaligned=false trial=0 arm=0 requests=32 cpu_ns=51000 wall_ns=47542 alloc=0 hash=56e903076ab7be14e3baea99613311a2e6623dcc1edf7e96ddb61f4c6b25a12b
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=0 size=64 unaligned=false trial=0 arm=1 requests=32 cpu_ns=51000 wall_ns=47882 alloc=0 hash=56e903076ab7be14e3baea99613311a2e6623dcc1edf7e96ddb61f4c6b25a12b
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=0 size=64 unaligned=true trial=0 arm=0 requests=32 cpu_ns=75000 wall_ns=72559 alloc=0 hash=e0532987d8e12979b3b33dcd48d0f6f892cd06dbf00d5a421f840b769668173a
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=0 size=64 unaligned=true trial=0 arm=1 requests=32 cpu_ns=84000 wall_ns=81493 alloc=0 hash=e0532987d8e12979b3b33dcd48d0f6f892cd06dbf00d5a421f840b769668173a
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=0 size=4096 unaligned=false trial=0 arm=0 requests=32 cpu_ns=1863000 wall_ns=1860742 alloc=0 hash=f04567f62f0e35646c81dc1dfe65a2282aad2f832cd3950bac9d8aa5be0b58c2
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=0 size=4096 unaligned=false trial=0 arm=1 requests=32 cpu_ns=1035000 wall_ns=1032540 alloc=0 hash=f04567f62f0e35646c81dc1dfe65a2282aad2f832cd3950bac9d8aa5be0b58c2
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=0 size=4096 unaligned=true trial=0 arm=0 requests=32 cpu_ns=1051000 wall_ns=1049086 alloc=0 hash=1153e0f321e7e04dc6504c97d5141f17949b210f089e094241ce5e4444509f16
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=0 size=4096 unaligned=true trial=0 arm=1 requests=32 cpu_ns=1161000 wall_ns=1128606 alloc=0 hash=1153e0f321e7e04dc6504c97d5141f17949b210f089e094241ce5e4444509f16
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=0 size=65536 unaligned=false trial=0 arm=0 requests=32 cpu_ns=17201000 wall_ns=17151442 alloc=0 hash=88eff9e815fc72913f0dec794875cf45f298d4a08936edaba007f5fdbd8272bc
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=0 size=65536 unaligned=false trial=0 arm=1 requests=32 cpu_ns=18368000 wall_ns=18172345 alloc=0 hash=88eff9e815fc72913f0dec794875cf45f298d4a08936edaba007f5fdbd8272bc
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=0 size=65536 unaligned=true trial=0 arm=0 requests=32 cpu_ns=19971000 wall_ns=19769308 alloc=0 hash=fff6a6809dd68d4db804f3322e5373e7e86932de9395e578b0690b9bc7a6201e
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=0 size=65536 unaligned=true trial=0 arm=1 requests=32 cpu_ns=17383000 wall_ns=17359757 alloc=0 hash=fff6a6809dd68d4db804f3322e5373e7e86932de9395e578b0690b9bc7a6201e
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=2 size=8 unaligned=false trial=0 arm=0 requests=32 cpu_ns=32000 wall_ns=27511 alloc=0 hash=bf762186cc80aa57979f276482e419eeb23701ab314cfe59ea518165a2f487f1
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=2 size=8 unaligned=false trial=0 arm=1 requests=32 cpu_ns=26000 wall_ns=23896 alloc=0 hash=bf762186cc80aa57979f276482e419eeb23701ab314cfe59ea518165a2f487f1
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=2 size=8 unaligned=true trial=0 arm=0 requests=32 cpu_ns=42000 wall_ns=37627 alloc=0 hash=2781d0efbaaa5aaa1f6b644687a5b23df557f8742c849085883bedacdbd19e7c
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=2 size=8 unaligned=true trial=0 arm=1 requests=32 cpu_ns=44000 wall_ns=41393 alloc=0 hash=2781d0efbaaa5aaa1f6b644687a5b23df557f8742c849085883bedacdbd19e7c
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=2 size=64 unaligned=false trial=0 arm=0 requests=32 cpu_ns=68000 wall_ns=64378 alloc=0 hash=c8020f3ef85b0f49896495599db854c7b4fe422257567da349debbdf030bfc16
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=2 size=64 unaligned=false trial=0 arm=1 requests=32 cpu_ns=64000 wall_ns=62274 alloc=0 hash=c8020f3ef85b0f49896495599db854c7b4fe422257567da349debbdf030bfc16
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=2 size=64 unaligned=true trial=0 arm=0 requests=32 cpu_ns=93000 wall_ns=90566 alloc=0 hash=08e506ca0c91ee8d8717f044bfcf54657b36f1cdd28b45a5ab0eb37434bc0b98
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=2 size=64 unaligned=true trial=0 arm=1 requests=32 cpu_ns=203000 wall_ns=201264 alloc=0 hash=08e506ca0c91ee8d8717f044bfcf54657b36f1cdd28b45a5ab0eb37434bc0b98
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=2 size=4096 unaligned=false trial=0 arm=0 requests=32 cpu_ns=3566000 wall_ns=3339448 alloc=0 hash=93977f62598aecf58d608c6c172390f8c06d447e7f6c51e80984354ecf21f0d3
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=2 size=4096 unaligned=false trial=0 arm=1 requests=32 cpu_ns=3527000 wall_ns=3525398 alloc=0 hash=93977f62598aecf58d608c6c172390f8c06d447e7f6c51e80984354ecf21f0d3
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=2 size=4096 unaligned=true trial=0 arm=0 requests=32 cpu_ns=3626000 wall_ns=3573241 alloc=0 hash=8ef067fd696db0a5815495d96c91af4ef92673d8e9a7c943d8e46ecd75692d18
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=2 size=4096 unaligned=true trial=0 arm=1 requests=32 cpu_ns=3727000 wall_ns=3725991 alloc=0 hash=8ef067fd696db0a5815495d96c91af4ef92673d8e9a7c943d8e46ecd75692d18
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=2 size=65536 unaligned=false trial=0 arm=0 requests=32 cpu_ns=73618000 wall_ns=73211568 alloc=0 hash=92716ab1e7c1c4e68bc51251d99a38594edc3d0a238c468f61b0dc05fa48181e
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=2 size=65536 unaligned=false trial=0 arm=1 requests=32 cpu_ns=52233000 wall_ns=51952910 alloc=0 hash=92716ab1e7c1c4e68bc51251d99a38594edc3d0a238c468f61b0dc05fa48181e
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=2 size=65536 unaligned=true trial=0 arm=0 requests=32 cpu_ns=58361000 wall_ns=57914029 alloc=0 hash=68aeb29ee68fe005e8552253b622e0f89b7a1bf6d8ee15e65b1cd7711e515a14
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=2 size=65536 unaligned=true trial=0 arm=1 requests=32 cpu_ns=54495000 wall_ns=54169995 alloc=0 hash=68aeb29ee68fe005e8552253b622e0f89b7a1bf6d8ee15e65b1cd7711e515a14
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=1 size=8 unaligned=false trial=0 arm=0 requests=32 cpu_ns=67000 wall_ns=65980 alloc=0 hash=1e4a4f640f90c0c5b0747b7739a44400222f9f2e0c7f4304695638e77c637978
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=1 size=8 unaligned=false trial=0 arm=1 requests=32 cpu_ns=28000 wall_ns=25439 alloc=0 hash=1e4a4f640f90c0c5b0747b7739a44400222f9f2e0c7f4304695638e77c637978
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=1 size=8 unaligned=true trial=0 arm=0 requests=32 cpu_ns=39000 wall_ns=36415 alloc=0 hash=2242f6775a17ab659674227c1dc00c481ca2a54ea2d2f16ea9a732002d8e8580
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=1 size=8 unaligned=true trial=0 arm=1 requests=32 cpu_ns=41000 wall_ns=39319 alloc=0 hash=2242f6775a17ab659674227c1dc00c481ca2a54ea2d2f16ea9a732002d8e8580
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=1 size=64 unaligned=false trial=0 arm=0 requests=32 cpu_ns=63000 wall_ns=60741 alloc=0 hash=77f405d282d076c53bc4c2f4e9c5c0e00f17f31c897badcb6bb899ef05171884
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=1 size=64 unaligned=false trial=0 arm=1 requests=32 cpu_ns=62000 wall_ns=60532 alloc=0 hash=77f405d282d076c53bc4c2f4e9c5c0e00f17f31c897badcb6bb899ef05171884
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=1 size=64 unaligned=true trial=0 arm=0 requests=32 cpu_ns=90000 wall_ns=85910 alloc=0 hash=1f17c6a11b4b73c3508e298bbfea4c31e0115f8182524d661fe0da871075cd1d
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=1 size=64 unaligned=true trial=0 arm=1 requests=32 cpu_ns=93000 wall_ns=90597 alloc=0 hash=1f17c6a11b4b73c3508e298bbfea4c31e0115f8182524d661fe0da871075cd1d
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=1 size=4096 unaligned=false trial=0 arm=0 requests=32 cpu_ns=3204000 wall_ns=3162770 alloc=0 hash=22915446491947f07f0b60048cfe044cc1bf0d6c5267c824926d5d6498ba8ebd
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=1 size=4096 unaligned=false trial=0 arm=1 requests=32 cpu_ns=6310000 wall_ns=6307854 alloc=0 hash=22915446491947f07f0b60048cfe044cc1bf0d6c5267c824926d5d6498ba8ebd
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=1 size=4096 unaligned=true trial=0 arm=0 requests=32 cpu_ns=3492000 wall_ns=3490215 alloc=0 hash=515a0aaf43a146ceca39e3ff8ae37d50189eb24ea4854f295c43b92be00f6470
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=1 size=4096 unaligned=true trial=0 arm=1 requests=32 cpu_ns=3518000 wall_ns=3483174 alloc=0 hash=515a0aaf43a146ceca39e3ff8ae37d50189eb24ea4854f295c43b92be00f6470
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=1 size=65536 unaligned=false trial=0 arm=0 requests=32 cpu_ns=56617000 wall_ns=56266694 alloc=0 hash=d3d85e73654e72d7bbc45d575d101dba4d5cc491e9944f870321c447ffadbf7c
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=1 size=65536 unaligned=false trial=0 arm=1 requests=32 cpu_ns=53128000 wall_ns=52867362 alloc=0 hash=d3d85e73654e72d7bbc45d575d101dba4d5cc491e9944f870321c447ffadbf7c
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=1 size=65536 unaligned=true trial=0 arm=0 requests=32 cpu_ns=52559000 wall_ns=52366900 alloc=0 hash=0037e446d515e1b95ab8c2043dd6e34c012c3171e8b916abfec70232dd3d81a9
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=2 out=1 size=65536 unaligned=true trial=0 arm=1 requests=32 cpu_ns=61863000 wall_ns=61138988 alloc=0 hash=0037e446d515e1b95ab8c2043dd6e34c012c3171e8b916abfec70232dd3d81a9
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=0 size=8 unaligned=false trial=0 arm=0 requests=32 cpu_ns=25000 wall_ns=20661 alloc=0 hash=8160e43514792de38b615963eabaeaf46d9891ea9fd67b002df003fc680b1c95
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=0 size=8 unaligned=false trial=0 arm=1 requests=32 cpu_ns=20000 wall_ns=18388 alloc=0 hash=8160e43514792de38b615963eabaeaf46d9891ea9fd67b002df003fc680b1c95
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=0 size=8 unaligned=true trial=0 arm=0 requests=32 cpu_ns=28000 wall_ns=25439 alloc=0 hash=e21fe99e168195e73347f20ed2bc78894e8751d7d08d29bd15ba930eb1718bd2
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=0 size=8 unaligned=true trial=0 arm=1 requests=32 cpu_ns=32000 wall_ns=29014 alloc=0 hash=e21fe99e168195e73347f20ed2bc78894e8751d7d08d29bd15ba930eb1718bd2
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=0 size=64 unaligned=false trial=0 arm=0 requests=32 cpu_ns=30000 wall_ns=27251 alloc=0 hash=c92d83ab75687dab662cda0fa77513f6805ed394dcd0470d9880daf55d4b7945
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=0 size=64 unaligned=false trial=0 arm=1 requests=32 cpu_ns=30000 wall_ns=27922 alloc=0 hash=c92d83ab75687dab662cda0fa77513f6805ed394dcd0470d9880daf55d4b7945
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=0 size=64 unaligned=true trial=0 arm=0 requests=32 cpu_ns=49000 wall_ns=46310 alloc=0 hash=5ececca2b43953579b5e9b8f7241d01cce368959213ea862514aa5f1f9ed5f95
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=0 size=64 unaligned=true trial=0 arm=1 requests=32 cpu_ns=50000 wall_ns=48423 alloc=0 hash=5ececca2b43953579b5e9b8f7241d01cce368959213ea862514aa5f1f9ed5f95
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=0 size=4096 unaligned=false trial=0 arm=0 requests=32 cpu_ns=1087000 wall_ns=1085110 alloc=0 hash=bf871edd1d0ead0bb18dfa951eb6e9b47dd3f2f3cea3f491e978763f427e89bb
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=0 size=4096 unaligned=false trial=0 arm=1 requests=32 cpu_ns=1021000 wall_ns=1018860 alloc=0 hash=bf871edd1d0ead0bb18dfa951eb6e9b47dd3f2f3cea3f491e978763f427e89bb
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=0 size=4096 unaligned=true trial=0 arm=0 requests=32 cpu_ns=1298000 wall_ns=1296660 alloc=0 hash=29865b3260f076f1662935f43b0e03e57c53fe888b1262b4de86f758fc7eceb3
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=0 size=4096 unaligned=true trial=0 arm=1 requests=32 cpu_ns=1159000 wall_ns=1156989 alloc=0 hash=29865b3260f076f1662935f43b0e03e57c53fe888b1262b4de86f758fc7eceb3
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=0 size=65536 unaligned=false trial=0 arm=0 requests=32 cpu_ns=16722000 wall_ns=16615592 alloc=0 hash=9bd861a532d05d31c0b5e2c92e74f789d90f635afc29264c59eff33cac0b5cda
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=0 size=65536 unaligned=false trial=0 arm=1 requests=32 cpu_ns=17166000 wall_ns=16868615 alloc=0 hash=9bd861a532d05d31c0b5e2c92e74f789d90f635afc29264c59eff33cac0b5cda
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=0 size=65536 unaligned=true trial=0 arm=0 requests=32 cpu_ns=18043000 wall_ns=17974907 alloc=0 hash=69f11e5e1a8db6d1750fea877db0889419c4f3542d4c9934a9f672de8d52ae5e
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=0 size=65536 unaligned=true trial=0 arm=1 requests=32 cpu_ns=19175000 wall_ns=19057833 alloc=0 hash=69f11e5e1a8db6d1750fea877db0889419c4f3542d4c9934a9f672de8d52ae5e
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=2 size=8 unaligned=false trial=0 arm=0 requests=32 cpu_ns=27000 wall_ns=25689 alloc=0 hash=e1870a5b20a8267d752e3a0c48019f7153aea33fc278c49d6ab9266b9c24b2ec
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=2 size=8 unaligned=false trial=0 arm=1 requests=32 cpu_ns=53000 wall_ns=23505 alloc=0 hash=e1870a5b20a8267d752e3a0c48019f7153aea33fc278c49d6ab9266b9c24b2ec
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=2 size=8 unaligned=true trial=0 arm=0 requests=32 cpu_ns=37000 wall_ns=34882 alloc=0 hash=5cc3c40c29501b17dee83062b6cd3a36e5b841a9bd316662932af43a8548a006
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=2 size=8 unaligned=true trial=0 arm=1 requests=32 cpu_ns=40000 wall_ns=37827 alloc=0 hash=5cc3c40c29501b17dee83062b6cd3a36e5b841a9bd316662932af43a8548a006
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=2 size=64 unaligned=false trial=0 arm=0 requests=32 cpu_ns=64000 wall_ns=60511 alloc=0 hash=7a7601929f8dc6b073c6ffe809b2c7c82cea21803605d01aebe07ec401c35932
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=2 size=64 unaligned=false trial=0 arm=1 requests=32 cpu_ns=62000 wall_ns=60081 alloc=0 hash=7a7601929f8dc6b073c6ffe809b2c7c82cea21803605d01aebe07ec401c35932
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=2 size=64 unaligned=true trial=0 arm=0 requests=32 cpu_ns=87000 wall_ns=85419 alloc=0 hash=8b784f6f8bbbaf221befc6f43d9163b5fe37498847629641f7a028c4386251df
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=2 size=64 unaligned=true trial=0 arm=1 requests=32 cpu_ns=93000 wall_ns=89065 alloc=0 hash=8b784f6f8bbbaf221befc6f43d9163b5fe37498847629641f7a028c4386251df
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=2 size=4096 unaligned=false trial=0 arm=0 requests=32 cpu_ns=3084000 wall_ns=3081878 alloc=0 hash=b2c8c6649cccb8e3f98a9b6920280c09e873f03694acfac6db9829ef073508aa
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=2 size=4096 unaligned=false trial=0 arm=1 requests=32 cpu_ns=3799000 wall_ns=3709666 alloc=0 hash=b2c8c6649cccb8e3f98a9b6920280c09e873f03694acfac6db9829ef073508aa
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=2 size=4096 unaligned=true trial=0 arm=0 requests=32 cpu_ns=3538000 wall_ns=3536485 alloc=0 hash=05e1c09397fdc5931d46dee801eb83715f39119c058599840c594a74b0e79558
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=2 size=4096 unaligned=true trial=0 arm=1 requests=32 cpu_ns=3539000 wall_ns=3502714 alloc=0 hash=05e1c09397fdc5931d46dee801eb83715f39119c058599840c594a74b0e79558
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=2 size=65536 unaligned=false trial=0 arm=0 requests=32 cpu_ns=74829000 wall_ns=74673063 alloc=0 hash=ca16d0ef814762993cfecf4bcf27bb67a2ef701392ad3507d746d0218ba3ec7d
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=2 size=65536 unaligned=false trial=0 arm=1 requests=32 cpu_ns=58498000 wall_ns=58875742 alloc=0 hash=ca16d0ef814762993cfecf4bcf27bb67a2ef701392ad3507d746d0218ba3ec7d
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=2 size=65536 unaligned=true trial=0 arm=0 requests=32 cpu_ns=63139000 wall_ns=62462833 alloc=0 hash=09ce582ca795827026952661dc70e7ee49bc33aba6b4c28b6966bbdeab39dfab
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=2 size=65536 unaligned=true trial=0 arm=1 requests=32 cpu_ns=60109000 wall_ns=59767319 alloc=0 hash=09ce582ca795827026952661dc70e7ee49bc33aba6b4c28b6966bbdeab39dfab
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=1 size=8 unaligned=false trial=0 arm=0 requests=32 cpu_ns=29000 wall_ns=27542 alloc=0 hash=7843b10ca12845d975239c7efb858f31c8d4268ce3b698da4810ea290cd56815
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=1 size=8 unaligned=false trial=0 arm=1 requests=32 cpu_ns=28000 wall_ns=24767 alloc=0 hash=7843b10ca12845d975239c7efb858f31c8d4268ce3b698da4810ea290cd56815
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=1 size=8 unaligned=true trial=0 arm=0 requests=32 cpu_ns=38000 wall_ns=34302 alloc=0 hash=01c5599a9e2dd4f13313e11121b90a2716c946b301211d0592cc7cfcfe0b8090
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=1 size=8 unaligned=true trial=0 arm=1 requests=32 cpu_ns=74000 wall_ns=69285 alloc=0 hash=01c5599a9e2dd4f13313e11121b90a2716c946b301211d0592cc7cfcfe0b8090
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=1 size=64 unaligned=false trial=0 arm=0 requests=32 cpu_ns=64000 wall_ns=61904 alloc=0 hash=2e995fa2ee202fb1db95d9858c0eb729d9501655ba590b015cb75124357d6125
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=1 size=64 unaligned=false trial=0 arm=1 requests=32 cpu_ns=65000 wall_ns=62654 alloc=0 hash=2e995fa2ee202fb1db95d9858c0eb729d9501655ba590b015cb75124357d6125
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=1 size=64 unaligned=true trial=0 arm=0 requests=32 cpu_ns=92000 wall_ns=86310 alloc=0 hash=ae733ea90477ea4b6dada508cb0add27e8e64dc61d795c8426f867b16c7c98d8
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=1 size=64 unaligned=true trial=0 arm=1 requests=32 cpu_ns=112000 wall_ns=109745 alloc=0 hash=ae733ea90477ea4b6dada508cb0add27e8e64dc61d795c8426f867b16c7c98d8
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=1 size=4096 unaligned=false trial=0 arm=0 requests=32 cpu_ns=3364000 wall_ns=3215119 alloc=0 hash=3ef02a10a2dbf542a60751791ffcd78e1170b062437ff3c6a50f2efb13157b48
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=1 size=4096 unaligned=false trial=0 arm=1 requests=32 cpu_ns=3004000 wall_ns=3002838 alloc=0 hash=3ef02a10a2dbf542a60751791ffcd78e1170b062437ff3c6a50f2efb13157b48
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=1 size=4096 unaligned=true trial=0 arm=0 requests=32 cpu_ns=3563000 wall_ns=3522254 alloc=0 hash=e817f35e602f230170aae1a03422168895f900547155b35806b412a52a8488c0
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=1 size=4096 unaligned=true trial=0 arm=1 requests=32 cpu_ns=3173000 wall_ns=3170772 alloc=0 hash=e817f35e602f230170aae1a03422168895f900547155b35806b412a52a8488c0
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=1 size=65536 unaligned=false trial=0 arm=0 requests=32 cpu_ns=52581000 wall_ns=52241406 alloc=0 hash=6511995bfa245eba2a01ea9edc01dc5ecb4915e547dca0d111acae7c4389fb28
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=1 size=65536 unaligned=false trial=0 arm=1 requests=32 cpu_ns=67468000 wall_ns=66195755 alloc=0 hash=6511995bfa245eba2a01ea9edc01dc5ecb4915e547dca0d111acae7c4389fb28
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=1 size=65536 unaligned=true trial=0 arm=0 requests=32 cpu_ns=122009000 wall_ns=112175616 alloc=0 hash=c989bd33d0d6836c352ca1cb08dc238844784c45c01b35138e6e5e93c9d20654
+    zeros3_backlog_pcgjump999_test.go:208: jump999 gen=6 out=1 size=65536 unaligned=true trial=0 arm=1 requests=32 cpu_ns=122198000 wall_ns=121910690 alloc=0 hash=c989bd33d0d6836c352ca1cb08dc238844784c45c01b35138e6e5e93c9d20654
+--- PASS: TestBacklogPCGJump999 (3.51s)
+=== RUN   TestBacklogPCGStored999
+--- PASS: TestBacklogPCGStored999 (1.89s)
+=== RUN   TestDF133Producers
+=== RUN   TestDF133Producers/java-splittable
+=== PAUSE TestDF133Producers/java-splittable
+=== RUN   TestDF133Producers/numpy-pcg64-f8
+=== PAUSE TestDF133Producers/numpy-pcg64-f8
+=== RUN   TestDF133Producers/numpy-pcg64-u1
+=== PAUSE TestDF133Producers/numpy-pcg64-u1
+=== RUN   TestDF133Producers/py-mt-random-f8
+=== PAUSE TestDF133Producers/py-mt-random-f8
+=== RUN   TestDF133Producers/numpy-mt-f8
+=== PAUSE TestDF133Producers/numpy-mt-f8
+=== RUN   TestDF133Producers/arange-f8
+=== PAUSE TestDF133Producers/arange-f8
+=== RUN   TestDF133Producers/arange-f4
+=== PAUSE TestDF133Producers/arange-f4
+=== RUN   TestDF133Producers/linspace-f4
+=== PAUSE TestDF133Producers/linspace-f4
+=== RUN   TestDF133Producers/pattern
+=== PAUSE TestDF133Producers/pattern
+=== RUN   TestDF133Producers/numpy-dxsm-bytes
+=== PAUSE TestDF133Producers/numpy-dxsm-bytes
+=== RUN   TestDF133Producers/numpy-philox-carry-f8
+=== PAUSE TestDF133Producers/numpy-philox-carry-f8
+=== RUN   TestDF133Producers/py-mt-stream-r2
+=== PAUSE TestDF133Producers/py-mt-stream-r2
+=== RUN   TestDF133Producers/arange-i8
+=== PAUSE TestDF133Producers/arange-i8
+=== RUN   TestDF133Producers/ramp-be-u2
+=== PAUSE TestDF133Producers/ramp-be-u2
+=== RUN   TestDF133Producers/arange-neg-i4
+=== PAUSE TestDF133Producers/arange-neg-i4
+=== RUN   TestDF133Producers/mesh-xyz-f8
+=== PAUSE TestDF133Producers/mesh-xyz-f8
+=== RUN   TestDF133Producers/mesh-x-only-f8
+=== PAUSE TestDF133Producers/mesh-x-only-f8
+=== RUN   TestDF133Producers/cells-struct
+=== PAUSE TestDF133Producers/cells-struct
+=== RUN   TestDF133Producers/numpy-pcg64-f4
+=== PAUSE TestDF133Producers/numpy-pcg64-f4
+=== RUN   TestDF133Producers/py-mt-randbytes
+=== PAUSE TestDF133Producers/py-mt-randbytes
+=== RUN   TestDF133Producers/linspace-f8
+=== PAUSE TestDF133Producers/linspace-f8
+=== RUN   TestDF133Producers/linspace-f4be
+=== PAUSE TestDF133Producers/linspace-f4be
+=== RUN   TestDF133Producers/numpy-pcg64-bytes
+=== PAUSE TestDF133Producers/numpy-pcg64-bytes
+=== RUN   TestDF133Producers/numpy-pcg64-uniform
+=== PAUSE TestDF133Producers/numpy-pcg64-uniform
+=== RUN   TestDF133Producers/numpy-philox-bytes
+=== PAUSE TestDF133Producers/numpy-philox-bytes
+=== RUN   TestDF133Producers/dump-mixed
+=== PAUSE TestDF133Producers/dump-mixed
+=== CONT  TestDF133Producers/numpy-pcg64-u1
+=== CONT  TestDF133Producers/ramp-be-u2
+=== CONT  TestDF133Producers/numpy-philox-bytes
+=== CONT  TestDF133Producers/dump-mixed
+=== CONT  TestDF133Producers/numpy-pcg64-uniform
+=== CONT  TestDF133Producers/linspace-f4be
+=== CONT  TestDF133Producers/linspace-f8
+=== CONT  TestDF133Producers/numpy-pcg64-bytes
+=== CONT  TestDF133Producers/numpy-pcg64-f4
+=== CONT  TestDF133Producers/cells-struct
+=== CONT  TestDF133Producers/mesh-x-only-f8
+=== CONT  TestDF133Producers/mesh-xyz-f8
+=== CONT  TestDF133Producers/arange-neg-i4
+=== CONT  TestDF133Producers/py-mt-randbytes
+=== CONT  TestDF133Producers/arange-f4
+=== CONT  TestDF133Producers/arange-i8
+=== CONT  TestDF133Producers/numpy-philox-carry-f8
+=== CONT  TestDF133Producers/numpy-dxsm-bytes
+=== CONT  TestDF133Producers/py-mt-stream-r2
+=== CONT  TestDF133Producers/linspace-f4
+=== CONT  TestDF133Producers/py-mt-random-f8
+=== CONT  TestDF133Producers/pattern
+=== CONT  TestDF133Producers/numpy-mt-f8
+=== CONT  TestDF133Producers/numpy-pcg64-f8
+=== CONT  TestDF133Producers/arange-f8
+=== CONT  TestDF133Producers/java-splittable
+--- PASS: TestDF133Producers (0.01s)
+    --- PASS: TestDF133Producers/numpy-pcg64-u1 (0.09s)
+    --- PASS: TestDF133Producers/ramp-be-u2 (0.13s)
+    --- PASS: TestDF133Producers/numpy-philox-bytes (0.21s)
+    --- PASS: TestDF133Producers/dump-mixed (0.38s)
+    --- PASS: TestDF133Producers/numpy-pcg64-uniform (0.27s)
+    --- PASS: TestDF133Producers/linspace-f4be (0.09s)
+    --- PASS: TestDF133Producers/linspace-f8 (0.05s)
+    --- PASS: TestDF133Producers/numpy-pcg64-bytes (0.08s)
+    --- PASS: TestDF133Producers/numpy-pcg64-f4 (0.13s)
+    --- PASS: TestDF133Producers/mesh-x-only-f8 (0.03s)
+    --- PASS: TestDF133Producers/cells-struct (0.19s)
+    --- PASS: TestDF133Producers/arange-neg-i4 (0.09s)
+    --- PASS: TestDF133Producers/mesh-xyz-f8 (0.20s)
+    --- PASS: TestDF133Producers/arange-f4 (0.11s)
+    --- PASS: TestDF133Producers/arange-i8 (0.08s)
+    --- PASS: TestDF133Producers/numpy-philox-carry-f8 (0.14s)
+    --- PASS: TestDF133Producers/numpy-dxsm-bytes (0.05s)
+    --- PASS: TestDF133Producers/py-mt-randbytes (0.88s)
+    --- PASS: TestDF133Producers/linspace-f4 (0.08s)
+    --- PASS: TestDF133Producers/py-mt-stream-r2 (0.94s)
+    --- PASS: TestDF133Producers/pattern (0.02s)
+    --- PASS: TestDF133Producers/py-mt-random-f8 (1.44s)
+    --- PASS: TestDF133Producers/numpy-pcg64-f8 (0.16s)
+    --- PASS: TestDF133Producers/arange-f8 (0.05s)
+    --- PASS: TestDF133Producers/java-splittable (0.06s)
+    --- PASS: TestDF133Producers/numpy-mt-f8 (1.33s)
+=== RUN   TestDF133KnownAnswers
+--- PASS: TestDF133KnownAnswers (0.00s)
+=== RUN   TestDF133Tables
+--- PASS: TestDF133Tables (0.51s)
+PASS

@@ -1,0 +1,412 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47816,13 +47816,16 @@
+ // newGraphSnapRoots is newGraphSnap for a snapshot given as its fingerprint and validated root table
+ // (DF104): the same roots, in entry order, as newGraphSnap builds from the descriptor itself.
+ func newGraphSnapRoots(fp [32]byte, roots []snapshotRoot, used int) graphSnap {
+-	gs := graphSnap{fp: fp, n: len(roots)}
+-	if used+len(roots) > graphSnapRootCap {
++	return newGraphSnapRootsAt(fp, len(roots), used, func(i int) snapshotRoot { return roots[i] })
++}
++func newGraphSnapRootsAt(fp [32]byte, n, used int, at func(int) snapshotRoot) graphSnap {
++	gs := graphSnap{fp: fp, n: n}
++	if used+n > graphSnapRootCap {
+ 		return gs
+ 	}
+-	out := make([]graphSnapRoot, len(roots))
+-	for i := range roots {
+-		r := &roots[i]
++	out := make([]graphSnapRoot, n)
++	for i := range out {
++		r := at(i)
+ 		out[i].sha = r.sha
+ 		if u, ok := nsParseUUID(r.uuid); ok && string(nsAppendUUID(nil, u[:])) == r.uuid {
+ 			out[i].uuid = u
+@@ -50501,13 +50504,13 @@
+ 	// DF104: every scan (stats, verify, gc, marks and graph builds) takes each valid snapshot as roots from a
+ 	// root table its re-hashed bytes and pages match (DF93; a valid descriptor has no malformed manifest
+ 	// digest), with exactly the full scan's issues; a snapshot without one is decoded in full and gets one.
+-	var snapSets []snapshotRootSet
++	var snapSets []snapshotRootView
+ 	var validSnaps []snapshotDescriptorV1
+ 	var snapIssues []VerifyIssue
+ 	if o.fullSnapshots {
+ 		validSnaps, snapIssues = s.scanSnapshots()
+ 	} else {
+-		snapSets, snapIssues = s.scanSnapshotRoots()
++		snapSets, snapIssues = s.scanSnapshotRootViews()
+ 	}
+ 	var histObjs []historyNamespaceObject
+ 	if o.mark != nil {
+@@ -50526,7 +50529,7 @@
+ 	}
+ 	n := len(snapIssues) + len(histObjs)
+ 	for i := range snapSets {
+-		n += len(snapSets[i].roots)
++		n += snapSets[i].n()
+ 	}
+ 	for i := range validSnaps {
+ 		n += len(validSnaps[i].Entries)
+@@ -50538,12 +50541,13 @@
+ 	}
+ 	for _, sn := range snapSets {
+ 		if o.graph != nil {
+-			gs := newGraphSnapRoots(sn.fp, sn.roots, o.graph.g.sroots)
+-			o.graph.g.snapTiers(&gs, sn.bucket, func(i int) string { return sn.roots[i].key })
++			gs := newGraphSnapRootsAt(sn.fp, sn.n(), o.graph.g.sroots, sn.root)
++			o.graph.g.snapTiers(&gs, sn.bucket, func(i int) string { return sn.root(i).key })
+ 			o.graph.g.snaps[sn.id] = gs
+ 			o.graph.g.sroots += len(gs.roots)
+ 		}
+-		for _, se := range sn.roots {
++		for i := range sn.n() {
++			se := sn.root(i)
+ 			res.SnapshotRootCount++
+ 			steps = append(steps, reachStep{kind: stepManifest, scope: scopeSnapshot, bucket: sn.bucket, key: se.key, key2: sn.id, uuid: se.uuid, sha: se.sha})
+ 		}
+@@ -80286,9 +80290,10 @@
+ 			roots = append(roots, memberRoot{kind: 2, man: -1, part: p, extra: up.uploadID})
+ 		}
+ 	}
+-	snaps, _ := s.scanSnapshotRoots()
++	snaps, _ := s.scanSnapshotRootViews()
+ 	for _, sn := range snaps {
+-		for _, se := range sn.roots {
++		for i := range sn.n() {
++			se := sn.root(i)
+ 			roots = append(roots, memberRoot{kind: 3, man: manOf(se.uuid, se.sha), key: se.key, extra: sn.id})
+ 		}
+ 	}
+@@ -92335,7 +92340,12 @@
+ 	// roots (DF93): each entry's key and manifest identity, in entry order, attached (copy-on-write) by
+ 	// the reachability query after it decoded these very bytes; nil until then or beyond the budget.
+ 	roots     []snapshotRoot
+-	rootBytes int64
++	packed    *snapPackedRoots
++	rootBytes int64 // own rows or ordinal vector; catalog charged once separately
++}
++
++func (m *snapshotMemo) hasRoots() bool {
++	return m.roots != nil || m.packed != nil
+ }
+ 
+ // fileStamp identifies the content of a file that is only ever replaced: any later write or rename to its path
+@@ -92364,6 +92374,32 @@
+ 	sha       [32]byte
+ }
+ 
++// snapRootCatalog is an immutable exact tuple catalog shared by a bounded
++// set of verified snapshot memo tables. refs is managed only under the
++// owning store's snapMemoMu; the rows are never changed after construction.
++type snapRootCatalog struct {
++	rows   []snapshotRoot
++	charge int64
++	refs   int
++}
++
++type snapPackedRoots struct {
++	cat *snapRootCatalog
++	ids []uint32
++}
++
++func (p *snapPackedRoots) n() int                  { return len(p.ids) }
++func (p *snapPackedRoots) root(i int) snapshotRoot { return p.cat.rows[p.ids[i]] }
++func (p *snapPackedRoots) charge() int64           { return 32 + 4*int64(cap(p.ids)) }
++
++func snapshotFlatRootCharge(roots []snapshotRoot) int64 {
++	cost := int64(len(roots)) * 64
++	for _, r := range roots {
++		cost += int64(len(r.key) + len(r.uuid))
++	}
++	return cost
++}
++
+ // snapshotMemoMaxRootBytes bounds the estimated bytes of root tables memos keep store-wide; a snapshot
+ // beyond it is decoded in full by every reachability query, as before.
+ var snapshotMemoMaxRootBytes int64 = 64 << 20
+@@ -92604,10 +92640,10 @@
+ func (s *Store) snapMemoPut(id string, m *snapshotMemo) {
+ 	s.snapMemoMu.Lock()
+ 	defer s.snapMemoMu.Unlock()
+-	if old := s.snapMemo[id]; old != nil && old.roots != nil && m.roots == nil && old.frame == m.frame && slices.Equal(old.pages, m.pages) {
++	if old := s.snapMemo[id]; old != nil && old.hasRoots() && !m.hasRoots() && old.frame == m.frame && slices.Equal(old.pages, m.pages) {
+ 		// The same bytes decoded again (DF93): the root table describes them too.
+ 		c := *m
+-		c.roots, c.rootBytes = old.roots, old.rootBytes
++		c.roots, c.packed, c.rootBytes = old.roots, old.packed, old.rootBytes
+ 		m = &c
+ 	}
+ 	s.snapMemoDropLocked(id)
+@@ -92617,20 +92653,35 @@
+ 	if s.snapMemo == nil {
+ 		s.snapMemo = map[string]*snapshotMemo{}
+ 	}
+-	if m.roots != nil && s.snapRootBytes+m.rootBytes > snapshotMemoMaxRootBytes {
++	charge := m.rootBytes
++	if m.packed != nil && m.packed.cat.refs == 0 {
++		charge += m.packed.cat.charge
++	}
++	if m.hasRoots() && s.snapRootBytes+charge > snapshotMemoMaxRootBytes {
+ 		c := *m
+-		c.roots, c.rootBytes = nil, 0
++		c.roots, c.packed, c.rootBytes = nil, nil, 0
+ 		m = &c
++		charge = 0
+ 	}
+ 	s.snapMemo[id] = m
+ 	s.snapMemoPages += len(m.pages)
+-	s.snapRootBytes += m.rootBytes
++	s.snapRootBytes += charge
++	if m.packed != nil {
++		m.packed.cat.refs++
++	}
+ }
+ 
+ func (s *Store) snapMemoDropLocked(id string) {
+ 	if old := s.snapMemo[id]; old != nil {
+ 		s.snapMemoPages -= len(old.pages)
+ 		s.snapRootBytes -= old.rootBytes
++		if old.packed != nil {
++			cat := old.packed.cat
++			cat.refs--
++			if cat.refs == 0 {
++				s.snapRootBytes -= cat.charge
++			}
++		}
+ 		delete(s.snapMemo, id)
+ 	}
+ }
+@@ -92643,13 +92694,10 @@
+ 	if len(roots) != entries { // a valid descriptor has no malformed digest
+ 		return
+ 	}
+-	cost := int64(len(roots)) * 64 // two string headers and the digest
+-	for i := range roots {
+-		cost += int64(len(roots[i].key) + len(roots[i].uuid))
+-	}
++	cost := snapshotFlatRootCharge(roots)
+ 	s.snapMemoMu.Lock()
+ 	defer s.snapMemoMu.Unlock()
+-	if s.snapMemo[id] != m || m.roots != nil || s.snapRootBytes+cost > snapshotMemoMaxRootBytes {
++	if s.snapMemo[id] != m || m.hasRoots() || s.snapRootBytes+cost > snapshotMemoMaxRootBytes {
+ 		return
+ 	}
+ 	c := *m
+@@ -92665,34 +92713,202 @@
+ 	roots      []snapshotRoot
+ }
+ 
+-// scanSnapshotRoots is scanSnapshots for a reader that needs each valid snapshot only as roots (the
+-// reachability query and stats, DF93): the valid snapshots in ID order and exactly the full scan's issues.
+-// A snapshot whose stored bytes (and pages) re-hash to a memo holding a root table is answered from it;
+-// any other is decoded in full and its memo then given the table.
+-func (s *Store) scanSnapshotRoots() ([]snapshotRootSet, []VerifyIssue) {
+-	full := func(id string) bool {
+-		m := s.snapMemoGet(id)
+-		return m == nil || m.roots == nil
++// snapshotRootView enumerates the exact verified roots in either ordinary or
++// compact memo representation, without materializing the latter.
++type snapshotRootView struct {
++	id, bucket string
++	fp         [32]byte
++	roots      []snapshotRoot
++	packed     *snapPackedRoots
++}
++
++func (v *snapshotRootView) n() int {
++	if v.packed != nil {
++		return v.packed.n()
+ 	}
++	return len(v.roots)
++}
++func (v *snapshotRootView) root(i int) snapshotRoot {
++	if v.packed != nil {
++		return v.packed.root(i)
++	}
++	return v.roots[i]
++}
++
++const snapRootCatalogGroup = 16
++const snapRootCatalogCap = 1 << 18 // construction scratch only; large tables take the ordinary path
++
++// snapCatalogPromising is only a representation-admission hint, never a
++// root identity test. False negatives choose the existing flat table.
++func snapCatalogPromising(v []snapshotRootView) bool {
++	for i := 1; i < len(v); i++ {
++		a, b := v[i-1].roots, v[i].roots
++		if len(a) == 0 || len(b) == 0 {
++			continue
++		}
++		samples := min(24, len(b))
++		hits := 0
++		for j := 0; j < samples; j++ {
++			r := b[j*len(b)/samples]
++			at := sort.Search(len(a), func(k int) bool { return a[k].key >= r.key })
++			if at < len(a) && a[at] == r {
++				hits++
++				if hits >= 3 {
++					return true
++				}
++			}
++		}
++	}
++	return false
++}
++
++// makeSnapPackedGroup builds exact immutable ordinal roots of already
++// decoded descriptors. It is bounded and uses the incumbent flat charge
++// as its conservative admission comparison.
++func makeSnapPackedGroup(v []snapshotRootView) ([]*snapPackedRoots, int64) {
++	if len(v) < 2 || !snapCatalogPromising(v) {
++		return nil, 0
++	}
++	n := 0
++	var raw int64
++	for _, s := range v {
++		n += len(s.roots)
++		if n > snapRootCatalogCap {
++			return nil, 0
++		}
++		raw += snapshotFlatRootCharge(s.roots)
++	}
++	hint := min(n, len(v[0].roots)*5/4)
++	cat := &snapRootCatalog{rows: make([]snapshotRoot, 0, hint)}
++	ids := make(map[snapshotRoot]uint32, hint)
++	keys, uuids := make(map[string]string, hint), make(map[string]string, hint)
++	var textBytes, vecBytes int64
++	out := make([]*snapPackedRoots, len(v))
++	for i, s := range v {
++		p := &snapPackedRoots{cat: cat, ids: make([]uint32, len(s.roots))}
++		vecBytes += p.charge()
++		for j, r := range s.roots {
++			if k, ok := ids[r]; ok {
++				p.ids[j] = k
++				continue
++			}
++			if k, ok := keys[r.key]; ok {
++				r.key = k
++			} else {
++				keys[r.key] = r.key
++				textBytes += int64(len(r.key))
++			}
++			if u, ok := uuids[r.uuid]; ok {
++				r.uuid = u
++			} else {
++				uuids[r.uuid] = r.uuid
++				textBytes += int64(len(r.uuid))
++			}
++			k := uint32(len(cat.rows))
++			ids[r] = k
++			cat.rows = append(cat.rows, r)
++			p.ids[j] = k
++		}
++		out[i] = p
++	}
++	cat.charge = 48 + 64*int64(cap(cat.rows)) + textBytes
++	if cat.charge+vecBytes >= raw {
++		return nil, 0
++	}
++	return out, cat.charge + vecBytes
++}
++
++// snapMemoAttachPackedGroup adopts one compact catalog only if all of its
++// independently verified memo rows are still current and the whole group
++// fits the existing budget. No partially admitted catalog pins unrelated
++// roots, and later individual retirement charges the catalog until its
++// last memo reference is removed.
++func (s *Store) snapMemoAttachPackedGroup(es []snapshotCatalogEntry, v []snapshotRootView, p []*snapPackedRoots, cost int64) bool {
++	if len(p) == 0 || len(es) != len(p) || len(v) != len(p) {
++		return false
++	}
++	s.snapMemoMu.Lock()
++	defer s.snapMemoMu.Unlock()
++	cat := p[0].cat
++	if cat.refs != 0 || s.snapRootBytes+cost > snapshotMemoMaxRootBytes {
++		return false
++	}
++	for i, e := range es {
++		if e.desc == nil || e.memo == nil || s.snapMemo[e.id] != e.memo || e.memo.hasRoots() ||
++			len(e.desc.Entries) != p[i].n() || p[i].cat != cat {
++			return false
++		}
++	}
++	for i, e := range es {
++		c := *e.memo
++		c.packed, c.rootBytes = p[i], p[i].charge()
++		s.snapMemo[e.id] = &c
++		v[i].packed, v[i].roots = p[i], nil
++	}
++	cat.refs = len(p)
++	s.snapRootBytes += cost
++	return true
++}
++
++// scanSnapshotRootViews consumes the same independently verified snapshot
++// catalog. Compact tables alter only the retained representation.
++func (s *Store) scanSnapshotRootViews() ([]snapshotRootView, []VerifyIssue) {
++	full := func(id string) bool { m := s.snapMemoGet(id); return m == nil || !m.hasRoots() }
+ 	entries, issues := s.scanSnapshotCatalog(full, nil)
+ 	for _, e := range entries {
+-		if e.desc == nil && e.memo.roots == nil { // the memo was replaced between the two looks
++		if e.desc == nil && !e.memo.hasRoots() {
+ 			valid, issues := s.scanSnapshots()
+-			out := make([]snapshotRootSet, len(valid))
++			out := make([]snapshotRootView, len(valid))
+ 			for i := range valid {
+-				out[i] = snapshotRootSet{valid[i].SnapshotID, valid[i].SourceBucket, graphSnapPrint(&valid[i]), snapshotRootsOf(&valid[i])}
++				out[i] = snapshotRootView{id: valid[i].SnapshotID, bucket: valid[i].SourceBucket, fp: graphSnapPrint(&valid[i]), roots: snapshotRootsOf(&valid[i])}
+ 			}
+ 			return out, issues
+ 		}
+ 	}
+-	out := make([]snapshotRootSet, len(entries))
++	out := make([]snapshotRootView, len(entries))
+ 	for i, e := range entries {
+ 		if e.desc != nil {
+-			out[i] = snapshotRootSet{e.id, e.desc.SourceBucket, e.memo.fp, snapshotRootsOf(e.desc)}
+-			s.snapMemoAttachRoots(e.id, e.memo, out[i].roots, len(e.desc.Entries))
++			out[i] = snapshotRootView{id: e.id, bucket: e.desc.SourceBucket, fp: e.memo.fp, roots: snapshotRootsOf(e.desc)}
+ 		} else {
+-			out[i] = snapshotRootSet{e.id, e.memo.summary.SourceBucket, e.memo.fp, e.memo.roots}
++			out[i] = snapshotRootView{id: e.id, bucket: e.memo.summary.SourceBucket, fp: e.memo.fp, roots: e.memo.roots, packed: e.memo.packed}
++		}
++	}
++	for at := 0; at < len(entries); {
++		if entries[at].desc == nil {
++			at++
++			continue
++		}
++		end := at + 1
++		for end < len(entries) && end-at < snapRootCatalogGroup && entries[end].desc != nil && out[end].bucket == out[at].bucket {
++			end++
++		}
++		p, cost := makeSnapPackedGroup(out[at:end])
++		if !s.snapMemoAttachPackedGroup(entries[at:end], out[at:end], p, cost) {
++			for i := at; i < end; i++ {
++				e := entries[i]
++				s.snapMemoAttachRoots(e.id, e.memo, out[i].roots, len(e.desc.Entries))
++			}
++		}
++		at = end
++	}
++	return out, issues
++}
++
++// scanSnapshotRoots supplies a flat table to the existing local callers
++// and tests that request one. The ordinary reachability and membership
++// passes enumerate the verified view directly.
++func (s *Store) scanSnapshotRoots() ([]snapshotRootSet, []VerifyIssue) {
++	v, issues := s.scanSnapshotRootViews()
++	out := make([]snapshotRootSet, len(v))
++	for i, p := range v {
++		r := p.roots
++		if p.packed != nil {
++			r = make([]snapshotRoot, p.n())
++			for j := range r {
++				r[j] = p.root(j)
++			}
+ 		}
++		out[i] = snapshotRootSet{p.id, p.bucket, p.fp, r}
+ 	}
+ 	return out, issues
+ }

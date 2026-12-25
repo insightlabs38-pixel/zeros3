@@ -1,0 +1,236 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47480,19 +47480,21 @@
+ // liveGraph is the multiset the persistent roots of one mark reach (see above). Reads from other goroutines
+ // (ep.live.has through mpin) take mu; the mark that changes it holds it.
+ type liveGraph struct {
+-	mu     sync.RWMutex
+-	chunks *rcTable            // count: closure entries naming the chunk
+-	mans   *rcTable            // count: roots naming the manifest; ids: one of their UUIDs
+-	odd    map[[32]byte]string // manifests whose root UUID is not canonical
+-	uuids  map[[16]byte]uint32 // roots naming each manifest UUID
+-	oddIDs map[string]uint32
+-	snaps  map[string]graphSnap // snapshot ID -> its fingerprint and roots
+-	sroots int                  // snapshot roots kept (bounded by graphSnapRootCap)
+-	roots  int64
+-	cap    *nsCapture
+-	seq    uint64
+-	packs  map[[2]string]bool // the pack set when every live chunk was last checked
+-	loose  [][32]byte         // live chunks outside the locator at their check
++	mu            sync.RWMutex
++	chunks        *rcTable            // count: closure entries naming the chunk
++	mans          *rcTable            // count: roots naming the manifest; ids: one of their UUIDs
++	odd           map[[32]byte]string // manifests whose root UUID is not canonical
++	uuids         map[[16]byte]uint32 // roots naming each manifest UUID
++	oddIDs        map[string]uint32
++	snaps         map[string]graphSnap // snapshot ID -> its fingerprint and roots
++	sroots        int                  // snapshot roots kept (bounded by graphSnapRootCap)
++	snapRootBytes int64                // estimated retained flat tuples or shared block storage
++	snapLast      string               // last kept nonempty snapshot, for local block sharing
++	roots         int64
++	cap           *nsCapture
++	seq           uint64
++	packs         map[[2]string]bool // the pack set when every live chunk was last checked
++	loose         [][32]byte         // live chunks outside the locator at their check
+ 	// flipC, flipM: the chunks and manifests whose count crossed zero since the pack usage counts were taken
+ 	// (a parity set: present = liveness differs from then); nil until usage counts exist.
+ 	flipC, flipM map[[32]byte]bool
+@@ -47726,7 +47728,7 @@
+ // bytes estimates the graph's heap: its tables, maps and the loose list.
+ func (g *liveGraph) bytes() int64 {
+ 	n := g.chunks.bytes() + g.mans.bytes() + int64(len(g.uuids))*40 + int64(len(g.oddIDs)+len(g.odd))*96 +
+-		int64(len(g.snaps))*96 + int64(g.sroots)*64 + int64(cap(g.loose))*32 + int64(len(g.packs))*64 + int64(len(g.zero))*48
++		int64(len(g.snaps))*96 + g.snapRootBytes + int64(cap(g.loose))*32 + int64(len(g.packs))*64 + int64(len(g.zero))*48
+ 	for _, b := range g.bodies {
+ 		n += 160 + int64(cap(b.own))*40 + int64(cap(b.bases))*40
+ 	}
+@@ -47764,10 +47766,11 @@
+ // graphSnap is a snapshot the graph counts: the fingerprint of its entries and, while the budget allows, its
+ // roots, so that deleting it subtracts exactly what it added (without kept roots, deleting it rebuilds the graph).
+ type graphSnap struct {
+-	fp    [32]byte
+-	n     int // entries
+-	kept  bool
+-	roots []graphSnapRoot
++	fp     [32]byte
++	n      int // entries
++	kept   bool
++	roots  []graphSnapRoot   // flat or not yet installed
++	blocks []*graphSnapBlock // immutable, shared only after install
+ }
+ 
+ type graphSnapRoot struct {
+@@ -47784,6 +47787,117 @@
+ 	return string(nsAppendUUID(nil, r.uuid[:]))
+ }
+ 
++// Snapshot roots have strong temporal locality. Share immutable small blocks
++// only when enough of the immediately preceding kept snapshot matches, and
++// retain ordinary flat storage on dense/independent or short snapshots.
++const graphSnapBlockRows = 8
++const graphSnapTupleBytes = 72 // approximate retained 64-bit tuple size, as in graph.bytes
++type graphSnapBlock struct {
++	rows []graphSnapRoot
++	refs int // graph snapshots that own this immutable block
++}
++
++func (gs *graphSnap) rootCount() int {
++	if !gs.kept {
++		return 0
++	}
++	return gs.n
++}
++func (gs *graphSnap) blockRows(i int) []graphSnapRoot {
++	if gs.blocks != nil {
++		return gs.blocks[i].rows
++	}
++	lo := i * graphSnapBlockRows
++	return gs.roots[lo:min(lo+graphSnapBlockRows, len(gs.roots))]
++}
++func (gs *graphSnap) eachRoot(fn func(*graphSnapRoot)) {
++	if gs.blocks == nil {
++		for i := range gs.roots {
++			fn(&gs.roots[i])
++		}
++		return
++	}
++	for _, b := range gs.blocks {
++		for i := range b.rows {
++			fn(&b.rows[i])
++		}
++	}
++}
++
++// blockSnap converts an owned flat snapshot to independently allocated blocks;
++// unchanged blocks of a compact base are shared, never slices of a flat array.
++// Held: graph mark, or a private graph builder.
++func (g *liveGraph) blockSnap(gs graphSnap, base *graphSnap) graphSnap {
++	n := (len(gs.roots) + graphSnapBlockRows - 1) / graphSnapBlockRows
++	gs.blocks = make([]*graphSnapBlock, n)
++	g.snapRootBytes += int64(cap(gs.blocks)) * 8
++	for i := range gs.blocks {
++		lo := i * graphSnapBlockRows
++		rows := gs.roots[lo:min(lo+graphSnapBlockRows, len(gs.roots))]
++		if base != nil && slices.Equal(rows, base.blocks[i].rows) {
++			b := base.blocks[i]
++			b.refs++
++			gs.blocks[i] = b
++		} else {
++			b := &graphSnapBlock{rows: slices.Clone(rows), refs: 1}
++			gs.blocks[i] = b
++			g.snapRootBytes += int64(cap(b.rows))*graphSnapTupleBytes + 32
++		}
++	}
++	gs.roots = nil
++	return gs
++}
++func (g *liveGraph) installSnap(id string, gs graphSnap) {
++	n := gs.rootCount()
++	if n > 0 {
++		base, had := g.snaps[g.snapLast]
++		matched := 0
++		if n >= 64 && had && base.kept && base.n == n {
++			for i := 0; i < (n+graphSnapBlockRows-1)/graphSnapBlockRows; i++ {
++				lo := i * graphSnapBlockRows
++				rows := gs.roots[lo:min(lo+graphSnapBlockRows, n)]
++				if slices.Equal(rows, base.blockRows(i)) {
++					matched += len(rows)
++				}
++			}
++		}
++		// A quarter shared amortizes both block headers and converting a flat
++		// base; keep dense snapshots flat and avoid retaining dead flat arrays.
++		if matched >= n/4 && n >= 64 {
++			if base.blocks == nil {
++				g.snapRootBytes -= int64(cap(base.roots)) * graphSnapTupleBytes
++				base = g.blockSnap(base, nil)
++				g.snaps[g.snapLast] = base
++			}
++			gs = g.blockSnap(gs, &base)
++		} else {
++			g.snapRootBytes += int64(cap(gs.roots)) * graphSnapTupleBytes
++		}
++		g.snapLast = id
++	}
++	g.sroots += n
++	g.snaps[id] = gs
++}
++func (g *liveGraph) dropSnap(id string) {
++	gs := g.snaps[id]
++	g.sroots -= gs.rootCount()
++	if gs.blocks == nil {
++		g.snapRootBytes -= int64(cap(gs.roots)) * graphSnapTupleBytes
++	} else {
++		g.snapRootBytes -= int64(cap(gs.blocks)) * 8
++		for _, b := range gs.blocks {
++			b.refs--
++			if b.refs == 0 {
++				g.snapRootBytes -= int64(cap(b.rows))*graphSnapTupleBytes + 32
++			}
++		}
++	}
++	if g.snapLast == id {
++		g.snapLast = ""
++	}
++	delete(g.snaps, id)
++}
++
+ // graphSnapRootCap bounds the snapshot roots one graph keeps (about 64 B each).
+ var graphSnapRootCap = 1 << 18
+ 
+@@ -48297,7 +48411,7 @@
+ 		sn := ce.desc
+ 		gs := newGraphSnap(sn, sroots)
+ 		g.snapTiers(&gs, sn.SourceBucket, func(i int) string { return sn.Entries[i].Key })
+-		sroots += len(gs.roots)
++		sroots += gs.rootCount()
+ 		newSnaps[sn.SnapshotID] = gs
+ 		for _, se := range sn.Entries {
+ 			sum, err := decodeHexSHA256(se.ManifestSHA256)
+@@ -48316,9 +48430,7 @@
+ 			return res, "snapshot dropped"
+ 		}
+ 		dropped = append(dropped, id)
+-		for i := range gs.roots {
+-			d.root(gs.roots[i].sha, gs.roots[i].id(), -1, gs.roots[i].t)
+-		}
++		gs.eachRoot(func(r *graphSnapRoot) { d.root(r.sha, r.id(), -1, r.t) })
+ 	}
+ 
+ 	// The namespace: every key set since the previous capture, old roots out, new roots in.
+@@ -48679,12 +48791,10 @@
+ 	ls.apply(&g.lists)
+ 	g.roots += d.roots
+ 	for _, id := range dropped {
+-		g.sroots -= len(g.snaps[id].roots)
+-		delete(g.snaps, id)
++		g.dropSnap(id)
+ 	}
+-	for id, gs := range newSnaps {
+-		g.snaps[id] = gs
+-		g.sroots += len(gs.roots)
++	for _, id := range slices.Sorted(maps.Keys(newSnaps)) {
++		g.installSnap(id, newSnaps[id])
+ 	}
+ 	g.cap.release()
+ 	g.cap, ep.cap = c, nil
+@@ -50540,8 +50650,7 @@
+ 		if o.graph != nil {
+ 			gs := newGraphSnapRoots(sn.fp, sn.roots, o.graph.g.sroots)
+ 			o.graph.g.snapTiers(&gs, sn.bucket, func(i int) string { return sn.roots[i].key })
+-			o.graph.g.snaps[sn.id] = gs
+-			o.graph.g.sroots += len(gs.roots)
++			o.graph.g.installSnap(sn.id, gs)
+ 		}
+ 		for _, se := range sn.roots {
+ 			res.SnapshotRootCount++
+@@ -50553,8 +50662,7 @@
+ 		if o.graph != nil {
+ 			gs := newGraphSnap(&snap, o.graph.g.sroots)
+ 			o.graph.g.snapTiers(&gs, snap.SourceBucket, func(i int) string { return snap.Entries[i].Key })
+-			o.graph.g.snaps[snap.SnapshotID] = gs
+-			o.graph.g.sroots += len(gs.roots)
++			o.graph.g.installSnap(snap.SnapshotID, gs)
+ 		}
+ 		for _, se := range snap.Entries {
+ 			res.SnapshotRootCount++
