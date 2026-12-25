@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -68557,10 +68557,22 @@
+ 	var due time.Time
+ 	var total int64 // stored bytes of the batch
+ 	slices.SortFunc(bulky, func(a, b looseCand) int { return bytes.Compare(a.sum[:], b.sum[:]) })
++	probeCandidates, beforeProbe := bulky, rep.LooseProbed
+ 	bulky, err := s.looseCompressible(bulky, opt.BlockLog, checkpoint, rep)
+ 	if err != nil {
+ 		return redundant, err
+ 	}
++	// Probe results apply to this mark. Newly classified opaque chunks were
++	// not in opaque at enumeration; include them before pricing the existing
++	// age, aggregate size and pass byte limits, so an idle store retains
++	// its actual due time without waiting for another complete mark.
++	if rep.LooseProbed > beforeProbe && maintPackOpaqueOn && packRefOn && opt.BlockLog == 0 {
++		for _, c := range probeCandidates {
++			if compresses, known := v.compresses[c.sum]; known && !compresses {
++				opaque = append(opaque, c)
++			}
++		}
++	}
+ 	// The two groups are priced apart (DF125): files that win little must not hide what the others win.
+ 	for _, cands := range [][]looseCand{small, bulky} {
+ 		if len(cands) == 0 {
+@@ -156672,7 +156684,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b7615aeb44534047b87305e394932f89a0a6bb4066bd9af619f7e30072cc906a"
++const rgProducerSource = "ae7e2f4905dd40a6229b1492927aae96b0d5d3e8e6533520e8b572d914682726"
+ 
+ // END rgProducerSource
+ 

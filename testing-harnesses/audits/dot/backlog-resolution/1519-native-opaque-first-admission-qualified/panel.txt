@@ -1,0 +1,33 @@
+=== RUN   TestBacklogOpaqueFirstPass1519
+=== RUN   TestBacklogOpaqueFirstPass1519/old
+    zeros3_backlog_opaque1519_test.go:39: opaque1519 cohort=old pass=0 loose-before=55 probed=54 known-opaque=0 packed=54 deferred=0 due=none idle=false idle-due=none packs-written=1
+    zeros3_backlog_opaque1519_test.go:39: opaque1519 cohort=old pass=1 loose-before=55 probed=0 known-opaque=0 packed=0 deferred=0 due=none idle=true idle-due=2026-12-29T21:59:19Z packs-written=0
+2026/12/25 16:59:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogOpaqueFirstPass1519/young
+    zeros3_backlog_opaque1519_test.go:39: opaque1519 cohort=young pass=0 loose-before=55 probed=54 known-opaque=54 packed=0 deferred=0 due=2026-12-25T22:59:19Z idle=true idle-due=2026-12-25T22:59:19Z packs-written=0
+    zeros3_backlog_opaque1519_test.go:39: opaque1519 cohort=young pass=1 loose-before=55 probed=0 known-opaque=54 packed=0 deferred=0 due=2026-12-25T22:59:19Z idle=true idle-due=2026-12-25T22:59:19Z packs-written=0
+2026/12/25 16:59:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogOpaqueFirstPass1519/undersized
+    zeros3_backlog_opaque1519_test.go:39: opaque1519 cohort=undersized pass=0 loose-before=13 probed=13 known-opaque=13 packed=0 deferred=0 due=none idle=true idle-due=none packs-written=0
+    zeros3_backlog_opaque1519_test.go:39: opaque1519 cohort=undersized pass=1 loose-before=13 probed=0 known-opaque=13 packed=0 deferred=0 due=none idle=true idle-due=none packs-written=0
+2026/12/25 16:59:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogOpaqueFirstPass1519/disabled
+    zeros3_backlog_opaque1519_test.go:39: opaque1519 cohort=disabled pass=0 loose-before=55 probed=54 known-opaque=54 packed=0 deferred=0 due=none idle=true idle-due=none packs-written=0
+    zeros3_backlog_opaque1519_test.go:39: opaque1519 cohort=disabled pass=1 loose-before=55 probed=0 known-opaque=54 packed=0 deferred=0 due=none idle=true idle-due=none packs-written=0
+2026/12/25 16:59:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogOpaqueFirstPass1519/capped
+    zeros3_backlog_opaque1519_test.go:39: opaque1519 cohort=capped pass=0 loose-before=55 probed=54 known-opaque=54 packed=0 deferred=0 due=none idle=true idle-due=none packs-written=0
+    zeros3_backlog_opaque1519_test.go:39: opaque1519 cohort=capped pass=1 loose-before=55 probed=0 known-opaque=54 packed=0 deferred=0 due=none idle=true idle-due=none packs-written=0
+2026/12/25 16:59:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogOpaqueFirstPass1519/real-source-gzip
+    zeros3_backlog_opaque1519_test.go:39: opaque1519 cohort=real-source-gzip pass=0 loose-before=57 probed=53 known-opaque=0 packed=52 deferred=0 due=none idle=false idle-due=none packs-written=1
+    zeros3_backlog_opaque1519_test.go:39: opaque1519 cohort=real-source-gzip pass=1 loose-before=57 probed=0 known-opaque=0 packed=0 deferred=0 due=none idle=true idle-due=2026-12-29T21:59:19Z packs-written=0
+2026/12/25 16:59:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBacklogOpaqueFirstPass1519 (1.85s)
+    --- PASS: TestBacklogOpaqueFirstPass1519/old (0.13s)
+    --- PASS: TestBacklogOpaqueFirstPass1519/young (0.05s)
+    --- PASS: TestBacklogOpaqueFirstPass1519/undersized (0.03s)
+    --- PASS: TestBacklogOpaqueFirstPass1519/disabled (0.05s)
+    --- PASS: TestBacklogOpaqueFirstPass1519/capped (0.05s)
+    --- PASS: TestBacklogOpaqueFirstPass1519/real-source-gzip (1.53s)
+PASS
