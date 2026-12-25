@@ -24,10 +24,9 @@ type verifiedManifestCacheEntry struct {
 
 func (s *Store) referenceReachability(deep bool, obs rootObserver) (reachabilityResult, error) {
 	res := reachabilityResult{
-		ReferencedManifests: map[string]bool{},
-		ManifestSHA:         map[string][32]byte{},
-		ReferencedChunks:    map[string]bool{},
-		ChunkLength:         map[string]int64{},
+		mans:             &manifestSet{},
+		ReferencedChunks: map[string]bool{},
+		ChunkLength:      map[string]int64{},
 	}
 
 	jf, err := os.Open(filepath.Join(s.root, "journal", "visibility.log"))
@@ -115,8 +114,9 @@ func (s *Store) referenceReachability(deep bool, obs rootObserver) (reachability
 		if !cached.structurallyOK {
 			return manifestV1{}, false
 		}
-		res.ReferencedManifests[manifestUUID] = true
-		res.ManifestSHA[manifestUUID] = manifestSHA
+		if p, fresh := res.mans.add(manifestUUID, manifestSHA); !fresh {
+			res.mans.shas[p] = manifestSHA
+		}
 		return cached.man, true
 	}
 

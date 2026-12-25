@@ -366,7 +366,7 @@ func compareReachability(t *testing.T, s *Store, deep bool, what string) {
 		ref.ManifestsChecked != got.ManifestsChecked || ref.ChunksChecked != got.ChunksChecked {
 		fail("counters differ:\nref=%+v\ngot=%+v", ref, got)
 	}
-	if !maps.Equal(ref.ReferencedManifests, got.ReferencedManifests) || !maps.Equal(ref.ManifestSHA, got.ManifestSHA) {
+	if !maps.Equal(ref.manifestMap(), got.manifestMap()) {
 		fail("manifest sets differ")
 	}
 	if !maps.Equal(ref.ReferencedChunks, got.ReferencedChunks) {

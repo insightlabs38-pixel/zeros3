@@ -200,13 +200,13 @@ func df49Check(t *testing.T, s *Store, name string, rr reachabilityResult) {
 		t.Fatalf("%s: live chunks (%d) differ from the full scan (%d)", name, len(gotChunks), len(wantChunks))
 	}
 	wantMans := map[[32]byte]bool{}
-	for _, sha := range orr.ManifestSHA {
+	for _, sha := range orr.manifestMap() {
 		wantMans[sha] = true
 	}
 	if !maps.Equal(gotMans, wantMans) {
 		t.Fatalf("%s: live manifests (%d) differ from the full scan (%d)", name, len(gotMans), len(wantMans))
 	}
-	for id := range orr.ReferencedManifests {
+	for id := range orr.manifestMap() {
 		if !rr.refManifest(id) {
 			t.Fatalf("%s: manifest UUID %s live in the full scan, not in the mark", name, id)
 		}
@@ -235,10 +235,7 @@ func df49CheckGraph(t *testing.T, s *Store, name string, want df49Counts) {
 			}
 		}
 	}
-	for u, n := range g.uuids {
-		gu[string(nsAppendUUID(nil, u[:]))] = n
-	}
-	maps.Copy(gu, g.oddIDs)
+	maps.Copy(gu, g.uuidMap())
 	if !maps.Equal(gm, want.mans) {
 		t.Fatalf("%s: manifest root counts differ (%d vs %d manifests)", name, len(gm), len(want.mans))
 	}

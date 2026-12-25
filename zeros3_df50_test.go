@@ -71,7 +71,7 @@ func df50NoDeadEntries(t *testing.T, s *Store, label string) {
 		t.Fatalf("%s: oracle scan has issues: %+v", label, rr.Issues)
 	}
 	liveMans := map[[32]byte]bool{}
-	for _, sha := range rr.ManifestSHA {
+	for _, sha := range rr.manifestMap() {
 		liveMans[sha] = true
 	}
 	for k := range df50Chunks(s) {
