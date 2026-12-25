@@ -1,0 +1,11 @@
+TestAstraFusedPins
+TestDF125OverlappedReads
+TestDF42ServedReadsExact
+=== RUN   TestAstraFusedPins
+--- PASS: TestAstraFusedPins (0.07s)
+=== RUN   TestDF125OverlappedReads
+--- PASS: TestDF125OverlappedReads (13.53s)
+=== RUN   TestDF42ServedReadsExact
+    zeros3_df42_test.go:210: {Entries:268 Bytes:1921732 Budget:16777216 Hits:4489 First:534 Misses:535 Admits:535 Evictions:0 Waits:0}
+--- PASS: TestDF42ServedReadsExact (1.02s)
+PASS

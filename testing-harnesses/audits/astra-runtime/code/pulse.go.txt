@@ -1,0 +1,262 @@
+package main
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"os/exec"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func pulseStats(name string, v []int64) {
+	slices.Sort(v)
+	n := len(v)
+	if n > 0 {
+		fmt.Printf("phase=%s count=%d p50=%d p95=%d p99=%d max=%d\n", name, n, v[(n-1)/2], v[(95*n-1)/100], v[(99*n-1)/100], v[n-1])
+	}
+}
+
+func pulseGet(t *testing.T, client *http.Client, s testSigner, url string, want, buf []byte) bool {
+	req := mustSignedRequest(t, s, "GET", url, nil)
+	resp, e := client.Do(req)
+	if e != nil {
+		t.Error(e)
+		return false
+	}
+	defer resp.Body.Close()
+	n, e := io.ReadFull(resp.Body, buf)
+	if n != len(want) || resp.StatusCode != 200 || resp.ContentLength != int64(len(want)) || e != io.ErrUnexpectedEOF || !bytes.Equal(buf[:n], want) {
+		t.Errorf("wrong response: %d %d %v", resp.StatusCode, n, e)
+		return false
+	}
+	return true
+}
+
+// One separate process on the same CPU quota. A late response drops
+// intervening slots, never launches a catch-up burst. Record both
+// dispatch delay and request latency. No network targets from flags.
+func TestAstraPulseSide(t *testing.T) {
+	if os.Getenv("ASTRA_SUBPROCESS") != "1" {
+		t.Skip("child only")
+	}
+	_, signer := newTestServerAndSigner(t)
+	client := &http.Client{Transport: &http.Transport{}, Timeout: 5 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	defer client.CloseIdleConnections()
+	var port int
+	_, err := fmt.Fscan(os.Stdin, &port)
+	mustOK(t, err)
+	if port <= 0 || port > 65535 {
+		t.Fatal("invalid loopback port")
+	}
+	url := fmt.Sprintf("http://127.0.0.1:%d/b/small", port)
+	expected := genRandomBytes(31, 4096)
+	buf := make([]byte, len(expected)+1)
+	if !pulseGet(t, client, signer, url, expected, buf) {
+		return
+	}
+	fmt.Println("ready")
+	var signal int
+	_, err = fmt.Fscan(os.Stdin, &signal)
+	mustOK(t, err)
+	if signal != 1 {
+		t.Fatal("start")
+	}
+	const period = 4 * time.Millisecond
+	const slots = 750
+	begin := time.Now()
+	var delay, service, due []int64
+	for i := 0; i < slots; {
+		target := begin.Add(time.Duration(i) * period)
+		if d := time.Until(target); d > 0 {
+			time.Sleep(d)
+		}
+		start := time.Now()
+		if !pulseGet(t, client, signer, url, expected, buf) {
+			return
+		}
+		stop := time.Now()
+		delay = append(delay, start.Sub(target).Microseconds())
+		service = append(service, stop.Sub(start).Microseconds())
+		due = append(due, stop.Sub(target).Microseconds())
+		i = max(i+1, int(stop.Sub(begin)/period)+1)
+	}
+	fmt.Println("latUS", service)
+	fmt.Printf("slots=%d missed=%d\n", slots, slots-len(due))
+	pulseStats("scheduled", due)
+	pulseStats("startLag", delay)
+	pulseStats("roundtrip", service)
+}
+
+func TestAstraPulse(t *testing.T) {
+	useProductionLayout(t)
+	l := authHistoryLab(t, 871, 5, 4719017)
+	l.reclaim()
+	l.migrate(AuthPolicy{MaxDepth: 2, MinSaving: 0.05})
+	l.reclaim()
+	l.put("bulk", genRandomBytes(35, 8<<20))
+	l.put("small", genRandomBytes(31, 4096))
+	l.close()
+	l.open()
+	want := l.want["k4"]
+	rec, err := l.s.authLoad(sha256Sum(want))
+	mustOK(t, err)
+	if rec == nil || rec.Form != authFormDelta || rec.Depth != 2 {
+		t.Fatal("missing history")
+	}
+	fmt.Printf("history=%x form=%d depth=%d procs=%d\n", sha256Sum(want), rec.Form, rec.Depth, runtime.GOMAXPROCS(0))
+	srv, signer := newTestServerAndSignerFor(t, l.s)
+	var mu sync.Mutex
+	var handler []int64
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		start := time.Now()
+		srv.ServeHTTP(w, r)
+		if r.URL.Path == "/b/small" {
+			us := time.Since(start).Microseconds()
+			mu.Lock()
+			handler = append(handler, us)
+			mu.Unlock()
+		}
+	}))
+	defer ts.Close()
+	addr, ok := strings.CutPrefix(ts.URL, "http://127.0.0.1:")
+	if !ok {
+		t.Fatal("loopback only")
+	}
+	port, e := strconv.Atoi(addr)
+	mustOK(t, e)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run", "^TestAstraPulseSide$")
+	cmd.Env = append(os.Environ(), "ASTRA_SUBPROCESS=1", "GOMAXPROCS=1")
+	cmd.Stderr = os.Stderr
+	in, e := cmd.StdinPipe()
+	mustOK(t, e)
+	defer in.Close()
+	out, e := cmd.StdoutPipe()
+	mustOK(t, e)
+	mustOK(t, cmd.Start())
+	fmt.Fprintln(in, port)
+	stream := bufio.NewReader(out)
+	ready, e := stream.ReadString('\n')
+	if e != nil || ready != "ready\n" {
+		_ = cmd.Process.Kill()
+		_ = cmd.Wait()
+		t.Fatal("child initialization", ready, e)
+	}
+	count, e := strconv.Atoi(os.Getenv("PULSE_CLIENTS"))
+	mustOK(t, e)
+	if count < 0 || count > 8 {
+		t.Fatal("load")
+	}
+	var wg sync.WaitGroup
+	stop := make(chan struct{})
+	lat := make([][]int64, count)
+	work := os.Getenv("PULSE_WORK")
+	if work != "k4" && work != "bulk" && work != "mix" {
+		t.Fatal("work")
+	}
+	keys := make([]string, count)
+	for i := range keys {
+		keys[i] = work
+		if work == "mix" {
+			keys[i] = []string{"k4", "bulk"}[i%2]
+		}
+	}
+	client := ts.Client()
+	client.Timeout = 10 * time.Second
+	throttle := func() [3]int64 {
+		var r [3]int64
+		v, err := os.ReadFile("/sys/fs/cgroup/cpu.stat")
+		if err == nil {
+			f := strings.Fields(string(v))
+			for j, k := range []string{"nr_periods", "nr_throttled", "throttled_usec"} {
+				if i := slices.Index(f, k); i >= 0 && i+1 < len(f) {
+					r[j], _ = strconv.ParseInt(f[i+1], 10, 64)
+				}
+			}
+		}
+		return r
+	}
+
+	before := throttle()
+	var u, v syscall.Rusage
+	mustOK(t, syscall.Getrusage(syscall.RUSAGE_SELF, &u))
+	begin := time.Now()
+	for i := range count {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			key := keys[i]
+			want := l.want[key]
+			buf := make([]byte, len(want)+1)
+			for {
+				select {
+				case <-stop:
+					return
+				default:
+				}
+				start := time.Now()
+				if !pulseGet(t, client, signer, ts.URL+"/b/"+key, want, buf) {
+					return
+				}
+				lat[i] = append(lat[i], time.Since(start).Microseconds())
+			}
+		}()
+	}
+	fmt.Fprintln(in, 1)
+	report, e := io.ReadAll(stream)
+	close(stop)
+	wg.Wait()
+	mustOK(t, cmd.Wait())
+	mustOK(t, e)
+	wall := time.Since(begin)
+	after := throttle()
+	mustOK(t, syscall.Getrusage(syscall.RUSAGE_SELF, &v))
+	fmt.Printf("periods=%d throttled=%d throttledUS=%d cpuUS=%d maxRSSKiB=%d\n", after[0]-before[0], after[1]-before[1], after[2]-before[2], (v.Utime.Nano()+v.Stime.Nano()-u.Utime.Nano()-u.Stime.Nano())/1000, v.Maxrss)
+	ts.Close()
+	seq, summary, ok := strings.Cut(string(report), "\n")
+	if !ok || !strings.HasPrefix(seq, "latUS [") || !strings.HasSuffix(summary, "PASS\n") {
+		t.Fatal(string(report))
+	}
+	fmt.Print(strings.TrimSuffix(summary, "PASS\n"))
+	us := strings.Fields(strings.TrimSuffix(strings.TrimPrefix(seq, "latUS ["), "]"))
+	mu.Lock()
+	mu.Unlock()
+	if len(handler) < 2 || len(handler) != 1+len(us) {
+		t.Fatal("no side traffic")
+	}
+	// Body transfer may overlap the last part of ServeHTTP.
+	// Keep signed differences, including negative ones.
+	outside := make([]int64, len(us))
+	for i, z := range us {
+		val, e := strconv.ParseInt(z, 10, 64)
+		mustOK(t, e)
+		outside[i] = val - handler[i+1]
+	}
+	pulseStats("overhead", outside)
+	pulseStats("handler", handler[1:])
+	var all []int64
+	total := 0
+	for i, v := range lat {
+		total += len(l.want[keys[i]]) * len(v)
+		fmt.Printf("worker=%d key=%s count=%d\n", i, keys[i], len(v))
+		all = append(all, v...)
+	}
+	if count > 0 && len(all) == 0 {
+		t.Fatal("no foreground")
+	}
+	pulseStats("large", all)
+	fmt.Printf("clients=%d wallMS=%d MBs=%.1f\n", count, wall.Milliseconds(), float64(total)/wall.Seconds()/1e6)
+}

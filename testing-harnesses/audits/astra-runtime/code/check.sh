@@ -3,6 +3,9 @@
 set -eu
 bin=$1
 case "$2" in
+ turn) sel='^(TestAstraSharedOffers|TestAstraDispatchTransition|TestAstraPipeBudget|TestAstraRunFlight|TestAstraWindowContention|TestAstraNestedDestinations|TestDF125OverlappedReads|TestP2_PipelinedStreamsFailSafeAndLeakNothing)$'; n=8;;
+ turn-retired) sel='^(TestAstraDispatchTransition|TestAstraPieceSteps|TestDF42ServedReadsExact)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
+ turn-race) sel='^(TestAstraSharedOffers|TestAstraDispatchTransition|TestDF125OverlappedReads|TestP2_PipeReaderCloseSemantics)$'; n=4;;
  fused) sel='^(TestAstraFusedPins|TestAstraPieceSteps|TestDF106RawFramesCorruptPiece|TestDF127ServedLongReads|TestDF127SparseUnits|TestAstraLiteralPieces)$'; n=6;;
  fused-retired) sel='^(TestAstraFusedPins|TestDF42ServedReadsExact|TestDF125OverlappedReads)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
  fused-race) sel='^(TestAstraFusedPins|TestAstraPieceSteps|TestDF125OverlappedReads)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;

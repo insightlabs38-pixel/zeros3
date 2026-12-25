@@ -1,0 +1,92 @@
+binary=../astra/cn phase=retained
+origin=28d760ce44468fe3d4103227a3a5bc7d152423f5d1bb5c19fe5fd90498da755b bytes=28238898 procs=3 workers=2
+chunkHits=14041 misses=3561 admits=435 evictions=0 keptB=9243572 budgetB=33554432
+gcRuns=27 gcPauseUS=14003
+periods=40 throttled=0 throttledUS=0
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:0 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:0 SpanMisses:0 SpanKept:0}
+programs={Entries:3144 Bytes:9550704 Budget:16777216 Hits:119472 First:3224 Misses:3224 Admits:3144 Evictions:0 Waits:0}
+case=exe/0/1/40 MBs=284.2 wallMS=3974.34 cpuUSop=144175.4 first50=24707 first95=30713 p50=93700 p95=126322 p99=153018 heapBop=51794601 allocOp=14838 rssKiB=225680 packBop=0 preads=0.00 syscr=25254 syscw=569 diskR=0 diskW=0 scrub=0
+PASS
+File: cn
+Build ID: 3a00db1e24812508151a0f2ac073803217cc3db1
+Type: cpu
+Time: 2026-12-25 03:17:43 EST
+Duration: 3.98s, Total samples = 5.67s (142.56%)
+Showing nodes accounting for 5.01s, 88.36% of 5.67s total
+Dropped 119 nodes (cum <= 0.03s)
+Showing top 16 nodes out of 143
+      flat  flat%   sum%        cum   cum%
+     1.72s 30.34% 30.34%      1.99s 35.10%  zeros3.infFast
+     1.23s 21.69% 52.03%      1.23s 21.69%  crypto/internal/fips140/sha256.blockSHANI
+     0.53s  9.35% 61.38%      0.53s  9.35%  internal/runtime/syscall/linux.Syscall6
+     0.30s  5.29% 66.67%      0.30s  5.29%  runtime.memclrNoHeapPointers
+     0.30s  5.29% 71.96%      0.30s  5.29%  runtime.memmove
+     0.28s  4.94% 76.90%      0.28s  4.94%  zeros3.(*authDeltaBody).noteFrame
+     0.12s  2.12% 79.01%      0.12s  2.12%  encoding/binary.littleEndian.PutUint64 (inline)
+     0.10s  1.76% 80.78%      0.11s  1.94%  encoding/binary.littleEndian.Uint64 (inline)
+     0.10s  1.76% 82.54%      0.23s  4.06%  zeros3.xdParseHeader
+     0.07s  1.23% 83.77%      0.07s  1.23%  encoding/binary.Uvarint (inline)
+     0.06s  1.06% 84.83%      0.06s  1.06%  memeqbody
+     0.06s  1.06% 85.89%      0.06s  1.06%  runtime.asyncPreempt
+     0.04s  0.71% 86.60%      0.04s  0.71%  runtime.madvise
+     0.04s  0.71% 87.30%      0.47s  8.29%  zeros3.(*authLong).pieceSteps
+     0.03s  0.53% 87.83%      0.05s  0.88%  runtime.(*mcache).refill
+     0.03s  0.53% 88.36%      3.07s 54.14%  zeros3.(*authLong).fillDelta
+File: cn
+Build ID: 3a00db1e24812508151a0f2ac073803217cc3db1
+Type: cpu
+Time: 2026-12-25 03:17:43 EST
+Duration: 3.98s, Total samples = 5.67s (142.56%)
+Active filters:
+   ignore=net/http|internal/poll
+Showing nodes accounting for 2.52s, 44.44% of 5.67s total
+Dropped 109 nodes (cum <= 0.03s)
+Showing top 20 nodes out of 91
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      2.68s 47.27%  zeros3.(*authLong).each.func1
+         0     0%     0%      2.42s 42.68%  zeros3.(*authLong).fill
+     0.03s  0.53%  0.53%      2.42s 42.68%  zeros3.(*authLong).fillDelta
+         0     0%  0.53%      2.42s 42.68%  zeros3.(*authObjReader).fill
+         0     0%  0.53%      2.42s 42.68%  zeros3.(*authObjReader).nextOverlapped.func2
+         0     0%  0.53%      2.30s 40.56%  zeros3.(*authLong).each
+         0     0%  0.53%      2.06s 36.33%  zeros3.(*authLong).step
+         0     0%  0.53%      1.86s 32.80%  zeros3.(*authLong).loadProgram
+         0     0%  0.53%      1.86s 32.80%  zeros3.(*authLong).program
+         0     0%  0.53%      1.83s 32.28%  zeros3.(*authLong).fillDelta.func2
+         0     0%  0.53%      1.82s 32.10%  zeros3.(*authLong).loadProgram.func1
+     0.01s  0.18%  0.71%      1.64s 28.92%  zeros3.xdLowerFrame
+         0     0%  0.71%      1.56s 27.51%  zeros3.inflateIn
+         0     0%  0.71%      1.56s 27.51%  zeros3.inflateInto
+     1.29s 22.75% 23.46%      1.49s 26.28%  zeros3.infFast
+         0     0% 23.46%      1.19s 20.99%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0% 23.46%      1.19s 20.99%  crypto/internal/fips140/sha256.block
+     1.19s 20.99% 44.44%      1.19s 20.99%  crypto/internal/fips140/sha256.blockSHANI
+         0     0% 44.44%      1.15s 20.28%  zeros3.(*authObjReader).nextOverlapped.func1
+         0     0% 44.44%      0.90s 15.87%  zeros3.(*xdProgCache).loadAs
+File: cn
+Build ID: 3a00db1e24812508151a0f2ac073803217cc3db1
+Type: alloc_space
+Time: 2026-12-25 03:17:47 EST
+Active filters:
+   focus=authObjReader|authLong|manifestReader|packRunReader|longReader|authOpenSer…
+Showing nodes accounting for 1984.55MB, 79.56% of 2494.55MB total
+Showing top 18 nodes out of 111
+      flat  flat%   sum%        cum   cum%
+  663.37MB 26.59% 26.59%   671.63MB 26.92%  zeros3.xdLowerFrame
+  446.39MB 17.89% 44.49%   446.39MB 17.89%  zeros3.(*authScratch).borrow
+  257.78MB 10.33% 54.82%  1003.98MB 40.25%  zeros3.(*authLong).loadProgram.func1
+  188.44MB  7.55% 62.38%   188.44MB  7.55%  zeros3.xdParseHeader
+  148.60MB  5.96% 68.33%   148.60MB  5.96%  zeros3.directStep
+   88.22MB  3.54% 71.87%    88.22MB  3.54%  os.readFileContents
+   53.56MB  2.15% 74.02%   255.72MB 10.25%  zeros3.(*authCtx).newDelta
+   52.51MB  2.10% 76.12%    52.51MB  2.10%  zeros3.(*authLong).scatter
+   22.78MB  0.91% 77.03%  1028.45MB 41.23%  zeros3.(*authLong).step
+   15.72MB  0.63% 77.66%   123.84MB  4.96%  zeros3.(*authLong).pieceSteps
+   14.54MB  0.58% 78.25%    14.54MB  0.58%  zeros3.getRunBuf
+    9.12MB  0.37% 78.61%     9.12MB  0.37%  bytes.Clone (inline)
+    7.70MB  0.31% 78.92%     7.70MB  0.31%  zeros3.infRoom (inline)
+    5.67MB  0.23% 79.15%  1156.76MB 46.37%  zeros3.(*authLong).fillDelta
+    5.07MB   0.2% 79.35%       15MB   0.6%  zeros3.(*authCtx).keepPiece
+    2.25MB  0.09% 79.44%  1198.09MB 48.03%  zeros3.(*authLong).each.func1
+    1.47MB 0.059% 79.50%     1.47MB 0.059%  zeros3.unmarshalAuthRecord
+    1.38MB 0.055% 79.56%     1.38MB 0.055%  zeros3.(*authCtx).flight
