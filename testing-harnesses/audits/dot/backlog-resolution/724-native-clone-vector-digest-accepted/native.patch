@@ -1,0 +1,136 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -142417,7 +142417,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "322ff716da8b4b6ec7a750e510951c4963e1de7c57ac3843b4987b7015fbc323"
++const rgProducerSource = "c8b1044166d3272e2126f0333af491c51aa3cb14f1991d605bf28816a81a9a10"
+ 
+ // END rgProducerSource
+ 
+@@ -190887,26 +190887,116 @@
+ 	return nil
+ }
+ 
++// digestExtentVector is an auxiliary equality key for a pinned immutable
++// file tree generation. The serialized row ends and full values (not merely
++// digests) plus logical size must match before content hashes can be shared.
++// An unavailable/large/invalid vector leaves the caller on its normal read
++// path; that path still reports any actual content or metadata error.
++func (r *FileTreeReader) digestExtentVector(ino uint64, size int64) []byte {
++	const limit = 64 << 10
++	b := binary.LittleEndian.AppendUint64(nil, uint64(size))
++	prefix := ftKey(ino, ftKindExtent)
++	it := r.st.view.iter(prefix)
++	var last int64
++	for it.next() && strings.HasPrefix(it.key, prefix) {
++		e, err := ftDecodeExtent(it.key, it.val)
++		if err != nil || len(it.key) != 17 || e.start() < last || e.end > size || len(b)+8+10+len(it.val) > limit {
++			return nil
++		}
++		last = e.end
++		b = append(b, it.key[9:]...)
++		b = binary.AppendUvarint(b, uint64(len(it.val)))
++		b = append(b, it.val...)
++	}
++	if it.err() != nil {
++		return nil
++	}
++	return b
++}
++
+ // Digest returns a SHA-256 over what a user of the generation sees, whatever its representation: every path with its
+ // type, mode, owner, time and link target, the SHA-256 of every file's bytes, and which names are one file. It
+-// reads every file.
++// hashes actual regular-file data. Identical immutable extent vectors of distinct single-link files can share that hash.
+ func (r *FileTreeReader) Digest() (sum [32]byte, err error) {
+ 	h := sha256.New()
+ 	first := map[uint64]int{}
++	// Only build a vector once another eligible file has the same size. Bound
++	// size observations and exact vector bytes together for this operation.
++	type sizeFirst struct {
++		ino     uint64
++		sum     [32]byte
++		scanned bool
++	}
++	type extentDigest struct {
++		key []byte
++		sum [32]byte
++	}
++	var bySize map[int64]sizeFirst
++	var byVector map[[32]byte][]extentDigest
++	const budget, maxKeys = 2 << 20, 4096
++	var charge int
++	remember := func(key []byte, data [32]byte) {
++		cost := cap(key) + 96
++		if len(key) == 0 || len(byVector) >= maxKeys || charge+cost > budget {
++			return
++		}
++		k := sha256.Sum256(key)
++		for _, v := range byVector[k] {
++			if bytes.Equal(v.key, key) {
++				return
++			}
++		}
++		if byVector == nil {
++			byVector = make(map[[32]byte][]extentDigest)
++		}
++		byVector[k] = append(byVector[k], extentDigest{key, data})
++		charge += cost
++	}
+ 	buf := make([]byte, 1<<20)
+ 	n := 0
+ 	err = r.Walk("", func(i FileTreeInfo) error {
+ 		var data [32]byte
+ 		if i.Type == 0 {
+-			f, err := r.openInfo(i)
+-			if err != nil {
+-				return err
++			eligible := i.Nlink == 1 && i.Size >= 128<<10
++			rep, seen := bySize[i.Size]
++			var vector []byte
++			reused := false
++			if eligible && seen {
++				if !rep.scanned {
++					remember(r.digestExtentVector(rep.ino, i.Size), rep.sum)
++					rep.scanned = true
++					bySize[i.Size] = rep
++				}
++				vector = r.digestExtentVector(i.Ino, i.Size)
++				if len(vector) > 0 {
++					for _, v := range byVector[sha256.Sum256(vector)] {
++						if bytes.Equal(v.key, vector) {
++							data = v.sum
++							reused = true
++							break
++						}
++					}
++				}
+ 			}
+-			d := sha256.New()
+-			if _, err := io.CopyBuffer(d, io.NewSectionReader(f, 0, i.Size), buf); err != nil {
+-				return fmt.Errorf("%s: %w", i.Path, err)
++			if !reused {
++				f, err := r.openInfo(i)
++				if err != nil {
++					return err
++				}
++				d := sha256.New()
++				if _, err := io.CopyBuffer(d, io.NewSectionReader(f, 0, i.Size), buf); err != nil {
++					return fmt.Errorf("%s: %w", i.Path, err)
++				}
++				d.Sum(data[:0])
++				if eligible && !seen && len(bySize) < maxKeys && charge+64 <= budget {
++					if bySize == nil {
++						bySize = make(map[int64]sizeFirst)
++					}
++					bySize[i.Size] = sizeFirst{i.Ino, data, false}
++					charge += 64
++				}
++				remember(vector, data)
+ 			}
+-			d.Sum(data[:0])
+ 		}
+ 		same, ok := first[i.Ino]
+ 		if !ok {

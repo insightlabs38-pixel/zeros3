@@ -1,0 +1,17 @@
+=== RUN   TestBacklogNativeExFAT723
+=== RUN   TestBacklogNativeExFAT723/A
+    zeros3_backlog_exfat723_test.go:258: exfatprogs version : 1.2.9
+        /tmp/TestBacklogNativeExFAT723A4199276816/001/native.exfat: clean. directories 335, files 673
+        independent exFAT extraction and complete source SHAs PASS 673 334 15518
+        
+    zeros3_backlog_exfat723_test.go:265: exfat723 family=A files=673 dirs=334 logical_image=134217728 original=60718647 meta=1429504 shared=57204736 copied=3513911 native_disk_delta=3305472 wall=272.380933ms sha=aa9e0dcd81cd17962247dc5fa148aa2a2ebd9bd7a5d339c163dc5e64a556e2b0
+=== RUN   TestBacklogNativeExFAT723/B
+    zeros3_backlog_exfat723_test.go:258: exfatprogs version : 1.2.9
+        /tmp/TestBacklogNativeExFAT723B2303410986/001/native.exfat: clean. directories 264, files 541
+        independent exFAT extraction and complete source SHAs PASS 541 263 15420
+        
+    zeros3_backlog_exfat723_test.go:265: exfat723 family=B files=541 dirs=263 logical_image=134217728 original=60758503 meta=1130496 shared=57614336 copied=3144167 native_disk_delta=3387392 wall=232.882541ms sha=a4fd6e83ffe265d11e8c7713535bb7f702a2ab6ba4fba2690506f2893bdbc7ae
+--- PASS: TestBacklogNativeExFAT723 (3.47s)
+    --- PASS: TestBacklogNativeExFAT723/A (2.17s)
+    --- PASS: TestBacklogNativeExFAT723/B (1.30s)
+PASS
