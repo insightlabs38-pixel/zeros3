@@ -1,18 +1,22 @@
 package main
 
 // DF182 lab. Copy to zeros3_df182lab_test.go in a worktree of the pin and of the candidate, build a test binary of each and
-// run it with DF182LAB=scopes|hot|stores. It uses only what both have; snapshots go through the server's handler. One JSON line
+// run it with DF182LAB=scopes|hot|stores|real. It uses only what both have; snapshots go through the server's handler. One JSON line
 // per measurement. Every generation is compared, entry by entry, with a model kept beside the store.
 //
+//	real: DF182TREES=dir:dir... (releases of one tree) DF182DEPTH=1 (directories below it that are scopes of their own) DF182MAXSCOPES=n
 //	DF182DIR=tmp DF182SIZES=30000:1000:20 (keys per scope) DF182GEN=n DF182CHANGE=permille DF182NAMES=file (keys from a list)
 
 import (
 	"bufio"
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"io"
 	"io/fs"
 	"maps"
 	"math/rand/v2"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -21,6 +25,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"testing"
 	"time"
@@ -248,6 +253,8 @@ func TestDF182Lab(t *testing.T) {
 		}
 		mark("mark-deleted")
 		mustOK(t, s.Close())
+	case "real":
+		labReal(t, dir, rng)
 	case "hot": // a small busy scope beside large quiet ones: what its commits write
 		s := b4OpenMaint(t, dir)
 		for _, sc := range scopes {
@@ -323,6 +330,187 @@ func TestDF182Lab(t *testing.T) {
 			}
 		}
 	}
+}
+
+// labWire counts what a served store receives.
+type labWire struct {
+	h http.Handler
+	n atomic.Int64
+}
+
+type labBody struct {
+	io.ReadCloser
+	n *atomic.Int64
+}
+
+func (b labBody) Read(p []byte) (int, error) { n, err := b.ReadCloser.Read(p); b.n.Add(int64(n)); return n, err }
+
+func (w *labWire) ServeHTTP(rw http.ResponseWriter, r *http.Request) {
+	r.Body = labBody{r.Body, &w.n}
+	w.h.ServeHTTP(rw, r)
+}
+
+func labReal(t *testing.T, dir string, rng *rand.Rand) {
+	s, peer := b4OpenMaint(t, filepath.Join(dir, "a")), b4OpenMaint(t, filepath.Join(dir, "b"))
+	creds := Credentials{AccessKeyID: "AKIASYNCTESTACCESSKEY1", SecretAccessKey: "SyncTestSecretKeyForZeroS3M6Tests0123456"}
+	var wire *labWire
+	serve := func(s *Store) (syncClientConfig, func()) {
+		wire = &labWire{h: NewServer(s, creds, "us-east-1")}
+		ts := httptest.NewServer(wire)
+		return syncClientConfig{Endpoint: ts.URL, Creds: creds, Region: "us-east-1", HTTPClient: ts.Client()}, ts.Close
+	}
+	ca, stopA := serve(s)
+	cb, stopB := serve(peer)
+	mustOK(t, s.CreateBucket("b"))
+	mustOK(t, peer.CreateBucket("b"))
+	depth, most := labEnv("DF182DEPTH", 1), labEnv("DF182MAXSCOPES", 1<<30)
+	state := map[string]string{} // key -> ETag
+	sums := map[string][32]byte{}
+	type snap struct {
+		id     string
+		prefix string
+		want   map[string]string
+	}
+	var whole, parts []snap
+	mark := func(name string, g int) {
+		labRun(name, func() map[string]any {
+			rr, rep := df49Mark(t, s, true)
+			if !rr.OK() {
+				t.Fatalf("%s: %+v", rep.GraphMark, rr.Issues)
+			}
+			return map[string]any{"gen": g, "how": rep.GraphMark, "graph_kb": rep.GraphBytes / 1000}
+		})
+	}
+	trees := strings.Split(os.Getenv("DF182TREES"), ":")
+	for g, tree := range trees {
+		type file struct {
+			key  string
+			data []byte
+		}
+		var put []file
+		var bytes int64
+		have, scopes := map[string]bool{}, map[string]bool{}
+		mustOK(t, filepath.WalkDir(tree, func(p string, e fs.DirEntry, err error) error {
+			if err != nil || !e.Type().IsRegular() {
+				return err
+			}
+			rel, _ := filepath.Rel(tree, p)
+			if d := strings.Split(rel, "/"); len(d) > depth {
+				if x := strings.Join(d[:depth], "/"); !scopes[x] {
+					if len(scopes) >= most {
+						return nil
+					}
+					scopes[x] = true
+				}
+			}
+			have[rel] = true
+			b, err := os.ReadFile(p)
+			if sum := sha256.Sum256(b); err == nil && sums[rel] != sum {
+				sums[rel] = sum
+				put = append(put, file{rel, b})
+				bytes += int64(len(b))
+			}
+			return err
+		}))
+		gone := 0
+		labRun("put", func() map[string]any {
+			var mu sync.Mutex
+			var wg sync.WaitGroup
+			for w := range 16 {
+				wg.Go(func() {
+					for i := w; i < len(put); i += 16 {
+						e, err := s.PutObject("b", put[i].key, put[i].data, "application/octet-stream", nil)
+						if err != nil {
+							t.Error(err)
+							return
+						}
+						mu.Lock()
+						state[put[i].key] = e.etag
+						mu.Unlock()
+					}
+				})
+			}
+			wg.Wait()
+			for k := range state {
+				if !have[k] {
+					mustOK(t, s.DeleteObject("b", k))
+					delete(state, k)
+					delete(sums, k)
+					gone++
+				}
+			}
+			return map[string]any{"gen": g, "objects": len(put), "bytes": bytes, "deleted": gone, "keys": len(state)}
+		})
+		labRun("whole", func() map[string]any {
+			whole = append(whole, snap{labSnap(t, s, "b", "").SnapshotID, "", maps.Clone(state)})
+			return map[string]any{"gen": g}
+		})
+		labRun("parts", func() map[string]any {
+			for _, x := range slices.Sorted(maps.Keys(scopes)) {
+				want := map[string]string(nil)
+				if g == len(trees)-1 {
+					want = map[string]string{}
+				}
+				parts = append(parts, snap{labSnap(t, s, "b", x).SnapshotID, x, want})
+			}
+			return map[string]any{"gen": g, "scopes": len(scopes)}
+		})
+		mark("mark", g)
+		before := wire.n.Load()
+		labRun("transfer", func() map[string]any {
+			res, err := transferRoot(rootTransferConfig{Source: ca, Dest: cb, Snapshot: true, ID: whole[g].id, Workers: 4})
+			mustOK(t, err)
+			return map[string]any{"gen": g, "status": res.Status, "received_kb": (wire.n.Load() - before) / 1000, "content_kb": bytes / 1000, "manifests": res.Manifests}
+		})
+	}
+	old := whole[len(whole)/2]
+	keys := slices.Sorted(maps.Keys(old.want))
+	var took []time.Duration
+	labRun("lookups", func() map[string]any {
+		for range 200 {
+			k := keys[rng.IntN(len(keys))]
+			at := time.Now()
+			_, err := s.SnapshotOpenFile(old.id, k)
+			took = append(took, time.Since(at))
+			mustOK(t, err)
+		}
+		slices.Sort(took)
+		return map[string]any{"p50_us": took[100].Microseconds(), "p99_us": took[198].Microseconds()}
+	})
+	heap := labHeap()
+	stopA()
+	stopB()
+	s.sealSegments()
+	mustOK(t, s.Close())
+	fmt.Printf("{\"m\":\"disk\",\"kb\":%d,\"heap_kb\":%d}\n", labDisk(filepath.Join(dir, "a"))/1000, heap)
+	labRun("open", func() map[string]any { s = b4OpenMaint(t, filepath.Join(dir, "a")); return nil })
+	mark("mark-restart", 0)
+	labRun("verify", func() map[string]any {
+		rr, err := s.computeReachability(false)
+		mustOK(t, err)
+		if !rr.OK() {
+			t.Fatal(rr.Issues)
+		}
+		return nil
+	})
+	for _, x := range whole {
+		(&labScope{etag: x.want}).check(t, s, x.id)
+		(&labScope{etag: x.want}).check(t, peer, x.id)
+	}
+	for _, x := range parts {
+		if x.want != nil {
+			for k, v := range state {
+				if strings.HasPrefix(k, x.prefix+"/") {
+					x.want[k] = v
+				}
+			}
+			(&labScope{etag: x.want}).check(t, s, x.id)
+		}
+	}
+	mustOK(t, s.deleteSnapshot(whole[0].id))
+	mark("mark-deleted", 0)
+	mustOK(t, s.Close())
+	mustOK(t, peer.Close())
 }
 
 func cmpStr(a, b string) string {
