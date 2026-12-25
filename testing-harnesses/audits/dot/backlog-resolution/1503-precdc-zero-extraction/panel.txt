@@ -1,0 +1,100 @@
+=== RUN   TestBacklogZeroExtract1503
+    zeros3_backlog_zeroextract1503_test.go:140: pin /tmp/zs-base179/zeros3.go bytes=7960845 sha=2a5d8f280ed9e6d14aff0863062ba4cc2d21055ab80389338ebe10da84a2d36f
+    zeros3_backlog_zeroextract1503_test.go:140: pin /tmp/zs-base183/zeros3.go bytes=8189606 sha=d4dd4acb6ba990a24bae3f6d94d80089011bfc535fa5760cede31820bd77e05d
+    zeros3_backlog_zeroextract1503_test.go:140: pin /tmp/zs-base187/zeros3.go bytes=8393282 sha=ee62b37c380db1ca99d1f680796b3947897a7c1c4f07ac20952af8297f2bafc6
+    zeros3_backlog_zeroextract1503_test.go:140: pin /tmp/zs-base191/zeros3.go bytes=8500661 sha=e8f55db4a074d822ce459e0a878e4bf12282ac1afd757bc1d16c0e879d0d283c
+    zeros3_backlog_zeroextract1503_test.go:149: pin /workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/bin/go bytes=17142188 sha=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8
+    zeros3_backlog_zeroextract1503_test.go:149: pin /workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/bin/gofmt bytes=3144728 sha=fe5c6dadec9921086c88f00a9b27dfd130b45c4bd331d7aed45ac20f41b77b8b
+    zeros3_backlog_zeroextract1503_test.go:149: pin /workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/pkg/tool/linux_amd64/compile bytes=28238898 sha=28d760ce44468fe3d4103227a3a5bc7d152423f5d1bb5c19fe5fd90498da755b
+=== RUN   TestBacklogZeroExtract1503/go-history-false-0
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=go-history compress=false threshold=0 original=33044394 filtered=33044394 runs=0 metadata=12606 records=186 native_pack=18677014 ingest_ms=101.90 reconstruct_ms=177.68
+=== RUN   TestBacklogZeroExtract1503/go-history-false-8
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=go-history compress=false threshold=8 original=33044394 filtered=32695871 runs=18844 metadata=76420 records=183 native_pack=18403794 ingest_ms=1001.88 reconstruct_ms=145.81
+=== RUN   TestBacklogZeroExtract1503/go-history-false-32
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=go-history compress=false threshold=32 original=33044394 filtered=32900537 runs=2177 metadata=21445 records=184 native_pack=18603727 ingest_ms=170.53 reconstruct_ms=175.16
+=== RUN   TestBacklogZeroExtract1503/go-history-false-64
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=go-history compress=false threshold=64 original=33044394 filtered=32936325 runs=1422 metadata=18505 records=184 native_pack=18619684 ingest_ms=152.52 reconstruct_ms=138.34
+=== RUN   TestBacklogZeroExtract1503/go-history-false-256
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=go-history compress=false threshold=256 original=33044394 filtered=33044394 runs=0 metadata=12606 records=186 native_pack=18677014 ingest_ms=184.78 reconstruct_ms=113.58
+=== RUN   TestBacklogZeroExtract1503/go-history-true-0
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=go-history compress=true threshold=0 original=33044394 filtered=33044394 runs=0 metadata=12606 records=186 native_pack=6115878 ingest_ms=441.90 reconstruct_ms=166.38
+=== RUN   TestBacklogZeroExtract1503/go-history-true-8
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=go-history compress=true threshold=8 original=33044394 filtered=32695871 runs=18844 metadata=76420 records=183 native_pack=6098934 ingest_ms=1225.45 reconstruct_ms=212.41
+=== RUN   TestBacklogZeroExtract1503/go-history-true-32
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=go-history compress=true threshold=32 original=33044394 filtered=32900537 runs=2177 metadata=21445 records=184 native_pack=6117732 ingest_ms=508.39 reconstruct_ms=307.29
+=== RUN   TestBacklogZeroExtract1503/go-history-true-64
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=go-history compress=true threshold=64 original=33044394 filtered=32936325 runs=1422 metadata=18505 records=184 native_pack=6116629 ingest_ms=1781.89 reconstruct_ms=275.49
+=== RUN   TestBacklogZeroExtract1503/go-history-true-256
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=go-history compress=true threshold=256 original=33044394 filtered=33044394 runs=0 metadata=12606 records=186 native_pack=6115878 ingest_ms=478.24 reconstruct_ms=205.01
+=== RUN   TestBacklogZeroExtract1503/go-tools-false-0
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=go-tools compress=false threshold=0 original=48525814 filtered=48525814 runs=0 metadata=17874 records=509 native_pack=48578380 ingest_ms=176.82 reconstruct_ms=208.08
+=== RUN   TestBacklogZeroExtract1503/go-tools-false-8
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=go-tools compress=false threshold=8 original=48525814 filtered=45382826 runs=168478 metadata=557313 records=494 native_pack=45973811 ingest_ms=754.62 reconstruct_ms=336.69
+=== RUN   TestBacklogZeroExtract1503/go-tools-false-32
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=go-tools compress=false threshold=32 original=48525814 filtered=47817926 runs=7963 metadata=44679 records=503 native_pack=47896889 ingest_ms=295.02 reconstruct_ms=225.01
+=== RUN   TestBacklogZeroExtract1503/go-tools-false-64
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=go-tools compress=false threshold=64 original=48525814 filtered=47989283 runs=4212 metadata=32334 records=506 native_pack=48056105 ingest_ms=326.84 reconstruct_ms=201.33
+=== RUN   TestBacklogZeroExtract1503/go-tools-false-256
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=go-tools compress=false threshold=256 original=48525814 filtered=48470761 runs=46 metadata=18141 records=509 native_pack=48523594 ingest_ms=307.19 reconstruct_ms=751.27
+=== RUN   TestBacklogZeroExtract1503/go-tools-true-0
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=go-tools compress=true threshold=0 original=48525814 filtered=48525814 runs=0 metadata=17874 records=509 native_pack=18577373 ingest_ms=1014.30 reconstruct_ms=332.50
+=== RUN   TestBacklogZeroExtract1503/go-tools-true-8
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=go-tools compress=true threshold=8 original=48525814 filtered=45382826 runs=168478 metadata=557313 records=494 native_pack=18578195 ingest_ms=1589.18 reconstruct_ms=368.24
+=== RUN   TestBacklogZeroExtract1503/go-tools-true-32
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=go-tools compress=true threshold=32 original=48525814 filtered=47817926 runs=7963 metadata=44679 records=503 native_pack=18577405 ingest_ms=1456.17 reconstruct_ms=338.94
+=== RUN   TestBacklogZeroExtract1503/go-tools-true-64
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=go-tools compress=true threshold=64 original=48525814 filtered=47989283 runs=4212 metadata=32334 records=506 native_pack=18575367 ingest_ms=1762.24 reconstruct_ms=410.96
+=== RUN   TestBacklogZeroExtract1503/go-tools-true-256
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=go-tools compress=true threshold=256 original=48525814 filtered=48470761 runs=46 metadata=18141 records=509 native_pack=18576927 ingest_ms=1179.05 reconstruct_ms=731.59
+=== RUN   TestBacklogZeroExtract1503/controlled-false-0
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=controlled compress=false threshold=0 original=16777216 filtered=16777216 runs=0 metadata=4798 records=136 native_pack=16791342 ingest_ms=69.23 reconstruct_ms=91.46
+=== RUN   TestBacklogZeroExtract1503/controlled-false-8
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=controlled compress=false threshold=8 original=16777216 filtered=8301728 runs=6860 metadata=29857 records=100 native_pack=8338465 ingest_ms=62.76 reconstruct_ms=53.67
+=== RUN   TestBacklogZeroExtract1503/controlled-false-32
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=controlled compress=false threshold=32 original=16777216 filtered=8353375 runs=2594 metadata=15880 records=100 native_pack=8376135 ingest_ms=63.48 reconstruct_ms=51.53
+=== RUN   TestBacklogZeroExtract1503/controlled-false-64
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=controlled compress=false threshold=64 original=16777216 filtered=8363604 runs=2378 metadata=15075 records=100 native_pack=8385559 ingest_ms=58.05 reconstruct_ms=49.32
+=== RUN   TestBacklogZeroExtract1503/controlled-false-256
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=controlled compress=false threshold=256 original=16777216 filtered=8388608 runs=2048 metadata=13779 records=100 native_pack=8409267 ingest_ms=65.98 reconstruct_ms=53.08
+=== RUN   TestBacklogZeroExtract1503/controlled-true-0
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=controlled compress=true threshold=0 original=16777216 filtered=16777216 runs=0 metadata=4798 records=136 native_pack=3278246 ingest_ms=262.73 reconstruct_ms=93.58
+=== RUN   TestBacklogZeroExtract1503/controlled-true-8
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=controlled compress=true threshold=8 original=16777216 filtered=8301728 runs=6860 metadata=29857 records=100 native_pack=3061407 ingest_ms=221.56 reconstruct_ms=66.93
+=== RUN   TestBacklogZeroExtract1503/controlled-true-32
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=controlled compress=true threshold=32 original=16777216 filtered=8353375 runs=2594 metadata=15880 records=100 native_pack=3058296 ingest_ms=233.84 reconstruct_ms=74.80
+=== RUN   TestBacklogZeroExtract1503/controlled-true-64
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=controlled compress=true threshold=64 original=16777216 filtered=8363604 runs=2378 metadata=15075 records=100 native_pack=3057918 ingest_ms=222.11 reconstruct_ms=523.42
+=== RUN   TestBacklogZeroExtract1503/controlled-true-256
+    zeros3_backlog_zeroextract1503_test.go:285: zeroextract1503 family=controlled compress=true threshold=256 original=16777216 filtered=8388608 runs=2048 metadata=13779 records=100 native_pack=3057172 ingest_ms=221.18 reconstruct_ms=71.97
+--- PASS: TestBacklogZeroExtract1503 (23.74s)
+    --- PASS: TestBacklogZeroExtract1503/go-history-false-0 (0.30s)
+    --- PASS: TestBacklogZeroExtract1503/go-history-false-8 (1.16s)
+    --- PASS: TestBacklogZeroExtract1503/go-history-false-32 (0.35s)
+    --- PASS: TestBacklogZeroExtract1503/go-history-false-64 (0.30s)
+    --- PASS: TestBacklogZeroExtract1503/go-history-false-256 (0.30s)
+    --- PASS: TestBacklogZeroExtract1503/go-history-true-0 (0.61s)
+    --- PASS: TestBacklogZeroExtract1503/go-history-true-8 (1.44s)
+    --- PASS: TestBacklogZeroExtract1503/go-history-true-32 (0.82s)
+    --- PASS: TestBacklogZeroExtract1503/go-history-true-64 (2.06s)
+    --- PASS: TestBacklogZeroExtract1503/go-history-true-256 (0.69s)
+    --- PASS: TestBacklogZeroExtract1503/go-tools-false-0 (0.40s)
+    --- PASS: TestBacklogZeroExtract1503/go-tools-false-8 (1.10s)
+    --- PASS: TestBacklogZeroExtract1503/go-tools-false-32 (0.54s)
+    --- PASS: TestBacklogZeroExtract1503/go-tools-false-64 (0.54s)
+    --- PASS: TestBacklogZeroExtract1503/go-tools-false-256 (1.08s)
+    --- PASS: TestBacklogZeroExtract1503/go-tools-true-0 (1.36s)
+    --- PASS: TestBacklogZeroExtract1503/go-tools-true-8 (1.96s)
+    --- PASS: TestBacklogZeroExtract1503/go-tools-true-32 (1.80s)
+    --- PASS: TestBacklogZeroExtract1503/go-tools-true-64 (2.18s)
+    --- PASS: TestBacklogZeroExtract1503/go-tools-true-256 (1.92s)
+    --- PASS: TestBacklogZeroExtract1503/controlled-false-0 (0.17s)
+    --- PASS: TestBacklogZeroExtract1503/controlled-false-8 (0.12s)
+    --- PASS: TestBacklogZeroExtract1503/controlled-false-32 (0.12s)
+    --- PASS: TestBacklogZeroExtract1503/controlled-false-64 (0.11s)
+    --- PASS: TestBacklogZeroExtract1503/controlled-false-256 (0.12s)
+    --- PASS: TestBacklogZeroExtract1503/controlled-true-0 (0.36s)
+    --- PASS: TestBacklogZeroExtract1503/controlled-true-8 (0.29s)
+    --- PASS: TestBacklogZeroExtract1503/controlled-true-32 (0.31s)
+    --- PASS: TestBacklogZeroExtract1503/controlled-true-64 (0.75s)
+    --- PASS: TestBacklogZeroExtract1503/controlled-true-256 (0.30s)
+PASS

@@ -1,0 +1,51 @@
+=== RUN   TestBacklogSegCohort1504
+=== RUN   TestBacklogSegCohort1504/target1-workers8-rep0-false
+    zeros3_backlog_segcohort1504_test.go:158: segcohort1504 target=1048576 budget=2097152 workers=8 candidate=false rep=0 batches=60 p95_ms=7.415 ingest_ms=67.70 initial=13 physical=15118353 max=1565454 oversized=0 passes=12 maintenance_ms=2582.23 gross=15118353 write=1440948 source=15118353 retired=13 original=0 final=11 final_bytes=1440948 net=13677405
+=== RUN   TestBacklogSegCohort1504/target1-workers8-rep0-true
+    zeros3_backlog_segcohort1504_test.go:158: segcohort1504 target=1048576 budget=2097152 workers=8 candidate=true rep=0 batches=79 p95_ms=6.197 ingest_ms=69.24 initial=13 physical=15121792 max=1730691 oversized=0 passes=13 maintenance_ms=2413.30 gross=15121792 write=1428119 source=14576162 retired=13 original=0 final=12 final_bytes=1428119 net=13693673
+=== RUN   TestBacklogSegCohort1504/target1-workers8-rep1-true
+    zeros3_backlog_segcohort1504_test.go:158: segcohort1504 target=1048576 budget=2097152 workers=8 candidate=true rep=1 batches=34 p95_ms=12.888 ingest_ms=92.28 initial=12 physical=15113567 max=1830024 oversized=0 passes=12 maintenance_ms=3107.96 gross=15113567 write=1266612 source=14850596 retired=12 original=0 final=11 final_bytes=1266612 net=13846955
+=== RUN   TestBacklogSegCohort1504/target1-workers8-rep1-false
+    zeros3_backlog_segcohort1504_test.go:158: segcohort1504 target=1048576 budget=2097152 workers=8 candidate=false rep=1 batches=70 p95_ms=13.143 ingest_ms=76.90 initial=14 physical=15120243 max=1285930 oversized=0 passes=13 maintenance_ms=2830.88 gross=15120243 write=1452540 source=14857376 retired=14 original=0 final=12 final_bytes=1452540 net=13667703
+=== RUN   TestBacklogSegCohort1504/target1-workers32-rep0-false
+    zeros3_backlog_segcohort1504_test.go:158: segcohort1504 target=1048576 budget=2097152 workers=32 candidate=false rep=0 batches=62 p95_ms=28.889 ingest_ms=76.07 initial=11 physical=15118555 max=4683070 oversized=1 passes=9 maintenance_ms=1061.46 gross=10172514 write=914970 source=10172514 retired=9 original=2 final=10 final_bytes=5861011 net=9257544
+=== RUN   TestBacklogSegCohort1504/target1-workers32-rep0-true
+    zeros3_backlog_segcohort1504_test.go:158: segcohort1504 target=1048576 budget=2097152 workers=32 candidate=true rep=0 batches=38 p95_ms=21.271 ingest_ms=65.71 initial=10 physical=15114131 max=4053388 oversized=2 passes=7 maintenance_ms=1741.44 gross=8076835 write=819418 source=7598870 retired=8 original=2 final=8 final_bytes=7856714 net=7257417
+=== RUN   TestBacklogSegCohort1504/target1-workers32-rep1-true
+    zeros3_backlog_segcohort1504_test.go:158: segcohort1504 target=1048576 budget=2097152 workers=32 candidate=true rep=1 batches=20 p95_ms=21.459 ingest_ms=69.89 initial=9 physical=15110793 max=3282890 oversized=3 passes=5 maintenance_ms=843.31 gross=6355445 write=542881 source=5304217 retired=6 original=3 final=7 final_bytes=9298229 net=5812564
+=== RUN   TestBacklogSegCohort1504/target1-workers32-rep1-false
+    zeros3_backlog_segcohort1504_test.go:158: segcohort1504 target=1048576 budget=2097152 workers=32 candidate=false rep=1 batches=16 p95_ms=20.816 ingest_ms=62.80 initial=9 physical=15110069 max=4397952 oversized=3 passes=4 maintenance_ms=1150.00 gross=5381698 write=452069 source=5085402 retired=6 original=3 final=6 final_bytes=10180440 net=4929629
+=== RUN   TestBacklogSegCohort1504/target2-workers8-rep0-false
+    zeros3_backlog_segcohort1504_test.go:158: segcohort1504 target=2097152 budget=2097152 workers=8 candidate=false rep=0 batches=64 p95_ms=7.703 ingest_ms=63.43 initial=7 physical=15118597 max=2517146 oversized=6 passes=2 maintenance_ms=60.21 gross=1594594 write=66277 source=1594594 retired=1 original=6 final=7 final_bytes=13590280 net=1528317
+=== RUN   TestBacklogSegCohort1504/target2-workers8-rep0-true
+    zeros3_backlog_segcohort1504_test.go:158: segcohort1504 target=2097152 budget=2097152 workers=8 candidate=true rep=0 batches=88 p95_ms=9.417 ingest_ms=62.28 initial=7 physical=15122941 max=2952245 oversized=6 passes=2 maintenance_ms=15.12 gross=1333782 write=21770 source=1333782 retired=1 original=6 final=7 final_bytes=13810929 net=1312012
+=== RUN   TestBacklogSegCohort1504/target2-workers8-rep1-true
+    zeros3_backlog_segcohort1504_test.go:158: segcohort1504 target=2097152 budget=2097152 workers=8 candidate=true rep=1 batches=78 p95_ms=9.075 ingest_ms=61.70 initial=7 physical=15121131 max=3076051 oversized=6 passes=2 maintenance_ms=14.22 gross=682329 write=21770 source=682329 retired=1 original=6 final=7 final_bytes=14460572 net=660559
+=== RUN   TestBacklogSegCohort1504/target2-workers8-rep1-false
+    zeros3_backlog_segcohort1504_test.go:158: segcohort1504 target=2097152 budget=2097152 workers=8 candidate=false rep=1 batches=77 p95_ms=6.942 ingest_ms=58.75 initial=7 physical=15120950 max=2541063 oversized=6 passes=2 maintenance_ms=71.93 gross=1805530 write=98975 source=1805530 retired=1 original=6 final=7 final_bytes=13414395 net=1706555
+=== RUN   TestBacklogSegCohort1504/target2-workers32-rep0-false
+    zeros3_backlog_segcohort1504_test.go:158: segcohort1504 target=2097152 budget=2097152 workers=32 candidate=false rep=0 batches=17 p95_ms=25.155 ingest_ms=72.69 initial=7 physical=15110090 max=4298982 oversized=4 passes=3 maintenance_ms=616.05 gross=3407665 write=390972 source=2734084 retired=3 original=4 final=6 final_bytes=12093397 net=3016693
+=== RUN   TestBacklogSegCohort1504/target2-workers32-rep0-true
+    zeros3_backlog_segcohort1504_test.go:158: segcohort1504 target=2097152 budget=2097152 workers=32 candidate=true rep=0 batches=11 p95_ms=40.199 ingest_ms=68.45 initial=6 physical=15108924 max=4383642 oversized=3 passes=4 maintenance_ms=1274.17 gross=4815771 write=474163 source=4815771 retired=3 original=3 final=6 final_bytes=10767316 net=4341608
+=== RUN   TestBacklogSegCohort1504/target2-workers32-rep1-true
+    zeros3_backlog_segcohort1504_test.go:158: segcohort1504 target=2097152 budget=2097152 workers=32 candidate=true rep=1 batches=14 p95_ms=36.960 ingest_ms=92.55 initial=7 physical=15109547 max=4988573 oversized=3 passes=4 maintenance_ms=740.31 gross=4967721 write=413728 source=4967721 retired=4 original=3 final=6 final_bytes=10555554 net=4553993
+=== RUN   TestBacklogSegCohort1504/target2-workers32-rep1-false
+    zeros3_backlog_segcohort1504_test.go:158: segcohort1504 target=2097152 budget=2097152 workers=32 candidate=false rep=1 batches=96 p95_ms=15.313 ingest_ms=61.88 initial=7 physical=15124389 max=2327988 oversized=6 passes=2 maintenance_ms=104.22 gross=1912761 write=104276 source=1912761 retired=1 original=6 final=7 final_bytes=13315904 net=1808485
+--- PASS: TestBacklogSegCohort1504 (20.98s)
+    --- PASS: TestBacklogSegCohort1504/target1-workers8-rep0-false (2.74s)
+    --- PASS: TestBacklogSegCohort1504/target1-workers8-rep0-true (2.65s)
+    --- PASS: TestBacklogSegCohort1504/target1-workers8-rep1-true (3.33s)
+    --- PASS: TestBacklogSegCohort1504/target1-workers8-rep1-false (3.00s)
+    --- PASS: TestBacklogSegCohort1504/target1-workers32-rep0-false (1.21s)
+    --- PASS: TestBacklogSegCohort1504/target1-workers32-rep0-true (1.88s)
+    --- PASS: TestBacklogSegCohort1504/target1-workers32-rep1-true (0.97s)
+    --- PASS: TestBacklogSegCohort1504/target1-workers32-rep1-false (1.29s)
+    --- PASS: TestBacklogSegCohort1504/target2-workers8-rep0-false (0.18s)
+    --- PASS: TestBacklogSegCohort1504/target2-workers8-rep0-true (0.13s)
+    --- PASS: TestBacklogSegCohort1504/target2-workers8-rep1-true (0.12s)
+    --- PASS: TestBacklogSegCohort1504/target2-workers8-rep1-false (0.18s)
+    --- PASS: TestBacklogSegCohort1504/target2-workers32-rep0-false (0.74s)
+    --- PASS: TestBacklogSegCohort1504/target2-workers32-rep0-true (1.42s)
+    --- PASS: TestBacklogSegCohort1504/target2-workers32-rep1-true (0.90s)
+    --- PASS: TestBacklogSegCohort1504/target2-workers32-rep1-false (0.21s)
+PASS

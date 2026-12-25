@@ -1,0 +1,27 @@
+=== RUN   TestBacklogRepDescStack1501
+    zeros3_backlog_repdescstack1501_test.go:54: repdescstack1501 arm=candidate rows=160 bytes=50961 counts=map[2:5 3:23 4:27 5:34 6:25 7:10 8:2 9:2 16:1 17:4 18:5 19:3 20:3 21:4 22:1 23:3 24:3 25:1 26:1 28:1 29:1 31:1]
+    zeros3_backlog_repdescstack1501_test.go:77: repdescstack1501 arm=candidate phase=open rep=0 ms=5.400 alloc=4219008 retained_offsets=5832
+    zeros3_backlog_repdescstack1501_test.go:77: repdescstack1501 arm=candidate phase=open rep=1 ms=3.464 alloc=4219008 retained_offsets=5832
+    zeros3_backlog_repdescstack1501_test.go:77: repdescstack1501 arm=candidate phase=open rep=2 ms=3.090 alloc=4219008 retained_offsets=5832
+    zeros3_backlog_repdescstack1501_test.go:77: repdescstack1501 arm=candidate phase=open rep=3 ms=4.748 alloc=4219008 retained_offsets=5832
+    zeros3_backlog_repdescstack1501_test.go:77: repdescstack1501 arm=candidate phase=open rep=4 ms=3.591 alloc=4219040 retained_offsets=5832
+    zeros3_backlog_repdescstack1501_test.go:77: repdescstack1501 arm=candidate phase=open rep=5 ms=4.058 alloc=4219008 retained_offsets=5832
+    zeros3_backlog_repdescstack1501_test.go:108: repdescstack1501 arm=candidate phase=small-random rep=0 ms=84.678 alloc=66186424 checksum=40778 chunks=525 logical=63894194 stored=63902594
+    zeros3_backlog_repdescstack1501_test.go:108: repdescstack1501 arm=candidate phase=small-random rep=1 ms=111.398 alloc=65446104 checksum=41262 chunks=518 logical=63133751 stored=63142039
+    zeros3_backlog_repdescstack1501_test.go:108: repdescstack1501 arm=candidate phase=small-random rep=2 ms=83.781 alloc=65111616 checksum=41245 chunks=507 logical=61770632 stored=61778744
+    zeros3_backlog_repdescstack1501_test.go:108: repdescstack1501 arm=candidate phase=small-random rep=3 ms=79.304 alloc=64136888 checksum=41691 chunks=510 logical=60596899 stored=60605059
+    zeros3_backlog_repdescstack1501_test.go:108: repdescstack1501 arm=candidate phase=small-sequential rep=0 ms=5.407 alloc=4962928 checksum=42660 chunks=46 logical=4507674 stored=4508410
+    zeros3_backlog_repdescstack1501_test.go:108: repdescstack1501 arm=candidate phase=small-sequential rep=1 ms=4.985 alloc=4692592 checksum=42660 chunks=46 logical=4507674 stored=4508410
+    zeros3_backlog_repdescstack1501_test.go:108: repdescstack1501 arm=candidate phase=small-sequential rep=2 ms=6.392 alloc=4692592 checksum=42660 chunks=46 logical=4507674 stored=4508410
+    zeros3_backlog_repdescstack1501_test.go:108: repdescstack1501 arm=candidate phase=small-sequential rep=3 ms=5.643 alloc=4962928 checksum=42660 chunks=46 logical=4507674 stored=4508410
+    zeros3_backlog_repdescstack1501_test.go:108: repdescstack1501 arm=candidate phase=wide-random rep=0 ms=745.124 alloc=77372976 checksum=43345 chunks=524 logical=75601266 stored=75609650
+    zeros3_backlog_repdescstack1501_test.go:108: repdescstack1501 arm=candidate phase=wide-random rep=1 ms=106.986 alloc=71930952 checksum=42755 chunks=499 logical=69877151 stored=69885135
+    zeros3_backlog_repdescstack1501_test.go:108: repdescstack1501 arm=candidate phase=wide-random rep=2 ms=109.871 alloc=76479496 checksum=42564 chunks=521 logical=74802331 stored=74810667
+    zeros3_backlog_repdescstack1501_test.go:108: repdescstack1501 arm=candidate phase=wide-random rep=3 ms=119.922 alloc=77127752 checksum=41634 chunks=525 logical=75044160 stored=75052560
+    zeros3_backlog_repdescstack1501_test.go:108: repdescstack1501 arm=candidate phase=wide-sequential rep=0 ms=9.697 alloc=4233984 checksum=42626 chunks=48 logical=4051352 stored=4052120
+    zeros3_backlog_repdescstack1501_test.go:108: repdescstack1501 arm=candidate phase=wide-sequential rep=1 ms=4.873 alloc=4233984 checksum=42626 chunks=48 logical=4051352 stored=4052120
+    zeros3_backlog_repdescstack1501_test.go:108: repdescstack1501 arm=candidate phase=wide-sequential rep=2 ms=4.689 alloc=4504320 checksum=42626 chunks=48 logical=4051352 stored=4052120
+    zeros3_backlog_repdescstack1501_test.go:108: repdescstack1501 arm=candidate phase=wide-sequential rep=3 ms=4.788 alloc=4233984 checksum=42626 chunks=48 logical=4051352 stored=4052120
+native exact source ranges and full component bodies PASS
+--- PASS: TestBacklogRepDescStack1501 (2.03s)
+PASS

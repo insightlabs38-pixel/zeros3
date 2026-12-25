@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -113287,7 +113287,7 @@
+ 		return fmt.Errorf("%w: virtual component of %d bytes", errRepDescriptor, d.Size)
+ 	}
+ 	defer func() {
+-		if d.offs == nil { // computed once, before the descriptor is shared
++		if d.offs == nil && len(d.Refs) > 8 { // wide descriptors retain the immutable routing table
+ 			d.offs = d.computeOffsets()
+ 		}
+ 	}()
+@@ -114241,7 +114241,16 @@
+ 	if off >= d.Size {
+ 		return 0, io.EOF
+ 	}
+-	offs := d.offsets()
++	var inlineOffsets [9]int64
++	var offs []int64
++	if len(d.Refs) <= len(inlineOffsets)-1 {
++		offs = inlineOffsets[:len(d.Refs)+1]
++		for i, r := range d.Refs {
++			offs[i+1] = offs[i] + int64(r.Len)
++		}
++	} else {
++		offs = d.offsets()
++	}
+ 	i := sort.Search(len(d.Refs), func(k int) bool { return offs[k+1] > off })
+ 	// Read ahead as far as the sequential run so far reaches: a scan coalesces whole pack runs, a random read
+ 	// fetches the chunks it covers.
