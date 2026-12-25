@@ -1,0 +1,345 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100,71 +100,71 @@
+ //      653    Content-defined chunking (CDC)
+ //      930    Content-addressed chunk storage (CAS)
+ //     3080    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+-//    11923    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+-//    13248    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+-//    14300    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+-//    15441    Numeric records: arrays of integers and floats coded by value (DF139)
+-//    18819    Small-object segments (inline manifests, store level 11)
+-//    20547    Unified publication units: one-barrier commit groups, journal redo (DF56)
+-//    21321    Manifests (immutable, JSON)
+-//    22273    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+-//    23846    Visibility journal (append-only, checksummed)
+-//    26443    Store: format, namespace, and object CRUD
+-//    27364    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    30274    Sealed journal history: compressed segments behind the durable log (DF40)
+-//    31811    Folded journal history: runs of what a range still means (DF144)
+-//    35891    Version history/restore, history pruning, ListObjectsV2
+-//    36718    SigV4 authentication (header and presigned-URL)
+-//    37993    Request payload checksums and S3-shaped XML error/response types
+-//    38718    HTTP routing and S3 operation handlers
+-//    39602    Conditional operations (PUT/GET/HEAD preconditions)
+-//    39822    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+-//    40983    Durable operation receipts (DF146)
+-//    43186    CopyObject
+-//    43499    Multipart upload
+-//    45515    Stats and reachability scanning
+-//    50334    Verify
+-//    51216    Store locking and safe offline GC
+-//    51564    Offline compaction (`zeros3 compact`)
+-//    53339    Pack reclamation and repacking (`zeros3 repack`)
+-//    55703    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    56163    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    60819    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    61478    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    62390    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    63654    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    68124    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    71443    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+-//    72648    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    73648    Delta sync client, credentials, and parallel transfer
+-//    78463    Bulk logical-chunk transport (v2)
+-//    79404    Recursive directory sync
+-//    80369    Remote replication (`zeros3 replicate`)
+-//    81751    Peer-assisted corruption repair (`zeros3 repair`)
+-//    82737    Namespace (prefix/bucket) replication
+-//    85668    Copy-on-write namespace fork (`zeros3 fork`)
+-//    85876    Snapshots and restore
+-//    88555    Structural diff and inspect (introspection)
+-//    89123    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+-//    91760    Portable snapshot bundles (`zeros3 bundle`)
+-//    93699    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    94579    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   114667    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   128773    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   137359    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   138456    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   139595    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   141032    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   142269    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   143724    Verified decoded-window cache (B9)
+-//   146497    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   147842    Windowed and estimated similarity deltas (extracted dcore)
+-//   150522    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   158709    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   164981    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   167202    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   170868    CLI dispatch, HTTP server/startup, and main
+-//   191554    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    11924    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
++//    13249    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
++//    14301    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
++//    15442    Numeric records: arrays of integers and floats coded by value (DF139)
++//    18820    Small-object segments (inline manifests, store level 11)
++//    20548    Unified publication units: one-barrier commit groups, journal redo (DF56)
++//    21322    Manifests (immutable, JSON)
++//    22274    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
++//    23847    Visibility journal (append-only, checksummed)
++//    26444    Store: format, namespace, and object CRUD
++//    27365    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
++//    30275    Sealed journal history: compressed segments behind the durable log (DF40)
++//    31812    Folded journal history: runs of what a range still means (DF144)
++//    35892    Version history/restore, history pruning, ListObjectsV2
++//    36719    SigV4 authentication (header and presigned-URL)
++//    37994    Request payload checksums and S3-shaped XML error/response types
++//    38719    HTTP routing and S3 operation handlers
++//    39603    Conditional operations (PUT/GET/HEAD preconditions)
++//    39823    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
++//    40984    Durable operation receipts (DF146)
++//    43187    CopyObject
++//    43500    Multipart upload
++//    45516    Stats and reachability scanning
++//    50468    Verify
++//    51350    Store locking and safe offline GC
++//    51698    Offline compaction (`zeros3 compact`)
++//    53473    Pack reclamation and repacking (`zeros3 repack`)
++//    55837    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    56297    Online maintenance: epochs, pins, live GC and repack (B4)
++//    60953    Optimization scheduling: dirty families, bounded slices (DF27)
++//    61612    Physical tiers: status and pack movement (`zeros3 tier`)
++//    62524    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    63788    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    68258    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    71577    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
++//    72782    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    73782    Delta sync client, credentials, and parallel transfer
++//    78597    Bulk logical-chunk transport (v2)
++//    79538    Recursive directory sync
++//    80503    Remote replication (`zeros3 replicate`)
++//    81885    Peer-assisted corruption repair (`zeros3 repair`)
++//    82871    Namespace (prefix/bucket) replication
++//    85802    Copy-on-write namespace fork (`zeros3 fork`)
++//    86010    Snapshots and restore
++//    88689    Structural diff and inspect (introspection)
++//    89257    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
++//    91894    Portable snapshot bundles (`zeros3 bundle`)
++//    93833    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    94713    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   114801    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   128907    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   137493    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   138590    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   139729    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   141166    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   142403    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   143858    Verified decoded-window cache (B9)
++//   146631    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   147976    Windowed and estimated similarity deltas (extracted dcore)
++//   150656    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   158843    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   165115    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   167336    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
++//   171002    CLI dispatch, HTTP server/startup, and main
++//   191688    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -10240,8 +10240,9 @@
+ 		f    *packFile
+ 	}
+ 	// nodes of paged chunk lists read through the handles (section 5a), at most listScanMemo bytes.
+-	nodes     map[[32]byte][]byte
+-	nodeBytes int
++	nodes       map[[32]byte][]byte
++	nodeBytes   int
++	graphLeaves bool // one graph-delta worker retains verified flat leaf span boundaries
+ }
+ 
+ // packHandleSlots bounds the files one worker keeps open (DF49).
+@@ -46055,7 +46056,13 @@
+ 	ends   []int64 // cumulative logical end of each chunk
+ 	// The nodes of a paged list (section 5a), one entry per place in the tree. They are live with the manifest
+ 	// itself, also when a body serves its object. When ok is false they are the unreadable ones.
+-	nodes []graphRef
++	nodes  []graphRef
++	leaves []graphLeafSpan // only graphMark's ephemeral workers request these
++}
++
++type graphLeafSpan struct {
++	sum        [32]byte
++	first, end int
+ }
+ 
+ func (m *reachManifest) chunkCount() int { return len(m.ends) }
+@@ -47518,7 +47525,8 @@
+ 	}
+ 	nc := len(changes)
+ 	changes = append(changes, flips...)
+-	parallelForState(len(changes), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
++	leafCandidate := len(changes) >= 4
++	parallelForState(len(changes), maintWorkers(), 16, func() *packHandles { return &packHandles{graphLeaves: leafCandidate} }, (*packHandles).close,
+ 		func(h *packHandles, k int) { changes[k].v = s.analyzeManifest(changes[k].id, changes[k].sha, h) })
+ 	rep.GraphReads += len(changes)
+ 	changes, flips = changes[:nc], changes[nc:]
+@@ -47540,9 +47548,56 @@
+ 		e.dt[t] += sign
+ 		return true
+ 	}
+-	cdc := func(v *reachManifest, sign int64, t tier) bool {
++	// Identify repeated verified leaf spans without retaining any extra row
++	// copies. A single or disjoint small mark keeps its existing flat path.
++	var repeated map[[32]byte]uint8
++	if leafCandidate {
++		const most = 4096
++		var shared int
++		for _, group := range [][]change{changes, flips} {
++			for _, ch := range group {
++				if len(ch.v.leaves) == 0 {
++					continue
++				}
++				if repeated == nil {
++					repeated = make(map[[32]byte]uint8)
++				}
++				for _, span := range ch.v.leaves {
++					if repeated[span.sum] != 0 {
++						repeated[span.sum] = 2
++						shared += span.end - span.first
++					} else {
++						repeated[span.sum] = 1
++					}
++					if len(repeated) > most {
++						break
++					}
++				}
++				if len(repeated) > most {
++					break
++				}
++			}
++			if len(repeated) > most {
++				break
++			}
++		}
++		if len(repeated) > most || shared < 128 {
++			repeated = nil
++		}
++	}
++	type leafChange struct {
++		v    *reachManifest
++		span graphLeafSpan
++		net  int64
++		dt   tierDelta
++	}
++	var cohorts map[[32]byte]*leafChange
++	cdcRange := func(v *reachManifest, lo, hi int, sign int64, t tier) bool {
+ 		var prev int64
+-		for i := range v.ends {
++		if lo > 0 {
++			prev = v.ends[lo-1]
++		}
++		for i := lo; i < hi; i++ {
+ 			if !addChunk([32]byte(v.sums[i*32:i*32+32]), v.ends[i]-prev, sign, t) {
+ 				return false
+ 			}
+@@ -47550,6 +47605,54 @@
+ 		}
+ 		return true
+ 	}
++	cdc := func(v *reachManifest, sign int64, t tier) bool {
++		if repeated == nil || len(v.leaves) == 0 {
++			return cdcRange(v, 0, len(v.ends), sign, t)
++		}
++		at := 0
++		for _, span := range v.leaves {
++			if span.first != at || span.end <= at || span.end > len(v.ends) {
++				return false
++			}
++			at = span.end
++			if repeated[span.sum] != 2 {
++				if !cdcRange(v, span.first, span.end, sign, t) {
++					return false
++				}
++				continue
++			}
++			if cohorts == nil {
++				cohorts = make(map[[32]byte]*leafChange)
++			}
++			e := cohorts[span.sum]
++			if e == nil {
++				e = &leafChange{v: v, span: span}
++				cohorts[span.sum] = e
++			} else if e.v != v || e.span.first != span.first {
++				old := e.span
++				if old.end-old.first != span.end-span.first || !bytes.Equal(e.v.sums[old.first*32:old.end*32], v.sums[span.first*32:span.end*32]) {
++					return false
++				}
++				var a, b int64
++				if old.first > 0 {
++					a = e.v.ends[old.first-1]
++				}
++				if span.first > 0 {
++					b = v.ends[span.first-1]
++				}
++				for i := 0; i < span.end-span.first; i++ {
++					x, y := e.v.ends[old.first+i], v.ends[span.first+i]
++					if x-a != y-b {
++						return false
++					}
++					a, b = x, y
++				}
++			}
++			e.net += sign
++			e.dt[t] += sign
++		}
++		return cdcRange(v, at, len(v.ends), sign, t)
++	}
+ 	nodes := func(v *reachManifest, sign int64, t tier) bool { // section 5a: they follow the manifest, not its side
+ 		for _, n := range v.nodes {
+ 			if !addChunk(n.sum, n.n, sign, t) {
+@@ -47631,6 +47734,32 @@
+ 		ga.aux[ch.sha] = graphObjKey(obj, now)
+ 		rep.GraphFlips++
+ 	}
++	// All cdc calls have completed. Apply each cohort's exact signed tier
++	// increments once per verified row, even when its net shares cancel:
++	// zero-net entries still take the ordinary length/count checks below.
++	for _, leaf := range cohorts {
++		v, span := leaf.v, leaf.span
++		var prev int64
++		if span.first > 0 {
++			prev = v.ends[span.first-1]
++		}
++		for i := span.first; i < span.end; i++ {
++			sum := [32]byte(v.sums[i*32 : i*32+32])
++			n := v.ends[i] - prev
++			prev = v.ends[i]
++			e := cd[sum]
++			if e == nil {
++				e = &chunkDelta{n: n}
++				cd[sum] = e
++			} else if e.n != n {
++				return res, "chunk length"
++			}
++			e.net += leaf.net
++			for t, d := range leaf.dt {
++				e.dt[t] += d
++			}
++		}
++	}
+ 	for sha := range dirty {
+ 		ga.touch(sha)
+ 	}
+@@ -48801,7 +48930,12 @@
+ 		// field is materialized; the object digest is the only one the scan keeps.
+ 		var obj []byte
+ 		var lost []graphRef
++		leafAt := 0
+ 		bm, rows, err := expandManifest(data, false, false, &obj, s.listNodeStored(h), func(r *listRef, _ []byte, err error) {
++			if h != nil && h.graphLeaves && err == nil && r.level == 0 {
++				m.leaves = append(m.leaves, graphLeafSpan{r.sum, leafAt, leafAt + int(r.rows)})
++				leafAt += int(r.rows)
++			}
+ 			ref := graphRef{sum: r.sum, n: int64(r.n)}
+ 			m.nodes = append(m.nodes, ref)
+ 			if err != nil {
+@@ -135530,7 +135664,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3ee5712825b8d61e630cb94645ebc09d6cef3566e8b11da6d6c320196553f8dd"
++const rgProducerSource = "ba5239fbad463ead7cb4fbe9082d2fa1706958b1a3517fe8a04551d1d0b8d4fe"
+ 
+ // END rgProducerSource
+ 
