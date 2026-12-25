@@ -1,0 +1,5 @@
+# 491 MA61: actual native optimizer arborescence geometry census
+Current native exact DF151 implementation instrumented only to log invocation geometry, contraction levels, edge scans, selected edges and time. No algorithm replacement, ordering or weights changed. Eleven authentic release histories (five source, three ELF, three DEX), same immutable native state across three dry optimizer passes; compare final accounting and plan, actual call distribution and share of search/candidate time; ordinary native apply and verified full contents/deep at end. Existing historical MA61 small graph conclusion checked on current engine. If sparse shallow graphs dominate, no justification for an asymptotic replacement merely due theoretical worst case. The timing instrumentation contributes overhead; no precise CPU attribution, no production or vulnerability work.
+
+
+Exact original historical artifact sha256: c0ff2ae30bfa0533bfba6712c1a719f5a4d5abd4dbee544edc1cd4766c10b290. Independent study or checkpoint; not a cumulative patch.

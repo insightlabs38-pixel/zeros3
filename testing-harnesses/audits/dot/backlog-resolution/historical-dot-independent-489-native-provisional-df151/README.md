@@ -1,0 +1,5 @@
+# 489 candidate: native direct multipart listing formatting
+Independent exact DF151 patch based on 487 ordinary output match and allocation reduction, not cumulative. Native two handlers append direct rows into complete body, preserve existing request parsing/pagination/order/status/header/content escaping/timestamp/quoted ETag; no authentication changes or streaming/delivery changes. New holdout uses actual 1024 committed parts and 1075 upload sessions, real ordinary UTF-8 and ampersand names, reopens original owned store and deep checks. Prior original handler functions embedded solely as exact local oracle; native actual handler body digest checked on same-state local pages, including four concurrent ordinary readers. Native owner normal pagination tests and DF45 identity, focused race required, exact source map/identity patch replay. No acceptance before full receipts.
+
+
+Exact original historical artifact sha256: 1bd3b9075ccd0304f265c2d16f39efdd1681fd38c9651b748fa685c1a8de19f1. Independent study or checkpoint; not a cumulative patch.

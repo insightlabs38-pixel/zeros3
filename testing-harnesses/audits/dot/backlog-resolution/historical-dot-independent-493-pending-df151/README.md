@@ -1,0 +1,7 @@
+# 493: Dot299 legacy bitmap followup, balanced durable writer/reader pace
+Reproduce the previously held bitmap mechanism on exact current DF151 using test-only method with same 256-part guard and original fallback.
+Read-only prior audit: audit/dot testing-harnesses/audits/dot/consolidation-df124/list-parts-bitmap.md blob018578174c580691c2094b566f5215e8fdad02bd; old prototype blob275e5d8b70ff802d1b75514a61292c258e741ced; prior pace test blob7deeba3d1ca536bbc0daf089d6f4f43eede52b9f. Previously ext4 writer tails reversed on bracket order, so no default adoption despite strong CPU result.
+Build one actual local durable 4096 dense and2048 sparse part upload fixture from real ELF slices, close, exact local file copy for each sequential arm. Valid native ordinary pagination oracle before and after replacements and reopen/deep, no abnormal inputs. Balanced ABBA/BAAB order, fixed offered/completed reader and writer counts, four staggered absolute schedules, distinguish service time and queue delay; same replacement offsets/data each arm. Separate shape results, actual workspace filesystem type and process CPU. Do not infer network or power-loss behavior, nor hide timing variability. No full native adoption unless repeatable writer-tail and resource evidence.
+
+
+Exact original historical artifact sha256: 79ce1de994bf5ad14494d9f5cca90363457e18797ca2cd2f8b82764629b0d846. Independent study or checkpoint; not a cumulative patch.

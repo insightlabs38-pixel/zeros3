@@ -1,0 +1,5 @@
+# 497: shape-aligned exact compact metadata grouping reference
+Follow 483 fixed/ragged result on new actual native Go/CLDR valid local archives, 768 rows/shape with variable normal metadata, full original SHA and native record bodies after reopen/deep. Compare exact row-major, ragged byte-transpose and grouping by existing canonical flag/form/wire-length shape with explicit original ordinal membership, 16/64/256-row groups and DEFLATE1/6. Charge shared group digest+directory+row-slot, exact byte-for-byte original every record; actual native packed manifest stored payload+record/index charge measured where present. This is reference accounting, no new native locator/layout, no claim of random-range gain (must decode group, original root digest remains); compare compressed framing and decode time. No change to journal, authority, proof or production schema. If grouping is not favorable relative to row/ragged native proof, preserve negative. No adoption pending result.
+
+
+Exact original historical artifact sha256: e4d46b4cbd545325b0d67bd8a1e881fc3e56db1cea82fe11f96d97838d557efe. Independent study or checkpoint; not a cumulative patch.

@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -137565,6 +137565,9 @@
+ }
+ 
+ // put writes an entry without fsync: a lost or torn entry is a miss.
++// Test-only selective compression policy/cost accounting.
++var backlogPlan478 bool
++var backlogPlan478Bytes,backlogPlan478Encoded,backlogPlan478NS,backlogPlan478Selected atomic.Int64
+ func (c *rgPlanCache) put(kind byte, k [32]byte, raw []byte) {
+ 	if len(raw) > rgPlanCacheEntry {
+ 		return
+@@ -137572,10 +137575,16 @@
+ 	var z bytes.Buffer
+ 	// The writer comes from the codec's pool (DF96): a fresh one allocated about 1.2 MiB of encoder state per
+ 	// entry, ~19% of an optimize pass's allocation. Reset output equals a new writer's.
+-	zw := xdFlateGet(flate.BestSpeed, &z)
++	level:=flate.BestSpeed
++    if backlogPlan478 && kind=='P' && len(raw)>=64<<10 {level=flate.DefaultCompression;backlogPlan478Selected.Add(1)}
++    at:=time.Now()
++    zw:=xdFlateGet(level,&z)
+ 	zw.Write(raw)
+ 	zw.Close()
+-	xdFlatePut(flate.BestSpeed, zw)
++	xdFlatePut(level,zw)
++    backlogPlan478Bytes.Add(int64(len(raw)))
++    backlogPlan478Encoded.Add(int64(z.Len()))
++    backlogPlan478NS.Add(time.Since(at).Nanoseconds())
+ 	payload := z.Bytes()
+ 	name := rgPlanName(kind, k)
+ 	c.mu.Lock()

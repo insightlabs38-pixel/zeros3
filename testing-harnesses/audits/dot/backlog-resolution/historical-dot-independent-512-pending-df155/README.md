@@ -1,0 +1,5 @@
+# 512: per-coder rewrite cost calibration on actual DF155 native packs
+DF155-I3 fixed rewrite rent price. Twelve independent real development/held-out inputs from ELF, DEX, Go, numeric arrays, disjoint CLDR ranges, compressed archives. Native CDC unique records, actual raw native source pack published locally, actual native s.casRead source path, actual stagePack raw versus default coded hot stage (native selection and paid reference pages), complete independent native verify and exact original records. Rotated 3 paired repeats, process CPU/elapsed for stage and proof separately, logical file bytes and selected codec mix. Local page-cache/temporary native filesystem, not deployment I/O or actual monetary rate. Evaluate observed cost variation and held-out relative rent calibration without switching production prices or weakening proof. 
+
+
+Exact original historical artifact sha256: 8fdc77e5991c5a79359a317ba0518365c81ef669640bb48fa89332a02b9ac475. Independent study or checkpoint; not a cumulative patch.

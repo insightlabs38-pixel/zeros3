@@ -1,0 +1,5 @@
+# 485: native valid bulk locator span re-use reference
+Discovery independent of accepted 151 row-byte reuse, held146/158 scalar value API and DF63 multi-run selectors. Current bestMany calculates immutable run fingerprint spans in a batch, then for positive spans runFind recomputes the same span. Candidate reference passes the exact existing span bounds to the same row scanning/verification/rebinding and current fallback check, preserving exact full digest comparisons and ordinary preference. No native path patch or weakening of existing checks; valid local persisted packs from real ELF/DEX/Go bytes, two/eight runs, overlapping rows/hot/warm tiers, hit/mixed/nonexistent ordinary digest queries; exact scalar/native batch oracle, actual body verification subset and concurrent valid reads. Compare exact row read counts, allocation, wall in five paired rotations. No malformed inputs or artificial collision tests. No performance claim yet.
+
+
+Exact original historical artifact sha256: 36a650fd5b96cac055ef4bfc552f271cc9b701c91c23d8b3533760b9cb0499fe. Independent study or checkpoint; not a cumulative patch.

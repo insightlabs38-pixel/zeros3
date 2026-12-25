@@ -1,0 +1,10 @@
+# 504: reduced parity-only matrix solve (algebraic reference, pending native performance)
+
+The DF151 protected-pack reader already groups requested slices in a single row for full recovery; it performs a general k×k inversion when any requested data slice is unavailable. Native k≤16 and parity count≤4. For systematic rows, substitute known data identities and solve only the missing-data subsystem. A d×d matrix suffices, where d is the number of parity rows among k chosen columns. After inversion, compose known-data coefficients to obtain the identical k×k output map; characteristic-two subtraction is XOR. This leaves slice integrity, native verification, physical geometry and bytes unchanged. Direct inversion remains the independent oracle. A reader-local last-pattern cache is a separate candidate; do not combine the two until each is measured.
+
+The hosted mathematical reference returned 20,348 equivalent coefficient matrices across all sorted k-of-(k+4) choices for 1≤k≤16. This also covers all patterns for fewer parity columns. Actual native arithmetic cost, native pack recovery timing, allocation, and platform portability remain unqualified. Reproduce with `node algebra.mjs` where Node is installed. No production default.
+
+Primary context: [DRBoost, FAST 2026](https://www.usenix.org/conference/fast26/presentation/niu) separates data reuse and storage layout. The native row batching already realizes part of its helper-reuse principle; MSR layout conclusions cannot be transplanted into existing RS without a separate format. [klauspost/reedsolomon](https://github.com/klauspost/reedsolomon/blob/master/reedsolomon.go) documents reuse of inversion results keyed by selected rows. [Intel ISA-L functions](https://github.com/intel/isa-l/blob/master/doc/functions.md) treats field coefficients independently of the coding kernel. The reduced solve follows directly from systematic linear algebra, not a claim of novel erasure coding.
+
+
+Exact original historical artifact sha256: 7ac1de0fd65135a6d9c51190819e4dce73d91036bc0c6836bd4a0514c73e28dd. Independent study or checkpoint; not a cumulative patch.

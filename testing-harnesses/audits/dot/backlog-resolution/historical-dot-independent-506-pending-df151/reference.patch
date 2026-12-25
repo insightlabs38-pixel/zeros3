@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -167914,7 +167914,7 @@
+ 	if len(use) < r.g.k {
+ 		return nil, fmt.Errorf("protect: %d of %d needed columns are intact in slice row %d", len(use), r.g.k, s)
+ 	}
+-	inv, err := protDecoder(r.g.k, use)
++	inv, err := decoder506(r.g.k, use)
+ 	if err != nil {
+ 		return nil, err
+ 	}

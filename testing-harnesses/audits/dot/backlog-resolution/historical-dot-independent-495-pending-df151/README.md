@@ -1,0 +1,5 @@
+# 495: direct bounded native ListParts page bitmap (draft independent patch)
+DF151 independent native patch after held DF124 work and 493 current balanced durable exact test. Native ListPartsPage uses existing bounded multipart integer domain to enumerate qualifying numbers in order for >=256 live parts; generic original sort fallback retained for small or out-of-domain legacy entries, no persistent index or new locking contract. Exact native vs test-only old owner method on actual distinct dense3072/sparse1536 local uploads with valid durable replacements, balanced ABBA order, same offered workload and queue/service split, exact XML response comparison, full native deep and reopen, focused race and DF45 identity/source-map replay required. Test is ordinary local valid data; no malformed cases or security workflow. No native adoption before full focused evidence, no cumulative assembly.
+
+
+Exact original historical artifact sha256: 599d73aebf5f2b28c7f0af82e5749ac82933e082e1961b82ebd99b6cbc6404d1. Independent study or checkpoint; not a cumulative patch.

@@ -1,0 +1,5 @@
+# 492 DF59-L: bounded staged-descriptor normal-path economics
+Actual ordinary owned local loose CAS staging, valid distinct 4KiB real ELF windows, 32/128 records. Compare baseline native casStage close + casFlushFiles reopen with retaining at most16/64 existing descriptors, while running the same file sync and native directory durability/publication barriers. Ordinary CAS exact read of every chunk immediately and after native reopen. Test-only local reference, fresh scratch only, no production change or changed integrity, deletion, failure-injection or resource-exhaustion test. Both tmpfs and workspace filesystem if available with at least16MiB free, four rotated reps. No actual descriptor system maximum claim; time/alloc and exact retained count only, not power-loss durability or general ingest throughput. Only meaningful if ordinary valid data shows consistent improvement under bounded retained descriptors; native publication lifecycle and portability separate.
+
+
+Exact original historical artifact sha256: d6a2906803191877d9193e4f733a76a21c0fd79a07d364895e1f044ccb2321a1. Independent study or checkpoint; not a cumulative patch.

@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -14628,6 +14628,7 @@
+ 				miss = append(miss, i)
+ 			}
+ 		}
++		refTrace518(r, need, miss)
+ 		if len(miss) == 0 {
+ 			return nil
+ 		}
+@@ -14643,11 +14644,11 @@
+ 			buf := make([]byte, e.stored)
+ 			var b []byte
+ 			for try := range 2 {
+-				if _, errs[k] = f.ReadAt(buf, int64(e.off)); errs[k] != nil {
++				if _, errs[k] = refRead518(f, buf, int64(e.off)); errs[k] != nil {
+ 					errs[k] = fmt.Errorf("pack: reading reference page %d: %w", i, errs[k])
+ 					return
+ 				}
+-				if b, errs[k] = decodeRefRecord(e.codec, buf, e.logical, e.sha); errs[k] == nil {
++				if b, errs[k] = refDecode518(e.codec, buf, e.logical, e.sha); errs[k] == nil {
+ 					got[i] = b
+ 					refPageCache.put(refPageKey{path, i}, b)
+ 					return

@@ -1,0 +1,25 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -166822,6 +166822,11 @@
+ 
+ // protMulAdd sets dst ^= c*src over the length of src.
+ func protMulAdd(dst, src []byte, c byte) {
++	if backlogGF496Width != 0 && c > 1 && len(src) >= 4096 {
++		fold496(dst[:len(src)], src, c, backlogGF496Width, true)
++		return
++	}
++
+ 	switch c {
+ 	case 0:
+ 	case 1:
+@@ -167644,6 +167649,10 @@
+ // protFold multiplies parity i's bytes at off by 2^i and adds src, as far as the window goes.
+ func protFold(acc []byte, i int, off int64, src []byte) {
+ 	acc = acc[off:min(int64(len(acc)), off+int64(len(src)))]
++	if backlogGF496Width != 0 && i > 0 && len(acc) >= 4096 {
++		fold496(acc, src[:len(acc)], protGF().exp[i], backlogGF496Width, false)
++		return
++	}
+ 	for range i {
+ 		protDouble(acc)
+ 	}

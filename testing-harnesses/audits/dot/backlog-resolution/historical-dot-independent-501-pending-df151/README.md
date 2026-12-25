@@ -1,0 +1,5 @@
+# 501: current portable native GF parity fold reference (no experimental dependency)
+496 SIMD proved real m4 pack encode/reconstruction potential but is experimental. This distinct pure-Go candidate fuses native repeated 8-byte GF doubling and subsequent XOR into a single word loop for current parity indices1/2/3, exact scalar tails; other cases (including0) use original. No new format, proof, dependency or unsafe instruction. Exact valid field byte and length controls, actual four genuine source families 4/16/64/256KiB odd-equivalent repeated kernel panels, then actual native verified pack parity m2/4 and slice16/64KiB, identical full native pack/data/parity digest proof and local mathematical reconstruction of exact original scratch pack. Same ordinary proof and no original data damage, no external target. Four rotated actual full pack lanes. Use test-only reference, only consider native adoption if actual encoder and workload gates show meaningful gain.
+
+
+Exact original historical artifact sha256: 06b43542024a008049009c728602ca2118e973a4cffd8fe9e1b3380cc12dc556. Independent study or checkpoint; not a cumulative patch.

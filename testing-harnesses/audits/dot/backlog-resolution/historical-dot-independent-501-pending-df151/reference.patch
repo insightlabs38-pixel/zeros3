@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -167644,6 +167644,10 @@
+ // protFold multiplies parity i's bytes at off by 2^i and adds src, as far as the window goes.
+ func protFold(acc []byte, i int, off int64, src []byte) {
+ 	acc = acc[off:min(int64(len(acc)), off+int64(len(src)))]
++	if backlogFold501 && i >= 1 && i <= 3 {
++		foldWord501(acc, src[:len(acc)], i)
++		return
++	}
+ 	for range i {
+ 		protDouble(acc)
+ 	}

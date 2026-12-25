@@ -1,0 +1,23 @@
+=== RUN   TestBacklogLinkPace521
+=== RUN   TestBacklogLinkPace521/rep0-smallfalse
+    zeros3_backlog_linkpace521_test.go:154: fixture=bulk offloaded_packs=3 bytes=6299856
+    zeros3_backlog_linkpace521_test.go:156: fixture=front offloaded_packs=2 bytes=4199904
+    zeros3_backlog_linkpace521_test.go:205: rep=0 small=false window=4194304 foreground=32 overlap=27 foreground_service_p95=53.239605ms offered_sojourn_p95=623.124423ms recall_packs=3 recall_bytes=6299856 recall_wall=1.119569011s actual_gets=35 actual_bytes=7246893
+=== RUN   TestBacklogLinkPace521/rep0-smalltrue
+    zeros3_backlog_linkpace521_test.go:154: fixture=bulk offloaded_packs=3 bytes=6299856
+    zeros3_backlog_linkpace521_test.go:156: fixture=front offloaded_packs=2 bytes=4199904
+    zeros3_backlog_linkpace521_test.go:205: rep=0 small=true window=524288 foreground=32 overlap=22 foreground_service_p95=108.570202ms offered_sojourn_p95=1.153222342s recall_packs=3 recall_bytes=6299856 recall_wall=1.508610326s actual_gets=47 actual_bytes=7246893
+=== RUN   TestBacklogLinkPace521/rep1-smalltrue
+    zeros3_backlog_linkpace521_test.go:154: fixture=bulk offloaded_packs=3 bytes=6299856
+    zeros3_backlog_linkpace521_test.go:156: fixture=front offloaded_packs=2 bytes=4199904
+    zeros3_backlog_linkpace521_test.go:205: rep=1 small=true window=524288 foreground=32 overlap=26 foreground_service_p95=249.659377ms offered_sojourn_p95=1.378319319s recall_packs=3 recall_bytes=6299856 recall_wall=1.26217634s actual_gets=47 actual_bytes=7246893
+=== RUN   TestBacklogLinkPace521/rep1-smallfalse
+    zeros3_backlog_linkpace521_test.go:154: fixture=bulk offloaded_packs=3 bytes=6299856
+    zeros3_backlog_linkpace521_test.go:156: fixture=front offloaded_packs=2 bytes=4199904
+    zeros3_backlog_linkpace521_test.go:205: rep=1 small=false window=4194304 foreground=32 overlap=29 foreground_service_p95=77.695801ms offered_sojourn_p95=1.18038449s recall_packs=3 recall_bytes=6299856 recall_wall=1.258509095s actual_gets=35 actual_bytes=7246893
+--- PASS: TestBacklogLinkPace521 (11.26s)
+    --- PASS: TestBacklogLinkPace521/rep0-smallfalse (2.82s)
+    --- PASS: TestBacklogLinkPace521/rep0-smalltrue (2.24s)
+    --- PASS: TestBacklogLinkPace521/rep1-smalltrue (3.33s)
+    --- PASS: TestBacklogLinkPace521/rep1-smallfalse (2.85s)
+PASS

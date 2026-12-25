@@ -1,0 +1,5 @@
+# 484: direct mixed typed full + delta root export reference
+Separate valid-data extension to 479. Exact local source volume full + changed/discarded sparse range generation delta; filetree full + append generation delta; independent sparse volume and unrelated filetree content derived from real ELF/DEX, four/six-root cohorts. Native pinned base and target readers, native exact descriptor lists, union code once and reconstruct every native header, base relationship, footer and SHA; compare full byte-identical gold wrapper from ordinary exports. Test-only prior 365 direct reader accepts an ordinary delta only with matching earlier base generation commitment already present, preserving full per-root original digest checks; all full native object contents checked through that local in-place reader. No public format, deployment or production change. Metadata still retained and snapshots outside experiment. No result yet.
+
+
+Exact original historical artifact sha256: fd1fb2bf7780bd46cad17e1914b65493da842f130e076d8b329f019e04830fe0. Independent study or checkpoint; not a cumulative patch.

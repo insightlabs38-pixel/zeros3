@@ -1,0 +1,25 @@
+=== RUN   TestBacklogContainerHistory522
+=== RUN   TestBacklogContainerHistory522/ripgrep
+    zeros3_backlog_container522_test.go:89: family=ripgrep file=ripgrep-15.0.0-x86_64-unknown-linux-musl.tar.gz raw=2262100 plain=5836800 root=139 segment=1997576 original_sha=253ad0fd5fef0d64cba56c70dccdacc1916d4ed70ad057cc525fcdb0c3bbd2a7
+    zeros3_backlog_container522_test.go:89: family=ripgrep file=ripgrep-15.1.0-x86_64-unknown-linux-musl.tar.gz raw=2263077 plain=5836800 root=139 segment=536492 original_sha=1c9297be4a084eea7ecaedf93eb03d058d6faae29bbc57ecdaf5063921491599
+    zeros3_backlog_container522_test.go:172: family=ripgrep version=0 arm=canonical-cdc original_proofCPU=1.348268s exact_ranges=3
+    zeros3_backlog_container522_test.go:172: family=ripgrep version=0 arm=canonical-stack original_proofCPU=3.333016s exact_ranges=3
+    zeros3_backlog_container522_test.go:172: family=ripgrep version=1 arm=canonical-cdc original_proofCPU=1.40002s exact_ranges=3
+    zeros3_backlog_container522_test.go:172: family=ripgrep version=1 arm=canonical-stack original_proofCPU=900.965ms exact_ranges=3
+    zeros3_backlog_container522_test.go:172: family=ripgrep version=2 arm=canonical-cdc original_proofCPU=758.316ms exact_ranges=3
+    zeros3_backlog_container522_test.go:172: family=ripgrep version=2 arm=canonical-stack original_proofCPU=1.997712s exact_ranges=3
+    zeros3_backlog_container522_test.go:175: family=ripgrep versions=3 raw_total=7091327 canon_cdc_total=6735608 canon_stack_total=5086397 recipes=654 root_bytes=417 raw_packCPU=81.963ms/15.208ms plain_packCPU=6.303865s/134.752ms stack_packCPU=2.743938s/62.072ms canonical_analysisCPU=10.524508s match_segmentCPU=1.789523s
+=== RUN   TestBacklogContainerHistory522/zstd
+    zeros3_backlog_container522_test.go:89: family=zstd file=zstd-1.5.6.tar.gz raw=2406875 plain=8816640 root=109 segment=120090 original_sha=8c29e06cf42aacc1eafc4077ae2ec6c6fcb96a626157e0593d5e82a34fd403c1
+    zeros3_backlog_container522_test.go:89: family=zstd file=zstd-1.5.7.tar.gz raw=2434947 plain=8919040 root=109 segment=97489 original_sha=eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3
+    zeros3_backlog_container522_test.go:172: family=zstd version=0 arm=canonical-cdc original_proofCPU=691.047ms exact_ranges=3
+    zeros3_backlog_container522_test.go:172: family=zstd version=0 arm=canonical-stack original_proofCPU=748.169ms exact_ranges=3
+    zeros3_backlog_container522_test.go:172: family=zstd version=1 arm=canonical-cdc original_proofCPU=848.869ms exact_ranges=3
+    zeros3_backlog_container522_test.go:172: family=zstd version=1 arm=canonical-stack original_proofCPU=803.458ms exact_ranges=3
+    zeros3_backlog_container522_test.go:172: family=zstd version=2 arm=canonical-cdc original_proofCPU=934.025ms exact_ranges=3
+    zeros3_backlog_container522_test.go:172: family=zstd version=2 arm=canonical-stack original_proofCPU=961.736ms exact_ranges=3
+    zeros3_backlog_container522_test.go:175: family=zstd versions=3 raw_total=7223430 canon_cdc_total=6693564 canon_stack_total=2902233 recipes=655 root_bytes=327 raw_packCPU=78.777ms/17.846ms plain_packCPU=6.335416s/111.044ms stack_packCPU=1.725831s/73.04ms canonical_analysisCPU=9.314613s match_segmentCPU=343.396ms
+--- PASS: TestBacklogContainerHistory522 (39.29s)
+    --- PASS: TestBacklogContainerHistory522/ripgrep (22.79s)
+    --- PASS: TestBacklogContainerHistory522/zstd (16.50s)
+PASS

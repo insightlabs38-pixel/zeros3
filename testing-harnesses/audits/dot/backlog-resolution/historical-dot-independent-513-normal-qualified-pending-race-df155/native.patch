@@ -1,0 +1,95 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -43160,6 +43160,13 @@
+ 	for _, cp := range page.commonPrefixes {
+ 		size += 48 + len(cp) + len(cp)/8
+ 	}
++	// Large estimated pages benefit from bounded XML output. Smaller
++	// pages retain their existing single-write path. This is a memory
++	// selection threshold, not an object or response size limit.
++	bounded := size >= 512<<10
++	if bounded {
++		size = 32 << 10
++	}
+ 	b := append(make([]byte, 0, size), xml.Header+"<ListBucketResult>"...)
+ 	b = xmlAppendElem(b, "Name", bucket)
+ 	b = xmlAppendListKey(b, "Prefix", prefix, urlKeys)
+@@ -43178,6 +43185,10 @@
+ 	if page.truncated {
+ 		b = xmlAppendElem(b, "NextContinuationToken", encodeContinuationToken(page.lastConsumedKey))
+ 	}
++	if bounded {
++		srv.writeListObjectsV2Bounded(w, bucket, page, b, urlKeys)
++		return
++	}
+ 	// This page uses each verified manifest only for its timestamp. Reuse
+ 	// bounded decode scratch without changing DF123's descriptor lifetime.
+ 	h := &packHandles{fds: &srv.store.fds, scratch: true}
+@@ -43208,6 +43219,58 @@
+ 	writeXMLBody(w, http.StatusOK, append(b, "</ListBucketResult>"...))
+ }
+ 
++// writeListObjectsV2Bounded validates every creation time before making
++// the response visible. After that the output contains only already
++// selected rows, so flushing cannot expose a partially verified page.
++func (srv *Server) writeListObjectsV2Bounded(w http.ResponseWriter, bucket string, page listObjectsV2Page, b []byte, urlKeys bool) {
++	h := &packHandles{fds: &srv.store.fds, scratch: true}
++	times := make([]time.Time, len(page.contents))
++	for i, obj := range page.contents {
++		createdAt, err := srv.store.manifestCreatedAt(obj.entry, h)
++		if cap(h.buf)+cap(h.out) > 256<<10 {
++			h.buf, h.out = nil, nil
++		}
++		if err != nil {
++			h.close()
++			h.buf, h.out = nil, nil
++			writeS3Error(w, "InternalError", err.Error(), "/"+bucket)
++			return
++		}
++		times[i] = createdAt
++	}
++	h.close()
++	h.buf, h.out = nil, nil
++	w.Header().Set("Content-Type", "application/xml")
++	w.WriteHeader(http.StatusOK)
++	flush := func() bool {
++		if len(b) == 0 {
++			return true
++		}
++		_, err := w.Write(b)
++		b = b[:0]
++		return err == nil
++	}
++	// Keep the row expressions identical to the existing buffered path.
++	for i, obj := range page.contents {
++		b = xmlAppendListKey(append(b, "<Contents>"...), "Key", obj.key, urlKeys)
++		b = appendISO8601(append(b, "<LastModified>"...), times[i])
++		b = xmlAppendETag(append(b, "</LastModified>"...), obj.entry.etag)
++		b = xmlAppendInt(b, "Size", obj.entry.size)
++		b = append(b, "<StorageClass>STANDARD</StorageClass></Contents>"...)
++		if len(b) >= 32<<10 && !flush() {
++			return
++		}
++	}
++	for _, cp := range page.commonPrefixes {
++		b = append(xmlAppendListKey(append(b, "<CommonPrefixes>"...), "Prefix", cp, urlKeys), "</CommonPrefixes>"...)
++		if len(b) >= 32<<10 && !flush() {
++			return
++		}
++	}
++	b = append(b, "</ListBucketResult>"...)
++	flush()
++}
++
+ // xmlAppendListKey appends a key-valued ListObjectsV2 element. Filtering and
+ // pagination ran on the logical key; encoding-type=url changes only its XML
+ // representation, to the SigV4 percent-encoding, which needs no XML escape.
+@@ -138719,7 +138782,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3a387cbeb3f96826c5e8c664f76c09581c1b25ce5a0b8a14e151aa81e8f916f4"
++const rgProducerSource = "17565b1111dad4888dd5aaa3a5c83d6cb0ddb2c90479b7d87de67c853eecdba9"
+ 
+ // END rgProducerSource
+ 
