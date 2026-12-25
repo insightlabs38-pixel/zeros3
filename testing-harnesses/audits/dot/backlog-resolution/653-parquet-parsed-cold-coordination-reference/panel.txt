@@ -1,0 +1,55 @@
+=== RUN   TestBacklogParquetParsedFlight653
+    zeros3_backlog_pqparse653_test.go:110: actual_rep name=wide-64-stats logical=84462 recipe=14675 parsed_cost=179603 segments=258 src_sha=2205c2021c46fa54516545884378198d1df8e49dc03ebff8647791fa48631e93 rep=f47bd3890aca6bdf3f5987d58956c54a98f122d85655e53130a5e14f5ffd1d2f
+    zeros3_backlog_pqparse653_test.go:110: actual_rep name=wide-256-stats logical=338115 recipe=59287 parsed_cost=715735 segments=1026 src_sha=5f68282a272f1d9ef5b22ee8aeee4b7ebb3d91b6748a60303fd803ac73cf9152 rep=97d2b707cfe947bca92606cb2c23194f507cc63d10ff99963c1811d86f0cd6ff
+    zeros3_backlog_pqparse653_test.go:110: actual_rep name=wide-1024-stats logical=1350591 recipe=238999 parsed_cost=2861527 segments=4098 src_sha=9b45176b455b5e432f9748561223ef188ec35a6368cf6e7cd40d1a49ec2359f9 rep=88b2c064cd831f61bd894fe78b3af66eac97c5e9c50a30912e2801a4d5706014
+    zeros3_backlog_pqparse653_test.go:110: actual_rep name=wide-1024-nostats logical=1108922 recipe=122263 parsed_cost=2744791 segments=4098 src_sha=fe9b85125a757b506ef160168744ebc6836583d46ff4e2d401d5992eebf0df9f rep=4a623eedb95259fbd3ba69174f1b8b0cb332be0ac134afe3ffbdeaabdcd34dcb
+=== RUN   TestBacklogParquetParsedFlight653/small-same8
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=small-same8 arm=0 round=0 clients=8 builds=2 followers=0 cpu=544µs wall=289.978µs allocation=341664
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=small-same8 arm=1 round=0 clients=8 builds=1 followers=7 cpu=299µs wall=259.211µs allocation=171568
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=small-same8 arm=1 round=1 clients=8 builds=1 followers=7 cpu=169µs wall=156.796µs allocation=171568
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=small-same8 arm=0 round=1 clients=8 builds=2 followers=0 cpu=359µs wall=215.135µs allocation=341664
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=small-same8 arm=0 round=2 clients=8 builds=2 followers=0 cpu=459µs wall=236.136µs allocation=341664
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=small-same8 arm=1 round=2 clients=8 builds=1 followers=7 cpu=255µs wall=229.296µs allocation=171568
+=== RUN   TestBacklogParquetParsedFlight653/medium-same16
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=medium-same16 arm=0 round=0 clients=16 builds=2 followers=0 cpu=1.833ms wall=917.535µs allocation=1363104
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=medium-same16 arm=1 round=0 clients=16 builds=1 followers=15 cpu=542µs wall=522.329µs allocation=682288
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=medium-same16 arm=1 round=1 clients=16 builds=1 followers=15 cpu=463µs wall=448.526µs allocation=682288
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=medium-same16 arm=0 round=1 clients=16 builds=2 followers=0 cpu=1.698ms wall=852.737µs allocation=1363104
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=medium-same16 arm=0 round=2 clients=16 builds=2 followers=0 cpu=1.501ms wall=761.95µs allocation=1363104
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=medium-same16 arm=1 round=2 clients=16 builds=1 followers=15 cpu=681µs wall=635.399µs allocation=682288
+=== RUN   TestBacklogParquetParsedFlight653/wide-same8
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=wide-same8 arm=0 round=0 clients=8 builds=2 followers=0 cpu=7.256ms wall=3.634254ms allocation=5397776
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=wide-same8 arm=1 round=0 clients=8 builds=1 followers=7 cpu=1.765ms wall=1.754087ms allocation=2699568
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=wide-same8 arm=1 round=1 clients=8 builds=1 followers=7 cpu=2.015ms wall=2.002522ms allocation=2699568
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=wide-same8 arm=0 round=1 clients=8 builds=2 followers=0 cpu=4.712ms wall=2.74305ms allocation=5397664
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=wide-same8 arm=0 round=2 clients=8 builds=2 followers=0 cpu=8.077ms wall=4.158514ms allocation=5397664
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=wide-same8 arm=1 round=2 clients=8 builds=1 followers=7 cpu=2.534ms wall=2.510341ms allocation=2699568
+=== RUN   TestBacklogParquetParsedFlight653/wide-same16
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=wide-same16 arm=0 round=0 clients=16 builds=2 followers=0 cpu=7.637ms wall=3.930662ms allocation=5397664
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=wide-same16 arm=1 round=0 clients=16 builds=1 followers=15 cpu=2.231ms wall=2.168071ms allocation=2699568
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=wide-same16 arm=1 round=1 clients=16 builds=1 followers=15 cpu=3.021ms wall=2.961496ms allocation=2699568
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=wide-same16 arm=0 round=1 clients=16 builds=2 followers=0 cpu=3.611ms wall=2.78696ms allocation=5397664
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=wide-same16 arm=0 round=2 clients=16 builds=2 followers=0 cpu=7.644ms wall=3.811076ms allocation=5397664
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=wide-same16 arm=1 round=2 clients=16 builds=1 followers=15 cpu=1.973ms wall=1.938232ms allocation=2699568
+=== RUN   TestBacklogParquetParsedFlight653/wide-two16
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=wide-two16 arm=0 round=0 clients=16 builds=3 followers=0 cpu=7.532ms wall=4.674916ms allocation=8096336
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=wide-two16 arm=1 round=0 clients=16 builds=2 followers=8 cpu=9.348ms wall=4.981084ms allocation=5399024
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=wide-two16 arm=1 round=1 clients=16 builds=2 followers=7 cpu=6.716ms wall=3.572553ms allocation=5399136
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=wide-two16 arm=0 round=1 clients=16 builds=4 followers=0 cpu=12.204ms wall=6.144134ms allocation=10794896
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=wide-two16 arm=0 round=2 clients=16 builds=4 followers=0 cpu=12.323ms wall=7.368412ms allocation=10794896
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=wide-two16 arm=1 round=2 clients=16 builds=2 followers=8 cpu=3.574ms wall=2.269766ms allocation=5399024
+=== RUN   TestBacklogParquetParsedFlight653/mixed-four16
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=mixed-four16 arm=0 round=0 clients=16 builds=7 followers=0 cpu=10.272ms wall=5.513178ms allocation=12328240
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=mixed-four16 arm=1 round=0 clients=16 builds=4 followers=3 cpu=26.335ms wall=15.952118ms allocation=6251648
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=mixed-four16 arm=1 round=1 clients=16 builds=4 followers=4 cpu=14.66ms wall=7.550152ms allocation=6251536
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=mixed-four16 arm=0 round=1 clients=16 builds=6 followers=0 cpu=20.988ms wall=11.181442ms allocation=11646960
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=mixed-four16 arm=0 round=2 clients=16 builds=8 followers=0 cpu=19.315ms wall=9.648033ms allocation=12498800
+    zeros3_backlog_pqparse653_test.go:193: parsed_coordination profile=mixed-four16 arm=1 round=2 clients=16 builds=4 followers=1 cpu=7.061ms wall=3.550679ms allocation=6251872
+--- PASS: TestBacklogParquetParsedFlight653 (5.02s)
+    --- PASS: TestBacklogParquetParsedFlight653/small-same8 (0.04s)
+    --- PASS: TestBacklogParquetParsedFlight653/medium-same16 (0.17s)
+    --- PASS: TestBacklogParquetParsedFlight653/wide-same8 (0.40s)
+    --- PASS: TestBacklogParquetParsedFlight653/wide-same16 (1.53s)
+    --- PASS: TestBacklogParquetParsedFlight653/wide-two16 (1.09s)
+    --- PASS: TestBacklogParquetParsedFlight653/mixed-four16 (1.48s)
+PASS

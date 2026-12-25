@@ -1,0 +1,33 @@
+=== RUN   TestBacklogLessPhysical655
+=== RUN   TestBacklogLessPhysical655/4
+    zeros3_backlog_less655_test.go:258: source pack=99031 k=4 sha=bfec74387d0f729870c5207e6e2b174843bfedcd70e65c9a1096a57b326f43c5 encode=846.689µs
+    zeros3_backlog_less655_test.go:259: physical_less pack=99031 k=4 rs_logical=156775 less_logical=197064 rs_physical=180224 less_physical=221184 rs_read=611411 less_read=592104 rs_calls=67 less_calls=66 rs_wall=4.07683ms less_wall=8.892499ms
+    zeros3_backlog_less655_test.go:258: source pack=410639 k=4 sha=4789f74434e3006b9d08843ce375c3e7184dcd197fb282862d7a7eda26c8bea4 encode=3.744225ms
+    zeros3_backlog_less655_test.go:259: physical_less pack=410639 k=4 rs_logical=624991 less_logical=640584 rs_physical=647168 less_physical=663552 rs_read=2484587 less_read=1924968 rs_calls=187 less_calls=174 rs_wall=7.473878ms less_wall=14.024697ms
+    zeros3_backlog_less655_test.go:258: source pack=1332708 k=4 sha=e4708b147f6c0d5aefec0eb6cbac944c898d4cbfeaa34e02c385b601ce18652a encode=3.442127ms
+    zeros3_backlog_less655_test.go:259: physical_less pack=1332708 k=4 rs_logical=2008500 less_logical=2019528 rs_physical=2027520 less_physical=2039808 rs_read=8023188 less_read=6067176 rs_calls=523 less_calls=426 rs_wall=13.926304ms less_wall=26.227448ms
+    zeros3_backlog_less655_test.go:258: source pack=3792960 k=4 sha=131708299e92d1625e99bd324c3942906f2fae3e35ccc104d9f4857896cf722c encode=9.845472ms
+    zeros3_backlog_less655_test.go:259: physical_less pack=3792960 k=4 rs_logical=5704688 less_logical=5712840 rs_physical=5718016 less_physical=5726208 rs_read=22810624 less_read=17160936 rs_calls=1416 less_calls=1074 rs_wall=41.404912ms less_wall=73.389446ms
+=== RUN   TestBacklogLessPhysical655/6
+    zeros3_backlog_less655_test.go:258: source pack=99031 k=6 sha=bfec74387d0f729870c5207e6e2b174843bfedcd70e65c9a1096a57b326f43c5 encode=493.185µs
+    zeros3_backlog_less655_test.go:259: physical_less pack=99031 k=6 rs_logical=140503 less_logical=197216 rs_physical=172032 less_physical=229376 rs_read=699162 less_read=753292 rs_calls=112 less_calls=110 rs_wall=2.435187ms less_wall=2.435448ms
+    zeros3_backlog_less655_test.go:258: source pack=410639 k=6 sha=4789f74434e3006b9d08843ce375c3e7184dcd197fb282862d7a7eda26c8bea4 encode=785.827µs
+    zeros3_backlog_less655_test.go:259: physical_less pack=410639 k=6 rs_logical=551215 less_logical=591456 rs_physical=581632 less_physical=622592 rs_read=3300105 less_read=2591904 rs_calls=281 less_calls=266 rs_wall=9.204052ms less_wall=18.457352ms
+    zeros3_backlog_less655_test.go:258: source pack=1332708 k=6 sha=e4708b147f6c0d5aefec0eb6cbac944c898d4cbfeaa34e02c385b601ce18652a encode=2.284149ms
+    zeros3_backlog_less655_test.go:259: physical_less pack=1332708 k=6 rs_logical=1786884 less_logical=1838688 rs_physical=1814528 less_physical=1867776 rs_read=10702300 less_read=8053920 rs_calls=713 less_calls=546 rs_wall=15.237065ms less_wall=24.238163ms
+    zeros3_backlog_less655_test.go:258: source pack=3792960 k=6 sha=131708299e92d1625e99bd324c3942906f2fae3e35ccc104d9f4857896cf722c encode=7.870185ms
+    zeros3_backlog_less655_test.go:259: physical_less pack=3792960 k=6 rs_logical=5072736 less_logical=5122144 rs_physical=5095424 less_physical=5144576 rs_read=30420064 less_read=22436512 rs_calls=1913 less_calls=1456 rs_wall=61.090001ms less_wall=76.389782ms
+=== RUN   TestBacklogLessPhysical655/8
+    zeros3_backlog_less655_test.go:258: source pack=99031 k=8 sha=bfec74387d0f729870c5207e6e2b174843bfedcd70e65c9a1096a57b326f43c5 encode=164.819µs
+    zeros3_backlog_less655_test.go:259: physical_less pack=99031 k=8 rs_logical=132167 less_logical=164600 rs_physical=172032 less_physical=204800 rs_read=909528 less_read=849932 rs_calls=135 less_calls=184 rs_wall=4.580426ms less_wall=2.226212ms
+    zeros3_backlog_less655_test.go:258: source pack=410639 k=8 sha=4789f74434e3006b9d08843ce375c3e7184dcd197fb282862d7a7eda26c8bea4 encode=1.813544ms
+    zeros3_backlog_less655_test.go:259: physical_less pack=410639 k=8 rs_logical=518463 less_logical=574840 rs_physical=557056 less_physical=614400 rs_read=4132327 less_read=3281208 rs_calls=391 less_calls=318 rs_wall=6.753535ms less_wall=10.776317ms
+    zeros3_backlog_less655_test.go:258: source pack=1332708 k=8 sha=e4708b147f6c0d5aefec0eb6cbac944c898d4cbfeaa34e02c385b601ce18652a encode=2.932639ms
+    zeros3_backlog_less655_test.go:259: physical_less pack=1332708 k=8 rs_logical=1672148 less_logical=1724280 rs_physical=1708032 less_physical=1761280 rs_read=13366372 less_read=9841464 rs_calls=951 less_calls=774 rs_wall=33.120653ms less_wall=31.6697ms
+    zeros3_backlog_less655_test.go:258: source pack=3792960 k=8 sha=131708299e92d1625e99bd324c3942906f2fae3e35ccc104d9f4857896cf722c encode=7.312913ms
+    zeros3_backlog_less655_test.go:259: physical_less pack=3792960 k=8 rs_logical=4752592 less_logical=4761080 rs_physical=4784128 less_physical=4792320 rs_read=38012608 less_read=27170232 rs_calls=2400 less_calls=1800 rs_wall=63.592349ms less_wall=72.808431ms
+--- PASS: TestBacklogLessPhysical655 (1.99s)
+    --- PASS: TestBacklogLessPhysical655/4 (0.32s)
+    --- PASS: TestBacklogLessPhysical655/6 (0.31s)
+    --- PASS: TestBacklogLessPhysical655/8 (0.32s)
+PASS

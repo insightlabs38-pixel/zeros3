@@ -1,0 +1,18 @@
+=== RUN   TestBacklogHistoryPageLookup654
+    zeros3_backlog_historypage654_test.go:317: actual_carrier rows=7987 archive=6008832 incomplete_every_phase=5813248 monolithic_typed=153502 complete_metadata_sha=3dfdf8c1a03819d3fa43ca5373019ba1017f254811ad1654ec894f7f9ba7dc55 verified_file_sha=7c333c855a79a105dd5626ed5fddb25bf9648d2d231925c4535aa3203aa1e551
+=== RUN   TestBacklogHistoryPageLookup654/32
+    zeros3_backlog_historypage654_test.go:384: paged_sidecar keys_per_page=32 pages=64 directory_bytes=4639 payload_bytes=165654 total=170293 mono_gzip=153502
+    zeros3_backlog_historypage654_test.go:536: cold_history_lookup keys_per_page=32 arm=0 round=0 requests=24 metadata_stored_bytes=3684048 actual_archive_read_bytes=38209876 actual_archive_read_calls=72 cpu=3.748063s wall=3.010185168s alloc=882733968
+    zeros3_backlog_historypage654_test.go:536: cold_history_lookup keys_per_page=32 arm=1 round=0 requests=24 metadata_stored_bytes=173468 actual_archive_read_bytes=38209876 actual_archive_read_calls=72 cpu=780.489ms wall=745.259403ms alloc=221198664
+    zeros3_backlog_historypage654_test.go:536: cold_history_lookup keys_per_page=32 arm=1 round=1 requests=24 metadata_stored_bytes=173468 actual_archive_read_bytes=38209876 actual_archive_read_calls=72 cpu=1.454171s wall=1.37168701s alloc=221190664
+    zeros3_backlog_historypage654_test.go:536: cold_history_lookup keys_per_page=32 arm=0 round=1 requests=24 metadata_stored_bytes=3684048 actual_archive_read_bytes=38209876 actual_archive_read_calls=72 cpu=3.800265s wall=3.425861167s alloc=882752064
+=== RUN   TestBacklogHistoryPageLookup654/128
+    zeros3_backlog_historypage654_test.go:384: paged_sidecar keys_per_page=128 pages=16 directory_bytes=1279 payload_bytes=156903 total=158182 mono_gzip=153502
+    zeros3_backlog_historypage654_test.go:536: cold_history_lookup keys_per_page=128 arm=0 round=0 requests=24 metadata_stored_bytes=3684048 actual_archive_read_bytes=38209876 actual_archive_read_calls=72 cpu=4.444992s wall=3.981310669s alloc=882746576
+    zeros3_backlog_historypage654_test.go:536: cold_history_lookup keys_per_page=128 arm=1 round=0 requests=24 metadata_stored_bytes=266018 actual_archive_read_bytes=38209876 actual_archive_read_calls=72 cpu=771.38ms wall=755.642037ms alloc=225583888
+    zeros3_backlog_historypage654_test.go:536: cold_history_lookup keys_per_page=128 arm=1 round=1 requests=24 metadata_stored_bytes=266018 actual_archive_read_bytes=38209876 actual_archive_read_calls=72 cpu=1.255188s wall=1.232224191s alloc=225587072
+    zeros3_backlog_historypage654_test.go:536: cold_history_lookup keys_per_page=128 arm=0 round=1 requests=24 metadata_stored_bytes=3684048 actual_archive_read_bytes=38209876 actual_archive_read_calls=72 cpu=3.180895s wall=2.889734544s alloc=882729200
+--- PASS: TestBacklogHistoryPageLookup654 (24.30s)
+    --- PASS: TestBacklogHistoryPageLookup654/32 (9.27s)
+    --- PASS: TestBacklogHistoryPageLookup654/128 (9.74s)
+PASS

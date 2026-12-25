@@ -1,0 +1,13 @@
+=== RUN   TestBacklogHistoryCarrierRetention650
+    zeros3_backlog_historyretain650_test.go:165: ordinary_history_prune prefix=source/ selected=488 removed=488
+    zeros3_backlog_historyretain650_test.go:165: ordinary_history_prune prefix=discard/ selected=80 removed=80
+    zeros3_backlog_historyretain650_test.go:180: native_maintenance stage=carrier-live-0 reclaimed=0 net=0 markseq=939
+    zeros3_backlog_historyretain650_test.go:180: native_maintenance stage=carrier-live-1 reclaimed=0 net=0 markseq=939
+    zeros3_backlog_historyretain650_test.go:180: native_maintenance stage=carrier-live-2 reclaimed=0 net=0 markseq=939
+    zeros3_backlog_historyretain650_test.go:237: native_maintenance stage=carrier-removed-0 reclaimed=0 net=0 markseq=939
+    zeros3_backlog_historyretain650_test.go:237: native_maintenance stage=carrier-removed-1 reclaimed=0 net=0 markseq=939
+    zeros3_backlog_historyretain650_test.go:237: native_maintenance stage=carrier-removed-2 reclaimed=0 net=0 markseq=939
+    zeros3_backlog_historyretain650_test.go:294: remaining_current_after_prune_and_gc=251 remaining_history=0
+    zeros3_backlog_historyretain650_test.go:301: history_carrier_lifecycle rows=739 pruned=568 reclaimed_while_carrier_live=0 reclaimed_after_carrier_removed=0 portable_archive_bytes=730624 portable_archive_id=41f46b9cb8825882ffc4b7b2eeb1c5bd3c27156a60687d11df86610109e526d1
+--- PASS: TestBacklogHistoryCarrierRetention650 (0.32s)
+PASS

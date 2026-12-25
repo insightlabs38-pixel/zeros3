@@ -1,0 +1,274 @@
+=== RUN   TestBacklogParquetSamePageFlight651
+=== RUN   TestBacklogParquetSamePageFlight651/large-brotli
+    zeros3_backlog_pqflight651_test.go:86: native_source file=large-brotli sha=e6eaaa816e76a16af0e06854b262e1ff158ece5531ca0228543ab899d2e3e444 native_logical_pages=120 eligible_hard_pages=12
+=== RUN   TestBacklogParquetSamePageFlight651/large-brotli/workers=1
+=== RUN   TestBacklogParquetSamePageFlight651/large-brotli/workers=1/same8
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=same8 arm=0 round=0 queries=8 getter_calls=14 fetched_bytes=680981 cache_cost=2606 cpu=284.68ms wall=144.520889ms allocation=14680640
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=same8 arm=1 round=0 queries=8 getter_calls=2 fetched_bytes=97283 cache_cost=2606 cpu=17.445ms wall=16.311824ms allocation=288680
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=same8 arm=1 round=1 queries=8 getter_calls=2 fetched_bytes=97283 cache_cost=2606 cpu=28.482ms wall=22.254787ms allocation=2418424
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=same8 arm=0 round=1 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=2606 cpu=507.252ms wall=321.201194ms allocation=19215400
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=same8 arm=0 round=2 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=2606 cpu=816.733ms wall=417.353519ms allocation=8559192
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=same8 arm=1 round=2 queries=8 getter_calls=2 fetched_bytes=97283 cache_cost=2606 cpu=23.257ms wall=22.721142ms allocation=288008
+=== RUN   TestBacklogParquetSamePageFlight651/large-brotli/workers=1/same16
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=same16 arm=0 round=0 queries=16 getter_calls=32 fetched_bytes=1556528 cache_cost=2606 cpu=795.744ms wall=407.695334ms allocation=38417808
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=same16 arm=1 round=0 queries=16 getter_calls=2 fetched_bytes=97283 cache_cost=2606 cpu=25.748ms wall=23.912382ms allocation=305352
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=same16 arm=1 round=1 queries=16 getter_calls=2 fetched_bytes=97283 cache_cost=2606 cpu=30.497ms wall=28.090781ms allocation=2435464
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=same16 arm=0 round=1 queries=16 getter_calls=30 fetched_bytes=1459245 cache_cost=2606 cpu=582.638ms wall=292.822929ms allocation=36018896
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=same16 arm=0 round=2 queries=16 getter_calls=10 fetched_bytes=486415 cache_cost=2606 cpu=111.617ms wall=69.382638ms allocation=1377184
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=same16 arm=1 round=2 queries=16 getter_calls=2 fetched_bytes=97283 cache_cost=2606 cpu=31.948ms wall=28.179344ms allocation=304904
+=== RUN   TestBacklogParquetSamePageFlight651/large-brotli/workers=1/two16
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=two16 arm=0 round=0 queries=16 getter_calls=30 fetched_bytes=1459245 cache_cost=5213 cpu=745.703ms wall=383.842291ms allocation=35625448
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=two16 arm=1 round=0 queries=16 getter_calls=4 fetched_bytes=194566 cache_cost=5213 cpu=49.051ms wall=25.42768ms allocation=525160
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=two16 arm=1 round=1 queries=16 getter_calls=4 fetched_bytes=194566 cache_cost=5213 cpu=44.874ms wall=23.03056ms allocation=523200
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=two16 arm=0 round=1 queries=16 getter_calls=14 fetched_bytes=680981 cache_cost=5213 cpu=178.895ms wall=90.250332ms allocation=8207256
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=two16 arm=0 round=2 queries=16 getter_calls=16 fetched_bytes=778264 cache_cost=5213 cpu=2.065608s wall=991.25447ms allocation=12490464
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=two16 arm=1 round=2 queries=16 getter_calls=4 fetched_bytes=194566 cache_cost=5213 cpu=57.983ms wall=29.287328ms allocation=524824
+=== RUN   TestBacklogParquetSamePageFlight651/large-brotli/workers=1/distinct8
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=distinct8 arm=0 round=0 queries=8 getter_calls=22 fetched_bytes=1176859 cache_cost=67006 cpu=693.286ms wall=354.755967ms allocation=22058952
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=distinct8 arm=1 round=0 queries=8 getter_calls=22 fetched_bytes=1176859 cache_cost=67006 cpu=648.493ms wall=330.822084ms allocation=9280296
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=distinct8 arm=1 round=1 queries=8 getter_calls=22 fetched_bytes=1176859 cache_cost=67006 cpu=396.045ms wall=199.746679ms allocation=7150152
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=distinct8 arm=0 round=1 queries=8 getter_calls=22 fetched_bytes=1176859 cache_cost=67006 cpu=472.226ms wall=238.021269ms allocation=13538816
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=distinct8 arm=0 round=2 queries=8 getter_calls=22 fetched_bytes=1176859 cache_cost=67006 cpu=383.93ms wall=192.456469ms allocation=5018680
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=distinct8 arm=1 round=2 queries=8 getter_calls=22 fetched_bytes=1176859 cache_cost=67006 cpu=357.476ms wall=183.084977ms allocation=5020360
+=== RUN   TestBacklogParquetSamePageFlight651/large-brotli/workers=1/full8
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=full8 arm=0 round=0 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=161.835ms wall=81.446378ms allocation=2181688
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=full8 arm=1 round=0 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=253.618ms wall=127.55624ms allocation=12831968
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=full8 arm=1 round=1 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=2.166826s wall=1.021430506s allocation=8571768
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=full8 arm=0 round=1 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=245.681ms wall=128.995429ms allocation=10702000
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=full8 arm=0 round=2 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=156.083ms wall=92.59266ms allocation=2181688
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=1 profile=full8 arm=1 round=2 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=170.523ms wall=85.252876ms allocation=4311832
+=== RUN   TestBacklogParquetSamePageFlight651/large-brotli/workers=4
+=== RUN   TestBacklogParquetSamePageFlight651/large-brotli/workers=4/same8
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=same8 arm=0 round=0 queries=8 getter_calls=14 fetched_bytes=680981 cache_cost=2606 cpu=143.736ms wall=74.161636ms allocation=2170016
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=same8 arm=1 round=0 queries=8 getter_calls=2 fetched_bytes=97283 cache_cost=2606 cpu=17.041ms wall=15.065781ms allocation=327392
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=same8 arm=1 round=1 queries=8 getter_calls=2 fetched_bytes=97283 cache_cost=2606 cpu=27.084ms wall=22.698569ms allocation=327392
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=same8 arm=0 round=1 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=2606 cpu=328.938ms wall=165.777833ms allocation=19518768
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=same8 arm=0 round=2 queries=8 getter_calls=8 fetched_bytes=389132 cache_cost=2606 cpu=68.637ms wall=34.340761ms allocation=1249000
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=same8 arm=1 round=2 queries=8 getter_calls=2 fetched_bytes=97283 cache_cost=2606 cpu=27.383ms wall=22.436743ms allocation=2457624
+=== RUN   TestBacklogParquetSamePageFlight651/large-brotli/workers=4/same16
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=same16 arm=0 round=0 queries=16 getter_calls=30 fetched_bytes=1459245 cache_cost=2606 cpu=535.466ms wall=273.282978ms allocation=28076744
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=same16 arm=1 round=0 queries=16 getter_calls=2 fetched_bytes=97283 cache_cost=2606 cpu=24.037ms wall=22.927024ms allocation=346544
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=same16 arm=1 round=1 queries=16 getter_calls=2 fetched_bytes=97283 cache_cost=2606 cpu=35.551ms wall=31.605108ms allocation=347888
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=same16 arm=0 round=1 queries=16 getter_calls=30 fetched_bytes=1459245 cache_cost=2606 cpu=532.943ms wall=270.302551ms allocation=25951576
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=same16 arm=0 round=2 queries=16 getter_calls=12 fetched_bytes=583698 cache_cost=2606 cpu=133.829ms wall=67.25923ms allocation=1879240
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=same16 arm=1 round=2 queries=16 getter_calls=2 fetched_bytes=97283 cache_cost=2606 cpu=30.306ms wall=28.603966ms allocation=346208
+=== RUN   TestBacklogParquetSamePageFlight651/large-brotli/workers=4/two16
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=two16 arm=0 round=0 queries=16 getter_calls=32 fetched_bytes=1556528 cache_cost=5213 cpu=574.497ms wall=288.53593ms allocation=30055120
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=two16 arm=1 round=0 queries=16 getter_calls=4 fetched_bytes=194566 cache_cost=5213 cpu=43.432ms wall=22.021184ms allocation=596296
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=two16 arm=1 round=1 queries=16 getter_calls=4 fetched_bytes=194566 cache_cost=5213 cpu=40.075ms wall=20.439716ms allocation=596296
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=two16 arm=0 round=1 queries=16 getter_calls=22 fetched_bytes=1070113 cache_cost=5213 cpu=2.165769s wall=1.021016239s allocation=15912640
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=two16 arm=0 round=2 queries=16 getter_calls=20 fetched_bytes=972830 cache_cost=5213 cpu=269.74ms wall=138.126428ms allocation=9214384
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=two16 arm=1 round=2 queries=16 getter_calls=4 fetched_bytes=194566 cache_cost=5213 cpu=40.936ms wall=20.434209ms allocation=596776
+=== RUN   TestBacklogParquetSamePageFlight651/large-brotli/workers=4/distinct8
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=distinct8 arm=0 round=0 queries=8 getter_calls=22 fetched_bytes=1176859 cache_cost=67006 cpu=665.519ms wall=336.859551ms allocation=18182648
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=distinct8 arm=1 round=0 queries=8 getter_calls=22 fetched_bytes=1176859 cache_cost=67006 cpu=582.257ms wall=293.719814ms allocation=18184520
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=distinct8 arm=1 round=1 queries=8 getter_calls=22 fetched_bytes=1176859 cache_cost=67006 cpu=633.885ms wall=328.59155ms allocation=11794528
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=distinct8 arm=0 round=1 queries=8 getter_calls=22 fetched_bytes=1176859 cache_cost=67006 cpu=446.823ms wall=227.851484ms allocation=11792656
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=distinct8 arm=0 round=2 queries=8 getter_calls=22 fetched_bytes=1176859 cache_cost=67006 cpu=490.106ms wall=245.601349ms allocation=16052592
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=distinct8 arm=1 round=2 queries=8 getter_calls=22 fetched_bytes=1176859 cache_cost=67006 cpu=373.899ms wall=210.079873ms allocation=9664296
+=== RUN   TestBacklogParquetSamePageFlight651/large-brotli/workers=4/full8
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=full8 arm=0 round=0 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=1.959451s wall=936.640085ms allocation=8901256
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=full8 arm=1 round=0 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=188.382ms wall=96.080904ms allocation=4641512
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=full8 arm=1 round=1 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=194.952ms wall=99.885259ms allocation=6771480
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=full8 arm=0 round=1 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=194.523ms wall=99.194547ms allocation=6771288
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=full8 arm=0 round=2 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=257.647ms wall=128.582366ms allocation=13161632
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-brotli workers=4 profile=full8 arm=1 round=2 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=179.232ms wall=90.916113ms allocation=4641512
+=== RUN   TestBacklogParquetSamePageFlight651/mixed
+    zeros3_backlog_pqflight651_test.go:86: native_source file=mixed sha=86713b97772a947b3b188ada747d8929c7565c03a2a933979b790ad753a8d598 native_logical_pages=120 eligible_hard_pages=24
+=== RUN   TestBacklogParquetSamePageFlight651/mixed/workers=1
+=== RUN   TestBacklogParquetSamePageFlight651/mixed/workers=1/same8
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=same8 arm=0 round=0 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=2603 cpu=1.757821s wall=856.279742ms allocation=103226616
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=same8 arm=1 round=0 queries=8 getter_calls=2 fetched_bytes=97283 cache_cost=2603 cpu=40.828ms wall=38.982719ms allocation=287560
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=same8 arm=1 round=1 queries=8 getter_calls=2 fetched_bytes=97283 cache_cost=2603 cpu=43.832ms wall=37.54891ms allocation=17130360
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=same8 arm=0 round=1 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=2603 cpu=501.771ms wall=254.550946ms allocation=136912480
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=same8 arm=0 round=2 queries=8 getter_calls=14 fetched_bytes=680981 cache_cost=2603 cpu=205.017ms wall=103.212381ms allocation=1900016
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=same8 arm=1 round=2 queries=8 getter_calls=2 fetched_bytes=97283 cache_cost=2603 cpu=27.803ms wall=26.201188ms allocation=287560
+=== RUN   TestBacklogParquetSamePageFlight651/mixed/workers=1/same16
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=same16 arm=0 round=0 queries=16 getter_calls=32 fetched_bytes=1556528 cache_cost=2603 cpu=1.16477s wall=583.610364ms allocation=273823888
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=same16 arm=1 round=0 queries=16 getter_calls=2 fetched_bytes=97283 cache_cost=2603 cpu=26.308ms wall=24.554776ms allocation=304904
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=same16 arm=1 round=1 queries=16 getter_calls=2 fetched_bytes=97283 cache_cost=2603 cpu=34.003ms wall=30.146967ms allocation=17148080
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=same16 arm=0 round=1 queries=16 getter_calls=18 fetched_bytes=875547 cache_cost=2603 cpu=562.954ms wall=285.281315ms allocation=137196936
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=same16 arm=0 round=2 queries=16 getter_calls=28 fetched_bytes=1361962 cache_cost=2603 cpu=1.6536s wall=822.007501ms allocation=138541888
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=same16 arm=1 round=2 queries=16 getter_calls=2 fetched_bytes=97283 cache_cost=2603 cpu=26.75ms wall=23.424229ms allocation=304904
+=== RUN   TestBacklogParquetSamePageFlight651/mixed/workers=1/two16
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=two16 arm=0 round=0 queries=16 getter_calls=18 fetched_bytes=777051 cache_cost=4864 cpu=432.352ms wall=217.756553ms allocation=103263968
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=two16 arm=1 round=0 queries=16 getter_calls=4 fetched_bytes=145318 cache_cost=4864 cpu=70.833ms wall=66.361235ms allocation=448656
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=two16 arm=1 round=1 queries=16 getter_calls=4 fetched_bytes=145318 cache_cost=4864 cpu=38.222ms wall=33.099154ms allocation=17217992
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=two16 arm=0 round=1 queries=16 getter_calls=22 fetched_bytes=922369 cache_cost=4864 cpu=603.871ms wall=306.909546ms allocation=137365264
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=two16 arm=0 round=2 queries=16 getter_calls=6 fetched_bytes=242601 cache_cost=4864 cpu=67.399ms wall=33.804074ms allocation=715456
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=two16 arm=1 round=2 queries=16 getter_calls=4 fetched_bytes=145318 cache_cost=4864 cpu=35.633ms wall=30.604847ms allocation=448656
+=== RUN   TestBacklogParquetSamePageFlight651/mixed/workers=1/distinct8
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=distinct8 arm=0 round=0 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=20672 cpu=323.249ms wall=170.592314ms allocation=68892656
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=distinct8 arm=1 round=0 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=20672 cpu=203.346ms wall=104.795029ms allocation=1520984
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=distinct8 arm=1 round=1 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=20672 cpu=213.064ms wall=106.318601ms allocation=1299800
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=distinct8 arm=0 round=1 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=20672 cpu=239.511ms wall=122.657836ms allocation=35058352
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=distinct8 arm=0 round=2 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=20672 cpu=178.244ms wall=94.888379ms allocation=18362568
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=distinct8 arm=1 round=2 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=20672 cpu=224.263ms wall=116.806884ms allocation=51902728
+=== RUN   TestBacklogParquetSamePageFlight651/mixed/workers=1/full8
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=full8 arm=0 round=0 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=432.174ms wall=220.056271ms allocation=86395952
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=full8 arm=1 round=0 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=1.271864s wall=632.438361ms allocation=86396128
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=full8 arm=1 round=1 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=214.198ms wall=112.484863ms allocation=2181688
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=full8 arm=0 round=1 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=350.333ms wall=176.469997ms allocation=69553328
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=full8 arm=0 round=2 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=232.663ms wall=117.013518ms allocation=2181688
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=1 profile=full8 arm=1 round=2 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=366.195ms wall=184.189495ms allocation=52710264
+=== RUN   TestBacklogParquetSamePageFlight651/mixed/workers=4
+=== RUN   TestBacklogParquetSamePageFlight651/mixed/workers=4/same8
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=same8 arm=0 round=0 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=2603 cpu=434.52ms wall=218.921049ms allocation=19320248
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=same8 arm=1 round=0 queries=8 getter_calls=2 fetched_bytes=97283 cache_cost=2603 cpu=45.835ms wall=43.666063ms allocation=327392
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=same8 arm=1 round=1 queries=8 getter_calls=2 fetched_bytes=97283 cache_cost=2603 cpu=43.245ms wall=37.054238ms allocation=17170456
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=same8 arm=0 round=1 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=2603 cpu=544.987ms wall=277.706511ms allocation=103534776
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=same8 arm=0 round=2 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=2603 cpu=348.709ms wall=175.465151ms allocation=36162872
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=same8 arm=1 round=2 queries=8 getter_calls=2 fetched_bytes=97283 cache_cost=2603 cpu=35.035ms wall=33.066636ms allocation=327392
+=== RUN   TestBacklogParquetSamePageFlight651/mixed/workers=4/same16
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=same16 arm=0 round=0 queries=16 getter_calls=32 fetched_bytes=1556528 cache_cost=2603 cpu=2.371862s wall=1.1318731s allocation=173382352
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=same16 arm=1 round=0 queries=16 getter_calls=2 fetched_bytes=97283 cache_cost=2603 cpu=27.151ms wall=25.966345ms allocation=346720
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=same16 arm=1 round=1 queries=16 getter_calls=2 fetched_bytes=97283 cache_cost=2603 cpu=26.921ms wall=25.068006ms allocation=346208
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=same16 arm=0 round=1 queries=16 getter_calls=32 fetched_bytes=1556528 cache_cost=2603 cpu=885.211ms wall=448.215594ms allocation=190225328
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=same16 arm=0 round=2 queries=16 getter_calls=32 fetched_bytes=1556528 cache_cost=2603 cpu=586.814ms wall=294.313628ms allocation=72324936
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=same16 arm=1 round=2 queries=16 getter_calls=2 fetched_bytes=97283 cache_cost=2603 cpu=65.867ms wall=63.51087ms allocation=346208
+=== RUN   TestBacklogParquetSamePageFlight651/mixed/workers=4/two16
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=two16 arm=0 round=0 queries=16 getter_calls=18 fetched_bytes=826299 cache_cost=4864 cpu=644.317ms wall=327.388847ms allocation=137385600
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=two16 arm=1 round=0 queries=16 getter_calls=4 fetched_bytes=145318 cache_cost=4864 cpu=33.578ms wall=30.746101ms allocation=491840
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=two16 arm=1 round=1 queries=16 getter_calls=12 fetched_bytes=337458 cache_cost=4864 cpu=80.479ms wall=64.129095ms allocation=859584
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=two16 arm=0 round=1 queries=16 getter_calls=20 fetched_bytes=874334 cache_cost=4864 cpu=617.552ms wall=315.701858ms allocation=137532632
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=two16 arm=0 round=2 queries=16 getter_calls=22 fetched_bytes=922369 cache_cost=4864 cpu=1.501268s wall=760.910007ms allocation=70308024
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=two16 arm=1 round=2 queries=16 getter_calls=8 fetched_bytes=241388 cache_cost=4864 cpu=70.312ms wall=55.684201ms allocation=712576
+=== RUN   TestBacklogParquetSamePageFlight651/mixed/workers=4/distinct8
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=distinct8 arm=0 round=0 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=20672 cpu=505.806ms wall=271.590994ms allocation=68963200
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=distinct8 arm=1 round=0 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=20672 cpu=388.955ms wall=200.758896ms allocation=18360968
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=distinct8 arm=1 round=1 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=20672 cpu=243.407ms wall=125.242585ms allocation=18508424
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=distinct8 arm=0 round=1 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=20672 cpu=304.521ms wall=154.511214ms allocation=35129072
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=distinct8 arm=0 round=2 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=20672 cpu=178.749ms wall=92.612149ms allocation=1590664
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=distinct8 arm=1 round=2 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=20672 cpu=147.771ms wall=77.244782ms allocation=18434696
+=== RUN   TestBacklogParquetSamePageFlight651/mixed/workers=4/full8
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=full8 arm=0 round=0 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=359.71ms wall=185.349728ms allocation=69882992
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=full8 arm=1 round=0 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=222.153ms wall=114.554756ms allocation=2511544
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=full8 arm=1 round=1 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=359.75ms wall=184.068296ms allocation=69883184
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=full8 arm=0 round=1 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=827.644ms wall=406.090769ms allocation=2511528
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=full8 arm=0 round=2 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=468.31ms wall=245.788208ms allocation=19354328
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=mixed workers=4 profile=full8 arm=1 round=2 queries=8 getter_calls=16 fetched_bytes=778264 cache_cost=0 cpu=312.702ms wall=157.902677ms allocation=36197320
+=== RUN   TestBacklogParquetSamePageFlight651/large-lz4
+    zeros3_backlog_pqflight651_test.go:86: native_source file=large-lz4 sha=17ddf9aa6aa20748abff28cba4411ff896535c141622171696ad3e7e09361c07 native_logical_pages=120 eligible_hard_pages=24
+=== RUN   TestBacklogParquetSamePageFlight651/large-lz4/workers=1
+=== RUN   TestBacklogParquetSamePageFlight651/large-lz4/workers=1/same8
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=same8 arm=0 round=0 queries=8 getter_calls=4 fetched_bytes=96070 cache_cost=2261 cpu=5.873ms wall=3.155666ms allocation=306872
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=same8 arm=1 round=0 queries=8 getter_calls=4 fetched_bytes=96070 cache_cost=2261 cpu=4.555ms wall=2.349829ms allocation=306872
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=same8 arm=1 round=1 queries=8 getter_calls=4 fetched_bytes=96070 cache_cost=2261 cpu=1.381ms wall=703.061µs allocation=159416
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=same8 arm=0 round=1 queries=8 getter_calls=4 fetched_bytes=96070 cache_cost=2261 cpu=1.672ms wall=845.111µs allocation=159416
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=same8 arm=0 round=2 queries=8 getter_calls=4 fetched_bytes=96070 cache_cost=2261 cpu=3.11ms wall=1.667063ms allocation=306872
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=same8 arm=1 round=2 queries=8 getter_calls=4 fetched_bytes=96070 cache_cost=2261 cpu=2.899ms wall=1.671089ms allocation=306872
+=== RUN   TestBacklogParquetSamePageFlight651/large-lz4/workers=1/same16
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=same16 arm=0 round=0 queries=16 getter_calls=4 fetched_bytes=96070 cache_cost=2261 cpu=3.877ms wall=2.324821ms allocation=322232
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=same16 arm=1 round=0 queries=16 getter_calls=4 fetched_bytes=96070 cache_cost=2261 cpu=1.698ms wall=976.414µs allocation=174776
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=same16 arm=1 round=1 queries=16 getter_calls=4 fetched_bytes=96070 cache_cost=2261 cpu=4.368ms wall=2.229322ms allocation=322232
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=same16 arm=0 round=1 queries=16 getter_calls=4 fetched_bytes=96070 cache_cost=2261 cpu=1.424ms wall=742.357µs allocation=174776
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=same16 arm=0 round=2 queries=16 getter_calls=4 fetched_bytes=96070 cache_cost=2261 cpu=1.277ms wall=1.267038ms allocation=248616
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=same16 arm=1 round=2 queries=16 getter_calls=4 fetched_bytes=96070 cache_cost=2261 cpu=4.183ms wall=2.404947ms allocation=322232
+=== RUN   TestBacklogParquetSamePageFlight651/large-lz4/workers=1/two16
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=two16 arm=0 round=0 queries=16 getter_calls=6 fetched_bytes=242601 cache_cost=7632 cpu=9.696ms wall=4.893219ms allocation=656400
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=two16 arm=1 round=0 queries=16 getter_calls=6 fetched_bytes=242601 cache_cost=7632 cpu=6.595ms wall=3.576181ms allocation=508944
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=two16 arm=1 round=1 queries=16 getter_calls=6 fetched_bytes=242601 cache_cost=7632 cpu=8.376ms wall=4.316879ms allocation=508944
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=two16 arm=0 round=1 queries=16 getter_calls=6 fetched_bytes=242601 cache_cost=7632 cpu=6.62ms wall=3.61565ms allocation=508944
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=two16 arm=0 round=2 queries=16 getter_calls=8 fetched_bytes=290636 cache_cost=7632 cpu=8.766ms wall=4.470601ms allocation=654296
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=two16 arm=1 round=2 queries=16 getter_calls=8 fetched_bytes=339884 cache_cost=7632 cpu=11.888ms wall=6.147193ms allocation=785512
+=== RUN   TestBacklogParquetSamePageFlight651/large-lz4/workers=1/distinct8
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=distinct8 arm=0 round=0 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=32268 cpu=20.413ms wall=10.725366ms allocation=1241608
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=distinct8 arm=1 round=0 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=32268 cpu=24.907ms wall=13.176984ms allocation=1463056
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=distinct8 arm=1 round=1 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=32268 cpu=17.064ms wall=9.021805ms allocation=1168144
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=distinct8 arm=0 round=1 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=32268 cpu=21.997ms wall=13.312904ms allocation=1315600
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=distinct8 arm=0 round=2 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=32268 cpu=24.027ms wall=12.350892ms allocation=1315776
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=distinct8 arm=1 round=2 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=32268 cpu=21.498ms wall=12.011423ms allocation=1315336
+=== RUN   TestBacklogParquetSamePageFlight651/large-lz4/workers=1/full8
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=full8 arm=0 round=0 queries=8 getter_calls=16 fetched_bytes=384280 cache_cost=0 cpu=12.579ms wall=6.749844ms allocation=893576
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=full8 arm=1 round=0 queries=8 getter_calls=16 fetched_bytes=384280 cache_cost=0 cpu=4.266ms wall=4.083707ms allocation=598664
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=full8 arm=1 round=1 queries=8 getter_calls=16 fetched_bytes=384280 cache_cost=0 cpu=8.579ms wall=4.602965ms allocation=598664
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=full8 arm=0 round=1 queries=8 getter_calls=16 fetched_bytes=384280 cache_cost=0 cpu=10.277ms wall=5.358162ms allocation=746120
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=full8 arm=0 round=2 queries=8 getter_calls=16 fetched_bytes=384280 cache_cost=0 cpu=11.423ms wall=5.738686ms allocation=672392
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=1 profile=full8 arm=1 round=2 queries=8 getter_calls=16 fetched_bytes=384280 cache_cost=0 cpu=12.418ms wall=6.548149ms allocation=746120
+=== RUN   TestBacklogParquetSamePageFlight651/large-lz4/workers=4
+=== RUN   TestBacklogParquetSamePageFlight651/large-lz4/workers=4/same8
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=same8 arm=0 round=0 queries=8 getter_calls=10 fetched_bytes=240175 cache_cost=2261 cpu=8.473ms wall=4.423985ms allocation=606224
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=same8 arm=1 round=0 queries=8 getter_calls=8 fetched_bytes=192140 cache_cost=2261 cpu=8.602ms wall=4.56882ms allocation=311656
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=same8 arm=1 round=1 queries=8 getter_calls=10 fetched_bytes=240175 cache_cost=2261 cpu=5.224ms wall=3.87347ms allocation=532616
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=same8 arm=0 round=1 queries=8 getter_calls=8 fetched_bytes=192140 cache_cost=2261 cpu=6.81ms wall=3.43385ms allocation=311560
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=same8 arm=0 round=2 queries=8 getter_calls=8 fetched_bytes=192140 cache_cost=2261 cpu=4.997ms wall=2.718054ms allocation=311560
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=same8 arm=1 round=2 queries=8 getter_calls=6 fetched_bytes=144105 cache_cost=2261 cpu=7.088ms wall=3.807286ms allocation=459336
+=== RUN   TestBacklogParquetSamePageFlight651/large-lz4/workers=4/same16
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=same16 arm=0 round=0 queries=16 getter_calls=6 fetched_bytes=144105 cache_cost=2261 cpu=3.445ms wall=1.958552ms allocation=254912
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=same16 arm=1 round=0 queries=16 getter_calls=6 fetched_bytes=144105 cache_cost=2261 cpu=4.237ms wall=2.323859ms allocation=328712
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=same16 arm=1 round=1 queries=16 getter_calls=6 fetched_bytes=144105 cache_cost=2261 cpu=3.325ms wall=1.830811ms allocation=254984
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=same16 arm=0 round=1 queries=16 getter_calls=10 fetched_bytes=240175 cache_cost=2261 cpu=10.398ms wall=5.233704ms allocation=623056
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=same16 arm=0 round=2 queries=16 getter_calls=8 fetched_bytes=192140 cache_cost=2261 cpu=5.935ms wall=3.041464ms allocation=549576
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=same16 arm=1 round=2 queries=16 getter_calls=8 fetched_bytes=192140 cache_cost=2261 cpu=7.788ms wall=4.397521ms allocation=550152
+=== RUN   TestBacklogParquetSamePageFlight651/large-lz4/workers=4/two16
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=two16 arm=0 round=0 queries=16 getter_calls=14 fetched_bytes=533237 cache_cost=7632 cpu=20.669ms wall=10.627189ms allocation=1282704
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=two16 arm=1 round=0 queries=16 getter_calls=14 fetched_bytes=434741 cache_cost=7632 cpu=22.054ms wall=11.751327ms allocation=1174040
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=two16 arm=1 round=1 queries=16 getter_calls=8 fetched_bytes=241388 cache_cost=7632 cpu=10.256ms wall=5.342879ms allocation=567336
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=two16 arm=0 round=1 queries=16 getter_calls=20 fetched_bytes=578846 cache_cost=7632 cpu=22.324ms wall=11.502119ms allocation=1394576
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=two16 arm=0 round=2 queries=16 getter_calls=16 fetched_bytes=679768 cache_cost=7632 cpu=30.42ms wall=15.644961ms allocation=1907824
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=two16 arm=1 round=2 queries=16 getter_calls=10 fetched_bytes=437167 cache_cost=7632 cpu=14.192ms wall=7.970977ms allocation=1135976
+=== RUN   TestBacklogParquetSamePageFlight651/large-lz4/workers=4/distinct8
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=distinct8 arm=0 round=0 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=32268 cpu=22.171ms wall=12.10814ms allocation=1447888
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=distinct8 arm=1 round=0 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=32268 cpu=27.054ms wall=14.087369ms allocation=1374088
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=distinct8 arm=1 round=1 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=32268 cpu=26.917ms wall=15.804987ms allocation=1743168
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=distinct8 arm=0 round=1 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=32268 cpu=18.351ms wall=9.309865ms allocation=1226440
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=distinct8 arm=0 round=2 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=32268 cpu=29.154ms wall=13.533689ms allocation=1374160
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=distinct8 arm=1 round=2 queries=8 getter_calls=18 fetched_bytes=733684 cache_cost=32268 cpu=23.395ms wall=12.334137ms allocation=1448080
+=== RUN   TestBacklogParquetSamePageFlight651/large-lz4/workers=4/full8
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=full8 arm=0 round=0 queries=8 getter_calls=16 fetched_bytes=384280 cache_cost=0 cpu=10.466ms wall=5.415624ms allocation=780872
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=full8 arm=1 round=0 queries=8 getter_calls=16 fetched_bytes=384280 cache_cost=0 cpu=11.917ms wall=6.035914ms allocation=928520
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=full8 arm=1 round=1 queries=8 getter_calls=16 fetched_bytes=384280 cache_cost=0 cpu=9.147ms wall=4.818763ms allocation=781064
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=full8 arm=0 round=1 queries=8 getter_calls=16 fetched_bytes=384280 cache_cost=0 cpu=10.241ms wall=5.281396ms allocation=780872
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=full8 arm=0 round=2 queries=8 getter_calls=16 fetched_bytes=384280 cache_cost=0 cpu=14.472ms wall=7.356038ms allocation=1002056
+    zeros3_backlog_pqflight651_test.go:167: same_page_reference file=large-lz4 workers=4 profile=full8 arm=1 round=2 queries=8 getter_calls=16 fetched_bytes=384280 cache_cost=0 cpu=11.125ms wall=5.872408ms allocation=781064
+--- PASS: TestBacklogParquetSamePageFlight651 (33.52s)
+    --- PASS: TestBacklogParquetSamePageFlight651/large-brotli (16.14s)
+        --- PASS: TestBacklogParquetSamePageFlight651/large-brotli/workers=1 (6.75s)
+            --- PASS: TestBacklogParquetSamePageFlight651/large-brotli/workers=1/same8 (1.23s)
+            --- PASS: TestBacklogParquetSamePageFlight651/large-brotli/workers=1/same16 (0.88s)
+            --- PASS: TestBacklogParquetSamePageFlight651/large-brotli/workers=1/two16 (1.56s)
+            --- PASS: TestBacklogParquetSamePageFlight651/large-brotli/workers=1/distinct8 (1.52s)
+            --- PASS: TestBacklogParquetSamePageFlight651/large-brotli/workers=1/full8 (1.56s)
+        --- PASS: TestBacklogParquetSamePageFlight651/large-brotli/workers=4 (5.71s)
+            --- PASS: TestBacklogParquetSamePageFlight651/large-brotli/workers=4/same8 (0.34s)
+            --- PASS: TestBacklogParquetSamePageFlight651/large-brotli/workers=4/same16 (0.71s)
+            --- PASS: TestBacklogParquetSamePageFlight651/large-brotli/workers=4/two16 (1.53s)
+            --- PASS: TestBacklogParquetSamePageFlight651/large-brotli/workers=4/distinct8 (1.66s)
+            --- PASS: TestBacklogParquetSamePageFlight651/large-brotli/workers=4/full8 (1.47s)
+    --- PASS: TestBacklogParquetSamePageFlight651/mixed (16.47s)
+        --- PASS: TestBacklogParquetSamePageFlight651/mixed/workers=1 (6.13s)
+            --- PASS: TestBacklogParquetSamePageFlight651/mixed/workers=1/same8 (1.34s)
+            --- PASS: TestBacklogParquetSamePageFlight651/mixed/workers=1/same16 (1.82s)
+            --- PASS: TestBacklogParquetSamePageFlight651/mixed/workers=1/two16 (0.74s)
+            --- PASS: TestBacklogParquetSamePageFlight651/mixed/workers=1/distinct8 (0.75s)
+            --- PASS: TestBacklogParquetSamePageFlight651/mixed/workers=1/full8 (1.48s)
+        --- PASS: TestBacklogParquetSamePageFlight651/mixed/workers=4 (6.76s)
+            --- PASS: TestBacklogParquetSamePageFlight651/mixed/workers=4/same8 (0.82s)
+            --- PASS: TestBacklogParquetSamePageFlight651/mixed/workers=4/same16 (2.04s)
+            --- PASS: TestBacklogParquetSamePageFlight651/mixed/workers=4/two16 (1.62s)
+            --- PASS: TestBacklogParquetSamePageFlight651/mixed/workers=4/distinct8 (0.96s)
+            --- PASS: TestBacklogParquetSamePageFlight651/mixed/workers=4/full8 (1.32s)
+    --- PASS: TestBacklogParquetSamePageFlight651/large-lz4 (0.91s)
+        --- PASS: TestBacklogParquetSamePageFlight651/large-lz4/workers=1 (0.22s)
+            --- PASS: TestBacklogParquetSamePageFlight651/large-lz4/workers=1/same8 (0.03s)
+            --- PASS: TestBacklogParquetSamePageFlight651/large-lz4/workers=1/same16 (0.02s)
+            --- PASS: TestBacklogParquetSamePageFlight651/large-lz4/workers=1/two16 (0.04s)
+            --- PASS: TestBacklogParquetSamePageFlight651/large-lz4/workers=1/distinct8 (0.08s)
+            --- PASS: TestBacklogParquetSamePageFlight651/large-lz4/workers=1/full8 (0.05s)
+        --- PASS: TestBacklogParquetSamePageFlight651/large-lz4/workers=4 (0.28s)
+            --- PASS: TestBacklogParquetSamePageFlight651/large-lz4/workers=4/same8 (0.04s)
+            --- PASS: TestBacklogParquetSamePageFlight651/large-lz4/workers=4/same16 (0.03s)
+            --- PASS: TestBacklogParquetSamePageFlight651/large-lz4/workers=4/two16 (0.08s)
+            --- PASS: TestBacklogParquetSamePageFlight651/large-lz4/workers=4/distinct8 (0.09s)
+            --- PASS: TestBacklogParquetSamePageFlight651/large-lz4/workers=4/full8 (0.04s)
+=== RUN   TestBacklogPQFlightLifecycle651
+--- PASS: TestBacklogPQFlightLifecycle651 (0.11s)
+=== RUN   TestBacklogNativePQFlight651
+=== RUN   TestBacklogNativePQFlight651/1
+    zeros3_backlog_pqflight651_test.go:371: native_store_page workers=1 requests=16 page=5 bytes=2414 representation=883d892094dbf5deaac28207aeed5fd473d06f122f99e38bcada082aa8e4e20e
+=== RUN   TestBacklogNativePQFlight651/4
+    zeros3_backlog_pqflight651_test.go:371: native_store_page workers=4 requests=16 page=5 bytes=2414 representation=883d892094dbf5deaac28207aeed5fd473d06f122f99e38bcada082aa8e4e20e
+--- PASS: TestBacklogNativePQFlight651 (4.73s)
+    --- PASS: TestBacklogNativePQFlight651/1 (0.76s)
+    --- PASS: TestBacklogNativePQFlight651/4 (0.78s)
+PASS

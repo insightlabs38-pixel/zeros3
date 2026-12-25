@@ -1,0 +1,14 @@
+=== RUN   TestBacklogArchiveDigestRank646
+=== RUN   TestBacklogArchiveDigestRank646/8192
+    zeros3_backlog_archdig646_test.go:122: actual_snapshot round=0 entries=8193
+    zeros3_backlog_archdig646_test.go:122: actual_snapshot round=1 entries=8193
+    zeros3_backlog_archdig646_test.go:236: digest_rank case=native-8192 n=18587 arm=0 round=0 cpu=28.726ms wall=23.709957ms allocation=0 mallocs=0
+    zeros3_backlog_archdig646_test.go:236: digest_rank case=native-8192 n=18587 arm=1 round=0 cpu=13.149ms wall=11.940764ms allocation=0 mallocs=0
+    zeros3_backlog_archdig646_test.go:236: digest_rank case=native-8192 n=18587 arm=1 round=1 cpu=11.044ms wall=9.858438ms allocation=0 mallocs=0
+    zeros3_backlog_archdig646_test.go:236: digest_rank case=native-8192 n=18587 arm=0 round=1 cpu=14.686ms wall=13.608873ms allocation=0 mallocs=0
+    zeros3_backlog_archdig646_test.go:236: digest_rank case=native-8192 n=18587 arm=0 round=2 cpu=13.885ms wall=12.79266ms allocation=0 mallocs=0
+    zeros3_backlog_archdig646_test.go:236: digest_rank case=native-8192 n=18587 arm=1 round=2 cpu=11.052ms wall=9.955625ms allocation=0 mallocs=0
+    zeros3_backlog_archdig646_test.go:198: actual_native_archive n=8192 bytes=23315968 content_records=18587 id=4f7f9fbd9f7187aaa980d7eced1d9047f92efb6165f33f28d9ea7251eb5073fb
+--- PASS: TestBacklogArchiveDigestRank646 (22.94s)
+    --- PASS: TestBacklogArchiveDigestRank646/8192 (22.94s)
+PASS

@@ -1,0 +1,9 @@
+=== RUN   TestBacklogArchiveHistoryCut645
+=== RUN   TestBacklogArchiveHistoryCut645/persisted=false
+    zeros3_backlog_historycut645_test.go:355: coherent_history_cut persisted_requested=false generation_at_cut=false rows=1071 current=445 history=626 history_only_keys=67 exact_descriptor_sha=406c6d3d91cce7667b202d0a7ad928941f9138026bff8a3391c5dd4f0fa47d6c capture_wall=1.050808ms capture_alloc=71968 outside_lock_view_wall=4.92465ms cut_seq=1162 later_seq=1410 cut_bytes=182693 later_bytes=227319
+=== RUN   TestBacklogArchiveHistoryCut645/persisted=true
+    zeros3_backlog_historycut645_test.go:355: coherent_history_cut persisted_requested=true generation_at_cut=true rows=1071 current=445 history=626 history_only_keys=67 exact_descriptor_sha=c547cd1163009aa2f854fe40966b121737330a7936fc0b6e2d8935be7fc8e837 capture_wall=42.985µs capture_alloc=768 outside_lock_view_wall=12.885988ms cut_seq=1162 later_seq=1410 cut_bytes=182693 later_bytes=227319
+--- PASS: TestBacklogArchiveHistoryCut645 (4.67s)
+    --- PASS: TestBacklogArchiveHistoryCut645/persisted=false (1.02s)
+    --- PASS: TestBacklogArchiveHistoryCut645/persisted=true (1.90s)
+PASS
