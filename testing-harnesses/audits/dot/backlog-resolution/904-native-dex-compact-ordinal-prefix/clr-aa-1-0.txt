@@ -1,0 +1,33 @@
+=== RUN   TestBacklogPrefixCorpus897
+=== RUN   TestBacklogPrefixCorpus897/newtonsoft.json-13.0.2.dll
+    zeros3_backlog_prefix897_corpus_test.go:74: receipt897 family=clr name=newtonsoft.json-13.0.2.dll source=9e7ee62a4aecdb5cacbc648894c36d9d073748a7cd11f6a2d1bce83d368d652f meta=38fa0c56e8b2a685825be4932f0bd73572ac1d4805bb275408053baa9fc3168b groups=268 ordered=05663adb4519599cd8619fa3823d0c035b2c20939e9957037399a98293af968d
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=newtonsoft.json-13.0.2.dll repeat=0 alloc=26312008 calls=119732 cpu=105.315ms wall=97.592482ms
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=newtonsoft.json-13.0.2.dll repeat=1 alloc=26312008 calls=119732 cpu=101.413ms wall=96.030788ms
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=newtonsoft.json-13.0.2.dll repeat=2 alloc=26312040 calls=119732 cpu=95.427ms wall=89.951352ms
+=== RUN   TestBacklogPrefixCorpus897/newtonsoft.json-13.0.3.dll
+    zeros3_backlog_prefix897_corpus_test.go:74: receipt897 family=clr name=newtonsoft.json-13.0.3.dll source=8c1dd5c184b4e2e7ead06971ff3ebcb46783be972292d1deb1061744369b4d80 meta=ae5c9a65a3f71a6bf91d670889718b62a7b7385d253c975a40a924df18b3fdbd groups=268 ordered=6e23786759cce27be1d836642a2d7643869979597c282bdc0161bd78b7d9e84c
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=newtonsoft.json-13.0.3.dll repeat=0 alloc=26312296 calls=119734 cpu=107.108ms wall=99.33008ms
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=newtonsoft.json-13.0.3.dll repeat=1 alloc=26312408 calls=119735 cpu=100.329ms wall=95.496717ms
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=newtonsoft.json-13.0.3.dll repeat=2 alloc=26312296 calls=119734 cpu=121.593ms wall=113.122866ms
+=== RUN   TestBacklogPrefixCorpus897/newtonsoft.json-13.0.4.dll
+    zeros3_backlog_prefix897_corpus_test.go:74: receipt897 family=clr name=newtonsoft.json-13.0.4.dll source=12246aa5e14245cbd1a0b8794851defd46e6d782c60eb650ba5aa90ef8447eee meta=0692c4d8b17a7e78d231cef746ac135c25ca06fb9f235e0ce01b79a52bc2af25 groups=271 ordered=bc8c43d3e0c8abf17a146bafd4344abddb0bb96e9c4fdc3656225c2e3203448c
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=newtonsoft.json-13.0.4.dll repeat=0 alloc=26630296 calls=120509 cpu=141.707ms wall=132.655833ms
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=newtonsoft.json-13.0.4.dll repeat=1 alloc=26630296 calls=120509 cpu=122.403ms wall=111.562889ms
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=newtonsoft.json-13.0.4.dll repeat=2 alloc=26630312 calls=120509 cpu=109.296ms wall=100.788218ms
+=== RUN   TestBacklogPrefixCorpus897/system.text.json-8.0.5.dll
+    zeros3_backlog_prefix897_corpus_test.go:74: receipt897 family=clr name=system.text.json-8.0.5.dll source=eb5439bd29d68d04730a85b22cf8ec4fe62256457e9da7680ccb9979fc273fce meta=1fe1788c94d2f77a1e42c0a6458b5a980ff64f3280ee8663e1849f6a11902e05 groups=152 ordered=bcd3232999008880cb4aa8345784c75d99c4c48041f76de4100c08d77be2295c
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=system.text.json-8.0.5.dll repeat=0 alloc=21270432 calls=98404 cpu=89.819ms wall=83.297724ms
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=system.text.json-8.0.5.dll repeat=1 alloc=21270416 calls=98404 cpu=85.029ms wall=80.501231ms
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=system.text.json-8.0.5.dll repeat=2 alloc=21270432 calls=98404 cpu=99.005ms wall=93.97263ms
+=== RUN   TestBacklogPrefixCorpus897/system.text.json-8.0.6.dll
+    zeros3_backlog_prefix897_corpus_test.go:74: receipt897 family=clr name=system.text.json-8.0.6.dll source=34d351d2370926d0867812457d4b548b90b55d8513ce4ee1e0e3d42f6113eab8 meta=c2bcc8e5e34cd7ee391f42348501caa3a8936f03d74137812ac51852040e0383 groups=152 ordered=78ae85eefc321bc59a4bf9981608a6cab32f8c09121832612a9052e5af272a0a
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=system.text.json-8.0.6.dll repeat=0 alloc=21272248 calls=98392 cpu=88.913ms wall=80.158874ms
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=system.text.json-8.0.6.dll repeat=1 alloc=21272248 calls=98392 cpu=145.65ms wall=137.242174ms
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=system.text.json-8.0.6.dll repeat=2 alloc=21272232 calls=98392 cpu=102.666ms wall=96.503196ms
+--- PASS: TestBacklogPrefixCorpus897 (2.59s)
+    --- PASS: TestBacklogPrefixCorpus897/newtonsoft.json-13.0.2.dll (0.49s)
+    --- PASS: TestBacklogPrefixCorpus897/newtonsoft.json-13.0.3.dll (0.67s)
+    --- PASS: TestBacklogPrefixCorpus897/newtonsoft.json-13.0.4.dll (0.55s)
+    --- PASS: TestBacklogPrefixCorpus897/system.text.json-8.0.5.dll (0.39s)
+    --- PASS: TestBacklogPrefixCorpus897/system.text.json-8.0.6.dll (0.50s)
+PASS

@@ -1,0 +1,77 @@
+=== RUN   TestBacklogPrefixCorpus897
+=== RUN   TestBacklogPrefixCorpus897/kiss-228.dex
+    zeros3_backlog_prefix897_corpus_test.go:74: receipt897 family=dex name=kiss-228.dex source=706c511f2dd925ac5c0d8dc42d6adbee12e6a64292c4b35794bfe11b9051b429 meta=79fae7febfe234799c11ba5744ea77a3087e4fb516e6a488cc4aaa90f88195b2 groups=420 ordered=976369b8a1d3dc3fb7cdcf20f2664b95091527c99845fd056c3dd11b8b37baef
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=kiss-228.dex repeat=0 alloc=18333792 calls=47299 cpu=548.715ms wall=537.138575ms
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=kiss-228.dex repeat=1 alloc=18333776 calls=47298 cpu=1.331376s wall=1.219914702s
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=kiss-228.dex repeat=2 alloc=18333776 calls=47298 cpu=684.814ms wall=669.532131ms
+=== RUN   TestBacklogPrefixCorpus897/calendar-23.dex
+    zeros3_backlog_prefix897_corpus_test.go:74: receipt897 family=dex name=calendar-23.dex source=5c009729c5e6bbb6f0261f01747861dc30199d12d4b87393d55ce2489391c12a meta=b6b7ac4e3c6e15f2cfb21ef5fa600fb987a47a7b7509d19d99521bd477e4bf2d groups=1367 ordered=e4950b5740fdb60442436e43bfe7f463a5eed30a2363a60b3f0007d4f0b7ff83
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=calendar-23.dex repeat=0 alloc=59631808 calls=137774 cpu=2.624563s wall=2.591686529s
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=calendar-23.dex repeat=1 alloc=59631808 calls=137774 cpu=2.630698s wall=2.56963463s
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=calendar-23.dex repeat=2 alloc=59631808 calls=137774 cpu=2.184379s wall=2.142194147s
+=== RUN   TestBacklogPrefixCorpus897/newtonsoft.json-13.0.2.dll
+    zeros3_backlog_prefix897_corpus_test.go:74: receipt897 family=clr name=newtonsoft.json-13.0.2.dll source=9e7ee62a4aecdb5cacbc648894c36d9d073748a7cd11f6a2d1bce83d368d652f meta=38fa0c56e8b2a685825be4932f0bd73572ac1d4805bb275408053baa9fc3168b groups=268 ordered=05663adb4519599cd8619fa3823d0c035b2c20939e9957037399a98293af968d
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=newtonsoft.json-13.0.2.dll repeat=0 alloc=26935112 calls=125142 cpu=973.465ms wall=940.818859ms
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=newtonsoft.json-13.0.2.dll repeat=1 alloc=26935112 calls=125142 cpu=1.398355s wall=1.32455159s
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=newtonsoft.json-13.0.2.dll repeat=2 alloc=26935112 calls=125142 cpu=1.348193s wall=1.288666266s
+=== RUN   TestBacklogPrefixCorpus897/newtonsoft.json-13.0.4.dll
+    zeros3_backlog_prefix897_corpus_test.go:74: receipt897 family=clr name=newtonsoft.json-13.0.4.dll source=12246aa5e14245cbd1a0b8794851defd46e6d782c60eb650ba5aa90ef8447eee meta=0692c4d8b17a7e78d231cef746ac135c25ca06fb9f235e0ce01b79a52bc2af25 groups=271 ordered=bc8c43d3e0c8abf17a146bafd4344abddb0bb96e9c4fdc3656225c2e3203448c
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=newtonsoft.json-13.0.4.dll repeat=0 alloc=27237992 calls=125938 cpu=1.355887s wall=1.295354854s
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=newtonsoft.json-13.0.4.dll repeat=1 alloc=27237992 calls=125938 cpu=1.004657s wall=966.55834ms
+    zeros3_backlog_prefix897_corpus_test.go:91: native897 name=newtonsoft.json-13.0.4.dll repeat=2 alloc=27237992 calls=125938 cpu=1.40003s wall=1.348971786s
+--- PASS: TestBacklogPrefixCorpus897 (27.89s)
+    --- PASS: TestBacklogPrefixCorpus897/kiss-228.dex (3.67s)
+    --- PASS: TestBacklogPrefixCorpus897/calendar-23.dex (13.73s)
+    --- PASS: TestBacklogPrefixCorpus897/newtonsoft.json-13.0.2.dll (5.29s)
+    --- PASS: TestBacklogPrefixCorpus897/newtonsoft.json-13.0.4.dll (5.19s)
+=== RUN   TestBacklogPrefixGeometry897
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=0 k=1 mode=0 sparse=false alloc=13456 heapdelta=4344 cpu=2.102ms wall=2.123956ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=0 k=1 mode=1 sparse=false alloc=13456 heapdelta=12760 cpu=4.646ms wall=4.329105ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=0 k=2 mode=0 sparse=false alloc=13456 heapdelta=12872 cpu=5.116ms wall=3.700697ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=0 k=2 mode=1 sparse=true alloc=20544 heapdelta=19784 cpu=936µs wall=818.946µs
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=0 k=3 mode=0 sparse=false alloc=13456 heapdelta=13192 cpu=2.63ms wall=2.626815ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=0 k=3 mode=1 sparse=true alloc=20240 heapdelta=19544 cpu=644µs wall=643.682µs
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=0 k=4 mode=0 sparse=false alloc=13456 heapdelta=12872 cpu=2.308ms wall=2.306372ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=0 k=4 mode=1 sparse=true alloc=20240 heapdelta=19544 cpu=640µs wall=641.738µs
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=1 k=1 mode=0 sparse=false alloc=13456 heapdelta=12920 cpu=2.132ms wall=2.133831ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=1 k=1 mode=1 sparse=false alloc=13456 heapdelta=12760 cpu=2.276ms wall=2.274733ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=1 k=2 mode=0 sparse=false alloc=13456 heapdelta=13192 cpu=2.542ms wall=2.539363ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=1 k=2 mode=1 sparse=false alloc=13456 heapdelta=13192 cpu=2.496ms wall=2.495247ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=1 k=3 mode=0 sparse=false alloc=13456 heapdelta=12872 cpu=3.308ms wall=2.193231ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=1 k=3 mode=1 sparse=false alloc=13456 heapdelta=12760 cpu=2.441ms wall=2.442257ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=1 k=4 mode=0 sparse=false alloc=13456 heapdelta=13192 cpu=2.569ms wall=2.568398ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=1 k=4 mode=1 sparse=false alloc=13456 heapdelta=13192 cpu=2.552ms wall=2.502889ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=2 k=1 mode=0 sparse=false alloc=13456 heapdelta=12936 cpu=3.858ms wall=3.801529ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=2 k=1 mode=1 sparse=false alloc=13456 heapdelta=12760 cpu=2.745ms wall=2.743441ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=2 k=2 mode=0 sparse=false alloc=13456 heapdelta=12936 cpu=2.823ms wall=2.820888ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=2 k=2 mode=1 sparse=false alloc=13456 heapdelta=12760 cpu=5.267ms wall=4.767467ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=2 k=3 mode=0 sparse=false alloc=13456 heapdelta=12936 cpu=3.036ms wall=2.972898ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=2 k=3 mode=1 sparse=false alloc=13456 heapdelta=12856 cpu=4.471ms wall=4.302335ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=2 k=4 mode=0 sparse=false alloc=13456 heapdelta=12936 cpu=2.647ms wall=2.6494ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=2 k=4 mode=1 sparse=false alloc=13456 heapdelta=12760 cpu=3.431ms wall=3.283898ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=3 k=1 mode=0 sparse=false alloc=13456 heapdelta=13192 cpu=3.827ms wall=3.825524ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=3 k=1 mode=1 sparse=false alloc=13456 heapdelta=12856 cpu=3.436ms wall=3.313571ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=3 k=2 mode=0 sparse=false alloc=13456 heapdelta=12872 cpu=2.686ms wall=2.555338ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=3 k=2 mode=1 sparse=true alloc=20544 heapdelta=19880 cpu=645µs wall=644.804µs
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=3 k=3 mode=0 sparse=false alloc=13456 heapdelta=12920 cpu=2.484ms wall=2.433434ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=3 k=3 mode=1 sparse=true alloc=20240 heapdelta=19544 cpu=1.055ms wall=1.057296ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=3 k=4 mode=0 sparse=false alloc=13456 heapdelta=12920 cpu=2.411ms wall=2.370248ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=1024 kind=3 k=4 mode=1 sparse=true alloc=20240 heapdelta=19640 cpu=741µs wall=739.957µs
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=131072 kind=0 k=3 mode=0 sparse=false alloc=1704080 heapdelta=1703816 cpu=1.456703s wall=1.417961327s
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=131072 kind=0 k=3 mode=1 sparse=true alloc=2595904 heapdelta=2587016 cpu=170.764ms wall=164.347698ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=131072 kind=0 k=4 mode=0 sparse=false alloc=1704080 heapdelta=1703544 cpu=796.127ms wall=793.426961ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=131072 kind=0 k=4 mode=1 sparse=true alloc=2566896 heapdelta=2566216 cpu=84.132ms wall=83.135839ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=131072 kind=1 k=3 mode=0 sparse=false alloc=1704080 heapdelta=1703496 cpu=942.572ms wall=938.318635ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=131072 kind=1 k=3 mode=1 sparse=false alloc=1704080 heapdelta=1703464 cpu=733.131ms wall=727.347429ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=131072 kind=1 k=4 mode=0 sparse=false alloc=1704080 heapdelta=1703544 cpu=1.22028s wall=1.219539011s
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=131072 kind=1 k=4 mode=1 sparse=false alloc=1704080 heapdelta=1703464 cpu=860.805ms wall=854.068146ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=131072 kind=2 k=3 mode=0 sparse=false alloc=1704080 heapdelta=1703304 cpu=1.06577s wall=1.053155531s
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=131072 kind=2 k=3 mode=1 sparse=false alloc=1704080 heapdelta=1703384 cpu=888.942ms wall=875.880351ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=131072 kind=2 k=4 mode=0 sparse=false alloc=1704080 heapdelta=1703560 cpu=749.334ms wall=741.203642ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=131072 kind=2 k=4 mode=1 sparse=false alloc=1704080 heapdelta=1703464 cpu=879.516ms wall=881.973436ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=131072 kind=3 k=3 mode=0 sparse=false alloc=1704080 heapdelta=1703560 cpu=820.744ms wall=813.423071ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=131072 kind=3 k=3 mode=1 sparse=false alloc=4398784 heapdelta=1703464 cpu=909.505ms wall=904.589633ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=131072 kind=3 k=4 mode=0 sparse=false alloc=1704080 heapdelta=1703560 cpu=819.417ms wall=810.747312ms
+    zeros3_backlog_prefix897_geometry_test.go:87: geometry897 n=131072 kind=3 k=4 mode=1 sparse=false alloc=4398784 heapdelta=1703464 cpu=827.085ms wall=822.127114ms
+--- PASS: TestBacklogPrefixGeometry897 (32.66s)
+PASS

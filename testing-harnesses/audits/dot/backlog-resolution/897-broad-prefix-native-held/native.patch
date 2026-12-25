@@ -1,0 +1,159 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -145232,7 +145232,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5e32bf5d688c0210ab41e2327bc8eaf8cada8bf8586c5b13850644e2c662ea3c"
++const rgProducerSource = "2d7c4d412fb6864e257fd5fcdaa9072b4cda1eeba9b5c94a23170b023b916d31"
+ 
+ // END rgProducerSource
+ 
+@@ -212485,6 +212485,9 @@
+ // fewest extra bytes that make the prefix unique among the entries sharing those K0 bytes. The
+ // decoder owns the same table, so the extra length is implied and no escape marker exists.
+ type repIXPrefixIndex struct {
++	// Sparse K0 directories map a prefix to its exact singleton or collision span.
++	prefixes   map[uint32]uint32
++	groups     [][2]uint32
+ 	k0         int
+ 	ids        []repIXIdentity
+ 	order      []uint32 // lexicographic identity order; no collision buckets or copied candidate lists
+@@ -212496,6 +212499,115 @@
+ // Port source: zeros3-z3/idxref/idxref.go
+ // NewPrefixIndex builds the coder over ids (K0 in 1..4).
+ func repIXNewPrefixIndex(ids []repIXIdentity, k0 int) *repIXPrefixIndex {
++	if p := repIXSparsePrefixIndex(ids, k0); p != nil {
++		return p
++	}
++	return repIXNewPrefixIndexSorted(ids, k0)
++}
++
++// repIXPrefixGroup marks a collision group instead of a one-based table ordinal.
++const repIXPrefixGroup uint32 = 1 << 31
++
++func repIXPrefixKey(b []byte, k int) uint32 {
++	var n uint32
++	for _, v := range b[:k] {
++		n = n<<8 | uint32(v)
++	}
++	return n
++}
++
++// repIXSparsePrefixIndex keeps the ordinary sorted implementation for small,
++// dense or duplicate-heavy tables. A cheap prefix sample rejects concentrated
++// collision classes before reserving a directory; a full exact collision cap
++// bounds additional construction scratch if the population differs from it.
++func repIXSparsePrefixIndex(ids []repIXIdentity, k0 int) *repIXPrefixIndex {
++	n := len(ids)
++	if n < 1024 || uint64(n) >= uint64(repIXPrefixGroup) || k0 < 2 || k0 > 4 || uint64(n)*8 > uint64(1)<<(8*k0) {
++		return nil
++	}
++	var sample [1024]uint32
++	m := min(len(sample), n)
++	for i := range m {
++		sample[i] = repIXPrefixKey(ids[i][:], k0)
++	}
++	slices.Sort(sample[:m])
++	coll := 0
++	for lo := 0; lo < m; {
++		hi := lo + 1
++		for hi < m && sample[hi] == sample[lo] {
++			hi++
++		}
++		if hi-lo > 1 {
++			coll += hi - lo
++		}
++		lo = hi
++	}
++	if coll > m/8 {
++		return nil
++	}
++	prefixes := make(map[uint32]uint32, n)
++	var groups [][2]uint32 // first pass: [count, 0]; second: [start, cursor]
++	coll = 0
++	for i := range ids {
++		key := repIXPrefixKey(ids[i][:], k0)
++		v, ok := prefixes[key]
++		if !ok {
++			prefixes[key] = uint32(i) + 1
++			continue
++		}
++		if v&repIXPrefixGroup == 0 {
++			groups = append(groups, [2]uint32{2, 0})
++			prefixes[key] = repIXPrefixGroup | uint32(len(groups))
++			coll += 2
++		} else {
++			groups[int(v&^repIXPrefixGroup)-1][0]++
++			coll++
++		}
++		if coll > n/8 {
++			return nil
++		}
++	}
++	p := &repIXPrefixIndex{k0: k0, ids: ids, widths: make([]uint8, n), prefixes: prefixes, groups: groups, order: make([]uint32, coll), keys: make([]uint64, coll), collisions: coll}
++	var at uint32
++	for i := range groups {
++		count := groups[i][0]
++		groups[i] = [2]uint32{at, at}
++		at += count
++	}
++	for i := range ids {
++		p.widths[i] = uint8(k0)
++		if v := prefixes[repIXPrefixKey(ids[i][:], k0)]; v&repIXPrefixGroup != 0 {
++			g := &groups[int(v&^repIXPrefixGroup)-1]
++			p.order[g[1]] = uint32(i)
++			g[1]++
++		}
++	}
++	common := func(a, b uint32) int {
++		n := 0
++		for n < 32 && ids[a][n] == ids[b][n] {
++			n++
++		}
++		return n
++	}
++	for _, g := range groups {
++		order := p.order[g[0]:g[1]]
++		slices.SortFunc(order, func(a, b uint32) int { return repIXCompareID(&ids[a], &ids[b]) })
++		for pos, i := range order {
++			w := k0
++			if pos > 0 {
++				w = max(w, common(i, order[pos-1])+1)
++			}
++			if pos+1 < len(order) {
++				w = max(w, common(i, order[pos+1])+1)
++			}
++			p.widths[i] = uint8(w)
++			p.keys[int(g[0])+pos] = binary.BigEndian.Uint64(ids[i][:8])
++		}
++	}
++	return p
++}
++
++func repIXNewPrefixIndexSorted(ids []repIXIdentity, k0 int) *repIXPrefixIndex {
+ 	p := &repIXPrefixIndex{k0: k0, ids: ids, order: make([]uint32, len(ids)), widths: make([]uint8, len(ids))}
+ 	for i := range p.order {
+ 		p.order[i] = uint32(i)
+@@ -212560,7 +212672,20 @@
+ 		return 0, nil, repIXbad("reference stream truncated")
+ 	}
+ 	lo, hi := 0, len(p.order)
+-	for n := p.k0; n <= 32; n++ {
++	first := p.k0
++	if p.prefixes != nil {
++		v, ok := p.prefixes[repIXPrefixKey(b, p.k0)]
++		if !ok {
++			return 0, nil, repIXbad("reference to an unknown identity")
++		}
++		if v&repIXPrefixGroup == 0 {
++			return v - 1, b[p.k0:], nil
++		}
++		g := p.groups[int(v&^repIXPrefixGroup)-1]
++		lo, hi = int(g[0]), int(g[1])
++		first++
++	}
++	for n := first; n <= 32; n++ {
+ 		if n > len(b) {
+ 			return 0, nil, repIXbad("reference stream truncated")
+ 		}

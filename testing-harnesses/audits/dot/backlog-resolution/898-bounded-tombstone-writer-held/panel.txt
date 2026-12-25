@@ -1,0 +1,64 @@
+=== RUN   TestBacklogTombWrite898
+    zeros3_backlog_tombwrite898_test.go:137: actual898 objects=4096 live=1024 tombstones=3072 bytes=12288 digest=fac3eb8c4be2c3f65681874976fe5db828590c691fce25185cc2126ef77b0ae5
+=== RUN   TestBacklogTombWrite898/actual
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=actual rep=0 mode=0 rows=3072 alloc=13672 calls=15 cpu=1.291ms wall=1.847519ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=actual rep=0 mode=1 rows=3072 alloc=13704 calls=16 cpu=633µs wall=1.96038ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=actual rep=1 mode=1 rows=3072 alloc=13704 calls=16 cpu=384µs wall=1.860579ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=actual rep=1 mode=0 rows=3072 alloc=13672 calls=15 cpu=158µs wall=2.724954ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=actual rep=2 mode=0 rows=3072 alloc=13672 calls=15 cpu=158µs wall=1.30481ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=actual rep=2 mode=1 rows=3072 alloc=13704 calls=16 cpu=161µs wall=1.332241ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=actual rep=3 mode=1 rows=3072 alloc=13704 calls=16 cpu=661µs wall=2.819778ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=actual rep=3 mode=0 rows=3072 alloc=13672 calls=15 cpu=270µs wall=1.360003ms
+=== RUN   TestBacklogTombWrite898/small
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=small rep=0 mode=0 rows=3 alloc=1384 calls=14 cpu=247µs wall=1.900405ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=small rep=0 mode=1 rows=3 alloc=1416 calls=15 cpu=282µs wall=1.785236ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=small rep=1 mode=1 rows=3 alloc=1416 calls=15 cpu=199µs wall=1.047281ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=small rep=1 mode=0 rows=3 alloc=1384 calls=14 cpu=104µs wall=832.046µs
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=small rep=2 mode=0 rows=3 alloc=1384 calls=14 cpu=115µs wall=1.117297ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=small rep=2 mode=1 rows=3 alloc=1416 calls=15 cpu=250µs wall=1.109966ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=small rep=3 mode=1 rows=3 alloc=1416 calls=15 cpu=395µs wall=1.516224ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=small rep=3 mode=0 rows=3 alloc=1384 calls=14 cpu=243µs wall=1.126131ms
+=== RUN   TestBacklogTombWrite898/empty
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=empty rep=0 mode=0 rows=0 alloc=0 calls=0 cpu=1µs wall=2.013µs
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=empty rep=0 mode=1 rows=0 alloc=0 calls=0 cpu=1µs wall=1.462µs
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=empty rep=1 mode=1 rows=0 alloc=0 calls=0 cpu=1µs wall=1.923µs
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=empty rep=1 mode=0 rows=0 alloc=0 calls=0 cpu=2µs wall=2.784µs
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=empty rep=2 mode=0 rows=0 alloc=0 calls=0 cpu=1µs wall=2.153µs
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=empty rep=2 mode=1 rows=0 alloc=0 calls=0 cpu=2µs wall=2.674µs
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=empty rep=3 mode=1 rows=0 alloc=0 calls=0 cpu=0s wall=1.943µs
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=empty rep=3 mode=0 rows=0 alloc=0 calls=0 cpu=13µs wall=37.397µs
+=== RUN   TestBacklogTombWrite898/16384
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=16384 rep=0 mode=0 rows=16384 alloc=66920 calls=15 cpu=867µs wall=3.270148ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=16384 rep=0 mode=1 rows=16384 alloc=66952 calls=16 cpu=541µs wall=1.534968ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=16384 rep=1 mode=1 rows=16384 alloc=66952 calls=16 cpu=424µs wall=1.212161ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=16384 rep=1 mode=0 rows=16384 alloc=66920 calls=15 cpu=348µs wall=1.138048ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=16384 rep=2 mode=0 rows=16384 alloc=66920 calls=15 cpu=369µs wall=1.319152ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=16384 rep=2 mode=1 rows=16384 alloc=66952 calls=16 cpu=423µs wall=2.318882ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=16384 rep=3 mode=1 rows=16384 alloc=66952 calls=16 cpu=391µs wall=2.311089ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=16384 rep=3 mode=0 rows=16384 alloc=66920 calls=15 cpu=331µs wall=1.236076ms
+=== RUN   TestBacklogTombWrite898/262144
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=262144 rep=0 mode=0 rows=262144 alloc=1049960 calls=15 cpu=3.796ms wall=5.871166ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=262144 rep=0 mode=1 rows=262144 alloc=66952 calls=16 cpu=3.581ms wall=6.529419ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=262144 rep=1 mode=1 rows=262144 alloc=66952 calls=16 cpu=5.374ms wall=6.745801ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=262144 rep=1 mode=0 rows=262144 alloc=1049960 calls=15 cpu=4.016ms wall=5.440935ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=262144 rep=2 mode=0 rows=262144 alloc=1049960 calls=15 cpu=4.018ms wall=5.408156ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=262144 rep=2 mode=1 rows=262144 alloc=66952 calls=16 cpu=3.776ms wall=5.137842ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=262144 rep=3 mode=1 rows=262144 alloc=66952 calls=16 cpu=4.522ms wall=5.988628ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=262144 rep=3 mode=0 rows=262144 alloc=1049960 calls=15 cpu=8.447ms wall=8.634808ms
+=== RUN   TestBacklogTombWrite898/1048576
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=1048576 rep=0 mode=0 rows=1048576 alloc=4195704 calls=15 cpu=26.904ms wall=28.977496ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=1048576 rep=0 mode=1 rows=1048576 alloc=66968 calls=16 cpu=6.967ms wall=8.535969ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=1048576 rep=1 mode=1 rows=1048576 alloc=66968 calls=16 cpu=18.484ms wall=18.38404ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=1048576 rep=1 mode=0 rows=1048576 alloc=4195704 calls=15 cpu=13.123ms wall=15.10654ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=1048576 rep=2 mode=0 rows=1048576 alloc=4195704 calls=15 cpu=7.271ms wall=9.02626ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=1048576 rep=2 mode=1 rows=1048576 alloc=66968 calls=16 cpu=23.388ms wall=23.32442ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=1048576 rep=3 mode=1 rows=1048576 alloc=66968 calls=16 cpu=23.887ms wall=25.0328ms
+    zeros3_backlog_tombwrite898_test.go:207: tomb898 kind=1048576 rep=3 mode=0 rows=1048576 alloc=4195704 calls=15 cpu=8.843ms wall=12.71524ms
+--- PASS: TestBacklogTombWrite898 (25.13s)
+    --- PASS: TestBacklogTombWrite898/actual (0.03s)
+    --- PASS: TestBacklogTombWrite898/small (0.02s)
+    --- PASS: TestBacklogTombWrite898/empty (0.01s)
+    --- PASS: TestBacklogTombWrite898/16384 (0.02s)
+    --- PASS: TestBacklogTombWrite898/262144 (0.11s)
+    --- PASS: TestBacklogTombWrite898/1048576 (0.33s)
+PASS

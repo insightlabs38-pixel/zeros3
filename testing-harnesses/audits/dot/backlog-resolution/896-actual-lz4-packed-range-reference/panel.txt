@@ -1,0 +1,417 @@
+=== RUN   TestBacklogLZ4Seek896
+=== RUN   TestBacklogLZ4Seek896/go-4-0
+    zeros3_backlog_lz4seek896_test.go:173: frame896 name=go-4-0 plain=2097152 compressed=1012304 recipe=245 independent=0 blocks=32 plain_sha=b6dff28fdac7163e0ee2af1234549c882bf8b8d780351680c9b01d44c9472bd0 source_sha=a70ea1b8eb8e737e788081452cfbd13b4f27cf5386c525b2bd430e0f1220f690
+=== RUN   TestBacklogLZ4Seek896/go-4-1
+    zeros3_backlog_lz4seek896_test.go:173: frame896 name=go-4-1 plain=2097152 compressed=1047176 recipe=245 independent=1 blocks=32 plain_sha=b6dff28fdac7163e0ee2af1234549c882bf8b8d780351680c9b01d44c9472bd0 source_sha=5e30d76dbbff4d22a5fdf4d97ef4fa1030d411e251384ffabe15dc24765473fe
+2026/12/24 09:19:38 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=0 rep=0 mode=0 request=4096 index=2655 stored=2097893 reads=2 windows=0 winbytes=0 alloc=49645600 cpu=126.543ms wall=109.339104ms
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=0 rep=0 mode=1 request=4096 index=2655 stored=129325 reads=3 windows=0 winbytes=0 alloc=1314592 cpu=1.55ms wall=1.165037ms
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=0 rep=0 mode=2 request=4096 index=2655 stored=192173 reads=1 windows=0 winbytes=0 alloc=289056 cpu=411µs wall=411.731µs
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=0 rep=1 mode=1 request=4096 index=2655 stored=129325 reads=3 windows=0 winbytes=0 alloc=1117720 cpu=1.538ms wall=1.00144ms
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=0 rep=1 mode=2 request=4096 index=2655 stored=192173 reads=1 windows=0 winbytes=0 alloc=18720 cpu=671µs wall=352.672µs
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=0 rep=1 mode=0 request=4096 index=2655 stored=2097893 reads=2 windows=0 winbytes=0 alloc=49792488 cpu=64.473ms wall=55.310347ms
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=1 rep=0 mode=1 request=4096 index=2655 stored=194832 reads=3 windows=0 winbytes=0 alloc=1260480 cpu=1.174ms wall=1.16715ms
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=1 rep=0 mode=2 request=4096 index=2655 stored=19465 reads=1 windows=0 winbytes=0 alloc=284400 cpu=264µs wall=264.229µs
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=1 rep=0 mode=0 request=4096 index=2655 stored=2097893 reads=2 windows=0 winbytes=0 alloc=49449224 cpu=65.598ms wall=53.691748ms
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=1 rep=1 mode=2 request=4096 index=2655 stored=19465 reads=1 windows=0 winbytes=0 alloc=284400 cpu=458µs wall=239.021µs
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=1 rep=1 mode=0 request=4096 index=2655 stored=2097893 reads=2 windows=0 winbytes=0 alloc=49719856 cpu=45.902ms wall=34.888292ms
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=1 rep=1 mode=1 request=4096 index=2655 stored=194832 reads=3 windows=0 winbytes=0 alloc=1260480 cpu=1.73ms wall=1.302465ms
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=2 rep=0 mode=2 request=4096 index=2655 stored=11497 reads=1 windows=0 winbytes=0 alloc=288032 cpu=168µs wall=169.806µs
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=2 rep=0 mode=0 request=4096 index=2655 stored=2097893 reads=2 windows=0 winbytes=0 alloc=49596160 cpu=56.008ms wall=41.775345ms
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=2 rep=0 mode=1 request=4096 index=2655 stored=275234 reads=3 windows=0 winbytes=0 alloc=2641232 cpu=2.491ms wall=1.601105ms
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=2 rep=1 mode=0 request=4096 index=2655 stored=2097893 reads=2 windows=0 winbytes=0 alloc=49867016 cpu=37.004ms wall=30.233893ms
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=2 rep=1 mode=1 request=4096 index=2655 stored=275234 reads=3 windows=0 winbytes=0 alloc=2644480 cpu=2.943ms wall=2.002025ms
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=2 rep=1 mode=2 request=4096 index=2655 stored=11497 reads=1 windows=0 winbytes=0 alloc=288032 cpu=156µs wall=157.528µs
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=3 rep=0 mode=0 request=4096 index=2655 stored=2097893 reads=2 windows=0 winbytes=0 alloc=49793320 cpu=41.053ms wall=33.738835ms
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=3 rep=0 mode=1 request=4096 index=2655 stored=315212 reads=5 windows=0 winbytes=0 alloc=2377592 cpu=4.174ms wall=2.860569ms
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=3 rep=0 mode=2 request=4096 index=2655 stored=62498 reads=1 windows=0 winbytes=0 alloc=284648 cpu=339µs wall=341.525µs
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=3 rep=1 mode=1 request=4096 index=2655 stored=315212 reads=5 windows=0 winbytes=0 alloc=2377592 cpu=4.886ms wall=3.380559ms
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=3 rep=1 mode=2 request=4096 index=2655 stored=62498 reads=1 windows=0 winbytes=0 alloc=14312 cpu=119µs wall=121.613µs
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=3 rep=1 mode=0 request=4096 index=2655 stored=2097893 reads=2 windows=0 winbytes=0 alloc=49596144 cpu=47.921ms wall=41.096942ms
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=4 rep=0 mode=1 request=1047176 index=2655 stored=3952287 reads=32 windows=0 winbytes=0 alloc=41300760 cpu=69.145ms wall=51.157199ms
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=4 rep=0 mode=2 request=1047176 index=2655 stored=1047448 reads=1 windows=0 winbytes=0 alloc=1060208 cpu=7.27ms wall=3.994304ms
+2026/12/24 09:19:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=4 rep=0 mode=0 request=1047176 index=2655 stored=2097893 reads=2 windows=0 winbytes=0 alloc=50838048 cpu=36.581ms wall=29.359449ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=4 rep=1 mode=2 request=1047176 index=2655 stored=1047448 reads=1 windows=0 winbytes=0 alloc=2371192 cpu=2.676ms wall=1.556016ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=4 rep=1 mode=0 request=1047176 index=2655 stored=2097893 reads=2 windows=0 winbytes=0 alloc=50566648 cpu=44.763ms wall=33.228024ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-4-1 range=4 rep=1 mode=1 request=1047176 index=2655 stored=3952287 reads=32 windows=0 winbytes=0 alloc=41104056 cpu=47.927ms wall=41.116537ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogLZ4Seek896/go-5-0
+    zeros3_backlog_lz4seek896_test.go:173: frame896 name=go-5-0 plain=2097152 compressed=1011897 recipe=77 independent=0 blocks=8 plain_sha=b6dff28fdac7163e0ee2af1234549c882bf8b8d780351680c9b01d44c9472bd0 source_sha=4c71ef438a78855fa1bebdb34590ee8b001dfb647ed152161959c09456628065
+=== RUN   TestBacklogLZ4Seek896/go-5-1
+    zeros3_backlog_lz4seek896_test.go:173: frame896 name=go-5-1 plain=2097152 compressed=1019499 recipe=77 independent=1 blocks=8 plain_sha=b6dff28fdac7163e0ee2af1234549c882bf8b8d780351680c9b01d44c9472bd0 source_sha=f0d6aa99d318ffa8a98f18957a08b9d8310073581f1cd5813789c9adae7b698c
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=0 rep=0 mode=0 request=4096 index=735 stored=2097725 reads=2 windows=0 winbytes=0 alloc=42919256 cpu=43.747ms wall=34.751371ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=0 rep=0 mode=1 request=4096 index=735 stored=353975 reads=3 windows=0 winbytes=0 alloc=5491968 cpu=8.793ms wall=5.271506ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=0 rep=0 mode=2 request=4096 index=735 stored=73360 reads=1 windows=0 winbytes=0 alloc=288736 cpu=166µs wall=169.125µs
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=0 rep=1 mode=1 request=4096 index=735 stored=353975 reads=3 windows=0 winbytes=0 alloc=5491968 cpu=5.605ms wall=4.053243ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=0 rep=1 mode=2 request=4096 index=735 stored=73360 reads=1 windows=0 winbytes=0 alloc=288736 cpu=161µs wall=159.891µs
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=0 rep=1 mode=0 request=4096 index=735 stored=2097725 reads=2 windows=0 winbytes=0 alloc=42648544 cpu=45.033ms wall=36.045643ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=1 rep=0 mode=1 request=4096 index=735 stored=348896 reads=3 windows=0 winbytes=0 alloc=4746480 cpu=7.087ms wall=4.296189ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=1 rep=0 mode=2 request=4096 index=735 stored=100072 reads=1 windows=0 winbytes=0 alloc=284080 cpu=283µs wall=285.891µs
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=1 rep=0 mode=0 request=4096 index=735 stored=2097725 reads=2 windows=0 winbytes=0 alloc=42845792 cpu=42.853ms wall=35.583ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=1 rep=1 mode=2 request=4096 index=735 stored=100072 reads=1 windows=0 winbytes=0 alloc=284080 cpu=685µs wall=681.538µs
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=1 rep=1 mode=0 request=4096 index=735 stored=2097725 reads=2 windows=0 winbytes=0 alloc=42648544 cpu=41.482ms wall=32.736898ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=1 rep=1 mode=1 request=4096 index=735 stored=348896 reads=3 windows=0 winbytes=0 alloc=4746480 cpu=10.84ms wall=6.215564ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=2 rep=0 mode=2 request=4096 index=735 stored=90421 reads=1 windows=0 winbytes=0 alloc=288736 cpu=181µs wall=185.289µs
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=2 rep=0 mode=0 request=4096 index=735 stored=2097725 reads=2 windows=0 winbytes=0 alloc=42575456 cpu=41.795ms wall=36.64031ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=2 rep=0 mode=1 request=4096 index=735 stored=273146 reads=3 windows=0 winbytes=0 alloc=4744760 cpu=7.128ms wall=4.511579ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=2 rep=1 mode=0 request=4096 index=735 stored=2097725 reads=2 windows=0 winbytes=0 alloc=42845792 cpu=40.24ms wall=31.979971ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=2 rep=1 mode=1 request=4096 index=735 stored=273146 reads=3 windows=0 winbytes=0 alloc=4744760 cpu=5.281ms wall=3.910308ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=2 rep=1 mode=2 request=4096 index=735 stored=90421 reads=1 windows=0 winbytes=0 alloc=288736 cpu=1.016ms wall=522.117µs
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=3 rep=0 mode=0 request=4096 index=735 stored=2097725 reads=2 windows=0 winbytes=0 alloc=42574816 cpu=39.34ms wall=33.169776ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=3 rep=0 mode=1 request=4096 index=735 stored=725052 reads=5 windows=0 winbytes=0 alloc=7886520 cpu=16.381ms wall=11.790181ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=3 rep=0 mode=2 request=4096 index=735 stored=100072 reads=1 windows=0 winbytes=0 alloc=284080 cpu=159µs wall=161.213µs
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=3 rep=1 mode=1 request=4096 index=735 stored=725052 reads=5 windows=0 winbytes=0 alloc=7616184 cpu=10.669ms wall=10.538794ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=3 rep=1 mode=2 request=4096 index=735 stored=100072 reads=1 windows=0 winbytes=0 alloc=284080 cpu=282µs wall=287.674µs
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=3 rep=1 mode=0 request=4096 index=735 stored=2097725 reads=2 windows=0 winbytes=0 alloc=42574816 cpu=38.333ms wall=33.831565ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=4 rep=0 mode=1 request=1019499 index=735 stored=2925823 reads=11 windows=0 winbytes=0 alloc=35586976 cpu=52.264ms wall=40.971712ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=4 rep=0 mode=2 request=1019499 index=735 stored=1019707 reads=1 windows=0 winbytes=0 alloc=2344328 cpu=3.837ms wall=2.231075ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=4 rep=0 mode=0 request=1019499 index=735 stored=2097725 reads=2 windows=0 winbytes=0 alloc=43865696 cpu=50.75ms wall=45.210155ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=4 rep=1 mode=2 request=1019499 index=735 stored=1019707 reads=1 windows=0 winbytes=0 alloc=2344328 cpu=3.702ms wall=2.190709ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=4 rep=1 mode=0 request=1019499 index=735 stored=2097725 reads=2 windows=0 winbytes=0 alloc=43939424 cpu=39.544ms wall=32.704605ms
+2026/12/24 09:19:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=go-5-1 range=4 rep=1 mode=1 request=1019499 index=735 stored=2925823 reads=11 windows=0 winbytes=0 alloc=38281096 cpu=34.222ms wall=27.14485ms
+2026/12/24 09:19:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogLZ4Seek896/elf-4-0
+    zeros3_backlog_lz4seek896_test.go:173: frame896 name=elf-4-0 plain=2097152 compressed=888215 recipe=245 independent=0 blocks=32 plain_sha=a4d3f7f87016ca4729c10433671993f9c5945e7af70480f8dd8a0be73eb40ccb source_sha=b3d4b5ec73fcd53ce8f42f25c557a9281c674e3c0f282e0766e6ac73b6bf3b8e
+=== RUN   TestBacklogLZ4Seek896/elf-4-1
+    zeros3_backlog_lz4seek896_test.go:173: frame896 name=elf-4-1 plain=2097152 compressed=910464 recipe=245 independent=1 blocks=32 plain_sha=a4d3f7f87016ca4729c10433671993f9c5945e7af70480f8dd8a0be73eb40ccb source_sha=e41bcb56d8c9300d1cd039c6c312a96be0f78f987739bf3724a717b75558a5ad
+2026/12/24 09:19:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:19:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:19:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=0 rep=0 mode=0 request=4096 index=2655 stored=2097909 reads=2 windows=0 winbytes=0 alloc=39114872 cpu=41.162ms wall=34.233511ms
+2026/12/24 09:19:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=0 rep=0 mode=1 request=4096 index=2655 stored=265092 reads=3 windows=0 winbytes=0 alloc=855328 cpu=65.177ms wall=55.399768ms
+2026/12/24 09:19:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=0 rep=0 mode=2 request=4096 index=2655 stored=184311 reads=1 windows=0 winbytes=0 alloc=289136 cpu=127.516ms wall=104.949518ms
+2026/12/24 09:19:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=0 rep=1 mode=1 request=4096 index=2655 stored=265092 reads=3 windows=0 winbytes=0 alloc=658720 cpu=12.149ms wall=11.087622ms
+2026/12/24 09:19:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=0 rep=1 mode=2 request=4096 index=2655 stored=184311 reads=1 windows=0 winbytes=0 alloc=18800 cpu=251µs wall=251.149µs
+2026/12/24 09:19:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=0 rep=1 mode=0 request=4096 index=2655 stored=2097909 reads=2 windows=0 winbytes=0 alloc=39262872 cpu=150.17ms wall=132.061001ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=1 rep=0 mode=1 request=4096 index=2655 stored=78643 reads=3 windows=0 winbytes=0 alloc=1095944 cpu=730µs wall=732.925µs
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=1 rep=0 mode=2 request=4096 index=2655 stored=126901 reads=1 windows=0 winbytes=0 alloc=284480 cpu=285µs wall=285.731µs
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=1 rep=0 mode=0 request=4096 index=2655 stored=2097909 reads=2 windows=0 winbytes=0 alloc=38918008 cpu=75.649ms wall=66.306964ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=1 rep=1 mode=2 request=4096 index=2655 stored=126901 reads=1 windows=0 winbytes=0 alloc=284480 cpu=2.05ms wall=2.043351ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=1 rep=1 mode=0 request=4096 index=2655 stored=2097909 reads=2 windows=0 winbytes=0 alloc=38991704 cpu=50.841ms wall=41.320744ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=1 rep=1 mode=1 request=4096 index=2655 stored=78643 reads=3 windows=0 winbytes=0 alloc=1169672 cpu=847µs wall=846.957µs
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=2 rep=0 mode=2 request=4096 index=2655 stored=11944 reads=1 windows=0 winbytes=0 alloc=286192 cpu=370µs wall=232.47µs
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=2 rep=0 mode=0 request=4096 index=2655 stored=2097909 reads=2 windows=0 winbytes=0 alloc=38844248 cpu=45.181ms wall=37.705121ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=2 rep=0 mode=1 request=4096 index=2655 stored=103490 reads=3 windows=0 winbytes=0 alloc=804184 cpu=765µs wall=764.823µs
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=2 rep=1 mode=0 request=4096 index=2655 stored=2097909 reads=2 windows=0 winbytes=0 alloc=38844800 cpu=52.935ms wall=44.413469ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=2 rep=1 mode=1 request=4096 index=2655 stored=103490 reads=3 windows=0 winbytes=0 alloc=804184 cpu=1.797ms wall=1.794026ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=2 rep=1 mode=2 request=4096 index=2655 stored=11944 reads=1 windows=0 winbytes=0 alloc=284480 cpu=146µs wall=149.876µs
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=3 rep=0 mode=0 request=4096 index=2655 stored=2097909 reads=2 windows=0 winbytes=0 alloc=39189128 cpu=58.85ms wall=43.730112ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=3 rep=0 mode=1 request=4096 index=2655 stored=237298 reads=5 windows=0 winbytes=0 alloc=1738688 cpu=3.614ms wall=2.254423ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=3 rep=0 mode=2 request=4096 index=2655 stored=113771 reads=1 windows=0 winbytes=0 alloc=14144 cpu=547µs wall=279.521µs
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=3 rep=1 mode=1 request=4096 index=2655 stored=237298 reads=5 windows=0 winbytes=0 alloc=1741920 cpu=2.809ms wall=2.283712ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=3 rep=1 mode=2 request=4096 index=2655 stored=113771 reads=1 windows=0 winbytes=0 alloc=284480 cpu=242µs wall=243.917µs
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=3 rep=1 mode=0 request=4096 index=2655 stored=2097909 reads=2 windows=0 winbytes=0 alloc=38843984 cpu=36.343ms wall=30.40416ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=4 rep=0 mode=1 request=910464 index=2655 stored=3942743 reads=32 windows=0 winbytes=0 alloc=29353960 cpu=36.255ms wall=27.936269ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=4 rep=0 mode=2 request=910464 index=2655 stored=910752 reads=1 windows=0 winbytes=0 alloc=2240232 cpu=3.324ms wall=1.919594ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=4 rep=0 mode=0 request=910464 index=2655 stored=2097909 reads=2 windows=0 winbytes=0 alloc=40101736 cpu=47.687ms wall=36.586384ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=4 rep=1 mode=2 request=910464 index=2655 stored=910752 reads=1 windows=0 winbytes=0 alloc=2240232 cpu=3.384ms wall=2.009659ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=4 rep=1 mode=0 request=910464 index=2655 stored=2097909 reads=2 windows=0 winbytes=0 alloc=40323880 cpu=32.782ms wall=26.430234ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-4-1 range=4 rep=1 mode=1 request=910464 index=2655 stored=3942743 reads=32 windows=0 winbytes=0 alloc=29353712 cpu=31.741ms wall=24.420544ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogLZ4Seek896/elf-5-0
+    zeros3_backlog_lz4seek896_test.go:173: frame896 name=elf-5-0 plain=2097152 compressed=887837 recipe=77 independent=0 blocks=8 plain_sha=a4d3f7f87016ca4729c10433671993f9c5945e7af70480f8dd8a0be73eb40ccb source_sha=1602e12224e4c6a7ffcdd4fad68f7f9d5ce505489e8c90e1282cfdac8456ad01
+=== RUN   TestBacklogLZ4Seek896/elf-5-1
+    zeros3_backlog_lz4seek896_test.go:173: frame896 name=elf-5-1 plain=2097152 compressed=896551 recipe=77 independent=1 blocks=8 plain_sha=a4d3f7f87016ca4729c10433671993f9c5945e7af70480f8dd8a0be73eb40ccb source_sha=f0aff4ede320843fd8d92da59d3b17912e9198447de1557b49c36ab29f66b4a0
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=0 rep=0 mode=0 request=4096 index=735 stored=2097741 reads=2 windows=0 winbytes=0 alloc=36611200 cpu=48.706ms wall=33.250711ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=0 rep=0 mode=1 request=4096 index=735 stored=263004 reads=3 windows=0 winbytes=0 alloc=3392880 cpu=3.591ms wall=2.434119ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=0 rep=0 mode=2 request=4096 index=735 stored=183656 reads=1 windows=0 winbytes=0 alloc=288848 cpu=341µs wall=342.606µs
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=0 rep=1 mode=1 request=4096 index=735 stored=263004 reads=3 windows=0 winbytes=0 alloc=3121216 cpu=3.8ms wall=2.645759ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=0 rep=1 mode=2 request=4096 index=735 stored=183656 reads=1 windows=0 winbytes=0 alloc=288848 cpu=474µs wall=475.817µs
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=0 rep=1 mode=0 request=4096 index=735 stored=2097741 reads=2 windows=0 winbytes=0 alloc=36193032 cpu=45.964ms wall=37.992843ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=1 rep=0 mode=1 request=4096 index=735 stored=299555 reads=3 windows=0 winbytes=0 alloc=3869656 cpu=4.033ms wall=2.810216ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=1 rep=0 mode=2 request=4096 index=735 stored=78465 reads=1 windows=0 winbytes=0 alloc=284192 cpu=154µs wall=157.438µs
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=1 rep=0 mode=0 request=4096 index=735 stored=2097741 reads=2 windows=0 winbytes=0 alloc=36267400 cpu=38.695ms wall=30.887092ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=1 rep=1 mode=2 request=4096 index=735 stored=78465 reads=1 windows=0 winbytes=0 alloc=284192 cpu=388µs wall=387.575µs
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=1 rep=1 mode=0 request=4096 index=735 stored=2097741 reads=2 windows=0 winbytes=0 alloc=36341128 cpu=38.998ms wall=29.51231ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=1 rep=1 mode=1 request=4096 index=735 stored=299555 reads=3 windows=0 winbytes=0 alloc=3869656 cpu=5.431ms wall=4.056601ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=2 rep=0 mode=2 request=4096 index=735 stored=21411 reads=1 windows=0 winbytes=0 alloc=288848 cpu=257µs wall=259.832µs
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=2 rep=0 mode=0 request=4096 index=735 stored=2097741 reads=2 windows=0 winbytes=0 alloc=36193032 cpu=27.182ms wall=21.532701ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=2 rep=0 mode=1 request=4096 index=735 stored=304532 reads=3 windows=0 winbytes=0 alloc=2982680 cpu=3.184ms wall=2.035263ms
+2026/12/24 09:19:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=2 rep=1 mode=0 request=4096 index=735 stored=2097741 reads=2 windows=0 winbytes=0 alloc=36463104 cpu=26.863ms wall=20.587221ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=2 rep=1 mode=1 request=4096 index=735 stored=304532 reads=3 windows=0 winbytes=0 alloc=2984008 cpu=4.454ms wall=2.659114ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=2 rep=1 mode=2 request=4096 index=735 stored=21411 reads=1 windows=0 winbytes=0 alloc=284192 cpu=156µs wall=142.585µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=3 rep=0 mode=0 request=4096 index=735 stored=2097741 reads=2 windows=0 winbytes=0 alloc=36266760 cpu=35.243ms wall=26.721131ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=3 rep=0 mode=1 request=4096 index=735 stored=626734 reads=5 windows=0 winbytes=0 alloc=7575920 cpu=12.623ms wall=8.771122ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=3 rep=0 mode=2 request=4096 index=735 stored=18636 reads=1 windows=0 winbytes=0 alloc=284192 cpu=122µs wall=103.716µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=3 rep=1 mode=1 request=4096 index=735 stored=626734 reads=5 windows=0 winbytes=0 alloc=5920600 cpu=8.303ms wall=5.918929ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=3 rep=1 mode=2 request=4096 index=735 stored=18636 reads=1 windows=0 winbytes=0 alloc=284192 cpu=97µs wall=95.885µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=3 rep=1 mode=0 request=4096 index=735 stored=2097741 reads=2 windows=0 winbytes=0 alloc=36193032 cpu=26.851ms wall=21.552009ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=4 rep=0 mode=1 request=896551 index=735 stored=2697560 reads=11 windows=0 winbytes=0 alloc=28115408 cpu=35.153ms wall=27.309949ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=4 rep=0 mode=2 request=896551 index=735 stored=896775 reads=1 windows=0 winbytes=0 alloc=2221608 cpu=3.447ms wall=1.920796ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=4 rep=0 mode=0 request=896551 index=735 stored=2097741 reads=2 windows=0 winbytes=0 alloc=37163784 cpu=34.586ms wall=27.852728ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=4 rep=1 mode=2 request=896551 index=735 stored=896775 reads=1 windows=0 winbytes=0 alloc=2221608 cpu=4.892ms wall=3.248172ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=4 rep=1 mode=0 request=896551 index=735 stored=2097741 reads=2 windows=0 winbytes=0 alloc=37434776 cpu=27.378ms wall=21.591244ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=elf-5-1 range=4 rep=1 mode=1 request=896551 index=735 stored=2697560 reads=11 windows=0 winbytes=0 alloc=25763760 cpu=27.183ms wall=19.253209ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogLZ4Seek896/logs-4-0
+    zeros3_backlog_lz4seek896_test.go:173: frame896 name=logs-4-0 plain=504333 compressed=120264 recipe=77 independent=0 blocks=8 plain_sha=ba342e4d60eba00be25d58791469c694fd64c63e2dae4cf2723c5171e232fabb source_sha=9cca146becb23c898c6cf66f8ceb0f2194aa426eac859944e98e764b55865852
+=== RUN   TestBacklogLZ4Seek896/logs-4-1
+    zeros3_backlog_lz4seek896_test.go:173: frame896 name=logs-4-1 plain=504333 compressed=118211 recipe=77 independent=1 blocks=8 plain_sha=ba342e4d60eba00be25d58791469c694fd64c63e2dae4cf2723c5171e232fabb source_sha=15030fb9e78d00ab2e5f0be8b443c93061c4acc7ce99171697d94895b18f6b61
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=0 rep=0 mode=0 request=4096 index=735 stored=504490 reads=2 windows=0 winbytes=0 alloc=7253336 cpu=8.35ms wall=6.369882ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=0 rep=0 mode=1 request=4096 index=735 stored=155476 reads=3 windows=0 winbytes=0 alloc=788424 cpu=584µs wall=545.332µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=0 rep=0 mode=2 request=4096 index=735 stored=77261 reads=1 windows=0 winbytes=0 alloc=17944 cpu=124µs wall=122.925µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=0 rep=1 mode=1 request=4096 index=735 stored=155476 reads=3 windows=0 winbytes=0 alloc=518088 cpu=836µs wall=834.929µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=0 rep=1 mode=2 request=4096 index=735 stored=77261 reads=1 windows=0 winbytes=0 alloc=17944 cpu=108µs wall=107.612µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=0 rep=1 mode=0 request=4096 index=735 stored=504490 reads=2 windows=0 winbytes=0 alloc=7327344 cpu=6.222ms wall=4.720821ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=1 rep=0 mode=1 request=4096 index=735 stored=464282 reads=5 windows=0 winbytes=0 alloc=1359032 cpu=1.334ms wall=1.332709ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=1 rep=0 mode=2 request=4096 index=735 stored=77261 reads=1 windows=0 winbytes=0 alloc=13288 cpu=281µs wall=179.2µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=1 rep=0 mode=0 request=4096 index=735 stored=504490 reads=2 windows=0 winbytes=0 alloc=6982640 cpu=7.123ms wall=5.265888ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=1 rep=1 mode=2 request=4096 index=735 stored=77261 reads=1 windows=0 winbytes=0 alloc=283624 cpu=322µs wall=311.84µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=1 rep=1 mode=0 request=4096 index=735 stored=504490 reads=2 windows=0 winbytes=0 alloc=7056368 cpu=8.842ms wall=6.665128ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=1 rep=1 mode=1 request=4096 index=735 stored=464282 reads=5 windows=0 winbytes=0 alloc=1360360 cpu=1.309ms wall=1.368603ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=2 rep=0 mode=2 request=4096 index=735 stored=15943 reads=1 windows=0 winbytes=0 alloc=13288 cpu=88µs wall=90.026µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=2 rep=0 mode=0 request=4096 index=735 stored=504490 reads=2 windows=0 winbytes=0 alloc=6982624 cpu=13.105ms wall=11.207871ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=2 rep=0 mode=1 request=4096 index=735 stored=116692 reads=3 windows=0 winbytes=0 alloc=572648 cpu=366µs wall=365.902µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=2 rep=1 mode=0 request=4096 index=735 stored=504490 reads=2 windows=0 winbytes=0 alloc=7327344 cpu=7.682ms wall=5.630056ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=2 rep=1 mode=1 request=4096 index=735 stored=116692 reads=3 windows=0 winbytes=0 alloc=498920 cpu=426µs wall=418.821µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=2 rep=1 mode=2 request=4096 index=735 stored=15943 reads=1 windows=0 winbytes=0 alloc=288280 cpu=220µs wall=222.175µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=3 rep=0 mode=0 request=4096 index=735 stored=504490 reads=2 windows=0 winbytes=0 alloc=7130080 cpu=10.749ms wall=8.443748ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=3 rep=0 mode=1 request=4096 index=735 stored=393975 reads=5 windows=0 winbytes=0 alloc=1412976 cpu=2.995ms wall=2.084552ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=3 rep=0 mode=2 request=4096 index=735 stored=25055 reads=1 windows=0 winbytes=0 alloc=283624 cpu=102µs wall=102.534µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=3 rep=1 mode=1 request=4096 index=735 stored=393975 reads=5 windows=0 winbytes=0 alloc=1411008 cpu=1.134ms wall=1.133208ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=3 rep=1 mode=2 request=4096 index=735 stored=25055 reads=1 windows=0 winbytes=0 alloc=283624 cpu=150µs wall=123.666µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=3 rep=1 mode=0 request=4096 index=735 stored=504490 reads=2 windows=0 winbytes=0 alloc=7253600 cpu=6.928ms wall=5.569937ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=4 rep=0 mode=1 request=118211 index=735 stored=1009731 reads=10 windows=0 winbytes=0 alloc=4494200 cpu=5.599ms wall=4.230918ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=4 rep=0 mode=2 request=118211 index=735 stored=118259 reads=1 windows=0 winbytes=0 alloc=128744 cpu=151µs wall=150.066µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=4 rep=0 mode=0 request=118211 index=735 stored=504490 reads=2 windows=0 winbytes=0 alloc=7175312 cpu=8.791ms wall=6.146106ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=4 rep=1 mode=2 request=118211 index=735 stored=118259 reads=1 windows=0 winbytes=0 alloc=399080 cpu=331µs wall=333.793µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=4 rep=1 mode=0 request=118211 index=735 stored=504490 reads=2 windows=0 winbytes=0 alloc=7101408 cpu=8.736ms wall=6.4576ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-4-1 range=4 rep=1 mode=1 request=118211 index=735 stored=1009731 reads=10 windows=0 winbytes=0 alloc=4150136 cpu=6.803ms wall=5.058075ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogLZ4Seek896/logs-5-0
+    zeros3_backlog_lz4seek896_test.go:173: frame896 name=logs-5-0 plain=504333 compressed=120146 recipe=35 independent=0 blocks=2 plain_sha=ba342e4d60eba00be25d58791469c694fd64c63e2dae4cf2723c5171e232fabb source_sha=0f09b2da488c28f23cb3cd61912bd481a37a6b315e423fbbe7214c66b332a092
+=== RUN   TestBacklogLZ4Seek896/logs-5-1
+    zeros3_backlog_lz4seek896_test.go:173: frame896 name=logs-5-1 plain=504333 compressed=120821 recipe=35 independent=1 blocks=2 plain_sha=ba342e4d60eba00be25d58791469c694fd64c63e2dae4cf2723c5171e232fabb source_sha=9e8ebf9bb4dffe01be247aadda09283930d609e572d7838e34787943a0d8f772
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=0 rep=0 mode=0 request=4096 index=255 stored=504448 reads=2 windows=0 winbytes=0 alloc=5782200 cpu=7.351ms wall=5.086588ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=0 rep=0 mode=1 request=4096 index=255 stored=388871 reads=3 windows=0 winbytes=0 alloc=3275480 cpu=3.984ms wall=2.778328ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=0 rep=0 mode=2 request=4096 index=255 stored=46785 reads=1 windows=0 winbytes=0 alloc=288320 cpu=179µs wall=181.523µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=0 rep=1 mode=1 request=4096 index=255 stored=388871 reads=3 windows=0 winbytes=0 alloc=3274664 cpu=3.566ms wall=2.929016ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=0 rep=1 mode=2 request=4096 index=255 stored=46785 reads=1 windows=0 winbytes=0 alloc=288320 cpu=165µs wall=164.518µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=0 rep=1 mode=0 request=4096 index=255 stored=504448 reads=2 windows=0 winbytes=0 alloc=5709064 cpu=7.744ms wall=6.034697ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=1 rep=0 mode=1 request=4096 index=255 stored=388871 reads=3 windows=0 winbytes=0 alloc=3275464 cpu=4.234ms wall=2.907563ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=1 rep=0 mode=2 request=4096 index=255 stored=33602 reads=1 windows=0 winbytes=0 alloc=13328 cpu=120µs wall=120.802µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=1 rep=0 mode=0 request=4096 index=255 stored=504448 reads=2 windows=0 winbytes=0 alloc=4127728 cpu=5.299ms wall=4.270969ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=1 rep=1 mode=2 request=4096 index=255 stored=33602 reads=1 windows=0 winbytes=0 alloc=283664 cpu=301µs wall=300.263µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=1 rep=1 mode=0 request=4096 index=255 stored=504448 reads=2 windows=0 winbytes=0 alloc=5709064 cpu=7.944ms wall=5.343394ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=1 rep=1 mode=1 request=4096 index=255 stored=388871 reads=3 windows=0 winbytes=0 alloc=3275464 cpu=4.201ms wall=2.89208ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=2 rep=0 mode=2 request=4096 index=255 stored=15716 reads=1 windows=0 winbytes=0 alloc=13328 cpu=95µs wall=94.012µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=2 rep=0 mode=0 request=4096 index=255 stored=504448 reads=2 windows=0 winbytes=0 alloc=4127728 cpu=5.116ms wall=4.403458ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=2 rep=0 mode=1 request=4096 index=255 stored=275291 reads=3 windows=0 winbytes=0 alloc=2685176 cpu=2.829ms wall=1.890049ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=2 rep=1 mode=0 request=4096 index=255 stored=504448 reads=2 windows=0 winbytes=0 alloc=5708456 cpu=6.949ms wall=4.849325ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=2 rep=1 mode=1 request=4096 index=255 stored=275291 reads=3 windows=0 winbytes=0 alloc=2685176 cpu=3.373ms wall=2.025904ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=2 rep=1 mode=2 request=4096 index=255 stored=15716 reads=1 windows=0 winbytes=0 alloc=283664 cpu=180µs wall=178.709µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=3 rep=0 mode=0 request=4096 index=255 stored=504448 reads=2 windows=0 winbytes=0 alloc=5511848 cpu=7.864ms wall=5.916423ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=3 rep=0 mode=1 request=4096 index=255 stored=663891 reads=5 windows=0 winbytes=0 alloc=4456784 cpu=4.612ms wall=3.506867ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=3 rep=0 mode=2 request=4096 index=255 stored=24782 reads=1 windows=0 winbytes=0 alloc=283664 cpu=176µs wall=205.149µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=3 rep=1 mode=1 request=4096 index=255 stored=663891 reads=5 windows=0 winbytes=0 alloc=4456784 cpu=6.503ms wall=4.280878ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=3 rep=1 mode=2 request=4096 index=255 stored=24782 reads=1 windows=0 winbytes=0 alloc=283664 cpu=233µs wall=209.316µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=3 rep=1 mode=0 request=4096 index=255 stored=504448 reads=2 windows=0 winbytes=0 alloc=5511848 cpu=8.514ms wall=5.427131ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=4 rep=0 mode=1 request=120821 index=255 stored=663891 reads=5 windows=0 winbytes=0 alloc=4687992 cpu=7.803ms wall=4.823646ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=4 rep=0 mode=2 request=120821 index=255 stored=120885 reads=1 windows=0 winbytes=0 alloc=399152 cpu=962µs wall=471.501µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=4 rep=0 mode=0 request=120821 index=255 stored=504448 reads=2 windows=0 winbytes=0 alloc=5901592 cpu=7.214ms wall=4.645743ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=4 rep=1 mode=2 request=120821 index=255 stored=120885 reads=1 windows=0 winbytes=0 alloc=399152 cpu=404µs wall=336.668µs
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=4 rep=1 mode=0 request=120821 index=255 stored=504448 reads=2 windows=0 winbytes=0 alloc=5827848 cpu=6.854ms wall=5.141446ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_lz4seek896_test.go:274: range896 name=logs-5-1 range=4 rep=1 mode=1 request=120821 index=255 stored=663891 reads=5 windows=0 winbytes=0 alloc=4614000 cpu=5.809ms wall=4.601647ms
+2026/12/24 09:19:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBacklogLZ4Seek896 (5.25s)
+    --- PASS: TestBacklogLZ4Seek896/go-4-0 (0.11s)
+    --- PASS: TestBacklogLZ4Seek896/go-4-1 (1.49s)
+    --- PASS: TestBacklogLZ4Seek896/go-5-0 (0.10s)
+    --- PASS: TestBacklogLZ4Seek896/go-5-1 (0.82s)
+    --- PASS: TestBacklogLZ4Seek896/elf-4-0 (0.07s)
+    --- PASS: TestBacklogLZ4Seek896/elf-4-1 (1.45s)
+    --- PASS: TestBacklogLZ4Seek896/elf-5-0 (0.08s)
+    --- PASS: TestBacklogLZ4Seek896/elf-5-1 (0.62s)
+    --- PASS: TestBacklogLZ4Seek896/logs-4-0 (0.01s)
+    --- PASS: TestBacklogLZ4Seek896/logs-4-1 (0.26s)
+    --- PASS: TestBacklogLZ4Seek896/logs-5-0 (0.01s)
+    --- PASS: TestBacklogLZ4Seek896/logs-5-1 (0.23s)
+PASS
