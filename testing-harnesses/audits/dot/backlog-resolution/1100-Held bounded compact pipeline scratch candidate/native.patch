@@ -1,0 +1,202 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -20248,6 +20248,63 @@
+ 	}
+ }
+ 
++// Sparse pipeline tasks own small exact-capacity buffers until consumed.
++// A bounded store-local cache shares returned buffers between worker and
++// consumer goroutines, without a sync.Pool per-P transfer or unbounded stash.
++const pipeScratchMinLog, pipeScratchMaxLog = 12, 20
++const pipeScratchKeepBytes = 4 << 20
++
++type pipeScratchCache struct {
++	mu     sync.Mutex
++	bins   [2][pipeScratchMaxLog - pipeScratchMinLog + 1][][]byte
++	bytes  int
++	closed bool
++}
++
++func (p *pipeScratchCache) get(kind, size int) []byte {
++	if size <= 0 {
++		return nil
++	}
++	log := max(pipeScratchMinLog, bits.Len(uint(size-1)))
++	if log > pipeScratchMaxLog {
++		return make([]byte, size)
++	}
++	class := 1 << log
++	p.mu.Lock()
++	bin := &p.bins[kind][log-pipeScratchMinLog]
++	if n := len(*bin); n > 0 {
++		b := (*bin)[n-1]
++		(*bin)[n-1] = nil
++		*bin = (*bin)[:n-1]
++		p.bytes -= cap(b)
++		p.mu.Unlock()
++		return b[:size]
++	}
++	p.mu.Unlock()
++	return make([]byte, size, class)
++}
++func (p *pipeScratchCache) put(kind int, b []byte) {
++	n := cap(b)
++	if n < 1<<pipeScratchMinLog || n > 1<<pipeScratchMaxLog || n&(n-1) != 0 {
++		return
++	}
++	p.mu.Lock()
++	defer p.mu.Unlock()
++	bin := &p.bins[kind][bits.TrailingZeros(uint(n))-pipeScratchMinLog]
++	if p.closed || p.bytes+n > pipeScratchKeepBytes || len(*bin) >= 16 {
++		return
++	}
++	*bin = append(*bin, b[:0])
++	p.bytes += n
++}
++func (p *pipeScratchCache) close() {
++	p.mu.Lock()
++	p.closed = true
++	p.bins = [2][pipeScratchMaxLog - pipeScratchMinLog + 1][][]byte{}
++	p.bytes = 0
++	p.mu.Unlock()
++}
++
+ // ---- the pack descriptor cache (section 4c, F3-FS-01) ---------------------
+ //
+ // packFDCache keeps the pack and segment files the serving path reads open
+@@ -20582,6 +20639,7 @@
+ 	// noYield is set once a yield waited longer than readYieldMaxWait.
+ 	decoded int
+ 	noYield bool
++	scratch *pipeScratchCache // independently owned sparse pipeline task, not serial reuse
+ }
+ 
+ // readYieldBytes, when set, is how much one pack-run reader decodes and
+@@ -20658,8 +20716,13 @@
+ 		r.f.Close()
+ 		r.f, r.fPack = nil, -1
+ 	}
+-	putRunBuf(&packRunBufs, r.buf)
+-	putRunBuf(&packRunArenas, r.arena)
++	if r.scratch != nil {
++		r.scratch.put(0, r.buf)
++		r.scratch.put(1, r.arena)
++	} else {
++		putRunBuf(&packRunBufs, r.buf)
++		putRunBuf(&packRunArenas, r.arena)
++	}
+ 	r.buf, r.arena = nil, nil
+ }
+ 
+@@ -20694,8 +20757,13 @@
+ 		return failAll(err)
+ 	}
+ 	if int64(cap(r.buf)) < size {
+-		putRunBuf(&packRunBufs, r.buf)
+-		r.buf = getRunBuf(&packRunBufs, int(size), packRunMaxStored)
++		if r.scratch != nil {
++			r.scratch.put(0, r.buf)
++			r.buf = r.scratch.get(0, int(size))
++		} else {
++			putRunBuf(&packRunBufs, r.buf)
++			r.buf = getRunBuf(&packRunBufs, int(size), packRunMaxStored)
++		}
+ 	}
+ 	buf := r.buf[:size]
+ 	r.st.packs[first.pack].noteRead(size)
+@@ -20716,8 +20784,13 @@
+ 		}
+ 	}
+ 	if cap(r.arena) < inflate {
+-		putRunBuf(&packRunArenas, r.arena)
+-		r.arena = getRunBuf(&packRunArenas, inflate, packRunMaxLogical)
++		if r.scratch != nil {
++			r.scratch.put(1, r.arena)
++			r.arena = r.scratch.get(1, inflate)
++		} else {
++			putRunBuf(&packRunArenas, r.arena)
++			r.arena = getRunBuf(&packRunArenas, inflate, packRunMaxLogical)
++		}
+ 	}
+ 	arena := r.arena[:inflate]
+ 	for k, l := range locs {
+@@ -30313,6 +30386,7 @@
+ 	retired retireLog
+ 	// pipeStreams counts the large responses (pipelined or not) currently streaming (section 14b).
+ 	pipeStreams atomic.Int64
++	pipeScratch pipeScratchCache // bounded reusable sparse task buffers, detached on Close
+ 
+ 	// auth is the representation-authoritative body state (section 16e).
+ 	auth authState
+@@ -38431,6 +38505,7 @@
+ 
+ // Close releases the store's open file handles.
+ func (s *Store) Close() error {
++	s.pipeScratch.close()
+ 	s.volHandles.closeAll() // sessions commit, so before anything they need is closed
+ 	s.foldStop.Store(true)
+ 	s.stopMaintenance()
+@@ -81388,20 +81463,21 @@
+ }
+ 
+ type pipeReader struct {
+-	s        *Store
+-	m        *servedManifest
+-	rng      byteRange
+-	plan     *manifestReader // planner state: next chunk, offset, failed packs
+-	queue    []*pipeTask
+-	cur      *pipeTask
+-	curK     int
+-	inflight int64
+-	sem      chan struct{}
+-	cancel   chan struct{}
+-	wg       sync.WaitGroup
+-	err      error
+-	closed   bool
+-	counted  bool
++	s            *Store
++	m            *servedManifest
++	rng          byteRange
++	plan         *manifestReader // planner state: next chunk, offset, failed packs
++	queue        []*pipeTask
++	cur          *pipeTask
++	curK         int
++	inflight     int64
++	sem          chan struct{}
++	cancel       chan struct{}
++	wg           sync.WaitGroup
++	err          error
++	closed       bool
++	counted      bool
++	tightScratch bool // prefer bounded task-local buffer classes for sparse packed runs
+ }
+ 
+ // newStreamReader chooses the reader for a response. A large range is counted
+@@ -81467,7 +81543,7 @@
+ 	pl.cc = nil // large streams neither read nor fill the chunk cache
+ 	pl.maxStored = pipeRunMaxStored
+ 	pl.pr = newPackRunReader(s.packSnap(), s.packTrace, &s.fds)
+-	return &pipeReader{s: s, m: sm, rng: rng, plan: pl, sem: make(chan struct{}, pipeWorkers), cancel: make(chan struct{}), counted: true}
++	return &pipeReader{s: s, m: sm, rng: rng, plan: pl, sem: make(chan struct{}, pipeWorkers), cancel: make(chan struct{}), counted: true, tightScratch: true}
+ }
+ 
+ // planOnly is planRun without the I/O: it returns copies of the digests and
+@@ -81524,6 +81600,9 @@
+ 		return
+ 	}
+ 	pr := newPackRunReader(p.plan.pr.st, p.s.packTrace, &p.s.fds)
++	if p.tightScratch && len(t.locs) <= 2 {
++		pr.scratch = &p.s.pipeScratch
++	}
+ 	t.pr = pr
+ 	t.data, t.errs = pr.read(t.sums, t.locs)
+ 	if tr := p.s.packTrace; tr != nil {
+@@ -151062,7 +151141,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "dc305bd4f09120a0974249ca3c30581dd03b6c97387692e8c9b3aaa940e23ee7"
++const rgProducerSource = "b170d1a0e321d1524ed6fd11121ed52400782be298079b935dc4d492af7d01d5"
+ 
+ // END rgProducerSource
+ 
