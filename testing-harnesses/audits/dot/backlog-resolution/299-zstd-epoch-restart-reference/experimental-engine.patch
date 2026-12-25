@@ -1,0 +1,74 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -109440,14 +109440,16 @@
+ 
+ // Port source: zeros3-z3/zstdz3/model.go
+ type repZSmatchModel struct {
+-	window int64
+-	hbits  uint
+-	head   []uint32 // hash -> position+1 (frame-relative, wraps at 2^32)
+-	sparse []repZSshortHeadEntry
+-	probe  int
+-	prev   []uint32 // ring: position & mask -> previous position+1 with the same hash
+-	mask   uint32
+-	ins    int64 // positions < ins have been indexed
++	epoch             uint32 // experimental restart bias, 0 = native dense encoding
++	origin, epochSpan int64
++	window            int64
++	hbits             uint
++	head              []uint32 // hash -> position+1 (frame-relative, wraps at 2^32)
++	sparse            []repZSshortHeadEntry
++	probe             int
++	prev              []uint32 // ring: position & mask -> previous position+1 with the same hash
++	mask              uint32
++	ins               int64 // positions < ins have been indexed
+ 	// lo is the oldest source position a rank decode has walked to since it was
+ 	// last reset (B3: the plaintext reach of a block). Instrumentation only.
+ 	lo int64
+@@ -109559,6 +109561,24 @@
+ 			}
+ 		}
+ 	}
++	if m.epoch != 0 {
++		for ; m.ins < limit; m.ins++ {
++			i := m.ins - v.base
++			h := m.hash(v.buf[i:])
++			if m.ins < m.origin || m.ins-m.origin >= m.epochSpan {
++				panic("experimental epoch reservation")
++			}
++			m.prev[uint32(m.ins)&m.mask] = m.head[h]
++			// Preserve the incumbent's zero position sentinel, even at an
++			// absolute uint32 wrap. All other positions receive this epoch's bias.
++			value := m.epoch + uint32(m.ins-m.origin)
++			if uint32(m.ins)+1 == 0 {
++				value = 0
++			}
++			m.head[h] = value
++		}
++		return
++	}
+ 	for ; m.ins < limit; m.ins++ {
+ 		i := m.ins - v.base
+ 		h := m.hash(v.buf[i:])
+@@ -109596,6 +109616,21 @@
+ 		p = m.head[h]
+ 	}
+ 
++	if m.epoch != 0 {
++		last := q
++		for steps := 0; p >= m.epoch && uint64(p-m.epoch) < uint64(m.epochSpan) && steps < repZSchainSteps; steps++ {
++			src := m.origin + int64(p-m.epoch)
++			if src >= last || q-src > m.window || src < v.base {
++				return
++			}
++			if repZSlce(v.buf[src-v.base:], cur) >= repZSminMatch && fn(src) {
++				return
++			}
++			last = src
++			p = m.prev[uint32(src)&m.mask]
++		}
++		return
++	}
+ 	last := q
+ 	for steps := 0; p != 0 && steps < repZSchainSteps; steps++ {
+ 		src := q - int64(uint32(q)-(p-1))

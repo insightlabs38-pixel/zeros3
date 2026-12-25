@@ -1,0 +1,12 @@
+=== RUN   TestBacklogGit295PhysicalGroups
+=== RUN   TestBacklogGit295PhysicalGroups/hiredis
+    zeros3_backlog_git295_test.go:278: family=hiredis mode=original actual_pack=1274240 components=3268 random128_logical=23943 decoded_returned=23943 stored_trace=0 readats=0 wall=432.763µs
+    zeros3_backlog_git295_test.go:278: family=hiredis mode=group4k actual_pack=1204324 components=91 random128_logical=23943 decoded_returned=3266232 stored_trace=0 readats=0 wall=5.630551ms
+    zeros3_backlog_git295_test.go:278: family=hiredis mode=group16k actual_pack=1177756 components=91 random128_logical=23943 decoded_returned=2985116 stored_trace=0 readats=0 wall=5.608352ms
+    zeros3_backlog_git295_test.go:278: family=hiredis mode=group64k actual_pack=1179635 components=91 random128_logical=23943 decoded_returned=3945597 stored_trace=0 readats=0 wall=6.183285ms
+=== RUN   TestBacklogGit295PhysicalGroups/versioned
+    zeros3_backlog_git295_test.go:232: full native pack verify pack: index entry 35: invalid lengths for codec 0 (logical 541077, stored 541077)
+--- FAIL: TestBacklogGit295PhysicalGroups (2.28s)
+    --- PASS: TestBacklogGit295PhysicalGroups/hiredis (1.85s)
+    --- FAIL: TestBacklogGit295PhysicalGroups/versioned (0.43s)
+FAIL

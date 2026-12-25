@@ -1,0 +1,15 @@
+=== RUN   TestBacklogGit295PhysicalGroups
+=== RUN   TestBacklogGit295PhysicalGroups/hiredis
+    zeros3_backlog_git295_test.go:318: family=hiredis mode=original actual_pack=1274240 components=3268 random128_logical=23943 decoded_returned=23943 stored_trace=0 readats=0 wall=1.178749ms
+    zeros3_backlog_git295_test.go:318: family=hiredis mode=group4k actual_pack=1204324 components=91 random128_logical=23943 decoded_returned=3266232 stored_trace=0 readats=0 wall=15.70929ms
+    zeros3_backlog_git295_test.go:318: family=hiredis mode=group16k actual_pack=1177756 components=91 random128_logical=23943 decoded_returned=2985116 stored_trace=0 readats=0 wall=8.306685ms
+    zeros3_backlog_git295_test.go:318: family=hiredis mode=group64k actual_pack=1179635 components=91 random128_logical=23943 decoded_returned=3945597 stored_trace=0 readats=0 wall=6.852449ms
+=== RUN   TestBacklogGit295PhysicalGroups/versioned
+    zeros3_backlog_git295_test.go:318: family=versioned mode=original actual_pack=710866 components=112 random128_logical=11632 decoded_returned=11632 stored_trace=0 readats=0 wall=289.877µs
+    zeros3_backlog_git295_test.go:318: family=versioned mode=group4k actual_pack=708240 components=33 random128_logical=11632 decoded_returned=232546 stored_trace=0 readats=0 wall=1.518973ms
+    zeros3_backlog_git295_test.go:318: family=versioned mode=group16k actual_pack=707939 components=33 random128_logical=11632 decoded_returned=232546 stored_trace=0 readats=0 wall=1.983604ms
+    zeros3_backlog_git295_test.go:318: family=versioned mode=group64k actual_pack=707939 components=33 random128_logical=11632 decoded_returned=232546 stored_trace=0 readats=0 wall=1.517902ms
+--- PASS: TestBacklogGit295PhysicalGroups (2.80s)
+    --- PASS: TestBacklogGit295PhysicalGroups/hiredis (2.31s)
+    --- PASS: TestBacklogGit295PhysicalGroups/versioned (0.49s)
+PASS

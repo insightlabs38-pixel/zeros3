@@ -1,0 +1,7 @@
+=== RUN   TestBacklogPQ301
+    zeros3_backlog_pq301_test.go:91: root=0 identity=5f822f91dc044e3a199ffbe79d862934fda2cea491f2d8d931522a9f0acd069b source_bytes=797585
+    zeros3_backlog_pq301_test.go:91: root=1 identity=571837cf75a758004ba0a513a0b023da42cc8cbdae7beaf43a898be65274f2ac source_bytes=1194769
+    zeros3_backlog_pq301_test.go:91: root=2 identity=ebe8bc9ad4bd85bd1b657f8d26298ed4096d168c985987dc4b6815e31a436fd3 source_bytes=1364677
+    zeros3_backlog_pq301_test.go:66: native encode /tmp/zs301-fixtures/03-1216.parquet parquetz3: limit exceeded: 1216 chunks in a row group
+--- FAIL: TestBacklogPQ301 (1.27s)
+FAIL

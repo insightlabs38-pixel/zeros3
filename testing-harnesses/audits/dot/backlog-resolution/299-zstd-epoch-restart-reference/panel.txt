@@ -1,0 +1,33 @@
+=== RUN   TestBacklogZstd299EpochReuse
+=== RUN   TestBacklogZstd299EpochReuse/source-default.zst
+    zeros3_backlog_zstd279_test.go:80: family=source-default.zst model_blocks=229 queries=12
+    zeros3_backlog_zstd279_test.go:108: family=source-default.zst mode=0 rep=0 wall=467.459974ms allocated=373423704 objects=4417 model_hits=0 misses=0 retained_max=0
+    zeros3_backlog_zstd279_test.go:108: family=source-default.zst mode=1 rep=0 wall=325.67855ms allocated=247593848 objects=4402 model_hits=5 misses=7 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-default.zst mode=2 rep=0 wall=412.160756ms allocated=247593848 objects=4402 model_hits=5 misses=7 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-default.zst mode=3 rep=0 wall=1.394866041s allocated=247593848 objects=4402 model_hits=5 misses=7 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-default.zst mode=1 rep=1 wall=328.823005ms allocated=247593848 objects=4402 model_hits=5 misses=7 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-default.zst mode=2 rep=1 wall=392.284576ms allocated=247593848 objects=4402 model_hits=5 misses=7 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-default.zst mode=3 rep=1 wall=412.290133ms allocated=247593864 objects=4402 model_hits=5 misses=7 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-default.zst mode=0 rep=1 wall=1.148158378s allocated=373423704 objects=4417 model_hits=0 misses=0 retained_max=0
+    zeros3_backlog_zstd279_test.go:108: family=source-default.zst mode=2 rep=2 wall=396.018901ms allocated=247593848 objects=4402 model_hits=5 misses=7 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-default.zst mode=3 rep=2 wall=395.727767ms allocated=247593848 objects=4402 model_hits=5 misses=7 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-default.zst mode=0 rep=2 wall=364.316901ms allocated=373423704 objects=4417 model_hits=0 misses=0 retained_max=0
+    zeros3_backlog_zstd279_test.go:108: family=source-default.zst mode=1 rep=2 wall=975.688534ms allocated=247593864 objects=4402 model_hits=5 misses=7 retained_max=25165824
+=== RUN   TestBacklogZstd299EpochReuse/source-race-1024.zst
+    zeros3_backlog_zstd279_test.go:80: family=source-race-1024.zst model_blocks=1849 queries=12
+    zeros3_backlog_zstd279_test.go:108: family=source-race-1024.zst mode=0 rep=0 wall=299.484003ms allocated=349903960 objects=4700 model_hits=0 misses=0 retained_max=0
+    zeros3_backlog_zstd279_test.go:108: family=source-race-1024.zst mode=1 rep=0 wall=260.080373ms allocated=266017304 objects=4688 model_hits=4 misses=8 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-race-1024.zst mode=2 rep=0 wall=263.373895ms allocated=266017304 objects=4688 model_hits=4 misses=8 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-race-1024.zst mode=3 rep=0 wall=302.215722ms allocated=266017304 objects=4688 model_hits=4 misses=8 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-race-1024.zst mode=1 rep=1 wall=860.028294ms allocated=266017320 objects=4688 model_hits=4 misses=8 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-race-1024.zst mode=2 rep=1 wall=236.761617ms allocated=266017304 objects=4688 model_hits=4 misses=8 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-race-1024.zst mode=3 rep=1 wall=267.378667ms allocated=266017304 objects=4688 model_hits=4 misses=8 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-race-1024.zst mode=0 rep=1 wall=247.082655ms allocated=349903960 objects=4700 model_hits=0 misses=0 retained_max=0
+    zeros3_backlog_zstd279_test.go:108: family=source-race-1024.zst mode=2 rep=2 wall=232.592884ms allocated=266017304 objects=4688 model_hits=4 misses=8 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-race-1024.zst mode=3 rep=2 wall=320.849104ms allocated=266017304 objects=4688 model_hits=4 misses=8 retained_max=25165824
+    zeros3_backlog_zstd279_test.go:108: family=source-race-1024.zst mode=0 rep=2 wall=293.413918ms allocated=349903960 objects=4700 model_hits=0 misses=0 retained_max=0
+    zeros3_backlog_zstd279_test.go:108: family=source-race-1024.zst mode=1 rep=2 wall=704.124522ms allocated=266017320 objects=4688 model_hits=4 misses=8 retained_max=25165824
+--- PASS: TestBacklogZstd299EpochReuse (26.26s)
+    --- PASS: TestBacklogZstd299EpochReuse/source-default.zst (18.91s)
+    --- PASS: TestBacklogZstd299EpochReuse/source-race-1024.zst (7.35s)
+PASS

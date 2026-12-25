@@ -1,0 +1,27 @@
+=== RUN   TestBacklogSketch300
+=== RUN   TestBacklogSketch300/text
+    zeros3_backlog_sketch300_test.go:259: family=text rep=0 capture=false pack=998cf9ed56f78ffb65ad4384130ad0911f5f01aec1cf74b32f48b175d1486e8a stage=2.61020227s native_sketch=50.73041ms
+    zeros3_backlog_sketch300_test.go:297: family=text rep=0 capture=true pack=998cf9ed56f78ffb65ad4384130ad0911f5f01aec1cf74b32f48b175d1486e8a pack_bytes=2004541 records=91 samples=1755 hint_bytes=16463 missing=0 fallback_logical=0 stage=3.482627987s hint_encode=208.806µs native_sketch=91.818142ms hint_read=290.008µs
+    zeros3_backlog_sketch300_test.go:297: family=text rep=1 capture=true pack=998cf9ed56f78ffb65ad4384130ad0911f5f01aec1cf74b32f48b175d1486e8a pack_bytes=2004541 records=91 samples=1755 hint_bytes=16463 missing=0 fallback_logical=0 stage=2.704248459s hint_encode=149.435µs native_sketch=67.140074ms hint_read=82.885µs
+    zeros3_backlog_sketch300_test.go:259: family=text rep=1 capture=false pack=998cf9ed56f78ffb65ad4384130ad0911f5f01aec1cf74b32f48b175d1486e8a stage=2.759923025s native_sketch=45.758399ms
+    zeros3_backlog_sketch300_test.go:259: family=text rep=2 capture=false pack=998cf9ed56f78ffb65ad4384130ad0911f5f01aec1cf74b32f48b175d1486e8a stage=2.671155138s native_sketch=43.395527ms
+    zeros3_backlog_sketch300_test.go:297: family=text rep=2 capture=true pack=998cf9ed56f78ffb65ad4384130ad0911f5f01aec1cf74b32f48b175d1486e8a pack_bytes=2004541 records=91 samples=1755 hint_bytes=16463 missing=0 fallback_logical=0 stage=2.79856133s hint_encode=1.309828ms native_sketch=360.733072ms hint_read=1.991497ms
+=== RUN   TestBacklogSketch300/numeric
+    zeros3_backlog_sketch300_test.go:259: family=numeric rep=0 capture=false pack=3d7891e4a706fc4f7d1cb1938f01e6b6b671a6f34881eeb53e9a16ecd761a792 stage=606.294681ms native_sketch=32.05109ms
+    zeros3_backlog_sketch300_test.go:297: family=numeric rep=0 capture=true pack=3d7891e4a706fc4f7d1cb1938f01e6b6b671a6f34881eeb53e9a16ecd761a792 pack_bytes=3548099 records=100 samples=857 hint_bytes=8272 missing=0 fallback_logical=0 stage=612.760423ms hint_encode=50.536µs native_sketch=30.393517ms hint_read=51.137µs
+    zeros3_backlog_sketch300_test.go:297: family=numeric rep=1 capture=true pack=3d7891e4a706fc4f7d1cb1938f01e6b6b671a6f34881eeb53e9a16ecd761a792 pack_bytes=3548099 records=100 samples=857 hint_bytes=8272 missing=0 fallback_logical=0 stage=1.220008246s hint_encode=134.563µs native_sketch=40.097957ms hint_read=80.091µs
+    zeros3_backlog_sketch300_test.go:259: family=numeric rep=1 capture=false pack=3d7891e4a706fc4f7d1cb1938f01e6b6b671a6f34881eeb53e9a16ecd761a792 stage=579.246324ms native_sketch=38.220543ms
+    zeros3_backlog_sketch300_test.go:259: family=numeric rep=2 capture=false pack=3d7891e4a706fc4f7d1cb1938f01e6b6b671a6f34881eeb53e9a16ecd761a792 stage=615.613114ms native_sketch=22.134618ms
+    zeros3_backlog_sketch300_test.go:297: family=numeric rep=2 capture=true pack=3d7891e4a706fc4f7d1cb1938f01e6b6b671a6f34881eeb53e9a16ecd761a792 pack_bytes=3548099 records=100 samples=857 hint_bytes=8272 missing=0 fallback_logical=0 stage=1.077323113s hint_encode=74.652µs native_sketch=30.772658ms hint_read=332.502µs
+=== RUN   TestBacklogSketch300/raw
+    zeros3_backlog_sketch300_test.go:259: family=raw rep=0 capture=false pack=f99157217789627e7b4e38db8bae332dd708388712ae1c485abc26b9d9e75be5 stage=40.432467ms native_sketch=42.797033ms
+    zeros3_backlog_sketch300_test.go:297: family=raw rep=0 capture=true pack=f99157217789627e7b4e38db8bae332dd708388712ae1c485abc26b9d9e75be5 pack_bytes=12591209 records=178 samples=2136 hint_bytes=20189 missing=0 fallback_logical=0 stage=62.503519ms hint_encode=247.033µs native_sketch=40.299772ms hint_read=100.922µs
+    zeros3_backlog_sketch300_test.go:297: family=raw rep=1 capture=true pack=f99157217789627e7b4e38db8bae332dd708388712ae1c485abc26b9d9e75be5 pack_bytes=12591209 records=178 samples=2136 hint_bytes=20189 missing=0 fallback_logical=0 stage=59.350263ms hint_encode=89.616µs native_sketch=37.525463ms hint_read=77.978µs
+    zeros3_backlog_sketch300_test.go:259: family=raw rep=1 capture=false pack=f99157217789627e7b4e38db8bae332dd708388712ae1c485abc26b9d9e75be5 stage=29.121951ms native_sketch=36.739537ms
+    zeros3_backlog_sketch300_test.go:259: family=raw rep=2 capture=false pack=f99157217789627e7b4e38db8bae332dd708388712ae1c485abc26b9d9e75be5 stage=26.140485ms native_sketch=32.747991ms
+    zeros3_backlog_sketch300_test.go:297: family=raw rep=2 capture=true pack=f99157217789627e7b4e38db8bae332dd708388712ae1c485abc26b9d9e75be5 pack_bytes=12591209 records=178 samples=2136 hint_bytes=20189 missing=0 fallback_logical=0 stage=61.513639ms hint_encode=90.186µs native_sketch=34.444462ms hint_read=261.034µs
+--- PASS: TestBacklogSketch300 (23.74s)
+    --- PASS: TestBacklogSketch300/text (17.98s)
+    --- PASS: TestBacklogSketch300/numeric (5.08s)
+    --- PASS: TestBacklogSketch300/raw (0.68s)
+PASS
