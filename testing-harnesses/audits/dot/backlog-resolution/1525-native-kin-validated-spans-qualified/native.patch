@@ -1,0 +1,94 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -156672,7 +156672,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b7615aeb44534047b87305e394932f89a0a6bb4066bd9af619f7e30072cc906a"
++const rgProducerSource = "3ac63f4baa830fe69455a053ae8fb5a5f66b165fedbbab6ef1ae2a8a69d353fa"
+ 
+ // END rgProducerSource
+ 
+@@ -162205,6 +162205,13 @@
+ 
+ // kinEach calls fn for each sketch of a file (fn must not keep fps) and stops at the first frame that is not whole; false: there is one.
+ func kinEach(b []byte, fn func(k kinSketch, raw []byte)) bool {
++	return kinEachSpans(b, fn, nil)
++}
++
++// kinEachSpans additionally exposes each validated raw frame payload, or
++// its valid record prefix if a CRC-valid frame has a malformed tail. Spans
++// refer to the immutable input and do not include frame headers.
++func kinEachSpans(b []byte, fn func(k kinSketch, raw []byte), span func([]byte)) bool {
+ 	if len(b) < len(kinMagic) || string(b[:len(kinMagic)]) != kinMagic {
+ 		return false
+ 	}
+@@ -162217,8 +162224,12 @@
+ 		if crc32.Checksum(p, castagnoliTable) != binary.LittleEndian.Uint32(b[4:]) {
+ 			return false
+ 		}
++		frame := p
+ 		for b = b[8+len(p):]; len(p) > 0; {
+ 			if len(p) < 34 || len(p) < 34+6*int(p[33]) {
++				if span != nil && len(p) < len(frame) {
++					span(frame[:len(frame)-len(p)])
++				}
+ 				return false
+ 			}
+ 			k, n := kinSketch{sha: [32]byte(p), lvl: p[32]}, int(p[33])
+@@ -162230,6 +162241,9 @@
+ 			fn(k, p[:34+6*n])
+ 			p = p[34+6*n:]
+ 		}
++		if span != nil && len(frame) != 0 {
++			span(frame)
++		}
+ 	}
+ 	return true
+ }
+@@ -162427,15 +162441,26 @@
+ 		return
+ 	}
+ 	var keep []byte
++	var spans [][]byte
++	var keepLen int
++	var span func([]byte)
++	if !whole {
++		span = func(raw []byte) {
++			spans = append(spans, raw)
++			keepLen += len(raw)
++		}
++	}
+ 	gone := false
+-	ok := kinEach(old, func(k kinSketch, raw []byte) {
++	ok := kinEachSpans(old, func(k kinSketch, raw []byte) {
+ 		if _, live := mine[k.sha]; whole && !live {
+ 			gone = true
+ 			return
+ 		}
+ 		delete(mine, k.sha)
+-		keep = append(keep, raw...)
+-	})
++		if whole {
++			keep = append(keep, raw...)
++		}
++	}, span)
+ 	if len(mine) == 0 && ok && !gone {
+ 		return
+ 	}
+@@ -162455,6 +162480,15 @@
+ 			}
+ 		}
+ 	}
++	if !whole {
++		// Most incremental passes append or return above. Only a rewrite
++		// needs the old payload; use the first scan's validated spans
++		// without a second parse or geometric growth of the byte slice.
++		keep = make([]byte, 0, keepLen+len(add))
++		for _, raw := range spans {
++			keep = append(keep, raw...)
++		}
++	}
+ 	keep = append(keep, add...)
+ 	if over := int64(len(keep)) - kinBytes*3/4; int64(len(keep)) > kinBytes-1024 {
+ 		for over > 0 {
