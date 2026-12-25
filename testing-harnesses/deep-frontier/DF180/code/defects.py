@@ -5,14 +5,14 @@ from concurrent.futures import ThreadPoolExecutor
 T, W = sys.argv[1:3]
 P = [
  ("copies share a domain", 'slices.Contains(taken, c.Domain) || more', 'more'),
- ("a full store is chosen", '|| more > c.Free-c.Weight/100 || c.Used+more > c.Weight', ''),
+ ("a full store is chosen", '|| more > c.Free-c.Weight/100 || c.Used+more > c.Weight', '|| more < 0'),
  ("fuller stores attract as well", 'fits := c.Over <= float64(slack) || c.Held >= 1', 'fits := true'),
  ("another store at the address is taken", 'if want != "" && res.StoreID != want {', 'if false {'),
  ("a home that lost its state keeps it", 'if now := (poolStamp{epoch: p.cat.Epoch, seq: p.cat.Seq}); home.older(now) {', 'if now := (poolStamp{epoch: p.cat.Epoch, seq: p.cat.Seq}); false && home.older(now) {'),
  ("epochs do not count", 'return a.epoch < b.epoch || a.epoch == b.epoch && a.seq < b.seq', 'return a.seq < b.seq'),
  ("two homes are not noticed", 'if st.epoch == best.epoch && st.home != best.home {', 'if false {'),
  ("the catalog is written without a condition", '		h["If-Match"] = old\n', ''),
- ("the pool claims what was there", 'if x == "absent" {\n						made[k]', 'if true {\n						made[k]'),
+ ("the pool claims what was there", 'if x == "absent" {\n						made[k]', 'if x != "" {\n						made[k]'),
  ("needed parts are dropped", 'if needed[x] {', 'if false {'),
  ("a kept part is nobody's", 'if !gone[[2]string{o.Member, r.Name}] && slices.Contains(kept[o.Member], x)', 'if false && slices.Contains(kept[o.Member], x)'),
  ("a drained member gives up at once", 'return n >= p.cat.Copies\n', 'return n >= 0\n'),

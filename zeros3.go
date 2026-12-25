@@ -222038,8 +222038,10 @@ func (p *poolClient) sweep(name string) error {
 				}
 			}
 			ok := true
-			for _, k := range slices.Backward(c.Made) { // the record of a capture before its members
-				x := r.Parts[k]
+			for k, x := range slices.Backward(r.Parts) { // the record of a capture before its members
+				if !slices.Contains(c.Made, k) && !slices.Contains(kept[c.Member], x) {
+					continue
+				}
 				if needed[x] {
 					kept[c.Member] = append(kept[c.Member], x)
 					continue
@@ -222399,6 +222401,11 @@ func (p *poolClient) status(deep bool) (st PoolStatus, err error) {
 	}
 	if used > 0 {
 		st.Skew = math.Round(1000*top/(used/weight)) / 1000
+	}
+	for _, m := range st.Members {
+		if m.State != "" && m.Roots > 0 {
+			st.Notes = append(st.Notes, fmt.Sprintf("%s is %s and %d roots are still recorded there: pool repair", m.Name, m.State, m.Roots))
+		}
 	}
 	for _, d := range slices.Sorted(maps.Keys(devices)) {
 		if l := devices[d]; len(l) > 1 {

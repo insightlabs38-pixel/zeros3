@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"io/fs"
 	"maps"
 	"math"
@@ -81,6 +80,16 @@ func df180Open(t *testing.T, at *df180Site) *poolClient {
 	p := &poolClient{base: at.cfg, workers: 3}
 	mustOK(t, p.open(at.cfg.Endpoint, ""))
 	return p
+}
+
+// df180App has one more member, which never changes: every capture names the same generation of it.
+func df180App(t *testing.T, s *Store, rng *rand.Rand) *df179App {
+	t.Helper()
+	x := df179Make(t, s, rng)
+	still := df179Volume(t, s, 2<<20)
+	df179WriteVolume(t, s, still, rng)
+	x.members = append(x.members, CaptureMember{Name: "still", Kind: "volume", ID: still})
+	return x
 }
 
 // df180Roots are the names of all roots of a store.
@@ -205,7 +214,7 @@ func TestDF180Lifecycle(t *testing.T) {
 		m = append(m, df180Serve(t, n))
 	}
 	p := df180Pool(t, 2, m...)
-	x := df179Make(t, src.s, rng)
+	x := df180App(t, src.s, rng)
 	vol := df179Volume(t, src.s, 2<<20)
 	mustOK(t, src.s.CreateBucket("other"))
 	collect := func() {
@@ -305,7 +314,7 @@ func TestDF180Lifecycle(t *testing.T) {
 	if _, err := p.repair(nil); err == nil || !slices.Equal(df180Roots(t, out.s), had) {
 		t.Fatalf("a drained member gave up what the others could not take: %v", err)
 	}
-	if st, err := p.status(false); !errors.Is(err, errPoolShort) || slices.ContainsFunc(st.Short, func(s PoolShort) bool { return s.Lost }) {
+	if st, err := p.status(false); err != nil || !slices.ContainsFunc(st.Notes, func(n string) bool { return strings.HasPrefix(n, out.name+" is draining") }) {
 		t.Fatalf("%v %+v", err, st)
 	}
 	others(nil)
@@ -383,7 +392,7 @@ func TestDF180Interrupted(t *testing.T) {
 	for seed := range uint64(4) {
 		rng := rand.New(rand.NewPCG(180, 10+seed))
 		src, a, b, c := df180Serve(t, "src"), df180Serve(t, "a"), df180Serve(t, "b"), df180Serve(t, "c")
-		x := df179Make(t, src.s, rng)
+		x := df180App(t, src.s, rng)
 		df180Pool(t, 2+int(seed%2), a, b, c) // with three copies b always has one
 		var names []string
 		series := ""
@@ -517,6 +526,17 @@ func TestDF180Catalog(t *testing.T) {
 	if err := df180Open(t, a).rehome("c", true); err == nil || !strings.Contains(err.Error(), "answers") {
 		t.Fatal(err)
 	}
+	alone := df180Open(t, b) // the home changes more than it can copy before it is cut off
+	a.set(true, nil)
+	c.set(true, nil)
+	for range 8 {
+		mustOK(t, alone.change(func(c *PoolCatalog) error { c.Name = "b alone"; return nil }))
+	}
+	if len(alone.stale) != 2 {
+		t.Fatalf("%v", alone.stale)
+	}
+	a.set(false, nil)
+	c.set(false, nil)
 	b.set(true, nil)
 	p = df180Open(t, a)
 	if err := p.change(func(c *PoolCatalog) error { return nil }); err == nil || !strings.Contains(err.Error(), "pool home -unreachable") {
@@ -704,6 +724,8 @@ func TestDF180Damage(t *testing.T) {
 	name := fmt.Sprintf("capture:%s@%d", c.Series, c.Generation)
 	_, err := p.put(src.cfg, name, false)
 	mustOK(t, err)
+	_, err = p.put(src.cfg, "volume:"+x.vol, false)
+	mustOK(t, err)
 	for range 2 {
 		_, err := a.s.maintainOnline(t.Context(), MaintOptions{GC: true, Repack: true, MaxLivePercent: 90, TargetBytes: 1 << 20})
 		mustOK(t, err)
@@ -719,7 +741,9 @@ func TestDF180Damage(t *testing.T) {
 		t.Fatal(err)
 	}
 	st, err := p.status(true)
-	if !errors.Is(err, errPoolShort) || len(st.Short) != 1 || !slices.Equal(st.Short[0].Have, []string{"b"}) || !strings.Contains(st.Short[0].Why["a"], "damaged") {
+	if !errors.Is(err, errPoolShort) || len(st.Short) != 2 || slices.ContainsFunc(st.Short, func(s PoolShort) bool {
+		return !slices.Equal(s.Have, []string{"b"}) || !strings.Contains(s.Why["a"], "damaged")
+	}) {
 		t.Fatalf("%v %+v", err, st)
 	}
 	p.reports["b"].Used = p.reports["a"].Used + 1 // a is asked first
@@ -767,16 +791,16 @@ func df180Damage(t *testing.T, dir string) {
 			}
 			mustOK(t, err)
 			defer f.Close()
-			var x [512]byte
-			_, err = f.ReadAt(x[:], i.Size()/2)
-			if err != nil && err != io.EOF {
-				t.Fatal(err)
+			for off := int64(8000); off < i.Size()-20_000; off += 40_000 { // the ends keep the file readable as such
+				var x [512]byte
+				_, err = f.ReadAt(x[:], off)
+				mustOK(t, err)
+				for k := range x {
+					x[k] ^= 0x55
+				}
+				_, err = f.WriteAt(x[:], off)
+				mustOK(t, err)
 			}
-			for k := range x {
-				x[k] ^= 0x55
-			}
-			_, err = f.WriteAt(x[:], i.Size()/2)
-			mustOK(t, err)
 			n++
 		}
 		return err
