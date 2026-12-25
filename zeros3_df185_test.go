@@ -142,6 +142,45 @@ func df185Allocated(t testing.TB, dir string) (n int64) {
 	return n
 }
 
+// df185Coding divides each pack's reference: the live records' part of it by length, among those that are programs over it.
+func df185Coding(t testing.TB, s *Store, rr reachabilityResult, reach map[[32]byte]map[string]int) map[string]float64 {
+	st := s.packSnap()
+	live, users := map[int32]float64{}, map[int32]float64{}
+	for _, tbl := range []*digestTable{rr.tbl, rr.manTbl} {
+		for _, sum := range tbl.keys {
+			if loc, ok := st.lookup(sum); ok {
+				if live[loc.pack] += float64(loc.logical); loc.codec == packCodecRel2 {
+					users[loc.pack] += float64(loc.logical)
+				}
+			}
+		}
+	}
+	part := map[int32]float64{}
+	for i := range users {
+		p := &st.packs[i]
+		if remoteBodyAt(p.path) != nil {
+			continue
+		}
+		_, es, err := loadPackFile(p.path)
+		mustOKTB(t, err)
+		for _, e := range es {
+			if isRefRecord(e.codec) {
+				part[i] += float64(e.stored) + float64(p.recordBytes())
+			}
+		}
+		part[i] *= live[i] / float64(p.logical-p.dictBytes)
+	}
+	out := map[string]float64{}
+	for sum, owners := range reach {
+		if loc, ok := st.lookup(sum); ok && loc.codec == packCodecRel2 {
+			for o := range owners {
+				out[o] += part[loc.pack] * float64(loc.logical) / users[loc.pack]
+			}
+		}
+	}
+	return out
+}
+
 // df185Users counts the live records of a pack that are coded against its reference.
 func df185Users(st *packState, rr reachabilityResult, pack int32) (n int) {
 	for _, sum := range rr.tbl.keys {
@@ -220,8 +259,12 @@ func df185Check(t testing.TB, s *Store, name func(UsageRoot) string) *UsageRepor
 			charged[o] += float64(b.Unique) / float64(len(owners))
 		}
 	}
+	coding := df185Coding(t, s, rr, reach)
 	var sum UsageBytes
 	for _, o := range r.Owners {
+		if d := float64(o.Total.Referenced.Coding) - coding[o.Owner]; d > float64(len(reach)) || d < -float64(len(reach)) {
+			t.Fatalf("%s has %d bytes of references, the oracle says %f", o.Owner, o.Total.Referenced.Coding, coding[o.Owner])
+		}
 		w := want[o.Owner]
 		if w == nil {
 			w = &part{}
@@ -563,6 +606,10 @@ func TestDF185Coding(t *testing.T) {
 	}
 	_, err := s.PutObject("c", "raw", genRandomBytes(185, 3<<20), "", nil)
 	mustOK(t, err)
+	for i := range 40 { // raw records among the others
+		_, err := s.PutObject("c", fmt.Sprint("raw", i), genRandomBytes(int64(i), 9000), "", nil)
+		mustOK(t, err)
+	}
 	mustOK(t, s.Close())
 	_, err = compactStore(dir, authCompactOpts())
 	mustOK(t, err)

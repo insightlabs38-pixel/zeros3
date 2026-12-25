@@ -37,6 +37,6 @@ def one(d):
     failed = re.findall(r"^--- FAIL: (\S+)", r.stdout, re.M)
     subprocess.run(["rm", "-f", exe, o, ov])
     return name + (" | caught by " + ", ".join(failed) if failed else " | caught (exit %d)" % r.returncode if r.returncode else " | MISSED")
-with ThreadPoolExecutor(2) as p:
+with ThreadPoolExecutor(1) as p:
     for line in p.map(one, [d for d in D if len(sys.argv) < 3 or re.search(sys.argv[2], d[0])]):
         print(line, flush=True)
