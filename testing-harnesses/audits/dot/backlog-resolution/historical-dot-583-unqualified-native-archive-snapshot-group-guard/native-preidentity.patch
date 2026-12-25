@@ -1,0 +1,15 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -93808,7 +93808,11 @@
+ 	})
+ 	for i := range uses {
+ 		done := p.s.beginRead()
+-		p.group(uses[i].bucket+"\x00"+uses[i].e.Key, uses[i].order)
++		// Only the first pass assigns content places. The second emits the
++		// catalog using the numbers already assigned by number().
++		if p.quiet {
++			p.group(uses[i].bucket+"\x00"+uses[i].e.Key, uses[i].order)
++		}
+ 		err := p.file(uses[i].e)
+ 		done()
+ 		if err != nil {

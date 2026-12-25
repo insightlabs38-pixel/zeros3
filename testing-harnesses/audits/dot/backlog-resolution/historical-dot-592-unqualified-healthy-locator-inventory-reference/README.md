@@ -1,0 +1,5 @@
+# DF157-I1 healthy native pack locator inventory coverage reference
+The DF157 proposal asks whether a live in-memory locator can serve as a reliable basis for a future independent index recovery mechanism. Establish healthy inventory completeness without altering, removing or rebuilding any index. Native ordinary ingest of real Go/ELF/CLDR source slices, 128 per family, existing raw/independent/automatic compressed pack building and verified native publication, healthy reopen. Compare actual independently staged record inventory to current locator records for that exact pack; distinguish ordinary data membership from other internal inventory. Exact native whole originals and deep verification, no deliberately malformed/corrupt input, no repair implementation or bypass. If ordinary locator data or internal inventory is incomplete, defer any new repair design; healthy equivalence does not imply crash or recovery correctness.
+
+
+Exact original historical artifact sha256: 8bfbe14d77faa8f6e16feced8f3091adfaa031333197e71105b0b7fe559d9bb8. Independent study or checkpoint; not a cumulative patch.

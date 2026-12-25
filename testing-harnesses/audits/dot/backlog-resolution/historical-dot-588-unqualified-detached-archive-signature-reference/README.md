@@ -1,0 +1,5 @@
+# DF158-I3 detached native archive identity signature reference
+The current exact archive ID provides content integrity, not author identity. Test-only positive workflow: actual native portable archive creation and independent full verify under both native gzip and LZMA profiles, domain-separated Ed25519 signature over the verified 32-byte archive identity with a fresh ephemeral test key. Detached compact JSON receipt, key identifier from public-key hash, verification using a separate trusted test public key supplied by verifier. No real user key, no private key persisted, no network/identity claim or format change. Measure receipt size and sign/verify overhead; key trust, distribution, rotation, revocation and signature transport remain separate operator design. A legitimate signature proves possession of the chosen signing key, not authorship without independently established identity. Existing archive verification always runs, never replaced by a signature.
+
+
+Exact original historical artifact sha256: b755a6189c700f8f6d3f8d268ad29a75cb0e70c15c6c1797fc2a1ed6c3f3fbff. Independent study or checkpoint; not a cumulative patch.

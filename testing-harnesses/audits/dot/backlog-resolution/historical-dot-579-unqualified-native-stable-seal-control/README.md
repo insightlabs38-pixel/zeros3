@@ -1,0 +1,5 @@
+# DF156-I1 native stable sealed-pack control after unit575
+Unit575 confirmed raw prefix identity but actual ordinary maintenance can recompress before protection, invalidating a direct physical reuse claim. Current existing maintenance configuration with repack and raw recompression off; same three real source-derived datasets, exact captured metadata pieces, native seal, next published generation must actually name the same pack path and exact original file bytes. Measure actual protected bytes and native set geometry, then an existing fresh metadata generation for the additional reference lifetime cost after turnover. All original bodies and ordinary deep/native healthy restore. This is a cost reference, not a new cross-set protection scheme, not a failure-domain guarantee. All six healthy directory domains on single disk. Never infer parity can be reused from logical bytes alone. No format, verification or lifecycle changes.
+
+
+Exact original historical artifact sha256: 1625386de07688d174b1e7553d42fb4ae2f9e56aa28f2836194f16ee55ea8995. Independent study or checkpoint; not a cumulative patch.

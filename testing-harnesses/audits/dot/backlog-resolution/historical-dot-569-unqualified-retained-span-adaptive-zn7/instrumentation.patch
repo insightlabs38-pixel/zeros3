@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -103892,7 +103892,11 @@
+ 			m.initAuthBody()
+ 		}
+ 		if m.abody != nil {
+-			k, err := m.abody.ReadAt(p, off)
++			var k int
++			var err error
++			if zn, ok := m.abody.(*authZN7Body); ok && backlogZBG569 != 0 {
++				k, err = zn.readAtMode569(p, off, m.lastEnd, backlogZBG569)
++			} else { k, err = m.abody.ReadAt(p, off) }
+ 			if err == nil || (err == io.EOF && k == len(p)) || (err == io.EOF && off+int64(k) >= m.size) {
+ 				m.lastEnd = off + int64(k)
+ 				return k, err
+@@ -162493,6 +162497,8 @@
+ 
+ // authZN7Body serves a ZN7 record: windows are decoded on demand from the container and the bases.
+ type authZN7Body struct {
++	probeBlock569 int64
++	probeRun569 int
+ 	c           *authCtx
+ 	rec         *authRecord
+ 	obj         *ncNumcoreObject
+@@ -162555,11 +162561,27 @@
+ func (b *authZN7Body) Size() int64 { return b.rec.Size }
+ 
+ func (b *authZN7Body) ReadAt(p []byte, off int64) (int, error) {
++	return b.readAtMode569(p, off, -1, 0)
++}
++func (b *authZN7Body) readAtMode569(p []byte, off int64, lastEnd int64, mode int) (int, error) {
+ 	b.mu.Lock()
+ 	defer b.mu.Unlock()
++	direct := b.directRange
++	if mode != 0 && !direct && len(p)>0 && len(p)<=16<<10 && off>=0 && off<b.rec.Size && b.boff>=0 {
++		block := off / authZN7ReadChunk
++		hit := off>=b.boff && off+min(int64(len(p)), b.rec.Size-off)<=b.boff+int64(len(b.buf))
++		if hit || off == lastEnd {
++			b.probeRun569=0
++		} else {
++			if b.probeRun569>0 && b.probeBlock569==block { b.probeRun569++ } else { b.probeRun569=1; b.probeBlock569=block }
++			direct = mode==1 || b.probeRun569<2
++			if !direct { b.probeRun569=0 }
++		}
++	} else if mode!=0 { b.probeRun569=0 }
++	if direct && mode!=0 { backstageZBGCalls569.Add(1) }
+ 	// Small requests use the container's authenticated window directory.
+ 	// Sequential reads retain the larger prefetch to amortize reconstruction.
+-	if b.directRange && off >= 0 && off < b.rec.Size && len(p) > 0 {
++	if direct && off >= 0 && off < b.rec.Size && len(p) > 0 {
+ 		n := min(int64(len(p)), b.rec.Size-off)
+ 		read := func(off, n int64, w io.Writer) error {
+ 			data, _, err := b.obj.ReadRange(context.Background(), off, n, b.res, b.opt)

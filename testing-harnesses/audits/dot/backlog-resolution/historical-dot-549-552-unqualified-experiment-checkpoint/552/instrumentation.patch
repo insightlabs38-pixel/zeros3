@@ -1,0 +1,67 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -139207,12 +139207,33 @@
+ // slice (c.settled) removes what it superseded (rgPlanDrafts).
+ func (c *rgPlanCache) finish(complete bool) {
+ 	c.mu.Lock()
++	grace := int64(0)
++	smallCharge := int64(0)
++	if complete && backlogGrace552 && c.skipped == 0 {
++		grace = min(c.budget/8, int64(2<<20))
++		for _, path := range c.segs {
++			info, e := os.Stat(path)
++			if e != nil {
++				smallCharge = grace + 1
++				break
++			}
++			cost := info.Size()
++			if st, ok := info.Sys().(*syscall.Stat_t); ok {
++				cost = max(cost, st.Blocks*512)
++			}
++			smallCharge += cost
++		}
++		if c.total+smallCharge > c.budget || !cacheSpare(filepath.Dir(c.dir), 0) {
++			grace = 0
++		}
++	}
++	keepSmall := grace > 0 && smallCharge <= grace
+ 	drop := func(name string) {
+ 		if c.dropSmall(name) || os.Remove(filepath.Join(c.dir, name)) == nil {
+ 			c.st.Evicted++
+ 		}
+ 	}
+-	if complete {
++	if complete && !keepSmall {
+ 		for name := range c.small {
+ 			if !c.used[name] {
+ 				drop(name)
+@@ -139245,12 +139266,28 @@
+ 		target = 0
+ 	}
+ 	root, n := filepath.Dir(c.dir), 0
++	keep := map[string]bool{}
++	if complete && grace > 0 && c.total <= max(c.budget-c.skipped, 0) && cacheSpare(root, 0) {
++		if keepSmall {
++			grace -= smallCharge
++		}
++		for i := len(c.old) - 1; i >= 0; i-- {
++			e := c.old[i]
++			if c.used[e.name] || !e.t.Before(c.start) || len(e.name) != 65 || e.name[0] == 'B' {
++				continue
++			}
++			if e.size <= grace {
++				keep[e.name] = true
++				grace -= e.size
++			}
++		}
++	}
+ 	for _, e := range c.old {
+ 		if c.total <= target && cacheSpare(root, 0) {
+ 			break
+ 		}
+ 		// a later timestamp: a concurrent pass wrote or used it
+-		if c.used[e.name] || !e.t.Before(c.start) {
++		if c.used[e.name] || !e.t.Before(c.start) || keep[e.name] && cacheSpare(root, 0) {
+ 			continue
+ 		}
+ 		if os.Remove(filepath.Join(c.dir, e.name)) == nil {

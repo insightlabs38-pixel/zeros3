@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -93034,6 +93034,7 @@
+ 	places  []archivePlace // of data, in the first of two passes; then nil
+ 	now     archivePlace   // where refs come from
+ 	groups  map[string]uint32
++	snapshotGroups581 uint32
+ 	meta    []archiveRec
+ 	ext     []archiveRec
+ 	num     map[[32]byte]int64 // data records and external ones as the catalog names them
+@@ -93087,6 +93088,7 @@
+ 	g, ok := p.groups[name]
+ 	if !ok {
+ 		g = uint32(len(p.groups))
++		if archiveFirstGroups581 && p.quiet { g += p.snapshotGroups581 }
+ 		p.groups[name] = g
+ 	}
+ 	p.now = archivePlace{group: g, version: uint32(version)}
+@@ -93806,15 +93808,20 @@
+ 	slices.SortStableFunc(uses, func(a, b use) int {
+ 		return cmp.Or(strings.Compare(a.bucket, b.bucket), strings.Compare(a.e.Key, b.e.Key), a.order-b.order)
+ 	})
++	var group581 uint32
+ 	for i := range uses {
+ 		done := p.s.beginRead()
+-		p.group(uses[i].bucket+"\x00"+uses[i].e.Key, uses[i].order)
++		if archiveFirstGroups581 && p.quiet {
++			if i>0 && (uses[i].bucket!=uses[i-1].bucket || uses[i].e.Key!=uses[i-1].e.Key) { group581++ }
++			p.now = archivePlace{group:group581,version:uint32(uses[i].order)}
++		} else { p.group(uses[i].bucket+"\x00"+uses[i].e.Key, uses[i].order) }
+ 		err := p.file(uses[i].e)
+ 		done()
+ 		if err != nil {
+ 			return fmt.Errorf("archive: key %q: %w", uses[i].e.Key, err)
+ 		}
+ 	}
++	if archiveFirstGroups581 && p.quiet && len(uses)>0 { p.snapshotGroups581=group581+1 }
+ 	for i := range roots {
+ 		r := &roots[i]
+ 		if r.Kind != "snapshot" {

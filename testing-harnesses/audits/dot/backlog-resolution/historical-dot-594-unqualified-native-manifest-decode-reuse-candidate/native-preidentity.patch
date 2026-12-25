@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -98103,6 +98103,9 @@
+ // structure: exact SHA-256, schema, UUID agreeing with its record, valid
+ // chunk references within CDC bounds, lengths summing to the total.
+ func parseBundleManifest(uuid string, data []byte, want [32]byte) (manifestV1, error) {
++	return parseBundleManifestDecoded(uuid, data, want, nil)
++}
++func parseBundleManifestDecoded(uuid string, data []byte, want [32]byte, decoded *manifestV1) (manifestV1, error) {
+ 	var m manifestV1
+ 	data, nodes, err := openListImage(data) // a paged manifest comes with its nodes (section 5a)
+ 	if err != nil {
+@@ -98113,6 +98116,8 @@
+ 	}
+ 	if nodes != nil {
+ 		m, _, err = expandManifest(data, true, true, nil, listNodesFrom(nodes), nil)
++	} else if decoded != nil {
++		m = *decoded
+ 	} else {
+ 		err = unmarshalManifest(data, &m)
+ 	}
+@@ -98238,11 +98243,15 @@
+ 	defer h.close()
+ 	data, err := s.loadManifestBytesH(r.uuid, r.sha, h)
+ 	var m manifestV1
++	var decoded *manifestV1
+ 	if err == nil && isPagedManifest(data) {
+ 		data, err = packListImage(data, s.listNodeStored(h))
+ 	} else if err == nil {
+ 		if err = unmarshalManifest(data, &m); err != nil {
+ 			err = fmt.Errorf("manifest %s is corrupt: %w", r.uuid, err)
++		} else if !bytes.HasPrefix(data, []byte(listImageMagic)) {
++			// The decoded manifest belongs to these exact ordinary bytes.
++			decoded = &m
+ 		}
+ 	}
+ 	if err != nil {
+@@ -98251,7 +98260,7 @@
+ 	if len(data) > maxBundleManifest {
+ 		return nil, m, bundleErr("manifest %s of %d bytes is too large for a bundle", r.uuid, len(data))
+ 	}
+-	if m, err = parseBundleManifest(r.uuid, data, r.sha); err != nil {
++	if m, err = parseBundleManifestDecoded(r.uuid, data, r.sha, decoded); err != nil {
+ 		return nil, m, err
+ 	}
+ 	return data, m, nil

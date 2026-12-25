@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -17273,7 +17273,7 @@
+ // were stored raw: an fp16 exponent plane is 1.00 at level 6 and 0.70 Huffman-only, a raw BF16 tensor 0.96
+ // (raw: under the 1/16 rule) and 0.78. Huffman-only is plain DEFLATE (dynamic blocks of literals), so readers are
+ // unchanged; on incompressible bytes it gives up after one histogram (about 2 GB/s).
+-func packEntropyRetry(d, n int) bool { return !packNoEntropyRetry && n >= 256 && d > n-n/8 }
++func packEntropyRetry(d, n int) bool { return !packNoEntropyRetry && n >= 256 && (d > n-n/8 || backlogFP8Retry558 && d > n-n/4) }
+ 
+ // packNoEntropyRetry turns the Huffman-only attempt off (tests and lab ablations only).
+ var packNoEntropyRetry bool

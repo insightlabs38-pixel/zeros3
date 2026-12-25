@@ -1,0 +1,5 @@
+# Unit574 MA110 native encoder table-slot collection on exact DF159
+Focused production encoder candidate only (inverse 570 remains held). Units568 and571 isolate substantial sort CPU with exact output; total measurements noisy/mixed. Preserve column-major ReaderAt order, use caller-owned capacity to scatter directly into sorted row-major positions only when physical table/column geometry is monotone and prefix empty, otherwise retain stock append/stable-sort. No format, persisted data, validation, read order, cap or inverse change. Actual five pinned public managed libraries, native in-process exact stock collector oracle and nonempty prefix fallback, actual full native canonical bytes and original inverse, separate unmodified current owner golden; producer identity refresh and focused normal/race qualification, exact no-fuzz independent patch replay. No cumulative integration.
+
+
+Exact original historical artifact sha256: 77723173becaaad8cdfa40427b20bf19abeeac2d3dae28926d73344a3f31a5d3. Independent study or checkpoint; not a cumulative patch.

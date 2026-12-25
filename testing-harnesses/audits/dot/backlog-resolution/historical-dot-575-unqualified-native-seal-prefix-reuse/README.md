@@ -1,0 +1,5 @@
+# DF156-I1 healthy segment sealing reuse economics, read-only reference
+Actual native protection generations capture open segment bytes as 64KiB content pieces, then the native seal emits the same byte prefix plus index/footer in a separately protected pack. Before pursuing cross-set references, measure exact prefix identity and native generation/column geometry on three authentic small-record corpora (TypeScript npm, Go standard library, genuine managed assembly slices). Compare original metadata pack geometry, potentially extra retention cost when referenced old metadata sets are no longer kept by current generation, physical native second pack writes and theoretical reusable body bytes. No new persisted scheme, no changes to grouping, protection, recovery or verification; reference values are not necessarily attainable parity savings. All six healthy domains on one machine, native current generation restore and all original bytes verified. No simulated availability claim.
+
+
+Exact original historical artifact sha256: c5de7e506e3695662217ad5c1d5d43d7ced234f9d57ab91141810b700bf42b2c. Independent study or checkpoint; not a cumulative patch.

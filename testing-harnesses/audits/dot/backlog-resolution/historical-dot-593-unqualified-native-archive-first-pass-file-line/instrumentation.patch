@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -93226,6 +93226,20 @@
+ 		if _, err := p.native(archNode, n.sum, func() ([]byte, error) { return n.data, nil }); err != nil {
+ 			return err
+ 		}
++	}
++	if p.quiet && archiveQuietFile593 {
++		// Reference-only: the first pass discovers and numbers records, and
++		// line() does not serialize its argument. Keep all source checks and refs.
++		off:=int64(0)
++		for _,c:=range m.Chunks {
++			p.at(off,m.TotalLength)
++			off+=c.Length
++			sum,_:=decodeHexSHA256(c.SHA256)
++			p.ref(sum,uint32(c.Length))
++		}
++		p.files[e.ManifestUUID]=archiveFileRef{len(p.files),sha,m.TotalLength,strings.Clone(m.ETag),p.intern(m.ContentType)}
++		p.line(nil)
++		return nil
+ 	}
+ 	l := archiveFileLine{T: "file", N: len(p.files), Record: rec, Size: m.TotalLength, ETag: m.ETag, Type: m.ContentType, Created: m.CreatedAt, Parts: []int64{}}
+ 	for _, kv := range m.Metadata {

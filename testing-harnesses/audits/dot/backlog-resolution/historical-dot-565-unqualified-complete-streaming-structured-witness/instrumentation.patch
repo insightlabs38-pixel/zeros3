@@ -1,0 +1,30 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -158411,6 +158411,17 @@
+ 	n := int(t.Len) / w
+ 	cols := int(t.Cols)
+ 	rows := n / cols
++	var referenceLow, referenceAff bool
++	if backlogStruct565 {
++		var err error
++		referenceLow, referenceAff, err = streamStruct565(e, t, pl, rows, cols, n)
++		if err != nil {
++			return err
++		}
++		if !referenceLow && !referenceAff {
++			return nil
++		}
++	}
+ 	tw, err := e.readTarget(t, 0, n)
+ 	if err != nil {
+ 		return err
+@@ -158420,6 +158431,9 @@
+ 		return err
+ 	}
+ 	lowOK, affOK := ncNumcore_probeLowRank(t.DT, b, tw, rows, cols), ncNumcore_probeScale(t.DT, b, tw, n)
++	if backlogStruct565 && (referenceLow != lowOK || referenceAff != affOK) {
++		return fmt.Errorf("exact structured witness disagreement")
++	}
+ 	if !lowOK && !affOK {
+ 		return nil
+ 	}

@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -162587,8 +162587,8 @@
+ 	n := 0
+ 	for n < len(p) && off < b.rec.Size {
+ 		if b.boff < 0 || off < b.boff || off >= b.boff+int64(len(b.buf)) {
+-			lo := off / authZN7ReadChunk * authZN7ReadChunk
+-			data, _, err := b.obj.ReadRange(context.Background(), lo, min(int64(authZN7ReadChunk), b.rec.Size-lo), b.res, b.opt)
++			lo := off / backlogZN7Chunk563 * backlogZN7Chunk563
++			data, _, err := b.obj.ReadRange(context.Background(), lo, min(int64(backlogZN7Chunk563), b.rec.Size-lo), b.res, b.opt)
+ 			if err != nil {
+ 				b.boff = -1
+ 				return n, fmt.Errorf("%w: %v", errAuthMismatch, err)

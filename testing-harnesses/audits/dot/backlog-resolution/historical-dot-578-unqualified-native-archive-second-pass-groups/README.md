@@ -1,0 +1,5 @@
+# DF158 archive second-pass snapshot group allocation reference
+Native planner numbers data in first metadata-only pass; same roots then emit catalog and native metadata with existing numbers. Snapshot grouping on second pass nevertheless allocates concatenated bucket/key group strings and a high-cardinality map. Test-only conditional skips only snapshot group allocation when not in first (quiet) pass; retain all manifest, reference, catalog and archive verification logic, volume/tree grouping untouched. Two native snapshot histories with actual source-derived 1024B objects at 2K/8K scale plus real byte-derived volume and file-tree roots. Three balanced actual planner runs, exact native numbered record and coded catalog/meta content, complete portable archive bytes and native independent verifier against unchanged format, deep store. Measure plan allocation/cpu and retained group counts; no production patch until evidence. Source corpora pinned in earlier TypeScript acquisition.
+
+
+Exact original historical artifact sha256: 38563f186b22b4e3fccb59ba18c0e9de2b6798db8b26ab6f9a218c0fd7721098. Independent study or checkpoint; not a cumulative patch.
