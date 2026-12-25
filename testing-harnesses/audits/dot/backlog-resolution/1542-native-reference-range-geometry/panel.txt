@@ -1,0 +1,5 @@
+=== RUN   TestBacklogPackRefCost1542
+    zeros3_backlog_packref1542_test.go:38: ref1542 cohort=generated-related-yaml objects=180 records=378 rel2=282 stats={rows:282 requests:667 rawPages:0 codePages:667 neededUnits:1617 allUnits:5336 wholeBytes:19454272 selectedBytes:[6180539 6180539 7087864] selectedCalls:[1438 1438 1183] anchorBytes:5529738 programBytes:246535}
+    zeros3_backlog_packref1542_test.go:38: ref1542 cohort=real-go-stdlib objects=180 records=368 rel2=0 stats={rows:0 requests:0 rawPages:0 codePages:0 neededUnits:0 allUnits:0 wholeBytes:0 selectedBytes:[0 0 0] selectedCalls:[0 0 0] anchorBytes:0 programBytes:0}
+--- PASS: TestBacklogPackRefCost1542 (2.58s)
+PASS
