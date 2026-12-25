@@ -1,0 +1,26 @@
+# code/defects.py, run in parts against copies; the last verdict for each. First missed and now caught by added cases: the shared key part, protection sets, levels of nodes.
+caught  a difference is taken against any old snapshot: TestDF181Differences
+caught  a shared key part ends inside a character: TestDF181Differences
+caught  a manifest counts as agreed after one row: TestDF181Differences
+caught  moved bytes are not found: TestDF181Differences TestDF181CheckAndMend
+caught  the rest of many manifests is forgotten: TestDF181SnapshotTransfer
+caught  imported manifests become files: TestDF181SnapshotTransfer
+caught  a refused difference ends the transfer: TestDF181SnapshotTransfer
+caught  a gap in the history is bridged: TestDF181Prune
+caught  an unbroken descent is refused: TestDF181Replica TestDF181Prune
+caught  a check reads through protection sets and bodies: TestDF181CheckProtected
+caught  a check stops at the first level of nodes: TestDF181CheckAndMend
+caught  an unreadable node is passed over: TestDF181CheckAndMend
+caught  a difference is not compared with its result: TestDF181Differences
+caught  a check trusts a body for its parts: TestDF181CheckBodies
+caught  since hides what is new: TestDF181CheckAndMend
+caught  a mend replaces healthy copies: TestDF181CheckAndMend
+caught  a mend uploads as usual: TestDF181CheckAndMend
+caught  holds of a check are left: TestDF181CheckAndMend TestDF181Prune
+caught  a replica that is ahead is updated: TestDF181Prune
+caught  other content under the same number is overlooked: TestDF181Prune
+caught  a proof outlives its store: TestDF181Record
+caught  the age of what a proof stands on is its own: TestDF181Replica TestDF181Record
+no effect  damage is recorded as a proof: the plant changes only memory, the record file is not written after damage (asserted in TestDF181CheckAndMend)
+caught  a deleted member stays unnoticed: TestDF181Prune
+caught  a proof outlives its capture: TestDF181Record

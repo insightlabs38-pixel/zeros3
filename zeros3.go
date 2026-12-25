@@ -216120,6 +216120,14 @@ func (c *streamClient) verify(ctx context.Context, repair bool) (v StreamVerific
 			v.Indexed += done
 			return err
 		}
+		if row == nil && len(rest) == 0 && size >= cat.Segment {
+			// Full, and its index ended, but not entered into the catalog yet: a crash or a capture can show that
+			// moment, and the next append goes on from it (DF181).
+			if x.finish(); bytes.Equal(idx, bytes.Join(x.frames, nil)) {
+				v.Indexed += x.done
+				return nil
+			}
+		}
 		if !repair {
 			v.Problems = append(v.Problems, fmt.Sprintf("segment %d: its index is missing or damaged", base))
 			return nil

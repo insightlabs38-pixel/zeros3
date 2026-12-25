@@ -17,6 +17,8 @@ receiver has, ZFS's `send -i` between named snapshots, restic's `check --read-da
 3. **`zeros3 replica update | status | verify`**: missing captures in order, each read back; a record file at the client with what was proven, when, and how old the oldest read is that the proof stands on. A
    replica that is ahead or has parted is refused. Nothing is deleted except by `-keep`.
 4. Descent by recorded parents where the source no longer has the base. Discovery once per command.
+5. **Fixed, a defect of the pin:** `stream verify` (DF177) called a stream damaged whose last segment is full and not yet in the catalog, a state that a crash or a capture beside a writer leaves.
+   `TestDF179GroupLifecycle` fails by it in 19 of 240 runs of the pin, and failed in 33 of 240 here; after the fix in 0 of 300.
 
 ## Held-out results (code/HOLDOUT.md, fixed before the data was fetched; raw/). Cilium as objects, Prometheus on an ext4 image, client-go as a tree, 4 captures; 3 rounds, medians
 Captures 2 to 4 together, 34.6 MB of content in every arm:
@@ -39,8 +41,8 @@ Captures 2 to 4 together, 34.6 MB of content in every arm:
   under way at a kill is not always counted). No gain: the mechanism is the same, and an upload batch that is cut is lost.
 - Archives with bases (offline): next state 2.4 MB gzip in 0.28 s, 1.9 lzma in 1.8 s, against 9.6 MB of plain chunks. Over a slow link `-wire-link-mbit` or an archive is smaller.
 
-All bounds of the plan were met. Two deviations: istio is not served by the module proxy, client-go took its place before the first run; after the runs the engine (c8f69ea3) got a bound on what edits in one
-message can expand to, a test follows it.
+All bounds of the plan were met. Two deviations: istio is not served by the module proxy, client-go took its place before the first run; after the runs the engine (c8f69ea3) got a bound on what the edits in one
+message can expand to, a count, and the fix of `stream verify`; the measured paths did not change.
 
 ## Limits, and what DF183 can rely on
 | | |
@@ -51,7 +53,9 @@ message can expand to, a test follows it.
 | history | what the source still has, in order; `-latest` leaves gaps for good; retained captures stay restorable |
 | not there | failover, merging, live object versions, discovery of peers, proof of placement (DF180), automatic deletion |
 
-- `status` compares commitments only. Damage after a check is found by the next full one. By the code, the pin cannot transfer a snapshot of more than some 300,000 objects (64 MiB limit of an answer); the limit is now the descriptor's own, not tested at that size.
+- `status` compares commitments only. Damage after a check is found by the next full one. **A snapshot of 330,000 objects: the pin refuses** (64 MiB limit of an answer). Now 15 s, then 43 KB of metadata
+  for the next one with 100 changes; up to 0.96 GiB of memory at the replica. One of 12 such first transfers broke off for a reason that was not found (raw/scale.txt); a rerun completed it.
+- A full check is as long as reading everything once, and uses half of the processors.
 - One host; crash cases are kills and cut requests, not power loss.
 - **Taken:** section 16zk, command `replica`, `/_zeros3/v1/root/{check,mend}`, discovery `replica: 1`, parameters `since` and `from` of `root/snapshot`, `generations` of `capture`. For callers: `updateReplica`, `CheckRoot`, `mendRoot`.
 - Changed elsewhere: `SnapshotImport` split; imported manifests go inline; `snapManifestBatch` is a variable; `transferRoot` takes a base the source has pruned if descent is shown, so `TestDF163TransferRefusals` now

@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	mrand "math/rand"
 	"math/rand/v2"
 	"net/http"
 	"net/http/httptest"
@@ -487,9 +488,12 @@ func TestDF181CheckAndMend(t *testing.T) {
 	if full := df181Check(t, b, c2.Members[1].root(), archiveRoot{}); full.Damage != 1 || len(full.Manifests) != 1 || full.Manifests[0][1] != 1 {
 		t.Fatalf("%+v", full)
 	}
-	c.Verify = "full"
+	c.Verify, c.Record = "full", filepath.Join(t.TempDir(), "r")
 	if _, err := updateReplica(c); !errors.Is(err, errReplicaDamage) {
 		t.Fatalf("%v", err)
+	}
+	if rec, err := readReplicaRecord(c.Record, c.Series); err != nil || len(rec.Proofs) != 0 {
+		t.Fatalf("damage was recorded as a proof: %+v %v", rec, err)
 	}
 	c.Mend = true
 	res, err = updateReplica(c)
@@ -497,7 +501,39 @@ func TestDF181CheckAndMend(t *testing.T) {
 	if len(res.Sent) != 0 || len(res.Checked) != 1 || res.Checked[0].Damage != 0 || res.Checked[0].Mended < 2 {
 		t.Fatalf("%+v", res.Checked)
 	}
+	if rec, err := readReplicaRecord(c.Record, c.Series); err != nil || len(rec.Proofs) != 1 {
+		t.Fatalf("%+v %v", rec, err)
+	}
 	df145Verify(t, b)
+
+	// A map of several levels: everything below its root is read, and since a write only the path to it.
+	img := df150Bytes(rng, 12<<20)
+	for i := 0; i < len(img); i += 8192 {
+		clear(img[i : i+4096]) // so that every block is a row of its own
+	}
+	v, err := b.VolumeImport(bytes.NewReader(img), int64(len(img)), VolumeGeometry{4096, 16})
+	mustOK(t, err)
+	w, err := b.VolumeOpenWriter(v.Volume, 0)
+	mustOK(t, err)
+	_, err = w.WriteAt(df150Bytes(rng, 700_000), 1<<20)
+	mustOK(t, err)
+	_, err = w.Commit()
+	mustOK(t, errors.Join(err, w.Close()))
+	for gen := uint64(1); gen <= 2; gen++ {
+		r, err := b.VolumeRootAt(v.Volume, gen)
+		mustOK(t, err)
+		l, err := b.volNeeds(r, nil)
+		mustOK(t, err)
+		if c := df181Check(t, b, archiveRoot{Kind: "volume", ID: v.Volume, Generation: gen}, archiveRoot{}); c.Damage != 0 || c.Chunks != int64(len(l)) || c.Nodes < 5 {
+			t.Fatalf("%+v, %d chunks expected", c, len(l))
+		}
+	}
+	if c := df181Check(t, b, archiveRoot{Kind: "volume", ID: v.Volume}, archiveRoot{Generation: 1}); c.Bytes < 700_000 || c.Bytes > 900_000 {
+		t.Fatalf("%+v", c)
+	}
+	if c := df181Check(t, b, archiveRoot{Kind: "volume", ID: v.Volume, Generation: 1}, archiveRoot{Generation: 1}); c.Chunks != 0 {
+		t.Fatalf("%+v", c)
+	}
 
 	// A frame that is not what it says changes nothing.
 	for _, body := range [][]byte{nil, []byte("ZSBK"), appendBulkHeader(nil, bulkKindData, 1, 5)} {
@@ -595,7 +631,7 @@ func TestDF181CheckProtected(t *testing.T) {
 	pack := l.packs(t)[0]
 	df141Overwrite(t, pack, int64(len(df141Read(t, pack))/3), make([]byte, 9000))
 	r := df181Check(t, s, root, archiveRoot{})
-	if n := df157Exact(t, s, l.roots); n != 0 || r.Damage == 0 {
+	if n := df157Exact(t, s, l.roots); n != 0 || len(r.Damaged) == 0 {
 		t.Fatalf("%d objects cannot be read, %+v", n, r)
 	}
 	mustOK(t, s.Close())
@@ -827,6 +863,57 @@ func df181Fresh(t *testing.T, s *Store, series string) {
 	t.Helper()
 	_, err := s.CaptureTake(CaptureRequest{Version: 1, Series: series, New: true, Name: "app", Operation: newUUIDv7(), Members: []CaptureMember{{Name: "docs", Kind: "snapshot", Bucket: "b"}}}, nil)
 	mustOK(t, err)
+}
+
+// A stream whose last segment is full, with its index ended, but not in the catalog yet, is whole: nothing is reported or
+// repaired, and the next append goes on. A capture beside a writer finds this moment now and then. An index of such a segment
+// that is wrong is still reported.
+func TestDF181StreamBeforeItsRow(t *testing.T) {
+	l := newDF177Lab(t)
+	data := df177Lines(mrand.New(mrand.NewSource(181)), 1500)
+	c := l.client("s")
+	writes := 0
+	c.cfg.HTTPClient = &http.Client{Transport: &df177Break{http.DefaultTransport, func(r *http.Request) bool {
+		if r.Method == http.MethodPut && strings.Contains(r.URL.String(), "catalog") {
+			writes++
+		}
+		return writes >= 3 // the header, the first segment, and not the second
+	}, false}}
+	if _, err := c.append(context.Background(), bytes.NewReader(data), df177Config()); err == nil {
+		t.Fatal("nothing was cut")
+	}
+	st, err := l.client("s").status(context.Background())
+	mustOK(t, err)
+	for _, repair := range []bool{false, true} {
+		v, err := l.client("s").verify(context.Background(), repair)
+		mustOK(t, err)
+		if len(v.Problems) > 0 || v.Repaired != 0 || v.Segments != 2 || v.Bytes != st.End || v.Indexed != st.End {
+			t.Fatalf("%+v, the stream ends at %d", v, st.End)
+		}
+	}
+	cat, err := l.client("s").catalog(context.Background())
+	mustOK(t, err)
+	key := l.client("s").key("idx", cat.end)
+	idx := l.get(key)
+	put := func(b []byte) {
+		resp, _, err := l.cfg.signAndDo(context.Background(), http.MethodPut, syncObjectPath("b", key), b, nil)
+		mustOK(t, err)
+		if resp.StatusCode != http.StatusOK {
+			t.Fatal(resp.Status)
+		}
+	}
+	bad := bytes.Clone(idx)
+	bad[len(bad)-40] ^= 1
+	put(bad)
+	if v, err := l.client("s").verify(context.Background(), false); err == nil && len(v.Problems) != 1 {
+		t.Fatalf("%+v", v)
+	}
+	put(idx)
+	run := df177Config()
+	run.At = st.End
+	l.add("s", data[st.End:], run)
+	l.check("s", data, 1, 1500)
+	l.verified("s", 0)
 }
 
 // The record is believed only about the store and the captures it names.

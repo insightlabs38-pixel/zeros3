@@ -1,0 +1,5 @@
+# code/scale.py, 330,000 objects of a few bytes, then 100 of them changed; through the counting relay
+pin, both states: refused, "source: peer response exceeds its size limit (86790195 > 67108864 bytes)"
+new, first: 15.4 s, 445 MB of metadata; next: 5.6 s, 42.8 KB of metadata. Peak memory: source 655 MiB, replica 959 MiB
+One of 12 first transfers of this size failed after 9.9 s ("fetching 4096 chunks from source: ... unexpected EOF"); a rerun went on and completed.
+Not explained: no server log was kept, 11 more transfers (5 under load) and 10.5 million chunk reads by bulk fetch right after a start did not show it again. That path is the pin's.

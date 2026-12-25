@@ -24,9 +24,9 @@ D = [  # what, old, new (first occurrence after the marker), marker
     ("a replica that is ahead is updated", 'out.Status.State == "diverged" || out.Status.State == "ahead"', 'out.Status.State == "diverged"', "func updateReplica"),
     ("other content under the same number is overlooked", "x.Commitment != g.Commitment", "false", "func compareReplica"),
     ("a proof outlives its store", "	if r.Replica != dst.StoreID {", "	if false {", "func (r *replicaRecord) about"),
-    ("a proof outlives its capture", "return g == nil || g.Commitment != p.Commitment", "return false", "func (r *replicaRecord) about"),
+    ("a proof outlives its capture", "return g == nil || g.Commitment != p.Commitment", "return g == nil && p.Generation == 0", "func (r *replicaRecord) about"),
     ("the age of what a proof stands on is its own", "			p.OldestRead = r.Proofs[i].OldestRead\n", "			p.OldestRead = p.At\n", "func (r *replicaRecord) add"),
-    ("a deleted member stays unnoticed", "if len(at.Missing) > 0 && src.at(h.Generation) != nil", "if false", "func updateReplica"),
+    ("a deleted member stays unnoticed", "if len(at.Missing) > 0 && src.at(h.Generation) != nil", "if len(at.Missing) < 0", "func updateReplica"),
     ("damage is recorded as a proof", "		if r.Damage == 0 {\n", "		if true {\n", "func updateReplica"),
 ]
 src = open(repo + "/zeros3.go").read()
