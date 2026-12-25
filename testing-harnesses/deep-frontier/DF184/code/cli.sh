@@ -3,7 +3,7 @@
 set -eu; Z=$1; PIN=$2; D=$3; P=${PORT:-19184}; mkdir -p "$D"; cd "$D"
 export AWS_ACCESS_KEY_ID=owner-lab-key AWS_SECRET_ACCESS_KEY=owner-lab-secret-0123456789 AWS_REGION=us-east-1
 U=http://127.0.0.1:$P
-trap 'kill $PID 2>/dev/null' EXIT
+trap 'kill $PID 2>/dev/null || true' EXIT
 up() { "$Z" serve -store "$1" -addr 127.0.0.1:$P -access-key $AWS_ACCESS_KEY_ID -secret-key $AWS_SECRET_ACCESS_KEY >>log 2>&1 & PID=$!; for i in $(seq 100); do curl -s -o /dev/null $U/ && return; sleep .05; done; exit 9; }
 down() { kill $PID; wait $PID || true; }
 j() { python3 -c "import json,sys;d=json.load(sys.stdin);print(eval(sys.argv[1]))" "$1"; }
@@ -33,7 +33,7 @@ K="-from-access-key $AWS_ACCESS_KEY_ID -from-secret-key $AWS_SECRET_ACCESS_KEY -
 no "$Z" transfer -from $A -to $U $K -volume $V
 S=$("$Z" snapshot list -endpoint $A | awk 'NR==2{print $1}'); no "$Z" snapshot restore -endpoint $A $S s3://docs/r
 "$Z" snapshot export -endpoint $A -tar snap.tar $S >/dev/null; tar tf snap.tar | head -2
-"$Z" stream append -endpoint $A f s3://docs/st >/dev/null; "$Z" stream read -endpoint $A s3://docs/st
+echo '{"t":"2026-12-25T00:00:00Z","s":"a"}' >l; "$Z" stream append -endpoint $A -time t -series s l s3://docs/st >/dev/null; "$Z" stream read -endpoint $A s3://docs/st
 "$Z" archive create -endpoint $A -all -compression off -out mine.tar | j 'len(d["roots"])'
 "$Z" owner show -endpoint $U alpha | j '[(r["root"].split(":")[0],r.get("objects"),r.get("head")) for r in d["roots"]]'
 say "archive online, detach, delete with proof, restore elsewhere"

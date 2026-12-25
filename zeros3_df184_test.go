@@ -563,6 +563,59 @@ func TestDF184Crash(t *testing.T) {
 	t.Logf("%d cuts", cuts)
 }
 
+// A build before owners writes to a bucket that a crash left half detached. Detaching goes no further, and attach keeps what was
+// written beside what had gone.
+func TestDF184OlderWriter(t *testing.T) {
+	defer func(n int) { ownerBatch, testHook = n, nil }(ownerBatch)
+	ownerBatch = 3
+	dir := t.TempDir()
+	s := OpenStoreT(t, dir)
+	mustOK(t, s.CreateBucket("b"))
+	for i := range 9 {
+		_, err := s.PutObject("b", fmt.Sprint(i), []byte("old"), "", nil)
+		mustOK(t, err)
+	}
+	df184Do(t, s, OwnerRequest{Op: "create", Name: "o"})
+	df184Do(t, s, OwnerRequest{Op: "adopt", Owner: "o", Roots: []string{"bucket:b"}})
+	crash := errors.New("crash")
+	func() {
+		defer func() {
+			if r := recover(); r != crash {
+				t.Fatal(r)
+			}
+		}()
+		testHook = func(p string) {
+			if s.buckets["b"].count == 6 && p == hookOwnerStep {
+				panic(crash)
+			}
+		}
+		df184Do(t, s, OwnerRequest{Op: "detach", Owner: "o"})
+	}()
+	testHook = nil
+	s = OpenStoreT(t, dir) // nobody has asked for owners, as in an older build
+	for _, k := range []string{"0", "7", "more"} {
+		_, err := s.PutObject("b", k, []byte("new "+k), "", nil)
+		mustOK(t, err)
+	}
+	df184Refused(t, s, OwnerRequest{Op: "detach", Owner: "o"}, errOwnerChanged.Error())
+	df184Do(t, s, OwnerRequest{Op: "attach", Owner: "o"})
+	for range 2 {
+		for _, k := range []string{"0", "1", "2", "3", "4", "5", "6", "7", "8", "more"} {
+			want := "old"
+			if k == "0" || k == "7" || k == "more" {
+				want = "new " + k
+			}
+			_, b, err := s.GetObject("b", k)
+			if err != nil || string(b) != want {
+				t.Fatalf("%s: %v %q, want %q", k, err, b, want)
+			}
+		}
+		df184Do(t, s, OwnerRequest{Op: "detach", Owner: "o", DropHistory: true})
+		df184Do(t, s, OwnerRequest{Op: "attach", Owner: "o"})
+	}
+	df145Verify(t, s)
+}
+
 // A group of commits that is larger than one publication unit is still committed: deletions of long keys in one request, those
 // beside it, and an owner's bucket as it goes and comes.
 func TestDF184LargeGroups(t *testing.T) {
