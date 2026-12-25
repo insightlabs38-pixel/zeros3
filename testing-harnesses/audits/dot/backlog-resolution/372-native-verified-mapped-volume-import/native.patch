@@ -1,0 +1,200 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -166,10 +166,10 @@
+ //   160437    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+ //   166709    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+ //   168930    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+-//   173607    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+-//   175927    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+-//   180674    CLI dispatch, HTTP server/startup, and main
+-//   201362    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   173938    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
++//   176258    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
++//   181005    CLI dispatch, HTTP server/startup, and main
++//   201693    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -137258,7 +137258,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9abb43b181d30ba99a6df37f88751bb5928866ff5944096f8fafc4484367249a"
++const rgProducerSource = "5541ec0c8173da55bb919d637d1f81e9837afe224dd09d68b505e7c294b59428"
+ 
+ // END rgProducerSource
+ 
+@@ -172528,6 +172528,173 @@
+ 	return w.Commit()
+ }
+ 
++// VolumeObjectExtent is an optional mapping hint between a stable image and
++// an existing object. The source object is looked up by its current name;
++// the hint itself is never evidence that the bytes match.
++type VolumeObjectExtent struct {
++	Bucket, Key                       string
++	ImageOffset, ObjectOffset, Length int64
++}
++
++type VolumeMappedImport struct {
++	Root                                    *VolumeRoot
++	MappedBytes, CopiedBytes, ComparedBytes int64
++	MappedRows                              int
++}
++
++// VolumeImportMapped imports an exact logical image while reusing complete
++// volume blocks inside existing, verified native object chunks. Extents must
++// be in nonoverlapping image order. Unaligned edges, absent objects or chunks,
++// and unequal bytes fall back to ordinary writes of the actual image. A
++// damaged object manifest or unreadable present chunk is an error, not proof
++// of a match. As with VolumeImport, the source must remain stable during the
++// call. No filesystem metadata or unallocated bytes are inferred or dropped.
++//
++// It holds at most one object's compact manifest, one image buffer and one
++// verified chunk at a time, aside from the normal bounded volume writer. The
++// caller can produce the extent hints with any filesystem-specific tool.
++func (s *Store) VolumeImportMapped(image io.ReaderAt, size int64, g VolumeGeometry, hints []VolumeObjectExtent) (res VolumeMappedImport, err error) {
++	if size <= 0 || size > volMaxSize {
++		return res, fmt.Errorf("volume: size %d is outside 1..%d bytes", size, volMaxSize)
++	}
++	last := int64(0)
++	for _, h := range hints {
++		if h.ImageOffset < last || h.ImageOffset > size || h.Length <= 0 || h.Length > size-h.ImageOffset ||
++			h.ObjectOffset < 0 || h.ObjectOffset > math.MaxInt64-h.Length {
++			return res, fmt.Errorf("%w: invalid or overlapping image extent", errVolumeRange)
++		}
++		last = h.ImageOffset + h.Length
++	}
++	defer s.beginOp()()
++	w, err := s.volumeCreateWriter(size, g)
++	if err != nil {
++		return res, err
++	}
++	defer w.Close()
++	geo := w.view.geo
++	bs := geo.block()
++	buf := make([]byte, max(1<<20, cdcMaxChunkSize))
++	at := int64(0)
++	read := func(p []byte, off int64) error {
++		n, e := image.ReadAt(p, off)
++		if n != len(p) {
++			if e == nil || e == io.EOF {
++				e = io.ErrUnexpectedEOF
++			}
++		} else if e == io.EOF {
++			e = nil
++		}
++		if e != nil {
++			return fmt.Errorf("volume import: reading at %d of %d: %w", off, size, e)
++		}
++		return nil
++	}
++	copyGap := func(to int64) error {
++		if to < at {
++			return fmt.Errorf("%w: overlapping mapped blocks", errVolumeRange)
++		}
++		for at < to {
++			p := buf[:min(int64(len(buf)), to-at)]
++			if e := read(p, at); e != nil {
++				return e
++			}
++			if _, e := w.WriteAt(p, at); e != nil {
++				return e
++			}
++			at += int64(len(p))
++		}
++		return nil
++	}
++	var bucket, key string
++	var sm *servedManifest
++	cached := false
++	for _, h := range hints {
++		if !cached || bucket != h.Bucket || key != h.Key {
++			cached, bucket, key, sm = true, h.Bucket, h.Key, nil
++			obj, e := s.lookupObject(bucket, key)
++			if errors.Is(e, errNoSuchBucket) || errors.Is(e, errNoSuchKey) {
++				continue
++			}
++			if e != nil {
++				return res, e
++			}
++			man, e := s.readVerifiedManifest(obj.manifestUUID, obj.manifestSHA256)
++			if e != nil {
++				return res, e
++			}
++			sm, e = newServedManifest(man, obj.manifestSHA256)
++			if e != nil {
++				return res, e
++			}
++		}
++		if sm == nil {
++			continue
++		}
++		end := min(h.ObjectOffset+h.Length, sm.man.TotalLength)
++		for i := sm.locate(h.ObjectOffset); i < sm.chunkCount(); i++ {
++			lo, hi := sm.start(i), sm.start(i+1)
++			if lo >= end {
++				break
++			}
++			a, b := max(lo, h.ObjectOffset), min(hi, end)
++			if a >= b || hi-lo > cdcMaxChunkSize {
++				continue
++			}
++			p0, p1 := h.ImageOffset+(a-h.ObjectOffset), h.ImageOffset+(b-h.ObjectOffset)
++			b0, b1 := geo.blocks(p0), uint64(p1)>>geo.blockLog
++			if b0 >= b1 {
++				continue
++			}
++			sum := sm.sum(i)
++			if !s.knownPresent(sum, int(hi-lo)) {
++				continue
++			}
++			raw, e := s.casRead(sum)
++			if e != nil {
++				return res, e
++			}
++			if int64(len(raw)) != hi-lo {
++				return res, fmt.Errorf("%w: object chunk length", errVolumeRoot)
++			}
++			pos, n := int64(b0)*bs, int64(b1-b0)*bs
++			off := pos - h.ImageOffset + h.ObjectOffset - lo
++			if e = copyGap(pos); e != nil {
++				return res, e
++			}
++			p := buf[:n]
++			if e = read(p, pos); e != nil {
++				return res, e
++			}
++			res.ComparedBytes += n
++			if bytes.Equal(p, raw[off:off+n]) {
++				row := volRow{start: b0, n: b1 - b0, kind: volData, sum: sum, clen: uint32(hi - lo), off: uint32(off), log: geo.blockLog}
++				if sum == volZeroChunk() && hi-lo == cdcMaxChunkSize {
++					row = volRow{start: b0, n: b1 - b0, kind: volZero}
++				}
++				w.mu.Lock()
++				e = w.splice(row)
++				w.mu.Unlock()
++				if e != nil {
++					return res, e
++				}
++				res.MappedBytes += n
++				res.MappedRows++
++			} else if _, e = w.WriteAt(p, pos); e != nil {
++				return res, e
++			}
++			at = pos + n
++		}
++	}
++	if err = copyGap(size); err != nil {
++		return res, err
++	}
++	if res.Root, err = w.Commit(); err != nil {
++		return res, err
++	}
++	res.CopiedBytes = size - res.MappedBytes
++	return res, nil
++}
++
+ // volZeroChunk is the digest of a longest chunk of zeros, which is what a long hole of an image becomes in an object.
+ var volZeroChunk = sync.OnceValue(func() [32]byte { return sha256.Sum256(make([]byte, cdcMaxChunkSize)) })
+ 
