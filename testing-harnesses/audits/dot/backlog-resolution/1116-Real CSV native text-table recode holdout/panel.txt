@@ -1,0 +1,93 @@
+=== RUN   TestBacklogTextTable1116
+=== RUN   TestBacklogTextTable1116/seattle-weather.csv/0/0
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=seattle-weather.csv trial=0 mode=0 logical_source=48219 pack_physical=10823 pack_stored=10607 pack_logical=48304 codec_counts=map[0:1 10:1] recode_ns=26907770 recode_alloc=7836488 first_read_ns=345462 repeat_read_mean_ns=90293 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/seattle-weather.csv/0/1
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=seattle-weather.csv trial=0 mode=1 logical_source=48219 pack_physical=4862 pack_stored=4646 pack_logical=48304 codec_counts=map[0:1 15:1] recode_ns=13983242 recode_alloc=5611856 first_read_ns=763833 repeat_read_mean_ns=175134 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/seattle-weather.csv/1/1
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=seattle-weather.csv trial=1 mode=1 logical_source=48219 pack_physical=4862 pack_stored=4646 pack_logical=48304 codec_counts=map[0:1 15:1] recode_ns=15211847 recode_alloc=5611728 first_read_ns=817063 repeat_read_mean_ns=141596 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/seattle-weather.csv/1/0
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=seattle-weather.csv trial=1 mode=0 logical_source=48219 pack_physical=10823 pack_stored=10607 pack_logical=48304 codec_counts=map[0:1 10:1] recode_ns=18023639 recode_alloc=7834064 first_read_ns=224639 repeat_read_mean_ns=111974 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/seattle-weather.csv/2/0
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=seattle-weather.csv trial=2 mode=0 logical_source=48219 pack_physical=10823 pack_stored=10607 pack_logical=48304 codec_counts=map[0:1 10:1] recode_ns=19205583 recode_alloc=7825680 first_read_ns=239021 repeat_read_mean_ns=171599 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/seattle-weather.csv/2/1
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=seattle-weather.csv trial=2 mode=1 logical_source=48219 pack_physical=4862 pack_stored=4646 pack_logical=48304 codec_counts=map[0:1 15:1] recode_ns=17746996 recode_alloc=5603520 first_read_ns=515508 repeat_read_mean_ns=179696 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/airports.csv/0/0
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=airports.csv trial=0 mode=0 logical_source=210363 pack_physical=90591 pack_stored=90103 pack_logical=210624 codec_counts=map[0:1 10:5] recode_ns=54414580 recode_alloc=10511824 first_read_ns=1337796 repeat_read_mean_ns=543839 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/airports.csv/0/1
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=airports.csv trial=0 mode=1 logical_source=210363 pack_physical=71928 pack_stored=71440 pack_logical=210624 codec_counts=map[0:1 15:5] recode_ns=72015260 recode_alloc=17093904 first_read_ns=1976516 repeat_read_mean_ns=559960 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/airports.csv/1/1
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=airports.csv trial=1 mode=1 logical_source=210363 pack_physical=71928 pack_stored=71440 pack_logical=210624 codec_counts=map[0:1 15:5] recode_ns=74982481 recode_alloc=18165416 first_read_ns=1466765 repeat_read_mean_ns=868917 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/airports.csv/1/0
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=airports.csv trial=1 mode=0 logical_source=210363 pack_physical=90591 pack_stored=90103 pack_logical=210624 codec_counts=map[0:1 10:5] recode_ns=62764135 recode_alloc=10504256 first_read_ns=2101794 repeat_read_mean_ns=840459 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/airports.csv/2/0
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=airports.csv trial=2 mode=0 logical_source=210363 pack_physical=90591 pack_stored=90103 pack_logical=210624 codec_counts=map[0:1 10:5] recode_ns=39324427 recode_alloc=10516216 first_read_ns=1066851 repeat_read_mean_ns=581203 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/airports.csv/2/1
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=airports.csv trial=2 mode=1 logical_source=210363 pack_physical=71928 pack_stored=71440 pack_logical=210624 codec_counts=map[0:1 15:5] recode_ns=728577713 recode_alloc=29275760 first_read_ns=4620247 repeat_read_mean_ns=2354027 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/gdp.csv/0/0
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=gdp.csv trial=0 mode=0 logical_source=580377 pack_physical=140235 pack_stored=139543 pack_logical=580746 codec_counts=map[0:1 10:8] recode_ns=148207348 recode_alloc=16224880 first_read_ns=6379319 repeat_read_mean_ns=4950469 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/gdp.csv/0/1
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=gdp.csv trial=0 mode=1 logical_source=580377 pack_physical=118071 pack_stored=117379 pack_logical=580746 codec_counts=map[0:1 15:8] recode_ns=172313498 recode_alloc=41903040 first_read_ns=5166292 repeat_read_mean_ns=6529981 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/gdp.csv/1/1
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=gdp.csv trial=1 mode=1 logical_source=580377 pack_physical=118071 pack_stored=117379 pack_logical=580746 codec_counts=map[0:1 15:8] recode_ns=198949662 recode_alloc=45463736 first_read_ns=6213333 repeat_read_mean_ns=2704157 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/gdp.csv/1/0
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=gdp.csv trial=1 mode=0 logical_source=580377 pack_physical=140235 pack_stored=139543 pack_logical=580746 codec_counts=map[0:1 10:8] recode_ns=98491473 recode_alloc=16225296 first_read_ns=3034938 repeat_read_mean_ns=2943768 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/gdp.csv/2/0
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=gdp.csv trial=2 mode=0 logical_source=580377 pack_physical=140235 pack_stored=139543 pack_logical=580746 codec_counts=map[0:1 10:8] recode_ns=96170248 recode_alloc=16216448 first_read_ns=4802583 repeat_read_mean_ns=1648041 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/gdp.csv/2/1
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=gdp.csv trial=2 mode=1 logical_source=580377 pack_physical=118071 pack_stored=117379 pack_logical=580746 codec_counts=map[0:1 15:8] recode_ns=154528197 recode_alloc=46316768 first_read_ns=4323454 repeat_read_mean_ns=2019685 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/population.csv/0/0
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=population.csv trial=0 mode=0 logical_source=561541 pack_physical=89520 pack_stored=88828 pack_logical=561910 codec_counts=map[0:1 10:8] recode_ns=93968417 recode_alloc=16107104 first_read_ns=4992529 repeat_read_mean_ns=1513478 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/population.csv/0/1
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=population.csv trial=0 mode=1 logical_source=561541 pack_physical=44965 pack_stored=44273 pack_logical=561910 codec_counts=map[0:1 15:8] recode_ns=63936810 recode_alloc=14982600 first_read_ns=3076611 repeat_read_mean_ns=2755425 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/population.csv/1/1
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=population.csv trial=1 mode=1 logical_source=561541 pack_physical=44965 pack_stored=44273 pack_logical=561910 codec_counts=map[0:1 15:8] recode_ns=53383498 recode_alloc=13904784 first_read_ns=4272256 repeat_read_mean_ns=1849758 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/population.csv/1/0
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=population.csv trial=1 mode=0 logical_source=561541 pack_physical=89520 pack_stored=88828 pack_logical=561910 codec_counts=map[0:1 10:8] recode_ns=101174560 recode_alloc=16105184 first_read_ns=2917275 repeat_read_mean_ns=1643667 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/population.csv/2/0
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=population.csv trial=2 mode=0 logical_source=561541 pack_physical=89520 pack_stored=88828 pack_logical=561910 codec_counts=map[0:1 10:8] recode_ns=283879756 recode_alloc=16121848 first_read_ns=131754481 repeat_read_mean_ns=49837817 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/population.csv/2/1
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=population.csv trial=2 mode=1 logical_source=561541 pack_physical=44965 pack_stored=44273 pack_logical=561910 codec_counts=map[0:1 15:8] recode_ns=136513654 recode_alloc=16074888 first_read_ns=7667278 repeat_read_mean_ns=2353620 rewritten=1 table_selected=0
+=== RUN   TestBacklogTextTable1116/6a8f18084021014b79f5b379c56c77554baa746e.go.txt/0/0
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=6a8f18084021014b79f5b379c56c77554baa746e.go.txt trial=0 mode=0 logical_source=1048576 pack_physical=314440 pack_stored=313204 pack_logical=1049233 codec_counts=map[0:1 10:16] recode_ns=228164170 recode_alloc=27445792 first_read_ns=8542626 repeat_read_mean_ns=5902602 rewritten=2 table_selected=0
+=== RUN   TestBacklogTextTable1116/6a8f18084021014b79f5b379c56c77554baa746e.go.txt/0/1
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=6a8f18084021014b79f5b379c56c77554baa746e.go.txt trial=0 mode=1 logical_source=1048576 pack_physical=314440 pack_stored=313204 pack_logical=1049233 codec_counts=map[0:1 10:16] recode_ns=253200787 recode_alloc=29835064 first_read_ns=10559973 repeat_read_mean_ns=11255974 rewritten=2 table_selected=0
+=== RUN   TestBacklogTextTable1116/6a8f18084021014b79f5b379c56c77554baa746e.go.txt/1/1
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=6a8f18084021014b79f5b379c56c77554baa746e.go.txt trial=1 mode=1 logical_source=1048576 pack_physical=314440 pack_stored=313204 pack_logical=1049233 codec_counts=map[0:1 10:16] recode_ns=262934067 recode_alloc=29974448 first_read_ns=6224211 repeat_read_mean_ns=3600882 rewritten=2 table_selected=0
+=== RUN   TestBacklogTextTable1116/6a8f18084021014b79f5b379c56c77554baa746e.go.txt/1/0
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=6a8f18084021014b79f5b379c56c77554baa746e.go.txt trial=1 mode=0 logical_source=1048576 pack_physical=314440 pack_stored=313204 pack_logical=1049233 codec_counts=map[0:1 10:16] recode_ns=227992524 recode_alloc=27454760 first_read_ns=8221758 repeat_read_mean_ns=4308498 rewritten=2 table_selected=0
+=== RUN   TestBacklogTextTable1116/6a8f18084021014b79f5b379c56c77554baa746e.go.txt/2/0
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=6a8f18084021014b79f5b379c56c77554baa746e.go.txt trial=2 mode=0 logical_source=1048576 pack_physical=314440 pack_stored=313204 pack_logical=1049233 codec_counts=map[0:1 10:16] recode_ns=222188583 recode_alloc=37962208 first_read_ns=162383404 repeat_read_mean_ns=145239948 rewritten=2 table_selected=0
+=== RUN   TestBacklogTextTable1116/6a8f18084021014b79f5b379c56c77554baa746e.go.txt/2/1
+    zeros3_backlog_texttable1116_test.go:101: texttable1116 file=6a8f18084021014b79f5b379c56c77554baa746e.go.txt trial=2 mode=1 logical_source=1048576 pack_physical=314440 pack_stored=313204 pack_logical=1049233 codec_counts=map[0:1 10:16] recode_ns=247270810 recode_alloc=29910440 first_read_ns=18932099 repeat_read_mean_ns=10370799 rewritten=2 table_selected=0
+--- PASS: TestBacklogTextTable1116 (7.14s)
+    --- PASS: TestBacklogTextTable1116/seattle-weather.csv/0/0 (0.06s)
+    --- PASS: TestBacklogTextTable1116/seattle-weather.csv/0/1 (0.04s)
+    --- PASS: TestBacklogTextTable1116/seattle-weather.csv/1/1 (0.04s)
+    --- PASS: TestBacklogTextTable1116/seattle-weather.csv/1/0 (0.04s)
+    --- PASS: TestBacklogTextTable1116/seattle-weather.csv/2/0 (0.04s)
+    --- PASS: TestBacklogTextTable1116/seattle-weather.csv/2/1 (0.05s)
+    --- PASS: TestBacklogTextTable1116/airports.csv/0/0 (0.10s)
+    --- PASS: TestBacklogTextTable1116/airports.csv/0/1 (0.10s)
+    --- PASS: TestBacklogTextTable1116/airports.csv/1/1 (0.12s)
+    --- PASS: TestBacklogTextTable1116/airports.csv/1/0 (0.11s)
+    --- PASS: TestBacklogTextTable1116/airports.csv/2/0 (0.07s)
+    --- PASS: TestBacklogTextTable1116/airports.csv/2/1 (0.78s)
+    --- PASS: TestBacklogTextTable1116/gdp.csv/0/0 (0.22s)
+    --- PASS: TestBacklogTextTable1116/gdp.csv/0/1 (0.24s)
+    --- PASS: TestBacklogTextTable1116/gdp.csv/1/1 (0.26s)
+    --- PASS: TestBacklogTextTable1116/gdp.csv/1/0 (0.16s)
+    --- PASS: TestBacklogTextTable1116/gdp.csv/2/0 (0.14s)
+    --- PASS: TestBacklogTextTable1116/gdp.csv/2/1 (0.21s)
+    --- PASS: TestBacklogTextTable1116/population.csv/0/0 (0.14s)
+    --- PASS: TestBacklogTextTable1116/population.csv/0/1 (0.11s)
+    --- PASS: TestBacklogTextTable1116/population.csv/1/1 (0.10s)
+    --- PASS: TestBacklogTextTable1116/population.csv/1/0 (0.14s)
+    --- PASS: TestBacklogTextTable1116/population.csv/2/0 (0.85s)
+    --- PASS: TestBacklogTextTable1116/population.csv/2/1 (0.20s)
+    --- PASS: TestBacklogTextTable1116/6a8f18084021014b79f5b379c56c77554baa746e.go.txt/0/0 (0.32s)
+    --- PASS: TestBacklogTextTable1116/6a8f18084021014b79f5b379c56c77554baa746e.go.txt/0/1 (0.37s)
+    --- PASS: TestBacklogTextTable1116/6a8f18084021014b79f5b379c56c77554baa746e.go.txt/1/1 (0.37s)
+    --- PASS: TestBacklogTextTable1116/6a8f18084021014b79f5b379c56c77554baa746e.go.txt/1/0 (0.30s)
+    --- PASS: TestBacklogTextTable1116/6a8f18084021014b79f5b379c56c77554baa746e.go.txt/2/0 (1.04s)
+    --- PASS: TestBacklogTextTable1116/6a8f18084021014b79f5b379c56c77554baa746e.go.txt/2/1 (0.37s)
+PASS

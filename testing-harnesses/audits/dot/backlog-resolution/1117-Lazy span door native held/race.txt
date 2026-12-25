@@ -1,0 +1,42 @@
+=== RUN   TestBacklogNoopPrune1117
+=== RUN   TestBacklogNoopPrune1117/8
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=8 trial=0 mode=0 ops=64 combined_wall_ns=5394194 prune_ns=0 alloc=58888 chunks=13 manifests=8 epoch_delta=0
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=8 trial=0 mode=1 ops=64 combined_wall_ns=65594354 prune_ns=33048941 alloc=10793304 chunks=13 manifests=8 epoch_delta=64
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=8 trial=1 mode=1 ops=64 combined_wall_ns=41202583 prune_ns=23094981 alloc=10791800 chunks=13 manifests=8 epoch_delta=64
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=8 trial=1 mode=0 ops=64 combined_wall_ns=4801368 prune_ns=0 alloc=57736 chunks=13 manifests=8 epoch_delta=0
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=8 trial=2 mode=0 ops=64 combined_wall_ns=6345733 prune_ns=0 alloc=57736 chunks=13 manifests=8 epoch_delta=0
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=8 trial=2 mode=1 ops=64 combined_wall_ns=48837504 prune_ns=28795991 alloc=10793112 chunks=13 manifests=8 epoch_delta=64
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=8 trial=3 mode=1 ops=64 combined_wall_ns=35966323 prune_ns=19292070 alloc=10792152 chunks=13 manifests=8 epoch_delta=64
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=8 trial=3 mode=0 ops=64 combined_wall_ns=5513314 prune_ns=0 alloc=57928 chunks=13 manifests=8 epoch_delta=0
+    zeros3_backlog_noopprune1117_test.go:215: noopprune1117 count=8 initial_chunks=13 initial_manifests=8 concurrent_reads=369 reads_during_real_prune_compact=244 real_pruned=7 real_compact_ns=20321213
+=== RUN   TestBacklogNoopPrune1117/64
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=64 trial=0 mode=0 ops=64 combined_wall_ns=6404831 prune_ns=0 alloc=58120 chunks=82 manifests=64 epoch_delta=0
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=64 trial=0 mode=1 ops=64 combined_wall_ns=91142253 prune_ns=72795288 alloc=31184800 chunks=82 manifests=64 epoch_delta=64
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=64 trial=1 mode=1 ops=64 combined_wall_ns=93078546 prune_ns=74839951 alloc=31184416 chunks=82 manifests=64 epoch_delta=64
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=64 trial=1 mode=0 ops=64 combined_wall_ns=6910536 prune_ns=0 alloc=59656 chunks=82 manifests=64 epoch_delta=0
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=64 trial=2 mode=0 ops=64 combined_wall_ns=6930386 prune_ns=0 alloc=57352 chunks=82 manifests=64 epoch_delta=0
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=64 trial=2 mode=1 ops=64 combined_wall_ns=87941034 prune_ns=70710028 alloc=31184224 chunks=82 manifests=64 epoch_delta=64
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=64 trial=3 mode=1 ops=64 combined_wall_ns=109629058 prune_ns=87049512 alloc=31184224 chunks=82 manifests=64 epoch_delta=64
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=64 trial=3 mode=0 ops=64 combined_wall_ns=6545364 prune_ns=0 alloc=58120 chunks=82 manifests=64 epoch_delta=0
+    zeros3_backlog_noopprune1117_test.go:215: noopprune1117 count=64 initial_chunks=82 initial_manifests=64 concurrent_reads=893 reads_during_real_prune_compact=486 real_pruned=7 real_compact_ns=47507444
+=== RUN   TestBacklogNoopPrune1117/256
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=256 trial=0 mode=0 ops=64 combined_wall_ns=7152954 prune_ns=0 alloc=57776 chunks=288 manifests=256 epoch_delta=0
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=256 trial=0 mode=1 ops=64 combined_wall_ns=310770594 prune_ns=279760897 alloc=101350864 chunks=288 manifests=256 epoch_delta=64
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=256 trial=1 mode=1 ops=64 combined_wall_ns=287668279 prune_ns=261159362 alloc=101349712 chunks=288 manifests=256 epoch_delta=64
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=256 trial=1 mode=0 ops=64 combined_wall_ns=8806173 prune_ns=0 alloc=57200 chunks=288 manifests=256 epoch_delta=0
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=256 trial=2 mode=0 ops=64 combined_wall_ns=8000965 prune_ns=0 alloc=57776 chunks=288 manifests=256 epoch_delta=0
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=256 trial=2 mode=1 ops=64 combined_wall_ns=918159127 prune_ns=873262288 alloc=101352016 chunks=288 manifests=256 epoch_delta=64
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=256 trial=3 mode=1 ops=64 combined_wall_ns=279485153 prune_ns=253905188 alloc=101351440 chunks=288 manifests=256 epoch_delta=64
+    zeros3_backlog_noopprune1117_test.go:137: noopprune1117 count=256 trial=3 mode=0 ops=64 combined_wall_ns=6725948 prune_ns=0 alloc=58160 chunks=288 manifests=256 epoch_delta=0
+    zeros3_backlog_noopprune1117_test.go:215: noopprune1117 count=256 initial_chunks=288 initial_manifests=256 concurrent_reads=1800 reads_during_real_prune_compact=517 real_pruned=7 real_compact_ns=66120306
+--- PASS: TestBacklogNoopPrune1117 (6.33s)
+    --- PASS: TestBacklogNoopPrune1117/8 (0.50s)
+    --- PASS: TestBacklogNoopPrune1117/64 (0.91s)
+    --- PASS: TestBacklogNoopPrune1117/256 (4.51s)
+=== RUN   TestBacklogWinDoor1117
+    zeros3_backlog_windoor1117_test.go:82: windoor1117 empty_generations=1024 wall_ns=9237454 alloc=6553600
+--- PASS: TestBacklogWinDoor1117 (0.02s)
+=== RUN   TestBacklogWinDoor1117NativeSpan
+    zeros3_backlog_windoor1117_test.go:189: windoor1117 native ranges=192 preproof_window_stats={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:1 Corrupt:0 Bytes:100096 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:18 SpanMisses:1 SpanKept:0} door_used=true
+--- PASS: TestBacklogWinDoor1117NativeSpan (89.79s)
+PASS

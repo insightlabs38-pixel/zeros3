@@ -1,0 +1,9 @@
+# Corpus provenance and reproduction
+
+Four exact public CSV files listed in `sources.tsv`, retrieved through read-only GitHub connector on 2026-12-24 with full base64 content, decoded and verified against Git blob and SHA-256; recreate by fetching the exact repository/commit/path and checking both identities. No protected music or private user data. The archive includes the pin table and runnable tests, not a third-party dataset redistribution requirement.
+
+- Vega catalog at commit26a83be04c055de257b9807d189a8ee409a14935 `datapackage.json`: Seattle weather derived from NOAA NCDC daily records and categorical weather synthesized by repository script; catalog labels U.S.-government public-domain data. Airports catalog attributes FAA NASR, original processing source not exact, open U.S.-government data classification; preserve catalog caveat. [Vega dataset catalog](https://github.com/vega/vega-datasets/blob/26a83be04c055de257b9807d189a8ee409a14935/datapackage.json).
+- GDP: World Bank WDI GDP current USD indicator NY.GDP.MKTP.CD, packaged by [DataHub GDP](https://datahub.io/core/gdp), metadata in exact source repository declares CC-BY-4.0. [Pinned metadata](https://github.com/datasets/gdp/blob/f25fd68097e2e0e7503b4395e1a3d459f3835320/datapackage.json).
+- Population: World Bank WDI indicator SP.POP.TOTL, packaged by [DataHub population](https://datahub.io/core/population); repository metadata declares ODC-PDDL-1.0. [Pinned metadata](https://github.com/datasets/population/blob/e4add90c036201a59e6d31b684386e43568c6600/datapackage.json).
+
+The study intentionally reads factual records for storage measurements, not forecasting, investment advice, or statistical inference about their content. The held-out Go text control is an existing pinned ZeroS3 campaign source. Exact source identity, not dataset names, is required for repetition.

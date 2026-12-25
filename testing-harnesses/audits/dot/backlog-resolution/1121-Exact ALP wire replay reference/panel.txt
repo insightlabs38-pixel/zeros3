@@ -1,0 +1,10 @@
+=== RUN   TestBacklogALPReplay1121
+    zeros3_backlog_alpreplay1121_test.go:234: alpreplay1121 column=float_alp_1024 pages=5 vectors=10 lanes=9024 delta_mismatch=0 exception_delta_mismatch=0 original_alp=20077 structure=3321 original_packed=10444 compressed_residual=114 logical_exception_bytes=6312 incremental_recipe_lower_bound=3435
+    zeros3_backlog_alpreplay1121_test.go:234: alpreplay1121 column=double_alp_1024 pages=5 vectors=10 lanes=9024 delta_mismatch=0 exception_delta_mismatch=0 original_alp=26365 structure=3297 original_packed=10700 compressed_residual=119 logical_exception_bytes=12368 incremental_recipe_lower_bound=3416
+    zeros3_backlog_alpreplay1121_test.go:234: alpreplay1121 column=float_alp_4096 pages=5 vectors=6 lanes=9024 delta_mismatch=0 exception_delta_mismatch=0 original_alp=21433 structure=3269 original_packed=11852 compressed_residual=80 logical_exception_bytes=6312 incremental_recipe_lower_bound=3349
+    zeros3_backlog_alpreplay1121_test.go:234: alpreplay1121 column=double_alp_4096 pages=5 vectors=6 lanes=9024 delta_mismatch=0 exception_delta_mismatch=0 original_alp=27705 structure=3229 original_packed=12108 compressed_residual=85 logical_exception_bytes=12368 incremental_recipe_lower_bound=3314
+    zeros3_backlog_alpreplay1121_test.go:234: alpreplay1121 column=float_alp_32 pages=5 vectors=282 lanes=9024 delta_mismatch=1 exception_delta_mismatch=1 original_alp=23613 structure=6857 original_packed=10444 compressed_residual=12093 logical_exception_bytes=6312 incremental_recipe_lower_bound=18950
+    zeros3_backlog_alpreplay1121_test.go:234: alpreplay1121 column=double_alp_32 pages=5 vectors=282 lanes=9024 delta_mismatch=1 exception_delta_mismatch=1 original_alp=30989 structure=7921 original_packed=10700 compressed_residual=12098 logical_exception_bytes=12368 incremental_recipe_lower_bound=20019
+    zeros3_backlog_alpreplay1121_test.go:239: All ALP page value streams exactly reconstructed. Residual estimate excludes its own length framing, logical value storage and compressed outer-Zstd recipes; not a native storage claim.
+--- PASS: TestBacklogALPReplay1121 (0.11s)
+PASS

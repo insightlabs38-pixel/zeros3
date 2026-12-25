@@ -1,0 +1,8 @@
+# REAPI rolling table specification versus official vectors
+Independent direct comparison, 2026-12-24; no external communications.
+
+The exact REAPI source snapshot (blob 67615206f8386fd412bae02e5b2abe75a87160cc) describes gear constants for both FAST_CDC_2020 and REP_MAX_CDC as high 64 bits of MD5 of byte(i). Interpreted literally as a single octet, the first constant is 0x93b885adfe0da089. The actual upstream FastCDC table begins 0x3b5d3c7d207e37dc. Computing the high 64 bits of MD5 of a 64-byte string made by repeating byte(i) gives every one of the 256 upstream table constants exactly.
+
+On the official RepMax test image and three pinned official vector panels, a literal single-octet table matches only the uniform horizon-zero case. The upstream table gives all exact offsets, lengths and SHA-256s in all three panels. This is consistent with a missing repeated-byte detail in the comment. The independent Python script uses a simple repeated-max algorithm and the exact published inputs. Go reference verification is queued. The FastCDC source comment has the same notation but we have **not** independently tested its vectors here. The finding is a documentation/interop ambiguity, not a security issue; do not claim arbitrary third-party compatibility or send an issue without separate user authorization.
+
+Sources: [remote_execution.proto](https://github.com/bazelbuild/remote-apis/blob/main/build/bazel/remote/execution/v2/remote_execution.proto), [RepMax vectors](https://github.com/bazelbuild/remote-apis/blob/main/build/bazel/remote/execution/v2/repmaxcdc_test_vectors.txt), [upstream table](https://github.com/buildbarn/go-cdc/blob/v0.0.10/gear_table.go). Vector and JPEG blob/whole SHA pins in README. 

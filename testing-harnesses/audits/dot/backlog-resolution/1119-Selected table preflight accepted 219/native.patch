@@ -1,0 +1,41 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -11032,7 +11032,8 @@
+ 	// gain is a selection's expected freed bytes: Reclaimable plus, for a
+ 	// fully raw pack, the estimated compression saving (DF72). Set only
+ 	// by the selections that rank by it.
+-	gain int64
++	gain      int64
++	tableGain bool // selected for current table recoding, not the old pack's codec policy
+ 	// optional: selected only for its compression gain, with nothing to
+ 	// reclaim (discretionary work, DF83).
+ 	optional  bool
+@@ -58228,6 +58229,7 @@
+ 			continue // unreadable: left to verify and repair
+ 		}
+ 		if u.gain = u.gainOf(float64(stored-coded) / float64(max(1, u.LiveLogicalBytes))); stored > 0 && float64(stored-coded) >= minBenefit*float64(stored) {
++			u.tableGain = true
+ 			sel = append(sel, u)
+ 			res.TableSelected++
+ 		}
+@@ -59760,7 +59762,10 @@
+ 			}
+ 			comp.static = slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecStatic })
+ 			comp.num = slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecNum })
+-			comp.tab = slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecTable })
++			// A sampled table gain explicitly requests evaluation with the current
++			// table coder, even when no old record used it. Still keep the pack
++			// only if every resulting codec and payload is exactly unchanged.
++			comp.tab = u.tableGain && packTables || slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecTable })
+ 			info, _, err := verifyPackFileWhile(paths[u.idx], func(e packEntry, data, stored []byte) bool {
+ 				res.PreflightReadBytes += int64(len(data))
+ 				encoded, codec := comp.encode(data)
+@@ -151062,7 +151067,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "dc305bd4f09120a0974249ca3c30581dd03b6c97387692e8c9b3aaa940e23ee7"
++const rgProducerSource = "05c636c751d40dca067c76d5432e105c9963790b388370fb72750a7b502cbf83"
+ 
+ // END rgProducerSource
+ 

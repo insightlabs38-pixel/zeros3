@@ -1,0 +1,58 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -151062,7 +151062,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "dc305bd4f09120a0974249ca3c30581dd03b6c97387692e8c9b3aaa940e23ee7"
++const rgProducerSource = "1a6bc1196dbe1e6b85c9aec38c0d811b4fbe3b6fa14a72610f13231b1dbeb463"
+ 
+ // END rgProducerSource
+ 
+@@ -160793,9 +160793,12 @@
+ 	SpanHits, SpanMisses, SpanKept                  int64 // DF134: small served requests, and the blocks they left
+ }
+ 
++type winSpanDoor [spanDoor]atomic.Uint64
++
+ type winCache struct {
+-	budget int64
+-	door   [spanDoor]atomic.Uint64 // DF134: keys of spans touched before
++	budget   int64
++	door     atomic.Pointer[winSpanDoor] // lazily allocated per cache generation, DF134 span touches
++	doorOnce sync.Once
+ 	// collecting is what long repeats hold until they are kept or dropped (DF134).
+ 	collecting atomic.Int64
+ 	sh         [winShards]winShard
+@@ -161439,14 +161442,27 @@
+ }
+ 
+ // doorOf is the door slot of span k and what a touch leaves there.
++func winDoorHash(k winKey) uint64 {
++	return (binary.LittleEndian.Uint64(k.rep[8:16])^uint64(k.idx))*0x9e3779b97f4a7c15 | 1
++}
++
+ func (c *winCache) doorOf(k winKey) (*atomic.Uint64, uint64) {
+-	h := (binary.LittleEndian.Uint64(k.rep[8:16])^uint64(k.idx))*0x9e3779b97f4a7c15 | 1
+-	return &c.door[h>>32%spanDoor], h
++	h := winDoorHash(k)
++	d := c.door.Load()
++	if d == nil {
++		c.doorOnce.Do(func() { c.door.Store(new(winSpanDoor)) })
++		d = c.door.Load()
++	}
++	return &d[h>>32%spanDoor], h
+ }
+ 
+ func (c *winCache) touched(k winKey) bool {
+-	door, h := c.doorOf(k)
+-	return door.Load() == h
++	d := c.door.Load()
++	if d == nil {
++		return false
++	}
++	h := winDoorHash(k)
++	return d[h>>32%spanDoor].Load() == h
+ }
+ 
+ // keepSpan adds block k; first: on its first touch.
