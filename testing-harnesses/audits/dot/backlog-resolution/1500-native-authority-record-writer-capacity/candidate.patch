@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -134761,7 +134761,17 @@
+ 	if r.Size < 1 || len(r.Sketch) > 16 || len(r.Bases) > xdMaxBases || len(r.Pieces) > authMaxPieces || r.Depth > authHardDepth {
+ 		return nil, errAuthLimit
+ 	}
+-	b := append([]byte(authMagic), authRecVersion, r.Form, r.Depth)
++	var b []byte
++	if len(r.Pieces) >= 64 {
++		// Most normal packed piece lengths need two or three varint bytes.
++		// Bound the initial capacity rather than imposing a record size cap.
++		hint := min(1<<20, 128+8*len(r.Sketch)+42*len(r.Bases)+35*len(r.Pieces))
++		b = make([]byte, 0, hint)
++		b = append(b, authMagic...)
++	} else {
++		b = []byte(authMagic)
++	}
++	b = append(b, authRecVersion, r.Form, r.Depth)
+ 	b = append(b, r.SHA[:]...)
+ 	b = binary.AppendUvarint(b, uint64(r.Size))
+ 	b = binary.AppendUvarint(b, r.Gen)

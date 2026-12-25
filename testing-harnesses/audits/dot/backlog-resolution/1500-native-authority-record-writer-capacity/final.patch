@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -134761,7 +134761,17 @@
+ 	if r.Size < 1 || len(r.Sketch) > 16 || len(r.Bases) > xdMaxBases || len(r.Pieces) > authMaxPieces || r.Depth > authHardDepth {
+ 		return nil, errAuthLimit
+ 	}
+-	b := append([]byte(authMagic), authRecVersion, r.Form, r.Depth)
++	var b []byte
++	if len(r.Pieces) >= 64 {
++		// Most normal packed piece lengths need two or three varint bytes.
++		// Bound the initial capacity rather than imposing a record size cap.
++		hint := min(1<<20, 128+8*len(r.Sketch)+42*len(r.Bases)+35*len(r.Pieces))
++		b = make([]byte, 0, hint)
++		b = append(b, authMagic...)
++	} else {
++		b = []byte(authMagic)
++	}
++	b = append(b, authRecVersion, r.Form, r.Depth)
+ 	b = append(b, r.SHA[:]...)
+ 	b = binary.AppendUvarint(b, uint64(r.Size))
+ 	b = binary.AppendUvarint(b, r.Gen)
+@@ -154477,7 +154487,7 @@
+ //
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+-	'C': "fc495bdd6ba79fabcc902e7967b2f01844cdfadd3c17250c9011f4c7b95b2403",
++	'C': "1c794de75f771e02b17340d2f860662aa2872fd8d69be1775fc2690a1cc8552e",
+ 	'D': "c3e57dd27be008b2754d46c50a00166790e9346d371d490fc4ccb1f9e0efd06b",
+ 	'E': "c3e57dd27be008b2754d46c50a00166790e9346d371d490fc4ccb1f9e0efd06b",
+ 	'F': "",
+@@ -154487,8 +154497,8 @@
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "96b78c34cb8ad1b846d72eb788628a348560b90cd72876e8aa02b966ea33dcfa",
+-	'P': "96b78c34cb8ad1b846d72eb788628a348560b90cd72876e8aa02b966ea33dcfa",
++	'O': "b00da7ca4ab2b622506f96ef52c38eac3e7b79c14102877258f37ec738abfa51",
++	'P': "b00da7ca4ab2b622506f96ef52c38eac3e7b79c14102877258f37ec738abfa51",
+ 	'R': "2ec2207d2aae76e0c455e8835f15b60a6c242363d86df0041d8231a6e26d2e5e",
+ 	'S': "a11a4c87412eb17cced0bbbbcea508034f75d9ebd1c5f16db5b1988846e8546f",
+ 	'Z': "",
+@@ -154500,7 +154510,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "fd655a7d8d26a34f800eb0030a0e17a0f9a73557ba5b643516925bae9749732d"
++const rgProducerSource = "b1f39363a068401119ed7cc57629548ae8289ce0232f84ac860a7363215ca21b"
+ 
+ // END rgProducerSource
+ 

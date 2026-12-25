@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -144801,15 +144801,28 @@
+ 			if node.err != nil {
+ 				node.metadata, node.err = true, nil
+ 			}
++			if node.err != nil {
++				return node
++			}
++			out.components += len(chunks)
++			for _, chunk := range chunks {
++				node.direct = node.direct || damage[chunk.SHA256]
++			}
+ 		} else {
+-			chunks, node.err = s.authRecordChunks(record)
+-		}
+-		if node.err != nil {
+-			return node
+-		}
+-		out.components += len(chunks)
+-		for _, chunk := range chunks {
+-			node.direct = node.direct || damage[chunk.SHA256]
++			// Pin and delta pieces are already decoded into exact native
++			// digests. Count every piece and format only the lookup key,
++			// without constructing a temporary parallel list of strings.
++			out.components += len(record.Pieces)
++			if len(damage) != 0 {
++				var key [64]byte
++				for _, piece := range record.Pieces {
++					hex.Encode(key[:], piece.SHA[:])
++					if damage[string(key[:])] {
++						node.direct = true
++						break
++					}
++				}
++			}
+ 		}
+ 		node.affected = node.direct || node.metadata
+ 		maxDepth := byte(0)
+@@ -154500,7 +154513,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "fd655a7d8d26a34f800eb0030a0e17a0f9a73557ba5b643516925bae9749732d"
++const rgProducerSource = "d4ab296e9948b65a3743660ba95a21bc45976d91cc146e0d8bf480ca4364f10d"
+ 
+ // END rgProducerSource
+ 
