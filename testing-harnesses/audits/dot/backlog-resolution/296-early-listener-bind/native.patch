@@ -1,0 +1,97 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -146,25 +146,25 @@
+ //    85876    Snapshots and restore
+ //    88555    Structural diff and inspect (introspection)
+ //    89123    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+-//    91760    Portable snapshot bundles (`zeros3 bundle`)
+-//    93699    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    94579    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   114667    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   128773    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   137359    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   138456    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   139595    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   141032    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   142269    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   143724    Verified decoded-window cache (B9)
+-//   146497    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   147842    Windowed and estimated similarity deltas (extracted dcore)
+-//   150522    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   158709    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   164981    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   167202    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   170868    CLI dispatch, HTTP server/startup, and main
+-//   191554    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    91778    Portable snapshot bundles (`zeros3 bundle`)
++//    93717    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    94597    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   114685    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   128791    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   137377    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   138474    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   139613    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   141050    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   142287    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   143742    Verified decoded-window cache (B9)
++//   146515    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   147860    Windowed and estimated similarity deltas (extracted dcore)
++//   150540    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   158727    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   164999    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   167220    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
++//   170886    CLI dispatch, HTTP server/startup, and main
++//   191572    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -91017,6 +91017,24 @@
+ 		os.Exit(2)
+ 	}
+ 
++	// Reserve the socket before opening the store. In-use or invalid
++	// addresses must not create or initialize a store merely to discover
++	// that the server cannot listen. HTTP/TLS serving still starts only
++	// after the store and handler finish initialization.
++	listenAddr := *addr
++	if listenAddr == "" {
++		// Match the standard ListenAndServe / ListenAndServeTLS defaults.
++		listenAddr = ":http"
++		if *tlsCert != "" {
++			listenAddr = ":https"
++		}
++	}
++	listener, err := net.Listen("tcp", listenAddr)
++	if err != nil {
++		log.Fatalf("zeros3: serve failed: %v", err)
++	}
++	defer listener.Close()
++
+ 	// A running server holds a SHARED advisory lock on the store for its
+ 	// whole lifetime -- see section 13b -- so that destructive `gc -apply`
+ 	// (which requires EXCLUSIVE ownership) refuses safely instead of
+@@ -91130,12 +91148,12 @@
+ 	}
+ 	go func() {
+ 		if useTLS {
+-			// P1-C3: ordinary stdlib ListenAndServeTLS -- same handler,
++			// P1-C3: ordinary stdlib ServeTLS -- same handler,
+ 			// same hardening/shutdown above, no custom crypto/tls.Config,
+ 			// no ACME/cert generation/renewal/mTLS.
+-			serveErr <- httpServer.ListenAndServeTLS(*tlsCert, *tlsKey)
++			serveErr <- httpServer.ServeTLS(listener, *tlsCert, *tlsKey)
+ 		} else {
+-			serveErr <- httpServer.ListenAndServe()
++			serveErr <- httpServer.Serve(listener)
+ 		}
+ 	}()
+ 
+@@ -135530,7 +135548,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3ee5712825b8d61e630cb94645ebc09d6cef3566e8b11da6d6c320196553f8dd"
++const rgProducerSource = "4818a45400361676a93361d06bb6f2670717d323f140b5c45a698e080b7e0609"
+ 
+ // END rgProducerSource
+ 
