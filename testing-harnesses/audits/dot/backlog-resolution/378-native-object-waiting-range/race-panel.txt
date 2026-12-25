@@ -1,0 +1,117 @@
+=== RUN   TestBacklogObjectWait378
+    zeros3_backlog_objectwait378_test.go:148: native=false exact_ranges=384 ack_relative_p50=2.812516ms p95=5.672099ms min=-468.804µs max=7.181286ms
+    zeros3_backlog_objectwait378_test.go:148: native=true exact_ranges=384 ack_relative_p50=304.059µs p95=2.598052ms min=-1.676711ms max=7.241442ms
+--- PASS: TestBacklogObjectWait378 (0.46s)
+=== RUN   TestBacklogObjectWait378Lifecycle
+--- PASS: TestBacklogObjectWait378Lifecycle (0.03s)
+=== RUN   TestDF143AppendExactness
+--- PASS: TestDF143AppendExactness (20.64s)
+=== RUN   TestDF143AppendRefusals
+--- PASS: TestDF143AppendRefusals (0.15s)
+=== RUN   TestDF143AppendRaceOneWinner
+--- PASS: TestDF143AppendRaceOneWinner (0.09s)
+=== RUN   TestDF143AppendKeepsNoHistoryRow
+--- PASS: TestDF143AppendKeepsNoHistoryRow (0.07s)
+=== RUN   TestDF143AppendSnapshotMaintenanceReopen
+--- PASS: TestDF143AppendSnapshotMaintenanceReopen (3.19s)
+=== RUN   TestDF143HelperProcess
+--- PASS: TestDF143HelperProcess (0.00s)
+=== RUN   TestDF143AppendKilled
+=== RUN   TestDF143AppendKilled/after-manifest-published
+=== RUN   TestDF143AppendKilled/after-journal-sync
+--- PASS: TestDF143AppendKilled (0.17s)
+    --- PASS: TestDF143AppendKilled/after-manifest-published (0.07s)
+    --- PASS: TestDF143AppendKilled/after-journal-sync (0.11s)
+=== RUN   TestDF143StreamSegmentsRetentionSnapshot
+--- PASS: TestDF143StreamSegmentsRetentionSnapshot (1.08s)
+=== RUN   TestDF143BoundarySearch
+--- PASS: TestDF143BoundarySearch (2.45s)
+=== RUN   TestDF143MergeBounds
+--- PASS: TestDF143MergeBounds (0.00s)
+=== RUN   TestDF143AppendRetryIdentity
+--- PASS: TestDF143AppendRetryIdentity (0.08s)
+=== RUN   TestDF143NativePath
+--- PASS: TestDF143NativePath (0.01s)
+=== RUN   TestDF143AppendClient
+--- PASS: TestDF143AppendClient (0.10s)
+=== RUN   TestDF143AppendForeignBases
+--- PASS: TestDF143AppendForeignBases (14.15s)
+=== RUN   TestDF143AppendBodyModes
+--- PASS: TestDF143AppendBodyModes (0.89s)
+=== RUN   TestDF143AppendRetiredBase
+--- PASS: TestDF143AppendRetiredBase (8.30s)
+=== RUN   TestDF143AppendDuringMaintenance
+--- PASS: TestDF143AppendDuringMaintenance (1.35s)
+=== RUN   TestDF146ReplayMatrix
+=== RUN   TestDF146ReplayMatrix/folded
+=== RUN   TestDF146ReplayMatrix/foldedReplayed
+=== RUN   TestDF146ReplayMatrix/same
+=== RUN   TestDF146ReplayMatrix/replayed
+=== RUN   TestDF146ReplayMatrix/checkpointed
+=== RUN   TestDF146ReplayMatrix/sealed
+--- PASS: TestDF146ReplayMatrix (4.18s)
+    --- PASS: TestDF146ReplayMatrix/folded (1.04s)
+    --- PASS: TestDF146ReplayMatrix/foldedReplayed (1.57s)
+    --- PASS: TestDF146ReplayMatrix/same (0.28s)
+    --- PASS: TestDF146ReplayMatrix/replayed (0.25s)
+    --- PASS: TestDF146ReplayMatrix/checkpointed (0.30s)
+    --- PASS: TestDF146ReplayMatrix/sealed (0.75s)
+=== RUN   TestDF146Mismatch
+--- PASS: TestDF146Mismatch (0.04s)
+=== RUN   TestDF146Refusals
+--- PASS: TestDF146Refusals (0.06s)
+=== RUN   TestDF146BatchCommit
+--- PASS: TestDF146BatchCommit (0.02s)
+=== RUN   TestDF146LongHistory
+--- PASS: TestDF146LongHistory (0.96s)
+=== RUN   TestDF146ConcurrentAttempts
+--- PASS: TestDF146ConcurrentAttempts (0.13s)
+=== RUN   TestDF146Marks
+--- PASS: TestDF146Marks (0.19s)
+=== RUN   TestDF146PruneKeepsReceipts
+--- PASS: TestDF146PruneKeepsReceipts (0.03s)
+=== RUN   TestDF146SupersededLog
+--- PASS: TestDF146SupersededLog (0.68s)
+=== RUN   TestDF146HelperProcess
+--- PASS: TestDF146HelperProcess (0.00s)
+=== RUN   TestDF146Killed
+=== RUN   TestDF146Killed/put/after-manifest-published
+=== PAUSE TestDF146Killed/put/after-manifest-published
+=== RUN   TestDF146Killed/put/after-journal-write-before-sync
+=== PAUSE TestDF146Killed/put/after-journal-write-before-sync
+=== RUN   TestDF146Killed/put/after-journal-sync
+=== PAUSE TestDF146Killed/put/after-journal-sync
+=== RUN   TestDF146Killed/append/after-manifest-published
+=== PAUSE TestDF146Killed/append/after-manifest-published
+=== RUN   TestDF146Killed/append/after-journal-write-before-sync
+=== PAUSE TestDF146Killed/append/after-journal-write-before-sync
+=== RUN   TestDF146Killed/append/after-journal-sync
+=== PAUSE TestDF146Killed/append/after-journal-sync
+=== RUN   TestDF146Killed/delete/after-journal-write-before-sync
+=== PAUSE TestDF146Killed/delete/after-journal-write-before-sync
+=== RUN   TestDF146Killed/delete/after-journal-sync
+=== PAUSE TestDF146Killed/delete/after-journal-sync
+=== CONT  TestDF146Killed/put/after-journal-write-before-sync
+=== CONT  TestDF146Killed/append/after-manifest-published
+=== CONT  TestDF146Killed/delete/after-journal-sync
+=== CONT  TestDF146Killed/delete/after-journal-write-before-sync
+=== CONT  TestDF146Killed/append/after-journal-sync
+=== CONT  TestDF146Killed/put/after-journal-sync
+=== CONT  TestDF146Killed/append/after-journal-write-before-sync
+=== CONT  TestDF146Killed/put/after-manifest-published
+--- PASS: TestDF146Killed (0.00s)
+    --- PASS: TestDF146Killed/append/after-manifest-published (0.08s)
+    --- PASS: TestDF146Killed/put/after-journal-write-before-sync (0.09s)
+    --- PASS: TestDF146Killed/delete/after-journal-sync (0.09s)
+    --- PASS: TestDF146Killed/delete/after-journal-write-before-sync (0.10s)
+    --- PASS: TestDF146Killed/append/after-journal-sync (0.06s)
+    --- PASS: TestDF146Killed/put/after-journal-sync (0.12s)
+    --- PASS: TestDF146Killed/append/after-journal-write-before-sync (0.11s)
+    --- PASS: TestDF146Killed/put/after-manifest-published (0.08s)
+=== RUN   TestDF146Clients
+--- PASS: TestDF146Clients (0.09s)
+=== RUN   TestDF146AcrossHandoff
+--- PASS: TestDF146AcrossHandoff (0.04s)
+=== RUN   TestDF146JournalFrameFrom
+--- PASS: TestDF146JournalFrameFrom (0.14s)
+PASS

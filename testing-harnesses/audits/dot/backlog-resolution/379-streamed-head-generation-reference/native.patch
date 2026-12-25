@@ -1,0 +1,147 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -166,10 +166,10 @@
+ //   160437    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+ //   166709    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+ //   168930    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+-//   173607    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+-//   175927    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+-//   180674    CLI dispatch, HTTP server/startup, and main
+-//   201362    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   173665    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
++//   175985    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
++//   180738    CLI dispatch, HTTP server/startup, and main
++//   201426    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -137258,7 +137258,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9abb43b181d30ba99a6df37f88751bb5928866ff5944096f8fafc4484367249a"
++const rgProducerSource = "5aaf52d4a731d1b0b8ccfba3814efea62f04384d28735aa34f054a06e3443238"
+ 
+ // END rgProducerSource
+ 
+@@ -169907,19 +169907,71 @@
+ 	}
+ 	out := make([]uint64, 0, len(ents))
+ 	for _, e := range ents {
+-		if k == volumeKind && strings.HasSuffix(e.Name(), volLogExt) {
+-			continue // flushed edits after a generation (section 16z2)
+-		}
+-		h, ok := strings.CutSuffix(e.Name(), k.ext)
+-		g, perr := strconv.ParseUint(h, 16, 64)
+-		if !ok || len(h) != 16 || perr != nil || g == 0 || strings.ToLower(h) != h || e.IsDir() {
++		g, ok := rootDirEntryGen(k, e)
++		if !ok {
+ 			return nil, fmt.Errorf("%w: unexpected entry %s/%s", k.corrupt, id, e.Name())
+ 		}
+-		out = append(out, g)
++		if g != 0 {
++			out = append(out, g)
++		}
+ 	}
+ 	return out, nil // ReadDir sorts names, and the numbers have a fixed width
+ }
+ 
++// A zero with ok reports a volume flush log, not a generation.
++func rootDirEntryGen(k *rootKind, e fs.DirEntry) (g uint64, ok bool) {
++	if k == volumeKind && strings.HasSuffix(e.Name(), volLogExt) {
++		return 0, true
++	}
++	h, ok := strings.CutSuffix(e.Name(), k.ext)
++	g, perr := strconv.ParseUint(h, 16, 64)
++	return g, ok && len(h) == 16 && perr == nil && g != 0 && strings.ToLower(h) == h && !e.IsDir()
++}
++
++// rootHeadGeneration validates the same directory entries as rootGenerations
++// but keeps only the greatest generation. The bounded unsorted enumeration
++// avoids a full slice and sort for head-only reads. On multiple bad names,
++// report the first in the original sorted order. A directory error takes
++// precedence over entry errors, just as os.ReadDir did.
++func (s *Store) rootHeadGeneration(k *rootKind, id string) (uint64, error) {
++	f, err := os.Open(s.rootDir(k, id))
++	if os.IsNotExist(err) {
++		return 0, k.none
++	}
++	if err != nil {
++		return 0, err
++	}
++	defer f.Close()
++	var head uint64
++	bad := ""
++	for {
++		ents, e := f.ReadDir(128)
++		for _, ent := range ents {
++			g, ok := rootDirEntryGen(k, ent)
++			if !ok {
++				if bad == "" || ent.Name() < bad {
++					bad = ent.Name()
++				}
++			} else {
++				head = max(head, g)
++			}
++		}
++		if e == io.EOF {
++			break
++		}
++		if e != nil {
++			return 0, e
++		}
++	}
++	if bad != "" {
++		return 0, fmt.Errorf("%w: unexpected entry %s/%s", k.corrupt, id, bad)
++	}
++	if head == 0 {
++		return 0, k.none
++	}
++	return head, nil
++}
++
+ // Volumes lists the volume IDs, sorted.
+ func (s *Store) Volumes() ([]string, error) { return s.rootIDs(volumeKind) }
+ 
+@@ -169962,11 +170014,17 @@
+ 		return nil, errNoSuchVolume
+ 	}
+ 	if gen == 0 {
+-		gens, err := s.VolumeGenerations(vol)
+-		if err != nil {
++		if s.bundles != nil {
++			rows := s.bundles.roots[volumeKind][vol]
++			if len(rows) == 0 {
++				return nil, errNoSuchVolume
++			}
++			return rows[len(rows)-1].vol, nil
++		}
++		var err error
++		if gen, err = s.rootHeadGeneration(volumeKind, vol); err != nil {
+ 			return nil, err
+ 		}
+-		gen = gens[len(gens)-1]
+ 	}
+ 	if s.bundles != nil {
+ 		if r := s.bundles.root(volumeKind, vol, gen); r != nil {
+@@ -177136,11 +177194,17 @@
+ 		return nil, errNoSuchFileTree
+ 	}
+ 	if gen == 0 {
+-		gens, err := s.FileTreeGenerations(id)
+-		if err != nil {
++		if s.bundles != nil {
++			rows := s.bundles.roots[fileTreeKind][id]
++			if len(rows) == 0 {
++				return nil, errNoSuchFileTree
++			}
++			return rows[len(rows)-1].tree, nil
++		}
++		var err error
++		if gen, err = s.rootHeadGeneration(fileTreeKind, id); err != nil {
+ 			return nil, err
+ 		}
+-		gen = gens[len(gens)-1]
+ 	}
+ 	if s.bundles != nil {
+ 		if r := s.bundles.root(fileTreeKind, id, gen); r != nil {

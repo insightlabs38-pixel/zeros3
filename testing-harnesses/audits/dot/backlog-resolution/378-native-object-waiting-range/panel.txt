@@ -1,0 +1,133 @@
+=== RUN   TestBacklogObjectWait378
+    zeros3_backlog_objectwait378_test.go:148: native=false exact_ranges=384 ack_relative_p50=2.734338ms p95=5.846529ms min=2.875µs max=8.563791ms
+    zeros3_backlog_objectwait378_test.go:148: native=true exact_ranges=384 ack_relative_p50=49.915µs p95=449.775µs min=-248.826µs max=2.18256ms
+--- PASS: TestBacklogObjectWait378 (0.34s)
+=== RUN   TestBacklogObjectWait378Lifecycle
+--- PASS: TestBacklogObjectWait378Lifecycle (0.01s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_backlog_identity_test.go:148: P: 784 declarations, digest a04ee90d596b1e3f, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_backlog_identity_test.go:148: J: 373 declarations, digest 663dfb863afb9405, escapes []
+    zeros3_backlog_identity_test.go:148: R: 86 declarations, digest 548b1393e10f48eb, escapes []
+    zeros3_backlog_identity_test.go:148: L: 4906 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Close interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Extents interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Info interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.ReadAt interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: F: 5821 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Close interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Extents interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Info interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.ReadAt interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: O: 813 declarations, digest a04ee90d596b1e3f, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_backlog_identity_test.go:148: E: 192 declarations, digest 8775707594f3334b, escapes []
+    zeros3_backlog_identity_test.go:148: H: 79 declarations, digest 9829d82c6f0de33f, escapes []
+    zeros3_backlog_identity_test.go:148: Z: 532 declarations, digest , escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: D: 192 declarations, digest 8775707594f3334b, escapes []
+    zeros3_backlog_identity_test.go:148: N: 4919 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Close interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Extents interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Info interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.ReadAt interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: C: 335 declarations, digest 890df524ccaf18a6, escapes []
+    zeros3_backlog_identity_test.go:148: S: 192 declarations, digest ab67fc4e9a555f95, escapes []
+    zeros3_backlog_identity_test.go:148: K: 4906 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Close interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Extents interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.Info interface{Close() error; Discard(off int64, n int64) error; Extents(off int64, n int64, max int) ([]main.VolumeExtent, int64, error); Flush() error; Info() main.VolumeDeviceInfo; ReadAt(p []byte, off int64) (int, error); WriteAt(p []byte, off int64) (int, error); WriteZeroes(off int64, n int64) error}.ReadAt interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (10.24s)
+=== RUN   TestDF143AppendExactness
+--- PASS: TestDF143AppendExactness (4.00s)
+=== RUN   TestDF143AppendRefusals
+--- PASS: TestDF143AppendRefusals (0.01s)
+=== RUN   TestDF143AppendRaceOneWinner
+--- PASS: TestDF143AppendRaceOneWinner (0.02s)
+=== RUN   TestDF143AppendKeepsNoHistoryRow
+--- PASS: TestDF143AppendKeepsNoHistoryRow (0.02s)
+=== RUN   TestDF143AppendSnapshotMaintenanceReopen
+--- PASS: TestDF143AppendSnapshotMaintenanceReopen (0.31s)
+=== RUN   TestDF143HelperProcess
+--- PASS: TestDF143HelperProcess (0.00s)
+=== RUN   TestDF143AppendKilled
+=== RUN   TestDF143AppendKilled/after-manifest-published
+=== RUN   TestDF143AppendKilled/after-journal-sync
+--- PASS: TestDF143AppendKilled (0.07s)
+    --- PASS: TestDF143AppendKilled/after-manifest-published (0.03s)
+    --- PASS: TestDF143AppendKilled/after-journal-sync (0.04s)
+=== RUN   TestDF143StreamSegmentsRetentionSnapshot
+--- PASS: TestDF143StreamSegmentsRetentionSnapshot (0.42s)
+=== RUN   TestDF143BoundarySearch
+--- PASS: TestDF143BoundarySearch (0.07s)
+=== RUN   TestDF143MergeBounds
+--- PASS: TestDF143MergeBounds (0.00s)
+=== RUN   TestDF143AppendRetryIdentity
+--- PASS: TestDF143AppendRetryIdentity (0.01s)
+=== RUN   TestDF143NativePath
+--- PASS: TestDF143NativePath (0.00s)
+=== RUN   TestDF143AppendClient
+--- PASS: TestDF143AppendClient (0.06s)
+=== RUN   TestDF143AppendForeignBases
+--- PASS: TestDF143AppendForeignBases (2.06s)
+=== RUN   TestDF143AppendBodyModes
+--- PASS: TestDF143AppendBodyModes (0.52s)
+=== RUN   TestDF143AppendRetiredBase
+--- PASS: TestDF143AppendRetiredBase (1.27s)
+=== RUN   TestDF143AppendDuringMaintenance
+--- PASS: TestDF143AppendDuringMaintenance (0.20s)
+=== RUN   TestDF146ReplayMatrix
+=== RUN   TestDF146ReplayMatrix/checkpointed
+=== RUN   TestDF146ReplayMatrix/sealed
+=== RUN   TestDF146ReplayMatrix/folded
+=== RUN   TestDF146ReplayMatrix/foldedReplayed
+=== RUN   TestDF146ReplayMatrix/same
+=== RUN   TestDF146ReplayMatrix/replayed
+--- PASS: TestDF146ReplayMatrix (0.59s)
+    --- PASS: TestDF146ReplayMatrix/checkpointed (0.06s)
+    --- PASS: TestDF146ReplayMatrix/sealed (0.08s)
+    --- PASS: TestDF146ReplayMatrix/folded (0.16s)
+    --- PASS: TestDF146ReplayMatrix/foldedReplayed (0.18s)
+    --- PASS: TestDF146ReplayMatrix/same (0.05s)
+    --- PASS: TestDF146ReplayMatrix/replayed (0.06s)
+=== RUN   TestDF146Mismatch
+--- PASS: TestDF146Mismatch (0.01s)
+=== RUN   TestDF146Refusals
+--- PASS: TestDF146Refusals (0.01s)
+=== RUN   TestDF146BatchCommit
+--- PASS: TestDF146BatchCommit (0.01s)
+=== RUN   TestDF146LongHistory
+--- PASS: TestDF146LongHistory (0.19s)
+=== RUN   TestDF146ConcurrentAttempts
+--- PASS: TestDF146ConcurrentAttempts (0.07s)
+=== RUN   TestDF146Marks
+--- PASS: TestDF146Marks (0.02s)
+=== RUN   TestDF146PruneKeepsReceipts
+--- PASS: TestDF146PruneKeepsReceipts (0.01s)
+=== RUN   TestDF146SupersededLog
+--- PASS: TestDF146SupersededLog (0.08s)
+=== RUN   TestDF146HelperProcess
+--- PASS: TestDF146HelperProcess (0.00s)
+=== RUN   TestDF146Killed
+=== RUN   TestDF146Killed/put/after-manifest-published
+=== PAUSE TestDF146Killed/put/after-manifest-published
+=== RUN   TestDF146Killed/put/after-journal-write-before-sync
+=== PAUSE TestDF146Killed/put/after-journal-write-before-sync
+=== RUN   TestDF146Killed/put/after-journal-sync
+=== PAUSE TestDF146Killed/put/after-journal-sync
+=== RUN   TestDF146Killed/append/after-manifest-published
+=== PAUSE TestDF146Killed/append/after-manifest-published
+=== RUN   TestDF146Killed/append/after-journal-write-before-sync
+=== PAUSE TestDF146Killed/append/after-journal-write-before-sync
+=== RUN   TestDF146Killed/append/after-journal-sync
+=== PAUSE TestDF146Killed/append/after-journal-sync
+=== RUN   TestDF146Killed/delete/after-journal-write-before-sync
+=== PAUSE TestDF146Killed/delete/after-journal-write-before-sync
+=== RUN   TestDF146Killed/delete/after-journal-sync
+=== PAUSE TestDF146Killed/delete/after-journal-sync
+=== CONT  TestDF146Killed/put/after-manifest-published
+=== CONT  TestDF146Killed/append/after-journal-write-before-sync
+=== CONT  TestDF146Killed/delete/after-journal-sync
+=== CONT  TestDF146Killed/delete/after-journal-write-before-sync
+=== CONT  TestDF146Killed/append/after-journal-sync
+=== CONT  TestDF146Killed/put/after-journal-sync
+=== CONT  TestDF146Killed/append/after-manifest-published
+=== CONT  TestDF146Killed/put/after-journal-write-before-sync
+--- PASS: TestDF146Killed (0.00s)
+    --- PASS: TestDF146Killed/append/after-journal-write-before-sync (0.02s)
+    --- PASS: TestDF146Killed/put/after-manifest-published (0.02s)
+    --- PASS: TestDF146Killed/delete/after-journal-write-before-sync (0.02s)
+    --- PASS: TestDF146Killed/delete/after-journal-sync (0.02s)
+    --- PASS: TestDF146Killed/append/after-journal-sync (0.01s)
+    --- PASS: TestDF146Killed/put/after-journal-sync (0.01s)
+    --- PASS: TestDF146Killed/append/after-manifest-published (0.02s)
+    --- PASS: TestDF146Killed/put/after-journal-write-before-sync (0.01s)
+=== RUN   TestDF146Clients
+--- PASS: TestDF146Clients (0.04s)
+=== RUN   TestDF146AcrossHandoff
+--- PASS: TestDF146AcrossHandoff (0.01s)
+=== RUN   TestDF146JournalFrameFrom
+--- PASS: TestDF146JournalFrameFrom (0.09s)
+PASS

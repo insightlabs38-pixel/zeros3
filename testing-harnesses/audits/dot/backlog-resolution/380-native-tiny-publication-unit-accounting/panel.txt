@@ -1,0 +1,12 @@
+=== RUN   TestBacklogTxnUnitPrice380
+=== RUN   TestBacklogTxnUnitPrice380/1024
+    zeros3_backlog_unitprice380_test.go:142: bytes_each=1024 total_puts=384 unsealed_units=384 exact_put_frames=384 with_predecessor=128 fallback=0 current_unit_bytes=98048 modeled_unit_bytes=90752 actual_journal_payload_bytes=45440 duplicate_metadata_saving=7296 logical_object_bytes=393216
+=== RUN   TestBacklogTxnUnitPrice380/4096
+    zeros3_backlog_unitprice380_test.go:142: bytes_each=4096 total_puts=384 unsealed_units=384 exact_put_frames=384 with_predecessor=128 fallback=0 current_unit_bytes=98048 modeled_unit_bytes=90752 actual_journal_payload_bytes=45440 duplicate_metadata_saving=7296 logical_object_bytes=1572864
+=== RUN   TestBacklogTxnUnitPrice380/16384
+    zeros3_backlog_unitprice380_test.go:142: bytes_each=16384 total_puts=384 unsealed_units=384 exact_put_frames=384 with_predecessor=128 fallback=0 current_unit_bytes=98560 modeled_unit_bytes=90880 actual_journal_payload_bytes=45952 duplicate_metadata_saving=7680 logical_object_bytes=6291456
+--- PASS: TestBacklogTxnUnitPrice380 (0.17s)
+    --- PASS: TestBacklogTxnUnitPrice380/1024 (0.02s)
+    --- PASS: TestBacklogTxnUnitPrice380/4096 (0.03s)
+    --- PASS: TestBacklogTxnUnitPrice380/16384 (0.09s)
+PASS
