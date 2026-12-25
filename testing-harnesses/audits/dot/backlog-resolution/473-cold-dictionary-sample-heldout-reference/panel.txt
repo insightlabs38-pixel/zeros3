@@ -1,0 +1,175 @@
+=== RUN   TestBacklogDictFloor473
+=== RUN   TestBacklogDictFloor473/Go-held
+    zeros3_backlog_dictfloor473_test.go:79: family=Go-held size=262144 source_sha=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68 sample_sha=1db3436e0c8526885a74b9cbfdab14496629c893ac9f6bd95b4a1b7353b90dbf records=1
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=0 size=262144 pack=79612 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=160.25962ms verify=2.41703ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=0 size=262144 pack=79612 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=136.278394ms verify=2.643482ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=0 size=262144 pack=79612 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=132.743415ms verify=2.973115ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=1 size=262144 pack=79612 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=147.970256ms verify=5.158706ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=1 size=262144 pack=79612 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=164.618693ms verify=3.028208ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=1 size=262144 pack=79612 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=163.488471ms verify=2.565445ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=2 size=262144 pack=79612 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=178.73119ms verify=4.021269ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=2 size=262144 pack=79612 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=156.647915ms verify=86.303411ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=2 size=262144 pack=79612 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=331.537405ms verify=6.159932ms
+    zeros3_backlog_dictfloor473_test.go:79: family=Go-held size=524288 source_sha=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68 sample_sha=c8d95884f27b7d9102f0078b95a1b9c16bdc6efea6e2ebcc24d0cabceb1a26da records=5
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=0 size=524288 pack=159217 pack_delta=0 same_stored_records=true dictionary_payload=26380 probe=262144 reused=4 encode=385.505493ms verify=8.684631ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=0 size=524288 pack=159217 pack_delta=0 same_stored_records=true dictionary_payload=26380 probe=65536 reused=1 encode=228.822613ms verify=9.407543ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=0 size=524288 pack=159217 pack_delta=0 same_stored_records=true dictionary_payload=26380 probe=131072 reused=2 encode=244.786383ms verify=9.55502ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=1 size=524288 pack=159217 pack_delta=0 same_stored_records=true dictionary_payload=26380 probe=65536 reused=1 encode=280.413171ms verify=8.212963ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=1 size=524288 pack=159217 pack_delta=0 same_stored_records=true dictionary_payload=26380 probe=131072 reused=2 encode=317.639802ms verify=7.722232ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=1 size=524288 pack=159217 pack_delta=0 same_stored_records=true dictionary_payload=26380 probe=262144 reused=4 encode=740.832544ms verify=88.803145ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=2 size=524288 pack=159217 pack_delta=0 same_stored_records=true dictionary_payload=26380 probe=131072 reused=2 encode=413.668528ms verify=11.083027ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=2 size=524288 pack=159217 pack_delta=0 same_stored_records=true dictionary_payload=26380 probe=262144 reused=4 encode=286.490805ms verify=7.399655ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=2 size=524288 pack=159217 pack_delta=0 same_stored_records=true dictionary_payload=26380 probe=65536 reused=1 encode=216.02299ms verify=9.931323ms
+    zeros3_backlog_dictfloor473_test.go:79: family=Go-held size=1048576 source_sha=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68 sample_sha=98559d542b25fc246e84bbbded50ca6ea233f00c944581ad899bc539322f008b records=11
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=0 size=1048576 pack=300383 pack_delta=0 same_stored_records=true dictionary_payload=25078 probe=262144 reused=5 encode=570.281801ms verify=21.905332ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=0 size=1048576 pack=300383 pack_delta=0 same_stored_records=true dictionary_payload=25078 probe=131072 reused=2 encode=1.138671365s verify=63.443524ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=0 size=1048576 pack=300383 pack_delta=0 same_stored_records=true dictionary_payload=25078 probe=131072 reused=2 encode=582.578505ms verify=15.892466ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=1 size=1048576 pack=300383 pack_delta=0 same_stored_records=true dictionary_payload=25078 probe=131072 reused=2 encode=481.00312ms verify=14.459562ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=1 size=1048576 pack=300383 pack_delta=0 same_stored_records=true dictionary_payload=25078 probe=131072 reused=2 encode=481.358561ms verify=13.816996ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=1 size=1048576 pack=300383 pack_delta=0 same_stored_records=true dictionary_payload=25078 probe=262144 reused=5 encode=1.172849113s verify=44.031261ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=2 size=1048576 pack=300383 pack_delta=0 same_stored_records=true dictionary_payload=25078 probe=131072 reused=2 encode=663.487275ms verify=16.149123ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=2 size=1048576 pack=300383 pack_delta=0 same_stored_records=true dictionary_payload=25078 probe=262144 reused=5 encode=561.700095ms verify=17.22886ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=2 size=1048576 pack=300383 pack_delta=0 same_stored_records=true dictionary_payload=25078 probe=131072 reused=2 encode=734.73493ms verify=287.553643ms
+=== RUN   TestBacklogDictFloor473/ELF-held
+    zeros3_backlog_dictfloor473_test.go:79: family=ELF-held size=262144 source_sha=f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7 sample_sha=7ba131c1cc191fab526c3adff7dfacf488e7feee80f99804327b9c426e83398b records=2
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=0 size=262144 pack=108509 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=115790 reused=0 encode=204.529985ms verify=6.888423ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=0 size=262144 pack=108509 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=166.976526ms verify=5.123568ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=0 size=262144 pack=108509 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=115790 reused=0 encode=201.890733ms verify=3.576561ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=1 size=262144 pack=108509 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=130.595032ms verify=3.76818ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=1 size=262144 pack=108509 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=115790 reused=0 encode=172.708378ms verify=4.786579ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=1 size=262144 pack=108509 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=115790 reused=0 encode=167.411603ms verify=3.451112ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=2 size=262144 pack=108509 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=115790 reused=0 encode=137.44067ms verify=6.49144ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=2 size=262144 pack=108509 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=115790 reused=0 encode=154.336035ms verify=3.793168ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=2 size=262144 pack=108509 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=136.122841ms verify=3.480893ms
+    zeros3_backlog_dictfloor473_test.go:79: family=ELF-held size=524288 source_sha=f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7 sample_sha=9424704dae8e9a34ba544b656b503af8c19d4ca0c6b8e4cec12241915a39b3a3 records=7
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=0 size=524288 pack=228259 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=262144 reused=0 encode=469.565351ms verify=39.146647ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=0 size=524288 pack=228259 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=1.37913314s verify=16.920971ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=0 size=524288 pack=228259 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=131072 reused=0 encode=307.302464ms verify=8.949827ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=1 size=524288 pack=228259 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=265.754935ms verify=9.813812ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=1 size=524288 pack=228259 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=131072 reused=0 encode=256.459486ms verify=11.831674ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=1 size=524288 pack=228259 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=262144 reused=0 encode=350.647853ms verify=8.416627ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=2 size=524288 pack=228259 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=131072 reused=0 encode=360.916226ms verify=45.413372ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=2 size=524288 pack=228259 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=262144 reused=0 encode=920.298691ms verify=16.974561ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=2 size=524288 pack=228259 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=227.667652ms verify=9.620079ms
+    zeros3_backlog_dictfloor473_test.go:79: family=ELF-held size=1048576 source_sha=f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7 sample_sha=c0699915b2204c7f89e29b9f709544b5ca28d0b257de48c2f7b4cff2ebe39b79 records=16
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=0 size=1048576 pack=424905 pack_delta=0 same_stored_records=true dictionary_payload=37178 probe=262144 reused=5 encode=467.967563ms verify=18.739401ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=0 size=1048576 pack=424905 pack_delta=0 same_stored_records=true dictionary_payload=37178 probe=131072 reused=2 encode=558.039623ms verify=30.198964ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=0 size=1048576 pack=424905 pack_delta=0 same_stored_records=true dictionary_payload=37178 probe=131072 reused=2 encode=1.209592079s verify=43.994524ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=1 size=1048576 pack=424905 pack_delta=0 same_stored_records=true dictionary_payload=37178 probe=131072 reused=2 encode=592.718417ms verify=22.383791ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=1 size=1048576 pack=424905 pack_delta=0 same_stored_records=true dictionary_payload=37178 probe=131072 reused=2 encode=533.469502ms verify=24.141498ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=1 size=1048576 pack=424905 pack_delta=0 same_stored_records=true dictionary_payload=37178 probe=262144 reused=5 encode=507.473044ms verify=57.626106ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=2 size=1048576 pack=424905 pack_delta=0 same_stored_records=true dictionary_payload=37178 probe=131072 reused=2 encode=1.402616848s verify=23.606771ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=2 size=1048576 pack=424905 pack_delta=0 same_stored_records=true dictionary_payload=37178 probe=262144 reused=5 encode=481.397135ms verify=20.80933ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=2 size=1048576 pack=424905 pack_delta=0 same_stored_records=true dictionary_payload=37178 probe=131072 reused=2 encode=475.756051ms verify=19.71578ms
+=== RUN   TestBacklogDictFloor473/DEX-held
+    zeros3_backlog_dictfloor473_test.go:79: family=DEX-held size=262144 source_sha=68a67225009f7cd91c4b9643ba91c020d1e24e59501852cc8d927deec95a42fd sample_sha=18b025c9f761af4935d86c750452555ff75cdd093cdeda31044427041a29dc2b records=4
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=0 size=262144 pack=126584 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=226970 reused=0 encode=237.747946ms verify=5.479896ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=0 size=262144 pack=126584 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=245.052192ms verify=21.723242ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=0 size=262144 pack=126584 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=131072 reused=0 encode=995.788094ms verify=11.174195ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=1 size=262144 pack=126584 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=158.007619ms verify=6.930447ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=1 size=262144 pack=126584 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=131072 reused=0 encode=178.323289ms verify=6.226833ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=1 size=262144 pack=126584 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=226970 reused=0 encode=257.787885ms verify=6.551975ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=2 size=262144 pack=126584 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=131072 reused=0 encode=174.256819ms verify=6.943976ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=2 size=262144 pack=126584 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=226970 reused=0 encode=255.413238ms verify=6.068244ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=2 size=262144 pack=126584 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=137.898381ms verify=6.412534ms
+    zeros3_backlog_dictfloor473_test.go:79: family=DEX-held size=524288 source_sha=68a67225009f7cd91c4b9643ba91c020d1e24e59501852cc8d927deec95a42fd sample_sha=ec0e617f273564b9a9e989de778efc3510f9d04472cd8afc59cc134e9616753d records=6
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=0 size=524288 pack=241700 pack_delta=0 same_stored_records=true dictionary_payload=4380 probe=262144 reused=4 encode=296.575422ms verify=13.127806ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=0 size=524288 pack=241348 pack_delta=-352 same_stored_records=false dictionary_payload=0 probe=65536 reused=0 encode=543.34746ms verify=121.812168ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=0 size=524288 pack=241700 pack_delta=0 same_stored_records=true dictionary_payload=4380 probe=131072 reused=2 encode=509.387765ms verify=14.358363ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=1 size=524288 pack=241348 pack_delta=-352 same_stored_records=false dictionary_payload=0 probe=65536 reused=0 encode=243.971741ms verify=10.368429ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=1 size=524288 pack=241700 pack_delta=0 same_stored_records=true dictionary_payload=4380 probe=131072 reused=2 encode=303.624075ms verify=14.499567ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=1 size=524288 pack=241700 pack_delta=0 same_stored_records=true dictionary_payload=4380 probe=262144 reused=4 encode=367.625711ms verify=11.385509ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=2 size=524288 pack=241700 pack_delta=0 same_stored_records=true dictionary_payload=4380 probe=131072 reused=2 encode=277.186805ms verify=10.957257ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=2 size=524288 pack=241700 pack_delta=0 same_stored_records=true dictionary_payload=4380 probe=262144 reused=4 encode=310.096035ms verify=15.209334ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=2 size=524288 pack=241348 pack_delta=-352 same_stored_records=false dictionary_payload=0 probe=65536 reused=0 encode=1.077651912s verify=28.421032ms
+    zeros3_backlog_dictfloor473_test.go:79: family=DEX-held size=1048576 source_sha=68a67225009f7cd91c4b9643ba91c020d1e24e59501852cc8d927deec95a42fd sample_sha=139c3bafd8b8936afb0b0f05044d88ef45b26668b5d342bd55520cb963bfa6ae records=13
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=0 size=1048576 pack=473798 pack_delta=0 same_stored_records=true dictionary_payload=35652 probe=262144 reused=5 encode=688.629037ms verify=28.242211ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=0 size=1048576 pack=468505 pack_delta=-5293 same_stored_records=false dictionary_payload=8580 probe=131072 reused=3 encode=763.000779ms verify=24.962127ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=0 size=1048576 pack=468505 pack_delta=-5293 same_stored_records=false dictionary_payload=8580 probe=131072 reused=3 encode=1.630101057s verify=24.481873ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=1 size=1048576 pack=468505 pack_delta=-5293 same_stored_records=false dictionary_payload=8580 probe=131072 reused=3 encode=630.339704ms verify=30.633793ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=1 size=1048576 pack=468505 pack_delta=-5293 same_stored_records=false dictionary_payload=8580 probe=131072 reused=3 encode=566.113341ms verify=27.135279ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=1 size=1048576 pack=473798 pack_delta=0 same_stored_records=true dictionary_payload=35652 probe=262144 reused=5 encode=1.464682739s verify=27.423815ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=2 size=1048576 pack=468505 pack_delta=-5293 same_stored_records=false dictionary_payload=8580 probe=131072 reused=3 encode=668.328599ms verify=36.28095ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=2 size=1048576 pack=473798 pack_delta=0 same_stored_records=true dictionary_payload=35652 probe=262144 reused=5 encode=870.774809ms verify=63.52192ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=2 size=1048576 pack=468505 pack_delta=-5293 same_stored_records=false dictionary_payload=8580 probe=131072 reused=3 encode=895.671932ms verify=33.239368ms
+=== RUN   TestBacklogDictFloor473/science-held
+    zeros3_backlog_dictfloor473_test.go:79: family=science-held size=262144 source_sha=4606706b7e421e652ffe845951fa75f7e83f16e20bf9456fc4ca6dc8480370ed sample_sha=1f75a01e2731c5b1dcaa2405c3e388ec2edd54dc4939914bd2cfe57e4bdbc464 records=6
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=0 size=262144 pack=142628 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=262144 reused=0 encode=319.954243ms verify=8.153492ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=0 size=262144 pack=142628 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=153.656959ms verify=6.953481ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=0 size=262144 pack=142628 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=131072 reused=0 encode=191.968912ms verify=7.8668ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=1 size=262144 pack=142628 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=143.901302ms verify=7.333705ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=1 size=262144 pack=142628 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=131072 reused=0 encode=205.842559ms verify=7.66144ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=1 size=262144 pack=142628 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=262144 reused=0 encode=346.280284ms verify=11.525706ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=2 size=262144 pack=142628 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=131072 reused=0 encode=452.274049ms verify=13.300665ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=2 size=262144 pack=142628 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=262144 reused=0 encode=331.556353ms verify=9.536471ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=2 size=262144 pack=142628 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=217.329195ms verify=8.345794ms
+    zeros3_backlog_dictfloor473_test.go:79: family=science-held size=524288 source_sha=4606706b7e421e652ffe845951fa75f7e83f16e20bf9456fc4ca6dc8480370ed sample_sha=05572d9b98000e3fc5ce4de16729c8655db0e8bec5707de3d832e4bd5bc343d2 records=8
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=0 size=524288 pack=276355 pack_delta=0 same_stored_records=true dictionary_payload=5758 probe=262144 reused=5 encode=256.602489ms verify=16.822986ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=0 size=524288 pack=276355 pack_delta=0 same_stored_records=true dictionary_payload=5758 probe=65536 reused=1 encode=216.821559ms verify=12.093424ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=0 size=524288 pack=276355 pack_delta=0 same_stored_records=true dictionary_payload=5758 probe=131072 reused=2 encode=229.525745ms verify=11.583924ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=1 size=524288 pack=276355 pack_delta=0 same_stored_records=true dictionary_payload=5758 probe=65536 reused=1 encode=216.36225ms verify=12.478315ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=1 size=524288 pack=276355 pack_delta=0 same_stored_records=true dictionary_payload=5758 probe=131072 reused=2 encode=216.653932ms verify=12.262348ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=1 size=524288 pack=276355 pack_delta=0 same_stored_records=true dictionary_payload=5758 probe=262144 reused=5 encode=462.745492ms verify=23.759942ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=2 size=524288 pack=276355 pack_delta=0 same_stored_records=true dictionary_payload=5758 probe=131072 reused=2 encode=366.506735ms verify=14.010999ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=2 size=524288 pack=276355 pack_delta=0 same_stored_records=true dictionary_payload=5758 probe=262144 reused=5 encode=296.889225ms verify=11.918114ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=2 size=524288 pack=276355 pack_delta=0 same_stored_records=true dictionary_payload=5758 probe=65536 reused=1 encode=192.995052ms verify=11.442901ms
+    zeros3_backlog_dictfloor473_test.go:79: family=science-held size=1048576 source_sha=4606706b7e421e652ffe845951fa75f7e83f16e20bf9456fc4ca6dc8480370ed sample_sha=cc97e31d6d148cb56c668e2e38468a96b3ec56fe1182dc94a2538e6fa831f2dd records=19
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=0 size=1048576 pack=561128 pack_delta=0 same_stored_records=true dictionary_payload=33734 probe=262144 reused=5 encode=654.312773ms verify=24.608052ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=0 size=1048576 pack=561128 pack_delta=0 same_stored_records=true dictionary_payload=33734 probe=131072 reused=2 encode=484.471538ms verify=29.355491ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=0 size=1048576 pack=561128 pack_delta=0 same_stored_records=true dictionary_payload=33734 probe=131072 reused=2 encode=586.071102ms verify=30.402798ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=1 size=1048576 pack=561128 pack_delta=0 same_stored_records=true dictionary_payload=33734 probe=131072 reused=2 encode=521.313662ms verify=25.493945ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=1 size=1048576 pack=561128 pack_delta=0 same_stored_records=true dictionary_payload=33734 probe=131072 reused=2 encode=672.597502ms verify=41.005821ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=1 size=1048576 pack=561128 pack_delta=0 same_stored_records=true dictionary_payload=33734 probe=262144 reused=5 encode=629.871724ms verify=31.770719ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=2 size=1048576 pack=561128 pack_delta=0 same_stored_records=true dictionary_payload=33734 probe=131072 reused=2 encode=677.915854ms verify=26.230562ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=2 size=1048576 pack=561128 pack_delta=0 same_stored_records=true dictionary_payload=33734 probe=262144 reused=5 encode=631.511845ms verify=34.217029ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=2 size=1048576 pack=561128 pack_delta=0 same_stored_records=true dictionary_payload=33734 probe=131072 reused=2 encode=559.475503ms verify=27.865568ms
+=== RUN   TestBacklogDictFloor473/JS-held
+    zeros3_backlog_dictfloor473_test.go:79: family=JS-held size=262144 source_sha=e5119537200f06999f33c971cde7d61aecb23eb599119a9d5cd725387f4883b7 sample_sha=9a1ef405ac8d321fd3e4ed0bd0026ced56965d5560f891b7e51cd8b980d29163 records=5
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=0 size=262144 pack=31328 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=229314 reused=0 encode=216.062468ms verify=2.075865ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=0 size=262144 pack=31328 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=127.352024ms verify=1.858777ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=0 size=262144 pack=31328 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=131072 reused=0 encode=187.335354ms verify=3.20528ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=1 size=262144 pack=31328 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=136.178054ms verify=2.55619ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=1 size=262144 pack=31328 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=131072 reused=0 encode=260.308492ms verify=4.857876ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=1 size=262144 pack=31328 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=229314 reused=0 encode=318.456671ms verify=3.286674ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=2 size=262144 pack=31328 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=131072 reused=0 encode=198.484758ms verify=4.428709ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=2 size=262144 pack=31328 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=229314 reused=0 encode=300.005526ms verify=2.872457ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=2 size=262144 pack=31328 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=167.401737ms verify=4.544383ms
+    zeros3_backlog_dictfloor473_test.go:79: family=JS-held size=524288 source_sha=e5119537200f06999f33c971cde7d61aecb23eb599119a9d5cd725387f4883b7 sample_sha=baa7b4f49b8f73af09ffe2202b1f7c2b28d0e1a0eaa88316bc65163f9e0e6408 records=10
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=0 size=524288 pack=52889 pack_delta=0 same_stored_records=true dictionary_payload=11372 probe=262144 reused=5 encode=233.689863ms verify=4.923835ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=0 size=524288 pack=53845 pack_delta=956 same_stored_records=false dictionary_payload=0 probe=65536 reused=0 encode=173.340008ms verify=3.674429ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=0 size=524288 pack=53845 pack_delta=956 same_stored_records=false dictionary_payload=0 probe=131072 reused=0 encode=193.417874ms verify=6.835733ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=1 size=524288 pack=53845 pack_delta=956 same_stored_records=false dictionary_payload=0 probe=65536 reused=0 encode=163.365744ms verify=4.11867ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=1 size=524288 pack=53845 pack_delta=956 same_stored_records=false dictionary_payload=0 probe=131072 reused=0 encode=197.106185ms verify=5.221099ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=1 size=524288 pack=52889 pack_delta=0 same_stored_records=true dictionary_payload=11372 probe=262144 reused=5 encode=375.654438ms verify=10.75354ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=2 size=524288 pack=53845 pack_delta=956 same_stored_records=false dictionary_payload=0 probe=131072 reused=0 encode=255.154548ms verify=9.411003ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=2 size=524288 pack=52889 pack_delta=0 same_stored_records=true dictionary_payload=11372 probe=262144 reused=5 encode=278.007631ms verify=5.451408ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=2 size=524288 pack=53845 pack_delta=956 same_stored_records=false dictionary_payload=0 probe=65536 reused=0 encode=193.748127ms verify=5.519055ms
+    zeros3_backlog_dictfloor473_test.go:79: family=JS-held size=1048576 source_sha=e5119537200f06999f33c971cde7d61aecb23eb599119a9d5cd725387f4883b7 sample_sha=04f6acf42b097723abbf7194e4f72db5fd991704418f5f11508e464ccd811f04 records=16
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=0 size=1048576 pack=101878 pack_delta=0 same_stored_records=true dictionary_payload=10774 probe=262144 reused=4 encode=491.579926ms verify=8.67468ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=0 size=1048576 pack=101878 pack_delta=0 same_stored_records=true dictionary_payload=10774 probe=131072 reused=2 encode=536.344746ms verify=8.658796ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=0 size=1048576 pack=101878 pack_delta=0 same_stored_records=true dictionary_payload=10774 probe=131072 reused=2 encode=436.838161ms verify=9.527914ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=1 size=1048576 pack=101878 pack_delta=0 same_stored_records=true dictionary_payload=10774 probe=131072 reused=2 encode=425.987019ms verify=9.124409ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=1 size=1048576 pack=101878 pack_delta=0 same_stored_records=true dictionary_payload=10774 probe=131072 reused=2 encode=425.986013ms verify=11.587068ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=1 size=1048576 pack=101878 pack_delta=0 same_stored_records=true dictionary_payload=10774 probe=262144 reused=4 encode=517.503476ms verify=9.760761ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=2 size=1048576 pack=101878 pack_delta=0 same_stored_records=true dictionary_payload=10774 probe=131072 reused=2 encode=523.300081ms verify=12.363982ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=2 size=1048576 pack=101878 pack_delta=0 same_stored_records=true dictionary_payload=10774 probe=262144 reused=4 encode=793.852337ms verify=17.35167ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=2 size=1048576 pack=101878 pack_delta=0 same_stored_records=true dictionary_payload=10774 probe=131072 reused=2 encode=603.023669ms verify=11.374217ms
+=== RUN   TestBacklogDictFloor473/wheel-held
+    zeros3_backlog_dictfloor473_test.go:79: family=wheel-held size=262144 source_sha=b6dad86d938104f9d43404029e5fc8392f82762d171933be4f192a6008bffa53 sample_sha=842c808914059bde9d5a91cd0d2a91e0a9428b900bf3d28e82d889d5d662addb records=2
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=0 size=262144 pack=262360 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=131072 reused=0 encode=15.495882ms verify=6.410762ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=0 size=262144 pack=262360 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=5.694955ms verify=786.427µs
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=0 size=262144 pack=262360 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=131072 reused=0 encode=6.510553ms verify=1.198079ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=1 size=262144 pack=262360 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=4.052716ms verify=1.038288ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=1 size=262144 pack=262360 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=131072 reused=0 encode=4.039591ms verify=917.165µs
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=1 size=262144 pack=262360 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=131072 reused=0 encode=3.477006ms verify=1.003836ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=4 rep=2 size=262144 pack=262360 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=131072 reused=0 encode=3.638585ms verify=1.165639ms
+    zeros3_backlog_dictfloor473_test.go:136: mode=0 rep=2 size=262144 pack=262360 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=131072 reused=0 encode=4.514628ms verify=834.46µs
+    zeros3_backlog_dictfloor473_test.go:136: mode=3 rep=2 size=262144 pack=262360 pack_delta=0 same_stored_records=true dictionary_payload=0 probe=65536 reused=0 encode=12.323696ms verify=1.157377ms
+--- PASS: TestBacklogDictFloor473 (62.72s)
+    --- PASS: TestBacklogDictFloor473/Go-held (12.56s)
+    --- PASS: TestBacklogDictFloor473/ELF-held (13.13s)
+    --- PASS: TestBacklogDictFloor473/DEX-held (15.60s)
+    --- PASS: TestBacklogDictFloor473/science-held (10.83s)
+    --- PASS: TestBacklogDictFloor473/JS-held (9.14s)
+    --- PASS: TestBacklogDictFloor473/wheel-held (0.08s)
+PASS
