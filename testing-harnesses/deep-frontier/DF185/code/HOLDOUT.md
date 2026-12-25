@@ -31,3 +31,15 @@ and one more copy is settled again with nothing deleted.
 
 **Expected.** 1. Framing is below 2% of the store. 2. With references among what is shared, exclusive is an estimate: within 15% of the truth without journal and
 indexes, or within 1% of the store, for every owner. 3. The other expectations of set 1 stand (2, 3 and 4).
+
+## Set 3 (written after set 2, before its inputs were fetched)
+
+Set 2 (raw/held2.txt, engine d79be59e) met expectations 1 and 3 and missed 2: exclusive was 41 to 73% above the truth for two owners of 3 to 16% of the store. A reference divided
+by length goes also to raw records, which do not use it, and what an owner is given of it stays behind while others use the same phrases. Now only records coded against
+a reference have a part of it, and it is a measure of its own, "coding". Sets 1 and 2 are development data for this rule.
+
+**Inputs.** H5 mkdocs-material 9.6.0, 9.6.5, 9.6.10, 9.6.14 (PyPI sdists: text, icons). H6 SciPy 1.15.0, 1.15.1, 1.15.2, 1.15.3 (PyPI wheels, cp312 manylinux x86_64).
+Control Click 8.1.8 (PyPI sdist). Everything else as in set 2.
+
+**Expected.** 1. For every owner the truth without journal and indexes lies between exclusive and exclusive with its coding, or at most 3% of the store's records outside.
+2. Framing below 2% of the store. 3. The pin's figure for `live` or `mirror` misses the truth by more than that. 4. The report equals the directory's allocated bytes.

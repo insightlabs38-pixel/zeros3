@@ -227137,8 +227137,7 @@ func transferCatalog(cfg rootTransferConfig, sd, dd syncDiscoveryResponse, raw [
 //   - referenced: every record X's roots reach, whoever else reaches it. Sums over
 //     owners count shared records again and are never the size of anything;
 //   - exclusive: the records only X reaches. This is what deleting all of X's roots
-//     would release (after gc and repack), but for what coding the others again
-//     changes. Sums leave out what is shared;
+//     would release (after gc and repack). Sums leave out what is shared;
 //   - charged: a convention that divides everything exactly. "equal" divides each
 //     record equally among the owners that reach it (the Shapley value of the game in
 //     which a set of owners costs what it reaches); "separate" charges the exclusive
@@ -227150,14 +227149,17 @@ func transferCatalog(cfg rootTransferConfig, sd, dd syncDiscoveryResponse, raw [
 // record counts under the first of these that applies, so retained is what
 // retention adds to the current state.
 //
-// Amounts are in four measures that are never added to each other: unique, the
+// Amounts are in measures that are not added to each other: unique, the
 // records' length before compression; local, bytes allocated in the store's
-// directory; remote, bytes of offloaded packs as this store recorded them; and
+// directory, with coding, below, apart; remote, bytes of offloaded packs as this store recorded them; and
 // protection, the records' part of the parity kept for their packs.
 //
 // A pack's records may be coded against a reference or dictionary in the same pack,
-// up to a third of a store. It is divided among the pack's records by their length,
-// as repack expects of the next one.
+// up to half of a store. The live records' part of it, as repack estimates it, is
+// divided among those that are coded so, by their length. That is a fair price, but
+// not what one of them would release: a phrase stays while two others use it. So it
+// is a measure of its own, "coding", and what deleting an owner releases lies
+// between its exclusive records and those with their coding.
 //
 // Every byte allocated in the directory is in exactly one place: owned, or a
 // line for the journal, indexes, the framing of packs, dead records and so on. The
@@ -227188,6 +227190,7 @@ const (
 	usageLogical
 	usageUnique
 	usageLocal
+	usageCoding
 	usageRemote
 	usageProtection
 	usageMeasures
@@ -227738,9 +227741,11 @@ func usageWalk(dir string, f func(rel string, isDir bool, n int64)) error {
 type usagePack struct {
 	seen    bool
 	file    int64 // allocated here
-	live    int64 // bytes of live records given out
-	decoded int64 // their length
-	context int64 // and what they were given of the pack's reference or dictionaries
+	live    int64 // bytes of its live records and of their part of context, given out so far
+	decoded int64 // length of all live records
+	users   int64 // and of those that are coded against the pack's reference or dictionaries
+	served  int64 // of these, given out so far
+	context int64 // the live records' part of the reference or dictionaries
 	parity  int64 // allocated to its protection, wherever it is
 	remote  *remoteBody
 }
@@ -227758,9 +227763,14 @@ func usageShare(total, done, n, size int64) int64 {
 	return upTo(done+n) - upTo(done)
 }
 
-// usageContext is what a pack's records are decoded with, and kept for: its reference (section 4b4) or dictionaries.
+// usageContext is what a pack keeps to decode others of its records with: its reference (section 4b4) or dictionaries.
 func (info *packInfo) usageContext() int64 {
 	return info.dictBytes + int64(info.dicts)*info.recordBytes()
+}
+
+// usesContext reports whether a record of that codec may need them.
+func usesContext(codec byte) bool {
+	return isRelRecord(codec) || codec == packCodecPreset || codec == packCodecBlocked || codec == packCodecNative
 }
 
 // UsageRoot is a root as its owner is asked for: a key of a bucket (its object, versions and uploads), a volume, a file tree, or
@@ -227790,10 +227800,14 @@ type UsageOptions struct {
 	Separate bool
 }
 
-// UsageBytes is an amount in the four measures, which are not to be added.
+// UsageBytes is an amount in five measures. Local and Coding add up; the others are not to be added.
 type UsageBytes struct {
-	Unique     int64 `json:"unique_bytes"`
-	Local      int64 `json:"local_allocated_bytes"`
+	Unique int64 `json:"unique_bytes"`
+	Local  int64 `json:"local_allocated_bytes"`
+	// Coding is allocated here as well: the part, by length, of the references and dictionaries that packs keep to decode these
+	// records with. It stays as long as the pack has other users, so of what is exclusive only some of it would be released.
+	// Remote includes it.
+	Coding     int64 `json:"local_coding_bytes"`
 	Remote     int64 `json:"remote_recorded_bytes"`
 	Protection int64 `json:"protection_allocated_bytes"`
 }
@@ -227801,12 +227815,13 @@ type UsageBytes struct {
 func (b *UsageBytes) add(o UsageBytes) {
 	b.Unique += o.Unique
 	b.Local += o.Local
+	b.Coding += o.Coding
 	b.Remote += o.Remote
 	b.Protection += o.Protection
 }
 
 func (v *usageVec) bytes() UsageBytes {
-	return UsageBytes{v[usageUnique], v[usageLocal], v[usageRemote], v[usageProtection]}
+	return UsageBytes{v[usageUnique], v[usageLocal], v[usageCoding], v[usageRemote], v[usageProtection]}
 }
 
 // UsageAmount is what an owner has for one reason, or for all.
@@ -227856,7 +227871,7 @@ type UsageReport struct {
 	// Records is every live record and root once: what the owners are charged and Shared.
 	Records UsageBytes `json:"records"`
 	Shared  UsageBytes `json:"shared_uncharged"` // policy separate only
-	// The directory: Allocated = Records.Local + every line.
+	// The directory: Allocated = Records.Local + Records.Coding + every line.
 	Allocated int64       `json:"allocated_bytes"`
 	Lines     []UsageLine `json:"lines"`
 	// Outside the directory. Domains is measured where a domain is present; Remote is the length of the objects that hold
@@ -227910,6 +227925,7 @@ func (s *Store) Usage(opt UsageOptions) (*UsageReport, error) {
 				a.Charged = a.Exclusive
 				r.Shared.Unique -= a.Exclusive.Unique
 				r.Shared.Local -= a.Exclusive.Local
+				r.Shared.Coding -= a.Exclusive.Coding
 				r.Shared.Remote -= a.Exclusive.Remote
 				r.Shared.Protection -= a.Exclusive.Protection
 			}
@@ -228044,44 +228060,74 @@ func (s *Store) usageDirectory(u *ownerMarks, rr *reachabilityResult, r *UsageRe
 	}
 
 	// The records. A copy other than the one that reads use is counted as dead, as repack does.
-	price := func(sum *[32]byte, set uint32, unique int64) {
+	type place struct {
+		loc packLoc
+		in  bool // a pack that was found
+	}
+	at := make([]place, rr.tbl.len()+u.mans.len())
+	for k := range at {
+		keys, i := rr.tbl.keys, k
+		if k >= rr.tbl.len() {
+			keys, i = u.mans.keys, k-rr.tbl.len()
+		}
+		loc, ok := st.lookup(keys[i])
+		if !ok {
+			continue // a file, or missing
+		}
+		p := &packs[loc.pack]
+		if at[k] = (place{loc, p.seen}); !p.seen {
+			r.Changed += int64(loc.stored)
+			continue
+		}
+		if p.decoded += int64(loc.logical); usesContext(loc.codec) {
+			p.users += int64(loc.logical)
+		}
+	}
+	for i := range packs {
+		if p, info := &packs[i], &st.packs[i]; p.users > 0 { // the next reference is made for what is live then (livePhysical)
+			p.context = usageShare(info.usageContext(), 0, p.decoded, info.logical-info.dictBytes)
+		}
+	}
+	u.recs.at = append(u.recs.at, make([]uint32, max(rr.tbl.len()-len(u.recs.at), 0))...)
+	for k := range at {
+		var a *usageVec
 		var none usageVec
-		a := &none
-		if set != 0 {
+		set := uint32(0)
+		if k < rr.tbl.len() {
+			set = u.recs.at[k]
+		} else {
+			set = u.manSets.at[k-rr.tbl.len()]
+		}
+		if a = &none; set != 0 {
 			a = u.amount(set)
 		}
-		a[usageUnique] += unique
-		loc, ok := st.lookup(*sum)
-		if !ok {
-			return // a file, or missing
+		if k < rr.tbl.len() {
+			a[usageUnique] += rr.tbl.lens[k]
 		}
+		if !at[k].in {
+			continue
+		}
+		loc := &at[k].loc
 		info, p := &st.packs[loc.pack], &packs[loc.pack]
 		n := int64(loc.stored) + info.recHdr()
 		if !info.open {
 			n += packIndexEntrySize
 		}
-		if !p.seen {
-			r.Changed += n
-			return
+		if usesContext(loc.codec) {
+			c := usageShare(p.context, p.served, int64(loc.logical), p.users)
+			p.served += int64(loc.logical)
+			if n += c; p.remote == nil {
+				a[usageLocal] -= c
+				a[usageCoding] += c
+			}
 		}
+		a[usageProtection] += usageShare(p.parity, p.live, n, info.size)
 		p.live += n
-		c := usageShare(info.usageContext(), p.decoded, int64(loc.logical), info.logical-info.dictBytes)
-		p.decoded += int64(loc.logical)
-		p.context += c
-		n += c
-		a[usageProtection] += usageShare(p.parity, p.live+p.context-n, n, info.size)
 		if p.remote != nil {
 			a[usageRemote] += n
 		} else if a[usageLocal] += n; set == 0 {
 			lines[usageLineNoOwner] += n
 		}
-	}
-	u.recs.at = append(u.recs.at, make([]uint32, max(rr.tbl.len()-len(u.recs.at), 0))...)
-	for i := range rr.tbl.keys {
-		price(&rr.tbl.keys[i], u.recs.at[i], rr.tbl.lens[i])
-	}
-	for i := range u.mans.keys {
-		price(&u.mans.keys[i], u.manSets.at[i], 0)
 	}
 	for sha, set := range u.bodies {
 		if _, known, _ := s.agLookup(sha); known {
@@ -228097,14 +228143,14 @@ func (s *Store) usageDirectory(u *ownerMarks, rr *reachabilityResult, r *UsageRe
 		case p.remote != nil:
 			lines[usageLineStubs] += p.file
 		case info.open:
-			lines[usageLineOpen] += p.file - p.live - p.context
+			lines[usageLineOpen] += p.file - p.live
 		default:
-			dead := info.size - packFixedBytes - info.usageContext() - p.live
-			if info.dicts > 0 && !info.presetDict && info.tier != tierCold { // a replacement's reference is made for the live records (livePhysical)
-				dead += info.usageContext() - p.context
+			dead := info.size - packFixedBytes - p.live
+			if info.presetDict || info.tier == tierCold { // repack keeps dictionaries whole
+				dead -= info.usageContext() - p.context
 			}
 			lines[usageLineDead] += dead
-			lines[usageLineFraming] += p.file - p.live - p.context - dead
+			lines[usageLineFraming] += p.file - p.live - dead
 		}
 	}
 	for _, name := range slices.Sorted(maps.Keys(lines)) {
@@ -228256,20 +228302,22 @@ func (r *UsageReport) ownView(name string, charges bool) (*usageOwnView, error) 
 
 func (r *UsageReport) print(w io.Writer) {
 	t := tabwriter.NewWriter(w, 0, 0, 2, ' ', tabwriter.AlignRight)
-	fmt.Fprintln(t, "owner\tversions\tlogical\treferenced\texclusive\tcharged\tfor retention\tpending\tremote\tprotection\t")
+	fmt.Fprintln(t, "owner\tversions\tlogical\treferenced\texclusive\tand coding\tcharged\tfor retention\tpending\tremote\tprotection\t")
+	here := func(b *UsageBytes) int64 { return b.Local + b.Coding }
 	for _, o := range r.Owners {
 		c := &o.Total
-		fmt.Fprintf(t, "%s\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t\n", o.Owner, c.Versions, c.Logical, c.Referenced.Local, c.Exclusive.Local, c.Charged.Local,
-			o.Retained.Charged.Local, o.Pending.Charged.Local, c.Charged.Remote, c.Charged.Protection)
+		fmt.Fprintf(t, "%s\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t\n", o.Owner, c.Versions, c.Logical, here(&c.Referenced), c.Exclusive.Local, c.Exclusive.Coding, here(&c.Charged),
+			here(&o.Retained.Charged), here(&o.Pending.Charged), c.Charged.Remote, c.Charged.Protection)
 	}
 	if r.Policy == "separate" {
-		fmt.Fprintf(t, "(shared)\t\t\t\t\t%d\t\t\t%d\t%d\t\n", r.Shared.Local, r.Shared.Remote, r.Shared.Protection)
+		fmt.Fprintf(t, "(shared)\t\t\t\t\t\t%d\t\t\t%d\t%d\t\n", here(&r.Shared), r.Shared.Remote, r.Shared.Protection)
 	}
 	t.Flush()
 	fmt.Fprintf(w, "\nLogical is apparent size; the other columns are bytes allocated in the store's directory, remote and protection excepted.\n"+
-		"Referenced counts shared records for each owner. Charged adds up (shared records: %s).\n\nThe directory:\n", r.Policy)
+		"Referenced counts shared records for each owner. Without an owner its exclusive records go, and some of what packs keep to decode them (coding).\n"+
+		"Charged adds up (shared records: %s).\n\nThe directory:\n", r.Policy)
 	t.Init(w, 0, 0, 2, ' ', tabwriter.AlignRight)
-	fmt.Fprintf(t, "records and roots of owners\t%d\t\n", r.Records.Local)
+	fmt.Fprintf(t, "records and roots of owners\t%d\t\n", here(&r.Records))
 	for _, l := range r.Lines {
 		note := ""
 		if l.Disposable {

@@ -142,6 +142,16 @@ func df185Allocated(t testing.TB, dir string) (n int64) {
 	return n
 }
 
+// df185Users counts the live records of a pack that are coded against its reference.
+func df185Users(st *packState, rr reachabilityResult, pack int32) (n int) {
+	for _, sum := range rr.tbl.keys {
+		if loc, ok := st.lookup(sum); ok && loc.pack == pack && isRelRecord(loc.codec) {
+			n++
+		}
+	}
+	return n
+}
+
 func df185Line(r *UsageReport, name string) int64 {
 	for _, l := range r.Lines {
 		if l.Name == name {
@@ -220,7 +230,7 @@ func df185Check(t testing.TB, s *Store, name func(UsageRoot) string) *UsageRepor
 			if a.Referenced.Unique != w.ref[class].Unique || a.Exclusive.Unique != w.only[class].Unique {
 				t.Fatalf("%s, class %d: %+v, the oracle %+v", o.Owner, class, a, w)
 			}
-			for _, x := range [][2]int64{{a.Exclusive.Local, a.Charged.Local}, {a.Charged.Local, a.Referenced.Local + int64(len(reach))}, {a.Exclusive.Remote, a.Charged.Remote}, {a.Exclusive.Protection, a.Charged.Protection}} {
+			for _, x := range [][2]int64{{a.Exclusive.Local, a.Charged.Local}, {a.Charged.Local, a.Referenced.Local + int64(len(reach))}, {a.Exclusive.Coding, a.Charged.Coding}, {a.Exclusive.Remote, a.Charged.Remote}, {a.Exclusive.Protection, a.Charged.Protection}} {
 				if x[0] > x[1] {
 					t.Fatalf("%s, class %d: exclusive, charged and referenced are out of order: %+v", o.Owner, class, a)
 				}
@@ -235,7 +245,7 @@ func df185Check(t testing.TB, s *Store, name func(UsageRoot) string) *UsageRepor
 	if len(want) > 0 || sum != r.Records || sum.Unique != unique {
 		t.Fatalf("charges %+v, records %+v, unique %d, owners left out %v", sum, r.Records, unique, slices.Collect(maps.Keys(want)))
 	}
-	total := r.Records.Local
+	total := r.Records.Local + r.Records.Coding
 	for _, l := range r.Lines {
 		if total += l.Bytes; l.Bytes < 0 && l.Name != usageLineFraming || l.Name == usageLineNoOwner || l.Name == usageLineUnindexed {
 			t.Fatalf("line %+v", l)
@@ -257,21 +267,21 @@ func df185Check(t testing.TB, s *Store, name func(UsageRoot) string) *UsageRepor
 		n := u.livePhysical() - packFixedBytes
 		if u.LiveRecords == 0 {
 			n = 0
-		} else if !u.ref {
-			n = u.LiveBytes + int64(u.LiveRecords)*u.recBytes() + int64(float64(u.overhead)*float64(u.LiveLogicalBytes)/float64(max(u.LogicalBytes, 1)))
+		} else if !u.ref || df185Users(st, rr, u.idx) == 0 {
+			n = u.LiveBytes + int64(u.LiveRecords)*u.recBytes()
 		}
 		if remoteBodyAt(st.packs[u.idx].path) == nil {
 			live += n
 			if dead += u.DeadBytes + int64(u.DeadRecords)*u.recBytes(); u.ref {
-				dead += u.LiveBytes + int64(u.LiveRecords)*u.recBytes() + u.overhead - n
+				dead += u.LiveBytes + int64(u.LiveRecords)*u.recBytes() + u.overhead - n // the dead records' part of the reference
 			}
 		} else {
 			remote += n
 		}
 	}
 	off := func(a, b int64) bool { return a-b > int64(len(us)) || b-a > int64(len(us)) }
-	if !open && (off(remote, r.Records.Remote) || r.Records.Local < live-int64(len(us)) || df185Line(r, usageLineDead) < dead-int64(len(us))) {
-		t.Fatalf("records %d, live in packs %d; dead %d, in packs %d; offloaded %d, in packs %d", r.Records.Local, live, df185Line(r, usageLineDead), dead, r.Records.Remote, remote)
+	if !open && (off(remote, r.Records.Remote) || r.Records.Local+r.Records.Coding < live-int64(len(us)) || df185Line(r, usageLineDead) < dead-int64(len(us))) {
+		t.Fatalf("records %d, live in packs %d; dead %d, in packs %d; offloaded %d, in packs %d", r.Records.Local+r.Records.Coding, live, df185Line(r, usageLineDead), dead, r.Records.Remote, remote)
 	}
 	sep, err := s.Usage(UsageOptions{Owner: name, Separate: true})
 	mustOKTB(t, err)
@@ -282,6 +292,7 @@ func df185Check(t testing.TB, s *Store, name func(UsageRoot) string) *UsageRepor
 		}
 		left.Unique -= o.Total.Charged.Unique
 		left.Local -= o.Total.Charged.Local
+		left.Coding -= o.Total.Charged.Coding
 		left.Remote -= o.Total.Charged.Remote
 		left.Protection -= o.Total.Charged.Protection
 	}
@@ -429,14 +440,10 @@ func TestDF185Oracle(t *testing.T) {
 	}
 
 	// What is exclusive is what goes with the owner: others keep what they reach.
-	// Of a pack's reference a record's share may differ by a byte, as it depends on which records came before.
+	// A record's part of its pack's reference depends on how many use it.
 	near := func(a, b UsageBytes) bool {
-		rr, err := s.reachabilityScan(false, nil)
-		mustOK(t, err)
-		n := int64(rr.tbl.len())
-		d := a.Local - b.Local
-		a.Local = b.Local
-		return a == b && d <= n && -d <= n
+		a.Coding, b.Coding = 0, 0
+		return a == b
 	}
 	drop := func(name string, remove func()) {
 		t.Helper()
@@ -503,6 +510,55 @@ func TestDF185Bodies(t *testing.T) {
 	}
 	if n := df185Line(r, usageLineBodies); n < 0 {
 		t.Fatalf("body groups: %d", n)
+	}
+}
+
+// What packs keep to decode others of their records with goes to those records, not to raw ones, and to the dead what is theirs.
+func TestDF185Coding(t *testing.T) {
+	objs := df132Collection(185, 400)
+	keys := df132Keys(objs)
+	dir := df132Store(t, objs)
+	s := df163Open(t, dir)
+	mustOK(t, s.CreateBucket("c"))
+	for i, k := range keys {
+		if i%4 == 0 {
+			_, err := s.PutObject("c", k, objs[k], "", nil)
+			mustOK(t, err)
+		}
+	}
+	_, err := s.PutObject("c", "raw", genRandomBytes(185, 3<<20), "", nil)
+	mustOK(t, err)
+	mustOK(t, s.Close())
+	_, err = compactStore(dir, authCompactOpts())
+	mustOK(t, err)
+	df132Repack(t, dir, "")
+	_, err = gcCollect(dir, true)
+	mustOK(t, err)
+	s = df163Open(t, dir)
+	was := df185Check(t, s, nil)
+	var context int64
+	for _, p := range s.packSnap().packs {
+		context += p.usageContext()
+	}
+	b, c := df185Owner(t, was, "bucket:b").Total, df185Owner(t, was, "bucket:c").Total
+	if context == 0 || was.Records.Coding != context || df185Line(was, usageLineDead) != 0 {
+		t.Fatalf("references of %d bytes, %+v: %+v", context, was.Records, was.Lines)
+	}
+	if c.Exclusive.Coding != 0 || c.Exclusive.Local < 3<<20 || c.Charged.Coding == 0 || c.Charged.Coding > context/4 || b.Exclusive.Coding == 0 {
+		t.Fatalf("b %+v\nc %+v", b, c)
+	}
+	for i, k := range keys {
+		if i%4 != 0 {
+			mustOK(t, s.DeleteObject("b", k))
+		}
+	}
+	keep := 0
+	plan, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &keep})
+	mustOK(t, err)
+	mustOK(t, s.ApplyHistoryPrune(&plan))
+	now := df185Check(t, s, nil)
+	if n := now.Records.Coding; n == 0 || n > context/2 || df185Line(now, usageLineDead) < context-n {
+		t.Fatalf("a quarter is alive and has %d of %d; dead %d", n, context, df185Line(now, usageLineDead))
 	}
 }
 
@@ -692,7 +748,7 @@ func TestDF185Damage(t *testing.T) {
 	if r.Complete || len(r.Issues) == 0 {
 		t.Fatal("the damage was not reported")
 	}
-	total := r.Records.Local
+	total := r.Records.Local + r.Records.Coding
 	for _, l := range r.Lines {
 		total += l.Bytes
 	}
@@ -761,7 +817,7 @@ func TestDF185Online(t *testing.T) {
 		if !r.Complete || df185Line(r, usageLineNoOwner) != 0 {
 			t.Fatalf("%+v %+v", r.Issues, r.Lines)
 		}
-		total := r.Records.Local
+		total := r.Records.Local + r.Records.Coding
 		for _, l := range r.Lines {
 			total += l.Bytes
 		}

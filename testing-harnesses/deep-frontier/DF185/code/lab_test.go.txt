@@ -234,7 +234,7 @@ func TestDF185Truth(t *testing.T) {
 	if before != rep.Allocated {
 		t.Fatalf("%d allocated, the report says %d", before, rep.Allocated)
 	}
-	fmt.Printf("{\"owner\":\"(store)\",\"allocated\":%d,\"records\":%d,\"dead\":%d}\n", before, rep.Records.Local, df185Line(rep, usageLineDead))
+	fmt.Printf("{\"owner\":\"(store)\",\"allocated\":%d,\"records\":%d,\"coding\":%d,\"dead\":%d}\n", before, rep.Records.Local, rep.Records.Coding, df185Line(rep, usageLineDead))
 	for _, o := range append(rep.Owners, UsageOwner{Owner: "(nobody)"}) { // the control: settled again with nothing deleted
 		t.Run(o.Owner, func(t *testing.T) {
 			t.Parallel()
@@ -283,8 +283,8 @@ func TestDF185Truth(t *testing.T) {
 			end, err := s.Usage(UsageOptions{Owner: owner})
 			mustOK(t, err)
 			mustOK(t, s.Close())
-			b, _ := json.Marshal(map[string]any{"owner": o.Owner, "versions": o.Total.Versions, "logical": o.Total.Logical, "referenced": o.Total.Referenced.Local, "exclusive": o.Total.Exclusive.Local,
-				"charged": o.Total.Charged.Local, "retention": o.Retained.Exclusive.Local, "freed": before - end.Allocated, "freed_but_logs": before - aside(rep) - end.Allocated + aside(end)})
+			b, _ := json.Marshal(map[string]any{"owner": o.Owner, "versions": o.Total.Versions, "logical": o.Total.Logical, "referenced": o.Total.Referenced.Local + o.Total.Referenced.Coding, "exclusive": o.Total.Exclusive.Local, "exclusive_coding": o.Total.Exclusive.Coding,
+				"charged": o.Total.Charged.Local + o.Total.Charged.Coding, "freed": before - end.Allocated, "freed_but_logs": before - aside(rep) - end.Allocated + aside(end)})
 			fmt.Println(string(b))
 		})
 	}
