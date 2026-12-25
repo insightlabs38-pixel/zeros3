@@ -1,0 +1,7 @@
+=== RUN   TestBacklogScatterBundle382
+    zeros3_backlog_scatterbundle382_test.go:288: selected=16 scatter=false original_file_order_plan_refs=27 original_file_order_plan_backward=12 original_file_order_plan_bytes=515138 actual_scatter_source_bytes=0 scatter_unique=0 scatter_decoded=0 scatter_places=0 scatter_destination_opens=0 dest_physical=2031616 wall=11.145051ms alloc=3744344 exact=true
+    zeros3_backlog_scatterbundle382_test.go:288: selected=16 scatter=true original_file_order_plan_refs=27 original_file_order_plan_backward=12 original_file_order_plan_bytes=515138 actual_scatter_source_bytes=1106991 scatter_unique=27 scatter_decoded=27 scatter_places=27 scatter_destination_opens=16 dest_physical=2031616 wall=10.741191ms alloc=2909976 exact=true
+    zeros3_backlog_scatterbundle382_test.go:288: selected=128 scatter=false original_file_order_plan_refs=220 original_file_order_plan_backward=95 original_file_order_plan_bytes=4427964 actual_scatter_source_bytes=0 scatter_unique=0 scatter_decoded=0 scatter_places=0 scatter_destination_opens=0 dest_physical=16384000 wall=51.595785ms alloc=14155160 exact=true
+    zeros3_backlog_scatterbundle382_test.go:288: selected=128 scatter=true original_file_order_plan_refs=220 original_file_order_plan_backward=95 original_file_order_plan_bytes=4427964 actual_scatter_source_bytes=1106991 scatter_unique=55 scatter_decoded=55 scatter_places=220 scatter_destination_opens=192 dest_physical=16384000 wall=47.888484ms alloc=8966016 exact=true
+--- PASS: TestBacklogScatterBundle382 (0.41s)
+PASS

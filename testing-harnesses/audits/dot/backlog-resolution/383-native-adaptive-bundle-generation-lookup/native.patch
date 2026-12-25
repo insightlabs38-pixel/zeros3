@@ -1,0 +1,162 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -149,27 +149,27 @@
+ //    88615    Structural diff and inspect (introspection)
+ //    89183    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+ //    89883    Bundles read in place, tar streams, online export (DF151)
+-//    93464    Portable snapshot bundles (`zeros3 bundle`)
+-//    95427    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    96307    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   116395    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   130501    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   139087    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   140184    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   141323    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   142760    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   143997    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   145452    Verified decoded-window cache (B9)
+-//   148225    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   149570    Windowed and estimated similarity deltas (extracted dcore)
+-//   152250    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   160437    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   166709    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   168930    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+-//   173607    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+-//   175927    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+-//   180674    CLI dispatch, HTTP server/startup, and main
+-//   201362    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    93519    Portable snapshot bundles (`zeros3 bundle`)
++//    95482    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    96362    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   116450    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   130556    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   139142    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   140239    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   141378    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   142815    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   144052    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   145507    Verified decoded-window cache (B9)
++//   148280    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   149625    Windowed and estimated similarity deltas (extracted dcore)
++//   152305    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   160492    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   166764    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   168985    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
++//   173662    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
++//   175982    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
++//   180729    CLI dispatch, HTTP server/startup, and main
++//   201417    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -90026,12 +90026,45 @@
+ }
+ 
+ func (v *bundleView) root(k *rootKind, id string, gen uint64) *bundleRoot {
+-	for _, r := range v.roots[k][id] {
+-		if r.gen == gen {
+-			return r
++	rows := v.roots[k][id]
++	if len(rows) == 0 {
++		return nil
++	}
++	// addRoot keeps each typed root's generations ascending and unique.
++	// The short linear walk beats even an inlined binary search on measured
++	// small histories. Use binary search only beyond that crossover.
++	if len(rows) <= 256 {
++		for _, r := range rows {
++			if r.gen == gen {
++				return r
++			}
+ 		}
++		return nil
+ 	}
+-	return nil
++	lo, hi := 0, len(rows)
++	for lo < hi {
++		m := lo + (hi-lo)/2
++		if rows[m].gen < gen {
++			lo = m + 1
++		} else {
++			hi = m
++		}
++	}
++	if lo == len(rows) || rows[lo].gen != gen {
++		return nil
++	}
++	return rows[lo]
++}
++
++func (v *bundleView) rootAt(k *rootKind, id string, gen uint64) *bundleRoot {
++	if gen != 0 {
++		return v.root(k, id, gen)
++	}
++	rows := v.roots[k][id]
++	if len(rows) == 0 {
++		return nil
++	}
++	return rows[len(rows)-1]
+ }
+ 
+ func newBundleView() *bundleView {
+@@ -137258,7 +137291,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9abb43b181d30ba99a6df37f88751bb5928866ff5944096f8fafc4484367249a"
++const rgProducerSource = "4f7e9ade49aa2ee90481abe1bb3a0bc5309231bfaf2ddea42c2458b6e6bb6edf"
+ 
+ // END rgProducerSource
+ 
+@@ -169961,6 +169994,12 @@
+ 	if !validSnapshotUUID(vol) {
+ 		return nil, errNoSuchVolume
+ 	}
++	if s.bundles != nil {
++		if r := s.bundles.rootAt(volumeKind, vol, gen); r != nil {
++			return r.vol, nil
++		}
++		return nil, errNoSuchVolume
++	}
+ 	if gen == 0 {
+ 		gens, err := s.VolumeGenerations(vol)
+ 		if err != nil {
+@@ -169968,12 +170007,6 @@
+ 		}
+ 		gen = gens[len(gens)-1]
+ 	}
+-	if s.bundles != nil {
+-		if r := s.bundles.root(volumeKind, vol, gen); r != nil {
+-			return r.vol, nil
+-		}
+-		return nil, errNoSuchVolume
+-	}
+ 	b, err := os.ReadFile(s.volPath(vol, gen))
+ 	if os.IsNotExist(err) {
+ 		return nil, errNoSuchVolume
+@@ -177135,6 +177168,12 @@
+ 	if !validSnapshotUUID(id) {
+ 		return nil, errNoSuchFileTree
+ 	}
++	if s.bundles != nil {
++		if r := s.bundles.rootAt(fileTreeKind, id, gen); r != nil {
++			return r.tree, nil
++		}
++		return nil, errNoSuchFileTree
++	}
+ 	if gen == 0 {
+ 		gens, err := s.FileTreeGenerations(id)
+ 		if err != nil {
+@@ -177142,12 +177181,6 @@
+ 		}
+ 		gen = gens[len(gens)-1]
+ 	}
+-	if s.bundles != nil {
+-		if r := s.bundles.root(fileTreeKind, id, gen); r != nil {
+-			return r.tree, nil
+-		}
+-		return nil, errNoSuchFileTree
+-	}
+ 	b, err := os.ReadFile(s.rootPath(fileTreeKind, id, gen))
+ 	if os.IsNotExist(err) {
+ 		return nil, errNoSuchFileTree

@@ -1,0 +1,6 @@
+# 383: Native adaptive in-place bundle generation lookup
+Independent DF151 follow-up to typed root scaling, exact owner engine 41fabe8c60e7769a411d3dde0321347790e42840; final candidate edf8ed84fc9b224501eca0fa94ae4997fa72c25f. Public head of a sorted root list is its last element, no generation vector allocation. Explicit generation lookup preserves internal zero/nonexistent semantics, linear for <=256 generations then manual exact binary. No changed format or index proof.
+
+Actual 129 native volume and 129 file-tree generations mixed/shuffled with duplicates; public head 20k queries median 39.685/84.806 -> 1.484/1.471 ms, 80.64 MB allocated per lane -> zero. Matched public mixed (head, explicit, missing) 2.729/3.237 -> 2.554/2.802 ms, no allocation. Separate actual 513 volume generation scale: 100k raw searches 12.345 -> 7.394 ms at 513, smaller sizes incur a call-path overhead (bench compares raw linear directly against dispatch). Race timing not used as performance evidence. Held original generic binary patch and older logs retained; adaptive final logs authoritative.
+
+Final unchanged owner DF151 normal and race, compiled producer identity, and exact zero-fuzz replay all pass. Native roots, explicit generation and missing behavior, entire verified in-place bundle CLI and exports preserved. No cumulative qualification.
