@@ -1,0 +1,63 @@
+// Local comparison. Fixed contiguous slices of real files, not an
+// assertion that compaction selects this codec or these boundaries.
+func cpu() int64 {
+ var u syscall.Rusage
+ if syscall.Getrusage(syscall.RUSAGE_SELF,&u)!=nil {panic("rusage")}
+ return u.Utime.Nano()+u.Stime.Nano()
+}
+func scratch(d *scDecoder) int {
+ n:=cap(d.lits)+cap(d.tok)+4*(cap(d.dist)+cap(d.lls)+cap(d.mls))
+ for _,b:=range d.cls{n+=cap(b)}
+ return n
+}
+func main(){
+ runtime.GOMAXPROCS(1)
+ var enc scEncoder
+ for _,src:=range os.Args[1:] {
+  file,err:=os.ReadFile(src)
+  if err!=nil{panic(err)}
+  for _,width:=range []int{64<<10,256<<10}{
+   const blocks=24
+   ds:=[3]scDecoder{}
+   modes:=[]string{"base","replay","cursor"}
+   methods:=[]func([]byte,[]byte)bool{ds[0].lz,ds[1].replay,ds[2].cursor}
+   var packed,plain [][]byte
+   var wire,tokens,fresh int
+   out:=make([]byte,width)
+   if len(file)<blocks*width{panic("short input")}
+   for i:=range blocks{
+    off:=(len(file)-width)*i/(blocks-1)
+    body:=file[off:off+width]
+    code:=enc.block(nil,body)
+    wire+=len(code)
+    tokens+=len(enc.tok);fresh+=len(enc.off)
+    for k,f:=range methods {
+     clear(out)
+     if !f(out,code)||!bytes.Equal(out,body){panic(modes[k])}
+    }
+    packed=append(packed,code)
+    plain=append(plain,body)
+   }
+   fmt.Printf("file=%s digest=%x width=%d blocks=%d stored=%d tokens=%d fresh=%d\n",src,sha256.Sum256(file),width,blocks,wire,tokens,fresh)
+   for _,k:=range []int{0,1,2,2,1,0,1,0,2}{
+    f:=methods[k]
+    runtime.GC()
+    loops:=(16<<20)/(width*blocks)
+    var before,after runtime.MemStats
+    runtime.ReadMemStats(&before)
+    u0:=cpu()
+    start:=time.Now()
+    for j:=range loops{
+     for i,block:=range packed{
+      if !f(out,block)||!bytes.Equal(out,plain[i]){panic(j)}
+     }
+    }
+    elapsed:=time.Since(start)
+    used:=cpu()-u0
+    runtime.ReadMemStats(&after)
+    n:=float64(width*blocks*loops)
+    fmt.Printf("arm=%s bytes=%.0f wallNSB=%.4f cpuNSB=%.4f scratch=%d allocB=%d\n",modes[k],n,float64(elapsed)/n,float64(used)/n,scratch(&ds[k]),after.TotalAlloc-before.TotalAlloc)
+   }
+  }
+ }
+}
