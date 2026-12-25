@@ -1,0 +1,5 @@
+# 512: DF155 actual native coding economics (held calibrated reference)
+
+Unit512 DF155-I3 actual native rewrite cost calibration: 12 dev/hold real ELF,DEX,Go,numeric,CLDR,archive inputs, actual native CDC raw published source, casRead, stagePack raw vs native hot coding, complete native verified exact source records, three paired repeats. Dev coded stage+proof CPU187–833ms/MB, held143–458, raw control3.85–10.14ms/MB. Held gain54.3–95.0%; chosen codec14 CLDR,10 ELF/Go,11 numeric, mixed10/11 DEX/archive. Same codec10 spans very different family prices; codec tag alone not adequate. Per-family dev calibration vs global dev median385.28ms/MB predicts six heldout cases median relative error31.33→26.19%, mean53.86→34.11%. Illustrative relative normalized rent due days, not actual monetary pricing, no production default from one host and six paired families. Strong evidence a more robust CPU-priced policy merits separate study, first component-attributed stage/codec and holdout design. 129 accepted independently/81 published.
+
+Exact owner DF155 source3a9ca639dd7df6047f59a6286b6a68e7cbfae909. Local temporary filesystem/page-cache; not deployment physical pricing.

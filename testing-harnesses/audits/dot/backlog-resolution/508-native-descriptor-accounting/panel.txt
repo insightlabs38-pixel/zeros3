@@ -1,0 +1,19 @@
+=== RUN   TestBacklogDescriptor508
+    zeros3_backlog_descriptor508_test.go:129: size=4096 rep=0 prefer=false phase=fresh total_objects=300 replicated=300 source_calls=1 source_req=11123 source_resp=135623 dest_calls=1 dest_req=11123 dest_resp=26423 wall=494.143402ms
+    zeros3_backlog_descriptor508_test.go:129: size=4096 rep=0 prefer=false phase=unchanged total_objects=300 replicated=300 source_calls=1 source_req=11123 source_resp=135623 dest_calls=1 dest_req=11123 dest_resp=135623 wall=15.907353ms
+    zeros3_backlog_descriptor508_test.go:129: size=4096 rep=0 prefer=true phase=fresh total_objects=300 replicated=300 source_calls=2 source_req=22246 source_resp=271246 dest_calls=1 dest_req=11123 dest_resp=26423 wall=58.839898ms
+    zeros3_backlog_descriptor508_test.go:129: size=4096 rep=0 prefer=true phase=unchanged total_objects=300 replicated=300 source_calls=2 source_req=22246 source_resp=271246 dest_calls=1 dest_req=11123 dest_resp=135623 wall=17.81755ms
+    zeros3_backlog_descriptor508_test.go:129: size=4096 rep=1 prefer=true phase=fresh total_objects=300 replicated=300 source_calls=2 source_req=22246 source_resp=271246 dest_calls=1 dest_req=11123 dest_resp=26423 wall=55.186406ms
+    zeros3_backlog_descriptor508_test.go:129: size=4096 rep=1 prefer=true phase=unchanged total_objects=300 replicated=300 source_calls=2 source_req=22246 source_resp=271246 dest_calls=1 dest_req=11123 dest_resp=135623 wall=18.932956ms
+    zeros3_backlog_descriptor508_test.go:129: size=4096 rep=1 prefer=false phase=fresh total_objects=300 replicated=300 source_calls=1 source_req=11123 source_resp=135623 dest_calls=1 dest_req=11123 dest_resp=26423 wall=54.817347ms
+    zeros3_backlog_descriptor508_test.go:129: size=4096 rep=1 prefer=false phase=unchanged total_objects=300 replicated=300 source_calls=1 source_req=11123 source_resp=135623 dest_calls=1 dest_req=11123 dest_resp=135623 wall=10.078467ms
+    zeros3_backlog_descriptor508_test.go:129: size=32768 rep=0 prefer=false phase=fresh total_objects=300 replicated=300 source_calls=1 source_req=11123 source_resp=140289 dest_calls=1 dest_req=11123 dest_resp=26423 wall=108.405639ms
+    zeros3_backlog_descriptor508_test.go:129: size=32768 rep=0 prefer=false phase=unchanged total_objects=300 replicated=300 source_calls=1 source_req=11123 source_resp=140289 dest_calls=1 dest_req=11123 dest_resp=140289 wall=9.811174ms
+    zeros3_backlog_descriptor508_test.go:129: size=32768 rep=0 prefer=true phase=fresh total_objects=300 replicated=300 source_calls=2 source_req=22246 source_resp=280578 dest_calls=1 dest_req=11123 dest_resp=26423 wall=93.885042ms
+    zeros3_backlog_descriptor508_test.go:129: size=32768 rep=0 prefer=true phase=unchanged total_objects=300 replicated=300 source_calls=2 source_req=22246 source_resp=280578 dest_calls=1 dest_req=11123 dest_resp=140289 wall=14.081734ms
+    zeros3_backlog_descriptor508_test.go:129: size=32768 rep=1 prefer=true phase=fresh total_objects=300 replicated=300 source_calls=2 source_req=22246 source_resp=280578 dest_calls=1 dest_req=11123 dest_resp=26423 wall=82.643215ms
+    zeros3_backlog_descriptor508_test.go:129: size=32768 rep=1 prefer=true phase=unchanged total_objects=300 replicated=300 source_calls=2 source_req=22246 source_resp=280578 dest_calls=1 dest_req=11123 dest_resp=140289 wall=14.154114ms
+    zeros3_backlog_descriptor508_test.go:129: size=32768 rep=1 prefer=false phase=fresh total_objects=300 replicated=300 source_calls=1 source_req=11123 source_resp=140289 dest_calls=1 dest_req=11123 dest_resp=26423 wall=107.003735ms
+    zeros3_backlog_descriptor508_test.go:129: size=32768 rep=1 prefer=false phase=unchanged total_objects=300 replicated=300 source_calls=1 source_req=11123 source_resp=140289 dest_calls=1 dest_req=11123 dest_resp=140289 wall=11.529708ms
+--- PASS: TestBacklogDescriptor508 (1.69s)
+PASS

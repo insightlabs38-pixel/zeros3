@@ -1,0 +1,15 @@
+=== RUN   TestBacklogObjectFamily517
+=== RUN   TestBacklogObjectFamily517/release-interleave
+    zeros3_backlog_objectfamily517_test.go:248: order=release-interleave mode=arrival logical=23062517 unique=281 groups=1 provisional=0 features=0 stored=6663747 purity_bytes=6291456 group_cpu=2µs stage_cpu=9.307809s proof_cpu=87.159ms
+    zeros3_backlog_objectfamily517_test.go:248: order=release-interleave mode=label-control logical=23062517 unique=281 groups=4 provisional=0 features=0 stored=6625897 purity_bytes=23062517 group_cpu=19µs stage_cpu=6.955273s proof_cpu=150.837ms
+    zeros3_backlog_objectfamily517_test.go:248: order=release-interleave mode=online-full-object logical=23062517 unique=281 groups=4 provisional=8 features=42089 stored=6700716 purity_bytes=18868213 group_cpu=60.565ms stage_cpu=9.284291s proof_cpu=131.275ms
+    zeros3_backlog_objectfamily517_test.go:248: order=release-interleave mode=online-prefix-object logical=23062517 unique=281 groups=3 provisional=8 features=22049 stored=6656383 purity_bytes=16771061 group_cpu=25.999ms stage_cpu=9.403387s proof_cpu=184.107ms
+=== RUN   TestBacklogObjectFamily517/family-shuffled
+    zeros3_backlog_objectfamily517_test.go:248: order=family-shuffled mode=arrival logical=23062517 unique=281 groups=1 provisional=0 features=0 stored=6641625 purity_bytes=6291456 group_cpu=2µs stage_cpu=8.302317s proof_cpu=78.322ms
+    zeros3_backlog_objectfamily517_test.go:248: order=family-shuffled mode=label-control logical=23062517 unique=281 groups=4 provisional=0 features=0 stored=6625897 purity_bytes=23062517 group_cpu=17µs stage_cpu=10.335273s proof_cpu=146.158ms
+    zeros3_backlog_objectfamily517_test.go:248: order=family-shuffled mode=online-full-object logical=23062517 unique=281 groups=4 provisional=8 features=42089 stored=6700716 purity_bytes=18868213 group_cpu=155.354ms stage_cpu=11.664117s proof_cpu=263.812ms
+    zeros3_backlog_objectfamily517_test.go:248: order=family-shuffled mode=online-prefix-object logical=23062517 unique=281 groups=3 provisional=8 features=22049 stored=6655433 purity_bytes=16771061 group_cpu=11.261ms stage_cpu=10.193693s proof_cpu=88.609ms
+--- PASS: TestBacklogObjectFamily517 (50.43s)
+    --- PASS: TestBacklogObjectFamily517/release-interleave (23.20s)
+    --- PASS: TestBacklogObjectFamily517/family-shuffled (27.23s)
+PASS

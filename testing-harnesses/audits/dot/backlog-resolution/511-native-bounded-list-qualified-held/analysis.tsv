@@ -1,0 +1,9 @@
+kind	query	bytes	stock_alloc	candidate_alloc	stock_wall_s	candidate_wall_s	candidate_writes
+long-escaped	"list-type=2&prefix=objects%2F&delimiter=%2F&max-keys=1000"	63219.0	200456.0	200456.0	0.0004962839999999999	0.0009972565	1.0
+long-escaped	"list-type=2&prefix=objects%2F&max-keys=1000"	1756195.0	6043496.0	1447784.0	0.009187734	0.0054492135	53.0
+long-escaped	"list-type=2&prefix=objects%2F&max-keys=1000&encoding-type=url"	1694229.0	6043512.0	1447800.0	0.009678891	0.009255071	51.0
+long-escaped	"list-type=2&prefix=objects%2F&max-keys=2"	4962.0	20680.0	20680.0	4.31005e-05	5.2339499999999996e-05	1.0
+ordinary	"list-type=2&prefix=objects%2F&delimiter=%2F&max-keys=1000"	211219.0	577872.0	577872.0	0.0015741515	0.001988362	1.0
+ordinary	"list-type=2&prefix=objects%2F&max-keys=1000"	211195.0	577856.0	577856.0	0.0020817385	0.0023156620000000004	1.0
+ordinary	"list-type=2&prefix=objects%2F&max-keys=1000&encoding-type=url"	213229.0	577872.0	577872.0	0.0018059375	0.002267249	1.0
+ordinary	"list-type=2&prefix=objects%2F&max-keys=2"	692.0	2672.0	2672.0	7.0281e-05	3.18535e-05	1.0

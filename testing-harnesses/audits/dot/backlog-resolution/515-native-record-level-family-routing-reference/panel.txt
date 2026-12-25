@@ -1,0 +1,15 @@
+=== RUN   TestBacklogFamilyRoute515
+=== RUN   TestBacklogFamilyRoute515/release-interleave
+    zeros3_backlog_familyroute515_test.go:257: order=release-interleave mode=arrival logical=23062517 unique=281 groups=1 provisional=0 features=0 stored=6663747 purity_bytes=6291456 group_cpu=3µs stage_cpu=10.162699s proof_cpu=109.507ms
+    zeros3_backlog_familyroute515_test.go:257: order=release-interleave mode=native-global logical=23062517 unique=281 groups=2 provisional=0 features=0 stored=6675063 purity_bytes=7486334 group_cpu=171.098ms stage_cpu=13.950269s proof_cpu=104.903ms
+    zeros3_backlog_familyroute515_test.go:257: order=release-interleave mode=online-full logical=23062517 unique=281 groups=1 provisional=235 features=154506 stored=6663747 purity_bytes=6291456 group_cpu=144.056ms stage_cpu=12.038798s proof_cpu=114.476ms
+    zeros3_backlog_familyroute515_test.go:257: order=release-interleave mode=online-sparse logical=23062517 unique=281 groups=1 provisional=258 features=7742 stored=6663747 purity_bytes=6291456 group_cpu=6.895ms stage_cpu=11.204748s proof_cpu=141.051ms
+=== RUN   TestBacklogFamilyRoute515/family-shuffled
+    zeros3_backlog_familyroute515_test.go:257: order=family-shuffled mode=arrival logical=23062517 unique=281 groups=1 provisional=0 features=0 stored=6641625 purity_bytes=6291456 group_cpu=4µs stage_cpu=10.838823s proof_cpu=195.415ms
+    zeros3_backlog_familyroute515_test.go:257: order=family-shuffled mode=native-global logical=23062517 unique=281 groups=2 provisional=0 features=0 stored=6663525 purity_bytes=7486334 group_cpu=183.511ms stage_cpu=7.697539s proof_cpu=237.659ms
+    zeros3_backlog_familyroute515_test.go:257: order=family-shuffled mode=online-full logical=23062517 unique=281 groups=1 provisional=235 features=154506 stored=6641625 purity_bytes=6291456 group_cpu=132.175ms stage_cpu=7.885793s proof_cpu=84.167ms
+    zeros3_backlog_familyroute515_test.go:257: order=family-shuffled mode=online-sparse logical=23062517 unique=281 groups=1 provisional=258 features=7742 stored=6641625 purity_bytes=6291456 group_cpu=4.086ms stage_cpu=9.024885s proof_cpu=154.116ms
+--- PASS: TestBacklogFamilyRoute515 (47.68s)
+    --- PASS: TestBacklogFamilyRoute515/release-interleave (27.14s)
+    --- PASS: TestBacklogFamilyRoute515/family-shuffled (20.53s)
+PASS

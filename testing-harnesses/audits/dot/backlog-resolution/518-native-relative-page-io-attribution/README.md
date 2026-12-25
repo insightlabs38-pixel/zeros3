@@ -1,0 +1,5 @@
+# 518: independent diagnostic
+
+Unit518 DF152-I1 actual four valid native archive packs ELF/DEX/Go/CLDR 1018/1016/1017/1023 relative records, ordinary 128 reads of16KiB each. Cold decoded-page-cache p95 .896/1.054/.911/1.956ms, encoded reference bytes5.479/6.354/4.317/2.169MB and logical decoded12.177/12.513/12.382/23.785MB, actual reference payload calls283/288/286/470. Hypothetical gather adjacent already-required spans254/257/256/428 calls (-9–11%) with 464/496/480/672 extra bytes. Aggregate per-page local ReadAt wall1.26–3.42ms vs decode+verify51.46–75.54ms; local first-read time dominated by decoded-page work in this control. Warm pre-read repeat p95 8.5–48.3us; native chunk cache bypasses almost all page loads, not a decoded-page-only result. All128 selected + all512 exact bodies and deep native proof PASS each family. No physical cold storage or remote gather measurement; no proof/layout change. Hold local gather as minor, distinct authenticated page-granularity/remote requests opportunity.
+
+130 independently qualified/81 published; no native production change.

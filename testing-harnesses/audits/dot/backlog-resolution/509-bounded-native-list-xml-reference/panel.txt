@@ -1,0 +1,87 @@
+=== RUN   TestBacklogListStream509
+=== RUN   TestBacklogListStream509/ordinary
+    zeros3_backlog_liststream509_test.go:87: wire kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=1000" fast=false bytes=211195 content_length=-1 transfer=[chunked]
+    zeros3_backlog_liststream509_test.go:87: wire kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=1000" fast=true bytes=211195 content_length=-1 transfer=[chunked]
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=1000" rep=0 fast=false bytes=211195 writes=1 candidate_buffer_peak=0 wall=7.071727ms alloc=577856
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=1000" rep=0 fast=true bytes=211195 writes=7 candidate_buffer_peak=49152 wall=3.197241ms alloc=446784
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=1000" rep=1 fast=true bytes=211195 writes=7 candidate_buffer_peak=49152 wall=3.859322ms alloc=446784
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=1000" rep=1 fast=false bytes=211195 writes=1 candidate_buffer_peak=0 wall=2.225043ms alloc=577856
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=1000" rep=2 fast=false bytes=211195 writes=1 candidate_buffer_peak=0 wall=2.623124ms alloc=577856
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=1000" rep=2 fast=true bytes=211195 writes=7 candidate_buffer_peak=49152 wall=2.889967ms alloc=446784
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=1000" rep=3 fast=true bytes=211195 writes=7 candidate_buffer_peak=49152 wall=4.717099ms alloc=446784
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=1000" rep=3 fast=false bytes=211195 writes=1 candidate_buffer_peak=0 wall=4.068928ms alloc=577856
+    zeros3_backlog_liststream509_test.go:87: wire kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=1000&encoding-type=url" fast=false bytes=213229 content_length=-1 transfer=[chunked]
+    zeros3_backlog_liststream509_test.go:87: wire kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=1000&encoding-type=url" fast=true bytes=213229 content_length=-1 transfer=[chunked]
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=1000&encoding-type=url" rep=0 fast=false bytes=213229 writes=1 candidate_buffer_peak=0 wall=3.186325ms alloc=577872
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=1000&encoding-type=url" rep=0 fast=true bytes=213229 writes=7 candidate_buffer_peak=49152 wall=7.808134ms alloc=446800
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=1000&encoding-type=url" rep=1 fast=true bytes=213229 writes=7 candidate_buffer_peak=49152 wall=7.036624ms alloc=446800
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=1000&encoding-type=url" rep=1 fast=false bytes=213229 writes=1 candidate_buffer_peak=0 wall=5.338908ms alloc=577872
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=1000&encoding-type=url" rep=2 fast=false bytes=213229 writes=1 candidate_buffer_peak=0 wall=4.57277ms alloc=577872
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=1000&encoding-type=url" rep=2 fast=true bytes=213229 writes=7 candidate_buffer_peak=49152 wall=3.941046ms alloc=446800
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=1000&encoding-type=url" rep=3 fast=true bytes=213229 writes=7 candidate_buffer_peak=49152 wall=2.532477ms alloc=446800
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=1000&encoding-type=url" rep=3 fast=false bytes=213229 writes=1 candidate_buffer_peak=0 wall=5.315332ms alloc=577872
+    zeros3_backlog_liststream509_test.go:87: wire kind=ordinary q="list-type=2&prefix=objects%2F&delimiter=%2F&max-keys=1000" fast=false bytes=211219 content_length=-1 transfer=[chunked]
+    zeros3_backlog_liststream509_test.go:87: wire kind=ordinary q="list-type=2&prefix=objects%2F&delimiter=%2F&max-keys=1000" fast=true bytes=211219 content_length=-1 transfer=[chunked]
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&delimiter=%2F&max-keys=1000" rep=0 fast=false bytes=211219 writes=1 candidate_buffer_peak=0 wall=2.690877ms alloc=577872
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&delimiter=%2F&max-keys=1000" rep=0 fast=true bytes=211219 writes=7 candidate_buffer_peak=49152 wall=3.56656ms alloc=446800
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&delimiter=%2F&max-keys=1000" rep=1 fast=true bytes=211219 writes=7 candidate_buffer_peak=49152 wall=2.900413ms alloc=446800
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&delimiter=%2F&max-keys=1000" rep=1 fast=false bytes=211219 writes=1 candidate_buffer_peak=0 wall=4.022759ms alloc=577872
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&delimiter=%2F&max-keys=1000" rep=2 fast=false bytes=211219 writes=1 candidate_buffer_peak=0 wall=3.468621ms alloc=577872
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&delimiter=%2F&max-keys=1000" rep=2 fast=true bytes=211219 writes=7 candidate_buffer_peak=49152 wall=1.888253ms alloc=446800
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&delimiter=%2F&max-keys=1000" rep=3 fast=true bytes=211219 writes=7 candidate_buffer_peak=49152 wall=13.189191ms alloc=446800
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&delimiter=%2F&max-keys=1000" rep=3 fast=false bytes=211219 writes=1 candidate_buffer_peak=0 wall=6.663254ms alloc=577872
+    zeros3_backlog_liststream509_test.go:87: wire kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=2" fast=false bytes=692 content_length=692 transfer=[]
+    zeros3_backlog_liststream509_test.go:87: wire kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=2" fast=true bytes=692 content_length=692 transfer=[]
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=2" rep=0 fast=false bytes=692 writes=1 candidate_buffer_peak=0 wall=31.567µs alloc=2672
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=2" rep=0 fast=true bytes=692 writes=1 candidate_buffer_peak=32768 wall=30.937µs alloc=34464
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=2" rep=1 fast=true bytes=692 writes=1 candidate_buffer_peak=32768 wall=32.629µs alloc=34464
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=2" rep=1 fast=false bytes=692 writes=1 candidate_buffer_peak=0 wall=34.923µs alloc=2672
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=2" rep=2 fast=false bytes=692 writes=1 candidate_buffer_peak=0 wall=971.318µs alloc=2672
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=2" rep=2 fast=true bytes=692 writes=1 candidate_buffer_peak=32768 wall=235.606µs alloc=34464
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=2" rep=3 fast=true bytes=692 writes=1 candidate_buffer_peak=32768 wall=37.226µs alloc=34464
+    zeros3_backlog_liststream509_test.go:107: kind=ordinary q="list-type=2&prefix=objects%2F&max-keys=2" rep=3 fast=false bytes=692 writes=1 candidate_buffer_peak=0 wall=31.127µs alloc=2672
+=== RUN   TestBacklogListStream509/long-escaped
+    zeros3_backlog_liststream509_test.go:87: wire kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=1000" fast=false bytes=1756195 content_length=-1 transfer=[chunked]
+    zeros3_backlog_liststream509_test.go:87: wire kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=1000" fast=true bytes=1756195 content_length=-1 transfer=[chunked]
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=1000" rep=0 fast=false bytes=1756195 writes=1 candidate_buffer_peak=0 wall=20.618313ms alloc=6043496
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=1000" rep=0 fast=true bytes=1756195 writes=53 candidate_buffer_peak=49152 wall=18.952039ms alloc=1447784
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=1000" rep=1 fast=true bytes=1756195 writes=53 candidate_buffer_peak=49152 wall=16.291789ms alloc=1447784
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=1000" rep=1 fast=false bytes=1756195 writes=1 candidate_buffer_peak=0 wall=65.498078ms alloc=6043496
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=1000" rep=2 fast=false bytes=1756195 writes=1 candidate_buffer_peak=0 wall=21.012974ms alloc=6043496
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=1000" rep=2 fast=true bytes=1756195 writes=53 candidate_buffer_peak=49152 wall=19.393747ms alloc=1447784
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=1000" rep=3 fast=true bytes=1756195 writes=53 candidate_buffer_peak=49152 wall=10.807572ms alloc=1447784
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=1000" rep=3 fast=false bytes=1756195 writes=1 candidate_buffer_peak=0 wall=17.317689ms alloc=6043496
+    zeros3_backlog_liststream509_test.go:87: wire kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=1000&encoding-type=url" fast=false bytes=1694229 content_length=-1 transfer=[chunked]
+    zeros3_backlog_liststream509_test.go:87: wire kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=1000&encoding-type=url" fast=true bytes=1694229 content_length=-1 transfer=[chunked]
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=1000&encoding-type=url" rep=0 fast=false bytes=1694229 writes=1 candidate_buffer_peak=0 wall=24.053949ms alloc=6043512
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=1000&encoding-type=url" rep=0 fast=true bytes=1694229 writes=51 candidate_buffer_peak=49152 wall=7.660455ms alloc=1447800
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=1000&encoding-type=url" rep=1 fast=true bytes=1694229 writes=51 candidate_buffer_peak=49152 wall=6.270976ms alloc=1447800
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=1000&encoding-type=url" rep=1 fast=false bytes=1694229 writes=1 candidate_buffer_peak=0 wall=12.711379ms alloc=6043512
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=1000&encoding-type=url" rep=2 fast=false bytes=1694229 writes=1 candidate_buffer_peak=0 wall=6.794007ms alloc=6043512
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=1000&encoding-type=url" rep=2 fast=true bytes=1694229 writes=51 candidate_buffer_peak=49152 wall=5.303845ms alloc=1447800
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=1000&encoding-type=url" rep=3 fast=true bytes=1694229 writes=51 candidate_buffer_peak=49152 wall=6.01532ms alloc=1447800
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=1000&encoding-type=url" rep=3 fast=false bytes=1694229 writes=1 candidate_buffer_peak=0 wall=16.918707ms alloc=6043512
+    zeros3_backlog_liststream509_test.go:87: wire kind=long-escaped q="list-type=2&prefix=objects%2F&delimiter=%2F&max-keys=1000" fast=false bytes=63219 content_length=-1 transfer=[chunked]
+    zeros3_backlog_liststream509_test.go:87: wire kind=long-escaped q="list-type=2&prefix=objects%2F&delimiter=%2F&max-keys=1000" fast=true bytes=63219 content_length=-1 transfer=[chunked]
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&delimiter=%2F&max-keys=1000" rep=0 fast=false bytes=63219 writes=1 candidate_buffer_peak=0 wall=2.577215ms alloc=200456
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&delimiter=%2F&max-keys=1000" rep=0 fast=true bytes=63219 writes=2 candidate_buffer_peak=49152 wall=3.451266ms alloc=134920
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&delimiter=%2F&max-keys=1000" rep=1 fast=true bytes=63219 writes=2 candidate_buffer_peak=49152 wall=710.103µs alloc=134920
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&delimiter=%2F&max-keys=1000" rep=1 fast=false bytes=63219 writes=1 candidate_buffer_peak=0 wall=614.138µs alloc=200456
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&delimiter=%2F&max-keys=1000" rep=2 fast=false bytes=63219 writes=1 candidate_buffer_peak=0 wall=363.55µs alloc=200456
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&delimiter=%2F&max-keys=1000" rep=2 fast=true bytes=63219 writes=2 candidate_buffer_peak=49152 wall=604.423µs alloc=134920
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&delimiter=%2F&max-keys=1000" rep=3 fast=true bytes=63219 writes=2 candidate_buffer_peak=49152 wall=826.319µs alloc=134920
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&delimiter=%2F&max-keys=1000" rep=3 fast=false bytes=63219 writes=1 candidate_buffer_peak=0 wall=2.397704ms alloc=200456
+    zeros3_backlog_liststream509_test.go:87: wire kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=2" fast=false bytes=4962 content_length=-1 transfer=[chunked]
+    zeros3_backlog_liststream509_test.go:87: wire kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=2" fast=true bytes=4962 content_length=-1 transfer=[chunked]
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=2" rep=0 fast=false bytes=4962 writes=1 candidate_buffer_peak=0 wall=81.694µs alloc=20680
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=2" rep=0 fast=true bytes=4962 writes=1 candidate_buffer_peak=32768 wall=31.657µs alloc=40952
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=2" rep=1 fast=true bytes=4962 writes=1 candidate_buffer_peak=32768 wall=35.234µs alloc=40952
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=2" rep=1 fast=false bytes=4962 writes=1 candidate_buffer_peak=0 wall=51.077µs alloc=20680
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=2" rep=2 fast=false bytes=4962 writes=1 candidate_buffer_peak=0 wall=33.541µs alloc=20680
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=2" rep=2 fast=true bytes=4962 writes=1 candidate_buffer_peak=32768 wall=31.768µs alloc=40952
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=2" rep=3 fast=true bytes=4962 writes=1 candidate_buffer_peak=32768 wall=28.373µs alloc=40952
+    zeros3_backlog_liststream509_test.go:107: kind=long-escaped q="list-type=2&prefix=objects%2F&max-keys=2" rep=3 fast=false bytes=4962 writes=1 candidate_buffer_peak=0 wall=58.218µs alloc=20680
+--- PASS: TestBacklogListStream509 (1.38s)
+    --- PASS: TestBacklogListStream509/ordinary (0.58s)
+    --- PASS: TestBacklogListStream509/long-escaped (0.80s)
+PASS

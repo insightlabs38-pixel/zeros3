@@ -1,0 +1,5 @@
+# 515: actual native record-level online grouping (negative routing result)
+
+Unit515 DF152-I2 actual native 23.06MB unique281 records, three authentic release cohorts x four families, two arrival orders. Complete original native staged pack identities exact. Arrival1 group stored6.664/6.642MB; actual native global grouping2 groups6.675/6.664MB (+.17/.33%, slightly weaker on this cohort, not contradiction of different DF152 corpus). Online full/sparse both collapse to one remainder after 235/258 provisional record clusters, same bytes as arrival. Sparse grouping CPU4.1–6.9ms vs full132–144ms and native global171–184ms, but no meaningful routing benefit. Negative result for per-record greedy assignment, not native production change. Distinct object-stream signature (the DF152 idea explicitly refers to arriving object family) can aggregate evidence across CDC chunks; one targeted follow-up 517, not repeating record-level policy. No default or proof change. 130 qualified/81 published.
+
+Exact DF155 owner3a9ca639dd7df6047f59a6286b6a68e7cbfae909.
