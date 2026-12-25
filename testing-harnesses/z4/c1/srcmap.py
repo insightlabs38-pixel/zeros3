@@ -103,6 +103,7 @@ ents = [
  ("Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)", "// 16zi. Generations read from afar"),
  ("Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)", "// 16zj. Captures"),
  ("Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)", "// 16zk. Pools"),
+ ("Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)", "// 16zl. Replicas"),
  ("CLI dispatch, HTTP server/startup, and main", "// 17. Lifecycle / main"),
  ("Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)", "// 18. Declared sources"),
 ]

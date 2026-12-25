@@ -1769,6 +1769,34 @@ was made, that change is lost to the record; the data are on the members and `pu
 from you: when both can be reached again the newer epoch counts, and what the old one recorded meanwhile is dropped from the record.
 A pool is not a cluster: no S3 request is redirected, nothing fails over, and content that is not in a placed root has no copy.
 
+## Replicas: a series kept on a second server
+
+A replica is the same series of captures on another running server that you name. One server writes the series, the replica
+only receives. To replicate a single bucket, volume or tree, capture it alone.
+
+```bash
+zeros3 replica update -from "$URL" -to "$OTHER" -record shop.json $SERIES    # after each capture, or from cron
+zeros3 replica status -from "$URL" -to "$OTHER" -record shop.json $SERIES    # state, what is missing, how old the proof is
+zeros3 replica verify -at "$OTHER" $SERIES@3                                 # no other server is asked
+```
+
+- **`update`** sends every capture the replica lacks, oldest first, only what it lacks of each, the record last. Older captures stay restorable
+  at any moment (`capture restore`), also if it is interrupted; run it again and it goes on. With `-latest` it skips to the newest one, and those
+  between can never be sent afterwards.
+- **What was sent is read back.** The replica reads and hashes everything that the capture has and the one before does not. With `-record` the client
+  keeps which captures were proven, when, and at which store; `oldest_read` in it is the age of the oldest read that the newest proof stands on, because
+  shared content was read for an earlier capture. `-full-every 720h` reads everything again when that is too old, `-verify full` at once.
+  Damage that comes later is found only by such a full check. `-verify none` believes the replica's index, as `capture send` does.
+- **Damage:** the update fails and names the number of chunks. With `-mend` they come again from the source, without a stop of either server.
+  Copies that can be read are left alone. This replaces chunks and manifests; it does not replace `protect` or a look at the disk.
+- **Refused, never merged:** a replica that has captures the source has not (`ahead`: the source was set back), or others under the same
+  number (`diverged`). Decide which side is right, and delete the series (`tree delete`) on the other or start a new one.
+- **Removing:** nothing is deleted at the replica because the source pruned it. `-keep N` prunes the replica after the check. Prune the
+  source after an update, not before: the replica's newest capture, or an unbroken chain of generations after it, must still be there.
+- **`status` compares lists of commitments; it reads no content.** A replica can be `current` and damaged. Watch `proven`, too.
+- A replica can feed another one, and becomes the source if the first server is lost: point the writers at it and take captures there. The old
+  server must not write the series again. This is asynchronous: what came after the last update is lost. There is no automatic failover.
+
 ## Build cache for the go command
 
 One cache on a running server, shared by developers and continuous integration:

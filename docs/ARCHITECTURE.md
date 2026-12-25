@@ -847,6 +847,8 @@ A pool (section 16zk, DF180) records which of several stores keep which immutabl
 of a prefix: each member has complete closures and its own collector, and no garbage collection crosses stores. A sample of the closure's chunk digests finds the store that has most of the content; the choice is
 recorded, not computed again. Intent has one writer, a catalog object at the home member under conditional writes, with an epoch that a takeover raises; presence is what
 the members answer for a commitment. It is no store format or feature: older builds read every member, and cannot be members.
+A replica (section 16zl, DF181) is a series of captures on a second server. Commitments make its state comparable without trusting it, a check
+reads its storage without trusting its index, and `since` limits both to what two generations do not share. The receiver never merges.
 
 ### Ordered streams
 
@@ -997,6 +999,7 @@ A damaged sealed pack is repaired online by replacing it with the same bytes. It
 so locators, generations and pins stay valid and no reader has to be drained; a pack that
 maintenance retired meanwhile is not brought back. Until then requests, but not verification or
 maintenance, decode its records from the pack's protection set.
+
 ### Metadata generations
 
 Protection sets in domains (section 16j) bring back packs. A *metadata generation* (section 16j2, DF156) in the same

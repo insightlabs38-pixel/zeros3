@@ -1,0 +1,38 @@
+{"case": "overlap", "arm": "pin", "content": 40167924, "wall": 0.369, "requests": 33, "meta": 5337337, "chunks": 40307135, "set": "held"}
+{"case": "overlap", "arm": "new", "content": 40167924, "wall": 0.338, "requests": 33, "meta": 5332128, "chunks": 40307135, "set": "held"}
+{"case": "delay", "arm": "pin", "wall": 0.869, "requests": 58, "set": "held"}
+{"case": "delay", "arm": "new", "wall": 0.799, "requests": 55, "set": "held"}
+{"case": "delay", "arm": "proven", "wall": 0.956, "requests": 61, "set": "held"}
+{"case": "cut", "arm": "pin", "last_attempt": 87753491, "all_attempts": 102757424, "state": "whole", "set": "held"}
+{"case": "cut", "arm": "new", "last_attempt": 104394570, "all_attempts": 104773727, "state": "whole", "set": "held"}
+{"case": "history", "captures": 4, "wall": 1.335, "set": "held"}
+{"case": "check", "arm": "new, running", "bytes": 107318091, "wall": 0.096, "replica_cpu": 1.47, "set": "held"}
+{"case": "damage", "arm": "pin, stopped: capture verify", "exit": 1, "says": "er docs: \"docs/Documentation/installation/aws-cni-architecture.png\": chunk read failed: pack: chunk 17bc4d4b32cdbba5a38b1ab18e807ca6a23edf2e759a333f53918825813ac0ea is corrupt (content hash mismatch)\n", "wall": 0.039, "set": "held"}
+{"case": "damage", "arm": "status alone", "state": "current", "set": "held"}
+{"case": "damage", "arm": "update -verify full", "exit": 1, "damage": 30, "wall": 0.107, "set": "held"}
+{"case": "damage", "arm": "update -verify full -mend", "exit": 0, "damage": 0, "mended": 30, "wall": 0.242, "requests": 15, "meta": 1535717, "chunks": 0, "set": "held"}
+{"case": "damage", "arm": "restored after the mend", "equal": true, "set": "held"}
+{"case": "check", "arm": "pin, stopped", "wall": 0.54, "cpu": 0.73, "set": "held"}
+{"case": "archive", "arm": "gzip", "state": 1, "bytes": 37656576, "wall": 0.593, "cpu": 1.53, "import_wall": 0.718, "set": "held"}
+{"case": "archive", "arm": "gzip", "state": 2, "bytes": 2422784, "wall": 0.28, "cpu": 0.38, "import_wall": 0.837, "set": "held"}
+{"case": "archive", "arm": "lzma", "state": 1, "bytes": 30759424, "wall": 11.244, "cpu": 38.96, "import_wall": 0.901, "set": "held"}
+{"case": "archive", "arm": "lzma", "state": 2, "bytes": 1892352, "wall": 1.809, "cpu": 3.09, "import_wall": 0.946, "set": "held"}
+{"case": "overlap", "arm": "pin", "content": 40167920, "wall": 0.309, "requests": 33, "meta": 5337334, "chunks": 40307131, "set": "held"}
+{"case": "overlap", "arm": "new", "content": 40167920, "wall": 0.309, "requests": 33, "meta": 5332125, "chunks": 40307131, "set": "held"}
+{"case": "delay", "arm": "pin", "wall": 0.878, "requests": 58, "set": "held"}
+{"case": "delay", "arm": "new", "wall": 0.845, "requests": 55, "set": "held"}
+{"case": "delay", "arm": "proven", "wall": 0.945, "requests": 61, "set": "held"}
+{"case": "cut", "arm": "pin", "last_attempt": 96079522, "all_attempts": 113093525, "state": "whole", "set": "held"}
+{"case": "cut", "arm": "new", "last_attempt": 104394566, "all_attempts": 105625691, "state": "whole", "set": "held"}
+{"case": "history", "captures": 4, "wall": 1.4, "set": "held"}
+{"case": "check", "arm": "new, running", "bytes": 107318044, "wall": 0.113, "replica_cpu": 1.59, "set": "held"}
+{"case": "damage", "arm": "pin, stopped: capture verify", "exit": 1, "says": "ocs: \"docs/Documentation/network/egress-gateway/egress-gateway.rst\": chunk read failed: pack: chunk cf4d3f3ebd073c71eabf807bed7365a35b830da4c2d8614a83a1e7fa2de459a3 is corrupt (content hash mismatch)\n", "wall": 0.045, "set": "held"}
+{"case": "damage", "arm": "status alone", "state": "current", "set": "held"}
+{"case": "damage", "arm": "update -verify full", "exit": 1, "damage": 29, "wall": 0.108, "set": "held"}
+{"case": "damage", "arm": "update -verify full -mend", "exit": 0, "damage": 0, "mended": 30, "wall": 0.232, "requests": 17, "meta": 1213242, "chunks": 0, "set": "held"}
+{"case": "damage", "arm": "restored after the mend", "equal": true, "set": "held"}
+{"case": "check", "arm": "pin, stopped", "wall": 0.523, "cpu": 0.68, "set": "held"}
+{"case": "archive", "arm": "gzip", "state": 1, "bytes": 37656576, "wall": 0.589, "cpu": 1.5, "import_wall": 0.683, "set": "held"}
+{"case": "archive", "arm": "gzip", "state": 2, "bytes": 2423296, "wall": 0.28, "cpu": 0.38, "import_wall": 0.723, "set": "held"}
+{"case": "archive", "arm": "lzma", "state": 1, "bytes": 30757376, "wall": 10.516, "cpu": 37.51, "import_wall": 0.92, "set": "held"}
+{"case": "archive", "arm": "lzma", "state": 2, "bytes": 1892352, "wall": 1.787, "cpu": 3.03, "import_wall": 1.118, "set": "held"}

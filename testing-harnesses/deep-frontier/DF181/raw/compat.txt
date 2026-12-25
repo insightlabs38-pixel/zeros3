@@ -1,0 +1,10 @@
+# code/compat.py, engine of commit f9814272
+source pin, replica pin, client pin: all captures equal, read by the pin; last snapshot as a difference: False
+source pin, replica pin, client new: all captures equal, read by the pin; last snapshot as a difference: False
+source pin, replica new, client pin: all captures equal, read by the pin; last snapshot as a difference: False
+source pin, replica new, client new: all captures equal, read by the pin; last snapshot as a difference: False
+source new, replica pin, client pin: all captures equal, read by the pin; last snapshot as a difference: False
+source new, replica pin, client new: all captures equal, read by the pin; last snapshot as a difference: False
+source new, replica new, client pin: all captures equal, read by the pin; last snapshot as a difference: False
+source new, replica new, client new: all captures equal, read by the pin; last snapshot as a difference: True
+`replica` refuses servers of the pin on either side and changes nothing.
