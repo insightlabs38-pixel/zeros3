@@ -690,3 +690,24 @@ func TestDF191Owner(t *testing.T) {
 	df184Do(t, q.b, OwnerRequest{Op: "attach", Owner: "alpha"})
 	df184Same(t, "attached later", df184State(t, q.b, roots, nil), want)
 }
+
+// TestDF191Damage: from a file with a damaged block nothing is published that needs it.
+func TestDF191Damage(t *testing.T) {
+	x := df187New(t)
+	x.fill()
+	name, _ := x.archive("a.tar", x.s, nil, "s3://own/team")
+	mustOK(t, x.s.Close())
+	from := df191Files(t, name)
+	b, err := os.ReadFile(name)
+	mustOK(t, err)
+	b[from.bundles.archives[0].blocks[0].off+100] ^= 1
+	bad := filepath.Join(x.dir, "bad.tar")
+	mustOK(t, os.WriteFile(bad, b, 0o644))
+	p, cfg, _ := df191Dest(t, false)
+	if res, err := restoreFiles(cfg, []string{bad}); err == nil || len(res.Imported) > 0 || p.b.HeadBucket("own") == nil {
+		t.Fatalf("%v %+v", err, res)
+	}
+	_, err = restoreFiles(cfg, []string{name})
+	mustOK(t, err)
+	x.same("restored from the good copy", p.b)
+}

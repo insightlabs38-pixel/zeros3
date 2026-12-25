@@ -62,7 +62,7 @@ Response JSON currently has this shape:
   "operation_window_seconds": 86400,
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
-  "compose": 2, "root_transfer": ["volume", "tree", "snapshot"], "capture": 1, "pool": 1, "owners": 1,
+  "compose": 2, "root_transfer": ["volume", "tree", "snapshot", "history"], "capture": 1, "pool": 1, "owners": 1,
   "ranges": 1, "tree_objects": true,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
@@ -1159,6 +1159,24 @@ The client chooses both UUIDs; an operation that was done answers with its captu
 `members` they are those of its last capture. The answer is the record, which is also the file `capture.json` of the series' generation:
 each member with `id`, `generation`, `commitment` (of a snapshot the SHA-256 of its descriptor), `made`, and `expected` if it has a list. `GET ?series=UUID[&generation=N][&check=1]`
 returns a record, with `check` and `missing` members; `GET` alone the last of each series; `POST ?series=UUID&prune=N` removes all but N.
+
+## Histories: a scope with its versions
+
+`"history"` in `root_transfer` announces that a server takes what a bucket or prefix holds, with all retained versions. The content goes
+before, as for a snapshot (`/_zeros3/v1/root/snapshot?import=manifests`).
+
+```text
+POST /_zeros3/v1/root/history?hold=TOKEN   no body: no maintenance pass starts for two minutes, or until DELETE /_zeros3/v1/root?hold=TOKEN; repeat it to renew
+POST /_zeros3/v1/root/history?ask=1        would it be taken? answers "present", "ready", or "manifests" with those of which the server has no copy
+POST /_zeros3/v1/root/history              "imported", "present", or "manifests" with those that are not there with all their content
+```
+
+The body is gzip of JSON lines: `{"id", "bucket", "prefix", "bucket_created", "state_sha256", "versions": N, "objects": M}`, then N versions and M objects as
+the archive's `state_sha256` covers them, in order of their keys, the versions of a key oldest first. The server computes the digest itself.
+
+- 409 `ScopeConflict`: the scope holds something that the history does not continue. 403 `QuotaExceeded`: a budget has no room for all of it. Nothing has changed then.
+- 503 `SlowDown`: another restore of the scope is going on. Ordinary writes to the scope get the same while it is committed.
+- `scope.exact` in the answer compares the scope afterwards with `state_sha256`. A repeated request answers `present`.
 
 ## Pool members
 

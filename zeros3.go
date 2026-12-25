@@ -233510,7 +233510,7 @@ func (s *Store) checkBudgets(p BudgetPolicy) (BudgetStatus, error) {
 const (
 	zeros3RootHistoryPath = "/_zeros3/v1/root/history"
 
-	historyMaxText = 8 << 30 // of a history's lines, decompressed
+	historyMaxText = 2 << 30 // of a history's lines, decompressed
 
 	hookRestoreFenced = "restore-fenced" // the scope is closed, nothing is committed
 	hookRestoreSent   = "restore-sent"   // client: the content is there, no root is

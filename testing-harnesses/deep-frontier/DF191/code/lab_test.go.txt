@@ -1,0 +1,148 @@
+package main
+
+// Clients and store work for online.py, run as tests of a copy of the tree beside DF187's lab_test.go.txt.
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"math/rand/v2"
+	"net/http"
+	"os"
+	"slices"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+)
+
+// TestLab191Base adds the neighbour: 2000 objects of 1 to 100 KB.
+func TestLab191Base(t *testing.T) {
+	if os.Getenv("NEIGHBOUR") == "" {
+		t.Skip()
+	}
+	s, err := OpenStore(os.Getenv("NEIGHBOUR"))
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("neigh"))
+	rng := rand.New(rand.NewPCG(1, 2))
+	for i := range 2000 {
+		_, err := s.PutObject("neigh", fmt.Sprintf("k%04d", i), df158Text(rng, 1000+rng.IntN(100_000)), "", nil)
+		mustOK(t, err)
+	}
+	mustOK(t, s.Close())
+}
+
+// TestLab191Lose deletes OWNER's prefix with all versions, as a mistake would.
+func TestLab191Lose(t *testing.T) {
+	o := os.Getenv("OWNER")
+	if o == "" {
+		t.Skip()
+	}
+	s, err := OpenStore(os.Getenv("STORE"))
+	mustOK(t, err)
+	x, err := s.scopeNow("apps", o)
+	mustOK(t, err)
+	for _, e := range x.d.Entries {
+		mustOK(t, s.DeleteObject("apps", e.Key))
+	}
+	zero := 0
+	p, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "apps", Prefix: o + "/", KeepLast: &zero})
+	mustOK(t, err)
+	mustOK(t, s.ApplyHistoryPrune(&p))
+	mustOK(t, s.Close())
+}
+
+// TestLab191Many makes a scope of N keys with 3 versions each.
+func TestLab191Many(t *testing.T) {
+	if os.Getenv("MANY") == "" {
+		t.Skip()
+	}
+	s, err := OpenStore(os.Getenv("MANY"))
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("apps"))
+	var n int
+	fmt.Sscan(os.Getenv("N"), &n)
+	for v := range 3 {
+		var wg sync.WaitGroup
+		for w := range 16 {
+			wg.Go(func() {
+				for i := w; i < n; i += 16 {
+					if _, err := s.PutObject("apps", fmt.Sprintf("many/%07d", i), fmt.Appendf(nil, "%d of %d", v, i), "", nil); err != nil {
+						panic(err)
+					}
+				}
+			})
+		}
+		wg.Wait()
+	}
+	mustOK(t, s.Close())
+}
+
+// TestLab191Neighbour reads (2 clients) and writes (1) the neighbour's bucket at EP until the file UNTIL exists; a failed request is
+// repeated after 2 ms. It prints the longest time without a success, latencies in ms and counts.
+func TestLab191Neighbour(t *testing.T) {
+	ep := os.Getenv("EP")
+	if ep == "" {
+		t.Skip()
+	}
+	cfg := syncClientConfig{Endpoint: ep, Creds: Credentials{AccessKeyID: defaultAccessKeyID, SecretAccessKey: defaultSecretAccessKey}, Region: "us-east-1"}
+	type out struct {
+		lat        []float64
+		gap        float64
+		fail, good int
+	}
+	loop := func(seed uint64, write bool) *out {
+		o := &out{}
+		rng := rand.New(rand.NewPCG(seed, 3))
+		last := time.Now()
+		body := make([]byte, 4096)
+		for i := 0; ; i++ {
+			if i%16 == 0 {
+				if _, err := os.Stat(os.Getenv("UNTIL")); err == nil {
+					return o
+				}
+			}
+			method, path, b := "GET", fmt.Sprintf("/neigh/k%04d", rng.IntN(2000)), []byte(nil)
+			if write {
+				for j := range body {
+					body[j] = byte(rng.Uint32())
+				}
+				method, path, b = "PUT", fmt.Sprintf("/neigh/w%04d", rng.IntN(500)), body
+			}
+			t0 := time.Now()
+			ctx, stop := context.WithTimeout(context.Background(), 20*time.Second)
+			resp, _, err := cfg.signAndDoLimit(ctx, method, path, b, nil, 1<<20)
+			stop()
+			now := time.Now()
+			if err != nil || resp.StatusCode != http.StatusOK {
+				o.fail++
+				time.Sleep(2 * time.Millisecond)
+				continue
+			}
+			o.good++
+			o.lat = append(o.lat, now.Sub(t0).Seconds()*1000)
+			o.gap = max(o.gap, now.Sub(last).Seconds()*1000)
+			last = now
+			time.Sleep(time.Millisecond)
+		}
+	}
+	outs := make([]*out, 3)
+	var wg sync.WaitGroup
+	for i := range outs {
+		wg.Go(func() { outs[i] = loop(uint64(i), i == 2) })
+	}
+	wg.Wait()
+	res := map[string]float64{}
+	for name, l := range map[string][]*out{"read": outs[:2], "write": outs[2:]} {
+		var lat []float64
+		for _, o := range l {
+			lat = append(lat, o.lat...)
+			res[name+"_gap"] = max(res[name+"_gap"], o.gap)
+			res["failed"] += float64(o.fail)
+		}
+		slices.Sort(lat)
+		res[name+"_p50"], res[name+"_p99"], res[name+"_n"] = lat[len(lat)/2], lat[len(lat)*99/100], float64(len(lat))
+	}
+	b, _ := json.Marshal(res)
+	fmt.Println(strings.TrimSpace("LOAD " + string(b)))
+}

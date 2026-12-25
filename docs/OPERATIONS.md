@@ -252,8 +252,8 @@ DF142, nor another host on a shared file system.
 Common online operations include S3 reads/writes, snapshots, sync, replication,
 repair, and read-only inspection.
 
-Common offline/exclusive operations include bundle import, compact, destructive
-GC, repack, tier initialization/movement/rebalance, and history pruning. A
+Common offline/exclusive operations include imports with `-store` (with `-endpoint`
+a running server takes them: "Into a running server" below), compact, destructive GC, repack, tier initialization/movement/rebalance, and history pruning. A
 server started with `-maintenance` performs GC, repacking and keep-last history
 pruning itself while it serves (see "Online maintenance" below).
 
@@ -427,11 +427,37 @@ of one instant, and nothing of its neighbours.
   since. Nothing is written then. An interrupted import is run again. Keys beside the scope do not matter.
 - **Left out**, and listed under `left_out`: multipart uploads in progress and snapshots of
   more than the scope. Volumes and trees belong to no bucket; name them with `-volume` and `-tree`.
-- The store that imports must be stopped. Nothing is removed at the source: delete the objects, then
+- Nothing is removed at the source: delete the objects, then
   `versions prune -prefix`, `gc -apply` and `repack -apply`, once the copy is proven.
 - While a server writes the archive of a scope, or plans it, maintenance passes wait. A slow
   receiver delays them.
 - An archive is not an access boundary: whoever has the server's one credential can archive any scope.
+
+### Into a running server
+
+`archive import`, `bundle import` and `owner restore` also take `-endpoint` instead of `-store`. Then nobody has to wait for one
+bucket, volume or project that comes back:
+
+```bash
+./zeros3 archive import -endpoint "$URL" -scope s3://apps/team-a a2.tar a1.tar     # or everything in the files
+./zeros3 bundle import  -endpoint "$URL" full.zs3b update.zs3d                    # snapshots, volumes, trees; a delta with its bases
+./zeros3 owner restore  -endpoint "$URL" -rename shop-docs=docs shop.tar
+```
+
+- **The result is that of an import with the server stopped**: the same IDs, versions, times and commitments, `"exact": true` for a scope,
+  and the same refusals. The client needs the files and the address, nothing else; the server needs no space but for the content.
+- **Only what the server lacks is sent.** A bucket that was deleted by mistake and not yet collected comes back without its content being sent. A
+  restore that broke off, also by a restart of the server, is run again and goes on.
+- **Order:** content first, then snapshots, volumes and trees, one by one, then scopes. While a scope is committed, writes to its
+  keys get `503 SlowDown`: seconds for a hundred thousand keys. Everything else is served all the time.
+- **Readers** see each key of the scope appear with its last state and all its older versions at once, never an older version as the current one. The keys
+  do not appear all at the same moment.
+- **Budgets** are asked before the first key is committed. What does not fit is refused whole, with `QuotaExceeded`. By unique bytes, content that versions share counts once.
+- **Maintenance passes wait** while a restore runs, and up to two minutes longer if its client died. A keep-last rule applies to restored versions as
+  to all others, at the next pass.
+- A client on a slow link gives its rate: `-wire-link-mbit 100` compresses what it sends. On a fast one leave it out: content that arrives as it is
+  is coded better by `repack`.
+- Client and server each need about 3 KB of memory per version and object of the largest scope. An older server is refused before anything is sent.
 
 ### Files straight from bundles
 
@@ -1924,7 +1950,7 @@ Taking an owner out of a store, and putting it into this or another one:
 zeros3 owner detach -endpoint "$URL" shop                        # its buckets become snapshots, their names are free
 zeros3 owner archive -endpoint "$URL" -out shop.tar shop         # one file; of an attached owner: its state now, and it stays in use
 zeros3 owner delete -store /srv/zeros3 -archived shop.tar shop   # server stopped; refuses unless the file has all of it
-zeros3 owner restore -store /srv/other -rename shop-docs=docs shop.tar
+zeros3 owner restore -store /srv/other -rename shop-docs=docs shop.tar    # or -endpoint: into a running server
 zeros3 owner attach -endpoint "$URL" shop                        # or bring it back where it lies
 ```
 
@@ -2094,6 +2120,7 @@ Backups should account for those limits.
 | portable full backup | snapshot + `.zs3b` | self-contained; online with `-endpoint` |
 | files out of a backup | `bundle extract`, `bundle cat` | no store needed |
 | move or keep one owner's prefix with its versions | `archive create -scope`, `archive import` | exact; online source; `-plan` for an inventory |
+| bring any of these back while serving | `archive import -endpoint`, `bundle import -endpoint`, `owner restore -endpoint` | exact; sends what is missing |
 | long-term copy of many roots | `archive create` | one self-describing tar; also `-endpoint`, `-base` |
 | incremental snapshot transfer | `.zs3d` | exact base required |
 | repair live content | `repair` | explicit peer |

@@ -670,6 +670,10 @@ PUT and DELETE frames that carry the versions with their IDs, times and reasons,
 feature for it. Every frame leaves a state the key really had; an import therefore goes on after an
 interruption, or from a later archive, by comparing. While a server writes one, no maintenance pass starts.
 
+A running server takes bundles, archives and histories (section 16zq, DF191) by what moves roots between servers: the open files are a source without a
+socket, the server names what it lacks, and a root is published by the request that finds all of it. A history is committed in ordinary frames, the chain of a
+key in one group, while the scope is closed to other writers at the commit point (`Store.restoring`); its budgets are reserved before the first frame. No format changed.
+
 ### Forks
 
 A fork republishes an existing namespace into another namespace in the same
