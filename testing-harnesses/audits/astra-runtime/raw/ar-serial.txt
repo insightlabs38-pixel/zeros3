@@ -1,0 +1,104 @@
+arm=AR HOLD=0 NOTRACE=0 AUTH=0 set=serial
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=1
+chunkHits=442 misses=622 admits=16 evictions=0 keptB=1050624 budgetB=33554432
+records=3 storedB=7736 logicalB=7736 recordReadNS=26608 recordDecodeNS=118273 winReads=0 winB=0
+gcRuns=1 gcPauseUS=1966
+periods=41 throttled=37 throttledUS=1459609
+paced=tiny periodUS=4000 scheduled=1034 completed=1034 outstanding=0 p50=2552 p95=27331 p99=68703 max=88191
+side=tiny n=1034 rps=250.2 p50=377 p95=5608 p99=18114 max=50097
+paced=medium periodUS=4000 scheduled=1033 completed=1033 outstanding=0 p50=2548 p95=25743 p99=64348 max=80399
+side=medium n=1033 rps=250.0 p50=414 p95=6170 p99=19202 max=58909
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:1118464 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:1631 SpanMisses:436 SpanKept:344}
+programs={Entries:0 Bytes:0 Budget:16777216 Hits:0 First:0 Misses:0 Admits:0 Evictions:0 Waits:0}
+case=exe/0/2/118 MBs=489.5 wallMS=4132.65 cpuUSop=69477.0 first50=3055 first95=19855 p50=70023 p95=105519 p99=119325 heapBop=473178 allocOp=3380 rssKiB=105612 packBop=16261846 preads=5.02 syscr=51790 syscw=29114 diskR=0 diskW=0 scrub=0
+chunkHits=0 misses=540 admits=0 evictions=0 keptB=1050624 budgetB=33554432
+records=1 storedB=4473 logicalB=4473 recordReadNS=54682 recordDecodeNS=4898 winReads=0 winB=0
+gcRuns=1 gcPauseUS=2503
+periods=29 throttled=26 throttledUS=1668656
+paced=tiny periodUS=4000 scheduled=710 completed=710 outstanding=0 p50=16737 p95=72200 p99=119195 max=142528
+side=tiny n=710 rps=250.2 p50=347 p95=15150 p99=35655 max=59489
+paced=medium periodUS=4000 scheduled=709 completed=709 outstanding=0 p50=16378 p95=86220 p99=125850 max=144653
+side=medium n=709 rps=249.8 p50=369 p95=13576 p99=37227 max=81974
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:1118464 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:3050 SpanMisses:436 SpanKept:344}
+programs={Entries:0 Bytes:0 Budget:16777216 Hits:0 First:0 Misses:0 Admits:0 Evictions:0 Waits:0}
+case=bulk/0/3/180 MBs=532.1 wallMS=2837.74 cpuUSop=30575.6 first50=6027 first95=27982 p50=41775 p95=81637 p99=110610 heapBop=254308 allocOp=1635 rssKiB=130316 packBop=7257700 preads=2.71 syscr=34294 syscw=26644 diskR=0 diskW=0 scrub=0
+PASS
+process utime=9.217195 stime=5.340712 maxrss=130500 minflt=27445 majflt=0 inblock=0 oublock=52168 nvcsw=24037 nivcsw=13935
+arm=AP HOLD=0 NOTRACE=0 AUTH=0 set=serial
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=1
+chunkHits=503 misses=622 admits=16 evictions=0 keptB=1050624 budgetB=33554432
+records=3 storedB=7736 logicalB=7736 recordReadNS=17117 recordDecodeNS=43538 winReads=0 winB=0
+gcRuns=1 gcPauseUS=1827
+periods=42 throttled=40 throttledUS=1389958
+paced=tiny periodUS=4000 scheduled=1039 completed=1039 outstanding=0 p50=1852 p95=22721 p99=58219 max=87731
+side=tiny n=1039 rps=250.2 p50=332 p95=5406 p99=12702 max=60185
+paced=medium periodUS=4000 scheduled=1038 completed=1038 outstanding=0 p50=2332 p95=23912 p99=62285 max=89589
+side=medium n=1038 rps=249.9 p50=351 p95=5947 p99=15264 max=72895
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:1105408 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:1589 SpanMisses:488 SpanKept:346}
+programs={Entries:0 Bytes:0 Budget:16777216 Hits:0 First:0 Misses:0 Admits:0 Evictions:0 Waits:0}
+case=exe/0/2/118 MBs=487.0 wallMS=4153.40 cpuUSop=70191.8 first50=3677 first95=14020 p50=69024 p95=109240 p99=143892 heapBop=475177 allocOp=3394 rssKiB=100856 packBop=16459589 preads=5.10 syscr=53103 syscw=29142 diskR=0 diskW=0 scrub=0
+chunkHits=3 misses=540 admits=0 evictions=0 keptB=1050624 budgetB=33554432
+records=1 storedB=4473 logicalB=4473 recordReadNS=70936 recordDecodeNS=4980 winReads=0 winB=0
+gcRuns=1 gcPauseUS=4141
+periods=28 throttled=28 throttledUS=1633140
+paced=tiny periodUS=4000 scheduled=694 completed=694 outstanding=0 p50=16446 p95=123820 p99=187336 max=198110
+side=tiny n=694 rps=250.0 p50=487 p95=12581 p99=32476 max=52300
+paced=medium periodUS=4000 scheduled=694 completed=694 outstanding=0 p50=17088 p95=92814 p99=156772 max=164694
+side=medium n=694 rps=250.0 p50=490 p95=12448 p99=32288 max=44927
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:1118464 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:2974 SpanMisses:491 SpanKept:352}
+programs={Entries:0 Bytes:0 Budget:16777216 Hits:0 First:0 Misses:0 Admits:0 Evictions:0 Waits:0}
+case=bulk/0/3/180 MBs=544.0 wallMS=2775.72 cpuUSop=30905.8 first50=5533 first95=35659 p50=41731 p95=84395 p99=107275 heapBop=204320 allocOp=1591 rssKiB=125100 packBop=6843575 preads=2.63 syscr=34397 syscw=26541 diskR=0 diskW=0 scrub=0
+PASS
+process utime=9.115023 stime=5.225386 maxrss=125228 minflt=27329 majflt=0 inblock=0 oublock=52168 nvcsw=23077 nivcsw=13601
+arm=AP HOLD=0 NOTRACE=0 AUTH=0 set=serial
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=1
+chunkHits=483 misses=622 admits=16 evictions=0 keptB=1050624 budgetB=33554432
+records=3 storedB=7736 logicalB=7736 recordReadNS=15213 recordDecodeNS=28991 winReads=0 winB=0
+gcRuns=1 gcPauseUS=691
+periods=38 throttled=35 throttledUS=1210693
+paced=tiny periodUS=4000 scheduled=968 completed=968 outstanding=0 p50=1923 p95=21882 p99=67080 max=93394
+side=tiny n=968 rps=250.2 p50=352 p95=5351 p99=14406 max=49730
+paced=medium periodUS=4000 scheduled=967 completed=967 outstanding=0 p50=2183 p95=23208 p99=72567 max=95312
+side=medium n=967 rps=249.9 p50=396 p95=5790 p99=14781 max=79422
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:1109760 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:1465 SpanMisses:470 SpanKept:337}
+programs={Entries:0 Bytes:0 Budget:16777216 Hits:0 First:0 Misses:0 Admits:0 Evictions:0 Waits:0}
+case=exe/0/2/118 MBs=522.8 wallMS=3868.82 cpuUSop=65351.2 first50=3099 first95=20776 p50=60276 p95=102289 p99=136511 heapBop=494636 allocOp=3179 rssKiB=107324 packBop=16204271 preads=5.02 syscr=52361 syscw=28717 diskR=0 diskW=0 scrub=0
+chunkHits=3 misses=540 admits=0 evictions=0 keptB=1050624 budgetB=33554432
+records=1 storedB=4473 logicalB=4473 recordReadNS=16140 recordDecodeNS=7328 winReads=0 winB=0
+gcRuns=0 gcPauseUS=0
+periods=26 throttled=25 throttledUS=1719162
+paced=tiny periodUS=4000 scheduled=649 completed=649 outstanding=0 p50=17539 p95=74541 p99=100748 max=108187
+side=tiny n=649 rps=250.3 p50=417 p95=11199 p99=46328 max=71167
+paced=medium periodUS=4000 scheduled=648 completed=648 outstanding=0 p50=18693 p95=78752 p99=108737 max=115883
+side=medium n=648 rps=249.9 p50=426 p95=13828 p99=36736 max=57263
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:1118464 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:2759 SpanMisses:473 SpanKept:341}
+programs={Entries:0 Bytes:0 Budget:16777216 Hits:0 First:0 Misses:0 Admits:0 Evictions:0 Waits:0}
+case=bulk/0/3/180 MBs=582.4 wallMS=2592.60 cpuUSop=28706.6 first50=5341 first95=32632 p50=39369 p95=76236 p99=87720 heapBop=125976 allocOp=1488 rssKiB=131704 packBop=7120749 preads=2.69 syscr=33791 syscw=26289 diskR=0 diskW=0 scrub=0
+PASS
+process utime=8.471936 stime=4.934547 maxrss=131832 minflt=29157 majflt=0 inblock=0 oublock=52176 nvcsw=22052 nivcsw=12854
+arm=AR HOLD=0 NOTRACE=0 AUTH=0 set=serial
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=1
+chunkHits=473 misses=622 admits=16 evictions=0 keptB=1050624 budgetB=33554432
+records=3 storedB=7736 logicalB=7736 recordReadNS=40552 recordDecodeNS=11159 winReads=0 winB=0
+gcRuns=1 gcPauseUS=8438
+periods=45 throttled=42 throttledUS=1860868
+paced=tiny periodUS=4000 scheduled=1129 completed=1129 outstanding=0 p50=2396 p95=27933 p99=65457 max=95145
+side=tiny n=1129 rps=250.0 p50=377 p95=5146 p99=18763 max=81525
+paced=medium periodUS=4000 scheduled=1129 completed=1129 outstanding=0 p50=2491 p95=26752 p99=64125 max=83390
+side=medium n=1129 rps=250.0 p50=395 p95=5665 p99=18520 max=62571
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:1114112 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:1786 SpanMisses:472 SpanKept:349}
+programs={Entries:0 Bytes:0 Budget:16777216 Hits:0 First:0 Misses:0 Admits:0 Evictions:0 Waits:0}
+case=exe/0/2/118 MBs=448.0 wallMS=4515.49 cpuUSop=75773.4 first50=3509 first95=24226 p50=74029 p95=120335 p99=174870 heapBop=533425 allocOp=3668 rssKiB=113796 packBop=16697467 preads=5.14 syscr=53621 syscw=29690 diskR=0 diskW=0 scrub=0
+chunkHits=1 misses=540 admits=0 evictions=0 keptB=1050624 budgetB=33554432
+records=1 storedB=4473 logicalB=4473 recordReadNS=31682 recordDecodeNS=4709 winReads=0 winB=0
+gcRuns=1 gcPauseUS=1317
+periods=28 throttled=28 throttledUS=1892532
+paced=tiny periodUS=4000 scheduled=692 completed=692 outstanding=0 p50=22284 p95=91779 p99=106142 max=115603
+side=tiny n=692 rps=250.3 p50=440 p95=13937 p99=38973 max=61041
+paced=medium periodUS=4000 scheduled=691 completed=691 outstanding=0 p50=19905 p95=108613 p99=123577 max=135675
+side=medium n=691 rps=249.9 p50=449 p95=13071 p99=35839 max=70868
+cache={Hits:0 Misses:0 Joins:0 Evictions:0 Bypass:0 Corrupt:0 Bytes:1118464 Budget:33554432 DecodeNS:0 DecodedBytes:0 SpanHits:3168 SpanMisses:473 SpanKept:351}
+programs={Entries:0 Bytes:0 Budget:16777216 Hits:0 First:0 Misses:0 Admits:0 Evictions:0 Waits:0}
+case=bulk/0/3/180 MBs=546.1 wallMS=2765.04 cpuUSop=30517.3 first50=5190 first95=38377 p50=38653 p95=89361 p99=103748 heapBop=227070 allocOp=1595 rssKiB=134024 packBop=7441797 preads=2.77 syscr=34546 syscw=26550 diskR=0 diskW=0 scrub=0
+PASS
+process utime=9.559467 stime=5.410939 maxrss=134024 minflt=28259 majflt=0 inblock=0 oublock=52176 nvcsw=20200 nivcsw=11620

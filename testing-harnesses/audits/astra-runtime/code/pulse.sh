@@ -6,7 +6,7 @@ export GOMAXPROCS=$3 PULSE_WORK=$4 PULSE_CLIENTS=$5
 for arm in $6;do
  case "$arm" in
    CN|AP0) bin=$1;;
-   AP|AR) bin=$2;;
+   AP|AR|AXG) bin=$2;;
    *) exit 2;;
  esac
  [[ $("$bin" -test.list '^TestAstraPulse(Side)?$') == $'TestAstraPulseSide\nTestAstraPulse' ]]

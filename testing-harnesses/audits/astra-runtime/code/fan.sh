@@ -21,5 +21,5 @@ for arm in $order;do
  case "$arm" in AP) bin=$1;; AU) bin=$2;; esac
  echo "arm=$arm HOLD=0 NOTRACE=${NOTRACE:-0} AUTH=0 set=$3"
  [[ $("$bin" -test.list '^TestAstraLab$') == TestAstraLab ]]
- python3 "$(dirname "$0")/usage.py" "$bin" -test.run '^TestAstraLab$'
+ python3 "$(dirname "$0")/noise.py" "$bin" -test.run '^TestAstraLab$'
 done

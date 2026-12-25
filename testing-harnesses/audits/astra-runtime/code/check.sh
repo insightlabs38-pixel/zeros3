@@ -3,6 +3,12 @@
 set -eu
 bin=$1
 case "$2" in
+ service) sel='^(TestAstraWaitRelease|TestAstraDemandBoundary|TestAstraPipeBudget|TestDF125OverlappedReads|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestP2_ConditionalAndVersionSemanticsWithWarmCache)$'; n=7;;
+ service-retired) sel='^(TestAstraDemandBoundary|TestDF42ServedReadsExact|TestDF127ServedLongReads)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
+ service-race) sel='^(TestAstraWaitRelease|TestAstraDemandBoundary|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestDF125OverlappedReads)$'; n=4;;
+ burst) sel='^(TestAstraBurstReaders|TestAstraBurstGeneration|TestDF42Admission|TestDF42Flight|TestDF42VerifyIgnoresProgramCache|TestDF50PurgeFences|TestDF106RawFramesCorruptPiece)$'; n=7;;
+ burst-retired) sel='^(TestAstraBurstReaders|TestDF42ServedReadsExact|TestDF50ProgramsAcrossPrune)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
+ burst-race) sel='^(TestAstraBurstReaders|TestAstraBurstGeneration|TestDF42Flight|TestDF50ConcurrentPurge)$'; n=4;;
  fan) sel='^(TestAstraDecodeFlight|TestAstraRunFlight|TestP2_PipeReaderCloseSemantics|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestDF23RemoteSpanBlocked)$'; n=5;;
  fan-race) sel='^(TestAstraDecodeFlight|TestAstraRunFlight|TestP2_PipelinedStreamsFailSafeAndLeakNothing)$'; n=3;;
  fan-retired) sel='^(TestAstraRunFlight|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;

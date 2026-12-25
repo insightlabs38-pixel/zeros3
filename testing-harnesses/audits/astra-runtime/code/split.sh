@@ -19,5 +19,5 @@ esac
 [[ $("$1" -test.list '^TestAstraLab$') == TestAstraLab ]]
 for arm in $order;do
  echo "arm=$arm HOLD=0 NOTRACE=${NOTRACE:-0} AUTH=${AUTH:-0} set=$2"
- SPLIT=$arm python3 "$(dirname "$0")/usage.py" "$1" -test.run '^TestAstraLab$'
+ SPLIT=$arm python3 "$(dirname "$0")/noise.py" "$1" -test.run '^TestAstraLab$'
 done

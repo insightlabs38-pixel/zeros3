@@ -1,0 +1,11 @@
+TestAstraPieceSteps
+TestAstraDispatchTransition
+TestDF42ServedReadsExact
+=== RUN   TestAstraPieceSteps
+--- PASS: TestAstraPieceSteps (0.39s)
+=== RUN   TestAstraDispatchTransition
+--- PASS: TestAstraDispatchTransition (1.18s)
+=== RUN   TestDF42ServedReadsExact
+    zeros3_df42_test.go:210: {Entries:268 Bytes:1921732 Budget:16777216 Hits:4489 First:534 Misses:535 Admits:535 Evictions:0 Waits:0}
+--- PASS: TestDF42ServedReadsExact (0.64s)
+PASS
