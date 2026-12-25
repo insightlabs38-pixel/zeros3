@@ -1,0 +1,13 @@
+=== RUN   TestBacklogBF16289Baseless
+=== RUN   TestBacklogBF16289Baseless/base
+    zeros3_backlog_bf16289_test.go:107: model=base baseline_size=11506560 packed=7773031 range24=6.248475ms numeric_records=181 deflate=0 static=0 raw=1 sha=bce5bddd9265f006f4f3e0a2ce1fb2ccb73bde0858ac9ba70dbef9c82afd5ad8
+    zeros3_backlog_bf16289_test.go:140: model=base window=65536 native_container_bytes=7669887 native_pack_container=7682052 windows=97 modebytes=[0 7667266 0 0 0] encode=110.484617ms whole=54.750283ms range24=20.301981ms ratio_to_cdc_pack=0.9883
+    zeros3_backlog_bf16289_test.go:140: model=base window=16384 native_container_bytes=7683393 native_pack_container=7695142 windows=357 modebytes=[0 7675314 0 0 0] encode=162.600472ms whole=61.092811ms range24=6.707238ms ratio_to_cdc_pack=0.9900
+=== RUN   TestBacklogBF16289Baseless/instruct
+    zeros3_backlog_bf16289_test.go:107: model=instruct baseline_size=11506560 packed=7777094 range24=8.701325ms numeric_records=204 deflate=0 static=0 raw=1 sha=ec1cc7f0c79717b5d9d22b9553481c1782d33b31bade2822a328aa626ecc550d
+    zeros3_backlog_bf16289_test.go:140: model=instruct window=65536 native_container_bytes=7668527 native_pack_container=7680692 windows=97 modebytes=[0 7665906 0 0 0] encode=133.216547ms whole=53.992642ms range24=19.185971ms ratio_to_cdc_pack=0.9876
+    zeros3_backlog_bf16289_test.go:140: model=instruct window=16384 native_container_bytes=7682214 native_pack_container=7694379 windows=357 modebytes=[0 7674135 0 0 0] encode=113.330588ms whole=60.512274ms range24=5.902319ms ratio_to_cdc_pack=0.9894
+--- PASS: TestBacklogBF16289Baseless (4.91s)
+    --- PASS: TestBacklogBF16289Baseless/base (2.52s)
+    --- PASS: TestBacklogBF16289Baseless/instruct (2.39s)
+PASS

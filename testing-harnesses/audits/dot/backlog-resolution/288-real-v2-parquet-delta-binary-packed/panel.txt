@@ -1,0 +1,30 @@
+=== RUN   TestBacklogPQ288DeltaBinaryV2
+=== RUN   TestBacklogPQ288DeltaBinaryV2/Apache_2k
+    zeros3_backlog_pq288_test.go:285: family=Apache_2k codec=NONE actual_dbp_pages=16 bytes=29540
+    zeros3_backlog_pq288_test.go:285: family=Apache_2k codec=snappy actual_dbp_pages=16 bytes=27034
+    zeros3_backlog_pq288_test.go:285: family=Apache_2k codec=zstd actual_dbp_pages=16 bytes=25665
+    zeros3_backlog_pq288_test.go:292: family=Apache_2k col=seq original_raw=67 alternative_raw=16161 original_estimate_plus_refs=838 alternative_estimate_plus_refs=3059 original_components=4 alternative_components=7
+    zeros3_backlog_pq288_test.go:292: family=Apache_2k col=length original_raw=4244 alternative_raw=8792 original_estimate_plus_refs=5502 alternative_estimate_plus_refs=3906 original_components=11 alternative_components=14
+    zeros3_backlog_pq288_test.go:292: family=Apache_2k col=signed_hash original_raw=44803 alternative_raw=17666 original_estimate_plus_refs=42662 alternative_estimate_plus_refs=15625 original_components=12 alternative_components=14
+    zeros3_backlog_pq288_test.go:292: family=Apache_2k col=signed_hash32 original_raw=23386 alternative_raw=9246 original_estimate_plus_refs=23784 alternative_estimate_plus_refs=9859 original_components=12 alternative_components=14
+=== RUN   TestBacklogPQ288DeltaBinaryV2/HDFS_2k
+    zeros3_backlog_pq288_test.go:285: family=HDFS_2k codec=NONE actual_dbp_pages=16 bytes=29932
+    zeros3_backlog_pq288_test.go:285: family=HDFS_2k codec=snappy actual_dbp_pages=16 bytes=29726
+    zeros3_backlog_pq288_test.go:285: family=HDFS_2k codec=zstd actual_dbp_pages=16 bytes=29482
+    zeros3_backlog_pq288_test.go:292: family=HDFS_2k col=seq original_raw=67 alternative_raw=16161 original_estimate_plus_refs=838 alternative_estimate_plus_refs=3059 original_components=4 alternative_components=7
+    zeros3_backlog_pq288_test.go:292: family=HDFS_2k col=length original_raw=1993 alternative_raw=8280 original_estimate_plus_refs=2785 alternative_estimate_plus_refs=4247 original_components=4 alternative_components=9
+    zeros3_backlog_pq288_test.go:292: family=HDFS_2k col=signed_hash original_raw=24238 alternative_raw=16451 original_estimate_plus_refs=24870 alternative_estimate_plus_refs=18560 original_components=6 alternative_components=11
+    zeros3_backlog_pq288_test.go:292: family=HDFS_2k col=signed_hash32 original_raw=10150 alternative_raw=8448 original_estimate_plus_refs=11038 alternative_estimate_plus_refs=10434 original_components=5 alternative_components=10
+=== RUN   TestBacklogPQ288DeltaBinaryV2/Linux_2k
+    zeros3_backlog_pq288_test.go:285: family=Linux_2k codec=NONE actual_dbp_pages=16 bytes=29933
+    zeros3_backlog_pq288_test.go:285: family=Linux_2k codec=snappy actual_dbp_pages=16 bytes=28951
+    zeros3_backlog_pq288_test.go:285: family=Linux_2k codec=zstd actual_dbp_pages=16 bytes=28631
+    zeros3_backlog_pq288_test.go:292: family=Linux_2k col=seq original_raw=67 alternative_raw=16161 original_estimate_plus_refs=838 alternative_estimate_plus_refs=3059 original_components=4 alternative_components=7
+    zeros3_backlog_pq288_test.go:292: family=Linux_2k col=length original_raw=4361 alternative_raw=9175 original_estimate_plus_refs=4926 alternative_estimate_plus_refs=4245 original_components=12 alternative_components=15
+    zeros3_backlog_pq288_test.go:292: family=Linux_2k col=signed_hash original_raw=24233 alternative_raw=16451 original_estimate_plus_refs=24867 alternative_estimate_plus_refs=18560 original_components=6 alternative_components=11
+    zeros3_backlog_pq288_test.go:292: family=Linux_2k col=signed_hash32 original_raw=10147 alternative_raw=8452 original_estimate_plus_refs=11035 alternative_estimate_plus_refs=10435 original_components=5 alternative_components=10
+--- PASS: TestBacklogPQ288DeltaBinaryV2 (0.09s)
+    --- PASS: TestBacklogPQ288DeltaBinaryV2/Apache_2k (0.05s)
+    --- PASS: TestBacklogPQ288DeltaBinaryV2/HDFS_2k (0.02s)
+    --- PASS: TestBacklogPQ288DeltaBinaryV2/Linux_2k (0.02s)
+PASS
