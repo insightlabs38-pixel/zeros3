@@ -5,6 +5,7 @@ set -euo pipefail
 D=testing-harnesses/audits/astra-runtime
 case "$1" in
  AH) rev=82cb097564a6f91542061508fa614a2835b8d0f1; patch=AH-interest; name=interest; map=-104,63;;
+ AI) rev=87d7e2ad817131c98c979eddb7e35c546ece125f; patch=AI-project; name=project; map=-146,21;;
  *) exit 2;;
 esac
 bash "$D/code/verify-trial.sh" "$1" >&2
