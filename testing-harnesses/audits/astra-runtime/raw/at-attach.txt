@@ -1,0 +1,26 @@
+TestAstraVerifiedDirectory
+TestAstraNestedDestinations
+TestDF106RawFramesCorruptPiece
+TestDF127ServedLongReads
+TestDF134PurgePoints
+TestDF42ServedReadsExact
+=== RUN   TestAstraVerifiedDirectory
+--- PASS: TestAstraVerifiedDirectory (0.43s)
+=== RUN   TestAstraNestedDestinations
+--- PASS: TestAstraNestedDestinations (0.39s)
+=== RUN   TestDF106RawFramesCorruptPiece
+--- PASS: TestDF106RawFramesCorruptPiece (0.09s)
+=== RUN   TestDF127ServedLongReads
+=== RUN   TestDF127ServedLongReads/zw1
+=== RUN   TestDF127ServedLongReads/zw2
+=== RUN   TestDF127ServedLongReads/zw3
+--- PASS: TestDF127ServedLongReads (4.54s)
+    --- PASS: TestDF127ServedLongReads/zw1 (1.33s)
+    --- PASS: TestDF127ServedLongReads/zw2 (1.63s)
+    --- PASS: TestDF127ServedLongReads/zw3 (1.57s)
+=== RUN   TestDF134PurgePoints
+--- PASS: TestDF134PurgePoints (0.08s)
+=== RUN   TestDF42ServedReadsExact
+    zeros3_df42_test.go:210: {Entries:13 Bytes:64350 Budget:16777216 Hits:910 First:26 Misses:26 Admits:26 Evictions:0 Waits:0}
+--- PASS: TestDF42ServedReadsExact (1.03s)
+PASS
