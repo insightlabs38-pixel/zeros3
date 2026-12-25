@@ -1,0 +1,333 @@
+package main
+
+// DF182 lab. Copy to zeros3_df182lab_test.go in a worktree of the pin and of the candidate, build a test binary of each and
+// run it with DF182LAB=scopes|hot|stores. It uses only what both have; snapshots go through the server's handler. One JSON line
+// per measurement. Every generation is compared, entry by entry, with a model kept beside the store.
+//
+//	DF182DIR=tmp DF182SIZES=30000:1000:20 (keys per scope) DF182GEN=n DF182CHANGE=permille DF182NAMES=file (keys from a list)
+
+import (
+	"bufio"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"maps"
+	"math/rand/v2"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type labUse struct {
+	at             time.Time
+	cpu            time.Duration
+	rd, wr, alloc  int64
+	syscw, mallocs int64
+}
+
+func labNow() labUse {
+	var ru syscall.Rusage
+	syscall.Getrusage(0, &ru)
+	u := labUse{cpu: time.Duration(ru.Utime.Nano() + ru.Stime.Nano())}
+	b, _ := os.ReadFile("/proc/self/io")
+	for _, l := range strings.Split(string(b), "\n") {
+		k, v, _ := strings.Cut(l, ": ")
+		n, _ := strconv.ParseInt(v, 10, 64)
+		switch k {
+		case "rchar":
+			u.rd = n
+		case "wchar":
+			u.wr = n
+		}
+	}
+	var m runtime.MemStats
+	runtime.ReadMemStats(&m)
+	u.alloc, u.at = int64(m.TotalAlloc), time.Now()
+	return u
+}
+
+func labRun(name string, f func() map[string]any) {
+	runtime.GC()
+	a := labNow()
+	extra := f()
+	b := labNow()
+	m := map[string]any{"m": name, "ms": float64(b.at.Sub(a.at).Microseconds()) / 1000, "cpu": float64((b.cpu - a.cpu).Microseconds()) / 1000,
+		"rd_kb": float64(b.rd-a.rd) / 1000, "wr_kb": float64(b.wr-a.wr) / 1000, "alloc_kb": (b.alloc - a.alloc) / 1000}
+	maps.Copy(m, extra)
+	out, _ := json.Marshal(m)
+	fmt.Println(string(out))
+}
+
+func labEnv(k string, d int) int {
+	if n, err := strconv.Atoi(os.Getenv(k)); err == nil {
+		return n
+	}
+	return d
+}
+
+func labDisk(dir string) (n int64) { // allocated bytes
+	filepath.WalkDir(dir, func(p string, e fs.DirEntry, err error) error {
+		if fi, err := os.Lstat(p); err == nil {
+			n += fi.Sys().(*syscall.Stat_t).Blocks * 512
+		}
+		return nil
+	})
+	return n
+}
+
+func labHeap() int64 {
+	runtime.GC()
+	var m runtime.MemStats
+	runtime.ReadMemStats(&m)
+	return int64(m.HeapAlloc) / 1000
+}
+
+func labSnap(t *testing.T, s *Store, bucket, prefix string) snapshotSummary {
+	b, _ := json.Marshal(snapshotCreateRequest{Bucket: bucket, Prefix: prefix})
+	w := httptest.NewRecorder()
+	(&Server{store: s}).handleSnapshotCreate(w, b)
+	var sum snapshotSummary
+	if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &sum) != nil {
+		t.Fatalf("snapshot: %d %s", w.Code, w.Body)
+	}
+	return sum
+}
+
+type labScope struct {
+	bucket string
+	keys   []string
+	etag   map[string]string // the model
+}
+
+func (sc *labScope) check(t *testing.T, s *Store, id string) {
+	d, err := s.readSnapshot(id)
+	mustOK(t, err)
+	if len(d.Entries) != len(sc.etag) {
+		t.Fatalf("%s: %d entries, want %d", id, len(d.Entries), len(sc.etag))
+	}
+	for _, e := range d.Entries {
+		if sc.etag[e.Key] != e.ETag {
+			t.Fatalf("%s: %s", id, e.Key)
+		}
+	}
+}
+
+func labFill(t *testing.T, s *Store, sc *labScope, keys []string, gen int) {
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	const par = 32
+	for w := range par {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := w; i < len(keys); i += par {
+				e, err := s.PutObject(sc.bucket, keys[i], fmt.Appendf(nil, "%s %s %d", sc.bucket, keys[i], gen), "text/plain", nil)
+				if err != nil {
+					t.Error(err)
+					return
+				}
+				mu.Lock()
+				sc.etag[keys[i]] = e.etag
+				mu.Unlock()
+			}
+		}()
+	}
+	wg.Wait()
+}
+
+func TestDF182Lab(t *testing.T) {
+	mode := os.Getenv("DF182LAB")
+	if mode == "" {
+		t.Skip("set DF182LAB")
+	}
+	dir, err := os.MkdirTemp(os.Getenv("DF182DIR"), "df182")
+	mustOK(t, err)
+	defer os.RemoveAll(dir)
+	rng := rand.New(rand.NewPCG(182, 1))
+	var names []string
+	if f := os.Getenv("DF182NAMES"); f != "" {
+		fd, err := os.Open(f)
+		mustOK(t, err)
+		for sc := bufio.NewScanner(fd); sc.Scan(); {
+			names = append(names, sc.Text())
+		}
+		fd.Close()
+	}
+	var scopes []*labScope
+	for i, x := range strings.Split(cmpStr(os.Getenv("DF182SIZES"), "30000:1000:20"), ":") {
+		n, _ := strconv.Atoi(x)
+		sc := &labScope{bucket: fmt.Sprintf("scope-%05d", i), etag: map[string]string{}}
+		for j := range n {
+			k := fmt.Sprintf("dir-%04d/part-%03d/object-%08d.dat", j%997, j%31, j)
+			if j < len(names) {
+				k = names[j]
+			}
+			sc.keys = append(sc.keys, k)
+		}
+		scopes = append(scopes, sc)
+	}
+	gens, permille := labEnv("DF182GEN", 6), labEnv("DF182CHANGE", 10)
+	switch mode {
+	case "scopes": // generations of each scope, a mark after each
+		s := b4OpenMaint(t, dir)
+		for _, sc := range scopes {
+			mustOK(t, s.CreateBucket(sc.bucket))
+			labFill(t, s, sc, sc.keys, 0)
+		}
+		mark := func(name string) {
+			labRun(name, func() map[string]any {
+				rr, rep := df49Mark(t, s, true)
+				if !rr.OK() {
+					t.Fatalf("%s: %+v", rep.GraphMark, rr.Issues)
+				}
+				return map[string]any{"how": rep.GraphMark, "graph_kb": rep.GraphBytes / 1000}
+			})
+		}
+		mark("mark-first")
+		base := labDisk(dir)
+		ids := make([][]string, len(scopes))
+		var want []map[string]string
+		for g := range gens {
+			for i, sc := range scopes {
+				if g > 0 { // clustered and scattered changes, half each
+					n := max(1, len(sc.keys)*permille/1000)
+					var ch []string
+					at := rng.IntN(len(sc.keys))
+					for j := range n / 2 {
+						ch = append(ch, sc.keys[(at+j)%len(sc.keys)])
+					}
+					for len(ch) < n {
+						ch = append(ch, sc.keys[rng.IntN(len(sc.keys))])
+					}
+					slices.Sort(ch)
+					labFill(t, s, sc, slices.Compact(ch), g)
+				}
+				labRun("snapshot", func() map[string]any {
+					ids[i] = append(ids[i], labSnap(t, s, sc.bucket, "").SnapshotID)
+					return map[string]any{"gen": g, "keys": len(sc.keys)}
+				})
+				if i == 0 {
+					want = append(want, maps.Clone(sc.etag))
+				}
+			}
+			mark("mark")
+		}
+		fmt.Printf("{\"m\":\"disk\",\"kb\":%d,\"heap_kb\":%d}\n", (labDisk(dir)-base)/1000, labHeap())
+		mustOK(t, s.Close())
+		s = b4OpenMaint(t, dir)
+		id := ids[0][len(ids[0])/2]
+		labRun("show-cold", func() map[string]any { _, err := s.readSnapshotSummary(id); mustOK(t, err); return nil })
+		labRun("show", func() map[string]any { _, err := s.readSnapshotSummary(id); mustOK(t, err); return nil })
+		labRun("read", func() map[string]any { _, err := s.readSnapshot(id); mustOK(t, err); return nil })
+		mark("mark-restart")
+		for g, id := range ids[0] {
+			sc := labScope{etag: want[g]}
+			sc.check(t, s, id)
+		}
+		for i, sc := range scopes[1:] {
+			sc.check(t, s, ids[i+1][gens-1])
+		}
+		labRun("verify", func() map[string]any {
+			rr, err := s.computeReachability(false)
+			mustOK(t, err)
+			if !rr.OK() {
+				t.Fatal(rr.Issues)
+			}
+			return nil
+		})
+		for _, x := range ids {
+			mustOK(t, s.deleteSnapshot(x[0]))
+		}
+		mark("mark-deleted")
+		mustOK(t, s.Close())
+	case "hot": // a small busy scope beside large quiet ones: what its commits write
+		s := b4OpenMaint(t, dir)
+		for _, sc := range scopes {
+			mustOK(t, s.CreateBucket(sc.bucket))
+			labFill(t, s, sc, sc.keys, 0)
+		}
+		hot := scopes[len(scopes)-1]
+		s.nsConsolidate(true)
+		n := labEnv("DF182COMMITS", 100000)
+		labRun("hot", func() map[string]any {
+			for g := 1; g <= n/len(hot.keys); g++ {
+				labFill(t, s, hot, hot.keys, g)
+			}
+			return map[string]any{"commits": n}
+		})
+		mustOK(t, s.Close())
+		labRun("open", func() map[string]any { s = b4OpenMaint(t, dir); return nil })
+		mustOK(t, s.Close())
+	case "stores": // the same scopes in one store, or a store each
+		n := labEnv("DF182COMMITS", 20000)
+		for _, one := range []bool{true, false, true, false} {
+			var ss []*Store
+			for i, sc := range scopes {
+				d := filepath.Join(dir, fmt.Sprintf("%v-%d", one, i))
+				if one && i > 0 {
+					ss = append(ss, ss[0])
+				} else {
+					ss = append(ss, b4OpenMaint(t, d))
+				}
+				mustOK(t, ss[i].CreateBucket(sc.bucket))
+			}
+			labRun("commits", func() map[string]any {
+				var wg sync.WaitGroup
+				for i, sc := range scopes {
+					for w := range 4 {
+						wg.Add(1)
+						go func() {
+							defer wg.Done()
+							for j := w; j < n/len(scopes); j += 4 {
+								_, err := ss[i].PutObject(sc.bucket, fmt.Sprint(j), fmt.Appendf(nil, "shared %d", j), "text/plain", nil)
+								if err != nil {
+									t.Error(err)
+								}
+							}
+						}()
+					}
+				}
+				wg.Wait()
+				return map[string]any{"one": one, "scopes": len(scopes), "commits": n}
+			})
+			for i := range ss {
+				if i == 0 || !one {
+					mustOK(t, ss[i].Close())
+				}
+			}
+			fmt.Printf("{\"m\":\"disk\",\"one\":%v,\"kb\":%d}\n", one, labDisk(dir)/1000)
+			labRun("open", func() map[string]any {
+				for i := range ss {
+					if i == 0 || !one {
+						ss[i] = b4OpenMaint(t, filepath.Join(dir, fmt.Sprintf("%v-%d", one, i)))
+					}
+				}
+				return map[string]any{"one": one}
+			})
+			for i := range ss {
+				if i == 0 || !one {
+					mustOK(t, ss[i].Close())
+				}
+			}
+			ents, _ := os.ReadDir(dir)
+			for _, e := range ents {
+				os.RemoveAll(filepath.Join(dir, e.Name()))
+			}
+		}
+	}
+}
+
+func cmpStr(a, b string) string {
+	if a != "" {
+		return a
+	}
+	return b
+}

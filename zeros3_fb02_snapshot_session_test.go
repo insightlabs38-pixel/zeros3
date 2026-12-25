@@ -339,7 +339,7 @@ func TestFB02_SnapshotSessionCost(t *testing.T) {
 	srv, _, cfg, id, closeFn := fb02SnapshotFixture(t, 200)
 	defer closeFn()
 	_, open := fb02OpenSession(t, cfg, id)
-	data, err := os.ReadFile(srv.store.snapshotPath(id))
+	_, data, err := srv.store.readSnapshotFrame(id) // the descriptor, however it is stored
 	if err != nil {
 		t.Fatal(err)
 	}

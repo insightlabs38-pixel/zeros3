@@ -125,7 +125,11 @@ func df49Oracle(t *testing.T, s *Store) (df49Counts, reachabilityResult) {
 	if len(issues) > 0 {
 		t.Fatalf("oracle snapshots: %+v", issues)
 	}
+	nodes := map[[32]byte]bool{}
 	for _, sn := range snaps {
+		if df182Closure(t, s, sn.SnapshotID, nodes, root, func(sum [32]byte, n int64) { c.chunks[sum]++; c.lens[sum] = n }) {
+			continue // a catalog: each of its nodes once, however many snapshots share it
+		}
 		for _, e := range sn.Entries {
 			sha, err := decodeHexSHA256(e.ManifestSHA256)
 			mustOK(t, err)
@@ -583,6 +587,7 @@ func TestDF49GraphSnapshotDelete(t *testing.T) {
 	}
 	defer func(c int) { graphSnapRootCap = c }(graphSnapRootCap)
 	graphSnapRootCap = 15
+	s.writeSnapCatalogs = false // roots of descriptors; catalogs keep none
 	small, big := snap(1, "d0"), snap(2, "")
 	df49Mark(t, s, true)
 	if g := s.graph; !g.snaps[small].kept || g.snaps[big].kept || g.sroots != 10 {
