@@ -1,0 +1,8 @@
+archive aligned-hot 4096 wall_ms 0.857→0.551 cpu_ms 1.351→0.820 alloc 869536→892496
+archive aligned-hot 64 wall_ms 0.749→0.487 cpu_ms 0.817→0.521 alloc 248552→363352
+archive cold-unaligned 4096 wall_ms 2.884→2.962 cpu_ms 3.359→3.386 alloc 1503744→1106112
+archive cold-unaligned 64 wall_ms 3.617→4.199 cpu_ms 3.965→4.624 alloc 354840→359112
+materialized aligned-hot 4096 wall_ms 0.546→0.566 cpu_ms 0.598→0.904 alloc 843560→723400
+materialized aligned-hot 64 wall_ms 0.323→0.391 cpu_ms 0.322→0.393 alloc 429720→367128
+materialized cold-unaligned 4096 wall_ms 0.373→0.297 cpu_ms 0.376→0.301 alloc 860928→460800
+materialized cold-unaligned 64 wall_ms 0.305→0.210 cpu_ms 0.308→0.212 alloc 90408→90408

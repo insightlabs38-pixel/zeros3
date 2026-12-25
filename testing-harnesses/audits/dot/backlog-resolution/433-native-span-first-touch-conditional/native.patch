@@ -1,0 +1,55 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -160,16 +160,16 @@
+ //   142760    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+ //   143997    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+ //   145452    Verified decoded-window cache (B9)
+-//   148225    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   149570    Windowed and estimated similarity deltas (extracted dcore)
+-//   152250    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   160437    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   166709    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   168930    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+-//   173607    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+-//   175927    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+-//   180674    CLI dispatch, HTTP server/startup, and main
+-//   201362    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   148235    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   149580    Windowed and estimated similarity deltas (extracted dcore)
++//   152260    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   160447    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   166719    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   168940    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
++//   173617    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
++//   175937    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
++//   180684    CLI dispatch, HTTP server/startup, and main
++//   201372    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -137258,7 +137258,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9abb43b181d30ba99a6df37f88751bb5928866ff5944096f8fafc4484367249a"
++const rgProducerSource = "2308fbd422dc60855c88484228aa80a1e46231ace097af4cd2ee1e67f458c6ca"
+ 
+ // END rgProducerSource
+ 
+@@ -145974,6 +145974,16 @@
+ 		wide, least = byteRange{b0 * spanSize, min((b1+1)*spanSize, sm.man.TotalLength) - 1}, spanMinCost
+ 	} else if rng.end-rng.start >= spanFirstMax || b0 > 0 && c.touched(spanKey(sm.sha, b0-1)) {
+ 		return open(rng) // long, or probably the next step of a sequential reader
++	} else if rng.end-rng.start+1 >= 1024 {
++		first := b0 * spanSize
++		if first < rng.start {
++			first += spanSize
++		}
++		if first > rng.end || min(first+spanSize, sm.man.TotalLength) > rng.end+1 {
++			// No complete block can be admitted on this first touch.
++			// The door and miss counter already record it for a later read.
++			return open(rng)
++		}
+ 	}
+ 	t0 := time.Now()
+ 	buf := make([]byte, 0, wide.end-wide.start+1)
