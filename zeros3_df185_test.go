@@ -513,7 +513,9 @@ func TestDF185Oracle(t *testing.T) {
 // Bodies: objects kept as edits of others need their bases, whoever has those.
 func TestDF185Bodies(t *testing.T) {
 	l := newAuthLab(t)
-	mustOK(t, l.s.CreateBucket("c"))
+	for _, b := range []string{"a", "c", "d"} {
+		mustOK(t, l.s.CreateBucket(b))
+	}
 	rng := rand.New(rand.NewPCG(185, 3))
 	b := df150Bytes(rng, 900_000)
 	for i := range 4 {
@@ -521,8 +523,10 @@ func TestDF185Bodies(t *testing.T) {
 		at := 100_000 * (i + 1)
 		b = slices.Concat(b[:at], []byte(fmt.Sprint("edit", i)), b[at:])
 	}
-	_, err := l.s.PutObject("c", "last", b, "", nil)
-	mustOK(t, err)
+	for i, k := range []string{"a", "d", "c"} { // whichever is the base, somebody comes to it after another owner did
+		_, err := l.s.PutObject(k, "last", slices.Concat(b[:50_000*i], []byte(k), b[50_000*i:]), "", nil)
+		mustOK(t, err)
+	}
 	if rep := b8Optimize(t, l, OptimizePolicy{Profile: "archive"}); rep.Failed != 0 {
 		t.Fatalf("%+v", rep.Changes)
 	}
@@ -533,8 +537,10 @@ func TestDF185Bodies(t *testing.T) {
 		t.Fatal("no object is an edit of another")
 	}
 	r := df185Check(t, l.s, nil)
-	if o := df185Owner(t, r, "bucket:c").Total; o.Referenced.Unique <= o.Exclusive.Unique {
-		t.Fatalf("the object of c shares nothing: %+v", o)
+	for _, k := range []string{"a", "c", "d"} {
+		if o := df185Owner(t, r, "bucket:"+k).Total; o.Referenced.Unique <= o.Exclusive.Unique {
+			t.Fatalf("the object of %s shares nothing: %+v", k, o)
+		}
 	}
 	if n := df185Line(r, usageLineBodies); n < 0 {
 		t.Fatalf("body groups: %d", n)

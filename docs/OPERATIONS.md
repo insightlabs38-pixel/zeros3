@@ -220,7 +220,8 @@ rule names is its own owner.
 | charged | every record, with its coding, divided equally among the owners that reach it | exactly the store's records |
 
 Charging is a convention, not a measurement; `-shared separate` charges only exclusive records and shows the shared ones on a line of their own. Deleting *one* owner
-raises the charges of those who shared with it. "For retention" is the part of the charge that only older versions, snapshots and older generations need.
+raises the charges of those who shared with it. `repack` also codes what remains anew, so the space gained can differ from exclusive in either direction: on
+twenty owners of four real stores by up to 9% of the store's records, mostly by less than 2.5%. "For retention" is the part of the charge that only older versions, snapshots and older generations need.
 
 Bytes are allocated bytes of the store's directory. Offloaded packs (their recorded length, not a provider's bill) and parity are columns of their own and are not to be
 added to them. Below the table every other allocated byte has one line (journal, indexes, framing of packs, dead records), so the table and the lines add up to what
