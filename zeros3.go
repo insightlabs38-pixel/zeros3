@@ -38774,7 +38774,7 @@ func (s *Store) publishNew(i publicationIntent, alreadyOrdered bool) (*objectEnt
 				// slot, where commitMu is free). It commits there as a one-member root group, so its
 				// manifest and root frame share the unit's barrier instead of a segment fsync and a
 				// separate journal fsync; order, precondition and outcome are the queue's own.
-				s.runRootCommits([]*rootCommitReq{r})
+				s.runRootGroup([]*rootCommitReq{r})
 			} else {
 				s.submitRootCommit(r)
 			}
@@ -39003,7 +39003,7 @@ func (s *Store) submitRootCommits(reqs []*rootCommitReq) {
 		for end < len(batch) && batch[end].serial == nil {
 			end++
 		}
-		s.runRootCommits(batch[start:end])
+		s.runRootGroup(batch[start:end])
 		start = end
 	}
 }
@@ -39177,12 +39177,26 @@ func (s *Store) appendMutationFrameLocked(kind byte, payload []byte) (uint64, er
 	return s.journal.appendFrame(kind, payload)
 }
 
+// runRootGroup commits batch in order, in halves if it is too large for one unit: 1000 deletions of long keys are.
+func (s *Store) runRootGroup(batch []*rootCommitReq) {
+	if s.runRootCommits(batch) {
+		return
+	}
+	for _, r := range batch { // looked at, not applied
+		r.entry, r.err = nil, nil
+	}
+	s.runRootGroup(batch[:len(batch)/2])
+	s.runRootGroup(batch[len(batch)/2:])
+}
+
 // runRootCommits commits batch with one journal write and one fsync. It holds
 // commitMu throughout (no other mutator can interleave) but holds mu only to
 // validate and to apply, not while the journal is written and flushed:
 // readers keep running during the fsync and see the namespace as it was
 // before this batch until every frame of it is durable.
-func (s *Store) runRootCommits(batch []*rootCommitReq) {
+//
+// It reports false, with nothing done, if the frames do not fit into one publication unit, which is one record.
+func (s *Store) runRootCommits(batch []*rootCommitReq) bool {
 	type viewKey struct{ bucket, key string }
 	type item struct {
 		r       *rootCommitReq
@@ -39294,7 +39308,16 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 		}
 	}()
 	if len(recs) == 0 {
-		return
+		return true
+	}
+	if s.txnOn() && len(batch) > 1 {
+		size := txnFixedBytes + 255
+		for i := range recs {
+			size += len(recs[i].payload) + journalHeaderSize + 4
+		}
+		if size > maxPackedChunkBytes {
+			return false
+		}
 	}
 	var segRecs []segRecord
 	for _, it := range items {
@@ -39326,7 +39349,7 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 				req.err = fmt.Errorf("journal append failed: %w", err)
 			}
 		}
-		return
+		return true
 	}
 	s.commits.mu.Lock()
 	s.commits.gather.took(time.Since(t0))
@@ -39345,6 +39368,7 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 		s.superseded.add(it.extends)
 		r.applied = true
 	}
+	return true
 }
 
 // commitObjectRootSerial disables combining for the serialcommit ablation.

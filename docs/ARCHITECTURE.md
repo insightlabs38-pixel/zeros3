@@ -871,6 +871,24 @@ the members answer for a commitment. It is no store format or feature: older bui
 A replica (section 16zl, DF181) is a series of captures on a second server. Commitments make its state comparable without trusting it, a check
 reads its storage without trusting its index, and `since` limits both to what two generations do not share. The receiver never merges.
 
+### Owners
+
+An owner (section 16zn, DF184) is a named list of the buckets, volumes, trees and snapshots that somebody's work consists of. Three things stay apart:
+
+- **What a root is** does not change: IDs, commitments, readers and retention are as before, and the roots do not name their owner.
+- **Whose it is** stands in the owner's record, a small file tree of its own with one file per root. A change costs what changed in it, whatever the owner or the
+  store has. A root has one owner or none, and nothing follows from a name: a bucket is meant by its name and the instant it was created. Snapshots of owned
+  buckets and forks of owned volumes and trees get the owner of what they are made from; the row is durable before the root is.
+- **Where its bytes are** is nobody's: chunks are shared by all roots of the store and freed when no root names them.
+
+Below `/_zeros3/owner/NAME`, a prefix that the signature covers, a client sees one owner's roots and makes roots that are the owner's. What is served there is a list; all that takes or
+tells digests is not on it, so content enters as bytes and nothing says that the store had them. This narrows one credential, it does not add any.
+
+Immutable roots can lie in a store without being in anybody's way. Buckets cannot, since their names are the store's. `detach` therefore takes a checkpoint, one
+instant of everything as in a capture, and removes the buckets; `attach` publishes the snapshots' manifests again, with their version IDs and
+times. In between, and after a crash until one of the two is finished, commits to those buckets are refused at the point where commits are ordered. A detached owner with its record is a set of
+immutable roots, which archives already carry between stores. No format or store feature is new: older builds see a tree, serve everything, and add nothing to the lists.
+
 ### Ordered streams
 
 A stream (section 16zh, DF177) is a convention over ordinary objects, kept by its client: segments grown by appends, an
@@ -1121,7 +1139,8 @@ ZeroS3 currently provides SigV4 authentication, optional TLS, content-integrity
 verification, bounded parsing, and explicit version checks.
 
 It does not currently provide IAM/STS, policy/ACL evaluation, KMS-backed
-encryption, multi-tenant isolation, or distributed consensus.
+encryption, multi-tenant isolation, or distributed consensus. An owner's view ("Owners") is for order, not for protection from
+whoever has the credential.
 
 See [../SECURITY.md](../SECURITY.md) and
 [OPERATIONS.md](./OPERATIONS.md) for deployment guidance.

@@ -564,6 +564,78 @@ func TestDF184Crash(t *testing.T) {
 	t.Logf("%d cuts", cuts)
 }
 
+// A group of commits that is larger than one publication unit is still committed: deletions of long keys in one request, those
+// beside it, and an owner's bucket as it goes and comes.
+func TestDF184LargeGroups(t *testing.T) {
+	s := df163Open(t, t.TempDir())
+	mustOK(t, s.CreateBucket("b"))
+	long := strings.Repeat("x", 900)
+	fill := func(n int) (reqs []*rootCommitReq) {
+		man := manifestV1{}
+		e, err := s.PutObject("b", "first", []byte("v"), "", nil)
+		mustOK(t, err)
+		_, man, err = s.HeadObject("b", "first")
+		mustOK(t, err)
+		for i := range n {
+			reqs = append(reqs, &rootCommitReq{bucket: "b", key: fmt.Sprintf("%05d%s", i, long), manUUID: e.manifestUUID, manSHA: e.manifestSHA256, man: man})
+		}
+		return reqs
+	}
+	puts := fill(1000)
+	s.submitRootCommits(puts)
+	dels := make([]*rootCommitReq, 0, len(puts))
+	for i, r := range puts {
+		if r.err != nil || r.entry == nil {
+			t.Fatalf("put %d: %v", i, r.err)
+		}
+		dels = append(dels, &rootCommitReq{bucket: "b", key: r.key, deleteRoot: true})
+	}
+	dels = append(dels, &rootCommitReq{bucket: "none", key: "k"}, &rootCommitReq{bucket: "b", key: "absent", deleteRoot: true})
+	s.submitRootCommits(dels)
+	for i, r := range dels {
+		if want := i < 1000; r.applied != want || (r.err != nil) != (i == 1000) {
+			t.Fatalf("delete %d: %v, applied %v", i, r.err, r.applied)
+		}
+	}
+	for n := 600; n < 2400; n += 45 { // sizes around the limit
+		reqs := fill(n)
+		for i, r := range reqs {
+			r.key = fmt.Sprintf("s%d", i)
+			r.deleteRoot = n%2 == 1
+		}
+		s.submitRootCommits(reqs)
+		for _, r := range reqs {
+			mustOK(t, r.err)
+		}
+	}
+	for i := range 2400 {
+		mustOK(t, s.DeleteObject("b", fmt.Sprintf("s%d", i)))
+	}
+	s.submitRootCommits(fill(5000))
+	df184Do(t, s, OwnerRequest{Op: "create", Name: "o"})
+	df184Do(t, s, OwnerRequest{Op: "adopt", Owner: "o", Roots: []string{"bucket:b"}})
+	want := df184Keys(t, s, "b")
+	df184Do(t, s, OwnerRequest{Op: "detach", Owner: "o", DropHistory: true})
+	df184Do(t, s, OwnerRequest{Op: "attach", Owner: "o"})
+	dir := s.root
+	mustOK(t, s.Close())
+	s = OpenStoreT(t, dir)
+	if got := df184Keys(t, s, "b"); len(want) != 5001 || !slices.Equal(got, want) {
+		t.Fatalf("%d keys, want %d", len(got), len(want))
+	}
+	df145Verify(t, s)
+}
+
+func df184Keys(t *testing.T, s *Store, bucket string) (out []string) {
+	t.Helper()
+	l, err := s.captureSnapshotEntries(bucket, "")
+	mustOK(t, err)
+	for _, e := range l {
+		out = append(out, e.Key+e.ManifestUUID)
+	}
+	return out
+}
+
 // While clients write, an owner is detached and attached again and again. Every acknowledged write is there at the end, in
 // the bucket it was made in, and nobody else's writes wait or fail.
 func TestDF184Concurrent(t *testing.T) {

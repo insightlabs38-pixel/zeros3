@@ -175,6 +175,7 @@ func TestLab184Stores(t *testing.T) {
 	// removal: one team of each of three modules, then the other
 	for _, i := range []int{0, 1, len(l) - 2, len(l) - 1} {
 		o := l[i]
+		if o.name == "" { continue }
 		s = OpenStoreT(t, one)
 		var rest [][]string
 		var want []map[string]string

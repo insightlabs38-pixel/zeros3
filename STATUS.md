@@ -38,6 +38,8 @@ deployment shape, and persistent-format versions. For usage, start with
   archives and restores them as a unit. The state is that of a crash; it is not application-consistent by itself.
 - **Pools:** `zeros3 pool` (DF180) places snapshots, generations and captures on several running stores, verifies the copies, repairs them after a
   loss declared by the operator and gives them back from any member. One writer for its catalog; no failover, no redirection of S3 requests, no copies of buckets as such.
+- **Owners:** `zeros3 owner` (DF184) records which buckets, volumes, trees and snapshots belong together, shows a client one owner alone below a signed path prefix, and takes an owner
+  out of a store and into another whole. One credential as before: order among projects that trust each other, not access control.
 - **Replicas:** `zeros3 replica` (DF181) keeps a series of captures on a second server the operator names: missing generations in order, each read back
   and proven there, damage replaced on request. Asynchronous, one writing server, no failover.
 - **Ordered streams:** `zeros3 stream` (DF177) appends lines to segments, indexes them by event time and series, and reads

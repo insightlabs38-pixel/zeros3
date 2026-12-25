@@ -62,7 +62,7 @@ Response JSON currently has this shape:
   "operation_window_seconds": 86400,
   "snapshot_create_id": true,
   "export": ["snapshot", "volume", "tree"],
-  "compose": 2, "root_transfer": ["volume", "tree", "snapshot"], "capture": 1, "pool": 1,
+  "compose": 2, "root_transfer": ["volume", "tree", "snapshot"], "capture": 1, "pool": 1, "owners": 1,
   "ranges": 1, "tree_objects": true,
   "volume_api": {"version": 1, "max_io_bytes": 8388608, "max_handles": 256, "max_writers": 16, "max_ttl_seconds": 3600,
     "edits": ["write", "zero", "discard", "resize", "flush", "publish"], "writers_per_volume": 1}
@@ -1182,6 +1182,26 @@ one generation with its commitment (of a snapshot the SHA-256 of its descriptor)
 Unknown fields and versions are refused. All may be repeated. The catalog is an ordinary object, `zeros3-pool/<pool ID>.json`, JSON with `"format": "zeros3-pool", "version": 1`, with
 `epoch seq home` in the metadata `zeros3-pool`. It is changed at the home under `If-Match` with `seq` one higher, and then copied to the other members. A client
 goes by the greatest epoch, then `seq`, that any member shows. A reader refuses versions and fields that it does not know.
+
+## Owners
+
+`"owners": 1` announces `/_zeros3/v1/owner`. `GET` lists all owners with the number of roots that have none (`unowned=1` names those), `GET ?owner=NAME-or-ID` shows one with
+its roots, with `archive=1` also the generations and snapshots that an archive of it needs. `POST` runs one operation:
+
+```json
+{"version": 1, "op": "adopt", "owner": "shop", "roots": ["bucket:docs", "volume:UUID=label"], "from": "other", "with_snapshots": true}
+```
+
+`op` is `create` (`name`, `note`; `owner` may be the new ID, which makes a repeated request harmless), `rename`, `adopt`, `release`, `checkpoint`, `detach` (`drop_history`, `abort_uploads`), `attach` (`rename`:
+old names to new) or `delete` (`plan`). Refusals are `404 NoSuchOwner` and `409 OwnerConflict`. An interrupted `detach`, `attach` or `delete` is finished by the same request.
+
+**A view of one owner.** Any request may be sent to `/_zeros3/owner/NAME-or-ID` + path, signed as sent. Roots of others do not exist there (404), a bucket name that the store has is `409 BucketAlreadyExists`,
+and what is made is the owner's. Served are S3, `volume/*`, `capture`, `compose`, `export`, `append`, `operation`, `ranges`, `object`, `checkpoint`, `snapshot/{list,show,create,create-id,delete}` and `GET owner`; all else answers `501`.
+Discovery there names `owner` and leaves out what is not served, `delta_sync` too. Ownership is looked up when a request begins. A detached owner has no view: `403` for S3, `409` for native requests.
+
+**Record.** File tree with a version 8 UUID that begins `7a336f77`: `owner.json` (`format` "zeros3-owner", `version`, `id`, `name`, `note`, `created`, `state`, `store`, `checkpoint`), and per root a file `bucket/NAME` (percent-encoded),
+`volume/ID`, `tree/ID` or `snapshot/ID`: empty, or JSON with `label`, `created` (a bucket's, which is part of its identity) and what the last checkpoint found: `snapshot`, `generation`, `commitment`, `objects`. Other files in it are kept.
+`store` is the store whose namespace has the buckets; in any other the owner is detached.
 
 ## Replicas: differences, checks, mending
 
