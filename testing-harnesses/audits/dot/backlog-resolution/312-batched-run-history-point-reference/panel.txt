@@ -1,0 +1,55 @@
+=== RUN   TestBacklogHistory312
+=== RUN   TestBacklogHistory312/128
+    zeros3_backlog_history312_test.go:235: keys=128 points=64 rotation=0 mode=native decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=285.361µs
+    zeros3_backlog_history312_test.go:235: keys=128 points=64 rotation=0 mode=warm decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=906.98µs
+    zeros3_backlog_history312_test.go:235: keys=128 points=64 rotation=0 mode=cold decoder_counter_delta=64 explicitly_decoded_blocks=64 compressed_block_payload=11714204 wall=38.039115ms
+    zeros3_backlog_history312_test.go:235: keys=128 points=64 rotation=0 mode=group decoder_counter_delta=3 explicitly_decoded_blocks=3 compressed_block_payload=545806 wall=1.856165ms
+    zeros3_backlog_history312_test.go:235: keys=128 points=64 rotation=1 mode=group decoder_counter_delta=3 explicitly_decoded_blocks=3 compressed_block_payload=545806 wall=1.916676ms
+    zeros3_backlog_history312_test.go:235: keys=128 points=64 rotation=1 mode=cold decoder_counter_delta=64 explicitly_decoded_blocks=64 compressed_block_payload=11714204 wall=41.765736ms
+    zeros3_backlog_history312_test.go:235: keys=128 points=64 rotation=1 mode=warm decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=1.353536ms
+    zeros3_backlog_history312_test.go:235: keys=128 points=64 rotation=1 mode=native decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=435.258µs
+    zeros3_backlog_history312_test.go:235: keys=128 points=256 rotation=0 mode=native decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=1.264642ms
+    zeros3_backlog_history312_test.go:235: keys=128 points=256 rotation=0 mode=warm decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=6.533454ms
+    zeros3_backlog_history312_test.go:235: keys=128 points=256 rotation=0 mode=cold decoder_counter_delta=256 explicitly_decoded_blocks=256 compressed_block_payload=47167120 wall=172.059627ms
+    zeros3_backlog_history312_test.go:235: keys=128 points=256 rotation=0 mode=group decoder_counter_delta=3 explicitly_decoded_blocks=3 compressed_block_payload=545806 wall=2.364994ms
+    zeros3_backlog_history312_test.go:235: keys=128 points=256 rotation=1 mode=group decoder_counter_delta=3 explicitly_decoded_blocks=3 compressed_block_payload=545806 wall=2.227376ms
+    zeros3_backlog_history312_test.go:235: keys=128 points=256 rotation=1 mode=cold decoder_counter_delta=256 explicitly_decoded_blocks=256 compressed_block_payload=47167120 wall=152.076359ms
+    zeros3_backlog_history312_test.go:235: keys=128 points=256 rotation=1 mode=warm decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=5.239157ms
+    zeros3_backlog_history312_test.go:235: keys=128 points=256 rotation=1 mode=native decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=1.224911ms
+    zeros3_backlog_history312_test.go:235: keys=128 points=1024 rotation=0 mode=native decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=5.063502ms
+    zeros3_backlog_history312_test.go:235: keys=128 points=1024 rotation=0 mode=warm decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=16.737284ms
+    zeros3_backlog_history312_test.go:235: keys=128 points=1024 rotation=0 mode=cold decoder_counter_delta=1024 explicitly_decoded_blocks=1024 compressed_block_payload=190359352 wall=650.038231ms
+    zeros3_backlog_history312_test.go:235: keys=128 points=1024 rotation=0 mode=group decoder_counter_delta=3 explicitly_decoded_blocks=3 compressed_block_payload=545806 wall=4.246557ms
+    zeros3_backlog_history312_test.go:235: keys=128 points=1024 rotation=1 mode=group decoder_counter_delta=3 explicitly_decoded_blocks=3 compressed_block_payload=545806 wall=4.070021ms
+    zeros3_backlog_history312_test.go:235: keys=128 points=1024 rotation=1 mode=cold decoder_counter_delta=1024 explicitly_decoded_blocks=1024 compressed_block_payload=190359352 wall=947.890798ms
+    zeros3_backlog_history312_test.go:235: keys=128 points=1024 rotation=1 mode=warm decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=20.85742ms
+    zeros3_backlog_history312_test.go:235: keys=128 points=1024 rotation=1 mode=native decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=4.682466ms
+=== RUN   TestBacklogHistory312/512
+    zeros3_backlog_history312_test.go:235: keys=512 points=64 rotation=0 mode=native decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=237.379µs
+    zeros3_backlog_history312_test.go:235: keys=512 points=64 rotation=0 mode=warm decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=892.37µs
+    zeros3_backlog_history312_test.go:235: keys=512 points=64 rotation=0 mode=cold decoder_counter_delta=64 explicitly_decoded_blocks=64 compressed_block_payload=11952569 wall=34.987242ms
+    zeros3_backlog_history312_test.go:235: keys=512 points=64 rotation=0 mode=group decoder_counter_delta=3 explicitly_decoded_blocks=3 compressed_block_payload=540177 wall=1.702165ms
+    zeros3_backlog_history312_test.go:235: keys=512 points=64 rotation=1 mode=group decoder_counter_delta=3 explicitly_decoded_blocks=3 compressed_block_payload=540177 wall=1.735256ms
+    zeros3_backlog_history312_test.go:235: keys=512 points=64 rotation=1 mode=cold decoder_counter_delta=64 explicitly_decoded_blocks=64 compressed_block_payload=11952569 wall=39.961307ms
+    zeros3_backlog_history312_test.go:235: keys=512 points=64 rotation=1 mode=warm decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=354.877µs
+    zeros3_backlog_history312_test.go:235: keys=512 points=64 rotation=1 mode=native decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=121.914µs
+    zeros3_backlog_history312_test.go:235: keys=512 points=256 rotation=0 mode=native decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=526.346µs
+    zeros3_backlog_history312_test.go:235: keys=512 points=256 rotation=0 mode=warm decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=1.325315ms
+    zeros3_backlog_history312_test.go:235: keys=512 points=256 rotation=0 mode=cold decoder_counter_delta=256 explicitly_decoded_blocks=256 compressed_block_payload=47707385 wall=168.324324ms
+    zeros3_backlog_history312_test.go:235: keys=512 points=256 rotation=0 mode=group decoder_counter_delta=3 explicitly_decoded_blocks=3 compressed_block_payload=540177 wall=2.523909ms
+    zeros3_backlog_history312_test.go:235: keys=512 points=256 rotation=1 mode=group decoder_counter_delta=3 explicitly_decoded_blocks=3 compressed_block_payload=540177 wall=1.932254ms
+    zeros3_backlog_history312_test.go:235: keys=512 points=256 rotation=1 mode=cold decoder_counter_delta=256 explicitly_decoded_blocks=256 compressed_block_payload=47707385 wall=173.335715ms
+    zeros3_backlog_history312_test.go:235: keys=512 points=256 rotation=1 mode=warm decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=1.811231ms
+    zeros3_backlog_history312_test.go:235: keys=512 points=256 rotation=1 mode=native decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=558.895µs
+    zeros3_backlog_history312_test.go:235: keys=512 points=1024 rotation=0 mode=native decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=1.773774ms
+    zeros3_backlog_history312_test.go:235: keys=512 points=1024 rotation=0 mode=warm decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=5.059385ms
+    zeros3_backlog_history312_test.go:235: keys=512 points=1024 rotation=0 mode=cold decoder_counter_delta=1024 explicitly_decoded_blocks=1024 compressed_block_payload=189696382 wall=1.459538192s
+    zeros3_backlog_history312_test.go:235: keys=512 points=1024 rotation=0 mode=group decoder_counter_delta=3 explicitly_decoded_blocks=3 compressed_block_payload=540177 wall=3.324261ms
+    zeros3_backlog_history312_test.go:235: keys=512 points=1024 rotation=1 mode=group decoder_counter_delta=3 explicitly_decoded_blocks=3 compressed_block_payload=540177 wall=3.058027ms
+    zeros3_backlog_history312_test.go:235: keys=512 points=1024 rotation=1 mode=cold decoder_counter_delta=1024 explicitly_decoded_blocks=1024 compressed_block_payload=189696382 wall=628.117731ms
+    zeros3_backlog_history312_test.go:235: keys=512 points=1024 rotation=1 mode=warm decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=6.605175ms
+    zeros3_backlog_history312_test.go:235: keys=512 points=1024 rotation=1 mode=native decoder_counter_delta=0 explicitly_decoded_blocks=0 compressed_block_payload=0 wall=2.376766ms
+--- PASS: TestBacklogHistory312 (5.76s)
+    --- PASS: TestBacklogHistory312/128 (2.61s)
+    --- PASS: TestBacklogHistory312/512 (3.12s)
+PASS

@@ -1,0 +1,79 @@
+=== RUN   TestBacklogList306
+=== RUN   TestBacklogList306/cldr
+    zeros3_backlog_list306_test.go:278: family=cldr keep=1 events=56 memo=false dag=false rotation=0 nodes_read=336 node_bytes=452736 part_updates=12670 peak_nodes=0 peak_parts=228 allocations=654792 wall=1.657613ms
+    zeros3_backlog_list306_test.go:278: family=cldr keep=1 events=56 memo=false dag=true rotation=0 nodes_read=10 node_bytes=10016 part_updates=738 peak_nodes=8 peak_parts=228 allocations=117688 wall=265.521µs
+    zeros3_backlog_list306_test.go:278: family=cldr keep=1 events=56 memo=false dag=true rotation=1 nodes_read=10 node_bytes=10016 part_updates=738 peak_nodes=8 peak_parts=228 allocations=117688 wall=616.23µs
+    zeros3_backlog_list306_test.go:278: family=cldr keep=1 events=56 memo=false dag=false rotation=1 nodes_read=336 node_bytes=452736 part_updates=12670 peak_nodes=0 peak_parts=228 allocations=654792 wall=2.57634ms
+    zeros3_backlog_list306_test.go:278: family=cldr keep=1 events=56 memo=false dag=false rotation=2 nodes_read=336 node_bytes=452736 part_updates=12670 peak_nodes=0 peak_parts=228 allocations=654792 wall=3.061732ms
+    zeros3_backlog_list306_test.go:278: family=cldr keep=1 events=56 memo=false dag=true rotation=2 nodes_read=10 node_bytes=10016 part_updates=738 peak_nodes=8 peak_parts=228 allocations=117688 wall=289.487µs
+    zeros3_backlog_list306_test.go:278: family=cldr keep=1 events=56 memo=true dag=false rotation=0 nodes_read=336 node_bytes=452736 part_updates=12670 peak_nodes=0 peak_parts=228 allocations=92200 wall=1.351541ms
+    zeros3_backlog_list306_test.go:278: family=cldr keep=1 events=56 memo=true dag=true rotation=0 nodes_read=10 node_bytes=10016 part_updates=738 peak_nodes=8 peak_parts=228 allocations=116904 wall=253.363µs
+    zeros3_backlog_list306_test.go:278: family=cldr keep=1 events=56 memo=true dag=true rotation=1 nodes_read=10 node_bytes=10016 part_updates=738 peak_nodes=8 peak_parts=228 allocations=116904 wall=264.87µs
+    zeros3_backlog_list306_test.go:278: family=cldr keep=1 events=56 memo=true dag=false rotation=1 nodes_read=336 node_bytes=452736 part_updates=12670 peak_nodes=0 peak_parts=228 allocations=92200 wall=1.632715ms
+    zeros3_backlog_list306_test.go:278: family=cldr keep=1 events=56 memo=true dag=false rotation=2 nodes_read=336 node_bytes=452736 part_updates=12670 peak_nodes=0 peak_parts=228 allocations=92200 wall=1.286943ms
+    zeros3_backlog_list306_test.go:278: family=cldr keep=1 events=56 memo=true dag=true rotation=2 nodes_read=10 node_bytes=10016 part_updates=738 peak_nodes=8 peak_parts=228 allocations=116904 wall=263.077µs
+    zeros3_backlog_list306_test.go:278: family=cldr keep=4 events=56 memo=false dag=false rotation=0 nodes_read=336 node_bytes=452736 part_updates=12670 peak_nodes=0 peak_parts=231 allocations=654792 wall=4.898866ms
+    zeros3_backlog_list306_test.go:278: family=cldr keep=4 events=56 memo=false dag=true rotation=0 nodes_read=10 node_bytes=10016 part_updates=738 peak_nodes=8 peak_parts=231 allocations=117688 wall=273.233µs
+    zeros3_backlog_list306_test.go:278: family=cldr keep=4 events=56 memo=false dag=true rotation=1 nodes_read=10 node_bytes=10016 part_updates=738 peak_nodes=8 peak_parts=231 allocations=117688 wall=404.321µs
+    zeros3_backlog_list306_test.go:278: family=cldr keep=4 events=56 memo=false dag=false rotation=1 nodes_read=336 node_bytes=452736 part_updates=12670 peak_nodes=0 peak_parts=231 allocations=654792 wall=2.887044ms
+    zeros3_backlog_list306_test.go:278: family=cldr keep=4 events=56 memo=false dag=false rotation=2 nodes_read=336 node_bytes=452736 part_updates=12670 peak_nodes=0 peak_parts=231 allocations=654792 wall=2.307894ms
+    zeros3_backlog_list306_test.go:278: family=cldr keep=4 events=56 memo=false dag=true rotation=2 nodes_read=10 node_bytes=10016 part_updates=738 peak_nodes=8 peak_parts=231 allocations=117688 wall=178.649µs
+    zeros3_backlog_list306_test.go:278: family=cldr keep=4 events=56 memo=true dag=false rotation=0 nodes_read=336 node_bytes=452736 part_updates=12670 peak_nodes=0 peak_parts=231 allocations=92200 wall=1.296618ms
+    zeros3_backlog_list306_test.go:278: family=cldr keep=4 events=56 memo=true dag=true rotation=0 nodes_read=10 node_bytes=10016 part_updates=738 peak_nodes=8 peak_parts=231 allocations=116904 wall=361.245µs
+    zeros3_backlog_list306_test.go:278: family=cldr keep=4 events=56 memo=true dag=true rotation=1 nodes_read=10 node_bytes=10016 part_updates=738 peak_nodes=8 peak_parts=231 allocations=116904 wall=211.008µs
+    zeros3_backlog_list306_test.go:278: family=cldr keep=4 events=56 memo=true dag=false rotation=1 nodes_read=336 node_bytes=452736 part_updates=12670 peak_nodes=0 peak_parts=231 allocations=92200 wall=538.744µs
+    zeros3_backlog_list306_test.go:278: family=cldr keep=4 events=56 memo=true dag=false rotation=2 nodes_read=336 node_bytes=452736 part_updates=12670 peak_nodes=0 peak_parts=231 allocations=92200 wall=1.178719ms
+    zeros3_backlog_list306_test.go:278: family=cldr keep=4 events=56 memo=true dag=true rotation=2 nodes_read=10 node_bytes=10016 part_updates=738 peak_nodes=8 peak_parts=231 allocations=116904 wall=159.251µs
+    zeros3_backlog_list306_test.go:278: family=cldr keep=16 events=56 memo=false dag=false rotation=0 nodes_read=336 node_bytes=452736 part_updates=12670 peak_nodes=0 peak_parts=243 allocations=654792 wall=2.224539ms
+    zeros3_backlog_list306_test.go:278: family=cldr keep=16 events=56 memo=false dag=true rotation=0 nodes_read=10 node_bytes=10016 part_updates=738 peak_nodes=8 peak_parts=243 allocations=117688 wall=181.964µs
+    zeros3_backlog_list306_test.go:278: family=cldr keep=16 events=56 memo=false dag=true rotation=1 nodes_read=10 node_bytes=10016 part_updates=738 peak_nodes=8 peak_parts=243 allocations=117688 wall=267.444µs
+    zeros3_backlog_list306_test.go:278: family=cldr keep=16 events=56 memo=false dag=false rotation=1 nodes_read=336 node_bytes=452736 part_updates=12670 peak_nodes=0 peak_parts=243 allocations=654792 wall=2.380694ms
+    zeros3_backlog_list306_test.go:278: family=cldr keep=16 events=56 memo=false dag=false rotation=2 nodes_read=336 node_bytes=452736 part_updates=12670 peak_nodes=0 peak_parts=243 allocations=654792 wall=2.591363ms
+    zeros3_backlog_list306_test.go:278: family=cldr keep=16 events=56 memo=false dag=true rotation=2 nodes_read=10 node_bytes=10016 part_updates=738 peak_nodes=8 peak_parts=243 allocations=117688 wall=119.42µs
+    zeros3_backlog_list306_test.go:278: family=cldr keep=16 events=56 memo=true dag=false rotation=0 nodes_read=336 node_bytes=452736 part_updates=12670 peak_nodes=0 peak_parts=243 allocations=92200 wall=890.355µs
+    zeros3_backlog_list306_test.go:278: family=cldr keep=16 events=56 memo=true dag=true rotation=0 nodes_read=10 node_bytes=10016 part_updates=738 peak_nodes=8 peak_parts=243 allocations=116904 wall=108.103µs
+    zeros3_backlog_list306_test.go:278: family=cldr keep=16 events=56 memo=true dag=true rotation=1 nodes_read=10 node_bytes=10016 part_updates=738 peak_nodes=8 peak_parts=243 allocations=116904 wall=105.379µs
+    zeros3_backlog_list306_test.go:278: family=cldr keep=16 events=56 memo=true dag=false rotation=1 nodes_read=336 node_bytes=452736 part_updates=12670 peak_nodes=0 peak_parts=243 allocations=92200 wall=991.296µs
+    zeros3_backlog_list306_test.go:278: family=cldr keep=16 events=56 memo=true dag=false rotation=2 nodes_read=336 node_bytes=452736 part_updates=12670 peak_nodes=0 peak_parts=243 allocations=92200 wall=497.471µs
+    zeros3_backlog_list306_test.go:278: family=cldr keep=16 events=56 memo=true dag=true rotation=2 nodes_read=10 node_bytes=10016 part_updates=738 peak_nodes=8 peak_parts=243 allocations=116904 wall=149.456µs
+=== RUN   TestBacklogList306/elf
+    zeros3_backlog_list306_test.go:278: family=elf keep=1 events=56 memo=false dag=false rotation=0 nodes_read=1396 node_bytes=3378272 part_updates=93328 peak_nodes=0 peak_parts=432 allocations=4108040 wall=13.982892ms
+    zeros3_backlog_list306_test.go:278: family=elf keep=1 events=56 memo=false dag=true rotation=0 nodes_read=19 node_bytes=31820 part_updates=1604 peak_nodes=11 peak_parts=432 allocations=242456 wall=890.795µs
+    zeros3_backlog_list306_test.go:278: family=elf keep=1 events=56 memo=false dag=true rotation=1 nodes_read=19 node_bytes=31820 part_updates=1604 peak_nodes=11 peak_parts=432 allocations=242456 wall=785.617µs
+    zeros3_backlog_list306_test.go:278: family=elf keep=1 events=56 memo=false dag=false rotation=1 nodes_read=1396 node_bytes=3378272 part_updates=93328 peak_nodes=0 peak_parts=432 allocations=4108040 wall=13.010473ms
+    zeros3_backlog_list306_test.go:278: family=elf keep=1 events=56 memo=false dag=false rotation=2 nodes_read=1396 node_bytes=3378272 part_updates=93328 peak_nodes=0 peak_parts=432 allocations=4108040 wall=14.868868ms
+    zeros3_backlog_list306_test.go:278: family=elf keep=1 events=56 memo=false dag=true rotation=2 nodes_read=19 node_bytes=31820 part_updates=1604 peak_nodes=11 peak_parts=432 allocations=242456 wall=273.312µs
+    zeros3_backlog_list306_test.go:278: family=elf keep=1 events=56 memo=true dag=false rotation=0 nodes_read=1396 node_bytes=3378272 part_updates=93328 peak_nodes=0 peak_parts=432 allocations=185400 wall=4.082794ms
+    zeros3_backlog_list306_test.go:278: family=elf keep=1 events=56 memo=true dag=true rotation=0 nodes_read=19 node_bytes=31820 part_updates=1604 peak_nodes=11 peak_parts=432 allocations=241376 wall=250.308µs
+    zeros3_backlog_list306_test.go:278: family=elf keep=1 events=56 memo=true dag=true rotation=1 nodes_read=19 node_bytes=31820 part_updates=1604 peak_nodes=11 peak_parts=432 allocations=241376 wall=300.173µs
+    zeros3_backlog_list306_test.go:278: family=elf keep=1 events=56 memo=true dag=false rotation=1 nodes_read=1396 node_bytes=3378272 part_updates=93328 peak_nodes=0 peak_parts=432 allocations=185400 wall=4.135974ms
+    zeros3_backlog_list306_test.go:278: family=elf keep=1 events=56 memo=true dag=false rotation=2 nodes_read=1396 node_bytes=3378272 part_updates=93328 peak_nodes=0 peak_parts=432 allocations=185400 wall=4.452943ms
+    zeros3_backlog_list306_test.go:278: family=elf keep=1 events=56 memo=true dag=true rotation=2 nodes_read=19 node_bytes=31820 part_updates=1604 peak_nodes=11 peak_parts=432 allocations=241376 wall=244.98µs
+    zeros3_backlog_list306_test.go:278: family=elf keep=4 events=56 memo=false dag=false rotation=0 nodes_read=1396 node_bytes=3378272 part_updates=93328 peak_nodes=0 peak_parts=436 allocations=4108040 wall=11.827096ms
+    zeros3_backlog_list306_test.go:278: family=elf keep=4 events=56 memo=false dag=true rotation=0 nodes_read=19 node_bytes=31820 part_updates=1604 peak_nodes=13 peak_parts=436 allocations=242456 wall=429.077µs
+    zeros3_backlog_list306_test.go:278: family=elf keep=4 events=56 memo=false dag=true rotation=1 nodes_read=19 node_bytes=31820 part_updates=1604 peak_nodes=13 peak_parts=436 allocations=242456 wall=277.89µs
+    zeros3_backlog_list306_test.go:278: family=elf keep=4 events=56 memo=false dag=false rotation=1 nodes_read=1396 node_bytes=3378272 part_updates=93328 peak_nodes=0 peak_parts=436 allocations=4108040 wall=11.792705ms
+    zeros3_backlog_list306_test.go:278: family=elf keep=4 events=56 memo=false dag=false rotation=2 nodes_read=1396 node_bytes=3378272 part_updates=93328 peak_nodes=0 peak_parts=436 allocations=4108040 wall=13.030289ms
+    zeros3_backlog_list306_test.go:278: family=elf keep=4 events=56 memo=false dag=true rotation=2 nodes_read=19 node_bytes=31820 part_updates=1604 peak_nodes=13 peak_parts=436 allocations=242456 wall=386.663µs
+    zeros3_backlog_list306_test.go:278: family=elf keep=4 events=56 memo=true dag=false rotation=0 nodes_read=1396 node_bytes=3378272 part_updates=93328 peak_nodes=0 peak_parts=436 allocations=185400 wall=5.301975ms
+    zeros3_backlog_list306_test.go:278: family=elf keep=4 events=56 memo=true dag=true rotation=0 nodes_read=19 node_bytes=31820 part_updates=1604 peak_nodes=13 peak_parts=436 allocations=241376 wall=310.539µs
+    zeros3_backlog_list306_test.go:278: family=elf keep=4 events=56 memo=true dag=true rotation=1 nodes_read=19 node_bytes=31820 part_updates=1604 peak_nodes=13 peak_parts=436 allocations=241376 wall=239.201µs
+    zeros3_backlog_list306_test.go:278: family=elf keep=4 events=56 memo=true dag=false rotation=1 nodes_read=1396 node_bytes=3378272 part_updates=93328 peak_nodes=0 peak_parts=436 allocations=185400 wall=3.789922ms
+    zeros3_backlog_list306_test.go:278: family=elf keep=4 events=56 memo=true dag=false rotation=2 nodes_read=1396 node_bytes=3378272 part_updates=93328 peak_nodes=0 peak_parts=436 allocations=185400 wall=5.445201ms
+    zeros3_backlog_list306_test.go:278: family=elf keep=4 events=56 memo=true dag=true rotation=2 nodes_read=19 node_bytes=31820 part_updates=1604 peak_nodes=13 peak_parts=436 allocations=241376 wall=394.576µs
+    zeros3_backlog_list306_test.go:278: family=elf keep=16 events=56 memo=false dag=false rotation=0 nodes_read=1396 node_bytes=3378272 part_updates=93328 peak_nodes=0 peak_parts=451 allocations=4165416 wall=13.066403ms
+    zeros3_backlog_list306_test.go:278: family=elf keep=16 events=56 memo=false dag=true rotation=0 nodes_read=19 node_bytes=31820 part_updates=1604 peak_nodes=17 peak_parts=451 allocations=301272 wall=260.724µs
+    zeros3_backlog_list306_test.go:278: family=elf keep=16 events=56 memo=false dag=true rotation=1 nodes_read=19 node_bytes=31820 part_updates=1604 peak_nodes=17 peak_parts=451 allocations=301272 wall=412.392µs
+    zeros3_backlog_list306_test.go:278: family=elf keep=16 events=56 memo=false dag=false rotation=1 nodes_read=1396 node_bytes=3378272 part_updates=93328 peak_nodes=0 peak_parts=451 allocations=4165416 wall=11.546898ms
+    zeros3_backlog_list306_test.go:278: family=elf keep=16 events=56 memo=false dag=false rotation=2 nodes_read=1396 node_bytes=3378272 part_updates=93328 peak_nodes=0 peak_parts=451 allocations=4165416 wall=11.110819ms
+    zeros3_backlog_list306_test.go:278: family=elf keep=16 events=56 memo=false dag=true rotation=2 nodes_read=19 node_bytes=31820 part_updates=1604 peak_nodes=17 peak_parts=451 allocations=301272 wall=298.481µs
+    zeros3_backlog_list306_test.go:278: family=elf keep=16 events=56 memo=true dag=false rotation=0 nodes_read=1396 node_bytes=3378272 part_updates=93328 peak_nodes=0 peak_parts=451 allocations=242776 wall=4.141563ms
+    zeros3_backlog_list306_test.go:278: family=elf keep=16 events=56 memo=true dag=true rotation=0 nodes_read=19 node_bytes=31820 part_updates=1604 peak_nodes=17 peak_parts=451 allocations=300192 wall=366.984µs
+    zeros3_backlog_list306_test.go:278: family=elf keep=16 events=56 memo=true dag=true rotation=1 nodes_read=19 node_bytes=31820 part_updates=1604 peak_nodes=17 peak_parts=451 allocations=300192 wall=289.407µs
+    zeros3_backlog_list306_test.go:278: family=elf keep=16 events=56 memo=true dag=false rotation=1 nodes_read=1396 node_bytes=3378272 part_updates=93328 peak_nodes=0 peak_parts=451 allocations=242776 wall=4.485082ms
+    zeros3_backlog_list306_test.go:278: family=elf keep=16 events=56 memo=true dag=false rotation=2 nodes_read=1396 node_bytes=3378272 part_updates=93328 peak_nodes=0 peak_parts=451 allocations=242776 wall=4.214563ms
+    zeros3_backlog_list306_test.go:278: family=elf keep=16 events=56 memo=true dag=true rotation=2 nodes_read=19 node_bytes=31820 part_updates=1604 peak_nodes=17 peak_parts=451 allocations=300192 wall=313.974µs
+--- PASS: TestBacklogList306 (2.72s)
+    --- PASS: TestBacklogList306/cldr (0.56s)
+    --- PASS: TestBacklogList306/elf (2.16s)
+PASS

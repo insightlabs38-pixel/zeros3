@@ -1,0 +1,88 @@
+=== RUN   TestBacklogTrial315
+=== RUN   TestBacklogTrial315/source
+    zeros3_backlog_trial315_test.go:84: family=source loc=32 program=32768 raw=31262 published=28423 frames=5 pieces=3 actual_independent_component_bytes=28711 charged_meta=317 price=29028 encode=26.24909ms
+    zeros3_backlog_trial315_test.go:84: family=source loc=32 program=131072 raw=31262 published=28423 frames=5 pieces=3 actual_independent_component_bytes=28711 charged_meta=317 price=29028 encode=16.760274ms
+    zeros3_backlog_trial315_test.go:84: family=source loc=32 program=262144 raw=31262 published=28423 frames=5 pieces=3 actual_independent_component_bytes=28711 charged_meta=317 price=29028 encode=15.211335ms
+    zeros3_backlog_trial315_test.go:84: family=source loc=0 program=32768 raw=31804 published=27477 frames=5 pieces=3 actual_independent_component_bytes=27765 charged_meta=317 price=28082 encode=16.39979ms
+    zeros3_backlog_trial315_test.go:84: family=source loc=0 program=131072 raw=31804 published=27477 frames=5 pieces=3 actual_independent_component_bytes=27765 charged_meta=317 price=28082 encode=12.338168ms
+    zeros3_backlog_trial315_test.go:84: family=source loc=0 program=262144 raw=31804 published=27477 frames=5 pieces=3 actual_independent_component_bytes=27765 charged_meta=317 price=28082 encode=16.319698ms
+    zeros3_backlog_trial315_test.go:84: family=source loc=16 program=32768 raw=31835 published=27914 frames=5 pieces=3 actual_independent_component_bytes=28202 charged_meta=317 price=28519 encode=15.982961ms
+    zeros3_backlog_trial315_test.go:84: family=source loc=16 program=131072 raw=31835 published=27914 frames=5 pieces=3 actual_independent_component_bytes=28202 charged_meta=317 price=28519 encode=13.955991ms
+    zeros3_backlog_trial315_test.go:84: family=source loc=16 program=262144 raw=31835 published=27914 frames=5 pieces=3 actual_independent_component_bytes=28202 charged_meta=317 price=28519 encode=32.817572ms
+    zeros3_backlog_trial315_test.go:84: family=source loc=64 program=32768 raw=32311 published=29722 frames=5 pieces=3 actual_independent_component_bytes=30010 charged_meta=317 price=30327 encode=20.331075ms
+    zeros3_backlog_trial315_test.go:84: family=source loc=64 program=131072 raw=32311 published=29722 frames=5 pieces=3 actual_independent_component_bytes=30010 charged_meta=317 price=30327 encode=17.345848ms
+    zeros3_backlog_trial315_test.go:84: family=source loc=64 program=262144 raw=32311 published=29722 frames=5 pieces=3 actual_independent_component_bytes=30010 charged_meta=317 price=30327 encode=18.000337ms
+    zeros3_backlog_trial315_test.go:84: family=source loc=128 program=32768 raw=33881 published=31311 frames=5 pieces=3 actual_independent_component_bytes=31599 charged_meta=318 price=31917 encode=498.897676ms
+    zeros3_backlog_trial315_test.go:84: family=source loc=128 program=131072 raw=33881 published=31311 frames=5 pieces=3 actual_independent_component_bytes=31599 charged_meta=318 price=31917 encode=52.675096ms
+    zeros3_backlog_trial315_test.go:84: family=source loc=128 program=262144 raw=33881 published=31311 frames=5 pieces=3 actual_independent_component_bytes=31599 charged_meta=318 price=31917 encode=31.582191ms
+    zeros3_backlog_trial315_test.go:109: raw_not_lower_bound family=source reverse=false loc=0 program=32768 incumbent=29028 raw_prefix=29173 final_price=28082 remaining_frames=1
+    zeros3_backlog_trial315_test.go:131: family=source reverse=false actual_trials=15 best_isolated_price=28082 raw_threshold_reject=14 wrong_winner=1 wrong_while_frames_remain=1 remaining_frames_claimed=15 exact_isolated_postencode_price_cut=9 remaining_piece_prices=0
+    zeros3_backlog_trial315_test.go:109: raw_not_lower_bound family=source reverse=true loc=64 program=262144 incumbent=31917 raw_prefix=32311 final_price=30327 remaining_frames=0
+    zeros3_backlog_trial315_test.go:109: raw_not_lower_bound family=source reverse=true loc=16 program=262144 incumbent=30327 raw_prefix=31835 final_price=28519 remaining_frames=0
+    zeros3_backlog_trial315_test.go:109: raw_not_lower_bound family=source reverse=true loc=0 program=262144 incumbent=28519 raw_prefix=29173 final_price=28082 remaining_frames=1
+    zeros3_backlog_trial315_test.go:131: family=source reverse=true actual_trials=15 best_isolated_price=28082 raw_threshold_reject=14 wrong_winner=3 wrong_while_frames_remain=1 remaining_frames_claimed=8 exact_isolated_postencode_price_cut=3 remaining_piece_prices=0
+=== RUN   TestBacklogTrial315/elf
+    zeros3_backlog_trial315_test.go:84: family=elf-type loc=32 program=32768 raw=204363 published=199188 frames=28 pieces=17 actual_independent_component_bytes=200820 charged_meta=791 price=201611 encode=303.742208ms
+    zeros3_backlog_trial315_test.go:84: family=elf-type loc=32 program=131072 raw=198121 published=190808 frames=7 pieces=7 actual_independent_component_bytes=191480 charged_meta=458 price=191938 encode=213.93081ms
+    zeros3_backlog_trial315_test.go:84: family=elf-type loc=32 program=262144 raw=195321 published=187423 frames=4 pieces=8 actual_independent_component_bytes=185275 charged_meta=491 price=185766 encode=206.828682ms
+    zeros3_backlog_trial315_test.go:84: family=elf-type loc=0 program=32768 raw=273175 published=255452 frames=32 pieces=23 actual_independent_component_bytes=257660 charged_meta=996 price=258656 encode=250.295085ms
+    zeros3_backlog_trial315_test.go:84: family=elf-type loc=0 program=131072 raw=290540 published=261866 frames=8 pieces=11 actual_independent_component_bytes=262922 charged_meta=595 price=263517 encode=659.685654ms
+    zeros3_backlog_trial315_test.go:84: family=elf-type loc=0 program=262144 raw=302984 published=265780 frames=4 pieces=10 actual_independent_component_bytes=266740 charged_meta=560 price=267300 encode=299.938176ms
+    zeros3_backlog_trial315_test.go:84: family=elf-type loc=16 program=32768 raw=237023 published=228636 frames=29 pieces=19 actual_independent_component_bytes=230460 charged_meta=860 price=231320 encode=219.233822ms
+    zeros3_backlog_trial315_test.go:84: family=elf-type loc=16 program=131072 raw=242080 published=234207 frames=8 pieces=13 actual_independent_component_bytes=235455 charged_meta=662 price=236117 encode=344.225837ms
+    zeros3_backlog_trial315_test.go:84: family=elf-type loc=16 program=262144 raw=239731 published=231381 frames=4 pieces=9 actual_independent_component_bytes=232245 charged_meta=525 price=232770 encode=500.782602ms
+    zeros3_backlog_trial315_test.go:84: family=elf-type loc=64 program=32768 raw=311949 published=283035 frames=34 pieces=23 actual_independent_component_bytes=285243 charged_meta=1001 price=286244 encode=1.391117433s
+    zeros3_backlog_trial315_test.go:84: family=elf-type loc=64 program=131072 raw=313663 published=276677 frames=9 pieces=12 actual_independent_component_bytes=277591 charged_meta=630 price=278221 encode=213.112395ms
+    zeros3_backlog_trial315_test.go:84: family=elf-type loc=64 program=262144 raw=315327 published=277585 frames=5 pieces=11 actual_independent_component_bytes=278641 charged_meta=595 price=279236 encode=239.109759ms
+    zeros3_backlog_trial315_test.go:84: family=elf-type loc=128 program=32768 raw=314110 published=283274 frames=36 pieces=25 actual_independent_component_bytes=285674 charged_meta=1067 price=286741 encode=219.098759ms
+    zeros3_backlog_trial315_test.go:84: family=elf-type loc=128 program=131072 raw=314785 published=277511 frames=9 pieces=13 actual_independent_component_bytes=277915 charged_meta=664 price=278579 encode=253.136145ms
+    zeros3_backlog_trial315_test.go:84: family=elf-type loc=128 program=262144 raw=317022 published=276223 frames=5 pieces=10 actual_independent_component_bytes=277183 charged_meta=561 price=277744 encode=280.372879ms
+    zeros3_backlog_trial315_test.go:109: raw_not_lower_bound family=elf-type reverse=false loc=32 program=262144 incumbent=191938 raw_prefix=195321 final_price=185766 remaining_frames=0
+    zeros3_backlog_trial315_test.go:131: family=elf-type reverse=false actual_trials=15 best_isolated_price=185766 raw_threshold_reject=13 wrong_winner=1 wrong_while_frames_remain=0 remaining_frames_claimed=62 exact_isolated_postencode_price_cut=12 remaining_piece_prices=46
+    zeros3_backlog_trial315_test.go:109: raw_not_lower_bound family=elf-type reverse=true loc=16 program=32768 incumbent=232770 raw_prefix=235053 final_price=231320 remaining_frames=1
+    zeros3_backlog_trial315_test.go:131: family=elf-type reverse=true actual_trials=15 best_isolated_price=185766 raw_threshold_reject=12 wrong_winner=1 wrong_while_frames_remain=1 remaining_frames_claimed=21 exact_isolated_postencode_price_cut=11 remaining_piece_prices=8
+=== RUN   TestBacklogTrial315/gateway
+    zeros3_backlog_trial315_test.go:145: paired paths=16 source=0af48f76fdc03a480b4918dc3742d9366851b476d62c461229f03487d1148b60 target=3981dbbd95732c9993490ba7dec94051b5bd19810b8a8f5024fb1d1f8c1f73fd
+    zeros3_backlog_trial315_test.go:84: family=gateway loc=32 program=32768 raw=58102 published=54022 frames=7 pieces=5 actual_independent_component_bytes=54502 charged_meta=384 price=54886 encode=39.980231ms
+    zeros3_backlog_trial315_test.go:84: family=gateway loc=32 program=131072 raw=39402 published=38979 frames=3 pieces=3 actual_independent_component_bytes=39267 charged_meta=317 price=39584 encode=27.267077ms
+    zeros3_backlog_trial315_test.go:84: family=gateway loc=32 program=262144 raw=32809 published=32672 frames=3 pieces=3 actual_independent_component_bytes=32960 charged_meta=317 price=33277 encode=29.028302ms
+    zeros3_backlog_trial315_test.go:84: family=gateway loc=0 program=32768 raw=55536 published=54388 frames=5 pieces=5 actual_independent_component_bytes=54868 charged_meta=384 price=55252 encode=25.405901ms
+    zeros3_backlog_trial315_test.go:84: family=gateway loc=0 program=131072 raw=32039 published=31908 frames=3 pieces=3 actual_independent_component_bytes=32196 charged_meta=317 price=32513 encode=545.534824ms
+    zeros3_backlog_trial315_test.go:84: family=gateway loc=0 program=262144 raw=32039 published=31908 frames=3 pieces=3 actual_independent_component_bytes=32196 charged_meta=317 price=32513 encode=30.977789ms
+    zeros3_backlog_trial315_test.go:84: family=gateway loc=16 program=32768 raw=56747 published=54669 frames=6 pieces=6 actual_independent_component_bytes=55245 charged_meta=418 price=55663 encode=26.821515ms
+    zeros3_backlog_trial315_test.go:84: family=gateway loc=16 program=131072 raw=32127 published=31997 frames=3 pieces=3 actual_independent_component_bytes=32285 charged_meta=317 price=32602 encode=25.250242ms
+    zeros3_backlog_trial315_test.go:84: family=gateway loc=16 program=262144 raw=32127 published=31997 frames=3 pieces=3 actual_independent_component_bytes=32285 charged_meta=317 price=32602 encode=22.036279ms
+    zeros3_backlog_trial315_test.go:84: family=gateway loc=64 program=32768 raw=69907 published=61952 frames=9 pieces=5 actual_independent_component_bytes=62432 charged_meta=384 price=62816 encode=57.48292ms
+    zeros3_backlog_trial315_test.go:84: family=gateway loc=64 program=131072 raw=49449 published=38385 frames=3 pieces=3 actual_independent_component_bytes=38673 charged_meta=317 price=38990 encode=38.135191ms
+    zeros3_backlog_trial315_test.go:84: family=gateway loc=64 program=262144 raw=45586 published=34266 frames=3 pieces=3 actual_independent_component_bytes=34554 charged_meta=317 price=34871 encode=42.582164ms
+    zeros3_backlog_trial315_test.go:84: family=gateway loc=128 program=32768 raw=71650 published=65004 frames=10 pieces=5 actual_independent_component_bytes=65484 charged_meta=384 price=65868 encode=55.277412ms
+    zeros3_backlog_trial315_test.go:84: family=gateway loc=128 program=131072 raw=54713 published=40583 frames=3 pieces=3 actual_independent_component_bytes=40871 charged_meta=317 price=41188 encode=50.243321ms
+    zeros3_backlog_trial315_test.go:84: family=gateway loc=128 program=262144 raw=49161 published=33586 frames=3 pieces=3 actual_independent_component_bytes=33874 charged_meta=317 price=34191 encode=42.340729ms
+    zeros3_backlog_trial315_test.go:131: family=gateway reverse=false actual_trials=15 best_isolated_price=32513 raw_threshold_reject=8 wrong_winner=0 wrong_while_frames_remain=0 remaining_frames_claimed=22 exact_isolated_postencode_price_cut=10 remaining_piece_prices=13
+    zeros3_backlog_trial315_test.go:131: family=gateway reverse=true actual_trials=15 best_isolated_price=32513 raw_threshold_reject=10 wrong_winner=0 wrong_while_frames_remain=0 remaining_frames_claimed=21 exact_isolated_postencode_price_cut=10 remaining_piece_prices=12
+=== RUN   TestBacklogTrial315/cldr
+    zeros3_backlog_trial315_test.go:145: paired paths=504 source=49221b19e83a4a8c9e541a9643b591e7f37b0ffd7a2ad3db7c9c0abc3d57a2ed target=98a15abbb8029161047d05adeac826078ab2062e02fc78b6548f2366ae332f04
+    zeros3_backlog_trial315_test.go:84: family=cldr loc=32 program=32768 raw=31188 published=30861 frames=5 pieces=3 actual_independent_component_bytes=31149 charged_meta=317 price=31466 encode=35.331572ms
+    zeros3_backlog_trial315_test.go:84: family=cldr loc=32 program=131072 raw=30067 published=29935 frames=4 pieces=3 actual_independent_component_bytes=30223 charged_meta=317 price=30540 encode=26.936879ms
+    zeros3_backlog_trial315_test.go:84: family=cldr loc=32 program=262144 raw=30067 published=29935 frames=4 pieces=3 actual_independent_component_bytes=30223 charged_meta=317 price=30540 encode=28.522843ms
+    zeros3_backlog_trial315_test.go:84: family=cldr loc=0 program=32768 raw=24654 published=24654 frames=4 pieces=2 actual_independent_component_bytes=24846 charged_meta=283 price=25129 encode=18.69819ms
+    zeros3_backlog_trial315_test.go:84: family=cldr loc=0 program=131072 raw=24654 published=24654 frames=4 pieces=2 actual_independent_component_bytes=24846 charged_meta=283 price=25129 encode=36.072711ms
+    zeros3_backlog_trial315_test.go:84: family=cldr loc=0 program=262144 raw=24654 published=24654 frames=4 pieces=2 actual_independent_component_bytes=24846 charged_meta=283 price=25129 encode=18.489254ms
+    zeros3_backlog_trial315_test.go:84: family=cldr loc=16 program=32768 raw=27010 published=27010 frames=4 pieces=3 actual_independent_component_bytes=27298 charged_meta=317 price=27615 encode=29.052262ms
+    zeros3_backlog_trial315_test.go:84: family=cldr loc=16 program=131072 raw=27010 published=27010 frames=4 pieces=3 actual_independent_component_bytes=27298 charged_meta=317 price=27615 encode=27.04986ms
+    zeros3_backlog_trial315_test.go:84: family=cldr loc=16 program=262144 raw=27010 published=27010 frames=4 pieces=3 actual_independent_component_bytes=27298 charged_meta=317 price=27615 encode=27.934355ms
+    zeros3_backlog_trial315_test.go:84: family=cldr loc=64 program=32768 raw=30599 published=28241 frames=6 pieces=3 actual_independent_component_bytes=28529 charged_meta=317 price=28846 encode=33.543654ms
+    zeros3_backlog_trial315_test.go:84: family=cldr loc=64 program=131072 raw=29541 published=27133 frames=4 pieces=3 actual_independent_component_bytes=27421 charged_meta=317 price=27738 encode=29.447109ms
+    zeros3_backlog_trial315_test.go:84: family=cldr loc=64 program=262144 raw=29541 published=27133 frames=4 pieces=3 actual_independent_component_bytes=27421 charged_meta=317 price=27738 encode=64.868027ms
+    zeros3_backlog_trial315_test.go:84: family=cldr loc=128 program=32768 raw=31313 published=27827 frames=7 pieces=3 actual_independent_component_bytes=28115 charged_meta=317 price=28432 encode=48.908515ms
+    zeros3_backlog_trial315_test.go:84: family=cldr loc=128 program=131072 raw=29169 published=25791 frames=4 pieces=2 actual_independent_component_bytes=25983 charged_meta=283 price=26266 encode=29.236385ms
+    zeros3_backlog_trial315_test.go:84: family=cldr loc=128 program=262144 raw=29169 published=25791 frames=4 pieces=2 actual_independent_component_bytes=25983 charged_meta=283 price=26266 encode=30.229019ms
+    zeros3_backlog_trial315_test.go:131: family=cldr reverse=false actual_trials=15 best_isolated_price=25129 raw_threshold_reject=9 wrong_winner=0 wrong_while_frames_remain=0 remaining_frames_claimed=2 exact_isolated_postencode_price_cut=9 remaining_piece_prices=0
+    zeros3_backlog_trial315_test.go:131: family=cldr reverse=true actual_trials=15 best_isolated_price=25129 raw_threshold_reject=11 wrong_winner=0 wrong_while_frames_remain=0 remaining_frames_claimed=3 exact_isolated_postencode_price_cut=10 remaining_piece_prices=1
+Scope: isolated exact stored component comparisons only; optimizer closure sharing and read objective remain separate.
+--- PASS: TestBacklogTrial315 (11.14s)
+    --- PASS: TestBacklogTrial315/source (1.50s)
+    --- PASS: TestBacklogTrial315/elf (6.94s)
+    --- PASS: TestBacklogTrial315/gateway (1.69s)
+    --- PASS: TestBacklogTrial315/cldr (1.01s)
+PASS

@@ -1,0 +1,23 @@
+=== RUN   TestBacklogBackup303
+=== RUN   TestBacklogBackup303/0
+    zeros3_backlog_backup303_test.go:312: retain=0 gen=0 captured_files=11 bytes=3157400 inv_bytes=1357 history_runs=0 native_fold=<nil> file_counts=[1 5 5] fresh_counts=[1 5 5] full_bytes=[155104 383165 2619131] new_bytes=[155104 383165 2619131] prior_reused=[0 0 0] within_gen_reused=[0 0 0] capture=8.011927ms new_blob_write=6.431542ms
+    zeros3_backlog_backup303_test.go:312: retain=0 gen=1 captured_files=13 bytes=6700188 inv_bytes=1636 history_runs=0 native_fold=<nil> file_counts=[2 5 6] fresh_counts=[1 4 1] full_bytes=[454210 862991 5382987] new_bytes=[299106 862959 2763856] prior_reused=[155104 32 2619131] within_gen_reused=[0 0 0] capture=11.106608ms new_blob_write=4.215452ms
+    zeros3_backlog_backup303_test.go:312: retain=0 gen=2 captured_files=14 bytes=9958687 inv_bytes=1803 history_runs=1 native_fold=<nil> file_counts=[2 5 7] fresh_counts=[2 4 1] full_bytes=[469034 1342810 8146843] new_bytes=[469034 1342778 2763856] prior_reused=[0 32 5382987] within_gen_reused=[0 0 0] capture=12.083155ms new_blob_write=5.714188ms
+    zeros3_backlog_backup303_test.go:312: retain=0 gen=3 captured_files=15 bytes=13231216 inv_bytes=1952 history_runs=1 native_fold=<nil> file_counts=[2 5 8] fresh_counts=[2 4 1] full_bytes=[501080 1820973 10909163] new_bytes=[501080 1820941 2762320] prior_reused=[0 32 8146843] within_gen_reused=[0 0 0] capture=15.43375ms new_blob_write=5.132999ms
+    zeros3_backlog_backup303_test.go:326: retain=0 restored generation=0 verified all current roots=2048
+    zeros3_backlog_backup303_test.go:326: retain=0 restored generation=1 verified all current roots=2560
+    zeros3_backlog_backup303_test.go:326: retain=0 restored generation=2 verified all current roots=3072
+    zeros3_backlog_backup303_test.go:326: retain=0 restored generation=3 verified all current roots=3584
+=== RUN   TestBacklogBackup303/2
+    zeros3_backlog_backup303_test.go:312: retain=2 gen=0 captured_files=11 bytes=3157466 inv_bytes=1357 history_runs=0 native_fold=<nil> file_counts=[1 5 5] fresh_counts=[1 5 5] full_bytes=[155163 383172 2619131] new_bytes=[155163 383172 2619131] prior_reused=[0 0 0] within_gen_reused=[0 0 0] capture=4.673714ms new_blob_write=3.974037ms
+    zeros3_backlog_backup303_test.go:312: retain=2 gen=1 captured_files=13 bytes=6724071 inv_bytes=1636 history_runs=0 native_fold=<nil> file_counts=[2 5 6] fresh_counts=[1 4 1] full_bytes=[446423 894661 5382987] new_bytes=[291260 894629 2763856] prior_reused=[155163 32 2619131] within_gen_reused=[0 0 0] capture=10.096692ms new_blob_write=5.180811ms
+    zeros3_backlog_backup303_test.go:312: retain=2 gen=2 captured_files=14 bytes=10030629 inv_bytes=1803 history_runs=1 native_fold=<nil> file_counts=[2 5 7] fresh_counts=[2 4 1] full_bytes=[509308 1374478 8146843] new_bytes=[509308 1374446 2763856] prior_reused=[0 32 5382987] within_gen_reused=[0 0 0] capture=10.802488ms new_blob_write=4.472851ms
+    zeros3_backlog_backup303_test.go:312: retain=2 gen=3 captured_files=15 bytes=13308129 inv_bytes=1952 history_runs=1 native_fold=<nil> file_counts=[2 5 8] fresh_counts=[2 4 1] full_bytes=[543252 1854178 10910699] new_bytes=[543252 1854146 2763856] prior_reused=[0 32 8146843] within_gen_reused=[0 0 0] capture=16.260504ms new_blob_write=4.73012ms
+    zeros3_backlog_backup303_test.go:326: retain=2 restored generation=0 verified all current roots=2048
+    zeros3_backlog_backup303_test.go:326: retain=2 restored generation=1 verified all current roots=2560
+    zeros3_backlog_backup303_test.go:326: retain=2 restored generation=2 verified all current roots=3072
+    zeros3_backlog_backup303_test.go:326: retain=2 restored generation=3 verified all current roots=3584
+--- PASS: TestBacklogBackup303 (2.65s)
+    --- PASS: TestBacklogBackup303/0 (1.64s)
+    --- PASS: TestBacklogBackup303/2 (0.96s)
+PASS

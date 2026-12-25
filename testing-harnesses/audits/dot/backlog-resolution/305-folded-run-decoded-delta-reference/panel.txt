@@ -1,0 +1,9 @@
+=== RUN   TestBacklogRun305
+=== RUN   TestBacklogRun305/0
+    zeros3_backlog_run305_test.go:194: retain=0 old_file=run-0000000000000000-00000000000a2379-6197ebec81bbb02b.zjr new_file=run-0000000000000000-000000000010de9e-8c4af4f4b7ecf79b.zjr old_sha=6197ebec81bbb02b88bc60c8c62badcf7465940eea46f3edcbce2ede79ef5972 new_sha=8c4af4f4b7ecf79b5b29c7b2277a76455617ef55a5955da4267d69437d850b51 native_old=169785 native_new=203346 old_rows=2561 new_rows=3073 old_plain=226369 new_plain=272450 old_norm=228927 new_norm=275519 new_blocks=2 frame_meta=160 raw_delta=103343 plain_delta_plus_meta=49038 normalized_delta_plus_meta=49473 raw_encode=21.893897ms raw_decode=890.966µs plain_encode=23.021487ms plain_decode=1.00954ms normalized_encode=20.281418ms normalized_decode=901.822µs exact_reencode=5.850797ms
+=== RUN   TestBacklogRun305/2
+    zeros3_backlog_run305_test.go:194: retain=2 old_file=run-0000000000000000-000000000009d579-1e308d1eb7a97897.zjr new_file=run-0000000000000000-000000000010909e-fabb583d6c6c8764.zjr old_sha=1e308d1eb7a97897c9a5528f6caefa747920cbbd52c15cea6abd6f52c627cc34 new_sha=fabb583d6c6c8764a35509f3d766f8d227b434cc352823753c4df82bb0e9b2e1 native_old=210052 native_new=243999 old_rows=2817 new_rows=3329 old_plain=278849 new_plain=324930 old_norm=281663 new_norm=328255 new_blocks=2 frame_meta=160 raw_delta=143270 plain_delta_plus_meta=87408 normalized_delta_plus_meta=88162 raw_encode=31.240319ms raw_decode=363.879µs plain_encode=62.035577ms plain_decode=355.757µs normalized_encode=33.717813ms normalized_decode=271.78µs exact_reencode=5.844012ms
+--- PASS: TestBacklogRun305 (0.22s)
+    --- PASS: TestBacklogRun305/0 (0.08s)
+    --- PASS: TestBacklogRun305/2 (0.14s)
+PASS

@@ -1,0 +1,15 @@
+=== RUN   TestBacklogHistory310
+=== RUN   TestBacklogHistory310/128
+    zeros3_backlog_history310_test.go:345: keys=128 runs=1 checkpoint_history_rows=12160 indexed_rows=6747 checkpoint_payload_bytes=1179648 reference_payload_bytes=702918
+    zeros3_backlog_history310_test.go:381: keys=128 mode=native points=64 wall=467.316µs
+    zeros3_backlog_history310_test.go:381: keys=128 mode=warm points=64 wall=1.498912ms
+    zeros3_backlog_history310_test.go:381: keys=128 mode=cold points=64 wall=45.231651ms
+=== RUN   TestBacklogHistory310/512
+    zeros3_backlog_history310_test.go:345: keys=512 runs=1 checkpoint_history_rows=11776 indexed_rows=6363 checkpoint_payload_bytes=1139200 reference_payload_bytes=694082
+    zeros3_backlog_history310_test.go:381: keys=512 mode=native points=64 wall=2.094431ms
+    zeros3_backlog_history310_test.go:381: keys=512 mode=warm points=64 wall=2.380733ms
+    zeros3_backlog_history310_test.go:381: keys=512 mode=cold points=64 wall=125.52098ms
+--- PASS: TestBacklogHistory310 (2.28s)
+    --- PASS: TestBacklogHistory310/128 (0.77s)
+    --- PASS: TestBacklogHistory310/512 (1.48s)
+PASS

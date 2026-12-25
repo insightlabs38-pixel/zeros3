@@ -1,0 +1,9 @@
+=== RUN   TestBacklogRun307
+=== RUN   TestBacklogRun307/0
+    zeros3_backlog_run307_test.go:181: retain=0 native_new=203346 decoded_delta=48814 old_ir=785 new_ir=1204 full_counted_ir=1211 decision_delta=894 plain_delta_plus_full_ir=50257 plain_delta_plus_delta_ir=49940 metadata=160 analysis=43.38058ms delta_ir_encode=307.965µs delta_ir_decode=3.605µs complete_delta_pipeline=16.810416ms complete_full_ir_pipeline=16.158807ms target_sha=8c4af4f4b7ecf79b5b29c7b2277a76455617ef55a5955da4267d69437d850b51
+=== RUN   TestBacklogRun307/2
+    zeros3_backlog_run307_test.go:181: retain=2 native_new=243999 decoded_delta=87184 old_ir=1213 new_ir=1365 full_counted_ir=1372 decision_delta=1077 plain_delta_plus_full_ir=88788 plain_delta_plus_delta_ir=88493 metadata=160 analysis=68.416989ms delta_ir_encode=651.383µs delta_ir_decode=4.457µs complete_delta_pipeline=24.01031ms complete_full_ir_pipeline=19.664645ms target_sha=fabb583d6c6c8764a35509f3d766f8d227b434cc352823753c4df82bb0e9b2e1
+--- PASS: TestBacklogRun307 (0.34s)
+    --- PASS: TestBacklogRun307/0 (0.13s)
+    --- PASS: TestBacklogRun307/2 (0.21s)
+PASS
