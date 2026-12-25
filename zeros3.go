@@ -220591,6 +220591,7 @@ const (
 	poolVoteMin     = 0.05 // of the content, for a store to be chosen for what it has
 	poolSlack       = 10   // percent of its capacity that a store may be fuller than the average
 	poolVerifySlice = 10 * time.Second
+	poolVerifyBatch = 1 << 30
 	poolAskTimeout  = 20 * time.Second
 
 	// Each change of the catalog leaves its last version in the member's history. These many stay, to look at.
@@ -220859,6 +220860,11 @@ func (s *Store) poolVerify(parts, bases []PoolPart, from int, res *PoolReply) er
 		n := min(256, units-from)
 		if from < len(objects) {
 			n = min(n, len(objects)-from)
+			for i, size := 0, int64(0); i < n; i++ { // large ones in smaller batches, to keep to the slice
+				if size += objects[from+i].e.Size; size > poolVerifyBatch {
+					n = i + 1
+				}
+			}
 			err = exportWorkers(n, func(i int, buf []byte) error {
 				o := objects[from+i]
 				if len(o.have) > 0 {
@@ -221126,6 +221132,18 @@ func (l *PoolLineage) root(name string) *PoolRoot {
 		if l.Roots[i].Name == name {
 			return &l.Roots[i]
 		}
+	}
+	return nil
+}
+
+// takes refuses a generation older than the newest: a member that has that one can take only later ones.
+func (l *PoolLineage) takes(r *PoolRoot) error {
+	if len(l.Roots) == 0 {
+		return nil
+	}
+	last := &l.Roots[len(l.Roots)-1]
+	if a, b := last.Parts[len(last.Parts)-1], r.Parts[len(r.Parts)-1]; a.Kind == b.Kind && a.Generation > b.Generation {
+		return poolErr("the pool has %s, a later generation; older ones cannot follow it", last.Name)
 	}
 	return nil
 }
@@ -222175,10 +222193,8 @@ func (p *poolClient) put(from syncClientConfig, name string, dry bool) (res Pool
 			if old.Drop {
 				return res, poolErr("%s is being forgotten", r.Name)
 			}
-		} else if last := &l.Roots[len(l.Roots)-1]; r.Parts[0].Kind != "snapshot" || len(r.Parts) > 1 {
-			if a, b := last.Parts[len(last.Parts)-1], r.Parts[len(r.Parts)-1]; a.Generation > b.Generation {
-				return res, poolErr("the pool has %s, a later generation; older ones cannot follow it", last.Name)
-			}
+		} else if err := l.takes(&r); err != nil {
+			return res, err
 		}
 		res.Members = l.Members
 	} else {
@@ -222197,10 +222213,12 @@ func (p *poolClient) put(from syncClientConfig, name string, dry bool) (res Pool
 				c.Lineages = append(c.Lineages, PoolLineage{Name: lineage, Members: res.Members})
 				x = &c.Lineages[len(c.Lineages)-1]
 			}
-			if x.root(r.Name) == nil {
-				x.Roots = append(x.Roots, r)
+			if x.root(r.Name) != nil {
+				return nil
 			}
-			return nil
+			err := x.takes(&r) // somebody else may have been faster
+			x.Roots = append(x.Roots, r)
+			return err
 		}); err != nil {
 			return res, err
 		}

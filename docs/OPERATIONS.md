@@ -1696,6 +1696,46 @@ zeros3 capture prune -endpoint "$URL" -keep 14 $SERIES
   again: what is there and has the right digests is kept. Extra space is one file or chunk at a time. To put documents back into a bucket use `snapshot restore` with the member's ID.
   A running server's capture is restored from an archive of it, or from a copy.
 
+## Pools: several stores, one record of where things are
+
+If you run more than one server, a pool keeps verified copies of chosen roots on several of them, and knows which:
+
+```bash
+zeros3 pool create -name lab -copies 2 a=https://a.example:9000,domain=room1 b=https://b.example:9000,domain=room2 c=https://c.example:9000,domain=room3
+zeros3 pool put -at https://a.example:9000 -from "$URL" snapshot:$ID volume:$VOL tree:$TREE@7 capture:$SERIES
+zeros3 pool status -at https://b.example:9000 -deep           # any member; exits 1 if a copy is missing or damaged
+zeros3 pool where -at ... capture:$SERIES@3                   # who has it now
+zeros3 pool get -at ... -to "$NEW" capture:$SERIES@3          # or nothing named: everything
+```
+
+- **What is placed.** Snapshots, volume and tree generations, and captures; not buckets as such. Run `put` again for each new
+  generation or snapshot: only what changed is sent. All generations of a volume, tree or series, and all snapshots of one
+  bucket and prefix, stay together, so every member restores what it has by itself, with the ordinary commands.
+- **Where.** Members of different domains; those that have much of the content already, unless they are fuller than the
+  average by more than `-slack` percent of their capacity. `put -dry-run` shows the reasoning. The decision stays: adding a member moves nothing. Give a
+  member `capacity=BYTES` if it may not take its whole file system. A lineage must fit on a member as a whole.
+- **When a copy counts.** The member has read back what it did not have proven before. `status` asks for every copy by its commitment; `-deep`
+  has every byte read. A member is known by the ID in its store: another store at its address is refused.
+- **Domains are your word**: what you name apart should fail apart. The pool refuses two domains on one device, and cannot see a shared
+  host, rack or account.
+- **Credentials** are never in the catalog. Members share the `AWS_` ones, or have their own in `-credentials FILE` (mode 600).
+
+A member that is away stays a member: nothing is copied elsewhere until you decide.
+
+| what happened | what to do |
+|---|---|
+| `put` was interrupted, or a member was away | the same command again, or `pool repair` |
+| a member is gone for good | `pool lost NAME`, then `pool repair`: new copies on others |
+| a member is to be retired | `pool drain NAME`, then `pool repair`: it gives up its copies when the others are verified |
+| the home is gone (it has the catalog that is changed) | `pool home -unreachable NAME`, then as above. Reading and `get` need no home |
+| `status -deep` finds damage | `zeros3 repair -from` another member beside that server; `get` takes the other copy meanwhile |
+| a root is no longer wanted | `pool forget ROOT`, or a whole lineage. What a member had before the pool stays |
+
+The home keeps the catalog as an object in the bucket `zeros3-pool`, and the others get copies. If the home vanishes just after a change, before any copy
+was made, that change is lost to the record; the data are on the members and `put` finds them. Do not take over a home that is only cut off
+from you: when both can be reached again the newer epoch counts, and what the old one recorded meanwhile is dropped from the record.
+A pool is not a cluster: no S3 request is redirected, nothing fails over, and content that is not in a placed root has no copy.
+
 ## Build cache for the go command
 
 One cache on a running server, shared by developers and continuous integration:

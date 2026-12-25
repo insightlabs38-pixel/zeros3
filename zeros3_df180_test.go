@@ -291,6 +291,24 @@ func TestDF180Lifecycle(t *testing.T) {
 		return y != m[0] && y != dead && slices.ContainsFunc(p.cat.Lineages, func(l PoolLineage) bool { return slices.Contains(l.Members, y.name) })
 	})]
 	mustOK(t, p.change(func(c *PoolCatalog) error { c.member(out.name).State = "draining"; return nil }))
+	others := func(fail func(r *http.Request) bool) {
+		for _, y := range m {
+			if y != out && y != dead {
+				y.set(false, fail)
+			}
+		}
+	}
+	had := df180Roots(t, out.s)
+	others(func(r *http.Request) bool {
+		return r.Method == http.MethodPost && (strings.HasPrefix(r.RequestURI, zeros3RootPath+"?") || strings.Contains(r.RequestURI, "import="))
+	})
+	if _, err := p.repair(nil); err == nil || !slices.Equal(df180Roots(t, out.s), had) {
+		t.Fatalf("a drained member gave up what the others could not take: %v", err)
+	}
+	if st, err := p.status(false); !errors.Is(err, errPoolShort) || slices.ContainsFunc(st.Short, func(s PoolShort) bool { return s.Lost }) {
+		t.Fatalf("%v %+v", err, st)
+	}
+	others(nil)
 	if _, err := p.repair(nil); err != nil { // with four members and two copies, two are left
 		t.Fatal(err)
 	}
@@ -321,6 +339,10 @@ func TestDF180Lifecycle(t *testing.T) {
 	}
 	df145Verify(t, fresh.s)
 
+	// The first capture shares roots with the later ones, which stay whole.
+	mustOK(t, p.change(func(c *PoolCatalog) error { c.lineage("capture:" + series).Roots[0].Drop = true; return nil }))
+	mustOK(t, p.sweep("capture:"+series))
+	df180Whole(t, p, 8)
 	for _, l := range slices.Clone(p.cat.Lineages) {
 		mustOK(t, p.change(func(c *PoolCatalog) error {
 			for i := range c.lineage(l.Name).Roots {
@@ -692,9 +714,52 @@ func TestDF180Damage(t *testing.T) {
 	if got, err := poolAsk(a.cfg, PoolRequest{Op: "sample", Sample: about.Sample}); err != nil || got.Chunks != int64(len(about.Sample)) {
 		t.Fatalf("%+v %v", got, err)
 	}
-	// Every file of a that holds content loses a byte in its middle.
+	df180Damage(t, a.dir)
+	if _, err := p.status(false); err != nil {
+		t.Fatal(err)
+	}
+	st, err := p.status(true)
+	if !errors.Is(err, errPoolShort) || len(st.Short) != 1 || !slices.Equal(st.Short[0].Have, []string{"b"}) || !strings.Contains(st.Short[0].Why["a"], "damaged") {
+		t.Fatalf("%v %+v", err, st)
+	}
+	p.reports["b"].Used = p.reports["a"].Used + 1 // a is asked first
+	// What arrives and is then damaged on the disk does not become a copy.
+	d := df180Serve(t, "d")
+	q := df180Pool(t, 1, d)
+	defer func() { testHook = nil }()
+	testHook = func(at string) {
+		if at == hookPoolBrought {
+			testHook = nil
+			df180Damage(t, d.dir)
+		}
+	}
+	if _, err := q.put(src.cfg, name, false); err == nil || !strings.Contains(err.Error(), "damaged") {
+		t.Fatalf("%v", err)
+	}
+	if st, err := q.status(false); !errors.Is(err, errPoolShort) || !st.Short[0].Lost {
+		t.Fatalf("%v %+v", err, st)
+	}
+
+	fresh := df180Serve(t, "fresh")
+	moved, err := p.get(fresh.cfg, []string{name})
+	if mustOK(t, err); moved[0].From != "b" {
+		t.Fatalf("%+v", moved)
+	}
+	got, err := fresh.s.CaptureVerify(c.Series, c.Generation)
+	if mustOK(t, err); got.Commitment != c.Commitment || len(got.Missing) > 0 {
+		t.Fatalf("%+v", got)
+	}
+	df145Verify(t, fresh.s)
+	if _, err = p.get(fresh.cfg, []string{"tree:none"}); err == nil {
+		t.Fatal("got what the pool does not have")
+	}
+}
+
+// df180Damage changes some bytes in every file of a store that holds content.
+func df180Damage(t *testing.T, dir string) {
+	t.Helper()
 	n := 0
-	mustOK(t, filepath.WalkDir(a.dir, func(path string, e fs.DirEntry, err error) error {
+	mustOK(t, filepath.WalkDir(dir, func(path string, e fs.DirEntry, err error) error {
 		if i, _ := e.Info(); err == nil && e.Type().IsRegular() && i.Size() > 60_000 && !strings.Contains(path, "journal") {
 			f, err := os.OpenFile(path, os.O_RDWR, 0)
 			if errors.Is(err, syscall.EACCES) {
@@ -718,27 +783,6 @@ func TestDF180Damage(t *testing.T) {
 	}))
 	if n == 0 {
 		t.Fatal("nothing to damage")
-	}
-	if _, err := p.status(false); err != nil {
-		t.Fatal(err)
-	}
-	st, err := p.status(true)
-	if !errors.Is(err, errPoolShort) || len(st.Short) != 1 || !slices.Equal(st.Short[0].Have, []string{"b"}) || !strings.Contains(st.Short[0].Why["a"], "damaged") {
-		t.Fatalf("%v %+v", err, st)
-	}
-	p.reports["b"].Used = p.reports["a"].Used + 1 // a is asked first
-	fresh := df180Serve(t, "fresh")
-	moved, err := p.get(fresh.cfg, []string{name})
-	if mustOK(t, err); moved[0].From != "b" {
-		t.Fatalf("%+v", moved)
-	}
-	got, err := fresh.s.CaptureVerify(c.Series, c.Generation)
-	if mustOK(t, err); got.Commitment != c.Commitment || len(got.Missing) > 0 {
-		t.Fatalf("%+v", got)
-	}
-	df145Verify(t, fresh.s)
-	if _, err = p.get(fresh.cfg, []string{"tree:none"}); err == nil {
-		t.Fatal("got what the pool does not have")
 	}
 }
 
