@@ -1135,6 +1135,7 @@ POST ?import=snapshot            body: the descriptor. "imported", "present", or
 
 ```text
 GET  ?snapshot=ID&form=catalog   the root if the snapshot is a catalog, magic ZSCR; else the descriptor
+GET  ?snapshot=ID&form=root      the same; else an empty body
 POST ?import=catalog             body: the root. "imported", "present"; "missing" with map nodes to send as chunks, one level of the map after the other;
                                  "manifests" with "refs" (base64 of UUID, 16 bytes, and SHA-256, 32, of each); or "frame": send the descriptor
 POST ?refs=ID                    body: such a list, not encoded. These manifests, as many as fit in 8 MiB, in the order asked for
@@ -1197,6 +1198,9 @@ POST /_zeros3/v1/root/mend                                         a bulk data f
 
 - A difference names the SHA-256 of the old and of the new descriptor. The receiver accepts nothing else: 409 `VolumeConflict` if its OLD is another one, 400 if
   the result is. A client then sends the snapshot whole. The old snapshot counts as complete; its manifests are not read again.
+- A snapshot goes by its catalog if both servers have `"catalog"` in `root_transfer` and the source keeps it as one; many missing manifests then come as
+  the edits described here. Otherwise it goes as a difference, and if that fails, whole.
+- The nodes of a catalog are read, too. If one is damaged the answer names it and has an empty `commitment`: the rows below it are not known until it is mended.
 - A check reads what the generation needs, or with `since` only what the older one does not have, from storage, without caches, protection sets or
   optimized bodies in place of parts. The answer is lines of JSON: `{"read": BYTES}` every two seconds, then the result with `store_id`, `commitment`, `nodes`,
   `chunks`, `bytes`, `damage` and up to 4096 `damaged` chunks and the places of `damaged_manifests`. A line with `error`, or no last line, is no result. A read-only server answers, too.
