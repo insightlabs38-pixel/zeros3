@@ -251,7 +251,11 @@ func TestDF192Broad(t *testing.T) {
 		s.sealSegments()
 		step(fmt.Sprintf("arrive-%s", p), n, day)
 	}
-	step("quiet", 0, day)
+	step("quiet", 0, func() { // LAB_QUIET days without a change: rewrites that pay for themselves over time (DF155) have happened then
+		for range labInt("LAB_QUIET", "1") {
+			day()
+		}
+	})
 	if labInt("LAB_SWEEP", "0") > 0 { // what a look at the whole store still finds
 		step("sweep", 0, func() { q.sweepDue(); day() })
 	}
