@@ -444,6 +444,15 @@ earlier one, or to the last row with the same key. No format is parsed, and ever
 that would not print as it was is kept as a string. Lines are stored so only where that
 saves a sixteenth over a static record, since they decode at about half its speed.
 
+Machine code may take codec 17 (DF193, feature `packcode`). The writer recognizes x86-64 and
+AArch64 from the bytes, wherever a record begins and between other data; it parses no ELF,
+PE or Mach-O. An x86-64 record splits each instruction into opcode bytes, displacements,
+immediates and targets, one column each, with targets of calls and RIP-relative addresses made
+absolute. An AArch64 record keeps its words, with BL and ADRP made absolute, and codes
+literals by their place in the word. An instruction read wrongly costs bytes, never exactness.
+Such records are 8-10% (AArch64) and 15-23% (x86-64) smaller than static ones and take two to
+three times as long to decode.
+
 Four or more versions of one history that differ by small edits may share one
 envelope, a joint block (`ZH1`, DF138, feature `jhist1`): a tree of edits over an
 outside base, their literals and operations coded together. Each version's record

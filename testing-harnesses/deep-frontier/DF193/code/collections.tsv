@@ -7,3 +7,12 @@ dev	chartjs	npm	chart.js	^package/dist/.*\.(js|cjs)$	6
 dev	gwapi	gomod	sigs.k8s.io/gateway-api	/config/crd/(standard|experimental)/[^/]*\.yaml$	6
 dev	highcharts	npm	highcharts	^package/(es-modules/masters/|es5/|modules/)?[a-z0-9-]*\.src\.js$	3
 dev	cldr-names	npm	cldr-localenames-full	^package/main/[a-zA-Z-]+/(languages|territories)\.json$	2
+hold	rollup	npmset	@rollup/rollup-{linux-x64-gnu,linux-arm64-gnu,win32-x64-msvc,darwin-arm64}	^package/.*\.node$	2
+hold	lefthook	npmset	lefthook-{linux-x64,linux-arm64}	^package/bin/lefthook$	3
+hold	grpcio	pypi	grpcio	\.so[.0-9]*$|cp313-*manylinux*x86_64.whl	3
+hold	lxml	pypi	lxml	\.so[.0-9]*$|cp313-*manylinux*x86_64.whl	3
+hold	pydcore-arm	pypi	pydantic-core	\.so[.0-9]*$|cp313-*manylinux*aarch64.whl	3
+hold	other-isa	npmset	@esbuild/{linux-ia32,linux-arm,linux-riscv64}	^package/bin/esbuild$	1
+hold	wasm	npm	esbuild-wasm	^package/.*\.wasm$	2
+hold	three	npm	three	^package/build/.*\.js$	4
+hold	lora	npm	@fontsource/lora	^package/files/.*\.woff2$	2
