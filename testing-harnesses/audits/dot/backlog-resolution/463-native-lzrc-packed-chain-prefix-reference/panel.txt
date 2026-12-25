@@ -1,0 +1,97 @@
+=== RUN   TestBacklogChain463Exact
+--- PASS: TestBacklogChain463Exact (0.51s)
+=== RUN   TestBacklogChain463Actual
+=== RUN   TestBacklogChain463Actual/CLDR
+    zeros3_backlog_chain463_test.go:67: fixture=CLDR bytes=41980965 sha=fc7efaec23fc7d6d3c9edfb76da30f76590d42af2a6314ad40b57ed461ed8cec
+    zeros3_backlog_chain463_test.go:129: dict=false packed=false rep=0 wall=55.169767ms alloc=1021600 bytes=21157 fallback=0 retained_chain=524352
+    zeros3_backlog_chain463_test.go:129: dict=false packed=true rep=0 wall=56.837466ms alloc=1545920 bytes=21157 fallback=0 retained_chain=1048704
+    zeros3_backlog_chain463_test.go:129: dict=false packed=true rep=1 wall=45.921699ms alloc=1545920 bytes=21157 fallback=0 retained_chain=1048704
+    zeros3_backlog_chain463_test.go:129: dict=false packed=false rep=1 wall=58.855086ms alloc=1021632 bytes=21157 fallback=0 retained_chain=524352
+    zeros3_backlog_chain463_test.go:129: dict=false packed=false rep=2 wall=51.402831ms alloc=1021632 bytes=21157 fallback=0 retained_chain=524352
+    zeros3_backlog_chain463_test.go:129: dict=false packed=true rep=2 wall=61.745076ms alloc=1545920 bytes=21157 fallback=0 retained_chain=1048704
+    zeros3_backlog_chain463_test.go:129: dict=false packed=true rep=3 wall=55.309659ms alloc=1545920 bytes=21157 fallback=0 retained_chain=1048704
+    zeros3_backlog_chain463_test.go:129: dict=false packed=false rep=3 wall=44.141817ms alloc=1021632 bytes=21157 fallback=0 retained_chain=524352
+    zeros3_backlog_chain463_test.go:129: dict=false packed=false rep=4 wall=55.93566ms alloc=1021632 bytes=21157 fallback=0 retained_chain=524352
+    zeros3_backlog_chain463_test.go:129: dict=false packed=true rep=4 wall=46.28947ms alloc=1545920 bytes=21157 fallback=0 retained_chain=1048704
+    zeros3_backlog_chain463_test.go:129: dict=true packed=false rep=0 wall=42.65619ms alloc=1333184 bytes=17437 fallback=0 retained_chain=786496
+    zeros3_backlog_chain463_test.go:129: dict=true packed=true rep=0 wall=45.990383ms alloc=2119616 bytes=17437 fallback=0 retained_chain=1572992
+    zeros3_backlog_chain463_test.go:129: dict=true packed=true rep=1 wall=41.09636ms alloc=2119616 bytes=17437 fallback=0 retained_chain=1572992
+    zeros3_backlog_chain463_test.go:129: dict=true packed=false rep=1 wall=40.314709ms alloc=1333184 bytes=17437 fallback=0 retained_chain=786496
+    zeros3_backlog_chain463_test.go:129: dict=true packed=false rep=2 wall=35.888295ms alloc=1333184 bytes=17437 fallback=0 retained_chain=786496
+    zeros3_backlog_chain463_test.go:129: dict=true packed=true rep=2 wall=35.663621ms alloc=2119616 bytes=17437 fallback=0 retained_chain=1572992
+    zeros3_backlog_chain463_test.go:129: dict=true packed=true rep=3 wall=41.892477ms alloc=2119616 bytes=17437 fallback=0 retained_chain=1572992
+    zeros3_backlog_chain463_test.go:129: dict=true packed=false rep=3 wall=44.903923ms alloc=1333184 bytes=17437 fallback=0 retained_chain=786496
+    zeros3_backlog_chain463_test.go:129: dict=true packed=false rep=4 wall=698.76976ms alloc=1333184 bytes=17437 fallback=0 retained_chain=786496
+    zeros3_backlog_chain463_test.go:129: dict=true packed=true rep=4 wall=50.778207ms alloc=2119616 bytes=17437 fallback=0 retained_chain=1572992
+=== RUN   TestBacklogChain463Actual/Go
+    zeros3_backlog_chain463_test.go:67: fixture=Go bytes=5825365 sha=d99faaf941f7eba01e49c92c492ff841d600969bf257c5dcc057abae0d9af92a
+    zeros3_backlog_chain463_test.go:129: dict=false packed=false rep=0 wall=115.67787ms alloc=1386400 bytes=77440 fallback=0 retained_chain=524352
+    zeros3_backlog_chain463_test.go:129: dict=false packed=true rep=0 wall=107.351965ms alloc=1910720 bytes=77440 fallback=0 retained_chain=1048704
+    zeros3_backlog_chain463_test.go:129: dict=false packed=true rep=1 wall=92.988698ms alloc=1910720 bytes=77440 fallback=0 retained_chain=1048704
+    zeros3_backlog_chain463_test.go:129: dict=false packed=false rep=1 wall=89.242559ms alloc=1386432 bytes=77440 fallback=0 retained_chain=524352
+    zeros3_backlog_chain463_test.go:129: dict=false packed=false rep=2 wall=87.634284ms alloc=1386432 bytes=77440 fallback=0 retained_chain=524352
+    zeros3_backlog_chain463_test.go:129: dict=false packed=true rep=2 wall=149.570304ms alloc=1910720 bytes=77440 fallback=0 retained_chain=1048704
+    zeros3_backlog_chain463_test.go:129: dict=false packed=true rep=3 wall=110.274467ms alloc=1910720 bytes=77440 fallback=0 retained_chain=1048704
+    zeros3_backlog_chain463_test.go:129: dict=false packed=false rep=3 wall=110.221352ms alloc=1386432 bytes=77440 fallback=0 retained_chain=524352
+    zeros3_backlog_chain463_test.go:129: dict=false packed=false rep=4 wall=87.153028ms alloc=1386432 bytes=77440 fallback=0 retained_chain=524352
+    zeros3_backlog_chain463_test.go:129: dict=false packed=true rep=4 wall=93.390891ms alloc=1910720 bytes=77440 fallback=0 retained_chain=1048704
+    zeros3_backlog_chain463_test.go:129: dict=true packed=false rep=0 wall=98.6988ms alloc=1715904 bytes=74120 fallback=0 retained_chain=786496
+    zeros3_backlog_chain463_test.go:129: dict=true packed=true rep=0 wall=94.058679ms alloc=2502336 bytes=74120 fallback=0 retained_chain=1572992
+    zeros3_backlog_chain463_test.go:129: dict=true packed=true rep=1 wall=97.654874ms alloc=2502336 bytes=74120 fallback=0 retained_chain=1572992
+    zeros3_backlog_chain463_test.go:129: dict=true packed=false rep=1 wall=93.51909ms alloc=1715904 bytes=74120 fallback=0 retained_chain=786496
+    zeros3_backlog_chain463_test.go:129: dict=true packed=false rep=2 wall=102.025753ms alloc=1715904 bytes=74120 fallback=0 retained_chain=786496
+    zeros3_backlog_chain463_test.go:129: dict=true packed=true rep=2 wall=107.98439ms alloc=2502336 bytes=74120 fallback=0 retained_chain=1572992
+    zeros3_backlog_chain463_test.go:129: dict=true packed=true rep=3 wall=603.059996ms alloc=2502336 bytes=74120 fallback=0 retained_chain=1572992
+    zeros3_backlog_chain463_test.go:129: dict=true packed=false rep=3 wall=96.913656ms alloc=1715904 bytes=74120 fallback=0 retained_chain=786496
+    zeros3_backlog_chain463_test.go:129: dict=true packed=false rep=4 wall=78.936516ms alloc=1715904 bytes=74120 fallback=0 retained_chain=786496
+    zeros3_backlog_chain463_test.go:129: dict=true packed=true rep=4 wall=86.144612ms alloc=2502336 bytes=74120 fallback=0 retained_chain=1572992
+=== RUN   TestBacklogChain463Actual/scientific
+    zeros3_backlog_chain463_test.go:67: fixture=scientific bytes=4194000 sha=bb876489f2ee74e876842c30dafc9cd1a2e33b99242842f6159b01ba22bd3932
+    zeros3_backlog_chain463_test.go:129: dict=false packed=false rep=0 wall=65.84506ms alloc=1781408 bytes=125183 fallback=0 retained_chain=524352
+    zeros3_backlog_chain463_test.go:129: dict=false packed=true rep=0 wall=49.540043ms alloc=2305728 bytes=125183 fallback=0 retained_chain=1048704
+    zeros3_backlog_chain463_test.go:129: dict=false packed=true rep=1 wall=41.74164ms alloc=2305728 bytes=125183 fallback=0 retained_chain=1048704
+    zeros3_backlog_chain463_test.go:129: dict=false packed=false rep=1 wall=44.320163ms alloc=1781440 bytes=125183 fallback=0 retained_chain=524352
+    zeros3_backlog_chain463_test.go:129: dict=false packed=false rep=2 wall=44.525592ms alloc=1781440 bytes=125183 fallback=0 retained_chain=524352
+    zeros3_backlog_chain463_test.go:129: dict=false packed=true rep=2 wall=51.343786ms alloc=2305728 bytes=125183 fallback=0 retained_chain=1048704
+    zeros3_backlog_chain463_test.go:129: dict=false packed=true rep=3 wall=111.382701ms alloc=2305728 bytes=125183 fallback=0 retained_chain=1048704
+    zeros3_backlog_chain463_test.go:129: dict=false packed=false rep=3 wall=115.72751ms alloc=1781440 bytes=125183 fallback=0 retained_chain=524352
+    zeros3_backlog_chain463_test.go:129: dict=false packed=false rep=4 wall=151.181723ms alloc=1781440 bytes=125183 fallback=0 retained_chain=524352
+    zeros3_backlog_chain463_test.go:129: dict=false packed=true rep=4 wall=142.013795ms alloc=2305728 bytes=125183 fallback=0 retained_chain=1048704
+    zeros3_backlog_chain463_test.go:129: dict=true packed=false rep=0 wall=100.185536ms alloc=2117056 bytes=124981 fallback=0 retained_chain=786496
+    zeros3_backlog_chain463_test.go:129: dict=true packed=true rep=0 wall=51.09455ms alloc=2903488 bytes=124981 fallback=0 retained_chain=1572992
+    zeros3_backlog_chain463_test.go:129: dict=true packed=true rep=1 wall=63.757238ms alloc=2903488 bytes=124981 fallback=0 retained_chain=1572992
+    zeros3_backlog_chain463_test.go:129: dict=true packed=false rep=1 wall=113.509682ms alloc=2117056 bytes=124981 fallback=0 retained_chain=786496
+    zeros3_backlog_chain463_test.go:129: dict=true packed=false rep=2 wall=164.464542ms alloc=2117056 bytes=124981 fallback=0 retained_chain=786496
+    zeros3_backlog_chain463_test.go:129: dict=true packed=true rep=2 wall=981.36626ms alloc=2903488 bytes=124981 fallback=0 retained_chain=1572992
+    zeros3_backlog_chain463_test.go:129: dict=true packed=true rep=3 wall=87.121832ms alloc=2903488 bytes=124981 fallback=0 retained_chain=1572992
+    zeros3_backlog_chain463_test.go:129: dict=true packed=false rep=3 wall=72.840812ms alloc=2117056 bytes=124981 fallback=0 retained_chain=786496
+    zeros3_backlog_chain463_test.go:129: dict=true packed=false rep=4 wall=66.185365ms alloc=2117056 bytes=124981 fallback=0 retained_chain=786496
+    zeros3_backlog_chain463_test.go:129: dict=true packed=true rep=4 wall=110.918748ms alloc=2903488 bytes=124981 fallback=0 retained_chain=1572992
+=== RUN   TestBacklogChain463Actual/wheel
+    zeros3_backlog_chain463_test.go:67: fixture=wheel bytes=260695 sha=7a7e5bb8974842ad747d4a2b9fb928f84c3cdbe2c2fd7e405197fc1a1badaeaa
+    zeros3_backlog_chain463_test.go:129: dict=false packed=false rep=0 wall=96.168004ms alloc=2158000 bytes=260154 fallback=3 retained_chain=524352
+    zeros3_backlog_chain463_test.go:129: dict=false packed=true rep=0 wall=84.344542ms alloc=2682304 bytes=260154 fallback=3 retained_chain=1048704
+    zeros3_backlog_chain463_test.go:129: dict=false packed=true rep=1 wall=84.569171ms alloc=2682304 bytes=260154 fallback=3 retained_chain=1048704
+    zeros3_backlog_chain463_test.go:129: dict=false packed=false rep=1 wall=68.709431ms alloc=2158016 bytes=260154 fallback=3 retained_chain=524352
+    zeros3_backlog_chain463_test.go:129: dict=false packed=false rep=2 wall=85.664159ms alloc=2158016 bytes=260154 fallback=3 retained_chain=524352
+    zeros3_backlog_chain463_test.go:129: dict=false packed=true rep=2 wall=84.923166ms alloc=2682304 bytes=260154 fallback=3 retained_chain=1048704
+    zeros3_backlog_chain463_test.go:129: dict=false packed=true rep=3 wall=120.119234ms alloc=2682304 bytes=260154 fallback=3 retained_chain=1048704
+    zeros3_backlog_chain463_test.go:129: dict=false packed=false rep=3 wall=69.73179ms alloc=2158016 bytes=260154 fallback=3 retained_chain=524352
+    zeros3_backlog_chain463_test.go:129: dict=false packed=false rep=4 wall=62.800755ms alloc=2158016 bytes=260154 fallback=3 retained_chain=524352
+    zeros3_backlog_chain463_test.go:129: dict=false packed=true rep=4 wall=74.158438ms alloc=2682304 bytes=260154 fallback=3 retained_chain=1048704
+    zeros3_backlog_chain463_test.go:129: dict=true packed=false rep=0 wall=94.439874ms alloc=2624960 bytes=259980 fallback=2 retained_chain=786496
+    zeros3_backlog_chain463_test.go:129: dict=true packed=true rep=0 wall=78.618617ms alloc=3411392 bytes=259980 fallback=2 retained_chain=1572992
+    zeros3_backlog_chain463_test.go:129: dict=true packed=true rep=1 wall=76.945085ms alloc=3411392 bytes=259980 fallback=2 retained_chain=1572992
+    zeros3_backlog_chain463_test.go:129: dict=true packed=false rep=1 wall=87.412198ms alloc=2624960 bytes=259980 fallback=2 retained_chain=786496
+    zeros3_backlog_chain463_test.go:129: dict=true packed=false rep=2 wall=84.98586ms alloc=2624960 bytes=259980 fallback=2 retained_chain=786496
+    zeros3_backlog_chain463_test.go:129: dict=true packed=true rep=2 wall=575.041707ms alloc=3411392 bytes=259980 fallback=2 retained_chain=1572992
+    zeros3_backlog_chain463_test.go:129: dict=true packed=true rep=3 wall=103.762222ms alloc=3411392 bytes=259980 fallback=2 retained_chain=1572992
+    zeros3_backlog_chain463_test.go:129: dict=true packed=false rep=3 wall=96.684803ms alloc=2624960 bytes=259980 fallback=2 retained_chain=786496
+    zeros3_backlog_chain463_test.go:129: dict=true packed=false rep=4 wall=91.653842ms alloc=2624960 bytes=259980 fallback=2 retained_chain=786496
+    zeros3_backlog_chain463_test.go:129: dict=true packed=true rep=4 wall=89.602099ms alloc=3411392 bytes=259980 fallback=2 retained_chain=1572992
+--- PASS: TestBacklogChain463Actual (10.04s)
+    --- PASS: TestBacklogChain463Actual/CLDR (1.79s)
+    --- PASS: TestBacklogChain463Actual/Go (2.77s)
+    --- PASS: TestBacklogChain463Actual/scientific (3.06s)
+    --- PASS: TestBacklogChain463Actual/wheel (2.42s)
+PASS

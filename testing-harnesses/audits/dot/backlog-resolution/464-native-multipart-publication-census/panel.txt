@@ -1,0 +1,51 @@
+=== RUN   TestBacklogMultipart464
+=== RUN   TestBacklogMultipart464/lazy
+=== RUN   TestBacklogMultipart464/lazy/put
+    zeros3_backlog_multipart464_test.go:105: stage=put unit_delta=4 frame_delta=4 group_delta=4 append_bytes=416 process_write_bytes=4263936 process_syscw=43 elapsed=119.159316ms
+=== RUN   TestBacklogMultipart464/lazy/one-part
+    zeros3_backlog_multipart464_test.go:119: stage=create unit_delta=0 frame_delta=1 group_delta=1 append_bytes=203 process_write_bytes=8192 process_syscw=2 elapsed=2.74581ms
+    zeros3_backlog_multipart464_test.go:138: stage=parts unit_delta=0 frame_delta=1 group_delta=1 append_bytes=1419 process_write_bytes=1060864 process_syscw=9 elapsed=34.74034ms
+    zeros3_backlog_multipart464_test.go:148: stage=complete unit_delta=0 frame_delta=1 group_delta=1 append_bytes=394 process_write_bytes=28672 process_syscw=8 elapsed=29.218689ms
+    zeros3_backlog_multipart464_test.go:119: stage=create unit_delta=0 frame_delta=1 group_delta=1 append_bytes=203 process_write_bytes=4096 process_syscw=2 elapsed=3.873122ms
+    zeros3_backlog_multipart464_test.go:138: stage=parts unit_delta=0 frame_delta=1 group_delta=1 append_bytes=1606 process_write_bytes=1056768 process_syscw=8 elapsed=10.009708ms
+    zeros3_backlog_multipart464_test.go:148: stage=complete unit_delta=0 frame_delta=1 group_delta=1 append_bytes=394 process_write_bytes=12288 process_syscw=3 elapsed=12.576502ms
+    zeros3_backlog_multipart464_test.go:119: stage=create unit_delta=0 frame_delta=1 group_delta=1 append_bytes=203 process_write_bytes=4096 process_syscw=2 elapsed=2.554668ms
+    zeros3_backlog_multipart464_test.go:138: stage=parts unit_delta=0 frame_delta=1 group_delta=1 append_bytes=1420 process_write_bytes=1056768 process_syscw=8 elapsed=19.461312ms
+    zeros3_backlog_multipart464_test.go:148: stage=complete unit_delta=0 frame_delta=1 group_delta=1 append_bytes=394 process_write_bytes=8192 process_syscw=3 elapsed=9.860637ms
+    zeros3_backlog_multipart464_test.go:119: stage=create unit_delta=0 frame_delta=1 group_delta=1 append_bytes=203 process_write_bytes=4096 process_syscw=2 elapsed=3.721018ms
+    zeros3_backlog_multipart464_test.go:138: stage=parts unit_delta=0 frame_delta=1 group_delta=1 append_bytes=1419 process_write_bytes=1056768 process_syscw=8 elapsed=21.916544ms
+    zeros3_backlog_multipart464_test.go:148: stage=complete unit_delta=0 frame_delta=1 group_delta=1 append_bytes=394 process_write_bytes=12288 process_syscw=3 elapsed=8.86911ms
+=== RUN   TestBacklogMultipart464/lazy/three-parts
+    zeros3_backlog_multipart464_test.go:119: stage=create unit_delta=0 frame_delta=1 group_delta=1 append_bytes=203 process_write_bytes=8192 process_syscw=2 elapsed=1.98746ms
+    zeros3_backlog_multipart464_test.go:138: stage=parts unit_delta=0 frame_delta=3 group_delta=3 append_bytes=12659 process_write_bytes=11579392 process_syscw=57 elapsed=218.015691ms
+    zeros3_backlog_multipart464_test.go:148: stage=complete unit_delta=0 frame_delta=1 group_delta=1 append_bytes=395 process_write_bytes=323584 process_syscw=11 elapsed=120.560732ms
+=== RUN   TestBacklogMultipart464/sync
+=== RUN   TestBacklogMultipart464/sync/put
+    zeros3_backlog_multipart464_test.go:105: stage=put unit_delta=4 frame_delta=4 group_delta=4 append_bytes=416 process_write_bytes=4276224 process_syscw=43 elapsed=153.826711ms
+=== RUN   TestBacklogMultipart464/sync/one-part
+    zeros3_backlog_multipart464_test.go:119: stage=create unit_delta=0 frame_delta=1 group_delta=1 append_bytes=203 process_write_bytes=8192 process_syscw=2 elapsed=2.178449ms
+    zeros3_backlog_multipart464_test.go:138: stage=parts unit_delta=0 frame_delta=1 group_delta=1 append_bytes=1419 process_write_bytes=1064960 process_syscw=9 elapsed=21.522178ms
+    zeros3_backlog_multipart464_test.go:148: stage=complete unit_delta=0 frame_delta=1 group_delta=1 append_bytes=394 process_write_bytes=32768 process_syscw=8 elapsed=23.425226ms
+    zeros3_backlog_multipart464_test.go:119: stage=create unit_delta=0 frame_delta=1 group_delta=1 append_bytes=203 process_write_bytes=8192 process_syscw=2 elapsed=2.846988ms
+    zeros3_backlog_multipart464_test.go:138: stage=parts unit_delta=0 frame_delta=1 group_delta=1 append_bytes=1606 process_write_bytes=1060864 process_syscw=8 elapsed=12.7365ms
+    zeros3_backlog_multipart464_test.go:148: stage=complete unit_delta=0 frame_delta=1 group_delta=1 append_bytes=394 process_write_bytes=16384 process_syscw=3 elapsed=7.442526ms
+    zeros3_backlog_multipart464_test.go:119: stage=create unit_delta=0 frame_delta=1 group_delta=1 append_bytes=203 process_write_bytes=8192 process_syscw=2 elapsed=2.704774ms
+    zeros3_backlog_multipart464_test.go:138: stage=parts unit_delta=0 frame_delta=1 group_delta=1 append_bytes=1420 process_write_bytes=1060864 process_syscw=8 elapsed=11.133027ms
+    zeros3_backlog_multipart464_test.go:148: stage=complete unit_delta=0 frame_delta=1 group_delta=1 append_bytes=394 process_write_bytes=12288 process_syscw=3 elapsed=10.2792ms
+    zeros3_backlog_multipart464_test.go:119: stage=create unit_delta=0 frame_delta=1 group_delta=1 append_bytes=203 process_write_bytes=8192 process_syscw=2 elapsed=3.706816ms
+    zeros3_backlog_multipart464_test.go:138: stage=parts unit_delta=0 frame_delta=1 group_delta=1 append_bytes=1419 process_write_bytes=1060864 process_syscw=8 elapsed=14.865864ms
+    zeros3_backlog_multipart464_test.go:148: stage=complete unit_delta=0 frame_delta=1 group_delta=1 append_bytes=394 process_write_bytes=16384 process_syscw=3 elapsed=10.332906ms
+=== RUN   TestBacklogMultipart464/sync/three-parts
+    zeros3_backlog_multipart464_test.go:119: stage=create unit_delta=0 frame_delta=1 group_delta=1 append_bytes=203 process_write_bytes=8192 process_syscw=2 elapsed=2.059829ms
+    zeros3_backlog_multipart464_test.go:138: stage=parts unit_delta=0 frame_delta=3 group_delta=3 append_bytes=12659 process_write_bytes=11591680 process_syscw=57 elapsed=106.356183ms
+    zeros3_backlog_multipart464_test.go:148: stage=complete unit_delta=0 frame_delta=1 group_delta=1 append_bytes=395 process_write_bytes=327680 process_syscw=11 elapsed=28.439141ms
+--- PASS: TestBacklogMultipart464 (3.19s)
+    --- PASS: TestBacklogMultipart464/lazy (2.38s)
+        --- PASS: TestBacklogMultipart464/lazy/put (0.25s)
+        --- PASS: TestBacklogMultipart464/lazy/one-part (0.27s)
+        --- PASS: TestBacklogMultipart464/lazy/three-parts (1.86s)
+    --- PASS: TestBacklogMultipart464/sync (0.76s)
+        --- PASS: TestBacklogMultipart464/sync/put (0.26s)
+        --- PASS: TestBacklogMultipart464/sync/one-part (0.20s)
+        --- PASS: TestBacklogMultipart464/sync/three-parts (0.30s)
+PASS

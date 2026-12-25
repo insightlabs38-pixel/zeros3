@@ -1,0 +1,8 @@
+# Unit453 plan difference: competing hypotheses, not findings
+Owner DF151 immutable source: 3286e72a1c89402384bf8287989873c138621f45 / engine blob 41fabe8c60e7769a411d3dde0321347790e42840.
+
+The two native stores in 453 were independently populated and archive-placed. Different manifest metadata, batch boundaries and dictionary context can alter physical component pricing even if logical content and visible history are equal. A cross-store difference alone cannot isolate the advisory plan cache.
+
+The same-store 465 A/B/B/A runs hold the actual namespace, authority record bytes and journal offset fixed across dry plans and capture non-cache physical allocation. A/A isolates same-state nondeterminism; B/B distinguishes cache warm-up; A/B tests cache-dependent differences. If an exact plan differs, diagnostic graphs save candidate identities, component-price and layout digests separately.
+
+A source-level hypothesis to discriminate if graphs differ in component pricing: deltaOpt produces exact envelope pieces and supplies their deterministic encoded-price function to deltaShell; comp reuses the graph's earlier price for a component already present; encodeOptions persists the graph's current component price. On rehydration, decodeOptions passes stored piece prices only when the component is absent from the current graph. Whether this differs under actual same-state transitions needs evidence. Do not label this a bug, alter proof or change cache keys without a discriminating comparison. If proven, separate intrinsic encoded-piece price from dynamic physical placement estimates, preserve exact existing envelope validation, and measure added compression/metadata cost rather than always recomputing blindly.

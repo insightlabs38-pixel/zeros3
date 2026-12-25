@@ -1,0 +1,106 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12515,6 +12515,9 @@
+ 
+ // lzrcEncoder holds one coder's reusable state: match finder tables over the
+ // window (dictionary then block), the optimal-parse nodes and price tables.
++// Test-only alternate exact chain geometry.
++var backlogChain463Mode bool
++
+ type lzrcEncoder struct {
+ 	lzrcModel
+ 	rc   rcEnc
+@@ -12529,6 +12532,7 @@
+ 	head2, head3, head4 []int32
+ 	gen                 int32
+ 	chain               []int32 // window position + 1 of the previous occurrence with the same 4-byte hash
++	chain463 []uint64 // previous link low32; exact inserted first four bytes high32
+ 	dictHeads           [3][]int32
+ 	dictModel           *lzrcModel // the model blocks start from (nil: reset)
+ 
+@@ -12625,7 +12629,11 @@
+ 	for _, h := range [][]int32{e.head2, e.head3, e.head4} {
+ 		clear(h)
+ 	}
+-	e.chain = slices.Grow(e.chain[:0], len(dict))[:len(dict)]
++	if backlogChain463Mode{
++		e.chain463=slices.Grow(e.chain463[:0],len(dict))[:len(dict)]
++	}else{
++		e.chain = slices.Grow(e.chain[:0], len(dict))[:len(dict)]
++	}
+ 	for i := 0; i+4 <= len(dict); i++ {
+ 		e.insert(i)
+ 	}
+@@ -12672,7 +12680,10 @@
+ 	b := e.win[i:]
+ 	s2 := uint32(b[0]) | uint32(b[1])<<8
+ 	s3, s4 := lzrcH3(b), lzrcH4(b)
+-	e.chain[i] = int32(e.headPos(e.head4[s4], 2, s4))
++	next:=int32(e.headPos(e.head4[s4], 2, s4))
++	if backlogChain463Mode{
++		e.chain463[i]=uint64(uint32(next))|uint64(binary.LittleEndian.Uint32(b))<<32
++	}else{e.chain[i]=next}
+ 	v := int32(i + 1)
+ 	if i >= e.dict {
+ 		v += e.gen
+@@ -12716,7 +12727,8 @@
+ 		case step < 2:
+ 			cand = cands[step]
+ 		case c > 0 && depth > 0:
+-			cand, c = c, int(e.chain[c-1])
++			cand=c
++			if backlogChain463Mode{c=int(uint32(e.chain463[c-1]))}else{c=int(e.chain[c-1])}
+ 			depth--
+ 			if cand == c2 || cand == c3 {
+ 				continue
+@@ -12731,12 +12743,17 @@
+ 			continue
+ 		}
+ 		j := cand - 1
+-		if w[j+best] != b[best] {
+-			continue
+-		}
+-		if n := lzrcCommon(w[j:], b, limit); n > best {
+-			best = n
+-			ms = append(ms, lzrcMatch{uint32(n), uint32(i - j)})
++		var n int
++		if backlogChain463Mode && best<4 {
++			x:=uint32(e.chain463[j]>>32)^binary.LittleEndian.Uint32(b)
++			if x==0{n=4+lzrcCommon(w[j+4:],b[4:],limit-4)}else{n=bits.TrailingZeros32(x)>>3}
++		}else{
++			if w[j+best]!=b[best]{continue}
++			n=lzrcCommon(w[j:],b,limit)
++		}
++		if n>best{
++			best=n
++			ms=append(ms,lzrcMatch{uint32(n),uint32(i-j)})
+ 		}
+ 	}
+ 	e.insert(i)
+@@ -12874,12 +12891,21 @@
+ 	e.restore(len(src))
+ 	e.win = append(e.win[:e.dict], src...)
+ 	e.win = append(e.win, 0, 0, 0, 0, 0, 0, 0, 0) // find reads up to 8 bytes past a short tail
+-	if cap(e.chain) < len(e.win) {
+-		c := make([]int32, len(e.win), 2*len(e.win))
+-		copy(c, e.chain[:e.dict])
+-		e.chain = c
++	if backlogChain463Mode {
++		if cap(e.chain463)<len(e.win){
++			c:=make([]uint64,len(e.win),2*len(e.win))
++			copy(c,e.chain463[:e.dict])
++			e.chain463=c
++		}
++		e.chain463=e.chain463[:len(e.win)]
++	}else{
++		if cap(e.chain) < len(e.win) {
++			c := make([]int32, len(e.win), 2*len(e.win))
++			copy(c, e.chain[:e.dict])
++			e.chain = c
++		}
++		e.chain = e.chain[:len(e.win)]
+ 	}
+-	e.chain = e.chain[:len(e.win)]
+ 	e.reset()
+ 	e.rc.reset(dst[len(dst):])
+ 	start := len(dst)
