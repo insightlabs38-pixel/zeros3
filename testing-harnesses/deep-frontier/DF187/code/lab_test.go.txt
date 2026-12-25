@@ -3,10 +3,13 @@ package main
 // The lab's store work, run as root tests of a copy of the tree (see scope.py): SCOPE_LAB=load|carve|replay|same.
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -185,4 +188,29 @@ func TestScopeLabSame(t *testing.T) {
 		}
 	}
 	t.Logf("SAME versions %d objects %d", n, len(p))
+}
+
+// TestScopeLabScale puts three versions of each of N small objects into STORE.
+func TestScopeLabScale(t *testing.T) {
+	n, _ := strconv.Atoi(os.Getenv("N"))
+	if n == 0 {
+		t.Skip()
+	}
+	s, err := OpenStore(os.Getenv("STORE"))
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("apps"))
+	for v := range 3 {
+		var wg sync.WaitGroup
+		for w := range 64 {
+			wg.Go(func() {
+				for i := w; i < n; i += 64 {
+					if _, err := s.PutObject("apps", fmt.Sprintf("many/%03d/%07d", i%997, i), fmt.Appendf(nil, "%d %d", v, i), "", nil); err != nil {
+						t.Error(err)
+					}
+				}
+			})
+		}
+		wg.Wait()
+	}
+	mustOK(t, s.Close())
 }

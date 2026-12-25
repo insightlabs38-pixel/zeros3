@@ -311,6 +311,7 @@ A snapshot can become a portable artifact:
 - **Archive:** `archive create` keeps any number of snapshots, volume
   generations and file trees in one tar with each content once, in standard
   `.lzma` or `.gz` blocks, with a description of the format and a Python reader inside.
+  `-scope s3://BUCKET/PREFIX` takes one owner's objects with all retained versions to another store.
 
 The binary formats and verification rules are documented in
 [BUNDLE_FORMAT.md](./BUNDLE_FORMAT.md).

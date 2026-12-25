@@ -344,8 +344,8 @@ member explains the format, the second is a reader that needs only Python.
 ./zeros3 archive import -store /srv/zeros3-restored 2027-01.tar           # IDs, manifests and commitments unchanged
 ```
 
-- **Not in it:** the version history of buckets, multipart uploads, the journal,
-  settings. Take a snapshot of what should be kept; `-all` takes existing ones.
+- **Not in it:** what buckets hold now and their versions, unless named by `-scope`
+  (below); multipart uploads, the journal, settings. `-all` takes existing snapshots.
 - **Smaller next time:** `-base 2027-01.tar` leaves out what that archive holds.
   The new file then needs it, and everything it was itself based on, for ever;
   `archive inspect` lists the IDs. Nothing opens while one is missing. Losing a
@@ -362,6 +362,37 @@ member explains the format, the second is a reader that needs only Python.
   byte, as long as no part is damaged in both. An import publishes nothing from an archive it cannot read in full.
 - **Memory and space:** writing takes 200 to 650 MB of memory with four cores and
   no space but the output; an import checks for free space first.
+
+### One owner's bucket or prefix, with its versions
+
+A scope is a bucket or a prefix of it. Its archive holds the objects, every retained
+version with its ID, time and reason, and the snapshots taken inside the scope, all
+of one instant, and nothing of its neighbours.
+
+```bash
+./zeros3 archive create -endpoint "$URL" -scope s3://apps/team-a -plan       # inventory: versions, objects, content, digest
+./zeros3 archive create -endpoint "$URL" -scope s3://apps/team-a -out a1.tar # or -store DIR of a stopped store
+./zeros3 archive verify a1.tar
+./zeros3 archive import -store /srv/team-a a1.tar                            # "exact": true
+./zeros3 archive list -versions a1.tar
+./zeros3 archive cat -key team-a/report -version VERSION_ID a1.tar
+```
+
+- **Is it all there?** `state_sha256` is a digest of the scope's objects and versions.
+  Two stores that give the same with `-plan` hold the same. An import compares it itself.
+- **Moving an owner** with a short stop: archive and import while clients go on, then
+  stop them, write a second archive with `-base a1.tar` (needs `-store`, so the source stopped) or
+  a whole one from the running server, and import that. Only what is new is added.
+- **An import refuses** a scope in which the store has anything that the archive does not
+  continue: other keys, other versions, an upload in progress, or a source that pruned all the versions
+  since. Nothing is written then. An interrupted import is run again. Keys beside the scope do not matter.
+- **Left out**, and listed under `left_out`: multipart uploads in progress and snapshots of
+  more than the scope. Volumes and trees belong to no bucket; name them with `-volume` and `-tree`.
+- The store that imports must be stopped. Nothing is removed at the source: delete the objects, then
+  `versions prune -prefix`, `gc -apply` and `repack -apply`, once the copy is proven.
+- While a server writes the archive of a scope, or plans it, maintenance passes wait. A slow
+  receiver delays them.
+- An archive is not an access boundary: whoever has the server's one credential can archive any scope.
 
 ### Files straight from bundles
 
@@ -1933,6 +1964,7 @@ Backups should account for those limits.
 | capture an application of several parts | `capture take` | online; one instant; `send`, `archive`, `restore` |
 | portable full backup | snapshot + `.zs3b` | self-contained; online with `-endpoint` |
 | files out of a backup | `bundle extract`, `bundle cat` | no store needed |
+| move or keep one owner's prefix with its versions | `archive create -scope`, `archive import` | exact; online source; `-plan` for an inventory |
 | long-term copy of many roots | `archive create` | one self-describing tar; also `-endpoint`, `-base` |
 | incremental snapshot transfer | `.zs3d` | exact base required |
 | repair live content | `repair` | explicit peer |

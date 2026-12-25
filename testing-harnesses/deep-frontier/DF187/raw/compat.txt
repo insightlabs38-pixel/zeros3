@@ -1,0 +1,19 @@
+ZeroS3 verify (deep)
+journal          0 frames checked | ok=true
+roots            0 current | 0 historical | 0 multipart | 0 snapshot
+manifests        0 checked
+chunks           0 checked
+integrity        0 missing | 0 corrupt | 0 invalid
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+result           OK
+reclaimable      0 unreachable manifests | 0 unreachable chunks | 0 bytes
+result           OK
+result           OK
+VERSION-ID                             STATUS             SIZE TIMESTAMP                      ETAG
+01a2ac30-0486-76eb-abcb-25084457f831   historical(deleted)      39545 2026-12-25T07:52:37.766432998Z 3361014f4b6cf3adafde0cefc8df5ad6
+01a2ac30-046c-7aca-8475-58d10d59c5ab   historical        39206 2026-12-25T07:52:37.740675185Z af8251955d4bc6072189bb26bc6876a4
+01a2ac30-03d2-72a3-a86d-7531d30098d9   historical        38995 2026-12-25T07:52:37.58616539Z  e75037c403a78fd24779f97bafa5428b
+zeros3: archive: h/jinja2.tar: bundle is invalid: archive: h/jinja2.tar: it needs features this build does not know: history

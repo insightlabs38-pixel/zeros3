@@ -656,6 +656,12 @@ which file, so that a reader needs none of the store's formats. Planning the roo
 function: writing runs it on a store, verification on the archive itself to
 compare, and an import to learn what the chosen roots need.
 
+A history (section 15n2) is the root for what no immutable root names: a scope's retained versions,
+beside a snapshot of its objects at the same instant. An import repeats each key's past in ordinary
+PUT and DELETE frames that carry the versions with their IDs, times and reasons, so a store needs no
+feature for it. Every frame leaves a state the key really had; an import therefore goes on after an
+interruption, or from a later archive, by comparing. While a server writes one, no maintenance pass starts.
+
 ### Forks
 
 A fork republishes an existing namespace into another namespace in the same

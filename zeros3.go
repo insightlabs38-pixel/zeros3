@@ -24434,6 +24434,16 @@ func (s *Store) commitTxn(recs []segRecord, frames []byte, off int64, first uint
 	return release, nil
 }
 
+// txnUnitFits reports whether a unit of these frames is a record a segment takes. A group that is larger, such as a
+// request that deletes a thousand long keys, is written with a barrier for its records and one for its frames.
+func txnUnitFits(recs []journalFrameIn) bool {
+	n := txnFixedBytes + txnTailBytes + journalGroupBegin + journalGroupFooter
+	for i := range recs {
+		n += journalHeaderSize + len(recs[i].payload) + 4
+	}
+	return n <= maxPackedChunkBytes
+}
+
 // segWriteUndone is a segment write or fsync failure whose batch was durably cut away:
 // no record of the batch, unit included, exists or can reappear.
 type segWriteUndone struct{ err error }
@@ -39301,7 +39311,7 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 	var first uint64
 	var err error
 	t0 := time.Now()
-	if s.txnOn() {
+	if s.txnOn() && txnUnitFits(recs) {
 		// One barrier: the members' records and the unit, in one segment commit (section 4e).
 		first, err = s.journal.appendFramesWith(recs, func(frames []byte, off int64, seq uint64, n int, tail []byte) (func(bool), error) {
 			return s.commitTxn(segRecs, frames, off, seq, n, tail)
@@ -104540,7 +104550,7 @@ func (v *bundleView) loadScope(b *bundleScope) (*scopeState, error) {
 	if sn == nil || sn.d.SourceBucket != r.Bucket || sn.d.SourcePrefix != r.Prefix || !sn.d.CreatedAt.Equal(r.Created) {
 		return bad("its snapshot %s is missing or of something else", r.Snapshot)
 	}
-	x := &scopeState{id: r.ID, bucket: r.Bucket, prefix: r.Prefix, d: sn.d, frame: sn.frame, leftOut: r.LeftOut, rows: make([]scopeRow, 0, r.Versions)}
+	x := &scopeState{id: r.ID, bucket: r.Bucket, prefix: r.Prefix, d: sn.d, frame: sn.frame, leftOut: r.LeftOut, rows: make([]scopeRow, 0, min(r.Versions, 1<<16))}
 	raw, err := b.a.line(r.Line)
 	if err != nil {
 		return nil, err

@@ -52,7 +52,7 @@ for o in owners:
         rm("copy", "dst", "a.tar", "g.tar", "gdst", "replay")
         plan = run(z, "archive", "create", "-store", at("store"), "-scope", scope, "-plan")
         p = json.loads(plan[3])
-        add(rows, "plan", [plan], content=p["content_bytes"], versions=p["roots"][0]["versions"], objects=p["roots"][1].get("objects", 0))
+        add(rows, "plan", [plan], content=p["content_bytes"], versions=p["roots"][0].get("versions", 0), objects=p["roots"][1].get("objects", 0))
         for name, arch, dst, how in (("scope lzma", "a.tar", "dst", "lzma"), ("scope gzip", "g.tar", "gdst", "gzip")):
             c = run(z, "archive", "create", "-store", at("store"), "-scope", scope, "-compression", how, "-out", at(arch))
             i = run(z, "archive", "import", "-store", at(dst), at(arch))

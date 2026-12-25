@@ -4,6 +4,8 @@ import (
 	"archive/tar"
 	"bytes"
 	"context"
+	"crypto/md5"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -697,4 +699,46 @@ func TestDF187Online(t *testing.T) {
 	}
 	run(false, "create", "-store", dst, "-scope", "s3://own/team")
 	run(false, "create", "-store", dst, "-scope", "s3://", "-plan")
+}
+
+// TestDF187LargeGroup: one request that deletes a thousand objects with long keys is one group of journal frames, larger
+// than one publication unit.
+func TestDF187LargeGroup(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "s")
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	var x strings.Builder
+	x.WriteString("<Delete><Quiet>true</Quiet>")
+	key := func(i int) string { return fmt.Sprintf("%s%04d", strings.Repeat("long/", 100), i) }
+	for i := range 1000 {
+		_, err := s.PutObject("b", key(i), []byte("x"), "", nil)
+		mustOK(t, err)
+		fmt.Fprintf(&x, "<Object><Key>%s</Key></Object>", key(i))
+	}
+	x.WriteString("</Delete>")
+	creds := Credentials{AccessKeyID: "a", SecretAccessKey: "s"}
+	ts := httptest.NewServer(NewServer(s, creds, defaultRegion))
+	defer ts.Close()
+	cfg := syncClientConfig{Endpoint: ts.URL, Creds: creds, Region: defaultRegion, HTTPClient: ts.Client()}
+	resp, body, err := cfg.signAndDo(t.Context(), "POST", "/b?delete=", []byte(x.String()), map[string]string{"Content-MD5": df187MD5(x.String())})
+	mustOK(t, err)
+	if resp.StatusCode != 200 || strings.Contains(string(body), "<Error>") {
+		t.Fatalf("%d: %.300s", resp.StatusCode, body)
+	}
+	_, err = s.PutObject("b", "after", []byte("y"), "", nil) // the journal still takes writes
+	mustOK(t, err)
+	mustOK(t, s.Close())
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	e, err := s.captureSnapshotEntries("b", "")
+	if err != nil || len(e) != 1 {
+		t.Fatalf("%d objects left: %v", len(e), err)
+	}
+	mustOK(t, s.Close())
+}
+
+func df187MD5(s string) string {
+	h := md5.Sum([]byte(s))
+	return base64.StdEncoding.EncodeToString(h[:])
 }
