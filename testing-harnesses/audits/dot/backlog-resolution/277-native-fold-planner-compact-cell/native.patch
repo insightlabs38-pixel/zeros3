@@ -1,0 +1,197 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -113,58 +113,58 @@
+ //    27364    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+ //    30274    Sealed journal history: compressed segments behind the durable log (DF40)
+ //    31811    Folded journal history: runs of what a range still means (DF144)
+-//    35891    Version history/restore, history pruning, ListObjectsV2
+-//    36718    SigV4 authentication (header and presigned-URL)
+-//    37993    Request payload checksums and S3-shaped XML error/response types
+-//    38718    HTTP routing and S3 operation handlers
+-//    39602    Conditional operations (PUT/GET/HEAD preconditions)
+-//    39822    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+-//    40983    Durable operation receipts (DF146)
+-//    43186    CopyObject
+-//    43499    Multipart upload
+-//    45515    Stats and reachability scanning
+-//    50334    Verify
+-//    51216    Store locking and safe offline GC
+-//    51564    Offline compaction (`zeros3 compact`)
+-//    53339    Pack reclamation and repacking (`zeros3 repack`)
+-//    55703    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    56163    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    60819    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    61478    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    62390    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    63654    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    68124    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    71443    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+-//    72648    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    73648    Delta sync client, credentials, and parallel transfer
+-//    78463    Bulk logical-chunk transport (v2)
+-//    79404    Recursive directory sync
+-//    80369    Remote replication (`zeros3 replicate`)
+-//    81751    Peer-assisted corruption repair (`zeros3 repair`)
+-//    82737    Namespace (prefix/bucket) replication
+-//    85668    Copy-on-write namespace fork (`zeros3 fork`)
+-//    85876    Snapshots and restore
+-//    88555    Structural diff and inspect (introspection)
+-//    89123    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+-//    91760    Portable snapshot bundles (`zeros3 bundle`)
+-//    93699    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    94579    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   114667    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   128773    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   137359    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   138456    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   139595    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   141032    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   142269    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   143724    Verified decoded-window cache (B9)
+-//   146497    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   147842    Windowed and estimated similarity deltas (extracted dcore)
+-//   150522    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   158709    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   164981    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   167202    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   170868    CLI dispatch, HTTP server/startup, and main
+-//   191554    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    35928    Version history/restore, history pruning, ListObjectsV2
++//    36755    SigV4 authentication (header and presigned-URL)
++//    38030    Request payload checksums and S3-shaped XML error/response types
++//    38755    HTTP routing and S3 operation handlers
++//    39639    Conditional operations (PUT/GET/HEAD preconditions)
++//    39859    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
++//    41020    Durable operation receipts (DF146)
++//    43223    CopyObject
++//    43536    Multipart upload
++//    45552    Stats and reachability scanning
++//    50371    Verify
++//    51253    Store locking and safe offline GC
++//    51601    Offline compaction (`zeros3 compact`)
++//    53376    Pack reclamation and repacking (`zeros3 repack`)
++//    55740    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    56200    Online maintenance: epochs, pins, live GC and repack (B4)
++//    60856    Optimization scheduling: dirty families, bounded slices (DF27)
++//    61515    Physical tiers: status and pack movement (`zeros3 tier`)
++//    62427    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    63691    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    68161    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    71480    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
++//    72685    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    73685    Delta sync client, credentials, and parallel transfer
++//    78500    Bulk logical-chunk transport (v2)
++//    79441    Recursive directory sync
++//    80406    Remote replication (`zeros3 replicate`)
++//    81788    Peer-assisted corruption repair (`zeros3 repair`)
++//    82774    Namespace (prefix/bucket) replication
++//    85705    Copy-on-write namespace fork (`zeros3 fork`)
++//    85913    Snapshots and restore
++//    88592    Structural diff and inspect (introspection)
++//    89160    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
++//    91797    Portable snapshot bundles (`zeros3 bundle`)
++//    93736    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    94616    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   114704    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   128810    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   137396    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   138493    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   139632    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   141069    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   142306    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   143761    Verified decoded-window cache (B9)
++//   146534    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   147879    Windowed and estimated similarity deltas (extracted dcore)
++//   150559    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   158746    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   165018    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   167239    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
++//   170905    CLI dispatch, HTTP server/startup, and main
++//   191591    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -32476,6 +32476,16 @@
+ 		held    bool // a superseded root of the key stays for its receipt
+ 		receipt uint64
+ 	}
++	// The sequence range bounds the ordinal of every verified row. Keep the
++	// original wider map for ranges that cannot be represented losslessly.
++	type newestNarrow struct {
++		ord       uint32
++		sizeFlags uint32
++		receipt   uint64
++	}
++	const archiveFlag uint32 = 1 << 31
++	const heldFlag uint32 = 1 << 30
++	const sizeMask uint32 = heldFlag - 1
+ 	type upload struct {
+ 		create     int64
+ 		createSize int32
+@@ -32485,11 +32495,19 @@
+ 	for _, seg := range st.segs[lo:hi] {
+ 		rows += seg.stat.rows
+ 	}
++	firstSeq, lastSeq := st.segs[lo].meta.FirstSeq, st.segs[hi-1].meta.LastSeq
++	narrow := lastSeq >= firstSeq && lastSeq-firstSeq <= uint64(^uint32(0)) && maxJournalPayload+8 <= sizeMask
+ 	plan := &foldPlan{base: st.segs[lo].meta.Start == 0}
+ 	h := newFoldHasher()
+ 	passes := uint64(min(max((rows+foldPassRows-1)/foldPassRows, 1), foldMaxPasses))
+ 	for pass := range passes {
+-		last := make(map[foldKey]newest)
++		var last map[foldKey]newest
++		var compact map[foldKey]newestNarrow
++		if narrow {
++			compact = make(map[foldKey]newestNarrow)
++		} else {
++			last = make(map[foldKey]newest)
++		}
+ 		prunes := map[foldKey]uint64{} // the newest prune frame naming a version
+ 		uploads := map[string]*upload{}
+ 		var row foldRow
+@@ -32549,7 +32567,15 @@
+ 				}
+ 			}
+ 			if row.sets && row.key[0]%passes == pass {
+-				old, ok := last[row.key]
++				var old newest
++				var ok bool
++				if narrow {
++					var v newestNarrow
++					v, ok = compact[row.key]
++					old = newest{ord: int64(v.ord), size: int32(v.sizeFlags & sizeMask), archive: v.sizeFlags&archiveFlag != 0, held: v.sizeFlags&heldFlag != 0, receipt: v.receipt}
++				} else {
++					old, ok = last[row.key]
++				}
+ 				held := old.held
+ 				switch {
+ 				case !ok:
+@@ -32568,7 +32594,18 @@
+ 				if held && (rec.recType == recordTypeDeleteObjectRoot || rec.recType == recordTypeDeleteObjectRootV2) {
+ 					plan.hold.set(ord) // without it a replay would leave the held root
+ 				}
+-				last[row.key] = newest{ord: ord, size: size, archive: row.archive, held: held, receipt: row.receipt}
++				if narrow {
++					flags := uint32(size)
++					if row.archive {
++						flags |= archiveFlag
++					}
++					if held {
++						flags |= heldFlag
++					}
++					compact[row.key] = newestNarrow{ord: uint32(ord), sizeFlags: flags, receipt: row.receipt}
++				} else {
++					last[row.key] = newest{ord: ord, size: size, archive: row.archive, held: held, receipt: row.receipt}
++				}
+ 			}
+ 			return nil
+ 		}); err != nil {
+@@ -135530,7 +135567,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3ee5712825b8d61e630cb94645ebc09d6cef3566e8b11da6d6c320196553f8dd"
++const rgProducerSource = "905a8d16fc5f8b821ff8845f36ca8e8a2bfec87a9551f58f0a7ccf57adc116b1"
+ 
+ // END rgProducerSource
+ 
