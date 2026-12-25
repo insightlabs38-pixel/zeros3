@@ -742,3 +742,41 @@ func df187MD5(s string) string {
 	h := md5.Sum([]byte(s))
 	return base64.StdEncoding.EncodeToString(h[:])
 }
+
+// TestDF187Align: where a key stands in an archive's history, and what it does not continue from.
+func TestDF187Align(t *testing.T) {
+	row := func(v string) scopeRow {
+		return scopeRow{snapshotEntryV1: snapshotEntryV1{Key: "k", ManifestUUID: "m" + v}, VersionID: v}
+	}
+	key := func(cur string, rows ...string) (k scopeKey) {
+		for _, v := range rows {
+			k.rows = append(k.rows, row(v))
+		}
+		if cur != "" {
+			k.cur = &snapshotEntryV1{Key: "k", ManifestUUID: "m" + cur}
+		}
+		return k
+	}
+	for _, c := range []struct {
+		what       string
+		have, want scopeKey
+		from       int
+		live, ok   bool
+	}{
+		{"same", key("3", "1", "2"), key("3", "1", "2"), 2, true, true},
+		{"a beginning", key("2", "1"), key("4", "1", "2", "3"), 1, true, true},
+		{"between a delete and a put", key("", "1"), key("3", "1", "2"), 1, false, true},
+		{"only the first object", key("1"), key("3", "1", "2"), 0, true, true},
+		{"older ones pruned there", key("3", "1", "2"), key("4", "2", "3"), 1, true, true},
+		{"older ones pruned here", key("3", "2"), key("4", "1", "2", "3"), 0, false, false},
+		{"one between pruned there", key("4", "1", "2", "3"), key("4", "1", "3"), 0, false, false},
+		{"ahead", key("4", "1", "2", "3"), key("3", "1", "2"), 0, false, false},
+		{"another object", key("9", "1"), key("3", "1", "2"), 0, false, false},
+		{"an object where it ended deleted", key("9", "1", "2"), key("", "1", "2"), 0, false, false},
+	} {
+		from, live, why := scopeAlign(c.have, c.want)
+		if (why == "") != c.ok || c.ok && (from != c.from || live != c.live) {
+			t.Errorf("%s: %d %v %q", c.what, from, live, why)
+		}
+	}
+}
