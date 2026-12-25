@@ -1,0 +1,25 @@
+=== RUN   TestBacklogDeclaredCuts1025
+=== RUN   TestBacklogDeclaredCuts1025/test_data.h5
+=== RUN   TestBacklogDeclaredCuts1025/test_data.h5/ordinary
+    zeros3_backlog_declaredcuts1025_test.go:69: declared1025 source=test_data.h5 mode=ordinary input=6424442 catalog=512 eligible=428 selected_ranges=64 view=629178 src_records=85 src_unique=85 src_unique_bytes=6424442 view_records=37 view_reused=0 align_reused=0 union_records=122 union_logical=7053620 view_new=629178 put_ns=44488100 align_ns=0 view_ns=14676450
+=== RUN   TestBacklogDeclaredCuts1025/test_data.h5/align
+    zeros3_backlog_declaredcuts1025_test.go:69: declared1025 source=test_data.h5 mode=align input=6424442 catalog=512 eligible=428 selected_ranges=64 view=629178 src_records=450 src_unique=450 src_unique_bytes=6424442 view_records=37 view_reused=535872 align_reused=0 union_records=537 union_logical=12942190 view_new=93306 put_ns=34190307 align_ns=671690480 view_ns=8119543
+=== RUN   TestBacklogDeclaredCuts1025/test_data.h5/declared
+    zeros3_backlog_declaredcuts1025_test.go:69: declared1025 source=test_data.h5 mode=declared input=6424442 catalog=512 eligible=428 selected_ranges=64 view=629178 src_records=450 src_unique=450 src_unique_bytes=6424442 view_records=37 view_reused=535872 align_reused=0 union_records=452 union_logical=6517748 view_new=93306 put_ns=35274730 align_ns=0 view_ns=4991128
+=== RUN   TestBacklogDeclaredCuts1025/smallPtychography.hspy
+=== RUN   TestBacklogDeclaredCuts1025/smallPtychography.hspy/ordinary
+    zeros3_backlog_declaredcuts1025_test.go:69: declared1025 source=smallPtychography.hspy mode=ordinary input=12492298 catalog=16 eligible=19 selected_ranges=16 view=12448050 src_records=202 src_unique=202 src_unique_bytes=12492298 view_records=212 view_reused=10925286 align_reused=0 union_records=235 union_logical=14015062 view_new=1522764 put_ns=69733002 align_ns=0 view_ns=42007112
+=== RUN   TestBacklogDeclaredCuts1025/smallPtychography.hspy/align
+    zeros3_backlog_declaredcuts1025_test.go:69: declared1025 source=smallPtychography.hspy mode=align input=12492298 catalog=16 eligible=19 selected_ranges=16 view=12448050 src_records=214 src_unique=214 src_unique_bytes=12492298 view_records=212 view_reused=12448050 align_reused=10925286 union_records=237 union_logical=14059310 view_new=0 put_ns=48100105 align_ns=39810004 view_ns=38117127
+=== RUN   TestBacklogDeclaredCuts1025/smallPtychography.hspy/declared
+    zeros3_backlog_declaredcuts1025_test.go:69: declared1025 source=smallPtychography.hspy mode=declared input=12492298 catalog=16 eligible=19 selected_ranges=16 view=12448050 src_records=214 src_unique=214 src_unique_bytes=12492298 view_records=212 view_reused=12448050 align_reused=0 union_records=214 union_logical=12492298 view_new=0 put_ns=43407336 align_ns=0 view_ns=33735490
+--- PASS: TestBacklogDeclaredCuts1025 (2.47s)
+    --- PASS: TestBacklogDeclaredCuts1025/test_data.h5 (1.36s)
+        --- PASS: TestBacklogDeclaredCuts1025/test_data.h5/ordinary (0.17s)
+        --- PASS: TestBacklogDeclaredCuts1025/test_data.h5/align (0.99s)
+        --- PASS: TestBacklogDeclaredCuts1025/test_data.h5/declared (0.18s)
+    --- PASS: TestBacklogDeclaredCuts1025/smallPtychography.hspy (1.12s)
+        --- PASS: TestBacklogDeclaredCuts1025/smallPtychography.hspy/ordinary (0.36s)
+        --- PASS: TestBacklogDeclaredCuts1025/smallPtychography.hspy/align (0.37s)
+        --- PASS: TestBacklogDeclaredCuts1025/smallPtychography.hspy/declared (0.31s)
+PASS
