@@ -1,0 +1,271 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -151,20 +151,20 @@
+ //    94579    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //   114667    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+ //   128773    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   137359    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   138456    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   139595    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   141032    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   142269    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   143724    Verified decoded-window cache (B9)
+-//   146497    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   147842    Windowed and estimated similarity deltas (extracted dcore)
+-//   150522    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   158709    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   164981    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   167202    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   170868    CLI dispatch, HTTP server/startup, and main
+-//   191554    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   137428    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   138525    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   139664    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   141101    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   142338    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   143793    Verified decoded-window cache (B9)
++//   146566    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   147911    Windowed and estimated similarity deltas (extracted dcore)
++//   150591    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   158778    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   165050    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   167271    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
++//   170937    CLI dispatch, HTTP server/startup, and main
++//   191623    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -129121,72 +129121,75 @@
+ )
+ 
+ type rgGraph struct {
+-	s           *Store
+-	pol         OptimizePolicy
+-	nodes       []*rgNode
+-	exeNorm     bool // DF109: some node is a normalized executable stream
+-	idx         map[[32]byte]int32
+-	cid         map[[32]byte]int32
+-	cphys       []int64
+-	cprice      []int64
+-	cpacked     []bool
+-	layoutOrder []int32
+-	csha        [][32]byte
+-	clen        []int64
+-	craw        []bool  // stored (or priced) without compression
+-	cprog       []byte  // DF129: own pieces of delta records hold programs: rgProgDeflate, rgProgLZRC or rgProgJoint (0: not a program)
+-	cpend       []int64 // DF129: bytes maintenance will write to compress a component stored raw, if it is kept
+-	ext         []int32
+-	block       int64
+-	grouped     bool // B9: records are priced as group entries (agEntryCost)
+-	model       rgModel
+-	encs        int
+-	skipped     int
+-	encNS       int64
+-	parts       [][]int32
+-	partOf      []int32
+-	wc          *authWinCache // decoded windows shared by the windowed encoders of planning and transitions
+-	wpool       *rgWinPool    // DF84: decoded sources, anchor indexes and envelopes of the windowed encoders
+-	xidx        *authIdxCache // base indexes built by generate, reused by encodeBlob (same parameters, same index)
+-	score       map[int32]int // candidate scoring scratch
+-	rs          *rsIndex      // B7 region fingerprints (discovery region)
+-	disc        *DiscoveryStats
+-	vops        map[int32]map[int32][]dwDcoreOp    // plain programs discovery verified (target -> base), reused by the encoder
+-	preRank     map[int32][]rsCand                 // DF28: shortlists ranked ahead by warmVerify, taken by regionCands
+-	preEst      map[[2]int32]rgPreEst              // DF28: (target, base) programs verified ahead, base-major
+-	preOps      map[rgPreKey][]dwDcoreOp           // DF43: (target, base, locality) trial programs matched ahead, base-major
+-	preTaken    int                                // DF43: trial programs memOptsPar took from preOps (tests)
+-	preFor      map[int32][]int32                  // DF53: target -> bases with trial programs in preOps
+-	preProg     map[rgPreKey][]rgProgOp            // DF53: predicted trials (locality > 0), compact (rgProgOps expands them)
+-	preDropped  int                                // DF53: predicted trials dropped untaken (tests: a wrong prediction)
+-	preUnion    map[int32]map[string][][]dwDcoreOp // DF53: union trial programs verifyShortlist matched, by target and base list
+-	unionTaken  int                                // DF53: union jobs that took them (tests)
+-	progBytes   int64                              // DF53: bytes of retained option programs (rgProgBudget)
+-	preJobs     atomic.Int64                       // DF43: memOptsPar jobs that needed no index (tests)
+-	plans       map[[32]byte][]byte                // bounded native envelopes for this optimizer invocation
+-	prep        map[*rgOpt]rgPrepared              // DF32: selected in-memory deltas encoded ahead of publication
+-	zn7Pre      map[*rgOpt]rgZN7Pre                // DF116: selected containers encoded before their bases change form
+-	planBytes   int
+-	bestPlan    map[[32]byte][32]byte // smallest retained envelope of each target
+-	planTight   bool
+-	chunkRefs   map[[32]byte]int32     // eligible contents holding each CDC chunk (B7 share discount)
+-	canonSt     CanonStats             // B8 canonical analysis
+-	splSt       SpliceStats            // B10 deep-stream analysis
+-	splShared   map[[32]byte]bool      // B10: nested containers several objects hold byte for byte
+-	survives    []bool                 // DF17: contents the survivor horizon keeps after a prune
+-	readMemo    rgReadMemo             // DF17: modeled read costs by dependency-closure selection
+-	pc          *rgPlanCache           // DF24: reusable immutable analysis (nil: none)
+-	extOnly     map[[32]byte]int32     // DF128: outside references to components no modeled content names yet (unpriced)
+-	extBy       map[int32][][32]byte   // DF41: records outside the model that name a node as a base
+-	rtab        *rgReadTab             // DF24: modeled read costs of closures earlier passes priced
+-	work        int64                  // DF24: content bytes analysed afresh this pass
+-	deferred    int                    // DF24: analysis units the work budget deferred
+-	zinfo       map[int32]*authZN7Info // DF110: tensor layouts of model-shaped nodes (nil entry: not a model)
+-	joint       [][]rgJointIn          // DF138: the offers of this pass, each a member's option per entry
+-	zn7St       ZN7PlanStats           // DF110: ZN7 options this pass
+-	zn7CDC      *rgEval                // DF116: every node at its CDC option, for the ZN7 read-budget screen
+-	zn7Pending  []rgZN7Set             // DF116: containers waiting for the read-budget screen
+-	zfam        map[int32][]int32      // DF116: same-layout model nodes of the bucket by creation time (nil: none built)
++	s                *Store
++	pol              OptimizePolicy
++	nodes            []*rgNode
++	exeNorm          bool // DF109: some node is a normalized executable stream
++	idx              map[[32]byte]int32
++	cid              map[[32]byte]int32
++	cphys            []int64
++	cprice           []int64
++	cpacked          []bool
++	layoutOrder      []int32
++	csha             [][32]byte
++	clen             []int64
++	craw             []bool  // stored (or priced) without compression
++	cprog            []byte  // DF129: own pieces of delta records hold programs: rgProgDeflate, rgProgLZRC or rgProgJoint (0: not a program)
++	cpend            []int64 // DF129: bytes maintenance will write to compress a component stored raw, if it is kept
++	ext              []int32
++	block            int64
++	grouped          bool // B9: records are priced as group entries (agEntryCost)
++	model            rgModel
++	encs             int
++	skipped          int
++	encNS            int64
++	parts            [][]int32
++	partOf           []int32
++	wc               *authWinCache // decoded windows shared by the windowed encoders of planning and transitions
++	wpool            *rgWinPool    // DF84: decoded sources, anchor indexes and envelopes of the windowed encoders
++	xidx             *authIdxCache // base indexes built by generate, reused by encodeBlob (same parameters, same index)
++	score            map[int32]int // candidate scoring scratch
++	rankDenseScore   []int         // bounded dense sketch-score workspace
++	rankDenseTouched []int32
++	rankDenseAll     []rgSketchScore
++	rs               *rsIndex // B7 region fingerprints (discovery region)
++	disc             *DiscoveryStats
++	vops             map[int32]map[int32][]dwDcoreOp    // plain programs discovery verified (target -> base), reused by the encoder
++	preRank          map[int32][]rsCand                 // DF28: shortlists ranked ahead by warmVerify, taken by regionCands
++	preEst           map[[2]int32]rgPreEst              // DF28: (target, base) programs verified ahead, base-major
++	preOps           map[rgPreKey][]dwDcoreOp           // DF43: (target, base, locality) trial programs matched ahead, base-major
++	preTaken         int                                // DF43: trial programs memOptsPar took from preOps (tests)
++	preFor           map[int32][]int32                  // DF53: target -> bases with trial programs in preOps
++	preProg          map[rgPreKey][]rgProgOp            // DF53: predicted trials (locality > 0), compact (rgProgOps expands them)
++	preDropped       int                                // DF53: predicted trials dropped untaken (tests: a wrong prediction)
++	preUnion         map[int32]map[string][][]dwDcoreOp // DF53: union trial programs verifyShortlist matched, by target and base list
++	unionTaken       int                                // DF53: union jobs that took them (tests)
++	progBytes        int64                              // DF53: bytes of retained option programs (rgProgBudget)
++	preJobs          atomic.Int64                       // DF43: memOptsPar jobs that needed no index (tests)
++	plans            map[[32]byte][]byte                // bounded native envelopes for this optimizer invocation
++	prep             map[*rgOpt]rgPrepared              // DF32: selected in-memory deltas encoded ahead of publication
++	zn7Pre           map[*rgOpt]rgZN7Pre                // DF116: selected containers encoded before their bases change form
++	planBytes        int
++	bestPlan         map[[32]byte][32]byte // smallest retained envelope of each target
++	planTight        bool
++	chunkRefs        map[[32]byte]int32     // eligible contents holding each CDC chunk (B7 share discount)
++	canonSt          CanonStats             // B8 canonical analysis
++	splSt            SpliceStats            // B10 deep-stream analysis
++	splShared        map[[32]byte]bool      // B10: nested containers several objects hold byte for byte
++	survives         []bool                 // DF17: contents the survivor horizon keeps after a prune
++	readMemo         rgReadMemo             // DF17: modeled read costs by dependency-closure selection
++	pc               *rgPlanCache           // DF24: reusable immutable analysis (nil: none)
++	extOnly          map[[32]byte]int32     // DF128: outside references to components no modeled content names yet (unpriced)
++	extBy            map[int32][][32]byte   // DF41: records outside the model that name a node as a base
++	rtab             *rgReadTab             // DF24: modeled read costs of closures earlier passes priced
++	work             int64                  // DF24: content bytes analysed afresh this pass
++	deferred         int                    // DF24: analysis units the work budget deferred
++	zinfo            map[int32]*authZN7Info // DF110: tensor layouts of model-shaped nodes (nil entry: not a model)
++	joint            [][]rgJointIn          // DF138: the offers of this pass, each a member's option per entry
++	zn7St            ZN7PlanStats           // DF110: ZN7 options this pass
++	zn7CDC           *rgEval                // DF116: every node at its CDC option, for the ZN7 read-budget screen
++	zn7Pending       []rgZN7Set             // DF116: containers waiting for the read-budget screen
++	zfam             map[int32][]int32      // DF116: same-layout model nodes of the bucket by creation time (nil: none built)
+ 	// DF112: components of SST rep options (a whole read prices them at rgSSTMemberWholeUS each)
+ 	sstMember map[int32]bool
+ }
+@@ -131281,9 +131284,26 @@
+ 
+ // ---- candidate generation -----------------------------------------------------
+ 
++type rgSketchScore struct {
++	u int32
++	n int
++}
++
+ // rgCandidates ranks the other live nodes by shared sketch features (same-key neighbours get a bonus).
+ func (g *rgGraph) rgCandidates(v int32, inv map[uint64][]int32, byKey map[string][]int32) []int32 {
+ 	nd := g.nodes[v]
++	// The immutable graph uses dense node ordinals. In wide posting cohorts,
++	// resetting only touched ordinals avoids the score map and a fresh growing
++	// sort slice; retain the existing sparse path for small or huge graphs.
++	if n := len(g.nodes); n >= 256 && n <= 65536 {
++		var posts int
++		for _, f := range nd.sk {
++			posts += len(inv[f])
++		}
++		if posts >= max(1024, n/2) {
++			return g.rgCandidatesDense(v, inv, byKey)
++		}
++	}
+ 	if g.score == nil {
+ 		g.score = map[int32]int{}
+ 	}
+@@ -131326,6 +131346,55 @@
+ 	return out
+ }
+ 
++// rgCandidatesDense has the same weights, eligibility, tie order and output
++// ownership as rgCandidates. These arrays are graph-local, and a score is
++// reset exactly once after its last use in this query.
++func (g *rgGraph) rgCandidatesDense(v int32, inv map[uint64][]int32, byKey map[string][]int32) []int32 {
++	nd := g.nodes[v]
++	if len(g.rankDenseScore) != len(g.nodes) {
++		g.rankDenseScore = make([]int, len(g.nodes))
++	}
++	score, touched := g.rankDenseScore, g.rankDenseTouched[:0]
++	for _, f := range nd.sk {
++		for _, u := range inv[f] {
++			if u != v {
++				if score[u] == 0 {
++					touched = append(touched, u)
++				}
++				score[u] += 2
++			}
++		}
++	}
++	for _, u := range byKey[nd.obj.bucket+"\x00"+nd.obj.key] {
++		if u != v && score[u] > 0 {
++			score[u]++
++		}
++	}
++	all := g.rankDenseAll[:0]
++	for _, u := range touched {
++		n := score[u]
++		score[u] = 0
++		un := g.nodes[u]
++		if !(un.live || un.canon != nil) || un.obj == nil || !g.canonOrderOK(v, u) {
++			continue
++		}
++		all = append(all, rgSketchScore{u, n})
++	}
++	g.rankDenseTouched = touched[:0]
++	slices.SortFunc(all, func(a, b rgSketchScore) int {
++		return cmp.Or(cmp.Compare(b.n, a.n), bytes.Compare(g.nodes[a.u].sha[:], g.nodes[b.u].sha[:]))
++	})
++	var out []int32
++	for _, c := range all {
++		if len(out) == g.pol.Candidates {
++			break
++		}
++		out = append(out, c.u)
++	}
++	g.rankDenseAll = all[:0]
++	return out
++}
++
+ // rootCands offers v its key's forced root (DF34, audit F18-010). Under -order newest the newest version of a
+ // key stays CDC, so it is the one base that never costs a level of depth; ranking by pairwise similarity can
+ // leave it out for a hub version (the best base of its neighbours), and the plan then keeps the hub as a
+@@ -135530,7 +135599,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3ee5712825b8d61e630cb94645ebc09d6cef3566e8b11da6d6c320196553f8dd"
++const rgProducerSource = "7f61ae5929447343176a422498b2c7cde91e3ea48769fb478a3d00f0c554acca"
+ 
+ // END rgProducerSource
+ 
