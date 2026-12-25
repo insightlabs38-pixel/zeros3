@@ -1,0 +1,372 @@
+package main
+
+// DF188 lab: copy to the root as zz_df188_lab_test.go; code/holdout.sh runs it. LAB_BIN is the server, LAB_TREES two directories.
+
+import (
+	"bytes"
+	"context"
+	"crypto/md5"
+	"encoding/xml"
+	"fmt"
+	"io/fs"
+	"net"
+	"net/http"
+	"net/url"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+type labServer struct {
+	t    *testing.T
+	bin  string
+	dir  string
+	cfg  syncClientConfig
+	cmd  *exec.Cmd
+	reqs atomic.Int64
+}
+
+func (l *labServer) start() {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	mustOK(l.t, err)
+	addr := ln.Addr().String()
+	ln.Close()
+	l.cmd = exec.Command(l.bin, "serve", "-data-dir", l.dir, "-listen", addr, "-access-key", "lab", "-secret-key", "labsecretkey")
+	l.cmd.Stderr, _ = os.OpenFile(l.dir+".log", os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+	mustOK(l.t, l.cmd.Start())
+	tr := &http.Transport{MaxIdleConnsPerHost: 64}
+	l.cfg = syncClientConfig{Endpoint: "http://" + addr, Region: "us-east-1", Creds: Credentials{AccessKeyID: "lab", SecretAccessKey: "labsecretkey"}, HTTPClient: &http.Client{Transport: tr}}
+	for range 200 {
+		if c, err := net.Dial("tcp", addr); err == nil {
+			c.Close()
+			return
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	l.t.Fatal("the server does not answer")
+}
+
+func (l *labServer) stop() {
+	l.cmd.Process.Signal(os.Interrupt)
+	l.cmd.Wait()
+}
+
+func (l *labServer) use() (cpu, written int64) {
+	b, _ := os.ReadFile(fmt.Sprintf("/proc/%d/stat", l.cmd.Process.Pid))
+	f := strings.Fields(string(b[bytes.LastIndexByte(b, ')')+1:]))
+	u, _ := strconv.ParseInt(f[11], 10, 64)
+	s, _ := strconv.ParseInt(f[12], 10, 64)
+	b, _ = os.ReadFile(fmt.Sprintf("/proc/%d/io", l.cmd.Process.Pid))
+	for _, x := range strings.Split(string(b), "\n") {
+		if v, ok := strings.CutPrefix(x, "wchar: "); ok {
+			written, _ = strconv.ParseInt(v, 10, 64)
+		}
+	}
+	return (u + s) * 10, written
+}
+
+func labPath(key string) string {
+	p := strings.Split("b/"+key, "/")
+	for i := range p {
+		p[i] = uriEncode(p[i], true)
+	}
+	return "/" + strings.Join(p, "/")
+}
+
+func (l *labServer) do(method, path string, body []byte, h map[string]string) []byte {
+	l.reqs.Add(1)
+	resp, data, err := l.cfg.signAndDo(context.Background(), method, path, body, h)
+	if err != nil || resp.StatusCode/100 != 2 {
+		l.t.Errorf("%s %s: %v %.300s", method, path, err, data)
+	}
+	return data
+}
+
+func (l *labServer) each(n, workers int, fn func(i int)) {
+	var next atomic.Int64
+	var wg sync.WaitGroup
+	for range workers {
+		wg.Go(func() {
+			for {
+				i := int(next.Add(1)) - 1
+				if i >= n || l.t.Failed() {
+					return
+				}
+				fn(i)
+			}
+		})
+	}
+	wg.Wait()
+}
+
+func (l *labServer) list(prefix string, max int) (m map[string]string, first string) {
+	m = map[string]string{}
+	token := ""
+	for {
+		q := "/b?list-type=2&prefix=" + url.QueryEscape(prefix) + "&max-keys=" + strconv.Itoa(max)
+		if token != "" {
+			q += "&continuation-token=" + url.QueryEscape(token)
+		}
+		var r struct {
+			Contents []struct{ Key, ETag string }
+			Next     string `xml:"NextContinuationToken"`
+		}
+		mustOK(l.t, xml.Unmarshal(l.do("GET", q, nil, nil), &r))
+		for _, c := range r.Contents {
+			if first == "" {
+				first = c.Key
+			}
+			m[c.Key] = c.ETag
+		}
+		if token = r.Next; token == "" || max < 1000 {
+			return m, first
+		}
+	}
+}
+
+func (l *labServer) deleteAll(keys []string) {
+	for part := range slices.Chunk(keys, 1000) {
+		var b bytes.Buffer
+		b.WriteString("<Delete><Quiet>true</Quiet>")
+		for _, k := range part {
+			b.WriteString("<Object><Key>")
+			xml.EscapeText(&b, []byte(k))
+			b.WriteString("</Key></Object>")
+		}
+		b.WriteString("</Delete>")
+		l.do("POST", "/b?delete", b.Bytes(), nil)
+	}
+}
+
+func (l *labServer) copyAll(from, to string, names []string) {
+	l.each(len(names), 16, func(i int) {
+		l.do("PUT", labPath(to+names[i]), nil, map[string]string{"X-Amz-Copy-Source": labPath(from + names[i])})
+	})
+}
+
+func labTree(t *testing.T, dir string) (names []string, data map[string][]byte) {
+	data = map[string][]byte{}
+	mustOK(t, filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || !d.Type().IsRegular() {
+			return err
+		}
+		b, err := os.ReadFile(p)
+		rel, _ := filepath.Rel(dir, p)
+		names, data[rel] = append(names, rel), b
+		return err
+	}))
+	slices.Sort(names)
+	return names, data
+}
+
+func TestDF188Lab(t *testing.T) {
+	bin := os.Getenv("LAB_BIN")
+	if bin == "" {
+		t.Skip("lab")
+	}
+	arm, txn := os.Getenv("LAB_ARM"), os.Getenv("LAB_TXN") == "1"
+	trees := strings.Split(os.Getenv("LAB_TREES"), ",")
+	names1, data1 := labTree(t, trees[0])
+	names2, data2 := labTree(t, trees[1])
+	l := &labServer{t: t, bin: bin, dir: filepath.Join(t.TempDir(), "store")}
+	l.start()
+	defer func() { l.stop() }()
+	l.do("PUT", "/b", nil, nil)
+	upload := func(prefix string, names []string, data map[string][]byte) {
+		l.each(len(names), 16, func(i int) { l.do("PUT", labPath(prefix+names[i]), data[names[i]], nil) })
+	}
+	upload("current/", names1, data1)
+	old, _ := l.list("current/", 1000)
+	want := map[string]string{} // the model: name to ETag
+	for k, e := range old {
+		want[k] = e
+	}
+	check := func(what string) {
+		got, _ := l.list("", 1000)
+		if len(got) != len(want) {
+			t.Fatalf("%s: %d keys, want %d", what, len(got), len(want))
+		}
+		for k, e := range want {
+			if got[k] != e {
+				t.Fatalf("%s: %s has %s, want %s", what, k, got[k], e)
+			}
+		}
+	}
+	task := func(name string, objects int, sides func() string, run func()) {
+		time.Sleep(300 * time.Millisecond)
+		var stop atomic.Bool
+		var mixed, looks atomic.Int64
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			for sides != nil && !stop.Load() {
+				if s := sides(); s == "mixed" {
+					mixed.Add(1)
+				}
+				looks.Add(1)
+				time.Sleep(2 * time.Millisecond)
+			}
+		}()
+		cpu, wr := l.use()
+		reqs := l.reqs.Load()
+		t0 := time.Now()
+		run()
+		ms := float64(time.Since(t0).Microseconds()) / 1000
+		n := l.reqs.Load() - reqs - looks.Load()
+		cpu2, wr2 := l.use()
+		stop.Store(true)
+		<-done
+		fmt.Printf("{\"arm\":%q,\"input\":%q,\"task\":%q,\"objects\":%d,\"ms\":%.1f,\"cpu_ms\":%d,\"written\":%d,\"requests\":%d,\"mixed\":%d,\"looks\":%d}\n",
+			arm, filepath.Base(trees[0]), name, objects, ms, cpu2-cpu, wr2-wr, n, mixed.Load(), looks.Load())
+	}
+	send := func(q string) { l.do("POST", "/_zeros3/v1/transaction", []byte(q), nil) }
+	total := func(prefix string) int { // what a client that lists sees
+		m, _ := l.list(prefix, 1000)
+		return len(m)
+	}
+
+	task("rename", len(names1), func() string {
+		a, _ := l.list("current/", 1)
+		b, _ := l.list("v1/", 1)
+		if len(a)+len(b) != 1 { // two requests: a change between them can only show none or both
+			if a2, b2 := total("current/"), total("v1/"); a2 > 0 && b2 > 0 {
+				return "mixed"
+			}
+		}
+		return ""
+	}, func() {
+		if txn {
+			send(`{"transaction_version":1,"do":[{"move_prefix":"s3://b/current/","to":"s3://b/v1/"}]}`)
+			return
+		}
+		l.copyAll("current/", "v1/", names1)
+		keys := make([]string, len(names1))
+		for i, n := range names1 {
+			keys[i] = "current/" + n
+		}
+		l.deleteAll(keys)
+	})
+	clear(want)
+	for k, e := range old {
+		want["v1/"+strings.TrimPrefix(k, "current/")] = e
+	}
+	check("rename")
+
+	// publish
+	l.copyAll("v1/", "current/", names1)
+	upload("staging/", names2, data2)
+	next, _ := l.list("staging/", 1000)
+	in2 := map[string]bool{}
+	for _, n := range names2 {
+		in2[n] = true
+	}
+	var changed string // a file of both releases whose content differs, late in the order
+	for _, n := range names2 {
+		if e, ok := old["current/"+n]; ok && e != next["staging/"+n] {
+			changed = n
+		}
+	}
+	task("publish", len(names2), func() string {
+		m, _ := l.list("current/", 1000)
+		olds, news := 0, 0
+		for k, e := range m {
+			o, was := old[k]
+			n, is := next["staging/"+strings.TrimPrefix(k, "current/")]
+			if was && (!is || o != n) && e == o {
+				olds++
+			}
+			if is && (!was || o != n) && e == n {
+				news++
+			}
+		}
+		if olds > 0 && news > 0 && len(m) <= 1000 { // one page is one instant only up to 1000 keys
+			return "mixed"
+		}
+		if olds > 0 && news > 0 {
+			p, _ := l.list("current/", 999) // the first page alone
+			olds, news = 0, 0
+			for k, e := range p {
+				o, was := old[k]
+				n, is := next["staging/"+strings.TrimPrefix(k, "current/")]
+				if was && (!is || o != n) && e == o {
+					olds++
+				}
+				if is && (!was || o != n) && e == n {
+					news++
+				}
+			}
+			if olds > 0 && news > 0 {
+				return "mixed"
+			}
+		}
+		return ""
+	}, func() {
+		if txn {
+			send(`{"transaction_version":1,"do":[{"move_prefix":"s3://b/staging/","to":"s3://b/current/","replace":true},{"put":"s3://b/POINTER","text":"v2","content_type":"text/plain"}]}`)
+			return
+		}
+		l.copyAll("staging/", "current/", names2)
+		var gone []string
+		for _, n := range names1 {
+			if !in2[n] {
+				gone = append(gone, "current/"+n)
+			}
+		}
+		l.deleteAll(gone)
+		l.do("PUT", "/b/POINTER", []byte("v2"), map[string]string{"Content-Type": "text/plain"})
+		keys := make([]string, len(names2))
+		for i, n := range names2 {
+			keys[i] = "staging/" + n
+		}
+		l.deleteAll(keys)
+	})
+	_ = changed
+	for k, e := range next {
+		want["current/"+strings.TrimPrefix(k, "staging/")] = e
+	}
+	want["POINTER"] = `"` + fmt.Sprintf("%x", md5.Sum([]byte("v2"))) + `"`
+	check("publish")
+
+	const pairs = 2000
+	task("pair", 2*pairs, nil, func() {
+		for i := range pairs {
+			a, b := fmt.Sprintf("data %d %s", i, strings.Repeat("x", 300)), fmt.Sprintf("{\"current\":\"data-%d\"}", i)
+			if txn {
+				send(fmt.Sprintf(`{"transaction_version":1,"do":[{"put":"s3://b/pair/data-%d","text":%q},{"put":"s3://b/pair/pointer","text":%q}]}`, i, a, b))
+			} else {
+				l.do("PUT", fmt.Sprintf("/b/pair/data-%d", i), []byte(a), nil)
+				l.do("PUT", "/b/pair/pointer", []byte(b), nil)
+			}
+		}
+	})
+	body := bytes.Repeat([]byte("0123456789abcdef"), 64)
+	task("control-put", 4000, nil, func() {
+		l.each(4000, 16, func(i int) { l.do("PUT", fmt.Sprintf("/b/ctl/%d", i), fmt.Appendf(slices.Clone(body), "%d", i), nil) })
+	})
+	task("control-delete", 4000, nil, func() {
+		var keys []string
+		for i := range 4000 {
+			keys = append(keys, fmt.Sprintf("ctl/%d", i))
+		}
+		l.deleteAll(keys)
+	})
+	final, _ := l.list("", 1000)
+	l.stop()
+	l.start()
+	if again, _ := l.list("", 1000); len(again) != len(final) {
+		t.Fatal("the restart changed the namespace")
+	}
+	l.stop()
+	out, err := exec.Command(bin, "verify", "-store", l.dir, "-deep").CombinedOutput()
+	if err != nil {
+		t.Fatalf("verify: %v %s", err, out)
+	}
+	l.start()
+}
