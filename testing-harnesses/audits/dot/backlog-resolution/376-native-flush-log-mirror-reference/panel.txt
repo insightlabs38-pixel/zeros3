@@ -1,0 +1,5 @@
+=== RUN   TestBacklogMirroredVolumeLog376
+    zeros3_backlog_mirrorlog376_test.go:272: parallel=false actual_native_records=16 acknowledged_sequence=128 per_copy_bytes=485428 dual_copy_bytes=970856 dual_sync_wall=17.682808ms median=1.094492ms p95=1.714708ms recovered_four_fault_cases=exact
+    zeros3_backlog_mirrorlog376_test.go:272: parallel=true actual_native_records=16 acknowledged_sequence=128 per_copy_bytes=485428 dual_copy_bytes=970856 dual_sync_wall=20.795905ms median=1.158453ms p95=2.062142ms recovered_four_fault_cases=exact
+--- PASS: TestBacklogMirroredVolumeLog376 (0.16s)
+PASS
