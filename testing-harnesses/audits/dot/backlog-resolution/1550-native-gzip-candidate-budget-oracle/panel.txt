@@ -1,0 +1,348 @@
+=== RUN   TestBacklogKinNormalized1550
+    zeros3_backlog_kin1550_test.go:38: row1550 id=0 name=gofmt-l6 family=elf-gofmt raw=272077 logical=524288 raw_sha=ea39edabf5fb4e415653cb0d0b1f9c992f6832d56c42b08b140f1e22b5ce2bb7 logical_sha=7318d3bc4343b0e1138cc08b8d59ef7a968c40ca3132c5315dffbfd0e96b4f6e
+    zeros3_backlog_kin1550_test.go:38: row1550 id=1 name=source-183-l1 family=owner-source raw=373142 logical=1048576 raw_sha=a25c061a6d2c56dc7512bdf7099df9470eb8f7b2b9703e9c4eeb1878a2fab503 logical_sha=066b47dcbb8029bae4bcd33726c003a4685348052538e2ec2bdded38305f636e
+    zeros3_backlog_kin1550_test.go:38: row1550 id=2 name=compile-l6 family=elf-compile raw=269474 logical=524288 raw_sha=138d955256ea523115ec17ad867d4e4f2fceeb23494435d1405848578d921d36 logical_sha=31d96e5d7b9633832509354e45cba4a2135e54cc3c1f561863dc011c56d6a84a
+    zeros3_backlog_kin1550_test.go:38: row1550 id=3 name=go-l1 family=elf-go raw=298268 logical=524288 raw_sha=1914a941d82c4e4b253f6691dc76c6e24545b8ee6bd6b6d7249267ade5b1861f logical_sha=2cc8f53db2bfa4e28cc8f753ab967bd211711a253aed3548a0f4e765bbc33708
+    zeros3_backlog_kin1550_test.go:38: row1550 id=4 name=gofmt-l1 family=elf-gofmt raw=302291 logical=524288 raw_sha=328865f8e76e2deb851167f30a1f440a9c934afebcc05ca5b0e9d92b6531032f logical_sha=7318d3bc4343b0e1138cc08b8d59ef7a968c40ca3132c5315dffbfd0e96b4f6e
+    zeros3_backlog_kin1550_test.go:38: row1550 id=5 name=source-195-l6 family=owner-source raw=315903 logical=1048576 raw_sha=9276646669080909e00c3719b93499ccb4ca8799a8db32a95476431205f6f3a4 logical_sha=63b3c77ed5ced815106914d2a88f3c6ad77e3beebe9031e42c42db0b29975f26
+    zeros3_backlog_kin1550_test.go:38: row1550 id=6 name=source-187-l6 family=owner-source raw=314914 logical=1048576 raw_sha=b0fe91e4768f74177d6efd4231203d848d8d641c68b85bb2630f8f63937332e1 logical_sha=ebefa9a903cfae4a9f49bf075d0a74c769b093bf79842045d441efd07512c10e
+    zeros3_backlog_kin1550_test.go:38: row1550 id=7 name=compile-l1 family=elf-compile raw=299139 logical=524288 raw_sha=34df91b620a25d414dd8f0943e7a78f9b1de66cf7a9366ed2e9dd6c1c8be84dc logical_sha=31d96e5d7b9633832509354e45cba4a2135e54cc3c1f561863dc011c56d6a84a
+    zeros3_backlog_kin1550_test.go:38: row1550 id=8 name=source-187-l1 family=owner-source raw=372602 logical=1048576 raw_sha=291118a1650c24199d787f941ec1c2a09fe54e61a2ed88e85aa788456395d312 logical_sha=ebefa9a903cfae4a9f49bf075d0a74c769b093bf79842045d441efd07512c10e
+    zeros3_backlog_kin1550_test.go:38: row1550 id=9 name=source-191-l6 family=owner-source raw=315105 logical=1048576 raw_sha=7422a42930de719a1340bf7570b38ff4e0cefc64a8ee10c86d61237dceeeb6a8 logical_sha=9d9cc1cf036f59ed5bc43836d97f7a56f19df63bb36721853db421ae0c8735cd
+    zeros3_backlog_kin1550_test.go:38: row1550 id=10 name=source-183-l6 family=owner-source raw=315694 logical=1048576 raw_sha=229855d87d48cb5acf8e35db80ab393720d3457593aa50d732aacdc8670af303 logical_sha=066b47dcbb8029bae4bcd33726c003a4685348052538e2ec2bdded38305f636e
+    zeros3_backlog_kin1550_test.go:38: row1550 id=11 name=source-195-l1 family=owner-source raw=373256 logical=1048576 raw_sha=a24dd1de6ad39af6fd91a7ae6ee639119edc9810f6edaa459d9216e84710360e logical_sha=63b3c77ed5ced815106914d2a88f3c6ad77e3beebe9031e42c42db0b29975f26
+    zeros3_backlog_kin1550_test.go:38: row1550 id=12 name=source-191-l1 family=owner-source raw=372713 logical=1048576 raw_sha=ef14a70b89c5d73d055c981fd5c2ade122f16e927d31ef067c9830def5dbaceb logical_sha=9d9cc1cf036f59ed5bc43836d97f7a56f19df63bb36721853db421ae0c8735cd
+    zeros3_backlog_kin1550_test.go:38: row1550 id=13 name=source-179-l6 family=owner-source raw=316002 logical=1048576 raw_sha=2b5aba255c0620717291a0ae0814f4eb7f3cbd28a4c786037a8ce7116bf57ed2 logical_sha=3e59443fc028f048f8fe21ff0c3b8341f86dcd20028e932c1d617e8933251f9a
+    zeros3_backlog_kin1550_test.go:38: row1550 id=14 name=source-179-l1 family=owner-source raw=373207 logical=1048576 raw_sha=4367a64ea727ff7f2d03ab88e319870028602e7b625086c92e943cafb11a1a45 logical_sha=3e59443fc028f048f8fe21ff0c3b8341f86dcd20028e932c1d617e8933251f9a
+    zeros3_backlog_kin1550_test.go:38: row1550 id=15 name=go-l6 family=elf-go raw=268763 logical=524288 raw_sha=33abd11850efa707855e9b6746f5cd54157a73cf3bf55955aa1d19707b28bb25 logical_sha=2cc8f53db2bfa4e28cc8f753ab967bd211711a253aed3548a0f4e765bbc33708
+    zeros3_backlog_kin1550_test.go:40: sketch1550 records=16 raw_ns=43708400 decompress_logical_ns=195928904 token_ns=247797745
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-183-l1 basis=gofmt-l6 family_same=false mode=relative exact=true target_raw=373142 native_target_estimate=374198 extra_recipe_logical=376875 extra_recipe_estimate=378603 frames=17 ns=1000801006
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l1 arm=native-temporal-raw-2 count=1 winner=raw raw=374198 chosen=374198
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l1 arm=logical-ratio-2 count=1 winner=raw raw=374198 chosen=374198
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l1 arm=token-only-2 count=1 winner=raw raw=374198 chosen=374198
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l1 arm=diversified-2 count=1 winner=raw raw=374198 chosen=374198
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l1 arm=native-temporal-raw-4 count=1 winner=raw raw=374198 chosen=374198
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l1 arm=logical-ratio-4 count=1 winner=raw raw=374198 chosen=374198
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l1 arm=token-only-4 count=1 winner=raw raw=374198 chosen=374198
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l1 arm=diversified-4 count=1 winner=raw raw=374198 chosen=374198
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l1 arm=native-temporal-raw-6 count=1 winner=raw raw=374198 chosen=374198
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l1 arm=logical-ratio-6 count=1 winner=raw raw=374198 chosen=374198
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l1 arm=token-only-6 count=1 winner=raw raw=374198 chosen=374198
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l1 arm=diversified-6 count=1 winner=raw raw=374198 chosen=374198
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l1 arm=oracle-all count=1 winner=raw raw=374198 chosen=374198
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=compile-l6 basis=gofmt-l6 family_same=false mode=relative exact=true target_raw=269474 native_target_estimate=270050 extra_recipe_logical=288765 extra_recipe_estimate=264473 frames=9 ns=210018312
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=compile-l6 basis=source-183-l1 family_same=false mode=relative exact=true target_raw=269474 native_target_estimate=270050 extra_recipe_logical=313365 extra_recipe_estimate=269950 frames=9 ns=169103707
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l6 arm=native-temporal-raw-2 count=2 winner=gofmt-l6 raw=270050 chosen=264473
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l6 arm=logical-ratio-2 count=2 winner=gofmt-l6 raw=270050 chosen=264473
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l6 arm=token-only-2 count=2 winner=gofmt-l6 raw=270050 chosen=264473
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l6 arm=diversified-2 count=2 winner=gofmt-l6 raw=270050 chosen=264473
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l6 arm=native-temporal-raw-4 count=2 winner=gofmt-l6 raw=270050 chosen=264473
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l6 arm=logical-ratio-4 count=2 winner=gofmt-l6 raw=270050 chosen=264473
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l6 arm=token-only-4 count=2 winner=gofmt-l6 raw=270050 chosen=264473
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l6 arm=diversified-4 count=2 winner=gofmt-l6 raw=270050 chosen=264473
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l6 arm=native-temporal-raw-6 count=2 winner=gofmt-l6 raw=270050 chosen=264473
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l6 arm=logical-ratio-6 count=2 winner=gofmt-l6 raw=270050 chosen=264473
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l6 arm=token-only-6 count=2 winner=gofmt-l6 raw=270050 chosen=264473
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l6 arm=diversified-6 count=2 winner=gofmt-l6 raw=270050 chosen=264473
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l6 arm=oracle-all count=2 winner=gofmt-l6 raw=270050 chosen=264473
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=go-l1 basis=gofmt-l6 family_same=false mode=relative exact=true target_raw=298268 native_target_estimate=298652 extra_recipe_logical=451405 extra_recipe_estimate=245856 frames=10 ns=140695337
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=go-l1 basis=source-183-l1 family_same=false mode=relative exact=true target_raw=298268 native_target_estimate=298652 extra_recipe_logical=498427 extra_recipe_estimate=263014 frames=10 ns=142857257
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=go-l1 basis=compile-l6 family_same=false mode=relative exact=true target_raw=298268 native_target_estimate=298652 extra_recipe_logical=460798 extra_recipe_estimate=249990 frames=10 ns=127926465
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l1 arm=native-temporal-raw-2 count=2 winner=gofmt-l6 raw=298652 chosen=245856
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l1 arm=logical-ratio-2 count=2 winner=gofmt-l6 raw=298652 chosen=245856
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l1 arm=token-only-2 count=2 winner=gofmt-l6 raw=298652 chosen=245856
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l1 arm=diversified-2 count=2 winner=gofmt-l6 raw=298652 chosen=245856
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l1 arm=native-temporal-raw-4 count=3 winner=gofmt-l6 raw=298652 chosen=245856
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l1 arm=logical-ratio-4 count=3 winner=gofmt-l6 raw=298652 chosen=245856
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l1 arm=token-only-4 count=3 winner=gofmt-l6 raw=298652 chosen=245856
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l1 arm=diversified-4 count=3 winner=gofmt-l6 raw=298652 chosen=245856
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l1 arm=native-temporal-raw-6 count=3 winner=gofmt-l6 raw=298652 chosen=245856
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l1 arm=logical-ratio-6 count=3 winner=gofmt-l6 raw=298652 chosen=245856
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l1 arm=token-only-6 count=3 winner=gofmt-l6 raw=298652 chosen=245856
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l1 arm=diversified-6 count=3 winner=gofmt-l6 raw=298652 chosen=245856
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l1 arm=oracle-all count=3 winner=gofmt-l6 raw=298652 chosen=245856
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=gofmt-l1 basis=gofmt-l6 family_same=true mode=relative exact=true target_raw=302291 native_target_estimate=302771 extra_recipe_logical=420829 extra_recipe_estimate=233116 frames=9 ns=129680294
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=gofmt-l1 basis=source-183-l1 family_same=false mode=relative exact=true target_raw=302291 native_target_estimate=302771 extra_recipe_logical=502327 extra_recipe_estimate=265465 frames=9 ns=147899133
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=gofmt-l1 basis=compile-l6 family_same=false mode=relative exact=true target_raw=302291 native_target_estimate=302771 extra_recipe_logical=469149 extra_recipe_estimate=254418 frames=9 ns=134812781
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=gofmt-l1 basis=go-l1 family_same=false mode=relative exact=true target_raw=302291 native_target_estimate=302771 extra_recipe_logical=446584 extra_recipe_estimate=249154 frames=9 ns=190763243
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=gofmt-l1 arm=native-temporal-raw-2 count=2 winner=gofmt-l6 raw=302771 chosen=233116
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=gofmt-l1 arm=logical-ratio-2 count=2 winner=gofmt-l6 raw=302771 chosen=233116
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=gofmt-l1 arm=token-only-2 count=2 winner=gofmt-l6 raw=302771 chosen=233116
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=gofmt-l1 arm=diversified-2 count=2 winner=gofmt-l6 raw=302771 chosen=233116
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=gofmt-l1 arm=native-temporal-raw-4 count=4 winner=gofmt-l6 raw=302771 chosen=233116
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=gofmt-l1 arm=logical-ratio-4 count=4 winner=gofmt-l6 raw=302771 chosen=233116
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=gofmt-l1 arm=token-only-4 count=4 winner=gofmt-l6 raw=302771 chosen=233116
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=gofmt-l1 arm=diversified-4 count=4 winner=gofmt-l6 raw=302771 chosen=233116
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=gofmt-l1 arm=native-temporal-raw-6 count=4 winner=gofmt-l6 raw=302771 chosen=233116
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=gofmt-l1 arm=logical-ratio-6 count=4 winner=gofmt-l6 raw=302771 chosen=233116
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=gofmt-l1 arm=token-only-6 count=4 winner=gofmt-l6 raw=302771 chosen=233116
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=gofmt-l1 arm=diversified-6 count=4 winner=gofmt-l6 raw=302771 chosen=233116
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=gofmt-l1 arm=oracle-all count=4 winner=gofmt-l6 raw=302771 chosen=233116
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-195-l6 basis=gofmt-l6 family_same=false mode=relative exact=true target_raw=315903 native_target_estimate=316383 extra_recipe_logical=319743 extra_recipe_estimate=321567 frames=18 ns=251356163
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-195-l6 basis=source-183-l1 family_same=true mode=relative exact=true target_raw=315903 native_target_estimate=316383 extra_recipe_logical=320727 extra_recipe_estimate=322551 frames=18 ns=1198029773
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-195-l6 basis=compile-l6 family_same=false mode=relative exact=true target_raw=315903 native_target_estimate=316383 extra_recipe_logical=320025 extra_recipe_estimate=321849 frames=18 ns=235979436
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-195-l6 basis=go-l1 family_same=false mode=relative exact=true target_raw=315903 native_target_estimate=316383 extra_recipe_logical=320074 extra_recipe_estimate=321898 frames=18 ns=232974307
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-195-l6 basis=gofmt-l1 family_same=false mode=relative exact=true target_raw=315903 native_target_estimate=316383 extra_recipe_logical=319992 extra_recipe_estimate=321816 frames=18 ns=170574949
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l6 arm=native-temporal-raw-2 count=2 winner=raw raw=316383 chosen=316383
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l6 arm=logical-ratio-2 count=2 winner=raw raw=316383 chosen=316383
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l6 arm=token-only-2 count=2 winner=raw raw=316383 chosen=316383
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l6 arm=diversified-2 count=2 winner=raw raw=316383 chosen=316383
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l6 arm=native-temporal-raw-4 count=4 winner=raw raw=316383 chosen=316383
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l6 arm=logical-ratio-4 count=4 winner=raw raw=316383 chosen=316383
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l6 arm=token-only-4 count=4 winner=raw raw=316383 chosen=316383
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l6 arm=diversified-4 count=4 winner=raw raw=316383 chosen=316383
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l6 arm=native-temporal-raw-6 count=5 winner=raw raw=316383 chosen=316383
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l6 arm=logical-ratio-6 count=5 winner=raw raw=316383 chosen=316383
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l6 arm=token-only-6 count=5 winner=raw raw=316383 chosen=316383
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l6 arm=diversified-6 count=5 winner=raw raw=316383 chosen=316383
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l6 arm=oracle-all count=5 winner=raw raw=316383 chosen=316383
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-187-l6 basis=gofmt-l6 family_same=false mode=relative exact=true target_raw=314914 native_target_estimate=315682 extra_recipe_logical=318427 extra_recipe_estimate=319963 frames=15 ns=138474633
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-187-l6 basis=source-183-l1 family_same=true mode=relative exact=true target_raw=314914 native_target_estimate=315682 extra_recipe_logical=319426 extra_recipe_estimate=320962 frames=15 ns=150857347
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-187-l6 basis=compile-l6 family_same=false mode=relative exact=true target_raw=314914 native_target_estimate=315682 extra_recipe_logical=318712 extra_recipe_estimate=320248 frames=15 ns=140339419
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-187-l6 basis=go-l1 family_same=false mode=relative exact=true target_raw=314914 native_target_estimate=315682 extra_recipe_logical=318760 extra_recipe_estimate=320296 frames=15 ns=143274382
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-187-l6 basis=gofmt-l1 family_same=false mode=relative exact=true target_raw=314914 native_target_estimate=315682 extra_recipe_logical=318673 extra_recipe_estimate=320209 frames=15 ns=170264014
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-187-l6 basis=source-195-l6 family_same=true mode=relative exact=true target_raw=314914 native_target_estimate=315682 extra_recipe_logical=57385 extra_recipe_estimate=32947 frames=15 ns=105128273
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l6 arm=native-temporal-raw-2 count=2 winner=source-195-l6 raw=315682 chosen=32947
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l6 arm=logical-ratio-2 count=2 winner=source-195-l6 raw=315682 chosen=32947
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l6 arm=token-only-2 count=2 winner=source-195-l6 raw=315682 chosen=32947
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l6 arm=diversified-2 count=2 winner=source-195-l6 raw=315682 chosen=32947
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l6 arm=native-temporal-raw-4 count=4 winner=source-195-l6 raw=315682 chosen=32947
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l6 arm=logical-ratio-4 count=4 winner=source-195-l6 raw=315682 chosen=32947
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l6 arm=token-only-4 count=4 winner=source-195-l6 raw=315682 chosen=32947
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l6 arm=diversified-4 count=4 winner=source-195-l6 raw=315682 chosen=32947
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l6 arm=native-temporal-raw-6 count=6 winner=source-195-l6 raw=315682 chosen=32947
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l6 arm=logical-ratio-6 count=6 winner=source-195-l6 raw=315682 chosen=32947
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l6 arm=token-only-6 count=6 winner=source-195-l6 raw=315682 chosen=32947
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l6 arm=diversified-6 count=6 winner=source-195-l6 raw=315682 chosen=32947
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l6 arm=oracle-all count=6 winner=source-195-l6 raw=315682 chosen=32947
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=compile-l1 basis=gofmt-l6 family_same=false mode=relative exact=true target_raw=299139 native_target_estimate=299619 extra_recipe_logical=463394 extra_recipe_estimate=249649 frames=9 ns=1036787426
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=compile-l1 basis=source-183-l1 family_same=false mode=relative exact=true target_raw=299139 native_target_estimate=299619 extra_recipe_logical=498248 extra_recipe_estimate=261442 frames=9 ns=219334941
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=compile-l1 basis=compile-l6 family_same=true mode=relative exact=true target_raw=299139 native_target_estimate=299619 extra_recipe_logical=413134 extra_recipe_estimate=228296 frames=9 ns=142244997
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=compile-l1 basis=go-l1 family_same=false mode=relative exact=true target_raw=299139 native_target_estimate=299619 extra_recipe_logical=435982 extra_recipe_estimate=242198 frames=9 ns=188584878
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=compile-l1 basis=gofmt-l1 family_same=false mode=relative exact=true target_raw=299139 native_target_estimate=299619 extra_recipe_logical=431493 extra_recipe_estimate=243078 frames=9 ns=164608932
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=compile-l1 basis=source-195-l6 family_same=false mode=relative exact=true target_raw=299139 native_target_estimate=299619 extra_recipe_logical=497702 extra_recipe_estimate=260897 frames=9 ns=130359790
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=compile-l1 basis=source-187-l6 family_same=false mode=relative exact=true target_raw=299139 native_target_estimate=299619 extra_recipe_logical=497802 extra_recipe_estimate=260997 frames=9 ns=138208325
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l1 arm=native-temporal-raw-2 count=2 winner=gofmt-l6 raw=299619 chosen=249649
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l1 arm=logical-ratio-2 count=2 winner=compile-l6 raw=299619 chosen=228296
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l1 arm=token-only-2 count=2 winner=go-l1 raw=299619 chosen=242198
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l1 arm=diversified-2 count=2 winner=compile-l6 raw=299619 chosen=228296
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l1 arm=native-temporal-raw-4 count=2 winner=gofmt-l6 raw=299619 chosen=249649
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l1 arm=logical-ratio-4 count=3 winner=compile-l6 raw=299619 chosen=228296
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l1 arm=token-only-4 count=4 winner=compile-l6 raw=299619 chosen=228296
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l1 arm=diversified-4 count=4 winner=compile-l6 raw=299619 chosen=228296
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l1 arm=native-temporal-raw-6 count=2 winner=gofmt-l6 raw=299619 chosen=249649
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l1 arm=logical-ratio-6 count=3 winner=compile-l6 raw=299619 chosen=228296
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l1 arm=token-only-6 count=5 winner=compile-l6 raw=299619 chosen=228296
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l1 arm=diversified-6 count=5 winner=compile-l6 raw=299619 chosen=228296
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=compile-l1 arm=oracle-all count=7 winner=compile-l6 raw=299619 chosen=228296
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-187-l1 basis=gofmt-l6 family_same=false mode=relative exact=true target_raw=372602 native_target_estimate=373274 extra_recipe_logical=376013 extra_recipe_estimate=377453 frames=14 ns=201208786
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-187-l1 basis=source-183-l1 family_same=true mode=relative exact=true target_raw=372602 native_target_estimate=373274 extra_recipe_logical=272285 extra_recipe_estimate=239532 frames=14 ns=187626955
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-187-l1 basis=compile-l6 family_same=false mode=relative exact=true target_raw=372602 native_target_estimate=373274 extra_recipe_logical=376300 extra_recipe_estimate=377740 frames=14 ns=185868275
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-187-l1 basis=go-l1 family_same=false mode=relative exact=true target_raw=372602 native_target_estimate=373274 extra_recipe_logical=376338 extra_recipe_estimate=377778 frames=14 ns=842946845
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-187-l1 basis=gofmt-l1 family_same=false mode=relative exact=true target_raw=372602 native_target_estimate=373274 extra_recipe_logical=376266 extra_recipe_estimate=377706 frames=14 ns=322939316
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-187-l1 basis=source-195-l6 family_same=true mode=relative exact=true target_raw=372602 native_target_estimate=373274 extra_recipe_logical=376456 extra_recipe_estimate=377896 frames=14 ns=309251015
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-187-l1 basis=source-187-l6 family_same=true mode=relative exact=true target_raw=372602 native_target_estimate=373274 extra_recipe_logical=376564 extra_recipe_estimate=378004 frames=14 ns=209909747
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-187-l1 basis=compile-l1 family_same=false mode=relative exact=true target_raw=372602 native_target_estimate=373274 extra_recipe_logical=376285 extra_recipe_estimate=377725 frames=14 ns=209286299
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l1 arm=native-temporal-raw-2 count=2 winner=raw raw=373274 chosen=373274
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l1 arm=logical-ratio-2 count=2 winner=source-183-l1 raw=373274 chosen=239532
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l1 arm=token-only-2 count=2 winner=source-183-l1 raw=373274 chosen=239532
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l1 arm=diversified-2 count=2 winner=source-183-l1 raw=373274 chosen=239532
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l1 arm=native-temporal-raw-4 count=2 winner=raw raw=373274 chosen=373274
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l1 arm=logical-ratio-4 count=4 winner=source-183-l1 raw=373274 chosen=239532
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l1 arm=token-only-4 count=4 winner=source-183-l1 raw=373274 chosen=239532
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l1 arm=diversified-4 count=4 winner=source-183-l1 raw=373274 chosen=239532
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l1 arm=native-temporal-raw-6 count=2 winner=raw raw=373274 chosen=373274
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l1 arm=logical-ratio-6 count=5 winner=source-183-l1 raw=373274 chosen=239532
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l1 arm=token-only-6 count=5 winner=source-183-l1 raw=373274 chosen=239532
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l1 arm=diversified-6 count=5 winner=source-183-l1 raw=373274 chosen=239532
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-187-l1 arm=oracle-all count=8 winner=source-183-l1 raw=373274 chosen=239532
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-191-l6 basis=gofmt-l6 family_same=false mode=relative exact=true target_raw=315105 native_target_estimate=315489 extra_recipe_logical=318727 extra_recipe_estimate=320359 frames=16 ns=233860154
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-191-l6 basis=source-183-l1 family_same=true mode=relative exact=true target_raw=315105 native_target_estimate=315489 extra_recipe_logical=319715 extra_recipe_estimate=321347 frames=16 ns=184544932
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-191-l6 basis=compile-l6 family_same=false mode=relative exact=true target_raw=315105 native_target_estimate=315489 extra_recipe_logical=319016 extra_recipe_estimate=320648 frames=16 ns=163359803
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-191-l6 basis=go-l1 family_same=false mode=relative exact=true target_raw=315105 native_target_estimate=315489 extra_recipe_logical=319062 extra_recipe_estimate=320694 frames=16 ns=714973839
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-191-l6 basis=gofmt-l1 family_same=false mode=relative exact=true target_raw=315105 native_target_estimate=315489 extra_recipe_logical=318992 extra_recipe_estimate=320624 frames=16 ns=330350982
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-191-l6 basis=source-195-l6 family_same=true mode=relative exact=true target_raw=315105 native_target_estimate=315489 extra_recipe_logical=53927 extra_recipe_estimate=32779 frames=16 ns=89138062
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-191-l6 basis=source-187-l6 family_same=true mode=relative exact=true target_raw=315105 native_target_estimate=315489 extra_recipe_logical=39509 extra_recipe_estimate=25014 frames=16 ns=77613865
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-191-l6 basis=compile-l1 family_same=false mode=relative exact=true target_raw=315105 native_target_estimate=315489 extra_recipe_logical=319004 extra_recipe_estimate=320636 frames=16 ns=163293654
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-191-l6 basis=source-187-l1 family_same=true mode=relative exact=true target_raw=315105 native_target_estimate=315489 extra_recipe_logical=319146 extra_recipe_estimate=320778 frames=16 ns=209345660
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l6 arm=native-temporal-raw-2 count=2 winner=raw raw=315489 chosen=315489
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l6 arm=logical-ratio-2 count=2 winner=source-187-l6 raw=315489 chosen=25014
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l6 arm=token-only-2 count=2 winner=source-187-l6 raw=315489 chosen=25014
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l6 arm=diversified-2 count=2 winner=source-187-l6 raw=315489 chosen=25014
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l6 arm=native-temporal-raw-4 count=2 winner=raw raw=315489 chosen=315489
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l6 arm=logical-ratio-4 count=4 winner=source-187-l6 raw=315489 chosen=25014
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l6 arm=token-only-4 count=4 winner=source-187-l6 raw=315489 chosen=25014
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l6 arm=diversified-4 count=4 winner=source-187-l6 raw=315489 chosen=25014
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l6 arm=native-temporal-raw-6 count=2 winner=raw raw=315489 chosen=315489
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l6 arm=logical-ratio-6 count=5 winner=source-187-l6 raw=315489 chosen=25014
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l6 arm=token-only-6 count=5 winner=source-187-l6 raw=315489 chosen=25014
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l6 arm=diversified-6 count=5 winner=source-187-l6 raw=315489 chosen=25014
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l6 arm=oracle-all count=9 winner=source-187-l6 raw=315489 chosen=25014
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-183-l6 basis=gofmt-l6 family_same=false mode=relative exact=true target_raw=315694 native_target_estimate=316270 extra_recipe_logical=319328 extra_recipe_estimate=320960 frames=16 ns=179455099
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-183-l6 basis=source-183-l1 family_same=true mode=relative exact=true target_raw=315694 native_target_estimate=316270 extra_recipe_logical=320330 extra_recipe_estimate=321962 frames=16 ns=192784508
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-183-l6 basis=compile-l6 family_same=false mode=relative exact=true target_raw=315694 native_target_estimate=316270 extra_recipe_logical=319622 extra_recipe_estimate=321254 frames=16 ns=165666583
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-183-l6 basis=go-l1 family_same=false mode=relative exact=true target_raw=315694 native_target_estimate=316270 extra_recipe_logical=319653 extra_recipe_estimate=321285 frames=16 ns=142984407
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-183-l6 basis=gofmt-l1 family_same=false mode=relative exact=true target_raw=315694 native_target_estimate=316270 extra_recipe_logical=319586 extra_recipe_estimate=321218 frames=16 ns=173195444
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-183-l6 basis=source-195-l6 family_same=true mode=relative exact=true target_raw=315694 native_target_estimate=316270 extra_recipe_logical=47888 extra_recipe_estimate=42948 frames=16 ns=78498831
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-183-l6 basis=source-187-l6 family_same=true mode=relative exact=true target_raw=315694 native_target_estimate=316270 extra_recipe_logical=49692 extra_recipe_estimate=45151 frames=16 ns=705678083
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-183-l6 basis=compile-l1 family_same=false mode=relative exact=true target_raw=315694 native_target_estimate=316270 extra_recipe_logical=319601 extra_recipe_estimate=321233 frames=16 ns=307069384
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-183-l6 basis=source-187-l1 family_same=true mode=relative exact=true target_raw=315694 native_target_estimate=316270 extra_recipe_logical=319741 extra_recipe_estimate=321373 frames=16 ns=202003063
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-183-l6 basis=source-191-l6 family_same=true mode=relative exact=true target_raw=315694 native_target_estimate=316270 extra_recipe_logical=56367 extra_recipe_estimate=49808 frames=16 ns=84492264
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l6 arm=native-temporal-raw-2 count=2 winner=source-191-l6 raw=316270 chosen=49808
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l6 arm=logical-ratio-2 count=2 winner=source-195-l6 raw=316270 chosen=42948
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l6 arm=token-only-2 count=2 winner=source-187-l6 raw=316270 chosen=45151
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l6 arm=diversified-2 count=2 winner=source-195-l6 raw=316270 chosen=42948
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l6 arm=native-temporal-raw-4 count=2 winner=source-191-l6 raw=316270 chosen=49808
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l6 arm=logical-ratio-4 count=4 winner=source-195-l6 raw=316270 chosen=42948
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l6 arm=token-only-4 count=4 winner=source-195-l6 raw=316270 chosen=42948
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l6 arm=diversified-4 count=4 winner=source-195-l6 raw=316270 chosen=42948
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l6 arm=native-temporal-raw-6 count=2 winner=source-191-l6 raw=316270 chosen=49808
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l6 arm=logical-ratio-6 count=6 winner=source-195-l6 raw=316270 chosen=42948
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l6 arm=token-only-6 count=6 winner=source-195-l6 raw=316270 chosen=42948
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l6 arm=diversified-6 count=6 winner=source-195-l6 raw=316270 chosen=42948
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-183-l6 arm=oracle-all count=10 winner=source-195-l6 raw=316270 chosen=42948
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-195-l1 basis=gofmt-l6 family_same=false mode=relative exact=true target_raw=373256 native_target_estimate=374024 extra_recipe_logical=377113 extra_recipe_estimate=378937 frames=18 ns=206343420
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-195-l1 basis=source-183-l1 family_same=true mode=relative exact=true target_raw=373256 native_target_estimate=374024 extra_recipe_logical=288085 extra_recipe_estimate=250743 frames=18 ns=258390581
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-195-l1 basis=compile-l6 family_same=false mode=relative exact=true target_raw=373256 native_target_estimate=374024 extra_recipe_logical=377399 extra_recipe_estimate=379223 frames=18 ns=206909218
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-195-l1 basis=go-l1 family_same=false mode=relative exact=true target_raw=373256 native_target_estimate=374024 extra_recipe_logical=377442 extra_recipe_estimate=379266 frames=18 ns=196430887
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-195-l1 basis=gofmt-l1 family_same=false mode=relative exact=true target_raw=373256 native_target_estimate=374024 extra_recipe_logical=377372 extra_recipe_estimate=379196 frames=18 ns=194179275
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-195-l1 basis=source-195-l6 family_same=true mode=relative exact=true target_raw=373256 native_target_estimate=374024 extra_recipe_logical=377553 extra_recipe_estimate=379377 frames=18 ns=238705702
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-195-l1 basis=source-187-l6 family_same=true mode=relative exact=true target_raw=373256 native_target_estimate=374024 extra_recipe_logical=377664 extra_recipe_estimate=379488 frames=18 ns=975800284
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-195-l1 basis=compile-l1 family_same=false mode=relative exact=true target_raw=373256 native_target_estimate=374024 extra_recipe_logical=377381 extra_recipe_estimate=379205 frames=18 ns=323088995
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-195-l1 basis=source-187-l1 family_same=true mode=relative exact=true target_raw=373256 native_target_estimate=374024 extra_recipe_logical=255444 extra_recipe_estimate=228032 frames=18 ns=223470727
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-195-l1 basis=source-191-l6 family_same=true mode=relative exact=true target_raw=373256 native_target_estimate=374024 extra_recipe_logical=377344 extra_recipe_estimate=379168 frames=18 ns=254027568
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-195-l1 basis=source-183-l6 family_same=true mode=relative exact=true target_raw=373256 native_target_estimate=374024 extra_recipe_logical=377518 extra_recipe_estimate=379342 frames=18 ns=243323539
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l1 arm=native-temporal-raw-2 count=2 winner=raw raw=374024 chosen=374024
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l1 arm=logical-ratio-2 count=2 winner=source-187-l1 raw=374024 chosen=228032
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l1 arm=token-only-2 count=2 winner=source-187-l1 raw=374024 chosen=228032
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l1 arm=diversified-2 count=2 winner=source-187-l1 raw=374024 chosen=228032
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l1 arm=native-temporal-raw-4 count=2 winner=raw raw=374024 chosen=374024
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l1 arm=logical-ratio-4 count=4 winner=source-187-l1 raw=374024 chosen=228032
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l1 arm=token-only-4 count=4 winner=source-187-l1 raw=374024 chosen=228032
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l1 arm=diversified-4 count=4 winner=source-187-l1 raw=374024 chosen=228032
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l1 arm=native-temporal-raw-6 count=2 winner=raw raw=374024 chosen=374024
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l1 arm=logical-ratio-6 count=6 winner=source-187-l1 raw=374024 chosen=228032
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l1 arm=token-only-6 count=6 winner=source-187-l1 raw=374024 chosen=228032
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l1 arm=diversified-6 count=6 winner=source-187-l1 raw=374024 chosen=228032
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-195-l1 arm=oracle-all count=11 winner=source-187-l1 raw=374024 chosen=228032
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-191-l1 basis=gofmt-l6 family_same=false mode=relative exact=true target_raw=372713 native_target_estimate=373097 extra_recipe_logical=376447 extra_recipe_estimate=378175 frames=17 ns=235289598
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-191-l1 basis=source-183-l1 family_same=true mode=relative exact=true target_raw=372713 native_target_estimate=373097 extra_recipe_logical=258602 extra_recipe_estimate=228801 frames=17 ns=286979957
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-191-l1 basis=compile-l6 family_same=false mode=relative exact=true target_raw=372713 native_target_estimate=373097 extra_recipe_logical=376741 extra_recipe_estimate=378469 frames=17 ns=1068752400
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-191-l1 basis=go-l1 family_same=false mode=relative exact=true target_raw=372713 native_target_estimate=373097 extra_recipe_logical=376779 extra_recipe_estimate=378507 frames=17 ns=446823705
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-191-l1 basis=gofmt-l1 family_same=false mode=relative exact=true target_raw=372713 native_target_estimate=373097 extra_recipe_logical=376701 extra_recipe_estimate=378429 frames=17 ns=497186460
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-191-l1 basis=source-195-l6 family_same=true mode=relative exact=true target_raw=372713 native_target_estimate=373097 extra_recipe_logical=376900 extra_recipe_estimate=378628 frames=17 ns=365905583
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-191-l1 basis=source-187-l6 family_same=true mode=relative exact=true target_raw=372713 native_target_estimate=373097 extra_recipe_logical=376995 extra_recipe_estimate=378723 frames=17 ns=1003679685
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-191-l1 basis=compile-l1 family_same=false mode=relative exact=true target_raw=372713 native_target_estimate=373097 extra_recipe_logical=376720 extra_recipe_estimate=378448 frames=17 ns=390830352
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-191-l1 basis=source-187-l1 family_same=true mode=relative exact=true target_raw=372713 native_target_estimate=373097 extra_recipe_logical=258013 extra_recipe_estimate=214073 frames=17 ns=255072856
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-191-l1 basis=source-191-l6 family_same=true mode=relative exact=true target_raw=372713 native_target_estimate=373097 extra_recipe_logical=376675 extra_recipe_estimate=378403 frames=17 ns=271269540
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-191-l1 basis=source-183-l6 family_same=true mode=relative exact=true target_raw=372713 native_target_estimate=373097 extra_recipe_logical=376847 extra_recipe_estimate=378575 frames=17 ns=212980380
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-191-l1 basis=source-195-l1 family_same=true mode=relative exact=true target_raw=372713 native_target_estimate=373097 extra_recipe_logical=254919 extra_recipe_estimate=223478 frames=17 ns=269535067
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l1 arm=native-temporal-raw-2 count=2 winner=source-195-l1 raw=373097 chosen=223478
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l1 arm=logical-ratio-2 count=2 winner=source-187-l1 raw=373097 chosen=214073
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l1 arm=token-only-2 count=2 winner=source-187-l1 raw=373097 chosen=214073
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l1 arm=diversified-2 count=2 winner=source-187-l1 raw=373097 chosen=214073
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l1 arm=native-temporal-raw-4 count=2 winner=source-195-l1 raw=373097 chosen=223478
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l1 arm=logical-ratio-4 count=4 winner=source-187-l1 raw=373097 chosen=214073
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l1 arm=token-only-4 count=4 winner=source-187-l1 raw=373097 chosen=214073
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l1 arm=diversified-4 count=4 winner=source-187-l1 raw=373097 chosen=214073
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l1 arm=native-temporal-raw-6 count=2 winner=source-195-l1 raw=373097 chosen=223478
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l1 arm=logical-ratio-6 count=6 winner=source-187-l1 raw=373097 chosen=214073
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l1 arm=token-only-6 count=6 winner=source-187-l1 raw=373097 chosen=214073
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l1 arm=diversified-6 count=6 winner=source-187-l1 raw=373097 chosen=214073
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-191-l1 arm=oracle-all count=12 winner=source-187-l1 raw=373097 chosen=214073
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l6 basis=gofmt-l6 family_same=false mode=relative exact=true target_raw=316002 native_target_estimate=316578 extra_recipe_logical=319864 extra_recipe_estimate=321687 frames=18 ns=169196330
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l6 basis=source-183-l1 family_same=true mode=relative exact=true target_raw=316002 native_target_estimate=316578 extra_recipe_logical=320861 extra_recipe_estimate=322684 frames=18 ns=188585177
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l6 basis=compile-l6 family_same=false mode=relative exact=true target_raw=316002 native_target_estimate=316578 extra_recipe_logical=320165 extra_recipe_estimate=321988 frames=18 ns=882260430
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l6 basis=go-l1 family_same=false mode=relative exact=true target_raw=316002 native_target_estimate=316578 extra_recipe_logical=320207 extra_recipe_estimate=322030 frames=18 ns=389485937
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l6 basis=gofmt-l1 family_same=false mode=relative exact=true target_raw=316002 native_target_estimate=316578 extra_recipe_logical=320131 extra_recipe_estimate=321954 frames=18 ns=267458945
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l6 basis=source-195-l6 family_same=true mode=relative exact=true target_raw=316002 native_target_estimate=316578 extra_recipe_logical=105683 extra_recipe_estimate=94465 frames=18 ns=181843023
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l6 basis=source-187-l6 family_same=true mode=relative exact=true target_raw=316002 native_target_estimate=316578 extra_recipe_logical=110766 extra_recipe_estimate=98865 frames=18 ns=189727743
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l6 basis=compile-l1 family_same=false mode=relative exact=true target_raw=316002 native_target_estimate=316578 extra_recipe_logical=320128 extra_recipe_estimate=321951 frames=18 ns=238294484
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l6 basis=source-187-l1 family_same=true mode=relative exact=true target_raw=316002 native_target_estimate=316578 extra_recipe_logical=320278 extra_recipe_estimate=322101 frames=18 ns=236088601
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l6 basis=source-191-l6 family_same=true mode=relative exact=true target_raw=316002 native_target_estimate=316578 extra_recipe_logical=125980 extra_recipe_estimate=103161 frames=18 ns=589468871
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l6 basis=source-183-l6 family_same=true mode=relative exact=true target_raw=316002 native_target_estimate=316578 extra_recipe_logical=99061 extra_recipe_estimate=78571 frames=18 ns=477953205
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l6 basis=source-195-l1 family_same=true mode=relative exact=true target_raw=316002 native_target_estimate=316578 extra_recipe_logical=320696 extra_recipe_estimate=322519 frames=18 ns=263343915
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l6 basis=source-191-l1 family_same=true mode=relative exact=true target_raw=316002 native_target_estimate=316578 extra_recipe_logical=320182 extra_recipe_estimate=322005 frames=18 ns=214734166
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l6 arm=native-temporal-raw-2 count=2 winner=raw raw=316578 chosen=316578
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l6 arm=logical-ratio-2 count=2 winner=source-183-l6 raw=316578 chosen=78571
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l6 arm=token-only-2 count=2 winner=source-183-l6 raw=316578 chosen=78571
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l6 arm=diversified-2 count=2 winner=source-183-l6 raw=316578 chosen=78571
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l6 arm=native-temporal-raw-4 count=3 winner=source-187-l6 raw=316578 chosen=98865
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l6 arm=logical-ratio-4 count=4 winner=source-183-l6 raw=316578 chosen=78571
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l6 arm=token-only-4 count=4 winner=source-183-l6 raw=316578 chosen=78571
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l6 arm=diversified-4 count=4 winner=source-183-l6 raw=316578 chosen=78571
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l6 arm=native-temporal-raw-6 count=3 winner=source-187-l6 raw=316578 chosen=98865
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l6 arm=logical-ratio-6 count=6 winner=source-183-l6 raw=316578 chosen=78571
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l6 arm=token-only-6 count=6 winner=source-183-l6 raw=316578 chosen=78571
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l6 arm=diversified-6 count=6 winner=source-183-l6 raw=316578 chosen=78571
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l6 arm=oracle-all count=13 winner=source-183-l6 raw=316578 chosen=78571
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l1 basis=gofmt-l6 family_same=false mode=relative exact=true target_raw=373207 native_target_estimate=373687 extra_recipe_logical=377053 extra_recipe_estimate=378876 frames=18 ns=244880881
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l1 basis=source-183-l1 family_same=true mode=relative exact=true target_raw=373207 native_target_estimate=373687 extra_recipe_logical=300885 extra_recipe_estimate=269133 frames=18 ns=259736521
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l1 basis=compile-l6 family_same=false mode=relative exact=true target_raw=373207 native_target_estimate=373687 extra_recipe_logical=377354 extra_recipe_estimate=379177 frames=18 ns=233326755
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l1 basis=go-l1 family_same=false mode=relative exact=true target_raw=373207 native_target_estimate=373687 extra_recipe_logical=377388 extra_recipe_estimate=379211 frames=18 ns=237587009
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l1 basis=gofmt-l1 family_same=false mode=relative exact=true target_raw=373207 native_target_estimate=373687 extra_recipe_logical=377315 extra_recipe_estimate=379138 frames=18 ns=925421976
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l1 basis=source-195-l6 family_same=true mode=relative exact=true target_raw=373207 native_target_estimate=373687 extra_recipe_logical=377511 extra_recipe_estimate=379334 frames=18 ns=349845650
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l1 basis=source-187-l6 family_same=true mode=relative exact=true target_raw=373207 native_target_estimate=373687 extra_recipe_logical=377611 extra_recipe_estimate=379434 frames=18 ns=260039750
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l1 basis=compile-l1 family_same=false mode=relative exact=true target_raw=373207 native_target_estimate=373687 extra_recipe_logical=377327 extra_recipe_estimate=379150 frames=18 ns=217772014
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l1 basis=source-187-l1 family_same=true mode=relative exact=true target_raw=373207 native_target_estimate=373687 extra_recipe_logical=304816 extra_recipe_estimate=276240 frames=18 ns=193302403
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l1 basis=source-191-l6 family_same=true mode=relative exact=true target_raw=373207 native_target_estimate=373687 extra_recipe_logical=377286 extra_recipe_estimate=379109 frames=18 ns=208830657
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l1 basis=source-183-l6 family_same=true mode=relative exact=true target_raw=373207 native_target_estimate=373687 extra_recipe_logical=377460 extra_recipe_estimate=379283 frames=18 ns=188586920
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l1 basis=source-195-l1 family_same=true mode=relative exact=true target_raw=373207 native_target_estimate=373687 extra_recipe_logical=308978 extra_recipe_estimate=279849 frames=18 ns=210503995
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l1 basis=source-191-l1 family_same=true mode=relative exact=true target_raw=373207 native_target_estimate=373687 extra_recipe_logical=310363 extra_recipe_estimate=280800 frames=18 ns=459473898
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=source-179-l1 basis=source-179-l6 family_same=true mode=relative exact=true target_raw=373207 native_target_estimate=373687 extra_recipe_logical=377643 extra_recipe_estimate=379466 frames=18 ns=392043095
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l1 arm=native-temporal-raw-2 count=2 winner=raw raw=373687 chosen=373687
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l1 arm=logical-ratio-2 count=2 winner=source-183-l1 raw=373687 chosen=269133
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l1 arm=token-only-2 count=2 winner=source-187-l1 raw=373687 chosen=276240
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l1 arm=diversified-2 count=2 winner=source-183-l1 raw=373687 chosen=269133
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l1 arm=native-temporal-raw-4 count=2 winner=raw raw=373687 chosen=373687
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l1 arm=logical-ratio-4 count=4 winner=source-183-l1 raw=373687 chosen=269133
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l1 arm=token-only-4 count=4 winner=source-183-l1 raw=373687 chosen=269133
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l1 arm=diversified-4 count=4 winner=source-183-l1 raw=373687 chosen=269133
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l1 arm=native-temporal-raw-6 count=2 winner=raw raw=373687 chosen=373687
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l1 arm=logical-ratio-6 count=6 winner=source-183-l1 raw=373687 chosen=269133
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l1 arm=token-only-6 count=6 winner=source-183-l1 raw=373687 chosen=269133
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l1 arm=diversified-6 count=6 winner=source-183-l1 raw=373687 chosen=269133
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=source-179-l1 arm=oracle-all count=14 winner=source-183-l1 raw=373687 chosen=269133
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=go-l6 basis=gofmt-l6 family_same=false mode=relative exact=true target_raw=268763 native_target_estimate=269147 extra_recipe_logical=269447 extra_recipe_estimate=214630 frames=7 ns=154063187
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=go-l6 basis=source-183-l1 family_same=false mode=relative exact=true target_raw=268763 native_target_estimate=269147 extra_recipe_logical=291345 extra_recipe_estimate=270920 frames=7 ns=153799649
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=go-l6 basis=compile-l6 family_same=false mode=relative exact=true target_raw=268763 native_target_estimate=269147 extra_recipe_logical=275003 extra_recipe_estimate=255214 frames=7 ns=149745046
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=go-l6 basis=go-l1 family_same=true mode=relative exact=true target_raw=268763 native_target_estimate=269147 extra_recipe_logical=279116 extra_recipe_estimate=272084 frames=7 ns=149159461
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=go-l6 basis=gofmt-l1 family_same=false mode=relative exact=true target_raw=268763 native_target_estimate=269147 extra_recipe_logical=271630 extra_recipe_estimate=272398 frames=7 ns=160125237
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=go-l6 basis=source-195-l6 family_same=false mode=relative exact=true target_raw=268763 native_target_estimate=269147 extra_recipe_logical=290799 extra_recipe_estimate=270374 frames=7 ns=112895975
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=go-l6 basis=source-187-l6 family_same=false mode=relative exact=true target_raw=268763 native_target_estimate=269147 extra_recipe_logical=290891 extra_recipe_estimate=270466 frames=7 ns=171494888
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=go-l6 basis=compile-l1 family_same=false mode=relative exact=true target_raw=268763 native_target_estimate=269147 extra_recipe_logical=271659 extra_recipe_estimate=272427 frames=7 ns=153157148
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=go-l6 basis=source-187-l1 family_same=false mode=relative exact=true target_raw=268763 native_target_estimate=269147 extra_recipe_logical=290757 extra_recipe_estimate=270332 frames=7 ns=133277437
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=go-l6 basis=source-191-l6 family_same=false mode=relative exact=true target_raw=268763 native_target_estimate=269147 extra_recipe_logical=290576 extra_recipe_estimate=270151 frames=7 ns=124380500
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=go-l6 basis=source-183-l6 family_same=false mode=relative exact=true target_raw=268763 native_target_estimate=269147 extra_recipe_logical=290756 extra_recipe_estimate=270331 frames=7 ns=164547472
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=go-l6 basis=source-195-l1 family_same=false mode=relative exact=true target_raw=268763 native_target_estimate=269147 extra_recipe_logical=291182 extra_recipe_estimate=270757 frames=7 ns=360653896
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=go-l6 basis=source-191-l1 family_same=false mode=relative exact=true target_raw=268763 native_target_estimate=269147 extra_recipe_logical=290651 extra_recipe_estimate=270226 frames=7 ns=139721180
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=go-l6 basis=source-179-l6 family_same=false mode=relative exact=true target_raw=268763 native_target_estimate=269147 extra_recipe_logical=290945 extra_recipe_estimate=270520 frames=7 ns=113869186
+    zeros3_backlog_kin1550_test.go:18: compile1550 target=go-l6 basis=source-179-l1 family_same=false mode=relative exact=true target_raw=268763 native_target_estimate=269147 extra_recipe_logical=290859 extra_recipe_estimate=270434 frames=7 ns=163055932
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l6 arm=native-temporal-raw-2 count=2 winner=gofmt-l6 raw=269147 chosen=214630
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l6 arm=logical-ratio-2 count=2 winner=gofmt-l6 raw=269147 chosen=214630
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l6 arm=token-only-2 count=2 winner=gofmt-l6 raw=269147 chosen=214630
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l6 arm=diversified-2 count=2 winner=gofmt-l6 raw=269147 chosen=214630
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l6 arm=native-temporal-raw-4 count=2 winner=gofmt-l6 raw=269147 chosen=214630
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l6 arm=logical-ratio-4 count=3 winner=gofmt-l6 raw=269147 chosen=214630
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l6 arm=token-only-4 count=4 winner=gofmt-l6 raw=269147 chosen=214630
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l6 arm=diversified-4 count=4 winner=gofmt-l6 raw=269147 chosen=214630
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l6 arm=native-temporal-raw-6 count=2 winner=gofmt-l6 raw=269147 chosen=214630
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l6 arm=logical-ratio-6 count=3 winner=gofmt-l6 raw=269147 chosen=214630
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l6 arm=token-only-6 count=6 winner=gofmt-l6 raw=269147 chosen=214630
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l6 arm=diversified-6 count=6 winner=gofmt-l6 raw=269147 chosen=214630
+    zeros3_backlog_kin1550_test.go:74: choice1550 target=go-l6 arm=oracle-all count=15 winner=gofmt-l6 raw=269147 chosen=214630
+    zeros3_backlog_kin1550_test.go:76: aggregate1550 arm=native-temporal-raw-2 stats={raw:4888921 chosen:3957590 calls:29 improved:8}
+    zeros3_backlog_kin1550_test.go:76: aggregate1550 arm=logical-ratio-2 stats={raw:4888921 chosen:3007202 calls:29 improved:13}
+    zeros3_backlog_kin1550_test.go:76: aggregate1550 arm=token-only-2 stats={raw:4888921 chosen:3030414 calls:29 improved:13}
+    zeros3_backlog_kin1550_test.go:76: aggregate1550 arm=diversified-2 stats={raw:4888921 chosen:3007202 calls:29 improved:13}
+    zeros3_backlog_kin1550_test.go:76: aggregate1550 arm=native-temporal-raw-4 stats={raw:4888921 chosen:3739877 calls:37 improved:9}
+    zeros3_backlog_kin1550_test.go:76: aggregate1550 arm=logical-ratio-4 stats={raw:4888921 chosen:3007202 calls:52 improved:13}
+    zeros3_backlog_kin1550_test.go:76: aggregate1550 arm=token-only-4 stats={raw:4888921 chosen:3007202 calls:54 improved:13}
+    zeros3_backlog_kin1550_test.go:76: aggregate1550 arm=diversified-4 stats={raw:4888921 chosen:3007202 calls:54 improved:13}
+    zeros3_backlog_kin1550_test.go:76: aggregate1550 arm=native-temporal-raw-6 stats={raw:4888921 chosen:3739877 calls:40 improved:9}
+    zeros3_backlog_kin1550_test.go:76: aggregate1550 arm=logical-ratio-6 stats={raw:4888921 chosen:3007202 calls:67 improved:13}
+    zeros3_backlog_kin1550_test.go:76: aggregate1550 arm=token-only-6 stats={raw:4888921 chosen:3007202 calls:72 improved:13}
+    zeros3_backlog_kin1550_test.go:76: aggregate1550 arm=diversified-6 stats={raw:4888921 chosen:3007202 calls:72 improved:13}
+    zeros3_backlog_kin1550_test.go:76: aggregate1550 arm=oracle-all stats={raw:4888921 chosen:3007202 calls:120 improved:13}
+--- PASS: TestBacklogKinNormalized1550 (34.88s)
+PASS
