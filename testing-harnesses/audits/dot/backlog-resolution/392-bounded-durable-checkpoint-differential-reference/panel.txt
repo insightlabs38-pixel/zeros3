@@ -1,0 +1,16 @@
+=== RUN   TestBacklogCheckpointChain392
+    zeros3_backlog_checkpointchain392_test.go:203: epoch=0 base=true current=4096 history=0 native=305650 actual_record=215692 chain_depth=1 durable_stage=808.561µs exact_recovery=6.737243ms total_record_bytes=215692 full_zip=215619
+    zeros3_backlog_checkpointchain392_test.go:203: epoch=1 base=false current=4096 history=41 native=309975 actual_record=7817 chain_depth=2 durable_stage=84.027µs exact_recovery=9.954621ms total_record_bytes=223509 full_zip=435491
+    zeros3_backlog_checkpointchain392_test.go:203: epoch=2 base=false current=4096 history=82 native=314213 actual_record=7863 chain_depth=3 durable_stage=71.468µs exact_recovery=8.592955ms total_record_bytes=231372 full_zip=659386
+    zeros3_backlog_checkpointchain392_test.go:203: epoch=3 base=false current=4096 history=123 native=318442 actual_record=7847 chain_depth=4 durable_stage=89.495µs exact_recovery=13.827088ms total_record_bytes=239219 full_zip=887428
+    zeros3_backlog_checkpointchain392_test.go:203: epoch=4 base=true current=4096 history=164 native=322701 actual_record=232565 chain_depth=1 durable_stage=563.261µs exact_recovery=6.745817ms total_record_bytes=471784 full_zip=1118951
+    zeros3_backlog_checkpointchain392_test.go:203: epoch=5 base=false current=4137 history=205 native=329963 actual_record=10208 chain_depth=2 durable_stage=195.345µs exact_recovery=12.282748ms total_record_bytes=481992 full_zip=1356625
+    zeros3_backlog_checkpointchain392_test.go:203: epoch=6 base=false current=4178 history=246 native=337230 actual_record=10203 chain_depth=3 durable_stage=333.143µs exact_recovery=14.4769ms total_record_bytes=492195 full_zip=1600774
+    zeros3_backlog_checkpointchain392_test.go:203: epoch=7 base=false current=4219 history=287 native=344458 actual_record=10240 chain_depth=4 durable_stage=93.22µs exact_recovery=10.453885ms total_record_bytes=502435 full_zip=1850964
+    zeros3_backlog_checkpointchain392_test.go:203: epoch=8 base=true current=4260 history=328 native=351785 actual_record=258529 chain_depth=1 durable_stage=343.008µs exact_recovery=5.46305ms total_record_bytes=760964 full_zip=2107232
+    zeros3_backlog_checkpointchain392_test.go:256: native_adopted_epoch=0 exact_checkpoint_sequence=4097 all_current_roots=4260 deep=true
+    zeros3_backlog_checkpointchain392_test.go:256: native_adopted_epoch=3 exact_checkpoint_sequence=4220 all_current_roots=4260 deep=true
+    zeros3_backlog_checkpointchain392_test.go:256: native_adopted_epoch=5 exact_checkpoint_sequence=4343 all_current_roots=4260 deep=true
+    zeros3_backlog_checkpointchain392_test.go:256: native_adopted_epoch=8 exact_checkpoint_sequence=4589 all_current_roots=4260 deep=true
+--- PASS: TestBacklogCheckpointChain392 (0.67s)
+PASS

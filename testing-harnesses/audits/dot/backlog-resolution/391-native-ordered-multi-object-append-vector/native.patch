@@ -1,0 +1,388 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -121,55 +121,55 @@
+ //    38734    HTTP routing and S3 operation handlers
+ //    39633    Conditional operations (PUT/GET/HEAD preconditions)
+ //    39853    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+-//    41014    Durable operation receipts (DF146)
+-//    43217    CopyObject
+-//    43530    Multipart upload
+-//    45546    Stats and reachability scanning
+-//    50362    Verify
+-//    51246    Store locking and safe offline GC
+-//    51596    Offline compaction (`zeros3 compact`)
+-//    53371    Pack reclamation and repacking (`zeros3 repack`)
+-//    55735    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    56195    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    60851    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    61510    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    62422    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    63689    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    68159    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    71478    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+-//    72683    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    73683    Delta sync client, credentials, and parallel transfer
+-//    78513    Bulk logical-chunk transport (v2)
+-//    79454    Recursive directory sync
+-//    80419    Remote replication (`zeros3 replicate`)
+-//    81801    Peer-assisted corruption repair (`zeros3 repair`)
+-//    82787    Namespace (prefix/bucket) replication
+-//    85718    Copy-on-write namespace fork (`zeros3 fork`)
+-//    85926    Snapshots and restore
+-//    88615    Structural diff and inspect (introspection)
+-//    89183    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+-//    89883    Bundles read in place, tar streams, online export (DF151)
+-//    93464    Portable snapshot bundles (`zeros3 bundle`)
+-//    95427    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    96307    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   116395    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   130501    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   139087    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   140184    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   141323    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   142760    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   143997    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   145452    Verified decoded-window cache (B9)
+-//   148225    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   149570    Windowed and estimated similarity deltas (extracted dcore)
+-//   152250    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   160437    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   166709    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   168930    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+-//   173607    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+-//   175927    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+-//   180674    CLI dispatch, HTTP server/startup, and main
+-//   201362    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    41430    Durable operation receipts (DF146)
++//    43633    CopyObject
++//    43946    Multipart upload
++//    45962    Stats and reachability scanning
++//    50778    Verify
++//    51662    Store locking and safe offline GC
++//    52012    Offline compaction (`zeros3 compact`)
++//    53787    Pack reclamation and repacking (`zeros3 repack`)
++//    56151    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    56611    Online maintenance: epochs, pins, live GC and repack (B4)
++//    61267    Optimization scheduling: dirty families, bounded slices (DF27)
++//    61926    Physical tiers: status and pack movement (`zeros3 tier`)
++//    62838    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    64105    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    68575    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    71894    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
++//    73099    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    74099    Delta sync client, credentials, and parallel transfer
++//    78929    Bulk logical-chunk transport (v2)
++//    79870    Recursive directory sync
++//    80835    Remote replication (`zeros3 replicate`)
++//    82217    Peer-assisted corruption repair (`zeros3 repair`)
++//    83203    Namespace (prefix/bucket) replication
++//    86134    Copy-on-write namespace fork (`zeros3 fork`)
++//    86342    Snapshots and restore
++//    89031    Structural diff and inspect (introspection)
++//    89599    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
++//    90299    Bundles read in place, tar streams, online export (DF151)
++//    93880    Portable snapshot bundles (`zeros3 bundle`)
++//    95843    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    96723    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   116811    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   130917    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   139503    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   140600    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   141739    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   143176    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   144413    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   145868    Verified decoded-window cache (B9)
++//   148641    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   149986    Windowed and estimated similarity deltas (extracted dcore)
++//   152666    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   160853    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   167125    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   169346    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
++//   174023    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
++//   176343    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
++//   181090    CLI dispatch, HTTP server/startup, and main
++//   201778    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -40462,6 +40462,43 @@
+ // checked bodies of small members, or the one streamed body, whose digests are then
+ // checked before the commit. The members' answers are their own prefixes of the new root.
+ func (s *Store) extendObject(cur *objectEntry, sm *servedManifest, members []*appendMember, body io.Reader, ws []io.Writer, dig *appendDigests) (*objectEntry, error) {
++	p, err := s.prepareAppend(cur, sm, members, body, ws, dig)
++	if err != nil {
++		return nil, err
++	}
++	if p.existing != nil {
++		return p.existing, nil
++	}
++	defer p.intent.ingested.finishIngest()
++	entry, _, err := s.publish(p.intent)
++	if err != nil {
++		return nil, err
++	}
++	p.settle(s, entry)
++	return entry, nil
++}
++
++type preparedAppend struct {
++	existing *objectEntry
++	intent   publicationIntent
++	state    appendState
++	baseSHA  [32]byte
++	cur      *objectEntry
++	last     *appendMember
++}
++
++func (p *preparedAppend) settle(s *Store, entry *objectEntry) {
++	p.last.req.op.done(true)
++	st := p.state // cache only digest state, not the prepared publication/body
++	st.sum = entry.manifestSHA256
++	s.appendStates.put(&st, p.baseSHA)
++	if p.cur != nil {
++		s.mcache.forget(p.baseSHA)
++	}
++	s.mcache.get(entry.manifestSHA256, entry.manifestUUID, func() (*servedManifest, error) { return newServedManifest(p.intent.man, entry.manifestSHA256) })
++}
++
++func (s *Store) prepareAppend(cur *objectEntry, sm *servedManifest, members []*appendMember, body io.Reader, ws []io.Writer, dig *appendDigests) (*preparedAppend, error) {
+ 	first, last := &members[0].req, members[len(members)-1]
+ 	var size int64
+ 	var baseSHA [32]byte
+@@ -40492,7 +40529,7 @@
+ 		total = int64(len(data))
+ 		if total == 0 && cur != nil {
+ 			last.req.op.done(false)
+-			return cur, nil // nothing to add: the object is already the result
++			return &preparedAppend{existing: cur}, nil // nothing to add: the object is already the result
+ 		}
+ 		objSHA.Write(data)
+ 	}
+@@ -40565,7 +40602,12 @@
+ 		refs = append(refs, ing.chunks...)
+ 		st.stable, st.pos, st.roll, st.rechunk = max(st.stable, len(refs)-1), -1, 0, false
+ 	}
+-	defer ing.finishIngest()
++	handed := false
++	defer func() {
++		if !handed {
++			ing.finishIngest()
++		}
++	}()
+ 
+ 	if st.sha, err = objSHA.(encoding.BinaryMarshaler).MarshalBinary(); err == nil {
+ 		st.md5, err = objMD5.(encoding.BinaryMarshaler).MarshalBinary()
+@@ -40602,7 +40644,7 @@
+ 	man.resume = digestResumeOf(st.sha, st.md5, open)
+ 	man = s.pageManifest(man)
+ 	st.stable = len(man.Chunks) - open
+-	entry, _, err := s.publish(publicationIntent{bucket: first.bucket, key: first.key, man: man, ingested: &ing, check: func(now *objectEntry, exists bool) error {
++	intent := publicationIntent{bucket: first.bucket, key: first.key, man: man, ingested: &ing, check: func(now *objectEntry, exists bool) error {
+ 		if exists != (cur != nil) || exists && now.manifestSHA256 != baseSHA {
+ 			return errInvalidWriteOffset
+ 		}
+@@ -40611,19 +40653,185 @@
+ 			return errRootExtends
+ 		}
+ 		return nil
+-	}})
++	}}
++	handed = true
++	return &preparedAppend{intent: intent, state: st, baseSHA: baseSHA, cur: cur, last: last}, nil
++}
++
++// ObjectAppendItem is one independent buffered append with its expected current
++// byte offset. Data is borrowed until AppendObjects returns. ContentType and
++// Metadata apply to a new object only, as with ordinary append.
++type ObjectAppendItem struct {
++	Bucket, Key string
++	Offset      int64
++	Data        []byte
++	ContentType string
++	Metadata    map[string]string
++}
++
++// ObjectAppendOutcome describes a member's own committed root. A failed member
++// has Err set; other members may succeed. This is not an all-or-nothing API or
++// an operation-ID replay protocol.
++type ObjectAppendOutcome struct {
++	Size               int64
++	ETag, ManifestUUID string
++	ManifestSHA256     [32]byte
++	Err                error
++}
++
++func objectAppendOutcome(e *objectEntry, err error) ObjectAppendOutcome {
+ 	if err != nil {
+-		return nil, err
++		return ObjectAppendOutcome{Err: err}
+ 	}
+-	last.req.op.done(true)
+-	st.sum = entry.manifestSHA256
+-	s.appendStates.put(&st, baseSHA)
+-	if cur != nil {
+-		s.mcache.forget(baseSHA)
++	return ObjectAppendOutcome{Size: e.size, ETag: e.etag, ManifestUUID: e.manifestUUID, ManifestSHA256: e.manifestSHA256}
++}
++
++// AppendObjects groups independent small appends through the ordinary native
++// root queue. Groups are bounded by count and bytes, and a repeated key starts
++// the next group, so its expected offset is evaluated after its predecessor.
++func (s *Store) AppendObjects(parts []ObjectAppendItem) []ObjectAppendOutcome {
++	out := make([]ObjectAppendOutcome, len(parts))
++	if s.sharedOpen {
++		for i := range out {
++			out[i].Err = errors.New("append objects: the store is open read-only")
++		}
++		return out
+ 	}
+-	// The next append reads this root: serve it the manifest just written instead of loading and parsing it.
+-	s.mcache.get(entry.manifestSHA256, entry.manifestUUID, func() (*servedManifest, error) { return newServedManifest(man, entry.manifestSHA256) })
+-	return entry, nil
++	for start := 0; start < len(parts); {
++		seen := map[string]bool{}
++		end, bytes := start, 0
++		for end < len(parts) && end-start < 32 {
++			p := parts[end]
++			key := nsKey(p.Bucket, p.Key)
++			if end > start && (seen[key] || len(p.Data) >= appendBufferedBytes || bytes+len(p.Data) > 8*appendBufferedBytes) {
++				break
++			}
++			seen[key] = true
++			bytes += len(p.Data)
++			end++
++			if len(p.Data) >= appendBufferedBytes {
++				break
++			}
++		}
++		s.appendObjectsGroup(parts[start:end], out[start:end])
++		start = end
++	}
++	return out
++}
++
++func (s *Store) appendObjectsGroup(parts []ObjectAppendItem, out []ObjectAppendOutcome) {
++	done := s.beginOp()
++	defer done()
++	prepared := make([]*preparedAppend, len(parts))
++	defer func() {
++		for _, p := range prepared {
++			if p != nil && p.intent.ingested != nil {
++				p.intent.ingested.finishIngest()
++			}
++		}
++	}()
++	var next atomic.Int64
++	var wg sync.WaitGroup
++	for range min(len(parts), max(1, min(4, runtime.GOMAXPROCS(0)))) {
++		wg.Go(func() {
++			for {
++				i := int(next.Add(1)) - 1
++				if i >= len(parts) {
++					return
++				}
++				p := &parts[i]
++				if p.Bucket == "" || p.Key == "" || strings.ContainsRune(p.Bucket, '\x00') || strings.ContainsRune(p.Key, '\x00') || p.Offset < 0 || p.Offset > math.MaxInt64-int64(len(p.Data)) {
++					out[i].Err = errInvalidWriteOffset
++					continue
++				}
++				req := appendRequest{bucket: p.Bucket, key: p.Key, off: p.Offset, size: int64(len(p.Data)), contentType: cmp.Or(p.ContentType, "application/octet-stream"), metadata: p.Metadata}
++				if !req.small() {
++					e, err := s.appendObject(req, bytes.NewReader(p.Data))
++					out[i] = objectAppendOutcome(e, err)
++					continue
++				}
++				cur, sm, err := s.appendBase(req.bucket, req.key)
++				if err == nil {
++					var size int64
++					if cur != nil {
++						size = cur.size
++					}
++					if size != req.off {
++						err = errInvalidWriteOffset
++					}
++				}
++				if err != nil {
++					out[i].Err = err
++					continue
++				}
++				m := &appendMember{req: req, data: p.Data, sum: sha256.Sum256(p.Data), haveSum: true}
++				prepared[i], err = s.prepareAppend(cur, sm, []*appendMember{m}, nil, nil, nil)
++				if err != nil {
++					out[i].Err = err
++				}
++			}
++		})
++	}
++	wg.Wait()
++	var reqs []*rootCommitReq
++	var indices []int
++	var charge int
++	flush := func() {
++		if len(reqs) == 0 {
++			return
++		}
++		s.submitRootCommits(reqs)
++		for k, r := range reqs {
++			i := indices[k]
++			if r.err == nil {
++				prepared[i].settle(s, r.entry)
++			}
++			out[i] = objectAppendOutcome(r.entry, r.err)
++			s.lanes.kick(nsKey(parts[i].Bucket, parts[i].Key))
++		}
++		fireTestHook(hookAfterApplyBeforeResponse)
++		reqs = nil
++		indices = nil
++		charge = 0
++	}
++	for i, p := range prepared {
++		if p == nil {
++			continue
++		}
++		if p.existing != nil {
++			out[i] = objectAppendOutcome(p.existing, nil)
++			continue
++		}
++		in := p.intent
++		fireTestHook(hookPublicationPrepared)
++		var id string
++		var sum [32]byte
++		var recs []segRecord
++		var ok bool
++		var err error
++		if s.txnOn() {
++			id, sum, recs, ok, err = s.prepareDeferred(in.man, in.ingested)
++		}
++		if err == nil && !ok {
++			id, sum, err = s.publishManifestJoined(in.man, in.ingested)
++		}
++		if err != nil {
++			out[i].Err = err
++			continue
++		}
++		fireTestHook(hookAfterManifestPublished)
++		n := 0
++		for _, r := range recs {
++			n += len(r.data)
++		}
++		if len(reqs) > 0 && txnGroupMaxBytes > 0 && s.txnOn() && charge+n > txnGroupMaxBytes {
++			flush()
++		}
++		reqs = append(reqs, &rootCommitReq{bucket: in.bucket, key: in.key, manUUID: id, manSHA: sum, man: in.man, check: in.check, seg: recs})
++		indices = append(indices, i)
++		charge += n
++	}
++	flush()
+ }
+ 
+ // appendMember is one small append on its way through its object's lane.
+@@ -137258,7 +137466,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9abb43b181d30ba99a6df37f88751bb5928866ff5944096f8fafc4484367249a"
++const rgProducerSource = "4cfb1275eed686b4b23e22c05b030f23879d29e5ff7f50fd7bcc4c8f091697b8"
+ 
+ // END rgProducerSource
+ 

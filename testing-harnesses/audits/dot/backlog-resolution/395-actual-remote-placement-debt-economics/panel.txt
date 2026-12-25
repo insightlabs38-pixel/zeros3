@@ -1,0 +1,32 @@
+=== RUN   TestBacklogPlacementDebt395
+    zeros3_backlog_placementdebt395_test.go:272: arm=25 phase=pre actual_pack=1317d71383f1 size=1052976 kept_stored=917504 cold_misplaced_stored=131072 cold_misplaced_logical=131072 action=deferred
+    zeros3_backlog_placementdebt395_test.go:272: arm=25 phase=pre actual_pack=6dee9f7c1313 size=1053592 kept_stored=917504 cold_misplaced_stored=131072 cold_misplaced_logical=131072 action=deferred
+    zeros3_backlog_placementdebt395_test.go:272: arm=25 phase=pre actual_pack=9cd931dd1cd1 size=1054176 kept_stored=786432 cold_misplaced_stored=262144 cold_misplaced_logical=262144 action=rewrite
+    zeros3_backlog_placementdebt395_test.go:272: arm=25 phase=pre actual_pack=c2a1e07ce48f size=1052840 kept_stored=655360 cold_misplaced_stored=393216 cold_misplaced_logical=393216 action=rewrite
+    zeros3_backlog_placementdebt395_test.go:272: arm=25 pass=0 before_hold_advance=true packs=2 source=2107016 deferred_logical=262144 remote_bytes=0 held=0 local_allocated=3629056
+    zeros3_backlog_placementdebt395_test.go:272: arm=25 pass=1 before_hold_advance=true packs=0 source=0 deferred_logical=262144 remote_bytes=0 held=0 local_allocated=3629056
+    zeros3_backlog_placementdebt395_test.go:272: arm=25 pass=2 before_hold_advance=true packs=0 source=0 deferred_logical=262144 remote_bytes=0 held=0 local_allocated=3629056
+    zeros3_backlog_placementdebt395_test.go:272: arm=25 pass=3 before_hold_advance=true packs=0 source=0 deferred_logical=262144 remote_bytes=0 held=0 local_allocated=3629056
+    zeros3_backlog_placementdebt395_test.go:272: arm=25 phase=final actual_pack=1317d71383f1 size=1052976 kept_stored=917504 cold_misplaced_stored=131072 cold_misplaced_logical=131072 action=deferred
+    zeros3_backlog_placementdebt395_test.go:272: arm=25 phase=final actual_pack=6dee9f7c1313 size=1053592 kept_stored=917504 cold_misplaced_stored=131072 cold_misplaced_logical=131072 action=deferred
+    zeros3_backlog_placementdebt395_test.go:272: arm=25 final_pack_allocated=3506176 actual_remote_object_bytes=140065 actual_rewrite_source_bytes=2107016 actual_upload_request_bytes=140065 actual_get_response_bytes=152144 actual_requests=6 deferred_logical=262144 held=0
+    zeros3_backlog_placementdebt395_test.go:273: arm=0 phase=pre actual_pack=58e7967c7da6 size=1052976 kept_stored=917504 cold_misplaced_stored=131072 cold_misplaced_logical=131072 action=rewrite
+    zeros3_backlog_placementdebt395_test.go:273: arm=0 phase=pre actual_pack=b7ed7d66a07f size=1053592 kept_stored=917504 cold_misplaced_stored=131072 cold_misplaced_logical=131072 action=rewrite
+    zeros3_backlog_placementdebt395_test.go:273: arm=0 phase=pre actual_pack=c1ccd3435679 size=1054176 kept_stored=786432 cold_misplaced_stored=262144 cold_misplaced_logical=262144 action=rewrite
+    zeros3_backlog_placementdebt395_test.go:273: arm=0 phase=pre actual_pack=da95ab919896 size=1052840 kept_stored=655360 cold_misplaced_stored=393216 cold_misplaced_logical=393216 action=rewrite
+    zeros3_backlog_placementdebt395_test.go:273: arm=0 pass=0 before_hold_advance=true packs=4 source=4213584 deferred_logical=0 remote_bytes=0 held=0 local_allocated=1871872
+    zeros3_backlog_placementdebt395_test.go:273: arm=0 pass=1 before_hold_advance=true packs=0 source=0 deferred_logical=0 remote_bytes=0 held=0 local_allocated=1871872
+    zeros3_backlog_placementdebt395_test.go:273: arm=0 pass=2 before_hold_advance=true packs=0 source=0 deferred_logical=0 remote_bytes=0 held=0 local_allocated=1871872
+    zeros3_backlog_placementdebt395_test.go:273: arm=0 pass=3 before_hold_advance=true packs=0 source=0 deferred_logical=0 remote_bytes=0 held=0 local_allocated=1871872
+    zeros3_backlog_placementdebt395_test.go:273: arm=0 final_pack_allocated=1703936 actual_remote_object_bytes=192946 actual_rewrite_source_bytes=4213584 actual_upload_request_bytes=192946 actual_get_response_bytes=207980 actual_requests=6 deferred_logical=0 held=0
+    zeros3_backlog_placementdebt395_test.go:285: normalized_remote_local_price_ratio=0.10 rewrite_byte_days_per_byte=0.01 local_minus_remote_byte_days_per_day=1796952 extra_one_time_byte_days=31937 break_even_days=0.017773085634623834
+    zeros3_backlog_placementdebt395_test.go:285: normalized_remote_local_price_ratio=0.10 rewrite_byte_days_per_byte=0.10 local_minus_remote_byte_days_per_day=1796952 extra_one_time_byte_days=221529 break_even_days=0.12328015012533171
+    zeros3_backlog_placementdebt395_test.go:285: normalized_remote_local_price_ratio=0.10 rewrite_byte_days_per_byte=1.00 local_minus_remote_byte_days_per_day=1796952 extra_one_time_byte_days=2117440 break_even_days=1.1783507950324104
+    zeros3_backlog_placementdebt395_test.go:285: normalized_remote_local_price_ratio=0.50 rewrite_byte_days_per_byte=0.01 local_minus_remote_byte_days_per_day=1775800 extra_one_time_byte_days=31937 break_even_days=0.0179847893864144
+    zeros3_backlog_placementdebt395_test.go:285: normalized_remote_local_price_ratio=0.50 rewrite_byte_days_per_byte=0.10 local_minus_remote_byte_days_per_day=1775800 extra_one_time_byte_days=221529 break_even_days=0.12474859915210024
+    zeros3_backlog_placementdebt395_test.go:285: normalized_remote_local_price_ratio=0.50 rewrite_byte_days_per_byte=1.00 local_minus_remote_byte_days_per_day=1775800 extra_one_time_byte_days=2117440 break_even_days=1.1923866968089585
+    zeros3_backlog_placementdebt395_test.go:285: normalized_remote_local_price_ratio=1.00 rewrite_byte_days_per_byte=0.01 local_minus_remote_byte_days_per_day=1749359 extra_one_time_byte_days=31937 break_even_days=0.018256618567143737
+    zeros3_backlog_placementdebt395_test.go:285: normalized_remote_local_price_ratio=1.00 rewrite_byte_days_per_byte=0.10 local_minus_remote_byte_days_per_day=1749359 extra_one_time_byte_days=221529 break_even_days=0.1266340985469535
+    zeros3_backlog_placementdebt395_test.go:285: normalized_remote_local_price_ratio=1.00 rewrite_byte_days_per_byte=1.00 local_minus_remote_byte_days_per_day=1749359 extra_one_time_byte_days=2117440 break_even_days=1.2104088983450512
+--- PASS: TestBacklogPlacementDebt395 (2.97s)
+PASS
