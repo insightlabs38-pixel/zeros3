@@ -1,0 +1,419 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -164,7 +164,7 @@
+ //   164981    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+ //   167202    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+ //   170868    CLI dispatch, HTTP server/startup, and main
+-//   191554    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   191764    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -135530,7 +135530,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3ee5712825b8d61e630cb94645ebc09d6cef3566e8b11da6d6c320196553f8dd"
++const rgProducerSource = "423ccecc6e937c1515b3dc341b0b6e42a277148b3a2dc6f76d679d31a40d3fc4"
+ 
+ // END rgProducerSource
+ 
+@@ -176378,7 +176378,8 @@
+ 	if si < 0 {
+ 		return nil, nil
+ 	}
+-	s := &d.rec.Segs[si]
++	var scratch repPQSeg
++	s := d.rec.segAt(si, &scratch)
+ 	cs := &d.cols[s.Col]
+ 	if cs.dictSeg == si {
+ 		return cs.dict, nil
+@@ -176444,7 +176445,8 @@
+ // Port source: zeros3-z3/parquetz3/decode.go
+ // pagePrep reconstructs a page up to its compression: the levels and values the compressor replays.
+ func (d *repPQdecoder) pagePrep(si int) (*repPQpageJob, error) {
+-	s := &d.rec.Segs[si]
++	var scratch repPQSeg
++	s := d.rec.segAt(si, &scratch)
+ 	if d.activeCol != s.Col {
+ 		if d.activeCol >= 0 {
+ 			prev := &d.cols[d.activeCol]
+@@ -176514,13 +176516,14 @@
+ 		}
+ 		d.stats.Pages++
+ 	}
+-	return &repPQpageJob{s: s, rec: rec, levels: levels, values: values}, nil
++	return &repPQpageJob{pg: s.Page, hdr: s.Hdr, rec: rec, levels: levels, values: values}, nil
+ }
+ 
+ // repPQpageJob is a page whose values are known and whose compression is still to be replayed: the replay
+ // is independent of every other page, so a read may run several at once.
+ type repPQpageJob struct {
+-	s      *repPQSeg
++	pg     *repPQPage
++	hdr    []byte
+ 	rec    repPQCompRec
+ 	levels []byte
+ 	values []byte
+@@ -176538,8 +176541,8 @@
+ 
+ // repPQpageFinish replays the page's compression and prepends its header.
+ func repPQpageFinish(cp *repPQCompressor, j *repPQpageJob) ([]byte, error) {
+-	s, rec, levels, values := j.s, j.rec, j.levels, j.values
+-	pg := s.Page
++	rec, levels, values := j.rec, j.levels, j.values
++	pg := j.pg
+ 	var err error
+ 	var payload []byte
+ 	if pg.Type == repPQPageDataV2 {
+@@ -176560,13 +176563,14 @@
+ 	if int64(len(payload)) != int64(pg.Comp) {
+ 		return nil, repPQrecipeErr("page payload is %d bytes, its header says %d", len(payload), pg.Comp)
+ 	}
+-	return append(append(make([]byte, 0, len(s.Hdr)+len(payload)), s.Hdr...), payload...), nil
++	return append(append(make([]byte, 0, len(j.hdr)+len(payload)), j.hdr...), payload...), nil
+ }
+ 
+ // Port source: zeros3-z3/parquetz3/decode.go
+ // seg rebuilds the bytes of one segment.
+ func (d *repPQdecoder) seg(si int) ([]byte, error) {
+-	s := &d.rec.Segs[si]
++	var scratch repPQSeg
++	s := d.rec.segAt(si, &scratch)
+ 	switch s.Kind {
+ 	case repPQSegFrame:
+ 		return s.Frame, nil
+@@ -176659,13 +176663,22 @@
+ 	if off < 0 || n < 0 || off > rec.Size || n > rec.Size-off {
+ 		return repPQRangeStats{}, repPQrecipeErr("range [%d,+%d) outside the %d byte file", off, n, rec.Size)
+ 	}
++	if rec.compact != nil && n >= rec.Size/2 {
++		expanded := *rec
++		expanded.Segs = make([]repPQSeg, rec.segCount())
++		for i := range expanded.Segs {
++			expanded.Segs[i] = rec.compact.at(i)
++		}
++		expanded.compact = nil
++		rec = &expanded
++	}
+ 	d := repPQnewDecoder(rec, get, lim)
+ 	end := off + n
+ 	// first overlapping segment by binary search over the derived offsets
+-	lo, hi := 0, len(rec.Segs)
++	lo, hi := 0, rec.segCount()
+ 	for lo < hi {
+ 		m := (lo + hi) / 2
+-		if rec.Segs[m].Off+rec.Segs[m].Total <= off {
++		if rec.segEnd(m) <= off {
+ 			lo = m + 1
+ 		} else {
+ 			hi = m
+@@ -176703,8 +176716,9 @@
+ 		}
+ 		return first
+ 	}
+-	for si := lo; si < len(rec.Segs) && rec.Segs[si].Off < end; si++ {
+-		s := &rec.Segs[si]
++	for si := lo; si < rec.segCount() && rec.segOff(si) < end; si++ {
++		var scratch repPQSeg
++		s := rec.segAt(si, &scratch)
+ 		if s.Total == 0 {
+ 			continue
+ 		}
+@@ -177043,7 +177057,8 @@
+ // rebuilt, and the compressed section is replayed from the last block starting at or before a (a range that
+ // starts before the first checkpoint replays the whole page).
+ func (d *repPQdecoder) zstdRange(si int, a, z int64, w io.Writer) error {
+-	s := &d.rec.Segs[si]
++	var scratch repPQSeg
++	s := d.rec.segAt(si, &scratch)
+ 	j, err := d.pagePrep(si)
+ 	if err != nil {
+ 		return err
+@@ -177162,7 +177177,8 @@
+ 
+ // grow reads values until the dictionary holds entries entries or the stream position reaches upto, or it is whole.
+ func (b *repPQdictBuild) grow(dec *repPQdecoder, entries int, upto uint64) error {
+-	s := &dec.rec.Segs[b.seg]
++	var scratch repPQSeg
++	s := dec.rec.segAt(b.seg, &scratch)
+ 	whole := int(s.Page.NumValues)
+ 	if !b.seen {
+ 		cs := &dec.cols[s.Col]
+@@ -177205,7 +177221,8 @@
+ 
+ // segRange writes bytes [a, z) of a segment with a fragment directory, encoding only the fragments they touch.
+ func (d *repPQdecoder) segRange(si int, a, z int64, w io.Writer) error {
+-	s := &d.rec.Segs[si]
++	var scratch repPQSeg
++	s := d.rec.segAt(si, &scratch)
+ 	pg := s.Page
+ 	col := &d.rec.Cols[s.Col]
+ 	body, _, _ := repPQfragShape(s, col.Phys)
+@@ -177271,7 +177288,8 @@
+ 
+ // pageLevels rebuilds a data page's encoded definition levels (V1: with the length prefix).
+ func (d *repPQdecoder) pageLevels(si int) ([]byte, error) {
+-	s := &d.rec.Segs[si]
++	var scratch repPQSeg
++	s := d.rec.segAt(si, &scratch)
+ 	cs := &d.cols[s.Col]
+ 	col := &d.rec.Cols[s.Col]
+ 	if col.MaxDef == 0 {
+@@ -177312,7 +177330,8 @@
+ // bodyWindow returns body bytes [bs, be) of a segment's compressed body (fragment k). A PLAIN body is built from its
+ // checkpoint; any other body is rebuilt whole once per read and sliced.
+ func (d *repPQdecoder) bodyWindow(si, k int, bs, be int64) ([]byte, error) {
+-	s := &d.rec.Segs[si]
++	var scratch repPQSeg
++	s := d.rec.segAt(si, &scratch)
+ 	if s.Ckpt == nil {
+ 		if d.fullSeg != si {
+ 			j, err := d.pagePrep(si)
+@@ -177413,7 +177432,8 @@
+ 
+ // dictBuild returns the column's dictionary builder for dictionary segment si (a predicted dictionary).
+ func (d *repPQdecoder) dictBuild(si int) (*repPQdictBuild, error) {
+-	s := &d.rec.Segs[si]
++	var scratch repPQSeg
++	s := d.rec.segAt(si, &scratch)
+ 	cs := &d.cols[s.Col]
+ 	if cs.build == nil || cs.build.seg != si {
+ 		if s.DictExplicit {
+@@ -179500,10 +179520,186 @@
+ 	Size    int64
+ 	Cols    []repPQColRec
+ 	Segs    []repPQSeg
++	compact *repPQSegIndex // internal cache only; not serialized
+ 	Digests []repPQID
+ 	Ver     byte // the version byte it was parsed from (never serialized)
+ }
+ 
++type repPQSegCore struct {
++	Frame, Hdr                                []byte
++	Page                                      *repPQPage
++	Len, Off, Total                           int64
++	VPos, LPos                                uint64
++	Member, Col, CompMember, Present, DictSeg int
++	Extra                                     uint32
++	Kind, Comp                                uint8
++	DictExplicit, Stream                      bool
++}
++type repPQSegExtra struct {
++	Lay   repPQlayout
++	Frags []uint32
++	Ckpt  []repPQckpt
++	ZCk   []repZSCheckpoint
++}
++type repPQSegIndex struct {
++	base  []repPQSegCore
++	extra []repPQSegExtra
++}
++
++func repPQSegHasExtra(s *repPQSeg) bool {
++	l := &s.Lay
++	return l.Delta != nil || l.LvlExpl || l.LvlHdrs != nil || l.LvlPad != nil || l.ValExpl || l.ValWidth || l.ValBW != 0 || l.ValHdrs != nil || l.ValPad != nil || l.RepExpl || l.RepHdrs != nil || l.RepPad != nil || s.Frags != nil || s.Ckpt != nil || s.ZCk != nil
++}
++func repPQCompactSegs(rec *repPQRecipe) *repPQSegIndex {
++	n := 0
++	for i := range rec.Segs {
++		if repPQSegHasExtra(&rec.Segs[i]) {
++			n++
++		}
++	}
++	x := &repPQSegIndex{base: make([]repPQSegCore, len(rec.Segs)), extra: make([]repPQSegExtra, 0, n)}
++	for i, s := range rec.Segs {
++		c := repPQSegCore{Frame: s.Frame, Hdr: s.Hdr, Page: s.Page, Len: s.Len, Off: s.Off, Total: s.Total, VPos: s.VPos, LPos: s.LPos, Member: s.Member, Col: s.Col, CompMember: s.CompMember, Present: s.Present, DictSeg: s.DictSeg, Kind: s.Kind, Comp: s.Comp, DictExplicit: s.DictExplicit, Stream: s.Stream}
++		if repPQSegHasExtra(&s) {
++			x.extra = append(x.extra, repPQSegExtra{s.Lay, s.Frags, s.Ckpt, s.ZCk})
++			c.Extra = uint32(len(x.extra))
++		}
++		x.base[i] = c
++	}
++	return x
++}
++func (x *repPQSegIndex) at(i int) repPQSeg {
++	c := x.base[i]
++	s := repPQSeg{Frame: c.Frame, Hdr: c.Hdr, Page: c.Page, Len: c.Len, Off: c.Off, Total: c.Total, VPos: c.VPos, LPos: c.LPos, Member: c.Member, Col: c.Col, CompMember: c.CompMember, Present: c.Present, DictSeg: c.DictSeg, Kind: c.Kind, Comp: c.Comp, DictExplicit: c.DictExplicit, Stream: c.Stream}
++	if c.Extra != 0 {
++		e := &x.extra[c.Extra-1]
++		s.Lay, s.Frags, s.Ckpt, s.ZCk = e.Lay, e.Frags, e.Ckpt, e.ZCk
++	}
++	return s
++}
++
++// segAt returns an existing immutable row or materializes a compact row in request-owned scratch.
++func (r *repPQRecipe) segAt(i int, scratch *repPQSeg) *repPQSeg {
++	if r.compact == nil {
++		return &r.Segs[i]
++	}
++	*scratch = r.compact.at(i)
++	return scratch
++}
++func (r *repPQRecipe) segCount() int {
++	if r.compact != nil {
++		return len(r.compact.base)
++	}
++	return len(r.Segs)
++}
++func (r *repPQRecipe) segOff(i int) int64 {
++	if r.compact != nil {
++		return r.compact.base[i].Off
++	}
++	return r.Segs[i].Off
++}
++func (r *repPQRecipe) segEnd(i int) int64 {
++	if r.compact != nil {
++		v := &r.compact.base[i]
++		return v.Off + v.Total
++	}
++	v := &r.Segs[i]
++	return v.Off + v.Total
++}
++
++// compactForCache changes only the retained, fully parsed internal reader state.
++// Keep small or spill-heavy recipes on their existing layout.
++func (r *repPQRecipe) compactUseful(cache *repReadCache, stock int64) bool {
++	if len(r.Segs) < 1024 {
++		return false
++	}
++	spill := 0
++	for i := range r.Segs {
++		if repPQSegHasExtra(&r.Segs[i]) {
++			spill++
++			if spill > len(r.Segs)/4 {
++				return false
++			}
++		}
++	}
++	projected := stock - repPQsegRetained*int64(len(r.Segs)) + 64 + 160*int64(len(r.Segs)) + 288*int64(spill)
++	cache.mu.Lock()
++	defer cache.mu.Unlock()
++	if projected > cache.max/4 {
++		return false
++	}
++	if stock > cache.max/4 {
++		return true
++	}
++	return cache.compactSavesEvictionLocked(stock, projected)
++}
++
++// compactSavesEvictionLocked previews a bounded prefix of the existing FIFO.
++// It is advisory: actual insertion still owns admission and eviction. Choose
++// a more compact layout only when it avoids eviction of at least one currently
++// live entry, even if both representations would require some eviction.
++func (c *repReadCache) compactSavesEvictionLocked(wide, compact int64) bool {
++	spare := c.max - c.cost
++	needWide, needCompact := wide-spare, compact-spare
++	if needWide <= 0 || compact >= wide {
++		return false
++	}
++	if needCompact <= 0 {
++		return true
++	}
++	const most = 32
++	var seen [most]repCacheKey
++	var n int
++	var freed int64
++	for _, k := range c.order[:min(most, len(c.order))] {
++		if slices.Contains(seen[:n], k) {
++			continue
++		}
++		seen[n] = k
++		n++
++		var cost int64
++		if k.uuid != "" {
++			if e, ok := c.roots[k.uuid]; ok && e.ticket == binary.LittleEndian.Uint64(k.id[:8]) {
++				cost = e.cost
++			}
++		} else if k.derived {
++			if e, ok := c.derived[k.id]; ok {
++				cost = e.cost
++			}
++		} else if e, ok := c.reps[k.id]; ok {
++			cost = e.cost
++		}
++		if cost <= 0 {
++			continue
++		}
++		if freed >= needCompact {
++			return true // the wider admission would remove this live entry
++		}
++		freed += cost
++		if freed >= needWide {
++			return false // both admissions remove the same prefix
++		}
++	}
++	return false // larger or stale prefix: preserve existing wide layout
++}
++
++func (r *repPQRecipe) compactForCache() {
++	if len(r.Segs) < 1024 {
++		return
++	}
++	n := 0
++	for i := range r.Segs {
++		if repPQSegHasExtra(&r.Segs[i]) {
++			n++
++			if n > len(r.Segs)/4 {
++				return
++			}
++		}
++	}
++	r.compact = repPQCompactSegs(r)
++	r.Segs = nil
++}
++
+ // Port source: zeros3-z3/parquetz3/recipe.go
+ // Sizes breaks the serialized recipe head down by purpose (bytes).
+ type repPQSizes struct {
+@@ -181987,12 +182183,20 @@
+ // (DF112 repDerivedOf; DF112+DF113 integration): the parse was about 22% of a warm 4 KiB read. The recipe is
+ // immutable once parsed: decoders and Expand only read it, so concurrent readers share one value.
+ func repSCparquetParsed(c *repCall) (*repPQRecipe, error) {
++	return repSCparquetParsedMode(c, false)
++}
++func repSCparquetParsedMode(c *repCall, partial bool) (*repPQRecipe, error) {
+ 	return repDerivedOf(c, func() (*repPQRecipe, int64, error) {
+ 		parsed, err := repSCparquetParse(c, false, 0, 0)
+ 		if err != nil {
+ 			return nil, 0, err
+ 		}
+-		return parsed, parsed.retained(len(c.Rep.Recipe)), nil
++		stock := parsed.retained(len(c.Rep.Recipe))
++		if partial && c.env.Cache != nil && parsed.compactUseful(c.env.Cache, stock) {
++			parsed.compactForCache()
++			return parsed, parsed.retained(len(c.Rep.Recipe)), nil
++		}
++		return parsed, stock, nil
+ 	})
+ }
+ 
+@@ -182033,9 +182237,15 @@
+ 		c := &r.Cols[i]
+ 		t += repPQcolRetained + repPQnodeRetained*int64(len(c.V.nodes)+len(c.L.nodes)+len(c.Vm)+len(c.Lm))
+ 	}
+-	for i := range r.Segs {
+-		s := &r.Segs[i]
+-		t += repPQsegRetained + 4*int64(len(s.Frags)) + 8*int64(len(s.Ckpt))
++	if r.compact != nil {
++		t += 64 + 160*int64(cap(r.compact.base)) + 288*int64(cap(r.compact.extra))
++	} else {
++		t += repPQsegRetained * int64(len(r.Segs))
++	}
++	for i := 0; i < r.segCount(); i++ {
++		var scratch repPQSeg
++		s := r.segAt(i, &scratch)
++		t += 4*int64(len(s.Frags)) + 8*int64(len(s.Ckpt))
+ 		if s.Page != nil {
+ 			t += repPQpageRetained
+ 		}
+@@ -182090,7 +182300,7 @@
+ 	if c.env.Cache == nil && off >= 0 && n > 0 && off <= c.Rep.Size && n <= c.Rep.Size-off && (off != 0 || n != c.Rep.Size) {
+ 		rec, err = repSCparquetParse(c, true, off, off+n)
+ 	} else {
+-		rec, err = repSCparquetParsed(c)
++		rec, err = repSCparquetParsedMode(c, off >= 0 && n > 0 && off <= c.Rep.Size && n <= c.Rep.Size-off && (off != 0 || n != c.Rep.Size))
+ 	}
+ 	if err != nil {
+ 		return repPQRangeStats{}, err
