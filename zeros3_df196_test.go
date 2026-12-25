@@ -576,7 +576,48 @@ func TestDF196Meaning(t *testing.T) {
 			t.Fatal("a row of an ordinary bucket carries its manifest's name")
 		}
 	}
-	l.want(409, "DELETE", "/b", "")
+	// Deleted without a marker, as a crash between two frames leaves it: an older marker that goes brings nothing back.
+	l.put("/b/torn", "1")
+	low := l.del("/b/torn")
+	l.put("/b/torn", "2")
+	r := &rootCommitReq{bucket: "b", key: "torn", deleteRoot: true, restore: true}
+	s.submitRootCommit(r)
+	mustOK(t, r.err)
+	l.want(204, "DELETE", "/b/torn?versionId="+low, "")
+	l.want(404, "GET", "/b/torn", "")
+	// Not empty while a version or a marker is left.
+	mustOK(t, s.CreateBucket("c"))
+	l.enable("c")
+	one := l.put("/c/k", "1")
+	gone := l.del("/c/k")
+	l.want(409, "DELETE", "/c", "")
+	l.want(204, "DELETE", "/c/k?versionId="+one, "")
+	l.want(409, "DELETE", "/c", "")
+	l.want(204, "DELETE", "/c/k?versionId="+gone, "")
+	l.want(204, "DELETE", "/c", "")
+	// An object that was written, and is gone for S3, before the bucket kept versions has no ID to give, though its reply comes later.
+	mustOK(t, s.CreateBucket("late"))
+	testHook = func(p string) {
+		if p == hookAfterApplyBeforeResponse {
+			testHook = nil
+			mustOK2(s.PutObject("late", "k", []byte("newer"), "", nil))
+			mustOK(t, s.KeepVersions("late"))
+		}
+	}
+	id := l.put("/late/k", "older")
+	testHook = nil
+	if id != "" || !s.keepsVersions("late") {
+		t.Fatalf("ID %q for what is no version", id)
+	}
+}
+
+func mustCurrent(t testing.TB, s *Store, bucket, key string) string {
+	t.Helper()
+	e, err := s.lookupObject(bucket, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return e.manifestUUID
 }
 
 func mustVersions(t testing.TB, s *Store, bucket, key string) []*historyVersionEntry {
@@ -627,7 +668,13 @@ func TestDF196Receipts(t *testing.T) {
 		t.Fatal(again)
 	}
 	l.want(501, "DELETE", "/b/k?versionId="+v, "", operationIDHeader, newUUIDv7())
-	if n := len(l.list("b", "", "", 100)); n != 5 {
+	// The same ID with another version of the source is another copy.
+	three := mustCurrent(t, s, "b", "k")
+	h, _ = l.want(200, "PUT", "/b/c", "", "x-amz-copy-source", "/b/k?versionId="+three, operationIDHeader, src)
+	if _, b := l.want(200, "GET", "/b/c?versionId="+h.Get("x-amz-version-id"), ""); b != "three" {
+		t.Fatalf("the copy of another version is %q", b)
+	}
+	if n := len(l.list("b", "", "", 100)); n != 6 {
 		t.Fatalf("%d versions", n)
 	}
 }
