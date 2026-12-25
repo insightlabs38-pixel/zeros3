@@ -1,0 +1,53 @@
+File: zs-markprofile457-final.test
+Build ID: 347045df173d5b46398f1940c7f9f51f8b520d4e
+Type: alloc_space
+Time: 2026-12-23 13:07:31 EST
+Showing nodes accounting for 2665.15kB, 100% of 2665.15kB total
+      flat  flat%   sum%        cum   cum%
+  576.77kB 21.64% 21.64%   576.77kB 21.64%  runtime/pprof.allFrames
+  404.52kB 15.18% 36.82%   905.53kB 33.98%  runtime/pprof.(*profileBuilder).emitLocation
+  322.17kB 12.09% 48.91%   322.17kB 12.09%  compress/flate.(*fastGen).addBlock
+  268.34kB 10.07% 58.98%   422.78kB 15.86%  compress/flate.NewWriter (inline)
+  256.44kB  9.62% 68.60%   320.49kB 12.03%  command-line-arguments.(*Store).analyzeManifest
+  154.45kB  5.79% 74.39%   154.45kB  5.79%  compress/flate.newFastEnc (inline)
+  101.25kB  3.80% 78.19%   304.01kB 11.41%  command-line-arguments.(*Store).reachabilityScanOpts
+   86.07kB  3.23% 81.42%  1976.62kB 74.17%  runtime/pprof.writeHeapInternal
+   86.07kB  3.23% 84.65%    86.07kB  3.23%  runtime/pprof.(*protobuf).string (inline)
+   78.23kB  2.94% 87.59%    78.23kB  2.94%  runtime/pprof.(*profileBuilder).stringIndex (inline)
+   72.33kB  2.71% 90.30%    72.33kB  2.71%  command-line-arguments.newDigestTable (inline)
+   66.40kB  2.49% 92.79%    66.40kB  2.49%  slices.Clone[go.shape.[]command-line-arguments.nsKV[go.shape.*uint8],go.shape.struct { command-line-arguments.k string; command-line-arguments.v go.shape.*uint8 }] (inline)
+   64.05kB  2.40% 95.20%    64.05kB  2.40%  command-line-arguments.(*packState).readPackedRecordP
+   64.03kB  2.40% 97.60%    64.03kB  2.40%  command-line-arguments.(*reachabilityResult).materializeChunkMaps
+   64.02kB  2.40%   100%    64.02kB  2.40%  os.openDirNolog
+         0     0%   100%    64.02kB  2.40%  command-line-arguments.(*Store).Volumes (inline)
+         0     0%   100%    64.02kB  2.40%  command-line-arguments.(*Store).captureVolumes
+         0     0%   100%    64.05kB  2.40%  command-line-arguments.(*Store).casReadH
+         0     0%   100%    64.05kB  2.40%  command-line-arguments.(*Store).loadManifestBytesV
+         0     0%   100%    66.40kB  2.49%  command-line-arguments.(*Store).nsObjectView
+         0     0%   100%   304.01kB 11.41%  command-line-arguments.(*Store).reachabilityScan (inline)
+         0     0%   100%   320.49kB 12.03%  command-line-arguments.(*Store).reachabilityScanOpts.func6.func3
+         0     0%   100%    64.02kB  2.40%  command-line-arguments.(*Store).rootIDs
+         0     0%   100%    66.40kB  2.49%  command-line-arguments.(*Store).snapshotNamespace
+         0     0%   100%    66.40kB  2.49%  command-line-arguments.(*nsOverlay[go.shape.*uint8]).seal
+         0     0%   100%    66.40kB  2.49%  command-line-arguments.(*nsOverlay[go.shape.*uint8]).snapshot (inline)
+         0     0%   100%    64.05kB  2.40%  command-line-arguments.(*packState).readPackedRecord (inline)
+         0     0%   100%    64.05kB  2.40%  command-line-arguments.(*packState).readPackedT (inline)
+         0     0%   100%  2344.66kB 87.97%  command-line-arguments.TestBacklogMarkProfile457.func1
+         0     0%   100%  1976.62kB 74.17%  command-line-arguments.mp457Profile
+         0     0%   100%   320.49kB 12.03%  command-line-arguments.parallelForState[go.shape.*uint8].func1
+         0     0%   100%   322.17kB 12.09%  compress/flate.(*Writer).Write (inline)
+         0     0%   100%   322.17kB 12.09%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   154.45kB  5.79%  compress/flate.(*compressor).init
+         0     0%   100%   322.17kB 12.09%  compress/flate.(*compressor).write
+         0     0%   100%   322.17kB 12.09%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   744.95kB 27.95%  compress/gzip.(*Writer).Write
+         0     0%   100%    64.02kB  2.40%  os.ReadDir
+         0     0%   100%    64.02kB  2.40%  os.openDir
+         0     0%   100%  1976.62kB 74.17%  runtime/pprof.(*Profile).WriteTo
+         0     0%   100%  1482.31kB 55.62%  runtime/pprof.(*profileBuilder).appendLocsForStack
+         0     0%   100%   408.24kB 15.32%  runtime/pprof.(*profileBuilder).build
+         0     0%   100%   422.78kB 15.86%  runtime/pprof.(*profileBuilder).flush
+         0     0%   100%    86.07kB  3.23%  runtime/pprof.(*protobuf).strings
+         0     0%   100%  1976.62kB 74.17%  runtime/pprof.writeAlloc
+         0     0%   100%  1890.55kB 70.94%  runtime/pprof.writeHeapProto
+         0     0%   100%  2344.66kB 87.97%  testing.tRunner

@@ -1,0 +1,63 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -18343,8 +18343,10 @@
+ 		sum := sha256.Sum256(blk)
+ 		var l uint32
+ 		ok := false
+-		if d := c.blk; i == 0 && d != nil && d.trial != nil && d.trialLog == c.blockLog {
++		if d := c.blk; (i == 0 || backlogProbe455Mode == 1 || backlogProbe455Mode == 2) && d != nil && d.trial != nil && d.trialLog == c.blockLog {
+ 			if t, hit := d.trial[sum]; hit {
++				backlogProbe455Hits.Add(1)
++				if i>0 {backlogProbe455LaterHits.Add(1)}
+ 				if ok = t != nil; ok {
+ 					out = append(out, t...)
+ 				}
+@@ -18569,6 +18571,10 @@
+ // selectNativeDictKeep is selectNativeDict with keep, a source pack's dictionary
+ // (DF46), as one more candidate: trial coded like the others, credited bonus
+ // bytes (its records need no coding), and preferred on a tie.
++// Test-only selection and exact reuse instrumentation.
++var backlogProbe455Mode int
++var backlogProbe455Hits, backlogProbe455LaterHits, backlogProbe455LaterSample,backlogProbe455SampleBytes atomic.Int64
++
+ func selectNativeDictKeep(batch []compactCandidate, read func([32]byte) ([]byte, error), maxDict int, keep *packDict, bonus int64) *packDict {
+ 	bs := int64(1) << nativeBlockLog
+ 	var blocks, total int64
+@@ -18580,7 +18586,9 @@
+ 		return nil
+ 	}
+ 	// probe: first blocks of records halfway between evenly spread ones
+-	budget := min(nativeDictProbeMax, max(nativeDictProbeMin, int(total/8)))
++	floor:=nativeDictProbeMin
++	if backlogProbe455Mode==3{floor=64<<10}else if backlogProbe455Mode==4{floor=128<<10}
++	budget := min(nativeDictProbeMax, max(floor, int(total/8)))
+ 	var probe [][]byte
+ 	var probeWhole []bool
+ 	pb := 0
+@@ -18590,16 +18598,24 @@
+ 		if err != nil || len(data) == 0 {
+ 			continue
+ 		}
+-		blk := data[:min(len(data), int(bs), budget-pb)]
++		off := 0
++		if backlogProbe455Mode == 2 {
++			n := (len(data)-1)/int(bs)+1
++			off = i%n*int(bs)
++		}
++		rest := data[off:]
++		blk := rest[:min(len(rest), int(bs), budget-pb)]
+ 		if len(blk) == 0 {
+ 			break
+ 		}
+ 		if lzrcWorthTrying(blk) {
+ 			probe = append(probe, blk)
+-			probeWhole = append(probeWhole, len(blk) == min(len(data), int(bs)))
++			probeWhole = append(probeWhole, len(blk) == min(len(rest), int(bs)))
++			if off>0 {backlogProbe455LaterSample.Add(1)}
+ 		}
+ 		pb += len(blk)
+ 	}
++	backlogProbe455SampleBytes.Add(int64(pb))
+ 	if len(probe) == 0 {
+ 		return nil
+ 	}

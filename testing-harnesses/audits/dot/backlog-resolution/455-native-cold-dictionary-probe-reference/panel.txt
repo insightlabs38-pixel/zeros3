@@ -1,0 +1,116 @@
+=== RUN   TestBacklogDictProbe455
+=== RUN   TestBacklogDictProbe455/CLDR
+    zeros3_backlog_dictprobe455_test.go:68: family=CLDR source=/workspace/scratch/59970b1bf780/zeros3-recovery/ingest84/corpus/real-cldr-crd-concat bytes=4194304 sha=6a58689f56f6341b3d9c653cd6f07745a7b52da235b7fb9a74a36b4d97dee4d5 records=20 blocks=67 multiblock=17
+    zeros3_backlog_dictprobe455_test.go:125: mode=0 rep=0 native_pack=182038 dictionary_payload=7352 hits=8 later_hits=0 later_sample=0 wall=1.154780744s
+    zeros3_backlog_dictprobe455_test.go:125: mode=1 rep=0 native_pack=182038 dictionary_payload=7352 hits=8 later_hits=0 later_sample=0 wall=640.036699ms
+    zeros3_backlog_dictprobe455_test.go:125: mode=2 rep=0 native_pack=176096 dictionary_payload=25496 hits=8 later_hits=6 later_sample=6 wall=574.249761ms
+    zeros3_backlog_dictprobe455_test.go:125: mode=1 rep=1 native_pack=182038 dictionary_payload=7352 hits=8 later_hits=0 later_sample=0 wall=1.261105086s
+    zeros3_backlog_dictprobe455_test.go:125: mode=2 rep=1 native_pack=176096 dictionary_payload=25496 hits=8 later_hits=6 later_sample=6 wall=700.768043ms
+    zeros3_backlog_dictprobe455_test.go:125: mode=0 rep=1 native_pack=182038 dictionary_payload=7352 hits=8 later_hits=0 later_sample=0 wall=713.732477ms
+=== RUN   TestBacklogDictProbe455/Go
+    zeros3_backlog_dictprobe455_test.go:68: family=Go source=/workspace/scratch/59970b1bf780/zeros3-recovery/wholetrace47/corpus/8ac0aa78d7a14b41367e2120a29530ae62e2fdc3.go.txt bytes=4194304 sha=b3bdc96fdf323b043ab3b806f25622d480cf60d792c6e186f19a357231cc86d9 records=47 blocks=89 multiblock=28
+    zeros3_backlog_dictprobe455_test.go:125: mode=0 rep=0 native_pack=1150484 dictionary_payload=47480 hits=11 later_hits=0 later_sample=0 wall=3.769553093s
+    zeros3_backlog_dictprobe455_test.go:125: mode=1 rep=0 native_pack=1150484 dictionary_payload=47480 hits=11 later_hits=0 later_sample=0 wall=3.210854699s
+    zeros3_backlog_dictprobe455_test.go:125: mode=2 rep=0 native_pack=1148256 dictionary_payload=92104 hits=13 later_hits=4 later_sample=4 wall=5.949234906s
+    zeros3_backlog_dictprobe455_test.go:125: mode=1 rep=1 native_pack=1150484 dictionary_payload=47480 hits=11 later_hits=0 later_sample=0 wall=3.013730006s
+    zeros3_backlog_dictprobe455_test.go:125: mode=2 rep=1 native_pack=1148256 dictionary_payload=92104 hits=13 later_hits=4 later_sample=4 wall=4.046644877s
+    zeros3_backlog_dictprobe455_test.go:125: mode=0 rep=1 native_pack=1150484 dictionary_payload=47480 hits=11 later_hits=0 later_sample=0 wall=3.643185043s
+=== RUN   TestBacklogDictProbe455/ELF
+    zeros3_backlog_dictprobe455_test.go:68: family=ELF source=/workspace/scratch/59970b1bf780/zeros3-recovery/elf116-corpus/rg-15.1.0.elf bytes=4194304 sha=bc0a97f13737f0d9a18cb740017bb4fc4c33e9874172abc15d7229be7935e10f records=53 blocks=94 multiblock=33
+    zeros3_backlog_dictprobe455_test.go:125: mode=0 rep=0 native_pack=1531516 dictionary_payload=121998 hits=8 later_hits=0 later_sample=0 wall=3.909784387s
+    zeros3_backlog_dictprobe455_test.go:125: mode=1 rep=0 native_pack=1531516 dictionary_payload=121998 hits=8 later_hits=0 later_sample=0 wall=4.237345937s
+    zeros3_backlog_dictprobe455_test.go:125: mode=2 rep=0 native_pack=1533295 dictionary_payload=55102 hits=12 later_hits=6 later_sample=6 wall=2.660431509s
+    zeros3_backlog_dictprobe455_test.go:125: mode=1 rep=1 native_pack=1531516 dictionary_payload=121998 hits=8 later_hits=0 later_sample=0 wall=3.916295611s
+    zeros3_backlog_dictprobe455_test.go:125: mode=2 rep=1 native_pack=1533295 dictionary_payload=55102 hits=12 later_hits=6 later_sample=6 wall=3.663170102s
+    zeros3_backlog_dictprobe455_test.go:125: mode=0 rep=1 native_pack=1531516 dictionary_payload=121998 hits=8 later_hits=0 later_sample=0 wall=3.432753907s
+=== RUN   TestBacklogDictProbe455/scientific
+    zeros3_backlog_dictprobe455_test.go:68: family=scientific source=/workspace/scratch/59970b1bf780/zeros3-recovery/arrays108/fixtures/ersst-sst-hold-4-180.bin bytes=4194000 sha=bb876489f2ee74e876842c30dafc9cd1a2e33b99242842f6159b01ba22bd3932 records=54 blocks=92 multiblock=31
+    zeros3_backlog_dictprobe455_test.go:125: mode=0 rep=0 native_pack=2023744 dictionary_payload=86858 hits=9 later_hits=0 later_sample=0 wall=2.647904904s
+    zeros3_backlog_dictprobe455_test.go:125: mode=1 rep=0 native_pack=2023744 dictionary_payload=86858 hits=9 later_hits=0 later_sample=0 wall=2.480241728s
+    zeros3_backlog_dictprobe455_test.go:125: mode=2 rep=0 native_pack=2023744 dictionary_payload=86858 hits=10 later_hits=3 later_sample=3 wall=2.467574957s
+    zeros3_backlog_dictprobe455_test.go:125: mode=1 rep=1 native_pack=2023744 dictionary_payload=86858 hits=9 later_hits=0 later_sample=0 wall=2.06025648s
+    zeros3_backlog_dictprobe455_test.go:125: mode=2 rep=1 native_pack=2023744 dictionary_payload=86858 hits=10 later_hits=3 later_sample=3 wall=2.410884646s
+    zeros3_backlog_dictprobe455_test.go:125: mode=0 rep=1 native_pack=2023744 dictionary_payload=86858 hits=9 later_hits=0 later_sample=0 wall=2.241779779s
+=== RUN   TestBacklogDictProbe455/wheel
+    zeros3_backlog_dictprobe455_test.go:68: family=wheel source=/workspace/scratch/59970b1bf780/zeros3-recovery/reference51/holdout/3.5.2/charset_normalizer-3.5.2-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl bytes=271105 sha=8a893cc101149f80a653f82062ebc95b34525a2614382e1da5458fe7c6997249 records=5 blocks=6 multiblock=1
+    zeros3_backlog_dictprobe455_test.go:125: mode=0 rep=0 native_pack=271525 dictionary_payload=0 hits=0 later_hits=0 later_sample=0 wall=7.246881ms
+    zeros3_backlog_dictprobe455_test.go:125: mode=1 rep=0 native_pack=271525 dictionary_payload=0 hits=0 later_hits=0 later_sample=0 wall=6.797252ms
+    zeros3_backlog_dictprobe455_test.go:125: mode=2 rep=0 native_pack=271525 dictionary_payload=0 hits=0 later_hits=0 later_sample=0 wall=7.820994ms
+    zeros3_backlog_dictprobe455_test.go:125: mode=1 rep=1 native_pack=271525 dictionary_payload=0 hits=0 later_hits=0 later_sample=0 wall=7.916862ms
+    zeros3_backlog_dictprobe455_test.go:125: mode=2 rep=1 native_pack=271525 dictionary_payload=0 hits=0 later_hits=0 later_sample=0 wall=8.004035ms
+    zeros3_backlog_dictprobe455_test.go:125: mode=0 rep=1 native_pack=271525 dictionary_payload=0 hits=0 later_hits=0 later_sample=0 wall=5.605118ms
+--- PASS: TestBacklogDictProbe455 (67.95s)
+    --- PASS: TestBacklogDictProbe455/CLDR (5.35s)
+    --- PASS: TestBacklogDictProbe455/Go (24.31s)
+    --- PASS: TestBacklogDictProbe455/ELF (23.17s)
+    --- PASS: TestBacklogDictProbe455/scientific (15.05s)
+    --- PASS: TestBacklogDictProbe455/wheel (0.06s)
+=== RUN   TestBacklogDictProbe455Small
+=== RUN   TestBacklogDictProbe455Small/CLDR
+    zeros3_backlog_dictprobe455_test.go:154: family=CLDR small=524288 records=2 fixture_sha=25bf40f55c7784ad71f145974090bb193caab32f2893eb2f6cc7217a1a707bc9
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=0 rep=0 native_pack=31684 dictionary_payload=8068 probe_bytes=131072 reused=2 wall=123.572327ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=3 rep=0 native_pack=31684 dictionary_payload=8068 probe_bytes=65536 reused=1 wall=139.701048ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=4 rep=0 native_pack=31684 dictionary_payload=8068 probe_bytes=131072 reused=2 wall=123.628202ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=3 rep=1 native_pack=31684 dictionary_payload=8068 probe_bytes=65536 reused=1 wall=140.838089ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=4 rep=1 native_pack=31684 dictionary_payload=8068 probe_bytes=131072 reused=2 wall=206.327551ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=0 rep=1 native_pack=31684 dictionary_payload=8068 probe_bytes=131072 reused=2 wall=98.02577ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=4 rep=2 native_pack=31684 dictionary_payload=8068 probe_bytes=131072 reused=2 wall=90.281594ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=0 rep=2 native_pack=31684 dictionary_payload=8068 probe_bytes=131072 reused=2 wall=96.110644ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=3 rep=2 native_pack=31684 dictionary_payload=8068 probe_bytes=65536 reused=1 wall=111.197127ms
+    zeros3_backlog_dictprobe455_test.go:154: family=CLDR small=1048576 records=4 fixture_sha=f45897b0de1c08a05a7b100b0a2c7f04204a8506df92bc98eff08e9cb6f527a6
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=0 rep=0 native_pack=53208 dictionary_payload=8096 probe_bytes=262144 reused=4 wall=253.876171ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=3 rep=0 native_pack=53208 dictionary_payload=8096 probe_bytes=131072 reused=2 wall=271.462138ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=4 rep=0 native_pack=53208 dictionary_payload=8096 probe_bytes=131072 reused=2 wall=211.023677ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=3 rep=1 native_pack=53208 dictionary_payload=8096 probe_bytes=131072 reused=2 wall=159.812007ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=4 rep=1 native_pack=53208 dictionary_payload=8096 probe_bytes=131072 reused=2 wall=163.057902ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=0 rep=1 native_pack=53208 dictionary_payload=8096 probe_bytes=262144 reused=4 wall=179.492812ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=4 rep=2 native_pack=53208 dictionary_payload=8096 probe_bytes=131072 reused=2 wall=152.184581ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=0 rep=2 native_pack=53208 dictionary_payload=8096 probe_bytes=262144 reused=4 wall=663.673495ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=3 rep=2 native_pack=53208 dictionary_payload=8096 probe_bytes=131072 reused=2 wall=177.920642ms
+=== RUN   TestBacklogDictProbe455Small/Go
+    zeros3_backlog_dictprobe455_test.go:154: family=Go small=524288 records=5 fixture_sha=c498ffcbe24fa8d8ac544ff85e1c52524d1640da0688bb78ca9c18388c08f2e3
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=0 rep=0 native_pack=150685 dictionary_payload=25830 probe_bytes=262144 reused=4 wall=345.477678ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=3 rep=0 native_pack=150685 dictionary_payload=25830 probe_bytes=65536 reused=1 wall=288.926256ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=4 rep=0 native_pack=150685 dictionary_payload=25830 probe_bytes=131072 reused=2 wall=333.684087ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=3 rep=1 native_pack=150685 dictionary_payload=25830 probe_bytes=65536 reused=1 wall=299.952753ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=4 rep=1 native_pack=150685 dictionary_payload=25830 probe_bytes=131072 reused=2 wall=422.940683ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=0 rep=1 native_pack=150685 dictionary_payload=25830 probe_bytes=262144 reused=4 wall=316.284307ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=4 rep=2 native_pack=150685 dictionary_payload=25830 probe_bytes=131072 reused=2 wall=242.622775ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=0 rep=2 native_pack=150685 dictionary_payload=25830 probe_bytes=262144 reused=4 wall=311.742169ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=3 rep=2 native_pack=150685 dictionary_payload=25830 probe_bytes=65536 reused=1 wall=218.304449ms
+    zeros3_backlog_dictprobe455_test.go:154: family=Go small=1048576 records=10 fixture_sha=88a4c28d9f16a429efdbd391eab9883b9a23a58b74ac0f8479eb597768bbfac3
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=0 rep=0 native_pack=288079 dictionary_payload=24722 probe_bytes=262144 reused=4 wall=620.60684ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=3 rep=0 native_pack=288079 dictionary_payload=24722 probe_bytes=131072 reused=2 wall=592.149394ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=4 rep=0 native_pack=288079 dictionary_payload=24722 probe_bytes=131072 reused=2 wall=553.560454ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=3 rep=1 native_pack=288079 dictionary_payload=24722 probe_bytes=131072 reused=2 wall=545.2446ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=4 rep=1 native_pack=288079 dictionary_payload=24722 probe_bytes=131072 reused=2 wall=635.583006ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=0 rep=1 native_pack=288079 dictionary_payload=24722 probe_bytes=262144 reused=4 wall=597.518194ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=4 rep=2 native_pack=288079 dictionary_payload=24722 probe_bytes=131072 reused=2 wall=460.865196ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=0 rep=2 native_pack=288079 dictionary_payload=24722 probe_bytes=262144 reused=4 wall=549.27542ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=3 rep=2 native_pack=288079 dictionary_payload=24722 probe_bytes=131072 reused=2 wall=596.285412ms
+=== RUN   TestBacklogDictProbe455Small/science
+    zeros3_backlog_dictprobe455_test.go:154: family=science small=524288 records=8 fixture_sha=1dfdab977161a3595a6b2297a7f227768ff56c355702517e9fdba46cb014563c
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=0 rep=0 native_pack=246973 dictionary_payload=0 probe_bytes=262144 reused=0 wall=281.239295ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=3 rep=0 native_pack=246973 dictionary_payload=0 probe_bytes=65536 reused=0 wall=217.368616ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=4 rep=0 native_pack=246973 dictionary_payload=0 probe_bytes=131072 reused=0 wall=292.295117ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=3 rep=1 native_pack=246973 dictionary_payload=0 probe_bytes=65536 reused=0 wall=216.133274ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=4 rep=1 native_pack=246973 dictionary_payload=0 probe_bytes=131072 reused=0 wall=355.278406ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=0 rep=1 native_pack=246973 dictionary_payload=0 probe_bytes=262144 reused=0 wall=528.709738ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=4 rep=2 native_pack=246973 dictionary_payload=0 probe_bytes=131072 reused=0 wall=345.225963ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=0 rep=2 native_pack=246973 dictionary_payload=0 probe_bytes=262144 reused=0 wall=373.541588ms
+    zeros3_backlog_dictprobe455_test.go:197: small=524288 mode=3 rep=2 native_pack=246973 dictionary_payload=0 probe_bytes=65536 reused=0 wall=300.653774ms
+    zeros3_backlog_dictprobe455_test.go:154: family=science small=1048576 records=16 fixture_sha=f589fb213289b2c1338c048dbe355ffc6eb014ba3281eadf131b45e72072338d
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=0 rep=0 native_pack=512014 dictionary_payload=42482 probe_bytes=262144 reused=4 wall=632.83761ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=3 rep=0 native_pack=512014 dictionary_payload=42482 probe_bytes=131072 reused=2 wall=680.085844ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=4 rep=0 native_pack=512014 dictionary_payload=42482 probe_bytes=131072 reused=2 wall=480.637355ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=3 rep=1 native_pack=512014 dictionary_payload=42482 probe_bytes=131072 reused=2 wall=543.133246ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=4 rep=1 native_pack=512014 dictionary_payload=42482 probe_bytes=131072 reused=2 wall=685.711693ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=0 rep=1 native_pack=512014 dictionary_payload=42482 probe_bytes=262144 reused=4 wall=763.047303ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=4 rep=2 native_pack=512014 dictionary_payload=42482 probe_bytes=131072 reused=2 wall=737.135123ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=0 rep=2 native_pack=512014 dictionary_payload=42482 probe_bytes=262144 reused=4 wall=885.630152ms
+    zeros3_backlog_dictprobe455_test.go:197: small=1048576 mode=3 rep=2 native_pack=512014 dictionary_payload=42482 probe_bytes=131072 reused=2 wall=553.492881ms
+--- PASS: TestBacklogDictProbe455Small (21.25s)
+    --- PASS: TestBacklogDictProbe455Small/CLDR (3.54s)
+    --- PASS: TestBacklogDictProbe455Small/Go (8.23s)
+    --- PASS: TestBacklogDictProbe455Small/science (9.47s)
+PASS
