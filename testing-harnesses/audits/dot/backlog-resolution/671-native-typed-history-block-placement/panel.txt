@@ -1,0 +1,7 @@
+=== RUN   TestBacklogHistoryCarrierPagedScale668
+    zeros3_backlog_history668_scale_test.go:167: native_paged_scale rows=5121 pages=11 max_rows=512 max_raw=41980 archive=2333696
+--- PASS: TestBacklogHistoryCarrierPagedScale668 (2.24s)
+=== RUN   TestBacklogNativeTypedHistoryPlacement671
+    zeros3_backlog_historyblock671_test.go:190: native_history_blocks rows=2048 index_bytes=46931 index_chunks=2 isolated_blocks=1 isolated_stored=46931 full_archive=3289600 ordinary_archive=3240960 increment=76800
+--- PASS: TestBacklogNativeTypedHistoryPlacement671 (1.18s)
+PASS

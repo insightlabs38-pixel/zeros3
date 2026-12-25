@@ -1,0 +1,33 @@
+=== RUN   TestBacklogNativeCanonicalAdmission666
+    zeros3_backlog_canonical666_test.go:30: source=2.0.9.tgz bytes=2933932 sha=46edbf25c9929d6b98f7dc23798e7311beb5328a1d33b31d9c84fc82bee7cec1
+    zeros3_backlog_canonical666_test.go:30: source=2.0.10.tgz bytes=2934049 sha=0171f84d8b7f43b4350aed2e9db706cde7b91268d86d631d9009dddfb3b4ad93
+    zeros3_backlog_canonical666_test.go:30: source=ersst-dev.npy.gz bytes=2168400 sha=171fdad3ee520ae8e3a4cca94943d5e4fbf6733361b7c13a02cacaecf42bf60b
+    zeros3_backlog_canonical666_test.go:30: source=ersst-hold.npy.gz bytes=2240034 sha=837575132be935833e8f44e3d00939a71971ffe89f8483e3f8224ebe4b25a248
+=== RUN   TestBacklogNativeCanonicalAdmission666/released-containers
+    zeros3_backlog_canonical666_test.go:98: native_canonical family=released-containers canonical=false options=6 planned=5875661 applied=0 bridges=0 read4k_model=490.167 whole_model=9898.976 logical=5882274 physical=5906432 optimizer_cpu=1.081142s optimizer_wall=657.329814ms canon_stats=<nil>
+    zeros3_backlog_canonical666_test.go:141: canonical_read family=released-containers canonical=false object=0 logical=2933932 cold8_cpu=3.768ms warm8_cpu=2.279ms whole_cpu=3.54ms
+    zeros3_backlog_canonical666_test.go:141: canonical_read family=released-containers canonical=false object=1 logical=2934049 cold8_cpu=2.694ms warm8_cpu=1.543ms whole_cpu=3.558ms
+    zeros3_backlog_canonical666_test.go:98: native_canonical family=released-containers canonical=true options=14 planned=1872878 applied=4 bridges=0 read4k_model=10697.531 whole_model=429205.965 logical=1428634 physical=1634304 optimizer_cpu=25.32136s optimizer_wall=14.352293165s canon_stats=&{Containers:2 Rejected:0 Streams:2 Shared:0 PlainBytes:37997056 RecipeBytes:157887 Seconds:4.9604202189999995 TempPeak:37997056 Materialized:0 RetainedPlans:0 RetainedBytes:0 RetainedEntries:0 RetainedHits:0 CacheHits:0 RejectHits:0}
+    zeros3_backlog_canonical666_test.go:141: canonical_read family=released-containers canonical=true object=0 logical=2933932 cold8_cpu=106.57ms warm8_cpu=160.18ms whole_cpu=1.869023s
+    zeros3_backlog_canonical666_test.go:141: canonical_read family=released-containers canonical=true object=1 logical=2934049 cold8_cpu=677.599ms warm8_cpu=244.022ms whole_cpu=1.805957s
+=== RUN   TestBacklogNativeCanonicalAdmission666/cross-format-raw-control
+    zeros3_backlog_canonical666_test.go:98: native_canonical family=cross-format-raw-control canonical=false options=7 planned=7651045 applied=0 bridges=0 read4k_model=720.247 whole_model=26909.365 logical=7137429 physical=7163904 optimizer_cpu=3.008039s optimizer_wall=1.711197325s canon_stats=<nil>
+    zeros3_backlog_canonical666_test.go:141: canonical_read family=cross-format-raw-control canonical=false object=0 logical=2933932 cold8_cpu=2.574ms warm8_cpu=1.287ms whole_cpu=3.086ms
+    zeros3_backlog_canonical666_test.go:141: canonical_read family=cross-format-raw-control canonical=false object=1 logical=2934049 cold8_cpu=3.262ms warm8_cpu=1.284ms whole_cpu=3.418ms
+    zeros3_backlog_canonical666_test.go:141: canonical_read family=cross-format-raw-control canonical=false object=2 logical=18998272 cold8_cpu=4.47ms warm8_cpu=2.955ms whole_cpu=480.204ms
+    zeros3_backlog_canonical666_test.go:98: native_canonical family=cross-format-raw-control canonical=true options=16 planned=1871712 applied=4 bridges=0 read4k_model=7751.945 whole_model=306860.381 logical=1439231 physical=1642496 optimizer_cpu=22.5225s optimizer_wall=12.795059324s canon_stats=&{Containers:2 Rejected:0 Streams:1 Shared:1 PlainBytes:18998784 RecipeBytes:157887 Seconds:4.353717005 TempPeak:18998784 Materialized:0 RetainedPlans:0 RetainedBytes:0 RetainedEntries:0 RetainedHits:0 CacheHits:0 RejectHits:0}
+    zeros3_backlog_canonical666_test.go:141: canonical_read family=cross-format-raw-control canonical=true object=0 logical=2933932 cold8_cpu=145.937ms warm8_cpu=268.601ms whole_cpu=1.53051s
+    zeros3_backlog_canonical666_test.go:141: canonical_read family=cross-format-raw-control canonical=true object=1 logical=2934049 cold8_cpu=84.859ms warm8_cpu=104.79ms whole_cpu=1.990132s
+    zeros3_backlog_canonical666_test.go:141: canonical_read family=cross-format-raw-control canonical=true object=2 logical=18998272 cold8_cpu=23.276ms warm8_cpu=5.981ms whole_cpu=280.781ms
+=== RUN   TestBacklogNativeCanonicalAdmission666/scientific-containers
+    zeros3_backlog_canonical666_test.go:98: native_canonical family=scientific-containers canonical=false options=2 planned=4415250 applied=0 bridges=0 read4k_model=444.323 whole_model=7804.542 logical=4421791 physical=4448256 optimizer_cpu=103.922ms optimizer_wall=101.185409ms canon_stats=<nil>
+    zeros3_backlog_canonical666_test.go:141: canonical_read family=scientific-containers canonical=false object=0 logical=2168400 cold8_cpu=2.019ms warm8_cpu=1.032ms whole_cpu=6.564ms
+    zeros3_backlog_canonical666_test.go:141: canonical_read family=scientific-containers canonical=false object=1 logical=2240034 cold8_cpu=1.538ms warm8_cpu=772µs whole_cpu=3.025ms
+    zeros3_backlog_canonical666_test.go:98: native_canonical family=scientific-containers canonical=true options=6 planned=3799723 applied=2 bridges=0 read4k_model=10596.623 whole_model=282474.289 logical=3655637 physical=4370432 optimizer_cpu=7.113218s optimizer_wall=4.493625396s canon_stats=&{Containers:2 Rejected:0 Streams:2 Shared:0 PlainBytes:8388256 RecipeBytes:54906 Seconds:1.698560815 TempPeak:8388256 Materialized:2 RetainedPlans:0 RetainedBytes:0 RetainedEntries:0 RetainedHits:0 CacheHits:0 RejectHits:0}
+    zeros3_backlog_canonical666_test.go:141: canonical_read family=scientific-containers canonical=true object=0 logical=2168400 cold8_cpu=89.559ms warm8_cpu=119.568ms whole_cpu=557.403ms
+    zeros3_backlog_canonical666_test.go:141: canonical_read family=scientific-containers canonical=true object=1 logical=2240034 cold8_cpu=115.078ms warm8_cpu=130.199ms whole_cpu=560.365ms
+--- PASS: TestBacklogNativeCanonicalAdmission666 (54.19s)
+    --- PASS: TestBacklogNativeCanonicalAdmission666/released-containers (23.76s)
+    --- PASS: TestBacklogNativeCanonicalAdmission666/cross-format-raw-control (23.20s)
+    --- PASS: TestBacklogNativeCanonicalAdmission666/scientific-containers (6.91s)
+PASS

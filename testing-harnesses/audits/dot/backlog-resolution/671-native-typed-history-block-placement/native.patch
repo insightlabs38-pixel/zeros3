@@ -1,0 +1,95 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -93030,21 +93030,23 @@
+ 	baseNum []uint8 // of each open base archive: 1 + its place in the header
+ 	hdr     archiveHeader
+ 
+-	data    []archiveRec
+-	places  []archivePlace // of data, in the first of two passes; then nil
+-	now     archivePlace   // where refs come from
+-	groups  map[string]uint32
+-	meta    []archiveRec
+-	ext     []archiveRec
+-	num     map[[32]byte]int64 // data records and external ones as the catalog names them
+-	metaNum map[[32]byte]uint32
+-	records *archiveSpool // meta records
+-	catalog *archiveSpool
+-	lines   int64
+-	quiet   bool                      // the first pass: no lines, no metadata kept
+-	files   map[string]archiveFileRef // by manifest UUID
+-	names   map[string]string
+-	err     error
++	data                  []archiveRec
++	places                []archivePlace // of data, in the first of two passes; then nil
++	now                   archivePlace   // where refs come from
++	groups                map[string]uint32
++	meta                  []archiveRec
++	ext                   []archiveRec
++	num                   map[[32]byte]int64 // data records and external ones as the catalog names them
++	metaNum               map[[32]byte]uint32
++	records               *archiveSpool // meta records
++	catalog               *archiveSpool
++	lines                 int64
++	quiet                 bool                      // the first pass: no lines, no metadata kept
++	files                 map[string]archiveFileRef // by manifest UUID
++	names                 map[string]string
++	historyIndexManifests map[string]bool   // typed history index files, writer only
++	historyIndexChunks    map[[32]byte]bool // content block placement, not record order
++	err                   error
+ }
+ 
+ type archiveFileRef struct {
+@@ -93237,6 +93239,12 @@
+ 		off += c.Length
+ 		sum, _ := decodeHexSHA256(c.SHA256) // checked by readBundleManifest
+ 		l.Parts = archiveRuns(l.Parts, p.ref(sum, uint32(c.Length)))
++		if p.quiet && p.historyIndexManifests[e.ManifestUUID] {
++			if p.historyIndexChunks == nil {
++				p.historyIndexChunks = make(map[[32]byte]bool)
++			}
++			p.historyIndexChunks[sum] = true
++		}
+ 	}
+ 	if len(m.Chunks) != 1 || m.Chunks[0].SHA256 != m.ObjectSHA256 {
+ 		l.SHA = m.ObjectSHA256
+@@ -93798,6 +93806,12 @@
+ 		}
+ 		for _, k := range keys[i] {
+ 			if k.Entry != nil {
++				if p.quiet && p.records.codec != archDiscard && d.SourcePrefix == historyCarrierPrefix && k.Entry.Key == historyCarrierIndexKey && k.Entry.ContentType == historyCarrierContentType {
++					if p.historyIndexManifests == nil {
++						p.historyIndexManifests = make(map[string]bool)
++					}
++					p.historyIndexManifests[k.Entry.ManifestUUID] = true
++				}
+ 				uses = append(uses, use{d.SourceBucket, i, k.Entry})
+ 			}
+ 		}
+@@ -93998,12 +94012,17 @@
+ 	}
+ 	st = ArchiveStats{Status: "written", Bases: p.hdr.Bases, Roots: p.hdr.Roots, Records: p.hdr.Records, External: p.hdr.External}
+ 	var cuts []int // the first record of each data block, and the end
++	var previousHistory bool
+ 	for i, size := 0, 0; i < len(p.data); i++ {
+-		if n := int(p.data[i].n); len(cuts) == 0 || size+n > archiveBlockBytes {
++		// Keep the typed history index separate from large body blocks. Records
++		// retain their canonical ordering and the existing archive verification.
++		history := len(p.historyIndexChunks) != 0 && p.historyIndexChunks[p.data[i].sum]
++		if n := int(p.data[i].n); len(cuts) == 0 || size+n > archiveBlockBytes || history != previousHistory {
+ 			cuts, size = append(cuts, i), n
+ 		} else {
+ 			size += n
+ 		}
++		previousHistory = history
+ 		st.ContentBytes += int64(p.data[i].n)
+ 	}
+ 	st.MetadataBytes = p.hdr.Bytes - st.ContentBytes
+@@ -143077,7 +143096,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "bf3b8f2479f3232a1494827aa4bb2e389eb982f303c496161f0d2a4416ade0e6"
++const rgProducerSource = "d9848e139615b03a51f532aa7d1ffb1318028290a2d8a95e56f7d7de2a0d643d"
+ 
+ // END rgProducerSource
+ 

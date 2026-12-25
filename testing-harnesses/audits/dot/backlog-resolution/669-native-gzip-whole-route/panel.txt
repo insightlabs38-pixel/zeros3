@@ -1,0 +1,70 @@
+=== RUN   TestBacklogNativeGzipRoute669
+    zeros3_backlog_gziproute669_test.go:33: source=2.0.9.tgz bytes=2933932 sha=46edbf25c9929d6b98f7dc23798e7311beb5328a1d33b31d9c84fc82bee7cec1
+    zeros3_backlog_gziproute669_test.go:33: source=2.0.10.tgz bytes=2934049 sha=0171f84d8b7f43b4350aed2e9db706cde7b91268d86d631d9009dddfb3b4ad93
+    zeros3_backlog_gziproute669_test.go:33: source=ersst-dev.npy.gz bytes=2168400 sha=171fdad3ee520ae8e3a4cca94943d5e4fbf6733361b7c13a02cacaecf42bf60b
+    zeros3_backlog_gziproute669_test.go:33: source=ersst-hold.npy.gz bytes=2240034 sha=837575132be935833e8f44e3d00939a71971ffe89f8483e3f8224ebe4b25a248
+=== RUN   TestBacklogNativeGzipRoute669/released-containers
+    zeros3_backlog_gziproute669_test.go:98: actual canonical options=14 applied=4 stats=&{Containers:2 Rejected:0 Streams:2 Shared:0 PlainBytes:37997056 RecipeBytes:157887 Seconds:5.8528954859999995 TempPeak:37997056 Materialized:0 RetainedPlans:0 RetainedBytes:0 RetainedEntries:0 RetainedHits:0 CacheHits:0 RejectHits:0}
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=released-containers procs=1 round=0 arm=0 native_whole=2 actual_seek=2 cpu=6.681435s wall=6.385018501s alloc=193556376
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=released-containers procs=1 round=0 arm=1 native_whole=2 actual_seek=0 cpu=4.805397s wall=4.684756081s alloc=192841208
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=released-containers procs=1 round=1 arm=1 native_whole=2 actual_seek=0 cpu=4.343803s wall=4.274387203s alloc=194299016
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=released-containers procs=1 round=1 arm=0 native_whole=2 actual_seek=2 cpu=4.513495s wall=4.51521945s alloc=183828064
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=released-containers procs=1 round=2 arm=0 native_whole=2 actual_seek=2 cpu=4.016083s wall=4.017051219s alloc=190244928
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=released-containers procs=1 round=2 arm=1 native_whole=2 actual_seek=0 cpu=4.337084s wall=4.279592733s alloc=194692512
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=released-containers procs=2 round=0 arm=0 native_whole=2 actual_seek=2 cpu=3.769589s wall=2.104670231s alloc=242948112
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=released-containers procs=2 round=0 arm=1 native_whole=2 actual_seek=0 cpu=3.667554s wall=1.90639056s alloc=201140040
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=released-containers procs=2 round=1 arm=1 native_whole=2 actual_seek=0 cpu=3.377776s wall=1.774252948s alloc=205718072
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=released-containers procs=2 round=1 arm=0 native_whole=2 actual_seek=2 cpu=4.379652s wall=2.861484132s alloc=258002408
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=released-containers procs=2 round=2 arm=0 native_whole=2 actual_seek=2 cpu=3.58284s wall=2.02516015s alloc=256044408
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=released-containers procs=2 round=2 arm=1 native_whole=2 actual_seek=0 cpu=3.328761s wall=1.738525905s alloc=224077400
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=released-containers procs=4 round=0 arm=0 native_whole=2 actual_seek=2 cpu=3.259144s wall=1.024364695s alloc=300958168
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=released-containers procs=4 round=0 arm=1 native_whole=2 actual_seek=0 cpu=3.515141s wall=962.489813ms alloc=245759136
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=released-containers procs=4 round=1 arm=1 native_whole=2 actual_seek=0 cpu=3.995903s wall=1.154609333s alloc=233753464
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=released-containers procs=4 round=1 arm=0 native_whole=2 actual_seek=2 cpu=4.203555s wall=1.3895874s alloc=303193520
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=released-containers procs=4 round=2 arm=0 native_whole=2 actual_seek=2 cpu=3.584209s wall=1.121946369s alloc=304856520
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=released-containers procs=4 round=2 arm=1 native_whole=2 actual_seek=0 cpu=5.608755s wall=1.600810469s alloc=247977464
+=== RUN   TestBacklogNativeGzipRoute669/raw-coexist-control
+    zeros3_backlog_gziproute669_test.go:98: actual canonical options=16 applied=4 stats=&{Containers:2 Rejected:0 Streams:1 Shared:1 PlainBytes:18998784 RecipeBytes:157887 Seconds:4.346875484 TempPeak:18998784 Materialized:0 RetainedPlans:0 RetainedBytes:0 RetainedEntries:0 RetainedHits:0 CacheHits:0 RejectHits:0}
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=raw-coexist-control procs=1 round=0 arm=0 native_whole=2 actual_seek=2 cpu=3.589192s wall=3.574944571s alloc=206229872
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=raw-coexist-control procs=1 round=0 arm=1 native_whole=2 actual_seek=0 cpu=7.436812s wall=7.263694875s alloc=205665040
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=raw-coexist-control procs=1 round=1 arm=1 native_whole=2 actual_seek=0 cpu=3.433191s wall=3.409433374s alloc=207516696
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=raw-coexist-control procs=1 round=1 arm=0 native_whole=2 actual_seek=2 cpu=5.029884s wall=4.970330231s alloc=204898824
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=raw-coexist-control procs=1 round=2 arm=0 native_whole=2 actual_seek=2 cpu=4.632198s wall=4.610257998s alloc=206749592
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=raw-coexist-control procs=1 round=2 arm=1 native_whole=2 actual_seek=0 cpu=3.438921s wall=3.436965571s alloc=207516472
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=raw-coexist-control procs=2 round=0 arm=0 native_whole=2 actual_seek=2 cpu=3.348853s wall=1.864089766s alloc=255173416
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=raw-coexist-control procs=2 round=0 arm=1 native_whole=2 actual_seek=0 cpu=3.391467s wall=1.789958551s alloc=229200856
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=raw-coexist-control procs=2 round=1 arm=1 native_whole=2 actual_seek=0 cpu=3.244154s wall=1.713398865s alloc=230951632
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=raw-coexist-control procs=2 round=1 arm=0 native_whole=2 actual_seek=2 cpu=3.178712s wall=1.828528825s alloc=258583480
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=raw-coexist-control procs=2 round=2 arm=0 native_whole=2 actual_seek=2 cpu=3.39582s wall=2.020425042s alloc=259098488
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=raw-coexist-control procs=2 round=2 arm=1 native_whole=2 actual_seek=0 cpu=3.917406s wall=2.071296571s alloc=232781416
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=raw-coexist-control procs=4 round=0 arm=0 native_whole=2 actual_seek=2 cpu=4.693897s wall=1.522443777s alloc=305417872
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=raw-coexist-control procs=4 round=0 arm=1 native_whole=2 actual_seek=0 cpu=4.23215s wall=1.220089194s alloc=243249208
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=raw-coexist-control procs=4 round=1 arm=1 native_whole=2 actual_seek=0 cpu=3.40648s wall=1.000298864s alloc=247972032
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=raw-coexist-control procs=4 round=1 arm=0 native_whole=2 actual_seek=2 cpu=3.17983s wall=944.551507ms alloc=299521016
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=raw-coexist-control procs=4 round=2 arm=0 native_whole=2 actual_seek=2 cpu=3.086075s wall=944.802736ms alloc=302167264
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=raw-coexist-control procs=4 round=2 arm=1 native_whole=2 actual_seek=0 cpu=3.800133s wall=1.123372366s alloc=250961824
+=== RUN   TestBacklogNativeGzipRoute669/scientific
+    zeros3_backlog_gziproute669_test.go:98: actual canonical options=6 applied=2 stats=&{Containers:2 Rejected:0 Streams:2 Shared:0 PlainBytes:8388256 RecipeBytes:54906 Seconds:1.643053487 TempPeak:8388256 Materialized:2 RetainedPlans:0 RetainedBytes:0 RetainedEntries:0 RetainedHits:0 CacheHits:0 RejectHits:0}
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=scientific procs=1 round=0 arm=0 native_whole=2 actual_seek=2 cpu=977.746ms wall=972.10202ms alloc=54586720
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=scientific procs=1 round=0 arm=1 native_whole=2 actual_seek=0 cpu=1.451986s wall=1.413724347s alloc=54087128
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=scientific procs=1 round=1 arm=1 native_whole=2 actual_seek=0 cpu=972.138ms wall=966.504812ms alloc=54087128
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=scientific procs=1 round=1 arm=0 native_whole=2 actual_seek=2 cpu=1.381355s wall=1.325395474s alloc=51799664
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=scientific procs=1 round=2 arm=0 native_whole=2 actual_seek=2 cpu=914.41ms wall=906.427092ms alloc=51799664
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=scientific procs=1 round=2 arm=1 native_whole=2 actual_seek=0 cpu=1.8797s wall=1.835333082s alloc=54087128
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=scientific procs=2 round=0 arm=0 native_whole=2 actual_seek=2 cpu=1.258693s wall=641.325807ms alloc=124113440
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=scientific procs=2 round=0 arm=1 native_whole=2 actual_seek=0 cpu=1.229254s wall=647.239387ms alloc=61881264
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=scientific procs=2 round=1 arm=1 native_whole=2 actual_seek=0 cpu=1.145618s wall=576.478711ms alloc=58869808
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=scientific procs=2 round=1 arm=0 native_whole=2 actual_seek=2 cpu=2.205039s wall=1.31297391s alloc=121062168
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=scientific procs=2 round=2 arm=0 native_whole=2 actual_seek=2 cpu=1.11213s wall=562.190598ms alloc=119989120
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=scientific procs=2 round=2 arm=1 native_whole=2 actual_seek=0 cpu=993.197ms wall=508.039131ms alloc=72252648
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=scientific procs=4 round=0 arm=0 native_whole=2 actual_seek=2 cpu=1.187996s wall=337.758206ms alloc=143774200
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=scientific procs=4 round=0 arm=1 native_whole=2 actual_seek=0 cpu=1.154553s wall=369.494733ms alloc=65397608
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=scientific procs=4 round=1 arm=1 native_whole=2 actual_seek=0 cpu=987.984ms wall=265.69322ms alloc=62457440
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=scientific procs=4 round=1 arm=0 native_whole=2 actual_seek=2 cpu=1.536103s wall=466.497638ms alloc=140426272
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=scientific procs=4 round=2 arm=0 native_whole=2 actual_seek=2 cpu=1.522708s wall=436.576916ms alloc=133751760
+    zeros3_backlog_gziproute669_test.go:138: gzip_route family=scientific procs=4 round=2 arm=1 native_whole=2 actual_seek=0 cpu=1.751239s wall=485.87933ms alloc=68255776
+--- PASS: TestBacklogNativeGzipRoute669 (149.33s)
+    --- PASS: TestBacklogNativeGzipRoute669/released-containers (66.71s)
+    --- PASS: TestBacklogNativeGzipRoute669/raw-coexist-control (62.19s)
+    --- PASS: TestBacklogNativeGzipRoute669/scientific (20.30s)
+PASS

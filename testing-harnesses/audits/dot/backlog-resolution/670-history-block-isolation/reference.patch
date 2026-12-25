@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -93999,7 +93999,9 @@
+ 	st = ArchiveStats{Status: "written", Bases: p.hdr.Bases, Roots: p.hdr.Roots, Records: p.hdr.Records, External: p.hdr.External}
+ 	var cuts []int // the first record of each data block, and the end
+ 	for i, size := 0, 0; i < len(p.data); i++ {
+-		if n := int(p.data[i].n); len(cuts) == 0 || size+n > archiveBlockBytes {
++		wanted:=backlogHistoryBlock670&&backlogHistoryChunks670[p.data[i].sum]
++  prior:=i>0&&backlogHistoryBlock670&&backlogHistoryChunks670[p.data[i-1].sum]
++  if n := int(p.data[i].n); len(cuts) == 0 || size+n > archiveBlockBytes || wanted!=prior {
+ 			cuts, size = append(cuts, i), n
+ 		} else {
+ 			size += n

@@ -1,0 +1,10 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108920,6 +108920,7 @@
+ 		if call, err := env.open(root.Rep); err == nil && call.Rep.Size == root.ObjSize &&
+ 			(call.Rep.Kind == repKindZstd || seekGzip && call.Rep.Kind == repKindGzip) {
+ 			if sk, err := repSeekerOf(call); err == nil && sk != nil {
++ if call.Rep.Kind==repKindGzip {backlogGzipSeek669.Add(1)}
+ 				produce = func(w io.Writer) error {
+ 					h := sha256.New()
+ 					if err := repSeekRead(call, sk, 0, root.ObjSize, io.MultiWriter(w, h)); err != nil {

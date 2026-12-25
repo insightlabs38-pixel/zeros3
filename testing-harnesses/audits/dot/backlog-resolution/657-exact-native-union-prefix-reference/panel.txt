@@ -1,0 +1,50 @@
+=== RUN   TestBacklogUnionPrefixExact657
+    zeros3_backlog_unionprefix657_test.go:83: source name=wholetrace47/corpus/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt bytes=5513744 sha=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68
+    zeros3_backlog_unionprefix657_test.go:83: source name=wholetrace47/corpus/410606201f1b97f87b007ecedd0cd6629031b185.go.txt bytes=5574809 sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e
+    zeros3_backlog_unionprefix657_test.go:83: source name=wholetrace47/corpus/8ac0aa78d7a14b41367e2120a29530ae62e2fdc3.go.txt bytes=5574439 sha=ac075a856bbfe0e90761579a3a24b75cf796012e32b411b8603e64f869d4a741
+    zeros3_backlog_unionprefix657_test.go:83: source name=elf116-corpus/rg-14.1.1.elf bytes=6597984 sha=f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7
+    zeros3_backlog_unionprefix657_test.go:83: source name=elf116-corpus/rg-15.0.0.elf bytes=5441416 sha=0ba0eb29936b942e281d2745cd0cfff2c7e1eca84c165f01ee2666f238e56399
+    zeros3_backlog_unionprefix657_test.go:83: source name=elf116-corpus/rg-15.1.0.elf bytes=5445512 sha=ebeaf56f8a25e102e9419933423738b3a2a613a444fd749d695e15eba53f71f2
+    zeros3_backlog_unionprefix657_test.go:83: source name=ingest84/corpus/real-cldr-crd-concat bytes=41980965 sha=fc7efaec23fc7d6d3c9edfb76da30f76590d42af2a6314ad40b57ed461ed8cec
+    zeros3_backlog_unionprefix657_test.go:119: direct exact seen=27 eligible=7 reused=7 bytes_hashed_avoided=11534336
+--- PASS: TestBacklogUnionPrefixExact657 (3.20s)
+=== RUN   TestBacklogUnionPrefixNative657
+    zeros3_backlog_unionprefix657_test.go:83: source name=wholetrace47/corpus/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt bytes=5513744 sha=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68
+    zeros3_backlog_unionprefix657_test.go:83: source name=wholetrace47/corpus/410606201f1b97f87b007ecedd0cd6629031b185.go.txt bytes=5574809 sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e
+    zeros3_backlog_unionprefix657_test.go:83: source name=wholetrace47/corpus/8ac0aa78d7a14b41367e2120a29530ae62e2fdc3.go.txt bytes=5574439 sha=ac075a856bbfe0e90761579a3a24b75cf796012e32b411b8603e64f869d4a741
+    zeros3_backlog_unionprefix657_test.go:83: source name=elf116-corpus/rg-14.1.1.elf bytes=6597984 sha=f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7
+    zeros3_backlog_unionprefix657_test.go:83: source name=elf116-corpus/rg-15.0.0.elf bytes=5441416 sha=0ba0eb29936b942e281d2745cd0cfff2c7e1eca84c165f01ee2666f238e56399
+    zeros3_backlog_unionprefix657_test.go:83: source name=elf116-corpus/rg-15.1.0.elf bytes=5445512 sha=ebeaf56f8a25e102e9419933423738b3a2a613a444fd749d695e15eba53f71f2
+    zeros3_backlog_unionprefix657_test.go:83: source name=ingest84/corpus/real-cldr-crd-concat bytes=41980965 sha=fc7efaec23fc7d6d3c9edfb76da30f76590d42af2a6314ad40b57ed461ed8cec
+=== RUN   TestBacklogUnionPrefixNative657/go-actual
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=go-actual discovery=sketch arm=0 round=0 options=15 planned=1629820 seen=0 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=1.406037s wall=1.316482975s allocation=143746448
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=go-actual discovery=sketch arm=1 round=0 options=15 planned=1629820 seen=0 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=649.221ms wall=583.599299ms allocation=132920280
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=go-actual discovery=sketch arm=1 round=1 options=15 planned=1629820 seen=0 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=572.379ms wall=542.703086ms allocation=134842584
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=go-actual discovery=sketch arm=0 round=1 options=15 planned=1629820 seen=0 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=1.188975s wall=1.129078542s allocation=134842920
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=go-actual discovery=region arm=0 round=0 options=15 planned=1629820 seen=0 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=425.635ms wall=294.037833ms allocation=83492080
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=go-actual discovery=region arm=1 round=0 options=15 planned=1629820 seen=0 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=382.218ms wall=261.932089ms allocation=83491904
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=go-actual discovery=region arm=1 round=1 options=15 planned=1629820 seen=0 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=368.694ms wall=254.510285ms allocation=85072960
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=go-actual discovery=region arm=0 round=1 options=15 planned=1629820 seen=0 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=392.953ms wall=266.514323ms allocation=83492096
+=== RUN   TestBacklogUnionPrefixNative657/elf-actual
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=elf-actual discovery=sketch arm=0 round=0 options=15 planned=4518018 seen=0 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=7.194056s wall=6.744843142s allocation=1877787112
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=elf-actual discovery=sketch arm=1 round=0 options=15 planned=4518018 seen=0 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=5.754491s wall=5.425730248s allocation=1848178560
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=elf-actual discovery=sketch arm=1 round=1 options=15 planned=4518018 seen=0 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=6.16959s wall=5.847425654s allocation=1843841936
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=elf-actual discovery=sketch arm=0 round=1 options=15 planned=4518018 seen=0 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=4.680801s wall=4.55184924s allocation=1844819712
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=elf-actual discovery=region arm=0 round=0 options=15 planned=4518021 seen=0 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=6.328642s wall=3.949512193s allocation=1784535496
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=elf-actual discovery=region arm=1 round=0 options=15 planned=4518021 seen=0 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=5.75339s wall=3.557944155s allocation=1777080336
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=elf-actual discovery=region arm=1 round=1 options=15 planned=4518021 seen=0 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=4.658314s wall=2.716094176s allocation=1782382240
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=elf-actual discovery=region arm=0 round=1 options=15 planned=4518021 seen=0 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=5.01271s wall=2.941715068s allocation=1784534992
+=== RUN   TestBacklogUnionPrefixNative657/controlled-complement
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=controlled-complement discovery=sketch arm=0 round=0 options=22 planned=287700 seen=0 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=661.746ms wall=619.69995ms allocation=169568224
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=controlled-complement discovery=sketch arm=1 round=0 options=22 planned=287700 seen=0 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=773.291ms wall=729.075335ms allocation=167971048
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=controlled-complement discovery=sketch arm=1 round=1 options=22 planned=287700 seen=0 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=880.61ms wall=812.920597ms allocation=166895416
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=controlled-complement discovery=sketch arm=0 round=1 options=22 planned=287700 seen=0 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=644.385ms wall=605.572915ms allocation=166895416
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=controlled-complement discovery=region arm=0 round=0 options=28 planned=263650 seen=2 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=1.566101s wall=1.17560429s allocation=230234088
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=controlled-complement discovery=region arm=1 round=0 options=28 planned=263650 seen=2 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=938.567ms wall=640.540199ms allocation=230738472
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=controlled-complement discovery=region arm=1 round=1 options=28 planned=263650 seen=2 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=1.025667s wall=694.748608ms allocation=230233640
+    zeros3_backlog_unionprefix657_test.go:192: union_prefix profile=controlled-complement discovery=region arm=0 round=1 options=28 planned=263650 seen=2 eligible=0 reused=0 bytes_hashed_avoided=0 cpu=2.204871s wall=1.306580761s allocation=229971472
+--- PASS: TestBacklogUnionPrefixNative657 (47.41s)
+    --- PASS: TestBacklogUnionPrefixNative657/go-actual (4.79s)
+    --- PASS: TestBacklogUnionPrefixNative657/elf-actual (35.87s)
+    --- PASS: TestBacklogUnionPrefixNative657/controlled-complement (6.63s)
+PASS

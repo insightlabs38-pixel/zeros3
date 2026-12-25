@@ -1,0 +1,29 @@
+=== RUN   TestBacklogNSCacheRetirement664
+=== RUN   TestBacklogNSCacheRetirement664/2/true
+    zeros3_backlog_nscache664_test.go:169: retire_cache budget=2 purge=true epoch=1 live_bytes=33016 other_before=622891 other_after=0 freed=622891 net_pages=37 scan=318.711µs publish=36.327114ms current_reads=36
+    zeros3_backlog_nscache664_test.go:169: retire_cache budget=2 purge=true epoch=2 live_bytes=33003 other_before=636105 other_after=0 freed=636105 net_pages=38 scan=127.323µs publish=70.82984ms current_reads=36
+    zeros3_backlog_nscache664_test.go:169: retire_cache budget=2 purge=true epoch=3 live_bytes=16508 other_before=632939 other_after=0 freed=632939 net_pages=39 scan=2.253563ms publish=106.036827ms current_reads=37
+    zeros3_backlog_nscache664_test.go:169: retire_cache budget=2 purge=true epoch=4 live_bytes=33005 other_before=662778 other_after=0 freed=662778 net_pages=40 scan=191.57µs publish=35.562405ms current_reads=36
+    zeros3_backlog_nscache664_test.go:169: retire_cache budget=2 purge=true epoch=5 live_bytes=16509 other_before=676108 other_after=0 freed=676108 net_pages=42 scan=139.15µs publish=31.307125ms current_reads=37
+    zeros3_backlog_nscache664_test.go:169: retire_cache budget=2 purge=true epoch=6 live_bytes=33005 other_before=689438 other_after=0 freed=689438 net_pages=42 scan=151.288µs publish=46.210989ms current_reads=36
+    zeros3_backlog_nscache664_test.go:169: retire_cache budget=2 purge=true epoch=7 live_bytes=16505 other_before=702755 other_after=0 freed=702755 net_pages=43 scan=140.973µs publish=37.709602ms current_reads=37
+    zeros3_backlog_nscache664_test.go:169: retire_cache budget=2 purge=true epoch=8 live_bytes=33019 other_before=715956 other_after=0 freed=715956 net_pages=43 scan=99.481µs publish=37.16523ms current_reads=36
+=== RUN   TestBacklogNSCacheRetirement664/32/true
+    zeros3_backlog_nscache664_test.go:169: retire_cache budget=32 purge=true epoch=1 live_bytes=33016 other_before=622891 other_after=0 freed=622891 net_pages=37 scan=283.699µs publish=60.299417ms current_reads=36
+    zeros3_backlog_nscache664_test.go:169: retire_cache budget=32 purge=true epoch=2 live_bytes=33003 other_before=636209 other_after=0 freed=636209 net_pages=38 scan=101.083µs publish=56.241109ms current_reads=36
+    zeros3_backlog_nscache664_test.go:169: retire_cache budget=32 purge=true epoch=3 live_bytes=16508 other_before=649551 other_after=0 freed=649551 net_pages=40 scan=480.445µs publish=836.840283ms current_reads=37
+    zeros3_backlog_nscache664_test.go:169: retire_cache budget=32 purge=true epoch=4 live_bytes=33005 other_before=662826 other_after=0 freed=662826 net_pages=40 scan=143.967µs publish=56.015799ms current_reads=36
+    zeros3_backlog_nscache664_test.go:169: retire_cache budget=32 purge=true epoch=5 live_bytes=16509 other_before=676014 other_after=0 freed=676014 net_pages=42 scan=374.195µs publish=55.75537ms current_reads=37
+    zeros3_backlog_nscache664_test.go:169: retire_cache budget=32 purge=true epoch=6 live_bytes=33005 other_before=689320 other_after=0 freed=689320 net_pages=42 scan=93.811µs publish=65.688775ms current_reads=36
+    zeros3_backlog_nscache664_test.go:169: retire_cache budget=32 purge=true epoch=7 live_bytes=16505 other_before=702637 other_after=0 freed=702637 net_pages=43 scan=90.747µs publish=34.233681ms current_reads=37
+    zeros3_backlog_nscache664_test.go:169: retire_cache budget=32 purge=true epoch=8 live_bytes=33019 other_before=715964 other_after=0 freed=715964 net_pages=43 scan=87.382µs publish=35.291608ms current_reads=36
+--- PASS: TestBacklogNSCacheRetirement664 (14.75s)
+    --- PASS: TestBacklogNSCacheRetirement664/2/true (7.23s)
+    --- PASS: TestBacklogNSCacheRetirement664/32/true (7.51s)
+=== RUN   TestBacklogNSCacheNoPinSwap664
+--- PASS: TestBacklogNSCacheNoPinSwap664 (4.04s)
+=== RUN   TestBacklogNSCacheRetireScale664
+    zeros3_backlog_nscache664_test.go:292: retirement_scale entries=2048 retired=256 scan=245.181µs
+    zeros3_backlog_nscache664_test.go:292: retirement_scale entries=16384 retired=2048 scan=5.718086ms
+--- PASS: TestBacklogNSCacheRetireScale664 (0.74s)
+PASS

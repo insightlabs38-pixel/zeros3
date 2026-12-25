@@ -1,0 +1,8 @@
+=== RUN   TestBacklogNativeHistoryCarrier668
+    zeros3_backlog_history668_test.go:209: native_history rows=1153 pages=3 archive=636928 store_id=01a2a635-da57-7d69-af27-549689ed4238
+--- PASS: TestBacklogNativeHistoryCarrier668 (9.10s)
+=== RUN   TestBacklogNativeTypedHistoryPlacement671
+    zeros3_backlog_historyblock671_test.go:160: native_actual_encoded_block_cost stock_selected=1454838 candidate_selected=48851 stock_blocks=1 candidate_blocks=1 stock_content=2885901 candidate_content=2876325
+    zeros3_backlog_historyblock671_test.go:235: native_history_blocks rows=2048 index_bytes=48851 index_chunks=1 isolated_blocks=1 isolated_stored=48851 full_archive=3294720 ordinary_archive=3243520 increment=78848
+--- PASS: TestBacklogNativeTypedHistoryPlacement671 (18.30s)
+PASS

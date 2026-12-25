@@ -1,0 +1,15 @@
+=== RUN   TestBacklogHistoryBatchLookup658
+    zeros3_backlog_historybatch658_test.go:317: actual_carrier rows=7987 archive=6009856 incomplete_every_phase=5813760 monolithic_typed=153083 complete_metadata_sha=bb236d5412fb2b059c22b5fe9d12dd9cb5998fddec47f8bd9483461a2838cd93 verified_file_sha=4ee584a8ee52018b0f0a87f41e07b36b49286349da1f7c5678307d19fb545f24
+=== RUN   TestBacklogHistoryBatchLookup658/128
+    zeros3_backlog_historybatch658_test.go:384: paged_sidecar keys_per_page=128 pages=16 directory_bytes=1266 payload_bytes=156416 total=157682 mono_gzip=153083
+    zeros3_backlog_historybatch658_test.go:549: batch_history_lookup profile=spread keys_per_page=128 arm=0 round=0 requests=48 metadata_stored_bytes=153083 page_count=0 actual_archive_read_bytes=5391831 actual_archive_read_calls=9 cpu=197.298ms wall=185.676381ms alloc=64448400
+    zeros3_backlog_historybatch658_test.go:549: batch_history_lookup profile=spread keys_per_page=128 arm=1 round=0 requests=48 metadata_stored_bytes=157682 page_count=16 actual_archive_read_bytes=5391831 actual_archive_read_calls=9 cpu=131.869ms wall=123.744175ms alloc=42379880
+    zeros3_backlog_historybatch658_test.go:549: batch_history_lookup profile=spread keys_per_page=128 arm=1 round=1 requests=48 metadata_stored_bytes=157682 page_count=16 actual_archive_read_bytes=5391831 actual_archive_read_calls=9 cpu=130.117ms wall=122.669907ms alloc=42368672
+    zeros3_backlog_historybatch658_test.go:549: batch_history_lookup profile=spread keys_per_page=128 arm=0 round=1 requests=48 metadata_stored_bytes=153083 page_count=0 actual_archive_read_bytes=5391831 actual_archive_read_calls=9 cpu=747.835ms wall=704.658358ms alloc=64458480
+    zeros3_backlog_historybatch658_test.go:549: batch_history_lookup profile=clustered keys_per_page=128 arm=0 round=0 requests=48 metadata_stored_bytes=153083 page_count=0 actual_archive_read_bytes=1664078 actual_archive_read_calls=3 cpu=108.031ms wall=97.87154ms alloc=37412712
+    zeros3_backlog_historybatch658_test.go:549: batch_history_lookup profile=clustered keys_per_page=128 arm=1 round=0 requests=48 metadata_stored_bytes=11030 page_count=1 actual_archive_read_bytes=1664078 actual_archive_read_calls=3 cpu=54.476ms wall=49.237551ms alloc=10108848
+    zeros3_backlog_historybatch658_test.go:549: batch_history_lookup profile=clustered keys_per_page=128 arm=1 round=1 requests=48 metadata_stored_bytes=11030 page_count=1 actual_archive_read_bytes=1664078 actual_archive_read_calls=3 cpu=39.565ms wall=38.164275ms alloc=10110608
+    zeros3_backlog_historybatch658_test.go:549: batch_history_lookup profile=clustered keys_per_page=128 arm=0 round=1 requests=48 metadata_stored_bytes=153083 page_count=0 actual_archive_read_bytes=1664078 actual_archive_read_calls=3 cpu=101.388ms wall=90.546806ms alloc=37401416
+--- PASS: TestBacklogHistoryBatchLookup658 (5.25s)
+    --- PASS: TestBacklogHistoryBatchLookup658/128 (1.47s)
+PASS

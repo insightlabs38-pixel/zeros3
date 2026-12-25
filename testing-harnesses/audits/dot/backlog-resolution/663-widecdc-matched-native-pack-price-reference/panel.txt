@@ -1,0 +1,61 @@
+=== RUN   TestBacklogWideCDCPackPrice663
+    zeros3_backlog_widecdcprice663_test.go:101: source page=4096 generation=0 bytes=3178496 sha=e1cc47f084e1f62d97cd900ed44f3abe2f609c31922d83c06a7ceeb28ff9860c
+    zeros3_backlog_widecdcprice663_test.go:124: calibration target=32768 width=4 low=false look=49152 gear_mean=54801.7 error=0.0
+    zeros3_backlog_widecdcprice663_test.go:124: calibration target=32768 width=8 low=false look=49152 gear_mean=54801.7 error=0.0
+    zeros3_backlog_widecdcprice663_test.go:124: calibration target=32768 width=4 low=true look=53248 gear_mean=54801.7 error=1826.7
+    zeros3_backlog_widecdcprice663_test.go:124: calibration target=32768 width=8 low=true look=53248 gear_mean=54801.7 error=1826.7
+    zeros3_backlog_widecdcprice663_test.go:124: calibration target=65536 width=4 low=false look=114688 gear_mean=122249.8 error=0.0
+    zeros3_backlog_widecdcprice663_test.go:124: calibration target=65536 width=8 low=false look=114688 gear_mean=122249.8 error=0.0
+    zeros3_backlog_widecdcprice663_test.go:124: calibration target=65536 width=4 low=true look=122880 gear_mean=122249.8 error=0.0
+    zeros3_backlog_widecdcprice663_test.go:124: calibration target=65536 width=8 low=true look=122880 gear_mean=122249.8 error=0.0
+    zeros3_backlog_widecdcprice663_test.go:101: source page=4096 generation=1 bytes=3178496 sha=2a24534b240fdfb2e95927f28c0828961497d99055c9db5f2f552364606766cd
+    zeros3_backlog_widecdcprice663_test.go:101: source page=4096 generation=2 bytes=3964928 sha=41a468a13aa7688a093164c644eea5a8a4bcecd9f59a9829b89049c56f9241fe
+    zeros3_backlog_widecdcprice663_test.go:101: source page=4096 generation=3 bytes=2981888 sha=dfe595328b1fc340f1a73db87948b6900e7495a243f53353a42af0ab1eae4d9f
+    zeros3_backlog_widecdcprice663_test.go:101: source page=16384 generation=0 bytes=2572288 sha=a2aee35e3cccf8a3d0d18af0610be65bfc11fde53cf4da040f23d2022418b9a2
+    zeros3_backlog_widecdcprice663_test.go:101: source page=16384 generation=1 bytes=2572288 sha=a3056b517da6ad8721b90ac949afb77a302ecd65be3911d5546aac0f26e8da82
+    zeros3_backlog_widecdcprice663_test.go:101: source page=16384 generation=2 bytes=3194880 sha=ce4c4e1334af6ca52457f505f83f99439687847d8645d2c643bfab82a4353e50
+    zeros3_backlog_widecdcprice663_test.go:101: source page=16384 generation=3 bytes=2408448 sha=237f73fbbc550bfcf384ca8003a831e8fd0c5dfdd4c970a81fefa24ff5f26ed2
+=== RUN   TestBacklogWideCDCPackPrice663/heldout-4K
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-4K kind=gear target=32768 width=0 low=false look=0 logical=10125312 unique=7210069 chunks=193 mean=52462.8 pack=2102571 allocated=2105344 boundary_cpu=6.145ms encode_cpu=786.887ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-4K kind=fixed target=53248 width=0 low=false look=0 logical=10125312 unique=7196672 chunks=191 mean=53012.1 pack=2100853 allocated=2101248 boundary_cpu=19µs encode_cpu=107.412ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-4K kind=wide target=32768 width=4 low=false look=49152 logical=10125312 unique=7412020 chunks=187 mean=54146.1 pack=2162377 allocated=2162688 boundary_cpu=19.602ms encode_cpu=104.286ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-4K kind=wide target=32768 width=8 low=false look=49152 logical=10125312 unique=7412020 chunks=187 mean=54146.1 pack=2160935 allocated=2162688 boundary_cpu=19.571ms encode_cpu=99.052ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-4K kind=wide target=32768 width=4 low=true look=53248 logical=10125312 unique=7246666 chunks=191 mean=53012.1 pack=2115876 allocated=2117632 boundary_cpu=20.154ms encode_cpu=90.591ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-4K kind=wide target=32768 width=8 low=true look=53248 logical=10125312 unique=8101584 chunks=191 mean=53012.1 pack=2362099 allocated=2363392 boundary_cpu=19.751ms encode_cpu=120.551ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-4K kind=gear target=65536 width=0 low=false look=0 logical=10125312 unique=7821802 chunks=87 mean=116382.9 pack=2235166 allocated=2236416 boundary_cpu=5.254ms encode_cpu=91.355ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-4K kind=fixed target=122880 width=0 low=false look=0 logical=10125312 unique=7544832 chunks=84 mean=120539.4 pack=2153189 allocated=2154496 boundary_cpu=13µs encode_cpu=108.147ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-4K kind=wide target=65536 width=4 low=false look=114688 logical=10125312 unique=7870772 chunks=84 mean=120539.4 pack=2247793 allocated=2248704 boundary_cpu=16.365ms encode_cpu=108.161ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-4K kind=wide target=65536 width=8 low=false look=114688 logical=10125312 unique=7870772 chunks=84 mean=120539.4 pack=2246681 allocated=2248704 boundary_cpu=21.173ms encode_cpu=121.038ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-4K kind=wide target=65536 width=4 low=true look=122880 logical=10125312 unique=7544748 chunks=84 mean=120539.4 pack=2154207 allocated=2154496 boundary_cpu=26.983ms encode_cpu=118.485ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-4K kind=wide target=65536 width=8 low=true look=122880 logical=10125312 unique=7544664 chunks=84 mean=120539.4 pack=2154048 allocated=2154496 boundary_cpu=31.577ms encode_cpu=972.604ms
+=== RUN   TestBacklogWideCDCPackPrice663/heldout-16K
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-16K kind=gear target=32768 width=0 low=false look=0 logical=10747904 unique=7325170 chunks=231 mean=46527.7 pack=2564273 allocated=2568192 boundary_cpu=5.512ms encode_cpu=137.99ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-16K kind=fixed target=53248 width=0 low=false look=0 logical=10747904 unique=7110656 chunks=204 mean=52685.8 pack=2490556 allocated=2494464 boundary_cpu=17µs encode_cpu=136.955ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-16K kind=wide target=32768 width=4 low=false look=49152 logical=10747904 unique=7389389 chunks=166 mean=64746.4 pack=2564522 allocated=2568192 boundary_cpu=26.093ms encode_cpu=145.126ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-16K kind=wide target=32768 width=8 low=false look=49152 logical=10747904 unique=7389393 chunks=166 mean=64746.4 pack=2564535 allocated=2568192 boundary_cpu=15.921ms encode_cpu=112.224ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-16K kind=wide target=32768 width=4 low=true look=53248 logical=10747904 unique=7442468 chunks=166 mean=64746.4 pack=2583111 allocated=2584576 boundary_cpu=21.562ms encode_cpu=104.876ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-16K kind=wide target=32768 width=8 low=true look=53248 logical=10747904 unique=7442472 chunks=166 mean=64746.4 pack=2583153 allocated=2584576 boundary_cpu=20.438ms encode_cpu=132.979ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-16K kind=gear target=65536 width=0 low=false look=0 logical=10747904 unique=8084156 chunks=109 mean=98604.6 pack=2769610 allocated=2772992 boundary_cpu=6.092ms encode_cpu=136.621ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-16K kind=fixed target=122880 width=0 low=false look=0 logical=10747904 unique=8413184 chunks=88 mean=122135.3 pack=2871789 allocated=2875392 boundary_cpu=113µs encode_cpu=171.988ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-16K kind=wide target=65536 width=4 low=false look=114688 logical=10747904 unique=8306797 chunks=84 mean=127951.2 pack=2832487 allocated=2834432 boundary_cpu=20.934ms encode_cpu=177.595ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-16K kind=wide target=65536 width=8 low=false look=114688 logical=10747904 unique=8306801 chunks=84 mean=127951.2 pack=2831241 allocated=2834432 boundary_cpu=17.91ms encode_cpu=150.945ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-16K kind=wide target=65536 width=4 low=true look=122880 logical=10747904 unique=8298532 chunks=84 mean=127951.2 pack=2833741 allocated=2834432 boundary_cpu=22.517ms encode_cpu=167.723ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=heldout-16K kind=wide target=65536 width=8 low=true look=122880 logical=10747904 unique=8298536 chunks=84 mean=127951.2 pack=2833726 allocated=2834432 boundary_cpu=28.748ms encode_cpu=209.464ms
+=== RUN   TestBacklogWideCDCPackPrice663/explicit-shift
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=explicit-shift kind=gear target=32768 width=0 low=false look=0 logical=5144593 unique=2594679 chunks=104 mean=49467.2 pack=902317 allocated=905216 boundary_cpu=5.661ms encode_cpu=56.989ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=explicit-shift kind=fixed target=53248 width=0 low=false look=0 logical=5144593 unique=5144593 chunks=98 mean=52495.8 pack=1798089 allocated=1798144 boundary_cpu=15µs encode_cpu=90.548ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=explicit-shift kind=wide target=32768 width=4 low=false look=49152 logical=5144593 unique=2637950 chunks=80 mean=64307.4 pack=907867 allocated=909312 boundary_cpu=10.599ms encode_cpu=522.77ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=explicit-shift kind=wide target=32768 width=8 low=false look=49152 logical=5144593 unique=2637954 chunks=80 mean=64307.4 pack=907746 allocated=909312 boundary_cpu=12.945ms encode_cpu=77.778ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=explicit-shift kind=wide target=32768 width=4 low=true look=53248 logical=5144593 unique=2625589 chunks=80 mean=64307.4 pack=905156 allocated=905216 boundary_cpu=9.845ms encode_cpu=56.807ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=explicit-shift kind=wide target=32768 width=8 low=true look=53248 logical=5144593 unique=2625593 chunks=80 mean=64307.4 pack=905153 allocated=905216 boundary_cpu=30.4ms encode_cpu=38.287ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=explicit-shift kind=gear target=65536 width=0 low=false look=0 logical=5144593 unique=2873721 chunks=50 mean=102891.9 pack=977256 allocated=978944 boundary_cpu=4.9ms encode_cpu=58.638ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=explicit-shift kind=fixed target=122880 width=0 low=false look=0 logical=5144593 unique=5144593 chunks=42 mean=122490.3 pack=1753295 allocated=1757184 boundary_cpu=7µs encode_cpu=67.3ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=explicit-shift kind=wide target=65536 width=4 low=false look=114688 logical=5144593 unique=2703486 chunks=40 mean=128614.8 pack=915130 allocated=917504 boundary_cpu=8.035ms encode_cpu=39.252ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=explicit-shift kind=wide target=65536 width=8 low=false look=114688 logical=5144593 unique=2703490 chunks=40 mean=128614.8 pack=914743 allocated=917504 boundary_cpu=8.673ms encode_cpu=50.205ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=explicit-shift kind=wide target=65536 width=4 low=true look=122880 logical=5144593 unique=2695221 chunks=40 mean=128614.8 pack=913537 allocated=917504 boundary_cpu=16.574ms encode_cpu=39.448ms
+    zeros3_backlog_widecdcprice663_test.go:249: pack_price family=explicit-shift kind=wide target=65536 width=8 low=true look=122880 logical=5144593 unique=2695225 chunks=40 mean=128614.8 pack=913539 allocated=917504 boundary_cpu=10.683ms encode_cpu=41.297ms
+--- PASS: TestBacklogWideCDCPackPrice663 (10.58s)
+    --- PASS: TestBacklogWideCDCPackPrice663/heldout-4K (3.73s)
+    --- PASS: TestBacklogWideCDCPackPrice663/heldout-16K (3.80s)
+    --- PASS: TestBacklogWideCDCPackPrice663/explicit-shift (1.79s)
+PASS

@@ -1,0 +1,76 @@
+=== RUN   TestBacklogWideCDC660
+    zeros3_backlog_widecdc660_test.go:97: source path=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt bytes=5513744 sha=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68
+    zeros3_backlog_widecdc660_test.go:97: source path=410606201f1b97f87b007ecedd0cd6629031b185.go.txt bytes=5574809 sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e
+    zeros3_backlog_widecdc660_test.go:97: source path=8ac0aa78d7a14b41367e2120a29530ae62e2fdc3.go.txt bytes=5574439 sha=ac075a856bbfe0e90761579a3a24b75cf796012e32b411b8603e64f869d4a741
+    zeros3_backlog_widecdc660_test.go:97: source path=rg-14.1.1.elf bytes=6597984 sha=f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7
+    zeros3_backlog_widecdc660_test.go:97: source path=rg-15.0.0.elf bytes=5441416 sha=0ba0eb29936b942e281d2745cd0cfff2c7e1eca84c165f01ee2666f238e56399
+    zeros3_backlog_widecdc660_test.go:97: source path=rg-15.1.0.elf bytes=5445512 sha=ebeaf56f8a25e102e9419933423738b3a2a613a444fd749d695e15eba53f71f2
+    zeros3_backlog_widecdc660_test.go:97: source path=4.3.2.tgz bytes=60851712 sha=ad9e4a03fb2195891c9c4c97956db330a8a28fb5cb03f8f34e115e8b57e75db1
+    zeros3_backlog_widecdc660_test.go:97: source path=4.3.3.tgz bytes=60861952 sha=5f1bcfe9b781c0a7e638570d8f7cd503a21cccf5bcbd6b64c1faa1fc080cf146
+    zeros3_backlog_widecdc660_test.go:97: source path=p4096-0.sqlite bytes=3178496 sha=e1cc47f084e1f62d97cd900ed44f3abe2f609c31922d83c06a7ceeb28ff9860c
+    zeros3_backlog_widecdc660_test.go:97: source path=p4096-1.sqlite bytes=3178496 sha=2a24534b240fdfb2e95927f28c0828961497d99055c9db5f2f552364606766cd
+    zeros3_backlog_widecdc660_test.go:128: calibration width=1 low=false look=81920 target_mean=81286.8 error=8429.7
+    zeros3_backlog_widecdc660_test.go:128: calibration width=2 low=false look=65536 target_mean=81286.8 error=1670.3
+    zeros3_backlog_widecdc660_test.go:128: calibration width=4 low=false look=49152 target_mean=81286.8 error=8761.4
+    zeros3_backlog_widecdc660_test.go:128: calibration width=8 low=false look=49152 target_mean=81286.8 error=4612.0
+    zeros3_backlog_widecdc660_test.go:128: calibration width=1 low=true look=81920 target_mean=81286.8 error=549.2
+    zeros3_backlog_widecdc660_test.go:128: calibration width=2 low=true look=81920 target_mean=81286.8 error=1105.9
+    zeros3_backlog_widecdc660_test.go:128: calibration width=4 low=true look=81920 target_mean=81286.8 error=3410.6
+    zeros3_backlog_widecdc660_test.go:128: calibration width=8 low=true look=49152 target_mean=81286.8 error=4630.3
+=== RUN   TestBacklogWideCDC660/go-heldout
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=go-heldout width=0 low=false look=0 logical=11149248 unique=7178234 chunks=120 forced=6 mean=92910.4 der=1.55320 boundary_cpu=7.796ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=go-heldout width=1 low=false look=81920 logical=11149248 unique=7277269 chunks=114 forced=0 mean=97800.4 der=1.53206 boundary_cpu=38.918ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=go-heldout width=2 low=false look=65536 logical=11149248 unique=6954746 chunks=116 forced=0 mean=96114.2 der=1.60311 boundary_cpu=35.574ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=go-heldout width=4 low=false look=49152 logical=11149248 unique=6864034 chunks=128 forced=0 mean=87103.5 der=1.62430 boundary_cpu=37.282ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=go-heldout width=8 low=false look=49152 logical=11149248 unique=6858319 chunks=124 forced=0 mean=89913.3 der=1.62565 boundary_cpu=41.49ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=go-heldout width=1 low=true look=81920 logical=11149248 unique=9179924 chunks=136 forced=0 mean=81979.8 der=1.21453 boundary_cpu=28.098ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=go-heldout width=2 low=true look=81920 logical=11149248 unique=7300946 chunks=134 forced=0 mean=83203.3 der=1.52710 boundary_cpu=31.455ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=go-heldout width=4 low=true look=81920 logical=11149248 unique=7075249 chunks=128 forced=0 mean=87103.5 der=1.57581 boundary_cpu=33.912ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=go-heldout width=8 low=true look=49152 logical=11149248 unique=6830611 chunks=130 forced=0 mean=85763.4 der=1.63225 boundary_cpu=38.56ms
+=== RUN   TestBacklogWideCDC660/elf-heldout
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=elf-heldout width=0 low=false look=0 logical=10886928 unique=10886928 chunks=125 forced=5 mean=87095.4 der=1.00000 boundary_cpu=15.33ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=elf-heldout width=1 low=false look=81920 logical=10886928 unique=10886928 chunks=130 forced=0 mean=83745.6 der=1.00000 boundary_cpu=38.381ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=elf-heldout width=2 low=false look=65536 logical=10886928 unique=10721725 chunks=148 forced=0 mean=73560.3 der=1.01541 boundary_cpu=31.709ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=elf-heldout width=4 low=false look=49152 logical=10886928 unique=10721501 chunks=170 forced=0 mean=64040.8 der=1.01543 boundary_cpu=33.257ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=elf-heldout width=8 low=false look=49152 logical=10886928 unique=10667489 chunks=126 forced=0 mean=86404.2 der=1.02057 boundary_cpu=49.035ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=elf-heldout width=1 low=true look=81920 logical=10886928 unique=10886928 chunks=132 forced=0 mean=82476.7 der=1.00000 boundary_cpu=94.071ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=elf-heldout width=2 low=true look=81920 logical=10886928 unique=10805005 chunks=132 forced=0 mean=82476.7 der=1.00758 boundary_cpu=39.664ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=elf-heldout width=4 low=true look=81920 logical=10886928 unique=10798956 chunks=132 forced=0 mean=82476.7 der=1.00815 boundary_cpu=32.899ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=elf-heldout width=8 low=true look=49152 logical=10886928 unique=10834371 chunks=160 forced=0 mean=68043.3 der=1.00485 boundary_cpu=28.834ms
+=== RUN   TestBacklogWideCDC660/typescript-heldout
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=typescript-heldout width=0 low=false look=0 logical=121713664 unique=29729236 chunks=1272 forced=74 mean=95686.8 der=4.09407 boundary_cpu=96.068ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=typescript-heldout width=1 low=false look=81920 logical=121713664 unique=33291276 chunks=1208 forced=0 mean=100756.3 der=3.65602 boundary_cpu=377.56ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=typescript-heldout width=2 low=false look=65536 logical=121713664 unique=31828136 chunks=1180 forced=0 mean=103147.2 der=3.82409 boundary_cpu=390.918ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=typescript-heldout width=4 low=false look=49152 logical=121713664 unique=30216063 chunks=1566 forced=0 mean=77722.6 der=4.02811 boundary_cpu=504.07ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=typescript-heldout width=8 low=false look=49152 logical=121713664 unique=30075131 chunks=1510 forced=0 mean=80605.1 der=4.04699 boundary_cpu=331.169ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=typescript-heldout width=1 low=true look=81920 logical=121713664 unique=76609919 chunks=1418 forced=0 mean=85834.7 der=1.58875 boundary_cpu=1.294291s
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=typescript-heldout width=2 low=true look=81920 logical=121713664 unique=46782547 chunks=1405 forced=0 mean=86628.9 der=2.60169 boundary_cpu=318.24ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=typescript-heldout width=4 low=true look=81920 logical=121713664 unique=47601696 chunks=1399 forced=0 mean=87000.5 der=2.55692 boundary_cpu=554.886ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=typescript-heldout width=8 low=true look=49152 logical=121713664 unique=44014101 chunks=2374 forced=0 mean=51269.4 der=2.76533 boundary_cpu=939.214ms
+=== RUN   TestBacklogWideCDC660/sqlite-heldout
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=sqlite-heldout width=0 low=false look=0 logical=6356992 unique=5974805 chunks=52 forced=6 mean=122249.8 der=1.06397 boundary_cpu=3.518ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=sqlite-heldout width=1 low=false look=81920 logical=6356992 unique=5344708 chunks=74 forced=0 mean=85905.3 der=1.18940 boundary_cpu=35.255ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=sqlite-heldout width=2 low=false look=65536 logical=6356992 unique=4956721 chunks=92 forced=0 mean=69097.7 der=1.28250 boundary_cpu=30.038ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=sqlite-heldout width=4 low=false look=49152 logical=6356992 unique=4589409 chunks=116 forced=0 mean=54801.7 der=1.38514 boundary_cpu=15.943ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=sqlite-heldout width=8 low=false look=49152 logical=6356992 unique=4589413 chunks=116 forced=0 mean=54801.7 der=1.38514 boundary_cpu=22.31ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=sqlite-heldout width=1 low=true look=81920 logical=6356992 unique=5226536 chunks=78 forced=0 mean=81499.9 der=1.21629 boundary_cpu=30.992ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=sqlite-heldout width=2 low=true look=81920 logical=6356992 unique=5226570 chunks=78 forced=0 mean=81499.9 der=1.21628 boundary_cpu=25.073ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=sqlite-heldout width=4 low=true look=81920 logical=6356992 unique=5226628 chunks=78 forced=0 mean=81499.9 der=1.21627 boundary_cpu=36.155ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=sqlite-heldout width=8 low=true look=49152 logical=6356992 unique=4407528 chunks=130 forced=0 mean=48899.9 der=1.44230 boundary_cpu=14.688ms
+=== RUN   TestBacklogWideCDC660/explicit-shift-control
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=explicit-shift-control width=0 low=false look=0 logical=6357038 unique=3583718 chunks=52 forced=6 mean=122250.7 der=1.77387 boundary_cpu=4.35ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=explicit-shift-control width=1 low=false look=81920 logical=6357038 unique=3999656 chunks=74 forced=0 mean=85905.9 der=1.58940 boundary_cpu=25.956ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=explicit-shift-control width=2 low=false look=65536 logical=6357038 unique=3983245 chunks=92 forced=0 mean=69098.2 der=1.59594 boundary_cpu=15.695ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=explicit-shift-control width=4 low=false look=49152 logical=6357038 unique=3914092 chunks=116 forced=0 mean=54802.1 der=1.62414 boundary_cpu=24.201ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=explicit-shift-control width=8 low=false look=49152 logical=6357038 unique=3914096 chunks=116 forced=0 mean=54802.1 der=1.62414 boundary_cpu=159.271ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=explicit-shift-control width=1 low=true look=81920 logical=6357038 unique=4882460 chunks=78 forced=0 mean=81500.5 der=1.30202 boundary_cpu=36.596ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=explicit-shift-control width=2 low=true look=81920 logical=6357038 unique=4882442 chunks=78 forced=0 mean=81500.5 der=1.30202 boundary_cpu=18.843ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=explicit-shift-control width=4 low=true look=81920 logical=6357038 unique=4882406 chunks=78 forced=0 mean=81500.5 der=1.30203 boundary_cpu=16.738ms
+    zeros3_backlog_widecdc660_test.go:230: wide_cdc family=explicit-shift-control width=8 low=true look=49152 logical=6357038 unique=4833078 chunks=130 forced=0 mean=48900.3 der=1.31532 boundary_cpu=20.005ms
+--- PASS: TestBacklogWideCDC660 (24.75s)
+    --- PASS: TestBacklogWideCDC660/go-heldout (1.19s)
+    --- PASS: TestBacklogWideCDC660/elf-heldout (1.57s)
+    --- PASS: TestBacklogWideCDC660/typescript-heldout (15.39s)
+    --- PASS: TestBacklogWideCDC660/sqlite-heldout (0.77s)
+    --- PASS: TestBacklogWideCDC660/explicit-shift-control (1.40s)
+PASS

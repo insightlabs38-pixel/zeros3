@@ -1,0 +1,43 @@
+=== RUN   TestBacklogNSCacheRetirement661
+=== RUN   TestBacklogNSCacheRetirement661/2/false
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=2 purge=false epoch=1 live_bytes=16510 other_before=622891 other_after=622891 freed=0 pages=0 scan=321ns publish=6.512037ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=2 purge=false epoch=2 live_bytes=16506 other_before=995041 other_after=995041 freed=0 pages=0 scan=140ns publish=9.896098ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=2 purge=false epoch=3 live_bytes=16508 other_before=1363897 other_after=1363897 freed=0 pages=0 scan=40ns publish=6.804598ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=2 purge=false epoch=4 live_bytes=16511 other_before=1683126 other_after=1683126 freed=0 pages=0 scan=40ns publish=6.846271ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=2 purge=false epoch=5 live_bytes=16509 other_before=1896836 other_after=1896836 freed=0 pages=0 scan=40ns publish=10.285808ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=2 purge=false epoch=6 live_bytes=16506 other_before=1896985 other_after=1896985 freed=0 pages=0 scan=40ns publish=7.667051ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=2 purge=false epoch=7 live_bytes=16505 other_before=1898016 other_after=1898016 freed=0 pages=0 scan=80ns publish=44.581262ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=2 purge=false epoch=8 live_bytes=16511 other_before=1911073 other_after=1911073 freed=0 pages=0 scan=40ns publish=7.664161ms current_reads=37
+=== RUN   TestBacklogNSCacheRetirement661/2/true
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=2 purge=true epoch=1 live_bytes=16510 other_before=622891 other_after=0 freed=622891 pages=38 scan=13.26µs publish=5.976338ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=2 purge=true epoch=2 live_bytes=16506 other_before=636209 other_after=0 freed=636209 pages=39 scan=2.694µs publish=5.389471ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=2 purge=true epoch=3 live_bytes=16508 other_before=649551 other_after=0 freed=649551 pages=40 scan=2.685µs publish=6.865932ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=2 purge=true epoch=4 live_bytes=16511 other_before=662881 other_after=0 freed=662881 pages=41 scan=6.02µs publish=5.107034ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=2 purge=true epoch=5 live_bytes=16509 other_before=676197 other_after=0 freed=676197 pages=42 scan=2.424µs publish=5.19682ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=2 purge=true epoch=6 live_bytes=16506 other_before=689528 other_after=0 freed=689528 pages=43 scan=2.543µs publish=3.465254ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=2 purge=true epoch=7 live_bytes=16505 other_before=636821 other_after=0 freed=636821 pages=39 scan=2.494µs publish=6.759781ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=2 purge=true epoch=8 live_bytes=16511 other_before=716173 other_after=0 freed=716173 pages=44 scan=3.004µs publish=8.099089ms current_reads=37
+=== RUN   TestBacklogNSCacheRetirement661/32/false
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=32 purge=false epoch=1 live_bytes=16510 other_before=622891 other_after=622891 freed=0 pages=0 scan=40ns publish=12.972756ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=32 purge=false epoch=2 live_bytes=16506 other_before=1259100 other_after=1259100 freed=0 pages=0 scan=40ns publish=4.502422ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=32 purge=false epoch=3 live_bytes=16508 other_before=1908651 other_after=1908651 freed=0 pages=0 scan=30ns publish=5.38569ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=32 purge=false epoch=4 live_bytes=16511 other_before=2571532 other_after=2571532 freed=0 pages=0 scan=91ns publish=5.205809ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=32 purge=false epoch=5 live_bytes=16509 other_before=3247729 other_after=3247729 freed=0 pages=0 scan=351ns publish=4.328108ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=32 purge=false epoch=6 live_bytes=16506 other_before=3937257 other_after=3937257 freed=0 pages=0 scan=40ns publish=5.267907ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=32 purge=false epoch=7 live_bytes=16505 other_before=4640100 other_after=4640100 freed=0 pages=0 scan=60ns publish=5.58108ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=32 purge=false epoch=8 live_bytes=16511 other_before=5356273 other_after=5356273 freed=0 pages=0 scan=60ns publish=6.19946ms current_reads=37
+=== RUN   TestBacklogNSCacheRetirement661/32/true
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=32 purge=true epoch=1 live_bytes=16510 other_before=622891 other_after=0 freed=622891 pages=38 scan=2.914µs publish=13.162813ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=32 purge=true epoch=2 live_bytes=16506 other_before=636209 other_after=0 freed=636209 pages=39 scan=2.474µs publish=9.206607ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=32 purge=true epoch=3 live_bytes=16508 other_before=649425 other_after=0 freed=649425 pages=40 scan=2.243µs publish=8.792667ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=32 purge=true epoch=4 live_bytes=16511 other_before=662626 other_after=0 freed=662626 pages=41 scan=2.474µs publish=5.314748ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=32 purge=true epoch=5 live_bytes=16509 other_before=675828 other_after=0 freed=675828 pages=42 scan=2.603µs publish=5.003307ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=32 purge=true epoch=6 live_bytes=16506 other_before=689016 other_after=0 freed=689016 pages=43 scan=4.807µs publish=4.767341ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=32 purge=true epoch=7 live_bytes=16505 other_before=702205 other_after=0 freed=702205 pages=43 scan=2.434µs publish=2.986571ms current_reads=37
+    zeros3_backlog_nscache661_test.go:163: retire_cache budget=32 purge=true epoch=8 live_bytes=16511 other_before=715405 other_after=0 freed=715405 pages=44 scan=2.523µs publish=3.813169ms current_reads=37
+--- PASS: TestBacklogNSCacheRetirement661 (4.78s)
+    --- PASS: TestBacklogNSCacheRetirement661/2/false (1.89s)
+    --- PASS: TestBacklogNSCacheRetirement661/2/true (0.73s)
+    --- PASS: TestBacklogNSCacheRetirement661/32/false (0.74s)
+    --- PASS: TestBacklogNSCacheRetirement661/32/true (1.42s)
+PASS

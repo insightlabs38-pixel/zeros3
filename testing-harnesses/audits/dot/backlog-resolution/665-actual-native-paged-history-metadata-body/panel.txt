@@ -1,0 +1,8 @@
+=== RUN   TestBacklogNativeHistoryPage665
+    zeros3_backlog_historynativepage665_test.go:365: native_paged_metadata rows=7987 mono_body=153352 page_body=158146 mono_archive=6168576 page_archive=6171648 pages=16 directory=1296
+    zeros3_backlog_historynativepage665_test.go:516: native_history_page arm=0 profile=spread requests=24 app_read_bytes=3680448 physical_archive_bytes=35784312 physical_archive_calls=48 cpu=1.876612s wall=1.749935444s alloc=380513752
+    zeros3_backlog_historynativepage665_test.go:516: native_history_page arm=0 profile=clustered requests=24 app_read_bytes=3680448 physical_archive_bytes=35784312 physical_archive_calls=48 cpu=1.601958s wall=1.548293243s alloc=380495040
+    zeros3_backlog_historynativepage665_test.go:516: native_history_page arm=1 profile=spread requests=24 app_read_bytes=266556 physical_archive_bytes=35832096 physical_archive_calls=48 cpu=580.33ms wall=564.98998ms alloc=172759672
+    zeros3_backlog_historynativepage665_test.go:516: native_history_page arm=1 profile=clustered requests=24 app_read_bytes=266232 physical_archive_bytes=35832096 physical_archive_calls=48 cpu=772.483ms wall=767.284863ms alloc=172268352
+--- PASS: TestBacklogNativeHistoryPage665 (12.33s)
+PASS
