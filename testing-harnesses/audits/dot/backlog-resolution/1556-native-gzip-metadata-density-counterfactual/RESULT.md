@@ -1,0 +1,7 @@
+# Cheap metadata/density baselines matter
+Exact previously verified120 native compiled recipe price pairs, exact original raw/logical SHA, original ordering1550; no new native engine execution. Max2 candidate calls29 per selectable arm and raw fallback, all-prior oracle120. Ideal equality-of-logical-content signature is an optimistic comparison, not a claim that CRC/size proves equality.
+- Native temporal3,957,590 B,8 improved,7/15 oracle matches.
+- Perfect equal-logical signature then temporal fallback4,352,318 B,6 improved,8/15 oracle matches. Exact-content metadata alone misses useful changed versions and selects poor recompression pairs.
+- Density-only3,021,104 B,13 improved,14/15 oracle matches, only13,902B (0.46%) above full logical+density oracle3,007,202 B on these controlled16 bodies.
+- Equal-logical signature plus density3,081,213 B,13 improved,12/15 oracle matches.
+The cheap density-only counterfactual is surprisingly strong on the narrow controlled corpus; source/binary family and compression level may correlate with compression ratio. Do not infer that full normalized decode is necessarily needed, or that density-only generalizes. Compare genuine actual gzip all-prior and a broader equal-density mixed-source holdout before adopting a more complex change. Any header/trailer sizes are strictly untrusted ranking hints, never identity or proof. Native content verification unchanged.
