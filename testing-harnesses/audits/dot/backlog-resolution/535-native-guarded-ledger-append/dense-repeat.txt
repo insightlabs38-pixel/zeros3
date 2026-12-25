@@ -1,0 +1,55 @@
+=== RUN   TestBacklogLedger535Scale
+=== RUN   TestBacklogLedger535Scale/100000/75000
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=75000 rep=0 candidate=false bytes=7620009 alloc=60336760 malloc=75070 wall=150.669221ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=75000 rep=0 candidate=true bytes=7620009 alloc=60336744 malloc=75069 wall=149.822862ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=75000 rep=1 candidate=true bytes=7620009 alloc=60336776 malloc=75070 wall=147.3437ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=75000 rep=1 candidate=false bytes=7620009 alloc=60336744 malloc=75069 wall=187.837402ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=75000 rep=2 candidate=false bytes=7620009 alloc=60336744 malloc=75069 wall=219.520186ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=75000 rep=2 candidate=true bytes=7620009 alloc=60336744 malloc=75069 wall=152.752522ms
+=== RUN   TestBacklogLedger535Scale/100000/100000
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=100000 rep=0 candidate=false bytes=10160001 alloc=74132520 malloc=100070 wall=212.794895ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=100000 rep=0 candidate=true bytes=10160001 alloc=74132520 malloc=100070 wall=218.435733ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=100000 rep=1 candidate=true bytes=10160001 alloc=74132520 malloc=100070 wall=238.873763ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=100000 rep=1 candidate=false bytes=10160001 alloc=74132520 malloc=100070 wall=239.202175ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=100000 rep=2 candidate=false bytes=10160001 alloc=74132520 malloc=100070 wall=352.114604ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=100000 rep=2 candidate=true bytes=10160001 alloc=74132520 malloc=100070 wall=1.13034452s
+--- PASS: TestBacklogLedger535Scale (5.37s)
+    --- PASS: TestBacklogLedger535Scale/100000/75000 (1.55s)
+    --- PASS: TestBacklogLedger535Scale/100000/100000 (3.82s)
+=== RUN   TestBacklogLedger535Scale
+=== RUN   TestBacklogLedger535Scale/100000/75000
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=75000 rep=0 candidate=false bytes=7620009 alloc=60336744 malloc=75069 wall=115.221119ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=75000 rep=0 candidate=true bytes=7620009 alloc=60336744 malloc=75069 wall=123.14243ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=75000 rep=1 candidate=true bytes=7620009 alloc=60336744 malloc=75069 wall=139.146846ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=75000 rep=1 candidate=false bytes=7620009 alloc=60336744 malloc=75069 wall=161.41528ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=75000 rep=2 candidate=false bytes=7620009 alloc=60336744 malloc=75069 wall=120.719396ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=75000 rep=2 candidate=true bytes=7620009 alloc=60336744 malloc=75069 wall=107.053166ms
+=== RUN   TestBacklogLedger535Scale/100000/100000
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=100000 rep=0 candidate=false bytes=10160001 alloc=74132520 malloc=100070 wall=152.788567ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=100000 rep=0 candidate=true bytes=10160001 alloc=74132520 malloc=100070 wall=1.301550661s
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=100000 rep=1 candidate=true bytes=10160001 alloc=74132520 malloc=100070 wall=221.154126ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=100000 rep=1 candidate=false bytes=10160001 alloc=74132632 malloc=100071 wall=226.027708ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=100000 rep=2 candidate=false bytes=10160001 alloc=74132520 malloc=100070 wall=225.255002ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=100000 rep=2 candidate=true bytes=10160001 alloc=74132520 malloc=100070 wall=291.144937ms
+--- PASS: TestBacklogLedger535Scale (3.90s)
+    --- PASS: TestBacklogLedger535Scale/100000/75000 (1.06s)
+    --- PASS: TestBacklogLedger535Scale/100000/100000 (2.84s)
+=== RUN   TestBacklogLedger535Scale
+=== RUN   TestBacklogLedger535Scale/100000/75000
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=75000 rep=0 candidate=false bytes=7620009 alloc=60336744 malloc=75069 wall=133.629553ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=75000 rep=0 candidate=true bytes=7620009 alloc=60336744 malloc=75069 wall=131.478414ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=75000 rep=1 candidate=true bytes=7620009 alloc=60336744 malloc=75069 wall=816.337933ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=75000 rep=1 candidate=false bytes=7620009 alloc=60336744 malloc=75069 wall=141.120765ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=75000 rep=2 candidate=false bytes=7620009 alloc=60336744 malloc=75069 wall=138.506256ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=75000 rep=2 candidate=true bytes=7620009 alloc=60336744 malloc=75069 wall=166.424831ms
+=== RUN   TestBacklogLedger535Scale/100000/100000
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=100000 rep=0 candidate=false bytes=10160001 alloc=74132520 malloc=100070 wall=235.100428ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=100000 rep=0 candidate=true bytes=10160001 alloc=74132520 malloc=100070 wall=188.810854ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=100000 rep=1 candidate=true bytes=10160001 alloc=74132632 malloc=100071 wall=217.480142ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=100000 rep=1 candidate=false bytes=10160001 alloc=74132520 malloc=100070 wall=1.098123895s
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=100000 rep=2 candidate=false bytes=10160001 alloc=74132520 malloc=100070 wall=195.388145ms
+    zeros3_backlog_ledger535_test.go:141: n=100000 dirty=100000 rep=2 candidate=true bytes=10160001 alloc=74132520 malloc=100070 wall=210.828118ms
+--- PASS: TestBacklogLedger535Scale (4.57s)
+    --- PASS: TestBacklogLedger535Scale/100000/75000 (1.94s)
+    --- PASS: TestBacklogLedger535Scale/100000/100000 (2.63s)
+PASS

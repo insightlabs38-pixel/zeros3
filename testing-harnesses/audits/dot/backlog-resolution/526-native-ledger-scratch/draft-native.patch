@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -59204,13 +59204,14 @@
+ 
+ // packFact is what maintenance knows about one sealed pack.
+ type packFact struct {
+-	blocks uint8 // record block log + 1 of the sampled saving; 0: not sampled
+-	saving float32
+-	tried  bool // a compressing rewrite left every record raw
+-	known  bool // segs is taken
+-	shift  uint8
+-	born   uint32 // the rewrite that wrote it, among the store's (0: none): what its packs share, it left apart
+-	segs   []sketchSeg
++	blocks  uint8 // record block log + 1 of the sampled saving; 0: not sampled
++	present bool  // temporary membership mark under maintMu; never serialized
++	saving  float32
++	tried   bool // a compressing rewrite left every record raw
++	known   bool // segs is taken
++	shift   uint8
++	born    uint32 // the rewrite that wrote it, among the store's (0: none): what its packs share, it left apart
++	segs    []sketchSeg
+ 
+ 	rent float64 // byte-days held up to at
+ 	gain float64 // bytes held since
+@@ -59252,12 +59253,21 @@
+ 		l.load(filepath.Join(s.root, rgPlanCacheDir, packFactsFile))
+ 		s.maintFacts = l
+ 	}
+-	have := make(map[string]bool, len(us))
++	// Each fact is private to this ledger and maintenance holds maintMu.
++	// Mark only the facts that already exist, then clear marks on survivors.
++	// This avoids an inventory-sized temporary map, even for a sparse ledger.
++	if len(l.m) == 0 {
++		return l
++	}
+ 	for _, u := range us {
+-		have[u.ID] = true
++		if f := l.m[u.ID]; f != nil {
++			f.present = true
++		}
+ 	}
+ 	for id, f := range l.m {
+-		if !have[id] {
++		if f.present {
++			f.present = false
++		} else {
+ 			l.segs -= len(f.segs)
+ 			delete(l.m, id)
+ 			delete(l.dirty, id)
