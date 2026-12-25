@@ -4,6 +4,7 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
 	"fmt"
 	"math"
 	"os"
@@ -21,6 +22,9 @@ func df190Arrive(t *testing.T, s *Store, want, objs map[string][]byte, coded fun
 	z := newBlockCompressor(true, 0)
 	for i, k := range df132Keys(objs) {
 		_, at := buildCut([32]byte{}, objs[k], "")
+		if len(at) == 0 { // a short one is one chunk
+			at = []buildChunkAt{{sha256.Sum256(objs[k]), "", 0, int64(len(objs[k]))}}
+		}
 		for _, x := range at {
 			data := objs[k][x.off : x.off+x.n]
 			wire, codec := data, packCodecRaw
@@ -247,6 +251,9 @@ func TestDF190Carry(t *testing.T) {
 	for i := range 40 {
 		objs[fmt.Sprintf("o%02d", i)] = df72Text(1900+i, 40<<10)
 	}
+	for i := range 40 {
+		objs[fmt.Sprintf("s%02d", i)] = df72Text(1950+i, 3000) // too few for a context
+	}
 	df190Arrive(t, s, want, objs, func(i int) bool { return i%2 == 0 })
 	for i, k := range df132Keys(want) {
 		if i%4 > 1 {
@@ -271,7 +278,7 @@ func TestDF190Carry(t *testing.T) {
 		_, es, err := loadPackFile(p.path)
 		mustOK(t, err)
 		for _, e := range es {
-			if e.logical > packPresetMaxRecord && (e.codec == packCodecRaw || e.codec == packCodecDeflate) {
+			if e.logical == 3000 && e.codec == packCodecRaw || e.logical > packPresetMaxRecord && (e.codec == packCodecRaw || e.codec == packCodecDeflate) {
 				t.Fatalf("a record of %d bytes was carried with codec %d", e.logical, e.codec)
 			}
 			static += b2i(e.codec == packCodecStatic)

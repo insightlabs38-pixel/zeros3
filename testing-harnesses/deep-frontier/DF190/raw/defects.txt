@@ -1,0 +1,13 @@
+such packs are not examined: caught by TestDF190Carry, TestDF190Offline, TestDF190ReadsKeep, TestDF190Rent, TestDF190Settles
+their own rewrites are examined again: caught by TestDF72CodedPackNotSampled
+a rewrite copies long DEFLATE records: caught by TestDF190Carry
+a coded record is priced as if it were raw: caught by TestDF190NothingToGain, TestDF190ReadsKeep, TestDF190Rent
+repeats are not counted: caught by TestDF190Offline, TestDF190ReadsKeep, TestDF190Rent, TestDF190Settles
+a rewrite copies raw records unseen: caught by TestDF190Carry
+repeats within a coded record count: caught by TestDF190Repeated
+reads do not count: caught by TestDF190ReadsKeep
+a pack this engine coded is forgotten: caught by TestDF72CodedPackNotSampled
+offline repack leaves them: caught by TestDF190Offline
+-recompress leaves them: caught by TestDF190Offline
+a pack with other codecs passes for one: caught by TestDF190Repeated
+('a rewrite copies raw records unseen' was not caught at first: the test had no short raw records; it has them now)

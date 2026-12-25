@@ -1,0 +1,16 @@
+Engine blob e07a3f76, tests zeros3_df190_test.go c883bcf5f4b4028043a370ae5338343747ea64cb. normal and retire (ZEROS3_G1_RETIRE_ALL=1), side by side, 99 s
+normal: 72 pass, 1 skip, 1 fail; retire: 73 pass, 1 skip, 0 fail
+fail: TestDF72ScreenMixtures/1, a flake of the pin: alone it fails 2 of 40 times on the pin, 0 of 40 here (its sample is seeded by a pack ID that depends on the time). It passed in the run before. Not fixed.
+selection: ^(TestDF190.*|TestDF168.*|TestDF155.*|TestDF159(Join|NoSetsNoJoin|JoinDamage|JoinCuts|JoinedPackHeals)|TestDF152(RelatedRecords|FamilyPacks)|TestDF137(BaselineStore|Placement|MergesRepeatingPacks|UncompressedRewrite)|TestDF132OnlineReplacement|TestDF72(DefaultPassCompressesRawPacks|IncompressibleSampledOnce|CodedPackNotSampled|OptOutAndBudgets|QuietSegmentRotation|RepackRawMinBenefit|ScreenMixtures|CompressCrashCuts|Estimate)|TestDF85(SmallPackMerge|MergeRunSelection)|TestDF173(OldPacks|Lifecycle)|TestDF175(WireFetch|GroupLifecycle)|TestFB05RawCompressionAdmission|TestDF20Repack.*|TestDF122.*|TestDF4[67].*)$
+skip: TestDF72Estimate 
+race: TestDF190(Settles|Carry|Offline), TestDF72CompressWhileServing, TestDF175WireFetch: 5 pass, clean
+pin's binary: verify -deep of every store that cli.sh and gocache.sh had the new one repack: OK
+found by TestDF72CodedPackNotSampled in retire mode and fixed: a pack of short records that compact wrote passed for one of arrived records (noteCoded)
+seconds of the new tests, normal:
+--- PASS: TestDF190Settles (1.71s)
+--- PASS: TestDF190Rent (1.12s)
+--- PASS: TestDF190NothingToGain (0.15s)
+--- PASS: TestDF190ReadsKeep (2.99s)
+--- PASS: TestDF190Offline (1.46s)
+--- PASS: TestDF190Carry (0.23s)
+--- PASS: TestDF190Repeated (0.00s)

@@ -1,0 +1,31 @@
+# Development (DF168's families; the engine before noteCoded and the offline ledger)
+mix     arm       n   logKB    end   mean  dead retired delay d   peak  cpu s wroteMB packs  rd s  kind: passes, read MB, written MB, CPU s
+d-first pin+w     1   14327   3207   3141     0       0    0.00   3457    2.2    10.9   5.0  0.04  other 2, 0.0, 0.0, 0.0; raw 4, 0.0, 0.6, 0.6; rent 1, 0.0, 0.4, 0.6; small 1, 0.0, 0.4, 0.8
+d-first pin       1   14327   2748   2700     0       028773.00   3174    2.9    17.8   7.0  0.04  raw 5, 0.0, 1.2, 2.2; rent 1, 0.0, 1.2, 0.6
+d-first pin+h     1   14327   2949   2894     0       028773.00   3375    3.1    16.2   7.0  0.04  raw 3, 0.0, 0.7, 1.1; rent 1, 0.0, 1.2, 0.7; repeat 2, 0.0, 0.6, 1.2
+d-first new       1   14327   2748   2700     0       028773.00   3178    3.1    17.8   7.0  0.04  raw 5, 0.0, 1.2, 2.3; rent 1, 0.0, 1.2, 0.6
+d-first new+w     1   14327   2748   2728     0       0    0.00   3203    3.2    12.1   8.0  0.04  raw 6, 0.0, 0.6, 0.8; rent 2, 0.0, 1.3, 0.8; small 1, 0.0, 0.7, 1.5
+d-first new+h     1   14327   2720   2678     0       028773.00   3232    3.2    16.1   7.0  0.04  raw 4, 0.0, 0.8, 1.5; rent 2, 0.0, 1.3, 0.9; repeat 1, 0.0, 0.4, 0.6
+d-kept  pin+w     1  140862  19042  14740     1       071280.00  20103   45.8   122.7  22.0  0.27  other 2, 0.0, 0.0, 0.0; raw 20, 0.0, 1.0, 1.4; rent 7, 0.0, 13.1, 9.3; repeat 23, 0.0, 16.7, 31.2; small 4, 0.0, 2.5, 2.9
+d-kept  pin       1  140862  16921  13231     1       0164570.00  17936   49.5   159.0  23.0  0.21  raw 9, 0.0, 1.9, 3.7; rent 3, 0.0, 7.2, 3.6; repeat 30, 0.0, 26.7, 41.2
+d-kept  new       1  140862  16978  13204     1       0168544.00  18141   47.5   159.7  22.0  0.20  raw 10, 0.0, 1.9, 3.6; rent 3, 0.0, 8.5, 4.4; repeat 29, 0.0, 25.7, 38.5
+d-kept  new+w     1  140862  17445  13341     1       0178110.00  17859   47.7   123.1  24.0  0.23  raw 13, 0.0, 1.2, 1.4; rent 14, 0.0, 10.3, 7.3; repeat 31, 0.0, 21.4, 36.5; small 1, 0.0, 0.7, 1.4
+# cli.sh
+vue raw arrived 2245 | pin 398 again 398 cpu 0.656 recompress 398 | new 398 again 398 cpu 0.614 recompress 398
+vue wire arrived 1770 | pin 1774 again 1774 cpu 0.012 recompress 398 | new 398 again 398 cpu 0.713 recompress 398
+vue bun arrived 644 | pin 648 again 648 cpu 0.009 recompress 648 | new 402 again 402 cpu 0.632 recompress 402
+k8sapi raw arrived 1610 | pin 70 again 70 cpu 0.216 recompress 70 | new 70 again 70 cpu 0.204 recompress 70
+k8sapi wire arrived 226 | pin 246 again 246 cpu 0.019 recompress 70 | new 70 again 70 cpu 0.242 recompress 70
+k8sapi bun arrived 185 | pin 218 again 218 cpu 0.009 recompress 78 | new 87 again 87 cpu 0.22 recompress 82
+cldr raw arrived 3236 | pin 168 again 168 cpu 0.521 recompress 168 | new 168 again 168 cpu 0.579 recompress 168
+cldr wire arrived 279 | pin 304 again 304 cpu 0.024 recompress 304 | new 168 again 168 cpu 0.575 recompress 168
+cldr bun arrived 279 | pin 324 again 324 cpu 0.01 recompress 320 | new 193 again 193 cpu 0.565 recompress 189
+promop raw arrived 3646 | pin 148 again 148 cpu 0.403 recompress 148 | new 148 again 148 cpu 0.367 recompress 148
+promop wire arrived 648 | pin 652 again 652 cpu 0.01 recompress 148 | new 148 again 148 cpu 0.419 recompress 148
+promop bun arrived 398 | pin 402 again 402 cpu 0.009 recompress 402 | new 156 again 156 cpu 0.45 recompress 156
+lodash raw arrived  | pin 480 again 480 cpu 0.434 recompress 480 | new 480 again 480 cpu 0.443 recompress 480
+lodash wire arrived  | pin 480 again 480 cpu 0.46 recompress 480 | new 480 again 480 cpu 0.404 recompress 480
+lodash bun arrived 492 | pin 766 again 766 cpu 0.029 recompress 574 | new 607 again 607 cpu 0.502 recompress 578
+charset raw arrived 1663 | pin 1668 again 1668 cpu 0.012 recompress 1246 | new 1668 again 1668 cpu 0.011 recompress 1246
+charset wire arrived 1663 | pin 1668 again 1668 cpu 0.012 recompress 1246 | new 1668 again 1668 cpu 0.012 recompress 1246
+charset bun arrived 1663 | pin 1668 again 1668 cpu 0.007 recompress 1250 | new 1668 again 1668 cpu 0.018 recompress 1250
