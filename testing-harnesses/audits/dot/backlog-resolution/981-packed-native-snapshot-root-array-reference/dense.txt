@@ -1,0 +1,25 @@
+=== RUN   TestBacklogSnapCompact981
+    zeros3_backlog_snapcompact981_test.go:159: memo981 trial=0 snapshots=4 roots=16384 memocount=4 rootbytes=1982464 pages=248 scan=31.638799ms alloc=20569824
+    zeros3_backlog_snapcompact981_test.go:159: memo981 trial=1 snapshots=4 roots=16384 memocount=4 rootbytes=1982464 pages=248 scan=3.40377ms alloc=466440
+    zeros3_backlog_snapcompact981_test.go:159: memo981 trial=2 snapshots=4 roots=16384 memocount=4 rootbytes=1982464 pages=248 scan=2.844616ms alloc=458224
+    zeros3_backlog_snapcompact981_fields_test.go:106: snap981 roots=16384 unique_keys=16384 unique_uuid=16384 native_flat_logical=1982464 native_distinct_backing_estimate=1982464 packed_backing_cap=1277972 arena_len=344064 build_alloc=5195128 build_cpu_ns=9161000 build_wall=7.709984ms
+    zeros3_backlog_snapcompact981_fields_test.go:165: snap981visit trial=0 mode=0 cpu_ns=9949000 wall=9.779759ms alloc=3146496 sha=7b57b2f56fd56f4731edd81a1648f45808edf00731cb0d1f57a1db2cedeae988
+    zeros3_backlog_snapcompact981_fields_test.go:165: snap981visit trial=0 mode=1 cpu_ns=9007000 wall=7.842012ms alloc=768 sha=7b57b2f56fd56f4731edd81a1648f45808edf00731cb0d1f57a1db2cedeae988
+    zeros3_backlog_snapcompact981_fields_test.go:165: snap981visit trial=0 mode=2 cpu_ns=13944000 wall=12.861843ms alloc=6292224 sha=7b57b2f56fd56f4731edd81a1648f45808edf00731cb0d1f57a1db2cedeae988
+    zeros3_backlog_snapcompact981_fields_test.go:165: snap981visit trial=1 mode=1 cpu_ns=6777000 wall=6.74108ms alloc=768 sha=7b57b2f56fd56f4731edd81a1648f45808edf00731cb0d1f57a1db2cedeae988
+    zeros3_backlog_snapcompact981_fields_test.go:165: snap981visit trial=1 mode=2 cpu_ns=12890000 wall=11.70779ms alloc=6292224 sha=7b57b2f56fd56f4731edd81a1648f45808edf00731cb0d1f57a1db2cedeae988
+    zeros3_backlog_snapcompact981_fields_test.go:165: snap981visit trial=1 mode=0 cpu_ns=6285000 wall=6.275167ms alloc=3146496 sha=7b57b2f56fd56f4731edd81a1648f45808edf00731cb0d1f57a1db2cedeae988
+    zeros3_backlog_snapcompact981_fields_test.go:165: snap981visit trial=2 mode=2 cpu_ns=10956000 wall=9.90039ms alloc=6292224 sha=7b57b2f56fd56f4731edd81a1648f45808edf00731cb0d1f57a1db2cedeae988
+    zeros3_backlog_snapcompact981_fields_test.go:165: snap981visit trial=2 mode=0 cpu_ns=6716000 wall=6.56277ms alloc=3146496 sha=7b57b2f56fd56f4731edd81a1648f45808edf00731cb0d1f57a1db2cedeae988
+    zeros3_backlog_snapcompact981_fields_test.go:165: snap981visit trial=2 mode=1 cpu_ns=7566000 wall=6.518153ms alloc=768 sha=7b57b2f56fd56f4731edd81a1648f45808edf00731cb0d1f57a1db2cedeae988
+    zeros3_backlog_snapcompact981_fields_test.go:165: snap981visit trial=3 mode=0 cpu_ns=8423000 wall=7.306254ms alloc=3146496 sha=7b57b2f56fd56f4731edd81a1648f45808edf00731cb0d1f57a1db2cedeae988
+    zeros3_backlog_snapcompact981_fields_test.go:165: snap981visit trial=3 mode=1 cpu_ns=6004000 wall=5.929574ms alloc=768 sha=7b57b2f56fd56f4731edd81a1648f45808edf00731cb0d1f57a1db2cedeae988
+    zeros3_backlog_snapcompact981_fields_test.go:165: snap981visit trial=3 mode=2 cpu_ns=10120000 wall=9.944387ms alloc=6292224 sha=7b57b2f56fd56f4731edd81a1648f45808edf00731cb0d1f57a1db2cedeae988
+    zeros3_backlog_snapcompact981_fields_test.go:165: snap981visit trial=4 mode=1 cpu_ns=6431000 wall=6.351932ms alloc=768 sha=7b57b2f56fd56f4731edd81a1648f45808edf00731cb0d1f57a1db2cedeae988
+    zeros3_backlog_snapcompact981_fields_test.go:165: snap981visit trial=4 mode=2 cpu_ns=12253000 wall=11.597634ms alloc=6292224 sha=7b57b2f56fd56f4731edd81a1648f45808edf00731cb0d1f57a1db2cedeae988
+    zeros3_backlog_snapcompact981_fields_test.go:165: snap981visit trial=4 mode=0 cpu_ns=9403000 wall=9.314576ms alloc=3146496 sha=7b57b2f56fd56f4731edd81a1648f45808edf00731cb0d1f57a1db2cedeae988
+    zeros3_backlog_snapcompact981_fields_test.go:165: snap981visit trial=5 mode=2 cpu_ns=14952000 wall=13.823615ms alloc=6292224 sha=7b57b2f56fd56f4731edd81a1648f45808edf00731cb0d1f57a1db2cedeae988
+    zeros3_backlog_snapcompact981_fields_test.go:165: snap981visit trial=5 mode=0 cpu_ns=13967000 wall=13.855514ms alloc=3146496 sha=7b57b2f56fd56f4731edd81a1648f45808edf00731cb0d1f57a1db2cedeae988
+    zeros3_backlog_snapcompact981_fields_test.go:165: snap981visit trial=5 mode=1 cpu_ns=13406000 wall=12.172297ms alloc=768 sha=7b57b2f56fd56f4731edd81a1648f45808edf00731cb0d1f57a1db2cedeae988
+--- PASS: TestBacklogSnapCompact981 (42.19s)
+PASS

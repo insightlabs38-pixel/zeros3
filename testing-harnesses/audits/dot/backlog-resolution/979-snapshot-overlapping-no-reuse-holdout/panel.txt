@@ -1,0 +1,23 @@
+=== RUN   TestBacklogSnapOverlap979
+    zeros3_backlog_snapoverlap979_test.go:167: memo979 trial=0 snapshots=4 roots=16384 memocount=4 rootbytes=1982464 pages=239 scan=32.46359ms alloc=20555728
+    zeros3_backlog_snapoverlap979_test.go:167: memo979 trial=1 snapshots=4 roots=16384 memocount=4 rootbytes=1982464 pages=239 scan=3.287314ms alloc=460928
+    zeros3_backlog_snapoverlap979_test.go:167: memo979 trial=2 snapshots=4 roots=16384 memocount=4 rootbytes=1982464 pages=239 scan=2.49599ms alloc=452664
+    zeros3_backlog_snapoverlap979_cost_test.go:50: direct979 trial=0 alternate=false reps=8 cpu_ns=9783000 wall=8.646317ms alloc=8389376
+    zeros3_backlog_snapoverlap979_cost_test.go:50: direct979 trial=0 alternate=true reps=8 cpu_ns=7527000 wall=7.514678ms alloc=8389376
+    zeros3_backlog_snapoverlap979_cost_test.go:50: direct979 trial=1 alternate=true reps=8 cpu_ns=7268000 wall=7.228476ms alloc=8389376
+    zeros3_backlog_snapoverlap979_cost_test.go:50: direct979 trial=1 alternate=false reps=8 cpu_ns=6052000 wall=6.001633ms alloc=8389376
+    zeros3_backlog_snapoverlap979_cost_test.go:50: direct979 trial=2 alternate=false reps=8 cpu_ns=6941000 wall=6.861331ms alloc=8389376
+    zeros3_backlog_snapoverlap979_cost_test.go:50: direct979 trial=2 alternate=true reps=8 cpu_ns=10429000 wall=10.356239ms alloc=8389376
+    zeros3_backlog_snapoverlap979_cost_test.go:50: direct979 trial=3 alternate=true reps=8 cpu_ns=8506000 wall=8.446315ms alloc=8389376
+    zeros3_backlog_snapoverlap979_cost_test.go:50: direct979 trial=3 alternate=false reps=8 cpu_ns=8174000 wall=8.115035ms alloc=8389376
+    zeros3_backlog_snapoverlap979_cost_test.go:50: direct979 trial=4 alternate=false reps=8 cpu_ns=17906000 wall=17.811944ms alloc=8389376
+    zeros3_backlog_snapoverlap979_cost_test.go:50: direct979 trial=4 alternate=true reps=8 cpu_ns=15228000 wall=15.07812ms alloc=8389376
+    zeros3_backlog_snapoverlap979_cost_test.go:50: direct979 trial=5 alternate=true reps=8 cpu_ns=8262000 wall=8.203288ms alloc=8389376
+    zeros3_backlog_snapoverlap979_cost_test.go:50: direct979 trial=5 alternate=false reps=8 cpu_ns=8045000 wall=7.982214ms alloc=8389376
+    zeros3_backlog_snapoverlap979_cost_test.go:50: direct979 trial=6 alternate=false reps=8 cpu_ns=10049000 wall=9.966676ms alloc=8389376
+    zeros3_backlog_snapoverlap979_cost_test.go:50: direct979 trial=6 alternate=true reps=8 cpu_ns=9981000 wall=9.917587ms alloc=8389376
+    zeros3_backlog_snapoverlap979_cost_test.go:50: direct979 trial=7 alternate=true reps=8 cpu_ns=8829000 wall=8.659297ms alloc=8389376
+    zeros3_backlog_snapoverlap979_cost_test.go:50: direct979 trial=7 alternate=false reps=8 cpu_ns=9694000 wall=9.653208ms alloc=8389376
+    zeros3_backlog_snapoverlap979_test.go:206: actual979 geometry=1 roots=16384 rowbytes=1048576 stringBacking=933888 estimate=1982464
+--- PASS: TestBacklogSnapOverlap979 (40.08s)
+PASS

@@ -1,0 +1,21 @@
+=== RUN   TestBacklogNSPageCodec977
+    zeros3_backlog_nspagecodec977_wire_test.go:269: page977 generation=839966 current_page_bytes=622917 history_page_bytes=214131 other=2918
+    zeros3_backlog_nspagecodec977_wire_test.go:293: page977 dictionary_build tags=0 bytes=1 cpu_ns=1385000 wall=1.382086ms alloc=1379320
+    zeros3_backlog_nspagecodec977_wire_test.go:382: page977 mode=0 trial=0 pages=38 admitted=38 dictionary=1 raw=622917 stored=580044 enc_cpu_ns=20190000 enc_wall=13.979551ms enc_alloc=32171296 dec_cpu_ns=7133000 dec_wall=6.176675ms dec_alloc=3048608
+    zeros3_backlog_nspagecodec977_wire_test.go:382: page977 mode=0 trial=1 pages=38 admitted=38 dictionary=1 raw=622917 stored=580044 enc_cpu_ns=19667000 enc_wall=15.449195ms enc_alloc=32159008 dec_cpu_ns=6065000 dec_wall=6.064976ms dec_alloc=3048608
+    zeros3_backlog_nspagecodec977_wire_test.go:382: page977 mode=0 trial=2 pages=38 admitted=38 dictionary=1 raw=622917 stored=580044 enc_cpu_ns=17998000 enc_wall=13.749609ms enc_alloc=32159008 dec_cpu_ns=6724000 dec_wall=6.724142ms dec_alloc=3048608
+    zeros3_backlog_nspagecodec977_wire_test.go:382: page977 mode=0 trial=3 pages=38 admitted=38 dictionary=1 raw=622917 stored=580044 enc_cpu_ns=25562000 enc_wall=19.157423ms enc_alloc=32159008 dec_cpu_ns=5074000 dec_wall=5.07369ms dec_alloc=3048608
+    zeros3_backlog_nspagecodec977_wire_test.go:382: page977 mode=1 trial=0 pages=38 admitted=38 dictionary=1 raw=622917 stored=589572 enc_cpu_ns=792000 enc_wall=789.091µs enc_alloc=2377568 dec_cpu_ns=461000 dec_wall=458.122µs dec_alloc=697984
+    zeros3_backlog_nspagecodec977_wire_test.go:382: page977 mode=1 trial=1 pages=38 admitted=38 dictionary=1 raw=622917 stored=589572 enc_cpu_ns=880000 enc_wall=877.104µs enc_alloc=2377568 dec_cpu_ns=555000 dec_wall=552.314µs dec_alloc=697984
+    zeros3_backlog_nspagecodec977_wire_test.go:382: page977 mode=1 trial=2 pages=38 admitted=38 dictionary=1 raw=622917 stored=589572 enc_cpu_ns=710000 enc_wall=708.79µs enc_alloc=2377568 dec_cpu_ns=408000 dec_wall=405.572µs dec_alloc=697984
+    zeros3_backlog_nspagecodec977_wire_test.go:382: page977 mode=1 trial=3 pages=38 admitted=38 dictionary=1 raw=622917 stored=589572 enc_cpu_ns=663000 enc_wall=659.626µs enc_alloc=2377568 dec_cpu_ns=577000 dec_wall=575.228µs dec_alloc=697984
+    zeros3_backlog_nspagecodec977_wire_test.go:382: page977 mode=2 trial=0 pages=38 admitted=38 dictionary=1 raw=622917 stored=597765 enc_cpu_ns=813000 enc_wall=792.397µs enc_alloc=2377568 dec_cpu_ns=541000 dec_wall=537.802µs dec_alloc=697984
+    zeros3_backlog_nspagecodec977_wire_test.go:382: page977 mode=2 trial=1 pages=38 admitted=38 dictionary=1 raw=622917 stored=597765 enc_cpu_ns=744000 enc_wall=740.978µs enc_alloc=2377568 dec_cpu_ns=495000 dec_wall=492.203µs dec_alloc=697984
+    zeros3_backlog_nspagecodec977_wire_test.go:382: page977 mode=2 trial=2 pages=38 admitted=38 dictionary=1 raw=622917 stored=597765 enc_cpu_ns=915000 enc_wall=911.586µs enc_alloc=2377568 dec_cpu_ns=435000 dec_wall=432.353µs dec_alloc=697984
+    zeros3_backlog_nspagecodec977_wire_test.go:382: page977 mode=2 trial=3 pages=38 admitted=38 dictionary=1 raw=622917 stored=597765 enc_cpu_ns=852000 enc_wall=848.641µs enc_alloc=2377568 dec_cpu_ns=450000 dec_wall=446.985µs dec_alloc=697984
+    zeros3_backlog_nspagecodec977_wire_test.go:382: page977 mode=3 trial=0 pages=38 admitted=38 dictionary=1 raw=622917 stored=583498 enc_cpu_ns=18249000 enc_wall=13.989171ms enc_alloc=34535312 dec_cpu_ns=6202000 dec_wall=5.892937ms dec_alloc=3662880
+    zeros3_backlog_nspagecodec977_wire_test.go:382: page977 mode=3 trial=1 pages=38 admitted=38 dictionary=1 raw=622917 stored=583498 enc_cpu_ns=18669000 enc_wall=13.924422ms enc_alloc=34535344 dec_cpu_ns=6315000 dec_wall=6.16611ms dec_alloc=3662880
+    zeros3_backlog_nspagecodec977_wire_test.go:382: page977 mode=3 trial=2 pages=38 admitted=38 dictionary=1 raw=622917 stored=583498 enc_cpu_ns=36899000 enc_wall=28.948802ms enc_alloc=34535328 dec_cpu_ns=5772000 dec_wall=5.771253ms dec_alloc=3662880
+    zeros3_backlog_nspagecodec977_wire_test.go:382: page977 mode=3 trial=3 pages=38 admitted=38 dictionary=1 raw=622917 stored=583498 enc_cpu_ns=20096000 enc_wall=14.84703ms enc_alloc=34535344 dec_cpu_ns=9890000 dec_wall=8.735959ms dec_alloc=3662880
+--- PASS: TestBacklogNSPageCodec977 (0.87s)
+PASS
