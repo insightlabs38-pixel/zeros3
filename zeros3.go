@@ -227384,7 +227384,8 @@ const (
 	zeros3BudgetsPath = "/_zeros3/v1/budgets"
 	budgetVersion     = 1
 
-	hookBudgetAttach = "budget-attach" // usage is followed, the namespace not yet summed
+	hookBudgetAttach   = "budget-attach"   // usage is followed, the namespace not yet summed
+	hookBudgetMeasured = "budget-measured" // a scan is over, its result not yet in force
 )
 
 // The limited kinds.
@@ -228187,6 +228188,7 @@ func (b *budgets) measureLocked() <-chan struct{} {
 		start := time.Now()
 		if !stopped {
 			sums, err = b.s.uniqueBytes(t)
+			fireTestHook(hookBudgetMeasured)
 		}
 		b.mu.Lock()
 		defer b.mu.Unlock()

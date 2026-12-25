@@ -151,12 +151,13 @@ func df186Match(name string) func(bucket, key string) bool {
 func df186Agree(t *testing.T, s *Store, when string) {
 	t.Helper()
 	for _, name := range []string{"a", "b", "rest"} {
+		measured := s.budgets.Load().status().Scopes[0].UniqueAt != nil // before the account is read: a scan may end now
 		used, held := df186Use(s, name)
 		want := df186Count(t, s, df186Match(name))
 		if held != (budgetVec{}) {
 			t.Fatalf("%s: %s still holds %v", when, name, held)
 		}
-		if s.budgets.Load().status().Scopes[0].UniqueAt != nil && name == "a" && used[budUnique] < want[budUnique] {
+		if measured && name == "a" && used[budUnique] < want[budUnique] {
 			t.Fatalf("%s: %s: unique bound %d is below the truth %d", when, name, used[budUnique], want[budUnique])
 		}
 		used[budUnique], want[budUnique] = 0, 0
@@ -302,6 +303,42 @@ func TestDF186AccountIsTheNamespace(t *testing.T) {
 	res, err := s.Verify(true)
 	if err != nil || !res.OK() {
 		t.Fatalf("verify: %v %+v", err, res.Issues)
+	}
+}
+
+// What is committed while the namespace is summed, or scanned for unique bytes, is not lost.
+func TestDF186CommitsMeanwhile(t *testing.T) {
+	for _, point := range []string{hookBudgetAttach, hookBudgetMeasured} {
+		t.Run(point, func(t *testing.T) {
+			s, srv, signer := df186Store(t, df186Scopes, "one", "two", "three")
+			df186Measure(t, s)
+			df186Want(t, srv, signer, "PUT", "/one/gone", genRandomBytes(1, 3000), 200, "")
+			df186Want(t, srv, signer, "PUT", "/one/kept", genRandomBytes(2, 5000), 200, "")
+			var once sync.Once
+			testHook = func(p string) {
+				if p == point {
+					once.Do(func() {
+						for i, body := range [][]byte{genRandomBytes(3, 7000), genRandomBytes(4, 300000)} {
+							df186Want(t, srv, signer, "PUT", fmt.Sprintf("/one/new%d", i), body, 200, "")
+						}
+						df186Want(t, srv, signer, "DELETE", "/one/gone", nil, 204, "")
+						df186Want(t, srv, signer, "PUT", "/two/x/deep/k", genRandomBytes(5, 100), 200, "")
+					})
+				}
+			}
+			defer func() { testHook = nil }()
+			if point == hookBudgetAttach {
+				mustOK(t, s.attachBudgets(df186Policy(t, `{"name":"all","members":["*"]}`)))
+				used, _ := df186Use(s, "all")
+				want := df186Count(t, s, func(string, string) bool { return true })
+				if used[budUnique], want[budUnique] = 0, 0; used != want {
+					t.Fatalf("used %v, want %v", used, want)
+				}
+				return
+			}
+			df186Measure(t, s)
+			df186Agree(t, s, "after the scan")
+		})
 	}
 }
 
@@ -480,6 +517,15 @@ func TestDF186UnknownSize(t *testing.T) {
 	if used, held := df186Use(s, "team"); used != (budgetVec{}) || held != (budgetVec{}) {
 		t.Fatalf("used %v held %v", used, held)
 	}
+	up, done := df186Start(t, srv, signer, "/b/k", genRandomBytes(1, 24<<20), -1)
+	if st := <-done; st != 403 { // before its first half is read
+		t.Fatalf("far too much: %d", st)
+	}
+	select {
+	case <-up.at:
+		t.Fatal("a body was read far beyond the limit")
+	default:
+	}
 	if st := put(3000000); st != 200 {
 		t.Fatalf("exactly full: %d", st)
 	}
@@ -609,9 +655,21 @@ func TestDF186UniqueBytes(t *testing.T) {
 	if want := df186Count(t, s, func(b, _ string) bool { return b == "b" }); used != want || used[budUnique] != 1000000 {
 		t.Fatalf("used %v, want %v", used, want)
 	}
+	// A full scope completes an upload, though its object counts anew until a scan.
+	df186Want(t, srv, signer, "DELETE", "/b/new2", nil, 204, "")
+	res, err = s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &keep})
+	mustOK(t, err)
+	mustOK(t, s.ApplyHistoryPrune(&res))
+	id, err := s.CreateMultipartUpload("b", "m", "", nil)
+	mustOK(t, err)
+	df186Want(t, srv, signer, "PUT", "/b/m?partNumber=1&uploadId="+id, genRandomBytes(4, 600000), 200, "")
+	parts, err := s.ListParts("b", "m", id)
+	mustOK(t, err)
+	df186Want(t, srv, signer, "POST", "/b/m?uploadId="+id, []byte("<CompleteMultipartUpload><Part><PartNumber>1</PartNumber><ETag>"+parts[0].etag+"</ETag></Part></CompleteMultipartUpload>"), 200, "")
+	df186Measure(t, s)
 	// While a scan is not due, a request that needs one is told to retry.
 	budgetMeasureDuty = 1 << 30
-	df186Want(t, srv, signer, "DELETE", "/b/new2", nil, 204, "")
+	df186Want(t, srv, signer, "DELETE", "/b/m", nil, 204, "")
 	res, err = s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &keep})
 	mustOK(t, err)
 	mustOK(t, s.ApplyHistoryPrune(&res))
@@ -691,6 +749,31 @@ func TestDF186SlotShares(t *testing.T) {
 	b2 = next(b2, "bulk")
 	for _, rel := range []func(){h1, h2, b2, k1, k1} {
 		rel()
+	}
+	for range 200 { // granted and cancelled at once
+		mustOK(t, g.setPolicy(newBudgetTable(df186Policy(t, `{"name":"capped","members":["c"],"max_uploads":1}`))))
+		rel := take(capped)
+		ctx, cancel := context.WithCancel(t.Context())
+		n, done := g.waits.Load(), make(chan struct{})
+		go func() {
+			defer close(done)
+			if rel, err := g.acquireFor(ctx, capped); err == nil {
+				rel()
+			}
+		}()
+		for g.waits.Load() == n {
+			time.Sleep(time.Microsecond)
+		}
+		g.mu.Lock() // so that the waiter finds both
+		cancel()
+		g.held[capped]--
+		g.active--
+		g.dispatch()
+		g.held[capped]++
+		g.active++
+		g.mu.Unlock()
+		rel()
+		<-done
 	}
 	if g.active != 0 || len(g.held) != 0 || len(g.queue) != 0 {
 		t.Fatalf("at the end: %d active, held %v, queued %v", g.active, g.held, g.queue)
