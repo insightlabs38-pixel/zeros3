@@ -1,0 +1,17 @@
+# Exact Parquet preflight metadata reuse and duplicate-emission census
+
+**Held independent reference (MA90-I1/I2)** against exact DF143 f668c49236441474132e17cf0bc7d65d3a42db9d, engine 3d05fc612d4e227357a8d0bd4158ee6c2b34d80a.
+
+Separate duplicate metadata parsing from source read caching. Existing structured preflight opens and validates the file, scans headers, then repPQEncode opens and validates metadata again. On an explicitly immutable owned byte source, replicate the exact existing encoder after its open, supplying the already parsed and fully checked metadata. The late footer span still reads through the exact original reader; no suppressing later read errors on generic sources and no changes to page/codec/frame processing. Five authentic producer files from245, unchanged generic emit callback on every occurrence, exact recipe bytes and full ordered callback sequence (class, digest, length) against stock. Each complete file replay exactly equals its original, parsed metadata remains deep-equal to an independent fresh parsed object after all trials. Four rotated pairs; preflight page scan separately recorded, timed stage starts after it.
+
+| Fixture | Encode-only ms stock/reuse | Allocated bytes stock/reuse | Calls stock/reuse | All/unique emissions |
+|---|---:|---:|---:|---:|
+| Snappy logs | 26.24/24.14 | 22090952/22054380 | 485/482 |197/182|
+| 64 columns | 2.47/2.08 | 2309600/2205400 | 1029/1026 |260/134|
+| 256 columns |17.19/16.30 | 9787372/9374764 |4101/4098 |1035/525|
+| 1024 with stats |58.48/50.26 |41364096/38413668 |16389/16386 |4132/2086|
+| 1024 no stats |53.57/54.32 |40310020/37489924 |16389/16386 |4132/2086|
+
+Parsed metadata reuse avoids three exact metadata source calls and a footer of up to443KB, and saves 2.95MB allocation on widest stats file. Encode-only wall14% lower on stats, no benefit on no-stats. Not a general actual native builder throughput claim. Callback census confirms ~50% duplicate occurrences in these controlled wider tables; native production callback already checks its size map and skips duplicate staging, so no evidence generic emitter call suppression is worthwhile. Do not change occurrence semantics or late physical source checks. A native integration of parsed metadata reuse needs explicit proof-bearing immutable source within the same request (247 addresses the separate source snapshot contract), exact limits/ordering and full replay; no default on stand-alone reference. Preserve both distinct paths.
+
+Reproduce exact owner and included tests, Go1.27 GOMAXPROCS=2 with245 fixture paths and original generated SHA. Run TestBacklogPQ246PreflightReuse.

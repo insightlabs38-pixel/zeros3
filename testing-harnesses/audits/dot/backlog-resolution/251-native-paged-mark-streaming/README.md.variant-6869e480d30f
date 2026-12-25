@@ -1,0 +1,18 @@
+# Stream validated paged manifest rows into mark arrays
+
+**Accepted independently, locally qualified.** Owner DF147 `1fc9e1f78ea8fee80fd1e4dcdf62f056dd8012de`, source blob `de6605d6d733d87d1abbf3f839be305e9b36b86d`. Replay source blob `788fd1d094650a50a3baf3f7482e323b87d25916`. No earlier patch is required. DF145 already ships native paged lists; this unit improves their mark allocation rather than implementing another list format.
+
+For manifests whose tree contains at most 65,536 rows, construct the existing compact mark arrays directly from each visited leaf. Every node is read and parsed by the existing traversal, in exactly the same order, with the same node accounting and error handling. The compact arrays contain exactly the same sums and cumulative logical ends as the old expanded-row path. Larger trees and flat manifests retain the existing code paths. No change to persistence, format, reachability policy or data verification.
+
+Testing used two actual newly created DF147 native stores, 32 MiB CLDR and 128 MiB Go ELF source, 24 sequential appends and copied prior roots, sealed packs and reopened stores. In total 25 paged roots per family, 5,700/41,100 rows across roots and 150/600 node occurrences. Existing native mark implementation is preserved as an exact same-binary oracle; every result field matches. Four rotated measurements per lane and shared scan memo / fresh handles. Separate concurrent analyzers use independently owned read handles. Native initial and changed graph live sets match full scans; exact source whole reads, deep verification, normal compiled producer identity and final race test pass.
+
+| Native workload | Wall median stock / stream (ms) | Allocated bytes stock / stream |
+|---|---:|---:|
+| CLDR fresh handles | 0.926 / 0.689 | 804472 / 583032 |
+| ELF fresh handles | 3.770 / 3.510 | 5333016 / 3694616 |
+| CLDR shared memo | 0.335 / 0.262 | 542872 / 321432 |
+| ELF shared memo | 0.704 / 0.566 | 3574768 / 1936368 |
+
+Exact source patch replay and the normal/race raw receipts are included. These are mark construction costs, not whole-GC or device-throughput claims. This is an individual patch only, not a cumulative integration or full gate claim.
+
+Reproduce with Go 1.27, the exact owner source, native.patch, test files and fixture digests. Set ZEROS3_BACKLOG_251_ROOT to the fixture directory; run TestBacklogMark251Paged and TestDF45ProducerIdentity, then race TestBacklogMark251Paged.

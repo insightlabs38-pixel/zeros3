@@ -1,0 +1,69 @@
+=== RUN   TestBacklogSST248ExactSource
+=== RUN   TestBacklogSST248ExactSource/none-logs.sst
+    zeros3_backlog_sst248_test.go:64: family=none-logs.sst bytes=750673 data_end=744480 blocks=185 sha=dbad59670b1254a17b0ed0bd1441b9afab6fbde543505ef36d539b0cae9d9fcc
+    zeros3_backlog_sst248_test.go:133: family=none-logs.sst rep=0 cached=false native_calls=382 native_bytes=1511607 logical_calls=382 logical_bytes=1511607 inspected=749748 wall=7.534358ms alloc=5104552 id=794d95b3ae5c09be655fff96fbffc2afa13b71684b5ffea5aef091e67b15b662
+    zeros3_backlog_sst248_test.go:133: family=none-logs.sst rep=0 cached=true native_calls=1 native_bytes=750673 logical_calls=382 logical_bytes=1511607 inspected=749748 wall=5.253934ms alloc=4265624 id=794d95b3ae5c09be655fff96fbffc2afa13b71684b5ffea5aef091e67b15b662
+    zeros3_backlog_sst248_test.go:133: family=none-logs.sst rep=1 cached=true native_calls=1 native_bytes=750673 logical_calls=382 logical_bytes=1511607 inspected=749748 wall=8.261475ms alloc=5577104 id=794d95b3ae5c09be655fff96fbffc2afa13b71684b5ffea5aef091e67b15b662
+    zeros3_backlog_sst248_test.go:133: family=none-logs.sst rep=1 cached=false native_calls=382 native_bytes=1511607 logical_calls=382 logical_bytes=1511607 inspected=749748 wall=9.352213ms alloc=5103912 id=794d95b3ae5c09be655fff96fbffc2afa13b71684b5ffea5aef091e67b15b662
+    zeros3_backlog_sst248_test.go:133: family=none-logs.sst rep=2 cached=false native_calls=382 native_bytes=1511607 logical_calls=382 logical_bytes=1511607 inspected=749748 wall=6.116206ms alloc=3522072 id=794d95b3ae5c09be655fff96fbffc2afa13b71684b5ffea5aef091e67b15b662
+    zeros3_backlog_sst248_test.go:133: family=none-logs.sst rep=2 cached=true native_calls=1 native_bytes=750673 logical_calls=382 logical_bytes=1511607 inspected=749748 wall=5.063811ms alloc=5576584 id=794d95b3ae5c09be655fff96fbffc2afa13b71684b5ffea5aef091e67b15b662
+    zeros3_backlog_sst248_test.go:133: family=none-logs.sst rep=3 cached=true native_calls=1 native_bytes=750673 logical_calls=382 logical_bytes=1511607 inspected=749748 wall=6.969745ms alloc=4265624 id=794d95b3ae5c09be655fff96fbffc2afa13b71684b5ffea5aef091e67b15b662
+    zeros3_backlog_sst248_test.go:133: family=none-logs.sst rep=3 cached=false native_calls=382 native_bytes=1511607 logical_calls=382 logical_bytes=1511607 inspected=749748 wall=11.785857ms alloc=5103912 id=794d95b3ae5c09be655fff96fbffc2afa13b71684b5ffea5aef091e67b15b662
+=== RUN   TestBacklogSST248ExactSource/snappy-logs.sst
+    zeros3_backlog_sst248_test.go:64: family=snappy-logs.sst bytes=224437 data_end=220602 blocks=185 sha=5877cfa3913dadbf7d60df84ad4d368cf36c39eb5dba10401d7c759101ab24ce
+    zeros3_backlog_sst248_test.go:133: family=snappy-logs.sst rep=0 cached=false native_calls=382 native_bytes=454365 logical_calls=382 logical_bytes=454365 inspected=747390 wall=13.702327ms alloc=7597512 id=3e04866302469164a6b5c758786a629589af70674bdd4f7ea822eda67f3b03ef
+    zeros3_backlog_sst248_test.go:133: family=snappy-logs.sst rep=0 cached=true native_calls=1 native_bytes=224437 logical_calls=382 logical_bytes=454365 inspected=747390 wall=12.148049ms alloc=7551832 id=3e04866302469164a6b5c758786a629589af70674bdd4f7ea822eda67f3b03ef
+    zeros3_backlog_sst248_test.go:133: family=snappy-logs.sst rep=1 cached=true native_calls=1 native_bytes=224437 logical_calls=382 logical_bytes=454365 inspected=747390 wall=11.663567ms alloc=7799504 id=3e04866302469164a6b5c758786a629589af70674bdd4f7ea822eda67f3b03ef
+    zeros3_backlog_sst248_test.go:133: family=snappy-logs.sst rep=1 cached=false native_calls=382 native_bytes=454365 logical_calls=382 logical_bytes=454365 inspected=747390 wall=14.935088ms alloc=7602184 id=3e04866302469164a6b5c758786a629589af70674bdd4f7ea822eda67f3b03ef
+    zeros3_backlog_sst248_test.go:133: family=snappy-logs.sst rep=2 cached=false native_calls=382 native_bytes=454365 logical_calls=382 logical_bytes=454365 inspected=747390 wall=13.786829ms alloc=7584496 id=3e04866302469164a6b5c758786a629589af70674bdd4f7ea822eda67f3b03ef
+    zeros3_backlog_sst248_test.go:133: family=snappy-logs.sst rep=2 cached=true native_calls=1 native_bytes=224437 logical_calls=382 logical_bytes=454365 inspected=747390 wall=12.551844ms alloc=7781904 id=3e04866302469164a6b5c758786a629589af70674bdd4f7ea822eda67f3b03ef
+    zeros3_backlog_sst248_test.go:133: family=snappy-logs.sst rep=3 cached=true native_calls=1 native_bytes=224437 logical_calls=382 logical_bytes=454365 inspected=747390 wall=11.884516ms alloc=7534272 id=3e04866302469164a6b5c758786a629589af70674bdd4f7ea822eda67f3b03ef
+    zeros3_backlog_sst248_test.go:133: family=snappy-logs.sst rep=3 cached=false native_calls=382 native_bytes=454365 logical_calls=382 logical_bytes=454365 inspected=747390 wall=12.487929ms alloc=7290784 id=3e04866302469164a6b5c758786a629589af70674bdd4f7ea822eda67f3b03ef
+=== RUN   TestBacklogSST248ExactSource/zstd-logs4k.sst
+    zeros3_backlog_sst248_test.go:64: family=zstd-logs4k.sst bytes=156940 data_end=154087 blocks=185 sha=adbf1fe941e8eb2ae920e74fa7bbdf36b69cf818ea6e65c96faec58aa4dca7ce
+    zeros3_backlog_sst248_test.go:133: family=zstd-logs4k.sst rep=0 cached=false native_calls=382 native_bytes=317888 logical_calls=382 logical_bytes=317888 inspected=746408 wall=351.368262ms alloc=1455011368 id=27eebfc22ec0e68950207e1d15031b1b844a17df4b2ce2a70486785b4e1d6450
+    zeros3_backlog_sst248_test.go:133: family=zstd-logs4k.sst rep=0 cached=true native_calls=1 native_bytes=156940 logical_calls=382 logical_bytes=317888 inspected=746408 wall=1.058641526s alloc=1454892240 id=27eebfc22ec0e68950207e1d15031b1b844a17df4b2ce2a70486785b4e1d6450
+    zeros3_backlog_sst248_test.go:133: family=zstd-logs4k.sst rep=1 cached=true native_calls=1 native_bytes=156940 logical_calls=382 logical_bytes=317888 inspected=746408 wall=426.546792ms alloc=1454893328 id=27eebfc22ec0e68950207e1d15031b1b844a17df4b2ce2a70486785b4e1d6450
+    zeros3_backlog_sst248_test.go:133: family=zstd-logs4k.sst rep=1 cached=false native_calls=382 native_bytes=317888 logical_calls=382 logical_bytes=317888 inspected=746408 wall=436.188506ms alloc=1455010976 id=27eebfc22ec0e68950207e1d15031b1b844a17df4b2ce2a70486785b4e1d6450
+    zeros3_backlog_sst248_test.go:133: family=zstd-logs4k.sst rep=2 cached=false native_calls=382 native_bytes=317888 logical_calls=382 logical_bytes=317888 inspected=746408 wall=439.902388ms alloc=1454739992 id=27eebfc22ec0e68950207e1d15031b1b844a17df4b2ce2a70486785b4e1d6450
+    zeros3_backlog_sst248_test.go:133: family=zstd-logs4k.sst rep=2 cached=true native_calls=1 native_bytes=156940 logical_calls=382 logical_bytes=317888 inspected=746408 wall=364.757402ms alloc=1455163080 id=27eebfc22ec0e68950207e1d15031b1b844a17df4b2ce2a70486785b4e1d6450
+    zeros3_backlog_sst248_test.go:133: family=zstd-logs4k.sst rep=3 cached=true native_calls=1 native_bytes=156940 logical_calls=382 logical_bytes=317888 inspected=746408 wall=1.132081597s alloc=1455163176 id=27eebfc22ec0e68950207e1d15031b1b844a17df4b2ce2a70486785b4e1d6450
+    zeros3_backlog_sst248_test.go:133: family=zstd-logs4k.sst rep=3 cached=false native_calls=382 native_bytes=317888 logical_calls=382 logical_bytes=317888 inspected=746408 wall=453.293173ms alloc=1455010816 id=27eebfc22ec0e68950207e1d15031b1b844a17df4b2ce2a70486785b4e1d6450
+=== RUN   TestBacklogSST248ExactSource/zstd-small.sst
+    zeros3_backlog_sst248_test.go:64: family=zstd-small.sst bytes=12832 data_end=11686 blocks=10 sha=04359c85a9eca541e5bf02e91fb8a06bfb55b0f8659baf9f7a620dfa4124a4a0
+    zeros3_backlog_sst248_test.go:133: family=zstd-small.sst rep=0 cached=false native_calls=32 native_bytes=27965 logical_calls=32 logical_bytes=27965 inspected=40033 wall=33.619373ms alloc=90230240 id=18a56aabaa724647d57002539524ab0647ac09fa4d579a66dad132d6f6c82510
+    zeros3_backlog_sst248_test.go:133: family=zstd-small.sst rep=0 cached=true native_calls=1 native_bytes=12832 logical_calls=32 logical_bytes=27965 inspected=40033 wall=23.695944ms alloc=89966440 id=18a56aabaa724647d57002539524ab0647ac09fa4d579a66dad132d6f6c82510
+    zeros3_backlog_sst248_test.go:133: family=zstd-small.sst rep=1 cached=true native_calls=1 native_bytes=12832 logical_calls=32 logical_bytes=27965 inspected=40033 wall=26.896173ms alloc=90236744 id=18a56aabaa724647d57002539524ab0647ac09fa4d579a66dad132d6f6c82510
+    zeros3_backlog_sst248_test.go:133: family=zstd-small.sst rep=1 cached=false native_calls=32 native_bytes=27965 logical_calls=32 logical_bytes=27965 inspected=40033 wall=31.962127ms alloc=89958928 id=18a56aabaa724647d57002539524ab0647ac09fa4d579a66dad132d6f6c82510
+    zeros3_backlog_sst248_test.go:133: family=zstd-small.sst rep=2 cached=false native_calls=32 native_bytes=27965 logical_calls=32 logical_bytes=27965 inspected=40033 wall=27.229531ms alloc=90229040 id=18a56aabaa724647d57002539524ab0647ac09fa4d579a66dad132d6f6c82510
+    zeros3_backlog_sst248_test.go:133: family=zstd-small.sst rep=2 cached=true native_calls=1 native_bytes=12832 logical_calls=32 logical_bytes=27965 inspected=40033 wall=29.249353ms alloc=90237240 id=18a56aabaa724647d57002539524ab0647ac09fa4d579a66dad132d6f6c82510
+    zeros3_backlog_sst248_test.go:133: family=zstd-small.sst rep=3 cached=true native_calls=1 native_bytes=12832 logical_calls=32 logical_bytes=27965 inspected=40033 wall=26.701775ms alloc=89966408 id=18a56aabaa724647d57002539524ab0647ac09fa4d579a66dad132d6f6c82510
+    zeros3_backlog_sst248_test.go:133: family=zstd-small.sst rep=3 cached=false native_calls=32 native_bytes=27965 logical_calls=32 logical_bytes=27965 inspected=40033 wall=28.628507ms alloc=90229760 id=18a56aabaa724647d57002539524ab0647ac09fa4d579a66dad132d6f6c82510
+=== RUN   TestBacklogSST248ExactSource/zstd-source16k.sst
+    zeros3_backlog_sst248_test.go:64: family=zstd-source16k.sst bytes=2221010 data_end=2216023 blocks=368 sha=b24efbbe6357e3d3b3a34ef3743a3dc356bfac51cbbb47f897e177feab3f0ceb
+    zeros3_backlog_sst248_test.go:104: family=zstd-source16k.sst rep=0 cached=false unchanged_refusal=representation: limit exceeded: synchronous structured Zstd work budget inspected=4194373
+    zeros3_backlog_sst248_test.go:104: family=zstd-source16k.sst rep=0 cached=true unchanged_refusal=representation: limit exceeded: synchronous structured Zstd work budget inspected=4194373
+    zeros3_backlog_sst248_test.go:104: family=zstd-source16k.sst rep=1 cached=true unchanged_refusal=representation: limit exceeded: synchronous structured Zstd work budget inspected=4194373
+    zeros3_backlog_sst248_test.go:104: family=zstd-source16k.sst rep=1 cached=false unchanged_refusal=representation: limit exceeded: synchronous structured Zstd work budget inspected=4194373
+    zeros3_backlog_sst248_test.go:104: family=zstd-source16k.sst rep=2 cached=false unchanged_refusal=representation: limit exceeded: synchronous structured Zstd work budget inspected=4194373
+    zeros3_backlog_sst248_test.go:104: family=zstd-source16k.sst rep=2 cached=true unchanged_refusal=representation: limit exceeded: synchronous structured Zstd work budget inspected=4194373
+    zeros3_backlog_sst248_test.go:104: family=zstd-source16k.sst rep=3 cached=true unchanged_refusal=representation: limit exceeded: synchronous structured Zstd work budget inspected=4194373
+    zeros3_backlog_sst248_test.go:104: family=zstd-source16k.sst rep=3 cached=false unchanged_refusal=representation: limit exceeded: synchronous structured Zstd work budget inspected=4194373
+=== RUN   TestBacklogSST248ExactSource/zstd-source4k.sst
+    zeros3_backlog_sst248_test.go:64: family=zstd-source4k.sst bytes=2646102 data_end=2627643 blocks=1626 sha=0cbfb43b4b38e04db12225bffba1e3cdf17e0c09008d92110e8f01b3a7416a9b
+    zeros3_backlog_sst248_test.go:104: family=zstd-source4k.sst rep=0 cached=false unchanged_refusal=representation: limit exceeded: synchronous SST Zstd frame budget inspected=1907751
+    zeros3_backlog_sst248_test.go:104: family=zstd-source4k.sst rep=0 cached=true unchanged_refusal=representation: limit exceeded: synchronous SST Zstd frame budget inspected=1907751
+    zeros3_backlog_sst248_test.go:104: family=zstd-source4k.sst rep=1 cached=true unchanged_refusal=representation: limit exceeded: synchronous SST Zstd frame budget inspected=1907751
+    zeros3_backlog_sst248_test.go:104: family=zstd-source4k.sst rep=1 cached=false unchanged_refusal=representation: limit exceeded: synchronous SST Zstd frame budget inspected=1907751
+    zeros3_backlog_sst248_test.go:104: family=zstd-source4k.sst rep=2 cached=false unchanged_refusal=representation: limit exceeded: synchronous SST Zstd frame budget inspected=1907751
+    zeros3_backlog_sst248_test.go:104: family=zstd-source4k.sst rep=2 cached=true unchanged_refusal=representation: limit exceeded: synchronous SST Zstd frame budget inspected=1907751
+    zeros3_backlog_sst248_test.go:104: family=zstd-source4k.sst rep=3 cached=true unchanged_refusal=representation: limit exceeded: synchronous SST Zstd frame budget inspected=1907751
+    zeros3_backlog_sst248_test.go:104: family=zstd-source4k.sst rep=3 cached=false unchanged_refusal=representation: limit exceeded: synchronous SST Zstd frame budget inspected=1907751
+--- PASS: TestBacklogSST248ExactSource (5.62s)
+    --- PASS: TestBacklogSST248ExactSource/none-logs.sst (0.09s)
+    --- PASS: TestBacklogSST248ExactSource/snappy-logs.sst (0.15s)
+    --- PASS: TestBacklogSST248ExactSource/zstd-logs4k.sst (4.91s)
+    --- PASS: TestBacklogSST248ExactSource/zstd-small.sst (0.30s)
+    --- PASS: TestBacklogSST248ExactSource/zstd-source16k.sst (0.07s)
+    --- PASS: TestBacklogSST248ExactSource/zstd-source4k.sst (0.10s)
+PASS

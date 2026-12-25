@@ -1,0 +1,43 @@
+=== RUN   TestBacklogMark251Paged
+=== RUN   TestBacklogMark251Paged/real-cldr-crd-concat
+    zeros3_backlog_mark251_test.go:143: family=real-cldr-crd-concat initial_bytes=33554432 actual_roots=25 rows=5700 node_occurrences=150
+    zeros3_backlog_mark251_test.go:172: family=real-cldr-crd-concat rep=0 stream=false shared=false rows=5700 wall=18.050008ms alloc=804472
+    zeros3_backlog_mark251_test.go:172: family=real-cldr-crd-concat rep=0 stream=true shared=false rows=5700 wall=4.517161ms alloc=583048
+    zeros3_backlog_mark251_test.go:172: family=real-cldr-crd-concat rep=1 stream=true shared=false rows=5700 wall=3.16631ms alloc=583032
+    zeros3_backlog_mark251_test.go:172: family=real-cldr-crd-concat rep=1 stream=false shared=false rows=5700 wall=5.395301ms alloc=804472
+    zeros3_backlog_mark251_test.go:172: family=real-cldr-crd-concat rep=2 stream=false shared=false rows=5700 wall=4.54368ms alloc=804472
+    zeros3_backlog_mark251_test.go:172: family=real-cldr-crd-concat rep=2 stream=true shared=false rows=5700 wall=7.466463ms alloc=583032
+    zeros3_backlog_mark251_test.go:172: family=real-cldr-crd-concat rep=3 stream=true shared=false rows=5700 wall=3.435868ms alloc=583032
+    zeros3_backlog_mark251_test.go:172: family=real-cldr-crd-concat rep=3 stream=false shared=false rows=5700 wall=9.950073ms alloc=804472
+    zeros3_backlog_mark251_test.go:172: family=real-cldr-crd-concat rep=0 stream=false shared=true rows=5700 wall=5.315781ms alloc=542872
+    zeros3_backlog_mark251_test.go:172: family=real-cldr-crd-concat rep=0 stream=true shared=true rows=5700 wall=3.819156ms alloc=321432
+    zeros3_backlog_mark251_test.go:172: family=real-cldr-crd-concat rep=1 stream=true shared=true rows=5700 wall=4.108553ms alloc=321432
+    zeros3_backlog_mark251_test.go:172: family=real-cldr-crd-concat rep=1 stream=false shared=true rows=5700 wall=5.316828ms alloc=542872
+    zeros3_backlog_mark251_test.go:172: family=real-cldr-crd-concat rep=2 stream=false shared=true rows=5700 wall=3.336537ms alloc=542872
+    zeros3_backlog_mark251_test.go:172: family=real-cldr-crd-concat rep=2 stream=true shared=true rows=5700 wall=2.085649ms alloc=321432
+    zeros3_backlog_mark251_test.go:172: family=real-cldr-crd-concat rep=3 stream=true shared=true rows=5700 wall=2.514526ms alloc=321432
+    zeros3_backlog_mark251_test.go:172: family=real-cldr-crd-concat rep=3 stream=false shared=true rows=5700 wall=1.802692ms alloc=542872
+    zeros3_backlog_mark251_test.go:226: family=real-cldr-crd-concat graph=delta exact_live_chunks=245 exact_live_manifests=25
+=== RUN   TestBacklogMark251Paged/zeros3
+    zeros3_backlog_mark251_test.go:143: family=zeros3 initial_bytes=134217728 actual_roots=25 rows=41100 node_occurrences=600
+    zeros3_backlog_mark251_test.go:172: family=zeros3 rep=0 stream=false shared=false rows=41100 wall=23.015753ms alloc=5333016
+    zeros3_backlog_mark251_test.go:172: family=zeros3 rep=0 stream=true shared=false rows=41100 wall=18.45711ms alloc=3694616
+    zeros3_backlog_mark251_test.go:172: family=zeros3 rep=1 stream=true shared=false rows=41100 wall=20.817249ms alloc=3694616
+    zeros3_backlog_mark251_test.go:172: family=zeros3 rep=1 stream=false shared=false rows=41100 wall=17.141614ms alloc=5333016
+    zeros3_backlog_mark251_test.go:172: family=zeros3 rep=2 stream=false shared=false rows=41100 wall=22.905727ms alloc=5333016
+    zeros3_backlog_mark251_test.go:172: family=zeros3 rep=2 stream=true shared=false rows=41100 wall=16.03986ms alloc=3694616
+    zeros3_backlog_mark251_test.go:172: family=zeros3 rep=3 stream=true shared=false rows=41100 wall=16.84098ms alloc=3694616
+    zeros3_backlog_mark251_test.go:172: family=zeros3 rep=3 stream=false shared=false rows=41100 wall=26.278671ms alloc=5333016
+    zeros3_backlog_mark251_test.go:172: family=zeros3 rep=0 stream=false shared=true rows=41100 wall=10.09936ms alloc=3574768
+    zeros3_backlog_mark251_test.go:172: family=zeros3 rep=0 stream=true shared=true rows=41100 wall=11.485323ms alloc=1936368
+    zeros3_backlog_mark251_test.go:172: family=zeros3 rep=1 stream=true shared=true rows=41100 wall=10.706737ms alloc=1936368
+    zeros3_backlog_mark251_test.go:172: family=zeros3 rep=1 stream=false shared=true rows=41100 wall=10.519104ms alloc=3574768
+    zeros3_backlog_mark251_test.go:172: family=zeros3 rep=2 stream=false shared=true rows=41100 wall=10.565814ms alloc=3574768
+    zeros3_backlog_mark251_test.go:172: family=zeros3 rep=2 stream=true shared=true rows=41100 wall=10.799297ms alloc=1936368
+    zeros3_backlog_mark251_test.go:172: family=zeros3 rep=3 stream=true shared=true rows=41100 wall=10.773108ms alloc=1936368
+    zeros3_backlog_mark251_test.go:172: family=zeros3 rep=3 stream=false shared=true rows=41100 wall=33.960144ms alloc=3574768
+    zeros3_backlog_mark251_test.go:226: family=zeros3 graph=delta exact_live_chunks=449 exact_live_manifests=25
+--- PASS: TestBacklogMark251Paged (13.14s)
+    --- PASS: TestBacklogMark251Paged/real-cldr-crd-concat (2.90s)
+    --- PASS: TestBacklogMark251Paged/zeros3 (10.24s)
+PASS

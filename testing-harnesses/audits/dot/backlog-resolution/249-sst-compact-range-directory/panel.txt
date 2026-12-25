@@ -1,0 +1,91 @@
+=== RUN   TestBacklogSST249CompactDirectory
+=== RUN   TestBacklogSST249CompactDirectory/none-logs.sst
+    zeros3_backlog_sst249_test.go:121: family=none-logs.sst bytes=750673 blocks=185 groups=185 recipe=13636 stock_table_bytes=4464 narrow_table_bytes=2232
+    zeros3_backlog_sst249_test.go:155: family=none-logs.sst compact=false rep=0 construction128=476.899µs allocated=600064 query65536=1.693075ms accumulator=184043616
+    zeros3_backlog_sst249_test.go:155: family=none-logs.sst compact=true rep=0 construction128=193.542µs allocated=305152 query65536=1.422105ms accumulator=184043616
+    zeros3_backlog_sst249_test.go:155: family=none-logs.sst compact=true rep=1 construction128=548.257µs allocated=305168 query65536=1.480584ms accumulator=184043616
+    zeros3_backlog_sst249_test.go:155: family=none-logs.sst compact=false rep=1 construction128=528.097µs allocated=600064 query65536=1.455176ms accumulator=184043616
+    zeros3_backlog_sst249_test.go:155: family=none-logs.sst compact=false rep=2 construction128=349.477µs allocated=600064 query65536=959.307µs accumulator=184043616
+    zeros3_backlog_sst249_test.go:155: family=none-logs.sst compact=true rep=2 construction128=265µs allocated=305152 query65536=1.699845ms accumulator=184043616
+    zeros3_backlog_sst249_test.go:155: family=none-logs.sst compact=true rep=3 construction128=85.65µs allocated=305152 query65536=913.429µs accumulator=184043616
+    zeros3_backlog_sst249_test.go:155: family=none-logs.sst compact=false rep=3 construction128=208.285µs allocated=600064 query65536=1.233942ms accumulator=184043616
+=== RUN   TestBacklogSST249CompactDirectory/snappy-logs.sst
+    zeros3_backlog_sst249_test.go:121: family=snappy-logs.sst bytes=224437 blocks=185 groups=185 recipe=13821 stock_table_bytes=4464 narrow_table_bytes=2232
+    zeros3_backlog_sst249_test.go:155: family=snappy-logs.sst compact=false rep=0 construction128=106.52µs allocated=600064 query65536=2.059457ms accumulator=152148336
+    zeros3_backlog_sst249_test.go:155: family=snappy-logs.sst compact=true rep=0 construction128=186.882µs allocated=305152 query65536=1.12672ms accumulator=152148336
+    zeros3_backlog_sst249_test.go:155: family=snappy-logs.sst compact=true rep=1 construction128=91.989µs allocated=305152 query65536=988.712µs accumulator=152148336
+    zeros3_backlog_sst249_test.go:155: family=snappy-logs.sst compact=false rep=1 construction128=203.787µs allocated=600064 query65536=1.127581ms accumulator=152148336
+    zeros3_backlog_sst249_test.go:155: family=snappy-logs.sst compact=false rep=2 construction128=473.584µs allocated=600064 query65536=1.009804ms accumulator=152148336
+    zeros3_backlog_sst249_test.go:155: family=snappy-logs.sst compact=true rep=2 construction128=91.498µs allocated=305152 query65536=1.161843ms accumulator=152148336
+    zeros3_backlog_sst249_test.go:155: family=snappy-logs.sst compact=true rep=3 construction128=76.726µs allocated=305152 query65536=609.65µs accumulator=152148336
+    zeros3_backlog_sst249_test.go:155: family=snappy-logs.sst compact=false rep=3 construction128=193.281µs allocated=600064 query65536=1.092278ms accumulator=152148336
+=== RUN   TestBacklogSST249CompactDirectory/zstd-logs4k.sst
+    zeros3_backlog_sst249_test.go:121: family=zstd-logs4k.sst bytes=156940 blocks=185 groups=185 recipe=100125 stock_table_bytes=4464 narrow_table_bytes=2232
+    zeros3_backlog_sst249_test.go:155: family=zstd-logs4k.sst compact=false rep=0 construction128=1.495586ms allocated=600064 query65536=1.671482ms accumulator=154795792
+    zeros3_backlog_sst249_test.go:155: family=zstd-logs4k.sst compact=true rep=0 construction128=233.652µs allocated=305152 query65536=1.0671ms accumulator=154795792
+    zeros3_backlog_sst249_test.go:155: family=zstd-logs4k.sst compact=true rep=1 construction128=517.3µs allocated=305152 query65536=1.415786ms accumulator=154795792
+    zeros3_backlog_sst249_test.go:155: family=zstd-logs4k.sst compact=false rep=1 construction128=440.665µs allocated=600064 query65536=1.775529ms accumulator=154795792
+    zeros3_backlog_sst249_test.go:155: family=zstd-logs4k.sst compact=false rep=2 construction128=266.472µs allocated=600064 query65536=2.501904ms accumulator=154795792
+    zeros3_backlog_sst249_test.go:155: family=zstd-logs4k.sst compact=true rep=2 construction128=194.654µs allocated=305152 query65536=1.029023ms accumulator=154795792
+    zeros3_backlog_sst249_test.go:155: family=zstd-logs4k.sst compact=true rep=3 construction128=154.553µs allocated=305152 query65536=1.039438ms accumulator=154795792
+    zeros3_backlog_sst249_test.go:155: family=zstd-logs4k.sst compact=false rep=3 construction128=471.712µs allocated=600064 query65536=1.207311ms accumulator=154795792
+=== RUN   TestBacklogSST249CompactDirectory/zstd-small.sst
+    zeros3_backlog_sst249_test.go:121: family=zstd-small.sst bytes=12832 blocks=10 groups=2 recipe=5320 stock_table_bytes=200 narrow_table_bytes=100
+    zeros3_backlog_sst249_test.go:155: family=zstd-small.sst compact=false rep=0 construction128=21.373µs allocated=37888 query65536=426.023µs accumulator=8341376
+    zeros3_backlog_sst249_test.go:155: family=zstd-small.sst compact=true rep=0 construction128=40.18µs allocated=24576 query65536=646.446µs accumulator=8341376
+    zeros3_backlog_sst249_test.go:155: family=zstd-small.sst compact=true rep=1 construction128=16.134µs allocated=24576 query65536=434.235µs accumulator=8341376
+    zeros3_backlog_sst249_test.go:155: family=zstd-small.sst compact=false rep=1 construction128=19.759µs allocated=37888 query65536=511.712µs accumulator=8341376
+    zeros3_backlog_sst249_test.go:155: family=zstd-small.sst compact=false rep=2 construction128=27.521µs allocated=37888 query65536=369.248µs accumulator=8341376
+    zeros3_backlog_sst249_test.go:155: family=zstd-small.sst compact=true rep=2 construction128=15.404µs allocated=24576 query65536=411.441µs accumulator=8341376
+    zeros3_backlog_sst249_test.go:155: family=zstd-small.sst compact=true rep=3 construction128=15.493µs allocated=24576 query65536=307.053µs accumulator=8341376
+    zeros3_backlog_sst249_test.go:155: family=zstd-small.sst compact=false rep=3 construction128=26.009µs allocated=37888 query65536=465.032µs accumulator=8341376
+=== RUN   TestBacklogSST249CompactDirectory/zstd-source16k.sst
+    zeros3_backlog_sst249_test.go:121: family=zstd-source16k.sst bytes=2221010 blocks=368 groups=1491 recipe=1346993 stock_table_bytes=17840 narrow_table_bytes=8920
+    zeros3_backlog_sst249_test.go:155: family=zstd-source16k.sst compact=false rep=0 construction128=4.227183ms allocated=2369536 query65536=1.683151ms accumulator=370018176
+    zeros3_backlog_sst249_test.go:155: family=zstd-source16k.sst compact=true rep=0 construction128=607.086µs allocated=1189888 query65536=2.108153ms accumulator=370018176
+    zeros3_backlog_sst249_test.go:155: family=zstd-source16k.sst compact=true rep=1 construction128=606.246µs allocated=1189888 query65536=786.808µs accumulator=370018176
+    zeros3_backlog_sst249_test.go:155: family=zstd-source16k.sst compact=false rep=1 construction128=1.698645ms allocated=2369536 query65536=1.844975ms accumulator=370018176
+    zeros3_backlog_sst249_test.go:155: family=zstd-source16k.sst compact=false rep=2 construction128=1.10659ms allocated=2369536 query65536=1.545533ms accumulator=370018176
+    zeros3_backlog_sst249_test.go:155: family=zstd-source16k.sst compact=true rep=2 construction128=964.706µs allocated=1189888 query65536=1.63593ms accumulator=370018176
+    zeros3_backlog_sst249_test.go:155: family=zstd-source16k.sst compact=true rep=3 construction128=354.526µs allocated=1189888 query65536=1.276037ms accumulator=370018176
+    zeros3_backlog_sst249_test.go:155: family=zstd-source16k.sst compact=false rep=3 construction128=765.566µs allocated=2369536 query65536=1.45069ms accumulator=370018176
+=== RUN   TestBacklogSST249CompactDirectory/zstd-source4k.sst
+    zeros3_backlog_sst249_test.go:121: family=zstd-source4k.sst bytes=2646102 blocks=1626 groups=1491 recipe=1338546 stock_table_bytes=37968 narrow_table_bytes=18984
+    zeros3_backlog_sst249_test.go:155: family=zstd-source4k.sst compact=false rep=0 construction128=2.797264ms allocated=5056512 query65536=2.224138ms accumulator=372380112
+    zeros3_backlog_sst249_test.go:155: family=zstd-source4k.sst compact=true rep=0 construction128=1.508367ms allocated=2467840 query65536=2.316787ms accumulator=372380112
+    zeros3_backlog_sst249_test.go:155: family=zstd-source4k.sst compact=true rep=1 construction128=1.795721ms allocated=2467840 query65536=2.074702ms accumulator=372380112
+    zeros3_backlog_sst249_test.go:155: family=zstd-source4k.sst compact=false rep=1 construction128=2.517811ms allocated=5056512 query65536=1.954ms accumulator=372380112
+    zeros3_backlog_sst249_test.go:155: family=zstd-source4k.sst compact=false rep=2 construction128=2.463258ms allocated=5056512 query65536=2.005167ms accumulator=372380112
+    zeros3_backlog_sst249_test.go:155: family=zstd-source4k.sst compact=true rep=2 construction128=1.59006ms allocated=2467840 query65536=2.057907ms accumulator=372380112
+    zeros3_backlog_sst249_test.go:155: family=zstd-source4k.sst compact=true rep=3 construction128=1.542639ms allocated=2467840 query65536=2.113701ms accumulator=372380112
+    zeros3_backlog_sst249_test.go:155: family=zstd-source4k.sst compact=false rep=3 construction128=2.481296ms allocated=5056512 query65536=2.087882ms accumulator=372380112
+=== RUN   TestBacklogSST249CompactDirectory/none-source8k.sst
+    zeros3_backlog_sst249_test.go:121: family=none-source8k.sst bytes=28981019 blocks=3658 groups=7076 recipe=317685 stock_table_bytes=115160 narrow_table_bytes=57580
+    zeros3_backlog_sst249_test.go:155: family=none-source8k.sst compact=false rep=0 construction128=9.534673ms allocated=15738880 query65536=3.625864ms accumulator=1797004512
+    zeros3_backlog_sst249_test.go:155: family=none-source8k.sst compact=true rep=0 construction128=5.853046ms allocated=7874560 query65536=3.015482ms accumulator=1797004512
+    zeros3_backlog_sst249_test.go:155: family=none-source8k.sst compact=true rep=1 construction128=5.396897ms allocated=7874560 query65536=3.255044ms accumulator=1797004512
+    zeros3_backlog_sst249_test.go:155: family=none-source8k.sst compact=false rep=1 construction128=10.556558ms allocated=15738880 query65536=3.408535ms accumulator=1797004512
+    zeros3_backlog_sst249_test.go:155: family=none-source8k.sst compact=false rep=2 construction128=7.322073ms allocated=15738880 query65536=3.615108ms accumulator=1797004512
+    zeros3_backlog_sst249_test.go:155: family=none-source8k.sst compact=true rep=2 construction128=6.321033ms allocated=7874560 query65536=3.932006ms accumulator=1797004512
+    zeros3_backlog_sst249_test.go:155: family=none-source8k.sst compact=true rep=3 construction128=5.049883ms allocated=7874560 query65536=3.978787ms accumulator=1797004512
+    zeros3_backlog_sst249_test.go:155: family=none-source8k.sst compact=false rep=3 construction128=5.983093ms allocated=15738880 query65536=2.816932ms accumulator=1797004512
+=== RUN   TestBacklogSST249CompactDirectory/snappy-source4k.sst
+    zeros3_backlog_sst249_test.go:121: family=snappy-source4k.sst bytes=17342586 blocks=7837 groups=7076 recipe=358839 stock_table_bytes=182024 narrow_table_bytes=91012
+    zeros3_backlog_sst249_test.go:155: family=snappy-source4k.sst compact=false rep=0 construction128=12.155971ms allocated=24127488 query65536=5.211508ms accumulator=1801272080
+    zeros3_backlog_sst249_test.go:155: family=snappy-source4k.sst compact=true rep=0 construction128=7.029431ms allocated=12068864 query65536=4.866847ms accumulator=1801272080
+    zeros3_backlog_sst249_test.go:155: family=snappy-source4k.sst compact=true rep=1 construction128=7.203084ms allocated=12068864 query65536=3.494505ms accumulator=1801272080
+    zeros3_backlog_sst249_test.go:155: family=snappy-source4k.sst compact=false rep=1 construction128=12.411187ms allocated=24127488 query65536=4.485993ms accumulator=1801272080
+    zeros3_backlog_sst249_test.go:155: family=snappy-source4k.sst compact=false rep=2 construction128=8.128341ms allocated=24127488 query65536=3.128073ms accumulator=1801272080
+    zeros3_backlog_sst249_test.go:155: family=snappy-source4k.sst compact=true rep=2 construction128=6.298138ms allocated=12068864 query65536=3.220912ms accumulator=1801272080
+    zeros3_backlog_sst249_test.go:155: family=snappy-source4k.sst compact=true rep=3 construction128=6.508125ms allocated=12068864 query65536=3.64218ms accumulator=1801272080
+    zeros3_backlog_sst249_test.go:155: family=snappy-source4k.sst compact=false rep=3 construction128=8.563117ms allocated=24127488 query65536=3.29849ms accumulator=1801272080
+--- PASS: TestBacklogSST249CompactDirectory (12.56s)
+    --- PASS: TestBacklogSST249CompactDirectory/none-logs.sst (0.03s)
+    --- PASS: TestBacklogSST249CompactDirectory/snappy-logs.sst (0.04s)
+    --- PASS: TestBacklogSST249CompactDirectory/zstd-logs4k.sst (1.10s)
+    --- PASS: TestBacklogSST249CompactDirectory/zstd-small.sst (0.17s)
+    --- PASS: TestBacklogSST249CompactDirectory/zstd-source16k.sst (2.59s)
+    --- PASS: TestBacklogSST249CompactDirectory/zstd-source4k.sst (6.52s)
+    --- PASS: TestBacklogSST249CompactDirectory/none-source8k.sst (0.28s)
+    --- PASS: TestBacklogSST249CompactDirectory/snappy-source4k.sst (1.83s)
+PASS

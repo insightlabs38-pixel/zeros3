@@ -1,0 +1,13 @@
+# Compact checked SST range directory
+
+**Held strong MA87-I1 reference**, exact DF143 f668c49236441474132e17cf0bc7d65d3a42db9d engine 3d05fc612d4e227357a8d0bd4158ee6c2b34d80a. Actual native validated recipes, exact existing source codec decode. Six RocksDB source/log SSTs from117 plus two new genuine source-byte-derived 17.3MB Snappy4KiB-block and 29.0MB no-compression8KiB-block tables; rocksdict0.3.29 producer and original source hashes included.
+
+Current three prefix arrays use int64. Reference constructs uint32 arrays only when all cumulative positions/records are proven representable, otherwise a wide fallback is required. Complete exact original recipe parse/validation remains; no narrower field or file acceptance cap. Independently compare every prefix and group against native original. Exact full replay SHA and 64 random 4KiB native range decodes including exact range stats, no changed decode/error/framing. Four rotating repeats of index construction and exact queried predecessor/record counts (65536 queries). 
+| File / blocks | Prefix bytes stock/compact | 128 index builds ms stock/compact | 65536 queries ms stock/compact |
+|---|---:|---:|---:|
+| Real source Snappy4K / 7837 |182024/91012|10.36/6.77|3.89/3.57|
+| Real source none8K / 3658 |115160/57580|8.43/5.63|3.51/3.59|
+| Existing Zstd source4K / 1626 |37968/18984|2.50/1.57|2.05/2.09|
+| Existing Zstd source16K / 368 |17840/8920|1.40/0.61|1.61/1.46|
+
+All eight fixtures exact. Candidate directory backs 50% smaller, allocator traffic falls roughly same and construction35–57% lower on long real tables, query time near parity. This is prefix-directory bytes only, not total parsed recipe memory; actual native cold/warm serving and cache accounting next with wide fallback. Raw native prototype uses fully validated actual recipe and same decoder, no new on-disk format. Reproduce existing fixtures from117 and additional producer.py/produce.txt, exact hashes, Go1.27 GOMAXPROCS=2, set ZEROS3_BACKLOG_248_ROOT plus ZEROS3_BACKLOG_249_EXTRA. Run TestBacklogSST249CompactDirectory. Initial compile typo in reference fixed (record count uint32 cast), initial receipt kept via248. No native change.

@@ -1,0 +1,14 @@
+# Native SST source cost under exact owned snapshots
+
+**Held mixed reference**, exact DF143 f668c49236441474132e17cf0bc7d65d3a42db9d engine 3d05fc612d4e227357a8d0bd4158ee6c2b34d80a. Same bounded verified immutable-source reference as245, but independently on SST.
+
+Six actual RocksDB-produced native SST fixtures from117 (real log/source rows, version2 CRC32C). Native manifestReaderAt vs one full committed object SHA-verified private snapshot; unchanged actual native structured construction, original parser, work and inspection budgets, and complete native reconstruction proof. Four rotating pairs. The two large zstd source variants hit the existing synchronous structured Zstd work budget on both paths, with identical error and inspected charge; not a reason to lift safety bounds.
+
+| Lane | Native source calls stock/snapshot | Stage median ms stock/snapshot | Allocation bytes stock/snapshot |
+|---|---:|---:|---:|
+| none logs |382/1|8.44/6.11|5103912/4921104|
+| snappy logs |382/1|13.75/12.02|7591004/7666868|
+| zstd logs |382/1|438.05/742.59|1455010896/1455028204|
+| zstd small |32/1|30.30/26.80|90229400/90101592|
+
+Whole-copy reads reduce source request count and source logical bytes, but actual zstd reconstruction work dominates (>1.45GB cumulative allocation traffic for 185 logs blocks). Mixed workload timing and no clear allocation benefit. Prior accepted independent117 removes a duplicate exact SST Zstd analysis and is separate; this study is pinned to an owner that has not integrated that earlier patch. Do not conflate with its improvements or add more snapshot default. Focus further on native zstd allocation/decoder reuse after checking already accepted117/118/135. All admissible exact root+inspection/full proof and both unchanged refusals pass. No native code change. Reproduce with exact owner, included sources and fixtures.sha256, Go1.27 GOMAXPROCS=2, ZEROS3_BACKLOG_248_ROOT set to fixture root; run TestBacklogSST248ExactSource.

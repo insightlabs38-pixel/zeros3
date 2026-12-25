@@ -1,0 +1,18 @@
+# Compact native SST range directory
+
+**Accepted locally, independent DF147 patch**, successor to reference249. Owner 1fc9e1f78ea8fee80fd1e4dcdf62f056dd8012de, source de6605d6d733d87d1abbf3f839be305e9b36b86d. Exact replay 9965d6faf901beafff8fcff8802568c2dab9dfc3.
+
+Store the three existing SST prefix directories as uint32 only if the directory is large enough to repay the extra header, the original table length fits uint32 and the exact cumulative positions/record counts are representable. All other cases preserve the existing wide arrays. No wire format, encoded block, validation, cached-byte charge policy, component lookup, or decoded output changes. The derived cache now charges compact backing arrays and header rather than the absent wide arrays.
+
+Eight real RocksDB-generated fixtures (none/Snappy/zstd, logs and actual source, 10–7,837 data blocks) exercise the native parser, entire directory and every prefix, complete SHA and 64 exact random ranged decodes plus stats. Controlled >4GiB geometry selects exact wide fallback; tiny geometry retains wide layout rather than allocating a separate compact header. For two actual native Snappy tables, build and prove the native representation through the real Store, check actual cache admission and precise retained accounting, share immutable derived state among independently owned source handles, and compare concurrent exact 4 KiB reads and deep verification. Compiled producer identity, full normal panel and focused race panel passed after the final tiny-directory guard. The broader earlier normal panel and initial unused-test-import failure are retained separately.
+
+| Fixture | Prefix table bytes stock / compact | 128 index builds ms | 65,536 queries ms |
+|---|---:|---:|---:|
+| Snappy 7,837 blocks | 182024 / 91012 | 9.416 / 6.694 | 3.829 / 3.684 |
+| None 3,658 blocks | 115160 / 57580 | 5.805 / 4.560 | 3.152 / 3.038 |
+| zstd 1,626 blocks | 37968 / 18984 | 2.340 / 1.950 | 2.312 / 2.592 |
+| zstd 368 blocks | 17840 / 8920 | 1.410 / 0.475 | 1.274 / 1.373 |
+
+Construction allocations approximately halve for the large lanes: 24.13→12.08 MB and 15.74→7.89 MB for 128 builds. Add 72 bytes for the compact header when accounting retained state, not included in table bytes above. Some index-only query lanes are slower; actual range reconstruction is not reduced to an index-only microbenchmark, so no end-to-end range speedup claim. The strongest signal is smaller derived cache footprint and lower construction allocation, with old layout preserved when narrow representation does not repay overhead.
+
+Reproduce from exact owner plus native.patch and the provided tests using Go 1.27. The fixtures and producer are pinned by the enclosed digests. Set ZEROS3_BACKLOG_248_ROOT and ZEROS3_BACKLOG_249_EXTRA; run TestBacklogSST252CompactDirectory, WideFallback, TinyFallback, NativeCache, TestDF45ProducerIdentity and focused race NativeCache/WideFallback/TinyFallback. No cumulative integration claim.

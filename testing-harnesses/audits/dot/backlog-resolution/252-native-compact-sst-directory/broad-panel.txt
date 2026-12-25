@@ -1,0 +1,117 @@
+=== RUN   TestBacklogSST252CompactDirectory
+=== RUN   TestBacklogSST252CompactDirectory/none-logs.sst
+    zeros3_backlog_sst252_test.go:98: family=none-logs.sst bytes=750673 blocks=185 groups=185 recipe=13636 stock_table_bytes=4464 narrow_table_bytes=2232
+    zeros3_backlog_sst252_test.go:132: family=none-logs.sst compact=false rep=0 construction128=174.303µs allocated=600064 query65536=1.118799ms accumulator=184043616
+    zeros3_backlog_sst252_test.go:132: family=none-logs.sst compact=true rep=0 construction128=127.312µs allocated=317440 query65536=1.26514ms accumulator=184043616
+    zeros3_backlog_sst252_test.go:132: family=none-logs.sst compact=true rep=1 construction128=129.866µs allocated=317440 query65536=1.004787ms accumulator=184043616
+    zeros3_backlog_sst252_test.go:132: family=none-logs.sst compact=false rep=1 construction128=232.762µs allocated=600064 query65536=986.99µs accumulator=184043616
+    zeros3_backlog_sst252_test.go:132: family=none-logs.sst compact=false rep=2 construction128=293.333µs allocated=600064 query65536=995.784µs accumulator=184043616
+    zeros3_backlog_sst252_test.go:132: family=none-logs.sst compact=true rep=2 construction128=135.475µs allocated=317440 query65536=1.589029ms accumulator=184043616
+    zeros3_backlog_sst252_test.go:132: family=none-logs.sst compact=true rep=3 construction128=99.741µs allocated=317440 query65536=1.07277ms accumulator=184043616
+    zeros3_backlog_sst252_test.go:132: family=none-logs.sst compact=false rep=3 construction128=183.567µs allocated=600064 query65536=1.219341ms accumulator=184043616
+=== RUN   TestBacklogSST252CompactDirectory/snappy-logs.sst
+    zeros3_backlog_sst252_test.go:98: family=snappy-logs.sst bytes=224437 blocks=185 groups=185 recipe=13821 stock_table_bytes=4464 narrow_table_bytes=2232
+    zeros3_backlog_sst252_test.go:132: family=snappy-logs.sst compact=false rep=0 construction128=193.602µs allocated=600064 query65536=1.087922ms accumulator=152148336
+    zeros3_backlog_sst252_test.go:132: family=snappy-logs.sst compact=true rep=0 construction128=141.324µs allocated=317440 query65536=1.783593ms accumulator=152148336
+    zeros3_backlog_sst252_test.go:132: family=snappy-logs.sst compact=true rep=1 construction128=147.303µs allocated=317440 query65536=1.293263ms accumulator=152148336
+    zeros3_backlog_sst252_test.go:132: family=snappy-logs.sst compact=false rep=1 construction128=452.313µs allocated=600064 query65536=1.366383ms accumulator=152148336
+    zeros3_backlog_sst252_test.go:132: family=snappy-logs.sst compact=false rep=2 construction128=163.396µs allocated=600064 query65536=915.111µs accumulator=152148336
+    zeros3_backlog_sst252_test.go:132: family=snappy-logs.sst compact=true rep=2 construction128=146.18µs allocated=317440 query65536=1.158579ms accumulator=152148336
+    zeros3_backlog_sst252_test.go:132: family=snappy-logs.sst compact=true rep=3 construction128=134.954µs allocated=317440 query65536=1.358621ms accumulator=152148336
+    zeros3_backlog_sst252_test.go:132: family=snappy-logs.sst compact=false rep=3 construction128=248.966µs allocated=600064 query65536=1.181484ms accumulator=152148336
+=== RUN   TestBacklogSST252CompactDirectory/zstd-logs4k.sst
+    zeros3_backlog_sst252_test.go:98: family=zstd-logs4k.sst bytes=156940 blocks=185 groups=185 recipe=100125 stock_table_bytes=4464 narrow_table_bytes=2232
+    zeros3_backlog_sst252_test.go:132: family=zstd-logs4k.sst compact=false rep=0 construction128=162.775µs allocated=600064 query65536=1.006349ms accumulator=154795792
+    zeros3_backlog_sst252_test.go:132: family=zstd-logs4k.sst compact=true rep=0 construction128=246.622µs allocated=317440 query65536=1.134953ms accumulator=154795792
+    zeros3_backlog_sst252_test.go:132: family=zstd-logs4k.sst compact=true rep=1 construction128=143.206µs allocated=317440 query65536=1.566825ms accumulator=154795792
+    zeros3_backlog_sst252_test.go:132: family=zstd-logs4k.sst compact=false rep=1 construction128=291.831µs allocated=600064 query65536=959.748µs accumulator=154795792
+    zeros3_backlog_sst252_test.go:132: family=zstd-logs4k.sst compact=false rep=2 construction128=190.258µs allocated=600064 query65536=1.265431ms accumulator=154795792
+    zeros3_backlog_sst252_test.go:132: family=zstd-logs4k.sst compact=true rep=2 construction128=258.4µs allocated=317440 query65536=1.206161ms accumulator=154795792
+    zeros3_backlog_sst252_test.go:132: family=zstd-logs4k.sst compact=true rep=3 construction128=429.959µs allocated=317440 query65536=1.356177ms accumulator=154795792
+    zeros3_backlog_sst252_test.go:132: family=zstd-logs4k.sst compact=false rep=3 construction128=665.615µs allocated=600064 query65536=1.577712ms accumulator=154795792
+=== RUN   TestBacklogSST252CompactDirectory/zstd-small.sst
+    zeros3_backlog_sst252_test.go:98: family=zstd-small.sst bytes=12832 blocks=10 groups=2 recipe=5320 stock_table_bytes=200 narrow_table_bytes=100
+    zeros3_backlog_sst252_test.go:132: family=zstd-small.sst compact=false rep=0 construction128=32.699µs allocated=37888 query65536=1.005418ms accumulator=8341376
+    zeros3_backlog_sst252_test.go:132: family=zstd-small.sst compact=true rep=0 construction128=23.716µs allocated=36864 query65536=536.089µs accumulator=8341376
+    zeros3_backlog_sst252_test.go:132: family=zstd-small.sst compact=true rep=1 construction128=27.341µs allocated=36864 query65536=519.474µs accumulator=8341376
+    zeros3_backlog_sst252_test.go:132: family=zstd-small.sst compact=false rep=1 construction128=26.49µs allocated=37888 query65536=498.443µs accumulator=8341376
+    zeros3_backlog_sst252_test.go:132: family=zstd-small.sst compact=false rep=2 construction128=25.598µs allocated=37888 query65536=473.534µs accumulator=8341376
+    zeros3_backlog_sst252_test.go:132: family=zstd-small.sst compact=true rep=2 construction128=22.194µs allocated=36864 query65536=461.667µs accumulator=8341376
+    zeros3_backlog_sst252_test.go:132: family=zstd-small.sst compact=true rep=3 construction128=20.741µs allocated=36864 query65536=335.537µs accumulator=8341376
+    zeros3_backlog_sst252_test.go:132: family=zstd-small.sst compact=false rep=3 construction128=32.138µs allocated=37888 query65536=446.193µs accumulator=8341376
+=== RUN   TestBacklogSST252CompactDirectory/zstd-source16k.sst
+    zeros3_backlog_sst252_test.go:98: family=zstd-source16k.sst bytes=2221010 blocks=368 groups=1491 recipe=1346993 stock_table_bytes=17840 narrow_table_bytes=8920
+    zeros3_backlog_sst252_test.go:132: family=zstd-source16k.sst compact=false rep=0 construction128=1.654523ms allocated=2369536 query65536=1.701469ms accumulator=370018176
+    zeros3_backlog_sst252_test.go:132: family=zstd-source16k.sst compact=true rep=0 construction128=513.716µs allocated=1202176 query65536=1.33174ms accumulator=370018176
+    zeros3_backlog_sst252_test.go:132: family=zstd-source16k.sst compact=true rep=1 construction128=1.38409ms allocated=1202176 query65536=3.556835ms accumulator=370018176
+    zeros3_backlog_sst252_test.go:132: family=zstd-source16k.sst compact=false rep=1 construction128=1.44317ms allocated=2369536 query65536=1.507015ms accumulator=370018176
+    zeros3_backlog_sst252_test.go:132: family=zstd-source16k.sst compact=false rep=2 construction128=1.228114ms allocated=2369536 query65536=1.213612ms accumulator=370018176
+    zeros3_backlog_sst252_test.go:132: family=zstd-source16k.sst compact=true rep=2 construction128=560.756µs allocated=1202176 query65536=1.242426ms accumulator=370018176
+    zeros3_backlog_sst252_test.go:132: family=zstd-source16k.sst compact=true rep=3 construction128=456.95µs allocated=1202176 query65536=1.207172ms accumulator=370018176
+    zeros3_backlog_sst252_test.go:132: family=zstd-source16k.sst compact=false rep=3 construction128=1.406383ms allocated=2369536 query65536=1.468928ms accumulator=370018176
+=== RUN   TestBacklogSST252CompactDirectory/zstd-source4k.sst
+    zeros3_backlog_sst252_test.go:98: family=zstd-source4k.sst bytes=2646102 blocks=1626 groups=1491 recipe=1338546 stock_table_bytes=37968 narrow_table_bytes=18984
+    zeros3_backlog_sst252_test.go:132: family=zstd-source4k.sst compact=false rep=0 construction128=2.576439ms allocated=5056512 query65536=2.103676ms accumulator=372380112
+    zeros3_backlog_sst252_test.go:132: family=zstd-source4k.sst compact=true rep=0 construction128=1.843753ms allocated=2480128 query65536=2.354905ms accumulator=372380112
+    zeros3_backlog_sst252_test.go:132: family=zstd-source4k.sst compact=true rep=1 construction128=1.693421ms allocated=2480128 query65536=1.914731ms accumulator=372380112
+    zeros3_backlog_sst252_test.go:132: family=zstd-source4k.sst compact=false rep=1 construction128=3.78171ms allocated=5056512 query65536=3.018227ms accumulator=372380112
+    zeros3_backlog_sst252_test.go:132: family=zstd-source4k.sst compact=false rep=2 construction128=2.738514ms allocated=5056512 query65536=1.905477ms accumulator=372380112
+    zeros3_backlog_sst252_test.go:132: family=zstd-source4k.sst compact=true rep=2 construction128=1.921816ms allocated=2480128 query65536=2.178969ms accumulator=372380112
+    zeros3_backlog_sst252_test.go:132: family=zstd-source4k.sst compact=true rep=3 construction128=2.154032ms allocated=2480128 query65536=2.439854ms accumulator=372380112
+    zeros3_backlog_sst252_test.go:132: family=zstd-source4k.sst compact=false rep=3 construction128=2.62965ms allocated=5056512 query65536=1.890083ms accumulator=372380112
+=== RUN   TestBacklogSST252CompactDirectory/none-source8k.sst
+    zeros3_backlog_sst252_test.go:98: family=none-source8k.sst bytes=28981019 blocks=3658 groups=7076 recipe=317685 stock_table_bytes=115160 narrow_table_bytes=57580
+    zeros3_backlog_sst252_test.go:132: family=none-source8k.sst compact=false rep=0 construction128=7.578289ms allocated=15739104 query65536=3.502187ms accumulator=1797004512
+    zeros3_backlog_sst252_test.go:132: family=none-source8k.sst compact=true rep=0 construction128=5.508295ms allocated=7886848 query65536=3.547926ms accumulator=1797004512
+    zeros3_backlog_sst252_test.go:132: family=none-source8k.sst compact=true rep=1 construction128=10.95641ms allocated=7886848 query65536=3.270538ms accumulator=1797004512
+    zeros3_backlog_sst252_test.go:132: family=none-source8k.sst compact=false rep=1 construction128=9.394321ms allocated=15738880 query65536=3.646705ms accumulator=1797004512
+    zeros3_backlog_sst252_test.go:132: family=none-source8k.sst compact=false rep=2 construction128=7.960798ms allocated=15738880 query65536=2.815711ms accumulator=1797004512
+    zeros3_backlog_sst252_test.go:132: family=none-source8k.sst compact=true rep=2 construction128=4.497029ms allocated=7886848 query65536=3.4314ms accumulator=1797004512
+    zeros3_backlog_sst252_test.go:132: family=none-source8k.sst compact=true rep=3 construction128=4.915741ms allocated=7886848 query65536=2.862361ms accumulator=1797004512
+    zeros3_backlog_sst252_test.go:132: family=none-source8k.sst compact=false rep=3 construction128=5.746705ms allocated=15738880 query65536=2.655239ms accumulator=1797004512
+=== RUN   TestBacklogSST252CompactDirectory/snappy-source4k.sst
+    zeros3_backlog_sst252_test.go:98: family=snappy-source4k.sst bytes=17342586 blocks=7837 groups=7076 recipe=358839 stock_table_bytes=182024 narrow_table_bytes=91012
+    zeros3_backlog_sst252_test.go:132: family=snappy-source4k.sst compact=false rep=0 construction128=12.620602ms allocated=24127488 query65536=3.795599ms accumulator=1801272080
+    zeros3_backlog_sst252_test.go:132: family=snappy-source4k.sst compact=true rep=0 construction128=6.972234ms allocated=12081152 query65536=4.766325ms accumulator=1801272080
+    zeros3_backlog_sst252_test.go:132: family=snappy-source4k.sst compact=true rep=1 construction128=8.502966ms allocated=12081152 query65536=3.985486ms accumulator=1801272080
+    zeros3_backlog_sst252_test.go:132: family=snappy-source4k.sst compact=false rep=1 construction128=12.868026ms allocated=24127488 query65536=3.990303ms accumulator=1801272080
+    zeros3_backlog_sst252_test.go:132: family=snappy-source4k.sst compact=false rep=2 construction128=8.328427ms allocated=24127488 query65536=3.746165ms accumulator=1801272080
+    zeros3_backlog_sst252_test.go:132: family=snappy-source4k.sst compact=true rep=2 construction128=6.946397ms allocated=12081264 query65536=4.495947ms accumulator=1801272080
+    zeros3_backlog_sst252_test.go:132: family=snappy-source4k.sst compact=true rep=3 construction128=6.800075ms allocated=12081264 query65536=4.520544ms accumulator=1801272080
+    zeros3_backlog_sst252_test.go:132: family=snappy-source4k.sst compact=false rep=3 construction128=10.182311ms allocated=24127488 query65536=5.552748ms accumulator=1801272080
+--- PASS: TestBacklogSST252CompactDirectory (15.65s)
+    --- PASS: TestBacklogSST252CompactDirectory/none-logs.sst (0.03s)
+    --- PASS: TestBacklogSST252CompactDirectory/snappy-logs.sst (0.05s)
+    --- PASS: TestBacklogSST252CompactDirectory/zstd-logs4k.sst (1.52s)
+    --- PASS: TestBacklogSST252CompactDirectory/zstd-small.sst (0.16s)
+    --- PASS: TestBacklogSST252CompactDirectory/zstd-source16k.sst (3.37s)
+    --- PASS: TestBacklogSST252CompactDirectory/zstd-source4k.sst (8.56s)
+    --- PASS: TestBacklogSST252CompactDirectory/none-source8k.sst (0.60s)
+    --- PASS: TestBacklogSST252CompactDirectory/snappy-source4k.sst (1.36s)
+=== RUN   TestBacklogSST252WideFallback
+--- PASS: TestBacklogSST252WideFallback (0.00s)
+=== RUN   TestBacklogSST252NativeCache
+=== RUN   TestBacklogSST252NativeCache/snappy-logs.sst
+    zeros3_backlog_sst252_cache_test.go:100: native table=snappy-logs.sst blocks=185 cache_cost=94325
+=== RUN   TestBacklogSST252NativeCache/snappy-source4k.sst
+    zeros3_backlog_sst252_cache_test.go:100: native table=snappy-source4k.sst blocks=7837 cache_cost=2085419
+--- PASS: TestBacklogSST252NativeCache (1.76s)
+    --- PASS: TestBacklogSST252NativeCache/snappy-logs.sst (0.03s)
+    --- PASS: TestBacklogSST252NativeCache/snappy-source4k.sst (1.73s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_backlog_identity_test.go:148: J: 373 declarations, digest 663dfb863afb9405, escapes []
+    zeros3_backlog_identity_test.go:148: N: 4470 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: R: 86 declarations, digest 548b1393e10f48eb, escapes []
+    zeros3_backlog_identity_test.go:148: K: 4342 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: L: 4342 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: P: 784 declarations, digest a04ee90d596b1e3f, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_backlog_identity_test.go:148: O: 813 declarations, digest a04ee90d596b1e3f, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_backlog_identity_test.go:148: Z: 532 declarations, digest , escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: C: 335 declarations, digest 890df524ccaf18a6, escapes []
+    zeros3_backlog_identity_test.go:148: F: 5445 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Gaps interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.Info interface{Gaps(ctx context.Context) ([]byte, error); Info(ti int) (dt main.ncNumcoreDType, size int64, cols int64, ok bool); ReadTensor(ctx context.Context, ti int, off int64, dst []byte) error}.ReadTensor interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_backlog_identity_test.go:148: S: 192 declarations, digest ab67fc4e9a555f95, escapes []
+    zeros3_backlog_identity_test.go:148: E: 192 declarations, digest 8775707594f3334b, escapes []
+    zeros3_backlog_identity_test.go:148: D: 192 declarations, digest 8775707594f3334b, escapes []
+    zeros3_backlog_identity_test.go:148: H: 79 declarations, digest 9829d82c6f0de33f, escapes []
+--- PASS: TestDF45ProducerIdentity (6.75s)
+PASS

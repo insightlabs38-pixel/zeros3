@@ -1,0 +1,58 @@
+=== RUN   TestBacklogPQ246PreflightReuse
+=== RUN   TestBacklogPQ246PreflightReuse/wide-1024-nostats.parquet
+    zeros3_backlog_pq246_test.go:51: family=wide-1024-nostats.parquet bytes=1108922 footer=318271 pages=4096 preflight_page_scan=1.977636ms
+    zeros3_backlog_pq246_test.go:105: family=wide-1024-nostats.parquet rep=0 opened=false calls=16389 bytes=3627090 emits=4132 unique=2086 duplicates=2046 wall=50.437987ms alloc=40311504 recipe=01db9858ace630b7410403f2e246d786f67a88e120c8ac17f5a085eab4dc0889
+    zeros3_backlog_pq246_test.go:105: family=wide-1024-nostats.parquet rep=0 opened=true calls=16386 bytes=3308807 emits=4132 unique=2086 duplicates=2046 wall=43.173055ms alloc=37494880 recipe=01db9858ace630b7410403f2e246d786f67a88e120c8ac17f5a085eab4dc0889
+    zeros3_backlog_pq246_test.go:105: family=wide-1024-nostats.parquet rep=1 opened=true calls=16386 bytes=3308807 emits=4132 unique=2086 duplicates=2046 wall=518.617093ms alloc=37486720 recipe=01db9858ace630b7410403f2e246d786f67a88e120c8ac17f5a085eab4dc0889
+    zeros3_backlog_pq246_test.go:105: family=wide-1024-nostats.parquet rep=1 opened=false calls=16389 bytes=3627090 emits=4132 unique=2086 duplicates=2046 wall=71.412415ms alloc=40315784 recipe=01db9858ace630b7410403f2e246d786f67a88e120c8ac17f5a085eab4dc0889
+    zeros3_backlog_pq246_test.go:105: family=wide-1024-nostats.parquet rep=2 opened=false calls=16389 bytes=3627090 emits=4132 unique=2086 duplicates=2046 wall=56.695372ms alloc=40308536 recipe=01db9858ace630b7410403f2e246d786f67a88e120c8ac17f5a085eab4dc0889
+    zeros3_backlog_pq246_test.go:105: family=wide-1024-nostats.parquet rep=2 opened=true calls=16386 bytes=3308807 emits=4132 unique=2086 duplicates=2046 wall=51.163011ms alloc=37491480 recipe=01db9858ace630b7410403f2e246d786f67a88e120c8ac17f5a085eab4dc0889
+    zeros3_backlog_pq246_test.go:105: family=wide-1024-nostats.parquet rep=3 opened=true calls=16386 bytes=3308807 emits=4132 unique=2086 duplicates=2046 wall=57.468323ms alloc=37488368 recipe=01db9858ace630b7410403f2e246d786f67a88e120c8ac17f5a085eab4dc0889
+    zeros3_backlog_pq246_test.go:105: family=wide-1024-nostats.parquet rep=3 opened=false calls=16389 bytes=3627090 emits=4132 unique=2086 duplicates=2046 wall=43.406903ms alloc=40308520 recipe=01db9858ace630b7410403f2e246d786f67a88e120c8ac17f5a085eab4dc0889
+=== RUN   TestBacklogPQ246PreflightReuse/wide-1024-stats.parquet
+    zeros3_backlog_pq246_test.go:51: family=wide-1024-stats.parquet bytes=1350591 footer=443204 pages=4096 preflight_page_scan=2.716049ms
+    zeros3_backlog_pq246_test.go:105: family=wide-1024-stats.parquet rep=0 opened=false calls=16389 bytes=4110378 emits=4132 unique=2086 duplicates=2046 wall=64.839323ms alloc=41365744 recipe=9aafc1bb949a9dabbec5bb65b3db0d865ef1d856b770274cab529db9796e4a6e
+    zeros3_backlog_pq246_test.go:105: family=wide-1024-stats.parquet rep=0 opened=true calls=16386 bytes=3667162 emits=4132 unique=2086 duplicates=2046 wall=49.898376ms alloc=38411896 recipe=9aafc1bb949a9dabbec5bb65b3db0d865ef1d856b770274cab529db9796e4a6e
+    zeros3_backlog_pq246_test.go:105: family=wide-1024-stats.parquet rep=1 opened=true calls=16386 bytes=3667162 emits=4132 unique=2086 duplicates=2046 wall=47.235742ms alloc=38413328 recipe=9aafc1bb949a9dabbec5bb65b3db0d865ef1d856b770274cab529db9796e4a6e
+    zeros3_backlog_pq246_test.go:105: family=wide-1024-stats.parquet rep=1 opened=false calls=16389 bytes=4110378 emits=4132 unique=2086 duplicates=2046 wall=50.990671ms alloc=41364080 recipe=9aafc1bb949a9dabbec5bb65b3db0d865ef1d856b770274cab529db9796e4a6e
+    zeros3_backlog_pq246_test.go:105: family=wide-1024-stats.parquet rep=2 opened=false calls=16389 bytes=4110378 emits=4132 unique=2086 duplicates=2046 wall=94.879132ms alloc=41364112 recipe=9aafc1bb949a9dabbec5bb65b3db0d865ef1d856b770274cab529db9796e4a6e
+    zeros3_backlog_pq246_test.go:105: family=wide-1024-stats.parquet rep=2 opened=true calls=16386 bytes=3667162 emits=4132 unique=2086 duplicates=2046 wall=52.591913ms alloc=38416952 recipe=9aafc1bb949a9dabbec5bb65b3db0d865ef1d856b770274cab529db9796e4a6e
+    zeros3_backlog_pq246_test.go:105: family=wide-1024-stats.parquet rep=3 opened=true calls=16386 bytes=3667162 emits=4132 unique=2086 duplicates=2046 wall=50.61243ms alloc=38414008 recipe=9aafc1bb949a9dabbec5bb65b3db0d865ef1d856b770274cab529db9796e4a6e
+    zeros3_backlog_pq246_test.go:105: family=wide-1024-stats.parquet rep=3 opened=false calls=16389 bytes=4110378 emits=4132 unique=2086 duplicates=2046 wall=52.127235ms alloc=41361672 recipe=9aafc1bb949a9dabbec5bb65b3db0d865ef1d856b770274cab529db9796e4a6e
+=== RUN   TestBacklogPQ246PreflightReuse/wide-256-stats.parquet
+    zeros3_backlog_pq246_test.go:51: family=wide-256-stats.parquet bytes=338115 footer=110980 pages=1024 preflight_page_scan=508.437µs
+    zeros3_backlog_pq246_test.go:105: family=wide-256-stats.parquet rep=0 opened=false calls=4101 bytes=1029100 emits=1035 unique=525 duplicates=510 wall=14.795112ms alloc=9781768 recipe=1a7980f1fab30ab1a26d0d33ba73fc63d22e77fd4d912e44b3bb3fb279f473e6
+    zeros3_backlog_pq246_test.go:105: family=wide-256-stats.parquet rep=0 opened=true calls=4098 bytes=918108 emits=1035 unique=525 duplicates=510 wall=12.051265ms alloc=9375472 recipe=1a7980f1fab30ab1a26d0d33ba73fc63d22e77fd4d912e44b3bb3fb279f473e6
+    zeros3_backlog_pq246_test.go:105: family=wide-256-stats.parquet rep=1 opened=true calls=4098 bytes=918108 emits=1035 unique=525 duplicates=510 wall=17.383779ms alloc=9371384 recipe=1a7980f1fab30ab1a26d0d33ba73fc63d22e77fd4d912e44b3bb3fb279f473e6
+    zeros3_backlog_pq246_test.go:105: family=wide-256-stats.parquet rep=1 opened=false calls=4101 bytes=1029100 emits=1035 unique=525 duplicates=510 wall=15.921062ms alloc=9789312 recipe=1a7980f1fab30ab1a26d0d33ba73fc63d22e77fd4d912e44b3bb3fb279f473e6
+    zeros3_backlog_pq246_test.go:105: family=wide-256-stats.parquet rep=2 opened=false calls=4101 bytes=1029100 emits=1035 unique=525 duplicates=510 wall=20.343741ms alloc=9785432 recipe=1a7980f1fab30ab1a26d0d33ba73fc63d22e77fd4d912e44b3bb3fb279f473e6
+    zeros3_backlog_pq246_test.go:105: family=wide-256-stats.parquet rep=2 opened=true calls=4098 bytes=918108 emits=1035 unique=525 duplicates=510 wall=15.212291ms alloc=9374056 recipe=1a7980f1fab30ab1a26d0d33ba73fc63d22e77fd4d912e44b3bb3fb279f473e6
+    zeros3_backlog_pq246_test.go:105: family=wide-256-stats.parquet rep=3 opened=true calls=4098 bytes=918108 emits=1035 unique=525 duplicates=510 wall=18.962347ms alloc=9376776 recipe=1a7980f1fab30ab1a26d0d33ba73fc63d22e77fd4d912e44b3bb3fb279f473e6
+    zeros3_backlog_pq246_test.go:105: family=wide-256-stats.parquet rep=3 opened=false calls=4101 bytes=1029100 emits=1035 unique=525 duplicates=510 wall=18.464911ms alloc=9792696 recipe=1a7980f1fab30ab1a26d0d33ba73fc63d22e77fd4d912e44b3bb3fb279f473e6
+=== RUN   TestBacklogPQ246PreflightReuse/wide-64-stats.parquet
+    zeros3_backlog_pq246_test.go:51: family=wide-64-stats.parquet bytes=84462 footer=27917 pages=256 preflight_page_scan=107.733µs
+    zeros3_backlog_pq246_test.go:105: family=wide-64-stats.parquet rep=0 opened=false calls=1029 bytes=256646 emits=260 unique=134 duplicates=126 wall=2.228644ms alloc=2308264 recipe=18f37d2e8800eece1e1094208f684ea54cc01a91ef674b7032c3760254cbb649
+    zeros3_backlog_pq246_test.go:105: family=wide-64-stats.parquet rep=0 opened=true calls=1026 bytes=228717 emits=260 unique=134 duplicates=126 wall=2.693205ms alloc=2205400 recipe=18f37d2e8800eece1e1094208f684ea54cc01a91ef674b7032c3760254cbb649
+    zeros3_backlog_pq246_test.go:105: family=wide-64-stats.parquet rep=1 opened=true calls=1026 bytes=228717 emits=260 unique=134 duplicates=126 wall=2.056153ms alloc=2205400 recipe=18f37d2e8800eece1e1094208f684ea54cc01a91ef674b7032c3760254cbb649
+    zeros3_backlog_pq246_test.go:105: family=wide-64-stats.parquet rep=1 opened=false calls=1029 bytes=256646 emits=260 unique=134 duplicates=126 wall=3.266139ms alloc=2308264 recipe=18f37d2e8800eece1e1094208f684ea54cc01a91ef674b7032c3760254cbb649
+    zeros3_backlog_pq246_test.go:105: family=wide-64-stats.parquet rep=2 opened=false calls=1029 bytes=256646 emits=260 unique=134 duplicates=126 wall=2.665713ms alloc=2310936 recipe=18f37d2e8800eece1e1094208f684ea54cc01a91ef674b7032c3760254cbb649
+    zeros3_backlog_pq246_test.go:105: family=wide-64-stats.parquet rep=2 opened=true calls=1026 bytes=228717 emits=260 unique=134 duplicates=126 wall=2.101852ms alloc=2208072 recipe=18f37d2e8800eece1e1094208f684ea54cc01a91ef674b7032c3760254cbb649
+    zeros3_backlog_pq246_test.go:105: family=wide-64-stats.parquet rep=3 opened=true calls=1026 bytes=228717 emits=260 unique=134 duplicates=126 wall=1.900679ms alloc=2205400 recipe=18f37d2e8800eece1e1094208f684ea54cc01a91ef674b7032c3760254cbb649
+    zeros3_backlog_pq246_test.go:105: family=wide-64-stats.parquet rep=3 opened=false calls=1029 bytes=256646 emits=260 unique=134 duplicates=126 wall=2.269155ms alloc=2310936 recipe=18f37d2e8800eece1e1094208f684ea54cc01a91ef674b7032c3760254cbb649
+=== RUN   TestBacklogPQ246PreflightReuse/snappy.parquet
+    zeros3_backlog_pq246_test.go:51: family=snappy.parquet bytes=205398 footer=9142 pages=120 preflight_page_scan=31.958µs
+    zeros3_backlog_pq246_test.go:105: family=snappy.parquet rep=0 opened=false calls=485 bytes=472254 emits=197 unique=182 duplicates=15 wall=25.653321ms alloc=22065792 recipe=51059c8bbd60dd2f16cb40cdefa707a8317f2da50ffd164cbd69142c707e7b29
+    zeros3_backlog_pq246_test.go:105: family=snappy.parquet rep=0 opened=true calls=482 bytes=463100 emits=197 unique=182 duplicates=15 wall=23.961587ms alloc=22063152 recipe=51059c8bbd60dd2f16cb40cdefa707a8317f2da50ffd164cbd69142c707e7b29
+    zeros3_backlog_pq246_test.go:105: family=snappy.parquet rep=1 opened=true calls=482 bytes=463100 emits=197 unique=182 duplicates=15 wall=24.323764ms alloc=22107848 recipe=51059c8bbd60dd2f16cb40cdefa707a8317f2da50ffd164cbd69142c707e7b29
+    zeros3_backlog_pq246_test.go:105: family=snappy.parquet rep=1 opened=false calls=485 bytes=472254 emits=197 unique=182 duplicates=15 wall=23.225526ms alloc=21861728 recipe=51059c8bbd60dd2f16cb40cdefa707a8317f2da50ffd164cbd69142c707e7b29
+    zeros3_backlog_pq246_test.go:105: family=snappy.parquet rep=2 opened=false calls=485 bytes=472254 emits=197 unique=182 duplicates=15 wall=29.83639ms alloc=22160808 recipe=51059c8bbd60dd2f16cb40cdefa707a8317f2da50ffd164cbd69142c707e7b29
+    zeros3_backlog_pq246_test.go:105: family=snappy.parquet rep=2 opened=true calls=482 bytes=463100 emits=197 unique=182 duplicates=15 wall=29.308298ms alloc=22045608 recipe=51059c8bbd60dd2f16cb40cdefa707a8317f2da50ffd164cbd69142c707e7b29
+    zeros3_backlog_pq246_test.go:105: family=snappy.parquet rep=3 opened=true calls=482 bytes=463100 emits=197 unique=182 duplicates=15 wall=23.479425ms alloc=21624656 recipe=51059c8bbd60dd2f16cb40cdefa707a8317f2da50ffd164cbd69142c707e7b29
+    zeros3_backlog_pq246_test.go:105: family=snappy.parquet rep=3 opened=false calls=485 bytes=472254 emits=197 unique=182 duplicates=15 wall=26.835126ms alloc=22116112 recipe=51059c8bbd60dd2f16cb40cdefa707a8317f2da50ffd164cbd69142c707e7b29
+--- PASS: TestBacklogPQ246PreflightReuse (2.34s)
+    --- PASS: TestBacklogPQ246PreflightReuse/wide-1024-nostats.parquet (1.14s)
+    --- PASS: TestBacklogPQ246PreflightReuse/wide-1024-stats.parquet (0.67s)
+    --- PASS: TestBacklogPQ246PreflightReuse/wide-256-stats.parquet (0.21s)
+    --- PASS: TestBacklogPQ246PreflightReuse/wide-64-stats.parquet (0.04s)
+    --- PASS: TestBacklogPQ246PreflightReuse/snappy.parquet (0.28s)
+PASS

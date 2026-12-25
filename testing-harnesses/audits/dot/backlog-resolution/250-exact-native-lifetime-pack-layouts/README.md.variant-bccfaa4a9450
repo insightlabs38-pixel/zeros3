@@ -1,0 +1,14 @@
+# Actual native pack layouts for prospective lifetime cohorts
+
+**Held strong physical-format reference, successor242**, exact DF143 f668c49236441474132e17cf0bc7d65d3a42db9d engine 3d05fc612d4e227357a8d0bd4158ee6c2b34d80a.
+
+The same five real file families and native 2285 selected data records /132MB, actual native snapshot/delete/prune life changes, but physically build equal-target arrival and predicted max-owner horizon cohort packs using existing native raw packBuilder, verified normal exact pack publication in a separate disposable native Store. All source digests verified during staging and every native packed record independently read back with exact SHA after closing/reopening the stage store. Each layout preserves intended group membership without additional planned pack count. Compare actual complete file byte sizes for groups whose data records remain live in the true source lifecycle. Reference stage stores are unrooted disposable fixtures on tmpfs; no claim of actual physical disk writes, GC, or native source placement. Actual source deep verify and final reopen pass.
+
+| Lane / target | Whole file byte-epochs arrival/cohort |
+|---|---:|
+| Known horizon 16MiB | 2.115B / 0.810B |
+| Known horizon 64MiB | 2.115B / 1.310B |
+| Unexpected short-root snapshot / uncorrelated,16MiB | 2.644B / 2.577B |
+| Drift64MiB | 2.644B / 2.644B |
+
+The physical packing result confirms 242's file membership/size model exactly in these raw lanes. Full stage/verify timings and actual completed pack file sizes in panel; host tmpfs is not production physical durability. Strong expected-horizon grouping, not a universal policy: 38–62% lower byte-time with known correlated lifetimes and equal pack count, virtually none in larger drift case. The next native step still requires whole maintenance carry cost, ownership lease, evolving policy and exact actual native reclamation qualification. No native policy. Reproduce exact DF143 plus included tests, Go1.27 GOMAXPROCS=2 and ZEROS3_BACKLOG_250_ROOT exact source fixture paths, run TestBacklogLifetime250Physical.

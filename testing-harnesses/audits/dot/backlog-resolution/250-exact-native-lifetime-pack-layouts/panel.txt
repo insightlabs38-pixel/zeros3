@@ -1,0 +1,55 @@
+=== RUN   TestBacklogLifetime250Physical
+=== RUN   TestBacklogLifetime250Physical/drift=false
+    zeros3_backlog_lifetime250_test.go:221: drift=false layout=16777216-arrival actual_packs=8 actual_file_bytes=132212151 staged_verified_wall=479.120704ms
+    zeros3_backlog_lifetime250_test.go:221: drift=false layout=16777216-cohort actual_packs=8 actual_file_bytes=132212151 staged_verified_wall=405.321762ms
+    zeros3_backlog_lifetime250_test.go:221: drift=false layout=67108864-arrival actual_packs=2 actual_file_bytes=132211671 staged_verified_wall=705.819709ms
+    zeros3_backlog_lifetime250_test.go:221: drift=false layout=67108864-cohort actual_packs=2 actual_file_bytes=132211671 staged_verified_wall=290.328266ms
+    zeros3_backlog_lifetime250_test.go:244: drift=false epoch=0 layout=16777216-arrival packs=8 retained=8 file_bytes=132212151 byte_epochs=132212151
+    zeros3_backlog_lifetime250_test.go:244: drift=false epoch=0 layout=16777216-cohort packs=8 retained=8 file_bytes=132212151 byte_epochs=132212151
+    zeros3_backlog_lifetime250_test.go:244: drift=false epoch=0 layout=67108864-arrival packs=2 retained=2 file_bytes=132211671 byte_epochs=132211671
+    zeros3_backlog_lifetime250_test.go:244: drift=false epoch=0 layout=67108864-cohort packs=2 retained=2 file_bytes=132211671 byte_epochs=132211671
+    zeros3_backlog_lifetime250_test.go:244: drift=false epoch=1 layout=16777216-arrival packs=8 retained=8 file_bytes=132212151 byte_epochs=528848604
+    zeros3_backlog_lifetime250_test.go:244: drift=false epoch=1 layout=16777216-cohort packs=8 retained=6 file_bytes=98828225 byte_epochs=428696826
+    zeros3_backlog_lifetime250_test.go:244: drift=false epoch=1 layout=67108864-arrival packs=2 retained=2 file_bytes=132211671 byte_epochs=528846684
+    zeros3_backlog_lifetime250_test.go:244: drift=false epoch=1 layout=67108864-cohort packs=2 retained=2 file_bytes=132211671 byte_epochs=528846684
+    zeros3_backlog_lifetime250_test.go:244: drift=false epoch=4 layout=16777216-arrival packs=8 retained=8 file_bytes=132212151 byte_epochs=2115394416
+    zeros3_backlog_lifetime250_test.go:244: drift=false epoch=4 layout=16777216-cohort packs=8 retained=2 file_bytes=31764260 byte_epochs=809867946
+    zeros3_backlog_lifetime250_test.go:244: drift=false epoch=4 layout=67108864-arrival packs=2 retained=2 file_bytes=132211671 byte_epochs=2115386736
+    zeros3_backlog_lifetime250_test.go:244: drift=false epoch=4 layout=67108864-cohort packs=2 retained=1 file_bytes=65121562 byte_epochs=1310305428
+    zeros3_backlog_lifetime250_test.go:244: drift=false epoch=16 layout=67108864-arrival packs=2 retained=0 file_bytes=0 byte_epochs=2115386736
+    zeros3_backlog_lifetime250_test.go:244: drift=false epoch=16 layout=67108864-cohort packs=2 retained=0 file_bytes=0 byte_epochs=1310305428
+    zeros3_backlog_lifetime250_test.go:244: drift=false epoch=16 layout=16777216-arrival packs=8 retained=0 file_bytes=0 byte_epochs=2115394416
+    zeros3_backlog_lifetime250_test.go:244: drift=false epoch=16 layout=16777216-cohort packs=8 retained=0 file_bytes=0 byte_epochs=809867946
+    zeros3_backlog_lifetime250_test.go:244: drift=false epoch=20 layout=16777216-cohort packs=8 retained=0 file_bytes=0 byte_epochs=809867946
+    zeros3_backlog_lifetime250_test.go:244: drift=false epoch=20 layout=67108864-arrival packs=2 retained=0 file_bytes=0 byte_epochs=2115386736
+    zeros3_backlog_lifetime250_test.go:244: drift=false epoch=20 layout=67108864-cohort packs=2 retained=0 file_bytes=0 byte_epochs=1310305428
+    zeros3_backlog_lifetime250_test.go:244: drift=false epoch=20 layout=16777216-arrival packs=8 retained=0 file_bytes=0 byte_epochs=2115394416
+=== RUN   TestBacklogLifetime250Physical/drift=true
+    zeros3_backlog_lifetime250_test.go:221: drift=true layout=16777216-arrival actual_packs=8 actual_file_bytes=132212151 staged_verified_wall=339.18824ms
+    zeros3_backlog_lifetime250_test.go:221: drift=true layout=16777216-cohort actual_packs=8 actual_file_bytes=132212151 staged_verified_wall=299.589171ms
+    zeros3_backlog_lifetime250_test.go:221: drift=true layout=67108864-arrival actual_packs=2 actual_file_bytes=132211671 staged_verified_wall=328.640574ms
+    zeros3_backlog_lifetime250_test.go:221: drift=true layout=67108864-cohort actual_packs=2 actual_file_bytes=132211671 staged_verified_wall=296.89017ms
+    zeros3_backlog_lifetime250_test.go:244: drift=true epoch=0 layout=16777216-arrival packs=8 retained=8 file_bytes=132212151 byte_epochs=132212151
+    zeros3_backlog_lifetime250_test.go:244: drift=true epoch=0 layout=16777216-cohort packs=8 retained=8 file_bytes=132212151 byte_epochs=132212151
+    zeros3_backlog_lifetime250_test.go:244: drift=true epoch=0 layout=67108864-arrival packs=2 retained=2 file_bytes=132211671 byte_epochs=132211671
+    zeros3_backlog_lifetime250_test.go:244: drift=true epoch=0 layout=67108864-cohort packs=2 retained=2 file_bytes=132211671 byte_epochs=132211671
+    zeros3_backlog_lifetime250_test.go:244: drift=true epoch=1 layout=16777216-arrival packs=8 retained=8 file_bytes=132212151 byte_epochs=528848604
+    zeros3_backlog_lifetime250_test.go:244: drift=true epoch=1 layout=16777216-cohort packs=8 retained=8 file_bytes=132212151 byte_epochs=528848604
+    zeros3_backlog_lifetime250_test.go:244: drift=true epoch=1 layout=67108864-arrival packs=2 retained=2 file_bytes=132211671 byte_epochs=528846684
+    zeros3_backlog_lifetime250_test.go:244: drift=true epoch=1 layout=67108864-cohort packs=2 retained=2 file_bytes=132211671 byte_epochs=528846684
+    zeros3_backlog_lifetime250_test.go:244: drift=true epoch=4 layout=16777216-arrival packs=8 retained=8 file_bytes=132212151 byte_epochs=2115394416
+    zeros3_backlog_lifetime250_test.go:244: drift=true epoch=4 layout=16777216-cohort packs=8 retained=8 file_bytes=132212151 byte_epochs=2115394416
+    zeros3_backlog_lifetime250_test.go:244: drift=true epoch=4 layout=67108864-arrival packs=2 retained=2 file_bytes=132211671 byte_epochs=2115386736
+    zeros3_backlog_lifetime250_test.go:244: drift=true epoch=4 layout=67108864-cohort packs=2 retained=2 file_bytes=132211671 byte_epochs=2115386736
+    zeros3_backlog_lifetime250_test.go:244: drift=true epoch=16 layout=16777216-arrival packs=8 retained=8 file_bytes=132212151 byte_epochs=2644243020
+    zeros3_backlog_lifetime250_test.go:244: drift=true epoch=16 layout=16777216-cohort packs=8 retained=7 file_bytes=115488611 byte_epochs=2577348860
+    zeros3_backlog_lifetime250_test.go:244: drift=true epoch=16 layout=67108864-arrival packs=2 retained=2 file_bytes=132211671 byte_epochs=2644233420
+    zeros3_backlog_lifetime250_test.go:244: drift=true epoch=16 layout=67108864-cohort packs=2 retained=2 file_bytes=132211671 byte_epochs=2644233420
+    zeros3_backlog_lifetime250_test.go:244: drift=true epoch=20 layout=16777216-arrival packs=8 retained=0 file_bytes=0 byte_epochs=2644243020
+    zeros3_backlog_lifetime250_test.go:244: drift=true epoch=20 layout=16777216-cohort packs=8 retained=0 file_bytes=0 byte_epochs=2577348860
+    zeros3_backlog_lifetime250_test.go:244: drift=true epoch=20 layout=67108864-arrival packs=2 retained=0 file_bytes=0 byte_epochs=2644233420
+    zeros3_backlog_lifetime250_test.go:244: drift=true epoch=20 layout=67108864-cohort packs=2 retained=0 file_bytes=0 byte_epochs=2644233420
+--- PASS: TestBacklogLifetime250Physical (9.15s)
+    --- PASS: TestBacklogLifetime250Physical/drift=false (4.66s)
+    --- PASS: TestBacklogLifetime250Physical/drift=true (4.30s)
+PASS

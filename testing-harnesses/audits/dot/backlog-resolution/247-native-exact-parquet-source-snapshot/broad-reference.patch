@@ -1,0 +1,60 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -159,7 +159,7 @@
+ //   159891    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+ //   162112    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+ //   165778    CLI dispatch, HTTP server/startup, and main
+-//   186462    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   186490    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -130441,7 +130441,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a2fbba33df573a740aa7ed5b325418d358ef08b9135b88a5ee621680028e70a8"
++const rgProducerSource = "bc14e43d85a7c257dee777d787381e744a0e3bb6d9d60c640cd2b06b196d067e"
+ 
+ // END rgProducerSource
+ 
+@@ -177148,11 +177148,39 @@
+ 	return c.get(id)
+ }
+ 
++// A bounded exact snapshot of an immutable native manifest is private to
++// one structured build. Keep the native Store stop check on logical reads.
++type repStructuredManifestSnapshot struct {
++	r *bytes.Reader
++	s *Store
++}
++
++func (v repStructuredManifestSnapshot) ReadAt(p []byte, off int64) (int, error) {
++	if v.s.rep.stopping.Load() {
++		return 0, errRepBuildStopped
++	}
++	return v.r.ReadAt(p, off)
++}
++
+ // The lab Bundle's whole-corpus byte retention is replaced by immediate CAS writes.
+ func (b *repBuilder) encodeStructured(src io.ReaderAt, size int64, k repKind) (*repObject, error) {
+ 	if size < 0 || size > repMaxInspect {
+ 		return nil, errRepLimit
+ 	}
++	// Parquet analysis revisits the exact same small source thousands of
++	// times for preflight headers, page content and footer parsing. Read one
++	// complete native manifest-backed object and verify its committed digest
++	// before using private bytes; generic, larger or failed reads stay stock.
++	if k == repKindParquet {
++		if m, ok := src.(*manifestReaderAt); ok && size == m.size && size > 0 && size <= 2<<20 && size <= (repMaxInspect-b.budget.inspected)/8 {
++			if want, e := decodeHexSHA256(m.man.ObjectSHA256); e == nil {
++				raw := make([]byte, int(size))
++				if n, e := m.ReadAt(raw, 0); e == nil && n == len(raw) && sha256.Sum256(raw) == want {
++					src = repStructuredManifestSnapshot{r: bytes.NewReader(raw), s: m.s}
++				}
++			}
++		}
++	}
+ 	var zstdWork, zstdFrames, headerWork int64
+ 	target := 4 << 10
+ 	if size >= 256<<20 {
