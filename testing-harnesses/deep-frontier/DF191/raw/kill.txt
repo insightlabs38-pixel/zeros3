@@ -1,0 +1,7 @@
+# code/kill.py: real processes, SIGKILL of server and client in turn, maintenance passes every second. Own engine before the merge (f5f8c265).
+# WHEN: seconds after the start of the restore. "many" has 20000 keys with 3 versions; its commits run from 4.5 to 4.8 s. "found_with_a_part": the server
+# came up with some keys of the scope, each with all its versions.
+WHEN=0.02,0.45  {"owner": "sphinx", "rounds": 8, "killed": {"server": 16, "client": 16}, "found_with_a_part": 0, "was_through_before_the_kill": 20, "versions": 890, "exact": true}
+WHEN=0.4,1.3    {"owner": "many", "rounds": 4, "killed": {"server": 8, "client": 8}, "found_with_a_part": 0, "was_through_before_the_kill": 0, "versions": 40000, "exact": true}
+WHEN=1.5,3.6    {"owner": "many", "rounds": 6, "killed": {"server": 12, "client": 12}, "found_with_a_part": 0, "was_through_before_the_kill": 0, "versions": 40000, "exact": true}
+WHEN=4.3,4.9    {"owner": "many", "rounds": 6, "killed": {"server": 12, "client": 12}, "found_with_a_part": 1, "was_through_before_the_kill": 12, "versions": 40000, "exact": true}

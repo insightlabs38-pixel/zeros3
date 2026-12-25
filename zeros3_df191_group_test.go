@@ -12,6 +12,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 // TestDF191GroupLifecycle: a bucket whose history was made by transactions (DF188) is lost by one, collected (DF189's marks), and
@@ -20,6 +21,7 @@ import (
 // packs coded; it leaves again, and an import into a new store with the first one gone gives the same versions.
 func TestDF191GroupLifecycle(t *testing.T) {
 	useProductionLayout(t)
+	df191Set(t, &nativeWireProbe, func(probe func()) time.Duration { probe(); return 0 }) // compress whenever it saves bytes, on a loaded machine too
 	base := t.TempDir()
 	dir := filepath.Join(base, "s")
 	s := b4OpenMaint(t, dir)
