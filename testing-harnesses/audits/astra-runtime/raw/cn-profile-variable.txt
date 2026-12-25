@@ -1,0 +1,91 @@
+binary=../astra/cn phase=variable
+origin=1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 bytes=17142188 procs=3 workers=2
+history=871 size=4719017
+admitted=4 pinned=0 plans=[{SHA:1db869c560a193573a71be466a34e0d4abb7792d78165c6102cdda069276a3a8 Size:17142188 Form:cdc Bases:[] Depth:0 CDCBytes:6732945 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:6cfa22975c9088ad0bef87bef8dd82c66a5f47dad533a2cf48057668b9207300 Size:4096 Form:cdc Bases:[] Depth:0 CDCBytes:4192 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:6db2ec1fe4e9e00ffe1706d933284d6dc7eb8cd7f50c5b02f209161b3705dcfe Size:1048576 Form:cdc Bases:[] Depth:0 CDCBytes:1050112 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:f00db2f82bf4930f23d7d8c3188bbe2908eae67ea00f7ae4568a4d4ac59e8b8e Size:8388608 Form:cdc Bases:[] Depth:0 CDCBytes:8400320 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:de098e040a33b8754865e35aa8785d1c0c0d299db4ef67bc38fe9d6564ed665b Size:4719017 Form:cdc Bases:[] Depth:0 CDCBytes:2608801 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation} {SHA:44a147c30805bb7d314c6327f0cfdf194eb967f90e616af42fd765431bb0375e Size:4720302 Form:delta Bases:[de098e040a33] Depth:1 CDCBytes:1494604 AddedBytes:9938 Saving:0.9933507470875228 ReadAmp:143806 CDCAmp:90887.2900797449 ReadRatio:0 Cost:<nil> Group:<nil> Reason:} {SHA:7571ae4a488697fd217bd39160e0bdb655b4ea66c46a88f61bc18c22f13c1274 Size:4720903 Form:delta Bases:[44a147c30805] Depth:2 CDCBytes:2138351 AddedBytes:6791 Saving:0.9968241883582256 ReadAmp:46074 CDCAmp:90820.53579813015 ReadRatio:0 Cost:<nil> Group:<nil> Reason:} {SHA:794518f51eb294ba19dac2aa10b8dd5fcb7038be04dd812b38feeb4159451844 Size:4719914 Form:delta Bases:[44a147c30805] Depth:2 CDCBytes:2016780 AddedBytes:11614 Saving:0.9942413153640952 ReadAmp:114308.5 CDCAmp:90906.10375612776 ReadRatio:0 Cost:<nil> Group:<nil> Reason:} {SHA:c571903edee2bba615da55b60d78fc3c04833575353b45ef985fb6c5beafad7d Size:4721174 Form:delta Bases:[44a147c30805] Depth:2 CDCBytes:4317513 AddedBytes:18682 Saving:0.9956729719169346 ReadAmp:82605 CDCAmp:90931.1157428216 ReadRatio:0 Cost:<nil> Group:<nil> Reason:}]
+chunkHits=18648 misses=177 admits=70 evictions=0 keptB=4741585 budgetB=33554432
+gcRuns=10 gcPauseUS=7700
+periods=12 throttled=11 throttledUS=679230
+case=hist2/3473/3/396 MBs=1152.1 wallMS=1222.42 cpuUSop=6216.6 first50=3159 first95=12114 p50=6852 p95=28643 p99=40305 heapBop=2089938 allocOp=769 rssKiB=310136 packBop=0 preads=0.00 syscr=25488 syscw=3557 diskR=0 diskW=0 scrub=0
+PASS
+File: cn
+Build ID: 3a00db1e24812508151a0f2ac073803217cc3db1
+Type: cpu
+Time: 2026-12-25 03:08:08 EST
+Duration: 1.22s, Total samples = 2.31s (188.80%)
+Showing nodes accounting for 2s, 86.58% of 2.31s total
+Dropped 145 nodes (cum <= 0.01s)
+Showing top 16 nodes out of 121
+      flat  flat%   sum%        cum   cum%
+     0.79s 34.20% 34.20%      0.79s 34.20%  internal/runtime/syscall/linux.Syscall6
+     0.54s 23.38% 57.58%      0.54s 23.38%  runtime.memmove
+     0.28s 12.12% 69.70%      0.28s 12.12%  runtime.memclrNoHeapPointers
+     0.17s  7.36% 77.06%      0.17s  7.36%  memeqbody
+     0.05s  2.16% 79.22%      0.05s  2.16%  hash/crc32.castagnoliSSE42Triple
+     0.04s  1.73% 80.95%      0.04s  1.73%  runtime.nextFreeFast (inline)
+     0.03s  1.30% 82.25%      0.03s  1.30%  runtime.pcvalue
+     0.02s  0.87% 83.12%      0.02s  0.87%  internal/poll.(*FD).writeUnlock
+     0.01s  0.43% 83.55%      0.25s 10.82%  bufio.(*Reader).Read
+     0.01s  0.43% 83.98%      1.20s 51.95%  net/http.(*conn).serve
+     0.01s  0.43% 84.42%      0.02s  0.87%  runtime.findRunnable
+     0.01s  0.43% 84.85%      0.03s  1.30%  runtime.stkbucket
+     0.01s  0.43% 85.28%      0.09s  3.90%  runtime.systemstack
+     0.01s  0.43% 85.71%      0.33s 14.29%  zeros3.(*authLong).scatter.func2
+     0.01s  0.43% 86.15%      0.48s 20.78%  zeros3.TestAstraLab.func11
+     0.01s  0.43% 86.58%      0.02s  0.87%  zeros3.testCanonicalURI
+File: cn
+Build ID: 3a00db1e24812508151a0f2ac073803217cc3db1
+Type: cpu
+Time: 2026-12-25 03:08:08 EST
+Duration: 1.22s, Total samples = 2.31s (188.80%)
+Active filters:
+   ignore=net/http|internal/poll
+Showing nodes accounting for 0.60s, 25.97% of 2.31s total
+Showing top 20 nodes out of 112
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%      0.50s 21.65%  zeros3.(*authObjReader).fill
+         0     0%     0%      0.50s 21.65%  zeros3.(*authObjReader).nextOverlapped.func2
+         0     0%     0%      0.49s 21.21%  zeros3.(*authLong).fill
+         0     0%     0%      0.49s 21.21%  zeros3.(*authLong).fillDelta
+         0     0%     0%      0.46s 19.91%  zeros3.(*authLong).scatter
+         0     0%     0%      0.38s 16.45%  zeros3.(*authLong).each
+         0     0%     0%      0.38s 16.45%  zeros3.(*authLong).each.func1
+     0.32s 13.85% 13.85%      0.32s 13.85%  runtime.memmove
+         0     0% 13.85%      0.32s 13.85%  zeros3.authLongApply
+         0     0% 13.85%      0.29s 12.55%  zeros3.(*authLong).produce
+     0.01s  0.43% 14.29%      0.21s  9.09%  zeros3.TestAstraLab.func11
+     0.01s  0.43% 14.72%      0.19s  8.23%  zeros3.(*authLong).scatter.func2
+         0     0% 14.72%      0.16s  6.93%  bytes.Equal (inline)
+     0.16s  6.93% 21.65%      0.16s  6.93%  memeqbody
+         0     0% 21.65%      0.16s  6.93%  zeros3.(*authLong).scatter.func3
+     0.09s  3.90% 25.54%      0.09s  3.90%  runtime.memclrNoHeapPointers
+         0     0% 25.54%      0.09s  3.90%  zeros3.(*authScratch).borrow
+         0     0% 25.54%      0.09s  3.90%  zeros3.(*authScratch).get (inline)
+         0     0% 25.54%      0.07s  3.03%  runtime.mallocgc
+     0.01s  0.43% 25.97%      0.06s  2.60%  runtime.systemstack
+File: cn
+Build ID: 3a00db1e24812508151a0f2ac073803217cc3db1
+Type: alloc_space
+Time: 2026-12-25 03:08:09 EST
+Active filters:
+   focus=authObjReader|authLong|manifestReader|packRunReader|longReader|authOpenSer…
+Showing nodes accounting for 778.98MB, 70.23% of 1109.11MB total
+Showing top 18 nodes out of 113
+      flat  flat%   sum%        cum   cum%
+  689.58MB 62.17% 62.17%   689.58MB 62.17%  zeros3.(*authScratch).borrow
+   43.67MB  3.94% 66.11%   412.92MB 37.23%  zeros3.(*authLong).produce
+    8.02MB  0.72% 66.83%     8.02MB  0.72%  zeros3.getRunBuf
+    7.49MB  0.67% 67.51%   407.26MB 36.72%  zeros3.(*longReader).next
+    4.68MB  0.42% 67.93%     4.68MB  0.42%  bytes.Clone (inline)
+    4.42MB   0.4% 68.33%     4.42MB   0.4%  zeros3.unmarshalAuthRecord
+    3.40MB  0.31% 68.64%     3.40MB  0.31%  slices.Grow[go.shape.[]uint8,go.shape.uint8] (inline)
+    2.51MB  0.23% 68.86%     8.95MB  0.81%  zeros3.(*authCtx).newDelta
+    2.38MB  0.21% 69.08%   416.24MB 37.53%  zeros3.(*authLong).scatter
+    2.25MB   0.2% 69.28%     3.89MB  0.35%  zeros3.(*authLong).step
+    2.19MB   0.2% 69.48%     2.19MB   0.2%  zeros3.authLongPartOf
+    2.17MB   0.2% 69.67%     5.57MB   0.5%  zeros3.(*packState).readPackedRecordP
+    1.63MB  0.15% 69.82%    17.45MB  1.57%  zeros3.(*authLong).each.func1
+    1.19MB  0.11% 69.93%     1.19MB  0.11%  zeros3.(*authLong).units
+    1.13MB   0.1% 70.03%     1.51MB  0.14%  zeros3.(*authLong).keepProg
+    0.83MB 0.074% 70.10%     0.83MB 0.074%  zeros3.(*Store).agReadRecord
+    0.75MB 0.068% 70.17%    18.02MB  1.62%  zeros3.(*authLong).each
+    0.69MB 0.062% 70.23%     0.69MB 0.062%  container/list.(*List).insertValue

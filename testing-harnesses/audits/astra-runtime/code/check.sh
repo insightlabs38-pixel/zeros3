@@ -3,6 +3,18 @@
 set -eu
 bin=$1
 case "$2" in
+ fused) sel='^(TestAstraFusedPins|TestAstraPieceSteps|TestDF106RawFramesCorruptPiece|TestDF127ServedLongReads|TestDF127SparseUnits|TestAstraLiteralPieces)$'; n=6;;
+ fused-retired) sel='^(TestAstraFusedPins|TestDF42ServedReadsExact|TestDF125OverlappedReads)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
+ fused-race) sel='^(TestAstraFusedPins|TestAstraPieceSteps|TestDF125OverlappedReads)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
+ directory) sel='^(TestAstraVerifiedDirectory|TestAstraPieceSteps|TestDF42ServedReadsExact|TestDF106RawFramesCorruptPiece|TestDF127ServedLongReads|TestDF134PurgePoints)$'; n=6;;
+ directory-retired) sel='^(TestAstraVerifiedDirectory|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ directory-race) sel='^(TestAstraVerifiedDirectory|TestDF125OverlappedReads|TestDF134PurgePoints)$'; n=3;;
+ quota) sel='^(TestAstraPackedReservation|TestAstraRunPool|TestAstraPipeBudget|TestAstraRunFlight|TestAstraSerialWindow|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_RangeReadsMatchReferenceOnEveryLayout)$'; n=7;;
+ quota-retired) sel='^(TestAstraPackedReservation|TestAstraPipeWindow)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ quota-race) sel='^(TestAstraPackedReservation|TestAstraRunFlight|TestAstraWindowContention|TestP2_PipeReaderCloseSemantics)$'; n=4;;
+ verified) sel='^(TestAstraSpareAdmission|TestAstraOutputCredit|TestAstraServedOutput|TestDF134SpanAdmission|TestDF134PurgePoints|TestDF125OverlappedReads)$'; n=6;;
+ verified-retired) sel='^(TestAstraServedOutput|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ verified-race) sel='^(TestAstraOutputCredit|TestAstraSpareAdmission|TestAstraServedOutput|TestDF125OverlappedReads)$'; n=4; export ZEROS3_G1_RETIRE_ALL=1;;
  routed) sel='^(TestAstraNestedDestinations|TestAstraWindowContention|TestAstraPieceSteps|TestDF127ServedLongReads|TestDF106RawFramesCorruptPiece)$'; n=5;;
  routed-retired) sel='^(TestDF42ServedReadsExact|TestAstraNestedDestinations)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  routed-race) sel='^(TestAstraNestedDestinations|TestAstraWindowContention|TestDF125OverlappedReads|TestAstraScratchLifetime)$'; n=4;;
