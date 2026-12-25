@@ -45410,6 +45410,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		srv.handleGocache(w, r, rawQuery, check)
 		return
 	}
+	if rawPath == zeros3ImagesPath {
+		srv.handleImages(w, r, rawQuery, check)
+		return
+	}
 	if rawPath == zeros3CheckpointPath {
 		srv.handleCheckpoint(w, r, rawQuery, check)
 		return
@@ -86358,6 +86362,8 @@ type syncDiscoveryResponse struct {
 	Transaction int `json:"transaction,omitempty"`
 	// Gocache (DF175) is the version of messages zeros3GocachePath speaks.
 	Gocache int `json:"gocache,omitempty"`
+	// Images (DF198) is the version of messages zeros3ImagesPath speaks (section 16zt).
+	Images int `json:"images,omitempty"`
 	// Capture (DF179) is the version of requests and records zeros3CapturePath speaks (section 16zj).
 	Capture int `json:"capture,omitempty"`
 	// Ranges (DF177): zeros3RangesPath reads many ranges of an object in one request.
@@ -87731,7 +87737,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), "snapshot", "catalog", "history"}
 	d.Transaction = transactionVersionAPI
 	d.Capture, d.Pool, d.Replica = captureVersion, poolVersion, replicaVersion
-	d.Gocache, d.TreeObjects = 1, true
+	d.Gocache, d.TreeObjects, d.Images = 1, true, imagesVersion
 	d.Ranges = 1
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
 	d.AppendWriteOffset, d.AppendWindow = true, appendWindow
@@ -90212,7 +90218,8 @@ func peerReplaySafe(method, path string) bool {
 			path == zeros3RootHistoryPath || strings.HasPrefix(path, zeros3RootHistoryPath+"?") || // and a history
 			path == zeros3RootMendPath || // writes only what cannot be read
 			strings.HasPrefix(path, zeros3CapturePath+"?") || // an operation done before answers with its capture
-			strings.HasPrefix(path, zeros3GocachePath+"?") && !strings.Contains(path, "create=") // the same actions again change nothing
+			strings.HasPrefix(path, zeros3GocachePath+"?") && !strings.Contains(path, "create=") || // the same actions again change nothing
+			strings.HasPrefix(path, zeros3ImagesPath+"?") && !strings.Contains(path, "create=") // names the generation it changes
 	}
 	return false
 }
@@ -239184,6 +239191,3858 @@ func restoreFlags(f *flag.FlagSet) func() (rootTransferConfig, bool) {
 }
 
 // =============================================================================
+// 16zt. Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//
+// A container image is a graph of blobs named by the SHA-256 of their bytes: an index, manifests, a configuration, and
+// layers, which are tar files that someone compressed. The digest of a compressed layer names bytes that no reader wants:
+// a runtime inflates them, compares the result with the DiffID in the configuration, and writes files. For a
+// store they are the worst form of the content, since a layer that is built again shares nothing with the last one.
+//
+// Here the images of a registry are one file tree (section 16za), and each push is one generation of it:
+//
+//	oci-layout, index.json     the OCI image layout; index.json names every manifest with its repository and tag
+//	blobs/sha256/HEX           manifests, configurations, and layers kept as they came
+//	zeros3/layers/DIFFID.tar   a layer's content, uncompressed, as the runtime wants it
+//	zeros3/replay/HEX          how the compressed blob HEX follows from its layer: a recipe (section 16d2)
+//	zeros3/kept/HEX            an empty file: the blob HEX was analyzed and has no recipe worth keeping
+//
+// Three things that a digest may mean are kept apart. A blob's digest is answered with those bytes and nothing
+// else: from the blob, or rebuilt from layer and recipe and compared with the digest before the last of them leaves. A
+// DiffID names the layer file. Derived manifests, whose layers are the uncompressed files, have digests and names of
+// their own (below) and the same configuration, so the same image ID.
+//
+// Layers are cut where their files are. An ordinary chunker cuts a tar file wherever the content says so, and a changed header, a new time
+// or a neighbour that moved costs the chunk around it. Here a member of 16 KiB and more is cut by itself, smaller ones
+// form groups that end after a member whose digest says so, and headers, padding and members under 512 bytes have
+// chunks of their own. The file's extents put them together, so it reads as the plain tar file it is, under its S3 name too
+// (section 16zi). The cuts are guesses about sharing: the bytes are proven whatever they are.
+//
+// Recipes. DEFLATE streams of Go's compressor up to 1.26, zlib and others follow from the content (DF174): 0.05% of the
+// blob. Others cost some percent. A recipe is used only if the client has rebuilt the blob with it, and if it is
+// at most a tenth of it; otherwise, as for zstd, the blob itself is kept. Rebuilding costs about as much as compressing. So
+// the blobs of the newest releases of a repository are kept as well (raw-releases, 1), and go when a newer one is tagged.
+//
+// A push is over when its blobs are stored as they came. The analysis takes longer than the transfer, so it comes after: each layer
+// is converted in one more generation, by the registry in the background or by `oci settle`. The tree says what is left to do.
+//
+//	GET  /_zeros3/v1/images?tree=&generation=&hold=&head=&path=...   files of a generation: size, chunks, small ones' bytes
+//	POST /_zeros3/v1/images?tree=&keep=                              one generation: files that name their SHA-256, and removals
+//	POST /_zeros3/v1/images?create=1                                 a new, empty registry
+//
+// Both directions use one message (ociSet). A commit names the generation it was made from; if that is no longer the head,
+// nothing happens and the client makes it again. The server lists the chunks it lacks, or reads each file back,
+// compares its digest with the one stated and with the one in its name, and publishes all or nothing. It knows no more of images.
+//
+// `zeros3 oci serve` is the registry: the OCI distribution API on an address of the host it runs on, for docker, containerd,
+// podman, skopeo and others. It can run beside the server or on the host that pulls. There it keeps chunks it has seen, so a new
+// release costs the link what is new in it. A repository NAME is also there as plain/NAME, with the derived
+// manifests: nothing is compressed only to be inflated. Pushes go to NAME.
+//
+// Trust. Whoever may push decides what a tag means, as in any registry. serve has no users: it belongs on a loopback address or behind
+// a proxy that has them. Nothing of an image is ever run or unpacked here.
+// =============================================================================
+
+const (
+	zeros3ImagesPath = "/_zeros3/v1/images"
+	imagesVersion    = 1
+
+	ociSetMagic    = "ZSIM0001"
+	ociMaxMessage  = 64 << 20
+	ociMaxPaths    = 1024
+	ociMaxPath     = 1024
+	ociMaxInline   = 8 << 20 // bytes of a file given in a commit
+	ociInlineReply = 1 << 20 // ... in an answer, and
+	ociInlineSum   = 32 << 20
+
+	ociBlobDir   = "blobs/sha256/"
+	ociLayerDir  = "zeros3/layers/"
+	ociReplayDir = "zeros3/replay/"
+	ociKeptDir   = "zeros3/kept/"
+)
+
+const (
+	ociAbsent = byte(iota) // in answers
+	ociInline
+	ociChunks
+	ociHead // the first bytes only
+)
+
+var errOCISet = fmt.Errorf("%w: malformed image message", errVolumeArgument)
+
+// ociPiece is n bytes at off of a chunk of the file's table, or a hole if chunk is negative.
+type ociPiece struct {
+	chunk  int
+	off, n int64
+}
+
+type ociFile struct {
+	path   string
+	how    byte
+	sum    [32]byte // in commits; answers have none
+	size   int64
+	data   []byte
+	chunks []chunkSum
+	pieces []ociPiece
+}
+
+// ociSet is a commit (from generation gen, whose commitment is commit) or an answer (from it).
+type ociSet struct {
+	gen    uint64
+	commit [32]byte
+	remove []string
+	files  []ociFile
+}
+
+func (m *ociSet) encode() []byte {
+	out := binary.AppendUvarint([]byte(ociSetMagic), m.gen)
+	out = append(out, m.commit[:]...)
+	str := func(s string) { out = append(binary.AppendUvarint(out, uint64(len(s))), s...) }
+	out = binary.AppendUvarint(out, uint64(len(m.remove)))
+	for _, p := range m.remove {
+		str(p)
+	}
+	out = binary.AppendUvarint(out, uint64(len(m.files)))
+	for i := range m.files {
+		f := &m.files[i]
+		str(f.path)
+		out = append(append(out, f.how), f.sum[:]...)
+		out = binary.AppendUvarint(out, uint64(f.size))
+		switch f.how {
+		case ociInline, ociHead:
+			str(string(f.data))
+		case ociChunks:
+			out = binary.AppendUvarint(out, uint64(len(f.chunks)))
+			for _, c := range f.chunks {
+				out = binary.AppendUvarint(append(out, c.sum[:]...), uint64(c.n))
+			}
+			out = binary.AppendUvarint(out, uint64(len(f.pieces)))
+			next := make([]int64, len(f.chunks)) // most pieces go on where the last one of their chunk ended
+			for _, p := range f.pieces {
+				out = binary.AppendUvarint(out, uint64(p.chunk+1))
+				out = binary.AppendUvarint(out, uint64(p.n))
+				if p.chunk >= 0 {
+					out = binary.AppendVarint(out, p.off-next[p.chunk])
+					next[p.chunk] = p.off + p.n
+				}
+			}
+		}
+	}
+	sum := sha256.Sum256(out)
+	return append(out, sum[:]...)
+}
+
+func parseOCISet(b []byte) (*ociSet, error) {
+	n := len(b) - 32
+	if n < len(ociSetMagic) || string(b[:len(ociSetMagic)]) != ociSetMagic || sha256.Sum256(b[:n]) != [32]byte(b[n:]) {
+		return nil, errOCISet
+	}
+	r := ftReader{b: b[len(ociSetMagic):n]}
+	count := func(least int) int { return int(r.uint(uint64(len(r.b) / least))) } // entries of at least that many bytes each
+	str := func() string { return string(r.take(int(r.uint(ociMaxPath)))) }
+	m := &ociSet{gen: r.uint(math.MaxInt64)}
+	copy(m.commit[:], r.take(32))
+	m.remove = make([]string, count(1))
+	for i := range m.remove {
+		m.remove[i] = str()
+	}
+	m.files = make([]ociFile, count(35))
+	for i := range m.files {
+		f := &m.files[i]
+		f.path = str()
+		if h := r.take(1); h != nil {
+			f.how = h[0]
+		}
+		copy(f.sum[:], r.take(32))
+		f.size = int64(r.uint(uint64(ftMaxFile)))
+		switch f.how {
+		case ociAbsent:
+		case ociInline, ociHead:
+			f.data = r.take(int(r.uint(uint64(len(r.b)))))
+			if d := int64(len(f.data)); d > f.size || f.how == ociInline && d != f.size {
+				return nil, errOCISet
+			}
+		case ociChunks:
+			f.chunks = make([]chunkSum, count(33))
+			for j := range f.chunks {
+				c := &f.chunks[j]
+				copy(c.sum[:], r.take(32))
+				if c.n = int64(r.uint(cdcMaxChunkSize)); c.n == 0 {
+					return nil, errOCISet
+				}
+			}
+			f.pieces = make([]ociPiece, count(2))
+			next, left := make([]int64, len(f.chunks)), f.size
+			for j := range f.pieces {
+				p := &f.pieces[j]
+				p.chunk = int(r.uint(uint64(len(f.chunks)))) - 1
+				if p.chunk < 0 {
+					p.n = int64(r.uint(uint64(ftMaxFile)))
+				} else {
+					p.n = int64(r.uint(cdcMaxChunkSize))
+					z := r.uint(math.MaxUint64)
+					d := int64(z>>1) ^ -int64(z&1)
+					if d < -cdcMaxChunkSize || d > cdcMaxChunkSize {
+						return nil, errOCISet
+					}
+					p.off = next[p.chunk] + d
+					next[p.chunk] = p.off + p.n
+					if p.off < 0 || next[p.chunk] > f.chunks[p.chunk].n {
+						return nil, errOCISet
+					}
+				}
+				if left -= p.n; p.n == 0 || left < 0 {
+					return nil, errOCISet
+				}
+			}
+			if left != 0 {
+				return nil, errOCISet
+			}
+		default:
+			return nil, errOCISet
+		}
+		if r.bad {
+			return nil, errOCISet
+		}
+	}
+	if r.bad || len(r.b) != 0 {
+		return nil, errOCISet
+	}
+	return m, nil
+}
+
+// ociDigestIn returns the digest that a path of a registry tree claims for its file, if it claims one.
+func ociDigestIn(path string) (sum [32]byte, claims, ok bool) {
+	h, claims := strings.CutPrefix(path, ociBlobDir)
+	if !claims {
+		if h, claims = strings.CutPrefix(path, ociLayerDir); !claims {
+			return sum, false, true
+		}
+		if h, ok = strings.CutSuffix(h, ".tar"); !ok {
+			return sum, true, false
+		}
+	}
+	sum, err := decodeHexSHA256(h)
+	return sum, true, err == nil && hex.EncodeToString(sum[:]) == h
+}
+
+// ---- server -------------------------------------------------------------------
+
+// ociDescribe answers for the files of a generation. With head it gives only that many of their first bytes.
+func (r *FileTreeReader) ociDescribe(paths []string, head int64) (*ociSet, error) {
+	m := &ociSet{gen: r.root.Gen, commit: r.root.commit, files: make([]ociFile, len(paths))}
+	room := int64(ociInlineSum)
+	for i, p := range paths {
+		f := &m.files[i]
+		f.path = p
+		info, err := r.Stat(p)
+		if errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR) || err == nil && info.Type != 0 {
+			continue
+		} else if err != nil {
+			return nil, err
+		}
+		f.size, f.how = info.Size, ociChunks
+		n := f.size
+		if head > 0 {
+			f.how, n = ociHead, min(n, head)
+		} else if n <= min(ociInlineReply, room) {
+			f.how = ociInline
+		}
+		if f.how != ociChunks {
+			if room -= n; room < 0 {
+				return nil, fmt.Errorf("%w: too much for one answer", errVolumeArgument)
+			}
+			h, err := r.openInfo(info)
+			if err != nil {
+				return nil, err
+			}
+			f.data = make([]byte, n)
+			if err := repReadFullAt(h, f.data, 0); err != nil {
+				return nil, err
+			}
+			continue
+		}
+		ext, err := r.st.view.extents(info.Ino, 0, info.Size)
+		if err != nil {
+			return nil, err
+		}
+		at, index := int64(0), map[[32]byte]int{}
+		hole := func(to int64) {
+			if to > at {
+				f.pieces = append(f.pieces, ociPiece{chunk: -1, n: to - at})
+			}
+			at = to
+		}
+		for j := range ext {
+			e := &ext[j]
+			if e.flags != ftChunk && e.flags != ftChunkOp {
+				return nil, fmt.Errorf("%w: %s is no file of a registry", errVolumeArgument, p)
+			}
+			hole(e.start())
+			k, ok := index[e.sum]
+			if !ok {
+				k = len(f.chunks)
+				index[e.sum] = k
+				f.chunks = append(f.chunks, chunkSum{e.sum, e.clen})
+			}
+			f.pieces = append(f.pieces, ociPiece{k, e.off, e.n})
+			at = e.end
+		}
+		hole(info.Size)
+	}
+	return m, nil
+}
+
+// ociVerify proves a file from its stored chunks and returns its extents.
+func (s *Store) ociVerify(f *ociFile, h *packHandles) ([]ftExt, error) {
+	bad := fmt.Errorf("%w: %s is not the content of its digest", errVolumeArgument, f.path)
+	if f.how == ociInline {
+		if sha256.Sum256(f.data) != f.sum {
+			return nil, bad
+		}
+		return nil, nil
+	}
+	type kept struct {
+		data []byte
+		used int
+	}
+	recent := map[int]*kept{} // headers and small members alternate between a few chunks
+	sum, at := sha256.New(), int64(0)
+	ext := make([]ftExt, 0, len(f.pieces))
+	zeros := make([]byte, 64<<10)
+	for i, p := range f.pieces {
+		at += p.n
+		if p.chunk < 0 {
+			for n := p.n; n > 0; n -= min(n, int64(len(zeros))) {
+				sum.Write(zeros[:min(n, int64(len(zeros)))])
+			}
+			continue
+		}
+		c := f.chunks[p.chunk]
+		k := recent[p.chunk]
+		if k == nil {
+			data, err := s.casReadH(c.sum, nil, h)
+			if err != nil {
+				return nil, err
+			}
+			if int64(len(data)) != c.n {
+				return nil, bad
+			}
+			if len(recent) >= 8 {
+				old := -1
+				for x := range recent {
+					if old < 0 || recent[x].used < recent[old].used {
+						old = x
+					}
+				}
+				delete(recent, old)
+			}
+			k = &kept{data: data}
+			recent[p.chunk] = k
+		}
+		k.used = i
+		sum.Write(k.data[p.off : p.off+p.n])
+		ext = append(ext, ftExt{end: at, n: p.n, flags: ftChunk, sum: c.sum, clen: c.n, off: p.off})
+	}
+	if [32]byte(sum.Sum(nil)) != f.sum {
+		return nil, bad
+	}
+	return ext, nil
+}
+
+// ociCommit publishes the head with the set's changes, if the head is the generation the set was made from.
+func (s *Store) ociCommit(tree string, set *ociSet, keep int) (res BuildCommit, err error) {
+	res = BuildCommit{Status: "missing", Tree: tree}
+	defer s.beginOp()()
+	defer s.maintTouch()
+	seen, names := map[[32]byte]bool{}, map[string]bool{}
+	for i := range set.files {
+		f := &set.files[i]
+		sum, _, ok := ociDigestIn(f.path)
+		if _, claims, _ := ociDigestIn(f.path); !ok || claims && sum != f.sum || names[f.path] || !fs.ValidPath(f.path) || f.path == "." ||
+			f.how != ociInline && f.how != ociChunks || len(f.data) > ociMaxInline {
+			return res, fmt.Errorf("%w: file %q", errVolumeArgument, f.path)
+		}
+		names[f.path] = true
+		for _, c := range f.chunks {
+			if !seen[c.sum] {
+				if seen[c.sum] = true; !s.knownPresent(c.sum, int(c.n)) { // pins it
+					res.Missing = append(res.Missing, syncChunkDescriptor{hex.EncodeToString(c.sum[:]), c.n})
+				}
+			}
+		}
+	}
+	if len(res.Missing) > 0 {
+		return res, nil
+	}
+	exts, errs := make([][]ftExt, len(set.files)), make([]error, len(set.files))
+	parallelForState(len(set.files), maintWorkers(), 1, func() *packHandles { return &packHandles{fds: &s.fds} }, (*packHandles).close,
+		func(h *packHandles, i int) { exts[i], errs[i] = s.ociVerify(&set.files[i], h) })
+	if err := errors.Join(errs...); err != nil {
+		return res, err
+	}
+	var t *FileTree
+	for end := time.Now().Add(buildWriterWait); ; time.Sleep(10 * time.Millisecond) { // another commit is short
+		if t, err = s.FileTreeOpen(tree, 0); err == nil {
+			break
+		} else if !errors.Is(err, errVolumeBusy) || time.Now().After(end) {
+			return res, err
+		}
+	}
+	defer t.Close()
+	head := t.Head()
+	if head.Gen != set.gen || head.commit != set.commit {
+		res.Status, res.Generation, res.Commitment = "moved", head.Gen, hex.EncodeToString(head.commit[:])
+		return res, nil
+	}
+	for i := range set.files {
+		if dir := path.Dir(set.files[i].path); dir != "." {
+			if err := t.MkdirAll(dir, 0o755); err != nil {
+				return res, err
+			}
+		}
+	}
+	if err := t.write(func() error { return t.ociApply(set, exts) }); err != nil {
+		return res, err
+	}
+	r, err := t.Commit()
+	if err != nil {
+		return res, err
+	}
+	if res.Status = "committed"; r.Gen == head.Gen {
+		res.Status = "unchanged"
+	}
+	res.Generation, res.Commitment = r.Gen, hex.EncodeToString(r.commit[:])
+	if keep > 0 {
+		res.Dropped, err = s.FileTreeRetain(tree, keep)
+	}
+	return res, err
+}
+
+func (t *FileTree) ociApply(set *ociSet, exts [][]ftExt) error {
+	gone := func(p string) error {
+		err := t.remove(p, false)
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
+		return err
+	}
+	for _, p := range set.remove {
+		if err := gone(p); err != nil {
+			return err
+		}
+	}
+	now := ftNow().Unix()
+	for i := range set.files {
+		f := &set.files[i]
+		if err := gone(f.path); err != nil {
+			return err
+		}
+		dir, name, err := t.parent("write", f.path)
+		if err != nil {
+			return err
+		}
+		if f.size > ftMaxBytes-t.counts.Bytes {
+			return ftErr("write", f.path, syscall.ENOSPC)
+		}
+		in := ftNew(ftFile, 0o644)
+		in.sec, in.nsec = now, 0
+		if f.how == ociChunks {
+			in.size = f.size
+		}
+		ino, err := t.add(dir, name, in)
+		if err != nil {
+			return err
+		}
+		if f.how == ociInline {
+			w, err := t.list(ino)
+			if err == nil && len(f.data) > 0 {
+				_, err = t.writeFile(w, f.data, 0)
+			}
+			if err != nil {
+				return err
+			}
+			continue
+		}
+		t.counts.Bytes += f.size
+		for j := range exts[i] {
+			t.st.view.delta.set(ftExtentKey(ino, exts[i][j].end), exts[i][j].encode())
+		}
+	}
+	return nil
+}
+
+// handleImages serves zeros3ImagesPath.
+func (srv *Server) handleImages(w http.ResponseWriter, r *http.Request, rawQuery string, check payloadCheck) {
+	s := srv.store
+	body, ok := readBufferedBodyLimit(w, r, zeros3ImagesPath, check, ociMaxMessage)
+	if !ok {
+		return
+	}
+	var paths []string
+	if all, err := url.ParseQuery(rawQuery); err == nil && r.Method == http.MethodGet { // the one parameter that repeats
+		paths = all["path"]
+		all.Del("path")
+		rawQuery = all.Encode()
+	}
+	q := parseVolQuery(rawQuery, "tree", "generation", "hold", "head", "keep", "create")
+	gen, head, keep, create := uint64(q.num("generation", false)), q.num("head", false), q.num("keep", false), q.flag("create")
+	tree := q.q.Get("tree")
+	err := q.err
+	if err == nil && (len(paths) > ociMaxPaths || head > ociInlineReply || keep > 1<<31) {
+		err = fmt.Errorf("%w: path, head or keep", errVolumeArgument)
+	}
+	switch {
+	case err != nil:
+	case r.Method == http.MethodPost && create:
+		var root *FileTreeRoot
+		if root, err = s.FileTreeCreate(); err == nil {
+			writeSyncJSON(w, http.StatusOK, BuildCommit{Status: "committed", Tree: root.Tree, Generation: root.Gen, Commitment: hex.EncodeToString(root.commit[:])})
+			return
+		}
+	case r.Method == http.MethodGet:
+		var root *bundleRoot
+		if root, err = s.typedRoot(fileTreeKind, tree, gen); err != nil {
+			break
+		}
+		var rd *FileTreeReader
+		if rd, err = s.FileTreeOpenReader(tree, root.gen); err != nil {
+			break
+		}
+		defer rd.Close()
+		if token := q.q.Get("hold"); token != "" {
+			if err = s.holdRoot(root, token); err != nil {
+				break
+			}
+		}
+		var m *ociSet
+		if m, err = rd.ociDescribe(paths, head); err == nil {
+			out := m.encode()
+			w.Header().Set("Content-Type", "application/octet-stream")
+			w.Header().Set("Content-Length", strconv.Itoa(len(out)))
+			w.Write(out)
+			return
+		}
+	case r.Method == http.MethodPost:
+		var set *ociSet
+		if set, err = parseOCISet(body); err != nil {
+			break
+		}
+		var res BuildCommit
+		if res, err = s.ociCommit(tree, set, int(keep)); err == nil {
+			writeSyncJSON(w, http.StatusOK, res)
+			return
+		}
+	default:
+		writeSyncError(w, http.StatusNotFound, "UnknownOperation", "unknown image operation or method")
+		return
+	}
+	writeVolumeError(w, err)
+}
+
+// ---- recipes ------------------------------------------------------------------
+
+// A replay file is the recipe of one gzip blob:
+//
+//	"ZSGZ0001" | DiffID | uvarint bytes of the layer | uvarint bytes of the blob | uvarint members | members
+//	member = uvarint bytes of the layer it holds | header | trailer (8 bytes) | skeleton | uvarint units | units
+//
+// where header, skeleton and each unit follow their length. Skeleton and units are those of a gzip recipe (section 16d2).
+
+const (
+	ociReplayMagic   = "ZSGZ0001"
+	ociReplayShare   = 10       // a recipe is kept if it is at most this part of the blob
+	ociReplayMembers = 1 << 16  // more, and the blob is kept
+	ociMaxReplay     = 64 << 20 // bytes of a recipe
+	ociMaxExpand     = 100      // times the blob, but at least 1 GiB
+)
+
+var errOCIReplay = errors.New("oci: corrupt recipe")
+
+type ociMember struct {
+	plain           int64
+	header, trailer []byte
+	skel            []byte
+	units           [][]byte
+}
+
+type ociReplay struct {
+	diff        [32]byte
+	plain, blob int64
+	members     []ociMember
+}
+
+func (p *ociReplay) encode() []byte {
+	out := append([]byte(ociReplayMagic), p.diff[:]...)
+	for _, n := range []int64{p.plain, p.blob, int64(len(p.members))} {
+		out = binary.AppendUvarint(out, uint64(n))
+	}
+	put := func(b []byte) { out = append(binary.AppendUvarint(out, uint64(len(b))), b...) }
+	for i := range p.members {
+		m := &p.members[i]
+		out = binary.AppendUvarint(out, uint64(m.plain))
+		put(m.header)
+		out = append(out, m.trailer...)
+		put(m.skel)
+		out = binary.AppendUvarint(out, uint64(len(m.units)))
+		for _, u := range m.units {
+			put(u)
+		}
+	}
+	return out
+}
+
+// parseOCIReplay reads a recipe, or with head its first fields from its first bytes.
+func parseOCIReplay(b []byte, head bool) (*ociReplay, error) {
+	r := ftReader{b: b}
+	if string(r.take(len(ociReplayMagic))) != ociReplayMagic {
+		return nil, errOCIReplay
+	}
+	p := &ociReplay{}
+	copy(p.diff[:], r.take(32))
+	p.plain, p.blob = int64(r.uint(uint64(ftMaxFile))), int64(r.uint(uint64(ftMaxFile)))
+	n := r.uint(ociReplayMembers)
+	if r.bad || n == 0 {
+		return nil, errOCIReplay
+	}
+	if head {
+		return p, nil
+	}
+	get := func() []byte { return r.take(int(r.uint(uint64(len(r.b))))) }
+	left := p.plain
+	for range n {
+		m := ociMember{plain: int64(r.uint(uint64(left)))}
+		m.header, m.trailer, m.skel = get(), r.take(8), get()
+		m.units = make([][]byte, r.uint(uint64(len(r.b))))
+		for i := range m.units {
+			m.units[i] = get()
+		}
+		if left -= m.plain; r.bad {
+			return nil, errOCIReplay
+		}
+		p.members = append(p.members, m)
+	}
+	if left != 0 || len(r.b) != 0 {
+		return nil, errOCIReplay
+	}
+	return p, nil
+}
+
+// rebuild writes the blob that follows from the recipe and the layer's content. The caller checks its digest.
+func (p *ociReplay) rebuild(w io.Writer, plain io.Reader, workers int) error {
+	for i := range p.members {
+		m := &p.members[i]
+		if _, err := w.Write(m.header); err != nil {
+			return err
+		}
+		if err := repIRReconstructStream(w, m.skel, func(i int) ([]byte, error) {
+			if i < 0 || i >= len(m.units) {
+				return nil, errOCIReplay
+			}
+			return m.units[i], nil
+		}, io.LimitReader(plain, m.plain), repIRStreamDecodeOptions{buckets: repIRBucketReplay(), Workers: workers}); err != nil {
+			return err
+		}
+		if _, err := w.Write(m.trailer); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// ociRecipeSink takes one member's content and units while it is analyzed.
+type ociRecipeSink struct {
+	w     io.Writer
+	units [][]byte
+	n     int64 // plaintext
+	bytes *int64
+	limit int64
+	plain int64 // bound
+}
+
+func (s *ociRecipeSink) Plain(p []byte) error {
+	if s.n += int64(len(p)); s.n > s.plain {
+		return errRepLimit
+	}
+	_, err := s.w.Write(p)
+	return err
+}
+
+func (s *ociRecipeSink) Unit(_ int, u []byte) error {
+	if *s.bytes += int64(len(u)) + 2; *s.bytes > s.limit {
+		return errRepUnsupported
+	}
+	s.units = append(s.units, bytes.Clone(u))
+	return nil
+}
+
+// ociAnalyze inflates a gzip blob into plain and returns its recipe, or nil if it has none that is worth keeping.
+func ociAnalyze(blob io.ReaderAt, size int64, plain io.Writer, workers int) (*ociReplay, error) {
+	digest := sha256.New()
+	werr := &errWriter{w: io.MultiWriter(plain, digest)}
+	p := &ociReplay{blob: size}
+	limit := min(size/ociReplayShare, ociMaxReplay)
+	most := max(size*ociMaxExpand, 1<<30)
+	var used int64
+	for pos := int64(0); pos < size; {
+		header, err := repDFGzipHeader(io.NewSectionReader(blob, pos, min(size-pos, int64(maxGzHeader)+1)))
+		if err != nil || len(header) > maxGzHeader || len(p.members) == ociReplayMembers {
+			return nil, nil
+		}
+		at := pos + int64(len(header))
+		sink := &ociRecipeSink{w: werr, bytes: &used, limit: limit, plain: most - p.plain}
+		used += int64(len(header)) + 16
+		st, _, err := repIREncodeStream(io.NewSectionReader(blob, at, size-at), repIRStreamConfig{Profile: repIRAutoProfile, Mode: "balanced", Exact: true, Workers: workers}, sink)
+		if werr.err != nil {
+			return nil, werr.err
+		}
+		if err != nil || at+st.StreamLen+8 > size {
+			return nil, nil
+		}
+		trailer := make([]byte, 8)
+		if err := repReadFullAt(blob, trailer, at+st.StreamLen); err != nil {
+			return nil, err
+		}
+		if used += int64(len(st.Skeleton)); used > limit {
+			return nil, nil
+		}
+		p.members = append(p.members, ociMember{sink.n, header, trailer, st.Skeleton, sink.units})
+		p.plain += sink.n
+		pos = at + st.StreamLen + 8
+	}
+	digest.Sum(p.diff[:0])
+	return p, nil
+}
+
+// errWriter keeps the first error of its writer, to tell it from those of whoever called it.
+type errWriter struct {
+	w   io.Writer
+	err error
+}
+
+func (e *errWriter) Write(p []byte) (int, error) {
+	n, err := e.w.Write(p)
+	if err != nil && e.err == nil {
+		e.err = err
+	}
+	return n, err
+}
+
+// ---- cuts ---------------------------------------------------------------------
+
+// Bounds of the cuts in a layer. They decide what is shared, never what is read.
+const (
+	ociAlone     = 16 << 10 // a member of this size is cut by itself
+	ociWithHeads = 512      // below this it stays with the headers
+	ociGroupMin  = 8 << 10  // a group of smaller ones ends from here on after one of two members
+	ociGroupMax  = 64 << 10 // ... and before this
+)
+
+// ociSpan is a range of a local file.
+type ociSpan struct{ off, n int64 }
+
+// ociSrc says where a chunk's bytes are.
+type ociSrc struct {
+	path  string
+	spans []ociSpan
+	n     int64
+}
+
+func (s *ociSrc) read(f io.ReaderAt) ([]byte, error) {
+	out := make([]byte, s.n)
+	at := out
+	for _, x := range s.spans {
+		if err := repReadFullAt(f, at[:x.n], x.off); err != nil {
+			return nil, err
+		}
+		at = at[x.n:]
+	}
+	return out, nil
+}
+
+// ociCutter builds the chunks and pieces of one local file.
+type ociCutter struct {
+	f     *os.File
+	file  *ociFile
+	src   map[[32]byte]ociSrc
+	index map[[32]byte]int
+	at    []int64   // where each piece begins, until finish puts them in order
+	heads ociStrand // headers, padding, tiny members: one stream, cut by content
+	group ociStrand
+	buf   []byte
+}
+
+// ociStrand is a chunk that is being filled from ranges that need not touch.
+type ociStrand struct {
+	data  []byte
+	spans []ociSpan
+}
+
+func (s *ociStrand) add(off int64, b []byte) {
+	s.data, s.spans = append(s.data, b...), append(s.spans, ociSpan{off, int64(len(b))})
+}
+
+// seal makes a chunk of the strand's first n bytes.
+func (c *ociCutter) seal(s *ociStrand, n int) {
+	if n == 0 {
+		return
+	}
+	data := s.data[:n]
+	k, hole := -1, volIsZero(data)
+	sum := sha256.Sum256(data)
+	if !hole {
+		var ok bool
+		if k, ok = c.index[sum]; !ok {
+			k = len(c.file.chunks)
+			c.index[sum] = k
+			c.file.chunks = append(c.file.chunks, chunkSum{sum, int64(n)})
+		}
+	}
+	src := ociSrc{path: c.f.Name(), n: int64(n)}
+	i, off := 0, int64(0)
+	for off < int64(n) {
+		x := &s.spans[i]
+		m := min(x.n, int64(n)-off)
+		src.spans = append(src.spans, ociSpan{x.off, m})
+		c.at, c.file.pieces = append(c.at, x.off), append(c.file.pieces, ociPiece{k, off, m})
+		off += m
+		if x.off, x.n = x.off+m, x.n-m; x.n == 0 {
+			i++
+		}
+	}
+	if !hole {
+		c.src[sum] = src
+	}
+	s.data, s.spans = append(s.data[:0], s.data[n:]...), append(s.spans[:0], s.spans[i:]...)
+}
+
+// flush makes chunks of the header strand where its content says so, and at the end of all of it.
+func (c *ociCutter) flush(end bool) {
+	for s := &c.heads; len(s.data) >= cdcMaxChunkSize || end && len(s.data) > 0; {
+		b := s.data[:min(len(s.data), cdcMaxChunkSize)]
+		n, _, _ := cdcCut(b, 0, 0)
+		if n <= 0 {
+			n = len(b)
+		}
+		c.seal(s, n)
+	}
+}
+
+func (c *ociCutter) load(off, n int64) ([]byte, error) {
+	c.buf = slices.Grow(c.buf[:0], int(n))[:n]
+	return c.buf, repReadFullAt(c.f, c.buf, off)
+}
+
+// region cuts a range by its content alone.
+func (c *ociCutter) region(off, end int64) error {
+	for off < end {
+		b, err := c.load(off, min(end-off, cdcMaxChunkSize))
+		if err != nil {
+			return err
+		}
+		if n, _, _ := cdcCut(b, 0, 0); n > 0 {
+			b = b[:n]
+		}
+		var s ociStrand
+		s.add(off, b)
+		c.seal(&s, len(b))
+		off += int64(len(b))
+	}
+	return nil
+}
+
+// between takes what lies between two members' content.
+func (c *ociCutter) between(off, end int64) error {
+	if end-off > 1<<20 { // no headers
+		return c.region(off, end)
+	}
+	if off == end {
+		return nil
+	}
+	b, err := c.load(off, end-off)
+	if err == nil {
+		c.heads.add(off, b)
+		c.flush(false)
+	}
+	return err
+}
+
+// members cuts a tar file. What does not read as one is cut by its content.
+func (c *ociCutter) members(size int64) error {
+	sr := io.NewSectionReader(c.f, 0, size)
+	tr := tar.NewReader(sr)
+	at := int64(0)
+	for {
+		h, err := tr.Next()
+		if err != nil {
+			break
+		}
+		pos, _ := sr.Seek(0, io.SeekCurrent)
+		if h.Typeflag != tar.TypeReg || h.Size < ociWithHeads || pos < at || h.Size > size-pos {
+			continue
+		}
+		if err := c.between(at, pos); err != nil {
+			return err
+		}
+		at = pos + h.Size
+		if h.Size >= ociAlone {
+			if err := c.region(pos, at); err != nil {
+				return err
+			}
+			continue
+		}
+		b, err := c.load(pos, h.Size)
+		if err != nil {
+			return err
+		}
+		if len(c.group.data)+len(b) > ociGroupMax {
+			c.seal(&c.group, len(c.group.data))
+		}
+		c.group.add(pos, b)
+		if len(c.group.data) >= ociGroupMin && sha256.Sum256(b)[0]&1 == 0 {
+			c.seal(&c.group, len(c.group.data))
+		}
+	}
+	return c.between(at, size)
+}
+
+// ociCut describes a local file under a path of the registry's tree, and says where its chunks are. A file that is a
+// tar file is cut at its members.
+func ociCut(f *os.File, size int64, sum [32]byte, path string) (ociFile, map[[32]byte]ociSrc, error) {
+	out := ociFile{path: path, sum: sum, size: size, how: ociChunks}
+	c := &ociCutter{f: f, file: &out, src: map[[32]byte]ociSrc{}, index: map[[32]byte]int{}}
+	if size <= ociAlone {
+		b, err := c.load(0, size)
+		out.how, out.data = ociInline, bytes.Clone(b)
+		return out, nil, err
+	}
+	if err := c.members(size); err != nil {
+		return out, nil, err
+	}
+	c.seal(&c.group, len(c.group.data))
+	c.flush(true)
+	order := make([]int, len(c.at))
+	for i := range order {
+		order[i] = i
+	}
+	slices.SortFunc(order, func(a, b int) int { return cmp.Compare(c.at[a], c.at[b]) })
+	pieces := make([]ociPiece, 0, len(order))
+	for _, i := range order {
+		p := out.pieces[i]
+		if n := len(pieces) - 1; n >= 0 && pieces[n].chunk == p.chunk && (p.chunk < 0 || pieces[n].off+pieces[n].n == p.off) {
+			pieces[n].n += p.n
+			continue
+		}
+		if p.chunk < 0 {
+			p.off = 0
+		}
+		pieces = append(pieces, p)
+	}
+	out.pieces = pieces
+	return out, c.src, nil
+}
+
+// ---- client -------------------------------------------------------------------
+
+type ociConfig struct {
+	Peer        syncClientConfig
+	Tree        string
+	Dir         string // uploads and, below chunks/, content seen before
+	CacheBytes  int64  // bound of the latter; 0: none is kept
+	Mbit        int    // rate of the link, as for gocache; -1: measured
+	RawReleases int    // releases of a repository whose compressed blobs are kept beside their recipes
+	Settle      bool   // convert layers at the end of a push
+	Keep        int    // generations that a commit leaves; 0: all
+	Log         io.Writer
+}
+
+// ImageStats counts what a client moved.
+type ImageStats struct {
+	SentChunks    int64 `json:"sent_chunks,omitempty"`
+	SentBytes     int64 `json:"sent_bytes,omitempty"`
+	SentWire      int64 `json:"sent_wire_bytes,omitempty"`
+	FetchedBytes  int64 `json:"fetched_bytes,omitempty"`
+	FetchedWire   int64 `json:"fetched_wire_bytes,omitempty"`
+	CachedBytes   int64 `json:"cached_bytes,omitempty"`
+	Rebuilt       int64 `json:"blobs_rebuilt,omitempty"`
+	RecipeBytes   int64 `json:"recipe_bytes,omitempty"`
+	MessageBytes  int64 `json:"message_bytes,omitempty"`
+	AnalyzeMillis int64 `json:"analyze_ms,omitempty"`
+}
+
+type ociClient struct {
+	cfg   ociConfig
+	peer  *treePeer
+	caps  bulkCaps
+	link  atomic.Int64 // Mbit/s seen; 0: not known yet
+	stats ImageStats   // atomically
+
+	mu      sync.Mutex
+	docs    map[string]*ociDoc // manifests by digest; immutable
+	derived map[string]*ociDoc
+	staged  map[[32]byte]*ociStaged
+	local   map[[32]byte]string // files of pushed blobs that are still to be converted
+	wake    chan struct{}
+	workers int // of an analysis; 0: all
+	cacheMu sync.Mutex
+	cached  int64
+}
+
+func newOCIClient(cfg ociConfig) (*ociClient, error) {
+	if !validSnapshotUUID(cfg.Tree) {
+		return nil, errors.New("-tree must be the ID that `zeros3 oci create` printed")
+	}
+	c := &ociClient{cfg: cfg, caps: bulkCaps{maxRecords: 256, maxBytes: maxNativeStreamLogical},
+		docs: map[string]*ociDoc{}, derived: map[string]*ociDoc{}, staged: map[[32]byte]*ociStaged{}, local: map[[32]byte]string{}, wake: make(chan struct{}, 1)}
+	c.peer = &treePeer{cfg: cfg.Peer, workers: 4, mbit: cfg.Mbit}
+	if cfg.Mbit < 0 {
+		c.peer.mbit = 100 // until enough has come to tell
+	}
+	if cfg.Dir != "" {
+		dir, err := filepath.Abs(cfg.Dir)
+		if err == nil {
+			err = os.MkdirAll(filepath.Join(dir, "chunks"), 0o755)
+		}
+		if err != nil {
+			return nil, err
+		}
+		c.cfg.Dir = dir
+		_, c.cached = c.cacheList()
+	}
+	return c, nil
+}
+
+// get describes files of a generation (0: the head). With hold the generation stays while the hold is renewed.
+func (c *ociClient) get(ctx context.Context, gen uint64, hold string, head int, paths ...string) (*ociSet, error) {
+	out := &ociSet{gen: gen}
+	for first := true; first || len(paths) > 0; first = false {
+		n := min(len(paths), 128)
+		q := url.Values{"tree": {c.cfg.Tree}, "generation": {fmt.Sprint(out.gen)}, "path": paths[:n]}
+		if hold != "" {
+			q.Set("hold", hold)
+		}
+		if head > 0 {
+			q.Set("head", fmt.Sprint(head))
+		}
+		resp, data, err := c.cfg.Peer.signAndDoLimit(ctx, http.MethodGet, zeros3ImagesPath+"?"+q.Encode(), nil, nil, ociMaxMessage)
+		if err != nil {
+			return nil, err
+		}
+		if resp.StatusCode != http.StatusOK {
+			return nil, nativeError(resp, data)
+		}
+		atomic.AddInt64(&c.stats.MessageBytes, int64(len(data)))
+		m, err := parseOCISet(data)
+		if err != nil {
+			return nil, err
+		}
+		if len(m.files) != n || out.gen != 0 && m.gen != out.gen {
+			return nil, errors.New("the server answered something else")
+		}
+		for i := range m.files {
+			if m.files[i].path != paths[i] {
+				return nil, errors.New("the server answered for another file")
+			}
+		}
+		out.gen, out.commit, out.files = m.gen, m.commit, append(out.files, m.files...)
+		paths = paths[n:]
+	}
+	return out, nil
+}
+
+// ---- chunks seen before
+
+func (c *ociClient) cachePath(sum [32]byte) string {
+	h := hex.EncodeToString(sum[:])
+	return filepath.Join(c.cfg.Dir, "chunks", h[:2], h)
+}
+
+func (c *ociClient) cacheGet(x chunkSum) []byte {
+	if c.cfg.CacheBytes <= 0 {
+		return nil
+	}
+	path := c.cachePath(x.sum)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil
+	}
+	if int64(len(data)) != x.n || sha256.Sum256(data) != x.sum {
+		os.Remove(path)
+		return nil
+	}
+	now := time.Now()
+	os.Chtimes(path, now, now)
+	return data
+}
+
+// cachePut keeps a proven chunk. Nothing depends on it: errors are ignored, and a reader compares the digest.
+func (c *ociClient) cachePut(sum [32]byte, data []byte) {
+	if c.cfg.CacheBytes <= 0 {
+		return
+	}
+	path := c.cachePath(sum)
+	f, err := os.CreateTemp(filepath.Join(c.cfg.Dir, "chunks"), "tmp-*")
+	if err != nil {
+		return
+	}
+	_, err = f.Write(data)
+	if err = cmp.Or(err, f.Close()); err == nil {
+		if err = os.Rename(f.Name(), path); errors.Is(err, fs.ErrNotExist) {
+			os.MkdirAll(filepath.Dir(path), 0o755)
+			err = os.Rename(f.Name(), path)
+		}
+	}
+	if err != nil {
+		os.Remove(f.Name())
+		return
+	}
+	c.cacheMu.Lock()
+	defer c.cacheMu.Unlock()
+	if c.cached += int64(len(data)); c.cached > c.cfg.CacheBytes {
+		var files []ociCached
+		files, c.cached = c.cacheList()
+		slices.SortFunc(files, func(a, b ociCached) int { return cmp.Compare(a.at, b.at) })
+		for _, x := range files {
+			if c.cached <= c.cfg.CacheBytes/5*4 {
+				break
+			}
+			if os.Remove(x.path) == nil {
+				c.cached -= x.n
+			}
+		}
+	}
+}
+
+type ociCached struct {
+	path  string
+	n, at int64
+}
+
+func (c *ociClient) cacheList() (files []ociCached, total int64) {
+	filepath.WalkDir(filepath.Join(c.cfg.Dir, "chunks"), func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return nil
+		}
+		if fi, err := d.Info(); err == nil {
+			files = append(files, ociCached{path, fi.Size(), fi.ModTime().UnixNano()})
+			total += fi.Size()
+		}
+		return nil
+	})
+	return files, total
+}
+
+func (c *ociClient) cacheHas(x chunkSum) bool {
+	fi, err := os.Stat(c.cachePath(x.sum))
+	return c.cfg.CacheBytes > 0 && err == nil && fi.Size() == x.n
+}
+
+// ---- reading
+
+// load brings chunks, from the cache or the server.
+func (c *ociClient) load(ctx context.Context, want []chunkSum) (map[[32]byte][]byte, error) {
+	out := make(map[[32]byte][]byte, len(want))
+	got := make([][]byte, len(want))
+	parallelFor(len(want), 4, 8, func(i int) { got[i] = c.cacheGet(want[i]) })
+	var miss []chunkSum
+	for i, x := range want {
+		if out[x.sum] = got[i]; got[i] == nil {
+			miss = append(miss, x)
+		} else {
+			atomic.AddInt64(&c.stats.CachedBytes, x.n)
+		}
+	}
+	if len(miss) == 0 {
+		return out, nil
+	}
+	var mu sync.Mutex
+	t0, wire := time.Now(), c.peer.wire.Load()
+	err := c.peer.fetch(ctx, miss, func(i int, data []byte) error {
+		data = bytes.Clone(data)
+		c.cachePut(miss[i].sum, data)
+		mu.Lock()
+		defer mu.Unlock()
+		out[miss[i].sum] = data
+		atomic.AddInt64(&c.stats.FetchedBytes, int64(len(data)))
+		return nil
+	})
+	wire = c.peer.wire.Load() - wire
+	atomic.AddInt64(&c.stats.FetchedWire, wire)
+	if wire >= 1<<20 {
+		c.link.Store(max(1, int64(float64(wire)*8/1e6/max(time.Since(t0).Seconds(), 1e-6))))
+	}
+	return out, err
+}
+
+const ociWindow = 8 << 20 // content that is brought at once
+
+// stream writes the bytes [off, end) of a file, the next window under way while one is written.
+func (c *ociClient) stream(ctx context.Context, f *ociFile, off, end int64, w io.Writer) error {
+	if f.how == ociInline {
+		_, err := w.Write(f.data[off:end])
+		return err
+	}
+	if f.how != ociChunks {
+		return fmt.Errorf("%s: %w", f.path, fs.ErrNotExist)
+	}
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	type window struct {
+		pieces []ociPiece
+		data   map[[32]byte][]byte
+		err    error
+	}
+	ready := make(chan window, 1)
+	go func() {
+		defer close(ready)
+		var last map[[32]byte][]byte
+		at, i := int64(0), 0
+		for i < len(f.pieces) && at < end {
+			var win window
+			var want []chunkSum
+			seen, n := map[int]bool{}, int64(0)
+			for ; i < len(f.pieces) && at < end; i++ {
+				p := f.pieces[i]
+				if at+p.n <= off {
+					at += p.n
+					continue
+				}
+				if p.chunk >= 0 && !seen[p.chunk] {
+					if n > 0 && n+f.chunks[p.chunk].n > ociWindow {
+						break
+					}
+					seen[p.chunk] = true
+					n += f.chunks[p.chunk].n
+					want = append(want, f.chunks[p.chunk])
+				}
+				from, to := max(off-at, 0), min(end-at, p.n)
+				at += p.n
+				win.pieces = append(win.pieces, ociPiece{p.chunk, p.off + from, to - from})
+			}
+			kept := map[[32]byte][]byte{} // headers go on over several windows
+			want = slices.DeleteFunc(want, func(x chunkSum) bool {
+				b, ok := last[x.sum]
+				if ok {
+					kept[x.sum] = b
+				}
+				return ok
+			})
+			win.data, win.err = c.load(ctx, want)
+			if win.err == nil {
+				maps.Copy(win.data, kept)
+				last = win.data
+			}
+			select {
+			case ready <- win:
+			case <-ctx.Done():
+				return
+			}
+			if win.err != nil {
+				return
+			}
+		}
+	}()
+	var zeros []byte
+	for win := range ready {
+		if win.err != nil {
+			return win.err
+		}
+		for _, p := range win.pieces {
+			var b []byte
+			if p.chunk >= 0 {
+				b = win.data[f.chunks[p.chunk].sum][p.off : p.off+p.n]
+			} else if zeros == nil {
+				zeros = make([]byte, 64<<10)
+			}
+			for left := p.n; left > 0; left -= int64(len(b)) {
+				if p.chunk < 0 {
+					b = zeros[:min(left, int64(len(zeros)))]
+				}
+				if _, err := w.Write(b); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	return ctx.Err()
+}
+
+func (c *ociClient) all(ctx context.Context, f *ociFile, most int64) ([]byte, error) {
+	if f.how == ociInline {
+		return f.data, nil
+	}
+	if f.size > most {
+		return nil, fmt.Errorf("%s has %d bytes", f.path, f.size)
+	}
+	var b bytes.Buffer
+	err := c.stream(ctx, f, 0, f.size, &b)
+	return b.Bytes(), err
+}
+
+// ociProof passes bytes on and holds the last ones back until all of them have the digest.
+type ociProof struct {
+	w    io.Writer
+	h    hash.Hash
+	held []byte
+}
+
+func (p *ociProof) Write(b []byte) (int, error) {
+	p.h.Write(b)
+	const hold = 32 << 10
+	if n := len(p.held) + len(b) - hold; n > 0 {
+		k := min(n, len(p.held))
+		if _, err := p.w.Write(p.held[:k]); err != nil {
+			return 0, err
+		}
+		p.held = append(p.held[:0], p.held[k:]...)
+		if _, err := p.w.Write(b[:n-k]); err != nil {
+			return 0, err
+		}
+		p.held = append(p.held, b[n-k:]...)
+	} else {
+		p.held = append(p.held, b...)
+	}
+	return len(b), nil
+}
+
+func (p *ociProof) finish(sum [32]byte) error {
+	if [32]byte(p.h.Sum(nil)) != sum {
+		return fmt.Errorf("%w: the bytes do not have the digest %x", errRepMismatch, sum)
+	}
+	_, err := p.w.Write(p.held)
+	return err
+}
+
+// ociSkip drops the bytes outside of a range.
+type ociSkip struct {
+	w         io.Writer
+	at        int64
+	off, last int64
+}
+
+func (s *ociSkip) Write(b []byte) (int, error) {
+	from, to := max(s.off-s.at, 0), min(s.last-s.at, int64(len(b)))
+	s.at += int64(len(b))
+	if from < to {
+		if _, err := s.w.Write(b[from:to]); err != nil {
+			return 0, err
+		}
+	}
+	return len(b), nil
+}
+
+// ociBlob is content that a digest names, and how it is read.
+type ociBlob struct {
+	c      *ociClient
+	sum    [32]byte
+	size   int64
+	file   *ociFile   // the bytes themselves, or
+	replay *ociReplay // what they follow from
+	layer  *ociFile
+	close  func()
+}
+
+// blob finds what a digest names in a generation (0: the head). diff allows it to be a layer's DiffID.
+func (c *ociClient) blob(ctx context.Context, gen uint64, sum [32]byte, diff bool) (b *ociBlob, err error) {
+	h, hold := hex.EncodeToString(sum[:]), newUUIDv7()
+	set, err := c.get(ctx, gen, hold, 0, ociBlobDir+h, ociReplayDir+h, ociLayerDir+h+".tar")
+	if err != nil {
+		return nil, err
+	}
+	b = &ociBlob{c: c, sum: sum, close: sync.OnceFunc(keepRootHold(c.cfg.Peer, url.Values{"tree": {c.cfg.Tree}, "generation": {fmt.Sprint(set.gen)}, "hold": {hold}}))}
+	defer func() {
+		if err != nil {
+			b.close()
+			b = nil
+		}
+	}()
+	raw, recipe := &set.files[0], &set.files[1]
+	if raw.how == ociAbsent && diff {
+		raw = &set.files[2]
+	}
+	if raw.how != ociAbsent {
+		b.file, b.size = raw, raw.size
+	}
+	// Both ways are there: the blob costs the link its size, the recipe what the cache lacks of the layer, and the time of a compressor.
+	mbit := int64(max(c.peer.mbit, 0))
+	if c.cfg.Mbit < 0 {
+		mbit = c.link.Load()
+	}
+	if recipe.how == ociAbsent && b.file == nil {
+		return b, fs.ErrNotExist
+	}
+	if recipe.how == ociAbsent || b.file != nil && (c.cfg.CacheBytes <= 0 || mbit <= 0 || mbit >= nativeWireFastMbit || b.file.how == ociInline) {
+		return b, nil
+	}
+	p, layer, err := c.recipe(ctx, set.gen, recipe)
+	if err != nil {
+		return b, err
+	}
+	if b.file != nil {
+		lacks := int64(0)
+		for _, x := range layer.chunks {
+			if !c.cacheHas(x) {
+				lacks += x.n
+			}
+		}
+		if lacks > b.size { // about half of it on the link, against all of the blob
+			return b, nil
+		}
+		b.file = nil
+	}
+	b.size, b.replay, b.layer = p.blob, p, layer
+	return b, nil
+}
+
+// recipe reads a recipe and finds its layer.
+func (c *ociClient) recipe(ctx context.Context, gen uint64, f *ociFile) (*ociReplay, *ociFile, error) {
+	text, err := c.all(ctx, f, 2*ociMaxReplay)
+	if err != nil {
+		return nil, nil, err
+	}
+	p, err := parseOCIReplay(text, false)
+	if err != nil {
+		return nil, nil, err
+	}
+	set, err := c.get(ctx, gen, "", 0, ociLayerDir+hex.EncodeToString(p.diff[:])+".tar")
+	if err != nil {
+		return nil, nil, err
+	}
+	if layer := &set.files[0]; layer.how != ociAbsent && layer.size == p.plain {
+		return p, layer, nil
+	}
+	return nil, nil, fmt.Errorf("%w: its layer is missing", errOCIReplay)
+}
+
+// write writes the range [off, end) of the blob. If that is all of it, or if it is rebuilt, the last bytes leave once the digest is proven.
+func (b *ociBlob) write(ctx context.Context, off, end int64, w io.Writer) error {
+	if b.file != nil && (off > 0 || end < b.size) {
+		return b.c.stream(ctx, b.file, off, end, w)
+	}
+	proof := &ociProof{w: &ociSkip{w: w, off: off, last: end}, h: sha256.New()}
+	if b.file != nil {
+		if err := b.c.stream(ctx, b.file, 0, b.size, proof); err != nil {
+			return err
+		}
+		return proof.finish(b.sum)
+	}
+	atomic.AddInt64(&b.c.stats.Rebuilt, 1)
+	pr, pw := io.Pipe()
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		pw.CloseWithError(b.c.stream(ctx, b.layer, 0, b.layer.size, pw))
+	}()
+	out := bufio.NewWriterSize(proof, 64<<10)
+	err := b.replay.rebuild(out, pr, b.c.workers)
+	pr.Close()
+	<-done
+	if err = cmp.Or(err, out.Flush()); err != nil {
+		return err
+	}
+	return proof.finish(b.sum)
+}
+
+// ---- writing
+
+// ociStaged is a blob that a push brought and no generation names yet.
+type ociStaged struct {
+	sum  [32]byte
+	file ociFile
+	src  map[[32]byte]ociSrc
+	path string // of a local file that is ours
+	at   time.Time
+}
+
+// stage takes a local file whose bytes have the digest sum, and sends what the server lacks. own gives the file away.
+func (c *ociClient) stage(ctx context.Context, path string, size int64, sum [32]byte, own bool) (err error) {
+	st := &ociStaged{sum: sum, at: time.Now()}
+	if own {
+		st.path = path
+	}
+	defer func() {
+		if err != nil {
+			st.drop()
+		}
+	}()
+	f, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	if st.file, st.src, err = ociCut(f, size, sum, ociBlobDir+hex.EncodeToString(sum[:])); err != nil {
+		return err
+	}
+	if err := c.send(ctx, st.src, slices.Collect(maps.Keys(st.src)), true); err != nil {
+		return err
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if old := c.staged[sum]; old != nil && old.path != path {
+		old.drop()
+	}
+	c.staged[sum] = st
+	return nil
+}
+
+// ociParts is what a compressed blob becomes.
+type ociParts struct {
+	layer, recipe ociFile
+	src           map[[32]byte]ociSrc
+	paths         []string
+}
+
+func (p *ociParts) drop() {
+	for _, x := range p.paths {
+		os.Remove(x)
+	}
+}
+
+// analyze finds layer and recipe of a blob, and rebuilds it from them. Without a recipe the result has no layer.
+func (c *ociClient) analyze(f *os.File, size int64, sum [32]byte, tmp string) (out *ociParts, err error) {
+	defer func(t0 time.Time) { atomic.AddInt64(&c.stats.AnalyzeMillis, time.Since(t0).Milliseconds()) }(time.Now())
+	out = &ociParts{}
+	defer func() {
+		if err != nil {
+			out.drop()
+		}
+	}()
+	var magic [2]byte
+	if size > ociAlone {
+		repReadFullAt(f, magic[:], 0)
+	}
+	if magic != [2]byte{0x1f, 0x8b} {
+		return out, nil
+	}
+	plain, err := os.CreateTemp(tmp, "layer-*")
+	if err != nil {
+		return out, err
+	}
+	defer plain.Close()
+	out.paths = append(out.paths, plain.Name())
+	w := bufio.NewWriterSize(plain, 1<<20)
+	p, err := ociAnalyze(f, size, w, c.workers)
+	if err = cmp.Or(err, w.Flush()); err != nil || p == nil {
+		return out, err
+	}
+	// Nothing is thrown away on the word of the analysis.
+	got := sha256.New()
+	if err := p.rebuild(got, bufio.NewReaderSize(io.NewSectionReader(plain, 0, p.plain), 1<<20), c.workers); err != nil || [32]byte(got.Sum(nil)) != sum {
+		return out, nil
+	}
+	layer, src, err := ociCut(plain, p.plain, p.diff, ociLayerDir+hex.EncodeToString(p.diff[:])+".tar")
+	if err != nil {
+		return out, err
+	}
+	rf, err := os.CreateTemp(tmp, "recipe-*")
+	if err != nil {
+		return out, err
+	}
+	defer rf.Close()
+	out.paths = append(out.paths, rf.Name())
+	text := p.encode()
+	atomic.AddInt64(&c.stats.RecipeBytes, int64(len(text)))
+	if _, err := rf.Write(text); err != nil {
+		return out, err
+	}
+	var more map[[32]byte]ociSrc
+	if out.recipe, more, err = ociCut(rf, int64(len(text)), sha256.Sum256(text), ociReplayDir+hex.EncodeToString(sum[:])); err != nil {
+		return out, err
+	}
+	out.src = map[[32]byte]ociSrc{}
+	maps.Copy(out.src, src)
+	maps.Copy(out.src, more)
+	out.layer = layer
+	return out, nil
+}
+
+// unsettled lists the compressed layers that nobody has analyzed yet.
+func (c *ociClient) unsettled(ctx context.Context) (out []string, err error) {
+	ix, err := c.index(ctx, 0)
+	if err != nil {
+		return nil, err
+	}
+	var roots, names, paths []string
+	for i := range ix.Entries {
+		roots = append(roots, ix.Entries[i].Digest)
+	}
+	docs, err := c.manifests(ctx, ix.gen, roots)
+	if err != nil {
+		return nil, err
+	}
+	seen := map[string]bool{}
+	for _, d := range slices.Sorted(maps.Keys(ociClosure(docs, roots))) {
+		if docs[d] == nil {
+			continue
+		}
+		for _, l := range docs[d].Layers {
+			if l.unsettled() && !seen[l.Digest] {
+				seen[l.Digest] = true
+				names = append(names, l.Digest)
+				paths = append(paths, ociPathOf(ociBlobDir, l.Digest), ociPathOf(ociReplayDir, l.Digest), ociPathOf(ociKeptDir, l.Digest))
+			}
+		}
+	}
+	had, err := c.get(ctx, ix.gen, "", 1, paths...)
+	if err != nil {
+		return nil, err
+	}
+	for i, d := range names {
+		if had.files[3*i].how != ociAbsent && had.files[3*i+1].how == ociAbsent && had.files[3*i+2].how == ociAbsent {
+			out = append(out, d)
+		}
+	}
+	return out, nil
+}
+
+// convert gives a blob its layer and recipe, or the mark that it has none, in one generation.
+func (c *ociClient) convert(ctx context.Context, digest, tmp string) error {
+	sum, _ := parseOCIDigest(digest)
+	c.mu.Lock()
+	local := c.local[sum]
+	delete(c.local, sum)
+	c.mu.Unlock()
+	if local == "" {
+		b, err := c.blob(ctx, 0, sum, false)
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil // removed meanwhile
+		} else if err != nil {
+			return err
+		}
+		defer b.close()
+		f, err := os.CreateTemp(tmp, "blob-*")
+		if err != nil {
+			return err
+		}
+		local = f.Name()
+		if err = cmp.Or(b.write(ctx, 0, b.size, f), f.Close()); err != nil {
+			os.Remove(local)
+			return err
+		}
+	}
+	defer os.Remove(local)
+	f, err := os.Open(local)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		return err
+	}
+	p, err := c.analyze(f, fi.Size(), sum, tmp)
+	if err != nil {
+		return err
+	}
+	defer p.drop()
+	if err := c.send(ctx, p.src, slices.Collect(maps.Keys(p.src)), true); err != nil {
+		return err
+	}
+	_, err = c.change(ctx, p.src, func(ix *ociIndex, set *ociSet) error {
+		raw, recipe, kept := ociPathOf(ociBlobDir, digest), ociPathOf(ociReplayDir, digest), ociPathOf(ociKeptDir, digest)
+		had, err := c.get(ctx, ix.gen, "", 1, raw, recipe, kept, cmp.Or(p.layer.path, "oci-layout"))
+		if err != nil {
+			return err
+		}
+		have := func(i int) bool { return had.files[i].how != ociAbsent }
+		if !have(0) || have(1) || have(2) {
+			return nil
+		}
+		if p.layer.path == "" {
+			set.files = append(set.files, ociFile{path: kept, how: ociInline, sum: sha256.Sum256(nil)})
+			return nil
+		}
+		if set.files = append(set.files, p.recipe); !have(3) {
+			set.files = append(set.files, p.layer)
+		}
+		newest, _, err := c.kept(ctx, ix)
+		if err == nil && !newest[digest] {
+			set.remove = append(set.remove, raw)
+		}
+		return err
+	})
+	return err
+}
+
+// settleAll converts what is left to convert.
+func (c *ociClient) settleAll(ctx context.Context, tmp string) (n int, err error) {
+	todo, err := c.unsettled(ctx)
+	if err != nil {
+		return 0, err
+	}
+	for _, d := range todo {
+		if err := c.convert(ctx, d, tmp); err != nil {
+			return n, fmt.Errorf("%s: %w", d, err)
+		}
+		n++
+	}
+	return n, nil
+}
+
+func (st *ociStaged) drop() {
+	if st.path != "" {
+		os.Remove(st.path)
+	}
+}
+
+// send stores chunks on the server, with ask only those it lacks.
+func (c *ociClient) send(ctx context.Context, src map[[32]byte]ociSrc, sums [][32]byte, ask bool) error {
+	if ask {
+		descs := make([]syncChunkDescriptor, len(sums))
+		for i, sum := range sums {
+			descs[i] = syncChunkDescriptor{hex.EncodeToString(sum[:]), src[sum].n}
+		}
+		missing, err := negotiateBulkMissing(c.cfg.Peer, c.caps, descs)
+		if err != nil {
+			return err
+		}
+		sums = slices.DeleteFunc(slices.Clone(sums), func(x [32]byte) bool { return !missing[hex.EncodeToString(x[:])] })
+	}
+	// In the order of the content, so that what is read together is stored together.
+	slices.SortFunc(sums, func(a, b [32]byte) int {
+		x, y := src[a], src[b]
+		return cmp.Or(strings.Compare(x.path, y.path), cmp.Compare(x.spans[0].off, y.spans[0].off))
+	})
+	var parts [][][32]byte
+	for len(sums) > 0 {
+		i, n := 0, int64(0)
+		for i < len(sums) && i < maxNativeStreamRecords && (i == 0 || n+src[sums[i]].n <= 2<<20) {
+			n += src[sums[i]].n
+			i++
+		}
+		parts, sums = append(parts, sums[:i]), sums[i:]
+	}
+	errs := make([]error, len(parts))
+	var failed atomic.Bool
+	parallelForState(len(parts), 4, 1, func() *packCompressor { return newBlockCompressor(true, 0) }, func(*packCompressor) {}, func(z *packCompressor, i int) {
+		if !failed.Load() {
+			if errs[i] = c.sendPart(ctx, src, parts[i], z); errs[i] != nil {
+				failed.Store(true)
+			}
+		}
+	})
+	return errors.Join(errs...)
+}
+
+func (c *ociClient) sendPart(ctx context.Context, src map[[32]byte]ociSrc, sums [][32]byte, z *packCompressor) error {
+	records, payloads := make([]nativeStreamRecord, len(sums)), make([][]byte, len(sums))
+	files := map[string]*os.File{}
+	defer func() {
+		for _, f := range files {
+			f.Close()
+		}
+	}()
+	logical := int64(0)
+	for i, sum := range sums {
+		x := src[sum]
+		f := files[x.path]
+		if f == nil {
+			var err error
+			if f, err = os.Open(x.path); err != nil {
+				return err
+			}
+			files[x.path] = f
+		}
+		data, err := x.read(f)
+		if err != nil {
+			return err
+		}
+		wire, codec := data, byte(packCodecRaw)
+		if c.cfg.Mbit != 0 {
+			if wire, codec = wireEncode(z, data); codec != packCodecRaw {
+				wire = bytes.Clone(wire)
+			}
+		}
+		records[i], payloads[i] = nativeStreamRecord{sum, uint32(x.n), uint32(len(wire)), codec}, wire
+		logical += x.n
+	}
+	err := postNativeStream(ctx, c.cfg.Peer, records, func(_ context.Context, emit func(int, []byte) error) error {
+		for i, p := range payloads {
+			if err := emit(i, p); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	if err == nil {
+		atomic.AddInt64(&c.stats.SentChunks, int64(len(sums)))
+		atomic.AddInt64(&c.stats.SentBytes, logical)
+		atomic.AddInt64(&c.stats.SentWire, nativeStreamWireBytes(records))
+	}
+	return err
+}
+
+// change publishes one generation. edit gets the head's index and fills in the commit; it runs again if another client was faster.
+func (c *ociClient) change(ctx context.Context, src map[[32]byte]ociSrc, edit func(ix *ociIndex, set *ociSet) error) (res BuildCommit, err error) {
+	for try := 0; try < 50; try++ {
+		if try > 0 {
+			time.Sleep(time.Duration(rand.IntN(20*try)) * time.Millisecond)
+		}
+		ix, err := c.index(ctx, 0)
+		if err != nil {
+			return res, err
+		}
+		set := &ociSet{gen: ix.gen, commit: ix.commit}
+		if err := edit(ix, set); err != nil {
+			return res, err
+		}
+		inline := func(path string, b []byte) {
+			set.files = append(set.files, ociFile{path: path, how: ociInline, sum: sha256.Sum256(b), size: int64(len(b)), data: b})
+		}
+		if text := ix.encode(); !bytes.Equal(text, ix.text) {
+			if len(text) > ociMaxInline {
+				return res, errors.New("too many images for one registry")
+			}
+			inline("index.json", text)
+		}
+		if ix.text == nil {
+			inline("oci-layout", []byte(`{"imageLayoutVersion":"1.0.0"}`))
+		}
+		if len(set.files)+len(set.remove) == 0 {
+			return BuildCommit{Status: "unchanged", Tree: c.cfg.Tree, Generation: ix.gen, Commitment: hex.EncodeToString(ix.commit[:])}, nil
+		}
+		body := set.encode()
+		if len(body) > ociMaxMessage {
+			return res, errors.New("too much for one commit")
+		}
+		for round := 0; ; round++ {
+			q := url.Values{"tree": {c.cfg.Tree}, "keep": {fmt.Sprint(c.cfg.Keep)}}
+			resp, data, err := c.cfg.Peer.signAndDo(ctx, http.MethodPost, zeros3ImagesPath+"?"+q.Encode(), body, map[string]string{"Content-Type": "application/octet-stream"})
+			if err != nil {
+				return res, err
+			}
+			atomic.AddInt64(&c.stats.MessageBytes, int64(len(body)))
+			if resp.StatusCode != http.StatusOK {
+				return res, nativeError(resp, data)
+			}
+			res = BuildCommit{}
+			if err := json.Unmarshal(data, &res); err != nil {
+				return res, err
+			}
+			if res.Status != "missing" {
+				break
+			}
+			if round == 5 {
+				return res, fmt.Errorf("the server still lacks %d chunks", len(res.Missing))
+			}
+			var again [][32]byte
+			for _, d := range res.Missing {
+				sum, err := decodeHexSHA256(d.SHA256)
+				if x, ok := src[sum]; err != nil || !ok || x.n != d.Length {
+					return res, errors.New("the server asks for a chunk that was not offered")
+				}
+				again = append(again, sum)
+			}
+			if err := c.send(ctx, src, again, false); err != nil {
+				return res, err
+			}
+		}
+		if res.Status == "committed" || res.Status == "unchanged" {
+			return res, nil
+		}
+	}
+	return res, errors.New("other clients change this registry all the time")
+}
+
+// ---- images -------------------------------------------------------------------
+
+const (
+	ociIndexType   = "application/vnd.oci.image.index.v1+json"
+	ociListType    = "application/vnd.docker.distribution.manifest.list.v2+json"
+	ociImageType   = "application/vnd.oci.image.manifest.v1+json"
+	ociDockerType  = "application/vnd.docker.distribution.manifest.v2+json"
+	ociRefName     = "org.opencontainers.image.ref.name"
+	ociRepoName    = "io.zeros3.repository"
+	ociPushed      = "io.zeros3.pushed"
+	ociMaxManifest = 4 << 20
+	ociDerived     = "plain/" // prefix of the repositories whose manifests name uncompressed layers
+)
+
+var (
+	ociNameRE = regexp.MustCompile(`^[a-z0-9]+((\.|_|__|-+)[a-z0-9]+)*(/[a-z0-9]+((\.|_|__|-+)[a-z0-9]+)*)*$`)
+	ociTagRE  = regexp.MustCompile(`^[a-zA-Z0-9_][a-zA-Z0-9._-]{0,127}$`)
+
+	errOCIManifest = errors.New("not a manifest that a registry can take")
+	errOCIUnknown  = errors.New("the registry has no such manifest")
+	errOCIBlob     = errors.New("the registry has no such blob")
+)
+
+type ociDesc struct {
+	MediaType   string            `json:"mediaType,omitempty"`
+	Digest      string            `json:"digest"`
+	Size        int64             `json:"size"`
+	URLs        []string          `json:"urls,omitempty"`
+	Annotations map[string]string `json:"annotations,omitempty"`
+}
+
+func ociDigest(sum [32]byte) string { return "sha256:" + hex.EncodeToString(sum[:]) }
+
+func parseOCIDigest(s string) (sum [32]byte, ok bool) {
+	h, ok := strings.CutPrefix(s, "sha256:")
+	if !ok || len(h) != 64 || strings.ToLower(h) != h {
+		return sum, false
+	}
+	sum, err := decodeHexSHA256(h)
+	return sum, err == nil
+}
+
+// ociDoc is a manifest or an index.
+type ociDoc struct {
+	body      []byte
+	mediaType string
+	Config    *ociDesc  `json:"config"`
+	Layers    []ociDesc `json:"layers"`
+	Manifests []ociDesc `json:"manifests"`
+}
+
+func (d *ociDoc) isIndex() bool { return d.mediaType == ociIndexType || d.mediaType == ociListType }
+
+func (d *ociDoc) blobs() []ociDesc {
+	if d.Config == nil {
+		return d.Layers
+	}
+	return append([]ociDesc{*d.Config}, d.Layers...)
+}
+
+func parseOCIDoc(body []byte, mediaType string) (*ociDoc, error) {
+	d := &ociDoc{body: body}
+	var t struct {
+		MediaType     string `json:"mediaType"`
+		SchemaVersion int    `json:"schemaVersion"`
+	}
+	if len(body) > ociMaxManifest || json.Unmarshal(body, d) != nil || json.Unmarshal(body, &t) != nil || t.SchemaVersion != 2 {
+		return nil, errOCIManifest
+	}
+	mediaType, _, _ = strings.Cut(mediaType, ";")
+	if d.mediaType = cmp.Or(strings.TrimSpace(mediaType), t.MediaType); t.MediaType != "" && t.MediaType != d.mediaType {
+		return nil, errOCIManifest
+	}
+	if d.mediaType == "" {
+		if d.mediaType = ociImageType; d.Config == nil {
+			d.mediaType = ociIndexType
+		}
+	}
+	switch d.mediaType {
+	case ociIndexType, ociListType:
+		if d.Config != nil || d.Layers != nil {
+			return nil, errOCIManifest
+		}
+	case ociImageType, ociDockerType:
+		if d.Config == nil || d.Manifests != nil {
+			return nil, errOCIManifest
+		}
+	default:
+		return nil, errOCIManifest
+	}
+	for _, x := range append(d.blobs(), d.Manifests...) {
+		if _, ok := parseOCIDigest(x.Digest); !ok || x.Size < 0 {
+			return nil, errOCIManifest
+		}
+	}
+	return d, nil
+}
+
+// ociIndex is index.json of a generation.
+type ociIndex struct {
+	gen     uint64
+	commit  [32]byte
+	text    []byte // nil: there is none yet
+	Entries []ociDesc
+}
+
+func (ix *ociIndex) encode() []byte {
+	out, _ := json.Marshal(struct {
+		SchemaVersion int       `json:"schemaVersion"`
+		MediaType     string    `json:"mediaType"`
+		Manifests     []ociDesc `json:"manifests"`
+	}{2, ociIndexType, append([]ociDesc{}, ix.Entries...)})
+	return out
+}
+
+func (c *ociClient) index(ctx context.Context, gen uint64) (*ociIndex, error) {
+	set, err := c.get(ctx, gen, "", 0, "index.json")
+	if err != nil {
+		return nil, err
+	}
+	ix := &ociIndex{gen: set.gen, commit: set.commit}
+	if set.files[0].how == ociAbsent {
+		return ix, nil
+	}
+	if ix.text, err = c.all(ctx, &set.files[0], ociMaxInline); err != nil {
+		return nil, err
+	}
+	var doc struct {
+		Manifests []ociDesc `json:"manifests"`
+	}
+	if err := json.Unmarshal(ix.text, &doc); err != nil {
+		return nil, fmt.Errorf("index.json: %w", err)
+	}
+	ix.Entries = doc.Manifests
+	return ix, nil
+}
+
+func (d *ociDesc) repo() string { return d.Annotations[ociRepoName] }
+func (d *ociDesc) tag() string  { return d.Annotations[ociRefName] }
+
+// find resolves a tag or a digest in a repository.
+func (ix *ociIndex) find(repo, ref string) *ociDesc {
+	for i := range ix.Entries {
+		if e := &ix.Entries[i]; e.repo() == repo && (e.tag() == ref || e.Digest == ref) {
+			return e
+		}
+	}
+	return nil
+}
+
+// set gives a repository a manifest, under a tag unless ref is its digest.
+func (ix *ociIndex) set(repo, ref string, d ociDesc, now time.Time) (replaced string) {
+	d.Annotations = map[string]string{ociRepoName: repo, ociPushed: now.UTC().Format(time.RFC3339Nano)}
+	if ref != d.Digest {
+		d.Annotations[ociRefName] = ref
+	}
+	for i := range ix.Entries {
+		e := &ix.Entries[i]
+		if e.repo() != repo {
+			continue
+		}
+		if e.Digest == d.Digest && (e.tag() == ref || ref == d.Digest) {
+			return "" // it is there
+		}
+		if ref != d.Digest && e.tag() == ref { // the tag moves on; the manifest stays under its digest
+			replaced = e.Digest
+			e.Annotations = maps.Clone(e.Annotations)
+			delete(e.Annotations, ociRefName)
+			if ix.count(repo, e.Digest) > 1 {
+				ix.Entries = slices.Delete(ix.Entries, i, i+1)
+			}
+			break
+		}
+	}
+	if ref != d.Digest { // no entry without a tag beside one that has one
+		ix.Entries = slices.DeleteFunc(ix.Entries, func(e ociDesc) bool { return e.repo() == repo && e.Digest == d.Digest && e.tag() == "" })
+	}
+	ix.Entries = append(ix.Entries, d)
+	return replaced
+}
+
+func (ix *ociIndex) count(repo, digest string) (n int) {
+	for i := range ix.Entries {
+		if e := &ix.Entries[i]; e.repo() == repo && e.Digest == digest {
+			n++
+		}
+	}
+	return n
+}
+
+// newest returns the digests of a repository's latest tagged manifests, the last pushed first.
+func (ix *ociIndex) newest(repo string) (out []string) {
+	var es []ociDesc
+	for _, e := range ix.Entries {
+		if e.repo() == repo && e.tag() != "" {
+			es = append(es, e)
+		}
+	}
+	slices.SortStableFunc(es, func(a, b ociDesc) int { return strings.Compare(b.Annotations[ociPushed], a.Annotations[ociPushed]) })
+	for _, e := range es {
+		if !slices.Contains(out, e.Digest) {
+			out = append(out, e.Digest)
+		}
+	}
+	return out
+}
+
+// manifests reads manifests of a generation and, from indexes, those below them. A missing one is left out.
+func (c *ociClient) manifests(ctx context.Context, gen uint64, digests []string) (map[string]*ociDoc, error) {
+	out := map[string]*ociDoc{}
+	for todo := digests; len(todo) > 0; {
+		var paths, names []string
+		asked := map[string]bool{}
+		c.mu.Lock()
+		for _, d := range todo {
+			if sum, ok := parseOCIDigest(d); ok && out[d] == nil && !asked[d] {
+				if out[d] = c.docs[d]; out[d] == nil {
+					delete(out, d)
+					paths, names = append(paths, ociBlobDir+hex.EncodeToString(sum[:])), append(names, d)
+				}
+				asked[d] = true
+			}
+		}
+		c.mu.Unlock()
+		if len(paths) > 0 {
+			set, err := c.get(ctx, gen, "", 0, paths...)
+			if err != nil {
+				return nil, err
+			}
+			for i := range set.files {
+				if set.files[i].how == ociAbsent {
+					continue
+				}
+				body, err := c.all(ctx, &set.files[i], ociMaxManifest)
+				if err != nil {
+					return nil, err
+				}
+				if ociDigest(sha256.Sum256(body)) != names[i] {
+					return nil, fmt.Errorf("%w: manifest %s", errRepMismatch, names[i])
+				}
+				doc, err := parseOCIDoc(body, "")
+				if err != nil {
+					return nil, fmt.Errorf("%s: %w", names[i], err)
+				}
+				out[names[i]] = doc
+				c.mu.Lock()
+				if len(c.docs) >= 1<<14 {
+					clear(c.docs)
+				}
+				c.docs[names[i]] = doc
+				c.mu.Unlock()
+			}
+		}
+		next := []string{}
+		for d := range asked {
+			if doc := out[d]; doc != nil {
+				for _, m := range doc.Manifests {
+					if out[m.Digest] == nil {
+						next = append(next, m.Digest)
+					}
+				}
+			}
+		}
+		todo = next
+	}
+	return out, nil
+}
+
+// closure returns the blobs that manifests and what they name need, manifests included.
+func ociClosure(docs map[string]*ociDoc, roots []string) map[string]bool {
+	out := map[string]bool{}
+	var add func(d string, depth int)
+	add = func(d string, depth int) {
+		if out[d] || depth > 8 {
+			return
+		}
+		out[d] = true
+		if doc := docs[d]; doc != nil {
+			for _, b := range doc.blobs() {
+				out[b.Digest] = true
+			}
+			for _, m := range doc.Manifests {
+				add(m.Digest, depth+1)
+			}
+		}
+	}
+	for _, r := range roots {
+		add(r, 0)
+	}
+	return out
+}
+
+func ociPathOf(dir, digest string) string { return dir + strings.TrimPrefix(digest, "sha256:") }
+
+// foreign tells whether a layer may be missing: its bytes are elsewhere.
+func (d *ociDesc) foreign() bool {
+	return len(d.URLs) > 0 || strings.Contains(d.MediaType, "nondistributable") || strings.Contains(d.MediaType, ".foreign.")
+}
+
+// putManifest publishes a manifest with the staged blobs it names as one generation.
+func (c *ociClient) putManifest(ctx context.Context, repo, ref, mediaType string, body []byte) (digest string, res BuildCommit, err error) {
+	doc, err := parseOCIDoc(body, mediaType)
+	if err != nil {
+		return "", res, err
+	}
+	digest = ociDigest(sha256.Sum256(body))
+	if strings.Contains(ref, ":") && ref != digest {
+		return "", res, fmt.Errorf("%w: its digest is %s", errOCIManifest, digest)
+	}
+	need := doc.blobs()
+	var staged []*ociStaged
+	src := map[[32]byte]ociSrc{}
+	c.mu.Lock()
+	for _, b := range need {
+		sum, _ := parseOCIDigest(b.Digest)
+		if st := c.staged[sum]; st != nil && !slices.Contains(staged, st) {
+			staged = append(staged, st)
+			maps.Copy(src, st.src)
+		}
+	}
+	c.mu.Unlock()
+	res, err = c.change(ctx, src, func(ix *ociIndex, set *ociSet) error {
+		var paths []string
+		for _, b := range need {
+			paths = append(paths, ociPathOf(ociBlobDir, b.Digest), ociPathOf(ociReplayDir, b.Digest))
+		}
+		paths = append(paths, ociPathOf(ociBlobDir, digest))
+		had, err := c.get(ctx, ix.gen, "", 1, paths...)
+		if err != nil {
+			return err
+		}
+		have := func(i int) bool { return had.files[i].how != ociAbsent }
+		added := map[string]bool{}
+		for i, b := range need {
+			sum, _ := parseOCIDigest(b.Digest)
+			k := slices.IndexFunc(staged, func(st *ociStaged) bool { return st.sum == sum })
+			switch {
+			case k >= 0 && staged[k].file.size != b.Size:
+				return fmt.Errorf("%w: %s has %d bytes", errOCIManifest, b.Digest, staged[k].file.size)
+			case have(2*i) || have(2*i+1) || added[b.Digest]:
+			case k >= 0:
+				added[b.Digest] = true
+				set.files = append(set.files, staged[k].file)
+			case !b.foreign():
+				return fmt.Errorf("%w: %s", errOCIBlob, b.Digest)
+			}
+		}
+		if !have(len(paths) - 1) {
+			set.files = append(set.files, ociFile{path: paths[len(paths)-1], how: ociInline, sum: sha256.Sum256(body), size: int64(len(body)), data: body})
+		}
+		before := ix.newest(repo)
+		replaced := ix.set(repo, ref, ociDesc{MediaType: doc.mediaType, Digest: digest, Size: int64(len(body))}, time.Now())
+		c.mu.Lock()
+		c.docs[digest] = doc
+		c.mu.Unlock()
+		if ref == digest {
+			return nil // a part of an index, or nothing that anybody pulls by name
+		}
+		return c.supersede(ctx, ix, set, append(before[:min(len(before), max(c.cfg.RawReleases, 1)+1)], replaced))
+	})
+	if err != nil {
+		return digest, res, err
+	}
+	c.mu.Lock()
+	for _, st := range staged {
+		if c.staged[st.sum] == st {
+			delete(c.staged, st.sum)
+			if st.path != "" && st.file.size > ociAlone && c.local[st.sum] == "" && slices.ContainsFunc(doc.Layers, func(l ociDesc) bool { return l.Digest == ociDigest(st.sum) }) {
+				c.local[st.sum] = st.path // for convert
+			} else {
+				st.drop()
+			}
+		}
+	}
+	c.mu.Unlock()
+	select {
+	case c.wake <- struct{}{}:
+	default:
+	}
+	return digest, res, nil
+}
+
+// kept returns the blobs of the releases whose compressed layers stay, and those releases.
+func (c *ociClient) kept(ctx context.Context, ix *ociIndex) (map[string]bool, []string, error) {
+	var keep []string
+	repos := map[string]bool{}
+	for i := range ix.Entries {
+		if r := ix.Entries[i].repo(); !repos[r] {
+			repos[r] = true
+			n := ix.newest(r)
+			keep = append(keep, n[:min(len(n), c.cfg.RawReleases)]...)
+		}
+	}
+	docs, err := c.manifests(ctx, ix.gen, keep)
+	return ociClosure(docs, keep), keep, err
+}
+
+// supersede drops the compressed blobs of releases that are no longer among the newest, where a recipe is there.
+func (c *ociClient) supersede(ctx context.Context, ix *ociIndex, set *ociSet, old []string) error {
+	kept, keep, err := c.kept(ctx, ix)
+	if err != nil {
+		return err
+	}
+	old = slices.DeleteFunc(old, func(d string) bool { return d == "" || slices.Contains(keep, d) })
+	docs, err := c.manifests(ctx, ix.gen, old)
+	if err != nil {
+		return err
+	}
+	var paths []string
+	for b := range ociClosure(docs, old) {
+		if docs[b] == nil && !kept[b] {
+			paths = append(paths, ociPathOf(ociBlobDir, b), ociPathOf(ociReplayDir, b))
+		}
+	}
+	slices.SortFunc(paths, func(a, b string) int { return strings.Compare(path.Base(a)+a, path.Base(b)+b) }) // pairs, in one order
+	had, err := c.get(ctx, ix.gen, "", 1, paths...)
+	if err != nil {
+		return err
+	}
+	for i := 0; i+1 < len(paths); i += 2 {
+		if had.files[i].how != ociAbsent && had.files[i+1].how != ociAbsent {
+			set.remove = append(set.remove, paths[i])
+		}
+	}
+	return nil
+}
+
+// remove drops a tag, or a manifest with all its tags; with its last name go those below it that only had their digest.
+func (c *ociClient) remove(ctx context.Context, repo, ref string) (BuildCommit, error) {
+	return c.drop(ctx, func(ix *ociIndex) error {
+		e := ix.find(repo, ref)
+		if e == nil {
+			return fmt.Errorf("%w: %s %s", errOCIUnknown, repo, ref)
+		}
+		digest := e.Digest
+		ix.Entries = slices.DeleteFunc(ix.Entries, func(x ociDesc) bool {
+			return x.repo() == repo && x.Digest == digest && (ref == digest || x.tag() == ref)
+		})
+		if ix.count(repo, digest) > 0 {
+			return nil
+		}
+		docs, err := c.manifests(ctx, ix.gen, []string{digest})
+		if err != nil {
+			return err
+		}
+		below := ociClosure(docs, []string{digest})
+		ix.Entries = slices.DeleteFunc(ix.Entries, func(x ociDesc) bool { return x.repo() == repo && x.tag() == "" && below[x.Digest] })
+		return nil
+	})
+}
+
+// prune drops every manifest that no tag leads to.
+func (c *ociClient) prune(ctx context.Context) (BuildCommit, error) {
+	return c.drop(ctx, func(ix *ociIndex) error {
+		ix.Entries = slices.DeleteFunc(ix.Entries, func(x ociDesc) bool { return x.tag() == "" })
+		return nil
+	})
+}
+
+// drop takes names away, and every file that no other manifest needs.
+func (c *ociClient) drop(ctx context.Context, take func(ix *ociIndex) error) (BuildCommit, error) {
+	return c.change(ctx, nil, func(ix *ociIndex, set *ociSet) error {
+		digests := func() (out []string) {
+			for i := range ix.Entries {
+				out = append(out, ix.Entries[i].Digest)
+			}
+			return out
+		}
+		all := digests()
+		ix.Entries = slices.Clone(ix.Entries)
+		if err := take(ix); err != nil {
+			return err
+		}
+		docs, err := c.manifests(ctx, ix.gen, all)
+		if err != nil {
+			return err
+		}
+		live, dead := ociClosure(docs, digests()), ociClosure(docs, all)
+		maps.DeleteFunc(dead, func(d string, _ bool) bool { return live[d] })
+		if len(dead) == 0 {
+			return nil
+		}
+		// Two blobs can have one layer: the recipes that stay say which layers do.
+		var paths []string
+		n := 0 // of those that go
+		for i, blobs := range []map[string]bool{dead, live} {
+			for _, b := range slices.Sorted(maps.Keys(blobs)) {
+				if docs[b] == nil {
+					paths = append(paths, ociPathOf(ociReplayDir, b))
+				}
+			}
+			if i == 0 {
+				n = len(paths)
+			}
+		}
+		had, err := c.get(ctx, ix.gen, "", 128, paths...)
+		if err != nil {
+			return err
+		}
+		layers, stay := map[string]bool{}, map[string]bool{}
+		for i := range had.files {
+			if had.files[i].how == ociAbsent {
+				continue
+			}
+			p, err := parseOCIReplay(had.files[i].data, true)
+			if err != nil {
+				return fmt.Errorf("%s: %w", paths[i], err)
+			}
+			l := ociLayerDir + hex.EncodeToString(p.diff[:]) + ".tar"
+			if i < n {
+				layers[l] = true
+				set.remove = append(set.remove, paths[i])
+			} else {
+				stay[l] = true
+			}
+		}
+		for _, l := range slices.Sorted(maps.Keys(layers)) {
+			if !stay[l] {
+				set.remove = append(set.remove, l)
+			}
+		}
+		for _, b := range slices.Sorted(maps.Keys(dead)) {
+			set.remove = append(set.remove, ociPathOf(ociBlobDir, b), ociPathOf(ociKeptDir, b))
+		}
+		return nil
+	})
+}
+
+// ---- derived manifests
+
+func ociPlainType(t string) (string, bool) {
+	switch t {
+	case "application/vnd.docker.image.rootfs.diff.tar.gzip":
+		return "application/vnd.docker.image.rootfs.diff.tar", true
+	case "application/vnd.docker.image.rootfs.foreign.diff.tar.gzip":
+		return t, false
+	}
+	return strings.CutSuffix(t, "+gzip")
+}
+
+// unsettled tells whether a layer has to be analyzed; a small one stays as it is.
+func (d *ociDesc) unsettled() bool {
+	_, ok := ociPlainType(d.MediaType)
+	return ok && d.Size > ociAlone && !d.foreign()
+}
+
+// derive returns the manifest whose layers are the uncompressed files of the one that digest names; that one itself if it has none.
+// The configuration is the same, so the image ID is; everything else follows from the original alone.
+func (c *ociClient) derive(ctx context.Context, gen uint64, digest string) (doc *ociDoc, settled bool, err error) {
+	docs, err := c.manifests(ctx, gen, []string{digest})
+	if err != nil {
+		return nil, false, err
+	}
+	if doc = docs[digest]; doc == nil {
+		return nil, false, errOCIUnknown
+	}
+	c.mu.Lock()
+	out := c.derived[digest]
+	c.mu.Unlock()
+	if out != nil {
+		return out, true, nil
+	}
+	var all map[string]json.RawMessage
+	var parts []map[string]json.RawMessage
+	field, list := "layers", doc.Layers
+	if doc.isIndex() {
+		field, list = "manifests", doc.Manifests
+	}
+	if err := json.Unmarshal(doc.body, &all); err != nil {
+		return nil, false, err
+	}
+	if len(all[field]) > 0 {
+		if err := json.Unmarshal(all[field], &parts); err != nil {
+			return nil, false, err
+		}
+	}
+	set := func(m map[string]json.RawMessage, name string, v any) { m[name], _ = json.Marshal(v) }
+	changed, partial := false, false
+	if doc.isIndex() {
+		for i, d := range list {
+			if docs[d.Digest] == nil {
+				partial = true // the push left it out, so far
+				continue
+			}
+			sub, settled, err := c.derive(ctx, gen, d.Digest)
+			if err != nil || !settled {
+				return doc, false, err
+			}
+			if to := ociDigest(sha256.Sum256(sub.body)); to != d.Digest {
+				set(parts[i], "digest", to)
+				set(parts[i], "size", len(sub.body))
+				changed = true
+			}
+		}
+	} else if len(list) > 0 {
+		var paths []string
+		for _, d := range list {
+			paths = append(paths, ociPathOf(ociReplayDir, d.Digest), ociPathOf(ociKeptDir, d.Digest))
+		}
+		had, err := c.get(ctx, gen, "", 128, paths...)
+		if err != nil {
+			return nil, false, err
+		}
+		for i, d := range list {
+			if d.unsettled() && had.files[2*i].how == ociAbsent && had.files[2*i+1].how == ociAbsent {
+				return doc, false, nil // still to be converted: until then the original, so that a digest given out stays good
+			}
+		}
+		for i, d := range list {
+			to, ok := ociPlainType(d.MediaType)
+			if !ok || had.files[2*i].how == ociAbsent {
+				continue
+			}
+			p, err := parseOCIReplay(had.files[2*i].data, true)
+			if err != nil {
+				return nil, false, err
+			}
+			set(parts[i], "mediaType", to)
+			set(parts[i], "digest", ociDigest(p.diff))
+			set(parts[i], "size", p.plain)
+			changed = true
+		}
+	}
+	if out = doc; changed {
+		set(all, field, parts)
+		body, err := json.Marshal(all) // sorted names: the same bytes every time
+		if err != nil {
+			return nil, false, err
+		}
+		if out, err = parseOCIDoc(body, doc.mediaType); err != nil {
+			return nil, false, err
+		}
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if len(c.derived) >= 1<<14 {
+		clear(c.derived)
+	}
+	if !partial {
+		c.derived[digest] = out
+	}
+	return out, true, nil
+}
+
+// manifest answers for a name in the registry.
+func (c *ociClient) manifest(ctx context.Context, repo, ref string) (*ociDoc, string, error) {
+	ix, err := c.index(ctx, 0)
+	if err != nil {
+		return nil, "", err
+	}
+	repo, plain := strings.CutPrefix(repo, ociDerived)
+	digest := ref
+	if e := ix.find(repo, ref); e != nil {
+		digest = e.Digest
+	} else if !strings.Contains(ref, ":") {
+		return nil, "", errOCIUnknown
+	} else {
+		// A manifest below an index, or a derived one: it follows from what the repository names.
+		var roots []string
+		for i := range ix.Entries {
+			if ix.Entries[i].repo() == repo {
+				roots = append(roots, ix.Entries[i].Digest)
+			}
+		}
+		docs, err := c.manifests(ctx, ix.gen, roots)
+		if err != nil {
+			return nil, "", err
+		}
+		if docs[ref] != nil {
+			return docs[ref], ref, nil
+		}
+		if !plain {
+			return nil, "", errOCIUnknown
+		}
+		for d := range docs {
+			if sub, _, err := c.derive(ctx, ix.gen, d); err != nil {
+				return nil, "", err
+			} else if ociDigest(sha256.Sum256(sub.body)) == ref {
+				return sub, ref, nil
+			}
+		}
+		return nil, "", errOCIUnknown
+	}
+	if plain {
+		doc, _, err := c.derive(ctx, ix.gen, digest)
+		if err != nil {
+			return nil, "", err
+		}
+		return doc, ociDigest(sha256.Sum256(doc.body)), nil
+	}
+	docs, err := c.manifests(ctx, ix.gen, []string{digest})
+	if err != nil {
+		return nil, "", err
+	}
+	if docs[digest] == nil {
+		return nil, "", errOCIUnknown
+	}
+	return docs[digest], digest, nil
+}
+
+// ---- the registry -------------------------------------------------------------
+
+// ociServer is the OCI distribution API over an ociClient.
+type ociServer struct {
+	c        *ociClient
+	ReadOnly bool
+	dir      string // uploads
+	mu       sync.Mutex
+	uploads  map[string]*ociUpload
+}
+
+type ociUpload struct {
+	mu   sync.Mutex
+	f    *os.File
+	h    hash.Hash
+	n    int64
+	at   time.Time
+	repo string
+	done bool
+}
+
+const ociUploadAge = 24 * time.Hour // of uploads and blobs that no manifest came for
+
+func newOCIServer(c *ociClient, readOnly bool) (*ociServer, error) {
+	s := &ociServer{c: c, ReadOnly: readOnly, uploads: map[string]*ociUpload{}}
+	if readOnly {
+		return s, nil
+	}
+	old, _ := filepath.Glob(filepath.Join(c.cfg.Dir, "uploads-*")) // of processes that died
+	for _, d := range old {
+		if fi, err := os.Stat(d); err == nil && time.Since(fi.ModTime()) > 2*ociUploadAge {
+			os.RemoveAll(d)
+		}
+	}
+	var err error
+	s.dir, err = os.MkdirTemp(c.cfg.Dir, "uploads-*")
+	return s, err
+}
+
+// settle converts pushed layers one after the other, those of an earlier process first.
+func (s *ociServer) settle(ctx context.Context) {
+	for ctx.Err() == nil {
+		var again <-chan time.Time
+		if _, err := s.c.settleAll(ctx, s.dir); err != nil && ctx.Err() == nil {
+			fmt.Fprintf(s.c.cfg.Log, "zeros3 oci: converting layers, to be tried again in a minute: %v\n", err)
+			again = time.After(time.Minute)
+		}
+		select {
+		case <-ctx.Done():
+		case <-again:
+		case <-s.c.wake:
+		}
+	}
+}
+
+func (s *ociServer) Close() {
+	if s.dir != "" {
+		os.RemoveAll(s.dir)
+	}
+}
+
+func ociFail(w http.ResponseWriter, status int, code, msg string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(map[string]any{"errors": []map[string]string{{"code": code, "message": msg}}})
+}
+
+func (s *ociServer) fail(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, errOCIUnknown):
+		ociFail(w, http.StatusNotFound, "MANIFEST_UNKNOWN", err.Error())
+	case errors.Is(err, fs.ErrNotExist):
+		ociFail(w, http.StatusNotFound, "BLOB_UNKNOWN", errOCIBlob.Error())
+	case errors.Is(err, errOCIBlob):
+		ociFail(w, http.StatusBadRequest, "MANIFEST_BLOB_UNKNOWN", err.Error())
+	case errors.Is(err, errOCIManifest):
+		ociFail(w, http.StatusBadRequest, "MANIFEST_INVALID", err.Error())
+	default:
+		if s.c.cfg.Log != nil {
+			fmt.Fprintf(s.c.cfg.Log, "zeros3 oci: %v\n", err)
+		}
+		ociFail(w, http.StatusBadGateway, "UNKNOWN", err.Error())
+	}
+}
+
+func (s *ociServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Docker-Distribution-Api-Version", "registry/2.0")
+	rest, ok := strings.CutPrefix(r.URL.Path, "/v2/")
+	get := r.Method == http.MethodGet || r.Method == http.MethodHead
+	if !ok || !get && s.ReadOnly {
+		if ok {
+			ociFail(w, http.StatusMethodNotAllowed, "UNSUPPORTED", "this registry is read-only")
+		} else {
+			http.NotFound(w, r)
+		}
+		return
+	}
+	if rest == "" && get {
+		w.Header().Set("Content-Type", "application/json")
+		io.WriteString(w, "{}")
+		return
+	}
+	if rest == "_catalog" && get {
+		s.list(w, r, "")
+		return
+	}
+	// NAME/manifests/REF, NAME/blobs/DIGEST, NAME/blobs/uploads/[ID], NAME/tags/list: a name may have any of these words itself.
+	repo, kind, arg := "", "", ""
+	if name, ok := strings.CutSuffix(rest, "/tags/list"); ok {
+		repo, kind = name, "tags"
+	} else if i := strings.LastIndex(rest, "/blobs/uploads"); i > 0 && (rest[i:] == "/blobs/uploads" || strings.HasPrefix(rest[i:], "/blobs/uploads/")) {
+		repo, kind, arg = rest[:i], "uploads", strings.TrimPrefix(strings.TrimPrefix(rest[i:], "/blobs/uploads"), "/")
+	} else if i := strings.LastIndexByte(rest, '/'); i > 0 {
+		arg = rest[i+1:]
+		for _, k := range []string{"manifests", "blobs"} {
+			if name, ok := strings.CutSuffix(rest[:i], "/"+k); ok {
+				repo, kind = name, k
+			}
+		}
+	}
+	if kind == "" {
+		ociFail(w, http.StatusNotFound, "UNSUPPORTED", "no such operation")
+		return
+	}
+	if len(repo) > 255 || !ociNameRE.MatchString(repo) {
+		ociFail(w, http.StatusBadRequest, "NAME_INVALID", "invalid repository name")
+		return
+	}
+	if !get && strings.HasPrefix(repo, ociDerived) {
+		ociFail(w, http.StatusMethodNotAllowed, "UNSUPPORTED", ociDerived+" holds manifests that follow from others; push without it")
+		return
+	}
+	switch {
+	case kind == "tags" && get:
+		s.list(w, r, repo)
+	case kind == "manifests":
+		s.manifest(w, r, repo, arg)
+	case kind == "blobs" && get:
+		s.blob(w, r, repo, arg)
+	case kind == "uploads" && !s.ReadOnly:
+		s.upload(w, r, repo, arg)
+	default:
+		ociFail(w, http.StatusMethodNotAllowed, "UNSUPPORTED", "no such operation")
+	}
+}
+
+// list answers with a page of the tags of a repository, or without one of the repositories.
+func (s *ociServer) list(w http.ResponseWriter, r *http.Request, repo string) {
+	ix, err := s.c.index(r.Context(), 0)
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	name, names := strings.TrimPrefix(repo, ociDerived), []string{}
+	known := false
+	for i := range ix.Entries {
+		e := &ix.Entries[i]
+		if repo == "" {
+			names = append(names, e.repo())
+		} else if e.repo() == name {
+			if known = true; e.tag() != "" {
+				names = append(names, e.tag())
+			}
+		}
+	}
+	if repo != "" && !known {
+		ociFail(w, http.StatusNotFound, "NAME_UNKNOWN", "no such repository")
+		return
+	}
+	slices.Sort(names)
+	names = slices.Compact(names)
+	q := r.URL.Query()
+	if last := q.Get("last"); last != "" {
+		i, found := slices.BinarySearch(names, last)
+		if found {
+			i++
+		}
+		names = names[i:]
+	}
+	if n, err := strconv.Atoi(q.Get("n")); err == nil && n >= 0 && n < len(names) {
+		if names = names[:n]; n > 0 {
+			w.Header().Set("Link", fmt.Sprintf(`<%s?n=%d&last=%s>; rel="next"`, r.URL.Path, n, url.QueryEscape(names[n-1])))
+		}
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if repo == "" {
+		json.NewEncoder(w).Encode(map[string]any{"repositories": names})
+		return
+	}
+	json.NewEncoder(w).Encode(map[string]any{"name": repo, "tags": names})
+}
+
+func (s *ociServer) manifest(w http.ResponseWriter, r *http.Request, repo, ref string) {
+	if _, ok := parseOCIDigest(ref); !ok && !ociTagRE.MatchString(ref) {
+		ociFail(w, http.StatusBadRequest, "MANIFEST_INVALID", "neither a tag nor a sha256 digest")
+		return
+	}
+	switch r.Method {
+	case http.MethodGet, http.MethodHead:
+		doc, digest, err := s.c.manifest(r.Context(), repo, ref)
+		if err != nil {
+			s.fail(w, err)
+			return
+		}
+		h := w.Header()
+		h.Set("Content-Type", doc.mediaType)
+		h.Set("Content-Length", strconv.Itoa(len(doc.body)))
+		h.Set("Docker-Content-Digest", digest)
+		h.Set("Etag", `"`+digest+`"`)
+		if r.Method == http.MethodGet {
+			w.Write(doc.body)
+		}
+	case http.MethodPut:
+		body, err := readAllLimited(r.Body, ociMaxManifest)
+		if err != nil {
+			ociFail(w, http.StatusRequestEntityTooLarge, "MANIFEST_INVALID", err.Error())
+			return
+		}
+		digest, _, err := s.c.putManifest(r.Context(), repo, ref, r.Header.Get("Content-Type"), body)
+		if err != nil {
+			s.fail(w, err)
+			return
+		}
+		w.Header().Set("Location", "/v2/"+repo+"/manifests/"+digest)
+		w.Header().Set("Docker-Content-Digest", digest)
+		w.WriteHeader(http.StatusCreated)
+	case http.MethodDelete:
+		if _, err := s.c.remove(r.Context(), repo, ref); err != nil {
+			s.fail(w, err)
+			return
+		}
+		w.WriteHeader(http.StatusAccepted)
+	default:
+		ociFail(w, http.StatusMethodNotAllowed, "UNSUPPORTED", "no such operation")
+	}
+}
+
+// stat returns the size of what a digest names; diff allows it to be a layer's DiffID.
+func (c *ociClient) stat(ctx context.Context, sum [32]byte, diff bool) (int64, error) {
+	c.mu.Lock()
+	st := c.staged[sum]
+	c.mu.Unlock()
+	if st != nil {
+		return st.file.size, nil
+	}
+	h := hex.EncodeToString(sum[:])
+	set, err := c.get(ctx, 0, "", 128, ociBlobDir+h, ociLayerDir+h+".tar", ociReplayDir+h)
+	if err != nil {
+		return 0, err
+	}
+	if set.files[0].how != ociAbsent {
+		return set.files[0].size, nil
+	}
+	if diff && set.files[1].how != ociAbsent {
+		return set.files[1].size, nil
+	}
+	if set.files[2].how == ociAbsent {
+		return 0, fs.ErrNotExist
+	}
+	p, err := parseOCIReplay(set.files[2].data, true)
+	if err != nil {
+		return 0, err
+	}
+	return p.blob, nil
+}
+
+func (s *ociServer) blob(w http.ResponseWriter, r *http.Request, repo, arg string) {
+	sum, ok := parseOCIDigest(arg)
+	plain := strings.HasPrefix(repo, ociDerived) // elsewhere a client that finds a DiffID would not push that blob
+	if !ok {
+		ociFail(w, http.StatusBadRequest, "DIGEST_INVALID", "not a sha256 digest")
+		return
+	}
+	h := w.Header()
+	h.Set("Docker-Content-Digest", arg)
+	h.Set("Content-Type", "application/octet-stream")
+	h.Set("Accept-Ranges", "bytes")
+	h.Set("Etag", `"`+arg+`"`)
+	if r.Method == http.MethodHead {
+		n, err := s.c.stat(r.Context(), sum, plain)
+		if err != nil {
+			s.fail(w, err)
+			return
+		}
+		h.Set("Content-Length", strconv.FormatInt(n, 10))
+		return
+	}
+	b, err := s.c.blob(r.Context(), 0, sum, plain)
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
+	defer b.close()
+	off, end := int64(0), b.size
+	if text, ok := strings.CutPrefix(r.Header.Get("Range"), "bytes="); ok && !strings.Contains(text, ",") {
+		from, to, _ := strings.Cut(text, "-")
+		a, e1 := strconv.ParseInt(from, 10, 64)
+		z, e2 := strconv.ParseInt(to, 10, 64)
+		switch {
+		case from == "" && e2 == nil: // the last z bytes
+			off = max(b.size-z, 0)
+		case e1 == nil && (to == "" || e2 == nil && z >= a):
+			if off = a; to != "" {
+				end = min(z+1, b.size)
+			}
+		}
+		if off < 0 || off >= b.size {
+			h.Set("Content-Range", fmt.Sprintf("bytes */%d", b.size))
+			ociFail(w, http.StatusRequestedRangeNotSatisfiable, "SIZE_INVALID", "no such range")
+			return
+		}
+		h.Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", off, end-1, b.size))
+	}
+	h.Set("Content-Length", strconv.FormatInt(end-off, 10))
+	if h.Get("Content-Range") != "" {
+		w.WriteHeader(http.StatusPartialContent)
+	}
+	if err := b.write(r.Context(), off, end, w); err != nil {
+		if r.Context().Err() == nil && s.c.cfg.Log != nil {
+			fmt.Fprintf(s.c.cfg.Log, "zeros3 oci: blob %s: %v\n", arg, err)
+		}
+		panic(http.ErrAbortHandler) // the client sees an answer that is cut short, never a wrong one
+	}
+}
+
+func (s *ociServer) expire() {
+	s.mu.Lock()
+	for id, u := range s.uploads {
+		if u.mu.TryLock() {
+			if time.Since(u.at) > ociUploadAge {
+				u.f.Close()
+				os.Remove(u.f.Name())
+				u.done = true
+				delete(s.uploads, id)
+			}
+			u.mu.Unlock()
+		}
+	}
+	s.mu.Unlock()
+	s.c.mu.Lock()
+	defer s.c.mu.Unlock()
+	for sum, st := range s.c.staged {
+		if time.Since(st.at) > ociUploadAge {
+			delete(s.c.staged, sum)
+			st.drop()
+		}
+	}
+}
+
+func (s *ociServer) upload(w http.ResponseWriter, r *http.Request, repo, id string) {
+	q := r.URL.Query()
+	created := func(digest string) {
+		w.Header().Set("Location", "/v2/"+repo+"/blobs/"+digest)
+		w.Header().Set("Docker-Content-Digest", digest)
+		w.WriteHeader(http.StatusCreated)
+	}
+	if id == "" {
+		if r.Method != http.MethodPost {
+			ociFail(w, http.StatusMethodNotAllowed, "UNSUPPORTED", "no such operation")
+			return
+		}
+		s.expire()
+		if m := q.Get("mount"); m != "" { // all repositories of a registry share their blobs
+			if sum, ok := parseOCIDigest(m); ok {
+				if _, err := s.c.stat(r.Context(), sum, false); err == nil {
+					created(m)
+					return
+				}
+			}
+		}
+		f, err := os.CreateTemp(s.dir, "blob-*")
+		if err != nil {
+			s.fail(w, err)
+			return
+		}
+		id = newUUIDv7()
+		u := &ociUpload{f: f, h: sha256.New(), at: time.Now(), repo: repo}
+		s.mu.Lock()
+		s.uploads[id] = u
+		s.mu.Unlock()
+		if q.Get("digest") == "" {
+			s.progress(w, repo, id, u, http.StatusAccepted)
+			return
+		}
+	}
+	s.mu.Lock()
+	u := s.uploads[id]
+	s.mu.Unlock()
+	if u == nil || u.repo != repo {
+		ociFail(w, http.StatusNotFound, "BLOB_UPLOAD_UNKNOWN", "no such upload")
+		return
+	}
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	if u.done {
+		ociFail(w, http.StatusNotFound, "BLOB_UPLOAD_UNKNOWN", "no such upload")
+		return
+	}
+	end := func(keep bool) {
+		u.done = true
+		u.f.Close()
+		if !keep {
+			os.Remove(u.f.Name())
+		}
+		s.mu.Lock()
+		delete(s.uploads, id)
+		s.mu.Unlock()
+	}
+	switch r.Method {
+	case http.MethodGet:
+		s.progress(w, repo, id, u, http.StatusNoContent)
+		return
+	case http.MethodDelete:
+		end(false)
+		w.WriteHeader(http.StatusNoContent)
+		return
+	case http.MethodPatch, http.MethodPut, http.MethodPost:
+	default:
+		ociFail(w, http.StatusMethodNotAllowed, "UNSUPPORTED", "no such operation")
+		return
+	}
+	if cr := r.Header.Get("Content-Range"); cr != "" {
+		from, _, _ := strings.Cut(strings.TrimPrefix(cr, "bytes "), "-")
+		if a, err := strconv.ParseInt(from, 10, 64); err != nil || a != u.n {
+			w.Header().Set("Range", fmt.Sprintf("0-%d", max(u.n-1, 0)))
+			ociFail(w, http.StatusRequestedRangeNotSatisfiable, "BLOB_UPLOAD_INVALID", "the upload goes on elsewhere")
+			return
+		}
+	}
+	n, err := io.Copy(io.MultiWriter(u.f, u.h), r.Body)
+	u.n, u.at = u.n+n, time.Now()
+	if err != nil {
+		if fi, serr := u.f.Stat(); serr != nil || fi.Size() != u.n { // file and hash no longer agree
+			end(false)
+		}
+		ociFail(w, http.StatusBadRequest, "BLOB_UPLOAD_INVALID", err.Error())
+		return
+	}
+	if r.Method == http.MethodPatch {
+		s.progress(w, repo, id, u, http.StatusAccepted)
+		return
+	}
+	digest := q.Get("digest")
+	sum, ok := parseOCIDigest(digest)
+	if !ok || [32]byte(u.h.Sum(nil)) != sum {
+		end(false)
+		ociFail(w, http.StatusBadRequest, "DIGEST_INVALID", "the bytes do not have this digest")
+		return
+	}
+	end(true)
+	if err := s.c.stage(r.Context(), u.f.Name(), u.n, sum, true); err != nil {
+		s.fail(w, err)
+		return
+	}
+	created(digest)
+}
+
+func (s *ociServer) progress(w http.ResponseWriter, repo, id string, u *ociUpload, status int) {
+	h := w.Header()
+	h.Set("Location", "/v2/"+repo+"/blobs/uploads/"+id)
+	h.Set("Docker-Upload-Uuid", id)
+	h.Set("Range", fmt.Sprintf("0-%d", max(u.n-1, 0)))
+	w.WriteHeader(status)
+}
+
+// ---- files of an image ----------------------------------------------------------
+
+// ociReaderAt reads a file by position. Chunks that hold headers come together at first, others when they are needed.
+type ociReaderAt struct {
+	c    *ociClient
+	ctx  context.Context
+	f    *ociFile
+	ends []int64
+	keep map[int][]byte
+	last []int // chunks brought on demand, oldest first
+	skim bool  // for archive/tar: it steps over content by reading its last byte, which it drops; none is fetched for that
+}
+
+func (c *ociClient) readerAt(ctx context.Context, f *ociFile) (*ociReaderAt, error) {
+	r := &ociReaderAt{c: c, ctx: ctx, f: f, keep: map[int][]byte{}}
+	if f.how == ociInline {
+		return r, nil
+	}
+	at, small := int64(0), map[int]int{}
+	for _, p := range f.pieces {
+		at += p.n
+		if r.ends = append(r.ends, at); p.chunk >= 0 && at%512 == 0 { // padding and headers end where content may begin
+			small[p.chunk]++
+		}
+	}
+	var want []chunkSum
+	var which []int
+	for k, n := range small {
+		if n > 1 {
+			want, which = append(want, f.chunks[k]), append(which, k)
+		}
+	}
+	got, err := c.load(ctx, want)
+	if err != nil {
+		return nil, err
+	}
+	for i, k := range which {
+		r.keep[k] = got[want[i].sum]
+	}
+	return r, nil
+}
+
+func (r *ociReaderAt) ReadAt(b []byte, off int64) (n int, err error) {
+	if off < 0 || off >= r.f.size {
+		return 0, io.EOF
+	}
+	if r.f.how == ociInline {
+		if n = copy(b, r.f.data[off:]); n < len(b) {
+			err = io.EOF
+		}
+		return n, err
+	}
+	i, _ := slices.BinarySearch(r.ends, off+1)
+	for ; n < len(b) && i < len(r.ends); i++ {
+		p := r.f.pieces[i]
+		skip := off + int64(n) - (r.ends[i] - p.n)
+		part := b[n:min(int64(len(b)), int64(n)+p.n-skip)]
+		if p.chunk < 0 {
+			clear(part)
+		} else {
+			data := r.keep[p.chunk]
+			if data == nil && r.skim && len(b) == 1 {
+				return 1, nil
+			}
+			if data == nil {
+				got, err := r.c.load(r.ctx, []chunkSum{r.f.chunks[p.chunk]})
+				if err != nil {
+					return n, err
+				}
+				data = got[r.f.chunks[p.chunk].sum]
+				if r.last = append(r.last, p.chunk); len(r.last) > 16 {
+					delete(r.keep, r.last[0])
+					r.last = r.last[1:]
+				}
+				r.keep[p.chunk] = data
+			}
+			copy(part, data[p.off+skip:])
+		}
+		n += len(part)
+	}
+	if n < len(b) {
+		err = io.EOF
+	}
+	return n, err
+}
+
+// ociNode is a file of an image: its header, and where its content is in a layer.
+type ociNode struct {
+	h     *tar.Header
+	layer *ociFile
+	off   int64
+}
+
+// rootfs reads the headers of all layers and returns what a runtime would unpack, by path.
+func (c *ociClient) rootfs(ctx context.Context, gen uint64, doc *ociDoc) (map[string]*ociNode, error) {
+	out := map[string]*ociNode{}
+	for _, l := range doc.Layers {
+		sum, _ := parseOCIDigest(l.Digest)
+		b, err := c.blob(ctx, gen, sum, true)
+		if err != nil {
+			return nil, fmt.Errorf("layer %s: %w", l.Digest, err)
+		}
+		b.close()
+		f := b.layer
+		if f == nil {
+			if f = b.file; !strings.HasSuffix(l.MediaType, ".tar") {
+				set, err := c.get(ctx, gen, "", 0, ociPathOf(ociReplayDir, l.Digest))
+				if err != nil {
+					return nil, err
+				}
+				if set.files[0].how != ociAbsent {
+					_, f, err = c.recipe(ctx, gen, &set.files[0])
+				} else {
+					f, err = c.inflate(ctx, f)
+				}
+				if err != nil {
+					return nil, fmt.Errorf("layer %s (%s): %w", l.Digest, l.MediaType, err)
+				}
+			}
+		}
+		at, err := c.readerAt(ctx, f)
+		if err != nil {
+			return nil, err
+		}
+		at.skim = true
+		sr := io.NewSectionReader(at, 0, f.size)
+		tr := tar.NewReader(sr)
+		added := map[string]*ociNode{}
+		below := func(dir string) {
+			for p := range out {
+				if dir == "." || strings.HasPrefix(p, dir+"/") {
+					delete(out, p)
+				}
+			}
+		}
+		for {
+			h, err := tr.Next()
+			if err == io.EOF {
+				break
+			} else if err != nil {
+				return nil, fmt.Errorf("layer %s: %w", l.Digest, err)
+			}
+			name := path.Clean("/" + h.Name)[1:]
+			if name == "" {
+				continue
+			}
+			dir, base := path.Split(name)
+			dir = path.Clean(dir)
+			if base == ".wh..wh..opq" { // hides what lower layers have here
+				below(dir)
+				continue
+			}
+			if gone, ok := strings.CutPrefix(base, ".wh."); ok {
+				gone = path.Join(dir, gone)
+				delete(out, gone)
+				below(gone)
+				continue
+			}
+			pos, _ := sr.Seek(0, io.SeekCurrent)
+			n := &ociNode{h, f, pos}
+			if h.Typeflag == tar.TypeLink {
+				to := path.Clean("/" + h.Linkname)[1:]
+				if t := cmp.Or(added[to], out[to]); t != nil {
+					n = t
+				}
+			}
+			added[name] = n
+		}
+		for name, n := range added {
+			if n.h.Typeflag != tar.TypeDir {
+				below(name)
+			}
+			out[name] = n
+		}
+	}
+	return out, nil
+}
+
+// inflate holds a layer in memory that has no recipe because it is small or its compressor is not known.
+func (c *ociClient) inflate(ctx context.Context, f *ociFile) (*ociFile, error) {
+	const most = 256 << 20
+	raw, err := c.all(ctx, f, most)
+	if err != nil {
+		return nil, err
+	}
+	z, err := gzip.NewReader(bytes.NewReader(raw))
+	if err != nil {
+		return nil, fmt.Errorf("its files cannot be read one by one: %w", err)
+	}
+	data, err := io.ReadAll(io.LimitReader(z, most+1))
+	if err == nil && len(data) > most {
+		err = errRepLimit
+	}
+	return &ociFile{path: f.path, how: ociInline, size: int64(len(data)), data: data}, err
+}
+
+// ociLookup follows symbolic links within the image.
+func ociLookup(files map[string]*ociNode, name string) (string, *ociNode, error) {
+	todo, at := strings.Split(strings.Trim(path.Clean("/"+name), "/"), "/"), ""
+	for hops := 0; len(todo) > 0; {
+		next := path.Join(at, todo[0])
+		n := files[next]
+		if todo = todo[1:]; n != nil && n.h.Typeflag == tar.TypeSymlink {
+			if hops++; hops > 40 {
+				return "", nil, fmt.Errorf("%s: %w", name, syscall.ELOOP)
+			}
+			to := n.h.Linkname
+			if !path.IsAbs(to) {
+				to = path.Join("/", at, to)
+			}
+			todo, at = append(strings.Split(strings.Trim(path.Clean(to), "/"), "/"), todo...), ""
+			continue
+		}
+		if n == nil && len(todo) == 0 {
+			return "", nil, fmt.Errorf("%s: %w", name, fs.ErrNotExist)
+		}
+		at = next
+	}
+	return at, files[at], nil
+}
+
+// ---- layouts --------------------------------------------------------------------
+
+// pushLayout publishes images of an OCI image layout, a directory. Without a tag every image that has one goes under its own.
+func (c *ociClient) pushLayout(ctx context.Context, dir, repo, tag string) (out []string, err error) {
+	raw, err := os.ReadFile(filepath.Join(dir, "index.json"))
+	if err != nil {
+		return nil, err
+	}
+	var ix struct {
+		Manifests []ociDesc `json:"manifests"`
+	}
+	if err := json.Unmarshal(raw, &ix); err != nil {
+		return nil, fmt.Errorf("index.json: %w", err)
+	}
+	todo := map[string]ociDesc{}
+	for _, d := range ix.Manifests {
+		if t := d.tag(); tag == "" && t != "" {
+			todo[t] = d
+		} else if tag != "" && (t == tag || len(ix.Manifests) == 1) {
+			todo[tag] = d
+		}
+	}
+	if len(todo) == 0 {
+		return nil, errors.New("the layout has no image of that tag")
+	}
+	file := func(d ociDesc) string {
+		return filepath.Join(dir, filepath.FromSlash(ociPathOf(ociBlobDir, d.Digest)))
+	}
+	var put func(d ociDesc, ref string) error
+	put = func(d ociDesc, ref string) error {
+		if _, ok := parseOCIDigest(d.Digest); !ok {
+			return errOCIManifest
+		}
+		body, err := os.ReadFile(file(d))
+		if err != nil {
+			return err
+		}
+		doc, err := parseOCIDoc(body, d.MediaType)
+		if err != nil {
+			return fmt.Errorf("%s: %w", d.Digest, err)
+		}
+		for _, m := range doc.Manifests {
+			if err := put(m, m.Digest); errors.Is(err, fs.ErrNotExist) {
+				continue // a layout may hold some of the platforms only
+			} else if err != nil {
+				return err
+			}
+		}
+		seen := map[string]bool{}
+		for _, b := range doc.blobs() {
+			sum, _ := parseOCIDigest(b.Digest)
+			if seen[b.Digest] || b.foreign() {
+				continue
+			}
+			seen[b.Digest] = true
+			if _, err := c.stat(ctx, sum, false); err == nil {
+				continue
+			} else if !errors.Is(err, fs.ErrNotExist) {
+				return err
+			}
+			got, n, err := func() (sum [32]byte, n int64, err error) {
+				f, err := os.Open(file(b))
+				if err != nil {
+					return sum, 0, err
+				}
+				defer f.Close()
+				h := sha256.New()
+				n, err = io.Copy(h, f)
+				return [32]byte(h.Sum(nil)), n, err
+			}()
+			if err != nil {
+				return err
+			}
+			if got != sum || n != b.Size {
+				return fmt.Errorf("%w: blob %s of the layout", errRepMismatch, b.Digest)
+			}
+			if err := c.stage(ctx, file(b), n, sum, false); err != nil {
+				return fmt.Errorf("%s: %w", b.Digest, err)
+			}
+		}
+		_, _, err = c.putManifest(ctx, repo, ref, d.MediaType, body)
+		return err
+	}
+	for _, t := range slices.Sorted(maps.Keys(todo)) {
+		if err := put(todo[t], t); err != nil {
+			return out, err
+		}
+		out = append(out, repo+":"+t+"@"+todo[t].Digest)
+	}
+	return out, nil
+}
+
+// pullLayout writes an image as an OCI image layout. Every blob is proven before it has its name.
+func (c *ociClient) pullLayout(ctx context.Context, repo, ref, dir string) (digest string, err error) {
+	doc, digest, err := c.manifest(ctx, repo, ref)
+	if err != nil {
+		return "", err
+	}
+	blobs := filepath.Join(dir, "blobs", "sha256")
+	if err := os.MkdirAll(blobs, 0o755); err != nil {
+		return "", err
+	}
+	file := func(d string) string { return filepath.Join(blobs, strings.TrimPrefix(d, "sha256:")) }
+	place := func(to string, write func(w io.Writer) error) error {
+		f, err := os.CreateTemp(blobs, ".tmp-*")
+		if err != nil {
+			return err
+		}
+		defer os.Remove(f.Name())
+		if err = write(f); err == nil {
+			err = f.Chmod(0o644)
+		}
+		if err = cmp.Or(err, f.Close()); err != nil {
+			return err
+		}
+		return os.Rename(f.Name(), to)
+	}
+	small := func(b []byte) func(io.Writer) error {
+		return func(w io.Writer) error { _, err := w.Write(b); return err }
+	}
+	var want []ociDesc
+	var walk func(doc *ociDoc, digest string) error
+	walk = func(doc *ociDoc, digest string) error {
+		for _, m := range doc.Manifests {
+			sub, d, err := c.manifest(ctx, repo, m.Digest)
+			if errors.Is(err, errOCIUnknown) {
+				continue
+			} else if err == nil {
+				err = walk(sub, d)
+			}
+			if err != nil {
+				return err
+			}
+		}
+		want = append(want, doc.blobs()...)
+		return place(file(digest), small(doc.body))
+	}
+	if err := walk(doc, digest); err != nil {
+		return "", err
+	}
+	slices.SortFunc(want, func(a, b ociDesc) int { return strings.Compare(a.Digest, b.Digest) })
+	want = slices.CompactFunc(want, func(a, b ociDesc) bool { return a.Digest == b.Digest })
+	errs := make([]error, len(want))
+	parallelFor(len(want), 3, 1, func(i int) {
+		d := want[i]
+		sum, _ := parseOCIDigest(d.Digest)
+		if fi, err := os.Stat(file(d.Digest)); err == nil && fi.Size() == d.Size { // of an earlier pull
+			if f, err := os.Open(file(d.Digest)); err == nil {
+				h := sha256.New()
+				io.Copy(h, f)
+				if f.Close(); [32]byte(h.Sum(nil)) == sum {
+					return
+				}
+			}
+		}
+		b, err := c.blob(ctx, 0, sum, true)
+		if errors.Is(err, fs.ErrNotExist) && d.foreign() {
+			return
+		}
+		if err == nil {
+			defer b.close()
+			err = place(file(d.Digest), func(w io.Writer) error { return b.write(ctx, 0, b.size, w) })
+		}
+		if err != nil {
+			errs[i] = fmt.Errorf("%s: %w", d.Digest, err)
+		}
+	})
+	if err := errors.Join(errs...); err != nil {
+		return "", err
+	}
+	entry := ociDesc{MediaType: doc.mediaType, Digest: digest, Size: int64(len(doc.body))}
+	if !strings.Contains(ref, ":") {
+		entry.Annotations = map[string]string{ociRefName: ref}
+	}
+	ix := ociIndex{Entries: []ociDesc{entry}}
+	if err := os.WriteFile(filepath.Join(dir, "oci-layout"), []byte(`{"imageLayoutVersion":"1.0.0"}`), 0o644); err != nil {
+		return "", err
+	}
+	return digest, os.WriteFile(filepath.Join(dir, "index.json"), ix.encode(), 0o644)
+}
+
+// ImageVerifyResult is what `oci verify` found.
+type ImageVerifyResult struct {
+	Generation uint64   `json:"generation"`
+	Manifests  int      `json:"manifests"`
+	Blobs      int      `json:"blobs"`
+	Bytes      int64    `json:"bytes"`
+	Rebuilt    int      `json:"rebuilt"`
+	Absent     []string `json:"absent,omitempty"` // named by an image and never pushed
+	Bad        []string `json:"bad,omitempty"`
+}
+
+// verify reads every blob that an image names, and rebuilds those that have a recipe, also where the blob is kept.
+func (c *ociClient) verify(ctx context.Context, gen uint64) (res ImageVerifyResult, err error) {
+	ix, err := c.index(ctx, gen)
+	if err != nil {
+		return res, err
+	}
+	res.Generation = ix.gen
+	var roots []string
+	for i := range ix.Entries {
+		roots = append(roots, ix.Entries[i].Digest)
+	}
+	docs, err := c.manifests(ctx, ix.gen, roots)
+	if err != nil {
+		return res, err
+	}
+	res.Manifests = len(docs)
+	var todo []string
+	for d := range ociClosure(docs, roots) {
+		if docs[d] == nil {
+			todo = append(todo, d)
+		}
+	}
+	slices.Sort(todo)
+	var mu sync.Mutex
+	parallelFor(len(todo), 2, 1, func(i int) {
+		sum, _ := parseOCIDigest(todo[i])
+		b, err := c.blob(ctx, ix.gen, sum, false)
+		if errors.Is(err, fs.ErrNotExist) {
+			mu.Lock()
+			res.Absent = append(res.Absent, todo[i])
+			mu.Unlock()
+			return
+		}
+		rebuilt := false
+		if err == nil {
+			defer b.close()
+			err = b.write(ctx, 0, b.size, io.Discard)
+			rebuilt = b.replay != nil
+		}
+		if err == nil && !rebuilt {
+			if set, e := c.get(ctx, ix.gen, "", 0, ociPathOf(ociReplayDir, todo[i])); e != nil {
+				err = e
+			} else if set.files[0].how != ociAbsent {
+				r := ociBlob{c: c, sum: sum, size: b.size}
+				if r.replay, r.layer, err = c.recipe(ctx, ix.gen, &set.files[0]); err == nil {
+					err = r.write(ctx, 0, r.size, io.Discard)
+					rebuilt = true
+				}
+			}
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		if err != nil {
+			res.Bad = append(res.Bad, fmt.Sprintf("%s: %v", todo[i], err))
+			return
+		}
+		res.Blobs++
+		res.Bytes += b.size
+		if rebuilt {
+			res.Rebuilt++
+		}
+	})
+	slices.Sort(res.Absent)
+	slices.Sort(res.Bad)
+	return res, ctx.Err()
+}
+
+const ociUsage = `usage: zeros3 oci COMMAND [flags]
+Container images, kept on a running server as generations of a file tree: layers uncompressed and shared file by file,
+every blob exactly as it was pushed.
+  create                    a new, empty registry; prints the ID of its tree
+  serve -tree ID            the registry for docker, containerd, podman, skopeo and others, on -listen. NAME is also there
+                            as plain/NAME, with uncompressed layers and the same image ID
+  push  -tree ID DIR NAME[:TAG]      publish images of an OCI image layout
+  pull  -tree ID NAME[:TAG|@DIGEST] DIR   write an image as an OCI image layout (plain/NAME: with uncompressed layers)
+  ls    -tree ID [NAME[:TAG] [PATH]]      repositories and tags; the files of an image, or those below a path of it
+  cat   -tree ID NAME[:TAG] PATH...       files out of an image, without the rest of it
+  settle -tree ID           convert the layers of earlier pushes that still are as they came (serve does so by itself)
+  rm    -tree ID NAME:TAG|NAME@DIGEST...  drop images and what only they need
+  prune -tree ID            drop every manifest that no tag leads to, as those that had a tag before it moved on
+  verify -tree ID           rebuild every blob and compare it with its digest
+serve has no users: it belongs on a loopback address, or behind a proxy that has them.
+`
+
+func ociRef(s string) (repo, ref string, err error) {
+	repo, ref, ok := strings.Cut(s, "@")
+	if _, good := parseOCIDigest(ref); ok && !good {
+		return "", "", fmt.Errorf("%q: not a sha256 digest", ref)
+	}
+	if !ok {
+		if repo, ref, ok = strings.Cut(s, ":"); !ok {
+			ref = "latest"
+		} else if !ociTagRE.MatchString(ref) {
+			return "", "", fmt.Errorf("%q: not a tag", ref)
+		}
+	}
+	if len(repo) > 255 || !ociNameRE.MatchString(repo) {
+		return "", "", fmt.Errorf("%q: not the name of a repository", repo)
+	}
+	return repo, ref, nil
+}
+
+func runOCI(args []string) {
+	if len(args) == 0 || !slices.Contains([]string{"create", "serve", "push", "pull", "ls", "cat", "settle", "rm", "prune", "verify"}, args[0]) {
+		fmt.Fprint(os.Stderr, ociUsage)
+		os.Exit(2)
+	}
+	cmd := args[0]
+	f := flag.NewFlagSet("oci "+cmd, flag.ExitOnError)
+	endpoint := f.String("endpoint", "http://127.0.0.1:9000", "ZeroS3 endpoint base URL")
+	accessKey := f.String("access-key", defaultAccessKeyID, "access key ID (default: AWS_ACCESS_KEY_ID)")
+	secretKey := f.String("secret-key", defaultSecretAccessKey, "secret access key (default: AWS_SECRET_ACCESS_KEY)")
+	region := f.String("region", defaultRegion, "SigV4 region (default: AWS_REGION)")
+	cfg := ociConfig{Log: os.Stderr, Mbit: -1}
+	var gen uint64
+	var listen string
+	var readOnly, public, verbose bool
+	cacheMiB := 0
+	if cmd != "create" {
+		f.StringVar(&cfg.Tree, "tree", "", "the registry: ID of its file tree")
+		f.StringVar(&cfg.Dir, "dir", "", "local directory for uploads and content seen before (default: zeros3-oci/ID in the user's cache directory)")
+		f.IntVar(&cfg.Mbit, "wire-link-mbit", -1, "rate of the link to the server, which decides whether content is compressed on it (-1: measure; 0: never)")
+		f.BoolVar(&verbose, "v", false, "report what was moved on standard error")
+	}
+	switch cmd {
+	case "serve", "pull", "ls", "cat":
+		f.IntVar(&cacheMiB, "cache-mib", 2048, "content of images kept in -dir for later pulls (0: none)")
+	}
+	switch cmd {
+	case "serve", "push", "rm", "prune", "settle":
+		f.IntVar(&cfg.RawReleases, "raw-releases", 1, "newest tagged releases of a repository whose compressed layers are kept as well, so that pulling them costs no rebuilding")
+		f.IntVar(&cfg.Keep, "keep", 1, "generations of the tree that a change leaves (0: all)")
+	case "ls", "cat", "verify":
+		f.Uint64Var(&gen, "gen", 0, "generation of the tree (0: the head)")
+	}
+	if cmd == "push" {
+		f.BoolVar(&cfg.Settle, "settle", true, "convert the layers before the command ends; if not, serve or settle does it later")
+	}
+	if cmd == "serve" {
+		f.StringVar(&listen, "listen", "127.0.0.1:5000", "address of the registry")
+		f.BoolVar(&readOnly, "readonly", false, "refuse pushes and deletions")
+		f.BoolVar(&public, "public", false, "allow an address that is not loopback: whoever reaches it can read, and without -readonly write")
+	}
+	f.Parse(args[1:])
+	applyCredentialEnvFallback(f, accessKey, secretKey, region)
+	cfg.Peer = syncClientConfig{Endpoint: *endpoint, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}, Region: *region}
+	fail := func(err error) {
+		fmt.Fprintf(os.Stderr, "zeros3: oci %s: %v\n", cmd, err)
+		os.Exit(1)
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	n, ok := f.NArg(), true
+	switch cmd {
+	case "create", "serve", "settle", "prune", "verify":
+		ok = n == 0
+	case "push", "pull":
+		ok = n == 2
+	case "ls":
+		ok = n <= 2
+	case "cat":
+		ok = n >= 2
+	case "rm":
+		ok = n >= 1
+	}
+	if !ok || cmd != "create" && cfg.Tree == "" || cfg.RawReleases < 0 || cfg.Keep < 0 || cacheMiB < 0 {
+		fmt.Fprint(os.Stderr, ociUsage)
+		os.Exit(2)
+	}
+	if cmd == "create" {
+		resp, data, err := cfg.Peer.signAndDo(ctx, http.MethodPost, zeros3ImagesPath+"?create=1", nil, nil)
+		if err == nil && resp.StatusCode != http.StatusOK {
+			err = nativeError(resp, data)
+		}
+		var res BuildCommit
+		if err == nil {
+			err = json.Unmarshal(data, &res)
+		}
+		if err != nil {
+			fail(err)
+		}
+		fmt.Println(res.Tree)
+		return
+	}
+	cfg.CacheBytes = int64(cacheMiB) << 20
+	if cfg.Dir == "" {
+		base, err := os.UserCacheDir()
+		if err != nil {
+			fail(err)
+		}
+		cfg.Dir = filepath.Join(base, "zeros3-oci", filepath.Base(cfg.Tree))
+	}
+	c, err := newOCIClient(cfg)
+	if err != nil {
+		fail(err)
+	}
+	if cmd == "serve" {
+		err = c.serve(ctx, listen, readOnly, public)
+	} else {
+		err = c.command(ctx, cmd, f.Args(), gen, os.Stdout)
+	}
+	if verbose {
+		b, _ := json.Marshal(&c.stats)
+		fmt.Fprintf(os.Stderr, "zeros3 oci: %s\n", b)
+	}
+	if err != nil {
+		fail(err)
+	}
+}
+
+func (c *ociClient) serve(ctx context.Context, listen string, readOnly, public bool) error {
+	host, _, err := net.SplitHostPort(listen)
+	if err != nil {
+		return err
+	}
+	if ip := net.ParseIP(host); !public && host != "localhost" && (ip == nil || !ip.IsLoopback()) {
+		return fmt.Errorf("%s can be reached from elsewhere and a registry has no users; -public allows it", listen)
+	}
+	s, err := newOCIServer(c, readOnly)
+	if err != nil {
+		return err
+	}
+	defer s.Close()
+	if _, err := c.index(ctx, 0); err != nil {
+		return err
+	}
+	l, err := net.Listen("tcp", listen)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintf(os.Stderr, "zeros3 oci: registry on %s\n", l.Addr())
+	var settling sync.WaitGroup
+	defer settling.Wait()
+	if ctx, cancel := context.WithCancel(ctx); !readOnly {
+		defer cancel()
+		settling.Go(func() { s.settle(ctx) })
+	} else {
+		cancel()
+	}
+	srv := &http.Server{Handler: s, ReadHeaderTimeout: 30 * time.Second, IdleTimeout: 2 * time.Minute}
+	go func() {
+		<-ctx.Done()
+		end, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		srv.Shutdown(end)
+	}()
+	if err := srv.Serve(l); !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	return nil
+}
+
+func (c *ociClient) command(ctx context.Context, cmd string, args []string, gen uint64, out io.Writer) error {
+	switch cmd {
+	case "push":
+		repo, ref, err := ociRef(args[1])
+		if err != nil {
+			return err
+		}
+		if strings.HasPrefix(repo, ociDerived) || strings.Contains(ref, ":") {
+			return fmt.Errorf("%s: push to a tag, not below %s", args[1], ociDerived)
+		}
+		if !strings.Contains(args[1], ":") {
+			ref = ""
+		}
+		done, err := c.pushLayout(ctx, args[0], repo, ref)
+		for _, d := range done {
+			fmt.Fprintln(out, d)
+		}
+		if err == nil && c.cfg.Settle {
+			err = c.command(ctx, "settle", nil, 0, io.Discard)
+		}
+		return err
+	case "pull":
+		repo, ref, err := ociRef(args[0])
+		if err != nil {
+			return err
+		}
+		digest, err := c.pullLayout(ctx, repo, ref, args[1])
+		if err == nil {
+			fmt.Fprintln(out, digest)
+		}
+		return err
+	case "settle":
+		tmp, err := os.MkdirTemp(c.cfg.Dir, "uploads-*")
+		if err != nil {
+			return err
+		}
+		defer os.RemoveAll(tmp)
+		n, err := c.settleAll(ctx, tmp)
+		fmt.Fprintf(out, "%d layers converted\n", n)
+		return err
+	case "rm":
+		for _, a := range args {
+			repo, ref, err := ociRef(a)
+			if err != nil {
+				return err
+			}
+			if !strings.ContainsAny(a, ":@") {
+				return fmt.Errorf("%s: name a tag or a digest", a)
+			}
+			if _, err := c.remove(ctx, repo, ref); err != nil {
+				return err
+			}
+		}
+		return nil
+	case "prune":
+		_, err := c.prune(ctx)
+		return err
+	case "verify":
+		res, err := c.verify(ctx, gen)
+		if err != nil {
+			return err
+		}
+		b, _ := json.Marshal(res)
+		fmt.Fprintf(out, "%s\n", b)
+		if len(res.Bad) > 0 {
+			return fmt.Errorf("%d blobs are damaged", len(res.Bad))
+		}
+		return nil
+	}
+	ix, err := c.index(ctx, gen)
+	if err != nil {
+		return err
+	}
+	if len(args) == 0 {
+		for i := range ix.Entries {
+			e := &ix.Entries[i]
+			fmt.Fprintf(out, "%s:%s@%s\t%s\n", e.repo(), cmp.Or(e.tag(), "-"), e.Digest, e.Annotations[ociPushed])
+		}
+		return nil
+	}
+	repo, ref, err := ociRef(args[0])
+	if err != nil {
+		return err
+	}
+	e := ix.find(repo, ref)
+	if e == nil {
+		return fmt.Errorf("%w: %s", errOCIUnknown, args[0])
+	}
+	digest := e.Digest
+	docs, err := c.manifests(ctx, ix.gen, []string{digest})
+	if err != nil {
+		return err
+	}
+	doc := docs[digest]
+	if doc != nil && doc.isIndex() { // the platform this program runs on, or else the first that is there
+		doc = ociPlatform(docs, doc)
+	}
+	if doc == nil {
+		return errOCIUnknown
+	}
+	files, err := c.rootfs(ctx, ix.gen, doc)
+	if err != nil {
+		return err
+	}
+	if cmd == "cat" {
+		for _, a := range args[1:] {
+			name, n, err := ociLookup(files, a)
+			if err != nil {
+				return err
+			}
+			if n == nil || n.h.Typeflag != tar.TypeReg {
+				return fmt.Errorf("%s is no file", cmp.Or(name, "/"))
+			}
+			if err := c.stream(ctx, n.layer, n.off, n.off+n.h.Size, out); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	below := ""
+	if len(args) == 2 {
+		if below, _, err = ociLookup(files, args[1]); err != nil {
+			return err
+		}
+	}
+	w := bufio.NewWriter(out)
+	for _, p := range slices.Sorted(maps.Keys(files)) {
+		if below == "" || p == below || strings.HasPrefix(p, below+"/") {
+			h := files[p].h
+			to := ""
+			if h.Typeflag == tar.TypeSymlink {
+				to = " -> " + h.Linkname
+			}
+			name := p + to
+			if strings.ContainsFunc(name, func(r rune) bool { return !unicode.IsPrint(r) }) {
+				name = strconv.Quote(name)
+			}
+			fmt.Fprintf(w, "%s %5d:%-5d %12d %s\n", h.FileInfo().Mode(), h.Uid, h.Gid, h.Size, name)
+		}
+	}
+	return w.Flush()
+}
+
+func ociPlatform(docs map[string]*ociDoc, ix *ociDoc) (first *ociDoc) {
+	var list struct {
+		Manifests []struct {
+			Digest   string `json:"digest"`
+			Platform struct {
+				Architecture string `json:"architecture"`
+				OS           string `json:"os"`
+			} `json:"platform"`
+		} `json:"manifests"`
+	}
+	json.Unmarshal(ix.body, &list)
+	for _, m := range list.Manifests {
+		d := docs[m.Digest]
+		if d == nil || d.isIndex() {
+			continue
+		}
+		if m.Platform.OS == "linux" && m.Platform.Architecture == runtime.GOARCH {
+			return d
+		}
+		if first == nil {
+			first = d
+		}
+	}
+	return first
+}
+
+// =============================================================================
 // 17. Lifecycle / main
 // =============================================================================
 
@@ -239331,6 +243190,8 @@ func main() {
 		runTransfer(args)
 	case "gocache":
 		runGocache(args)
+	case "oci":
+		runOCI(args)
 	case "stream":
 		runStream(args)
 	case "capture":
