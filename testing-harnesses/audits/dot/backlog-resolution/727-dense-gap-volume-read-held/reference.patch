@@ -1,0 +1,21 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -184392,10 +184392,16 @@
+ 	base.refs.Add(1)
+ 	d.mu.RUnlock()
+ 	defer base.release()
+-	for _, r := range need {
+-		if err := base.readAt(p[r[0]-off:r[1]-off], r[0]); err != nil {
++	if backlog716Enable.Load() && backlog716Eligible(base, p, off, need) {
++		if err := backlog716Read(base, p, off, need); err != nil {
+ 			return 0, seq, err
+ 		}
++	} else {
++		for _, r := range need {
++			if err := base.readAt(p[r[0]-off:r[1]-off], r[0]); err != nil {
++				return 0, seq, err
++			}
++		}
+ 	}
+ 	if len(p) < want {
+ 		return len(p), seq, io.EOF
