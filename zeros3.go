@@ -3731,8 +3731,8 @@ func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions, 
 //	                  stream decoded from a reset model, or "ZSND" + that stream
 //	                  for the pack's second copy, whose logical bytes are
 //	                  "ZSND" + the dictionary; overhead, like codec 3
-//	codecs 8 and 9, 12 to 14: a constructed reference's pages, its context and the records relative to it (DF132, DF137,
-//	                  section 4b4)
+//	codecs 8 and 9, 12 to 14, 16: a constructed reference's pages, its context and the records relative to it (DF132, DF137,
+//	                  DF194, section 4b4)
 //	codec 10 static   payload is one static-column block (DF135, section 4b3, store
 //	                  feature "packstatic") that decodes to exactly logical_len
 //	                  bytes; 0 < stored_len < logical_len
@@ -15628,7 +15628,7 @@ func scCopyDict(out, dict, lits []byte, nl int, tok []byte, dist, lls, mls []uin
 		lp += ll
 		op = at + ml
 		if d > at {
-			if d <= 0 || d-at > len(dict) {
+			if d-at > len(dict) {
 				return false
 			}
 			s := dict[len(dict)-(d-at):]
@@ -15680,7 +15680,8 @@ func scCopyDict(out, dict, lits []byte, nl int, tok []byte, dist, lls, mls []uin
 //	          block (section 4b3). All pages are the pack's first records. A page is named by SHA-256(refPageMagic || bytes),
 //	          never by the digest of its bytes, so no chunk lookup can resolve to it.
 //	codec 13  the context, after the last page, at most one: raw or one static block, named by SHA-256(refCtxMagic || bytes).
-//	codec 16  a page after the first of a reference with an anchor (DF194): raw, or 8 KiB units coded against the first page.
+//	codec 16  a page after the first of a reference with an anchor (DF194): raw, or 8 KiB units coded against the first page, which
+//	          is one to eight units long.
 //	          Named like codec 12. Payload: the codes of the five columns of section 4b3 (0; 1 | the only byte; 2 | last symbol |
 //	          code lengths), for each unit its u16 stored length (bit 15: raw) and the first 16 bytes of its SHA-256, the units.
 //	          A unit is a block of section 4b3 without the codes: a column of a coded kind is its streams, four from 512 symbols.
@@ -15700,8 +15701,8 @@ func scCopyDict(out, dict, lits []byte, nl int, tok []byte, dist, lls, mls []uin
 // yet supply, and programs relative to a reference of programs save little or nothing and widen what a read must fetch.
 //
 // The anchor (DF194). A record takes a few KiB from three or four pages, and a read had to decode, check and hold all of them:
-// 240 KiB for a chunk. Pages cut small lose their history and grow. So a reference of three pages or more begins with a page of what
-// its other pages have in common (COVER). It is their history, whole, for each unit alone, and records copy from it where they
+// 240 KiB for a chunk. Pages cut small lose their history and grow. So a reference of three pages or more begins with 32 to 64 KiB of
+// what its other pages have in common (COVER). It is their history, whole, for each unit alone, and records copy from it where they
 // can. A read decodes the units it copies from and the anchor, which stays in the page cache because every read of the pack uses it.
 //
 // A joined pack (DF159, feature "packjoin1") holds the records of several packs as they were, each part led by its reference, if it
@@ -17461,7 +17462,7 @@ func choosePackReference(batch []compactCandidate, read func([32]byte) ([]byte, 
 // packAnchorOn gives references an anchor (tests and measurements vary it).
 var packAnchorOn = true
 
-// refAnchorShare is the part of a reference its anchor takes, refAnchorPages the pages it needs to have one.
+// refAnchorShare is the part of a reference its anchor takes, refAnchorLeast the least, refAnchorPages the pages it needs to have one.
 var refAnchorShare, refAnchorLeast, refAnchorPages = 12, 4, 3
 
 // refAnchor is what the blocks of a reference have in common, in whole units, or nil: too few pages.

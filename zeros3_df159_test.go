@@ -437,8 +437,9 @@ func FuzzDF159Parts(f *testing.F) {
 	f.Add([]byte{4, 3, 0, 0, 0, 1, 2, 4, 0, 1, 2, 2}, byte(1))
 	f.Add([]byte{0, 1, 0, 2}, byte(0))
 	f.Add([]byte{5, 6, 5, 6}, byte(2))
+	f.Add([]byte{0, 2, 0, 8, 2}, byte(9))
 	dir := f.TempDir()
-	codecs := []byte{packCodecRefPage2, packCodecRefCtx, packCodecRel2, packCodecStatic, packCodecRaw, packCodecRefPage, packCodecRel, packCodecPreset}
+	codecs := []byte{packCodecRefPage2, packCodecRefCtx, packCodecRel2, packCodecStatic, packCodecRaw, packCodecRefPage, packCodecRel, packCodecPreset, packCodecRefUnits}
 	f.Fuzz(func(t *testing.T, seq []byte, short byte) {
 		if len(seq) == 0 || len(seq) > 600 {
 			return
@@ -507,7 +508,7 @@ func FuzzDF159Parts(f *testing.F) {
 		ver := fileRefs(bytes.NewReader(out), got)
 		var last []uint64
 		for i, e := range got {
-			if e.codec == packCodecRefPage || e.codec == packCodecRefPage2 {
+			if isRefRecord(e.codec) && e.codec != packCodecRefCtx {
 				if i > 0 && !isRefRecord(got[i-1].codec) {
 					last = nil
 				}

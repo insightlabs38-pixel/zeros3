@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"container/list"
 	"encoding/binary"
 	"fmt"
 	"math/rand/v2"
@@ -51,12 +52,14 @@ func df194Pages() (anchor []byte, pages map[string][]byte) {
 		return b[:n]
 	}
 	noise := mix(refPage2Size)
-	copy(noise[2*refUnitSize:], genRandomBytes(5, refUnitSize)) // a unit that stays raw
+	x := b5Text(88, 3000)
+	alike := bytes.Repeat(slices.Concat(x, b5Text(89, refUnitSize-2*len(x)), x), 5) // each unit repeats its beginning, where the last one did
+	copy(noise[2*refUnitSize:], genRandomBytes(5, refUnitSize))                     // a unit that stays raw
 	return anchor, map[string][]byte{
 		"mixed": mix(refPage2Size), "short": mix(3*refUnitSize + 77), "one byte": {7}, "tiny": mix(40), "a unit": mix(refUnitSize),
 		"the anchor": slices.Clone(anchor), "its end, then its beginning": slices.Concat(anchor[len(anchor)-3000:], anchor[:5000], anchor[len(anchor)-7:]),
 		"one value": bytes.Repeat([]byte{'x'}, 50000), "short periods": append(bytes.Repeat([]byte("ab"), 9000), bytes.Repeat([]byte("abcdefghijk"), 3000)...),
-		"other text": b5Text(77, refPage2Size), "random": genRandomBytes(1, refPage2Size), "raw unit": noise,
+		"other text": b5Text(77, refPage2Size), "random": genRandomBytes(1, refPage2Size), "raw unit": noise, "units alike": alike,
 	}
 }
 
@@ -412,5 +415,106 @@ func TestDF194PoorUnits(t *testing.T) {
 	}
 	if m[refPageUnits+60000/refUnitSize] == 0 {
 		t.Errorf("a rich unit was left out: %v", m)
+	}
+}
+
+// TestDF194Joined: a pack of several parts, with and without anchors, gives every record of each part its own reference, in readers and in checks.
+func TestDF194Joined(t *testing.T) {
+	l := newAuthLab(t)
+	skip := func(_ compactCandidate, err error) error { return err }
+	var doomed []packUsage
+	entries, paths, want := map[int32][]packEntry{}, map[int32]string{}, map[[32]byte][]byte{}
+	var batch []compactCandidate
+	seen := map[[32]byte]bool{}
+	for i, objs := range []map[string][]byte{df194Collection(11, 90), df132Collection(12, 40), df194Collection(13, 90)} {
+		b, read := df35Batch(df132Values(objs))
+		p, es, err := l.s.stagePack(tierHot, b, read, skip, newPackCompressor())
+		mustOK(t, err)
+		if es[1].codec == packCodecRefUnits != (i != 1) {
+			t.Fatalf("part %d: %v", i, df137Codecs(es))
+		}
+		info, err := l.s.publishPack(tierHot, p, es)
+		mustOK(t, err)
+		if p = info.path; !joinable(p, seen) {
+			t.Fatalf("part %d cannot be joined", i)
+		}
+		doomed = append(doomed, packUsage{idx: int32(i)})
+		entries[int32(i)], paths[int32(i)] = es, p
+		for _, c := range b {
+			d, err := read(c.sum)
+			mustOK(t, err)
+			want[c.sum] = bytes.Clone(d)
+		}
+		batch = append(batch, b...)
+	}
+	staged, es, err := l.s.stageJoined(tierHot, doomed, entries, paths, batch, skip, 0, packEncoding{}, new([32]byte))
+	mustOK(t, err)
+	info, err := l.s.publishPack(tierHot, staged, es)
+	mustOK(t, err)
+	mustOK(t, checkPackRecords(info.path))
+	st := l.s.packSnap()
+	for range 2 { // from the pack, then from the page cache
+		df33ResetDicts()
+		n := 0
+		for sum, d := range want {
+			var locs [4]packLoc
+			for _, loc := range st.appendLocs(locs[:0], sum) {
+				if got, err := st.readPackedT(sum, loc, nil, nil); err != nil || !bytes.Equal(got, d) {
+					t.Fatalf("record %x: %v", sum[:6], err)
+				}
+				n++
+			}
+		}
+		if n != 2*len(want) {
+			t.Fatalf("%d copies of %d records", n, len(want))
+		}
+	}
+}
+
+// TestDF194PageCache: a page's units are found one by one; a page that is short a second time is wanted whole while there is room and by the
+// unit when there is none; what is kept is counted once and leaves with its page.
+func TestDF194PageCache(t *testing.T) {
+	r := &packRefs{}
+	for i := range 4 {
+		e := packEntry{codec: packCodecRefUnits, logical: refPage2Size}
+		if i == 0 {
+			e = packEntry{codec: packCodecRefPage2, logical: 3 * refUnitSize}
+		}
+		if !r.add(e) {
+			t.Fatal("page refused")
+		}
+	}
+	c := &refPages{m: map[refPageKey]*list.Element{}}
+	unit := func(p, k int) int { return 3 + (p-1)*refPageUnits + k }
+	ask := func(us ...int) ([]refMiss, [][]byte) {
+		got := make([][]byte, unit(4, 0))
+		return c.getUnits(r, "p", 10, got, us), got
+	}
+	if ms, _ := ask(1, unit(1, 0), unit(1, 5), unit(3, 7)); !slices.Equal(ms, []refMiss{{0, 2, 2}, {1, 1 | 1<<5, 1 | 1<<5}, {3, 1 << 7, 1 << 7}}) {
+		t.Fatalf("an empty cache: %+v", ms)
+	}
+	c.put(refPageKey{"p", 10}, make([]byte, 3*refUnitSize))
+	five := bytes.Repeat([]byte{5}, refUnitSize)
+	for range 2 {
+		c.putUnits(refPageKey{"p", 11}, &[refPageUnits][]byte{5: five})
+	}
+	if c.n != 4*refUnitSize {
+		t.Fatalf("%d bytes counted", c.n)
+	}
+	ms, got := ask(1, unit(1, 5), unit(1, 6))
+	if !slices.Equal(ms, []refMiss{{1, 1 << 6, 1<<refPageUnits - 1}}) || len(got[1]) != refUnitSize || !bytes.Equal(got[unit(1, 5)], five) {
+		t.Fatalf("with room: %+v", ms)
+	}
+	full := refPageBudget() - refPage2Size + 1
+	c.n += full
+	if ms, _ = ask(unit(1, 6)); !slices.Equal(ms, []refMiss{{1, 1 << 6, 1 << 6}}) {
+		t.Fatalf("without room: %+v", ms)
+	}
+	c.n -= full
+	for i := range 40 {
+		c.put(refPageKey{"q", i}, make([]byte, refPageBudget()/8))
+	}
+	if ms, _ = ask(unit(1, 5)); len(ms) != 1 || c.n > refPageBudget() || len(c.m) != c.lru.Len() || c.n != int64(len(c.m))*refPageBudget()/8 {
+		t.Fatalf("after eviction: %+v, %d bytes in %d pages", ms, c.n, len(c.m))
 	}
 }

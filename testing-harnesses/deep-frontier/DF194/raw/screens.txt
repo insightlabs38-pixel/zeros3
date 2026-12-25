@@ -1,0 +1,45 @@
+# screen2_test.go and screen4_test.go on the packs of the pin's development store (bytes of the reference and of the records, estimates of the coder without framing)
+as is   unit 64K floor  512: pages   943K records  1399K all +0.0% | units  0.49; over 4 KiB:  3.77, 241.1 KB
+as is   unit 64K floor 2048: pages   943K records  1574K all +7.5% | units  0.30; over 4 KiB:  2.55, 162.9 KB
+as is   unit 32K floor  512: pages  1004K records  1438K all +4.3% | units  0.59; over 4 KiB:  4.71, 150.7 KB
+as is   unit 16K floor  512: pages  1084K records  1556K all +12.7% | units  0.77; over 4 KiB:  6.20,  99.3 KB
+as is   unit 16K floor 1024: pages  1084K records  1686K all +18.2% | units  0.60; over 4 KiB:  5.03,  80.5 KB
+as is   unit  8K floor  256: pages  1178K records  1468K all +13.0% | units  1.25; over 4 KiB: 10.10,  80.8 KB
+as is   unit  8K floor  512: pages  1178K records  1637K all +20.1% | units  1.00; over 4 KiB:  8.25,  66.0 KB
+as is   unit  4K floor  256: pages  1310K records  1531K all +21.3% | units  1.77; over 4 KiB: 14.59,  58.4 KB
+bisect  unit 64K floor  512: pages   965K records  1550K all +7.3% | units  0.47; over 4 KiB:  3.63, 232.4 KB
+bisect  unit 64K floor 2048: pages   965K records  1711K all +14.2% | units  0.33; over 4 KiB:  2.75, 175.9 KB
+bisect  unit 32K floor  512: pages  1039K records  1580K all +11.8% | units  0.63; over 4 KiB:  5.01, 160.2 KB
+bisect  unit 16K floor  512: pages  1127K records  1617K all +17.1% | units  0.92; over 4 KiB:  7.53, 120.4 KB
+bisect  unit 16K floor 1024: pages  1127K records  1758K all +23.2% | units  0.73; over 4 KiB:  6.11,  97.8 KB
+bisect  unit  8K floor  256: pages  1231K records  1604K all +21.0% | units  1.63; over 4 KiB: 13.36, 106.9 KB
+bisect  unit  8K floor  512: pages  1231K records  1714K all +25.7% | units  1.33; over 4 KiB: 11.03,  88.2 KB
+bisect  unit  4K floor  256: pages  1367K records  1743K all +32.7% | units  2.29; over 4 KiB: 19.00,  76.0 KB
+now 1141.6 K
+unit  8K dict 16K tables of the pack false 1153.6 K +1.0%
+unit  8K dict 32K tables of the pack false 1114.2 K -2.4%
+unit  8K dict 32K tables of the pack true  1124.7 K -1.5%
+unit  8K dict 64K tables of the pack false 1074.9 K -5.8%
+unit  8K dict 64K tables of the pack true  1082.7 K -5.2%
+unit  4K dict 32K tables of the pack false 1149.0 K +0.6%
+unit  4K dict 32K tables of the pack true  1160.8 K +1.7%
+unit  4K dict 64K tables of the pack true  1112.8 K -2.5%
+records: unit 64K floor 512:  1399.8 K, units 3.8, decoded 241.1 K
+records: unit  8K floor  64:  1367.8 K, units 15.1, decoded 121.0 K
+records: unit  8K floor 128:  1401.6 K, units 12.4, decoded 99.2 K
+records: unit  8K floor 192:  1431.6 K, units 11.0, decoded 88.2 K
+records: unit  8K floor 256:  1468.7 K, units 10.1, decoded 80.8 K
+records: unit  4K floor  64:  1399.6 K, units 21.8, decoded 87.4 K
+records: unit  4K floor 128:  1444.4 K, units 17.9, decoded 71.8 K
+records: unit  4K floor 192:  1487.5 K, units 16.0, decoded 64.1 K
+# recode_test.go: the engine's own builder on the same records, without and with an anchor, final parameters
+1c6e7116 |   4 pages   31.7 K records   33.7 K =   65.4, 242.9 K a record |   5 pages   30.2 K records   43.5 K =   73.8,  77.2 K a record
+1ce63cb3 |  10 pages   38.5 K records   51.2 K =   89.7, 216.6 K a record |  11 pages   41.0 K records   46.7 K =   87.7,  40.3 K a record
+2e151f18 |   3 pages   29.1 K records  109.5 K =  138.6, 187.8 K a record |   4 pages   27.1 K records  111.5 K =  138.5,  47.8 K a record
+56fd5216 |  17 pages  494.4 K records 2292.0 K = 2786.3, 160.0 K a record |  18 pages  476.2 K records 2313.4 K = 2789.7,  50.9 K a record
+a6ba2ce9 |  12 pages  135.0 K records   50.4 K =  185.3, 469.6 K a record |  13 pages  117.6 K records   61.0 K =  178.6, 117.2 K a record
+c2b3a827 |   9 pages  139.2 K records   24.3 K =  163.6, 356.6 K a record |  10 pages  129.8 K records   23.9 K =  153.7, 105.7 K a record
+d26c388f |  14 pages   73.5 K records   39.6 K =  113.2, 230.5 K a record |  15 pages   66.0 K records   37.0 K =  103.1,  39.1 K a record
+dbaeab78 |   5 pages   77.3 K records  252.1 K =  329.4, 221.1 K a record |   6 pages   73.7 K records  251.9 K =  325.5,  82.9 K a record
+anchor false: pages 1018.8 records 2852.8 all 3871.6 K; sum of packs' mean decode 2085; build 1.291369333s
+anchor true: pages 961.6 records 2888.9 all 3850.5 K; sum of packs' mean decode 561; build 1.490147692s

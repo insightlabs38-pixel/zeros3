@@ -1,0 +1,22 @@
+# Targeted tests of the candidate, engine blob d90cd16dec4eebf62be20c04550482dc3da91578. No fast, authority or other blanket gate was run.
+## 1. New tests and named neighbours that write, join, trim, rewrite or decode packs with references; normal and ZEROS3_G1_RETIRE_ALL=1 side by side, 95 s
+-run '^(TestDF194.*|FuzzDF194.*|TestDF132.*|FuzzDF132.*|TestDF137.*|TestDF159Join|TestDF159JoinDamage|TestDF159JoinedLayout|FuzzDF159Parts|TestDF135.*|FuzzDF135.*|TestDF152.*|TestDF168.*|TestDF190.*|TestDF155.*)$'
+82 selected. Each mode: 81 pass, 1 fail: TestDF194Joined, whose first version asked a staged file, not a published pack, whether it can be joined. The engine has not changed since; the test was corrected and runs in 2.
+## 2. After the last changes to tests, 100 s
+-run '^(TestDF194.*|FuzzDF194.*|TestDF132Damage|FuzzDF159Parts|TestDF159JoinedLayout|TestDF71FencesAndOlderBuilds|TestDF139.*|TestDF45ProducerMutations|TestDF157.*)$'
+28 selected. Each mode: 28 pass, 0 fail, 0 skip.
+## 3. Race detector, normal mode, 118 s: TestDF194Lifecycle, Joined, PageCache, Damage, TestDF132OnlineReplacement, TransferAndOffload, TestDF137MergesRepeatingPacks: 7 pass, no race
+## 4. Fuzzing: FuzzDF194Units 40 s, FuzzDF132DecodeRel 40 s, FuzzDF159Parts 60 s (284000 runs, with codec 16 among its codecs): clean.
+The first run of FuzzDF159Parts with codec 16 failed in the test's own list of pages, which left out unit pages; the list was extended and the case is a seed.
+## 5. Other builds
+The pin's binary on a store of the candidate: 'the store requires the "packref3" feature, which this build does not support'. The candidate verifies (-deep) the store the pin wrote and its own: OK.
+## Seconds of the new tests (normal mode, two suites side by side), for the cost file
+--- PASS: TestDF194Units (0.27s)
+--- PASS: TestDF194UnitDamage (0.97s)
+--- PASS: TestDF194Layout (0.00s)
+--- PASS: TestDF194Lifecycle (2.93s)
+--- PASS: TestDF194Damage (0.96s)
+--- PASS: TestDF194PoorUnits (0.01s)
+--- PASS: TestDF194Joined (1.63s)
+--- PASS: TestDF194PageCache (0.03s)
+--- PASS: FuzzDF194Units (0.08s)

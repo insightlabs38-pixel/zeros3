@@ -1,0 +1,62 @@
+//go:build df194lab
+
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// TestStage stages the records of every pack with a reference again (ROUNDS times) and prints CPU and a digest of the packs.
+func TestStage(t *testing.T) {
+	packAnchor := os.Getenv("ANCHOR") != "0"
+	stageAnchor(packAnchor)
+	s, err := OpenStore(t.TempDir())
+	mustOK(t, err)
+	defer s.Close()
+	ps, _ := filepath.Glob(filepath.Join(os.Getenv("LAB_STORE"), "packs", "*.pack"))
+	h := sha256.New()
+	var cpu float64
+	var size int64
+	for _, p := range ps {
+		f, err := openPack(p)
+		mustOK(t, err)
+		fi, _ := f.Stat()
+		es, _, err := readPackLayout(f, fi.Size())
+		mustOK(t, err)
+		if len(fileRefs(f, es).pages) == 0 {
+			f.Close()
+			continue
+		}
+		d := fileDictFunc(f, es)
+		m := map[[32]byte][]byte{}
+		var batch []compactCandidate
+		for _, e := range es {
+			if isPackDict(e.codec) {
+				continue
+			}
+			buf := make([]byte, e.stored)
+			f.ReadAt(buf, int64(e.off))
+			b, err := decodePackPayloadD(e.codec, buf, e.logical, e.sha, nil, d.at(e.codec, e.off), true)
+			mustOK(t, err)
+			m[e.sha] = bytes.Clone(b)
+			batch = append(batch, compactCandidate{sum: e.sha, size: int64(e.logical)})
+		}
+		f.Close()
+		for range envInt("ROUNDS", 1) {
+			c0 := cpuMS()
+			out, _, err := s.stagePack(tierHot, batch, func(s [32]byte) ([]byte, error) { return m[s], nil }, func(_ compactCandidate, err error) error { return err }, newPackCompressor())
+			mustOK(t, err)
+			cpu += cpuMS() - c0
+			b, _ := os.ReadFile(out)
+			os.Remove(out)
+			h.Write(b)
+			size += int64(len(b))
+		}
+	}
+	fmt.Printf("STAGE %s anchor %v cpu %.0f ms, %d bytes, %x\n", os.Getenv("ARM"), packAnchor, cpu, size, h.Sum(nil)[:6])
+}
