@@ -82,6 +82,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"syscall"
+	"text/tabwriter"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -53320,6 +53321,8 @@ type reachOpts struct {
 	// lists out (obs, cur, keepManifests, memo) or checks payloads (deep) does so; the others read each distinct
 	// node of the paged lists once, and start again with expand when one cannot be used, for the exact issues.
 	expand bool
+	// owners (section 16zo) learns which owners reach every live record, manifest and body.
+	owners *ownerMarks
 }
 
 // maintMark is the root set of an online pass (section 13d2).
@@ -53468,7 +53471,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	}
 	// The catalogs, from the capture. A graph that follows tiers counts them as the other snapshots.
 	byID := map[string][]snapshotRoot{}
-	catRoots, bad := s.snapScanLeaves(vols, each, func(c *snapCatalog, key string, r *snapRow) {
+	catRoots, bad := s.snapScanLeaves(vols, each, o.owners != nil, func(c *snapCatalog, key string, r *snapRow) {
 		id := r.uuid()
 		steps = append(steps, reachStep{kind: stepManifest, scope: scopeSnapshot, bucket: c.bucket, key: key, key2: c.id, uuid: id, sha: r.sha})
 		if o.graph != nil && each {
@@ -53495,6 +53498,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 		}
 	}
 	for _, sn := range snapSets {
+		o.owners.snapshot(sn.id, sn.bucket)
 		if sn.cat != nil {
 			continue
 		}
@@ -53591,6 +53595,8 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 			refs[ui]++
 		}
 	}
+	own := o.owners // nil: every use of it does nothing
+	own.begin(steps, len(uniq))
 	verdicts := make([]*reachManifest, len(uniq))
 	res.ReferencedManifests = make(map[string]bool, len(uniq))
 	res.ManifestSHA = make(map[string][32]byte, len(uniq))
@@ -53639,6 +53645,8 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 	if o.graph != nil {
 		actx.onBody = o.graph.body
 		rctx.onRoot = o.graph.rep
+	} else if own != nil {
+		actx.onBody = own.body
 	}
 	if o.dependencies && res.authPresent {
 		res.authRoots = make(map[[32]byte]bool)
@@ -53654,7 +53662,11 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 	}
 	want := func(scope rootScope, bucket, key string, m *reachManifest, refs []chunkRef, direct bool) {
 		add := func(sum [32]byte, length int64) {
-			tbl.put(sum, length)
+			if own == nil {
+				tbl.put(sum, length)
+			} else {
+				own.put(tbl, sum, length)
+			}
 			if direct && res.directChunks != nil {
 				res.directChunks.put(sum, length)
 			}
@@ -53702,6 +53714,7 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 							}
 							valid = append(valid, c)
 						}
+						own.part(up.bucket, up.key, p.size)
 						want(scopeMultipart, up.bucket, up.key, nil, valid, true)
 					}
 				}
@@ -53715,6 +53728,7 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 				}
 				// A snapshot entry counts as a root where it was enumerated (above).
 				ui := st.aux
+				own.step(ui)
 				v := verdicts[ui]
 				var cachedSHA [32]byte // a manifest that could not be read has no digest to match
 				why := func() string {
@@ -53760,6 +53774,7 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 					}
 					break
 				}
+				own.version(ui, st, v)
 				o.memo.keep(st.sha, v, &res)
 				if o.cur != nil && st.scope == scopeCurrent {
 					o.cur(st.bucket, st.key, st.size, v, "")
@@ -53773,8 +53788,11 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 				})
 				if !handled {
 					want(st.scope, st.bucket, st.key, v, nil, true)
+				} else {
+					own.served(v)
 				}
 				if v.tree.n > 0 {
+					own.list(v.tree.sum, handled)
 					if o.mark != nil && !st.jr {
 						if o.mark.trees == nil {
 							o.mark.trees = map[[32]byte]listRef{}
@@ -53804,6 +53822,7 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 				// The optional representation of a live manifest is part of the same root:
 				// its chunks are wanted (and observed) beside the manifest's own.
 				rctx.observe(st.uuid, manifestV1{ObjectSHA256: v.objSHA, TotalLength: v.total}, func(chunks []chunkRef) {
+					own.represented(st.uuid)
 					want(st.scope, st.bucket, st.key, nil, chunks, true)
 				})
 			}
@@ -53840,6 +53859,7 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 			return true
 		}
 		put(ref.sum, int64(ref.n))
+		own.listNode(tbl, ref, rows)
 		if res.listNodes == nil {
 			res.listNodes = newDigestTable(1024)
 		}
@@ -53866,6 +53886,7 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 		o.mark.vols = vols
 	}
 	s.scanVolumes(vols, &o, &res, tbl)
+	own.bodyClosures(tbl)
 	rctx.finish()
 	actx.finish()
 	if o.keepManifests {
@@ -191918,10 +191939,19 @@ func (w *VolumeWriter) commit(always bool) (r *VolumeRoot, err error) {
 type volCapture struct {
 	roots  []volRootRefs // sorted by key
 	blocks []chunkSum    // uncommitted blocks of open writers
+	spans  []volSpan     // whose they are, in order
 	issues []VerifyIssue
 }
 
+// volSpan is the end in volCapture.blocks of what one writer has.
+type volSpan struct {
+	id   string
+	tree bool
+	end  int
+}
+
 type volRootRefs struct {
+	size int64  // a committed volume's or tree's apparent size, for accounting only
 	key  string // "<volume>/<generation>", or "<volume>/uncommitted"
 	refs []volRef
 	geo  volGeo       // zero: the roots and nodes of a file tree (section 16za); snapGeo: of a snapshot's catalog (16zm)
@@ -191999,7 +192029,7 @@ func (s *Store) captureVolumes(known map[string]volRootRefs) *volCapture {
 				c.issues = append(c.issues, VerifyIssue{Kind: "corrupt", Subject: "volume:" + key, Detail: err.Error()})
 				continue
 			}
-			c.roots = append(c.roots, volRootRefs{key: key, refs: r.refs(), geo: r.geo})
+			c.roots = append(c.roots, volRootRefs{size: r.Size, key: key, refs: r.refs(), geo: r.geo})
 			commits[g] = r.commit
 			parents = append(parents, r)
 		}
@@ -192019,6 +192049,7 @@ func (s *Store) captureVolumes(known map[string]volRootRefs) *volCapture {
 			c.roots = append(c.roots, volRootRefs{key: vol + "/uncommitted", refs: w.capRefs, geo: geo})
 		}
 		c.blocks = append(c.blocks, w.capSums...)
+		c.spans = append(c.spans, volSpan{vol, false, len(c.blocks)})
 	}
 	s.captureFileTrees(c, known, removed)
 	s.captureSnapCatalogs(c, known, removed)
@@ -192220,6 +192251,7 @@ func (s *Store) scanVolumes(c *volCapture, o *reachOpts, res *reachabilityResult
 		}
 	}
 	res.VolumeRootCount, res.FileTreeRootCount = c.rootCounts()
+	o.owners.typedRoots(c)
 	var refs []chunkRef
 	s.volWalk(c.roots, func(n *volWalkNode, p volParsed, err error) {
 		res.VolumeNodes++
@@ -192249,6 +192281,7 @@ func (s *Store) scanVolumes(c *volCapture, o *reachOpts, res *reachabilityResult
 		if g != nil {
 			g.vnodes[n.ref.sum] = volCount{refs: n.refs, ref: n.ref, geo: n.geo}
 		}
+		o.owners.typedNode(tbl, n.ref.sum, &p)
 		if o.obs != nil {
 			refs = append(refs[:0], chunkRef{SHA256: hex.EncodeToString(n.ref.sum[:]), Length: int64(n.ref.n)})
 			for _, c := range p.blocks {
@@ -192260,6 +192293,7 @@ func (s *Store) scanVolumes(c *volCapture, o *reachOpts, res *reachabilityResult
 	for _, b := range c.blocks {
 		put(b.sum, b.n)
 	}
+	o.owners.openBlocks(tbl, c)
 	if o.obs != nil && len(c.blocks) > 0 {
 		refs = refs[:0]
 		for _, b := range c.blocks {
@@ -199127,7 +199161,7 @@ func (s *Store) captureFileTrees(c *volCapture, known map[string]volRootRefs, re
 				c.issues = append(c.issues, VerifyIssue{Kind: "corrupt", Subject: "filetree:" + key, Detail: err.Error()})
 				continue
 			}
-			c.roots = append(c.roots, volRootRefs{key: key, refs: r.refs()})
+			c.roots = append(c.roots, volRootRefs{size: r.Counts.Bytes, key: key, refs: r.refs()})
 			commits[g] = r.commit
 			read = append(read, r)
 		}
@@ -199143,6 +199177,7 @@ func (s *Store) captureFileTrees(c *volCapture, known map[string]volRootRefs, re
 			c.roots = append(c.roots, volRootRefs{key: id + "/uncommitted", refs: t.capRefs})
 		}
 		c.blocks = append(c.blocks, t.capSums...)
+		c.spans = append(c.spans, volSpan{id, true, len(c.blocks)})
 	}
 }
 
@@ -226737,16 +226772,26 @@ func (s *Store) captureSnapCatalogs(c *volCapture, known map[string]volRootRefs,
 // snapScanLeaves calls row for the rows of every catalog of a capture, those of a leaf that several name once (each: for every
 // catalog), and reports catalogs that do not hold what their roots say. Nodes that cannot be read are reported where the capture
 // is walked (scanVolumes).
-func (s *Store) snapScanLeaves(c *volCapture, each bool, row func(cat *snapCatalog, key string, r *snapRow)) (objects int, issues []VerifyIssue) {
+//
+// With byBucket a leaf's rows are given once for each bucket whose catalogs share it, since a row does not say the bucket.
+func (s *Store) snapScanLeaves(c *volCapture, each, byBucket bool, row func(cat *snapCatalog, key string, r *snapRow)) (objects int, issues []VerifyIssue) {
 	type count struct {
 		objects, bytes int64
 		first, last    string
 	}
 	seen := map[[32]byte]*count{}
-	for i := range c.roots {
-		cat := c.roots[i].snap
+	roots := c.roots
+	if byBucket {
+		roots = slices.DeleteFunc(slices.Clone(roots), func(r volRootRefs) bool { return r.snap == nil })
+		slices.SortStableFunc(roots, func(a, b volRootRefs) int { return cmp.Compare(a.snap.bucket, b.snap.bucket) })
+	}
+	for i := range roots {
+		cat := roots[i].snap
 		if cat == nil {
 			continue
+		}
+		if byBucket && i > 0 && roots[i-1].snap.bucket != cat.bucket {
+			clear(seen)
 		}
 		objects += int(cat.objects)
 		var walk func(ref volRef) (*count, error)
@@ -227076,6 +227121,1153 @@ func transferCatalog(cfg rootTransferConfig, sd, dd syncDiscoveryResponse, raw [
 }
 
 // =============================================================================
+// 16zo. Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//
+// A record of the store is there because roots need it, and roots of several
+// owners may need the same one. So "how much does X take" has more than one
+// answer, and the report gives them side by side instead of one that hides which
+// it is:
+//
+//   - versions, logical: the object versions, volume generations and tree
+//     generations X's roots name, each once, at their apparent size;
+//   - referenced: every record X's roots reach, whoever else reaches it. Sums over
+//     owners count shared records again and are never the size of anything;
+//   - exclusive: the records only X reaches. This is what deleting all of X's roots
+//     would release (after gc and repack). Sums leave out what is shared;
+//   - charged: a convention that divides everything exactly. "equal" divides each
+//     record equally among the owners that reach it (the Shapley value of the game in
+//     which a set of owners costs what it reaches); "separate" charges the exclusive
+//     part and shows the shared rest on a line of its own.
+//
+// An owner's records are split by why they are needed: current (live objects, the
+// head of a volume or tree, what a writer has not committed), retained (older
+// versions, snapshots, older generations) and pending (parts of open uploads). A
+// record counts under the first of these that applies, so retained is what
+// retention adds to the current state.
+//
+// Amounts are in four measures that are never added to each other: unique, the
+// records' length before compression; local, bytes allocated in the store's
+// directory; remote, bytes of offloaded packs as this store recorded them; and
+// protection, the records' part of the parity kept for their packs.
+//
+// Every byte allocated in the directory is in exactly one place: owned, or a
+// line for the journal, indexes, the framing of packs, dead records and so on. The
+// lines and the owned bytes add up to what a walk of the directory finds.
+//
+// Method. The scan that decides what is live (section 12a) carries a set of
+// owners instead of a mark. Everything it visits once it still visits once: a
+// manifest, a map node or a body passes its set on to what it names. Sets are
+// interned as paths of a tree (parent, owner), so a record costs four bytes and
+// all sums come out of one pass over the tree.
+//
+// Nothing is stored, so there is nothing to reconcile and a restart changes nothing.
+// The report is not an authority: nothing is deleted or refused because of it, and
+// if the scan met damage it says that it is incomplete.
+// =============================================================================
+
+const (
+	usageCurrent = iota
+	usageRetained
+	usagePending
+	usageClasses
+)
+
+const (
+	usageVersions = iota
+	usageLogical
+	usageUnique
+	usageLocal
+	usageRemote
+	usageProtection
+	usageMeasures
+)
+
+// usageMaxSets bounds the distinct sets of owners of one report (and with them its memory). A variable for tests.
+var usageMaxSets = 1 << 22
+
+var errUsageSets = errors.New("usage: too many different sets of owners share records; name fewer owners")
+
+type usageVec [usageMeasures]int64
+
+func (v *usageVec) add(o *usageVec) {
+	for i := range v {
+		v[i] += o[i]
+	}
+}
+
+// ---- sets of owners -----------------------------------------------------------
+
+// ownerNode is a set: its parent's owners and one more, whose number is higher. Set 0 is empty.
+type ownerNode struct {
+	parent, jump uint32 // jump: an ancestor further up, so a search takes logarithmic time
+	owner, depth uint32
+	class        uint8
+}
+
+type ownerSets struct {
+	nodes []ownerNode
+	sums  map[uint64]uint32 // set, owner and class to the set with it
+	joins map[uint64]uint32 // two sets to their union
+	over  bool
+}
+
+func newOwnerSets() *ownerSets {
+	return &ownerSets{nodes: make([]ownerNode, 1, 64), sums: map[uint64]uint32{}, joins: map[uint64]uint32{}}
+}
+
+// upTo is the nearest ancestor of set, or set, whose owner is not above owner.
+func (o *ownerSets) upTo(set, owner uint32) uint32 {
+	for set != 0 && o.nodes[set].owner > owner {
+		if j := o.nodes[set].jump; j != 0 && o.nodes[j].owner >= owner {
+			set = j
+		} else {
+			set = o.nodes[set].parent
+		}
+	}
+	return set
+}
+
+// with is set and owner, who is in it once, for the first class that applies.
+func (o *ownerSets) with(set, owner uint32, class uint8) uint32 {
+	key := uint64(set)<<32 | uint64(owner)<<2 | uint64(class)
+	if x, ok := o.sums[key]; ok {
+		return x
+	}
+	at, out := o.upTo(set, owner), set
+	switch n := o.nodes[at]; {
+	case at != 0 && n.owner == owner && n.class <= class:
+	case at == set && (at == 0 || n.owner != owner):
+		if len(o.nodes) >= usageMaxSets {
+			o.over = true
+			return set
+		}
+		d := ownerNode{parent: set, jump: set, owner: owner, depth: n.depth + 1, class: class}
+		if j := o.nodes[n.jump]; n.depth-j.depth == j.depth-o.nodes[j.jump].depth {
+			d.jump = j.jump
+		}
+		out = uint32(len(o.nodes))
+		o.nodes = append(o.nodes, d)
+	default: // the owners above it go on top again
+		var above []uint32
+		for x := set; x != at; x = o.nodes[x].parent {
+			above = append(above, x)
+		}
+		if at != 0 && n.owner == owner {
+			at = n.parent
+		}
+		out = o.with(at, owner, class)
+		for _, x := range slices.Backward(above) {
+			out = o.with(out, o.nodes[x].owner, o.nodes[x].class)
+		}
+	}
+	o.sums[key] = out
+	return out
+}
+
+func (o *ownerSets) union(a, b uint32) uint32 {
+	switch {
+	case a == b || b == 0:
+		return a
+	case a == 0:
+		return b
+	case o.nodes[a].depth < o.nodes[b].depth || o.nodes[a].depth == o.nodes[b].depth && a < b:
+		a, b = b, a
+	}
+	key := uint64(a)<<32 | uint64(b)
+	if x, ok := o.joins[key]; ok {
+		return x
+	}
+	var more []uint32
+	for x := b; x != 0 && o.upTo(a, o.nodes[x].owner) != x; x = o.nodes[x].parent { // up to what they have in common
+		more = append(more, x)
+	}
+	out := a
+	for _, x := range slices.Backward(more) {
+		out = o.with(out, o.nodes[x].owner, o.nodes[x].class)
+	}
+	if len(o.joins) >= 1<<20 {
+		clear(o.joins)
+	}
+	o.joins[key] = out
+	return out
+}
+
+// usageTotals is one owner's referenced, exclusive and charged amounts by class.
+type usageTotals struct {
+	ref, only, share [usageClasses]usageVec
+}
+
+// totals divides the amounts held by each set among its owners. A remainder of the equal division goes to the set's last owner.
+func (o *ownerSets) totals(amount []usageVec, owners int) []usageTotals {
+	out := make([]usageTotals, owners)
+	held, part := slices.Clone(amount), make([]usageVec, len(amount)) // with the sets above each
+	for i := len(amount) - 1; i > 0; i-- {
+		n, a := &o.nodes[i], &amount[i]
+		t := &out[n.owner]
+		t.ref[n.class].add(&held[i])
+		if n.depth == 1 {
+			t.only[n.class].add(a)
+		}
+		for m := range a {
+			q := a[m] / int64(n.depth)
+			part[i][m] += q
+			t.share[n.class][m] += part[i][m] + a[m] - q*int64(n.depth)
+		}
+		held[n.parent].add(&held[i])
+		part[n.parent].add(&part[i])
+	}
+	return out
+}
+
+// ---- the scan's side ----------------------------------------------------------
+
+type usageBody struct {
+	depth uint8
+	own   []chunkRef
+	bases []xdBaseRef
+}
+
+// ownerMarks is what a reachability scan learns for a report (reachOpts.owners). Its methods do nothing on nil.
+type ownerMarks struct {
+	name   func(kind, id, key string) string
+	owners []string
+	byName map[string]uint32
+	byRoot map[string]uint32 // without name: "kind:id"
+	sets   *ownerSets
+	inline func(sha [32]byte) bool // whether a manifest is a record
+
+	at        uint32   // the set of what is being merged
+	recs      []uint32 // by position in the scan's table
+	vers      []uint32 // by distinct manifest
+	seen      []bool
+	mans      *digestTable // inline manifests, and their sets
+	manSets   []uint32
+	files     map[string]uint32 // a root's file, by its path below the store
+	logs      map[string]uint32 // a volume's directory: its flush logs
+	bodies    map[[32]byte]uint32
+	bodyRecs  map[[32]byte]usageBody
+	listOwn   map[[32]byte]uint32
+	listRows  map[[32]byte]uint32
+	nodes     map[[32]byte]uint32
+	amounts   []usageVec // by set
+	snapshots [][2]string
+}
+
+func (u *ownerMarks) amount(set uint32) *usageVec {
+	if int(set) >= len(u.amounts) {
+		u.amounts = append(u.amounts, make([]usageVec, max(len(u.sets.nodes), int(set)+1)-len(u.amounts))...)
+	}
+	return &u.amounts[set]
+}
+
+func (u *ownerMarks) owner(kind, id, key string) uint32 {
+	var root string
+	if u.name == nil {
+		root = kind + ":" + id
+		if o, ok := u.byRoot[root]; ok {
+			return o
+		}
+	} else {
+		root = u.name(kind, id, key)
+	}
+	o, ok := u.byName[root]
+	if !ok {
+		o = uint32(len(u.owners))
+		root = strings.Clone(root)
+		u.owners = append(u.owners, root)
+		u.byName[root] = o
+	}
+	if u.name == nil {
+		u.byRoot[root] = o
+	}
+	return o
+}
+
+func (u *ownerMarks) snapshot(id, bucket string) {
+	if u != nil {
+		u.snapshots = append(u.snapshots, [2]string{id, bucket})
+	}
+}
+
+// begin takes the roots of a scan, or of its second attempt, and gives each distinct manifest its owners.
+func (u *ownerMarks) begin(steps []reachStep, manifests int) {
+	if u == nil {
+		return
+	}
+	u.owners, u.byName, u.byRoot, u.sets = nil, map[string]uint32{}, map[string]uint32{}, newOwnerSets()
+	u.at, u.recs, u.amounts = 0, nil, nil
+	u.vers, u.seen = make([]uint32, manifests), make([]bool, manifests)
+	u.mans, u.manSets = newDigestTable(manifests), nil
+	u.files, u.logs = map[string]uint32{}, map[string]uint32{}
+	u.bodies, u.bodyRecs = map[[32]byte]uint32{}, map[[32]byte]usageBody{}
+	u.listOwn, u.listRows, u.nodes = map[[32]byte]uint32{}, map[[32]byte]uint32{}, map[[32]byte]uint32{}
+	for i := range steps {
+		if st := &steps[i]; st.kind == stepManifest {
+			class := uint8(usageRetained)
+			if st.scope == scopeCurrent {
+				class = usageCurrent
+			}
+			u.vers[st.aux] = u.sets.with(u.vers[st.aux], u.owner("bucket", st.bucket, st.key), class)
+		}
+	}
+	for _, sn := range u.snapshots {
+		u.files["snapshots/"+sn[0]+".snap"] = u.sets.with(0, u.owner("bucket", sn[1], ""), usageRetained)
+	}
+}
+
+func (u *ownerMarks) mark(p int, set uint32) {
+	if p >= len(u.recs) {
+		u.recs = append(u.recs, make([]uint32, p+1-len(u.recs))...)
+	}
+	if old := u.recs[p]; old != set {
+		u.recs[p] = u.sets.union(old, set)
+	}
+}
+
+func (u *ownerMarks) put(tbl *digestTable, sum [32]byte, n int64) {
+	p, _ := tbl.add(sum, n)
+	u.mark(p, u.at)
+}
+
+// step begins the merge of a root's manifest, with the owners of all roots that name it.
+func (u *ownerMarks) step(ui int32) {
+	if u != nil {
+		u.at = u.vers[ui]
+	}
+}
+
+// version counts a sound manifest at the first root that names it. For the others nothing is left to mark.
+func (u *ownerMarks) version(ui int32, st *reachStep, v *reachManifest) {
+	if u == nil {
+		return
+	}
+	if u.seen[ui] {
+		u.at = 0
+		return
+	}
+	u.seen[ui] = true
+	a := u.amount(u.at)
+	a[usageVersions]++
+	a[usageLogical] += v.total
+	if u.inline(st.sha) {
+		p, isNew := u.mans.add(st.sha, 0)
+		if isNew {
+			u.manSets = append(u.manSets, 0)
+		}
+		u.manSets[p] = u.sets.union(u.manSets[p], u.at)
+	} else {
+		u.files["manifests/"+st.uuid+".json"] = u.at
+	}
+}
+
+// part begins the merge of an open upload's part.
+func (u *ownerMarks) part(bucket, key string, size int64) {
+	if u != nil {
+		u.at = u.sets.with(0, u.owner("bucket", bucket, key), usagePending)
+		a := u.amount(u.at)
+		a[usageVersions]++
+		a[usageLogical] += size
+	}
+}
+
+func (u *ownerMarks) represented(uuid string) {
+	if u != nil && u.at != 0 {
+		u.files["representations/roots/"+uuid+".root"] = u.at
+	}
+}
+
+func (u *ownerMarks) join(m map[[32]byte]uint32, sum [32]byte, set uint32) {
+	m[sum] = u.sets.union(m[sum], set)
+}
+
+// served notes that a body stands for the manifest's chunks.
+func (u *ownerMarks) served(v *reachManifest) {
+	if u != nil && u.at != 0 {
+		if sha, err := decodeHexSHA256(v.objSHA); err == nil {
+			u.join(u.bodies, sha, u.at)
+		}
+	}
+}
+
+func (u *ownerMarks) body(rec *authRecord, own []chunkRef) {
+	u.bodyRecs[rec.SHA] = usageBody{rec.Depth, own, rec.Bases}
+}
+
+// bodyClosures passes the owners of each body on to its bases, which are less deep, and its chunks.
+func (u *ownerMarks) bodyClosures(tbl *digestTable) {
+	if u == nil {
+		return
+	}
+	order := slices.SortedFunc(maps.Keys(u.bodyRecs), func(a, b [32]byte) int {
+		return cmp.Or(cmp.Compare(u.bodyRecs[b].depth, u.bodyRecs[a].depth), bytes.Compare(a[:], b[:]))
+	})
+	for _, sha := range order {
+		b, set := u.bodyRecs[sha], u.bodies[sha]
+		for _, x := range b.bases {
+			u.join(u.bodies, x.SHA, set)
+		}
+		for _, c := range b.own {
+			if sum, err := decodeHexSHA256(c.SHA256); err == nil {
+				if p := tbl.find(sum); p >= 0 {
+					u.mark(p, set)
+				}
+			}
+		}
+	}
+	u.bodyRecs = nil
+}
+
+// list notes a manifest's paged chunk list. Its rows are needed only if no body serves the manifest.
+func (u *ownerMarks) list(root [32]byte, handled bool) {
+	if u != nil && u.at != 0 {
+		u.join(u.listOwn, root, u.at)
+		if !handled {
+			u.join(u.listRows, root, u.at)
+		}
+	}
+}
+
+// listNode passes a list node's owners on. The scan visits each once, after all that name it.
+func (u *ownerMarks) listNode(tbl *digestTable, ref *listRef, rows []byte) {
+	if u == nil {
+		return
+	}
+	own, need := u.listOwn[ref.sum], u.listRows[ref.sum]
+	if p := tbl.find(ref.sum); p >= 0 {
+		u.mark(p, own)
+	}
+	if ref.level > 0 {
+		for p := rows; len(p) > 0; p = p[listChildRow:] {
+			c := listChild(p, ref.level-1)
+			u.join(u.listOwn, c.sum, own)
+			if need != 0 {
+				u.join(u.listRows, c.sum, need)
+			}
+		}
+	} else if need != 0 {
+		listRowsEach(rows, func(sum [32]byte, n int64) bool {
+			p, _ := tbl.add(sum, n)
+			u.mark(p, need)
+			return true
+		})
+	}
+}
+
+// typedRoots gives the volumes, file trees and snapshot catalogs of the capture their owners.
+func (u *ownerMarks) typedRoots(c *volCapture) {
+	if u == nil {
+		return
+	}
+	for i := range c.roots {
+		r := &c.roots[i]
+		var set uint32
+		if r.snap != nil {
+			set = u.sets.with(0, u.owner("bucket", r.snap.bucket, r.snap.prefix), usageRetained)
+			u.files["snapshots/"+r.snap.id+".snap"] = set
+		} else {
+			kind, k := "volume", volumeKind
+			if r.geo == (volGeo{}) {
+				kind, k = "tree", fileTreeKind
+			}
+			id, gen, _ := strings.Cut(r.key, "/")
+			class := uint8(usageCurrent) // the newest generation: the roots are sorted
+			if i+1 < len(c.roots) && gen != "uncommitted" {
+				next, g, _ := strings.Cut(c.roots[i+1].key, "/")
+				if next == id && g != "uncommitted" {
+					class = usageRetained
+				}
+			}
+			owner := u.owner(kind, id, "")
+			set = u.sets.with(0, owner, class)
+			if gen != "uncommitted" {
+				u.files[k.dir+"/"+r.key+k.ext] = set
+				a := u.amount(set)
+				a[usageVersions]++
+				a[usageLogical] += r.size
+			}
+			u.logs[k.dir+"/"+id] = u.sets.with(0, owner, usageCurrent)
+		}
+		for _, ref := range r.refs {
+			u.join(u.nodes, ref.sum, set)
+		}
+	}
+}
+
+// typedNode passes a map node's owners on. The walk visits each once, after all that name it.
+func (u *ownerMarks) typedNode(tbl *digestTable, sum [32]byte, p *volParsed) {
+	if u == nil {
+		return
+	}
+	set := u.nodes[sum]
+	u.mark(tbl.find(sum), set)
+	for _, c := range p.nodes {
+		u.join(u.nodes, c.sum, set)
+	}
+	for _, c := range p.blocks {
+		u.mark(tbl.find(c.sum), set)
+	}
+}
+
+func (u *ownerMarks) openBlocks(tbl *digestTable, c *volCapture) {
+	if u == nil {
+		return
+	}
+	at := 0
+	for _, sp := range c.spans {
+		kind := "volume"
+		if sp.tree {
+			kind = "tree"
+		}
+		set := u.sets.with(0, u.owner(kind, sp.id, ""), usageCurrent)
+		for _, b := range c.blocks[at:sp.end] {
+			u.mark(tbl.find(b.sum), set)
+		}
+		at = sp.end
+	}
+}
+
+// ---- the directory's side -----------------------------------------------------
+
+// The lines of a store's directory beside what owners have. Those in usageDisposable need no root and go with gc, repack, a restart or by themselves.
+const (
+	usageLineFraming   = "pack framing"       // headers, indexes, dictionaries and padding of packs
+	usageLineStubs     = "offloaded packs"    // what stays here of packs in a remote
+	usageLineOpen      = "open segments"      // room and dead records of segments still being written
+	usageLineBodies    = "body groups"        // framing and dead records of the groups of body records
+	usageLineJournal   = "journal"            // the log of every scope
+	usageLineIndexes   = "indexes"            // derived: checkpoints, locators, similarity
+	usageLineProtect   = "protection"         // parity in the directory
+	usageLineReserve   = "reserve"            // the file that keeps space for recovery
+	usageLineDirs      = "directories"        // the directories themselves
+	usageLineOther     = "other"              // configuration, locks and what is not known
+	usageLineNoOwner   = "live, no owner"     // reached, but by no root the report could name: damage
+	usageLineDead      = "dead records"       // in packs that also hold live ones or await gc; second copies too
+	usageLineUnrooted  = "unreferenced files" // of chunks, manifests, bodies and representations
+	usageLineTemporary = "temporary files"
+	usageLineCaches    = "caches"
+	usageLineUnindexed = "unindexed packs" // no index was loaded: damaged, or newer than the report
+)
+
+var usageDisposable = map[string]bool{usageLineDead: true, usageLineUnrooted: true, usageLineTemporary: true, usageLineCaches: true}
+
+// usageWalk calls f for every file and directory of dir with its path below it and its allocated bytes. A file with several
+// names in dir counts under the first.
+func usageWalk(dir string, f func(rel string, isDir bool, n int64)) error {
+	seen := map[uint64]bool{}
+	return filepath.WalkDir(dir, func(path string, e fs.DirEntry, err error) error {
+		var fi fs.FileInfo
+		if err == nil {
+			fi, err = e.Info()
+		}
+		if err != nil {
+			if errors.Is(err, fs.ErrNotExist) && path != dir {
+				return nil // a server is at work
+			}
+			return err
+		}
+		var n int64
+		if st, ok := fi.Sys().(*syscall.Stat_t); ok {
+			if n = st.Blocks * 512; !e.IsDir() && st.Nlink > 1 {
+				if seen[st.Ino] {
+					n = 0
+				}
+				seen[st.Ino] = true
+			}
+		}
+		rel, err := filepath.Rel(dir, path)
+		f(filepath.ToSlash(rel), e.IsDir(), n)
+		return err
+	})
+}
+
+// usagePack is one pack's part in a report.
+type usagePack struct {
+	seen   bool
+	file   int64 // allocated here
+	live   int64 // bytes of live records given out
+	parity int64 // allocated to its protection, wherever it is
+	remote *remoteBody
+}
+
+// part returns the parity of the next n bytes of a pack's records, so that the parts of all bytes add up exactly.
+func (p *usagePack) part(n, size int64) int64 {
+	upTo := func(c int64) int64 {
+		hi, lo := bits.Mul64(uint64(p.parity), uint64(min(c, size)))
+		q, _ := bits.Div64(hi, lo, uint64(size))
+		return int64(q)
+	}
+	if p.parity == 0 || size <= 0 {
+		return 0
+	}
+	return upTo(p.live+n) - upTo(p.live)
+}
+
+// UsageOptions says who owns what.
+type UsageOptions struct {
+	// Owner names the owner of a root: kind is "bucket" (id its name, key the object's), "volume" or "tree" (id its UUID). It
+	// must give the same answer to the same question. nil: every bucket, volume and tree is an owner, named KIND:ID.
+	Owner func(kind, id, key string) string
+	// Separate charges owners only for what they alone reach.
+	Separate bool
+}
+
+// UsageBytes is an amount in the four measures, which are not to be added.
+type UsageBytes struct {
+	Unique     int64 `json:"unique_bytes"`
+	Local      int64 `json:"local_allocated_bytes"`
+	Remote     int64 `json:"remote_recorded_bytes"`
+	Protection int64 `json:"protection_allocated_bytes"`
+}
+
+func (b *UsageBytes) add(o UsageBytes) {
+	b.Unique += o.Unique
+	b.Local += o.Local
+	b.Remote += o.Remote
+	b.Protection += o.Protection
+}
+
+func (v *usageVec) bytes() UsageBytes {
+	return UsageBytes{v[usageUnique], v[usageLocal], v[usageRemote], v[usageProtection]}
+}
+
+// UsageAmount is what an owner has for one reason, or for all.
+type UsageAmount struct {
+	Versions   int64      `json:"versions"`
+	Logical    int64      `json:"logical_bytes"`
+	Referenced UsageBytes `json:"referenced"` // shared with others or not; not additive over owners
+	Exclusive  UsageBytes `json:"exclusive"`  // reached by nobody else
+	Charged    UsageBytes `json:"charged"`    // by the report's policy
+}
+
+func (a *UsageAmount) add(o *UsageAmount) {
+	a.Versions += o.Versions
+	a.Logical += o.Logical
+	a.Referenced.add(o.Referenced)
+	a.Exclusive.add(o.Exclusive)
+	a.Charged.add(o.Charged)
+}
+
+// UsageOwner is an owner's part. The three reasons add up to Total: each record is under the first that applies.
+type UsageOwner struct {
+	Owner    string      `json:"owner"`
+	Total    UsageAmount `json:"total"`
+	Current  UsageAmount `json:"current"`
+	Retained UsageAmount `json:"retained"`
+	Pending  UsageAmount `json:"pending"`
+}
+
+// UsageLine is a part of the store's directory that no owner has.
+type UsageLine struct {
+	Name       string `json:"name"`
+	Bytes      int64  `json:"allocated_bytes"`
+	Disposable bool   `json:"disposable,omitempty"`
+}
+
+// UsageReport is what a store takes and for whom.
+type UsageReport struct {
+	StoreID string    `json:"store_id"`
+	At      time.Time `json:"at"`
+	Policy  string    `json:"shared_records"` // equal or separate
+	// Complete is false if the scan met damage: amounts then lack what damaged roots reach.
+	Complete bool          `json:"complete"`
+	Issues   []VerifyIssue `json:"issues,omitempty"` // the first few
+	// Changed is how much of the live records lay in packs that came or went meanwhile. Their local bytes are missing from owners.
+	Changed int64        `json:"changed_meanwhile_bytes,omitempty"`
+	Owners  []UsageOwner `json:"owners"`
+	// Records is every live record and root once: what the owners are charged and Shared.
+	Records UsageBytes `json:"records"`
+	Shared  UsageBytes `json:"shared_uncharged"` // policy separate only
+	// The directory: Allocated = Records.Local + every line.
+	Allocated int64       `json:"allocated_bytes"`
+	Lines     []UsageLine `json:"lines"`
+	// Outside the directory. Domains is measured where a domain is present; Remote is the length of the objects that hold
+	// offloaded packs, as recorded when they were uploaded, and says nothing about what a provider counts.
+	Domains        int64    `json:"protection_domains_allocated_bytes"`
+	MissingDomains []string `json:"missing_domains,omitempty"`
+	Remote         int64    `json:"remote_objects_recorded_bytes"`
+}
+
+// Usage reports what the store holds for each owner. It reads the store as `stats` does and writes nothing. It may run beside
+// writers; a maintenance pass waits for it before it removes anything.
+func (s *Store) Usage(opt UsageOptions) (*UsageReport, error) {
+	defer s.beginRead()()
+	u := &ownerMarks{name: opt.Owner, inline: func(sha [32]byte) bool { _, ok := s.packLookup(sha); return ok }}
+	rr, err := s.reachabilityScanOpts(reachOpts{owners: u})
+	if err != nil {
+		return nil, fmt.Errorf("usage: %w", err)
+	}
+	var r *UsageReport
+	counted := slices.Clone(u.amounts)
+	for range 4 { // again if a pack came or went, or a segment was sealed, between the index and the walk
+		u.amounts = slices.Clone(counted)
+		r = &UsageReport{StoreID: s.formatSnapshot().StoreID, At: time.Now().UTC(), Policy: "equal", Complete: rr.OK(), Issues: rr.Issues[:min(len(rr.Issues), 20)]}
+		if err := s.usageDirectory(u, &rr, r); err != nil {
+			return nil, fmt.Errorf("usage: %w", err)
+		}
+		if r.Changed == 0 {
+			break
+		}
+	}
+	if u.sets.over {
+		return nil, errUsageSets
+	}
+	u.amount(uint32(len(u.sets.nodes) - 1))
+	for i := range u.amounts[1:] {
+		r.Records.add(u.amounts[i+1].bytes())
+	}
+	if opt.Separate {
+		r.Policy = "separate"
+		r.Shared = r.Records
+	}
+	totals := u.sets.totals(u.amounts, len(u.owners))
+	for i, name := range u.owners {
+		o, t := UsageOwner{Owner: name}, &totals[i]
+		for class, a := range []*UsageAmount{&o.Current, &o.Retained, &o.Pending} {
+			ref := &t.ref[class]
+			*a = UsageAmount{ref[usageVersions], ref[usageLogical], ref.bytes(), t.only[class].bytes(), t.share[class].bytes()}
+			if opt.Separate {
+				a.Charged = a.Exclusive
+				r.Shared.Unique -= a.Exclusive.Unique
+				r.Shared.Local -= a.Exclusive.Local
+				r.Shared.Remote -= a.Exclusive.Remote
+				r.Shared.Protection -= a.Exclusive.Protection
+			}
+			o.Total.add(a)
+		}
+		r.Owners = append(r.Owners, o)
+	}
+	slices.SortFunc(r.Owners, func(a, b UsageOwner) int { return cmp.Compare(a.Owner, b.Owner) })
+	return r, nil
+}
+
+// usageDirectory prices the live records and roots where they lie, and gives every other allocated byte a line.
+func (s *Store) usageDirectory(u *ownerMarks, rr *reachabilityResult, r *UsageReport) error {
+	st := s.packSnap()
+	packs := make([]usagePack, len(st.packs))
+	byPath := make(map[string]int, len(st.packs))
+	remote := map[string]int64{} // objects, by key
+	for i := range st.packs {
+		if p := &st.packs[i]; !st.isGone(uint32(i)) {
+			if rel, err := filepath.Rel(s.root, p.path); err == nil {
+				byPath[filepath.ToSlash(rel)] = i
+			}
+			if b := remoteBodyAt(p.path); b != nil {
+				packs[i].remote = b
+				remote[b.side.Key] = b.side.ObjectSize
+			}
+		}
+	}
+	for _, n := range remote {
+		r.Remote += n
+	}
+	if err := s.usageParity(st, packs, r); err != nil {
+		return err
+	}
+
+	lines := map[string]int64{}
+	owned := func(set uint32, n int64) {
+		if set == 0 {
+			lines[usageLineNoOwner] += n
+		} else {
+			u.amount(set)[usageLocal] += n
+		}
+	}
+	root := func(rel string, n int64) { // a file that is there only for its root
+		if set, ok := u.files[rel]; ok {
+			owned(set, n)
+		} else {
+			lines[usageLineUnrooted] += n
+		}
+	}
+	err := usageWalk(s.root, func(rel string, isDir bool, n int64) {
+		r.Allocated += n
+		if isDir {
+			lines[usageLineDirs] += n
+			return
+		}
+		if i, ok := byPath[rel]; ok {
+			packs[i].seen, packs[i].file = true, n
+			return
+		}
+		top, rest, _ := strings.Cut(rel, "/")
+		base := rel[strings.LastIndexByte(rel, '/')+1:]
+		switch top {
+		case "chunks":
+			sum, ok := hexDigest(base)
+			p := -1
+			if ok {
+				p = rr.tbl.find(sum)
+			}
+			if p < 0 {
+				lines[usageLineUnrooted] += n
+			} else if _, packed := st.lookup(sum); packed {
+				lines[usageLineDead] += n
+			} else {
+				owned(u.recs[p], n)
+			}
+		case "manifests", "snapshots", "representations":
+			root(rel, n)
+		case volumesDir, fileTreesDir:
+			if set, ok := u.logs[rel[:len(rel)-len(base)-1]]; ok && u.files[rel] == 0 {
+				owned(set, n)
+			} else {
+				root(rel, n)
+			}
+		case "bodies":
+			if sum, ok := hexDigest(strings.TrimSuffix(base, ".body")); !ok {
+				lines[usageLineBodies] += n
+			} else if _, known, _ := s.agLookup(sum); known { // a group's frame decides
+				lines[usageLineUnrooted] += n
+			} else if set, ok := u.bodies[sum]; ok {
+				owned(set, n)
+			} else {
+				lines[usageLineUnrooted] += n
+			}
+		case "packs", "tiers":
+			switch {
+			case strings.Contains(rel, "/tmp/"):
+				lines[usageLineTemporary] += n
+			case strings.HasSuffix(base, packFileSuffix):
+				lines[usageLineUnindexed] += n
+			default: // sidecars
+				lines[usageLineFraming] += n
+			}
+		case segDirName:
+			lines[usageLineOpen] += n
+		case "journal":
+			if why, _ := protMetaClass(rel); why == "derived" {
+				lines[usageLineIndexes] += n
+			} else {
+				lines[usageLineJournal] += n
+			}
+		case "tmp":
+			lines[usageLineTemporary] += n
+		case protLocalDir:
+			if strings.HasPrefix(rest, "tmp/") {
+				lines[usageLineTemporary] += n
+			} else {
+				lines[usageLineProtect] += n
+			}
+		case remoteDiskCacheDir, rgPlanCacheDir:
+			lines[usageLineCaches] += n
+		case locRunDirName, locatorGenerationName, locatorOrdinalName, "similarity-index":
+			lines[usageLineIndexes] += n
+		case spaceBallastName:
+			lines[usageLineReserve] += n
+		default:
+			lines[usageLineOther] += n
+		}
+	})
+	if err != nil {
+		return err
+	}
+
+	// The records. A copy other than the one that reads use is counted as dead, as repack does.
+	price := func(sum *[32]byte, set uint32, unique int64) {
+		var none usageVec
+		a := &none
+		if set != 0 {
+			a = u.amount(set)
+		}
+		a[usageUnique] += unique
+		loc, ok := st.lookup(*sum)
+		if !ok {
+			return // a file, or missing
+		}
+		info, p := &st.packs[loc.pack], &packs[loc.pack]
+		n := int64(loc.stored) + info.recHdr()
+		if !info.open {
+			n += packIndexEntrySize
+		}
+		if !p.seen {
+			r.Changed += n
+			return
+		}
+		a[usageProtection] += p.part(n, info.size)
+		p.live += n
+		if p.remote != nil {
+			a[usageRemote] += n
+		} else if a[usageLocal] += n; set == 0 {
+			lines[usageLineNoOwner] += n
+		}
+	}
+	u.recs = append(u.recs, make([]uint32, rr.tbl.len()-len(u.recs))...)
+	for i := range rr.tbl.keys {
+		price(&rr.tbl.keys[i], u.recs[i], rr.tbl.lens[i])
+	}
+	for i := range u.mans.keys {
+		price(&u.mans.keys[i], u.manSets[i], 0)
+	}
+	for sha, set := range u.bodies {
+		if _, known, _ := s.agLookup(sha); known {
+			n := s.agFrameBytes(sha)
+			owned(set, n)
+			lines[usageLineBodies] -= n
+		}
+	}
+	for i := range packs {
+		p, info := &packs[i], &st.packs[i]
+		switch {
+		case !p.seen:
+		case p.remote != nil:
+			lines[usageLineStubs] += p.file
+		case info.open:
+			lines[usageLineOpen] += p.file - p.live
+		default:
+			dead := info.size - packFixedBytes - info.dictBytes - int64(info.dicts)*info.recordBytes() - p.live
+			lines[usageLineDead] += dead
+			lines[usageLineFraming] += p.file - p.live - dead
+		}
+	}
+	for _, name := range slices.Sorted(maps.Keys(lines)) {
+		if n := lines[name]; n != 0 {
+			r.Lines = append(r.Lines, UsageLine{name, n, usageDisposable[name]})
+		}
+	}
+	return nil
+}
+
+// usageParity finds the parity of each pack, and what the domains outside the directory hold in all.
+func (s *Store) usageParity(st *packState, packs []usagePack, r *UsageReport) error {
+	cfg, err := readProtectConfig(s.root)
+	if err != nil || cfg == nil {
+		return err
+	}
+	p, err := openProtPlaces(s.root, cfg, false)
+	if err != nil {
+		return err
+	}
+	defer p.close()
+	r.MissingDomains = p.missing
+	of := map[string]int64{}
+	for _, d := range p.all {
+		err := usageWalk(d.dir, func(rel string, _ bool, n int64) {
+			if !d.local {
+				r.Domains += n
+			}
+			if f, ok := parseProtFileName(rel); ok {
+				of[f.id] += n
+			}
+		})
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return err
+		}
+	}
+	for i := range st.packs {
+		if id := st.packs[i].id; !st.isGone(uint32(i)) && of[id] > 0 { // a pack with a copy in another tier has one set
+			packs[i].parity = of[id]
+			delete(of, id)
+		}
+	}
+	return nil
+}
+
+// ---- owners by rule -----------------------------------------------------------
+
+// usageRules is the file of -owners: names with the roots they own. A root is "bucket:NAME", "bucket:NAME/PREFIX" for the keys
+// that begin so, "volume:ID", "tree:ID", or "*" for every root no other rule names. The longest prefix decides.
+type usageRules struct {
+	Owners map[string][]string `json:"owners"`
+
+	exact    map[string]string
+	prefixes map[string][][2]string // of a bucket: prefix and owner, longest first
+	rest     string
+}
+
+func parseUsageRules(b []byte) (*usageRules, error) {
+	var u usageRules
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&u); err != nil {
+		return nil, fmt.Errorf("usage: owners: %w", err)
+	}
+	if _, err := dec.Token(); err != io.EOF {
+		return nil, errors.New("usage: owners: data after the object")
+	}
+	u.exact, u.prefixes = map[string]string{}, map[string][][2]string{}
+	for _, name := range slices.Sorted(maps.Keys(u.Owners)) {
+		if name == "" {
+			return nil, errors.New("usage: owners: an owner without a name")
+		}
+		for _, root := range u.Owners[name] {
+			kind, id, _ := strings.Cut(root, ":")
+			bucket, prefix, _ := strings.Cut(id, "/")
+			switch {
+			case root == "*" && u.rest == "":
+				u.rest = name
+				continue
+			case kind == "bucket" && bucket != "" && prefix != "":
+				if !slices.ContainsFunc(u.prefixes[bucket], func(p [2]string) bool { return p[0] == prefix }) {
+					u.prefixes[bucket] = append(u.prefixes[bucket], [2]string{prefix, name})
+					continue
+				}
+			case kind == "bucket" && bucket != "", (kind == "volume" || kind == "tree") && validSnapshotUUID(id):
+				if root = strings.TrimSuffix(root, "/"); u.exact[root] == "" {
+					u.exact[root] = name
+					continue
+				}
+			case root != "*":
+				return nil, fmt.Errorf("usage: owners: %s: %q is not bucket:NAME[/PREFIX], volume:ID, tree:ID or *", name, root)
+			}
+			return nil, fmt.Errorf("usage: owners: %q is named twice", root)
+		}
+	}
+	for _, l := range u.prefixes {
+		slices.SortFunc(l, func(a, b [2]string) int { return cmp.Compare(len(b[0]), len(a[0])) })
+	}
+	return &u, nil
+}
+
+func (u *usageRules) owner(kind, id, key string) string {
+	if kind == "bucket" {
+		for _, p := range u.prefixes[id] {
+			if strings.HasPrefix(key, p[0]) {
+				return p[1]
+			}
+		}
+	}
+	root := kind + ":" + id
+	return cmp.Or(u.exact[root], u.rest, root)
+}
+
+// ---- CLI ----------------------------------------------------------------------
+
+// usageOwnView is what may be given to an owner: nothing in it depends on what others store. Charges, which do, are
+// there only if asked for.
+type usageOwnView struct {
+	Owner    string                 `json:"owner"`
+	At       time.Time              `json:"at"`
+	Complete bool                   `json:"complete"`
+	Reasons  map[string]usageOwnRow `json:"reasons"`
+}
+
+type usageOwnRow struct {
+	Versions  int64       `json:"versions"`
+	Logical   int64       `json:"logical_bytes"`
+	Unique    int64       `json:"unique_bytes"`
+	Exclusive *UsageBytes `json:"exclusive,omitempty"`
+	Charged   *UsageBytes `json:"charged,omitempty"`
+}
+
+func (r *UsageReport) ownView(name string, charges bool) (*usageOwnView, error) {
+	i := slices.IndexFunc(r.Owners, func(o UsageOwner) bool { return o.Owner == name })
+	if i < 0 {
+		return nil, fmt.Errorf("usage: no root belongs to %q", name)
+	}
+	o := &r.Owners[i]
+	v := &usageOwnView{Owner: name, At: r.At, Complete: r.Complete, Reasons: map[string]usageOwnRow{}}
+	for k, a := range map[string]*UsageAmount{"total": &o.Total, "current": &o.Current, "retained": &o.Retained, "pending": &o.Pending} {
+		row := usageOwnRow{Versions: a.Versions, Logical: a.Logical, Unique: a.Referenced.Unique}
+		if charges {
+			row.Exclusive, row.Charged = &a.Exclusive, &a.Charged
+		}
+		v.Reasons[k] = row
+	}
+	return v, nil
+}
+
+func (r *UsageReport) print(w io.Writer) {
+	t := tabwriter.NewWriter(w, 0, 0, 2, ' ', tabwriter.AlignRight)
+	fmt.Fprintln(t, "owner\tversions\tlogical\treferenced\texclusive\tcharged\tfor retention\tpending\tremote\tprotection\t")
+	for _, o := range r.Owners {
+		c := &o.Total
+		fmt.Fprintf(t, "%s\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t\n", o.Owner, c.Versions, c.Logical, c.Referenced.Local, c.Exclusive.Local, c.Charged.Local,
+			o.Retained.Charged.Local, o.Pending.Charged.Local, c.Charged.Remote, c.Charged.Protection)
+	}
+	if r.Policy == "separate" {
+		fmt.Fprintf(t, "(shared)\t\t\t\t\t%d\t\t\t%d\t%d\t\n", r.Shared.Local, r.Shared.Remote, r.Shared.Protection)
+	}
+	t.Flush()
+	fmt.Fprintf(w, "\nLogical is apparent size; the other columns are bytes allocated in the store's directory, remote and protection excepted.\n"+
+		"Referenced counts shared records for each owner. Charged adds up (shared records: %s).\n\nThe directory:\n", r.Policy)
+	t.Init(w, 0, 0, 2, ' ', tabwriter.AlignRight)
+	fmt.Fprintf(t, "records and roots of owners\t%d\t\n", r.Records.Local)
+	for _, l := range r.Lines {
+		note := ""
+		if l.Disposable {
+			note = " (disposable)"
+		}
+		fmt.Fprintf(t, "%s%s\t%d\t\n", l.Name, note, l.Bytes)
+	}
+	fmt.Fprintf(t, "allocated\t%d\t\n", r.Allocated)
+	t.Flush()
+	if r.Domains > 0 || len(r.MissingDomains) > 0 {
+		fmt.Fprintf(w, "\nprotection domains, allocated: %d (%d missing)\n", r.Domains, len(r.MissingDomains))
+	}
+	if r.Remote > 0 {
+		fmt.Fprintf(w, "\nremote objects, as recorded at upload: %d\n", r.Remote)
+	}
+	if r.Changed > 0 {
+		fmt.Fprintf(w, "\npacks changed meanwhile: %d bytes of live records have no place above; run again\n", r.Changed)
+	}
+	if !r.Complete {
+		fmt.Fprintf(w, "\nINCOMPLETE: the store has damage, and what damaged roots reach is missing or not known (see verify)\n")
+		for _, i := range r.Issues {
+			fmt.Fprintf(w, "  %s: %s: %s\n", i.Kind, i.Subject, i.Detail)
+		}
+	}
+}
+
+func runUsage(args []string) {
+	fs := flag.NewFlagSet("usage", flag.ExitOnError)
+	storeDir := fs.String("store", "./zeros3-data", "path to the store directory")
+	owners := fs.String("owners", "", "JSON file that names owners: {\"owners\": {\"NAME\": [\"bucket:B\", \"bucket:B/PREFIX\", \"volume:ID\", \"tree:ID\", \"*\"]}} (default: every bucket, volume and tree)")
+	shared := fs.String("shared", "equal", "who is charged for records of several owners: equal (all, equally) or separate (nobody)")
+	only := fs.String("owner", "", "report only this owner, and only what does not depend on what others store")
+	charges := fs.Bool("charges", false, "with -owner: also what the owner has alone and is charged, from which it can tell whether others store the same content")
+	asJSON := fs.Bool("json", false, "emit JSON instead of human-readable text")
+	fs.Parse(args)
+	if fs.NArg() > 0 || *shared != "equal" && *shared != "separate" || *charges && *only == "" {
+		fmt.Fprintln(os.Stderr, "zeros3: usage takes no arguments, -shared equal|separate, and -charges only with -owner")
+		os.Exit(2)
+	}
+	opt := UsageOptions{Separate: *shared == "separate"}
+	fail := func(err error) {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: %v\n", err)
+			os.Exit(1)
+		}
+	}
+	if *owners != "" {
+		b, err := os.ReadFile(*owners)
+		fail(err)
+		rules, err := parseUsageRules(b)
+		fail(err)
+		opt.Owner = rules.owner
+	}
+	var r *UsageReport
+	for range 3 { // again from another open if a server replaced packs that this one lists
+		store, err := OpenStoreSharedPrefix(*storeDir)
+		if err != nil {
+			log.Fatalf("zeros3: failed to open store: %v", err)
+		}
+		warnDegraded("usage", store)
+		r, err = store.Usage(opt)
+		store.Close()
+		fail(err)
+		if r.Complete && r.Changed == 0 {
+			break
+		}
+	}
+	var out any = r
+	var err error
+	if *only != "" {
+		out, err = r.ownView(*only, *charges)
+		fail(err)
+	} else if !*asJSON {
+		r.print(os.Stdout)
+	}
+	if *asJSON || *only != "" {
+		enc := json.NewEncoder(os.Stdout)
+		enc.SetIndent("", "  ")
+		fail(enc.Encode(out))
+	}
+	if !r.Complete {
+		os.Exit(1)
+	}
+}
+
+// =============================================================================
 // 17. Lifecycle / main
 // =============================================================================
 
@@ -227143,6 +228335,8 @@ func main() {
 		runJournal(args)
 	case "stats":
 		runStats(args)
+	case "usage":
+		runUsage(args)
 	case "verify":
 		runVerify(args)
 	case "presign":
