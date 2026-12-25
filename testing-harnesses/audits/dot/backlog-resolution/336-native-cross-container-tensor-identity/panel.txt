@@ -1,0 +1,57 @@
+=== RUN   TestBacklogCross336
+=== RUN   TestBacklogCross336/exact/false
+    zeros3_backlog_cross336_test.go:89: family=exact alias=false root=0 tensor=weights.a layout=safetensors dtype=F32 shape=[128 512] key=f333789f0c87e25487377c9cc9cba2e49786edc2897ac3a7d16c3a82170bf399 plain=c5cdd1a98c6f83d30c6ab5514dc96afde94019c0881ca9729a107acec69c330a
+    zeros3_backlog_cross336_test.go:89: family=exact alias=false root=0 tensor=weights.b layout=safetensors dtype=F32 shape=[128 512] key=7d0bf10fdbc91e5695bc431dc6059c1a8b6ad8c9af74f5b85c736d2e19a1ea47 plain=0d8eee1b1d10adbb468780b0787149d56066d00ae0a64cb18a3d13d010f853fc
+    zeros3_backlog_cross336_test.go:149: family=exact alias=false root=0 new_unique_closure_bytes=525153 closure_total_unique=525153 xor_tensor_ops=0 plane_tensor_ops=2 put_wall=10.21478ms
+    zeros3_backlog_cross336_test.go:89: family=exact alias=false root=1 tensor=weights.b layout=gguf dtype=F32 shape=[512 128] key=ca7f260c374353d7fd2aa63b5057e5c782b2df890c9ca9bafcf6406f0df1ddf4 plain=0d8eee1b1d10adbb468780b0787149d56066d00ae0a64cb18a3d13d010f853fc
+    zeros3_backlog_cross336_test.go:89: family=exact alias=false root=1 tensor=weights.a layout=gguf dtype=F32 shape=[512 128] key=ebfc6689321b9c52e5f4bde148aad961095037136c83ac44b584d03a76a16860 plain=c5cdd1a98c6f83d30c6ab5514dc96afde94019c0881ca9729a107acec69c330a
+    zeros3_backlog_cross336_test.go:149: family=exact alias=false root=1 new_unique_closure_bytes=509 closure_total_unique=525662 xor_tensor_ops=0 plane_tensor_ops=2 put_wall=13.30154ms
+    zeros3_backlog_cross336_test.go:177: family=exact alias=false total_unique_closure=525662 unique_chunks=11 packed_records=29 packs=2 actual_pack_bytes=483873
+=== RUN   TestBacklogCross336/exact/true
+    zeros3_backlog_cross336_test.go:89: family=exact alias=true root=0 tensor=weights.a layout=safetensors dtype=F32 shape=[128 512] key=dddd6d3044174eb370b09029b5cddec0efebce246c2b97c43a72da24ece2ca64 plain=c5cdd1a98c6f83d30c6ab5514dc96afde94019c0881ca9729a107acec69c330a
+    zeros3_backlog_cross336_test.go:89: family=exact alias=true root=0 tensor=weights.b layout=safetensors dtype=F32 shape=[128 512] key=e070c89de274044378ad66c9e7028d5689326a6e9ac4bb160ff0f5ebb4bbd630 plain=0d8eee1b1d10adbb468780b0787149d56066d00ae0a64cb18a3d13d010f853fc
+    zeros3_backlog_cross336_test.go:149: family=exact alias=true root=0 new_unique_closure_bytes=525153 closure_total_unique=525153 xor_tensor_ops=0 plane_tensor_ops=2 put_wall=8.821797ms
+    zeros3_backlog_cross336_test.go:89: family=exact alias=true root=1 tensor=weights.b layout=gguf dtype=F32 shape=[512 128] key=e070c89de274044378ad66c9e7028d5689326a6e9ac4bb160ff0f5ebb4bbd630 plain=0d8eee1b1d10adbb468780b0787149d56066d00ae0a64cb18a3d13d010f853fc
+    zeros3_backlog_cross336_test.go:89: family=exact alias=true root=1 tensor=weights.a layout=gguf dtype=F32 shape=[512 128] key=dddd6d3044174eb370b09029b5cddec0efebce246c2b97c43a72da24ece2ca64 plain=c5cdd1a98c6f83d30c6ab5514dc96afde94019c0881ca9729a107acec69c330a
+    zeros3_backlog_cross336_test.go:149: family=exact alias=true root=1 new_unique_closure_bytes=263083 closure_total_unique=788236 xor_tensor_ops=2 plane_tensor_ops=0 put_wall=13.46125ms
+    zeros3_backlog_cross336_test.go:177: family=exact alias=true total_unique_closure=788236 unique_chunks=14 packed_records=32 packs=1 actual_pack_bytes=479653
+=== RUN   TestBacklogCross336/real-distinct/false
+    zeros3_backlog_cross336_test.go:89: family=real-distinct alias=false root=0 tensor=weights.a layout=safetensors dtype=F32 shape=[128 512] key=f333789f0c87e25487377c9cc9cba2e49786edc2897ac3a7d16c3a82170bf399 plain=c5cdd1a98c6f83d30c6ab5514dc96afde94019c0881ca9729a107acec69c330a
+    zeros3_backlog_cross336_test.go:89: family=real-distinct alias=false root=0 tensor=weights.b layout=safetensors dtype=F32 shape=[128 512] key=7d0bf10fdbc91e5695bc431dc6059c1a8b6ad8c9af74f5b85c736d2e19a1ea47 plain=0d8eee1b1d10adbb468780b0787149d56066d00ae0a64cb18a3d13d010f853fc
+    zeros3_backlog_cross336_test.go:149: family=real-distinct alias=false root=0 new_unique_closure_bytes=525153 closure_total_unique=525153 xor_tensor_ops=0 plane_tensor_ops=2 put_wall=7.113869ms
+    zeros3_backlog_cross336_test.go:89: family=real-distinct alias=false root=1 tensor=weights.b layout=gguf dtype=F32 shape=[512 128] key=ca7f260c374353d7fd2aa63b5057e5c782b2df890c9ca9bafcf6406f0df1ddf4 plain=61d104cf293326cf8bd119102c7bb53823fba180cc8885a0cbea5de0413f0f33
+    zeros3_backlog_cross336_test.go:89: family=real-distinct alias=false root=1 tensor=weights.a layout=gguf dtype=F32 shape=[512 128] key=ebfc6689321b9c52e5f4bde148aad961095037136c83ac44b584d03a76a16860 plain=c5cdd1a98c6f83d30c6ab5514dc96afde94019c0881ca9729a107acec69c330a
+    zeros3_backlog_cross336_test.go:149: family=real-distinct alias=false root=1 new_unique_closure_bytes=262797 closure_total_unique=787950 xor_tensor_ops=0 plane_tensor_ops=2 put_wall=9.778486ms
+    zeros3_backlog_cross336_test.go:177: family=real-distinct alias=false total_unique_closure=787950 unique_chunks=13 packed_records=26 packs=1 actual_pack_bytes=762848
+=== RUN   TestBacklogCross336/real-distinct/true
+    zeros3_backlog_cross336_test.go:89: family=real-distinct alias=true root=0 tensor=weights.a layout=safetensors dtype=F32 shape=[128 512] key=dddd6d3044174eb370b09029b5cddec0efebce246c2b97c43a72da24ece2ca64 plain=c5cdd1a98c6f83d30c6ab5514dc96afde94019c0881ca9729a107acec69c330a
+    zeros3_backlog_cross336_test.go:89: family=real-distinct alias=true root=0 tensor=weights.b layout=safetensors dtype=F32 shape=[128 512] key=e070c89de274044378ad66c9e7028d5689326a6e9ac4bb160ff0f5ebb4bbd630 plain=0d8eee1b1d10adbb468780b0787149d56066d00ae0a64cb18a3d13d010f853fc
+    zeros3_backlog_cross336_test.go:149: family=real-distinct alias=true root=0 new_unique_closure_bytes=525153 closure_total_unique=525153 xor_tensor_ops=0 plane_tensor_ops=2 put_wall=19.58113ms
+    zeros3_backlog_cross336_test.go:89: family=real-distinct alias=true root=1 tensor=weights.b layout=gguf dtype=F32 shape=[512 128] key=e070c89de274044378ad66c9e7028d5689326a6e9ac4bb160ff0f5ebb4bbd630 plain=61d104cf293326cf8bd119102c7bb53823fba180cc8885a0cbea5de0413f0f33
+    zeros3_backlog_cross336_test.go:89: family=real-distinct alias=true root=1 tensor=weights.a layout=gguf dtype=F32 shape=[512 128] key=dddd6d3044174eb370b09029b5cddec0efebce246c2b97c43a72da24ece2ca64 plain=c5cdd1a98c6f83d30c6ab5514dc96afde94019c0881ca9729a107acec69c330a
+    zeros3_backlog_cross336_test.go:149: family=real-distinct alias=true root=1 new_unique_closure_bytes=525227 closure_total_unique=1050380 xor_tensor_ops=2 plane_tensor_ops=0 put_wall=19.29064ms
+    zeros3_backlog_cross336_test.go:177: family=real-distinct alias=true total_unique_closure=1050380 unique_chunks=15 packed_records=33 packs=1 actual_pack_bytes=774891
+=== RUN   TestBacklogCross336/controlled-adjacent/false
+    zeros3_backlog_cross336_test.go:89: family=controlled-adjacent alias=false root=0 tensor=weights.a layout=safetensors dtype=F32 shape=[128 512] key=f333789f0c87e25487377c9cc9cba2e49786edc2897ac3a7d16c3a82170bf399 plain=c5cdd1a98c6f83d30c6ab5514dc96afde94019c0881ca9729a107acec69c330a
+    zeros3_backlog_cross336_test.go:89: family=controlled-adjacent alias=false root=0 tensor=weights.b layout=safetensors dtype=F32 shape=[128 512] key=7d0bf10fdbc91e5695bc431dc6059c1a8b6ad8c9af74f5b85c736d2e19a1ea47 plain=0d8eee1b1d10adbb468780b0787149d56066d00ae0a64cb18a3d13d010f853fc
+    zeros3_backlog_cross336_test.go:149: family=controlled-adjacent alias=false root=0 new_unique_closure_bytes=525153 closure_total_unique=525153 xor_tensor_ops=0 plane_tensor_ops=2 put_wall=9.286929ms
+    zeros3_backlog_cross336_test.go:89: family=controlled-adjacent alias=false root=1 tensor=weights.b layout=gguf dtype=F32 shape=[512 128] key=ca7f260c374353d7fd2aa63b5057e5c782b2df890c9ca9bafcf6406f0df1ddf4 plain=3a80a3b0875307b3ce68895873779d2add5bd8b93f74a0424f609fd8673fa997
+    zeros3_backlog_cross336_test.go:89: family=controlled-adjacent alias=false root=1 tensor=weights.a layout=gguf dtype=F32 shape=[512 128] key=ebfc6689321b9c52e5f4bde148aad961095037136c83ac44b584d03a76a16860 plain=c5cdd1a98c6f83d30c6ab5514dc96afde94019c0881ca9729a107acec69c330a
+    zeros3_backlog_cross336_test.go:149: family=controlled-adjacent alias=false root=1 new_unique_closure_bytes=262797 closure_total_unique=787950 xor_tensor_ops=0 plane_tensor_ops=2 put_wall=9.366991ms
+    zeros3_backlog_cross336_test.go:177: family=controlled-adjacent alias=false total_unique_closure=787950 unique_chunks=13 packed_records=39 packs=1 actual_pack_bytes=500246
+=== RUN   TestBacklogCross336/controlled-adjacent/true
+    zeros3_backlog_cross336_test.go:89: family=controlled-adjacent alias=true root=0 tensor=weights.a layout=safetensors dtype=F32 shape=[128 512] key=dddd6d3044174eb370b09029b5cddec0efebce246c2b97c43a72da24ece2ca64 plain=c5cdd1a98c6f83d30c6ab5514dc96afde94019c0881ca9729a107acec69c330a
+    zeros3_backlog_cross336_test.go:89: family=controlled-adjacent alias=true root=0 tensor=weights.b layout=safetensors dtype=F32 shape=[128 512] key=e070c89de274044378ad66c9e7028d5689326a6e9ac4bb160ff0f5ebb4bbd630 plain=0d8eee1b1d10adbb468780b0787149d56066d00ae0a64cb18a3d13d010f853fc
+    zeros3_backlog_cross336_test.go:149: family=controlled-adjacent alias=true root=0 new_unique_closure_bytes=525153 closure_total_unique=525153 xor_tensor_ops=0 plane_tensor_ops=2 put_wall=9.19448ms
+    zeros3_backlog_cross336_test.go:89: family=controlled-adjacent alias=true root=1 tensor=weights.b layout=gguf dtype=F32 shape=[512 128] key=e070c89de274044378ad66c9e7028d5689326a6e9ac4bb160ff0f5ebb4bbd630 plain=3a80a3b0875307b3ce68895873779d2add5bd8b93f74a0424f609fd8673fa997
+    zeros3_backlog_cross336_test.go:89: family=controlled-adjacent alias=true root=1 tensor=weights.a layout=gguf dtype=F32 shape=[512 128] key=dddd6d3044174eb370b09029b5cddec0efebce246c2b97c43a72da24ece2ca64 plain=c5cdd1a98c6f83d30c6ab5514dc96afde94019c0881ca9729a107acec69c330a
+    zeros3_backlog_cross336_test.go:149: family=controlled-adjacent alias=true root=1 new_unique_closure_bytes=525227 closure_total_unique=1050380 xor_tensor_ops=2 plane_tensor_ops=0 put_wall=11.298456ms
+    zeros3_backlog_cross336_test.go:177: family=controlled-adjacent alias=true total_unique_closure=1050380 unique_chunks=15 packed_records=38 packs=1 actual_pack_bytes=496605
+--- PASS: TestBacklogCross336 (3.33s)
+    --- PASS: TestBacklogCross336/exact/false (0.41s)
+    --- PASS: TestBacklogCross336/exact/true (0.46s)
+    --- PASS: TestBacklogCross336/real-distinct/false (0.91s)
+    --- PASS: TestBacklogCross336/real-distinct/true (0.69s)
+    --- PASS: TestBacklogCross336/controlled-adjacent/false (0.33s)
+    --- PASS: TestBacklogCross336/controlled-adjacent/true (0.53s)
+PASS

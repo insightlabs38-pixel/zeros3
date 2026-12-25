@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -172833,6 +172833,8 @@
+ 	return best, bestSHA, best != nil
+ }
+ 
++var backlogReuse340 bool
++
+ func (b *repBuilder) encodeModel(src io.ReaderAt, size int64) (*repObject, error) {
+ 	// Reserve one full source pass before writing anything. An optional base pass
+ 	// must fit the existing cumulative inspection budget; otherwise reset to planes.
+@@ -172890,6 +172892,19 @@
+ 		}
+ 		var plainSHA [32]byte
+ 		rd.h.Sum(plainSHA[:0])
++		// Test-only: exact plaintext identity after the native full stream.
++		// The ordinary whole root proof remains mandatory.
++		if backlogReuse340 && found && plainSHA == baseSHA {
++			m := len(out.Members)
++			out.Members = append(out.Members, repMember{Role: repDerived, SHA: plainSHA, Size: n, Child: base.ID})
++			ops = append(ops, repMDModelOp{Tag: repMDopCopy, M: m, Name: span.name})
++			key := repModelKey(span)
++			pairs[string(key[:])] = base.ID
++			if len(ops) > repMDmaxOps {
++				return nil, errRepLimit
++			}
++			continue
++		}
+ 		child := &repObject{Kind: repKindModel, Size: n}
+ 		op := repMDModelOp{Tag: repMDopPlanes, W: w, E: elems, Name: repModelDigestHint + hex.EncodeToString(plainSHA[:])}
+ 		if found {

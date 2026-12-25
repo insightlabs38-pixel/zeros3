@@ -1,0 +1,30 @@
+=== RUN   TestBacklogCumulus343
+=== RUN   TestBacklogCumulus343/25
+    zeros3_backlog_cumulus343_test.go:142: native partial pack size=7284 live=2464 dead=2564 utilization=0.49863
+    zeros3_backlog_cumulus343_test.go:142: native partial pack size=1576043 live=745670 dead=767557 utilization=0.51139
+    zeros3_backlog_cumulus343_test.go:210: refill_local_pack_bytes=199388 already_available_unique_records=10 metadata_gets=0 metadata_response_bytes=0
+    zeros3_backlog_cumulus343_test.go:222: dry_threshold=40 selected=0 fully_dead=0
+    zeros3_backlog_cumulus343_test.go:222: dry_threshold=60 selected=2 fully_dead=0
+    zeros3_backlog_cumulus343_test.go:222: dry_threshold=90 selected=2 fully_dead=0
+    zeros3_backlog_cumulus343_test.go:299: refill_pct=25 refill_wall=327.052042ms refill=true refill_local_bytes=199388 refill_gets=0 refill_response=0 old_objects=1 old_bytes=1576043 peak_objects=3 peak_bytes=2375364 protected_bytes=2375364 final_objects=2 final_bytes=799321 physical_reclaimed=776722 rewritten=2 replacement_bytes_written=603565 clean_gets=28 clean_get_response_bytes=1754475 clean_puts=2 clean_put_content_lengths=799321 clean_wall=2.31391754s deleted=1
+=== RUN   TestBacklogCumulus343/50
+    zeros3_backlog_cumulus343_test.go:142: native partial pack size=7284 live=2464 dead=2564 utilization=0.49863
+    zeros3_backlog_cumulus343_test.go:142: native partial pack size=1576043 live=745670 dead=767557 utilization=0.51139
+    zeros3_backlog_cumulus343_test.go:210: refill_local_pack_bytes=394245 already_available_unique_records=18 metadata_gets=0 metadata_response_bytes=0
+    zeros3_backlog_cumulus343_test.go:222: dry_threshold=40 selected=1 fully_dead=0
+    zeros3_backlog_cumulus343_test.go:222: dry_threshold=60 selected=2 fully_dead=0
+    zeros3_backlog_cumulus343_test.go:222: dry_threshold=90 selected=2 fully_dead=0
+    zeros3_backlog_cumulus343_test.go:299: refill_pct=50 refill_wall=1.738883108s refill=true refill_local_bytes=394245 refill_gets=0 refill_response=0 old_objects=1 old_bytes=1576043 peak_objects=3 peak_bytes=2378479 protected_bytes=2378479 final_objects=2 final_bytes=802436 physical_reclaimed=773607 rewritten=2 replacement_bytes_written=411823 clean_gets=21 clean_get_response_bytes=1507489 clean_puts=2 clean_put_content_lengths=802436 clean_wall=895.211422ms deleted=1
+=== RUN   TestBacklogCumulus343/75
+    zeros3_backlog_cumulus343_test.go:142: native partial pack size=7284 live=2464 dead=2564 utilization=0.49863
+    zeros3_backlog_cumulus343_test.go:142: native partial pack size=1576043 live=745670 dead=767557 utilization=0.51139
+    zeros3_backlog_cumulus343_test.go:210: refill_local_pack_bytes=597877 already_available_unique_records=27 metadata_gets=0 metadata_response_bytes=0
+    zeros3_backlog_cumulus343_test.go:222: dry_threshold=40 selected=1 fully_dead=0
+    zeros3_backlog_cumulus343_test.go:222: dry_threshold=60 selected=2 fully_dead=0
+    zeros3_backlog_cumulus343_test.go:222: dry_threshold=90 selected=2 fully_dead=0
+    zeros3_backlog_cumulus343_test.go:299: refill_pct=75 refill_wall=1.734495256s refill=true refill_local_bytes=597877 refill_gets=0 refill_response=0 old_objects=1 old_bytes=1576043 peak_objects=3 peak_bytes=2374047 protected_bytes=2374047 final_objects=2 final_bytes=798004 physical_reclaimed=778039 rewritten=2 replacement_bytes_written=203759 clean_gets=13 clean_get_response_bytes=1130478 clean_puts=2 clean_put_content_lengths=798004 clean_wall=496.721332ms deleted=1
+--- PASS: TestBacklogCumulus343 (21.74s)
+    --- PASS: TestBacklogCumulus343/25 (7.62s)
+    --- PASS: TestBacklogCumulus343/50 (6.40s)
+    --- PASS: TestBacklogCumulus343/75 (7.72s)
+PASS

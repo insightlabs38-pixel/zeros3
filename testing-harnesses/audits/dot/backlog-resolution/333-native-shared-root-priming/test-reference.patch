@@ -1,0 +1,19 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -52845,8 +52845,15 @@
+ // batch (DF33) and appends it as the pack's first record: its LZRC stream from a
+ // reset model. Its decode (not the encoder) defines the model the pack's blocks
+ // start from. nil when no candidate pays for its two stored copies.
++var backlogRoot333Override func([]compactCandidate, func([32]byte) ([]byte, error)) *packDict
++
+ func stageNativeDict(b *packBuilder, batch []compactCandidate, read func([32]byte) ([]byte, error)) *packDict {
+-	d := selectNativeDict(batch, read, nativeDictMaxBytes)
++	var d *packDict
++	if backlogRoot333Override != nil {
++		d = backlogRoot333Override(batch, read)
++	} else {
++		d = selectNativeDict(batch, read, nativeDictMaxBytes)
++	}
+ 	if d == nil {
+ 		return nil
+ 	}

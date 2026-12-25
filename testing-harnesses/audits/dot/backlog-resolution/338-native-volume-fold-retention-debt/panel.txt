@@ -1,0 +1,27 @@
+=== RUN   TestBacklogVolDebt338
+=== RUN   TestBacklogVolDebt338/10/false
+    zeros3_backlog_voldebt338_test.go:141: discard_pct=10 force=false actual_fold=false native_overlay_rows=182 metadata_node_bytes=376 metadata_roots=254 commit_wall=447.425µs old_generations_retained_pack_bytes=4279711 packs=1 records=2084 post_retain_pack_bytes=4279711 packs=1 records=2084 physically_missing=0 of=2048 head_sha=a8092879b927dccb0f748dcea6a2dd04d01f94361fa6365798c350bfa8d4556c
+=== RUN   TestBacklogVolDebt338/10/true
+    zeros3_backlog_voldebt338_test.go:141: discard_pct=10 force=true actual_fold=true native_overlay_rows=0 metadata_node_bytes=61328 metadata_roots=213 commit_wall=902.392µs old_generations_retained_pack_bytes=4349217 packs=1 records=2116 post_retain_pack_bytes=3868157 packs=1 records=1879 physically_missing=204 of=2048 head_sha=a8092879b927dccb0f748dcea6a2dd04d01f94361fa6365798c350bfa8d4556c
+=== RUN   TestBacklogVolDebt338/30/false
+    zeros3_backlog_voldebt338_test.go:141: discard_pct=30 force=false actual_fold=false native_overlay_rows=434 metadata_node_bytes=880 metadata_roots=254 commit_wall=407.765µs old_generations_retained_pack_bytes=4279871 packs=1 records=2084 post_retain_pack_bytes=4279871 packs=1 records=2084 physically_missing=0 of=2048 head_sha=a5addf3ab005e27fe076ecca84654fcf01ac10bdbc6c0acb639293f7938bc2c4
+=== RUN   TestBacklogVolDebt338/30/true
+    zeros3_backlog_voldebt338_test.go:141: discard_pct=30 force=true actual_fold=true native_overlay_rows=0 metadata_node_bytes=48208 metadata_roots=213 commit_wall=549.82µs old_generations_retained_pack_bytes=4338811 packs=1 records=2116 post_retain_pack_bytes=3014797 packs=1 records=1469 physically_missing=614 of=2048 head_sha=a5addf3ab005e27fe076ecca84654fcf01ac10bdbc6c0acb639293f7938bc2c4
+=== RUN   TestBacklogVolDebt338/70/false
+    zeros3_backlog_voldebt338_test.go:141: discard_pct=70 force=false actual_fold=false native_overlay_rows=451 metadata_node_bytes=914 metadata_roots=254 commit_wall=442.328µs old_generations_retained_pack_bytes=4279894 packs=1 records=2084 post_retain_pack_bytes=4279894 packs=1 records=2084 physically_missing=0 of=2048 head_sha=3f50f1e213ebfe182a9aad3a28e56b236e7bb4fe919a9faa4dbc2a539ded4e7f
+=== RUN   TestBacklogVolDebt338/70/true
+    zeros3_backlog_voldebt338_test.go:141: discard_pct=70 force=true actual_fold=true native_overlay_rows=0 metadata_node_bytes=22000 metadata_roots=213 commit_wall=511.893µs old_generations_retained_pack_bytes=4304891 packs=1 records=2116 post_retain_pack_bytes=1311882 packs=1 records=650 physically_missing=1433 of=2048 head_sha=3f50f1e213ebfe182a9aad3a28e56b236e7bb4fe919a9faa4dbc2a539ded4e7f
+=== RUN   TestBacklogVolDebt338/95/false
+    zeros3_backlog_voldebt338_test.go:141: discard_pct=95 force=false actual_fold=false native_overlay_rows=98 metadata_node_bytes=229 metadata_roots=254 commit_wall=381.125µs old_generations_retained_pack_bytes=4279672 packs=1 records=2084 post_retain_pack_bytes=4279672 packs=1 records=2084 physically_missing=0 of=2048 head_sha=da83ccba3a92c1316a76efcd628a051677165dbcafcca212c3de82336b04d3ef
+=== RUN   TestBacklogVolDebt338/95/true
+    zeros3_backlog_voldebt338_test.go:141: discard_pct=95 force=true actual_fold=true native_overlay_rows=0 metadata_node_bytes=5616 metadata_roots=213 commit_wall=478.753µs old_generations_retained_pack_bytes=4312247 packs=1 records=2116 post_retain_pack_bytes=242034 packs=1 records=136 physically_missing=1945 of=2048 head_sha=da83ccba3a92c1316a76efcd628a051677165dbcafcca212c3de82336b04d3ef
+--- PASS: TestBacklogVolDebt338 (11.43s)
+    --- PASS: TestBacklogVolDebt338/10/false (1.91s)
+    --- PASS: TestBacklogVolDebt338/10/true (1.24s)
+    --- PASS: TestBacklogVolDebt338/30/false (1.72s)
+    --- PASS: TestBacklogVolDebt338/30/true (1.48s)
+    --- PASS: TestBacklogVolDebt338/70/false (1.25s)
+    --- PASS: TestBacklogVolDebt338/70/true (1.42s)
+    --- PASS: TestBacklogVolDebt338/95/false (1.13s)
+    --- PASS: TestBacklogVolDebt338/95/true (1.22s)
+PASS

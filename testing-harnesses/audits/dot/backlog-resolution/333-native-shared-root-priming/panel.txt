@@ -1,0 +1,24 @@
+=== RUN   TestBacklogRoot333
+=== RUN   TestBacklogRoot333/locale-js
+    zeros3_backlog_root333_test.go:210: family=locale-js source_logical=12494342 roots_used=68 unique_chunks=237 unique_payload=11690236 shared_chunks=8 shared_unique_payload=520070
+    zeros3_backlog_root333_test.go:210: family=locale-js arm=native-selected requested_context=0 actual_dict_record_bytes=71774 actual_dict_logical=524284 pack_bytes=952921 encoded_data_payload=864951 records=239 encode_wall=4.138108601s
+    zeros3_backlog_root333_test.go:210: family=locale-js arm=no-dict requested_context=0 actual_dict_record_bytes=0 actual_dict_logical=0 pack_bytes=1312601 encoded_data_payload=1296405 records=237 encode_wall=2.758866469s
+    zeros3_backlog_root333_test.go:210: family=locale-js arm=shared-32k requested_context=32768 actual_dict_record_bytes=8690 actual_dict_logical=65540 pack_bytes=1182163 encoded_data_payload=1157277 records=239 encode_wall=2.202557323s
+    zeros3_backlog_root333_test.go:210: family=locale-js arm=shared-128k requested_context=131072 actual_dict_record_bytes=27094 actual_dict_logical=262148 pack_bytes=1185001 encoded_data_payload=1141711 records=239 encode_wall=2.389465703s
+=== RUN   TestBacklogRoot333/cldr-json
+    zeros3_backlog_root333_test.go:210: family=cldr-json source_logical=4119978 roots_used=192 unique_chunks=185 unique_payload=3938359 shared_chunks=7 shared_unique_payload=181619
+    zeros3_backlog_root333_test.go:210: family=cldr-json arm=native-selected requested_context=0 actual_dict_record_bytes=27728 actual_dict_logical=262148 pack_bytes=195901 encoded_data_payload=155513 records=187 encode_wall=585.607472ms
+    zeros3_backlog_root333_test.go:210: family=cldr-json arm=no-dict requested_context=0 actual_dict_record_bytes=0 actual_dict_logical=0 pack_bytes=324605 encoded_data_payload=311945 records=185 encode_wall=455.710162ms
+    zeros3_backlog_root333_test.go:210: family=cldr-json arm=shared-32k requested_context=32768 actual_dict_record_bytes=3790 actual_dict_logical=65540 pack_bytes=291814 encoded_data_payload=275364 records=187 encode_wall=425.326939ms
+    zeros3_backlog_root333_test.go:210: family=cldr-json arm=shared-128k requested_context=131072 actual_dict_record_bytes=12430 actual_dict_logical=262148 pack_bytes=283754 encoded_data_payload=258664 records=187 encode_wall=889.938358ms
+=== RUN   TestBacklogRoot333/gateway-crd
+    zeros3_backlog_root333_test.go:210: family=gateway-crd source_logical=3926577 roots_used=61 unique_chunks=80 unique_payload=3804562 shared_chunks=7 shared_unique_payload=60645
+    zeros3_backlog_root333_test.go:210: family=gateway-crd arm=native-selected requested_context=0 actual_dict_record_bytes=70506 actual_dict_logical=475574 pack_bytes=191280 encoded_data_payload=115254 records=82 encode_wall=858.510556ms
+    zeros3_backlog_root333_test.go:210: family=gateway-crd arm=no-dict requested_context=0 actual_dict_record_bytes=0 actual_dict_logical=0 pack_bytes=643137 encoded_data_payload=637617 records=80 encode_wall=1.50018828s
+    zeros3_backlog_root333_test.go:210: family=gateway-crd arm=shared-32k requested_context=32768 actual_dict_record_bytes=10096 actual_dict_logical=65540 pack_bytes=487234 encoded_data_payload=471618 records=82 encode_wall=1.11389663s
+    zeros3_backlog_root333_test.go:210: family=gateway-crd arm=shared-128k requested_context=60645 actual_dict_record_bytes=11900 actual_dict_logical=121294 pack_bytes=481932 encoded_data_payload=464512 records=82 encode_wall=1.372815159s
+--- PASS: TestBacklogRoot333 (21.09s)
+    --- PASS: TestBacklogRoot333/locale-js (13.28s)
+    --- PASS: TestBacklogRoot333/cldr-json (2.59s)
+    --- PASS: TestBacklogRoot333/gateway-crd (5.22s)
+PASS

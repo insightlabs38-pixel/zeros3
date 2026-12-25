@@ -1,0 +1,11 @@
+# 338 — real native volume fold debt before and after generation retention
+F30 seal-debt-aware policy and exact native typed-root retention. Exact DF147 source de6605d6d733d87d1abbf3f839be305e9b36b86d. Actual 32MiB sparse volume initially holds8MiB from genuine historical Go ELF. Four nested deterministic random discard subsets10/30/70/95%; native ordinary commit versus existing test-control volOverlayRows=1 forcing fold at commit (restored immediately). No mutable format, no forced native production default. Full native exact logical bytes and allocated zero/hole/data extents, both retained old and new generations, settle actual physical packs. Then ordinary VolumeRetain keep1, actual native archive compaction and reopen/full/deep. Full exact head hashes match pairwise.
+
+| discard fraction | existing post-retain pack bytes | folded post-retain bytes | folded old data digests physically gone | while old generations retained: extra folded bytes |
+|---:|---:|---:|---:|---:|
+|10%|4279711|3868157|204/2048|69506|
+|30%|4279871|3014797|614/2048|58940|
+|70%|4279894|1311882|1433/2048|24997|
+|95%|4279672|242034|1945/2048|32575|
+
+Existing chooses retained overlay all four (182/434/451/98 rows), underlying old tree stays named even when its generation is released, so no original blocks physically go. Folded metadata writes 61,328/48,208/22,000/5,616 B vs existing376/880/914/229; actual old-generation retained physical overhead ~0.6–1.6%; after release pack reduction9.6/29.6/69.3/94.3%. Commit wall ~0.38–0.45ms ordinary vs0.48–0.90ms forced (one run, tmpfs, no device extrapolation). This is meaningful retained-generation debt not correctness error: old tree must remain named until a fold replaces it. No automatic default, because existing immutable generation commitments must not be changed and users may deliberately keep old histories. A useful next independent implementation is explicit structural compaction of a head into a new equivalent generation, preserving all older roots and no automatic deletion, stale-expect guard and idempotent already-folded head. The user then explicitly retains fewer generations; actual native commit/recovery path reused. Candidate339 addresses this practical gap, not changing foldNow decision semantics.

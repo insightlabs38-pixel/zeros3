@@ -1,0 +1,9 @@
+=== RUN   TestBacklogClean337
+    zeros3_backlog_clean337_test.go:161: native partial pack size=7284 live=2464 dead=2564 utilization=0.49863
+    zeros3_backlog_clean337_test.go:161: native partial pack size=1576043 live=745670 dead=767557 utilization=0.51139
+    zeros3_backlog_clean337_test.go:181: dry_threshold=40 selected=0 fully_dead=0
+    zeros3_backlog_clean337_test.go:181: dry_threshold=60 selected=2 fully_dead=0
+    zeros3_backlog_clean337_test.go:181: dry_threshold=90 selected=2 fully_dead=0
+    zeros3_backlog_clean337_test.go:258: old_objects=1 old_bytes=1576043 peak_objects=2 peak_bytes=2363833 protected_bytes=2363833 final_objects=1 final_bytes=787790 physical_reclaimed=788253 rewritten=2 replacement_bytes_written=791422 clean_gets=33 clean_get_response_bytes=1969112 clean_puts=1 clean_put_content_lengths=787790 clean_wall=2.592565867s deleted=1
+--- PASS: TestBacklogClean337 (7.15s)
+PASS

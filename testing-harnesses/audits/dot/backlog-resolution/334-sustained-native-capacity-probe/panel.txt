@@ -1,0 +1,28 @@
+=== RUN   TestBacklogCap334
+    zeros3_backlog_cap334_test.go:110: cpu_visible=9 go_active=8 source_block_sha=b1999c44fede8121288b5af89fedd905dc3b679cf97081425c885fcd581848f9 cgroup_cpu_stat_visible=false
+    zeros3_backlog_cap334_test.go:120: rotation=0 width=1 span=0s blocks=1 wall=15.15837ms cpu=15.191ms blocks_per_second=65.97 core_equivalent=1.002
+    zeros3_backlog_cap334_test.go:120: rotation=0 width=1 span=750ms blocks=46 wall=805.901666ms cpu=817.195ms blocks_per_second=57.08 core_equivalent=1.014
+    zeros3_backlog_cap334_test.go:120: rotation=0 width=2 span=0s blocks=2 wall=87.108948ms cpu=137.099ms blocks_per_second=22.96 core_equivalent=1.574
+    zeros3_backlog_cap334_test.go:120: rotation=0 width=2 span=750ms blocks=84 wall=761.543157ms cpu=1.520126s blocks_per_second=110.30 core_equivalent=1.996
+    zeros3_backlog_cap334_test.go:120: rotation=0 width=4 span=0s blocks=4 wall=25.597042ms cpu=90.996ms blocks_per_second=156.27 core_equivalent=3.555
+    zeros3_backlog_cap334_test.go:120: rotation=0 width=4 span=750ms blocks=154 wall=768.572571ms cpu=3.055754s blocks_per_second=200.37 core_equivalent=3.976
+    zeros3_backlog_cap334_test.go:120: rotation=0 width=8 span=0s blocks=8 wall=46.927127ms cpu=277.128ms blocks_per_second=170.48 core_equivalent=5.905
+    zeros3_backlog_cap334_test.go:120: rotation=0 width=8 span=750ms blocks=296 wall=762.890684ms cpu=6.038224s blocks_per_second=388.00 core_equivalent=7.915
+    zeros3_backlog_cap334_test.go:120: rotation=1 width=2 span=0s blocks=2 wall=16.557332ms cpu=31.457ms blocks_per_second=120.79 core_equivalent=1.900
+    zeros3_backlog_cap334_test.go:120: rotation=1 width=2 span=750ms blocks=76 wall=755.433278ms cpu=1.514896s blocks_per_second=100.60 core_equivalent=2.005
+    zeros3_backlog_cap334_test.go:120: rotation=1 width=4 span=0s blocks=4 wall=22.881196ms cpu=88.193ms blocks_per_second=174.82 core_equivalent=3.854
+    zeros3_backlog_cap334_test.go:120: rotation=1 width=4 span=750ms blocks=90 wall=769.82054ms cpu=3.080879s blocks_per_second=116.91 core_equivalent=4.002
+    zeros3_backlog_cap334_test.go:120: rotation=1 width=8 span=0s blocks=8 wall=34.757949ms cpu=181.388ms blocks_per_second=230.16 core_equivalent=5.219
+    zeros3_backlog_cap334_test.go:120: rotation=1 width=8 span=750ms blocks=273 wall=764.189766ms cpu=5.915248s blocks_per_second=357.24 core_equivalent=7.741
+    zeros3_backlog_cap334_test.go:120: rotation=1 width=1 span=0s blocks=1 wall=23.077384ms cpu=23.461ms blocks_per_second=43.33 core_equivalent=1.017
+    zeros3_backlog_cap334_test.go:120: rotation=1 width=1 span=750ms blocks=36 wall=764.280858ms cpu=766.154ms blocks_per_second=47.10 core_equivalent=1.002
+    zeros3_backlog_cap334_test.go:120: rotation=2 width=4 span=0s blocks=4 wall=76.484843ms cpu=244.752ms blocks_per_second=52.30 core_equivalent=3.200
+    zeros3_backlog_cap334_test.go:120: rotation=2 width=4 span=750ms blocks=152 wall=763.592294ms cpu=3.039866s blocks_per_second=199.06 core_equivalent=3.981
+    zeros3_backlog_cap334_test.go:120: rotation=2 width=8 span=0s blocks=8 wall=24.232182ms cpu=186.029ms blocks_per_second=330.14 core_equivalent=7.677
+    zeros3_backlog_cap334_test.go:120: rotation=2 width=8 span=750ms blocks=284 wall=775.077119ms cpu=6.11879s blocks_per_second=366.42 core_equivalent=7.894
+    zeros3_backlog_cap334_test.go:120: rotation=2 width=1 span=0s blocks=1 wall=31.335212ms cpu=35.859ms blocks_per_second=31.91 core_equivalent=1.144
+    zeros3_backlog_cap334_test.go:120: rotation=2 width=1 span=750ms blocks=23 wall=758.246369ms cpu=791.865ms blocks_per_second=30.33 core_equivalent=1.044
+    zeros3_backlog_cap334_test.go:120: rotation=2 width=2 span=0s blocks=2 wall=20.643144ms cpu=40.586ms blocks_per_second=96.88 core_equivalent=1.966
+    zeros3_backlog_cap334_test.go:120: rotation=2 width=2 span=750ms blocks=60 wall=771.320899ms cpu=1.554241s blocks_per_second=77.79 core_equivalent=2.015
+--- PASS: TestBacklogCap334 (13.15s)
+PASS

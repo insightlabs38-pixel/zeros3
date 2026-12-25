@@ -1,0 +1,19 @@
+=== RUN   TestBacklogReuse340
+=== RUN   TestBacklogReuse340/false
+    zeros3_backlog_reuse340_test.go:119: reuse=false version=0 fixed_child=1159146b56fd9edbe212b3b5df6565c4a90f1113e50327b93d215b8d9de7b135 fixed_hops=1 matches_first=true new_unique_closure=2098013 total_unique=2098013 put_wall=28.212782ms
+    zeros3_backlog_reuse340_test.go:119: reuse=false version=1 fixed_child=bba0568ed2e884c26d2f62b5245698b8e39991236bad71fd0af132764b1d26a1 fixed_hops=2 matches_first=false new_unique_closure=525131 total_unique=2623144 put_wall=33.264946ms
+    zeros3_backlog_reuse340_test.go:119: reuse=false version=2 fixed_child=ca04c65973ae7dd57639f45a37f63b4a6a2071c7a32539e0c188e43c9c28f75e fixed_hops=3 matches_first=false new_unique_closure=262987 total_unique=2886131 put_wall=57.099031ms
+    zeros3_backlog_reuse340_test.go:119: reuse=false version=3 fixed_child=ca04c65973ae7dd57639f45a37f63b4a6a2071c7a32539e0c188e43c9c28f75e fixed_hops=3 matches_first=false new_unique_closure=262772 total_unique=3148903 put_wall=68.814431ms
+    zeros3_backlog_reuse340_test.go:119: reuse=false version=4 fixed_child=ca04c65973ae7dd57639f45a37f63b4a6a2071c7a32539e0c188e43c9c28f75e fixed_hops=3 matches_first=false new_unique_closure=262772 total_unique=3411675 put_wall=49.992116ms
+    zeros3_backlog_reuse340_test.go:157: reuse=false distinct_fixed_children=3 actual_pack_bytes=2062571 native_packed_records=154 entire_unique_logical_closure=3411675 full_read_wall=14.359572ms
+=== RUN   TestBacklogReuse340/true
+    zeros3_backlog_reuse340_test.go:119: reuse=true version=0 fixed_child=1159146b56fd9edbe212b3b5df6565c4a90f1113e50327b93d215b8d9de7b135 fixed_hops=1 matches_first=true new_unique_closure=2098013 total_unique=2098013 put_wall=28.955744ms
+    zeros3_backlog_reuse340_test.go:119: reuse=true version=1 fixed_child=1159146b56fd9edbe212b3b5df6565c4a90f1113e50327b93d215b8d9de7b135 fixed_hops=1 matches_first=true new_unique_closure=262772 total_unique=2360785 put_wall=34.373491ms
+    zeros3_backlog_reuse340_test.go:119: reuse=true version=2 fixed_child=1159146b56fd9edbe212b3b5df6565c4a90f1113e50327b93d215b8d9de7b135 fixed_hops=1 matches_first=true new_unique_closure=262772 total_unique=2623557 put_wall=37.901569ms
+    zeros3_backlog_reuse340_test.go:119: reuse=true version=3 fixed_child=1159146b56fd9edbe212b3b5df6565c4a90f1113e50327b93d215b8d9de7b135 fixed_hops=1 matches_first=true new_unique_closure=262772 total_unique=2886329 put_wall=38.521199ms
+    zeros3_backlog_reuse340_test.go:119: reuse=true version=4 fixed_child=1159146b56fd9edbe212b3b5df6565c4a90f1113e50327b93d215b8d9de7b135 fixed_hops=1 matches_first=true new_unique_closure=262772 total_unique=3149101 put_wall=39.584565ms
+    zeros3_backlog_reuse340_test.go:157: reuse=true distinct_fixed_children=1 actual_pack_bytes=2062883 native_packed_records=151 entire_unique_logical_closure=3149101 full_read_wall=12.026974ms
+--- PASS: TestBacklogReuse340 (2.93s)
+    --- PASS: TestBacklogReuse340/false (1.74s)
+    --- PASS: TestBacklogReuse340/true (1.17s)
+PASS

@@ -1,0 +1,20 @@
+=== RUN   TestBacklogCumulus341
+=== RUN   TestBacklogCumulus341/false
+    zeros3_backlog_cumulus341_test.go:141: native partial pack size=7284 live=2464 dead=2564 utilization=0.49863
+    zeros3_backlog_cumulus341_test.go:141: native partial pack size=1576043 live=745670 dead=767557 utilization=0.51139
+    zeros3_backlog_cumulus341_test.go:218: dry_threshold=40 selected=0 fully_dead=0
+    zeros3_backlog_cumulus341_test.go:218: dry_threshold=60 selected=2 fully_dead=0
+    zeros3_backlog_cumulus341_test.go:218: dry_threshold=90 selected=2 fully_dead=0
+    zeros3_backlog_cumulus341_test.go:295: refill=false refill_local_bytes=0 refill_gets=0 refill_response=0 old_objects=1 old_bytes=1576043 peak_objects=2 peak_bytes=2363833 protected_bytes=2363833 final_objects=1 final_bytes=787790 physical_reclaimed=788253 rewritten=2 replacement_bytes_written=791422 clean_gets=33 clean_get_response_bytes=1952728 clean_puts=1 clean_put_content_lengths=787790 clean_wall=2.430472315s deleted=1
+=== RUN   TestBacklogCumulus341/true
+    zeros3_backlog_cumulus341_test.go:141: native partial pack size=7284 live=2464 dead=2564 utilization=0.49863
+    zeros3_backlog_cumulus341_test.go:141: native partial pack size=1576043 live=745670 dead=767557 utilization=0.51139
+    zeros3_backlog_cumulus341_test.go:206: refill_local_pack_bytes=787790 already_available_unique_records=36 metadata_gets=0 metadata_response_bytes=0
+    zeros3_backlog_cumulus341_test.go:218: dry_threshold=40 selected=1 fully_dead=1
+    zeros3_backlog_cumulus341_test.go:218: dry_threshold=60 selected=2 fully_dead=1
+    zeros3_backlog_cumulus341_test.go:218: dry_threshold=90 selected=2 fully_dead=1
+    zeros3_backlog_cumulus341_test.go:295: refill=true refill_local_bytes=787790 refill_gets=0 refill_response=0 old_objects=1 old_bytes=1576043 peak_objects=2 peak_bytes=2363833 protected_bytes=2363833 final_objects=1 final_bytes=787790 physical_reclaimed=788253 rewritten=1 replacement_bytes_written=3632 clean_gets=2 clean_get_response_bytes=802669 clean_puts=1 clean_put_content_lengths=787790 clean_wall=83.474126ms deleted=1
+--- PASS: TestBacklogCumulus341 (14.83s)
+    --- PASS: TestBacklogCumulus341/false (7.04s)
+    --- PASS: TestBacklogCumulus341/true (7.79s)
+PASS
