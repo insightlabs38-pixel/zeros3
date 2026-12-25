@@ -1227,6 +1227,11 @@ slice of the optimizer, and a family counts as settled once a slice leaves it as
 after a crash, and looks at nothing else. Without a usable file (deleted, another build or policy, more than 64 MiB of new
 journal, history folded past the position) the whole store is due once. The file holds no data and may be deleted.
 
+A slice also looks for contents of 32 KiB and more that resemble what arrived, anywhere in the store and under any name (releases
+in directories named by commit, branch or tenant), and plans the closest with it (`nominated` in the slice's report). It
+compares small sketches, some 0.3 KB a content, kept in `plan-cache/kin` (at most 64 MiB, then the oldest go). That
+file is disposable as well: without it such matches wait for the next slice over the whole store, which writes it again.
+
 A slice over the whole store otherwise only drops the cached analysis of removed contents. It runs when those
 bytes (`dead_cache_bytes`) have been held for as long as the slice costs (`sweep_due`; a MB held for a day pays for 70 ms),
 at once when they are half of the plan cache, and after a snapshot was deleted. Until then the plan cache is larger

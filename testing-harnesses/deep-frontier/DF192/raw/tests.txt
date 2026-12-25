@@ -1,0 +1,15 @@
+Focused tests on the final engine, blob 442d540941b543fc96a38125eac711ece26ec6f0; go1.27.5; one build, both storage modes side by side
+A = TestDF192|FuzzDF192|TestDF171|TestDF54|TestDF27(SchedulerRules|OnlineOptimizeChurn|ShutdownDuringSlice|KeptRecordDepth)$|TestDF41(Release|Prune)|TestDF125(PlanSegments|DraftEviction|ObjectiveBelow|AnalysisSlices|SiblingDirectories|OnlineWorkers)|TestDF34RootCandidate|TestDF45
+B = TestDF24(PlanCache|WorkBudget|IncrementalLifecycle)|TestDF128(OutsideComponents|KeptPrices)|TestDF43(BaseMajor|OptimizeOutcome)|TestDF53|TestDF138|TestDF154|TestB7|TestDF155GroupLifecycle|TestDF152SharedPrices
+A retire_all=0: 36 pass, 0 skip, 0 fail; PASS
+B retire_all=0: 40 pass, 0 skip, 0 fail; PASS
+A retire_all=1: 36 pass, 0 skip, 0 fail; PASS
+B retire_all=1: 40 pass, 0 skip, 0 fail; PASS
+elapsed 147 s
+race: TestDF192*, TestDF171Resume: ok  	zeros3	27.608s, races 0, 176 s with the build
+FuzzDF192File: 15 s, 66120 runs, no finding. New tests, seconds:
+--- PASS: TestDF192OtherFamilies (0.89s)
+--- PASS: TestDF192Newest (0.41s)
+--- PASS: TestDF192File (0.49s)
+--- PASS: TestDF192Sketch (0.03s)
+--- PASS: FuzzDF192File (0.00s)

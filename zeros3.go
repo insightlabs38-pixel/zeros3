@@ -102,103 +102,104 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      691    Content-defined chunking (CDC)
-//     1480    Content-addressed chunk storage (CAS)
-//     3676    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    13154    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14479    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    15531    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    16761    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18059    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
-//    22444    Small-object segments (inline manifests, store level 11)
-//    24172    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    25002    Manifests (immutable, JSON)
-//    25964    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    27537    Visibility journal (append-only, checksummed)
-//    30134    Store: format, namespace, and object CRUD
-//    31094    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    34021    Sealed journal history: compressed segments behind the durable log (DF40)
-//    35561    Folded journal history: runs of what a range still means (DF144)
-//    39774    Version history/restore, history pruning, ListObjectsV2
-//    40604    SigV4 authentication (header and presigned-URL)
-//    41879    Request payload checksums and S3-shaped XML error/response types
-//    42604    HTTP routing and S3 operation handlers
-//    43730    Conditional operations (PUT/GET/HEAD preconditions)
-//    43951    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    45125    Durable operation receipts (DF146)
-//    47349    CopyObject
-//    47662    Multipart upload
-//    49792    Stats and reachability scanning
-//    55884    Verify
-//    56768    Store locking and safe offline GC
-//    57118    Offline compaction (`zeros3 compact`)
-//    58906    Pack reclamation and repacking (`zeros3 repack`)
-//    61693    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    62153    Online maintenance: epochs, pins, live GC and repack (B4)
-//    68107    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
-//    69058    Physical tiers: status and pack movement (`zeros3 tier`)
-//    70010    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    71277    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
-//    77541    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    81238    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    82528    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
-//    83175    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    84188    Delta sync client, credentials, and parallel transfer
-//    89094    Bulk logical-chunk transport (v2)
-//    90044    Recursive directory sync
-//    91009    Remote replication (`zeros3 replicate`)
-//    92391    Peer-assisted corruption repair (`zeros3 repair`)
-//    93377    Namespace (prefix/bucket) replication
-//    96309    Copy-on-write namespace fork (`zeros3 fork`)
-//    96517    Snapshots and restore
-//    99344    Structural diff and inspect (introspection)
-//    99912    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//   100672    Bundles read in place, tar streams, online export (DF151)
-//   102182    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//   105559    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
-//   108572    Portable snapshot bundles (`zeros3 bundle`)
-//   110590    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   111475    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   131720    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
-//   132594    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   147483    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   156582    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   157790    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   158905    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   160128    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   161699    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   162936    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   164391    Verified decoded-window cache (B9)
-//   167164    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   168509    Windowed and estimated similarity deltas (extracted dcore)
-//   171198    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   179389    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   185661    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   188277    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   190307    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   191433    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   196341    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   198862    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   200285    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   205317    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   207117    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   209974    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   211644    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   212657    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   214682    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   217703    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   220008    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   222036    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   224323    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   226650    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   228538    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   229715    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   232089    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   233374    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   234614    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   236021    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   236846    CLI dispatch, HTTP server/startup, and main
-//   257572    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      692    Content-defined chunking (CDC)
+//     1481    Content-addressed chunk storage (CAS)
+//     3677    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    13155    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14480    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    15532    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    16762    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18060    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
+//    22445    Small-object segments (inline manifests, store level 11)
+//    24173    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    25003    Manifests (immutable, JSON)
+//    25965    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    27538    Visibility journal (append-only, checksummed)
+//    30135    Store: format, namespace, and object CRUD
+//    31095    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    34022    Sealed journal history: compressed segments behind the durable log (DF40)
+//    35562    Folded journal history: runs of what a range still means (DF144)
+//    39775    Version history/restore, history pruning, ListObjectsV2
+//    40605    SigV4 authentication (header and presigned-URL)
+//    41880    Request payload checksums and S3-shaped XML error/response types
+//    42605    HTTP routing and S3 operation handlers
+//    43731    Conditional operations (PUT/GET/HEAD preconditions)
+//    43952    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    45126    Durable operation receipts (DF146)
+//    47350    CopyObject
+//    47663    Multipart upload
+//    49793    Stats and reachability scanning
+//    55885    Verify
+//    56769    Store locking and safe offline GC
+//    57119    Offline compaction (`zeros3 compact`)
+//    58907    Pack reclamation and repacking (`zeros3 repack`)
+//    61694    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    62154    Online maintenance: epochs, pins, live GC and repack (B4)
+//    68073    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
+//    69022    Physical tiers: status and pack movement (`zeros3 tier`)
+//    69974    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    71241    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+//    77505    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    81202    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    82492    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
+//    83139    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    84152    Delta sync client, credentials, and parallel transfer
+//    89058    Bulk logical-chunk transport (v2)
+//    90008    Recursive directory sync
+//    90973    Remote replication (`zeros3 replicate`)
+//    92355    Peer-assisted corruption repair (`zeros3 repair`)
+//    93341    Namespace (prefix/bucket) replication
+//    96273    Copy-on-write namespace fork (`zeros3 fork`)
+//    96481    Snapshots and restore
+//    99308    Structural diff and inspect (introspection)
+//    99876    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//   100636    Bundles read in place, tar streams, online export (DF151)
+//   102146    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//   105523    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
+//   108536    Portable snapshot bundles (`zeros3 bundle`)
+//   110554    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   111439    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   131684    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
+//   132558    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   147448    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   156380    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   157588    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   158703    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   159926    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
+//   160259    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   161830    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   163067    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   164522    Verified decoded-window cache (B9)
+//   167295    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   168640    Windowed and estimated similarity deltas (extracted dcore)
+//   171329    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   179520    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   185792    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   188408    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   190438    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   191564    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   196472    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   198993    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   200416    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   205448    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   207248    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   210105    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   211775    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   212788    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   214813    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   217834    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   220139    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   222167    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   224454    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   226781    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   228669    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   229846    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   232220    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   233505    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   234745    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   236152    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   236977    CLI dispatch, HTTP server/startup, and main
+//   257703    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -69127,6 +69128,7 @@ type OptSliceReport struct {
 	PackHeld  int        `json:"pack_held,omitempty"` // DF195: contents left to their family's pack
 	WorkBytes int64      `json:"work_bytes"`
 	Deferred  int        `json:"deferred"`
+	Nominated int        `json:"nominated,omitempty"`        // DF192: contents of other families planned with them
 	Pass      bool       `json:"maintenance_pass,omitempty"` // a reclaiming pass followed
 	Error     string     `json:"error,omitempty"`            // the slice's error, or its first failed publication
 	Reuse     *PlanReuse `json:"reuse,omitempty"`
@@ -69756,7 +69758,7 @@ func (r *maintRunner) optimizeDue(ctx context.Context) bool {
 	took := time.Since(t0)
 	rep.Seconds = took.Seconds()
 	rep.Nodes, rep.Changes, rep.Applied, rep.Retired, rep.Failed = or.Nodes, len(or.Changes), or.Applied, or.Retired, or.Failed
-	rep.WorkBytes, rep.Deferred, rep.Reuse = or.WorkBytes, or.Deferred, or.Reuse
+	rep.WorkBytes, rep.Deferred, rep.Nominated, rep.Reuse = or.WorkBytes, or.Deferred, or.Nominated, or.Reuse
 	rep.Waiting, rep.PackHeld = or.Waiting, or.PackHeld
 	if err != nil {
 		rep.Error = err.Error()
@@ -141397,6 +141399,7 @@ type AuthPolicy struct {
 	FrameAltProgram int64 `json:"frame_alt_program,omitempty"`
 	noResidual      bool  // DF25 ablation: exact copies only (residual copies are otherwise tried in every frame)
 	noJoint         bool  // ablation: no joint blocks (DF138)
+	noKin           bool  // control: no nominations from other families (DF192)
 	noFamilyMemo    bool  // ablation: blocks are offered to settled families too (DF171)
 	noStack         bool  // ablation: no edit stacks (DF154)
 	noLZRCFrames    bool  // ablation: delta frames are published as planned, in DEFLATE (no DF29 or DF135 recoding)
@@ -148535,7 +148538,6 @@ type rgNode struct {
 	cur      *authRecord
 	live     bool
 	fixed    bool // out of scope: only its current form
-	outside  bool // a live manifest out of scope names it
 	newest   bool // newest version of its key (stays CDC under the default order)
 	extDep   int  // smallest depth of a record outside the model that names it as a base (0 = none)
 	opts     []*rgOpt
@@ -148629,6 +148631,7 @@ type rgGraph struct {
 	bestPlan    map[[32]byte][32]byte // smallest retained envelope of each target
 	planTight   bool
 	chunkRefs   map[[32]byte]int32     // eligible contents holding each CDC chunk (B7 share discount)
+	nominated   int                    // DF192: contents of other families in the graph
 	canonSt     CanonStats             // B8 canonical analysis
 	splSt       SpliceStats            // B10 deep-stream analysis
 	splShared   map[[32]byte]bool      // B10: nested containers several objects hold byte for byte
@@ -150046,7 +150049,7 @@ func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, erro
 		}
 		return (pol.Bucket == "" || bucket == pol.Bucket) && strings.HasPrefix(key, pol.Prefix)
 	}
-	var outside []manifestV1
+	var outside []liveMan
 	newestT := map[string]time.Time{}
 	latest := map[string]int32{}
 	versions := map[string]map[int32]bool{}
@@ -150057,6 +150060,7 @@ func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, erro
 	if g.pc != nil && g.pc.drafts != nil && scoped {
 		g.pc.lives = map[optScope]bool{}
 	}
+	named := map[string]bool{} // DF192: nominated manifests outside the scopes
 	admit := func(lm liveMan) error {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -150072,9 +150076,9 @@ func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, erro
 		if err != nil || lm.man.TotalLength < 1 {
 			return nil
 		}
-		if scoped && !inScope(lm.bucket, lm.key) {
+		if scoped && !inScope(lm.bucket, lm.key) && !named[lm.man.ManifestUUID] {
 			if !siblings.add(lm) {
-				outside = append(outside, lm.man)
+				outside = append(outside, lm)
 			}
 			return nil
 		}
@@ -150105,9 +150109,7 @@ func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, erro
 	}
 	near, far := siblings.pick()
 	siblings = nil
-	for _, lm := range far {
-		outside = append(outside, lm.man)
-	}
+	outside = append(outside, far...)
 	pol.scopes = slices.Clone(pol.scopes)
 	for _, d := range near {
 		pol.scopes = append(pol.scopes, d.scope)
@@ -150122,12 +150124,34 @@ func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, erro
 	if g.pol.scopes = pol.scopes; g.pc != nil {
 		g.pc.scopes = pol.scopes
 	}
+	kin, err := g.nominate(ctx, outside)
+	if err != nil {
+		return nil, err
+	}
+	histories := map[string]time.Time{} // of nominated contents' keys: the newest version the slice does not model
+	for _, lm := range kin {
+		named[lm.man.ManifestUUID], histories[nsKey(lm.bucket, lm.key)] = true, time.Time{}
+		if err := admit(lm); err != nil {
+			return nil, err
+		}
+	}
+	if len(kin) > 0 {
+		for _, lm := range outside {
+			k := nsKey(lm.bucket, lm.key)
+			if t, ok := histories[k]; ok && lm.man.CreatedAt.After(t) && !named[lm.man.ManifestUUID] {
+				histories[k] = lm.man.CreatedAt
+			}
+		}
+	}
 	// The newest version of each history (a key with several contents) keeps CDC under the default order.
 	// Every key's newest version survives a prune (DF17's horizon refines this per family later).
 	g.survives = make([]bool, len(g.nodes))
 	for k, i := range latest {
+		if histories[k].After(newestT[k]) {
+			continue
+		}
 		g.survives[i] = true
-		if pol.Order == "newest" && len(versions[k]) > 1 {
+		if pol.Order == "newest" && (len(versions[k]) > 1 || !histories[k].IsZero()) {
 			g.nodes[i].newest = true
 		}
 	}
@@ -150196,10 +150220,13 @@ func (s *Store) rgBuild(ctx context.Context, pol OptimizePolicy) (*rgGraph, erro
 			return nil, err
 		}
 	}
-	for _, man := range outside {
+	for _, lm := range outside {
+		man := lm.man
 		sha, _ := decodeHexSHA256(man.ObjectSHA256)
 		if i, ok := g.idx[sha]; ok {
-			g.nodes[i].outside = true
+			// DF192: a base another family's key names is stored whatever this slice selects. Taken for a pure intermediate, its bytes were
+			// charged to the slice's delta on it, and a slice of the delta's own family put that content back into chunks.
+			g.nodes[i].live = true
 			continue
 		}
 		if r := recs[sha]; r != nil {
@@ -150967,6 +150994,8 @@ func (g *rgGraph) generate(ctx context.Context) error {
 	s, pol := g.s, g.pol
 	if g.wc == nil {
 		g.wc = newAuthWinCache(g.planSourceBudget())
+	} else {
+		g.wc.budget = max(g.wc.budget, g.planSourceBudget()) // DF192: made for the arrivals alone
 	}
 	m := &authMigrator{ctx: ctx, s: s, pol: pol.AuthPolicy, wc: g.wc, refs: map[[32]byte]int{}, phys: map[[32]byte]int64{},
 		objs: map[[32]byte]*authObj{}, depth: map[int]int{}, repC: map[int]*authRepCand{}, groups: map[int]*AuthGroup{}, byKey: map[string][]int{}, index: map[uint64][]int{}, sketch: map[int][]uint64{}}
@@ -151059,52 +151088,19 @@ func (g *rgGraph) generate(ctx context.Context) error {
 			}
 		} else if fe != nil || !g.spend(m, nd.size) {
 			continue
-		} else if nd.size <= authWindowMin {
-			b, err := m.source(nd.obj.man)
-			if err != nil {
-				continue
-			}
-			data = b
-			if sparseIndex != nil && nd.live {
-				sparsePages[v] = xdSparseFeatures(b)
-			}
-			nd.sk = authFeatures(b, 16)
-			if region {
-				feats[v], lvls[v] = pol.Region.features(b)
-			}
-			if cacheable {
-				fe := rgFeatEntry{sk: nd.sk, region: region, hasSp: sparseIndex != nil && nd.live}
-				if fe.hasSp {
-					fe.sparse = sparsePages[v]
-				}
-				if region {
-					fe.feats, fe.lvl = feats[v], lvls[v]
-				}
-				if nd.cur != nil {
-					fe.prices = g.chunkPrices(nd, data)
-					prices = fe.prices
-				}
-				g.pc.put('F', fk, fe.encode())
-			}
 		} else {
-			r := s.newAuthObjAtC(nd.obj.man, g.wc)
-			var sk []uint64
 			var err error
-			if region {
-				sk, feats[v], lvls[v], err = pol.Region.sketchFeaturesAt(r, nd.size, 16)
-			} else {
-				sk, err = authSketchAt(r, nd.size, 16)
-			}
-			r.close()
-			if err != nil {
+			if fe, data, err = g.extract(m, nd, region, sparseIndex != nil && nd.live, cacheable); err != nil {
 				continue
 			}
-			nd.sk = sk
+			nd.sk, prices = fe.sk, fe.prices
+			if region {
+				feats[v], lvls[v] = fe.feats, fe.lvl
+			}
+			if fe.hasSp {
+				sparsePages[v] = fe.sparse
+			}
 			if cacheable {
-				fe := rgFeatEntry{sk: sk}
-				if region {
-					fe.region, fe.feats, fe.lvl = true, feats[v], lvls[v]
-				}
 				g.pc.put('F', fk, fe.encode())
 			}
 		}
@@ -151406,6 +151402,34 @@ func (g *rgGraph) packHeld(eligible []int32) []int32 {
 		g.held += btoi(held)
 		return held
 	})
+}
+
+// extract reads a content and analyses it; data is a content held in memory. price asks for the chunk prices of a content with a record.
+func (g *rgGraph) extract(m *authMigrator, nd *rgNode, region, sparse, price bool) (fe *rgFeatEntry, data []byte, err error) {
+	fe = &rgFeatEntry{region: region}
+	if nd.size > authWindowMin {
+		r := g.s.newAuthObjAtC(nd.obj.man, g.wc)
+		defer r.close()
+		if region {
+			fe.sk, fe.feats, fe.lvl, err = g.pol.Region.sketchFeaturesAt(r, nd.size, 16)
+		} else {
+			fe.sk, err = authSketchAt(r, nd.size, 16)
+		}
+		return fe, nil, err
+	}
+	if data, err = m.source(nd.obj.man); err != nil {
+		return nil, nil, err
+	}
+	if fe.sk = authFeatures(data, 16); region {
+		fe.feats, fe.lvl = g.pol.Region.features(data)
+	}
+	if fe.hasSp = sparse; sparse {
+		fe.sparse = xdSparseFeatures(data)
+	}
+	if price && nd.cur != nil {
+		fe.prices = g.chunkPrices(nd, data)
+	}
+	return fe, data, nil
 }
 
 // compiledOpts supplements discovery with a bounded bucket-local history search
@@ -154178,10 +154202,11 @@ type OptimizeReport struct {
 	HeapMiB          int              `json:"heap_mib"`
 	Seconds          float64          `json:"seconds"`
 	Finalization     *archiveFinish   `json:"finalization,omitempty"`
-	Reuse            *PlanReuse       `json:"reuse,omitempty"`    // DF24 plan cache
-	WorkBytes        int64            `json:"work_bytes"`         // DF24: content bytes analysed afresh
-	Deferred         int              `json:"deferred,omitempty"` // DF24: analysis units the work budget deferred
-	Blocked          []OptimizeBlock  `json:"blocked,omitempty"`  // DF41: partitions records outside the model hold back
+	Reuse            *PlanReuse       `json:"reuse,omitempty"`     // DF24 plan cache
+	WorkBytes        int64            `json:"work_bytes"`          // DF24: content bytes analysed afresh
+	Deferred         int              `json:"deferred,omitempty"`  // DF24: analysis units the work budget deferred
+	Nominated        int              `json:"nominated,omitempty"` // DF192: contents of other families a slice planned with its own
+	Blocked          []OptimizeBlock  `json:"blocked,omitempty"`   // DF41: partitions records outside the model hold back
 }
 
 // OptimizeBlock is a partition whose plan records outside the model constrain (DF41): a record no root
@@ -154827,7 +154852,7 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 	rep.CandidateSeconds = time.Since(t0).Seconds()
 	rep.Encodes, rep.EncodeSeconds = g.encs, float64(g.encNS)/1e9
 	rep.SkippedTargets, rep.PackHeld = g.skipped, g.held
-	rep.WorkBytes, rep.Deferred = g.work, g.deferred
+	rep.WorkBytes, rep.Deferred, rep.Nominated = g.work, g.deferred, g.nominated
 	if pol.analyze && g.deferred > 0 && g.pc != nil && g.pc.st.Written > 0 && g.pc.st.Skipped == 0 {
 		// The finished analysis is cached, so the continuation reads it back and only the complete plan is solved
 		// and published: a partial plan costs a solve, and records the next slice replaces.
@@ -154929,6 +154954,7 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 		}
 	}
 	if g.pc != nil {
+		g.keepKin()
 		g.saveReadTab()
 		g.pc.settled = g.pol.MaxTargets == 0 && g.deferred == 0 && g.pc.st.Skipped == 0
 		// DF54 (D54-D2): a family-scoped slice (pol.scopes, DF27) is scoped like Bucket/Prefix: it cannot tell
@@ -155186,6 +155212,7 @@ type rgPlanCache struct {
 	freshBytes int64
 	drafts     *rgPlanDrafts
 	scopes     []optScope
+	near       []optScope        // DF192: families only nominated contents of which this pass models
 	lives      map[optScope]bool // the directories with live keys (DF171: a deleted one no longer holds an entry a slice used with it)
 	settled    bool              // the pass finished its scopes
 }
@@ -155211,9 +155238,10 @@ func (d *rgPlanDrafts) note(c *rgPlanCache) {
 	if d.by == nil {
 		d.by = map[string][]optScope{}
 	}
+	saw := slices.Concat(c.scopes, c.near)
 	for name := range c.used {
 		if _, ok := d.by[name]; ok || c.wrote[name] && len(d.by) < rgPlanDraftsMax {
-			d.by[name] = c.scopes
+			d.by[name] = saw
 		}
 	}
 }
@@ -155384,20 +155412,20 @@ func (c *rgPlanCache) writeFile(p string, b []byte) error {
 //
 // BEGIN rgProducerSums
 var rgProducerSums = map[byte]string{
-	'C': "fc495bdd6ba79fabcc902e7967b2f01844cdfadd3c17250c9011f4c7b95b2403",
-	'D': "c3e57dd27be008b2754d46c50a00166790e9346d371d490fc4ccb1f9e0efd06b",
-	'E': "c3e57dd27be008b2754d46c50a00166790e9346d371d490fc4ccb1f9e0efd06b",
+	'C': "8aa055d85c140e6e37de6b10357430d8c04d4a5974205d039adb4ce667b1a27d",
+	'D': "96207a6008eb82d940180e12b7019d472a7ea65c5fd4d2058dc3179e48784a6e",
+	'E': "96207a6008eb82d940180e12b7019d472a7ea65c5fd4d2058dc3179e48784a6e",
 	'F': "",
 	'G': "",
-	'H': "218604fab160f426a094b696c81e199b654b380c6d0a94d569324a1cdcffc62f",
-	'J': "8a04fab2657479c0471f7dd085a7e9c5d092fac444710ed92029d0e240a47cea",
+	'H': "2ecd7a1c4841703c6f9047c513614e8f5e1bfde46fc1c7e607717109c4ac3ce8",
+	'J': "4232dd8a7aeb5286c00c23ebe16b0b30ca58ca0d61658be1f2af810220bfaa2f",
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "96b78c34cb8ad1b846d72eb788628a348560b90cd72876e8aa02b966ea33dcfa",
-	'P': "96b78c34cb8ad1b846d72eb788628a348560b90cd72876e8aa02b966ea33dcfa",
-	'R': "2ec2207d2aae76e0c455e8835f15b60a6c242363d86df0041d8231a6e26d2e5e",
-	'S': "a11a4c87412eb17cced0bbbbcea508034f75d9ebd1c5f16db5b1988846e8546f",
+	'O': "0c071f51b4403bf7033c5ec8e79da2e24bd7ca4153473d0ba490f119281f0a3b",
+	'P': "0c071f51b4403bf7033c5ec8e79da2e24bd7ca4153473d0ba490f119281f0a3b",
+	'R': "933a84a138828e7f3edf47db966fdd6a82ff75bc5ed3596f8d20bdab1d89a7c6",
+	'S': "59f1c65825a935373501a0b8cefc5feb2a78481d4f1a6f1f5189ba6bdf0e48bc",
 	'Z': "",
 }
 
@@ -155407,7 +155435,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "fa8c21fa31b838ef4e3d2de64ae5e5d3fc8f59a5a681d16134ecd1a12d129e1e"
+const rgProducerSource = "e7e30a336e90a724d7715277b6e8522b82be2eff65a35dd5efeb6b224a711c02"
 
 // END rgProducerSource
 
@@ -155829,7 +155857,7 @@ func (c *rgPlanCache) scan() {
 			}
 			continue
 		}
-		if e.Name() == packFactsFile || e.Name() == optProgressFile { // bounded and rewritten by maintenance (DF155, DF171)
+		if e.Name() == packFactsFile || e.Name() == optProgressFile || e.Name() == kinFile { // bounded and rewritten by maintenance (DF155, DF171, DF192)
 			continue
 		}
 		n := info.Size()
@@ -156976,7 +157004,7 @@ func (g *rgGraph) deadBlockers(e *rgEval) func(v int32, deps map[[32]byte]map[[3
 		var dead func(sha [32]byte, guard int) bool
 		dead = func(sha [32]byte, guard int) bool {
 			i, ok := g.idx[sha]
-			if !ok || guard > authHardDepth || g.nodes[i].live || g.nodes[i].outside || e.req[i] > 0 {
+			if !ok || guard > authHardDepth || g.nodes[i].live || e.req[i] > 0 {
 				return false
 			}
 			for u := range deps[sha] {
@@ -160865,6 +160893,339 @@ func (g *rgGraph) verifyShortlist(m *authMigrator, v int32, cands []rsCand) rgCa
 	}
 	ds.Multi += len(cs.multi)
 	return cs
+}
+
+// =============================================================================
+// 16e2b. Nominations: similar contents of other families for a scheduled slice (DF192)
+//
+// A slice of the scheduler (13d4) models the families that changed and the numbered directories next to them. Releases named otherwise (by
+// digest, branch, tenant or code name) each make a family that never meets the others: matches between them waited for a slice over the whole
+// store, which a store that removes nothing does not run. Nominations find them when a content arrives. Every content of kinMin bytes and
+// more that a slice has analysed leaves a sketch, the coarsest kinFeats of its region fingerprints: levels nest, so two sketches compare at
+// the coarser of their levels whatever the sizes. Sketches lie in one file beside the plan cache; a slice with contents it holds no sketch
+// of joins them against the file in one sequential read, without an index to keep in memory. Up to kinBases outside contents per
+// arrival enter the slice's graph, with the live bases of their records, if they cover clearly more of it than anything the slice models
+// already: where names lead to the relatives nothing is added. From there they are candidates like any other. An arrival is
+// matched against the store once: its sketch is written when a slice has finished it, and later arrivals find that.
+// The file is disposable: a lost or damaged one costs candidates until the next slice over the whole store writes it anew.
+// =============================================================================
+
+const (
+	kinFile   = "kin"
+	kinMagic  = "ZKN1"
+	kinMin    = 32 << 10 // smaller contents share through their packs' references
+	kinFeats  = 64
+	kinShared = 3 // fingerprints that two contents share by more than chance and boilerplate
+	kinBases  = 4
+	kinPosts  = 64 // arrivals one fingerprint leads to
+)
+
+var kinBytes int64 = 64 << 20 // of the file: some 180,000 contents; past it the oldest go
+
+// kinSketch is a content's coarsest fingerprints: 42 bits each, above 6 bits of the window's level.
+type kinSketch struct {
+	sha [32]byte
+	lvl uint8
+	fps []uint64
+}
+
+func newKinSketch(sha [32]byte, fs []rsFeat, lvl uint8) kinSketch {
+	var by [64]int
+	n := 0
+	for _, f := range fs {
+		if f.lvl >= lvl {
+			by[min(f.lvl, 63)]++
+			n++
+		}
+	}
+	for ; n > kinFeats && lvl < 63; lvl++ {
+		n -= by[lvl]
+	}
+	k := kinSketch{sha: sha, lvl: min(lvl, 63)}
+	for _, f := range fs {
+		if min(f.lvl, 63) >= lvl && len(k.fps) < kinFeats {
+			k.fps = append(k.fps, f.h&(1<<42-1)<<6|uint64(min(f.lvl, 63)))
+		}
+	}
+	return k
+}
+
+func (k kinSketch) append(b []byte) []byte {
+	b = append(append(b, k.sha[:]...), k.lvl, byte(len(k.fps)))
+	for _, f := range k.fps {
+		b = binary.LittleEndian.AppendUint32(b, uint32(f))
+		b = binary.LittleEndian.AppendUint16(b, uint16(f>>32))
+	}
+	return b
+}
+
+// kinFrame seals sketches written together: length, CRC-32C, sketches.
+func kinFrame(b, sketches []byte) []byte {
+	b = binary.LittleEndian.AppendUint32(b, uint32(len(sketches)))
+	b = binary.LittleEndian.AppendUint32(b, crc32.Checksum(sketches, castagnoliTable))
+	return append(b, sketches...)
+}
+
+// kinEach calls fn for each sketch of a file (fn must not keep fps) and stops at the first frame that is not whole; false: there is one.
+func kinEach(b []byte, fn func(k kinSketch, raw []byte)) bool {
+	if len(b) < len(kinMagic) || string(b[:len(kinMagic)]) != kinMagic {
+		return false
+	}
+	var fps [255]uint64
+	for b = b[len(kinMagic):]; len(b) > 0; {
+		if len(b) < 8 || uint64(binary.LittleEndian.Uint32(b)) > uint64(len(b)-8) {
+			return false
+		}
+		p := b[8 : 8+int(binary.LittleEndian.Uint32(b))]
+		if crc32.Checksum(p, castagnoliTable) != binary.LittleEndian.Uint32(b[4:]) {
+			return false
+		}
+		for b = b[8+len(p):]; len(p) > 0; {
+			if len(p) < 34 || len(p) < 34+6*int(p[33]) {
+				return false
+			}
+			k, n := kinSketch{sha: [32]byte(p), lvl: p[32]}, int(p[33])
+			for i := range n {
+				q := p[34+6*i:]
+				fps[i] = uint64(binary.LittleEndian.Uint32(q)) | uint64(binary.LittleEndian.Uint16(q[4:]))<<32
+			}
+			k.fps = fps[:n]
+			fn(k, p[:34+6*n])
+			p = p[34+6*n:]
+		}
+	}
+	return true
+}
+
+// kinJoin counts what sketches share with a set of arrivals.
+type kinJoin struct {
+	at   []kinSketch
+	post map[uint64][]int32
+	n    []int32
+	hit  []int32
+}
+
+func newKinJoin(at []kinSketch) *kinJoin {
+	j := &kinJoin{at: at, post: map[uint64][]int32{}, n: make([]int32, len(at))}
+	for i, k := range at {
+		for _, f := range k.fps {
+			if len(j.post[f]) < kinPosts {
+				j.post[f] = append(j.post[f], int32(i))
+			}
+		}
+	}
+	return j
+}
+
+// cover calls fn with the bytes of each arrival that k's fingerprints stand for.
+func (j *kinJoin) cover(k kinSketch, fn func(a int32, cov int64)) {
+	for _, f := range k.fps {
+		for _, a := range j.post[f] {
+			if j.n[a] == 0 { // an equal fingerprint has one level, which both sketches keep
+				j.hit = append(j.hit, a)
+			}
+			j.n[a]++
+		}
+	}
+	for _, a := range j.hit {
+		if j.n[a] >= kinShared {
+			fn(a, int64(j.n[a])<<min(max(k.lvl, j.at[a].lvl), 48))
+		}
+		j.n[a] = 0
+	}
+	j.hit = j.hit[:0]
+}
+
+// nominate returns the manifests of outside contents that the slice's arrivals resemble more than anything it models.
+func (g *rgGraph) nominate(ctx context.Context, outside []liveMan) ([]liveMan, error) {
+	pol := g.pol
+	if g.pc == nil || len(pol.scopes) == 0 || pol.Discovery != "region" || !pol.AllowDelta || pol.SparseFiles || pol.MaxTargets > 0 || pol.noKin {
+		return nil, nil
+	}
+	mine := map[[32]byte]bool{} // by content: whether the file holds its sketch
+	for _, nd := range g.nodes {
+		if nd.size >= kinMin {
+			mine[nd.sha] = false
+		}
+	}
+	outs := map[[32]byte]int32{}
+	for i, lm := range outside {
+		if lm.man.TotalLength >= kinMin {
+			if sha, err := decodeHexSHA256(lm.man.ObjectSHA256); err == nil {
+				if _, ok := mine[sha]; !ok {
+					outs[sha] = int32(i)
+				}
+			}
+		}
+	}
+	if len(mine) == 0 || len(outs) == 0 {
+		return nil, nil
+	}
+	b, err := os.ReadFile(filepath.Join(g.pc.dir, kinFile))
+	if err != nil {
+		return nil, nil
+	}
+	kinEach(b, func(k kinSketch, _ []byte) {
+		if _, ok := mine[k.sha]; ok {
+			mine[k.sha] = true
+		}
+	})
+	var at []kinSketch
+	var size []int64
+	m := &authMigrator{ctx: ctx, s: g.s, pol: pol.AuthPolicy}
+	for _, nd := range g.nodes {
+		if nd.size < kinMin || mine[nd.sha] {
+			continue
+		}
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		if g.wc == nil {
+			g.wc = newAuthWinCache(g.planSourceBudget())
+		}
+		m.wc = g.wc
+		fk := g.pc.key('F', rgSizeKey(nd.sha, nd.size))
+		fe, _ := g.cachedFeatures(nd, fk, true, true, false)
+		if fe == nil {
+			if !g.spend(m, nd.size) {
+				break // the next slice reads back what this one analysed and goes on
+			}
+			if fe, _, err = g.extract(m, nd, true, false, false); err != nil {
+				continue
+			}
+			g.pc.put('F', fk, fe.encode())
+		}
+		at, size = append(at, newKinSketch(nd.sha, fe.feats, fe.lvl)), append(size, nd.size)
+	}
+	if len(at) == 0 {
+		return nil, nil
+	}
+	type cand struct {
+		i   int32
+		cov int64
+	}
+	j, best, found := newKinJoin(at), make([]int64, len(at)), make([][]cand, len(at))
+	for i, k := range at {
+		j.cover(k, func(a int32, cov int64) {
+			if a != int32(i) {
+				best[a] = max(best[a], cov)
+			}
+		})
+	}
+	kinEach(b, func(k kinSketch, _ []byte) {
+		i, out := outs[k.sha]
+		if !out && !mine[k.sha] {
+			return // gone
+		}
+		j.cover(k, func(a int32, cov int64) {
+			if !out {
+				best[a] = max(best[a], cov)
+				return
+			}
+			at, _ := slices.BinarySearchFunc(found[a], cand{i, cov}, func(x, y cand) int {
+				return cmp.Or(cmp.Compare(y.cov, x.cov), outside[y.i].man.CreatedAt.Compare(outside[x.i].man.CreatedAt), cmp.Compare(x.i, y.i))
+			})
+			if at < kinBases {
+				found[a] = slices.Insert(found[a], at, cand{i, cov})
+				found[a] = found[a][:min(len(found[a]), kinBases)]
+			}
+		})
+	})
+	var out []liveMan
+	var bytes int64
+	taken := map[int32]bool{}
+	var take func(i int32)
+	take = func(i int32) {
+		lm := outside[i]
+		if taken[i] || bytes+lm.man.TotalLength > optSiblingBytes {
+			return
+		}
+		taken[i] = true
+		bytes += lm.man.TotalLength
+		out = append(out, lm)
+		sha, _ := decodeHexSHA256(lm.man.ObjectSHA256)
+		if r, err := g.s.authLoad(sha); err == nil && r != nil {
+			for _, b := range r.Bases {
+				if i, ok := outs[b.SHA]; ok {
+					take(i)
+				}
+			}
+		}
+	}
+	for a := range at {
+		for _, c := range found[a] {
+			if c.cov >= size[a]/16 && c.cov > best[a]+best[a]/4 {
+				take(c.i)
+			}
+		}
+	}
+	for _, lm := range out {
+		if sc := optScopeOf(nsKey(lm.bucket, lm.key)); !slices.Contains(g.pc.near, sc) {
+			g.pc.near = append(g.pc.near, sc)
+		}
+	}
+	g.nominated = len(out)
+	return out, nil
+}
+
+// keepKin writes the sketches of what a finished slice analysed; one over the whole store leaves only those.
+func (g *rgGraph) keepKin() {
+	pol := g.pol
+	whole := pol.Bucket == "" && pol.Prefix == "" && len(pol.scopes) == 0
+	if g.rs == nil || g.deferred > 0 || pol.MaxTargets > 0 || pol.noKin || !whole && len(pol.scopes) == 0 {
+		return
+	}
+	mine := map[[32]byte]int32{}
+	for v, nd := range g.nodes[:len(g.rs.feats)] {
+		if nd.live && nd.canon == nil && !nd.deep && nd.size >= kinMin && len(g.rs.feats[v]) > 0 {
+			mine[nd.sha] = int32(v)
+		}
+	}
+	if len(mine) == 0 && !whole {
+		return
+	}
+	path := filepath.Join(g.pc.dir, kinFile)
+	old, err := os.ReadFile(path)
+	if err != nil && whole && len(mine) == 0 {
+		return
+	}
+	var keep []byte
+	gone := false
+	ok := kinEach(old, func(k kinSketch, raw []byte) {
+		if _, live := mine[k.sha]; whole && !live {
+			gone = true
+			return
+		}
+		delete(mine, k.sha)
+		keep = append(keep, raw...)
+	})
+	if len(mine) == 0 && ok && !gone {
+		return
+	}
+	var add []byte
+	for _, sha := range slices.SortedFunc(maps.Keys(mine), func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) }) {
+		v := mine[sha]
+		add = newKinSketch(sha, g.rs.feats[v], g.rs.lvl[v]).append(add)
+	}
+	if !cacheSpare(g.s.root, int64(len(old)+len(add))) {
+		return
+	}
+	if frame := kinFrame(nil, add); ok && !whole && int64(len(old)+len(frame)) <= kinBytes {
+		if f, err := os.OpenFile(path, os.O_WRONLY|os.O_APPEND, 0); err == nil {
+			_, err = f.Write(frame)
+			if cerr := f.Close(); err == nil && cerr == nil {
+				return
+			}
+		}
+	}
+	keep = append(keep, add...)
+	if over := int64(len(keep)) - kinBytes*3/4; int64(len(keep)) > kinBytes-1024 {
+		for over > 0 {
+			n := 34 + 6*int(keep[33])
+			keep, over = keep[n:], over-int64(n)
+		}
+	}
+	g.pc.writeFile(path, kinFrame([]byte(kinMagic), keep))
 }
 
 // =============================================================================

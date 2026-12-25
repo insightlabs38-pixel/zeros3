@@ -1,0 +1,172 @@
+//go:build df192lab
+
+package main
+
+// DF192 labs that need the new engine: recall of the sketches, and the cost of joining them.
+
+import (
+	"cmp"
+	"crypto/sha256"
+	"fmt"
+	"io/fs"
+	"maps"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+)
+
+// TestDF192Recall: every content of LAB_DIR/<pkg>/<NN>/... of 32 KiB to 32 MiB arrives after all contents of earlier releases of all packages. Bytes of the
+// best program (estimate of the real matcher) from: nothing; the four newest contents with the same file name; the four the sketches name; the eight that rank
+// best with all fingerprints of the whole store (what a slice over it verifies). Each is the best single base of its set. LAB_MAX samples the arrivals.
+func TestDF192Recall(t *testing.T) {
+	dir := os.Getenv("LAB_DIR")
+	if dir == "" {
+		t.Skip("LAB_DIR")
+	}
+	type item struct {
+		path, base, rel string
+		b               []byte
+		k               kinSketch
+		f               []rsFeat
+		lvl             uint8
+	}
+	p := rsDefaultParams()
+	var items []item
+	seen := map[[32]byte]bool{}
+	ds, _ := filepath.Glob(filepath.Join(dir, "*", "*"))
+	slices.SortStableFunc(ds, func(a, b string) int { return strings.Compare(filepath.Base(a), filepath.Base(b)) })
+	for _, d := range ds {
+		filepath.WalkDir(d, func(path string, e fs.DirEntry, err error) error {
+			if err != nil || e.IsDir() {
+				return err
+			}
+			if fi, _ := e.Info(); fi.Size() < kinMin || fi.Size() > 32<<20 {
+				return nil
+			}
+			b, _ := os.ReadFile(path)
+			sha := sha256.Sum256(b)
+			if seen[sha] {
+				return nil
+			}
+			seen[sha] = true
+			f, lvl := p.features(b)
+			items = append(items, item{path, filepath.Base(path), d, b, newKinSketch(sha, f, lvl), f, lvl})
+			return nil
+		})
+	}
+	var arr []int
+	for i := range items {
+		if !strings.HasSuffix(items[i].rel, "/01") {
+			arr = append(arr, i)
+		}
+	}
+	for n, r := labInt("LAB_MAX", "120"), 0; len(arr) > n; r++ {
+		arr = slices.DeleteFunc(arr, func(i int) bool { return sha256.Sum256([]byte(items[i].path))[r]&1 == 0 })
+	}
+	var feats [][]rsFeat
+	var lvls []uint8
+	for _, x := range items {
+		feats, lvls = append(feats, x.f), append(lvls, x.lvl)
+	}
+	x := newRSIndex(p, feats, lvls)
+	prm := dwDcoreLocalParams([]int{32})
+	tot := map[string]*[5]int64{}
+	var mu sync.Mutex
+	rgParallel(len(arr), 4, func(q int) {
+		i := arr[q]
+		a := items[i]
+		ok := func(u int32) bool { return int(u) < i && items[u].rel != a.rel }
+		est := func(us []int32) int64 {
+			best := dwDcoreEstimateProgram([]dwDcoreOp{{N: int64(len(a.b)), Base: -1, Lit: a.b}}, dwDcoreEstimateOpts{}).Est
+			for _, u := range us {
+				ix, err := dwDcoreBuildIndex([][]byte{items[u].b}, prm)
+				if err == nil {
+					best = min(best, dwDcoreEstimateProgram(ix.MatchLocal(a.b, 32), dwDcoreEstimateOpts{}).Est)
+				}
+			}
+			return best
+		}
+		var name, kin, full []int32
+		for u := i - 1; u >= 0 && len(name) < 4; u-- {
+			if items[u].base == a.base && ok(int32(u)) {
+				name = append(name, int32(u))
+			}
+		}
+		type c struct {
+			u   int32
+			cov int64
+		}
+		var cs []c
+		j := newKinJoin([]kinSketch{a.k})
+		for u := range i {
+			if ok(int32(u)) {
+				j.cover(items[u].k, func(_ int32, cov int64) {
+					if cov >= int64(len(a.b))/16 {
+						cs = append(cs, c{int32(u), cov})
+					}
+				})
+			}
+		}
+		slices.SortFunc(cs, func(x, y c) int { return cmp.Or(cmp.Compare(y.cov, x.cov), cmp.Compare(y.u, x.u)) })
+		for _, c := range cs[:min(len(cs), kinBases)] {
+			kin = append(kin, c.u)
+		}
+		for _, c := range x.rank(int32(i), int64(len(a.b)), ok, nil, nil) {
+			if len(full) < 8 {
+				full = append(full, c.u)
+			}
+		}
+		r := [5]int64{int64(len(a.b)), est(nil), est(name), est(kin), est(full)}
+		mu.Lock()
+		defer mu.Unlock()
+		for _, k := range []string{filepath.Base(filepath.Dir(a.rel)), "all"} {
+			if tot[k] == nil {
+				tot[k] = &[5]int64{}
+			}
+			for z := range r {
+				tot[k][z] += r[z]
+			}
+		}
+	})
+	fmt.Printf("%d contents, %d arrivals; KB\n%-26s%10s%10s%10s%10s%10s\n", len(items), len(arr), "", "logical", "alone", "name", "sketches", "all")
+	for _, k := range slices.Sorted(maps.Keys(tot)) {
+		r := tot[k]
+		fmt.Printf("%-26s%10d%10d%10d%10d%10d\n", k, r[0]/1000, r[1]/1000, r[2]/1000, r[3]/1000, r[4]/1000)
+	}
+}
+
+// TestDF192Join times the join of arrivals against LAB_N sketches of a store.
+func TestDF192Join(t *testing.T) {
+	if os.Getenv("LAB_N") == "" {
+		t.Skip("LAB_N")
+	}
+	mk := func(i int) kinSketch {
+		k := kinSketch{sha: sha256.Sum256(fmt.Appendf(nil, "%d", i)), lvl: uint8(8 + i%6)}
+		for j := range 24 {
+			k.fps = append(k.fps, dwDcore_mix64(uint64(i)<<8|uint64(j))&(1<<42-1)<<6|uint64(int(k.lvl)+j%3))
+		}
+		return k
+	}
+	var b []byte
+	n := labInt("LAB_N", "0")
+	for i := range n {
+		b = mk(i).append(b)
+	}
+	f := kinFrame([]byte(kinMagic), b)
+	for _, arrivals := range []int{1, 100, 5000} {
+		var at []kinSketch
+		for i := range arrivals {
+			at = append(at, mk(i*7))
+		}
+		t0, hits := time.Now(), 0
+		j := newKinJoin(at)
+		if !kinEach(f, func(k kinSketch, _ []byte) { j.cover(k, func(int32, int64) { hits++ }) }) {
+			t.Fatal("damaged")
+		}
+		fmt.Printf("%d sketches, %.1f MB, %d arrivals: %v, %d hits\n", n, float64(len(f))/1e6, arrivals, time.Since(t0).Round(time.Millisecond), hits)
+	}
+}

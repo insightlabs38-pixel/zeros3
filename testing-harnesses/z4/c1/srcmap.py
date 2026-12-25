@@ -80,6 +80,7 @@ ents = [
  ("Joint edit histories: one block of edits for a family, composed on read (DF138)", "// 16e1b. Joint edit histories"),
  ("Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)", "// 16e1c. Edit stacks"),
  ("Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)", "// 16e2. Region-aware similarity discovery"),
+ ("Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)", "// 16e2b. Nominations"),
  ("Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)", "// 16e3. Cross-format canonical"),
  ("Grouped authority records: group log, tombs, seal indexes, compaction (B9)", "// 16e4. Grouped authority records"),
  ("Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)", "// 16e5. Reversible executable normalization"),
