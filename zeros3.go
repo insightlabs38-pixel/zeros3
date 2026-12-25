@@ -32158,8 +32158,9 @@ type objectEntry struct {
 type bucketEntry struct {
 	name      string
 	createdAt time.Time
-	count     int  // visible objects; the rows live in Store.ns
-	versions  bool // S3 clients see its versions (section 16zs)
+	count     int    // visible objects; the rows live in Store.ns
+	versions  bool   // S3 clients see its versions (section 16zs)
+	since     uint64 // and what has this sequence or a later one; 0: from before the store was opened
 }
 
 // historyVersionEntry is one retained, immutable historical object state
@@ -41437,7 +41438,9 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 					c, r.err = s.planVersionDelete(r, cur, rows, budget)
 				}
 				if r.err == nil && c != nil {
-					view[key], histView[ck] = c.set, c.rows
+					if view[key], histView[ck] = cur, c.rows; c.root {
+						view[key] = c.set
+					}
 					items = append(items, item{r: r, existed: exists, frame: len(recs), change: c})
 					recs = append(recs, c.recs...)
 				}
@@ -45994,7 +45997,7 @@ func (srv *Server) handlePutObject(w http.ResponseWriter, r *http.Request, bucke
 	}
 	if rec != nil {
 		op.header(w, nil)
-		srv.setVersion(w, bucket, rec.uuid)
+		srv.setReceiptVersion(w, bucket, key, rec)
 		w.Header().Set("Etag", `"`+rec.etag+`"`)
 		w.WriteHeader(http.StatusOK)
 		return
@@ -46024,7 +46027,7 @@ func (srv *Server) handlePutObject(w http.ResponseWriter, r *http.Request, bucke
 		writeBucketOrInternalError(w, err, resource)
 		return
 	}
-	srv.setVersion(w, bucket, entry.manifestUUID)
+	srv.setVersion(w, bucket, entry)
 	w.Header().Set("Etag", `"`+entry.etag+`"`)
 	w.WriteHeader(http.StatusOK)
 	fireTestHook(hookAfterAck)
@@ -46483,7 +46486,7 @@ func (srv *Server) handleAppendObject(w http.ResponseWriter, r *http.Request, bu
 	case err != nil:
 		writeRequestError(w, err, resource)
 	default:
-		srv.setVersion(w, bucket, entry.manifestUUID)
+		srv.setVersion(w, bucket, entry)
 		w.Header().Set("Etag", `"`+entry.etag+`"`)
 		w.Header().Set(objectSizeHeader, strconv.FormatInt(entry.size, 10))
 		w.WriteHeader(http.StatusOK)
@@ -49753,7 +49756,7 @@ func (srv *Server) handleCopyObject(w http.ResponseWriter, r *http.Request, dstB
 		}
 		if err == nil {
 			op.header(w, nil)
-			srv.setVersion(w, dstBucket, rec.uuid)
+			srv.setReceiptVersion(w, dstBucket, dstKey, rec)
 			writeXML(w, http.StatusOK, copyObjectResult{ETag: `"` + rec.etag + `"`, LastModified: iso8601(rec.committed())})
 			return
 		}
@@ -49784,7 +49787,7 @@ func (srv *Server) handleCopyObject(w http.ResponseWriter, r *http.Request, dstB
 		}
 		return
 	}
-	srv.setVersion(w, dstBucket, entry.manifestUUID)
+	srv.setVersion(w, dstBucket, entry)
 	if srcVersion != "" {
 		w.Header().Set(versionSourceHeader, srcVersion)
 	}
@@ -51897,7 +51900,8 @@ func (srv *Server) handleCompleteMultipartUpload(w http.ResponseWriter, r *http.
 		if etag, eerr := multipartETag(listed); eerr != nil || etag != rec.etag || rec.deleted {
 			err = errOperationMismatch
 		}
-		entry = &objectEntry{etag: rec.etag, manifestUUID: rec.uuid}
+		entry = &objectEntry{etag: rec.etag}
+		srv.setReceiptVersion(w, bucket, key, rec)
 	} else if err == nil {
 		if entry, _, err = srv.store.completeMultipartUpload(bucket, key, uploadID, parts, object, op); err == nil {
 			op.done(true)
@@ -51926,7 +51930,7 @@ func (srv *Server) handleCompleteMultipartUpload(w http.ResponseWriter, r *http.
 		}
 		return
 	}
-	srv.setVersion(w, bucket, entry.manifestUUID)
+	srv.setVersion(w, bucket, entry)
 	writeXML(w, http.StatusOK, completeMultipartUploadResult{
 		Location: "/" + bucket + "/" + key, Bucket: bucket, Key: key, ETag: `"` + entry.etag + `"`,
 	})
@@ -238669,10 +238673,11 @@ func (s *Store) KeepVersions(bucket string) error {
 		if err != nil {
 			return err
 		}
-		if _, err := s.appendMutationFrameLocked(recordTypeCreateBucket, payload); err != nil {
+		seq, err := s.appendMutationFrameLocked(recordTypeCreateBucket, payload)
+		if err != nil {
 			return err
 		}
-		b.versions = true
+		b.versions, b.since = true, seq
 		s.anyVersions.Store(true)
 		s.nsMetadataDebtApplied()
 		return nil
@@ -238981,10 +238986,28 @@ func (s *Store) lookupSource(bucket, key, version string) (*objectEntry, error) 
 	return e, err
 }
 
-// setVersion tells a client the ID of the version that its request wrote.
-func (srv *Server) setVersion(w http.ResponseWriter, bucket, id string) {
-	if id != "" && srv.store.keepsVersions(bucket) {
-		w.Header().Set(versionIDHeader, id)
+// setVersion tells a client the ID of the version that its request wrote. One that was committed before the bucket kept versions
+// has none, even if the bucket does by now: it may have been replaced in between.
+func (srv *Server) setVersion(w http.ResponseWriter, bucket string, e *objectEntry) {
+	s := srv.store
+	if !s.anyVersions.Load() || e.manifestUUID == "" {
+		return
+	}
+	s.mu.Lock()
+	b := s.buckets[bucket]
+	ok := b != nil && b.versions && e.seq > b.since
+	s.mu.Unlock()
+	if ok {
+		w.Header().Set(versionIDHeader, e.manifestUUID)
+	}
+}
+
+// setReceiptVersion is setVersion for a repeated request.
+func (srv *Server) setReceiptVersion(w http.ResponseWriter, bucket, key string, rec *operationReceipt) {
+	if srv.store.keepsVersions(bucket) {
+		if _, _, err := srv.store.objectVersion(bucket, key, rec.uuid); err == nil {
+			w.Header().Set(versionIDHeader, rec.uuid)
+		}
 	}
 }
 
