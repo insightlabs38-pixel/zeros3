@@ -1,0 +1,22 @@
+=== RUN   TestBacklogGzipSeek1065
+    zeros3_backlog_gzipseek1065_test.go:194: gzipseek1065 build blocks=5044 plain=280243712 ns=3396860096
+    zeros3_backlog_gzipseek1065_test.go:219: gzipseek1065 index span=1048576 rows=256 bytes=4893944 dict_bytes=3661724 sha=cd67312fab724f82ba54dbb6b0858a47d6f5773620b36421736b62ce92d80dc3
+    zeros3_backlog_gzipseek1065_test.go:259: gzipseek1065 range span=1048576 mode=origin off=1000 cp=0 bitmod=0 decoded_lead=5120 compressed_read=65536 ns=62324
+    zeros3_backlog_gzipseek1065_test.go:259: gzipseek1065 range span=1048576 mode=checkpoint off=1000 cp=0 bitmod=0 decoded_lead=5120 compressed_read=65536 ns=28623
+    zeros3_backlog_gzipseek1065_test.go:259: gzipseek1065 range span=1048576 mode=origin off=35030464 cp=0 bitmod=0 decoded_lead=35034584 compressed_read=14811136 ns=735032594
+    zeros3_backlog_gzipseek1065_test.go:259: gzipseek1065 range span=1048576 mode=checkpoint off=35030464 cp=34693994 bitmod=3 decoded_lead=340590 compressed_read=65536 ns=4309217
+    zeros3_backlog_gzipseek1065_test.go:259: gzipseek1065 range span=1048576 mode=origin off=140121856 cp=0 bitmod=0 decoded_lead=140125952 compressed_read=44236800 ns=1261047094
+    zeros3_backlog_gzipseek1065_test.go:259: gzipseek1065 range span=1048576 mode=checkpoint off=140121856 cp=139644085 bitmod=3 decoded_lead=481867 compressed_read=262144 ns=4996966
+    zeros3_backlog_gzipseek1065_test.go:259: gzipseek1065 range span=1048576 mode=origin off=280178176 cp=0 bitmod=0 decoded_lead=280182305 compressed_read=102611758 ns=2937352833
+    zeros3_backlog_gzipseek1065_test.go:259: gzipseek1065 range span=1048576 mode=checkpoint off=280178176 cp=280160791 bitmod=0 decoded_lead=21514 compressed_read=6917 ns=89034
+    zeros3_backlog_gzipseek1065_test.go:219: gzipseek1065 index span=4194304 rows=66 bytes=1246026 dict_bytes=932170 sha=32f9e61839a8b484ea849e67897c012c75ac2d13c5710bc64b456824799972c6
+    zeros3_backlog_gzipseek1065_test.go:259: gzipseek1065 range span=4194304 mode=origin off=1000 cp=0 bitmod=0 decoded_lead=5120 compressed_read=65536 ns=67673
+    zeros3_backlog_gzipseek1065_test.go:259: gzipseek1065 range span=4194304 mode=checkpoint off=1000 cp=0 bitmod=0 decoded_lead=5120 compressed_read=65536 ns=57678
+    zeros3_backlog_gzipseek1065_test.go:259: gzipseek1065 range span=4194304 mode=origin off=35030464 cp=0 bitmod=0 decoded_lead=35034584 compressed_read=14811136 ns=351721675
+    zeros3_backlog_gzipseek1065_test.go:259: gzipseek1065 range span=4194304 mode=checkpoint off=35030464 cp=34243226 bitmod=0 decoded_lead=791358 compressed_read=196608 ns=2899108
+    zeros3_backlog_gzipseek1065_test.go:259: gzipseek1065 range span=4194304 mode=origin off=140121856 cp=0 bitmod=0 decoded_lead=140125952 compressed_read=44236800 ns=1754111095
+    zeros3_backlog_gzipseek1065_test.go:259: gzipseek1065 range span=4194304 mode=checkpoint off=140121856 cp=136851695 bitmod=0 decoded_lead=3274257 compressed_read=983040 ns=18925261
+    zeros3_backlog_gzipseek1065_test.go:259: gzipseek1065 range span=4194304 mode=origin off=280178176 cp=0 bitmod=0 decoded_lead=280182305 compressed_read=102611758 ns=2656461871
+    zeros3_backlog_gzipseek1065_test.go:259: gzipseek1065 range span=4194304 mode=checkpoint off=280178176 cp=276305542 bitmod=0 decoded_lead=3876763 compressed_read=1088833 ns=22451628
+--- PASS: TestBacklogGzipSeek1065 (16.02s)
+PASS

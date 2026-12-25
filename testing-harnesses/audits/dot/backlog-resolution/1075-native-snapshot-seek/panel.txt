@@ -1,0 +1,8 @@
+=== RUN   TestBacklogSeekNative1075
+    zeros3_backlog_seeknative1075_test.go:155: seeknative1075 published_ns=1536057342 native_reopen_verify_ns=457536136 source_bytes=102611776 index_bytes=936246 table_read=4076 table_calls=2
+    zeros3_backlog_seeknative1075_test.go:200: seeknative1075 off=1000 native_source_requested=65536 calls=1 selected_sidecar=2 seek_ns=332352 oracle_ns=35604
+    zeros3_backlog_seeknative1075_test.go:200: seeknative1075 off=35030464 native_source_requested=196608 calls=3 selected_sidecar=11511 seek_ns=4350491 oracle_ns=309973235
+    zeros3_backlog_seeknative1075_test.go:200: seeknative1075 off=140121856 native_source_requested=983040 calls=15 selected_sidecar=21972 seek_ns=24941108 oracle_ns=1105584395
+    zeros3_backlog_seeknative1075_test.go:200: seeknative1075 off=280178176 native_source_requested=1088833 calls=17 selected_sidecar=11963 seek_ns=322317835 oracle_ns=2706760617
+--- PASS: TestBacklogSeekNative1075 (10.03s)
+PASS
