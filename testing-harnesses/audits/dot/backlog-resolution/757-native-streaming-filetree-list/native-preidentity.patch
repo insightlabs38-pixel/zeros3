@@ -1,0 +1,109 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -189104,6 +189104,27 @@
+ 	return r.st.list(path)
+ }
+ 
++// ScanDir visits a pinned generation's directory entries in byte-name order,
++// beginning strictly after a name (empty means beginning). Each entry is
++// decoded before being offered. The callback can stop early with its own
++// error; no directory-wide result slice is retained.
++func (r *FileTreeReader) ScanDir(path, after string, visit func(FileTreeInfo) error) error {
++	if visit == nil {
++		return errors.New("tree: nil directory visitor")
++	}
++	if after != "" && !ftNameOK(after) {
++		return ftErr("readdir", path, syscall.EINVAL)
++	}
++	defer r.st.s.beginRead()()
++	return r.st.readDir(path, after, func(name string, typ uint8, ino uint64) error {
++		in, err := r.st.inode(ino)
++		if err != nil {
++			return err
++		}
++		return visit(ftInfo(name, ino, &in))
++	})
++}
++
+ // Walk calls fn for path and everything below it; paths are relative to path, which itself is "".
+ func (r *FileTreeReader) Walk(path string, fn func(FileTreeInfo) error) error {
+ 	defer r.st.s.beginRead()()
+@@ -191814,7 +191835,8 @@
+   sync DIR TREE [PATH]                    make PATH equal to DIR as one generation (-checksum, -skip-special)
+   export -out NEWDIR TREE [PATH]          PATH as a host directory (-owners), or -tar FILE|- as a tar stream
+   list | show TREE | generations TREE
+-  ls TREE [PATH] | find TREE [PATH]       entries, or everything below, one JSON object per line
++  ls [-after NAME] [-limit N] TREE [PATH]  entries in byte-name order, one JSON object per line
++  find TREE [PATH]                       everything below, one JSON object per line
+   stat TREE PATH | extents TREE PATH
+   cat [-offset N] [-length N] TREE PATH   bytes to stdout
+   write [-offset N] TREE PATH             stdin into the file, which is created if missing
+@@ -191855,14 +191877,14 @@
+ }
+ 
+ type treeArgs struct {
+-	gen, base, expect uint64
+-	off, length, size volSizeFlag
+-	sized             bool
+-	keep              int
+-	out, tar          string
+-	all, asNew, owner bool
+-	op                FileTreeOp
+-	sync              FileTreeSyncOptions
++	gen, base, expect   uint64
++	off, length, size   volSizeFlag
++	sized               bool
++	keep, listLimit     int
++	out, tar, listAfter string
++	all, asNew, owner   bool
++	op                  FileTreeOp
++	sync                FileTreeSyncOptions
+ }
+ 
+ func runTree(args []string) {
+@@ -191890,6 +191912,8 @@
+ 	f.Var(&a.length, "length", "byte count (cat: 0 is to the end)")
+ 	f.Var(&a.size, "size", "file size")
+ 	f.IntVar(&a.keep, "keep", 0, "generations to keep")
++	f.StringVar(&a.listAfter, "after", "", "ls: exclusive entry name within the selected generation")
++	f.IntVar(&a.listLimit, "limit", 0, "ls: maximum entries (0: all)")
+ 	f.StringVar(&a.out, "out", "", "new output file or directory")
+ 	f.StringVar(&a.tar, "tar", "", "export: new tar file, or - for stdout")
+ 	f.BoolVar(&a.all, "p", false, "mkdir: make missing parents")
+@@ -191903,6 +191927,9 @@
+ 	uid, gid := f.Int64("uid", -1, "owner"), f.Int64("gid", -1, "group")
+ 	online := snapshotExportFlags(f)
+ 	f.Parse(args[1:])
++	if a.listLimit < 0 || (cmd != "ls" && (a.listLimit != 0 || a.listAfter != "")) {
++		treeFail(errors.New("after and nonnegative limit are for tree ls"))
++	}
+ 	if f.NArg() < c.min || f.NArg() > c.max {
+ 		usage()
+ 	}
+@@ -192043,11 +192070,23 @@
+ 		return show(s.FileTreeGenerations(id))
+ 	case "ls":
+ 		return reader(func(r *FileTreeReader) error {
+-			ents, err := r.ReadDir(arg(1))
+-			for i := range ents {
+-				if err := lines.Encode(ents[i]); err != nil {
++			if a.listLimit < 0 {
++				return errors.New("ls limit must be nonnegative")
++			}
++			done := errors.New("ls selected page complete")
++			n := 0
++			err := r.ScanDir(arg(1), a.listAfter, func(i FileTreeInfo) error {
++				if err := lines.Encode(i); err != nil {
+ 					return err
+ 				}
++				n++
++				if a.listLimit > 0 && n == a.listLimit {
++					return done
++				}
++				return nil
++			})
++			if err == done {
++				return nil
+ 			}
+ 			return err
+ 		})

@@ -1,0 +1,10 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -141890,6 +141890,7 @@
+ 		rep.Local = loc.state("local", true)
+ 	}
+ 	e, oracled := g.solve(pol.Algorithm, pol.ReadWeight)
++    backlog709Observe(g,e)
+ 	if !pol.lean {
+ 		rep.Planned = e.state(pol.Algorithm, true)
+ 	}

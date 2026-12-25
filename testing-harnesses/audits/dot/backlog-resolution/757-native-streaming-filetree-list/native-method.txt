@@ -1,0 +1,15 @@
+// ScanDir visits a pinned generation's directory entries in byte-name order,
+// beginning strictly after a name (empty means beginning). Each entry is
+// decoded before being offered. The callback can stop early with its own
+// error; no directory-wide result slice is retained.
+func (r *FileTreeReader) ScanDir(path, after string, visit func(FileTreeInfo) error) error {
+ if visit==nil{return errors.New("tree: nil directory visitor")}
+ if after!=""&&!ftNameOK(after){return ftErr("readdir",path,syscall.EINVAL)}
+ defer r.st.s.beginRead()()
+ return r.st.readDir(path,after,func(name string,typ uint8,ino uint64)error{
+  in,err:=r.st.inode(ino)
+  if err!=nil{return err}
+  return visit(ftInfo(name,ino,&in))
+ })
+}
+

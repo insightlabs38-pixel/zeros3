@@ -1,0 +1,4 @@
+DF160 I2 exact current DF163 test-only native volume layer geometry successor of 690. Isolate existing freeze threshold/recycle cap/flush decision geometry (4/8/16/32 MiB), matched native workload and unchanged acknowledgement and durable root semantics. Two independent actual Qwen and Go byte-window source families; tmpfs/ext4, 1MiB sequential write final-only 40MiB, 4KiB block twice rotated threshold order and 64KiB holdout, 8MiB small 4KiB writes with Flush every256KiB to exercise real log behavior. All complete native byte readbacks and deep. Actual wall/ack tails, stalls, checkpoints/logs/nodes, cumulative allocation and sampled logical staged active+frozen peak (not RSS). No extra layer or production default; these observations distinguish threshold vs immutable-preprocessing bottlenecks.
+
+
+Exact original historical artifact sha256: 20da95afcba43cfe926c61145eefd44055b0c4db8621a580982e9b38be3d1ed4. Independent study or checkpoint; not a cumulative patch.

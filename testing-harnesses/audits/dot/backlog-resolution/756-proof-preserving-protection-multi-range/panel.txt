@@ -1,0 +1,487 @@
+=== RUN   TestBacklogProtMultiRange756
+=== RUN   TestBacklogProtMultiRange756/A
+=== RUN   TestBacklogProtMultiRange756/A/slice=4096
+=== RUN   TestBacklogProtMultiRange756/A/slice=4096/loss=0
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=random mode=0 rep=0 requests=256 read=1761280 alloc=2753352 wall=3.754041ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=random mode=1 rep=0 requests=256 read=1613824 alloc=2558632 wall=6.495143ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=random mode=1 rep=1 requests=256 read=1613824 alloc=2558648 wall=11.231919ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=random mode=0 rep=1 requests=256 read=1761280 alloc=2753352 wall=12.758075ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=random mode=0 rep=2 requests=256 read=1761280 alloc=2753352 wall=5.070145ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=random mode=1 rep=2 requests=256 read=1613824 alloc=2558632 wall=5.933985ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=paired-stripe mode=0 rep=0 requests=256 read=921600 alloc=1287096 wall=3.95803ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=paired-stripe mode=1 rep=0 requests=256 read=802816 alloc=1129064 wall=4.170586ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=paired-stripe mode=1 rep=1 requests=256 read=802816 alloc=1129064 wall=1.711797ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=paired-stripe mode=0 rep=1 requests=256 read=921600 alloc=1287096 wall=4.613771ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=paired-stripe mode=0 rep=2 requests=256 read=921600 alloc=1287096 wall=2.167935ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=paired-stripe mode=1 rep=2 requests=256 read=802816 alloc=1129064 wall=1.249328ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=clustered mode=0 rep=0 requests=256 read=131072 alloc=677544 wall=271.931µs
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=clustered mode=1 rep=0 requests=256 read=131072 alloc=691912 wall=496.169µs
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=clustered mode=1 rep=1 requests=256 read=131072 alloc=691912 wall=544.142µs
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=clustered mode=0 rep=1 requests=256 read=131072 alloc=677544 wall=259.692µs
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=clustered mode=0 rep=2 requests=256 read=131072 alloc=677544 wall=1.154385ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=clustered mode=1 rep=2 requests=256 read=131072 alloc=691912 wall=910.776µs
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=sequential mode=0 rep=0 requests=256 read=1048576 alloc=2210920 wall=3.519497ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=sequential mode=1 rep=0 requests=256 read=1048576 alloc=2214344 wall=2.640279ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=sequential mode=1 rep=1 requests=256 read=1048576 alloc=2214344 wall=3.239219ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=sequential mode=0 rep=1 requests=256 read=1048576 alloc=2210920 wall=2.316009ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=sequential mode=0 rep=2 requests=256 read=1048576 alloc=2210920 wall=3.330067ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=0 profile=sequential mode=1 rep=2 requests=256 read=1048576 alloc=2214344 wall=1.365603ms
+=== RUN   TestBacklogProtMultiRange756/A/slice=4096/loss=1
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=random mode=0 rep=0 requests=256 read=3621456 alloc=5242168 wall=12.118839ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=random mode=1 rep=0 requests=256 read=2974288 alloc=4503272 wall=16.921265ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=random mode=1 rep=1 requests=256 read=2974288 alloc=4503272 wall=7.820705ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=random mode=0 rep=1 requests=256 read=3621456 alloc=5242168 wall=7.666052ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=random mode=0 rep=2 requests=256 read=3621456 alloc=5242168 wall=5.654654ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=random mode=1 rep=2 requests=256 read=2974288 alloc=4503272 wall=7.022364ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=paired-stripe mode=0 rep=0 requests=256 read=4043344 alloc=5392808 wall=8.884513ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=paired-stripe mode=1 rep=0 requests=256 read=3101264 alloc=4277752 wall=7.802468ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=paired-stripe mode=1 rep=1 requests=256 read=3101264 alloc=4277752 wall=7.571519ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=paired-stripe mode=0 rep=1 requests=256 read=4043344 alloc=5392808 wall=7.140288ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=paired-stripe mode=0 rep=2 requests=256 read=4043344 alloc=5392808 wall=19.123978ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=paired-stripe mode=1 rep=2 requests=256 read=3101264 alloc=4277752 wall=5.159395ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=clustered mode=0 rep=0 requests=256 read=589824 alloc=1279656 wall=1.611965ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=clustered mode=1 rep=0 requests=256 read=524288 alloc=1228488 wall=1.500236ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=clustered mode=1 rep=1 requests=256 read=524288 alloc=1228488 wall=898.487µs
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=clustered mode=0 rep=1 requests=256 read=589824 alloc=1279656 wall=1.530913ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=clustered mode=0 rep=2 requests=256 read=589824 alloc=1279656 wall=1.037307ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=clustered mode=1 rep=2 requests=256 read=524288 alloc=1228488 wall=693.898µs
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=sequential mode=0 rep=0 requests=256 read=8368720 alloc=11824872 wall=22.165182ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=sequential mode=1 rep=0 requests=256 read=8368720 alloc=11828296 wall=21.652924ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=sequential mode=1 rep=1 requests=256 read=8368720 alloc=11828296 wall=21.574865ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=sequential mode=0 rep=1 requests=256 read=8368720 alloc=11824872 wall=22.008691ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=sequential mode=0 rep=2 requests=256 read=8368720 alloc=11824872 wall=28.127485ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=1 profile=sequential mode=1 rep=2 requests=256 read=8368720 alloc=11828296 wall=22.903904ms
+=== RUN   TestBacklogProtMultiRange756/A/slice=4096/loss=2
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=random mode=0 rep=0 requests=256 read=5390928 alloc=8065640 wall=25.549971ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=random mode=1 rep=0 requests=256 read=4006480 alloc=6359768 wall=31.788793ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=random mode=1 rep=1 requests=256 read=4006480 alloc=6359768 wall=11.671143ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=random mode=0 rep=1 requests=256 read=5390928 alloc=8065640 wall=40.794708ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=random mode=0 rep=2 requests=256 read=5390928 alloc=8065640 wall=19.990121ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=random mode=1 rep=2 requests=256 read=4006480 alloc=6359768 wall=12.93008ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=paired-stripe mode=0 rep=0 requests=256 read=7483392 alloc=10840056 wall=23.672544ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=paired-stripe mode=1 rep=0 requests=256 read=3366912 alloc=5461496 wall=12.844856ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=paired-stripe mode=1 rep=1 requests=256 read=3366912 alloc=5461496 wall=11.62239ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=paired-stripe mode=0 rep=1 requests=256 read=7483392 alloc=10840056 wall=42.581804ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=paired-stripe mode=0 rep=2 requests=256 read=7483392 alloc=10840056 wall=68.944531ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=paired-stripe mode=1 rep=2 requests=256 read=3366912 alloc=5461496 wall=18.132434ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=clustered mode=0 rep=0 requests=256 read=1048576 alloc=2012840 wall=5.620171ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=clustered mode=1 rep=0 requests=256 read=524288 alloc=1359560 wall=15.205041ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=clustered mode=1 rep=1 requests=256 read=524288 alloc=1359560 wall=4.7233ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=clustered mode=0 rep=1 requests=256 read=1048576 alloc=2012840 wall=6.449944ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=clustered mode=0 rep=2 requests=256 read=1048576 alloc=2012840 wall=15.645032ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=clustered mode=1 rep=2 requests=256 read=524288 alloc=1359560 wall=3.551095ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=sequential mode=0 rep=0 requests=256 read=8368720 alloc=12873448 wall=57.593047ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=sequential mode=1 rep=0 requests=256 read=8368720 alloc=12876872 wall=37.182581ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=sequential mode=1 rep=1 requests=256 read=8368720 alloc=12876872 wall=32.115004ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=sequential mode=0 rep=1 requests=256 read=8368720 alloc=12873448 wall=48.973455ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=sequential mode=0 rep=2 requests=256 read=8368720 alloc=12873448 wall=1.376670166s
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=4096 loss=2 profile=sequential mode=1 rep=2 requests=256 read=8368720 alloc=12876872 wall=171.938919ms
+=== RUN   TestBacklogProtMultiRange756/A/slice=16384
+=== RUN   TestBacklogProtMultiRange756/A/slice=16384/loss=0
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=random mode=0 rep=0 requests=256 read=4448256 alloc=5418168 wall=8.650009ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=random mode=1 rep=0 requests=256 read=3792896 alloc=4720584 wall=7.924743ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=random mode=1 rep=1 requests=256 read=3792896 alloc=4720584 wall=13.41002ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=random mode=0 rep=1 requests=256 read=4448256 alloc=5418168 wall=9.228342ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=random mode=0 rep=2 requests=256 read=4448256 alloc=5418168 wall=19.779264ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=random mode=1 rep=2 requests=256 read=3792896 alloc=4720584 wall=12.939959ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=paired-stripe mode=0 rep=0 requests=256 read=1777664 alloc=2093608 wall=3.198653ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=paired-stripe mode=1 rep=0 requests=256 read=1777664 alloc=2089464 wall=3.300257ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=paired-stripe mode=1 rep=1 requests=256 read=1777664 alloc=2089464 wall=2.20359ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=paired-stripe mode=0 rep=1 requests=256 read=1777664 alloc=2093608 wall=2.094394ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=paired-stripe mode=0 rep=2 requests=256 read=1777664 alloc=2093608 wall=1.861072ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=paired-stripe mode=1 rep=2 requests=256 read=1777664 alloc=2089464 wall=2.42285ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=clustered mode=0 rep=0 requests=256 read=524288 alloc=1070760 wall=710.283µs
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=clustered mode=1 rep=0 requests=256 read=524288 alloc=1085128 wall=1.651866ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=clustered mode=1 rep=1 requests=256 read=524288 alloc=1085128 wall=2.841853ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=clustered mode=0 rep=1 requests=256 read=524288 alloc=1070760 wall=647.237µs
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=clustered mode=0 rep=2 requests=256 read=524288 alloc=1070760 wall=595.59µs
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=clustered mode=1 rep=2 requests=256 read=524288 alloc=1085128 wall=632.746µs
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=sequential mode=0 rep=0 requests=256 read=1048576 alloc=2135496 wall=1.24437ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=sequential mode=1 rep=0 requests=256 read=1048576 alloc=2149832 wall=1.22488ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=sequential mode=1 rep=1 requests=256 read=1048576 alloc=2149832 wall=1.218211ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=sequential mode=0 rep=1 requests=256 read=1048576 alloc=2135496 wall=1.348397ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=sequential mode=0 rep=2 requests=256 read=1048576 alloc=2135496 wall=1.138791ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=0 profile=sequential mode=1 rep=2 requests=256 read=1048576 alloc=2149832 wall=1.129686ms
+=== RUN   TestBacklogProtMultiRange756/A/slice=16384/loss=1
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=random mode=0 rep=0 requests=256 read=7995984 alloc=9960248 wall=16.221253ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=random mode=1 rep=0 requests=256 read=5489232 alloc=7311000 wall=21.297623ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=random mode=1 rep=1 requests=256 read=5489232 alloc=7311000 wall=16.653871ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=random mode=0 rep=1 requests=256 read=7995984 alloc=9960248 wall=14.046787ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=random mode=0 rep=2 requests=256 read=7995984 alloc=9960248 wall=22.176746ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=random mode=1 rep=2 requests=256 read=5489232 alloc=7311000 wall=13.361286ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=paired-stripe mode=0 rep=0 requests=256 read=8417872 alloc=10667944 wall=25.425594ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=paired-stripe mode=1 rep=0 requests=256 read=7479888 alloc=9713896 wall=18.37047ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=paired-stripe mode=1 rep=1 requests=256 read=7479888 alloc=9713896 wall=37.3505ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=paired-stripe mode=0 rep=1 requests=256 read=8417872 alloc=10667944 wall=18.064327ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=paired-stripe mode=0 rep=2 requests=256 read=8417872 alloc=10667944 wall=16.296617ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=paired-stripe mode=1 rep=2 requests=256 read=7479888 alloc=9713896 wall=22.791673ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=clustered mode=0 rep=0 requests=256 read=2359296 alloc=3442344 wall=6.332862ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=clustered mode=1 rep=0 requests=256 read=2097152 alloc=3194568 wall=2.997558ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=clustered mode=1 rep=1 requests=256 read=2097152 alloc=3194568 wall=2.935885ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=clustered mode=0 rep=1 requests=256 read=2359296 alloc=3442344 wall=3.265613ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=clustered mode=0 rep=2 requests=256 read=2359296 alloc=3442344 wall=3.685068ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=clustered mode=1 rep=2 requests=256 read=2097152 alloc=3194568 wall=3.035747ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=sequential mode=0 rep=0 requests=256 read=8368720 alloc=11602632 wall=16.075012ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=sequential mode=1 rep=0 requests=256 read=8368720 alloc=11616968 wall=15.664451ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=sequential mode=1 rep=1 requests=256 read=8368720 alloc=11616968 wall=16.223751ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=sequential mode=0 rep=1 requests=256 read=8368720 alloc=11602632 wall=21.505015ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=sequential mode=0 rep=2 requests=256 read=8368720 alloc=11602632 wall=28.116438ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=1 profile=sequential mode=1 rep=2 requests=256 read=8368720 alloc=11616968 wall=18.86399ms
+=== RUN   TestBacklogProtMultiRange756/A/slice=16384/loss=2
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=random mode=0 rep=0 requests=256 read=11974384 alloc=16224536 wall=33.352649ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=random mode=1 rep=0 requests=256 read=6656592 alloc=9962520 wall=25.888148ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=random mode=1 rep=1 requests=256 read=6656592 alloc=9962520 wall=23.620873ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=random mode=0 rep=1 requests=256 read=11974384 alloc=16224536 wall=31.246602ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=random mode=0 rep=2 requests=256 read=11974384 alloc=16224536 wall=39.476126ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=random mode=1 rep=2 requests=256 read=6656592 alloc=9962520 wall=27.423767ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=paired-stripe mode=0 rep=0 requests=256 read=15746208 alloc=22094984 wall=53.408551ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=paired-stripe mode=1 rep=0 requests=256 read=7873104 alloc=12183000 wall=34.569294ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=paired-stripe mode=1 rep=1 requests=256 read=7873104 alloc=12183000 wall=42.145088ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=paired-stripe mode=0 rep=1 requests=256 read=15746208 alloc=22094984 wall=65.602463ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=paired-stripe mode=0 rep=2 requests=256 read=15746208 alloc=22094984 wall=88.734618ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=paired-stripe mode=1 rep=2 requests=256 read=7873104 alloc=12183000 wall=41.726034ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=clustered mode=0 rep=0 requests=256 read=4194304 alloc=6338216 wall=12.812959ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=clustered mode=1 rep=0 requests=256 read=2097152 alloc=3718856 wall=18.815206ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=clustered mode=1 rep=1 requests=256 read=2097152 alloc=3718856 wall=9.344027ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=clustered mode=0 rep=1 requests=256 read=4194304 alloc=6338216 wall=17.26939ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=clustered mode=0 rep=2 requests=256 read=4194304 alloc=6338216 wall=15.811299ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=clustered mode=1 rep=2 requests=256 read=2097152 alloc=3718856 wall=10.226681ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=sequential mode=0 rep=0 requests=256 read=8368720 alloc=12651208 wall=40.007554ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=sequential mode=1 rep=0 requests=256 read=8368720 alloc=12665544 wall=42.436289ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=sequential mode=1 rep=1 requests=256 read=8368720 alloc=12665544 wall=78.619831ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=sequential mode=0 rep=1 requests=256 read=8368720 alloc=12651208 wall=1.828607173s
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=sequential mode=0 rep=2 requests=256 read=8368720 alloc=12651208 wall=145.833448ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=16384 loss=2 profile=sequential mode=1 rep=2 requests=256 read=8368720 alloc=12665544 wall=39.415935ms
+=== RUN   TestBacklogProtMultiRange756/A/slice=65536
+=== RUN   TestBacklogProtMultiRange756/A/slice=65536/loss=0
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=random mode=0 rep=0 requests=256 read=7647824 alloc=8538744 wall=17.468256ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=random mode=1 rep=0 requests=256 read=7647824 alloc=8532808 wall=18.566736ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=random mode=1 rep=1 requests=256 read=7647824 alloc=8532808 wall=13.783869ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=random mode=0 rep=1 requests=256 read=7647824 alloc=8538744 wall=14.608141ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=random mode=0 rep=2 requests=256 read=7647824 alloc=8538744 wall=15.037168ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=random mode=1 rep=2 requests=256 read=7647824 alloc=8532808 wall=18.25936ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=paired-stripe mode=0 rep=0 requests=256 read=2105344 alloc=2390344 wall=3.961235ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=paired-stripe mode=1 rep=0 requests=256 read=2105344 alloc=2404376 wall=3.166214ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=paired-stripe mode=1 rep=1 requests=256 read=2105344 alloc=2404376 wall=3.535491ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=paired-stripe mode=0 rep=1 requests=256 read=2105344 alloc=2390344 wall=5.262ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=paired-stripe mode=0 rep=2 requests=256 read=2105344 alloc=2390344 wall=4.3618ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=paired-stripe mode=1 rep=2 requests=256 read=2105344 alloc=2404376 wall=3.20387ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=clustered mode=0 rep=0 requests=256 read=2097152 alloc=2643624 wall=2.565917ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=clustered mode=1 rep=0 requests=256 read=2097152 alloc=2657992 wall=5.281469ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=clustered mode=1 rep=1 requests=256 read=2097152 alloc=2657992 wall=2.556122ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=clustered mode=0 rep=1 requests=256 read=2097152 alloc=2643624 wall=2.193544ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=clustered mode=0 rep=2 requests=256 read=2097152 alloc=2643624 wall=3.718538ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=clustered mode=1 rep=2 requests=256 read=2097152 alloc=2657992 wall=3.084149ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=sequential mode=0 rep=0 requests=256 read=1048576 alloc=2111240 wall=2.41553ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=sequential mode=1 rep=0 requests=256 read=1048576 alloc=2133704 wall=1.468218ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=sequential mode=1 rep=1 requests=256 read=1048576 alloc=2133704 wall=1.087573ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=sequential mode=0 rep=1 requests=256 read=1048576 alloc=2111240 wall=1.388988ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=sequential mode=0 rep=2 requests=256 read=1048576 alloc=2111240 wall=1.700239ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=0 profile=sequential mode=1 rep=2 requests=256 read=1048576 alloc=2133704 wall=2.577203ms
+=== RUN   TestBacklogProtMultiRange756/A/slice=65536/loss=1
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=random mode=0 rep=0 requests=256 read=13071520 alloc=15718056 wall=39.698617ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=random mode=1 rep=0 requests=256 read=8045136 alloc=10695832 wall=19.370245ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=random mode=1 rep=1 requests=256 read=8045136 alloc=10695832 wall=17.394831ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=random mode=0 rep=1 requests=256 read=13071520 alloc=15718056 wall=31.929434ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=random mode=0 rep=2 requests=256 read=13071520 alloc=15718056 wall=27.269645ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=random mode=1 rep=2 requests=256 read=8045136 alloc=10695832 wall=16.986623ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=paired-stripe mode=0 rep=0 requests=256 read=9450064 alloc=11856968 wall=19.280499ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=paired-stripe mode=1 rep=0 requests=256 read=8397392 alloc=10818328 wall=17.108948ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=paired-stripe mode=1 rep=1 requests=256 read=8397392 alloc=10818328 wall=18.734284ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=paired-stripe mode=0 rep=1 requests=256 read=9450064 alloc=11856968 wall=16.170011ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=paired-stripe mode=0 rep=2 requests=256 read=9450064 alloc=11856968 wall=16.505266ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=paired-stripe mode=1 rep=2 requests=256 read=8397392 alloc=10818328 wall=17.457901ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=clustered mode=0 rep=0 requests=256 read=9417296 alloc=12076712 wall=15.902946ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=clustered mode=1 rep=0 requests=256 read=8368720 alloc=11042504 wall=15.701774ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=clustered mode=1 rep=1 requests=256 read=8368720 alloc=11042504 wall=15.144851ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=clustered mode=0 rep=1 requests=256 read=9417296 alloc=12076712 wall=20.036611ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=clustered mode=0 rep=2 requests=256 read=9417296 alloc=12076712 wall=14.535751ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=clustered mode=1 rep=2 requests=256 read=8368720 alloc=11042504 wall=14.520548ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=sequential mode=0 rep=0 requests=256 read=8368720 alloc=11544328 wall=19.913811ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=sequential mode=1 rep=0 requests=256 read=8368720 alloc=11566792 wall=16.731108ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=sequential mode=1 rep=1 requests=256 read=8368720 alloc=11566792 wall=14.825689ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=sequential mode=0 rep=1 requests=256 read=8368720 alloc=11544328 wall=14.34319ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=sequential mode=0 rep=2 requests=256 read=8368720 alloc=11544328 wall=13.240994ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=1 profile=sequential mode=1 rep=2 requests=256 read=8368720 alloc=11566792 wall=14.482551ms
+=== RUN   TestBacklogProtMultiRange756/A/slice=65536/loss=2
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=random mode=0 rep=0 requests=256 read=18360048 alloc=24029704 wall=48.878311ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=random mode=1 rep=0 requests=256 read=8372816 alloc=12976152 wall=49.030036ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=random mode=1 rep=1 requests=256 read=8372816 alloc=12976152 wall=32.539926ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=random mode=0 rep=1 requests=256 read=18360048 alloc=24029704 wall=63.175283ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=random mode=0 rep=2 requests=256 read=18360048 alloc=24029704 wall=46.341604ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=random mode=1 rep=2 requests=256 read=8372816 alloc=12976152 wall=26.720173ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=paired-stripe mode=0 rep=0 requests=256 read=16794784 alloc=23428936 wall=45.623835ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=paired-stripe mode=1 rep=0 requests=256 read=8397392 alloc=12923672 wall=34.174947ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=paired-stripe mode=1 rep=1 requests=256 read=8397392 alloc=12923672 wall=33.099793ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=paired-stripe mode=0 rep=1 requests=256 read=16794784 alloc=23428936 wall=53.300602ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=paired-stripe mode=0 rep=2 requests=256 read=16794784 alloc=23429048 wall=63.676795ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=paired-stripe mode=1 rep=2 requests=256 read=8397392 alloc=12923672 wall=43.583602ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=clustered mode=0 rep=0 requests=256 read=16737440 alloc=23606952 wall=47.6292ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=clustered mode=1 rep=0 requests=256 read=8368720 alloc=13139656 wall=44.146442ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=clustered mode=1 rep=1 requests=256 read=8368720 alloc=13139656 wall=1.068175914s
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=clustered mode=0 rep=1 requests=256 read=16737440 alloc=23606952 wall=118.781214ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=clustered mode=0 rep=2 requests=256 read=16737440 alloc=23606952 wall=48.327264ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=clustered mode=1 rep=2 requests=256 read=8368720 alloc=13139656 wall=31.480862ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=sequential mode=0 rep=0 requests=256 read=8368720 alloc=12592904 wall=20.490043ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=sequential mode=1 rep=0 requests=256 read=8368720 alloc=12615368 wall=39.191299ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=sequential mode=1 rep=1 requests=256 read=8368720 alloc=12615368 wall=39.477626ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=sequential mode=0 rep=1 requests=256 read=8368720 alloc=12592904 wall=29.853608ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=sequential mode=0 rep=2 requests=256 read=8368720 alloc=12592904 wall=24.855653ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=A slice=65536 loss=2 profile=sequential mode=1 rep=2 requests=256 read=8368720 alloc=12615368 wall=38.516654ms
+=== RUN   TestBacklogProtMultiRange756/B
+=== RUN   TestBacklogProtMultiRange756/B/slice=4096
+=== RUN   TestBacklogProtMultiRange756/B/slice=4096/loss=0
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=random mode=0 rep=0 requests=256 read=1761280 alloc=2753352 wall=7.647768ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=random mode=1 rep=0 requests=256 read=1613824 alloc=2558632 wall=2.657204ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=random mode=1 rep=1 requests=256 read=1613824 alloc=2558632 wall=2.839159ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=random mode=0 rep=1 requests=256 read=1761280 alloc=2753352 wall=4.794392ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=random mode=0 rep=2 requests=256 read=1761280 alloc=2753352 wall=6.888332ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=random mode=1 rep=2 requests=256 read=1613824 alloc=2558632 wall=2.522641ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=paired-stripe mode=0 rep=0 requests=256 read=921600 alloc=1287096 wall=1.154083ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=paired-stripe mode=1 rep=0 requests=256 read=802816 alloc=1129064 wall=1.226152ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=paired-stripe mode=1 rep=1 requests=256 read=802816 alloc=1129064 wall=1.095755ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=paired-stripe mode=0 rep=1 requests=256 read=921600 alloc=1287096 wall=1.180403ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=paired-stripe mode=0 rep=2 requests=256 read=921600 alloc=1287096 wall=1.432895ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=paired-stripe mode=1 rep=2 requests=256 read=802816 alloc=1129064 wall=1.200604ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=clustered mode=0 rep=0 requests=256 read=131072 alloc=677544 wall=410.13µs
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=clustered mode=1 rep=0 requests=256 read=131072 alloc=691912 wall=455.287µs
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=clustered mode=1 rep=1 requests=256 read=131072 alloc=691912 wall=349.909µs
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=clustered mode=0 rep=1 requests=256 read=131072 alloc=677544 wall=356.719µs
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=clustered mode=0 rep=2 requests=256 read=131072 alloc=677544 wall=370.921µs
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=clustered mode=1 rep=2 requests=256 read=131072 alloc=691912 wall=399.623µs
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=sequential mode=0 rep=0 requests=256 read=1048576 alloc=2210920 wall=1.698776ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=sequential mode=1 rep=0 requests=256 read=1048576 alloc=2214344 wall=1.729533ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=sequential mode=1 rep=1 requests=256 read=1048576 alloc=2214344 wall=2.848083ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=sequential mode=0 rep=1 requests=256 read=1048576 alloc=2210920 wall=2.128335ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=sequential mode=0 rep=2 requests=256 read=1048576 alloc=2210920 wall=1.695411ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=0 profile=sequential mode=1 rep=2 requests=256 read=1048576 alloc=2214344 wall=1.366554ms
+=== RUN   TestBacklogProtMultiRange756/B/slice=4096/loss=1
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=random mode=0 rep=0 requests=256 read=3621456 alloc=5242168 wall=8.551628ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=random mode=1 rep=0 requests=256 read=2974288 alloc=4503272 wall=5.166935ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=random mode=1 rep=1 requests=256 read=2974288 alloc=4503272 wall=4.579658ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=random mode=0 rep=1 requests=256 read=3621456 alloc=5242168 wall=8.764084ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=random mode=0 rep=2 requests=256 read=3621456 alloc=5242168 wall=5.720932ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=random mode=1 rep=2 requests=256 read=2974288 alloc=4503272 wall=5.013213ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=paired-stripe mode=0 rep=0 requests=256 read=4043344 alloc=5392808 wall=7.379388ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=paired-stripe mode=1 rep=0 requests=256 read=3101264 alloc=4277752 wall=9.28138ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=paired-stripe mode=1 rep=1 requests=256 read=3101264 alloc=4277752 wall=7.692571ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=paired-stripe mode=0 rep=1 requests=256 read=4043344 alloc=5392808 wall=13.327277ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=paired-stripe mode=0 rep=2 requests=256 read=4043344 alloc=5392808 wall=10.295613ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=paired-stripe mode=1 rep=2 requests=256 read=3101264 alloc=4277752 wall=4.896757ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=clustered mode=0 rep=0 requests=256 read=589824 alloc=1279656 wall=1.162416ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=clustered mode=1 rep=0 requests=256 read=524288 alloc=1228488 wall=1.651315ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=clustered mode=1 rep=1 requests=256 read=524288 alloc=1228488 wall=1.335237ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=clustered mode=0 rep=1 requests=256 read=589824 alloc=1279656 wall=1.248836ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=clustered mode=0 rep=2 requests=256 read=589824 alloc=1279656 wall=1.822187ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=clustered mode=1 rep=2 requests=256 read=524288 alloc=1228488 wall=1.079761ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=sequential mode=0 rep=0 requests=256 read=8368720 alloc=11824872 wall=22.598077ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=sequential mode=1 rep=0 requests=256 read=8368720 alloc=11828296 wall=26.956942ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=sequential mode=1 rep=1 requests=256 read=8368720 alloc=11828296 wall=29.396107ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=sequential mode=0 rep=1 requests=256 read=8368720 alloc=11824872 wall=17.175717ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=sequential mode=0 rep=2 requests=256 read=8368720 alloc=11824872 wall=20.637014ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=1 profile=sequential mode=1 rep=2 requests=256 read=8368720 alloc=11828296 wall=17.156978ms
+=== RUN   TestBacklogProtMultiRange756/B/slice=4096/loss=2
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=random mode=0 rep=0 requests=256 read=5390928 alloc=8065640 wall=19.840732ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=random mode=1 rep=0 requests=256 read=4006480 alloc=6359768 wall=14.490911ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=random mode=1 rep=1 requests=256 read=4006480 alloc=6359768 wall=15.103967ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=random mode=0 rep=1 requests=256 read=5390928 alloc=8065640 wall=15.790503ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=random mode=0 rep=2 requests=256 read=5390928 alloc=8065640 wall=16.862493ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=random mode=1 rep=2 requests=256 read=4006480 alloc=6359768 wall=11.41945ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=paired-stripe mode=0 rep=0 requests=256 read=7483392 alloc=10840056 wall=24.36039ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=paired-stripe mode=1 rep=0 requests=256 read=3366912 alloc=5461496 wall=14.180521ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=paired-stripe mode=1 rep=1 requests=256 read=3366912 alloc=5461496 wall=19.974625ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=paired-stripe mode=0 rep=1 requests=256 read=7483392 alloc=10840056 wall=63.48352ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=paired-stripe mode=0 rep=2 requests=256 read=7483392 alloc=10840056 wall=36.311363ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=paired-stripe mode=1 rep=2 requests=256 read=3366912 alloc=5461496 wall=23.332096ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=clustered mode=0 rep=0 requests=256 read=1048576 alloc=2012840 wall=3.318273ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=clustered mode=1 rep=0 requests=256 read=524288 alloc=1359560 wall=1.724075ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=clustered mode=1 rep=1 requests=256 read=524288 alloc=1359560 wall=1.704815ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=clustered mode=0 rep=1 requests=256 read=1048576 alloc=2012840 wall=4.959432ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=clustered mode=0 rep=2 requests=256 read=1048576 alloc=2012840 wall=2.881553ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=clustered mode=1 rep=2 requests=256 read=524288 alloc=1359560 wall=2.127594ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=sequential mode=0 rep=0 requests=256 read=8368720 alloc=12873448 wall=25.966696ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=sequential mode=1 rep=0 requests=256 read=8368720 alloc=12876872 wall=30.428596ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=sequential mode=1 rep=1 requests=256 read=8368720 alloc=12876872 wall=27.277947ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=sequential mode=0 rep=1 requests=256 read=8368720 alloc=12873448 wall=39.677523ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=sequential mode=0 rep=2 requests=256 read=8368720 alloc=12873448 wall=42.860536ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=4096 loss=2 profile=sequential mode=1 rep=2 requests=256 read=8368720 alloc=12876872 wall=28.883433ms
+=== RUN   TestBacklogProtMultiRange756/B/slice=16384
+=== RUN   TestBacklogProtMultiRange756/B/slice=16384/loss=0
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=random mode=0 rep=0 requests=256 read=4448256 alloc=5418168 wall=6.019473ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=random mode=1 rep=0 requests=256 read=3792896 alloc=4720584 wall=5.597316ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=random mode=1 rep=1 requests=256 read=3792896 alloc=4720584 wall=4.034184ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=random mode=0 rep=1 requests=256 read=4448256 alloc=5418168 wall=5.410884ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=random mode=0 rep=2 requests=256 read=4448256 alloc=5418168 wall=5.166966ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=random mode=1 rep=2 requests=256 read=3792896 alloc=4720584 wall=5.742785ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=paired-stripe mode=0 rep=0 requests=256 read=1777664 alloc=2093608 wall=2.049256ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=paired-stripe mode=1 rep=0 requests=256 read=1777664 alloc=2089464 wall=2.391983ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=paired-stripe mode=1 rep=1 requests=256 read=1777664 alloc=2089464 wall=1.783374ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=paired-stripe mode=0 rep=1 requests=256 read=1777664 alloc=2093608 wall=1.835673ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=paired-stripe mode=0 rep=2 requests=256 read=1777664 alloc=2093608 wall=2.210189ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=paired-stripe mode=1 rep=2 requests=256 read=1777664 alloc=2089464 wall=2.239142ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=clustered mode=0 rep=0 requests=256 read=524288 alloc=1070760 wall=737.454µs
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=clustered mode=1 rep=0 requests=256 read=524288 alloc=1085128 wall=575.76µs
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=clustered mode=1 rep=1 requests=256 read=524288 alloc=1085128 wall=615.53µs
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=clustered mode=0 rep=1 requests=256 read=524288 alloc=1070760 wall=531.283µs
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=clustered mode=0 rep=2 requests=256 read=524288 alloc=1070760 wall=561.639µs
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=clustered mode=1 rep=2 requests=256 read=524288 alloc=1085128 wall=585.284µs
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=sequential mode=0 rep=0 requests=256 read=1048576 alloc=2135496 wall=1.821572ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=sequential mode=1 rep=0 requests=256 read=1048576 alloc=2149832 wall=1.181235ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=sequential mode=1 rep=1 requests=256 read=1048576 alloc=2149832 wall=1.116016ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=sequential mode=0 rep=1 requests=256 read=1048576 alloc=2135496 wall=1.062305ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=sequential mode=0 rep=2 requests=256 read=1048576 alloc=2135496 wall=2.07872ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=0 profile=sequential mode=1 rep=2 requests=256 read=1048576 alloc=2149832 wall=2.781602ms
+=== RUN   TestBacklogProtMultiRange756/B/slice=16384/loss=1
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=random mode=0 rep=0 requests=256 read=7995984 alloc=9960248 wall=13.439051ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=random mode=1 rep=0 requests=256 read=5489232 alloc=7311000 wall=7.978172ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=random mode=1 rep=1 requests=256 read=5489232 alloc=7311000 wall=8.275351ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=random mode=0 rep=1 requests=256 read=7995984 alloc=9960248 wall=28.039177ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=random mode=0 rep=2 requests=256 read=7995984 alloc=9960248 wall=516.773714ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=random mode=1 rep=2 requests=256 read=5489232 alloc=7311000 wall=214.790079ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=paired-stripe mode=0 rep=0 requests=256 read=8417872 alloc=10667944 wall=36.09786ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=paired-stripe mode=1 rep=0 requests=256 read=7479888 alloc=9713896 wall=12.142612ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=paired-stripe mode=1 rep=1 requests=256 read=7479888 alloc=9713896 wall=18.617094ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=paired-stripe mode=0 rep=1 requests=256 read=8417872 alloc=10667944 wall=14.690848ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=paired-stripe mode=0 rep=2 requests=256 read=8417872 alloc=10667944 wall=18.347987ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=paired-stripe mode=1 rep=2 requests=256 read=7479888 alloc=9713896 wall=10.503227ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=clustered mode=0 rep=0 requests=256 read=2359296 alloc=3442344 wall=4.119713ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=clustered mode=1 rep=0 requests=256 read=2097152 alloc=3194568 wall=6.667873ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=clustered mode=1 rep=1 requests=256 read=2097152 alloc=3194568 wall=2.525835ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=clustered mode=0 rep=1 requests=256 read=2359296 alloc=3442344 wall=3.278613ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=clustered mode=0 rep=2 requests=256 read=2359296 alloc=3442344 wall=3.122727ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=clustered mode=1 rep=2 requests=256 read=2097152 alloc=3194568 wall=3.744787ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=sequential mode=0 rep=0 requests=256 read=8368720 alloc=11602632 wall=29.434765ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=sequential mode=1 rep=0 requests=256 read=8368720 alloc=11616968 wall=21.833643ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=sequential mode=1 rep=1 requests=256 read=8368720 alloc=11616968 wall=18.07147ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=sequential mode=0 rep=1 requests=256 read=8368720 alloc=11602632 wall=12.341283ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=sequential mode=0 rep=2 requests=256 read=8368720 alloc=11602632 wall=13.891384ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=1 profile=sequential mode=1 rep=2 requests=256 read=8368720 alloc=11616968 wall=14.087361ms
+=== RUN   TestBacklogProtMultiRange756/B/slice=16384/loss=2
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=random mode=0 rep=0 requests=256 read=11974384 alloc=16224536 wall=22.212114ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=random mode=1 rep=0 requests=256 read=6656592 alloc=9962520 wall=16.662852ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=random mode=1 rep=1 requests=256 read=6656592 alloc=9962520 wall=18.77985ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=random mode=0 rep=1 requests=256 read=11974384 alloc=16224536 wall=24.108549ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=random mode=0 rep=2 requests=256 read=11974384 alloc=16224536 wall=24.566621ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=random mode=1 rep=2 requests=256 read=6656592 alloc=9962520 wall=15.990555ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=paired-stripe mode=0 rep=0 requests=256 read=15746208 alloc=22094984 wall=35.822119ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=paired-stripe mode=1 rep=0 requests=256 read=7873104 alloc=12183000 wall=25.335067ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=paired-stripe mode=1 rep=1 requests=256 read=7873104 alloc=12183000 wall=24.50643ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=paired-stripe mode=0 rep=1 requests=256 read=15746208 alloc=22094984 wall=37.158107ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=paired-stripe mode=0 rep=2 requests=256 read=15746208 alloc=22094984 wall=36.639078ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=paired-stripe mode=1 rep=2 requests=256 read=7873104 alloc=12183000 wall=23.386949ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=clustered mode=0 rep=0 requests=256 read=4194304 alloc=6338216 wall=9.288862ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=clustered mode=1 rep=0 requests=256 read=2097152 alloc=3718856 wall=5.978952ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=clustered mode=1 rep=1 requests=256 read=2097152 alloc=3718856 wall=5.642184ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=clustered mode=0 rep=1 requests=256 read=4194304 alloc=6338216 wall=10.549482ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=clustered mode=0 rep=2 requests=256 read=4194304 alloc=6338216 wall=8.819703ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=clustered mode=1 rep=2 requests=256 read=2097152 alloc=3718856 wall=6.617787ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=sequential mode=0 rep=0 requests=256 read=8368720 alloc=12651208 wall=19.82645ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=sequential mode=1 rep=0 requests=256 read=8368720 alloc=12665544 wall=20.88513ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=sequential mode=1 rep=1 requests=256 read=8368720 alloc=12665544 wall=21.036844ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=sequential mode=0 rep=1 requests=256 read=8368720 alloc=12651208 wall=17.947067ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=sequential mode=0 rep=2 requests=256 read=8368720 alloc=12651208 wall=20.50832ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=16384 loss=2 profile=sequential mode=1 rep=2 requests=256 read=8368720 alloc=12665544 wall=23.055269ms
+=== RUN   TestBacklogProtMultiRange756/B/slice=65536
+=== RUN   TestBacklogProtMultiRange756/B/slice=65536/loss=0
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=random mode=0 rep=0 requests=256 read=7647824 alloc=8538744 wall=11.406597ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=random mode=1 rep=0 requests=256 read=7647824 alloc=8532808 wall=9.709573ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=random mode=1 rep=1 requests=256 read=7647824 alloc=8532808 wall=10.026546ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=random mode=0 rep=1 requests=256 read=7647824 alloc=8538744 wall=11.53812ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=random mode=0 rep=2 requests=256 read=7647824 alloc=8538744 wall=13.241623ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=random mode=1 rep=2 requests=256 read=7647824 alloc=8532808 wall=16.918674ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=paired-stripe mode=0 rep=0 requests=256 read=2105344 alloc=2390344 wall=5.275765ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=paired-stripe mode=1 rep=0 requests=256 read=2105344 alloc=2404376 wall=8.104533ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=paired-stripe mode=1 rep=1 requests=256 read=2105344 alloc=2404376 wall=3.378854ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=paired-stripe mode=0 rep=1 requests=256 read=2105344 alloc=2390344 wall=4.372035ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=paired-stripe mode=0 rep=2 requests=256 read=2105344 alloc=2390344 wall=3.824678ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=paired-stripe mode=1 rep=2 requests=256 read=2105344 alloc=2404376 wall=2.392174ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=clustered mode=0 rep=0 requests=256 read=2097152 alloc=2643624 wall=2.136137ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=clustered mode=1 rep=0 requests=256 read=2097152 alloc=2657992 wall=2.797957ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=clustered mode=1 rep=1 requests=256 read=2097152 alloc=2657992 wall=3.292974ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=clustered mode=0 rep=1 requests=256 read=2097152 alloc=2643624 wall=2.470982ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=clustered mode=0 rep=2 requests=256 read=2097152 alloc=2643624 wall=2.306575ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=clustered mode=1 rep=2 requests=256 read=2097152 alloc=2657992 wall=2.795523ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=sequential mode=0 rep=0 requests=256 read=1048576 alloc=2111240 wall=1.479445ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=sequential mode=1 rep=0 requests=256 read=1048576 alloc=2133704 wall=1.349559ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=sequential mode=1 rep=1 requests=256 read=1048576 alloc=2133704 wall=1.515619ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=sequential mode=0 rep=1 requests=256 read=1048576 alloc=2111240 wall=1.492324ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=sequential mode=0 rep=2 requests=256 read=1048576 alloc=2111240 wall=1.230799ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=0 profile=sequential mode=1 rep=2 requests=256 read=1048576 alloc=2133704 wall=1.618435ms
+=== RUN   TestBacklogProtMultiRange756/B/slice=65536/loss=1
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=random mode=0 rep=0 requests=256 read=13071520 alloc=15718056 wall=19.445499ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=random mode=1 rep=0 requests=256 read=8045136 alloc=10695832 wall=11.163976ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=random mode=1 rep=1 requests=256 read=8045136 alloc=10695832 wall=13.362035ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=random mode=0 rep=1 requests=256 read=13071520 alloc=15718056 wall=20.394854ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=random mode=0 rep=2 requests=256 read=13071520 alloc=15718056 wall=18.424282ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=random mode=1 rep=2 requests=256 read=8045136 alloc=10695832 wall=14.965892ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=paired-stripe mode=0 rep=0 requests=256 read=9450064 alloc=11856968 wall=13.102428ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=paired-stripe mode=1 rep=0 requests=256 read=8397392 alloc=10818328 wall=14.455597ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=paired-stripe mode=1 rep=1 requests=256 read=8397392 alloc=10818328 wall=14.486054ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=paired-stripe mode=0 rep=1 requests=256 read=9450064 alloc=11856968 wall=12.762159ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=paired-stripe mode=0 rep=2 requests=256 read=9450064 alloc=11856968 wall=13.923488ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=paired-stripe mode=1 rep=2 requests=256 read=8397392 alloc=10818328 wall=16.325251ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=clustered mode=0 rep=0 requests=256 read=9417296 alloc=12076712 wall=16.349178ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=clustered mode=1 rep=0 requests=256 read=8368720 alloc=11042504 wall=12.445045ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=clustered mode=1 rep=1 requests=256 read=8368720 alloc=11042504 wall=11.813221ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=clustered mode=0 rep=1 requests=256 read=9417296 alloc=12076712 wall=12.696259ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=clustered mode=0 rep=2 requests=256 read=9417296 alloc=12076712 wall=12.139509ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=clustered mode=1 rep=2 requests=256 read=8368720 alloc=11042504 wall=10.035621ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=sequential mode=0 rep=0 requests=256 read=8368720 alloc=11544328 wall=10.154946ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=sequential mode=1 rep=0 requests=256 read=8368720 alloc=11566792 wall=12.137625ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=sequential mode=1 rep=1 requests=256 read=8368720 alloc=11566792 wall=10.976607ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=sequential mode=0 rep=1 requests=256 read=8368720 alloc=11544328 wall=10.012025ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=sequential mode=0 rep=2 requests=256 read=8368720 alloc=11544328 wall=10.038654ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=1 profile=sequential mode=1 rep=2 requests=256 read=8368720 alloc=11566792 wall=10.434152ms
+=== RUN   TestBacklogProtMultiRange756/B/slice=65536/loss=2
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=random mode=0 rep=0 requests=256 read=18360048 alloc=24029704 wall=36.666314ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=random mode=1 rep=0 requests=256 read=8372816 alloc=12976152 wall=24.541929ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=random mode=1 rep=1 requests=256 read=8372816 alloc=12976152 wall=21.191803ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=random mode=0 rep=1 requests=256 read=18360048 alloc=24029704 wall=43.463392ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=random mode=0 rep=2 requests=256 read=18360048 alloc=24029704 wall=35.803016ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=random mode=1 rep=2 requests=256 read=8372816 alloc=12976152 wall=26.783205ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=paired-stripe mode=0 rep=0 requests=256 read=16794784 alloc=23428936 wall=34.173238ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=paired-stripe mode=1 rep=0 requests=256 read=8397392 alloc=12923672 wall=24.415122ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=paired-stripe mode=1 rep=1 requests=256 read=8397392 alloc=12923672 wall=94.491807ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=paired-stripe mode=0 rep=1 requests=256 read=16794784 alloc=23428936 wall=1.076137913s
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=paired-stripe mode=0 rep=2 requests=256 read=16794784 alloc=23428936 wall=62.755866ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=paired-stripe mode=1 rep=2 requests=256 read=8397392 alloc=12923672 wall=35.369005ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=clustered mode=0 rep=0 requests=256 read=16737440 alloc=23606952 wall=49.794776ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=clustered mode=1 rep=0 requests=256 read=8368720 alloc=13139656 wall=28.447794ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=clustered mode=1 rep=1 requests=256 read=8368720 alloc=13139656 wall=30.543801ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=clustered mode=0 rep=1 requests=256 read=16737440 alloc=23606952 wall=60.101872ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=clustered mode=0 rep=2 requests=256 read=16737440 alloc=23606952 wall=64.15554ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=clustered mode=1 rep=2 requests=256 read=8368720 alloc=13139656 wall=28.777727ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=sequential mode=0 rep=0 requests=256 read=8368720 alloc=12592904 wall=17.026196ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=sequential mode=1 rep=0 requests=256 read=8368720 alloc=12615368 wall=20.224757ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=sequential mode=1 rep=1 requests=256 read=8368720 alloc=12615368 wall=24.678236ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=sequential mode=0 rep=1 requests=256 read=8368720 alloc=12592904 wall=19.130434ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=sequential mode=0 rep=2 requests=256 read=8368720 alloc=12592904 wall=18.631125ms
+    zeros3_backlog_protmultirange756_test.go:232: range756 family=B slice=65536 loss=2 profile=sequential mode=1 rep=2 requests=256 read=8368720 alloc=12615368 wall=19.656193ms
+--- PASS: TestBacklogProtMultiRange756 (15.94s)
+    --- PASS: TestBacklogProtMultiRange756/A (10.09s)
+        --- PASS: TestBacklogProtMultiRange756/A/slice=4096 (3.00s)
+            --- PASS: TestBacklogProtMultiRange756/A/slice=4096/loss=0 (0.22s)
+            --- PASS: TestBacklogProtMultiRange756/A/slice=4096/loss=1 (0.39s)
+            --- PASS: TestBacklogProtMultiRange756/A/slice=4096/loss=2 (2.34s)
+        --- PASS: TestBacklogProtMultiRange756/A/slice=16384 (3.78s)
+            --- PASS: TestBacklogProtMultiRange756/A/slice=16384/loss=0 (0.22s)
+            --- PASS: TestBacklogProtMultiRange756/A/slice=16384/loss=1 (0.51s)
+            --- PASS: TestBacklogProtMultiRange756/A/slice=16384/loss=2 (2.95s)
+        --- PASS: TestBacklogProtMultiRange756/A/slice=65536 (3.18s)
+            --- PASS: TestBacklogProtMultiRange756/A/slice=65536/loss=0 (0.25s)
+            --- PASS: TestBacklogProtMultiRange756/A/slice=65536/loss=1 (0.60s)
+            --- PASS: TestBacklogProtMultiRange756/A/slice=65536/loss=2 (2.23s)
+    --- PASS: TestBacklogProtMultiRange756/B (5.85s)
+        --- PASS: TestBacklogProtMultiRange756/B/slice=4096 (1.07s)
+            --- PASS: TestBacklogProtMultiRange756/B/slice=4096/loss=0 (0.12s)
+            --- PASS: TestBacklogProtMultiRange756/B/slice=4096/loss=1 (0.30s)
+            --- PASS: TestBacklogProtMultiRange756/B/slice=4096/loss=2 (0.62s)
+        --- PASS: TestBacklogProtMultiRange756/B/slice=16384 (2.05s)
+            --- PASS: TestBacklogProtMultiRange756/B/slice=16384/loss=0 (0.09s)
+            --- PASS: TestBacklogProtMultiRange756/B/slice=16384/loss=1 (1.35s)
+            --- PASS: TestBacklogProtMultiRange756/B/slice=16384/loss=2 (0.58s)
+        --- PASS: TestBacklogProtMultiRange756/B/slice=65536 (2.60s)
+            --- PASS: TestBacklogProtMultiRange756/B/slice=65536/loss=0 (0.19s)
+            --- PASS: TestBacklogProtMultiRange756/B/slice=65536/loss=1 (0.38s)
+            --- PASS: TestBacklogProtMultiRange756/B/slice=65536/loss=2 (2.01s)
+PASS
