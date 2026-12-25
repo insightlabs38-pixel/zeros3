@@ -68390,7 +68390,7 @@ type appendPart struct {
 
 // newAppendClient requires a server that announces appends and finds where the object ends.
 func newAppendClient(ctx context.Context, cfg syncClientConfig) (*appendClient, error) {
-	d, err := discoverZeroS3Sync(cfg)
+	d, err := discoverZeroS3(cfg)
 	if err != nil {
 		return nil, err
 	}
@@ -87189,6 +87189,15 @@ func (cfg syncClientConfig) signAndDoOnce(ctx context.Context, method, path stri
 // fall back to an ordinary PutObject (B5), which is exactly what syncFile
 // does.
 func discoverZeroS3Sync(cfg syncClientConfig) (syncDiscoveryResponse, error) {
+	d, err := discoverZeroS3(cfg)
+	if err == nil && !d.DeltaSync {
+		return syncDiscoveryResponse{}, errors.New("endpoint declared delta_sync=false")
+	}
+	return d, err
+}
+
+// discoverZeroS3 is for clients that use only what an answer announces. An owner's view (section 16zn) has no delta sync.
+func discoverZeroS3(cfg syncClientConfig) (syncDiscoveryResponse, error) {
 	if cfg.found != nil {
 		return *cfg.found, nil
 	}
@@ -87202,9 +87211,6 @@ func discoverZeroS3Sync(cfg syncClientConfig) (syncDiscoveryResponse, error) {
 	var d syncDiscoveryResponse
 	if err := json.Unmarshal(body, &d); err != nil {
 		return syncDiscoveryResponse{}, fmt.Errorf("discovery response not understood: %w", err)
-	}
-	if !d.DeltaSync {
-		return syncDiscoveryResponse{}, errors.New("endpoint declared delta_sync=false")
 	}
 	if err := validateSyncProtocolFields(d.Protocol, d.CDC, d.Hash); err != nil {
 		return syncDiscoveryResponse{}, fmt.Errorf("endpoint capabilities incompatible: %w", err)
@@ -97383,7 +97389,7 @@ func runSnapshotCreate(args []string) {
 	cfg := syncClientConfig{Endpoint: *endpoint, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}, Region: *region}
 	var summary snapshotSummary
 	if *retryID == "" {
-		if caps, e := discoverZeroS3Sync(cfg); e == nil && caps.SnapshotCreateID {
+		if caps, e := discoverZeroS3(cfg); e == nil && caps.SnapshotCreateID {
 			*retryID = newUUIDv7()
 		}
 	}
@@ -100662,7 +100668,7 @@ func fetchRoot(cfg syncClientConfig, kind, id string, gen, base uint64, path, fo
 
 // openExport asks a server for an export; the caller closes the body.
 func openExport(cfg syncClientConfig, q url.Values) (io.ReadCloser, error) {
-	disc, err := discoverZeroS3Sync(cfg)
+	disc, err := discoverZeroS3(cfg)
 	if err != nil {
 		return nil, err
 	}
@@ -209121,7 +209127,7 @@ func runCompose(args []string) {
 }
 
 func postCompose(cfg syncClientConfig, req *ComposeRequest, headers map[string]string) (res ComposeResult, err error) {
-	d, err := discoverZeroS3Sync(cfg)
+	d, err := discoverZeroS3(cfg)
 	if err != nil {
 		return res, err
 	}
@@ -210042,7 +210048,7 @@ func datasetZarr(cfg syncClientConfig, refs []datasetRef, bucket, prefix string,
 			chunks = append(chunks, r)
 		}
 	}
-	if d, err := discoverZeroS3Sync(cfg); err != nil {
+	if d, err := discoverZeroS3(cfg); err != nil {
 		return nil, err
 	} else if d.Compose < 2 {
 		return nil, errComposeOld
@@ -216053,7 +216059,7 @@ func (c *streamClient) key(kind string, base int64) string {
 
 // writes asks the server for what writing needs.
 func (c *streamClient) writes() error {
-	d, err := discoverZeroS3Sync(c.cfg)
+	d, err := discoverZeroS3(c.cfg)
 	if err != nil {
 		return err
 	}
@@ -216558,7 +216564,7 @@ func (c *streamClient) discover() {
 		return
 	}
 	atomic.AddInt64(&c.stats.Requests, 1)
-	d, err := discoverZeroS3Sync(c.cfg)
+	d, err := discoverZeroS3(c.cfg)
 	c.ranges = err == nil && d.Ranges > 0
 }
 
@@ -221284,7 +221290,7 @@ func sendCapture(cfg rootTransferConfig) (out CaptureSent, err error) {
 }
 
 func captureCall(cfg syncClientConfig, method string, q url.Values, req, out any) error {
-	d, err := discoverZeroS3Sync(cfg)
+	d, err := discoverZeroS3(cfg)
 	if err != nil {
 		return err
 	}
@@ -227246,7 +227252,6 @@ const (
 	ownerVersion      = 1
 	ownerFile         = "owner.json"
 	ownerKeep         = 8 // generations of a record
-	ownerBatch        = 4096
 
 	ownerAttached  = "attached"
 	ownerDetached  = "detached"
@@ -227264,6 +227269,8 @@ var (
 )
 
 const hookOwnerStep = "owner-step"
+
+var ownerBatch = 4096 // objects per commit as buckets go and come; a variable for tests
 
 func ownErr(format string, a ...any) error {
 	return fmt.Errorf("%w: "+format, append([]any{errOwner}, a...)...)
@@ -229228,7 +229235,7 @@ func runOwner(args []string) {
 			return r, errors.Join(err, done())
 		}
 		call := func(method string, v url.Values, body any, out any) error {
-			d, err := discoverZeroS3Sync(cfg)
+			d, err := discoverZeroS3(cfg)
 			if err != nil {
 				return err
 			}
