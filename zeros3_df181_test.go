@@ -247,6 +247,7 @@ func df181Same(t *testing.T, a, b *Store, id string) {
 // is, in several messages if they are many. Without a common snapshot, with an old server, or if anything goes wrong on
 // the way, the whole snapshot goes, with the same result. No manifest becomes a file of its own.
 func TestDF181SnapshotTransfer(t *testing.T) {
+	t.Setenv("ZEROS3_SNAPSHOT_CATALOGS", "off") // descriptors; catalogs go by their nodes: TestDF183CatalogTransfer
 	rng := rand.New(rand.NewPCG(181, 2))
 	a, b := df163Open(t, t.TempDir()), df163Open(t, t.TempDir())
 	p := df181Servers(t, a, b)
