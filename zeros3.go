@@ -35457,8 +35457,8 @@ func unsealJournalStore(root string) (UnsealReport, error) {
 	if !pending {
 		rep.Bytes, rep.SealedEnd = fi.Size(), l.sealedEnd()
 	}
-	plain := pending || l.folded() // what is written then has no transactions (section 16zq)
-	if l.folded() {
+	rewrite := l.folded() || !pending && slices.Contains(format.Features, transactionFeature) // into records that stand alone (section 16zq)
+	if rewrite {
 		if err := unfold(root, format, l, &rep); err != nil {
 			return rep, err
 		}
@@ -35504,11 +35504,11 @@ func unsealJournalStore(root string) (UnsealReport, error) {
 		}
 		rep.Quarantine = q
 	}
-	if format.sealEligible() || slices.Contains(format.Features, journalFoldFeature) {
+	if format.sealEligible() || slices.Contains(format.Features, journalFoldFeature) || rewrite || pending {
 		// Rolled back: no fence, and no automatic seal on the next maintenance.
 		format.JournalSeal, format.JournalFold = "", ""
 		format.Features = slices.DeleteFunc(slices.Clone(format.Features), func(f string) bool {
-			return f == journalSealFeature || f == journalFoldFeature || plain && f == transactionFeature
+			return f == journalSealFeature || f == journalFoldFeature || (rewrite || pending) && f == transactionFeature
 		})
 		if len(format.Features) == 0 {
 			format.Features = nil
@@ -36867,7 +36867,7 @@ type unfoldMarker struct {
 // they name offsets of the journal that is about to be replaced.
 func unfoldPrepare(root string) error {
 	format, err := readStoreFormat(root)
-	if err != nil || !slices.Contains(format.Features, journalFoldFeature) {
+	if err != nil || !slices.Contains(format.Features, journalFoldFeature) && !slices.Contains(format.Features, transactionFeature) {
 		return err
 	}
 	if _, err := os.Lstat(filepath.Join(root, "journal", unfoldPending)); err == nil {

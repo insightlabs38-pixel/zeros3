@@ -75,7 +75,7 @@ is not part of the S3 contract.
 | `GetObject` | `GET /bucket/key` | streaming verified reads, metadata, single range, read preconditions |
 | `HeadObject` | `HEAD /bucket/key` | same object metadata/preconditions, no body |
 | `DeleteObject` | `DELETE /bucket/key` | idempotent current-object delete |
-| `DeleteObjects` | `POST /bucket?delete` | up to 1000 keys, `Quiet`; per-key semantics, not an all-or-nothing transaction |
+| `DeleteObjects` | `POST /bucket?delete` | up to 1000 keys, `Quiet`; per-key semantics, not an all-or-nothing transaction (natively there is [one](./docs/ZEROS3_PROTOCOL.md#transactions)) |
 | `ListObjectsV2` | `GET /bucket?list-type=2...` | prefix, delimiter/CommonPrefixes, max-keys, continuation token, optional `encoding-type=url` |
 | `CopyObject` | `PUT /bucket/key` + `x-amz-copy-source` | COPY/REPLACE metadata, cross/same bucket, source ETag preconditions |
 | `CreateMultipartUpload` | `POST /bucket/key?uploads` | persistent journal-backed upload |

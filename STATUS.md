@@ -48,6 +48,8 @@ deployment shape, and persistent-format versions. For usage, start with
   only it reaches, and an equal share of what it shares, in allocated bytes that add up to the store's directory. Nothing is stored or enforced.
 - **Scopes that leave a store:** `zeros3 archive create -scope s3://BUCKET[/PREFIX]` (DF187) takes a bucket or prefix with every retained version, their IDs and times, as one file into
   another store, says before what it holds (`-plan`), and goes on from an earlier archive. `owner archive` uses it, so an owner moves whole.
+- **Transactions:** `zeros3 transaction` and `zeros3 rename` (DF188) put, copy, move and delete many objects of one server, by key and prefix, on conditions, all or none, with
+  a receipt. One request each; no sessions, no volumes or file trees, one server.
 - **Ordered streams:** `zeros3 stream` (DF177) appends lines to segments, indexes them by event time and series, and reads
   selections or all of it in order, with pins and retention. Ordinary objects, one writer at a time; not a broker or a time-series database.
 - **Checkpoints and file trees on a server:** files of a generation under read-only S3 names, boxes of tensors as Safetensors, and restores
@@ -149,6 +151,7 @@ understand a required format must refuse the store instead of guessing.
 | Pack protection set | 1 | DF141, optional, no store feature: `PROTECT.json` (geometry, domains, owner token and its own inode), set files `<pack id>.k<k>m<m>s<slice/4096>.<first column>.zps` (magic `ZSPSET1`, a sealed digest catalog at both ends, trailer `ZSPSEND`) under `protect/` or `<domain>/zeros3-protect/<set>/`; `DOMAIN` and `OWNER` name a domain and the store that may write there; a domain in `PROTECT.json` may carry a `group` (DF159). Older builds ignore all of it and leave sets stale. Covers sealed packs only |
 | Metadata generation | 1 | DF156, in the domains of a protection set: `<set>/meta/gen-<seq>.zpg` (sealed JSON root), metadata packs as set files beside it, table pieces `ZPT1`. `PROTECT.json` is version 2 where they are kept, which builds before DF156 refuse; version 1 keeps packs only. No store feature: no reader of the store needs them |
 | Snapshot descriptor | 1 | immutable namespace snapshot descriptor |
+| Transaction | 1 | journal frames of type 14, `ZJT1`: changes of many objects that count once the last part is read (DF188, feature `objecttxn`, from the first transaction on) |
 | Snapshot catalog | 1 | root `ZSCR` over map nodes `ZSN1`, which are CAS records (DF182, feature `snapcatalogs`; new stores, from 32 objects; `ZEROS3_SNAPSHOT_CATALOGS=off\|on`); its portable form is the descriptor |
 | Full snapshot bundle | 1 | `.zs3b`, magic `ZS3BNDL1` |
 | Delta snapshot bundle | 1 | `.zs3d`, magic `ZS3DLTA1` |

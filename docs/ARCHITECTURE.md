@@ -231,6 +231,19 @@ them at least twice the time it costs those already queued: at most half a barri
 never more than 10 ms, and only until as many are back as were released. A lone client
 and requests that arrive evenly never wait (DF147).
 
+### Transactions
+
+Members of a commit group share a barrier and nothing else. A *transaction* (DF188, section 16zq) is one change of many keys: consecutive journal frames of
+type 14, its *parts*, each small enough for a publication unit. A row of a part is a key, the root it gets and the root it had; a moved object keeps its manifest, so
+its root is written once and no manifest at all.
+
+- **Atomicity** is a rule of reading: the rows count once the last part was read. Parts that a crash left without the rest mean nothing and stay where they are, so
+  recovery cuts and undoes nothing, whatever the size.
+- **One order.** It is planned and written under the commit lock, in the queue of all other commits; readers wait only while its rows go into the in-memory table.
+- **Everything behind the journal** (replay, folds, receipts, reconciliation of marks, caches by cursor) is handed the ordinary records that the rows stand for.
+  A fold keeps of them what it would keep of single changes. A seal does not end a segment between two parts.
+- **Receipt.** The UUID of a transaction with an operation ID carries the ID's mark, and the first part holds a digest of the request and the reply.
+
 ### Paged chunk lists
 
 A flat manifest repeats every chunk row of its object, 36 bytes each, so a new root

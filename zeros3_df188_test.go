@@ -668,42 +668,19 @@ func TestDF188CutJournal(t *testing.T) {
 func TestDF188Units(t *testing.T) {
 	t.Setenv("ZEROS3_PUBLICATION", "txn")
 	dir := filepath.Join(t.TempDir(), "s")
-	s, m := df188Open(t, dir), newDF188Model()
+	s := df188Open(t, dir)
 	mustOK(t, s.CreateBucket("b"))
-	e, err := s.PutObject("b", "one", []byte("v"), "text/plain", nil)
-	mustOK(t, err)
-	_, man, err := s.HeadObject("b", "one")
-	mustOK(t, err)
 	const n = 24000
-	pad := strings.Repeat("long/", 18)
-	reqs := make([]*rootCommitReq, n)
-	for i := range reqs {
-		reqs[i] = &rootCommitReq{bucket: "b", key: fmt.Sprintf("from/%x%s%d", i*7919%n, pad, i), manUUID: e.manifestUUID, manSHA: e.manifestSHA256, man: man}
-	}
 	at := s.journal.end.Load()
-	s.submitRootCommits(reqs)
-	mustOK(t, reqs[0].err)
-	if got := s.journal.end.Load() - at; got < 2*txnBatchBytes/2 {
+	df188Names(t, s, n)
+	if got := s.journal.end.Load() - at; got < txnBatchBytes {
 		t.Fatalf("the group is only %d bytes", got)
 	}
-	move := func(a, b string) TransactionRequest {
-		return TransactionRequest{Do: []TransactionChange{{MovePrefix: "s3://b/" + a, To: "s3://b/" + b}}}
-	}
-	keys := func(s *Store) (a, b int) {
-		for _, k := range df184Keys(t, s, "b") {
-			if strings.HasPrefix(k, "from/") {
-				a++
-			} else if strings.HasPrefix(k, "to/") {
-				b++
-			}
-		}
-		return a, b
-	}
 	units, seq := s.txnUnits.Load(), s.journal.nextSeq
-	res, err := s.Transact(context.Background(), move("from/", "to/"))
+	res, err := s.Transact(context.Background(), df188Move("from/", "to/"))
 	mustOK(t, err)
 	parts, used := s.journal.nextSeq-seq, s.txnUnits.Load()-units
-	if a, b := keys(s); res.Written != n || res.Removed != n || a != 0 || b != n || parts < 10 || uint64(used) != parts {
+	if a, b := df188Sides(t, s); res.Written != n || res.Removed != n || a != 0 || b != n || parts < 10 || uint64(used) != parts {
 		t.Fatalf("%+v: %d and %d keys, %d parts, %d units", res, a, b, parts, used)
 	}
 	// A crash after the first segment commit: its units are durable, the rest never was.
@@ -717,28 +694,110 @@ func TestDF188Units(t *testing.T) {
 	}
 	func() {
 		defer func() { recover(); testHook = nil }()
-		s.Transact(context.Background(), move("to/", "from/"))
+		s.Transact(context.Background(), df188Move("to/", "from/"))
 	}()
 	if count == 0 {
 		t.Fatal("no cut")
 	}
 	s.Close()
 	s = df188Open(t, dir)
-	if a, b := keys(s); a != 0 || b != n || s.txnRedone == 0 {
+	if a, b := df188Sides(t, s); a != 0 || b != n || s.txnRedone == 0 {
 		t.Fatalf("after the cut: %d and %d keys, %d units restored", a, b, s.txnRedone)
 	}
-	_, err = s.Transact(context.Background(), move("to/", "from/"))
+	_, err = s.Transact(context.Background(), df188Move("to/", "from/"))
 	mustOK(t, err)
 	mustOK(t, s.Close())
 	s = df188Open(t, dir)
-	if a, b := keys(s); a != n || b != 0 {
+	if a, b := df188Sides(t, s); a != n || b != 0 {
 		t.Fatalf("after the second try: %d and %d keys", a, b)
 	}
+	// Without room for the second segment commit the first is durable already: nothing else may take its place in the journal.
+	write, writes := segWriteAt, 0
+	segWriteAt = func(f *os.File, b []byte, off int64) (int, error) {
+		if writes++; writes == 2 {
+			return 0, syscall.ENOSPC
+		}
+		return write(f, b, off)
+	}
+	_, err = s.Transact(context.Background(), df188Move("from/", "to/"))
+	segWriteAt = write
+	if err == nil || writes < 2 {
+		t.Fatalf("no failure in %d writes", writes)
+	}
+	if _, err := s.PutObject("b", "next", []byte("x"), "", nil); err == nil {
+		t.Fatal("a write took the offset of durable units")
+	}
+	if a, b := df188Sides(t, s); a != n || b != 0 {
+		t.Fatalf("after the failure: %d and %d keys", a, b)
+	}
+	s.Close()
+	s = df188Open(t, dir)
+	if a, b := df188Sides(t, s); a != n || b != 0 {
+		t.Fatalf("reopened after the failure: %d and %d keys", a, b)
+	}
+	mustOK2(s.PutObject("b", "next", []byte("x"), "", nil))
 	rep, err := s.Verify(false)
 	if err != nil || !rep.OK() {
 		t.Fatal(err, rep)
 	}
-	_ = m
+}
+
+// df188Names makes n objects with long names below b/from/, in one group.
+func df188Names(t *testing.T, s *Store, n int) {
+	t.Helper()
+	e, err := s.PutObject("b", "one", []byte("v"), "text/plain", nil)
+	mustOK(t, err)
+	_, man, err := s.HeadObject("b", "one")
+	mustOK(t, err)
+	reqs := make([]*rootCommitReq, n)
+	for i := range reqs {
+		reqs[i] = &rootCommitReq{bucket: "b", key: fmt.Sprintf("from/%x%s%d", i*7919%n, strings.Repeat("long/", 18), i), manUUID: e.manifestUUID, manSHA: e.manifestSHA256, man: man}
+	}
+	s.submitRootCommits(reqs)
+	mustOK(t, reqs[0].err)
+}
+
+func df188Move(a, b string) TransactionRequest {
+	return TransactionRequest{Do: []TransactionChange{{MovePrefix: "s3://b/" + a, To: "s3://b/" + b}}}
+}
+
+func df188Sides(t *testing.T, s *Store) (from, to int) {
+	t.Helper()
+	for _, k := range df184Keys(t, s, "b") {
+		if strings.HasPrefix(k, "from/") {
+			from++
+		} else if strings.HasPrefix(k, "to/") {
+			to++
+		}
+	}
+	return from, to
+}
+
+// A host crash takes any part of the journal's unsynced end: the units give back every byte of an acknowledged transaction.
+func TestDF188Restored(t *testing.T) {
+	t.Setenv("ZEROS3_PUBLICATION", "txn")
+	dir := filepath.Join(t.TempDir(), "s")
+	s := df188Open(t, dir)
+	mustOK(t, s.CreateBucket("b"))
+	const n = 6000
+	df188Names(t, s, n)
+	from, units := s.journal.end.Load(), s.txnUnits.Load()
+	mustOK2(s.Transact(context.Background(), df188Move("from/", "to/")))
+	to := s.journal.end.Load()
+	if used := s.txnUnits.Load() - units; used < 4 {
+		t.Fatalf("%d units", used)
+	}
+	img := df56Image(t, dir, -1)
+	mustOK(t, s.Close())
+	for _, at := range []int64{0, 1, 2, 5, 9} {
+		c := df56Image(t, img, -1)
+		mustOK(t, os.Truncate(filepath.Join(c, "journal", "visibility.log"), from+(to-from)*at/10))
+		s := df188Open(t, c)
+		if a, b := df188Sides(t, s); a != 0 || b != n || s.txnRedone == 0 || s.journal.end.Load() != to {
+			t.Fatalf("cut at %d/10: %d and %d keys, %d units restored", at, a, b, s.txnRedone)
+		}
+		mustOK(t, s.Close())
+	}
 }
 
 // Readers see all of a transaction or nothing of it: listings, the live store, and processes that open it beside its owner.
@@ -1036,6 +1095,18 @@ func TestDF188Followers(t *testing.T) {
 				}
 			}
 		}
+		end, _ := s.journalEnd()
+		roots, _, err := s.journalRoots(from.offset, end, from.seq)
+		mustOK(t, err)
+		named := map[string]bool{}
+		for _, root := range roots {
+			named[root.Bucket+"/"+root.Key] = true
+		}
+		for k, o := range m.cur {
+			if before[k] != o && !named[k] {
+				t.Fatalf("the roots since the mark began lack %s", k)
+			}
+		}
 		id := df182Snap(t, s, "c", "").SnapshotID
 		snaps[id] = map[string]string{}
 		for k, o := range m.cur {
@@ -1120,6 +1191,17 @@ func TestDF188Format(t *testing.T) {
 	}
 	if n, err := feed(recs[first-1], recs[first], journalRecord{seq: 1, recType: recordTypeDeleteObjectRoot}); err != nil || n != 1 {
 		t.Fatal("a cut transaction before another record:", n, err)
+	}
+	dir := s.root
+	mustOK(t, s.Close())
+	rep, err := unsealJournalStore(dir) // nothing was sealed, let alone folded: it is about the transactions
+	if err != nil || !rep.Rewritten {
+		t.Fatal(rep, err)
+	}
+	s = df188Open(t, dir)
+	df188Check(t, "a journal of single changes", s, m)
+	if s.hasFeature(transactionFeature) {
+		t.Fatal("still fenced")
 	}
 	bare := &Store{format: storeFormat{}, buckets: map[string]*bucketEntry{}}
 	if err := bare.applyRecord(recs[0]); err == nil || !strings.Contains(err.Error(), "format marker") {
