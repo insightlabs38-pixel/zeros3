@@ -1,0 +1,7 @@
+=== RUN   TestBacklogSourceAdopt413
+    zeros3_backlog_sourceadopt413_test.go:168: actual_size=4194304 edits=2161 early_adopt=false held=true edited=false anchor_depth=0 child_depth=1 logical=4211673 allocated=4243456 prep_wall=176.995644ms
+    zeros3_backlog_sourceadopt413_test.go:168: actual_size=4194304 edits=2161 early_adopt=true held=false edited=true anchor_depth=1 child_depth=2 logical=13984 allocated=45056 prep_wall=144.447386ms
+    zeros3_backlog_sourceadopt413_test.go:168: actual_size=16777216 edits=8335 early_adopt=false held=true edited=false anchor_depth=0 child_depth=1 logical=16831834 allocated=16863232 prep_wall=377.580755ms
+    zeros3_backlog_sourceadopt413_test.go:168: actual_size=16777216 edits=8335 early_adopt=true held=false edited=true anchor_depth=1 child_depth=2 logical=35828 allocated=69632 prep_wall=243.482137ms
+--- PASS: TestBacklogSourceAdopt413 (3.66s)
+PASS

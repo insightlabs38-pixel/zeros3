@@ -1,0 +1,26 @@
+=== RUN   TestBacklogReplayHeat412
+    zeros3_backlog_replayheat412_test.go:118: native compact logical=2607742 allocated=2650112
+    zeros3_backlog_replayheat412_test.go:124: actual key=versions/00.gz bytes=1612805 form=2
+    zeros3_backlog_replayheat412_test.go:124: actual key=versions/01.gz bytes=1630994 form=2
+    zeros3_backlog_replayheat412_test.go:124: actual key=versions/02.gz bytes=1712135 form=2
+    zeros3_backlog_replayheat412_test.go:128: mode=uniform form=archive budget=0 reads=144 cpu=738.234ms wall=679.929786ms hits=0 misses=0 decode_ns=0 train_cpu=317.701ms running_prior_prediction=545.241296ms observed_holdout_cpu=420.533ms
+    zeros3_backlog_replayheat412_test.go:128: mode=uniform form=archive budget=2097152 reads=144 cpu=2.052996s wall=1.842686594s hits=0 misses=166 decode_ns=300864533 train_cpu=294.102ms running_prior_prediction=912.84257ms observed_holdout_cpu=1.758894s
+    zeros3_backlog_replayheat412_test.go:128: mode=uniform form=archive budget=16777216 reads=144 cpu=883.383ms wall=857.961939ms hits=0 misses=166 decode_ns=199759526 train_cpu=263.719ms running_prior_prediction=559.210402ms observed_holdout_cpu=619.664ms
+    zeros3_backlog_replayheat412_test.go:128: mode=skew form=archive budget=0 reads=144 cpu=2.272576s wall=2.073833206s hits=0 misses=0 decode_ns=0 train_cpu=253.026ms running_prior_prediction=1.024177933s observed_holdout_cpu=2.01955s
+    zeros3_backlog_replayheat412_test.go:128: mode=skew form=archive budget=2097152 reads=144 cpu=267.3ms wall=260.063105ms hits=112 misses=63 decode_ns=104031761 train_cpu=162.67ms running_prior_prediction=229.701158ms observed_holdout_cpu=104.63ms
+    zeros3_backlog_replayheat412_test.go:128: mode=skew form=archive budget=16777216 reads=144 cpu=270.163ms wall=263.111676ms hits=112 misses=63 decode_ns=92744396 train_cpu=141.954ms running_prior_prediction=219.51663ms observed_holdout_cpu=128.209ms
+    zeros3_backlog_replayheat412_test.go:128: mode=shift form=archive budget=0 reads=144 cpu=790.126ms wall=769.489301ms hits=0 misses=0 decode_ns=0 train_cpu=263.222ms running_prior_prediction=522.946628ms observed_holdout_cpu=526.904ms
+    zeros3_backlog_replayheat412_test.go:128: mode=shift form=archive budget=2097152 reads=144 cpu=1.295688s wall=1.176229449s hits=108 misses=86 decode_ns=863167482 train_cpu=148.489ms running_prior_prediction=868.114969ms observed_holdout_cpu=1.147199s
+    zeros3_backlog_replayheat412_test.go:128: mode=shift form=archive budget=16777216 reads=144 cpu=364.563ms wall=353.258237ms hits=105 misses=89 decode_ns=179279735 train_cpu=161.866ms running_prior_prediction=286.401918ms observed_holdout_cpu=202.697ms
+    zeros3_backlog_replayheat412_test.go:144: native materialized logical=5535323 allocated=5578752
+    zeros3_backlog_replayheat412_test.go:147: mode=uniform form=materialized budget=0 reads=144 cpu=20.93ms wall=17.225746ms hits=0 misses=0 decode_ns=0 train_cpu=13.416ms running_prior_prediction=19.115642ms observed_holdout_cpu=7.514ms
+    zeros3_backlog_replayheat412_test.go:147: mode=uniform form=materialized budget=2097152 reads=144 cpu=2.82ms wall=1.819079ms hits=0 misses=144 decode_ns=0 train_cpu=754µs running_prior_prediction=2.395825ms observed_holdout_cpu=2.066ms
+    zeros3_backlog_replayheat412_test.go:147: mode=uniform form=materialized budget=16777216 reads=144 cpu=566µs wall=626.232µs hits=0 misses=144 decode_ns=0 train_cpu=236µs running_prior_prediction=410.581µs observed_holdout_cpu=330µs
+    zeros3_backlog_replayheat412_test.go:147: mode=skew form=materialized budget=0 reads=144 cpu=341µs wall=395.541µs hits=0 misses=0 decode_ns=0 train_cpu=147µs running_prior_prediction=262.978µs observed_holdout_cpu=194µs
+    zeros3_backlog_replayheat412_test.go:147: mode=skew form=materialized budget=2097152 reads=144 cpu=419µs wall=465.176µs hits=5 misses=139 decode_ns=0 train_cpu=140µs running_prior_prediction=283.972µs observed_holdout_cpu=279µs
+    zeros3_backlog_replayheat412_test.go:147: mode=skew form=materialized budget=16777216 reads=144 cpu=446µs wall=480.124µs hits=6 misses=138 decode_ns=0 train_cpu=138µs running_prior_prediction=293.529µs observed_holdout_cpu=308µs
+    zeros3_backlog_replayheat412_test.go:147: mode=shift form=materialized budget=0 reads=144 cpu=698µs wall=777.4µs hits=0 misses=0 decode_ns=0 train_cpu=96µs running_prior_prediction=370.85µs observed_holdout_cpu=602µs
+    zeros3_backlog_replayheat412_test.go:147: mode=shift form=materialized budget=2097152 reads=144 cpu=2.568ms wall=1.084681ms hits=12 misses=132 decode_ns=0 train_cpu=1.894ms running_prior_prediction=2.275678ms observed_holdout_cpu=674µs
+    zeros3_backlog_replayheat412_test.go:147: mode=shift form=materialized budget=16777216 reads=144 cpu=444µs wall=485.674µs hits=2 misses=142 decode_ns=0 train_cpu=125µs running_prior_prediction=271.902µs observed_holdout_cpu=319µs
+--- PASS: TestBacklogReplayHeat412 (29.18s)
+PASS
