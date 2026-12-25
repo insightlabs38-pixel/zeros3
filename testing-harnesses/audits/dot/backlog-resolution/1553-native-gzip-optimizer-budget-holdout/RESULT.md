@@ -1,0 +1,9 @@
+# Independent real-source holdout: normalized discovery at equal native budget
+Exact DF195 native optimizer archive/CompiledTransforms enabled, identical cloned source stores, no plan-cache reuse. New controlled16 original regions (2/3 positions, separate real ELF text portions, gzip3/9) and genuine thirteen installed original gzip files. Actual ordinary plan/apply, GC/compact/repack, settled original full-byte/deep verification for all arms. All failed/waiting0.
+Controlled common current4,772,627B:
+- Stock Candidates2: planned4,245,403B; options103/encodes87, applied2; settled logical4,268,834/allocated4,378,624.
+- Logical-density Candidates2: planned3,199,968 (-24.6%), options103/encodes87 identical, applied6; settled logical3,367,884 (-21.1%), allocated3,616,768 (-17.4%). Both active graph hook and native exact proof exercised.
+- Stock Candidates4: planned4,206,785; options124/encodes108, applied3; settled logical4,233,802/allocated4,378,624. New budget2 gains physical space over either native budget and uses21 fewer encodes than stock4.
+Actual full normalized decompress+sketch reference cost181.5ms. Single shared-host optimizer elapsed13.95/14.93/12.64s for stock2/hook2/stock4; not a reliable speed gain, slight extra work in this sample.
+Genuine common current664,579B: all three plans562,035 and settled logical685,373/allocated745,472 identical, applied4. Options/encodes82/69 for both budget2,103/90 for stock4. Actual full decoded fingerprint33.5ms, no storage gain on that genuine fixture but no extra encode count at equal budget.
+Together with 1551 (11.5% controlled settled allocation gain, genuine neutral) and 1550 complete-price oracle, this is evidence to investigate an independent candidate scoped to existing CompiledTransforms mode, with bounded memory and deterministic fallback. No native source changed by this test. Persistent cross-family discovery/scheduler and format changes are separate, unqualified. See DESIGN_CONTEXT.md.
