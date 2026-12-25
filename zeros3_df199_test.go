@@ -520,8 +520,13 @@ func TestDF199Woven(t *testing.T) {
 		FileTreeOp{Op: "compose", Path: "part", Ranges: []RootRange{{Data: []byte("x")}, {From: &ComposeSource{Tree: id, Path: "woven"}, Offset: off, Length: &n}}})
 	mustOK(t, err)
 	to := made.Tree
-	df150Exact(t, s, to, 1, df150State{"": {typ: fs.ModeDir, mode: 0o755}, "whole": {mode: 0o644, first: "whole", data: string(want), nlink: 1},
-		"part": {mode: 0o644, first: "part", data: "x" + string(want[off:off+n]), nlink: 1}})
+	state := df150State{"": {typ: fs.ModeDir, mode: 0o755}, "whole": {mode: 0o644, first: "whole", data: string(want), nlink: 1},
+		"part": {mode: 0o644, first: "part", data: "x" + string(want[off:off+n]), nlink: 1}}
+	rd := df199Reader(t, s, to) // the reference reader of raw rows does not know patterns
+	mustOK(t, rd.Check())
+	if d := state.diff(df150Through(t, rd)); d != "" {
+		t.Fatal(d)
+	}
 	root, err := s.FileTreeRootAt(to, 0)
 	mustOK(t, err)
 	if !root.woven {

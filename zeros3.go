@@ -212439,10 +212439,10 @@ type ComposeResolved struct {
 
 // ComposeResult describes the new object. SHA256 names its bytes; nothing names the recipe.
 type ComposeResult struct {
-	Bucket    string            `json:"bucket"`
-	Key       string            `json:"key"`
-	VersionID string            `json:"version_id"`
-	ETag      string            `json:"etag"`
+	Bucket    string            `json:"bucket,omitempty"`
+	Key       string            `json:"key,omitempty"`
+	VersionID string            `json:"version_id,omitempty"`
+	ETag      string            `json:"etag,omitempty"`
 	Size      int64             `json:"size"`
 	SHA256    string            `json:"object_sha256,omitempty"`
 	Sources   []ComposeResolved `json:"sources,omitempty"`
