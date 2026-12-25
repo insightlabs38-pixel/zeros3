@@ -297,3 +297,49 @@ func TestDF192Broad(t *testing.T) {
 	mustOK(t, s.Close())
 }
 
+
+// TestDF192Read reads each content of 1 MiB and more of the kept store LAB_STORE once: first 4 KiB in the middle, then 1 MiB, then whole; process CPU, one processor. The
+// file system's cache is warm, the store's caches are not (a fresh open for each kind of read).
+func TestDF192Read(t *testing.T) {
+	root := os.Getenv("LAB_STORE")
+	if root == "" || os.Getenv("LAB_DIR") != "" {
+		t.Skip("LAB_STORE")
+	}
+	log.SetOutput(io.Discard)
+	for range 2 {
+		for _, n := range []int64{4 << 10, 1 << 20, 1 << 40} {
+			s, err := openStoreWith(root, true, true, true)
+			mustOK(t, err)
+			ms, err := s.liveManifests()
+			mustOK(t, err)
+			slices.SortFunc(ms, func(a, b liveMan) int { return strings.Compare(a.man.ObjectSHA256, b.man.ObjectSHA256) })
+			var us []float64
+			var sum float64
+			for _, lm := range ms {
+				m := lm.man
+				if m.TotalLength < 1<<20 {
+					continue
+				}
+				a := m.TotalLength / 2
+				if n > 1<<30 {
+					a = 0
+				}
+				c0 := labCPU()
+				rd := s.openObjectReader(m, byteRange{a, min(a+n, m.TotalLength) - 1})
+				for {
+					if _, err := rd.next(); err == io.EOF {
+						break
+					} else {
+						mustOK(t, err)
+					}
+				}
+				rd.close()
+				us = append(us, 1e6*(labCPU()-c0))
+				sum += us[len(us)-1]
+			}
+			slices.Sort(us)
+			fmt.Printf("READ %s %10d: %d contents, CPU us mean %.0f p50 %.0f p90 %.0f\n", labEnv("LAB_ARM", "?"), n, len(us), sum/float64(len(us)), us[len(us)/2], us[len(us)*9/10])
+			mustOK(t, s.Close())
+		}
+	}
+}

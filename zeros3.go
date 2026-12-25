@@ -166,40 +166,40 @@ import (
 //   157588    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
 //   158703    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
 //   159926    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
-//   160261    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   161832    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   163069    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   164524    Verified decoded-window cache (B9)
-//   167297    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   168642    Windowed and estimated similarity deltas (extracted dcore)
-//   171331    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   179522    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   185794    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   188410    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   190440    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   191566    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   196474    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   198995    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   200418    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   205450    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   207250    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   210107    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   211777    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   212790    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   214815    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   217836    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   220141    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   222169    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   224456    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   226783    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   228671    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   229848    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   232222    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   233507    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   234747    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   236154    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   236979    CLI dispatch, HTTP server/startup, and main
-//   257705    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   160259    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   161830    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   163067    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   164522    Verified decoded-window cache (B9)
+//   167295    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   168640    Windowed and estimated similarity deltas (extracted dcore)
+//   171329    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   179520    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   185792    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   188408    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   190438    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   191564    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   196472    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   198993    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   200416    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   205448    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   207248    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   210105    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   211775    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   212788    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   214813    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   217834    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   220139    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   222167    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   224454    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   226781    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   228669    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   229846    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   232220    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   233505    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   234745    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   236152    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   236977    CLI dispatch, HTTP server/startup, and main
+//   257703    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -154530,7 +154530,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "b962006af722d37cf814a090a04dc4682df5004c439b7e27cf9c650876ed9d7b"
+const rgProducerSource = "e7e30a336e90a724d7715277b6e8522b82be2eff65a35dd5efeb6b224a711c02"
 
 // END rgProducerSource
 
@@ -160048,12 +160048,10 @@ func newKinJoin(at []kinSketch) *kinJoin {
 func (j *kinJoin) cover(k kinSketch, fn func(a int32, cov int64)) {
 	for _, f := range k.fps {
 		for _, a := range j.post[f] {
-			if uint8(f&63) >= max(k.lvl, j.at[a].lvl) {
-				if j.n[a] == 0 {
-					j.hit = append(j.hit, a)
-				}
-				j.n[a]++
+			if j.n[a] == 0 { // an equal fingerprint has one level, which both sketches keep
+				j.hit = append(j.hit, a)
 			}
+			j.n[a]++
 		}
 	}
 	for _, a := range j.hit {

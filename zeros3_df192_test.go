@@ -83,6 +83,7 @@ func TestDF192OtherFamilies(t *testing.T) {
 		l.put("app/amber/main.js", v)
 		l.put("media/clip", df192Text(2, 300<<10))
 		l.put("lib/1.0/core.js", df192Text(3, 300<<10))
+		l.put("vendor/old/core.js", df192Edit(df192Edit(df192Text(3, 300<<10), 5), 6)) // further from lib/1.1 than its sibling is
 		l.settle()
 		v2 := df192Edit(v, 7)
 		n := l.arrive("app/birch/main.js", v2)
@@ -149,15 +150,23 @@ func TestDF192File(t *testing.T) {
 		t.Fatal(n, ok)
 	}
 	l.arrive("p/e/f", df192Text(4, 100<<10))
+	if n, ok := count(); n != 5 || !ok {
+		t.Fatal("an arrival left no sketch", n, ok)
+	}
 	good, err := os.ReadFile(path)
 	mustOK(t, err)
-	for i, bad := range [][]byte{nil, []byte("ZKN0 of another build"), good[:len(good)-5], append(slices.Clone(good[:60]), good[61:]...), append(slices.Clone(good), 0xff, 0xff, 0xff, 0x7f, 0)} {
+	flipped := slices.Clone(good)
+	flipped[60] ^= 1
+	for i, bad := range [][]byte{nil, []byte("ZKN0 of another build"), good[:len(good)-5], append(slices.Clone(good[:60]), good[61:]...), append(slices.Clone(good), 0xff, 0xff, 0xff, 0x7f, 0), flipped} {
 		if mustOK(t, os.WriteFile(path, bad, 0o644)); bad == nil {
 			mustOK(t, os.Remove(path))
 		}
 		l.arrive(fmt.Sprintf("p/%c/f", 'g'+i), df192Text(uint64(40+i), 100<<10))
 		if n, ok := count(); n < 1 || !ok {
 			t.Fatalf("case %d: %d sketches, whole %v", i, n, ok)
+		}
+		if b, err := os.ReadFile(path); err != nil || bytes.Contains(b, flipped[40:80]) {
+			t.Fatal("kept a sketch that is not what was written", err)
 		}
 	}
 	l.del("p/a/f")

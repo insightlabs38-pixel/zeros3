@@ -1,0 +1,12 @@
+code/defects.py: each planted alone, DF192 tests in normal mode. First round: 5 of 10 caught; the tests were sharpened and the rest is caught too. An eleventh ("levels not compared") showed a
+check that could never matter (a fingerprint's level is part of its value); the check was removed.
+caught	base of another family priced as an intermediate	TestDF192OtherFamilies
+caught	nominated though a relative is modeled	TestDF192OtherFamilies
+caught	siblings and own family not looked at	TestDF192OtherFamilies
+caught	arrivals sketched but never written	TestDF192File
+caught	newest version of a nominated key unknown	TestDF192Newest
+caught	coverage at the finer level	TestDF192Sketch
+caught	no checksum	TestDF192File
+caught	sketches of gone contents kept by a whole slice	TestDF192File
+caught	no bound	TestDF192File
+caught	damaged file appended to	TestDF192File
