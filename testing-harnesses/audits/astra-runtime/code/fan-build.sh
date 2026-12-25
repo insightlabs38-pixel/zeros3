@@ -4,7 +4,7 @@ set -euo pipefail
 D=testing-harnesses/audits/astra-runtime
 [[ $(git hash-object zeros3.go) == 1f338bb824df6e33fd6cfe0395bcc6b5118308b6 ]]
 lab=$PWD/$D/code/packed.go.txt
-[[ $(git hash-object "$lab") == 255ec99ee15c039c7ae07c0a9bfd2bf95661b3f5 ]]
+[[ $(git hash-object "$lab") == a78ce3c3cda410054af7d2a87019924c9fa5814a ]]
 if [[ "$1" == AP ]];then
  d=$PWD
  files=()

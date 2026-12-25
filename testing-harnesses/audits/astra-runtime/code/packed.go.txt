@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"io"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -93,7 +94,23 @@ func TestAstraLab(t *testing.T) {
 		l.s.packTrace = tr
 	}
 	srv, signer := newTestServerAndSignerFor(t, l.s)
-	ts := httptest.NewServer(srv)
+	preview, _ := strconv.Atoi(os.Getenv("PREVIEW_KIB"))
+	preview *= 1024
+	striped := os.Getenv("STRIPES") != ""
+	var served sync.WaitGroup
+	var handler http.Handler = srv
+	if preview > 0 {
+		if os.Getenv("SIDE") != "" || striped {
+			t.Fatal("preview layout")
+		}
+		// Include cleanup after early disconnects. No handler can still
+		// launch work for a prior sample once the next timed cell starts.
+		handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			defer served.Done()
+			srv.ServeHTTP(w, r)
+		})
+	}
+	ts := httptest.NewServer(handler)
 	defer ts.Close()
 	client := ts.Client()
 	cpu := func() (int64, int64) {
@@ -176,6 +193,15 @@ func TestAstraLab(t *testing.T) {
 		size *= 1024
 		c, _ := strconv.Atoi(f[2])
 		n, _ := strconv.Atoi(f[3])
+		if preview > 0 {
+			if size != 0 && size != preview || preview >= len(body) {
+				t.Fatal("preview")
+			}
+			served.Add(n)
+		}
+		if striped && (size <= 0 || size*c > len(body)) {
+			t.Fatal("stripe width")
+		}
 		if len(body) == 0 || size > len(body) || n < c || c < 1 {
 			t.Fatal(spec)
 		}
@@ -350,6 +376,14 @@ func TestAstraLab(t *testing.T) {
 					req := mustSignedRequest(t, signer, "GET", ts.URL+"/b/"+key, nil)
 					if size > 0 {
 						lo := (i*791969 + 313) % (len(body) - size + 1)
+						if striped {
+							// Disjoint client regions, rotating offset within each.
+							width := len(body) / c
+							lo = j*width + lo%(width-size+1)
+						}
+						if preview > 0 {
+							lo = 0
+						}
 						want = body[lo : lo+size]
 						status = 206
 						req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", lo, lo+size-1))
@@ -366,7 +400,14 @@ func TestAstraLab(t *testing.T) {
 					}
 					pos := 0
 					for {
-						nr, re := resp.Body.Read(buf[j])
+						read := buf[j]
+						if preview > 0 && size == 0 {
+							if pos == preview {
+								break
+							}
+							read = read[:min(len(read), preview-pos)]
+						}
+						nr, re := resp.Body.Read(read)
 						if pos == 0 && nr > 0 {
 							first[i] = time.Since(t0).Microseconds()
 						}
@@ -389,6 +430,9 @@ func TestAstraLab(t *testing.T) {
 			}()
 		}
 		wg.Wait()
+		if preview > 0 && !t.Failed() {
+			served.Wait()
+		}
 		close(stop)
 		wall := time.Since(start)
 		u1, rss := cpu()
@@ -397,6 +441,7 @@ func TestAstraLab(t *testing.T) {
 		cg1 := throttle()
 		bg.Wait()
 		after := current()
+		fmt.Printf("control=%s previewB=%d striped=%t\n", spec, preview, striped)
 		fmt.Printf("decode=%s records=%d copies=%d avoidedB=%d\n", spec, tr.Chunks.Load()-total0, counter("DecodeCopies")-copies0, counter("DecodeBytes")-copied0)
 		cc1 := l.s.ccache.stats()
 		fmt.Printf("chunkHits=%d misses=%d admits=%d evictions=%d keptB=%d budgetB=%d\n", cc1.Hits-cc0.Hits, cc1.Misses-cc0.Misses, cc1.Admits-cc0.Admits, cc1.Evictions-cc0.Evictions, cc1.Bytes, cc1.Budget)
@@ -444,6 +489,9 @@ func TestAstraLab(t *testing.T) {
 		slices.Sort(first)
 		if size == 0 {
 			size = len(body)
+			if preview > 0 {
+				size = preview
+			}
 		}
 		fmt.Printf("case=%s MBs=%.1f wallMS=%.2f cpuUSop=%.1f first50=%d first95=%d p50=%d p95=%d p99=%d heapBop=%d allocOp=%d rssKiB=%d packBop=%d preads=%.2f syscr=%d syscw=%d diskR=%d diskW=%d scrub=%d\n", spec, float64(n*size)/wall.Seconds()/1e6, wall.Seconds()*1000, float64(u1-u0)/1e3/float64(n), first[(n-1)/2], first[(95*n-1)/100], lat[(n-1)/2], lat[(95*n-1)/100], lat[(99*n-1)/100], (b.TotalAlloc-a.TotalAlloc)/uint64(n), (b.Mallocs-a.Mallocs)/uint64(n), rss, (tr.StoredBytes.Load()-bytes0)/int64(n), float64(tr.ReadAts.Load()-reads0)/float64(n), post[2]-pre[2], post[3]-pre[3], post[4]-pre[4], post[5]-pre[5], scanned)
 	}

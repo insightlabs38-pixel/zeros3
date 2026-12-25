@@ -8,10 +8,12 @@ tmp=$(mktemp -d "${TMPDIR:?}/trial.XXXXXX")
 export GIT_INDEX_FILE=$tmp/index
 case "$1" in
  AW) patch=AW-burst; name=burst; stamp=aw; base=1f09035d205fbf82c294563907f3b42ce0f36b37 ;;
+ AZ) patch=AZ-gather; name=vacant; stamp=az; base=1f09035d205fbf82c294563907f3b42ce0f36b37 ;;
  AXG) patch=AXG-demand; name=service; stamp=axg; base=1f09035d205fbf82c294563907f3b42ce0f36b37 ;;
  AU) patch=AU-decode; name=fan; stamp=au; base=1f09035d205fbf82c294563907f3b42ce0f36b37 ;;
  W) patch=W-history; name=ghost; stamp=w; base=a01035700db418403e37bb943ac8881dd43ffffc ;;
  AS) patch=AS-unify; name=unify; stamp=as; base=87d7e2ad817131c98c979eddb7e35c546ece125f ;;
+ AY) patch=AY-extents; name=tile; stamp=ay; base=87d7e2ad817131c98c979eddb7e35c546ece125f ;;
  AR) patch=AR-turn; name=turn; stamp=ar; base=1f09035d205fbf82c294563907f3b42ce0f36b37 ;;
  AT) patch=AT-attach; name=attach; stamp=at; base=1f09035d205fbf82c294563907f3b42ce0f36b37 ;;
  AQ) patch=AQ-directory; name=directory; stamp=aq; base=87d7e2ad817131c98c979eddb7e35c546ece125f ;;

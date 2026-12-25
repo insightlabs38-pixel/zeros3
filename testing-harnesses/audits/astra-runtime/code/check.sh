@@ -6,6 +6,9 @@ case "$2" in
  service) sel='^(TestAstraWaitRelease|TestAstraDemandBoundary|TestAstraPipeBudget|TestDF125OverlappedReads|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestP2_ConditionalAndVersionSemanticsWithWarmCache)$'; n=7;;
  service-retired) sel='^(TestAstraDemandBoundary|TestDF42ServedReadsExact|TestDF127ServedLongReads)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
  service-race) sel='^(TestAstraWaitRelease|TestAstraDemandBoundary|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestDF125OverlappedReads)$'; n=4;;
+ vacant) sel='^(TestAstraOccupiedSpans|TestAstraLongTrial|TestAstraInteriorSpans|TestAstraRepeatedEdges|TestDF134Long|TestDF134Spans|TestDF134PurgePoints)$'; n=7;;
+ vacant-retired) sel='^(TestAstraOccupiedSpans|TestAstraRepeatedEdges|TestDF42ServedReadsExact)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
+ vacant-race) sel='^(TestAstraOccupiedSpans|TestAstraInteriorSpans|TestDF134PurgePoints)$'; n=3;;
  burst) sel='^(TestAstraBurstReaders|TestAstraBurstGeneration|TestDF42Admission|TestDF42Flight|TestDF42VerifyIgnoresProgramCache|TestDF50PurgeFences|TestDF106RawFramesCorruptPiece)$'; n=7;;
  burst-retired) sel='^(TestAstraBurstReaders|TestDF42ServedReadsExact|TestDF50ProgramsAcrossPrune)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
  burst-race) sel='^(TestAstraBurstReaders|TestAstraBurstGeneration|TestDF42Flight|TestDF50ConcurrentPurge)$'; n=4;;
@@ -15,6 +18,9 @@ case "$2" in
  attach) sel='^(TestAstraVerifiedDirectory|TestAstraNestedDestinations|TestDF42ServedReadsExact|TestDF106RawFramesCorruptPiece|TestDF127ServedLongReads|TestDF134PurgePoints)$'; n=6;;
  attach-retired) sel='^(TestAstraVerifiedDirectory|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  attach-race) sel='^(TestAstraVerifiedDirectory|TestDF125OverlappedReads|TestDF134PurgePoints)$'; n=3;;
+ tile) sel='^(TestAstraSpareAdmission|TestAstraOutputCredit|TestAstraServedOutput|TestDF134Spans|TestDF134SpanAdmission|TestDF134PurgePoints|TestDF125OverlappedReads)$'; n=7;;
+ tile-retired) sel='^(TestAstraServedOutput|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ tile-race) sel='^(TestAstraOutputCredit|TestAstraSpareAdmission|TestAstraServedOutput|TestDF125OverlappedReads)$'; n=4; export ZEROS3_G1_RETIRE_ALL=1;;
  unify) sel='^(TestAstraSpareAdmission|TestAstraOutputCredit|TestAstraServedOutput|TestDF134Spans|TestDF134SpanAdmission|TestDF134PurgePoints|TestDF125OverlappedReads)$'; n=7;;
  unify-retired) sel='^(TestAstraServedOutput|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  unify-race) sel='^(TestAstraOutputCredit|TestAstraSpareAdmission|TestAstraServedOutput|TestDF125OverlappedReads)$'; n=4; export ZEROS3_G1_RETIRE_ALL=1;;
