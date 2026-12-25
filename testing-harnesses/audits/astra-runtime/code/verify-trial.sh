@@ -12,6 +12,8 @@ case "$1" in
  AXG) patch=AXG-demand; name=service; stamp=axg; base=1f09035d205fbf82c294563907f3b42ce0f36b37 ;;
  AU) patch=AU-decode; name=fan; stamp=au; base=1f09035d205fbf82c294563907f3b42ce0f36b37 ;;
  BA) patch=BA-live; name=live; stamp=ba; base=1f09035d205fbf82c294563907f3b42ce0f36b37 ;;
+ BB) patch=BB-ramp; name=ramp; stamp=bb; base=1f09035d205fbf82c294563907f3b42ce0f36b37 ;;
+ BC) patch=BC-stage; name=stage; stamp=bc; base=1f09035d205fbf82c294563907f3b42ce0f36b37 ;;
  W) patch=W-history; name=ghost; stamp=w; base=a01035700db418403e37bb943ac8881dd43ffffc ;;
  AS) patch=AS-unify; name=unify; stamp=as; base=87d7e2ad817131c98c979eddb7e35c546ece125f ;;
  AY) patch=AY-extents; name=tile; stamp=ay; base=87d7e2ad817131c98c979eddb7e35c546ece125f ;;
