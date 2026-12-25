@@ -1,0 +1,100 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46481,14 +46481,31 @@
+ // snapshot already captured, never rewrite the fields this snapshot is
+ // currently reading.
+ func (s *Store) snapshotNamespace() ([]namespaceObject, error) {
++	return s.snapshotNamespaceBuckets(nil)
++}
++
++// snapshotNamespaceBuckets optionally captures visible bucket names under
++// the same lock as the immutable object view, including empty buckets.
++func (s *Store) snapshotNamespaceBuckets(buckets map[string]bool) ([]namespaceObject, error) {
+ 	s.mu.Lock()
+ 	v, release, err := s.nsObjectView("")
++	if err == nil && buckets != nil {
++		for name := range s.buckets {
++			buckets[name] = true
++		}
++	}
+ 	s.mu.Unlock()
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	defer release()
+-	return s.collectObjects(v)
++	objs, err := s.collectObjects(v)
++	if err == nil && buckets != nil {
++		for _, o := range objs {
++			buckets[o.bucket] = true
++		}
++	}
++	return objs, err
+ }
+ 
+ // collectObjects lists every row of an object view.
+@@ -50384,6 +50401,8 @@
+ 	// dependencies classifies components by whether any root needs them
+ 	// directly, in addition to collecting the normal transitive live set.
+ 	dependencies bool
++	// currentBuckets is only used by stats on a fresh namespace capture.
++	currentBuckets map[string]bool
+ 	// mark, for an online pass, supplies the roots captured at T0 plus the
+ 	// roots of the reconciled journal frames instead of the current namespace.
+ 	mark *maintMark
+@@ -50449,7 +50468,7 @@
+ 	if o.mark != nil {
+ 		curObjs, err = s.collectObjects(o.mark.ep.objs)
+ 	} else {
+-		curObjs, err = s.snapshotNamespace()
++		curObjs, err = s.snapshotNamespaceBuckets(o.currentBuckets)
+ 	}
+ 	if err != nil {
+ 		return reachabilityResult{}, err
+@@ -51663,22 +51682,7 @@
+ // in-progress multipart upload is no longer misreported as reclaimable.
+ func (s *Store) computeStats(sel statsScope) (StatsResult, error) {
+ 	bucketSet := map[string]bool{}
+-	if err := s.statsCurrentBuckets(bucketSet); err != nil {
+-		return StatsResult{}, err
+-	}
+-	// A bucket can be visible with zero objects; make sure it still
+-	// counts toward bucket_count even though it contributes no
+-	// namespaceObject rows above.
+-	for _, name := range s.bucketNames() {
+-		bucketSet[name] = true
+-	}
+-
+ 	res := StatsResult{ScopeBucket: sel.bucket, ScopePrefix: sel.prefix, ScopeKey: sel.key}
+-	if sel.bucket == "" {
+-		res.BucketCount = len(bucketSet)
+-	} else if bucketSet[sel.bucket] {
+-		res.BucketCount = 1
+-	}
+ 
+ 	// One scan serves both halves of stats: the live sets and, through the current
+ 	// root callback, the per-object chunk accounting. Every current manifest is
+@@ -51688,7 +51692,7 @@
+ 	obsTbl := newDigestTable(1024)
+ 	var obsFlags []scopeFlags
+ 	var scanErr error
+-	rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, cur: func(bucket, key string, size int64, m *reachManifest, why string) {
++	rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, currentBuckets: bucketSet, cur: func(bucket, key string, size int64, m *reachManifest, why string) {
+ 		if m == nil {
+ 			if scanErr == nil {
+ 				scanErr = fmt.Errorf("stats: reading manifest for %s/%s: %w: %s", bucket, key, errManifestUnavailable, why)
+@@ -51723,6 +51727,14 @@
+ 	if scanErr != nil {
+ 		return StatsResult{}, scanErr
+ 	}
++	// The visible bucket names and current roots now come from the same
++	// namespace capture. Empty buckets are included; historical timing is
++	// unchanged and stats does not promise a single all-store transaction.
++	if sel.bucket == "" {
++		res.BucketCount = len(bucketSet)
++	} else if bucketSet[sel.bucket] {
++		res.BucketCount = 1
++	}
+ 
+ 	count, bytes, err := s.statsHistoryTotals(sel)
+ 	if err != nil {

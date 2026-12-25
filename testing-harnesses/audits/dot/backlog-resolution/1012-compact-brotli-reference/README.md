@@ -1,0 +1,17 @@
+# F39-I2 compact reconstructible Brotli command fields
+642 five-field varint+Deflate costs exceed exact compressed pages. Here remove redundant command prefix and distance prefix/extra fields using native inverse distance code and exact command init; store four logical fields with optional all-zero delta elision and interleaved or columnar Deflate, best-compression control. Every stored compact form must reproduce the complete original command structs and compressed page bytes via existing native histogram/writer, plus exact original page body and full Parquet file. Three established actual Arrow/LogHub corpora, compare actual sidecar bytes and per-page crossover with a 16B illustrative framing charge; no native codec/format adoption. Unsupported command shapes are counted and kept as original replay, not falsely claimed eligible.
+
+Primary-source design boundary: [RFC 7932, sections 2 and 5](https://www.rfc-editor.org/rfc/rfc7932.html) describes the combined insertion/copy symbol, short distance reuse and the final literal-only case. The reference reconstructs the exact producer-specific internal command, not an arbitrary valid representation of RFC data. [RFC 9841 Shared Brotli](https://www.rfc-editor.org/rfc/rfc9841.html) extends dictionary and distance contexts, so the present fixed native encoder's invertibility is not generalized to shared-dictionary streams or arbitrary external producer configurations.
+
+## Result
+# 1012 — compact Brotli commands overturn 642's negative size result
+
+Exact DF171 source with one test-only telemetry hook. Three actual Arrow/LogHub Parquet source files, whole-native source SHA/content reconstruction passed independently. 178 actual Brotli pages; 63 meet ordinary one-final-compressed-block native predictor geometry. Every compact decoded command struct in all three representations exactly matched the original producer command struct, and all 189 regenerated page payloads and independent decoded bodies were byte-identical. Zero eligible command reconstruction failures.
+
+| Corpus | Eligible / all pages | Exact original compressed payload | 642 five fields | Interleaved compact | Column compact | Column best compression | Winning best-column pages with 16 B framing |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| small | 3/10 | 680 | 852 | 520 | 504 | 485 | 2 |
+| large | 46/120 | 88,473 | 118,945 | 79,719 | 70,869 | 68,091 | 41 |
+| mixed | 14/48 | 78,362 | 133,980 | 73,311 | 69,369 | 66,838 | 12 |
+
+Using only the best-column variant where payload plus illustrative 16-byte framing beats direct original storage, per-page fallback totals 520/68,793/67,043 B vs raw original 680/88,473/78,362 B, saving 23.5%,22.2%,14.4% on these specific eligible pages. Best of all three variants with same framing is 519/68,786/67,043 B. Single-pass cumulative encode-from-commands wall (not a balanced benchmark, excludes source acquisition) best-column 0.134/5.828/8.070 ms. This establishes real compact sidecar feasibility, unlike 642. Crucially these are not whole-file storage savings: existing native tiny recipes already recover most physical compression with expensive replay, and original exact compressed-page caching has lower read cost and independently different dedup economics. Sidecar stored bytes must be priced using actual native CAS records, dependencies, physical read and cache workload, plus additional identity/format framing, and tested on fresh holdouts before deciding any feature. No production format or policy changes.

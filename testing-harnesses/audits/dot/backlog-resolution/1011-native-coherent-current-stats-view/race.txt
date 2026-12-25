@@ -1,0 +1,109 @@
+=== RUN   TestBacklogStatsView1011Holdout
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=0 count=128 scope={bucket: prefix: key:} trial=0 stock_ns=7864748 candidate_ns=4678130 stock_alloc=639968 candidate_alloc=617352 buckets=3 current=128
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=0 count=128 scope={bucket: prefix: key:} trial=1 stock_ns=4957133 candidate_ns=5468360 stock_alloc=648184 candidate_alloc=625456 buckets=3 current=128
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=0 count=128 scope={bucket: prefix: key:} trial=2 stock_ns=5506146 candidate_ns=4782989 stock_alloc=648184 candidate_alloc=625456 buckets=3 current=128
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=0 count=128 scope={bucket:a prefix: key:} trial=0 stock_ns=5085401 candidate_ns=4899205 stock_alloc=640448 candidate_alloc=634408 buckets=1 current=64
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=0 count=128 scope={bucket:a prefix: key:} trial=1 stock_ns=3961113 candidate_ns=5166334 stock_alloc=656400 candidate_alloc=633672 buckets=1 current=64
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=0 count=128 scope={bucket:a prefix: key:} trial=2 stock_ns=4098495 candidate_ns=3603658 stock_alloc=639968 candidate_alloc=617240 buckets=1 current=64
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=0 count=128 scope={bucket:empty prefix: key:} trial=0 stock_ns=5561666 candidate_ns=4677889 stock_alloc=664616 candidate_alloc=633672 buckets=1 current=0
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=0 count=128 scope={bucket:empty prefix: key:} trial=1 stock_ns=4303626 candidate_ns=4614059 stock_alloc=656400 candidate_alloc=609024 buckets=1 current=0
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=0 count=128 scope={bucket:empty prefix: key:} trial=2 stock_ns=4040763 candidate_ns=5085109 stock_alloc=640592 candidate_alloc=609024 buckets=1 current=0
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=0 count=128 scope={bucket:absent prefix: key:} trial=0 stock_ns=5547409 candidate_ns=3866940 stock_alloc=640448 candidate_alloc=633672 buckets=0 current=0
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=0 count=128 scope={bucket:absent prefix: key:} trial=1 stock_ns=5529631 candidate_ns=3724856 stock_alloc=672832 candidate_alloc=617240 buckets=0 current=0
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=0 count=128 scope={bucket:absent prefix: key:} trial=2 stock_ns=6042627 candidate_ns=3886410 stock_alloc=656400 candidate_alloc=617720 buckets=0 current=0
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=0 count=128 scope={bucket:b prefix:family/000 key:} trial=0 stock_ns=5795673 candidate_ns=5353422 stock_alloc=673312 candidate_alloc=625456 buckets=1 current=64
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=0 count=128 scope={bucket:b prefix:family/000 key:} trial=1 stock_ns=4303094 candidate_ns=6640571 stock_alloc=639968 candidate_alloc=617240 buckets=1 current=64
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=0 count=128 scope={bucket:b prefix:family/000 key:} trial=2 stock_ns=4766610 candidate_ns=5730845 stock_alloc=639968 candidate_alloc=633672 buckets=1 current=64
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=0 count=128 scope={bucket:a prefix: key:family/000/00000} trial=0 stock_ns=5510212 candidate_ns=4237430 stock_alloc=648696 candidate_alloc=609024 buckets=1 current=1
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=0 count=128 scope={bucket:a prefix: key:family/000/00000} trial=1 stock_ns=5096057 candidate_ns=3682452 stock_alloc=664616 candidate_alloc=625456 buckets=1 current=1
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=0 count=128 scope={bucket:a prefix: key:family/000/00000} trial=2 stock_ns=4048255 candidate_ns=4134245 stock_alloc=648184 candidate_alloc=642368 buckets=1 current=1
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=1 count=128 scope={bucket: prefix: key:} trial=0 stock_ns=3622822 candidate_ns=4176728 stock_alloc=639968 candidate_alloc=633672 buckets=3 current=128
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=1 count=128 scope={bucket: prefix: key:} trial=1 stock_ns=3678686 candidate_ns=3004808 stock_alloc=648184 candidate_alloc=625456 buckets=3 current=128
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=1 count=128 scope={bucket: prefix: key:} trial=2 stock_ns=3604404 candidate_ns=3056817 stock_alloc=639968 candidate_alloc=625568 buckets=3 current=128
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=1 count=128 scope={bucket:a prefix: key:} trial=0 stock_ns=6285007 candidate_ns=5637915 stock_alloc=648184 candidate_alloc=625456 buckets=1 current=64
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=1 count=128 scope={bucket:a prefix: key:} trial=1 stock_ns=4652071 candidate_ns=3970623 stock_alloc=639968 candidate_alloc=625456 buckets=1 current=64
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=1 count=128 scope={bucket:a prefix: key:} trial=2 stock_ns=6509797 candidate_ns=5019431 stock_alloc=639968 candidate_alloc=625456 buckets=1 current=64
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=1 count=128 scope={bucket:empty prefix: key:} trial=0 stock_ns=9754769 candidate_ns=4211321 stock_alloc=648184 candidate_alloc=633672 buckets=1 current=0
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=1 count=128 scope={bucket:empty prefix: key:} trial=1 stock_ns=3491884 candidate_ns=3209948 stock_alloc=639968 candidate_alloc=617240 buckets=1 current=0
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=1 count=128 scope={bucket:empty prefix: key:} trial=2 stock_ns=3460045 candidate_ns=3084499 stock_alloc=648184 candidate_alloc=634184 buckets=1 current=0
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=1 count=128 scope={bucket:absent prefix: key:} trial=0 stock_ns=3321637 candidate_ns=3379475 stock_alloc=632232 candidate_alloc=633672 buckets=0 current=0
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=1 count=128 scope={bucket:absent prefix: key:} trial=1 stock_ns=3818457 candidate_ns=4633323 stock_alloc=648184 candidate_alloc=625456 buckets=0 current=0
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=1 count=128 scope={bucket:absent prefix: key:} trial=2 stock_ns=11741804 candidate_ns=3599918 stock_alloc=656400 candidate_alloc=617720 buckets=0 current=0
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=1 count=128 scope={bucket:b prefix:family/000 key:} trial=0 stock_ns=4423266 candidate_ns=3497397 stock_alloc=648184 candidate_alloc=609024 buckets=1 current=64
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=1 count=128 scope={bucket:b prefix:family/000 key:} trial=1 stock_ns=4666994 candidate_ns=4200820 stock_alloc=639968 candidate_alloc=625456 buckets=1 current=64
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=1 count=128 scope={bucket:b prefix:family/000 key:} trial=2 stock_ns=6826160 candidate_ns=4377778 stock_alloc=632232 candidate_alloc=633672 buckets=1 current=64
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=1 count=128 scope={bucket:a prefix: key:family/000/00000} trial=0 stock_ns=4434277 candidate_ns=3893004 stock_alloc=648184 candidate_alloc=634152 buckets=1 current=1
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=1 count=128 scope={bucket:a prefix: key:family/000/00000} trial=1 stock_ns=3678807 candidate_ns=3570763 stock_alloc=648184 candidate_alloc=617720 buckets=1 current=1
+    zeros3_backlog_statsview1011_holdout_test.go:138: statsview1011 phase=1 count=128 scope={bucket:a prefix: key:family/000/00000} trial=2 stock_ns=3796705 candidate_ns=3426525 stock_alloc=665128 candidate_alloc=633672 buckets=1 current=1
+--- PASS: TestBacklogStatsView1011Holdout (1.02s)
+=== RUN   TestBacklogStatsView1011
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=0 count=128 scope={bucket: prefix: key:} trial=0 stock_ns=9261889 candidate_ns=6047899 stock_alloc=640720 candidate_alloc=617480 buckets=3 current=128
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=0 count=128 scope={bucket: prefix: key:} trial=1 stock_ns=7916438 candidate_ns=7289911 stock_alloc=640320 candidate_alloc=625808 buckets=3 current=128
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=0 count=128 scope={bucket: prefix: key:} trial=2 stock_ns=5466717 candidate_ns=4735963 stock_alloc=672592 candidate_alloc=625216 buckets=3 current=128
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=0 count=128 scope={bucket:a prefix: key:} trial=0 stock_ns=4848122 candidate_ns=3938829 stock_alloc=640208 candidate_alloc=609264 buckets=1 current=64
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=0 count=128 scope={bucket:a prefix: key:} trial=1 stock_ns=4001214 candidate_ns=3681120 stock_alloc=647944 candidate_alloc=633432 buckets=1 current=64
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=0 count=128 scope={bucket:a prefix: key:} trial=2 stock_ns=4262177 candidate_ns=3637284 stock_alloc=631512 candidate_alloc=633432 buckets=1 current=64
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=0 count=128 scope={bucket:empty prefix: key:} trial=0 stock_ns=5205752 candidate_ns=4779609 stock_alloc=632024 candidate_alloc=608784 buckets=1 current=0
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=0 count=128 scope={bucket:empty prefix: key:} trial=1 stock_ns=5907163 candidate_ns=3900141 stock_alloc=647944 candidate_alloc=617000 buckets=1 current=0
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=0 count=128 scope={bucket:empty prefix: key:} trial=2 stock_ns=6456812 candidate_ns=3859318 stock_alloc=647944 candidate_alloc=633432 buckets=1 current=0
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=0 count=128 scope={bucket:absent prefix: key:} trial=0 stock_ns=4361708 candidate_ns=4033251 stock_alloc=656160 candidate_alloc=625216 buckets=0 current=0
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=0 count=128 scope={bucket:absent prefix: key:} trial=1 stock_ns=3912139 candidate_ns=4219143 stock_alloc=647944 candidate_alloc=641648 buckets=0 current=0
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=0 count=128 scope={bucket:absent prefix: key:} trial=2 stock_ns=4765087 candidate_ns=3736628 stock_alloc=639728 candidate_alloc=633432 buckets=0 current=0
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=0 count=128 scope={bucket:b prefix:family/000 key:} trial=0 stock_ns=3690234 candidate_ns=4699097 stock_alloc=656160 candidate_alloc=617000 buckets=1 current=64
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=0 count=128 scope={bucket:b prefix:family/000 key:} trial=1 stock_ns=5400968 candidate_ns=5049217 stock_alloc=639728 candidate_alloc=625216 buckets=1 current=64
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=0 count=128 scope={bucket:b prefix:family/000 key:} trial=2 stock_ns=5656283 candidate_ns=5222267 stock_alloc=672592 candidate_alloc=633432 buckets=1 current=64
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=0 count=128 scope={bucket:a prefix: key:family/000/00000} trial=0 stock_ns=4988430 candidate_ns=3508129 stock_alloc=648456 candidate_alloc=633432 buckets=1 current=1
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=0 count=128 scope={bucket:a prefix: key:family/000/00000} trial=1 stock_ns=5450722 candidate_ns=4418834 stock_alloc=647944 candidate_alloc=625216 buckets=1 current=1
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=0 count=128 scope={bucket:a prefix: key:family/000/00000} trial=2 stock_ns=3660940 candidate_ns=3808582 stock_alloc=639728 candidate_alloc=617000 buckets=1 current=1
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=1 count=128 scope={bucket: prefix: key:} trial=0 stock_ns=3637684 candidate_ns=3115094 stock_alloc=631512 candidate_alloc=641648 buckets=3 current=128
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=1 count=128 scope={bucket: prefix: key:} trial=1 stock_ns=3792488 candidate_ns=2991108 stock_alloc=647944 candidate_alloc=633432 buckets=3 current=128
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=1 count=128 scope={bucket: prefix: key:} trial=2 stock_ns=3593797 candidate_ns=3455439 stock_alloc=647944 candidate_alloc=608784 buckets=3 current=128
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=1 count=128 scope={bucket:a prefix: key:} trial=0 stock_ns=3314937 candidate_ns=2911472 stock_alloc=656160 candidate_alloc=625216 buckets=1 current=64
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=1 count=128 scope={bucket:a prefix: key:} trial=1 stock_ns=3526155 candidate_ns=2621916 stock_alloc=631512 candidate_alloc=617000 buckets=1 current=64
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=1 count=128 scope={bucket:a prefix: key:} trial=2 stock_ns=4482324 candidate_ns=3411599 stock_alloc=656160 candidate_alloc=633432 buckets=1 current=64
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=1 count=128 scope={bucket:empty prefix: key:} trial=0 stock_ns=3457803 candidate_ns=2808611 stock_alloc=631512 candidate_alloc=641648 buckets=1 current=0
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=1 count=128 scope={bucket:empty prefix: key:} trial=1 stock_ns=3108340 candidate_ns=2980116 stock_alloc=656160 candidate_alloc=641648 buckets=1 current=0
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=1 count=128 scope={bucket:empty prefix: key:} trial=2 stock_ns=3149377 candidate_ns=3965444 stock_alloc=647944 candidate_alloc=625216 buckets=1 current=0
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=1 count=128 scope={bucket:absent prefix: key:} trial=0 stock_ns=3927542 candidate_ns=2972911 stock_alloc=647944 candidate_alloc=608784 buckets=0 current=0
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=1 count=128 scope={bucket:absent prefix: key:} trial=1 stock_ns=3403219 candidate_ns=2870726 stock_alloc=647944 candidate_alloc=608784 buckets=0 current=0
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=1 count=128 scope={bucket:absent prefix: key:} trial=2 stock_ns=3352073 candidate_ns=3227134 stock_alloc=640240 candidate_alloc=625216 buckets=0 current=0
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=1 count=128 scope={bucket:b prefix:family/000 key:} trial=0 stock_ns=3679197 candidate_ns=3104629 stock_alloc=647944 candidate_alloc=617000 buckets=1 current=64
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=1 count=128 scope={bucket:b prefix:family/000 key:} trial=1 stock_ns=3448028 candidate_ns=3627790 stock_alloc=647944 candidate_alloc=633432 buckets=1 current=64
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=1 count=128 scope={bucket:b prefix:family/000 key:} trial=2 stock_ns=3841197 candidate_ns=3240854 stock_alloc=656160 candidate_alloc=633432 buckets=1 current=64
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=1 count=128 scope={bucket:a prefix: key:family/000/00000} trial=0 stock_ns=3356875 candidate_ns=4404813 stock_alloc=631992 candidate_alloc=608784 buckets=1 current=1
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=1 count=128 scope={bucket:a prefix: key:family/000/00000} trial=1 stock_ns=3798267 candidate_ns=4025500 stock_alloc=631992 candidate_alloc=633544 buckets=1 current=1
+    zeros3_backlog_statsview1011_test.go:113: statsview1011 phase=1 count=128 scope={bucket:a prefix: key:family/000/00000} trial=2 stock_ns=3859910 candidate_ns=3421117 stock_alloc=639728 candidate_alloc=641648 buckets=1 current=1
+--- PASS: TestBacklogStatsView1011 (1.33s)
+=== RUN   TestDF93StatsSnapshotRoots
+=== RUN   TestDF93StatsSnapshotRoots/paged=false
+=== RUN   TestDF93StatsSnapshotRoots/paged=false/loose
+2026/12/24 14:49:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_narrow_owner_00_test.go:122: tables: authority record files 0
+    zeros3_narrow_owner_00_test.go:133: damaged: authority record files 0
+    zeros3_narrow_owner_00_test.go:138: restored: authority record files 0
+=== RUN   TestDF93StatsSnapshotRoots/paged=false/production
+    zeros3_narrow_owner_00_test.go:122: tables: authority record files 0
+    zeros3_narrow_owner_00_test.go:133: damaged: authority record files 0
+    zeros3_narrow_owner_00_test.go:138: restored: authority record files 0
+=== RUN   TestDF93StatsSnapshotRoots/paged=true
+=== RUN   TestDF93StatsSnapshotRoots/paged=true/loose
+2026/12/24 14:49:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_narrow_owner_00_test.go:122: tables: authority record files 0
+    zeros3_narrow_owner_00_test.go:133: damaged: authority record files 0
+    zeros3_narrow_owner_00_test.go:138: restored: authority record files 0
+=== RUN   TestDF93StatsSnapshotRoots/paged=true/production
+    zeros3_narrow_owner_00_test.go:122: tables: authority record files 0
+    zeros3_narrow_owner_00_test.go:133: damaged: authority record files 0
+    zeros3_narrow_owner_00_test.go:138: restored: authority record files 0
+--- PASS: TestDF93StatsSnapshotRoots (0.84s)
+    --- PASS: TestDF93StatsSnapshotRoots/paged=false (0.43s)
+        --- PASS: TestDF93StatsSnapshotRoots/paged=false/loose (0.26s)
+        --- PASS: TestDF93StatsSnapshotRoots/paged=false/production (0.16s)
+    --- PASS: TestDF93StatsSnapshotRoots/paged=true (0.42s)
+        --- PASS: TestDF93StatsSnapshotRoots/paged=true/loose (0.22s)
+        --- PASS: TestDF93StatsSnapshotRoots/paged=true/production (0.20s)
+=== RUN   TestStats_ExactSharingArrangement
+--- PASS: TestStats_ExactSharingArrangement (0.04s)
+=== RUN   TestConcurrency_StatsDuringWrites
+--- PASS: TestConcurrency_StatsDuringWrites (0.04s)
+PASS
