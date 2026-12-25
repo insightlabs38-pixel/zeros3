@@ -1,0 +1,103 @@
+package main
+
+import (
+	"bytes"
+	"encoding/binary"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestLab(t *testing.T) {
+	every, _ := strconv.Atoi(os.Getenv("EVERY"))
+	every = max(every, 1)
+	t.Run("g", func(t *testing.T) {
+		for _, dir := range strings.Split(os.Getenv("DIRS"), ",") {
+			t.Run(filepath.Base(dir), func(t *testing.T) {
+				t.Parallel()
+				c := newPackCompressor()
+				c.static, c.num, c.tab = true, true, true
+				e := new(mcEncoder)
+				var miss, wrong, over, raw, cur, mc, other, sel, n, k int
+				var tEnc, tDec, tSt, tSd time.Duration
+				out, buf := []byte{}, []byte{}
+				at := 0
+				filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+					if err != nil || d.IsDir() {
+						return nil
+					}
+					b, _ := os.ReadFile(p)
+					arm := binary.LittleEndian.Uint16(b[18:]) == 0xb7 || binary.LittleEndian.Uint32(b[4:]) == 0x100000c
+					at = 0
+					for at < len(b) {
+						z := findCDCBoundary(b[at:])
+						ck := b[at : at+z]
+						off := at
+						at += z
+						if k++; k%every != 0 || z < mcMinRecord {
+							continue
+						}
+						form := byte(mcX86)
+						if arm {
+							form = byte(-off & 3)
+						}
+						want := form
+						form, ok, sure := e.find(ck)
+						st, codec := c.encodeAlone(ck)
+						if !ok {
+							e.runs = append(e.runs[:0], 0, z)
+							if x := e.encode(nil, ck, want); len(x) < len(st) {
+								miss += len(st) - len(x)
+							}
+							other += len(st)
+							continue
+						}
+						if want != form {
+							wrong++
+						}
+						t0 := time.Now()
+						z1 := e.encode(nil, ck, form)
+						t1 := time.Now()
+						out = append(out[:0], make([]byte, z)...)
+						if !mcDecode(out, z1) || !bytes.Equal(out, ck) {
+							t.Fatal("round trip", p, at)
+						}
+						t2 := time.Now()
+						if len(z1) < len(st) {
+							raw += z
+							cur += len(st)
+							mc += len(z1)
+							n++
+							tEnc += t1.Sub(t0)
+							tDec += t2.Sub(t1)
+							t0 = time.Now()
+							x := e.sc.block(buf[:0], ck)
+							t1 = time.Now()
+							scDecode(out, x)
+							tSt += t1.Sub(t0)
+							tSd += time.Since(t1)
+							sel += len(z1)
+							if codec != packCodecStatic {
+								fmt.Print(codec, " ")
+							}
+						} else {
+							if sure {
+								fmt.Println("SURE but longer", filepath.Base(p), at-z, len(st), len(z1), codec)
+							}
+							over++
+							other += len(st)
+						}
+					}
+					return nil
+				})
+				mbs := func(d time.Duration) float64 { return float64(raw) / 1e6 / d.Seconds() }
+				fmt.Printf("%-26s code %4d raw %9d cur %8d new %8d %.3f other %8d all %.3f | MB/s enc %.1f (static %.1f) dec %.0f (static %.0f) missed %d wrong form %d tried in vain %d\n", filepath.Base(dir), n, raw, cur, mc, float64(mc)/float64(cur), other, float64(mc+other)/float64(cur+other), mbs(tEnc), mbs(tSt), mbs(tDec), mbs(tSd), miss, wrong, over)
+			})
+		}
+	})
+}

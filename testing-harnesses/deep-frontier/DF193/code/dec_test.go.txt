@@ -1,0 +1,68 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"testing"
+	"time"
+)
+
+// decode only: one file, code form, one core
+func TestDec(t *testing.T) {
+	for _, x := range []struct {
+		env  string
+		form byte
+	}{{"X86", mcX86}, {"A64", 0}} {
+		b, err := os.ReadFile(os.Getenv(x.env))
+		if err != nil {
+			continue
+		}
+		e := new(mcEncoder)
+		var rec, st [][]byte
+		var ln []int
+		c := newPackCompressor()
+		c.static, c.num, c.tab = true, true, true
+		for at := len(b) / 3; at < len(b) && len(rec) < 24; {
+			z := findCDCBoundary(b[at:])
+			f := x.form
+			if f == 0 {
+				f = byte(-at & 3)
+			}
+			e.find(b[at : at+z])
+			r := e.encode(nil, b[at:at+z], f)
+			s, codec := c.encodeAlone(b[at : at+z])
+			if len(r) < len(s) && codec == packCodecStatic {
+				rec, st, ln = append(rec, r), append(st, append([]byte(nil), s...)), append(ln, z)
+			}
+			at += z
+		}
+		out := make([]byte, 1<<20)
+		n, sz := 0, 0
+		for _, r := range rec {
+			sz += len(r)
+		}
+		for _, l := range ln {
+			n += l
+		}
+		best := [2]float64{}
+		for range 6 {
+			t0 := time.Now()
+			for range 15 {
+				for i, r := range rec {
+					if !mcDecode(out[:ln[i]], r) {
+						t.Fatal(i)
+					}
+				}
+			}
+			t1 := time.Now()
+			for range 15 {
+				for i, r := range st {
+					scDecode(out[:ln[i]], r)
+				}
+			}
+			best[0] = max(best[0], 15*float64(n)/1e6/t1.Sub(t0).Seconds())
+			best[1] = max(best[1], 15*float64(n)/1e6/time.Since(t1).Seconds())
+		}
+		fmt.Printf("%s code %.0f MB/s, static %.0f, bytes %d\n", x.env, best[0], best[1], sz)
+	}
+}

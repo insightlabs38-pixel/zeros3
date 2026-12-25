@@ -1,0 +1,17 @@
+pin on a store with code records:
+2026/12/25 18:28:35 zeros3: failed to open store: store: the store requires the "packcode" feature, which this build does not support
+store unchanged
+rollup: new build on the pin's store: 3437 KB of packs
+result           OK
+after repack -apply: 3437
+0.342 s of CPU
+reclaimed        -8400 bytes
+after repack -apply -recompress: 3437
+result           OK
+lxml: new build on the pin's store: 5149 KB of packs
+result           OK
+after repack -apply: 5149
+1.529 s of CPU
+reclaimed        319542 bytes
+after repack -apply -recompress: 4821
+result           OK

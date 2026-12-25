@@ -1,0 +1,23 @@
+Final engine blob 95a9ae22b045b8a42f952a331686c7f553601290, zeros3_df193_test.go fb0b204497bf79f7756bca7c1e936eb647d3bc87, go1.27.5. No fast, authority or other blanket gate was run.
+Selection: this section's tests and those of what it touches: pack codecs and references (DF23 native and remote spans, 46, 132, 135, 137, 139, 173), the raw screen and carry (72, 155, 190), prices, plans and
+producers (45, 110, 116, 128, 152), damage and repair by record form (141, 157), group life cycles (155, 175), executables (B9, 109).
+
+On engine blob cdeca807 (the final one differs in a function split in two, a changed comment line of the map and producer sums), lanes side by side, 135 s of wall in all:
+  normal, 110 tests: 109 pass, 1 fail; retire-all (ZEROS3_G1_RETIRE_ALL=1), 23 tests: 23 pass, 0 fail
+  fail: TestDF152ArchivePlan, the refusal DF191 reported for its own pin. Shown unchanged with DF191's seed152_test.go.txt: seeds 5 and 46 fail with the same message on the pin and here (stopped by time between seeds 46 and 90)
+On the final blob: 26 tests in normal mode (TestDF193*, producer identity, and the 16 pack tests of the retire-all list), 26 pass, 55 s
+Race: go test -race -run '^TestDF193(Lifecycle|OldPacks|Find|Damage)$': clean, 191 s with the build, 82 s of tests
+Fuzz on the frozen engine d62d9e65: FuzzDF193Decode 552,601 and FuzzDF193Exact 88,524 executions in 40 s each, clean (-fuzzminimizetime 5x: pools make coverage vary, and without it nearly all time goes to minimizing;
+  two earlier tries that ran a few hundred inputs each are not counted)
+Source map: toc_check passes. Producer sums regenerated.
+
+Seconds of the new tests, normal:
+--- PASS: TestDF193Exact (0.41s)
+--- PASS: TestDF193Instructions (0.24s)
+--- PASS: TestDF193Find (0.18s)
+--- PASS: TestDF193Tables (0.85s)
+--- PASS: TestDF193Golden (0.00s)
+--- PASS: TestDF193Damage (0.36s)
+--- PASS: TestDF193Columns (0.11s)
+--- PASS: TestDF193Lifecycle (4.41s)
+--- PASS: TestDF193OldPacks (0.64s)

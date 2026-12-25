@@ -1,0 +1,16 @@
+code/defects.py: one planted defect at a time, TestDF193* run on each. 15 defects.
+caught by TestDF193Exact TestDF193Instructions TestDF193Find TestDF193Golden TestDF193Lifecycle: decoder misses the prefix rule of 16-bit immediates
+caught by TestDF193Exact TestDF193Instructions TestDF193Find: ModRM.reg of F6/F7 ignored by the decoder
+caught by TestDF193Exact TestDF193Instructions: SIB without a base
+caught by TestDF193Golden: ADRP not undone at the page
+caught by TestDF193Find: phase of words wrong
+caught by TestDF193Lifecycle: feature unknown at open
+caught by TestDF193Lifecycle: repair cannot code it again
+caught by TestDF193Columns: columns need not be used up  (missed at first; TestDF193Columns was added)
+caught by TestDF193Find: numbers taken for code  (missed at first; a case was added)
+caught by TestDF193Lifecycle: feature not recorded
+caught by TestDF193OldPacks: old packs not coded by -recompress  (missed at first; TestDF193OldPacks was added)
+caught by TestDF193Find: priced as static
+MISSED, equivalent: the first entry is cleared before it is copied, but an incomplete code clears the whole table earlier
+caught by TestDF193Exact TestDF193Instructions TestDF193Find TestDF193Golden TestDF193Columns TestDF193Lifecycle TestDF193OldPacks: displacement of RIP kept relative by the decoder
+MISSED: literal cursors unchecked. Such a record decodes to other bytes, within bounds, and its SHA-256 refuses it

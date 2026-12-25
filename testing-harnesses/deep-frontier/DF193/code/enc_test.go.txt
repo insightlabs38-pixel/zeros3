@@ -1,0 +1,47 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"testing"
+	"time"
+)
+
+func TestEnc(t *testing.T) {
+	for _, x := range []string{"X86", "A64"} {
+		b, err := os.ReadFile(os.Getenv(x))
+		if err != nil {
+			continue
+		}
+		e := new(mcEncoder)
+		var ck [][]byte
+		n, nz, ns := 0, 0, 0
+		for at := len(b) / 3; at < len(b) && len(ck) < 40; {
+			z := findCDCBoundary(b[at:])
+			if _, _, sure := e.find(b[at : at+z]); sure {
+				ck = append(ck, b[at:at+z])
+				n += z
+			}
+			at += z
+		}
+		t0 := time.Now()
+		var buf []byte
+		for _, p := range ck {
+			f, _, _ := e.find(p)
+			buf = e.encode(buf[:0], p, f)
+			nz += len(buf)
+		}
+		t1 := time.Now()
+		if os.Getenv("NOST") == "" {
+			for _, p := range ck {
+				buf = e.sc.block(buf[:0], p)
+				ns += len(buf)
+			}
+		}
+		t2 := time.Now()
+		for _, p := range ck {
+			e.find(p)
+		}
+		fmt.Printf("%s enc %.2f MB/s %d, static %.2f %d, find %.0f\n", x, float64(n)/1e6/t1.Sub(t0).Seconds(), nz, float64(n)/1e6/t2.Sub(t1).Seconds(), ns, float64(n)/1e6/time.Since(t2).Seconds())
+	}
+}

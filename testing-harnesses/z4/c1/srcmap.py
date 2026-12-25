@@ -25,6 +25,7 @@ ents = [
  ("Constructed pack references: repeats of a pack's records as pages, relative records (DF132)", "// 4b4. Constructed pack references"),
  ("Numeric records: arrays of integers and floats coded by value (DF139)", "// 4b5. Numeric records"),
  ("Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)", "// 4b6. Table records"),
+ ("Code records: machine code by the fields of its instructions (DF193)", "// 4b7. Code records"),
  ("Small-object segments (inline manifests, store level 11)", "// 4d. Small-object segments"),
  ("Unified publication units: one-barrier commit groups, journal redo (DF56)", "// 4e. Unified publication units"),
  ("Manifests (immutable, JSON)", "// 5. Manifests"),
