@@ -1,0 +1,9 @@
+=== RUN   TestBacklogCaptureRetention1131
+=== RUN   TestBacklogCaptureRetention1131/protect=false
+    zeros3_backlog_captureretention1131_test.go:304: captureretention1131 protect=false captures=5 unique_refs=6 volume_before=13 tree_before=13 volume_removed=12 tree_removed=12 complete_captures=0 scan_wall_ns=1151659 scan_alloc=146568
+=== RUN   TestBacklogCaptureRetention1131/protect=true
+    zeros3_backlog_captureretention1131_test.go:304: captureretention1131 protect=true captures=5 unique_refs=6 volume_before=13 tree_before=13 volume_removed=9 tree_removed=9 complete_captures=5 scan_wall_ns=637723 scan_alloc=146712
+--- PASS: TestBacklogCaptureRetention1131 (0.51s)
+    --- PASS: TestBacklogCaptureRetention1131/protect=false (0.31s)
+    --- PASS: TestBacklogCaptureRetention1131/protect=true (0.19s)
+PASS

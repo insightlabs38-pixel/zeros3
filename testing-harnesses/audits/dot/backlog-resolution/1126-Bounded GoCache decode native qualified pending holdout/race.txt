@@ -1,0 +1,13 @@
+=== RUN   TestBacklogGoCache1126Archives
+    zeros3_backlog_gocachebody1126_test.go:128: gocache1126_archive trial=0 mode=0 puts=34 published=2 sent=15073102 wire=15092590 heldout_hits=34 wall_ns=3805808040 alloc=201829472
+    zeros3_backlog_gocachebody1126_test.go:128: gocache1126_archive trial=0 mode=1 puts=34 published=2 sent=15073102 wire=15092590 heldout_hits=34 wall_ns=3155709637 alloc=177443112
+    zeros3_backlog_gocachebody1126_test.go:128: gocache1126_archive trial=1 mode=1 puts=34 published=2 sent=15073102 wire=15092590 heldout_hits=34 wall_ns=3141715950 alloc=176389688
+    zeros3_backlog_gocachebody1126_test.go:128: gocache1126_archive trial=1 mode=0 puts=34 published=2 sent=15073102 wire=15092590 heldout_hits=34 wall_ns=3076881944 alloc=196649896
+--- PASS: TestBacklogGoCache1126Archives (16.74s)
+=== RUN   TestDF175Commit
+--- PASS: TestDF175Commit (1.13s)
+=== RUN   TestDF175Trim
+--- PASS: TestDF175Trim (1.46s)
+=== RUN   TestDF175Edges
+--- PASS: TestDF175Edges (0.06s)
+PASS

@@ -1,0 +1,33 @@
+=== RUN   TestBacklogGoCache1128Archives
+=== RUN   TestBacklogGoCache1128Archives/trial0-mode0
+    zeros3_backlog_gocachebody1128_test.go:144: gocache1128_archive trial=0 mode=0 puts=69 published=2 sent=15336758 wire=15359463 heldout_hits=69 wall_ns=3272742394 alloc=204787168
+=== RUN   TestBacklogGoCache1128Archives/trial0-mode1
+    zeros3_backlog_gocachebody1128_test.go:144: gocache1128_archive trial=0 mode=1 puts=69 published=2 sent=15336758 wire=15359463 heldout_hits=69 wall_ns=3958734977 alloc=182000968
+=== RUN   TestBacklogGoCache1128Archives/trial1-mode1
+    zeros3_backlog_gocachebody1128_test.go:144: gocache1128_archive trial=1 mode=1 puts=69 published=2 sent=15336758 wire=15359463 heldout_hits=69 wall_ns=3056358470 alloc=182790536
+=== RUN   TestBacklogGoCache1128Archives/trial1-mode0
+    zeros3_backlog_gocachebody1128_test.go:144: gocache1128_archive trial=1 mode=0 puts=69 published=2 sent=15336758 wire=15359463 heldout_hits=69 wall_ns=3934757711 alloc=203851208
+=== RUN   TestBacklogGoCache1128Archives/trial2-mode0
+    zeros3_backlog_gocachebody1128_test.go:144: gocache1128_archive trial=2 mode=0 puts=69 published=2 sent=15336758 wire=15359463 heldout_hits=69 wall_ns=2953255541 alloc=205011808
+=== RUN   TestBacklogGoCache1128Archives/trial2-mode1
+    zeros3_backlog_gocachebody1128_test.go:144: gocache1128_archive trial=2 mode=1 puts=69 published=2 sent=15336758 wire=15359463 heldout_hits=69 wall_ns=3016301585 alloc=182067272
+=== RUN   TestBacklogGoCache1128Archives/trial3-mode1
+    zeros3_backlog_gocachebody1128_test.go:144: gocache1128_archive trial=3 mode=1 puts=69 published=2 sent=15336758 wire=15359463 heldout_hits=69 wall_ns=2668610784 alloc=180953496
+=== RUN   TestBacklogGoCache1128Archives/trial3-mode0
+    zeros3_backlog_gocachebody1128_test.go:144: gocache1128_archive trial=3 mode=0 puts=69 published=2 sent=15336758 wire=15359463 heldout_hits=69 wall_ns=3363617470 alloc=204652752
+--- PASS: TestBacklogGoCache1128Archives (31.18s)
+    --- PASS: TestBacklogGoCache1128Archives/trial0-mode0 (3.81s)
+    --- PASS: TestBacklogGoCache1128Archives/trial0-mode1 (4.70s)
+    --- PASS: TestBacklogGoCache1128Archives/trial1-mode1 (3.58s)
+    --- PASS: TestBacklogGoCache1128Archives/trial1-mode0 (4.47s)
+    --- PASS: TestBacklogGoCache1128Archives/trial2-mode0 (3.85s)
+    --- PASS: TestBacklogGoCache1128Archives/trial2-mode1 (3.61s)
+    --- PASS: TestBacklogGoCache1128Archives/trial3-mode1 (3.17s)
+    --- PASS: TestBacklogGoCache1128Archives/trial3-mode0 (3.87s)
+=== RUN   TestDF175Commit
+--- PASS: TestDF175Commit (1.39s)
+=== RUN   TestDF175Trim
+--- PASS: TestDF175Trim (1.20s)
+=== RUN   TestDF175Edges
+--- PASS: TestDF175Edges (0.19s)
+PASS

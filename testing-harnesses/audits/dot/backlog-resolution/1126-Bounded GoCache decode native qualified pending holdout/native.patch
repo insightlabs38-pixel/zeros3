@@ -1,0 +1,118 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -151062,7 +151062,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "dc305bd4f09120a0974249ca3c30581dd03b6c97387692e8c9b3aaa940e23ee7"
++const rgProducerSource = "4100b39f0c79f44a3ca8f5c448b09e77c0851efc6c2a67d320ba0809a68dc23d"
+ 
+ // END rgProducerSource
+ 
+@@ -209667,6 +209667,7 @@
+ 	}()
+ 	room := newByteBudget(256 << 20)
+ 	br := bufio.NewReaderSize(in, 256<<10)
++	var bodyScratch []byte // one bounded scratch for the sequential request stream
+ 	for {
+ 		line, rerr := br.ReadBytes('\n')
+ 		if line = bytes.TrimSpace(line); len(line) == 0 {
+@@ -209704,27 +209705,33 @@
+ 			})
+ 		case "put":
+ 			var release func()
+-			var body []byte
++			var data []byte
++			var decodeErr error
+ 			if req.BodySize < 0 || req.BodySize > buildMaxBody {
+ 				err = fmt.Errorf("a result of %d bytes is too large", req.BodySize)
+ 			} else if release, err = room.acquire(c.ctx, req.BodySize); err == nil && req.BodySize > 0 {
+-				body, err = readGocacheBody(br, req.BodySize)
++				if bodyScratch == nil {
++					bodyScratch = make([]byte, 16<<10)
++				}
++				data, decodeErr, err = readGocacheDecodedBody(br, req.BodySize, bodyScratch)
+ 			}
+ 			if err != nil { // the stream cannot be followed any further
++				if release != nil {
++					release()
++				}
+ 				busy.Wait()
+ 				stats, _ = c.close(false)
+ 				return stats, err
+ 			}
+ 			busy.Go(func() {
+ 				defer release()
+-				data := make([]byte, base64.StdEncoding.DecodedLen(len(body)))
+-				n, err := base64.StdEncoding.Decode(data, body)
+-				if err == nil && (int64(n) != req.BodySize || !ids) {
++				err := decodeErr
++				if err == nil && (int64(len(data)) != req.BodySize || !ids) {
+ 					err = errors.New("malformed put")
+ 				}
+ 				path := ""
+ 				if err == nil {
+-					path, err = c.put([32]byte(req.ActionID), [32]byte(req.OutputID), data[:n])
++					path, err = c.put([32]byte(req.ActionID), [32]byte(req.OutputID), data)
+ 				}
+ 				if err != nil {
+ 					reply(gocacheResponse{ID: req.ID, Err: err.Error()})
+@@ -209746,26 +209753,49 @@
+ 	}
+ }
+ 
+-func readGocacheBody(br *bufio.Reader, size int64) ([]byte, error) {
++// readGocacheDecodedBody consumes the same quoted base64 frame, decoding
++// directly into the owned result rather than retaining the encoded body.
++// A decoding error is a per-put error; a framing/read error ends the stream.
++// Always finish consuming the current bounded frame before returning a
++// decoding error, so the following request remains aligned.
++func readGocacheDecodedBody(br *bufio.Reader, size int64, scratch []byte) (data []byte, decodeErr, frameErr error) {
+ 	for {
+ 		b, err := br.ReadByte()
+ 		if err != nil {
+-			return nil, err
++			return nil, nil, err
+ 		}
+ 		if b == '"' {
+ 			break
+ 		} else if b != '\n' && b != '\r' && b != ' ' {
+-			return nil, errors.New("malformed request: no body after a put")
++			return nil, nil, errors.New("malformed request: no body after a put")
+ 		}
+ 	}
+-	body := make([]byte, base64.StdEncoding.EncodedLen(int(size))+1)
+-	if _, err := io.ReadFull(br, body); err != nil {
+-		return nil, err
++	encoded := base64.StdEncoding.EncodedLen(int(size))
++	data = make([]byte, base64.StdEncoding.DecodedLen(encoded))
++	at := 0
++	for consumed := 0; consumed < encoded; {
++		k := min(len(scratch), encoded-consumed)
++		if _, err := io.ReadFull(br, scratch[:k]); err != nil {
++			return nil, nil, err
++		}
++		if decodeErr == nil {
++			n, err := base64.StdEncoding.Decode(data[at:], scratch[:k])
++			at += n
++			if e, ok := err.(base64.CorruptInputError); ok {
++				err = base64.CorruptInputError(int64(e) + int64(consumed))
++			}
++			decodeErr = err
++		}
++		consumed += k
++	}
++	q, err := br.ReadByte()
++	if err != nil {
++		return nil, nil, err
+ 	}
+-	if body[len(body)-1] != '"' {
+-		return nil, errors.New("malformed request: a body of another size")
++	if q != '"' {
++		return nil, nil, errors.New("malformed request: a body of another size")
+ 	}
+-	return body[:len(body)-1], nil
++	return data[:at], decodeErr, nil
+ }
+ 
+ // ---- compressed bulk fetches ------------------------------------------------------

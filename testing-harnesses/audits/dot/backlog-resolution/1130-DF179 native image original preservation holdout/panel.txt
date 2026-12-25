@@ -1,0 +1,27 @@
+=== RUN   TestBacklogQcowOwner1130
+=== RUN   TestBacklogQcowOwner1130/actual-owner-qemu/original=false
+    zeros3_backlog_qcowowner1130_test.go:275: qcow1130 group=actual-owner-qemu preserve_native=false guest_states=7 original_files=4 before_bytes=903432 after_bytes=298732 before_fs_alloc=954368 after_fs_alloc=348160 rebuilt_clusters=0 cloned=0 written=0 capture_wall=83154579
+=== RUN   TestBacklogQcowOwner1130/actual-owner-qemu/original=true
+    zeros3_backlog_qcowowner1130_test.go:260: qcow1130_original group=actual-owner-qemu name=base.qcow2 rebuilt_clusters=46 cloned=249856 written=53248
+    zeros3_backlog_qcowowner1130_test.go:260: qcow1130_original group=actual-owner-qemu name=over.qcow2 rebuilt_clusters=0 cloned=32768 written=32768
+    zeros3_backlog_qcowowner1130_test.go:260: qcow1130_original group=actual-owner-qemu name=v2.qcow2 rebuilt_clusters=15 cloned=229376 written=36864
+    zeros3_backlog_qcowowner1130_test.go:260: qcow1130_original group=actual-owner-qemu name=zstd.qcow2 rebuilt_clusters=0 cloned=0 written=88064
+    zeros3_backlog_qcowowner1130_test.go:275: qcow1130 group=actual-owner-qemu preserve_native=true guest_states=7 original_files=4 before_bytes=410213 after_bytes=187548 before_fs_alloc=475136 after_fs_alloc=253952 rebuilt_clusters=61 cloned=512000 written=210944 capture_wall=142226512
+=== RUN   TestBacklogQcowOwner1130/controlled-eight-encoders/original=false
+    zeros3_backlog_qcowowner1130_test.go:275: qcow1130 group=controlled-eight-encoders preserve_native=false guest_states=8 original_files=8 before_bytes=2395653 after_bytes=23912 before_fs_alloc=2449408 after_fs_alloc=77824 rebuilt_clusters=0 cloned=0 written=0 capture_wall=92012896
+=== RUN   TestBacklogQcowOwner1130/controlled-eight-encoders/original=true
+    zeros3_backlog_qcowowner1130_test.go:260: qcow1130_original group=controlled-eight-encoders name=zlib-1-0.qcow2 rebuilt_clusters=0 cloned=0 written=32768
+    zeros3_backlog_qcowowner1130_test.go:260: qcow1130_original group=controlled-eight-encoders name=zlib-6-0.qcow2 rebuilt_clusters=1 cloned=65536 written=28672
+    zeros3_backlog_qcowowner1130_test.go:260: qcow1130_original group=controlled-eight-encoders name=zlib-9-0.qcow2 rebuilt_clusters=0 cloned=0 written=32768
+    zeros3_backlog_qcowowner1130_test.go:260: qcow1130_original group=controlled-eight-encoders name=zlib-6-4.qcow2 rebuilt_clusters=0 cloned=0 written=32768
+    zeros3_backlog_qcowowner1130_test.go:260: qcow1130_original group=controlled-eight-encoders name=go-1.qcow2 rebuilt_clusters=0 cloned=0 written=32768
+    zeros3_backlog_qcowowner1130_test.go:260: qcow1130_original group=controlled-eight-encoders name=go-6.qcow2 rebuilt_clusters=0 cloned=0 written=32768
+    zeros3_backlog_qcowowner1130_test.go:260: qcow1130_original group=controlled-eight-encoders name=go-9.qcow2 rebuilt_clusters=0 cloned=0 written=32768
+    zeros3_backlog_qcowowner1130_test.go:260: qcow1130_original group=controlled-eight-encoders name=go--2.qcow2 rebuilt_clusters=0 cloned=0 written=49152
+    zeros3_backlog_qcowowner1130_test.go:275: qcow1130 group=controlled-eight-encoders preserve_native=true guest_states=8 original_files=8 before_bytes=60625 after_bytes=28888 before_fs_alloc=147456 after_fs_alloc=114688 rebuilt_clusters=1 cloned=65536 written=274432 capture_wall=1045283523
+--- PASS: TestBacklogQcowOwner1130 (2.18s)
+    --- PASS: TestBacklogQcowOwner1130/actual-owner-qemu/original=false (0.34s)
+    --- PASS: TestBacklogQcowOwner1130/actual-owner-qemu/original=true (0.31s)
+    --- PASS: TestBacklogQcowOwner1130/controlled-eight-encoders/original=false (0.34s)
+    --- PASS: TestBacklogQcowOwner1130/controlled-eight-encoders/original=true (1.16s)
+PASS

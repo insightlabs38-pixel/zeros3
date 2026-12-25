@@ -1,0 +1,9 @@
+=== RUN   TestBacklogCaptureRetention1131
+=== RUN   TestBacklogCaptureRetention1131/protect=false
+    zeros3_backlog_captureretention1131_test.go:117: tree: no such tree or generation
+=== RUN   TestBacklogCaptureRetention1131/protect=true
+    zeros3_backlog_captureretention1131_test.go:117: tree: no such tree or generation
+--- FAIL: TestBacklogCaptureRetention1131 (0.09s)
+    --- FAIL: TestBacklogCaptureRetention1131/protect=false (0.06s)
+    --- FAIL: TestBacklogCaptureRetention1131/protect=true (0.04s)
+FAIL

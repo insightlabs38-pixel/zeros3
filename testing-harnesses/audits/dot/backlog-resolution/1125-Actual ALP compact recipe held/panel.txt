@@ -1,0 +1,9 @@
+=== RUN   TestBacklogALPRecipe1125
+    zeros3_backlog_alprecipe1125_test.go:253: alprecipe1125 column=float_alp_1024 original_alp_bytes=20077 actual_recipe_bytes=3291 logical_bytes=36096 independent_deflate_logical=28436 standalone_total=31727 pages=5 vectors=10 nz_vectors=0 encode_ns=6637812 decode_ns=7810533
+    zeros3_backlog_alprecipe1125_test.go:253: alprecipe1125 column=double_alp_1024 original_alp_bytes=26365 actual_recipe_bytes=3267 logical_bytes=72192 independent_deflate_logical=36754 standalone_total=40021 pages=5 vectors=10 nz_vectors=0 encode_ns=6038606 decode_ns=4819050
+    zeros3_backlog_alprecipe1125_test.go:253: alprecipe1125 column=float_alp_4096 original_alp_bytes=21433 actual_recipe_bytes=3251 logical_bytes=36096 independent_deflate_logical=28436 standalone_total=31687 pages=5 vectors=6 nz_vectors=0 encode_ns=4667455 decode_ns=4885244
+    zeros3_backlog_alprecipe1125_test.go:253: alprecipe1125 column=double_alp_4096 original_alp_bytes=27705 actual_recipe_bytes=3211 logical_bytes=72192 independent_deflate_logical=36754 standalone_total=39965 pages=5 vectors=6 nz_vectors=0 encode_ns=5005085 decode_ns=4472344
+    zeros3_backlog_alprecipe1125_test.go:253: alprecipe1125 column=float_alp_32 original_alp_bytes=23613 actual_recipe_bytes=6055 logical_bytes=36096 independent_deflate_logical=28436 standalone_total=34491 pages=5 vectors=282 nz_vectors=1 encode_ns=5391880 decode_ns=4368816
+    zeros3_backlog_alprecipe1125_test.go:253: alprecipe1125 column=double_alp_32 original_alp_bytes=30989 actual_recipe_bytes=7119 logical_bytes=72192 independent_deflate_logical=36754 standalone_total=43873 pages=5 vectors=282 nz_vectors=1 encode_ns=5762068 decode_ns=5265605
+--- PASS: TestBacklogALPRecipe1125 (0.08s)
+PASS
