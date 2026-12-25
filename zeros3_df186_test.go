@@ -374,7 +374,7 @@ func TestDF186Limits(t *testing.T) {
 	if used != want || held != (budgetVec{}) {
 		t.Fatalf("used %v held %v, want %v", used, held, want)
 	}
-	if st := s.budgets.Load().status(); len(st.Scopes[0].Over) != 2 || st.Scopes[0].Refused["max_objects"] != 3 || st.Scopes[0].Refused["max_staged_bytes"] != 1 {
+	if st := s.budgets.Load().status(); len(st.Scopes[0].Over) != 3 || st.Scopes[0].Refused["max_objects"] != 3 || st.Scopes[0].Refused["max_staged_bytes"] != 1 {
 		t.Fatalf("status %+v", st)
 	}
 }

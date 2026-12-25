@@ -40,6 +40,8 @@ deployment shape, and persistent-format versions. For usage, start with
   loss declared by the operator and gives them back from any member. One writer for its catalog; no failover, no redirection of S3 requests, no copies of buckets as such.
 - **Replicas:** `zeros3 replica` (DF181) keeps a series of captures on a second server the operator names: missing generations in order, each read back
   and proven there, damage replaced on request. Asynchronous, one writing server, no failover.
+- **Budgets:** `serve -budgets FILE` (DF186) limits bytes, objects, retained, staged and unique bytes of named buckets and prefixes, and their
+  share of upload slots. A policy among trusted users of one credential, not isolation; volumes, file trees and streams are not counted.
 - **Ordered streams:** `zeros3 stream` (DF177) appends lines to segments, indexes them by event time and series, and reads
   selections or all of it in order, with pins and retention. Ordinary objects, one writer at a time; not a broker or a time-series database.
 - **Checkpoints and file trees on a server:** files of a generation under read-only S3 names, boxes of tensors as Safetensors, and restores

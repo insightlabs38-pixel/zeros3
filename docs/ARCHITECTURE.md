@@ -1074,6 +1074,16 @@ store lock separates live serving from exclusive maintenance.
 
 ZeroS3 is not a distributed multi-writer system.
 
+### Budgets
+
+A budget (section 16zn, DF186) limits a scope: buckets and key prefixes that the operator names. Its account is not stored. It is summed
+from one consistent view of the namespace when the policy is attached, while every later commit is added, and then changes inside
+the critical section that applies a commit, between the journal frame and the namespace. A body holds its size before it is read;
+the commit's check, under the same lock that orders commits, turns the hold into usage. So usage and holds together stay within
+the limit, and recovery has nothing to do. The bound of unique bytes is the last scan plus all bytes committed since the scan
+began; the scan lists visible objects before retained versions, so that a root that moves between them is seen. It follows the
+chunk lists of manifests and parts, not the bodies that may serve them, so maintenance does not change it.
+
 ### Changing the store under a server
 
 `zeros3 serve` answers through a front that sends each request to the store served now

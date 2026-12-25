@@ -53518,6 +53518,9 @@ type reachOpts struct {
 	// when its manifest could not be read, did not match the recorded digest or
 	// is structurally invalid.
 	cur func(bucket, key string, size int64, m *reachManifest, why string)
+	// content, when set, hears about the chunks of every sound root's content, by the list in its manifest or part:
+	// not about list nodes, and not about the bodies and bases that serve the content (section 16zn).
+	content func(bucket, key string, sum [32]byte, n int64)
 	// keepManifests retains the decoded manifest of every live root in the result
 	// (deep verification checks whole objects from them).
 	keepManifests bool
@@ -53648,7 +53651,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	// count the same ones by their nodes. Of a leaf that several catalogs share the rows are taken once, unless
 	// the caller is told each root or counts them by snapshot.
 	vols := s.captureVolumes(nil)
-	each := obs != nil || o.graph != nil && o.graph.g.tiers != nil
+	each := obs != nil || o.content != nil || o.graph != nil && o.graph.g.tiers != nil
 	if o.graph != nil {
 		o.graph.g.leaves = !each
 	}
@@ -53758,7 +53761,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 
 	// DF170: a scan that shares list nodes starts again from these roots when a node cannot be used, expanding
 	// every list by itself. The roots are not enumerated twice: a mark's views of the namespace can be read once.
-	if o.expand || deep || obs != nil || o.cur != nil || o.keepManifests || o.memo != nil || !listShareOn {
+	if o.expand || deep || obs != nil || o.content != nil || o.cur != nil || o.keepManifests || o.memo != nil || !listShareOn {
 		out, _ := s.reachabilitySettle(o, res, steps, ups, issues, vols, true)
 		return out, nil
 	}
@@ -53914,11 +53917,15 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 						subject := fmt.Sprintf("multipart:%s/part%d", up.uploadID, p.partNumber)
 						valid := p.chunks[:0:0]
 						for i, c := range p.chunks {
-							if _, herr := decodeHexSHA256(c.SHA256); herr != nil {
+							d, herr := decodeHexSHA256(c.SHA256)
+							if herr != nil {
 								res.addIssue("invalid", subject, fmt.Sprintf("part chunk %d has a malformed sha256: %s", i, c.SHA256))
 								continue
 							}
 							valid = append(valid, c)
+							if o.content != nil {
+								o.content(up.bucket, up.key, d, c.Length)
+							}
 						}
 						want(scopeMultipart, up.bucket, up.key, nil, valid, true)
 					}
@@ -53981,6 +53988,13 @@ func (s *Store) reachabilitySettle(o reachOpts, res reachabilityResult, steps []
 				o.memo.keep(st.sha, v, &res)
 				if o.cur != nil && st.scope == scopeCurrent {
 					o.cur(st.bucket, st.key, st.size, v, "")
+				}
+				if o.content != nil {
+					prev := int64(0)
+					for i, end := range v.ends {
+						o.content(st.bucket, st.key, [32]byte(v.sums[i*32:i*32+32]), end-prev)
+						prev = end
+					}
 				}
 				res.ReferencedManifests[st.uuid] = true
 				res.ManifestSHA[st.uuid] = st.sha
@@ -228199,9 +228213,9 @@ func (b *budgets) measureLocked() <-chan struct{} {
 func (s *Store) uniqueBytes(t *budgetTable) (map[*budgetScopeUse]int64, error) {
 	defer s.beginRead()() // maintenance keeps what the listed roots need
 	tables, sums := map[*budgetScopeUse]*digestTable{}, map[*budgetScopeUse]int64{}
-	rr, err := s.reachabilityScan(false, func(_ rootScope, bucket, key string, chunks []chunkRef) {
+	rr, err := s.reachabilityScanOpts(reachOpts{content: func(bucket, key string, sum [32]byte, n int64) {
 		sc := t.of(bucket, key)
-		if sc == nil || bucket == volTierBucket {
+		if sc == nil {
 			return
 		}
 		tbl := tables[sc]
@@ -228209,14 +228223,10 @@ func (s *Store) uniqueBytes(t *budgetTable) (map[*budgetScopeUse]int64, error) {
 			tbl = newDigestTable(1024)
 			tables[sc] = tbl
 		}
-		for _, c := range chunks {
-			if sum, err := decodeHexSHA256(c.SHA256); err == nil {
-				if _, isNew := tbl.add(sum, c.Length); isNew {
-					sums[sc] += c.Length
-				}
-			}
+		if _, isNew := tbl.add(sum, n); isNew {
+			sums[sc] += n
 		}
-	})
+	}})
 	if err != nil {
 		return nil, err
 	}
@@ -228297,13 +228307,13 @@ func (b *budgets) poll() {
 // policy stays, and the status says why.
 func (b *budgets) reload() {
 	b.mu.Lock()
-	path, seen, failed := b.path, b.ident, b.fileErr != ""
+	path, seen, last := b.path, b.ident, b.fileErr
 	b.mu.Unlock()
 	if path == "" {
 		return
 	}
 	id, p, err := readBudgetFile(path)
-	if id == seen && (err == nil) != failed {
+	if id == seen { // also the same mistake, or still no file
 		return
 	}
 	if err == nil {
@@ -228313,8 +228323,12 @@ func (b *budgets) reload() {
 	defer b.mu.Unlock()
 	b.ident, b.fileErr = id, ""
 	if err != nil {
-		b.fileErr = err.Error()
-		log.Printf("zeros3: budgets: %s is not in force, the policy before it stays: %v", path, err)
+		if b.fileErr = err.Error(); !errors.Is(err, errBudgetPolicy) {
+			b.ident = fileIdent{} // not the file's fault: try again
+		}
+		if b.fileErr != last {
+			log.Printf("zeros3: budgets: %s is not in force, the policy before it stays: %v", path, err)
+		}
 	} else {
 		log.Printf("zeros3: budgets: %s is in force (%d scopes)", path, len(p.Scopes))
 	}
