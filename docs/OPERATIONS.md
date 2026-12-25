@@ -455,8 +455,8 @@ bucket, volume or project that comes back:
 - **Budgets** are asked before the first key is committed. What does not fit is refused whole, with `QuotaExceeded`. By unique bytes, content that versions share counts once.
 - **Maintenance passes wait** while a restore runs, and up to two minutes longer if its client died. A keep-last rule applies to restored versions as
   to all others, at the next pass.
-- A client on a slow link gives its rate: `-wire-link-mbit 100` compresses what it sends. On a fast one leave it out: content that arrives as it is
-  is coded better by `repack`.
+- A client on a slow link gives its rate: `-wire-link-mbit 100` compresses what it sends. On a fast one that only costs CPU:
+  `repack` and online maintenance code either form to about the same size.
 - Client and server each need about 3 KB of memory per version and object of the largest scope. An older server is refused before anything is sent.
 
 ### Files straight from bundles
