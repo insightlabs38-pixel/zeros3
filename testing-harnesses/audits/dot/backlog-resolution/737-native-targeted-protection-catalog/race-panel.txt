@@ -1,0 +1,31 @@
+=== RUN   TestBacklogNativeProtectionCatalog737
+=== RUN   TestBacklogNativeProtectionCatalog737/A/d=0
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=A packs=512 domains=0 set_files=512 round=0 mode=0 targets=4 alloc=3209632 wall=54.584307ms
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=A packs=512 domains=0 set_files=512 round=0 mode=1 targets=4 alloc=565496 wall=5.159161ms
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=A packs=512 domains=0 set_files=512 round=0 mode=2 targets=4 alloc=434200 wall=3.647268ms
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=A packs=512 domains=0 set_files=512 round=1 mode=1 targets=4 alloc=565864 wall=4.804676ms
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=A packs=512 domains=0 set_files=512 round=1 mode=2 targets=4 alloc=401816 wall=3.11241ms
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=A packs=512 domains=0 set_files=512 round=1 mode=0 targets=4 alloc=3239704 wall=52.985638ms
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=A packs=512 domains=0 set_files=512 round=2 mode=2 targets=4 alloc=409296 wall=7.73433ms
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=A packs=512 domains=0 set_files=512 round=2 mode=0 targets=4 alloc=3241720 wall=58.289097ms
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=A packs=512 domains=0 set_files=512 round=2 mode=1 targets=4 alloc=565752 wall=4.572666ms
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=A packs=512 domains=0 set_files=512 round=3 mode=0 targets=4 alloc=3229520 wall=57.193992ms
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=A packs=512 domains=0 set_files=512 round=3 mode=1 targets=4 alloc=549288 wall=6.165441ms
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=A packs=512 domains=0 set_files=512 round=3 mode=2 targets=4 alloc=393968 wall=4.123697ms
+=== RUN   TestBacklogNativeProtectionCatalog737/B/d=6
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=B packs=128 domains=6 set_files=712 round=0 mode=0 targets=4 alloc=4614856 wall=58.33881ms
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=B packs=128 domains=6 set_files=712 round=0 mode=1 targets=4 alloc=883280 wall=5.822794ms
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=B packs=128 domains=6 set_files=712 round=0 mode=2 targets=4 alloc=723864 wall=4.934302ms
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=B packs=128 domains=6 set_files=712 round=1 mode=1 targets=4 alloc=882176 wall=4.77387ms
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=B packs=128 domains=6 set_files=712 round=1 mode=2 targets=4 alloc=634848 wall=7.968985ms
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=B packs=128 domains=6 set_files=712 round=1 mode=0 targets=4 alloc=4633000 wall=67.978473ms
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=B packs=128 domains=6 set_files=712 round=2 mode=2 targets=4 alloc=667120 wall=6.01931ms
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=B packs=128 domains=6 set_files=712 round=2 mode=0 targets=4 alloc=4650152 wall=69.122821ms
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=B packs=128 domains=6 set_files=712 round=2 mode=1 targets=4 alloc=906792 wall=11.500518ms
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=B packs=128 domains=6 set_files=712 round=3 mode=0 targets=4 alloc=4630776 wall=69.039611ms
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=B packs=128 domains=6 set_files=712 round=3 mode=1 targets=4 alloc=873480 wall=7.899068ms
+    zeros3_backlog_protcatalog737_test.go:227: protcatalog737 family=B packs=128 domains=6 set_files=712 round=3 mode=2 targets=4 alloc=667712 wall=5.976946ms
+--- PASS: TestBacklogNativeProtectionCatalog737 (6.10s)
+    --- PASS: TestBacklogNativeProtectionCatalog737/A/d=0 (3.61s)
+    --- PASS: TestBacklogNativeProtectionCatalog737/B/d=6 (2.49s)
+PASS

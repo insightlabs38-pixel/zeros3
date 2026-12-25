@@ -1,0 +1,15 @@
+=== RUN   TestBacklogNativeHandoffGate739
+=== RUN   TestBacklogNativeHandoffGate739/A/128
+    zeros3_backlog_handoffgate739_test.go:271: handoff739 family=A count=128 transition=3.798276ms max_queued=5.86043ms accepted_write=1.472339ms same_listener=true
+=== RUN   TestBacklogNativeHandoffGate739/A/1024
+    zeros3_backlog_handoffgate739_test.go:271: handoff739 family=A count=1024 transition=18.87199ms max_queued=23.678458ms accepted_write=1.724705ms same_listener=true
+=== RUN   TestBacklogNativeHandoffGate739/B/128
+    zeros3_backlog_handoffgate739_test.go:271: handoff739 family=B count=128 transition=2.983165ms max_queued=3.344269ms accepted_write=1.437961ms same_listener=true
+=== RUN   TestBacklogNativeHandoffGate739/B/1024
+    zeros3_backlog_handoffgate739_test.go:271: handoff739 family=B count=1024 transition=15.233624ms max_queued=15.848323ms accepted_write=2.026341ms same_listener=true
+--- PASS: TestBacklogNativeHandoffGate739 (0.27s)
+    --- PASS: TestBacklogNativeHandoffGate739/A/128 (0.04s)
+    --- PASS: TestBacklogNativeHandoffGate739/A/1024 (0.10s)
+    --- PASS: TestBacklogNativeHandoffGate739/B/128 (0.03s)
+    --- PASS: TestBacklogNativeHandoffGate739/B/1024 (0.10s)
+PASS

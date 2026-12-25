@@ -1,0 +1,101 @@
+// FileTreeChange describes a logical path change between two pinned generations.
+// Add and remove are path-existence changes; modify identifies distinct
+// attributes, content (including type or symlink target), and link topology.
+type FileTreeChange struct {
+ Path string `json:"path"`
+ Kind string `json:"kind"`
+ Metadata bool `json:"metadata,omitempty"`
+ Content bool `json:"content,omitempty"`
+ Links bool `json:"links,omitempty"`
+}
+
+type ftChangeView struct {
+ paths map[string]FileTreeInfo
+ first map[uint64]string
+}
+
+func (r *FileTreeReader) changeView() (ftChangeView,error) {
+ v:=ftChangeView{map[string]FileTreeInfo{},map[uint64]string{}}
+ err:=r.Walk("",func(i FileTreeInfo)error{
+  v.paths[i.Path]=i
+  if prior,ok:=v.first[i.Ino];!ok||i.Path<prior {v.first[i.Ino]=i.Path}
+  return nil
+ })
+ return v,err
+}
+
+// ftSameContentRows compares complete logical extent vectors in two immutable
+// views. No hash of the vector is substituted for byte-for-byte equality.
+// This is not physical-media verification. Differing vectors can represent
+// the same bytes, so a false result requires a normal full content comparison.
+func ftSameContentRows(a,b *FileTreeReader,x,y FileTreeInfo)(bool,error){
+ if a.st.s!=b.st.s||x.Size!=y.Size{return false,nil}
+ ap,bp:=ftKey(x.Ino,ftKindExtent),ftKey(y.Ino,ftKindExtent)
+ ai,bi:=a.st.view.iter(ftExtentKey(x.Ino,1)),b.st.view.iter(ftExtentKey(y.Ino,1))
+ var ae,be int64
+ next:=func(it *ftIter,prefix string,size int64,prior *int64)(bool,error){
+  if !it.next()||!strings.HasPrefix(it.key,prefix){return false,it.err()}
+  e,err:=ftDecodeExtent(it.key,it.val)
+  if err!=nil{return false,err}
+  if e.start()<*prior||e.end>size{return false,fmt.Errorf("%w: invalid file extent geometry",errFileTreeNode)}
+  *prior=e.end
+  return true,nil
+ }
+ for {
+  an,e:=next(ai,ap,x.Size,&ae);if e!=nil{return false,e}
+  bn,e:=next(bi,bp,y.Size,&be);if e!=nil{return false,e}
+  if an!=bn{return false,nil}
+  if !an{return true,nil}
+  if ae!=be||!bytes.Equal(ai.val,bi.val){return false,nil}
+ }
+}
+
+func (r *FileTreeReader) changeContentHash(i FileTreeInfo)(sum [32]byte,err error){
+ f,err:=r.openInfo(i);if err!=nil{return sum,err}
+ h:=sha256.New()
+ n,err:=io.Copy(h,io.NewSectionReader(f,0,i.Size));if err!=nil{return sum,err}
+ if n!=i.Size{return sum,io.ErrUnexpectedEOF}
+ h.Sum(sum[:0])
+ return sum,nil
+}
+
+// Changes reports the logical changes from base to r, ordered by path bytes.
+// Both readers must remain open throughout. Unchanged shared immutable
+// extent rows establish logical equality without re-reading file bodies;
+// different layouts are compared by full content SHA-256. This is not Check
+// or Verify and does not attest physical availability of unchanged content.
+func (r *FileTreeReader) Changes(base *FileTreeReader)([]FileTreeChange,error){
+ if base==nil{return nil,errors.New("tree changes: a base generation is required")}
+ defer r.st.s.beginRead()()
+ if base.st.s!=r.st.s{defer base.st.s.beginRead()()}
+ for _,rd:=range []*FileTreeReader{r,base}{
+  rd.st.s.vols.mu.Lock();closed:=rd.closed;rd.st.s.vols.mu.Unlock()
+  if closed{return nil,errFileTreeClosed}
+ }
+ out:=[]FileTreeChange{}
+ if r.st.s==base.st.s&&r.root.tree==base.root.tree&&slices.Equal(r.root.runs,base.root.runs)&&r.root.Counts==base.root.Counts{return out,nil}
+ a,err:=base.changeView();if err!=nil{return nil,err}
+ b,err:=r.changeView();if err!=nil{return nil,err}
+ keys:=make([]string,0,len(a.paths)+len(b.paths))
+ for k:=range a.paths{keys=append(keys,k)}
+ for k:=range b.paths{if _,ok:=a.paths[k];!ok{keys=append(keys,k)}}
+ slices.Sort(keys)
+ for _,k:=range keys{
+  x,xok:=a.paths[k];y,yok:=b.paths[k]
+  if !xok{out=append(out,FileTreeChange{Path:k,Kind:"add"});continue}
+  if !yok{out=append(out,FileTreeChange{Path:k,Kind:"remove"});continue}
+  c:=FileTreeChange{Path:k,Kind:"modify"}
+  c.Metadata=x.Type!=y.Type||x.Mode!=y.Mode||x.UID!=y.UID||x.GID!=y.GID||!x.Mtime.Equal(y.Mtime)
+  c.Links=x.Nlink!=y.Nlink||a.first[x.Ino]!=b.first[y.Ino]
+  switch {
+  case x.Type!=y.Type||x.Size!=y.Size||x.Target!=y.Target:
+   c.Content=true
+  case x.Type==0:
+   same,e:=ftSameContentRows(base,r,x,y);if e!=nil{return nil,e}
+   if !same{u,e:=base.changeContentHash(x);if e!=nil{return nil,e};v,e:=r.changeContentHash(y);if e!=nil{return nil,e};c.Content=u!=v}
+  }
+  if c.Metadata||c.Content||c.Links{out=append(out,c)}
+ }
+ return out,nil
+}
+

@@ -1,0 +1,23 @@
+=== RUN   TestBacklogNativeProtectionCatalog736
+=== RUN   TestBacklogNativeProtectionCatalog736/A/d=0
+    zeros3_backlog_protcatalog736_test.go:219: protcatalog736 family=A packs=512 domains=0 set_files=512 round=0 fast=false targets=4 alloc=2957744 wall=16.941455ms
+    zeros3_backlog_protcatalog736_test.go:219: protcatalog736 family=A packs=512 domains=0 set_files=512 round=0 fast=true targets=4 alloc=548456 wall=2.036816ms
+    zeros3_backlog_protcatalog736_test.go:219: protcatalog736 family=A packs=512 domains=0 set_files=512 round=1 fast=true targets=4 alloc=548920 wall=814.6µs
+    zeros3_backlog_protcatalog736_test.go:219: protcatalog736 family=A packs=512 domains=0 set_files=512 round=1 fast=false targets=4 alloc=2949016 wall=12.373286ms
+    zeros3_backlog_protcatalog736_test.go:219: protcatalog736 family=A packs=512 domains=0 set_files=512 round=2 fast=false targets=4 alloc=2949016 wall=13.925971ms
+    zeros3_backlog_protcatalog736_test.go:219: protcatalog736 family=A packs=512 domains=0 set_files=512 round=2 fast=true targets=4 alloc=540240 wall=1.394956ms
+    zeros3_backlog_protcatalog736_test.go:219: protcatalog736 family=A packs=512 domains=0 set_files=512 round=3 fast=true targets=4 alloc=540240 wall=2.684855ms
+    zeros3_backlog_protcatalog736_test.go:219: protcatalog736 family=A packs=512 domains=0 set_files=512 round=3 fast=false targets=4 alloc=2949016 wall=18.180195ms
+=== RUN   TestBacklogNativeProtectionCatalog736/B/d=6
+    zeros3_backlog_protcatalog736_test.go:219: protcatalog736 family=B packs=128 domains=6 set_files=712 round=0 fast=false targets=4 alloc=4209632 wall=17.413989ms
+    zeros3_backlog_protcatalog736_test.go:219: protcatalog736 family=B packs=128 domains=6 set_files=712 round=0 fast=true targets=4 alloc=789848 wall=1.287745ms
+    zeros3_backlog_protcatalog736_test.go:219: protcatalog736 family=B packs=128 domains=6 set_files=712 round=1 fast=true targets=4 alloc=781632 wall=997.116µs
+    zeros3_backlog_protcatalog736_test.go:219: protcatalog736 family=B packs=128 domains=6 set_files=712 round=1 fast=false targets=4 alloc=4218312 wall=19.400089ms
+    zeros3_backlog_protcatalog736_test.go:219: protcatalog736 family=B packs=128 domains=6 set_files=712 round=2 fast=false targets=4 alloc=4208536 wall=16.843372ms
+    zeros3_backlog_protcatalog736_test.go:219: protcatalog736 family=B packs=128 domains=6 set_files=712 round=2 fast=true targets=4 alloc=790216 wall=2.136467ms
+    zeros3_backlog_protcatalog736_test.go:219: protcatalog736 family=B packs=128 domains=6 set_files=712 round=3 fast=true targets=4 alloc=790312 wall=1.717253ms
+    zeros3_backlog_protcatalog736_test.go:219: protcatalog736 family=B packs=128 domains=6 set_files=712 round=3 fast=false targets=4 alloc=4208808 wall=12.937899ms
+--- PASS: TestBacklogNativeProtectionCatalog736 (1.94s)
+    --- PASS: TestBacklogNativeProtectionCatalog736/A/d=0 (1.54s)
+    --- PASS: TestBacklogNativeProtectionCatalog736/B/d=6 (0.39s)
+PASS

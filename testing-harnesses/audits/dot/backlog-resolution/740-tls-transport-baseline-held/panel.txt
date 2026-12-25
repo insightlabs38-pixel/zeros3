@@ -1,0 +1,31 @@
+=== RUN   TestBacklogNativeTLSHTTP740
+=== RUN   TestBacklogNativeTLSHTTP740/A
+    zeros3_backlog_http740_test.go:202: http740 family=A limit=4 round=0 h2=false connections=4 active_peak=4 h1=128 h2_requests=0 bytes=16384000 wall=276.741182ms p95=89.32562ms alloc=46676160
+    zeros3_backlog_http740_test.go:202: http740 family=A limit=4 round=0 h2=true connections=4 active_peak=32 h1=0 h2_requests=128 bytes=16384000 wall=1.535491039s p95=1.032690361s alloc=46218896
+    zeros3_backlog_http740_test.go:202: http740 family=A limit=4 round=1 h2=true connections=4 active_peak=32 h1=0 h2_requests=128 bytes=16384000 wall=91.617356ms p95=37.303394ms alloc=47535368
+    zeros3_backlog_http740_test.go:202: http740 family=A limit=4 round=1 h2=false connections=4 active_peak=4 h1=128 h2_requests=0 bytes=16384000 wall=140.932492ms p95=39.172138ms alloc=45224320
+    zeros3_backlog_http740_test.go:202: http740 family=A limit=4 round=2 h2=false connections=4 active_peak=4 h1=128 h2_requests=0 bytes=16384000 wall=147.912606ms p95=45.101935ms alloc=45408024
+    zeros3_backlog_http740_test.go:202: http740 family=A limit=4 round=2 h2=true connections=4 active_peak=32 h1=0 h2_requests=128 bytes=16384000 wall=95.992449ms p95=38.696959ms alloc=49727064
+    zeros3_backlog_http740_test.go:202: http740 family=A limit=64 round=0 h2=false connections=34 active_peak=26 h1=128 h2_requests=0 bytes=16384000 wall=124.796643ms p95=92.64293ms alloc=54493848
+    zeros3_backlog_http740_test.go:202: http740 family=A limit=64 round=0 h2=true connections=32 active_peak=32 h1=0 h2_requests=128 bytes=16384000 wall=252.562629ms p95=146.277036ms alloc=53619752
+    zeros3_backlog_http740_test.go:202: http740 family=A limit=64 round=1 h2=true connections=32 active_peak=32 h1=0 h2_requests=128 bytes=16384000 wall=187.252329ms p95=116.506096ms alloc=51506528
+    zeros3_backlog_http740_test.go:202: http740 family=A limit=64 round=1 h2=false connections=33 active_peak=32 h1=128 h2_requests=0 bytes=16384000 wall=159.558373ms p95=79.383117ms alloc=54322232
+    zeros3_backlog_http740_test.go:202: http740 family=A limit=64 round=2 h2=false connections=36 active_peak=27 h1=128 h2_requests=0 bytes=16384000 wall=199.490352ms p95=125.018447ms alloc=54880136
+    zeros3_backlog_http740_test.go:202: http740 family=A limit=64 round=2 h2=true connections=32 active_peak=32 h1=0 h2_requests=128 bytes=16384000 wall=1.72897833s p95=1.567480008s alloc=54569640
+=== RUN   TestBacklogNativeTLSHTTP740/B
+    zeros3_backlog_http740_test.go:202: http740 family=B limit=4 round=0 h2=false connections=4 active_peak=4 h1=128 h2_requests=0 bytes=16384000 wall=176.889706ms p95=50.337888ms alloc=45281880
+    zeros3_backlog_http740_test.go:202: http740 family=B limit=4 round=0 h2=true connections=4 active_peak=32 h1=0 h2_requests=128 bytes=16384000 wall=80.600099ms p95=42.223164ms alloc=44499800
+    zeros3_backlog_http740_test.go:202: http740 family=B limit=4 round=1 h2=true connections=4 active_peak=32 h1=0 h2_requests=128 bytes=16384000 wall=92.386427ms p95=37.800895ms alloc=41627632
+    zeros3_backlog_http740_test.go:202: http740 family=B limit=4 round=1 h2=false connections=4 active_peak=4 h1=128 h2_requests=0 bytes=16384000 wall=305.036543ms p95=128.163502ms alloc=39522176
+    zeros3_backlog_http740_test.go:202: http740 family=B limit=4 round=2 h2=false connections=4 active_peak=4 h1=128 h2_requests=0 bytes=16384000 wall=132.868767ms p95=35.533195ms alloc=39633656
+    zeros3_backlog_http740_test.go:202: http740 family=B limit=4 round=2 h2=true connections=4 active_peak=32 h1=0 h2_requests=128 bytes=16384000 wall=81.445319ms p95=32.28835ms alloc=44234648
+    zeros3_backlog_http740_test.go:202: http740 family=B limit=64 round=0 h2=false connections=32 active_peak=31 h1=128 h2_requests=0 bytes=16384000 wall=112.388665ms p95=80.312213ms alloc=48341200
+    zeros3_backlog_http740_test.go:202: http740 family=B limit=64 round=0 h2=true connections=32 active_peak=32 h1=0 h2_requests=128 bytes=16384000 wall=150.203741ms p95=90.066373ms alloc=46600664
+    zeros3_backlog_http740_test.go:202: http740 family=B limit=64 round=1 h2=true connections=32 active_peak=32 h1=0 h2_requests=128 bytes=16384000 wall=109.813711ms p95=70.322553ms alloc=49155896
+    zeros3_backlog_http740_test.go:202: http740 family=B limit=64 round=1 h2=false connections=53 active_peak=18 h1=128 h2_requests=0 bytes=16384000 wall=153.450915ms p95=121.260222ms alloc=51352976
+    zeros3_backlog_http740_test.go:202: http740 family=B limit=64 round=2 h2=false connections=35 active_peak=20 h1=128 h2_requests=0 bytes=16384000 wall=2.022107501s p95=1.677543245s alloc=49894960
+    zeros3_backlog_http740_test.go:202: http740 family=B limit=64 round=2 h2=true connections=32 active_peak=32 h1=0 h2_requests=128 bytes=16384000 wall=180.490429ms p95=107.690419ms alloc=54094064
+--- PASS: TestBacklogNativeTLSHTTP740 (9.74s)
+    --- PASS: TestBacklogNativeTLSHTTP740/A (5.66s)
+    --- PASS: TestBacklogNativeTLSHTTP740/B (4.08s)
+PASS

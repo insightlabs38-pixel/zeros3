@@ -1,0 +1,116 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -74842,6 +74842,22 @@
+ // prefetch (section 13g), once per half window. Local packs cost one locator
+ // lookup per chunk planned; a store that never offloaded returns at once.
+ func (m *manifestReader) prefetchRemote(i int) {
++	if backlogSlide738Mode != 0 {
++		if backlogSlide738Mode != 3 {
++			m.backlogPrefetch738(i)
++			return
++		}
++		// A reader that abandons its first 1 MiB pays precisely the stock
++		// initial planner. Only widen a continuing large range at a
++		// compressed primary record; raw or missing records remain stock.
++		if i >= m.aheadMid && m.m.start(i)-m.rng.start >= 2<<20 && m.rng.end+1-m.rng.start >= 8<<20 {
++			if loc, ok := m.primary(m.m.sum(i), m.m.length(i)); ok && int64(loc.stored)*4 < int64(loc.logical)*3 {
++				m.backlogPrefetch738(i)
++				return
++			}
++		}
++	}
++
+ 	if remoteBodyCount.Load() == 0 || i < m.aheadMid {
+ 		return
+ 	}
+@@ -74888,6 +74904,90 @@
+ 	m.plan.flush()
+ }
+ 
++// Test-only physical-page prefetch arm (unit 738). No production default.
++var backlogSlide738Mode int
++
++func (m *manifestReader) backlogPrefetch738(i int) {
++	if remoteBodyCount.Load() == 0 || i < m.aheadMid {
++		return
++	}
++	j, half := max(i, m.ahead), -1
++	var physical, logical int64
++	ahead := remoteAheadBytes
++	if rs, e := remoteStoreFor(m.s.root); e == nil {
++		ahead = rs.aheadBytes()
++	}
++	capLogical := max(ahead, min(4*ahead, 16<<20))
++	pages := map[wholePage]struct{}{}
++	bump := func(n int64) { physical += n }
++	for ; j < m.m.chunkCount() && m.m.start(j) <= m.rng.end && physical < ahead && logical < capLogical; j++ {
++		length := m.m.length(j)
++		logical += length
++		loc, ok := m.primary(m.m.sum(j), length)
++		if !ok {
++			bump(length)
++		} else {
++			b, seen := m.remotes[loc.pack]
++			if !seen {
++				if m.remotes == nil {
++					m.remotes = map[int32]*remoteBody{}
++				}
++				b = remoteBodyAt(m.pr.st.packs[loc.pack].path)
++				m.remotes[loc.pack] = b
++			}
++			if b == nil {
++				bump(length)
++			} else {
++				cs := m.m.start(j)
++				lo, hi := max(m.rng.start-cs, 0), min(m.rng.end+1-cs, length)
++				off, end, spanOK := m.pr.st.remoteSpanRange(loc, b, lo, hi)
++				if !spanOK || lo == 0 && hi == length {
++					off, end = int64(loc.off)-m.pr.st.packs[loc.pack].recHdr(), int64(loc.off)+int64(loc.stored)
++				}
++				for pg := (b.side.Offset + off) / remotePageBytes; pg <= (b.side.Offset+end-1)/remotePageBytes; pg++ {
++					key := wholePage{b, pg}
++					if _, ok := pages[key]; !ok {
++						pages[key] = struct{}{}
++						bump(remotePageBytes)
++					}
++				}
++				m.plan.add(b, off, end)
++			}
++		}
++		if half < 0 && (physical >= ahead/2 || logical >= capLogical/2) {
++			half = j
++		}
++	}
++	m.ahead, m.aheadMid = j, j
++	if half >= 0 {
++		m.aheadMid = half
++	}
++	if backlogSlide738Mode == 1 {
++		m.plan.flush()
++		return
++	}
++	// As for the existing whole verifier, post truly adjacent page runs only.
++	for b, rs := range m.plan.ranges {
++		delete(m.plan.ranges, b)
++		st, e := remoteStoreFor(b.root)
++		if e != nil {
++			continue
++		}
++		st.noteObject(b.side)
++		slices.SortFunc(rs, func(x, y [2]int64) int { return cmp.Compare(x[0], y[0]) })
++		run := rs[0]
++		for _, x := range rs[1:] {
++			if x[0]/remotePageBytes <= (run[1]-1)/remotePageBytes+1 {
++				run[1] = max(run[1], x[1])
++				continue
++			}
++			st.prefetch(b.side.Key, b.side.ObjectSize, [][2]int64{run})
++			run = x
++		}
++		st.prefetch(b.side.Key, b.side.ObjectSize, [][2]int64{run})
++	}
++}
++
+ // span serves [lo, hi) of chunk i, a part of it, from the blocks of a restartable
+ // primary record (codec 2); ok is false when the chunk is read whole as before.
+ func (m *manifestReader) span(i int, sum [32]byte, lo, hi int64) ([]byte, bool) {

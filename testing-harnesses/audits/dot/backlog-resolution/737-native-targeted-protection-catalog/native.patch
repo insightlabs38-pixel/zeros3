@@ -1,0 +1,120 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -142417,7 +142417,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "322ff716da8b4b6ec7a750e510951c4963e1de7c57ac3843b4987b7015fbc323"
++const rgProducerSource = "e4baaa71ed64464858f66eb3f820504c66ad7a64da34988e676503d70dcabf4e"
+ 
+ // END rgProducerSource
+ 
+@@ -174081,6 +174081,60 @@
+ 	return sets, nil
+ }
+ 
++// scanProtSetsFor inventories a single pack ID without parsing/statting other
++// packs' protection files, preserving the same
++// place order and sorted file-name order, canonical parse, size and stat rules.
++func scanProtSetsFor(p *protPlaces, id string) ([]*protSet, error) {
++	var sets []*protSet
++	prefix := id + "."
++	for i, d := range p.all {
++		dir, e := os.Open(d.dir)
++		if e != nil {
++			if d.local && os.IsNotExist(e) {
++				continue
++			}
++			return nil, e
++		}
++		var matches []os.DirEntry
++		for {
++			rows, e := dir.ReadDir(256)
++			for _, x := range rows {
++				if strings.HasPrefix(x.Name(), prefix) {
++					matches = append(matches, x)
++				}
++			}
++			if e == io.EOF {
++				break
++			}
++			if e != nil {
++				dir.Close()
++				return nil, e
++			}
++		}
++		dir.Close()
++		slices.SortFunc(matches, func(a, b os.DirEntry) int { return strings.Compare(a.Name(), b.Name()) })
++		for _, x := range matches {
++			f, ok := parseProtFileName(x.Name())
++			if !ok || f.id != id {
++				continue
++			}
++			info, e := x.Info()
++			if e != nil {
++				continue
++			}
++			f.place, f.size = i, info.Size()
++			g := protGeom{k: f.k, m: f.m, slice: f.slice}
++			j := slices.IndexFunc(sets, func(ps *protSet) bool { return ps.is(g) })
++			if j < 0 {
++				j = len(sets)
++				sets = append(sets, &protSet{id: f.id, k: f.k, m: f.m, slice: f.slice})
++			}
++			sets[j].files = append(sets[j].files, f)
++		}
++	}
++	return sets, nil
++}
++
+ // ---- encoding ------------------------------------------------------------------------------------------------------
+ 
+ type protEncodeStats struct {
+@@ -178242,13 +178296,13 @@
+ 		return 0, 0, err
+ 	}
+ 	defer p.close()
+-	sets, err := scanProtSets(p)
++	sets, err := scanProtSetsFor(p, info.id)
+ 	if err != nil {
+ 		return 0, 0, err
+ 	}
+ 	err = errors.New("protect: the pack has no set")
+ 	pub := func(staged string, _ packInfo, _ []packEntry) error { return publish(staged) }
+-	for _, ps := range sets[info.id] {
++	for _, ps := range sets {
+ 		var rep protRepairReport
+ 		if protExists(info.path) {
+ 			_, err = protRepairPack(s.root, packInventoryFile{t: info.tier, path: info.path, name: info.id + packFileSuffix}, ps, p, &rep, pace, pub)
+@@ -178529,7 +178583,7 @@
+ 		return err
+ 	}
+ 	defer p.close()
+-	sets, err := scanProtSets(p)
++	sets, err := scanProtSetsFor(p, info.id)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -178538,7 +178592,7 @@
+ 		pack = ""
+ 	}
+ 	err = errors.New("protect: the pack has no set")
+-	for _, ps := range sets[info.id] {
++	for _, ps := range sets {
+ 		var r *protReader
+ 		if r, err = openProtSet(ps, p, pack); err != nil {
+ 			continue
+@@ -178737,11 +178791,11 @@
+ 	if len(p.missing) > 0 {
+ 		return fmt.Errorf("missing domains: %s", strings.Join(p.missing, ", "))
+ 	}
+-	sets, err := scanProtSets(p)
++	sets, err := scanProtSetsFor(p, info.id)
+ 	if err != nil {
+ 		return err
+ 	}
+-	for _, ps := range sets[info.id] {
++	for _, ps := range sets {
+ 		if ps.k != old.k || ps.m != old.m || ps.slice != old.slice {
+ 			continue
+ 		}
