@@ -221150,9 +221150,17 @@ func (s *Store) snapshotImportDiff(what, since string, body []byte) (o snapshotO
 		err       error
 	}
 	var recs []record
+	total := 0
 	for r.err == nil && len(r.rest) > 0 {
-		at := r.count(len(was))
-		recs = append(recs, record{at: at, data: r.take(r.count(maxBundleManifest))})
+		x := record{at: r.count(len(was)), data: r.take(r.count(maxBundleManifest))}
+		n := len(x.data)
+		if x.at > 0 { // edits say first how long their result is; a few bytes can stand for many
+			n = (&binaryManifestReader{rest: x.data}).count(maxBundleManifest)
+		}
+		if total += 72 + n; len(recs) > 0 && total > snapManifestBatch {
+			return o, capErr("too many manifests in one message")
+		}
+		recs = append(recs, x)
 	}
 	if r.err != nil {
 		return o, capErr("malformed list of manifests")
@@ -221189,9 +221197,6 @@ func (s *Store) snapshotImportDiff(what, since string, body []byte) (o snapshotO
 			}
 			if x.malformed {
 				return o, capErr("malformed manifest")
-			}
-			if len(full) > 0 && len(full)+72+len(x.data) > snapManifestBatch+72 {
-				return o, capErr("too many manifests in one message")
 			}
 			full = appendSnapManifest(full, x.ref, x.data)
 			x.data = nil

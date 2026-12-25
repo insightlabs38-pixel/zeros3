@@ -14,3 +14,5 @@ Expected, states 2-4, sums over states, medians of rounds:
 5. `proven` reads back at most 1.15 of the content sent plus the manifests of the state, and costs at most 1.35 of `new` in time; reading everything while the server runs takes at
    most 0.5 of the pin's `capture verify` with the store stopped.
 6. Every damaged chunk that the newest capture needs is counted, all are mended, and every restore from every arm is equal, with both engines.
+
+Changed before the first run: istio v1.27 is not served by the module proxy (404); k8s.io/client-go v0.34.0-3 takes its place as the tree.

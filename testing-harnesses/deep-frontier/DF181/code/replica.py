@@ -15,7 +15,7 @@ SETS = {  # documents, disk, tree: module and versions, the part below a directo
                 disk=("golang.org/x/tools", ["v0.40.0", "v0.41.0", "v0.42.0"], ""), tree=("golang.org/x/net", ["v0.47.0", "v0.48.0", "v0.49.0"], "")),
     "held": dict(docs=("github.com/cilium/cilium", ["v1.18.0", "v1.18.1", "v1.18.2", "v1.18.3"], ""),
                  disk=("github.com/prometheus/prometheus", ["v0.304.0", "v0.305.0", "v0.306.0", "v0.307.0"], ""),
-                 tree=("istio.io/istio", ["v1.27.0", "v1.27.1", "v1.27.2", "v1.27.3"], "")),
+                 tree=("k8s.io/client-go", ["v0.34.0", "v0.34.1", "v0.34.2", "v0.34.3"], "")),
 }
 SRC = os.environ.get("DF181_SRC", "/root/df181/modules")
 

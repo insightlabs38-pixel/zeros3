@@ -150,6 +150,17 @@ func TestDF181Differences(t *testing.T) {
 			t.Fatalf("against another snapshot: %v", err)
 		}
 	}
+	// Two keys whose common part ends inside a character, and a snapshot of nothing, written as null or as [].
+	accents := []snapshotEntryV1{df181Row(rng, "caf\u00e8"), df181Row(rng, "caf\u00e9")}
+	for _, rows := range [][]snapshotEntryV1{accents, nil, {}} {
+		old, oldFrame := desc(nil)
+		d, frame := desc(rows)
+		b, err := encodeSnapDiff(&old, &d, oldFrame, frame)
+		mustOK(t, err)
+		if _, got, err := decodeSnapDiff(b, &old, oldFrame); err != nil || !bytes.Equal(got, frame) {
+			t.Fatalf("%v: %v", rows, err)
+		}
+	}
 	// A manifest that rows of the old and of a new key share is not agreed.
 	a, _ := desc([]snapshotEntryV1{df181Row(rng, "a")})
 	e := a.Entries[0]
@@ -294,6 +305,21 @@ func TestDF181SnapshotTransfer(t *testing.T) {
 	}
 	if r, err := transferRoot(rootTransferConfig{Source: p.ca, Dest: p.cb, Snapshot: true, ID: s2, Workers: 1}); err != nil || r.Status != "present" {
 		t.Fatalf("%+v %v", r, err)
+	}
+
+	// Messages that are not what they say. Many small edits cannot stand for more than one message holds.
+	msg := func(n int, rec ...byte) []byte {
+		out := append([]byte(snapManMagic), 0, byte(n))
+		for range n {
+			out = append(out, rec...)
+		}
+		return out
+	}
+	huge := binary.AppendUvarint(nil, 60<<20)
+	for i, m := range [][]byte{nil, []byte("ZSSM"), msg(1, 0, 2, '{', '}'), msg(1, 0, 9, 'x'), msg(1, 1, 3, 4, 0, 0), msg(1, 255), msg(9, append([]byte{1, byte(len(huge))}, huge...)...)} {
+		if _, err := b.snapshotImportDiff("manifests", s2, m); !errors.Is(err, errVolumeArgument) || i == 6 && !strings.Contains(err.Error(), "too many") {
+			t.Fatalf("message %d: %v", i, err)
+		}
 	}
 
 	// The named snapshot is gone at the source, or at the destination: another one, or the whole.
@@ -555,6 +581,24 @@ func TestDF181CheckBodies(t *testing.T) {
 	if r := df181Check(t, l.s, archiveRoot{Kind: "snapshot", ID: id}, archiveRoot{}); !hit || r.Damage == 0 {
 		t.Fatalf("%v %+v", hit, r)
 	}
+}
+
+// What only a protection set can still decode is served, but a check calls it damaged.
+func TestDF181CheckProtected(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	l := newDF141Lab(t, 0, 8, 2)
+	s, _ := df157Serve(t, l.dir)
+	root := archiveRoot{Kind: "snapshot", ID: df140Snap(t, s, "b")}
+	if r := df181Check(t, s, root, archiveRoot{}); r.Damage != 0 {
+		t.Fatalf("%+v", r)
+	}
+	pack := l.packs(t)[0]
+	df141Overwrite(t, pack, int64(len(df141Read(t, pack))/3), make([]byte, 9000))
+	r := df181Check(t, s, root, archiveRoot{})
+	if n := df157Exact(t, s, l.roots); n != 0 || r.Damage == 0 {
+		t.Fatalf("%d objects cannot be read, %+v", n, r)
+	}
+	mustOK(t, s.Close())
 }
 
 // A replica follows its source through pruning, interruption and deletions, keeps older captures restorable, proves each

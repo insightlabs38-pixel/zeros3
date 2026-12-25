@@ -662,7 +662,15 @@ func TestDF163TransferRefusals(t *testing.T) {
 	_, err = send(v.Volume, 3)
 	mustOK(t, err)
 	mustOK(t, a.VolumeDeleteGeneration(v.Volume, 3))
-	_, err = send(v.Volume, 4)
+	// Generation 4 names 3 as its parent, which is enough (DF181). With 4 gone, too, nothing shows that 5 comes from 3.
+	w, err = a.VolumeOpenWriter(v.Volume, 0)
+	mustOK(t, err)
+	_, err = w.WriteAt([]byte("five"), 0)
+	mustOK(t, err)
+	_, err = w.Commit()
+	mustOK(t, errors.Join(err, w.Close()))
+	mustOK(t, a.VolumeDeleteGeneration(v.Volume, 4))
+	_, err = send(v.Volume, 5)
 	refused("base gone at the source", err, "no longer has generation 3")
 
 	// An open writer or its flushed edits at the destination.
