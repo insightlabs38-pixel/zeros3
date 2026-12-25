@@ -1,0 +1,68 @@
+File: zs-markprofile457-final.test
+Build ID: 347045df173d5b46398f1940c7f9f51f8b520d4e
+Type: alloc_space
+Time: 2026-12-23 13:07:31 EST
+Showing nodes accounting for 2224.55kB, 100% of 2224.55kB total
+      flat  flat%   sum%        cum   cum%
+  322.17kB 14.48% 14.48%   322.17kB 14.48%  compress/flate.(*fastGen).addBlock
+  271.96kB 12.23% 26.71%   864.72kB 38.87%  runtime/pprof.(*profileBuilder).emitLocation
+  268.34kB 12.06% 38.77%   524.03kB 23.56%  compress/flate.NewWriter (inline)
+  218.78kB  9.83% 48.61%   218.78kB  9.83%  runtime/pprof.(*protobuf).string (inline)
+  206.29kB  9.27% 57.88%   206.29kB  9.27%  command-line-arguments.(*reachabilityResult).materializeChunkMaps
+  192.28kB  8.64% 66.52%   192.28kB  8.64%  runtime/pprof.allFrames
+  154.45kB  6.94% 73.47%   154.45kB  6.94%  compress/flate.newFastEnc (inline)
+  128.11kB  5.76% 79.22%   128.11kB  5.76%  command-line-arguments.(*packState).readPackedRecordP
+  101.25kB  4.55% 83.78%   255.69kB 11.49%  compress/flate.(*compressor).init
+   96.03kB  4.32% 88.09%    96.03kB  4.32%  bufio.NewReaderSize (inline)
+   68.74kB  3.09% 91.18%    68.74kB  3.09%  runtime/pprof.(*profileBuilder).stringIndex (inline)
+   68.08kB  3.06% 94.24%    68.08kB  3.06%  os.init.func1
+   64.04kB  2.88% 97.12%    64.04kB  2.88%  internal/bytealg.MakeNoZero
+   64.03kB  2.88%   100%   192.14kB  8.64%  command-line-arguments.(*Store).analyzeManifest
+         0     0%   100%    64.04kB  2.88%  command-line-arguments.(*Store).Volumes (inline)
+         0     0%   100%    64.04kB  2.88%  command-line-arguments.(*Store).captureVolumes
+         0     0%   100%   128.11kB  5.76%  command-line-arguments.(*Store).casReadH
+         0     0%   100%   128.11kB  5.76%  command-line-arguments.(*Store).loadManifestBytesV
+         0     0%   100%   228.15kB 10.26%  command-line-arguments.(*Store).reachabilityScan (inline)
+         0     0%   100%   228.15kB 10.26%  command-line-arguments.(*Store).reachabilityScanOpts
+         0     0%   100%   192.14kB  8.64%  command-line-arguments.(*Store).reachabilityScanOpts.func6.func3
+         0     0%   100%    64.04kB  2.88%  command-line-arguments.(*Store).rootIDs
+         0     0%   100%    68.08kB  3.06%  command-line-arguments.(*Store).scanSnapshotCatalog (inline)
+         0     0%   100%    68.08kB  3.06%  command-line-arguments.(*Store).scanSnapshotCatalogWithPageReuse
+         0     0%   100%    68.08kB  3.06%  command-line-arguments.(*Store).scanSnapshotRoots
+         0     0%   100%    96.03kB  4.32%  command-line-arguments.(*journalLog).scan
+         0     0%   100%    96.03kB  4.32%  command-line-arguments.(*journalLog).scan.func1 (inline)
+         0     0%   100%   128.11kB  5.76%  command-line-arguments.(*packState).readPackedRecord (inline)
+         0     0%   100%   128.11kB  5.76%  command-line-arguments.(*packState).readPackedT (inline)
+         0     0%   100%  2032.41kB 91.36%  command-line-arguments.TestBacklogMarkProfile457.func1
+         0     0%   100%  1597.96kB 71.83%  command-line-arguments.mp457Profile
+         0     0%   100%    96.03kB  4.32%  command-line-arguments.newSectionReader
+         0     0%   100%   192.14kB  8.64%  command-line-arguments.parallelForState[go.shape.*uint8].func1
+         0     0%   100%    96.03kB  4.32%  command-line-arguments.replayJournalFn
+         0     0%   100%    96.03kB  4.32%  command-line-arguments.replayJournalRange
+         0     0%   100%    96.03kB  4.32%  command-line-arguments.replayJournalTail
+         0     0%   100%    96.03kB  4.32%  command-line-arguments.scanJournalFrames
+         0     0%   100%    96.03kB  4.32%  command-line-arguments.scanJournalRange
+         0     0%   100%   322.17kB 14.48%  compress/flate.(*Writer).Close (inline)
+         0     0%   100%   322.17kB 14.48%  compress/flate.(*compressor).close
+         0     0%   100%   322.17kB 14.48%  compress/flate.(*compressor).deflateFast
+         0     0%   100%   322.17kB 14.48%  compress/flate.(*fastEncL1).encode
+         0     0%   100%   322.17kB 14.48%  compress/gzip.(*Writer).Close
+         0     0%   100%   524.03kB 23.56%  compress/gzip.(*Writer).Write
+         0     0%   100%    68.08kB  3.06%  os.(*File).ReadDir
+         0     0%   100%    68.08kB  3.06%  os.(*File).readdir
+         0     0%   100%    68.08kB  3.06%  os.ReadDir
+         0     0%   100%    64.04kB  2.88%  path/filepath.Join (inline)
+         0     0%   100%    64.04kB  2.88%  path/filepath.join
+         0     0%   100%  1597.96kB 71.83%  runtime/pprof.(*Profile).WriteTo
+         0     0%   100%     1057kB 47.52%  runtime/pprof.(*profileBuilder).appendLocsForStack
+         0     0%   100%   540.95kB 24.32%  runtime/pprof.(*profileBuilder).build
+         0     0%   100%   524.03kB 23.56%  runtime/pprof.(*profileBuilder).flush
+         0     0%   100%   218.78kB  9.83%  runtime/pprof.(*protobuf).strings
+         0     0%   100%  1597.96kB 71.83%  runtime/pprof.writeAlloc
+         0     0%   100%  1597.96kB 71.83%  runtime/pprof.writeHeapInternal
+         0     0%   100%  1597.96kB 71.83%  runtime/pprof.writeHeapProto
+         0     0%   100%    64.04kB  2.88%  strings.(*Builder).Grow
+         0     0%   100%    64.04kB  2.88%  strings.(*Builder).grow
+         0     0%   100%    64.04kB  2.88%  strings.Join
+         0     0%   100%    68.08kB  3.06%  sync.(*Pool).Get
+         0     0%   100%  2032.41kB 91.36%  testing.tRunner

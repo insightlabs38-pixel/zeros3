@@ -1,0 +1,5 @@
+# 459: non-region serial union-index refinement
+
+Unit459: DF53 D53-I6 non-region serial refine additional exact union-index candidate, actual three-version Go and ELF histories and explicitly composed synthetic two-source target. Normal native apply and whole/range/deep/reopen exact in all six arms. Actual Go/ELF no eligible union build, stock/candidate exact same 15 options and planned1,629,820/4,518,018, physical1,679,360/4,100,096 bytes. Composed one eligible union build adds one candidate (19→20), but same chosen plan2,183,396 and physical1,957,888 bytes, 3 deltas applied, identical read model. Single paired elapsed 3.84/3.84s composed; actual no-trigger timing noise, range time variable. No general benefit or qualifying natural multi-source cohort; retain reference, not native adoption. Future investigate actual naturally composed histories where serial refinement has eligible base pairs, not synthetic overfitting. 124 independently qualified/81 remotely published.
+
+Exact DF151 owner source 41fabe8c60e7769a411d3dde0321347790e42840. Test-only reference patch, source, build and exact focused receipts included. No cumulative or default change.

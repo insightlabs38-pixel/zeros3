@@ -1,0 +1,175 @@
+=== RUN   TestBacklogCDCWord458Exact
+--- PASS: TestBacklogCDCWord458Exact (0.10s)
+=== RUN   TestBacklogCDCWord458Actual
+=== RUN   TestBacklogCDCWord458Actual/zero
+    zeros3_backlog_cdcword458_test.go:216: family=zero mode=0 rep=0 bytes=67108864 cuts=256 wall=37.410256ms
+    zeros3_backlog_cdcword458_test.go:216: family=zero mode=1 rep=0 bytes=67108864 cuts=256 wall=23.76465ms
+    zeros3_backlog_cdcword458_test.go:216: family=zero mode=2 rep=0 bytes=67108864 cuts=256 wall=36.038236ms
+    zeros3_backlog_cdcword458_test.go:216: family=zero mode=1 rep=1 bytes=67108864 cuts=256 wall=21.426161ms
+    zeros3_backlog_cdcword458_test.go:216: family=zero mode=2 rep=1 bytes=67108864 cuts=256 wall=29.481294ms
+    zeros3_backlog_cdcword458_test.go:216: family=zero mode=0 rep=1 bytes=67108864 cuts=256 wall=36.938094ms
+    zeros3_backlog_cdcword458_test.go:216: family=zero mode=2 rep=2 bytes=67108864 cuts=256 wall=26.557751ms
+    zeros3_backlog_cdcword458_test.go:216: family=zero mode=0 rep=2 bytes=67108864 cuts=256 wall=39.452339ms
+    zeros3_backlog_cdcword458_test.go:216: family=zero mode=1 rep=2 bytes=67108864 cuts=256 wall=28.157481ms
+    zeros3_backlog_cdcword458_test.go:216: family=zero mode=0 rep=3 bytes=67108864 cuts=256 wall=32.573492ms
+    zeros3_backlog_cdcword458_test.go:216: family=zero mode=1 rep=3 bytes=67108864 cuts=256 wall=23.659832ms
+    zeros3_backlog_cdcword458_test.go:216: family=zero mode=2 rep=3 bytes=67108864 cuts=256 wall=21.827711ms
+    zeros3_backlog_cdcword458_test.go:216: family=zero mode=1 rep=4 bytes=67108864 cuts=256 wall=24.831881ms
+    zeros3_backlog_cdcword458_test.go:216: family=zero mode=2 rep=4 bytes=67108864 cuts=256 wall=20.874307ms
+    zeros3_backlog_cdcword458_test.go:216: family=zero mode=0 rep=4 bytes=67108864 cuts=256 wall=46.964568ms
+=== RUN   TestBacklogCDCWord458Actual/period2
+    zeros3_backlog_cdcword458_test.go:216: family=period2 mode=0 rep=0 bytes=67108864 cuts=256 wall=42.008899ms
+    zeros3_backlog_cdcword458_test.go:216: family=period2 mode=1 rep=0 bytes=67108864 cuts=256 wall=28.48142ms
+    zeros3_backlog_cdcword458_test.go:216: family=period2 mode=2 rep=0 bytes=67108864 cuts=256 wall=34.604982ms
+    zeros3_backlog_cdcword458_test.go:216: family=period2 mode=1 rep=1 bytes=67108864 cuts=256 wall=37.99863ms
+    zeros3_backlog_cdcword458_test.go:216: family=period2 mode=2 rep=1 bytes=67108864 cuts=256 wall=29.792079ms
+    zeros3_backlog_cdcword458_test.go:216: family=period2 mode=0 rep=1 bytes=67108864 cuts=256 wall=44.970583ms
+    zeros3_backlog_cdcword458_test.go:216: family=period2 mode=2 rep=2 bytes=67108864 cuts=256 wall=30.771678ms
+    zeros3_backlog_cdcword458_test.go:216: family=period2 mode=0 rep=2 bytes=67108864 cuts=256 wall=53.416806ms
+    zeros3_backlog_cdcword458_test.go:216: family=period2 mode=1 rep=2 bytes=67108864 cuts=256 wall=34.586108ms
+    zeros3_backlog_cdcword458_test.go:216: family=period2 mode=0 rep=3 bytes=67108864 cuts=256 wall=40.529555ms
+    zeros3_backlog_cdcword458_test.go:216: family=period2 mode=1 rep=3 bytes=67108864 cuts=256 wall=33.326723ms
+    zeros3_backlog_cdcword458_test.go:216: family=period2 mode=2 rep=3 bytes=67108864 cuts=256 wall=27.881524ms
+    zeros3_backlog_cdcword458_test.go:216: family=period2 mode=1 rep=4 bytes=67108864 cuts=256 wall=19.433954ms
+    zeros3_backlog_cdcword458_test.go:216: family=period2 mode=2 rep=4 bytes=67108864 cuts=256 wall=20.983944ms
+    zeros3_backlog_cdcword458_test.go:216: family=period2 mode=0 rep=4 bytes=67108864 cuts=256 wall=42.451671ms
+=== RUN   TestBacklogCDCWord458Actual/period4
+    zeros3_backlog_cdcword458_test.go:216: family=period4 mode=0 rep=0 bytes=67108864 cuts=256 wall=33.703221ms
+    zeros3_backlog_cdcword458_test.go:216: family=period4 mode=1 rep=0 bytes=67108864 cuts=256 wall=23.301712ms
+    zeros3_backlog_cdcword458_test.go:216: family=period4 mode=2 rep=0 bytes=67108864 cuts=256 wall=22.261511ms
+    zeros3_backlog_cdcword458_test.go:216: family=period4 mode=1 rep=1 bytes=67108864 cuts=256 wall=23.526996ms
+    zeros3_backlog_cdcword458_test.go:216: family=period4 mode=2 rep=1 bytes=67108864 cuts=256 wall=23.781846ms
+    zeros3_backlog_cdcword458_test.go:216: family=period4 mode=0 rep=1 bytes=67108864 cuts=256 wall=395.323755ms
+    zeros3_backlog_cdcword458_test.go:216: family=period4 mode=2 rep=2 bytes=67108864 cuts=256 wall=198.089576ms
+    zeros3_backlog_cdcword458_test.go:216: family=period4 mode=0 rep=2 bytes=67108864 cuts=256 wall=34.795281ms
+    zeros3_backlog_cdcword458_test.go:216: family=period4 mode=1 rep=2 bytes=67108864 cuts=256 wall=31.158541ms
+    zeros3_backlog_cdcword458_test.go:216: family=period4 mode=0 rep=3 bytes=67108864 cuts=256 wall=39.699602ms
+    zeros3_backlog_cdcword458_test.go:216: family=period4 mode=1 rep=3 bytes=67108864 cuts=256 wall=22.80404ms
+    zeros3_backlog_cdcword458_test.go:216: family=period4 mode=2 rep=3 bytes=67108864 cuts=256 wall=21.161431ms
+    zeros3_backlog_cdcword458_test.go:216: family=period4 mode=1 rep=4 bytes=67108864 cuts=256 wall=19.757672ms
+    zeros3_backlog_cdcword458_test.go:216: family=period4 mode=2 rep=4 bytes=67108864 cuts=256 wall=28.828293ms
+    zeros3_backlog_cdcword458_test.go:216: family=period4 mode=0 rep=4 bytes=67108864 cuts=256 wall=38.26378ms
+=== RUN   TestBacklogCDCWord458Actual/period5
+    zeros3_backlog_cdcword458_test.go:216: family=period5 mode=0 rep=0 bytes=67108800 cuts=256 wall=34.412332ms
+    zeros3_backlog_cdcword458_test.go:216: family=period5 mode=1 rep=0 bytes=67108800 cuts=256 wall=47.097008ms
+    zeros3_backlog_cdcword458_test.go:216: family=period5 mode=2 rep=0 bytes=67108800 cuts=256 wall=34.050385ms
+    zeros3_backlog_cdcword458_test.go:216: family=period5 mode=1 rep=1 bytes=67108800 cuts=256 wall=50.196977ms
+    zeros3_backlog_cdcword458_test.go:216: family=period5 mode=2 rep=1 bytes=67108800 cuts=256 wall=46.256264ms
+    zeros3_backlog_cdcword458_test.go:216: family=period5 mode=0 rep=1 bytes=67108800 cuts=256 wall=52.219159ms
+    zeros3_backlog_cdcword458_test.go:216: family=period5 mode=2 rep=2 bytes=67108800 cuts=256 wall=40.711274ms
+    zeros3_backlog_cdcword458_test.go:216: family=period5 mode=0 rep=2 bytes=67108800 cuts=256 wall=37.843231ms
+    zeros3_backlog_cdcword458_test.go:216: family=period5 mode=1 rep=2 bytes=67108800 cuts=256 wall=52.457945ms
+    zeros3_backlog_cdcword458_test.go:216: family=period5 mode=0 rep=3 bytes=67108800 cuts=256 wall=73.607242ms
+    zeros3_backlog_cdcword458_test.go:216: family=period5 mode=1 rep=3 bytes=67108800 cuts=256 wall=46.198172ms
+    zeros3_backlog_cdcword458_test.go:216: family=period5 mode=2 rep=3 bytes=67108800 cuts=256 wall=38.648656ms
+    zeros3_backlog_cdcword458_test.go:216: family=period5 mode=1 rep=4 bytes=67108800 cuts=256 wall=47.849384ms
+    zeros3_backlog_cdcword458_test.go:216: family=period5 mode=2 rep=4 bytes=67108800 cuts=256 wall=32.926108ms
+    zeros3_backlog_cdcword458_test.go:216: family=period5 mode=0 rep=4 bytes=67108800 cuts=256 wall=36.263807ms
+=== RUN   TestBacklogCDCWord458Actual/two-symbol
+    zeros3_backlog_cdcword458_test.go:216: family=two-symbol mode=0 rep=0 bytes=67108864 cuts=1008 wall=27.541481ms
+    zeros3_backlog_cdcword458_test.go:216: family=two-symbol mode=1 rep=0 bytes=67108864 cuts=1008 wall=40.980796ms
+    zeros3_backlog_cdcword458_test.go:216: family=two-symbol mode=2 rep=0 bytes=67108864 cuts=1008 wall=28.45532ms
+    zeros3_backlog_cdcword458_test.go:216: family=two-symbol mode=1 rep=1 bytes=67108864 cuts=1008 wall=51.303142ms
+    zeros3_backlog_cdcword458_test.go:216: family=two-symbol mode=2 rep=1 bytes=67108864 cuts=1008 wall=37.00516ms
+    zeros3_backlog_cdcword458_test.go:216: family=two-symbol mode=0 rep=1 bytes=67108864 cuts=1008 wall=32.466945ms
+    zeros3_backlog_cdcword458_test.go:216: family=two-symbol mode=2 rep=2 bytes=67108864 cuts=1008 wall=34.726502ms
+    zeros3_backlog_cdcword458_test.go:216: family=two-symbol mode=0 rep=2 bytes=67108864 cuts=1008 wall=29.870376ms
+    zeros3_backlog_cdcword458_test.go:216: family=two-symbol mode=1 rep=2 bytes=67108864 cuts=1008 wall=43.862636ms
+    zeros3_backlog_cdcword458_test.go:216: family=two-symbol mode=0 rep=3 bytes=67108864 cuts=1008 wall=31.746538ms
+    zeros3_backlog_cdcword458_test.go:216: family=two-symbol mode=1 rep=3 bytes=67108864 cuts=1008 wall=48.301536ms
+    zeros3_backlog_cdcword458_test.go:216: family=two-symbol mode=2 rep=3 bytes=67108864 cuts=1008 wall=30.021173ms
+    zeros3_backlog_cdcword458_test.go:216: family=two-symbol mode=1 rep=4 bytes=67108864 cuts=1008 wall=46.9357ms
+    zeros3_backlog_cdcword458_test.go:216: family=two-symbol mode=2 rep=4 bytes=67108864 cuts=1008 wall=28.959ms
+    zeros3_backlog_cdcword458_test.go:216: family=two-symbol mode=0 rep=4 bytes=67108864 cuts=1008 wall=28.027665ms
+=== RUN   TestBacklogCDCWord458Actual/random
+    zeros3_backlog_cdcword458_test.go:216: family=random mode=0 rep=0 bytes=67108864 cuts=992 wall=29.429375ms
+    zeros3_backlog_cdcword458_test.go:216: family=random mode=1 rep=0 bytes=67108864 cuts=992 wall=35.204011ms
+    zeros3_backlog_cdcword458_test.go:216: family=random mode=2 rep=0 bytes=67108864 cuts=992 wall=34.152319ms
+    zeros3_backlog_cdcword458_test.go:216: family=random mode=1 rep=1 bytes=67108864 cuts=992 wall=37.349745ms
+    zeros3_backlog_cdcword458_test.go:216: family=random mode=2 rep=1 bytes=67108864 cuts=992 wall=28.200727ms
+    zeros3_backlog_cdcword458_test.go:216: family=random mode=0 rep=1 bytes=67108864 cuts=992 wall=27.007204ms
+    zeros3_backlog_cdcword458_test.go:216: family=random mode=2 rep=2 bytes=67108864 cuts=992 wall=29.299735ms
+    zeros3_backlog_cdcword458_test.go:216: family=random mode=0 rep=2 bytes=67108864 cuts=992 wall=27.48082ms
+    zeros3_backlog_cdcword458_test.go:216: family=random mode=1 rep=2 bytes=67108864 cuts=992 wall=44.247267ms
+    zeros3_backlog_cdcword458_test.go:216: family=random mode=0 rep=3 bytes=67108864 cuts=992 wall=37.258277ms
+    zeros3_backlog_cdcword458_test.go:216: family=random mode=1 rep=3 bytes=67108864 cuts=992 wall=35.863142ms
+    zeros3_backlog_cdcword458_test.go:216: family=random mode=2 rep=3 bytes=67108864 cuts=992 wall=24.266207ms
+    zeros3_backlog_cdcword458_test.go:216: family=random mode=1 rep=4 bytes=67108864 cuts=992 wall=37.664581ms
+    zeros3_backlog_cdcword458_test.go:216: family=random mode=2 rep=4 bytes=67108864 cuts=992 wall=656.098868ms
+    zeros3_backlog_cdcword458_test.go:216: family=random mode=0 rep=4 bytes=67108864 cuts=992 wall=38.384382ms
+=== RUN   TestBacklogCDCWord458Actual/sparse
+    zeros3_backlog_cdcword458_test.go:216: family=sparse mode=0 rep=0 bytes=67108864 cuts=272 wall=55.233905ms
+    zeros3_backlog_cdcword458_test.go:216: family=sparse mode=1 rep=0 bytes=67108864 cuts=272 wall=31.396229ms
+    zeros3_backlog_cdcword458_test.go:216: family=sparse mode=2 rep=0 bytes=67108864 cuts=272 wall=29.786129ms
+    zeros3_backlog_cdcword458_test.go:216: family=sparse mode=1 rep=1 bytes=67108864 cuts=272 wall=39.304921ms
+    zeros3_backlog_cdcword458_test.go:216: family=sparse mode=2 rep=1 bytes=67108864 cuts=272 wall=37.665868ms
+    zeros3_backlog_cdcword458_test.go:216: family=sparse mode=0 rep=1 bytes=67108864 cuts=272 wall=39.747154ms
+    zeros3_backlog_cdcword458_test.go:216: family=sparse mode=2 rep=2 bytes=67108864 cuts=272 wall=28.616124ms
+    zeros3_backlog_cdcword458_test.go:216: family=sparse mode=0 rep=2 bytes=67108864 cuts=272 wall=37.801166ms
+    zeros3_backlog_cdcword458_test.go:216: family=sparse mode=1 rep=2 bytes=67108864 cuts=272 wall=28.084631ms
+    zeros3_backlog_cdcword458_test.go:216: family=sparse mode=0 rep=3 bytes=67108864 cuts=272 wall=35.033289ms
+    zeros3_backlog_cdcword458_test.go:216: family=sparse mode=1 rep=3 bytes=67108864 cuts=272 wall=34.29475ms
+    zeros3_backlog_cdcword458_test.go:216: family=sparse mode=2 rep=3 bytes=67108864 cuts=272 wall=34.216402ms
+    zeros3_backlog_cdcword458_test.go:216: family=sparse mode=1 rep=4 bytes=67108864 cuts=272 wall=24.111113ms
+    zeros3_backlog_cdcword458_test.go:216: family=sparse mode=2 rep=4 bytes=67108864 cuts=272 wall=27.798168ms
+    zeros3_backlog_cdcword458_test.go:216: family=sparse mode=0 rep=4 bytes=67108864 cuts=272 wall=30.526447ms
+=== RUN   TestBacklogCDCWord458Actual/Go
+    zeros3_backlog_cdcword458_test.go:216: family=Go mode=0 rep=0 bytes=67108864 cuts=752 wall=30.589371ms
+    zeros3_backlog_cdcword458_test.go:216: family=Go mode=1 rep=0 bytes=67108864 cuts=752 wall=43.552258ms
+    zeros3_backlog_cdcword458_test.go:216: family=Go mode=2 rep=0 bytes=67108864 cuts=752 wall=30.20343ms
+    zeros3_backlog_cdcword458_test.go:216: family=Go mode=1 rep=1 bytes=67108864 cuts=752 wall=46.765052ms
+    zeros3_backlog_cdcword458_test.go:216: family=Go mode=2 rep=1 bytes=67108864 cuts=752 wall=34.873729ms
+    zeros3_backlog_cdcword458_test.go:216: family=Go mode=0 rep=1 bytes=67108864 cuts=752 wall=31.60899ms
+    zeros3_backlog_cdcword458_test.go:216: family=Go mode=2 rep=2 bytes=67108864 cuts=752 wall=36.248243ms
+    zeros3_backlog_cdcword458_test.go:216: family=Go mode=0 rep=2 bytes=67108864 cuts=752 wall=35.262786ms
+    zeros3_backlog_cdcword458_test.go:216: family=Go mode=1 rep=2 bytes=67108864 cuts=752 wall=46.660399ms
+    zeros3_backlog_cdcword458_test.go:216: family=Go mode=0 rep=3 bytes=67108864 cuts=752 wall=35.918805ms
+    zeros3_backlog_cdcword458_test.go:216: family=Go mode=1 rep=3 bytes=67108864 cuts=752 wall=42.993725ms
+    zeros3_backlog_cdcword458_test.go:216: family=Go mode=2 rep=3 bytes=67108864 cuts=752 wall=32.203448ms
+    zeros3_backlog_cdcword458_test.go:216: family=Go mode=1 rep=4 bytes=67108864 cuts=752 wall=47.748021ms
+    zeros3_backlog_cdcword458_test.go:216: family=Go mode=2 rep=4 bytes=67108864 cuts=752 wall=36.583238ms
+    zeros3_backlog_cdcword458_test.go:216: family=Go mode=0 rep=4 bytes=67108864 cuts=752 wall=33.269988ms
+=== RUN   TestBacklogCDCWord458Actual/ELF
+    zeros3_backlog_cdcword458_test.go:216: family=ELF mode=0 rep=0 bytes=67108864 cuts=848 wall=33.880049ms
+    zeros3_backlog_cdcword458_test.go:216: family=ELF mode=1 rep=0 bytes=67108864 cuts=848 wall=50.061422ms
+    zeros3_backlog_cdcword458_test.go:216: family=ELF mode=2 rep=0 bytes=67108864 cuts=848 wall=33.077183ms
+    zeros3_backlog_cdcword458_test.go:216: family=ELF mode=1 rep=1 bytes=67108864 cuts=848 wall=39.750179ms
+    zeros3_backlog_cdcword458_test.go:216: family=ELF mode=2 rep=1 bytes=67108864 cuts=848 wall=32.432072ms
+    zeros3_backlog_cdcword458_test.go:216: family=ELF mode=0 rep=1 bytes=67108864 cuts=848 wall=36.570974ms
+    zeros3_backlog_cdcword458_test.go:216: family=ELF mode=2 rep=2 bytes=67108864 cuts=848 wall=30.290826ms
+    zeros3_backlog_cdcword458_test.go:216: family=ELF mode=0 rep=2 bytes=67108864 cuts=848 wall=35.75933ms
+    zeros3_backlog_cdcword458_test.go:216: family=ELF mode=1 rep=2 bytes=67108864 cuts=848 wall=42.50428ms
+    zeros3_backlog_cdcword458_test.go:216: family=ELF mode=0 rep=3 bytes=67108864 cuts=848 wall=33.19249ms
+    zeros3_backlog_cdcword458_test.go:216: family=ELF mode=1 rep=3 bytes=67108864 cuts=848 wall=46.523728ms
+    zeros3_backlog_cdcword458_test.go:216: family=ELF mode=2 rep=3 bytes=67108864 cuts=848 wall=33.064156ms
+    zeros3_backlog_cdcword458_test.go:216: family=ELF mode=1 rep=4 bytes=67108864 cuts=848 wall=45.920898ms
+    zeros3_backlog_cdcword458_test.go:216: family=ELF mode=2 rep=4 bytes=67108864 cuts=848 wall=35.194047ms
+    zeros3_backlog_cdcword458_test.go:216: family=ELF mode=0 rep=4 bytes=67108864 cuts=848 wall=32.134213ms
+=== RUN   TestBacklogCDCWord458Actual/CLDR
+    zeros3_backlog_cdcword458_test.go:216: family=CLDR mode=0 rep=0 bytes=67108864 cuts=320 wall=40.075519ms
+    zeros3_backlog_cdcword458_test.go:216: family=CLDR mode=1 rep=0 bytes=67108864 cuts=320 wall=96.90017ms
+    zeros3_backlog_cdcword458_test.go:216: family=CLDR mode=2 rep=0 bytes=67108864 cuts=320 wall=863.036904ms
+    zeros3_backlog_cdcword458_test.go:216: family=CLDR mode=1 rep=1 bytes=67108864 cuts=320 wall=56.266157ms
+    zeros3_backlog_cdcword458_test.go:216: family=CLDR mode=2 rep=1 bytes=67108864 cuts=320 wall=32.832297ms
+    zeros3_backlog_cdcword458_test.go:216: family=CLDR mode=0 rep=1 bytes=67108864 cuts=320 wall=33.619786ms
+    zeros3_backlog_cdcword458_test.go:216: family=CLDR mode=2 rep=2 bytes=67108864 cuts=320 wall=34.025658ms
+    zeros3_backlog_cdcword458_test.go:216: family=CLDR mode=0 rep=2 bytes=67108864 cuts=320 wall=34.076294ms
+    zeros3_backlog_cdcword458_test.go:216: family=CLDR mode=1 rep=2 bytes=67108864 cuts=320 wall=65.798155ms
+    zeros3_backlog_cdcword458_test.go:216: family=CLDR mode=0 rep=3 bytes=67108864 cuts=320 wall=31.416691ms
+    zeros3_backlog_cdcword458_test.go:216: family=CLDR mode=1 rep=3 bytes=67108864 cuts=320 wall=48.524442ms
+    zeros3_backlog_cdcword458_test.go:216: family=CLDR mode=2 rep=3 bytes=67108864 cuts=320 wall=37.05099ms
+    zeros3_backlog_cdcword458_test.go:216: family=CLDR mode=1 rep=4 bytes=67108864 cuts=320 wall=60.994335ms
+    zeros3_backlog_cdcword458_test.go:216: family=CLDR mode=2 rep=4 bytes=67108864 cuts=320 wall=33.610051ms
+    zeros3_backlog_cdcword458_test.go:216: family=CLDR mode=0 rep=4 bytes=67108864 cuts=320 wall=35.225018ms
+--- PASS: TestBacklogCDCWord458Actual (7.88s)
+    --- PASS: TestBacklogCDCWord458Actual/zero (0.47s)
+    --- PASS: TestBacklogCDCWord458Actual/period2 (0.54s)
+    --- PASS: TestBacklogCDCWord458Actual/period4 (0.99s)
+    --- PASS: TestBacklogCDCWord458Actual/period5 (0.71s)
+    --- PASS: TestBacklogCDCWord458Actual/two-symbol (0.58s)
+    --- PASS: TestBacklogCDCWord458Actual/random (1.16s)
+    --- PASS: TestBacklogCDCWord458Actual/sparse (0.55s)
+    --- PASS: TestBacklogCDCWord458Actual/Go (0.61s)
+    --- PASS: TestBacklogCDCWord458Actual/ELF (0.59s)
+    --- PASS: TestBacklogCDCWord458Actual/CLDR (1.58s)
+PASS

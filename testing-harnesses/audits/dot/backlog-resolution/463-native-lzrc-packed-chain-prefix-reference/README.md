@@ -1,0 +1,5 @@
+# 463: exact packed LZRC chain prefix reference
+
+Unit463: DF102/DF51 independent exact native LZRC chain link+prefix reference, stores one wider link with exact four-byte prefix, no skipped candidates; dictionary/reset geometry exact tested plus actual native CLDR/Go/science/wheel with and without dictionary, every encoded record/fallback exact and all decoded outputs equal. Five rotated repeats median ms stock/packed CLDR55.17/55.31 and42.66/41.89, Go89.24/107.35 and96.91/97.65, science65.85/51.34 and100.19/87.12, wheel69.73/84.57 and91.65/89.60. Chain backing doubles 524,352→1,048,704 B unprimed and786,496→1,572,992 B dict. Strong scientific-specific CPU benefit but no general win, additional memory every encoder, no adoption. Preserve exact reference/test source; a different narrow geometry requires independent evidence, not retry same approach. 124 independently qualified/81 remotely published.
+
+Exact DF151 owner source 41fabe8c60e7769a411d3dde0321347790e42840, reference patch/actual native test receipts. No wire or default change.

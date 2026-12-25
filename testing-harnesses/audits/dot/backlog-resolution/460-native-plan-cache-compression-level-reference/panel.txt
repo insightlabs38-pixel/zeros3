@@ -1,0 +1,72 @@
+=== RUN   TestBacklogPlanZip460
+=== RUN   TestBacklogPlanZip460/Go
+    zeros3_backlog_planzip460_test.go:83: level=1 phase=cold cache_logical=443072 cache_physical=466944 compressed_raw=452944 compressed_out=442408 count=16 compress_ns=1692014 wall=853.944058ms work=83439140 plan=1639910 reuse=&{FeatureHits:0 FeatureMisses:3 ShortlistHits:0 ShortlistMisses:3 EstimateHits:0 EstimateMisses:0 OptionHits:0 OptionMisses:6 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:5 PriceHits:0 PriceMisses:3 Corrupt:0 Written:16 WrittenBytes:443072 Evicted:0 Skipped:0 Bytes:466944 Files:9 Entries:16}
+    zeros3_backlog_planzip460_test.go:87: level=1 kind=D entries=3 raw=198 encoded=219 compress_ns=44177
+    zeros3_backlog_planzip460_test.go:87: level=1 kind=F entries=3 raw=398090 encoded=398141 compress_ns=231289
+    zeros3_backlog_planzip460_test.go:87: level=1 kind=H entries=3 raw=521 encoded=542 compress_ns=433945
+    zeros3_backlog_planzip460_test.go:87: level=1 kind=P entries=6 raw=53999 encoded=43363 compress_ns=981312
+    zeros3_backlog_planzip460_test.go:87: level=1 kind=R entries=1 raw=136 encoded=143 compress_ns=3996
+    zeros3_backlog_planzip460_test.go:111: level=1 phase=warm cache_logical=443072 cache_physical=466944 wall=12.554322ms work=0 plan=1639910 writes=0 reuse=&{FeatureHits:3 FeatureMisses:0 ShortlistHits:3 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:6 OptionMisses:0 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:5 ReadMisses:0 PriceHits:3 PriceMisses:0 Corrupt:0 Written:0 WrittenBytes:0 Evicted:0 Skipped:0 Bytes:466944 Files:9 Entries:16}
+    zeros3_backlog_planzip460_test.go:83: level=3 phase=cold cache_logical=440402 cache_physical=462848 compressed_raw=452944 compressed_out=439738 count=16 compress_ns=2397388 wall=486.93344ms work=83439140 plan=1639910 reuse=&{FeatureHits:0 FeatureMisses:3 ShortlistHits:0 ShortlistMisses:3 EstimateHits:0 EstimateMisses:0 OptionHits:0 OptionMisses:6 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:5 PriceHits:0 PriceMisses:3 Corrupt:0 Written:16 WrittenBytes:440402 Evicted:0 Skipped:0 Bytes:462848 Files:9 Entries:16}
+    zeros3_backlog_planzip460_test.go:87: level=3 kind=D entries=3 raw=198 encoded=219 compress_ns=40991
+    zeros3_backlog_planzip460_test.go:87: level=3 kind=F entries=3 raw=398090 encoded=398141 compress_ns=653907
+    zeros3_backlog_planzip460_test.go:87: level=3 kind=H entries=3 raw=521 encoded=542 compress_ns=349398
+    zeros3_backlog_planzip460_test.go:87: level=3 kind=P entries=6 raw=53999 encoded=40693 compress_ns=1343617
+    zeros3_backlog_planzip460_test.go:87: level=3 kind=R entries=1 raw=136 encoded=143 compress_ns=12419
+    zeros3_backlog_planzip460_test.go:111: level=3 phase=warm cache_logical=440402 cache_physical=462848 wall=11.532029ms work=0 plan=1639910 writes=0 reuse=&{FeatureHits:3 FeatureMisses:0 ShortlistHits:3 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:6 OptionMisses:0 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:5 ReadMisses:0 PriceHits:3 PriceMisses:0 Corrupt:0 Written:0 WrittenBytes:0 Evicted:0 Skipped:0 Bytes:462848 Files:9 Entries:16}
+    zeros3_backlog_planzip460_test.go:83: level=6 phase=cold cache_logical=438931 cache_physical=462848 compressed_raw=452944 compressed_out=438267 count=16 compress_ns=2860811 wall=1.400403583s work=83439140 plan=1639910 reuse=&{FeatureHits:0 FeatureMisses:3 ShortlistHits:0 ShortlistMisses:3 EstimateHits:0 EstimateMisses:0 OptionHits:0 OptionMisses:6 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:5 PriceHits:0 PriceMisses:3 Corrupt:0 Written:16 WrittenBytes:438931 Evicted:0 Skipped:0 Bytes:462848 Files:9 Entries:16}
+    zeros3_backlog_planzip460_test.go:87: level=6 kind=D entries=3 raw=198 encoded=219 compress_ns=187894
+    zeros3_backlog_planzip460_test.go:87: level=6 kind=F entries=3 raw=398090 encoded=397955 compress_ns=1019420
+    zeros3_backlog_planzip460_test.go:87: level=6 kind=H entries=3 raw=521 encoded=542 compress_ns=319273
+    zeros3_backlog_planzip460_test.go:87: level=6 kind=P entries=6 raw=53999 encoded=39408 compress_ns=1314466
+    zeros3_backlog_planzip460_test.go:87: level=6 kind=R entries=1 raw=136 encoded=143 compress_ns=22825
+    zeros3_backlog_planzip460_test.go:111: level=6 phase=warm cache_logical=438931 cache_physical=462848 wall=13.038243ms work=0 plan=1639910 writes=0 reuse=&{FeatureHits:3 FeatureMisses:0 ShortlistHits:3 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:6 OptionMisses:0 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:5 ReadMisses:0 PriceHits:3 PriceMisses:0 Corrupt:0 Written:0 WrittenBytes:0 Evicted:0 Skipped:0 Bytes:462848 Files:9 Entries:16}
+=== RUN   TestBacklogPlanZip460/ELF
+    zeros3_backlog_planzip460_test.go:83: level=1 phase=cold cache_logical=1154524 cache_physical=1183744 compressed_raw=2019784 compressed_out=1153844 count=16 compress_ns=13700155 wall=5.3603959s work=87424560 plan=4518021 reuse=&{FeatureHits:0 FeatureMisses:3 ShortlistHits:0 ShortlistMisses:3 EstimateHits:0 EstimateMisses:0 OptionHits:0 OptionMisses:6 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:5 PriceHits:0 PriceMisses:3 Corrupt:0 Written:16 WrittenBytes:1154524 Evicted:0 Skipped:0 Bytes:1183744 Files:11 Entries:16}
+    zeros3_backlog_planzip460_test.go:87: level=1 kind=D entries=3 raw=198 encoded=219 compress_ns=189957
+    zeros3_backlog_planzip460_test.go:87: level=1 kind=F entries=3 raw=400317 encoded=400358 compress_ns=373404
+    zeros3_backlog_planzip460_test.go:87: level=1 kind=H entries=3 raw=597 encoded=618 compress_ns=165940
+    zeros3_backlog_planzip460_test.go:87: level=1 kind=P entries=6 raw=1618536 encoded=752506 compress_ns=12964352
+    zeros3_backlog_planzip460_test.go:87: level=1 kind=R entries=1 raw=136 encoded=143 compress_ns=10216
+    zeros3_backlog_planzip460_test.go:111: level=1 phase=warm cache_logical=1154524 cache_physical=1183744 wall=57.794033ms work=0 plan=4518021 writes=0 reuse=&{FeatureHits:3 FeatureMisses:0 ShortlistHits:3 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:6 OptionMisses:0 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:5 ReadMisses:0 PriceHits:3 PriceMisses:0 Corrupt:0 Written:0 WrittenBytes:0 Evicted:0 Skipped:0 Bytes:1183744 Files:11 Entries:16}
+    zeros3_backlog_planzip460_test.go:83: level=3 phase=cold cache_logical=1107173 cache_physical=1134592 compressed_raw=2019784 compressed_out=1106493 count=16 compress_ns=19577296 wall=4.283922492s work=87424560 plan=4518021 reuse=&{FeatureHits:0 FeatureMisses:3 ShortlistHits:0 ShortlistMisses:3 EstimateHits:0 EstimateMisses:0 OptionHits:0 OptionMisses:6 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:5 PriceHits:0 PriceMisses:3 Corrupt:0 Written:16 WrittenBytes:1107173 Evicted:0 Skipped:0 Bytes:1134592 Files:11 Entries:16}
+    zeros3_backlog_planzip460_test.go:87: level=3 kind=D entries=3 raw=198 encoded=219 compress_ns=1234143
+    zeros3_backlog_planzip460_test.go:87: level=3 kind=F entries=3 raw=400317 encoded=400358 compress_ns=806929
+    zeros3_backlog_planzip460_test.go:87: level=3 kind=H entries=3 raw=597 encoded=618 compress_ns=465442
+    zeros3_backlog_planzip460_test.go:87: level=3 kind=P entries=6 raw=1618536 encoded=705155 compress_ns=17049750
+    zeros3_backlog_planzip460_test.go:87: level=3 kind=R entries=1 raw=136 encoded=143 compress_ns=24838
+    zeros3_backlog_planzip460_test.go:111: level=3 phase=warm cache_logical=1107173 cache_physical=1134592 wall=60.252243ms work=0 plan=4518021 writes=0 reuse=&{FeatureHits:3 FeatureMisses:0 ShortlistHits:3 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:6 OptionMisses:0 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:5 ReadMisses:0 PriceHits:3 PriceMisses:0 Corrupt:0 Written:0 WrittenBytes:0 Evicted:0 Skipped:0 Bytes:1134592 Files:11 Entries:16}
+    zeros3_backlog_planzip460_test.go:83: level=6 phase=cold cache_logical=1083917 cache_physical=1105920 compressed_raw=2019784 compressed_out=1083237 count=16 compress_ns=40735499 wall=5.094373158s work=87424560 plan=4518021 reuse=&{FeatureHits:0 FeatureMisses:3 ShortlistHits:0 ShortlistMisses:3 EstimateHits:0 EstimateMisses:0 OptionHits:0 OptionMisses:6 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:5 PriceHits:0 PriceMisses:3 Corrupt:0 Written:16 WrittenBytes:1083917 Evicted:0 Skipped:0 Bytes:1105920 Files:11 Entries:16}
+    zeros3_backlog_planzip460_test.go:87: level=6 kind=D entries=3 raw=198 encoded=219 compress_ns=1811915
+    zeros3_backlog_planzip460_test.go:87: level=6 kind=F entries=3 raw=400317 encoded=400358 compress_ns=572063
+    zeros3_backlog_planzip460_test.go:87: level=6 kind=H entries=3 raw=597 encoded=618 compress_ns=44448
+    zeros3_backlog_planzip460_test.go:87: level=6 kind=P entries=6 raw=1618536 encoded=681899 compress_ns=38293792
+    zeros3_backlog_planzip460_test.go:87: level=6 kind=R entries=1 raw=136 encoded=143 compress_ns=16695
+    zeros3_backlog_planzip460_test.go:111: level=6 phase=warm cache_logical=1083917 cache_physical=1105920 wall=57.72254ms work=0 plan=4518021 writes=0 reuse=&{FeatureHits:3 FeatureMisses:0 ShortlistHits:3 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:6 OptionMisses:0 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:5 ReadMisses:0 PriceHits:3 PriceMisses:0 Corrupt:0 Written:0 WrittenBytes:0 Evicted:0 Skipped:0 Bytes:1105920 Files:11 Entries:16}
+=== RUN   TestBacklogPlanZip460/DEX
+    zeros3_backlog_planzip460_test.go:83: level=1 phase=cold cache_logical=1445277 cache_physical=1470464 compressed_raw=3188631 compressed_out=1444597 count=16 compress_ns=24353262 wall=5.040388375s work=117834520 plan=4255161 reuse=&{FeatureHits:0 FeatureMisses:3 ShortlistHits:0 ShortlistMisses:3 EstimateHits:0 EstimateMisses:0 OptionHits:0 OptionMisses:6 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:7 PriceHits:0 PriceMisses:3 Corrupt:0 Written:16 WrittenBytes:1445277 Evicted:0 Skipped:0 Bytes:1470464 Files:11 Entries:16}
+    zeros3_backlog_planzip460_test.go:87: level=1 kind=D entries=3 raw=198 encoded=219 compress_ns=170578
+    zeros3_backlog_planzip460_test.go:87: level=1 kind=F entries=3 raw=572223 encoded=572274 compress_ns=511342
+    zeros3_backlog_planzip460_test.go:87: level=1 kind=H entries=3 raw=860 encoded=881 compress_ns=301184
+    zeros3_backlog_planzip460_test.go:87: level=1 kind=P entries=6 raw=2615160 encoded=871026 compress_ns=23360745
+    zeros3_backlog_planzip460_test.go:87: level=1 kind=R entries=1 raw=190 encoded=197 compress_ns=12739
+    zeros3_backlog_planzip460_test.go:111: level=1 phase=warm cache_logical=1445277 cache_physical=1470464 wall=84.697752ms work=0 plan=4255161 writes=0 reuse=&{FeatureHits:3 FeatureMisses:0 ShortlistHits:3 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:6 OptionMisses:0 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:7 ReadMisses:0 PriceHits:3 PriceMisses:0 Corrupt:0 Written:0 WrittenBytes:0 Evicted:0 Skipped:0 Bytes:1470464 Files:11 Entries:16}
+    zeros3_backlog_planzip460_test.go:83: level=3 phase=cold cache_logical=1423137 cache_physical=1445888 compressed_raw=3188631 compressed_out=1422457 count=16 compress_ns=33288389 wall=4.435501589s work=117834520 plan=4255161 reuse=&{FeatureHits:0 FeatureMisses:3 ShortlistHits:0 ShortlistMisses:3 EstimateHits:0 EstimateMisses:0 OptionHits:0 OptionMisses:6 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:7 PriceHits:0 PriceMisses:3 Corrupt:0 Written:16 WrittenBytes:1423137 Evicted:0 Skipped:0 Bytes:1445888 Files:11 Entries:16}
+    zeros3_backlog_planzip460_test.go:87: level=3 kind=D entries=3 raw=198 encoded=219 compress_ns=219150
+    zeros3_backlog_planzip460_test.go:87: level=3 kind=F entries=3 raw=572223 encoded=572274 compress_ns=1080561
+    zeros3_backlog_planzip460_test.go:87: level=3 kind=H entries=3 raw=860 encoded=881 compress_ns=208594
+    zeros3_backlog_planzip460_test.go:87: level=3 kind=P entries=6 raw=2615160 encoded=848886 compress_ns=31764771
+    zeros3_backlog_planzip460_test.go:87: level=3 kind=R entries=1 raw=190 encoded=197 compress_ns=18478
+    zeros3_backlog_planzip460_test.go:111: level=3 phase=warm cache_logical=1423137 cache_physical=1445888 wall=109.732257ms work=0 plan=4255161 writes=0 reuse=&{FeatureHits:3 FeatureMisses:0 ShortlistHits:3 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:6 OptionMisses:0 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:7 ReadMisses:0 PriceHits:3 PriceMisses:0 Corrupt:0 Written:0 WrittenBytes:0 Evicted:0 Skipped:0 Bytes:1445888 Files:11 Entries:16}
+    zeros3_backlog_planzip460_test.go:83: level=6 phase=cold cache_logical=1343146 cache_physical=1372160 compressed_raw=3188631 compressed_out=1342466 count=16 compress_ns=41915850 wall=3.656319009s work=117834520 plan=4255161 reuse=&{FeatureHits:0 FeatureMisses:3 ShortlistHits:0 ShortlistMisses:3 EstimateHits:0 EstimateMisses:0 OptionHits:0 OptionMisses:6 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:0 ReadMisses:7 PriceHits:0 PriceMisses:3 Corrupt:0 Written:16 WrittenBytes:1343146 Evicted:0 Skipped:0 Bytes:1372160 Files:11 Entries:16}
+    zeros3_backlog_planzip460_test.go:87: level=6 kind=D entries=3 raw=198 encoded=219 compress_ns=132791
+    zeros3_backlog_planzip460_test.go:87: level=6 kind=F entries=3 raw=572223 encoded=572274 compress_ns=861952
+    zeros3_backlog_planzip460_test.go:87: level=6 kind=H entries=3 raw=860 encoded=881 compress_ns=66369
+    zeros3_backlog_planzip460_test.go:87: level=6 kind=P entries=6 raw=2615160 encoded=768895 compress_ns=40832026
+    zeros3_backlog_planzip460_test.go:87: level=6 kind=R entries=1 raw=190 encoded=197 compress_ns=26520
+    zeros3_backlog_planzip460_test.go:111: level=6 phase=warm cache_logical=1343146 cache_physical=1372160 wall=61.697937ms work=0 plan=4255161 writes=0 reuse=&{FeatureHits:3 FeatureMisses:0 ShortlistHits:3 ShortlistMisses:0 EstimateHits:0 EstimateMisses:0 OptionHits:6 OptionMisses:0 LayoutHits:0 LayoutMisses:0 SettledHits:0 ReadHits:7 ReadMisses:0 PriceHits:3 PriceMisses:0 Corrupt:0 Written:0 WrittenBytes:0 Evicted:0 Skipped:0 Bytes:1372160 Files:11 Entries:16}
+--- PASS: TestBacklogPlanZip460 (33.84s)
+    --- PASS: TestBacklogPlanZip460/Go (4.47s)
+    --- PASS: TestBacklogPlanZip460/ELF (15.42s)
+    --- PASS: TestBacklogPlanZip460/DEX (13.96s)
+PASS

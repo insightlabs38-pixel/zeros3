@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -810,6 +810,12 @@
+ const bufClassCount = 73 // bufClass(2*cdcMaxChunkSize) is the last
+ 
+ var bufPools [bufClassCount]sync.Pool
++// Test-only retained class buffers; no native adoption.
++var backlogPool462Strong bool
++var backlogPool462 [bufClassCount]chan *[]byte
++var backlogPool462Held,backlogPool462Hits,backlogPool462Misses atomic.Int64
++const backlogPool462Budget int64 = 16<<20
++
+ 
+ // bufClass returns the size class holding n bytes and its length.
+ func bufClass(n int) (int, int) {
+@@ -830,10 +836,16 @@
+ 	}
+ 	i, size := bufClass(n)
+ 	if !ingestAblate.noChunkPool {
+-		if bp, ok := bufPools[i].Get().(*[]byte); ok {
++		if backlogPool462Strong {
++			select {case bp:=<-backlogPool462[i]:
++				backlogPool462Held.Add(-int64(cap(*bp)));backlogPool462Hits.Add(1);return bp
++			default:}
++		} else if bp, ok := bufPools[i].Get().(*[]byte); ok {
++			backlogPool462Hits.Add(1)
+ 			return bp
+ 		}
+ 	}
++	backlogPool462Misses.Add(1)
+ 	b := make([]byte, size)
+ 	return &b
+ }
+@@ -844,6 +856,16 @@
+ 	}
+ 	if i, size := bufClass(cap(*bp)); size == cap(*bp) {
+ 		*bp = (*bp)[:size]
++		if backlogPool462Strong {
++			n:=int64(cap(*bp))
++			for {
++				old:=backlogPool462Held.Load()
++				if old+n>backlogPool462Budget{return}
++				if backlogPool462Held.CompareAndSwap(old,old+n){break}
++			}
++			select{case backlogPool462[i]<-bp:default:backlogPool462Held.Add(-n)}
++			return
++		}
+ 		bufPools[i].Put(bp)
+ 	}
+ }

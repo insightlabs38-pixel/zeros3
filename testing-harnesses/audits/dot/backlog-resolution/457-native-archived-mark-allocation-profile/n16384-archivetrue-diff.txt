@@ -1,0 +1,50 @@
+File: zs-markprofile457-final.test
+Build ID: 347045df173d5b46398f1940c7f9f51f8b520d4e
+Type: alloc_space
+Time: 2026-12-23 13:07:36 EST
+Showing nodes accounting for 8.57MB, 100% of 8.57MB total
+      flat  flat%   sum%        cum   cum%
+    6.69MB 77.99% 77.99%     6.76MB 78.92%  command-line-arguments.decodeRel2
+    0.38MB  4.38% 82.37%     0.38MB  4.38%  runtime/pprof.allFrames
+    0.31MB  3.67% 86.04%     0.31MB  3.67%  compress/flate.(*fastGen).addBlock
+    0.26MB  3.06% 89.10%     0.41MB  4.82%  compress/flate.NewWriter (inline)
+    0.18MB  2.04% 91.14%     0.31MB  3.63%  command-line-arguments.(*Store).reachabilityScanOpts
+    0.16MB  1.87% 93.02%     0.65MB  7.58%  runtime/pprof.(*profileBuilder).emitLocation
+    0.15MB  1.76% 94.78%     0.15MB  1.76%  compress/flate.newFastEnc (inline)
+    0.09MB  1.09% 95.87%     1.43MB 16.73%  runtime/pprof.writeHeapInternal
+    0.08MB  0.93% 96.80%     0.08MB  0.93%  command-line-arguments.init.func5
+    0.08MB  0.89% 97.69%     0.08MB  0.89%  runtime/pprof.(*profileBuilder).stringIndex (inline)
+    0.07MB  0.81% 98.50%     0.07MB  0.81%  command-line-arguments.(*nsOverlay[go.shape.*uint8]).seal
+    0.07MB  0.78% 99.27%     0.07MB  0.78%  command-line-arguments.(*Store).reachabilityScanOpts.func6 (inline)
+    0.06MB  0.73%   100%     6.83MB 79.65%  command-line-arguments.(*packState).readPackedRecordP
+         0     0%   100%     6.83MB 79.65%  command-line-arguments.(*Store).analyzeManifest
+         0     0%   100%     6.83MB 79.65%  command-line-arguments.(*Store).casReadH
+         0     0%   100%     6.83MB 79.65%  command-line-arguments.(*Store).loadManifestBytesV
+         0     0%   100%     0.07MB  0.81%  command-line-arguments.(*Store).nsObjectView
+         0     0%   100%     0.31MB  3.63%  command-line-arguments.(*Store).reachabilityScan (inline)
+         0     0%   100%     6.83MB 79.65%  command-line-arguments.(*Store).reachabilityScanOpts.func6.func3
+         0     0%   100%     0.07MB  0.81%  command-line-arguments.(*Store).snapshotNamespace
+         0     0%   100%     0.07MB  0.81%  command-line-arguments.(*nsOverlay[go.shape.*uint8]).snapshot (inline)
+         0     0%   100%     6.76MB 78.92%  command-line-arguments.(*packRefs).decode
+         0     0%   100%     6.83MB 79.65%  command-line-arguments.(*packState).readPackedRecord (inline)
+         0     0%   100%     6.83MB 79.65%  command-line-arguments.(*packState).readPackedT (inline)
+         0     0%   100%     1.74MB 20.35%  command-line-arguments.TestBacklogMarkProfile457.func1
+         0     0%   100%     6.76MB 78.92%  command-line-arguments.decodePackPayloadD
+         0     0%   100%     0.08MB  0.93%  command-line-arguments.inflateExact
+         0     0%   100%     0.08MB  0.93%  command-line-arguments.inflateInto
+         0     0%   100%     1.43MB 16.73%  command-line-arguments.mp457Profile
+         0     0%   100%     6.83MB 79.65%  command-line-arguments.parallelForState[go.shape.*uint8].func1
+         0     0%   100%     0.31MB  3.67%  compress/flate.(*Writer).Write (inline)
+         0     0%   100%     0.31MB  3.67%  compress/flate.(*compressor).deflateFast
+         0     0%   100%     0.15MB  1.76%  compress/flate.(*compressor).init
+         0     0%   100%     0.31MB  3.67%  compress/flate.(*compressor).write
+         0     0%   100%     0.31MB  3.67%  compress/flate.(*fastEncL1).encode
+         0     0%   100%     0.73MB  8.49%  compress/gzip.(*Writer).Write
+         0     0%   100%     1.43MB 16.73%  runtime/pprof.(*Profile).WriteTo
+         0     0%   100%     1.03MB 11.96%  runtime/pprof.(*profileBuilder).appendLocsForStack
+         0     0%   100%     0.31MB  3.67%  runtime/pprof.(*profileBuilder).build
+         0     0%   100%     0.41MB  4.82%  runtime/pprof.(*profileBuilder).flush
+         0     0%   100%     1.43MB 16.73%  runtime/pprof.writeAlloc
+         0     0%   100%     1.34MB 15.63%  runtime/pprof.writeHeapProto
+         0     0%   100%     0.08MB  0.93%  sync.(*Pool).Get
+         0     0%   100%     1.74MB 20.35%  testing.tRunner

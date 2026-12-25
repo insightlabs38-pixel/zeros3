@@ -1,0 +1,21 @@
+=== RUN   TestBacklogMarkProfile457
+=== RUN   TestBacklogMarkProfile457/n1024-archivefalse
+    zeros3_backlog_markprofile457_test.go:121: size=1024 archive=false files=8 packs=0 roots=512 chunks=512 scan_alloc=795576 map_alloc=87472 scan_time=1.658727ms map_time=67.241µs heap_before=36248408 heap_after_scan=37043984 heap_after_maps=37131456
+=== RUN   TestBacklogMarkProfile457/n1024-archivetrue
+    zeros3_backlog_markprofile457_test.go:121: size=1024 archive=true files=8 packs=1 roots=512 chunks=512 scan_alloc=917056 map_alloc=87472 scan_time=2.172037ms map_time=69.785µs heap_before=36653144 heap_after_scan=37570200 heap_after_maps=37657672
+=== RUN   TestBacklogMarkProfile457/n4096-archivefalse
+    zeros3_backlog_markprofile457_test.go:121: size=4096 archive=false files=8 packs=0 roots=512 chunks=512 scan_alloc=794504 map_alloc=87472 scan_time=1.943632ms map_time=121.063µs heap_before=36806208 heap_after_scan=37600712 heap_after_maps=37688184
+=== RUN   TestBacklogMarkProfile457/n4096-archivetrue
+    zeros3_backlog_markprofile457_test.go:121: size=4096 archive=true files=8 packs=1 roots=512 chunks=512 scan_alloc=7770448 map_alloc=87472 scan_time=3.391286ms map_time=72.469µs heap_before=37669784 heap_after_scan=45440232 heap_after_maps=45527704
+=== RUN   TestBacklogMarkProfile457/n16384-archivefalse
+    zeros3_backlog_markprofile457_test.go:121: size=16384 archive=false files=8 packs=1 roots=512 chunks=512 scan_alloc=794600 map_alloc=87472 scan_time=2.330275ms map_time=66.751µs heap_before=37797936 heap_after_scan=38592536 heap_after_maps=38680008
+=== RUN   TestBacklogMarkProfile457/n16384-archivetrue
+    zeros3_backlog_markprofile457_test.go:121: size=16384 archive=true files=8 packs=1 roots=512 chunks=512 scan_alloc=7689616 map_alloc=87472 scan_time=3.222313ms map_time=68.193µs heap_before=39373240 heap_after_scan=47062856 heap_after_maps=47150328
+--- PASS: TestBacklogMarkProfile457 (6.20s)
+    --- PASS: TestBacklogMarkProfile457/n1024-archivefalse (0.05s)
+    --- PASS: TestBacklogMarkProfile457/n1024-archivetrue (0.14s)
+    --- PASS: TestBacklogMarkProfile457/n4096-archivefalse (0.06s)
+    --- PASS: TestBacklogMarkProfile457/n4096-archivetrue (0.56s)
+    --- PASS: TestBacklogMarkProfile457/n16384-archivefalse (0.14s)
+    --- PASS: TestBacklogMarkProfile457/n16384-archivetrue (5.18s)
+PASS

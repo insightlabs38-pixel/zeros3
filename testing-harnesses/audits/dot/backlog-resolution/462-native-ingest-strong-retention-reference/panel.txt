@@ -1,0 +1,19 @@
+=== RUN   TestBacklogBufPool462
+=== RUN   TestBacklogBufPool462/gc35-repeattrue
+    zeros3_backlog_bufpool462_test.go:103: gc=35 repeat=true strong=false requests=192 elapsed=517.552362ms p50=5.720874ms p95=177.563321ms alloc=22873912 mallocs=22114 gc_cycles=1 heap_before=34875160 heap_after=57700848 idle_heap=35014528 retained_bytes=0 hits=158 misses=22
+    zeros3_backlog_bufpool462_test.go:103: gc=35 repeat=true strong=true requests=192 elapsed=450.809474ms p50=4.066491ms p95=96.381725ms alloc=19490488 mallocs=22103 gc_cycles=1 heap_before=34899952 heap_after=54247688 idle_heap=43299520 retained_bytes=8273920 hits=166 misses=19
+=== RUN   TestBacklogBufPool462/gc35-repeatfalse
+    zeros3_backlog_bufpool462_test.go:103: gc=35 repeat=false strong=false requests=192 elapsed=473.818885ms p50=25.532822ms p95=83.6836ms alloc=47475400 mallocs=44716 gc_cycles=3 heap_before=34911280 heap_after=76407584 idle_heap=35174696 retained_bytes=0 hits=333 misses=56
+    zeros3_backlog_bufpool462_test.go:103: gc=35 repeat=false strong=true requests=192 elapsed=410.755795ms p50=14.399864ms p95=55.808189ms alloc=36629184 mallocs=45323 gc_cycles=2 heap_before=34945208 heap_after=70319608 idle_heap=48182536 retained_bytes=13000704 hits=332 misses=37
+=== RUN   TestBacklogBufPool462/gc100-repeattrue
+    zeros3_backlog_bufpool462_test.go:103: gc=100 repeat=true strong=false requests=192 elapsed=352.128144ms p50=3.550531ms p95=98.577578ms alloc=38408616 mallocs=25685 gc_cycles=1 heap_before=34950992 heap_after=73238792 idle_heap=35070624 retained_bytes=0 hits=201 misses=24
+    zeros3_backlog_bufpool462_test.go:103: gc=100 repeat=true strong=true requests=192 elapsed=351.663939ms p50=3.584432ms p95=122.077988ms alloc=23291872 mallocs=22757 gc_cycles=0 heap_before=34951040 heap_after=58242912 idle_heap=44644224 retained_bytes=9576448 hits=172 misses=22
+=== RUN   TestBacklogBufPool462/gc100-repeatfalse
+    zeros3_backlog_bufpool462_test.go:103: gc=100 repeat=false strong=false requests=192 elapsed=441.242769ms p50=24.250147ms p95=68.806555ms alloc=49394624 mallocs=45143 gc_cycles=1 heap_before=34951216 heap_after=83627472 idle_heap=35183480 retained_bytes=0 hits=326 misses=58
+    zeros3_backlog_bufpool462_test.go:103: gc=100 repeat=false strong=true requests=192 elapsed=416.620219ms p50=23.057366ms p95=57.898564ms alloc=43493168 mallocs=45383 gc_cycles=1 heap_before=34952848 heap_after=77908184 idle_heap=48258904 retained_bytes=13074432 hits=340 misses=38
+--- PASS: TestBacklogBufPool462 (10.21s)
+    --- PASS: TestBacklogBufPool462/gc35-repeattrue (2.45s)
+    --- PASS: TestBacklogBufPool462/gc35-repeatfalse (2.82s)
+    --- PASS: TestBacklogBufPool462/gc100-repeattrue (2.10s)
+    --- PASS: TestBacklogBufPool462/gc100-repeatfalse (2.78s)
+PASS

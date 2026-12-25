@@ -1,0 +1,67 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12546,6 +12546,7 @@
+ 	litMemo  [(1 << lzrcLitBits) * 256]uint32
+ 	litStamp [(1 << lzrcLitBits) * 256]uint32
+ 	litGen   uint32
++	lit461Hit,lit461Miss,lit461Bits uint64
+ 
+ 	Depth, Nice int // match finder chain depth and the length taken at once
+ 
+@@ -12773,6 +12774,38 @@
+ 	return s
+ }
+ 
++// Test reference: reuse an already memoized normal literal price and
++// correct only the prefix that would use the match-prediction probability
++// subtree. Every bit after the first mismatch uses its ordinary probability.
++var backlogLit461Mode int
++var backlogLit461Measure bool
++func (e *lzrcEncoder) litCorrection461(prev,cur,match byte,ordinary uint32) uint32 {
++ probs:=e.p.lit[0x300*(uint32(prev)>>(8-lzrcLitBits)):][:0x300]
++ sym,mb:=uint32(cur)|0x100,uint32(match)
++ price:=ordinary
++ for sym<0x10000{
++  mb<<=1
++  bit:=sym>>7&1
++  normal:=sym>>8
++  price+=rcPrice(probs[0x100+(mb&0x100)+normal],bit)-rcPrice(probs[normal],bit)
++  if backlogLit461Measure {e.lit461Bits++}
++  sym<<=1
++  if (mb^sym)&0x100!=0 {break}
++ }
++ return price
++}
++func (e *lzrcEncoder) litMatched461(state uint32,prev,cur,match byte)uint32{
++ if state<7||backlogLit461Mode==0{return e.litPrice(state,prev,cur,match)}
++ // Full matched prefix costs eight correction steps; direct is cheaper.
++ if cur==match{return e.litPrice(state,prev,cur,match)}
++ x:=uint32(prev)>>(8-lzrcLitBits)<<8|uint32(cur)
++ if e.litStamp[x]!=e.litGen{
++  if backlogLit461Measure {e.lit461Miss++}
++  if backlogLit461Mode==1{return e.litPrice(state,prev,cur,match)}
++  e.litMemo[x],e.litStamp[x]=e.litPrice(0,prev,cur,match),e.litGen
++ }else if backlogLit461Measure {e.lit461Hit++}
++ return e.litCorrection461(prev,cur,match,e.litMemo[x])
++}
+ func (e *lzrcEncoder) encodeLit(state uint32, prev, cur, match byte) {
+ 	probs := e.p.lit[0x300*(uint32(prev)>>(8-lzrcLitBits)):][:0x300]
+ 	if state < 7 {
+@@ -12932,7 +12965,7 @@
+ 		return ready
+ 	}
+ 	ps := uint32(j) & (lzrcPosStates - 1)
+-	p += rcPrice0(e.p.isMatch[st<<lzrcPosBits+ps]) + e.litPrice(st, w[j-1], w[j], w[j-int(d)])
++	p += rcPrice0(e.p.isMatch[st<<lzrcPosBits+ps]) + e.litMatched461(st, w[j-1], w[j], w[j-int(d)])
+ 	st = lzrcLitState(st)
+ 	j++
+ 	ps = uint32(j) & (lzrcPosStates - 1)
+@@ -13026,7 +13059,7 @@
+ 			}
+ 			lit = e.litMemo[x]
+ 		} else {
+-			lit = e.litPrice(st, prev, e.win[i], mb)
++			lit = e.litMatched461(st, prev, e.win[i], mb)
+ 		}
+ 		lp := o.price + rcPrice0(e.p.isMatch[st<<lzrcPosBits+ps]) + lit
+ 		nextLit := lp < opts[k+1].price // node k+1 is reached by a literal (or short rep) from here

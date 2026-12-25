@@ -1,0 +1,27 @@
+=== RUN   TestBacklogUnionRefine459
+=== RUN   TestBacklogUnionRefine459/Go-actual
+    zeros3_backlog_unionrefine459_test.go:45: object=0 bytes=5513744 sha=602461a07c1a41170e37c71e9964edcc5461359864ebda5327d8d4bffe7f4d68
+    zeros3_backlog_unionrefine459_test.go:45: object=1 bytes=5574809 sha=4d4a1dfb12f6459d594a1c5edfe3e7bb67669f2b744de7f4355a7f9ee61bd38e
+    zeros3_backlog_unionrefine459_test.go:45: object=2 bytes=5574439 sha=ac075a856bbfe0e90761579a3a24b75cf796012e32b411b8603e64f869d4a741
+    zeros3_backlog_unionrefine459_test.go:118: union=false builds=0 new_options=0 total_options=15 planned=1629820 deltas=2 applied=2 physical=1679360 logical=1643260 duration=2.309790397s range=47.076744ms read_model4k=1306.152 read_model_whole=26236.188
+    zeros3_backlog_unionrefine459_test.go:118: union=true builds=0 new_options=0 total_options=15 planned=1629820 deltas=2 applied=2 physical=1679360 logical=1643260 duration=1.655778037s range=25.323102ms read_model4k=1306.152 read_model_whole=26236.188
+=== RUN   TestBacklogUnionRefine459/ELF-actual
+    zeros3_backlog_unionrefine459_test.go:45: object=0 bytes=6597984 sha=f401154e2393f9002ac77e419f9ee5521c18f4f8cd3e32293972f493ba06fce7
+    zeros3_backlog_unionrefine459_test.go:45: object=1 bytes=5441416 sha=0ba0eb29936b942e281d2745cd0cfff2c7e1eca84c165f01ee2666f238e56399
+    zeros3_backlog_unionrefine459_test.go:45: object=2 bytes=5445512 sha=ebeaf56f8a25e102e9419933423738b3a2a613a444fd749d695e15eba53f71f2
+    zeros3_backlog_unionrefine459_test.go:118: union=false builds=0 new_options=0 total_options=15 planned=4518018 deltas=2 applied=2 physical=4100096 logical=4071905 duration=13.007530597s range=131.680379ms read_model4k=2197.334 read_model_whole=54093.740
+    zeros3_backlog_unionrefine459_test.go:118: union=true builds=0 new_options=0 total_options=15 planned=4518018 deltas=2 applied=2 physical=4100096 logical=4071905 duration=10.683522077s range=120.020466ms read_model4k=2197.334 read_model_whole=54093.740
+=== RUN   TestBacklogUnionRefine459/composed
+    zeros3_backlog_unionrefine459_test.go:45: object=0 bytes=2097152 sha=5f9669b0d93ffa1ddde955f1c0992f5d5dc16f09bedb453887ca3048223eaf85
+    zeros3_backlog_unionrefine459_test.go:45: object=1 bytes=2097152 sha=8d5f7dee1ee303631d7da577a70c9d81b8bbceca5e8e584290f0f435e1a8421d
+    zeros3_backlog_unionrefine459_test.go:45: object=2 bytes=2621440 sha=9034bcd9a84c2a50f6a7a5725b888150cca6a7c4f1396b857145152fc3abb15e
+    zeros3_backlog_unionrefine459_test.go:45: object=3 bytes=2621440 sha=e3a5d38c94f979489c8be15cc0111aa48ae95c72dabe834da6b34c0c026a7066
+    zeros3_backlog_unionrefine459_test.go:45: object=4 bytes=2097152 sha=a4d3f7f87016ca4729c10433671993f9c5945e7af70480f8dd8a0be73eb40ccb
+    zeros3_backlog_unionrefine459_test.go:45: object=5 bytes=2097152 sha=3b4d9d2e6f3426f622f875c90224c0f7514e484eb3f279b82a067bb18ed345c1
+    zeros3_backlog_unionrefine459_test.go:118: union=false builds=0 new_options=0 total_options=19 planned=2183396 deltas=3 applied=3 physical=1957888 logical=1932491 duration=3.843639878s range=95.490766ms read_model4k=1786.414 read_model_whole=17144.353
+    zeros3_backlog_unionrefine459_test.go:118: union=true builds=1 new_options=1 total_options=20 planned=2183396 deltas=3 applied=3 physical=1957888 logical=1932491 duration=3.83559758s range=516.446814ms read_model4k=1786.414 read_model_whole=17144.353
+--- PASS: TestBacklogUnionRefine459 (47.73s)
+    --- PASS: TestBacklogUnionRefine459/Go-actual (8.88s)
+    --- PASS: TestBacklogUnionRefine459/ELF-actual (26.48s)
+    --- PASS: TestBacklogUnionRefine459/composed (12.23s)
+PASS
