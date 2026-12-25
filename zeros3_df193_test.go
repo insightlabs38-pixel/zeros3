@@ -8,6 +8,7 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
+	"math/bits"
 	"math/rand/v2"
 	"os"
 	"slices"
@@ -192,6 +193,63 @@ func TestDF193Find(t *testing.T) {
 	}
 	if n, d := packPriceLen(x), packDeflateLen(x); n >= scPrice(d) || n < d/2 {
 		t.Errorf("code that DEFLATE takes to %d bytes is priced %d", d, n)
+	}
+}
+
+// TestDF193Tables: a decoding table built by doubling is the one that sets every entry of every code by itself, and the same
+// codes are refused.
+func TestDF193Tables(t *testing.T) {
+	r := rand.New(rand.NewPCG(5, 193))
+	var hs pdHuffScratch
+	valid := 0
+	for i := range 6000 {
+		l, hb := make([]uint8, 2+r.IntN(255)), uint(scBits)
+		if i%3 == 0 { // lengths that seldom make a code, or a single symbol
+			for range r.IntN(3) + 1 {
+				l[r.IntN(len(l))] = uint8(r.IntN(3))
+			}
+		} else {
+			f := make([]int32, len(l))
+			for j := range f {
+				f[j] = int32(r.ExpFloat64() * float64(r.IntN(1<<r.IntN(12))))
+			}
+			scHuffLens(f, scBits-i%3, l, &hs)
+		}
+		if i%5 == 0 {
+			hb = scLenBits
+		}
+		got, want := make([]uint16, 1<<hb), make([]uint16, 1<<hb)
+		for j := range got {
+			got[j] = 0xffff
+		}
+		ok := scTable(got, l, hb)
+		sum, top, used, code := 0, uint(0), 0, 0
+		for n := uint(1); n < 16; n++ { // canonical codes, by length and symbol
+			code <<= 1
+			for s, x := range l {
+				if uint(x) != n {
+					continue
+				}
+				sum += 1 << (15 - n)
+				top = n
+				used++
+				for j := range want {
+					if n <= hb && bits.Reverse16(uint16(j))>>(16-n) == uint16(code) {
+						want[j] = uint16(s)<<8 | uint16(n)
+					}
+				}
+				code++
+			}
+		}
+		if ok != (top <= hb && (sum == 1<<15 || used == 1 && top == 1)) || ok && !slices.Equal(got, want) {
+			t.Fatalf("%d: %v for lengths %v", i, ok, l)
+		}
+		if ok {
+			valid++
+		}
+	}
+	if valid < 1000 || valid > 5500 {
+		t.Fatalf("%d valid codes", valid)
 	}
 }
 
