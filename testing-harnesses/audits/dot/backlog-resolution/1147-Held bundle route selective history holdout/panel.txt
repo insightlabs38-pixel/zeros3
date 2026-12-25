@@ -1,0 +1,27 @@
+=== RUN   TestBacklogBundleLookup1147
+=== RUN   TestBacklogBundleLookup1147/32
+    zeros3_bundlelookup1147_test.go:135: bundlelookup1147 files=33 candidate=false round=0 queries=888 logical=21331968 ns=45462081 alloc=631711160
+    zeros3_bundlelookup1147_test.go:135: bundlelookup1147 files=33 candidate=true round=0 queries=888 logical=21331968 ns=55772308 alloc=631665736
+    zeros3_bundlelookup1147_test.go:135: bundlelookup1147 files=33 candidate=true round=1 queries=888 logical=21331968 ns=39069366 alloc=631699624
+    zeros3_bundlelookup1147_test.go:135: bundlelookup1147 files=33 candidate=false round=1 queries=888 logical=21331968 ns=44230872 alloc=631698432
+    zeros3_bundlelookup1147_test.go:135: bundlelookup1147 files=33 candidate=false round=2 queries=888 logical=21331968 ns=37928003 alloc=631699992
+    zeros3_bundlelookup1147_test.go:135: bundlelookup1147 files=33 candidate=true round=2 queries=888 logical=21331968 ns=75514861 alloc=631699800
+    zeros3_bundlelookup1147_test.go:135: bundlelookup1147 files=33 candidate=true round=3 queries=888 logical=21331968 ns=40733760 alloc=631697936
+    zeros3_bundlelookup1147_test.go:135: bundlelookup1147 files=33 candidate=false round=3 queries=888 logical=21331968 ns=40604966 alloc=631665472
+    zeros3_bundlelookup1147_test.go:135: bundlelookup1147 files=33 candidate=false round=4 queries=888 logical=21331968 ns=36740841 alloc=631698080
+    zeros3_bundlelookup1147_test.go:135: bundlelookup1147 files=33 candidate=true round=4 queries=888 logical=21331968 ns=44069478 alloc=631665648
+=== RUN   TestBacklogBundleLookup1147/96
+    zeros3_bundlelookup1147_test.go:135: bundlelookup1147 files=97 candidate=false round=0 queries=2616 logical=60932096 ns=109454144 alloc=5092740064
+    zeros3_bundlelookup1147_test.go:135: bundlelookup1147 files=97 candidate=true round=0 queries=2616 logical=60932096 ns=106426342 alloc=5092769920
+    zeros3_bundlelookup1147_test.go:135: bundlelookup1147 files=97 candidate=true round=1 queries=2616 logical=60932096 ns=105917333 alloc=5092710736
+    zeros3_bundlelookup1147_test.go:135: bundlelookup1147 files=97 candidate=false round=1 queries=2616 logical=60932096 ns=125798895 alloc=5092775480
+    zeros3_bundlelookup1147_test.go:135: bundlelookup1147 files=97 candidate=false round=2 queries=2616 logical=60932096 ns=615656201 alloc=5092773280
+    zeros3_bundlelookup1147_test.go:135: bundlelookup1147 files=97 candidate=true round=2 queries=2616 logical=60932096 ns=99606381 alloc=5092740680
+    zeros3_bundlelookup1147_test.go:135: bundlelookup1147 files=97 candidate=true round=3 queries=2616 logical=60932096 ns=141337823 alloc=5092772656
+    zeros3_bundlelookup1147_test.go:135: bundlelookup1147 files=97 candidate=false round=3 queries=2616 logical=60932096 ns=941876063 alloc=5092773664
+    zeros3_bundlelookup1147_test.go:135: bundlelookup1147 files=97 candidate=false round=4 queries=2616 logical=60932096 ns=104911402 alloc=5092741512
+    zeros3_bundlelookup1147_test.go:135: bundlelookup1147 files=97 candidate=true round=4 queries=2616 logical=60932096 ns=102547169 alloc=5092745376
+--- PASS: TestBacklogBundleLookup1147 (11.54s)
+    --- PASS: TestBacklogBundleLookup1147/32 (1.39s)
+    --- PASS: TestBacklogBundleLookup1147/96 (10.10s)
+PASS

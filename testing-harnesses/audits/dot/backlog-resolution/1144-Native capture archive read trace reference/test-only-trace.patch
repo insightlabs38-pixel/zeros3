@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101804,10 +101804,20 @@
+ }
+ 
+ // record looks a record up in the archives of the view.
++var captureTrace1144 func([32]byte, int, int64, int64) func(int, error) // test-only trace
++
+ func (v *bundleView) record(sum [32]byte) ([]byte, bool, error) {
+ 	for _, a := range v.archives {
+ 		if i, ok := a.find(&sum); ok {
++			var done func(int, error)
++			if captureTrace1144 != nil {
++				block := a.blockOf(i)
++				done = captureTrace1144(sum, block, a.blocks[block].stored, a.blocks[block].raw)
++			}
+ 			b, err := a.record(i)
++			if done != nil {
++				done(len(b), err)
++			}
+ 			return b, true, err
+ 		}
+ 	}

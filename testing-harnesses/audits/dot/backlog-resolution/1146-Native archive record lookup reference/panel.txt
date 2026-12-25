@@ -1,0 +1,25 @@
+=== RUN   TestBacklogArchiveLookup1146
+=== RUN   TestBacklogArchiveLookup1146/8
+    zeros3_archivelookup1146_test.go:170: archlookup1146 files=9 records=187 unique=100 route_bytes=748 build_ns=17717
+    zeros3_archivelookup1146_test.go:192: archlookup1146 files=9 route=false round=0 requests=3200 ns=627357 alloc=0 checksum=-112
+    zeros3_archivelookup1146_test.go:192: archlookup1146 files=9 route=true round=0 requests=3200 ns=120191 alloc=0 checksum=-112
+    zeros3_archivelookup1146_test.go:192: archlookup1146 files=9 route=true round=1 requests=3200 ns=170187 alloc=0 checksum=-112
+    zeros3_archivelookup1146_test.go:192: archlookup1146 files=9 route=false round=1 requests=3200 ns=1009714 alloc=0 checksum=-112
+    zeros3_archivelookup1146_test.go:192: archlookup1146 files=9 route=false round=2 requests=3200 ns=625435 alloc=0 checksum=-112
+    zeros3_archivelookup1146_test.go:192: archlookup1146 files=9 route=true round=2 requests=3200 ns=243277 alloc=0 checksum=-112
+    zeros3_archivelookup1146_test.go:192: archlookup1146 files=9 route=true round=3 requests=3200 ns=189957 alloc=0 checksum=-112
+    zeros3_archivelookup1146_test.go:192: archlookup1146 files=9 route=false round=3 requests=3200 ns=966961 alloc=0 checksum=-112
+=== RUN   TestBacklogArchiveLookup1146/32
+    zeros3_archivelookup1146_test.go:170: archlookup1146 files=33 records=1754 unique=221 route_bytes=7016 build_ns=118860
+    zeros3_archivelookup1146_test.go:192: archlookup1146 files=33 route=false round=0 requests=7072 ns=6486878 alloc=0 checksum=14272
+    zeros3_archivelookup1146_test.go:192: archlookup1146 files=33 route=true round=0 requests=7072 ns=389068 alloc=0 checksum=14272
+    zeros3_archivelookup1146_test.go:192: archlookup1146 files=33 route=true round=1 requests=7072 ns=402198 alloc=0 checksum=14272
+    zeros3_archivelookup1146_test.go:192: archlookup1146 files=33 route=false round=1 requests=7072 ns=8047344 alloc=0 checksum=14272
+    zeros3_archivelookup1146_test.go:192: archlookup1146 files=33 route=false round=2 requests=7072 ns=6076938 alloc=0 checksum=14272
+    zeros3_archivelookup1146_test.go:192: archlookup1146 files=33 route=true round=2 requests=7072 ns=306002 alloc=0 checksum=14272
+    zeros3_archivelookup1146_test.go:192: archlookup1146 files=33 route=true round=3 requests=7072 ns=268776 alloc=0 checksum=14272
+    zeros3_archivelookup1146_test.go:192: archlookup1146 files=33 route=false round=3 requests=7072 ns=7091009 alloc=0 checksum=14272
+--- PASS: TestBacklogArchiveLookup1146 (1.01s)
+    --- PASS: TestBacklogArchiveLookup1146/8 (0.23s)
+    --- PASS: TestBacklogArchiveLookup1146/32 (0.74s)
+PASS

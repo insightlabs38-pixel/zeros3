@@ -1,0 +1,68 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -151227,7 +151227,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "aa621b4678c63e78e14aa83cd225965b05de67497a6226cbc9092609bc35f566"
++const rgProducerSource = "8925a367be9b012f99f579f41627887e95b0ea297f317a5b0b5cf351e6c792c0"
+ 
+ // END rgProducerSource
+ 
+@@ -214243,27 +214243,42 @@
+ 	if len(in) == 0 {
+ 		return nil
+ 	}
+-	var gaps []int // i: between in[i-1] and in[i]
+-	hi := in[0].hi
+-	reach := make([]int64, len(in)) // the highest time before span i
++	// Only the largest streamIntervals-1 gaps can survive. Preserve the
++	// earlier position on equal gaps, exactly as the previous stable sort.
++	type gap struct {
++		at    int
++		reach int64
++		width uint64
++	}
++	var top [streamIntervals - 1]gap
++	n, hi := 0, in[0].hi
+ 	for i := 1; i < len(in); i++ {
+-		reach[i] = hi
+ 		if in[i].lo > hi {
+-			gaps = append(gaps, i)
++			g := gap{i, hi, uint64(in[i].lo - hi)}
++			at := n
++			for at > 0 && top[at-1].width < g.width {
++				at--
++			}
++			if at < len(top) {
++				if n < len(top) {
++					n++
++				}
++				copy(top[at+1:n], top[at:n-1])
++				top[at] = g
++			}
+ 		}
+ 		hi = max(hi, in[i].hi)
+ 	}
+-	gap := func(i int) uint64 { return uint64(in[i].lo - reach[i]) }
+ 	least := uint64(hi-in[0].lo) / 8
+-	gaps = slices.DeleteFunc(gaps, func(i int) bool { return gap(i) <= least })
+-	slices.SortStableFunc(gaps, func(a, b int) int { return cmp.Compare(gap(b), gap(a)) })
+-	gaps = gaps[:min(len(gaps), streamIntervals-1)]
+-	slices.Sort(gaps)
+-	var out []streamSpan
++	for n > 0 && top[n-1].width <= least {
++		n--
++	}
++	slices.SortFunc(top[:n], func(a, b gap) int { return cmp.Compare(a.at, b.at) })
++	out := make([]streamSpan, 0, n+1)
+ 	lo := in[0].lo
+-	for _, i := range gaps {
+-		out = append(out, streamSpan{lo, reach[i]})
+-		lo = in[i].lo
++	for _, g := range top[:n] {
++		out = append(out, streamSpan{lo, g.reach})
++		lo = in[g.at].lo
+ 	}
+ 	return append(out, streamSpan{lo, hi})
+ }
