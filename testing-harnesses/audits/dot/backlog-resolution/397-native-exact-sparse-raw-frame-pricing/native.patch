@@ -1,0 +1,272 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -154,22 +154,22 @@
+ //    96307    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+ //   116395    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+ //   130501    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   139087    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   140184    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   141323    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   142760    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   143997    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   145452    Verified decoded-window cache (B9)
+-//   148225    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   149570    Windowed and estimated similarity deltas (extracted dcore)
+-//   152250    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   160437    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   166709    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   168930    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+-//   173607    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+-//   175927    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+-//   180674    CLI dispatch, HTTP server/startup, and main
+-//   201362    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//   139237    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   140334    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   141473    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   142910    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   144147    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   145602    Verified decoded-window cache (B9)
++//   148375    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   149720    Windowed and estimated similarity deltas (extracted dcore)
++//   152400    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   160587    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   166859    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   169080    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
++//   173757    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
++//   176077    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
++//   180824    CLI dispatch, HTTP server/startup, and main
++//   201512    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -130660,6 +130660,22 @@
+ 	p0, p1     int32
+ }
+ 
++// rgRawNeed marks ordinary full envelope pieces needed by a raw sparse
++// frame intersecting the indicated target span. A header probe's span
++// extends to the frame end, since an in-place scan starts at the beginning;
++// literal pieces cover only the bytes that the literal produces.
++type rgRawNeed struct {
++	tpos, tend int64
++	p0, p1     int32
++}
++type rgRawFrame struct {
++	unit  int
++	needs []rgRawNeed
++}
++
++const rgRawNeedsMax = 65536 // per option; conservative full-frame pricing fallback
++const rgRawNeedsPerFrame = 512
++
+ // rgCopy is a COPY span: target [tpos, tpos+n) from base slot base at off.
+ type rgCopy struct {
+ 	tpos, n, off int64
+@@ -130675,6 +130691,7 @@
+ 	comps       []int32 // distinct components
+ 	hdr         []int32 // own pieces every read fetches (envelope header, frame table)
+ 	units       []rgUnit
++	rawFrames   []rgRawFrame // optional verified uncoded sparse own-piece layout
+ 	copies      []rgCopy
+ 	dicts       []rgCopy // DF16 primed frames: frame span [tpos, tpos+n) reads base slot base at off ...
+ 	dictN       []int64  // ... for dictN bytes, whatever part of the frame is read
+@@ -132071,6 +132088,19 @@
+ 		if len(o.compiledCPU) > 0 {
+ 			t.replay += o.compiledCPU[k]
+ 		}
++		if t.structuredRange && !t.whole && len(o.rawFrames) > 0 {
++			i := sort.Search(len(o.rawFrames), func(i int) bool { return o.rawFrames[i].unit >= k })
++			if i < len(o.rawFrames) && o.rawFrames[i].unit == k && min(b, u.tend)-max(a, u.tpos) <= authStructuredRangeMax {
++				for _, q := range o.rawFrames[i].needs {
++					if q.tpos < b && a < q.tend {
++						for p := q.p0; p < q.p1; p++ {
++							t.mark(o.pieces[p], ^uint64(0), depth)
++						}
++					}
++				}
++				continue
++			}
++		}
+ 		for p := u.p0; p < u.p1; p++ {
+ 			if o.chunky && g.model.Block > 0 && g.clen[o.pieces[p]] > g.model.Block {
+ 				lo, hi := max(a, u.tpos)-u.tpos, min(b, u.tend)-u.tpos
+@@ -132584,6 +132614,7 @@
+ 					break
+ 				}
+ 				o.hdr, o.units, o.copies, o.dicts, o.dictN = nil, nil, nil, nil, nil
++				o.rawFrames = nil
+ 				g.pc.st.Corrupt++
+ 			}
+ 			g.pc.st.LayoutMisses++
+@@ -132703,6 +132734,86 @@
+ 
+ // layoutDelta derives an envelope's read layout (header pieces, per-frame or per-segment pieces) and its
+ // COPY spans. Piece k of o.pieces covers blob bytes [ends[k-1], ends[k]).
++// rgRawFrameNeeds derives the piece intervals read by execRaw on a cold
++// narrow range. It retains no payload. Failure or excessive metadata leaves
++// the ordinary conservative full-frame price. Whole read pricing is unchanged.
++func rgRawFrameNeeds(blob []byte, f xdFrame, ends []int64, pr func(int64, int64) (int32, int32)) []rgRawNeed {
++	if f.mode != 0 || f.plen < authRawSparseMin {
++		return nil
++	}
++	var out []rgRawNeed
++	off, end, target := f.poff, f.poff+f.plen, f.tpos
++	fend := f.tpos + f.span
++	header := map[int32]int64{}
++	for off < end && target < fend {
++		start := off
++		op := blob[off]
++		off++
++		p0, p1 := pr(start, min(end, start+1+3*binary.MaxVarintLen64))
++		for p := p0; p < p1; p++ {
++			if _, ok := header[p]; !ok {
++				header[p] = target
++			}
++		}
++		num := func() (int64, bool) {
++			v, n := binary.Uvarint(blob[off:end])
++			if n <= 0 || v > math.MaxInt64 {
++				return 0, false
++			}
++			off += int64(n)
++			return int64(v), true
++		}
++		var n int64
++		var ok bool
++		switch op {
++		case 0:
++			n, ok = num()
++			if !ok || n <= 0 || n > end-off || n > fend-target {
++				return nil
++			}
++			p0, p1 = pr(off, off+n)
++			for p := p0; p < p1; p++ {
++				if int(p) >= len(ends) {
++					return nil
++				}
++				var base int64
++				if p > 0 {
++					base = ends[p-1]
++				}
++				lo, hi := max(off, base), min(off+n, ends[p])
++				if lo < hi {
++					out = append(out, rgRawNeed{target + lo - off, target + hi - off, p, p + 1})
++				}
++			}
++			off += n
++		case 1:
++			if _, ok = num(); !ok {
++				return nil
++			}
++			if _, ok = num(); !ok {
++				return nil
++			}
++			n, ok = num()
++			if !ok || n <= 0 || n > fend-target {
++				return nil
++			}
++		default:
++			return nil
++		}
++		target += n
++		if len(out)+len(header) > rgRawNeedsPerFrame {
++			return nil
++		}
++	}
++	if off != end || target != fend {
++		return nil
++	}
++	for _, p := range slices.Sorted(maps.Keys(header)) {
++		out = append(out, rgRawNeed{header[p], fend, p, p + 1})
++	}
++	return out
++}
++
+ func (g *rgGraph) layoutDelta(o *rgOpt, blob []byte, size int64, fcopies [][]xdOp) error {
+ 	ends := make([]int64, len(o.pieces))
+ 	var acc int64
+@@ -132785,8 +132896,15 @@
+ 			}
+ 			return buf, nil
+ 		}
++		rawNeeds := 0
+ 		for i, f := range h.frames {
+ 			p0, p1 := pr(f.poff, f.poff+max(f.plen, 1))
++			if rawNeeds < rgRawNeedsMax {
++				if needs := rgRawFrameNeeds(blob, f, ends, pr); len(needs) > 0 && len(needs) <= rgRawNeedsMax-rawNeeds {
++					o.rawFrames = append(o.rawFrames, rgRawFrame{unit: len(o.units), needs: needs})
++					rawNeeds += len(needs)
++				}
++			}
+ 			o.units = append(o.units, rgUnit{f.tpos, f.tpos + f.span, p0, p1})
+ 			lzrc(f.mode, p0, p1)
+ 			dict := func(segs []xdDictSeg) ([]byte, error) {
+@@ -137245,10 +137363,10 @@
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "a04ee90d596b1e3fc7602fd75a0521154dac83ae2c3578d6a2ddfe0b70f03b79",
+-	'P': "a04ee90d596b1e3fc7602fd75a0521154dac83ae2c3578d6a2ddfe0b70f03b79",
++	'O': "bbd88874e1d645b05d0bef276ae6f7f2ab0b00fdf6e8146e25f08d67ce4fff80",
++	'P': "bbd88874e1d645b05d0bef276ae6f7f2ab0b00fdf6e8146e25f08d67ce4fff80",
+ 	'R': "548b1393e10f48ebfb3401f3147f45746bb5950fd1126dcd6b81784e8f1238e1",
+-	'S': "ab67fc4e9a555f955d8dd8cebc5ae8540ff2e06f6557d956d5da57171125c6c4",
++	'S': "08e4ec1b2c7ac438c1374d0b7a46c3a974f8fb04ae326f763be6c4772a935625",
+ 	'Z': "",
+ }
+ 
+@@ -137258,7 +137376,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9abb43b181d30ba99a6df37f88751bb5928866ff5944096f8fafc4484367249a"
++const rgProducerSource = "58438b3ea3edb5432748f25b98e58c7de9ea6631a655a012b987c6b3e04c1b57"
+ 
+ // END rgProducerSource
+ 
+@@ -138255,6 +138373,17 @@
+ 	for _, n := range o.dictN {
+ 		w.i(n)
+ 	}
++	w.u(uint64(len(o.rawFrames)))
++	for _, f := range o.rawFrames {
++		w.u(uint64(f.unit))
++		w.u(uint64(len(f.needs)))
++		for _, n := range f.needs {
++			w.u(uint64(n.tpos - o.units[f.unit].tpos))
++			w.u(uint64(n.tend - n.tpos))
++			w.u(uint64(n.p0 - o.units[f.unit].p0))
++			w.u(uint64(n.p1 - n.p0))
++		}
++	}
+ }
+ 
+ // lzrc keeps what program each piece of a kept record holds (DF129).
+@@ -138311,6 +138440,27 @@
+ 	for range r.n(1) {
+ 		o.dictN = append(o.dictN, r.i())
+ 	}
++	last := -1
++	total := 0
++	for range r.n(2) {
++		k := r.u()
++		n := r.n(4)
++		if k >= uint64(len(o.units)) || int(k) <= last || n == 0 || n > rgRawNeedsPerFrame || n > rgRawNeedsMax-total {
++			return false
++		}
++		u := o.units[int(k)]
++		f := rgRawFrame{unit: int(k), needs: make([]rgRawNeed, n)}
++		for i := range f.needs {
++			lo, l, p, d := r.u(), r.u(), r.u(), r.u()
++			if u.tend < u.tpos || lo > uint64(u.tend-u.tpos) || l == 0 || l > uint64(u.tend-u.tpos)-lo || p > uint64(u.p1-u.p0) || d == 0 || d > uint64(u.p1-u.p0)-p {
++				return false
++			}
++			f.needs[i] = rgRawNeed{u.tpos + int64(lo), u.tpos + int64(lo+l), u.p0 + int32(p), u.p0 + int32(p+d)}
++		}
++		o.rawFrames = append(o.rawFrames, f)
++		last = int(k)
++		total += n
++	}
+ 	return !r.bad
+ }
+ 
