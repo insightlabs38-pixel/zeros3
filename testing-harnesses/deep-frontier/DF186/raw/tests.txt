@@ -1,0 +1,26 @@
+Engine blob f61d9af75873a8f59c0165c34fa35cb228a6bb77, zeros3_df186_test.go afb2694f53308684402eb36c9768b8f9de3fe6b4. 4 vCPU, 15 GiB, ext4, go1.27.5, 2026-12-25. Compiled once with go test -c.
+1. Own tests, seconds (normal; each in its own process):
+   TestDF186AccountIsTheNamespace (0.27s)
+   TestDF186CommitsMeanwhile (0.05s)
+   TestDF186Contention (0.07s)
+   TestDF186FailedCommit (0.02s)
+   TestDF186Limits (0.03s)
+   TestDF186Maintenance (0.29s)
+   TestDF186NativeWriters (0.04s)
+   TestDF186PolicyFile (0.02s)
+   TestDF186PruneBesideFullScope (0.05s)
+   TestDF186Reservations (0.02s)
+   TestDF186SlotShares (0.09s)
+   TestDF186UniqueBytes (0.11s)
+   TestDF186UnknownSize (0.26s)
+   All 13 pass in normal, retire-all (ZEROS3_G1_RETIRE_ALL=1, 3 s in all) and under -race (no report, 5 s in all).
+2. All 13 together, 60 times, 8 processes at once on 4 CPUs: 60 pass, 21 s. The same loop on blob c6758e34 hung 3 times: the maintenance defect in README, now TestDF186PruneBesideFullScope.
+3. Neighbours, normal: 119 selected, 115 pass, 4 skip, 0 fail, 14 s in four processes:
+   ^Test(DF26.*|DF147.*|DF143Append(Exactness|Refusals|RaceOneWinner|KeepsNoHistoryRow|SnapshotMaintenanceReopen|RetryIdentity|BodyModes|Client)|DF146(ReplayMatrix|Refusals|BatchCommit|ConcurrentAttempts|PruneKeepsReceipts)|DF163Compose.*|Prune_.*|ConsolidationPrune.*|DF105(OrderedPublication|ImportFaults)|DF183(MoveUnderClients|FailuresKeepOneWriter)|P1B_GroupCommit.*|P1C_GroupCommitSharesOneWriteAndFsync|P1B_MediumPack_MultipartPartsAndCompletion|Multipart_.*|FB10Multipart.*|FB02_MultipartChecksums|FB05MultipartExpiryScopeAndRetry|ConditionalPut_(Concurrent.*|IfMatch_MatchingETagSucceeds)|DeleteObjects_.*|Sync_CriticalAcceptanceProof|StreamingMultipart_UploadPart|DF37RunnerContinuesBacklog|DF27SchedulerRules|B4ServeMaintenanceWorkflow|B4OnlineReclaimsDeadData|DF49Graph.*|DF89.*Scan.*|DF170.*)$
+4. Neighbours, retire-all: 43 selected, 43 pass, 15 s:
+   ^Test(DF26(SpaceGate.*|InsufficientStorage|SlotGate)|DF147Append.*|DF143Append(Exactness|RetiredBase|DuringMaintenance)|DF146(ReplayMatrix|PruneKeepsReceipts)|DF163Compose.*|Prune_(ApplyBatchedFramesMatchReplay|CrashBoundaries|SnapshotSurvivesPruneThenGC)|DF183MoveUnderClients|P1B_GroupCommit.*|Multipart_(HappyPath.*|Crash.*|Concurrency.*)|DF37RunnerContinuesBacklog)$
+   Chosen for: slot gate, body ingest, group commit, multipart, append lanes, receipts, compose, prune, the maintenance runner, the reachability scan, the live handoff.
+5. Planted defects (code/defects.py, defects.txt): 32 of 32 caught, the undamaged build passes. In the first round 5 were missed; tests were added.
+6. By hand: a store of 100 000 objects moved by 'handoff move -endpoint' under writers with a budget: 29 985 requests, none failed, writes waited 380 ms, then the full scope refused a new key with 403,
+   and 'budgets check' of the new directory found the same amounts as the server. One run.
+Not run: TestDF45ProducerIdentity (the stamp is not regenerated here), scripts/validate.sh fast and authority, any blanket suite: DF187.
