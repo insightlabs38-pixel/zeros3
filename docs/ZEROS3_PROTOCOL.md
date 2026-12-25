@@ -1097,7 +1097,7 @@ A server that advertises `"transaction": 1` changes many objects at once, all or
   A condition that does not hold is 412 `PreconditionFailed` and names it. Deleting what is not there is no error.
 - **Puts** carry `text` or `base64`, up to 1 MiB each and 8 MiB together. Put larger objects first, by any S3 client, under names that nobody reads, and move them.
 - **Limits**: 1,000,000 changed keys (a move changes two), names of 1024 bytes, 64 MiB of request. While a transaction is planned and made durable other writes wait, readers do not:
-  roughly half a second for 100,000 moved objects.
+  a little under a second for 100,000 moved objects.
 - `X-Zeros3-Operation-Id` names the whole transaction ([receipts](#operation-receipts)): sent again, it gets the first reply and changes nothing. The same ID with
   another body is 400 `IdempotencyParameterMismatch`.
 - `"dry_run": true` checks everything and counts, and changes nothing.

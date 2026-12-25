@@ -30244,6 +30244,7 @@ type Store struct {
 	lanes                         appendLanes
 	appendRereads, appendRewrites atomic.Int64
 	replayParts                   transactionParts // section 16zq: of a transaction whose last part replay has not read yet
+	txnRows                       atomic.Int64     // rows of transactions since the last seal, about
 	// DF146: receipts of roots that appends replaced (section 10a-ter), and of transactions.
 	superseded   supersededRoots
 	scopeHolds   atomic.Int64 // archives of scopes being written (section 15n2): no reclamation starts
@@ -35950,6 +35951,7 @@ func (s *Store) foldCuts(cur *sealState, at, limit int64, limitSeq uint64, any b
 	if cur != nil {
 		frames -= int64(cur.desc.LastSeq)
 	}
+	frames += s.txnRows.Swap(0) // a transaction's frame sets many
 	// The new frames are not typed yet: count each as setting one thing.
 	old, err := s.foldExcess(cur)
 	if err != nil {
@@ -38045,6 +38047,9 @@ func (s *Store) objExistsCK(ck string) (bool, error) {
 func (s *Store) applyRecord(rec journalRecord) error {
 	if rec.recType == recordTypeTransaction && !s.hasFeature(transactionFeature) && !(s.refreshSharedFormat() && s.hasFeature(transactionFeature)) {
 		return fmt.Errorf("seq %d: transaction lacks its required format marker", rec.seq)
+	}
+	if rec.recType == recordTypeTransaction {
+		s.txnRows.Add(int64(len(rec.payload)) / transactionRowBytes)
 	}
 	return s.replayParts.feed(rec, s.applyOneRecord)
 }
@@ -233556,6 +233561,7 @@ const (
 	transactionMaxParts  = 1 << 14
 	transactionMaxReply  = 2 << 10 // kept in the receipt; above it without the list of objects
 	transactionKeyMax    = 1024
+	transactionRowBytes  = 90 // about, of a moved object's rows
 
 	transactionRowSet  = 1 // the key gets a root
 	transactionRowOld  = 2 // it had one
@@ -234624,6 +234630,7 @@ func (s *Store) commitTransaction(req *TransactionRequest, puts []*transactionPu
 		it.hist.apply(s, seq)
 	}
 	s.superseded.add(w.head.receiptEntry())
+	s.txnRows.Add(int64(len(items)))
 	return nil
 }
 

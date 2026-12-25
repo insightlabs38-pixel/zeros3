@@ -788,6 +788,16 @@ func TestDF188Restored(t *testing.T) {
 		t.Fatalf("%d units", used)
 	}
 	img := df56Image(t, dir, -1)
+	df144Small(t, 1<<20)
+	foldLag = 300 << 10 // more than a prune frame
+	s.maintPruneHistory(0)
+	mustOK(t, s.nsConsolidate(true))
+	for range 2 { // the first seal must cut where a fold can begin, although a few frames hold all that is superseded
+		mustOK2(s.maintainJournalSeal(1))
+	}
+	if runs, _ := df144Runs(s); runs == 0 || s.journal.log.st.Load().lastRun().Size > 2*(to-from)/3 {
+		t.Fatal("the moved names' history did not fold")
+	}
 	mustOK(t, s.Close())
 	for _, at := range []int64{0, 1, 2, 5, 9} {
 		c := df56Image(t, img, -1)

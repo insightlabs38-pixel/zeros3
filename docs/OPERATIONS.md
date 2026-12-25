@@ -1787,7 +1787,7 @@ zeros3 transaction -endpoint "$URL" change.json
 - What was replaced or moved away stays as retained versions of the old names until `prune`, and takes their journal rows, no content.
 - The first transaction marks the store with the feature `objecttxn`: builds before DF188 then refuse it. `zeros3 journal unseal` (offline) writes a journal
   of single changes, with the same state and versions, and takes the mark away.
-- Moving 100,000 objects takes about half a second to a second, in which other writes wait. Divide very large moves if that is too long.
+- Moving 100,000 objects takes a little under a second, in which other writes wait. Divide very large moves if that is too long.
 
 ### Views of datasets
 

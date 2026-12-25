@@ -20,6 +20,7 @@ DEFECTS = {
     "no-budget-hold": ("	x.es = es\n	return nil\n}\n\n// ---- service", "	x.es = es[:0]\n	return nil\n}\n\n// ---- service"),
     "owner-scope-open": ("err = req.names(func(bucket string) error { return srv.store.ownHas(o, \"bucket\", bucket, errNoSuchBucket) })", "_ = o"),
     "fence-ignored": ("	if err := req.names(s.ownFenced); err != nil {\n		return err\n	}\n", ""),
+    "rows-not-counted": ("	frames += s.txnRows.Swap(0) // a transaction's frame sets many\n", ""),
     "unit-tail": ("		whole = frames[max(0, end-txnTailBytes):end]\n", ""),
 }
 
