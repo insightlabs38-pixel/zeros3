@@ -18,3 +18,14 @@ hold	lcss	npm	lightningcss-linux-x64-gnu	^package/.*\.node$	7
 hold	babel	npm	@babel/standalone	^package/babel(\.min)?\.js$	9
 hold	mdn	npm	@mdn/browser-compat-data	^package/data\.json$	6
 hold	biome	npm	@biomejs/cli-linux-x64	^package/biome$	3
+hold2	hljs	npm	highlight.js	^package/lib/languages/.*\.js$	7
+hold2	istio	gomod	istio.io/api	/kubernetes/[^/]*\.yaml$	7
+hold2	tnode	npm	@types/node	^package/.*\.d\.ts$	8
+hold2	jquery	npm	jquery	^package/dist/.*\.js$	7
+hold2	cyto	npm	cytoscape	^package/dist/.*\.js$	7
+hold2	rpds	pypiraw	rpds-py	*manylinux*x86_64.whl	4
+hold2	pyyaml	pypiraw	pyyaml	*manylinux*x86_64.whl	4
+hold2	plotly	npm	plotly.js-dist	^package/plotly\.js$	7
+hold2	mathjs	npm	mathjs	^package/lib/browser/.*\.js$	8
+hold2	monaco	npm	monaco-editor	^package/min/vs/.*\.js$	5
+hold2	parcel	npm	@parcel/rust-linux-x64-gnu	^package/.*\.node$	6

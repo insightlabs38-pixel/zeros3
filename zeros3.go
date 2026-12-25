@@ -162,43 +162,43 @@ import (
 //   131720    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
 //   132594    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
 //   147483    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   156578    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   157786    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   158901    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   160124    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   161695    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   162932    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   164387    Verified decoded-window cache (B9)
-//   167160    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   168505    Windowed and estimated similarity deltas (extracted dcore)
-//   171194    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   179385    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   185657    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   188273    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   190303    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   191429    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   196337    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   198858    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   200281    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   205313    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   207113    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   209970    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   211640    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   212653    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   214678    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   217699    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   220004    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   222032    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   224319    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   226646    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   228534    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   229711    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   232085    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   233370    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   234610    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   236017    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   236842    CLI dispatch, HTTP server/startup, and main
-//   257568    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   156582    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   157790    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   158905    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   160128    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   161699    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   162936    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   164391    Verified decoded-window cache (B9)
+//   167164    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   168509    Windowed and estimated similarity deltas (extracted dcore)
+//   171198    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   179389    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   185661    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   188277    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   190307    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   191433    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   196341    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   198862    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   200285    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   205317    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   207117    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   209974    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   211644    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   212657    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   214682    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   217703    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   220008    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   222036    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   224323    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   226650    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   228538    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   229715    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   232089    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   233374    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   234614    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   236021    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   236846    CLI dispatch, HTTP server/startup, and main
+//   257572    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -150554,12 +150554,16 @@ func (g *rgGraph) generate(ctx context.Context) error {
 //
 // The bound is taken from the fingerprints discovery has made, before a delta is matched or encoded: a content adds the chunks no
 // other content names, less what coding against the pack takes off the part whose fingerprints another content holds. The verdict
-// is one for a whole family, because a family split between a pack and deltas takes more than either.
+// is one for a whole family, because a family split between a pack and deltas takes more than either. Versions of a large bundle add
+// little for their size and still enough for a delta each, so what a member adds counts too.
 //
 // Only slices of the scheduler ask it: they alone run beside maintenance that packs so. An explicit pass plans everything, as do
 // profiles without a read price. A content that has a record of its own is always planned, so existing deltas are kept, moved and
 // left as before. A wrong verdict costs bytes, never content, and is taken anew when the family changes.
-const packHeldMin = 0.05 // of a family's bytes: what its members must add to their pack for deltas to be tried
+const (
+	packHeldMin  = 0.05     // of a family's bytes: what its members must add to their pack for deltas to be tried
+	packHeldEach = 16 << 10 // or what each adds: less does not pay for a record, a program and the reads through it
+)
 
 // packHeldRoom is the distinct content one pack can hold and still grow (a variable for tests).
 var packHeldRoom int64 = defaultPackTargetBytes / 2
@@ -150606,7 +150610,7 @@ func (g *rgGraph) packHeld(eligible []int32) []int32 {
 			family[max(a, b)] = min(a, b)
 		}
 	}
-	type sums struct{ size, adds, distinct float64 }
+	type sums struct{ size, adds, distinct, members float64 }
 	fams := map[int32]*sums{}
 	seen := make([]bool, len(g.cphys))
 	planned := map[int32]bool{} // whatever its family
@@ -150634,7 +150638,7 @@ func (g *rgGraph) packHeld(eligible []int32) []int32 {
 			fams[r] = &sums{}
 		}
 		f := fams[r]
-		f.size += float64(nd.size)
+		f.size, f.members = f.size+float64(nd.size), f.members+1
 		for _, c := range o.comps {
 			if !seen[c] {
 				seen[c] = true
@@ -150655,7 +150659,7 @@ func (g *rgGraph) packHeld(eligible []int32) []int32 {
 			return false
 		}
 		f := fams[find(v)]
-		held := f.distinct <= float64(packHeldRoom) && f.adds < packHeldMin*f.size
+		held := f.distinct <= float64(packHeldRoom) && f.adds < min(packHeldMin*f.size, packHeldEach*f.members)
 		g.held += btoi(held)
 		return held
 	})
@@ -154660,7 +154664,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "ca851cd8d99aa845fcf703bfe4597aaf354e7abcedfeeb3db1516b951c4a74c3"
+const rgProducerSource = "fa8c21fa31b838ef4e3d2de64ae5e5d3fc8f59a5a681d16134ecd1a12d129e1e"
 
 // END rgProducerSource
 

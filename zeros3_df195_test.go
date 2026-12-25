@@ -105,6 +105,20 @@ func TestDF195PackHeld(t *testing.T) {
 	}
 	l.check()
 
+	// Versions of a large content add little for their size, but each enough for a delta.
+	b := newDF171(t, defaultServeOptimizePolicy())
+	text := b5Text(1951, 3<<20)
+	for i := range 4 {
+		text = slices.Clone(text)
+		copy(text[(i+1)*512<<10:], b5Text(uint64(1960+i), 96<<10)) // 3%
+		b.put(fmt.Sprintf("large/%d", i), text)
+	}
+	b.settle()
+	if n := b.records("large/"); n == 0 {
+		t.Fatal("no delta between versions of a large content")
+	}
+	b.check()
+
 	// A family above what one pack holds is planned, and so is any family without references in packs.
 	for name, set := range map[string]func(){
 		"room":    func() { packHeldRoom = 200 << 10 },

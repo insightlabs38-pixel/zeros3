@@ -12,3 +12,10 @@ Expected, new against pin:
 4. Wheels (msgpack, cffi): end at most 1.01.
 5. Reads of h-kept: 4 KiB with reference pages in memory, p50 no worse; all caches empty, mean at most 1.15.
 Nothing is tuned after the first run.
+
+## Second set
+
+The first set missed bounds 2 and 3 for one family, babel (end 1.17): what a member adds was judged by its size alone. The rule then got its second number (16 KiB a member) with the first set as
+development data. The `hold2` rows were chosen by name and committed with that engine before their fetch.
+Mixes h2-kept and h2-win of hljs istio tnode jquery cyto rpds pyyaml; plotly mathjs monaco parcel alone and every family alone. Same lab, days, arms and runs; same five bounds, with plotly, mathjs, monaco and parcel for
+bound 3 and rpds and pyyaml for bound 4. Nothing is tuned after it; what it misses is reported.

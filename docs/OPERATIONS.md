@@ -1165,7 +1165,8 @@ imports, and older loose stores.
 Online maintenance (`-maintenance all`) packs loose chunks too, once the space
 they hold back pays for the work, in bounded passes that follow each other until
 the backlog is gone. Loose chunks that neither compress nor waste a quarter of
-their blocks stay loose. It does not raise the store format: an existing empty
+their blocks stay loose until they have rested for four days and there is 1 MiB of them: packs are searched for what
+they repeat of one another, loose files are not. It does not raise the store format: an existing empty
 store that a bundle was imported into stays as imported until its first write
 or a `compact`. (A store the import creates is packed from the start.)
 
@@ -1225,6 +1226,15 @@ A slice over the whole store otherwise only drops the cached analysis of removed
 bytes (`dead_cache_bytes`) have been held for as long as the slice costs (`sweep_due`; a MB held for a day pays for 70 ms),
 at once when they are half of the plan cache, and after a snapshot was deleted. Until then the plan cache is larger
 than it has to be; it never counts as data and gives way when space is short.
+
+A slice plans deltas only where they can beat packs. Maintenance packs related contents together and stores what they repeat
+once, so a family that fits one pack (32 MiB of distinct content) and adds little to it, less than 5% of its own size and
+less than 16 KiB for each member, is left there:
+`pack_held` in the slice report counts such contents. Families that repeat little or outgrow a pack get deltas, and a content
+that has a record already goes on as before. `authority optimize` plans every family.
+
+`waiting` counts changes that a record stands in the way of though nothing needs it any more. They are no failure: maintenance
+collects the record, and the family is looked at again. After `authority optimize` by hand, run `gc` and repeat it.
 
 Direct-ingest packs are raw by default; adaptive compression is available when
 creating or rewriting packs, but current `repack` only rewrites selected
