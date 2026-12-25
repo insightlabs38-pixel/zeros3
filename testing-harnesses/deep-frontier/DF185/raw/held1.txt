@@ -1,0 +1,30 @@
+# set 1: engine blob 32ba5e6a; Sphinx
+PASS
+{"owner":"(store)","allocated":31670272,"records":27469216,"dead":0}
+{"charged":15667797,"exclusive":15445722,"freed":15458304,"freed_but_logs":15458304,"logical":105955328,"owner":"disk","referenced":16275941,"retention":8192,"versions":4}
+{"charged":579984,"exclusive":579967,"freed":569344,"freed_but_logs":626688,"logical":1924772,"owner":"other","referenced":580036,"retention":0,"versions":213}
+{"charged":4898461,"exclusive":2957199,"freed":2969600,"freed_but_logs":2969600,"logical":106470824,"owner":"tree","referenced":8468527,"retention":2359528,"versions":5}
+{"charged":2309043,"exclusive":769331,"freed":1515520,"freed_but_logs":700416,"logical":63143095,"owner":"mirror","referenced":5535670,"retention":0,"versions":5672}
+{"charged":4013931,"exclusive":1997781,"freed":1150976,"freed_but_logs":1998848,"logical":106470824,"owner":"live","referenced":7716997,"retention":1740486,"versions":9329}
+PASS
+pin stats -bucket live:   "scope_unique_chunk_bytes": 19403871,  "scope_exclusive_chunk_bytes": 0,  "scope_shared_chunk_bytes": 19403871,
+pin stats -bucket mirror:   "scope_unique_chunk_bytes": 33264085,  "scope_exclusive_chunk_bytes": 13860214,  "scope_shared_chunk_bytes": 19403871,
+pin stats -bucket other:   "scope_unique_chunk_bytes": 1922268,  "scope_exclusive_chunk_bytes": 1922267,  "scope_shared_chunk_bytes": 1,
+real	0m16.900s
+user	0m42.810s
+sys	0m4.028s
+# Node.js
+PASS
+{"owner":"(store)","allocated":504381440,"records":499237388,"dead":0}
+{"charged":127771526,"exclusive":127378940,"freed":127410176,"freed_but_logs":127410176,"logical":783581184,"owner":"disk","referenced":128902863,"retention":8192,"versions":4}
+{"charged":576188,"exclusive":576163,"freed":32768,"freed_but_logs":86016,"logical":1924772,"owner":"other","referenced":576291,"retention":0,"versions":213}
+{"charged":131940815,"exclusive":3822444,"freed":4419584,"freed_but_logs":3514368,"logical":732421850,"owner":"live","referenced":362203924,"retention":3225790,"versions":19454}
+{"charged":103800193,"exclusive":1801939,"freed":3571712,"freed_but_logs":1810432,"logical":550611328,"owner":"mirror","referenced":307943182,"retention":0,"versions":14572}
+{"charged":135148666,"exclusive":7276422,"freed":7409664,"freed_but_logs":7409664,"logical":732421850,"owner":"tree","referenced":365119217,"retention":7081662,"versions":4}
+PASS
+pin stats -bucket live:   "scope_unique_chunk_bytes": 135564117,  "scope_exclusive_chunk_bytes": 0,  "scope_shared_chunk_bytes": 135564117,
+pin stats -bucket mirror:   "scope_unique_chunk_bytes": 323359210,  "scope_exclusive_chunk_bytes": 187795093,  "scope_shared_chunk_bytes": 135564117,
+pin stats -bucket other:   "scope_unique_chunk_bytes": 1922268,  "scope_exclusive_chunk_bytes": 1910910,  "scope_shared_chunk_bytes": 11358,
+real	0m33.851s
+user	1m19.901s
+sys	0m10.792s

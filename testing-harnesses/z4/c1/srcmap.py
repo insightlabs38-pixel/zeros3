@@ -106,6 +106,7 @@ ents = [
  ("Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)", "// 16zk. Pools"),
  ("Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)", "// 16zl. Replicas"),
  ("Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)", "// 16zm. Scope catalogs"),
+ ("Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)", "// 16zo. "),
  ("CLI dispatch, HTTP server/startup, and main", "// 17. Lifecycle / main"),
  ("Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)", "// 18. Declared sources"),
 ]

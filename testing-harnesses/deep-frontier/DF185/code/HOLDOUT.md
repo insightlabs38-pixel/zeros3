@@ -18,3 +18,16 @@ that deleting 1390 objects writes more journal than some owners have records.)
 2. The pin's figure is wrong for `live` or `mirror` by more than that, as it does not see versions, snapshots, volumes or trees, and counts bytes before compression.
 3. Charges add up to the store's records exactly; referenced does not (it should exceed them by half or more).
 4. Every report equals the directory's allocated bytes, and takes no longer than 1.3 times `stats`.
+
+## Set 2 (written after set 1, before its inputs were fetched)
+
+Set 1 (raw/held1.txt) met expectation 1 in 5 of the 6 owners concerned (`live` of H2: 8.8% over) and showed two faults. The lab's stores were not settled: raw packs were
+compressed only once something was deleted. And in a store that is, a third of the bytes were in no owner's column: packs' references (section 4b4) stood
+under "pack framing". They are now divided among the pack's records, by length. Set 1 became development data for this.
+
+**Inputs.** H3 ansible-core 2.18.0 to 2.18.4 (PyPI sdists: text). H4 NumPy 2.2.0, 2.2.1, 2.2.2, 2.2.3 (PyPI wheels, cp312 manylinux x86_64: binaries and text). Control
+MarkupSafe 3.0.2 (PyPI sdist). Store, owners and measures as before; the store is settled by the commands `gc`, `repack`, `compact`, `gc`, `repack`,
+and one more copy is settled again with nothing deleted.
+
+**Expected.** 1. Framing is below 2% of the store. 2. With references among what is shared, exclusive is an estimate: within 15% of the truth without journal and
+indexes, or within 1% of the store, for every owner. 3. The other expectations of set 1 stand (2, 3 and 4).

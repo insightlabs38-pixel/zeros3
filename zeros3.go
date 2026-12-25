@@ -227137,7 +227137,8 @@ func transferCatalog(cfg rootTransferConfig, sd, dd syncDiscoveryResponse, raw [
 //   - referenced: every record X's roots reach, whoever else reaches it. Sums over
 //     owners count shared records again and are never the size of anything;
 //   - exclusive: the records only X reaches. This is what deleting all of X's roots
-//     would release (after gc and repack). Sums leave out what is shared;
+//     would release (after gc and repack), but for what coding the others again
+//     changes. Sums leave out what is shared;
 //   - charged: a convention that divides everything exactly. "equal" divides each
 //     record equally among the owners that reach it (the Shapley value of the game in
 //     which a set of owners costs what it reaches); "separate" charges the exclusive
@@ -227153,6 +227154,10 @@ func transferCatalog(cfg rootTransferConfig, sd, dd syncDiscoveryResponse, raw [
 // records' length before compression; local, bytes allocated in the store's
 // directory; remote, bytes of offloaded packs as this store recorded them; and
 // protection, the records' part of the parity kept for their packs.
+//
+// A pack's records may be coded against a reference or dictionary in the same pack,
+// up to a third of a store. It is divided among the pack's records by their length,
+// as repack expects of the next one.
 //
 // Every byte allocated in the directory is in exactly one place: owned, or a
 // line for the journal, indexes, the framing of packs, dead records and so on. The
@@ -227679,7 +227684,7 @@ func (u *ownerMarks) openBlocks(tbl *digestTable, c *volCapture) {
 
 // The lines of a store's directory beside what owners have. Those in usageDisposable need no root and go with gc, repack, a restart or by themselves.
 const (
-	usageLineFraming   = "pack framing"       // headers, indexes, dictionaries and padding of packs
+	usageLineFraming   = "pack framing"       // of packs: headers, footers, padding, and what no live record is given of dictionaries
 	usageLineStubs     = "offloaded packs"    // what stays here of packs in a remote
 	usageLineOpen      = "open segments"      // room and dead records of segments still being written
 	usageLineBodies    = "body groups"        // framing and dead records of the groups of body records
@@ -227731,24 +227736,31 @@ func usageWalk(dir string, f func(rel string, isDir bool, n int64)) error {
 
 // usagePack is one pack's part in a report.
 type usagePack struct {
-	seen   bool
-	file   int64 // allocated here
-	live   int64 // bytes of live records given out
-	parity int64 // allocated to its protection, wherever it is
-	remote *remoteBody
+	seen    bool
+	file    int64 // allocated here
+	live    int64 // bytes of live records given out
+	decoded int64 // their length
+	context int64 // and what they were given of the pack's reference or dictionaries
+	parity  int64 // allocated to its protection, wherever it is
+	remote  *remoteBody
 }
 
-// part returns the parity of the next n bytes of a pack's records, so that the parts of all bytes add up exactly.
-func (p *usagePack) part(n, size int64) int64 {
+// usageShare is what the next n units of size get of total, if the first done had theirs. The shares of all units add up to total.
+func usageShare(total, done, n, size int64) int64 {
 	upTo := func(c int64) int64 {
-		hi, lo := bits.Mul64(uint64(p.parity), uint64(min(c, size)))
+		hi, lo := bits.Mul64(uint64(total), uint64(min(c, size)))
 		q, _ := bits.Div64(hi, lo, uint64(size))
 		return int64(q)
 	}
-	if p.parity == 0 || size <= 0 {
+	if total <= 0 || size <= 0 {
 		return 0
 	}
-	return upTo(p.live+n) - upTo(p.live)
+	return upTo(done+n) - upTo(done)
+}
+
+// usageContext is what a pack's records are decoded with, and kept for: its reference (section 4b4) or dictionaries.
+func (info *packInfo) usageContext() int64 {
+	return info.dictBytes + int64(info.dicts)*info.recordBytes()
 }
 
 // UsageRoot is a root as its owner is asked for: a key of a bucket (its object, versions and uploads), a volume, a file tree, or
@@ -228052,8 +228064,12 @@ func (s *Store) usageDirectory(u *ownerMarks, rr *reachabilityResult, r *UsageRe
 			r.Changed += n
 			return
 		}
-		a[usageProtection] += p.part(n, info.size)
 		p.live += n
+		c := usageShare(info.usageContext(), p.decoded, int64(loc.logical), info.logical-info.dictBytes)
+		p.decoded += int64(loc.logical)
+		p.context += c
+		n += c
+		a[usageProtection] += usageShare(p.parity, p.live+p.context-n, n, info.size)
 		if p.remote != nil {
 			a[usageRemote] += n
 		} else if a[usageLocal] += n; set == 0 {
@@ -228081,11 +228097,14 @@ func (s *Store) usageDirectory(u *ownerMarks, rr *reachabilityResult, r *UsageRe
 		case p.remote != nil:
 			lines[usageLineStubs] += p.file
 		case info.open:
-			lines[usageLineOpen] += p.file - p.live
+			lines[usageLineOpen] += p.file - p.live - p.context
 		default:
-			dead := info.size - packFixedBytes - info.dictBytes - int64(info.dicts)*info.recordBytes() - p.live
+			dead := info.size - packFixedBytes - info.usageContext() - p.live
+			if info.dicts > 0 && !info.presetDict && info.tier != tierCold { // a replacement's reference is made for the live records (livePhysical)
+				dead += info.usageContext() - p.context
+			}
 			lines[usageLineDead] += dead
-			lines[usageLineFraming] += p.file - p.live - dead
+			lines[usageLineFraming] += p.file - p.live - p.context - dead
 		}
 	}
 	for _, name := range slices.Sorted(maps.Keys(lines)) {

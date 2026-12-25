@@ -194,6 +194,43 @@ For storage accounting:
 
 Machine-readable JSON forms are available where documented by the CLI.
 
+### What each owner takes
+
+`stats -bucket` compares current objects with each other, before compression. For "who uses this disk", with versions, snapshots, volumes and file
+trees, use:
+
+```sh
+./zeros3 usage -store /srv/zeros3                      # every bucket (with its snapshots), volume and tree is an owner
+./zeros3 usage -store /srv/zeros3 -owners teams.json   # or named ones
+```
+
+```json
+{"owners": {"web": ["bucket:site", "bucket:shared/web/"], "data": ["volume:UUID", "tree:UUID"], "rest": ["*"]}}
+```
+
+A prefix ends where it is written (`shared/web/` is not `shared/website`), the longest one decides, a snapshot goes with its bucket and its rows by key, and what no
+rule names is its own owner.
+
+| column | meaning | sums over owners |
+|---|---|---|
+| logical | apparent size of the versions and generations the roots name, each once | nothing in particular |
+| referenced | all records the roots reach, shared or not | counts shared records again |
+| exclusive | records nobody else reaches: what goes, after `gc` and `repack`, if all of the owner's roots go | leaves shared records out |
+| charged | every record divided equally among the owners that reach it | exactly the store's records |
+
+Charging is a convention, not a measurement; `-shared separate` charges only exclusive records and shows the shared ones on a line of their own. Deleting *one* owner
+raises the charges of those who shared with it. "For retention" is the part of the charge that only older versions, snapshots and older generations need.
+
+Bytes are allocated bytes of the store's directory. Offloaded packs (their recorded length, not a provider's bill) and parity are columns of their own and are not to be
+added to them. Below the table every other allocated byte has one line (journal, indexes, framing of packs, dead records), so the table and the lines add up to what
+`du` finds. The JSON form has all amounts by reason: `current`, `retained`, `pending` (open uploads).
+
+The command reads the store like `stats`, costs about the same, may run beside a server and writes nothing. If it finds damage it says INCOMPLETE and exits with 1.
+Nothing decides by its numbers: `gc` and `repack` look for themselves.
+
+To pass numbers on to an owner, `-owner NAME` prints that owner alone, and only amounts that do not depend on others. `-charges` adds exclusive and charged; from
+these an owner can tell whether somebody else stores the same content.
+
 ## Online and offline operations
 
 The practical rule is:

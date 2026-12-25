@@ -245,21 +245,33 @@ func df185Check(t testing.TB, s *Store, name func(UsageRoot) string) *UsageRepor
 		t.Fatalf("the lines add up to %d, the report says %d, the directory has %d", total, r.Allocated, dir)
 	}
 	// Packs' live and dead records against the walk that repack plans by.
-	var live, dead, got int64
+	var live, dead, remote int64
+	open := false
 	st := s.packSnap()
-	for _, u := range s.packUsagesLive(rr.liveSet()) {
+	us := s.packUsagesLive(rr.liveSet())
+	for _, u := range us {
+		if st.packs[u.idx].open {
+			open = true
+			break
+		}
+		n := u.livePhysical() - packFixedBytes
+		if u.LiveRecords == 0 {
+			n = 0
+		} else if !u.ref {
+			n = u.LiveBytes + int64(u.LiveRecords)*u.recBytes() + int64(float64(u.overhead)*float64(u.LiveLogicalBytes)/float64(max(u.LogicalBytes, 1)))
+		}
 		if remoteBodyAt(st.packs[u.idx].path) == nil {
-			live += u.LiveBytes + int64(u.LiveRecords)*u.recBytes()
-			dead += u.DeadBytes + int64(u.DeadRecords)*u.recBytes()
+			live += n
+			if dead += u.DeadBytes + int64(u.DeadRecords)*u.recBytes(); u.ref {
+				dead += u.LiveBytes + int64(u.LiveRecords)*u.recBytes() + u.overhead - n
+			}
 		} else {
-			got -= u.LiveBytes + int64(u.LiveRecords)*u.recBytes()
+			remote += n
 		}
 	}
-	if got += r.Records.Remote; got != 0 {
-		t.Fatalf("offloaded records differ by %d", got)
-	}
-	if !slices.ContainsFunc(st.packs, func(p packInfo) bool { return p.open }) && df185Line(r, usageLineDead) < dead || r.Records.Local < live {
-		t.Fatalf("records %d, live in packs %d; dead %d of %d", r.Records.Local, live, df185Line(r, usageLineDead), dead)
+	off := func(a, b int64) bool { return a-b > int64(len(us)) || b-a > int64(len(us)) }
+	if !open && (off(remote, r.Records.Remote) || r.Records.Local < live-int64(len(us)) || df185Line(r, usageLineDead) < dead-int64(len(us))) {
+		t.Fatalf("records %d, live in packs %d; dead %d, in packs %d; offloaded %d, in packs %d", r.Records.Local, live, df185Line(r, usageLineDead), dead, r.Records.Remote, remote)
 	}
 	sep, err := s.Usage(UsageOptions{Owner: name, Separate: true})
 	mustOKTB(t, err)
@@ -417,17 +429,26 @@ func TestDF185Oracle(t *testing.T) {
 	}
 
 	// What is exclusive is what goes with the owner: others keep what they reach.
+	// Of a pack's reference a record's share may differ by a byte, as it depends on which records came before.
+	near := func(a, b UsageBytes) bool {
+		rr, err := s.reachabilityScan(false, nil)
+		mustOK(t, err)
+		n := int64(rr.tbl.len())
+		d := a.Local - b.Local
+		a.Local = b.Local
+		return a == b && d <= n && -d <= n
+	}
 	drop := func(name string, remove func()) {
 		t.Helper()
 		was := check()
 		o := df185Owner(t, was, name)
 		remove()
 		now := check()
-		if d := was.Records.Local - now.Records.Local; d != o.Total.Exclusive.Local || was.Records.Unique-now.Records.Unique != o.Total.Exclusive.Unique {
-			t.Fatalf("%s: %d bytes went, exclusive were %+v", name, d, o.Total.Exclusive)
+		if d := (UsageBytes{Unique: was.Records.Unique - now.Records.Unique, Local: was.Records.Local - now.Records.Local}); !near(d, o.Total.Exclusive) {
+			t.Fatalf("%s: %+v went, exclusive were %+v", name, d, o.Total.Exclusive)
 		}
 		for _, p := range now.Owners {
-			if a, b := p.Total.Referenced, df185Owner(t, was, p.Owner).Total.Referenced; a != b {
+			if a, b := p.Total.Referenced, df185Owner(t, was, p.Owner).Total.Referenced; !near(a, b) {
 				t.Fatalf("%s referenced %+v, without %s %+v", p.Owner, b, name, a)
 			}
 		}
