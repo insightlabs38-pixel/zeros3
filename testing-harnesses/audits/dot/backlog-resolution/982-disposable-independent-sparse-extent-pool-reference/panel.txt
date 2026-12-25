@@ -1,0 +1,99 @@
+=== RUN   TestExtentPool982
+=== RUN   TestExtentPool982/false/65536
+    extentpool982_test.go:239: pool982 drift=false target=65536 epoch=0 live=39 appended=2103196 punched=0 logical=2232320 physical=2236416 expectedlive=2232320 native_independent=2232320 descriptor=6823 wall=34.30207ms
+    extentpool982_test.go:239: pool982 drift=false target=65536 epoch=1 live=81 appended=2104004 punched=69632 logical=4456448 physical=4390912 expectedlive=4386816 native_independent=4386816 descriptor=14071 wall=51.963931ms
+    extentpool982_test.go:239: pool982 drift=false target=65536 epoch=2 live=116 appended=2104072 punched=516096 logical=6680576 physical=6098944 expectedlive=6094848 native_independent=6094848 descriptor=20128 wall=29.145414ms
+    extentpool982_test.go:239: pool982 drift=false target=65536 epoch=3 live=141 appended=2103708 punched=937984 logical=8912896 physical=7393280 expectedlive=7389184 native_independent=7389184 descriptor=24452 wall=34.852311ms
+    extentpool982_test.go:239: pool982 drift=false target=65536 epoch=4 live=159 appended=2103992 punched=1265664 logical=11141120 physical=8355840 expectedlive=8351744 native_independent=8351744 descriptor=27617 wall=60.342185ms
+    extentpool982_test.go:239: pool982 drift=false target=65536 epoch=5 live=173 appended=2103584 punched=1400832 logical=13369344 physical=9183232 expectedlive=9179136 native_independent=9179136 descriptor=30142 wall=29.920564ms
+    extentpool982_test.go:239: pool982 drift=false target=65536 epoch=6 live=185 appended=2103788 punched=1642496 logical=15601664 physical=9773056 expectedlive=9768960 native_independent=9768960 descriptor=32298 wall=27.4242ms
+    extentpool982_test.go:239: pool982 drift=false target=65536 epoch=7 live=191 appended=2103208 punched=1859584 logical=17829888 physical=10141696 expectedlive=10137600 native_independent=10137600 descriptor=33396 wall=44.389248ms
+    extentpool982_test.go:239: pool982 drift=false target=65536 epoch=8 live=200 appended=2103868 punched=1884160 logical=20058112 physical=10485760 expectedlive=10481664 native_independent=10481664 descriptor=35002 wall=34.660206ms
+    extentpool982_test.go:239: pool982 drift=false target=65536 epoch=9 live=205 appended=2103504 punched=2138112 logical=22286336 physical=10575872 expectedlive=10571776 native_independent=10571776 descriptor=35899 wall=35.035208ms
+    extentpool982_test.go:239: pool982 drift=false target=65536 epoch=10 live=196 appended=2103060 punched=2371584 logical=24514560 physical=10432512 expectedlive=10428416 native_independent=10428416 descriptor=34318 wall=140.151511ms
+    extentpool982_test.go:239: pool982 drift=false target=65536 epoch=11 live=194 appended=2103424 punched=2363392 logical=26738688 physical=10293248 expectedlive=10289152 native_independent=10289152 descriptor=33910 wall=65.886327ms
+    extentpool982_test.go:239: pool982 drift=false target=65536 epoch=12 live=148 appended=0 punched=2375680 logical=26738688 physical=7917568 expectedlive=7913472 native_independent=7913472 descriptor=25940 wall=46.073888ms
+    extentpool982_test.go:239: pool982 drift=false target=65536 epoch=13 live=106 appended=0 punched=2113536 logical=26738688 physical=5804032 expectedlive=5799936 native_independent=5799936 descriptor=18639 wall=54.577149ms
+    extentpool982_test.go:239: pool982 drift=false target=65536 epoch=14 live=77 appended=0 punched=1622016 logical=26738688 physical=4182016 expectedlive=4177920 native_independent=4177920 descriptor=13582 wall=287.714996ms
+    extentpool982_test.go:239: pool982 drift=false target=65536 epoch=15 live=52 appended=0 punched=1359872 logical=26738688 physical=2822144 expectedlive=2818048 native_independent=2818048 descriptor=9194 wall=97.38319ms
+    extentpool982_test.go:239: pool982 drift=false target=65536 epoch=16 live=34 appended=0 punched=872448 logical=26738688 physical=1949696 expectedlive=1945600 native_independent=1945600 descriptor=6059 wall=28.927524ms
+    extentpool982_test.go:239: pool982 drift=false target=65536 epoch=17 live=18 appended=0 punched=901120 logical=26738688 physical=1048576 expectedlive=1044480 native_independent=1044480 descriptor=3274 wall=17.158702ms
+    extentpool982_test.go:239: pool982 drift=false target=65536 epoch=18 live=9 appended=0 punched=487424 logical=26738688 physical=561152 expectedlive=557056 native_independent=557056 descriptor=1724 wall=13.08854ms
+    extentpool982_test.go:239: pool982 drift=false target=65536 epoch=19 live=4 appended=0 punched=348160 logical=26738688 physical=212992 expectedlive=208896 native_independent=208896 descriptor=843 wall=8.383134ms
+    extentpool982_test.go:239: pool982 drift=false target=65536 epoch=20 live=0 appended=0 punched=208896 logical=26738688 physical=0 expectedlive=0 native_independent=0 descriptor=157 wall=3.80791ms
+    extentpool982_test.go:241: pool982 total drift=false target=65536 segments=504 native_byte_epochs=123777024 pool_byte_epochs=123858944
+=== RUN   TestExtentPool982/false/262144
+    extentpool982_test.go:239: pool982 drift=false target=262144 epoch=0 live=12 appended=2101036 punched=0 logical=2138112 physical=2142208 expectedlive=2138112 native_independent=2138112 descriptor=2204 wall=26.574812ms
+    extentpool982_test.go:239: pool982 drift=false target=262144 epoch=1 live=24 appended=2101444 punched=0 logical=4268032 physical=4272128 expectedlive=4268032 native_independent=4268032 descriptor=4286 wall=23.856056ms
+    extentpool982_test.go:239: pool982 drift=false target=262144 epoch=2 live=37 appended=2101592 punched=0 logical=6402048 physical=6406144 expectedlive=6402048 native_independent=6402048 descriptor=6551 wall=29.50785ms
+    extentpool982_test.go:239: pool982 drift=false target=262144 epoch=3 live=46 appended=2101308 punched=532480 logical=8531968 physical=8003584 expectedlive=7999488 native_independent=7999488 descriptor=8127 wall=30.797017ms
+    extentpool982_test.go:239: pool982 drift=false target=262144 epoch=4 live=53 appended=2101512 punched=802816 logical=10665984 physical=9334784 expectedlive=9330688 native_independent=9330688 descriptor=9346 wall=27.250292ms
+    extentpool982_test.go:239: pool982 drift=false target=262144 epoch=5 live=61 appended=2101104 punched=385024 logical=12808192 physical=11091968 expectedlive=11087872 native_independent=11087872 descriptor=10769 wall=30.046874ms
+    extentpool982_test.go:239: pool982 drift=false target=262144 epoch=6 live=66 appended=2101308 punched=1241088 logical=14946304 physical=11988992 expectedlive=11984896 native_independent=11984896 descriptor=11633 wall=34.921691ms
+    extentpool982_test.go:239: pool982 drift=false target=262144 epoch=7 live=68 appended=2100968 punched=1597440 logical=17084416 physical=12529664 expectedlive=12525568 native_independent=12525568 descriptor=11989 wall=27.466097ms
+    extentpool982_test.go:239: pool982 drift=false target=262144 epoch=8 live=69 appended=2101308 punched=1634304 logical=19214336 physical=13025280 expectedlive=13021184 native_independent=13021184 descriptor=12175 wall=29.695168ms
+    extentpool982_test.go:239: pool982 drift=false target=262144 epoch=9 live=72 appended=2101104 punched=1429504 logical=21348352 physical=13729792 expectedlive=13725696 native_independent=13725696 descriptor=12698 wall=29.193456ms
+    extentpool982_test.go:239: pool982 drift=false target=262144 epoch=10 live=72 appended=2100900 punched=2052096 logical=23490560 physical=13819904 expectedlive=13815808 native_independent=13815808 descriptor=12755 wall=26.95183ms
+    extentpool982_test.go:239: pool982 drift=false target=262144 epoch=11 live=70 appended=2101104 punched=2670592 logical=25628672 physical=13287424 expectedlive=13283328 native_independent=13283328 descriptor=12440 wall=27.916793ms
+    extentpool982_test.go:239: pool982 drift=false target=262144 epoch=12 live=56 appended=0 punched=2670592 logical=25628672 physical=10616832 expectedlive=10612736 native_independent=10612736 descriptor=10003 wall=13.74446ms
+    extentpool982_test.go:239: pool982 drift=false target=262144 epoch=13 live=41 appended=0 punched=3137536 logical=25628672 physical=7479296 expectedlive=7475200 native_independent=7475200 descriptor=7369 wall=10.547548ms
+    extentpool982_test.go:239: pool982 drift=false target=262144 epoch=14 live=31 appended=0 punched=1867776 logical=25628672 physical=5611520 expectedlive=5607424 native_independent=5607424 descriptor=5627 wall=8.810184ms
+    extentpool982_test.go:239: pool982 drift=false target=262144 epoch=15 live=22 appended=0 punched=1589248 logical=25628672 physical=4022272 expectedlive=4018176 native_independent=4018176 descriptor=4043 wall=7.584423ms
+    extentpool982_test.go:239: pool982 drift=false target=262144 epoch=16 live=15 appended=0 punched=1228800 logical=25628672 physical=2793472 expectedlive=2789376 native_independent=2789376 descriptor=2813 wall=6.226292ms
+    extentpool982_test.go:239: pool982 drift=false target=262144 epoch=17 live=12 appended=0 punched=565248 logical=25628672 physical=2228224 expectedlive=2224128 native_independent=2224128 descriptor=2286 wall=5.79381ms
+    extentpool982_test.go:239: pool982 drift=false target=262144 epoch=18 live=8 appended=0 punched=688128 logical=25628672 physical=1540096 expectedlive=1536000 native_independent=1536000 descriptor=1591 wall=5.495399ms
+    extentpool982_test.go:239: pool982 drift=false target=262144 epoch=19 live=3 appended=0 punched=937984 logical=25628672 physical=602112 expectedlive=598016 native_independent=598016 descriptor=696 wall=6.748492ms
+    extentpool982_test.go:239: pool982 drift=false target=262144 epoch=20 live=0 appended=0 punched=598016 logical=25628672 physical=0 expectedlive=0 native_independent=0 descriptor=157 wall=5.068053ms
+    extentpool982_test.go:241: pool982 total drift=false target=262144 segments=145 native_byte_epochs=154443776 pool_byte_epochs=154525696
+=== RUN   TestExtentPool982/true/65536
+    extentpool982_test.go:239: pool982 drift=true target=65536 epoch=0 live=39 appended=2103196 punched=0 logical=2232320 physical=2232320 expectedlive=2232320 native_independent=2232320 descriptor=6823 wall=20.160325ms
+    extentpool982_test.go:239: pool982 drift=true target=65536 epoch=1 live=81 appended=2104004 punched=69632 logical=4456448 physical=4390912 expectedlive=4386816 native_independent=4386816 descriptor=14071 wall=25.535782ms
+    extentpool982_test.go:239: pool982 drift=true target=65536 epoch=2 live=116 appended=2104072 punched=516096 logical=6680576 physical=6098944 expectedlive=6094848 native_independent=6094848 descriptor=20128 wall=24.664637ms
+    extentpool982_test.go:239: pool982 drift=true target=65536 epoch=3 live=141 appended=2103708 punched=937984 logical=8912896 physical=7393280 expectedlive=7389184 native_independent=7389184 descriptor=24452 wall=30.28199ms
+    extentpool982_test.go:239: pool982 drift=true target=65536 epoch=4 live=159 appended=2103992 punched=1265664 logical=11141120 physical=8355840 expectedlive=8351744 native_independent=8351744 descriptor=27617 wall=26.486518ms
+    extentpool982_test.go:239: pool982 drift=true target=65536 epoch=5 live=179 appended=2103584 punched=1150976 logical=13369344 physical=9433088 expectedlive=9428992 native_independent=9428992 descriptor=31178 wall=34.554992ms
+    extentpool982_test.go:239: pool982 drift=true target=65536 epoch=6 live=193 appended=2103788 punched=1540096 logical=15601664 physical=10125312 expectedlive=10121216 native_independent=10121216 descriptor=33655 wall=39.681754ms
+    extentpool982_test.go:239: pool982 drift=true target=65536 epoch=7 live=199 appended=2103208 punched=1839104 logical=17829888 physical=10514432 expectedlive=10510336 native_independent=10510336 descriptor=34758 wall=28.393447ms
+    extentpool982_test.go:239: pool982 drift=true target=65536 epoch=8 live=206 appended=2103868 punched=1974272 logical=20054016 physical=10764288 expectedlive=10760192 native_independent=10760192 descriptor=36003 wall=24.312335ms
+    extentpool982_test.go:239: pool982 drift=true target=65536 epoch=9 live=206 appended=2103584 punched=2244608 logical=22282240 physical=10747904 expectedlive=10743808 native_independent=10743808 descriptor=36052 wall=29.989338ms
+    extentpool982_test.go:239: pool982 drift=true target=65536 epoch=10 live=197 appended=2103140 punched=2490368 logical=24510464 physical=10485760 expectedlive=10481664 native_independent=10481664 descriptor=34549 wall=27.02998ms
+    extentpool982_test.go:239: pool982 drift=true target=65536 epoch=11 live=195 appended=2103664 punched=2498560 logical=26742784 physical=10219520 expectedlive=10215424 native_independent=10215424 descriptor=34148 wall=25.292464ms
+    extentpool982_test.go:239: pool982 drift=true target=65536 epoch=12 live=154 appended=0 punched=2224128 logical=26742784 physical=7995392 expectedlive=7991296 native_independent=7991296 descriptor=27013 wall=13.444462ms
+    extentpool982_test.go:239: pool982 drift=true target=65536 epoch=13 live=106 appended=0 punched=2428928 logical=26742784 physical=5566464 expectedlive=5562368 native_independent=5562368 descriptor=18654 wall=10.271692ms
+    extentpool982_test.go:239: pool982 drift=true target=65536 epoch=14 live=74 appended=0 punched=1654784 logical=26742784 physical=3911680 expectedlive=3907584 native_independent=3907584 descriptor=13045 wall=9.405253ms
+    extentpool982_test.go:239: pool982 drift=true target=65536 epoch=15 live=50 appended=0 punched=1323008 logical=26742784 physical=2588672 expectedlive=2584576 native_independent=2584576 descriptor=8860 wall=7.746738ms
+    extentpool982_test.go:239: pool982 drift=true target=65536 epoch=16 live=29 appended=0 punched=1052672 logical=26742784 physical=1536000 expectedlive=1531904 native_independent=1531904 descriptor=5214 wall=9.172888ms
+    extentpool982_test.go:239: pool982 drift=true target=65536 epoch=17 live=17 appended=0 punched=602112 logical=26742784 physical=933888 expectedlive=929792 native_independent=929792 descriptor=3121 wall=4.858472ms
+    extentpool982_test.go:239: pool982 drift=true target=65536 epoch=18 live=7 appended=0 punched=487424 logical=26742784 physical=446464 expectedlive=442368 native_independent=442368 descriptor=1383 wall=3.91993ms
+    extentpool982_test.go:239: pool982 drift=true target=65536 epoch=19 live=3 appended=0 punched=233472 logical=26742784 physical=212992 expectedlive=208896 native_independent=208896 descriptor=682 wall=3.60836ms
+    extentpool982_test.go:239: pool982 drift=true target=65536 epoch=20 live=0 appended=0 punched=208896 logical=26742784 physical=0 expectedlive=0 native_independent=0 descriptor=157 wall=3.143197ms
+    extentpool982_test.go:241: pool982 total drift=true target=65536 segments=509 native_byte_epochs=123875328 pool_byte_epochs=123953152
+=== RUN   TestExtentPool982/true/262144
+    extentpool982_test.go:239: pool982 drift=true target=262144 epoch=0 live=12 appended=2101036 punched=0 logical=2138112 physical=2138112 expectedlive=2138112 native_independent=2138112 descriptor=2204 wall=13.700019ms
+    extentpool982_test.go:239: pool982 drift=true target=262144 epoch=1 live=24 appended=2101444 punched=0 logical=4268032 physical=4268032 expectedlive=4268032 native_independent=4268032 descriptor=4286 wall=14.60774ms
+    extentpool982_test.go:239: pool982 drift=true target=262144 epoch=2 live=37 appended=2101592 punched=0 logical=6402048 physical=6406144 expectedlive=6402048 native_independent=6402048 descriptor=6551 wall=18.32624ms
+    extentpool982_test.go:239: pool982 drift=true target=262144 epoch=3 live=46 appended=2101308 punched=532480 logical=8531968 physical=8003584 expectedlive=7999488 native_independent=7999488 descriptor=8127 wall=21.788868ms
+    extentpool982_test.go:239: pool982 drift=true target=262144 epoch=4 live=53 appended=2101512 punched=802816 logical=10665984 physical=9334784 expectedlive=9330688 native_independent=9330688 descriptor=9346 wall=21.613439ms
+    extentpool982_test.go:239: pool982 drift=true target=262144 epoch=5 live=63 appended=2101104 punched=118784 logical=12808192 physical=11358208 expectedlive=11354112 native_independent=11354112 descriptor=11109 wall=23.996418ms
+    extentpool982_test.go:239: pool982 drift=true target=262144 epoch=6 live=69 appended=2101308 punched=1040384 logical=14942208 physical=12451840 expectedlive=12447744 native_independent=12447744 descriptor=12174 wall=26.641362ms
+    extentpool982_test.go:239: pool982 drift=true target=262144 epoch=7 live=71 appended=2100968 punched=1597440 logical=17080320 physical=12992512 expectedlive=12988416 native_independent=12988416 descriptor=12548 wall=25.063779ms
+    extentpool982_test.go:239: pool982 drift=true target=262144 epoch=8 live=73 appended=2101308 punched=1613824 logical=19218432 physical=13516800 expectedlive=13512704 native_independent=13512704 descriptor=12944 wall=26.192274ms
+    extentpool982_test.go:239: pool982 drift=true target=262144 epoch=9 live=76 appended=2101104 punched=1359872 logical=21352448 physical=14290944 expectedlive=14286848 native_independent=14286848 descriptor=13473 wall=25.448866ms
+    extentpool982_test.go:239: pool982 drift=true target=262144 epoch=10 live=75 appended=2100900 punched=2052096 logical=23490560 physical=14376960 expectedlive=14372864 native_independent=14372864 descriptor=13323 wall=29.648433ms
+    extentpool982_test.go:239: pool982 drift=true target=262144 epoch=11 live=77 appended=2101104 punched=1699840 logical=25632768 physical=14819328 expectedlive=14815232 native_independent=14815232 descriptor=13685 wall=33.79196ms
+    extentpool982_test.go:239: pool982 drift=true target=262144 epoch=12 live=64 appended=0 punched=2600960 logical=25632768 physical=12218368 expectedlive=12214272 native_independent=12214272 descriptor=11407 wall=16.065872ms
+    extentpool982_test.go:239: pool982 drift=true target=262144 epoch=13 live=47 appended=0 punched=3194880 logical=25632768 physical=9023488 expectedlive=9019392 native_independent=9019392 descriptor=8414 wall=12.479505ms
+    extentpool982_test.go:239: pool982 drift=true target=262144 epoch=14 live=34 appended=0 punched=2551808 logical=25632768 physical=6471680 expectedlive=6467584 native_independent=6467584 descriptor=6132 wall=13.636748ms
+    extentpool982_test.go:239: pool982 drift=true target=262144 epoch=15 live=23 appended=0 punched=2129920 logical=25632768 physical=4341760 expectedlive=4337664 native_independent=4337664 descriptor=4193 wall=9.802222ms
+    extentpool982_test.go:239: pool982 drift=true target=262144 epoch=16 live=14 appended=0 punched=1540096 logical=25632768 physical=2801664 expectedlive=2797568 native_independent=2797568 descriptor=2596 wall=6.725386ms
+    extentpool982_test.go:239: pool982 drift=true target=262144 epoch=17 live=10 appended=0 punched=757760 logical=25632768 physical=2043904 expectedlive=2039808 native_independent=2039808 descriptor=1893 wall=5.389529ms
+    extentpool982_test.go:239: pool982 drift=true target=262144 epoch=18 live=6 appended=0 punched=839680 logical=25632768 physical=1204224 expectedlive=1200128 native_independent=1200128 descriptor=1202 wall=4.465704ms
+    extentpool982_test.go:239: pool982 drift=true target=262144 epoch=19 live=3 appended=0 punched=626688 logical=25632768 physical=577536 expectedlive=573440 native_independent=573440 descriptor=675 wall=4.765376ms
+    extentpool982_test.go:239: pool982 drift=true target=262144 epoch=20 live=0 appended=0 punched=573440 logical=25632768 physical=0 expectedlive=0 native_independent=0 descriptor=157 wall=5.285793ms
+    extentpool982_test.go:241: pool982 total drift=true target=262144 segments=145 native_byte_epochs=162566144 pool_byte_epochs=162639872
+--- PASS: TestExtentPool982 (2.37s)
+    --- PASS: TestExtentPool982/false/65536 (1.16s)
+    --- PASS: TestExtentPool982/false/262144 (0.42s)
+    --- PASS: TestExtentPool982/true/65536 (0.41s)
+    --- PASS: TestExtentPool982/true/262144 (0.36s)
+PASS

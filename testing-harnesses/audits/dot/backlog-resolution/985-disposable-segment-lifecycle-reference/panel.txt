@@ -1,0 +1,20 @@
+=== RUN   TestExtentLifecycle985
+=== RUN   TestExtentLifecycle985/data-synced
+    extentlifecycle985_test.go:276: owned-cut=data-synced recovered-generation=1
+=== RUN   TestExtentLifecycle985/descriptor-synced
+    extentlifecycle985_test.go:276: owned-cut=descriptor-synced recovered-generation=1
+=== RUN   TestExtentLifecycle985/pointer-synced
+    extentlifecycle985_test.go:276: owned-cut=pointer-synced recovered-generation=2
+=== RUN   TestExtentLifecycle985/first-expired-released
+    extentlifecycle985_test.go:276: owned-cut=first-expired-released recovered-generation=2
+=== RUN   TestExtentLifecycle985/release-synced
+    extentlifecycle985_test.go:276: owned-cut=release-synced recovered-generation=2
+=== NAME  TestExtentLifecycle985
+    extentlifecycle985_test.go:359: owned pin and release: before=585728 after=397312
+--- PASS: TestExtentLifecycle985 (0.13s)
+    --- PASS: TestExtentLifecycle985/data-synced (0.02s)
+    --- PASS: TestExtentLifecycle985/descriptor-synced (0.02s)
+    --- PASS: TestExtentLifecycle985/pointer-synced (0.03s)
+    --- PASS: TestExtentLifecycle985/first-expired-released (0.02s)
+    --- PASS: TestExtentLifecycle985/release-synced (0.02s)
+PASS

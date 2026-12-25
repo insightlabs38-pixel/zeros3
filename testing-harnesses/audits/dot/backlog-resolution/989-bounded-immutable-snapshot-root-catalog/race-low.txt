@@ -1,0 +1,49 @@
+=== RUN   TestBacklogSnapCatalog989
+    zeros3_backlog_snapcatalog989_common_test.go:220: catalog989 trial=0 snapshots=8 roots=8256 charge=0 cats=0 packed_tables=0 cpu_ns=116320000 wall=98.145699ms alloc=9957168
+    zeros3_backlog_snapcatalog989_common_test.go:220: catalog989 trial=1 snapshots=8 roots=8256 charge=0 cats=0 packed_tables=0 cpu_ns=163193000 wall=143.760198ms alloc=9965128
+    zeros3_backlog_snapcatalog989_common_test.go:220: catalog989 trial=2 snapshots=8 roots=8256 charge=0 cats=0 packed_tables=0 cpu_ns=115783000 wall=99.707478ms alloc=9965128
+    zeros3_backlog_snapcatalog989_common_test.go:220: catalog989 trial=3 snapshots=8 roots=8256 charge=0 cats=0 packed_tables=0 cpu_ns=118735000 wall=103.543993ms alloc=9965128
+    zeros3_backlog_snapcatalog989_common_test.go:220: catalog989 trial=4 snapshots=8 roots=8256 charge=0 cats=0 packed_tables=0 cpu_ns=115190000 wall=100.074677ms alloc=9965128
+    zeros3_backlog_snapcatalog989_common_test.go:273: catalog989 one_survivor charge=0 cats=0 packed=0
+--- PASS: TestBacklogSnapCatalog989 (5.50s)
+=== RUN   TestDF104ScanSnapshotTables
+=== RUN   TestDF104ScanSnapshotTables/paged=false
+=== RUN   TestDF104ScanSnapshotTables/paged=true
+--- PASS: TestDF104ScanSnapshotTables (0.94s)
+    --- PASS: TestDF104ScanSnapshotTables/paged=false (0.44s)
+    --- PASS: TestDF104ScanSnapshotTables/paged=true (0.50s)
+=== RUN   TestDF93SnapshotRootMemo
+=== RUN   TestDF93SnapshotRootMemo/paged=false
+=== RUN   TestDF93SnapshotRootMemo/paged=true
+--- PASS: TestDF93SnapshotRootMemo (1.57s)
+    --- PASS: TestDF93SnapshotRootMemo/paged=false (1.12s)
+    --- PASS: TestDF93SnapshotRootMemo/paged=true (0.44s)
+=== RUN   TestDF93StatsSnapshotRoots
+=== RUN   TestDF93StatsSnapshotRoots/paged=false
+=== RUN   TestDF93StatsSnapshotRoots/paged=false/loose
+2026/12/24 13:39:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_narrow_owner_00_test.go:305: tables: authority record files 0
+    zeros3_narrow_owner_00_test.go:316: damaged: authority record files 0
+    zeros3_narrow_owner_00_test.go:321: restored: authority record files 0
+=== RUN   TestDF93StatsSnapshotRoots/paged=false/production
+    zeros3_narrow_owner_00_test.go:305: tables: authority record files 0
+    zeros3_narrow_owner_00_test.go:316: damaged: authority record files 0
+    zeros3_narrow_owner_00_test.go:321: restored: authority record files 0
+=== RUN   TestDF93StatsSnapshotRoots/paged=true
+=== RUN   TestDF93StatsSnapshotRoots/paged=true/loose
+2026/12/24 13:39:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_narrow_owner_00_test.go:305: tables: authority record files 0
+    zeros3_narrow_owner_00_test.go:316: damaged: authority record files 0
+    zeros3_narrow_owner_00_test.go:321: restored: authority record files 0
+=== RUN   TestDF93StatsSnapshotRoots/paged=true/production
+    zeros3_narrow_owner_00_test.go:305: tables: authority record files 0
+    zeros3_narrow_owner_00_test.go:316: damaged: authority record files 0
+    zeros3_narrow_owner_00_test.go:321: restored: authority record files 0
+--- PASS: TestDF93StatsSnapshotRoots (0.90s)
+    --- PASS: TestDF93StatsSnapshotRoots/paged=false (0.43s)
+        --- PASS: TestDF93StatsSnapshotRoots/paged=false/loose (0.25s)
+        --- PASS: TestDF93StatsSnapshotRoots/paged=false/production (0.18s)
+    --- PASS: TestDF93StatsSnapshotRoots/paged=true (0.47s)
+        --- PASS: TestDF93StatsSnapshotRoots/paged=true/loose (0.27s)
+        --- PASS: TestDF93StatsSnapshotRoots/paged=true/production (0.20s)
+PASS

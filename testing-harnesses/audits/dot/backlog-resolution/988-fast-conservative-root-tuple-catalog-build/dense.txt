@@ -1,0 +1,30 @@
+=== RUN   TestBacklogSnapTupleBuild988
+    zeros3_backlog_snaptuple988_test.go:159: memo988 trial=0 snapshots=4 roots=16384 memocount=4 rootbytes=1982464 pages=238 scan=37.295514ms alloc=20542712
+    zeros3_backlog_snaptuple988_test.go:159: memo988 trial=1 snapshots=4 roots=16384 memocount=4 rootbytes=1982464 pages=238 scan=3.167711ms alloc=460280
+    zeros3_backlog_snaptuple988_test.go:159: memo988 trial=2 snapshots=4 roots=16384 memocount=4 rootbytes=1982464 pages=238 scan=3.20338ms alloc=460280
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=8 trial=0 alt=false cats=0 skipped=1 charged=0 actual=1982464 cpu_ns=6967000 wall=5.647193ms alloc=3493568
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=8 trial=0 alt=true cats=0 skipped=1 charged=1982464 actual=1982464 cpu_ns=61000 wall=58.619µs alloc=480
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=8 trial=1 alt=true cats=0 skipped=1 charged=1982464 actual=1982464 cpu_ns=57000 wall=54.843µs alloc=480
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=8 trial=1 alt=false cats=0 skipped=1 charged=0 actual=1982464 cpu_ns=3945000 wall=3.934204ms alloc=3493568
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=8 trial=2 alt=false cats=0 skipped=1 charged=0 actual=1982464 cpu_ns=4275000 wall=4.268359ms alloc=3493568
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=8 trial=2 alt=true cats=0 skipped=1 charged=1982464 actual=1982464 cpu_ns=52000 wall=50.226µs alloc=480
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=8 trial=3 alt=true cats=0 skipped=1 charged=1982464 actual=1982464 cpu_ns=56000 wall=53.651µs alloc=480
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=8 trial=3 alt=false cats=0 skipped=1 charged=0 actual=1982464 cpu_ns=4420000 wall=4.410385ms alloc=3493568
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=8 trial=4 alt=false cats=0 skipped=1 charged=0 actual=1982464 cpu_ns=4077000 wall=4.069839ms alloc=3493568
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=8 trial=4 alt=true cats=0 skipped=1 charged=1982464 actual=1982464 cpu_ns=50000 wall=48.303µs alloc=480
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=8 trial=5 alt=true cats=0 skipped=1 charged=1982464 actual=1982464 cpu_ns=83000 wall=79.931µs alloc=480
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=8 trial=5 alt=false cats=0 skipped=1 charged=0 actual=1982464 cpu_ns=5086000 wall=4.541121ms alloc=3493568
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=16 trial=0 alt=false cats=0 skipped=1 charged=0 actual=1982464 cpu_ns=3948000 wall=3.940604ms alloc=3493568
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=16 trial=0 alt=true cats=0 skipped=1 charged=1982464 actual=1982464 cpu_ns=67000 wall=60.281µs alloc=480
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=16 trial=1 alt=true cats=0 skipped=1 charged=1982464 actual=1982464 cpu_ns=57000 wall=51.698µs alloc=480
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=16 trial=1 alt=false cats=0 skipped=1 charged=0 actual=1982464 cpu_ns=4927000 wall=4.918953ms alloc=3493568
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=16 trial=2 alt=false cats=0 skipped=1 charged=0 actual=1982464 cpu_ns=4077000 wall=4.07045ms alloc=3493568
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=16 trial=2 alt=true cats=0 skipped=1 charged=1982464 actual=1982464 cpu_ns=144000 wall=138.679µs alloc=480
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=16 trial=3 alt=true cats=0 skipped=1 charged=1982464 actual=1982464 cpu_ns=59000 wall=56.976µs alloc=480
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=16 trial=3 alt=false cats=0 skipped=1 charged=0 actual=1982464 cpu_ns=5129000 wall=5.044052ms alloc=3493568
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=16 trial=4 alt=false cats=0 skipped=1 charged=0 actual=1982464 cpu_ns=12530000 wall=10.60233ms alloc=3493568
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=16 trial=4 alt=true cats=0 skipped=1 charged=1982464 actual=1982464 cpu_ns=73000 wall=69.305µs alloc=480
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=16 trial=5 alt=true cats=0 skipped=1 charged=1982464 actual=1982464 cpu_ns=64000 wall=62.264µs alloc=480
+    zeros3_backlog_snaptuple988_build_test.go:129: tuple988 group=16 trial=5 alt=false cats=0 skipped=1 charged=0 actual=1982464 cpu_ns=8545000 wall=7.821058ms alloc=3493568
+--- PASS: TestBacklogSnapTupleBuild988 (31.19s)
+PASS

@@ -1,0 +1,14 @@
+package main
+import "testing"
+func scanViews989(s *Store)([]view989,[]VerifyIssue){
+ v,i:=s.scanSnapshotRoots()
+ out:=make([]view989,len(v))
+ for j,p:=range v{out[j]=view989{p.id,p.bucket,p.fp,len(p.roots),func(k int)snapshotRoot{return p.roots[k]}}}
+ return out,i
+}
+func account989(t *testing.T,s *Store)(int64,int,int){
+ t.Helper();s.snapMemoMu.Lock();defer s.snapMemoMu.Unlock()
+ var cost int64;for _,m:=range s.snapMemo{cost+=m.rootBytes}
+ if cost!=s.snapRootBytes||cost>snapshotMemoMaxRootBytes||cost<0{t.Fatal("exact native stock memo accounting",cost,s.snapRootBytes,snapshotMemoMaxRootBytes)}
+ return cost,0,0
+}

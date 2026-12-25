@@ -1,0 +1,74 @@
+=== RUN   TestBacklogSnapTuple986
+    zeros3_backlog_snaptuple986_test.go:159: memo986 trial=0 snapshots=4 roots=16384 memocount=4 rootbytes=1982464 pages=235 scan=33.200659ms alloc=20544752
+    zeros3_backlog_snaptuple986_test.go:159: memo986 trial=1 snapshots=4 roots=16384 memocount=4 rootbytes=1982464 pages=235 scan=2.726438ms alloc=458400
+    zeros3_backlog_snaptuple986_test.go:159: memo986 trial=2 snapshots=4 roots=16384 memocount=4 rootbytes=1982464 pages=235 scan=2.672056ms alloc=450184
+    zeros3_backlog_snaptuple986_fields_test.go:210: tuple986 groupsize=2 active_catalogs=0 skipped=2 roots=16384 raw=1982464 retained=1982464 maxsingle=495616 originalsingle=495616 build_cpu_ns=4341000 build_wall=4.342604ms alloc=3493568
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=2 trial=0 alt=false cpu_ns=34312000 wall=25.714601ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=2 trial=0 alt=true cpu_ns=10182000 wall=7.111711ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=2 trial=1 alt=true cpu_ns=12147000 wall=7.878746ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=2 trial=1 alt=false cpu_ns=24299000 wall=14.164921ms alloc=14680176
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=2 trial=2 alt=false cpu_ns=8881000 wall=5.727836ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=2 trial=2 alt=true cpu_ns=12767000 wall=9.381575ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=2 trial=3 alt=true cpu_ns=8665000 wall=6.551777ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=2 trial=3 alt=false cpu_ns=10343000 wall=7.719079ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=2 trial=4 alt=false cpu_ns=6839000 wall=5.315189ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=2 trial=4 alt=true cpu_ns=9445000 wall=6.60077ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=2 trial=5 alt=true cpu_ns=10530000 wall=6.634351ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=2 trial=5 alt=false cpu_ns=19992000 wall=16.406431ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=2 trial=6 alt=false cpu_ns=10523000 wall=6.505565ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=2 trial=6 alt=true cpu_ns=10725000 wall=7.815616ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=2 trial=7 alt=true cpu_ns=10384000 wall=6.486398ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=2 trial=7 alt=false cpu_ns=11381000 wall=8.820323ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:210: tuple986 groupsize=4 active_catalogs=0 skipped=1 roots=16384 raw=1982464 retained=1982464 maxsingle=495616 originalsingle=495616 build_cpu_ns=6497000 build_wall=5.412445ms alloc=3493568
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=4 trial=0 alt=false cpu_ns=12244000 wall=8.610386ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=4 trial=0 alt=true cpu_ns=10860000 wall=6.906231ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=4 trial=1 alt=true cpu_ns=10373000 wall=6.498065ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=4 trial=1 alt=false cpu_ns=13785000 wall=10.051762ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=4 trial=2 alt=false cpu_ns=6876000 wall=4.570464ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=4 trial=2 alt=true cpu_ns=9931000 wall=6.595112ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=4 trial=3 alt=true cpu_ns=10094000 wall=7.073835ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=4 trial=3 alt=false cpu_ns=15909000 wall=11.783467ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=4 trial=4 alt=false cpu_ns=11299000 wall=6.557965ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=4 trial=4 alt=true cpu_ns=13690000 wall=8.765579ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=4 trial=5 alt=true cpu_ns=12825000 wall=8.986725ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=4 trial=5 alt=false cpu_ns=9933000 wall=6.131842ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=4 trial=6 alt=false cpu_ns=14501000 wall=10.697148ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=4 trial=6 alt=true cpu_ns=7317000 wall=4.785859ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=4 trial=7 alt=true cpu_ns=10454000 wall=6.388149ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=4 trial=7 alt=false cpu_ns=14445000 wall=10.451386ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:210: tuple986 groupsize=8 active_catalogs=0 skipped=1 roots=16384 raw=1982464 retained=1982464 maxsingle=495616 originalsingle=495616 build_cpu_ns=4421000 build_wall=4.418795ms alloc=3493568
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=8 trial=0 alt=false cpu_ns=12614000 wall=8.187447ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=8 trial=0 alt=true cpu_ns=9741000 wall=6.437664ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=8 trial=1 alt=true cpu_ns=23992000 wall=13.851773ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=8 trial=1 alt=false cpu_ns=7007000 wall=4.522891ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=8 trial=2 alt=false cpu_ns=10038000 wall=6.227396ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=8 trial=2 alt=true cpu_ns=23419000 wall=13.790781ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=8 trial=3 alt=true cpu_ns=9722000 wall=6.450202ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=8 trial=3 alt=false cpu_ns=8495000 wall=5.595111ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=8 trial=4 alt=false cpu_ns=9682000 wall=5.974575ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=8 trial=4 alt=true cpu_ns=10570000 wall=7.338474ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=8 trial=5 alt=true cpu_ns=8255000 wall=5.709184ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=8 trial=5 alt=false cpu_ns=9623000 wall=5.911069ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=8 trial=6 alt=false cpu_ns=9903000 wall=6.817839ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=8 trial=6 alt=true cpu_ns=7052000 wall=4.728472ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=8 trial=7 alt=true cpu_ns=9775000 wall=6.188267ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=8 trial=7 alt=false cpu_ns=9425000 wall=6.703595ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:210: tuple986 groupsize=16 active_catalogs=0 skipped=1 roots=16384 raw=1982464 retained=1982464 maxsingle=495616 originalsingle=495616 build_cpu_ns=4445000 build_wall=4.443312ms alloc=3493568
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=16 trial=0 alt=false cpu_ns=24231000 wall=14.019306ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=16 trial=0 alt=true cpu_ns=8477000 wall=5.618726ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=16 trial=1 alt=true cpu_ns=9570000 wall=6.069749ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=16 trial=1 alt=false cpu_ns=9572000 wall=5.975796ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=16 trial=2 alt=false cpu_ns=24748000 wall=14.31353ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=16 trial=2 alt=true cpu_ns=9780000 wall=6.243951ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=16 trial=3 alt=true cpu_ns=10880000 wall=6.85166ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=16 trial=3 alt=false cpu_ns=9502000 wall=6.689464ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=16 trial=4 alt=false cpu_ns=7322000 wall=4.739169ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=16 trial=4 alt=true cpu_ns=16163000 wall=11.700322ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=16 trial=5 alt=true cpu_ns=9518000 wall=5.770877ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=16 trial=5 alt=false cpu_ns=9079000 wall=5.973793ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=16 trial=6 alt=false cpu_ns=9670000 wall=5.968044ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=16 trial=6 alt=true cpu_ns=9880000 wall=7.124151ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=16 trial=7 alt=true cpu_ns=7769000 wall=5.103409ms alloc=14680064
+    zeros3_backlog_snaptuple986_fields_test.go:230: tuple986steps groupsize=16 trial=7 alt=false cpu_ns=9313000 wall=5.788834ms alloc=14680064
+--- PASS: TestBacklogSnapTuple986 (37.29s)
+PASS
