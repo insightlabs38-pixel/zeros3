@@ -1,0 +1,8 @@
+# Dot 321 no-op prune cache maintenance attribution
+Exact unchanged native owner, 8/64/256 healthy current roots from real Go slices and one 8-version history. Warm native serving reader. Four paired 64-read loops vs actual no-op protection-only prune+read, measure time/alloc/cache counts and replay epoch; no bypass or modified branch. Four healthy local concurrent readers while actual no-op prune, real history prune and native compaction, every body exact, native deep. This prices existing behavior rather than advocating skipped presence/retirement checks; any new guard requires independent proof of all lifecycle interactions. No external service, no corruption simulation.
+
+Initial fixture expected chunk cache admission after one whole read, false for 8/64-root controls; enlarged warmup to three real passes and accept empty chunk cache as valid small control, require actual manifest cache. Initial 256-root pass preserved. No production behavior changed.
+
+## Result
+# DF175 healthy no-op prune/cache churn reference
+The initial test incorrectly expected a non-empty chunk cache without warming the read path; original failed receipt retained. The corrected normal panel passes at 8/64/256 stored objects, with complete read/deep checks and actual concurrent prune/compaction. 64 paired no-op prunes add 2.19/2.92/13.07 ms median prune time and increase aggregate allocation from 2.66/3.70/3.44 MB to 9.99/11.02/25.53 MB. All 64 epoch fences still advance; do not remove purge or publication ordering. This isolates avoidable cache backing allocation, not a proposed change in liveness semantics. Concurrent reads during actual prune/compact: 236/419/908. Follow-up 1117 examines lazy allocation only. No native change or acceptance.

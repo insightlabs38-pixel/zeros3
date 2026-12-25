@@ -1,0 +1,111 @@
+=== RUN   TestBacklogBackupOffset1110
+=== RUN   TestBacklogBackupOffset1110/32
+2026/12/24 18:25:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_backupoffset1110_test.go:383: backupoffset1110 count=32 native_full_image_verify_ns=1507758
+    zeros3_backlog_backupoffset1110_test.go:391: backupoffset1110 count=32 native_inventory_proof_ops=32 wall_ns=932298
+    zeros3_backlog_backupoffset1110_test.go:456: backupoffset1110 count=32 kind=full side_revalidate_ns=43205
+    zeros3_backlog_backupoffset1110_test.go:461: backupoffset1110 count=32 rows=137 inventory_bytes=10139 map_build_ns=1924878 offset_build_ns=51658 map_build_alloc=118704 offset_build_alloc=7728 kind=full offsets=137 side_bytes=647 allocated=4096
+    zeros3_backlog_backupoffset1110_test.go:456: backupoffset1110 count=32 kind=stride32 side_revalidate_ns=46891
+    zeros3_backlog_backupoffset1110_test.go:461: backupoffset1110 count=32 rows=137 inventory_bytes=10139 map_build_ns=1924878 offset_build_ns=51658 map_build_alloc=118704 offset_build_alloc=7728 kind=stride32 offsets=5 side_bytes=119 allocated=4096
+    zeros3_backlog_backupoffset1110_test.go:502: backupoffset1110 count=32 kind=mph rows=137 buckets=34 build_ns=105789 build_alloc=10952 side_bytes=778 allocated=4096
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=0 mode=0 lookup_ops=4096 wall_ns=151068 alloc=0
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=0 mode=1 lookup_ops=4096 wall_ns=5724155 alloc=1300144
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=0 mode=2 lookup_ops=4096 wall_ns=12358265 alloc=3180944
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=0 mode=3 lookup_ops=4096 wall_ns=2198861 alloc=491040
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=0 mode=4 lookup_ops=4096 wall_ns=6326385 alloc=1252960
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=0 mode=5 lookup_ops=4096 wall_ns=1127243 alloc=116896
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=1 mode=1 lookup_ops=4096 wall_ns=5303590 alloc=1300144
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=1 mode=2 lookup_ops=4096 wall_ns=10137100 alloc=3180944
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=1 mode=3 lookup_ops=4096 wall_ns=2137328 alloc=491040
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=1 mode=4 lookup_ops=4096 wall_ns=4827100 alloc=1252960
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=1 mode=5 lookup_ops=4096 wall_ns=1095875 alloc=116896
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=1 mode=0 lookup_ops=4096 wall_ns=114353 alloc=0
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=2 mode=2 lookup_ops=4096 wall_ns=9622613 alloc=3180944
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=2 mode=3 lookup_ops=4096 wall_ns=2285782 alloc=491040
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=2 mode=4 lookup_ops=4096 wall_ns=4806449 alloc=1252960
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=2 mode=5 lookup_ops=4096 wall_ns=1192121 alloc=116896
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=2 mode=0 lookup_ops=4096 wall_ns=114944 alloc=0
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=2 mode=1 lookup_ops=4096 wall_ns=4212542 alloc=1300144
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=3 mode=3 lookup_ops=4096 wall_ns=2420476 alloc=491040
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=3 mode=4 lookup_ops=4096 wall_ns=5909245 alloc=1252960
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=3 mode=5 lookup_ops=4096 wall_ns=1198240 alloc=116896
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=3 mode=0 lookup_ops=4096 wall_ns=102155 alloc=0
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=3 mode=1 lookup_ops=4096 wall_ns=5059111 alloc=1300144
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=32 trial=3 mode=2 lookup_ops=4096 wall_ns=10542973 alloc=3180944
+    zeros3_backlog_backupoffset1110_test.go:574: backupoffset1110 count=32 native_stream_ops=32 wall_ns=1174884
+2026/12/24 18:25:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogBackupOffset1110/512
+2026/12/24 18:25:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_backupoffset1110_test.go:383: backupoffset1110 count=512 native_full_image_verify_ns=13419268
+    zeros3_backlog_backupoffset1110_test.go:391: backupoffset1110 count=512 native_inventory_proof_ops=32 wall_ns=14178721
+    zeros3_backlog_backupoffset1110_test.go:456: backupoffset1110 count=512 kind=full side_revalidate_ns=425399
+    zeros3_backlog_backupoffset1110_test.go:461: backupoffset1110 count=512 rows=1769 inventory_bytes=150963 map_build_ns=1712221 offset_build_ns=330328 map_build_alloc=614464 offset_build_alloc=106672 kind=full offsets=1769 side_bytes=7175 allocated=8192
+    zeros3_backlog_backupoffset1110_test.go:456: backupoffset1110 count=512 kind=stride32 side_revalidate_ns=612796
+    zeros3_backlog_backupoffset1110_test.go:461: backupoffset1110 count=512 rows=1769 inventory_bytes=150963 map_build_ns=1712221 offset_build_ns=330328 map_build_alloc=614464 offset_build_alloc=106672 kind=stride32 offsets=56 side_bytes=323 allocated=4096
+    zeros3_backlog_backupoffset1110_test.go:502: backupoffset1110 count=512 kind=mph rows=1769 buckets=442 build_ns=802847 build_alloc=156232 side_bytes=8938 allocated=12288
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=0 mode=0 lookup_ops=4096 wall_ns=376487 alloc=0
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=0 mode=1 lookup_ops=4096 wall_ns=7961039 alloc=2529104
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=0 mode=2 lookup_ops=4096 wall_ns=13877225 alloc=4355872
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=0 mode=3 lookup_ops=4096 wall_ns=4619339 alloc=2060544
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=0 mode=4 lookup_ops=4096 wall_ns=7969212 alloc=4302752
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=0 mode=5 lookup_ops=4096 wall_ns=1282246 alloc=280016
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=1 mode=1 lookup_ops=4096 wall_ns=7190460 alloc=2529104
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=1 mode=2 lookup_ops=4096 wall_ns=12235739 alloc=4355872
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=1 mode=3 lookup_ops=4096 wall_ns=3946775 alloc=2060544
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=1 mode=4 lookup_ops=4096 wall_ns=10701952 alloc=4302752
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=1 mode=5 lookup_ops=4096 wall_ns=1611502 alloc=280016
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=1 mode=0 lookup_ops=4096 wall_ns=333303 alloc=0
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=2 mode=2 lookup_ops=4096 wall_ns=181994724 alloc=4355872
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=2 mode=3 lookup_ops=4096 wall_ns=26122904 alloc=2060544
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=2 mode=4 lookup_ops=4096 wall_ns=113786266 alloc=4302752
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=2 mode=5 lookup_ops=4096 wall_ns=7650420 alloc=280016
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=2 mode=0 lookup_ops=4096 wall_ns=374464 alloc=0
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=2 mode=1 lookup_ops=4096 wall_ns=36417539 alloc=2529104
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=3 mode=3 lookup_ops=4096 wall_ns=6040561 alloc=2060544
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=3 mode=4 lookup_ops=4096 wall_ns=27102698 alloc=4302752
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=3 mode=5 lookup_ops=4096 wall_ns=4436999 alloc=280016
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=3 mode=0 lookup_ops=4096 wall_ns=256600 alloc=0
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=3 mode=1 lookup_ops=4096 wall_ns=7462702 alloc=2529104
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=512 trial=3 mode=2 lookup_ops=4096 wall_ns=20027838 alloc=4355872
+    zeros3_backlog_backupoffset1110_test.go:574: backupoffset1110 count=512 native_stream_ops=32 wall_ns=56906203
+2026/12/24 18:25:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestBacklogBackupOffset1110/2048
+2026/12/24 18:25:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_backlog_backupoffset1110_test.go:383: backupoffset1110 count=2048 native_full_image_verify_ns=64552243
+    zeros3_backlog_backupoffset1110_test.go:391: backupoffset1110 count=2048 native_inventory_proof_ops=32 wall_ns=41500320
+    zeros3_backlog_backupoffset1110_test.go:456: backupoffset1110 count=2048 kind=full side_revalidate_ns=3563170
+    zeros3_backlog_backupoffset1110_test.go:461: backupoffset1110 count=2048 rows=6377 inventory_bytes=591709 map_build_ns=4517185 offset_build_ns=1300562 map_build_alloc=2187808 offset_build_alloc=431536 kind=full offsets=6377 side_bytes=25607 allocated=28672
+    zeros3_backlog_backupoffset1110_test.go:456: backupoffset1110 count=2048 kind=stride32 side_revalidate_ns=1533453
+    zeros3_backlog_backupoffset1110_test.go:461: backupoffset1110 count=2048 rows=6377 inventory_bytes=591709 map_build_ns=4517185 offset_build_ns=1300562 map_build_alloc=2187808 offset_build_alloc=431536 kind=stride32 offsets=200 side_bytes=899 allocated=4096
+    zeros3_backlog_backupoffset1110_test.go:502: backupoffset1110 count=2048 kind=mph rows=6377 buckets=1594 build_ns=3835938 build_alloc=597704 side_bytes=31978 allocated=32768
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=0 mode=0 lookup_ops=4096 wall_ns=787438 alloc=0
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=0 mode=1 lookup_ops=4096 wall_ns=17380180 alloc=2992376
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=0 mode=2 lookup_ops=4096 wall_ns=31016003 alloc=5130352
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=0 mode=3 lookup_ops=4096 wall_ns=9126189 alloc=2632864
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=0 mode=4 lookup_ops=4096 wall_ns=17321412 alloc=5138416
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=0 mode=5 lookup_ops=4096 wall_ns=2464798 alloc=304400
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=1 mode=1 lookup_ops=4096 wall_ns=12687571 alloc=2992376
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=1 mode=2 lookup_ops=4096 wall_ns=23955571 alloc=5130352
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=1 mode=3 lookup_ops=4096 wall_ns=6504042 alloc=2632864
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=1 mode=4 lookup_ops=4096 wall_ns=17408233 alloc=5138416
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=1 mode=5 lookup_ops=4096 wall_ns=2726694 alloc=304400
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=1 mode=0 lookup_ops=4096 wall_ns=645073 alloc=0
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=2 mode=2 lookup_ops=4096 wall_ns=24972836 alloc=5130352
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=2 mode=3 lookup_ops=4096 wall_ns=6431443 alloc=2632864
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=2 mode=4 lookup_ops=4096 wall_ns=16129965 alloc=5138416
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=2 mode=5 lookup_ops=4096 wall_ns=2682757 alloc=304400
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=2 mode=0 lookup_ops=4096 wall_ns=449778 alloc=0
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=2 mode=1 lookup_ops=4096 wall_ns=23007711 alloc=2992376
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=3 mode=3 lookup_ops=4096 wall_ns=7790748 alloc=2632864
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=3 mode=4 lookup_ops=4096 wall_ns=10117334 alloc=5138416
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=3 mode=5 lookup_ops=4096 wall_ns=2504658 alloc=304400
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=3 mode=0 lookup_ops=4096 wall_ns=518342 alloc=0
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=3 mode=1 lookup_ops=4096 wall_ns=10346199 alloc=2992376
+    zeros3_backlog_backupoffset1110_test.go:554: backupoffset1110 count=2048 trial=3 mode=2 lookup_ops=4096 wall_ns=16138948 alloc=5130352
+    zeros3_backlog_backupoffset1110_test.go:574: backupoffset1110 count=2048 native_stream_ops=32 wall_ns=58466170
+2026/12/24 18:25:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestBacklogBackupOffset1110 (30.84s)
+    --- PASS: TestBacklogBackupOffset1110/32 (0.54s)
+    --- PASS: TestBacklogBackupOffset1110/512 (7.14s)
+    --- PASS: TestBacklogBackupOffset1110/2048 (23.15s)
+PASS

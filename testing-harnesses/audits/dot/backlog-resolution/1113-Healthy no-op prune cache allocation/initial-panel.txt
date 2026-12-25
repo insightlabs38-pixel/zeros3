@@ -1,0 +1,20 @@
+=== RUN   TestBacklogNoopPrune1113
+=== RUN   TestBacklogNoopPrune1113/8
+    zeros3_backlog_noopprune1113_test.go:98: cache fixture empty 0 8
+=== RUN   TestBacklogNoopPrune1113/64
+    zeros3_backlog_noopprune1113_test.go:98: cache fixture empty 0 64
+=== RUN   TestBacklogNoopPrune1113/256
+    zeros3_backlog_noopprune1113_test.go:135: noopprune1113 count=256 trial=0 mode=0 ops=64 combined_wall_ns=6970215 prune_ns=0 alloc=3780256 chunks=289 manifests=256 epoch_delta=0
+    zeros3_backlog_noopprune1113_test.go:135: noopprune1113 count=256 trial=0 mode=1 ops=64 combined_wall_ns=18533850 prune_ns=14221643 alloc=22611416 chunks=296 manifests=256 epoch_delta=64
+    zeros3_backlog_noopprune1113_test.go:135: noopprune1113 count=256 trial=1 mode=1 ops=64 combined_wall_ns=18368741 prune_ns=14207271 alloc=22610056 chunks=296 manifests=256 epoch_delta=64
+    zeros3_backlog_noopprune1113_test.go:135: noopprune1113 count=256 trial=1 mode=0 ops=64 combined_wall_ns=5752728 prune_ns=0 alloc=3437936 chunks=296 manifests=256 epoch_delta=0
+    zeros3_backlog_noopprune1113_test.go:135: noopprune1113 count=256 trial=2 mode=0 ops=64 combined_wall_ns=3549134 prune_ns=0 alloc=3373952 chunks=304 manifests=256 epoch_delta=0
+    zeros3_backlog_noopprune1113_test.go:135: noopprune1113 count=256 trial=2 mode=1 ops=64 combined_wall_ns=17851911 prune_ns=13522874 alloc=23892464 chunks=305 manifests=256 epoch_delta=64
+    zeros3_backlog_noopprune1113_test.go:135: noopprune1113 count=256 trial=3 mode=1 ops=64 combined_wall_ns=17924290 prune_ns=13777945 alloc=23892464 chunks=305 manifests=256 epoch_delta=64
+    zeros3_backlog_noopprune1113_test.go:135: noopprune1113 count=256 trial=3 mode=0 ops=64 combined_wall_ns=5527459 prune_ns=0 alloc=3440512 chunks=305 manifests=256 epoch_delta=0
+    zeros3_backlog_noopprune1113_test.go:213: noopprune1113 count=256 initial_chunks=3 initial_manifests=256 concurrent_reads=505 reads_during_real_prune_compact=360 real_pruned=7 real_compact_ns=808357742
+--- FAIL: TestBacklogNoopPrune1113 (1.94s)
+    --- FAIL: TestBacklogNoopPrune1113/8 (0.06s)
+    --- FAIL: TestBacklogNoopPrune1113/64 (0.13s)
+    --- PASS: TestBacklogNoopPrune1113/256 (1.74s)
+FAIL

@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32133,6 +32133,12 @@
+ // scanNamespaceHistory validates each row's framing. The point path retains
+ // one encoded row rather than allocating strings or objects for every row.
+ func scanNamespaceHistory(payload, scratch []byte, strs []string, fn func(uuid []byte, sha [32]byte), wanted string, point, exactErrors bool) ([]byte, nsHistoryPointMatch, error) {
++	return scanNamespaceHistoryMode(payload, scratch, strs, fn, wanted, point, false, exactErrors)
++}
++
++// The manifest point mode compares the principal identity before reading a version alias.
++// Like the version point mode, it validates the entire payload and never ends at a match.
++func scanNamespaceHistoryMode(payload, scratch []byte, strs []string, fn func(uuid []byte, sha [32]byte), wanted string, point, manifestPoint, exactErrors bool) ([]byte, nsHistoryPointMatch, error) {
+ 	var result nsHistoryPointMatch
+ 	var previousSeq uint64
+ 	var wantedUUID [16]byte
+@@ -32192,6 +32198,7 @@
+ 		} else {
+ 			scratch = r.identityUUID(flags, scratch[:0])
+ 		}
++		manifestMatched := manifestPoint && ((packed && packedWanted && bytes.Equal(version, wantedUUID[:])) || (!packed && string(version) == wanted))
+ 		if flags&nsFlagVersionID != 0 {
+ 			packed = flags&nsFlagIDUUID != 0
+ 			if packed {
+@@ -32203,9 +32210,8 @@
+ 		if r.err != nil {
+ 			return scratch, result, r.err
+ 		}
+-		if point && result.raw == nil &&
+-			((packed && packedWanted && bytes.Equal(version, wantedUUID[:])) ||
+-				(!packed && string(version) == wanted)) {
++		if point && result.raw == nil && (manifestMatched || !manifestPoint &&
++			((packed && packedWanted && bytes.Equal(version, wantedUUID[:])) || (!packed && string(version) == wanted))) {
+ 			result = nsHistoryPointMatch{raw: start[:len(start)-len(r.b)], priorSeq: prior}
+ 		}
+ 		if fn != nil {
+@@ -115212,15 +115218,12 @@
+ 	}
+ 	if disk {
+ 		var scratch [36]byte
+-		live := false
+-		_, _, err := scanNamespaceHistory(payload, scratch[:0], s.ns.hist.g.strs, func(id []byte, _ [32]byte) {
+-			live = live || string(id) == uuid
+-		}, "", false, true)
++		_, match, err := scanNamespaceHistoryMode(payload, scratch[:0], s.ns.hist.g.strs, nil, uuid, true, true, true)
+ 		if err != nil {
+ 			s.ns.fail(err)
+ 			return true // unreadable counts as live
+ 		}
+-		return live
++		return match.raw != nil
+ 	}
+ 	for _, h := range list {
+ 		if h.manifestUUID == uuid {

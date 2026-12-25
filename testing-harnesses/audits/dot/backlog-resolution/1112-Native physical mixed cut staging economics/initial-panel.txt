@@ -1,0 +1,19 @@
+=== RUN   TestBacklogNativeManifestCuts1112
+=== RUN   TestBacklogNativeManifestCuts1112/qkv.safetensors/base
+    zeros3_backlog_batchcut1112_test.go:186: batchcut1112 family=qkv.safetensors profile=base target=2097152 mode=stock records=240 manifests=72 meta_bytes=15572 batches=5 peak_logical=2158515 total_logical=8996510 changed_cuts=0+0
+    zeros3_backlog_batchcut1112_test.go:235: record proof pack: file name does not match footer id 69ec3849073fc22471c091797df904379990b19e40391833bec4842217b6e6df
+=== RUN   TestBacklogNativeManifestCuts1112/qkv.safetensors/metadata-shift
+    zeros3_backlog_batchcut1112_test.go:186: batchcut1112 family=qkv.safetensors profile=metadata-shift target=2097152 mode=stock records=240 manifests=72 meta_bytes=45767 batches=5 peak_logical=2166992 total_logical=9026705 changed_cuts=1+1
+    zeros3_backlog_batchcut1112_test.go:235: record proof pack: file name does not match footer id 042413d8b88bf1dcdb9b33d3044e7a267242bbd66bcea1b77f13ddfacef78423
+=== RUN   TestBacklogNativeManifestCuts1112/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/base
+    zeros3_backlog_batchcut1112_test.go:186: batchcut1112 family=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=base target=1048576 mode=stock records=240 manifests=72 meta_bytes=12660 batches=11 peak_logical=1167695 total_logical=12044983 changed_cuts=0+0
+    zeros3_backlog_batchcut1112_test.go:235: record proof pack: file name does not match footer id 3f55b7360f144773bd3f36624e08b1380cb32413618780d87e78195b45623806
+=== RUN   TestBacklogNativeManifestCuts1112/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/metadata-shift
+    zeros3_backlog_batchcut1112_test.go:186: batchcut1112 family=f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt profile=metadata-shift target=1048576 mode=stock records=240 manifests=72 meta_bytes=42855 batches=12 peak_logical=1167324 total_logical=12075178 changed_cuts=6+7
+    zeros3_backlog_batchcut1112_test.go:235: record proof pack: file name does not match footer id c9d70cc3c3e81c18cbe8e68598958cd8305ba83e1ee9e6b9e113569ac072ba14
+--- FAIL: TestBacklogNativeManifestCuts1112 (0.79s)
+    --- FAIL: TestBacklogNativeManifestCuts1112/qkv.safetensors/base (0.21s)
+    --- FAIL: TestBacklogNativeManifestCuts1112/qkv.safetensors/metadata-shift (0.19s)
+    --- FAIL: TestBacklogNativeManifestCuts1112/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/base (0.19s)
+    --- FAIL: TestBacklogNativeManifestCuts1112/f6020da0439d4ae0cfb017bd66b943afba88cefd.go.txt/metadata-shift (0.19s)
+FAIL
