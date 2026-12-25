@@ -6,9 +6,9 @@ src = open(W + "/zeros3.go").read()
 D = [
     ("change time ignored", "return fileIdent{uint64(st.Dev), st.Ino, st.Size, st.Mtim, st.Ctim}, true", "return fileIdent{uint64(st.Dev), st.Ino, st.Size, st.Mtim, syscall.Timespec{Sec: 1}}, true"),
     ("grown file's prefix not compared", "if [32]byte(h.Sum(nil)) != p.sum {\n\t\treturn false, nil", "if false {\n\t\treturn false, nil"),
-    ("fresh file trusted by its times", "after != before || began.Sub(time.Unix(before.ctime.Unix())) < handoffSettle", "after != before"),
+    ("fresh file trusted by its times", "< handoffSettle {", "< 0 {"),
     ("writes in progress not awaited", "if err := f.writes.wait(ctx, wait); err != nil {", "if err := ctx.Err(); err != nil {"),
-    ("writes not held", "if g := f.gate.Load(); g != nil {\n\t\t\tif limit", "if g := f.gate.Load(); g != nil && false {\n\t\t\tif limit"),
+    ("writes not held", "\tf.gate.Store(g)\n", ""),
     ("old store closed under its readers", "for f.all.wait(context.Background(), 24*time.Hour) != nil {\n\t\t}\n", ""),
     ("instance not compared", "subtle.ConstantTimeCompare([]byte(st.Instance), []byte(req.Instance)) != 1", "false"),
     ("seal kept after a failure", "err = handoffUnseal(src, now)\n", "err = nil\n"),
@@ -16,6 +16,8 @@ D = [
     ("other commands' lock ignored", "\tlock, err := acquireStoreLock(src, true)\n\tif err != nil {\n\t\treturn nil, fmt.Errorf(\"%w: another command", "\tlock, err := acquireStoreLock(src, false)\n\tif err != nil {\n\t\treturn nil, fmt.Errorf(\"%w: another command"),
 ]
 for name, a, b in D:
+    if len(sys.argv) > 2 and sys.argv[2] not in name:
+        continue
     assert src.count(a) == 1, (name, src.count(a))
     open(W + "/zeros3.go", "w").write(src.replace(a, b))
     exe = tempfile.mktemp()

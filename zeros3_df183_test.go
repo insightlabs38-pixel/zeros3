@@ -254,9 +254,19 @@ func TestDF183FailuresKeepOneWriter(t *testing.T) {
 	}
 	// The same command against the same server resolves it.
 	f.open = open
+	old, reader := f.cur.Load().store, f.all.enter() // a read in progress keeps the source open
 	rep, err := move()
 	if err != nil || rep.State != handoffOwner {
 		t.Fatalf("the rerun: %+v %v", rep, err)
+	}
+	time.Sleep(50 * time.Millisecond)
+	if got, err := df142Read(old, "b", "held"); err != nil || string(got) != "held" {
+		t.Fatalf("the source was closed under its reader: %q %v", got, err)
+	}
+	f.all.exit(reader)
+	f.retired.Wait()
+	if _, err := df142Read(old, "b", "held"); !errors.Is(err, errStoreClosed) {
+		t.Fatalf("the source stays open without a reader: %v", err)
 	}
 	if _, err := df183Do(cfg, "PUT", "new", []byte("new")); err != nil {
 		t.Fatal(err)
