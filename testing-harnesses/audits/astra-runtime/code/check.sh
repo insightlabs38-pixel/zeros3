@@ -3,8 +3,12 @@
 set -eu
 bin=$1
 case "$2" in
+ routed) sel='^(TestAstraNestedDestinations|TestAstraWindowContention|TestAstraPieceSteps|TestDF127ServedLongReads|TestDF106RawFramesCorruptPiece)$'; n=5;;
+ routed-retired) sel='^(TestDF42ServedReadsExact|TestAstraNestedDestinations)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
+ routed-race) sel='^(TestAstraNestedDestinations|TestAstraWindowContention|TestDF125OverlappedReads|TestAstraScratchLifetime)$'; n=4;;
  output) sel='^(TestAstraOutputCredit|TestDF134SpanAdmission|TestDF134PurgePoints|TestAstraWindowCredits|TestDF125OverlappedReads)$'; n=5;;
  output-retired) sel='^(TestAstraServedOutput|TestDF42ServedReadsExact|TestAstraLiteralPieces)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
+ output-fixture) sel="^TestAstraServedOutput$"; n=1; export ZEROS3_G1_RETIRE_ALL=1;;
  output-race) sel='^(TestAstraOutputCredit|TestAstraServedOutput|TestDF125OverlappedReads)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;
  project) sel='^(TestAstraNestedDestinations|TestAstraPieceSteps|TestAstraLongScratch|TestDF127ServedLongReads|TestDF127SparseUnits|TestDF106RawFramesCorruptPiece|TestDF125OverlappedReads)$'; n=7;;
  project-retired) sel='^(TestAstraNestedDestinations|TestDF42ServedReadsExact|TestAstraLiteralPieces)$'; n=3; export ZEROS3_G1_RETIRE_ALL=1;;

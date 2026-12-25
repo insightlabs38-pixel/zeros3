@@ -1,0 +1,12 @@
+TestAstraLiteralPieces
+TestAstraServedOutput
+TestDF42ServedReadsExact
+=== RUN   TestAstraLiteralPieces
+--- PASS: TestAstraLiteralPieces (0.44s)
+=== RUN   TestAstraServedOutput
+    zeros3_astra_output_test.go:118: manifest 01a2ab33-d93d-7806-a9d4-f8efae2a850b: chunk lengths sum to 0, want total_length 17142188
+--- FAIL: TestAstraServedOutput (1.46s)
+=== RUN   TestDF42ServedReadsExact
+    zeros3_df42_test.go:210: {Entries:268 Bytes:1921732 Budget:16777216 Hits:4489 First:534 Misses:535 Admits:535 Evictions:0 Waits:0}
+--- PASS: TestDF42ServedReadsExact (0.80s)
+FAIL
