@@ -208226,11 +208226,6 @@ func (s *Store) Compose(ctx context.Context, req ComposeRequest) (res ComposeRes
 			return res, fmt.Errorf("source %d: %w", i, err)
 		}
 	}
-	release, err := s.ingestSlots.acquireFor(ctx, s.slotOwner(req.Bucket, req.Key))
-	if err != nil {
-		return res, err
-	}
-	defer release()
 	var src io.Reader
 	size := int64(-1) // of the result, if it is known before it is read
 	rd := &composeReader{ctx: ctx}
@@ -208270,16 +208265,21 @@ func (s *Store) Compose(ctx context.Context, req ComposeRequest) (res ComposeRes
 		size = opt.size
 		res.Pieces, src, opt.known = len(rd.pieces), rd, rd.known
 	}
-	adm, err := s.space.admit(s.root, 0) // what is new is not known before it is read
-	if err != nil {
-		return res, err
-	}
-	defer adm.release()
 	hold, err := s.admitBudget(ctx, req.Bucket, req.Key, size, "", 0, false)
 	if err != nil {
 		return res, err
 	}
 	defer hold.release()
+	release, err := s.ingestSlots.acquireFor(ctx, s.slotOwner(req.Bucket, req.Key))
+	if err != nil {
+		return res, err
+	}
+	defer release()
+	adm, err := s.space.admit(s.root, 0) // what is new is not known before it is read
+	if err != nil {
+		return res, err
+	}
+	defer adm.release()
 	ing, err := s.ingestStream(hold.wrap(src, size), true, opt)
 	if err != nil {
 		return res, err
@@ -227896,14 +227896,15 @@ func (s *Store) admitBudget(ctx context.Context, bucket, key string, size int64,
 			h.credit = cur.size
 		}
 	}
-	if err := h.take(max(size, 0)); err != nil {
+	if err := h.take(max(size, 0), true); err != nil {
 		return nil, err
 	}
 	return h, nil
 }
 
-// take raises the hold to what n bytes need, or refuses.
-func (h *budgetHold) take(n int64) error {
+// take raises the hold to what n bytes need, or refuses. Only with wait it waits for a scan: whoever has an upload
+// slot must not.
+func (h *budgetHold) take(n int64, wait bool) error {
 	b := h.b
 	var late <-chan time.Time
 	for {
@@ -227936,7 +227937,7 @@ func (h *budgetHold) take(n int64) error {
 			return e
 		}
 		done := b.measureLocked()
-		if time.Until(b.scanDue) > budgetMeasureWait {
+		if !wait || time.Until(b.scanDue) > budgetMeasureWait {
 			sc.count(e)
 			b.mu.Unlock()
 			return e
@@ -228009,7 +228010,7 @@ func (r *budgetReader) Read(p []byte) (int, error) {
 		room := r.read + min(max(r.read, 256<<10), 8<<20)
 		if !r.h.tryTake(room) {
 			room = r.read
-			if terr := r.h.take(room); terr != nil {
+			if terr := r.h.take(room, false); terr != nil {
 				return 0, terr
 			}
 		}
