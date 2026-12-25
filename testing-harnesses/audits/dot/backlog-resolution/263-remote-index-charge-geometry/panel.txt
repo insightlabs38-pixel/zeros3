@@ -1,0 +1,58 @@
+=== RUN   TestBacklogRemote263Charges
+    zeros3_backlog_remote263_test.go:85: family=real-cldr-crd-concat records=8 indexed=8 codec=false wire=1424 retained_lower=1792 payload=524912
+    zeros3_backlog_remote263_test.go:85: family=real-cldr-crd-concat records=8 indexed=8 codec=false wire=1424 retained_lower=1792 payload=524912
+    zeros3_backlog_remote263_test.go:72: family=real-cldr-crd-concat records=8 codec=true no read-index
+    zeros3_backlog_remote263_test.go:85: family=real-cldr-crd-concat records=32 indexed=32 codec=false wire=5648 retained_lower=6976 payload=2099408
+    zeros3_backlog_remote263_test.go:85: family=real-cldr-crd-concat records=32 indexed=32 codec=false wire=5648 retained_lower=6976 payload=2099408
+    zeros3_backlog_remote263_test.go:72: family=real-cldr-crd-concat records=32 codec=true no read-index
+    zeros3_backlog_remote263_test.go:85: family=real-cldr-crd-concat records=128 indexed=128 codec=false wire=22544 retained_lower=27712 payload=8397392
+    zeros3_backlog_remote263_test.go:85: family=real-cldr-crd-concat records=128 indexed=128 codec=false wire=22544 retained_lower=27712 payload=8397392
+    zeros3_backlog_remote263_test.go:72: family=real-cldr-crd-concat records=128 codec=true no read-index
+    zeros3_backlog_remote263_test.go:85: family=real-cldr-crd-concat records=512 indexed=512 codec=false wire=90128 retained_lower=110656 payload=33589328
+    zeros3_backlog_remote263_test.go:85: family=real-cldr-crd-concat records=512 indexed=512 codec=false wire=90128 retained_lower=110656 payload=33589328
+    zeros3_backlog_remote263_test.go:72: family=real-cldr-crd-concat records=512 codec=true no read-index
+    zeros3_backlog_remote263_test.go:85: family=zeros3 records=8 indexed=8 codec=false wire=1424 retained_lower=1792 payload=524912
+    zeros3_backlog_remote263_test.go:85: family=zeros3 records=8 indexed=8 codec=false wire=1424 retained_lower=1792 payload=524912
+    zeros3_backlog_remote263_test.go:72: family=zeros3 records=8 codec=true no read-index
+    zeros3_backlog_remote263_test.go:85: family=zeros3 records=32 indexed=32 codec=false wire=5648 retained_lower=6976 payload=2099408
+    zeros3_backlog_remote263_test.go:85: family=zeros3 records=32 indexed=32 codec=false wire=5648 retained_lower=6976 payload=2099408
+    zeros3_backlog_remote263_test.go:72: family=zeros3 records=32 codec=true no read-index
+    zeros3_backlog_remote263_test.go:85: family=zeros3 records=128 indexed=128 codec=false wire=22544 retained_lower=27712 payload=8397392
+    zeros3_backlog_remote263_test.go:85: family=zeros3 records=128 indexed=128 codec=false wire=22544 retained_lower=27712 payload=8397392
+    zeros3_backlog_remote263_test.go:72: family=zeros3 records=128 codec=true no read-index
+    zeros3_backlog_remote263_test.go:85: family=zeros3 records=512 indexed=512 codec=false wire=90128 retained_lower=110656 payload=33589328
+    zeros3_backlog_remote263_test.go:85: family=zeros3 records=512 indexed=512 codec=false wire=90128 retained_lower=110656 payload=33589328
+    zeros3_backlog_remote263_test.go:72: family=zeros3 records=460 codec=true no read-index
+    zeros3_backlog_remote263_test.go:97: actual_indexes=16 total_wire=478976 total_retained_lower=588544
+    zeros3_backlog_remote263_test.go:145: controlled_cap=59872 pattern=burst honest=false hits=31744 misses=1024 evictions=1023 physical_peak_lower=110656
+    zeros3_backlog_remote263_test.go:145: controlled_cap=59872 pattern=burst honest=true hits=31744 misses=1024 evictions=1023 physical_peak_lower=110656
+    zeros3_backlog_remote263_test.go:145: controlled_cap=59872 pattern=random honest=false hits=4886 misses=27882 evictions=27881 physical_peak_lower=110656
+    zeros3_backlog_remote263_test.go:145: controlled_cap=59872 pattern=random honest=true hits=4403 misses=28365 evictions=28364 physical_peak_lower=110656
+    zeros3_backlog_remote263_test.go:145: controlled_cap=59872 pattern=phase honest=false hits=9017 misses=23751 evictions=23750 physical_peak_lower=110656
+    zeros3_backlog_remote263_test.go:145: controlled_cap=59872 pattern=phase honest=true hits=8230 misses=24538 evictions=24537 physical_peak_lower=110656
+    zeros3_backlog_remote263_test.go:145: controlled_cap=119744 pattern=burst honest=false hits=31744 misses=1024 evictions=1023 physical_peak_lower=138368
+    zeros3_backlog_remote263_test.go:145: controlled_cap=119744 pattern=burst honest=true hits=31744 misses=1024 evictions=1023 physical_peak_lower=114240
+    zeros3_backlog_remote263_test.go:145: controlled_cap=119744 pattern=random honest=false hits=8006 misses=24762 evictions=24761 physical_peak_lower=147136
+    zeros3_backlog_remote263_test.go:145: controlled_cap=119744 pattern=random honest=true hits=6252 misses=26516 evictions=26515 physical_peak_lower=119616
+    zeros3_backlog_remote263_test.go:145: controlled_cap=119744 pattern=phase honest=false hits=14725 misses=18043 evictions=18040 physical_peak_lower=147136
+    zeros3_backlog_remote263_test.go:145: controlled_cap=119744 pattern=phase honest=true hits=11018 misses=21750 evictions=21749 physical_peak_lower=119424
+    zeros3_backlog_remote263_test.go:145: controlled_cap=239488 pattern=burst honest=false hits=31744 misses=1024 evictions=1016 physical_peak_lower=294272
+    zeros3_backlog_remote263_test.go:145: controlled_cap=239488 pattern=burst honest=true hits=31744 misses=1024 evictions=1022 physical_peak_lower=238848
+    zeros3_backlog_remote263_test.go:145: controlled_cap=239488 pattern=random honest=false hits=15347 misses=17421 evictions=17414 physical_peak_lower=294272
+    zeros3_backlog_remote263_test.go:145: controlled_cap=239488 pattern=random honest=true hits=12313 misses=20455 evictions=20452 physical_peak_lower=239040
+    zeros3_backlog_remote263_test.go:145: controlled_cap=239488 pattern=phase honest=false hits=32742 misses=26 evictions=18 physical_peak_lower=294272
+    zeros3_backlog_remote263_test.go:145: controlled_cap=239488 pattern=phase honest=true hits=21539 misses=11229 evictions=11223 physical_peak_lower=238848
+    zeros3_backlog_remote263_test.go:145: controlled_cap=478976 pattern=burst honest=false hits=32752 misses=16 evictions=0 physical_peak_lower=588544
+    zeros3_backlog_remote263_test.go:145: controlled_cap=478976 pattern=burst honest=true hits=31744 misses=1024 evictions=1015 physical_peak_lower=477888
+    zeros3_backlog_remote263_test.go:145: controlled_cap=478976 pattern=random honest=false hits=32752 misses=16 evictions=0 physical_peak_lower=588544
+    zeros3_backlog_remote263_test.go:145: controlled_cap=478976 pattern=random honest=true hits=25865 misses=6903 evictions=6891 physical_peak_lower=477888
+    zeros3_backlog_remote263_test.go:145: controlled_cap=478976 pattern=phase honest=false hits=32752 misses=16 evictions=0 physical_peak_lower=588544
+    zeros3_backlog_remote263_test.go:145: controlled_cap=478976 pattern=phase honest=true hits=32746 misses=22 evictions=8 physical_peak_lower=477888
+    zeros3_backlog_remote263_test.go:145: controlled_cap=33554432 pattern=burst honest=false hits=32752 misses=16 evictions=0 physical_peak_lower=588544
+    zeros3_backlog_remote263_test.go:145: controlled_cap=33554432 pattern=burst honest=true hits=32752 misses=16 evictions=0 physical_peak_lower=588544
+    zeros3_backlog_remote263_test.go:145: controlled_cap=33554432 pattern=random honest=false hits=32752 misses=16 evictions=0 physical_peak_lower=588544
+    zeros3_backlog_remote263_test.go:145: controlled_cap=33554432 pattern=random honest=true hits=32752 misses=16 evictions=0 physical_peak_lower=588544
+    zeros3_backlog_remote263_test.go:145: controlled_cap=33554432 pattern=phase honest=false hits=32752 misses=16 evictions=0 physical_peak_lower=588544
+    zeros3_backlog_remote263_test.go:145: controlled_cap=33554432 pattern=phase honest=true hits=32752 misses=16 evictions=0 physical_peak_lower=588544
+--- PASS: TestBacklogRemote263Charges (2.44s)
+PASS

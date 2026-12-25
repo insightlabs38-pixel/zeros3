@@ -1,0 +1,9 @@
+# Exact native remote read-index retained accounting
+
+**Held reference, not a default charge change**, Dot REMOTE-01, DF147 exact source de6605d6d733d87d1abbf3f839be305e9b36b86d.
+
+Sixteen actual native raw pack-derived verified indexes across 8/32/128/512 records and two authentic source families; eight compression-control packs produced no read index, as expected for their encoded geometry, and are excluded rather than counted as index rows. Each native parser aliases the exact wire data but allocates a full parsed-entry vector. Measure wire bytes and actual backing-capacity lower bound (raw bytes, parsed vector and root struct), not a measured heap/RSS estimate. 478,976 wire bytes retain at least 588,544 bytes, +22.9%. Largest 512-record sidecar 90,128→110,656 B physical lower bound.
+
+Under equal controlled existing wire budget, simulate exact LRU order for 32,768 real-index geometry accesses in burst/random/phase patterns. At 119,744 B cap raw accounting can retain147,136 B lower-bound physical data and yields8,006 random hits; honest raw-plus-vector charge bounds measured lower term at119,616 B and yields6,252 random hits. Phase controls show that correcting charge changes residency materially in some workloads. The 32 MiB default fits all sixteen indexes, so no default-size pressure claim. Preserve incumbent one-oversized-entry behavior in controls.
+
+The existing budget comment promises parsed index memory, but simply changing the accounting buys predictable residency at a potentially significant cache miss cost. Instead investigate a compact exact raw-directory-backed index (four-byte data-offset vector rather than forty-byte per-entry record), preserving current validation and immutable backing. Price actual physical charge separately and qualify native read/cache paths, not a blanket charge increase today. No persistent format, external endpoint, integrity or cache semantic change claimed in this reference.

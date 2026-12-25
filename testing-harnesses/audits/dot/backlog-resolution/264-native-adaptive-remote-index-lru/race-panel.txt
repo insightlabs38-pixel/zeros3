@@ -1,0 +1,84 @@
+=== RUN   TestBacklogRemote264Native
+    zeros3_backlog_remote264_test.go:202: actual 512-entry directory construction rep=0 native=false wall=57.757µs allocated=37472
+    zeros3_backlog_remote264_test.go:202: actual 512-entry directory construction rep=0 native=true wall=346.042µs allocated=157448
+    zeros3_backlog_remote264_test.go:202: actual 512-entry directory construction rep=1 native=true wall=310.438µs allocated=157448
+    zeros3_backlog_remote264_test.go:202: actual 512-entry directory construction rep=1 native=false wall=59.61µs allocated=37472
+    zeros3_backlog_remote264_test.go:202: actual 512-entry directory construction rep=2 native=false wall=57.066µs allocated=37472
+    zeros3_backlog_remote264_test.go:202: actual 512-entry directory construction rep=2 native=true wall=328.596µs allocated=157448
+    zeros3_backlog_remote264_test.go:202: actual 512-entry directory construction rep=3 native=true wall=315.416µs allocated=157448
+    zeros3_backlog_remote264_test.go:202: actual 512-entry directory construction rep=3 native=false wall=59.379µs allocated=37472
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=same rep=0 native=false wall=439.980815ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=same rep=0 native=true wall=114.649482ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=same rep=1 native=true wall=101.703057ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=same rep=1 native=false wall=252.765068ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=same rep=2 native=false wall=304.349269ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=same rep=2 native=true wall=138.974302ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=same rep=3 native=true wall=124.413749ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=same rep=3 native=false wall=263.556661ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=burst rep=0 native=false wall=289.963948ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=burst rep=0 native=true wall=121.106899ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=burst rep=1 native=true wall=128.91915ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=burst rep=1 native=false wall=557.685248ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=burst rep=2 native=false wall=226.507787ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=burst rep=2 native=true wall=124.860281ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=burst rep=3 native=true wall=140.855282ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=burst rep=3 native=false wall=209.930766ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=random rep=0 native=false wall=260.94104ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=random rep=0 native=true wall=237.003767ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=random rep=1 native=true wall=161.987653ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=random rep=1 native=false wall=369.413072ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=random rep=2 native=false wall=731.23812ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=random rep=2 native=true wall=267.040387ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=random rep=3 native=true wall=133.316812ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=64 pattern=random rep=3 native=false wall=338.993948ms alloc=0 node_backing=4080
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=same rep=0 native=false wall=492.910921ms alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=same rep=0 native=true wall=131.712594ms alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=same rep=1 native=true wall=152.494444ms alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=same rep=1 native=false wall=481.212225ms alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=same rep=2 native=false wall=914.200385ms alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=same rep=2 native=true wall=109.479309ms alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=same rep=3 native=true wall=113.825236ms alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=same rep=3 native=false wall=407.735141ms alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=burst rep=0 native=false wall=663.871563ms alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=burst rep=0 native=true wall=115.051016ms alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=burst rep=1 native=true wall=112.465172ms alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=burst rep=1 native=false wall=1.034665643s alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=burst rep=2 native=false wall=663.881196ms alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=burst rep=2 native=true wall=90.740778ms alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=burst rep=3 native=true wall=127.141864ms alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=burst rep=3 native=false wall=1.087280181s alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=random rep=0 native=false wall=684.011478ms alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=random rep=0 native=true wall=106.569671ms alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=random rep=1 native=true wall=100.20275ms alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=random rep=1 native=false wall=575.041509ms alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=random rep=2 native=false wall=1.08715829s alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=random rep=2 native=true wall=104.521079ms alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=random rep=3 native=true wall=93.654741ms alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=256 pattern=random rep=3 native=false wall=595.25483ms alloc=0 node_backing=16368
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=same rep=0 native=false wall=567.440446ms alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=same rep=0 native=true wall=77.59826ms alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=same rep=1 native=true wall=94.923943ms alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=same rep=1 native=false wall=1.125844305s alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=same rep=2 native=false wall=579.303122ms alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=same rep=2 native=true wall=72.193262ms alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=same rep=3 native=true wall=69.216118ms alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=same rep=3 native=false wall=578.496971ms alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=burst rep=0 native=false wall=1.556397516s alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=burst rep=0 native=true wall=109.37656ms alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=burst rep=1 native=true wall=90.471826ms alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=burst rep=1 native=false wall=1.58795882s alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=burst rep=2 native=false wall=1.151079052s alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=burst rep=2 native=true wall=102.583461ms alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=burst rep=3 native=true wall=98.072784ms alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=burst rep=3 native=false wall=1.765040982s alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=random rep=0 native=false wall=1.690851836s alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=random rep=0 native=true wall=137.760986ms alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=random rep=1 native=true wall=104.699778ms alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=random rep=1 native=false wall=1.370508745s alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=random rep=2 native=false wall=1.751845154s alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=random rep=2 native=true wall=105.757996ms alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=random rep=3 native=true wall=103.367923ms alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:265: stubs=512 pattern=random rep=3 native=false wall=1.65148741s alloc=0 node_backing=32736
+    zeros3_backlog_remote264_test.go:342: actual_stubs=512 final_capped=16 recycled_slots=18 used=3072
+--- PASS: TestBacklogRemote264Native (34.22s)
+PASS

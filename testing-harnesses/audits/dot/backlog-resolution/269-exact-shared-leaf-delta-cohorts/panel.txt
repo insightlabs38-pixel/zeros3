@@ -1,0 +1,79 @@
+=== RUN   TestBacklogGraph269LeafCohorts
+=== RUN   TestBacklogGraph269LeafCohorts/real-cldr-crd-concat
+    zeros3_backlog_graph269_test.go:191: family=real-cldr-crd-concat mix=false memo=false events_original=5460 cohort_updates=584 examined=5460 distinct=244
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=false memo=false rep=0 cohort=false wall=12.154292ms alloc=8414720
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=false memo=false rep=0 cohort=true wall=14.378867ms alloc=5155200
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=false memo=false rep=1 cohort=true wall=11.931697ms alloc=5155200
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=false memo=false rep=1 cohort=false wall=16.138614ms alloc=8414592
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=false memo=false rep=2 cohort=false wall=16.629839ms alloc=8414592
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=false memo=false rep=2 cohort=true wall=11.258451ms alloc=5155200
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=false memo=false rep=3 cohort=true wall=14.914043ms alloc=5155200
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=false memo=false rep=3 cohort=false wall=13.802757ms alloc=8414592
+    zeros3_backlog_graph269_test.go:191: family=real-cldr-crd-concat mix=false memo=true events_original=5460 cohort_updates=584 examined=5460 distinct=244
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=false memo=true rep=0 cohort=false wall=4.903122ms alloc=4601600
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=false memo=true rep=0 cohort=true wall=2.171789ms alloc=1342208
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=false memo=true rep=1 cohort=true wall=2.346171ms alloc=1342208
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=false memo=true rep=1 cohort=false wall=5.759153ms alloc=4601600
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=false memo=true rep=2 cohort=false wall=4.310498ms alloc=4601600
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=false memo=true rep=2 cohort=true wall=1.24542ms alloc=1342208
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=false memo=true rep=3 cohort=true wall=1.443829ms alloc=1342208
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=false memo=true rep=3 cohort=false wall=5.91616ms alloc=4601600
+    zeros3_backlog_graph269_test.go:191: family=real-cldr-crd-concat mix=true memo=false events_original=5460 cohort_updates=584 examined=5460 distinct=244
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=true memo=false rep=0 cohort=false wall=17.231313ms alloc=8414592
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=true memo=false rep=0 cohort=true wall=11.054943ms alloc=5155200
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=true memo=false rep=1 cohort=true wall=10.867165ms alloc=5155200
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=true memo=false rep=1 cohort=false wall=11.653783ms alloc=8414592
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=true memo=false rep=2 cohort=false wall=14.750417ms alloc=8414592
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=true memo=false rep=2 cohort=true wall=11.369724ms alloc=5155200
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=true memo=false rep=3 cohort=true wall=11.847044ms alloc=5155200
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=true memo=false rep=3 cohort=false wall=13.777099ms alloc=8414592
+    zeros3_backlog_graph269_test.go:191: family=real-cldr-crd-concat mix=true memo=true events_original=5460 cohort_updates=584 examined=5460 distinct=244
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=true memo=true rep=0 cohort=false wall=5.706485ms alloc=4601600
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=true memo=true rep=0 cohort=true wall=1.356698ms alloc=1342208
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=true memo=true rep=1 cohort=true wall=1.520785ms alloc=1342208
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=true memo=true rep=1 cohort=false wall=4.188272ms alloc=4601600
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=true memo=true rep=2 cohort=false wall=5.023784ms alloc=4601600
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=true memo=true rep=2 cohort=true wall=1.706546ms alloc=1342208
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=true memo=true rep=3 cohort=true wall=1.380704ms alloc=1342208
+    zeros3_backlog_graph269_test.go:207: family=real-cldr-crd-concat mix=true memo=true rep=3 cohort=false wall=4.152099ms alloc=4601712
+=== RUN   TestBacklogGraph269LeafCohorts/zeros3
+    zeros3_backlog_graph269_test.go:191: family=zeros3 mix=false memo=false events_original=39444 cohort_updates=1006 examined=39444 distinct=448
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=false memo=false rep=0 cohort=false wall=99.630829ms alloc=53834112
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=false memo=false rep=0 cohort=true wall=68.390177ms alloc=29055360
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=false memo=false rep=1 cohort=true wall=69.419727ms alloc=29055360
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=false memo=false rep=1 cohort=false wall=95.251713ms alloc=53834112
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=false memo=false rep=2 cohort=false wall=85.657895ms alloc=53834112
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=false memo=false rep=2 cohort=true wall=61.76152ms alloc=29055360
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=false memo=false rep=3 cohort=true wall=489.774042ms alloc=29055360
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=false memo=false rep=3 cohort=false wall=148.673195ms alloc=53834112
+    zeros3_backlog_graph269_test.go:191: family=zeros3 mix=false memo=true events_original=39444 cohort_updates=1006 examined=39444 distinct=448
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=false memo=true rep=0 cohort=false wall=47.841348ms alloc=27259008
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=false memo=true rep=0 cohort=true wall=6.849576ms alloc=2480256
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=false memo=true rep=1 cohort=true wall=5.537621ms alloc=2480256
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=false memo=true rep=1 cohort=false wall=31.40886ms alloc=27259008
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=false memo=true rep=2 cohort=false wall=51.990918ms alloc=27259008
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=false memo=true rep=2 cohort=true wall=5.699379ms alloc=2480256
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=false memo=true rep=3 cohort=true wall=5.78857ms alloc=2480256
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=false memo=true rep=3 cohort=false wall=31.786971ms alloc=27259008
+    zeros3_backlog_graph269_test.go:191: family=zeros3 mix=true memo=false events_original=39444 cohort_updates=1006 examined=39444 distinct=448
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=true memo=false rep=0 cohort=false wall=112.502172ms alloc=53834112
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=true memo=false rep=0 cohort=true wall=77.522299ms alloc=29055360
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=true memo=false rep=1 cohort=true wall=72.240635ms alloc=29055360
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=true memo=false rep=1 cohort=false wall=95.756629ms alloc=53834112
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=true memo=false rep=2 cohort=false wall=141.555674ms alloc=53834112
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=true memo=false rep=2 cohort=true wall=60.255035ms alloc=29055360
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=true memo=false rep=3 cohort=true wall=78.313154ms alloc=29055360
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=true memo=false rep=3 cohort=false wall=114.215342ms alloc=53834112
+    zeros3_backlog_graph269_test.go:191: family=zeros3 mix=true memo=true events_original=39444 cohort_updates=1006 examined=39444 distinct=448
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=true memo=true rep=0 cohort=false wall=42.168644ms alloc=27259008
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=true memo=true rep=0 cohort=true wall=5.78888ms alloc=2480256
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=true memo=true rep=1 cohort=true wall=5.071587ms alloc=2480256
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=true memo=true rep=1 cohort=false wall=32.179763ms alloc=27259008
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=true memo=true rep=2 cohort=false wall=30.70099ms alloc=27259008
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=true memo=true rep=2 cohort=true wall=5.101773ms alloc=2480256
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=true memo=true rep=3 cohort=true wall=5.167933ms alloc=2480256
+    zeros3_backlog_graph269_test.go:207: family=zeros3 mix=true memo=true rep=3 cohort=false wall=31.583668ms alloc=27259008
+--- PASS: TestBacklogGraph269LeafCohorts (3.40s)
+    --- PASS: TestBacklogGraph269LeafCohorts/real-cldr-crd-concat (0.48s)
+    --- PASS: TestBacklogGraph269LeafCohorts/zeros3 (2.91s)
+PASS

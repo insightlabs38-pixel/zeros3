@@ -1,0 +1,19 @@
+# Size-class CDC economics on real release cohorts
+
+**Held negative for default coarse chunk identities; no native format change.** Duet F13 size-class idea, DF147 exact source de6605d6d733d87d1abbf3f839be305e9b36b86d.
+
+Use the native Gear scan with scaled normalized geometry (64KiB target stock; 256KiB, 1MiB and 4MiB reference classes). Every stock reference cut is compared to the exact existing v1 native cut. Hash each segment and account exact unique raw bytes over each genuine release cohort: three ZeroS3 Go ELF versions, three upstream Rust ripgrep binaries, Calendar and Loop APK pairs, three Calendar DEX versions, three Newtonsoft nupkg releases, and a single real CLDR/CRD concatenation. Complete logical coverage and exact digest/length accounting. Price only metadata using existing v2 pack/index and binary manifest row sizes; these larger classes are not admitted in the current native format. Deterministic 4KiB random queries measure whole-record-fallback bytes geometrically, not actual native remote requests.
+
+| Cohort | Stock unique bytes | 256KiB class | Stock / coarse modeled metadata bytes |
+|---|---:|---:|---:|
+| Go ELF |98727783|102842331|122336 / 30408|
+| Calendar APK |14452092|15531613|19000 / 5104|
+| Loop APK |20448173|21426970|25120 / 7004|
+| Calendar DEX |14535304|15350476|19256 / 5720|
+| Rust ELF (unique) |17484912|17484912|22256 / 6136|
+| Newtonsoft nupkg |7345956|7368406|11164 / 3432|
+| CLDR/CRD single |41934417|41980965|33524 / 4472|
+
+The stronger coarse classes lose more exact overlap; metadata savings are at most a small fraction of unique payload. Even single CLDR loses 46,548 B of native internal duplicate data against 29,052 B metadata saving at 256KiB target. Fully unique Rust cohort saves only 16,120 B metadata over 17.5 MB (about 0.09%) at 256KiB. On Go ELF 4KiB whole-record fallback average bytes rises129,654→509,594→1,885,581→8,946,698; other families show similar geometry increases. Current native partial raw page verification is not a whole-record-only reader and these numbers must not be mistaken for measured GET costs. Planner row-count reduction is real but not yet measured actual optimizer wall in this study.
+
+Do not adopt a second coarse content identity class by default. If planner/index scaling becomes bottleneck, grouping exact existing native chunk identities inside a large physical unit (retaining child addressing) merits a separate boundary-preserving study, rather than abandoning current exact dedup. No native compatibility change or proposed hard limit. Reproduce native Go1.27 against exact owner with TestBacklogCDC266SizeClass and pinned actual source fixtures.

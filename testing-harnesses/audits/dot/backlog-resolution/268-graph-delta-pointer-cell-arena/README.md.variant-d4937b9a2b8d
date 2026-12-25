@@ -1,0 +1,14 @@
+# Graph delta pointer cell arena
+
+**Held native reference; not accepted as default.** Exact DF147 owner source de6605d6d733d87d1abbf3f839be305e9b36b86d; successor to held267. Same exact graph delta map and signed per-event updates, changing only allocation ownership of newly inserted cells (first eight ordinary pointers, subsequent blocks of 32). Every existing digest, length, count and tier check remains unchanged.
+
+Independent same-binary reference on actual native append/root closure events compares four arena block geometries and original pointer map, all exact. Fixed32 over 64 repetitions CLDR3.503→3.434MB, ELF4.129→3.926MB, three-release ELF15.807→15.254MB, allocation objects roughly 90–95% fewer; CPU mixed, repeated ELF near parity. Adaptive larger growth loses allocated bytes.
+
+Build both exact owner and native candidate separately and run the same complete valid native mark fixture: actual 32/128MiB paged append+copied roots, seal/reopen, eight valid delta marks per family, exact live set against full native scan after every mark, entire source bytes/deep Verify. Both native panels and candidate compiled producer identity pass. Actual delta mark median:
+
+| Actual native delta mark | Stock / arena ms | Allocation bytes stock / arena | Allocation objects stock / arena |
+|---|---:|---:|---:|
+| CLDR |0.434 / 0.479|279748 / 274632|1475 / 1251|
+| ELF |0.716 / 0.874|754876 / 818152|1979 / 1578|
+
+Fewer allocated objects remain in complete native mark, but allocated bytes are mixed and wall did not improve in this paired store fixture. It does not justify a native default without allocator/GC pressure evidence. Preserve the exact candidate patch and reference data rather than claiming a production speedup. Normal source/graph exact qualification only; no final race or cumulative claim.

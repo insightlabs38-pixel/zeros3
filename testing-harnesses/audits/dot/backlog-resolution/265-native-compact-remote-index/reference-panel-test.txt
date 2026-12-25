@@ -1,0 +1,155 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"math/rand"
+	"os"
+	"path/filepath"
+	"reflect"
+	"runtime"
+	"sort"
+	"testing"
+	"time"
+	"unsafe"
+)
+
+type remote265Index struct {
+	raw     []byte
+	offsets []uint32
+}
+
+func remote265Compact(raw []byte, ri *remoteReadIndex) *remote265Index {
+	x := &remote265Index{raw: raw, offsets: make([]uint32, len(ri.entries))}
+	at := remoteReadIndexHeader + len(ri.entries)*remoteReadIndexEntry
+	for i, e := range ri.entries {
+		x.offsets[i] = uint32(at)
+		at += len(e.data)
+	}
+	return x
+}
+func (x *remote265Index) find(off uint64) (remoteReadEntry, bool) {
+	i := sort.Search(len(x.offsets), func(i int) bool {
+		p := remoteReadIndexHeader + i*remoteReadIndexEntry
+		return binary.LittleEndian.Uint64(x.raw[p:]) >= off
+	})
+	if i >= len(x.offsets) {
+		return remoteReadEntry{}, false
+	}
+	p := remoteReadIndexHeader + i*remoteReadIndexEntry
+	if binary.LittleEndian.Uint64(x.raw[p:]) != off {
+		return remoteReadEntry{}, false
+	}
+	at, n := int(x.offsets[i]), int(binary.LittleEndian.Uint32(x.raw[p+12:]))
+	return remoteReadEntry{off: off, kind: x.raw[p+8], data: x.raw[at : at+n : at+n]}, true
+}
+func TestBacklogRemote265Compact(t *testing.T) {
+	root := os.Getenv("ZEROS3_BACKLOG_251_ROOT")
+	s, e := OpenStore(t.TempDir())
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer s.Close()
+	for _, family := range []string{"ingest84/corpus/real-cldr-crd-concat", "exe71/f6020da0439d4ae0cfb017bd66b943afba88cefd/zeros3"} {
+		raw, e := os.ReadFile(filepath.Join(root, family))
+		if e != nil {
+			t.Fatal(e)
+		}
+		for _, n := range []int{8, 128, 512, 2048} {
+			b, e := s.newPackBuilder(tierHot, nil, n)
+			if e != nil {
+				t.Fatal(e)
+			}
+			have := map[[32]byte]bool{}
+			for i := 0; i < n; i++ {
+				off := (i * 7919) % (len(raw) - (64 << 10))
+				data := raw[off : off+(64<<10)]
+				sum := sha256.Sum256(data)
+				if have[sum] {
+					continue
+				}
+				have[sum] = true
+				b.Add(sum, data)
+			}
+			path, entries, e := b.Finish()
+			if e != nil {
+				t.Fatal(e)
+			}
+			f, e := os.Open(path)
+			if e != nil {
+				t.Fatal(e)
+			}
+			st, e := f.Stat()
+			if e != nil {
+				t.Fatal(e)
+			}
+			idx, e := buildRemoteReadIndex(f, st.Size(), hex.EncodeToString(b.sum[:]), 0)
+			f.Close()
+			if e != nil {
+				t.Fatal(e)
+			}
+			if e = os.Remove(path); e != nil {
+				t.Fatal(e)
+			}
+			ri, e := parseRemoteReadIndex(idx)
+			if e != nil {
+				t.Fatal(e)
+			}
+			x := remote265Compact(idx, ri)
+			for _, v := range ri.entries {
+				a, ok := x.find(v.off)
+				if !ok || !reflect.DeepEqual(a, v) {
+					t.Fatal("exact actual native entry")
+				}
+				a, ok = x.find(v.off + 1)
+				b, ok2 := ri.find(v.off + 1)
+				if ok != ok2 || !reflect.DeepEqual(a, b) {
+					t.Fatal("exact missing lookup")
+				}
+			}
+			old := int64(len(idx)) + int64(cap(ri.entries))*int64(unsafe.Sizeof(remoteReadEntry{}))
+			narrow := int64(len(idx)) + 4*int64(cap(x.offsets))
+			t.Logf("family=%s actual_records=%d indexed=%d raw=%d old_vector_backing=%d compact_backing=%d", filepath.Base(family), len(entries), len(ri.entries), len(idx), old, narrow)
+			r := rand.New(rand.NewSource(265))
+			queries := make([]uint64, 65536)
+			for i := range queries {
+				queries[i] = ri.entries[r.Intn(len(ri.entries))].off
+				if i%4 == 0 {
+					queries[i]++
+				}
+			}
+			for rep := 0; rep < 4; rep++ {
+				for _, use := range []bool{rep%2 == 1, rep%2 == 0} {
+					runtime.GC()
+					var a, b runtime.MemStats
+					runtime.ReadMemStats(&a)
+					at := time.Now()
+					var hits int
+					var sum uint64
+					for _, off := range queries {
+						var v remoteReadEntry
+						var ok bool
+						if use {
+							v, ok = x.find(off)
+						} else {
+							v, ok = ri.find(off)
+						}
+						if ok {
+							hits++
+							sum += v.off + uint64(len(v.data))
+						}
+					}
+					d := time.Since(at)
+					runtime.ReadMemStats(&b)
+					t.Logf("family=%s rows=%d rep=%d compact=%t wall=%s alloc=%d hits=%d sum=%d", filepath.Base(family), len(ri.entries), rep, use, d, b.TotalAlloc-a.TotalAlloc, hits, sum)
+				}
+			}
+			// Verify same bytes returned by the exact source pack read-index builder; no change to persisted sidecar.
+			if !bytes.Equal(idx, x.raw) {
+				t.Fatal("raw source changed")
+			}
+		}
+	}
+}

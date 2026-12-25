@@ -1,0 +1,190 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -133,38 +133,38 @@
+ //    61478    Physical tiers: status and pack movement (`zeros3 tier`)
+ //    62390    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+ //    63654    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    68124    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    71443    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+-//    72648    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    73648    Delta sync client, credentials, and parallel transfer
+-//    78463    Bulk logical-chunk transport (v2)
+-//    79404    Recursive directory sync
+-//    80369    Remote replication (`zeros3 replicate`)
+-//    81751    Peer-assisted corruption repair (`zeros3 repair`)
+-//    82737    Namespace (prefix/bucket) replication
+-//    85668    Copy-on-write namespace fork (`zeros3 fork`)
+-//    85876    Snapshots and restore
+-//    88555    Structural diff and inspect (introspection)
+-//    89123    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+-//    91760    Portable snapshot bundles (`zeros3 bundle`)
+-//    93699    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    94579    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   114667    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   128773    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   137359    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   138456    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   139595    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   141032    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   142269    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   143724    Verified decoded-window cache (B9)
+-//   146497    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   147842    Windowed and estimated similarity deltas (extracted dcore)
+-//   150522    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   158709    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   164981    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   167202    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   170868    CLI dispatch, HTTP server/startup, and main
+-//   191554    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    68192    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    71511    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
++//    72716    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    73716    Delta sync client, credentials, and parallel transfer
++//    78531    Bulk logical-chunk transport (v2)
++//    79472    Recursive directory sync
++//    80437    Remote replication (`zeros3 replicate`)
++//    81819    Peer-assisted corruption repair (`zeros3 repair`)
++//    82805    Namespace (prefix/bucket) replication
++//    85736    Copy-on-write namespace fork (`zeros3 fork`)
++//    85944    Snapshots and restore
++//    88623    Structural diff and inspect (introspection)
++//    89191    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
++//    91828    Portable snapshot bundles (`zeros3 bundle`)
++//    93767    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    94647    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   114735    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   128841    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   137427    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   138524    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   139663    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   141100    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   142337    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   143792    Verified decoded-window cache (B9)
++//   146565    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   147910    Windowed and estimated similarity deltas (extracted dcore)
++//   150590    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   158777    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   165049    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   167270    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
++//   170936    CLI dispatch, HTTP server/startup, and main
++//   191622    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -66607,12 +66607,77 @@
+ var remoteReadIndexes = struct {
+ 	sync.Mutex
+ 	m     map[remoteReadIndexKey]*remoteReadIndex
+-	order []remoteReadIndexKey // least recently used first
++	order *remoteReadIndexOrder // least recently used first
+ 	used  int64
+ }{m: map[remoteReadIndexKey]*remoteReadIndex{}}
+ 
+ type remoteReadIndexKey struct{ path, sha string }
+ 
++// Compact intrusive LRU: positions are stable slot indices, recycled on eviction.
++// Index zero is a sentinel. The entire order, including its map, is reset together.
++type remoteReadIndexNode struct {
++	key        remoteReadIndexKey
++	prev, next int
++}
++type remoteReadIndexOrder struct {
++	nodes            []remoteReadIndexNode
++	at               map[remoteReadIndexKey]int
++	head, tail, free int
++}
++
++func newRemoteReadIndexOrder() *remoteReadIndexOrder {
++	return &remoteReadIndexOrder{nodes: make([]remoteReadIndexNode, 1), at: map[remoteReadIndexKey]int{}}
++}
++func (o *remoteReadIndexOrder) unlink(i int) {
++	p, n := o.nodes[i].prev, o.nodes[i].next
++	if p != 0 {
++		o.nodes[p].next = n
++	} else {
++		o.head = n
++	}
++	if n != 0 {
++		o.nodes[n].prev = p
++	} else {
++		o.tail = p
++	}
++}
++func (o *remoteReadIndexOrder) back(i int) {
++	o.nodes[i].prev, o.nodes[i].next = o.tail, 0
++	if o.tail != 0 {
++		o.nodes[o.tail].next = i
++	} else {
++		o.head = i
++	}
++	o.tail = i
++}
++func (o *remoteReadIndexOrder) touch(k remoteReadIndexKey) {
++	if i, ok := o.at[k]; ok && i != o.tail {
++		o.unlink(i)
++		o.back(i)
++	}
++}
++func (o *remoteReadIndexOrder) add(k remoteReadIndexKey) {
++	i := o.free
++	if i != 0 {
++		o.free = o.nodes[i].next
++		o.nodes[i] = remoteReadIndexNode{key: k}
++	} else {
++		i = len(o.nodes)
++		o.nodes = append(o.nodes, remoteReadIndexNode{key: k})
++	}
++	o.at[k] = i
++	o.back(i)
++}
++func (o *remoteReadIndexOrder) pop() remoteReadIndexKey {
++	i := o.head
++	k := o.nodes[i].key
++	o.unlink(i)
++	delete(o.at, k)
++	o.nodes[i] = remoteReadIndexNode{next: o.free}
++	o.free = i
++	return k
++}
++
+ // readIndex returns the body's verified read index, nil when it has none or
+ // it cannot be read intact (partial reads then fall back to whole records).
+ func (b *remoteBody) readIndex(path string) *remoteReadIndex {
+@@ -66623,8 +66688,8 @@
+ 	c := &remoteReadIndexes
+ 	c.Lock()
+ 	if ri := c.m[k]; ri != nil {
+-		if i := slices.Index(c.order, k); i >= 0 {
+-			c.order = append(slices.Delete(c.order, i, i+1), k)
++		if c.order != nil {
++			c.order.touch(k)
+ 		}
+ 		c.Unlock()
+ 		return ri
+@@ -66654,10 +66719,13 @@
+ 	if old := c.m[k]; old != nil {
+ 		return old
+ 	}
+-	c.m[k], c.order, c.used = ri, append(c.order, k), c.used+ri.bytes
+-	for c.used > remoteReadIndexCacheBytes && len(c.order) > 1 {
+-		v := c.order[0]
+-		c.order = c.order[1:]
++	if c.order == nil {
++		c.order = newRemoteReadIndexOrder()
++	}
++	c.m[k], c.used = ri, c.used+ri.bytes
++	c.order.add(k)
++	for c.used > remoteReadIndexCacheBytes && len(c.order.at) > 1 {
++		v := c.order.pop()
+ 		c.used -= c.m[v].bytes
+ 		delete(c.m, v)
+ 	}
+@@ -135530,7 +135598,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3ee5712825b8d61e630cb94645ebc09d6cef3566e8b11da6d6c320196553f8dd"
++const rgProducerSource = "a69b50f88f738c91f8c18300f9665498acd0897eb0fdcac984ffd358c9192293"
+ 
+ // END rgProducerSource
+ 

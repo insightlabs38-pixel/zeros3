@@ -1,0 +1,21 @@
+# Native adaptive exact remote read-index LRU
+
+**Accepted independent DF147 patch and successor/alternative to tail-only262**, Dot REMOTE-02. Owner 1fc9e1f78ea8fee80fd1e4dcdf62f056dd8012de/source de6605d6d733d87d1abbf3f839be305e9b36b86d. Final replay aea3ae43771ff76c9ed81dd70bcd76707d7a8bf5. Earlier always-intrusive reference cffe5138525fb62fbb167cca1c79f74f8b2e22e8 is retained separately.
+
+Keep exact LRU, native map identity, cache budget, validation and eviction unchanged. For up to 32 entries, retain the existing slice order with the most-recent no-op. Promote at 33 to an intrusive order of reusable stable slot indices and exact key→slot mapping; demote at 16 to release large ordering state. The original cache reset convention (map, order=nil, used=0) drops all ordering state; no owner test changes. Eviction clears keys and recycles slots rather than growing indefinitely. The cache's byte charge is deliberately unchanged here; sidecar backing economics are separate 263/265.
+
+Actual 512 native verified local stub indexes from distinct authentic ELF windows. Compare exact original slice order against actual native readIndex over one/8/32/64/256/512 stubs, 65,536 repeated/locality/random hits; all returned metadata and final order identical. Actual native cold admission transitions under 64-entry then 16-entry cap, exact order, accounting, slot recycling and demotion, plus four concurrent readers. Normal compiled producer identity and final focused complete race pass.
+
+| Actual warm local cache trace | Stock / adaptive median ms |
+|---|---:|
+| 8 entries, same |4.47 / 2.22|
+| 8 entries, random |4.22 / 4.26|
+| 32 entries, burst |8.52 / 2.92|
+| 32 entries, random |9.39 / 8.90|
+| 512 entries, same |103.16 / 6.27|
+| 512 entries, burst |96.28 / 4.28|
+| 512 entries, random |68.30 / 8.03|
+
+No per-hit growth allocation. A 512-entry initial order construction allocates 37,472→145,976 bytes (broad always-intrusive 157,448 bytes); the extra key→slot and node state is an explicit small memory/construction cost for large directories, released on demotion, not charged against the raw index budget in this independent patch. Small-cache existing slice avoids that cost. Steady-state native local random hits are 8.5× faster in the 512 case; no end-to-end remote throughput claim.
+
+Reproduce exact owner+native.patch, Go1.27, ZEROS3_BACKLOG_251_ROOT with pinned authentic ELF, TestBacklogRemote264Native and TestDF45ProducerIdentity; repeat actual panel with race. Broad reference and final adaptive panel included; no cumulative integration.

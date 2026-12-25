@@ -1,0 +1,75 @@
+=== RUN   TestBacklogRemote265Compact
+    zeros3_backlog_remote265_test.go:114: family=real-cldr-crd-concat actual_records=8 indexed=8 raw=1424 old_vector_backing=1744 compact_backing=1456
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=8 rep=0 compact=false wall=2.400843ms alloc=0 hits=49152 sum=11267927632
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=8 rep=0 compact=true wall=1.937354ms alloc=0 hits=49152 sum=11267927632
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=8 rep=1 compact=true wall=1.962382ms alloc=0 hits=49152 sum=11267927632
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=8 rep=1 compact=false wall=2.316676ms alloc=0 hits=49152 sum=11267927632
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=8 rep=2 compact=false wall=2.67633ms alloc=0 hits=49152 sum=11267927632
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=8 rep=2 compact=true wall=1.690641ms alloc=0 hits=49152 sum=11267927632
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=8 rep=3 compact=true wall=2.183165ms alloc=0 hits=49152 sum=11267927632
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=8 rep=3 compact=false wall=2.947499ms alloc=0 hits=49152 sum=11267927632
+    zeros3_backlog_remote265_test.go:114: family=real-cldr-crd-concat actual_records=128 indexed=128 raw=22544 old_vector_backing=27664 compact_backing=23056
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=128 rep=0 compact=false wall=4.407952ms alloc=0 hits=49152 sum=205287163984
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=128 rep=0 compact=true wall=4.228632ms alloc=0 hits=49152 sum=205287163984
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=128 rep=1 compact=true wall=3.621546ms alloc=0 hits=49152 sum=205287163984
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=128 rep=1 compact=false wall=3.985796ms alloc=0 hits=49152 sum=205287163984
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=128 rep=2 compact=false wall=4.383947ms alloc=0 hits=49152 sum=205287163984
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=128 rep=2 compact=true wall=3.864953ms alloc=0 hits=49152 sum=205287163984
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=128 rep=3 compact=true wall=4.098246ms alloc=0 hits=49152 sum=205287163984
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=128 rep=3 compact=false wall=4.656008ms alloc=0 hits=49152 sum=205287163984
+    zeros3_backlog_remote265_test.go:114: family=real-cldr-crd-concat actual_records=512 indexed=512 raw=90128 old_vector_backing=110608 compact_backing=92176
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=512 rep=0 compact=false wall=5.530368ms alloc=0 hits=49152 sum=824727343184
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=512 rep=0 compact=true wall=4.222483ms alloc=0 hits=49152 sum=824727343184
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=512 rep=1 compact=true wall=4.667344ms alloc=0 hits=49152 sum=824727343184
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=512 rep=1 compact=false wall=6.612681ms alloc=0 hits=49152 sum=824727343184
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=512 rep=2 compact=false wall=5.915088ms alloc=0 hits=49152 sum=824727343184
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=512 rep=2 compact=true wall=4.385109ms alloc=0 hits=49152 sum=824727343184
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=512 rep=3 compact=true wall=4.433691ms alloc=0 hits=49152 sum=824727343184
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=512 rep=3 compact=false wall=5.133208ms alloc=0 hits=49152 sum=824727343184
+    zeros3_backlog_remote265_test.go:114: family=real-cldr-crd-concat actual_records=2048 indexed=2048 raw=360400 old_vector_backing=442320 compact_backing=368592
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=2048 rep=0 compact=false wall=7.386058ms alloc=0 hits=49152 sum=3308227266800
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=2048 rep=0 compact=true wall=5.916831ms alloc=0 hits=49152 sum=3308227266800
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=2048 rep=1 compact=true wall=5.4ms alloc=0 hits=49152 sum=3308227266800
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=2048 rep=1 compact=false wall=6.066336ms alloc=0 hits=49152 sum=3308227266800
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=2048 rep=2 compact=false wall=7.650663ms alloc=16 hits=49152 sum=3308227266800
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=2048 rep=2 compact=true wall=6.526922ms alloc=0 hits=49152 sum=3308227266800
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=2048 rep=3 compact=true wall=5.677048ms alloc=0 hits=49152 sum=3308227266800
+    zeros3_backlog_remote265_test.go:146: family=real-cldr-crd-concat rows=2048 rep=3 compact=false wall=6.906084ms alloc=0 hits=49152 sum=3308227266800
+    zeros3_backlog_remote265_test.go:114: family=zeros3 actual_records=8 indexed=8 raw=1424 old_vector_backing=1744 compact_backing=1456
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=8 rep=0 compact=false wall=2.799751ms alloc=0 hits=49152 sum=11267927632
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=8 rep=0 compact=true wall=2.41815ms alloc=0 hits=49152 sum=11267927632
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=8 rep=1 compact=true wall=2.098006ms alloc=0 hits=49152 sum=11267927632
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=8 rep=1 compact=false wall=2.333843ms alloc=0 hits=49152 sum=11267927632
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=8 rep=2 compact=false wall=2.296736ms alloc=0 hits=49152 sum=11267927632
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=8 rep=2 compact=true wall=1.922642ms alloc=0 hits=49152 sum=11267927632
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=8 rep=3 compact=true wall=2.129904ms alloc=0 hits=49152 sum=11267927632
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=8 rep=3 compact=false wall=3.286651ms alloc=0 hits=49152 sum=11267927632
+    zeros3_backlog_remote265_test.go:114: family=zeros3 actual_records=128 indexed=128 raw=22544 old_vector_backing=27664 compact_backing=23056
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=128 rep=0 compact=false wall=18.873312ms alloc=0 hits=49152 sum=205287163984
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=128 rep=0 compact=true wall=10.016428ms alloc=0 hits=49152 sum=205287163984
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=128 rep=1 compact=true wall=5.0417ms alloc=0 hits=49152 sum=205287163984
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=128 rep=1 compact=false wall=6.119406ms alloc=0 hits=49152 sum=205287163984
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=128 rep=2 compact=false wall=13.804355ms alloc=0 hits=49152 sum=205287163984
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=128 rep=2 compact=true wall=6.191856ms alloc=0 hits=49152 sum=205287163984
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=128 rep=3 compact=true wall=3.569838ms alloc=0 hits=49152 sum=205287163984
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=128 rep=3 compact=false wall=4.198887ms alloc=0 hits=49152 sum=205287163984
+    zeros3_backlog_remote265_test.go:114: family=zeros3 actual_records=512 indexed=512 raw=90128 old_vector_backing=110608 compact_backing=92176
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=512 rep=0 compact=false wall=4.753875ms alloc=0 hits=49152 sum=824727343184
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=512 rep=0 compact=true wall=5.760465ms alloc=0 hits=49152 sum=824727343184
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=512 rep=1 compact=true wall=5.747665ms alloc=0 hits=49152 sum=824727343184
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=512 rep=1 compact=false wall=6.653653ms alloc=0 hits=49152 sum=824727343184
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=512 rep=2 compact=false wall=5.474773ms alloc=0 hits=49152 sum=824727343184
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=512 rep=2 compact=true wall=6.875849ms alloc=0 hits=49152 sum=824727343184
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=512 rep=3 compact=true wall=5.350316ms alloc=0 hits=49152 sum=824727343184
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=512 rep=3 compact=false wall=4.864533ms alloc=0 hits=49152 sum=824727343184
+    zeros3_backlog_remote265_test.go:114: family=zeros3 actual_records=1996 indexed=1996 raw=351280 old_vector_backing=431120 compact_backing=359264
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=1996 rep=0 compact=false wall=8.799912ms alloc=0 hits=49152 sum=3217405234160
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=1996 rep=0 compact=true wall=11.857177ms alloc=0 hits=49152 sum=3217405234160
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=1996 rep=1 compact=true wall=6.244735ms alloc=0 hits=49152 sum=3217405234160
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=1996 rep=1 compact=false wall=7.345987ms alloc=0 hits=49152 sum=3217405234160
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=1996 rep=2 compact=false wall=5.990613ms alloc=0 hits=49152 sum=3217405234160
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=1996 rep=2 compact=true wall=9.506159ms alloc=0 hits=49152 sum=3217405234160
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=1996 rep=3 compact=true wall=6.614694ms alloc=0 hits=49152 sum=3217405234160
+    zeros3_backlog_remote265_test.go:146: family=zeros3 rows=1996 rep=3 compact=false wall=8.895206ms alloc=0 hits=49152 sum=3217405234160
+--- PASS: TestBacklogRemote265Compact (2.10s)
+PASS

@@ -1,0 +1,15 @@
+# Exact native graph delta map representation audit
+
+**Held, no native change.** DF147 exact source de6605d6d733d87d1abbf3f839be305e9b36b86d. No root/graph policy or validation changes.
+
+Compare the existing pointer-valued chunk delta map with value-valued map and ordinal+cell-vector representation on exact signed events from authentic native paged append manifests and three independent Go release ELF roots. For each actual validated manifest collect every row and list node with its complete digest and length. Both same-tier and mixed-tier signed accumulation preserve every event and exact counts; compare all resulting key and value fields. Not a graph validation shortcut.
+
+| Actual cohort | Events / distinct | Stock / ordinal bytes over 64 repetitions |
+|---|---:|---:|
+| CLDR 24 append roots |5604 / 244|3502592 / 4152832|
+| ELF 24 append roots |40020 / 448|4129280 / 5545472|
+| Three ELF release roots |1251 / 1175|15806976 / 21805568|
+
+Ordinal/vector and direct-value maps reduce allocations counted as objects, but allocated bytes increase and CPU is mixed. In repeated ELF same-tier events stock60.5→ordinal54.7ms, mixed-tier66.4→72.9ms; value map much slower (~120ms). The existing pointer map's update locality is useful. A bounded cell slab preserving the same pointer map and exact per-event semantics is a better next direction than a wholesale representation switch.
+
+Reproduce Go1.27 against the exact owner and pinned real source fixtures, ZEROS3_BACKLOG_251_ROOT and TestBacklogGraph267DeltaTables. All actual native source cases pass. No cumulative or default change.

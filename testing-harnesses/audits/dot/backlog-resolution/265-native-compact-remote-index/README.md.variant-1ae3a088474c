@@ -1,0 +1,19 @@
+# Native compact remote read-index directory with retained charge
+
+**Accepted independent DF147 patch**, Dot REMOTE-01 successor to held263, independent of LRU patches262/264. Owner 1fc9e1f78ea8fee80fd1e4dcdf62f056dd8012de/source de6605d6d733d87d1abbf3f839be305e9b36b86d. Exact replay ce25ef8151d5c9ffcb5c8af105590f9c84cc7464.
+
+A verified remote read index already contains its sorted original wire directory. In the internal cache, at least four entries and a representable raw extent use that immutable directory plus an exact uint32 vector of each payload start, rather than a second forty-byte per-entry parsed descriptor. Existing ordinary parser remains wide; the internal compact and wide forms perform the same header, row, length and coverage validations and native original digest verification. Lookup returns exactly the same byte slice and record kind. The cache charges actual retained raw/backing arrays and root/compact descriptor structs, rather than only the original wire bytes. Existing byte budget, LRU order and one-oversized-entry behavior are unchanged.
+
+Reference and final native tests use complete verified raw packs of two authentic families, 1/2/4/8/128/512/2048 records (ELF1996 unique largest). All indexed records, ordinary misses and original wire bytes retained exactly. Final native range test creates actual separate local S3-compatible store and native offloaded objects from authentic ELF windows, with four native indexes, three compact and one ordinary fallback, actual total cache charge7,588 B. Independent concurrent actual native 4KiB ranges and complete source reads match exactly; native deep Verify, focused real native range race0.51s and compiled producer identity passed. Initial standalone test compilation errors were old convenience method names; corrected test wrappers are retained without changes to the native candidate.
+
+| Genuine raw sidecar | Stock backing bytes (wire+vector) | Compact backing bytes (wire+vector+compact descriptor) |
+|---|---:|---:|
+| 8 entries |1744|1504|
+| 128 entries |27664|23104|
+| 512 entries |110608|92224|
+| 2048 entries |442320|368640|
+| ELF1996 entries |431120|359312|
+
+This reduces the actual large parsed backing ~16–17% while still charging actual retained memory. For 512-entry 65,536 lookups, CLDR stock5.22→4.40ms and ELF5.60→4.34ms; other large lanes similar or mixed. Small ordinary fallback remains wide, so no unnecessary compact descriptor. No end-to-end network throughput or default full-cache hit rate claim. Actual remote range/whole integrity separately qualified.
+
+Reproduce exact owner+native.patch, Go1.27, ZEROS3_BACKLOG_251_ROOT with pinned real sources; TestBacklogRemote265Compact, TestBacklogRemote265NativeRange and TestDF45ProducerIdentity; focused race TestBacklogRemote265NativeRange. Separate reference-only raw-directory experiment included. No cumulative integration.

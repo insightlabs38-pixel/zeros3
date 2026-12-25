@@ -1,0 +1,23 @@
+=== RUN   TestBacklogGraph268Native
+=== RUN   TestBacklogGraph268Native/real-cldr-crd-concat
+    zeros3_backlog_graph268_native_test.go:148: family=real-cldr-crd-concat epoch=0 native_graph=delta wall=578.733µs alloc=243336 objects=1419
+    zeros3_backlog_graph268_native_test.go:148: family=real-cldr-crd-concat epoch=1 native_graph=delta wall=432.022µs alloc=285640 objects=1483
+    zeros3_backlog_graph268_native_test.go:148: family=real-cldr-crd-concat epoch=2 native_graph=delta wall=419.193µs alloc=271952 objects=1465
+    zeros3_backlog_graph268_native_test.go:148: family=real-cldr-crd-concat epoch=3 native_graph=delta wall=632.295µs alloc=318048 objects=1520
+    zeros3_backlog_graph268_native_test.go:148: family=real-cldr-crd-concat epoch=4 native_graph=delta wall=435.257µs alloc=273856 objects=1468
+    zeros3_backlog_graph268_native_test.go:148: family=real-cldr-crd-concat epoch=5 native_graph=delta wall=581.778µs alloc=295488 objects=1493
+    zeros3_backlog_graph268_native_test.go:148: family=real-cldr-crd-concat epoch=6 native_graph=delta wall=341.455µs alloc=331376 objects=1542
+    zeros3_backlog_graph268_native_test.go:148: family=real-cldr-crd-concat epoch=7 native_graph=delta wall=298.471µs alloc=236832 objects=1431
+=== RUN   TestBacklogGraph268Native/zeros3
+    zeros3_backlog_graph268_native_test.go:148: family=zeros3 epoch=0 native_graph=delta wall=699.356µs alloc=961752 objects=2030
+    zeros3_backlog_graph268_native_test.go:148: family=zeros3 epoch=1 native_graph=delta wall=783.373µs alloc=1104112 objects=2078
+    zeros3_backlog_graph268_native_test.go:148: family=zeros3 epoch=2 native_graph=delta wall=688.82µs alloc=677672 objects=1948
+    zeros3_backlog_graph268_native_test.go:148: family=zeros3 epoch=3 native_graph=delta wall=732.406µs alloc=688784 objects=1958
+    zeros3_backlog_graph268_native_test.go:148: family=zeros3 epoch=4 native_graph=delta wall=539.625µs alloc=517456 objects=1884
+    zeros3_backlog_graph268_native_test.go:148: family=zeros3 epoch=5 native_graph=delta wall=1.033029ms alloc=830184 objects=2003
+    zeros3_backlog_graph268_native_test.go:148: family=zeros3 epoch=6 native_graph=delta wall=1.701509ms alloc=687552 objects=1958
+    zeros3_backlog_graph268_native_test.go:148: family=zeros3 epoch=7 native_graph=delta wall=571.863µs alloc=820968 objects=2001
+--- PASS: TestBacklogGraph268Native (2.80s)
+    --- PASS: TestBacklogGraph268Native/real-cldr-crd-concat (1.05s)
+    --- PASS: TestBacklogGraph268Native/zeros3 (1.75s)
+PASS

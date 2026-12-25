@@ -1,0 +1,87 @@
+=== RUN   TestBacklogGraph267DeltaTables
+=== RUN   TestBacklogGraph267DeltaTables/real-cldr-crd-concat
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=false roots=24 events=5604 distinct=244
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=false rep=0 mode=0 time=9.766199ms alloc=3502592 objects=16448
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=false rep=0 mode=1 time=18.880329ms alloc=5026320 objects=833
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=false rep=0 mode=2 time=16.811259ms alloc=4152832 objects=1536
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=false rep=1 mode=1 time=24.79762ms alloc=5026304 objects=832
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=false rep=1 mode=2 time=17.263251ms alloc=4152832 objects=1536
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=false rep=1 mode=0 time=11.185648ms alloc=3502592 objects=16448
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=false rep=2 mode=2 time=15.963369ms alloc=4152832 objects=1536
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=false rep=2 mode=0 time=12.251453ms alloc=3502592 objects=16448
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=false rep=2 mode=1 time=18.640466ms alloc=5026304 objects=832
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=false rep=3 mode=0 time=13.396637ms alloc=3502592 objects=16448
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=false rep=3 mode=1 time=17.71216ms alloc=5026304 objects=832
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=false rep=3 mode=2 time=18.58636ms alloc=4158408 objects=1543
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=true roots=24 events=5604 distinct=244
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=true rep=0 mode=0 time=13.621211ms alloc=3502592 objects=16448
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=true rep=0 mode=1 time=23.250674ms alloc=5026304 objects=832
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=true rep=0 mode=2 time=19.155078ms alloc=4152832 objects=1536
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=true rep=1 mode=1 time=20.553039ms alloc=5026304 objects=832
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=true rep=1 mode=2 time=23.967391ms alloc=4152832 objects=1536
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=true rep=1 mode=0 time=13.882466ms alloc=3502592 objects=16448
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=true rep=2 mode=2 time=13.136664ms alloc=4152832 objects=1536
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=true rep=2 mode=0 time=31.775964ms alloc=3502592 objects=16448
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=true rep=2 mode=1 time=20.730142ms alloc=5026304 objects=832
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=true rep=3 mode=0 time=10.371899ms alloc=3502592 objects=16448
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=true rep=3 mode=1 time=20.699931ms alloc=5026304 objects=832
+    zeros3_backlog_graph267_test.go:186: family=real-cldr-crd-concat tier_mix=true rep=3 mode=2 time=34.04494ms alloc=4152832 objects=1536
+=== RUN   TestBacklogGraph267DeltaTables/zeros3
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=false roots=24 events=40020 distinct=448
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=false rep=0 mode=0 time=55.846717ms alloc=4129280 objects=29504
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=false rep=0 mode=1 time=106.544577ms alloc=5026304 objects=832
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=false rep=0 mode=2 time=50.082766ms alloc=5545472 objects=1600
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=false rep=1 mode=1 time=96.5294ms alloc=5026304 objects=832
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=false rep=1 mode=2 time=49.109206ms alloc=5545472 objects=1600
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=false rep=1 mode=0 time=65.208259ms alloc=4129280 objects=29504
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=false rep=2 mode=2 time=59.353297ms alloc=5545472 objects=1600
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=false rep=2 mode=0 time=51.814351ms alloc=4129280 objects=29504
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=false rep=2 mode=1 time=133.492355ms alloc=5026304 objects=832
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=false rep=3 mode=0 time=80.104807ms alloc=4129280 objects=29504
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=false rep=3 mode=1 time=172.917504ms alloc=5026304 objects=832
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=false rep=3 mode=2 time=72.511388ms alloc=5545472 objects=1600
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=true roots=24 events=40020 distinct=448
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=true rep=0 mode=0 time=63.222891ms alloc=4129280 objects=29504
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=true rep=0 mode=1 time=596.55229ms alloc=5026304 objects=832
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=true rep=0 mode=2 time=78.575196ms alloc=5545472 objects=1600
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=true rep=1 mode=1 time=120.745303ms alloc=5026304 objects=832
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=true rep=1 mode=2 time=76.958094ms alloc=5545472 objects=1600
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=true rep=1 mode=0 time=69.654174ms alloc=4129280 objects=29504
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=true rep=2 mode=2 time=68.765232ms alloc=5545472 objects=1600
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=true rep=2 mode=0 time=58.107216ms alloc=4129280 objects=29504
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=true rep=2 mode=1 time=118.684911ms alloc=5026304 objects=832
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=true rep=3 mode=0 time=73.237857ms alloc=4129280 objects=29504
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=true rep=3 mode=1 time=107.19212ms alloc=5026304 objects=832
+    zeros3_backlog_graph267_test.go:186: family=zeros3 tier_mix=true rep=3 mode=2 time=60.272253ms alloc=5545472 objects=1600
+=== RUN   TestBacklogGraph267DeltaTables/three-release-native-ELF
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=false roots=3 events=1251 distinct=1175
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=false rep=0 mode=0 time=16.615862ms alloc=15806976 objects=76480
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=false rep=0 mode=1 time=30.202017ms alloc=20762112 objects=1280
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=false rep=0 mode=2 time=22.925419ms alloc=21805568 objects=2176
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=false rep=1 mode=1 time=15.814395ms alloc=20762112 objects=1280
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=false rep=1 mode=2 time=13.486306ms alloc=21805568 objects=2176
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=false rep=1 mode=0 time=14.849253ms alloc=15806976 objects=76480
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=false rep=2 mode=2 time=18.334797ms alloc=21805568 objects=2176
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=false rep=2 mode=0 time=18.624678ms alloc=15806976 objects=76480
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=false rep=2 mode=1 time=20.480167ms alloc=20762112 objects=1280
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=false rep=3 mode=0 time=21.55183ms alloc=15806976 objects=76480
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=false rep=3 mode=1 time=13.559636ms alloc=20762112 objects=1280
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=false rep=3 mode=2 time=12.379915ms alloc=21805568 objects=2176
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=true roots=3 events=1251 distinct=1175
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=true rep=0 mode=0 time=15.365582ms alloc=15806976 objects=76480
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=true rep=0 mode=1 time=13.407256ms alloc=20762112 objects=1280
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=true rep=0 mode=2 time=12.799593ms alloc=21805568 objects=2176
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=true rep=1 mode=1 time=12.373239ms alloc=20762112 objects=1280
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=true rep=1 mode=2 time=13.606236ms alloc=21805568 objects=2176
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=true rep=1 mode=0 time=418.398188ms alloc=15806976 objects=76480
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=true rep=2 mode=2 time=27.428718ms alloc=21805568 objects=2176
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=true rep=2 mode=0 time=11.691695ms alloc=15806976 objects=76480
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=true rep=2 mode=1 time=17.042015ms alloc=20762112 objects=1280
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=true rep=3 mode=0 time=12.434816ms alloc=15806976 objects=76480
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=true rep=3 mode=1 time=12.999961ms alloc=20762112 objects=1280
+    zeros3_backlog_graph267_test.go:214: family=three-release-native-ELF tier_mix=true rep=3 mode=2 time=18.510501ms alloc=21805568 objects=2176
+--- PASS: TestBacklogGraph267DeltaTables (6.19s)
+    --- PASS: TestBacklogGraph267DeltaTables/real-cldr-crd-concat (0.80s)
+    --- PASS: TestBacklogGraph267DeltaTables/zeros3 (3.86s)
+    --- PASS: TestBacklogGraph267DeltaTables/three-release-native-ELF (1.47s)
+PASS

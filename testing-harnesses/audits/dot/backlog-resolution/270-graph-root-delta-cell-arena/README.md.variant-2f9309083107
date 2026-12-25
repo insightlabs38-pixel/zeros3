@@ -1,0 +1,9 @@
+# Graph root delta cell arena on real namespace roots
+
+**Held reference, no native default**, DF147 exact source de6605d6d733d87d1abbf3f839be305e9b36b86d. Separate from chunk delta arena268 and leaf cohort269.
+
+Build 1,024 actual native object roots from public CLDR JSON files, exact native manifest identities, with controlled same-root add/remove/tier requests using only those valid roots. Compare the original graphDelta.root pointer allocation with an alternative first-eight direct cells then 32-cell initialised slabs. Preserve all original manifest/UUID/tier root state, amounts and map fields, no native validation or publication change. Four, 32, 256 and 1,024 actual root subsets, with and without tracking tier deltas. Exact result equality and native deep Verify pass.
+
+For 1,024 roots / 1,855 events, 64 repetitions with no tier tracking: allocated37.865→38.422MB, objects69,825→6,849, median56.18→51.93ms. Tracked:50.088→50.645MB,71,233→8,258 objects, median60.25→67.79ms. Smaller subsets mixed; 256-root no-tier timing had a large host-perturbed candidate outlier. Four-root allocation remains identical. Allocation object count strongly improves, but allocated bytes increase slightly and latency mixed. No sufficient evidence for a production root-map change now; future actual GC/heap pressure evidence would justify revisiting. Do not conflate with the distinct chunk delta and leaf cohort studies.
+
+Reproduce exact DF147 and Go1.27, TestBacklogGraph270RootCells, ZEROS3_BACKLOG_251_ROOT naming the corpus root with pinned CLDR source manifest. No native or cumulative patch.

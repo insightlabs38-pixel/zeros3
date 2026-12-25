@@ -1,0 +1,18 @@
+# Shared immutable paged-list leaf delta cohorts
+
+**Held strong reference, exact DF147 source de6605d6d733d87d1abbf3f839be305e9b36b86d.** New owner DF145 graph-mark follow-through, not a native patch.
+
+Compare existing full validated row materialization and per-occurrence delta accumulation against aggregation of identical validated immutable leaf byte sequences. Both arms fully parse each root and traverse/read/validate every same node using the existing listWalk and identical getter semantics. The reference verifies complete repeated leaf bytes, aggregates exact signed/tier multiplicities, then accumulates every unique leaf row plus every root tail and every index-node occurrence. Preserve every zero-net key and exact lengths/tier counts. No native graph validation, authority-side, root counting or eviction behavior is changed.
+
+24 actual native paged append roots per authentic CLDR 32MiB and ELF 128MiB object; same-tier and mixed-tier changes. Exact all resulting delta-map fields and number of examined data rows. Compare independent fresh vs shared native scan handles.
+
+| Actual source across 24 roots | Original per-row map updates | Cohort updates | Rows fully examined |
+|---|---:|---:|---:|
+| CLDR |5460|584|5460|
+| ELF |39444|1006|39444|
+
+For 16 repeated valid-source panels, CLDR fresh14.97→13.16ms, allocated8.415→5.155MB; shared5.33→1.81ms, 4.602→1.342MB. ELF fresh97.44→68.91ms,53.834→29.055MB; shared39.81→5.74ms,27.259→2.480MB. Mixed-tier shared results similarly exact and substantial. These are reference full list traversal/map-construction costs, not entire native mark timings.
+
+Native integration needs independent qualification through graphMark's full existing side/tier/authority rules and native count/length checks. Do not omit node or row validation or assume that an unchanged digest is proof of current storage availability. A smaller successor can first preserve the existing complete analysis and reduce only redundant map updates while retaining exact zero-net entries and conflict checks. This proof-of-concept is not native code.
+
+Reproduce exact owner, pinned authentic sources, ZEROS3_BACKLOG_251_ROOT and TestBacklogGraph269LeafCohorts. Both actual families pass. No cumulative integration.

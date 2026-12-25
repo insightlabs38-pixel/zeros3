@@ -1,0 +1,45 @@
+=== RUN   TestBacklogCDC266SizeClass
+=== RUN   TestBacklogCDC266SizeClass/calendar-apk
+    zeros3_backlog_cdc266_test.go:145: family=calendar-apk scale=1 source=16431482 versions=2 first_unique=8203041 first_rows=100 first_metadata_model=10400 unique=14452092 entries=173 logical_rows=201 metadata_model=19000 full_record_fallback_avg=127939 touched_records_avg=1.047 wall=36.401439ms
+    zeros3_backlog_cdc266_test.go:145: family=calendar-apk scale=4 source=16431482 versions=2 first_unique=8203041 first_rows=26 first_metadata_model=2704 unique=15531613 entries=47 logical_rows=53 metadata_model=5104 full_record_fallback_avg=447674 touched_records_avg=1.012 wall=25.703788ms
+    zeros3_backlog_cdc266_test.go:145: family=calendar-apk scale=16 source=16431482 versions=2 first_unique=8203041 first_rows=7 first_metadata_model=728 unique=16431482 entries=14 logical_rows=14 metadata_model=1456 full_record_fallback_avg=1613168 touched_records_avg=1.003 wall=15.712033ms
+    zeros3_backlog_cdc266_test.go:145: family=calendar-apk scale=64 source=16431482 versions=2 first_unique=8203041 first_rows=2 first_metadata_model=208 unique=16431482 entries=4 logical_rows=4 metadata_model=416 full_record_fallback_avg=4479357 touched_records_avg=1.000 wall=17.980852ms
+=== RUN   TestBacklogCDC266SizeClass/calendar-dex
+    zeros3_backlog_cdc266_test.go:145: family=calendar-dex scale=1 source=15350476 versions=3 first_unique=5117616 first_rows=71 first_metadata_model=7384 unique=14535304 entries=181 logical_rows=193 metadata_model=19256 full_record_fallback_avg=115585 touched_records_avg=1.055 wall=27.842841ms
+    zeros3_backlog_cdc266_test.go:145: family=calendar-dex scale=4 source=15350476 versions=3 first_unique=5117616 first_rows=23 first_metadata_model=2392 unique=15350476 entries=55 logical_rows=55 metadata_model=5720 full_record_fallback_avg=401581 touched_records_avg=1.018 wall=15.872897ms
+    zeros3_backlog_cdc266_test.go:145: family=calendar-dex scale=16 source=15350476 versions=3 first_unique=5117616 first_rows=7 first_metadata_model=728 unique=15350476 entries=15 logical_rows=15 metadata_model=1560 full_record_fallback_avg=1264952 touched_records_avg=1.004 wall=15.84486ms
+    zeros3_backlog_cdc266_test.go:145: family=calendar-dex scale=64 source=15350476 versions=3 first_unique=5117616 first_rows=2 first_metadata_model=208 unique=15350476 entries=4 logical_rows=4 metadata_model=416 full_record_fallback_avg=4328749 touched_records_avg=1.000 wall=24.737783ms
+=== RUN   TestBacklogCDC266SizeClass/cldr-crd
+    zeros3_backlog_cdc266_test.go:145: family=cldr-crd scale=1 source=41980965 versions=1 first_unique=41934417 first_rows=323 first_metadata_model=33524 unique=41934417 entries=322 logical_rows=323 metadata_model=33524 full_record_fallback_avg=186967 touched_records_avg=1.032 wall=75.389156ms
+    zeros3_backlog_cdc266_test.go:145: family=cldr-crd scale=4 source=41980965 versions=1 first_unique=41980965 first_rows=43 first_metadata_model=4472 unique=41980965 entries=43 logical_rows=43 metadata_model=4472 full_record_fallback_avg=1019697 touched_records_avg=1.002 wall=58.244087ms
+    zeros3_backlog_cdc266_test.go:145: family=cldr-crd scale=16 source=41980965 versions=1 first_unique=41980965 first_rows=12 first_metadata_model=1248 unique=41980965 entries=12 logical_rows=12 metadata_model=1248 full_record_fallback_avg=3946061 touched_records_avg=1.001 wall=52.197575ms
+    zeros3_backlog_cdc266_test.go:145: family=cldr-crd scale=64 source=41980965 versions=1 first_unique=41980965 first_rows=4 first_metadata_model=416 unique=41980965 entries=4 logical_rows=4 metadata_model=416 full_record_fallback_avg=12810185 touched_records_avg=1.000 wall=50.212729ms
+=== RUN   TestBacklogCDC266SizeClass/go-elf
+    zeros3_backlog_cdc266_test.go:145: family=go-elf scale=1 source=103772083 versions=3 first_unique=34354520 first_rows=408 first_metadata_model=42432 unique=98727783 entries=1150 logical_rows=1226 metadata_model=122336 full_record_fallback_avg=129654 touched_records_avg=1.044 wall=187.073456ms
+    zeros3_backlog_cdc266_test.go:145: family=go-elf scale=4 source=103772083 versions=3 first_unique=34354520 first_rows=100 first_metadata_model=10400 unique=102842331 entries=291 logical_rows=295 metadata_model=30408 full_record_fallback_avg=509594 touched_records_avg=1.011 wall=121.119083ms
+    zeros3_backlog_cdc266_test.go:145: family=go-elf scale=16 source=103772083 versions=3 first_unique=34354520 first_rows=26 first_metadata_model=2704 unique=103772083 entries=72 logical_rows=72 metadata_model=7488 full_record_fallback_avg=1885581 touched_records_avg=1.003 wall=141.786424ms
+    zeros3_backlog_cdc266_test.go:145: family=go-elf scale=64 source=103772083 versions=3 first_unique=34354520 first_rows=6 first_metadata_model=624 unique=103772083 entries=18 logical_rows=18 metadata_model=1872 full_record_fallback_avg=8946698 touched_records_avg=1.000 wall=116.184575ms
+=== RUN   TestBacklogCDC266SizeClass/loop-apk
+    zeros3_backlog_cdc266_test.go:145: family=loop-apk scale=1 source=21507546 versions=2 first_unique=10753773 first_rows=126 first_metadata_model=13104 unique=20448173 entries=236 logical_rows=252 metadata_model=25120 full_record_fallback_avg=125624 touched_records_avg=1.044 wall=36.425976ms
+    zeros3_backlog_cdc266_test.go:145: family=loop-apk scale=4 source=21507546 versions=2 first_unique=10753773 first_rows=35 first_metadata_model=3640 unique=21426970 entries=67 logical_rows=68 metadata_model=7004 full_record_fallback_avg=436172 touched_records_avg=1.010 wall=23.853347ms
+    zeros3_backlog_cdc266_test.go:145: family=loop-apk scale=16 source=21507546 versions=2 first_unique=10753773 first_rows=7 first_metadata_model=728 unique=21507546 entries=13 logical_rows=13 metadata_model=1352 full_record_fallback_avg=2104197 touched_records_avg=1.002 wall=23.687666ms
+    zeros3_backlog_cdc266_test.go:145: family=loop-apk scale=64 source=21507546 versions=2 first_unique=10753773 first_rows=2 first_metadata_model=208 unique=21507546 entries=4 logical_rows=4 metadata_model=416 full_record_fallback_avg=5798714 touched_records_avg=1.000 wall=23.096853ms
+=== RUN   TestBacklogCDC266SizeClass/nupkg
+    zeros3_backlog_cdc266_test.go:145: family=nupkg scale=1 source=7368406 versions=3 first_unique=2441714 first_rows=30 first_metadata_model=3120 unique=7345956 entries=107 logical_rows=108 metadata_model=11164 full_record_fallback_avg=98847 touched_records_avg=1.056 wall=13.34793ms
+    zeros3_backlog_cdc266_test.go:145: family=nupkg scale=4 source=7368406 versions=3 first_unique=2441714 first_rows=12 first_metadata_model=1248 unique=7368406 entries=33 logical_rows=33 metadata_model=3432 full_record_fallback_avg=297914 touched_records_avg=1.017 wall=8.525534ms
+    zeros3_backlog_cdc266_test.go:145: family=nupkg scale=16 source=7368406 versions=3 first_unique=2441714 first_rows=4 first_metadata_model=416 unique=7368406 entries=11 logical_rows=11 metadata_model=1144 full_record_fallback_avg=836679 touched_records_avg=1.003 wall=7.635989ms
+    zeros3_backlog_cdc266_test.go:145: family=nupkg scale=64 source=7368406 versions=3 first_unique=2441714 first_rows=1 first_metadata_model=104 unique=7368406 entries=4 logical_rows=4 metadata_model=416 full_record_fallback_avg=2051701 touched_records_avg=1.000 wall=7.277278ms
+=== RUN   TestBacklogCDC266SizeClass/rust-elf
+    zeros3_backlog_cdc266_test.go:145: family=rust-elf scale=1 source=17484912 versions=3 first_unique=6597984 first_rows=89 first_metadata_model=9256 unique=17484912 entries=214 logical_rows=214 metadata_model=22256 full_record_fallback_avg=132164 touched_records_avg=1.045 wall=30.404472ms
+    zeros3_backlog_cdc266_test.go:145: family=rust-elf scale=4 source=17484912 versions=3 first_unique=6597984 first_rows=26 first_metadata_model=2704 unique=17484912 entries=59 logical_rows=59 metadata_model=6136 full_record_fallback_avg=379014 touched_records_avg=1.012 wall=21.56296ms
+    zeros3_backlog_cdc266_test.go:145: family=rust-elf scale=16 source=17484912 versions=3 first_unique=6597984 first_rows=9 first_metadata_model=936 unique=17484912 entries=20 logical_rows=20 metadata_model=2080 full_record_fallback_avg=1239862 touched_records_avg=1.004 wall=18.202737ms
+    zeros3_backlog_cdc266_test.go:145: family=rust-elf scale=64 source=17484912 versions=3 first_unique=6597984 first_rows=3 first_metadata_model=312 unique=17484912 entries=7 logical_rows=7 metadata_model=728 full_record_fallback_avg=2934696 touched_records_avg=1.001 wall=16.723282ms
+--- PASS: TestBacklogCDC266SizeClass (1.58s)
+    --- PASS: TestBacklogCDC266SizeClass/calendar-apk (0.13s)
+    --- PASS: TestBacklogCDC266SizeClass/calendar-dex (0.11s)
+    --- PASS: TestBacklogCDC266SizeClass/cldr-crd (0.32s)
+    --- PASS: TestBacklogCDC266SizeClass/go-elf (0.75s)
+    --- PASS: TestBacklogCDC266SizeClass/loop-apk (0.12s)
+    --- PASS: TestBacklogCDC266SizeClass/nupkg (0.04s)
+    --- PASS: TestBacklogCDC266SizeClass/rust-elf (0.10s)
+PASS
