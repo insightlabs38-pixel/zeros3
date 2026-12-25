@@ -1,0 +1,49 @@
+=== RUN   TestBacklogRank317
+=== RUN   TestBacklogRank317/certmgr
+    zeros3_backlog_rank317_test.go:145: family=certmgr objects=33 fixture=38e1df5f889e5ce009df3a0614eac8e286605ad21438e21afa59d9a298fc6ac2 postings=6682 score_fanout_p50=32 p95=32 max=32 empty=0 array_bytes=264 touched_cap=32 ranked_cap=32
+    zeros3_backlog_rank317_test.go:171: family=certmgr round=0 scratch=false elapsed=2.714237ms alloc=553984 mallocs=3168 checksum=4224
+    zeros3_backlog_rank317_test.go:171: family=certmgr round=0 scratch=true elapsed=1.221514ms alloc=47104 mallocs=1056 checksum=4224
+    zeros3_backlog_rank317_test.go:171: family=certmgr round=1 scratch=true elapsed=932.248µs alloc=47104 mallocs=1056 checksum=4224
+    zeros3_backlog_rank317_test.go:171: family=certmgr round=1 scratch=false elapsed=2.739655ms alloc=553984 mallocs=3168 checksum=4224
+    zeros3_backlog_rank317_test.go:171: family=certmgr round=2 scratch=false elapsed=2.857493ms alloc=553984 mallocs=3168 checksum=4224
+    zeros3_backlog_rank317_test.go:171: family=certmgr round=2 scratch=true elapsed=924.776µs alloc=47104 mallocs=1056 checksum=4224
+=== RUN   TestBacklogRank317/prometheus
+    zeros3_backlog_rank317_test.go:145: family=prometheus objects=50 fixture=72e40778dcb8999880195d04b018e13e3c0f33a06e09264db567c609725ae4b8 postings=11020 score_fanout_p50=29 p95=34 max=34 empty=0 array_bytes=400 touched_cap=64 ranked_cap=64
+    zeros3_backlog_rank317_test.go:171: family=prometheus round=0 scratch=false elapsed=5.285127ms alloc=951040 mallocs=4880 checksum=6400
+    zeros3_backlog_rank317_test.go:171: family=prometheus round=0 scratch=true elapsed=1.54407ms alloc=101120 mallocs=1600 checksum=6400
+    zeros3_backlog_rank317_test.go:171: family=prometheus round=1 scratch=true elapsed=1.533294ms alloc=101120 mallocs=1600 checksum=6400
+    zeros3_backlog_rank317_test.go:171: family=prometheus round=1 scratch=false elapsed=4.649648ms alloc=951040 mallocs=4880 checksum=6400
+    zeros3_backlog_rank317_test.go:171: family=prometheus round=2 scratch=false elapsed=7.751649ms alloc=951040 mallocs=4880 checksum=6400
+    zeros3_backlog_rank317_test.go:171: family=prometheus round=2 scratch=true elapsed=2.950203ms alloc=101120 mallocs=1600 checksum=6400
+=== RUN   TestBacklogRank317/formatjs
+    zeros3_backlog_rank317_test.go:145: family=formatjs objects=508 fixture=597f4a87f38308091c04ea473afaaa591eed62544266bf1383452d75a3f5bde0 postings=1959214 score_fanout_p50=507 p95=507 max=507 empty=0 array_bytes=4064 touched_cap=512 ranked_cap=512
+    zeros3_backlog_rank317_test.go:171: family=formatjs round=0 scratch=false elapsed=990.998665ms alloc=133299200 mallocs=81280 checksum=65024
+    zeros3_backlog_rank317_test.go:171: family=formatjs round=0 scratch=true elapsed=876.542855ms alloc=650240 mallocs=16256 checksum=65024
+    zeros3_backlog_rank317_test.go:171: family=formatjs round=1 scratch=true elapsed=670.27538ms alloc=650240 mallocs=16256 checksum=65024
+    zeros3_backlog_rank317_test.go:171: family=formatjs round=1 scratch=false elapsed=1.679973771s alloc=133299200 mallocs=81280 checksum=65024
+    zeros3_backlog_rank317_test.go:171: family=formatjs round=2 scratch=false elapsed=1.073600284s alloc=133299200 mallocs=81280 checksum=65024
+    zeros3_backlog_rank317_test.go:171: family=formatjs round=2 scratch=true elapsed=650.864963ms alloc=650240 mallocs=16256 checksum=65024
+=== RUN   TestBacklogRank317/cldr
+    zeros3_backlog_rank317_test.go:145: family=cldr objects=3610 fixture=9ce7fc44305fc23e6f210141be148e5c85c8e9466e600024b7e36b9dcc37d0cf postings=32856388 score_fanout_p50=1703 p95=2381 max=2598 empty=0 array_bytes=28880 touched_cap=3072 ranked_cap=3584
+    zeros3_backlog_rank317_test.go:171: family=cldr round=0 scratch=false elapsed=34.321809609s alloc=5388332304 mallocs=767383 checksum=462080
+    zeros3_backlog_rank317_test.go:171: family=cldr round=0 scratch=true elapsed=21.776729399s alloc=4620800 mallocs=115520 checksum=462080
+    zeros3_backlog_rank317_test.go:171: family=cldr round=1 scratch=true elapsed=19.058264661s alloc=4620800 mallocs=115520 checksum=462080
+    zeros3_backlog_rank317_test.go:171: family=cldr round=1 scratch=false elapsed=32.713259309s alloc=5388331632 mallocs=767377 checksum=462080
+    zeros3_backlog_rank317_test.go:171: family=cldr round=2 scratch=false elapsed=30.110827484s alloc=5388333536 mallocs=767394 checksum=462080
+    zeros3_backlog_rank317_test.go:171: family=cldr round=2 scratch=true elapsed=17.58508349s alloc=4620800 mallocs=115520 checksum=462080
+=== RUN   TestBacklogRank317/mixed
+    zeros3_backlog_rank317_test.go:145: family=mixed objects=701 fixture=49df02d1bbf87e64ce6e21759b952899e3e055c0a17090b14c2541675a737231 postings=2059478 score_fanout_p50=507 p95=507 max=507 empty=0 array_bytes=5608 touched_cap=512 ranked_cap=512
+    zeros3_backlog_rank317_test.go:171: family=mixed round=0 scratch=false elapsed=1.394311935s alloc=155948544 mallocs=107728 checksum=89088
+    zeros3_backlog_rank317_test.go:171: family=mixed round=0 scratch=true elapsed=861.684586ms alloc=999936 mallocs=22432 checksum=89088
+    zeros3_backlog_rank317_test.go:171: family=mixed round=1 scratch=true elapsed=744.659089ms alloc=999936 mallocs=22432 checksum=89088
+    zeros3_backlog_rank317_test.go:171: family=mixed round=1 scratch=false elapsed=1.167537502s alloc=155948544 mallocs=107728 checksum=89088
+    zeros3_backlog_rank317_test.go:171: family=mixed round=2 scratch=false elapsed=1.303443626s alloc=155948544 mallocs=107728 checksum=89088
+    zeros3_backlog_rank317_test.go:171: family=mixed round=2 scratch=true elapsed=705.050702ms alloc=999936 mallocs=22432 checksum=89088
+Scope: exact graph candidate rank kernel on real native sketch features; no claim of end-to-end optimizer speed.
+--- PASS: TestBacklogRank317 (191.33s)
+    --- PASS: TestBacklogRank317/certmgr (0.05s)
+    --- PASS: TestBacklogRank317/prometheus (0.19s)
+    --- PASS: TestBacklogRank317/formatjs (8.41s)
+    --- PASS: TestBacklogRank317/cldr (174.22s)
+    --- PASS: TestBacklogRank317/mixed (8.46s)
+PASS

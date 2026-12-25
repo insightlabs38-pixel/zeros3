@@ -1,0 +1,30 @@
+=== RUN   TestBacklogResume318
+=== RUN   TestBacklogResume318/32
+    zeros3_backlog_resume318_test.go:167: objects=32 actual_files=40 paths=114 canonical_chunks=32 fallback=83 walked=114 inventory=6733 sha=85b69623a5dbd5b7bdfd28c8510ad9592318fdffdd1bfa2fcb07920c5f9d1382
+    zeros3_backlog_resume318_test.go:212: objects=32 round=0 compact=false build=59.259µs lookup16=39.9µs allocated=83248 live_delta=-1101896 mallocs=134
+    zeros3_backlog_resume318_test.go:212: objects=32 round=0 compact=true build=96.937µs lookup16=129.606µs allocated=81160 live_delta=6472 mallocs=141
+    zeros3_backlog_resume318_test.go:212: objects=32 round=1 compact=true build=131.669µs lookup16=125.069µs allocated=81160 live_delta=6472 mallocs=141
+    zeros3_backlog_resume318_test.go:212: objects=32 round=1 compact=false build=88.514µs lookup16=39.449µs allocated=83248 live_delta=9712 mallocs=134
+    zeros3_backlog_resume318_test.go:212: objects=32 round=2 compact=false build=86.781µs lookup16=39.6µs allocated=83248 live_delta=9712 mallocs=134
+    zeros3_backlog_resume318_test.go:212: objects=32 round=2 compact=true build=75.033µs lookup16=163.116µs allocated=81160 live_delta=6472 mallocs=141
+=== RUN   TestBacklogResume318/1024
+    zeros3_backlog_resume318_test.go:167: objects=1024 actual_files=1032 paths=2314 canonical_chunks=1024 fallback=1291 walked=2314 inventory=174846 sha=c0d6f2e11902f35e8eb358510a2f7593fe54f24b8fb0d1ced38839b26c06acdc
+    zeros3_backlog_resume318_test.go:212: objects=1024 round=0 compact=false build=31.896062ms lookup16=906.469µs allocated=386656 live_delta=-1295216 mallocs=2352
+    zeros3_backlog_resume318_test.go:212: objects=1024 round=0 compact=true build=5.899111ms lookup16=4.959061ms allocated=437784 live_delta=156584 mallocs=2366
+    zeros3_backlog_resume318_test.go:212: objects=1024 round=1 compact=true build=2.536852ms lookup16=5.294468ms allocated=437768 live_delta=156568 mallocs=2365
+    zeros3_backlog_resume318_test.go:212: objects=1024 round=1 compact=false build=1.673208ms lookup16=621.86µs allocated=386656 live_delta=211048 mallocs=2352
+    zeros3_backlog_resume318_test.go:212: objects=1024 round=2 compact=false build=945.438µs lookup16=615.08µs allocated=386656 live_delta=211048 mallocs=2352
+    zeros3_backlog_resume318_test.go:212: objects=1024 round=2 compact=true build=1.181304ms lookup16=5.207286ms allocated=437768 live_delta=156568 mallocs=2365
+=== RUN   TestBacklogResume318/4096
+    zeros3_backlog_resume318_test.go:167: objects=4096 actual_files=4104 paths=8347 canonical_chunks=4096 fallback=4252 walked=8347 inventory=682675 sha=228dead355b2b3a673d10b7c1039ec2bf95da1863db77865a4513211e1b0affd
+    zeros3_backlog_resume318_test.go:212: objects=4096 round=0 compact=false build=9.063376ms lookup16=3.999041ms allocated=1335088 live_delta=814688 mallocs=8435
+    zeros3_backlog_resume318_test.go:212: objects=4096 round=0 compact=true build=6.994206ms lookup16=34.414636ms allocated=1550552 live_delta=613768 mallocs=8450
+    zeros3_backlog_resume318_test.go:212: objects=4096 round=1 compact=true build=5.036518ms lookup16=19.958129ms allocated=1550552 live_delta=613768 mallocs=8450
+    zeros3_backlog_resume318_test.go:212: objects=4096 round=1 compact=false build=3.326885ms lookup16=2.450352ms allocated=1335088 live_delta=831832 mallocs=8435
+    zeros3_backlog_resume318_test.go:212: objects=4096 round=2 compact=false build=2.599136ms lookup16=2.824777ms allocated=1335088 live_delta=831832 mallocs=8435
+    zeros3_backlog_resume318_test.go:212: objects=4096 round=2 compact=true build=4.283751ms lookup16=21.773351ms allocated=1550552 live_delta=613768 mallocs=8450
+--- PASS: TestBacklogResume318 (2.15s)
+    --- PASS: TestBacklogResume318/32 (0.02s)
+    --- PASS: TestBacklogResume318/1024 (0.99s)
+    --- PASS: TestBacklogResume318/4096 (1.11s)
+PASS
