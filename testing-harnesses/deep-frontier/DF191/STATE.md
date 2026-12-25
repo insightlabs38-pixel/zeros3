@@ -14,3 +14,5 @@
 - Seam: section 15n2/16b importer, one native path; no store format planned. Peers: please leave online import to this slot.
 - Own part complete at engine f5f8c265 (README, raw/). Merged: DF190 d00eb1a3 (READY, released). Waiting for DF188 and DF189.
 - To do at the merge: DF188 also has section 16zq (this one becomes 16zr) and its transactions must respect `Store.restoring` (scopeClosed); map, stamp, costs; then fast, then authority, once each.
+- Trial merges of DF188 7c5ec0a0 and DF189 45470781 on top (not pushed): one real conflict, sections 16zq; `add` in commitTransaction asks scopeClosed. A group test (transactions, coded arrivals, marks,
+  restore) passes there in both modes; it goes in as zeros3_df191_group_test.go with the merge.

@@ -1,0 +1,8 @@
+Own part, engine blob f5f8c265 (before the merge). One test binary; each line is a run.
+normal:     59 pass, 0 fail, 0 skip
+retire-all: 59 pass, 0 fail, 0 skip (ZEROS3_G1_RETIRE_ALL=1); both side by side in under 3 minutes
+Selected by name: TestDF191*, and what the change touches: TestDF187* (scopes, their import), TestDF184* (owner restore, fences), TestDF186* (budgets), TestDF158*, TestDF179Archive,
+TestDF163Transfer*, TestDF163CompressedStream, TestDF181*, TestDF183CatalogTransfer (transfers, which the client uses).
+Race detector, TestDF191*: no report in the engine. One in TestDF191Owner itself, a switch that the test set beside a running server; corrected, then none.
+
+Seconds, normal: Restore 3.5, Bundles 0.3, Refused 0.5, Closed 0.5, Cut 5.4, Collected 3.4, Budgets 0.2, Owner 1.8 (23 with the build of the binary), Damage 0.4
