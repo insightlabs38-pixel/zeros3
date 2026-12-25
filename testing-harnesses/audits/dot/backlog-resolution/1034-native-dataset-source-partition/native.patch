@@ -1,0 +1,63 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -151062,7 +151062,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "dc305bd4f09120a0974249ca3c30581dd03b6c97387692e8c9b3aaa940e23ee7"
++const rgProducerSource = "baf50e6208ac7f082e97e75db66539ee374f60f9b40c984591ea9869d24344db"
+ 
+ // END rgProducerSource
+ 
+@@ -207710,8 +207710,33 @@
+ 
+ // datasetCuts lists the ranges of an object of size bytes that end wherever a reference to it starts or ends.
+ func datasetCuts(refs []datasetRef, url string, size int64) (ranges []ComposeRange, err error) {
++	return datasetCutsIndexed(refs, url, size, nil, false)
++}
++
++// datasetCutIndexes partitions only explicit ranges by source, preserving input
++// order within each source. Whole-source references have no cut boundaries.
++func datasetCutIndexes(refs []datasetRef) map[string][]int {
++	byURL := make(map[string][]int)
++	for i := range refs {
++		if r := &refs[i]; r.url != "" && r.n >= 0 {
++			byURL[r.url] = append(byURL[r.url], i)
++		}
++	}
++	return byURL
++}
++
++func datasetCutsIndexed(refs []datasetRef, url string, size int64, ids []int, indexed bool) (ranges []ComposeRange, err error) {
+ 	ends := []int64{0, size}
+-	for _, r := range refs {
++	n := len(refs)
++	if indexed {
++		n = len(ids)
++	}
++	for j := range n {
++		i := j
++		if indexed {
++			i = ids[j]
++		}
++		r := refs[i]
+ 		if r.url != url || r.n < 0 {
+ 			continue
+ 		}
+@@ -207781,9 +207806,15 @@
+ 		return nil, err
+ 	}
+ 	total := &DatasetResult{}
++	// With several source objects, avoid rescanning the entire catalog for
++	// every source. Small catalogs retain the original direct path.
++	var indexes map[string][]int
++	if len(sources) > 4 {
++		indexes = datasetCutIndexes(refs)
++	}
+ 	for _, url := range slices.Sorted(maps.Keys(sources)) {
+ 		s := sources[url]
+-		ranges, err := datasetCuts(refs, url, s.size)
++		ranges, err := datasetCutsIndexed(refs, url, s.size, indexes[url], indexes != nil)
+ 		if err != nil {
+ 			return total, err
+ 		}

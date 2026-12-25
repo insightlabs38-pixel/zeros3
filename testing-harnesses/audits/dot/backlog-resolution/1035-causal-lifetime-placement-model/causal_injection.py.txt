@@ -1,0 +1,67 @@
+# Online-only predictor. Features and labels at birth depend on preceding listings,
+# not files[k]['dead'], future size, or the oracle's life_class.
+def canonical(k):
+    p,ino=k
+    if COPIES==1:return k
+    if p.startswith('packs/c'):
+        p='packs/'+p.split('-',1)[1]
+    else:p=p.split('/',1)[1]
+    return p,ino//64
+def features(k,pages,i):
+    p=k[0];kind=p.split('/',1)[0]
+    origin=('maint' if steps[i]['step']=='maintenance' else 'ingest') if p.startswith('packs/') and p.endswith('.pack') else 'meta'
+    size=max(0,pages).bit_length()//2
+    return ((origin,kind,size),(origin,kind),(origin,),('all',))
+def causal_labels(max_step=None):
+    history=collections.defaultdict(lambda:collections.Counter())
+    weighted=collections.defaultdict(lambda:collections.Counter())
+    active={};trained=set();pred={};births={};seen=set();birth_pages={}
+    es=collections.defaultdict(list)
+    for i,mt,kind,k,n in events:
+        if max_step is not None and i>=max_step:break
+        # One canonical clone of the same actual lifecycle, not synthetic replicas.
+        if COPIES>1 and not (k[0].startswith('c0/') or k[0].startswith('packs/c0-')):continue
+        es[i].append((kind,canonical(k),n))
+    def learn(k,label):
+        if k in trained:return
+        born,pages,keys=active[k]
+        for f in keys:
+            history[f][label]+=1
+            weighted[f][label]+=max(1,pages)
+        trained.add(k)
+    def choose(keys,bytes_weight):
+        for f in keys:
+            if sum(history[f].values())>=5:
+                h=weighted[f] if bytes_weight else history[f]
+                return max(('long','mid','short'),key=lambda c:h[c])
+        return 'long'
+    for i in sorted(es):
+        # Only survival actually observed through the previous listing counts.
+        prev_epoch=steps[i-1]['epoch'] if i else -1
+        for k,(born,pages,keys) in active.items():
+            if prev_epoch-steps[born]['epoch']>4:learn(k,'long')
+        fresh={}
+        for kind,k,n in es[i]:
+            if kind=='w' and k not in seen and k not in fresh:
+                keys=features(k,n,i);fresh[k]=(i,n,keys)
+                pred[k]=(choose(keys,False),choose(keys,True));births[k]=i;birth_pages[k]=n
+        # Evidence from current snapshot only available for future decisions.
+        for kind,k,n in es[i]:
+            if kind=='d' and k in active:
+                age=steps[i]['epoch']-steps[active[k][0]]['epoch']
+                learn(k,'short' if age<=1 else 'mid' if age<=4 else 'long');active.pop(k)
+        for k,state in fresh.items():
+            seen.add(k);active[k]=state
+    return pred,births,birth_pages
+causal,causal_birth,causal_pages=causal_labels()
+prefix,_,_=causal_labels(24)
+assert prefix=={k:v for k,v in causal.items() if causal_birth[k]<24},'prefix changed by later events'
+# Truth for temporal validation is computed separately, never used by predictor.
+known=[]
+for k,f in files.items():
+    q=canonical(k)
+    if COPIES>1 and not (k[0].startswith('c0/') or k[0].startswith('packs/c0-')):continue
+    if q not in causal or steps[f['born']]['epoch']<12:continue
+    if f['dead'] is None and steps[-1]['epoch']-steps[f['born']]['epoch']<=4:continue
+    known.append((q,life_class(k)))
+print(json.dumps({'causal_prefix_invariant':True,'known_holdout_births':len(known),'known_holdout_pages':sum(causal_pages[q] for q,_ in known),'predictions':{name:{'count_accuracy':sum(causal[q][j]==z for q,z in known)/max(1,len(known)),'page_accuracy':sum(causal_pages[q] for q,z in known if causal[q][j]==z)/max(1,sum(causal_pages[q] for q,_ in known)),'confusion':dict(collections.Counter(z+'->'+causal[q][j] for q,z in known))} for j,name in enumerate(('causal_count','causal_bytes'))}}))

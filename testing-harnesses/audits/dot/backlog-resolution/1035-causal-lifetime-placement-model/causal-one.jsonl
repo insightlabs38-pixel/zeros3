@@ -1,0 +1,20 @@
+{"causal_prefix_invariant": true, "known_holdout_births": 90, "known_holdout_pages": 16458, "predictions": {"causal_count": {"count_accuracy": 0.9, "page_accuracy": 0.5391906671527524, "confusion": {"mid->long": 1, "short->short": 11, "long->long": 70, "long->mid": 5, "long->short": 1, "short->long": 2}}, "causal_bytes": {"count_accuracy": 0.9111111111111111, "page_accuracy": 0.6199416697047029, "confusion": {"mid->long": 1, "short->short": 11, "long->long": 71, "long->mid": 5, "short->long": 2}}}}
+{"steps": 48, "files": 493, "peak_live_mb": 998, "origins": {"meta": 95, "ingest": 200, "maint": 198}, "life": {"short": 94, "long": 379, "mid": 20}}
+{"policy": "single", "ru_frac": 0.00390625, "ru_mib": 4.6, "nru": 275, "host_mb": 2180, "gc_mb": 0, "wa": 1.0}
+{"policy": "origin", "ru_frac": 0.00390625, "ru_mib": 4.6, "nru": 275, "host_mb": 2180, "gc_mb": 0, "wa": 1.0}
+{"policy": "oracle", "ru_frac": 0.00390625, "ru_mib": 4.6, "nru": 275, "host_mb": 2180, "gc_mb": 0, "wa": 1.0}
+{"policy": "causal_count", "ru_frac": 0.00390625, "ru_mib": 4.6, "nru": 275, "host_mb": 2180, "gc_mb": 0, "wa": 1.0}
+{"policy": "causal_bytes", "ru_frac": 0.00390625, "ru_mib": 4.6, "nru": 275, "host_mb": 2180, "gc_mb": 0, "wa": 1.0}
+{"policy": "zns", "ru_frac": 0.00390625, "ru_mib": 4.6, "nru": 275, "host_mb": 2180, "gc_mb": 0, "wa": 1.0, "space_amp_median": 1.27, "space_amp_max": 1.38}
+{"policy": "single", "ru_frac": 0.015625, "ru_mib": 18.6, "nru": 69, "host_mb": 2180, "gc_mb": 45, "wa": 1.021}
+{"policy": "origin", "ru_frac": 0.015625, "ru_mib": 18.6, "nru": 69, "host_mb": 2180, "gc_mb": 56, "wa": 1.026}
+{"policy": "oracle", "ru_frac": 0.015625, "ru_mib": 18.6, "nru": 69, "host_mb": 2180, "gc_mb": 0, "wa": 1.0}
+{"policy": "causal_count", "ru_frac": 0.015625, "ru_mib": 18.6, "nru": 69, "host_mb": 2180, "gc_mb": 53, "wa": 1.024}
+{"policy": "causal_bytes", "ru_frac": 0.015625, "ru_mib": 18.6, "nru": 69, "host_mb": 2180, "gc_mb": 49, "wa": 1.023}
+{"policy": "zns", "ru_frac": 0.015625, "R_pages": 1189, "nru": 69, "error": "device full", "host_pages": 85343}
+{"policy": "single", "ru_frac": 0.0625, "ru_mib": 74.3, "nru": 18, "host_mb": 2180, "gc_mb": 573, "wa": 1.263}
+{"policy": "origin", "ru_frac": 0.0625, "ru_mib": 74.3, "nru": 18, "host_mb": 2180, "gc_mb": 680, "wa": 1.312}
+{"policy": "oracle", "ru_frac": 0.0625, "ru_mib": 74.3, "nru": 18, "host_mb": 2180, "gc_mb": 191, "wa": 1.088}
+{"policy": "causal_count", "ru_frac": 0.0625, "ru_mib": 74.3, "nru": 18, "host_mb": 2180, "gc_mb": 805, "wa": 1.369}
+{"policy": "causal_bytes", "ru_frac": 0.0625, "ru_mib": 74.3, "nru": 18, "host_mb": 2180, "gc_mb": 757, "wa": 1.347}
+{"policy": "zns", "ru_frac": 0.0625, "R_pages": 4757, "nru": 18, "error": "device full", "host_pages": 80830}
