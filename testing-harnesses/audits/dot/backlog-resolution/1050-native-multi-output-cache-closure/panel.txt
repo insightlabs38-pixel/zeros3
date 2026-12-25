@@ -1,0 +1,17 @@
+=== RUN   TestBacklogMultiCache1050
+=== RUN   TestBacklogMultiCache1050/action-copy
+    zeros3_backlog_multicache1050_test.go:227: multicache1050 mode=action-copy epoch=0 gen=2 actions=13 files=64 logical=101937 full_bytes=22456 full_chunks=14 delta_bytes=22456 delta_chunks=14 transfer=22456
+    zeros3_backlog_multicache1050_test.go:227: multicache1050 mode=action-copy epoch=1 gen=3 actions=13 files=64 logical=101937 full_bytes=28942 full_chunks=18 delta_bytes=6859 delta_chunks=4 transfer=29315
+    zeros3_backlog_multicache1050_test.go:227: multicache1050 mode=action-copy epoch=2 gen=4 actions=13 files=64 logical=101937 full_bytes=29195 full_chunks=18 delta_bytes=7112 delta_chunks=4 transfer=36427
+    zeros3_backlog_multicache1050_test.go:227: multicache1050 mode=action-copy epoch=3 gen=5 actions=13 files=64 logical=101937 full_bytes=29390 full_chunks=18 delta_bytes=7307 delta_chunks=4 transfer=43734
+    zeros3_backlog_multicache1050_test.go:233: multicache1050 complete mode=action-copy generations=4 transfer=43734
+=== RUN   TestBacklogMultiCache1050/cas-closure
+    zeros3_backlog_multicache1050_test.go:227: multicache1050 mode=cas-closure epoch=0 gen=2 actions=13 files=39 logical=101937 full_bytes=21631 full_chunks=14 delta_bytes=21631 delta_chunks=14 transfer=21631
+    zeros3_backlog_multicache1050_test.go:227: multicache1050 mode=cas-closure epoch=1 gen=3 actions=13 files=39 logical=101937 full_bytes=27890 full_chunks=18 delta_bytes=6632 delta_chunks=4 transfer=28263
+    zeros3_backlog_multicache1050_test.go:227: multicache1050 mode=cas-closure epoch=2 gen=4 actions=13 files=39 logical=101937 full_bytes=28132 full_chunks=18 delta_bytes=6874 delta_chunks=4 transfer=35137
+    zeros3_backlog_multicache1050_test.go:227: multicache1050 mode=cas-closure epoch=3 gen=5 actions=13 files=39 logical=101937 full_bytes=28367 full_chunks=18 delta_bytes=7109 delta_chunks=4 transfer=42246
+    zeros3_backlog_multicache1050_test.go:233: multicache1050 complete mode=cas-closure generations=4 transfer=42246
+--- PASS: TestBacklogMultiCache1050 (1.17s)
+    --- PASS: TestBacklogMultiCache1050/action-copy (1.06s)
+    --- PASS: TestBacklogMultiCache1050/cas-closure (0.06s)
+PASS

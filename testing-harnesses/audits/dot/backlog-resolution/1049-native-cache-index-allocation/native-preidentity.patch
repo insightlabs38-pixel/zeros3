@@ -1,0 +1,59 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -208218,6 +208218,10 @@
+ // buildScan reads the whole map once.
+ func (v *ftView) buildScan() (*buildView, error) {
+ 	files := map[uint64]*buildFile{}
++	// Keep file pointers stable without a separate heap object per inode.
++	// Small trees start with a short block; larger scans grow to bounded blocks.
++	var block []buildFile
++	nextBlock := 16
+ 	type named struct {
+ 		dir  uint64
+ 		name string
+@@ -208236,7 +208240,13 @@
+ 				return nil, err
+ 			}
+ 			if in.typ == ftFile {
+-				files[ino] = &buildFile{size: in.size, used: in.sec}
++				if len(block) == 0 {
++					block = make([]buildFile, nextBlock)
++					nextBlock = min(256, nextBlock*4)
++				}
++				block[0] = buildFile{size: in.size, used: in.sec}
++				files[ino] = &block[0]
++				block = block[1:]
+ 			}
+ 		case ftKindEntry:
+ 			typ, child, err := ftDecodeEntry(it.val)
+@@ -208363,23 +208373,25 @@
+ 			}
+ 		}
+ 	}
+-	first := map[[32]byte]bool{}
++	// The IDs already have stable dense ordinals for this index build.
++	var first []bool
+ 	if have {
++		first = make([]bool, len(ids))
+ 		raw, err := s.buildRead(&order)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+ 		for ; len(raw) >= 8; raw = raw[8:] {
+ 			i, _ := slices.BinarySearchFunc(ids, raw[:8], func(x [32]byte, p []byte) int { return bytes.Compare(x[:8], p) })
+-			if i < len(ids) && bytes.Equal(ids[i][:8], raw[:8]) && !first[ids[i]] {
+-				first[ids[i]] = true
++			if i < len(ids) && bytes.Equal(ids[i][:8], raw[:8]) && !first[i] {
++				first[i] = true
+ 				add(ids[i])
+ 			}
+ 		}
+ 	}
+ 	set.used = len(set.actions)
+-	for _, id := range ids {
+-		if !first[id] {
++	for i, id := range ids {
++		if first == nil || !first[i] {
+ 			add(id)
+ 		}
+ 	}

@@ -1,0 +1,522 @@
+[
+  {
+    "name": "go",
+    "source": "wholetrace47/corpus/6a8f18084021014b79f5b379c56c77554baa746e.go.txt",
+    "full_sha": "d99faaf941f7eba01e49c92c492ff841d600969bf257c5dcc057abae0d9af92a",
+    "plain_sha": "039268cd7f746a01e75457989d6368ea1fa3505c2d01f87ace5f589c04496783",
+    "observations": [
+      {
+        "control": "known-L3",
+        "bytes": 164099,
+        "sha": "62f1a877c8636da36e28c1bef41a60859fa07ce9e1ffcfd35a0602406e94169f",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": "3/True/False",
+        "full_tries": 1,
+        "header_tries": 1,
+        "full_ns": 9991006,
+        "header_ns": 9991006
+      },
+      {
+        "control": "known-L9-stream-no-check",
+        "bytes": 149377,
+        "sha": "023082d94803de4a58f5aad3b0002f265fa0914e6eaeec9177bb478af6e12966",
+        "flags": [
+          false,
+          false,
+          0,
+          0
+        ],
+        "match": "9/False/True",
+        "full_tries": 16,
+        "header_tries": 4,
+        "full_ns": 298050576,
+        "header_ns": 83052009
+      },
+      {
+        "control": "unknown-L5",
+        "bytes": 156069,
+        "sha": "3d1af09215828dbeeaa7b64a32d68e33895e248b7bcf98b4e10bb8f79056c966",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": null,
+        "full_tries": 20,
+        "header_tries": 5,
+        "full_ns": 1047211376,
+        "header_ns": 156000007
+      },
+      {
+        "control": "unknown-L19",
+        "bytes": 137721,
+        "sha": "761be3a19ebe46fd57fb3b30c55b6b1bb1262f649cbc512a4b0318f255f298ba",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": null,
+        "full_tries": 20,
+        "header_tries": 5,
+        "full_ns": 1047211376,
+        "header_ns": 156000007
+      },
+      {
+        "control": "unknown-long-L3",
+        "bytes": 164006,
+        "sha": "bcf380bafda1aabb3584e29c35c4cd04d7439655e9777ca6543862cd8fe54292",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": null,
+        "full_tries": 20,
+        "header_tries": 5,
+        "full_ns": 1047211376,
+        "header_ns": 156000007
+      },
+      {
+        "control": "unknown-explicit-hash-L3",
+        "bytes": 165782,
+        "sha": "486db0347f0c3131bd90b5824c1c9d9795b72db6f35694e76b50cb41475d9ccf",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": null,
+        "full_tries": 20,
+        "header_tries": 5,
+        "full_ns": 1047211376,
+        "header_ns": 156000007
+      }
+    ]
+  },
+  {
+    "name": "elf",
+    "source": "elf116-corpus/rg-15.0.0.elf",
+    "full_sha": "0ba0eb29936b942e281d2745cd0cfff2c7e1eca84c165f01ee2666f238e56399",
+    "plain_sha": "2dd100351291bef7b2968df71c056eec5ef0a075671e45ce9657facec31b6036",
+    "observations": [
+      {
+        "control": "known-L3",
+        "bytes": 129177,
+        "sha": "2f60e325c90e7d8367cc0f224e85b52c35549f6bdf4be8bc289c21745bc36d4b",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": "3/True/False",
+        "full_tries": 1,
+        "header_tries": 1,
+        "full_ns": 6998696,
+        "header_ns": 6998696
+      },
+      {
+        "control": "known-L9-stream-no-check",
+        "bytes": 121322,
+        "sha": "c6ab07a99435ac44599aa055337a59a1fc69c3777024640ecd2f858739d764ad",
+        "flags": [
+          false,
+          false,
+          0,
+          0
+        ],
+        "match": "9/False/True",
+        "full_tries": 16,
+        "header_tries": 4,
+        "full_ns": 205249538,
+        "header_ns": 52265677
+      },
+      {
+        "control": "unknown-L5",
+        "bytes": 127875,
+        "sha": "2ff6470214358473307adc94dff6386cad31964658a4bd178a57f6dedbcb13c8",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": null,
+        "full_tries": 20,
+        "header_tries": 5,
+        "full_ns": 534824971,
+        "header_ns": 112219320
+      },
+      {
+        "control": "unknown-L19",
+        "bytes": 115137,
+        "sha": "5447f46ef3b0c97a0d8d00804553e8e1d2f8ea8cb9379434950f4178b135ff92",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": null,
+        "full_tries": 20,
+        "header_tries": 5,
+        "full_ns": 534824971,
+        "header_ns": 112219320
+      },
+      {
+        "control": "unknown-long-L3",
+        "bytes": 129139,
+        "sha": "119c21d75842b0ac542198fbb0871c5986f1f7e2bbf5a4c3ebc60b7f751a06e3",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": null,
+        "full_tries": 20,
+        "header_tries": 5,
+        "full_ns": 534824971,
+        "header_ns": 112219320
+      },
+      {
+        "control": "unknown-explicit-hash-L3",
+        "bytes": 130665,
+        "sha": "0bff7c512be66370ff3c0668b22bca644b1313d1a42aee648c32746becb97e16",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": null,
+        "full_tries": 20,
+        "header_tries": 5,
+        "full_ns": 534824971,
+        "header_ns": 112219320
+      }
+    ]
+  },
+  {
+    "name": "dex",
+    "source": "dex111-corpus/loop-20302.dex",
+    "full_sha": "300b9bfca43691ddfef33bc0dc21f871b148f11195b3010320df73bf6bb22c03",
+    "plain_sha": "24e7852b15a7c906ef22b72e24da618af77e16cc12c988563959f758820358f0",
+    "observations": [
+      {
+        "control": "known-L3",
+        "bytes": 291800,
+        "sha": "5a785f12734f2d2aaf041e2f7dd9c48bf9183a708d090ca9c948000596a6e0fd",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": "3/True/False",
+        "full_tries": 1,
+        "header_tries": 1,
+        "full_ns": 25342685,
+        "header_ns": 25342685
+      },
+      {
+        "control": "known-L9-stream-no-check",
+        "bytes": 281452,
+        "sha": "0225ec1719b3f4c251fac822ff38d6ac1e7b9bba5c147154120bc69d663dab15",
+        "flags": [
+          false,
+          false,
+          0,
+          0
+        ],
+        "match": "9/False/True",
+        "full_tries": 16,
+        "header_tries": 4,
+        "full_ns": 380293487,
+        "header_ns": 163132816
+      },
+      {
+        "control": "unknown-L5",
+        "bytes": 291321,
+        "sha": "74998a5b5526cdbb3577ffebcce9276793799363f250d5e27e24305d302579fe",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": null,
+        "full_tries": 20,
+        "header_tries": 5,
+        "full_ns": 791472029,
+        "header_ns": 157797571
+      },
+      {
+        "control": "unknown-L19",
+        "bytes": 171918,
+        "sha": "8d1be31aa699f16141650dc4fb56fc4b68ac7f261bc7a77915a4fb4509601503",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": null,
+        "full_tries": 20,
+        "header_tries": 5,
+        "full_ns": 791472029,
+        "header_ns": 157797571
+      },
+      {
+        "control": "unknown-long-L3",
+        "bytes": 291801,
+        "sha": "01876d14f8585832b84e71cf27ba737bcf42c97ce53251276aad46bf506965e6",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": null,
+        "full_tries": 20,
+        "header_tries": 5,
+        "full_ns": 791472029,
+        "header_ns": 157797571
+      },
+      {
+        "control": "unknown-explicit-hash-L3",
+        "bytes": 291795,
+        "sha": "b57e5d7cc794c9dbea4b5670b18e856116ac238fa38265a51ed1a7a32adf7710",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": null,
+        "full_tries": 20,
+        "header_tries": 5,
+        "full_ns": 791472029,
+        "header_ns": 157797571
+      }
+    ]
+  },
+  {
+    "name": "hdfs",
+    "source": "f49-measure/data/HDFS_2k.log",
+    "full_sha": "7c967000980c086ed55fa6544ba4f05fe66d44622795e890c68caf8bbb635035",
+    "plain_sha": "7c967000980c086ed55fa6544ba4f05fe66d44622795e890c68caf8bbb635035",
+    "observations": [
+      {
+        "control": "known-L3",
+        "bytes": 54078,
+        "sha": "45717867fcfe25aad9d3599984146157bedf9cffbf4ae415f1cc682a1ed06d21",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": "3/True/False",
+        "full_tries": 1,
+        "header_tries": 1,
+        "full_ns": 5149704,
+        "header_ns": 5149704
+      },
+      {
+        "control": "known-L9-stream-no-check",
+        "bytes": 48797,
+        "sha": "73e003718ce1ecfb30e8433de851ab81e375a421adf49f7d04c89c36fc6b9ae0",
+        "flags": [
+          false,
+          false,
+          0,
+          0
+        ],
+        "match": "9/False/True",
+        "full_tries": 16,
+        "header_tries": 4,
+        "full_ns": 140394257,
+        "header_ns": 40806207
+      },
+      {
+        "control": "unknown-L5",
+        "bytes": 51876,
+        "sha": "2a4467831b742ef02b97e70651f56bdd9d6b500145e59af2e2a0d7b194cf9642",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": null,
+        "full_tries": 20,
+        "header_tries": 5,
+        "full_ns": 420348075,
+        "header_ns": 55322088
+      },
+      {
+        "control": "unknown-L19",
+        "bytes": 42811,
+        "sha": "611e38bfef1cb0ee64a75b55c32f613d42df26fbd39509e1bbce50244a5eac71",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": null,
+        "full_tries": 20,
+        "header_tries": 5,
+        "full_ns": 420348075,
+        "header_ns": 55322088
+      },
+      {
+        "control": "unknown-long-L3",
+        "bytes": 53901,
+        "sha": "2bfd35ee73c64bd26b1014978d7135b1f57b8d70e61c1acdc581756dc02efedd",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": null,
+        "full_tries": 20,
+        "header_tries": 5,
+        "full_ns": 420348075,
+        "header_ns": 55322088
+      },
+      {
+        "control": "unknown-explicit-hash-L3",
+        "bytes": 54060,
+        "sha": "f585bff0f2fb77e060add51d6808552b781ac9e4a835ea8c49ab3b840cde76f2",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": null,
+        "full_tries": 20,
+        "header_tries": 5,
+        "full_ns": 420348075,
+        "header_ns": 55322088
+      }
+    ]
+  },
+  {
+    "name": "linux",
+    "source": "f49-measure/hold-data/Linux_2k.log",
+    "full_sha": "b3e20bc1afe732ab1bf3ed1de4bf9c809e4194e02f7dea911d918e5342e8e173",
+    "plain_sha": "b3e20bc1afe732ab1bf3ed1de4bf9c809e4194e02f7dea911d918e5342e8e173",
+    "observations": [
+      {
+        "control": "known-L3",
+        "bytes": 15073,
+        "sha": "7aaa59f0876b0e51916d16cef66f9197fa3591057505f0d576af94eb2a9026d0",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": "3/True/False",
+        "full_tries": 1,
+        "header_tries": 1,
+        "full_ns": 21447778,
+        "header_ns": 21447778
+      },
+      {
+        "control": "known-L9-stream-no-check",
+        "bytes": 12062,
+        "sha": "cf12a94490f62727b377a9781937d09922e1592d988f400e076f936104dcff9b",
+        "flags": [
+          false,
+          false,
+          0,
+          0
+        ],
+        "match": "9/False/True",
+        "full_tries": 16,
+        "header_tries": 4,
+        "full_ns": 111522796,
+        "header_ns": 24560258
+      },
+      {
+        "control": "unknown-L5",
+        "bytes": 13978,
+        "sha": "e71b111517fabff373f075eddd696959c869fbd3eac0f282815f9bffadd714cb",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": null,
+        "full_tries": 20,
+        "header_tries": 5,
+        "full_ns": 333638703,
+        "header_ns": 80919905
+      },
+      {
+        "control": "unknown-L19",
+        "bytes": 11330,
+        "sha": "c30adb62ca5e891f2d596633216cdb4ace84d77eafdf12e9016e84e923f421ec",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": null,
+        "full_tries": 20,
+        "header_tries": 5,
+        "full_ns": 333638703,
+        "header_ns": 80919905
+      },
+      {
+        "control": "unknown-long-L3",
+        "bytes": 15126,
+        "sha": "ff876cf9e0ff0aebddbf4e6f626d4e924a99cb38fb76b2cbfcfdf50f6f486003",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": null,
+        "full_tries": 20,
+        "header_tries": 5,
+        "full_ns": 333638703,
+        "header_ns": 80919905
+      },
+      {
+        "control": "unknown-explicit-hash-L3",
+        "bytes": 15038,
+        "sha": "50d53f294b862178fa8b54e083d57f6ed25ae5e1afcfcd321d435613d78e9e9d",
+        "flags": [
+          true,
+          true,
+          2,
+          0
+        ],
+        "match": null,
+        "full_tries": 20,
+        "header_tries": 5,
+        "full_ns": 333638703,
+        "header_ns": 80919905
+      }
+    ]
+  }
+]
