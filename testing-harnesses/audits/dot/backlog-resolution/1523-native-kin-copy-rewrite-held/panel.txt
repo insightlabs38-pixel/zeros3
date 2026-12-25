@@ -1,0 +1,69 @@
+=== RUN   TestBacklogKinLifecycle1523
+--- PASS: TestBacklogKinLifecycle1523 (0.40s)
+=== RUN   TestBacklogKinCopy1523
+=== RUN   TestBacklogKinCopy1523/real-noop
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=real-noop arm=stock rep=0 old=13540 new=13540 ns=76976 alloc=77336 sha=9d1645e3dd704b82cc9d24e1691ee99ac245ebee6619e82cd1d238cfd2c8c93d
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=real-noop arm=candidate rep=0 old=13540 new=13540 ns=49665 alloc=16088 sha=9d1645e3dd704b82cc9d24e1691ee99ac245ebee6619e82cd1d238cfd2c8c93d
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=real-noop arm=candidate rep=1 old=13540 new=13540 ns=72038 alloc=16088 sha=9d1645e3dd704b82cc9d24e1691ee99ac245ebee6619e82cd1d238cfd2c8c93d
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=real-noop arm=stock rep=1 old=13540 new=13540 ns=100342 alloc=77336 sha=9d1645e3dd704b82cc9d24e1691ee99ac245ebee6619e82cd1d238cfd2c8c93d
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=real-noop arm=stock rep=2 old=13540 new=13540 ns=80101 alloc=77336 sha=9d1645e3dd704b82cc9d24e1691ee99ac245ebee6619e82cd1d238cfd2c8c93d
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=real-noop arm=candidate rep=2 old=13540 new=13540 ns=54663 alloc=16088 sha=9d1645e3dd704b82cc9d24e1691ee99ac245ebee6619e82cd1d238cfd2c8c93d
+=== RUN   TestBacklogKinCopy1523/real-append
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=real-append arm=stock rep=0 old=13540 new=13918 ns=191349 alloc=80104 sha=3788756d03f755e6ded6176124259b612409732552ec4364efb0a81bda066e24
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=real-append arm=candidate rep=0 old=13540 new=13918 ns=134844 alloc=18856 sha=3788756d03f755e6ded6176124259b612409732552ec4364efb0a81bda066e24
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=real-append arm=candidate rep=1 old=13540 new=13918 ns=172100 alloc=18856 sha=3788756d03f755e6ded6176124259b612409732552ec4364efb0a81bda066e24
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=real-append arm=stock rep=1 old=13540 new=13918 ns=163206 alloc=80104 sha=3788756d03f755e6ded6176124259b612409732552ec4364efb0a81bda066e24
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=real-append arm=stock rep=2 old=13540 new=13918 ns=86130 alloc=80104 sha=3788756d03f755e6ded6176124259b612409732552ec4364efb0a81bda066e24
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=real-append arm=candidate rep=2 old=13540 new=13918 ns=67832 alloc=18856 sha=3788756d03f755e6ded6176124259b612409732552ec4364efb0a81bda066e24
+=== RUN   TestBacklogKinCopy1523/scale-noop
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=scale-noop arm=stock rep=0 old=40584012 new=40584012 ns=110165847 alloc=292150808 sha=f0c1d92cec48c059e354fcbddba6a2fb7f506deb7d50eac3762eb2aee84a48c8
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=scale-noop arm=candidate rep=0 old=40584012 new=40584012 ns=33815663 alloc=40593880 sha=f0c1d92cec48c059e354fcbddba6a2fb7f506deb7d50eac3762eb2aee84a48c8
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=scale-noop arm=candidate rep=1 old=40584012 new=40584012 ns=33737054 alloc=40593880 sha=f0c1d92cec48c059e354fcbddba6a2fb7f506deb7d50eac3762eb2aee84a48c8
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=scale-noop arm=stock rep=1 old=40584012 new=40584012 ns=957091928 alloc=292150808 sha=f0c1d92cec48c059e354fcbddba6a2fb7f506deb7d50eac3762eb2aee84a48c8
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=scale-noop arm=stock rep=2 old=40584012 new=40584012 ns=64434522 alloc=292150808 sha=f0c1d92cec48c059e354fcbddba6a2fb7f506deb7d50eac3762eb2aee84a48c8
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=scale-noop arm=candidate rep=2 old=40584012 new=40584012 ns=33465904 alloc=40593880 sha=f0c1d92cec48c059e354fcbddba6a2fb7f506deb7d50eac3762eb2aee84a48c8
+=== RUN   TestBacklogKinCopy1523/scale-append
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=scale-append arm=stock rep=0 old=40584012 new=40584390 ns=89942332 alloc=292153576 sha=f7150020ad050b1f73640623536f4e85512637a2f4cf24e8836e60a008a8b043
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=scale-append arm=candidate rep=0 old=40584012 new=40584390 ns=42849778 alloc=40596648 sha=f7150020ad050b1f73640623536f4e85512637a2f4cf24e8836e60a008a8b043
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=scale-append arm=candidate rep=1 old=40584012 new=40584390 ns=43489904 alloc=40596648 sha=f7150020ad050b1f73640623536f4e85512637a2f4cf24e8836e60a008a8b043
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=scale-append arm=stock rep=1 old=40584012 new=40584390 ns=86000869 alloc=292153576 sha=f7150020ad050b1f73640623536f4e85512637a2f4cf24e8836e60a008a8b043
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=scale-append arm=stock rep=2 old=40584012 new=40584390 ns=57034221 alloc=292153576 sha=f7150020ad050b1f73640623536f4e85512637a2f4cf24e8836e60a008a8b043
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=scale-append arm=candidate rep=2 old=40584012 new=40584390 ns=33433746 alloc=40596648 sha=f7150020ad050b1f73640623536f4e85512637a2f4cf24e8836e60a008a8b043
+=== RUN   TestBacklogKinCopy1523/cap-rewrite
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=cap-rewrite arm=stock rep=0 old=1014612 new=760826 ns=3673789 alloc=7023800 sha=ca62cee63322831ba813239e841b50295f657bbf25831a224bd52e2c61384fc7
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=cap-rewrite arm=candidate rep=0 old=1014612 new=760826 ns=3950471 alloc=7025864 sha=ca62cee63322831ba813239e841b50295f657bbf25831a224bd52e2c61384fc7
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=cap-rewrite arm=candidate rep=1 old=1014612 new=760826 ns=3228672 alloc=7025864 sha=ca62cee63322831ba813239e841b50295f657bbf25831a224bd52e2c61384fc7
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=cap-rewrite arm=stock rep=1 old=1014612 new=760826 ns=2769137 alloc=7023800 sha=ca62cee63322831ba813239e841b50295f657bbf25831a224bd52e2c61384fc7
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=cap-rewrite arm=stock rep=2 old=1014612 new=760826 ns=2746778 alloc=7023912 sha=ca62cee63322831ba813239e841b50295f657bbf25831a224bd52e2c61384fc7
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=cap-rewrite arm=candidate rep=2 old=1014612 new=760826 ns=3189126 alloc=7025864 sha=ca62cee63322831ba813239e841b50295f657bbf25831a224bd52e2c61384fc7
+=== RUN   TestBacklogKinCopy1523/large-cap-rewrite
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=large-cap-rewrite arm=stock rep=0 old=40584012 new=30438012 ns=92413935 alloc=322596024 sha=2175e68e2f3548df47537e778e01b123caa54f4e9e25e4f5aa0a32babf33cdf8
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=large-cap-rewrite arm=candidate rep=0 old=40584012 new=30438012 ns=133148724 alloc=322598088 sha=2175e68e2f3548df47537e778e01b123caa54f4e9e25e4f5aa0a32babf33cdf8
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=large-cap-rewrite arm=candidate rep=1 old=40584012 new=30438012 ns=131368540 alloc=322598088 sha=2175e68e2f3548df47537e778e01b123caa54f4e9e25e4f5aa0a32babf33cdf8
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=large-cap-rewrite arm=stock rep=1 old=40584012 new=30438012 ns=92162876 alloc=322596024 sha=2175e68e2f3548df47537e778e01b123caa54f4e9e25e4f5aa0a32babf33cdf8
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=large-cap-rewrite arm=stock rep=2 old=40584012 new=30438012 ns=88854429 alloc=322596024 sha=2175e68e2f3548df47537e778e01b123caa54f4e9e25e4f5aa0a32babf33cdf8
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=large-cap-rewrite arm=candidate rep=2 old=40584012 new=30438012 ns=104390388 alloc=322598088 sha=2175e68e2f3548df47537e778e01b123caa54f4e9e25e4f5aa0a32babf33cdf8
+=== RUN   TestBacklogKinCopy1523/truncated
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=truncated arm=stock rep=0 old=1014617 new=1014982 ns=3055896 alloc=7277736 sha=4c4e143e0ed38a76e056ef3147d24db48af123dcc707f23bc64964d041a83b3a
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=truncated arm=candidate rep=0 old=1014617 new=1014982 ns=4136743 alloc=7279800 sha=4c4e143e0ed38a76e056ef3147d24db48af123dcc707f23bc64964d041a83b3a
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=truncated arm=candidate rep=1 old=1014617 new=1014982 ns=4542241 alloc=7279768 sha=4c4e143e0ed38a76e056ef3147d24db48af123dcc707f23bc64964d041a83b3a
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=truncated arm=stock rep=1 old=1014617 new=1014982 ns=2650708 alloc=7277704 sha=4c4e143e0ed38a76e056ef3147d24db48af123dcc707f23bc64964d041a83b3a
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=truncated arm=stock rep=2 old=1014617 new=1014982 ns=3169762 alloc=7277736 sha=4c4e143e0ed38a76e056ef3147d24db48af123dcc707f23bc64964d041a83b3a
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=truncated arm=candidate rep=2 old=1014617 new=1014982 ns=3529766 alloc=7279800 sha=4c4e143e0ed38a76e056ef3147d24db48af123dcc707f23bc64964d041a83b3a
+=== RUN   TestBacklogKinCopy1523/whole-prune
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=whole-prune arm=stock rep=0 old=1014612 new=382 ns=1274525 alloc=1020424 sha=af73bd0e636e9825fa50a260294b370a0d0aacf56ed7c7ea7bfe7d0cd9d64a2b
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=whole-prune arm=candidate rep=0 old=1014612 new=382 ns=1085760 alloc=1020424 sha=af73bd0e636e9825fa50a260294b370a0d0aacf56ed7c7ea7bfe7d0cd9d64a2b
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=whole-prune arm=candidate rep=1 old=1014612 new=382 ns=921692 alloc=1020424 sha=af73bd0e636e9825fa50a260294b370a0d0aacf56ed7c7ea7bfe7d0cd9d64a2b
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=whole-prune arm=stock rep=1 old=1014612 new=382 ns=662812 alloc=1020424 sha=af73bd0e636e9825fa50a260294b370a0d0aacf56ed7c7ea7bfe7d0cd9d64a2b
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=whole-prune arm=stock rep=2 old=1014612 new=382 ns=902584 alloc=1020424 sha=af73bd0e636e9825fa50a260294b370a0d0aacf56ed7c7ea7bfe7d0cd9d64a2b
+    zeros3_backlog_kin1523_test.go:56: kin1523 cohort=whole-prune arm=candidate rep=2 old=1014612 new=382 ns=605384 alloc=1020424 sha=af73bd0e636e9825fa50a260294b370a0d0aacf56ed7c7ea7bfe7d0cd9d64a2b
+--- PASS: TestBacklogKinCopy1523 (5.04s)
+    --- PASS: TestBacklogKinCopy1523/real-noop (0.01s)
+    --- PASS: TestBacklogKinCopy1523/real-append (0.01s)
+    --- PASS: TestBacklogKinCopy1523/scale-noop (1.95s)
+    --- PASS: TestBacklogKinCopy1523/scale-append (0.91s)
+    --- PASS: TestBacklogKinCopy1523/cap-rewrite (0.04s)
+    --- PASS: TestBacklogKinCopy1523/large-cap-rewrite (1.88s)
+    --- PASS: TestBacklogKinCopy1523/truncated (0.05s)
+    --- PASS: TestBacklogKinCopy1523/whole-prune (0.02s)
+PASS

@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -156672,7 +156672,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b7615aeb44534047b87305e394932f89a0a6bb4066bd9af619f7e30072cc906a"
++const rgProducerSource = "ea1332df1d324d001f01e77382f6326882f853aeccb26123b7c4fe3d19df0fe7"
+ 
+ // END rgProducerSource
+ 
+@@ -162434,7 +162434,9 @@
+ 			return
+ 		}
+ 		delete(mine, k.sha)
+-		keep = append(keep, raw...)
++		if whole {
++			keep = append(keep, raw...)
++		}
+ 	})
+ 	if len(mine) == 0 && ok && !gone {
+ 		return
+@@ -162455,6 +162457,11 @@
+ 			}
+ 		}
+ 	}
++	if !whole {
++		// Incremental no-op and append do not need a second copy
++		// of old sketches. Rewrites keep the same valid prefix.
++		kinEach(old, func(_ kinSketch, raw []byte) { keep = append(keep, raw...) })
++	}
+ 	keep = append(keep, add...)
+ 	if over := int64(len(keep)) - kinBytes*3/4; int64(len(keep)) > kinBytes-1024 {
+ 		for over > 0 {

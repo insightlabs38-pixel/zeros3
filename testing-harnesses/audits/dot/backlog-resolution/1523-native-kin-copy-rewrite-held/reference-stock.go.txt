@@ -1,0 +1,60 @@
+package main
+import("bytes";"maps";"os";"path/filepath";"slices")
+func (g *rgGraph) keepKinStock1523() {
+	pol := g.pol
+	whole := pol.Bucket == "" && pol.Prefix == "" && len(pol.scopes) == 0
+	if g.rs == nil || g.deferred > 0 || pol.MaxTargets > 0 || pol.noKin || !whole && len(pol.scopes) == 0 {
+		return
+	}
+	mine := map[[32]byte]int32{}
+	for v, nd := range g.nodes[:len(g.rs.feats)] {
+		if nd.live && nd.canon == nil && !nd.deep && nd.size >= kinMin && len(g.rs.feats[v]) > 0 {
+			mine[nd.sha] = int32(v)
+		}
+	}
+	if len(mine) == 0 && !whole {
+		return
+	}
+	path := filepath.Join(g.pc.dir, kinFile)
+	old, err := os.ReadFile(path)
+	if err != nil && whole && len(mine) == 0 {
+		return
+	}
+	var keep []byte
+	gone := false
+	ok := kinEach(old, func(k kinSketch, raw []byte) {
+		if _, live := mine[k.sha]; whole && !live {
+			gone = true
+			return
+		}
+		delete(mine, k.sha)
+		keep = append(keep, raw...)
+	})
+	if len(mine) == 0 && ok && !gone {
+		return
+	}
+	var add []byte
+	for _, sha := range slices.SortedFunc(maps.Keys(mine), func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) }) {
+		v := mine[sha]
+		add = newKinSketch(sha, g.rs.feats[v], g.rs.lvl[v]).append(add)
+	}
+	if !cacheSpare(g.s.root, int64(len(old)+len(add))) {
+		return
+	}
+	if frame := kinFrame(nil, add); ok && !whole && int64(len(old)+len(frame)) <= kinBytes {
+		if f, err := os.OpenFile(path, os.O_WRONLY|os.O_APPEND, 0); err == nil {
+			_, err = f.Write(frame)
+			if cerr := f.Close(); err == nil && cerr == nil {
+				return
+			}
+		}
+	}
+	keep = append(keep, add...)
+	if over := int64(len(keep)) - kinBytes*3/4; int64(len(keep)) > kinBytes-1024 {
+		for over > 0 {
+			n := 34 + 6*int(keep[33])
+			keep, over = keep[n:], over-int64(n)
+		}
+	}
+	g.pc.writeFile(path, kinFrame([]byte(kinMagic), keep))
+}

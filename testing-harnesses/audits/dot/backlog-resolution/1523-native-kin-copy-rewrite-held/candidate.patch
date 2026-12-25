@@ -1,0 +1,25 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -162434,7 +162434,9 @@
+ 			return
+ 		}
+ 		delete(mine, k.sha)
+-		keep = append(keep, raw...)
++		if whole {
++			keep = append(keep, raw...)
++		}
+ 	})
+ 	if len(mine) == 0 && ok && !gone {
+ 		return
+@@ -162454,6 +162456,11 @@
+ 				return
+ 			}
+ 		}
++	}
++	if !whole {
++		// Incremental no-op and append do not need a second copy
++		// of old sketches. Rewrites keep the same valid prefix.
++		kinEach(old, func(_ kinSketch, raw []byte) { keep = append(keep, raw...) })
+ 	}
+ 	keep = append(keep, add...)
+ 	if over := int64(len(keep)) - kinBytes*3/4; int64(len(keep)) > kinBytes-1024 {
