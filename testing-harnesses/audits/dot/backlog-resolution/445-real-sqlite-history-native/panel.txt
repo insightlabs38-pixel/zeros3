@@ -1,0 +1,83 @@
+=== RUN   TestBacklogSQLite445
+=== RUN   TestBacklogSQLite445/4096
+    zeros3_backlog_sqlite445_test.go:29: fixture=/tmp/zs-sqlite445-corpus/p4096-0.sqlite bytes=3178496 sha=e1cc47f084e1f62d97cd900ed44f3abe2f609c31922d83c06a7ceeb28ff9860c
+    zeros3_backlog_sqlite445_test.go:29: fixture=/tmp/zs-sqlite445-corpus/p4096-1.sqlite bytes=3178496 sha=2a24534b240fdfb2e95927f28c0828961497d99055c9db5f2f552364606766cd
+    zeros3_backlog_sqlite445_test.go:29: fixture=/tmp/zs-sqlite445-corpus/p4096-2.sqlite bytes=3964928 sha=41a468a13aa7688a093164c644eea5a8a4bcecd9f59a9829b89049c56f9241fe
+    zeros3_backlog_sqlite445_test.go:29: fixture=/tmp/zs-sqlite445-corpus/p4096-3.sqlite bytes=2981888 sha=dfe595328b1fc340f1a73db87948b6900e7495a243f53353a42af0ab1eae4d9f
+=== RUN   TestBacklogSQLite445/4096/cdc
+    zeros3_backlog_sqlite445_test.go:119: ps=4096 arm=cdc size=4096 rep=0 wall=15.631815ms alloc=9278368 logical=1139090 physical=1167360 optimize=1.891976817s
+    zeros3_backlog_sqlite445_test.go:119: ps=4096 arm=cdc size=4096 rep=1 wall=10.907093ms alloc=6591800 logical=1139090 physical=1167360 optimize=1.891976817s
+    zeros3_backlog_sqlite445_test.go:119: ps=4096 arm=cdc size=4096 rep=2 wall=636.421µs alloc=883496 logical=1139090 physical=1167360 optimize=1.891976817s
+    zeros3_backlog_sqlite445_test.go:119: ps=4096 arm=cdc size=65536 rep=0 wall=9.049167ms alloc=14527184 logical=1139090 physical=1167360 optimize=1.891976817s
+    zeros3_backlog_sqlite445_test.go:119: ps=4096 arm=cdc size=65536 rep=1 wall=15.934371ms alloc=15388520 logical=1139090 physical=1167360 optimize=1.891976817s
+    zeros3_backlog_sqlite445_test.go:119: ps=4096 arm=cdc size=65536 rep=2 wall=5.527979ms alloc=12713872 logical=1139090 physical=1167360 optimize=1.891976817s
+=== RUN   TestBacklogSQLite445/4096/delta
+    zeros3_backlog_sqlite445_test.go:63: plan arm=delta bytes=1001643 deltas=3 reps=0
+    zeros3_backlog_sqlite445_test.go:96: arm=delta db=0 form=1 depth=0 rep_kind=0
+    zeros3_backlog_sqlite445_test.go:96: arm=delta db=1 form=3 depth=1 rep_kind=0
+    zeros3_backlog_sqlite445_test.go:96: arm=delta db=2 form=3 depth=2 rep_kind=0
+    zeros3_backlog_sqlite445_test.go:96: arm=delta db=3 form=3 depth=3 rep_kind=0
+    zeros3_backlog_sqlite445_test.go:119: ps=4096 arm=delta size=4096 rep=0 wall=24.875961ms alloc=12418888 logical=1628764 physical=1683456 optimize=2.43054443s
+    zeros3_backlog_sqlite445_test.go:119: ps=4096 arm=delta size=4096 rep=1 wall=8.544195ms alloc=5052696 logical=1628764 physical=1683456 optimize=2.43054443s
+    zeros3_backlog_sqlite445_test.go:119: ps=4096 arm=delta size=4096 rep=2 wall=881.461µs alloc=1426128 logical=1628764 physical=1683456 optimize=2.43054443s
+    zeros3_backlog_sqlite445_test.go:119: ps=4096 arm=delta size=65536 rep=0 wall=10.900028ms alloc=23216232 logical=1628764 physical=1683456 optimize=2.43054443s
+    zeros3_backlog_sqlite445_test.go:119: ps=4096 arm=delta size=65536 rep=1 wall=13.083716ms alloc=22214288 logical=1628764 physical=1683456 optimize=2.43054443s
+    zeros3_backlog_sqlite445_test.go:119: ps=4096 arm=delta size=65536 rep=2 wall=6.62795ms alloc=19705752 logical=1628764 physical=1683456 optimize=2.43054443s
+=== RUN   TestBacklogSQLite445/4096/representation
+    zeros3_backlog_sqlite445_test.go:63: plan arm=representation bytes=1001643 deltas=3 reps=0
+    zeros3_backlog_sqlite445_test.go:96: arm=representation db=0 form=1 depth=0 rep_kind=0
+    zeros3_backlog_sqlite445_test.go:96: arm=representation db=1 form=3 depth=1 rep_kind=0
+    zeros3_backlog_sqlite445_test.go:96: arm=representation db=2 form=3 depth=2 rep_kind=0
+    zeros3_backlog_sqlite445_test.go:96: arm=representation db=3 form=3 depth=3 rep_kind=0
+    zeros3_backlog_sqlite445_test.go:119: ps=4096 arm=representation size=4096 rep=0 wall=27.138623ms alloc=12485104 logical=1628764 physical=1683456 optimize=2.577859594s
+    zeros3_backlog_sqlite445_test.go:119: ps=4096 arm=representation size=4096 rep=1 wall=8.608391ms alloc=4952976 logical=1628764 physical=1683456 optimize=2.577859594s
+    zeros3_backlog_sqlite445_test.go:119: ps=4096 arm=representation size=4096 rep=2 wall=1.048333ms alloc=1592944 logical=1628764 physical=1683456 optimize=2.577859594s
+    zeros3_backlog_sqlite445_test.go:119: ps=4096 arm=representation size=65536 rep=0 wall=12.863407ms alloc=23589840 logical=1628764 physical=1683456 optimize=2.577859594s
+    zeros3_backlog_sqlite445_test.go:119: ps=4096 arm=representation size=65536 rep=1 wall=7.70718ms alloc=20570304 logical=1628764 physical=1683456 optimize=2.577859594s
+    zeros3_backlog_sqlite445_test.go:119: ps=4096 arm=representation size=65536 rep=2 wall=8.31269ms alloc=19912784 logical=1628764 physical=1683456 optimize=2.577859594s
+=== RUN   TestBacklogSQLite445/16384
+    zeros3_backlog_sqlite445_test.go:29: fixture=/tmp/zs-sqlite445-corpus/p16384-0.sqlite bytes=2572288 sha=a2aee35e3cccf8a3d0d18af0610be65bfc11fde53cf4da040f23d2022418b9a2
+    zeros3_backlog_sqlite445_test.go:29: fixture=/tmp/zs-sqlite445-corpus/p16384-1.sqlite bytes=2572288 sha=a3056b517da6ad8721b90ac949afb77a302ecd65be3911d5546aac0f26e8da82
+    zeros3_backlog_sqlite445_test.go:29: fixture=/tmp/zs-sqlite445-corpus/p16384-2.sqlite bytes=3194880 sha=ce4c4e1334af6ca52457f505f83f99439687847d8645d2c643bfab82a4353e50
+    zeros3_backlog_sqlite445_test.go:29: fixture=/tmp/zs-sqlite445-corpus/p16384-3.sqlite bytes=2408448 sha=237f73fbbc550bfcf384ca8003a831e8fd0c5dfdd4c970a81fefa24ff5f26ed2
+=== RUN   TestBacklogSQLite445/16384/cdc
+    zeros3_backlog_sqlite445_test.go:119: ps=16384 arm=cdc size=4096 rep=0 wall=14.369013ms alloc=6510208 logical=1125438 physical=1150976 optimize=690.949124ms
+    zeros3_backlog_sqlite445_test.go:119: ps=16384 arm=cdc size=4096 rep=1 wall=5.963306ms alloc=5655144 logical=1125438 physical=1150976 optimize=690.949124ms
+    zeros3_backlog_sqlite445_test.go:119: ps=16384 arm=cdc size=4096 rep=2 wall=819.778µs alloc=933728 logical=1125438 physical=1150976 optimize=690.949124ms
+    zeros3_backlog_sqlite445_test.go:119: ps=16384 arm=cdc size=65536 rep=0 wall=6.440718ms alloc=13884912 logical=1125438 physical=1150976 optimize=690.949124ms
+    zeros3_backlog_sqlite445_test.go:119: ps=16384 arm=cdc size=65536 rep=1 wall=5.899721ms alloc=13483176 logical=1125438 physical=1150976 optimize=690.949124ms
+    zeros3_backlog_sqlite445_test.go:119: ps=16384 arm=cdc size=65536 rep=2 wall=3.172461ms alloc=12848936 logical=1125438 physical=1150976 optimize=690.949124ms
+=== RUN   TestBacklogSQLite445/16384/delta
+    zeros3_backlog_sqlite445_test.go:63: plan arm=delta bytes=1026290 deltas=3 reps=0
+    zeros3_backlog_sqlite445_test.go:96: arm=delta db=0 form=1 depth=0 rep_kind=0
+    zeros3_backlog_sqlite445_test.go:96: arm=delta db=1 form=3 depth=1 rep_kind=0
+    zeros3_backlog_sqlite445_test.go:96: arm=delta db=2 form=3 depth=2 rep_kind=0
+    zeros3_backlog_sqlite445_test.go:96: arm=delta db=3 form=3 depth=3 rep_kind=0
+    zeros3_backlog_sqlite445_test.go:119: ps=16384 arm=delta size=4096 rep=0 wall=33.008078ms alloc=11005416 logical=1592694 physical=1650688 optimize=2.322520448s
+    zeros3_backlog_sqlite445_test.go:119: ps=16384 arm=delta size=4096 rep=1 wall=10.647582ms alloc=5036424 logical=1592694 physical=1650688 optimize=2.322520448s
+    zeros3_backlog_sqlite445_test.go:119: ps=16384 arm=delta size=4096 rep=2 wall=1.115225ms alloc=1365160 logical=1592694 physical=1650688 optimize=2.322520448s
+    zeros3_backlog_sqlite445_test.go:119: ps=16384 arm=delta size=65536 rep=0 wall=7.787606ms alloc=22449848 logical=1592694 physical=1650688 optimize=2.322520448s
+    zeros3_backlog_sqlite445_test.go:119: ps=16384 arm=delta size=65536 rep=1 wall=9.38171ms alloc=21618008 logical=1592694 physical=1650688 optimize=2.322520448s
+    zeros3_backlog_sqlite445_test.go:119: ps=16384 arm=delta size=65536 rep=2 wall=7.502932ms alloc=19934680 logical=1592694 physical=1650688 optimize=2.322520448s
+=== RUN   TestBacklogSQLite445/16384/representation
+    zeros3_backlog_sqlite445_test.go:63: plan arm=representation bytes=1026290 deltas=3 reps=0
+    zeros3_backlog_sqlite445_test.go:96: arm=representation db=0 form=1 depth=0 rep_kind=0
+    zeros3_backlog_sqlite445_test.go:96: arm=representation db=1 form=3 depth=1 rep_kind=0
+    zeros3_backlog_sqlite445_test.go:96: arm=representation db=2 form=3 depth=2 rep_kind=0
+    zeros3_backlog_sqlite445_test.go:96: arm=representation db=3 form=3 depth=3 rep_kind=0
+    zeros3_backlog_sqlite445_test.go:119: ps=16384 arm=representation size=4096 rep=0 wall=27.75347ms alloc=11005176 logical=1592694 physical=1650688 optimize=2.657989731s
+    zeros3_backlog_sqlite445_test.go:119: ps=16384 arm=representation size=4096 rep=1 wall=6.200763ms alloc=4994088 logical=1592694 physical=1650688 optimize=2.657989731s
+    zeros3_backlog_sqlite445_test.go:119: ps=16384 arm=representation size=4096 rep=2 wall=1.718275ms alloc=1572544 logical=1592694 physical=1650688 optimize=2.657989731s
+    zeros3_backlog_sqlite445_test.go:119: ps=16384 arm=representation size=65536 rep=0 wall=9.700008ms alloc=22744656 logical=1592694 physical=1650688 optimize=2.657989731s
+    zeros3_backlog_sqlite445_test.go:119: ps=16384 arm=representation size=65536 rep=1 wall=7.440065ms alloc=20754728 logical=1592694 physical=1650688 optimize=2.657989731s
+    zeros3_backlog_sqlite445_test.go:119: ps=16384 arm=representation size=65536 rep=2 wall=7.793319ms alloc=19977856 logical=1592694 physical=1650688 optimize=2.657989731s
+--- PASS: TestBacklogSQLite445 (13.96s)
+    --- PASS: TestBacklogSQLite445/4096 (7.67s)
+        --- PASS: TestBacklogSQLite445/4096/cdc (2.11s)
+        --- PASS: TestBacklogSQLite445/4096/delta (2.69s)
+        --- PASS: TestBacklogSQLite445/4096/representation (2.85s)
+    --- PASS: TestBacklogSQLite445/16384 (6.29s)
+        --- PASS: TestBacklogSQLite445/16384/cdc (0.89s)
+        --- PASS: TestBacklogSQLite445/16384/delta (2.54s)
+        --- PASS: TestBacklogSQLite445/16384/representation (2.84s)
+PASS

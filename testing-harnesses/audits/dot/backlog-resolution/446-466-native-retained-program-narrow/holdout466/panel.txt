@@ -1,0 +1,72 @@
+=== RUN   TestBacklogProgThreshold466
+=== RUN   TestBacklogProgThreshold466/Go-held
+    zeros3_backlog_progthreshold466_test.go:91: family=Go-held actual_programs=13 rows=28017 options=16 added_slice_field_bytes=384
+    zeros3_backlog_progthreshold466_test.go:134: threshold=0 rep=0 programs=13 narrow=0 backing=448272 construction_wall=150.417µs alloc=473600
+    zeros3_backlog_progthreshold466_test.go:134: threshold=32 rep=0 programs=13 narrow=13 backing=336204 construction_wall=183.096µs alloc=356736
+    zeros3_backlog_progthreshold466_test.go:134: threshold=128 rep=0 programs=13 narrow=13 backing=336204 construction_wall=481.727µs alloc=356736
+    zeros3_backlog_progthreshold466_test.go:134: threshold=256 rep=0 programs=13 narrow=13 backing=336204 construction_wall=230.077µs alloc=356752
+    zeros3_backlog_progthreshold466_test.go:134: threshold=32 rep=1 programs=13 narrow=13 backing=336204 construction_wall=328.285µs alloc=356736
+    zeros3_backlog_progthreshold466_test.go:134: threshold=128 rep=1 programs=13 narrow=13 backing=336204 construction_wall=264.319µs alloc=356736
+    zeros3_backlog_progthreshold466_test.go:134: threshold=256 rep=1 programs=13 narrow=13 backing=336204 construction_wall=170.237µs alloc=356736
+    zeros3_backlog_progthreshold466_test.go:134: threshold=0 rep=1 programs=13 narrow=0 backing=448272 construction_wall=220.463µs alloc=473600
+    zeros3_backlog_progthreshold466_test.go:134: threshold=128 rep=2 programs=13 narrow=13 backing=336204 construction_wall=453.234µs alloc=356736
+    zeros3_backlog_progthreshold466_test.go:134: threshold=256 rep=2 programs=13 narrow=13 backing=336204 construction_wall=417.31µs alloc=356736
+    zeros3_backlog_progthreshold466_test.go:134: threshold=0 rep=2 programs=13 narrow=0 backing=448272 construction_wall=318.682µs alloc=473600
+    zeros3_backlog_progthreshold466_test.go:134: threshold=32 rep=2 programs=13 narrow=13 backing=336204 construction_wall=177.818µs alloc=356736
+    zeros3_backlog_progthreshold466_test.go:134: threshold=256 rep=3 programs=13 narrow=13 backing=336204 construction_wall=207.173µs alloc=356736
+    zeros3_backlog_progthreshold466_test.go:134: threshold=0 rep=3 programs=13 narrow=0 backing=448272 construction_wall=137.417µs alloc=473600
+    zeros3_backlog_progthreshold466_test.go:134: threshold=32 rep=3 programs=13 narrow=13 backing=336204 construction_wall=483.98µs alloc=356736
+    zeros3_backlog_progthreshold466_test.go:134: threshold=128 rep=3 programs=13 narrow=13 backing=336204 construction_wall=200.573µs alloc=356736
+    zeros3_backlog_progthreshold466_test.go:134: threshold=0 rep=4 programs=13 narrow=0 backing=448272 construction_wall=181.504µs alloc=473600
+    zeros3_backlog_progthreshold466_test.go:134: threshold=32 rep=4 programs=13 narrow=13 backing=336204 construction_wall=200.673µs alloc=356736
+    zeros3_backlog_progthreshold466_test.go:134: threshold=128 rep=4 programs=13 narrow=13 backing=336204 construction_wall=205.761µs alloc=356736
+    zeros3_backlog_progthreshold466_test.go:134: threshold=256 rep=4 programs=13 narrow=13 backing=336204 construction_wall=199.311µs alloc=356736
+=== RUN   TestBacklogProgThreshold466/ELF
+    zeros3_backlog_progthreshold466_test.go:91: family=ELF actual_programs=12 rows=789341 options=15 added_slice_field_bytes=360
+    zeros3_backlog_progthreshold466_test.go:134: threshold=0 rep=0 programs=12 narrow=0 backing=12629456 construction_wall=6.977504ms alloc=12681792
+    zeros3_backlog_progthreshold466_test.go:134: threshold=32 rep=0 programs=12 narrow=12 backing=9472092 construction_wall=8.021781ms alloc=9536064
+    zeros3_backlog_progthreshold466_test.go:134: threshold=128 rep=0 programs=12 narrow=12 backing=9472092 construction_wall=9.16074ms alloc=9536064
+    zeros3_backlog_progthreshold466_test.go:134: threshold=256 rep=0 programs=12 narrow=12 backing=9472092 construction_wall=7.514665ms alloc=9536064
+    zeros3_backlog_progthreshold466_test.go:134: threshold=32 rep=1 programs=12 narrow=12 backing=9472092 construction_wall=852.512443ms alloc=9536064
+    zeros3_backlog_progthreshold466_test.go:134: threshold=128 rep=1 programs=12 narrow=12 backing=9472092 construction_wall=9.376331ms alloc=9536064
+    zeros3_backlog_progthreshold466_test.go:134: threshold=256 rep=1 programs=12 narrow=12 backing=9472092 construction_wall=6.929471ms alloc=9536064
+    zeros3_backlog_progthreshold466_test.go:134: threshold=0 rep=1 programs=12 narrow=0 backing=12629456 construction_wall=8.163074ms alloc=12681792
+    zeros3_backlog_progthreshold466_test.go:134: threshold=128 rep=2 programs=12 narrow=12 backing=9472092 construction_wall=10.07151ms alloc=9536064
+    zeros3_backlog_progthreshold466_test.go:134: threshold=256 rep=2 programs=12 narrow=12 backing=9472092 construction_wall=8.24667ms alloc=9536064
+    zeros3_backlog_progthreshold466_test.go:134: threshold=0 rep=2 programs=12 narrow=0 backing=12629456 construction_wall=6.135342ms alloc=12681792
+    zeros3_backlog_progthreshold466_test.go:134: threshold=32 rep=2 programs=12 narrow=12 backing=9472092 construction_wall=6.434794ms alloc=9536064
+    zeros3_backlog_progthreshold466_test.go:134: threshold=256 rep=3 programs=12 narrow=12 backing=9472092 construction_wall=10.267386ms alloc=9536064
+    zeros3_backlog_progthreshold466_test.go:134: threshold=0 rep=3 programs=12 narrow=0 backing=12629456 construction_wall=5.548336ms alloc=12681792
+    zeros3_backlog_progthreshold466_test.go:134: threshold=32 rep=3 programs=12 narrow=12 backing=9472092 construction_wall=7.583569ms alloc=9536064
+    zeros3_backlog_progthreshold466_test.go:134: threshold=128 rep=3 programs=12 narrow=12 backing=9472092 construction_wall=7.376577ms alloc=9536064
+    zeros3_backlog_progthreshold466_test.go:134: threshold=0 rep=4 programs=12 narrow=0 backing=12629456 construction_wall=7.393753ms alloc=12681792
+    zeros3_backlog_progthreshold466_test.go:134: threshold=32 rep=4 programs=12 narrow=12 backing=9472092 construction_wall=11.954598ms alloc=9536064
+    zeros3_backlog_progthreshold466_test.go:134: threshold=128 rep=4 programs=12 narrow=12 backing=9472092 construction_wall=6.033439ms alloc=9536064
+    zeros3_backlog_progthreshold466_test.go:134: threshold=256 rep=4 programs=12 narrow=12 backing=9472092 construction_wall=6.814679ms alloc=9536064
+=== RUN   TestBacklogProgThreshold466/DEX-held
+    zeros3_backlog_progthreshold466_test.go:91: family=DEX-held actual_programs=12 rows=858852 options=15 added_slice_field_bytes=360
+    zeros3_backlog_progthreshold466_test.go:134: threshold=0 rep=0 programs=12 narrow=0 backing=13741632 construction_wall=7.470859ms alloc=13779520
+    zeros3_backlog_progthreshold466_test.go:134: threshold=32 rep=0 programs=12 narrow=12 backing=10306224 construction_wall=11.75275ms alloc=10355264
+    zeros3_backlog_progthreshold466_test.go:134: threshold=128 rep=0 programs=12 narrow=12 backing=10306224 construction_wall=8.012467ms alloc=10355264
+    zeros3_backlog_progthreshold466_test.go:134: threshold=256 rep=0 programs=12 narrow=12 backing=10306224 construction_wall=7.633425ms alloc=10355264
+    zeros3_backlog_progthreshold466_test.go:134: threshold=32 rep=1 programs=12 narrow=12 backing=10306224 construction_wall=6.958156ms alloc=10355264
+    zeros3_backlog_progthreshold466_test.go:134: threshold=128 rep=1 programs=12 narrow=12 backing=10306224 construction_wall=11.480453ms alloc=10355264
+    zeros3_backlog_progthreshold466_test.go:134: threshold=256 rep=1 programs=12 narrow=12 backing=10306224 construction_wall=12.044084ms alloc=10355264
+    zeros3_backlog_progthreshold466_test.go:134: threshold=0 rep=1 programs=12 narrow=0 backing=13741632 construction_wall=14.735743ms alloc=13779520
+    zeros3_backlog_progthreshold466_test.go:134: threshold=128 rep=2 programs=12 narrow=12 backing=10306224 construction_wall=8.328655ms alloc=10355264
+    zeros3_backlog_progthreshold466_test.go:134: threshold=256 rep=2 programs=12 narrow=12 backing=10306224 construction_wall=27.322182ms alloc=10355264
+    zeros3_backlog_progthreshold466_test.go:134: threshold=0 rep=2 programs=12 narrow=0 backing=13741632 construction_wall=7.784724ms alloc=13779520
+    zeros3_backlog_progthreshold466_test.go:134: threshold=32 rep=2 programs=12 narrow=12 backing=10306224 construction_wall=12.751833ms alloc=10355264
+    zeros3_backlog_progthreshold466_test.go:134: threshold=256 rep=3 programs=12 narrow=12 backing=10306224 construction_wall=6.222955ms alloc=10355264
+    zeros3_backlog_progthreshold466_test.go:134: threshold=0 rep=3 programs=12 narrow=0 backing=13741632 construction_wall=5.690722ms alloc=13779520
+    zeros3_backlog_progthreshold466_test.go:134: threshold=32 rep=3 programs=12 narrow=12 backing=10306224 construction_wall=8.650952ms alloc=10355264
+    zeros3_backlog_progthreshold466_test.go:134: threshold=128 rep=3 programs=12 narrow=12 backing=10306224 construction_wall=8.186811ms alloc=10355264
+    zeros3_backlog_progthreshold466_test.go:134: threshold=0 rep=4 programs=12 narrow=0 backing=13741632 construction_wall=6.329988ms alloc=13779520
+    zeros3_backlog_progthreshold466_test.go:134: threshold=32 rep=4 programs=12 narrow=12 backing=10306224 construction_wall=6.119699ms alloc=10355264
+    zeros3_backlog_progthreshold466_test.go:134: threshold=128 rep=4 programs=12 narrow=12 backing=10306224 construction_wall=13.591882ms alloc=10355264
+    zeros3_backlog_progthreshold466_test.go:134: threshold=256 rep=4 programs=12 narrow=12 backing=10306224 construction_wall=9.626213ms alloc=10355264
+--- PASS: TestBacklogProgThreshold466 (19.63s)
+    --- PASS: TestBacklogProgThreshold466/Go-held (0.90s)
+    --- PASS: TestBacklogProgThreshold466/ELF (10.37s)
+    --- PASS: TestBacklogProgThreshold466/DEX-held (8.35s)
+PASS

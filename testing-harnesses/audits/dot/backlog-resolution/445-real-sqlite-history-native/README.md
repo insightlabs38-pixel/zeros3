@@ -1,0 +1,5 @@
+# 445: real SQLite history native comparison
+
+F32 SQLite history independently explored using real SQLite-generated 4 and 16 KiB page stores, four revisions each (sparse update, append, delete/VACUUM), integrity_check and fixture hashes, native archive placement and reopen/full/range/deep checks. CDC physical 1,167,360 and 1,150,976 B; delta-only 1,683,456 and 1,650,688 B, with 3 depth-1/2/3 deltas; AllowRep plus delta chose identical delta plans and no page representation. Physical archive total includes native metadata and cache. This is evidence against assuming generic optimization benefits page-aligned DB histories, not a forced page-recipe comparison or disproof of page-local differential coding. 4 KiB read allocation and latency generally worse for delta than CDC; retain native CDC control. Further exact page-diff reference and forced page-recipe economics distinct.
+
+Owner DF151 source blob 41fabe8c60e7769a411d3dde0321347790e42840. Run generate-corpus.py and set ZEROS3_SQLITE445_CORPUS to corpus directory; exact generator and receipt included.
