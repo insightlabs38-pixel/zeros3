@@ -43006,6 +43006,10 @@ func (srv *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
+	if rawPath == zeros3PoolPath && r.Method == http.MethodPost {
+		srv.handlePool(w, r, check)
+		return
+	}
 	if rawPath == zeros3GocachePath {
 		srv.handleGocache(w, r, rawQuery, check)
 		return
@@ -82229,6 +82233,8 @@ type syncDiscoveryResponse struct {
 	Ranges int `json:"ranges,omitempty"`
 	// TreeObjects (DF178): a generation of a file tree is a read-only bucket, and zeros3CheckpointPath serves its tensors.
 	TreeObjects bool `json:"tree_objects,omitempty"`
+	// Pool (DF180) is the version of requests zeros3PoolPath answers (section 16zk).
+	Pool int `json:"pool,omitempty"`
 }
 
 // syncChunkDescriptor unambiguously identifies one expected chunk: its
@@ -83575,6 +83581,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
 	d.Volumes = volumeAPICaps()
 	d.Compose, d.RootTransfer = composeVersion, []string{volumeKind.name(), fileTreeKind.name(), "snapshot"}
 	d.Capture = captureVersion
+	d.Pool = poolVersion
 	d.Gocache, d.TreeObjects = 1, true
 	d.Ranges = 1
 	d.NamespaceBatch, d.NamespaceBatchEpoch = maxNamespaceBatchItems, srv.nsBatches.currentEpoch()
@@ -86048,7 +86055,8 @@ func peerReplaySafe(method, path string) bool {
 	case http.MethodPost:
 		switch path {
 		case zeros3SyncNegotiatePath, zeros3BulkNegotiatePath, zeros3BulkFetchPath, zeros3BulkUploadPath,
-			nativeBatchDescribe, nativeBatchNegotiate:
+			nativeBatchDescribe, nativeBatchNegotiate,
+			zeros3PoolPath: // questions, and drops of named generations, which a second time are absent
 			return true
 		}
 		return strings.HasPrefix(path, zeros3RootPath+"?") || // a generation published before answers "present"
@@ -220248,18 +220256,8 @@ func (s *Store) CaptureVerify(series string, gen uint64) (*CaptureResult, error)
 			}
 			v := &SnapshotView{s: s, d: d}
 			err = exportWorkers(len(d.Entries), func(i int, buf []byte) error {
-				f, err := v.open(&d.Entries[i])
-				if err != nil {
-					return fmt.Errorf("%q: %w", d.Entries[i].Key, err)
-				}
-				h := sha256.New()
-				if _, err := io.CopyBuffer(struct{ io.Writer }{h}, io.NewSectionReader(f, 0, f.Size), buf); err != nil {
-					return fmt.Errorf("%q: %w", f.Key, err)
-				}
-				if hex.EncodeToString(h.Sum(nil)) != f.sm.man.ObjectSHA256 {
-					return fmt.Errorf("%q: content does not match the manifest digest", f.Key)
-				}
-				return nil
+				_, err := v.prove(&d.Entries[i], buf)
+				return err
 			})
 		}
 		if err == nil && m.Expect != "" {
@@ -220530,6 +220528,2191 @@ func runCapture(args []string) {
 }
 
 // =============================================================================
+// 16zk. Pools: which of several stores keeps which generations (`zeros3 pool`, DF180)
+//
+// A snapshot, volume generation, tree generation or capture has an identity that no store gives it: an ID and a commitment
+// that binds every byte. Sections 16zd and 16zj move one between servers by what the other lacks. A pool adds
+// what was left to scripts: a list of configured stores, how many copies there should be, a rule for where they go, a
+// record of where they are, a proof that they are there, and the way back from any of them.
+//
+// Unit. A lineage is the generations of one volume, one tree, one series of captures, or the snapshots of one
+// bucket and prefix. It is placed as a whole, on as many stores as the pool keeps copies, in different domains. So
+// each copy is complete in itself: its store restores it alone, further generations cost only what changed, and
+// no store collects garbage for another. Chunks are not spread over stores. That would need one collector for all of
+// them, and with chunks of every root on every pair of stores any two losses would hurt every root.
+//
+// Placement. A lineage goes where its content is: a sample of its chunk digests, the lowest ones, is shown to every
+// store, and the store that has most of them gets it, the votes weighed by how full it is. Stores that are fuller than
+// the average by more than the pool's slack get nothing new. If no store has a noticeable part, a weighted rendezvous
+// hash of the lineage's name decides. The answer is written down and stays: nothing moves because a store was added
+// or filled up. (Dong et al., FAST 2011, route pieces of streams to deduplicating nodes this way.)
+//
+// Authority. The catalog, an object of the store that is the pool's home, is changed there alone, under If-Match.
+// Every change counts seq up, and the other members get copies, for reading and for the day the home is gone. A new
+// home begins a new epoch; the greatest one counts, whoever says otherwise. This is one writer with a fence that works as
+// far as the members can be asked: not consensus, and nothing fails over by itself.
+// A catalog says what should be. What is there only the stores can say, so status asks them for every commitment, and
+// with -deep has them read every byte. A store is known by the ID inside it, never by its name or address: another
+// store at a member's address is refused. Domains are the operator's word; that two members' files lie on one device
+// is noticed, a shared rack is not.
+//
+// Order. A copy is made in this order: the plan is recorded, with which roots the pool itself will create at the member; they
+// are brought there; the member reads back what is new to it; the copy is recorded as verified. A root leaves a member
+// only if the pool created it there, no other recorded root needs it, and the other copies are verified. After an
+// interruption at any point the same command, or repair, goes on.
+//
+//	POST /_zeros3/v1/pool     {"version": 1, "op": OP, ...}: PoolRequest, PoolReply
+//	   report     the store's ID, its device, space and use
+//	   look       whether the parts are here under these commitments
+//	   describe   the parts' chunks and bytes, each once, and the sample
+//	   sample     how many chunks of a sample are here
+//	   verify     read and check the parts' bytes, without what the bases have; answers "next" when it takes long
+//	   drop       delete the parts, if they are what the request says
+// =============================================================================
+
+const (
+	zeros3PoolPath = "/_zeros3/v1/pool"
+
+	poolFormat     = "zeros3-pool"
+	poolVersion    = 1
+	poolBucket     = "zeros3-pool" // of every member; the key is the pool's ID and .json
+	poolMetaHeader = "x-amz-meta-zeros3-pool"
+
+	poolSampleMax   = 256
+	poolBodyMax     = 64 << 20
+	poolMembersMax  = 64
+	poolVoteMin     = 0.05 // of the content, for a store to be chosen for what it has
+	poolSlack       = 25   // percent over the average use
+	poolVerifySlice = 10 * time.Second
+	poolAskTimeout  = 20 * time.Second
+)
+
+var (
+	errPoolStale = errors.New("pool: the catalog changed")
+	errPoolShort = errors.New("pool: not every root has its verified copies")
+)
+
+func poolErr(format string, a ...any) error { return fmt.Errorf("pool: "+format, a...) }
+
+// PoolPart is one snapshot or one generation. What it holds is bound by the commitment, of a snapshot the SHA-256 of its descriptor.
+type PoolPart struct {
+	Kind       string `json:"kind"` // snapshot, volume or tree
+	ID         string `json:"id"`
+	Generation uint64 `json:"generation,omitempty"`
+	Commitment string `json:"commitment"`
+}
+
+func (p PoolPart) String() string {
+	if p.Kind == "snapshot" {
+		return p.Kind + ":" + p.ID
+	}
+	return fmt.Sprintf("%s:%s@%d", p.Kind, p.ID, p.Generation)
+}
+
+func (p *PoolPart) valid() bool {
+	_, err := decodeHexSHA256(p.Commitment)
+	return err == nil && validSnapshotUUID(p.ID) && (p.Kind == "snapshot" && p.Generation == 0 || (p.Kind == "volume" || p.Kind == "tree") && p.Generation > 0)
+}
+
+func (p *PoolPart) member() *CaptureMember {
+	return &CaptureMember{Kind: p.Kind, ID: p.ID, Generation: p.Generation, Commitment: p.Commitment}
+}
+
+// PoolRequest asks one member about parts.
+type PoolRequest struct {
+	Version int        `json:"version"`
+	Op      string     `json:"op"`
+	Parts   []PoolPart `json:"parts,omitempty"`
+	// Bases, to verify: by place, a part that was verified here before (its ID empty: none).
+	Bases  []PoolPart            `json:"bases,omitempty"`
+	From   int                   `json:"from,omitempty"`
+	Sample []syncChunkDescriptor `json:"sample,omitempty"`
+}
+
+// PoolReply is the answer; an operation sets what concerns it.
+type PoolReply struct {
+	StoreID string `json:"store_id"`
+	Device  string `json:"device,omitempty"` // of the store's files: equal for two stores on one device of one running system
+	Total   int64  `json:"total_bytes,omitempty"`
+	Free    int64  `json:"free_bytes,omitempty"`
+	Used    int64  `json:"used_bytes,omitempty"` // allocated to the store's files
+
+	States []string `json:"states,omitempty"` // look, drop: held, absent, other or damaged; drop also dropped or busy
+
+	Chunks int64                 `json:"chunks,omitempty"` // describe, and sample: how many are here; verify: read in this request
+	Bytes  int64                 `json:"bytes,omitempty"`
+	Sample []syncChunkDescriptor `json:"sample,omitempty"`
+	Next   int                   `json:"next,omitempty"`
+	Damage string                `json:"damage,omitempty"` // verify: what cannot be read, or is not what it should be
+}
+
+// ---- a member's side ---------------------------------------------------------------
+
+// poolDevice names the device under the store's files within this running system.
+func poolDevice(root string) string {
+	boot, err := os.ReadFile("/proc/sys/kernel/random/boot_id")
+	var st syscall.Stat_t
+	if err != nil || syscall.Stat(root, &st) != nil {
+		return ""
+	}
+	sum := sha256.Sum256(fmt.Appendf(nil, "zeros3/pool device\x00%s\x00%d", bytes.TrimSpace(boot), st.Dev))
+	return hex.EncodeToString(sum[:16])
+}
+
+// allocatedBytes is what the store's own directory takes. A file that goes away meanwhile does not count.
+func (s *Store) allocatedBytes() (n int64) {
+	filepath.WalkDir(s.root, func(_ string, e fs.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		if i, err := e.Info(); err == nil {
+			if st, ok := i.Sys().(*syscall.Stat_t); ok {
+				n += st.Blocks * 512
+			}
+		}
+		return nil
+	})
+	return n
+}
+
+// poolLook is held, absent, other: something else has the part's name, or damaged: its root cannot be read.
+func (s *Store) poolLook(p *PoolPart) (string, error) {
+	if !p.valid() {
+		return "", fmt.Errorf("%w: pool: malformed part %s", errVolumeArgument, p)
+	}
+	var have [32]byte
+	if p.Kind == "snapshot" {
+		_, frame, err := s.readSnapshotFrame(p.ID)
+		if errors.Is(err, errNoSuchSnapshot) {
+			return "absent", nil
+		} else if err != nil {
+			return "damaged", nil
+		}
+		have = sha256.Sum256(frame)
+	} else {
+		k := p.member().rootKind()
+		r, err := s.typedRoot(k, p.ID, p.Generation)
+		if errors.Is(err, k.none) {
+			return "absent", nil
+		} else if err != nil {
+			return "damaged", nil
+		}
+		have = r.commit
+	}
+	if hex.EncodeToString(have[:]) != p.Commitment {
+		return "other", nil
+	}
+	return "held", nil
+}
+
+// poolNeeds lists the chunks of a held part that base, if any, does not have.
+func (s *Store) poolNeeds(p, base *PoolPart) ([]bundleChunkDesc, error) {
+	k := p.member().rootKind()
+	if k == nil {
+		sp, err := s.planBundleSnapshot(p.ID)
+		return sp.plan, err
+	}
+	r, err := s.typedRoot(k, p.ID, p.Generation)
+	b := &bundleRoot{}
+	if err == nil && base != nil {
+		b, err = s.typedRoot(k, base.ID, base.Generation)
+	}
+	if err != nil {
+		return nil, err
+	}
+	if r.vol != nil {
+		if b.vol != nil && b.vol.geo != r.vol.geo {
+			b.vol = nil
+		}
+		return s.volNeeds(r.vol, b.vol)
+	}
+	return s.ftNeeds(r.tree, b.tree)
+}
+
+// poolDescribe counts what the parts hold together and takes the sample.
+func (s *Store) poolDescribe(parts []PoolPart, res *PoolReply) error {
+	var all []bundleChunkDesc
+	for i := range parts {
+		l, err := s.poolNeeds(&parts[i], nil)
+		if err != nil {
+			return fmt.Errorf("%s: %w", parts[i], err)
+		}
+		all = append(all, l...)
+	}
+	all, err := planBundleChunks(all)
+	if err != nil {
+		return err
+	}
+	res.Chunks = int64(len(all))
+	for i, c := range all {
+		if res.Bytes += int64(c.length); i < poolSampleMax { // digests are uniform, so the lowest ones are a fair sample
+			res.Sample = append(res.Sample, syncChunkDescriptor{hex.EncodeToString(c.sha[:]), int64(c.length)})
+		}
+	}
+	return nil
+}
+
+// poolVerify reads the parts' content, each chunk or object once, from unit from on, for about a slice of time. An object of a snapshot
+// is read as its readers do and compared with its own SHA-256, in whatever form it is stored; the content of a volume or
+// tree is read chunk by chunk.
+func (s *Store) poolVerify(parts, bases []PoolPart, from int, res *PoolReply) error {
+	hold := newArchivePinned()
+	defer hold.close()
+	type object struct {
+		v *SnapshotView
+		e *snapshotEntryV1
+	}
+	var objects []object
+	var chunks []bundleChunkDesc
+	for i := range parts {
+		p := &parts[i]
+		root := p.member().root()
+		if _, err := hold.open(s, &root); err != nil {
+			return err
+		}
+		if st, err := s.poolLook(p); err != nil || st != "held" { // looked at under the hold
+			return cmp.Or(err, fmt.Errorf("%w: pool: %s is %s", errVolumeConflict, p, st))
+		}
+		var base *PoolPart
+		if i < len(bases) && bases[i].ID != "" {
+			b := &bases[i]
+			if st, err := s.poolLook(b); err != nil {
+				return err
+			} else if st == "held" && b.Kind == p.Kind {
+				base = b
+			}
+		}
+		if p.Kind != "snapshot" {
+			if p.Kind == "tree" { // the directory structure as a whole
+				if err := hold.trees[volKey(p.ID, p.Generation)].Check(); err != nil {
+					return fmt.Errorf("%s: %w", p, err)
+				}
+			}
+			l, err := s.poolNeeds(p, base)
+			if err != nil {
+				return fmt.Errorf("%s: %w", p, err)
+			}
+			chunks = append(chunks, l...)
+			continue
+		}
+		seen := map[string]bool{}
+		if base != nil {
+			d, err := s.readSnapshot(base.ID)
+			if err != nil {
+				return err
+			}
+			for i := range d.Entries {
+				seen[d.Entries[i].ManifestUUID+d.Entries[i].ManifestSHA256] = true
+			}
+		}
+		d, err := s.readSnapshot(p.ID)
+		if err != nil {
+			return err
+		}
+		v := &SnapshotView{s: s, d: d}
+		for i := range d.Entries {
+			if e := &d.Entries[i]; !seen[e.ManifestUUID+e.ManifestSHA256] {
+				seen[e.ManifestUUID+e.ManifestSHA256] = true
+				objects = append(objects, object{v, e})
+			}
+		}
+	}
+	chunks, err := planBundleChunks(chunks)
+	if err != nil {
+		return err
+	}
+	units := len(objects) + len(chunks)
+	if from < 0 || from > units {
+		return fmt.Errorf("%w: pool: from=%d", errVolumeArgument, from)
+	}
+	var read atomic.Int64
+	for end := time.Now().Add(poolVerifySlice); from < units; {
+		if from > 0 && time.Now().After(end) {
+			res.Next = from
+			break
+		}
+		n := min(256, units-from)
+		if from < len(objects) {
+			n = min(n, len(objects)-from)
+			err = exportWorkers(n, func(i int, buf []byte) error {
+				o := objects[from+i]
+				size, err := o.v.prove(o.e, buf)
+				read.Add(size)
+				return err
+			})
+		} else {
+			errs := make([]error, n)
+			list := chunks[from-len(objects):][:n]
+			parallelForState(n, maintWorkers(), 1, func() *packHandles { return &packHandles{fds: &s.fds} }, (*packHandles).close, func(h *packHandles, i int) {
+				b, _, err := s.casReadOrVirtualH(list[i].sha, h)
+				if err == nil && len(b) != int(list[i].length) {
+					err = fmt.Errorf("%d bytes instead of %d", len(b), list[i].length)
+				}
+				if err != nil {
+					errs[i] = fmt.Errorf("chunk %x: %w", list[i].sha, err)
+				}
+				read.Add(int64(len(b)))
+			})
+			err = errors.Join(errs...)
+		}
+		if err != nil {
+			res.Damage = err.Error()
+			break
+		}
+		from += n
+		res.Chunks += int64(n)
+	}
+	res.Bytes = read.Load()
+	return nil
+}
+
+// prove reads an entry's object and compares it with its SHA-256.
+func (v *SnapshotView) prove(e *snapshotEntryV1, buf []byte) (int64, error) {
+	f, err := v.open(e)
+	if err != nil {
+		return 0, fmt.Errorf("%q: %w", e.Key, err)
+	}
+	h := sha256.New()
+	if _, err := io.CopyBuffer(struct{ io.Writer }{h}, io.NewSectionReader(f, 0, f.Size), buf); err != nil {
+		return 0, fmt.Errorf("%q: %w", f.Key, err)
+	}
+	if hex.EncodeToString(h.Sum(nil)) != f.sm.man.ObjectSHA256 {
+		return 0, fmt.Errorf("%q: content does not match the manifest digest", f.Key)
+	}
+	return f.Size, nil
+}
+
+// poolDrop deletes a part. A head goes only as the last generation of its volume or tree.
+func (s *Store) poolDrop(p *PoolPart) (string, error) {
+	st, err := s.poolLook(p)
+	if err != nil || st != "held" {
+		return st, err
+	}
+	if k := p.member().rootKind(); k == nil {
+		err = s.deleteSnapshot(p.ID)
+	} else {
+		var gens []uint64
+		if gens, err = s.rootGenerations(k, p.ID); err == nil {
+			switch {
+			case len(gens) > 1:
+				err = s.captureDrop(p.member())
+			case k == volumeKind:
+				err = s.VolumeDelete(p.ID)
+			default:
+				err = s.FileTreeDelete(p.ID)
+			}
+		}
+	}
+	if errors.Is(err, errVolumeBusy) || errors.Is(err, errSnapshotBusy) {
+		return "busy", nil
+	}
+	return "dropped", err
+}
+
+// PoolAnswer answers one request.
+func (s *Store) PoolAnswer(req PoolRequest) (res PoolReply, err error) {
+	res.StoreID = s.formatSnapshot().StoreID
+	for i := range req.Parts {
+		if !req.Parts[i].valid() {
+			return res, fmt.Errorf("%w: pool: malformed part %d", errVolumeArgument, i)
+		}
+	}
+	switch req.Op {
+	case "report":
+		res.Device, res.Used = poolDevice(s.root), s.allocatedBytes()
+		res.Free, res.Total, err = s.space.stat(s.root)
+	case "look":
+		for i := range req.Parts {
+			st, err := s.poolLook(&req.Parts[i])
+			if err != nil {
+				return res, err
+			}
+			res.States = append(res.States, st)
+		}
+	case "describe":
+		err = s.poolDescribe(req.Parts, &res)
+	case "sample":
+		if len(req.Sample) > poolSampleMax {
+			return res, fmt.Errorf("%w: pool: the sample is too large", errVolumeArgument)
+		}
+		for _, c := range req.Sample {
+			sum, err := decodeHexSHA256(c.SHA256)
+			if err != nil {
+				return res, fmt.Errorf("%w: pool: %v", errVolumeArgument, err)
+			}
+			if n, err := s.casStatOrVirtual(sum); err == nil && n == c.Length {
+				res.Chunks, res.Bytes = res.Chunks+1, res.Bytes+n
+			}
+		}
+	case "verify":
+		err = s.poolVerify(req.Parts, req.Bases, req.From, &res)
+	case "drop":
+		if s.sharedOpen {
+			return res, errors.New("pool: the store is open read-only")
+		}
+		for i := range req.Parts {
+			st, err := s.poolDrop(&req.Parts[i])
+			if err != nil {
+				return res, err
+			}
+			res.States = append(res.States, st)
+		}
+	default:
+		err = fmt.Errorf("%w: pool: unknown operation %q", errVolumeArgument, req.Op)
+	}
+	return res, err
+}
+
+func (srv *Server) handlePool(w http.ResponseWriter, r *http.Request, check payloadCheck) {
+	body, ok := readBufferedBodyLimit(w, r, zeros3PoolPath, check, 8<<20)
+	if !ok {
+		return
+	}
+	var req PoolRequest
+	err := volJSON(body, &req)
+	if err == nil && req.Version != poolVersion {
+		err = fmt.Errorf("%w: pool: request version %d is not supported (this build reads %d)", errVolumeArgument, req.Version, poolVersion)
+	}
+	var res PoolReply
+	if err == nil {
+		res, err = srv.store.PoolAnswer(req)
+	}
+	if err == nil {
+		writeSyncJSON(w, http.StatusOK, res)
+	} else if errors.Is(err, errNoSuchSnapshot) {
+		writeSnapshotLookupError(w, err)
+	} else {
+		writeVolumeError(w, err)
+	}
+}
+
+// ---- the catalog -------------------------------------------------------------------
+
+// PoolMember is one configured store.
+type PoolMember struct {
+	Name     string `json:"name"`
+	Endpoint string `json:"endpoint"`
+	StoreID  string `json:"store_id"`
+	Domain   string `json:"domain"`             // the operator's statement of what fails together
+	Capacity int64  `json:"capacity,omitempty"` // bytes the store may take, 0: its file system
+	State    string `json:"state,omitempty"`    // "": in use; draining: gets nothing, gives up what it has; lost
+}
+
+// PoolCopy is a member's copy of a root. It counts from Verified on.
+type PoolCopy struct {
+	Member   string    `json:"member"`
+	Made     []int     `json:"made,omitempty"` // the parts, by place, that were not there before the pool brought them
+	Verified time.Time `json:"verified,omitzero"`
+}
+
+// PoolRoot is one root and where it is. A capture's parts are its members and then its record.
+type PoolRoot struct {
+	Name   string     `json:"name"` // snapshot:ID, volume:ID@N, tree:ID@N or capture:ID@N
+	Parts  []PoolPart `json:"parts"`
+	Chunks int64      `json:"chunks"`
+	Bytes  int64      `json:"bytes"`
+	Added  time.Time  `json:"added"`
+	Drop   bool       `json:"drop,omitempty"` // to be forgotten; stays until every member has dropped it
+	Copies []PoolCopy `json:"copies,omitempty"`
+}
+
+func (r *PoolRoot) copyAt(member string) *PoolCopy {
+	for i := range r.Copies {
+		if r.Copies[i].Member == member {
+			return &r.Copies[i]
+		}
+	}
+	return nil
+}
+
+// PoolLineage is placed as a whole.
+type PoolLineage struct {
+	Name    string     `json:"name"` // snapshot:BUCKET/PREFIX, volume:ID, tree:ID or capture:ID
+	Members []string   `json:"members"`
+	Roots   []PoolRoot `json:"roots"` // oldest first
+}
+
+// PoolCatalog is the pool's record.
+type PoolCatalog struct {
+	Format   string        `json:"format"`
+	Version  int           `json:"version"`
+	ID       string        `json:"id"`
+	Name     string        `json:"name"`
+	Epoch    uint64        `json:"epoch"` // of the home
+	Seq      uint64        `json:"seq"`
+	Home     string        `json:"home"`
+	Copies   int           `json:"copies"`
+	Slack    int           `json:"slack_percent"`
+	Updated  time.Time     `json:"updated"`
+	Members  []PoolMember  `json:"members"`
+	Lineages []PoolLineage `json:"lineages"`
+}
+
+func (c *PoolCatalog) member(name string) *PoolMember {
+	for i := range c.Members {
+		if c.Members[i].Name == name {
+			return &c.Members[i]
+		}
+	}
+	return nil
+}
+
+func (c *PoolCatalog) lineage(name string) *PoolLineage {
+	for i := range c.Lineages {
+		if c.Lineages[i].Name == name {
+			return &c.Lineages[i]
+		}
+	}
+	return nil
+}
+
+func (l *PoolLineage) root(name string) *PoolRoot {
+	for i := range l.Roots {
+		if l.Roots[i].Name == name {
+			return &l.Roots[i]
+		}
+	}
+	return nil
+}
+
+// parsePoolCatalog reads a catalog whole or not at all: a field this build does not know would be lost by the next change.
+func parsePoolCatalog(b []byte) (*PoolCatalog, error) {
+	var head struct {
+		Format  string `json:"format"`
+		Version int    `json:"version"`
+	}
+	if err := json.Unmarshal(b, &head); err != nil || head.Format != poolFormat {
+		return nil, poolErr("not a pool catalog")
+	}
+	if head.Version != poolVersion {
+		return nil, poolErr("catalog version %d is not supported (this build reads %d)", head.Version, poolVersion)
+	}
+	c := &PoolCatalog{}
+	if err := volJSON(b, c); err != nil {
+		return nil, poolErr("damaged catalog: %v", err)
+	}
+	return c, c.check()
+}
+
+func (c *PoolCatalog) check() error {
+	bad := func(format string, a ...any) error { return poolErr("invalid catalog: "+format, a...) }
+	if !validSnapshotUUID(c.ID) || c.Epoch == 0 || c.Seq == 0 || c.Copies < 1 || c.Slack < 0 || c.member(c.Home) == nil {
+		return bad("header")
+	}
+	if len(c.Members) > poolMembersMax {
+		return bad("more than %d members", poolMembersMax)
+	}
+	names, stores := map[string]bool{}, map[string]bool{}
+	for i := range c.Members {
+		m := &c.Members[i]
+		if u, err := url.Parse(m.Endpoint); err != nil || u.Host == "" || u.User != nil || u.Scheme != "http" && u.Scheme != "https" {
+			return bad("member %q: the endpoint must be an http or https URL without credentials", m.Name)
+		}
+		if !validBuildJob(m.Name) || names[m.Name] || m.StoreID == "" || stores[m.StoreID] || m.Domain == "" || m.Capacity < 0 ||
+			m.State != "" && m.State != "draining" && m.State != "lost" {
+			return bad("member %q: names, store IDs and domains must be there, names and store IDs once", m.Name)
+		}
+		names[m.Name], stores[m.StoreID] = true, true
+	}
+	seen := map[string]bool{}
+	for i := range c.Lineages {
+		l := &c.Lineages[i]
+		if l.Name == "" || seen[l.Name] {
+			return bad("lineage %q", l.Name)
+		}
+		seen[l.Name] = true
+		for _, m := range l.Members {
+			if !names[m] {
+				return bad("lineage %s: no member %q", l.Name, m)
+			}
+		}
+		for j := range l.Roots {
+			r := &l.Roots[j]
+			if len(r.Parts) == 0 || seen[r.Name] {
+				return bad("root %q", r.Name)
+			}
+			seen[r.Name] = true
+			for k := range r.Parts {
+				if !r.Parts[k].valid() {
+					return bad("root %s: part %d", r.Name, k)
+				}
+			}
+			for _, x := range r.Copies {
+				if !names[x.Member] || slices.ContainsFunc(x.Made, func(k int) bool { return k < 0 || k >= len(r.Parts) }) {
+					return bad("root %s: copy at %q", r.Name, x.Member)
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// ---- placement ---------------------------------------------------------------------
+
+// PoolScore is a member's standing for one lineage.
+type PoolScore struct {
+	Member string  `json:"member"`
+	Domain string  `json:"domain"`
+	Weight int64   `json:"weight"` // bytes it may take
+	Used   int64   `json:"used"`
+	Free   int64   `json:"free"`
+	Held   float64 `json:"held"` // part of the content that it has, by the sample
+	Load   float64 `json:"load"` // its use over the pool's average
+	Chosen string  `json:"chosen,omitempty"`
+}
+
+// poolChoose picks want members out of cand for size bytes of lineage name, none in the domains of taken. The same
+// arguments give the same answer. It returns fewer if there are not enough.
+func poolChoose(name string, size int64, cand []PoolScore, taken []string, want, slack int) (out []string) {
+	var used, weight float64
+	for i := range cand {
+		used, weight = used+float64(cand[i].Used), weight+float64(max(cand[i].Weight, 1))
+	}
+	for i := range cand {
+		c := &cand[i]
+		if c.Load = 1; used > 0 {
+			c.Load = float64(c.Used) / float64(max(c.Weight, 1)) / (used / weight)
+		}
+	}
+	taken = slices.Clone(taken)
+	for len(out) < want {
+		best, why := -1, ""
+		var top [3]float64
+		for i := range cand {
+			c := &cand[i]
+			more := int64(float64(size) * (1 - c.Held))
+			if c.Chosen != "" || slices.Contains(taken, c.Domain) || more > c.Free-c.Weight/100 || c.Used+more > c.Weight {
+				continue // the last hundredth stays free
+			}
+			// What costs nothing there overloads nothing.
+			fits := c.Load <= 1+float64(slack)/100 || c.Held >= 1
+			h := sha256.Sum256([]byte("zeros3/pool\x00" + name + "\x00" + c.Member))
+			straw := -float64(max(c.Weight, 1)) / math.Log((float64(binary.BigEndian.Uint64(h[:])>>11)+0.5)/(1<<53))
+			rank, by := [3]float64{0, 0, straw}, "hash"
+			switch {
+			case !fits:
+				rank, by = [3]float64{-1, -c.Load, straw}, "least used"
+			case c.Held >= poolVoteMin:
+				rank, by = [3]float64{1, c.Held / max(c.Load, 1), straw}, "content"
+				if c.Held >= 1 {
+					rank[1] = 1
+				}
+			}
+			if best < 0 || slices.Compare(rank[:], top[:]) > 0 {
+				best, why, top = i, by, rank
+			}
+		}
+		if best < 0 {
+			break
+		}
+		cand[best].Chosen = why
+		taken = append(taken, cand[best].Domain)
+		out = append(out, cand[best].Member)
+	}
+	return out
+}
+
+// ---- the client --------------------------------------------------------------------
+
+// poolClient works on one pool. It reads the catalog from any member and changes it at the home.
+type poolClient struct {
+	base    syncClientConfig       // region, and the credentials of members that have none of their own
+	creds   map[string]Credentials // by member name or endpoint
+	workers int
+	link    int
+
+	cat     *PoolCatalog
+	etag    string               // at the home
+	away    map[string]error     // members that did not answer when the pool was opened
+	stamps  map[string]poolStamp // the copies' versions, by member
+	stale   map[string]error     // members that could not be given the newest catalog
+	reports map[string]*PoolReply
+}
+
+// poolStamp is a copy's version, kept beside it as metadata so that it can be compared without reading the copy.
+type poolStamp struct {
+	epoch, seq uint64
+	home, etag string
+}
+
+func (c *PoolCatalog) stamp() string { return fmt.Sprintf("%d %d %s", c.Epoch, c.Seq, c.Home) }
+
+func (a poolStamp) older(b poolStamp) bool {
+	return a.epoch < b.epoch || a.epoch == b.epoch && a.seq < b.seq
+}
+
+func (p *poolClient) at(name, endpoint string) syncClientConfig {
+	cfg := p.base
+	cfg.Endpoint = endpoint
+	for _, k := range []string{name, endpoint} {
+		if c, ok := p.creds[k]; ok {
+			cfg.Creds = c
+			break
+		}
+	}
+	return cfg
+}
+
+func (p *poolClient) cfg(member string) syncClientConfig {
+	return p.at(member, p.cat.member(member).Endpoint)
+}
+
+// poolAsk sends one request. The time limit is for those that answer at once.
+func poolAsk(cfg syncClientConfig, req PoolRequest) (res PoolReply, err error) {
+	req.Version = poolVersion
+	body, err := json.Marshal(req)
+	if err != nil {
+		return res, err
+	}
+	ctx := context.Background()
+	if req.Op == "report" || req.Op == "sample" {
+		var stop func()
+		ctx, stop = context.WithTimeout(ctx, poolAskTimeout)
+		defer stop()
+	}
+	resp, data, err := cfg.signAndDo(ctx, http.MethodPost, zeros3PoolPath, body, map[string]string{"Content-Type": "application/json"})
+	if err != nil {
+		return res, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return res, nativeError(resp, data)
+	}
+	return res, json.Unmarshal(data, &res)
+}
+
+// poolGreet asks a store who it is. want is the ID it must have ("": any).
+func poolGreet(cfg syncClientConfig, want string) (*PoolReply, error) {
+	res, err := poolAsk(cfg, PoolRequest{Op: "report"})
+	if no := (*peerRefusal)(nil); errors.As(err, &no) && no.status == http.StatusNotFound {
+		return nil, fmt.Errorf("%s does not offer pools: a newer zeros3 is needed there", cfg.Endpoint)
+	} else if err != nil {
+		return nil, err
+	}
+	if want != "" && res.StoreID != want {
+		return nil, fmt.Errorf("%s is store %s, not %s: another store answers at this address", cfg.Endpoint, res.StoreID, want)
+	}
+	return &res, nil
+}
+
+func poolKey(id string) string { return "/" + poolBucket + "/" + id + ".json" }
+
+// poolFetch reads a copy of the catalog (head: only its version). A stamp of epoch 0 means that there is none.
+func poolFetch(cfg syncClientConfig, id string, head bool) (st poolStamp, cat *PoolCatalog, err error) {
+	ctx, stop := context.WithTimeout(context.Background(), poolAskTimeout)
+	defer stop()
+	method := http.MethodGet
+	if head {
+		method = http.MethodHead
+	}
+	resp, data, err := cfg.signAndDo(ctx, method, poolKey(id), nil, nil)
+	switch {
+	case err != nil:
+		return st, nil, err
+	case resp.StatusCode == http.StatusNotFound:
+		return st, nil, nil
+	case resp.StatusCode != http.StatusOK:
+		return st, nil, fmt.Errorf("%s: %s", cfg.Endpoint, resp.Status)
+	}
+	if n, err := fmt.Sscanf(resp.Header.Get(poolMetaHeader), "%d %d %s", &st.epoch, &st.seq, &st.home); n != 3 || err != nil || st.epoch == 0 {
+		return st, nil, poolErr("the catalog at %s has no version", cfg.Endpoint)
+	}
+	st.etag = resp.Header.Get("ETag")
+	if head {
+		return st, nil, nil
+	}
+	if cat, err = parsePoolCatalog(data); err == nil && (cat.ID != id || cat.stamp() != fmt.Sprintf("%d %d %s", st.epoch, st.seq, st.home)) {
+		err = poolErr("the catalog at %s is not what its name and version say", cfg.Endpoint)
+	}
+	return st, cat, err
+}
+
+// poolStore writes the catalog over the copy with the ETag old ("": where none is). errPoolStale: another one is there.
+func poolStore(cfg syncClientConfig, cat *PoolCatalog, old string) (etag string, err error) {
+	body, err := json.Marshal(cat)
+	if err != nil {
+		return "", err
+	}
+	if len(body) > poolBodyMax {
+		return "", poolErr("the catalog would have %d bytes; the limit is %d", len(body), poolBodyMax)
+	}
+	h := map[string]string{"Content-Type": "application/json", poolMetaHeader: cat.stamp(), "If-None-Match": "*"}
+	if old != "" {
+		delete(h, "If-None-Match")
+		h["If-Match"] = old
+	}
+	for try := 0; ; try++ {
+		ctx, stop := context.WithTimeout(context.Background(), poolAskTimeout)
+		resp, data, err := cfg.signAndDo(ctx, http.MethodPut, poolKey(cat.ID), body, h)
+		stop()
+		if err != nil || resp.StatusCode == http.StatusPreconditionFailed { // a reply may be lost after the write
+			st, have, rerr := poolFetch(cfg, cat.ID, false)
+			if rerr == nil && have != nil {
+				if b, merr := json.Marshal(have); merr == nil && bytes.Equal(b, body) {
+					return st.etag, nil
+				}
+			}
+			return "", cmp.Or(err, errPoolStale)
+		}
+		if resp.StatusCode == http.StatusOK {
+			return resp.Header.Get("ETag"), nil
+		}
+		if resp.StatusCode != http.StatusNotFound || try > 0 {
+			return "", fmt.Errorf("%s: catalog: %s: %s", cfg.Endpoint, resp.Status, bytes.TrimSpace(data[:min(len(data), 300)]))
+		}
+		if resp, _, err := cfg.signAndDo(context.Background(), http.MethodPut, "/"+poolBucket, nil, nil); err != nil {
+			return "", err
+		} else if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusConflict {
+			return "", fmt.Errorf("%s: bucket %s: %s", cfg.Endpoint, poolBucket, resp.Status)
+		}
+	}
+}
+
+// each runs fn for every member that is not lost, at the same time.
+func (p *poolClient) each(fn func(m *PoolMember) error) map[string]error {
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	out := map[string]error{}
+	for i := range p.cat.Members {
+		if m := &p.cat.Members[i]; m.State != "lost" {
+			wg.Go(func() {
+				if err := fn(m); err != nil {
+					mu.Lock()
+					out[m.Name] = err
+					mu.Unlock()
+				}
+			})
+		}
+	}
+	wg.Wait()
+	return out
+}
+
+// open finds the pool at a member's endpoint; id chooses among several. The newest catalog that any member has says who is home
+// and must be there; a home that lost its newest state, restored from a backup for example, gets it back from a copy.
+func (p *poolClient) open(endpoint, id string) error {
+	first := p.at("", endpoint)
+	if id == "" {
+		ctx, stop := context.WithTimeout(context.Background(), poolAskTimeout)
+		defer stop()
+		resp, data, err := first.signAndDo(ctx, http.MethodGet, "/"+poolBucket+"?list-type=2", nil, nil)
+		if err != nil {
+			return err
+		}
+		var l struct {
+			Contents []struct{ Key string }
+		}
+		if resp.StatusCode == http.StatusNotFound {
+			return poolErr("%s is not a member of a pool", endpoint)
+		} else if resp.StatusCode != http.StatusOK {
+			return fmt.Errorf("%s: %s", endpoint, resp.Status)
+		} else if err := xml.Unmarshal(data, &l); err != nil {
+			return err
+		}
+		if len(l.Contents) != 1 {
+			return poolErr("%s has the catalogs of %d pools: choose one with -pool ID", endpoint, len(l.Contents))
+		}
+		id = strings.TrimSuffix(l.Contents[0].Key, ".json")
+	}
+	if !validSnapshotUUID(id) {
+		return poolErr("%q is not a pool's ID", id)
+	}
+	_, cat, err := poolFetch(first, id, false)
+	if err != nil {
+		return err
+	}
+	if cat == nil {
+		return poolErr("%s has no pool %s", endpoint, id)
+	}
+	for round := 0; ; round++ {
+		p.cat, p.stamps, p.stale, p.reports = cat, map[string]poolStamp{}, map[string]error{}, map[string]*PoolReply{}
+		var mu sync.Mutex
+		p.away = p.each(func(m *PoolMember) error {
+			r, err := poolGreet(p.cfg(m.Name), m.StoreID)
+			var st poolStamp
+			if err == nil {
+				st, _, err = poolFetch(p.cfg(m.Name), id, true)
+			}
+			if err == nil {
+				mu.Lock()
+				p.stamps[m.Name], p.reports[m.Name] = st, r
+				mu.Unlock()
+			}
+			return err
+		})
+		best, from := poolStamp{epoch: cat.Epoch, seq: cat.Seq, home: cat.Home}, ""
+		for _, name := range slices.Sorted(maps.Keys(p.stamps)) {
+			st := p.stamps[name]
+			if st.epoch == best.epoch && st.home != best.home {
+				return poolErr("%s and %s both say that they are home in epoch %d; decide with: pool home -unreachable NAME", best.home, st.home, st.epoch)
+			}
+			if best.older(st) {
+				best, from = st, name
+			}
+		}
+		if from == "" {
+			break
+		}
+		if round == 5 {
+			return poolErr("the catalog keeps changing")
+		}
+		if _, cat, err = poolFetch(p.cfg(from), id, false); err != nil || cat == nil {
+			return cmp.Or(err, errPoolStale)
+		}
+	}
+	p.etag = ""
+	home, ok := p.stamps[p.cat.Home]
+	if !ok {
+		return nil // for reading only
+	}
+	if now := (poolStamp{epoch: p.cat.Epoch, seq: p.cat.Seq}); home.older(now) {
+		if home.etag, err = poolStore(p.cfg(p.cat.Home), p.cat, home.etag); err != nil {
+			return fmt.Errorf("home %s: %w", p.cat.Home, err)
+		}
+		p.stamps[p.cat.Home] = poolStamp{now.epoch, now.seq, p.cat.Home, home.etag}
+	}
+	p.etag = home.etag
+	return nil
+}
+
+// change applies fn to the catalog and commits it at the home; if somebody else changed it meanwhile, fn sees their state. Then the copies follow.
+func (p *poolClient) change(fn func(c *PoolCatalog) error) error {
+	if p.etag == "" {
+		return poolErr("the home, %s, cannot be reached (%v): nothing can be changed. If it is gone: pool home -unreachable NAME", p.cat.Home, p.away[p.cat.Home])
+	}
+	for try := 0; ; try++ {
+		b, err := json.Marshal(p.cat)
+		if err != nil {
+			return err
+		}
+		next, err := parsePoolCatalog(b) // a copy to work on
+		if err != nil {
+			return err
+		}
+		home := next.Home
+		if err := fn(next); err != nil {
+			return err
+		}
+		next.Seq++
+		next.Updated = time.Now().UTC()
+		if err := next.check(); err != nil {
+			return err
+		}
+		fireTestHook(hookPoolChange)
+		etag, err := poolStore(p.cfg(home), next, p.etag)
+		if err == nil {
+			p.cat, p.etag = next, etag
+			p.stamps[home] = poolStamp{next.Epoch, next.Seq, next.Home, etag}
+			break
+		}
+		if !errors.Is(err, errPoolStale) || try == 20 {
+			return fmt.Errorf("home %s: %w", home, err)
+		}
+		st, cat, err := poolFetch(p.cfg(home), p.cat.ID, false)
+		if err != nil || cat == nil {
+			return cmp.Or(err, errPoolStale)
+		}
+		if cat.Home != home {
+			return poolErr("%s is the home now: run this again", cat.Home)
+		}
+		p.cat, p.etag = cat, st.etag
+	}
+	p.spread()
+	return nil
+}
+
+const hookPoolChange = "pool-change"
+
+// spread gives every member the catalog that the home has.
+func (p *poolClient) spread() {
+	now := poolStamp{epoch: p.cat.Epoch, seq: p.cat.Seq}
+	var mu sync.Mutex
+	p.stale = p.each(func(m *PoolMember) error {
+		mu.Lock()
+		st, err := p.stamps[m.Name], p.away[m.Name]
+		mu.Unlock()
+		for try := 0; err == nil && st.older(now); try++ {
+			var etag string
+			if etag, err = poolStore(p.cfg(m.Name), p.cat, st.etag); err == nil {
+				st = poolStamp{now.epoch, now.seq, p.cat.Home, etag}
+			} else if errors.Is(err, errPoolStale) && try < 5 {
+				st, _, err = poolFetch(p.cfg(m.Name), p.cat.ID, true)
+			}
+		}
+		if err == nil {
+			mu.Lock()
+			p.stamps[m.Name] = st
+			mu.Unlock()
+		}
+		return err
+	})
+	if st := p.stamps[p.cat.Home]; p.etag != "" && st.etag != "" {
+		p.etag = st.etag // the home may be a new one
+	}
+}
+
+// hold gives members the parts of a request in one message each and returns the states, "" where a member did not answer.
+func (p *poolClient) look(member string, parts []PoolPart) ([]string, error) {
+	if err := p.away[member]; err != nil {
+		return nil, err
+	}
+	res, err := poolAsk(p.cfg(member), PoolRequest{Op: "look", Parts: parts})
+	if err == nil && (len(res.States) != len(parts) || res.StoreID != p.cat.member(member).StoreID) {
+		err = poolErr("%s gave an answer to another question", member)
+	}
+	return res.States, err
+}
+
+// poolVerifyAt has the store behind cfg read the parts, but for what the bases have.
+func poolVerifyAt(cfg syncClientConfig, parts, bases []PoolPart) (read int64, err error) {
+	for from := 0; ; {
+		res, err := poolAsk(cfg, PoolRequest{Op: "verify", Parts: parts, Bases: bases, From: from})
+		if err != nil {
+			return read, err
+		}
+		if read += res.Bytes; res.Damage != "" {
+			return read, poolErr("damaged: %s", res.Damage)
+		} else if res.Next == 0 {
+			return read, nil
+		} else if res.Next <= from {
+			return read, poolErr("verification at %s does not advance", cfg.Endpoint)
+		}
+		from = res.Next
+	}
+}
+
+// PoolMoved is what one copy cost.
+type PoolMoved struct {
+	Root     string `json:"root"`
+	From     string `json:"from,omitempty"`
+	To       string `json:"to"`
+	Chunks   int    `json:"chunks_sent"`
+	Bytes    int64  `json:"bytes_sent"`
+	Wire     int64  `json:"wire_bytes"`
+	Verified int64  `json:"verified_bytes"` // read back
+}
+
+// bring moves a root's parts from one store to another and has them read there.
+func (p *poolClient) bring(r *PoolRoot, bases []PoolPart, from, to syncClientConfig) (m PoolMoved, err error) {
+	m.Root = r.Name
+	for i := range r.Parts {
+		x := &r.Parts[i]
+		if err := p.gives(from, x); err != nil {
+			return m, fmt.Errorf("%s: %w", x, err)
+		}
+		cfg := rootTransferConfig{Source: from, Dest: to, Snapshot: x.Kind == "snapshot", ID: x.ID, Generation: x.Generation, Workers: p.workers, WireMbit: p.link}
+		cfg.Kind = x.member().rootKind()
+		t, err := transferRoot(cfg)
+		m.Chunks, m.Bytes, m.Wire = m.Chunks+t.Chunks, m.Bytes+t.Bytes, m.Wire+t.Wire
+		if err == nil && t.Commitment != x.Commitment {
+			err = poolErr("the store sent %s, the pool knows %s", t.Commitment, x.Commitment)
+		}
+		if err != nil {
+			return m, fmt.Errorf("%s: %w", x, err)
+		}
+	}
+	fireTestHook(hookPoolBrought)
+	m.Verified, err = poolVerifyAt(to, r.Parts, bases)
+	if err != nil {
+		err = fmt.Errorf("%s: verification at %s: %w", r.Name, to.Endpoint, err)
+	}
+	return m, err
+}
+
+const hookPoolBrought = "pool-brought"
+
+// gives checks that the store has this very part before anything of it is taken.
+func (p *poolClient) gives(cfg syncClientConfig, x *PoolPart) error {
+	res, err := poolAsk(cfg, PoolRequest{Op: "look", Parts: []PoolPart{*x}})
+	if err == nil && (len(res.States) != 1 || res.States[0] != "held") {
+		err = poolErr("%s does not have it (%s)", cfg.Endpoint, strings.Join(res.States, ""))
+	}
+	return err
+}
+
+// poolBases finds, for each part of r, the part of have, roots that are verified at the same store, oldest first, that is likely
+// to share most with it.
+func poolBases(r *PoolRoot, have []*PoolRoot) []PoolPart {
+	out := make([]PoolPart, len(r.Parts))
+	for k, x := range r.Parts {
+		for j := len(have) - 1; j >= 0 && out[k].ID == ""; j-- {
+			for q, y := range have[j].Parts {
+				if y.Kind == x.Kind && (y.ID == x.ID && y.Generation <= x.Generation || y.Kind == "snapshot" && q == k) {
+					out[k] = y
+				}
+			}
+		}
+	}
+	return out
+}
+
+// reconcile brings a lineage to what the pool promises: members are chosen where some are missing, each gets the roots
+// that it lacks, oldest first, and what a former member has goes once the others are verified. from, if not nil, is a source before
+// the members. With check, copies that are recorded as verified are asked for too.
+func (p *poolClient) reconcile(name string, from *syncClientConfig, check bool) (moved []PoolMoved, err error) {
+	l := p.cat.lineage(name)
+	if l == nil {
+		return nil, poolErr("no lineage %s", name)
+	}
+	// Who keeps it.
+	var stay, taken []string
+	for _, m := range l.Members {
+		if x := p.cat.member(m); x.State == "" {
+			stay, taken = append(stay, m), append(taken, x.Domain)
+		}
+	}
+	if len(stay) < p.cat.Copies {
+		scores, err := p.scores(l, from)
+		if err != nil {
+			return nil, err
+		}
+		var size int64
+		for i := range l.Roots {
+			size = max(size, l.Roots[i].Bytes)
+		}
+		scores = slices.DeleteFunc(scores, func(s PoolScore) bool { return slices.Contains(stay, s.Member) })
+		stay = append(stay, poolChoose(name, size, scores, taken, p.cat.Copies-len(stay), p.cat.Slack)...)
+	}
+	// What each has. What it lacks is recorded first: whatever happens then, the pool knows what it created.
+	var errs []error
+	type place struct{ member, root string }
+	states := map[place][]string{}
+	made := map[place][]int{}
+	asked := map[string]bool{}
+	for _, m := range stay {
+		var parts []PoolPart
+		var roots []*PoolRoot
+		for i := range l.Roots {
+			r := &l.Roots[i]
+			if c := r.copyAt(m); !r.Drop && (check || c == nil || c.Verified.IsZero()) {
+				roots, parts = append(roots, r), append(parts, r.Parts...)
+			}
+		}
+		if len(roots) == 0 {
+			continue
+		}
+		st, err := p.look(m, parts)
+		if err != nil {
+			errs = append(errs, fmt.Errorf("%s: %w", m, err))
+			continue
+		}
+		asked[m] = true
+		for _, r := range roots {
+			k := place{m, r.Name}
+			states[k], st = st[:len(r.Parts)], st[len(r.Parts):]
+			if i := slices.Index(states[k], "other"); i >= 0 {
+				return nil, poolErr("%s has something else under the name %s", m, r.Parts[i])
+			}
+			if r.copyAt(m) == nil {
+				made[k] = []int{}
+				for i, x := range states[k] {
+					if x == "absent" {
+						made[k] = append(made[k], i)
+					}
+				}
+			}
+		}
+	}
+	if !slices.Equal(stay, l.Members) || len(made) > 0 {
+		was := l.Members
+		if err := p.change(func(c *PoolCatalog) error {
+			l := c.lineage(name)
+			if l == nil || !slices.Equal(l.Members, was) {
+				return poolErr("%s was placed by somebody else meanwhile: run this again", name)
+			}
+			l.Members = stay
+			for i := range l.Roots {
+				r := &l.Roots[i]
+				for _, m := range stay {
+					if mine, ok := made[place{m, r.Name}]; ok && r.copyAt(m) == nil {
+						r.Copies = append(r.Copies, PoolCopy{Member: m, Made: mine})
+					}
+				}
+			}
+			return nil
+		}); err != nil {
+			return nil, err
+		}
+		l = p.cat.lineage(name)
+	}
+	// Bring it.
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	done := map[place]bool{}
+	for _, m := range stay {
+		if !asked[m] {
+			continue
+		}
+		wg.Go(func() {
+			var have []*PoolRoot
+			for i := range l.Roots {
+				r := &l.Roots[i]
+				st, look := states[place{m, r.Name}]
+				here := !slices.ContainsFunc(st, func(x string) bool { return x != "held" })
+				if c := r.copyAt(m); r.Drop || c == nil {
+					continue // or somebody else's, who will bring it
+				} else if !c.Verified.IsZero() && (!look || here) {
+					have = append(have, r)
+					continue
+				}
+				x, err := p.bringFromAny(r, m, here, poolBases(r, have), from)
+				mu.Lock()
+				if err != nil {
+					errs = append(errs, fmt.Errorf("%s: %w", m, err))
+				} else {
+					moved, have = append(moved, x), append(have, r)
+					done[place{m, r.Name}] = true
+				}
+				mu.Unlock()
+				if err == nil || errors.Is(err, errPoolNowhere) {
+					continue
+				}
+				// A later generation would shut this one out for good, unless one is there already.
+				if !slices.ContainsFunc(l.Roots[i+1:], func(o PoolRoot) bool { return slices.Contains(states[place{m, o.Name}], "held") }) {
+					return
+				}
+			}
+		})
+	}
+	wg.Wait()
+	for _, x := range moved {
+		if r := p.reports[x.To]; r != nil {
+			r.Used, r.Free = r.Used+x.Bytes, r.Free-x.Bytes
+		}
+	}
+	if len(done) > 0 {
+		now := time.Now().UTC()
+		if err := p.change(func(c *PoolCatalog) error {
+			l := c.lineage(name)
+			if l == nil {
+				return poolErr("%s was forgotten meanwhile", name)
+			}
+			for i := range l.Roots {
+				for k := range l.Roots[i].Copies {
+					if x := &l.Roots[i].Copies[k]; done[place{x.Member, l.Roots[i].Name}] {
+						x.Verified = now
+					}
+				}
+			}
+			return nil
+		}); err != nil {
+			return moved, errors.Join(append(errs, err)...)
+		}
+	}
+	if err := p.sweep(name); err != nil {
+		errs = append(errs, err)
+	}
+	if n := p.cat.Copies - len(stay); n > 0 {
+		errs = append(errs, poolErr("%s: %d more members in other domains, with room, are needed", name, n))
+	}
+	slices.SortStableFunc(moved, func(a, b PoolMoved) int { return cmp.Compare(a.To, b.To) })
+	return moved, errors.Join(errs...)
+}
+
+var errPoolNowhere = errors.New("pool: no store is known to have it")
+
+// bringFromAny brings r to member m from the first store that manages to give it. What is there already only has to be read.
+func (p *poolClient) bringFromAny(r *PoolRoot, m string, here bool, bases []PoolPart, from *syncClientConfig) (x PoolMoved, err error) {
+	if here {
+		x = PoolMoved{Root: r.Name, To: m}
+		x.Verified, err = poolVerifyAt(p.cfg(m), r.Parts, bases)
+		return x, err
+	}
+	var errs []error
+	try := func(name string, src syncClientConfig) bool {
+		var err error
+		if x, err = p.bring(r, bases, src, p.cfg(m)); err != nil {
+			errs = append(errs, fmt.Errorf("from %s: %w", name, err))
+			return false
+		}
+		x.From, x.To = name, m
+		return true
+	}
+	if from != nil && from.Endpoint != p.cfg(m).Endpoint && try(from.Endpoint, *from) {
+		return x, nil
+	}
+	for _, h := range p.holders(r) {
+		if h != m && try(h, p.cfg(h)) {
+			return x, nil
+		}
+	}
+	if !slices.ContainsFunc(r.Copies, func(c PoolCopy) bool {
+		return !c.Verified.IsZero() && c.Member != m && p.cat.member(c.Member).State != "lost"
+	}) {
+		errs = append(errs, fmt.Errorf("%s: %w", r.Name, errPoolNowhere))
+	} else if len(errs) == 0 {
+		errs = append(errs, poolErr("%s: no member that answers has it", r.Name))
+	}
+	return x, errors.Join(errs...)
+}
+
+// holders are the reachable members with a verified copy of r, the least used first.
+func (p *poolClient) holders(r *PoolRoot) (out []string) {
+	for _, c := range r.Copies {
+		if m := p.cat.member(c.Member); !c.Verified.IsZero() && m.State != "lost" && p.away[c.Member] == nil {
+			out = append(out, c.Member)
+		}
+	}
+	slices.SortStableFunc(out, func(a, b string) int { return cmp.Compare(p.reports[a].Used, p.reports[b].Used) })
+	return out
+}
+
+// scores asks the members in use what they have of the lineage's newest root.
+func (p *poolClient) scores(l *PoolLineage, from *syncClientConfig) (out []PoolScore, err error) {
+	r := &l.Roots[len(l.Roots)-1]
+	var src []syncClientConfig
+	if from != nil {
+		src = append(src, *from)
+	}
+	for _, h := range p.holders(r) {
+		src = append(src, p.cfg(h))
+	}
+	var about PoolReply
+	err = poolErr("no store that can be reached has %s", r.Name)
+	for _, s := range src {
+		if about, err = poolAsk(s, PoolRequest{Op: "describe", Parts: r.Parts}); err == nil {
+			break
+		}
+	}
+	if err != nil {
+		return nil, err
+	}
+	return p.scoresFor(about.Sample), nil
+}
+
+func (p *poolClient) scoresFor(sample []syncChunkDescriptor) (out []PoolScore) {
+	var mu sync.Mutex
+	p.each(func(m *PoolMember) error {
+		rep := p.reports[m.Name]
+		if m.State != "" || rep == nil {
+			return nil
+		}
+		s := PoolScore{Member: m.Name, Domain: m.Domain, Weight: rep.Total, Used: rep.Used, Free: rep.Free}
+		if m.Capacity > 0 {
+			s.Weight = min(m.Capacity, rep.Total)
+		}
+		if res, err := poolAsk(p.cfg(m.Name), PoolRequest{Op: "sample", Sample: sample}); err != nil {
+			return err
+		} else if len(sample) == 0 {
+			s.Held = 1
+		} else {
+			s.Held = float64(res.Chunks) / float64(len(sample))
+		}
+		mu.Lock()
+		out = append(out, s)
+		mu.Unlock()
+		return nil
+	})
+	slices.SortFunc(out, func(a, b PoolScore) int { return cmp.Compare(a.Member, b.Member) })
+	return out
+}
+
+// sweep removes what a lineage no longer needs: roots to be forgotten, everywhere, and copies of former members once
+// the present ones are verified. Only what the pool created there, and no other root there needs, is deleted.
+func (p *poolClient) sweep(name string) error {
+	l := p.cat.lineage(name)
+	if l == nil {
+		return nil
+	}
+	leaves := func(r *PoolRoot, c *PoolCopy) bool {
+		if r.Drop {
+			return true
+		}
+		if slices.Contains(l.Members, c.Member) {
+			return false
+		}
+		n := 0
+		for _, o := range r.Copies {
+			if !o.Verified.IsZero() && slices.Contains(l.Members, o.Member) {
+				n++
+			}
+		}
+		return n >= p.cat.Copies
+	}
+	gone := map[[2]string]bool{}
+	kept := map[string][]PoolPart{} // by member: made for a root that goes, needed by another, which inherits it
+	var errs []error
+	for i := range l.Roots {
+		r := &l.Roots[i]
+		for k := range r.Copies {
+			c := &r.Copies[k]
+			if !leaves(r, c) {
+				continue
+			}
+			if p.cat.member(c.Member).State == "lost" {
+				gone[[2]string{c.Member, r.Name}] = true
+				continue
+			}
+			if err := p.away[c.Member]; err != nil {
+				errs = append(errs, fmt.Errorf("%s keeps %s until it answers: %w", c.Member, r.Name, err))
+				continue
+			}
+			needed := map[PoolPart]bool{}
+			for li := range p.cat.Lineages {
+				for ri := range p.cat.Lineages[li].Roots {
+					o := &p.cat.Lineages[li].Roots[ri]
+					if oc := o.copyAt(c.Member); oc != nil && o != r && !gone[[2]string{c.Member, o.Name}] {
+						for _, x := range o.Parts {
+							needed[x] = true
+						}
+					}
+				}
+			}
+			ok := true
+			for _, k := range slices.Backward(c.Made) { // the record of a capture before its members
+				x := r.Parts[k]
+				if needed[x] {
+					kept[c.Member] = append(kept[c.Member], x)
+					continue
+				}
+				res, err := poolAsk(p.cfg(c.Member), PoolRequest{Op: "drop", Parts: []PoolPart{x}})
+				if err == nil && res.States[0] == "busy" {
+					err = poolErr("in use there, or the newest generation of others")
+				}
+				if err != nil {
+					errs, ok = append(errs, fmt.Errorf("%s keeps %s: %w", c.Member, x, err)), false
+				}
+			}
+			if ok {
+				gone[[2]string{c.Member, r.Name}] = true
+			}
+		}
+	}
+	if len(gone) > 0 || slices.ContainsFunc(l.Roots, func(r PoolRoot) bool { return r.Drop && len(r.Copies) == 0 }) {
+		if err := p.change(func(c *PoolCatalog) error {
+			for li := range c.Lineages {
+				for ri := range c.Lineages[li].Roots {
+					r := &c.Lineages[li].Roots[ri]
+					for k := range r.Copies {
+						o := &r.Copies[k]
+						for i, x := range r.Parts {
+							if !gone[[2]string{o.Member, r.Name}] && slices.Contains(kept[o.Member], x) && !slices.Contains(o.Made, i) {
+								o.Made = append(o.Made, i)
+								slices.Sort(o.Made)
+							}
+						}
+					}
+				}
+			}
+			i := slices.IndexFunc(c.Lineages, func(x PoolLineage) bool { return x.Name == name })
+			if i < 0 {
+				return nil
+			}
+			l := &c.Lineages[i]
+			for j := range l.Roots {
+				r := &l.Roots[j]
+				r.Copies = slices.DeleteFunc(r.Copies, func(x PoolCopy) bool { return gone[[2]string{x.Member, r.Name}] })
+			}
+			l.Roots = slices.DeleteFunc(l.Roots, func(r PoolRoot) bool { return r.Drop && len(r.Copies) == 0 })
+			if len(l.Roots) == 0 {
+				c.Lineages = slices.Delete(c.Lineages, i, i+1)
+			}
+			return nil
+		}); err != nil {
+			errs = append(errs, err)
+		}
+	}
+	return errors.Join(errs...)
+}
+
+// poolRootAt finds out what a root's name means at a store: its parts with their commitments, its lineage and its size.
+func poolRootAt(cfg syncClientConfig, name string) (r PoolRoot, lineage string, sample []syncChunkDescriptor, err error) {
+	bad := func() (PoolRoot, string, []syncChunkDescriptor, error) {
+		return r, "", nil, poolErr("%q is none of snapshot:ID, volume:ID[@N], tree:ID[@N] and capture:ID[@N]", name)
+	}
+	kind, id, _ := strings.Cut(name, ":")
+	id, g, given := strings.Cut(id, "@")
+	gen, gerr := uint64(0), error(nil)
+	if given {
+		if gen, gerr = strconv.ParseUint(g, 10, 64); gen == 0 || kind == "snapshot" {
+			return bad()
+		}
+	}
+	if gerr != nil || !validSnapshotUUID(id) {
+		return bad()
+	}
+	switch kind {
+	case "snapshot":
+		frame, err := rootSnapCall(cfg, http.MethodGet, url.Values{"snapshot": {id}}, nil, nil)
+		if err != nil {
+			return r, "", nil, err
+		}
+		d, err := decodeSnapshotDescriptor(frame)
+		if err != nil {
+			return r, "", nil, err
+		}
+		sum := sha256.Sum256(frame)
+		r.Name, lineage = "snapshot:"+id, "snapshot:"+strings.TrimSuffix(d.SourceBucket+"/"+d.SourcePrefix, "/")
+		r.Parts = []PoolPart{{Kind: "snapshot", ID: id, Commitment: hex.EncodeToString(sum[:])}}
+	case "volume", "tree":
+		raw, err := rootCall(cfg, http.MethodGet, url.Values{kind: {id}, "generation": {fmt.Sprint(gen)}}, nil, nil)
+		if err != nil {
+			return r, "", nil, err
+		}
+		x, err := parseTypedRoot(raw)
+		if err != nil {
+			return r, "", nil, err
+		}
+		if x.kind.name() != kind || x.id != id {
+			return r, "", nil, poolErr("the store sent another root")
+		}
+		lineage = kind + ":" + id
+		r.Name = fmt.Sprintf("%s@%d", lineage, x.gen)
+		r.Parts = []PoolPart{{kind, id, x.gen, hex.EncodeToString(x.commit[:])}}
+	case "capture":
+		c, err := captureGet(cfg, id, gen, true)
+		if err == nil && len(c.Missing) > 0 {
+			err = poolErr("the store no longer has all of it: %s", strings.Join(c.Missing, "; "))
+		}
+		if err != nil {
+			return r, "", nil, err
+		}
+		lineage = "capture:" + id
+		r.Name = fmt.Sprintf("%s@%d", lineage, c.Generation)
+		for i := range c.Members {
+			m := &c.Members[i]
+			r.Parts = append(r.Parts, PoolPart{m.Kind, m.ID, m.Generation, m.Commitment})
+		}
+		r.Parts = append(r.Parts, PoolPart{"tree", c.Series, c.Generation, c.Commitment})
+	default:
+		return bad()
+	}
+	about, err := poolAsk(cfg, PoolRequest{Op: "describe", Parts: r.Parts})
+	r.Chunks, r.Bytes, r.Added = about.Chunks, about.Bytes, time.Now().UTC()
+	return r, lineage, about.Sample, err
+}
+
+// PoolPut is the result of placing one root.
+type PoolPut struct {
+	Root    string      `json:"root"`
+	Lineage string      `json:"lineage"`
+	Bytes   int64       `json:"bytes"`
+	Members []string    `json:"members"`
+	Scores  []PoolScore `json:"scores,omitempty"` // of a new lineage
+	Moved   []PoolMoved `json:"moved,omitempty"`
+}
+
+// put gives a root of the store at from its copies. With dry it only says where they would go.
+func (p *poolClient) put(from syncClientConfig, name string, dry bool) (res PoolPut, err error) {
+	r, lineage, sample, err := poolRootAt(from, name)
+	if err != nil {
+		return res, fmt.Errorf("%s: %w", from.Endpoint, err)
+	}
+	res.Root, res.Lineage, res.Bytes = r.Name, lineage, r.Bytes
+	l := p.cat.lineage(lineage)
+	if l != nil {
+		if old := l.root(r.Name); old != nil {
+			if !slices.Equal(old.Parts, r.Parts) {
+				return res, poolErr("the pool knows another %s: this is not the same history", r.Name)
+			}
+			if old.Drop {
+				return res, poolErr("%s is being forgotten", r.Name)
+			}
+		} else if last := &l.Roots[len(l.Roots)-1]; r.Parts[0].Kind != "snapshot" || len(r.Parts) > 1 {
+			if a, b := last.Parts[len(last.Parts)-1], r.Parts[len(r.Parts)-1]; a.Generation > b.Generation {
+				return res, poolErr("the pool has %s, a later generation; older ones cannot follow it", last.Name)
+			}
+		}
+		res.Members = l.Members
+	} else {
+		res.Scores = p.scoresFor(sample)
+		if res.Members = poolChoose(lineage, r.Bytes, res.Scores, nil, p.cat.Copies, p.cat.Slack); len(res.Members) == 0 {
+			return res, poolErr("no member has room for %d bytes", r.Bytes)
+		}
+	}
+	if dry {
+		return res, nil
+	}
+	if l == nil || l.root(r.Name) == nil {
+		if err := p.change(func(c *PoolCatalog) error {
+			x := c.lineage(lineage)
+			if x == nil {
+				c.Lineages = append(c.Lineages, PoolLineage{Name: lineage, Members: res.Members})
+				x = &c.Lineages[len(c.Lineages)-1]
+			}
+			if x.root(r.Name) == nil {
+				x.Roots = append(x.Roots, r)
+			}
+			return nil
+		}); err != nil {
+			return res, err
+		}
+	}
+	res.Moved, err = p.reconcile(lineage, &from, false)
+	if l := p.cat.lineage(lineage); l != nil {
+		res.Members = l.Members
+	}
+	return res, err
+}
+
+// PoolStatus is what the members say about the catalog.
+type PoolStatus struct {
+	Pool    string             `json:"pool"`
+	Name    string             `json:"name"`
+	Home    string             `json:"home"`
+	Epoch   uint64             `json:"epoch"`
+	Seq     uint64             `json:"seq"`
+	Copies  int                `json:"copies"`
+	Members []PoolMemberStatus `json:"members"`
+	Roots   int                `json:"roots"`
+	Bytes   int64              `json:"bytes"` // of the roots, each for itself
+	Whole   int                `json:"whole"` // roots with all their verified copies
+	Skew    float64            `json:"skew"`  // the fullest member's use over the average
+	Short   []PoolShort        `json:"short,omitempty"`
+	Notes   []string           `json:"notes,omitempty"`
+}
+
+type PoolMemberStatus struct {
+	Name     string `json:"name"`
+	Endpoint string `json:"endpoint"`
+	Domain   string `json:"domain"`
+	State    string `json:"state,omitempty"`
+	Error    string `json:"error,omitempty"`
+	Catalog  string `json:"catalog"` // current, behind, or none
+	Used     int64  `json:"used_bytes"`
+	Free     int64  `json:"free_bytes"`
+	Lineages int    `json:"lineages"`
+	Roots    int    `json:"roots"`
+	Read     int64  `json:"read_bytes,omitempty"` // with deep
+}
+
+// PoolShort is a root that has less than the pool promises.
+type PoolShort struct {
+	Root string            `json:"root"`
+	Have []string          `json:"have"` // members
+	Why  map[string]string `json:"why,omitempty"`
+	Lost bool              `json:"lost,omitempty"` // no member that answers has it
+}
+
+// status asks every member for every copy that the catalog lists. deep has them read each byte.
+func (p *poolClient) status(deep bool) (st PoolStatus, err error) {
+	c := p.cat
+	st = PoolStatus{Pool: c.ID, Name: c.Name, Home: c.Home, Epoch: c.Epoch, Seq: c.Seq, Copies: c.Copies, Members: make([]PoolMemberStatus, len(c.Members))}
+	type copyOf struct {
+		r *PoolRoot
+		l *PoolLineage
+	}
+	why := make([]map[string]string, len(c.Members)) // by root
+	var wg sync.WaitGroup
+	devices := map[string][]string{}
+	for i := range c.Members {
+		m, x := &c.Members[i], &st.Members[i]
+		*x = PoolMemberStatus{Name: m.Name, Endpoint: m.Endpoint, Domain: m.Domain, State: m.State, Catalog: "none"}
+		why[i] = map[string]string{}
+		var mine []copyOf
+		for li := range c.Lineages {
+			l := &c.Lineages[li]
+			n := len(mine)
+			for ri := range l.Roots {
+				if r := &l.Roots[ri]; !r.Drop && r.copyAt(m.Name) != nil {
+					mine = append(mine, copyOf{r, l})
+				}
+			}
+			if len(mine) > n {
+				x.Lineages++
+			}
+		}
+		x.Roots = len(mine)
+		if s, ok := p.stamps[m.Name]; ok && s.epoch > 0 {
+			if x.Catalog = "behind"; s.epoch == c.Epoch && s.seq == c.Seq {
+				x.Catalog = "current"
+			}
+		}
+		down := p.away[m.Name]
+		if m.State == "lost" {
+			down = errors.New("lost")
+		}
+		if rep := p.reports[m.Name]; rep != nil && down == nil {
+			x.Used, x.Free = rep.Used, rep.Free
+			if rep.Device != "" {
+				devices[rep.Device] = append(devices[rep.Device], m.Name)
+			}
+		} else if down != nil {
+			x.Error = down.Error()
+			for _, o := range mine {
+				why[i][o.r.Name] = x.Error
+			}
+			continue
+		}
+		wg.Go(func() {
+			var good []*PoolRoot // of the lineage at hand: read in this pass, so what later ones share is not read again
+			var at *PoolLineage
+			for len(mine) > 0 {
+				n, parts := 0, []PoolPart(nil)
+				for n < len(mine) && (n == 0 || len(parts) < 4096) {
+					parts = append(parts, mine[n].r.Parts...)
+					n++
+				}
+				states, err := p.look(m.Name, parts)
+				for _, o := range mine[:n] {
+					name := o.r.Name
+					switch cp := o.r.copyAt(m.Name); {
+					case err != nil:
+						why[i][name] = err.Error()
+						continue
+					case cp.Verified.IsZero():
+						why[i][name] = "not verified yet"
+					}
+					for k, s := range states[:len(o.r.Parts)] {
+						if s != "held" {
+							why[i][name] = fmt.Sprintf("%s is %s", o.r.Parts[k], s)
+						}
+					}
+					states = states[len(o.r.Parts):]
+					if deep && why[i][name] == "" {
+						if at != o.l {
+							at, good = o.l, nil
+						}
+						n, err := poolVerifyAt(p.cfg(m.Name), o.r.Parts, poolBases(o.r, good))
+						if x.Read += n; err != nil {
+							why[i][name] = err.Error()
+						} else {
+							good = append(good, o.r)
+						}
+					}
+				}
+				mine = mine[n:]
+			}
+		})
+	}
+	wg.Wait()
+	for li := range c.Lineages {
+		for ri := range c.Lineages[li].Roots {
+			r := &c.Lineages[li].Roots[ri]
+			if r.Drop {
+				st.Notes = append(st.Notes, r.Name+" is still to be dropped by some members: pool repair")
+				continue
+			}
+			st.Roots, st.Bytes = st.Roots+1, st.Bytes+r.Bytes
+			s := PoolShort{Root: r.Name, Have: []string{}, Why: map[string]string{}}
+			domains := map[string]bool{}
+			for i := range c.Members {
+				if m := &c.Members[i]; r.copyAt(m.Name) == nil {
+				} else if x := why[i][r.Name]; x != "" {
+					s.Why[m.Name] = x
+				} else {
+					s.Have, domains[m.Domain] = append(s.Have, m.Name), true
+				}
+			}
+			if len(domains) >= c.Copies {
+				st.Whole++
+				continue
+			}
+			s.Lost = len(s.Have) == 0
+			st.Short = append(st.Short, s)
+		}
+	}
+	var used, weight, top float64
+	for i := range c.Members {
+		if rep := p.reports[c.Members[i].Name]; rep != nil && c.Members[i].State == "" {
+			w := float64(rep.Total)
+			if c.Members[i].Capacity > 0 {
+				w = float64(min(c.Members[i].Capacity, rep.Total))
+			}
+			used, weight, top = used+float64(rep.Used), weight+w, max(top, float64(rep.Used)/max(w, 1))
+		}
+	}
+	if used > 0 {
+		st.Skew = math.Round(1000*top/(used/weight)) / 1000
+	}
+	for _, d := range slices.Sorted(maps.Keys(devices)) {
+		if l := devices[d]; len(l) > 1 {
+			st.Notes = append(st.Notes, "one device holds the files of "+strings.Join(l, ", ")+": these are not independent, whatever the domains say")
+		}
+	}
+	if len(st.Short) > 0 {
+		err = errPoolShort
+	}
+	return st, err
+}
+
+// repair does for every lineage what is still to be done.
+func (p *poolClient) repair(names []string) (moved []PoolMoved, err error) {
+	var errs []error
+	if len(names) == 0 {
+		for i := range p.cat.Lineages {
+			names = append(names, p.cat.Lineages[i].Name)
+		}
+	}
+	p.spread()
+	for _, n := range names {
+		if l := p.cat.lineage(n); l != nil && !slices.ContainsFunc(l.Roots, func(r PoolRoot) bool { return !r.Drop }) {
+			errs = append(errs, p.sweep(n))
+			continue
+		}
+		m, err := p.reconcile(n, nil, true)
+		if moved = append(moved, m...); err != nil {
+			errs = append(errs, err)
+		}
+	}
+	return moved, errors.Join(errs...)
+}
+
+// get brings roots from whatever member still has them to a store that need not belong to the pool, oldest first.
+func (p *poolClient) get(to syncClientConfig, names []string) (moved []PoolMoved, err error) {
+	var errs []error
+	left := map[string]bool{}
+	for _, n := range names {
+		left[n] = true
+	}
+	for li := range p.cat.Lineages {
+		l := &p.cat.Lineages[li]
+		var have []*PoolRoot
+		for i := range l.Roots {
+			r := &l.Roots[i]
+			if r.Drop || len(names) > 0 && !left[r.Name] && !slices.Contains(names, l.Name) {
+				continue
+			}
+			delete(left, r.Name)
+			delete(left, l.Name)
+			var tried []error
+			ok := false
+			for _, h := range p.holders(r) {
+				m, err := p.bring(r, poolBases(r, have), p.cfg(h), to)
+				if err == nil {
+					m.From, m.To = h, to.Endpoint
+					moved, ok, have = append(moved, m), true, append(have, r)
+					break
+				}
+				tried = append(tried, fmt.Errorf("from %s: %w", h, err))
+			}
+			if !ok {
+				errs = append(errs, fmt.Errorf("%s: %w", r.Name, cmp.Or(errors.Join(tried...), poolErr("no member that answers has a verified copy"))))
+				break
+			}
+		}
+	}
+	for _, n := range slices.Sorted(maps.Keys(left)) {
+		errs = append(errs, poolErr("no root or lineage %s", n))
+	}
+	return moved, errors.Join(errs...)
+}
+
+// join checks stores that are to become members and puts them into the catalog.
+func (p *poolClient) join(c *PoolCatalog, add []PoolMember, shared bool) error {
+	devices := map[string]string{}
+	for _, m := range c.Members {
+		if r := p.reports[m.Name]; r != nil {
+			devices[r.Device] = m.Domain
+		}
+	}
+	for _, m := range add {
+		if c.member(m.Name) != nil {
+			return poolErr("there is a member %s", m.Name)
+		}
+		r, err := poolGreet(p.at(m.Name, m.Endpoint), "")
+		if err != nil {
+			return fmt.Errorf("%s: %w", m.Name, err)
+		}
+		for _, o := range c.Members {
+			if o.StoreID == r.StoreID {
+				return poolErr("%s and %s are the same store, or copies of one", o.Name, m.Name)
+			}
+		}
+		if d, ok := devices[r.Device]; ok && r.Device != "" && d != m.Domain && !shared {
+			return poolErr("the files of %s are on a device that domain %s uses too: give it that domain, or say -allow-shared-device", m.Name, d)
+		}
+		devices[r.Device] = m.Domain
+		m.StoreID = r.StoreID
+		c.Members = append(c.Members, m)
+		if p.reports != nil {
+			p.reports[m.Name] = r
+		}
+	}
+	return nil
+}
+
+// create makes a new pool whose first member is its home.
+func (p *poolClient) create(name string, copies, slack int, members []PoolMember, shared bool) error {
+	p.reports, p.stamps, p.away, p.stale = map[string]*PoolReply{}, map[string]poolStamp{}, map[string]error{}, map[string]error{}
+	c := &PoolCatalog{Format: poolFormat, Version: poolVersion, ID: newUUIDv7(), Name: name, Epoch: 1, Seq: 1, Copies: copies, Slack: slack, Updated: time.Now().UTC()}
+	if err := p.join(c, members, shared); err != nil {
+		return err
+	}
+	c.Home = members[0].Name
+	if err := c.check(); err != nil {
+		return err
+	}
+	var err error
+	p.cat = c
+	if p.etag, err = poolStore(p.cfg(c.Home), c, ""); err == nil {
+		p.stamps[c.Home] = poolStamp{1, 1, c.Home, p.etag}
+		p.spread()
+	}
+	return err
+}
+
+// rehome makes another member the home. Without the old one, what it committed and could not copy is lost to the pool, so
+// the caller must say that it is unreachable; if it returns, its epoch is over.
+func (p *poolClient) rehome(name string, unreachable bool) error {
+	m := p.cat.member(name)
+	if m == nil || m.State != "" || p.away[name] != nil {
+		return poolErr("%s is not a member that can be home now", name)
+	}
+	if !unreachable {
+		return p.change(func(c *PoolCatalog) error { c.Home, c.Epoch = name, c.Epoch+1; return nil })
+	}
+	if p.etag != "" {
+		return poolErr("the home, %s, answers: leave out -unreachable", p.cat.Home)
+	}
+	b, err := json.Marshal(p.cat)
+	if err != nil {
+		return err
+	}
+	c, err := parsePoolCatalog(b)
+	if err != nil {
+		return err
+	}
+	c.Home, c.Epoch, c.Seq, c.Updated = name, c.Epoch+1, c.Seq+1, time.Now().UTC()
+	if p.etag, err = poolStore(p.cfg(name), c, p.stamps[name].etag); err != nil {
+		return err
+	}
+	p.cat = c
+	p.stamps[name] = poolStamp{c.Epoch, c.Seq, name, p.etag}
+	p.spread()
+	return nil
+}
+
+// ---- CLI ---------------------------------------------------------------------------
+
+const poolUsage = `usage: zeros3 pool COMMAND [flags] ...
+Which of several running stores keeps which snapshots, volume and tree generations and captures; with verified copies in different domains.
+  create -name NAME [-copies 2] [-slack 25] MEMBER...    a new pool; the first member is its home, which has the catalog
+         MEMBER: NAME=URL[,domain=D][,capacity=BYTES]    domain: what fails together (default: the name)
+         -allow-shared-device                            accept domains on one device (for tests: they are not independent)
+  add MEMBER...               more members; nothing moves because of that
+  put -from URL|MEMBER ROOT...   place a root and make its copies; again for each new generation
+         ROOT: snapshot:ID, volume:ID[@N], tree:ID[@N] or capture:ID[@N]
+         -dry-run             only say where it would go and why
+  status [-deep]              ask the members for every copy; -deep: they read every byte. Exits 1 if copies are missing
+  where ROOT                  the members that have it now, with their endpoints
+  get -to URL [ROOT|LINEAGE]...  bring roots (none named: all) to a store from whichever members have them, and verify them there
+  repair [LINEAGE]...         finish what was interrupted, replace members that are lost or drained
+  forget ROOT|LINEAGE         delete the copies that the pool made, then the record; of a volume, tree or series oldest first
+  drain NAME, undrain NAME    give up a member that works: repair then moves what it has
+  lost NAME                   a member that is gone for good: repair then makes new copies
+  home [-unreachable] NAME    make another member the home; -unreachable: the old one cannot be asked
+Where: -at URL (any member), -pool ID if it has several, -credentials FILE: JSON {"NAME or URL": {"access_key": "", "secret_key": ""}},
+readable by you alone; without it, and for members it does not name, -access-key and -secret-key or the AWS_ variables.
+Data passes through this command: -workers N, -wire-link-mbit N as for transfer.`
+
+func parsePoolMember(x string) (m PoolMember, err error) {
+	name, rest, ok := strings.Cut(x, "=")
+	f := strings.Split(rest, ",")
+	m.Name, m.Endpoint, m.Domain = name, strings.TrimRight(f[0], "/"), name
+	for _, o := range f[1:] {
+		k, v, _ := strings.Cut(o, "=")
+		switch k {
+		case "domain":
+			m.Domain = v
+		case "capacity":
+			if m.Capacity, err = strconv.ParseInt(v, 10, 64); err != nil || m.Capacity <= 0 {
+				ok = false
+			}
+		default:
+			ok = false
+		}
+	}
+	if !ok || !validBuildJob(name) || m.Domain == "" {
+		return m, poolErr("%q is not NAME=URL[,domain=D][,capacity=BYTES]", x)
+	}
+	return m, nil
+}
+
+// readPoolCredentials reads the credentials file, which nobody else may read.
+func readPoolCredentials(path string) (map[string]Credentials, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	i, err := f.Stat()
+	if err != nil {
+		return nil, err
+	}
+	if i.Mode().Perm()&0o077 != 0 {
+		return nil, poolErr("%s can be read by others: chmod 600", path)
+	}
+	b, err := readAllLimited(f, 1<<20)
+	if err != nil {
+		return nil, err
+	}
+	var in map[string]struct {
+		Access string `json:"access_key"`
+		Secret string `json:"secret_key"`
+	}
+	if err := volJSON(b, &in); err != nil {
+		return nil, poolErr("%s is not a file of credentials", path) // the parser's message could repeat a secret
+	}
+	out := map[string]Credentials{}
+	for k, c := range in {
+		out[strings.TrimRight(k, "/")] = Credentials{AccessKeyID: c.Access, SecretAccessKey: c.Secret}
+	}
+	return out, nil
+}
+
+func runPool(args []string) {
+	usage := func() { fmt.Fprintln(os.Stderr, poolUsage); os.Exit(2) }
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	f := flag.NewFlagSet("pool "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), poolUsage) }
+	at, id, creds := f.String("at", "http://127.0.0.1:9000", ""), f.String("pool", "", ""), f.String("credentials", "", "")
+	accessKey, secretKey := f.String("access-key", defaultAccessKeyID, ""), f.String("secret-key", defaultSecretAccessKey, "")
+	region := f.String("region", defaultRegion, "")
+	name, copies, slack := f.String("name", "", ""), f.Int("copies", 2, ""), f.Int("slack", poolSlack, "")
+	from, to := f.String("from", "", ""), f.String("to", "", "")
+	shared, dry, deep, unreachable := f.Bool("allow-shared-device", false, ""), f.Bool("dry-run", false, ""), f.Bool("deep", false, ""), f.Bool("unreachable", false, "")
+	workers, link := f.Int("workers", defaultTransferWorkers, ""), f.Int("wire-link-mbit", 0, "")
+	f.Parse(args[1:])
+	applyCredentialEnvFallback(f, accessKey, secretKey, region)
+	res, err := func() (any, error) {
+		p := &poolClient{base: syncClientConfig{Region: *region, Creds: Credentials{AccessKeyID: *accessKey, SecretAccessKey: *secretKey}}, workers: *workers, link: *link}
+		err := validateWorkers(*workers)
+		if err == nil && *creds != "" {
+			p.creds, err = readPoolCredentials(*creds)
+		}
+		var members []PoolMember
+		if err == nil && (cmd == "create" || cmd == "add") {
+			for _, a := range f.Args() {
+				m, err := parsePoolMember(a)
+				if err != nil {
+					return nil, err
+				}
+				members = append(members, m)
+			}
+			if len(members) == 0 {
+				usage()
+			}
+		}
+		if err == nil && cmd != "create" {
+			err = p.open(strings.TrimRight(*at, "/"), *id)
+		}
+		if err != nil {
+			return nil, err
+		}
+		one := func() string {
+			if f.NArg() != 1 {
+				usage()
+			}
+			return f.Arg(0)
+		}
+		mark := func(state string) (any, error) {
+			n := one()
+			if state == "lost" && p.cat.member(n) != nil && p.away[n] == nil {
+				return nil, poolErr("%s answers: use drain", n)
+			}
+			err := p.change(func(c *PoolCatalog) error {
+				m := c.member(n)
+				if m == nil {
+					return poolErr("no member %s", n)
+				}
+				if n == c.Home && state != "" {
+					return poolErr("%s is the home: make another member the home first", n)
+				}
+				if m.State == "lost" && state != "lost" {
+					return poolErr("%s was given up as lost: add it under a new name with a new store", n)
+				}
+				m.State = state
+				return nil
+			})
+			return p.cat.Members, err
+		}
+		switch cmd {
+		case "create":
+			if err := p.create(*name, *copies, *slack, members, *shared); err != nil {
+				return nil, err
+			}
+			return p.status(false)
+		case "add":
+			err := p.change(func(c *PoolCatalog) error { return p.join(c, members, *shared) })
+			return p.cat.Members, err
+		case "put":
+			if *from == "" || f.NArg() == 0 {
+				usage()
+			}
+			src := p.at("", strings.TrimRight(*from, "/"))
+			if m := p.cat.member(*from); m != nil {
+				src = p.cfg(m.Name)
+			}
+			out := []PoolPut{}
+			var errs []error
+			for _, r := range f.Args() {
+				x, err := p.put(src, r, *dry)
+				out = append(out, x)
+				if err != nil {
+					errs = append(errs, err)
+				}
+			}
+			return out, errors.Join(errs...)
+		case "status":
+			return p.status(*deep)
+		case "where":
+			n := one()
+			out := []PoolMember{}
+			for li := range p.cat.Lineages {
+				if r := p.cat.Lineages[li].root(n); r != nil {
+					for _, h := range p.holders(r) {
+						if st, err := p.look(h, r.Parts); err == nil && !slices.ContainsFunc(st, func(x string) bool { return x != "held" }) {
+							out = append(out, *p.cat.member(h))
+						}
+					}
+				}
+			}
+			if len(out) == 0 {
+				return nil, poolErr("no member that answers has a verified %s", n)
+			}
+			return out, nil
+		case "get":
+			if *to == "" {
+				usage()
+			}
+			return p.get(p.at("", strings.TrimRight(*to, "/")), f.Args())
+		case "repair":
+			return p.repair(f.Args())
+		case "forget":
+			n, lineage := one(), ""
+			if err := p.change(func(c *PoolCatalog) error {
+				for i := range c.Lineages {
+					l := &c.Lineages[i]
+					for j := range l.Roots {
+						if r := &l.Roots[j]; l.Name == n || r.Name == n {
+							lineage, r.Drop = l.Name, true
+						}
+					}
+				}
+				if lineage == "" {
+					return poolErr("no root or lineage %s", n)
+				}
+				return nil
+			}); err != nil {
+				return nil, err
+			}
+			return map[string]string{"forgotten": n}, p.sweep(lineage)
+		case "drain":
+			return mark("draining")
+		case "undrain":
+			return mark("")
+		case "lost":
+			return mark("lost")
+		case "home":
+			err := p.rehome(one(), *unreachable)
+			return map[string]any{"home": p.cat.Home, "epoch": p.cat.Epoch}, err
+		}
+		usage()
+		return nil, nil
+	}()
+	if v := reflect.ValueOf(res); res != nil && !(v.Kind() == reflect.Slice && v.IsNil()) {
+		volPrint(res)
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "zeros3: pool: %s\n", strings.TrimPrefix(err.Error(), "pool: "))
+		os.Exit(1)
+	}
+}
+
+// =============================================================================
 // 17. Lifecycle / main
 // =============================================================================
 
@@ -220679,8 +222862,10 @@ func main() {
 		runStream(args)
 	case "capture":
 		runCapture(args)
+	case "pool":
+		runPool(args)
 	default:
-		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, dataset, transfer, capture, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
+		fmt.Fprintf(os.Stderr, "zeros3: unknown command %q (want serve, stats, verify, namespace-pages, legacy-copy, journal, presign, versions, restore, gc, compact, repack, pack-parity, protect, locator-build, scrub, tier, remote, handoff, probe, append, doctor, sync, replicate, repair, fork, snapshot, volume, tree, bundle, archive, diff, inspect, authority, source, compose, dataset, transfer, capture, pool, gocache, nbd, mount, image, stream, or checkpoint)\n", cmd)
 		os.Exit(2)
 	}
 }
