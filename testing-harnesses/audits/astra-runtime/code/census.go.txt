@@ -1,0 +1,54 @@
+package main
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"testing"
+)
+
+// Same input, insertion order and real compaction as packed.go.txt. Count
+// the actual primary codecs per object after reload, not just "compressed".
+func TestAstraPackedCensus(t *testing.T) {
+	useLooseLayout(t, "count primary codecs on the signed comparison layout")
+	l := newAuthLab(t)
+	large, e := os.ReadFile(filepath.Join(runtime.GOROOT(), "bin/go"))
+	mustOK(t, e)
+	l.put("exe", large)
+	l.put("tiny", genRandomBytes(31, 4096))
+	l.put("medium", genRandomBytes(10, 1<<20))
+	l.put("bulk", genRandomBytes(35, 8<<20))
+	rr, e := l.s.reachabilityScan(false, nil)
+	mustOK(t, e)
+	opt := compressTestOneBigPack
+	opt.Layout = layoutLocality
+	res, e := l.s.compactLive(rr.liveSet(), opt)
+	mustOK(t, e)
+	mustOK(t, l.s.reloadPacks())
+	l.close()
+	l.open()
+	fmt.Printf("origin=%x bytes=%d raw=%d compressed=%d ranked=%d payload=%d logical=%d physical=%d\n", sha256.Sum256(large), len(large), res.RawRecords, res.CompressedRecords, res.LocalityRanked, res.StoredBytes, res.LogicalBytes, res.PackBytes)
+	st := l.s.packSnap()
+	for _, key := range []string{"exe", "bulk", "medium", "tiny"} {
+		_, sm, e := l.s.headServed("b", key)
+		mustOK(t, e)
+		var count, stored, logical [256]int64
+		for i := 0; i < sm.chunkCount(); i++ {
+			loc, ok := packPrimary(l.s, st, nil, sm.sum(i), sm.length(i))
+			if !ok {
+				t.Fatal("missing", key, i)
+			}
+			c := loc.codec
+			count[c]++
+			stored[c] += int64(loc.stored)
+			logical[c] += int64(loc.logical)
+		}
+		for c, n := range count {
+			if n > 0 {
+				fmt.Printf("key=%s codec=%d records=%d stored=%d logical=%d\n", key, c, n, stored[c], logical[c])
+			}
+		}
+	}
+}

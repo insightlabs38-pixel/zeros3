@@ -1,0 +1,23 @@
+TestAstraDecodeFlight
+TestAstraRunFlight
+TestP2_PipelinedStreamsFailSafeAndLeakNothing
+=== RUN   TestAstraDecodeFlight
+    zeros3_astra_fan_test.go:111: copies=108 bytes=10174464
+--- PASS: TestAstraDecodeFlight (0.25s)
+=== RUN   TestAstraRunFlight
+--- PASS: TestAstraRunFlight (0.80s)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose
+2026/12/25 18:00:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/25 18:00:15 zeros3: GET /b/k aborted mid-stream: chunk read failed: cas: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+2026/12/25 18:00:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs
+2026/12/25 18:00:18 zeros3: GET /b/k aborted mid-stream: chunk read failed: pack: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+=== RUN   TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed
+2026/12/25 18:00:21 zeros3: GET /b/k aborted mid-stream: chunk read failed: pack: chunk 1e5c54a897b7d066608c79477f1028c7d2e375c780c4302d1c8ff3fdf8db884c is corrupt (content hash mismatch)
+--- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing (8.78s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/loose (3.36s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/segments-and-packs (2.60s)
+    --- PASS: TestP2_PipelinedStreamsFailSafeAndLeakNothing/sealed (2.83s)
+PASS
+testing-harnesses/audits/astra-runtime/code/check.sh: line 126: syntax error near unexpected token `)'
