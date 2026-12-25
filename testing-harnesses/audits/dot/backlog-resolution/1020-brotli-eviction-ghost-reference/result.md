@@ -1,0 +1,11 @@
+# 1020 — bounded recent-eviction trigger, held
+
+All 324 actual native partial-page trace arms (3 corpora ×3 budgets ×4 traces ×3 policies ×3 repeats) passed independent full native Parquet reconstruction and exact requested slices. Exact-page LRU, always try compact and recent-eviction compact (16-entry ring charged96B at same budget). Actual native pagePrep and component full identity checks, compact capture/encoding/admission proof and replay included.
+
+The ghost trigger substantially avoids useless first-touch compression. For every sequential trace, zero triggered frame attempts, same actual component fetches as direct. At 64/128KiB mixed cache-contained workload, zero ghost frame attempts and identical hits/component bytes. Narrow genuine benefits remain:
+- Fresh Go q7 16KiB mixed: direct hits33, always165, ghost138 of240; actual component bytes40.60→26.75→28.05MB, median wall298.9→133.5→183.9ms.
+- Fresh Go q7 16KiB shifted hot set: direct31, always163, ghost131 hits; wall224.2→131.9→155.5ms; bytes41.21→31.04→33.12MB.
+- Earlier large Brotli 128KiB uniform: direct0, always120, ghost100 hits; wall100.9→91.3→70.5ms, actual component25.64→15.82→14.95MB. This is one favorable near-capacity geometry.
+- Fresh logs q9 16KiB mixed: direct24, always87, ghost83 hits, bytes18.18→18.10→18.00MB; wall486.1→537.2→448.4ms (variable). Shifted hot set direct110, always142, ghost138, no convincing wall gain.
+
+Negative controls: fresh logs q9 uniform at 16/64KiB gives zero hits for all arms, but ghost repeatedly attempts compact forms (132/154 events even when not retained); median wall worsens to866/871ms vs686/751ms. In other unchanged-hit cases timing remains noisy even though no compression was triggered. Current frame_admits log means compact put attempts, not guaranteed retained entries. The fixed ghost criterion cannot distinguish capacity-thrashing from near-capacity beneficial reuse. Hold; do not add native default. Existing exact page memo remains preferred. A future adaptive selector needs measurable feedback from actual successful retained frame hits/storage gain, not simply recent eviction; revisit only if native memory pressure motivates that complexity. Persisted compact acceleration record feasibility from1014/1017 is independent, not invalidated.

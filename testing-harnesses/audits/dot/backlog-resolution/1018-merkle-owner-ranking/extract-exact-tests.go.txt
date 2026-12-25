@@ -1,0 +1,44 @@
+package main
+import("go/ast";"go/parser";"go/token";"os";"path/filepath";"fmt";"sort";"strconv";"strings")
+type unit struct{p string;src []byte;f *ast.File;fs *token.FileSet;idx int;imports map[string]*ast.ImportSpec}
+type decl struct{u *unit;d ast.Decl;names []string;recv string}
+func recvName(e ast.Expr)string{switch x:=e.(type){case *ast.Ident:return x.Name;case *ast.StarExpr:return recvName(x.X);case *ast.IndexExpr:return recvName(x.X)};return ""}
+func main(){
+ if len(os.Args)<4{panic("usage: outdir seed_file supporting_files")}
+ out,seed:=os.Args[1],os.Args[2];wanted:=map[string]bool{};for _,n:=range strings.Split(seed,","){wanted[n]=true}
+ var us []*unit;by:=map[string]*decl{};methods:=map[string][]*decl{};selected:=map[*decl]bool{}
+ for i,p:=range os.Args[3:]{
+  src,e:=os.ReadFile(p);if e!=nil{panic(e)};fs:=token.NewFileSet();f,e:=parser.ParseFile(fs,p,src,parser.ParseComments);if e!=nil{panic(e)}
+  u:=&unit{p,src,f,fs,i,map[string]*ast.ImportSpec{}};us=append(us,u)
+  for _,im:=range f.Imports{path,_:=strconv.Unquote(im.Path.Value);name:=filepath.Base(path);if strings.HasSuffix(path,"/v2"){name=filepath.Base(filepath.Dir(path))};if im.Name!=nil{name=im.Name.Name};u.imports[name]=im}
+  for _,d:=range f.Decls{
+   q:=&decl{u:u,d:d}
+   switch x:=d.(type){
+   case *ast.FuncDecl:
+    if (strings.HasPrefix(x.Name.Name,"Test")&&!wanted[x.Name.Name])||strings.HasPrefix(x.Name.Name,"Benchmark")||strings.HasPrefix(x.Name.Name,"Fuzz"){continue}
+    if x.Recv!=nil{q.recv=recvName(x.Recv.List[0].Type);q.names=[]string{x.Name.Name};methods[q.recv]=append(methods[q.recv],q);by[q.recv+"."+x.Name.Name]=q;continue}
+    q.names=[]string{x.Name.Name}
+   case *ast.GenDecl:
+    if x.Tok==token.IMPORT{continue}
+    for _,sp:=range x.Specs{switch z:=sp.(type){case *ast.TypeSpec:q.names=append(q.names,z.Name.Name);case *ast.ValueSpec:for _,n:=range z.Names{q.names=append(q.names,n.Name)}}}
+   }
+   for _,name:=range q.names{if by[name]==nil{by[name]=q}}
+  }
+ }
+ var visit func(*decl)
+ visit=func(q *decl){if q==nil||selected[q]{return};selected[q]=true
+  for _,name:=range q.names{for _,m:=range methods[name]{visit(m)}}
+  ast.Inspect(q.d,func(n ast.Node)bool{if id,ok:=n.(*ast.Ident);ok{visit(by[id.Name])};return true})
+ }
+ for _,name:=range strings.Split(seed,","){if by[name]==nil{panic("missing owner test "+name)};visit(by[name])}
+ for _,u:=range us{
+  ds:=[]*decl{};for q:=range selected{if q.u==u{ds=append(ds,q)}};if len(ds)==0{continue}
+  sort.Slice(ds,func(i,j int)bool{return ds[i].d.Pos()<ds[j].d.Pos()})
+  im:=map[string]*ast.ImportSpec{}
+  for _,q:=range ds{ast.Inspect(q.d,func(n ast.Node)bool{if s,ok:=n.(*ast.SelectorExpr);ok{if id,ok:=s.X.(*ast.Ident);ok{if x:=u.imports[id.Name];x!=nil{im[id.Name]=x}}};return true})}
+  var b strings.Builder;b.WriteString("package main\n\n// Exact owner test helper declarations extracted from "+filepath.Base(u.p)+".\n")
+  if len(im)>0{b.WriteString("import (\n");names:=[]string{};for n:=range im{names=append(names,n)};sort.Strings(names);for _,n:=range names{x:=im[n];if x.Name!=nil{fmt.Fprintf(&b,"\t%s ",x.Name.Name)}else{b.WriteString("\t")};fmt.Fprintf(&b,"%s\n",x.Path.Value)};b.WriteString(")\n")}
+  for _,q:=range ds{a,z:=u.fs.Position(q.d.Pos()).Offset,u.fs.Position(q.d.End()).Offset;b.WriteString("\n");b.Write(u.src[a:z]);b.WriteString("\n")}
+  name:=filepath.Join(out,fmt.Sprintf("zeros3_narrow_owner_%02d_test.go",u.idx));if e:=os.WriteFile(name,[]byte(b.String()),0600);e!=nil{panic(e)};fmt.Printf("%s %d declarations\n",name,len(ds))
+ }
+}

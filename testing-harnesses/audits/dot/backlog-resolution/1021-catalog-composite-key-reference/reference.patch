@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -106653,7 +106653,7 @@
+ 
+ type repCatSec struct {
+ 	domain string
+-	keys   [][]byte
++	keys   []string
+ 	reps   map[[32]byte]int
+ }
+ 
+@@ -106752,7 +106752,7 @@
+ 	loaded := map[[32]byte]*repCatSec{}
+ 	type rec struct {
+ 		sec    [32]byte
+-		key    []byte
++		key    string
+ 		target [32]byte
+ 	}
+ 	var recs []rec
+@@ -106767,7 +106767,7 @@
+ 			s := &repCatSec{domain: c.domain(rep, x), reps: map[[32]byte]int{}}
+ 			loaded[x.Ref] = s
+ 			if err := repScanIndex(c.src, x, func(k []byte, t [32]byte) error {
+-				kk := append([]byte(nil), k...)
++				kk := s.domain + "\x00" + string(k)
+ 				s.keys = append(s.keys, kk)
+ 				recs = append(recs, rec{x.Ref, kk, t})
+ 				return nil
+@@ -106780,8 +106780,7 @@
+ 		c.secs[ref] = s
+ 	}
+ 	for _, r := range recs {
+-		k := c.secs[r.sec].domain + "\x00" + string(r.key)
+-		c.idx[k] = append(c.idx[k], repCatEntry{r.sec, r.target})
++		c.idx[r.key] = append(c.idx[r.key], repCatEntry{r.sec, r.target})
+ 	}
+ 	var owners [][32]byte
+ 	for id, rep := range reps {
+@@ -106830,8 +106829,7 @@
+ }
+ 
+ func (c *repCatalog) dropSection(ref [32]byte, s *repCatSec) {
+-	for _, k := range s.keys {
+-		key := s.domain + "\x00" + string(k)
++	for _, key := range s.keys {
+ 		es := c.idx[key]
+ 		out := es[:0]
+ 		for _, e := range es {

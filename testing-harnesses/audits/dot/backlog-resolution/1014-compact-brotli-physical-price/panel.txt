@@ -1,0 +1,236 @@
+=== RUN   TestBacklogBrotliPrice1014
+=== RUN   TestBacklogBrotliPrice1014/small-brotli
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=small-brotli commands=96 original=109 legacy=27 inter=18 column=21 column_best=19
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=small-brotli commands=161 original=551 legacy=794 inter=481 column=462 column_best=449
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=small-brotli commands=4 original=20 legacy=31 inter=21 column=21 column_best=17
+    zeros3_backlog_brprice1014_test.go:347: brprice1014 corpus=small-brotli native=false pages=3 predicted_original=680 predicted_frame=722 winners=2 original_pack=964 original_records=3 framed_pack=1006 framed_records=3 selected_pack=932 selected_records=3 native_replay_2x=597.162µs compact_replay_2x=218.561µs
+    zeros3_backlog_brprice1014_test.go:347: brprice1014 corpus=small-brotli native=true pages=3 predicted_original=680 predicted_frame=722 winners=2 original_pack=964 original_records=3 framed_pack=1006 framed_records=3 selected_pack=932 selected_records=3 native_replay_2x=597.162µs compact_replay_2x=218.561µs
+    zeros3_backlog_brprice1014_test.go:349: brcompact1012_summary corpus=small-brotli full_sha=a7d8a25985f615d44b6847253e311f4872ac1b51cb9658af7f12391fb61d9afb total=10 eligible=3 unsupported=0 original=680 legacy=852 compact_costs=[520 504 485] winning_pages_with_16B_framing=[2 2 2] replay_wall=[102.224µs 96.406µs 102.125µs]
+=== RUN   TestBacklogBrotliPrice1014/large-brotli
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=512 original=595 legacy=62 inter=37 column=37 column_best=33
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=855 original=2396 legacy=3858 inter=2557 column=2367 column_best=2304
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=7 original=22 legacy=46 inter=30 column=30 column_best=16
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=2 original=197 legacy=23 inter=17 column=17 column_best=13
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=512 original=598 legacy=57 inter=37 column=37 column_best=29
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=809 original=2397 legacy=3826 inter=2397 column=2223 column_best=2167
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=13 original=31 legacy=76 inter=48 column=48 column_best=17
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=26 original=178 legacy=185 inter=114 column=114 column_best=87
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=512 original=598 legacy=57 inter=37 column=37 column_best=29
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=850 original=2327 legacy=3657 inter=2358 column=2243 column_best=2149
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=11 original=29 legacy=66 inter=42 column=42 column_best=16
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=25 original=163 legacy=178 inter=114 column=114 column_best=88
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=511 original=605 legacy=86 inter=52 column=57 column_best=51
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=1097 original=3662 legacy=5099 inter=3111 column=2951 column_best=2830
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=31 original=53 legacy=25 inter=45 column=45 column_best=17
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=32 original=228 legacy=218 inter=143 column=100 column_best=99
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=512 original=603 legacy=64 inter=42 column=42 column_best=39
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=3998 original=13296 legacy=20255 inter=13217 column=12089 column_best=11743
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=43 original=60 legacy=25 inter=16 column=20 column_best=18
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=2 original=20 legacy=23 inter=17 column=17 column_best=13
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=512 original=599 legacy=54 inter=36 column=39 column_best=35
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=4107 original=13653 legacy=21644 inter=13766 column=12630 column_best=12260
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=43 original=60 legacy=25 inter=16 column=20 column_best=18
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=1 original=394 legacy=18 inter=14 column=14 column_best=10
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=512 original=599 legacy=54 inter=36 column=39 column_best=35
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=4771 original=15737 legacy=24461 inter=19250 column=14542 column_best=14043
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=43 original=66 legacy=35 inter=22 column=24 column_best=22
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=1 original=393 legacy=18 inter=14 column=14 column_best=10
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=2 original=19 legacy=23 inter=17 column=17 column_best=13
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=511 original=607 legacy=90 inter=53 column=62 column_best=52
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=3416 original=11854 legacy=17343 inter=11192 column=10271 column_best=9942
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=45 original=72 legacy=45 inter=27 column=35 column_best=25
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=1 original=390 legacy=18 inter=14 column=14 column_best=10
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=512 original=603 legacy=69 inter=41 column=42 column_best=39
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=1072 original=3250 legacy=4185 inter=2636 column=2625 column_best=2429
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=33 original=54 legacy=25 inter=46 column=46 column_best=17
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=21 original=234 legacy=134 inter=93 column=93 column_best=64
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=512 original=599 legacy=58 inter=35 column=40 column_best=35
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=1005 original=3073 legacy=4101 inter=2575 column=2474 column_best=2359
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=32 original=52 legacy=25 inter=45 column=45 column_best=17
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=512 original=599 legacy=58 inter=35 column=40 column_best=35
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=1046 original=3019 legacy=3771 inter=2449 column=2350 column_best=2211
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=30 original=52 legacy=25 inter=44 column=44 column_best=17
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=368 original=436 legacy=49 inter=29 column=34 column_best=30
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=997 original=3934 legacy=4706 inter=2787 column=2665 column_best=2587
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=large-brotli commands=48 original=67 legacy=25 inter=16 column=20 column_best=18
+    zeros3_backlog_brprice1014_test.go:347: brprice1014 corpus=large-brotli native=false pages=46 predicted_original=88473 predicted_frame=71795 winners=31 original_pack=91681 original_records=46 framed_pack=75003 framed_records=46 selected_pack=74315 selected_records=46 native_replay_2x=62.475485ms compact_replay_2x=14.486571ms
+    zeros3_backlog_brprice1014_test.go:347: brprice1014 corpus=large-brotli native=true pages=46 predicted_original=88473 predicted_frame=71795 winners=31 original_pack=91681 original_records=46 framed_pack=75003 framed_records=46 selected_pack=74315 selected_records=46 native_replay_2x=62.475485ms compact_replay_2x=14.486571ms
+    zeros3_backlog_brprice1014_test.go:349: brcompact1012_summary corpus=large-brotli full_sha=e6eaaa816e76a16af0e06854b262e1ff158ece5531ca0228543ab899d2e3e444 total=120 eligible=46 unsupported=0 original=88473 legacy=118945 compact_costs=[79719 70869 68091] winning_pages_with_16B_framing=[32 37 41] replay_wall=[6.679746ms 6.971536ms 8.168181ms]
+=== RUN   TestBacklogBrotliPrice1014/mixed
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=mixed commands=850 original=2393 legacy=3973 inter=2534 column=2363 column_best=2286
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=mixed commands=809 original=2404 legacy=3803 inter=2412 column=2222 column_best=2176
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=mixed commands=848 original=2328 legacy=3639 inter=2376 column=2237 column_best=2156
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=mixed commands=1096 original=3653 legacy=5086 inter=3096 column=2943 column_best=2807
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=mixed commands=3978 original=13261 legacy=29111 inter=13165 column=12138 column_best=11730
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=mixed commands=2 original=20 legacy=23 inter=17 column=17 column_best=13
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=mixed commands=4085 original=13559 legacy=30057 inter=13712 column=12585 column_best=12202
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=mixed commands=4741 original=15657 legacy=24202 inter=14457 column=14465 column_best=13952
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=mixed commands=2 original=19 legacy=23 inter=17 column=17 column_best=13
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=mixed commands=3401 original=11828 legacy=17309 inter=11140 column=10233 column_best=9938
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=mixed commands=1072 original=3252 legacy=4158 inter=2630 column=2638 column_best=2430
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=mixed commands=1003 original=3056 legacy=4084 inter=2537 column=2517 column_best=2342
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=mixed commands=1043 original=3006 legacy=3768 inter=2422 column=2333 column_best=2205
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=mixed commands=999 original=3926 legacy=4744 inter=2796 column=2661 column_best=2588
+    zeros3_backlog_brprice1014_test.go:347: brprice1014 corpus=mixed native=false pages=14 predicted_original=78362 predicted_frame=67988 winners=12 original_pack=79394 original_records=14 framed_pack=69020 framed_records=14 selected_pack=68879 selected_records=14 native_replay_2x=89.868927ms compact_replay_2x=13.39929ms
+    zeros3_backlog_brprice1014_test.go:347: brprice1014 corpus=mixed native=true pages=14 predicted_original=78362 predicted_frame=67988 winners=12 original_pack=79394 original_records=14 framed_pack=69020 framed_records=14 selected_pack=68879 selected_records=14 native_replay_2x=89.868927ms compact_replay_2x=13.39929ms
+    zeros3_backlog_brprice1014_test.go:349: brcompact1012_summary corpus=mixed full_sha=86713b97772a947b3b188ada747d8929c7565c03a2a933979b790ad753a8d598 total=48 eligible=14 unsupported=0 original=78362 legacy=133980 compact_costs=[73311 69369 66838] winning_pages_with_16B_framing=[8 12 12] replay_wall=[7.549438ms 6.275957ms 7.465501ms]
+=== RUN   TestBacklogBrotliPrice1014/hold-logs5
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=511 original=594 legacy=62 inter=37 column=36 column_best=33
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=1595 original=4502 legacy=6368 inter=4082 column=4004 column_best=3723
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=63 original=83 legacy=26 inter=16 column=20 column_best=18
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=17 original=337 legacy=120 inter=78 column=78 column_best=60
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=511 original=600 legacy=55 inter=34 column=34 column_best=30
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=1496 original=4200 legacy=5278 inter=3525 column=3474 column_best=3196
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=52 original=70 legacy=25 inter=16 column=20 column_best=18
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=15 original=259 legacy=108 inter=71 column=71 column_best=55
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=511 original=598 legacy=51 inter=31 column=33 column_best=31
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=1280 original=3012 legacy=3009 inter=2053 column=2046 column_best=1797
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=20 original=40 legacy=56 inter=69 column=69 column_best=17
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=6 original=102 legacy=51 inter=34 column=34 column_best=27
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=2 original=38 legacy=21 inter=16 column=16 column_best=12
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=510 original=611 legacy=97 inter=59 column=66 column_best=61
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=1451 original=4154 legacy=4633 inter=2994 column=2986 column_best=2764
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=39 original=59 legacy=25 inter=51 column=51 column_best=18
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=15 original=178 legacy=102 inter=69 column=69 column_best=53
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=511 original=602 legacy=67 inter=42 column=42 column_best=39
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=1122 original=3073 legacy=4988 inter=2915 column=2826 column_best=2689
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=31 original=47 legacy=25 inter=45 column=45 column_best=17
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=19 original=325 legacy=120 inter=85 column=85 column_best=56
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=511 original=598 legacy=58 inter=36 column=39 column_best=35
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=1088 original=3033 legacy=4291 inter=2778 column=2672 column_best=2562
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=27 original=45 legacy=24 inter=90 column=90 column_best=17
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=11 original=310 legacy=74 inter=53 column=53 column_best=40
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=511 original=598 legacy=58 inter=36 column=39 column_best=35
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=1172 original=3392 legacy=4918 inter=3204 column=3073 column_best=2948
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=30 original=47 legacy=25 inter=44 column=44 column_best=17
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=423 original=498 legacy=51 inter=31 column=30 column_best=29
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=803 original=2257 legacy=3389 inter=2267 column=2164 column_best=2047
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=16 original=34 legacy=91 inter=57 column=57 column_best=17
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs5 commands=1 original=173 legacy=18 inter=14 column=14 column_best=10
+    zeros3_backlog_brprice1014_test.go:347: brprice1014 corpus=hold-logs5 native=false pages=32 predicted_original=34469 predicted_frame=25051 winners=22 original_pack=36725 original_records=32 framed_pack=27307 framed_records=32 selected_pack=26906 selected_records=32 native_replay_2x=31.755084ms compact_replay_2x=6.720212ms
+    zeros3_backlog_brprice1014_test.go:347: brprice1014 corpus=hold-logs5 native=true pages=32 predicted_original=34469 predicted_frame=25051 winners=22 original_pack=36725 original_records=32 framed_pack=27307 framed_records=32 selected_pack=26906 selected_records=32 native_replay_2x=31.755084ms compact_replay_2x=6.720212ms
+    zeros3_backlog_brprice1014_test.go:349: brcompact1012_summary corpus=hold-logs5 full_sha=e3efa9e22513138eb8c4ad582eab3416ee6f086924363745f8adfc199df9a913 total=80 eligible=32 unsupported=0 original=34469 legacy=38284 compact_costs=[24932 24380 22471] winning_pages_with_16B_framing=[25 26 32] replay_wall=[2.794813ms 3.295619ms 2.636175ms]
+=== RUN   TestBacklogBrotliPrice1014/hold-code7
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=1 original=48 legacy=17 inter=13 column=13 column_best=9
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=769 original=890 legacy=86 inter=50 column=51 column_best=45
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=3 original=984 legacy=29 inter=20 column=20 column_best=16
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=3369 original=11913 legacy=18119 inter=16567 column=10317 column_best=10013
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=2 original=979 legacy=24 inter=18 column=18 column_best=14
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=109 original=139 legacy=44 inter=27 column=34 column_best=30
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=332 original=1456 legacy=1836 inter=1582 column=973 column_best=948
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=6 original=559 legacy=48 inter=34 column=34 column_best=26
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=1 original=48 legacy=17 inter=13 column=13 column_best=9
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=769 original=889 legacy=66 inter=40 column=40 column_best=40
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=3 original=984 legacy=29 inter=20 column=20 column_best=16
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=3402 original=11586 legacy=19440 inter=16694 column=10383 column_best=10048
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=2 original=950 legacy=24 inter=18 column=18 column_best=14
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=116 original=150 legacy=49 inter=30 column=30 column_best=29
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=1 original=690 legacy=18 inter=14 column=14 column_best=10
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=338 original=1425 legacy=1856 inter=1024 column=983 column_best=955
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=20 original=550 legacy=140 inter=77 column=77 column_best=69
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=1 original=48 legacy=17 inter=13 column=13 column_best=9
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=769 original=889 legacy=69 inter=44 column=45 column_best=39
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=3 original=984 legacy=29 inter=20 column=20 column_best=16
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=3622 original=12557 legacy=19495 inter=17852 column=11175 column_best=10825
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=2 original=981 legacy=24 inter=18 column=18 column_best=14
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=118 original=147 legacy=44 inter=28 column=33 column_best=30
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=356 original=1581 legacy=2618 inter=1695 column=1048 column_best=1027
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=16 original=584 legacy=110 inter=75 column=75 column_best=53
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=1 original=48 legacy=17 inter=13 column=13 column_best=9
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=769 original=889 legacy=69 inter=43 column=45 column_best=39
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=3 original=984 legacy=29 inter=20 column=20 column_best=16
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=3194 original=11668 legacy=17295 inter=10299 column=9581 column_best=9326
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=2 original=982 legacy=24 inter=18 column=18 column_best=14
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=120 original=151 legacy=45 inter=31 column=28 column_best=27
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=347 original=1495 legacy=1834 inter=1040 column=981 column_best=961
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=18 original=585 legacy=127 inter=70 column=70 column_best=62
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=1 original=48 legacy=17 inter=13 column=13 column_best=9
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=769 original=889 legacy=69 inter=43 column=45 column_best=39
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=3 original=984 legacy=29 inter=20 column=20 column_best=16
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=2745 original=12533 legacy=14169 inter=10429 column=7839 column_best=7705
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=2 original=982 legacy=24 inter=18 column=18 column_best=14
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=112 original=147 legacy=55 inter=37 column=46 column_best=40
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=299 original=2900 legacy=1480 inter=858 column=806 column_best=786
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=20 original=598 legacy=139 inter=99 column=99 column_best=77
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=2 original=74 legacy=21 inter=15 column=15 column_best=11
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=769 original=894 legacy=111 inter=62 column=72 column_best=60
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=3 original=984 legacy=29 inter=20 column=20 column_best=16
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=3127 original=11404 legacy=16637 inter=15277 column=9527 column_best=9237
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=3 original=957 legacy=29 inter=22 column=22 column_best=18
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=111 original=140 legacy=43 inter=28 column=32 column_best=29
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=1 original=691 legacy=18 inter=14 column=14 column_best=10
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=333 original=1545 legacy=1829 inter=1016 column=979 column_best=943
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=14 original=571 legacy=100 inter=69 column=69 column_best=54
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=1 original=49 legacy=17 inter=13 column=13 column_best=9
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=769 original=889 legacy=70 inter=43 column=44 column_best=39
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=3 original=984 legacy=29 inter=20 column=20 column_best=16
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=3452 original=11891 legacy=19794 inter=16982 column=10557 column_best=10213
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=2 original=971 legacy=24 inter=18 column=18 column_best=14
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=111 original=135 legacy=29 inter=20 column=21 column_best=19
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=348 original=1481 legacy=1896 inter=1648 column=1002 column_best=977
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=2 original=551 legacy=25 inter=19 column=19 column_best=15
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=1 original=49 legacy=17 inter=13 column=13 column_best=9
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=769 original=889 legacy=69 inter=43 column=44 column_best=39
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=3 original=984 legacy=29 inter=20 column=20 column_best=16
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=3713 original=12537 legacy=19882 inter=18312 column=11359 column_best=11007
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=2 original=981 legacy=24 inter=18 column=18 column_best=14
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=121 original=151 legacy=44 inter=28 column=33 column_best=30
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=392 original=1619 legacy=2115 inter=1853 column=1133 column_best=1095
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=7 original=586 legacy=57 inter=41 column=41 column_best=33
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=1 original=49 legacy=17 inter=13 column=13 column_best=9
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=769 original=889 legacy=70 inter=43 column=44 column_best=39
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=3 original=984 legacy=29 inter=20 column=20 column_best=16
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=3082 original=11031 legacy=16539 inter=15067 column=9327 column_best=9084
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=1 original=966 legacy=18 inter=14 column=14 column_best=10
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=112 original=136 legacy=29 inter=20 column=21 column_best=19
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=334 original=1410 legacy=2416 inter=984 column=950 column_best=917
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=17 original=575 legacy=119 inter=67 column=67 column_best=64
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=1 original=49 legacy=17 inter=13 column=13 column_best=9
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=769 original=889 legacy=69 inter=43 column=44 column_best=39
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=3 original=984 legacy=29 inter=20 column=20 column_best=16
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=2607 original=11497 legacy=14665 inter=12619 column=7860 column_best=7603
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=2 original=964 legacy=24 inter=18 column=18 column_best=14
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=111 original=140 legacy=42 inter=27 column=34 column_best=30
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=322 original=3039 legacy=1731 inter=964 column=906 column_best=883
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=12 original=610 legacy=89 inter=63 column=63 column_best=50
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=1 original=49 legacy=17 inter=13 column=13 column_best=9
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=502 original=587 legacy=55 inter=33 column=34 column_best=30
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=1773 original=6924 legacy=10032 inter=8566 column=5406 column_best=5215
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=100 original=125 legacy=35 inter=23 column=25 column_best=24
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=210 original=924 legacy=1147 inter=976 column=617 column_best=586
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-code7 commands=13 original=390 legacy=100 inter=68 column=68 column_best=54
+    zeros3_backlog_brprice1014_test.go:347: brprice1014 corpus=hold-code7 native=false pages=88 predicted_original=182853 predicted_frame=119146 winners=77 original_pack=178517 original_records=71 framed_pack=122502 framed_records=71 selected_pack=122413 selected_records=71 native_replay_2x=123.390076ms compact_replay_2x=29.598163ms
+    zeros3_backlog_brprice1014_test.go:347: brprice1014 corpus=hold-code7 native=true pages=88 predicted_original=182853 predicted_frame=119146 winners=77 original_pack=178517 original_records=71 framed_pack=122502 framed_records=71 selected_pack=122413 selected_records=71 native_replay_2x=123.390076ms compact_replay_2x=29.598163ms
+    zeros3_backlog_brprice1014_test.go:349: brcompact1012_summary corpus=hold-code7 full_sha=d5f6381692a5110ed8b97739c472894d5f0f6a38ecdc4cbd1aabeccd446dec07 total=110 eligible=88 unsupported=0 original=183112 legacy=209897 compact_costs=[174325 115789 112087] winning_pages_with_16B_framing=[74 88 88] replay_wall=[11.269374ms 11.876998ms 14.286988ms]
+=== RUN   TestBacklogBrotliPrice1014/hold-logs9
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs9 commands=3 original=42 legacy=30 inter=21 column=21 column_best=17
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs9 commands=1022 original=1191 legacy=110 inter=63 column=69 column_best=55
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs9 commands=2913 original=9922 legacy=21058 inter=9456 column=8773 column_best=8584
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs9 commands=296 original=754 legacy=1241 inter=717 column=690 column_best=676
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs9 commands=14 original=76 legacy=102 inter=61 column=61 column_best=55
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs9 commands=5 original=57 legacy=43 inter=28 column=28 column_best=24
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs9 commands=1022 original=1199 legacy=118 inter=72 column=75 column_best=65
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs9 commands=3384 original=11853 legacy=17268 inter=16722 column=10252 column_best=10007
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs9 commands=327 original=825 legacy=1308 inter=767 column=747 column_best=723
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs9 commands=24 original=118 legacy=169 inter=95 column=95 column_best=89
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs9 commands=2 original=38 legacy=22 inter=16 column=16 column_best=12
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs9 commands=1024 original=1189 legacy=85 inter=56 column=58 column_best=48
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs9 commands=8320 original=24500 legacy=36066 inter=24980 column=23456 column_best=22293
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs9 commands=188 original=501 legacy=885 inter=453 column=450 column_best=444
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs9 commands=24 original=122 legacy=177 inter=98 column=98 column_best=88
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs9 commands=2 original=39 legacy=22 inter=16 column=16 column_best=12
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs9 commands=928 original=1076 legacy=71 inter=49 column=48 column_best=42
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs9 commands=8444 original=27259 legacy=37551 inter=25512 column=23745 column_best=22966
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs9 commands=275 original=669 legacy=1057 inter=561 column=562 column_best=545
+    zeros3_backlog_brprice1014_test.go:321: brcompact1012_page corpus=hold-logs9 commands=52 original=181 legacy=318 inter=188 column=163 column_best=156
+    zeros3_backlog_brprice1014_test.go:347: brprice1014 corpus=hold-logs9 native=false pages=20 predicted_original=81611 predicted_frame=68520 winners=10 original_pack=83051 original_records=20 framed_pack=69960 framed_records=20 selected_pack=69516 selected_records=20 native_replay_2x=99.597041ms compact_replay_2x=11.32179ms
+    zeros3_backlog_brprice1014_test.go:347: brprice1014 corpus=hold-logs9 native=true pages=20 predicted_original=81611 predicted_frame=68520 winners=10 original_pack=83051 original_records=20 framed_pack=69960 framed_records=20 selected_pack=69516 selected_records=20 native_replay_2x=99.597041ms compact_replay_2x=11.32179ms
+    zeros3_backlog_brprice1014_test.go:349: brcompact1012_summary corpus=hold-logs9 full_sha=19f601a86f65f79ca12499c9fe1c8b204d0ab5a511b03f1cf412f68704029f55 total=20 eligible=20 unsupported=0 original=81611 legacy=117701 compact_costs=[79931 69423 66901] winning_pages_with_16B_framing=[16 19 20] replay_wall=[5.414178ms 5.140914ms 9.343512ms]
+--- PASS: TestBacklogBrotliPrice1014 (5.46s)
+    --- PASS: TestBacklogBrotliPrice1014/small-brotli (0.19s)
+    --- PASS: TestBacklogBrotliPrice1014/large-brotli (1.55s)
+    --- PASS: TestBacklogBrotliPrice1014/mixed (0.61s)
+    --- PASS: TestBacklogBrotliPrice1014/hold-logs5 (0.47s)
+    --- PASS: TestBacklogBrotliPrice1014/hold-code7 (1.96s)
+    --- PASS: TestBacklogBrotliPrice1014/hold-logs9 (0.69s)
+PASS

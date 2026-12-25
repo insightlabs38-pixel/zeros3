@@ -1,0 +1,29 @@
+=== RUN   TestBacklogCatalogKeys1021Holdout
+    zeros3_backlog_catkeys1021_holdout_test.go:205: catkeys1021 phase=0 trial=0 roots=11 records=1658 sections=11 shared=7 old_alloc=2082648 new_alloc=2031000 old_ns=4358818 new_ns=3716133 old_remove_ns=371541 new_remove_ns=165480 old_section_keys_charge=98224 new_section_keys_upper=120386
+    zeros3_backlog_catkeys1021_holdout_test.go:205: catkeys1021 phase=0 trial=1 roots=11 records=1658 sections=11 shared=7 old_alloc=2081808 new_alloc=1759848 old_ns=4152522 new_ns=4471043 old_remove_ns=371571 new_remove_ns=122856 old_section_keys_charge=98224 new_section_keys_upper=120386
+    zeros3_backlog_catkeys1021_holdout_test.go:205: catkeys1021 phase=0 trial=2 roots=11 records=1658 sections=11 shared=7 old_alloc=1811472 new_alloc=2031000 old_ns=5688807 new_ns=5157139 old_remove_ns=496269 new_remove_ns=261304 old_section_keys_charge=98224 new_section_keys_upper=120386
+    zeros3_backlog_catkeys1021_holdout_test.go:205: catkeys1021 phase=0 trial=3 roots=11 records=1658 sections=11 shared=7 old_alloc=2082224 new_alloc=1760056 old_ns=5910376 new_ns=5990388 old_remove_ns=1826198 new_remove_ns=228855 old_section_keys_charge=98224 new_section_keys_upper=120386
+    zeros3_backlog_catkeys1021_holdout_test.go:205: catkeys1021 phase=1 trial=0 roots=8 records=1658 sections=11 shared=7 old_alloc=2075024 new_alloc=2023744 old_ns=4576479 new_ns=4105005 old_remove_ns=382718 new_remove_ns=152805 old_section_keys_charge=98224 new_section_keys_upper=120386
+    zeros3_backlog_catkeys1021_holdout_test.go:205: catkeys1021 phase=1 trial=1 roots=8 records=1658 sections=11 shared=7 old_alloc=2075440 new_alloc=2024216 old_ns=5042616 new_ns=5235122 old_remove_ns=400446 new_remove_ns=160987 old_section_keys_charge=98224 new_section_keys_upper=120386
+    zeros3_backlog_catkeys1021_holdout_test.go:205: catkeys1021 phase=1 trial=2 roots=8 records=1658 sections=11 shared=7 old_alloc=2075648 new_alloc=2024216 old_ns=5258673 new_ns=3824438 old_remove_ns=280181 new_remove_ns=119925 old_section_keys_charge=98224 new_section_keys_upper=120386
+    zeros3_backlog_catkeys1021_holdout_test.go:205: catkeys1021 phase=1 trial=3 roots=8 records=1658 sections=11 shared=7 old_alloc=2075856 new_alloc=1753256 old_ns=4302302 new_ns=4153644 old_remove_ns=307693 new_remove_ns=139204 old_section_keys_charge=98224 new_section_keys_upper=120386
+--- PASS: TestBacklogCatalogKeys1021Holdout (6.06s)
+=== RUN   TestBacklogCatalogKeys1021
+    zeros3_backlog_catkeys1021_test.go:205: catkeys1021 phase=0 trial=0 roots=11 records=1514 sections=11 shared=7 old_alloc=1780504 new_alloc=1817376 old_ns=4793607 new_ns=2927202 old_remove_ns=339352 new_remove_ns=210868 old_section_keys_charge=93616 new_section_keys_upper=95474
+    zeros3_backlog_catkeys1021_test.go:205: catkeys1021 phase=0 trial=1 roots=11 records=1514 sections=11 shared=7 old_alloc=2050016 new_alloc=1547040 old_ns=4156670 new_ns=2808653 old_remove_ns=283288 new_remove_ns=226192 old_section_keys_charge=93616 new_section_keys_upper=95474
+    zeros3_backlog_catkeys1021_test.go:205: catkeys1021 phase=0 trial=2 roots=11 records=1514 sections=11 shared=7 old_alloc=1780248 new_alloc=1817792 old_ns=4016778 new_ns=2705898 old_remove_ns=507552 new_remove_ns=155315 old_section_keys_charge=93616 new_section_keys_upper=95474
+    zeros3_backlog_catkeys1021_test.go:205: catkeys1021 phase=0 trial=3 roots=11 records=1514 sections=11 shared=7 old_alloc=2050016 new_alloc=1547456 old_ns=3809795 new_ns=3148601 old_remove_ns=310940 new_remove_ns=110607 old_section_keys_charge=93616 new_section_keys_upper=95474
+    zeros3_backlog_catkeys1021_test.go:205: catkeys1021 phase=1 trial=0 roots=8 records=1514 sections=11 shared=7 old_alloc=2043232 new_alloc=1810800 old_ns=4484734 new_ns=5615493 old_remove_ns=250028 new_remove_ns=131719 old_section_keys_charge=93616 new_section_keys_upper=95474
+    zeros3_backlog_catkeys1021_test.go:205: catkeys1021 phase=1 trial=1 roots=8 records=1514 sections=11 shared=7 old_alloc=2043440 new_alloc=1540672 old_ns=4180150 new_ns=2925459 old_remove_ns=387676 new_remove_ns=118950 old_section_keys_charge=93616 new_section_keys_upper=95474
+    zeros3_backlog_catkeys1021_test.go:205: catkeys1021 phase=1 trial=2 roots=8 records=1514 sections=11 shared=7 old_alloc=1772480 new_alloc=1811064 old_ns=4201257 new_ns=4101476 old_remove_ns=265170 new_remove_ns=102255 old_section_keys_charge=93616 new_section_keys_upper=95474
+    zeros3_backlog_catkeys1021_test.go:205: catkeys1021 phase=1 trial=3 roots=8 records=1514 sections=11 shared=7 old_alloc=2043440 new_alloc=1540464 old_ns=4762775 new_ns=4271433 old_remove_ns=412393 new_remove_ns=112119 old_section_keys_charge=93616 new_section_keys_upper=95474
+--- PASS: TestBacklogCatalogKeys1021 (4.75s)
+=== RUN   TestRepCatalogAmbiguityAndOrderIndependence
+--- PASS: TestRepCatalogAmbiguityAndOrderIndependence (0.00s)
+=== RUN   TestRepMerkleRevisionChainSections
+=== RUN   TestRepMerkleRevisionChainSections/hash-1
+=== RUN   TestRepMerkleRevisionChainSections/hash-3
+--- PASS: TestRepMerkleRevisionChainSections (30.54s)
+    --- PASS: TestRepMerkleRevisionChainSections/hash-1 (7.43s)
+    --- PASS: TestRepMerkleRevisionChainSections/hash-3 (23.11s)
+PASS

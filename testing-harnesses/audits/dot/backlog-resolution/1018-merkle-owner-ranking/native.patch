@@ -1,0 +1,76 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -110000,6 +110000,34 @@
+ // encodeMerkle analyses a snapshot archive. cat (may be nil) supplies reusable
+ // nodes for non-SHA-256 native hashes; a SHA-256 snapshot always writes every
+ // node (the CAS deduplicates), so no pruning ever relies on an unproven closure.
++// repSectionRank is a build-local ranking of a section's owning representations.
++type repSectionRank struct {
++	id [32]byte
++	indexes []repIndex
++}
++func (c *repCatalog) bestMerkleSections(domain, key string, target [32]byte, memo map[[32]byte]repSectionRank) []repIndex {
++	var best repSectionRank
++	for _, e := range c.idx[domain+"\x00"+key] {
++		if e.target != target { continue }
++		rank, ok := memo[e.sec]
++		if !ok {
++			for id := range c.secs[e.sec].reps {
++				cr := c.reps[id]
++				if cr == nil || len(cr.rep.Indexes)==0 { continue }
++				s := cr.rep.Indexes
++				if rank.indexes==nil || len(s)<len(rank.indexes) || len(s)==len(rank.indexes) && bytes.Compare(id[:],rank.id[:])<0 {
++					rank=repSectionRank{id:id,indexes:s}
++				}
++			}
++			memo[e.sec]=rank
++		}
++		if rank.indexes!=nil && (best.indexes==nil || len(rank.indexes)<len(best.indexes) || len(rank.indexes)==len(best.indexes) && bytes.Compare(rank.id[:],best.id[:])<0) {
++			best=rank
++		}
++	}
++	return best.indexes
++}
++
+ func (b *repBuilder) encodeMerkle(src io.ReaderAt, size int64, cat *repCatalog) (*repObject, error) {
+ 	if err := b.budget.inspect(size); err != nil {
+ 		return nil, err
+@@ -110090,20 +110118,16 @@
+ 		chain[x.Ref] = x
+ 		newSecs = append(newSecs, recs)
+ 	}
++	// Owner ranking depends on the immutable section's owners, not on which
++	// reused key names that section. Reuse only within this build, while the
++	// caller holds the catalog read lock; target agreement is still checked
++	// for every key. Selected index slices are only read.
++	var ranks map[[32]byte]repSectionRank
++	if len(reused) != 0 {
++		ranks = make(map[[32]byte]repSectionRank)
++	}
+ 	for _, id := range reused {
+-		var best []repIndex
+-		var bestRep [32]byte
+-		for _, o := range cat.owners(dom, []byte(id)) {
+-			if o.Target != m.nodes[m.byID[id]].sha {
+-				continue
+-			}
+-			for _, r := range o.Reps {
+-				s := cat.sections(r)
+-				if best == nil || len(s) < len(best) || (len(s) == len(best) && bytes.Compare(r[:], bestRep[:]) < 0) {
+-					best, bestRep = s, r
+-				}
+-			}
+-		}
++		best := cat.bestMerkleSections(dom, id, m.nodes[m.byID[id]].sha, ranks)
+ 		if best == nil {
+ 			return nil, fmt.Errorf("%w: reused node %x has no owning representation", errRepUnsupported, id[:min(len(id), 6)])
+ 		}
+@@ -147173,7 +147197,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "40b9109dadb102a9d675c9b2af9ca4ba5ebd20ffec5e20ea4bf6e2419a6a4622"
++const rgProducerSource = "c9587e76c70c162a5cfccd9d0b6d62caaca9796f6b6047ddd9cc48481437c1e2"
+ 
+ // END rgProducerSource
+ 

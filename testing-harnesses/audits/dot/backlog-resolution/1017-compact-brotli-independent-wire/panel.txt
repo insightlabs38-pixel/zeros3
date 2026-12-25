@@ -1,0 +1,21 @@
+=== RUN   TestBacklogBrotliWire1017
+=== RUN   TestBacklogBrotliWire1017/small-brotli
+    zeros3_backlog_brwire1017_test.go:251: brwire1017 corpus=small-brotli all_pages=10 eligible=3 unique_actual_frames=3 actual_pack_bytes=1006 original_full_sha=a7d8a25985f615d44b6847253e311f4872ac1b51cb9658af7f12391fb61d9afb producer_replay_3x=9.02432ms independent_frame_replay_3x=300.476µs
+=== RUN   TestBacklogBrotliWire1017/large-brotli
+    zeros3_backlog_brwire1017_test.go:251: brwire1017 corpus=large-brotli all_pages=120 eligible=46 unique_actual_frames=46 actual_pack_bytes=75003 original_full_sha=e6eaaa816e76a16af0e06854b262e1ff158ece5531ca0228543ab899d2e3e444 producer_replay_3x=102.245968ms independent_frame_replay_3x=19.163983ms
+=== RUN   TestBacklogBrotliWire1017/mixed
+    zeros3_backlog_brwire1017_test.go:251: brwire1017 corpus=mixed all_pages=48 eligible=14 unique_actual_frames=14 actual_pack_bytes=69020 original_full_sha=86713b97772a947b3b188ada747d8929c7565c03a2a933979b790ad753a8d598 producer_replay_3x=132.32427ms independent_frame_replay_3x=28.746744ms
+=== RUN   TestBacklogBrotliWire1017/hold-logs5
+    zeros3_backlog_brwire1017_test.go:251: brwire1017 corpus=hold-logs5 all_pages=80 eligible=32 unique_actual_frames=32 actual_pack_bytes=27307 original_full_sha=e3efa9e22513138eb8c4ad582eab3416ee6f086924363745f8adfc199df9a913 producer_replay_3x=79.397173ms independent_frame_replay_3x=10.25115ms
+=== RUN   TestBacklogBrotliWire1017/hold-code7
+    zeros3_backlog_brwire1017_test.go:251: brwire1017 corpus=hold-code7 all_pages=110 eligible=88 unique_actual_frames=71 actual_pack_bytes=122502 original_full_sha=d5f6381692a5110ed8b97739c472894d5f0f6a38ecdc4cbd1aabeccd446dec07 producer_replay_3x=157.203125ms independent_frame_replay_3x=30.727935ms
+=== RUN   TestBacklogBrotliWire1017/hold-logs9
+    zeros3_backlog_brwire1017_test.go:251: brwire1017 corpus=hold-logs9 all_pages=20 eligible=20 unique_actual_frames=20 actual_pack_bytes=69960 original_full_sha=19f601a86f65f79ca12499c9fe1c8b204d0ab5a511b03f1cf412f68704029f55 producer_replay_3x=157.226886ms independent_frame_replay_3x=17.332778ms
+--- PASS: TestBacklogBrotliWire1017 (4.08s)
+    --- PASS: TestBacklogBrotliWire1017/small-brotli (0.12s)
+    --- PASS: TestBacklogBrotliWire1017/large-brotli (0.57s)
+    --- PASS: TestBacklogBrotliWire1017/mixed (1.14s)
+    --- PASS: TestBacklogBrotliWire1017/hold-logs5 (0.36s)
+    --- PASS: TestBacklogBrotliWire1017/hold-code7 (0.70s)
+    --- PASS: TestBacklogBrotliWire1017/hold-logs9 (1.18s)
+PASS
