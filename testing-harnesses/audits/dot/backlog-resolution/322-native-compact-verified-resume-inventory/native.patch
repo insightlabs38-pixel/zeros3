@@ -1,0 +1,221 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -134,37 +134,37 @@
+ //    62390    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+ //    63654    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+ //    68124    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    71443    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+-//    72648    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    73648    Delta sync client, credentials, and parallel transfer
+-//    78463    Bulk logical-chunk transport (v2)
+-//    79404    Recursive directory sync
+-//    80369    Remote replication (`zeros3 replicate`)
+-//    81751    Peer-assisted corruption repair (`zeros3 repair`)
+-//    82737    Namespace (prefix/bucket) replication
+-//    85668    Copy-on-write namespace fork (`zeros3 fork`)
+-//    85876    Snapshots and restore
+-//    88555    Structural diff and inspect (introspection)
+-//    89123    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
+-//    91760    Portable snapshot bundles (`zeros3 bundle`)
+-//    93699    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    94579    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//   114667    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   128773    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   137359    Joint edit histories: one block of edits for a family, composed on read (DF138)
+-//   138456    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   139595    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   141032    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   142269    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   143724    Verified decoded-window cache (B9)
+-//   146497    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   147842    Windowed and estimated similarity deltas (extracted dcore)
+-//   150522    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   158709    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   164981    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+-//   167202    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
+-//   170868    CLI dispatch, HTTP server/startup, and main
+-//   191554    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
++//    71540    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
++//    72745    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    73745    Delta sync client, credentials, and parallel transfer
++//    78560    Bulk logical-chunk transport (v2)
++//    79501    Recursive directory sync
++//    80466    Remote replication (`zeros3 replicate`)
++//    81848    Peer-assisted corruption repair (`zeros3 repair`)
++//    82834    Namespace (prefix/bucket) replication
++//    85765    Copy-on-write namespace fork (`zeros3 fork`)
++//    85973    Snapshots and restore
++//    88652    Structural diff and inspect (introspection)
++//    89220    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140)
++//    91857    Portable snapshot bundles (`zeros3 bundle`)
++//    93796    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    94676    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//   114764    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   128870    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   137456    Joint edit histories: one block of edits for a family, composed on read (DF138)
++//   138553    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   139692    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   141129    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   142366    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   143821    Verified decoded-window cache (B9)
++//   146594    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   147939    Windowed and estimated similarity deltas (extracted dcore)
++//   150619    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   158806    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   165078    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
++//   167299    Sparse volumes: typed generation roots, map tree, overlay runs, volume bundles (DF140)
++//   170965    CLI dispatch, HTTP server/startup, and main
++//   191651    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -71081,6 +71081,81 @@
+ 	}, nil
+ }
+ 
++// restorePathInventory is the exact, owned, component-ordered path sequence
++// of a large resumed image. Only the existing fully verified inventory can
++// populate it; no second inventory read is needed to prune the staging tree.
++type restorePathInventory struct {
++	data  []byte
++	prev  string // last inventory path, retained only while constructing
++	off   int
++	row   []byte
++	ready bool
++	last  string // last directory-walk query
++}
++
++func (s *restorePathInventory) add(p string) {
++	n := 0
++	for n < min(len(s.prev), len(p)) && p[n] == s.prev[n] {
++		n++
++	}
++	s.data = binary.AppendUvarint(s.data, uint64(n))
++	s.data = binary.AppendUvarint(s.data, uint64(len(p)-n))
++	s.data = append(s.data, p[n:]...)
++	s.prev = p
++}
++
++func (s *restorePathInventory) next() (bool, error) {
++	if s.off == len(s.data) {
++		return false, nil
++	}
++	prefix, n := binary.Uvarint(s.data[s.off:])
++	if n <= 0 {
++		return false, errors.New("backup restore: invalid in-memory path prefix")
++	}
++	s.off += n
++	suffix, n := binary.Uvarint(s.data[s.off:])
++	if n <= 0 {
++		return false, errors.New("backup restore: invalid in-memory path suffix")
++	}
++	s.off += n
++	if prefix > uint64(len(s.row)) || suffix > uint64(len(s.data)-s.off) {
++		return false, errors.New("backup restore: invalid in-memory path width")
++	}
++	s.row = append(s.row[:int(prefix)], s.data[s.off:s.off+int(suffix)]...)
++	s.off += int(suffix)
++	s.ready = true
++	return true, nil
++}
++
++// has is used only by filepath.WalkDir, whose component order matches
++// readBackupInventory. A skipped unmatched subtree remains skipped as before.
++// Fail rather than conclude absence if the traversal contract ever changes.
++func (s *restorePathInventory) has(p string) (bool, error) {
++	if s.last != "" && backupPathCompare(s.last, p) >= 0 {
++		return false, errors.New("backup restore: staging walk out of order")
++	}
++	s.last = p
++	if p == restoreProgressName {
++		return true, nil
++	}
++	for {
++		if !s.ready {
++			ok, err := s.next()
++			if err != nil || !ok {
++				return false, err
++			}
++		}
++		if bytes.Equal(s.row, []byte(p)) {
++			s.ready = false
++			return true, nil
++		}
++		if inventoryPathCompare(s.row, []byte(p)) > 0 {
++			return false, nil
++		}
++		s.ready = false
++	}
++}
++
+ // restoreCopy copies and hashes every inventoried file of an artifact's image
+ // into tmp in inventory order, fsyncing in batches; each completed batch
+ // advances the checkpoint. A staging directory left by an interrupted restore
+@@ -71107,8 +71182,13 @@
+ 	var reuseHash hash.Hash
+ 	var reuseSum [32]byte
+ 	var named map[string]bool
++	var namedPaths *restorePathInventory
+ 	if done > 0 {
+-		named = map[string]bool{restoreProgressName: true}
++		if rec.InventoryBytes >= 256<<10 {
++			namedPaths = &restorePathInventory{data: make([]byte, 0, int(min(rec.InventoryBytes/3, 8<<20)))}
++		} else {
++			named = map[string]bool{restoreProgressName: true}
++		}
+ 	}
+ 	batch := &durableBatch{}
+ 	defer batch.close()
+@@ -71128,7 +71208,9 @@
+ 		i := line
+ 		line++
+ 		to := filepath.Join(tmp, filepath.FromSlash(l.path))
+-		if named != nil {
++		if namedPaths != nil {
++			namedPaths.add(l.path)
++		} else if named != nil {
+ 			named[l.path] = true
+ 		}
+ 		if l.dir {
+@@ -71175,14 +71257,29 @@
+ 	if hex.EncodeToString(invSum[:]) != rec.InventorySHA256 {
+ 		return errors.New("backup restore: the inventory changed while it was read")
+ 	}
+-	if named != nil {
++	if named != nil || namedPaths != nil {
+ 		// A resumed directory holds nothing the inventory does not name.
++		// This remains after the inventory's complete digest check above.
++		if namedPaths != nil {
++			namedPaths.prev = ""
++		}
+ 		err := filepath.WalkDir(tmp, func(p string, d fs.DirEntry, err error) error {
+ 			if err != nil || p == tmp {
+ 				return err
+ 			}
+-			rel, _ := filepath.Rel(tmp, p)
+-			if named[filepath.ToSlash(rel)] {
++			rel, err := filepath.Rel(tmp, p)
++			if err != nil {
++				return err
++			}
++			rel = filepath.ToSlash(rel)
++			keep := named[rel]
++			if namedPaths != nil {
++				keep, err = namedPaths.has(rel)
++				if err != nil {
++					return err
++				}
++			}
++			if keep {
+ 				return nil
+ 			}
+ 			if err := os.RemoveAll(p); err != nil {
+@@ -135530,7 +135627,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "3ee5712825b8d61e630cb94645ebc09d6cef3566e8b11da6d6c320196553f8dd"
++const rgProducerSource = "4164174a397fa1d7d80ed358ca4e442ed7e255c081f6ee742c554c2661a03c6e"
+ 
+ // END rgProducerSource
+ 
